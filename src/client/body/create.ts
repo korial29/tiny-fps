@@ -153,6 +153,7 @@ import {
   model,
   postVertices,
 } from './hunter';
+import { idle } from './idle';
 import { CURLS, RATES, ROLLS, devour, floorOf, loop, stowed, strokeHand } from './motion';
 import {
   CAPSULE_CURL,
@@ -388,7 +389,9 @@ export const createBody = (world?: World): Body => {
     const tipped = sp < 0 ? 0 : ease(span(sp, 0, 0.12)) * (1 - ease(span(sp, 0.8, 1)));
     const drawTilt = harpoonDraw ? 1 - ease(harpoonDraw) : 0;
     const disc = hunter && !!me?.rifled;
-    const roll = tipped * (rifle ? -1.1 : r ? 0.35 : -1.25) - 0.78 * drawTilt;
+    // Standing still the gun breathes (idle()), stilled through a swap, which moves it on its own.
+    const rest = idle(clock, (1 - clamp(w.amp * 4)) * (1 - tipped));
+    const roll = tipped * (rifle ? -1.1 : r ? 0.35 : -1.25) - 0.78 * drawTilt + rest.roll;
     const at: Vec3 = [
       Math.min(0.22, 0.18 * wide) * (1 - RIFLE[0] * r) +
         0.012 * a * s +
@@ -398,6 +401,9 @@ export const createBody = (world?: World): Body => {
       // Pushed back at most 15 cm: past that a hand cannon's kick only throws the nose up.
       0.4 - RIFLE[1] * r - 0.05 * Math.min(kicked, 3) + lift[2],
     ];
+    at[0] += rest.at[0];
+    at[1] += rest.at[1];
+    at[2] += rest.at[2];
     // The rifle sits further out and higher than the rail gun, its counter in the lower view.
     const rf = rifle || harpoonDraw ? 1 : 0;
     at[0] += 0.02 * rf + 0.085 * drawTilt;
@@ -422,7 +428,7 @@ export const createBody = (world?: World): Body => {
     const l = Math.hypot(...target);
     const to: Vec3 = [
       target[0],
-      target[1] + (0.1 * kicked + (r ? 0 : 0.2) * tipped + 0.06 * jolt) * l,
+      target[1] + (0.1 * kicked + (r ? 0 : 0.2) * tipped + 0.06 * jolt + rest.nose) * l,
       target[2],
     ];
     if (disc) {
@@ -475,7 +481,13 @@ export const createBody = (world?: World): Body => {
       me && sabering(me) ? locked(clock, jolt) : poised(me ?? {}, Math.max(prog, 0), clock),
       braced,
     );
-    const at: Vec3 = [k[0] + 0.012 * a * s, k[1] + 0.018 * a * c - 0.35 * (1 - w.blade), k[2]];
+    // The guard breathes standing still, but not through a cut or a lock.
+    const rest = idle(clock, (1 - clamp(w.amp * 4)) * +(prog < 0 && !(me && sabering(me))));
+    const at: Vec3 = [
+      k[0] + 0.012 * a * s + rest.at[0],
+      k[1] + 0.018 * a * c - 0.35 * (1 - w.blade) + rest.at[1],
+      k[2] + rest.at[2],
+    ];
     return { at, g: unit([k[3], k[4], k[5]]) };
   };
 

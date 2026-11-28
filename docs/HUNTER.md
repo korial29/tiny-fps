@@ -99,15 +99,16 @@ user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026
   `src/client/pistol.ts`) on the plasma gun's grip, battery, button and screen face, so the hands
   and the swap need nothing new. Built as a modern hand cannon: a straight slide round the bore,
   its axis raised level with the screen (`HUNTER_MUZZLE`, 10.5 cm up against the marine's 7.5;
-  `tip()` takes it when `bronze`), the screen in an optic block on the slide's back, a frame to a
-  dust cover under the muzzle, a tight trigger guard and a trigger. Worn bronze with bone-paint
-  tribal marks (chevrons on the slide, tally marks on the block, a band of teeth on the dust
-  cover, diamonds down the rib), grooves cut as a dark strip over a lit lip (serrations at both
+  `tip()` takes it when `bronze`), the screen in an optic block on the slide's back, a low frame
+  (2.8 cm) to a dust cover under the muzzle, a trigger, and the first model's bronze guard under
+  the hand, from behind the grip to a strut up to the dust cover. Worn bronze with bone-paint
+  tribal marks (chevrons on the slide, tally marks on the block, a band of teeth on the
+  guard, diamonds down the rib), grooves cut as a dark strip over a lit lip (serrations at both
   ends of the slide, its rib, an ejection port, the rail's slots), sights, and leather round the
   grip. Drawn worn at level 3 (`Draw.w`): the armour's scuffs from the shader, 1.8 times as dense.
   Its screen sits in the back face behind a raised bezel, no lit outline, and counts the battery in
   his wrist computer's four glyphs, two dashes a shot (`readout()` with `glyphs`). Held in the
-  right hand alone. 2,358 vertices near, 1,374 far. It keeps its own shots, battery and in-hand
+  right hand alone. 2,742 vertices near, 1,638 far. It keeps its own shots, battery and in-hand
   flag (`side`, `sideMag`, `sided`, two bytes more per player on the wire) apart from the
   harpoon's `ammo` and `mag`. While it is in hand, `step()` swaps them into the gun's fields and
   fires, charges, bursts (G) and reloads it with the gun's own code, then swaps them back

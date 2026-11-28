@@ -395,7 +395,8 @@ export const createBody = (world?: World): Body => {
         lift[0] +
         shake * Math.sin(clock * 53),
       -0.25 + 0.018 * a * c - 0.3 * (1 - w.gun) + lift[1] + shake * Math.sin(clock * 61 + 1),
-      0.4 - RIFLE[1] * r - 0.05 * kicked + lift[2],
+      // Pushed back at most 15 cm: past that a hand cannon's kick only throws the nose up.
+      0.4 - RIFLE[1] * r - 0.05 * Math.min(kicked, 3) + lift[2],
     ];
     // The rifle sits further out and higher than the rail gun, its counter in the lower view.
     const rf = rifle || harpoonDraw ? 1 : 0;
@@ -1397,7 +1398,7 @@ export const createBody = (world?: World): Body => {
         const [hinge, q] = cannonInView(cannon, target);
         return add(hinge, model(spin(q, CANNON_MUZZLE)));
       }
-      return tip(...holster(), me ? kindOf(me) : 0);
+      return tip(...holster(), me ? kindOf(me) : 0, hunter && !!me?.sided);
     },
     spun: () => (me && prog >= 0 ? SWAY * bent(me, prog)[0] * w.blade : 0),
     parried: () => (parry = 0),

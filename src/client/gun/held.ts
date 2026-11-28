@@ -31,7 +31,7 @@ import {
   swaps,
 } from './reload';
 import { RIFLE_MUZZLE, rifle } from './rifle';
-import { MUZZLE, REAR, gun } from './sidearm';
+import { HUNTER_MUZZLE, MUZZLE, REAR, gun } from './sidearm';
 
 /**
  * How a gun is drawn beyond its place: its glow from 0 (off) to 1, the swap under way (0 to 1, -1
@@ -223,9 +223,18 @@ export const held = (
   }
 };
 
-/** The muzzle of a gun (the rail gun's or the rifle's by `kind`) whose grip is at `at` and whose axes are [right, up, forward]. */
-export const tip = (at: Vec3, [, u, f]: Vec3[], kind: boolean | number = 0): Vec3 => {
-  const m = [MUZZLE, MUZZLE, RAIL_MUZZLE, RIFLE_MUZZLE][kindOf(kind)];
+/**
+ * The muzzle of a gun (the rail gun's or the rifle's by `kind`, the Hunter's pistol's when
+ * `bronze`) whose grip is at `at` and whose axes are [right, up, forward].
+ */
+export const tip = (
+  at: Vec3,
+  [, u, f]: Vec3[],
+  kind: boolean | number = 0,
+  bronze = false,
+): Vec3 => {
+  const w = kindOf(kind);
+  const m = bronze && !w ? HUNTER_MUZZLE : [MUZZLE, MUZZLE, RAIL_MUZZLE, RIFLE_MUZZLE][w];
   return [0, 1, 2].map(i => at[i] + u[i] * m[1] - f[i] * m[2]) as Vec3;
 };
 

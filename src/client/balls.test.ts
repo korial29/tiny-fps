@@ -76,6 +76,18 @@ describe('an own ball', () => {
     expect(o.tail).toBe(TRAIL);
   });
 
+  it('is the Hunter’s pistol’s, yellow, to its burst, when `gold` says so of its shooter', () => {
+    const b = createBalls(WORLD);
+    b.fire(me(), 0);
+    const gold = (id: number) => id == 1;
+    expect(b.frame(10, muzzle, undefined, gold).orbs[0].gold).toBe(true);
+    const wall = (20 - PLASMA_R) / PLASMA_SPEED;
+    expect(b.frame(wall * 1000 + 5, muzzle, undefined, gold).bursts[0][4]).toBe(true);
+    const c = createBalls(WORLD);
+    c.fire(me(), 0);
+    expect(c.frame(10, muzzle).orbs[0].gold).toBe(false);
+  });
+
   it('bursts on the wall where the host’s ball does, once, and is then gone', () => {
     const b = createBalls(WORLD);
     b.fire(me(), 0);

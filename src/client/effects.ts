@@ -35,14 +35,21 @@ export interface Effects {
   stride: number;
   /** 0 to 1: the red halo round the view of a hit, of any weapon, or a tackle: full at the hit and gone in under a second. */
   hurt: number;
-  /** The kick of the gun in the hand, 1 at a shot (up to 3 for a charged one) and gone in a tenth of a second. */
+  /**
+   * The kick of the gun in the hand, 1 at a shot (up to 3 for a charged one) and gone in a tenth of
+   * a second; the Hunter's pistol's 2 (up to 5), gone in a fifth.
+   */
   kick: number;
   /** 0 to 1: how far the view has gone down to the floor, while the own player is down. */
   lie: number;
   /** 0 to 1: the white light of the orbital station's lasers on the own player (glareAt()). */
   glare: number;
-  /** The own player fired a shot of `power` (1 to CHARGE_MAX): a shake of the eye, the look and the roll, and the kick of the gun, much stronger for a charged one. */
-  fire(power?: number): void;
+  /**
+   * The own player fired a shot of `power` (1 to CHARGE_MAX): a shake of the eye, the look and the
+   * roll, and the kick of the gun, much stronger for a charged one. `heavy`: the Hunter's pistol, a
+   * hand cannon that kicks twice as hard and settles slower (the user, 2026-11-28: a Desert Eagle).
+   */
+  fire(power?: number, heavy?: boolean): void;
   /** The own player was hit: the red vignette and a small knock. */
   wound(): void;
   /** The own player was tackled: a hard jolt of the eye, the look and the roll, and the vignette. */
@@ -201,6 +208,8 @@ export const createEffects = (): Effects => {
   const y: Spring = [0, 0];
   const p: Spring = [0, 0];
   const r: Spring = [0, 0];
+  /** How fast the gun's kick dies away, a second: the hand cannon's slower. */
+  let settle = 22;
 
   const fx: Effects = {
     dy: 0,
@@ -214,14 +223,16 @@ export const createEffects = (): Effects => {
     lie: 0,
     glare: 0,
 
-    fire(power = 1) {
-      // The roll's kick alternates sides; a full charge kicks 3.4 times as hard.
-      const k = 1 + 0.6 * (power - 1);
+    fire(power = 1, heavy = false) {
+      // The roll's kick alternates sides; a full charge kicks 3.4 times as hard, the hand cannon's
+      // 1.6 times as hard plain and 9 times charged.
+      const k = heavy ? 1.6 * (1 + 0.9 * (power - 1)) : 1 + 0.6 * (power - 1);
       shots++;
       y[1] += SHOT[0] * k;
       p[1] += SHOT[1] * k;
       r[1] += SHOT[2] * k * Math.sin(shots * 2.4);
-      fx.kick = 1 + 0.5 * (power - 1);
+      fx.kick = heavy ? 2 * (1 + 0.375 * (power - 1)) : 1 + 0.5 * (power - 1);
+      settle = heavy ? 10 : 22;
     },
 
     wound() {
@@ -335,7 +346,7 @@ export const createEffects = (): Effects => {
       fx.glare = glareAt(blinded);
       thump *= Math.exp(-dt * 10);
       slam *= Math.exp(-dt * 9);
-      fx.kick *= Math.exp(-dt * 22);
+      fx.kick *= Math.exp(-dt * settle);
       fx.lie += (+!!me?.down - fx.lie) * ease(5);
       // Floored by an arc: down on the roof as fast as he fell, then up again.
       fall += (+(!!me && floored(me)) - fall) * ease(8);

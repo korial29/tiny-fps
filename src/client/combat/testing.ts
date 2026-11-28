@@ -53,7 +53,8 @@ export const mk = (o: Partial<Pick<View, 'yaw' | 'cam' | 'drawn' | 'pitch'>> = {
 };
 export const VIEW = mk();
 
-export const setup = () => {
+/** `hunter`: which players are the Hunter (createCombat's). */
+export const setup = (hunter?: (id: number) => boolean) => {
   const audio = { play: vi.fn() };
   const hud = { vitals: vi.fn(), hit: vi.fn(), down: vi.fn() };
   const fx = {
@@ -68,7 +69,20 @@ export const setup = () => {
   const tracer = createTracer();
   const ctl = { pitch: 0 };
   const balls = createBalls(WORLD);
-  const combat = createCombat(WORLD, audio, hud, fx, tracer, ctl, balls);
+  const combat = createCombat(
+    WORLD,
+    audio,
+    hud,
+    fx,
+    tracer,
+    ctl,
+    balls,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    hunter,
+  );
   const ids = () => audio.play.mock.calls.map(c => c[0]);
   /** The time of the frames, ms: each one 1/60 s on. */
   let now = 1000;

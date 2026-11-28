@@ -95,19 +95,34 @@ user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026
   The client's key and wheel order is `HUNTER_SLOTS` (`slotted()`, `src/client/input.ts`). On the
   wire the harpoon is the gun (no weapon key), the cannon `KEY.RAIL`, the disc `KEY.RIFLE`, and the
   pistol `KEY.FISTS`: he has no fists, so the bit is free for it (`WEAPON.SIDE` on the client).
-- **Pistol (the user, 2026-11-26).** A model of its own (`hunterPistol()`, `src/client/pistol.ts`)
-  on the plasma gun's marks (grip, muzzle, battery, button, screen face), so the hands, the swap and
-  the shot need nothing new: angular after his shoulder cannon, its shells smooth (vertex normals
-  averaged, rounded corners), worn bronze with bone-paint tribal marks (chevrons, tally marks, a
-  band of teeth, diamonds on the spine) and leather round the grip. Drawn worn at level 3
-  (`Draw.w`): the armour's scuffs from the shader, 1.8 times as dense. Its screen sits in the back
-  face behind a raised bezel, no lit outline, and counts the battery in his wrist computer's four
-  glyphs, two dashes a shot (`readout()` with `glyphs`). Held in the right hand alone. 2,742
-  vertices near, 1,686 far. It keeps its own shots, battery and
-  in-hand flag (`side`, `sideMag`, `sided`, two bytes more per player on the wire) apart from the
+- **Pistol (the user, 2026-11-26, rebuilt 2026-11-28).** A model of its own (`hunterPistol()`,
+  `src/client/pistol.ts`) on the plasma gun's grip, battery, button and screen face, so the hands
+  and the swap need nothing new. Built as a modern hand cannon: a straight slide round the bore,
+  its axis raised level with the screen (`HUNTER_MUZZLE`, 10.5 cm up against the marine's 7.5;
+  `tip()` takes it when `bronze`), the screen in an optic block on the slide's back, a frame to a
+  dust cover under the muzzle, a tight trigger guard and a trigger. Worn bronze with bone-paint
+  tribal marks (chevrons on the slide, tally marks on the block, a band of teeth on the dust
+  cover, diamonds down the rib), grooves cut as a dark strip over a lit lip (serrations at both
+  ends of the slide, its rib, an ejection port, the rail's slots), sights, and leather round the
+  grip. Drawn worn at level 3 (`Draw.w`): the armour's scuffs from the shader, 1.8 times as dense.
+  Its screen sits in the back face behind a raised bezel, no lit outline, and counts the battery in
+  his wrist computer's four glyphs, two dashes a shot (`readout()` with `glyphs`). Held in the
+  right hand alone. 2,358 vertices near, 1,374 far. It keeps its own shots, battery and in-hand
+  flag (`side`, `sideMag`, `sided`, two bytes more per player on the wire) apart from the
   harpoon's `ammo` and `mag`. While it is in hand, `step()` swaps them into the gun's fields and
   fires, charges, bursts (G) and reloads it with the gun's own code, then swaps them back
-  (`sideSwap()`): it shoots plasma as the marine's, step for step (`hunter.test.ts`).
+  (`sideSwap()`): it shoots plasma as the marine's, step for step (`hunter.test.ts`), but for:
+  - **Damage.** Half again the marine's, plain or charged (`Kit.pistol` 1.5, `room.ts`): two
+    plain shots take 3 health.
+  - **Burst.** Two shots on G, not `BURST` (`Kit.burst`).
+  - **Recoil.** A Desert Eagle's (the user, 2026-11-28): the look climbs 2.5 times `RECOIL`
+    plain and up to 17.5 times charged (`combat/create.ts`); the gun in view kicks twice as hard,
+    up to 5 charged, and settles in a fifth of a second (`fire(power, heavy)`, `effects.ts`). It
+    is pushed back at most 15 cm; past that it only throws its nose up. Third person has no kick,
+    as for every gun.
+  - **Colour.** Its balls, flash, splash and their lights are yellow (`YELLOW`,
+    `beams/constants.ts`), the shooter told by `balls.frame()`'s `gold`; a charged one still
+    turns orange.
 - **Disc.** It takes the laser rifle's slot (`KEY.RIFLE`, `rifled`, `rifle` 0: carried, nothing
   to spend), so the wire is unchanged. FIRE throws it (`STRIKE.DISK`) only while it is in his hand:
   it flies out and comes back to him like a boomerang (`Room.fly()`). His `clip` counts the ticks

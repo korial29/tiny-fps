@@ -1119,7 +1119,16 @@ export class Room {
         this.shot(foe, 1, by, b.dx, b.dz, FRAG.GUN, b.back);
       }
     } else if (!b.arc) {
-      this.shot(foe, b.power ?? 1, by, b.dx, b.dz, FRAG.GUN, b.back);
+      // The pistol's plasma, plain or charged: some kits' (the Hunter's) hit harder.
+      this.shot(
+        foe,
+        (b.power ?? 1) * ((by && this.kit(by).pistol) || 1),
+        by,
+        b.dx,
+        b.dz,
+        FRAG.GUN,
+        b.back,
+      );
     } else if (this.harm(foe, CUTS[b.arc].hp, by, FRAG.BLADE, felled(FALL.STRUCK, b.dx, b.dz))) {
       // The limb a blade would take along the arc's line, swung from a metre back on it.
       const from = by && { ...by.state, cut: b.arc, yaw: Math.atan2(-b.dx, -b.dz) };

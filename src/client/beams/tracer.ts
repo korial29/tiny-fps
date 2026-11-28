@@ -53,6 +53,7 @@ import {
   RIBBONS,
   BALL,
   RED,
+  YELLOW,
   GREEN,
   HOT,
   tint,
@@ -106,8 +107,8 @@ export const createTracer = (): Tracer => {
   };
 
   return {
-    flash(a, own, k = 0) {
-      glows = [...glows, { p: a, age: 0, own, hot: k }].slice(-MAX);
+    flash(a, own, k = 0, gold = false) {
+      glows = [...glows, { p: a, age: 0, own, hot: k, gold }].slice(-MAX);
     },
     charging(list) {
       hot = list;
@@ -116,10 +117,11 @@ export const createTracer = (): Tracer => {
       zaps = list;
       list.forEach(({ b }) => rnd() > 0.4 && spray(b, 2, 3));
     },
-    burst(at, red, big, face) {
-      glows = [...glows, { p: at, age: 0, splash: true, fine: !big, hot: red ? -0.6 : 0 }].slice(
-        -MAX,
-      );
+    burst(at, red, big, face, gold = false) {
+      glows = [
+        ...glows,
+        { p: at, age: 0, splash: true, fine: !big, hot: red ? -0.6 : 0, gold },
+      ].slice(-MAX);
       if (big) {
         spray(at, 2 * SPARKS, 7, red);
         return;
@@ -289,7 +291,7 @@ export const createTracer = (): Tracer => {
           ),
         );
       }
-      for (const { p, d, tail, power = 1, arc } of balls) {
+      for (const { p, d, tail, power = 1, arc, gold } of balls) {
         if (arc) {
           crescent(out, p, d, arc, eye);
           continue;
@@ -333,7 +335,11 @@ export const createTracer = (): Tracer => {
         const bolt = power === ROVER_BOLT;
         const big = bolt ? 0.8 : power ? 1 + 0.25 * (power - 1) : 0.7;
         BALL.forEach(([r, c, lift], i) => {
-          const rgb = bolt ? GREEN[i] : power ? tint(c, i, Math.min(1, (power - 1) / 2)) : RED[i];
+          const rgb = bolt
+            ? GREEN[i]
+            : power
+              ? tint(gold ? YELLOW[i] : c, i, Math.min(1, (power - 1) / 2))
+              : RED[i];
           disc(out, p, r * big, rgb, eye, lift);
           if (tail > 0.01) {
             ribbon(out, p, end, r * 0.5 * big, rgb, eye, lift, 0, 0.1);
@@ -442,7 +448,7 @@ export const createTracer = (): Tracer => {
           disc(out, p, 0.1 + 0.16 * k, [3.2 * k + 0.4, 2.6 * k + 0.3, 1.8 * k], eye, 0.08, 12);
         }
       }
-      for (const { p, age, splash, fine, hot: h = 0 } of glows.filter(
+      for (const { p, age, splash, fine, hot: h = 0, gold } of glows.filter(
         g => !g.boom && !g.tesla && !g.impact,
       )) {
         // A flash shrinks; a splash swells a little as it fades. A charged one is orange and bigger,
@@ -455,7 +461,7 @@ export const createTracer = (): Tracer => {
             fine
               ? r * SPLASH_WIDE[+(h < 0)] * (1.6 - 0.6 * k)
               : (splash ? r * (3 - 2 * k) : r * 0.7 * k) * (1 + Math.abs(h)),
-            (h < 0 ? RED[i] : tint(rgb, i, h)).map(c => c * (0.4 + 0.6 * k)),
+            (h < 0 ? RED[i] : tint(gold ? YELLOW[i] : rgb, i, h)).map(c => c * (0.4 + 0.6 * k)),
             eye,
             lift,
           ),
@@ -559,9 +565,14 @@ export const createTracer = (): Tracer => {
                         g.p,
                         g.fine ? 3 : 7,
                         (g.fine ? 1.2 : 2) * (1 - g.age / SPLASH),
-                        (g.hot! < 0 ? RED[0] : [0.35, 0.7, 1.6]) as Vec3,
+                        (g.hot! < 0 ? RED[0] : g.gold ? [1.6, 1.2, 0.2] : [0.35, 0.7, 1.6]) as Vec3,
                       )
-                    : point(g.p, 6, 1.3 * (1 - g.age / FLASH), [0.25, 0.55, 1.6]),
+                    : point(
+                        g.p,
+                        6,
+                        1.3 * (1 - g.age / FLASH),
+                        g.gold ? [1.6, 1.2, 0.2] : [0.25, 0.55, 1.6],
+                      ),
           ),
         ...[...balls]
           .sort((a, b) => dist(a) - dist(b))
@@ -573,7 +584,16 @@ export const createTracer = (): Tracer => {
                 ? point(o.p, 5, 1.4, [1.4, 0.7, 0.25])
                 : (o.power ?? 1) > 1
                   ? point(o.p, o.power === NADE ? 3 : 6, 1.5, [1.4, 0.55, 0.15])
-                  : point(o.p, 4, 1, o.power === 0 ? [1.4, 0.15, 0.1] : [0.25, 0.5, 1.4]),
+                  : point(
+                      o.p,
+                      4,
+                      1,
+                      o.power === 0
+                        ? [1.4, 0.15, 0.1]
+                        : o.gold
+                          ? [1.4, 1.05, 0.15]
+                          : [0.25, 0.5, 1.4],
+                    ),
           ),
         ...hot.slice(0, 2).map(({ p, k }) => point(p, 2 + 3 * k, 0.4 + 1.2 * k, [1.4, 0.55, 0.15])),
         ...rays

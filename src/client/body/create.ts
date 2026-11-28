@@ -390,8 +390,9 @@ export const createBody = (world?: World): Body => {
     const drawTilt = harpoonDraw ? 1 - ease(harpoonDraw) : 0;
     const disc = hunter && !!me?.rifled;
     // Standing still the gun breathes (idle()), stilled through a swap, which moves it on its own.
+    // Held in both hands it does not roll: the left hand stays on its front grip.
     const rest = idle(clock, (1 - clamp(w.amp * 4)) * (1 - tipped));
-    const roll = tipped * (rifle ? -1.1 : r ? 0.35 : -1.25) - 0.78 * drawTilt + rest.roll;
+    const roll = tipped * (rifle ? -1.1 : r ? 0.35 : -1.25) - 0.78 * drawTilt + rest.roll * (1 - r);
     const at: Vec3 = [
       Math.min(0.22, 0.18 * wide) * (1 - RIFLE[0] * r) +
         0.012 * a * s +
@@ -403,7 +404,6 @@ export const createBody = (world?: World): Body => {
     ];
     at[0] += rest.at[0];
     at[1] += rest.at[1];
-    at[2] += rest.at[2];
     // The rifle sits further out and higher than the rail gun, its counter in the lower view.
     const rf = rifle || harpoonDraw ? 1 : 0;
     at[0] += 0.02 * rf + 0.085 * drawTilt;
@@ -486,7 +486,7 @@ export const createBody = (world?: World): Body => {
     const at: Vec3 = [
       k[0] + 0.012 * a * s + rest.at[0],
       k[1] + 0.018 * a * c - 0.35 * (1 - w.blade) + rest.at[1],
-      k[2] + rest.at[2],
+      k[2],
     ];
     return { at, g: unit([k[3], k[4], k[5]]) };
   };

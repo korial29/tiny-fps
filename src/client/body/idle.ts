@@ -19,7 +19,7 @@ export const idle = (clock: number, still: number): Idle => {
   const breath = Math.sin(TAU * BREATH_HZ * clock);
   const drift = Math.sin(TAU * DRIFT_HZ * clock + 0.6);
   return {
-    at: [0.003 * drift * still, 0.004 * breath * still, 0.0015 * breath * still],
+    at: [0.003 * drift * still, 0.004 * breath * still, 0],
     roll: 0.014 * Math.sin(TAU * DRIFT_HZ * clock + 2.1) * still,
     nose: 0.01 * breath * still,
   };

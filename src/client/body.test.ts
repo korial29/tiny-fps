@@ -1193,10 +1193,11 @@ describe('looking down with a weapon in hand', () => {
   it.each(weapons)('leaves %s where it was when looking ahead', (_, o) => {
     const p = man(o);
     const body = watch(p, 90);
-    // Level and a little down, the hands sit as low and as close as they did.
+    // Level and a little down, the hands sit as low and as close as they did, give or take the
+    // breath at rest (idle()), which brings the katana's hand up to 3 mm nearer.
     for (const pitch of [0, -0.3]) {
       const [, r] = hands(p, body, pitch);
-      expect(r[2]).toBeLessThan(0.45);
+      expect(r[2]).toBeLessThan(0.455);
     }
   });
 

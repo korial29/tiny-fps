@@ -377,6 +377,7 @@ Bots do not go for them.
 
 Standing still, the weapon in the first person breathes: it rises and falls 4 mm once every four
 seconds, its nose 0.6° with it, and drifts 3 mm across in a slow figure eight with a 0.8° roll
-(`src/client/body/idle.ts`). `holster()` adds it to every gun and `blade()` to the katana's guard.
+(`src/client/body/idle.ts`). A gun held in both hands does not roll, so the left hand stays on its
+front grip. `holster()` adds it to every gun and `blade()` to the katana's guard.
 It fades out as the holder walks, where the stride's sway takes over, and holds still through a
 swap, a cut and a saber lock.

@@ -154,5 +154,10 @@ in the same change and consult the user about any remaining increase.
 - When my request is unrelated to the current task, say so in one line
   and suggest I run /clear before continuing. Don't start the new task
   until I confirm.
+- When I say a change is OK, suggest I run /clear before you create the PR.
+  The PR and CI steps need only the branch and its diff, not the history of
+  the iterations.
+- After about five visual iterations (screenshots) on the same change,
+  suggest I run /compact.
 - For broad searches or exploration, delegate to a subagent so the
   results don't pile up in the main context.

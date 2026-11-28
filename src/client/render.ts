@@ -6,6 +6,9 @@
 // colour writes off. The scene goes into an offscreen target, then a second, small program (POST)
 // turns it into the picture on the canvas. No DOM beyond the canvas.
 import { fury, plate } from './boons';
+import { createRgb } from './render/colour';
+import { placePieces } from './render/pieces';
+import { linkProgram } from './render/program';
 import { GLORY_HP } from '../shared/constants';
 import { ROLE } from '../shared/kit';
 import { heightOf } from '../shared/physics';
@@ -124,21 +127,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const was: [number, number][] = [];
   const dust = createDust();
   let clock: number | undefined;
-  const pen = document.createElement('canvas').getContext('2d')!;
-  const known = new Map<string, number[]>();
-  /** Any CSS colour to [r, g, b] in 0..1, gray when the browser does not know it. */
-  const rgb = (css: string) => {
-    let c = known.get(css);
-    if (!c) {
-      pen.fillStyle = '#888';
-      pen.fillStyle = css;
-      const v = parseInt(pen.fillStyle.slice(1), 16);
-      const n = v >= 0 ? v : 0x888888;
-      known.set(css, (c = [n >> 16, (n >> 8) & 255, n & 255].map(x => x / 255)));
-    }
-    return c;
-  };
 
+  const rgb = createRgb();
   const size = () => backing(canvas.clientWidth, canvas.clientHeight, devicePixelRatio);
   // What is drawn is the world plus a city, a street and the runner's red; the physics knows only `world`.
   const ground = scenery(world, d);
@@ -388,59 +378,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   let [sent, roomy] = [0, 0];
   /** The texture of the store's data (store.ts, unit 4), its rows, and the floats of `data` it holds. */
   let [flesh, rows, read] = [{} as WebGLTexture, 0, 0];
-  /** The frame's pieces, drawn after the frame's own vertices in every pass; in a `depth` pass, not the thin ones. */
-  const place = (depth = false) => {
-    let [gp, fu] = [0, 0];
-    for (let i = 0; i < pieces.length; i++) {
-      const { m, q, t, k, f, w, h, s, z } = pieces[i];
-      const [g, r] = glowPieces[i] ?? [0, 0];
-      if (!depth && (g !== gp || r !== fu)) {
-        [gp, fu] = [g, r];
-        uni('uniform1f', 'Gp', gp);
-        uni('uniform1f', 'Fu', fu);
-      }
-      if (depth && s) {
-        continue;
-      }
-      uni('uniform1f', 'Ak', +(w ?? 0));
-      uni('uniform1f', 'Fz', z ?? 0);
-      if (f) {
-        // Posed by the shader from its texels: no vertex array.
-        gl.bindVertexArray(none);
-        uni('uniform1i', 'Sm', f.kind);
-        uni('uniform1f', 'Ss', f.seed ?? 0);
-        // The skin's last: 2 its chitin (CHITIN), 3 a woven suit (WEAVE), 4 the ninja's plated armour (quilted on the trunk, Wa + 4), else whether an armour is plated.
-        uni('uniform4i', 'Sb', ...f.at, f.chitin ? 2 : f.woven ? 3 : f.quilt ? 4 : +!!f.plate);
-        uni('uniform4fv', 'Sq', f.d);
-        uni('uniform3fv', 'Sp', f.pal);
-        uni('uniform4fv', 'Sw', f.face);
-        uni('uniform3fv', 'Sc', [...(f.plate ?? [0, 0, 0]), ...(f.accent ?? [0, 0, 0])]);
-        gl.drawArrays(gl.TRIANGLES, 0, m.count);
-        uni('uniform1i', 'Sm', 0);
-      } else {
-        gl.bindVertexArray(kept);
-        uni('uniform4fv', 'R', [...q, ...t, k]);
-        if (h) {
-          // Close hair, coloured and swayed by the shader (mode 3, swayOf()).
-          uni('uniform1i', 'Sm', 3);
-          uni('uniform3fv', 'Hc', h.rgb);
-          uni('uniform4f', 'Hs', ...h.sw, h.t);
-        }
-        gl.drawArrays(gl.TRIANGLES, m.first, m.count);
-        if (h) {
-          uni('uniform1i', 'Sm', 0);
-        }
-      }
-    }
-    if (gp || fu) {
-      uni('uniform1f', 'Gp', 0);
-      uni('uniform1f', 'Fu', 0);
-    }
-    uni('uniform1f', 'Ak', 0);
-    uni('uniform1f', 'Fz', 0);
-    uni('uniform4fv', 'R', STILL);
-    gl.bindVertexArray(main);
-  };
+
+  const place = (depth = false) =>
+    placePieces(gl, uni, pieces, glowPieces, main, kept, none, depth);
 
   /** (Re)allocates the buffer at cap bytes and puts the level back at its head. */
   const alloc = () => {
@@ -448,24 +388,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(ground));
   };
 
-  const link = (vert: string, frag: string, names: string[]) => {
-    const prog = gl.createProgram();
-    for (const [type, src] of [
-      [gl.VERTEX_SHADER, vert],
-      [gl.FRAGMENT_SHADER, frag],
-    ] as const) {
-      const sh = gl.createShader(type)!;
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      gl.attachShader(prog, sh);
-    }
-    gl.linkProgram(prog);
-    gl.useProgram(prog);
-    return [
-      prog,
-      Object.fromEntries(names.map(n => [n, gl.getUniformLocation(prog, n)!])),
-    ] as const;
-  };
+  const link = (vert: string, frag: string, names: string[]) => linkProgram(gl, vert, frag, names);
 
   /** A w x h texture with a framebuffer to draw into it, in `format` (the scene's by default). */
   const target = (w: number, h: number, format = fmt): Target => {

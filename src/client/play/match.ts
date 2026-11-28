@@ -689,6 +689,23 @@ export const play = (
           (world.def.ammo?.length ?? 0) +
           (world.def.cells?.length ?? 0),
       ),
+      furies: packsOf(
+        world.def.furies,
+        match.packs,
+        (world.def.packs?.length ?? 0) +
+          (world.def.ammo?.length ?? 0) +
+          (world.def.cells?.length ?? 0) +
+          (world.def.vests?.length ?? 0),
+      ),
+      plates: packsOf(
+        world.def.plates,
+        match.packs,
+        (world.def.packs?.length ?? 0) +
+          (world.def.ammo?.length ?? 0) +
+          (world.def.cells?.length ?? 0) +
+          (world.def.vests?.length ?? 0) +
+          (world.def.furies?.length ?? 0),
+      ),
     };
     // What the live steps did, once: the camera and the sounds read it, the inputs sent do not.
     const hit = predictor.events();
@@ -697,6 +714,7 @@ export const play = (
     // Seated, the move keys are the rover's: no strafe leans the view.
     fx.update(me, seat ? 0 : ctl.keys, dt, hit, body.phase);
     hud.hurt(fx.hurt);
+    hud.fury(!!me?.fury);
     hud.glare(fx.glare);
     const carrying = !!match?.flags.some(f => f.state === FLAG.CARRIED && f.by == you.id);
     const car = driving ? rovers[wheel] : undefined;
@@ -1036,7 +1054,7 @@ export const play = (
           button?.draw(v, pov, st?.phase ?? PHASE.READY, now / 1000, dt);
           wrecks.draw(v);
         },
-        { width, height, now: melee.clock(now) },
+        { width, height, now: melee.clock(now), fury: !!me?.fury },
       );
       if (painted) {
         displayed = predictor.viewTick(now);

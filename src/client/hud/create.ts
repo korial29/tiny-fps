@@ -207,6 +207,7 @@ export const createHud = (
   const [redFlag, blueFlag] = [...bar.querySelectorAll<HTMLElement>('small')];
   const pips = [...one('ul').querySelectorAll('li')];
   const plates = pips.splice(HP_MAX);
+  const furyTag = one('bdi');
   /** As many health pips as `max`, before the armour's. */
   const pipsOf = (max: number) => {
     lastVitals = undefined;
@@ -346,6 +347,11 @@ export const createHud = (
       rim.hidden = !on;
       // Under a space helmet no haircut shows: no pictures of them.
       menu.classList.toggle('hm', on);
+    },
+    fury(on) {
+      if (furyTag.hidden === on) {
+        furyTag.hidden = !on;
+      }
     },
     hurt(level) {
       const v = level < 0.01 ? '' : `${Math.min(1, level)}`;
@@ -493,14 +499,14 @@ export const createHud = (
       fallen.style.opacity = `${Math.min(level, 1)}`;
       set(fallen, fallen.hidden ? '' : `${what}\nBack in ${left.toFixed(1)}`);
     },
-    banner(text, team) {
+    banner(text, team, color) {
       banner.hidden = false;
       // Each banner pops in again.
       banner.style.animation = 'none';
       void banner.offsetWidth;
       banner.style.animation = '';
       set(banner, text);
-      banner.style.color = team === undefined ? '#fff' : TEAM_COLOR[team];
+      banner.style.color = color ?? (team === undefined ? '#fff' : TEAM_COLOR[team]);
       clearTimeout(timer);
       timer = setTimeout(() => (banner.hidden = true), BANNER_MS);
     },

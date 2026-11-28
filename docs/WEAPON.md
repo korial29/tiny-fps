@@ -342,3 +342,33 @@ blow shows, sounds and, for the own one, is felt.
 | Daze      | Host and prediction (`physics.ts`): a foe a cut, a blow or a swipe hits and does not put down gets `daze` `DAZE_TICKS` (1 s). Once his stumble is over, his floor speed is capped from `DAZE_SPEED` (2 m/s) back up to `SPRINT_SPEED` as it runs out. One byte more per player on the wire (65).                                                                                                                                                                                                                                                             |
 | Feedback  | `src/client/melee/`: the client finds each landed blow (its attacker's `hits` went up mid-swing, and a foe within the swing's reach, with `SLACK`, lost health). The victim gets a glowing scar on his chest along the blade's way (`scars.ts`): white hot, yellow and orange for 1.5 s, an ember by `SCAR_LIFE` (4 s), three streaks for the claws, gone when he is down. Blood is thrown the way of the cut, more on a kill, with the blade's sparks. Each blow has its own sound: `SLICE` (katana), `REND` (claws), `KILL` and `SEVER` (`sfx/layers.ts`). |
 | Own blow  | A hit-stop (`STOP`: the drawn clock stands still 55 ms, 80 for a heavy cut, 110 for a kill; the camera stays free), a short shake rolled toward the cut's side and a zoom of the view by a few degrees (`Effects.smite`).                                                                                                                                                                                                                                                                                                                                    |
+
+## The power-ups: the double damage and the super armour (the user, 2026-11-28)
+
+One of each a map, on its centre line, where it is seen from afar but hard to reach (`WorldDef.furies`,
+`WorldDef.plates`, after the armours in `Snapshot.packs`; constants after `ARMOR_BACK`).
+
+| What          | How                                                                                                                                                                                                                                                                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Double damage | Taken by anyone up within `PACK_R` (again while it runs: it starts over): `PlayerState.fury`, `FURY_TICKS` (20 s), the host's alone. `Room.harm()` doubles every point its holder deals to another, whatever the weapon (the ninja's halves too, after they are banked). Lost on going down. Back `BOON_BACK` (60 s) after it was taken.    |
+| Super armour  | Taken by a class with armour short of `SUPER_ARMOR` (8): the armour filled to 8. A vest only fills to `ARMOR_MAX` (3), so it never takes it back down; worn under 3 a vest fills it to 3. Lost on going down. Back `BOON_BACK` after it was taken.                                                                                          |
+| Wire          | The armour is 4 bits: its low two bits 6-7 of `lost`, its high two bits 4-5 of `mag` (the gun's battery, `GUN_MAG` 15, keeps bits 0-3). Whether a double damage runs is bit 6 of `mag` (the ticks stay on the host).                                                                                                                        |
+| Drawn         | `src/client/boons/`: the double damage two red crystals turning each its own way over a white-hot core, glowing and beating; the super armour the armour's cuirass (`armour()` in `props.ts`) recoloured gold, 1.3 times as big, its shield white-blue.                                                                                     |
+| Its holder    | Tinted a light red with a red glow at his edges (`Fu` in the scene shader: his team's colour still shows), in third person (`glowRanges`, `glowPieces` with the glory kill's pulse) and in his own first-person view (`FrameView.fury`, around the own body's draw). The HUD shows "2× damage" over the health, beating (`Hud.fury()`).     |
+| Sounds        | `SOUND.FURY` over every shot of a holder, his own and the others' where they are; `FURY_TAKE` and `PLATE_TAKE` when taken, with the power-up's name in the middle of the screen in its colour (`Hud.banner()`'s `color`: red, gold). All original, synthesized as the others (`sfx/layers.ts`), after Quake 3's quad damage only in spirit. |
+| HUD           | The armour's gold pips go up to `SUPER_ARMOR`.                                                                                                                                                                                                                                                                                              |
+
+Where they stand (each flown with the physics in `src/shared/boons.test.ts`):
+
+- **Landfall**: two tall islets on the centre line behind the tail (`SPIRES` in `shared/beach/islets.ts`,
+  their form the same either side of the line), 2.3 and 2.4 m over the water: too high to climb from
+  it, a jump from the islets beside them, 2.5 to 5 m off and 1.1 to 1.5 m lower, and a pull up. The
+  double damage on the nearer, the super armour on the further.
+- **Highline**: the double damage half way along the Spine's 0.5 m beam over the plaza (26 m); the
+  super armour on the plaza's glass canopy (21.9 m), a long jump down from the platforms over
+  Midtown's ladder, 6.3 m off.
+- **Tranquility**: two rock spires in the middle of the rille (`SPIRES` in `moon.ts`, drawn as the east
+  stones), 7 to 8 m from either lip and over 2 m up: a sprint, a jump and a pull up over the void.
+  The double damage on the west one, the super armour on the east one.
+
+Bots do not go for them.

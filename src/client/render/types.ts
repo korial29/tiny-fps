@@ -31,6 +31,8 @@ export interface FrameView {
   width: number;
   height: number;
   now: number;
+  /** A double damage runs on the own player: his own body is tinted red, as the others see him. */
+  fury?: boolean;
 }
 
 export interface Renderer {

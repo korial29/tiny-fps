@@ -1,4 +1,5 @@
 import {
+  ARMOR_MAX,
   CHARGE_MAX,
   CHARGE_TAP,
   CHARGE_TICKS,
@@ -63,7 +64,7 @@ import { surface } from '../melt';
 export const createCombat = (
   world: World,
   audio: Pick<Audio, 'play'> & Partial<Pick<Audio, 'loop'>>,
-  hud: Pick<Hud, 'vitals' | 'hit' | 'down'>,
+  hud: Pick<Hud, 'vitals' | 'hit' | 'down' | 'banner'>,
   fx: Pick<Effects, 'fire' | 'cut' | 'wound' | 'lie' | 'quake' | 'blow' | 'punch'>,
   tracer: Pick<
     Tracer,
@@ -435,7 +436,23 @@ export const createCombat = (
           cry(me.id, died, undefined, dreadful({ life: life(was), vy: was.vy }, me));
           fx.wound();
         } else if (was && life(me) > life(was) && !was.down) {
-          audio.play((me.armor ?? 0) > (was.armor ?? 0) ? SOUND.ARMOR : SOUND.PACK);
+          // The super armour: past what a vest gives, its own sound and its name on the screen.
+          const plated = (me.armor ?? 0) > ARMOR_MAX && (me.armor ?? 0) > (was.armor ?? 0);
+          audio.play(
+            plated
+              ? SOUND.PLATE_TAKE
+              : (me.armor ?? 0) > (was.armor ?? 0)
+                ? SOUND.ARMOR
+                : SOUND.PACK,
+          );
+          if (plated) {
+            hud.banner('Super armour', undefined, '#ffc93a');
+          }
+        }
+        // A double damage taken: its sound, and its name on the screen in its red.
+        if (was && me.fury && !was.fury) {
+          audio.play(SOUND.FURY_TAKE);
+          hud.banner('Double damage', undefined, '#ff4a3a');
         }
         // The Hunter's `rail` is his shoulder cannon's countdown to a shot back (gun.ts), not a rail
         // gun picked up: it rises on each shot, silently (the user, 2026-11-24).
@@ -530,6 +547,10 @@ export const createCombat = (
         from = muzzleOf(v);
         tracer.mount(from);
         for (const p of pending) {
+          // A double damage running: its sound over the shot's.
+          if (p.fury) {
+            audio.play(SOUND.FURY, undefined, -1.5);
+          }
           // The Hunter's disc, in the laser rifle's slot (the user, 2026-11-23).
           const discShot = hunter(p.id) && !!p.rifled;
           if (p.wield && !discShot) {
@@ -583,6 +604,9 @@ export const createCombat = (
         const at: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
         if (p.zapping && !(hunter(p.id) && p.railed)) {
           zap(zaps, p, gun(p), dt, now, at);
+        }
+        if (was !== undefined && p.shots != was && p.fury) {
+          audio.play(SOUND.FURY, at, -1.5);
         }
         if (was !== undefined && p.shots != was && lobbed(p)) {
           thump(p, gun(p), now, at);

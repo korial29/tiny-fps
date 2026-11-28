@@ -94,7 +94,10 @@ export const GROUP =
   '00' +
   '11' +
   // SLICE, REND, KILL, SEVER: the combat's, with the blades' and the claws'.
-  '2222';
+  '2222' +
+  // FURY: over a shot, with the weapons; FURY_TAKE, PLATE_TAKE: the pickups', with the game's events.
+  '2' +
+  '55';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};
 /** Sets bus `i` to `db` live, and keeps the mix for the next visit; none, the mix as made. */

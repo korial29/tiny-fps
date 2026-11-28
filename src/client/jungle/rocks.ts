@@ -1,5 +1,5 @@
 // Landfall's headlands (docs/BEACH.md): the rocks of ROCKS and those drawn only past them, in granite.
-import { FRAME, ISLETS, ROCKS, ZED, blockOf, isletOf } from '../../shared/beach';
+import { FRAME, ISLETS, ROCKS, SPIRES, ZED, blockOf, isletOf } from '../../shared/beach';
 import type { Vec3 } from '../mesh';
 import { rockMid } from '../../shared/moon';
 import { hash, noise } from '../../shared/relief';
@@ -60,6 +60,13 @@ const islet = (o: number[], gy: Ground, l: number[]) => {
 export const islets = (gy: Ground): number[] => {
   const o: number[] = [];
   ISLETS.forEach(l => islet(o, gy, l));
+  return o;
+};
+
+/** The two tall islets on the centre line (SPIRES), drawn once. */
+export const spires = (gy: Ground): number[] => {
+  const o: number[] = [];
+  SPIRES.forEach(l => islet(o, gy, l));
   return o;
 };
 

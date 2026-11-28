@@ -25,7 +25,7 @@ import {
 import { MID, STONE, WOOD, ZED, type Vec3 } from './constants';
 import { CAMP, DECKS, DEPTH, EDGE, FRAME, HOLD, HULL } from './frame';
 import { at, CELL, NODE, walked } from './ground';
-import { BOUND, ISLES } from './islets';
+import { BOUND, ISLES, SPIRE_PARTS, SPIRES, isletOf } from './islets';
 import { CRAGS, TRUNKS } from './rocks';
 import { wing } from './wing';
 import { BACK, centre, GAPS } from './wreck';
@@ -130,7 +130,13 @@ export const BEACH: WorldDef = {
   name: 'Landfall',
   tag: 'Beach · wreck',
   lore: 'A ship came down across a Caribbean beach, its tail in the lagoon and its nose in the trees. The survivors camp at either end of the sand and fight over the wreck between them.',
-  brushes: [...half, ...half.map(flip), ...centre],
+  brushes: [
+    ...half,
+    ...half.map(flip),
+    ...centre,
+    // The two tall islets on the centre line, written once.
+    ...SPIRE_PARTS.map(([x0, y0, z0, x1, y1, z1]) => ghost(box(x0, y0, z0, x1, y1, z1, STONE))),
+  ],
   tints: Object.values(CABIN),
   teams: [team(true), team(false)],
   // Health: the camp, the strand's west, the hold's door, the first float, the trees; one in each gap.
@@ -161,6 +167,10 @@ export const BEACH: WorldDef = {
   ),
   // Armour: on the engine in the lagoon, and on the hull's back over the wings.
   vests: both([on(ENGINE)], [63, BACK[1], MID]),
+  // The power-ups (the user, 2026-11-28), seen from the whole beach on the two tall islets behind
+  // the tail: the double damage on the nearer, the super armour on the further.
+  furies: [[SPIRES[0][0], isletOf(SPIRES[0]).top, MID]],
+  plates: [[SPIRES[1][0], isletOf(SPIRES[1]).top, MID]],
   // A buggy a camp (the user, 2026-11-27), at the east edge of its level sand clear of the crates,
   // its nose toward the other camp: red's, then blue's. The rover's chassis (rover.ts).
   rovers: [

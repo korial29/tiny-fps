@@ -1,5 +1,6 @@
 // Landfall's headlands (docs/BEACH.md): the rocks of ROCKS and those drawn only past them, in granite.
-import { FRAME, ROCKS, ZED, blockOf } from '../../shared/beach';
+import { FRAME, ISLETS, ROCKS, ZED, blockOf, isletOf } from '../../shared/beach';
+import type { Vec3 } from '../mesh';
 import { rockMid } from '../../shared/moon';
 import { hash, noise } from '../../shared/relief';
 import { STRIDE } from '../mesh';
@@ -36,6 +37,30 @@ export const rock = (o: number[], gy: Ground, [x, z, R, H, s, lift = 0]: number[
     o[i + 9] *= 0.4 + 0.6 * sm((o[i + 1] - wet) / 1.5);
   }
   facet(o, from);
+};
+
+/** An islet of ISLETS (shared/beach.ts isletOf()): granite from the bed up out of the water, wet up its walls. */
+const islet = (o: number[], gy: Ground, l: number[]) => {
+  const [x, z, , , s] = l;
+  const { g, mid, top, reach } = isletOf(l);
+  const from = o.length;
+  const pt = (u: Vec3): Vec3 => {
+    const d = reach(u);
+    return [x + u[0] * d, mid + u[1] * d, z + u[2] * d];
+  };
+  stone(o, 3, pt, g, top, s, 0.72 + 0.14 * hash(s, 5, 41), gy);
+  for (let i = from; i < o.length; i += STRIDE) {
+    const wet = FRAME.water + 0.15 + 0.3 * noise(0.6 * o[i], 0.6 * o[i + 2], 9);
+    o[i + 9] *= 0.45 + 0.55 * sm((o[i + 1] - wet) / 0.4);
+  }
+  facet(o, from);
+};
+
+/** Red's islets behind the tail (ISLETS), from the bed up out of the water, on red's ground. */
+export const islets = (gy: Ground): number[] => {
+  const o: number[] = [];
+  ISLETS.forEach(l => islet(o, gy, l));
+  return o;
 };
 
 /** Each triangle's normals turned a quarter of the way to its face's: a block of granite shows a little of its facets, not a smooth mass. */

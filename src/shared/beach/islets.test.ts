@@ -1,0 +1,89 @@
+// Landfall's islets behind the tail (docs/BEACH.md), and a swimmer climbing out onto a low top.
+import { describe, expect, it } from 'vitest';
+import { Sim, toward } from '../../../test/pilot';
+import { BEACH, FRAME, HULL, ISLETS, ZED, isletOf, walked } from '../beach';
+import { GRAB_MAX, GRAB_MIN, SWIM_DEPTH } from '../constants';
+import { KEY, MODE } from '../types';
+import { build } from '../world';
+
+const world = build(BEACH);
+const MID = ZED / 2;
+/** A swimmer's feet. */
+const FEET = FRAME.water - SWIM_DEPTH;
+/** Whether a top can be caught from the water. */
+const low = (top: number) => top - FEET >= GRAB_MIN && top - FEET <= GRAB_MAX;
+
+/** A swimmer `off` m out of an islet's outline toward the bearing (ux, uz), afloat. */
+const afloat = (l: number[], ux: number, uz: number, off = 1.5): Sim => {
+  const [x, z] = l;
+  const r = isletOf(l).outline(ux, uz) + off;
+  const s = new Sim(structuredClone(Sim.at(world).p), world).put(
+    x + ux * r,
+    FEET - 0.4,
+    z + uz * r,
+  );
+  s.run(2, 0);
+  expect(s.p.mode).toBe(MODE.SWIM);
+  return s;
+};
+/** Round each islet: square on to the boxes' faces and between them. */
+const BEARINGS = [0, 1, 2, 3, 4, 5, 6, 7].map(k => [
+  Math.cos((k * Math.PI) / 4),
+  Math.sin((k * Math.PI) / 4),
+]);
+
+describe('Landfall islets', () => {
+  it('stand in red’s half of the sea behind the tail, apart, and their twins in blue’s', () => {
+    expect(ISLETS.length).toBeGreaterThan(25);
+    for (const [x, z, R] of ISLETS) {
+      expect(x).toBeLessThan(FRAME.sea + 8);
+      expect(z - 1.6 * R).toBeGreaterThan(MID);
+      expect(walked(x, z)).toBeLessThan(FEET);
+    }
+    // Clear of the tail.
+    for (const [x, z, R] of ISLETS) {
+      expect(x + 1.6 * R < HULL.sections[0][0] || z - 1.6 * R > MID + HULL.r).toBe(true);
+    }
+    const tops = new Set(ISLETS.map(l => isletOf(l).top));
+    for (const top of tops) {
+      const red = world.def.brushes.filter(b => b.max[1] === top && b.min[2] > MID).length;
+      const blue = world.def.brushes.filter(b => b.max[1] === top && b.max[2] < MID).length;
+      expect(blue).toBe(red);
+    }
+  });
+
+  it('are mostly low enough to be climbed from the water; a few stand too high', () => {
+    const n = ISLETS.filter(l => low(isletOf(l).top)).length;
+    expect(n / ISLETS.length).toBeGreaterThan(0.7);
+    expect(n).toBeLessThan(ISLETS.length);
+  });
+
+  it('lets a swimmer climb out onto a low one from any side, and not onto a high one', () => {
+    for (const l of ISLETS) {
+      const { top } = isletOf(l);
+      for (const [ux, uz] of BEARINGS) {
+        const s = afloat(l, ux, uz);
+        const yaw = toward(s.p.x, s.p.z, l[0], l[1]);
+        s.until(p => p.ground && p.mode === MODE.GROUND, KEY.FORWARD, yaw, 240);
+        const at = `islet ${l[0].toFixed(1)}, ${l[1].toFixed(1)} from ${ux.toFixed(1)}, ${uz.toFixed(1)}`;
+        if (low(top)) {
+          expect(s.modes.has(MODE.CLIMB), at).toBe(true);
+          expect(s.p.y, at).toBeCloseTo(top, 4);
+        } else {
+          // Never up onto it (a neighbour close by may be climbed instead).
+          expect(s.p.y, at).toBeLessThan(top - 1);
+        }
+      }
+    }
+  });
+
+  it('lets a swimmer climb onto a float in the lagoon', () => {
+    // The first float, 0.35 m over the water: swum at from the west.
+    const s = new Sim(structuredClone(Sim.at(world).p), world).put(13.5, FEET - 0.4, 142.5);
+    s.run(2, 0);
+    expect(s.p.mode).toBe(MODE.SWIM);
+    s.until(p => p.ground && p.mode === MODE.GROUND, KEY.FORWARD, toward(0, 0, 1, 0), 240);
+    expect(s.modes.has(MODE.CLIMB)).toBe(true);
+    expect(s.p.y).toBeCloseTo(0.35, 4);
+  });
+});

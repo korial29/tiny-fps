@@ -131,9 +131,9 @@ describe('LANDFALL', () => {
     expect(BEACH.fog![3]).toBeLessThan(0.003);
   });
 
-  it('has brushes with min below max, known textures and tints, under 1,100 of them, six in ten the ghosts of rocks and trunks', () => {
+  it('has brushes with min below max, known textures and tints, under 1,300 of them, six in ten the ghosts of rocks, islets and trunks', () => {
     expect(brushes.length).toBeGreaterThan(300);
-    expect(brushes.length).toBeLessThan(1100);
+    expect(brushes.length).toBeLessThan(1300);
     expect(solid.length).toBeLessThan(480);
     expect(brushes.filter(b => b.ghost).length).toBeGreaterThan(0.55 * brushes.length);
     const tex: number[] = Object.values(TEX);
@@ -403,15 +403,17 @@ describe('LANDFALL, the water', () => {
     for (const z of [147, 157, 175, 195, 205, 95, 65]) {
       const s = red().put(FRAME.shore, 0, z, WEST);
       let respawned = false;
+      // Up to his first stroke: further out the islets stand in the way, and he climbs them.
       s.until(
-        p => ((respawned ||= (p.ev & EV.RESPAWN) !== 0), false),
+        p => ((respawned ||= (p.ev & EV.RESPAWN) !== 0), p.mode === MODE.SWIM),
         () => KEY.FORWARD,
         WEST,
         600,
       );
+      s.run(100, KEY.FORWARD, WEST);
       expect(respawned, `z ${z}`).toBe(false);
       expect(s.p.mode, `z ${z}`).toBe(MODE.SWIM);
-      expect(s.p.x).toBeLessThan(15);
+      expect(s.p.x).toBeLessThan(FRAME.shore - 10);
       expect(s.p.y).toBeCloseTo(FRAME.water - SWIM_DEPTH, 5);
       expect(Math.hypot(s.p.vx, s.p.vz)).toBeLessThan(SWIM_SPEED + 1e-3);
       expect(s.modes.has(MODE.SWIM)).toBe(true);

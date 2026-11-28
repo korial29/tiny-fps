@@ -11,7 +11,7 @@ scene, nothing copied from a film or a series.
 
 - Metres, y up. Play area x 0..110, z 0..250 (`ZED = 250`, 200 until 2026-11-26). Red's half is
   z > 125, blue's the mirror (z → ZED − z, the red tint to blue), as Tranquility.
-- Across x (`FRAME` in `src/shared/beach.ts`): deep water at x = 0, the waterline at x = 30, the
+- Across x (`FRAME` in `src/shared/beach/frame.ts`): deep water at x = 0, the waterline at x = 30, the
   first trees at x = 90, nothing walked past x = 110. Along z the sand runs on past each camp to
   the headlands, whose walls stand 10 m past each end, at z = −10 and z = 260.
 - The water's surface is y = 0. The sand rises from the waterline to about 2.5 m at the trees and
@@ -64,8 +64,8 @@ building.
 
 | Piece    | Files                                                     | What                                                                                   |
 | -------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Contract | `shared/beach.ts` constants, `world.ts`, `maps.ts`, stubs | The frame, the wreck's footprint, a flat playable map                                  |
-| Map      | `shared/beach.ts`, `shared/beach.test.ts`                 | Relief, the wreck and the debris as grey boxes, packs, spawns, the tests               |
+| Contract | `shared/beach/` constants, `world.ts`, `maps.ts`, stubs   | The frame, the wreck's footprint, a flat playable map                                  |
+| Map      | `shared/beach/`, `shared/beach.test.ts`                   | Relief, the wreck and the debris as grey boxes, packs, spawns, the tests               |
 | Shore    | `client/shore.ts`, the water in `render.ts`               | The sand's mesh, the water, the horizon, the sky                                       |
 | Edge     | `client/jungle/`, `client/foliage/`, `client/burnt/`      | The forest with its levels of detail, the headlands, the burnt trees round the nose    |
 | Wreck    | `client/hulk/`                                            | The hull, wings, engines, debris and inside, drawn on the map's boxes (after playtest) |
@@ -99,7 +99,7 @@ Target: 300,000 vertices at most (Tranquility: 436,467), match-frame JavaScript 
   the centre line a bot is given by its id, the lagoon's legs as links. Over 24 matches: east gap
   1,130 crossings, west 1,053, hold 998, back 801, lagoon 516; no drowning; 113 wins for the north
   camp against 115 for the south with the camps swapped.
-- The fires burn (the user, 2026-11-25): `FIRES` in `shared/beach.ts` is where smoke.ts draws the
+- The fires burn (the user, 2026-11-25): `FIRES` in `shared/beach/camp.ts` is where smoke.ts draws the
   columns, sfx.ts crackles and the room burns (`WorldDef.fires`): a body in the flames takes
   `FIRE_HP` at once, then each `FIRE_TICKS` (3 hp a second), nobody's hit. None on a way across:
   the nacelle's fire on the sand east of it, the lagoon engine's on its south-west corner.
@@ -114,7 +114,7 @@ The first wreck read as a pipe in terraces. Its shape was blocked out in Blender
 (nothing of it ships), then written again here. What follows replaces the hull, the wings and the
 bots' routes described above.
 
-- **Hull** (`SHIP`, `LINES`, `DECKS`, `section()` in `beach.ts`): round and hollow, a shell 0.85 m
+- **Hull** (`SHIP`, `LINES`, `DECKS`, `section()` in `beach/frame.ts`): round and hollow, a shell 0.85 m
   thick, the backs where they were (11, 13.25, 14.5 m). Each section has a floor and two decks: the
   middle one the hold (1.25 m), a deck (4.5 m) and the gallery (8.5 m). Tears in both flanks at
   every level, holes in the back and in the decks offset from one level to the next, the broken
@@ -200,7 +200,7 @@ The beach is 25 % longer, the camps further apart, and the headlands read as the
   field of debris and the camp went a panel (west), a standing container and the rifle's crate.
   The line of debris's first panel and container are lower (0.65 m, 1.875 m over the sand): the
   dunes are higher there than on the camp's level sand, and the jumps keep their steps.
-- The lattice (`relief.origin`, `NODE` in `beach.ts`) runs through z = 1, so a row of nodes lies on
+- The lattice (`relief.origin`, `NODE` in `beach/ground.ts`) runs through z = 1, so a row of nodes lies on
   the centre line and every node has its twin (250 / 4 is not whole). The sand round the wreck is
   node for node what it was round z = 100.
 - The headland (the user, second pass): the beach is seen to go on. Behind the camp, ten low
@@ -212,7 +212,7 @@ The beach is 25 % longer, the camps further apart, and the headlands read as the
   line runs 70 m past the end on the trees' side only (from x = 80). `massed()` is finer on a low
   block (1 m strips, 1 m layers): 356 boxes for both headlands, 851 brushes in all (1,007 before).
   The palms' first row is 28 trunks a side.
-- The blocks' form is `blockOf()` in `beach.ts`, not moon.ts `rockOf()`: superellipsoids of the
+- The blocks' form is `blockOf()` in `beach/rocks.ts`, not moon.ts `rockOf()`: superellipsoids of the
   powers 4 and 8 blended (flat faces, rounded edges), turned and stretched by the seed, sheared by
   two steep planes, dented by a low noise. jungle/rocks.ts turns each triangle's normals a quarter of the
   way to its face's, so the faces read.
@@ -239,7 +239,7 @@ The beach is 25 % longer, the camps further apart, and the headlands read as the
 No way across is walked any more: every one is climbed, on the wreck or through it. This replaces
 the gaps crossed on foot and the hold walked into described above.
 
-- **The gaps** (`GAPS` in `beach.ts`): a heap of wreckage across each, from one broken end to the
+- **The gaps** (`GAPS` in `beach/wreck.ts`): a heap of wreckage across each, from one broken end to the
   other on the centre line, 3 m deep. Its top is 1.875 m over the highest sand under it, so no
   jump lands on it, and at most 2.8 m over the lowest, a jump and a pull up (the bots' limit):
   1.875 m in the west gap, 2.66 m in the east. The pack stays on it. The west gap's easy wade is
@@ -527,3 +527,33 @@ no collision, no rule.
   of view. Diving, they come back to the view's pitch over the first `SURFACED` (0.6 m) under the
   swimming level. The palms (`ROLLS` in `body/motion.ts`) turn down quickly once the hands join
   under the chin and shoot out, then a little outward at the end of the reach, before the pull.
+
+## The islets and climbing out of the water (the user, 2026-11-28)
+
+- **The islets** (`ISLETS`, `isletOf()` in `shared/beach/islets.ts`): 34 slabs of granite in red's
+  half of the sea behind the tail, their twins in blue's, over a wide band (x −40 to 7, z 128 to
+  205): a grid 9 m apart, jittered by up to 2.5 m, one in five left out, so most gaps are a jump
+  and some a swim. Each has a flat top, a rounded edge over its top metre (`CAP`) and straight
+  walls that flare out from 0.4 m under the surface to the bed (`FLARE`). Four in five tops stand
+  0.3 to 1.2 m over the water, low enough to be caught by a swimmer; the others 1.8 to 2.6 m,
+  reached from a neighbour. They keep clear of the engine, the tail and the relief's bound
+  (`BOUND`, the ellipse a swimmer never crosses).
+- **Collision**: strips 1 m wide (`STRIP`) across x and across z, from the bed to the top, each
+  as long as the outline over the whole strip: the walls step by at most a metre and are met
+  where they are drawn above the water. The flare under the water is drawn only. About 6 boxes an
+  islet, 400 in all: the map's test caps its boxes at 1,300 (1,237).
+- **Drawn** (`islets()` in `client/jungle/rocks.ts`, the scenery's own part): `stone()` at level 3 on the form, granite,
+  darker where the water wets it, with the headlands' facets.
+- **Climbing out** (`swim()` in `physics.ts`): a swimmer near the surface who swims forward
+  against a top GRAB_MIN to GRAB_MAX over his feet (0.1 to 1.3 m over the water) pulls himself
+  straight up onto it (`MODE.CLIMB`), from where he is: `ledgeAt(p, w, afloat)` asks for no room
+  for a hanging body and lets the hands find a top beside him, within his width, on a stepped
+  wall. The floats in the lagoon are climbed the same way.
+- **Hanging over the water**: a runner hanging from a low top over the sea settles no deeper than
+  a swimmer's feet (`hang()`). He settled HANG_H under it before and, under DEPTH, was put back
+  at a spawn.
+- **Cost**: 36,720 vertices (68 islets at 540), drawn in the land's draws and its shadow maps.
+  Headless Chrome (Metal), 800 px, vertices drawn a frame, master → branch: the beach from over
+  the hull 703,374 → 763,722, over the tail 422,094 → 485,787, among the islets at the water
+  300,105 → 349,932; draws +1 to +4. Match-frame JavaScript unchanged (static
+  geometry); the GPU's time was not read (headless timer queries do not resolve).

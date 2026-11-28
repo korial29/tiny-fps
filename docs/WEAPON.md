@@ -372,3 +372,16 @@ Where they stand (each flown with the physics in `src/shared/boons.test.ts`):
   The double damage on the west one, the super armour on the east one.
 
 Bots do not go for them.
+
+## Breathing at rest (the user, 2026-11-28)
+
+Standing still, the weapon in the first person breathes: it rises and falls 4 mm once every four
+seconds, its nose 0.6° with it, and drifts 3 mm across in a slow figure eight with a 0.8° roll
+(`src/client/body/idle.ts`). A gun held in both hands does not roll, so the left hand stays on its
+front grip. `holster()` adds it to every gun and `blade()` to the katana's guard.
+It fades out as the holder walks, where the stride's sway takes over, and holds still through a
+swap, a cut and a saber lock.
+
+Every seven seconds at rest a gun held in one hand is looked at (the user, 2026-11-29): in half a
+second it comes up 2.5 cm and 3 cm toward the middle, turns its nose 17° left and rolls its top 20°
+right, so that its left side faces the eye, holds, and goes back in half a second (`lookOf()`).

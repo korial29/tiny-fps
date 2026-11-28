@@ -122,7 +122,8 @@ const BUDGETS = [
   // 301,824 B: the moon bases' wall coat (TEX.WALL), the flag's dais, no zone square on the moon (the user, 2026-11-28).
   // 302,592 B: the pistol's and the rifle's finer impacts and their molten marks (src/client/melt/) (the user, 2026-11-28).
   // 304,640 B: the melee hits' scars, blood, sounds, hit-stop and zoom, and the daze (the user, 2026-11-28).
-  { file: 'dist/index.js', max: 304_640 },
+  // 305,152 B: the Hunter's pistol as a hand cannon: its grooved slide, yellow shots, kick, burst and damage (the user, 2026-11-28).
+  { file: 'dist/index.js', max: 305_152 },
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).
@@ -143,7 +144,8 @@ const BUDGETS = [
   // 62,208 B: Tranquility's rift and the bots' jumps between its islands (the user, 2026-11-27).
   // 62,464 B: the survivors' camp laid round each hearth on Landfall (the user, 2026-11-27).
   // 62,592 B: the flag's command dais in each moon hall (shared/moon.ts DAIS; the user, 2026-11-28).
-  { file: 'dist/local.js', max: 62_592 },
+  // 62,656 B: the Hunter's pistol's own damage and burst (Kit.pistol, Kit.burst; the user, 2026-11-28).
+  { file: 'dist/local.js', max: 62_656 },
 ];
 
 // The chunks loaded on demand (import()), by name (the file's, less its hash): each is measured

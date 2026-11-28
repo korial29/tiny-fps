@@ -54,6 +54,10 @@ export interface Kit {
   clip: number;
   /** What a hit of his guns takes, of their damage (the host's: room.ts). */
   damage: number;
+  /** What a hit of his pistol's plasma takes on top, a multiple of a half (room.ts); 1 if unset. */
+  pistol?: number;
+  /** The shots of his pistol's burst (gun.ts); BURST if unset. */
+  burst?: number;
   /** His running speeds with a gun in hand, of his own. */
   slow: number;
   /** The ground's accelerations (ACCEL, SPRINT_ACCEL), as a share of the marine's. */
@@ -179,6 +183,10 @@ const HUNTER: Kit = {
   // The shoulder cannon's battery and its recharge count (gun.ts), in the rail gun's fields.
   cap: HUNTER_CELLS,
   rail: HUNTER_CELL_TICKS,
+  // His pistol hits as a heavy hand cannon, half again the marine's, and bursts two shots (the
+  // user, 2026-11-28).
+  pistol: 1.5,
+  burst: 2,
   // Taller and broader, and armoured (hunter.ts `stature`).
   girth: 0.25,
   size: 1.2,

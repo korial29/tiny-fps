@@ -15,6 +15,11 @@ import { flat } from './rifle';
  */
 export const REAR: Vec3 = [0, 0.095, 0.06];
 export const MUZZLE: Vec3 = [0, 0.075, -0.21];
+/**
+ * The Hunter's pistol's muzzle (pistol.ts): its barrel raised level with the screen on its back
+ * (the user, 2026-11-28), as far forward. Its shots are seen to leave there.
+ */
+export const HUNTER_MUZZLE: Vec3 = [0, 0.105, -0.21];
 export const TILT = [Math.sin(0.4), Math.cos(0.4)];
 
 // The side view, forward then up, in metres from the middle of the grip. The hand sits in the gap

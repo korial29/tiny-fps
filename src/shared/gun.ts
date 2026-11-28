@@ -435,13 +435,13 @@ const act = (
   ) {
     p.charge = 0;
   }
-  // G with the pistol in hand: a burst of BURST plain shots, half its cooldown apart, then twice its
+  // G with the pistol in hand: a burst of BURST plain shots (the kit's `burst` if set), half its cooldown apart, then twice its
   // cooldown. A swap, a reload, busy hands, a charge or an empty battery end it.
   // The Hunter's harpoon has no burst: its special is the scope, the client's alone (input.ts).
   const pistol = (hand == 0 || hand == 4) && !harpoon && !busy && !p.reload && !p.charge && !!p.mag;
   p.burst = pistol ? (p.burst ?? 0) : 0;
   if (pistol && !p.cool && (p.burst || i.keys & KEY.SPECIAL)) {
-    p.burst = (p.burst || BURST) - 1;
+    p.burst = (p.burst || (kit.burst ?? BURST)) - 1;
     p.power = 1;
     p.ammo--;
     p.mag!--;

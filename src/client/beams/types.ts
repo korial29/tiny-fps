@@ -12,6 +12,8 @@ export interface Orb {
   power?: number;
   /** An arc of energy, not a ball: the CUT that threw it (Ball.arc). */
   arc?: number;
+  /** The Hunter's pistol's: yellow (YELLOW), not cyan. */
+  gold?: boolean;
 }
 
 export interface Spark {
@@ -38,6 +40,8 @@ export interface Glow {
   fine?: boolean;
   /** How charged the shot was, 0 to 1: orange and bigger as it goes up. */
   hot?: number;
+  /** The Hunter's pistol's: yellow (YELLOW), not cyan. */
+  gold?: boolean;
   /** A grenade's fireball: it lasts BOOM. Its puffs: where each sits, in radii from the centre. */
   boom?: boolean;
   puffs?: Vec3[];
@@ -61,8 +65,11 @@ export interface Bolt {
 }
 
 export interface Tracer {
-  /** A shot's flash at the muzzle `a`; `own` for the player's, which stays on its muzzle; `hot` how charged it was, 0 to 1. */
-  flash(a: Vec3, own?: boolean, hot?: number): void;
+  /**
+   * A shot's flash at the muzzle `a`; `own` for the player's, which stays on its muzzle; `hot` how
+   * charged it was, 0 to 1; `gold` the Hunter's pistol's, yellow.
+   */
+  flash(a: Vec3, own?: boolean, hot?: number, gold?: boolean): void;
   /** The muzzles charging this frame and how far, 0 to 1: an orange light swelling at each. */
   charging(list: { p: Vec3; k: number }[]): void;
   /** The rail guns' bolts this frame, each from its muzzle `a` to where it ends `b`: jagged, with a branch, sparks at the end. */
@@ -74,7 +81,7 @@ export interface Tracer {
    * few sparks, and on the `face` it hit (surface() in melt/), if any, a mark of molten metal that
    * cools away. `big`: the old wide red splash and its spray (the station's strike on a player).
    */
-  burst(at: Vec3, red?: boolean, big?: boolean, face?: { p: Vec3; n: Vec3 }): void;
+  burst(at: Vec3, red?: boolean, big?: boolean, face?: { p: Vec3; n: Vec3 }, gold?: boolean): void;
   /** A harpoon bolt's impact at `at`: a brief white-hot flash, steel sparks and a puff of dust. */
   impact(at: Vec3): void;
   /** A grenade burst at `at`: a white-hot fireball in orange puffs that swells and shrinks away, a shower of embers, a strong light. `size` times as wide for a vehicle blowing up. */

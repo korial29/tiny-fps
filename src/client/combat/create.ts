@@ -171,7 +171,7 @@ export const createCombat = (
     const d = p.railed || p.rifled ? drawn?.(p.id) : undefined;
     return d
       ? [p.x + d[0], p.y + d[1], p.z + d[2]]
-      : tip(...aimed(p, focus(p, world)[0]), kindOf(p));
+      : tip(...aimed(p, focus(p, world)[0]), kindOf(p), hunter(p.id) && !!p.sided);
   };
   /** Where the rail gun's bolt of `p` ends: the wall his look meets, or its range. */
   const end = (p: PlayerState): Vec3 => {
@@ -350,11 +350,28 @@ export const createCombat = (
         // A grenade bucks the rifle in the left hand as hard as a half charge.
         const nade = !!b && lobbed(b);
         // The rail gun's ring does not kick the look; it shakes the view as a grenade does.
-        const k = nade ? 2 : b?.railed ? 0 : b?.rifled ? 0.3 : 1 + 0.6 * ((b?.power ?? 1) - 1);
+        // The Hunter's pistol, a hand cannon (the user, 2026-11-28: a Desert Eagle), climbs 2.5 times
+        // as far, and charged up to 17.5 times.
+        const heavy = !!b?.sided && hunter(b.id) && !b.railed && !b.rifled;
+        const power = b?.power ?? 1;
+        const k = nade
+          ? 2
+          : b?.railed
+            ? 0
+            : b?.rifled
+              ? 0.3
+              : heavy
+                ? 2.5 * (1 + 1.5 * (power - 1))
+                : 1 + 0.6 * (power - 1);
         ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + RECOIL * k);
         // The Hunter's shoulder cannon jolts the view as a plain shot.
         const cannon = !!b?.railed && hunter(b.id);
-        fx.fire(nade || (b?.railed && !cannon) ? 3 : cannon ? 1 : b?.power);
+        const shot = nade || (b?.railed && !cannon) ? 3 : cannon ? 1 : b?.power;
+        if (heavy && !nade) {
+          fx.fire(shot, true);
+        } else {
+          fx.fire(shot);
+        }
       }
       const xeno = !!b && beast(b.id);
       const c = swung(a, b, xeno);
@@ -544,7 +561,7 @@ export const createCombat = (
           if (discShot) {
             audio.play(SOUND.HUNTER_DISC_THROW, undefined, -2.3, rate());
           } else {
-            tracer.flash(from, true, heat(p.power));
+            tracer.flash(from, true, heat(p.power), hunter(p.id) && !!p.sided);
             laser(undefined, p.power, harpoon);
           }
         }
@@ -581,7 +598,7 @@ export const createCombat = (
           // His charge at the last frame gives the strength of the shot.
           const c = charges.get(p.id) ?? 0;
           const power = c >= CHARGE_TAP ? Math.min(powerOf(c), CHARGE_MAX) : 1;
-          tracer.flash(gun(p), false, heat(power));
+          tracer.flash(gun(p), false, heat(power), hunter(p.id) && !!p.sided);
           laser(at, power, hunter(p.id) && !p.sided);
         }
         seen.set(p.id, p.shots);
@@ -685,10 +702,15 @@ export const createCombat = (
             kind === 'return' ? -2.8 : -1.2,
             rate(),
           ),
+        // The Hunter's pistol's balls are yellow (the user, 2026-11-28).
+        id => {
+          const p = id == me?.id ? me : others.find(q => q.id == id);
+          return !!p?.sided && hunter(id);
+        },
       );
       tracer.orbs(orbs);
       // The laser rifle's (power 0) burst red, with a deeper, louder thud.
-      for (const [at, k, wide = 1, d] of bursts) {
+      for (const [at, k, wide = 1, d, gold] of bursts) {
         if (k === NADE) {
           // A grenade: a fireball, a deep blast, and the view shaken within three radii of it; a
           // missile's `wide` times as big.
@@ -705,7 +727,7 @@ export const createCombat = (
           audio.play(SOUND.HARPOON_HIT, at, 0.5, rate());
           continue;
         }
-        tracer.burst(at, !k, false, d && surface(world, at, d));
+        tracer.burst(at, !k, false, d && surface(world, at, d), gold);
         audio.play(SOUND.SPLASH, at, k ? 0 : 2.3, k ? 1 : 0.6);
       }
     },

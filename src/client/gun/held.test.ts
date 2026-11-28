@@ -3,7 +3,19 @@ import { STILL } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { GUN_RANGE } from '../../shared/constants';
 import { build } from '../../shared/world';
-import { MUZZLE, REAR, TILT, aimed, battery, focus, grip, held, pointed, tip } from '../gun';
+import {
+  HUNTER_MUZZLE,
+  MUZZLE,
+  REAR,
+  TILT,
+  aimed,
+  battery,
+  focus,
+  grip,
+  held,
+  pointed,
+  tip,
+} from '../gun';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { axis, turn } from '../rig';
@@ -60,6 +72,20 @@ describe('the hand that holds it', () => {
       [0, 0, -1],
     ];
     expect(tip([0, 0, 0], ax)).toEqual([0, MUZZLE[1], MUZZLE[2]].map(v => expect.closeTo(v, 6)));
+  });
+
+  it('has the Hunter’s pistol’s muzzle raised to its screen, the others’ guns untouched', () => {
+    const ax: Vec3[] = [
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, -1],
+    ];
+    expect(HUNTER_MUZZLE[1]).toBeGreaterThan(MUZZLE[1] + 0.02);
+    expect(tip([0, 0, 0], ax, 0, true)).toEqual(
+      [0, HUNTER_MUZZLE[1], HUNTER_MUZZLE[2]].map(v => expect.closeTo(v, 6)),
+    );
+    // Only the pistol: the rifle's muzzle is its own, his skin or not.
+    expect(tip([0, 0, 0], ax, 3, true)).toEqual(tip([0, 0, 0], ax, 3));
   });
 
   it('shrinks about the grip: scaled by 0 it is a point there', () => {

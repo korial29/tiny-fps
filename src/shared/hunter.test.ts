@@ -249,7 +249,7 @@ describe('the Hunter’s pistol (the user, 2026-11-26: the gun with his own skin
     expect(p.sided).toBe(true);
   });
 
-  it('charges, fires, bursts and reloads exactly as the marine’s gun, step for step', () => {
+  it('charges, fires, bursts and reloads as the marine’s gun, step for step, but for its burst', () => {
     // Taps, a held charge let go, a burst on G, a dry battery and its swap, a reload asked for.
     const keys = [
       FIRE,
@@ -288,7 +288,8 @@ describe('the Hunter’s pistol (the user, 2026-11-26: the gun with his own skin
       HUNTER,
       keys.map(k => k | FISTS),
     );
-    const b = run(m, MARINE, keys);
+    // His burst is shorter (the user, 2026-11-28): the marine's gun given it fires as his.
+    const b = run(m, { ...MARINE, burst: HUNTER.burst }, keys);
     expect(a).toEqual(b);
     expect(a.filter(s => s === STRIKE.SHOT).length).toBeGreaterThan(BURST + 5);
     expect([h.side, h.sideMag, h.cool, h.shots, h.reload, h.charge, h.burst]).toEqual([
@@ -310,6 +311,43 @@ describe('the Hunter’s pistol (the user, 2026-11-26: the gun with his own skin
     expect(go(p, SPECIAL)).toBe(STRIKE.NONE);
     expect(go(p, FIRE)).toBe(STRIKE.SHOT);
     expect(p).toMatchObject({ ammo: HUNTER.ammo - 1, mag: 0, side: 30, sideMag: 7, sided: false });
+  });
+
+  it('bursts two shots on G, not BURST (the user, 2026-11-28)', () => {
+    const h = armed();
+    go(h, FISTS);
+    const s = run(h, HUNTER, [SPECIAL | FISTS, ...Array<number>(40).fill(FISTS)]);
+    expect(s.filter(x => x === STRIKE.SHOT).length).toBe(2);
+    expect(HUNTER.burst).toBeLessThan(BURST);
+  });
+
+  it('hits half again as hard as the marine’s gun: two plain shots take three health', () => {
+    const room = new Room({}, ARENA);
+    const c: Conn = { send: () => {} };
+    room.connect(c);
+    room.receive(c, JSON.stringify({ t: 'join', name: 'hunter', role: ROLE.HUNTER }));
+    const foeC: Conn = { send: () => {} };
+    room.connect(foeC);
+    room.receive(foeC, JSON.stringify({ t: 'join', name: 'foe', role: ROLE.MARINE }));
+    const p: PlayerState = room['peers'].get(c)!.state;
+    const foe: PlayerState = room['peers'].get(foeC)!.state;
+    Object.assign(p, STILL, ARMED, { side: AMMO_MAX, sideMag: GUN_MAG, x: 0, y: 1, z: 0 });
+    Object.assign(foe, STILL, { x: 12, y: 1, z: 0, yaw: -EAST, ground: true });
+    const hp = foe.hp;
+    let seq = 0;
+    const send = (keys: number) => {
+      room.receive(c, encodeInput({ seq: seq++, keys, yaw: EAST, pitch: 0, view: room['ticks'] }));
+      room.tick();
+    };
+    send(FISTS);
+    for (let shot = 0; shot < 2; shot++) {
+      send(FISTS | FIRE);
+      for (let n = 0; n < 40; n++) {
+        send(FISTS);
+      }
+    }
+    expect(KITS[ROLE.HUNTER].pistol).toBe(1.5);
+    expect(foe.hp).toBe(hp - 3);
   });
 
   it('fires plasma through the room, not a harpoon bolt', () => {

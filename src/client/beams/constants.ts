@@ -100,6 +100,11 @@ export const GREEN = [
   [0.1, 1.5, 0.22],
   [0.9, 3.2, 1.2],
 ];
+/** The same in yellow, for the Hunter's pistol's balls and their flashes (the user, 2026-11-28). */
+export const YELLOW = [
+  [1.5, 1.1, 0.08],
+  [3.2, 2.8, 0.9],
+];
 /** The same in orange, for a charged ball, a charged flash and a charging muzzle. */
 export const HOT = [
   [1.1, 0.26, 0.04],

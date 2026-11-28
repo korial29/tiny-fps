@@ -1,12 +1,12 @@
 // The Hunter's pistol (the user, 2026-11-26: angular with rounded edges, after his shoulder
 // cannon, tribal and dirty, its screen set into the body without a lit outline). It takes the
 // place of the plasma gun's model in his hand and on his rack, in the gun's model space and on its
-// marks: the grip round the origin, the muzzle at MUZZLE, the screen on the back face through BACK
+// marks: the grip round the origin, the muzzle at HUNTER_MUZZLE (raised level with the screen), the screen on the back face through BACK
 // facing BACK_N, where readout() draws its count. x is to the right, y up, -z forward.
 import { glow, tri } from './flag';
 import { GLOSS, STRIDE } from './mesh';
 import type { Vec3 } from './mesh';
-import { BACK, BACK_N, MUZZLE } from './gun';
+import { BACK, BACK_N, HUNTER_MUZZLE as MUZZLE } from './gun';
 
 /** Worn bronze, its darker rims, the barrel's graphite, bone paint, the screen's black glass. */
 const BRONZE: Vec3 = [0.34, 0.25, 0.15];
@@ -16,6 +16,9 @@ const BONE: Vec3 = [0.68, 0.6, 0.44];
 /** Dark leather, the strips wound round the grip. */
 const LEATHER: Vec3 = [0.13, 0.085, 0.05];
 const GLASS: Vec3 = [0.02, 0.016, 0.014];
+/** A groove's shadowed floor, and the lit lip under it. */
+const GROOVE: Vec3 = [0.07, 0.05, 0.03];
+const LIP: Vec3 = [0.46, 0.35, 0.22];
 /** The glow: an ember, as his cannon's and his wrist computer's lights. */
 const EMBER: Vec3 = [1, 0.22, 0.06];
 
@@ -179,68 +182,74 @@ export const hunterPistol = (lod: number): number[] => {
       smooth,
     );
 
-  // The receiver, its back cut along the screen's face (BACK, BACK_N): the back ring's points lie
-  // on that plane, the top of the back raised to hold the screen.
+  // Built as a modern pistol (the user, 2026-11-28: the barrel aligned as a modern human
+  // pistol's): a slide round the bore's axis from the back face to the muzzle, the screen in an
+  // optic block on its back, a frame under it to a dust cover at the front, the old bronze guard under the hand.
+  // Each back is cut along the screen's face (BACK, BACK_N): its back ring's points lie on it.
   const onBack = (p: Vec3): Vec3 => {
     // Along z to the plane: (p - BACK) · BACK_N = 0.
     const z = BACK[2] - ((p[1] - BACK[1]) * BACK_N[1]) / BACK_N[2];
     return [p[0], p[1], z];
   };
-  const receiver = [
-    [-0.06, 0.042, 0.064, 0.145, 0.011],
-    [-0.02, 0.042, 0.064, 0.145, 0.011],
-    [0.03, 0.038, 0.064, 0.132, 0.011],
-    [0.075, 0.031, 0.062, 0.114, 0.009],
-    [0.115, 0.025, 0.06, 0.1, 0.008],
-  ].map(([f, w, lo, hi, c]) => ring(P(f, 0, (lo + hi) / 2), X, Y, w, (hi - lo) / 2, c));
-  receiver[0] = receiver[0].map(onBack);
-  loft(receiver, BRONZE, RIM);
-  // The housing stepped along its top, and its spine, darker.
-  hull(
+  /** A hull as hull(), its first ring laid on the back face. */
+  const backed = (stations: number[][], tint: Vec3, ends?: Vec3) => {
+    const n = facets(Math.max(...stations.map(st => st[4])));
+    const rings = stations.map(([f, w, lo, hi, c]) =>
+      ring(P(f, 0, (lo + hi) / 2), X, Y, w, (hi - lo) / 2, c, n),
+    );
+    rings[0] = rings[0].map(onBack);
+    loft(rings, tint, ends);
+  };
+  // The slide, the bore on its axis (MUZZLE's height), from the back face to the muzzle.
+  const [SL, SH, SW] = [MUZZLE[1] - 0.023, MUZZLE[1] + 0.027, 0.026];
+  backed(
     [
-      [0.0, 0.022, 0.12, 0.142, 0.005],
-      [0.07, 0.019, 0.105, 0.124, 0.005],
+      [-0.09, SW, SL, SH, 0.006],
+      [0.2, SW, SL, SH, 0.006],
+      [-MUZZLE[2] - 0.004, SW - 0.002, SL + 0.002, SH - 0.002, 0.005],
+    ],
+    BRONZE,
+    RIM,
+  );
+  // The optic block on its back, holding the screen, falling a little to its front.
+  backed(
+    [
+      [-0.09, 0.042, 0.08, 0.142, 0.009],
+      [-0.03, 0.042, 0.08, 0.14, 0.009],
+      [0.012, 0.034, 0.082, 0.136, 0.008],
     ],
     RIM,
   );
-  // The barrel, to a collar round a glowing emitter at the muzzle.
+  // The barrel's crown in the slide's front, round a glowing emitter at the muzzle.
   hull(
     [
-      [0.1, 0.017, 0.058, 0.092, 0.006],
-      [0.19, 0.015, 0.06, 0.09, 0.006],
+      [-MUZZLE[2] - 0.006, 0.012, MUZZLE[1] - 0.012, MUZZLE[1] + 0.012, 0.006],
+      [-MUZZLE[2] - 0.0015, 0.012, MUZZLE[1] - 0.012, MUZZLE[1] + 0.012, 0.006],
     ],
     GRAPHITE,
-  );
-  hull(
-    [
-      [0.186, 0.021, 0.053, 0.097, 0.008],
-      [0.204, 0.021, 0.053, 0.097, 0.008],
-    ],
-    RIM,
   );
   const from = out.length;
   hull(
     [
-      [0.204, 0.013, MUZZLE[1] - 0.013, MUZZLE[1] + 0.013, 0.006],
-      [-MUZZLE[2], 0.008, MUZZLE[1] - 0.008, MUZZLE[1] + 0.008, 0.004],
+      [-MUZZLE[2] - 0.004, 0.007, MUZZLE[1] - 0.007, MUZZLE[1] + 0.007, 0.004],
+      [-MUZZLE[2], 0.006, MUZZLE[1] - 0.006, MUZZLE[1] + 0.006, 0.003],
     ],
     EMBER,
   );
   glow(out, from, 1.3);
-  if (lod) {
-    // Cooling fins across the barrel, between the receiver and the collar.
-    for (let i = 0; i < 4; i++) {
-      const f = 0.125 + i * 0.016;
-      hull(
-        [
-          [f, 0.021, 0.056, 0.094, 0.004],
-          [f + 0.005, 0.021, 0.056, 0.094, 0.004],
-        ],
-        RIM,
-      );
-    }
-  }
-  // The lower shell under the hand, from behind the grip to a strut under the barrel.
+  // The frame under the slide, from its tang over the hand to a dust cover under the muzzle.
+  const [FL, FH] = [0.056, SL + 0.002];
+  backed(
+    [
+      [-0.07, 0.021, FH - 0.012, FH, 0.004],
+      [-0.03, 0.023, FL, FH, 0.005],
+      [0.18, 0.023, FL, FH, 0.005],
+      [0.196, 0.021, FL + 0.004, FH, 0.005],
+    ],
+    RIM,
+  );
+  // The bronze guard under the hand (the user, 2026-11-28: the old one kept), from behind the grip
+  // to a strut up to the dust cover.
   hull(
     [
       [-0.045, 0.014, -0.034, -0.014, 0.005],
@@ -254,12 +263,13 @@ export const hunterPistol = (lod: number): number[] => {
   );
   hull(
     [
-      [0.125, 0.011, -0.03, 0.062, 0.004],
-      [0.14, 0.011, -0.03, 0.062, 0.004],
+      [0.125, 0.011, -0.03, FL + 0.004, 0.004],
+      [0.14, 0.011, -0.03, FL + 0.004, 0.004],
     ],
     RIM,
   );
-  // The grip, leaning back down its length (TILT), from the receiver to the shell.
+  const FWD: Vec3 = [0, 0, -1];
+  // The grip, leaning back down its length, from the frame to its foot.
   const lean = Math.atan2(0.06, 0.12);
   const along: Vec3 = [0, Math.cos(lean), -Math.sin(lean)];
   const fore: Vec3 = [0, Math.sin(lean), Math.cos(lean)].map(k => -k) as Vec3;
@@ -276,48 +286,57 @@ export const hunterPistol = (lod: number): number[] => {
     ),
     RIM,
   );
-  // Tribal chevrons of bone paint, a hair proud of each flank: three pointing to the muzzle, each
-  // two arms from the flank's top and foot to a point at its middle.
-  /** The receiver's half width `f` forward, where its flank is flat. */
-  const flank = (f: number) =>
-    f < -0.02
-      ? 0.042
-      : f < 0.03
-        ? 0.042 - ((f + 0.02) / 0.05) * 0.004
-        : 0.038 - ((f - 0.03) / 0.045) * 0.007;
+  // Tribal chevrons of bone paint, a hair proud of each flank of the slide: three pointing to the
+  // muzzle, each two arms from the flank's top and foot to a point at its middle.
+  const MID = (SL + SH) / 2;
   for (const s of [-1, 1]) {
-    const at = (f: number, y: number) => P(f, s * (flank(f) + 0.0005), y);
+    const at = (f: number, y: number) => P(f, s * (SW + 0.0005), y);
     for (let i = 0; i < 3; i++) {
-      const f = -0.01 + i * 0.026;
-      for (const y0 of [0.078, 0.118]) {
+      const f = 0.058 + i * 0.022;
+      for (const y0 of [SL + 0.008, SH - 0.008]) {
         quad(
           at(f, y0),
-          at(f + 0.012, 0.098),
-          at(f + 0.019, 0.098),
-          at(f + 0.007, y0),
-          P(f, 0, 0.098),
+          at(f + 0.01, MID),
+          at(f + 0.016, MID),
+          at(f + 0.006, y0),
+          P(f, 0, MID),
           BONE,
         );
       }
     }
   }
   if (lod) {
-    // Tribal marks (the user, 2026-11-26), bone paint a hair proud of the body: tally marks behind
-    // the chevrons on each flank, a band of teeth along the lower shell, diamonds down the spine,
-    // and dark leather wound round the grip.
+    // Grooves (the user, 2026-11-28): each a dark strip a hair proud of its face over a lit lip,
+    // which reads as a cut. Serrations at the back and the front of the slide's flanks, slots in
+    // its top along a rib, a port on its right, a rail's slots under the dust cover.
     for (const s of [-1, 1]) {
-      const at = (f: number, y: number) => P(f, s * (flank(f) + 0.0005), y);
+      const at = (f: number, y: number) => P(f, s * (SW + 0.0006), y);
+      /** A slot at `f` up the flank from y0 to y1, `w` wide, its lit lip in front. */
+      const slot = (f: number, y0: number, y1: number, w: number) => {
+        const core = P(f, 0, (y0 + y1) / 2);
+        quad(at(f, y0), at(f + w, y0), at(f + w, y1), at(f, y1), core, GROOVE);
+        quad(at(f + w, y0), at(f + w * 1.7, y0), at(f + w * 1.7, y1), at(f + w, y1), core, LIP);
+      };
+      for (let i = 0; i < 6; i++) {
+        slot(0.016 + i * 0.0055, SL + 0.007, SH - 0.007, 0.0022);
+      }
+      for (let i = 0; i < 4; i++) {
+        slot(0.152 + i * 0.0055, SL + 0.007, SH - 0.007, 0.0022);
+      }
+      // Tally marks on the optic block's flanks, under the screen's sides.
+      const blk = (f: number, y: number) => P(f, s * 0.0426, y);
       for (let i = 0; i < 3; i++) {
-        const f = -0.048 + i * 0.008;
+        const f = -0.025 + i * 0.008;
         quad(
-          at(f, 0.084),
-          at(f + 0.0035, 0.084),
-          at(f + 0.0035, 0.112),
-          at(f, 0.112),
-          P(f, 0, 0.098),
+          blk(f, 0.094),
+          blk(f + 0.0035, 0.094),
+          blk(f + 0.0035, 0.12),
+          blk(f, 0.12),
+          P(f, 0, 0.107),
           BONE,
         );
       }
+      // A band of teeth along the guard's flank.
       const low = (f: number, y: number) => P(f, s * 0.0245, y);
       for (let i = 0; i < 6; i++) {
         const f = -0.012 + i * 0.011;
@@ -325,14 +344,89 @@ export const hunterPistol = (lod: number): number[] => {
         const a = low(f, y0);
         quad(a, low(f + 0.011, y0), low(f + 0.0055, y1), a, P(f, 0, -0.05), BONE);
       }
+      // Grooves along the slide's top, each side of the rib.
+      const top = (f: number, x: number) => P(f, s * x, SH + 0.0006);
+      quad(
+        top(0.02, 0.012),
+        top(0.19, 0.012),
+        top(0.19, 0.0145),
+        top(0.02, 0.0145),
+        P(0.1, 0, MID),
+        GROOVE,
+      );
     }
-    // The spine's top slopes from 0.142 at its back to 0.124 at its front.
-    const spine = (f: number) => 0.1425 + (f / 0.07) * (0.124 - 0.142);
+    // Bone diamonds down the rib, the ejection port on the right of the top.
+    const top = (f: number, x: number) => P(f, x, SH + 0.0007);
     for (let i = 0; i < 4; i++) {
-      const f = 0.009 + i * 0.016;
-      const top = (df: number, x: number) => P(f + df, x, spine(f + df) + 0.0006);
-      quad(top(-0.0045, 0), top(0, 0.0045), top(0.0045, 0), top(0, -0.0045), P(f, 0, 0.1), BONE);
+      const f = 0.09 + i * 0.022;
+      quad(
+        top(f - 0.0045, 0),
+        top(f, 0.0045),
+        top(f + 0.0045, 0),
+        top(f, -0.0045),
+        P(f, 0, MID),
+        BONE,
+      );
     }
+    quad(
+      top(0.03, 0.004),
+      top(0.068, 0.004),
+      top(0.068, 0.019),
+      top(0.03, 0.019),
+      P(0.05, 0, MID),
+      GROOVE,
+    );
+    quad(
+      top(0.068, 0.004),
+      top(0.072, 0.004),
+      top(0.072, 0.019),
+      top(0.068, 0.019),
+      P(0.05, 0, MID),
+      LIP,
+    );
+    // The rail's slots under the dust cover.
+    for (let i = 0; i < 5; i++) {
+      const f = 0.11 + i * 0.013;
+      const bot = (df: number, x: number) => P(f + df, x, FL - 0.0006);
+      quad(
+        bot(0, -0.017),
+        bot(0, 0.017),
+        bot(0.005, 0.017),
+        bot(0.005, -0.017),
+        P(f, 0, 0.04),
+        GROOVE,
+      );
+    }
+    // The trigger, a curved blade in the guard.
+    loft(
+      [
+        [0.054, FL + 0.002],
+        [0.058, 0.006],
+        [0.05, -0.01],
+      ].map(([f, y]) => ring(P(f, 0, y), X, FWD, 0.0035, 0.0028, 0.0012)),
+      GRAPHITE,
+    );
+    // A notched rear sight on the optic block, a front sight post at the muzzle.
+    const box = (
+      f0: number,
+      f1: number,
+      x0: number,
+      x1: number,
+      y0: number,
+      y1: number,
+      c: Vec3,
+    ) => {
+      const core = P((f0 + f1) / 2, (x0 + x1) / 2, (y0 + y1) / 2);
+      quad(P(f0, x0, y1), P(f1, x0, y1), P(f1, x1, y1), P(f0, x1, y1), core, c);
+      quad(P(f0, x0, y0), P(f0, x1, y0), P(f0, x1, y1), P(f0, x0, y1), core, c);
+      quad(P(f1, x0, y0), P(f1, x1, y0), P(f1, x1, y1), P(f1, x0, y1), core, c);
+      quad(P(f0, x0, y0), P(f1, x0, y0), P(f1, x0, y1), P(f0, x0, y1), core, c);
+      quad(P(f0, x1, y0), P(f1, x1, y0), P(f1, x1, y1), P(f0, x1, y1), core, c);
+    };
+    for (const s of [-1, 1]) {
+      box(-0.012, -0.002, s * 0.0035, s * 0.011, 0.139, 0.149, GRAPHITE);
+    }
+    box(0.19, 0.2, -0.002, 0.002, SH - 0.001, SH + 0.007, GRAPHITE);
     for (const t of [-0.05, -0.012, 0.026]) {
       loft(
         [t - 0.005, t + 0.005].map(u =>

@@ -99,17 +99,20 @@ export interface Balls {
   snapshot(balls: Ball[], me: number, now: number): void;
   /**
    * The balls to draw at `now` (ms) and the places where one burst since the last frame. `muzzle`
-   * gives the muzzle of a player's gun, where a new ball is first drawn.
+   * gives the muzzle of a player's gun, where a new ball is first drawn; `gold` whether a player's
+   * balls are the Hunter's pistol's, drawn yellow.
    */
   frame(
     now: number,
     muzzle: (id: number) => Vec3 | undefined,
     discSound?: (kind: 'return' | 'catch', at: Vec3) => void,
+    gold?: (id: number) => boolean,
   ): { orbs: Orb[]; bursts: Burst[] };
 }
 
 /** A burst: where, the ball's power, a missile's width in grenades', and the way a ball (not a grenade or a missile) flew. */
-export type Burst = [Vec3, number, number?, Vec3?];
+/** Where a ball burst, its power, a missile's width, its way, and whether it was the Hunter's pistol's (yellow). */
+export type Burst = [Vec3, number, number?, Vec3?, boolean?];
 
 const at = (b: { x: number; y: number; z: number }): Vec3 => [b.x, b.y, b.z];
 /**
@@ -265,7 +268,7 @@ export const createBalls = (world: World): Balls => {
       }
     },
 
-    frame(now, muzzle, discSound) {
+    frame(now, muzzle, discSound, gold) {
       const orbs: Orb[] = [];
       const bursts: Burst[] = [];
       for (const cue of discSounds.splice(0)) {
@@ -295,7 +298,9 @@ export const createBalls = (world: World): Balls => {
                 ? [at, f.power, MISSILE_R / NADE_R]
                 : f.power === NADE
                   ? [at, f.power]
-                  : [at, f.power, undefined, f.d],
+                  : gold?.(f.by)
+                    ? [at, f.power, undefined, f.d, true]
+                    : [at, f.power, undefined, f.d],
             );
           }
           if (f.own) {
@@ -351,6 +356,7 @@ export const createBalls = (world: World): Balls => {
           tail: Math.min(TRAIL, Math.hypot(...q.map((v, i) => v - from[i]))),
           power: f.power,
           arc: f.arc,
+          gold: !!gold?.(f.by),
         });
       }
       return { orbs, bursts };

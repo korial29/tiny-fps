@@ -31,6 +31,17 @@ describe('the recoil', () => {
     expect(ids().filter(i => i === SOUND.BLAST)).toHaveLength(1);
   });
 
+  it('kicks the Hunter’s pistol as a hand cannon: 2.5 times as far plain, 17.5 charged', () => {
+    const { combat, ctl, fx } = setup(() => true);
+    combat.step(player({ shots: 0, sided: true }), player({ shots: 1, sided: true }));
+    expect(ctl.pitch).toBeCloseTo(RECOIL * 2.5, 9);
+    expect(fx.fire).toHaveBeenLastCalledWith(undefined, true);
+    ctl.pitch = 0;
+    combat.step(player({ shots: 1, sided: true }), player({ shots: 2, sided: true, power: 5 }));
+    expect(ctl.pitch).toBeCloseTo(RECOIL * 17.5, 9);
+    expect(fx.fire).toHaveBeenLastCalledWith(5, true);
+  });
+
   it('lights the muzzles that charge, the own and the others', () => {
     const { frame, tracer } = setup();
     const charging = vi.spyOn(tracer, 'charging');

@@ -363,13 +363,8 @@ at x 80 the sand rises toward the node at x 84 and a wheel there sat 8 cm high.
 - **The simulation is the moon rover's** (`src/shared/rover.ts`): the same chassis, two seats,
   lasers, 10 HP, wreck and respawn, under Landfall's full gravity. No gameplay rule changed.
 - **The look is its own** (`src/client/buggy/`, built in `rover()`'s `look`, `Look` in
-  `src/client/rover/draw.ts`): a dune buggy blocked out in Blender, then written in code. A low
-  bonnet, rounded lightly on its top edges and sloping steeply down to a low grille at the front
-  (horizontal bars), side pods with a dip where the crew climbs in, a dark coaming and rocker
-  strip, a step tube and a white roundel, a simple mudguard over each wheel as the moon rover's,
-  fat paddle tyres, a tube roll cage with a light bar, a bare engine, an upright spare tyre and a
-  whip with a pennant. The team's colour is on the bonnet, the pods, the mudguards and the
-  pennant. Landfall's chunk brings it (`Decor.car`, `landfall.ts`): nothing in the main bundle.
+  `src/client/rover/draw.ts`): an armoured buggy (see below, 2026-11-28). Landfall's chunk brings
+  it (`Decor.car`, `landfall.ts`): nothing in the main bundle.
 - **The client's rover model** moved to `src/client/rover/` (`constants`, `mesh`, `parts`,
   `body`, `draw`), `src/client/rover.ts` re-exporting it; the moon's rover draws as before
   (`MOON_LOOK`, the default).
@@ -379,6 +374,38 @@ at x 80 the sand rises toward the node at x 84 and a wheel there sat 8 cm high.
   3,714). Match-frame JavaScript at red's camp looking at its buggy (headless Chrome on Metal,
   800 × 450, medians of 120 frames, alternated three times): 0.1 ms without the two buggies, 0.6
   ms with them; Tranquility's eight vehicles cost 1.2 ms the same way. Highline draws none.
+
+## The armoured buggy (the user, 2026-11-28)
+
+On a reference picture of an armoured dune buggy, the open buggy above became an armoured one,
+then lost its roof, its rear panel and its windscreen for a cage of steel tubes. The simulation is
+unchanged: the same chassis, seats, lasers, wheels and headlights.
+
+- **The hull** (`hull.ts`): a closed tub lofted through six sections from the tail to the nose,
+  narrower than the track (0.72 m half width low down, inside the tyres' 0.77 m), so the wheels
+  stand bare outside it: no mudguards (`fender()` returns nothing). A black iron rocker, the doors,
+  the bonnet and the nose painted in the team's colour (`PAINT`, a little darker than the flag),
+  the shoulders in brushed steel, the engine deck behind. Open on top along the crew.
+- **Brushed steel** (`BRUSHED`, `streaks()`): matte, its streaks cut into the panels as strips a
+  shade apart, so they read at a vehicle's distance and ride with it. The shader's `TWILL` brushes
+  too finely to show past a metre, on the world's place (it would slide over a buggy driving by),
+  and mirrors the sun off a long flat panel; only the round bumper takes it.
+- **The front** (`front.ts`): the grille's upright bars, a painted scoop with dark vents down the
+  bonnet's middle, a brushed hump over each front damper (their towers stand in them), and a
+  rounded steel bumper swept round the nose's corners back toward the wheels. The first version's
+  spiked blades were taken off.
+- **The cabin** (`cabin.ts`): a front hoop over the dash, a roll hoop behind the seats with a
+  diagonal, rails between their tops, a bar along each door and braces to the rear dampers'
+  towers, in light steel tubes as Tranquility's rover. The bare engine with its air filters shows
+  behind the crew, a gun with a painted shield stands on a post over the roll hoop (scenery: the
+  bolts still leave from the lasers along the sides, `GUNS`). No windscreen: a see-through one
+  (the smoke's layer, as the ship's canopy) cost about 0.5 ms of a frame near by.
+- **The tyres** (`wheel.ts`): 12 staggered tread blocks showing on the shoulders, dark steel rims.
+- **Cost**: vertices far / mid / near 894 / 2,706 / 5,964 a buggy (816 / 2,682 / 5,934 before).
+  Match-frame JavaScript at red's camp 4 m from its buggy (headless Chrome on Metal through the
+  DevTools, 800 × 450, means of 120 frames, alternated three times): 2.52 / 2.40 / 2.11 ms against
+  master's 2.50 / 2.46 / 2.35 ms. Highline and Tranquility draw no buggy; the moon's rover is
+  unchanged (a test compares it).
 
 ## A wing to drive up (the user, 2026-11-27)
 

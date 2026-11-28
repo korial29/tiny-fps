@@ -6,16 +6,16 @@ import { WR, panel } from '../rover';
 import type { Vec3 } from '../mesh';
 import { STRIDE, dress, smooth } from '../mesh';
 
-/** Black rubber, its tread dusted with sand, the pale rim and its dark hub. */
+/** Black rubber, its tread dusted with sand, the dark steel rim and its bare hub. */
 export const RUBBER = [0.07, 0.07, 0.075];
 const TREAD_RGB = [0.16, 0.15, 0.13];
-export const RIM = [0.78, 0.77, 0.72];
-const HUB = [0.2, 0.2, 0.22];
+export const RIM = [0.2, 0.19, 0.19];
+const HUB = [0.42, 0.4, 0.38];
 
 /** Half the tyre's width (wider than the rover's 0.15), the carcass and the paddles' tops either side of WR, the rim's radius. */
-export const HALF = 0.2;
-const CARCASS = WR - 0.03;
-const PADDLE = WR + 0.03;
+export const HALF = 0.23;
+const CARCASS = WR - 0.05;
+const PADDLE = WR + 0.02;
 export const RIM_R = 0.27;
 
 /** A tyre's profile, back (inner side) to front (outer side): a rounded carcass between two rim beads. */
@@ -90,10 +90,14 @@ export const wheel = (level: number): number[] => {
     const at = (l: number, t: number, r: number): Vec3 => [l, r * Math.cos(t), r * Math.sin(t)];
     const n = 12;
     for (let i = 0; i < n; i++) {
-      // A paddle 3 cm thick standing out of the tread: its two faces and its top.
+      // A block of tread standing out of the carcass, every other one toward the other side so
+      // they stagger, its end showing on the shoulder: its leading and trailing faces, its top and
+      // its end.
       const t = ((i + 0.5) * TAU) / n;
-      const [p, q] = [t - 0.035, t + 0.035];
-      const [l0, l1] = [-HALF + 0.05, HALF - 0.05];
+      const [p, q] = [t - 0.14, t + 0.14];
+      const s = i % 2 ? 1 : -1;
+      const [l0, l1] = s > 0 ? [-0.04, HALF - 0.01] : [-HALF + 0.01, 0.04];
+      const end = s > 0 ? l1 : l0;
       panel(
         v,
         [at(l0, p, CARCASS), at(l1, p, CARCASS), at(l1, p, PADDLE), at(l0, p, PADDLE)],
@@ -112,35 +116,21 @@ export const wheel = (level: number): number[] => {
         RUBBER,
         at(0, t, 1),
       );
-    }
-  }
-  return v;
-};
-
-/** The mudguard's radius, over the paddles. */
-const GUARD = WR + 0.1;
-
-/**
- * A mudguard over a wheel about the x axis, as the moon rover's (rover/parts.ts) but as wide as the
- * sand tyre: an arc of `n` plates over the top in the team's colour (white), a lip down its outer
- * edge near by. It turns with the wheel's steering, not with its roll.
- */
-export const fender = (n: number): number[] => {
-  const v: number[] = [];
-  const span = n > 1 ? 0.9 : 0.6;
-  const [l0, l1] = [-HALF - 0.02, HALF + 0.04];
-  for (let i = 0; i < n; i++) {
-    const [p, q] = [i, i + 1].map(k => span * ((2 * k) / n - 1));
-    const at = (l: number, t: number, r = GUARD): Vec3 => [l, r * Math.cos(t), -r * Math.sin(t)];
-    panel(v, [at(l0, p), at(l1, p), at(l1, q), at(l0, q)], [1, 1, 1], [0, 1, 0]);
-    if (n > 2) {
       panel(
         v,
-        [at(l1, p), at(l1, q), at(l1, q, GUARD - 0.09), at(l1, p, GUARD - 0.09)],
-        [1, 1, 1],
-        [1, 0, 0],
+        [
+          at(end, p, CARCASS - 0.05),
+          at(end, q, CARCASS - 0.05),
+          at(end, q, PADDLE),
+          at(end, p, PADDLE),
+        ],
+        RUBBER,
+        [s, 0, 0],
       );
     }
   }
   return v;
 };
+
+/** No mudguards (the user, 2026-11-28: an armoured buggy, its wheels bare outside the hull). */
+export const fender = (_n: number): number[] => [];

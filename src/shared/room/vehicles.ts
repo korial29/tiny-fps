@@ -1,0 +1,376 @@
+import { NADE_HP, NADE_R, PLAYER_R, RAIL_DRAIN, VEHICLE } from '../constants';
+import { felled } from '../gun';
+import { floorAt, heightOf, respawn, stumble } from '../physics';
+import { blast, cylinder } from '../plasma';
+import type { Flying } from '../plasma';
+import { FRAG } from '../protocol';
+import {
+  board,
+  bolts,
+  footprint,
+  free,
+  gap2,
+  homeOf,
+  missile,
+  park,
+  reach,
+  ROVER,
+  seat,
+  struck,
+  nearby,
+} from '../rover';
+import type { Sight } from '../rover';
+import { SHIP } from '../ship';
+import { FALL, KEY, MODE, NOBODY } from '../types';
+import type { Input, Rover } from '../types';
+import { hidden, ray } from '../world';
+import { SPLAT_COOLDOWN, SEATS, len, NEW } from './shared';
+import type { Player } from './shared';
+import type { Room } from '../room';
+
+/** The map's vehicles: seats, rovers and ships, their damage, wrecks and blasts. */
+export const driving = {
+  seatOf(this: Room, p: Player): [Rover, 0 | 1] | [] {
+    if (p.state.mode === MODE.RIDE) {
+      for (const r of this.rovers) {
+        const s = SEATS.findIndex(k => r[k] === p.info.id);
+        if (s >= 0) {
+          return [r, s as 0 | 1];
+        }
+      }
+    }
+    return [];
+  },
+
+  /** Takes `p` off his seat: in the air where he sat. */
+  unseat(this: Room, p: Player): void {
+    for (const r of this.rovers) {
+      SEATS.forEach(k => (r[k] = r[k] === p.info.id ? NOBODY : r[k]));
+    }
+    Object.assign(p.state, { mode: MODE.AIR, t: 0, coyote: 0 });
+  },
+
+  /**
+   * The one place seats are kept true: a seat is held by a player who is there and rides, and who
+   * rides holds a seat. So a leaver's seat is free before his id is given again, and one put down,
+   * respawned or stumbled out is off the rover.
+   */
+  /**
+   * The first enemy vehicle on the way the ball `b` flew this tick, from `o` to where it is now: the
+   * ball bursts on its hull, short of a body or a wall further on.
+   */
+  ram(this: Room, b: Flying, o: [number, number, number]): Rover | undefined {
+    const d = [b.x - o[0], b.y - o[1], b.z - o[2]];
+    const m = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+    if (!m) {
+      return undefined;
+    }
+    const u: [number, number, number] = [d[0] / m, d[1] / m, d[2] / m];
+    let [t, hit] = [m, undefined as Rover | undefined];
+    for (const r of this.targets(b.team)) {
+      const s = struck(r, o, u, t);
+      if (s < t) {
+        [t, hit] = [s, r];
+      }
+    }
+    if (hit) {
+      b.left += m - t;
+      [b.x, b.y, b.z] = [o[0] + u[0] * t, o[1] + u[1] * t, o[2] + u[2] * t];
+      b.burst = true;
+    }
+    return hit;
+  },
+
+  seats(this: Room): void {
+    const players = this.players();
+    for (const r of this.rovers) {
+      for (const k of SEATS) {
+        if (!players.some(p => p.info.id === r[k] && p.state.mode === MODE.RIDE)) {
+          r[k] = NOBODY;
+        }
+      }
+    }
+    for (const p of players) {
+      if (p.state.mode === MODE.RIDE && !this.seatOf(p).length) {
+        this.unseat(p);
+      }
+    }
+  },
+
+  /**
+   * A press of USE on foot: the nearest rover within ROVER.ENTER_R on the floor plane with a seat
+   * for him, the wheel first; a flag carrier only rides. Not while down, stumbling or in a lock, and
+   * never the xenomorph (the user, 2026-11-17).
+   */
+  enter(this: Room, p: Player): void {
+    const q = p.state;
+    if (q.down || q.stun || q.lock || q.mode === MODE.RIDE || this.kit(p).xeno) {
+      return;
+    }
+    const carrier = this.ctf.carrying(p.info.id) >= 0;
+    const r = this.rovers
+      .filter(r => nearby(r, q) && free(r, carrier) >= 0)
+      .sort((a, b) => gap2(a, q) - gap2(b, q))[0];
+    if (r) {
+      board(q, r, free(r, carrier) as 0 | 1);
+    }
+  },
+
+  /**
+   * The rider follows the rover on his seat. Over a floor, that is his last ground: where a flag he
+   * carries lies if he is put down or falls with the rover.
+   */
+  carry(this: Room, r: Rover): void {
+    const p = this.players().find(q => q.info.id === r.rider);
+    if (p?.state.mode === MODE.RIDE) {
+      seat(p.state, r, 1);
+      const y = floorAt(this.world, r.x, r.z, r.y);
+      if (y > this.world.def.floor) {
+        this.ctf.place(p.info.id, { ...p.state, y });
+      }
+    }
+  },
+
+  /** The rover fell under the kill floor: who was aboard is back at a spawn, it is parked again. */
+  sink(this: Room, r: Rover): void {
+    for (const p of this.players()) {
+      if (this.seatOf(p)[0] === r) {
+        respawn(p.state, this.world, p.info.team, this.kit(p));
+        this.ctf.moved(p.state);
+      }
+    }
+    this.renew(this.rovers.indexOf(r));
+  },
+
+  /** Vehicle `k` parked afresh on its spawn: whole, empty. */
+  renew(this: Room, k: number): void {
+    Object.assign(this.rovers[k], park(this.world)[k]);
+    this.rearm[k] = 0;
+    this.wear[k] = { ...NEW };
+  },
+
+  /**
+   * After a step of the driver `p` at the view tick `view`: the rover's body (footprint()) over an
+   * enemy on foot, as `p` drew him, runs him over. Closing on him at ROVER.SPLAT_KILL or more puts
+   * him down; from ROVER.SPLAT_MIN it takes 1 hp and throws him the rover's way in a stumble. Once
+   * per SPLAT_COOLDOWN ticks a victim; a hit counts for the driver. The rover is never changed.
+   */
+  /**
+   * The rover's lasers: while its driver holds FIRE, a salvo of two bolts each ROVER.GUN_COOL of his
+   * inputs, toward where he looks. Not once the match is over. The rover is not changed.
+   */
+  lase(this: Room, p: Player, r: Rover, i: Input): void {
+    p.gun = Math.max(0, (p.gun ?? 0) - 1);
+    if (!(i.keys & KEY.FIRE) || p.gun || this.ctf.over || p.state.mode !== MODE.RIDE) {
+      return;
+    }
+    p.gun = r.ship ? SHIP.GUN_COOL : ROVER.GUN_COOL;
+    p.bolt = ((p.bolt ?? 0) + 2) & 255;
+    for (const b of bolts(r, p.info.id, p.info.team, i.yaw, i.pitch, p.bolt, this.sight(p, i))) {
+      this.shoot(p, i.view, b);
+    }
+  },
+
+  /**
+   * A ship's missiles: while its pilot holds SPECIAL (G), one each SHIP.MISSILE_COOL of his inputs
+   * while it has any, from the left pod then the right, toward where its lasers cross.
+   */
+  launch(this: Room, p: Player, r: Rover, i: Input): void {
+    p.pod = Math.max(0, (p.pod ?? 0) - 1);
+    if (!(i.keys & KEY.SPECIAL) || p.pod || !r.nades || this.ctf.over) {
+      return;
+    }
+    if (p.state.mode !== MODE.RIDE) {
+      return;
+    }
+    p.pod = SHIP.MISSILE_COOL;
+    p.side = (p.side ?? 0) ^ 1;
+    r.nades--;
+    p.bolt = ((p.bolt ?? 0) + 1) & 255;
+    this.shoot(
+      p,
+      i.view,
+      missile(r, p.info.id, p.info.team, i.yaw, i.pitch, p.bolt, p.side, this.sight(p, i)),
+    );
+  },
+
+  /**
+   * What the look of the driver `p` meets for his guns' aim (aimOf()): a brush, an enemy vehicle's
+   * hull where it is, or an enemy on foot who is up as `p` drew him at the input's view tick.
+   */
+  sight(this: Room, p: Player, i: Input): Sight {
+    const foes = new Set(
+      this.players()
+        .filter(q => q.info.team !== p.info.team)
+        .map(q => q.info.id),
+    );
+    const drawn = this.past(i.view).filter(q => foes.has(q.id) && !q.down && q.mode !== MODE.RIDE);
+    const hulls = this.targets(p.info.team);
+    return (o, d, m) =>
+      Math.min(
+        ray(this.world, o, d, m),
+        ...hulls.map(v => struck(v, o, d, m)),
+        ...drawn.map(q => cylinder(o, d, q, PLAYER_R, heightOf(q))),
+      );
+  },
+
+  /**
+   * A vehicle's clock outside its driver's inputs: a wreck is parked afresh after VEHICLE.WRECK
+   * ticks; a hull the rail gun's bolt sears loses 1 hp each RAIL_DRAIN ticks after its first touch;
+   * a ship short of missiles loads one each SHIP.RELOAD ticks.
+   */
+  dock(this: Room, r: Rover, k: number): void {
+    if (r.wreck) {
+      if (!--r.wreck) {
+        this.renew(k);
+      }
+      return;
+    }
+    const w = this.wear[k];
+    if (w.sear) {
+      w.sear--;
+      if (!(++w.burn % RAIL_DRAIN)) {
+        this.hurt(r, 1, w.by, w.team);
+      }
+    }
+    if (!r.ship || r.wreck) {
+      return;
+    }
+    this.rearm[k] = (r.nades ?? 0) < SHIP.MISSILES ? (this.rearm[k] ?? 0) + 1 : 0;
+    if (this.rearm[k] >= SHIP.RELOAD) {
+      r.nades = (r.nades ?? 0) + 1;
+      this.rearm[k] = 0;
+    }
+  },
+
+  /** The team a vehicle is of: its driver's, else its rider's, else the one whose base it is parked at. */
+  teamOf(this: Room, r: Rover): number {
+    const who = this.players().find(p => p.info.id === (r.driver === NOBODY ? r.rider : r.driver));
+    return who ? who.info.team : homeOf(this.world, this.rovers.indexOf(r));
+  },
+
+  /** The vehicles a shooter of `team` hurts: whole, and not of his team. */
+  targets(this: Room, team: number): Rover[] {
+    return this.rovers.filter(r => !r.wreck && this.teamOf(r) !== team);
+  },
+
+  /**
+   * A vehicle that crashed with a jolt of `jolt` m/s: a ship into a brush, the ground or another
+   * vehicle (pilot()), a rover into a wall or a vehicle (drive()). 1 hp each CRASH_HP past CRASH
+   * (SHIP's, ROVER's), nobody's shot; at 0 it blows up as its team's, so its blast spares its mates.
+   */
+  crash(this: Room, r: Rover, jolt: number): void {
+    const [from, per] = r.ship ? [SHIP.CRASH, SHIP.CRASH_HP] : [ROVER.CRASH, ROVER.CRASH_HP];
+    this.hurt(r, Math.ceil((jolt - from) / per), NOBODY, this.teamOf(r));
+  },
+
+  /** The vehicle `r` loses `hp` to player `by` of `team`; at 0 it blows up (wreck()). */
+  hurt(this: Room, r: Rover, hp: number, by: number, team: number): void {
+    if (r.wreck) {
+      return;
+    }
+    r.hp = Math.max(0, (r.hp ?? VEHICLE.HP) - hp);
+    if (!r.hp) {
+      this.wreck(r, by, team);
+    }
+  },
+
+  /**
+   * The vehicle blows up where it is, by the hand of player `by` of `team`: who is aboard goes
+   * down on the spot, and it is a wreck for VEHICLE.WRECK ticks, with no seat, moved by the tick
+   * alone. Its blast is a grenade of `by` at its centre (boom()).
+   */
+  wreck(this: Room, r: Rover, by: number, team: number): void {
+    const crew = this.players().filter(q => this.seatOf(q)[0] === r);
+    Object.assign(r, { hp: 0, wreck: VEHICLE.WRECK, driver: NOBODY, rider: NOBODY });
+    if (r.ship) {
+      r.nades = 0;
+    }
+    this.wear[this.rovers.indexOf(r)] = { ...NEW };
+    const killer = this.players().find(q => q.info.id === by);
+    for (const q of crew) {
+      this.harm(q, Infinity, killer, FRAG.VEHICLE);
+    }
+    const hit = this.boom([r.x, r.y, r.z], by, team);
+    if (killer && (hit || crew.length)) {
+      killer.state.hits = (killer.state.hits + 1) & 255;
+    }
+  },
+
+  /**
+   * A blast at `c`, the grenade's rule, of player `by` of `team`: every enemy on foot who is up,
+   * and `by` himself, lose what blast() gives where they stand now; every enemy vehicle loses
+   * NADE_HP at its hull, less with the distance to it, nothing from `w` (NADE_R, a missile's
+   * MISSILE_R) on or behind a brush.
+   * Who is seated is behind his hull: the blast takes nothing from him. True when it hurt an enemy
+   * or his vehicle.
+   */
+  boom(this: Room, c: [number, number, number], by: number, team: number, w = NADE_R): boolean {
+    let hit = false;
+    for (const r of this.targets(team)) {
+      const d = reach(r, c);
+      if (d < w && !hidden(this.world, c, [r.x, r.y, r.z])) {
+        this.hurt(r, Math.ceil(NADE_HP * (1 - d / w)), by, team);
+        hit = true;
+      }
+    }
+    for (const q of this.players()) {
+      const own = q.info.id === by;
+      const hp =
+        !q.state.down && q.state.mode !== MODE.RIDE && (own || q.info.team !== team)
+          ? blast(this.world, c, q.state, w)
+          : 0;
+      if (hp) {
+        this.shot(
+          q,
+          hp,
+          this.players().find(o => o.info.id === by),
+          q.state.x - c[0],
+          q.state.z - c[2],
+          FRAG.NADE,
+        );
+        hit ||= !own;
+      }
+    }
+    return hit;
+  },
+
+  splat(this: Room, p: Player, r: Rover, view: number | undefined): void {
+    if (len(r.vx, r.vz) < ROVER.SPLAT_MIN) {
+      return;
+    }
+    const body = footprint(r);
+    for (const seen of this.enemies(p, view)) {
+      const foe = this.players().find(q => q.info.id === seen.id);
+      if (!foe || foe.state.mode === MODE.RIDE || this.ticks - foe.run < SPLAT_COOLDOWN) {
+        continue;
+      }
+      const hit = body.find(
+        ([x, y, z]) =>
+          len(seen.x - x, seen.z - z) < ROVER.RB + PLAYER_R &&
+          seen.y < y + ROVER.BODY_H &&
+          seen.y + heightOf(seen) > y,
+      );
+      if (!hit) {
+        continue;
+      }
+      // The speed the rover closes on him at, along the line from its centre to him.
+      const [dx, dz] = [seen.x - r.x, seen.z - r.z];
+      const d = len(dx, dz) || 1;
+      const closing = ((r.vx - seen.vx) * dx + (r.vz - seen.vz) * dz) / d;
+      if (closing < ROVER.SPLAT_MIN) {
+        continue;
+      }
+      foe.run = this.ticks;
+      p.state.hits = (p.state.hits + 1) & 255;
+      const fell = felled(FALL.SHOT, r.vx, r.vz);
+      const hp = closing < ROVER.SPLAT_KILL ? 1 : Infinity;
+      if (!this.harm(foe, hp, p, FRAG.VEHICLE, fell)) {
+        const v = len(r.vx, r.vz);
+        stumble(foe.state, r.vx / v, r.vz / v);
+        foe.state.zap = false;
+        foe.by = p.info.id;
+      }
+    }
+  },
+};

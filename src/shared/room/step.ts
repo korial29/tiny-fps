@@ -1,0 +1,176 @@
+import { RAIL_DRAIN } from '../constants';
+import { kitOf } from '../kit';
+import { STRIKE, step } from '../gun';
+import { bruise } from '../physics';
+import type { Body } from '../physics';
+import { disk, lob } from '../plasma';
+import { hulls, leave, ride } from '../rover';
+import { EV, KEY, MODE } from '../types';
+import type { Input, PlayerState, Rover } from '../types';
+import { spot } from './shared';
+import type { Player } from './shared';
+import type { Room } from '../room';
+
+/** One input applied to its player, and what he walks into, with the rewound views of the others. */
+export const stepping = {
+  /** One input of a player, moved at once. An input beyond the bank is dropped, and not acked. */
+  apply(this: Room, p: Player, input: Input): void {
+    if (p.bank > 0) {
+      p.bank--;
+      const slow = p.state.slow ?? 0;
+      const use = (input.keys & KEY.USE) !== 0 && (p.state.held & KEY.USE) === 0;
+      const [r, s] = this.seatOf(p);
+      if (r && !s) {
+        // At the wheel: his input is the rover's clock, and nothing else moves it.
+        const fell = ride(p.state, r, input, this.world, p.info.team, this.rovers, j =>
+          this.crash(r, j),
+        );
+        this.ctf.moved(p.state);
+        if (fell) {
+          this.sink(r);
+        } else {
+          this.carry(r);
+          if (r.ship) {
+            this.launch(p, r, input);
+          } else {
+            this.splat(p, r, input.view);
+          }
+          this.lase(p, r, input);
+        }
+      } else {
+        const lying = p.state.down > 0;
+        const struck = step(
+          p.state,
+          input,
+          this.world,
+          p.info.team,
+          !this.ctf.over,
+          this.solids(p.state),
+          kitOf(p.info.role, this.world.def),
+        );
+        this.ctf.moved(p.state);
+        // A hard landing hurts, and counts as nobody's hit; one that puts him down drops his flag.
+        const fall = p.state.ev & EV.LAND && !lying && !this.ctf.over ? bruise(p.state.fall) : 0;
+        if (fall) {
+          this.harm(p, fall);
+        }
+        this.tackle(p, input.view);
+        // A rider's strike starts from the seat he was drawn in at his view tick, not where the
+        // rover has got to since.
+        const here = spot(p.state);
+        const seen = r && struck ? this.past(input.view).find(q => q.id === p.info.id) : undefined;
+        Object.assign(p.state, seen && spot(seen));
+        if (struck === STRIKE.SHOT) {
+          this.shoot(p, input.view);
+        } else if (struck === STRIKE.CUT) {
+          this.cut(p, input.view);
+        } else if (struck === STRIKE.RAIL) {
+          this.rail(p, input.view);
+        } else if (struck === STRIKE.LASER) {
+          this.shoot(p, input.view);
+        } else if (struck === STRIKE.NADE) {
+          this.shoot(p, input.view, lob(p.state, p.info.team));
+        } else if (struck === STRIKE.RING) {
+          this.ring(p, input.view);
+        } else if (struck === STRIKE.DISK) {
+          this.shoot(p, input.view, disk(p.state, p.info.team));
+        }
+        Object.assign(p.state, here);
+        if (use && r && p.state.mode === MODE.RIDE) {
+          leave(p.state, r, 1, this.world);
+        } else if (use && !this.feast(p, input.view) && !this.press(p)) {
+          this.enter(p);
+        }
+      }
+      // The bolt drains him: 1 hp each RAIL_DRAIN ticks after its first touch.
+      p.burn = slow ? (p.burn ?? 0) + 1 : 0;
+      if (slow && !(p.burn % RAIL_DRAIN)) {
+        this.fry(p);
+      }
+      this.scorch(p);
+      this.duel(p);
+      p.ack = input.seq;
+      this.seats();
+    }
+  },
+
+  /** Vehicle solids for a step; a driven vehicle can move between two players' inputs. */
+  solids(this: Room, p: PlayerState): Body[] {
+    const out: Body[] = [];
+    for (const r of this.rovers) {
+      if (p.down && r.wreck) {
+        continue;
+      }
+      let saved = this.vehicleBodies.get(r);
+      if (
+        !saved ||
+        saved.ship !== r.ship ||
+        saved.pose[0] !== r.x ||
+        saved.pose[1] !== r.y ||
+        saved.pose[2] !== r.z ||
+        saved.pose[3] !== r.yaw ||
+        saved.pose[4] !== r.pitch ||
+        saved.pose[5] !== r.roll
+      ) {
+        saved = { pose: [r.x, r.y, r.z, r.yaw, r.pitch, r.roll], ship: r.ship, bodies: hulls(r) };
+        this.vehicleBodies.set(r, saved);
+      }
+      out.push(...saved.bodies);
+    }
+    return out;
+  },
+
+  /** Every player as the snapshots around the view tick `view` showed him: rewind(), the asker included. */
+  past(this: Room, view = 0): PlayerState[] {
+    const now = this.players().map(p => p.state);
+    const at = this.around(view);
+    if (!at) {
+      return now;
+    }
+    const [a, b, l] = at;
+    return now.map(p => {
+      const pa = a.players.find(q => q.id === p.id);
+      const pb = b.players.find(q => q.id === p.id);
+      return pa && pb
+        ? { ...pb, x: l(pa.x, pb.x), y: l(pa.y, pb.y), z: l(pa.z, pb.z) }
+        : (pb ?? pa ?? p);
+    });
+  },
+
+  /** The two kept snapshots around the view tick `view`, and the mix between them; nothing with no history. */
+  around(this: Room, view: number) {
+    const [first, last] = [this.history[0], this.history.at(-1)];
+    if (!first || !last) {
+      return undefined;
+    }
+    // Ticks back, on the u16 circle: in [-0x8000, 0x8000).
+    const back = ((((this.ticks - view + 0x8000) % 0x10000) + 0x10000) % 0x10000) - 0x8000;
+    const t = Math.min(Math.max(this.ticks - back, first.tick), last.tick);
+    let k = 0;
+    while (k + 1 < this.history.length && this.history[k + 1].tick <= t) {
+      k++;
+    }
+    const [a, b] = [this.history[k], this.history[k + 1] ?? this.history[k]];
+    const u = b.tick > a.tick ? (t - a.tick) / (b.tick - a.tick) : 0;
+    return [a, b, (m: number, n: number): number => m + (n - m) * u] as const;
+  },
+
+  /**
+   * The vehicles a shooter of `team` may hurt, each with its index, as he drew them at the view
+   * tick `view` (the place interpolated like a player's, the angles the later snapshot's); as
+   * they are now with no `view`. For the katana and the rail gun, which strike where he saw.
+   */
+  hulls(this: Room, team: number, view?: number): [seen: Rover, k: number][] {
+    const at = view === undefined ? undefined : this.around(view);
+    return this.targets(team).map(r => {
+      const k = this.rovers.indexOf(r);
+      const [ra, rb] = [at?.[0].rovers[k], at?.[1].rovers[k]];
+      // One parked afresh since then is not where it was drawn.
+      if (!at || !ra || !rb || ra.wreck || rb.wreck) {
+        return [r, k];
+      }
+      const l = at[2];
+      return [{ ...r, ...rb, x: l(ra.x, rb.x), y: l(ra.y, rb.y), z: l(ra.z, rb.z) }, k];
+    });
+  },
+};

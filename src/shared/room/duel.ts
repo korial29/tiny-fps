@@ -1,0 +1,220 @@
+import {
+  AMMO_BACK,
+  AMMO_PACK,
+  ARMOR_BACK,
+  ARMOR_MAX,
+  BOON_BACK,
+  DOWN_TICKS,
+  LOCK_BREAK,
+  LOCK_HP,
+  LOCK_WIN,
+  PACK_BACK,
+  PACK_HP,
+  PACK_R,
+  FURY_TICKS,
+  SUPER_ARMOR,
+  RAIL_CELL,
+  RIFLE_CLIP,
+  SHOCK_KNOCK,
+  SHOCK_TICKS,
+  EXEC,
+  TICK_HZ,
+  XENO_FEED,
+} from '../constants';
+import { kitOf } from '../kit';
+import { felled, within } from '../gun';
+import { forward, stumble } from '../physics';
+import { FRAG } from '../protocol';
+import { PHASE, reaches as atPost } from '../station';
+import { FALL, LIMB, MODE } from '../types';
+import { FREE } from './shared';
+import type { Player } from './shared';
+import type { Room } from '../room';
+
+/** Saber locks, health packs and the use key. */
+export const duelling = {
+  /**
+   * A saber lock of `p`, after his input: it ends when a side leads by LOCK_WIN presses (the other
+   * takes LOCK_HP and the katana's shock, thrown along the winner's look), when one has stepped out
+   * (LOCK_BREAK ticks of a side or back key: both are free), or when it has run its LOCK_TICKS (both
+   * stumble apart). A lock whose other side is gone, down or no longer locked with him ends too.
+   */
+  duel(this: Room, p: Player): void {
+    const q = p.state;
+    if (!q.lock) {
+      return;
+    }
+    const o = this.players().find(r => r.info.id === q.foe);
+    if (!o || o.state.foe !== p.info.id || !o.state.lock || o.state.down || q.down) {
+      Object.assign(q, FREE);
+      return;
+    }
+    // A glory kill (feast()): held to its end, whatever the keys, then the head is eaten, cut off
+    // on the strike of the execution's last cut, or burst by its last punch (no katana in hand).
+    const [x, y] = [p, o].map(r => this.kit(r).xeno);
+    const exec = !!q.exec;
+    if (x !== y || exec) {
+      if (q.lock > 1 && o.state.lock > 1) {
+        return;
+      }
+      const [eater, prey] = (exec ? q.exec === EXEC.KILLER : x) ? [p, o] : [o, p];
+      const head = !exec ? LIMB.EATEN : eater.state.wield ? LIMB.HEAD : LIMB.BURST;
+      Object.assign(q, FREE);
+      Object.assign(o.state, FREE);
+      eater.state.hits = (eater.state.hits + 1) & 255;
+      const [dx, dz] = [prey.state.x - eater.state.x, prey.state.z - eater.state.z];
+      const d = Math.hypot(dx, dz) || 1;
+      this.harm(prey, Infinity, eater, FRAG.GLORY, felled(FALL.STRUCK, dx / d, dz / d));
+      prey.state.lost = head;
+      // The xenomorph that ate him gets XENO_FEED health back (the user, 2026-11-17).
+      if (!exec) {
+        eater.state.hp = Math.min(eater.state.hp + XENO_FEED, this.kit(eater).hp);
+      }
+      return;
+    }
+    const lead = (q.pushes ?? 0) - (o.state.pushes ?? 0);
+    const out = (q.away ?? 0) >= LOCK_BREAK || (o.state.away ?? 0) >= LOCK_BREAK;
+    if (Math.abs(lead) < LOCK_WIN && !out && q.lock > 1) {
+      return;
+    }
+    Object.assign(q, FREE);
+    Object.assign(o.state, FREE);
+    if (Math.abs(lead) >= LOCK_WIN) {
+      const [w, l] = lead > 0 ? [p, o] : [o, p];
+      w.state.hits = (w.state.hits + 1) & 255;
+      if (!this.harm(l, LOCK_HP, w, FRAG.BLADE, felled(FALL.STRUCK, ...forward(w.state.yaw)))) {
+        const [dx, dz] = forward(w.state.yaw);
+        stumble(l.state, dx, dz, SHOCK_TICKS, SHOCK_KNOCK);
+        l.state.zap = true;
+        l.by = w.info.id;
+      }
+    } else if (!out) {
+      // Run out: each thrown back from the other.
+      const [dx, dz] = [o.state.x - q.x, o.state.z - q.z];
+      const d = Math.hypot(dx, dz) || 1;
+      stumble(q, -dx / d, -dz / d);
+      stumble(o.state, dx / d, dz / d);
+    }
+  },
+
+  /**
+   * The packs, health ones first, then the ammo ones, then the rail cells, then the armours, then
+   * the power-ups (a double damage, a super armour), each back after BOON_BACK s: one
+   * that is gone comes back after PACK_BACK s, an ammo pack after AMMO_BACK s, an armour after
+   * ARMOR_BACK s. A health pack goes to a hurt player standing at it, an ammo pack to one
+   * with the gun short of AMMO_MAX or the laser rifle short of RIFLE_MAX (RIFLE_CLIP more rounds), a rail cell to one with the rail gun and less than
+   * RAIL_MAX of lightning, an armour to one short of ARMOR_MAX. All change the state between two inputs, like a hit: the snapshot
+   * carries the result and the predictor replays its unacked inputs on it.
+   */
+  heal(this: Room, players: Player[]): void {
+    const {
+      packs = [],
+      ammo = [],
+      cells = [],
+      vests = [],
+      furies = [],
+      plates = [],
+    } = this.world.def;
+    // A double damage runs out.
+    for (const { state: q } of players) {
+      q.fury = Math.max(0, (q.fury ?? 0) - 1);
+    }
+    const ends = [packs, ammo, cells, vests, furies].reduce<number[]>(
+      (l, list) => [...l, (l[l.length - 1] ?? 0) + list.length],
+      [],
+    );
+    [...packs, ...ammo, ...cells, ...vests, ...furies, ...plates].forEach((at, k) => {
+      if (this.gone[k] > 0) {
+        this.gone[k]--;
+        return;
+      }
+      // 0 health, 1 ammo, 2 a rail cell, 3 an armour, 4 a double damage, 5 a super armour.
+      const kind = ends.reduce((n, end) => n + +(k >= end), 0);
+      // Up to what his class carries (kit.ts).
+      const wants = ({ state: q, info }: Player) => {
+        const kit = kitOf(info.role, this.world.def);
+        // The Hunter's disc (`rifle` 0) takes no rounds and his cannon (`rail`, its countdown)
+        // charges itself: an ammo pack fills his harpoon alone, and a rail cell is not his.
+        const own = !!kit.hunter;
+        return [
+          q.hp < kit.hp,
+          (q.ammo >= 0 && q.ammo < kit.ammo) ||
+            (!own && (q.rifle ?? -1) >= 0 && q.rifle! < kit.rifle),
+          !own && (q.rail ?? -1) >= 0 && q.rail! < kit.rail,
+          kit.gear && (q.armor ?? 0) < ARMOR_MAX,
+          true,
+          kit.gear && (q.armor ?? 0) < SUPER_ARMOR,
+        ][kind];
+      };
+      const p = players.find(o => !o.state.down && within(o.state, at, PACK_R) && wants(o));
+      if (p) {
+        const q = p.state;
+        const kit = kitOf(p.info.role, this.world.def);
+        if (kind == 0) {
+          q.hp = Math.min(kit.hp, q.hp + PACK_HP);
+        } else if (kind == 1) {
+          // It fills the gun and the laser rifle, whichever he has.
+          q.ammo = q.ammo < 0 ? -1 : Math.min(kit.ammo, q.ammo + AMMO_PACK);
+          q.rifle =
+            (q.rifle ?? -1) < 0
+              ? -1
+              : kit.hunter
+                ? q.rifle
+                : Math.min(kit.rifle, q.rifle! + RIFLE_CLIP);
+        } else if (kind == 2) {
+          q.rail = Math.min(kit.rail, q.rail! + RAIL_CELL);
+        } else if (kind == 3) {
+          q.armor = ARMOR_MAX;
+        } else if (kind == 4) {
+          q.fury = FURY_TICKS;
+        } else {
+          q.armor = SUPER_ARMOR;
+        }
+        this.gone[k] =
+          [PACK_BACK, AMMO_BACK, PACK_BACK, ARMOR_BACK, BOON_BACK, BOON_BACK][kind] * TICK_HZ;
+      }
+    });
+  },
+
+  /** The rover `p` is seated in and his seat (0 the driver's), or nothing on foot. */
+  /**
+   * A press of USE on foot at the station's console: it arms the mission for his team, or cancels
+   * the other team's. False when he is not there to press it.
+   */
+  press(this: Room, p: Player): boolean {
+    const def = this.world.def.station;
+    const q = p.state;
+    if (!def || q.down || q.stun || q.lock || q.mode === MODE.RIDE || !atPost(def, q)) {
+      return false;
+    }
+    if (!this.ctf.over) {
+      this.station.press(p.info.team);
+    }
+    return true;
+  },
+
+  /** The countdown ran out: every player of the other team is disintegrated, one already down too. */
+  strike(this: Room, players: Player[]): void {
+    for (const p of players) {
+      if (p.info.team !== this.station.team) {
+        if (!p.state.down) {
+          this.harm(p, Infinity);
+        }
+        this.out.add(p.info.id);
+      }
+    }
+  },
+
+  /** The disintegrated lie until the strike's wait is over: then their own count puts them back. */
+  hold(this: Room, players: Player[]): void {
+    if (this.station.phase !== PHASE.STRUCK) {
+      this.out.clear();
+      return;
+    }
+    for (const p of players) {
+      if (this.out.has(p.info.id) && p.state.down) {
+        p.state.down = Math.max(p.state.down, Math.min(DOWN_TICKS, this.station.ticks));
+      }
+    }
+  },
+};

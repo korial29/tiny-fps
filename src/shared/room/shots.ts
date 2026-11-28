@@ -1,0 +1,235 @@
+import {
+  ARC_KNOCK,
+  CUTS,
+  FLOOR_TICKS,
+  HARPOON,
+  HARPOON_HP,
+  DISK,
+  DISK_RETURN,
+  DISK_HP,
+  DISK_SPEED,
+  NADE_R,
+  PLASMA_MAX,
+  MISSILE_R,
+  GUN_RANGE,
+  NADE,
+  RIFLE_RANGE,
+  PARRY_SIDE,
+  PARRY_WIDE,
+  RIFLE_HITS,
+  TICK_HZ,
+  VEHICLE,
+  BOLT,
+  BOLT_GRAZE,
+  BOLT_HP,
+} from '../constants';
+import { CHEST, fends, limbOf, roll } from '../blade';
+import { felled } from '../gun';
+import { eyeHeight, heightOf, stumble } from '../physics';
+import { PLASMA_LAG, fly, launch, stepOf, toss } from '../plasma';
+import type { Flying } from '../plasma';
+import { FRAG } from '../protocol';
+import { FALL, LIMB } from '../types';
+import type { Player } from './shared';
+import type { Room } from '../room';
+
+/** The plasma balls: firing them, flying them step by step, and the katana's deflection. */
+export const shooting = {
+  /**
+   * A shot of `p` went off at the view tick `view`: its ball (or the arc `b` of an ARC cut) starts
+   * where `p` saw it start, flown on by his lag (the view tick to now, at most PLASMA_LAG ticks)
+   * against the others as they are now. Past PLASMA_MAX balls in flight, the oldest bursts. A
+   * grenade (lob()) is flown on the same way, a tick of its arc at a time.
+   */
+  shoot(this: Room, p: Player, view = 0, b?: Flying): void {
+    // The Hunter's gun shoots his harpoon, his pistol (`sided`) plasma as the marine's.
+    b ??= launch(p.state, p.info.team, this.kit(p).hunter && !p.state.sided);
+    // Ticks back, on the u16 circle; a view ahead of now is no lag.
+    const lag = (this.ticks - view + 0x10000) % 0x10000;
+    this.balls.push(b);
+    const ticks = Math.min(lag < 0x8000 ? lag : 0, PLASMA_LAG);
+    if (b.power === NADE) {
+      for (let k = 0; k < ticks && !b.burst; k++) {
+        this.fly(b, 0);
+      }
+    } else {
+      this.fly(b, ticks * stepOf(b));
+    }
+    const live = this.balls.filter(q => !q.burst);
+    if (live.length > PLASMA_MAX) {
+      live[0].burst = true;
+    }
+  },
+
+  /**
+   * Flies the ball `b` on by `m` metres: one that bursts on an enemy who is up takes its power in hp
+   * from him, and counts a hit to its shooter. An arc takes its cut's hp; one it does not put down
+   * is floored (FLOOR_TICKS, `zap`), thrown ARC_KNOCK m/s the way it flies, and drops the flag.
+   * A grenade flies one tick of its arc whatever `m`, and its burst is a blast (boom()); one hit
+   * for the shooter when it hurt an enemy or his vehicle. A ball an enemy vehicle's hull stops
+   * (ram()) hurts the hull, not the crew behind it.
+   */
+  fly(this: Room, b: Flying, m: number): void {
+    const peers = this.players();
+    const foes = peers.filter(q => q.info.team !== b.team && !q.state.down);
+    const by = peers.find(q => q.info.id === b.by);
+    const o: [number, number, number] = [b.x, b.y, b.z];
+    // A disc still out when its DISK_LOST ticks ran out is in its owner's hand again (gun.ts): the
+    // one in flight is gone.
+    if ((b.power === DISK || b.power === DISK_RETURN) && by && !by.state.clip) {
+      b.burst = true;
+      return;
+    }
+    if (b.returning || b.power === DISK_RETURN) {
+      if (!by) {
+        b.burst = true;
+        return;
+      }
+      const target: [number, number, number] = [
+        by.state.x,
+        by.state.y + eyeHeight(by.state),
+        by.state.z,
+      ];
+      const delta = target.map((v, i) => v - o[i]);
+      const distance = Math.hypot(...delta);
+      if (distance < 0.65) {
+        // Caught: back in his hand, to be thrown again.
+        b.burst = true;
+        by.state.clip = 0;
+        return;
+      }
+      [b.dx, b.dy, b.dz] = delta.map(v => v / distance) as [number, number, number];
+      const travel = Math.min(distance, DISK_SPEED / TICK_HZ);
+      [b.x, b.y, b.z] = [o[0] + b.dx * travel, o[1] + b.dy * travel, o[2] + b.dz * travel];
+      b.power = DISK_RETURN;
+      return;
+    }
+    if (b.power === NADE) {
+      toss(
+        this.world,
+        b,
+        foes.map(f => f.state),
+      );
+      this.ram(b, o);
+      const r = b.missile ? MISSILE_R : NADE_R;
+      if (b.burst && this.boom([b.x, b.y, b.z], b.by, b.team, r) && by) {
+        by.state.hits = (by.state.hits + 1) & 255;
+      }
+      return;
+    }
+    const hit = fly(
+      this.world,
+      b,
+      m,
+      foes.map(f => f.state),
+    );
+    const turnDiskBack = () => {
+      if (b.power === DISK && (b.burst || b.left <= 0)) {
+        b.returning = true;
+        b.power = DISK_RETURN;
+        b.burst = false;
+        b.left = 1;
+      }
+    };
+    const hull = this.ram(b, o);
+    if (hull) {
+      if (by) {
+        by.state.hits = (by.state.hits + 1) & 255;
+      }
+      if (b.power === 0 || b.power === BOLT) {
+        // Rounds graze a hull: every VEHICLE.GRAZE on it (from anyone) take 1 hp; bolts every BOLT_GRAZE.
+        const w = this.wear[this.rovers.indexOf(hull)];
+        w.graze = (w.graze + 1) % (b.power === BOLT ? BOLT_GRAZE : VEHICLE.GRAZE);
+        if (!w.graze) {
+          this.hurt(hull, 1, b.by, b.team);
+        }
+      } else if (b.power === HARPOON) {
+        this.hurt(hull, 1, b.by, b.team);
+      } else if (b.power === DISK) {
+        this.hurt(hull, 1, b.by, b.team);
+      } else {
+        this.hurt(hull, b.arc ? CUTS[b.arc].hp : (b.power ?? 1), b.by, b.team);
+      }
+      turnDiskBack();
+      return;
+    }
+    const foe = foes.find(q => q.state === hit);
+    if (!foe) {
+      turnDiskBack();
+      return;
+    }
+    if (fends(foe.state, b) && roll(this.ticks, b.by, b.id, foe.info.id) < this.kit(foe).parry) {
+      this.deflect(foe, b);
+      turnDiskBack();
+      return;
+    }
+    if (by) {
+      by.state.hits = (by.state.hits + 1) & 255;
+    }
+    if (b.power === BOLT) {
+      this.shot(foe, BOLT_HP, by, b.dx, b.dz);
+    } else if (b.power === HARPOON) {
+      this.shot(foe, HARPOON_HP, by, b.dx, b.dz, FRAG.GUN, b.back);
+    } else if (b.power === DISK) {
+      this.shot(foe, DISK_HP, by, b.dx, b.dz, FRAG.GUN, b.back);
+    } else if (b.power === 0) {
+      // The laser rifle's: every RIFLE_HITS on him (from anyone, until he goes down) take 1 hp.
+      foe.graze = ((foe.graze ?? 0) + 1) % RIFLE_HITS;
+      if (!foe.graze) {
+        this.shot(foe, 1, by, b.dx, b.dz, FRAG.GUN, b.back);
+      }
+    } else if (!b.arc) {
+      // The pistol's plasma, plain or charged: some kits' (the Hunter's) hit harder.
+      this.shot(
+        foe,
+        (b.power ?? 1) * ((by && this.kit(by).pistol) || 1),
+        by,
+        b.dx,
+        b.dz,
+        FRAG.GUN,
+        b.back,
+      );
+    } else if (this.harm(foe, CUTS[b.arc].hp, by, FRAG.BLADE, felled(FALL.STRUCK, b.dx, b.dz))) {
+      // The limb a blade would take along the arc's line, swung from a metre back on it.
+      const from = by && { ...by.state, cut: b.arc, yaw: Math.atan2(-b.dx, -b.dz) };
+      foe.state.lost = from
+        ? limbOf(
+            Object.assign(from, {
+              x: b.x - b.dx,
+              y: b.y - b.dy - CHEST * heightOf(from),
+              z: b.z - b.dz,
+              pitch: Math.asin(b.dy),
+            }),
+            foe.state,
+          )
+        : LIMB.NONE;
+    } else {
+      const n = Math.hypot(b.dx, b.dz) || 1;
+      stumble(foe.state, b.dx / n, b.dz / n, FLOOR_TICKS, ARC_KNOCK);
+      foe.state.zap = true;
+      foe.by = b.by;
+      this.ctf.drop(foe.state);
+    }
+    turnDiskBack();
+  },
+
+  /**
+   * The katana of `p` met the ball `b`: it ends on the blade (its burst, no hit), and one as strong
+   * leaves his eye along his look, or PARRY_WIDE of the time PARRY_SIDE off it to one side, his own
+   * and his team's, its range full again. Its id runs on from his `shots` by 64 plus his parries: the
+   * sum only grows, so it names no ball of his still in flight.
+   */
+  deflect(this: Room, p: Player, b: Flying): void {
+    p.parries = ((p.parries ?? 0) + 1) & 255;
+    const r = roll(this.ticks, b.by, b.id, p.info.id, p.parries);
+    const yaw =
+      p.state.yaw + (r < PARRY_WIDE ? (r < PARRY_WIDE / 2 ? -PARRY_SIDE : PARRY_SIDE) : 0);
+    this.shoot(p, this.ticks, {
+      ...launch({ ...p.state, yaw, rifled: false }, p.info.team),
+      id: (p.state.shots + 64 + p.parries) & 255,
+      power: b.power ?? 1,
+      left: b.power === 0 ? RIFLE_RANGE : GUN_RANGE,
+      back: true,
+    });
+  },
+};

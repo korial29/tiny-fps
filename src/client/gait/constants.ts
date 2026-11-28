@@ -26,10 +26,17 @@ export const FISTS = [
   [0.5, 0.1, 0.3, 1.25],
 ];
 /**
- * The breath of one standing still (the user, 2026-11-11: see him breathe): breaths a second, the
- * chest's lift (radians), the shoulders' (radians), and the rise of the whole body on its legs (metres).
+ * The breath of one standing still (the user, 2026-11-11: see him breathe; 2026-11-29: so that it
+ * shows from afar): breaths a second, the chest's lift (radians), the shoulders' (radians), and the
+ * rise of the whole body on its legs (metres).
  */
-export const BREATH = [0.3, 0.035, 0.03, 0.007];
+export const BREATH = [0.3, 0.06, 0.05, 0.012];
+/**
+ * The gestures of one standing still (fidget.ts): how far the hips go over the leg that takes the
+ * weight (metres), the pelvis's roll then (radians) and how far it sinks (metres); how far the
+ * shoulders rise in a roll and go back (radians), and the chest's lift with it (radians).
+ */
+export const FIDGETS = { hip: 0.07, tip: 0.1, sink: 0.02, rise: 0.25, back: 0.12, lift: 0.06 };
 /**
  * The guard with the katana in hand, a swordsman's middle guard (the user, 2026-11-10: stand like
  * a samurai): how much further ahead the right foot stands and behind the left (metres), the pitch

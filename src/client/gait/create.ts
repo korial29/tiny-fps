@@ -54,6 +54,7 @@ import {
   BANK,
   BOW,
   BREATH,
+  FIDGETS,
   DIP,
   FISTS,
   GIVE,
@@ -74,9 +75,15 @@ import {
   WIDE,
   YAW,
 } from './constants';
+import { SHIFT, SHRUG, checks, fidget } from './fidget';
+import type { Fidget } from './fidget';
 
-/** `bow` is the guard's lean forward: none for the eye's own body, whose arms hold to the view and which stands in no sword guard. */
-export const createGait = (bow = BOW, kind = 0): Gait => {
+/**
+ * `bow` is the guard's lean forward: none for the eye's own body, whose arms hold to the view and
+ * which stands in no sword guard. `fidgets`: the gestures of one standing still (fidget.ts), which
+ * the eye's own body does not make.
+ */
+export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0): Gait => {
   const out = rest([0, 0, 0], 0, kind);
   /** The build's arm: the woman's is shorter (RESTS in rig.ts). */
   const REST = RESTS[kind];
@@ -125,6 +132,9 @@ export const createGait = (bow = BOW, kind = 0): Gait => {
   let [still, odd, strafe, loose] = [true, 0, 0, 0];
   /** Strides a second of a step taken standing. */
   let pace = 1;
+  /** Seconds standing still on the ground, and the gesture it makes now. */
+  let stood = 0;
+  let fid: Fidget = fidget(0, 0, false);
   /** The way the body faced last frame. */
   let faced = 0;
   /** Per player: cadence, arm swing of each side, mean tilt, toe-out, the phase of a hang's sway. */
@@ -344,6 +354,9 @@ export const createGait = (bow = BOW, kind = 0): Gait => {
     };
     // Stopped for good while the eased velocity still runs down: the feet come in at once.
     const idle = v <= 0.25 || (v < 2 && p.vx * p.vx + p.vz * p.vz < 0.01);
+    // No gesture in a stumble or a lock (a saber lock, a glory kill): the count starts again after.
+    stood = fidgets && idle && walks && !p.down && !p.stun && !p.lock && !fresh ? stood + dt : 0;
+    fid = fidget(stood, p.id, checks(p));
     const settled = Math.abs(arc(yaw, faced)) < 1e-4;
     faced = yaw;
     const both = grounded && walks && feet[0].on && feet[1].on;
@@ -696,10 +709,15 @@ export const createGait = (bow = BOW, kind = 0): Gait => {
     const [c1, c2] = [Math.cos(TAU * ph), Math.cos(2 * TAU * ph)];
     // Positive turns about z lean to the left; negative about x lean forward.
     const side = Math.cos(TAU * (ph - (1 + duty) / 2));
-    const obl = P.po * g * side;
+    const idle = 1 - g;
+    // Standing still, the weight goes onto one leg now and then: the hips over it, the other side
+    // of the pelvis down (SHIFT); or the shoulders roll up, forward and back (SHRUG).
+    const wt = fid.kind == SHIFT ? fid.k * fid.side * idle : 0;
+    const shrug = fid.kind == SHRUG ? fid.k * idle : 0;
+    const [rise, back] = [Math.sin(Math.PI * fid.u), Math.sin(TAU * fid.u)].map(v => v * shrug);
+    const obl = P.po * g * side + FIDGETS.tip * wt;
     const tilt = P.pt + who[3] + P.pa * g * c2;
     const turn_ = (P.cc + P.pr) * g * c1;
-    const idle = 1 - g;
     // In faster than out: a second harmonic leans the wave.
     const wave = TAU * BREATH[0] * time + who[1] * 5;
     const air = idle * (Math.sin(wave) + 0.25 * Math.sin(2 * wave));
@@ -707,7 +725,7 @@ export const createGait = (bow = BOW, kind = 0): Gait => {
     const shift = idle * 0.012 * Math.sin(TAU * 0.17 * time + who[1] * 9);
     const ken = sp[KEN];
     const guard = idle * (bow * (1 - (1 - KAMAE[2]) * ken) + LOW_GUARD[2] * sp[BARE]);
-    const hipX = P.sw * g * side + shift;
+    const hipX = P.sw * g * side + shift + FIDGETS.hip * wt;
     // The chest of a guard leans forward and the hips go back under it: the weight stays over the feet.
     const sit = 0.3 * guard;
     /** The trunk's twist back onto the look, over hips that trail it. */
@@ -736,7 +754,7 @@ export const createGait = (bow = BOW, kind = 0): Gait => {
         axis(Y, 0.6 * turn_ - 0.3 * yo - 0.55 * tw),
         axis(Z, 0.25 * bank - 0.8 * obl - 0.5 * shift),
       ),
-      axis(X, 0.55 * body + breath - 0.5 * nod),
+      axis(X, 0.55 * body + breath - 0.5 * nod + FIDGETS.lift * rise),
     );
     const bare = idle * sp[BARE];
     [-1, 1].forEach(s => {
@@ -747,14 +765,13 @@ export const createGait = (bow = BOW, kind = 0): Gait => {
       const a = who[s < 0 ? 1 : 2];
       // The fists' guard, breathing with the chest: the elbows open a little as it fills.
       const [lift, out2, inward, bend] = FISTS[s < 0 ? 1 : 0].map(v => v * bare);
-      // The shoulders rise with the breath.
-      // Not with a weapon in hand: a long gun's butt stays in the shoulder.
+      // The shoulders rise with the breath, a long gun's butt in the right one with it.
       // On the move the shoulder goes forward with its arm, and drops as the foot lands. Not with
       // a weapon: its hold starts from shoulders that are where the rig has them.
       const free = +!armed;
       rot[s < 0 ? J.CLAVICLE_L : J.CLAVICLE_R] = mul(
-        axis(Y, s * 0.12 * P.aa * a * k * g * free),
-        axis(Z, s * (air * BREATH[2] * sp[BARE] - 0.6 * nod * free)),
+        axis(Y, s * (0.12 * P.aa * a * k * g * free + FIDGETS.back * back)),
+        axis(Z, s * (air * BREATH[2] + FIDGETS.rise * rise - 0.6 * nod * free)),
       );
       rot[s < 0 ? J.ARM_L : J.ARM_R] = mul(
         mul(
@@ -790,7 +807,7 @@ export const createGait = (bow = BOW, kind = 0): Gait => {
       0.7 * dip -
       (GIVE + KAMAE[3] * ken + LOW_GUARD[3] * sp[BARE]) * idle -
       0.03 * odd * g +
-      (air * BREATH[3]) / LEG;
+      (air * BREATH[3] - FIDGETS.sink * Math.abs(wt)) / LEG;
     const flight =
       at[1] +
       0.05 +
@@ -948,6 +965,9 @@ export const createGait = (bow = BOW, kind = 0): Gait => {
     },
     get steps() {
       return steps;
+    },
+    get fidget() {
+      return fid;
     },
     plant,
   };

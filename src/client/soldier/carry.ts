@@ -11,6 +11,7 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, solve, turn } from '../rig';
 import type { Pose } from '../rig';
 import { lifted } from './animate';
+import { checking } from './check';
 import { far } from './common';
 import type { Runner } from './types';
 
@@ -38,9 +39,17 @@ const BENT = 0.47;
 /** The low ready of a sprint: the barrel this far under the horizon and to the left of the look, the butt still in the shoulder. */
 const LOW = [0.6, 0.35];
 export const ease = (v: number) => (v = Math.min(Math.max(v, 0), 1)) * v * (3 - 2 * v);
-/** How far a runner has his long gun down to the low ready, 0 to 1: in a sprint, when he is not firing. */
+/** How far down a long gun goes to rest it a moment standing still (CHECK), of the low ready. */
+const RESTED = 0.75;
+/**
+ * How far a runner has his long gun down to the low ready, 0 to 1: in a sprint, or a moment
+ * standing still, when he is not firing.
+ */
 export const lowered = (r: Runner): number =>
-  ease((Math.hypot(r.p.vx, r.p.vz) - RUN_SPEED - 0.5) / 1.5) * (1 - r.aim);
+  Math.max(
+    ease((Math.hypot(r.p.vx, r.p.vz) - RUN_SPEED - 0.5) / 1.5) * (1 - r.aim),
+    RESTED * checking(r),
+  );
 
 /**
  * The pose `from` (solved: `s0`) with the runner's long gun in both hands: the butt in the right

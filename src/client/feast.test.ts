@@ -571,8 +571,9 @@ describe('the katana’s execution drawn', () => {
       frame(at(e));
     }
     const s = stance(book.get(V)!).s;
-    // Down on his knee: the floor (footing()) holds him up a little.
-    expect(s.pos[J.PELVIS][1]).toBeLessThan(stood.pos[J.PELVIS][1] - EXECUTE.LOW + 0.07);
+    // Down on his knee: the floor (footing()) holds him up a little. The two frames are at other
+    // points of his breath, which lifts him 12 mm since the user 2026-11-29 (BREATH).
+    expect(s.pos[J.PELVIS][1]).toBeLessThan(stood.pos[J.PELVIS][1] - EXECUTE.LOW + 0.075);
     // The cut down: one spurt and a shock.
     expect(gores).toEqual([[[0, 1.25, -1], EXECUTE.WOUND]]);
     expect(shocks).toBe(1);

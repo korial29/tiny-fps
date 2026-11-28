@@ -32,6 +32,7 @@ import type { Pose, Quat } from '../rig';
 import { FOOT_TIP } from '../xeno';
 import { FLINCH, lifted } from './animate';
 import { brandish, carried, ease } from './carry';
+import { checking, inspected } from './check';
 import { driving } from './grasp';
 import { SEATED } from './runner';
 import type { Runner } from './types';
@@ -257,13 +258,17 @@ export const stance = (r: Runner) => {
     }
     pose = carried(pose, s, r);
     s = solve(pose);
-  } else if (r.aim > 0.01 && p.ammo >= 0 && !p.fists && !busy) {
-    // Seated, the eye the gun is held out from is lower.
+  } else if ((r.aim > 0.01 || checking(r) > 0.01) && p.ammo >= 0 && !p.fists && !busy) {
+    // Seated, the eye the gun is held out from is lower. Standing still, he looks at it now and
+    // then (inspected()).
+    const k = checking(r);
     pose = lifted(
       pose,
       s,
-      aimed(p.mode == MODE.RIDE ? { ...p, y: p.y - SEATED } : p, r.focus),
-      r.aim,
+      k > 0
+        ? inspected(p, r.focus, k / (k + r.aim))
+        : aimed(p.mode == MODE.RIDE ? { ...p, y: p.y - SEATED } : p, r.focus),
+      Math.max(r.aim, k),
       r.look?.role === ROLE.HUNTER ? 0 : kindOf(p),
     );
     s = solve(pose);

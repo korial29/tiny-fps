@@ -68,7 +68,8 @@ export const createRunner = (
   look?: Choice,
   calm = false,
 ): Runner => {
-  const gait = createGait(calm ? 0 : undefined, build);
+  // The gestures standing still are a man's: the xenomorph on all fours makes none (nor as it eats).
+  const gait = createGait(calm ? 0 : undefined, build, look?.role !== ROLE.XENO);
   const face = createFace(p.id);
   face.w[CH.HAIR] =
     !build && look?.hair !== undefined ? LENGTHS[look.hair] : face.w[CH.HAIR] * +!shaved(p.id);

@@ -7,12 +7,13 @@ import type { Rover } from '../../shared/types';
 import { build } from '../../shared/world';
 import type { Brush, World } from '../../shared/world';
 import { GLOW } from '../flag';
-import { STRIDE } from '../mesh';
+import { STRIDE, TWILL } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { MOON_LOOK, contacts, rover } from '../rover';
 import { BUGGY } from '.';
+import { HALF } from './wheel';
 
-const { A, B, WR, L0, CMAX } = ROVER;
+const { B, WR, L0, CMAX } = ROVER;
 const slab = (min: Vec3, max: Vec3): Brush => ({ min, max, top: TEX.STONE, side: TEX.STONE });
 const flat: World = build({
   brushes: [slab([-100, -5, -100], [100, 0, 100])],
@@ -58,6 +59,7 @@ const colour = (v: number[], i: number) => [
   v[i * STRIDE + 7],
   v[i * STRIDE + 9],
 ];
+const layer = (v: number[], i: number) => v[i * STRIDE + 8];
 const is = (v: number[], i: number, rgb: number[], k = 1) =>
   colour(v, i).every((c, j) => Math.abs(c - rgb[j] * k) < 1e-9);
 const mean = (ps: Vec3[]): Vec3 =>
@@ -157,42 +159,67 @@ describe("Landfall's buggy", () => {
     }
   });
 
-  it('wears the team’s colour on its bonnet, its pods, a mudguard over each wheel and the whip’s pennant', () => {
+  it('wears the team’s colour on its bonnet, its doors and the gun’s shield, and keeps its wheels bare (the user, 2026-11-28)', () => {
     for (const lod of [0, 1, 2]) {
       const v = make({}, lod);
-      const team = dyed(lod).filter(i => is(v, i, TEAM));
-      for (const [x, z] of [
-        [-B, -A],
-        [B, -A],
-        [-B, A],
-        [B, A],
-      ]) {
-        expect(team.some(i => Math.hypot(at(v, i)[0] - x, at(v, i)[2] - z) < 0.5)).toBe(true);
+      const team = dyed(lod);
+      // The bonnet ahead, low; the doors down the sides, from the engine deck to the windscreen
+      // (the hull's stations there, 1.3 m behind and 1.1 m ahead).
+      expect(team.some(i => Math.abs(at(v, i)[0]) < 0.5 && at(v, i)[2] < -1.5)).toBe(true);
+      for (const z of [1.3, -1.1]) {
+        expect(
+          team.some(i => Math.abs(at(v, i)[0]) > 0.7 && Math.abs(at(v, i)[2] - z) < 0.01),
+        ).toBe(true);
       }
-      // The bonnet ahead, the pods down the sides between the wheels.
-      expect(team.some(i => Math.abs(at(v, i)[0]) < 0.7 && at(v, i)[2] < -1.5)).toBe(true);
-      expect(team.some(i => Math.abs(at(v, i)[0]) > 0.85 && Math.abs(at(v, i)[2]) < 0.7)).toBe(
-        true,
-      );
+      // No mudguard over the wheels.
+      expect(BUGGY.fender(lod + 1)).toEqual([]);
+      if (lod) {
+        expect(team.some(i => at(v, i)[1] - REST > 1.2)).toBe(true);
+      }
     }
     const near = make();
-    expect(
-      dyed().some(i => is(near, i, TEAM) && at(near, i)[1] - REST > 1.5 && at(near, i)[2] > 1.9),
-    ).toBe(true);
     expect(all(near).some(i => is(near, i, [1, 0.95, 0.8], GLOW))).toBe(true);
   });
 
-  it('is wide, its pods out to 0.9 m, and its bonnet slopes down to the grille (the user, 2026-11-27)', () => {
+  it('is narrower than its track below the tyres’ tops, and its bonnet slopes down to the grille', () => {
     const v = make();
-    const pods = dyed().filter(i => Math.abs(at(v, i)[2]) < 0.7 && at(v, i)[1] - REST < 0.2);
-    expect(Math.max(...pods.map(i => Math.abs(at(v, i)[0])))).toBeGreaterThan(0.9);
-    // The bonnet's top (between the mudguards): high behind, much lower at the grille.
+    // Between the axles, clear of the springs (the team's colour too).
+    const hull = dyed().filter(i => at(v, i)[1] - REST < -0.15 && Math.abs(at(v, i)[2]) < 1.1);
+    expect(Math.max(...hull.map(i => Math.abs(at(v, i)[0])))).toBeLessThan(B - HALF);
     const top = (z0: number, z1: number) =>
       Math.max(
         ...dyed()
-          .filter(i => Math.abs(at(v, i)[0]) < 0.7 && at(v, i)[2] < z0 && at(v, i)[2] > z1)
+          .filter(i => Math.abs(at(v, i)[0]) < 0.3 && at(v, i)[2] < z0 && at(v, i)[2] > z1)
           .map(i => at(v, i)[1] - REST),
       );
-    expect(top(-0.9, -1.1) - top(-1.85, -2)).toBeGreaterThan(0.25);
+    expect(top(-1.0, -1.15) - top(-1.95, -2.05)).toBeGreaterThan(0.25);
+  });
+
+  it('has a rounded bumper of brushed steel and nothing sharp ahead of it (the user, 2026-11-28: no spikes)', () => {
+    for (const lod of [0, 1, 2]) {
+      const v = make({}, lod);
+      const wheels = rolling(lod);
+      const body = all(v).filter(i => !wheels.has(i));
+      expect(Math.min(...body.map(i => at(v, i)[2]))).toBeGreaterThan(-2.25);
+      expect(body.some(i => layer(v, i) === TWILL && at(v, i)[2] < -2.1)).toBe(true);
+      // Brushed steel is matte on the big panels: TWILL is the bumper's alone.
+      expect(body.every(i => layer(v, i) !== TWILL || at(v, i)[2] < -1.7)).toBe(true);
+    }
+  });
+
+  it('is open: no windscreen ahead of the crew (the user, 2026-11-28) and no roof over them', () => {
+    const v = make();
+    // Between the front hoop's posts, from the dash up to its top, nothing.
+    const screen = all(v).filter(i => {
+      const [x, y, z] = at(v, i);
+      return Math.abs(x) < 0.55 && y - REST > 0.45 && y - REST < 1.0 && z > -0.9 && z < -0.5;
+    });
+    expect(screen).toEqual([]);
+    // Over the seats, between the cage's rails, nothing but the gun's barrel down the middle.
+    const roof = all(v).filter(i => {
+      const [x, y, z] = at(v, i);
+      return Math.abs(x) > 0.1 && Math.abs(x) < 0.4 && y - REST > 0.95 && z > -0.2 && z < 0.3;
+    });
+    expect(roof).toEqual([]);
   });
 });

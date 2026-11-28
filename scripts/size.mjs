@@ -175,7 +175,7 @@ const LAZY = {
   // 15,744 B: the camps' torn tents, wooden poles and battens, the steel containers (the user, 2026-11-26).
   // 16,256 B: torn metal in petals, the doors' frames, the dull steel cases (the user, 2026-11-27).
   // 19,456 B: an airliner's cabin, its seats, galleys, luggage, trim and dead captain (the user, 2026-11-27).
-  // 21,888 B: a buggy for each camp, its body, pods and sand tyres (the user, 2026-11-27).
+  // 21,888 B: a buggy for each camp, its body, pods and sand tyres (the user, 2026-11-27; armoured 2026-11-28, buggy/).
   // 22,400 B: the dead captain in the marine's body, the pilots' seats rounded (the user, 2026-11-27).
   // 22,912 B: no box left on the flight deck, and room after the moon base's decor (the user, 2026-11-27).
   // 24,960 B: palms only, ferns and red flowers, the burnt trees and their fires, the sand banked round the crates (the user, 2026-11-27).

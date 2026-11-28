@@ -13,7 +13,7 @@ import { LEN, burn, edge, singe, sm, spot } from './constants';
 import type { Ground } from './constants';
 import { fern } from './models';
 import { expand, planter } from '../palms/build';
-import { cape, mirror } from './rocks';
+import { cape, islets, mirror } from './rocks';
 import { snag } from './snag';
 /**
  * Landfall's forest and headlands by part, each its vertices in the renderer's format: the
@@ -29,6 +29,9 @@ export const parts = (def: WorldDef) => {
     return g > -1e9 ? g : 0;
   };
   const rocks = cape(gy, 0, gy).concat(mirror(cape((x, z) => gy(x, ZED - z), 1, gy)));
+  // The islets behind the tail, red's and their mirror (the user, 2026-11-28).
+  const isles = islets(gy);
+  const shoal = isles.concat(mirror(isles));
 
   // The palms by instance (palms/): a few numbers each, a few variants drawn by the vertex shader,
   // near or far by their distance from the eye (instances/cull.ts).
@@ -136,7 +139,7 @@ export const parts = (def: WorldDef) => {
   const far: number[] = [];
   canopy(far, brush, gy);
   [brush, far].forEach(singe);
-  return { rocks, trees: trees.done(), brush, canopy: far, snags };
+  return { rocks, islets: shoal, trees: trees.done(), brush, canopy: far, snags };
 };
 
 /** Its vertices, in the renderer's format: the palms as drawn near (expand()). */

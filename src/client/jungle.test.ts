@@ -58,6 +58,8 @@ describe('jungle', () => {
 
   it('keeps each part within its share of the level', () => {
     expect(count(made.rocks)).toBeLessThan(45_500);
+    // The islets behind the tail: 68 at level 3, 540 vertices each.
+    expect(count(made.islets)).toBeLessThan(37_000);
     // The palms' variants (palms/): every palm drawn from them by instance. The undergrowth near
     // only (Decor.grass): what a frame draws of it is bounded by the distance, not this.
     expect(count(made.trees.mesh)).toBeLessThan(15_000);
@@ -116,6 +118,8 @@ describe('jungle', () => {
       expect(Math.min(...low.map(v => v[0]))).toBeGreaterThan(FRAME.trees);
     }
     expect(verts(made.rocks).filter(v => open(v) && v[0] > 5).length).toBe(0);
+    // The islets stand in the sea, off the shallows.
+    expect(Math.max(...verts(made.islets).map(v => v[0]))).toBeLessThan(FRAME.shore - 15);
     // The forest goes on well past the last ground walked, and round behind both headlands.
     const far = verts(made.canopy);
     expect(Math.max(...far.map(v => v[0]))).toBeGreaterThan(FRAME.east + 80);

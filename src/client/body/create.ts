@@ -465,7 +465,14 @@ export const createBody = (world?: World): Body => {
         pointed(p, add(p, mix(hold[2], fingers, k)), mix(hold[0], side, k), mix(hold[1], up, k)),
       ];
     }
-    const [rc, rs] = [Math.cos(roll), Math.sin(roll)];
+    // A look at the side of a gun in one hand (idle()): it comes up toward the middle, its nose
+    // turned left and its top rolled right, so that its left side faces the eye.
+    const look = rest.look * (1 - r);
+    at[0] -= 0.03 * look;
+    at[1] += 0.025 * look;
+    to[0] -= 0.3 * look * l;
+    const turned = roll - 0.35 * look;
+    const [rc, rs] = [Math.cos(turned), Math.sin(turned)];
     return [at, pointed(at, to, [rc, rs, 0], [-rs, rc, 0])];
   };
 

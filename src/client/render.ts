@@ -5,6 +5,7 @@
 // spots get the layers after it). Everything is drawn in the one program, the depth passes with
 // colour writes off. The scene goes into an offscreen target, then a second, small program (POST)
 // turns it into the picture on the canvas. No DOM beyond the canvas.
+import { fury, plate } from './boons';
 import { GLORY_HP } from '../shared/constants';
 import { ROLE } from '../shared/kit';
 import { heightOf } from '../shared/physics';
@@ -373,8 +374,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const pieces: Pieces = [];
   /** The own body's pieces of the store (the Hunter's armour and harpoon), drawn with the body. */
   const bodyPieces: Pieces = [];
-  const glowPieces: boolean[] = [];
-  const glowRanges: [number, number][] = [];
+  /** The frame's pieces and vertex ranges drawn with a glow: the glory kill's pulse (Gp) and the double damage's red (Fu), each 0 or 1. */
+  const glowPieces: ([gp: number, fu: number] | undefined)[] = [];
+  const glowRanges: [a: number, b: number, gp: number, fu: number][] = [];
   /** The vertex arrays of the frame's buffer and of the store's, the two buffers, and the store's floats sent and room. */
   let [main, kept, frameBuf, held, none] = [{}, {}, {}, {}, {}] as [
     WebGLVertexArrayObject,
@@ -388,12 +390,14 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   let [flesh, rows, read] = [{} as WebGLTexture, 0, 0];
   /** The frame's pieces, drawn after the frame's own vertices in every pass; in a `depth` pass, not the thin ones. */
   const place = (depth = false) => {
-    let glow = false;
+    let [gp, fu] = [0, 0];
     for (let i = 0; i < pieces.length; i++) {
       const { m, q, t, k, f, w, h, s, z } = pieces[i];
-      if (!depth && glow !== !!glowPieces[i]) {
-        glow = !glow;
-        uni('uniform1f', 'Gp', +glow);
+      const [g, r] = glowPieces[i] ?? [0, 0];
+      if (!depth && (g !== gp || r !== fu)) {
+        [gp, fu] = [g, r];
+        uni('uniform1f', 'Gp', gp);
+        uni('uniform1f', 'Fu', fu);
       }
       if (depth && s) {
         continue;
@@ -428,8 +432,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         }
       }
     }
-    if (glow) {
+    if (gp || fu) {
       uni('uniform1f', 'Gp', 0);
+      uni('uniform1f', 'Fu', 0);
     }
     uni('uniform1f', 'Ak', 0);
     uni('uniform1f', 'Fz', 0);
@@ -772,6 +777,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       ctf?.ammo?.forEach(at => cell(v, at, now));
       ctf?.cells?.forEach(at => battery(v, at, now));
       ctf?.vests?.forEach(at => vest(v, at, now, pieces));
+      ctf?.furies?.forEach(at => fury(v, at, now));
+      ctf?.plates?.forEach(at => plate(v, at, now, pieces));
       more?.(v);
       // The rovers, then the ships: of each kind the first half of the map's are red's, the others
       // blue's. The wheels turn by the way the rover went along its nose since the last frame.
@@ -826,12 +833,13 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
           !!world.def.armor,
           pieces,
         );
-        if (flash) {
+        if (flash || p.fury) {
+          const lit: [number, number] = [+flash, +!!p.fury];
           if (v.length > start) {
-            glowRanges.push([start, v.length]);
+            glowRanges.push([start, v.length, ...lit]);
           }
           for (let i = firstPiece; i < pieces.length; i++) {
-            glowPieces[i] = true;
+            glowPieces[i] = lit;
           }
         }
         if (s) {
@@ -1063,11 +1071,13 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         moving();
         if (bodyAt) {
           let start = 0;
-          for (const [a, b] of glowRanges) {
+          for (const [a, b, gp, fu] of glowRanges) {
             gl.drawArrays(gl.TRIANGLES, first + start / STRIDE, (a - start) / STRIDE);
-            uni('uniform1f', 'Gp', 1);
+            uni('uniform1f', 'Gp', gp);
+            uni('uniform1f', 'Fu', fu);
             gl.drawArrays(gl.TRIANGLES, first + a / STRIDE, (b - a) / STRIDE);
             uni('uniform1f', 'Gp', 0);
+            uni('uniform1f', 'Fu', 0);
             start = b;
           }
           gl.drawArrays(gl.TRIANGLES, first + start / STRIDE, (bodyAt - start) / STRIDE);
@@ -1131,6 +1141,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
           uni('uniform1i', 'Vn', 1);
         }
         moving();
+        // A double damage running: the own arms and weapon in its red, as the others see him.
+        uni('uniform1f', 'Fu', +!!view?.fury);
         if (v.length > bodyAt) {
           gl.drawArrays(gl.TRIANGLES, first + bodyAt / STRIDE, (v.length - bodyAt) / STRIDE);
         }
@@ -1145,6 +1157,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
           uni('uniform4fv', 'R', STILL);
           gl.bindVertexArray(main);
         }
+        uni('uniform1f', 'Fu', 0);
         still();
         if (prey.length) {
           uni('uniform1i', 'Vn', prey.length + 1);

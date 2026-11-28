@@ -505,9 +505,11 @@ describe('MOON, the rille', () => {
           // Something solid in the middle of the rille: a crossing.
           const bridge = x > 74 && x < 86;
           const stones = x > 126 && x < 135;
+          // The two spires with the power-ups.
+          const spires = LAYOUT.spires.some(([x0, , x1]) => x > x0 && x < x1);
           // And the spurs that close its two ends.
           const ends = x < 8 || x > 152;
-          expect(bridge || stones || ends, `solid at ${x}, ${z}`).toBe(true);
+          expect(bridge || stones || spires || ends, `solid at ${x}, ${z}`).toBe(true);
         }
       }
     }

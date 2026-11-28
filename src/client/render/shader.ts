@@ -243,7 +243,8 @@ export const DULL_METAL = [0.5, 60];
 // inside their cylinder: their bodies. Through a wall (the user, 2026-11-16) one whose chest and
 // head a brush hides (a negative Ve.w, hidden() on the CPU) glows as a soft orange column (xr) on
 // what hides him: the view ray through the pixel, on past it, passes within his cylinder. One in
-// sight gets no through-wall glow. Gp pulses over the full geometry of a glory kill target.
+// sight gets no through-wall glow. Gp pulses over the full geometry of a glory kill target; Fu tints a
+// runner with a double damage running a light red, glowing red at his edges: his team's colour still shows.
 /** Metres from the eye where the mirrors begin to fade to the sky, and where they end. */
 export const MIRROR_NEAR = [30, 55];
 
@@ -258,7 +259,7 @@ export const FRAG = `#version 300 es
 precision highp float;precision highp sampler2DArray;precision highp sampler2DArrayShadow;
 in vec3 P,N,Rp;in vec4 C;in float Wa;uniform vec3 E;uniform float T,Z,Y,Ss;uniform int Q;
 uniform vec4 A[${MAX_LIGHTS}],B[${MAX_LIGHTS}],K[${MAX_LIGHTS}],F,Ob,Cb;uniform float U;uniform float Sn;uniform vec3 G[${MAX_TINTS}],H[5],O,X;uniform mat4 M[${MAX_SHADOWS}],W;
-uniform sampler2DArray S;uniform sampler2DArrayShadow D;uniform highp sampler3D Pl;uniform vec4 Ve[16];uniform int Vn;uniform int Hv;uniform float Gp;uniform sampler2D Og;out vec4 o;
+uniform sampler2DArray S;uniform sampler2DArrayShadow D;uniform highp sampler3D Pl;uniform vec4 Ve[16];uniform int Vn;uniform int Hv;uniform float Gp;uniform float Fu;uniform sampler2D Og;out vec4 o;
 ${FADE_FRAG_HEAD}#ifdef PRINTS
 uniform sampler2D Fp;uniform vec2 Fc;
 #endif
@@ -570,7 +571,7 @@ float hh=0.,hc=0.;for(int i=0;i<Vn-1;i++){vec4 e=Ve[i];float cw=step(50.,abs(e.w
 if(e.w>0.||cw>.5)continue;float xs=max(dot(e.xz-E.xz,xd.xz)/xa,0.);vec3 xp=E+xd*xs;float xh=eh*.5;float halo=Hv==2?.9:.34;xr=max(xr,(1.-smoothstep(halo*.35,halo,length(xp.xz-e.xz)))*(1.-smoothstep(.8,1.,abs(xp.y-e.y-xh)/xh)));}
 c=mix(hv(c),Hv==2?vec3(.15,2.,1.8)*(.7+.5*abs(dot(n,V))):Hv==1?hpal(hh):vec3(2.4,1.,.3)*(.45+.55*abs(dot(n,V))),ht);c=mix(c,Hv==2?vec3(.1,1.8,2.):Hv==1?vec3(2.,.75,.06):vec3(2.,.75,.2),xr*(.6+.15*sin(T*7.)));c=mix(c,vec3(.03,.1,.55)*(.6+.4*abs(dot(n,V))),hc);fc=hv(fc);}
 #endif
-c=mix(c,vec3(2.,.45,.03),Gp*(.55+.45*sin(T*14.)));
+c=mix(c,vec3(2.,.45,.03),Gp*(.55+.45*sin(T*14.)));c=mix(c,vec3(1.5,.22,.16)*(.3+dot(c,vec3(.3,.5,.2))),Fu*.22)+Fu*(.75+.25*sin(T*4.))*vec3(1.6,.12,.06)*pow(max(1.-abs(dot(n,V)),0.),2.);
 o=vec4(mix(c,fc,1.-exp(-F.a*(1.-.6*step(1.,float(Vn)))*(1.-max(ht,xr))*D*(1.+${FOG_LAYER}*exp(${FOG_RISE}*(U-E.y))*(abs(x)<1e-3?1.-x*.5:(1.-exp(-x))/x)))),mix(1.,C.y*pow(abs(dot(n,V)),2.),z)*mix(1.,ac,kc)*ah);
 #ifdef MOON
 if(fa>.002)o.rgb=mix(o.rgb,gk,fa);
@@ -609,6 +610,7 @@ export const UNIFORMS = [
   'Ak',
   'Fz',
   'Gp',
+  'Fu',
   'Hc',
   'Hs',
   'Ss',

@@ -350,7 +350,7 @@ const shellNormal = (a: number, t: number): Vec3 => {
  * its colour, smooth normals so they glide) round the chest and back, open at the neck and the
  * arms, grooves across the belly, a plate on each shoulder and a glowing shield on the chest.
  */
-const armour = (): number[] => {
+export const armour = (): number[] => {
   if (cuirass) {
     return cuirass;
   }

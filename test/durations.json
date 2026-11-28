@@ -162,6 +162,7 @@
   "src/shared/beach.test.ts": 6.1,
   "src/shared/beach/islets.test.ts": 0.2,
   "src/shared/blade.test.ts": 0,
+  "src/shared/boons.test.ts": 0.5,
   "src/shared/bot.test.ts": 5.4,
   "src/shared/botmatch.test.ts": 0,
   "src/shared/ctf.test.ts": 0,

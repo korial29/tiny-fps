@@ -4,6 +4,7 @@ import {
   ARC_KNOCK,
   ARMOR_BACK,
   ARMOR_MAX,
+  BOON_BACK,
   CUTS,
   DOWN_TICKS,
   FLOOR_TICKS,
@@ -33,6 +34,8 @@ import {
   PLAYER_R,
   FIRE_HP,
   FIRE_TICKS,
+  FURY_TICKS,
+  SUPER_ARMOR,
   RAIL_CELL,
   RAIL_DRAIN,
   RAIL_TICKS,
@@ -372,8 +375,15 @@ export class Room {
 
   /** The health, ammo and cell packs and the armours of the map, all there (0 ticks before each is back). */
   private spots(): number[] {
-    const { packs = [], ammo = [], cells = [], vests = [] } = this.world.def;
-    return [...packs, ...ammo, ...cells, ...vests].map(() => 0);
+    const {
+      packs = [],
+      ammo = [],
+      cells = [],
+      vests = [],
+      furies = [],
+      plates = [],
+    } = this.world.def;
+    return [...packs, ...ammo, ...cells, ...vests, ...furies, ...plates].map(() => 0);
   }
 
   /** The host: the player in the room the longest. */
@@ -919,6 +929,8 @@ export class Room {
    * `by` scores a frag made `how` (FRAG), told to everyone. `fell` is how he falls (felled()).
    */
   private harm(foe: Player, hp: number, by?: Player, how: number = FRAG.GUN, fell = 0): boolean {
+    // A double damage running doubles whatever its holder deals to another.
+    hp *= by && by !== foe && by.state.fury ? 2 : 1;
     const armor = foe.state.armor ?? 0;
     foe.state.armor = Math.max(0, armor - hp);
     if ((foe.state.hp -= Math.max(0, hp - armor)) > 0) {
@@ -932,6 +944,7 @@ export class Room {
     Object.assign(foe.state, {
       hp: 0,
       armor: 0,
+      fury: 0,
       down: DOWN_TICKS,
       ammo: -1,
       cool: 0,
@@ -1579,7 +1592,8 @@ export class Room {
   }
 
   /**
-   * The packs, health ones first, then the ammo ones, then the rail cells, then the armours: one
+   * The packs, health ones first, then the ammo ones, then the rail cells, then the armours, then
+   * the power-ups (a double damage, a super armour), each back after BOON_BACK s: one
    * that is gone comes back after PACK_BACK s, an ammo pack after AMMO_BACK s, an armour after
    * ARMOR_BACK s. A health pack goes to a hurt player standing at it, an ammo pack to one
    * with the gun short of AMMO_MAX or the laser rifle short of RIFLE_MAX (RIFLE_CLIP more rounds), a rail cell to one with the rail gun and less than
@@ -1587,17 +1601,29 @@ export class Room {
    * carries the result and the predictor replays its unacked inputs on it.
    */
   private heal(players: Player[]): void {
-    const { packs = [], ammo = [], cells = [], vests = [] } = this.world.def;
-    [...packs, ...ammo, ...cells, ...vests].forEach((at, k) => {
+    const {
+      packs = [],
+      ammo = [],
+      cells = [],
+      vests = [],
+      furies = [],
+      plates = [],
+    } = this.world.def;
+    // A double damage runs out.
+    for (const { state: q } of players) {
+      q.fury = Math.max(0, (q.fury ?? 0) - 1);
+    }
+    const ends = [packs, ammo, cells, vests, furies].reduce<number[]>(
+      (l, list) => [...l, (l[l.length - 1] ?? 0) + list.length],
+      [],
+    );
+    [...packs, ...ammo, ...cells, ...vests, ...furies, ...plates].forEach((at, k) => {
       if (this.gone[k] > 0) {
         this.gone[k]--;
         return;
       }
-      // 0 health, 1 ammo, 2 a rail cell, 3 an armour.
-      const kind =
-        +(k >= packs.length) +
-        +(k >= packs.length + ammo.length) +
-        +(k >= packs.length + ammo.length + cells.length);
+      // 0 health, 1 ammo, 2 a rail cell, 3 an armour, 4 a double damage, 5 a super armour.
+      const kind = ends.reduce((n, end) => n + +(k >= end), 0);
       // Up to what his class carries (kit.ts).
       const wants = ({ state: q, info }: Player) => {
         const kit = kitOf(info.role, this.world.def);
@@ -1610,6 +1636,8 @@ export class Room {
             (!own && (q.rifle ?? -1) >= 0 && q.rifle! < kit.rifle),
           !own && (q.rail ?? -1) >= 0 && q.rail! < kit.rail,
           kit.gear && (q.armor ?? 0) < ARMOR_MAX,
+          true,
+          kit.gear && (q.armor ?? 0) < SUPER_ARMOR,
         ][kind];
       };
       const p = players.find(o => !o.state.down && within(o.state, at, PACK_R) && wants(o));
@@ -1629,10 +1657,15 @@ export class Room {
                 : Math.min(kit.rifle, q.rifle! + RIFLE_CLIP);
         } else if (kind == 2) {
           q.rail = Math.min(kit.rail, q.rail! + RAIL_CELL);
-        } else {
+        } else if (kind == 3) {
           q.armor = ARMOR_MAX;
+        } else if (kind == 4) {
+          q.fury = FURY_TICKS;
+        } else {
+          q.armor = SUPER_ARMOR;
         }
-        this.gone[k] = [PACK_BACK, AMMO_BACK, PACK_BACK, ARMOR_BACK][kind] * TICK_HZ;
+        this.gone[k] =
+          [PACK_BACK, AMMO_BACK, PACK_BACK, ARMOR_BACK, BOON_BACK, BOON_BACK][kind] * TICK_HZ;
       }
     });
   }

@@ -30,7 +30,7 @@
 //   and the hits landed (a plasma ball or a cut).
 //   swing: bits 0-5 the ticks left in the katana's swing, bits 6-7 the low two bits of its cut (CUT).
 //   lost: bits 0-2 the LIMB a katana's cut took off when it put him down (NONE once up), bit 3 the
-//   high bit of the cut (a special), bits 6-7 the armour (ARMOR_MAX at most). charge: bits 0-5 the ticks FIRE has been held with the gun, bits 6-7 the shots left in the pistol's burst (`burst`);
+//   high bit of the cut (a special), bits 6-7 the armour's low bits (its high ones are bits 4-5 of mag: SUPER_ARMOR at most). charge: bits 0-5 the ticks FIRE has been held with the gun, bits 6-7 the shots left in the pistol's burst (`burst`);
 //   while down (when it is 0: no weapon) the fall instead (`fell`: bits 5-6 the FALL, bits 0-4 the
 //   way the hit went, in 32nds of a turn).
 //   lock: the ticks left in a saber lock; foe: bits 0-3 the id locked with, bit 4 the high bit of the
@@ -42,7 +42,7 @@
 //   zapping (its bolt went out), bit 3 rifled (the laser rifle in hand), bit 4 inRifle, bit 5 hot (overheated),
 //   bit 6 USE held (the third bit of `held`: the timers byte is full); slow: the ticks left drained by the bolt. Bit 4 of lost: fried; bit
 //   5: heavy (the katana's charged cut let go). charge is the katana's too, held at a cut's top.
-//   mag: the shots in the gun's battery; cap: the ticks in the rail gun's capsule; reload: the ticks
+//   mag: bits 0-3 the shots in the gun's battery (GUN_MAG), bits 4-5 the armour's high bits, bit 6 a double damage runs (`fury`, 1); cap: the ticks in the rail gun's capsule; reload: the ticks
 //   left swapping the one in hand (bits 0-6), bit 7: fists selected; rifle: the laser rifle's rounds plus one (0: none); clip: its cell;
 //   heat: the rail gun's heat (HEAT_MAX at most). nade: bits 0-5 the ticks before the rifle's
 //   launcher fires again (`lob`), bits 6-7 its grenades left (`nades`). side: bits 0-6 the Hunter's
@@ -321,7 +321,7 @@ export function encodeSnapshot(
         (((p.cut ?? 0) & 4) << 1) |
         (p.fried ? 16 : 0) |
         (p.heavy ? 32 : 0) |
-        ((p.armor ?? 0) << 6),
+        (((p.armor ?? 0) & 3) << 6),
     );
     v.setUint8(o + 47, p.down ? (p.fell ?? 0) : (p.charge ?? 0) | ((p.burst ?? 0) << 6));
     v.setUint8(o + 48, p.lock ?? 0);
@@ -348,7 +348,7 @@ export function encodeSnapshot(
         ((p.cool & 8) << 4),
     );
     v.setUint8(o + 54, p.slow ?? 0);
-    v.setUint8(o + 55, p.mag ?? 0);
+    v.setUint8(o + 55, (p.mag ?? 0) | (((p.armor ?? 0) >> 2) << 4) | (p.fury ? 64 : 0));
     v.setUint8(o + 56, p.cap ?? 0);
     v.setUint8(o + 57, (p.reload ?? 0) | (+!!p.fists << 7));
     v.setUint8(o + 58, (p.rifle ?? -1) + 1);
@@ -472,7 +472,9 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
       ev: 0,
       fall: 0,
       hp: (gun & 7) | ((v.getUint8(o + 49) >> 2) & 8),
-      armor: v.getUint8(o + 46) >> 6,
+      armor: (v.getUint8(o + 46) >> 6) | (((v.getUint8(o + 55) >> 4) & 3) << 2),
+      // Whether a double damage runs: its ticks are the host's.
+      fury: (v.getUint8(o + 55) >> 6) & 1,
       cool: ((gun >> 3) & 7) | ((v.getUint8(o + 53) >> 4) & 8),
       ammo: ((gun >> 6) & 127) === NO_GUN ? -1 : (gun >> 6) & 127,
       down: (gun >> 13) & 127,
@@ -502,7 +504,7 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
       fried: (v.getUint8(o + 46) & 16) > 0,
       heavy: (v.getUint8(o + 46) & 32) > 0,
       slow: v.getUint8(o + 54),
-      mag: v.getUint8(o + 55),
+      mag: v.getUint8(o + 55) & 15,
       cap: v.getUint8(o + 56),
       reload: v.getUint8(o + 57) & 127,
       fists: !!(v.getUint8(o + 57) & 128),

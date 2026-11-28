@@ -227,8 +227,10 @@ export interface PlayerState {
   held: number;
   /** Health, 0 to HP_MAX. */
   hp: number;
-  /** Armour, 0 to ARMOR_MAX, spent before the health; the host's alone, like hp. Absent: none. */
+  /** Armour, 0 to SUPER_ARMOR (ARMOR_MAX from a vest), spent before the health; the host's alone, like hp. Absent: none. */
   armor?: number;
+  /** Ticks left of a double damage (FURY_TICKS from the pickup), the host's alone; on the wire only whether it runs. Absent: none. */
+  fury?: number;
   /** Shots left in the gun; -1 without the gun (taken at the team's rack, lost on death). */
   ammo: number;
   /** Ticks to the next shot. */

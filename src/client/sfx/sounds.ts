@@ -187,4 +187,17 @@ export const SOUND = {
   REND: 100,
   KILL: 101,
   SEVER: 102,
+  /**
+   * A shot with a double damage running (the user, 2026-11-28: a sound over the shot's, as Quake 3's
+   * quad damage has; ours is our own): a deep growl throbbing up, a fifth and a sub under it, and a
+   * metallic ring over it.
+   */
+  FURY: 103,
+  /**
+   * The power-ups taken (the user, 2026-11-28): FURY_TAKE a growl swelling up two octaves under a
+   * dark chord, throbbing, and a strike at its top; PLATE_TAKE a heavy metal clang, a bright major
+   * chord rising out of it and a shimmer: the armour's sound, bigger.
+   */
+  FURY_TAKE: 104,
+  PLATE_TAKE: 105,
 } as const;

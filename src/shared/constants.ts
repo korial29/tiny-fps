@@ -196,7 +196,7 @@ export const FLAG_H = 2.2;
 /** Seconds a dropped flag lies before it goes home by itself. */
 export const FLAG_RETURN = 10;
 // The gun (gun.ts) and health. Ticks of 1 / TICK_HZ s. On the wire (protocol.ts) HP_MAX takes 4
-// bits, ARMOR_MAX 2, GUN_COOLDOWN 3, AMMO_MAX 7 bits less the no-gun value, DOWN_TICKS 7 bits.
+// bits, SUPER_ARMOR 4, GUN_COOLDOWN 3, AMMO_MAX 7 bits less the no-gun value, DOWN_TICKS 7 bits.
 
 /** Health of a player; a hit takes 1, so HP_MAX hits put him down (8 since the user, 2026-11-14: 5 before). */
 export const HP_MAX = 8;
@@ -207,6 +207,15 @@ export const HP_MAX = 8;
  */
 export const ARMOR_MAX = 3;
 export const ARMOR_BACK = 10;
+/**
+ * The two power-ups (the user, 2026-11-28), one of each a map, where they are seen but hard to
+ * reach (WorldDef.furies, WorldDef.plates): the double damage (FURY) doubles all the damage its
+ * taker deals for FURY_TICKS; the super armour fills his armour to SUPER_ARMOR. Both are lost when
+ * he goes down, and each is back BOON_BACK s after it was taken.
+ */
+export const FURY_TICKS = 20 * TICK_HZ;
+export const SUPER_ARMOR = 8;
+export const BOON_BACK = 60;
 /**
  * Fall damage (the user, 2026-11-13): a landing faster than FALL_SAFE m/s (a 10 m drop at full
  * gravity; Highline's routes land at 18.4 at most) takes 1 hp, and 1 more each FALL_HP m/s past it.
@@ -451,7 +460,7 @@ export const PACK_BACK = 20;
 /** Shots an ammo pack gives, up to AMMO_MAX, and seconds before a taken one is back. */
 export const AMMO_PACK = 20;
 export const AMMO_BACK = 10;
-/** Health packs, ammo packs, rail cells and armours a map has at most: the bits of Snapshot.packs. */
+/** Health packs, ammo packs, rail cells, armours and power-ups a map has at most: the bits of Snapshot.packs. */
 export const PACK_BITS = 48;
 /** Metres from a pack or a rack, feet to point on the floor plane, that take it. */
 export const PACK_R = 0.9;

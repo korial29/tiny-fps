@@ -124,7 +124,8 @@ const BUDGETS = [
   // 304,640 B: the melee hits' scars, blood, sounds, hit-stop and zoom, and the daze (the user, 2026-11-28).
   // 305,152 B: the Hunter's pistol as a hand cannon: its grooved slide, yellow shots, kick, burst and damage (the user, 2026-11-28).
   // 305,920 B: Landfall's islets behind the tail and climbing out of the water (the user, 2026-11-28).
-  { file: 'dist/index.js', max: 305_920 },
+  // 307,712 B: the power-ups, the double damage and the super armour, on every map (the user, 2026-11-28).
+  { file: 'dist/index.js', max: 307_712 },
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).
@@ -147,7 +148,8 @@ const BUDGETS = [
   // 62,592 B: the flag's command dais in each moon hall (shared/moon.ts DAIS; the user, 2026-11-28).
   // 62,656 B: the Hunter's pistol's own damage and burst (Kit.pistol, Kit.burst; the user, 2026-11-28).
   // 63,424 B: Landfall's islets and climbing out of the water (the user, 2026-11-28).
-  { file: 'dist/local.js', max: 63_424 },
+  // 63,808 B: the power-ups on the host (the user, 2026-11-28).
+  { file: 'dist/local.js', max: 63_808 },
 ];
 
 // The chunks loaded on demand (import()), by name (the file's, less its hash): each is measured
@@ -173,7 +175,8 @@ const LAZY = {
   // 24,192 B: the rift, its ground and walls drawn round the cracks and islands (moonscape/rift.ts; the user, 2026-11-27).
   // 30,976 B: the bases dressed: the dais, desks, statues, banners, corridors, shelves and suit (moonbase/; the user, 2026-11-28).
   // 31,360 B: the mezzanine's stairs as a steel gangway and the dais round (moonbase/gangway.ts, dais.ts; the user, 2026-11-28).
-  tranquility: 31_360,
+  // 31,488 B: the rille's two spires with the power-ups (the user, 2026-11-28).
+  tranquility: 31_488,
   // 14,464 B: the wreck's cockpit, troop seats and canopy glass (the user, 2026-11-26).
   // 15,616 B: Landfall's headland of granite blocks and the granite's shader, out of the main bundle (the user, 2026-11-26).
   // 15,744 B: the camps' torn tents, wooden poles and battens, the steel containers (the user, 2026-11-26).
@@ -190,7 +193,8 @@ const LAZY = {
   // 30,208 B: the survivors' camp in place of the escape pods (hulk/camp.ts; the user, 2026-11-27).
   // 31,232 B: the lagoon's pebbles, shells and laminaria (src/client/seabed/; the user, 2026-11-28).
   // 31,360 B: the islets behind the tail, with the armoured buggy (the user, 2026-11-28).
-  landfall: 31_360,
+  // 31,488 B: the two tall islets with the power-ups on the centre line (the user, 2026-11-28).
+  landfall: 31_488,
 };
 
 const imports = src => [

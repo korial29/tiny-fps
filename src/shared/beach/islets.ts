@@ -4,6 +4,8 @@ import { MID, type V3 } from './constants';
 import { FRAME } from './frame';
 import { sm, walked } from './ground';
 
+/** The relief's bound, an ellipse round the beach (x, z, and its half axes): out at sea nobody swims past it. */
+export const BOUND: [number, number, number, number] = [56, MID, 100, 185];
 /**
  * Islets of granite behind the tail, scattered over a wide band of the sea, to run from one to the
  * next over the water (the user, 2026-11-28): red's, each x, z, radius, its top over the water and
@@ -12,8 +14,6 @@ import { sm, walked } from './ground';
  * SWIM_DEPTH under it, GRAB_MIN to GRAB_MAX under the top); one in five stands too high for that
  * and is reached from a neighbour. Clear of the engine in the lagoon and of the tail's end.
  */
-/** The relief's bound, an ellipse round the beach (x, z, and its half axes): out at sea nobody swims past it. */
-export const BOUND: [number, number, number, number] = [56, MID, 100, 185];
 export const ISLETS: number[][] = (() => {
   const out: number[][] = [];
   for (let i = 0; i < 5; i++) {
@@ -34,6 +34,16 @@ export const ISLETS: number[][] = (() => {
   return out;
 })();
 /**
+ * Two tall islets on the centre line behind the tail, each written once, with a power-up on its
+ * top (the user, 2026-11-28): x, z, radius, top, seed, and 1 for a form the same on both sides of
+ * the line. Their tops stand too high to be caught from the water: a jump from the islets beside
+ * them, red's or blue's, 2.5 to 5 m away and 1.1 to 1.5 m lower, and a pull up.
+ */
+export const SPIRES: number[][] = [
+  [-13, MID, 2, 2.3, 300, 1],
+  [-31, MID, 2.1, 2.4, 301, 1],
+];
+/**
  * How far down the islets' rounded edge goes from the top, and how much wider an islet is at the
  * bed than at the water: it flares out from 1.4 m under the surface, under a swimmer's feet.
  */
@@ -47,19 +57,22 @@ const STRIP = 1;
  * stretched by the seed, swollen and shrunk by a low noise round it. Only + - * /, Math.sqrt and
  * the hash: the map's boxes come from it.
  */
-export const isletOf = ([x, z, R, top, s]: number[]) => {
+export const isletOf = (l: number[]) => {
+  const [x, z, R, top, s] = l;
   const h = (k: number) => hash(s, k, 171);
   const g = walked(x, z);
   const mid = top - CAP;
   const deep = mid - g + 0.5;
   // A turn about y with no Math.cos: the point of a circle by its rational parameter.
-  const t = 2 * h(1) - 1;
+  const t = l[5] ? 0 : 2 * h(1) - 1;
   const [cx, sx] = [(1 - t * t) / (1 + t * t), (2 * t) / (1 + t * t)];
   const [a, b] = [R * (0.9 + 0.25 * h(2)), R * (0.65 + 0.25 * h(3))];
   /** The outline's radius toward the unit (ux, uz). */
   const outline = (ux: number, uz: number): number => {
     const [p, q] = [(ux * cx + uz * sx) / a, (uz * cx - ux * sx) / b];
-    const n = 0.7 * noise(1.4 * ux + s, 1.4 * uz, s + 5) + 0.3 * noise(4 * ux + s, 4 * uz, s + 6);
+    // A form on the centre line is its own twin: the noise read the same either side of it.
+    const w = l[5] ? Math.abs(uz) : uz;
+    const n = 0.7 * noise(1.4 * ux + s, 1.4 * w, s + 5) + 0.3 * noise(4 * ux + s, 4 * w, s + 6);
     return (0.86 + 0.28 * n) / Math.sqrt(p * p + q * q);
   };
   const reach = (u: V3): number => {
@@ -110,7 +123,9 @@ const isletParts = (l: number[]): number[][] => {
   };
   const out: number[][] = [];
   for (const across of [false, true]) {
-    for (let d0 = -1.6 * R; d0 < 1.6 * R; d0 += STRIP) {
+    // On the centre line the strips across z lie the same either side of it.
+    const from = l[5] && across ? -Math.ceil(1.6 * R) - STRIP / 2 : -1.6 * R;
+    for (let d0 = from; d0 < 1.6 * R; d0 += STRIP) {
       const d = [0.05, 0.5, 0.95].map(u => d0 + STRIP * u);
       if (d.every(v => (across ? inside(0, v) : inside(v, 0)))) {
         const lo = Math.max(...d.map(v => edge(v, -1, across)));
@@ -128,3 +143,4 @@ const isletParts = (l: number[]): number[][] => {
   return out;
 };
 export const ISLES = ISLETS.flatMap(isletParts);
+export const SPIRE_PARTS = SPIRES.flatMap(isletParts);

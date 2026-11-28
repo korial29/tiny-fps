@@ -165,6 +165,16 @@ const PILLARS = [
   [130, 138.5, 135, 141.5, 2.4],
   [126, 133, 131, 137, 1.2],
 ];
+/**
+ * Two rock spires in the middle of the rille on the centre line, a power-up on each (the user,
+ * 2026-11-28): x0, z0, x1, z1 and the top, drawn as the stones are. 7 to 8 m from either lip and
+ * over 2 m up: a sprint, a double jump and a pull up, over the void. The double damage on the
+ * west one, the super armour on the east one, in sight of the bridge.
+ */
+const SPIRES = [
+  [49.1, 139.1, 50.9, 140.9, 2.6],
+  [115.1, 139.1, 116.9, 140.9, 2.3],
+];
 /** The three dishes on the hill and the lander wrecked in the Bowl. */
 const DISHES = [
   [180, 340],
@@ -688,6 +698,7 @@ export const LAYOUT = {
   /** Where the boulders stood, red's side (x, z, radius): pebbles lie thickest there. */
   sites: SITES,
   pillars: PILLARS,
+  spires: SPIRES,
   domes: [DOME, [DOME[0], ZED - DOME[1]]],
   pads: [...PADS, ...PADS.map(([x, z, r]) => [x, ZED - z, r])],
   modules: [...MODULES, ...MODULES.map(mirror)],
@@ -753,6 +764,8 @@ const centre: Brush[] = [
   box(85.6, 0, 132, 86, 1.1, 148, CONCRETE),
   // The east stones, 1.2 m, 2.4 m, 1.2 m high: ghosts, the scenery draws a rock pillar round each.
   ...PILLARS.map(([x0, z0, x1, z1, y]) => ({ ...box(x0, -30, z0, x1, y, z1, STONE), ghost: true })),
+  // The two spires with the power-ups, drawn as the stones are.
+  ...SPIRES.map(([x0, z0, x1, z1, y]) => ({ ...box(x0, -30, z0, x1, y, z1, STONE), ghost: true })),
   // The rille ends in the relief: a ghost plug under the ground at each end keeps a player in it.
   { ...box(-10, -30, 132, 0, 0, 148, STONE), ghost: true },
   { ...box(160, -30, 132, 170, 0, 148, STONE), ghost: true },
@@ -838,6 +851,9 @@ export const MOON: WorldDef = {
   // The armours: one on the module roof in each half, the nearer the rille, and one on the high
   // middle stone of the east crossing, which only its hops reach.
   vests: both([[107, 5, 200]], [132.5, 2.4, ZED / 2]),
+  // The power-ups (the user, 2026-11-28): one on each spire in the rille.
+  furies: [[(SPIRES[0][0] + SPIRES[0][2]) / 2, SPIRES[0][4], ZED / 2]],
+  plates: [[(SPIRES[1][0] + SPIRES[1][2]) / 2, SPIRES[1][4], ZED / 2]],
   // Over the rille's bottom.
   floor: -26,
   // The crater floor, out to an ellipse of 600 by 720 m nobody crosses: none in the rille and the notches of its lips.

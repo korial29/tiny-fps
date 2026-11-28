@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AMMO_PACK } from '../../shared/constants';
+import { AMMO_PACK, SUPER_ARMOR } from '../../shared/constants';
 import { BODY, KEY, LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { createCombat, dreadful, voiceOf } from '../combat';
@@ -133,6 +133,20 @@ describe('the sounds and the screen of what happens to the own player', () => {
     frame(player({ armor: 0 }));
     frame(player({ armor: 3 }));
     expect(ids()).toEqual([SOUND.ARMOR]);
+  });
+
+  it('plays the power-ups their own sounds and names them in the middle of the screen, in their colours', () => {
+    const { frame, ids, hud } = setup();
+    frame(player({ armor: 0 }));
+    frame(player({ armor: SUPER_ARMOR }));
+    expect(ids()).toEqual([SOUND.PLATE_TAKE]);
+    expect(hud.banner).toHaveBeenLastCalledWith('Super armour', undefined, '#ffc93a');
+    frame(player({ armor: SUPER_ARMOR, fury: 1 }));
+    expect(ids()).toEqual([SOUND.PLATE_TAKE, SOUND.FURY_TAKE]);
+    expect(hud.banner).toHaveBeenLastCalledWith('Double damage', undefined, '#ff4a3a');
+    // Once: not again while it runs.
+    frame(player({ armor: SUPER_ARMOR, fury: 1 }));
+    expect(hud.banner).toHaveBeenCalledTimes(2);
   });
 
   it('plays the pickup when the gun is taken, the ammo sound on a refill, nothing on a shot', () => {

@@ -83,7 +83,7 @@ const [RIM, BLUR] = (() => {
 })();
 
 export const HUD_CSS =
-  `h5,aside,nav,var,output,section,em,u,sup,ul,dl,s,mark,ins,figure,del,menu,label,samp,cite,q,dfn,tt,h1,h2,ol,i{position:absolute;margin:0;padding:0;pointer-events:none;user-select:none;white-space:pre-line}` +
+  `h5,aside,nav,var,output,section,em,u,sup,ul,dl,s,mark,ins,figure,del,menu,label,samp,cite,q,dfn,tt,h1,h2,ol,i,bdi{position:absolute;margin:0;padding:0;pointer-events:none;user-select:none;white-space:pre-line}` +
   `h5{top:8px;right:12px;font-size:12px}` +
   // The red halo of a hit: a glow in from every edge over a dark red rim.
   `u{inset:0;opacity:0;box-shadow:inset 0 0 16vmin 3vmin #e00c;background:radial-gradient(ellipse at center,#0000 55%,#a008 100%)}` +
@@ -202,6 +202,9 @@ export const HUD_CSS =
   `li.e{background:#0000;box-shadow:inset 0 0 0 1px #fffb,0 0 0 1px #0008}ul.low li{background:#f55}ul.low li.e{background:#0000}` +
   // The armour: gold pips after the health, only the ones there.
   `ul li.a{background:#fc3}li.a.e{display:none}li:not(.a)+li.a{margin-left:6px}` +
+  // A double damage running: a red word over the pips, beating.
+  `bdi{left:50%;bottom:26px;transform:translateX(-50%);font:900 italic 15px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;` +
+  `color:#ff5a46;text-shadow:0 0 8px #f20c,0 1px 2px #000;animation:fy .5s ease-in-out infinite alternate}@keyframes fy{to{opacity:.6}}` +
   `dl{right:12px;bottom:10px;display:flex;align-items:center;gap:10px}dl svg{width:38px;fill:#fff;filter:drop-shadow(0 1px 1px #000)}` +
   `dl.k svg:first-child,dl:not(.k) svg+svg,dl.k data,dl.k span,dl.b>:not(small){display:none}dl.w data{opacity:.35}dl.k svg{width:64px;fill:#8ef}dl.r svg{fill:#c9f}dl.r data{color:#dcf}dl.f svg{fill:#f86}dl.f data{color:#fdb}dl span::first-line{font-size:22px}` +
   // The Hunter's own glyphs (the user, 2026-11-24): the one of the weapon in hand (h0 to h3, in his

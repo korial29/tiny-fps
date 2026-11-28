@@ -57,6 +57,8 @@ export interface Hud {
   visor(on: boolean): void;
   /** The red vignette of a tackle, 0 (none) to 1 (full). */
   hurt(level: number): void;
+  /** Whether a double damage runs on the own player: a red word over the health. */
+  fury(on: boolean): void;
   /** The orbital strike's light over the view, 0 (none) to 1 (all white), over the down screen. */
   glare(level: number): void;
   /**
@@ -112,8 +114,8 @@ export interface Hud {
   duel(lead: number | undefined): void;
   /** The state of being down: `level` 0 (up) to 1 hides or greys the screen, `left` seconds till the respawn. */
   down(level: number, left: number, what?: string): void;
-  /** A line in the middle of the top of the screen in `team`'s colour, for a few seconds; a newer one replaces it. */
-  banner(text: string, team?: number): void;
+  /** A line in the middle of the top of the screen in `color`, else `team`'s colour, for a few seconds; a newer one replaces it. */
+  banner(text: string, team?: number, color?: string): void;
   /** The own frags this match, top left. */
   frags(n: number): void;
   /**

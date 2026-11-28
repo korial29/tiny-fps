@@ -1063,6 +1063,8 @@ export function* moonscaping(def: WorldDef): Generator<undefined, number[], unde
       pillar(o, x0, z0, x1, z1, y, 401);
     }
   }
+  // The spires with the power-ups, in the middle of the rille, each its own twin.
+  LAYOUT.spires.forEach(([x0, z0, x1, z1, y], i) => pillar(o, x0, z0, x1, z1, y, 402 + i));
   craters(o, def);
   yield;
   if (def.relief) {

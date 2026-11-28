@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BODY } from '../../shared/types';
 import { ROLE } from '../../shared/kit';
-import { ARMOR_MAX, GUN_MAG, HP_MAX, RIFLE_CLIP, XENO_HP } from '../../shared/constants';
+import { GUN_MAG, HP_MAX, RIFLE_CLIP, SUPER_ARMOR, XENO_HP } from '../../shared/constants';
 import { HUD_CSS } from './css';
 import { HIT_MS } from './format';
 import { createHud } from './create';
@@ -42,15 +42,26 @@ describe('the gun on the HUD', () => {
     expect(pips()).toHaveLength(HP_MAX);
   });
 
-  it('shows the armour as ARMOR_MAX gold pips after the health, the empty ones hidden', () => {
+  it('shows the armour as gold pips after the health, up to SUPER_ARMOR, the empty ones hidden', () => {
     const plates = () =>
       [...screen.querySelectorAll('li.a')].map(li => !li.classList.contains('e'));
-    expect(plates()).toHaveLength(ARMOR_MAX);
+    expect(plates()).toHaveLength(SUPER_ARMOR);
     hud.vitals(HP_MAX, -1);
-    expect(plates()).toEqual(Array(ARMOR_MAX).fill(false));
+    expect(plates()).toEqual(Array(SUPER_ARMOR).fill(false));
     hud.vitals(HP_MAX, -1, false, false, -1, false, undefined, false, -1, false, 0, 2);
-    expect(plates()).toEqual([true, true, false]);
+    expect(plates()).toEqual([true, true, ...Array(SUPER_ARMOR - 2).fill(false)]);
+    hud.vitals(HP_MAX, -1, false, false, -1, false, undefined, false, -1, false, 0, SUPER_ARMOR);
+    expect(plates()).toEqual(Array(SUPER_ARMOR).fill(true));
     expect(pips()).toEqual(Array(HP_MAX).fill(true));
+  });
+
+  it('shows a red word over the health while a double damage runs', () => {
+    const tag = screen.querySelector('bdi')!;
+    expect(tag.hidden).toBe(true);
+    hud.fury(true);
+    expect([tag.hidden, tag.textContent]).toEqual([false, '2× damage']);
+    hud.fury(false);
+    expect(tag.hidden).toBe(true);
   });
 
   it('turns the pips red on the last one', () => {

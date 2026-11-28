@@ -42,6 +42,22 @@ describe('the recoil', () => {
     expect(fx.fire).toHaveBeenLastCalledWith(5, true);
   });
 
+  it('plays the double damage’s sound over a shot of whoever has one running, the own and another’s', () => {
+    const { combat, frame, ids } = setup();
+    combat.step(player({ shots: 0 }), player({ shots: 1, fury: 1 }));
+    frame(player({ shots: 1, fury: 1 }));
+    expect(ids()).toEqual([SOUND.FURY, SOUND.LASER]);
+    const him = (shots: number, fury: number) =>
+      player({ id: 2, x: 5, z: -3, ammo: 30, shots, fury });
+    frame(player({ shots: 1 }), [him(0, 1)]);
+    frame(player({ shots: 1 }), [him(1, 1)]);
+    expect(ids().slice(-2)).toEqual([SOUND.FURY, SOUND.LASER]);
+    // Without it, the shot alone.
+    frame(player({ shots: 1 }), [him(2, 0)]);
+    expect(ids().at(-1)).toBe(SOUND.LASER);
+    expect(ids().filter(i => i === SOUND.FURY)).toHaveLength(2);
+  });
+
   it('lights the muzzles that charge, the own and the others', () => {
     const { frame, tracer } = setup();
     const charging = vi.spyOn(tracer, 'charging');

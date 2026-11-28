@@ -410,7 +410,7 @@ cells in place of 27 saved only 0.4 ms: the rest was the loop's weight on the wh
    man, `Renderer.wear()` for a build that appears in the roster. Time the first draw of what you add,
    not only the steady state.
 6. **Write into the frame's `Verts`, never a new array.** A model takes `out: Out` (`number[] |
-Verts`, `verts.ts`): `out.push(...)` for a few numbers, and for many, `const a = room(out, n)`
+   Verts`, `verts.ts`): `out.push(...)` for a few numbers, and for many, `const a = room(out, n)`
    (room for `n` numbers more), writes `a[w++] = …` from `w = out.length`, then `out.length = w`.
    Read back what is already there through `room(out, 0)`. Never keep `a` across a `push` or another
    model's call: the store may have moved. No `slice`, `splice`, `concat` or spread of the frame's

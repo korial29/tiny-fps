@@ -404,6 +404,11 @@ export const HIGHLINE: WorldDef = {
     [23, 26, 136],
     [23, 26, ZED - 136],
   ],
+  // The power-ups (the user, 2026-11-28), in sight of the plaza and hard to reach: the double
+  // damage half way along the Spine's beam over it, the super armour on its glass canopy, a long
+  // jump down from the platforms over Midtown's ladder.
+  furies: [[15.6, 26, ZED / 2]],
+  plates: [[43.4, 21.9, ZED / 2]],
   floor: -25,
   // A warm sun low in the east, along the roofs' short side: the same light for both teams.
   sun: { dir: [0.8, 0.6, 0], color: [2.6, 2.3, 1.8] },

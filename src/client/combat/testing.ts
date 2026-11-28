@@ -56,7 +56,7 @@ export const VIEW = mk();
 /** `hunter`: which players are the Hunter (createCombat's). */
 export const setup = (hunter?: (id: number) => boolean) => {
   const audio = { play: vi.fn() };
-  const hud = { vitals: vi.fn(), hit: vi.fn(), down: vi.fn() };
+  const hud = { vitals: vi.fn(), hit: vi.fn(), down: vi.fn(), banner: vi.fn() };
   const fx = {
     fire: vi.fn(),
     cut: vi.fn(),

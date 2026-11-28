@@ -70,6 +70,10 @@ export interface WorldDef {
   cells?: Vec3[];
   /** Armours, points on tops (with the packs and the cells at most PACK_BITS): within PACK_R a player short of ARMOR_MAX is filled to it, then it is gone ARMOR_BACK seconds. */
   vests?: Vec3[];
+  /** Double damages (with the packs at most PACK_BITS), one a map where it is seen but hard to reach: within PACK_R a player doubles the damage he deals for FURY_TICKS, then it is gone BOON_BACK seconds. */
+  furies?: Vec3[];
+  /** Super armours (with the packs at most PACK_BITS), one a map as the double damage: within PACK_R a player of a class with armour, short of SUPER_ARMOR, is filled to it, then it is gone BOON_BACK seconds. */
+  plates?: Vec3[];
   /** Unit direction toward the sun, and its colour (linear RGB, may exceed 1). */
   sun: { dir: Vec3; color: Vec3 };
   /** Sky colours at the zenith and the horizon, linear RGB. */

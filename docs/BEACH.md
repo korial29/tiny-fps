@@ -62,15 +62,15 @@ building.
 
 ## Pieces
 
-| Piece    | Files                                                     | What                                                                                   |
-| -------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Contract | `shared/beach/` constants, `world.ts`, `maps.ts`, stubs   | The frame, the wreck's footprint, a flat playable map                                  |
-| Map      | `shared/beach/`, `shared/beach.test.ts`                   | Relief, the wreck and the debris as grey boxes, packs, spawns, the tests               |
-| Shore    | `client/shore.ts`, the water in `render.ts`               | The sand's mesh, the water, the horizon, the sky                                       |
-| Edge     | `client/jungle/`, `client/foliage/`, `client/burnt/`      | The forest with its levels of detail, the headlands, the burnt trees round the nose    |
-| Wreck    | `client/hulk/`                                            | The hull, wings, engines, debris and inside, drawn on the map's boxes (after playtest) |
-| Bots     | `shared/nav.ts`, `shared/routes.ts`                       | Navigation, 24 bot matches (after playtest)                                            |
-| Mood     | `client/sfx.ts`, `demo/`                                  | Smoke, fire, surf, a song, the menu card (after playtest)                              |
+| Piece    | Files                                                   | What                                                                                   |
+| -------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Contract | `shared/beach/` constants, `world.ts`, `maps.ts`, stubs | The frame, the wreck's footprint, a flat playable map                                  |
+| Map      | `shared/beach/`, `shared/beach.test.ts`                 | Relief, the wreck and the debris as grey boxes, packs, spawns, the tests               |
+| Shore    | `client/shore.ts`, the water in `render.ts`             | The sand's mesh, the water, the horizon, the sky                                       |
+| Edge     | `client/jungle/`, `client/foliage/`, `client/burnt/`    | The forest with its levels of detail, the headlands, the burnt trees round the nose    |
+| Wreck    | `client/hulk/`                                          | The hull, wings, engines, debris and inside, drawn on the map's boxes (after playtest) |
+| Bots     | `shared/nav.ts`, `shared/routes.ts`                     | Navigation, 24 bot matches (after playtest)                                            |
+| Mood     | `client/sfx.ts`, `demo/`                                | Smoke, fire, surf, a song, the menu card (after playtest)                              |
 
 Target: 300,000 vertices at most (Tranquility: 436,467), match-frame JavaScript under 8 ms.
 

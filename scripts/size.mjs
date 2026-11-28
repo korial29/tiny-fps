@@ -123,7 +123,8 @@ const BUDGETS = [
   // 302,592 B: the pistol's and the rifle's finer impacts and their molten marks (src/client/melt/) (the user, 2026-11-28).
   // 304,640 B: the melee hits' scars, blood, sounds, hit-stop and zoom, and the daze (the user, 2026-11-28).
   // 305,152 B: the Hunter's pistol as a hand cannon: its grooved slide, yellow shots, kick, burst and damage (the user, 2026-11-28).
-  { file: 'dist/index.js', max: 305_152 },
+  // 305,920 B: Landfall's islets behind the tail and climbing out of the water (the user, 2026-11-28).
+  { file: 'dist/index.js', max: 305_920 },
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).
@@ -145,7 +146,8 @@ const BUDGETS = [
   // 62,464 B: the survivors' camp laid round each hearth on Landfall (the user, 2026-11-27).
   // 62,592 B: the flag's command dais in each moon hall (shared/moon.ts DAIS; the user, 2026-11-28).
   // 62,656 B: the Hunter's pistol's own damage and burst (Kit.pistol, Kit.burst; the user, 2026-11-28).
-  { file: 'dist/local.js', max: 62_656 },
+  // 63,424 B: Landfall's islets and climbing out of the water (the user, 2026-11-28).
+  { file: 'dist/local.js', max: 63_424 },
 ];
 
 // The chunks loaded on demand (import()), by name (the file's, less its hash): each is measured
@@ -187,7 +189,8 @@ const LAZY = {
   // 28,672 B: the camps' stretch tents, their leaning masts and guy ropes (hulk/tent.ts; the user, 2026-11-27).
   // 30,208 B: the survivors' camp in place of the escape pods (hulk/camp.ts; the user, 2026-11-27).
   // 31,232 B: the lagoon's pebbles, shells and laminaria (src/client/seabed/; the user, 2026-11-28).
-  landfall: 31_232,
+  // 31,360 B: the islets behind the tail, with the armoured buggy (the user, 2026-11-28).
+  landfall: 31_360,
 };
 
 const imports = src => [

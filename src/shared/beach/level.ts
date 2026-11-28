@@ -1,0 +1,190 @@
+// Landfall's assembly (docs/BEACH.md): red's half, flipped for blue's, the centre line, what the
+// scenery draws, the spawns and the WorldDef. Every piece that notes boxes into `mine` and `line`
+// is imported before LAYOUT reads them.
+import type { Brush, Spawn, WorldDef } from '../world';
+import { box, both, flip, flipPoint, ghost, line, mine, on, type Piece } from './boxes';
+import {
+  BOGIE,
+  BLADES,
+  CONTAINER,
+  DAIS,
+  ENGINE,
+  FALLEN,
+  FIRES,
+  FLAME,
+  FLOATS,
+  GEAR,
+  GUNS,
+  LAST,
+  PANEL,
+  RAILS,
+  RIFLES,
+  SCRAP,
+  shelter,
+} from './camp';
+import { MID, STONE, WOOD, ZED, type Vec3 } from './constants';
+import { CAMP, DECKS, DEPTH, EDGE, FRAME, HOLD, HULL } from './frame';
+import { at, CELL, NODE, walked } from './ground';
+import { BOUND, ISLES } from './islets';
+import { CRAGS, TRUNKS } from './rocks';
+import { wing } from './wing';
+import { BACK, centre, GAPS } from './wreck';
+
+const half: Brush[] = [
+  ...wing(),
+  ...FALLEN,
+  ENGINE,
+  ...FLOATS,
+  DAIS,
+  ...shelter(49, 221),
+  ...shelter(71, 221),
+  PANEL,
+  CONTAINER,
+  GEAR,
+  BOGIE,
+  LAST,
+  ...Object.values(SCRAP).flat(),
+  // The first palms' trunks.
+  ...TRUNKS.map(([x, z, r]) => {
+    const y = walked(x, z);
+    return ghost(box(x - r, y - 1, z - r, x + r, y + 9, z + r, WOOD));
+  }),
+  // The islets behind the tail.
+  ...ISLES.map(([x0, y0, z0, x1, y1, z1]) => ghost(box(x0, y0, z0, x1, y1, z1, STONE))),
+  // The headland, and the wall in it.
+  ...CRAGS.flatMap(c => c.parts).map(([x0, y0, z0, x1, y1, z1]) =>
+    ghost(box(x0, y0, z0, x1, y1, z1, STONE)),
+  ),
+  ghost(box(-60, -10, ZED - EDGE.cape, EDGE.east + 2, 40, ZED - EDGE.cape + 2, STONE)),
+];
+
+/**
+ * What the scenery draws on the map's boxes, both halves, blue's mirrored: the hull's sections
+ * (x0, x1, the axis' height), every piece of the wreck and of the camps by kind (skin, deck,
+ * fairing, wingpiece, rail, fallen, heap, frame, raft, engine, float, dais, crate, shelter,
+ * panel, container, gear; the hearth, log, wood, mat and drying drawn only), and the headlands' rocks where they stand.
+ */
+export const LAYOUT = {
+  hull: HULL.sections.map(([x0, x1], n) => [x0, x1, HULL.axis[n]]),
+  pieces: [
+    ...line,
+    ...mine,
+    ...mine.map(({ kind, min, max }): Piece => ({
+      kind,
+      min: [min[0], min[1], ZED - max[2]],
+      max: [max[0], max[1], ZED - min[2]],
+    })),
+  ],
+  crags: [
+    ...CRAGS,
+    ...CRAGS.map(c => ({
+      ...c,
+      at: [c.at[0], c.at[1], ZED - c.at[2]],
+      parts: c.parts.map(([x0, y0, z0, x1, y1, z1]) => [x0, y0, ZED - z1, x1, y1, ZED - z0]),
+    })),
+  ],
+};
+
+// ---------------------------------------------------------------------------------------------
+// Spawns, racks, packs.
+
+/** Eight, behind the hearth, facing the other camp. */
+const SPAWNS: Spawn[] = [46, 54, 62, 70].flatMap((x): Spawn[] => [
+  [x, CAMP, 226, 0],
+  [x + 4, CAMP, 229, 0],
+]);
+
+const team = (red: boolean) => {
+  const side = (p: Vec3) => (red ? p : flipPoint(p));
+  return {
+    base: side(on(DAIS)),
+    spawns: red ? SPAWNS : SPAWNS.map(([x, y, z]): Spawn => [x, y, ZED - z, Math.PI]),
+    rack: side(GUNS),
+    blade: side(BLADES),
+    rifle: side(RIFLES),
+    rail: side(RAILS),
+  };
+};
+/** Where red's buggy is parked, x and z: by the camp's east crate, inside the level sand (FLATS). */
+const BUGGY = [79, 222];
+/** In the gallery, inside red's tear. */
+const GALLERY: Vec3 = [70.5, HULL.axis[1] + DECKS[1], MID + 3];
+
+/**
+ * The tints of the wreck's cabin on its textures (the user, 2026-11-27: textured props): the
+ * economy seats' navy cloth, business's brown leather, the carpet, and the suitcases' red, green
+ * and tan. A texture's light then sets how dark.
+ */
+export const CABIN = {
+  navy: [0.09, 0.12, 0.25],
+  leather: [0.26, 0.21, 0.18],
+  carpet: [0.2, 0.22, 0.33],
+  red: [0.4, 0.07, 0.06],
+  green: [0.08, 0.2, 0.1],
+  tan: [0.45, 0.31, 0.16],
+} satisfies Record<string, Vec3>;
+
+export const BEACH: WorldDef = {
+  // Highline's runners (docs/BEACH.md): armour in the team's colour, no helmet.
+  armor: true,
+  name: 'Landfall',
+  tag: 'Beach · wreck',
+  lore: 'A ship came down across a Caribbean beach, its tail in the lagoon and its nose in the trees. The survivors camp at either end of the sand and fight over the wreck between them.',
+  brushes: [...half, ...half.map(flip), ...centre],
+  tints: Object.values(CABIN),
+  teams: [team(true), team(false)],
+  // Health: the camp, the strand's west, the hold's door, the first float, the trees; one in each gap.
+  packs: both(
+    [on(SCRAP.camp[0]), on(SCRAP.west[2]), on(SCRAP.west[4]), on(FLOATS[0]), on(SCRAP.east[3])],
+    ...GAPS.map(({ x, top }): Vec3 => [x, top, MID]),
+  ),
+  // Ammo: three on the line of debris, three west, three east; two in the hold.
+  ammo: both(
+    [
+      on(PANEL),
+      on(CONTAINER),
+      on(GEAR),
+      on(SCRAP.west[0]),
+      on(SCRAP.west[1]),
+      on(SCRAP.west[3]),
+      on(SCRAP.east[0]),
+      on(SCRAP.east[1]),
+      on(SCRAP.east[4]),
+    ],
+    [51, HOLD.floor, MID],
+    [67, HOLD.floor, MID],
+  ),
+  // Cells: the camp, the second container, the second float, the trees, the gallery; one in the hold between the doors.
+  cells: both(
+    [on(SCRAP.camp[1]), on(LAST), on(FLOATS[1]), on(SCRAP.east[2]), GALLERY],
+    [59, HOLD.floor, MID],
+  ),
+  // Armour: on the engine in the lagoon, and on the hull's back over the wings.
+  vests: both([on(ENGINE)], [63, BACK[1], MID]),
+  // A buggy a camp (the user, 2026-11-27), at the east edge of its level sand clear of the crates,
+  // its nose toward the other camp: red's, then blue's. The rover's chassis (rover.ts).
+  rovers: [
+    [BUGGY[0], CAMP, BUGGY[1], 0],
+    [BUGGY[0], CAMP, ZED - BUGGY[1], Math.PI],
+  ],
+  floor: DEPTH,
+  water: FRAME.water,
+  fires: FIRES.map(([x, y, z, , r]): [number, number, number, number, number] => [
+    x,
+    y,
+    z,
+    0.6 * r + FLAME[0],
+    FLAME[1],
+  ]),
+  // The sand and the bed, out to an ellipse round the beach that nobody reaches: the walls and
+  // the depth close it first. No hole: every brush stands on the ground.
+  relief: { hole: [0, 0, 0, 0], bound: BOUND, cell: CELL, origin: [0, NODE], at },
+  // High over the sea, warm; a blue sky paling to the horizon and a light haze.
+  sun: { dir: [-0.47, 0.83, 0.3], color: [3.2, 3, 2.6] },
+  sky: [
+    [0.1, 0.32, 0.75],
+    [0.55, 0.75, 0.9],
+  ],
+  fog: [0.6, 0.78, 0.9, 0.0012],
+  scenery: 'beach',
+};

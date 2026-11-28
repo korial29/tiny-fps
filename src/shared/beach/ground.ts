@@ -1,0 +1,62 @@
+import { noise } from '../relief';
+import { MID } from './constants';
+import { CAMP, FRAME, HOLD } from './frame';
+
+// ---------------------------------------------------------------------------------------------
+// The relief: the sand and the seabed.
+
+const c1 = (t: number) => Math.min(Math.max(t, 0), 1);
+export const sm = (t: number) => c1(t) * c1(t) * (3 - 2 * c1(t));
+const far = (a: number, b: number) => Math.sqrt(a * a + b * b);
+
+/** Metres between two nodes of the lattice. */
+export const CELL = 4;
+/** Where its rows of nodes lie along z: one on the centre line, so that every node has its twin (ZED / CELL is not whole). */
+export const NODE = MID % CELL;
+/**
+ * Where the ground is level, x0, z0, x1, z1 (z in red's half) and the height: the way in to the
+ * hold's door through the bank, the sand under the tip of the wing, the camp. Level for 6 m round each, so that
+ * the lattice's triangles are, and back to the sand 6 m further; none within 12 m of the next.
+ */
+export const FLATS = [
+  [57, 132, 61, 138, HOLD.floor - 0.95],
+  [56, 171, 66, 175, 1.3],
+  [44, 209, 76, 229, CAMP],
+];
+/** The furrow the hull ploughed: how deep on its line, and how high the bank of sand thrown up on each side, 12 m off it. */
+export const FURROW = [1.5, 1.2];
+
+/**
+ * The height of the ground at a lattice node. The beach: the water's surface is y 0 and the sand
+ * meets it at x 30, rises to 2.5 m at the trees and goes on up under them; the bed falls a metre
+ * in ten, 3 m down at x 0, and keeps falling. Low dunes on the upper beach. The furrow along the
+ * centre line from the waterline to the nose, a mound pushed up before the nose. The same on both
+ * sides of the centre line. Only + - * /, Math.sqrt and the integer hash.
+ */
+export const at = (x: number, z: number): number => {
+  const d = Math.abs(z - MID);
+  const { shore, trees } = FRAME;
+  let h = x > shore ? (2.5 * (x - shore)) / (trees - shore) : (x - shore) / 10;
+  // Dunes, from mid beach up: half a metre at most, none on the wet sand.
+  h += 0.9 * sm((x - 46) / 24) * (noise(x / 13, d / 13, 5) - 0.45) * sm((d - 14) / 10);
+  // The furrow and its banks, fading out into the water; the sand piled before the nose.
+  const k = sm((x - shore) / 14) * (1 - sm((x - 102) / 8));
+  h += k * (FURROW[1] * c1(1 - Math.abs(d - 12) / 5) - FURROW[0] * (1 - sm((d - 2) / 7)));
+  h += 1.8 * c1(1 - far(x - 110, d) / 9);
+  for (const [x0, z0, x1, z1, y] of FLATS) {
+    const off = far(Math.max(x0 - x, x - x1, 0), Math.max(z0 - MID - d, MID + d - z1, 0));
+    h = y + (h - y) * sm((off - 6) / 6);
+  }
+  return h;
+};
+
+/** The ground as it is walked on: at()'s lattice in float32, each square two triangles, as ground() in relief.ts reads it. */
+export const walked = (x: number, z: number): number => {
+  const [i, j] = [Math.floor(x / CELL), Math.floor((z - NODE) / CELL)];
+  const [fu, fv] = [x / CELL - i, (z - NODE) / CELL - j];
+  const h = (u: number, v: number) => Math.fround(at(CELL * (i + u), NODE + CELL * (j + v)));
+  const [a, e] = [h(0, 0), h(1, 1)];
+  return fu >= fv
+    ? a + (h(1, 0) - a) * fu + (e - h(1, 0)) * fv
+    : a + (h(0, 1) - a) * fv + (e - h(0, 1)) * fu;
+};

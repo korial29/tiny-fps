@@ -482,12 +482,15 @@ const along = (p: Pos, side: number) => {
 /**
  * The distance of the circle's centre to the face of the brush that looks at the player on
  * `side`, when the centre is beside that face (not past its end) and the face is within reach of
- * the cylinder; else undefined.
+ * the cylinder; else undefined. `wide` lets the centre be that far past the face's ends.
  */
-const faceDist = (b: Brush, p: Pos, side: number, reach: number): number | undefined => {
+const faceDist = (b: Brush, p: Pos, side: number, reach: number, wide = 0): number | undefined => {
   const { a, o, sign, c, co } = along(p, side);
   const dist = ((sign > 0 ? b.min[a] : b.max[a]) - c) * sign;
-  return dist >= PLAYER_R - TOUCH && dist <= PLAYER_R + reach && co >= b.min[o] && co <= b.max[o]
+  return dist >= PLAYER_R - TOUCH &&
+    dist <= PLAYER_R + reach &&
+    co >= b.min[o] - wide &&
+    co <= b.max[o] + wide
     ? dist
     : undefined;
 };
@@ -520,9 +523,11 @@ interface Ledge {
  * The highest ledge the player can catch: on a side he faces and is not locked out of, a top
  * GRAB_MIN to GRAB_MAX above the feet on a box that goes down at least 0.25 m under it, with the
  * hands' reach (GRAB_REACH) from the cylinder, the body clear while it hangs and rises, and the
- * top clear above where the climb ends.
+ * top clear above where the climb ends. A swimmer (`afloat`) climbs straight out, never hangs: the
+ * hanging body's room is not asked for, and his hands find a top beside him, within his width, on
+ * a rock's stepped wall.
  */
-const ledgeAt = (p: PlayerState, w: World): Ledge | undefined => {
+const ledgeAt = (p: PlayerState, w: World, afloat = false): Ledge | undefined => {
   const [fx, fz] = forward(p.yaw);
   let best: Ledge | undefined;
   for (let side = 1; side <= 4; side++) {
@@ -536,7 +541,7 @@ const ledgeAt = (p: PlayerState, w: World): Ledge | undefined => {
       const top = b.max[1];
       const dy = top - p.y;
       if (
-        faceDist(b, p, side, GRAB_REACH) === undefined ||
+        faceDist(b, p, side, GRAB_REACH, afloat ? PLAYER_R : 0) === undefined ||
         dy < GRAB_MIN ||
         dy > GRAB_MAX ||
         b.min[1] > top - 0.25 ||
@@ -550,7 +555,7 @@ const ledgeAt = (p: PlayerState, w: World): Ledge | undefined => {
       const [hx, hz] = a === 0 ? [hang, p.z] : [p.x, hang];
       const [lx, lz] = a === 0 ? [land, p.z] : [p.x, land];
       if (
-        clear(w, hx, hz, Math.min(p.y, top - HANG_H) + SKIN, top + PLAYER_H) &&
+        (afloat || clear(w, hx, hz, Math.min(p.y, top - HANG_H) + SKIN, top + PLAYER_H)) &&
         clear(w, lx, lz, top + SKIN, top + PLAYER_H)
       ) {
         best = { side, top, hang };
@@ -827,8 +832,10 @@ const hang = (p: PlayerState, w: World, c: Ctl): void => {
     go(MODE.AIR);
     p.coyote = 0;
   } else {
-    // Settle at HANG_H under the ledge, but not into the floor.
-    const target = Math.max(p.edge - HANG_H, span(p, w, PLAYER_H)[0]);
+    // Settle at HANG_H under the ledge, but not into the floor, nor deeper in the water than a
+    // swimmer's feet: a low top over the sea is hung from afloat.
+    const wet = w.def.water === undefined ? -Infinity : surface(w);
+    const target = Math.max(p.edge - HANG_H, span(p, w, PLAYER_H)[0], wet);
     p.y += clamp(target - p.y, -HANG_SNAP * DT, HANG_SNAP * DT);
   }
 };
@@ -1220,6 +1227,17 @@ const swim = (p: PlayerState, w: World, c: Ctl): void => {
   p.vz += (c.wz * SWIM_SPEED * flat - p.vz) * k;
   p.vy += ((f !== 0 ? f * Math.sin(p.pitch) * SWIM_SPEED : SWIM_RISE) - p.vy) * k;
   fly(p, w, heightOf(p), 0, false, c.bodies);
+  // Near the surface, swimming forward against a top low enough (GRAB_MIN to GRAB_MAX over the
+  // feet): he takes hold of it and pulls himself straight up onto it, from where he is (the user,
+  // 2026-11-28).
+  const ledge = c.fwd && p.y >= top - 0.3 ? ledgeAt(p, w, true) : undefined;
+  if (ledge) {
+    const [x, z] = [p.x, p.z];
+    grab(p, ledge, c.kit.dashes);
+    [p.x, p.z] = [x, z];
+    enter(p, MODE.CLIMB);
+    return;
+  }
   // Where the floor under him is at the surface's level or over it, he stands on it.
   if (span(p, w, heightOf(p), c.bodies)[0] >= top - SKIN) {
     p.y = Math.max(p.y, top);

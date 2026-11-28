@@ -2,7 +2,6 @@ import {
   ARMOR_MAX,
   CHARGE_MAX,
   CHARGE_TAP,
-  CHARGE_TICKS,
   HARPOON,
   MAX_PITCH,
   NADE,
@@ -10,16 +9,14 @@ import {
   RECOIL,
   TICK_HZ,
   BLOW,
-  RING_R,
 } from '../../shared/constants';
 import { strike } from '../../shared/blade';
-import { TAIL_BLOW, blowOf, blowing } from '../gait';
+import { blowOf, blowing } from '../gait';
 import { powerOf, sabering } from '../../shared/gun';
 import { eyeHeight } from '../../shared/physics';
 import { lobbed } from '../../shared/plasma';
 import { CUT, KEY, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { beam } from '../../shared/rail';
 import type { World } from '../../shared/world';
 import { db } from '../audio';
 import type { Audio, Loop } from '../audio';
@@ -27,7 +24,6 @@ import type { Balls } from '../balls';
 import type { Tracer } from '../beams';
 import type { Effects } from '../effects';
 import {
-  CUES,
   NADE_MUZZLE,
   RIFLE_MUZZLE,
   aimed,
@@ -35,28 +31,15 @@ import {
   firsts,
   focus,
   kindOf,
-  pressAt,
-  swapOf,
   tip,
   handOf,
 } from '../gun';
 import type { Hud } from '../hud';
 import { basis } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { HARPOON_RACK } from '../hunter';
 import { SOUND } from '../sfx';
-import {
-  RELOADS,
-  BUZZ,
-  CRACKLE,
-  WAIL,
-  HEAVY_CUE,
-  FIST_CUE,
-  WHOOSH,
-  THUD,
-  RAKE,
-  SWISH,
-} from './constants';
+import { BUZZ, HEAVY_CUE, FIST_CUE, THUD } from './constants';
+import { createCues, filled, heat } from './cues';
 import { muzzleOf, fired, swung, struck, voiceOf, life, dreadful } from './events';
 import type { Combat, Blade } from './types';
 import { surface } from '../melt';
@@ -98,7 +81,6 @@ export const createCombat = (
   let pending: PlayerState[] = [];
   let before: PlayerState | undefined;
   let held = false;
-  let seq = 0;
   /** Seconds since the last buzz of the saber locks. */
   let buzz = 0;
   /** The `shots` of each other player at the last frame, and what the katana reads of him. */
@@ -108,60 +90,22 @@ export const createCombat = (
   const blades = new Map<number, Blade>();
   /** The own cuts started in the live steps since the last frame. */
   let cuts: number[] = [];
-  /** A little off the pitch each time, so that a burst does not drone. */
-  const rate = () => 0.94 + 0.12 * ((seq++ * 0.618) % 1);
-  /**
-   * Player `id` cries out in pain, or as he goes down (`died`), at `at` (the own, centred): going
-   * down, a brief cry of pain when the death is `dire` (dreadful()), else a groan; hers her own.
-   */
-  const cry = (id: number, died: boolean, at?: Vec3, dire = false) => {
-    const r = rate();
-    // The xenomorph screeches, never speaks, and its blood sizzles where it was hit.
-    if (beast(id)) {
-      audio.play(died ? SOUND.XENO_DEATH : SOUND.XENO_PAIN, at, at ? -0.9 : -3.1, r);
-      audio.play(SOUND.ACID, at, at ? -4.4 : -6.9, r);
-      return;
-    }
-    if (hunter(id)) {
-      audio.play(died ? SOUND.HUNTER_DEATH : SOUND.HUNTER_PAIN, at, at ? -0.9 : -3.1, r);
-      return;
-    }
-    if (died) {
-      const her = !!bodyOf(id);
-      const sound = dire
-        ? her
-          ? SOUND.HER_DEATH
-          : SOUND.DEATH
-        : her
-          ? SOUND.HER_GROAN
-          : SOUND.GROAN;
-      // Her cries are her own: only the man's offset of each player is played on them.
-      audio.play(sound, at, at ? -0.9 : -3.1, voiceOf(id) * r);
-      return;
-    }
-    audio.play(SOUND.PAIN, at, at ? -0.9 : -3.1, voice(id) * r);
-  };
-  /** A shot; a charged one (`power` over 1) deeper and louder, with the long blast under it. */
-  const laser = (at?: Vec3, power = 1, harpoon = false) => {
-    if (harpoon) {
-      audio.play(SOUND.HARPOON, at, at ? -2.5 : -5.2, rate());
-      return;
-    }
-    audio.play(
-      SOUND.LASER,
-      at,
-      db((at ? 0.7 : 0.5) * (1 + 0.15 * (power - 1))),
-      rate() * (1 - 0.1 * (power - 1)),
-    );
-    if (power > 1) {
-      audio.play(SOUND.BLAST, at, db((at ? 0.5 : 0.35) * (0.4 + 0.15 * power)), 1.2 - 0.06 * power);
-    }
-  };
-  /** How charged a shot of `power` is, 0 to 1. */
-  const heat = (power = 1) => (power - 1) / (CHARGE_MAX - 1);
-  /** How far a charge of `ticks` has gone past a tap, 0 to 1. */
-  const filled = (ticks = 0) =>
-    Math.min(1, Math.max(0, (ticks - CHARGE_TAP) / (CHARGE_TICKS - CHARGE_TAP)));
+  const {
+    rate,
+    jitter,
+    cry,
+    laser,
+    lase,
+    cannon,
+    discharge,
+    thump,
+    zap,
+    wail,
+    swish,
+    reloads,
+    shing,
+    advance,
+  } = createCues(world, audio, tracer, balls, voice, bodyOf, beast, hunter);
   /** Each other player's charge at the last frame: the strength of his next shot. */
   const charges = new Map<number, number>();
   /** Each other player's dash timer at the last frame: a xenomorph's dash is heard as it goes up. */
@@ -174,166 +118,15 @@ export const createCombat = (
       ? [p.x + d[0], p.y + d[1], p.z + d[2]]
       : tip(...aimed(p, focus(p, world)[0]), kindOf(p), hunter(p.id) && !!p.sided);
   };
-  /** Where the rail gun's bolt of `p` ends: the wall his look meets, or its range. */
-  const end = (p: PlayerState): Vec3 => {
-    const { o, d, t } = beam(world, p);
-    return [0, 1, 2].map(i => o[i] + d[i] * t) as Vec3;
-  };
-  /** A laser rifle's shot of `p` from `from`, heard at `at` (the own when not given): a red flash and its punch. Its ball is the snapshot's, or the own launched now. */
-  const lase = (p: PlayerState, from: Vec3, now: number, at?: Vec3) => {
-    if (!at) {
-      balls.fire(p, now);
-    }
-    tracer.flash(from, !at, -1);
-    audio.play(SOUND.LASE, at, at ? -6 : -8, rate());
-  };
-  /** A shot of the Hunter's shoulder cannon `p` from its muzzle `from`, heard at `at` (the own when not given): a red beam down his look. */
-  const cannon = (p: PlayerState, from: Vec3, at?: Vec3, to = end(p)) => {
-    tracer.laser(from, to);
-    tracer.flash(from, !at, -1);
-    audio.play(SOUND.HUNTER_LASER, at, -2.6, rate());
-  };
-  /** The rail gun's ring of `p`, heard at `at` (the own when not given): lightning all round him and a deep crack. */
-  const discharge = (p: PlayerState, at?: Vec3) => {
-    tracer.tesla([p.x, p.y, p.z], RING_R);
-    audio.play(SOUND.ZAP, at, at ? 1 : 0.8, 0.5);
-    audio.play(SOUND.BLAST, at, at ? 0.6 : 0.45, 1.5);
-  };
-  /** A grenade leaves the launcher of `p` at `from`, heard at `at` (the own when not given): an orange flash and a hollow thump. */
-  const thump = (p: PlayerState, from: Vec3, now: number, at?: Vec3) => {
-    if (!at) {
-      balls.fire(p, now);
-    }
-    tracer.flash(from, !at, 1);
-    audio.play(SOUND.TACKLE, at, at ? -0.9 : -3.1, 0.55);
-    audio.play(SOUND.DASH, at, at ? -6 : -9.1, 0.7);
-  };
   /** The own rail gun's hum and its bolt's buzz, started when it is first in hand. */
   let hum: Loop | undefined;
   let buzzing: Loop | undefined;
   let charging: Loop | undefined;
-  /** The pitch of a bolt's buzz at `now` (ms): up and down WAIL[0] times a second, by WAIL[1] either way. */
-  const wail = (now: number) => 1 + WAIL[1] * Math.sin(2 * Math.PI * WAIL[0] * (now / 1000));
-  /** Seconds to the next crackle of each other player's bolt. */
-  const crackles = new Map<number, number>();
-  /**
-   * The bolt of `p` this frame, from `from`. An other's, at `at`, crackles every CRACKLE seconds, up
-   * and down in pitch as the own buzz goes; the own is the buzz.
-   */
-  const zap = (
-    list: { a: Vec3; b: Vec3 }[],
-    p: PlayerState,
-    from: Vec3,
-    dt: number,
-    now: number,
-    at?: Vec3,
-  ) => {
-    list.push({ a: from, b: end(p) });
-    if (!at) {
-      return;
-    }
-    const left = (crackles.get(p.id) ?? 0) - dt;
-    crackles.set(p.id, left > 0 ? left : CRACKLE);
-    if (left <= 0) {
-      audio.play(SOUND.RAIL, at, -3.1, wail(now));
-    }
-  };
-  /** The swish of the cut `c`, at `at`; a heavy release's (c + HEAVY_CUE) louder and much deeper. */
-  const swish = (c: number, at?: Vec3, isHunter = false) => {
-    if (c >= FIST_CUE + BLOW.CLAW_L) {
-      const b = c - FIST_CUE;
-      audio.play(
-        b == TAIL_BLOW ? SOUND.STING : SOUND.CLAW,
-        at,
-        -4.4,
-        RAKE[b - BLOW.CLAW_L] * rate(),
-      );
-      return;
-    }
-    if (c >= FIST_CUE) {
-      audio.play(SOUND.SWISH, at, db(WHOOSH.gain[c - FIST_CUE]), WHOOSH.rate[c - FIST_CUE]);
-      return;
-    }
-    const [k, heavy] = [c % HEAVY_CUE, c >= HEAVY_CUE];
-    if (isHunter) {
-      audio.play(SOUND.HUNTER_BLADE_SWISH, at, db(heavy ? 1 : 0.7), rate() * (heavy ? 0.82 : 1));
-      return;
-    }
-    audio.play(
-      SOUND.SWISH,
-      at,
-      db(SWISH.gain[k] * (heavy ? 1.5 : 1)),
-      SWISH.rate[k] * (heavy ? 0.55 : 1),
-    );
-  };
   /** The weapon in the hand of `p`: 0 the gun, 1 the katana, 2 the rail gun, -1 none. */
   /** Whether a player's swing is a blow of his fists: no weapon at all. */
   const fists = (p?: Blade) => !!p && (!p.blade || !!p.fists) && handOf(p) < 0;
   /** Whether the weapon in a player's hand has just come to it for the first time (firsts()). */
   const fresh = firsts();
-  /** Sounds to play later: when (ms), which, where, and how loud and fast. */
-  const later: [number, number, Vec3 | undefined, number, number][] = [];
-  let clock = 0;
-  /** Plays `id` now, or once the thumb or the finger presses the button of a weapon taken for the first time, `first` its kind. */
-  const boot = (id: number, at: Vec3 | undefined, g: number, r: number, first: number) =>
-    first < 0
-      ? audio.play(id, at, db(g), r)
-      : later.push([clock + 1000 * pressAt(first), id, at, g, r]);
-  /** The sounds of a swap as it passes its cues (CUES), the boot of a gun that comes to hand or whose swap is done, and the hiss of an overheating, at `at`. */
-  const reloads = (was: Blade, now: Blade, at?: Vec3, first = -1, harpoon = false) => {
-    const [a, b, r] = [swapOf(was), swapOf(now), +!!now.railed];
-    if (harpoon) {
-      // The Hunter's harpoon racks its next bolt in from behind (harpoonFeed(), from HARPOON_RACK);
-      // his shoulder cannon reloads in silence (the user, 2026-11-24).
-      if (!r && a < HARPOON_RACK && b >= HARPOON_RACK) {
-        audio.play(SOUND.HARPOON_RELOAD, at, -2);
-      }
-    } else {
-      // The click of the slap home loud (the user, 2026-11-09).
-      CUES[r].forEach(
-        (c, i) => a < c && b >= c && audio.play(RELOADS[r][i], at, !r && i ? 0 : -3.1),
-      );
-    }
-    const h = handOf(now);
-    if (harpoon && h == 0) {
-      // The Hunter's harpoon unfolds as it comes to hand (HARPOON_DRAW): no button to boot.
-      if (handOf(was) != h) {
-        audio.play(SOUND.HARPOON_OPEN, at, -2);
-      }
-    } else if (
-      h != 1 &&
-      h >= 0 &&
-      // The shoulder cannon's reload ends in silence too: it boots only as it comes to hand.
-      (handOf(was) != h || (a >= 0 && b < 0 && !(harpoon && r)))
-    ) {
-      boot(SOUND.BOOT, at, 0.5, r ? 1.4 : 1, first);
-    }
-    // The rail gun overheating hisses.
-    if (now.hot && !was.hot) {
-      audio.play(SOUND.HISS, at, -1.9);
-    }
-  };
-  /** The shing of the katana coming into the hand or leaving it (not when it is lost). */
-  const shing = (was: Blade, now: Blade, at?: Vec3, first = -1, isHunter = false) => {
-    if (!!was.wield == !!now.wield || !(now.wield || now.blade)) {
-      return;
-    }
-    const sound = isHunter
-      ? now.wield
-        ? SOUND.HUNTER_BLADE_DRAW
-        : SOUND.HUNTER_BLADE_SHEATHE
-      : now.wield
-        ? SOUND.IGNITE
-        : SOUND.SHING;
-    if (now.wield) {
-      // The Hunter's blades slide out each time they are taken, after the press (body.ts): their
-      // sound with them, not only on a first taking (the user, 2026-11-24).
-      // boot() takes a gain, not decibels: at 0 the draw was silent (the user, 2026-11-24: not heard).
-      boot(sound, at, isHunter ? 1 : 0.6, isHunter ? rate() : 1, isHunter ? 1 : first);
-    } else {
-      audio.play(sound, at, isHunter ? -2.5 : -4.4, isHunter ? rate() : 0.85);
-    }
-  };
 
   /** The own shoulder cannon's lock (lock()). */
   let locked: Vec3 | undefined;
@@ -391,15 +184,7 @@ export const createCombat = (
     },
 
     frame(v, me, others, keys, dt, now = 0) {
-      clock = now;
-      // The boots waiting for their press.
-      for (let i = later.length; i--;) {
-        const [t, id, at, g, r] = later[i];
-        if (now >= t) {
-          audio.play(id, at, db(g), r);
-          later.splice(i, 1);
-        }
-      }
+      advance(now);
       tracer.update(dt);
       if (me) {
         const was = before;
@@ -698,7 +483,7 @@ export const createCombat = (
           const at: Vec3 = [(p.x + f.x) / 2, (p.y + f.y) / 2 + 1.45, (p.z + f.z) / 2];
           tracer.crackle(at);
           if (buzz > BUZZ) {
-            audio.play(SOUND.ZAP, at, -9.1, 0.8 + 0.4 * ((seq++ * 0.618) % 1));
+            audio.play(SOUND.ZAP, at, -9.1, 0.8 + 0.4 * jitter());
           }
         }
       }

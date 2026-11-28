@@ -1,0 +1,183 @@
+import {
+  HEAVY,
+  LOCK_TICKS,
+  RAIL_TICKS,
+  SHOCK_KNOCK,
+  SHOCK_TICKS,
+  DAZE_TICKS,
+  STUMBLE_KNOCK,
+  STUMBLE_TICKS,
+  PUNCHES,
+  TAILS,
+  PUNCH_HITS,
+  PUNCH_MEMORY,
+  PUNCH_STUN,
+} from '../constants';
+import { crossing, knock, limbOf, sting, strike, swingOf } from '../blade';
+import { felled } from '../gun';
+import { forward, stumble } from '../physics';
+import { wave } from '../plasma';
+import { FRAG } from '../protocol';
+import { beam } from '../rail';
+import { slashed, struck } from '../rover';
+import { CUT, FALL } from '../types';
+import { SEATS, FREE, pick } from './shared';
+import type { Player } from './shared';
+import type { Room } from '../room';
+
+/** The close and the rail weapons: blade cuts, punches and the rail gun's bolt. */
+export const striking = {
+  /**
+   * A cut of `p` struck at the view tick `view`: every enemy it reaches as `p` drew him is hit
+   * (`strike`), and the `hits` count goes up once. Each takes the cut's hp; one it does not put
+   * down is shocked: a stumble of SHOCK_TICKS thrown SHOCK_KNOCK m/s the way the blade throws him, with
+   * `zap`, and `by` the attacker. A shock drops no flag. One it puts down loses the limb the blade
+   * crosses where `p` drew him (`limbOf`). An enemy vehicle's hull the cut meets (slashed(), where
+   * `p` drew it) takes the cut's hp, and its crew none of it.
+   */
+  cut(this: Room, p: Player, view: number | undefined): void {
+    if (!p.state.wield && (!p.state.blade || p.state.fists)) {
+      this.punch(p, view);
+      return;
+    }
+    if (p.state.cut === CUT.ARC_L || p.state.cut === CUT.ARC_R) {
+      this.shoot(p, view, wave(p.state, p.info.team));
+      return;
+    }
+    // The hulls it meets take the cut; their crews are behind them.
+    const cars = this.hulls(p.info.team, view).filter(([r]) =>
+      slashed(this.world, r, p.state, swingOf(p.state)),
+    );
+    const crew = cars.flatMap(([, k]) => SEATS.map(s => this.rovers[k][s]));
+    const seen = strike(this.world, p.state, this.enemies(p, view)).filter(
+      s => !crew.includes(s.id),
+    );
+    let foes = this.players().filter(q => seen.some(s => s.id === q.info.id));
+    // A foe whose own cut meets this one locks blades with him instead (crossing()).
+    const locked = foes.find(q =>
+      crossing(p.state, { ...q.state, ...pick(seen.find(s => s.id === q.info.id)!) }),
+    );
+    if (locked) {
+      for (const [a, b] of [
+        [p, locked],
+        [locked, p],
+      ]) {
+        Object.assign(a.state, { ...FREE, lock: LOCK_TICKS, foe: b.info.id, pressed: true });
+        Object.assign(a.state, { swing: 0, charge: 0, stun: 0, zap: false, vx: 0, vz: 0 });
+      }
+      foes = foes.filter(q => q !== locked);
+    }
+    if (!foes.length && !cars.length) {
+      return;
+    }
+    p.state.hits = (p.state.hits + 1) & 255;
+    for (const [, k] of cars) {
+      this.hurt(this.rovers[k], swingOf(p.state).hp, p.info.id, p.info.team);
+    }
+    for (const foe of foes) {
+      this.acid(foe, p);
+      const drawn = seen.find(s => s.id === foe.info.id)!;
+      if (
+        this.harm(foe, swingOf(p.state).hp, p, FRAG.BLADE, felled(FALL.STRUCK, ...knock(p.state)))
+      ) {
+        foe.state.lost = limbOf(p.state, drawn);
+      } else {
+        const [dx, dz] = knock(p.state);
+        stumble(foe.state, dx, dz, SHOCK_TICKS, SHOCK_KNOCK * (p.state.heavy ? HEAVY : 1));
+        foe.state.daze = DAZE_TICKS;
+        foe.state.zap = true;
+        foe.by = p.info.id;
+      }
+    }
+  },
+
+  /**
+   * A punch of `p` struck at the view tick `view`: every enemy its blow (PUNCHES by `cut`) reaches
+   * as `p` drew him (the strike test, with the blow's reach and arc) is hit; the `hits` count goes
+   * up once. A jab or a cross takes half a point, 1 hp every PUNCH_HITS of them; a hook or a lunge a
+   * whole one. The PUNCH_STUN-th blow he takes with no more than PUNCH_MEMORY ticks between two, or
+   * a blow with a `knock`, stuns him as a tackle does: a stumble thrown the way `p` faces (`knock`
+   * times as hard), the flag dropped, `by` the puncher. The xenomorph's swings (TAILS) take their
+   * whole `hp` and never stun: its claws XENO_CLAW, its tail as hard as it charged (sting()).
+   */
+  punch(this: Room, p: Player, view: number | undefined): void {
+    // The xenomorph's claws and tail: their own table and frag, and they never stun.
+    const xeno = this.kit(p).xeno;
+    const blow = xeno
+      ? { ...swingOf(p.state, TAILS), hp: sting(p.state), knock: 0 }
+      : (PUNCHES[p.state.cut ?? 0] ?? PUNCHES[0]);
+    const seen = strike(this.world, p.state, this.enemies(p, view), blow);
+    const foes = this.players().filter(q => seen.some(s => s.id === q.info.id));
+    if (!foes.length) {
+      return;
+    }
+    p.state.hits = (p.state.hits + 1) & 255;
+    for (const foe of foes) {
+      this.acid(foe, p);
+      const fresh = this.ticks - (foe.punched ?? -Infinity) <= PUNCH_MEMORY;
+      foe.blows = xeno ? 0 : (fresh ? (foe.blows ?? 0) : 0) + 1;
+      foe.punched = this.ticks;
+      if (!blow.hp) {
+        foe.bruise = ((foe.bruise ?? 0) + 1) % PUNCH_HITS;
+      }
+      const fell = felled(FALL.STRUCK, ...forward(p.state.yaw));
+      if (
+        (blow.hp || !foe.bruise) &&
+        this.harm(foe, blow.hp || 1, p, xeno ? FRAG.CLAW : FRAG.FIST, fell)
+      ) {
+        continue;
+      }
+      foe.state.daze = DAZE_TICKS;
+      if (!xeno && (blow.knock || foe.blows >= PUNCH_STUN)) {
+        foe.blows = 0;
+        this.drop(foe.info.id);
+        const [dx, dz] = forward(p.state.yaw);
+        stumble(foe.state, dx, dz, STUMBLE_TICKS, STUMBLE_KNOCK * (blow.knock || 1));
+        foe.state.zap = false;
+        foe.by = p.info.id;
+      }
+    }
+  },
+
+  /**
+   * The rail gun's bolt of `p` at the view tick `view`: the first enemy it enters as `p` drew him is
+   * drained for RAIL_TICKS more (`slow`). A first touch, when he was not drained, takes 1 hp at once
+   * and counts a hit. An enemy vehicle's hull is drained the same way, and shields who is behind it.
+   */
+  rail(this: Room, p: Player, view: number | undefined): void {
+    if (this.kit(p).hunter) {
+      this.shoulder(p, view);
+      return;
+    }
+    const { o, d, t, hit } = beam(this.world, p.state, this.enemies(p, view));
+    // An enemy hull before the body or the wall takes the bolt: seared RAIL_TICKS more (dock()).
+    const [s, k] = this.hulls(p.info.team, view).reduce(
+      (best, [r, n]) => {
+        const u = struck(r, o, d, best[0]);
+        return u < best[0] ? [u, n] : best;
+      },
+      [t, -1],
+    );
+    if (s < t) {
+      const w = this.wear[k];
+      const fresh = !w.sear;
+      Object.assign(w, { sear: RAIL_TICKS, by: p.info.id, team: p.info.team });
+      if (fresh) {
+        p.state.hits = (p.state.hits + 1) & 255;
+        w.burn = 0;
+        this.hurt(this.rovers[k], 1, p.info.id, p.info.team);
+      }
+      return;
+    }
+    const foe = this.players().find(q => q.info.id === hit?.id);
+    if (foe) {
+      const fresh = !foe.state.slow;
+      foe.state.slow = RAIL_TICKS;
+      if (fresh) {
+        p.state.hits = (p.state.hits + 1) & 255;
+        [foe.burn, foe.railer] = [0, p];
+        this.fry(foe);
+      }
+    }
+  },
+};

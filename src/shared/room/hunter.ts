@@ -1,0 +1,219 @@
+import {
+  HUNTER_LASER_HP,
+  HUNTER_LASER_LOCK,
+  PLAYER_H,
+  PLAYER_R,
+  FIRE_HP,
+  FIRE_TICKS,
+  RAIL_TICKS,
+  RING_H,
+  RING_R,
+  GUN_RANGE,
+  SHOCK_KNOCK,
+  SHOCK_TICKS,
+  GLORY_DASH,
+  EXEC,
+  GLORY_TICKS,
+  TICK_HZ,
+} from '../constants';
+import { onScreen } from '../gun';
+import { eyeHeight, stumble } from '../physics';
+import { FRAG } from '../protocol';
+import { beam } from '../rail';
+import { glory } from '../tackle';
+import { MODE } from '../types';
+import type { PlayerState } from '../types';
+import { hidden } from '../world';
+import { FREE } from './shared';
+import type { Player } from './shared';
+import type { Room } from '../room';
+
+/** The Hunter's kit: shoulder laser, ring, scorch, fry and feast. */
+export const hunting = {
+  /** The shoulder laser's assisted target, kept inside a narrow forward cone and clear line of sight. */
+  shoulderTarget(this: Room, p: Player, view: number | undefined): PlayerState | undefined {
+    const foes = this.enemies(p, view);
+    const origin: [number, number, number] = [p.state.x, p.state.y + eyeHeight(p.state), p.state.z];
+    const cp = Math.cos(p.state.pitch);
+    const look: [number, number, number] = [
+      -Math.sin(p.state.yaw) * cp,
+      Math.sin(p.state.pitch),
+      -Math.cos(p.state.yaw) * cp,
+    ];
+    let target: PlayerState | undefined;
+    let best = 0.985;
+    for (const foe of foes) {
+      const point: [number, number, number] = [foe.x, foe.y + eyeHeight(foe) * 0.65, foe.z];
+      const delta = point.map((v, i) => v - origin[i]);
+      const distance = Math.hypot(...delta);
+      const alignment = distance
+        ? delta.reduce((sum, v, i) => sum + (v / distance) * look[i], 0)
+        : 1;
+      if (distance < GUN_RANGE && alignment > best && !hidden(this.world, origin, point)) {
+        best = alignment;
+        target = foe;
+      }
+    }
+    return target;
+  },
+
+  /** The enemy `id` as `p` saw him at `view`, while he is up, in range and on p's screen (onScreen()). */
+  lockedOn(this: Room, p: Player, id: number, view: number | undefined): PlayerState | undefined {
+    const foe = this.enemies(p, view).find(q => q.id === id);
+    const eye = [p.state.x, p.state.y + eyeHeight(p.state), p.state.z];
+    const point = foe && [foe.x, foe.y + eyeHeight(foe) * 0.65, foe.z];
+    return foe &&
+      point &&
+      !foe.down &&
+      Math.hypot(...point.map((v, i) => v - eye[i])) < GUN_RANGE &&
+      onScreen(eye, p.state.yaw, p.state.pitch, point)
+      ? foe
+      : undefined;
+  },
+
+  /**
+   * A shot of the shoulder cannon (gun.ts paces them): at the foe locked on for HUNTER_LASER_LOCK,
+   * else straight down the look. The first enemy in its line takes HUNTER_LASER_HP.
+   */
+  shoulder(this: Room, p: Player, view: number | undefined): void {
+    const lock = this.hunterLocks.get(p.info.id);
+    const target =
+      lock && this.ticks - lock.since >= HUNTER_LASER_LOCK
+        ? this.lockedOn(p, lock.target, view)
+        : undefined;
+    let aim = p.state;
+    if (target) {
+      const origin = [p.state.x, p.state.y + eyeHeight(p.state), p.state.z];
+      const point = [target.x, target.y + eyeHeight(target) * 0.65, target.z];
+      const delta = point.map((v, i) => v - origin[i]);
+      const distance = Math.hypot(...delta) || 1;
+      aim = {
+        ...p.state,
+        yaw: Math.atan2(-delta[0], -delta[2]),
+        pitch: Math.asin(delta[1] / distance),
+      };
+    }
+    const aimed = beam(this.world, aim, this.enemies(p, view));
+    const foe = this.players().find(q => q.info.id === aimed.hit?.id);
+    if (foe) {
+      p.state.hits = (p.state.hits + 1) & 255;
+      this.shot(foe, HUNTER_LASER_HP, p, aimed.d[0], aimed.d[2]);
+    }
+  },
+
+  /**
+   * The rail gun's ring of `p` at the view tick `view`: every enemy within RING_R of him as `p` drew
+   * him, within RING_H of his height and in sight of his chest, is drained as the bolt drains (a
+   * first hp at once) and, still up and in no lock, shocked out of the ring. One hit for `p`.
+   */
+  ring(this: Room, p: Player, view: number | undefined): void {
+    const me = p.state;
+    const c: [number, number, number] = [me.x, me.y + 1, me.z];
+    let hit = false;
+    for (const seen of this.enemies(p, view)) {
+      const foe = this.players().find(q => q.info.id === seen.id);
+      const [dx, dz] = [seen.x - me.x, seen.z - me.z];
+      const d = Math.hypot(dx, dz);
+      if (
+        !foe ||
+        d > RING_R + PLAYER_R ||
+        Math.abs(seen.y - me.y) > RING_H ||
+        hidden(this.world, c, [seen.x, seen.y + 1, seen.z])
+      ) {
+        continue;
+      }
+      hit = true;
+      [foe.burn, foe.railer, foe.state.slow] = [0, p, RAIL_TICKS];
+      this.fry(foe);
+      if (!foe.state.down && !foe.state.lock) {
+        stumble(foe.state, dx / (d || 1), dz / (d || 1), SHOCK_TICKS, SHOCK_KNOCK);
+        foe.state.zap = true;
+        foe.by = p.info.id;
+      }
+    }
+    if (hit) {
+      me.hits = (me.hits + 1) & 255;
+    }
+  },
+
+  /** 1 hp of the bolt's drain to `foe`, as his railer deals it; if it puts him down he is disintegrated (`fried`). */
+  /** The map's flames (WorldDef.fires) burn a body in them: FIRE_HP on the first tick, then each FIRE_TICKS, nobody's hit. */
+  scorch(this: Room, p: Player): void {
+    const { x, y, z, hp } = p.state;
+    const fires = this.world.def.fires;
+    const lit =
+      hp > 0 &&
+      fires?.some(
+        ([fx, fy, fz, r, h]) =>
+          Math.hypot(x - fx, z - fz) < r + PLAYER_R && y < fy + h && y + PLAYER_H > fy,
+      );
+    p.scorch = lit ? (p.scorch ?? 0) + 1 : 0;
+    if (p.scorch % FIRE_TICKS === 1) {
+      this.harm(p, FIRE_HP);
+    }
+  },
+
+  fry(this: Room, foe: Player): void {
+    const r = foe.railer?.state ?? foe.state;
+    foe.state.fried = this.shot(
+      foe,
+      1,
+      foe.railer,
+      foe.state.x - r.x,
+      foe.state.z - r.z,
+      FRAG.RAIL,
+    );
+  },
+
+  /**
+   * E pressed by `p`: the nearest enemy who is up, within GLORY_ARC of its look where `p` drew him,
+   * and in no lock, is glory killed (glory()): within GLORY_REACH, with GLORY_HP or less, the
+   * xenomorph's in sight, at any health (the user, 2026-11-16). The two are locked (`lock`, `foe`),
+   * his flag dropped, `p` dashing in front of him: the xenomorph to a metre for GLORY_TICKS (the
+   * user, 2026-11-16), anyone else for an execution of EXEC.TICKS (`exec`, the user 2026-11-17: no
+   * longer at once), to EXEC.REACH with the katana in hand, else to EXEC.FIST with the fists (the
+   * user, 2026-11-17: a glory kill for everyone); duel() ends it. True when it happened.
+   */
+  feast(this: Room, p: Player, view: number | undefined): boolean {
+    const me = p.state;
+    const xeno = this.kit(p).xeno;
+    if (me.down || me.stun || me.lock || me.mode === MODE.RIDE) {
+      return false;
+    }
+    // Where `p` drew them, with their health and lock as they are now.
+    const seen = glory(
+      me,
+      this.enemies(p, view).flatMap(s => {
+        const q = this.players().find(o => o.info.id === s.id);
+        const { hp, down, lock, mode } = q?.state ?? s;
+        return q ? [{ ...s, hp, down, lock, mode }] : [];
+      }),
+      xeno ? this.world : undefined,
+    );
+    const foe = this.players().find(q => q.info.id === seen?.id);
+    if (!seen || !foe) {
+      return false;
+    }
+    const [dx, dz] = [seen.x - me.x, seen.z - me.z];
+    const d = Math.hypot(dx, dz) || 1;
+    this.drop(foe.info.id);
+    // The two stand apart by their bodies' girth (Kit), so neither goes into the other.
+    const girth = (this.kit(p).girth ?? 0) + (this.kit(foe).girth ?? 0);
+    const [lock, near] = xeno
+      ? [GLORY_TICKS, 1]
+      : [EXEC.TICKS, (me.wield ? EXEC.REACH : EXEC.FIST) + girth];
+    for (const [a, b, exec] of [
+      [p, foe, EXEC.KILLER],
+      [foe, p, EXEC.VICTIM],
+    ] as const) {
+      Object.assign(a.state, { ...FREE, lock, foe: b.info.id, pressed: true });
+      Object.assign(a.state, { swing: 0, charge: 0, stun: 0, zap: false, vx: 0, vz: 0 });
+      a.state.exec = xeno ? 0 : exec;
+    }
+    // It dashes in front of him over the lock's first GLORY_DASH ticks (step() in gun.ts), or
+    // steps back from him when closer: E pressed on him would leave the two in each other.
+    const v = ((d - near) * TICK_HZ) / GLORY_DASH / d;
+    [me.vx, me.vz] = [Math.fround(dx * v), Math.fround(dz * v)];
+    return true;
+  },
+};

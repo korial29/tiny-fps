@@ -1,0 +1,216 @@
+import { squad } from '../bot';
+import { navOf } from '../nav';
+import { onWire } from '../protocol';
+import type { ServerText } from '../protocol';
+import { gap2, homeOf } from '../rover';
+import { SHIP } from '../ship';
+import type { Errand } from '../sortie';
+import { RIDE } from '../valet';
+import { PHASE, STATION, inside } from '../station';
+import { NOBODY } from '../types';
+import type { Conn, Rover } from '../types';
+import { SORTIE_AFTER, WATCH, BOT_NAMES, BOT_ROLES } from './shared';
+import type { Player } from './shared';
+import type { Room } from '../room';
+
+/** The bots: their thinking, errands and how many fill the room. */
+export const thinking = {
+  /** Each bot's input of this tick, applied as a client's would be on arrival. */
+  think(this: Room, players: Player[]): void {
+    const others = players.map(q => ({
+      id: q.info.id,
+      team: q.info.team,
+      state: q.state,
+      ...(q.bot ? { bot: true } : {}),
+    }));
+    const { packs = [] } = this.world.def;
+    const health = packs.filter((_, k) => !this.gone[k]);
+    const errands = this.errands(players);
+    // Each team's roles, once a tick and before any bot moves: the same for all of them.
+    const squads = [0, 1].map(team => squad(team, others, this.ctf.flags, this.world));
+    // Who shot to hit whom last tick: a few of them hit, the others shoot past (bot.ts, TOKENS).
+    const hunters = new Map<number, number[]>();
+    for (const p of players) {
+      if (p.bot && p.bot.hunting >= 0) {
+        const ids = hunters.get(p.bot.hunting);
+        if (ids) {
+          ids.push(p.info.id);
+        } else {
+          hunters.set(p.bot.hunting, [p.info.id]);
+        }
+      }
+    }
+    for (const [index, p] of players.entries()) {
+      if (p.bot) {
+        const me = others[index];
+        const i = p.bot.think({
+          me,
+          others: others.filter(o => o !== me),
+          flags: this.ctf.flags,
+          world: this.world,
+          balls: this.balls,
+          errand: errands.get(p.info.id),
+          car: this.carOf(p),
+          kit: this.kit(p),
+          hunters,
+          packs: health,
+          squad: squads[p.info.team],
+        });
+        p.seq = ((p.seq ?? -1) + 1) & 0xffff;
+        // Built only for a bot someone watches.
+        if (this.ticks % WATCH === 0) {
+          const watchers = players.filter(q => q.watch === p.info.id);
+          if (watchers.length) {
+            const text = JSON.stringify({ t: 'bot', ...p.bot.view() } satisfies ServerText);
+            watchers.forEach(q => q.conn.send(text));
+          }
+        }
+        this.apply(p, onWire({ ...i, seq: p.seq, view: this.ticks & 0xffff }));
+      }
+    }
+  },
+
+  /**
+   * A ship left empty in the station once nobody is in it any more goes home after STATION.RECALL
+   * ticks, parked afresh on its pad: its team can fly the mission again.
+   */
+  recall(this: Room, players: Player[]): void {
+    const def = this.world.def.station;
+    if (!def) {
+      return;
+    }
+    const manned = players.some(p => inside(def, p.state.x, p.state.y, p.state.z));
+    this.rovers.forEach((r, k) => {
+      const left = r.driver === NOBODY && !manned && inside(def, r.x, r.y, r.z);
+      this.idle[k] = left ? (this.idle[k] ?? 0) + 1 : 0;
+      if (this.idle[k] > STATION.RECALL) {
+        this.renew(k);
+        this.idle[k] = 0;
+      }
+    });
+  },
+
+  /**
+   * The bots' errands at the orbital station (sortie.ts): at most one pilot a team, sent while the
+   * mission waits or the other team's strike counts down, the nearest to its team's ship of its bots
+   * that are up and carry no flag, when that ship stands free on its pad; one in the station keeps
+   * guard while its own team's strike counts down. A bot in its ship or in the station with no
+   * errand goes home.
+   */
+  errands(this: Room, players: Player[]): Map<number, Errand> {
+    const out = new Map<number, Errand>();
+    const def = this.world.def.station;
+    const { phase, team: armed } = this.station;
+    const cars = this.world.def.rovers?.length ?? 0;
+    for (const team of def ? [0, 1] : []) {
+      const k = this.rovers.findIndex((r, i) => r.ship && homeOf(this.world, i) === team);
+      const [ship, home] = [this.rovers[k], this.world.def.ships?.[k - cars]];
+      if (!ship || !home || !def) {
+        continue;
+      }
+      const over = this.ctf.over;
+      const want =
+        !over &&
+        this.ctf.elapsed() > SORTIE_AFTER &&
+        (phase === PHASE.READY || (phase === PHASE.ARMED && armed !== team));
+      const guard = !over && phase === PHASE.ARMED && armed === team;
+      const able = (p: Player) =>
+        !!p.bot && p.info.team === team && !p.state.down && this.ctf.carrying(p.info.id) < 0;
+      let pilot = players.find(p => p.info.id === this.pilots[team] && able(p));
+      const parked =
+        ship.driver === NOBODY &&
+        !ship.wreck &&
+        gap2(ship, { x: home[0], z: home[2] }) < 100 &&
+        Math.abs(ship.y - SHIP.DROP - home[1]) < 3;
+      if (!pilot && want && parked) {
+        pilot = players.filter(able).sort((a, b) => gap2(ship, a.state) - gap2(ship, b.state))[0];
+      }
+      const there = pilot && inside(def, pilot.state.x, pilot.state.y, pilot.state.z);
+      if (!want && !(guard && there)) {
+        pilot = undefined;
+      }
+      this.pilots[team] = pilot ? pilot.info.id : -1;
+      for (const p of players) {
+        const { x, y, z } = p.state;
+        if (
+          p.bot &&
+          p.info.team === team &&
+          (p === pilot || ship.driver === p.info.id || inside(def, x, y, z))
+        ) {
+          out.set(p.info.id, {
+            def,
+            team,
+            ship,
+            home,
+            go: p === pilot ? (want ? 'press' : 'guard') : undefined,
+          });
+        }
+      }
+    }
+    return out;
+  },
+
+  /**
+   * The rover a bot may drive: the one at whose wheel it sits, or the nearest empty one within its
+   * walk (valet.ts), never a ship (the station's errand flies those).
+   */
+  carOf(this: Room, p: Player): Rover | undefined {
+    const [mine] = this.seatOf(p);
+    if (mine) {
+      return mine.ship ? undefined : mine;
+    }
+    return this.rovers
+      .filter(
+        r =>
+          !r.ship &&
+          !r.wreck &&
+          r.driver === NOBODY &&
+          r.rider === NOBODY &&
+          Math.abs(r.y - p.state.y) < 3 &&
+          gap2(r, p.state) < RIDE.NEAR ** 2,
+      )
+      .sort((a, b) => gap2(a, p.state) - gap2(b, p.state))[0];
+  },
+
+  /** The bots' map of the world, built when it loads rather than in the tick of a bot's first plan. */
+  guide(this: Room): void {
+    if (this.rules.bots) {
+      navOf(this.world);
+    }
+  },
+
+  /** The players the bots fill the room up to: none with no human. */
+  wanted(this: Room): number {
+    return this.size ? Math.min(this.rules.bots ?? 0, this.rules.maxPlayers) : 0;
+  },
+
+  /**
+   * Bots in and out so that there are `want` players, the humans first, the teams even: a bot comes
+   * on the smaller team and leaves the larger one.
+   */
+  fill(this: Room, want: number = this.wanted()): void {
+    for (;;) {
+      const players = this.players();
+      const reds = players.filter(p => p.info.team === 0).length;
+      const bots = players.filter(p => p.bot);
+      if (players.length > want && bots.length) {
+        const big = reds > players.length - reds ? 0 : 1;
+        const out = bots.reverse().find(p => p.info.team === big) ?? bots[0];
+        this.peers.delete(out.conn);
+        this.ctf.leave(out.info.id);
+        this.freed.add(out.info.id);
+      } else if (players.length < want) {
+        // What the room sends a bot is of no use: it reads the room itself.
+        const conn: Conn = { send: () => undefined };
+        this.peers.set(conn, null);
+        // The first name no bot here bears.
+        const names = players.map(p => p.info.name);
+        const n = BOT_NAMES.findIndex(b => !names.includes(`${b} (bot)`));
+        const name = n < 0 ? 'Bot' : `${BOT_NAMES[n]} (bot)`;
+        this.join(conn, name, { role: BOT_ROLES[Math.max(n, 0) % BOT_ROLES.length] }, true);
+      } else {
+        return;
+      }
+    }
+  },
+};

@@ -1,0 +1,205 @@
+import {
+  DOWN_TICKS,
+  ACID_HP,
+  POUNCE_HP,
+  POUNCE_STUN,
+  TACKLE_COOLDOWN,
+  DASH_COOLDOWN,
+  DASH_TICKS,
+} from '../constants';
+import { kitOf } from '../kit';
+import { felled } from '../gun';
+import { forward, speedOf, stumble } from '../physics';
+import { FRAG } from '../protocol';
+import type { ServerText } from '../protocol';
+import { pouncing, reaches, tackling } from '../tackle';
+import { FALL, LIMB, MODE } from '../types';
+import type { PlayerState } from '../types';
+import type { Player } from './shared';
+import type { Room } from '../room';
+
+/** Hits, damage and the bookkeeping of a hurt player: tackles, pins, shots and the harm they deal. */
+export const harming = {
+  /**
+   * After a move of `p` at the view tick `view`: a dash or a slide that overlaps an enemy carrier
+   * tackles him. The carrier is where `p` drew him (lag compensation), so a tackle that hit on
+   * the tackler's screen counts; the carrier drops the flag and stumbles, thrown the way the
+   * tackler goes. Once per TACKLE_COOLDOWN ticks, for the first carrier hit.
+   */
+  tackle(this: Room, p: Player, view: number | undefined): void {
+    const me = p.state;
+    if (this.kit(p).xeno) {
+      if (!me.down && pouncing(me) && this.ticks - p.tackled >= TACKLE_COOLDOWN) {
+        this.pin(p, view);
+      }
+      return;
+    }
+    if (me.down || !tackling(me) || this.ticks - p.tackled < TACKLE_COOLDOWN) {
+      return;
+    }
+    const foes = this.players().filter(q => q.info.team !== p.info.team);
+    const hit = this.rewind(p.info.id, view).find(
+      seen =>
+        reaches(me, seen) &&
+        foes.some(q => q.info.id === seen.id && this.ctf.carrying(q.info.id) >= 0),
+    );
+    const foe = foes.find(q => q.info.id === hit?.id);
+    if (!foe || !this.drop(foe.info.id)) {
+      return;
+    }
+    // His way: the tackler's speed, or the way he faces when he has none.
+    const v = speedOf(me);
+    const [dx, dz] = v > 1e-3 ? [me.vx / v, me.vz / v] : forward(me.yaw);
+    stumble(foe.state, dx, dz);
+    foe.state.zap = false;
+    foe.by = p.info.id;
+    p.tackled = this.ticks;
+  },
+
+  /**
+   * A xenomorph's dash `p` meets an enemy who is up, where `p` drew him: he is pinned, POUNCE_HP
+   * of health, his flag dropped and a stumble of POUNCE_STUN thrown the way it went. The burst
+   * ends on him, and the next pin waits TACKLE_COOLDOWN: three dashes in a row are not three pins.
+   */
+  pin(this: Room, p: Player, view: number | undefined): void {
+    const me = p.state;
+    const seen = this.enemies(p, view).find(s => reaches(me, s));
+    const foe = this.players().find(q => q.info.id === seen?.id);
+    if (!foe) {
+      return;
+    }
+    const v = speedOf(me);
+    const [dx, dz] = v > 1e-3 ? [me.vx / v, me.vz / v] : forward(me.yaw);
+    me.dash = Math.min(me.dash, DASH_COOLDOWN - DASH_TICKS);
+    [me.vx, me.vz] = [me.vx * 0.2, me.vz * 0.2];
+    p.tackled = this.ticks;
+    me.hits = (me.hits + 1) & 255;
+    if (this.harm(foe, POUNCE_HP, p, FRAG.CLAW, felled(FALL.STRUCK, dx, dz))) {
+      return;
+    }
+    this.drop(foe.info.id);
+    stumble(foe.state, dx, dz, POUNCE_STUN);
+    foe.state.zap = false;
+    foe.by = p.info.id;
+  },
+
+  /** The class `p` plays on this map (kit.ts). */
+  kit(this: Room, p: Player) {
+    return kitOf(p.info.role, this.world.def);
+  },
+
+  /**
+   * An enemy's katana or fists struck the xenomorph `foe`: its acid takes ACID_HP from `by`, unless
+   * he is one too or already down.
+   */
+  acid(this: Room, foe: Player, by: Player): void {
+    if (this.kit(foe).xeno && !this.kit(by).xeno && !by.state.down) {
+      this.harm(by, ACID_HP, foe, FRAG.CLAW, felled(FALL.STRUCK, ...forward(foe.state.yaw)));
+    }
+  },
+
+  /**
+   * The enemies of `p` as `p` drew them at the view tick `view` (lag compensation), without one who
+   * lies down now or did then.
+   */
+  enemies(this: Room, p: Player, view: number | undefined): PlayerState[] {
+    const peers = this.players();
+    return this.rewind(p.info.id, view).filter(seen => {
+      const q = peers.find(r => r.info.id === seen.id);
+      return q && q.info.team !== p.info.team && !q.state.down && !seen.down;
+    });
+  },
+
+  /**
+   * `hp` of a gun's damage to `foe` from `by`: as his class deals it (Kit.damage, a ninja's half), the
+   * half points kept on `foe` toward the next, the hit going (dx, dz). True when he went down; `how`
+   * is the FRAG then. A ball sent back (`back`) hurts in full whoever sent it.
+   */
+  shot(
+    this: Room,
+    foe: Player,
+    hp: number,
+    by: Player | undefined,
+    dx: number,
+    dz: number,
+    how: number = FRAG.GUN,
+    back = false,
+  ): boolean {
+    const bank = (foe.halves ?? 0) + hp * 2 * (by && !back ? this.kit(by).damage : 1);
+    foe.halves = bank % 2;
+    return bank >= 2 && this.harm(foe, Math.floor(bank / 2), by, how, felled(FALL.SHOT, dx, dz));
+  },
+
+  /**
+   * `hp` of damage to `foe`, his armour taking it first (Infinity goes through it); the last one
+   * puts him down: he lies where he fell, without the gun, the katana or armour, a flag he carries
+   * drops with the lock, and `lost` is NONE (a cut sets it after). True when he went down: an enemy
+   * `by` scores a frag made `how` (FRAG), told to everyone. `fell` is how he falls (felled()).
+   */
+  harm(
+    this: Room,
+    foe: Player,
+    hp: number,
+    by?: Player,
+    how: number = FRAG.GUN,
+    fell = 0,
+  ): boolean {
+    // A double damage running doubles whatever its holder deals to another.
+    hp *= by && by !== foe && by.state.fury ? 2 : 1;
+    const armor = foe.state.armor ?? 0;
+    foe.state.armor = Math.max(0, armor - hp);
+    if ((foe.state.hp -= Math.max(0, hp - armor)) > 0) {
+      return false;
+    }
+    [foe.graze, foe.bruise, foe.blows, foe.halves] = [0, 0, 0, 0];
+    // Out of his seat, in the air with the rover's speed (his own since the last seat()).
+    if (foe.state.mode === MODE.RIDE) {
+      this.unseat(foe);
+    }
+    Object.assign(foe.state, {
+      hp: 0,
+      armor: 0,
+      fury: 0,
+      down: DOWN_TICKS,
+      ammo: -1,
+      cool: 0,
+      charge: 0,
+      mag: 0,
+      cap: 0,
+      reload: 0,
+      blade: false,
+      wield: false,
+      fists: false,
+      side: -1,
+      sideMag: 0,
+      sided: false,
+      swing: 0,
+      lost: LIMB.NONE,
+      fell,
+      rail: -1,
+      railed: false,
+      rifle: -1,
+      clip: 0,
+      rifled: false,
+      nades: 0,
+      lob: 0,
+      zapping: false,
+      slow: 0,
+      daze: 0,
+    });
+    this.ctf.drop(foe.state);
+    const n = by && by.info.team !== foe.info.team ? this.ctf.frag(by.info.id) : 0;
+    if (by && n) {
+      const msg = JSON.stringify({
+        t: 'frag',
+        by: by.info.id,
+        who: foe.info.id,
+        how,
+        n,
+        ...(this.ctf.frags === 1 && { first: true as const }),
+      } satisfies ServerText);
+      this.players().forEach(p => p.conn.send(msg));
+    }
+    return true;
+  },
+};

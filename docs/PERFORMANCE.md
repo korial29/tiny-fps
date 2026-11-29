@@ -390,7 +390,7 @@ cells in place of 27 saved only 0.4 ms: the rest was the loop's weight on the wh
 ## Rules for every change
 
 1. **Count the vertices of what you add, at every level.** A runner is drawn at lod 3 within 4 m
-   (`CLOSE`), lod 1 within 10 m (`NEAR`), lod 0 beyond (`render/constants.ts`, drawn by `render.ts`); most runners in a match are
+   (`CLOSE`), lod 1 within 10 m (`NEAR`), lod 0 beyond (`render/constants.ts`, drawn by `render/fill.ts`); most runners in a match are
    lod 0. Any new piece on a runner takes the level (or a `far` flag) and its far version has about
    a quarter of the vertices or fewer. Say the counts in the PR. A test pins the far ninja under
    12 000 vertices (`soldier.test.ts`); keep it passing, lower it when you can.
@@ -430,7 +430,7 @@ cells in place of 27 saved only 0.4 ms: the rest was the loop's weight on the wh
    `Verts` (a mesh built once with `skin()`, say), V8 falls back to a generic path for good: the
    match frame went from 9.3 to 65 ms in Chrome after it happened once. That holds for what is built
    once too: `mesh()` and `skinOf()` build into a `Verts` of their own for that reason. The upload copies into one `Float32Array` kept from frame to frame (`floats`
-   in `render.ts`); do not allocate one per frame or per object.
+   in `render/buffers.ts`); do not allocate one per frame or per object.
 10. **A pure speed-up changes no pixel.** Prove it: draw the same runners and body before and after
     and compare every float (the method is below). A level of detail is a visual change: show it
     from the distance it is used at, magnified, before and after.

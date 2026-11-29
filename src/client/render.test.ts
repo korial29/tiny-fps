@@ -844,7 +844,15 @@ describe('what a pixel pays for', () => {
   it('sets every scene uniform through uni(), which every program gets', () => {
     // Set straight on the GL, a uniform would reach only the program in use: the map's and the
     // bodies' would draw with different values, and nothing would tell.
-    const src = readFileSync(new URL('./render.ts', import.meta.url), 'utf8');
+    const src = [
+      'render.ts',
+      'render/gpu.ts',
+      'render/ground.ts',
+      'render/fill.ts',
+      'render/blend.ts',
+    ]
+      .map(f => readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'))
+      .join('\n');
     expect(src.match(/gl\.uniform\w*\(\s*(u|v\.u)\b/g)).toBeNull();
     expect(src.match(/uni\('uniform/g)!.length).toBeGreaterThan(50);
   });

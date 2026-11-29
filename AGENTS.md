@@ -65,7 +65,7 @@ new code small and in folders.
   judging a bot change. See [weapons](docs/WEAPON.md) for combat and
   [Hunter](docs/HUNTER.md) for that class.
 - **Client.** `src/client/index.ts` owns the entry point, `hud.ts` the HUD and
-  menus, and `render.ts` the WebGL renderer (its shaders, camera maths, world data and shots live in `src/client/render/`). See [characters](docs/CHARACTERS.md)
+  menus, and `render.ts` the WebGL renderer (its shaders, camera maths, world data, shots, programs, buffers, targets, ground draws, frame vertices and portraits live in `src/client/render/`). See [characters](docs/CHARACTERS.md)
   and [graphics](docs/GRAPHICS.md) for their specific work, and
   [design tools](docs/CHARACTERS.md#design-tools) for the turntable page and
   Blender, which sketches shapes but never ships them. Before modelling a

@@ -1,0 +1,134 @@
+import type { World } from '../../shared/world';
+import { DEPTH_UNIFORMS, UNIFORMS, VERT, fragOf, moonly } from './shader';
+import type { Setter, Variant } from './shader';
+import type { Decor } from './scene';
+import { linkProgram } from './program';
+
+/** The scene's programs and the uniforms they share, set once and given to each as it is used. */
+export interface Programs {
+  /** The scene's programs (fragOf()): the map and the sky, the bodies, the moon's globe. */
+  land: Variant;
+  /** The land's program with the palms' and the undergrowth's dither (FRAG's FADE): only their draws pay for its discard. */
+  faded: Variant | undefined;
+  bodies: Variant;
+  globed: Variant | undefined;
+  /** The shadow maps' program: depth only. */
+  shade: Variant;
+  /** Forgets the scene program in use and draws with the land's: after what left another bound. */
+  fresh: () => void;
+  link: (vert: string, frag: string, names: string[]) => ReturnType<typeof linkProgram>;
+  /** Makes the programs again: on creation, and on a restored context. */
+  build: () => void;
+  /** The twin of `v` with the vision's code, linked the first time it is asked for. */
+  sightOf: (v: Variant) => Variant;
+  /** Switches to the programs of a vision frame (or back): the one in use is swapped at once. */
+  see: (on: boolean) => void;
+  /** Sets a scene uniform: in the program in use now, and in each other one when it is next used. */
+  uni: (f: Setter, n: string, ...a: unknown[]) => void;
+  /** Draws with `v` from now on, given what the uniforms were set to meanwhile. */
+  use: (plain: Variant) => void;
+  /**
+   * The colour pass of what moves: smoke (layer -3) and hair are see-through, their alpha covers that
+   * share of the samples. Not the map's: on with nothing to cover, it kept the GPU from skipping the
+   * hidden pixels (an M2's hidden surface removal), 1.5 to 2.8 ms of a frame.
+   */
+  moving: () => void;
+  still: () => void;
+}
+
+export const createPrograms = (gl: WebGL2RenderingContext, world: World, d: Decor): Programs => {
+  /** The scene program in use, the values given to the scene's uniforms by name (setter, arguments). */
+  let live: Variant | undefined;
+  /**
+   * A frame in a xenomorph's or the Hunter's vision: the map and the runners are drawn with the
+   * programs that have its code (VISION), made the first time, and the rest of the time with the
+   * ones that do not.
+   */
+  let vision = false;
+  const sighted = new Map<Variant, Variant>();
+  const given = new Map<string, [Setter, unknown[]]>();
+  const link = (vert: string, frag: string, names: string[]) => linkProgram(gl, vert, frag, names);
+  /** Makes a scene program of `kind` for this map. */
+  const make = (kind: string, names = UNIFORMS, sight = false): Variant => {
+    // Instances only where the map has them (INSTANCES), its own code for them spliced in.
+    const has = (src: string) => (d.instances ? src.replace('\n', '\n#define INSTANCES\n') : src);
+    const vert = has(VERT.replace('//INSTANCE', d.instanced ?? ''));
+    const frag = fragOf(world.def, kind, d.rock, sight, d.glaze, d.forest, d.fade);
+    const [p, l] = link(vert, has(frag), names);
+    return { p, u: l, sent: new Map(), kind };
+  };
+  /** One uniform into its place in `v`, unless `v` already has these arguments. */
+  const send = (v: Variant, n: string, f: Setter, a: unknown[]) => {
+    if (v.sent.get(n) !== a && v.u[n]) {
+      (gl[f] as (...x: unknown[]) => void)(v.u[n], ...a);
+    }
+    v.sent.set(n, a);
+  };
+  /** The twin of `v` with the vision's code, linked the first time it is asked for. */
+  const sightOf = (v: Variant) => {
+    let w = sighted.get(v);
+    if (!w) {
+      w = { ...make(v.kind, UNIFORMS, true), base: v };
+      sighted.set(v, w);
+      // link() left the new program in use: back to the one the draws go on with.
+      gl.useProgram(live?.p ?? null);
+    }
+    return w;
+  };
+  /** Draws with `v` from now on, given what the uniforms were set to meanwhile. */
+  const use = (plain: Variant) => {
+    const v = vision && plain.kind != 'DEPTH' && plain.kind != 'ORB' ? sightOf(plain) : plain;
+    if (v != live) {
+      gl.useProgram(v.p);
+      live = v;
+      given.forEach(([f, a], n) => send(v, n, f, a));
+    }
+  };
+  const P = {
+    link,
+    sightOf,
+    use,
+    build: () => {
+      sighted.forEach(v => gl.deleteProgram(v.p));
+      sighted.clear();
+      vision = false;
+      const variant = (kind: string, names = UNIFORMS) => make(kind, names);
+      [P.land, P.bodies, P.globed, P.shade] = [
+        variant('LAND'),
+        variant('FLESH'),
+        moonly(world.def) ? variant('ORB') : undefined,
+        // The vertex shader's uniforms alone: the depth's fragment shader reads none.
+        variant('DEPTH', DEPTH_UNIFORMS),
+      ];
+      P.faded = d.instances ? variant('LAND\n#define FADE') : undefined;
+      live = undefined;
+    },
+    fresh: () => {
+      live = undefined;
+      use(P.land);
+    },
+    see: (on: boolean) => {
+      if (on != vision) {
+        vision = on;
+        if (live) {
+          const plain = live.base ?? live;
+          live = undefined;
+          use(plain);
+        }
+      }
+    },
+    uni: (f: Setter, n: string, ...a: unknown[]) => {
+      given.set(n, [f, a]);
+      send(live!, n, f, a);
+    },
+    moving: () => {
+      use(P.bodies);
+      gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    },
+    still: () => {
+      gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+      use(P.land);
+    },
+  } as Programs;
+  return P;
+};

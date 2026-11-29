@@ -1,0 +1,150 @@
+import { FOV_DEG } from './constants';
+import { MODE } from '../../shared/types';
+import { ROLE } from '../../shared/kit';
+import type { Choice, PlayerState } from '../../shared/types';
+import type { Effects } from '../effects';
+import type { Vec3 } from '../mesh';
+import { GRIN, HUNTER_GEAR, createRunner, warmHunter } from '../soldier';
+import type { Runner } from '../soldier';
+import type { Offscreen } from './targets';
+import type { Session } from './state';
+import { PICTURE_MIN, PORTRAIT } from './shots';
+import type { Shot } from './shots';
+import type { Renderer } from './types';
+
+/** What portrait() takes from createRenderer: the canvas and its size, the session, the targets and the frame. */
+export interface PortraitEnv {
+  canvas: HTMLCanvasElement;
+  size: () => [number, number];
+  S: Session;
+  T: Offscreen;
+  sunDir: Vec3;
+  frame: Renderer['frame'];
+}
+
+export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: PortraitEnv) => {
+  /**
+   * The runner each picture last showed, its look (`key`), where he stands and when it was drawn
+   * (performance.now(), s): drawn again with the same look, the same runner moves on by the time
+   * since, so the menu's character breathes and blinks on as in a match.
+   */
+  const posed = new WeakMap<
+    HTMLCanvasElement,
+    { key: string; r: Runner; model: PlayerState; at: number }
+  >();
+  return (
+    into: HTMLCanvasElement,
+    p: PlayerState,
+    build: number,
+    color: string,
+    look?: Choice,
+    inputShot: Shot = PORTRAIT,
+  ) => {
+    const card = into.getContext('2d');
+    if (S.lost || !card || !size()[1]) {
+      return false;
+    }
+    if (look?.role === ROLE.HUNTER) {
+      warmHunter();
+    }
+    // The complete Hunter model is taller than a standard runner, so keep its mask and boots in
+    // the portrait frame together.
+    const shot =
+      look?.role === ROLE.HUNTER ? { ...inputShot, eye: 1.19, away: 4.6, turn: -0.1 } : inputShot;
+    // A runner of his own, with the player's id (his face and hair), standing still far above the map.
+    const [crowd, worn, styled] = [S.runners, S.builds, S.looks];
+    [S.runners, S.builds, S.looks] = [
+      new Map(),
+      new Map([[p.id, build]]),
+      new Map([[p.id, look ?? {}]]),
+    ];
+    // The sun on one side of him and the camera on the same one, nearer his front: no glare off the chest.
+    const face = Math.atan2(-sunDir[0], -sunDir[2]) + shot.sun;
+    const key = `${p.id} ${build} ${color} ${JSON.stringify(look ?? {})} ${JSON.stringify(shot)}`;
+    const at = performance.now() / 1000;
+    const kept = posed.get(into);
+    const again = kept?.key === key;
+    // He stands where he was first drawn: the player moving under the menu does not walk him.
+    const model: PlayerState = again
+      ? kept.model
+      : {
+          ...p,
+          ...{ y: shot.y, vx: 0, vy: 0, vz: 0, yaw: face + (shot.spin ?? 0), pitch: 0 },
+          ...{ mode: MODE.GROUND, t: 0 },
+          ...{ down: 0, stun: 0, swing: 0, ev: 0, fall: 0, held: 0 },
+          // Empty handed.
+          ...{
+            ammo: -1,
+            blade: false,
+            wield: false,
+            rail: -1,
+            rifle: -1,
+            railed: false,
+            rifled: false,
+          },
+          // The Hunter's picture shows all he can find, carried, the hands free (the fists:
+          // nothing in hand): his weapons are on him only once found (soldier.ts).
+          ...(look?.role === ROLE.HUNTER && HUNTER_GEAR),
+          ...shot.hold,
+        };
+    // At ease, the arms down: no fighter's guard. The xenomorph is never at ease: it threatens.
+    const r = again ? kept.r : createRunner(model, undefined, build, look ?? {}, true);
+    posed.set(into, { key, r, model, at });
+    if (!again) {
+      r.menace = look?.role === ROLE.XENO;
+      if (shot.grin) {
+        // Eased in at once: a moment of the face's time, under its first blink's half second.
+        r.grin = GRIN;
+        r.dt = 0.35;
+      }
+    }
+    S.runners.set(p.id, r);
+    const [a, d] = [face + shot.turn, shot.away];
+    const eye: Vec3 = [
+      model.x - Math.sin(a) * d + Math.cos(a) * shot.side,
+      shot.y + shot.eye,
+      model.z - Math.cos(a) * d - Math.sin(a) * shot.side,
+    ];
+    const lens = { fov: shot.fov - FOV_DEG, roll: 0, lines: 0 } as Effects;
+    // A picture, not the view: never through the xenomorph's eyes.
+    const shoot = () => {
+      const saw = S.seeing;
+      S.seeing = false;
+      draw(eye, a + Math.PI, 0, [model], new Map([[p.id, color]]), lens, []);
+      S.seeing = saw;
+    };
+    // Drawn at the card's size (a small one, as a haircut's, at PICTURE_MIN pixels high), within
+    // the screen: its targets and the screen's bottom left corner, which the next frame paints over.
+    // The loading screen draws pictures before any frame has sized the canvas.
+    const [sw, sh] = size();
+    if (canvas.width != sw || canvas.height != sh) {
+      canvas.width = sw;
+      canvas.height = sh;
+    }
+    const fit = Math.min(
+      Math.max(1, PICTURE_MIN / into.height),
+      canvas.width / into.width,
+      canvas.height / into.height,
+    );
+    const [pw, ph] = [Math.floor(into.width * fit), Math.floor(into.height * fit)];
+    const sized = `${pw}x${ph}`;
+    const frame = T.swap(T.asides.get(sized));
+    S.poseAt = [pw, ph];
+    // A new runner twice: the first frame makes him, the second draws him settled. One drawn again
+    // once, moved on by the time since (a tenth of a second at most). High as he is, no orbit.
+    S.posing = true;
+    S.poseDt = again ? Math.min(0.1, Math.max(0, at - kept.at)) : 0;
+    shoot();
+    if (!again) {
+      shoot();
+    }
+    S.posing = false;
+    S.poseDt = 0;
+    S.poseAt = undefined;
+    T.asides.set(sized, T.swap(frame));
+    [S.runners, S.builds, S.looks] = [crowd, worn, styled];
+    // GL counts rows from the bottom, the 2D canvas from the top.
+    card.drawImage(canvas, 0, canvas.height - ph, pw, ph, 0, 0, into.width, into.height);
+    return true;
+  };
+};

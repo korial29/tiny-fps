@@ -1,0 +1,148 @@
+import type { World } from '../../shared/world';
+import { SAMPLES } from './constants';
+import { POST_FRAG, POST_VERT, moonly } from './shader';
+import { linkProgram } from './program';
+import type { Target, Targets } from './types';
+
+/** The offscreen targets the scene draws into, and the post program that turns them into the picture. */
+export interface Offscreen extends Targets {
+  /**
+   * A picture's own targets (portrait()), one set for each size of picture: built at its card's
+   * size, it costs a sixth of the screen's pixels. Swapped in for the frame's while it draws.
+   */
+  asides: Map<string, Targets>;
+  /** Sets up the formats, the post program and forgets the targets: on creation, and on a restored context. */
+  reset: () => void;
+  /** (Re)builds the offscreen targets for a w x h frame. */
+  build: (w: number, h: number) => void;
+  /** Puts the targets `to` in place of the frame's, and returns the frame's: a new set has none built. */
+  swap: (to?: Targets) => Targets;
+  /** Resolves the scene, blooms it and draws the picture on the canvas. */
+  resolve: (w: number, h: number, lines: number, under: number) => void;
+}
+
+export const createOffscreen = (gl: WebGL2RenderingContext, world: World): Offscreen => {
+  let post: WebGLProgram;
+  let pu: Record<string, WebGLUniformLocation> = {};
+  /** The format of the scene's targets, and of the small ones: the globe's, whose alpha is read, and the bloom's blurs. */
+  let fmt: number;
+  let wide: number;
+  /** A w x h texture with a framebuffer to draw into it, in `format` (the scene's by default). */
+  const target = (w: number, h: number, format = fmt): Target => {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, format, w, h);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const f = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    T.owned.push(
+      () => gl.deleteTexture(t),
+      () => gl.deleteFramebuffer(f),
+    );
+    return { t, f, w, h };
+  };
+
+  /**
+   * One pass of the post program: mode z and tap step (x, y), reading the sources on units 0 up and
+   * drawing into `to` (the canvas when undefined).
+   */
+  const pass = (to: Target | undefined, z: number, x: number, y: number, ...from: Target[]) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, to?.f ?? null);
+    gl.viewport(0, 0, to?.w ?? T.made[0], to?.h ?? T.made[1]);
+    from.forEach((src, i) => {
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, src.t);
+    });
+    gl.uniform4f(pu.Y, x, y, z, performance.now() % 1e4);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
+  const T = {
+    made: [0, 0],
+    /** Deletes what build() made. */
+    owned: [],
+    asides: new Map<string, Targets>(),
+    reset: () => {
+      // Without it the scene can only be 8-bit: lights above 1 clip instead of reaching the post pass.
+      // Three floats of 11, 11 and 10 bits, no alpha: half the bytes of RGBA16F for each of the 4
+      // samples a pixel the scene writes, resolves and blurs. Nothing reads the scene's alpha back.
+      const linear = !!gl.getExtension('EXT_color_buffer_float');
+      fmt = linear ? gl.R11F_G11F_B10F : gl.RGBA8;
+      wide = linear ? gl.RGBA16F : gl.RGBA8;
+      T.owned.length = 0;
+      T.made = [0, 0];
+      T.asides.clear();
+      [post, pu] = linkProgram(gl, POST_VERT, POST_FRAG, ['S', 'Y', 'L', 'Dp']);
+      gl.uniform1iv(pu.S, [0, 1, 2, 3]);
+    },
+    build: (w: number, h: number) => {
+      T.owned.splice(0).forEach(free => free());
+      T.made = [w, h];
+      T.hdr = target(w, h);
+      // The globe keeps its alpha: the crater fades into it by that share (Og in FRAG).
+      T.orb = !moonly(world.def) ? undefined : target((w + 1) >> 1, (h + 1) >> 1, wide);
+      // The blurs keep 16-bit floats: at 11 and 10 bits their sums moved the halos by up to 15 levels.
+      T.bloom = [1, 2, 3].map(i =>
+        [0, 1].map(() => target(w >> i || 1, h >> i || 1, wide)),
+      ) as Targets['bloom'];
+      const rb = (format: number) => {
+        const r = gl.createRenderbuffer();
+        gl.bindRenderbuffer(gl.RENDERBUFFER, r);
+        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, SAMPLES, format, w, h);
+        T.owned.push(() => gl.deleteRenderbuffer(r));
+        return r;
+      };
+      gl.bindFramebuffer(gl.FRAMEBUFFER, (T.msaa = gl.createFramebuffer()));
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb(fmt));
+      gl.framebufferRenderbuffer(
+        gl.FRAMEBUFFER,
+        gl.DEPTH_ATTACHMENT,
+        gl.RENDERBUFFER,
+        rb(gl.DEPTH_COMPONENT24),
+      );
+      T.owned.push(() => gl.deleteFramebuffer(T.msaa));
+    },
+    swap: (to?: Targets): Targets => {
+      const { made, hdr, orb, bloom, msaa, owned } = T;
+      const was = { made, hdr, orb, bloom, msaa, owned };
+      ({
+        made: T.made,
+        hdr: T.hdr,
+        orb: T.orb,
+        bloom: T.bloom,
+        msaa: T.msaa,
+        owned: T.owned,
+      } = to ?? { ...was, made: [0, 0], owned: [] });
+      return was;
+    },
+    resolve: (w: number, h: number, lines: number, under: number) => {
+      const { hdr, bloom, msaa } = T;
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msaa);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, hdr.f);
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.useProgram(post);
+      // The bright parts at half size, then each level blurred along x into its scratch and back
+      // along y; the next level reads the last one, so each is blurrier and half the size.
+      pass(bloom[0][0], 0, 1 / w, 1 / h, hdr);
+      bloom.forEach(([a, b], i) => {
+        pass(b, 1, 1 / b.w, 0, bloom[i && i - 1][0]);
+        pass(a, 1, 0, 1 / a.h, b);
+      });
+      gl.uniform1f(pu.L, lines);
+      // Under the sea's surface: tinted and a little blurred (the step between pixels is Y.xy).
+      gl.uniform1f(pu.Dp, under);
+      pass(undefined, 2, 1 / w, 1 / h, hdr, ...bloom.map(l => l[0]));
+      // Units 1 to 3 hold the blurs, which the next frame draws into.
+      for (let i = 3; i > 0; i--) {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, null);
+      }
+      gl.activeTexture(gl.TEXTURE0);
+    },
+  } as unknown as Offscreen;
+  return T;
+};

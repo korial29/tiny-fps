@@ -1,0 +1,109 @@
+import { STRIDE } from '../mesh';
+import { data, filled, stored, used } from '../store';
+import type { Verts } from '../verts';
+import { TAIL, TEXELS } from './constants';
+
+/** The frame's buffer and the store's, the vertex arrays that read them, and what each frame sends. */
+export interface Buffers {
+  /** The vertex arrays of the frame's buffer and of the store's, the two buffers, and the store's floats sent and room. */
+  main: WebGLVertexArrayObject;
+  kept: WebGLVertexArrayObject;
+  frameBuf: WebGLBuffer;
+  none: WebGLVertexArrayObject;
+  /** Makes the buffers and arrays again: on creation, and on a restored context. */
+  setup: (trees?: { setup: (layout: () => void) => void }) => void;
+  /** Sends the frame's vertices `v`, the pieces and the data made since the last frame. */
+  upload: (v: Verts) => void;
+}
+
+export const createBuffers = (gl: WebGL2RenderingContext, ground: number[]): Buffers => {
+  const tail = ground.length * 4;
+  /** The buffer's size in bytes, and the frame's vertices as the GPU takes them: both kept from frame to frame. */
+  let cap = tail + TAIL;
+  let floats = new Float32Array(0);
+  /** The store's floats sent and room, its data texture (store.ts, unit 4), its rows, and the floats of `data` it holds. */
+  let [sent, roomy, rows, read] = [0, 0, 0, 0];
+  let [held, flesh] = [{} as WebGLBuffer, {} as WebGLTexture];
+  /** (Re)allocates the buffer at cap bytes and puts the level back at its head. */
+  const alloc = () => {
+    gl.bufferData(gl.ARRAY_BUFFER, cap, gl.DYNAMIC_DRAW);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(ground));
+  };
+  const B = {
+    // Zeros before setup(), as the closures' lets were.
+    ...({ main: {}, kept: {}, frameBuf: {}, none: {} } as Buffers),
+    setup: trees => {
+      // The store's data, read by texel: sent again whole on a new context.
+      gl.activeTexture(gl.TEXTURE4);
+      gl.bindTexture(gl.TEXTURE_2D, (flesh = gl.createTexture()));
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.activeTexture(gl.TEXTURE0);
+      [rows, read] = [0, 0];
+      B.none = gl.createVertexArray();
+      const layout = () =>
+        [3, 3, 4].reduce((at, size, i) => {
+          gl.enableVertexAttribArray(i);
+          gl.vertexAttribPointer(i, size, gl.FLOAT, false, STRIDE * 4, at * 4);
+          return at + size;
+        }, 0);
+      // The store's pieces: sent again whole on a new context.
+      gl.bindVertexArray((B.kept = gl.createVertexArray()));
+      gl.bindBuffer(gl.ARRAY_BUFFER, (held = gl.createBuffer()));
+      layout();
+      [sent, roomy] = [0, 0];
+      // The palms' variants for good, and the buffer of their instances.
+      trees?.setup(layout);
+      gl.bindVertexArray((B.main = gl.createVertexArray()));
+      gl.bindBuffer(gl.ARRAY_BUFFER, (B.frameBuf = gl.createBuffer()));
+      alloc();
+      layout();
+    },
+    upload: v => {
+      if (tail + v.length * 4 > cap) {
+        cap = tail + v.length * 8;
+        alloc();
+      }
+      // Into the same floats every frame: a new array of some two million a frame was a pause of its own.
+      if (floats.length < v.length) {
+        floats = new Float32Array(v.length * 2);
+      }
+      floats.set(v.a.subarray(0, v.length));
+      gl.bufferSubData(gl.ARRAY_BUFFER, tail, floats.subarray(0, v.length));
+      // The pieces made since the last frame, to the store's buffer (all of it when it has grown).
+      if (sent < filled) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, held);
+        if (roomy == stored.length) {
+          gl.bufferSubData(gl.ARRAY_BUFFER, sent * 4, stored.subarray(sent, filled));
+        } else {
+          gl.bufferData(gl.ARRAY_BUFFER, stored, gl.STATIC_DRAW);
+          roomy = stored.length;
+        }
+        sent = filled;
+        gl.bindBuffer(gl.ARRAY_BUFFER, B.frameBuf);
+      }
+      // The data made since the last frame, by whole rows of 2048 texels (all of it when it has grown).
+      if (read < used) {
+        const row = TEXELS * 4;
+        const need = Math.ceil(used / row);
+        gl.activeTexture(gl.TEXTURE4);
+        gl.bindTexture(gl.TEXTURE_2D, flesh);
+        if (need > rows) {
+          // Room to grow, within the 2048 rows every WebGL2 allows (every skin and armour is some 1000).
+          rows = Math.max(need, Math.min(need * 2, 2048));
+          const all = new Float32Array(rows * row);
+          all.set(data.subarray(0, used));
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, TEXELS, rows, 0, gl.RGBA, gl.FLOAT, all);
+        } else {
+          const from = Math.floor(read / row);
+          const part = new Float32Array((need - from) * row);
+          part.set(data.subarray(from * row, used));
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, from, TEXELS, need - from, gl.RGBA, gl.FLOAT, part);
+        }
+        gl.activeTexture(gl.TEXTURE0);
+        read = used;
+      }
+    },
+  } as Buffers;
+  return B;
+};

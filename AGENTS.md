@@ -157,6 +157,10 @@ in the same change and consult the user about any remaining increase.
 - When I say a change is OK, suggest I run /clear before you create the PR.
   The PR and CI steps need only the branch and its diff, not the history of
   the iterations.
+- Before you suggest /clear with work still pending, copy the follow-up prompt
+  for the next session into my clipboard with `pbcopy`, then say it is there.
+  Make it stand on its own: the branch, the worktree path and what is left to
+  do (tests to update, screenshots, release label, CI).
 - After about five visual iterations (screenshots) on the same change,
   suggest I run /compact.
 - For broad searches or exploration, delegate to a subagent so the

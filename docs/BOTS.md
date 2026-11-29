@@ -1,6 +1,6 @@
 # Bots, after Unreal Tournament 2004's
 
-The bots (`src/shared/bot.ts`, `nav.ts`, `Room.fill()`) are players the host plays itself, one
+The bots (`src/shared/bot/`, `nav.ts`, `Room.fill()`) are players the host plays itself, one
 input a tick through the same `step()` as everyone. This page says what UT2004's bots do that is
 worth taking, what tiny-fps took, and what is left.
 
@@ -35,7 +35,7 @@ Team assignments and pickup choices keep the same distance and id tie-breaks wit
 ## Fair fights (the user, 2026-11-20: they were too good)
 
 A bot gets no more than a player would: it shoots what it could see, misses as a hand on a mouse
-does, and tells a player he is under fire before it hits him. `fight()` in `bot.ts`:
+does, and tells a player he is under fire before it hits him. `fight()` in `bot/combat.ts`:
 
 - **Sight.** It notices an enemy within `VIEW` (1.1 rad) of its look, or within `HEAR` (5 m) all
   round; once it fights one it follows him round. Never one behind its back it has not met, and
@@ -58,7 +58,7 @@ team play below: Highline's accuracy 62 % to 29 %, frags 87 to 41 a match; Tranq
 
 ## Team play (the user, 2026-11-20: to make up for the aim)
 
-`squad()` in `bot.ts` hands out a role to each bot of a team every tick. The room works it out
+`squad()` in `bot/team.ts` hands out a role to each bot of a team every tick. The room works it out
 once per team, before any bot moves, and hands it in (`Sight.squad`), so all of a team's bots go
 by the same roles. The nearest bot to a job takes it, the most pressing jobs first:
 

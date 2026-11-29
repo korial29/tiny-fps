@@ -1,0 +1,110 @@
+import type { Kit } from '../kit';
+import type { Vec3 } from '../nav';
+import type { Flying } from '../plasma';
+import type { Leg } from '../routes';
+import type { Errand } from '../sortie';
+import type { FlagState, PlayerState, Rover } from '../types';
+import type { World } from '../world';
+
+/** A player as a bot sees him: the host's own state, no rewind. */
+export interface Seen {
+  id: number;
+  team: number;
+  state: PlayerState;
+  /** A bot: one the team's roles are handed out to (squad()). */
+  bot?: boolean;
+}
+
+/** What a bot knows each tick. */
+export interface Sight {
+  me: Seen;
+  others: Seen[];
+  flags: readonly FlagState[];
+  world: World;
+  /** The balls in flight, to get out of their way. */
+  balls?: readonly Flying[];
+  /** What the room asks of it at the orbital station (sortie.ts). */
+  errand?: Errand;
+  /** The free rover within its walk, or the one it drives (valet.ts). */
+  car?: Rover;
+  /** The numbers of its class (kit.ts): the marine's when absent. */
+  kit?: Kit;
+  /** Its team's roles this tick, worked out once by the room (squad()); else its own reckoning. */
+  squad?: Squad;
+  /** The health packs there now, not taken. */
+  packs?: readonly Vec3[];
+  /** The bots that shot to hit each enemy last tick, by the enemy's id (Bot.hunting): TOKENS of them hit, the others miss. */
+  hunters?: ReadonlyMap<number, readonly number[]>;
+}
+
+export type Intent = { keys: number; yaw: number; pitch: number };
+
+/** What a bot is up to, sent to a player who watches it (the room's 'bot' text). */
+export interface BotView {
+  id: number;
+  /** Why it goes where it goes: 'take flag', 'chase carrier', 'gun rack'… */
+  why: string;
+  /** Its way: the entry, the nodes it goes through, then its goal; `next` is the point it goes to now. */
+  path: Vec3[];
+  next: number;
+  /** What it does on the way: 'to entry', a leg's kind ('go', 'leap', 'slide'), 'walk', 'to goal', 'no way'. */
+  doing: string;
+  /** The enemy it fights, -1 for none. */
+  foe: number;
+  /** The KEY bits it last pressed. */
+  keys: number;
+}
+
+/**
+ * A bot's character, after UT2004's (Accuracy, ReactionTime, Jumpiness, StrafingAbility): drawn
+ * from its id, the same on every host, and scaled by the room's skill.
+ */
+export interface Persona {
+  /** Radians its aim starts off a new target. */
+  miss: number;
+  /** Ticks a new target must be in sight before its first shot. */
+  react: number;
+  /** The most its aim turns in a tick. */
+  turn: number;
+  /** Its chance a tick, while it fights, of a jump; a dash aside is one in DASHY of them. */
+  jumpy: number;
+  /** The fewest ticks it strafes one way before it may turn back. */
+  strafe: number;
+  /** Its chance of dashing out of the way of a ball coming at it. */
+  duck: number;
+  /** Shots it fires past a new target before it shoots to hit. */
+  warn: number;
+  /** Radians its aim wanders about the target, about. */
+  shake: number;
+  /** The share of a target's flight time it leads him by. */
+  lead: number;
+  /** The share of a target's change of speed it catches up with a tick. */
+  track: number;
+  /** The share of the cars within its walk that it takes on a long way (valet.ts). */
+  ride: number;
+}
+
+/** What a bot of a team does, handed out by squad(). */
+export type Role = 'chase' | 'return' | 'escort' | 'help' | 'guard' | 'attack';
+/** A team's roles by bot id, and the teammate the 'help' goes to. */
+export type Squad = { roles: Map<number, Role>; trouble?: Seen };
+
+/** A step of the pilot: its keys and yaw, whether it may look away to shoot, and whether its yaw is to the letter. */
+export interface Move {
+  keys: number;
+  yaw: number;
+  free: boolean;
+  exact: boolean;
+}
+
+/** The run of one leg, as test/routes.ts flies it. */
+export interface Flight {
+  leg: Leg;
+  /** Steps since the take-off, -1 before it; whether a wall-run came, and the step it ended. */
+  k: number;
+  ran: boolean;
+  ended: number;
+  /** Where a slide's run-in ended. */
+  x0?: number;
+  z0?: number;
+}

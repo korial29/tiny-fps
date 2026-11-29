@@ -1,0 +1,90 @@
+import { TICK_HZ } from '../constants';
+import { KEY } from '../types';
+
+export const { FORWARD, BACK, LEFT, RIGHT, JUMP, SPRINT, DASH, CROUCH, FIRE, BLADE, SPECIAL } = KEY;
+
+/** How far a bot shoots, metres, and how far it sees an enemy to fight. */
+export const RANGE = 35;
+/** Radians off the target a bot still shoots. */
+export const CONE = 0.06;
+/** Half the angle a bot sees ahead of its look, radians, and metres all round it hears an enemy. */
+export const VIEW = 1.1;
+export const HEAR = 5;
+/** Ticks a bot remembers an enemy it fought: met again within them, he gets no warning shot. */
+export const MEMORY = 180;
+/** Bots that shoot to hit the same enemy at once; the others shoot past him. */
+export const TOKENS = 2;
+/** Metres a second across a bot's view (its own speed with the target's) that double its aim's wander. */
+export const CROSS = 6;
+/** Metres a shot that is meant to miss passes beside the body. */
+export const PAST = 1.6;
+/** The skill of a room's bots when its rules give none: 0 (novice) to 7 (godlike), as in UT2004. */
+export const SKILL = 4;
+
+/** One jump in DASHY that a fighting bot makes is a dash aside instead; metres it wants open for it. */
+export const DASHY = 2;
+export const ASIDE = 3;
+/** Seconds ahead a bot looks for a ball coming at it, and how close it must pass, metres, to dash. */
+export const WARN = 0.5;
+export const CLOSE = 1.3;
+/** Ticks without a metre of progress before a point close by counts as reached, and before a new way. */
+export const STUCK_JUMP = 45;
+export const STUCK_PLAN = 180;
+/**
+ * Ticks a straight run to a goal is kept before a way is looked for again, and the metres the goal
+ * may move before a new way: DRIFT, or that share of the way to it when it is farther.
+ */
+export const REPLAN = 120;
+export const DRIFT = 4;
+export const SHARE = 0.25;
+/** Metres over the floor under a player in the air past which he is over a gap, not jumping on a roof. */
+export const HOVER = 4;
+/** How long a carrier waits at home for the team to break a flag exchange before joining the chase. */
+export const FLAG_WAIT = 20 * TICK_HZ;
+/** Metres from the enemy carrier a bot dashes into him: the tackle. */
+export const TACKLE = 4;
+/** Metres a bot without a gun goes out of its way to the rack. */
+export const ARM = 30;
+/** Metres off a bot that takes no gun goes for an enemy in sight, and the most he may be above or below. */
+export const HUNT = 15;
+export const HUNT_Y = 2;
+/**
+ * Metres ahead a walking bot looks for a wall or a drop, the seconds of its speed it looks for the
+ * floor further on (it does not stop at once), and the share of the drop that hurts it will walk into.
+ */
+export const AHEAD = 1.5;
+export const BRAKE = 0.3;
+export const SAFE = 0.8;
+/** The turns off its way a walking bot tries round a wall or a drop, radians, nearest first: back a little, last. */
+export const DETOURS = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2];
+/** The highest box a bot jumps onto on its way, metres (a standing jump lands on 1.7 m), and the floor it wants behind its edge. */
+export const HOP = 1.6;
+export const HOP_DEPTH = 2.5;
+/** The most a walking bot turns in a tick (12 rad/s), and the turn past which it stops sprinting to strafe. */
+export const WALK_TURN = 0.2;
+export const SWING = 0.6;
+/** Metres of open floor a bot wants ahead to dash, the least way left to bother, and ticks between two of its dashes. */
+export const DASH_RUN = 7;
+/** Metres more a dash on a route's run wants before the run's end: its speed takes that to fall back. */
+export const LEG_ROOM = 6;
+/** Metres of floor a dash wants each side of its run. */
+export const WIDE = 1.2;
+export const DASH_FAR = 8;
+export const DASH_GAP = 120;
+/** Metres of floor a bot wants on the side it strafes to. */
+export const SIDE = 1.5;
+/** Health a player is in trouble at or under, and metres off him an enemy makes it trouble. */
+export const LOW = 3;
+export const NEAR = 12;
+/** Metres a bot goes out of its way to a health pack when it is in trouble, or to help a teammate. */
+export const MEND = 30;
+export const HELP = 40;
+
+/** Metres round its flag a guard walks, the points of its round, and the ticks it stands at one. */
+export const ROUND = 5;
+export const POSTS = 8;
+export const PAUSE = 90;
+
+/** Metres off its flag the ways in are watched from, and radians a guard's look sweeps either side. */
+export const ENTRY = 12;
+export const SWEEP = 0.35;

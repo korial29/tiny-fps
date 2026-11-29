@@ -1,0 +1,280 @@
+import { STEP_H } from '../constants';
+import { touches } from '../ctf';
+import { ashore, navOf, path } from '../nav';
+import type { Vec3 } from '../nav';
+import { eyeHeight, floorAt, norm } from '../physics';
+import { FLAG, MODE } from '../types';
+import type { FlagState, PlayerState } from '../types';
+import { driver } from '../valet';
+import { hidden } from '../world';
+import type { World } from '../world';
+import { BotCombat } from './combat';
+import { ARM, FLAG_WAIT, HOVER, HUNT, HUNT_Y, LOW, MEND, PAUSE, REPLAN, SWEEP } from './constants';
+import { at, flat } from './geometry';
+import { round, squad } from './team';
+import type { Intent, Sight } from './types';
+
+export class BotGoal extends BotCombat {
+  /** Where it wants to be. */
+  protected goalOf(s: Sight): Vec3 {
+    const { me, others, flags, world } = s;
+    const p = me.state;
+    const { team } = me;
+    const home = world.def.teams[team];
+    const [mine, theirs] = [flags[team], flags[1 - team]];
+    // A player is chased where he stands, or will stand: on the floor under him when he is in the
+    // air, unless that is the void of a gap he is jumping.
+    const holder = (f: FlagState): Vec3 | undefined => {
+      const h = others.find(o => o.id === f.by && !o.state.down)?.state;
+      const y = h && floorAt(world, h.x, h.z, h.y + STEP_H);
+      return h && [h.x, y! > h.y - HOVER ? y! : h.y, h.z];
+    };
+    if (theirs.state === FLAG.CARRIED && theirs.by === me.id) {
+      if (mine.state === FLAG.CARRIED) {
+        if (touches(p, home.base)) {
+          this.flagWait ||= this.ticks;
+        }
+        if (this.flagWait && this.ticks - this.flagWait >= FLAG_WAIT) {
+          const enemy = holder(mine);
+          if (enemy) {
+            this.why = 'chase carrier';
+            return enemy;
+          }
+        }
+      } else {
+        this.flagWait = 0;
+      }
+      this.why = 'flag home';
+      return home.base;
+    }
+    this.flagWait = 0;
+    const { roles, trouble } =
+      s.squad ?? squad(team, [{ ...me, bot: true }, ...others], flags, world);
+    const role = roles.get(me.id);
+    const enemy = role === 'chase' ? holder(mine) : undefined;
+    if (enemy) {
+      this.why = 'chase carrier';
+      return enemy;
+    }
+    if (role === 'return') {
+      this.why = 'return flag';
+      return [mine.x, mine.y, mine.z];
+    }
+    if (this.sortie.board) {
+      this.why = 'station';
+      return this.sortie.board;
+    }
+    const gear = s.kit?.gear ?? true;
+    // Claws reach no farther than an arm: it runs at the enemy it sees close by.
+    const eye: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
+    const prey =
+      gear && !s.kit?.katana
+        ? undefined
+        : others.find(
+            o =>
+              o.team !== team &&
+              !o.state.down &&
+              Math.abs(o.state.y - p.y) < HUNT_Y &&
+              flat(p.x, p.z, o.state.x, o.state.z) < HUNT &&
+              !hidden(world, eye, [o.state.x, o.state.y + 1.2, o.state.z]),
+          );
+    if (prey) {
+      this.why = 'hunt';
+      return at(prey.state);
+    }
+    // Mend after urgent flag duties have been dealt with.
+    if (p.hp <= LOW) {
+      let pack: Vec3 | undefined;
+      let nearest = MEND;
+      for (const q of s.packs ?? []) {
+        const d = flat(p.x, p.z, q[0], q[2]);
+        if (d < nearest) {
+          [pack, nearest] = [q, d];
+        }
+      }
+      if (pack) {
+        this.why = 'health';
+        return pack;
+      }
+    }
+    const h = role === 'escort' ? holder(theirs) : undefined;
+    if (h) {
+      this.why = 'escort';
+      return h;
+    }
+    if (role === 'help' && trouble) {
+      this.why = 'help';
+      return at(trouble.state);
+    }
+    if (
+      p.ammo <= 0 &&
+      (p.rail ?? 0) <= 0 &&
+      (p.rifle ?? 0) <= 0 &&
+      !p.rack &&
+      gear &&
+      !s.kit?.katana &&
+      home.rack &&
+      flat(p.x, p.z, home.rack[0], home.rack[2]) < ARM
+    ) {
+      this.why = 'gun rack';
+      return home.rack;
+    }
+    // Detour for a weapon not yet carried, without abandoning urgent flag duties. The Hunter,
+    // whose blades are all he spawns with, finds his own on the racks (the user, 2026-11-26): the
+    // harpoon on the katana's, the cannon on the rail gun's and the disc on the rifle's.
+    const own = !!s.kit?.hunter;
+    if (gear && (!s.kit?.katana || own) && role === 'attack') {
+      const choices: [Vec3 | undefined, boolean, string][] = own
+        ? [
+            [home.blade, p.ammo < 0, 'harpoon rack'],
+            [home.rail, (p.rail ?? -1) < 0, 'cannon rack'],
+            [home.rifle, (p.rifle ?? -1) < 0, 'disc rack'],
+          ]
+        : [
+            [home.rail, (p.rail ?? -1) < 0, 'rail rack'],
+            [home.rifle, (p.rifle ?? -1) < 0, 'rifle rack'],
+            [home.blade, !p.blade, 'katana rack'],
+          ];
+      const current = choices.find(
+        ([point, missing]) => missing && point && point === this.rackTarget,
+      );
+      if (current && this.goal === this.rackTarget) {
+        this.why = current[2];
+        return this.rackTarget!;
+      }
+      if (p.ground && this.ticks - this.rackChecked >= REPLAN / 4) {
+        const from = at(p);
+        this.rackTarget = undefined;
+        this.rackChecked = this.ticks;
+        let nearest = 14;
+        for (const [point, missing, why] of choices) {
+          if (!point || !missing || flat(p.x, p.z, point[0], point[2]) >= nearest) {
+            continue;
+          }
+          const steps = path(navOf(world), world, from, point);
+          if (steps.at(-1)?.to !== point) {
+            continue;
+          }
+          let length = 0;
+          let last = from;
+          for (const { to } of steps) {
+            length += Math.hypot(to[0] - last[0], to[1] - last[1], to[2] - last[2]);
+            last = to;
+          }
+          if (length < nearest) {
+            nearest = length;
+            this.rackTarget = point;
+            this.rackSteps = steps;
+            this.why = why;
+          }
+        }
+        if (this.rackTarget) {
+          return this.rackTarget;
+        }
+      }
+    }
+    if (role === 'guard') {
+      this.why = 'guard';
+      return this.patrol(world, p, home.base, world.def.teams[1 - team].base);
+    }
+    this.why = 'take flag';
+    return theirs.state === FLAG.DROPPED
+      ? [theirs.x, theirs.y, theirs.z]
+      : world.def.teams[1 - team].base;
+  }
+
+  /** The guard's point: round its flag, a stop at each point, one way or the other by its id. */
+  protected patrol(w: World, p: PlayerState, base: Vec3, from: Vec3): Vec3 {
+    if (this.base !== base) {
+      [this.base, this.posts, this.post] = [base, round(w, base, from), 0];
+    }
+    const n = this.posts.length;
+    if (!n) {
+      return base;
+    }
+    const { at, look } = this.posts[this.post];
+    if (flat(p.x, p.z, at[0], at[2]) < 1.5) {
+      // Stood at the point, it watches its way in, the look sweeping slowly across it.
+      this.gaze = norm(look + SWEEP * Math.sin(this.ticks / 50 + this.id));
+      this.stop ||= this.ticks + PAUSE + Math.floor(this.rnd() * PAUSE);
+      if (this.ticks > this.stop) {
+        this.post = (this.post + (this.id & 1 ? 1 : n - 1)) % n;
+        this.stop = 0;
+      }
+    }
+    return this.posts[this.post].at;
+  }
+
+  /**
+   * Its rides (valet.ts): to a free rover on a long way, at its wheel along its own way, out where
+   * the way turns to a leg. None when it is on foot and goes its way.
+   */
+  protected ride(s: Sight, p: PlayerState, goal: Vec3, t: number): Intent | undefined {
+    if (driver(p, s.car, this.id)) {
+      if (!this.riding) {
+        // The way it was on led to the car: a new one, to where it goes.
+        this.riding = true;
+        this.plan(s.world, p, goal);
+        this.valet.start(t);
+      }
+      const way: Vec3[] = [];
+      for (const st of this.steps.slice(this.step)) {
+        if (st.leg) {
+          break;
+        }
+        way.push(st.to);
+      }
+      const e = this.valet.drive(s.car, way.length ? way : [goal], s.world, t);
+      this.look = this.aim = e.yaw;
+      this.why = 'car';
+      return e;
+    }
+    if (this.riding) {
+      // Out of the car: a new way from where it stands.
+      [this.riding, this.goal] = [false, undefined];
+    }
+    if (
+      p.mode !== MODE.RIDE &&
+      this.why !== 'flag home' &&
+      this.foe < 0 &&
+      this.valet.wants(p, s.car, goal, t, this.persona.ride, () => this.rnd())
+    ) {
+      return s.car ? this.valet.approach(p, s.car, t) : undefined;
+    }
+    return undefined;
+  }
+
+  protected urgent(why = this.why): boolean {
+    return why === 'flag home' || why === 'chase carrier' || why === 'return flag';
+  }
+
+  protected plan(w: World, p: PlayerState, goal: Vec3): void {
+    this.goal = goal;
+    this.plannedWhy = this.why;
+    this.planned = this.ticks;
+    // The carrier and the bots on urgent flag duty go the quickest way: routes are for spreading
+    // the attack. Not a body that jumps unlike the marine the links were flown with: it keeps to
+    // the route it knows.
+    const direct = (this.urgent() && !this.steer) || this.why.endsWith(' rack');
+    const nav = navOf(w);
+    // The route it prefers, one of the world's: the bots of a team spread over them.
+    const prefer = direct ? -1 : this.id % nav.ways;
+    // A swimmer first makes for the nearest sand he can wade out on: from where he floats, the
+    // nearest floor may be a float's top he cannot climb.
+    const out = p.mode === MODE.SWIM && !this.rackSteps ? ashore(nav, w, at(p)) : undefined;
+    this.steps =
+      this.rackSteps ??
+      (out ? [{ to: out }, ...path(nav, w, out, goal, prefer)] : path(nav, w, at(p), goal, prefer));
+    this.rackSteps = undefined;
+    // A dead end of the mesh (a ledge it came down on): the way stops where it stands, so it makes
+    // straight for the goal as a body off the mesh does, off a drop that does not hurt.
+    const [x, , z] = this.steps[0].to;
+    if (this.steps.length === 1 && this.steps[0].to !== goal && flat(p.x, p.z, x, z) < 1) {
+      this.steps = [{ to: goal }];
+    }
+    this.step = 0;
+    this.flight = undefined;
+    this.best = Infinity;
+    this.better = this.ticks;
+  }
+}

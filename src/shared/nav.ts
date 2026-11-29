@@ -265,7 +265,7 @@ const lowlands = (w: World): Rect[] => {
  * a wall, cut to the edge of a box low enough to step onto (which is a floor of its own).
  */
 const floors = (w: World): Poly[] => {
-  const { brushes, floor } = w.def;
+  const { brushes, floor, fires } = w.def;
   const polys: Poly[] = [];
   const add = (q: Rect, y: number, r: boolean, self: number) => {
     const s = Math.max(q[2] - q[0], q[3] - q[1]) / 2 + KEEP;
@@ -304,6 +304,18 @@ const floors = (w: World): Poly[] => {
       }
       const k = top - hi <= STEP_H ? 0 : KEEP;
       rs = rs.flatMap(c => cut(c, [b.min[0] - k, b.min[2] - k, b.max[0] + k, b.max[2] + k]));
+    }
+    // The map's flames (WorldDef.fires): the square round each one a body's middle burns in, on
+    // a floor within its height, is no floor, so a bot goes round (the user, 2026-11-29).
+    for (const [fx, fy, fz, fr, fh] of fires ?? []) {
+      const m = fr + PLAYER_R + 0.1;
+      if (fx + m <= q[0] || fx - m >= q[2] || fz + m <= q[1] || fz - m >= q[3]) {
+        continue;
+      }
+      const g = r ? ground(w, fx, fz) : y;
+      if (g < fy + fh && g + PLAYER_H > fy) {
+        rs = rs.flatMap(c => cut(c, [fx - m, fz - m, fx + m, fz + m]));
+      }
     }
     for (const c of merge(rs)) {
       const [x, z] = [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2];

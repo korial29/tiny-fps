@@ -196,7 +196,8 @@ const LAZY = {
   // 31,232 B: the lagoon's pebbles, shells and laminaria (src/client/seabed/; the user, 2026-11-28).
   // 31,360 B: the islets behind the tail, with the armoured buggy (the user, 2026-11-28).
   // 31,488 B: the two tall islets with the power-ups on the centre line (the user, 2026-11-28).
-  landfall: 31_488,
+  // 32,000 B: soot round the hull's tears, fires on the gaps' frames (the user, 2026-11-29).
+  landfall: 32_000,
 };
 
 const imports = src => [

@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { BEACH, FIRES, FLAME, LAYOUT, ZED, walked } from './beach';
 import { FIRE_HP, FIRE_TICKS, HP_MAX, PLAYER_H, PLAYER_R } from './constants';
+import { heightAt, navOf } from './nav';
 import { LAGOON } from './routes';
 import { STILL } from './physics';
 import { encodeInput } from './protocol';
 import { Room } from './room';
 import { TEX } from './types';
 import type { Conn, PlayerState } from './types';
+import { build } from './world';
 import type { WorldDef } from './world';
 import { duo } from '../../test/teams';
 
@@ -49,22 +51,25 @@ describe('fire', () => {
     expect(stand(1.5, 1, 0, 60).hp).toBe(HP_MAX);
   });
 
-  it("keeps Landfall's flames off the ways across: only the burning engines' backs and the lagoon's legs clear", () => {
+  // The flames burn on something, as a challenge on the ways across with a way round each (the
+  // user, 2026-11-29): they stood in the air past the hull's broken ends before.
+  it("burns Landfall's flames on the sand or on a top, off the lagoon's legs", () => {
     const kind = new Map(LAYOUT.pieces.map(p => [`${p.min}|${p.max}`, p.kind]));
     const legs = LAGOON.out.concat(LAGOON.in);
     const points = legs.flatMap(l => (l.k === 'leap' ? [l.at, l.to] : [l.to]));
-    for (const [x, y, z, r, h] of BEACH.fires!) {
-      // Every top a body standing in the flames would stand on: the fallen engine's, which
-      // burns, or the lagoon engine's south corner; never the sand, a deck or the back.
-      expect(walked(x, z) + PLAYER_H <= y || walked(x, z) >= y + h).toBe(true);
-      for (const b of BEACH.brushes) {
-        const [dx, dz] = [
-          Math.max(b.min[0] - x, 0, x - b.max[0]),
-          Math.max(b.min[2] - z, 0, z - b.max[2]),
-        ];
-        if (Math.hypot(dx, dz) < r + PLAYER_R && b.max[1] < y + h && b.max[1] + PLAYER_H > y) {
-          expect(['fallen', 'engine']).toContain(kind.get(`${b.min}|${b.max}`));
-        }
+    for (const [x, y, z, r] of BEACH.fires!) {
+      const on = BEACH.brushes.find(
+        b =>
+          Math.abs(b.max[1] - y) < 0.15 &&
+          x > b.min[0] &&
+          x < b.max[0] &&
+          z > b.min[2] &&
+          z < b.max[2],
+      );
+      if (on) {
+        expect(['fallen', 'engine', 'frame']).toContain(kind.get(`${on.min}|${on.max}`));
+      } else {
+        expect(y).toBeCloseTo(walked(x, z), 3);
       }
       for (const [px, pz] of points) {
         for (const side of [pz, ZED - pz]) {
@@ -72,6 +77,29 @@ describe('fire', () => {
         }
       }
     }
+  });
+
+  it("leaves the bots no floor in Landfall's flames: they go round", () => {
+    const world = build(BEACH);
+    const { polys } = navOf(world);
+    let near = 0;
+    for (const [x, y, z, r, h] of BEACH.fires!) {
+      for (const p of polys) {
+        const [dx, dz] = [Math.max(p.q[0] - x, 0, x - p.q[2]), Math.max(p.q[1] - z, 0, z - p.q[3])];
+        const g = heightAt(
+          world,
+          p,
+          Math.min(Math.max(x, p.q[0]), p.q[2]),
+          Math.min(Math.max(z, p.q[1]), p.q[3]),
+        );
+        if (g < y + h && g + PLAYER_H > y && Math.hypot(dx, dz) < 3) {
+          near++;
+          expect(Math.hypot(dx, dz)).toBeGreaterThanOrEqual(r + PLAYER_R);
+        }
+      }
+    }
+    // Each fire has floor round it: a way past.
+    expect(near).toBeGreaterThan(2 * BEACH.fires!.length);
   });
 
   it("burns on Landfall where smoke.ts draws the flames, every column's foot", () => {

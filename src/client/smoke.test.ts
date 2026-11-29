@@ -20,34 +20,34 @@ const PER = SLICES * (2 * BANDS - 2) * 3;
 const of = (id: number, flame: number) => verts.filter(p => p[7] === id && p[9] === flame);
 
 describe('the fires', () => {
-  it('burn on each torn engine in both halves and at the hull’s four broken ends', () => {
+  it('burn on each torn engine and on the frames fallen in the gaps, in both halves', () => {
     expect(FIRES).toHaveLength(8);
     for (const [x, z] of ENGINES) {
       for (const side of [z, ZED - z]) {
         expect(FIRES.some(f => Math.hypot(f[0] - x, f[2] - side) < 5.5)).toBe(true);
       }
     }
-    const ends = HULL.sections.flat().slice(1, -1);
-    expect(
-      FIRES.filter(f => f[2] === ZED / 2)
-        .map(f => f[0])
-        .sort((a, b) => a - b)
-        .map(Math.round),
-    ).toEqual(ends.map((x, i) => Math.round(x + (i % 2 ? -0.6 : 0.6))));
+    // A broken end of each gap, west of it: on the frame fallen against it.
+    for (const x of [HULL.sections[0][1], HULL.sections[1][1]]) {
+      expect(FIRES.filter(f => f[0] > x && f[0] < x + 1.2)).toHaveLength(2);
+    }
+    // None on the centre line: the hull's ends and the heaps stand there.
+    expect(FIRES.every(f => Math.abs(f[2] - ZED / 2) > 4)).toBe(true);
   });
 
   it('are the same in both halves: each has its twin across the centre line', () => {
+    // At the same height but on the sand, which is not quite the same in both halves.
     for (const [x, y, z, ...rest] of FIRES) {
-      expect(FIRES).toContainEqual([x, y, ZED - z, ...rest]);
+      const twin = FIRES.find(f => f[0] === x && f[2] === ZED - z)!;
+      expect(twin.slice(3)).toEqual(rest);
+      expect(Math.abs(twin[1] - y)).toBeLessThan(0.2);
     }
   });
 
-  it('leave the hull’s smoke thinner and lower than the engines’', () => {
-    const [engine, end] = [FIRES[0], FIRES.at(-1)!];
-    expect(end[3]).toBeLessThan(engine[3]);
-    expect(end[5]).toBeLessThan(engine[5]);
-    // Over the heads of those who cross a gap on foot.
-    expect(end[1]).toBeGreaterThan(5);
+  it('leave the gaps’ smoke thinner and lower than the engines’', () => {
+    const [engine, gap] = [FIRES[0], FIRES.at(-1)!];
+    expect(gap[3]).toBeLessThan(engine[3]);
+    expect(gap[5]).toBeLessThan(engine[5]);
   });
 });
 
@@ -86,8 +86,10 @@ describe('plumes', () => {
       const span = (ps: number[][]) =>
         Math.max(...ps.map(p => p[0])) - Math.min(...ps.map(p => p[0]));
       const mid = (ps: number[][]) => ps.reduce((sum, p) => sum + p[0], 0) / ps.length;
-      expect(span(high)).toBeGreaterThan(span(low) * 2);
-      expect(mid(high)).toBeGreaterThan(x + 10);
+      // A short column's foot is a ball or two its whole height: it widens less over it.
+      expect(span(high)).toBeGreaterThan(span(low) * (tall > 20 ? 2 : 1.4));
+      // The breeze carries a column 0.45 m inland for each metre it rose, at its top.
+      expect(mid(high)).toBeGreaterThan(x + 0.3 * tall);
       expect(Math.abs(mid(low) - x)).toBeLessThan(2);
     });
   });

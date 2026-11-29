@@ -2,8 +2,9 @@
 // dais and props, the tarpaulins, the racks' places and the scrap on the strand.
 import type { Brush } from '../world';
 import { box, lay, mine, note, on } from './boxes';
-import { METAL, ORANGE, PAINT, RED, STEEL, WOOD, YELLOW, ZED, type Vec3 } from './constants';
-import { CAMP, ENGINES, HEARTH, HULL } from './frame';
+import { METAL, MID, ORANGE, PAINT, RED, STEEL, WOOD, YELLOW, ZED, type Vec3 } from './constants';
+import { CAMP, ENGINES, HEARTH } from './frame';
+import { FRAMES } from './wreck';
 import { walked } from './ground';
 
 /** The engine on the sand, askew: strips across x, each as long as its body is wide there. */
@@ -25,23 +26,35 @@ export const FALLEN = Array.from({ length: 6 }, (_, k) => {
 
 /**
  * Where it burns, both halves: the foot of each column of smoke (x, y, z), how high it rises, and
- * its radius at the foot and at the top (client/smoke.ts draws them). Their flames burn (FLAME), so
- * none stands on a way across (the user, 2026-11-25): on the back of the fallen engine, which
- * burns; on the south-west corner of each engine in the lagoon, clear of the jumps over its north
- * half (routes.ts LAGOON); and against each of the hull's four broken ends, thinner, 4.2 m over
- * its axis: over the heads of those on the upper deck (DECKS) and under the back.
+ * its radius at the foot and at the top (client/smoke.ts draws them). Their flames burn (FLAME).
+ * On the back of the fallen engine, which burns, and on the south-west corner of each engine in
+ * the lagoon, clear of the jumps over its north half (routes.ts LAGOON). Then a challenge on the
+ * ways across, with a way round (the user, 2026-11-29): on each frame fallen in a gap, on its
+ * far half from the heap, so the way between them stays open. The bots go round them (nav.ts cuts
+ * each one's foot out of its floors).
  */
 export const FIRES: number[][] = [
-  ...[on(FALLEN[3]), [ENGINES[1][0] - 1.5, 1.3, ENGINES[1][1] + 3.5]].flatMap(([x, y, z]) => [
-    [x, y, z, 42, 1.3, 7],
-    [x, y, ZED - z, 42, 1.3, 7],
+  ...[on(FALLEN[3]), [ENGINES[1][0] - 1.5, 1.3, ENGINES[1][1] + 3.5]].map(([x, y, z]) => [
+    x,
+    y,
+    z,
+    42,
+    1.3,
+    7,
   ]),
-  ...HULL.sections.flatMap(([x0, x1], n) =>
-    [n && x0 - 0.6, n < 2 && x1 + 0.6]
-      .filter(x => x)
-      .map(x => [+x, HULL.axis[n] + 4.2, ZED / 2, 28, 0.9, 4]),
-  ),
-];
+  // The fires that stood in the air past the hull's broken ends burn on the frames instead.
+  ...FRAMES.filter(b => b.min[2] > MID).map(b => [
+    (b.min[0] + b.max[0]) / 2,
+    b.max[1],
+    b.max[2] - 0.8,
+    28,
+    0.9,
+    4,
+  ]),
+].flatMap(([x, y, z, ...rest]) => [
+  [x, y, z, ...rest],
+  [x, y, ZED - z, ...rest],
+]);
 /** Metres the flames at a fire's foot reach out from its middle and up from it: smoke.ts stands three balls of 0.55 m within 0.6 of the foot's radius, up to 2.3 m. */
 export const FLAME = [0.55, 2.3];
 

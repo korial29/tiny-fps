@@ -969,7 +969,7 @@ describe('Landfall\u2019s ambience', () => {
     expect(Math.max(...gusts) / Math.min(...gusts)).toBeGreaterThan(3);
   });
 
-  it('crackles by each torn engine and each broken end of the hull, in both halves, not at a camp', () => {
+  it('crackles by each fire, in both halves, not at a camp', () => {
     expect(FIRES).toHaveLength(8);
     for (const [x, , z] of FIRES) {
       expect(heard(x + 2, z)[3]).toBeGreaterThan(0.8);

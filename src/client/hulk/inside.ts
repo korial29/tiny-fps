@@ -21,7 +21,7 @@ import {
   RAW,
   DOWN,
 } from './common';
-import { sheet, ARCH, SILL, ends, form, wide, stations, lines, lining, open } from './hull';
+import { sheet, ARCH, SILL, ends, form, wide, stations, lines, lining, open, broken } from './hull';
 import { scorch } from './scorch';
 
 /** The holds' floors: bright galvanised steel grating, its bars 12.5 cm apart (the user, 2026-11-26: metallic). */
@@ -130,6 +130,11 @@ export const inside = (n: number) => {
       [p, 0.4],
       [q, -0.4],
     ]) {
+      // None on a broken end: no deck stands past it, and the torn edge hung alone across the
+      // sky there (the user, 2026-11-29).
+      if (broken(n, x)) {
+        continue;
+      }
       teeth([x, y, MID - w], [x, y, MID + w], [d, -0.3, 0], 6, m, k, DOWN, back);
     }
     if (half < 9) {

@@ -48,9 +48,12 @@ const gap = (p: number[], boxes: { min: number[]; max: number[] }[]) =>
 /** The middles of a part's triangles in the hull's paint. */
 const painted = (v: number[]) => {
   const l = verts(v);
+  // Each painted triangle's middle: a triangle's index in l, not in the painted ones (the soot
+  // round the tears lies between the skins' triangles).
   return l
-    .filter((p, i) => i % 3 === 0 && p[8] === HULL)
-    .map((_, i) => [0, 1, 2].map(k => (l[3 * i][k] + l[3 * i + 1][k] + l[3 * i + 2][k]) / 3));
+    .map((p, i) => (i % 3 === 0 && p[8] === HULL ? i : -1))
+    .filter(i => i >= 0)
+    .map(i => [0, 1, 2].map(k => (l[i][k] + l[i + 1][k] + l[i + 2][k]) / 3));
 };
 
 describe('hulk', () => {
@@ -69,7 +72,9 @@ describe('hulk', () => {
     // Torn metal in petals, each with a bare back (2026-11-26): hull 33,744, ends 2,244, wings 7,224.
     // The torn ends' skin given a bare back too (2026-11-27): hull 34,896.
     // Debris 37,710 and camps 12,684 with the sand banked round each box (2026-11-27, drift()).
-    expect(count(made.hull)).toBeLessThan(35_000);
+    // Soot round the tears, its rim bitten (the user, 2026-11-29): hull 39,924, in all 264,072,
+    // both budgets raised with the user.
+    expect(count(made.hull)).toBeLessThan(40_500);
     expect(count(made.ends)).toBeLessThan(2_500);
     // An airliner's cabin, rounded (the user, 2026-11-27): inside 14,784, cabin 127,290 (seats about
     // 80,000, luggage 18,600, trim 15,000, the dead captain the marine's body at LOD 1, 11,736).
@@ -83,7 +88,7 @@ describe('hulk', () => {
     // The pod gone for the survivors' camp (the user, 2026-11-27): camps 15,012, in all 259,314,
     // both budgets raised with the user.
     expect(count(made.camps)).toBeLessThan(15_500);
-    expect(count(hulk(BEACH))).toBeLessThan(260_000);
+    expect(count(hulk(BEACH))).toBeLessThan(265_000);
   });
 
   it('keeps the seats, galleys and luggage against the flanks, clear of the ways through, the doors and the tears', () => {
@@ -129,12 +134,21 @@ describe('hulk', () => {
 
   it('keeps the smooth skin within 0.3 m of the boxes where a body touches it: the flanks over each floor, the back, the ledges', () => {
     const boxes = [...of('skin'), ...of('deck'), ...of('fairing')];
-    // Not where it is burnt (the teeth of the torn edges reach into the openings), not the nose
-    // past the wall in the trees, not under a fairing nor under the lowest floor, in the ground.
+    // Not where it is burnt nor within 0.5 m of a tear (the teeth of the torn edges reach into
+    // the openings), not the nose past the wall in the trees, not under a fairing nor under the
+    // lowest floor, in the ground.
+    const torn = (v: number[]) => {
+      const n = sectionAt(v[0]);
+      const h = v[1] - SHAPE.axis[n];
+      return (SHIP[n]?.tears ?? []).some(
+        ([p, q, a, b]) => v[0] > p - 0.5 && v[0] < q + 0.5 && h > a - 0.5 && h < b + 0.5,
+      );
+    };
     const skin = verts(made.hull).filter(
       v =>
         v[8] === HULL &&
         v[6] > 0.3 &&
+        !torn(v) &&
         v[0] < 94 &&
         !(v[4] < -0.2 && Math.abs(v[2] - MID) > 6.5 && v[1] > 3) &&
         v[1] > SHAPE.axis[sectionAt(v[0])] - 5.01,

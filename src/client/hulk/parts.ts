@@ -1,3 +1,4 @@
+import { soot } from './soot';
 import { LAYOUT, SHIP } from '../../shared/beach';
 import { ground, raise } from '../../shared/relief';
 import type { World, WorldDef } from '../../shared/world';
@@ -42,7 +43,10 @@ export const parts = (def: WorldDef) => {
     // First: drawn before the skin and the linings, what they hide from inside is not shaded twice.
     cabin: made(cabin),
     hull: made(() => {
-      SHIP.forEach((_, n) => skin(n));
+      SHIP.forEach((_, n) => {
+        skin(n);
+        soot(n);
+      });
       fairings();
     }),
     ends: made(() => {

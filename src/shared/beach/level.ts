@@ -27,7 +27,7 @@ import {
 import { MID, STONE, WOOD, ZED, type Vec3 } from './constants';
 import { CAMP, DECKS, DEPTH, EDGE, FRAME, HOLD, HULL } from './frame';
 import { at, CELL, NODE, walked } from './ground';
-import { BOUND, ISLES, SPIRE_PARTS, SPIRES, isletOf } from './islets';
+import { ISLES, SPIRE_PARTS, SPIRES, isletOf } from './islets';
 import { CRAGS, TRUNKS } from './rocks';
 import { wing } from './wing';
 import { BACK, centre, GAPS } from './wreck';
@@ -196,7 +196,7 @@ export const BEACH: WorldDef = {
   // the depth close it first. The hole is the bunker's footprint: its brushes are the floor there.
   relief: {
     hole: [BUNKER.X0, MID - BUNKER.Z, BUNKER.X1, MID + BUNKER.Z],
-    // Further inland than the islets' bound (BOUND): the forest's paths and glade are walked.
+    // Further inland than the islets' bound (BOUND in beach/islets.ts): the forest's paths and glade are walked.
     // Its west end the same, x -44; longer along z so that the beach's corners stay inside.
     bound: [80.5, MID, 124.5, 200],
     cell: CELL,

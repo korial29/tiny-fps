@@ -16,12 +16,14 @@ const LOW = 2.2;
  */
 export const blazes = (def: WorldDef): number[][] => {
   const w = def.relief && ({ relief: raise(def.relief) } as World);
-  return CLEARING.filter(([x, z, s]) => hash(s, 30, 89) < 0.6 && !cleared(x, z)).map(([x, z, s]) => {
-    const g = w ? ground(w, x, z) : 0;
-    const y = g > -1e9 ? g : 0;
-    const { tall, top } = broken(x, y, z, s);
-    const h = (k: number) => hash(s, k, 89);
-    const at = tall < LOW ? top : [x, y, z];
-    return [at[0], at[1], at[2], 5 + 4 * h(1), 0.5, 1.6 + h(2), 0.8 + 0.4 * h(3)];
-  });
+  return CLEARING.filter(([x, z, s]) => hash(s, 30, 89) < 0.6 && !cleared(x, z)).map(
+    ([x, z, s]) => {
+      const g = w ? ground(w, x, z) : 0;
+      const y = g > -1e9 ? g : 0;
+      const { tall, top } = broken(x, y, z, s);
+      const h = (k: number) => hash(s, k, 89);
+      const at = tall < LOW ? top : [x, y, z];
+      return [at[0], at[1], at[2], 5 + 4 * h(1), 0.5, 1.6 + h(2), 0.8 + 0.4 * h(3)];
+    },
+  );
 };

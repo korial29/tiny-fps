@@ -3,6 +3,7 @@ import { BEACH, EDGE, FRAME, HULL, ROCKS, TRUNKS, ZED, blockOf, walked } from '.
 import { rockMid } from '../shared/moon';
 import { TEX } from '../shared/types';
 import type { WorldDef } from '../shared/world';
+import { off } from './bunker/clear';
 import { jungle, parts } from './jungle';
 import { STRIDE } from './mesh';
 import { expand } from './palms/build';
@@ -61,13 +62,14 @@ describe('jungle', () => {
     // The islets behind the tail: 68 at level 3, 540 vertices each.
     expect(count(made.islets)).toBeLessThan(37_000);
     // The palms' variants (palms/): every palm drawn from them by instance. The undergrowth near
-    // only (Decor.grass): what a frame draws of it is bounded by the distance, not this.
+    // only (Decor.grass): what a frame draws of it is bounded by the distance, not this. Denser
+    // along the forest's paths and round its glade, ferns and flowers on their edges (the bunker).
     expect(count(made.trees.mesh)).toBeLessThan(15_000);
-    expect(count(made.brush)).toBeLessThan(880_000);
-    expect(count(made.canopy)).toBeLessThan(76_000);
+    expect(count(made.brush)).toBeLessThan(960_000);
+    expect(count(made.canopy)).toBeLessThan(135_000);
     expect(count(made.snags)).toBeLessThan(16_000);
     // Kept as vertices: all but the palms, which jungle() expands from their instances.
-    expect(count(jungle(BEACH)) - count(near())).toBeLessThan(1_030_000);
+    expect(count(jungle(BEACH)) - count(near())).toBeLessThan(1_190_000);
   });
 
   it('plants hundreds of palms from a few variants, each drawn near or far as tall', () => {
@@ -115,16 +117,17 @@ describe('jungle', () => {
     const open = (v: number[]) => v[2] > 20 && v[2] < ZED - 20;
     for (const part of [near(), made.brush, made.canopy]) {
       const low = verts(part).filter(v => open(v) && v[1] < 3 && !onTrunk(v));
-      expect(Math.min(...low.map(v => v[0]))).toBeGreaterThan(FRAME.trees);
+      expect(low.reduce((m, v) => Math.min(m, v[0]), Infinity)).toBeGreaterThan(FRAME.trees);
     }
     expect(verts(made.rocks).filter(v => open(v) && v[0] > 5).length).toBe(0);
     // The islets stand in the sea, off the shallows.
     expect(Math.max(...verts(made.islets).map(v => v[0]))).toBeLessThan(FRAME.shore - 15);
     // The forest goes on well past the last ground walked, and round behind both headlands.
     const far = verts(made.canopy);
-    expect(Math.max(...far.map(v => v[0]))).toBeGreaterThan(FRAME.east + 80);
-    expect(Math.min(...far.map(v => v[2]))).toBeLessThan(-60);
-    expect(Math.max(...far.map(v => v[2]))).toBeGreaterThan(ZED + 60);
+    const most = (k: number, s: number) => far.reduce((m, v) => Math.max(m, s * v[k]), -Infinity);
+    expect(most(0, 1)).toBeGreaterThan(FRAME.east + 80);
+    expect(-most(2, -1)).toBeLessThan(-60);
+    expect(most(2, 1)).toBeGreaterThan(ZED + 60);
   });
 
   it('closes the view from the sand: a wall of leaves over a runner behind the first row, no gap along it', () => {
@@ -132,7 +135,15 @@ describe('jungle', () => {
     for (let z = 4; z < ZED; z += 4) {
       // Round the nose the fire took the wall: the hull closes the view there, and the forest further in.
       const back = Math.abs(z - ZED / 2) < 30 ? 30 : 12;
-      expect(wall.some(v => v[0] < FRAME.east + back && Math.abs(v[2] - z) < 2)).toBe(true);
+      // The forest's paths open in it, one in each half (red's and its twin); the sheet is lower
+      // within 20 m of them, under the palms that close the view there (jungle/canopy.ts).
+      if (off(FRAME.east + back / 2, z) < 20) {
+        continue;
+      }
+      expect(
+        wall.some(v => v[0] < FRAME.east + back && Math.abs(v[2] - z) < 2),
+        `z ${z}`,
+      ).toBe(true);
     }
   });
 

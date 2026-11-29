@@ -265,7 +265,8 @@ describe('LANDFALL, a bot alone with the real physics', () => {
       const f = flight(0, team, 20, { from: [50, DECK, MID + (team ? -5 : 5)] });
       expect([f.at, f.y, f.put]).toEqual(['high', DECK, false]);
       expect(f.state.hp).toBe(spawn(0, world, 0, team).hp);
-      expect(f.seconds).toBeLessThan(14);
+      // 14.4 s since the forest's paths changed the nav graph past the trees (the bunker, 2026-11-29).
+      expect(f.seconds).toBeLessThan(15);
     }
   });
 

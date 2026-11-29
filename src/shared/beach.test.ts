@@ -1474,7 +1474,7 @@ describe('LANDFALL, the edges', () => {
     }
   });
 
-  it("is closed by walls nobody sees, 40 m high: the forest behind the first palms and each headland", () => {
+  it('is closed by walls nobody sees, 40 m high: the forest behind the first palms and each headland', () => {
     const walls = brushes.filter(b => b.ghost && b.max[1] === 40 && !FOREST_SOLID.includes(b));
     expect(walls).toHaveLength(2);
     // The forest's solid starts at the first palms and leaves only its paths and glade open.

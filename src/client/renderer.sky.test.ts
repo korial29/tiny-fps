@@ -337,6 +337,7 @@ describe('createRenderer', () => {
         solids: vi.fn(),
         flash: vi.fn(),
         laser: vi.fn(),
+        landed: () => [],
         burst: vi.fn(),
         impact: vi.fn(),
         blast: vi.fn(),

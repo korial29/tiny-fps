@@ -15,9 +15,19 @@ const LIMBS_X = [
   [J.SHIN_R, J.FOOT_R, J.TOE_R, J.ARM_R],
 ];
 
+/** What chitin() and handless() take as `lost` for a shred: the head and every limb. */
+export const ALL = -1;
+
+/** The LIMB a runner down lost, ALL for a shred (limbs.ts). */
+export const lostOf = (r: { cut?: { limb: number }; rest?: unknown }): number | undefined =>
+  r.rest ? ALL : r.cut?.limb;
+
+/** Whether the LIMB `limb` went with `lost` (a LIMB, or ALL). */
+const off = (lost: number, limb: number) => lost === limb || lost === ALL;
+
 /** Whether the hand on joint `j` (J.HAND_L or J.HAND_R) went with a limb `lost`. */
 export const handless = (j: number, lost = 0): boolean =>
-  lost === (j == J.HAND_L ? LIMB.ARM_L : LIMB.ARM_R);
+  off(lost, j == J.HAND_L ? LIMB.ARM_L : LIMB.ARM_R);
 
 /** Puts each piece of the xenomorph posed as `s` at level of detail `lod`, less those of the LIMB `lost`. */
 export const chitin = (
@@ -28,7 +38,7 @@ export const chitin = (
 ) => {
   const part = partsOf(lod);
   for (const [side, [shin, foot, toe, arm]] of LIMBS_X.entries()) {
-    if (lost !== LIMB.LEG_L + side) {
+    if (!off(lost, LIMB.LEG_L + side)) {
       put(part[PART.SHIN], s.pos[shin], s.rot[shin]);
       put(part[PART.FOOT], s.pos[foot], s.rot[foot]);
       // The toes at the foot's end, turned as the toe joint: level on a floor (prowl()).
@@ -38,7 +48,7 @@ export const chitin = (
         put(part[side ? PART.THIGH_R : PART.THIGH_L], s.pos[shin - 1], s.rot[shin - 1]);
       }
     }
-    if (lost !== LIMB.ARM_L + side) {
+    if (!off(lost, LIMB.ARM_L + side)) {
       put(part[PART.ELBOW], s.pos[arm + 1], s.rot[arm + 1]);
       if (lod) {
         // The disc where the shoulder ends and the arm begins.
@@ -53,7 +63,7 @@ export const chitin = (
   if (lod) {
     put(part[PART.HIPS], s.pos[J.PELVIS], s.rot[J.PELVIS]);
   }
-  if (lost !== LIMB.HEAD) {
+  if (!off(lost, LIMB.HEAD)) {
     put(part[PART.HEAD], s.pos[J.HEAD], s.rot[J.HEAD]);
     if (lod) {
       put(part[PART.FINE], s.pos[J.HEAD], s.rot[J.HEAD]);

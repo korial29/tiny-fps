@@ -409,7 +409,11 @@ export const HARPOON = 8;
 export const HARPOON_SPEED = 600;
 export const HARPOON_RANGE = 90;
 export const HARPOON_R = 0.08;
-export const HARPOON_HP = 4;
+/**
+ * What a harpoon's hit takes: anyone it reaches goes down, through any armour, his limbs and head
+ * off (the user, 2026-11-29: a one-shot).
+ */
+export const HARPOON_HP = 99;
 /** Ball.power values for a Hunter's returning disc (outbound, then returning). */
 export const DISK = 9;
 export const DISK_RETURN = 10;

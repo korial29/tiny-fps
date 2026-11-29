@@ -55,6 +55,8 @@ export interface Glow {
   tesla?: boolean;
   /** A harpoon's impact: a white-hot flash, then its `puffs` of dust swelling, in IMPACT. */
   impact?: boolean;
+  /** The shoulder cannon's ball striking: a blinding white-blue flash, in FLARE. */
+  flare?: boolean;
 }
 /** A jagged bolt: two segments, a to m to b. */
 export interface Bolt {
@@ -78,6 +80,8 @@ export interface Tracer {
   lightning(list: { a: Vec3; b: Vec3 }[]): void;
   /** The Hunter's shoulder cannon's shot from `a` to `b`: a red ball like the pistol's flying there, bursting at `b`. */
   laser(a: Vec3, b: Vec3): void;
+  /** Where the shoulder cannon's balls struck since the last call (its shock is heard there). */
+  landed(): Vec3[];
   /**
    * A pistol's (blue) or a laser rifle's (`red`) ball burst at `at`: a small splash of light and a
    * few sparks, and on the `face` it hit (surface() in melt/), if any, a mark of molten metal that

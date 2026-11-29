@@ -1,3 +1,4 @@
+import { LIMB } from '../../shared/types';
 import { BUILD, JOINT as J, JOINTS, RESTS, mul, rest, solve, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
@@ -172,11 +173,13 @@ export const ROOT = [0, J.NECK, J.CHEST, J.CHEST, J.PELVIS, J.PELVIS];
 
 /**
  * The skin less a limb, and the limb alone. The edges of the limb's triangles whose other side is
- * the body's are the cut; a fan from one new vertex at its middle closes each side in CAP.
+ * the body's are the cut; a fan from one new vertex at its middle closes each side in CAP. Both keep
+ * their triangles' labels, the caps the side's own, so the body less a limb can lose another.
  */
 export const sever = (s: Skin, limb: number): Skin[] => {
   const n = s.w.length;
-  const [t, c, c2, cm]: number[][][] = [
+  const [t, c, c2, cm, l]: number[][][] = [
+    [[], []],
     [[], []],
     [[], []],
     [[], []],
@@ -185,6 +188,7 @@ export const sever = (s: Skin, limb: number): Skin[] => {
   const [own, other] = [new Set<number>(), new Set<number>()];
   s.l!.forEach((part, i) => {
     const k = +(part == limb);
+    l[k].push(part);
     for (let e = 0; e < 3; e++) {
       t[k].push(s.t[i * 3 + e]);
       c[k].push(s.c[i * 3 + e]);
@@ -202,6 +206,8 @@ export const sever = (s: Skin, limb: number): Skin[] => {
     if (other.has((b << 16) | a)) {
       t[0].push(a, b, n);
       t[1].push(b, a, n);
+      l[0].push(0);
+      l[1].push(limb);
       for (const k of [0, 1]) {
         c[k].push(CAP, CAP, CAP);
         c2[k].push(0, 0, 0);
@@ -235,6 +241,7 @@ export const sever = (s: Skin, limb: number): Skin[] => {
     u,
     m: s.m,
     t: new Uint16Array(x),
+    l: new Uint8Array(l[k]),
     c: new Uint8Array(c[k]),
     c2: new Uint8Array(c2[k]),
     cm: new Float32Array(cm[k]),
@@ -248,6 +255,16 @@ export const parts: Skin[][] = [];
  */
 export const cut = (lod: number, limb: number, build = 0) =>
   (parts[(lod + 4 * build) * 8 + limb] ??= sever(body(lod, build), limb));
+
+/** The LIMBs a shred takes off (PlayerState.shred), the head first. */
+export const SHRED = [LIMB.HEAD, LIMB.ARM_L, LIMB.ARM_R, LIMB.LEG_L, LIMB.LEG_R] as const;
+const trunks: Skin[] = [];
+/**
+ * The skin at a level of detail without its head and four limbs, each stump closed by its own cut
+ * face (sever() in turn); the limbs alone are cut()'s. Built once.
+ */
+export const trunk = (lod: number, build = 0) =>
+  (trunks[lod + 4 * build] ??= SHRED.reduce((s, limb) => sever(s, limb)[0], body(lod, build)));
 
 /** Per BUILD the joints' places at rest, the skin's two swing joints (the shoulders') last. */
 export const BINDS = RESTS.map((_, build) => {

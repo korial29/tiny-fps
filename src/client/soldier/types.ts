@@ -40,6 +40,8 @@ export interface Runner {
   cannon: number;
   /** The limb a katana's cut took off, while he is down (see limbs.ts). */
   cut?: Piece;
+  /** A Hunter's kill took the head and all four limbs (PlayerState.shred): the limbs, `cut` the head. */
+  rest?: Piece[];
   /** Seconds left of the grimace a hit puts on his face, and of the grin of a capture or of a foe put down. */
   hurt: number;
   grin: number;

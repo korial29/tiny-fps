@@ -17,3 +17,12 @@ export const burstOf = (f: PlayerState, x: number, y: number, z: number): number
   const right = (x - f.x) * Math.cos(f.yaw) - (z - f.z) * Math.sin(f.yaw) >= 0;
   return h >= HIPS ? (right ? LIMB.ARM_R : LIMB.ARM_L) : right ? LIMB.LEG_R : LIMB.LEG_L;
 };
+
+/**
+ * `f` just put down by a Hunter's weapon loses the head and all four limbs (PlayerState.shred, the
+ * user 2026-11-29): severed and thrown by the harpoon, else burst. Changes no rule either.
+ */
+export const shred = (f: PlayerState, thrown: boolean) => {
+  f.lost = thrown ? LIMB.HEAD : LIMB.BURST;
+  f.shred = true;
+};

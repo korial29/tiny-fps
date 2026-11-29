@@ -33,6 +33,9 @@ import {
   DISC_SPIN,
   RED,
   RAY,
+  FLARE,
+  FLARE_LIGHT,
+  FLARE_RANGE,
 } from './constants';
 import type { Orb, Spark, Glow, Bolt, Tracer } from './types';
 import { sub, spun } from './geometry';
@@ -47,6 +50,7 @@ export const createTracer = (): Tracer => {
   let hot: { p: Vec3; k: number }[] = [];
   let rays: { p: Vec3; age: number; from?: Vec3 }[] = [];
   let lasers: { a: Vec3; b: Vec3; age: number }[] = [];
+  let landed: Vec3[] = [];
   /** The marks of molten metal that bursts leave on the faces they hit. */
   let melts: Melt[] = [];
   /** Seconds since the tracer was made: the discs' spin. */
@@ -179,6 +183,11 @@ export const createTracer = (): Tracer => {
     laser(a, b) {
       lasers.push({ a, b, age: 0 });
     },
+    landed() {
+      const at = landed;
+      landed = [];
+      return at;
+    },
     strike(at, from) {
       rays.push({ p: at, age: 0, from });
     },
@@ -193,8 +202,13 @@ export const createTracer = (): Tracer => {
       // A cannon's ball that has got to its end bursts there.
       for (const l of lasers) {
         if (l.age * PLASMA_SPEED >= Math.hypot(...sub(l.b, l.a))) {
-          glows = [...glows, { p: l.b, age: 0, splash: true, hot: -0.6 }].slice(-MAX);
+          glows = [
+            ...glows,
+            { p: l.b, age: 0, splash: true, hot: -0.6 },
+            { p: l.b, age: 0, flare: true },
+          ].slice(-MAX);
           spray(l.b, 2 * SPARKS, 7, true);
+          landed = [...landed, l.b].slice(-MAX);
         }
       }
       lasers = lasers.filter(l => l.age * PLASMA_SPEED < Math.hypot(...sub(l.b, l.a)));
@@ -202,7 +216,18 @@ export const createTracer = (): Tracer => {
       melts = melts.filter(m => m.age < MELT);
       glows = glows.filter(
         g =>
-          g.age < (g.impact ? IMPACT : g.tesla ? TESLA : g.boom ? BOOM : g.splash ? SPLASH : FLASH),
+          g.age <
+          (g.flare
+            ? FLARE
+            : g.impact
+              ? IMPACT
+              : g.tesla
+                ? TESLA
+                : g.boom
+                  ? BOOM
+                  : g.splash
+                    ? SPLASH
+                    : FLASH),
       );
       sparks = sparks.filter(s => s.age < (s.hot ? EMBER : s.blood ? GORE : SPARK));
       bolts = bolts.filter(b => b.age < BOLT);
@@ -239,30 +264,36 @@ export const createTracer = (): Tracer => {
         ...glows
           .slice(-4)
           .map(g =>
-            g.impact
-              ? point(g.p, 4, 2 * Math.max(0, 1 - g.age / (3 * IMPACT_FLASH)), [1.6, 1.3, 0.9])
-              : g.tesla
-                ? point(g.p, 5, 1 - g.age / TESLA, [0.6, 0.5, 1.8])
-                : g.boom
-                  ? point(
-                      g.p,
-                      4 * NADE_R * (g.ring ? 1 : (g.size ?? 1)),
-                      6 * (1 - g.age / BOOM),
-                      [1.6, 0.8, 0.3],
-                    )
-                  : g.splash
+            g.flare
+              ? point(g.p, FLARE_RANGE, FLARE_LIGHT * (1 - g.age / FLARE) ** 2, [1, 1.05, 1.5])
+              : g.impact
+                ? point(g.p, 4, 2 * Math.max(0, 1 - g.age / (3 * IMPACT_FLASH)), [1.6, 1.3, 0.9])
+                : g.tesla
+                  ? point(g.p, 5, 1 - g.age / TESLA, [0.6, 0.5, 1.8])
+                  : g.boom
                     ? point(
                         g.p,
-                        g.fine ? 3 : 7,
-                        (g.fine ? 1.2 : 2) * (1 - g.age / SPLASH),
-                        (g.hot! < 0 ? RED[0] : g.gold ? [1.6, 1.2, 0.2] : [0.35, 0.7, 1.6]) as Vec3,
+                        4 * NADE_R * (g.ring ? 1 : (g.size ?? 1)),
+                        6 * (1 - g.age / BOOM),
+                        [1.6, 0.8, 0.3],
                       )
-                    : point(
-                        g.p,
-                        6,
-                        1.3 * (1 - g.age / FLASH),
-                        g.gold ? [1.6, 1.2, 0.2] : [0.25, 0.55, 1.6],
-                      ),
+                    : g.splash
+                      ? point(
+                          g.p,
+                          g.fine ? 3 : 7,
+                          (g.fine ? 1.2 : 2) * (1 - g.age / SPLASH),
+                          (g.hot! < 0
+                            ? RED[0]
+                            : g.gold
+                              ? [1.6, 1.2, 0.2]
+                              : [0.35, 0.7, 1.6]) as Vec3,
+                        )
+                      : point(
+                          g.p,
+                          6,
+                          1.3 * (1 - g.age / FLASH),
+                          g.gold ? [1.6, 1.2, 0.2] : [0.25, 0.55, 1.6],
+                        ),
           ),
         ...[...balls]
           .sort((a, b) => dist(a) - dist(b))

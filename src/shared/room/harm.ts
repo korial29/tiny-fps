@@ -174,6 +174,7 @@ export const harming = {
       sided: false,
       swing: 0,
       lost: LIMB.NONE,
+      shred: false,
       fell,
       rail: -1,
       railed: false,

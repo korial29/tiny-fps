@@ -322,6 +322,12 @@ export interface PlayerState {
   heavy?: boolean;
   /** While down after a katana's cut put him down: the LIMB it took off, for the clients to draw. NONE once up. Absent reads NONE. */
   lost?: number;
+  /**
+   * While down: a Hunter's weapon put him down, and the head and all four limbs went (the user,
+   * 2026-11-29): severed and thrown by the harpoon (`lost` HEAD), burst by his pistol's plasma or
+   * his shoulder cannon (`lost` BURST). Absent reads false.
+   */
+  shred?: boolean;
   /** While down: bits 5-6 the FALL, bits 0-4 the way the hit went, a yaw in 32nds of a turn (felled() in gun.ts). Absent reads 0. */
   fell?: number;
   /** For the animation, not sent: the EV bits of the last step, and the speed of a landing. */

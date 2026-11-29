@@ -115,3 +115,17 @@ export const HOT = [
 /** Ball's colour `k` of the way (0 to 1) from cyan to orange. */
 export const tint = (rgb: number[], i: number, k: number) =>
   rgb.map((c, j) => c + (HOT[i][j] - c) * k);
+
+/**
+ * The shoulder cannon's ball striking (the user, 2026-11-29: the shock lights the foe up): the
+ * seconds of its flash, its widest radius in metres, and its light's range and strength.
+ */
+export const FLARE = 0.3;
+export const FLARE_R = 1.3;
+export const [FLARE_RANGE, FLARE_LIGHT] = [9, 9];
+/** The flash's colours, outside in: a cold violet halo, an electric blue, a white core. */
+export const FLARE_RGB = [
+  [1.2, 0.9, 2.6],
+  [2.2, 2.6, 4],
+  [6, 6, 6],
+];

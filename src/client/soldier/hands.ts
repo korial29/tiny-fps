@@ -14,7 +14,7 @@ import type { Out } from '../verts';
 
 import { driving } from './grasp';
 import type { Runner } from './types';
-import { handless } from './xeno';
+import { handless, lostOf } from './xeno';
 import type { Dress } from './types';
 
 /**
@@ -67,7 +67,7 @@ export const xenoHands = (d: Dress) => {
   // one a step of the fingers' curl, not one a frame.
   const glove = colors[REGION.GLOVE];
   for (const j of [J.HAND_L, J.HAND_R]) {
-    if (handless(j, r.cut?.limb)) {
+    if (handless(j, lostOf(r))) {
       continue;
     }
     const i = +(j == J.HAND_R);

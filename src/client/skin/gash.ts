@@ -3,7 +3,7 @@
 // triangle is labelled here by the limb its corners hang on most. No DOM.
 import { LIMB } from '../../shared/types';
 import type { Skin } from './lofts';
-import { beast, parts, sever } from './pose';
+import { SHRED, beast, parts, sever } from './pose';
 
 const { NONE, HEAD, ARM_L, ARM_R, LEG_L, LEG_R } = LIMB;
 /** Per joint (JOINT in rig.ts) the LIMB it belongs to: the pelvis, spine, chest, neck and collarbones none. */
@@ -28,3 +28,8 @@ export const sorted = (s: Skin): Skin => {
 export const gash = (lod: number, limb: number) =>
   // After the two builds' cuts in `parts`.
   (parts[(lod + 8) * 8 + limb] ??= sever(sorted(beast(lod)), limb));
+
+const husks: Skin[] = [];
+/** The xenomorph's skin at a level of detail without its head and four limbs, as trunk()'s. Built once. */
+export const husk = (lod: number) =>
+  (husks[lod] ??= SHRED.reduce((s, limb) => sever(s, limb)[0], sorted(beast(lod))));

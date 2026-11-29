@@ -165,6 +165,20 @@ user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026
 
 - **Cannon shot.** Each shot is seen as a red ball the pistol's size flying from the muzzle at
   `PLASMA_SPEED`, bursting where it ends (`Tracer.laser()`). The host has already dealt the hit.
+- **Cannon shock (the user, 2026-11-29: frightening, powerful).** Where the ball strikes, a
+  blinding flash lights the foe up for `FLARE` (0.3 s): a violet halo, an electric blue and a white
+  core, out to `FLARE_R` (1.3 m) at once then collapsing, with a point light (`FLARE_RANGE`,
+  `FLARE_LIGHT`, `src/client/beams/`). Each strike is heard there (`Tracer.landed()`):
+  `SOUND.HUNTER_SHOCK`, an electric crack, a thunderclap diving under it, arcing and a rumble. The
+  shot itself, `SOUND.HUNTER_LASER`, is a charge that whips into a heavy discharge.
+- **Shredding kills (the user, 2026-11-29).** A harpoon bolt is a one-shot: `HARPOON_HP` (99) puts
+  anyone down through any armour. A Hunter's harpoon, pistol or cannon that puts a foe down takes
+  his head and all four limbs (`shred()` in `src/shared/survival/limbs.ts`, `PlayerState.shred`,
+  bit 7 of the fall's byte on the wire): the harpoon throws them as pieces in sparks (`lost` HEAD),
+  the pistol and the cannon burst them in blood, acid on a xenomorph (`lost` BURST). A shot a
+  ninja's katana sent back, his disc and his blades do not shred. The client draws the trunk
+  alone, every stump closed (`trunk()` and the xenomorph's `husk()`, `src/client/skin/`), the five
+  pieces in `track()` (`src/client/limbs.ts`), the hands limp on the arms.
 - **Thermal.** Shows the humans (marines, ninjas, astronauts) warm: the world is blue; a body goes
   green to yellow, orange and red from cold to hot: a red core and belly, an orange chest, the top
   of the head yellow, the arms yellow above and green at the hands, the legs yellow to green

@@ -29,7 +29,7 @@ import { eyeHeight, heightOf, stumble } from '../physics';
 import { PLASMA_LAG, fly, launch, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
 import { FRAG } from '../protocol';
-import { burstOf } from '../survival/limbs';
+import { burstOf, shred } from '../survival/limbs';
 import { FALL, LIMB } from '../types';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -167,16 +167,22 @@ export const shooting = {
     if (by) {
       by.state.hits = (by.state.hits + 1) & 255;
     }
-    // A xenomorph a shot puts down loses the limb it hit, burst (burstOf()).
-    const gun = (hp: number, back = b.back) => {
-      if (this.shot(foe, hp, by, b.dx, b.dz, FRAG.GUN, back) && this.kit(foe).xeno) {
+    // A xenomorph a shot puts down loses the limb it hit, burst (burstOf()). A Hunter's harpoon or
+    // pistol (`rips`) takes them all and the head (shred(), the user 2026-11-29); his disc does not.
+    const gun = (hp: number, back = b.back, rips = false) => {
+      if (!this.shot(foe, hp, by, b.dx, b.dz, FRAG.GUN, back)) {
+        return;
+      }
+      if (rips && by && !back && this.kit(by).hunter) {
+        shred(foe.state, b.power === HARPOON);
+      } else if (this.kit(foe).xeno) {
         foe.state.lost = burstOf(foe.state, b.x, b.y, b.z);
       }
     };
     if (b.power === BOLT) {
       gun(BOLT_HP, false);
     } else if (b.power === HARPOON || b.power === DISK) {
-      gun(b.power === HARPOON ? HARPOON_HP : DISK_HP);
+      gun(b.power === HARPOON ? HARPOON_HP : DISK_HP, b.back, b.power === HARPOON);
     } else if (b.power === 0) {
       // The laser rifle's: every RIFLE_HITS on him (from anyone, until he goes down) take 1 hp.
       foe.graze = ((foe.graze ?? 0) + 1) % RIFLE_HITS;
@@ -185,7 +191,7 @@ export const shooting = {
       }
     } else if (!b.arc) {
       // The pistol's plasma, plain or charged: some kits' (the Hunter's) hit harder.
-      gun((b.power ?? 1) * ((by && this.kit(by).pistol) || 1));
+      gun((b.power ?? 1) * ((by && this.kit(by).pistol) || 1), b.back, true);
     } else if (this.harm(foe, CUTS[b.arc].hp, by, FRAG.BLADE, felled(FALL.STRUCK, b.dx, b.dz))) {
       // The limb a blade would take along the arc's line, swung from a metre back on it.
       const from = by && { ...by.state, cut: b.arc, yaw: Math.atan2(-b.dx, -b.dz) };

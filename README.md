@@ -323,4 +323,8 @@ Pull requests need one release label (`release:major`, `release:minor`, `release
 
 [Apache-2.0](LICENSE)
 
+The man's face is sampled from "Realistic Human Face" by abuchufike3
+([Sketchfab](https://sketchfab.com/3d-models/realistic-human-face-28abb9fc6605428cb1757561bf164558)),
+licensed CC-BY-4.0.
+
 The announcer's voice is generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), voice `af_heart`.

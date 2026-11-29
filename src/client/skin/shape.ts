@@ -68,6 +68,7 @@ import {
   BOWL,
 } from './lofts';
 import type { Skin } from './lofts';
+import { NOSE_OUT, noseCap } from './nose';
 
 export const shape = (lod: number, xeno = false): Skin => {
   const [TR, LG, AR] = xeno ? [TRUNK_X, LEG_X, ARM_X] : [TRUNK, LEG, ARM];
@@ -689,6 +690,69 @@ export const shape = (lod: number, xeno = false): Skin => {
           );
         }
       }
+      /**
+       * Rings of vertices (each as long, the first may be one vertex repeated) stitched into a
+       * strip, one winding for all of it: the one that faces `o` out at its first triangle.
+       */
+      const strip = (id: number[][], o: number[]) => {
+        const around = id[0].length;
+        let flip: boolean | undefined;
+        for (let r = 0; r + 1 < id.length; r++) {
+          for (let i = 0; i < around; i++) {
+            const j = (i + 1) % around;
+            for (const q of [
+              [
+                [r, i],
+                [r, j],
+                [r + 1, j],
+              ],
+              [
+                [r, i],
+                [r + 1, j],
+                [r + 1, i],
+              ],
+            ]) {
+              const [a, b, d] = q.map(([rr, ii]) => id[rr][ii]);
+              if (new Set([a, b, d]).size < 3) {
+                continue;
+              }
+              if (flip === undefined) {
+                // tri() winds a, d, b; this is the outer face, near its middle.
+                const [pa, pb, pd] = [a, b, d].map(h => [v[h * 6], v[h * 6 + 1], v[h * 6 + 2]]);
+                const [e1, e2] = [pd.map((x, k) => x - pa[k]), pb.map((x, k) => x - pa[k])];
+                flip =
+                  (e1[1] * e2[2] - e1[2] * e2[1]) * o[0] +
+                    (e1[2] * e2[0] - e1[0] * e2[2]) * o[1] +
+                    (e1[0] * e2[1] - e1[1] * e2[0]) * o[2] <
+                  0;
+              }
+              tri(a, flip ? d : b, flip ? b : d, -1);
+            }
+          }
+        }
+      };
+      // The man's nose: a cap of its own over the face (nose.ts), its nostrils under it, which the
+      // face's grid cannot fold into. Colour as the face's there, darker down the nostrils.
+      if (!fem) {
+        kind = KIND.HEAD;
+        const id = noseCap(close).map((row, r) => {
+          let one: number | undefined;
+          return row.map(q => {
+            if (r == 0 && one !== undefined) {
+              return one;
+            }
+            const [x, y, z] = q.p;
+            const aq = Math.atan2(Math.abs(x), section(y)[3] - z);
+            const col = tint(x, y, aq, true);
+            const h = hang(q.p);
+            tints[h] = q.g > 0.02 ? [col[0], SHADE, q.g] : col;
+            uvs[h] = [0, 0, 0];
+            return (one = h);
+          });
+        });
+        kind = KIND.BODY;
+        strip(id, NOSE_OUT);
+      }
       // The ears: a thin shell each, a hair into the head along its front, leaning back with the
       // nose's ridge and standing out of the head behind (the user, 2026-11-14). On its outer face
       // a rolled rim over the top and the back, the ridge inside it, the bowl in front sunk and in
@@ -853,42 +917,7 @@ export const shape = (lod: number, xeno = false): Skin => {
           });
         });
         kind = KIND.BODY;
-        // One winding for the whole strip, the way that faces the outer face out.
-        let flip: boolean | undefined;
-        for (let r = 0; r + 1 < rows.length; r++) {
-          for (let i = 0; i < around; i++) {
-            const j = (i + 1) % around;
-            for (const q of [
-              [
-                [r, i],
-                [r, j],
-                [r + 1, j],
-              ],
-              [
-                [r, i],
-                [r + 1, j],
-                [r + 1, i],
-              ],
-            ]) {
-              const [a, b, d] = q.map(([rr, ii]) => id[rr][ii]);
-              if (new Set([a, b, d]).size < 3) {
-                continue;
-              }
-              if (flip === undefined) {
-                // tri() winds a, d, b; this is the outer face, near its middle.
-                const [pa, pb, pd] = [a, b, d].map(h => [v[h * 6], v[h * 6 + 1], v[h * 6 + 2]]);
-                const [e1, e2] = [pd.map((x, k) => x - pa[k]), pb.map((x, k) => x - pa[k])];
-                const o = rows[r][i].o;
-                flip =
-                  (e1[1] * e2[2] - e1[2] * e2[1]) * o[0] +
-                    (e1[2] * e2[0] - e1[0] * e2[2]) * o[1] +
-                    (e1[0] * e2[1] - e1[1] * e2[0]) * o[2] <
-                  0;
-              }
-              tri(a, flip ? d : b, flip ? b : d, -1);
-            }
-          }
-        }
+        strip(id, rows[0][0].o);
       }
     }
   }

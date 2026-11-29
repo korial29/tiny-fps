@@ -9,11 +9,14 @@ import type { Quat } from './rig';
 import { CARD_BASE, CARD_STEP, HAIR_ROOT, HAIR_SPAN } from './mesh';
 import type { Vec3 } from './mesh';
 import { hash } from './features';
-import { HAIRLINE_F, TOP, bindOf, scalp } from './skin';
+import { HAIRLINE_F, SKULL, TOP, bindOf, scalp as onSkull } from './skin';
 import { room } from './verts';
 import type { Out } from './verts';
 import { mesh, swayOf } from './store';
 import type { Pieces } from './store';
+
+/** Her hair lies on the skull her head keeps (SKULL), not the man's. */
+const scalp = (a: number, y: number, off = 0) => onSkull(a, y, off, SKULL);
 
 export const STYLE = { PONYTAIL: 0, BOB: 1, BUN: 2, BRAID: 3, UNDERCUT: 4 } as const;
 export const STYLES = Object.keys(STYLE).length;

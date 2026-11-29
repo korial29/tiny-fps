@@ -23,6 +23,7 @@ import {
   toneOf,
 } from './features';
 import { POSE, expression } from './expression';
+import { noseCap } from './skin/nose';
 import { LIMB } from '../shared/types';
 
 const JACKET = [0.1, 0.8, 0.2];
@@ -56,6 +57,17 @@ const edges = (v: number[]) => {
 
 /** Whether vertex k is of a piece of the face laid on the head (an eye, a lid, a far mark): those are open sheets. */
 const piece = (s: { g: Uint8Array }, k: number) => s.g[k] > KIND.HEAD && s.g[k] != KIND.EAR;
+/** Where the man's nose cap (near and close) ends in the face: its outer ring, at rest. */
+const NOSE_RIM = new Set(
+  [false, true].flatMap(c =>
+    noseCap(c)
+      .at(-1)!
+      .map(q => q.p.map(v => v.toFixed(4)).join()),
+  ),
+);
+/** A rim of a sheet laid on the head: a piece of the face's, or the nose cap's. */
+const rim = (s: { g: Uint8Array; v: Float32Array }, k: number) =>
+  piece(s, k) || NOSE_RIM.has([...s.v.slice(k * 6, k * 6 + 3)].map(v => v.toFixed(4)).join());
 /** Each corner of the skin `s` as [x, y, z] of its rest vertex, for those whose colour is mostly one of `col`. */
 const corners = (s: ReturnType<typeof body>, ...col: number[]) =>
   [...s.t]
@@ -75,7 +87,8 @@ describe('skin', () => {
     // 26000 until the close head took 2.5 times the neck's sides and finer rows (the user, 2026-11-08).
     // 34000 until the close arms took 24 sides (the user, 2026-11-09).
     // 36000 until the ears were carved (the user, 2026-11-14).
-    expect(close).toBeLessThanOrEqual(37000);
+    // 37000 until the man's nose took a cap of its own for its nostrils (the user, 2026-11-29).
+    expect(close).toBeLessThanOrEqual(39500);
     expect(far).toBeLessThan(near * 0.3);
     // Near carries the measured rings too, so it is less far below close than it was.
     expect(near).toBeLessThan(close * 0.45);
@@ -84,7 +97,8 @@ describe('skin', () => {
     expect(body(0).w.length).toBeLessThan(340);
     expect(body(1).w.length).toBeLessThan(2000);
     // 6000 until the ears were carved: a rim, the ridge and its branches, the bowl, the flaps (the user, 2026-11-14).
-    expect(body(3).w.length).toBeLessThan(6300);
+    // 6300 until the man's nose took a cap of its own for its nostrils (the user, 2026-11-29).
+    expect(body(3).w.length).toBeLessThan(6800);
     // The eye's own body: no head; the close sides (a round chest looking down), its arms' rings
     // doubled, and a thin wrist (the user, 2026-11-09: fewer angles, whatever the budget).
     expect(draw(2).length / STRIDE).toBeLessThan(12000);
@@ -209,7 +223,7 @@ describe('skin', () => {
         if (!dir.has(`${b} ${a}`)) {
           // Only the edges of the face's pieces: sheets laid on the head, their rims in it.
           for (const k of [a, b]) {
-            expect(piece(s, +k)).toBe(true);
+            expect(rim(s, +k)).toBe(true);
           }
         }
       }
@@ -516,7 +530,8 @@ describe('skin', () => {
         ...flesh.filter(p => Math.abs(p[0]) < 0.002 && Math.abs(p[1] - y) < 0.003).map(p => p[2]),
       );
     expect(front(1.608) - tip[2]).toBeGreaterThan(0.015);
-    expect(front(1.708) - tip[2]).toBeGreaterThan(0.018);
+    // 18 mm off the brow before the man's face was measured on a reference head (the user, 2026-11-29).
+    expect(front(1.708) - tip[2]).toBeGreaterThan(0.016);
     // The ears lean back with the nose's ridge, their top behind their lobe, and stand out of the
     // head behind: their back edge further out than their front one (the user, 2026-11-14).
     const ear = Array.from({ length: s.w.length }, (_, i) => i)
@@ -533,7 +548,8 @@ describe('skin', () => {
     expect(aft[0]).toBeGreaterThan(fore[0] + 0.004);
     // The mouth does not stand out of the face: the lips are no further forward than the chin.
     expect(front(1.63)).toBeGreaterThan(front(1.596) - 0.0005);
-    expect(front(1.621)).toBeGreaterThan(front(1.596));
+    // Level within half a millimetre: the measured lower lip (2026-11-29) stands 0.1 mm out of the chin.
+    expect(front(1.621)).toBeGreaterThan(front(1.596) - 0.0005);
     // The jaw's lower edge stays low back to its angle a little in front of the ear, then rises
     // steeply to under the ear (the user, 2026-11-14).
     expect(jaw(1.3)[0] - jaw(0)[0]).toBeLessThan(0.013);
@@ -1130,7 +1146,7 @@ describe('skin', () => {
           for (const key of dir) {
             const [a, b] = key.split(' ');
             if (!dir.has(`${b} ${a}`)) {
-              expect(piece(s, +a)).toBe(true);
+              expect(rim(s, +a)).toBe(true);
             }
           }
         }

@@ -23,6 +23,8 @@ The hand (the user, 2026-11-26, "a more real hand"), from the proportions of a r
 
 The head and the face (the user, 2026-11-07, "a more realistic body, many more polygons"): the head is no longer rings written by hand but a surface (`section()`, `face()`, `jaw()` in `skin.ts`). Per height a cross-section of the skull, flatter at the front; the face carved into it along its normal: the nose with its bridge set in and its wings, the brow, sockets and lids over the irises, cheekbones, lips, the chin; under a jaw line it blends into the neck, sharp under the chin, soft at the nape. The ears are pieces of their own, like the eyes. Colours are per triangle corner, so the hairline, the brows and the lips blend instead of stepping. Three levels for the other runners: far (beyond `NEAR`, 10 m) 1 716 vertices drawn, near 7 494, close (within `CLOSE`, 4 m) 21 942, with twice the rings (Catmull-Rom, `finer()`) and half more sides; about 1.5 ms of skinning a close runner. The own body keeps the near rings: 2 628.
 
+The man's face (the user, 2026-11-29, the marine's face): measured on a reference head, "Realistic Human Face" by abuchufike3 ([Sketchfab](https://sketchfab.com/3d-models/realistic-human-face-28abb9fc6605428cb1757561bf164558), CC-BY-4.0). The man's skull is `SKULL_M` (`skin/head.ts`), fitted in Blender to the reference's face and ears; the woman's head and the hair laid on it keep `SKULL`. At close and near the face is no longer carved by hand: `relief()` (`skin/relief.ts`) reads, at each angle round the skull and height, how far the reference's surface stands out of `section()` along its normal, one byte per sample, a Catmull-Rom between them, faded to the skull above the forehead and toward the ears. The face's grid cannot fold under itself, so the nose's underside (nostrils, columella, the base of the wings) is a cap of its own (`skin/nose.ts`), a height field seen from in front and below, sunk 4 mm under the skin at its rim so the two cross there; the nostrils are shaded darker. A close man's head pieces went from 100 401 to 102 837 vertices (+2 436); far is unchanged.
+
 ## Design tools
 
 **The turntable** (`demo/turntable.html`, served by `npm start`): one character through the game's
@@ -39,6 +41,10 @@ made in Blender enters the game: no `.blend`, glTF or OBJ file and no exported v
 repo. A shape agreed in Blender is written again with the procedural builders of the model's own
 module (rings, sections, `mesh()` pieces), in metres with y up, then compared side by side with
 its Blender render on the turntable.
+
+One exception, agreed by the user (2026-11-29): the man's face (`skin/relief.ts`, `skin/nose.ts`)
+ships data sampled in Blender from a CC-BY-4.0 reference head, depths in a grid over the game's own
+skull, not a mesh. Sampled data like this credits its source in the file and in the README.
 
 Setup, once: Blender (`brew install --cask blender`), `uv` (`brew install uv`), then the add-on
 (`DISABLE_TELEMETRY=true uvx mcp-for-blender install-addon`; on a fresh install, open Blender once

@@ -1,6 +1,7 @@
 import type { Choice } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { MOUTH_X, MOUTH_Y, TONES, hash, toneFor, lipLine } from '../features';
+import { relief } from './relief';
 
 export const SKIN = TONES[1];
 
@@ -184,6 +185,24 @@ export const SKULL = [
   [1.74, 0.077, 0.089, 0.0979],
 ];
 /**
+ * The man's skull (the user, 2026-11-29): fitted in Blender to the reference head of relief.ts, out
+ * of its face and its ears. A lower face narrower than SKULL's and further forward; the jaw no
+ * narrower than the neck (NECK), which is the trunk's, so it still stands out of it. The woman's head
+ * and the hair laid on it keep SKULL.
+ */
+export const SKULL_M = [
+  [1.555, 0.068, 0.085, 0.069],
+  [1.575, 0.068, 0.088, 0.07],
+  [1.59, 0.067, 0.095, 0.074],
+  [1.605, 0.066, 0.099, 0.078],
+  [1.625, 0.066, 0.101, 0.082],
+  [1.645, 0.07, 0.1035, 0.081],
+  [1.665, 0.075, 0.104, 0.087],
+  [1.69, 0.0775, 0.104, 0.097],
+  [1.715, 0.0795, 0.1045, 0.103],
+  [1.74, 0.079, 0.099, 0.1015],
+];
+/**
  * The back of the skull above its fullest (the occiput, at the brow's height): one round curve up to
  * the crown, not the dome's, which stood straight up the back and turned at the top (the user,
  * 2026-11-14: too stiff behind). Below it SKULL bulges out over the nape.
@@ -213,9 +232,9 @@ export const jaw = (aq: number) => [
 ];
 export const DOME = SKULL[SKULL.length - 1][0];
 
-/** [half width, front depth, back depth, centre z] at height y: a smooth curve through SKULL, a dome above it. */
-export const section = (y: number): number[] => {
-  const r = arch(y);
+/** [half width, front depth, back depth, centre z] at height y: a smooth curve through the rows of a skull (the man's or the woman's by fem), a dome above it. */
+export const section = (y: number, skull = fem ? SKULL : SKULL_M): number[] => {
+  const r = arch(y, skull);
   if (y >= OCCIPUT[0]) {
     r[2] =
       OCCIPUT[1] * Math.max(1 - ((y - OCCIPUT[0]) / (CROWN - OCCIPUT[0])) ** 2.2, 0) ** (1 / 2.2);
@@ -224,17 +243,17 @@ export const section = (y: number): number[] => {
 };
 
 /** section() but for the back above the occiput. */
-export const arch = (y: number): number[] => {
+export const arch = (y: number, skull = fem ? SKULL : SKULL_M): number[] => {
   if (y >= DOME) {
     const s = Math.sqrt(Math.max(1 - ((y - DOME) / (CROWN - DOME)) ** 2, 0));
     return [
-      ...SKULL[SKULL.length - 1].slice(1).map(v => v * s),
+      ...skull[skull.length - 1].slice(1).map(v => v * s),
       (0.012 * (y - DOME)) / (CROWN - DOME),
     ];
   }
-  const k = Math.max(SKULL.findIndex(r => r[0] > y) - 1, 0);
-  const [a, b] = [SKULL[k], SKULL[k + 1]];
-  const [p, n] = [SKULL[k - 1] ?? a, SKULL[k + 2] ?? b];
+  const k = Math.max(skull.findIndex(r => r[0] > y) - 1, 0);
+  const [a, b] = [skull[k], skull[k + 1]];
+  const [p, n] = [skull[k - 1] ?? a, skull[k + 2] ?? b];
   const h = b[0] - a[0];
   const t = (y - a[0]) / h;
   // Her lower face is narrower: the jaw tapers from the cheekbones to the chin, still wider than
@@ -269,9 +288,9 @@ export const nape = (y: number, cs: number) =>
  * A point of the man's skull at rest, `a` radians round it from the front (+ toward +x) at height
  * `y`, `off` metres out of it along its normal: what hair.ts lays a woman's hair on.
  */
-export const scalp = (a: number, y: number, off = 0): Vec3 => {
+export const scalp = (a: number, y: number, off = 0, skull = SKULL_M): Vec3 => {
   const at = (a: number, y: number): Vec3 => {
-    const [rx, zf, zb, cz] = section(Math.min(y, CROWN - 0.002));
+    const [rx, zf, zb, cz] = section(Math.min(y, CROWN - 0.002), skull);
     const [sn, cs] = [Math.sin(a), Math.cos(a)];
     const [rz, e] = cs > 0 ? [zf, 2.2] : [zb, 2.1];
     return [rx * nape(y, cs) * sgn(sn, e), y, cz - rz * sgn(cs, e)];
@@ -344,6 +363,10 @@ export const face = (x: number, y: number, aq: number, fine: boolean) => {
   let d = (0.0015 + 0.0015 * step(1.72, 1.78, y)) * step(-0.003, 0.004, y - hairline(aq));
   if (!fine) {
     return d;
+  }
+  // The man's face is measured on a reference head (relief.ts); the woman's carved below.
+  if (!fem) {
+    return d + relief(aq, y);
   }
   const ax = Math.abs(x);
   const f = Math.max(Math.cos(aq), 0);

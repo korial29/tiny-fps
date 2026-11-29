@@ -1,5 +1,5 @@
 // Landfall's smoke and fire (docs/BEACH.md): a column of dark smoke over each torn engine and each
-// broken end of the hull, small fires at their feet. Built once: every column is a stack of soft
+// broken end of the hull, small fires at the engines' feet. Built once: every column is a stack of soft
 // balls that never move, and the shader makes them smoke (PLUME below, compiled only into
 // Landfall's program): a noise that climbs through them by the time alone. No DOM.
 import { FIRES, SMOKES } from '../shared/beach';

@@ -105,7 +105,7 @@ export const chirr = (): Float32Array =>
     return x * 0.12;
   });
 
-/** Where something burns on Landfall (x, z): by the four torn engines and at the hull's four broken ends. */
+/** Where something burns on Landfall (x, z): by the four torn engines. The hull's broken ends only smoke. */
 export const FIRES = BURNING.map(([x, , z]) => [x, z]);
 
 /** The surf's share of the world's bus at the waterline: half (-6 dB), the sea drowned the game (the user, 2026-11-27). */

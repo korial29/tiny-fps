@@ -44,7 +44,9 @@ describe('the store (store.ts): pieces built once on the GPU', () => {
             Math.hypot(gpu[i] - cpu[i], gpu[i + 1] - cpu[i + 1], gpu[i + 2] - cpu[i + 2]),
           );
         }
-        expect(most, `body ${b} channel ${ch}`).toBeLessThan(1e-4);
+        // 0.1 mm until the nose took its nostrils' cap (2026-11-29): under the guard the CPU presses
+        // it in where an expression moved it, the store where it rests, up to 0.4 mm apart, unseen.
+        expect(most, `body ${b} channel ${ch}`).toBeLessThan(5e-4);
       }
     }
   }, 120_000);

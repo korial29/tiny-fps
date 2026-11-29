@@ -1,0 +1,187 @@
+// The player's state: its rest value, spawn and respawn, body size per mode, stumble and fall damage.
+import {
+  AIR_JUMPS,
+  COYOTE_TICKS,
+  DASH_COOLDOWN,
+  DASH_TICKS,
+  EYE,
+  SWIM_EYE,
+  GRAVITY,
+  HP_MAX,
+  LOW_EYE,
+  LOW_H,
+  PLAYER_H,
+  RUN_SPEED,
+  STUMBLE_KNOCK,
+  STUMBLE_TICKS,
+  SHOCK_TICKS,
+  FALL_HP,
+  FALL_SAFE,
+} from '../constants';
+
+import { EV, LIMB, MODE, SIDE } from '../types';
+import type { PlayerState } from '../types';
+import { KITS } from '../kit';
+import type { Kit } from '../kit';
+import type { World } from '../world';
+import { norm, f32, len } from './maths';
+
+/** The movement fields of a player at rest on a floor, for a state built by hand. */
+export const STILL = {
+  vx: 0,
+  vz: 0,
+  mode: MODE.GROUND as number,
+  t: 0,
+  wall: SIDE.NONE as number,
+  edge: 0,
+  jumps: AIR_JUMPS,
+  dashes: 1,
+  dash: 0,
+  stun: 0,
+  coyote: COYOTE_TICKS,
+  buffer: 0,
+  held: 0,
+  hp: HP_MAX,
+  armor: 0,
+  ammo: -1,
+  cool: 0,
+  mag: 0,
+  cap: 0,
+  reload: 0,
+  rack: false,
+  down: 0,
+  shots: 0,
+  hits: 0,
+  blade: false,
+  wield: false,
+  fists: false,
+  side: -1,
+  sideMag: 0,
+  sided: false,
+  swing: 0,
+  cut: 0,
+  zap: false,
+  lost: LIMB.NONE as number,
+  rail: -1,
+  railed: false,
+  rifle: -1,
+  clip: 0,
+  rifled: false,
+  nades: 0,
+  lob: 0,
+  inRifle: false,
+  inRail: false,
+  zapping: false,
+  slow: 0,
+  daze: 0,
+  fried: false,
+  heavy: false,
+  ev: 0,
+  fall: 0,
+};
+
+/** A player standing on spawn point n of a team (modulo the count): the red team's by default. */
+export const spawn = (
+  id: number,
+  w: World,
+  n: number,
+  team = 0,
+  kit: Kit = KITS[0],
+): PlayerState => {
+  const { spawns } = w.def.teams[team];
+  const [x, y, z, yaw] = spawns[((n % spawns.length) + spawns.length) % spawns.length];
+  return {
+    id,
+    x: f32(x),
+    y: f32(y),
+    z: f32(z),
+    vy: 0,
+    yaw: norm(yaw),
+    pitch: 0,
+    ground: true,
+    ...STILL,
+    hp: kit.hp,
+    // The Hunter too starts with his blades alone: he finds the rest on the racks (gun.ts step()).
+    blade: !!kit.katana,
+    wield: !!kit.katana,
+  };
+};
+
+/**
+ * Puts the player back at the spawn of his id in his team, looking where he looked, with full
+ * health and no gun (EV.RESPAWN). The shot and hit counters go on: a reset would read as a shot.
+ */
+export const respawn = (p: PlayerState, w: World, team: number, kit: Kit = KITS[0]): void => {
+  const { yaw, pitch, id, shots, hits } = p;
+  Object.assign(p, spawn(id, w, id, team, kit), { yaw, pitch, shots, hits, ev: p.ev | EV.RESPAWN });
+};
+
+/** The modes with the feet on a floor: ground, slide and crouch. */
+export const onFloor = (m: number): boolean =>
+  m === MODE.GROUND || m === MODE.SLIDE || m === MODE.CROUCH;
+
+/** The height of the cylinder in this mode. */
+export const heightOf = (p: Pick<PlayerState, 'mode'>): number =>
+  p.mode === MODE.SLIDE || p.mode === MODE.CROUCH ? LOW_H : PLAYER_H;
+
+/** The camera height above the feet in this mode. */
+export const eyeHeight = (p: Pick<PlayerState, 'mode'>): number =>
+  p.mode === MODE.SWIM ? SWIM_EYE : p.mode === MODE.SLIDE || p.mode === MODE.CROUCH ? LOW_EYE : EYE;
+
+/** Horizontal speed, m/s. */
+export const speedOf = (p: Pick<PlayerState, 'vx' | 'vz'>): number => len(p.vx, p.vz);
+
+/** Running faster than a walk on the ground: the sprint, for the animation to pump the arms. */
+export const sprinting = (p: Pick<PlayerState, 'mode' | 'vx' | 'vz'>): boolean =>
+  p.mode === MODE.GROUND && len(p.vx, p.vz) > RUN_SPEED + 0.5;
+
+/** The health a landing at `fall` m/s takes (PlayerState.fall): none up to FALL_SAFE. */
+export const bruise = (fall: number): number =>
+  fall > FALL_SAFE ? Math.ceil((fall - FALL_SAFE) / FALL_HP) : 0;
+
+/** The world's gravity: GRAVITY times the map's share (the moon's half gravity, the user, 2026-11-09). */
+export const gravity = (w: World): number => GRAVITY * (w.def.gravity ?? 1);
+
+/** Whether an arc of energy floored `p` (FLOOR_TICKS): he lies down for the stun's ticks over SHOCK_TICKS, and does not move. */
+export const floored = (p: Pick<PlayerState, 'zap' | 'stun'>): boolean =>
+  !!p.zap && p.stun > SHOCK_TICKS;
+
+/** Changes the mode, and starts counting the time in it. */
+export const enter = (p: PlayerState, mode: number): void => {
+  p.mode = mode;
+  p.t = 0;
+};
+
+/**
+ * A tackle lands on the player: he stumbles for `ticks` (STUMBLE_TICKS) and is thrown `knock`
+ * (STUMBLE_KNOCK) m/s along (dx, dz), a unit vector (the tackler's way). It ends a dash, a wall-run,
+ * a hang and a climb, and clears a jump press and the coyote window. For the host to call between
+ * two steps. The katana's shock calls it with its own ticks and knock.
+ */
+export const stumble = (
+  p: PlayerState,
+  dx: number,
+  dz: number,
+  ticks = STUMBLE_TICKS,
+  knock = STUMBLE_KNOCK,
+): void => {
+  p.stun = ticks;
+  p.vx = f32(dx * knock);
+  p.vz = f32(dz * knock);
+  p.dash = Math.min(p.dash, DASH_COOLDOWN - DASH_TICKS);
+  p.coyote = 0;
+  p.buffer = 0;
+  if (p.mode === MODE.HANG || p.mode === MODE.CLIMB) {
+    p.vy = 0;
+  }
+  if (
+    p.mode === MODE.HANG ||
+    p.mode === MODE.CLIMB ||
+    p.mode === MODE.WALLRUN ||
+    p.mode === MODE.CLING ||
+    p.mode === MODE.RIDE
+  ) {
+    enter(p, MODE.AIR);
+    p.edge = 0;
+  }
+};

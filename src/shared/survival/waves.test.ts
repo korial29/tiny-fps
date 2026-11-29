@@ -28,9 +28,9 @@ const peer = () => {
   return conn;
 };
 
-/** A survival room on ROOFTOPS with `n` humans in it. */
+/** A survival room on ROOFTOPS with `n` humans in it and no allied bot (`bots: 0`). */
 const survival = (n = 1, botSkill = 2, def = ROOFTOPS) => {
-  const r = new Room({ mode: 'survival', bots: 8, botSkill }, def);
+  const r = new Room({ mode: 'survival', bots: 0, botSkill }, def);
   const peers = Array.from({ length: n }, (_, k) => {
     const c = peer();
     r.connect(c);

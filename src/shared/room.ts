@@ -507,6 +507,9 @@ export class Room {
   declare guide: (typeof thinking)['guide'];
   declare wanted: (typeof thinking)['wanted'];
   declare fill: (typeof thinking)['fill'];
+  declare allies: (typeof thinking)['allies'];
+  declare muster: (typeof thinking)['muster'];
+  declare enlist: (typeof thinking)['enlist'];
   declare apply: (typeof stepping)['apply'];
   declare solids: (typeof stepping)['solids'];
   declare past: (typeof stepping)['past'];

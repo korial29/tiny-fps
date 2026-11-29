@@ -84,6 +84,17 @@ const BOTS: Record<string, string> = {
   8: 'Bots fill each team up to 4 players and make way when people join.',
 };
 
+/**
+ * Survival has one side of people, so the same picks read as the allied bots beside you: a side of
+ * 2 or of 4 (room/bots.ts, allies()), not two teams (the user, 2026-11-29).
+ */
+const ALLIES: Record<string, [string, string]> = {
+  0: ['None', 'No bots: your side is the people who join.'],
+  4: ['1 bot', 'One allied bot fights beside you and makes way when someone joins.'],
+  8: ['3 bots', 'Three allied bots fight beside you and make way when people join.'],
+};
+const VERSUS: Record<string, string> = { 0: 'None', 4: '2 v 2', 8: '4 v 4' };
+
 let game: TinyFps | undefined;
 
 /** The hints, the server URL and the summary under Play follow the choices, kept for the next visit. */
@@ -101,6 +112,10 @@ const sync = () => {
   $('game-tag').textContent = tag;
   $('game-name').textContent = title;
   $('game-hint').textContent = hint;
+  const survival = fields.game.value == 'survival';
+  for (const input of document.querySelectorAll<HTMLInputElement>('input[name="bots"]')) {
+    input.nextSibling!.textContent = survival ? ALLIES[input.value][0] : VERSUS[input.value];
+  }
   const none = fields.bots.value == '0';
   // The level waits with no bots, kept for when some come back.
   $('skill').classList.toggle('off', none);
@@ -110,14 +125,20 @@ const sync = () => {
   $('bots-hint').textContent = server
     ? 'Set by the server.'
     : none
-      ? BOTS[0]
-      : `${BOTS[fields.bots.value]} ${FEEL[+fields.skill.value >> 1]}`;
+      ? survival
+        ? ALLIES[0][1]
+        : BOTS[0]
+      : `${survival ? ALLIES[fields.bots.value][1] : BOTS[fields.bots.value]} ${FEEL[+fields.skill.value >> 1]}`;
   $('mode-hint').textContent = server
     ? 'Join a tiny-fps server. It picks the map and the bots.'
-    : 'Open this page in another tab to join the other team.';
+    : survival
+      ? 'Open this page in another tab to join your side.'
+      : 'Open this page in another tab to join the other team.';
   const bots = none
     ? 'no bots'
-    : `${level.toLowerCase()} bots ${fields.bots.value == '4' ? '2 v 2' : '4 v 4'}`;
+    : survival
+      ? ALLIES[fields.bots.value][0].replace('bot', `${level.toLowerCase()} bot`)
+      : `${level.toLowerCase()} bots ${VERSUS[fields.bots.value]}`;
   $('summary').textContent = server
     ? `On ${fields.url.value || 'a server'}`
     : `${MAPS[fields.map.value].name} · ${title.toLowerCase()} · ${bots}`;

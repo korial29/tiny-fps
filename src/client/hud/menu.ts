@@ -128,7 +128,9 @@ export const createMenu = (
     });
     // The xenomorph has no body, skin or haircut to pick (the user, 2026-11-16): one creature.
     const fixedLook = picked.role == ROLE.XENO || picked.role == ROLE.HUNTER;
-    [fixedLook, fixedLook, fixedLook || picked.role == ROLE.NINJA].forEach((h, g) => {
+    // Nor the astronaut a skin or haircut (the user, 2026-11-29): the helmet hides both.
+    const helmet = fixedLook || picked.role == ROLE.ASTRONAUT;
+    [fixedLook, helmet, helmet || picked.role == ROLE.NINJA].forEach((h, g) => {
       groups[g].hidden = h;
       // The labels over the skin and the haircut go with them.
       if (g) {

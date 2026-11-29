@@ -258,7 +258,10 @@ export const createLobby = (
     );
     const fixed = c.role == ROLE.XENO || c.role == ROLE.HUNTER;
     look.hidden = fixed;
-    hairs.parentElement!.hidden = c.role == ROLE.NINJA;
+    // The astronaut's helmet hides the face and hair (the user, 2026-11-29): no skin or haircut to pick.
+    const helmet = c.role == ROLE.ASTRONAUT;
+    skins.parentElement!.hidden = helmet;
+    hairs.parentElement!.hidden = helmet || c.role == ROLE.NINJA;
     const t = TRAITS[c.role!];
     title.textContent = t.name;
     pros.innerHTML = t.pros.map(s => `<li>${s}</li>`).join('');

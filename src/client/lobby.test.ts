@@ -72,6 +72,12 @@ describe('the character screen', () => {
     expect(all('.p li').map(li => li.textContent)).toEqual(TRAITS[ROLE.HUNTER].pros);
     expect(all('.c li').map(li => li.textContent)).toEqual(TRAITS[ROLE.HUNTER].cons);
     expect(q('.look').hidden).toBe(true);
+    // The astronaut's helmet hides the face and the hair: a body to pick, no skin or haircut.
+    group('Class')[0].click();
+    expect(q('.look').hidden).toBe(false);
+    const shown = () =>
+      ['Body', 'Skin', 'Hair'].map(l => !q(`[aria-label=${l}]`).parentElement!.hidden);
+    expect(shown()).toEqual([true, false, false]);
   });
 
   it('keeps the last choice for the next visit', () => {

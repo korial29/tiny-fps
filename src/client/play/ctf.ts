@@ -1,0 +1,60 @@
+import type { PlayerState, Snapshot } from '../../shared/types';
+import type { build } from '../../shared/world';
+import { flagDraws } from '../flag';
+import { packsOf } from '../props';
+import type { RackSet } from '../props';
+
+/** What each team has by its base: the same lists in the order of the map's teams. */
+export interface TeamLists {
+  bases: ReturnType<typeof build>['def']['teams'][number]['base'][];
+  racks: ReturnType<typeof build>['def']['teams'][number]['rack'][];
+  blades: ReturnType<typeof build>['def']['teams'][number]['blade'][];
+  rails: ReturnType<typeof build>['def']['teams'][number]['rail'][];
+  rifles: ReturnType<typeof build>['def']['teams'][number]['rifle'][];
+}
+
+/** The flags, bases, racks and packs the renderer and the lights draw, from the latest snapshot. */
+export const ctfOf = (
+  world: ReturnType<typeof build>,
+  match: Snapshot,
+  who: (id: number) => PlayerState | undefined,
+  { bases, racks, blades, rails, rifles }: TeamLists,
+  rackSet: RackSet,
+) => ({
+  bases,
+  flags: flagDraws(match.flags, bases, who),
+  racks,
+  blades,
+  rails,
+  rifles,
+  rackSet,
+  packs: packsOf(world.def.packs, match.packs),
+  ammo: packsOf(world.def.ammo, match.packs, world.def.packs?.length),
+  cells: packsOf(
+    world.def.cells,
+    match.packs,
+    (world.def.packs?.length ?? 0) + (world.def.ammo?.length ?? 0),
+  ),
+  vests: packsOf(
+    world.def.vests,
+    match.packs,
+    (world.def.packs?.length ?? 0) + (world.def.ammo?.length ?? 0) + (world.def.cells?.length ?? 0),
+  ),
+  furies: packsOf(
+    world.def.furies,
+    match.packs,
+    (world.def.packs?.length ?? 0) +
+      (world.def.ammo?.length ?? 0) +
+      (world.def.cells?.length ?? 0) +
+      (world.def.vests?.length ?? 0),
+  ),
+  plates: packsOf(
+    world.def.plates,
+    match.packs,
+    (world.def.packs?.length ?? 0) +
+      (world.def.ammo?.length ?? 0) +
+      (world.def.cells?.length ?? 0) +
+      (world.def.vests?.length ?? 0) +
+      (world.def.furies?.length ?? 0),
+  ),
+});

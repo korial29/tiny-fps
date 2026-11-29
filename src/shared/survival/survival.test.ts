@@ -6,7 +6,7 @@ import type { ServerText } from '../protocol';
 import { Room } from '../room';
 import { FLAG } from '../types';
 import type { Conn, Rules } from '../types';
-import { HUMANS, NEUTRAL_COLOR, SURVIVAL_TIME, XENOS, humanRole, modeOf } from '.';
+import { HUMANS, NEUTRAL_COLOR, SURVIVAL_TIME, WAVE_BREAK, XENOS, humanRole, modeOf } from '.';
 
 /** A peer that keeps the texts the room sends it. */
 const peer = () => {
@@ -56,14 +56,18 @@ describe('survival: the room', () => {
   it('puts the humans on one white team and the bots on the other as xenomorphs, for 300 s', () => {
     const r = room({ mode: 'survival', bots: 4 });
     const a = join(r);
+    // The xenomorphs come with the first wave (waves.test.ts).
+    for (let k = 0; k < WAVE_BREAK * TICK_HZ; k++) {
+      r.tick();
+    }
     const { players, you, mode } = roster(a);
     expect(mode).toBe('survival');
     expect(r.rules.timeLimit).toBe(SURVIVAL_TIME);
-    expect(r.ctf.wire().clock).toBe(SURVIVAL_TIME);
+    expect(r.ctf.wire().clock).toBe(SURVIVAL_TIME - WAVE_BREAK);
     const me = players.find(p => p.id === you)!;
     expect(me.team).toBe(HUMANS);
     const bots = players.filter(p => p.bot);
-    expect(bots).toHaveLength(3);
+    expect(bots).toHaveLength(2);
     expect(bots.every(p => p.team === XENOS && p.role === ROLE.XENO)).toBe(true);
     expect(players.every(p => p.color === NEUTRAL_COLOR)).toBe(true);
   });

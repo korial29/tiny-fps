@@ -27,3 +27,33 @@ export const isSurvival = (rules: Pick<Rules, 'mode'>): boolean =>
 /** A human may not be a xenomorph in survival: the class is the bots' (the user, 2026-11-29). */
 export const humanRole = (role: number | undefined): number | undefined =>
   role === ROLE.XENO ? ROLE.MARINE : role;
+
+/** Seconds a human lies down before he is back (the user, 2026-11-29: 8 s, so a group can be overrun). */
+export const SURVIVAL_DOWN = 8;
+
+/** Seconds between two waves: after the last xenomorph of one is down, or the first wave's wait. */
+export const WAVE_BREAK = 5;
+
+/** Seconds a wave lasts at most: past them the next one comes on top of what is left. */
+export const WAVE_TIME = 60;
+
+/** Metres from every human a xenomorph comes in at least, out of his sight when the map allows. */
+export const LAIR_CLEAR = 30;
+
+/**
+ * The xenomorphs of wave `n` (from 1) against `humans`: one more per human each wave, so a lone
+ * marine meets 2, 3, 4…, four of them 8, 12…, never past `room` (the places the humans leave).
+ */
+export const waveSize = (n: number, humans: number, room: number): number =>
+  Math.max(0, Math.min(room - humans, humans * (n + 1)));
+
+/** The bots' skill in wave `n`: one level more a wave from the room's, at most 7 (persona.ts). */
+export const waveSkill = (n: number, skill: number): number =>
+  Math.min(7, skill + Math.max(0, n - 1));
+
+/** How much faster the xenomorphs of wave `n` run than the first's: 5 % a wave. */
+export const wavePace = (n: number): number => 1 + 0.05 * Math.max(0, n - 1);
+
+/** How much harder their claws strike in wave `n`: 20 % a wave, rounded to whole health. */
+export const waveBite = (n: number, hp: number): number =>
+  Number.isFinite(hp) ? Math.round(hp * (1 + 0.2 * Math.max(0, n - 1))) : hp;

@@ -7,7 +7,6 @@ import {
   DASH_COOLDOWN,
   DASH_TICKS,
 } from '../constants';
-import { kitOf } from '../kit';
 import { felled } from '../gun';
 import { forward, speedOf, stumble } from '../physics';
 import { FRAG } from '../protocol';
@@ -85,7 +84,7 @@ export const harming = {
 
   /** The class `p` plays on this map (kit.ts). */
   kit(this: Room, p: Player) {
-    return kitOf(p.info.role, this.world.def);
+    return this.fierce(p);
   },
 
   /**
@@ -145,7 +144,7 @@ export const harming = {
     fell = 0,
   ): boolean {
     // A double damage running doubles whatever its holder deals to another.
-    hp *= by && by !== foe && by.state.fury ? 2 : 1;
+    hp = this.bite(by, hp) * (by && by !== foe && by.state.fury ? 2 : 1);
     const armor = foe.state.armor ?? 0;
     foe.state.armor = Math.max(0, armor - hp);
     if ((foe.state.hp -= Math.max(0, hp - armor)) > 0) {

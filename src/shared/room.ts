@@ -11,7 +11,7 @@ import type { ClientText } from './protocol';
 import { drive, park, skid } from './rover';
 import { Station } from './station';
 import { ROLE } from './kit';
-import { SURVIVAL_TIME, humanRole, isSurvival } from './survival';
+import { SURVIVAL_TIME, WAVE_BREAK, humanRole, isSurvival } from './survival';
 import { NOBODY } from './types';
 import type { Conn, Every, PlayerState, Rover, Rules } from './types';
 import { build } from './world';
@@ -27,6 +27,7 @@ import { driving } from './room/vehicles';
 import { flowing } from './room/flow';
 import { thinking } from './room/bots';
 import { stepping } from './room/step';
+import { waving } from './room/waves';
 export { chosen } from './room/shared';
 
 /**
@@ -127,6 +128,24 @@ export class Room {
 
   /** Ticks each vehicle has stood empty in the station with nobody in it, by index in `rovers`. */
   idle: number[] = [];
+
+  /** Survival's wave, from 1; 0 before the first (room/waves.ts). */
+  wave = 0;
+
+  /** The xenomorphs the wave brought, the bots the room fills up to in survival. */
+  horde = 0;
+
+  /** Ticks the wave has been fought. */
+  fought = 0;
+
+  /** Ticks before the next wave comes; 0 while one is fought. */
+  lull = WAVE_BREAK * TICK_HZ;
+
+  /** Ticks each human down in survival waits before his own count runs (rest()). */
+  downs = new Map<number, number>();
+
+  /** Lairs given so far, so that the next xenomorph comes in elsewhere. */
+  lairs = 0;
 
   /** Missing rules fall back to RULES. The map is the rules' one, unless a definition is given. */
   public constructor(rules: Partial<Rules> = {}, def?: WorldDef) {
@@ -326,6 +345,7 @@ export class Room {
       players.filter(p => !p.state.down).map(p => [p.state.x, p.state.y, p.state.z]),
       this.rovers.filter(r => r.driver !== NOBODY).map(r => [r.x, r.y, r.z]),
     );
+    this.surge(players);
     // Someone lying down touches no flag, nor does a driver.
     const turn = this.ctf.tick(
       players
@@ -492,6 +512,13 @@ export class Room {
   declare past: (typeof stepping)['past'];
   declare around: (typeof stepping)['around'];
   declare hulls: (typeof stepping)['hulls'];
+  declare surge: (typeof waving)['surge'];
+  declare rest: (typeof waving)['rest'];
+  declare rise: (typeof waving)['rise'];
+  declare calm: (typeof waving)['calm'];
+  declare lair: (typeof waving)['lair'];
+  declare fierce: (typeof waving)['fierce'];
+  declare bite: (typeof waving)['bite'];
 }
 
 Object.assign(
@@ -505,4 +532,5 @@ Object.assign(
   flowing,
   thinking,
   stepping,
+  waving,
 );

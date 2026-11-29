@@ -32,6 +32,7 @@ export const flowing = {
       t: 'end',
       score: this.ctf.score,
       players: tally,
+      ...(isSurvival(this.rules) ? { wave: this.wave, lost: this.ctf.lost } : {}),
     } satisfies ServerText);
     players.forEach(p => p.conn.send(msg));
   },
@@ -44,6 +45,7 @@ export const flowing = {
     this.fresh();
     this.station.reset();
     shut(this.world);
+    this.calm();
     for (const p of players) {
       const { shots, hits } = p.state;
       p.state = { ...this.place(p.info.id, p.info.team, put, this.kit(p)), shots, hits };
@@ -104,12 +106,16 @@ export const flowing = {
         ...choice,
         ...(bot ? { bot } : {}),
       },
-      state: this.place(
-        id,
-        team,
-        players.map(p => p.state),
-        kitOf(choice.role, this.world.def),
-      ),
+      state: {
+        ...this.place(
+          id,
+          team,
+          players.map(p => p.state),
+          kitOf(choice.role, this.world.def),
+        ),
+        // A survival xenomorph comes in at a lair, far from the humans (room/waves.ts).
+        ...(survival && bot ? this.lair(id) : {}),
+      },
       since: this.joins++,
       bank: INPUT_BURST,
       ack: 0xffff,
@@ -141,7 +147,7 @@ export const flowing = {
           map: this.mapName,
           host: this.host()?.info.id,
           next: this.next,
-          ...(isSurvival(this.rules) ? { mode: 'survival' as const } : {}),
+          ...(isSurvival(this.rules) ? { mode: 'survival' as const, wave: this.wave } : {}),
         } satisfies ServerText),
       ),
     );

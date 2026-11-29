@@ -43,6 +43,8 @@ import { createCues, filled, heat } from './cues';
 import { muzzleOf, fired, swung, struck, voiceOf, life, dreadful } from './events';
 import type { Combat, Blade } from './types';
 import { surface } from '../melt';
+import { SURVIVAL_DOWN } from '../../shared/survival';
+import { isNeutral } from '../survival/look';
 
 export const createCombat = (
   world: World,
@@ -80,6 +82,8 @@ export const createCombat = (
   /** The own player after each live step that fired, since the last frame. */
   let pending: PlayerState[] = [];
   let before: PlayerState | undefined;
+  /** When the own runner fell, by performance.now(); 0 while he is up. */
+  let fellAt = 0;
   let held = false;
   /** Seconds since the last buzz of the saber locks. */
   let buzz = 0;
@@ -317,7 +321,16 @@ export const createCombat = (
           side ? me.ammo : (me.side ?? -1),
         );
         cuts.forEach(c => swish(c, undefined, hunter(me.id) && c < FIST_CUE));
-        hud.down(fx.lie, me.down / TICK_HZ);
+        // Survival holds the count at DOWN_TICKS until SURVIVAL_DOWN is nearly over (room/waves.ts):
+        // the time left is counted here from the fall.
+        if (me.down && !fellAt) {
+          fellAt = performance.now();
+        } else if (!me.down) {
+          fellAt = 0;
+        }
+        const rest =
+          isNeutral() && fellAt ? SURVIVAL_DOWN - (performance.now() - fellAt) / 1000 : 0;
+        hud.down(fx.lie, Math.max(me.down / TICK_HZ, rest));
         before = { ...me };
       } else {
         before = undefined;

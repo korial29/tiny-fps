@@ -12,7 +12,7 @@ import { BotCombat } from './combat';
 import { ARM, FLAG_WAIT, HOVER, HUNT, HUNT_Y, LOW, MEND, PAUSE, REPLAN, SWEEP } from './constants';
 import { at, flat } from './geometry';
 import { round, squad } from './team';
-import type { Intent, Sight } from './types';
+import type { Intent, Seen, Sight } from './types';
 
 export class BotGoal extends BotCombat {
   /** Where it wants to be. */
@@ -48,6 +48,22 @@ export class BotGoal extends BotCombat {
       return home.base;
     }
     this.flagWait = 0;
+    if (s.swarm) {
+      const prey = others
+        .filter(o => o.team !== team && !o.state.down)
+        .reduce<Seen | undefined>(
+          (best, o) =>
+            !best ||
+            flat(p.x, p.z, o.state.x, o.state.z) < flat(p.x, p.z, best.state.x, best.state.z)
+              ? o
+              : best,
+          undefined,
+        );
+      if (prey) {
+        this.why = 'hunt';
+        return at(prey.state);
+      }
+    }
     const { roles, trouble } =
       s.squad ?? squad(team, [{ ...me, bot: true }, ...others], flags, world);
     const role = roles.get(me.id);

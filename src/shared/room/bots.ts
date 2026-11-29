@@ -7,6 +7,8 @@ import { SHIP } from '../ship';
 import type { Errand } from '../sortie';
 import { RIDE } from '../valet';
 import { PHASE, STATION, inside } from '../station';
+import { isSurvival } from '../survival';
+import { lairsOf } from '../survival/lairs';
 import { NOBODY } from '../types';
 import type { Conn, Rover } from '../types';
 import { SORTIE_AFTER, WATCH, BOT_NAMES, BOT_ROLES } from './shared';
@@ -40,6 +42,7 @@ export const thinking = {
         }
       }
     }
+    const survival = isSurvival(this.rules);
     for (const [index, p] of players.entries()) {
       if (p.bot) {
         const me = others[index];
@@ -55,6 +58,7 @@ export const thinking = {
           hunters,
           packs: health,
           squad: squads[p.info.team],
+          ...(survival ? { swarm: true } : {}),
         });
         p.seq = ((p.seq ?? -1) + 1) & 0xffff;
         // Built only for a bot someone watches.
@@ -174,13 +178,20 @@ export const thinking = {
 
   /** The bots' map of the world, built when it loads rather than in the tick of a bot's first plan. */
   guide(this: Room): void {
-    if (this.rules.bots) {
+    if (isSurvival(this.rules)) {
+      // The xenomorphs' lairs, with the mesh they are found on.
+      lairsOf(this.world);
+    } else if (this.rules.bots) {
       navOf(this.world);
     }
   },
 
   /** The players the bots fill the room up to: none with no human. */
   wanted(this: Room): number {
+    if (isSurvival(this.rules)) {
+      // The wave's xenomorphs, whatever `bots` says (room/waves.ts).
+      return this.size ? Math.min(this.size + this.horde, this.rules.maxPlayers) : 0;
+    }
     return this.size ? Math.min(this.rules.bots ?? 0, this.rules.maxPlayers) : 0;
   },
 
@@ -206,7 +217,7 @@ export const thinking = {
         // The first name no bot here bears.
         const names = players.map(p => p.info.name);
         const n = BOT_NAMES.findIndex(b => !names.includes(`${b} (bot)`));
-        const name = n < 0 ? 'Bot' : `${BOT_NAMES[n]} (bot)`;
+        const name = isSurvival(this.rules) ? 'Xeno' : n < 0 ? 'Bot' : `${BOT_NAMES[n]} (bot)`;
         this.join(conn, name, { role: BOT_ROLES[Math.max(n, 0) % BOT_ROLES.length] }, true);
       } else {
         return;

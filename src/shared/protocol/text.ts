@@ -1,0 +1,84 @@
+import type { BotView } from '../bot';
+import type { Choice, PlayerInfo } from '../types';
+
+/**
+ * join: the first frame of a peer, with what he picked on the title screen (Choice: the body, BODY,
+ * the man without it; the skin, the haircut, the class). map: the host picks the map of the next
+ * match (MAPS key). body: a joined player changes his choice, at once.
+ */
+export type ClientText =
+  | ({ t: 'join'; name: string } & Choice)
+  | { t: 'map'; map: string }
+  | ({ t: 'body'; body: number } & Choice)
+  /** Watch a bot (its id) and get what it is up to, or stop (no id). */
+  | { t: 'watch'; id?: number };
+
+/** What a player did in a match, for the end screen: it carries the name and the team, which a leaver takes out of the roster. */
+export interface Result {
+  id: number;
+  name: string;
+  team: number;
+  caps: number;
+  returns: number;
+  /** Enemies he put down. */
+  frags: number;
+}
+
+/** What put a player down, in a frag message. */
+/** CLAW is all the xenomorph's: claws, tail, pounce, and its acid. */
+export const FRAG = {
+  GUN: 0,
+  BLADE: 1,
+  FIST: 2,
+  RAIL: 3,
+  NADE: 4,
+  VEHICLE: 5,
+  CLAW: 6,
+  /** The xenomorph's pounce that ate his head (GLORY_HP). */
+  GLORY: 7,
+} as const;
+
+export type ServerText =
+  /**
+   * Everyone in the room, `you` among them, the map played (MAPS key), the host's id (who picks
+   * the map) and the map he picked for the next match, when it is another one.
+   */
+  | {
+      t: 'roster';
+      you: number;
+      players: PlayerInfo[];
+      map?: string;
+      host?: number;
+      next?: string;
+      /** The game played (Rules.mode); absent, capture the flag. */
+      mode?: 'ctf' | 'survival';
+      /** Survival's wave, from 1; 0 before the first. */
+      wave?: number;
+    }
+  | { t: 'full' }
+  /**
+   * Player `by` put his enemy `who` down with `how` (FRAG): his `n`th frag this match, and `first`
+   * when it is the match's first. Not sent for a fall, an own blast or after the match.
+   */
+  | { t: 'frag'; by: number; who: number; how: number; n: number; first?: true }
+  /** The match is over: the final captures of red and blue, and every player's result. */
+  | {
+      t: 'end';
+      score: [number, number];
+      players: Result[];
+      /** Survival: the wave the humans got to, and whether they were overrun before the clock ran out. */
+      wave?: number;
+      lost?: boolean;
+    }
+  /** What the bot a player watches is up to, ten times a second. */
+  | ({ t: 'bot' } & BotView);
+
+/** Returns null on anything that is not a known text message. */
+export const parseText = <T extends ClientText | ServerText>(raw: string): T | null => {
+  try {
+    const msg = JSON.parse(raw);
+    return msg && typeof msg.t === 'string' ? msg : null;
+  } catch {
+    return null;
+  }
+};

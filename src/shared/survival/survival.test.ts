@@ -6,7 +6,16 @@ import type { ServerText } from '../protocol';
 import { Room } from '../room';
 import { FLAG } from '../types';
 import type { Conn, Rules } from '../types';
-import { HUMANS, NEUTRAL_COLOR, SURVIVAL_TIME, WAVE_BREAK, XENOS, humanRole, modeOf } from '.';
+import {
+  HUMANS,
+  NEUTRAL_COLOR,
+  SURVIVAL_TIME,
+  WAVE_BREAK,
+  XENOS,
+  XENO_COLOR,
+  humanRole,
+  modeOf,
+} from '.';
 
 /** A peer that keeps the texts the room sends it. */
 const peer = () => {
@@ -53,8 +62,8 @@ describe('survival: the mode', () => {
 });
 
 describe('survival: the room', () => {
-  it('puts the humans on one white team and the bots on the other as xenomorphs, for 300 s', () => {
-    const r = room({ mode: 'survival', bots: 4 });
+  it('puts the humans on one white team and the xenomorph bots on the other in red, for 300 s', () => {
+    const r = room({ mode: 'survival', bots: 0 });
     const a = join(r);
     // The xenomorphs come with the first wave (waves.test.ts).
     for (let k = 0; k < WAVE_BREAK * TICK_HZ; k++) {
@@ -65,11 +74,43 @@ describe('survival: the room', () => {
     expect(r.rules.timeLimit).toBe(SURVIVAL_TIME);
     expect(r.ctf.wire().clock).toBe(SURVIVAL_TIME - WAVE_BREAK);
     const me = players.find(p => p.id === you)!;
-    expect(me.team).toBe(HUMANS);
+    expect(me).toMatchObject({ team: HUMANS, color: NEUTRAL_COLOR });
     const bots = players.filter(p => p.bot);
     expect(bots).toHaveLength(2);
     expect(bots.every(p => p.team === XENOS && p.role === ROLE.XENO)).toBe(true);
-    expect(players.every(p => p.color === NEUTRAL_COLOR)).toBe(true);
+    expect(bots.every(p => p.color === XENO_COLOR)).toBe(true);
+  });
+
+  // The menu's bots count both teams of capture the flag: half of them fight beside the humans
+  // (the user, 2026-11-29: with bots picked, I was still alone).
+  it.each([
+    [0, 0],
+    [4, 1],
+    [8, 3],
+  ])('with %i bots picked, puts %i allied bots beside one human', (bots, allies) => {
+    const r = room({ mode: 'survival', bots });
+    const a = join(r, { role: ROLE.XENO });
+    const mine = roster(a).players.filter(p => p.bot && p.team === HUMANS);
+    expect(mine).toHaveLength(allies);
+    expect(mine.every(p => p.role !== ROLE.XENO && p.color === NEUTRAL_COLOR)).toBe(true);
+  });
+
+  it('makes way for a person who joins: the allied bots fill the humans side, no more', () => {
+    const r = room({ mode: 'survival', bots: 8 });
+    const a = join(r);
+    expect(roster(a).players.filter(p => p.bot && p.team === HUMANS)).toHaveLength(3);
+    join(r);
+    const players = roster(a).players.filter(p => p.team === HUMANS);
+    expect(players).toHaveLength(4);
+    expect(players.filter(p => p.bot)).toHaveLength(2);
+  });
+
+  it('brings the allied bots in with the humans, never at a lair', () => {
+    const r = room({ mode: 'survival', bots: 4 });
+    join(r);
+    const [me, ally] = r.players().filter(p => p.info.team === HUMANS);
+    expect(ally.info.bot).toBe(true);
+    expect(Math.hypot(ally.state.x - me.state.x, ally.state.z - me.state.z)).toBeLessThan(15);
   });
 
   it('keeps a time limit the rules give', () => {

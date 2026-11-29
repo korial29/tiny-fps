@@ -49,7 +49,8 @@ export const waving = {
     if (!isSurvival(this.rules) || this.ctf.over) {
       return;
     }
-    const humans = players.filter(p => !p.bot);
+    // The people and their allied bots: they rest, are seared and lose together.
+    const humans = players.filter(p => p.info.team !== XENOS);
     const xenos = players.filter(p => p.bot && p.info.team === XENOS);
     for (const p of humans) {
       this.rest(p);
@@ -129,8 +130,8 @@ export const waving = {
 
   /** Where the xenomorph `id` comes in: a lair (lairs.ts), facing the nearest human. */
   lair(this: Room, id: number): Partial<PlayerState> {
-    const humans = this.humans()
-      .filter(p => !p.state.down)
+    const humans = this.players()
+      .filter(p => p.info.team !== XENOS && !p.state.down)
       .map(p => p.state);
     const at = lairFor(this.world, humans, this.lairs++ + id);
     if (!at) {

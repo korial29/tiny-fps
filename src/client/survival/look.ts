@@ -3,7 +3,7 @@
 import { TEAM_COLOR } from '../../shared/constants';
 import { ROLE, rolesOf } from '../../shared/kit';
 import { TEAM_TINT } from '../../shared/map';
-import { NEUTRAL_COLOR } from '../../shared/survival';
+import { NEUTRAL_COLOR, XENOS, XENO_COLOR } from '../../shared/survival';
 import type { Vec3 } from '../mesh';
 import type { WorldDef } from '../../shared/world';
 
@@ -32,8 +32,9 @@ export const waveOf = (): number => wave;
 export const offered = (def: WorldDef): number[] =>
   rolesOf(def).filter(r => !neutral || r != ROLE.XENO);
 
-/** A team's CSS colour, white in survival. */
-export const teamColor = (team: number): string => (neutral ? NEUTRAL_COLOR : TEAM_COLOR[team]);
+/** A team's CSS colour: in survival white for the humans, red for the xenomorphs. */
+export const teamColor = (team: number): string =>
+  neutral ? (team === XENOS ? XENO_COLOR : NEUTRAL_COLOR) : TEAM_COLOR[team];
 
 /** A team's brush tint, the neutral one in survival. */
 export const teamTint = (team: number): Vec3 => (neutral ? NEUTRAL_TINT : TEAM_TINT[team]);

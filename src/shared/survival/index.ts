@@ -1,6 +1,7 @@
 // Survival (the user, 2026-11-29): the humans hold out together against waves of xenomorph bots.
 // The room keeps its two teams so that every foe test stays as it is: the humans are team 0, the
-// xenomorphs team 1. Only the look is neutral: no flag, no team colour, everyone and every base white.
+// xenomorphs team 1. Only the look is neutral: no flag, the humans and every base white, the
+// xenomorphs red (XENO_COLOR).
 import { ROLE } from '../kit';
 import type { Rules } from '../types';
 
@@ -8,8 +9,11 @@ import type { Rules } from '../types';
 export const MODES = ['ctf', 'survival'] as const;
 export type GameMode = (typeof MODES)[number];
 
-/** What everyone and every base wears in survival, in place of the team colours. */
+/** What the humans, their allied bots and every base wear in survival, in place of the team colours. */
 export const NEUTRAL_COLOR = '#ffffff';
+
+/** The xenomorphs' colour in survival: red, told apart at once from the white allied bots (the user, 2026-11-29). */
+export const XENO_COLOR = '#ff3d4f';
 
 /** Seconds to hold out: the humans win when the clock runs out (the user, 2026-11-29). */
 export const SURVIVAL_TIME = 300;

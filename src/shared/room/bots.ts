@@ -8,7 +8,7 @@ import type { Errand } from '../sortie';
 import { bunkerErrands } from './bunker';
 import { RIDE } from '../valet';
 import { PHASE, STATION, inside } from '../station';
-import { isSurvival } from '../survival';
+import { HUMANS, XENOS, isSurvival } from '../survival';
 import { lairsOf } from '../survival/lairs';
 import { NOBODY } from '../types';
 import type { Conn, Rover } from '../types';
@@ -193,10 +193,68 @@ export const thinking = {
   /** The players the bots fill the room up to: none with no human. */
   wanted(this: Room): number {
     if (isSurvival(this.rules)) {
-      // The wave's xenomorphs, whatever `bots` says (room/waves.ts).
-      return this.size ? Math.min(this.size + this.horde, this.rules.maxPlayers) : 0;
+      // The humans' side, allies included, and the wave's xenomorphs (room/waves.ts).
+      return this.size
+        ? Math.min(this.size + this.allies(this.size) + this.horde, this.rules.maxPlayers)
+        : 0;
     }
     return this.size ? Math.min(this.rules.bots ?? 0, this.rules.maxPlayers) : 0;
+  },
+
+  /**
+   * Survival's allied bots beside `humans` people: the menu's `bots` count both teams of capture
+   * the flag, so its half is the humans' side, which the bots fill up and leave as people join (the
+   * user, 2026-11-29: with bots picked, I was still alone).
+   */
+  allies(this: Room, humans: number): number {
+    return humans ? Math.max(0, ((this.rules.bots ?? 0) >> 1) - humans) : 0;
+  },
+
+  /**
+   * Survival's bots in and out: the allies beside the people (allies()) and the wave's xenomorphs
+   * (horde), within `room` players. Allies go first when the room is short: a person who joins
+   * takes an ally's place.
+   */
+  muster(this: Room, room: number): void {
+    const allies = this.allies(this.size);
+    const xenos = this.size ? this.horde : 0;
+    for (;;) {
+      const players = this.players();
+      const mine = players.filter(p => p.bot && p.info.team === HUMANS);
+      const theirs = players.filter(p => p.bot && p.info.team === XENOS);
+      const full = players.length >= room;
+      const out =
+        mine.length > allies
+          ? mine.at(-1)
+          : theirs.length > xenos
+            ? theirs.at(-1)
+            : players.length > room
+              ? (mine.at(-1) ?? theirs.at(-1))
+              : undefined;
+      if (out) {
+        this.peers.delete(out.conn);
+        this.ctf.leave(out.info.id);
+        this.freed.add(out.info.id);
+      } else if (!full && mine.length < allies) {
+        this.enlist(players, HUMANS);
+      } else if (!full && theirs.length < xenos) {
+        this.enlist(players, XENOS);
+      } else {
+        return;
+      }
+    }
+  },
+
+  /** One bot in, on survival's `side` or capture the flag's smaller team, named after those here. */
+  enlist(this: Room, players: Player[], side?: number): void {
+    // What the room sends a bot is of no use: it reads the room itself.
+    const conn: Conn = { send: () => undefined };
+    this.peers.set(conn, null);
+    // The first name no bot here bears.
+    const names = players.map(p => p.info.name);
+    const n = BOT_NAMES.findIndex(b => !names.includes(`${b} (bot)`));
+    const name = side === XENOS ? 'Xeno' : n < 0 ? 'Bot' : `${BOT_NAMES[n]} (bot)`;
+    this.join(conn, name, { role: BOT_ROLES[Math.max(n, 0) % BOT_ROLES.length] }, true, side);
   },
 
   /**
@@ -204,6 +262,10 @@ export const thinking = {
    * on the smaller team and leaves the larger one.
    */
   fill(this: Room, want: number = this.wanted()): void {
+    if (isSurvival(this.rules)) {
+      this.muster(want);
+      return;
+    }
     for (;;) {
       const players = this.players();
       const reds = players.filter(p => p.info.team === 0).length;
@@ -215,14 +277,7 @@ export const thinking = {
         this.ctf.leave(out.info.id);
         this.freed.add(out.info.id);
       } else if (players.length < want) {
-        // What the room sends a bot is of no use: it reads the room itself.
-        const conn: Conn = { send: () => undefined };
-        this.peers.set(conn, null);
-        // The first name no bot here bears.
-        const names = players.map(p => p.info.name);
-        const n = BOT_NAMES.findIndex(b => !names.includes(`${b} (bot)`));
-        const name = isSurvival(this.rules) ? 'Xeno' : n < 0 ? 'Bot' : `${BOT_NAMES[n]} (bot)`;
-        this.join(conn, name, { role: BOT_ROLES[Math.max(n, 0) % BOT_ROLES.length] }, true);
+        this.enlist(players);
       } else {
         return;
       }

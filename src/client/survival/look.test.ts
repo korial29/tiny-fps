@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { TEAM_COLOR } from '../../shared/constants';
 import { ROLE, rolesOf } from '../../shared/kit';
 import { HIGHLINE, TEAM_TINT } from '../../shared/map';
-import { NEUTRAL_COLOR } from '../../shared/survival';
+import { NEUTRAL_COLOR, XENO_COLOR } from '../../shared/survival';
 import { TEX } from '../../shared/types';
 import type { WorldDef } from '../../shared/world';
 import { NEUTRAL_TINT, looked, offered, setNeutral, teamColor, teamTint } from './look';
@@ -40,7 +40,7 @@ describe('survival look', () => {
     expect(out.brushes[1]).toBe(DEF.brushes[1]);
     expect(DEF.brushes[0].tint).toEqual(TEAM_TINT[0]);
     expect(looked(DEF)).toBe(out);
-    expect([teamColor(0), teamColor(1)]).toEqual([NEUTRAL_COLOR, NEUTRAL_COLOR]);
+    expect([teamColor(0), teamColor(1)]).toEqual([NEUTRAL_COLOR, XENO_COLOR]);
     expect(teamTint(0)).toBe(NEUTRAL_TINT);
   });
 

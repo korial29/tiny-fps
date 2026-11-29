@@ -5,7 +5,7 @@ import type { Kit } from '../kit';
 import { shut } from '../doors';
 import { spawn } from '../physics';
 import type { ServerText } from '../protocol';
-import { HUMANS, NEUTRAL_COLOR, XENOS, humanRole, isSurvival } from '../survival';
+import { HUMANS, NEUTRAL_COLOR, XENOS, XENO_COLOR, humanRole, isSurvival } from '../survival';
 import type { Conn, PlayerState } from '../types';
 import { SPAWN_CLEAR, SPLAT_COOLDOWN, chosen, cleanName, unique } from './shared';
 import type { Player } from './shared';
@@ -68,6 +68,7 @@ export const flowing = {
     name: unknown,
     picked: Record<string, unknown> = {},
     bot = false,
+    side: number = XENOS,
   ): void {
     // A human takes a bot's place: one goes first, from the larger team.
     if (!bot && this.players().some(p => p.bot)) {
@@ -83,14 +84,14 @@ export const flowing = {
     while (players.some(p => p.info.id === id) || this.freed.has(id)) {
       id++;
     }
-    // The smaller team, red when they are equal. In survival the humans are one team, the
-    // xenomorph bots the other, and nobody wears a team colour.
+    // The smaller team, red when they are equal. In survival the humans and their allied bots are
+    // one team in white, the xenomorph bots the other in red.
     const survival = isSurvival(this.rules);
     const reds = players.filter(p => p.info.team === 0).length;
-    const team = survival ? (bot ? XENOS : HUMANS) : reds > players.length - reds ? 1 : 0;
+    const team = survival ? (bot ? side : HUMANS) : reds > players.length - reds ? 1 : 0;
     const choice = chosen(picked);
     if (survival) {
-      choice.role = bot ? ROLE.XENO : humanRole(choice.role);
+      choice.role = team === XENOS ? ROLE.XENO : humanRole(choice.role);
     }
     const player: Player = {
       conn,
@@ -102,7 +103,7 @@ export const flowing = {
           players.map(p => p.info.name),
         ),
         team,
-        color: survival ? NEUTRAL_COLOR : TEAM_COLOR[team],
+        color: survival ? (team === XENOS ? XENO_COLOR : NEUTRAL_COLOR) : TEAM_COLOR[team],
         ...choice,
         ...(bot ? { bot } : {}),
       },
@@ -114,7 +115,7 @@ export const flowing = {
           kitOf(choice.role, this.world.def),
         ),
         // A survival xenomorph comes in at a lair, far from the humans (room/waves.ts).
-        ...(survival && bot ? this.lair(id) : {}),
+        ...(survival && team === XENOS ? this.lair(id) : {}),
       },
       since: this.joins++,
       bank: INPUT_BURST,

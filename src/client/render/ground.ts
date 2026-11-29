@@ -1,0 +1,121 @@
+import type { World } from '../../shared/world';
+import { GAP, cells, seen } from '../cells';
+import { instanceDraw } from '../instances/draw';
+import { STRIDE } from '../mesh';
+import { lagoon } from '../shore';
+import { plumes } from '../smoke';
+import type { Buffers } from './buffers';
+import type { Programs } from './programs';
+import { GRASS_REACH, GRASS_TILE, GROVE_FAR, GROVE_NEAR } from './scene';
+import type { Decor } from './scene';
+
+/** What the level draws: its vertices cut into the runs each pass draws, and the draws that go with them. */
+export interface Ground {
+  /** The Earth, the last of the ground's vertices (the stars are the sky's). */
+  heavensN: number;
+  /** Landfall's sea, the last of the ground's vertices: drawn apart, after what stands in it. */
+  seaN: number;
+  /** Its smoke and fires, the last before the sea: drawn apart too, after the sky they rise into. */
+  smokeN: number;
+  /** Its canopy's glass, before the smoke: drawn apart, blended, after the sky seen through it. */
+  glassN: number;
+  /** Its undergrowth, before the glass: drawn near the eye only, in no shadow map. */
+  grassN: number;
+  /** The ground's opaque vertices, before the undergrowth, the Earth, the glass, the smoke and the sea. */
+  opaque: number;
+  /** Where what follows the undergrowth starts: the glass, the smoke, the sea. */
+  after: number;
+  /** The glass, right after them, as one run: its two passes are skipped when it is out of view. */
+  panes: ReturnType<typeof cells>;
+  paned: Int32Array;
+  /** What the map draws by instance (instances/): Landfall's palms. */
+  trees: ReturnType<typeof instanceDraw> | undefined;
+  /**
+   * Draws the palms in the frustum of `m`: near ones within GROVE_NEAR of `at`, far ones past it to
+   * GROVE_FAR unless `shadow`, with the land's dither (`faded`) but in a shadow pass.
+   */
+  palms: (m: Float32Array, at: ArrayLike<number>, shadow?: boolean) => void;
+  /** Draws the undergrowth's tiles in the frustum of `m` within GRASS_REACH of `eye`. */
+  grass: (m: Float32Array, at: ArrayLike<number>) => void;
+  /** Draws the ground's opaque runs in the frustum of `m`, the matrix the pass draws with. */
+  map: (m: Float32Array) => void;
+}
+
+export const createGround = (
+  gl: WebGL2RenderingContext,
+  world: World,
+  d: Decor,
+  ground: number[],
+  P: Programs,
+  B: Buffers,
+): Ground => {
+  const heavensN = world.def.scenery === 'moon' ? d.sky.length / STRIDE : 0;
+  const seaN = world.def.scenery === 'beach' ? lagoon(world.def).length / STRIDE : 0;
+  const smokeN = seaN && plumes(world.def, d.blazes).length / STRIDE;
+  const glassN = seaN && (d.glass?.length ?? 0) / STRIDE;
+  const grassN = seaN && (d.grass?.length ?? 0) / STRIDE;
+  const opaque = ground.length / STRIDE - heavensN - grassN - glassN - smokeN - seaN;
+  const after = opaque + grassN;
+  /** Those cut into runs, each pass drawing those in its view (cells.ts), and the draws of the last one. */
+  const runs = cells(ground, opaque);
+  const draws = new Int32Array(runs.n * 2);
+  const panes = cells(ground.slice(after * STRIDE, (after + glassN) * STRIDE), glassN, 1e9);
+  /** The undergrowth's tiles, and the draws of the last pass. */
+  const tufts = cells(
+    ground.slice(opaque * STRIDE, (opaque + grassN) * STRIDE),
+    grassN,
+    GRASS_TILE,
+  );
+  const tuftDraws = new Int32Array(tufts.n * 2);
+  const trees = seaN && d.instances ? instanceDraw(gl, d.instances) : undefined;
+  const palms = (m: Float32Array, at: ArrayLike<number>, shadow = false) => {
+    if (!trees) {
+      return;
+    }
+    if (!shadow && P.faded) {
+      P.use(P.faded);
+    }
+    trees.draw(m, at, GROVE_NEAR, GROVE_FAR, shadow, sm => P.uni('uniform1i', 'Sm', sm));
+    gl.bindVertexArray(B.main);
+    gl.bindBuffer(gl.ARRAY_BUFFER, B.frameBuf);
+    if (!shadow && P.faded) {
+      P.use(P.land);
+    }
+  };
+  const grass = (m: Float32Array, at: ArrayLike<number>) => {
+    const n = seen(tufts, m, tuftDraws, GAP, at, GRASS_REACH);
+    // With the palms by instance, the undergrowth thins out by the pixel over its last 7 m (VERT's Gf).
+    if (P.faded) {
+      P.use(P.faded);
+      P.uni('uniform2f', 'Gf', GRASS_REACH - 7, GRASS_REACH);
+    }
+    for (let i = 0; i < n; i++) {
+      gl.drawArrays(gl.TRIANGLES, opaque + tuftDraws[i * 2], tuftDraws[i * 2 + 1]);
+    }
+    if (P.faded) {
+      P.uni('uniform2f', 'Gf', 0, 0);
+      P.use(P.land);
+    }
+  };
+  const map = (m: Float32Array) => {
+    const n = seen(runs, m, draws);
+    for (let i = 0; i < n; i++) {
+      gl.drawArrays(gl.TRIANGLES, draws[i * 2], draws[i * 2 + 1]);
+    }
+  };
+  return {
+    heavensN,
+    seaN,
+    smokeN,
+    glassN,
+    grassN,
+    opaque,
+    after,
+    panes,
+    paned: new Int32Array(2),
+    trees,
+    palms,
+    grass,
+    map,
+  };
+};

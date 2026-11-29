@@ -39,7 +39,7 @@ new code small and in folders.
   PR, unless the user says otherwise. Split along existing seams (shaders,
   geometry, maths, state, types) and keep each piece under about 400 lines.
 - Keep the old path as a thin entry that re-exports the folder (`export * from
-'./render/camera'`). Imports elsewhere then stay valid, and tests keep
+  './render/camera'`). Imports elsewhere then stay valid, and tests keep
   importing `./render`. Move a test next to the piece it covers when you split.
 - Keep a split a pure move: no behaviour change, no renamed symbol. Check it
   with `tsc`, oxlint, oxfmt and the narrow tests of that module.
@@ -157,10 +157,15 @@ in the same change and consult the user about any remaining increase.
 - When I say a change is OK, suggest I run /clear before you create the PR.
   The PR and CI steps need only the branch and its diff, not the history of
   the iterations.
-- Before you suggest /clear with work still pending, copy the follow-up prompt
-  for the next session into my clipboard with `pbcopy`, then say it is there.
-  Make it stand on its own: the branch, the worktree path and what is left to
-  do (tests to update, screenshots, release label, CI).
+- Before you suggest /clear with work still pending, write the follow-up prompt
+  for the next session to `.claude/handoff.md` at the root of the checkout the
+  session started in (`$CLAUDE_PROJECT_DIR`, not a worktree), then say it is
+  there. Make it stand on its own: the branch, the worktree path and what is
+  left to do (tests to update, screenshots, release label, CI). The
+  `SessionStart` hook in `.claude/hooks/handoff.mjs` injects it after the next
+  /clear or compaction and deletes it, so I type /clear alone. A forgotten
+  /clear then falls back to the compaction. Rewrite the file when the plan
+  changes, and delete it when the work it describes is done.
 - After about five visual iterations (screenshots) on the same change,
   suggest I run /compact.
 - For broad searches or exploration, delegate to a subagent so the

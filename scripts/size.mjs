@@ -126,7 +126,8 @@ const BUDGETS = [
   // 305,920 B: Landfall's islets behind the tail and climbing out of the water (the user, 2026-11-28).
   // 307,712 B: the power-ups, the double damage and the super armour, on every map (the user, 2026-11-28).
   // 308,480 B: combat and moon split by responsibility, a pure move: module seams gzip worse (the user, 2026-11-28).
-  { file: 'dist/index.js', max: 308_480 },
+  // 309,248 B: the idle in the third person, its gestures and deeper breath (src/client/gait/fidget.ts) (the user, 2026-11-29).
+  { file: 'dist/index.js', max: 309_248 },
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).

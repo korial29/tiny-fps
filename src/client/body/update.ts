@@ -1,0 +1,99 @@
+import { DASH_COOLDOWN, DASH_TICKS } from '../../shared/constants';
+import { sabering } from '../../shared/gun';
+import { speedOf, sprinting } from '../../shared/physics';
+import { MODE } from '../../shared/types';
+import { strokeRate } from '../gait';
+import { kindOf, handOf } from '../gun';
+import { parrying, progress } from '../katana';
+import { HARPOON_DRAW, handsFree, unfold } from '../hunter';
+import { clamp } from './constants';
+import { TOWARD } from './fingers';
+import { RATES, floorOf, stowed } from './motion';
+import type { Body } from './types';
+import type { BodyState } from './state';
+
+export const updateOf =
+  (st: BodyState): Body['update'] =>
+  (p, dt, k = 0, aspect = 1.6) => {
+    // A fresh kick is the harpoon's shot: its bolt leaves the tube; the reload feeds the next.
+    st.harpoonShot = k > st.kick + 0.5 ? 0 : st.harpoonShot + dt;
+    st.kick = k;
+    st.wide = aspect;
+    if (!p) {
+      st.me = undefined;
+      return;
+    }
+    st.cannon = st.hunter ? unfold(st.cannon, !!p.railed && !p.down, dt) : 0;
+    // The shoulder cannon leaves his hands free: they move as with no weapon (handsFree()).
+    st.railed = st.hunter && !!p.railed;
+    if (st.railed) {
+      p = handsFree(p);
+    }
+    const floor = st.world && floorOf(st.world, p.y);
+    st.gait.update(p, dt, floor);
+    if (st.xeno) {
+      st.fours.update(p, dt, floor);
+      st.clung = p.mode == MODE.CLING || (st.clung && st.fours.weight > 0.002);
+    }
+    // A new shot with the disc in hand is a throw (gun.ts STRIKE.DISK): the arm sweeps it out.
+    st.discThrow =
+      st.hunter && p.rifled && st.me && p.shots !== st.me.shots ? 0 : st.discThrow + dt;
+    const out = st.hunter && !!p.clip;
+    st.discBack = st.discOut && !out ? 0 : st.discBack + dt;
+    st.discOut = out;
+    const now = handOf(p);
+    // His pistol (`sided`) is held in the right hand alone, as the marine's: no harpoon pose.
+    st.harpoonDraw =
+      st.hunter && now === 0 && !p.sided ? Math.min(1, st.harpoonDraw + dt / HARPOON_DRAW) : 0;
+    const f = st.fresh(p);
+    st.first = now !== st.drawn ? f : st.first && !(st.me?.reload && !p.reload);
+    st.since = now !== st.drawn || (st.me?.reload && !p.reload) ? 0 : st.since + dt;
+    st.drawn = now;
+    if (now === 0 || now === 2 || now === 3) {
+      [st.gunKind, st.gunSided] = [kindOf(p), !!p.sided];
+    }
+    st.me = { ...p };
+    st.clock += dt;
+    st.swimPh = p.mode == MODE.SWIM ? (st.swimPh + dt * strokeRate(speedOf(p))) % 1 : st.swimPh;
+    st.parry += dt;
+    st.braced = parrying(st.parry);
+    st.prog = progress(st.prog, p, dt);
+    st.jolt = (p.pushes ?? 0) !== st.pushes && sabering(p) ? 1 : st.jolt * Math.exp(-dt * 12);
+    st.pushes = p.pushes ?? 0;
+    st.trail.update(dt);
+    const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH || p.mode == MODE.WALLRUN;
+    const dash = p.dash > DASH_COOLDOWN - DASH_TICKS;
+    const air = p.mode == MODE.AIR && !dash;
+    const to = {
+      amp: walks ? clamp(speedOf(p) / 9) : 0,
+      sprint: +sprinting(p),
+      air: +air,
+      rise: +(air && p.vy > 0.5),
+      dash: +dash,
+      plant: +(p.mode == MODE.HANG || p.mode == MODE.CLIMB),
+      wall: +(p.mode == MODE.WALLRUN),
+      slide: +(p.mode == MODE.SLIDE),
+      stun: +(p.stun > 0),
+      // Weapons are put away on a wall unless the rail gun's bolt is going out: a hand on the
+      // wall, the other swinging with the stride. This also keeps the rifle's left hand from
+      // staying locked to its handguard while wall-running.
+      // By the weapon in hand (handOf()), not the one carried: none with the fists chosen, though
+      // the pistol is still in the bag.
+      gun: +(!stowed(p) && (now === 0 || now === 2 || now === 3)),
+      blade: +(!!p.wield && !p.down && p.mode != MODE.SWIM),
+      // A glory kill's hold (room.ts feast()): the xenomorph's, with no blade in it.
+      feast: +(st.xeno && !!p.lock && !p.down),
+      swim: +(p.mode == MODE.SWIM),
+    };
+    for (const n of Object.keys(RATES) as (keyof typeof RATES)[]) {
+      st.w[n] += (to[n] - st.w[n]) * (1 - Math.exp(-dt * RATES[n]));
+    }
+    const [tx, tz] = TOWARD[p.wall];
+    // Right of a body that faces `yaw` is (cos, -sin): the wall's side is its dot with it.
+    st.side +=
+      (clamp(tx * Math.cos(p.yaw) - tz * Math.sin(p.yaw), -1, 1) - st.side) *
+      (1 - Math.exp(-dt * 10));
+    if (to.plant && p.edge) {
+      st.grip = { x: p.x, y: p.edge, z: p.z, dx: tx, dz: tz };
+    }
+  };

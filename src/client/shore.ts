@@ -296,7 +296,7 @@ bw=mix(bw,gl,a);}}`;
 
 /**
  * The sand's pixel, in main(), before its normal is taken (in the forest, from a few metres past
- * the first trees, no dunes nor ripples: a floor of litter, mottled darker and bumpy, `fo`): `c` its colour, `h` its height for the
+ * the first trees, no dunes nor ripples: a floor of litter, browner, softly mottled and without the sand's fine grain, `fo`): `c` its colour, `h` its height for the
  * bump, `pw` the pixel's size on it. Dunes (ridges some 7 m apart and broad mounds, on the dry
  * sand only, from 0.4 m over the water), patches, dimples the size of a footprint, wind ripples and
  * grain down to some 3.5 cm, the small ones faded out where a pixel no longer holds them. `bw` is how wet it is: dark and smooth
@@ -306,10 +306,10 @@ export const GRAIN = `{vec2 q=P.xz;float y=P.y-${FRAME.water}.,f1=1.-smoothstep(
 bw=1.-smoothstep(.08,.3+.12*vn(q*.4),y);
 float fo=smoothstep(${FRAME.trees + 4}.,${FRAME.trees + 10}.,q.x),rp=fo>=1.?0.:sin((dot(q,vec2(.95,.3))+1.2*vn(q*.3))*18.)*smoothstep(.3,.7,vn(q*.07+5.))*f1*(1.-.6*bw)*(1.-fo);
 float dr=dot(q,vec2(.27,.86))+2.5*vn(q*.04);
-h+=smoothstep(.4,1.6,y)*(1.-fo)*(.24*(sin(dr)+.35*sin(2.*dr))*smoothstep(.2,.7,vn(q*.025+7.))+.9*vn(q*.06))+.018*rp+f2*.04*(vn(q*2.2)-.5)+f1*.012*(vn(q*6.+3.)-.5)+(1.-smoothstep(.3,1.,pw*40.))*.006*(vn(q*28.)-.5);
-c*=(.88+.24*vn(q*.13+9.))*(1.+.05*rp+f3*.16*(vn(q*170.)-.5)+f1*.07*(vn(q*37.)-.5));
+h+=smoothstep(.4,1.6,y)*(1.-fo)*(.24*(sin(dr)+.35*sin(2.*dr))*smoothstep(.2,.7,vn(q*.025+7.))+.9*vn(q*.06))+.018*rp+f2*.04*(vn(q*2.2)-.5)+f1*.012*(vn(q*6.+3.)-.5)+(1.-smoothstep(.3,1.,pw*40.))*.006*(vn(q*28.)-.5)*(1.-fo);
+c*=(.88+.24*vn(q*.13+9.))*(1.+.05*rp+(1.-fo)*(f3*.16*(vn(q*170.)-.5)+f1*.07*(vn(q*37.)-.5)));
 c*=mix(vec3(1),vec3(.52,.47,.4),bw);
-if(fo>0.){h+=fo*(.05*vn(q*.9)+f2*.03*vn(q*4.+2.));c*=1.-fo*(.45*smoothstep(.35,.75,vn(q*.7+3.))+f2*.25*smoothstep(.5,.8,vn(q*3.1)));}
+if(fo>0.){float m=.6*vn(q*.3+3.)+.4*vn(q*.9+8.);h+=fo*.05*vn(q*.9);c=mix(c,c*vec3(.82,.76,.66)*(1.-.3*smoothstep(.25,.85,m))*(1.+.06*f2*(vn(q*2.7)-.5)),fo);}
 if(y<0.){vec2 u=q*3.+vn(q*.8)*2.;float ca=vn(u+T*.3)-vn(u+7.-T*.25);c*=1.+.45*f2*pow(max(1.-abs(ca)*2.5,0.),6.)*smoothstep(0.,-.3,y);}
 float wl=${LIFT}-(${SWASH});bw*=.35+.65*smoothstep(wl+.12,wl,y);${CHAR}}`;
 

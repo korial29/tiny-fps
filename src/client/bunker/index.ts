@@ -4,6 +4,7 @@
 // each frame (station/button.ts, bunker/screen.ts).
 import type { WorldDef } from '../../shared/world';
 import { hatch } from './hatch';
+import { props } from './props';
 import { rooms } from './rooms';
 import { shaft } from './shaft';
 import { terminal } from './terminal';
@@ -15,6 +16,7 @@ export const bunker = (def: WorldDef): number[] => {
     shaft(o);
     rooms(o);
     terminal(o, def.station);
+    props(o);
   }
   return o;
 };

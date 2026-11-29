@@ -131,15 +131,18 @@ export const bunker = (): [Brush[], StationDef] => {
         ),
       ),
     ),
-    // The steps down into the computer room, along its west side; the last is its floor.
+    // The steps down into the computer room, along its west side; the last is its floor. Ghosts
+    // too, drawn by the scenery (client/bunker/shaft.ts): textured, they turned as red in here.
     ...Array.from({ length: n - 1 }, (_, k) =>
-      slab(
-        ROOM[0] + (run / n) * k,
-        LOW,
-        -W,
-        ROOM[0] + (run / n) * (k + 1),
-        FLOOR - ((FLOOR - LOW) / n) * (k + 1),
-        W,
+      ghost(
+        slab(
+          ROOM[0] + (run / n) * k,
+          LOW,
+          -W,
+          ROOM[0] + (run / n) * (k + 1),
+          FLOOR - ((FLOOR - LOW) / n) * (k + 1),
+          W,
+        ),
       ),
     ),
     // The console: a ghost with no tint, drawn as the computer's desk (client/bunker/).

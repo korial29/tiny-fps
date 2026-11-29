@@ -1,0 +1,107 @@
+import { SOUND } from '../sfx';
+import { WEAPON } from '../input';
+import type { Controls } from '../input';
+import type { PlayerState } from '../../shared/types';
+import type { Renderer } from '../render';
+import type { createAudio } from '../audio';
+import type { createHud } from '../hud';
+import { SCOPE_IN } from './constants';
+
+/** What the Hunter's visions need: the match's parts they read and drive. */
+export interface VisionDeps {
+  audio: ReturnType<typeof createAudio>;
+  hud: ReturnType<typeof createHud>;
+  ctl: Controls;
+  /** A player's team, from the roster. */
+  team: (id: number) => number | undefined;
+  /** Whether a player of the roster is a xenomorph. */
+  beast: (id: number) => boolean;
+  /** Whether a player fires the Hunter's harpoon. */
+  hunter: (id: number) => boolean;
+}
+
+/**
+ * The Hunter's special views (thermal, alien scan) and his harpoon's scope, with their sounds
+ * (the user, 2026-11-23): the heartbeat and the static under a vision, the cannon's hum.
+ */
+export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDeps) => {
+  /** The harpoon scope's zoom, 0 out to 1 in. */
+  let scope = 0;
+  /**
+   * The Hunter's view of the last frame, for the flash of a switch; and, under a special view, the
+   * heart and the failing radio (the user, 2026-11-23).
+   */
+  let viewed = 0;
+  const [heart, hiss] = [audio.loop(SOUND.HEARTBEAT), audio.loop(SOUND.STATIC)];
+  /** The shoulder cannon's hum while it tracks a foe, before the lock. */
+  const seek = audio.loop(SOUND.HUNTER_SEEK);
+  return {
+    get scope() {
+      return scope;
+    },
+    /** The scope is far enough in to show its overlay and to draw the view without the body. */
+    get scoped() {
+      return scope > 0.5;
+    },
+    /** The Hunter's vision of this frame: 0 none, 1 thermal, 2 alien scan; the renderer shows it. */
+    frame(rd: Renderer | undefined, others: PlayerState[], youTeam: number) {
+      const hunterMode = ctl.hunter ? ctl.vision : 0;
+      const hunterTargets = others.filter(
+        p =>
+          team(p.id) !== youTeam &&
+          !p.down &&
+          // Thermal shows the humans (marines, ninjas, astronauts), the alien scan the xenomorphs
+          // (the user, 2026-11-23); neither shows another Hunter.
+          (hunterMode === 1 ? !beast(p.id) && !hunter(p.id) : hunterMode === 2 && beast(p.id)),
+      );
+      // The thermal view shows the xenomorphs cold, all in blue (the user, 2026-11-23).
+      const cold =
+        hunterMode === 1
+          ? others.filter(p => team(p.id) !== youTeam && !p.down && beast(p.id))
+          : [];
+      rd?.hunterVision(hunterMode, hunterTargets, cold);
+      return hunterMode;
+    },
+    /** The scope's zoom and the visions' sounds, once the view is known (`third`: seen from outside). */
+    scoping(
+      hunterMode: number,
+      me: PlayerState | undefined,
+      third: boolean,
+      driving: boolean,
+      dt: number,
+      tracking: boolean,
+    ) {
+      ctl.canScope =
+        !!me &&
+        ctl.hunter &&
+        ctl.weapon === WEAPON.GUN &&
+        !third &&
+        !driving &&
+        !me.down &&
+        !me.lock &&
+        !me.wield &&
+        !me.rifled &&
+        !me.railed &&
+        !me.fists &&
+        me.ammo >= 0;
+      if (!ctl.canScope) {
+        ctl.scoped = false;
+      }
+      // The harpoon's scope eases in over SCOPE_IN s and out twice as fast; its overlay and the slower
+      // look come with the zoom's second half.
+      scope = Math.max(0, Math.min(1, scope + (ctl.scoped ? dt / SCOPE_IN : (-2 * dt) / SCOPE_IN)));
+      const alive = !!me && !me.down;
+      hud.hunterVision(['', 'THERMAL', 'ALIEN SCAN'][hunterMode], scope > 0.5, ctl.hunter && alive);
+      if (hunterMode != viewed && alive) {
+        audio.play(SOUND.HUNTER_FLASH, undefined, -2);
+      }
+      viewed = hunterMode;
+      const special = hunterMode > 0 && alive && !third;
+      heart.set(special ? 1 : 0, 1);
+      seek.set(tracking ? 0.6 : 0, 1);
+      hiss.set(special ? 0.32 : 0, 1);
+      // The music gives way to the visions' bed, the heartbeat and the static (the user, 2026-11-23).
+      audio.hush(special);
+    },
+  };
+};

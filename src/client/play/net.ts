@@ -1,0 +1,330 @@
+import { BOLT, EXEC, INTERP_DELAY, NADE } from '../../shared/constants';
+import { FRAG, decodeSnapshot, parseText } from '../../shared/protocol';
+import type { ServerText } from '../../shared/protocol';
+import { MODE } from '../../shared/types';
+import type { Choice, PlayerInfo, Snapshot, SocketLike } from '../../shared/types';
+import { ROLE, buildOf, kitOf, roleOf, rolesOf } from '../../shared/kit';
+import type { build as buildWorld } from '../../shared/world';
+import { TONES, toneOf } from '../features';
+import { styleOf } from '../hair';
+import { shaved } from '../skin';
+import { SOUND } from '../sfx';
+import { LINE, SAID } from '../voice/clips';
+import { TAUNT_LATE } from '../taunt';
+import { db } from '../audio';
+import { onBody } from '../balls';
+import { beats, cues, say } from '../beats';
+import { KILLCAM } from '../killcam';
+import { WEAPON } from '../input';
+import { rackSetOf } from '../props';
+import type { RackSet } from '../props';
+import type { Summary } from '../hud';
+import type { Renderer } from '../render';
+import type { createAnnouncer } from '../announce';
+import type { createAudio } from '../audio';
+import type { createBalls } from '../balls';
+import type { createBody } from '../body';
+import type { createDoors } from '../doors';
+import type { createEffects } from '../effects';
+import type { createHud } from '../hud';
+import type { Controls } from '../input';
+import type { createPredictor } from '../predict';
+import type { createTaunts } from '../taunt';
+import type { createTracer } from '../beams';
+import type { createWatch } from '../watch';
+
+/** The match's state that the host's messages change and the frame reads: match.ts holds it, accessors lead here. */
+export interface NetState {
+  /** The balls of the last snapshot, by shooter and id. */
+  seen: Set<number>;
+  /** The own player's id and team, from the roster. */
+  you: { id: number; team: number };
+  roster: PlayerInfo[];
+  /** The latest snapshot, for the flags and the match; the one before it tells what just happened. */
+  match: Snapshot | undefined;
+  colors: Map<number, string>;
+  names: Map<number, string>;
+  teams: Map<number, number>;
+  /** What the own player picked, as last told or answered. */
+  picked: Choice & { body: number };
+  /** What he wears, the parts he never picked as his id gives them. */
+  worn: Choice & { body: number };
+  /** Which weapons the own class sees on the racks. */
+  rackSet: RackSet;
+  /** The own class's health at most (Kit.hp), for the face. */
+  hpMax: number;
+  defaultWeapon: number;
+  /** The own last glory kill's victim, and until when (performance.now()) the kill camera stays on him. */
+  kill: { who: number; until: number };
+  /** The result of the match that has just ended, while its end screen shows. */
+  ended: Summary | undefined;
+  /** Shown on the title screen instead of "Click to play". */
+  msg: string;
+  /** The own team has just captured. */
+  won: boolean;
+}
+
+/** What the handler of the host's messages drives: the match's parts, all made before it. */
+export interface NetDeps {
+  world: ReturnType<typeof buildWorld>;
+  rd: Renderer | undefined;
+  predictor: ReturnType<typeof createPredictor>;
+  audio: ReturnType<typeof createAudio>;
+  body: ReturnType<typeof createBody>;
+  balls: ReturnType<typeof createBalls>;
+  fx: ReturnType<typeof createEffects>;
+  doors: ReturnType<typeof createDoors>;
+  hud: ReturnType<typeof createHud>;
+  ctl: Controls;
+  tracer: ReturnType<typeof createTracer>;
+  announcer: ReturnType<typeof createAnnouncer>;
+  taunts: ReturnType<typeof createTaunts>;
+  botcam: ReturnType<typeof createWatch>;
+  /** The killers of executions seen under way, and whether with the fists (no katana in hand). */
+  fisted: Map<number, boolean>;
+  /** Tags above the others, by player id. */
+  tags: Map<number, HTMLElement>;
+  label: (id: number, el: HTMLElement) => void;
+  count: HTMLElement;
+  beast: (id: number) => boolean;
+}
+
+/** The socket's `onmessage`: the snapshots and the text messages of the host, applied to the match. */
+export const createNet = (
+  st: NetState,
+  {
+    world,
+    rd,
+    predictor,
+    audio,
+    body,
+    balls,
+    fx,
+    doors,
+    hud,
+    ctl,
+    tracer,
+    announcer,
+    taunts,
+    botcam,
+    fisted,
+    tags,
+    label,
+    count,
+    beast,
+  }: NetDeps,
+): NonNullable<SocketLike['onmessage']> => {
+  return ({ data }) => {
+    if (typeof data != 'string') {
+      const s = decodeSnapshot(data);
+      if (s) {
+        predictor.snapshot(s, performance.now());
+        // A vehicle's laser bolt, new in this snapshot: its blaster is heard where it is, each a
+        // little off the pitch of the last so that a salvo does not drone. A new ball of a player
+        // with the katana in hand, who fires none, is one his blade sent back: it rings.
+        const flying = new Set<number>();
+        for (const b of s.balls ?? []) {
+          const key = (b.by << 8) | b.id;
+          flying.add(key);
+          if (st.seen.has(key) || b.burst) {
+            continue;
+          }
+          const p = s.players.find(q => q.id === b.by);
+          const at: [number, number, number] | undefined =
+            b.by === st.you.id ? undefined : [b.x, b.y, b.z];
+          if (p?.wield && p.mode !== MODE.RIDE && !b.arc && b.power !== NADE) {
+            audio.play(SOUND.SHING, at, -1.9, 1.6);
+            audio.play(SOUND.ZAP, at, -8, 1.3);
+            rd?.parried(b.by, at ? INTERP_DELAY / 1000 : 0);
+            if (!at) {
+              body.parried();
+            }
+          } else if (b.power === BOLT) {
+            audio.play(SOUND.BLASTER, [b.x, b.y, b.z], -4.4, 0.92 + 0.16 * ((b.id * 0.618) % 1));
+          }
+        }
+        st.seen = flying;
+        balls.snapshot(s.balls ?? [], st.you.id, performance.now());
+        // An enemy's ball, round or bolt that burst on the own body reddens the view at once, even
+        // when the host keeps its point for the next hit.
+        const self = s.players.find(p => p.id == st.you.id);
+        if (
+          self &&
+          !self.down &&
+          s.balls?.some(
+            b => st.roster.find(q => q.id == b.by)?.team != st.you.team && onBody(b, self),
+          )
+        ) {
+          fx.hurt = 1;
+        }
+        // A door that starts to open or to shut is heard where it is.
+        for (const c of doors.snapshot(s.doors)) {
+          audio.play(c.id, c.at, -0.9);
+        }
+        const told = beats(st.match, s);
+        for (const beat of told) {
+          const line = say(beat, st.you, id => st.names.get(id) ?? 'Someone');
+          if (line) {
+            hud.banner(line.text, line.team);
+          }
+          if (beat.kind == 'start') {
+            hud.frags(0);
+            // A new match: everyone is back at a spawn, facing the way his team's spawns do.
+            [ctl.yaw, ctl.pitch] = [world.def.teams[st.you.team].spawns[0][3], 0];
+          }
+          for (const c of cues(beat, st.you)) {
+            audio.play(c.id, c.at, db(c.gain ?? 1), c.rate);
+          }
+          if (beat.kind == 'capture') {
+            // The team that captured grins, the own face in the HUD with it.
+            rd?.cheer(st.roster.filter(p => p.team == beat.team).map(p => p.id));
+            st.won ||= beat.team == st.you.team;
+          }
+          if (beat.kind == 'tackle') {
+            // The own player tackled, or was: the camera answers.
+            if (beat.who == st.you.id) {
+              fx.jolt();
+            } else if (beat.by == st.you.id) {
+              fx.punch();
+            }
+          } else if (beat.kind == 'shock') {
+            tracer.shock(beat.at);
+            if (beat.who == st.you.id) {
+              fx.jolt();
+            }
+          } else if (beat.kind == 'strike') {
+            // The station's lasers come down on every one of the other team.
+            for (const p of s.players) {
+              if (st.roster.find(q => q.id == p.id)?.team != beat.team) {
+                tracer.strike([p.x, p.y, p.z], world.def.station?.gun);
+                tracer.burst([p.x, p.y + 1, p.z], true, true);
+                if (p.id == st.you.id) {
+                  fx.jolt();
+                  fx.blind();
+                }
+              }
+            }
+          }
+        }
+        for (const line of announcer.step(st.match, s, told, st.you)) {
+          audio.say(line);
+          if (line == LINE.AIM) {
+            hud.fragged('', SAID[line]);
+          }
+        }
+        st.match = s;
+        for (const q of s.players) {
+          if (q.exec === EXEC.KILLER && q.lock) {
+            fisted.set(q.id, !q.wield);
+          }
+        }
+      }
+      return;
+    }
+    const m = parseText<ServerText>(data);
+    if (m?.t == 'roster') {
+      st.roster = m.players;
+      st.colors = new Map(st.roster.map(p => [p.id, p.color]));
+      st.names = new Map(st.roster.map(p => [p.id, p.name]));
+      st.teams = new Map(st.roster.map(p => [p.id, p.team]));
+      tags.forEach((el, id) => label(id, el));
+      rd?.wear(
+        new Map(st.roster.map(p => [p.id, buildOf(p, world.def)])),
+        new Map(
+          st.roster.map(({ id, tone, hair, role }) => [
+            id,
+            { tone, hair, role: roleOf(role, world.def) },
+          ]),
+        ),
+      );
+      const own = st.roster.find(p => p.id == m.you);
+      st.you = { id: m.you, team: own?.team ?? 0 };
+      const build = own?.body ?? 0;
+      st.picked = { body: build, tone: own?.tone, hair: own?.hair, role: own?.role };
+      body.wear(
+        own ? buildOf(own, world.def) : 0,
+        own?.tone === undefined ? undefined : TONES[own.tone],
+        roleOf(own?.role, world.def) == ROLE.NINJA,
+        roleOf(own?.role, world.def) == ROLE.XENO,
+        roleOf(own?.role, world.def) == ROLE.HUNTER,
+      );
+      // The title screen shows what his id gives where he has picked nothing: his skin and cut as drawn.
+      st.worn = {
+        body: build,
+        tone: own?.tone ?? TONES.indexOf(toneOf(m.you)),
+        hair: own?.hair ?? (build ? styleOf(m.you) : shaved(m.you) ? 0 : undefined),
+        role: roleOf(own?.role, world.def),
+      };
+      hud.wear(build, st.worn, rolesOf(world.def));
+      predictor.you(st.you.id, st.you.team, own?.role);
+      const kit = kitOf(own?.role, world.def);
+      st.rackSet = rackSetOf(kit);
+      const weapon = kit.katana ? WEAPON.BLADE : WEAPON.GUN;
+      if (weapon !== st.defaultWeapon) {
+        ctl.weapon = st.defaultWeapon = weapon;
+      }
+      hud.magazines([kit.mag, kit.cap, kit.clip]);
+      hud.life(kit.hp);
+      [st.hpMax, ctl.beast] = [kit.hp, kit.xeno];
+      ctl.hunter = !!kit.hunter;
+      if (!ctl.hunter) {
+        ctl.vision = 0;
+      }
+      // The xenomorph breathes no air: no helmet, so no visor round its view (the user, 2026-11-16).
+      hud.visor(!!world.def.helmets && !kit.xeno);
+      // No map to pick in the game's menu (the user, 2026-11-13): it is the join page's choice.
+      count.textContent = `Players: ${st.roster.length}`;
+    } else if (m?.t == 'frag') {
+      const who = (id: number): [string, number] => [
+        st.names.get(id) ?? 'Someone',
+        st.roster.find(p => p.id == id)?.team ?? 0,
+      ];
+      hud.feed(who(m.by), who(m.who));
+      // A glory kill: heard where the victim lies (the user, 2026-11-16).
+      if (m.how == FRAG.GLORY) {
+        const v = st.match?.players.find(q => q.id == m.who);
+        const at: [number, number, number] | undefined =
+          v && m.who != st.you.id ? [v.x, v.y + 1.6, v.z] : undefined;
+        // The xenomorph's bite, or the katana's stroke through the neck; the fists' punch that
+        // bursts the head (no katana in the killer's hand) is gloryfx.ts's.
+        if (beast(m.by)) {
+          audio.play(SOUND.TACKLE, at, 0, 0.6);
+          audio.play(SOUND.XENO_PAIN, at, -3.1, 0.5);
+        } else if (!fisted.get(m.by)) {
+          audio.play(SOUND.SHING, at, 0, 0.6);
+          audio.play(SOUND.ZAP, at, -3.1, 0.5);
+        }
+        if (m.by == st.you.id) {
+          fx.punch();
+          st.kill = { who: m.who, until: performance.now() + KILLCAM.HOLD * 1000 };
+        }
+      }
+      if (m.by == st.you.id) {
+        hud.frags(m.n);
+        const line = announcer.frag(m, st.you, performance.now() / 1000);
+        hud.fragged(
+          m.how == FRAG.GLORY ? `${who(m.who)[0]}: glory kill!` : `${who(m.who)[0]} killed!`,
+          line === undefined ? '' : SAID[line],
+        );
+        if (line !== undefined) {
+          audio.say(line);
+        }
+        taunts.frag(
+          m,
+          st.you.id,
+          performance.now() / 1000,
+          line === undefined ? undefined : TAUNT_LATE,
+        );
+      } else {
+        taunts.frag(m, st.you.id, performance.now() / 1000);
+      }
+    } else if (m?.t == 'end') {
+      st.ended = { score: m.score, players: m.players };
+      audio.say(announcer.end(m.score, st.you.team));
+    } else if (m?.t == 'full') {
+      st.msg = 'Room is full';
+    } else if (m?.t == 'bot') {
+      botcam.take(m);
+    }
+  };
+};

@@ -1,0 +1,143 @@
+import { ROLE } from '../../shared/kit';
+import { floored } from '../../shared/physics';
+import { LIMB } from '../../shared/types';
+import { SASH } from '../armor';
+import { RAKE, hands } from '../body';
+import { DISC_HOOK, DISC_SPREAD } from '../hunter';
+
+import { CHITIN, STRIDE, TWILL, WEAVE } from '../mesh';
+import { JOINT as J } from '../rig';
+import type { solve } from '../rig';
+import { REGION } from '../skin';
+import { room } from '../verts';
+import type { Out } from '../verts';
+
+import { driving } from './grasp';
+import type { Runner } from './types';
+import { handless } from './xeno';
+import type { Dress } from './types';
+
+/**
+ * The runner's hands on his wrists (hands() in body.ts), the fingers closed as r.curls says: none
+ * far, where the skin's sleeves end in mittens; lighter near. A space suit's gloves cover the
+ * fingertips. Not the hand of an arm a cut took off.
+ */
+export const gloves = (
+  out: Out,
+  r: Runner,
+  s: ReturnType<typeof solve>,
+  colors: number[][],
+  lod: number,
+  suit: boolean,
+  limb: number = LIMB.NONE,
+  lights = false,
+  claws = false,
+) => {
+  if (!lod) {
+    return;
+  }
+  const { p } = r;
+  const glove = colors[REGION.GLOVE];
+  hands(
+    out,
+    s,
+    r.build ?? 0,
+    claws ? r.curls.map(c => Math.min(c, RAKE)) : r.curls,
+    glove,
+    suit ? glove : colors[REGION.FLESH],
+    // The left thumb up the rifle's handguard; the marine's lit buttons on the wrists.
+    {
+      // The Hunter's disc (`rifled`) is in one hand: no left hand on a handguard.
+      cup: +(!!p.rifled && r.look?.role !== ROLE.HUNTER && !p.down && !floored(p) && !driving(r)),
+      lights,
+      claws,
+      spread: p.rifled && r.look?.role === ROLE.HUNTER ? DISC_SPREAD : 1,
+      hook: p.rifled && r.look?.role === ROLE.HUNTER ? DISC_HOOK : 0,
+    },
+    lod < 3,
+    limb == LIMB.ARM_L ? J.HAND_L : limb == LIMB.ARM_R ? J.HAND_R : -1,
+  );
+};
+
+/** The xenomorph's hands, in its chitin: none for an arm a shot burst. */
+export const xenoHands = (d: Dress) => {
+  const { r, s, colors, lod, rigid } = d;
+  // Its hands in its chitin (the user, 2026-11-17: the skin's texture on them): each a rigid
+  // piece on its wrist, so the texture lies on the hand's own rest place and does not swim;
+  // one a step of the fingers' curl, not one a frame.
+  const glove = colors[REGION.GLOVE];
+  for (const j of [J.HAND_L, J.HAND_R]) {
+    if (handless(j, r.cut?.limb)) {
+      continue;
+    }
+    const i = +(j == J.HAND_R);
+    const curl = Math.round(Math.min(r.curls[i], RAKE) * 20) / 20;
+    rigid(`xeno hand ${lod < 3} ${i} ${curl}`, s.pos[j], s.rot[j], (o, a, q) => {
+      const at: ReturnType<typeof solve> = { ...s, pos: [], rot: [] };
+      [at.pos[j], at.rot[j]] = [a, q];
+      const from = o.length;
+      hands(
+        o,
+        at,
+        0,
+        [curl, curl],
+        glove,
+        // Its fingertips in the same chitin, up to the claws.
+        glove,
+        { claws: true },
+        lod < 3,
+        j == J.HAND_R ? J.HAND_L : J.HAND_R,
+      );
+      const v = room(o, 0);
+      for (let n = from; n < o.length; n += STRIDE) {
+        if (v[n + 8] == -1 && v[n + 6] == glove[0] && v[n + 9] == glove[2]) {
+          v[n + 8] = CHITIN;
+        }
+      }
+    });
+  }
+};
+
+/** The ninja's hands, woven as his suit, the plates in the guard's metal. */
+export const ninjaHands = (d: Dress) => {
+  const { r, s, colors, lod, rigid, build } = d;
+  const { p } = r;
+  // His hands as the xenomorph's, rigid pieces a step of the curl (the user, 2026-11-17: improve
+  // the hands), so the shader's textures lie on them: the glove woven as his suit, and the
+  // plate on the back of the hand and the knuckles' shell in the guard's brushed metal.
+  const glove = colors[REGION.GLOVE];
+  const cup = +(!!p.rifled && !p.down && !floored(p) && !driving(r));
+  for (const j of [J.HAND_L, J.HAND_R]) {
+    const i = +(j == J.HAND_R);
+    const curl = Math.round(r.curls[i] * 20) / 20;
+    rigid(`ninja hand ${lod < 3} ${i} ${curl} ${cup} ${build}`, s.pos[j], s.rot[j], (o, a, q) => {
+      const at: ReturnType<typeof solve> = { ...s, pos: [], rot: [] };
+      [at.pos[j], at.rot[j]] = [a, q];
+      const from = o.length;
+      hands(
+        o,
+        at,
+        build,
+        [curl, curl],
+        glove,
+        glove,
+        { cup },
+        lod < 3,
+        j == J.HAND_R ? J.HAND_L : J.HAND_R,
+      );
+      const v = room(o, 0);
+      for (let n = from; n < o.length; n += STRIDE) {
+        if (v[n + 8] != -1) {
+          continue;
+        }
+        const k = v[n + 6] / glove[0];
+        if (Math.abs(k - 1) < 1e-6) {
+          v[n + 8] = WEAVE;
+        } else if (Math.abs(k - 0.72) < 1e-6 || v[n + 6] == 0.09) {
+          // The plate (0.72 of the glove's colour in hand()) and the shell (its SHELL).
+          [v[n + 6], v[n + 7], v[n + 9], v[n + 8]] = [SASH[0], SASH[1], SASH[2], TWILL];
+        }
+      }
+    });
+  }
+};

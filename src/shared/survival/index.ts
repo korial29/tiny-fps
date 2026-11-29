@@ -57,3 +57,9 @@ export const wavePace = (n: number): number => 1 + 0.05 * Math.max(0, n - 1);
 /** How much harder their claws strike in wave `n`: 20 % a wave, rounded to whole health. */
 export const waveBite = (n: number, hp: number): number =>
   Number.isFinite(hp) ? Math.round(hp * (1 + 0.2 * Math.max(0, n - 1))) : hp;
+
+/**
+ * A survival xenomorph's health, half the class's XENO_HP (the user, 2026-11-29: they come in
+ * numbers, so each goes down sooner).
+ */
+export const SURVIVAL_XENO_HP = 6;

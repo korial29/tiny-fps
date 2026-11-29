@@ -29,6 +29,7 @@ import { eyeHeight, heightOf, stumble } from '../physics';
 import { PLASMA_LAG, fly, launch, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
 import { FRAG } from '../protocol';
+import { burstOf } from '../survival/limbs';
 import { FALL, LIMB } from '../types';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -166,29 +167,25 @@ export const shooting = {
     if (by) {
       by.state.hits = (by.state.hits + 1) & 255;
     }
+    // A xenomorph a shot puts down loses the limb it hit, burst (burstOf()).
+    const gun = (hp: number, back = b.back) => {
+      if (this.shot(foe, hp, by, b.dx, b.dz, FRAG.GUN, back) && this.kit(foe).xeno) {
+        foe.state.lost = burstOf(foe.state, b.x, b.y, b.z);
+      }
+    };
     if (b.power === BOLT) {
-      this.shot(foe, BOLT_HP, by, b.dx, b.dz);
-    } else if (b.power === HARPOON) {
-      this.shot(foe, HARPOON_HP, by, b.dx, b.dz, FRAG.GUN, b.back);
-    } else if (b.power === DISK) {
-      this.shot(foe, DISK_HP, by, b.dx, b.dz, FRAG.GUN, b.back);
+      gun(BOLT_HP, false);
+    } else if (b.power === HARPOON || b.power === DISK) {
+      gun(b.power === HARPOON ? HARPOON_HP : DISK_HP);
     } else if (b.power === 0) {
       // The laser rifle's: every RIFLE_HITS on him (from anyone, until he goes down) take 1 hp.
       foe.graze = ((foe.graze ?? 0) + 1) % RIFLE_HITS;
       if (!foe.graze) {
-        this.shot(foe, 1, by, b.dx, b.dz, FRAG.GUN, b.back);
+        gun(1);
       }
     } else if (!b.arc) {
       // The pistol's plasma, plain or charged: some kits' (the Hunter's) hit harder.
-      this.shot(
-        foe,
-        (b.power ?? 1) * ((by && this.kit(by).pistol) || 1),
-        by,
-        b.dx,
-        b.dz,
-        FRAG.GUN,
-        b.back,
-      );
+      gun((b.power ?? 1) * ((by && this.kit(by).pistol) || 1));
     } else if (this.harm(foe, CUTS[b.arc].hp, by, FRAG.BLADE, felled(FALL.STRUCK, b.dx, b.dz))) {
       // The limb a blade would take along the arc's line, swung from a metre back on it.
       const from = by && { ...by.state, cut: b.arc, yaw: Math.atan2(-b.dx, -b.dz) };

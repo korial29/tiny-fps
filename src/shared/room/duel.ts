@@ -21,7 +21,6 @@ import {
   TICK_HZ,
   XENO_FEED,
 } from '../constants';
-import { kitOf } from '../kit';
 import { felled, within } from '../gun';
 import { forward, stumble } from '../physics';
 import { FRAG } from '../protocol';
@@ -131,8 +130,8 @@ export const duelling = {
       // 0 health, 1 ammo, 2 a rail cell, 3 an armour, 4 a double damage, 5 a super armour.
       const kind = ends.reduce((n, end) => n + +(k >= end), 0);
       // Up to what his class carries (kit.ts).
-      const wants = ({ state: q, info }: Player) => {
-        const kit = kitOf(info.role, this.world.def);
+      const wants = (o: Player) => {
+        const [q, kit] = [o.state, this.kit(o)];
         // The Hunter's disc (`rifle` 0) takes no rounds and his cannon (`rail`, its countdown)
         // charges itself: an ammo pack fills his harpoon alone, and a rail cell is not his.
         const own = !!kit.hunter;
@@ -149,7 +148,7 @@ export const duelling = {
       const p = players.find(o => !o.state.down && within(o.state, at, PACK_R) && wants(o));
       if (p) {
         const q = p.state;
-        const kit = kitOf(p.info.role, this.world.def);
+        const kit = this.kit(p);
         if (kind == 0) {
           q.hp = Math.min(kit.hp, q.hp + PACK_HP);
         } else if (kind == 1) {

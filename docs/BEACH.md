@@ -92,7 +92,7 @@ Target: 300,000 vertices at most (Tranquility: 436,467), match-frame JavaScript 
   The hull follows the terraces of `RINGS`, their corners cut, not a circle: a 7 m circle stood up
   to 1.5 m off the ledges runners walk. Worst gap where a body touches: 0.28 m. A wing's top is the
   plane through its steps' upper edges: a foot sinks 0 to 0.47 m in it.
-- `smoke.ts`: twelve columns over the engines, the gaps' frames and the sand before the gaps, static balls the shader
+- `smoke.ts`: eight columns over the engines and the gaps' frames, static balls the shader
   turns to smoke (paint layer −6), one blended draw. `AIRS` in `sfx/air.ts` is a map's ambience: the
   surf, the wind, insects, fire and gulls, scaled by where the listener stands.
 - Bots (`nav.ts`, `routes.ts`, `bot.ts`): no floor within 0.3 m of the kill floor, five routes on
@@ -105,9 +105,9 @@ Target: 300,000 vertices at most (Tranquility: 436,467), match-frame JavaScript 
   the nacelle's fire on the sand east of it, the lagoon engine's on its south-west corner.
 - The fires as a challenge (the user, 2026-11-29): the four that stood in the air past the hull's
   broken ends burn on the frames fallen in the gaps (`FRAMES` in `beach/wreck.ts`), on their half
-  away from the heap, and four small ones burn on the sand before the gaps, at (38, 138) and
-  (80, 145) and their twins. Each has a way round: `nav.ts` cuts the square a body's middle burns
-  in out of the floors within the flames' height, so the bots go round.
+  away from the heap. Each has a way round: `nav.ts` cuts the square a body's middle burns in out
+  of the floors within the flames' height, so the bots go round. Four more on the sand before the
+  gaps cost the bots a quarter of their captures over 24 matches, and went.
 - The flag's step is a hatch cover lying flush on the sand (5 cm): a 40 cm step read as a floor
   floating over it.
 - Known: a bot can still stand on the middle section's shoulder west of x = 50 (a drop over 8 m);

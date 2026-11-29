@@ -26,6 +26,9 @@ import {
   RAW,
 } from './common';
 import { setO } from './common';
+import { BELL, FIN, NUMBER, SEG, SNAPPED } from './marks';
+
+export * from './marks';
 
 // ---------------------------------------------------------------------------------------------
 // The hull.
@@ -248,21 +251,17 @@ export const SET_BACK = 0.03;
 const BURNT = 0.22;
 /**
  * How much of its paint a point of section n's skin has left: burnt black at a broken end and
- * round a tear or a hole, stained along the belly, clean elsewhere.
+ * round a hole in the back, stained along the belly, clean elsewhere. Round a tear, soot.ts's
+ * bitten rim burns it instead: a smooth fade there hid it (the user, 2026-11-29).
  */
 export const paint = (n: number) => {
   const c = SHAPE.axis[n];
   const torn = ends(n).map(e => e[0]);
-  const { tears, holes } = SHIP[n];
+  const { holes } = SHIP[n];
   return (p: V) => {
     const [x, h, z] = [p[0], p[1] - c, Math.abs(p[2] - MID)];
     const f = 0.9 * noise(x / 1.7, p[1] / 1.7 + p[2] / 2.3, 9);
     let d = Math.min(9, ...torn.map(t => Math.abs(x - t)));
-    for (const [x0, x1, a, b] of tears) {
-      if (z > 2.4) {
-        d = Math.min(d, Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(a - h, h - b, 0)));
-      }
-    }
     for (const [deck, x0, x1] of holes) {
       if (deck == 2 && h > 5) {
         d = Math.min(d, Math.hypot(Math.max(x0 - x, x - x1, 0), 0.5 * z) * 1.4);
@@ -275,56 +274,6 @@ export const paint = (n: number) => {
     );
   };
 };
-
-/** The seven segments of a figure in a cell 1 by 2 (x0, y0, x1, y1), and the hull number's figures as bits of them. */
-export const SEG = [
-  [0, 1.75, 1, 2],
-  [0.75, 1, 1, 2],
-  [0.75, 0, 1, 1],
-  [0, 0, 1, 0.25],
-  [0, 0, 0.25, 1],
-  [0, 1, 0.25, 2],
-  [0, 0.875, 1, 1.125],
-];
-export const NUMBER = [63, 102, 91, 7];
-
-/** An engine bell, its throat at the origin, 1.8 m long and 1.7 m at the lip, dark inside. */
-export const BELL = dress(
-  smooth(
-    [
-      [0, -0.1],
-      [0.7, -0.1],
-      [1, 0.6],
-      [1.5, 1.4],
-      [1.7, 1.8],
-      [1.5, 1.72],
-      [0.6, 0.3],
-      [0, 0.3],
-    ],
-    14,
-  ),
-  [0.15, 0.14, 0.14],
-);
-
-/** A fin's outline, chord by height from its root's trailing end; and the one that snapped half way up. */
-export const FIN = [
-  [0, 0],
-  [11, 0],
-  [12.5, 1.2],
-  [10.5, 8.5],
-  [9.2, 10],
-  [6.4, 10],
-  [5.2, 8.8],
-];
-export const SNAPPED = [
-  ...FIN.slice(0, 3),
-  [11.6, 4.4],
-  [10.2, 3.5],
-  [9, 5.2],
-  [7.4, 4],
-  [5.9, 5.6],
-  [3.3, 5.5],
-];
 
 /** Torn metal round an opening of the skin: teeth on each edge of the line `l`, reaching `d` into it. */
 export const ragged = (l: V[], d: V, c: V) =>
@@ -419,10 +368,16 @@ export const skin = (n: number, only?: 'glass') => {
     // A broken end: the skin torn past it, and the ring of its thickness.
     const rim = ring(n, x);
     const torn = rim.map((p, i) => off(p, [d * (0.15 + 1.1 * hash(i, n, 3 + d)), 0, 0]));
+    // None over a hole in the back or a tear run out at the end: it hung alone in the sky (the user, 2026-11-29).
+    const [xa, xb, j] = [Math.min(x, x - d * 0.02), Math.max(x, x - d * 0.02), up];
+    const kept = (m: Mat) => (q: number) =>
+      (j(q) == HALF - 2 ? holed(n, xa, xb) : open(n, xa, xb, high(j(q)), high(j(q) + 1)))
+        ? undefined
+        : m;
     loft(
       rim,
       torn,
-      () => SKIN,
+      kept(SKIN),
       axis(x),
       rim.map(() => BURNT),
     );
@@ -432,7 +387,7 @@ export const skin = (n: number, only?: 'glass') => {
       const l = Math.hypot(r[1], r[2]) || 1;
       return [p[0], p[1] - (0.02 * r[1]) / l, p[2] - (0.02 * r[2]) / l];
     };
-    loft(rim.map(back), torn.map(back), () => RAW, axis(x), undefined, undefined, true);
+    loft(rim.map(back), torn.map(back), kept(RAW), axis(x), undefined, undefined, true);
     for (const sg of [-1, 1]) {
       loft(
         l.map(h => shell(n, x, h, sg)),

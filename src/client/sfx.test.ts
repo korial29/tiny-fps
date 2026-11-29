@@ -970,7 +970,7 @@ describe('Landfall\u2019s ambience', () => {
   });
 
   it('crackles by each fire, in both halves, not at a camp', () => {
-    expect(FIRES).toHaveLength(12);
+    expect(FIRES).toHaveLength(8);
     for (const [x, , z] of FIRES) {
       expect(heard(x + 2, z)[3]).toBeGreaterThan(0.8);
     }

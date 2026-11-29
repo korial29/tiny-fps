@@ -21,7 +21,7 @@ const FRONT = ink([0.8, 0.34, 0.07], 1, -2);
  * along the edge (each a centre s, a radius and how far out its centre stands), so its rim is
  * a run of arcs meeting in cusps.
  */
-const bites = (length: number, seed: number) => {
+export const bites = (length: number, seed: number) => {
   const all: number[][] = [];
   for (let s = 0, i = 0; s < length + 0.5; i++) {
     const r = 0.25 + 0.5 * hash(i, seed, 95);

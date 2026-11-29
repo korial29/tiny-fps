@@ -20,8 +20,8 @@ const PER = SLICES * (2 * BANDS - 2) * 3;
 const of = (id: number, flame: number) => verts.filter(p => p[7] === id && p[9] === flame);
 
 describe('the fires', () => {
-  it('burn on each torn engine, on the frames fallen in the gaps and before each gap, in both halves', () => {
-    expect(FIRES).toHaveLength(12);
+  it('burn on each torn engine and on the frames fallen in the gaps, in both halves', () => {
+    expect(FIRES).toHaveLength(8);
     for (const [x, z] of ENGINES) {
       for (const side of [z, ZED - z]) {
         expect(FIRES.some(f => Math.hypot(f[0] - x, f[2] - side) < 5.5)).toBe(true);
@@ -44,12 +44,10 @@ describe('the fires', () => {
     }
   });
 
-  it('leave the gaps’ smoke thinner and lower than the engines’, and the sand’s the thinnest', () => {
-    const [engine, gap, sand] = [FIRES[0], FIRES[4], FIRES.at(-1)!];
+  it('leave the gaps’ smoke thinner and lower than the engines’', () => {
+    const [engine, gap] = [FIRES[0], FIRES.at(-1)!];
     expect(gap[3]).toBeLessThan(engine[3]);
     expect(gap[5]).toBeLessThan(engine[5]);
-    expect(sand[3]).toBeLessThan(gap[3]);
-    expect(sand[5]).toBeLessThan(gap[5]);
   });
 });
 
@@ -63,8 +61,8 @@ describe('plumes', () => {
 
   it('cost under 23,000 vertices', () => {
     expect(PER).toBe(90);
-    // The wreck's twelve columns, then the small fires among the burnt trees (burnt/fire.ts).
-    expect(verts.length).toBeLessThan(27000);
+    // The wreck's eight columns, then the small fires among the burnt trees (burnt/fire.ts).
+    expect(verts.length).toBeLessThan(23000);
     expect(verts.length).toBeGreaterThan(5000);
   });
 

@@ -29,9 +29,9 @@ export const FALLEN = Array.from({ length: 6 }, (_, k) => {
  * its radius at the foot and at the top (client/smoke.ts draws them). Their flames burn (FLAME).
  * On the back of the fallen engine, which burns, and on the south-west corner of each engine in
  * the lagoon, clear of the jumps over its north half (routes.ts LAGOON). Then a challenge on the
- * ways across, each with a way round (the user, 2026-11-29): on each frame fallen in a gap, on its
- * far half from the heap, so the way between them stays open; and on the sand before each gap,
- * in the open. The bots go round them (nav.ts cuts each one's foot out of its floors).
+ * ways across, with a way round (the user, 2026-11-29): on each frame fallen in a gap, on its
+ * far half from the heap, so the way between them stays open. The bots go round them (nav.ts cuts
+ * each one's foot out of its floors).
  */
 export const FIRES: number[][] = [
   ...[on(FALLEN[3]), [ENGINES[1][0] - 1.5, 1.3, ENGINES[1][1] + 3.5]].map(([x, y, z]) => [
@@ -51,18 +51,10 @@ export const FIRES: number[][] = [
     0.9,
     4,
   ]),
-]
-  .flatMap(([x, y, z, ...rest]) => [
-    [x, y, z, ...rest],
-    [x, y, ZED - z, ...rest],
-  ])
-  .concat(
-    // On the sand, at its own height in each half: the beach is not quite the same in both.
-    [
-      [38, 138],
-      [80, 145],
-    ].flatMap(([x, z]) => [z, ZED - z].map(z => [x, walked(x, z), z, 7, 0.6, 1.8])),
-  );
+].flatMap(([x, y, z, ...rest]) => [
+  [x, y, z, ...rest],
+  [x, y, ZED - z, ...rest],
+]);
 /** Metres the flames at a fire's foot reach out from its middle and up from it: smoke.ts stands three balls of 0.55 m within 0.6 of the foot's radius, up to 2.3 m. */
 export const FLAME = [0.55, 2.3];
 

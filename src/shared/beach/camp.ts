@@ -30,12 +30,13 @@ export const FALLEN = Array.from({ length: 6 }, (_, k) => {
  * burns; and on the south-west corner of each engine in the lagoon, clear of the jumps over its
  * north half (routes.ts LAGOON).
  */
-export const FIRES: number[][] = [on(FALLEN[3]), [ENGINES[1][0] - 1.5, 1.3, ENGINES[1][1] + 3.5]].flatMap(
-  ([x, y, z]) => [
-    [x, y, z, 42, 1.3, 7],
-    [x, y, ZED - z, 42, 1.3, 7],
-  ],
-);
+export const FIRES: number[][] = [
+  on(FALLEN[3]),
+  [ENGINES[1][0] - 1.5, 1.3, ENGINES[1][1] + 3.5],
+].flatMap(([x, y, z]) => [
+  [x, y, z, 42, 1.3, 7],
+  [x, y, ZED - z, 42, 1.3, 7],
+]);
 /**
  * The smoke pouring out of each of the hull's four broken ends, as FIRES but with no flame at its
  * foot: drawn only. Its foot is 4.2 m over the axis, over the heads of those on the upper deck

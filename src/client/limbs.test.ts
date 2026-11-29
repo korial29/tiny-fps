@@ -9,7 +9,7 @@ import { hands } from './body';
 import { LIMP, fall, ground, sever } from './limbs';
 import { STRIDE } from './mesh';
 import { JOINT as J, rest, solve, turn } from './rig';
-import { body, cut } from './skin';
+import { body, cut, trunk } from './skin';
 import { animate, soldier } from './soldier';
 import type { Runner } from './soldier';
 
@@ -205,5 +205,39 @@ describe('a limb cut off', () => {
     expect(gone.size).toBe(0);
     const shot = felled(LIMB.NONE, 30);
     expect(shot.get(1)!.cut).toBeUndefined();
+  });
+});
+
+describe('a Hunter’s kill (PlayerState.shred, the user 2026-11-29)', () => {
+  const ARMS_LEGS = [LIMB.ARM_L, LIMB.ARM_R, LIMB.LEG_L, LIMB.LEG_R];
+  const gory = () => ({ ...tracer(), gore: vi.fn() });
+
+  it('leaves a trunk with no head, arm or leg, each stump closed by its own face', () => {
+    const [t, b] = [trunk(1), body(1)];
+    expect(t.l!.every(l => l == LIMB.NONE)).toBe(true);
+    const of = (limb: number) => b.l!.filter(l => l == limb).length;
+    // The trunk's own triangles, and one cap per stump as large as the piece's.
+    const caps = LIMBS.map(limb => cut(1, limb)[1].t.length / 3 - of(limb));
+    expect(t.t.length / 3).toBe(of(LIMB.NONE) + caps.reduce((x, y) => x + y));
+  });
+
+  it('throws the head and the four limbs off the harpoon’s kill, each in sparks, the hands limp on the arms', () => {
+    const t = gory();
+    const r = felled(LIMB.HEAD, 1, t, { shred: true }).get(1)!;
+    expect(r.cut?.limb).toBe(LIMB.HEAD);
+    expect(r.rest?.map(c => c.limb)).toEqual(ARMS_LEGS);
+    expect(t.shock).toHaveBeenCalledTimes(5);
+    const pieces = LIMBS.map(limb => cut(1, limb)[1].t.length).reduce((x, y) => x + y);
+    // The hands went with the arms, limp on them, none on the trunk.
+    expect(drawn(r).length / STRIDE).toBe(trunk(1).t.length + pieces + fingers([LIMP, LIMP]));
+  });
+
+  it('bursts them in blood off the pistol’s or the cannon’s: the trunk alone', () => {
+    const t = gory();
+    const r = felled(LIMB.BURST, 1, t, { shred: true }).get(1)!;
+    expect([r.cut!, ...r.rest!].every(c => c.eaten)).toBe(true);
+    expect(t.gore).toHaveBeenCalledTimes(5);
+    expect(t.shock).not.toHaveBeenCalled();
+    expect(drawn(r).length / STRIDE).toBe(trunk(1).t.length);
   });
 });

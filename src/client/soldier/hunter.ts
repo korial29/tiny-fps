@@ -12,6 +12,7 @@ import { STRIDE, add, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, turn } from '../rig';
 import type { Quat } from '../rig';
+import { husk, trunk } from '../skin';
 import { ID, ORIGIN, mesh } from '../store';
 import { room } from '../verts';
 import type { Out } from '../verts';
@@ -74,6 +75,10 @@ export const hunterSteps = (): (() => void)[] =>
             mesh(hunterKey(lod, piece), o => placeHunterPart(o, piece.vertices, ORIGIN, ID));
           }
         }),
+        // What his kills leave (PlayerState.shred): some 30 ms for the trunks, 100 for the husks, not
+        // in the frame of the first.
+        () => [0, 1, 2, 3].forEach(lod => [0, 1].forEach(build => trunk(lod, build))),
+        () => [0, 1, 2, 3].forEach(lod => husk(lod)),
         () => {
           hunterWarmed = true;
         },

@@ -4,7 +4,9 @@
 // cut bursts in cyan sparks and the stump spits a few more for a second. A head a xenomorph ate
 // (LIMB.EATEN), or one the fists' execution burst (LIMB.BURST), is the head's cut with no piece, no
 // sparks and a raw stump. A xenomorph's limb (a shot's, burstOf() in shared/survival) bursts: no
-// piece either, a spray of its acid blood at the cut and drops out of the stump. Changes no rule. No DOM.
+// piece either, a spray of its acid blood at the cut and drops out of the stump. A Hunter's kill
+// (PlayerState.shred) takes the head and all four limbs: thrown as pieces by the harpoon, burst in
+// blood (acid on a xenomorph) by his pistol or shoulder cannon. Changes no rule. No DOM.
 import { GRAVITY } from '../shared/constants';
 import { ROLE } from '../shared/kit';
 import { LIMB } from '../shared/types';
@@ -18,7 +20,7 @@ import type { Vec3 } from './mesh';
 import { JOINT as J, axis, mul, solve, turn } from './rig';
 import type { Quat } from './rig';
 import { hands } from './body';
-import { REGION, cut, palette, skin } from './skin';
+import { REGION, SHRED, cut, palette, skin } from './skin';
 import type { Skin } from './skin';
 import { room } from './verts';
 import type { Out } from './verts';
@@ -31,6 +33,10 @@ const SPIT = 1;
 const SPITS = 12;
 /** The drops of a xenomorph's limb bursting, and how fast they fly, m/s. */
 const [BURST_DROPS, BURST_SPRAY] = [40, 3];
+/** The drops of each stump of a shred's burst (five share the sparks' pool), and how fast they fly. */
+const [SHRED_DROPS, SHRED_SPRAY] = [30, 4];
+/** How much harder than a katana's the harpoon throws the pieces of a shred. */
+const FLING = 1.8;
 
 /** The height of the floor under (x, z) for something whose middle is at height y. */
 export type Ground = (x: number, y: number, z: number) => number;
@@ -145,6 +151,8 @@ export const track = (
     p: PlayerState;
     gait: Pick<Gait, 'pose'>;
     cut?: Piece;
+    /** A shred's other pieces, the four limbs (the head is `cut`). */
+    rest?: Piece[];
     build?: number;
     look?: Choice;
     /** The skeleton as last drawn, which the limb leaves from: the gait's pose without it. */
@@ -157,34 +165,52 @@ export const track = (
 ) => {
   const k = r.p.down ? (r.p.lost ?? 0) : 0;
   if (!k) {
-    r.cut = undefined;
+    r.cut = r.rest = undefined;
     return;
   }
   // A head eaten or burst by a punch: no piece, a raw stump. A xenomorph's limb bursts.
   const eaten = k == LIMB.EATEN || k == LIMB.BURST;
   const xeno = r.look?.role === ROLE.XENO;
+  const shred = !!r.p.shred;
   if (!r.cut) {
-    r.cut = sever(eaten ? LIMB.HEAD : k, r.s ?? solve(r.gait.pose()), r.p, r.build);
-    r.cut.eaten = eaten || xeno;
-    if (fresh || eaten) {
-      for (let i = 0; i < 240; i++) {
-        fall(r.cut, 1 / 60, floor);
+    const s = r.s ?? solve(r.gait.pose());
+    const all = (shred ? SHRED : [eaten ? LIMB.HEAD : k]).map(limb => {
+      const c = sever(limb, s, r.p, r.build);
+      c.eaten = eaten || xeno;
+      if (shred && !c.eaten) {
+        c.v = c.v.map((x, i) => x + (x - [r.p.vx, r.p.vy, r.p.vz][i]) * (FLING - 1)) as Vec3;
+        c.w = c.w.map(x => x * FLING) as Vec3;
+      }
+      return c;
+    });
+    [r.cut, r.rest] = [all[0], shred ? all.slice(1) : undefined];
+    if (fresh || (eaten && !shred)) {
+      for (const c of all) {
+        for (let i = 0; i < 240; i++) {
+          fall(c, 1 / 60, floor);
+        }
       }
       return;
     }
-    if (xeno) {
-      tracer?.gore?.(r.cut.at, BURST_DROPS, BURST_SPRAY, undefined, true);
-    } else {
-      tracer?.shock(r.cut.at);
+    for (const c of all) {
+      if (xeno) {
+        tracer?.gore?.(c.at, shred ? SHRED_DROPS : BURST_DROPS, BURST_SPRAY, undefined, true);
+      } else if (c.eaten) {
+        tracer?.gore?.(c.at, SHRED_DROPS, SHRED_SPRAY);
+      } else {
+        tracer?.shock(c.at);
+      }
     }
   }
-  const t = r.cut.age;
-  fall(r.cut, dt, floor);
-  if (t < SPIT && Math.floor(r.cut.age * SPITS) > Math.floor(t * SPITS)) {
-    if (xeno) {
-      tracer?.gore?.(r.cut.at, 1, 1, undefined, true);
-    } else {
-      tracer?.spit(r.cut.at);
+  for (const c of r.rest ? [r.cut, ...r.rest] : [r.cut]) {
+    const t = c.age;
+    fall(c, dt, floor);
+    if (t < SPIT && Math.floor(c.age * SPITS) > Math.floor(t * SPITS)) {
+      if (xeno || c.eaten) {
+        tracer?.gore?.(c.at, 1, 1, undefined, xeno);
+      } else {
+        tracer?.spit(c.at);
+      }
     }
   }
 };

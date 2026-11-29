@@ -29,9 +29,11 @@ import {
   eyesOf,
   gash,
   hairOf,
+  husk,
   palette,
   skin,
   tressOf,
+  trunk,
 } from '../skin';
 import type { Skin } from '../skin';
 import { ID, ORIGIN, mesh } from '../store';
@@ -56,7 +58,7 @@ import type { Dress, Runner } from './types';
 import { armed } from './arms';
 import { gear } from './gear';
 import { gloves, ninjaHands, xenoHands } from './hands';
-import { chitin } from './xeno';
+import { chitin, lostOf } from './xeno';
 
 /** The ninja's boots: black cloth, a shade lighter than his suit so they show on it. */
 const BOOT = [0.06, 0.06, 0.066];
@@ -250,34 +252,43 @@ export const soldier = (
     blade,
     carry,
   };
-  if (r.cut && !xeno) {
-    const cs = cut(lod, r.cut.limb, build)[0];
-    if (r.cut.eaten) {
+  // A shred (limbs.ts): the trunk alone, every piece's stump where it is on it. Torn, not cauterized.
+  const cuts = r.cut && (r.rest ? [r.cut, ...r.rest] : [r.cut]);
+  if (r.cut && cuts && !xeno) {
+    const cs = r.rest ? trunk(lod, build) : cut(lod, r.cut.limb, build)[0];
+    if (r.cut.eaten || r.rest) {
       colors[REGION.CAP] = RAW;
     }
     // Posed by the shader as the whole body is: on the CPU, the skin of a body lying cut close by
     // took some 20 ms a frame.
     clad(cs, r.face.w);
-    r.cut.at = capOf(cs, s);
+    for (const c of cuts) {
+      c.at = capOf(r.rest ? cut(lod, c.limb, build)[1] : cs, s);
+    }
     if (ninja) {
       rigid(`blades ${build}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
         blades(o, a, q, build),
       );
       drape(out, s, build, r.t, Math.hypot(p.vx, p.vz), PAD, lod);
     }
-    if (!r.cut.eaten) {
-      piece(
-        out,
-        r.cut,
-        colors,
-        lod,
-        sink,
-        r.face.w,
-        armored,
-        gpu && ((sk, at) => clad(sk, r.face.w, undefined, at, false)),
-      );
+    for (const c of cuts) {
+      if (!c.eaten) {
+        piece(
+          out,
+          c,
+          colors,
+          lod,
+          sink,
+          r.face.w,
+          armored,
+          gpu && ((sk, at) => clad(sk, r.face.w, undefined, at, false)),
+        );
+      }
     }
-    gloves(out, r, s, colors, lod, armored, r.cut.limb, marine);
+    // A shred's hands went with its arms.
+    if (!r.rest) {
+      gloves(out, r, s, colors, lod, armored, r.cut.limb, marine);
+    }
   } else {
     const from = out.length;
     if (isHunter) {
@@ -337,12 +348,18 @@ export const soldier = (
       }
     } else {
       // A xenomorph down with a limb burst (limbs.ts): its skin without it, the stump glowing.
-      const bs = xeno ? (r.cut ? gash(lod, r.cut.limb)[0] : beast(lod)) : body(lod, build);
+      const bs = xeno
+        ? r.cut
+          ? r.rest
+            ? husk(lod)
+            : gash(lod, r.cut.limb)[0]
+          : beast(lod)
+        : body(lod, build);
       // Under a helmet's dark visor no face shows: its channels are not worth their time.
       const face = helmets || xeno ? undefined : r.face.w;
       clad(bs, face, ninja && !helmets ? build : undefined);
-      if (xeno && r.cut) {
-        r.cut.at = capOf(bs, s);
+      for (const c of (xeno && cuts) || []) {
+        c.at = capOf(r.rest ? gash(lod, c.limb)[1] : bs, s);
       }
     }
     if (xeno && r.pool !== undefined) {
@@ -364,7 +381,7 @@ export const soldier = (
         s,
         lod,
         ({ key, make, thin }, at, q) => rigid(key, at, q, make, 1, false, thin),
-        r.cut?.limb,
+        lostOf(r),
       );
     } else if (!isHunter) {
       rigid('pouch', s.pos[J.PELVIS], s.rot[J.PELVIS], pouch);

@@ -62,6 +62,7 @@ export const STILL = {
   cut: 0,
   zap: false,
   lost: LIMB.NONE as number,
+  shred: false,
   rail: -1,
   railed: false,
   rifle: -1,

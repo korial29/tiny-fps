@@ -20,6 +20,7 @@ import { onScreen } from '../gun';
 import { eyeHeight, stumble } from '../physics';
 import { FRAG } from '../protocol';
 import { beam } from '../rail';
+import { shred } from '../survival/limbs';
 import { glory } from '../tackle';
 import { MODE } from '../types';
 import type { PlayerState } from '../types';
@@ -97,7 +98,9 @@ export const hunting = {
     const foe = this.players().find(q => q.info.id === aimed.hit?.id);
     if (foe) {
       p.state.hits = (p.state.hits + 1) & 255;
-      this.shot(foe, HUNTER_LASER_HP, p, aimed.d[0], aimed.d[2]);
+      if (this.shot(foe, HUNTER_LASER_HP, p, aimed.d[0], aimed.d[2])) {
+        shred(foe.state, false);
+      }
     }
   },
 

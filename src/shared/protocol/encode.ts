@@ -102,7 +102,10 @@ export function encodeSnapshot(
         (p.heavy ? 32 : 0) |
         (((p.armor ?? 0) & 3) << 6),
     );
-    v.setUint8(o + 47, p.down ? (p.fell ?? 0) : (p.charge ?? 0) | ((p.burst ?? 0) << 6));
+    v.setUint8(
+      o + 47,
+      p.down ? (p.fell ?? 0) | (p.shred ? 128 : 0) : (p.charge ?? 0) | ((p.burst ?? 0) << 6),
+    );
     v.setUint8(o + 48, p.lock ?? 0);
     v.setUint8(
       o + 49,

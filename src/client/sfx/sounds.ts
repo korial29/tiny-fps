@@ -200,4 +200,10 @@ export const SOUND = {
    */
   FURY_TAKE: 104,
   PLATE_TAKE: 105,
+  /**
+   * The shoulder cannon's ball striking (the user, 2026-11-29: frightening and powerful): an
+   * electric crack, a thunderclap's boom diving under it, a sizzle of arcing and a rumble rolling
+   * off.
+   */
+  HUNTER_SHOCK: 106,
 } as const;

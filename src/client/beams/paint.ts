@@ -23,6 +23,9 @@ import {
   EMBER,
   IMPACT,
   IMPACT_FLASH,
+  FLARE,
+  FLARE_R,
+  FLARE_RGB,
   DUST,
   GORE,
   ACID,
@@ -268,8 +271,24 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
       disc(out, p, 0.1 + 0.16 * k, [3.2 * k + 0.4, 2.6 * k + 0.3, 1.8 * k], eye, 0.08, 12);
     }
   }
+  for (const { p, age } of glows.filter(g => g.flare)) {
+    // Out to its widest at once, then it collapses on its white core: a blinding blink on the foe.
+    const k = 1 - age / FLARE;
+    FLARE_RGB.forEach((rgb, i) =>
+      disc(
+        out,
+        p,
+        FLARE_R * (0.35 + 0.65 * k) * k * (1 - 0.32 * i),
+        rgb.map(c => c * k),
+        eye,
+        0.1 + 0.02 * i,
+        16,
+        1,
+      ),
+    );
+  }
   for (const { p, age, splash, fine, hot: h = 0, gold } of glows.filter(
-    g => !g.boom && !g.tesla && !g.impact,
+    g => !g.boom && !g.tesla && !g.impact && !g.flare,
   )) {
     // A flash shrinks; a splash swells a little as it fades. A charged one is orange and bigger,
     // a laser rifle's red.

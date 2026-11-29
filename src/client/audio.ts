@@ -97,7 +97,9 @@ export const GROUP =
   '2222' +
   // FURY: over a shot, with the weapons; FURY_TAKE, PLATE_TAKE: the pickups', with the game's events.
   '2' +
-  '55';
+  '55' +
+  // HUNTER_SHOCK: the cannon's impact, with the weapons.
+  '2';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};
 /** Sets bus `i` to `db` live, and keeps the mix for the next visit; none, the mix as made. */

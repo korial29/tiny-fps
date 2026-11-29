@@ -62,6 +62,7 @@ export const createCombat = (
     | 'mount'
     | 'crackle'
     | 'laser'
+    | 'landed'
     | 'charging'
     | 'lightning'
     | 'tesla'
@@ -531,6 +532,10 @@ export const createCombat = (
         },
       );
       tracer.orbs(orbs);
+      // The shoulder cannon's balls that struck: a thunderclap's shock where each did.
+      for (const at of tracer.landed()) {
+        audio.play(SOUND.HUNTER_SHOCK, at, 1.5, rate());
+      }
       // The laser rifle's (power 0) burst red, with a deeper, louder thud.
       for (const [at, k, wide = 1, d, gold] of bursts) {
         if (k === NADE) {

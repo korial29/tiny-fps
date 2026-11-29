@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NADE, NADE_R, PLASMA_R } from '../../shared/constants';
 import { build } from '../../shared/world';
-import { MELT, MELTS, surface } from '../melt';
+import { MELT, MELTS, MELT_R, surface } from '../melt';
 import { BOOM, FLASH, SPLASH, createTracer } from '../beams';
 import type { Orb } from '../beams';
 import { STRIDE } from '../mesh';
@@ -212,7 +212,8 @@ describe('the burst of a ball', () => {
     // The station's strike keeps the old splash and its 24 sparks.
     expect(b).toHaveLength(48 + 24 * 12);
     expect(f).toHaveLength(48 + 7 * 12);
-    expect(w(f)).toBeLessThan(w(b) / 8);
+    // Under a fifth since the user's 2026-11-29 half again (an eighth before).
+    expect(w(f)).toBeLessThan(w(b) / 5);
   });
 
   it('of the laser rifle splashes 40 % as wide (the user, 2026-11-28), lights red, and throws a few more sparks', () => {
@@ -230,6 +231,26 @@ describe('the burst of a ball', () => {
     expect(blue.lights()[0].color[2]).toBeGreaterThan(blue.lights()[0].color[0]);
   });
 
+  it('of the pistol and the rifle, and their marks, are half as big again (the user, 2026-11-29: too small)', () => {
+    const reach = (v: number[][], at: Vec3, n = v.length) =>
+      Math.max(...v.slice(0, n).map(x => Math.hypot(x[0] - at[0], x[1] - at[1])));
+    const [blue, red] = [createTracer(), createTracer()];
+    blue.burst(TO);
+    red.burst(TO, true);
+    // The splash's two discs, at their first frame: 0.2475 m and 0.099 m before.
+    expect(reach(drawn(blue), TO, 48)).toBeCloseTo(0.37125, 6);
+    expect(reach(drawn(red), TO, 48)).toBeCloseTo(0.1485, 6);
+    const at: Vec3 = [0, 1.6, -40];
+    const mark = createTracer();
+    mark.burst([0, 1.6, -40 + PLASMA_R], false, false, { p: at, n: [0, 0, 1] });
+    mark.update(0.3);
+    expect(MELT_R).toBe(0.045);
+    // The patch and its halo, at most 2 MELT_R wide: 5.5 cm before, 8.2 cm now.
+    const r = reach(drawn(mark), at);
+    expect(r).toBeGreaterThan(0.08);
+    expect(r).toBeLessThan(2 * MELT_R);
+  });
+
   it('leaves on its face a mark of molten metal, flat on it, that cools from yellow to red and goes', () => {
     const t = createTracer();
     t.burst([0, 1.6, -40 + PLASMA_R], false, false, FACE);
@@ -241,7 +262,7 @@ describe('the burst of a ball', () => {
     for (const x of v) {
       // Flat on the wall, a few millimetres off it, within a few centimetres of the hit.
       expect(x[2]).toBeCloseTo(-40 + 0.006, 6);
-      expect(Math.hypot(x[0], x[1] - 1.6)).toBeLessThan(0.08);
+      expect(Math.hypot(x[0], x[1] - 1.6)).toBeLessThan(0.12);
       expect(x[8]).toBe(-2);
     }
     // Bright yellow: red and green over 1, little blue.

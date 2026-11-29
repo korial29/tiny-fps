@@ -7,10 +7,13 @@ import type { World } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 
-/** Seconds a mark glows, marks kept at most, their radius (m) and the corners of their rim. */
+/**
+ * Seconds a mark glows, marks kept at most, their radius (m; the user, 2026-11-29: half again the
+ * first 3 cm, too small) and the corners of their rim.
+ */
 export const MELT = 2.4;
 export const MELTS = 80;
-export const MELT_R = 0.03;
+export const MELT_R = 0.045;
 const RIM = 10;
 /** How far a mark sits off its face, so that it does not flicker into it. */
 const LIFT = 0.006;

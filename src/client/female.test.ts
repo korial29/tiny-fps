@@ -150,7 +150,9 @@ describe('her skin', () => {
       }
       return w;
     };
-    expect(jaw(b)).toBeLessThan(jaw(body(3)) * 0.9);
+    // A tenth narrower until his skull was fitted to a reference head (SKULL_M, 2026-11-29), its
+    // lower face narrower than the one they shared.
+    expect(jaw(b)).toBeLessThan(jaw(body(3)));
   });
 });
 

@@ -16,7 +16,7 @@ import { JOINT as J, turn } from './rig';
 import type { Quat } from './rig';
 import type { Vec3 } from './mesh';
 import { STRIDE, TWILL, WEAVE } from './mesh';
-import { REGION, TOP, bindOf, scalp } from './skin';
+import { REGION, SKULL, SKULL_M, TOP, bindOf, scalp } from './skin';
 import type { Skin } from './skin';
 import { room } from './verts';
 import type { Out } from './verts';
@@ -62,8 +62,9 @@ const dot = (u: Vec3, v: Vec3) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
 const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
 
 /** The skull at `a` round it and the height `y`, `off` out of it; under the jaw, the skull's base straight down. */
-const skull = (a: number, y: number, off: number): Vec3 => {
-  const p = scalp(a, Math.min(Math.max(y, 1.557), TOP - 0.002), off);
+const skull = (a: number, y: number, off: number, rows = SKULL): Vec3 => {
+  // On SKULL, the one the hood was fitted to: the man's measured face (SKULL_M) is pressed in under it.
+  const p = scalp(a, Math.min(Math.max(y, 1.557), TOP - 0.002), off, rows);
   return [p[0], y < 1.557 ? y : p[1], p[2]];
 };
 /**
@@ -456,7 +457,8 @@ export const dress = (out: Out, from: number, s: Skin, at: Vec3, q: Quat, build 
       const whole = (j0 == J.HEAD ? 1 - s.w[i] : 0) + (j1 == J.HEAD ? s.w[i] : 0) > 0.999;
       const ear = whole && !BARE[i] && qa > EARS[0] && qa < EARS[1] && y > EARS[2] && y < EARS[3];
       if (guarded || ear) {
-        const p = skull(a, y, guarded ? IN - 0.002 + prow(a, y) : 0.003);
+        // The ears onto the man's own skull, narrower than the hood's.
+        const p = guarded ? skull(a, y, IN - 0.002 + prow(a, y)) : skull(a, y, 0.003, SKULL_M);
         const [r, d] = [Math.hypot(p[0], p[2] - cz), Math.hypot(x, z - cz)];
         if (d > r) {
           const f = r / d;

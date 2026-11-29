@@ -2,6 +2,7 @@ import type { Choice } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { MOUTH_X, MOUTH_Y, TONES, hash, toneFor, lipLine } from '../features';
 import { relief } from './relief';
+import { capSink } from './nose';
 
 export const SKIN = TONES[1];
 
@@ -423,7 +424,24 @@ export const face = (x: number, y: number, aq: number, fine: boolean) => {
         bell(ax - 0.014 - 0.014 * fold, 0.0028) *
         step(MOUTH_Y - 0.0028, MOUTH_Y + 0.0032, y) *
         (1 - step(1.651, 1.657, y)));
-  return d;
+  // Sunk under the middle of her nose's cap (nose.ts), as his relief is.
+  return d - under(x, y, aq, d);
+};
+
+/**
+ * How far her face at `d` out of the skull at x, y, aq round sinks under the nose's cap: capSink()
+ * at the point it carves, the skull's front there (section(), as shape.ts lays it) out along its normal.
+ */
+export const under = (x: number, y: number, aq: number, d: number) => {
+  const cs = Math.cos(aq);
+  if (cs < 0.5 || y < 1.62 || y > 1.7) {
+    return 0;
+  }
+  const [rx, zf, , cz] = section(y);
+  const z = -zf * sgn(cs, 1.9 + 0.45 * clamp((y - 1.59) / 0.07));
+  const n = [x / rx ** 2, z / zf ** 2];
+  const l = Math.hypot(n[0], n[1]);
+  return capSink([x + (n[0] / l) * d, y, cz + z + (n[1] / l) * d]);
 };
 
 // The brows are a colour of the skin along the brow ridge's arch (arcade()): over the eyes, thinner

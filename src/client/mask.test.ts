@@ -126,7 +126,8 @@ describe('mask, the ninja hood and face guard', () => {
     expect(moved.every(c => c.at[1] > 1.57 && (c.at[1] < 1.71 || black(c.rgb)))).toBe(true);
     const wide = (f: (c: (typeof corners)[0]) => number[]) =>
       Math.max(...corners.filter(c => c.at[1] > 1.6).map(c => Math.abs(f(c)[0])));
-    expect(wide(c => c.now)).toBeLessThan(wide(c => c.at) - 0.008);
+    // 8 mm before the man's skull (SKULL_M, narrower) was fitted to a reference head (2026-11-29).
+    expect(wide(c => c.now)).toBeLessThan(wide(c => c.at) - 0.007);
     // The tip of the nose, pressed in, is behind the guard's front.
     const nose = Math.min(
       ...corners

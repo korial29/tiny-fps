@@ -81,7 +81,10 @@ export const captain = (x: number, y: number, z: number) => {
     }
   }
   o.length = from;
-  o.push(...kept);
+  // One at a time: spread, some 130 000 floats overflow the call stack.
+  for (const f of kept) {
+    o.push(f);
+  }
 };
 
 /** Floats a vertex, and the layer of an unlit glow (put() in common.ts). */

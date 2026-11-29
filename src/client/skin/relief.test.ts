@@ -5,10 +5,12 @@ import { SKULL, SKULL_M, female, scalp, section } from './head';
 import { NOSE_OUT, noseCap } from './nose';
 import { relief } from './relief';
 
-/** Whether the skin `s` has a vertex at the rest point `p`, to 0.1 mm. */
-const has = (s: { v: Float32Array; w: Float32Array }, p: number[]) => {
+/** Whether the skin `s` has a vertex at the rest point `p` (on the man's frame), to 0.1 mm. */
+const has = (s: { v: Float32Array; w: Float32Array; u?: Float32Array }, p: number[]) => {
+  // Hers on his rest mesh's places (u), where her head is made before it is fitted to her.
+  const v = s.u ?? s.v;
   for (let i = 0; i < s.w.length; i++) {
-    if (Math.hypot(...[0, 1, 2].map(k => s.v[i * 6 + k] - p[k])) < 1e-4) {
+    if (Math.hypot(...[0, 1, 2].map(k => v[i * 6 + k] - p[k])) < 1e-4) {
       return true;
     }
   }
@@ -68,12 +70,16 @@ describe("the man's measured face", () => {
     expect(NOSE_OUT[1]).toBeLessThan(0);
   });
 
-  it("is the man's alone, near and close: the woman's head and the far head have no nose cap", () => {
+  it('caps both builds near and close, each on its own nose, and not the far head', () => {
     const tip = noseCap(true)[0][0].p;
     expect(has(body(3), tip)).toBe(true);
     expect(has(body(1), noseCap(false)[0][0].p)).toBe(true);
     expect(has(body(0), tip)).toBe(false);
+    const hers = noseCap(true, 1)[0][0].p;
+    expect(has(body(3, BUILD.FEMALE), hers)).toBe(true);
     expect(has(body(3, BUILD.FEMALE), tip)).toBe(false);
+    // The same vertices on both (female.test.ts checks the rest of them).
+    expect(body(3, BUILD.FEMALE).w.length).toBe(body(3).w.length);
   });
 
   it("keeps the woman's skull and the hair laid on it", () => {

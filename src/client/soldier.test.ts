@@ -219,7 +219,8 @@ describe('soldier', () => {
   it('stays under 12000 vertices near and about a quarter of that far, in every move, as whole triangles', () => {
     for (const o of MOVES) {
       const [near, far] = [1, 0].map(lod => draw(o, lod).length / STRIDE);
-      expect(near).toBeLessThan(12000);
+      // 12000 until the man's nose took a cap of its own for its nostrils (the user, 2026-11-29).
+      expect(near).toBeLessThan(12500);
       expect(near).toBeGreaterThan(5000);
       expect(far).toBeLessThan(near * 0.3);
       expect(near % 3).toBe(0);

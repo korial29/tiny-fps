@@ -80,7 +80,8 @@ describe('hulk', () => {
     // 80,000, luggage 18,600, trim 15,000, the dead captain the marine's body at LOD 1, 11,736).
     // The carpet burnt round the passengers' decks' holes (the user, 2026-11-27): inside 32,268.
     expect(count(made.inside)).toBeLessThan(33_000);
-    expect(count(made.cabin)).toBeLessThan(130_000);
+    // The dead captain's nose took its nostrils' cap (2026-11-29): cabin 130,398.
+    expect(count(made.cabin)).toBeLessThan(130_500);
     expect(count(made.wings)).toBeLessThan(8_000);
     expect(count(made.debris)).toBeLessThan(38_500);
     // The tarpaulins' hems and the crates' corner battens (2026-11-26), and the sand round the crates.

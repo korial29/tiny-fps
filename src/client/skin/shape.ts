@@ -731,11 +731,12 @@ export const shape = (lod: number, xeno = false): Skin => {
           }
         }
       };
-      // The man's nose: a cap of its own over the face (nose.ts), its nostrils under it, which the
-      // face's grid cannot fold into. Colour as the face's there, darker down the nostrils.
-      if (!fem) {
+      // The nose's underside: a cap of its own over the face (nose.ts), its nostrils under it, which
+      // the face's grid cannot fold into; hers cast on her carved nose, the same vertices as his.
+      // Colour as the face's there, darker down the nostrils.
+      {
         kind = KIND.HEAD;
-        const id = noseCap(close).map((row, r) => {
+        const id = noseCap(close, fem).map((row, r) => {
           let one: number | undefined;
           return row.map(q => {
             if (r == 0 && one !== undefined) {

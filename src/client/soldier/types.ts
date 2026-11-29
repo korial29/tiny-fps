@@ -6,8 +6,11 @@ import type { Gait, Seat } from '../gait';
 import type { Piece } from '../limbs';
 import type { Vec3 } from '../mesh';
 import type { solve } from '../rig';
-import type { Pose } from '../rig';
+import type { Pose, Quat } from '../rig';
+import type { Pieces } from '../store';
 import type { Trail } from '../trail';
+import type { Out } from '../verts';
+import type { stance } from './stance';
 
 /** What a runner keeps between frames. */
 export interface Runner {
@@ -101,4 +104,41 @@ export interface Runner {
   fist?: boolean;
   /** The skeleton as last drawn: a limb cut off leaves from it (limbs.ts track()). */
   s?: ReturnType<typeof solve>;
+}
+
+/** What soldier() hands the pieces it draws on the body (hands.ts, gear.ts, arms.ts). */
+export interface Dress {
+  out: Out;
+  r: Runner;
+  s: ReturnType<typeof solve>;
+  colors: number[][];
+  lod: number;
+  /** The frame's pieces of the store, for a body posed by the shader. */
+  gpu?: Pieces;
+  /** A rigid piece on a joint (soldier()'s). */
+  rigid: (
+    key: string,
+    at: Vec3,
+    q: Quat,
+    make: (o: Out, at: Vec3, q: Quat) => void,
+    scale?: number,
+    w?: boolean,
+    thin?: boolean,
+  ) => unknown;
+  /** How far a bolt has burnt the body away (fried()). */
+  k: number;
+  color: number[];
+  build: number;
+  picked?: Choice;
+  ninja: boolean;
+  xeno: boolean;
+  isHunter: boolean;
+  helmets: boolean;
+  plated: boolean;
+  armored: boolean;
+  plate?: number[];
+  marine: boolean;
+  /** The katana in hand, out (soldier()'s). */
+  blade?: boolean;
+  carry: ReturnType<typeof stance>['carry'];
 }

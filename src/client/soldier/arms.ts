@@ -1,0 +1,89 @@
+import { HEAT_MAX } from '../../shared/constants';
+import { stowed } from '../body';
+import { axes, cellsOf, grip, handOf, held, kindOf, span, swapOf, tip } from '../gun';
+import { DISC_HOLD, drawDisc, drawHarpoon, harpoonFeed } from '../hunter';
+import { PARRY_IN, cutting, ends as swordEnds, held as sword } from '../katana';
+import { add } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { JOINT as J } from '../rig';
+
+import { ease } from './carry';
+import { driving } from './grasp';
+import type { HunterLod } from './hunter';
+import type { Dress } from './types';
+
+/** The katana or the gun in his right hand, and where its shots leave from (r.tip). */
+export const armed = (d: Dress) => {
+  const { out, r, s, lod, gpu, isHunter, blade, carry } = d;
+  const { p } = r;
+  if (blade) {
+    if (!isHunter) {
+      sword(out, s.pos[J.HAND_R], s.rot[J.HAND_R], Math.min(lod, 1), r.t, 1, 1, 0, gpu);
+      const [base, tip] = swordEnds(s.pos[J.HAND_R], s.rot[J.HAND_R]);
+      r.trail.mark(base, tip, cutting(r.prog) || (r.parry >= 0 && r.parry < 2 * PARRY_IN));
+    }
+  } else if (
+    !p.fists &&
+    (p.railed ? !stowed(p) : p.ammo >= 0 || p.rifled) &&
+    !p.down &&
+    !driving(r) &&
+    r.pum === undefined
+  ) {
+    // A swap shows: the battery or the capsule out and in, the glow off until it is.
+    const sp = swapOf(p);
+    if (isHunter && p.rifled && p.clip) {
+      // His disc is out: the hand is empty until it comes back (gun.ts DISK_LOST).
+    } else if (isHunter && p.rifled) {
+      // The disc held by its hub (the user, 2026-11-23): the palm on the hub, the disc beyond the
+      // palm, its face along the back of the hand (axes()' right).
+      const q = s.rot[J.HAND_R];
+      const [ax, up, fwd] = axes(q);
+      const at = grip(s.pos[J.HAND_R], q);
+      const hold = [0, 1, 2].map(i => fwd[i] * DISC_HOLD[0] - ax[i] * DISC_HOLD[1]) as Vec3;
+      drawDisc(out, add(at, hold), fwd, up, ax);
+    } else if (isHunter && handOf(p) === 0 && !p.sided) {
+      const q = s.rot[J.HAND_R];
+      drawHarpoon(
+        out,
+        Math.min(lod, 1) as HunterLod,
+        grip(s.pos[J.HAND_R], q),
+        axes(q),
+        0.82,
+        1,
+        !!p.mag || sp >= 0,
+        harpoonFeed(sp),
+        gpu,
+      );
+    } else {
+      held(
+        out,
+        s.pos[J.HAND_R],
+        s.rot[J.HAND_R],
+        Math.min(lod, 1),
+        1,
+        undefined,
+        0,
+        kindOf(p),
+        r.t,
+        {
+          swap: sp,
+          light: sp < 0 ? 1 : 1 - ease(span(sp, 0.1, 0.2)),
+          cells: cellsOf(p),
+          heat: (p.heat ?? 0) / HEAT_MAX,
+          hot: p.hot,
+          id: p.id,
+          floor: p.ground ? p.y : undefined,
+          vel: [p.vx, p.vy, p.vz],
+          carry,
+          list: gpu,
+          skin: isHunter && !!p.sided,
+        },
+      );
+    }
+    if (p.railed || p.rifled) {
+      const q = s.rot[J.HAND_R];
+      const m = tip(grip(s.pos[J.HAND_R], q, kindOf(p)), axes(q, kindOf(p)), kindOf(p));
+      r.tip = [m[0] - p.x, m[1] - p.y, m[2] - p.z];
+    }
+  }
+};

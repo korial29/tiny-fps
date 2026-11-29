@@ -8,3 +8,4 @@ export * from './skin/head';
 export * from './skin/lofts';
 export * from './skin/shape';
 export * from './skin/pose';
+export * from './skin/gash';

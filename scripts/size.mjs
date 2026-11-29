@@ -127,8 +127,8 @@ const BUDGETS = [
   // 307,712 B: the power-ups, the double damage and the super armour, on every map (the user, 2026-11-28).
   // 308,480 B: combat and moon split by responsibility, a pure move: module seams gzip worse (the user, 2026-11-28).
   // 311,296 B: the match split into src/client/play/ pieces (the user, 2026-11-29).
-  // 312,320 B: survival's waves, the wave bar and the overrun end screen (the user, 2026-11-29).
-  { file: 'dist/index.js', max: 312_320 },
+  // 313,344 B: survival's xenomorphs bursting the limb a shot hits (the user, 2026-11-29).
+  { file: 'dist/index.js', max: 313_344 },
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).

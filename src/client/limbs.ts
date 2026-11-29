@@ -3,7 +3,8 @@
 // bounces on the roof and lies there until the body is gone. Both cut faces glow, cauterized; the
 // cut bursts in cyan sparks and the stump spits a few more for a second. A head a xenomorph ate
 // (LIMB.EATEN), or one the fists' execution burst (LIMB.BURST), is the head's cut with no piece, no
-// sparks and a raw stump. Changes no rule. No DOM.
+// sparks and a raw stump. A xenomorph's limb (a shot's, burstOf() in shared/survival) bursts: no
+// piece either, a spray of blood at the cut and drops out of the stump. Changes no rule. No DOM.
 import { GRAVITY } from '../shared/constants';
 import { ROLE } from '../shared/kit';
 import { LIMB } from '../shared/types';
@@ -28,6 +29,8 @@ export const LIMP = 0.35;
 /** Seconds the stump spits sparks, and sparks a second. */
 const SPIT = 1;
 const SPITS = 12;
+/** The drops of a xenomorph's limb bursting, and how fast they fly, m/s. */
+const [BURST_DROPS, BURST_SPRAY] = [40, 3];
 
 /** The height of the floor under (x, z) for something whose middle is at height y. */
 export type Ground = (x: number, y: number, z: number) => number;
@@ -45,7 +48,7 @@ export const ground =
 
 export interface Piece {
   limb: number;
-  /** The head a xenomorph ate (LIMB.EATEN) or a punch burst (LIMB.BURST): the stump is drawn, raw and unlit, not the piece. */
+  /** The head a xenomorph ate (LIMB.EATEN), a punch burst (LIMB.BURST) or a xenomorph's limb burst: the stump is drawn, not the piece. */
   eaten?: boolean;
   /** The joints in the pose of the cut, which the limb is skinned with, and its middle then. */
   s: ReturnType<typeof solve>;
@@ -150,31 +153,39 @@ export const track = (
   dt: number,
   floor: Ground,
   fresh: boolean,
-  tracer?: Pick<Tracer, 'shock' | 'spit'>,
+  tracer?: Pick<Tracer, 'shock' | 'spit'> & Partial<Pick<Tracer, 'gore'>>,
 ) => {
-  // The xenomorph's body has no limb to lose (skin.ts's beast()).
-  const k = r.p.down && r.look?.role !== ROLE.XENO ? (r.p.lost ?? 0) : 0;
+  const k = r.p.down ? (r.p.lost ?? 0) : 0;
   if (!k) {
     r.cut = undefined;
     return;
   }
-  // A head eaten or burst by a punch: no piece, a raw stump.
+  // A head eaten or burst by a punch: no piece, a raw stump. A xenomorph's limb bursts.
   const eaten = k == LIMB.EATEN || k == LIMB.BURST;
+  const xeno = r.look?.role === ROLE.XENO;
   if (!r.cut) {
     r.cut = sever(eaten ? LIMB.HEAD : k, r.s ?? solve(r.gait.pose()), r.p, r.build);
-    r.cut.eaten = eaten;
+    r.cut.eaten = eaten || xeno;
     if (fresh || eaten) {
       for (let i = 0; i < 240; i++) {
         fall(r.cut, 1 / 60, floor);
       }
       return;
     }
-    tracer?.shock(r.cut.at);
+    if (xeno) {
+      tracer?.gore?.(r.cut.at, BURST_DROPS, BURST_SPRAY);
+    } else {
+      tracer?.shock(r.cut.at);
+    }
   }
   const t = r.cut.age;
   fall(r.cut, dt, floor);
   if (t < SPIT && Math.floor(r.cut.age * SPITS) > Math.floor(t * SPITS)) {
-    tracer?.spit(r.cut.at);
+    if (xeno) {
+      tracer?.gore?.(r.cut.at, 1, 1);
+    } else {
+      tracer?.spit(r.cut.at);
+    }
   }
 };
 

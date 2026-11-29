@@ -6,6 +6,7 @@ import type { Kit } from '../kit';
 import { respawn } from '../physics';
 import {
   SURVIVAL_DOWN,
+  SURVIVAL_XENO_HP,
   WAVE_BREAK,
   WAVE_TIME,
   XENOS,
@@ -137,17 +138,23 @@ export const waving = {
     };
   },
 
-  /** A survival xenomorph's kit: the class's, run faster each wave. */
+  /** A survival xenomorph's kit: the class's with SURVIVAL_XENO_HP health, run faster each wave. */
   fierce(this: Room, p: Player): Kit {
     const kit = kitOf(p.info.role, this.world.def);
-    if (!p.bot || p.info.team !== XENOS || this.wave < 2 || !isSurvival(this.rules)) {
+    if (!p.bot || p.info.team !== XENOS || !isSurvival(this.rules)) {
       return kit;
     }
     const key = `${p.info.role}:${this.wave}:${this.mapName}`;
     let out = paced.get(key);
     if (!out) {
       const f = wavePace(this.wave);
-      out = { ...kit, run: kit.run * f, sprint: kit.sprint * f, accel: kit.accel * f };
+      out = {
+        ...kit,
+        hp: Math.min(kit.hp, SURVIVAL_XENO_HP),
+        run: kit.run * f,
+        sprint: kit.sprint * f,
+        accel: kit.accel * f,
+      };
       paced.set(key, out);
     }
     return out;

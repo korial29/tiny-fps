@@ -3,7 +3,8 @@ import { FRAG, decodeSnapshot, parseText } from '../../shared/protocol';
 import type { ServerText } from '../../shared/protocol';
 import { MODE } from '../../shared/types';
 import type { Choice, PlayerInfo, Snapshot, SocketLike } from '../../shared/types';
-import { ROLE, buildOf, kitOf, roleOf, rolesOf } from '../../shared/kit';
+import { ROLE, buildOf, kitOf, roleOf } from '../../shared/kit';
+import { offered } from '../survival/look';
 import type { build as buildWorld } from '../../shared/world';
 import { TONES, toneOf } from '../features';
 import { styleOf } from '../hair';
@@ -255,7 +256,7 @@ export const createNet = (
         hair: own?.hair ?? (build ? styleOf(m.you) : shaved(m.you) ? 0 : undefined),
         role: roleOf(own?.role, world.def),
       };
-      hud.wear(build, st.worn, rolesOf(world.def));
+      hud.wear(build, st.worn, offered(world.def));
       predictor.you(st.you.id, st.you.team, own?.role);
       const kit = kitOf(own?.role, world.def);
       st.rackSet = rackSetOf(kit);

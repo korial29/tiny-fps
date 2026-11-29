@@ -12,6 +12,7 @@ import {
   TICK_HZ,
 } from './constants';
 import { EV, FLAG } from './types';
+import { isSurvival } from './survival';
 import type { FlagState, PlayerState, Rules, Snapshot } from './types';
 import { ray } from './world';
 import type { World } from './world';
@@ -224,6 +225,19 @@ export class Ctf {
       }
       return;
     }
+    // Survival has no flag: they stay home, untouched, and only the clock runs.
+    if (!isSurvival(this.rules)) {
+      this.flagsTick(players);
+    }
+    if (this.score.some(s => s >= this.rules.scoreLimit) || --this.clock <= 0) {
+      this.over = true;
+      this.clock = END_SCREEN * TICK_HZ;
+      return 'end';
+    }
+  }
+
+  /** The flags' part of a tick: drops run down, flags are taken, returned and captured. */
+  private flagsTick(players: Runner[]): void {
     for (const k of [0, 1]) {
       const f = this.flags[k];
       this.lock[k].left--;
@@ -274,11 +288,6 @@ export class Ctf {
         }
         this.flags[k] = home();
       }
-    }
-    if (this.score.some(s => s >= this.rules.scoreLimit) || --this.clock <= 0) {
-      this.over = true;
-      this.clock = END_SCREEN * TICK_HZ;
-      return 'end';
     }
   }
 

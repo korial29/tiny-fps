@@ -1,4 +1,6 @@
 import { mapKey, mapOf } from '../../shared/maps';
+import { modeOf } from '../../shared/survival';
+import { looked, setNeutral } from '../survival/look';
 import { parseText } from '../../shared/protocol';
 import type { ClientText, ServerText } from '../../shared/protocol';
 import type { Choice, PlayerInfo, SocketLike } from '../../shared/types';
@@ -34,6 +36,9 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   const ws = opts.socket ?? (new WebSocket(opts.url!) as unknown as SocketLike);
   ws.binaryType = 'arraybuffer';
   let map = mapKey(opts.map);
+  /** The game played: survival draws the scene neutral (survival/look.ts), so a change mounts it afresh as a new map does. */
+  let mode = modeOf(opts.mode);
+  setNeutral(mode == 'survival');
   let roster: PlayerInfo[] = [];
   /** The connection is open, and the last roster as it came: a new scene gets both. */
   let up = false;
@@ -65,7 +70,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     };
     port = p;
     const key = map;
-    const loader = createLoader(container, mapOf(key));
+    const loader = createLoader(container, looked(mapOf(key)));
     let live: { destroy(): void } | undefined;
     /** What the scene is told before it starts: the last roster, then all that comes meanwhile. */
     const early: { data: string | ArrayBuffer }[] = told ? [{ data: told }] : [];
@@ -88,14 +93,14 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
       look = d;
       ready();
     };
-    const came = decor(mapOf(key));
+    const came = decor(looked(mapOf(key)));
     if (came instanceof Promise) {
       void came.then(got, () => got(BARE));
     } else {
       look = came;
     }
     stepwise(
-      warmSteps(buildOf(picked ?? {}, mapOf(key))),
+      warmSteps(buildOf(picked ?? {}, looked(mapOf(key)))),
       () => {
         warm = true;
         ready();
@@ -160,8 +165,10 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     const m = typeof ev.data == 'string' ? parseText<ServerText>(ev.data) : null;
     if (m?.t == 'roster') {
       [told, roster] = [ev.data as string, m.players];
-      if (mapKey(m.map) != map) {
+      if (mapKey(m.map) != map || modeOf(m.mode) != mode) {
         map = mapKey(m.map);
+        mode = modeOf(m.mode);
+        setNeutral(mode == 'survival');
         scene?.destroy();
         mount();
         emit('roster');
@@ -174,7 +181,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     }
   };
   const lobby = opts.cast
-    ? createLobby(container, mapOf(map), c => {
+    ? createLobby(container, looked(mapOf(map)), c => {
         picked = c;
         // Start goes straight into the game, not to the pause menu: its click (or Enter) is the
         // gesture a pointer lock needs, and the game's canvas does not exist yet. The container

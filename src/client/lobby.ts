@@ -3,8 +3,9 @@
 // weaknesses under it, Start in the middle at the bottom. Nothing of the match loads and the room
 // is not joined before Start: the picture has a renderer of its own over an empty studio, one
 // brush under the map's sky, which goes when Start is pressed.
-import { PARRY, RIFLE_CLIP, TEAM_COLOR, XENO_HP } from '../shared/constants';
-import { ROLE, buildOf, rolesOf } from '../shared/kit';
+import { PARRY, RIFLE_CLIP, XENO_HP } from '../shared/constants';
+import { offered, teamColor } from './survival/look';
+import { ROLE, buildOf } from '../shared/kit';
 import { HUNTER_GEAR } from './soldier';
 import { STILL, spawn } from '../shared/physics';
 import type { Choice, PlayerState } from '../shared/types';
@@ -173,7 +174,7 @@ export const createLobby = (
   start: (c: Cast) => void,
   now?: Partial<Cast>,
 ): Lobby => {
-  const roles = rolesOf(def);
+  const roles = offered(def);
   const again = !!now;
   // A part the player never picked is undefined in a match (JSON drops it): the default stays.
   const was = JSON.parse(JSON.stringify(now ?? load())) as Partial<Cast>;
@@ -341,7 +342,7 @@ export const createLobby = (
   };
   const seen = new ResizeObserver(fit);
   seen.observe(figure);
-  const color = TEAM_COLOR[0];
+  const color = teamColor(0);
   const lookOf = (role: number): Choice => ({ ...c, role });
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);

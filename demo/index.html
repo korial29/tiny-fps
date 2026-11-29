@@ -520,10 +520,17 @@
           </div>
         </fieldset>
         <section class="panel" aria-label="Game settings">
+          <fieldset id="games">
+            <legend>Game</legend>
+            <div class="seg">
+              <label><input type="radio" name="game" value="ctf" />Capture the flag</label>
+              <label><input type="radio" name="game" value="survival" />Survival</label>
+            </div>
+          </fieldset>
           <div class="mode">
-            <b>CTF</b>
-            <strong>Capture the flag</strong>
-            <span>First to 3 captures, or the lead after 8 minutes</span>
+            <b id="game-tag">CTF</b>
+            <strong id="game-name">Capture the flag</strong>
+            <span id="game-hint">First to 3 captures, or the lead after 8 minutes</span>
           </div>
           <label class="field"
             ><span class="label">Your name</span>

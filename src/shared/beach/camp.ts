@@ -27,21 +27,26 @@ export const FALLEN = Array.from({ length: 6 }, (_, k) => {
  * Where it burns, both halves: the foot of each column of smoke (x, y, z), how high it rises, and
  * its radius at the foot and at the top (client/smoke.ts draws them). Their flames burn (FLAME), so
  * none stands on a way across (the user, 2026-11-25): on the back of the fallen engine, which
- * burns; on the south-west corner of each engine in the lagoon, clear of the jumps over its north
- * half (routes.ts LAGOON); and against each of the hull's four broken ends, thinner, 4.2 m over
- * its axis: over the heads of those on the upper deck (DECKS) and under the back.
+ * burns; and on the south-west corner of each engine in the lagoon, clear of the jumps over its
+ * north half (routes.ts LAGOON).
  */
-export const FIRES: number[][] = [
-  ...[on(FALLEN[3]), [ENGINES[1][0] - 1.5, 1.3, ENGINES[1][1] + 3.5]].flatMap(([x, y, z]) => [
+export const FIRES: number[][] = [on(FALLEN[3]), [ENGINES[1][0] - 1.5, 1.3, ENGINES[1][1] + 3.5]].flatMap(
+  ([x, y, z]) => [
     [x, y, z, 42, 1.3, 7],
     [x, y, ZED - z, 42, 1.3, 7],
-  ]),
-  ...HULL.sections.flatMap(([x0, x1], n) =>
-    [n && x0 - 0.6, n < 2 && x1 + 0.6]
-      .filter(x => x)
-      .map(x => [+x, HULL.axis[n] + 4.2, ZED / 2, 28, 0.9, 4]),
-  ),
-];
+  ],
+);
+/**
+ * The smoke pouring out of each of the hull's four broken ends, as FIRES but with no flame at its
+ * foot: drawn only. Its foot is 4.2 m over the axis, over the heads of those on the upper deck
+ * (DECKS) and under the back, 0.6 m past the end. Flames there burned on nothing, in the air
+ * between two sections (the user, 2026-11-29); every floor near is walked, so nothing burns there.
+ */
+export const SMOKES: number[][] = HULL.sections.flatMap(([x0, x1], n) =>
+  [n && x0 - 0.6, n < 2 && x1 + 0.6]
+    .filter(x => x)
+    .map(x => [+x, HULL.axis[n] + 4.2, ZED / 2, 28, 0.9, 4]),
+);
 /** Metres the flames at a fire's foot reach out from its middle and up from it: smoke.ts stands three balls of 0.55 m within 0.6 of the foot's radius, up to 2.3 m. */
 export const FLAME = [0.55, 2.3];
 

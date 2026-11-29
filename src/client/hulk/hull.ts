@@ -554,8 +554,11 @@ export const fairings = () => {
   SHIP.forEach(({ fair }, n) => {
     const lit = paint(n);
     for (const [p0, q0, e] of fair) {
-      const p = broken(n, p0) ? p0 + SET_BACK : p0;
-      const q = broken(n, q0) ? q0 - SET_BACK : q0;
+      // An end on a broken end or on a tear's side stands back from it: the end's face and the
+      // tear's edge were in one plane and fought for the depth in stripes (the user, 2026-11-29).
+      const side = (x: number) => broken(n, x) || SHIP[n].tears.some(t => t[0] == x || t[1] == x);
+      const p = side(p0) ? p0 + SET_BACK : p0;
+      const q = side(q0) ? q0 - SET_BACK : q0;
       // The nose's last fairing runs out along the chine.
       const far = n > 1 && q > ARCH ? FOOT : q;
       const steps = Math.ceil((far - p) / 2);
@@ -585,7 +588,7 @@ export const fairings = () => {
         ]) {
           if (x == far || x == p) {
             const end = cut(x);
-            face(end, IRON, [x - 9 * d, 0, MID + sg * 8]);
+            face(end, TRIM, [x - 9 * d, 0, MID + sg * 8]);
             ragged(end.slice(0, 6), [d * 0.5, 0, 0], [x, SHAPE.axis[n], MID]);
           }
         }

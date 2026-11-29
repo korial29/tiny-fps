@@ -1,0 +1,325 @@
+import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants';
+import { powerOf } from '../../shared/gun';
+import { wristComputer } from '../computer';
+import { pouch } from '../pouch';
+import { blades, drape } from '../sash';
+import {
+  GUN_ON,
+  axes as gunAxes,
+  grip as gunGrip,
+  pressAt,
+  poke,
+  thumbTo,
+  tune,
+  charge,
+  ease,
+  kindOf,
+  held,
+  power,
+  span,
+  swapOf,
+  cellsOf,
+} from '../gun';
+import {
+  cutting,
+  ends,
+  held as sword,
+  PARRY_IN,
+  BLADE_EXTEND,
+  wristBlades,
+  wristHousing,
+  wristEnds,
+} from '../katana';
+import { add, basis } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { JOINT as J, axis, mul, turn as spin } from '../rig';
+import { armor } from '../armor';
+import {
+  DISC_HOLD,
+  DISC_HOOK,
+  DISC_SPREAD,
+  drawDisc,
+  drawHarpoon,
+  harpoonFeed,
+  HARPOON_GONE,
+  HARPOON_OUT,
+  folded,
+} from '../hunter';
+import { REGION, beast, body, palette, skin } from '../skin';
+import { CHITIN_X, FOOT_TIP, HOOKED, PART, lashOf, partsOf, tail } from '../xeno';
+import { CLOTH } from '../mask';
+import { expand, mesh } from '../store';
+import { FEET, clamp, made } from './constants';
+import { HUNTER_HAND, RAKE } from './fingers';
+import { hands, palmsOf } from './hands';
+import {
+  armTurn,
+  cannonInView,
+  cannonVertices,
+  drawHunterPart,
+  hunterView,
+  postVertices,
+} from './hunter';
+import { placeRigid } from './reach';
+import type { Body } from './types';
+import type { BodyState } from './state';
+
+export const drawOf =
+  (st: BodyState, pose: Body['pose']): Body['draw'] =>
+  (out, eye, yaw, pitch, roll = 0, color = [0.7, 0.7, 0.7], pieces) => {
+    const s = pose(eye, yaw, pitch, roll);
+    if (s) {
+      palmsOf(s, st.palms);
+      // An armoured suit (see palette()): its gloves cover the fingers too; white armour in space,
+      // else in the team's colour.
+      const suit = !!st.world?.def.armor && !st.ninja && !st.xeno && !st.hunter;
+      const plate = st.world?.def.helmets ? undefined : color;
+      const colors = palette(
+        st.hunter ? [0.34, 0.25, 0.17] : st.ninja || st.xeno ? CLOTH : color,
+        undefined,
+        undefined,
+        suit,
+        st.hunter ? [0.42, 0.29, 0.19] : st.tone,
+      );
+      if (st.hunter) {
+        colors[REGION.PANTS] = HUNTER_HAND;
+        colors[REGION.UPPER] = [0.38, 0.27, 0.17];
+        colors[REGION.GLOVE] = HUNTER_HAND;
+        colors[REGION.BELT] = [0.19, 0.15, 0.11];
+      }
+      if (st.ninja || st.xeno) {
+        const { PANTS, UPPER, GLOVE, BELT } = REGION;
+        // His belt is cut in a V by armor(), as on the others (soldier.ts).
+        [colors[PANTS], colors[UPPER], colors[GLOVE], colors[BELT]] = [CLOTH, CLOTH, CLOTH, CLOTH];
+      }
+      const from = out.length;
+      if (st.xeno) {
+        const { PANTS, UPPER, GLOVE, JACKET, TRIM, SOLE, BELT } = REGION;
+        for (const k of [PANTS, UPPER, GLOVE, JACKET, TRIM, SOLE, BELT]) {
+          colors[k] = CHITIN_X;
+        }
+      }
+      skin(out, st.xeno ? beast(2) : body(2, st.build), s, colors);
+      if (st.xeno) {
+        // Its feet, the skin's legs ending at the ankles (soldier.ts draws them on the others).
+        // The runners' close ones (partsOf()), made once, carried here.
+        const [foot, toes] = [partsOf(3)[PART.FOOT], partsOf(3)[PART.TOES]];
+        for (const [f, t] of FEET) {
+          expand(out, { m: mesh(foot.key, made(foot)), q: s.rot[f], t: s.pos[f], k: 1 });
+          const at = add(s.pos[f], spin(s.rot[f], FOOT_TIP));
+          expand(out, { m: mesh(toes.key, made(toes)), q: s.rot[t], t: at, k: 1 });
+        }
+        // Its tail (the user, 2026-11-16: seen in the own view as the katana is), only while it
+        // strikes: round the hip or over the shoulder, into the view.
+        const lash = st.me ? lashOf(st.me, st.clock) : HOOKED;
+        if (lash != HOOKED) {
+          tail(out, s, st.clock, 0, lash, color, 2, 0, st.me);
+        }
+      }
+      // The ninja's own plates in his team's colour (soldier.ts).
+      if ((st.world?.def.armor && !st.xeno && !st.hunter) || st.ninja) {
+        armor(out, from, body(2, st.build), true, plate, st.ninja, color, !st.world?.def.armor);
+      }
+      if (st.hunter) {
+        for (const part of hunterView(st.build)) {
+          // The hip's disc is in his hand while it is the weapon, and not on him until he finds
+          // it on a rack (the user, 2026-11-26).
+          const noDisc = !!st.me?.rifled || (!!st.me && (st.me.rifle ?? -1) < 0);
+          if (!(noDisc && part.key.endsWith('Flying disc'))) {
+            drawHunterPart(out, part, s, pieces);
+          }
+        }
+        // The wrist computer on the left bracer, its glyphs the cannon's shots left. Not drawn
+        // while the left hand is on the harpoon: the forearm rolls as it comes up to the grip,
+        // and the computer would be seen on it at first and then turn out of sight (the user,
+        // 2026-11-24).
+        if (!st.harpoonDraw) {
+          const shots = st.me?.cap ?? HUNTER_CELLS;
+          placeRigid(
+            out,
+            `wrist computer ${shots}`,
+            wristComputer(shots),
+            s.rot[J.FOREARM_L],
+            s.pos[J.HAND_L],
+            pieces,
+          );
+        }
+        // The shoulder cannon, from the camera: stowed, it is out of sight and not drawn.
+        if (st.cannon > 0) {
+          const [hinge, q] = cannonInView(st.cannon, st.target);
+          const view = mul(
+            mul(axis([0, 1, 0], yaw), axis([1, 0, 0], pitch)),
+            axis([0, 0, 1], -roll),
+          );
+          const [r, u, f] = basis(yaw, pitch, roll);
+          const at = [0, 1, 2].map(
+            i => eye[i] + r[i] * hinge[0] + u[i] * hinge[1] + f[i] * hinge[2],
+          ) as Vec3;
+          placeRigid(out, 'hunter view cannon', cannonVertices(), mul(view, q), at, pieces);
+          // Its post, from the shoulder up to the hinge.
+          placeRigid(
+            out,
+            'hunter view post',
+            postVertices(),
+            mul(view, armTurn(folded(st.cannon))),
+            at,
+            pieces,
+          );
+        }
+      }
+      pouch(out, s.pos[J.PELVIS], s.rot[J.PELVIS]);
+      if (st.ninja) {
+        blades(out, s.pos[J.PELVIS], s.rot[J.PELVIS], st.build);
+        drape(out, s, st.build, st.clock, st.me ? Math.hypot(st.me.vx, st.me.vz) : 0, color, 1);
+      }
+      // The right thumb presses the button of the katana or the plasma gun as it comes on.
+      const tk = st.me?.wield ? 1 : st.me ? kindOf(st.me) : -1;
+      const push =
+        st.me &&
+        !st.harpoonDraw &&
+        swapOf(st.me) < 0 &&
+        ((tk == 1 && st.grasp > 0.2) || (tk == 0 && st.hold > 0.2))
+          ? poke(st.since, st.pressOf(tk))
+          : 0;
+      // Her hand: the same one, smaller about the wrist, so it closes on the same grips.
+      // The xenomorph's hands stay half open, its claws out: it rakes, it does not punch.
+      hands(
+        out,
+        s,
+        st.build,
+        st.xeno ? st.curls.map(c => Math.min(c, RAKE)) : st.curls,
+        st.hunter ? HUNTER_HAND : colors[7],
+        st.hunter ? HUNTER_HAND : suit ? colors[7] : colors[3],
+        {
+          point: st.pointing,
+          poke: st.poking,
+          push,
+          to: thumbTo(Math.max(tk, 0)),
+          cup: st.cupping,
+          lights: suit && !!plate,
+          claws: st.hunter ? 'short' : st.xeno,
+          // The fingers fanned out over the disc's hub (the user, 2026-11-23).
+          spread: st.hunter && st.me?.rifled && st.discIn() ? DISC_SPREAD : 1,
+          hook: st.hunter && st.me?.rifled && st.discIn() ? DISC_HOOK : 0,
+        },
+      );
+      if (st.hold > 0.2) {
+        // The gauge lights once a press is more than a tap: the strength the shot would have.
+        // The Hunter's pistol keeps its battery apart from his harpoon's (`sideMag`).
+        // Put away, the hand still holds the last gun in it, not the harpoon (gunKind).
+        const sided =
+          st.drawn === 0 || st.drawn === 2 || st.drawn === 3 ? !!st.me?.sided : st.gunSided;
+        const mag = sided ? st.me?.sideMag : st.me?.mag;
+        const level =
+          st.me && (st.me.charge ?? 0) >= CHARGE_TAP
+            ? Math.min(powerOf(st.me.charge!), mag ?? 0)
+            : 0;
+        const kind =
+          st.drawn === 0 || st.drawn === 2 || st.drawn === 3
+            ? st.me
+              ? kindOf(st.me)
+              : 0
+            : st.gunKind;
+        const rail = kind == 2;
+        const sp = st.me ? swapOf(st.me) : -1;
+        const on = st.since - Math.max(st.pressOf(kind), 0);
+        if (st.hunter && kind === 0 && !sided) {
+          // In close detail (lod 2): the round scope and the lit buttons (harpoonFine()).
+          drawHarpoon(
+            out,
+            2,
+            gunGrip(s.pos[J.HAND_R], s.rot[J.HAND_R]),
+            gunAxes(s.rot[J.HAND_R]),
+            0.82,
+            ease(st.harpoonDraw),
+            !!st.me?.mag || sp >= 0,
+            harpoonFeed(sp),
+            pieces,
+            (HARPOON_GONE * st.harpoonShot) / HARPOON_OUT,
+          );
+        } else if (st.hunter && kind === 3 && !st.discIn()) {
+          // Thrown: the hand is empty until it comes back.
+        } else if (st.hunter && kind === 3) {
+          // The armour's disc held by its hub (the user, 2026-11-23): the palm on the hub, the
+          // fingers over its face between the blades; its face along the back of the hand
+          // (gunAxes()' right), the disc beyond the palm.
+          const q = s.rot[J.HAND_R];
+          const [ax, up, fwd] = gunAxes(q);
+          const at = gunGrip(s.pos[J.HAND_R], q).map(
+            (c, i) => c + fwd[i] * DISC_HOLD[0] - ax[i] * DISC_HOLD[1],
+          ) as Vec3;
+          drawDisc(out, at, fwd, up, ax);
+        } else if (!(st.hunter && rail)) {
+          held(
+            out,
+            s.pos[J.HAND_R],
+            s.rot[J.HAND_R],
+            1,
+            clamp(st.hold * 1.5 - 0.5),
+            kind == 3 ? st.me!.clip : rail ? charge(st.me!.cap ?? 0) : mag,
+            level,
+            kind,
+            st.clock,
+            {
+              // Dark from when the old one comes out until the new one is in, the gun's counter
+              // dark with it; then the thumb presses the button on its side and the gun boots: the
+              // light comes on, and the counter fades in with the boot's whine.
+              light:
+                sp < 0 ? power(on, kind ? undefined : GUN_ON.lit) : 1 - ease(span(sp, 0.1, 0.2)),
+              swap: sp,
+              empty: !(kind == 3 ? st.me?.clip : rail ? st.me?.cap : mag),
+              screen: sp < 0 ? span(on, GUN_ON.from, GUN_ON.up) : 1 - ease(span(sp, 0.1, 0.2)),
+              digits: sp < 0 && on >= GUN_ON.digits,
+              press: sp < 0 && kind != 2 ? span(poke(st.since, st.pressOf(kind)), 0.8, 1) : 0,
+              tune: rail && sp < 0 ? tune(st.since, st.pressOf(2)) : 0,
+              nades: kind == 3 ? (st.me?.nades ?? 0) : undefined,
+              id: st.me?.id,
+              floor: st.me?.ground ? st.me.y : undefined,
+              vel: st.me && [st.me.vx, st.me.vy, st.me.vz],
+              carry: st.carried,
+              cells: st.me && cellsOf(st.me),
+              heat: (st.me?.heat ?? 0) / HEAT_MAX,
+              hot: st.me?.hot,
+              skin: st.hunter && sided,
+              // The Hunter's pistol is drawn from the store, worn (its scuffs on its own frame).
+              list: st.hunter && sided ? pieces : undefined,
+            },
+          );
+        }
+      }
+      if (st.hunter) {
+        // The housing stays on the bracer; the blades slide out of it each time they are taken
+        // (the user, 2026-11-24: not only the first), once the arm is up, in time with their
+        // sound (combat.ts, shing()), and back in.
+        wristHousing(out, s.pos[J.HAND_R], s.rot[J.FOREARM_R], 1, pieces);
+        const extended = st.me?.wield
+          ? ease(clamp((st.since - pressAt(1)) / BLADE_EXTEND))
+          : clamp(st.grasp * 1.5 - 0.5);
+        if (extended > 0.01) {
+          wristBlades(out, s.pos[J.HAND_R], s.rot[J.FOREARM_R], 1, extended, pieces);
+        }
+      }
+      if (st.grasp > 0.2) {
+        if (!st.hunter) {
+          sword(
+            out,
+            s.pos[J.HAND_R],
+            s.rot[J.HAND_R],
+            1,
+            st.clock,
+            clamp(st.grasp * 1.5 - 0.5),
+            // The thumb presses the button on the hilt and the blade lights up, all of it: it is no
+            // light saber (the user, 2026-11-09).
+            power(st.since - Math.max(st.pressOf(1), 0), 0.3),
+            span(poke(st.since, st.pressOf(1)), 0.8, 1),
+          );
+        }
+      }
+      const [base, point] = st.hunter
+        ? wristEnds(s.pos[J.HAND_R], s.rot[J.FOREARM_R])
+        : ends(s.pos[J.HAND_R], s.rot[J.HAND_R]);
+      // The parry's sweep leaves a streak like a cut's.
+      st.trail.mark(base, point, st.grasp > 0.5 && (cutting(st.prog) || st.parry < 2 * PARRY_IN));
+      st.trail.draw(out);
+    }
+  };

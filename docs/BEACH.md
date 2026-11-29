@@ -523,7 +523,7 @@ no collision, no rule.
   alternated runs against master: GPU median 7.7 to 8.1 ms → 8.0 to 8.2 ms (in the noise), match-frame
   JavaScript 0.3 to 0.7 ms either way, decor build unchanged (about 450 ms).
 - **The arms at the surface**: a swimmer's own hands take the view's heading but not its pitch
-  (`stroke()` in `body/create.ts`), so looking at the sky leaves them swimming in the water, out
+  (`stroke()` in `body/pose.ts`), so looking at the sky leaves them swimming in the water, out
   of view. Diving, they come back to the view's pitch over the first `SURFACED` (0.6 m) under the
   swimming level. The palms (`ROLLS` in `body/motion.ts`) turn down quickly once the hands join
   under the chin and shoot out, then a little outward at the end of the reach, before the pull.

@@ -1,0 +1,184 @@
+import type { PlayerState } from '../../shared/types';
+import type { World } from '../../shared/world';
+import { createGait } from '../gait';
+import { createFours } from '../fours';
+import { firsts, pressAt } from '../gun';
+import type { Vec3 } from '../mesh';
+import { createTrail } from '../trail';
+import { THROW } from './constants';
+
+/**
+ * What a body remembers between frames: createBody() makes one, and update(), pose(), draw() and the
+ * accessors each read and write it (update.ts, pose.ts, draw.ts, create.ts).
+ */
+export interface BodyState {
+  readonly world: World | undefined;
+  gait: ReturnType<typeof createGait>;
+  /** Where the two hands were at the last draw() (Body.palms). */
+  readonly palms: Float32Array;
+  build: number;
+  tone: number[] | undefined;
+  /** The ninja's black suit, with no armour (soldier.ts). */
+  ninja: boolean;
+  /** The xenomorph: its own body (beast()) in chitin, claws on its fingertips (hand()). */
+  xeno: boolean;
+  /** The Hunter's wrist blades use the same deterministic cut timing as the shared blade. */
+  hunter: boolean;
+  /** The own player as last seen. */
+  me: PlayerState | undefined;
+  /**
+   * The xenomorph on a wall: on all fours over it as the others see it (fours.ts), heading where it
+   * looks, so the body turns with the mouse (the user, 2026-11-16); and until that has blended out.
+   */
+  readonly fours: ReturnType<typeof createFours>;
+  clung: boolean;
+  readonly w: {
+    amp: number;
+    sprint: number;
+    air: number;
+    rise: number;
+    dash: number;
+    plant: number;
+    wall: number;
+    slide: number;
+    stun: number;
+    gun: number;
+    blade: number;
+    feast: number;
+    swim: number;
+  };
+  /** The kick of the last shot, 0 to 1, and how much of the right hand's pose the gun and the katana take, as of the last pose(). */
+  kick: number;
+  hold: number;
+  grasp: number;
+  wide: number;
+  /** How far through its cut the katana is, -1 when it is not cutting; and the light it leaves. */
+  prog: number;
+  /** In a saber lock: the presses seen so far, and the jolt of the last one (1, easing to 0). */
+  pushes: number;
+  jolt: number;
+  readonly trail: ReturnType<typeof createTrail>;
+  /** Where the gun points, in the camera's space. */
+  target: Vec3;
+  /** How far the gun is pushed out of the trunk, in the camera's space, as of the last pose(). */
+  lift: Vec3;
+  /** Seconds, for the flailing of a stumble; and since the last parry. */
+  clock: number;
+  parry: number;
+  /** Swimming: the phase of the stroke (0 to 1), the same rhythm as gait.ts's. */
+  swimPh: number;
+  /** How far into the parry the katana is (parrying()). */
+  braced: number;
+  /** Which hand the wall is on: -1 left, 1 right, eased. */
+  side: number;
+  /** The ledge the hands are on: the body's x and z, the height of its top, and the way the wall faces. */
+  grip: { x: number; y: number; z: number; dx: number; dz: number } | undefined;
+  /** How closed each hand is, left then right, as of the last pose(); how far the left index is out, pressing a button. */
+  readonly curls: number[];
+  pointing: number;
+  /** How far the right index is out, on the wrist computer's fire key, as of the last pose(). */
+  poking: number;
+  /** How much the left hand cups the rifle's handguard, 0 to 1, as of the last pose(). */
+  cupping: number;
+  /** The new battery in the left hand as it brings it from the pouch, in the world; undefined when it is not carrying one. */
+  carried: [Vec3, Vec3[]] | undefined;
+  /**
+   * The weapon in hand as last seen (0 the gun, 1 the katana, 2 the rail gun, -1 none), and the
+   * seconds since it came to hand or a swap put its new battery in: it lights up over them (power()).
+   */
+  drawn: number;
+  harpoonDraw: number;
+  /**
+   * The kind (kindOf()) of the last gun in hand, and whether it was the Hunter's pistol: the one
+   * the hand still holds while it is put away for the blades, the katana or the fists. The state
+   * has no gun then, and its kindOf() is 0, the Hunter's harpoon.
+   */
+  gunKind: number;
+  gunSided: boolean;
+  /** Seconds since the harpoon's last shot: its bolt is drawn leaving the tube (HARPOON_OUT). */
+  harpoonShot: number;
+  /** Seconds since the own Hunter threw his disc, and since he caught it back; whether it is out (`clip`, gun.ts). */
+  discThrow: number;
+  discBack: number;
+  discOut: boolean;
+  /** Whether the disc is drawn in his hand: not out, or still in it before the release of a throw. */
+  discIn(): boolean;
+  /** How far the Hunter's own shoulder cannon is folded out: 0 stowed, 1 out (unfold()). */
+  cannon: number;
+  /** Whether the Hunter's own shoulder cannon is in use (the state drawn has it masked). */
+  railed: boolean;
+  since: number;
+  /** Whether the weapon in hand came to it for the first time (firsts()): only then is it switched on, by hand (the user, 2026-11-09). */
+  readonly fresh: ReturnType<typeof firsts>;
+  first: boolean;
+  /** When the weapon of `kind` in hand is switched on, seconds after it came; -1, at once, when it is not new. */
+  pressOf(kind: number): number;
+}
+
+export const createState = (world?: World): BodyState => {
+  const st: BodyState = {
+    world,
+    gait: createGait(0),
+    palms: new Float32Array(32),
+    build: 0,
+    tone: undefined,
+    ninja: false,
+    xeno: false,
+    hunter: false,
+    me: undefined,
+    fours: createFours(),
+    clung: false,
+    w: {
+      amp: 0,
+      sprint: 0,
+      air: 0,
+      rise: 0,
+      dash: 0,
+      plant: 0,
+      wall: 0,
+      slide: 0,
+      stun: 0,
+      gun: 0,
+      blade: 0,
+      feast: 0,
+      swim: 0,
+    },
+    kick: 0,
+    hold: 0,
+    grasp: 0,
+    wide: 1.6,
+    prog: -1,
+    pushes: 0,
+    jolt: 0,
+    trail: createTrail(),
+    target: [0, 0, 8],
+    lift: [0, 0, 0],
+    clock: 0,
+    parry: Infinity,
+    swimPh: 0,
+    braced: 0,
+    side: 0,
+    grip: undefined,
+    curls: [0, 0],
+    pointing: 0,
+    poking: 0,
+    cupping: 0,
+    carried: undefined,
+    drawn: -1,
+    harpoonDraw: 0,
+    gunKind: 0,
+    gunSided: false,
+    harpoonShot: Infinity,
+    discThrow: Infinity,
+    discBack: Infinity,
+    discOut: false,
+    discIn: () => !st.discOut || st.discThrow < THROW.release,
+    cannon: 0,
+    railed: false,
+    since: 9,
+    fresh: firsts(),
+    first: false,
+    pressOf: (kind: number) => (st.first ? pressAt(kind) : -1),
+  };
+  return st;
+};

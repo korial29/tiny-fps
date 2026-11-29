@@ -1,0 +1,165 @@
+import { CHARGE_TAP, CHARGE_TICKS, HEAT_MAX } from '../../shared/constants';
+import { sabering } from '../../shared/gun';
+import { TAU } from '../../shared/physics';
+import { ease, TAP, pointed, span, swapOf } from '../gun';
+import { deflect, locked, poised } from '../katana';
+import { add, mix, unit } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { DISC_RAISE, DISC_TILT } from '../hunter';
+import { THROW, clamp, throwOf } from './constants';
+import { idle } from './idle';
+import type { BodyState } from './state';
+
+const RIFLE = [0.45, 0.14];
+
+/**
+ * The gun in camera space: where its grip is (lower right, rising from below as it is taken, kicked
+ * back by a shot, swaying with the run, shaking with a charge) and its axes, pointing at `target`.
+ */
+export const holster = (st: BodyState): [Vec3, Vec3[]] => {
+  const a = st.w.amp * (1 + 0.5 * st.w.sprint);
+  // A charge past a tap shakes the gun like the rail gun's bolt (the user, 2026-11-09): 1.5 mm
+  // at once, 6 mm at the full charge, and kicks it 8 times a second, harder as it grows.
+  // The rail gun's bolt kicks it at each pulse of the arc, 7 a second, and shakes it, harder as
+  // it heats; overheated it trembles (the user, 2026-11-08).
+  const zap = +!!st.me?.zapping;
+  const heat = (st.me?.heat ?? 0) / HEAT_MAX;
+  const held =
+    st.me && !st.me.wield && (st.me.charge ?? 0) >= CHARGE_TAP
+      ? Math.min(1, (st.me.charge! - CHARGE_TAP) / (CHARGE_TICKS - CHARGE_TAP))
+      : -1;
+  const kicked =
+    st.kick +
+    0.6 * zap * Math.max(0, Math.sin(st.clock * TAU * 7)) ** 6 +
+    0.35 * Math.max(held, 0) * Math.max(0, Math.sin(st.clock * TAU * 8)) ** 6;
+  const shake =
+    (held < 0 ? 0 : 0.0015 + 0.0045 * held) +
+    zap * (0.0012 + 0.004 * heat) +
+    (st.me?.hot ? 0.002 : 0);
+  const [s, c] = [Math.sin(TAU * st.gait.phase), Math.cos(TAU * st.gait.phase)];
+  // The rail gun is held in both hands like a rifle: nearer the middle and the chest, so that
+  // the left hand reaches its front grip.
+  // The Hunter's disc (`rifled`) is held in one hand, not shouldered as the rifle.
+  const rifle = !!st.me?.rifled && !st.hunter;
+  const r = st.me?.railed || rifle || st.harpoonDraw ? 1 : 0;
+  // A swap tips the gun over to show the battery under it, or the capsule on its top, and back.
+  // The harpoon stays in aim: its next bolt feeds in on its own (drawHarpoon()).
+  const sp = st.me && !st.harpoonDraw ? swapOf(st.me) : -1;
+  // Tipped over from the start, and back into aim after the slap (the user, 2026-11-09).
+  const tipped = sp < 0 ? 0 : ease(span(sp, 0, 0.12)) * (1 - ease(span(sp, 0.8, 1)));
+  const drawTilt = st.harpoonDraw ? 1 - ease(st.harpoonDraw) : 0;
+  const disc = st.hunter && !!st.me?.rifled;
+  // Standing still the gun breathes (idle()), stilled through a swap, which moves it on its own.
+  // Held in both hands it does not roll: the left hand stays on its front grip.
+  const rest = idle(st.clock, (1 - clamp(st.w.amp * 4)) * (1 - tipped));
+  const roll = tipped * (rifle ? -1.1 : r ? 0.35 : -1.25) - 0.78 * drawTilt + rest.roll * (1 - r);
+  const at: Vec3 = [
+    Math.min(0.22, 0.18 * st.wide) * (1 - RIFLE[0] * r) +
+      0.012 * a * s +
+      st.lift[0] +
+      shake * Math.sin(st.clock * 53),
+    -0.25 + 0.018 * a * c - 0.3 * (1 - st.w.gun) + st.lift[1] + shake * Math.sin(st.clock * 61 + 1),
+    // Pushed back at most 15 cm: past that a hand cannon's kick only throws the nose up.
+    0.4 - RIFLE[1] * r - 0.05 * Math.min(kicked, 3) + st.lift[2],
+  ];
+  at[0] += rest.at[0];
+  at[1] += rest.at[1];
+  // The rifle sits further out and higher than the rail gun, its counter in the lower view.
+  const rf = rifle || st.harpoonDraw ? 1 : 0;
+  at[0] += 0.02 * rf + 0.085 * drawTilt;
+  at[1] += 0.045 * rf - 0.045 * drawTilt;
+  at[2] += 0.02 * rf;
+  at[0] -= (rf ? 0.1 : r ? 0.04 : 0.12) * tipped;
+  at[1] += 0.03 * rf * tipped;
+  at[2] += 0.1 * rf * tipped;
+  at[1] += (r ? 0.03 : 0.17) * tipped;
+  // The disc is held up into the lower right of the view, so that it shows whole.
+  if (disc) {
+    at[0] += DISC_RAISE[0];
+    at[1] += DISC_RAISE[1];
+    at[2] += DISC_RAISE[2];
+  }
+  // The slap home jolts the gun or the rifle: up 1.5 cm and back 1 cm, the nose kicked up, and
+  // it settles (the user, 2026-11-09: a slight shock).
+  const jolt = sp >= 0 && !st.me?.railed ? Math.max(0, 1 - Math.abs(sp - TAP - 0.02) / 0.04) : 0;
+  at[1] += 0.015 * jolt;
+  at[2] += 0.01 * jolt;
+  // A shot kicks the nose up; a swap lifts it too, the rail gun's down.
+  const l = Math.hypot(...st.target);
+  const to: Vec3 = [
+    st.target[0],
+    st.target[1] + (0.1 * kicked + (r ? 0 : 0.2) * tipped + 0.06 * jolt + rest.nose) * l,
+    st.target[2],
+  ];
+  if (disc) {
+    // The disc as in the user's picture (2026-11-23): the back of the hand to the eye, the
+    // fingers up and leaning ahead by DISC_TILT, the palm flat on the hub of the disc standing
+    // behind it, the fingers over its face between the blades.
+    const hold = pointed(at, add(at, [0, 1, DISC_TILT]), [0, 0, -1], [-1, 0, 0]);
+    // Empty, the hand sinks a little; the disc caught back knocks it back and down.
+    const empty = st.discIn() ? 0 : 1;
+    const caught = Math.max(0, 1 - st.discBack / 0.25) ** 2;
+    at[1] -= 0.035 * empty + 0.03 * caught;
+    at[2] -= 0.05 * caught;
+    const [k, phi] = throwOf(st.discThrow);
+    if (k <= 0) {
+      return [at, hold];
+    }
+    // The throw (the user, 2026-11-24): a flat backhand, the disc lying under the palm. The hand
+    // swings on an arc round the chest from across it on the left out to the right, the fingers
+    // along the arc's radius, and comes back to the hold.
+    const [s, c] = [Math.sin(phi), Math.cos(phi)];
+    const [side, up, fingers]: Vec3[] = [
+      [0, 1, 0],
+      [-c, 0, s],
+      [s, -0.15, c],
+    ];
+    const to: Vec3 = [
+      THROW.centre[0] + THROW.radius * s,
+      THROW.centre[1],
+      THROW.centre[2] + THROW.radius * c,
+    ];
+    const p = mix(at, to, k);
+    return [
+      p,
+      pointed(p, add(p, mix(hold[2], fingers, k)), mix(hold[0], side, k), mix(hold[1], up, k)),
+    ];
+  }
+  // A look at the side of a gun in one hand (idle()): it comes up toward the middle, its nose
+  // turned left and its top rolled right, so that its left side faces the eye.
+  const look = rest.look * (1 - r);
+  at[0] -= 0.03 * look;
+  at[1] += 0.025 * look;
+  to[0] -= 0.3 * look * l;
+  const turned = roll - 0.35 * look;
+  const [rc, rs] = [Math.cos(turned), Math.sin(turned)];
+  return [at, pointed(at, to, [rc, rs, 0], [-rs, rc, 0])];
+};
+
+/**
+   * The katana in camera space, in the guard (rising from below as it is drawn, swaying with the
+   * run) or in the cut: where the right hand holds its grip and the way the blade points.
+
+   */
+export const blade = (st: BodyState) => {
+  const a = st.w.amp * (1 + 0.5 * st.w.sprint);
+  const [s, c] = [Math.sin(TAU * st.gait.phase), Math.cos(TAU * st.gait.phase)];
+  // In a saber lock the blade crosses the foe's, shaking, and each press drives it on.
+  const k = deflect(
+    st.me && sabering(st.me)
+      ? locked(st.clock, st.jolt)
+      : poised(st.me ?? {}, Math.max(st.prog, 0), st.clock),
+    st.braced,
+  );
+  // The guard breathes standing still, but not through a cut or a lock.
+  const rest = idle(
+    st.clock,
+    (1 - clamp(st.w.amp * 4)) * +(st.prog < 0 && !(st.me && sabering(st.me))),
+  );
+  const at: Vec3 = [
+    k[0] + 0.012 * a * s + rest.at[0],
+    k[1] + 0.018 * a * c - 0.35 * (1 - st.w.blade) + rest.at[1],
+    k[2],
+  ];
+  return { at, g: unit([k[3], k[4], k[5]]) };
+};

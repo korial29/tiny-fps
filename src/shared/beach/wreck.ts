@@ -145,7 +145,7 @@ const JAMS = HULL.sections.flatMap(([x0, x1], n) =>
     }),
 );
 /** A frame fallen against one broken end of each gap, on both sides of the line: the way through is between it and the heap, or round the heap's other side. */
-const FRAMES = [36, 74].flatMap(x => {
+export const FRAMES = [36, 74].flatMap(x => {
   const [hi, lo] = under(x, MID + 3, x + 1.2, MID + 5.5);
   const b = box(x, lo - 0.5, MID + 3, x + 1.2, Math.round((hi + 1.4) * 32) / 32, MID + 5.5, STEEL);
   return [b, flip(b)];

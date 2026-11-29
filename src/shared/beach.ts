@@ -10,6 +10,6 @@ export { blockOf, ROCKS, TRUNKS } from './beach/rocks';
 export { at, CELL, FLATS, FURROW, NODE, walked } from './beach/ground';
 export type { Piece } from './beach/boxes';
 export { edge, RISE, thick } from './beach/wing';
-export { AWNING, FIRES, FLAME, PROPS, SMOKES } from './beach/camp';
+export { AWNING, FIRES, FLAME, PROPS } from './beach/camp';
 export { isletOf, ISLETS, SPIRES } from './beach/islets';
 export { BEACH, CABIN, LAYOUT } from './beach/level';

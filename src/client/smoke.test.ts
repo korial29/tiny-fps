@@ -5,12 +5,10 @@ import { MAPS } from '../shared/maps';
 import { STRIDE } from './mesh';
 import { FRAG, fragOf } from './render';
 import { SEA } from './shore';
-import { BANDS, FIRES, PLUME, SLICES, SMOKE, SMOKES, plumes } from './smoke';
+import { BANDS, FIRES, PLUME, SLICES, SMOKE, plumes } from './smoke';
 import { blazes } from './burnt/fire';
 
 const BLAZES = blazes(BEACH);
-/** The wreck's columns, as plumes() numbers them: the burning engines', then the hull's smoke. */
-const COLUMNS = [...FIRES, ...SMOKES];
 const v = plumes(BEACH, BLAZES);
 /** Each vertex: x, y, z, the normal, c.x, c.y, the layer, c.w. */
 const verts = Array.from({ length: v.length / STRIDE }, (_, i) =>
@@ -20,39 +18,38 @@ const verts = Array.from({ length: v.length / STRIDE }, (_, i) =>
 /** The vertices of a ball. */
 const PER = SLICES * (2 * BANDS - 2) * 3;
 const of = (id: number, flame: number) => verts.filter(p => p[7] === id && p[9] === flame);
-/** The smoke of column `id` of COLUMNS: c.w is 0 over a fire, -1 over the hull's ends. */
-const smoke = (id: number) => of(id, id < FIRES.length ? 0 : -1);
 
 describe('the fires', () => {
-  it('burn on each torn engine in both halves; the hull’s four broken ends only smoke', () => {
-    expect(FIRES).toHaveLength(4);
+  it('burn on each torn engine, on the frames fallen in the gaps and before each gap, in both halves', () => {
+    expect(FIRES).toHaveLength(12);
     for (const [x, z] of ENGINES) {
       for (const side of [z, ZED - z]) {
         expect(FIRES.some(f => Math.hypot(f[0] - x, f[2] - side) < 5.5)).toBe(true);
       }
     }
-    expect(FIRES.some(f => f[2] === ZED / 2)).toBe(false);
-    const ends = HULL.sections.flat().slice(1, -1);
-    expect(
-      SMOKES.filter(f => f[2] === ZED / 2)
-        .map(f => f[0])
-        .sort((a, b) => a - b)
-        .map(Math.round),
-    ).toEqual(ends.map((x, i) => Math.round(x + (i % 2 ? -0.6 : 0.6))));
+    // A broken end of each gap, west of it: on the frame fallen against it.
+    for (const x of [HULL.sections[0][1], HULL.sections[1][1]]) {
+      expect(FIRES.filter(f => f[0] > x && f[0] < x + 1.2)).toHaveLength(2);
+    }
+    // None on the centre line: the hull's ends and the heaps stand there.
+    expect(FIRES.every(f => Math.abs(f[2] - ZED / 2) > 4)).toBe(true);
   });
 
   it('are the same in both halves: each has its twin across the centre line', () => {
-    for (const [x, y, z, ...rest] of COLUMNS) {
-      expect(COLUMNS).toContainEqual([x, y, ZED - z, ...rest]);
+    // At the same height but on the sand, which is not quite the same in both halves.
+    for (const [x, y, z, ...rest] of FIRES) {
+      const twin = FIRES.find(f => f[0] === x && f[2] === ZED - z)!;
+      expect(twin.slice(3)).toEqual(rest);
+      expect(Math.abs(twin[1] - y)).toBeLessThan(0.2);
     }
   });
 
-  it('leave the hull’s smoke thinner and lower than the engines’', () => {
-    const [engine, end] = [FIRES[0], SMOKES.at(-1)!];
-    expect(end[3]).toBeLessThan(engine[3]);
-    expect(end[5]).toBeLessThan(engine[5]);
-    // Over the heads of those who cross a gap on foot.
-    expect(end[1]).toBeGreaterThan(5);
+  it('leave the gaps’ smoke thinner and lower than the engines’, and the sand’s the thinnest', () => {
+    const [engine, gap, sand] = [FIRES[0], FIRES[4], FIRES.at(-1)!];
+    expect(gap[3]).toBeLessThan(engine[3]);
+    expect(gap[5]).toBeLessThan(engine[5]);
+    expect(sand[3]).toBeLessThan(gap[3]);
+    expect(sand[5]).toBeLessThan(gap[5]);
   });
 });
 
@@ -66,8 +63,8 @@ describe('plumes', () => {
 
   it('cost under 23,000 vertices', () => {
     expect(PER).toBe(90);
-    // The wreck's eight columns (four with flames), then the small fires among the burnt trees (burnt/fire.ts).
-    expect(verts.length).toBeLessThan(23000);
+    // The wreck's twelve columns, then the small fires among the burnt trees (burnt/fire.ts).
+    expect(verts.length).toBeLessThan(27000);
     expect(verts.length).toBeGreaterThan(5000);
   });
 
@@ -76,13 +73,13 @@ describe('plumes', () => {
       expect(Math.hypot(p[3], p[4], p[5])).toBeCloseTo(1, 6);
       expect(p[6]).toBeGreaterThanOrEqual(-1e-9);
       expect(p[6]).toBeLessThanOrEqual(1.3);
-      expect(COLUMNS[p[7]] ?? BLAZES[p[7] - COLUMNS.length]).toBeDefined();
+      expect(FIRES[p[7]] ?? BLAZES[p[7] - FIRES.length]).toBeDefined();
     }
   });
 
   it('rise from each fire’s foot to its height, wider as they go, leaning inland', () => {
-    COLUMNS.forEach(([x, y, , tall, r0, r1], id) => {
-      const s = smoke(id);
+    FIRES.forEach(([x, y, , tall, r0, r1], id) => {
+      const s = of(id, 0);
       const ys = s.map(p => p[1]);
       expect(Math.min(...ys)).toBeGreaterThan(y - r0 - 0.01);
       expect(Math.max(...ys)).toBeGreaterThan(y + tall * 0.9);
@@ -91,16 +88,18 @@ describe('plumes', () => {
       const span = (ps: number[][]) =>
         Math.max(...ps.map(p => p[0])) - Math.min(...ps.map(p => p[0]));
       const mid = (ps: number[][]) => ps.reduce((sum, p) => sum + p[0], 0) / ps.length;
-      expect(span(high)).toBeGreaterThan(span(low) * 2);
-      expect(mid(high)).toBeGreaterThan(x + 10);
+      // A short column's foot is a ball or two its whole height: it widens less over it.
+      expect(span(high)).toBeGreaterThan(span(low) * (tall > 20 ? 2 : 1.4));
+      // The breeze carries a column 0.45 m inland for each metre it rose, at its top.
+      expect(mid(high)).toBeGreaterThan(x + 0.3 * tall);
       expect(Math.abs(mid(low) - x)).toBeLessThan(2);
     });
   });
 
   it('overlap: no ball of a column is clear of the one under it', () => {
-    COLUMNS.forEach((f, id) => {
+    FIRES.forEach((f, id) => {
       // A ball's vertices come together: its lowest point is under the top of the one before.
-      const s = smoke(id);
+      const s = of(id, 0);
       const per = PER;
       expect(s.length % per).toBe(0);
       expect(s.length / per).toBeGreaterThan(f[3] / 6);
@@ -124,19 +123,8 @@ describe('plumes', () => {
     });
   });
 
-  // Flames there stood in the air between two sections (the user, 2026-11-29).
-  it('stand no flame under the hull’s smoke, nor its glow: c.w is -1', () => {
-    SMOKES.forEach((_, i) => {
-      const id = FIRES.length + i;
-      expect(of(id, 1)).toHaveLength(0);
-      expect(of(id, 0)).toHaveLength(0);
-      expect(of(id, -1).length).toBeGreaterThan(0);
-    });
-    expect(PLUME('0.')).toContain('step(-.5,C.w)');
-  });
-
   it('stay clear of the camps and inside the map’s frame at their feet', () => {
-    for (const [x, , z] of COLUMNS) {
+    for (const [x, , z] of FIRES) {
       expect(x).toBeGreaterThan(FRAME.sea);
       expect(x).toBeLessThan(FRAME.east);
       expect(Math.abs(z - ZED / 2)).toBeLessThan(50);

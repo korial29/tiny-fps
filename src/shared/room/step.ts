@@ -1,5 +1,4 @@
 import { RAIL_DRAIN } from '../constants';
-import { kitOf } from '../kit';
 import { STRIKE, step } from '../gun';
 import { bruise } from '../physics';
 import type { Body } from '../physics';
@@ -46,7 +45,7 @@ export const stepping = {
           p.info.team,
           !this.ctf.over,
           this.solids(p.state),
-          kitOf(p.info.role, this.world.def),
+          this.kit(p),
         );
         this.ctf.moved(p.state);
         // A hard landing hurts, and counts as nobody's hit; one that puts him down drops his flag.

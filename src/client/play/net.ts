@@ -33,6 +33,7 @@ import type { createPredictor } from '../predict';
 import type { createTaunts } from '../taunt';
 import type { createTracer } from '../beams';
 import type { createWatch } from '../watch';
+import { setWave } from '../survival/look';
 
 /** The match's state that the host's messages change and the frame reads: match.ts holds it, accessors lead here. */
 export interface NetState {
@@ -225,6 +226,7 @@ export const createNet = (
     const m = parseText<ServerText>(data);
     if (m?.t == 'roster') {
       st.roster = m.players;
+      setWave(m.wave ?? 0);
       st.colors = new Map(st.roster.map(p => [p.id, p.color]));
       st.names = new Map(st.roster.map(p => [p.id, p.name]));
       st.teams = new Map(st.roster.map(p => [p.id, p.team]));
@@ -320,8 +322,10 @@ export const createNet = (
         taunts.frag(m, st.you.id, performance.now() / 1000);
       }
     } else if (m?.t == 'end') {
-      st.ended = { score: m.score, players: m.players };
-      audio.say(announcer.end(m.score, st.you.team));
+      st.ended = { score: m.score, players: m.players, wave: m.wave, lost: m.lost };
+      // Survival scores nothing: the humans (team 0) win by holding out, lose by being overrun.
+      const score: [number, number] = m.lost === undefined ? m.score : m.lost ? [0, 1] : [1, 0];
+      audio.say(announcer.end(score, st.you.team));
     } else if (m?.t == 'full') {
       st.msg = 'Room is full';
     } else if (m?.t == 'bot') {

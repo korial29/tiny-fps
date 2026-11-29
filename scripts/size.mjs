@@ -127,7 +127,8 @@ const BUDGETS = [
   // 307,712 B: the power-ups, the double damage and the super armour, on every map (the user, 2026-11-28).
   // 308,480 B: combat and moon split by responsibility, a pure move: module seams gzip worse (the user, 2026-11-28).
   // 311,296 B: the match split into src/client/play/ pieces (the user, 2026-11-29).
-  { file: 'dist/index.js', max: 311_808 },
+  // 312,320 B: survival's waves, the wave bar and the overrun end screen (the user, 2026-11-29).
+  { file: 'dist/index.js', max: 312_320 },
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).
@@ -151,7 +152,8 @@ const BUDGETS = [
   // 62,656 B: the Hunter's pistol's own damage and burst (Kit.pistol, Kit.burst; the user, 2026-11-28).
   // 63,424 B: Landfall's islets and climbing out of the water (the user, 2026-11-28).
   // 63,808 B: the power-ups on the host (the user, 2026-11-28).
-  { file: 'dist/local.js', max: 64_064 },
+  // 65,024 B: survival's waves and lairs on the host (the user, 2026-11-29).
+  { file: 'dist/local.js', max: 65_024 },
 ];
 
 // The chunks loaded on demand (import()), by name (the file's, less its hash): each is measured

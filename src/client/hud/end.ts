@@ -1,0 +1,59 @@
+import { TEAM_NAME } from '../../shared/constants';
+import { HUMANS } from '../../shared/survival';
+import { teamColor } from '../survival/look';
+import { set } from './dom';
+import type { Hud, Summary } from './types';
+
+/** The end screen of `screen` (its <section>): capture the flag's score or survival's wave, and each player's line. */
+export const createEnd = (screen: HTMLElement): Hud['end'] => {
+  const one = <T extends HTMLElement>(sel: string) => screen.querySelector<T>(sel)!;
+  const end = one('section');
+  const [title, score, next] = ['h6', 'strong', 'span'].map(t =>
+    end.querySelector<HTMLElement>(t)!,
+  );
+  const table = end.querySelector('table')!;
+  /** The summary the end screen's table was built from. */
+  let built: Summary | undefined;
+  return (sum, left) => {
+    end.toggleAttribute('hidden', !sum);
+    if (!sum) {
+      built = undefined;
+      return;
+    }
+    if (built !== sum && sum.lost !== undefined) {
+      // Survival: held out or overrun, the wave they got to, and each one's kills.
+      built = sum;
+      set(title, sum.lost ? 'OVERRUN' : 'SURVIVED');
+      title.style.color = sum.lost ? '#f44' : '#fff';
+      set(score, `Wave ${sum.wave ?? 0}`);
+      const rows = sum.players
+        .filter(p => p.team === HUMANS)
+        .sort((x, y) => y.frags - x.frags || x.id - y.id);
+      table.replaceChildren();
+      table.insertAdjacentHTML('beforeend', '<tr><th>Player<th>Kills</tr>');
+      for (const p of rows) {
+        const tr = table.insertRow();
+        [p.name, p.frags].forEach(v => (tr.insertCell().textContent = `${v}`));
+      }
+    } else if (built !== sum) {
+      built = sum;
+      const [r, b] = sum.score;
+      const win = r > b ? 0 : b > r ? 1 : -1;
+      set(title, win < 0 ? 'DRAW' : `${TEAM_NAME[win].toUpperCase()} WINS`);
+      title.style.color = win < 0 ? '#fff' : teamColor(win);
+      set(score, `${r} – ${b}`);
+      // The most captures first, then frags, then returns.
+      const rows = [...sum.players].sort(
+        (x, y) => y.caps - x.caps || y.frags - x.frags || y.returns - x.returns || x.id - y.id,
+      );
+      table.replaceChildren();
+      table.insertAdjacentHTML('beforeend', '<tr><th>Player<th>Captures<th>Frags<th>Returns</tr>');
+      for (const p of rows) {
+        const tr = table.insertRow();
+        [p.name, p.caps, p.frags, p.returns].forEach(v => (tr.insertCell().textContent = `${v}`));
+        tr.style.color = teamColor(p.team);
+      }
+    }
+    set(next, `Next match in ${left}`);
+  };
+};

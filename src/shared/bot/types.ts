@@ -35,6 +35,8 @@ export interface Sight {
   packs?: readonly Vec3[];
   /** The bots that shot to hit each enemy last tick, by the enemy's id (Bot.hunting): TOKENS of them hit, the others miss. */
   hunters?: ReadonlyMap<number, readonly number[]>;
+  /** Survival: it hunts the nearest enemy up, wherever he is, and nothing else (room/waves.ts). */
+  swarm?: boolean;
 }
 
 export type Intent = { keys: number; yaw: number; pitch: number };

@@ -19,6 +19,15 @@ export const setNeutral = (on: boolean): void => {
 
 export const isNeutral = (): boolean => neutral;
 
+let wave = 0;
+
+/** Survival's wave as the last roster told it: 0 before the first. */
+export const setWave = (n: number): void => {
+  wave = n;
+};
+
+export const waveOf = (): number => wave;
+
 /** The classes a person may pick on the map: in survival the xenomorph is the bots' alone. */
 export const offered = (def: WorldDef): number[] =>
   rolesOf(def).filter(r => !neutral || r != ROLE.XENO);

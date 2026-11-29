@@ -9,10 +9,8 @@ import {
   VEHICLE,
 } from '../../shared/constants';
 import { SHIP } from '../../shared/ship';
-import { isNeutral, teamColor } from '../survival/look';
+import { isNeutral, teamColor, waveOf } from '../survival/look';
 import { FLAG } from '../../shared/types';
-import type { Choice } from '../../shared/types';
-import { LEVELS, mix } from '../audio';
 import { slotted, WEAPON } from '../input';
 import { ROLE } from '../../shared/kit';
 import { FH, FW, LOOK, PALETTE, sprite } from '../face';
@@ -30,8 +28,11 @@ import {
   warning,
 } from './format';
 import { MARKUP } from './markup';
-import { GLORY_ACT, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL } from './text';
-import type { Hud, Summary } from './types';
+import { set } from './dom';
+import { createEnd } from './end';
+import { createMenu } from './menu';
+import { GLORY_ACT } from './text';
+import type { Hud } from './types';
 
 /** The beats (radians a second) of the shoulder cannon's three tracking triangles: out of step. */
 const AIM_BEAT = [2.3, 3.4, 2.8];
@@ -50,166 +51,11 @@ export const createHud = (
   recast?: () => void,
 ): Hud => {
   screen.insertAdjacentHTML('beforeend', MARKUP);
-  if (isNeutral()) {
-    // The title screen's game: survival in place of capture the flag.
-    const goal = screen.querySelector('blockquote')!;
-    goal.querySelector('abbr')!.textContent = 'SRV';
-    goal.querySelector('strong')!.textContent = 'Survival';
-    goal.querySelectorAll('span').forEach(s => s.remove());
-    goal.insertAdjacentHTML('beforeend', SURVIVAL_GOAL.map(l => `<span>${l}</span>`).join(''));
-  }
+  const { menu, muted, picked, pick, ...menuHud } = createMenu(screen, play, quit, recast);
   const one = <T extends HTMLElement>(sel: string) => screen.querySelector<T>(sel)!;
-  const [muted, menu] = ['h5', 'aside'].map(t => one(t));
   let lastVitals: Parameters<Hud['vitals']> | undefined;
   let lastHunter = false;
   let mags = [GUN_MAG, RAIL_CAP, RIFLE_CLIP];
-  const [name, tag, lore, status] = ['h3', 'address small', 'address>span', 'header strong'].map(
-    t => one(`aside ${t}`),
-  );
-  const all = (sel: string) => [...menu.querySelectorAll<HTMLElement>(sel)];
-  const [tabs, panels, groups] = ['[role=tab]', 'article', '[role=radiogroup]'].map(all);
-  let activePanel = 0;
-  let previewShown = false;
-  let previewState: ((active: boolean) => void) | undefined;
-  const previewActive = () => {
-    const active = !menu.hidden && activePanel === 0 && menu.dataset.v !== 'pause';
-    if (active !== previewShown) {
-      previewShown = active;
-      previewState?.(active);
-    }
-  };
-  /** The one of `list` that is on, by its ARIA state `attr`: it alone is in the Tab order, the arrows go to the others. */
-  const turn = (list: HTMLElement[], attr: string, on: number) =>
-    list.forEach((el, i) => {
-      el.setAttribute(attr, `${i == on}`);
-      el.tabIndex = i == on ? 0 : -1;
-    });
-  /** The arrows over `list` go to the next one or the one before, round, which `go` then takes. */
-  const arrows = (list: HTMLElement[], go: (i: number) => void) =>
-    list.forEach((el, i) => {
-      el.onclick = () => go(i);
-      el.onkeydown = e => {
-        const d = +/^Arrow(Down|Right)/.test(e.code) - +/^Arrow(Up|Left)/.test(e.code);
-        if (d) {
-          e.preventDefault();
-          const to = (i + d + list.length) % list.length;
-          go(to);
-          list[to].focus();
-        }
-      };
-    });
-  arrows(tabs, i => {
-    activePanel = i;
-    turn(tabs, 'aria-selected', i);
-    panels.forEach((p, k) => (p.hidden = k != i));
-    previewActive();
-  });
-  one('header>:last-child').onclick = play;
-  // The pause menu: what it shows (data-v): the menu, or the part of the panel it opened.
-  let started = false;
-  const view = (v: string) => {
-    menu.dataset.v = v;
-    tabs[Math.max(0, ['character', 'controls', 'audio'].indexOf(v))].click();
-  };
-  const paused = one('.pm strong');
-  const [resume, controls, character, sound, leave] = [
-    ...menu.querySelectorAll<HTMLElement>('.pm button'),
-  ];
-  resume.onclick = play;
-  controls.onclick = () => view('controls');
-  character.onclick = recast ?? (() => view('character'));
-  sound.onclick = () => view('audio');
-  leave.onclick = quit;
-  // The Audio panel: each slider sets its bus live; Reset gives back the mix as made.
-  const sliders = all('.mx input') as HTMLInputElement[];
-  const levels = () =>
-    sliders.forEach((el, k) => {
-      el.value = `${LEVELS[MIXES[k][1]]}`;
-      el.nextElementSibling!.textContent = `${LEVELS[MIXES[k][1]].toFixed(1)} dB`;
-    });
-  sliders.forEach(
-    (el, k) =>
-      (el.oninput = () => {
-        mix(MIXES[k][1], +el.value);
-        levels();
-      }),
-  );
-  one('.mx button').onclick = () => {
-    mix();
-    levels();
-  };
-  levels();
-  one('.bk').onclick = () => view('pause');
-  // The character's choice, in the order of its groups: body, skin, haircut, class.
-  const KEYS = ['body', 'tone', 'hair', 'role'] as const;
-  let picked: Choice & { body: number } = { body: 0 };
-  let chose = (_: Choice & { body: number }) => {};
-  const radios = (k: number) => [...groups[k].children] as HTMLButtonElement[];
-  /** The woman's haircuts or the man's. */
-  const cuts = (body: number) =>
-    groups[2].replaceChildren(
-      ...HAIR_NAMES[body].map(n => {
-        const b = document.createElement('button');
-        b.setAttribute('role', 'radio');
-        b.innerHTML = `<canvas width="${HEAD_PX}" height="${HEAD_PX}"></canvas>${n}`;
-        return b;
-      }),
-    );
-  /** Each group's pick lit and in the Tab order; with none, its first is. */
-  const lit = () => {
-    KEYS.forEach((k, g) => {
-      const on = picked[k] ?? -1;
-      turn(radios(g), 'aria-checked', on);
-      radios(g)[0].tabIndex = on < 0 ? 0 : radios(g)[0].tabIndex;
-    });
-    // The xenomorph has no body, skin or haircut to pick (the user, 2026-11-16): one creature.
-    const fixedLook = picked.role == ROLE.XENO || picked.role == ROLE.HUNTER;
-    [fixedLook, fixedLook, fixedLook || picked.role == ROLE.NINJA].forEach((h, g) => {
-      groups[g].hidden = h;
-      // The labels over the skin and the haircut go with them.
-      if (g) {
-        (groups[g].previousElementSibling as HTMLElement).hidden = h;
-      }
-    });
-  };
-  const choose = (g: number, i: number) => {
-    const b = radios(g)[i];
-    if (!b || b.disabled || b.getAttribute('aria-checked') == 'true') {
-      return;
-    }
-    picked = { ...picked, [KEYS[g]]: i };
-    if (g == 0) {
-      // Another body: its own haircuts, his id's until he picks one.
-      delete picked.hair;
-      cuts(i);
-    }
-    lit();
-    chose(picked);
-  };
-  groups.forEach((group, g) => {
-    group.onclick = e => {
-      const b = (e.target as Element).closest('[role=radio]');
-      choose(g, radios(g).indexOf(b as HTMLButtonElement));
-    };
-    group.onkeydown = e => {
-      const d = +/^Arrow(Down|Right)/.test(e.code) - +/^Arrow(Up|Left)/.test(e.code);
-      const all = radios(g);
-      const at = all.indexOf(e.target as HTMLButtonElement);
-      if (d && at >= 0) {
-        e.preventDefault();
-        // The next one the map offers, round.
-        let to = at;
-        do {
-          to = (to + d + all.length) % all.length;
-        } while (all[to].disabled && to != at);
-        choose(g, to);
-        all[to].focus();
-      }
-    };
-  });
-  cuts(0);
-  lit();
-  const set = (el: HTMLElement, text: string) => el.textContent != text && (el.textContent = text);
   const bar = one('nav');
   const [red, time, blue] = [...bar.querySelectorAll<HTMLElement>('span, time')];
   const [redFlag, blueFlag] = [...bar.querySelectorAll<HTMLElement>('small')];
@@ -247,11 +93,6 @@ export const createHud = (
   const hunterSight = one('i.hl');
   const [panel, warn] = screen.querySelectorAll<HTMLElement>('dfn');
   const bars = screen.querySelectorAll<HTMLElement>('tt');
-  const end = one('section');
-  const [title, score, next] = ['h6', 'strong', 'span'].map(t =>
-    end.querySelector<HTMLElement>(t)!,
-  );
-  const table = end.querySelector('table')!;
   const pins: HTMLElement[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   const [tally, list, notice] = [one('h1'), one('ol'), one('h2')];
@@ -260,45 +101,11 @@ export const createHud = (
   let radio: ReturnType<typeof setTimeout> | undefined;
   /** The radio screen's frame request. */
   let tuned = 0;
-  /** The summary the end screen's table was built from. */
-  let built: Summary | undefined;
   const tint = (el: HTMLElement, team: number) => (el.style.color = teamColor(team));
   [red, redFlag].forEach(el => tint(el, 0));
   [blue, blueFlag].forEach(el => tint(el, 1));
   return {
-    title(text, map, kind = '', story = '') {
-      if (!text && !menu.hidden) {
-        // A tab or a card that kept the focus would take the game's Space and Enter.
-        menu.querySelector<HTMLElement>(':focus')?.blur();
-      }
-      if (menu.hidden && text && started) {
-        view('pause');
-      }
-      menu.toggleAttribute('hidden', !text);
-      previewActive();
-      set(name, map);
-      set(tag, kind);
-      set(lore, story);
-      set(status, text);
-    },
-    paused(on, fresh = false) {
-      if (on != started && !on) {
-        view('');
-      }
-      started = on;
-      set(resume, fresh ? 'Play' : PAUSE[0]);
-      set(paused, fresh ? 'READY' : 'PAUSED');
-    },
-    heads: () => [...groups[2].querySelectorAll('canvas')],
-    cast(pick, preview) {
-      chose = pick;
-      previewState = preview;
-      previewActive();
-      return groups[0].closest('fieldset')!.querySelector('canvas')!;
-    },
-    previewLoading(loading) {
-      one<HTMLElement>('.loader').hidden = !loading;
-    },
+    ...menuHud,
     magazines(sizes) {
       mags = sizes;
       lastVitals = undefined;
@@ -309,7 +116,7 @@ export const createHud = (
       bar.toggleAttribute('hidden', false);
       if (isNeutral()) {
         // Survival: no team score and no flag, only the clock to hold out against.
-        set(red, 'HOLD OUT');
+        set(red, waveOf() ? `WAVE ${waveOf()}` : 'HOLD OUT');
         set(blue, '');
         set(time, m.over ? 'END' : clock(m.clock));
         [redFlag, blueFlag].forEach(el => set(el, ''));
@@ -384,7 +191,7 @@ export const createHud = (
       }
     },
     vitals(...values) {
-      const hunter = picked.role === ROLE.HUNTER;
+      const hunter = picked().role === ROLE.HUNTER;
       if (
         hunter === lastHunter &&
         lastVitals?.length === values.length &&
@@ -474,12 +281,7 @@ export const createHud = (
       });
     },
     wear(body, c = {}, roles) {
-      if (+!!body != picked.body) {
-        cuts(+!!body);
-      }
-      picked = { ...c, body: +!!body };
-      radios(3).forEach((b, i) => (b.hidden = b.disabled = !!roles && !roles.includes(i)));
-      lit();
+      pick(body, c, roles);
       // The face's look: the man's, the woman's, the xenomorph's or the Hunter's head (face.ts).
       const look =
         c.role === ROLE.XENO ? LOOK.XENO : c.role === ROLE.HUNTER ? LOOK.HUNTER : +!!body;
@@ -656,35 +458,6 @@ export const createHud = (
     outside(on) {
       screen.classList.toggle('o', on);
     },
-    end(sum, left) {
-      end.toggleAttribute('hidden', !sum);
-      if (!sum) {
-        built = undefined;
-        return;
-      }
-      if (built !== sum) {
-        built = sum;
-        const [r, b] = sum.score;
-        const win = r > b ? 0 : b > r ? 1 : -1;
-        set(title, win < 0 ? 'DRAW' : `${TEAM_NAME[win].toUpperCase()} WINS`);
-        title.style.color = win < 0 ? '#fff' : teamColor(win);
-        set(score, `${r} – ${b}`);
-        // The most captures first, then frags, then returns.
-        const rows = [...sum.players].sort(
-          (x, y) => y.caps - x.caps || y.frags - x.frags || y.returns - x.returns || x.id - y.id,
-        );
-        table.replaceChildren();
-        table.insertAdjacentHTML(
-          'beforeend',
-          '<tr><th>Player<th>Captures<th>Frags<th>Returns</tr>',
-        );
-        for (const p of rows) {
-          const tr = table.insertRow();
-          [p.name, p.caps, p.frags, p.returns].forEach(v => (tr.insertCell().textContent = `${v}`));
-          tr.style.color = teamColor(p.team);
-        }
-      }
-      set(next, `Next match in ${left}`);
-    },
+    end: createEnd(screen),
   };
 };

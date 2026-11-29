@@ -6,6 +6,9 @@ import type { Mark } from '../marks';
 export interface Summary {
   score: [number, number];
   players: Result[];
+  /** Survival: the wave the humans got to, and whether they were overrun. */
+  wave?: number;
+  lost?: boolean;
 }
 
 export interface Hud {

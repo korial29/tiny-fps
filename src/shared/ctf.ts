@@ -56,6 +56,9 @@ export class Ctf {
   public score: [number, number] = [0, 0];
   /** The match is over and the end screen shows. */
   public over = false;
+
+  /** Survival's end: every human down at once (lose()). */
+  public lost = false;
   /** Frags this match, by everyone: the first is first blood. */
   public frags = 0;
   /** The flag of each team, red then blue. */
@@ -153,6 +156,11 @@ export class Ctf {
     return this.flags.findIndex(f => f.state === FLAG.CARRIED && f.by === id);
   }
 
+  /** Survival: every human is down at once, and the match ends at the next tick (room/waves.ts). */
+  public lose(): void {
+    this.lost = true;
+  }
+
   /** The winning team of a match that is over, or -1 for a draw. */
   public winner(): number {
     const [r, b] = this.score;
@@ -185,6 +193,7 @@ export class Ctf {
   /** The room is empty: the next match starts from scratch. */
   public reset(): void {
     this.over = false;
+    this.lost = false;
     this.score = [0, 0];
     this.frags = 0;
     this.flags = [home(), home()];
@@ -229,7 +238,7 @@ export class Ctf {
     if (!isSurvival(this.rules)) {
       this.flagsTick(players);
     }
-    if (this.score.some(s => s >= this.rules.scoreLimit) || --this.clock <= 0) {
+    if (this.lost || this.score.some(s => s >= this.rules.scoreLimit) || --this.clock <= 0) {
       this.over = true;
       this.clock = END_SCREEN * TICK_HZ;
       return 'end';

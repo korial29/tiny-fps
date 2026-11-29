@@ -4,8 +4,8 @@
 // is not joined before Start: the picture has a renderer of its own over an empty studio, one
 // brush under the map's sky, which goes when Start is pressed.
 import { PARRY, RIFLE_CLIP, XENO_HP } from '../shared/constants';
-import { isNeutral, teamColor } from './survival/look';
-import { ROLE, buildOf, rolesOf } from '../shared/kit';
+import { offered, teamColor } from './survival/look';
+import { ROLE, buildOf } from '../shared/kit';
 import { HUNTER_GEAR } from './soldier';
 import { STILL, spawn } from '../shared/physics';
 import type { Choice, PlayerState } from '../shared/types';
@@ -174,8 +174,7 @@ export const createLobby = (
   start: (c: Cast) => void,
   now?: Partial<Cast>,
 ): Lobby => {
-  // In survival the xenomorph is the bots' class: the humans pick among the others.
-  const roles = rolesOf(def).filter(r => !isNeutral() || r != ROLE.XENO);
+  const roles = offered(def);
   const again = !!now;
   // A part the player never picked is undefined in a match (JSON drops it): the default stays.
   const was = JSON.parse(JSON.stringify(now ?? load())) as Partial<Cast>;

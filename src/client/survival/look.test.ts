@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { TEAM_COLOR } from '../../shared/constants';
-import { TEAM_TINT } from '../../shared/map';
+import { ROLE, rolesOf } from '../../shared/kit';
+import { HIGHLINE, TEAM_TINT } from '../../shared/map';
 import { NEUTRAL_COLOR } from '../../shared/survival';
 import { TEX } from '../../shared/types';
 import type { WorldDef } from '../../shared/world';
-import { NEUTRAL_TINT, looked, setNeutral, teamColor, teamTint } from './look';
+import { NEUTRAL_TINT, looked, offered, setNeutral, teamColor, teamTint } from './look';
 
 const GREEN: [number, number, number] = [0.1, 0.8, 0.2];
 const box = { min: [0, 0, 0], max: [1, 1, 1], top: TEX.TILE, side: TEX.BRICK } as const;
@@ -41,5 +42,12 @@ describe('survival look', () => {
     expect(looked(DEF)).toBe(out);
     expect([teamColor(0), teamColor(1)]).toEqual([NEUTRAL_COLOR, NEUTRAL_COLOR]);
     expect(teamTint(0)).toBe(NEUTRAL_TINT);
+  });
+
+  it('offers the people every class of the map but the xenomorph in survival', () => {
+    expect(rolesOf(HIGHLINE)).toContain(ROLE.XENO);
+    expect(offered(HIGHLINE)).toEqual(rolesOf(HIGHLINE));
+    setNeutral(true);
+    expect(offered(HIGHLINE)).toEqual(rolesOf(HIGHLINE).filter(r => r != ROLE.XENO));
   });
 });

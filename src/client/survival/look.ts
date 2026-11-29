@@ -1,6 +1,7 @@
 // The neutral look of survival (the user, 2026-11-29): no red, no blue. The scene of a survival room
 // draws the runners, the bases, their lights and the HUD in white; the room's teams stay as they are.
 import { TEAM_COLOR } from '../../shared/constants';
+import { ROLE, rolesOf } from '../../shared/kit';
 import { TEAM_TINT } from '../../shared/map';
 import { NEUTRAL_COLOR } from '../../shared/survival';
 import type { Vec3 } from '../mesh';
@@ -17,6 +18,10 @@ export const setNeutral = (on: boolean): void => {
 };
 
 export const isNeutral = (): boolean => neutral;
+
+/** The classes a person may pick on the map: in survival the xenomorph is the bots' alone. */
+export const offered = (def: WorldDef): number[] =>
+  rolesOf(def).filter(r => !neutral || r != ROLE.XENO);
 
 /** A team's CSS colour, white in survival. */
 export const teamColor = (team: number): string => (neutral ? NEUTRAL_COLOR : TEAM_COLOR[team]);

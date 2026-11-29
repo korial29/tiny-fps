@@ -3,6 +3,7 @@ import type { PlayerState, Snapshot } from '../../shared/types';
 import type { build } from '../../shared/world';
 import { brief, goal } from '../mission';
 import { marks } from '../marks';
+import { isNeutral } from '../survival/look';
 import type { createHud, Summary } from '../hud';
 import type { Renderer } from '../render';
 
@@ -38,7 +39,8 @@ export const matchHud = (
             id: you.id,
             team: you.team,
             yaw: view,
-            flags: match.flags,
+            // Survival has no flag to take: no mark over them.
+            flags: isNeutral() ? [] : match.flags,
             bases,
             where: id => {
               const p = who(id);

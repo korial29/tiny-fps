@@ -147,6 +147,13 @@ describe('createHud', () => {
       expect(shown()).toEqual([false, false, false]);
       group('Class')[ROLE.MARINE].click();
       expect(shown()).toEqual([true, true, true]);
+      // The astronaut's helmet hides the face and the hair: a body, no skin or haircut.
+      group('Class')[ROLE.ASTRONAUT].click();
+      expect(shown()).toEqual([true, false, false]);
+      expect((box('Skin').previousElementSibling as HTMLElement).hidden).toBe(true);
+      expect((box('Hair').previousElementSibling as HTMLElement).hidden).toBe(true);
+      group('Class')[ROLE.MARINE].click();
+      expect(shown()).toEqual([true, true, true]);
       // Her choices kept.
       expect(lit('Body')).toEqual([false, true]);
       expect(lit('Skin')).toEqual([false, false, true, false, false, false]);

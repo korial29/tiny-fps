@@ -576,8 +576,9 @@ describe('a runner shouldering a long gun (the user, 2026-11-10: it hung across 
     for (const j of [J.ARM_L, J.ARM_R]) {
       expect(s.pos[j + 1][1]).toBeLessThan(Math.max(s.pos[j][1], s.pos[j + 2][1]));
       // No arm stretches to its grip (the user, 2026-11-10): the shoulder is where the rig has
-      // it, the collarbone not turned, the bones are their length and the elbow is bent.
-      expect(far(s.pos[j], socket(s, j))).toBeLessThan(0.005);
+      // it, the collarbone not turned, the bones are their length and the elbow is bent. The
+      // shoulders breathe with a weapon too since the user 2026-11-29 (BREATH): 5.8 mm at most.
+      expect(far(s.pos[j], socket(s, j))).toBeLessThan(0.007);
       expect(far(s.pos[j], s.pos[j + 1])).toBeCloseTo(Math.hypot(...REST[j + 1]), 6);
       expect(far(s.pos[j + 1], s.pos[j + 2])).toBeCloseTo(Math.hypot(...REST[j + 2]), 6);
       const bend = off(sub(s.pos[j], s.pos[j + 1]), sub(s.pos[j + 2], s.pos[j + 1]));

@@ -8,4 +8,5 @@ export * from './gait/maths';
 export * from './gait/constants';
 export * from './gait/moves';
 export * from './gait/fists';
+export * from './gait/fidget';
 export * from './gait/create';

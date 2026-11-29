@@ -1,6 +1,7 @@
 import type { PlayerState } from '../../shared/types';
 import type { Plant } from '../prints';
 import type { Pose } from '../rig';
+import type { Fidget } from './fidget';
 
 /** The height of the ground at (x, z), for feet that stand on stairs and slopes. */
 export type Floor = (x: number, z: number) => number;
@@ -26,6 +27,8 @@ export interface Gait {
   readonly phase: number;
   /** Footsteps so far: a foot set down, or along a wall each half of the stride. */
   readonly steps: number;
+  /** The gesture standing still now (fidget()): its weight is 0 between two, and always for the eye's own body. */
+  readonly fidget: Fidget;
   /** The last foot set down flat (not along a wall): one object, rewritten at each footfall. */
   readonly plant: Plant;
 }

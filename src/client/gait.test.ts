@@ -493,13 +493,15 @@ describe('gait: the layers', () => {
   });
 
   it('stands with a slight sway and a breath, and does not step', () => {
-    const g = createGait();
+    // The sway and the breath alone: the gestures (gait/fidget.test.ts) would come in 12 s.
+    const g = createGait(undefined, 0, false);
     const p = state();
     const frames = sim(g, p, 12, () => undefined);
     expect(g.steps).toBe(0);
     const chest = frames.map(f => lean(f));
     expect(spread(chest)).toBeGreaterThan(0.005);
-    expect(spread(chest)).toBeLessThan(0.08);
+    // 0.105 since the breath shows from afar (BREATH, the user 2026-11-29).
+    expect(spread(chest)).toBeLessThan(0.12);
     const hips = frames.map(f => f.pos[J.PELVIS][0]);
     expect(spread(hips)).toBeGreaterThan(0.005);
     expect(spread(hips)).toBeLessThan(0.04);
@@ -1518,8 +1520,9 @@ describe('gait: the sword guard (the user, 2026-11-10: stand like a samurai)', (
 });
 
 describe('gait: the bare-handed guard and the breath (the user, 2026-11-11: a fighting stance, the arms out as in karate; see him breathe)', () => {
+  // The guard and the breath alone: the gestures (gait/fidget.test.ts) come after 2.5 s.
   const stood = (o: Partial<PlayerState>, secs = 2) => {
-    const g = createGait();
+    const g = createGait(undefined, 0, false);
     return { g, frames: sim(g, state(o), secs, () => undefined) };
   };
   const last = (o: Partial<PlayerState>) => stood(o).frames.pop()!;
@@ -1589,9 +1592,11 @@ describe('gait: the bare-handed guard and the breath (the user, 2026-11-11: a fi
     const shoulder = steady.map(f => f.pos[J.ARM_R][1] - f.pos[J.CHEST][1]);
     // Seen: the chest rises and falls by a centimetre or two, the hands with it, the shoulders on the chest.
     expect(spread(chest)).toBeGreaterThan(0.008);
-    expect(spread(chest)).toBeLessThan(0.04);
+    // 4.1 cm since the breath shows from afar (BREATH, the user 2026-11-29).
+    expect(spread(chest)).toBeLessThan(0.05);
     expect(spread(hand)).toBeGreaterThan(0.01);
-    expect(spread(hand)).toBeLessThan(0.08);
+    // 12.7 cm (7.5 before) since the breath shows from afar (BREATH, the user 2026-11-29).
+    expect(spread(hand)).toBeLessThan(0.14);
     expect(spread(shoulder)).toBeGreaterThan(0.004);
     // A loop: the same height again every 1 / 0.3 s, three or four breaths in twelve seconds.
     const mid = (Math.max(...chest) + Math.min(...chest)) / 2;

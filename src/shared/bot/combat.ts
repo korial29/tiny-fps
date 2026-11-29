@@ -1,0 +1,262 @@
+import {
+  CUTS,
+  PLASMA_SPEED,
+  RAIL_RANGE,
+  RIFLE_RANGE,
+  RIFLE_SPEED,
+  STEP_H,
+  TICK_HZ,
+} from '../constants';
+import type { Vec3 } from '../nav';
+import { eyeHeight, floorAt, forward, norm } from '../physics';
+import { stepOf } from '../plasma';
+import { CUT, FLAG, KEY } from '../types';
+import type { PlayerState } from '../types';
+import { hidden } from '../world';
+import type { World } from '../world';
+import {
+  ASIDE,
+  BACK,
+  BLADE,
+  CLOSE,
+  CONE,
+  CROSS,
+  DASH,
+  DASHY,
+  DASH_GAP,
+  FIRE,
+  FORWARD,
+  HEAR,
+  HUNT_Y,
+  JUMP,
+  LEFT,
+  LOW,
+  MEMORY,
+  NEAR,
+  PAST,
+  RANGE,
+  RIGHT,
+  SIDE,
+  SPECIAL,
+  SPRINT,
+  TACKLE,
+  TOKENS,
+  VIEW,
+  WARN,
+} from './constants';
+import { flat, keysFor, toward, turn } from './geometry';
+import { BotMove } from './movement';
+import type { Intent, Seen, Sight } from './types';
+
+export class BotCombat extends BotMove {
+  /**
+   * How it moves while it fights, as UT2004's bots do: it strafes, one way for a while then the
+   * other, never toward a drop, and now and then jumps or dashes aside (its Jumpiness).
+   */
+  protected dodge(w: World, p: PlayerState): number {
+    if (this.ticks >= this.turnBack) {
+      this.strafing = -this.strafing;
+      this.turnBack =
+        this.ticks + this.persona.strafe + Math.floor(this.rnd() * this.persona.strafe);
+    }
+    for (const k of [this.strafing, -this.strafing]) {
+      const yaw = norm(this.aim + k * (Math.PI / 2));
+      const [x, z] = forward(yaw);
+      if (floorAt(w, p.x + x * SIDE, p.z + z * SIDE, p.y + STEP_H) <= p.y - STEP_H) {
+        continue;
+      }
+      this.strafing = k;
+      const side = k > 0 ? LEFT : RIGHT;
+      if (!p.ground || this.rnd() >= this.persona.jumpy) {
+        return side;
+      }
+      if (
+        this.rnd() * DASHY < 1 &&
+        !(p.held & DASH) &&
+        this.ticks - this.dashed > DASH_GAP &&
+        this.open(w, p, yaw, ASIDE) === 'open'
+      ) {
+        this.dashed = this.ticks;
+        return side | DASH;
+      }
+      return p.held & JUMP ? side : side | JUMP;
+    }
+    return 0;
+  }
+
+  /**
+   * Out of the way of a ball coming at it, as UT2004's bots dodge a rocket: an enemy ball that will
+   * pass within CLOSE of its chest in the next WARN seconds is weighed once, and with the bot's
+   * chance it dashes aside, across the ball's way and away from it, where the floor is open.
+   * Not on a leg of a route, nor in the air.
+   */
+  protected evade(s: Sight, out: Intent, exact: boolean): Intent {
+    const p = s.me.state;
+    if (exact || !p.ground || p.held & DASH || !s.balls?.length) {
+      return out;
+    }
+    const chest = p.y + 1.1;
+    for (const b of s.balls) {
+      if (b.team === s.me.team || b.burst || b.v !== undefined) {
+        continue;
+      }
+      const [ox, oy, oz] = [p.x - b.x, chest - b.y, p.z - b.z];
+      const along = ox * b.dx + oy * b.dy + oz * b.dz;
+      const [mx, my, mz] = [ox - b.dx * along, oy - b.dy * along, oz - b.dz * along];
+      const soon = along > 0 && along / (stepOf(b) * TICK_HZ) < WARN;
+      if (!soon || mx * mx + my * my + mz * mz > CLOSE * CLOSE) {
+        continue;
+      }
+      const key = b.by * 256 + b.id;
+      if (this.weighed.has(key)) {
+        continue;
+      }
+      if (this.weighed.size > 64) {
+        this.weighed.clear();
+      }
+      this.weighed.add(key);
+      if (this.rnd() >= this.persona.duck) {
+        continue;
+      }
+      // Across the ball's way, on the side the bot already stands off it; the other if that is shut.
+      const first = mx * -b.dz + mz * b.dx >= 0 ? 1 : -1;
+      for (const k of [first, -first]) {
+        // The side (-dz, dx) of the ball's way, or its opposite, as a yaw.
+        const yaw = norm(Math.atan2(k * b.dz, -k * b.dx));
+        if (this.open(s.world, p, yaw, ASIDE) === 'open') {
+          this.dashed = this.ticks;
+          const keys = out.keys & ~(FORWARD | BACK | LEFT | RIGHT | SPRINT | JUMP);
+          return { ...out, keys: keys | keysFor(out.yaw, yaw) | DASH };
+        }
+      }
+    }
+    return out;
+  }
+
+  /** The look and the trigger at the enemy to fight now, if any. */
+  protected fight(s: Sight, free: boolean, weapon: number): { keys: number } | undefined {
+    const { me, others, world, flags } = s;
+    const p = me.state;
+    // A route leg and a carrier heading home keep their movement keys instead of fighting.
+    const theirs = flags[1 - me.team];
+    if (
+      !p.ground ||
+      !free ||
+      (theirs.state === FLAG.CARRIED && theirs.by === me.id && this.why !== 'chase carrier')
+    ) {
+      this.foe = -1;
+      return undefined;
+    }
+    const eye: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
+    const rail = weapon === KEY.RAIL;
+    const rifle = weapon === KEY.RIFLE;
+    const range = rail ? RAIL_RANGE : rifle ? RIFLE_RANGE : RANGE;
+    const carrier = flags[me.team].state === FLAG.CARRIED ? flags[me.team].by : -1;
+    let foe: Seen | undefined;
+    let best = Infinity;
+    for (const o of others) {
+      const q = o.state;
+      if (o.team === me.team || q.down) {
+        continue;
+      }
+      const d = flat(p.x, p.z, q.x, q.z);
+      // It sees ahead of its look and hears close by; the one it fights it follows round.
+      if (
+        d >= range ||
+        (o.id !== this.foe &&
+          d >= HEAR &&
+          Math.abs(turn(p.yaw, toward(p.x, p.z, q.x, q.z))) >= VIEW)
+      ) {
+        continue;
+      }
+      // The one who has our flag first, then one on a teammate who carries theirs or is low, then the nearest.
+      const onMate = others.some(
+        m =>
+          m.team === me.team &&
+          !m.state.down &&
+          (m.state.hp <= LOW || (theirs.state === FLAG.CARRIED && theirs.by === m.id)) &&
+          flat(m.state.x, m.state.z, q.x, q.z) < NEAR,
+      );
+      const score = o.id === carrier ? d - range : onMate ? d - range / 2 : d;
+      if (score < best && !hidden(world, eye, [q.x, q.y + 1.2, q.z])) {
+        [foe, best] = [o, score];
+      }
+    }
+    if (!foe) {
+      this.foe = -1;
+      return undefined;
+    }
+    const q = foe.state;
+    if (foe.id !== this.foe) {
+      // A new target: the aim starts off it, and the trigger waits for the reaction.
+      this.foe = foe.id;
+      this.since = this.ticks;
+      const miss = this.persona.miss;
+      this.aim = norm(p.yaw + (this.rnd() < 0.5 ? miss : -miss));
+      this.speed = [0, 0, 0];
+      // One it has just fought knows it is there: no warning again.
+      const known = this.ticks - (this.met.get(foe.id) ?? -MEMORY) < MEMORY;
+      [this.shot, this.warned, this.past, this.railWarnings] = [
+        p.shots,
+        known ? 0 : this.persona.warn,
+        1,
+        0,
+      ];
+      if (this.rnd() < 0.5) {
+        this.past = -1;
+      }
+    }
+    this.met.set(foe.id, this.ticks);
+    const d = flat(p.x, p.z, q.x, q.z);
+    const blade = weapon === BLADE || !!(p.swing && p.wield);
+    // His speed as it makes it out, late; the lead a share of the ball's flight.
+    const v = this.speed;
+    const k = this.persona.track;
+    [v[0], v[1], v[2]] = [
+      v[0] + (q.vx - v[0]) * k,
+      v[1] + (q.vy - v[1]) * k,
+      v[2] + (q.vz - v[2]) * k,
+    ];
+    const lead = blade || rail ? 0 : (this.persona.lead * d) / (rifle ? RIFLE_SPEED : PLASMA_SPEED);
+    const [tx, ty, tz] = [q.x + v[0] * lead, q.y + 1.1 + v[1] * lead, q.z + v[2] * lead];
+    // The aim wanders about him, never still on him, the more as he crosses its view or it moves.
+    const [ux, uz] = [(q.x - p.x) / Math.max(d, 0.1), (q.z - p.z) / Math.max(d, 0.1)];
+    const across = Math.abs((q.vx - p.vx) * uz - (q.vz - p.vz) * ux);
+    const shake = this.persona.shake * (1 + across / CROSS);
+    this.err = this.err * 0.94 + (this.rnd() * 2 - 1) * shake * 0.35;
+    this.errUp = this.errUp * 0.94 + (this.rnd() * 2 - 1) * shake * 0.2;
+    // Shots past him first, and past him too when TOKENS of its team already shoot to hit him.
+    const hunters = s.hunters?.get(foe.id) ?? [];
+    const before = hunters.filter(id => id < this.id).length;
+    // The count wraps at 256.
+    const warning = ((p.shots - this.shot) & 255) + this.railWarnings < this.warned;
+    const hit = !warning && before < TOKENS;
+    // A shot meant to miss leaves the wander out: on the wrong side it would put it on him.
+    const off = hit ? this.err : this.past * Math.atan2(PAST, Math.max(d, 1));
+    const want = norm(toward(p.x, p.z, tx, tz) + off);
+    const rate = this.persona.turn;
+    this.aim = norm(this.aim + Math.max(-rate, Math.min(rate, turn(this.aim, want))));
+    this.pitch = Math.atan2(ty - eye[1], Math.max(d, 0.1)) + this.errUp;
+    const ready =
+      this.ticks - this.since > this.persona.react && Math.abs(turn(this.aim, want)) < CONE;
+    if (foe.id === carrier && d < TACKLE && p.ground && !(p.held & DASH)) {
+      return { keys: FORWARD | DASH };
+    }
+    if (blade) {
+      const inReach = d < CUTS[CUT.SLASH].reach && Math.abs(q.y - p.y) < HUNT_Y;
+      return { keys: ready && inReach && !p.swing ? (this.rnd() < 0.25 ? SPECIAL : FIRE) : 0 };
+    }
+    const armed = rail
+      ? !!p.cap && !p.hot
+      : rifle
+        ? !!p.clip && !p.cool
+        : p.ammo > 0 && (p.mag ?? 0) > 0;
+    const reach = rail || rifle ? Math.hypot(d, ty - eye[1]) : d;
+    const pull = p.ammo < 0 && !weapon ? d < 1.4 : armed && !p.reload && reach < range;
+    // A token is held only by a bot that shoots: not one empty, still reacting or turning.
+    if (!warning && ready && pull) {
+      this.hunting = foe.id;
+    }
+    return { keys: ready && pull && (rail || rifle || this.ticks & 1) ? FIRE : 0 };
+  }
+}

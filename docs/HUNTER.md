@@ -235,7 +235,7 @@ All in `src/client/hunter/` (re-exported by `src/client/hunter.ts`); nothing her
   him his pistol, with the marine's shots and battery. A weapon he has not found reads -1 in its field (`ammo`, `rail`, `rifle`); one
   just found comes to hand (`chosen()`, `src/client/input.ts`). Ammo packs fill his harpoon only,
   and rail cells are not his (`Room.heal()`). Bots go to his racks as to the others
-  (`harpoon rack`, `cannon rack`, `disc rack` in `src/shared/bot.ts`).
+  (`harpoon rack`, `cannon rack`, `disc rack` in `src/shared/bot/goal.ts`).
 - **Radio.** After each frag the Hunter answers in turn (`HUNTER_CALLS`, `src/client/taunt.ts`):
   his victim's own voice mimicked, `SOUND.HUNTER_CLICKS` (a trill of throat clicks over a gurgle),
   `SOUND.HUNTER_TAUNT`, a mimicry again, `SOUND.HUNTER_GROWL`. The mimicry is one of the victim's

@@ -1,0 +1,187 @@
+// A bot: a player the host plays itself, one Input a tick, through the same step() as everyone.
+// It picks a goal from the flags (take theirs, bring it home, chase the one who has ours, return a
+// lying flag, guard the base), goes there along nav.ts's legs, and shoots the enemies it sees. It
+// fights after UT2004's bots (docs/BOTS.md): a character drawn from its id and the room's skill,
+// strafes, jumps and dashes aside in a fight, and a dash out of the way of a ball coming at it.
+//
+// The class is a chain of layers, each in its own file: BotState (fields, rnd) <- BotMove
+// (pilot, walk, flights) <- BotCombat (dodge, evade, fight) <- BotGoal (goals, plans) <- Bot
+// (think, view, decide).
+export { SKILL } from './constants';
+export { personaOf } from './persona';
+export { squad } from './team';
+export type { BotView, Intent, Persona, Seen, Sight, Squad } from './types';
+
+import { JUMP_SPEED } from '../constants';
+import type { Vec3 } from '../nav';
+import { norm } from '../physics';
+import { EV, KEY, MODE } from '../types';
+import {
+  BACK,
+  BLADE,
+  DASH,
+  DRIFT,
+  FIRE,
+  FORWARD,
+  HOVER,
+  LEFT,
+  REPLAN,
+  RIGHT,
+  SHARE,
+  SPRINT,
+  SWING,
+  WALK_TURN,
+} from './constants';
+import { at, flat, keysFor, turn } from './geometry';
+import { BotGoal } from './goal';
+import type { BotView, Intent, Sight } from './types';
+
+export class Bot extends BotGoal {
+  /** The input of this tick. */
+  public think(s: Sight): Intent {
+    const p = s.me.state;
+    const weapon = p.down
+      ? 0
+      : s.kit?.katana && p.blade
+        ? BLADE
+        : // A Hunter's `rail` counts down his cannon's charge: not a rail gun to take.
+          !s.kit?.hunter && (p.rail ?? 0) > 0
+          ? KEY.RAIL
+          : (p.rifle ?? 0) > 0
+            ? KEY.RIFLE
+            : p.ammo < 0 && p.blade
+              ? BLADE
+              : 0;
+    if (this.foe >= 0 && this.keys & FIRE && p.zapping) {
+      this.railWarnings++;
+    }
+    const i = this.decide(s, weapon);
+    i.keys |= weapon;
+    this.keys = i.keys;
+    return i;
+  }
+
+  /**
+   * What it is up to, for a player who watches it (the client's bot view): its goal and why, the
+   * way there as points (its entry, the nodes of the edges, the goal), the index of the point it
+   * goes to now, what it is doing on the way, the enemy it fights and the keys it last pressed.
+   */
+  public view(): BotView {
+    const r = (v: Vec3): Vec3 => [v[0], v[1], v[2]].map(n => Math.round(n * 10) / 10) as Vec3;
+    const s = this.steps[this.step];
+    return {
+      id: this.id,
+      why: this.why,
+      path: this.steps.map(st => r(st.to)),
+      next: Math.max(0, Math.min(this.step, this.steps.length - 1)),
+      doing: !this.goal
+        ? 'no way'
+        : !s
+          ? 'there'
+          : s.leg
+            ? s.leg.k
+            : this.step === this.steps.length - 1
+              ? 'to goal'
+              : 'walk',
+      foe: this.foe,
+      keys: this.keys,
+    };
+  }
+
+  /** think()'s work. */
+  private decide(s: Sight, weapon: number): Intent {
+    const t = ++this.ticks;
+    const p = s.me.state;
+    this.hunting = -1;
+    this.world = s.world;
+    this.steer = !!s.kit && s.kit.jump !== JUMP_SPEED;
+    if (p.down) {
+      this.goal = this.rackTarget = undefined;
+      this.flagWait = 0;
+      this.rackChecked = -REPLAN;
+      this.foe = -1;
+      return { keys: 0, yaw: this.aim, pitch: 0 };
+    }
+    // Put back at a spawn: whatever way it was on is gone.
+    if (p.ev & EV.RESPAWN || flat(p.x, p.z, this.last[0], this.last[2]) > 5) {
+      this.goal = this.rackTarget = undefined;
+      this.rackChecked = -REPLAN;
+    }
+    this.last = at(p);
+    if (s.errand) {
+      const e = this.sortie.think(this.id, p, s.errand, t);
+      // On guard at the post, it fights whoever comes in sight.
+      const f = e && s.errand.go === 'guard' && !e.keys ? this.fight(s, true, weapon) : undefined;
+      if (f) {
+        return { keys: f.keys, yaw: this.aim, pitch: this.pitch };
+      }
+      if (e) {
+        this.look = this.aim = e.yaw;
+        return e;
+      }
+    } else {
+      this.sortie.board = undefined;
+    }
+    this.gaze = undefined;
+    const target = this.goalOf(s);
+    const ride = this.ride(s, p, target, t);
+    if (ride) {
+      return ride;
+    }
+    const goal = this.valet.board ?? target;
+    // A way is planned from a floor, or from the water, where a swimmer stays: from the air it
+    // would start where the bot is not going to be. Forward is kept till then, so a jump over a gap
+    // does not fall short of it.
+    const afloat = p.mode === MODE.SWIM;
+    if (!this.goal && !p.ground && !afloat) {
+      return { keys: FORWARD, yaw: p.yaw, pitch: 0 };
+    }
+    if (
+      (p.ground || afloat) &&
+      (!this.goal ||
+        !!this.rackSteps ||
+        (this.plannedWhy !== this.why && (this.urgent() || this.urgent(this.plannedWhy))) ||
+        (this.urgent() && Math.abs(goal[1] - this.goal[1]) > HOVER) ||
+        flat(goal[0], goal[2], this.goal[0], this.goal[2]) >
+          Math.max(DRIFT, SHARE * flat(p.x, p.z, goal[0], goal[2])) ||
+        (!this.steps.some(st => st.leg) && t - this.planned > REPLAN))
+    ) {
+      this.plan(s.world, p, goal);
+    }
+    const move = this.pilot(p);
+    const fight = this.fight(s, move.free, weapon);
+    if (!fight) {
+      this.pitch = 0;
+      // The carrier turns at once: a swing would cost him the sprint as he runs for it.
+      const runs = this.why === 'flag home';
+      if (move.exact || runs) {
+        this.look = this.aim = move.yaw;
+        return this.evade(s, { keys: move.keys, yaw: move.yaw, pitch: 0 }, move.exact);
+      }
+      // Walking, it turns as a player does: the look swings round, the feet go the way meanwhile.
+      const off = turn(this.look, move.yaw);
+      this.look = this.aim = norm(this.look + Math.max(-WALK_TURN, Math.min(WALK_TURN, off)));
+      const keys =
+        Math.abs(off) > SWING && move.keys & FORWARD
+          ? (move.keys & ~(FORWARD | SPRINT | DASH)) | keysFor(this.look, move.yaw)
+          : move.keys;
+      return this.evade(s, { keys, yaw: this.look, pitch: 0 }, false);
+    }
+    this.look = this.aim;
+    if (fight.keys & DASH) {
+      return { keys: fight.keys, yaw: this.aim, pitch: 0 };
+    }
+    // Aiming elsewhere: the move keys turn with the look, and the sprint goes (it wants forward).
+    // The strafe is the dodge's; where it has no side to strafe to (a drop each side, on a box),
+    // it keeps to its way sideways rather than stand.
+    const keys = move.keys & ~(FORWARD | BACK | LEFT | RIGHT | SPRINT);
+    const dirs = move.keys & FORWARD ? keysFor(this.aim, move.yaw) : 0;
+    const side = this.dodge(s.world, p);
+    const out = {
+      keys: (side ? dirs & ~(LEFT | RIGHT) : dirs) | side | keys | fight.keys,
+      yaw: this.aim,
+      pitch: this.pitch,
+    };
+    return this.evade(s, out, false);
+  }
+}

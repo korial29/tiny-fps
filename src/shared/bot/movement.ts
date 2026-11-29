@@ -1,0 +1,345 @@
+import { FALL_SAFE, PLAYER_R, STEP_H } from '../constants';
+import { WADE } from '../nav';
+import { floorAt, forward, gravity, norm } from '../physics';
+import type { Leg } from '../routes';
+import { MODE } from '../types';
+import type { PlayerState } from '../types';
+import { ray } from '../world';
+import type { World } from '../world';
+import {
+  AHEAD,
+  BACK,
+  BRAKE,
+  CROUCH,
+  DASH,
+  DASH_FAR,
+  DASH_GAP,
+  DASH_RUN,
+  DETOURS,
+  FORWARD,
+  HOP,
+  HOP_DEPTH,
+  JUMP,
+  LEG_ROOM,
+  SAFE,
+  SPRINT,
+  STUCK_JUMP,
+  STUCK_PLAN,
+  WIDE,
+} from './constants';
+import { flat, toward, turn } from './geometry';
+import { BotState } from './state';
+import type { Move } from './types';
+
+export class BotMove extends BotState {
+  /**
+   * The keys and yaw of the move, whether the bot may look away from it to shoot, and whether the
+   * yaw must be kept to the letter (a leg of a route, as the tests fly it).
+   */
+  protected pilot(p: PlayerState): Move {
+    const s = this.steps[this.step];
+    const afloat = p.mode === MODE.SWIM;
+    // In the water no leg is flown (no jump): the link that put it there costs more, and a new way
+    // is planned from where it floats.
+    if (s?.leg && afloat) {
+      if (s.edge) {
+        s.edge.fails = (s.edge.fails ?? 0) + 1;
+      }
+      this.goal = undefined;
+      return { keys: 0, yaw: p.yaw, free: false, exact: true };
+    }
+    if (s?.leg) {
+      return this.fly(p, s.leg);
+    }
+    if (!s) {
+      return { keys: 0, yaw: this.aim, free: true, exact: false };
+    }
+    const [x, y, z] = s.to;
+    const d = flat(p.x, p.z, x, z);
+    // Off a drop or onto a box: it steers to come down on the point, and starts no leg in the air.
+    // A swimmer swims to it as it walks.
+    if (!p.ground && !afloat) {
+      return {
+        keys: this.alight(p, x, y, z),
+        yaw: toward(p.x, p.z, x, z),
+        free: false,
+        exact: false,
+      };
+    }
+    const last = this.step === this.steps.length - 1;
+    // A point where a jump lands may stand against a wall: blocked close to it is there.
+    const near = d < 2 && this.ticks - this.better > STUCK_JUMP;
+    // Over a point it drops to (a hole in the floor it stands on, a wing's edge) it is not there yet.
+    if (d < (last ? 1 : p.y < y + 1 ? 0.5 : 0) || (near && !last)) {
+      if (!last) {
+        this.next();
+        return this.pilot(p);
+      }
+      return { keys: 0, yaw: this.gaze ?? this.aim, free: true, exact: false };
+    }
+    this.unstick(d);
+    return this.walk(p, toward(p.x, p.z, x, z), d);
+  }
+
+  /**
+   * A straight walk toward `want`: round a wall or a drop that hurts by the nearest turn that is open
+   * (on the side it last went round, first), up a box low enough to jump onto, and a dash when the
+   * way ahead is long, straight and open. It steps down onto a lower roof.
+   */
+  protected walk(p: PlayerState, want: number, d: number): Move {
+    const w = this.world!;
+    let yaw = want;
+    let hop = false;
+    let shut = true;
+    for (const a of DETOURS) {
+      const way = this.open(w, p, norm(want + a * this.side), AHEAD);
+      if (way) {
+        yaw = norm(want + a * this.side);
+        hop = way === 'hop';
+        shut = false;
+        if (a) {
+          this.side = Math.sign(a * this.side);
+        }
+        break;
+      }
+    }
+    // Shut every way, it stands: a new way comes when that lasts.
+    if (shut && p.ground) {
+      return { keys: 0, yaw, free: true, exact: false };
+    }
+    let keys = FORWARD | SPRINT;
+    // Before a leg, no jump or dash of its own: the leg's jump is from its point (onto a crate).
+    if (!this.steps[this.step + 1]?.leg) {
+      if (p.ground && hop && !(p.held & JUMP)) {
+        keys |= JUMP;
+      }
+      if (Math.abs(turn(this.look, yaw)) < 0.15) {
+        keys |= this.dash(w, p, yaw, d);
+      }
+    }
+    return { keys, yaw, free: true, exact: false };
+  }
+
+  /** DASH when the way ahead is long, open and wide and the last dash is a while back, else 0. */
+  protected dash(w: World, p: PlayerState, yaw: number, d: number): number {
+    if (
+      p.ground &&
+      d > DASH_FAR &&
+      !(p.held & DASH) &&
+      this.ticks - this.dashed > DASH_GAP + (this.id % 4) * 15 &&
+      this.open(w, p, yaw, DASH_RUN) === 'open' &&
+      this.wide(w, p, yaw)
+    ) {
+      this.dashed = this.ticks;
+      return DASH;
+    }
+    return 0;
+  }
+
+  /** Whether the floor of a dash's run is wide: a metre each side of it, all along, no edge or beam. */
+  protected wide(w: World, p: PlayerState, yaw: number): boolean {
+    const [fx, fz] = forward(yaw);
+    for (let t = 1; t <= DASH_RUN; t++) {
+      for (const s of [-WIDE, WIDE]) {
+        if (floorAt(w, p.x + fx * t - fz * s, p.z + fz * t + fx * s, p.y + STEP_H) < p.y - STEP_H) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Whether a body may walk `ahead` metres along `yaw` from where it stands: 'open', 'hop' over a box
+   * it can jump onto, or false at a wall, the void or a drop that hurts.
+   */
+  protected open(w: World, p: PlayerState, yaw: number, ahead: number): 'open' | 'hop' | false {
+    const [fx, fz] = forward(yaw);
+    const hurts = (SAFE * FALL_SAFE ** 2) / (2 * gravity(w));
+    const far = Math.max(ahead, AHEAD + BRAKE * Math.sqrt(p.vx ** 2 + p.vz ** 2));
+    // A floor under any part of the body holds it, as the physics has it: along a beam's edge too.
+    for (let t = 0.5; t <= far; t += 0.5) {
+      const [x, z] = [p.x + fx * t, p.z + fz * t];
+      const y = p.y + HOP;
+      const under = Math.max(
+        floorAt(w, x, z, y),
+        floorAt(w, x - fz * PLAYER_R, z + fx * PLAYER_R, y),
+        floorAt(w, x + fz * PLAYER_R, z - fx * PLAYER_R, y),
+      );
+      // A drop that hurts, or a bed too near the kill floor (Landfall's lagoon): no way.
+      if (under < Math.max(p.y - hurts, w.def.floor + WADE)) {
+        return false;
+      }
+    }
+    const reach = Math.min(ahead, AHEAD);
+    if (ray(w, [p.x, p.y + 1.9, p.z], [fx, 0, fz], reach) < reach) {
+      return false;
+    }
+    // Open at the knees and up to the head: a box that floats over the floor (a wing's row over the
+    // sand, Landfall) stops the body as a wall does, and is jumped onto the same way.
+    let clear = true;
+    for (let h = STEP_H + 0.01; clear && h < 1.9; h += 0.2) {
+      clear = ray(w, [p.x, p.y + h, p.z], [fx, 0, fz], ahead) >= ahead;
+    }
+    if (clear) {
+      return 'open';
+    }
+    // A box to jump onto: low enough, with a floor behind it no lower than the bot stands, not a
+    // trim or a beam over the void.
+    if (ahead !== AHEAD) {
+      return false;
+    }
+    for (let t = 1; t <= HOP_DEPTH; t += 0.5) {
+      if (floorAt(w, p.x + fx * t, p.z + fz * t, p.y + HOP) < p.y - STEP_H) {
+        return false;
+      }
+    }
+    return 'hop';
+  }
+
+  protected next(): void {
+    this.step++;
+    this.flight = undefined;
+    this.best = Infinity;
+    this.better = this.ticks;
+  }
+
+  /** Counts the progress toward the point it goes to: a new way when there has been none for a while. */
+  protected unstick(d: number): void {
+    if (d < this.best - 1) {
+      [this.best, this.better] = [d, this.ticks];
+    }
+    if (this.ticks - this.better > STUCK_PLAN) {
+      this.goal = undefined;
+      // The next way round goes the other side.
+      this.side = -this.side;
+    }
+  }
+
+  /** One step of a leg of a route, the way test/routes.ts flies it. */
+  protected fly(p: PlayerState, leg: Leg): Move {
+    const f = (this.flight ??= { leg, k: -1, ran: false, ended: -1 });
+    // A point blocked close by is reached too: a take-off can stand in a wall's lee.
+    const go = (x: number, z: number, r: number, keys: number) => {
+      const d = flat(p.x, p.z, x, z);
+      if (d < r || (d < 2 && this.ticks - this.better > STUCK_JUMP)) {
+        return undefined;
+      }
+      this.unstick(d);
+      return { keys, yaw: toward(p.x, p.z, x, z), free: false, exact: true };
+    };
+    if (leg.k === 'go') {
+      const run = go(
+        leg.to[0],
+        leg.to[1],
+        leg.sprint ? 0.4 : 0.15,
+        FORWARD | (leg.sprint ? SPRINT : 0),
+      );
+      // A route's runs are run to the letter: its lines keep to beams and ledges. A sprint dashes
+      // where the roof is wide and no jump comes next, the carrier as his chasers do.
+      if (run) {
+        const next = this.steps[this.step + 1]?.leg;
+        const dash =
+          leg.sprint && next?.k !== 'leap'
+            ? this.dash(this.world!, p, run.yaw, flat(p.x, p.z, ...leg.to) - LEG_ROOM)
+            : 0;
+        return { ...run, keys: run.keys | dash, free: !this.leapNext() };
+      }
+      if (!p.ground) {
+        return { keys: 0, yaw: p.yaw, free: false, exact: true };
+      }
+      return this.landed(p, leg);
+    }
+    if (leg.k === 'slide') {
+      if (f.x0 === undefined) {
+        const run = go(leg.from[0], leg.from[1], 0.4, FORWARD | SPRINT);
+        if (run) {
+          return run;
+        }
+        [f.x0, f.z0] = [p.x, p.z];
+      }
+      const d = flat(p.x, p.z, f.x0, f.z0!);
+      const run = go(
+        leg.to[0],
+        leg.to[1],
+        0.4,
+        FORWARD | SPRINT | (d >= leg.c[0] && d <= leg.c[1] ? CROUCH : 0),
+      );
+      if (run) {
+        return run;
+      }
+      return p.ground ? this.landed(p, leg) : { keys: 0, yaw: p.yaw, free: false, exact: true };
+    }
+    const keys = FORWARD | (leg.sprint ? SPRINT : 0);
+    const yaw = toward(p.x, p.z, leg.to[0], leg.to[1]);
+    if (f.k < 0) {
+      const run = go(leg.at[0], leg.at[1], leg.land ? 1 : 0.2, keys);
+      if (run) {
+        return run;
+      }
+      f.k = 0;
+      return { keys: keys | JUMP, yaw, free: false, exact: true };
+    }
+    if (p.ground) {
+      return this.landed(p, leg);
+    }
+    f.k++;
+    if (p.mode === MODE.WALLRUN) {
+      f.ran = true;
+    } else if (f.ran && f.ended < 0) {
+      f.ended = f.k;
+    }
+    const n = leg.run ? (f.ended < 0 ? -1 : f.k - f.ended) : f.k;
+    const extra = (n === leg.dash ? DASH : 0) | (n === leg.double ? JUMP : 0);
+    // A body that jumps unlike the marine steers to come down on the point once the leg's dash and
+    // double jump are spent: braked before them, a dash falls short of the far roof.
+    const spent = n > Math.max(leg.dash ?? -1, leg.double ?? -1);
+    if (leg.land || (this.steer && spent)) {
+      return {
+        keys: this.alight(p, leg.to[0], leg.y, leg.to[1]) | (leg.land ? 0 : extra),
+        yaw,
+        free: false,
+        exact: true,
+      };
+    }
+    return {
+      keys: keys | extra,
+      yaw,
+      free: false,
+      exact: true,
+    };
+  }
+
+  /**
+   * FORWARD or BACK in the air to come down on (x, y, z) facing it: will the flight carry it past
+   * the point, or short of it, by the time it is down at its height? 0 when it will land there.
+   */
+  protected alight(p: PlayerState, x: number, y: number, z: number): number {
+    const d = flat(p.x, p.z, x, z);
+    const v = (p.vx * (x - p.x) + p.vz * (z - p.z)) / (d || 1);
+    const g = gravity(this.world!);
+    const t = Math.max((p.vy + Math.sqrt(Math.max(p.vy ** 2 + 2 * g * (p.y - y), 0))) / g, 0.05);
+    return v * t < d - 0.3 ? FORWARD : v * t > d + 0.3 ? BACK : 0;
+  }
+
+  /** Whether the edge after this one is a jump that wants the run-up of this one. */
+  protected leapNext(): boolean {
+    const l = this.steps[this.step + 1]?.leg;
+    return l?.k === 'leap' && l.sprint;
+  }
+
+  /** A leg is over: on to the next on its roof, else a new way from where the bot came down. */
+  protected landed(p: PlayerState, leg: Leg): Move {
+    if (Math.abs(p.y - leg.y) > 0.3) {
+      // Came down elsewhere: the link costs more for the rest of the room's life.
+      const e = this.steps[this.step]?.edge;
+      if (e) {
+        e.fails = (e.fails ?? 0) + 1;
+      }
+      this.goal = undefined;
+      return { keys: 0, yaw: p.yaw, free: false, exact: true };
+    }
+    this.next();
+    return this.pilot(p);
+  }
+}

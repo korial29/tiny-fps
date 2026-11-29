@@ -51,6 +51,7 @@ import {
 import type { HunterLod } from './hunter';
 import { HURT, MAD, WATCH } from './runner';
 import { stance } from './stance';
+import { pool } from '../survival/acid';
 import type { Dress, Runner } from './types';
 import { armed } from './arms';
 import { gear } from './gear';
@@ -343,6 +344,9 @@ export const soldier = (
       if (xeno && r.cut) {
         r.cut.at = capOf(bs, s);
       }
+    }
+    if (xeno && r.pool !== undefined) {
+      pool(out, p, r.pool);
     }
     if (xeno) {
       tail(

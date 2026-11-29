@@ -16,6 +16,8 @@ import type { stance } from './stance';
 export interface Runner {
   /** The player as last seen. */
   p: PlayerState;
+  /** Seconds a survival xenomorph has lain in its pool of acid (survival/acid.ts); none while up. */
+  pool?: number;
   gait: Gait;
   /** The xenomorph's gait on all fours (fours.ts): none for the others. */
   fours?: Fours;

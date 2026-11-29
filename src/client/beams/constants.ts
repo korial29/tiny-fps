@@ -22,6 +22,8 @@ export const STEEL_SPARKS = 16;
 /** Seconds a drop of blood flies, and its colour (the user, 2026-11-16: blood as the xenomorph eats). */
 export const GORE = 0.6;
 export const BLOOD = [0.55, 0.02, 0.015];
+/** A xenomorph's blood, acid: unlit and over 1 in green, so that it glows (survival/acid.ts's pools). */
+export const ACID = [0.7, 1.3, 0.1];
 export const EMBERS = 40;
 /** The fireball's radius at its widest, as a share of NADE_R, its puffs, and its colours from the outside in. */
 export const FIRE = 0.35;

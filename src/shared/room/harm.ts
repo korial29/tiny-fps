@@ -199,6 +199,8 @@ export const harming = {
       } satisfies ServerText);
       this.players().forEach(p => p.conn.send(msg));
     }
+    // A survival xenomorph killed close splashes its acid (survival/acid.ts).
+    this.splash(foe, by);
     return true;
   },
 };

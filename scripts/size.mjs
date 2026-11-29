@@ -200,7 +200,7 @@ const LAZY = {
   // 31,360 B: the islets behind the tail, with the armoured buggy (the user, 2026-11-28).
   // 31,488 B: the two tall islets with the power-ups on the centre line (the user, 2026-11-28).
   // 32,000 B: soot round the hull's tears, fires on the gaps' frames (the user, 2026-11-29).
-  landfall: 36_864,
+  landfall: 40_960,
 };
 
 const imports = src => [

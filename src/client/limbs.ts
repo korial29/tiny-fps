@@ -4,7 +4,7 @@
 // cut bursts in cyan sparks and the stump spits a few more for a second. A head a xenomorph ate
 // (LIMB.EATEN), or one the fists' execution burst (LIMB.BURST), is the head's cut with no piece, no
 // sparks and a raw stump. A xenomorph's limb (a shot's, burstOf() in shared/survival) bursts: no
-// piece either, a spray of blood at the cut and drops out of the stump. Changes no rule. No DOM.
+// piece either, a spray of its acid blood at the cut and drops out of the stump. Changes no rule. No DOM.
 import { GRAVITY } from '../shared/constants';
 import { ROLE } from '../shared/kit';
 import { LIMB } from '../shared/types';
@@ -173,7 +173,7 @@ export const track = (
       return;
     }
     if (xeno) {
-      tracer?.gore?.(r.cut.at, BURST_DROPS, BURST_SPRAY);
+      tracer?.gore?.(r.cut.at, BURST_DROPS, BURST_SPRAY, undefined, true);
     } else {
       tracer?.shock(r.cut.at);
     }
@@ -182,7 +182,7 @@ export const track = (
   fall(r.cut, dt, floor);
   if (t < SPIT && Math.floor(r.cut.age * SPITS) > Math.floor(t * SPITS)) {
     if (xeno) {
-      tracer?.gore?.(r.cut.at, 1, 1);
+      tracer?.gore?.(r.cut.at, 1, 1, undefined, true);
     } else {
       tracer?.spit(r.cut.at);
     }

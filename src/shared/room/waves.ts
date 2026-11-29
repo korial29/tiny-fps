@@ -3,7 +3,9 @@ import { Bot } from '../bot';
 import { SKILL } from '../bot/constants';
 import { kitOf } from '../kit';
 import type { Kit } from '../kit';
-import { respawn } from '../physics';
+import { felled } from '../gun';
+import { forward, respawn } from '../physics';
+import { FRAG } from '../protocol';
 import {
   SURVIVAL_DOWN,
   SURVIVAL_XENO_HP,
@@ -16,7 +18,17 @@ import {
   waveSize,
   waveSkill,
 } from '../survival';
+import {
+  POOL_EVERY,
+  POOL_HP,
+  SPLASH_HP,
+  SPLASH_R,
+  SPLASH_REACH,
+  apart,
+  inPool,
+} from '../survival/acid';
 import { lairFor } from '../survival/lairs';
+import { FALL } from '../types';
 import type { PlayerState } from '../types';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -47,6 +59,9 @@ export const waving = {
       if (p.state.down) {
         p.state.down = DOWN_TICKS;
       }
+    }
+    if (this.ticks % POOL_EVERY === 0) {
+      this.sear(humans, xenos);
     }
     if (!humans.length) {
       return;
@@ -158,6 +173,43 @@ export const waving = {
       paced.set(key, out);
     }
     return out;
+  },
+
+  /** Each human up standing in a fallen xenomorph's pool of acid loses POOL_HP to it. */
+  sear(this: Room, humans: Player[], xenos: Player[]): void {
+    const pools = xenos.filter(x => x.state.down);
+    for (const h of humans) {
+      const x = h.state.down ? undefined : pools.find(q => inPool(h.state, q.state));
+      if (x) {
+        this.harm(h, POOL_HP, x, FRAG.CLAW, felled(FALL.STRUCK, ...forward(h.state.yaw)));
+      }
+    }
+  },
+
+  /**
+   * The survival xenomorph `x` just put down by `by`: within SPLASH_REACH of it, its acid splashes
+   * SPLASH_HP on every human up within SPLASH_R, thrown back from it.
+   */
+  splash(this: Room, x: Player, by: Player | undefined): void {
+    if (
+      !by ||
+      !isSurvival(this.rules) ||
+      !this.kit(x).xeno ||
+      apart(by.state, x.state) > SPLASH_REACH
+    ) {
+      return;
+    }
+    for (const h of this.players()) {
+      const d = apart(h.state, x.state);
+      if (h.info.team === x.info.team || h.state.down || d > SPLASH_R) {
+        continue;
+      }
+      const [dx, dz] =
+        d > 1e-3
+          ? [(h.state.x - x.state.x) / d, (h.state.z - x.state.z) / d]
+          : forward(h.state.yaw);
+      this.harm(h, SPLASH_HP, x, FRAG.CLAW, felled(FALL.STRUCK, dx, dz));
+    }
   },
 
   /** The `hp` a blow of `by` deals: a survival xenomorph's claws strike harder each wave. */

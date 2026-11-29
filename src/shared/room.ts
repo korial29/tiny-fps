@@ -519,6 +519,8 @@ export class Room {
   declare lair: (typeof waving)['lair'];
   declare fierce: (typeof waving)['fierce'];
   declare bite: (typeof waving)['bite'];
+  declare sear: (typeof waving)['sear'];
+  declare splash: (typeof waving)['splash'];
 }
 
 Object.assign(

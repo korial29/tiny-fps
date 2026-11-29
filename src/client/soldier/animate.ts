@@ -18,6 +18,8 @@ import type { Pose } from '../rig';
 import { DASH_RATE, far } from './common';
 import { CLOSE, fried, grasp } from './grasp';
 import { AIMING, GRIN, HURT, MAD, createRunner, floorOf, same, seatOf, watched } from './runner';
+import { POOL_GROW, SPLASH_AT, SPLASH_DROPS, SPLASH_SPEED } from '../survival/acid';
+import { isNeutral } from '../survival/look';
 import type { Runner } from './types';
 
 /** A blow taken: seconds it lasts, and how far it throws the head and the chest back (radians). */
@@ -221,6 +223,19 @@ export const animate = (
       book.set(p.id, createRunner(p, seat, build, look));
     }
     track(book.get(p.id)!, dt, ground(world, p.y), !r, tracer);
+    // A survival xenomorph's pool spreads from when it fell; one first seen down lies in a full one.
+    const run = book.get(p.id)!;
+    const fell = run.pool === undefined;
+    run.pool =
+      p.down && isNeutral() && run.look?.role === ROLE.XENO
+        ? r
+          ? (run.pool ?? 0) + dt
+          : POOL_GROW
+        : undefined;
+    // Seen falling: its acid bursts out of it (a close kill's splash burns, survival/acid.ts).
+    if (r && fell && run.pool !== undefined) {
+      tracer?.gore?.([p.x, p.y + SPLASH_AT, p.z], SPLASH_DROPS, SPLASH_SPEED, undefined, true);
+    }
   }
 };
 

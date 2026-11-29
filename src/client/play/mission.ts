@@ -29,7 +29,8 @@ export const matchHud = (
   const st = match?.station;
   // The orbital mission: to a pilot, to who is in the station, to everyone while a strike is armed.
   const def = world.def.station;
-  const aim = me && def ? brief(st, you.team, riding, inside(def, me.x, me.y, me.z)) : undefined;
+  const aim =
+    me && def ? brief(st, you.team, riding, inside(def, me.x, me.y, me.z), def.kind) : undefined;
   if (match) {
     hud.match(match, id => names.get(id) ?? '?');
     hud.marks(

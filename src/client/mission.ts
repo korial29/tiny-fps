@@ -1,6 +1,6 @@
 // The orbital station's mission as the HUD tells it (the user, 2026-11-14): a line under the score
 // and where its marker points. It shows to a pilot and to who is in the station, and to everyone
-// once a strike is armed. Pure, no DOM.
+// once a strike is armed. Landfall's bunker has its own lines. Pure, no DOM.
 import { PHASE } from '../shared/station';
 import type { StationDef } from '../shared/station';
 import type { StationState } from '../shared/types';
@@ -15,43 +15,69 @@ export interface Brief {
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${`${s % 60}`.padStart(2, '0')}`;
 
-/** The brief of the own player of `team`: `flying` a ship, `inside` the station. */
+/** The lines of the orbital station's mission and of Landfall's bunker's, `t` the time left. */
+const LINES = {
+  station: {
+    post: 'Secondary mission · find the command post, press E',
+    fly: 'Secondary mission · fly up to the orbital station',
+    ours: (t: string) => `Orbital strike in ${t} · hold the station`,
+    theirs: (t: string) => `Enemy strike in ${t} · cancel it at the station`,
+    won: (t: string) => `Enemies disintegrated · go score! ${t}`,
+    lost: (t: string) => `Your team was disintegrated · back in ${t}`,
+    cool: (t: string) => `Orbital station recharging · ${t}`,
+  },
+  bunker: {
+    post: 'Secondary mission · press E at the computer',
+    fly: '',
+    ours: (t: string) => `Flash in ${t} · hold the bunker`,
+    theirs: (t: string) => `Enemy flash in ${t} · cancel it in the bunker`,
+    won: (t: string) => `Enemies burnt by the flash · go score! ${t}`,
+    lost: (t: string) => `Your team was burnt by the flash · back in ${t}`,
+    cool: (t: string) => `Bunker recharging · ${t}`,
+  },
+};
+
+/**
+ * The brief of the own player of `team`: `flying` a ship, `inside` the station (Landfall's
+ * bunker's when `kind` says so: no ship flies to it).
+ */
 export const brief = (
   st: StationState | undefined,
   team: number,
   flying: boolean,
   inside: boolean,
+  kind?: 'bunker',
 ): Brief | undefined => {
   if (!st) {
     return undefined;
   }
+  const l = LINES[kind ?? 'station'];
   const [t, ours] = [clock(st.left), st.team === team];
   if (st.phase === PHASE.READY) {
     return inside
-      ? { text: 'Secondary mission · find the command post, press E', to: 'post' }
-      : flying
-        ? { text: 'Secondary mission · fly up to the orbital station', to: 'station' }
+      ? { text: l.post, to: 'post' }
+      : flying && l.fly
+        ? { text: l.fly, to: 'station' }
         : undefined;
   }
   if (st.phase === PHASE.ARMED) {
     return ours
-      ? { text: `Orbital strike in ${t} · hold the station`, hot: true }
-      : {
-          text: `Enemy strike in ${t} · cancel it at the station`,
-          hot: true,
-          to: inside ? 'post' : 'station',
-        };
+      ? { text: l.ours(t), hot: true }
+      : { text: l.theirs(t), hot: true, to: inside ? 'post' : 'station' };
   }
   if (st.phase === PHASE.STRUCK) {
-    return ours
-      ? { text: `Enemies disintegrated · go score! ${t}` }
-      : { text: `Your team was disintegrated · back in ${t}`, hot: true };
+    return ours ? { text: l.won(t) } : { text: l.lost(t), hot: true };
   }
-  return flying || inside ? { text: `Orbital station recharging · ${t}` } : undefined;
+  return flying || inside ? { text: l.cool(t) } : undefined;
 };
 
-/** Where a brief's marker points: the middle of the hangar, or the top of the console. */
-export const goal = ({ post: [lo, hi], hall: [a, b] }: StationDef, to: Brief['to']): Vec3 =>
+/** Where a brief's marker points: the middle of the hangar (the bunker's hatch), or the top of the console. */
+export const goal = (
+  { kind, post: [lo, hi], hall: [a, b], gun }: StationDef,
+  to: Brief['to'],
+): Vec3 =>
   to === 'post'
     ? [(lo[0] + hi[0]) / 2, hi[1], (lo[2] + hi[2]) / 2]
-    : [(a[0] + b[0]) / 2 - 8, a[1] + 7, (a[2] + b[2]) / 2];
+    : kind === 'bunker'
+      ? gun
+      : [(a[0] + b[0]) / 2 - 8, a[1] + 7, (a[2] + b[2]) / 2];

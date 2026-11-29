@@ -425,10 +425,13 @@ export const play = (
     ctl.pilot = predictor.piloting();
     const me = predictor.view(acc / STEP, { keys: ctl.peek(), yaw: ctl.yaw, pitch: ctl.pitch });
     const others = predictor.others(now);
-    // The station's strike disintegrated the other team: who of it lies down is not drawn.
+    // The station's strike disintegrated the other team: who of it lies down is not drawn. The
+    // bunker's flash kills them where they stand: they lie as any dead.
     const st = match?.station;
-    const struck = st?.phase === PHASE.STRUCK;
-    const gone = (id: number) => struck && team(id) != st.team;
+    const bunker = world.def.station?.kind === 'bunker';
+    const flashed = (id: number) => st?.phase === PHASE.STRUCK && team(id) != st.team;
+    const gone = (id: number) => !bunker && flashed(id);
+    const struck = st?.phase === PHASE.STRUCK && !bunker;
     const visible = struck ? others.filter(p => !(p.down && gone(p.id))) : others;
     const eye: [number, number, number] = me ? [me.x, me.y + eyeHeight(me), me.z] : [0, 0, 0];
     const { station } = world.def;
@@ -598,8 +601,8 @@ export const play = (
       now,
     );
     melee.frame(me, others, dt);
-    if (me?.down && gone(you.id)) {
-      hud.down(fx.lie, st!.left, 'DISINTEGRATED');
+    if (me?.down && flashed(you.id)) {
+      hud.down(fx.lie, st!.left, bunker ? 'BURNT BY THE FLASH' : 'DISINTEGRATED');
     }
     // The vehicles as drawn: their damage arcs, blows up and falls apart on the way (wreck.ts).
     // After the tracer's update of this frame: a bolt it adds is drawn at least once at any rate.
@@ -649,7 +652,7 @@ export const play = (
         v => {
           doors.draw(v, pov, dt);
           melee.draw(v, visible);
-          button?.draw(v, pov, st?.phase ?? PHASE.READY, now / 1000, dt);
+          button?.draw(v, pov, st?.phase ?? PHASE.READY, now / 1000, dt, st?.left);
           wrecks.draw(v);
         },
         { width, height, now: melee.clock(now), fury: !!me?.fury },

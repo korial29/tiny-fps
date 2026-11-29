@@ -82,13 +82,16 @@ export const beats = (a: Snapshot | undefined, b: Snapshot): Beat[] => {
 
 /**
  * A line for the banner, and the team whose colour it is in, or none: a tackle is told to the
- * tackler only, a shock to nobody. `me` is the own player.
+ * tackler only, a shock to nobody. `me` is the own player; `bunker`: the mission is Landfall's
+ * bunker's flash, not the orbital strike.
  */
 export const say = (
   beat: Beat,
   me: { id: number; team: number },
   name: (id: number) => string,
+  bunker = false,
 ): { text: string; team?: number } | undefined => {
+  const strike = bunker ? 'Flash' : 'Orbital strike';
   const flag = (k: number) => TEAM_NAME[k].toLowerCase();
   switch (beat.kind) {
     case 'take': {
@@ -123,14 +126,14 @@ export const say = (
       return undefined;
     case 'armed':
       return beat.team === me.team
-        ? { team: beat.team, text: 'Orbital strike armed' }
-        : { team: beat.team, text: 'Enemy strike! Cancel it' };
+        ? { team: beat.team, text: `${strike} armed` }
+        : { team: beat.team, text: `Enemy ${bunker ? 'flash' : 'strike'}! Cancel it` };
     case 'cancelled':
-      return { team: 1 - beat.team, text: 'Orbital strike cancelled' };
+      return { team: 1 - beat.team, text: `${strike} cancelled` };
     case 'strike':
       return beat.team === me.team
-        ? { team: beat.team, text: 'Orbital strike! Go score' }
-        : { team: beat.team, text: 'Disintegrated' };
+        ? { team: beat.team, text: `${strike}! Go score` }
+        : { team: beat.team, text: bunker ? 'Burnt by the flash' : 'Disintegrated' };
     default:
       return { text: 'New match' };
   }

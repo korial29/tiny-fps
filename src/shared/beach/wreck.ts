@@ -1,7 +1,7 @@
 import type { Brush } from '../world';
-import { box, flip, ghost, line, note, under } from './boxes';
-import { GRATE, METAL, MID, ORANGE, STEEL, STONE, WOOD, ZED } from './constants';
-import { DECKS, EDGE, FRAME, HULL, LINES, SHIP, section } from './frame';
+import { box, flip, line, note, under } from './boxes';
+import { GRATE, METAL, MID, ORANGE, STEEL, WOOD } from './constants';
+import { DECKS, FRAME, HULL, LINES, SHIP, section } from './frame';
 
 // ---------------------------------------------------------------------------------------------
 // The wreck, on the line.
@@ -159,6 +159,5 @@ export const centre: Brush[] = [
   ...FRAMES.map(b => note(line, 'frame', b)),
   ...JAMS.map(b => note(line, 'jam', b)),
   note(line, 'raft', RAFT),
-  // Behind the first palms, from one headland to the other and through the nose.
-  ghost(box(EDGE.east, -10, EDGE.cape - 2, EDGE.east + 2, 40, ZED - EDGE.cape + 2, STONE)),
+  // Behind the first palms the forest is solid but for its paths and glade (beach/forest.ts).
 ];

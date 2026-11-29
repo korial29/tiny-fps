@@ -23,10 +23,13 @@ export type Intent = { keys: number; yaw: number; pitch: number };
 export interface Errand {
   def: StationDef;
   team: number;
-  ship: Rover;
-  home: Spawn;
+  /** None at Landfall's bunker, walked to (room/bunker.ts). */
+  ship?: Rover;
+  home?: Spawn;
   go?: 'press' | 'guard';
 }
+/** An errand to the orbital station: flown. */
+type Flight = Errand & { ship: Rover; home: Spawn };
 
 const { FORWARD, BACK, JUMP, CROUCH, SPRINT, USE } = KEY;
 
@@ -121,7 +124,7 @@ const spot = ({ post: [lo, hi] }: StationDef): [number, number] => [
  * straight out from the station on its side when near it, then straight down to under the cannon's
  * muzzle, clear of it all, then over the pad.
  */
-const plan = (r: Rover, { def, home, go, team }: Errand): [Vec3, boolean][] => {
+const plan = (r: Rover, { def, home, go, team }: Flight): [Vec3, boolean][] => {
   const [a, b] = approach(def, team);
   if (go) {
     return inside(def, r.x, r.y, r.z)
@@ -163,11 +166,14 @@ export class Sortie {
    * (and walks to `board` if set). `t` is its tick, for presses.
    */
   public think(id: number, p: PlayerState, e: Errand, t: number): Intent | undefined {
-    const { def, ship, go } = e;
+    const { def, ship, home, go } = e;
     const press = t & 1 ? USE : 0;
     this.board = undefined;
+    if (!ship || !home) {
+      return this.walkIn(p, def, go, press);
+    }
     if (p.mode === MODE.RIDE) {
-      return ship.driver === id ? this.fly(ship, e, press) : undefined;
+      return ship.driver === id ? this.fly(ship, { ...e, ship, home }, press) : undefined;
     }
     [this.stage, this.landed, this.route] = [0, 0, undefined];
     const [cx, , cz] = def.hull;
@@ -213,10 +219,26 @@ export class Sortie {
   }
 
   /**
+   * Landfall's bunker, on foot: to the console by the bot's own way finding (`board`), then press
+   * it or keep guard there; none once the errand is over (it plays as usual).
+   */
+  private walkIn(p: PlayerState, def: StationDef, go: Errand['go'], press: number) {
+    if (!go) {
+      return undefined;
+    }
+    const [px, pz] = spot(def);
+    if (reaches(def, p)) {
+      return { keys: go === 'press' ? press : 0, yaw: toward(p.x, p.z, px + 1, pz), pitch: 0 };
+    }
+    this.board = [px, def.post[0][1], pz];
+    return undefined;
+  }
+
+  /**
    * Up to the station and in, or home: out of the hangar by the mouth ahead, to over the pad and
    * down. Landed at the end, out.
    */
-  private fly(r: Rover, e: Errand, press: number): Intent {
+  private fly(r: Rover, e: Flight, press: number): Intent {
     if (e.go !== this.going || !this.route) {
       [this.going, this.stage, this.landed, this.route] = [e.go, 0, 0, plan(r, e)];
     }

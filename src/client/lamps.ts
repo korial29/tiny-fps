@@ -1,6 +1,8 @@
-// The orbital station's lamps, lit each frame: apart from its meshes (satellite.ts), which load
+// The orbital station's lamps (Landfall's bunker's: bunker/lamps.ts), lit each frame: apart from its meshes (satellite.ts), which load
 // with Tranquility's chunk.
+import { inside } from '../shared/station';
 import type { StationDef } from '../shared/station';
+import { bunkerLamps } from './bunker/lamps';
 import { LIGHT } from './lights';
 import type { Light } from './lights';
 import type { Vec3 } from './mesh';
@@ -12,12 +14,14 @@ const NEAR = 160;
  * The station's lamps as lights, while the eye is near it: three under the hangar's roof and one high in
  * the command room, cold white; red and pulsing while a strike counts down (`alarm`).
  */
-export const lamps = (
-  { hull: [cx, , cz], deck: Y }: StationDef,
-  eye: Vec3,
-  alarm: boolean,
-  t: number,
-): Light[] => {
+export const lamps = (def: StationDef, eye: Vec3, alarm: boolean, t: number): Light[] => {
+  const {
+    hull: [cx, , cz],
+    deck: Y,
+  } = def;
+  if (def.kind === 'bunker') {
+    return bunkerLamps(eye, inside(def, ...eye), alarm, t);
+  }
   if (Math.hypot(eye[0] - cx, eye[1] - Y, eye[2] - cz) > NEAR) {
     return [];
   }

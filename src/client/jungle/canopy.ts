@@ -1,5 +1,6 @@
 // Landfall's forest (docs/BEACH.md): the mass of it behind the line, one lumpy sheet, and what grows on it.
 import { hash, noise } from '../../shared/relief';
+import { collared, off } from '../bunker/clear';
 import { EARTH, LEAF } from '../foliage/layers';
 import { flowers } from '../foliage/flower';
 import { LEN, burn, sm, spot } from './constants';
@@ -11,10 +12,22 @@ export const rise = (d: number) =>
   // Low hills of ferns first (the user, 2026-11-27: no wall of green blocks), then the crowns.
   2.5 * sm(d / 6) + 3 * sm((d - 4) / 10) + 8 * sm((d - 8) / 14) + 0.14 * Math.max(d - 18, 0);
 /** How far behind the line the far canopy's rows of points are. */
-export const ROWS = [
+const SPARSE = [
   0, 0.4, 0.8, 1.2, 1.7, 2.3, 3, 3.7, 4.5, 5.5, 6.5, 7.7, 9, 10.2, 11.5, 12.8, 14.2, 15.6, 17, 18.5,
   20, 21.6, 23.2, 25, 27, 29, 31.5, 34, 37, 40, 44, 49, 57, 65, 76, 88, 104, 120,
 ];
+/**
+ * Every 1.5 m over the forest's paths and glade (shared/beach/forest.ts, the user, 2026-11-29),
+ * from 20 to 86 m behind the line, so that the mass lies down along them with banks a few metres
+ * wide; the rows of before elsewhere.
+ */
+export const ROWS = [
+  ...SPARSE.filter(d => d < 20),
+  ...Array.from({ length: 45 }, (_, i) => 20 + 1.5 * i),
+  ...SPARSE.filter(d => d > 86),
+];
+/** The rows ferns grow on up the slopes: those of before, so the denser rows add none. */
+const FERNY = new Set(SPARSE);
 /**
  * The mass of the forest behind the line, one lumpy sheet: it leaves the ground under the line,
  * is the undergrowth's back (some 3 m) within a few metres, the crowns of the trees further in,
@@ -26,6 +39,8 @@ export const canopy = (o: number[], tufts: number[], gy: Ground) => {
   const p = new Float64Array((n + 1) * m * 4);
   /** How burnt each point is: there the sheet is a bank of burnt earth, smooth, not leaves. */
   const burnt = new Float64Array((n + 1) * m);
+  /** How near each point is to the forest's paths and glade, 1 to 0: smooth there too. */
+  const walked = new Float64Array((n + 1) * m);
   for (let i = 0; i <= n; i++) {
     const s = (i / n) * LEN;
     const [bx, bz] = spot(s, 0);
@@ -42,8 +57,13 @@ export const canopy = (o: number[], tufts: number[], gy: Ground) => {
       const q = (i * m + j) * 4;
       p[q] = x + (hash(i, j, 61) - 0.5) * Math.min(d, 3) * (0.15 + 0.85 * sm((d - 40) / 20));
       p[q + 2] = z + (hash(i, j, 62) - 0.5) * Math.min(d, 3) * (0.15 + 0.85 * sm((d - 40) / 20));
-      // Where it burnt the mass is down on its own ground, not on the line's: ash, under the stumps' feet.
-      const b = sm(2.5 * burn(x, z));
+      // Where it burnt the mass is down on its own ground, not on the line's: ash, under the stumps'
+      // feet. On the forest's paths and glade too, under the sand's litter, banks either side.
+      const o = off(x, z);
+      const b = Math.max(sm(2.5 * burn(x, z)), 1 - sm((o - 1) / 4));
+      // Near them the mass is the crowns' height, no hill under it, smooth: not a cliff of facets.
+      const near = 1 - sm((o - 4) / 16);
+      walked[i * m + j] = near;
       burnt[i * m + j] = sm(3 * burn(x, z, 1.3));
       p[q + 1] =
         g +
@@ -51,14 +71,16 @@ export const canopy = (o: number[], tufts: number[], gy: Ground) => {
         0.4 +
         k *
           (1 - b) *
-          (rise(d) +
+          // Lower near the forest's paths and glade: undergrowth the palms stand over.
+          (rise(d) * (1 - 0.55 * near) +
             // Hills inland, over the trees' line from the sand.
-            40 * sm((d - 25) / 95) * (0.4 + 0.6 * noise(x / 70, z / 70, 5)) +
+            40 * sm((d - 25) / 95) * (0.4 + 0.6 * noise(x / 70, z / 70, 5)) * (1 - 0.85 * near) +
             // Lumps the size of a crown and a jitter a point, both fading on the far hills, whose points are far apart.
             (lump * Math.min(0.5 + 0.13 * d, 4) +
               (hash(i, j, 63) - 0.5) *
                 (1.4 + 0.05 * d) *
                 sm((d - 40) / 20) *
+                (1 - near) *
                 (1 - sm(4 * burn(x, z, 1.3)))) *
               sm(d / 1.5) *
               (1 - 0.8 * sm((d - 50) / 50)));
@@ -71,13 +93,25 @@ export const canopy = (o: number[], tufts: number[], gy: Ground) => {
       if (k > 0.3 && b < 0.9 && j && j < 8) {
         const r = (c: number) => hash(i, j, 65 + c);
         fern(tufts, p[q] + r(0) - 0.5, p[q + 1] - 0.05, p[q + 2] + r(1) - 0.5, i * 31 + j, 0, 5, 3);
-      } else if (k > 0.3 && b < 0.9 && d >= 9 && d < 35 && (d < 24 || (i + j) % 2 == 0)) {
-        // Up the slopes behind, smaller ones: a point each, a point in two past 24 m.
+      } else if (
+        k > 0.3 &&
+        b < 0.9 &&
+        ((d >= 9 && d < 35 && FERNY.has(d) && (d < 24 || (i + j) % 2 == 0)) ||
+          (near > 0.75 && hash(i, j, 66) < 0.6))
+      ) {
+        // Up the slopes behind, smaller ones: a point each, a point in two past 24 m; and on the
+        // banks of the forest's paths and glade, three points in five.
         const r = (c: number) => hash(i, j, 65 + c);
         fern(tufts, p[q] + r(0) - 0.5, p[q + 1] - 0.05, p[q + 2] + r(1) - 0.5, i * 31 + j, 0, 4, 3);
       }
-      // Red flowers among them, a clump at about one point in three.
-      if (k > 0.3 && b < 0.5 && j && d < 30 && hash(i, j, 69) < 0.4) {
+      // Red flowers among them, a clump at about one point in three, on the paths' banks too.
+      if (
+        k > 0.3 &&
+        b < 0.5 &&
+        j &&
+        ((d < 30 && FERNY.has(d)) || near > 0.75) &&
+        hash(i, j, 69) < 0.4
+      ) {
         flowers(
           tufts,
           p[q] + hash(i, j, 70) - 0.5,
@@ -114,13 +148,17 @@ export const canopy = (o: number[], tufts: number[], gy: Ground) => {
     }
   }
   for (const [a, b, c, nx, ny, nz] of tris) {
+    // None over the bunker's hatch and its collar (bunker/clear.ts).
+    if ([a, b, c].some(q => collared(p[q], p[q + 2]))) {
+      continue;
+    }
     const t = (p[a + 3] + p[b + 3] + p[c + 3]) / 3;
     // A layer a triangle: burnt earth where its points burnt, on the whole, else leaves.
     const ly = burnt[a / 4] + burnt[b / 4] + burnt[c / 4] > 1.5 ? EARTH : LEAF;
     for (const q of [a, b, c]) {
       // Smooth too on the wall a player sees close up (the user, 2026-11-27: no big polygons
       // among the ferns), its shade the point's own: the leaves' texture breaks it up instead.
-      const w = Math.max(burnt[q / 4], 1 - sm((ROWS[(q / 4) % m] - 50) / 30));
+      const w = Math.max(burnt[q / 4], walked[q / 4], 1 - sm((ROWS[(q / 4) % m] - 50) / 30));
       const s = mean.subarray((q / 4) * 3, (q / 4) * 3 + 3);
       const k = 1 / (Math.hypot(s[0], s[1], s[2]) || 1);
       const v = [nx + (s[0] * k - nx) * w, ny + (s[1] * k - ny) * w, nz + (s[2] * k - nz) * w];

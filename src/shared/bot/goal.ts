@@ -252,6 +252,8 @@ export class BotGoal extends BotCombat {
     if (
       p.mode !== MODE.RIDE &&
       this.why !== 'flag home' &&
+      // Not on an errand to the station: Landfall's bunker is down a forest path no car takes.
+      this.why !== 'station' &&
       this.foe < 0 &&
       this.valet.wants(p, s.car, goal, t, this.persona.ride, () => this.rnd())
     ) {

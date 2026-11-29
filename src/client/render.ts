@@ -276,7 +276,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       // elsewhere are behind a wall, and the GPU would still shade them (the globe's craters).
       const { station } = world.def;
       const sky =
-        station && rooms(station).some(([lo, hi]) => eye.every((c, i) => c > lo[i] && c < hi[i]))
+        station &&
+        station.kind !== 'bunker' &&
+        rooms(station).some(([lo, hi]) => eye.every((c, i) => c > lo[i] && c < hi[i]))
           ? cover(vp, [...mouths(station), ...vista(station)], w, h)
           : [0, 0, w, h];
       // The globe at half the frame's size, read by the sky and the crater fading into it on unit 2

@@ -16,6 +16,13 @@ type Vec3 = [number, number, number];
  * strike's lasers leave from.
  */
 export interface StationDef {
+  /**
+   * Absent: the satellite over the moon. 'bunker': Landfall's bunker (beach/bunker.ts), under the
+   * forest: no lasers and no hangar, a blinding flash kills the other team.
+   */
+  kind?: 'bunker';
+  /** The bunker's hatch, x0, z0, x1, z1: open, the sand drawn round it (client/shore.ts). */
+  hatch?: [number, number, number, number];
   post: [min: Vec3, max: Vec3];
   /** The height of the hangar's deck and of the command room's floor. */
   deck: number;

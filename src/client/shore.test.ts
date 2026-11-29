@@ -114,7 +114,8 @@ describe('the shore', () => {
     for (const def of [SLOPED, BEACH]) {
       const n = (shore(def).length + lagoon(def).length) / STRIDE;
       expect(Number.isInteger(n / 3)).toBe(true);
-      expect(n).toBeLessThan(60_000);
+      // Landfall's includes the sand drawn round the bunker's hatch (shore.ts, around()).
+      expect(n).toBeLessThan(70_000);
     }
     // Built once for a map.
     expect(shore(SLOPED)).toBe(shore(SLOPED));

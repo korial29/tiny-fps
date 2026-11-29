@@ -8,6 +8,7 @@ import type { Leg } from '../../test/routes';
 import { palette, MAX_TINTS } from '../client/render';
 import {
   BEACH,
+  BUNKER,
   CAMP,
   CELL,
   DECKS,
@@ -34,7 +35,9 @@ import {
   blockOf,
   section,
   walked,
+  walkedIn,
 } from './beach';
+import { FOREST_SOLID } from './beach/forest';
 import {
   EYE,
   FLAG_H,
@@ -108,7 +111,8 @@ const blue = (l: Leg[]) => l.map(q => mirror(q, ZED));
 /** Out by the legs to the centre line, then on by their mirror, backwards, into blue's half. */
 const across = (l: Leg[]) => [...l, ...blue(l.slice(0, -1).reverse())];
 const inArea = (p: PlayerState) =>
-  p.x < EDGE.east + 1e-3 &&
+  // Past the first palms only on the forest's paths and in its glade (beach/forest.ts).
+  (p.x < EDGE.east + 1e-3 || walkedIn(p.x, p.z)) &&
   // Out at sea a swimmer goes as far as the relief's bound, the ellipse nobody crosses.
   ((p.x - BEACH.relief!.bound[0]) / BEACH.relief!.bound[2]) ** 2 +
     ((p.z - BEACH.relief!.bound[1]) / BEACH.relief!.bound[3]) ** 2 <=
@@ -131,9 +135,9 @@ describe('LANDFALL', () => {
     expect(BEACH.fog![3]).toBeLessThan(0.003);
   });
 
-  it('has brushes with min below max, known textures and tints, under 1,300 of them, six in ten the ghosts of rocks, islets and trunks', () => {
+  it('has brushes with min below max, known textures and tints, under 1,400 of them, six in ten the ghosts of rocks, islets and trunks', () => {
     expect(brushes.length).toBeGreaterThan(300);
-    expect(brushes.length).toBeLessThan(1300);
+    expect(brushes.length).toBeLessThan(1400);
     expect(solid.length).toBeLessThan(480);
     expect(brushes.filter(b => b.ghost).length).toBeGreaterThan(0.55 * brushes.length);
     const tex: number[] = Object.values(TEX);
@@ -266,9 +270,9 @@ describe('LANDFALL, symmetry', () => {
 });
 
 describe('LANDFALL, the sand and the seabed', () => {
-  it('is a 4 m lattice round the beach, with no hole, bound by an ellipse the play area is inside', () => {
+  it("is a 4 m lattice round the beach, its hole the bunker's, bound by an ellipse the play area is inside", () => {
     expect(relief.cell).toBe(CELL);
-    expect(relief.hole).toEqual([0, 0, 0, 0]);
+    expect(relief.hole).toEqual([BUNKER.X0, MID - BUNKER.Z, BUNKER.X1, MID + BUNKER.Z]);
     expect(relief.pits).toHaveLength(0);
     const [cx, cz, a, b] = relief.bound;
     for (const x of [-15, EDGE.east]) {
@@ -329,7 +333,7 @@ describe('LANDFALL, the sand and the seabed', () => {
       src.match(/\*\*|Math\.(?!imul|sqrt|abs|min|max|floor|ceil|round|fround|PI)\w+/g) ?? [],
     ).toEqual([]);
     expect(at(61.5, 143.25)).toBe(at(61.5, 143.25));
-    expect(checksum(relief)).toBe(4016036397);
+    expect(checksum(relief)).toBe(3273632887);
   });
 
   it('is never steeper than 30 degrees, node to node', () => {
@@ -365,10 +369,16 @@ describe('LANDFALL, the sand and the seabed', () => {
     expect(at(108, MID)).toBeGreaterThan(at(108, MID + 28) + 1);
   });
 
-  it('is exactly level where the game needs it: the camp, the tip of the wing, the way in to the hold', () => {
+  it("is exactly level where the game needs it: the camp, the tip of the wing, the way in to the hold, the bunker's roof", () => {
+    // The bunker's hole has no ground: its brushes are the floor there.
+    const hole = (x: number, z: number) =>
+      x >= BUNKER.X0 && x <= BUNKER.X1 && Math.abs(z - MID) <= BUNKER.Z;
     for (const [x0, z0, x1, z1, y] of FLATS) {
       for (let x = x0 - 1.5; x <= x1 + 1.5; x += 0.5) {
         for (let z = z0 - 1.5; z <= z1 + 1.5; z += 0.5) {
+          if (hole(x, z)) {
+            continue;
+          }
           expect(ground(world, x, z), `${x}, ${z}`).toBe(Math.fround(y));
           expect(ground(world, x, ZED - z), `${x}, ${ZED - z}`).toBe(Math.fround(y));
         }
@@ -1464,12 +1474,12 @@ describe('LANDFALL, the edges', () => {
     }
   });
 
-  it('is closed by three walls nobody sees, 40 m high: behind the first palms and in each headland', () => {
-    const walls = brushes.filter(b => b.ghost && b.max[1] === 40);
-    expect(walls).toHaveLength(3);
-    expect(
-      walls.filter(b => b.min[0] === EDGE.east && b.min[2] <= 0 && b.max[2] >= ZED),
-    ).toHaveLength(1);
+  it('is closed by walls nobody sees, 40 m high: the forest behind the first palms and each headland', () => {
+    const walls = brushes.filter(b => b.ghost && b.max[1] === 40 && !FOREST_SOLID.includes(b));
+    expect(walls).toHaveLength(2);
+    // The forest's solid starts at the first palms and leaves only its paths and glade open.
+    expect(FOREST_SOLID.every(b => brushes.includes(b) && b.min[0] >= EDGE.east)).toBe(true);
+    expect(Math.min(...FOREST_SOLID.map(b => b.min[0]))).toBe(EDGE.east);
     expect(walls.filter(b => b.min[2] === ZED - EDGE.cape && b.min[0] < -40)).toHaveLength(1);
     expect(EDGE.east).toBeGreaterThan(Math.max(...TRUNKS.map(t => t[0] + t[2])) + 1);
     expect(EDGE.east).toBeLessThan(FRAME.east);

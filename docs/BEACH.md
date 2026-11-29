@@ -55,7 +55,8 @@ building.
 
 ## Edges
 
-- East: the forest. Palms and undergrowth, the first row's trunks solid, a ghost wall behind.
+- East: the forest. Palms and undergrowth, the first row's trunks solid, the forest's ghost solid
+  behind (`FOREST_SOLID`) but for the paths to the bunker (see below).
 - North and south: headlands of large rocks, Tranquility's forms (`rockOf`, `stone()`), in light
   granite, wet at the foot (see the longer beach below).
 - West: the sea, by its depth.
@@ -562,3 +563,42 @@ no collision, no rule.
   the hull 703,374 → 763,722, over the tail 422,094 → 485,787, among the islets at the water
   300,105 → 349,932; draws +1 to +4. Match-frame JavaScript unchanged (static
   geometry); the GPU's time was not read (headless timer queries do not resolve).
+
+## The bunker in the forest (the user, 2026-11-29)
+
+A forest zone past the first palms, with a hatch station of our own in its glade (an original
+design in the spirit of a TV mystery bunker; the logo on its screen is our own emblem).
+
+- **The zone** (`FOREST` in `beach/frame.ts`, `beach/forest.ts`): a glade 34 m by 36 m round the
+  centre line, x 138 to 172, and a path 5 m wide from the middle of each half, four legs from the
+  strand at x 88 (red's z 185 to 190, blue's its mirror). The rest of the forest is solid:
+  `FOREST_SOLID`, ghost boxes over the complement of the walked rectangles (`WALKED`,
+  `walkedIn()`), merged into strips; over the bunker they stand on its ceiling. The old ghost wall
+  at x 95 is gone. The relief's bound is longer to the east (`bound` in `beach/level.ts`); the
+  trunks are kept out of the paths' mouths.
+- **The bunker** (`beach/bunker.ts`): 40 m by 24 m under the glade, its roof the ground (a FLAT
+  at 6 m, the relief's `hole` over its footprint, where the brushes are the floor). An open
+  hatch 5 m by 4 m, a concrete stair of 16 steps down to a corridor at 2.8 m, the dormitory north
+  and the armoury south, five steps down to the computer room at 1.8 m. The console (`POST`) is the
+  mission's: `StationDef.kind = 'bunker'`.
+- **The mission**: the station's rules (`Station` in `station.ts`, READY, ARMED, STRUCK, COOL;
+  30 s, 15 s, 90 s). Pressing shows the DARMA PROJECT logo and the countdown on the terminal;
+  at 0 a blinding flash (`fx.blind(true)`, `FLASH` in `effects.ts`) kills the enemy, who respawns
+  after the hold ("BURNT BY THE FLASH").
+- **Bots** (`room/bunker.ts`, `bunkerErrands()`, from `SORTIE_AFTER`): one bot a team, the nearest
+  to the console, walks in (`walkIn()` in `sortie.ts`, no car: `ride()` refuses for the station).
+  It arms only while its team is not ahead, always cancels the enemy's countdown and guards its
+  own while it runs.
+- **Drawn** (`client/bunker/`): the hatch's collar and leaves (`hatch.ts`), the shaft's walls and
+  steps in flat colour (`shaft.ts`: Landfall's shader turned the sunlit textured brushes red), the
+  rooms' paint, tubes, bunks, lockers, racks and crates (`rooms.ts`), the desk, CRT, keyboard and
+  tape cabinets (`terminal.ts`), the 64 by 56 dot screen (`screen.ts`, `font.ts`), lamps
+  (`lamps.ts`). The palms, ferns and snags keep out of the paths and the glade (`clear.ts`).
+- **The forest denser** (`jungle/index.ts`, `jungle/canopy.ts`): palms in five rows along the
+  paths and the glade (OUTS, deduplicated within 2.2 m), ferns every 0.7 m on their edges with
+  flowers, the canopy sheet's rows every 1.5 m. Palms 506 → 984 instances, undergrowth 834k → 935k
+  vertices, canopy 73k → 131k vertices.
+- **Cost**: headed Chrome over CDP, GPU timer queries, median of 5 alternated rounds, ms a frame,
+  master → branch: camp 13.0 → 14.1, the path's mouth 14.1 → 15.4, on the path 13.1 → 16.7, the
+  glade 12.9 → 16.5. On the path and in the glade master's view is from inside the solid forest,
+  which draws less, so those two do not compare like for like.

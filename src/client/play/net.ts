@@ -165,7 +165,12 @@ export const createNet = (
         }
         const told = beats(st.match, s);
         for (const beat of told) {
-          const line = say(beat, st.you, id => st.names.get(id) ?? 'Someone');
+          const line = say(
+            beat,
+            st.you,
+            id => st.names.get(id) ?? 'Someone',
+            world.def.station?.kind == 'bunker',
+          );
           if (line) {
             hud.banner(line.text, line.team);
           }
@@ -192,6 +197,12 @@ export const createNet = (
           } else if (beat.kind == 'shock') {
             tracer.shock(beat.at);
             if (beat.who == st.you.id) {
+              fx.jolt();
+            }
+          } else if (beat.kind == 'strike' && world.def.station?.kind == 'bunker') {
+            // The bunker's flash: white for everyone, wherever he is; the other team dies in it.
+            fx.blind(true);
+            if (st.roster.find(q => q.id == st.you.id)?.team != beat.team) {
               fx.jolt();
             }
           } else if (beat.kind == 'strike') {

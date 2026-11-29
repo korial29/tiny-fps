@@ -3,7 +3,7 @@
 // a yellow line, fluorescent tubes, pipes under the corridor's ceiling; the dormitory's bunks in
 // coloured blankets and its lockers; the armoury's racks of rifles and its crates.
 import { BUNKER, CEIL, ZED } from '../../shared/beach';
-import { slab } from '../station/kit';
+import { rounded as slab } from './round';
 import type { Out } from '../station/kit';
 import { bar } from '../station/kit';
 

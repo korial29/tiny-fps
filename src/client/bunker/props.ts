@@ -1,6 +1,5 @@
 // The bunker's small things (the user, 2026-11-29: "much more detailed"), drawn only, in flat
-// colours over the rooms of bunker/rooms.ts: the numbers stencilled on the hatch's leaves, the
-// doorways' lintels and an open steel door, the stair's handrails, cable trays and conduits, an
+// colours over the rooms of bunker/rooms.ts, every box rounded (bunker/round.ts): the doorways' lintels and an open steel door, the stair's handrails, cable trays and conduits, an
 // extinguisher and an electrical panel in the corridor; footlockers, ladders, a table and chairs,
 // a bookshelf, a record player, posters and a rug in the dormitory; a workbench under a pegboard
 // of tools, shelves of ammunition cans and a cleaning table in the armoury; a kitchen corner, a
@@ -8,22 +7,14 @@
 // computer room. Nothing here collides: it stands clear of the ways a runner walks.
 import { BUNKER, CEIL, STEP, ZED } from '../../shared/beach';
 import type { Vec3 } from '../mesh';
-import { bar, slab } from '../station/kit';
+import { bar } from '../station/kit';
 import type { Out } from '../station/kit';
-import { GLYPH } from './font';
-import { obox } from './hatch';
+import { rounded } from './round';
 
 const MID = ZED / 2;
 
 /** A box between two corners in any order, on layer -1 unless told. */
-const sl = (o: Out, a: Vec3, b: Vec3, rgb: number[], layer = -1) =>
-  slab(
-    o,
-    [0, 1, 2].map(k => Math.min(a[k], b[k])) as Vec3,
-    [0, 1, 2].map(k => Math.max(a[k], b[k])) as Vec3,
-    rgb,
-    layer,
-  );
+const sl = (o: Out, a: Vec3, b: Vec3, rgb: number[], layer = -1) => rounded(o, a, b, rgb, layer);
 
 const STEEL = [0.32, 0.33, 0.33];
 const DARK = [0.06, 0.06, 0.07];
@@ -45,38 +36,6 @@ const SPINES = [RED, TEAL, YELLOW, GREEN, ORANGE, BROWN, CREAM, [0.2, 0.22, 0.45
 const hash = (i: number, j: number) => {
   const h = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
   return h - Math.floor(h);
-};
-
-/** The numbers, stencilled in white along each leaf of the hatch, read from outside. */
-const NUMBERS = '4 8 15 16 23 42';
-
-const numbers = (o: Out) => {
-  const { HATCH, W, ROOF } = BUNKER;
-  const OPEN = 0.35;
-  const [x0, x1] = HATCH;
-  const mid = (x0 + x1) / 2;
-  const y1 = ROOF + 0.14;
-  const dot = 0.045;
-  const wide = (6 * NUMBERS.length - 1) * dot;
-  for (const s of [-1, 1]) {
-    const hinge: Vec3 = [mid, y1 + 0.03, MID + s * W];
-    const up: Vec3 = [0, Math.cos(OPEN), s * Math.sin(OPEN)];
-    const n: Vec3 = [0, -Math.sin(OPEN), s * Math.cos(OPEN)];
-    // Seen from outside the north leaf's text runs toward +x, the south's toward -x.
-    const dir = s;
-    [...NUMBERS].forEach((c, k) => {
-      for (const [i, j] of GLYPH[c] ?? []) {
-        const along = -wide / 2 + (6 * k + i + 0.5) * dot;
-        const kk = 1.62 - (j + 0.5) * dot;
-        const at: Vec3 = [
-          mid + dir * along,
-          hinge[1] + up[1] * kk + n[1] * 0.083,
-          hinge[2] + up[2] * kk + n[2] * 0.083,
-        ];
-        obox(o, at, [[1, 0, 0], up, n], [dot * 0.45, dot * 0.45, 0.004], WHITE);
-      }
-    });
-  }
 };
 
 /** A chair at (x, z) on the floor y, its back toward `bx`, `bz` (one of them 0). */
@@ -627,7 +586,6 @@ const computer = (o: Out) => {
 };
 
 export const props = (o: Out) => {
-  numbers(o);
   corridor(o);
   dormitory(o);
   armoury(o);

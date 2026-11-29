@@ -5,7 +5,7 @@
 import { BUNKER, CEIL, ZED } from '../../shared/beach';
 import { knob } from '../../shared/station';
 import type { StationDef } from '../../shared/station';
-import { slab } from '../station/kit';
+import { rounded as slab } from './round';
 import type { Out } from '../station/kit';
 import { SCREEN } from './screen';
 

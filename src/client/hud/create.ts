@@ -5,11 +5,11 @@ import {
   RAIL_MAX,
   NADE_MAX,
   RIFLE_CLIP,
-  TEAM_COLOR,
   TEAM_NAME,
   VEHICLE,
 } from '../../shared/constants';
 import { SHIP } from '../../shared/ship';
+import { isNeutral, teamColor } from '../survival/look';
 import { FLAG } from '../../shared/types';
 import type { Choice } from '../../shared/types';
 import { LEVELS, mix } from '../audio';
@@ -30,7 +30,7 @@ import {
   warning,
 } from './format';
 import { MARKUP } from './markup';
-import { GLORY_ACT, HAIR_NAMES, HEAD_PX, MIXES, PAUSE } from './text';
+import { GLORY_ACT, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL } from './text';
 import type { Hud, Summary } from './types';
 
 /** The beats (radians a second) of the shoulder cannon's three tracking triangles: out of step. */
@@ -50,6 +50,14 @@ export const createHud = (
   recast?: () => void,
 ): Hud => {
   screen.insertAdjacentHTML('beforeend', MARKUP);
+  if (isNeutral()) {
+    // The title screen's game: survival in place of capture the flag.
+    const goal = screen.querySelector('blockquote')!;
+    goal.querySelector('abbr')!.textContent = 'SRV';
+    goal.querySelector('strong')!.textContent = 'Survival';
+    goal.querySelectorAll('span').forEach(s => s.remove());
+    goal.insertAdjacentHTML('beforeend', SURVIVAL_GOAL.map(l => `<span>${l}</span>`).join(''));
+  }
   const one = <T extends HTMLElement>(sel: string) => screen.querySelector<T>(sel)!;
   const [muted, menu] = ['h5', 'aside'].map(t => one(t));
   let lastVitals: Parameters<Hud['vitals']> | undefined;
@@ -254,7 +262,7 @@ export const createHud = (
   let tuned = 0;
   /** The summary the end screen's table was built from. */
   let built: Summary | undefined;
-  const tint = (el: HTMLElement, team: number) => (el.style.color = TEAM_COLOR[team]);
+  const tint = (el: HTMLElement, team: number) => (el.style.color = teamColor(team));
   [red, redFlag].forEach(el => tint(el, 0));
   [blue, blueFlag].forEach(el => tint(el, 1));
   return {
@@ -299,6 +307,14 @@ export const createHud = (
     mute: on => (muted.hidden = !on),
     match(m, who) {
       bar.toggleAttribute('hidden', false);
+      if (isNeutral()) {
+        // Survival: no team score and no flag, only the clock to hold out against.
+        set(red, 'HOLD OUT');
+        set(blue, '');
+        set(time, m.over ? 'END' : clock(m.clock));
+        [redFlag, blueFlag].forEach(el => set(el, ''));
+        return;
+      }
       set(red, `${TEAM_NAME[0].toUpperCase()} ${m.score[0]}`);
       set(blue, `${m.score[1]} ${TEAM_NAME[1].toUpperCase()}`);
       set(time, m.over ? 'END' : clock(m.clock));
@@ -324,7 +340,7 @@ export const createHud = (
         const el = pins[i];
         el.style.left = `${m.x * 100}%`;
         el.style.top = `${m.y * 100}%`;
-        el.style.color = m.team < 0 ? '#ffb347' : TEAM_COLOR[m.team];
+        el.style.color = m.team < 0 ? '#ffb347' : teamColor(m.team);
         const [arrow, text] = [el.children[0] as HTMLElement, el.children[1] as HTMLElement];
         // Over its target a mark points down at it; at the edge it points the way to turn.
         arrow.style.transform = m.arrow === undefined ? '' : `rotate(${m.arrow}rad)`;
@@ -506,7 +522,7 @@ export const createHud = (
       void banner.offsetWidth;
       banner.style.animation = '';
       set(banner, text);
-      banner.style.color = color ?? (team === undefined ? '#fff' : TEAM_COLOR[team]);
+      banner.style.color = color ?? (team === undefined ? '#fff' : teamColor(team));
       clearTimeout(timer);
       timer = setTimeout(() => (banner.hidden = true), BANNER_MS);
     },
@@ -651,7 +667,7 @@ export const createHud = (
         const [r, b] = sum.score;
         const win = r > b ? 0 : b > r ? 1 : -1;
         set(title, win < 0 ? 'DRAW' : `${TEAM_NAME[win].toUpperCase()} WINS`);
-        title.style.color = win < 0 ? '#fff' : TEAM_COLOR[win];
+        title.style.color = win < 0 ? '#fff' : teamColor(win);
         set(score, `${r} – ${b}`);
         // The most captures first, then frags, then returns.
         const rows = [...sum.players].sort(
@@ -665,7 +681,7 @@ export const createHud = (
         for (const p of rows) {
           const tr = table.insertRow();
           [p.name, p.caps, p.frags, p.returns].forEach(v => (tr.insertCell().textContent = `${v}`));
-          tr.style.color = TEAM_COLOR[p.team];
+          tr.style.color = teamColor(p.team);
         }
       }
       set(next, `Next match in ${left}`);

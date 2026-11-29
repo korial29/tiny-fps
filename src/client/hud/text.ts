@@ -67,6 +67,13 @@ export const swatch = (t: number[]) =>
   `rgb(${t.map(v => Math.round(255 * Math.min(1, v) ** (1 / 2.2))).join()})`;
 
 /** Capture the flag in a few lines, with the room's default rules. */
+/** The title screen's words on survival, in place of GOAL's. */
+export const SURVIVAL_GOAL = [
+  'Everyone on one team against waves of xenomorphs, stronger with each wave.',
+  'Hold out 5 minutes. The match is lost if everyone is down at once.',
+  'Shots burst their limbs, and their acid blood burns: kill them at range.',
+];
+
 export const GOAL = [
   'Two teams, two flags. Take the enemy flag from its base and run it home.',
   'A capture counts only while your own flag is at home.',

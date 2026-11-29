@@ -507,6 +507,8 @@ export interface Rules {
   bots?: number;
   /** The bots' skill, 0 (novice) to 7 (godlike) as in UT2004 (bot.ts's SKILL when absent). */
   botSkill?: number;
+  /** The game: capture the flag (the default) or survival against xenomorph waves (survival/). */
+  mode?: 'ctf' | 'survival';
 }
 
 /**

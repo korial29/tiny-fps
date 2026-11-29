@@ -13,6 +13,8 @@ export interface TinyFpsOptions {
    * room's roster says the map it plays, and the game follows it: the host picks it.
    */
   map?: string;
+  /** The game the room plays, 'ctf' (the default) or 'survival': the roster's word wins, as for the map. */
+  mode?: 'ctf' | 'survival';
   /** The character to play (BODY): the man (0, the default) or the woman (1). The look only. */
   body?: number;
   /**

@@ -8,6 +8,7 @@ import { craft } from '../craft';
 import { createDust } from '../dust';
 import type { Effects } from '../effects';
 import { base, flag, teamRgb } from '../flag';
+import { isNeutral } from '../survival/look';
 import type { CtfScene } from '../flag';
 import { drawDrops, fall } from '../drops';
 import type { Vec3 } from '../mesh';
@@ -205,7 +206,10 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           chests.set(p.id, [[c[0] + back[0], c[1] + back[1], c[2] + back[2]], q]);
         }
       }
-      ctf?.flags.forEach(f => flag(v, f, teamRgb(f.team), now, f.by && chests.get(f.by.id)));
+      // Survival has no flag: they stay home, unseen.
+      (isNeutral() ? [] : (ctf?.flags ?? [])).forEach(f =>
+        flag(v, f, teamRgb(f.team), now, f.by && chests.get(f.by.id)),
+      );
       tracer?.solids(v);
       // What glows casts nothing: it comes after the last thing that casts a shadow.
       F.beamAt = v.length;

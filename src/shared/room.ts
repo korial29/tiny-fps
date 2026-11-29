@@ -10,6 +10,8 @@ import { decodeInput, encodeSnapshot, parseText } from './protocol';
 import type { ClientText } from './protocol';
 import { drive, park, skid } from './rover';
 import { Station } from './station';
+import { ROLE } from './kit';
+import { SURVIVAL_TIME, humanRole, isSurvival } from './survival';
 import { NOBODY } from './types';
 import type { Conn, Every, PlayerState, Rover, Rules } from './types';
 import { build } from './world';
@@ -128,7 +130,7 @@ export class Room {
 
   /** Missing rules fall back to RULES. The map is the rules' one, unless a definition is given. */
   public constructor(rules: Partial<Rules> = {}, def?: WorldDef) {
-    this.rules = { ...RULES, ...rules };
+    this.rules = { ...RULES, ...(isSurvival(rules) ? { timeLimit: SURVIVAL_TIME } : {}), ...rules };
     this.mapName = mapKey(this.rules.map);
     this.world = build(def ?? mapOf(this.mapName));
     this.ctf = new Ctf(this.world, this.rules);
@@ -231,6 +233,9 @@ export class Room {
         // It changes at once, and the roster tells everyone; the class is the next step's.
         const { id, name, team, color } = p.info;
         const info = { id, name, team, color, ...chosen(msg) };
+        if (isSurvival(this.rules)) {
+          info.role = p.bot ? ROLE.XENO : humanRole(info.role);
+        }
         if (JSON.stringify(info) !== JSON.stringify(p.info)) {
           p.info = info;
           this.roster();

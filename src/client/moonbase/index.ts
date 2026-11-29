@@ -13,7 +13,7 @@ import { dais } from './dais';
 import { eagles } from './eagle';
 import { rams } from './ram';
 import { eagleBanners, ramBanners } from './banner';
-import { TEAM_TINT } from '../../shared/map';
+import { teamTint } from '../survival/look';
 import { dome, modules, tubes } from './shell';
 import { hall } from './hall';
 
@@ -61,7 +61,7 @@ const mirror = (red: number[], o: number[]) => {
  */
 export const furnishing = ({ teams }: WorldDef): number[] => {
   const o: number[] = [];
-  teams.forEach(({ base }, k) => dais(o, base, TEAM_TINT[k]));
+  teams.forEach(({ base }, k) => dais(o, base, teamTint(k)));
   const red: number[] = [];
   dressing(red);
   for (const v of red) {

@@ -143,6 +143,8 @@ export type ServerText =
       map?: string;
       host?: number;
       next?: string;
+      /** The game played (Rules.mode); absent, capture the flag. */
+      mode?: 'ctf' | 'survival';
     }
   | { t: 'full' }
   /**

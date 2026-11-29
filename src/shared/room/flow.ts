@@ -1,10 +1,11 @@
 import { INPUT_BURST, TACKLE_COOLDOWN, TEAM_COLOR } from '../constants';
 import { Bot } from '../bot';
-import { kitOf } from '../kit';
+import { ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
 import { shut } from '../doors';
 import { spawn } from '../physics';
 import type { ServerText } from '../protocol';
+import { HUMANS, NEUTRAL_COLOR, XENOS, humanRole, isSurvival } from '../survival';
 import type { Conn, PlayerState } from '../types';
 import { SPAWN_CLEAR, SPLAT_COOLDOWN, chosen, cleanName, unique } from './shared';
 import type { Player } from './shared';
@@ -80,9 +81,15 @@ export const flowing = {
     while (players.some(p => p.info.id === id) || this.freed.has(id)) {
       id++;
     }
-    // The smaller team, red when they are equal.
+    // The smaller team, red when they are equal. In survival the humans are one team, the
+    // xenomorph bots the other, and nobody wears a team colour.
+    const survival = isSurvival(this.rules);
     const reds = players.filter(p => p.info.team === 0).length;
-    const team = reds > players.length - reds ? 1 : 0;
+    const team = survival ? (bot ? XENOS : HUMANS) : reds > players.length - reds ? 1 : 0;
+    const choice = chosen(picked);
+    if (survival) {
+      choice.role = bot ? ROLE.XENO : humanRole(choice.role);
+    }
     const player: Player = {
       conn,
       info: {
@@ -93,15 +100,15 @@ export const flowing = {
           players.map(p => p.info.name),
         ),
         team,
-        color: TEAM_COLOR[team],
-        ...chosen(picked),
+        color: survival ? NEUTRAL_COLOR : TEAM_COLOR[team],
+        ...choice,
         ...(bot ? { bot } : {}),
       },
       state: this.place(
         id,
         team,
         players.map(p => p.state),
-        kitOf(chosen(picked).role, this.world.def),
+        kitOf(choice.role, this.world.def),
       ),
       since: this.joins++,
       bank: INPUT_BURST,
@@ -134,6 +141,7 @@ export const flowing = {
           map: this.mapName,
           host: this.host()?.info.id,
           next: this.next,
+          ...(isSurvival(this.rules) ? { mode: 'survival' as const } : {}),
         } satisfies ServerText),
       ),
     );

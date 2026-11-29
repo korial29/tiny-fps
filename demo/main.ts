@@ -11,7 +11,7 @@ const q = new URLSearchParams(location.search);
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const form = $<HTMLFormElement>('form');
 const fields = form.elements as unknown as Record<'name' | 'url' | 'skill', HTMLInputElement> &
-  Record<'map' | 'bots' | 'mode', RadioNodeList>;
+  Record<'map' | 'bots' | 'mode' | 'game', RadioNodeList>;
 const status = $('status');
 /** Shown while playing; the menu the rest of the time. */
 const playing = (on: boolean) => {
@@ -27,6 +27,7 @@ type Setup = {
   bots: string;
   skill: string;
   mode: string;
+  game: string;
   url: string;
 };
 const load = (): Partial<Setup> => {
@@ -46,6 +47,7 @@ const save = () => {
         bots: fields.bots.value,
         skill: fields.skill.value,
         mode: fields.mode.value,
+        game: fields.game.value,
         url: fields.url.value,
       } satisfies Setup),
     );
@@ -71,6 +73,11 @@ const FEEL = [
   'They are quick and accurate, and often dash out of the way of a shot.',
   'They react at once, aim true and dodge almost every shot.',
 ];
+/** The games the page offers (Rules.mode): the card under the pick says what each is. */
+const GAMES: Record<string, [string, string, string]> = {
+  ctf: ['CTF', 'Capture the flag', 'First to 3 captures, or the lead after 8 minutes'],
+  survival: ['SRV', 'Survival', 'Everyone together against xenomorph waves: hold out 5 minutes'],
+};
 const BOTS: Record<string, string> = {
   0: 'No bots: the teams are the people who join.',
   4: 'Bots fill each team up to 2 players and make way when people join.',
@@ -88,6 +95,12 @@ const sync = () => {
   // here do nothing.
   ($('maps') as HTMLFieldSetElement).disabled = server;
   ($('bots') as HTMLFieldSetElement).disabled = server;
+  // A server plays its own game (MODE) too.
+  ($('games') as HTMLFieldSetElement).disabled = server;
+  const [tag, title, hint] = GAMES[fields.game.value];
+  $('game-tag').textContent = tag;
+  $('game-name').textContent = title;
+  $('game-hint').textContent = hint;
   const none = fields.bots.value == '0';
   // The level waits with no bots, kept for when some come back.
   $('skill').classList.toggle('off', none);
@@ -106,8 +119,8 @@ const sync = () => {
     ? 'no bots'
     : `${level.toLowerCase()} bots ${fields.bots.value == '4' ? '2 v 2' : '4 v 4'}`;
   $('summary').textContent = server
-    ? `Capture the flag · on ${fields.url.value || 'a server'}`
-    : `${MAPS[fields.map.value].name} · capture the flag · ${bots}`;
+    ? `On ${fields.url.value || 'a server'}`
+    : `${MAPS[fields.map.value].name} · ${title.toLowerCase()} · ${bots}`;
 };
 
 const join = () => {
@@ -116,6 +129,7 @@ const join = () => {
   const url = fields.url.value;
   const map = fields.map.value;
   const bots = +fields.bots.value;
+  const mode = fields.game.value == 'survival' ? 'survival' : 'ctf';
   const botSkill = +fields.skill.value;
   playing(true);
   // A local room per map picked and per build of the page: a tab left open on another map, or on
@@ -126,14 +140,16 @@ const join = () => {
   game = tinyFps($('game'), {
     name,
     map,
+    mode,
     body: q.get('body') == '1' ? 1 : 0,
     // The character screen first, the map loading after its Start (the user, 2026-11-24); ?cast=0 skips it.
     cast: q.get('cast') != '0',
     ...(server
       ? { url }
       : {
-          socket: localSocket(`demo-${map}-${bots}-${botSkill}-${__BUILD__}`, {
+          socket: localSocket(`demo-${mode}-${map}-${bots}-${botSkill}-${__BUILD__}`, {
             map,
+            mode,
             bots,
             botSkill,
           }),
@@ -175,7 +191,7 @@ for (const card of document.querySelectorAll('.map')) {
   );
 }
 
-// ?name=…&mode=local|server&map=highline|tranquility|landfall&body=0|1&bots=0|4|8&skill=0…7&url=… joins
+// ?name=…&mode=local|server&game=ctf|survival&map=highline|tranquility|landfall&body=0|1&bots=0|4|8&skill=0…7&url=… joins
 // right away;
 // without it, the choices of the last visit.
 const was = load();
@@ -184,6 +200,7 @@ const pick = <T extends string>(v: string | null | undefined, ok: T[], or: T): T
 fields.name.value =
   q.get('name') ?? (was.name || `Player ${Math.floor(Math.random() * 900) + 100}`);
 fields.mode.value = pick(q.get('mode') ?? was.mode, ['local', 'server'], 'local');
+fields.game.value = pick(q.get('game') ?? was.game, ['ctf', 'survival'], 'ctf');
 fields.map.value = pick(q.get('map') ?? was.map, Object.keys(MAPS), 'highline');
 fields.url.value = q.get('url') ?? was.url ?? fields.url.value;
 fields.bots.value = pick(q.get('bots') ?? was.bots, ['0', '4', '8'], '0');

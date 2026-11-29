@@ -2,7 +2,8 @@
 // a cloth that waves), as triangles in the renderer's vertex format (mesh.ts). Pure functions of the
 // state and the clock, no state, no DOM, no GL. Everything is lit and casts a shadow, but the rings
 // and the pole tips (layer -2), which glow.
-import { FLAG_REACH, TEAM_COLOR } from '../shared/constants';
+import { FLAG_REACH } from '../shared/constants';
+import { teamColor } from './survival/look';
 import { FLAG } from '../shared/types';
 import type { FlagState, PlayerState } from '../shared/types';
 import { STRIDE, place, segment, solid } from './mesh';
@@ -38,9 +39,9 @@ export const GLOW = 2.2;
 const PAD = 0.04;
 const RING = 0.045;
 
-/** A team's colour as RGB in 0..1: TEAM_COLOR is always #rrggbb. */
+/** A team's colour as RGB in 0..1, white in survival: the colours are always #rrggbb. */
 export const teamRgb = (team: number): number[] => {
-  const n = parseInt(TEAM_COLOR[team].slice(1), 16);
+  const n = parseInt(teamColor(team).slice(1), 16);
   return [n >> 16, (n >> 8) & 255, n & 255].map(c => c / 255);
 };
 

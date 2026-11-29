@@ -1,0 +1,45 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { TEAM_COLOR } from '../../shared/constants';
+import { TEAM_TINT } from '../../shared/map';
+import { NEUTRAL_COLOR } from '../../shared/survival';
+import { TEX } from '../../shared/types';
+import type { WorldDef } from '../../shared/world';
+import { NEUTRAL_TINT, looked, setNeutral, teamColor, teamTint } from './look';
+
+const GREEN: [number, number, number] = [0.1, 0.8, 0.2];
+const box = { min: [0, 0, 0], max: [1, 1, 1], top: TEX.TILE, side: TEX.BRICK } as const;
+const DEF = {
+  brushes: [
+    { ...box, tint: [...TEAM_TINT[0]] },
+    { ...box, tint: GREEN },
+    { ...box },
+    { ...box, tint: [...TEAM_TINT[1]] },
+  ],
+  tints: [[...TEAM_TINT[1]], GREEN],
+  teams: [],
+  floor: -20,
+} as unknown as WorldDef;
+
+afterEach(() => setNeutral(false));
+
+describe('survival look', () => {
+  it('gives the map back untouched outside survival', () => {
+    expect(looked(DEF)).toBe(DEF);
+    expect([teamColor(0), teamColor(1)]).toEqual([TEAM_COLOR[0], TEAM_COLOR[1]]);
+    expect(teamTint(1)).toBe(TEAM_TINT[1]);
+  });
+
+  it('swaps only the team tints for the neutral one, on a copy kept for the next mount', () => {
+    setNeutral(true);
+    const out = looked(DEF);
+    expect(out).not.toBe(DEF);
+    expect(out.brushes.map(b => b.tint)).toEqual([NEUTRAL_TINT, GREEN, undefined, NEUTRAL_TINT]);
+    expect(out.tints).toEqual([NEUTRAL_TINT, GREEN]);
+    // The brush that wore no team tint is the same object, and the room's map is untouched.
+    expect(out.brushes[1]).toBe(DEF.brushes[1]);
+    expect(DEF.brushes[0].tint).toEqual(TEAM_TINT[0]);
+    expect(looked(DEF)).toBe(out);
+    expect([teamColor(0), teamColor(1)]).toEqual([NEUTRAL_COLOR, NEUTRAL_COLOR]);
+    expect(teamTint(0)).toBe(NEUTRAL_TINT);
+  });
+});

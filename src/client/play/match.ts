@@ -1,5 +1,6 @@
 import { EXEC, HP_MAX, LOCK_WIN } from '../../shared/constants';
 import { sabering } from '../../shared/gun';
+import { looked } from '../survival/look';
 import { basis, dot } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { mapOf } from '../../shared/maps';
@@ -96,7 +97,7 @@ export const play = (
   let started = cast;
   let played = false;
 
-  const world = build(mapOf(key));
+  const world = build(looked(mapOf(key)));
   let targeting: ReturnType<typeof createTargeting> | undefined;
   if (world.def.rovers?.length || world.def.ships?.length) {
     import('../targeting')

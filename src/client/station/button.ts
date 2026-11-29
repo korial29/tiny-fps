@@ -7,6 +7,7 @@ import type { StationDef } from '../../shared/station';
 import { box, face, lit } from '../brick';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
+import { SCREEN, createScreen } from '../bunker/screen';
 
 /** Beyond this from the eye the button and the beacons are not drawn, metres. */
 const FAR = 160;
@@ -54,8 +55,11 @@ export const cap = (o: Out, at: Vec3, h: number, rgb: number[]) => {
 };
 
 export interface Button {
-  /** The button and the beacons near `eye`, the station in `phase`, `t` s, `dt` s since the last. */
-  draw(o: Out, eye: Vec3, phase: number, t: number, dt: number): void;
+  /**
+   * The button and the beacons near `eye`, the station in `phase` with `left` seconds of it, `t`
+   * s, `dt` s since the last. Landfall's bunker has no beacons but its terminal's screen.
+   */
+  draw(o: Out, eye: Vec3, phase: number, t: number, dt: number, left?: number): void;
 }
 
 export const createButton = (def: StationDef): Button => {
@@ -67,8 +71,10 @@ export const createButton = (def: StationDef): Button => {
   } = def;
   /** How far down the cap is drawn, 0 up to 1 pressed. */
   let down = 0;
+  const screen = def.kind === 'bunker' ? createScreen(SCREEN.at, SCREEN.w, SCREEN.h) : undefined;
   return {
-    draw(o, eye, phase, t, dt) {
+    draw(o, eye, phase, t, dt, left = 0) {
+      screen?.draw(o, eye, phase, left, t);
       const to = phase === PHASE.READY ? 0 : 1;
       down += Math.max(-dt / CAP.MOVE, Math.min(dt / CAP.MOVE, to - down));
       if (Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]) > FAR) {
@@ -79,6 +85,9 @@ export const createButton = (def: StationDef): Button => {
         lit(o, 1.1 + 0.4 * Math.sin(t * 3), () => cap(o, foot, h, RED));
       } else {
         cap(o, foot, h, DIM);
+      }
+      if (screen) {
+        return;
       }
       // The beacons: two on each side wall, flashing while the strike counts down.
       const alarm = phase === PHASE.ARMED;

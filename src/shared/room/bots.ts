@@ -5,6 +5,7 @@ import type { ServerText } from '../protocol';
 import { gap2, homeOf } from '../rover';
 import { SHIP } from '../ship';
 import type { Errand } from '../sortie';
+import { bunkerErrands } from './bunker';
 import { RIDE } from '../valet';
 import { PHASE, STATION, inside } from '../station';
 import { isSurvival } from '../survival';
@@ -99,11 +100,14 @@ export const thinking = {
    * mission waits or the other team's strike counts down, the nearest to its team's ship of its bots
    * that are up and carry no flag, when that ship stands free on its pad; one in the station keeps
    * guard while its own team's strike counts down. A bot in its ship or in the station with no
-   * errand goes home.
+   * errand goes home. Landfall's bunker is walked to (room/bunker.ts).
    */
   errands(this: Room, players: Player[]): Map<number, Errand> {
-    const out = new Map<number, Errand>();
     const def = this.world.def.station;
+    if (def?.kind === 'bunker') {
+      return bunkerErrands(this, players, def);
+    }
+    const out = new Map<number, Errand>();
     const { phase, team: armed } = this.station;
     const cars = this.world.def.rovers?.length ?? 0;
     for (const team of def ? [0, 1] : []) {

@@ -54,8 +54,11 @@ export interface Effects {
   wound(): void;
   /** The own player was tackled: a hard jolt of the eye, the look and the roll, and the vignette. */
   jolt(): void;
-  /** The orbital station's lasers came down on the own player: the light that blinds him starts. */
-  blind(): void;
+  /**
+   * The orbital station's lasers came down on the own player: the light that blinds him starts.
+   * `flash`: the bunker's flash, white at once (FLASH).
+   */
+  blind(flash?: boolean): void;
   /** A grenade burst near the own player, `k` 0 to 1 as it is nearer: the view is shaken as hard as a tackle at 1. */
   quake(k: number): void;
   /** The own player tackled someone: a small punch of the look and the field of view. */
@@ -143,10 +146,11 @@ const PUNCH_FOV = 4;
  * RAY in beams.ts), stays white, and clears off the DISINTEGRATED screen.
  */
 export const BLIND = [1.2, 0.5, 1.8];
+/** The bunker's flash (the user, 2026-11-29): white at once, held, then a long clearing. */
+export const FLASH = [0.06, 1.2, 3];
 
 /** The strike's light `t` seconds after it came down: ever faster up to 1, held, then eased away. */
-export const glareAt = (t: number): number => {
-  const [up, hold, out] = BLIND;
+export const glareAt = (t: number, [up, hold, out] = BLIND): number => {
   if (t < 0) {
     return 0;
   }
@@ -199,6 +203,8 @@ export const createEffects = (): Effects => {
   let zap = 1;
   /** Seconds since the strike's lasers came down on the own player. */
   let blinded = Infinity;
+  /** How that light comes and goes: the lasers' (BLIND) or the bunker's flash (FLASH). */
+  let light = BLIND;
   /** The eye height as drawn; undefined until the first state, which it starts at. */
   let h: number | undefined;
   let last: PlayerState | undefined;
@@ -249,8 +255,9 @@ export const createEffects = (): Effects => {
       fx.hurt = 1;
     },
 
-    blind() {
+    blind(flash) {
       blinded = 0;
+      light = flash ? FLASH : BLIND;
     },
 
     quake(k) {
@@ -343,7 +350,7 @@ export const createEffects = (): Effects => {
       spring(r, dt);
       fx.hurt *= Math.exp(-dt * FADE);
       blinded += dt;
-      fx.glare = glareAt(blinded);
+      fx.glare = glareAt(blinded, light);
       thump *= Math.exp(-dt * 10);
       slam *= Math.exp(-dt * 9);
       fx.kick *= Math.exp(-dt * settle);

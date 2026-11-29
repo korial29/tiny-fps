@@ -18,6 +18,22 @@ export const FRAME = { sea: 0, shore: 30, trees: 90, east: 110, cape: -6, water:
 export const DEPTH = -1.4;
 /** Where nobody goes, x and z: the ghost wall behind the first palms, and the one in each headland's mass, 4 m into it (z = cape and ZED - cape). */
 export const EDGE = { east: FRAME.trees + 5, cape: FRAME.cape - 4 };
+/**
+ * The forest walked behind the first palms (the user, 2026-11-29): a glade round the centre line,
+ * x0 to x1 and z either side, the bunker's hatch in it (beach/bunker.ts), and red's path to it from
+ * the middle of its half, legs of `w` wide, each x0, z0, x1, z1 (blue's is its twin). The first
+ * leg opens on the strand under the first palms; the last comes into the glade.
+ */
+export const FOREST = {
+  glade: [138, 172, 18],
+  w: 5,
+  path: [
+    [88, 185, 122, 190],
+    [117, 160, 122, 190],
+    [117, 160, 150, 165],
+    [145, 140, 150, 165],
+  ],
+};
 
 /**
  * The wreck, a hull along x on the centre line, broken in three: each section's x0 and x1. The

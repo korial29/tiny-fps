@@ -13,3 +13,5 @@ export { edge, RISE, thick } from './beach/wing';
 export { AWNING, FIRES, FLAME, PROPS } from './beach/camp';
 export { isletOf, ISLETS, SPIRES } from './beach/islets';
 export { BEACH, CABIN, LAYOUT } from './beach/level';
+export { BUNKER, CEIL, POST, STEP } from './beach/bunker';
+export { WALKED, walkedIn } from './beach/forest';

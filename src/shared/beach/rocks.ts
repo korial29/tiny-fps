@@ -4,7 +4,7 @@ import { rockMid } from '../moon';
 import { hash, noise } from '../relief';
 import { under } from './boxes';
 import { MID, ZED, type V3 } from './constants';
-import { EDGE, FRAME } from './frame';
+import { EDGE, FOREST, FRAME } from './frame';
 import { walked } from './ground';
 
 /**
@@ -84,13 +84,17 @@ export const blockOf = (s: number, R: number, H: number) => {
 /**
  * Red's first row of palms, the trunks a runner can touch: each x, z and radius at the foot. The
  * map makes them solid and the scenery draws a palm on each; the forest behind is drawn only.
- * The first stands clear of the nose's flank.
+ * The first stands clear of the nose's flank; the forest's path opens between two of them.
  */
 export const TRUNKS = Array.from({ length: 28 }, (_, i) => [
   FRAME.trees + 3 * hash(i, 1, 7),
   MID + 9 + 4 * i + 2 * hash(i, 2, 7),
   0.22 + 0.1 * hash(i, 3, 7),
-]);
+]).filter(([, z, r]) => {
+  // None in the mouth of the path into the forest (FOREST): it opens between two of them.
+  const [, z0, , z1] = FOREST.path[0];
+  return z + r + 0.6 < z0 || z - r - 0.6 > z1;
+});
 
 /**
  * The boxes a headland rock collides with, inside what blockOf() draws: layers `tall` high, each cut

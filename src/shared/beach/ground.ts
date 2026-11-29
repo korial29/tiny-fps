@@ -15,12 +15,14 @@ export const CELL = 4;
 export const NODE = MID % CELL;
 /**
  * Where the ground is level, x0, z0, x1, z1 (z in red's half) and the height: the way in to the
- * hold's door through the bank, the sand under the tip of the wing, the camp. Level for 6 m round each, so that
+ * hold's door through the bank, the sand under the tip of the wing, the bunker's roof, the camp. Level for 6 m round each, so that
  * the lattice's triangles are, and back to the sand 6 m further; none within 12 m of the next.
  */
 export const FLATS = [
   [57, 132, 61, 138, HOLD.floor - 0.95],
   [56, 171, 66, 175, 1.3],
+  // The bunker's roof in the forest's glade, both sides of the centre line (beach/bunker.ts).
+  [148, MID, 188, MID + 12, 6],
   [44, 209, 76, 229, CAMP],
 ];
 /** The furrow the hull ploughed: how deep on its line, and how high the bank of sand thrown up on each side, 12 m off it. */

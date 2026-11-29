@@ -4,6 +4,7 @@
 // are not the map's (WorldDef.fires) and burn nobody.
 import { ground, hash, raise } from '../../shared/relief';
 import type { World, WorldDef } from '../../shared/world';
+import { cleared } from '../bunker/clear';
 import { CLEARING, broken } from './clearing';
 
 /** Stumps under this height burn at their break; the others at their foot. Metres. */
@@ -15,7 +16,7 @@ const LOW = 2.2;
  */
 export const blazes = (def: WorldDef): number[][] => {
   const w = def.relief && ({ relief: raise(def.relief) } as World);
-  return CLEARING.filter(([, , s]) => hash(s, 30, 89) < 0.6).map(([x, z, s]) => {
+  return CLEARING.filter(([x, z, s]) => hash(s, 30, 89) < 0.6 && !cleared(x, z)).map(([x, z, s]) => {
     const g = w ? ground(w, x, z) : 0;
     const y = g > -1e9 ? g : 0;
     const { tall, top } = broken(x, y, z, s);

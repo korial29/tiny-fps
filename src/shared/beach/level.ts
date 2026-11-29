@@ -2,6 +2,8 @@
 // scenery draws, the spawns and the WorldDef. Every piece that notes boxes into `mine` and `line`
 // is imported before LAYOUT reads them.
 import type { Brush, Spawn, WorldDef } from '../world';
+import { BUNKER, bunker } from './bunker';
+import { FOREST_SOLID } from './forest';
 import { box, both, flip, flipPoint, ghost, line, mine, on, type Piece } from './boxes';
 import {
   BOGIE,
@@ -29,6 +31,8 @@ import { BOUND, ISLES, SPIRE_PARTS, SPIRES, isletOf } from './islets';
 import { CRAGS, TRUNKS } from './rocks';
 import { wing } from './wing';
 import { BACK, centre, GAPS } from './wreck';
+
+const [BUNKER_BRUSHES, BUNKER_DEF] = bunker();
 
 const half: Brush[] = [
   ...wing(),
@@ -134,6 +138,8 @@ export const BEACH: WorldDef = {
     ...half,
     ...half.map(flip),
     ...centre,
+    ...BUNKER_BRUSHES,
+    ...FOREST_SOLID,
     // The two tall islets on the centre line, written once.
     ...SPIRE_PARTS.map(([x0, y0, z0, x1, y1, z1]) => ghost(box(x0, y0, z0, x1, y1, z1, STONE))),
   ],
@@ -187,8 +193,18 @@ export const BEACH: WorldDef = {
     FLAME[1],
   ]),
   // The sand and the bed, out to an ellipse round the beach that nobody reaches: the walls and
-  // the depth close it first. No hole: every brush stands on the ground.
-  relief: { hole: [0, 0, 0, 0], bound: BOUND, cell: CELL, origin: [0, NODE], at },
+  // the depth close it first. The hole is the bunker's footprint: its brushes are the floor there.
+  relief: {
+    hole: [BUNKER.X0, MID - BUNKER.Z, BUNKER.X1, MID + BUNKER.Z],
+    // Further inland than the islets' bound (BOUND): the forest's paths and glade are walked.
+    // Its west end the same, x -44; longer along z so that the beach's corners stay inside.
+    bound: [80.5, MID, 124.5, 200],
+    cell: CELL,
+    origin: [0, NODE],
+    at,
+  },
+  // The bunker in the forest (the user, 2026-11-29): its console is the station's mission.
+  station: BUNKER_DEF,
   // High over the sea, warm; a blue sky paling to the horizon and a light haze.
   sun: { dir: [-0.47, 0.83, 0.3], color: [3.2, 3, 2.6] },
   sky: [

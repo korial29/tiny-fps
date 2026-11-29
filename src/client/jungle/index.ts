@@ -3,13 +3,14 @@
 // TRUNKS stand where the map collides with them; everything else is drawn only, behind them: the
 // rocks past the headland's line and out in the sea, the trees and the undergrowth past EDGE.
 // Lit paint (layer -1) but the rocks: TEX.ROCK, which Landfall's shader paints as granite (granite.ts GRANITE).
-import { TRUNKS, ZED } from '../../shared/beach';
+import { BUNKER, TRUNKS, WALKED, ZED } from '../../shared/beach';
 import { ground, hash, raise } from '../../shared/relief';
 import type { World, WorldDef } from '../../shared/world';
 import { CLEARING } from '../burnt/clearing';
+import { cleared } from '../bunker/clear';
 import { flowers } from '../foliage/flower';
 import { canopy, rise } from './canopy';
-import { LEN, burn, edge, singe, sm, spot } from './constants';
+import { EDGE, LEN, burn, edge, singe, sm, spot } from './constants';
 import type { Ground } from './constants';
 import { fern } from './models';
 import { expand, planter } from '../palms/build';
@@ -26,7 +27,8 @@ export const parts = (def: WorldDef) => {
   /** Where a foot stands: on the relief, or on the slab's top where there is none. */
   const gy: Ground = (x, z) => {
     const g = w ? ground(w, x, z) : 0;
-    return g > -1e9 ? g : 0;
+    // In the hole, the bunker's roof (shared/beach/bunker.ts), level with the ground round it.
+    return g > -1e9 ? g : def.station?.kind === 'bunker' ? BUNKER.ROOF : 0;
   };
   const rocks = cape(gy, 0, gy).concat(mirror(cape((x, z) => gy(x, ZED - z), 1, gy)));
   // The islets behind the tail, red's and their mirror (the user, 2026-11-28).
@@ -60,13 +62,16 @@ export const parts = (def: WorldDef) => {
       const s = (i + h(1)) * step;
       const far = d + 3 * h(2);
       const [x, z, k] = spot(s, far);
-      if (h(3) > 0.85 * k) {
+      // None on the forest's paths and glade (bunker/clear.ts): palms line them instead, below.
+      if (h(3) > 0.85 * k || cleared(x, z, 1.5)) {
         continue;
       }
       // Where the fire went through, what is left of it.
       const b = burn(x, z);
       if (b > 0.3) {
-        snag(snags, gy, x, z, 1000 + row * 1000 + i);
+        if (!cleared(x, z)) {
+          snag(snags, gy, x, z, 1000 + row * 1000 + i);
+        }
         continue;
       }
       // Deep in the mass a tree stands in it: its crown comes out, its trunk is not seen.
@@ -80,7 +85,14 @@ export const parts = (def: WorldDef) => {
       // In the first rows, a young palm half a step on, under the crowns: the forest's middle storey, so the trunks
       // do not stand bare from the ground to the fronds (the user, 2026-11-27: denser).
       const [yx, yz, yk] = spot(s + step / 2, far + 1.5 * (h(8) - 0.5));
-      if (row && row < 4 && h(9) < 0.75 && yk > 0.3 && burn(yx, yz) < 0.3) {
+      if (
+        row &&
+        row < 4 &&
+        h(9) < 0.75 &&
+        yk > 0.3 &&
+        burn(yx, yz) < 0.3 &&
+        !cleared(yx, yz, 1.5)
+      ) {
         const ys = 0.35 + 0.25 * h(10);
         const yl = 0.4 + 0.8 * h(11);
         plant(
@@ -98,9 +110,74 @@ export const parts = (def: WorldDef) => {
     }
   });
 
+  // The forest along its paths and round its glade (the user, 2026-11-29: five times the trees):
+  // rows of palms OUTS metres out from their edges, one every 3 to 4.5 m along each, none on
+  // another leg nor within GAP of another. The two nearer rows are the rows' fine palms (level 1),
+  // the deeper the back's cheaper ones (level 0): they stand in the mass, their crowns over it.
+  const OUTS = [1.8, 4, 6.5, 9.5, 13];
+  const GAP = 2.2;
+  const taken = new Map<number, [number, number][]>();
+  const cell = (x: number, z: number) => Math.floor(x / GAP) * 4096 + Math.floor(z / GAP);
+  const free = (x: number, z: number) => {
+    for (let a = -1; a <= 1; a++) {
+      for (let b = -1; b <= 1; b++) {
+        for (const [u, v] of taken.get(cell(x + a * GAP, z + b * GAP)) ?? []) {
+          if (Math.hypot(u - x, v - z) < GAP) {
+            return false;
+          }
+        }
+      }
+    }
+    return true;
+  };
+  WALKED.forEach(([x0, z0, x1, z1], n) => {
+    const sides: [number, number, number, number][] = [
+      [x0, z0, x1, z0],
+      [x0, z1, x1, z1],
+      [x0, z0, x0, z1],
+      [x1, z0, x1, z1],
+    ];
+    sides.forEach(([ax, az, bx, bz], e) => {
+      const len = Math.hypot(bx - ax, bz - az);
+      const [ox, oz] = [ax === bx ? (e === 2 ? -1 : 1) : 0, az === bz ? (e === 0 ? -1 : 1) : 0];
+      OUTS.forEach((o, row) => {
+        for (let t = 0.5 + 1.5 * row; t < len + o;) {
+          const h = (k: number) => hash(n * 31 + e * 7 + row, Math.round(t * 10), 90 + k);
+          const out = o + 1.2 * (h(1) - 0.5);
+          // Past the side's ends too, round the corners, by as far as the row is out.
+          const u = t - o / 2;
+          const [x, z] = [
+            ax + ((bx - ax) * u) / len + ox * out,
+            az + ((bz - az) * u) / len + oz * out,
+          ];
+          t += 3 + 1.5 * h(2);
+          if (x < EDGE + 2 || cleared(x, z, 1.2) || burn(x, z) > 0.3 || !free(x, z)) {
+            continue;
+          }
+          const k = cell(x, z);
+          taken.set(k, [...(taken.get(k) ?? []), [x, z]]);
+          const lean = (0.8 + 1.8 * h(3)) * (row < 2 ? 1 : 0.5);
+          plant(
+            x,
+            gy(x, z),
+            z,
+            row < 2 ? 0.26 : 0.3,
+            70000 + n * 5000 + e * 1000 + row * 200 + Math.round(t),
+            row < 2 ? 1 : 0,
+            ox * lean + h(4) - 0.5,
+            oz * lean + h(5) - 0.5,
+            row < 2 ? 1 : 0.9 + 0.3 * h(6),
+          );
+        }
+      });
+    });
+  });
+
   // More of them in the clearing the nose made, on each side of it.
   for (const [x, z, s] of CLEARING) {
-    snag(snags, gy, x, z, s);
+    if (!cleared(x, z)) {
+      snag(snags, gy, x, z, s);
+    }
   }
 
   // Before the line, among the first trunks: ferns, then the broad leaves and the bushes the wall of leaves stands behind.
@@ -109,7 +186,7 @@ export const parts = (def: WorldDef) => {
   for (let i = 0; i < 2 * LEN; i++) {
     const h = (k: number) => hash(i, k, 86);
     const [x, z, k] = spot((i + h(1)) / 2, -0.5 - 3 * h(2) * h(2));
-    if (h(3) < k && burn(x, z) < 0.3) {
+    if (h(3) < k && burn(x, z) < 0.3 && !cleared(x, z, 0.5)) {
       fern(brush, x, gy(x, z), z, i, 0, 7, 4);
       // And flowers by one in three.
       if (h(4) < 0.33) {
@@ -120,7 +197,7 @@ export const parts = (def: WorldDef) => {
   for (let i = 0; i * 1.6 < LEN; i++) {
     const h = (k: number) => hash(i, k, 87);
     const [x, z, k] = spot((i + h(1)) * 1.6, 0.8 - 2.3 * h(2));
-    if (h(3) > k || burn(x, z) > 0.3) {
+    if (h(3) > k || burn(x, z) > 0.3 || cleared(x, z, 0.5)) {
       continue;
     }
     // Banana leaves or a fern: no round bush (the user, 2026-11-27: they read as rocks).
@@ -135,6 +212,36 @@ export const parts = (def: WorldDef) => {
       h(5) < 0.6 ? 8 : 6,
     );
   }
+
+  // Ferns at the foot of the banks along the paths and round the glade, one every 0.7 m, and a
+  // clump of red flowers by one in three (the user, 2026-11-29): undergrowth, drawn near the eye
+  // only (Decor.grass).
+  WALKED.forEach(([x0, z0, x1, z1], n) => {
+    for (const [ax, az, bx, bz, ox, oz] of [
+      [x0, z0, x1, z0, 0, -1],
+      [x0, z1, x1, z1, 0, 1],
+      [x0, z0, x0, z1, -1, 0],
+      [x1, z0, x1, z1, 1, 0],
+    ]) {
+      const len = Math.hypot(bx - ax, bz - az);
+      for (let k = 0; k * 0.7 < len; k++) {
+        const h = (c: number) => hash(n * 4 + ox * 2 + oz + 9, k, 120 + c);
+        const out = 0.3 + 1.9 * h(1) * h(1);
+        const t = (k + h(2)) * 0.7;
+        const [x, z] = [
+          ax + ((bx - ax) * t) / len + ox * out,
+          az + ((bz - az) * t) / len + oz * out,
+        ];
+        if (x < EDGE || cleared(x, z, 0.25)) {
+          continue;
+        }
+        fern(brush, x, gy(x, z), z, 20000 + n * 3000 + k, 0, 7, 4);
+        if (h(3) < 0.33) {
+          flowers(brush, x + 0.4 * ox, gy(x, z), z + 0.4 * oz, 30000 + n * 3000 + k);
+        }
+      }
+    }
+  });
 
   const far: number[] = [];
   canopy(far, brush, gy);

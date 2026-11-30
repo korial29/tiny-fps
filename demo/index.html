@@ -79,12 +79,82 @@
         border: 0;
         min-width: 0;
       }
-      /* Wide: the maps on the left, the settings and Play beside them. Narrow: one column. */
+      /* The map step: the mode picked, then the maps. The settings step: the settings and Play alone. */
       form {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 340px;
+        grid-template-columns: minmax(0, 1fr);
         gap: 24px;
         align-items: start;
+      }
+      form[data-step='1'] .panel,
+      form[data-step='1'] .map-sub,
+      form[data-step='1'] #chosen-map,
+      form[data-step='2'] #maps {
+        display: none;
+      }
+      /* The settings step: the mode and the map picked on the left as a reminder, the settings beside. */
+      form[data-step='2'] {
+        grid-template-columns: minmax(0, 1fr) 400px;
+      }
+      form[data-step='2'] > * {
+        grid-column: 1;
+      }
+      form[data-step='2'] > .panel {
+        grid-column: 2;
+        grid-row: 1 / span 4;
+        width: 100%;
+      }
+      @media (max-width: 900px) {
+        form[data-step='2'] {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        form[data-step='2'] > .panel {
+          grid-column: 1;
+          grid-row: auto;
+        }
+      }
+      /* Each block's name on the map step, as plain as the step's title (the user, 2026-11-30). */
+      .sub,
+      legend.sub {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 12px;
+        font-size: 22px;
+        font-weight: 900;
+        letter-spacing: 0.02em;
+        text-transform: none;
+        color: var(--fg);
+      }
+      h3.sub {
+        margin-bottom: -12px;
+      }
+      .sub::before {
+        content: '';
+        width: 6px;
+        height: 24px;
+        border-radius: 3px;
+        background: var(--accent);
+      }
+      .next {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 20px;
+      }
+      #next {
+        width: auto;
+        min-height: 48px;
+        padding: 8px 28px;
+        border: 0;
+        border-radius: 12px;
+        background: linear-gradient(#ff9a4a, var(--accent));
+        color: #fff;
+        font-size: 17px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      #next:hover {
+        filter: brightness(1.08);
       }
       /* The maps: a card each, its picture, its name and a line of lore; the checked one lit. */
       .maps {
@@ -196,10 +266,10 @@
       fieldset:disabled .seg * {
         cursor: not-allowed;
       }
-      /* The settings: one card, Play at its foot, kept in view while the maps scroll. */
+      /* The settings: one card, Play at its foot, alone on its step. */
       .panel {
-        position: sticky;
-        top: 16px;
+        justify-self: center;
+        width: min(100%, 480px);
         display: grid;
         gap: 20px;
         padding: 20px;
@@ -207,15 +277,26 @@
         border-radius: 16px;
         background: var(--card);
       }
+      /* What to do on this step, in big letters under the steps (the user, 2026-11-30: the small grey steps alone were missed). */
+      h2.step-title {
+        margin: 18px 0 0;
+        font:
+          900 clamp(26px, 4.5vw, 40px) / 1.1 system-ui,
+          sans-serif;
+        letter-spacing: 0.01em;
+        text-transform: none;
+        color: var(--fg);
+        text-shadow: 0 0 28px #f7782a66;
+      }
       /* The steps under the title: the mode first, then the map; the current one lit. */
       .steps {
         display: flex;
-        gap: 8px;
-        margin: 14px 0 0;
+        gap: 10px;
+        margin: 18px 0 0;
         padding: 0;
         list-style: none;
         counter-reset: step;
-        font-size: 13px;
+        font-size: 16px;
         font-weight: 700;
         color: var(--muted);
       }
@@ -237,11 +318,11 @@
         order: -1;
         display: grid;
         place-items: center;
-        width: 22px;
-        height: 22px;
+        width: 28px;
+        height: 28px;
         border: 1px solid var(--line);
         border-radius: 50%;
-        font-size: 12px;
+        font-size: 14px;
       }
       .steps button {
         width: auto;
@@ -263,6 +344,12 @@
       }
       .steps li.on {
         color: var(--fg);
+      }
+      /* A step still ahead is not a link. */
+      .steps li.on ~ li button {
+        cursor: default;
+        text-decoration: none;
+        color: inherit;
       }
       .steps li.on::after {
         border-color: var(--accent);
@@ -415,7 +502,8 @@
         border-radius: 16px;
         background: var(--card);
       }
-      .chosen canvas {
+      .chosen canvas,
+      .chosen img {
         display: block;
         width: 192px;
         aspect-ratio: 16 / 9;
@@ -455,11 +543,13 @@
         font-weight: 700;
         color: var(--hot);
       }
-      #game-rules {
+      #game-rules,
+      #map-lore {
         font-size: 13px;
         color: var(--muted);
       }
-      #back {
+      #back,
+      #back-map {
         width: auto;
         min-height: 38px;
         padding: 4px 16px;
@@ -467,17 +557,20 @@
         font-weight: 700;
         cursor: pointer;
       }
-      #back:hover {
+      #back:hover,
+      #back-map:hover {
         border-color: var(--accent);
       }
       @media (max-width: 640px) {
         .chosen {
           grid-template-columns: 112px minmax(0, 1fr);
         }
-        .chosen canvas {
+        .chosen canvas,
+        .chosen img {
           width: 112px;
         }
-        #game-rules {
+        #game-rules,
+        #map-lore {
           display: none;
         }
         #back {
@@ -670,14 +763,6 @@
         background: #0008;
         border-color: #fff4;
       }
-      @media (max-width: 900px) {
-        form {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        .panel {
-          position: static;
-        }
-      }
       @media (max-width: 640px) {
         main {
           padding-top: 24px;
@@ -724,11 +809,14 @@
         <p>A tiny multiplayer parkour shooter in the browser.</p>
         <ol class="steps" aria-label="Steps">
           <li id="step-mode"><button type="button" id="crumb-mode">Game mode</button></li>
-          <li id="step-map">Map and settings</li>
+          <li id="step-map"><button type="button" id="crumb-map">Map</button></li>
+          <li id="step-setup">Game settings</li>
         </ol>
+        <h2 id="step-title" class="step-title">Select your game mode!</h2>
       </header>
       <section id="modes" aria-label="Choose a game mode"></section>
       <form id="form" hidden>
+        <h3 class="sub">Game mode</h3>
         <div class="chosen" aria-label="Chosen game mode">
           <canvas id="game-art" width="160" height="90"></canvas>
           <div>
@@ -741,13 +829,13 @@
           <button type="button" id="back">← Change mode</button>
         </div>
         <fieldset id="maps">
-          <legend>Map</legend>
+          <legend class="sub">Map selection</legend>
           <div class="maps">
             <label class="map">
               <input type="radio" name="map" value="highline" checked />
               <img
                 src="./maps/highline.jpg"
-                alt="The red base on Highline's tower roof, its flag and three runners, the city in the haze"
+                alt="The red base on Highline's tower roof, its flag, racks and runners, the city in the haze"
               />
               <i>✓</i>
               <div>
@@ -760,7 +848,7 @@
               <input type="radio" name="map" value="tranquility" />
               <img
                 src="./maps/tranquility.jpg"
-                alt="A combat ship on its pad by the dome of Tranquility, the far base across the crater under a starry black sky"
+                alt="Two combat ships on their pad at Tranquility, the dome and the base across the crater under a starry black sky"
               />
               <i>✓</i>
               <div>
@@ -773,7 +861,7 @@
               <input type="radio" name="map" value="landfall" />
               <img
                 src="./maps/landfall.jpg"
-                alt="The red base on the beach of Landfall, the smoking wreck behind it, a turquoise lagoon and palms along the sand"
+                alt="The red base on the beach of Landfall between its awnings, the wreck behind it, a turquoise lagoon and palms along the sand"
               />
               <i>✓</i>
               <div>
@@ -783,7 +871,20 @@
               </div>
             </label>
           </div>
+          <div class="next">
+            <button type="button" id="next">Next: game settings →</button>
+          </div>
         </fieldset>
+        <h3 class="sub map-sub">Map</h3>
+        <div class="chosen" id="chosen-map" aria-label="Chosen map">
+          <img id="map-art" alt="" />
+          <div>
+            <small>Map <b id="map-tag"></b></small>
+            <strong id="map-name"></strong>
+            <span id="map-lore"></span>
+          </div>
+          <button type="button" id="back-map">← Change map</button>
+        </div>
         <section class="panel" aria-label="Game settings">
           <fieldset id="games" hidden>
             <legend>Game</legend>

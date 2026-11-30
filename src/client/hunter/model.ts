@@ -1027,7 +1027,7 @@ export function hunter(lod: 0 | 1 | 2) {
       const spine = 1 - Math.abs(across);
       const radius =
         (side ? 0.217 : index === 0 ? 0.205 : 0.196) +
-        (side ? 0.047 : 0.042) * (1 - (1 - down) ** 3) +
+        (side ? 0.02 : 0.03) * (1 - (1 - down) ** 3) +
         0.015 * spine +
         lift;
       const x = across * width;
@@ -1064,7 +1064,9 @@ export function hunter(lod: 0 | 1 | 2) {
   // A ring of folded black strips sits under the tassets, flaring over the thigh net.
   const strips = 16;
   /** How far the front strips' ends stand out over the thighs, metres. */
-  const OVER_THIGH = 0.11;
+  const OVER_THIGH = 0.085;
+  /** How far the strips' ends flare out from the belt, to the sides and to the front and back, metres. */
+  const FLARE = [0.02, 0.022];
   for (let i = 0; i < strips; i++) {
     // Each a part of its own: it hangs from the belt on a hinge (stripSwing()).
     part(STRIP + i);
@@ -1078,9 +1080,9 @@ export function hunter(lod: 0 | 1 | 2) {
         // through the front strips from halfway down (the user, 2026-11-25).
         const over = OVER_THIGH * flare * hip * Math.max(0, Math.cos(angle)) ** 0.5;
         return [
-          (0.193 + 0.055 * flare + 0.027 * hip + fold + 0.6 * over) * Math.sin(angle),
+          (0.193 + FLARE[0] * flare + 0.027 * hip + fold + 0.6 * over) * Math.sin(angle),
           0.987 - v * (0.26 + 0.016 * (i % 2) + 0.023 * Math.sin(Math.PI * u)),
-          -(0.166 + 0.041 * flare + 0.058 * hip + fold + over) * Math.cos(angle),
+          -(0.166 + FLARE[1] * flare + 0.058 * hip + fold + over) * Math.cos(angle),
         ];
       },
       lod ? 4 : 2,

@@ -87,6 +87,11 @@ default habit of finishing a change with checks and a PR.
 
 1. Make the change. When it is visible, take a screenshot of the result and
    show it. Then stop and ask the user whether the result is OK.
+   Showing it means opening it for the user, not printing a path: links are
+   not clickable in every terminal. Open the preview in Claude Code's side
+   panel (the preview or browser pane) when the session has one. Otherwise
+   open the picture with the system viewer (`xdg-open`, `open` on macOS).
+   Put before and after in one picture.
 2. Do not chain into tests, lint or PR creation after a change. Tests and lint
    are optional: run them only when the user asks or when you need them to
    understand a problem.

@@ -182,13 +182,16 @@ export const scenery = (world: World, d = BARE): number[] =>
           ...plumes(world.def, d.blazes),
           ...lagoon(world.def),
         ]
-      : [
-          ...level(city(world)),
-          ...street(world.def),
-          ...trees(world.def),
-          ...vision(world.def),
-          ...zones(world.def),
-        ];
+      : world.def.scenery === 'seraph'
+        ? // Seraphfall's grey box (docs/SERAPH.md): its brushes in the sky, nothing under or around.
+          [...level(world), ...vision(world.def), ...zones(world.def)]
+        : [
+            ...level(city(world)),
+            ...street(world.def),
+            ...trees(world.def),
+            ...vision(world.def),
+            ...zones(world.def),
+          ];
 
 /** The height the fog layer is anchored at: the lowest top of the world, so that at a roof the layer is a few percent of the haze at most. */
 export const fogRef = ({ brushes }: WorldDef) => Math.min(...brushes.map(b => b.max[1]));

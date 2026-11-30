@@ -43,4 +43,17 @@ export const WING = { root: 112, tip: 192, edge: 198, flag: [40, 184] };
 export const REACH = { jump: 4.2, far: 8, dash: 11, run: 17, grab: 2.2, hurt: 9, slot: 1.2 };
 
 /** Two faces a runner kicks between, climbing: how far apart they stand (the Quill, the ribs). */
-export const KICK = { quill: 3.5, ribs: 6 };
+export const KICK = { quill: 3.5, ribs: 5 };
+
+/**
+ * The three routes leave the perch by its front edge in three lanes across x, red's: the Chains'
+ * stair nearest the tail, the Ribs' bone on the chest's line, the Halo's feathers nearest the head.
+ * Each is [x0, x1].
+ */
+export const LANE = { chains: [26, 30], ribs: [36, 44], halo: [52, 58] };
+
+/** The perch, red's: [x0, x1] and [z0, z1]; its top is LEVEL.perch. */
+export const PERCH = { x: [22, 62], z: [176, 192] };
+
+/** The torso between the wings: the back's slab (the Halo's floor) and the sternum (the Ribs'), half-widths along z. */
+export const TORSO = { back: [28, 60], half: 11, sternum: [34, 48], breast: 4 };

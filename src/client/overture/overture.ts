@@ -26,11 +26,10 @@ export const createOverture = (theme = anthem): Overture | undefined => {
   } catch {
     return;
   }
-  const level = () => MUSIC * gain(LEVELS[6]);
+  const level = MUSIC * gain(LEVELS[6]);
   const out = ctx.createGain();
-  out.gain.value = savedMute() ? 0 : level();
+  out.gain.value = savedMute() ? 0 : level;
   out.connect(ctx.destination);
-  let live = true;
   // A browser lets a page sound once it has had a gesture: at once after the click that opened
   // the game (the demo's Play), on the first click or key otherwise.
   const wake = () => void ctx.resume().catch(() => {});
@@ -47,22 +46,21 @@ export const createOverture = (theme = anthem): Overture | undefined => {
     src.connect(out);
     src.start();
   });
-  return {
-    get live() {
-      return live;
-    },
+  const o: Overture = {
+    live: true,
     mute(on) {
-      out.gain.setTargetAtTime(on ? 0 : level(), ctx.currentTime, 0.05);
+      out.gain.setTargetAtTime(on ? 0 : level, ctx.currentTime, 0.05);
     },
     stop() {
-      if (!live) {
+      if (!o.live) {
         return;
       }
-      live = false;
+      (o as { live: boolean }).live = false;
       clearTimeout(timer);
       GESTURES.forEach(e => document.removeEventListener(e, wake, true));
       out.gain.setTargetAtTime(0, ctx.currentTime, FADE);
-      setTimeout(() => void ctx.close().catch(() => {}), FADE * 5000);
+      setTimeout(() => ctx.close(), FADE * 5000);
     },
   };
+  return o;
 };

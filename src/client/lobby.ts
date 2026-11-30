@@ -113,7 +113,7 @@ const CSS =
   `h6{grid-area:logo;margin:0;font:900 clamp(26px,4.4vh,38px)/1 system-ui,sans-serif;letter-spacing:.04em;transform:skewX(-8deg);justify-self:start;` +
   `background:linear-gradient(#fe6,#f92 45%,#d21);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #500) drop-shadow(0 0 14px #f604)}` +
   // The screen's own title (the user, 2026-11-30), over the big picture; the class's name under it.
-  `h2{grid-area:head;align-self:center;margin:0;text-align:center;font:900 clamp(26px,6vh,58px)/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 4px 30px #f7782a55}` +
+  `h2{grid-area:head;margin:0;text-align:center;font:900 clamp(26px,6vh,58px)/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 4px 30px #f7782a55}` +
   `h4{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8d9aa7}` +
   `.side{grid-area:side;min-height:0;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,14px)}` +
   `.tl{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:clamp(5px,1vh,8px)}` +

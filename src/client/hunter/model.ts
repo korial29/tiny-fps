@@ -37,6 +37,13 @@ import { drawHarpoon } from './harpoon';
 import { bell, built, marineBuild, net, spots, yoke, yokeLine } from './marine';
 import { HUNTER_REST } from './rest';
 
+/**
+ * The disc's six blades (metres and radians in the disc's plane, before DISC_SCALE): each runs from
+ * `root` out over `reach` while turning `sweep` round the hub, as u ** `bend`; `steps` quads along
+ * it per level of detail. disc.ts folds them back along this same curve.
+ */
+export const DISC_BLADE = { root: 0.042, reach: 0.103, sweep: 1.03, bend: 1.6, steps: [3, 6, 10] };
+
 export function hunter(lod: 0 | 1 | 2) {
   if (built[lod]) {
     return built[lod]!;
@@ -1554,12 +1561,12 @@ export function hunter(lod: 0 | 1 | 2) {
   for (let j = 0; j < 6; j++) {
     const spoke = (j * Math.PI) / 3;
     function blade(u: number, across: number, height: number): Vec3 {
-      const r = 0.042 + 0.103 * u;
+      const r = DISC_BLADE.root + DISC_BLADE.reach * u;
       const width = 0.015 * (1 - u) ** 0.85 + 0.00035;
-      const a = spoke + 0.12 + 1.03 * u ** 1.6 + (width * across) / r;
+      const a = spoke + 0.12 + DISC_BLADE.sweep * u ** DISC_BLADE.bend + (width * across) / r;
       return discPoint(r, a, height * (1 - u) + 0.003 * Math.sin(Math.PI * u));
     }
-    const steps = [3, 6, 10][lod];
+    const steps = DISC_BLADE.steps[lod];
     panel((u, v) => blade(u, -1 + 1.38 * v, 0.001 + 0.008 * v), steps, 1, alloy, false, TWILL);
     panel((u, v) => blade(u, 0.38 + 0.62 * v, 0.009 - 0.009 * v), steps, 1, silver, false, SHINE);
     panel((u, v) => blade(u, 1 - 2 * v, -0.002), steps, 1, rim, false, TWILL);

@@ -38,6 +38,8 @@ export interface Runner {
   t: number;
   /** How far the Hunter's shoulder cannon is folded out, 0 stowed to 1 along his look. */
   cannon: number;
+  /** Seconds since the Hunter's disc came to his hand: its blades unfold over them (discOpen()). */
+  disc: number;
   /** The limb a katana's cut took off, while he is down (see limbs.ts). */
   cut?: Piece;
   /** A Hunter's kill took the head and all four limbs (PlayerState.shred): the limbs, `cut` the head. */

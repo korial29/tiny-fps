@@ -1,7 +1,7 @@
 import { HEAT_MAX } from '../../shared/constants';
 import { stowed } from '../body';
 import { axes, cellsOf, grip, handOf, held, kindOf, span, swapOf, tip } from '../gun';
-import { DISC_HOLD, drawDisc, drawHarpoon, harpoonFeed } from '../hunter';
+import { DISC_DRAW, DISC_HOLD, discOpen, drawDisc, drawHarpoon, harpoonFeed } from '../hunter';
 import { PARRY_IN, cutting, ends as swordEnds, held as sword } from '../katana';
 import { add } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -31,8 +31,9 @@ export const armed = (d: Dress) => {
   ) {
     // A swap shows: the battery or the capsule out and in, the glow off until it is.
     const sp = swapOf(p);
-    if (isHunter && p.rifled && p.clip) {
-      // His disc is out: the hand is empty until it comes back (gun.ts DISK_LOST).
+    if (isHunter && p.rifled && (p.clip || r.disc < DISC_DRAW.grab)) {
+      // His disc is out: the hand is empty until it comes back (gun.ts DISK_LOST). Or still on
+      // his belt, the hand going to it (DISC_DRAW).
     } else if (isHunter && p.rifled) {
       // The disc held by its hub (the user, 2026-11-23): the palm on the hub, the disc beyond the
       // palm, its face along the back of the hand (axes()' right).
@@ -40,7 +41,7 @@ export const armed = (d: Dress) => {
       const [ax, up, fwd] = axes(q);
       const at = grip(s.pos[J.HAND_R], q);
       const hold = [0, 1, 2].map(i => fwd[i] * DISC_HOLD[0] - ax[i] * DISC_HOLD[1]) as Vec3;
-      drawDisc(out, add(at, hold), fwd, up, ax);
+      drawDisc(out, add(at, hold), fwd, up, ax, 1, discOpen(r.disc));
     } else if (isHunter && handOf(p) === 0 && !p.sided) {
       const q = s.rot[J.HAND_R];
       drawHarpoon(

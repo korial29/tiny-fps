@@ -206,4 +206,10 @@ export const SOUND = {
    * off.
    */
   HUNTER_SHOCK: 106,
+  /**
+   * The disc taken off the belt, then its blades snapping out once the arm is up (the user,
+   * 2026-11-30: a slicing sound): the clip, then a catch let go, steel hissing out and a bright
+   * ring as the six blades lock.
+   */
+  HUNTER_DISC_OPEN: 107,
 } as const;

@@ -129,7 +129,8 @@ const BUDGETS = [
   // 311,296 B: the match split into src/client/play/ pieces (the user, 2026-11-29).
   // 313,344 B: survival's xenomorphs bursting the limb a shot hits (the user, 2026-11-29).
   // 317,440 B: Landfall's bunker, its mission's flash and texts (the user, 2026-11-29).
-  { file: 'dist/index.js', max: 317_440 },
+  // 318,464 B: the Hunter's disc taken off his belt and unfolding, with its sound (the user, 2026-11-30).
+  { file: 'dist/index.js', max: 318_464 },
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).

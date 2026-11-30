@@ -1,0 +1,83 @@
+import { expect, it } from 'vitest';
+import { ROLE } from '../shared/kit';
+import { STILL } from '../shared/physics';
+import type { PlayerState } from '../shared/types';
+import { DISC_DRAW, DISC_OPEN, discBladesAt, discVertices, hunter as model } from './hunter';
+import { STRIDE } from './mesh';
+import { animate, soldier } from './soldier';
+import type { Runner } from './soldier';
+
+const DT = 1 / 60;
+const hunter = (o: Partial<PlayerState> = {}): PlayerState => ({
+  id: 1,
+  x: 5,
+  y: 1,
+  z: -3,
+  vy: 0,
+  yaw: 0,
+  pitch: 0,
+  ground: true,
+  ...STILL,
+  ammo: 3,
+  mag: 1,
+  rifle: 0,
+  ...o,
+});
+const LOOKS = new Map([[1, { role: ROLE.HUNTER, body: 0 }]]);
+
+it('unfolds the blades of another Hunter’s disc as it comes to his hand (the user, 2026-11-30)', () => {
+  const book = new Map<number, Runner>();
+  const step = (p: PlayerState, frames: number) => {
+    for (let i = 0; i < frames; i++) {
+      animate(book, [p], DT, undefined, undefined, undefined, undefined, LOOKS);
+    }
+    const out: number[] = [];
+    soldier(out, book.get(1)!, [0.9, 0.2, 0.2]);
+    return out;
+  };
+  // The disc is the last thing written before the hands: found by its vertex count, the frame
+  // with it in hand against the one with it thrown (`clip`).
+  step(hunter(), 30);
+  const size = discVertices(1).length;
+  const blades = size - discBladesAt(1);
+  /** The farthest two blade vertices are apart: the disc's span. */
+  const span = (frames: number, again = false) => {
+    if (again) {
+      step(hunter(), 2);
+    }
+    const held = step(hunter({ rifled: true }), frames);
+    const empty: number[] = [];
+    soldier(empty, { ...book.get(1)!, p: hunter({ rifled: true, clip: 1 }) }, [0.9, 0.2, 0.2]);
+    expect(held.length - empty.length).toBe(size);
+    // Where the two frames part is where the disc starts.
+    let at = 0;
+    while (held[at] === empty[at]) {
+      at++;
+    }
+    at -= at % STRIDE;
+    let far = 0;
+    const first = at + size - blades;
+    for (let i = first; i < at + size; i += STRIDE) {
+      far = Math.max(far, Math.hypot(...[0, 1, 2].map(k => held[i + k] - held[first + k])));
+    }
+    return far;
+  };
+  // Chosen, it is still on his belt until his hand has it: the belt's disc with its clip, which
+  // the one in the hand has not, and none in the hand.
+  const before = step(hunter({ rifled: true }), 1);
+  const thrown: number[] = [];
+  soldier(thrown, { ...book.get(1)!, p: hunter({ rifled: true, clip: 1 }) }, [0.9, 0.2, 0.2]);
+  expect(before.length - thrown.length).toBe(model(1)['Flying disc'].length);
+  expect(model(1)['Flying disc'].length).toBeGreaterThan(size);
+  step(hunter(), 2);
+  const grabbed = Math.ceil(DISC_DRAW.grab / DT) + 1;
+  const folded = span(grabbed);
+  // The arm comes up with it as for a shot.
+  expect(book.get(1)!.since).toBeLessThan(0.1);
+  const open = span(Math.ceil((DISC_OPEN.at + DISC_OPEN.over) / DT) + 2);
+  expect(book.get(1)!.disc).toBeGreaterThan(DISC_OPEN.at + DISC_OPEN.over);
+  expect(open).toBeGreaterThan(2 * folded);
+  // Put away and taken again, they fold and unfold again.
+  expect(span(grabbed, true)).toBeCloseTo(folded, 5);
+  expect(book.get(1)!.disc).toBeLessThan(DISC_OPEN.at);
+});

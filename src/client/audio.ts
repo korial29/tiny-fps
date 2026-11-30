@@ -99,6 +99,8 @@ export const GROUP =
   '2' +
   '55' +
   // HUNTER_SHOCK: the cannon's impact, with the weapons.
+  '2' +
+  // HUNTER_DISC_OPEN: the disc taken and unfolding, with the weapons.
   '2';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};

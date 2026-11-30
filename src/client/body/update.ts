@@ -45,6 +45,7 @@ export const updateOf =
     // His pistol (`sided`) is held in the right hand alone, as the marine's: no harpoon pose.
     st.harpoonDraw =
       st.hunter && now === 0 && !p.sided ? Math.min(1, st.harpoonDraw + dt / HARPOON_DRAW) : 0;
+    st.discHeld = st.hunter && now === 3 ? st.discHeld + dt : 0;
     const f = st.fresh(p);
     st.first = now !== st.drawn ? f : st.first && !(st.me?.reload && !p.reload);
     st.since = now !== st.drawn || (st.me?.reload && !p.reload) ? 0 : st.since + dt;

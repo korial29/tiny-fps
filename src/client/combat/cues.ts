@@ -198,7 +198,13 @@ export const createCues = (
       );
     }
     const h = handOf(now);
-    if (harpoon && h == 0) {
+    if (harpoon && h == 3) {
+      // The Hunter's disc snaps its blades out as it comes to hand (DISC_OPEN): no button to
+      // boot. Not while it is thrown: the hand comes up empty.
+      if (handOf(was) != h && !now.clip) {
+        audio.play(SOUND.HUNTER_DISC_OPEN, at, 0, rate());
+      }
+    } else if (harpoon && h == 0) {
       // The Hunter's harpoon unfolds as it comes to hand (HARPOON_DRAW): no button to boot.
       if (handOf(was) != h) {
         audio.play(SOUND.HARPOON_OPEN, at, -2);

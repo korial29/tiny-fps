@@ -263,4 +263,15 @@ it('keeps the feet of the belt strips close to the belt (the user, 2026-11-30)',
   }
   // 0.250 now, 0.285 with the old flare that made the ring look puffy.
   expect(reach).toBeLessThan(0.27);
+
+it('stows the harpoon on the back below the top of the helmet', () => {
+  const top = (mesh: number[]) => {
+    let y = -Infinity;
+    for (let i = 0; i < mesh.length; i += STRIDE) {
+      y = Math.max(y, mesh[i + 1]);
+    }
+    return y;
+  };
+  const model = hunter(1);
+  expect(top(model['Harpoon'])).toBeLessThan(top(model['Cranial shell']));
 });

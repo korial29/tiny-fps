@@ -30,7 +30,8 @@ own renderer, a row per level of detail at a distance that picks it in a match (
 7 m, far 14 m), seen from several angles, with the vertices each level writes. Use it to check a
 model change from every side and at every level before and after:
 `?role=hunter&views=0,90,180&lods=close,far&set=wield:1`. The page's head comment lists every
-parameter. It needs a GPU: in headless Chrome, `--use-angle=metal`, not swiftshader.
+parameter. `move=1` has him run on at his speed with the camera alongside, instead of on the
+spot (which reads as a jump). It needs a GPU: in headless Chrome, `--use-angle=metal`, not swiftshader.
 
 **Blender, as a sketchbook** (the user, 2026-11-24). Blender and the
 [blender-mcp](https://github.com/ahujasid/blender-mcp) server let an agent block out a shape in

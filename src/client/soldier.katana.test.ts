@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CUTS } from '../shared/constants';
+import { CUTS, RUN_SPEED } from '../shared/constants';
 import { STILL } from '../shared/physics';
 import { CUT, MODE } from '../shared/types';
 import type { PlayerState } from '../shared/types';
@@ -8,7 +8,7 @@ import { BEHIND, BROAD, PARRY_IN, PARRY_OUT, axes, ends } from './katana';
 import { KATANA_LEFT } from './body';
 import { STRIDE, add, basis, dot, sub } from './mesh';
 import { JOINT as J, solve, turn } from './rig';
-import { animate, brandish, createRunner, soldier, stance } from './soldier';
+import { animate, brandish, createRunner, pumping, soldier, stance } from './soldier';
 import type { Runner } from './soldier';
 
 const DT = 1 / 60;
@@ -396,4 +396,25 @@ describe('a runner with the katana', () => {
     }
     // 32 frames of skinning: past vitest's 5 s on a busy CI runner.
   }, 30_000);
+});
+
+describe('the Hunter claws on the run', () => {
+  const claw = (speed: number, ph: number) => {
+    const p = man({ wield: true, vz: -speed, yaw: 0 });
+    const r = createRunner(p);
+    const s = solve(brandish(r.gait.pose(), p, -1, ph, 0, Infinity, true));
+    // Along the facing (yaw 0 faces -z): ahead is positive.
+    return -s.pos[J.HAND_R][2];
+  };
+
+  it('pumps from nothing standing to all of it at a run', () => {
+    expect(pumping(0)).toBe(0);
+    expect(pumping(1)).toBe(0);
+    expect(pumping(RUN_SPEED)).toBe(1);
+  });
+
+  it('swings the fists fore and aft with the stride, and holds them still standing', () => {
+    expect(claw(RUN_SPEED, 0)).toBeGreaterThan(claw(RUN_SPEED, 0.5) + 0.3);
+    expect(claw(0, 0)).toBeCloseTo(claw(0, 0.5), 5);
+  });
 });

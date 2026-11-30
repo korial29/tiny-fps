@@ -157,6 +157,15 @@ const OFF_HAND = 0.26;
 const HUNT = [0, -0.36, 0.42, 0, 0.6, 0.8];
 /** How far the Hunter's trunk bends forward over his guard, radians (none through a cut). */
 const HUNCH = 0.2;
+/**
+ * The Hunter's claws as he runs, as HUNT from the eye: lower and nearer than the guard, the fists
+ * pumping in turn against the legs (the user, 2026-11-30: they hung still before him), each
+ * PUMP[0] ahead and PUMP[1] up at the front of its swing and as far back and down at the back.
+ */
+const RUN_GUARD: Vec3 = [0.06, -0.62, 0.12];
+const PUMP = [0.3, 0.12];
+/** How much of the run's pump the Hunter's guard gives way to at `speed`, 0 walking to 1 running. */
+export const pumping = (speed: number) => ease((speed - 1.5) / (RUN_SPEED - 2.5));
 
 /**
  * The pose with the katana in both hands: in the guard, or in a cut, which is the first person's cut
@@ -216,7 +225,17 @@ export const brandish = (
   const eye = s.pos[J.HEAD];
   // Both hands round the grip, the left one BEHIND the right, the elbows down and out, the wrists
   // straight: the katana and the fists go as one piece where the arms hold it (clasp()).
-  const at = add(eye, turn(g.slice(0, 3)));
+  // The Hunter running: his guard gives way to the run (RUN_GUARD), the fists low, each swinging
+  // against its leg, the right one ahead as the left foot lands (phase 0). Not through a cut.
+  const run = oneHand ? pumping(Math.hypot(p.vx, p.vz)) * (1 - e) : 0;
+  const sw = Math.cos(TAU * ph);
+  /** A fist's place from the eye, from its guard `h`, on the `side` (1 right, -1 left). */
+  const guard = (h: number[], side: number): Vec3 => [
+    h[0] + (RUN_GUARD[0] - HUNT[0]) * run * side,
+    h[1] + (RUN_GUARD[1] - HUNT[1] + PUMP[1] * sw * side) * run,
+    h[2] + (RUN_GUARD[2] - HUNT[2] + PUMP[0] * sw * side) * run,
+  ];
+  const at = add(eye, turn(guard(g, 1)));
   const dir = unit(turn(g.slice(3, 6)));
   shrug(q, s, J.ARM_R, at);
   const poles: [Vec3, Vec3] = [turn([0.5, -1, -0.35]), turn([-0.5, -1, -0.35])];
@@ -225,7 +244,7 @@ export const brandish = (
     // the wrist left as the pose has it rather than turned onto a handle as wield() does. The
     // left hand up in the guard too, at the right one's height beside it, held there through a cut.
     reach(q, solve(q), J.ARM_R, at, poles[0]);
-    const left = add(eye, turn([HUNT[0] - OFF_HAND, HUNT[1], HUNT[2]]));
+    const left = add(eye, turn(guard([HUNT[0] - OFF_HAND, HUNT[1], HUNT[2]], -1)));
     shrug(q, s, J.ARM_L, left);
     reach(q, solve(q), J.ARM_L, left, poles[1]);
     return q;

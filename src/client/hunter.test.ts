@@ -263,6 +263,7 @@ it('keeps the feet of the belt strips close to the belt (the user, 2026-11-30)',
   }
   // 0.250 now, 0.285 with the old flare that made the ring look puffy.
   expect(reach).toBeLessThan(0.27);
+});
 
 it('stows the harpoon on the back below the top of the helmet', () => {
   const top = (mesh: number[]) => {

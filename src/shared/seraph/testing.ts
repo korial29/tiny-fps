@@ -1,5 +1,5 @@
 // Test helper for Seraphfall's passages: a runner put on the map and driven tick by tick through
-// the real physics (test/pilot.ts), for the moves the routes' legs cannot say yet.
+// the real physics (test/pilot.ts), where a test sweeps a timing that a route's leg fixes.
 import { Sim } from '../../../test/pilot';
 import { FALL_SAFE } from '../constants';
 import { EV, KEY, MODE } from '../types';

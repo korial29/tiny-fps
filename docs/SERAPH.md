@@ -47,17 +47,17 @@ They cross the centre line at different heights so they are seen from one anothe
 
 Sizes are targets from `REACH`; each is fixed only once its leg is flown with the real physics.
 
-| #   | Name           | Route          | Geometry                                                                      | Techniques                                                 |
-| --- | -------------- | -------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| 1   | Feather steps  | Halo, Ribs     | two feathers a lane, gaps of 4 m, the second 2 m down                         | run, jump; back up: ledge grab                             |
-| 2   | The Pinion     | Halo           | a 17 m gap along one feather's flank                                          | sprint, wall-run, dash, double jump                        |
-| 3   | The Quill      | Halo           | two parallel faces 3.5 m apart and 18 m long, 8 m of climb, a ledge on top    | four wall-kicks in zigzag, ledge grab                      |
-| 4   | The Collarbone | Ribs           | a 1.2 m slot 3 m long, 2 m of bone, then a 9.5 m gap                          | sprint, slide, jump out of it, double jump, ledge grab     |
-| 5   | The rib arcade | Ribs           | two ribs across the spine, 5 m apart, over 20 m of void                       | wall-run, a kick from rib to rib, wall-run                 |
-| 6   | The chains     | Chains         | ten links stepping down 2 m, a deck (the facing chain) 11.5 m under link 5    | drops; hang and drop, or hang and vault; back up: pull-ups |
-| 7   | The heart      | Chains to Ribs | four vertebrae 2 m apart, the dry basin, its rim 3.2 m up, the sternum's edge | seven pull-ups (swim, dive, climb out once it is wet)      |
-| 8   | The Halo       | above the head | the broken ring at y 31, 10 m off the skull's crest                           | wall-run, kick, air dash, double jump, ledge grab          |
-| 9   | The Sword      | Chains         | a 10 m gap to the guard, 2 m up                                               | sprint jump, dash at the top of it, ledge grab, pull-up    |
+| #   | Name           | Route          | Geometry                                                                                                               | Techniques                                              |
+| --- | -------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 1   | Feather steps  | Halo, Ribs     | two feathers a lane, gaps of 4 m, the second 2 m down                                                                  | run, jump; back up: ledge grab                          |
+| 2   | The Pinion     | Halo           | a 17 m gap along one feather's flank                                                                                   | sprint, wall-run, dash, double jump                     |
+| 3   | The Quill      | Halo           | two parallel faces 3.5 m apart and 18 m long, 8 m of climb, a ledge on top                                             | four wall-kicks in zigzag, ledge grab                   |
+| 4   | The Collarbone | Ribs           | a 1.2 m slot 3 m long, 2 m of bone, then a 9.5 m gap                                                                   | sprint, slide, jump out of it, double jump, ledge grab  |
+| 5   | The rib arcade | Ribs           | two ribs across the spine, 5 m apart, 6 m and 6.5 m long, 7.5 m of bare void between their ends, over 20 m             | wall-run, a kick from rib to rib, wall-run              |
+| 6   | The chains     | Chains         | ten links stepping down 2 m, a deck (the facing chain) 6 m out and 10.25 m under link 6, a curtain along links 7 to 10 | drops; hang and vault; back up: pull-ups                |
+| 7   | The heart      | Chains to Ribs | four vertebrae 2 m apart, the dry basin, its rim 3.2 m up, the sternum's edge                                          | seven pull-ups (swim, dive, climb out once it is wet)   |
+| 8   | The Halo       | above the head | the broken ring at y 31, 10 m off the skull's crest                                                                    | wall-run, kick, air dash, double jump, ledge grab       |
+| 9   | The Sword      | Chains         | a 10 m gap to the guard, 2 m up                                                                                        | sprint jump, dash at the top of it, ledge grab, pull-up |
 
 The Halo carries the map's double damage (`furies`); the super armour (`plates`) sits on the
 sword's guard. Routes are sized for the Marine; the Ninja (three dashes) and the Xenomorph (cling)
@@ -65,15 +65,33 @@ get shortcuts for free.
 
 ## Bots
 
-The nav mesh covers walking, drops, hops and pull-ups by itself. Authored legs (`routes.ts`) cover
-sprint, jump, dash, double jump, wall-run and slide. Passages 3, 5 and 8 chain wall-kicks, which
-the legs cannot say yet: the legs are extended for them (the user, 2026-11-30), judged on 24 bot
-matches against master (docs/BOTS.md).
+The nav mesh covers walking, drops, hops and pull-ups by itself. Authored legs (`routes.ts`, now
+the entry of `routes/`) cover the rest; they were extended for this map (the user, 2026-11-30):
 
-Acceptance: every route flown by `fly()` for red and blue (flag taken and carried home, no fall
-damage, times within 0.5 s); the gaps fail with `plain()` legs; one test checks that every technique
-of the table above is used by at least one route; a bot alone runs each route; a match of bots
-scores a capture.
+- `leap` takes `kicks`, the step of each wall-run at which it is kicked off, in order (`[0, 0, 0,
+  0]` is the Quill's zigzag, `[32]` the arcade's kick from rib to rib), and `via`, the point looked
+  at until the last kick (the Halo runs east along the crest and lands south of it). With `kicks`,
+  `dash` and `double` count from the last kick. A ledge caught on the way is climbed: forward is
+  held until the leg stands.
+- `hang` comes to a point beside an edge, braking (down a stair too), backs off the edge crouched,
+  catches it, hangs 8 steps, then lets go or turns and vaults toward its landing.
+- `go` may dash on the floor at its first step.
+
+The tests' pilot (`test/routes.ts`) and the bots' follower (`bot/movement.ts`) ask the same
+steppers for each step's keys (`airborne()`, `hanging()` in `routes/legs.ts`), so a leg flown by
+`fly()` is flown the same by a bot. No physics changed.
+
+`routes/seraph.ts` has `HALO`, `RIBS` and `CHAINS` for red (a spawn to the centre line, the centre
+line to the flag), `twin()` for blue (across z = 100), and `CROWN`, the Halo's spur from the back
+to the ring and down. `nav.ts` links them, tags each route's floor on the centre line (the back,
+the sternum, the guard) and gives the map three ways: a bot prefers the route of its id modulo 3.
+The Chains' stair and the walk round are the mesh's own, so a bot whose link failed still has a way.
+
+Acceptance, as tested (`seraph.routes.test.ts`, `seraph.bot.test.ts`): every route flown by
+`fly()` for red and blue (flag taken and carried home, no fall damage, never put back at a spawn,
+times equal to the step); every gated leg fails flown `plain()`; one test counts thirteen
+techniques and the combos of passages 2, 3, 4, 5, 8 and 9 across the three routes and the spur; a
+bot alone runs each route; a carrier comes home; a match of bots scores a capture.
 
 ## Visuals
 
@@ -145,24 +163,62 @@ what each proves. Coordinates are red's half and the centre line; blue's is the 
 - **The walked way** is the Chains route with the walk round the Sword's gap: perch, ten links,
   anchor, the round chain (x 26 to 30, z 110 to 137, the embers on it), a link to the guard's
   flank (a 2 m pull-up), and the same mirrored. `nav.ts` joins the two camps by it (tested).
-- Passages that are not hard gates: on the arcade one wall-run with a late kick (60 ticks) also
-  reaches the sternum; on the chains a dash or a second jump late in a fall also breaks it; the
-  Sword the other way (down 2 m) needs no dash. A dash replaces the slide's speed on the
-  Collarbone. The seven chains to Heaven are not drawn (the sculptor's).
+- **The rib arcade asks for its kick from rib to rib** (the user, 2026-11-30). The first rib was 14 m
+  long: one wall-run and a kick at its 60th step reached the sternum, and a jump with a second
+  jump came to the second rib 6 m from the shoulder and ran it to the end. Now the first is 6 m
+  long (a run along it ends 14 m from the sternum, 2 m past what its last kick carries) and the
+  second starts 13.5 m from the shoulder, under the feet of a jump with a second jump or a dash.
+  What is left: jump, dash and second jump together come to the second rib without the first
+  (226 of 304 timings tried). The three air moves are worth a wall-run, as on the Pinion; the void
+  is 20 m and cannot be longer (the sternum is on the centre line).
+- **The deck asks for the vault** (the user, 2026-11-30). It touched the stair's flank, 11.5 m
+  under link 5: a walk off link 6 landed unhurt. Now it stands 6 m out and 10.25 m under link 6,
+  and a curtain 17 m tall stands along links 7 to 10: a walk, a sprint or a jump off link 6 lands
+  at 20.3 to 21.7 m/s (1 hp), a hang and a let-go falls 6 m short of it, to Hell (5 m out pushing
+  back from the flank), the vault lands at 19.3. What no box can take away: a second jump or a
+  dash late in a fall resets the vertical speed, so a walk off link 6 with either lands unhurt.
+  Closing that needs a physics rule, which is a gameplay change for the user to decide.
+- Passages that are not hard gates: the Sword the other way (down 2 m) needs no dash. A dash
+  replaces the slide's speed on the Collarbone. The Collarbone the other way is crossed under the
+  lintel crouched, not sliding (the leg lands by the hands on the bone's end). The seven chains to
+  Heaven are not drawn (the sculptor's).
+
+### Routes and bots
+
+Flown by `fly()` from the route's spawn to the other flag and home (`seraph.routes.test.ts`); blue's
+times are red's to 0.02 s. A bot alone, the marine, from its spawn to the other flag
+(`seraph.bot.test.ts`); the ninja takes 32 to 53 s and the xenomorph 24 to 26 s, each by its own
+jumps.
+
+| Route  | There, back (s) | A bot (s) | Legs that are gated                                                        | Techniques                                                                                               |
+| ------ | --------------- | --------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Halo   | 23.8, 24.9      | 26.4      | the Quill (4 kicks), the Pinion both ways, the Quill come down             | sprint, jump, wall-run, wall kick, zigzag kicks, ledge grab and climb, air dash, double jump, dash, drop |
+| Ribs   | 25.5, 25.0      | 26.6      | the slide and its jump, the arcade both ways, the gap and the slot back    | sprint, jump, slide, slide-jump, double jump, ledge grab and climb, wall-run, wall kick, dash            |
+| Chains | 31.1, 32.1      | 30.6      | the vault, the Sword (back: the jump down and the stair's eleven pull-ups) | sprint, drop, hang and vault, jump, air dash, ledge grab and climb, dash                                 |
+
+The spur to the ring (`CROWN`, passage 8) takes 5.8 s from the back and is nobody's route: a link
+of the mesh for whoever goes for the double damage. The combos of passages 2, 3, 4, 5, 8 and 9 are
+each one leg (the Collarbone's two: the slide, then the jump out of it).
+
+Bench (docs/BOTS.md), 24 bot-only matches of 16 minutes, 8 bots, a match on average: Seraphfall
+5.75 captures, 23.4 flags taken, 14.1 falls, 27.9 blocks. Highline, the same code against
+`origin/master`: 7.13 captures, 6.58 falls, 26.54 blocks on both, every match equal number for
+number (the bots' follower flies the old legs as before). The bench draws 8 skills, so 24 matches
+are 8 different ones played three times.
 
 ### Measured, per passage
 
-| #   | Take-off to landing (red, toward the body)                   | Inputs that pass (ticks at 60 Hz)                                                                                                                                        | Fails without                             | Other way                                                |
-| --- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | -------------------------------------------------------- |
-| 1   | perch z 176 to 172, y 16; z 166 to 162, y 16 to 14           | jump 0.3 m before each edge, running or sprinting                                                                                                                        | not gated                                 | jump, catch the edge 2 m up, climb                       |
-| 3   | feather (53.9, 14, 156.4) to ledge y 22 at z 138             | sprint, jump, kick each wall-run at once (or 2 ticks late): 4 runs, hang, forward                                                                                        | no kick: falls; jump, dash, double: falls | sprint jump at (56.1, 137.7), wall-run, dash, double     |
-| 2   | ledge (57.5, 22, 128.3) to the back z 111, y 22: 17 m        | `leap({ run, dash: 1, double: 12 })`, 3.4 s with the run-up                                                                                                              | wall-run alone; a jump down the lane      | the same from (57.5, 110.7), lands at z 132              |
-| 4   | bone y 12, lintel z 142 to 145, edge z 140, shoulder z 130.5 | crouch from z 145.6 to 141.5 (slide), jump at z 140.4, double 22 to 30 ticks later, hang                                                                                 | the double jump; the crouch               | sprint jump at z 130.2, double at 18 to 30, land sliding |
-| 5   | shoulder (38.1, 12, 124.3) to sternum z 104: 20 m            | sprint, jump, kick the first rib 20 to 35 ticks into the run, hold forward on the second                                                                                 | no kick: falls                            | from (41.9, 103.7), the same                             |
-| 6   | perch to anchor y -6: 22 m down in 4.5 s sprinting           | forward; hardest landing 12.7 m/s. Link 5 (y 6) to the deck (y -5.5): walked off 21.7 m/s (hurt), hang and drop 19.7; link 6 (y 4): hang, turn, vault, 18.3 m/s, 5 m out | n/a                                       | 11 pull-ups, 12 s                                        |
-| 9   | tongue (40, -6, 126.3) to guard z 116, y -4: 10 m            | sprint, jump, dash at tick 24 to 28, hang, forward                                                                                                                       | no dash; a dash at tick 14                | sprint jump, no dash needed                              |
-| 7   | guard (41.6, -4, 100) to basin y 6, then sternum y 12        | forward and a jump on each new floor: 5 pull-ups east, then 2 west from (50.3, 6, 96.5)                                                                                  | n/a                                       | drops                                                    |
-| 8   | skull (63, 25, 101.1) to the ring's arc z 110, y 31          | sprint east, jump, kick 50 to 60 ticks into the run, face the arc, dash 22 to 26 ticks after the kick, double 30 to 34, hang, forward                                    | the kick, the dash or the double jump     | drop to the skull, 6 m                                   |
+| #   | Take-off to landing (red, toward the body)                   | Inputs that pass (ticks at 60 Hz)                                                                                                     | Fails without                                                                                      | Other way                                                |
+| --- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| 1   | perch z 176 to 172, y 16; z 166 to 162, y 16 to 14           | jump 0.3 m before each edge, running or sprinting                                                                                     | not gated                                                                                          | jump, catch the edge 2 m up, climb                       |
+| 3   | feather (53.9, 14, 156.4) to ledge y 22 at z 138             | sprint, jump, kick each wall-run at once (or 2 ticks late): 4 runs, hang, forward                                                     | no kick: falls; jump, dash, double: falls                                                          | sprint jump at (56.1, 137.7), wall-run, dash, double     |
+| 2   | ledge (57.5, 22, 128.3) to the back z 111, y 22: 17 m        | `leap({ run, dash: 1, double: 12 })`, 3.4 s with the run-up                                                                           | wall-run alone; a jump down the lane                                                               | the same from (57.5, 110.7), lands at z 132              |
+| 4   | bone y 12, lintel z 142 to 145, edge z 140, shoulder z 130.5 | crouch from z 145.6 to 141.5 (slide), jump at z 140.4, double 22 to 30 ticks later, hang                                              | the double jump; the crouch                                                                        | sprint jump at z 130.2, double at 18 to 30, land sliding |
+| 5   | shoulder (38.1, 12, 124.3) to sternum z 104: 20 m            | sprint, jump, kick the first rib 20 to 44 steps into the run (the leg: 32), hold forward on the second                                | no kick; one wall-run kicked at any step; a jump with a second jump or a dash along the second rib | from (41.9, 103.7), kick at 24 to 46 (the leg: 34)       |
+| 6   | perch to anchor y -6: 22 m down in 4.5 s sprinting           | forward; hardest landing 12.7 m/s. Link 6 (y 4) to the deck (y -6.25, 6 m out): hang, turn, vault, 19.3 m/s, 7.9 m out                | walked off 20.3 m/s (hurt), jumped off 21.7; hang and let go: Hell                                 | 11 pull-ups, 12 s                                        |
+| 9   | tongue (40, -6, 126.3) to guard z 116, y -4: 10 m            | sprint, jump, dash at tick 24 to 28, hang, forward                                                                                    | no dash; a dash at tick 14                                                                         | sprint jump, no dash needed                              |
+| 7   | guard (41.6, -4, 100) to basin y 6, then sternum y 12        | forward and a jump on each new floor: 5 pull-ups east, then 2 west from (50.3, 6, 96.5)                                               | n/a                                                                                                | drops                                                    |
+| 8   | skull (63, 25, 101.1) to the ring's arc z 110, y 31          | sprint east, jump, kick 50 to 60 ticks into the run, face the arc, dash 22 to 26 ticks after the kick, double 30 to 34, hang, forward | the kick, the dash or the double jump                                                              | drop to the skull, 6 m                                   |
 
 ### Pieces
 
@@ -177,11 +233,12 @@ what each proves. Coordinates are red's half and the centre line; blue's is the 
 | bone (`BONE_BOX`)              | bone     | 36, 11, 140                           | 44, 12, 152                            |
 | lintel (`LINTEL`)              | bone     | 33, 13.2, 142                         | 47, 20, 145                            |
 | shoulder (`SHOULDER`)          | bone     | 36, 11, 124                           | 44, 12, 130.5                          |
-| ribs (`RIB_BOXES`)             | rib      | 35.5, 10, 110 / 42.5, 10, 104         | 37.5, 21, 124 / 44.5, 21, 118          |
+| ribs (`RIB_BOXES`)             | rib      | 35.5, 10, 118 / 42.5, 10, 104         | 37.5, 21, 124 / 44.5, 21, 110.5        |
 | links 1 to 10 (`LINKS`)        | link     | 26, 15 - 2k, 176 - 3k                 | 30, 16 - 2k, 179 - 3k                  |
 | anchor (`ANCHOR`)              | link     | 26, -7, 137                           | 44, -6, 146                            |
 | tongue (`TONGUE`)              | link     | 37, -7, 126                           | 43, -6, 137                            |
-| deck (`DECK_BOX`)              | link     | 30, -6.5, 146                         | 38, -5.5, 164                          |
+| deck (`DECK_BOX`)              | link     | 36, -7.25, 146                        | 44, -6.25, 164                         |
+| curtain (`CURTAIN`)            | link     | 30, -7, 146                           | 31, 10, 158                            |
 | walk round (`ROUND_BOXES`)     | link     | 26, -7, 110 / 30, -7, 110             | 30, -6, 137 / 36, -6, 114              |
 | back (`BACK`)                  | bone     | 28, 21, 89                            | 60, 22, 111                            |
 | sternum (`STERNUM`)            | bone     | 34, 11, 96                            | 48, 12, 104                            |

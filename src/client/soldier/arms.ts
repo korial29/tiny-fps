@@ -9,6 +9,7 @@ import { JOINT as J } from '../rig';
 
 import { ease } from './carry';
 import { driving } from './grasp';
+import { hunterAt } from './hunter';
 import type { HunterLod } from './hunter';
 import type { Dress } from './types';
 
@@ -43,11 +44,12 @@ export const armed = (d: Dress) => {
       const hold = [0, 1, 2].map(i => fwd[i] * DISC_HOLD[0] - ax[i] * DISC_HOLD[1]) as Vec3;
       drawDisc(out, add(at, hold), fwd, up, ax, 1, discOpen(r.disc));
     } else if (isHunter && handOf(p) === 0 && !p.sided) {
+      // In his own hand (hunterPose()), which is not where the runner's smaller arm ends.
       const q = s.rot[J.HAND_R];
       drawHarpoon(
         out,
         Math.min(lod, 1) as HunterLod,
-        grip(s.pos[J.HAND_R], q),
+        grip(hunterAt[J.HAND_R] ?? s.pos[J.HAND_R], q),
         axes(q),
         0.82,
         1,

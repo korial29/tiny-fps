@@ -276,3 +276,20 @@ All in `src/client/hunter/` (re-exported by `src/client/hunter.ts`); nothing her
 - **Blades out.** They slide out each time they are taken, not only the first: after the press
   (`pressAt(1)`), once the arm is up, with `SOUND.HUNTER_BLADE_DRAW` in time (`body.ts`,
   `shing()` in `combat/create.ts`).
+
+## Body motion (the user, 2026-11-30)
+
+The third-person body was too stiff at every level, the arms most of all. Only the Hunter changed;
+the first-person view and the other classes did not.
+
+- **Loose arms.** With nothing in his hands he stands with each arm hanging bent and a little apart
+  from the other (`HANG`), drifting on slow waves of its own (`DRIFT`), instead of the bare-hands
+  guard or straight down. `settle()` eases how much he stands at ease and how much his arms are his
+  own (0 on a ledge, a wall, a seat or swimming); `supple()` lays them over the gait
+  (`src/client/hunter/motion.ts`). The hand that holds the disc carries it low, trailed on the run.
+  The claws' guard drifts and its run's pump is looser (`GUARD_DRIFT`, `PUMP_*` in `carry.ts`).
+- **The harpoon in both hands.** Like the marine's long gun: at the ready across the body, levelled
+  at the shot by `r.aim`, the right hand on the grip and the left palm up under its body. Both hands
+  stay on it while he runs and sprints (`shafted()` in `src/client/soldier/harpoon.ts`, solved on his
+  own bones with `hunterPose()`). It is drawn at his own hand, not at the runner's smaller arm.
+- Not yet looked at: the aimed pose and the reload (the left hand leaving for the pouch).

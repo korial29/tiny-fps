@@ -17,6 +17,11 @@
 //   t=0.5                                 seconds he is animated before the pictures (fake clock)
 //   move=1                                he moves at his speed (set=vz:-7,ground:1) instead of
 //                                         running on the spot, the camera alongside
+//   live=1                                instead of the sheet, a loop in real time: one of him per
+//                                         hold side by side, standing then running in turn
+//   holds=fists:1|wield:1|ammo:10         live: each one's fields, as `set` (the Hunter's four by default)
+//   period=4  speed=6  away=7             live: seconds standing and running, his speed (m/s), the
+//                                         camera's distance (m); views' first angle is the camera's
 import { createRenderer } from '../src/client/render';
 import { createRunner, soldier, warmHunter } from '../src/client/soldier';
 import { Verts } from '../src/client/verts';
@@ -30,6 +35,7 @@ import type { Pieces } from '../src/client/store';
 
 const q = new URLSearchParams(location.search);
 // A fake clock: every picture is the same from run to run, and headless Chrome is not rushed.
+const realNow = performance.now.bind(performance);
 let now = 50_000;
 performance.now = () => now;
 Date.now = () => now;
@@ -184,4 +190,69 @@ const go = () => {
   }
   document.title = 'DONE';
 };
-setTimeout(go, 100);
+
+// A loop in real time, to judge a motion that pictures cannot show: one of him per hold, side by
+// side, standing `period` seconds then running as long, the camera alongside.
+const live = () => {
+  const holds = (q.get('holds') ?? 'fists:1|wield:1|ammo:10|rifled:1,ammo:10').split('|');
+  const period = +(q.get('period') ?? 4);
+  const speed = +(q.get('speed') ?? 6);
+  const away = +(q.get('away') ?? 7);
+  const deg = +(q.get('views')?.split(',')[0] ?? 35);
+  const cast = holds.map((hold, i) => {
+    const p = { ...me, id: id + i, x: me.x + (i - (holds.length - 1) / 2) * 1.7, ground: true };
+    for (const pair of hold.split(',').filter(Boolean)) {
+      const [k, v] = pair.split(':');
+      (p as unknown as Record<string, number | boolean>)[k] =
+        v === 'true' || v === 'false' ? v === 'true' : +v;
+    }
+    return p as PlayerState;
+  });
+  rd.wear(
+    new Map(cast.map(p => [p.id, bodyBuild])),
+    new Map(cast.map(p => [p.id, { role, body: bodyBuild }])),
+  );
+  const colors = new Map(cast.map(p => [p.id, color]));
+  canvas.style.position = 'static';
+  const tag = document.createElement('div');
+  tag.className = 'tag';
+  tag.style.width = 'auto';
+  out.append(tag);
+  const a = me.yaw + (deg * Math.PI) / 180;
+  const pitch = Math.atan2(at - eyeUp, away);
+  const lens = { fov: 40 / zoom - 70, roll: 0, lines: 0 };
+  let [last, clock, z] = [realNow(), 0, me.z];
+  const tick = () => {
+    const t = realNow();
+    const step = Math.min((t - last) / 1000, 0.05);
+    last = t;
+    clock += step;
+    now += 1000 * step;
+    const run = Math.floor(clock / period) % 2 === 1;
+    z -= run ? speed * step : 0;
+    for (const p of cast) {
+      p.vz = run ? -speed : 0;
+      p.z = z;
+    }
+    tag.textContent = `${run ? 'running' : 'standing'}   ${holds.join('   |   ')}`;
+    rd.frame(
+      [me.x - Math.sin(a) * away, me.y + eyeUp, z - Math.cos(a) * away],
+      a + Math.PI,
+      pitch,
+      cast,
+      colors,
+      lens as never,
+      [],
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { width: w, height: h, now },
+    );
+    requestAnimationFrame(tick);
+  };
+  tick();
+};
+setTimeout(q.get('live') === '1' ? live : go, 100);

@@ -9,7 +9,7 @@ import { dashing, felled } from '../expression';
 import { EXECUTE, FEAST, PUMMEL, eating, mounted, pummeling } from '../feast';
 import { bare, blowOf, blowing, frame, thrown } from '../gait';
 import { focus, handOf, holdOf, tiltOf } from '../gun';
-import { DISC_DRAW, handsFree, unfold } from '../hunter';
+import { DISC_DRAW, handsFree, settle, unfold } from '../hunter';
 import { progress } from '../katana';
 import { ground, track } from '../limbs';
 import type { Vec3 } from '../mesh';
@@ -85,6 +85,10 @@ export const animate = (
           const h = (r.t * 7.3 + i * 0.37) % 1;
           tracer?.spit([p.x + Math.sin(h * 40) * 0.3, p.y + 1.8 * h, p.z + Math.cos(h * 40) * 0.3]);
         }
+      }
+      if (look?.role === ROLE.HUNTER) {
+        // First drawn, his arms are as he is: standing at ease or not, with no ease into it.
+        r.ease = settle(r.ease ?? settle([0, 0], p, Infinity), p, dt);
       }
       r.trail.update(dt);
       r.t += dt;

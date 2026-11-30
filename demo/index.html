@@ -143,7 +143,7 @@
       /* The maps: a card each, its picture, its name and a line of lore; the checked one lit. */
       .maps {
         display: grid;
-        /* 220px: the three in a row beside the settings on a wide page. */
+        /* 220px: the four in a row on a wide page, two by two on a narrower one. */
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
         gap: 16px;
       }
@@ -850,6 +850,19 @@
               <img
                 src="./maps/landfall.jpg"
                 alt="The red base on the beach of Landfall between its awnings, the wreck behind it, a turquoise lagoon and palms along the sand"
+              />
+              <i>✓</i>
+              <div>
+                <em></em>
+                <strong></strong>
+                <p></p>
+              </div>
+            </label>
+            <label class="map">
+              <input type="radio" name="map" value="seraphfall" />
+              <img
+                src="./maps/seraphfall.jpg"
+                alt="Seraphfall from afar: the fallen seraph's wings, ribs and chains hung over the red glow of Hell, a camp at each wing tip"
               />
               <i>✓</i>
               <div>

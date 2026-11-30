@@ -9,8 +9,9 @@ export interface TinyFpsOptions {
   /** Any WebSocket-like socket, e.g. localSocket('room') from '@korial29/tiny-fps/local'. */
   socket?: SocketLike;
   /**
-   * The map's key, 'highline' (the default) or 'tranquility', built while the room is joined. The
-   * room's roster says the map it plays, and the game follows it: the host picks it.
+   * The map's key in MAPS ('highline', the default, 'tranquility', 'landfall' or 'seraphfall'),
+   * built while the room is joined. The room's roster says the map it plays, and the game follows
+   * it: the host picks it.
    */
   map?: string;
   /** The game the room plays, 'ctf' (the default) or 'survival': the roster's word wins, as for the map. */

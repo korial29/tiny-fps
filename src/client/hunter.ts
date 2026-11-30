@@ -6,3 +6,4 @@ export * from './hunter/harpoon';
 export * from './hunter/rest';
 export * from './hunter/animation';
 export * from './hunter/disc';
+export * from './hunter/motion';

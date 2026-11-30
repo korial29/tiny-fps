@@ -49,12 +49,20 @@ it('unfolds the blades of another Hunter’s disc as it comes to his hand (the u
     const empty: number[] = [];
     soldier(empty, { ...book.get(1)!, p: hunter({ rifled: true, clip: 1 }) }, [0.9, 0.2, 0.2]);
     expect(held.length - empty.length).toBe(size);
-    // Where the two frames part is where the disc starts.
+    // The arm that holds it differs from the empty hand's now, so the two frames part before the
+    // disc: it starts where the vertices' colour and layer columns are its own.
+    const mark = (v: number[], at: number, k: number) =>
+      [6, 7, 8, 9].map(c => v[at + k * STRIDE + c]).join();
+    const own = discVertices(1);
+    const n = own.length / STRIDE;
     let at = 0;
-    while (held[at] === empty[at]) {
-      at++;
+    while (
+      at + own.length <= held.length &&
+      !Array.from({ length: n }, (_, k) => k).every(k => mark(held, at, k) === mark(own, 0, k))
+    ) {
+      at += STRIDE;
     }
-    at -= at % STRIDE;
+    expect(at + own.length).toBeLessThanOrEqual(held.length);
     let far = 0;
     const first = at + size - blades;
     for (let i = first; i < at + size; i += STRIDE) {

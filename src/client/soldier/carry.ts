@@ -164,6 +164,23 @@ const HUNCH = 0.2;
  */
 const RUN_GUARD: Vec3 = [0.06, -0.62, 0.12];
 const PUMP = [0.3, 0.12];
+/**
+ * The Hunter's guard alive (the user, 2026-11-30: too stiff): each fist drifts on slow waves of
+ * its own, to the side, up and ahead (hertz, metres), and the left one waits LEFT lower and nearer
+ * than the right, not its mirror.
+ */
+const GUARD_DRIFT = [
+  [0.13, 0.035],
+  [0.3, 0.03],
+  [0.1, 0.05],
+];
+const LEFT = [0.04, 0.06];
+/**
+ * His run's pump, loose: the fist's height comes PUMP_LAG of a stride after its reach, so that it
+ * goes round rather than along a line; both fists drop PUMP_DROP as each foot lands, and the
+ * chest turns PUMP_TWIST after the fist that goes ahead (radians).
+ */
+const [PUMP_LAG, PUMP_DROP, PUMP_TWIST] = [0.1, 0.03, 0.1];
 /** How much of the run's pump the Hunter's guard gives way to at `speed`, 0 walking to 1 running. */
 export const pumping = (speed: number) => ease((speed - 1.5) / (RUN_SPEED - 2.5));
 
@@ -200,6 +217,11 @@ export const brandish = (
   const bd = sweep + (oneHand ? HUNCH * (1 - e) : 0);
   const spin = prog < 0 ? 0 : SWAY * tw;
   const pose = { ...from, yaw: from.yaw + spin };
+  // The Hunter running: his guard gives way to the run (RUN_GUARD), the fists low, each swinging
+  // against its leg, the right one ahead as the left foot lands (phase 0). Not through a cut.
+  const run = oneHand ? pumping(Math.hypot(p.vx, p.vz)) * (1 - e) : 0;
+  const sw = Math.cos(TAU * ph);
+  const pumped = PUMP_TWIST * sw * run;
   // The hands go round with the chest's whole twist and down and up with its bend.
   const [r, u, f] = basis(p.yaw + spin + (1 - SWAY) * tw, Math.max(p.pitch, -BOW) * e - 0.6 * bd);
   /** The camera's space at the eye (right, up, forward) to the world. */
@@ -217,24 +239,32 @@ export const brandish = (
   ]) {
     rot[j] = mul(
       rot[j],
-      mul(mul(axis([0, 1, 0], tw * k), axis([1, 0, 0], -bd * k)), axis([0, 0, 1], ln * k)),
+      mul(
+        mul(axis([0, 1, 0], tw * k + pumped * k), axis([1, 0, 0], -bd * k)),
+        axis([0, 0, 1], ln * k),
+      ),
     );
   }
+  // The head stays on his look as the chest turns with the pump.
+  rot[J.NECK] = mul(axis([0, 1, 0], -pumped), rot[J.NECK]);
   const s = solve(q);
   // The eye of the head, which a run leans forward and the trunk carries: the hands go with it.
   const eye = s.pos[J.HEAD];
   // Both hands round the grip, the left one BEHIND the right, the elbows down and out, the wrists
   // straight: the katana and the fists go as one piece where the arms hold it (clasp()).
-  // The Hunter running: his guard gives way to the run (RUN_GUARD), the fists low, each swinging
-  // against its leg, the right one ahead as the left foot lands (phase 0). Not through a cut.
-  const run = oneHand ? pumping(Math.hypot(p.vx, p.vz)) * (1 - e) : 0;
-  const sw = Math.cos(TAU * ph);
+  const up = Math.cos(TAU * (ph - PUMP_LAG));
+  const drop = PUMP_DROP * Math.cos(2 * TAU * (ph - PUMP_LAG));
+  const live = oneHand ? (1 - e) * (1 - run) : 0;
   /** A fist's place from the eye, from its guard `h`, on the `side` (1 right, -1 left). */
-  const guard = (h: number[], side: number): Vec3 => [
-    h[0] + (RUN_GUARD[0] - HUNT[0]) * run * side,
-    h[1] + (RUN_GUARD[1] - HUNT[1] + PUMP[1] * sw * side) * run,
-    h[2] + (RUN_GUARD[2] - HUNT[2] + PUMP[0] * sw * side) * run,
-  ];
+  const guard = (h: number[], side: number): Vec3 => {
+    const w = (i: number) =>
+      GUARD_DRIFT[i][1] * Math.sin(TAU * GUARD_DRIFT[i][0] * t + 1.9 * i + 1.3 * side) * live;
+    return [
+      h[0] + (RUN_GUARD[0] - HUNT[0]) * run * side + w(0),
+      h[1] + (RUN_GUARD[1] - HUNT[1] + PUMP[1] * up * side - drop) * run + w(1),
+      h[2] + (RUN_GUARD[2] - HUNT[2] + PUMP[0] * sw * side) * run + w(2),
+    ];
+  };
   const at = add(eye, turn(guard(g, 1)));
   const dir = unit(turn(g.slice(3, 6)));
   shrug(q, s, J.ARM_R, at);
@@ -244,7 +274,8 @@ export const brandish = (
     // the wrist left as the pose has it rather than turned onto a handle as wield() does. The
     // left hand up in the guard too, at the right one's height beside it, held there through a cut.
     reach(q, solve(q), J.ARM_R, at, poles[0]);
-    const left = add(eye, turn(guard([HUNT[0] - OFF_HAND, HUNT[1], HUNT[2]], -1)));
+    const rest = [HUNT[0] - OFF_HAND, HUNT[1] - LEFT[0] * live, HUNT[2] - LEFT[1] * live];
+    const left = add(eye, turn(guard(rest, -1)));
     shrug(q, s, J.ARM_L, left);
     reach(q, solve(q), J.ARM_L, left, poles[1]);
     return q;

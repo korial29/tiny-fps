@@ -3,6 +3,7 @@ import type { Face } from '../expression';
 import type { Prey } from '../feast';
 import type { Fours } from '../fours';
 import type { Gait, Seat } from '../gait';
+import type { Ease } from '../hunter';
 import type { Piece } from '../limbs';
 import type { Vec3 } from '../mesh';
 import type { solve } from '../rig';
@@ -40,6 +41,8 @@ export interface Runner {
   cannon: number;
   /** Seconds since the Hunter's disc came to his hand: its blades unfold over them (discOpen()). */
   disc: number;
+  /** The Hunter's arms: how much he stands at ease and how much they are his own (settle()). */
+  ease?: Ease;
   /** The limb a katana's cut took off, while he is down (see limbs.ts). */
   cut?: Piece;
   /** A Hunter's kill took the head and all four limbs (PlayerState.shred): the limbs, `cut` the head. */

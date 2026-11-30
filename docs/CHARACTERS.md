@@ -31,7 +31,9 @@ own renderer, a row per level of detail at a distance that picks it in a match (
 model change from every side and at every level before and after:
 `?role=hunter&views=0,90,180&lods=close,far&set=wield:1`. The page's head comment lists every
 parameter. `move=1` has him run on at his speed with the camera alongside, instead of on the
-spot (which reads as a jump). It needs a GPU: in headless Chrome, `--use-angle=metal`, not swiftshader.
+spot (which reads as a jump). `live=1` plays a real-time loop instead of the sheet: one Hunter per
+hold side by side, standing then running, to judge his motion (`holds`, `period`, `speed`, `away`).
+It needs a GPU: in headless Chrome, `--use-angle=metal`, not swiftshader.
 
 **Blender, as a sketchbook** (the user, 2026-11-24). Blender and the
 [blender-mcp](https://github.com/ahujasid/blender-mcp) server let an agent block out a shape in

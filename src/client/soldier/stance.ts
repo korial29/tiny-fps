@@ -22,7 +22,9 @@ import {
 import { footing } from '../footing';
 import { FOOT_UP } from '../fours';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait';
-import { BROUGHT, aimed, axes, grip, kindOf, loadFrame, span, swapOf } from '../gun';
+import { DISC_DRAW, settle, supple } from '../hunter';
+import { shafted } from './harpoon';
+import { BROUGHT, aimed, axes, grip, handOf, kindOf, loadFrame, span, swapOf } from '../gun';
 import { SLASH_TOP } from '../katana';
 import { basis } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -150,6 +152,15 @@ export const stance = (r: Runner) => {
       at: [pose.at[0], pose.at[1] - sink, pose.at[2]],
     };
   }
+  if (r.look?.role === ROLE.HUNTER && !busy && !p.wield) {
+    // His arms hang loose as he stands, and the one with the disc in its hand carries it low on
+    // the move (hunter/motion.ts). His claws' guard has its own life (brandish()), and his
+    // harpoon is in both hands (shafted()).
+    const hand = handOf(p);
+    const held = hand === 3 && !p.clip && r.disc >= DISC_DRAW.grab;
+    const ease = r.ease ?? settle([0, 0], p, Infinity);
+    pose = supple(pose, ease, r.t, r.gait.phase, Math.hypot(p.vx, p.vz), held);
+  }
   if (r.jab > 0.002 && !lying && r.blow != TAIL_BLOW) {
     // A punch: the striking fist out (the blow's), the other back to the hip, the chest behind it.
     // The xenomorph's sting is its tail's (xeno.ts), not an arm's.
@@ -257,6 +268,9 @@ export const stance = (r: Runner) => {
       return { s, sink, yaw: pose.yaw };
     }
     pose = carried(pose, s, r);
+    s = solve(pose);
+  } else if (r.look?.role === ROLE.HUNTER && handOf(p) === 0 && !p.sided && !busy) {
+    pose = shafted(pose, r);
     s = solve(pose);
   } else if ((r.aim > 0.01 || checking(r) > 0.01) && p.ammo >= 0 && !p.fists && !busy) {
     // Seated, the eye the gun is held out from is lower. Standing still, he looks at it now and

@@ -207,33 +207,282 @@
         border-radius: 16px;
         background: var(--card);
       }
-      /* The game mode: one for now, its goal in a line (the game's title screen tells it all). */
-      .mode {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 0 12px;
-        align-items: center;
+      /* The steps under the title: the mode first, then the map; the current one lit. */
+      .steps {
+        display: flex;
+        gap: 8px;
+        margin: 14px 0 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
       }
-      .mode b {
-        grid-row: span 2;
+      .steps li {
+        counter-increment: step;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .steps li + li::before {
+        content: '';
+        order: -2;
+        width: 28px;
+        height: 1px;
+        background: var(--line);
+      }
+      .steps li::after {
+        content: counter(step);
+        order: -1;
         display: grid;
         place-items: center;
-        width: 44px;
-        height: 44px;
+        width: 22px;
+        height: 22px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        font-size: 12px;
+      }
+      .steps button {
+        width: auto;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: default;
+      }
+      .steps li:not(.on) button {
+        cursor: pointer;
+        text-decoration: underline dotted #8d9aa788;
+        text-underline-offset: 4px;
+      }
+      .steps li:not(.on) button:hover {
+        color: var(--hot);
+      }
+      .steps li.on {
+        color: var(--fg);
+      }
+      .steps li.on::after {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #fff;
+      }
+      /* The modes: two large cards side by side, a picture, the rules and a story each. */
+      #modes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+      }
+      .mode-card {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        min-height: 0;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--card);
+        text-align: left;
+        cursor: pointer;
+        transition:
+          transform 0.15s,
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      .mode-card:hover,
+      .mode-card:focus-visible {
+        transform: translateY(-3px);
+        border-color: var(--accent);
+        box-shadow:
+          0 0 0 1px var(--accent),
+          0 18px 50px -16px #f7782a99;
+        outline: none;
+      }
+      .mode-card .art {
+        position: relative;
+        display: block;
+        border-bottom: 1px solid var(--line);
+      }
+      .mode-card canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        image-rendering: pixelated;
+      }
+      .mode-card .art b {
+        position: absolute;
+        left: 14px;
+        top: 12px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: #000a;
+        color: var(--hot);
+        font:
+          900 13px/1.2 ui-monospace,
+          monospace;
+        letter-spacing: 0.1em;
+      }
+      .mode-card .body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 18px 22px 22px;
+      }
+      .mode-card strong {
+        font-size: 28px;
+        font-weight: 900;
+        line-height: 1.1;
+        letter-spacing: 0.01em;
+      }
+      .mode-card em {
+        margin-top: -6px;
+        font-style: normal;
+        color: var(--hot);
+        font-weight: 700;
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .facts span {
+        padding: 2px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--field);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--fg);
+      }
+      .rules {
+        display: grid;
+        gap: 4px;
+      }
+      .rules span {
+        position: relative;
+        padding-left: 18px;
+        font-size: 14px;
+      }
+      .rules span::before {
+        content: '▸';
+        position: absolute;
+        left: 2px;
+        color: var(--accent);
+      }
+      .lore {
+        display: block;
+        margin-top: 4px;
+        padding: 12px 14px;
+        border-left: 3px solid #f7782a66;
+        border-radius: 0 10px 10px 0;
+        background: #0b1016;
+        font-size: 13.5px;
+        font-style: italic;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+      .lore small {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 11px;
+        font-style: normal;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #6b7884;
+      }
+      .cta {
+        margin-top: auto;
+        padding-top: 6px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: var(--accent);
+      }
+      .mode-card:hover .cta {
+        color: var(--hot);
+      }
+      /* The map screen's reminder of the mode picked: its picture small, what it is, the way back. */
+      .chosen {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 192px minmax(0, 1fr) auto;
+        gap: 20px;
+        align-items: center;
+        padding: 12px 20px 12px 12px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--card);
+      }
+      .chosen canvas {
+        display: block;
+        width: 192px;
+        aspect-ratio: 16 / 9;
         border-radius: 10px;
+        image-rendering: pixelated;
+      }
+      .chosen div {
+        display: grid;
+        gap: 4px;
+      }
+      .chosen small {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .chosen small b {
+        padding: 1px 6px;
+        border-radius: 5px;
         background: #f7782a26;
         color: var(--hot);
         font:
-          900 14px/1 system-ui,
-          sans-serif;
-        letter-spacing: 0.06em;
+          900 11px/1.3 ui-monospace,
+          monospace;
       }
-      .mode strong {
-        font-size: 16px;
+      .chosen strong {
+        font-size: 22px;
+        font-weight: 900;
+        line-height: 1.15;
       }
-      .mode span {
-        color: var(--muted);
+      .chosen em {
+        font-style: normal;
+        font-weight: 700;
+        color: var(--hot);
+      }
+      #game-rules {
         font-size: 13px;
+        color: var(--muted);
+      }
+      #back {
+        width: auto;
+        min-height: 38px;
+        padding: 4px 16px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      #back:hover {
+        border-color: var(--accent);
+      }
+      @media (max-width: 640px) {
+        .chosen {
+          grid-template-columns: 112px minmax(0, 1fr);
+        }
+        .chosen canvas {
+          width: 112px;
+        }
+        #game-rules {
+          display: none;
+        }
+        #back {
+          grid-column: 1 / -1;
+        }
       }
       /* A choice of a few: every option in sight, one click each. */
       .seg {
@@ -473,8 +722,24 @@
       <header>
         <h1>TINY FPS</h1>
         <p>A tiny multiplayer parkour shooter in the browser.</p>
+        <ol class="steps" aria-label="Steps">
+          <li id="step-mode"><button type="button" id="crumb-mode">Game mode</button></li>
+          <li id="step-map">Map and settings</li>
+        </ol>
       </header>
-      <form id="form">
+      <section id="modes" aria-label="Choose a game mode"></section>
+      <form id="form" hidden>
+        <div class="chosen" aria-label="Chosen game mode">
+          <canvas id="game-art" width="160" height="90"></canvas>
+          <div>
+            <small>Game mode <b id="game-tag">CTF</b></small>
+            <strong id="game-name">Capture the flag</strong>
+            <em id="game-hint">Team against team, across the rooftops.</em>
+            <span class="facts" id="game-facts"></span>
+            <span id="game-rules"></span>
+          </div>
+          <button type="button" id="back">← Change mode</button>
+        </div>
         <fieldset id="maps">
           <legend>Map</legend>
           <div class="maps">
@@ -520,18 +785,13 @@
           </div>
         </fieldset>
         <section class="panel" aria-label="Game settings">
-          <fieldset id="games">
+          <fieldset id="games" hidden>
             <legend>Game</legend>
             <div class="seg">
               <label><input type="radio" name="game" value="ctf" />Capture the flag</label>
               <label><input type="radio" name="game" value="survival" />Survival</label>
             </div>
           </fieldset>
-          <div class="mode">
-            <b id="game-tag">CTF</b>
-            <strong id="game-name">Capture the flag</strong>
-            <span id="game-hint">First to 3 captures, or the lead after 8 minutes</span>
-          </div>
           <label class="field"
             ><span class="label">Your name</span>
             <input name="name" maxlength="16" required autocomplete="nickname" spellcheck="false"
@@ -570,7 +830,7 @@
           </div>
         </section>
       </form>
-      <p class="keys">
+      <p class="keys" id="keys" hidden>
         Pick your character on the next screen. <kbd>Esc</kbd> in the game lists every key.
       </p>
     </main>

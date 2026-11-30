@@ -52,7 +52,7 @@ export const chain = (
   a: Vec3,
   b: Vec3,
   size: number[],
-  fine: (i: number) => number[],
+  fine: (i: number, n: number) => number[],
   shade = 1,
 ) => {
   const way: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -63,8 +63,10 @@ export const chain = (
   const pitch = size[0] - 2.4 * size[2];
   const n = Math.max(1, Math.round(len / pitch));
   for (let i = 0; i < n; i++) {
-    const [k, sides] = fine(i);
-    link(o, along(a, d, ((i + 0.5) * len) / n), d, i % 2 ? u : v, size, k, sides, shade);
+    // `thin`: how much of its bar's thickness a link keeps (a chain that fades out of sight).
+    const [k, sides, thin = 1] = fine(i, n);
+    const bar = [size[0], size[1], size[2] * thin];
+    link(o, along(a, d, ((i + 0.5) * len) / n), d, i % 2 ? u : v, bar, k, sides, shade);
   }
 };
 
@@ -80,16 +82,16 @@ export const under = (o: number[], p: Piece, down: number) => {
   link(o, [x, p.max[1] - 2.6, z], d, [1, 0, 0], [4.4, 1.5, 0.24], 3, 5);
 };
 
-/** One of the seven: from `a` up toward `to`, `high` metres of it, great links that thin out with the distance; a shackle at its foot. */
+/** One of the seven: from `a` straight toward `to`, up to the height `high`, great links that get coarser with the distance and thin to nothing at the top; a shackle at its foot. */
 export const heaven = (o: number[], a: Vec3, to: Vec3, high: number) => {
   const d = unit([to[0] - a[0], to[1] - a[1], to[2] - a[2]]);
   ball(o, a, [1.3, 1.3, 1.3], 5, q => iron(q, 1.2));
   chain(
     o,
     a,
-    along(a, d, high / d[1]),
+    along(a, d, (high - a[1]) / d[1]),
     [7.6, 4.2, 0.6],
-    i => (i < 3 ? [4, 7] : i < 10 ? [3, 6] : [3, 4]),
+    (i, n) => (i < 3 ? [4, 7] : i < 8 ? [3, 6] : [3, 5, Math.min(1, (n - i) / 6)]),
     1.5,
   );
 };

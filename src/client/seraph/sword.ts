@@ -1,10 +1,11 @@
 // Seraphfall's sword (docs/SERAPH.md): the guard a runner crosses the centre line on, the blade up
 // from it into the sternum, and under the guard the grip and the pommel, which nobody reaches.
-import { GILT, SHINE } from '../mesh';
+import { GILT, GLOSS, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Piece } from '../../shared/seraph/constants';
 import { GOLD, GRIP, IRON, PALE_GOLD, STEEL } from './constants';
-import { ball, blend, put, tone, tube } from './mesh';
+import { ball, blend, grid, tone, tube } from './mesh';
+import type { Vert } from './types';
 import { slab } from './slab';
 
 /** How far past the box each edge of the blade stands, along the guard: the faces across are the box's. */
@@ -72,18 +73,14 @@ export const blade = (o: number[], p: Piece, over: boolean) => {
     const n: Vec3 = [b[1] - a[1], 0, a[0] - b[0]];
     const l = Math.hypot(...n);
     const m: Vec3 = [n[0] / l, 0, n[2] / l];
-    // The flats are paler than the bevels: the blade reads from afar.
-    const c = (y: number) => tone(STEEL, (i % 3 ? 0.75 : 1) * (y > y0 ? 1 : 0.8));
-    const at = (q: number[], y: number): Vec3 => [q[0], y, q[1]];
-    for (const [q, y] of [
-      [a, y0],
-      [b, y0],
-      [b, y1],
-      [a, y0],
-      [b, y1],
-      [a, y1],
-    ] as [number[], number][]) {
-      put(o, [at(q, y), m, c(y)], SHINE);
-    }
+    // A flat (one face in three) has a fuller down its middle: a dark groove, its two sides leaning in.
+    const cuts = i % 3 ? [0, 1] : [0, 0.3, 0.5, 0.7, 1];
+    const lean = [0, 0.7, 0, -0.7, 0];
+    const at = (t: number, y: number, k: number): Vert => [
+      [a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t],
+      i % 3 ? m : unit([m[0], 0, m[2] + lean[k] * Math.sign(b[1] - a[1])]),
+      tone(STEEL, (i % 3 ? 0.7 : k == 2 ? 0.45 : 1) * (y > y0 ? 1 : 0.8)),
+    ];
+    grid(o, cuts.length - 1, 1, (k, j) => at(cuts[k], j ? y1 : y0, k), GLOSS);
   });
 };

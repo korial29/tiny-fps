@@ -17,11 +17,14 @@ export const skull = (o: number[], p: Piece) => {
   const mid = (lo[2] + hi[2]) / 2;
   const c: Vec3 = [(lo[0] + hi[0]) / 2 + 1, (lo[1] + hi[1]) / 2 - 0.5, mid];
   const r: Vec3 = [8.6, 7.6, 7.9];
+  /** How much of the swelling a point of the box takes: none on the two faces a runner touches. */
+  const swell = (q: Vec3) => sm((hi[1] - q[1]) / EASE) * sm((q[0] - lo[0]) / EASE);
   rbox(o, lo, hi, {
     seg: [7, 6, 7],
-    paint: (q, edge, d) => blend(bony(q, d[1] < 0 ? 0.75 : 1), PLUME_EDGE, edge * 0.5),
+    // The worn edge only where the box's edges are still edges: on the cranium they are gone.
+    paint: (q, edge) => blend(bony(q), PLUME_EDGE, edge * 0.5 * (1 - swell(q))),
     warp: (q): Vec3 => {
-      const b = sm((hi[1] - q[1]) / EASE) * sm((q[0] - lo[0]) / EASE);
+      const b = swell(q);
       const d = unit([q[0] - c[0], q[1] - c[1], q[2] - c[2]]);
       const k = 1 / Math.hypot(d[0] / r[0], d[1] / r[1], d[2] / r[2]);
       return [0, 1, 2].map(i => q[i] + (c[i] + d[i] * k - q[i]) * b) as Vec3;
@@ -46,7 +49,9 @@ export const skull = (o: number[], p: Piece) => {
   const dark = () => [0.03, 0.02, 0.02];
   const y = c[1] - r[1];
   for (const s of [-1, 1]) {
-    ball(o, [c[0] + 2.6, y + 0.9, mid + s * 2.9], [1.9, 1.3, 1.8], 6, dark);
+    ball(o, [c[0] + 2.8, y + 1, mid + s * 3], [2.2, 1.5, 2], 6, dark);
+    // The brow over each socket.
+    ball(o, [c[0] + 5.2, y + 2.3, mid + s * 3], [1.3, 1.1, 2.6], 5, q => bony(q, 1.05));
   }
   ball(o, [c[0] + 5.6, y + 1.9, mid], [1.1, 1.2, 0.8], 5, dark);
   for (let i = -5; i <= 5; i++) {

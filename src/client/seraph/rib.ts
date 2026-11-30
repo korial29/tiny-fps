@@ -21,6 +21,28 @@ export const bone = (o: number[], p: Piece) => {
   const { min: lo, max: hi } = p;
   const size = [hi[0] - lo[0], hi[2] - lo[2]];
   slab(o, p, { rgb: BONE, edge: PLUME_EDGE, under: MARROW, keel: Math.min(1.4, size[0] / 6) });
+  if (Math.min(...size) > 20) {
+    // The back: the spine's knobs along its middle and the ribs' lines out from them, a hand's width proud.
+    const mid = (lo[2] + hi[2]) / 2;
+    const y = hi[1] - 0.02;
+    for (let x = lo[0] + 2.2; x < hi[0] - 1; x += 2.6) {
+      ball(o, [x, y, mid], [0.95, 0.13, 1.2], 6, q => tone(bony(q), 1.12), undefined, -1, [0, 3]);
+      for (const s of [-1, 1]) {
+        const path = [1.5, 5, size[1] / 2 - 0.9].map((d, i): Vec3 => [
+          x - 0.35 * i * i,
+          y,
+          mid + s * d,
+        ]);
+        tube(
+          o,
+          path,
+          i => [0.11 - 0.03 * i, 0.5 - 0.1 * i],
+          5,
+          q => tone(bony(q), 1.1),
+        );
+      }
+    }
+  }
   // The knuckles: under the ledge at both ends of the slab's length, small on the great slabs.
   const a = size[0] > size[1] ? 0 : 2;
   const r = Math.min(1.1, Math.min(...size) / 6);
@@ -53,7 +75,8 @@ const RIB: Style = {
   },
   groove: 0,
   band: 1.4,
-  arch: [1, 1.3],
+  // No arch over its top: the back lies on it.
+  arch: [0, 2.4],
   slant: 0,
 };
 

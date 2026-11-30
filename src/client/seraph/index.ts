@@ -15,10 +15,10 @@ import { arches } from './rib';
 import { limbs, shroud, spine } from './spine';
 import { hangers, HOLDS, SHOULDER, wing } from './wing';
 
-/** Where the seven chains lead: a point far over the body, so that they draw together as they rise. */
-const HEAVEN: Vec3 = [FRAME.chest, 900, MID];
-/** How high over its hold a chain is drawn, metres: past that it is out of every view. */
-const RISE = 170;
+/** Where the seven chains lead: the Gate, the opening of light the sky draws far over the heart. */
+const GATE: Vec3 = [FRAME.chest, 400, MID];
+/** The height a chain is drawn up to, metres: it thins into the haze well before the Gate. */
+const RISE = 120;
 
 /** How many vertices each family has, for the budget (docs/PERFORMANCE.md): filled by sculpture(). */
 export const COUNT: Record<string, number> = {};
@@ -46,11 +46,10 @@ export function* sculpture(): Generator<undefined, number[], undefined> {
   COUNT.body = (2 * (half.length - from)) / STRIDE;
   from = half.length;
   hangers(half);
+  // Three a side (the wrist, the elbow, the shoulder blade): with the one at the base of the spine, the seven.
   for (const hold of HOLDS) {
-    heaven(half, hold, HEAVEN, RISE);
+    heaven(half, hold, GATE, RISE);
   }
-  // Two more, off the ankles: with the spine's, the seven.
-  heaven(half, [-33, -11, MID + 8], HEAVEN, RISE);
   COUNT.chains = (2 * (half.length - from)) / STRIDE;
   yield;
   let all = o.concat(half, mirrored(half, MID));
@@ -59,7 +58,7 @@ export function* sculpture(): Generator<undefined, number[], undefined> {
   shroud(line, MID, LEVEL.high);
   COUNT.body += line.length / STRIDE;
   from = line.length;
-  heaven(line, [9, LEVEL.high - 1.5, MID], HEAVEN, RISE);
+  heaven(line, [9, LEVEL.high - 1.5, MID], GATE, RISE);
   COUNT.chains += (line.length - from) / STRIDE;
   from = line.length;
   ring(line, [FRAME.head + 7, LEVEL.halo + 9.5, MID], 17, [-0.22, 1, 0.1], [2.5, 3.4]);

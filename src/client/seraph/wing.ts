@@ -11,9 +11,9 @@ import { old } from './rib';
 
 /** The arm: the shoulder, the elbow, the wrist and the hand's end past the perch. */
 export const SHOULDER: Vec3 = [63, 17.5, WING.root - 0.5];
-const ELBOW: Vec3 = [70, 12.5, 131];
-export const WRIST: Vec3 = [71.5, 11.5, 160];
-const HAND: Vec3 = [64, 11, WING.tip + 4];
+const ELBOW: Vec3 = [75, 12.5, 131];
+export const WRIST: Vec3 = [78, 11.5, 160];
+const HAND: Vec3 = [66, 11, WING.tip + 4];
 /** The spar the secondaries trail from: along the tail's side of the lanes, under them. */
 const SPAR = { x: PERCH.x[0] - 0.8, y: 8.5 };
 /** Where the primaries leave from: under the perch's rim. */
@@ -62,10 +62,10 @@ export const wing = (o: number[]) => {
   }
   // The blind: long feathers from under the arm to under the Ribs' lane, between the routes' heights
   // and on edge like a blind's slats: a wall of feathers from afar, lines from over them, and no
-  // floor to anyone. Short of the rib arcade near the body, and of the stair's well.
+  // floor to anyone. Short of the rib arcade near the body, and of the stair's well near the perch.
   const [z0, z1] = [WING.root + 3, PERCH.z[0] - 1.5];
   for (let z = z0; z < z1; z += 3.6) {
-    const to = z < WING.root + 14 ? LANE.ribs[1] + 3 : LANE.ribs[0] + 3.5;
+    const to = z < WING.root + 14 || z > PERCH.z[0] - 24 ? LANE.ribs[1] + 3 : LANE.ribs[0] + 3.5;
     const from = lerp(ELBOW[0], WRIST[0], (z - ELBOW[2]) / (WRIST[2] - ELBOW[2])) - 3.5;
     plume(o, [from, 8.2, z], [-1, -0.03, 0.03], from - to, 2.5, 1.2, 0.07, 12, false, id++);
   }
@@ -87,7 +87,7 @@ export const wing = (o: number[]) => {
     const t = i / (m - 1);
     const root: Vec3 = [SPAR.x - 0.3, SPAR.y + 1.5 * t - 0.2, lerp(z0, z1, t)];
     const way: Vec3 = [-1, -0.1, 0.08 + 0.55 * t * t];
-    plume(o, root, way, 33 + 12 * t + 3 * rnd(i), 4.4, 0.3, 0.2, 16, true, id++);
+    plume(o, root, way, 33 + 12 * t + 3 * rnd(i), 4.4, 0.14, 0.2, 16, true, id++);
     plume(
       o,
       [root[0], root[1] + 0.9, root[2] + 1.8],
@@ -116,7 +116,7 @@ export const wing = (o: number[]) => {
       way,
       40 + 14 * Math.sin((Math.PI * j) / (p - 1)) + 2 * rnd(j, 3),
       4.3,
-      0.3,
+      0.16,
       0.14,
       18,
       true,
@@ -156,8 +156,12 @@ export const hangers = (o: number[]) => {
   }
 };
 
-/** Where red's two chains to Heaven take the wing: at the wrist, and at the tail's corner past the perch. */
+/**
+ * Where red's three chains to the Gate take the body: the wing's wrist and elbow, and the shoulder
+ * blade, on the rib arch past the arcade (clear of the Pinion's run and of the ring's arcs).
+ */
 export const HOLDS: Vec3[] = [
-  [WRIST[0] + 1.5, WRIST[1] + 1, WRIST[2]],
-  [PERCH.x[0] + 20, 10, WING.tip + 12],
+  [WRIST[0], WRIST[1] + 1, WRIST[2]],
+  [ELBOW[0], ELBOW[1] + 1, ELBOW[2]],
+  [47.2, 19.5, WING.root + 7.5],
 ];

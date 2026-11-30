@@ -36,9 +36,7 @@ const limb = (o: number[], a: Vec3, b: Vec3, r: number, sag = 0) => {
     8,
     q => old(q),
   );
-  for (const c of [a, b]) {
-    ball(o, c, [r * 1.35, r * 1.35, r * 1.35], 5, q => old(q, 1.05));
-  }
+  ball(o, b, [r * 1.35, r * 1.35, r * 1.35], 4, q => old(q, 1.05));
 };
 
 /**
@@ -47,7 +45,7 @@ const limb = (o: number[], a: Vec3, b: Vec3, r: number, sag = 0) => {
  */
 export const spine = (o: number[], mid: number, [x0, x1]: number[], high: number) => {
   for (let x = x0 + 1.5; x < x1; x += 2.6) {
-    ball(o, [x, high - 1.6, mid], [1.05, 1, 1.5], 5, q => bony(q, 0.7));
+    ball(o, [x, high - 1.6, mid], [1.05, 1, 1.5], 4, q => bony(q, 0.7));
   }
   let k = 0;
   for (let x = x0 - 2.4; x > 5; x -= 2.7, k++) {
@@ -100,6 +98,7 @@ export const limbs = (o: number[], mid: number, shoulder: Vec3) => {
   const hip: Vec3 = [1, 15.5, mid + 6.5];
   const knee: Vec3 = [-21, 8, mid + 9.5];
   const ankle: Vec3 = [-33, -12, mid + 8];
+  ball(o, hip, [2, 2, 2], 4, q => old(q, 1.05));
   limb(o, hip, knee, 1.5, 1);
   limb(o, knee, ankle, 1.15);
   limb(o, ankle, [-39, -16, mid + 8.5], 0.7);

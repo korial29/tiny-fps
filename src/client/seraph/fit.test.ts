@@ -9,6 +9,8 @@ import { sculpture } from './index';
 const INSET = 0.4;
 /** How far in front of a touched face nothing is drawn but its own skin: what a hand or a foot would go through. */
 const CLEAR = 0.5;
+/** The same over a top that is walked: nothing drawn stands on a floor, but another box's own skin. */
+const HEAD = 2;
 
 type Tri = number[];
 const triangles = (v: number[]): Tri[] => {
@@ -76,7 +78,7 @@ const check = (pieces: Piece[], tris: Tri[]) => {
         const hi = (k: number) => Math.max(t[k], t[3 + k], t[6 + k]);
         return (
           hi(a) > at - CLEAR &&
-          lo(a) < at + CLEAR &&
+          lo(a) < at + HEAD &&
           hi(u) > p.min[u] &&
           lo(u) < p.max[u] &&
           hi(w) > p.min[w] &&
@@ -97,7 +99,12 @@ const check = (pieces: Piece[], tris: Tri[]) => {
         if (!off.some(d => Math.abs(d) <= SKIN)) {
           bare.push(`${name}: nearest ${Math.min(...off.map(Math.abs)).toFixed(2)}`);
         }
-        const front = off.filter(d => d > SKIN && d <= CLEAR);
+        const reach = a == 1 && s > 0 ? HEAD : CLEAR;
+        const front = off.filter(d => {
+          const hit = [...q];
+          hit[a] = at + s * d;
+          return d > SKIN && d <= reach && !LAYOUT.some(b => b !== p && inside(b, hit, 0.5));
+        });
         if (front.length) {
           hidden.push(`${name}: ${front.map(d => d.toFixed(2))} in front`);
         }

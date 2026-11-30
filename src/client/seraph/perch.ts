@@ -4,7 +4,8 @@
 import type { Vec3 } from '../mesh';
 import { BLUE, MID, RED, type Piece } from '../../shared/seraph/constants';
 import { BONE, ICHOR, MARROW, PLUME_EDGE, VESSEL } from './constants';
-import { ball, blend, grid, noise, rbox, TAU, tone, tube } from './mesh';
+import { plume } from './feather';
+import { ball, blend, grid, noise, rbox, rnd, TAU, tone, tube } from './mesh';
 import { bony } from './rib';
 import { slab } from './slab';
 
@@ -32,6 +33,34 @@ export const perch = (o: number[], p: Piece, flag: number[]) => {
       [0, 1, 0],
       true,
     );
+  }
+  // The wing cut in its top behind the flag: feathers a finger proud, sunk at their edges.
+  const out = red ? 1 : -1;
+  for (let i = -3; i <= 3; i++) {
+    const a = i * 0.36;
+    plume(
+      o,
+      [flag[0] + 2.2 * Math.sin(a), hi[1] + 0.07, z + out * 1.2],
+      [Math.sin(a), 0, out * Math.cos(a)],
+      6.2 - 0.3 * i * i,
+      1.05,
+      0,
+      0,
+      8,
+      false,
+      70 + i,
+    );
+  }
+  // The ruff: short feathers out from under its ledge and down, on its flanks and between the lanes on its front.
+  const hang = (root: Vec3, way: Vec3, id: number) =>
+    plume(o, root, way, 5.5 + 2 * rnd(id), 1.6, 0, 0.3, 7, false, 80 + id);
+  const y = hi[1] - 1.1;
+  for (let c = lo[2] + 1.5; c < hi[2]; c += 2.7) {
+    hang([lo[0] + 0.3, y, c], [-1, -0.3, out * 0.3], c);
+    hang([hi[0] - 0.3, y, c], [1, -0.3, out * 0.3], c + 1);
+  }
+  for (const x of [33, 46.3, 49.7, 60]) {
+    hang([x, y, red ? lo[2] + 0.3 : hi[2] - 0.3], [0, -0.45, -out], x);
   }
   for (const x of [lo[0] + 2, hi[0] - 2]) {
     for (const c of [lo[2] + 2, hi[2] - 2]) {

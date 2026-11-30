@@ -21,8 +21,8 @@ export const VANE: Style = {
     return tone(c, (k % 2 ? 1 : 0.9) * (0.92 + 0.08 * rnd(k)) * (0.85 + 0.15 * sm(u * 8)));
   },
   groove: 0.3,
-  band: 0.75,
-  arch: [1.5, 1.1],
+  band: 0.9,
+  arch: [3.4, 1.4],
   slant: 4.5,
   shaft: SHAFT,
 };
@@ -135,7 +135,7 @@ const outline = (t: number) =>
 /**
  * A great plume nobody touches, from `root` along `dir`, `len` long and `wide` at its widest half:
  * a sheet cut into bands that lean toward the tip, bent down by `droop` and rolled by `roll` round
- * its shaft, notched where barbs have parted. Ashen, charred toward the tip. `fine` gives it a
+ * its shaft, notched where barbs have parted. White-blue, scorched toward the tip. `fine` gives it a
  * camber across and a shaft that stands out.
  */
 export const plume = (

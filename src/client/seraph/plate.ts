@@ -47,7 +47,8 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, flat = fals
   for (const f of CAPS) {
     rows.push([l1 + CAP * f, 1, Math.sqrt(1 - f * f)]);
   }
-  const arc = (u: number) => Math.sin(Math.PI * u) ** 0.8;
+  // The arch is highest nearer the root: the outline falls away toward the tip.
+  const arc = (u: number) => Math.sin(Math.PI * (tip > 0 ? u : 1 - u) ** 0.7) ** 0.8;
   const top = (r: number[]) => mid + (y1 + OFF + st.arch[0] * arc(r[1]) - mid) * r[2];
   const foot = (r: number[]) =>
     flat ? y0 : mid - (mid - y0 + OFF + st.arch[1] * arc(r[1])) * r[2];

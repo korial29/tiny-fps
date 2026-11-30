@@ -143,6 +143,8 @@ export class Room {
 
   /** Ticks each human down in survival waits before his own count runs (rest()). */
   downs = new Map<number, number>();
+  /** Survival: the ticks each fallen xenomorph has lain, for its pool of acid (XENO_ROT). */
+  rots = new Map<number, number>();
 
   /** Lairs given so far, so that the next xenomorph comes in elsewhere. */
   lairs = 0;

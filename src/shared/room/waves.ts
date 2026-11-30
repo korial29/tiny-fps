@@ -12,6 +12,7 @@ import {
   WAVE_BREAK,
   WAVE_TIME,
   XENOS,
+  XENO_ROT,
   isSurvival,
   waveBite,
   wavePace,
@@ -59,6 +60,9 @@ export const waving = {
     for (const p of xenos) {
       if (p.state.down) {
         p.state.down = DOWN_TICKS;
+        this.rots.set(p.info.id, (this.rots.get(p.info.id) ?? 0) + 1);
+      } else {
+        this.rots.delete(p.info.id);
       }
     }
     if (this.ticks % POOL_EVERY === 0) {
@@ -126,6 +130,7 @@ export const waving = {
     this.horde = 0;
     this.lull = WAVE_BREAK * TICK_HZ;
     this.downs.clear();
+    this.rots.clear();
   },
 
   /** Where the xenomorph `id` comes in: a lair (lairs.ts), facing the nearest human. */
@@ -176,9 +181,11 @@ export const waving = {
     return out;
   },
 
-  /** Each human up standing in a fallen xenomorph's pool of acid loses POOL_HP to it. */
+  /** Each human up standing in a fallen xenomorph's pool of acid, for XENO_ROT, loses POOL_HP to it. */
   sear(this: Room, humans: Player[], xenos: Player[]): void {
-    const pools = xenos.filter(x => x.state.down);
+    const pools = xenos.filter(
+      x => x.state.down && (this.rots.get(x.info.id) ?? 0) <= XENO_ROT * TICK_HZ,
+    );
     for (const h of humans) {
       const x = h.state.down ? undefined : pools.find(q => inPool(h.state, q.state));
       if (x) {

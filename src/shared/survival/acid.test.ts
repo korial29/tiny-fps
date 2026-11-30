@@ -5,7 +5,7 @@ import { ROOFTOPS } from '../map';
 import { Room } from '../room';
 import type { Player } from '../room/shared';
 import type { Conn, PlayerState } from '../types';
-import { HUMANS, WAVE_BREAK, XENOS } from '.';
+import { HUMANS, WAVE_BREAK, XENOS, XENO_ROT } from '.';
 import {
   POOL_DEPTH,
   POOL_EVERY,
@@ -82,6 +82,28 @@ describe('survival: acid pools', () => {
       r.tick();
     }
     expect(h.state.hp).toBe(before - 2 * POOL_HP);
+  });
+
+  it('dries up XENO_ROT after the xenomorph fell, counted by the room', () => {
+    const { r, x, humans } = fallen(1);
+    const [h] = humans;
+    // The next wave held off, so the xenomorph keeps lying.
+    r.lull = 10 * XENO_ROT * TICK_HZ;
+    // Out of the pool while the room counts how long it has lain.
+    place(h, x.state.x + 20, x.state.y, x.state.z);
+    for (let k = 0; k < XENO_ROT * TICK_HZ; k++) {
+      r.tick();
+    }
+    expect(x.state.down).toBeGreaterThan(0);
+    const hp = h.state.hp;
+    place(h, x.state.x + 0.3, x.state.y, x.state.z);
+    r.sear(humans, [x]);
+    expect(h.state.hp).toBe(hp - POOL_HP);
+    r.tick();
+    const dry = h.state.hp;
+    place(h, x.state.x + 0.3, x.state.y, x.state.z);
+    r.sear(humans, [x]);
+    expect(h.state.hp).toBe(dry);
   });
 
   it('spares a human jumping over it', () => {

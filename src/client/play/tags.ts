@@ -28,7 +28,7 @@ export const createTags = (
   return {
     tags,
     label,
-    /** Puts each tag over its player, seen from `pov`; `gone` tells one disintegrated by the strike. */
+    /** Puts each tag over its player, seen from `pov`; `gone` tells one down whose name is not shown (disintegrated by the strike, a fallen xenomorph in survival). */
     frame(
       me: PlayerState | undefined,
       others: PlayerState[],
@@ -41,7 +41,7 @@ export const createTags = (
       for (const p of others) {
         const top: [number, number, number] = [p.x, p.y + PLAYER_H + 0.3, p.z];
         // Behind a wall the tag would give the player away.
-        // Nor is the tag of one disintegrated shown.
+        // Nor is the tag of one `gone` shown.
         const at =
           me && !(p.down && gone(p.id)) && !hidden(world, pov, top)
             ? rd?.project(...top)

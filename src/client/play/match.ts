@@ -1,6 +1,8 @@
 import { EXEC, HP_MAX, LOCK_WIN } from '../../shared/constants';
 import { sabering } from '../../shared/gun';
-import { looked } from '../survival/look';
+import { XENOS } from '../../shared/survival';
+import { createRot } from '../survival/rot';
+import { isNeutral, looked } from '../survival/look';
 import { basis, dot } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { mapOf } from '../../shared/maps';
@@ -208,6 +210,8 @@ export const play = (
     () => colors,
   );
   const team = (id: number) => teams.get(id);
+  /** Survival: a fallen xenomorph's body goes after a while. */
+  const rot = createRot();
   /** The bot view (watch.ts): B looks through a bot's eyes, the next one, then the own again. */
   const botcam = createWatch(screen);
   const onKey = (e: KeyboardEvent) => {
@@ -430,9 +434,17 @@ export const play = (
     const st = match?.station;
     const bunker = world.def.station?.kind === 'bunker';
     const flashed = (id: number) => st?.phase === PHASE.STRUCK && team(id) != st.team;
-    const gone = (id: number) => !bunker && flashed(id);
     const struck = st?.phase === PHASE.STRUCK && !bunker;
-    const visible = struck ? others.filter(p => !(p.down && gone(p.id))) : others;
+    // In survival a fallen xenomorph's body goes XENO_ROT after it fell, its name at once.
+    const horde = isNeutral();
+    const xeno = (id: number) => team(id) === XENOS;
+    if (horde) {
+      rot.see(others, now, xeno);
+    }
+    const rotten = (id: number) => horde && rot.gone(id, now);
+    const gone = (id: number) => (struck && flashed(id)) || rotten(id);
+    const unnamed = (id: number) => gone(id) || (horde && xeno(id));
+    const visible = struck || horde ? others.filter(p => !(p.down && gone(p.id))) : others;
     const eye: [number, number, number] = me ? [me.x, me.y + eyeHeight(me), me.z] : [0, 0, 0];
     const { station } = world.def;
     // The arming's beat sounds it first (beats.ts): the repeats start KLAXON after.
@@ -681,7 +693,7 @@ export const play = (
     }
     hullHud(hud, world, me, seat, rovers, pov, rd);
     matchHud(hud, world, match, me, rd, you, !!car?.ship, eye, view, bases, who, names, ended);
-    drawTags(me, others, pov, rd, world, gone);
+    drawTags(me, others, pov, rd, world, unnamed);
 
     played ||= ctl.locked();
     started ||= played;

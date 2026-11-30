@@ -87,6 +87,39 @@ view). Each pass fixes the worst square or pixelated spot and is checked against
 from where a runner stands, curved silhouettes, bevelled edges, no visible repeat of the 128 px
 textures, no shimmer on chains and thin feathers.
 
+## Audio
+
+All of it is synthesised at load (`src/client/sfx/air.ts`, `src/client/sfx/music.ts`): no recording,
+no asset. Tested in `src/client/sfx/seraph.test.ts`. Nobody has listened to it yet: the levels are
+set against Landfall's by their numbers (peak, RMS, share of the mix), not by ear.
+
+The air is `AIRS.seraphfall` (`SERAPHFALL`): four beds that loop, mixed each frame by where the
+listener's eyes are, and a cry now and then. `up` is the eye's height from `LEVEL.low` (0, the
+Chains route) to `LEVEL.halo` (1), `down` is `(1 - up)` cubed, `fall` runs from the Chains route (0)
+to the kill floor (1).
+
+| Bed       | What it is                                                                             | Volume (0 to 1 of the world's bus)                                                                                             |
+| --------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `gale()`  | 10 s: a broad band of noise and a whistle (a narrow resonance wandering 400 to 900 Hz) | 0.05 to 0.3 with `up`, swelling and easing with the time (0.4 to 1 of it), never still                                         |
+| `choir()` | 12 s: D4, A4, D5 and F5, two voices a note that beat slowly, an open "ah", a vibrato   | 0.02 at the chains to 0.3 under the ring: `up` squared, clearest near the halo's ring                                          |
+| `abyss()` | 10 s: noise under some 70 Hz, heaving three times a loop                               | 0.08 over the back, 0.5 on the Chains route, up to 1 in a fall toward Hell                                                     |
+| `blaze()` | Landfall's fire: a rumble that crackles                                                | full within a few metres of a geyser of embers (`PYRES`), none past 24 m; 0.15 of it rises to the Chains route, more in a fall |
+
+The cry is a chain taking the weight: two muffled low saws sliding apart, two partials of the iron
+that are no harmonics of one another, and the creak of a link that slips; three seconds, every 5 to
+14 s, at a random pitch and from a random point over the body (`from()`), so it is sparse and never
+twice the same. It is placed in space as any sound and unheard past 80 m.
+
+The beds loop without a click: the choir's every pitch, beat, vibrato and swell is a whole number of
+periods of its loop, and the noise beds cross-fade their end into their start (`seam()`) with
+wanderings that are whole numbers of periods too. `mix()` writes into the array it is given: nothing
+is made a frame.
+
+The song is `SONGS.seraphfall` (`dirge()`): sixteen bars in D minor at 60 bpm, 64 s. An organ (a
+table of its stops, the unison beating at half a hertz) holds Dm, Bb and Gm over a pedal D, then an
+open A; a bell (strike, hum, minor third and octave) tolls a falling motif (`KNELL`) twice a bar,
+then from the octave on the second pass, with one far echo. Its peak is the default music's (0.35).
+
 ## As built
 
 The grey box (2026-11-30): collision only, every box a drawn brush tinted by its kind. Code in

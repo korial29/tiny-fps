@@ -50,7 +50,16 @@ at 30 Hz (`SNAP_EVERY` 2 of `TICK_HZ` 60): a 5-byte head (type, tick, player cou
 
 ### Maps and the host
 
-the room plays `MAPS[rules.map]` (`maps.ts`: `highline`, `tranquility`), or the `WorldDef` given to its constructor. The host is the player in the room the longest (`Player.since`); only his `{ t: 'map', map }` counts, kept as `next` and loaded (`Room.load()`: new world, `Ctf`, packs, history) at the next match start or when the room empties, never mid-match. The roster carries `map`, `host` and `next`. The client's `tinyFps()` owns the socket; `play()` is the scene of one map behind a socket of its own, and a roster with another map destroys it and mounts the new map on the same connection (no second join). The game's menu offers no map (the user, 2026-11-13): the HUD has no map picker, the map is the join page's choice (the room still takes a host's `{ t: 'map' }`). There is no level progression. Health, the gun, the racks and the packs are the weapon (`WEAPON.md`, below).
+the room plays `MAPS[rules.map]`, or the `WorldDef` given to its constructor. `src/shared/maps.ts` holds the four maps by key (`mapOf()`, `mapKey()`: an unknown key is Highline):
+
+| Key           | `WorldDef` | Entry file (its pieces)                       | Client scenery (`WorldDef.scenery`, `decor()` in `render/scene.ts`)      | Air and song (`AIRS`, `SONGS`)    | Doc         |
+| ------------- | ---------- | --------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------- | ----------- |
+| `highline`    | `HIGHLINE` | `src/shared/map.ts`                           | none of its own: the city, the street and the skyline                    | no air, `sky()`                   | `PLAN.md`   |
+| `tranquility` | `MOON`     | `src/shared/moon.ts` (`moonbase.ts`)          | `'moon'`: the lazy chunk `src/client/tranquility.ts`                     | no air, `moon()`                  | `MOON.md`   |
+| `landfall`    | `BEACH`    | `src/shared/beach.ts` (re-exports `beach/`)   | `'beach'`: the lazy chunk `src/client/landfall.ts`                       | `LANDFALL`, the default `music()` | `BEACH.md`  |
+| `seraphfall`  | `SERAPH`   | `src/shared/seraph.ts` (re-exports `seraph/`) | `'seraph'`: a grey box so far, its brushes alone under the sky, no chunk | `SERAPHFALL`, `dirge()`           | `SERAPH.md` |
+
+The demo's join page has a card per map (`demo/index.html`, its picture in `demo/maps/<key>.jpg`, its words the def's `tag`, `name` and `lore`), and the server takes `MAP=<key>` (`src/server/cli.ts`). The host is the player in the room the longest (`Player.since`); only his `{ t: 'map', map }` counts, kept as `next` and loaded (`Room.load()`: new world, `Ctf`, packs, history) at the next match start or when the room empties, never mid-match. The roster carries `map`, `host` and `next`. The client's `tinyFps()` owns the socket; `play()` is the scene of one map behind a socket of its own, and a roster with another map destroys it and mounts the new map on the same connection (no second join). The game's menu offers no map (the user, 2026-11-13): the HUD has no map picker, the map is the join page's choice (the room still takes a host's `{ t: 'map' }`). There is no level progression. Health, the gun, the racks and the packs are the weapon (`WEAPON.md`, below).
 
 ### Bots
 

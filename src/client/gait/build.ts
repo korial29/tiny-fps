@@ -1,0 +1,313 @@
+import { FALL } from '../../shared/types';
+import type { Vec3 } from '../mesh';
+import { JOINT as J, axis, mul, slerp, turn } from '../rig';
+import type { Quat } from '../rig';
+import { damp } from '../spring';
+import { LEG, SOLE, TAU, X, Y, Z, arc, clamp, ease, inv, limb, low } from './maths';
+import { FALLS, FK, IDENT, MOVE, MOVES, SIT, SWIM_PITCH, fk, keyed, tipped } from './moves';
+import {
+  BANK,
+  BREATH,
+  FIDGETS,
+  DIP,
+  FISTS,
+  GIVE,
+  CLEAR,
+  FLEX,
+  HY,
+  KA,
+  KAMAE,
+  KR,
+  LEAN,
+  LOW,
+  LOW_GUARD,
+  W,
+  YAW,
+} from './constants';
+import { SHIFT, SHRUG } from './fidget';
+import type { State } from './state';
+import { reach } from './reach';
+
+export const build = (me: State) => {
+  const { rot } = me.out;
+  const g = me.gate;
+  const sw = (k: number) => me.sp[W + 2 * k];
+  const [lean, bank, yo, dip, crouch] = [
+    me.sp[LEAN],
+    me.sp[BANK],
+    me.sp[YAW],
+    me.sp[DIP],
+    me.sp[LOW],
+  ];
+  const [c1, c2] = [Math.cos(TAU * me.ph), Math.cos(2 * TAU * me.ph)];
+  // Positive turns about z lean to the left; negative about x lean forward.
+  const side = Math.cos(TAU * (me.ph - (1 + me.duty) / 2));
+  const idle = 1 - g;
+  // Standing still, the weight goes onto one leg now and then: the hips over it, the other side
+  // of the pelvis down (SHIFT); or the shoulders roll up, forward and back (SHRUG).
+  const wt = me.fid.kind == SHIFT ? me.fid.k * me.fid.side * idle : 0;
+  const shrug = me.fid.kind == SHRUG ? me.fid.k * idle : 0;
+  const [rise, back] = [Math.sin(Math.PI * me.fid.u), Math.sin(TAU * me.fid.u)].map(v => v * shrug);
+  const obl = me.P.po * g * side + FIDGETS.tip * wt;
+  const tilt = me.P.pt + me.who[3] + me.P.pa * g * c2;
+  const turn_ = (me.P.cc + me.P.pr) * g * c1;
+  // In faster than out: a second harmonic leans the wave.
+  const wave = TAU * BREATH[0] * me.time + me.who[1] * 5;
+  const air = idle * (Math.sin(wave) + 0.25 * Math.sin(2 * wave));
+  const breath = air * BREATH[1];
+  const shift = idle * 0.012 * Math.sin(TAU * 0.17 * me.time + me.who[1] * 9);
+  const ken = me.sp[me.KEN];
+  const guard = idle * (me.bow * (1 - (1 - KAMAE[2]) * ken) + LOW_GUARD[2] * me.sp[me.BARE]);
+  const hipX = me.P.sw * g * side + shift + FIDGETS.hip * wt;
+  // The chest of a guard leans forward and the hips go back under it: the weight stays over the feet.
+  const sit = 0.3 * guard;
+  /** The trunk's twist back onto the look, over hips that trail it. */
+  const tw = me.sp[me.TRAIL] * me.loose;
+  // Each footfall goes up the trunk a moment late: the chest nods and the shoulders drop after it.
+  const nod = me.P.pa * g * Math.cos(2 * TAU * (me.ph - 0.09));
+  me.out.at[0] = me.at[0];
+  me.out.at[1] = me.at[1];
+  me.out.at[2] = me.at[2];
+  me.out.yaw = me.yaw;
+
+  rot[J.PELVIS] = mul(
+    mul(axis(Y, -me.P.pr * g * c1), axis(Z, obl + 0.4 * bank)),
+    axis(X, -(tilt + 0.25 * (lean + guard) + 0.3 * crouch + 0.5 * dip)),
+  );
+  const body = tilt - 0.75 * (lean + guard) - 0.7 * crouch - 0.8 * dip;
+  rot[J.SPINE] = mul(
+    mul(
+      axis(Y, 0.4 * turn_ - 0.3 * yo - 0.45 * tw),
+      axis(Z, 0.25 * bank - 0.8 * obl + 0.5 * shift),
+    ),
+    axis(X, 0.45 * body + breath * 0.5),
+  );
+  rot[J.CHEST] = mul(
+    mul(
+      axis(Y, 0.6 * turn_ - 0.3 * yo - 0.55 * tw),
+      axis(Z, 0.25 * bank - 0.8 * obl - 0.5 * shift),
+    ),
+    axis(X, 0.55 * body + breath - 0.5 * nod + FIDGETS.lift * rise),
+  );
+  const bare = idle * me.sp[me.BARE];
+  [-1, 1].forEach(s => {
+    const at_ = me.ph - (s < 0 ? 0.5 : 0);
+    const k = Math.cos(TAU * at_);
+    // The forearm and the hand come after the upper arm, as a whip's end after its handle.
+    const [kf, kh] = [Math.cos(TAU * (at_ - 0.07)), Math.cos(TAU * (at_ - 0.16))];
+    const a = me.who[s < 0 ? 1 : 2];
+    // The fists' guard, breathing with the chest: the elbows open a little as it fills.
+    const [lift, out2, inward, bend] = FISTS[s < 0 ? 1 : 0].map(v => v * bare);
+    // The shoulders rise with the breath, a long gun's butt in the right one with it.
+    // On the move the shoulder goes forward with its arm, and drops as the foot lands. Not with
+    // a weapon: its hold starts from shoulders that are where the rig has them.
+    const free = +!me.armed;
+    rot[s < 0 ? J.CLAVICLE_L : J.CLAVICLE_R] = mul(
+      axis(Y, s * (0.12 * me.P.aa * a * k * g * free + FIDGETS.back * back)),
+      axis(Z, s * (air * BREATH[2] + FIDGETS.rise * rise - 0.6 * nod * free)),
+    );
+    rot[s < 0 ? J.ARM_L : J.ARM_R] = mul(
+      mul(
+        axis(Z, s * (0.06 + me.P.ab * g + 0.5 * dip + out2 + 0.3 * breath)),
+        axis(
+          X,
+          (me.P.am + me.P.aa * a * k) * g +
+            0.05 * idle * s * Math.sin(me.time * 1.3) * (1 - me.sp[me.BARE]) +
+            dip +
+            0.5 * crouch +
+            lift,
+        ),
+      ),
+      // The hand swings across the body as it comes forward.
+      axis(Y, s * (inward + 0.12 * me.P.aa * g * (0.5 + 0.5 * k))),
+    );
+    rot[s < 0 ? J.FOREARM_L : J.FOREARM_R] = axis(
+      X,
+      0.15 * idle +
+        g * (me.P.em + me.P.ea * kf) +
+        dip +
+        0.5 * crouch +
+        bend -
+        0.8 * breath * me.sp[me.BARE],
+    );
+    rot[s < 0 ? J.HAND_L : J.HAND_R] = axis(X, 0.2 * me.P.aa * g * kh * free);
+  });
+
+  // Pelvis: as high as the stance legs allow, then the legs by IK.
+  const R = axis(Y, me.yaw);
+  const pw = mul(R, rot[J.PELVIS]);
+  const [rx, rz] = [Math.cos(me.yaw), -Math.sin(me.yaw)];
+  const base: Vec3 = [me.at[0] + rx * hipX, 0, me.at[2] + rz * hipX];
+  const off = [J.THIGH_L, J.THIGH_R].map(j => turn(pw, me.REST[j]));
+  const stand =
+    1 -
+    0.25 * crouch -
+    0.7 * dip -
+    (GIVE + KAMAE[3] * ken + LOW_GUARD[3] * me.sp[me.BARE]) * idle -
+    0.03 * me.odd * g +
+    (air * BREATH[3] - FIDGETS.sink * Math.abs(wt)) / LEG;
+  const flight =
+    me.at[1] +
+    0.05 +
+    SOLE +
+    LEG * (stand - me.P.d0 - 0.6 * me.P.d1 * g) +
+    me.P.hop * g * (0.5 - 0.5 * Math.cos(2 * TAU * me.ph - (2 * TAU * me.duty) / 2));
+  const cand = me.feet.map((f, n) => {
+    const [dx, dz] = [f.x - base[0] - off[n][0], f.z - base[2] - off[n][2]];
+    const deficit = me.P.d0 + me.P.d1 * g * Math.sin(Math.PI * f.x0) + 1 - stand;
+    const reach = Math.min(LEG * (1 - deficit), LEG * 0.99);
+    const hip = f.y + Math.sqrt(Math.max(reach * reach - dx * dx - dz * dz, 0.04));
+    return flight + (hip - off[n][1] - flight) * f.w;
+  });
+  // A pelvis that must drop does at once; one that rises is held back a moment, so that a foot
+  // set free does not throw it up.
+  const top = low(cand[0], cand[1], 0.05);
+  const gap = me.time - me.built;
+  me.built = me.time;
+  if (gap > 0.1) {
+    [me.sp[HY], me.sp[HY + 1]] = [top, 0];
+  } else {
+    damp(me.sp, HY, top, 30, gap);
+  }
+  base[1] = Math.min(top, me.sp[HY]);
+  me.out.hips = [hipX, base[1] - me.at[1] - me.REST[0][1], sit];
+  base[0] += Math.sin(me.yaw) * sit;
+  base[2] += Math.cos(me.yaw) * sit;
+  me.feet.forEach((f, n) => {
+    const hip: Vec3 = [base[0] + off[n][0], base[1] + off[n][1], base[2] + off[n][2]];
+    const fy = f.fy;
+    const [a, b] = limb(hip, [f.x, f.y, f.z], [-Math.sin(fy), 0, -Math.cos(fy)]);
+    const j = n ? J.THIGH_R : J.THIGH_L;
+    rot[j] = mul(inv(pw), a);
+    rot[j + 1] = mul(inv(a), b);
+    // In the air the foot's pitch is against the world, whatever the shin does: with the knee
+    // folded and the shin thrown back it came up flat against the shin (the user, 2026-11-30:
+    // an unnatural angle). An ankle bends no further than FLEX toward the shin: past it the foot
+    // goes with the shin. Not a planted foot, which the floor holds.
+    const shin = turn(b, me.REST[j + 2]);
+    const back = Math.atan2(shin[0] * Math.sin(fy) + shin[2] * Math.cos(fy), -shin[1]);
+    // Not near the floor either, where the toes it turns down would go through it (a step
+    // taken standing): the limit comes in over the first CLEAR metres the ankle rises.
+    const up = ease((f.y - f.tg - SOLE) / CLEAR);
+    const th = f.on ? f.th : f.th + (Math.min(f.th, FLEX - back) - f.th) * (1 - f.tw) * up;
+    rot[j + 2] = mul(inv(b), mul(axis(Y, fy), axis(X, th)));
+    rot[j + 3] = axis(X, f.th < 0 ? -f.th * f.tw : 0);
+  });
+
+  // The other moves, laid over the stride.
+  MOVES.forEach((row, k) => {
+    const c = k == MOVE.SWIM ? me.swimRow : row;
+    const w = sw(k);
+    if (w > 0.002) {
+      // Along a wall the body leans well out (the user, 2026-11-09), less with the rail gun's bolt
+      // going out, so that both hands keep it.
+      const out2 = (k == MOVE.WALL_L || k == MOVE.WALL_R) && me.q.railed && me.q.zapping;
+      const to = fk(out2 ? c.map((v, i) => (i == 2 ? v * 0.6 : v)) : c);
+      const arms = k == MOVE.STUN;
+      FK.slice(arms ? 3 : 0, arms ? 7 : 15).forEach(j => (rot[j] = slerp(rot[j], to[j], w)));
+      if (!arms) {
+        [c[13], c[0], c[12]].forEach((v, i) => (me.out.hips[i] += (v - me.out.hips[i]) * w));
+      }
+    }
+  });
+  const swimming = clamp(sw(MOVE.SWIM));
+  if (swimming > 0.002) {
+    // The body follows the look: more prone in a dive, more upright looking up.
+    rot[J.PELVIS] = mul(
+      axis(X, -(SWIM_PITCH - 0.8 * clamp(me.q.pitch, -1.2, 1.2)) * swimming),
+      rot[J.PELVIS],
+    );
+  }
+  const ride = clamp(sw(MOVE.RIDE));
+  if (ride > 0.002 && me.sat) {
+    // The seat leans with the rover: the pelvis, and all it carries, about the seat point.
+    const tilt = tipped(me.sat, ride);
+    rot[J.PELVIS] = mul(tilt, rot[J.PELVIS]);
+    const d = me.sat.s ? 0 : ride;
+    const h = turn(tilt, [
+      me.out.hips[0],
+      me.out.hips[1] + me.REST[0][1],
+      me.out.hips[2] - SIT.reach * d,
+    ]);
+    me.out.hips = [h[0], h[1] - me.REST[0][1], h[2]];
+    // The driver bends to the yoke; a rider turns his shoulders part of the way to where he looks.
+    if (d) {
+      [J.SPINE, J.CHEST].forEach(j => (rot[j] = mul(rot[j], axis(X, (-SIT.hunch * d) / 2))));
+    } else if (me.sat.s) {
+      const t = 0.3 * ride * clamp(arc(me.yaw, me.look), -1.3, 1.3);
+      [J.SPINE, J.CHEST].forEach(j => (rot[j] = mul(rot[j], axis(Y, t))));
+    }
+  }
+  const hang = sw(MOVE.HANG);
+  if (hang > 0.002) {
+    // A hang sways: the body swings about the hands, a metre above the pelvis, the legs a little more. The hands go back on the lip in `reach`.
+    const [a, b] = [
+      0.01 * Math.sin(TAU * (0.3 * me.time + me.who[5])),
+      0.006 * Math.sin(TAU * (0.2 * me.time + 3 * me.who[5])),
+    ].map(v => v * hang);
+    rot[J.PELVIS] = mul(mul(axis(Z, b), axis(X, a)), rot[J.PELVIS]);
+    [J.THIGH_L, J.THIGH_R].forEach(j => (rot[j] = mul(rot[j], axis(X, a))));
+    me.out.hips[0] += b;
+    me.out.hips[2] -= a;
+  }
+  const stun = sw(MOVE.STUN);
+  if (stun) {
+    // Reeling: the trunk is thrown the way the knock goes. The arms flail against each other, the shoulders sway.
+    [J.SPINE, J.CHEST].forEach((j, i) => {
+      const a = 0.3 + 0.1 * i;
+      rot[j] = mul(rot[j], mul(axis(Z, -a * me.sp[KR]), axis(X, -a * me.sp[KA])));
+    });
+    const k = Math.sin(me.time * 13);
+    [J.ARM_L, J.ARM_R].forEach((j, i) => (rot[j] = mul(rot[j], axis(X, stun * (i ? k : -k)))));
+    rot[J.CHEST] = mul(rot[J.CHEST], axis(Y, 0.3 * stun * Math.sin(me.time * 8)));
+  }
+  reach(me);
+  // Down, shot or struck: the fall's keys over the pose, eased in over its first tenth of a second.
+  if (me.how) {
+    const [, tip, roll, hy, go, hip, knee, lift, wide, bend, slump] = keyed(
+      FALLS[me.how - 1],
+      me.dead,
+    );
+    const [f, s, h] = me.how == FALL.SHOT ? [me.lay, 0, -me.lay] : [1, me.lay, 1];
+    const k = clamp(me.dead / 0.1);
+    const to: Quat[] = [];
+    to[J.PELVIS] = mul(axis(Z, -s * roll), axis(X, -f * tip));
+    to[J.SPINE] = to[J.CHEST] = axis(X, -slump);
+    [0, 4].forEach((j, n) => {
+      to[J.THIGH_L + j] = axis(X, h * hip);
+      to[J.SHIN_L + j] = to[J.FOOT_L + j] = axis(X, -knee);
+      to[J.TOE_L + j] = IDENT;
+      to[J.ARM_L + j] = mul(axis(Z, (n * 2 - 1) * wide), axis(X, lift));
+      to[J.FOREARM_L + j] = axis(X, bend);
+    });
+    to.forEach((q, j) => (rot[j] = slerp(rot[j], q, k)));
+    [s * 0.4 * Math.sin(roll), hy - me.REST[0][1], -f * Math.min(go, me.far)].forEach(
+      (v, i) => (me.out.hips[i] += (v - me.out.hips[i]) * k),
+    );
+  }
+  // Down otherwise: the knees buckle, then the body goes over about the pelvis onto the floor.
+  const lie = me.how ? 0 : ease((sw(MOVE.DOWN) - 0.35) / 0.65);
+  if (lie) {
+    rot[J.PELVIS] = mul(axis(X, -1.45 * lie), rot[J.PELVIS]);
+    me.out.hips[1] += (0.21 - me.REST[0][1] - me.out.hips[1]) * lie;
+    // The hips straighten as the body goes over, so that the legs trail behind it.
+    [J.THIGH_L, J.THIGH_R].forEach(j => (rot[j] = mul(rot[j], axis(X, -1.25 * lie))));
+    [J.ARM_L, J.ARM_R].forEach(j => (rot[j] = mul(rot[j], axis(X, -0.5 * lie))));
+  }
+
+  // The head holds the way the player looks, whatever the trunk does.
+  const chest = mul(mul(R, rot[J.PELVIS]), mul(rot[J.SPINE], rot[J.CHEST]));
+  // A neck turns so far: seated, the trunk does not follow the look.
+  const aim = mul(
+    axis(Y, ride > 0.5 ? me.yaw + clamp(arc(me.yaw, me.look), -1.3, 1.3) : me.look),
+    axis(X, clamp(me.pitch, -1, 1) * 0.9),
+  );
+  const rel = mul(
+    inv(chest),
+    slerp(chest, aim, 0.85 * (1 - sw(MOVE.TUCK)) * (1 - 0.5 * stun) * (1 - sw(MOVE.DOWN))),
+  );
+  rot[J.NECK] = slerp([0, 0, 0, 1], rel, 0.4);
+  rot[J.HEAD] = mul(inv(rot[J.NECK]), rel);
+  me.dirty = false;
+  return me.out;
+};

@@ -22,17 +22,21 @@ Lb=vec3(-1);Lp=p+vec3(0,2.*ph,0);`;
  * FADE's pixel (//FADE): a fern's leaflet is a triangle (frond(): rib's foot, rib's end, tip, VERT's
  * Lb); only a blade is kept in it, an ellipse rounded on both sides that the triangle's sides
  * sharpen to a point at the tip, narrow at the rib (no vertex more); within 12 m, past which a
- * triangle reads as one. Not on a palm (Lb -1).
+ * triangle reads as one. Not on a palm (Lb -1), nor on a fern's far block (MASS, off LEAF by more than
+ * the band here).
  */
-export const FERN_BLADE = `if(Lb.x>=0.&&abs(C.z-(${LEAF}))<.0008&&dot(P-E,P-E)<144.){float t=Lb.z,s=Lb.x+Lb.y,x=s>1e-4?(Lb.y-Lb.x)/s*(1.-t):0.,y=t-.38;if(x*x*4.+y*y*2.6>1.)discard;}`;
+export const FERN_BLADE = `if(Lb.x>=0.&&abs(C.z-(${LEAF}))<.0003&&dot(P-E,P-E)<144.){float t=Lb.z,s=Lb.x+Lb.y,x=s>1e-4?(Lb.y-Lb.x)/s*(1.-t):0.,y=t-.38;if(x*x*4.+y*y*2.6>1.)discard;}`;
 
 /**
- * The land's per-layer paint (//FOREST), under FADE: a palm's bark, fibres along its trunk in its
- * own frame (VERT's Lp), one 2D noise stretched up it and fine streaks bent by it, fading out from
- * 6 to 12 m (two 3D noises cost 1.2 ms on trunks filling the view).
+ * The land's per-layer paint (//FOREST), under FADE: a palm's bark in its own frame (VERT's Lp).
+ * The scars of its fallen fronds ring it every 22 cm, bent by one 2D noise stretched up the trunk,
+ * and fine streaks run along it. Each fades out as it gets finer than a pixel (`pw`, metres a
+ * pixel), not at a set distance: the rings show as far as the screen can draw them, the streaks
+ * only close up, and nothing shimmers. One noise at most, none past the rings' bend (two 3D
+ * noises cost 1.2 ms on trunks filling the view).
  */
 export const BARK_PIXEL = `
 #ifdef FADE
-if(abs(L-(${BARK}))<.0008){float k=1.-smoothstep(6.,12.,length(P-E));if(k>0.){float a=vn(vec2((Lp.x+Lp.z)*18.,Lp.y*.6)),b=.5+.5*sin((Lp.x*.8-Lp.z)*110.+a*6.),fb=.6*a+.4*b;c*=mix(1.,.7+.6*fb,k);h+=k*.015*fb;}}
+if(abs(L-(${BARK}))<.0008){float kr=1.-smoothstep(.3,1.,pw*14.);if(kr>0.){float kn=1.-smoothstep(.3,1.,pw*38.),kf=1.-smoothstep(.3,1.,pw*55.),a=kn>0.?vn(vec2((Lp.x+Lp.z)*18.,Lp.y*.6)):.5,b=kf>0.?.5+.5*sin((Lp.x*.8-Lp.z)*110.+a*6.):.5,r=.5+.5*sin(Lp.y*28.+3.*kn*(a-.5)),fb=.6*a+.4*b;c*=mix(1.,.7+.6*fb,kn)*(1.-.3*kr*smoothstep(.5,.95,r));h+=kn*.015*fb-kr*.02*r;}}
 #endif
 `;

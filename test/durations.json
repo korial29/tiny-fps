@@ -80,6 +80,7 @@
   "src/client/input.test.ts": 0.2,
   "src/client/instances/instances.test.ts": 0,
   "src/client/jungle.test.ts": 24.4,
+  "src/client/jungle/mound.test.ts": 6.6,
   "src/client/katana.test.ts": 0.9,
   "src/client/katana.wrist.test.ts": 0.1,
   "src/client/killcam.test.ts": 0.1,

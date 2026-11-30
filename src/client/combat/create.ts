@@ -15,6 +15,7 @@ import { blowOf, blowing } from '../gait';
 import { powerOf, sabering } from '../../shared/gun';
 import { eyeHeight } from '../../shared/physics';
 import { lobbed } from '../../shared/plasma';
+import { ARROW, ARROW_FULL, DART, ninjaKind } from '../../shared/ninja/constants';
 import { CUT, KEY, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
@@ -57,6 +58,7 @@ export const createCombat = (
     | 'burst'
     | 'impact'
     | 'blast'
+    | 'smoke'
     | 'orbs'
     | 'update'
     | 'mount'
@@ -79,6 +81,8 @@ export const createCombat = (
   beast: (id: number) => boolean = () => false,
   /** Whether a player fires the Hunter's harpoon rather than a plasma ball. */
   hunter: (id: number) => boolean = () => false,
+  /** Whether a player is a ninja: his own weapons throw steel and wood, not plasma (the user, 2026-11-30). */
+  ninja: (id: number) => boolean = () => false,
 ): Combat => {
   /** The own player after each live step that fired, since the last frame. */
   let pending: PlayerState[] = [];
@@ -111,6 +115,22 @@ export const createCombat = (
     shing,
     advance,
   } = createCues(world, audio, tracer, balls, voice, bodyOf, beast, hunter);
+  /**
+   * A ninja's throw or shot, heard from `at` (his own when undefined): by the weapon in his hand
+   * (the others' `power` is not on the wire), a smoke bomb tossed underhand.
+   */
+  const throwCue = (p: PlayerState, at?: Vec3) => {
+    const [sound, db] = lobbed(p)
+      ? [SOUND.NINJA_KUNAI, -4]
+      : p.sided
+        ? [SOUND.NINJA_SHURIKEN, -1.5]
+        : p.railed
+          ? [SOUND.NINJA_BLOW, -2]
+          : p.rifled
+            ? [SOUND.NINJA_KUNAI, -1]
+            : [SOUND.NINJA_BOW, 0];
+    audio.play(sound, at, db, lobbed(p) ? 0.8 * rate() : rate());
+  };
   /** Each other player's charge at the last frame: the strength of his next shot. */
   const charges = new Map<number, number>();
   /** Each other player's dash timer at the last frame: a xenomorph's dash is heard as it goes up. */
@@ -153,6 +173,13 @@ export const createCombat = (
         // as far, and charged up to 17.5 times.
         const heavy = !!b?.sided && hunter(b.id) && !b.railed && !b.rifled;
         const power = b?.power ?? 1;
+        // The ninja's throws and his bow barely move the look, and kick no gun in view.
+        const thrown = !!b && ninja(b.id) && !b.wield;
+        if (thrown) {
+          const bow = power >= ARROW && power <= ARROW_FULL;
+          ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + RECOIL * (bow ? 0.8 : nade ? 0.5 : 0.25));
+          continue;
+        }
         const k = nade
           ? 2
           : b?.railed
@@ -274,7 +301,7 @@ export const createCombat = (
           buzzing ??= audio.loop?.(SOUND.BUZZ);
           // The Hunter's shoulder cannon takes the rail gun's slot but not its hum (the user,
           // 2026-11-24: no sound while it reloads).
-          const on = me.railed && !me.down && !hunter(me.id);
+          const on = me.railed && !me.down && !hunter(me.id) && !ninja(me.id);
           hum?.set(on ? 0.18 : 0, 1);
           buzzing?.set(on && me.zapping ? 0.55 : 0, wail(now));
         }
@@ -288,11 +315,26 @@ export const createCombat = (
             me.down ||
             beast(me.id) ||
             (hunter(me.id) && me.railed) ||
+            ninja(me.id) ||
             (me.charge ?? 0) < CHARGE_TAP;
           const c = off ? -1 : filled(me.charge);
           charging?.set(c < 0 ? 0 : 0.2 + 0.25 * c, 0.8 + 1.2 * Math.max(c, 0));
         }
+        // The ninja's yumi drawn: the bamboo creaks as the pull starts.
+        if (
+          ninja(me.id) &&
+          !me.wield &&
+          !me.sided &&
+          !me.railed &&
+          !me.rifled &&
+          (me.charge ?? 0) > 0 &&
+          !(before?.charge ?? 0)
+        ) {
+          audio.play(SOUND.NINJA_BOW_DRAW, undefined, -3);
+        }
         const rail = me.rail ?? -1;
+        // The ninja's darts are counted as they are, as his other weapons.
+        const counted = ninja(me.id);
         // The Hunter's `rail` counts down to his cannon's next shot back and `cap` holds its shots
         // (gun.ts): the shots left, nothing in reserve.
         const own = hunter(me.id);
@@ -303,14 +345,14 @@ export const createCombat = (
           side ? (me.side ?? -1) : me.ammo,
           !!me.blade,
           !!me.wield,
-          rail < 0 ? -1 : own ? 0 : charge(rail),
+          rail < 0 ? -1 : own ? 0 : counted ? rail : charge(rail),
           !!me.railed,
           me.rifled
             ? own
               ? +!me.clip
               : (me.clip ?? 0)
             : me.railed
-              ? own
+              ? own || counted
                 ? (me.cap ?? 0)
                 : charge(me.cap ?? 0)
               : side
@@ -358,6 +400,12 @@ export const createCombat = (
           const discShot = hunter(p.id) && !!p.rifled;
           if (p.wield && !discShot) {
             balls.fire(p, now);
+            continue;
+          }
+          if (ninja(p.id)) {
+            // His throws leave his hand, his arrows and darts their bow and tube: no flash.
+            balls.fire(p, now);
+            throwCue(p);
             continue;
           }
           if (lobbed(p)) {
@@ -411,7 +459,9 @@ export const createCombat = (
         if (was !== undefined && p.shots != was && p.fury) {
           audio.play(SOUND.FURY, at, -1.5);
         }
-        if (was !== undefined && p.shots != was && lobbed(p)) {
+        if (was !== undefined && p.shots != was && ninja(p.id) && !p.wield) {
+          throwCue(p, at);
+        } else if (was !== undefined && p.shots != was && lobbed(p)) {
           thump(p, gun(p), now, at);
         } else if (was !== undefined && p.shots != was && hunter(p.id) && p.railed) {
           cannon(p, gun(p), at);
@@ -535,6 +585,8 @@ export const createCombat = (
           const p = id == me?.id ? me : others.find(q => q.id == id);
           return !!p?.sided && hunter(id);
         },
+        // A ninja's grenades are smoke bombs.
+        ninja,
       );
       tracer.orbs(orbs);
       // The shoulder cannon's balls that struck: a thunderclap's shock where each did.
@@ -542,7 +594,19 @@ export const createCombat = (
         audio.play(SOUND.HUNTER_SHOCK, at, 1.5, rate());
       }
       // The laser rifle's (power 0) burst red, with a deeper, louder thud.
-      for (const [at, k, wide = 1, d, gold] of bursts) {
+      for (const [at, k, wide = 1, d, gold, smoke] of bursts) {
+        if (k === NADE && smoke) {
+          // A ninja's smoke bomb: no fire, a cloud.
+          tracer.smoke(at);
+          audio.play(SOUND.NINJA_SMOKE, at, 1.5, rate());
+          continue;
+        }
+        if (ninjaKind(k)) {
+          // Steel biting where it struck: a spark, a dry tock.
+          tracer.impact(at);
+          audio.play(SOUND.NINJA_HIT, at, k === DART ? -4 : -1, rate());
+          continue;
+        }
         if (k === NADE) {
           // A grenade: a fireball, a deep blast, and the view shaken within three radii of it; a
           // missile's `wide` times as big.

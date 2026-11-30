@@ -32,6 +32,7 @@ import {
 } from '../katana';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { heldNinja } from '../ninja/held';
 import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor';
 import {
@@ -228,7 +229,16 @@ export const drawOf =
         const rail = kind == 2;
         const sp = st.me ? swapOf(st.me) : -1;
         const on = st.since - Math.max(st.pressOf(kind), 0);
-        if (st.hunter && kind === 0 && !sided) {
+        if (st.ninja) {
+          // The ninja's own weapons (the user, 2026-11-30), in the gun's grip.
+          heldNinja(
+            out,
+            gunGrip(s.pos[J.HAND_R], s.rot[J.HAND_R]),
+            gunAxes(s.rot[J.HAND_R]) as [Vec3, Vec3, Vec3],
+            sided ? 4 : kind,
+            st.me,
+          );
+        } else if (st.hunter && kind === 0 && !sided) {
           // In close detail (lod 2): the round scope and the lit buttons (harpoonFine()).
           drawHarpoon(
             out,

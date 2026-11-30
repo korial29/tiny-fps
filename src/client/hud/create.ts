@@ -13,6 +13,7 @@ import { isNeutral, teamColor, waveOf } from '../survival/look';
 import { FLAG } from '../../shared/types';
 import { slotted, WEAPON } from '../input';
 import { ROLE } from '../../shared/kit';
+import { SHURIKEN_HAND, SMOKES } from '../../shared/ninja/constants';
 import { FH, FW, LOOK, PALETTE, sprite } from '../face';
 import { createSignal, scramble } from '../signal';
 import {
@@ -54,7 +55,7 @@ export const createHud = (
   const { menu, muted, picked, pick, ...menuHud } = createMenu(screen, play, quit, recast);
   const one = <T extends HTMLElement>(sel: string) => screen.querySelector<T>(sel)!;
   let lastVitals: Parameters<Hud['vitals']> | undefined;
-  let lastHunter = false;
+  let lastRole = -1;
   let mags = [GUN_MAG, RAIL_CAP, RIFLE_CLIP];
   const bar = one('nav');
   const [red, time, blue] = [...bar.querySelectorAll<HTMLElement>('span, time')];
@@ -85,6 +86,7 @@ export const createHud = (
   const [prompt, act, meter, speed] = ['samp', 'samp span', 'cite', 'cite span'].map(t => one(t));
   const vignette = one('u');
   const light = one('sup');
+  const [venomed, smoked] = [one('u.v'), one('u.s')];
   const rim = one('del');
   const mission = one('var');
   const vision = one('i.hv');
@@ -182,6 +184,17 @@ export const createHud = (
         vignette.style.opacity = v;
       }
     },
+    haze(venom, smoke) {
+      for (const [el, k] of [
+        [venomed, venom],
+        [smoked, smoke],
+      ] as const) {
+        const v = k < 0.01 ? '' : `${Math.min(1, k).toFixed(2)}`;
+        if (el.style.opacity != v) {
+          el.style.opacity = v;
+        }
+      }
+    },
     glare(level) {
       const k = Math.min(1, level);
       const v = k < 0.01 ? '' : `${Math.min(1, 2 * k)}`;
@@ -191,16 +204,20 @@ export const createHud = (
       }
     },
     vitals(...values) {
-      const hunter = picked().role === ROLE.HUNTER;
+      const role = picked().role ?? -1;
+      const hunter = role === ROLE.HUNTER;
+      // The ninja's own arsenal (the user, 2026-11-30): in the Hunter's slots, under its own names.
+      const ninja = role === ROLE.NINJA;
+      const own = hunter || ninja;
       if (
-        hunter === lastHunter &&
+        role === lastRole &&
         lastVitals?.length === values.length &&
         values.every((v, i) => v === lastVitals![i])
       ) {
         return;
       }
       lastVitals = values;
-      lastHunter = hunter;
+      lastRole = role;
       const [
         hp,
         rounds,
@@ -228,7 +245,7 @@ export const createHud = (
       ammo.classList.toggle('b', fists);
       ammo.classList.toggle('k', k);
       ammo.classList.toggle('r', railed);
-      ammo.classList.toggle('f', rifled && !hunter);
+      ammo.classList.toggle('f', rifled && !own);
       const m = Math.max(loaded ?? n, 0);
       // The Hunter's shoulder cannon and disc spend nothing: no count, never empty.
       const cannon = hunter && (railed || rifled);
@@ -247,29 +264,35 @@ export const createHud = (
       const size = rifled
         ? mags[2]
         : railed
-          ? (mags[1] * 99) / RAIL_MAX
+          ? ninja
+            ? mags[1]
+            : (mags[1] * 99) / RAIL_MAX
           : sided
-            ? GUN_MAG
+            ? ninja
+              ? SHURIKEN_HAND
+              : GUN_MAG
             : mags[0];
-      const dots = rifled
-        ? `  ${'●'.repeat(nades)}${'○'.repeat(Math.max(NADE_MAX - nades, 0))}`
-        : '';
+      // The rifle's grenades, or the ninja's smoke bombs.
+      const bombs = ninja ? SMOKES : NADE_MAX;
+      const dots = rifled ? `  ${'●'.repeat(nades)}${'○'.repeat(Math.max(bombs - nades, 0))}` : '';
       set(
         spare,
         cannon ? '' : `${'▮'.repeat(rest / size)}${rest % size ? '▯' : ''}\n${rest}${dots}`,
       );
       const names = hunter
         ? ['1 blades', '2 pistol', '3 harpoon', '4 cannon', '5 disc']
-        : ['1 fists', '2 katana', '3 gun', '4 rifle', '5 rail'];
+        : ninja
+          ? ['1 katana', '2 shuriken', '3 bow', '4 blowgun', '5 kunai']
+          : ['1 fists', '2 katana', '3 gun', '4 rifle', '5 rail'];
       // The keys in slot order; each shows the weapon in that slot (the Hunter's blades are first).
       const held = fists ? 4 : sided ? 5 : k ? 1 : rifled ? 3 : railed ? 2 : 0;
       [...slots.children].forEach((kbd, i) => {
-        const w = slotted(i, hunter);
+        const w = slotted(i, own);
         kbd.textContent = names[i];
         (kbd as HTMLElement).title = names[i];
         // The Hunter shows the weapons he has found and no others, and has no fists (the user,
         // 2026-11-26). His pistol and his harpoon share `rounds`: the one out of hand is `other`.
-        const got = hunter
+        const got = own
           ? w == WEAPON.SIDE
             ? (sided ? rounds : other) >= 0
             : w == WEAPON.GUN

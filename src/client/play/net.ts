@@ -281,6 +281,7 @@ export const createNet = (
       hud.life(kit.hp);
       [st.hpMax, ctl.beast] = [kit.hp, kit.xeno];
       ctl.hunter = !!kit.hunter;
+      ctl.own = !!kit.hunter || !!kit.ninja;
       if (!ctl.hunter) {
         ctl.vision = 0;
       }

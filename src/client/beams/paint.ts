@@ -9,6 +9,7 @@ import {
   PLASMA_SPEED,
   BOLT as ROVER_BOLT,
 } from '../../shared/constants';
+import { DART, ninjaKind } from '../../shared/ninja/constants';
 import { drawMelt } from '../melt';
 import type { Melt } from '../melt';
 
@@ -114,9 +115,22 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
       ),
     );
   }
-  for (const { p, d, tail, power = 1, arc, gold } of balls) {
+  for (const { p, d, tail, power = 1, arc, gold, smoke } of balls) {
     if (arc) {
       crescent(out, p, d, arc, eye);
+      continue;
+    }
+    if (power === NADE && smoke) {
+      // A ninja's smoke bomb, drawn solid (Tracer.solids()): only its fuse's spark glows.
+      disc(
+        out,
+        p.map((v, i) => v + (i == 1 ? 0.06 : 0)) as Vec3,
+        0.02,
+        [2.4, 1.3, 0.5],
+        eye,
+        0.02,
+        6,
+      );
       continue;
     }
     if (power === NADE) {
@@ -142,6 +156,15 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
       const back = p.map((v, i) => v - d[i] * Math.max(tail, 0.28)) as Vec3;
       ribbon(out, p, back, 0.018, [0.62, 0.38, 0.18], eye, 0.015, 0.004, 0.1);
       disc(out, p, 0.025, [2.4, 1.55, 0.7], eye, 0.025, 8);
+      continue;
+    }
+    if (ninjaKind(power)) {
+      // The ninja's (drawn solid by Tracer.solids()): a faint streak of the air it cuts, no glow;
+      // the dart none, it is silent and unseen.
+      if (power !== DART) {
+        const back = p.map((v, i) => v - d[i] * Math.min(tail, 1.2)) as Vec3;
+        ribbon(out, p, back, 0.012, [0.32, 0.34, 0.38], eye, 0.01, 0, 0.1);
+      }
       continue;
     }
     if (power === DISK || power === DISK_RETURN) {

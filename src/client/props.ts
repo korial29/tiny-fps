@@ -6,6 +6,7 @@ import { GLOW, glow, ring, tri } from './flag';
 import { gun, hunterGun, railgun, rifle } from './gun';
 import { discVertices, hunter as hunterModel, hunterHarpoon } from './hunter';
 import { sword } from './katana';
+import { blowgun, kunai, shuriken, yumi } from './ninja/arms';
 import { GILT, GLOSS, STRIDE, basis, dim, place, segment, solid } from './mesh';
 import type { Vec3 } from './mesh';
 import { room } from './verts';
@@ -21,15 +22,16 @@ export const packsOf = (all: readonly Vec3[] = [], mask = 0, from = 0): Vec3[] =
   all.filter((_, n) => Math.floor(mask / 2 ** (from + n)) % 2 === 1);
 
 /**
- * Which weapons a player's racks show: the standard ones (marine, astronaut, ninja), the Hunter's
- * own (his pistol, harpoon, shoulder cannon and disc on the gun, katana, rail gun and rifle points),
- * or none for a class that takes nothing from them (the xenomorph).
+ * Which weapons a player's racks show: the standard ones (marine, astronaut), the Hunter's own (his
+ * pistol, harpoon, shoulder cannon and disc on the gun, katana, rail gun and rifle points), the
+ * ninja's (his shuriken, yumi, blowgun and kunai on the same points, the user, 2026-11-30), or none
+ * for a class that takes nothing from them (the xenomorph).
  */
-export type RackSet = 'gear' | 'hunter' | 'none';
+export type RackSet = 'gear' | 'hunter' | 'ninja' | 'none';
 
-/** The rack set of a class: by its kit's `hunter` and `gear`. */
-export const rackSetOf = (kit: { gear: boolean; hunter?: boolean }): RackSet =>
-  kit.hunter ? 'hunter' : kit.gear ? 'gear' : 'none';
+/** The rack set of a class: by its kit's `hunter`, `ninja` and `gear`. */
+export const rackSetOf = (kit: { gear: boolean; hunter?: boolean; ninja?: boolean }): RackSet =>
+  kit.hunter ? 'hunter' : kit.ninja ? 'ninja' : kit.gear ? 'gear' : 'none';
 
 /**
  * `v` (vertices in the renderer's format) moved so its box is centred on the origin and scaled so
@@ -69,16 +71,51 @@ const hunterWeapon = (kind: number): number[] =>
           : fit(discVertices(0), 0.45));
 const hunterBuilt: number[][] = [];
 
+/**
+ * The ninja's weapon over a rack of `kind`, centred: the shuriken standing on its edge, the yumi
+ * laid level, the blowgun and the kunai, each at a size that reads from the roof.
+ */
+const ninjaWeapon = (kind: number): number[] =>
+  (ninjaBuilt[kind] ??=
+    kind == 0
+      ? fit(upright(shuriken(1)), 0.36)
+      : kind == 1
+        ? fit(level(yumi(1)), 1.1)
+        : kind == 2
+          ? fit(blowgun(1), 0.95)
+          : fit(kunai(1), 0.5));
+const ninjaBuilt: number[][] = [];
+
+/** Vertices turned a quarter about x: what lay flat stands on its edge, facing forward. */
+const upright = (v: readonly number[]): number[] => turned(v, 1, 2);
+/** Vertices turned a quarter about z: what stood up lies level, along x. */
+const level = (v: readonly number[]): number[] => turned(v, 0, 1);
+/** `v` turned a quarter from axis `a` to axis `b` (positions and normals). */
+const turned = (v: readonly number[], a: number, b: number): number[] => {
+  const out = v.slice();
+  for (let i = 0; i < out.length; i += STRIDE) {
+    for (const o of [0, 3]) {
+      [out[i + o + a], out[i + o + b]] = [-v[i + o + b], v[i + o + a]];
+    }
+  }
+  return out;
+};
+
 /** The vertices over a rack of `kind` in `set`. */
 const weaponOf = (kind: number, set: RackSet): number[] =>
-  set == 'hunter' ? hunterWeapon(kind) : [gun, gun, railgun, rifle][kind](0);
+  set == 'hunter'
+    ? hunterWeapon(kind)
+    : set == 'ninja'
+      ? ninjaWeapon(kind)
+      : [gun, gun, railgun, rifle][kind](0);
 
-/** The scale a rack's weapon is drawn at: the Hunter's come fitted. */
-const scaleOf = (kind: number, set: RackSet) => (set == 'hunter' ? 1 : kind == 3 ? 1.2 : 1.5);
+/** The scale a rack's weapon is drawn at: the Hunter's and the ninja's come fitted. */
+const scaleOf = (kind: number, set: RackSet) =>
+  set == 'hunter' || set == 'ninja' ? 1 : kind == 3 ? 1.2 : 1.5;
 
 /** A rack's rotating rigid weapon, made once in model space. */
 export const rackWeapon = (kind: number, set: RackSet = 'gear') =>
-  mesh(set == 'hunter' ? `rack-weapon-hunter-${kind}` : `rack-weapon-${kind}`, out => {
+  mesh(set == 'gear' ? `rack-weapon-${kind}` : `rack-weapon-${set}-${kind}`, out => {
     const v = weaponOf(kind, set);
     const a = room(out, v.length);
     for (let i = 0; i < v.length; i++) {
@@ -119,7 +156,7 @@ export const rack = (
   glow(out, from, 1.2 * GLOW * (0.7 + 0.3 * Math.sin(t * 2.5)));
   const over: Vec3 = [x, y + 1.05 + 0.04 * Math.sin(t * 2), z];
   const ax = basis(t * 0.8, 0);
-  if (kind == 1 && set != 'hunter') {
+  if (kind == 1 && set == 'gear') {
     // Lying level, turning about its middle, 42 cm ahead of the grip.
     sword(out, over.map((v, i) => v - ax[2][i] * 0.42) as Vec3, ax, 0, t);
   } else if (pieces) {

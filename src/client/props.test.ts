@@ -3,6 +3,7 @@ import { PACK_BITS, RACK_R } from '../shared/constants';
 import { GILT, STRIDE } from './mesh';
 import type { Vec3 } from './mesh';
 import { battery, cell, kit, packsOf, rack, rackSetOf, racks, vest } from './props';
+import type { RackSet } from './props';
 import { KITS, ROLE } from '../shared/kit';
 import { apart, unfolded } from '../../test/store';
 
@@ -303,19 +304,18 @@ describe('the racks of a scene', () => {
 
 describe('the racks each class sees', () => {
   const at: Vec3 = [4, 3, 8];
-  const all = (set: 'gear' | 'hunter' | 'none') =>
-    drawn(out => racks(out, [at], [at], 0, [at], [at], undefined, set));
+  const all = (set: RackSet) => drawn(out => racks(out, [at], [at], 0, [at], [at], undefined, set));
 
-  it('gives the marine and the ninja the standard weapons, the Hunter his own and the xenomorph none', () => {
+  it('gives the marine the standard weapons, the Hunter and the ninja their own and the xenomorph none', () => {
     expect(rackSetOf(KITS[ROLE.MARINE])).toBe('gear');
     expect(rackSetOf(KITS[ROLE.ASTRONAUT])).toBe('gear');
-    expect(rackSetOf(KITS[ROLE.NINJA])).toBe('gear');
+    expect(rackSetOf(KITS[ROLE.NINJA])).toBe('ninja');
     expect(rackSetOf(KITS[ROLE.HUNTER])).toBe('hunter');
     expect(rackSetOf(KITS[ROLE.XENO])).toBe('none');
   });
 
   it('shows the Hunter his four racks, his bronze pistol on the gun rack', () => {
-    const one = (set: 'gear' | 'hunter', kind: number) =>
+    const one = (set: RackSet, kind: number) =>
       drawn(out => rack(out, at, [1, 0.78, 0.12], 0, kind, undefined, set)).length;
     expect(all('hunter').length).toBe([0, 1, 2, 3].reduce((n, k) => n + one('hunter', k), 0));
   });
@@ -325,10 +325,12 @@ describe('the racks each class sees', () => {
     expect(all('gear').length).toBeGreaterThan(0);
   });
 
-  it("puts the Hunter's own weapon over each kind of rack, on the same yellow stand", () => {
-    for (const kind of [0, 1, 2, 3]) {
+  it("puts the Hunter's and the ninja's own weapon over each kind of rack, on the same yellow stand", () => {
+    for (const [set, kind] of (['hunter', 'ninja'] as const).flatMap(s =>
+      [0, 1, 2, 3].map(k => [s, k] as const),
+    )) {
       const gear = drawn(out => rack(out, at, [1, 0.78, 0.12], 0, kind));
-      const own = drawn(out => rack(out, at, [1, 0.78, 0.12], 0, kind, undefined, 'hunter'));
+      const own = drawn(out => rack(out, at, [1, 0.78, 0.12], 0, kind, undefined, set));
       // The stand and the ring come first and are the same; the weapon over them differs.
       expect(own.slice(0, 40)).toEqual(gear.slice(0, 40));
       expect(own.slice(40)).not.toEqual(gear.slice(40));

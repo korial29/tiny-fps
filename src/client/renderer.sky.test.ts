@@ -335,6 +335,8 @@ describe('createRenderer', () => {
       );
       rd.frame([1, 1.6, 1], 0, 0, [], new Map(), createEffects(), [], undefined, undefined, {
         solids: vi.fn(),
+        smoke: vi.fn(),
+        thick: () => [],
         flash: vi.fn(),
         laser: vi.fn(),
         landed: () => [],

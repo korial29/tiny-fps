@@ -14,6 +14,8 @@ export interface Orb {
   arc?: number;
   /** The Hunter's pistol's: yellow (YELLOW), not cyan. */
   gold?: boolean;
+  /** A ninja's grenade: a smoke bomb, drawn dark and solid, not a hot core. */
+  smoke?: boolean;
 }
 
 export interface Spark {
@@ -94,6 +96,10 @@ export interface Tracer {
   blast(at: Vec3, size?: number): void;
   /** A shock wave from `at`: a ring of fire flat on the ground, out to `r` metres as it fades. */
   ring(at: Vec3, r: number): void;
+  /** A ninja's smoke bomb burst at `at`: a cloud of smoke that hangs, then thins out (ninja/smoke.ts). */
+  smoke(at: Vec3): void;
+  /** The smoke clouds' middles and how thick each is now, 0 to 1. */
+  thick(): [Vec3, number][];
   /** The rail gun's discharge round `at` (the feet): a loop of lightning out to `r` metres and bolts out to it, flickering as it fades. */
   tesla(at: Vec3, r: number): void;
   /**

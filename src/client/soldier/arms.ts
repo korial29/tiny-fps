@@ -4,6 +4,7 @@ import { axes, cellsOf, grip, handOf, held, kindOf, span, swapOf, tip } from '..
 import { DISC_DRAW, DISC_HOLD, discOpen, drawDisc, drawHarpoon, harpoonFeed } from '../hunter';
 import { PARRY_IN, cutting, ends as swordEnds, held as sword } from '../katana';
 import { add } from '../mesh';
+import { heldNinja } from '../ninja/held';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 
@@ -15,7 +16,7 @@ import type { Dress } from './types';
 
 /** The katana or the gun in his right hand, and where its shots leave from (r.tip). */
 export const armed = (d: Dress) => {
-  const { out, r, s, lod, gpu, isHunter, blade, carry } = d;
+  const { out, r, s, lod, gpu, isHunter, ninja, blade, carry } = d;
   const { p } = r;
   if (blade) {
     if (!isHunter) {
@@ -25,14 +26,25 @@ export const armed = (d: Dress) => {
     }
   } else if (
     !p.fists &&
-    (p.railed ? !stowed(p) : p.ammo >= 0 || p.rifled) &&
+    (p.railed ? !stowed(p) : p.ammo >= 0 || p.rifled || (ninja && !!p.sided)) &&
     !p.down &&
     !driving(r) &&
     r.pum === undefined
   ) {
     // A swap shows: the battery or the capsule out and in, the glow off until it is.
     const sp = swapOf(p);
-    if (isHunter && p.rifled && (p.clip || r.disc < DISC_DRAW.grab)) {
+    if (ninja) {
+      // The ninja's own weapons (the user, 2026-11-30), in the gun's grip.
+      const q = s.rot[J.HAND_R];
+      heldNinja(
+        out,
+        grip(s.pos[J.HAND_R], q),
+        axes(q) as [Vec3, Vec3, Vec3],
+        p.sided ? 4 : kindOf(p),
+        p,
+        Math.min(lod, 1) as 0 | 1,
+      );
+    } else if (isHunter && p.rifled && (p.clip || r.disc < DISC_DRAW.grab)) {
       // His disc is out: the hand is empty until it comes back (gun.ts DISK_LOST). Or still on
       // his belt, the hand going to it (DISC_DRAW).
     } else if (isHunter && p.rifled) {

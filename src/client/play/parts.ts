@@ -46,6 +46,9 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle }: PartsDep
   /** Whether a player fires the Hunter's harpoon. */
   const hunter = (id: number) =>
     roleOf(roster().find(p => p.id == id)?.role, world.def) == ROLE.HUNTER;
+  /** Whether a player is a ninja: his own weapons throw steel and wood (the user, 2026-11-30). */
+  const ninja = (id: number) =>
+    roleOf(roster().find(p => p.id == id)?.role, world.def) == ROLE.NINJA;
   const foley = createFoley(audio, beast, world.def.water);
   /** A player's voice: his body's, a ninja's in Japanese. */
   const speaker = (id: number) => {
@@ -73,6 +76,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle }: PartsDep
     id => roster().find(p => p.id == id)?.body,
     beast,
     hunter,
+    ninja,
   );
   // A melee hit's scars, blood, sparks and sounds, and the own one's hit-stop, shake and zoom.
   const melee = createMelee(world, audio, tracer, fx, beast);

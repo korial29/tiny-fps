@@ -91,12 +91,21 @@ default habit of finishing a change with checks and a PR.
    are optional: run them only when the user asks or when you need them to
    understand a problem.
 3. Keep iterating on the user's feedback until they say it is OK.
-4. Once the user says it is OK, create the PR.
-5. Watch the PR's CI right away without asking, and fix any failure it shows.
-   Run tests locally only when the user asks.
-6. Once the PR is merged, clean up locally without asking: remove the PR's
-   worktree (`git worktree remove`), delete its local branch, switch back to
-   `master` and pull `origin/master`.
+4. Once the user says it is OK, hand the PR to the `pr` subagent
+   (`.claude/agents/pr.md`) in the background. Brief it with the worktree
+   path, the branch, what changed and why, the release label, the regression
+   test to add and the screenshots to embed (with their paths). Do not run
+   /clear or write a handoff file: the main session keeps its context and
+   answers the agent's questions with `SendMessage`.
+5. The `pr` agent commits, pushes, opens the PR and watches its CI right away.
+   It fixes failures that the brief and the diff settle, and reports back for
+   anything that needs a decision. Run tests locally only when the user asks.
+6. When every CI check is green, the agent reports that the PR is ready. Ask
+   the user whether to merge with admin rights. On a yes, tell the agent to
+   merge (`gh pr merge --merge --admin`); never merge without that yes.
+7. Once the PR is merged, the agent cleans up locally without asking: it
+   removes the PR's worktree (`git worktree remove`), deletes its local branch,
+   switches the main checkout back to `master` and pulls `origin/master`.
 
 ## Commands and checks
 
@@ -154,18 +163,6 @@ in the same change and consult the user about any remaining increase.
 - When my request is unrelated to the current task, say so in one line
   and suggest I run /clear before continuing. Don't start the new task
   until I confirm.
-- When I say a change is OK, suggest I run /clear before you create the PR.
-  The PR and CI steps need only the branch and its diff, not the history of
-  the iterations.
-- Before you suggest /clear with work still pending, write the follow-up prompt
-  for the next session to `.claude/handoff.md` at the root of the checkout the
-  session started in (`$CLAUDE_PROJECT_DIR`, not a worktree), then say it is
-  there. Make it stand on its own: the branch, the worktree path and what is
-  left to do (tests to update, screenshots, release label, CI). The
-  `SessionStart` hook in `.claude/hooks/handoff.mjs` injects it after the next
-  /clear or compaction and deletes it, so I type /clear alone. A forgotten
-  /clear then falls back to the compaction. Rewrite the file when the plan
-  changes, and delete it when the work it describes is done.
 - After about five visual iterations (screenshots) on the same change,
   suggest I run /compact.
 - For broad searches or exploration, delegate to a subagent so the

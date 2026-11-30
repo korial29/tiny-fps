@@ -305,8 +305,9 @@ describe('LANDFALL, a bot alone with the real physics', () => {
     expect(nav.polys[i].y).toBe(GALLERY);
     expect(nav.out[i]).toEqual([]);
     // And two ledges of skin between the fairing's and the back, a foot wide.
+    // (The first at x 54: at x 50 it lies under the sheet the buggies climb, since 2026-11-30.)
     const skin: Vec3[] = [
-      [50, 9.85, MID + 6.4],
+      [54, 9.85, MID + 6.4],
       [60, 11.25, MID + 5.5],
     ];
     for (const team of [0, 1]) {

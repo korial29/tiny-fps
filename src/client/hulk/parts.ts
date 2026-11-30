@@ -7,11 +7,12 @@ import { skin, tail, tip, fairings } from './hull';
 import { inside } from './inside';
 import { cabin } from './cabin';
 import { wing } from './wings';
+import { ramp } from './ramp';
 import { KIND, CAMP, BARE } from './debris';
 
 /**
  * The wreck by part, each its vertices in the renderer's format: the hull's skin and fairings,
- * the tail's and the nose's ends, what is inside the hull, the two wings, the debris (the engines, the rails), the camps. Read from the map at the call.
+ * the tail's and the nose's ends, what is inside the hull, the two wings and their ramps, the debris (the engines, the rails), the camps. Read from the map at the call.
  */
 export const parts = (def: WorldDef) => {
   const w = def.relief && ({ relief: raise(def.relief) } as World);
@@ -55,6 +56,7 @@ export const parts = (def: WorldDef) => {
     }),
     inside: made(() => SHIP.forEach((_, n) => inside(n))),
     wings: made(() => [1, -1].forEach(wing)),
+    ramps: made(() => [1, -1].forEach(ramp)),
     debris: made(scrap(false)),
     camps: made(scrap(true)),
   };

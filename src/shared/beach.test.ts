@@ -135,10 +135,10 @@ describe('LANDFALL', () => {
     expect(BEACH.fog![3]).toBeLessThan(0.003);
   });
 
-  it('has brushes with min below max, known textures and tints, under 1,400 of them, six in ten the ghosts of rocks, islets and trunks', () => {
+  it('has brushes with min below max, known textures and tints, under 1,500 of them, six in ten the ghosts of rocks, islets and trunks', () => {
     expect(brushes.length).toBeGreaterThan(300);
-    expect(brushes.length).toBeLessThan(1400);
-    expect(solid.length).toBeLessThan(480);
+    expect(brushes.length).toBeLessThan(1500);
+    expect(solid.length).toBeLessThan(600);
     expect(brushes.filter(b => b.ghost).length).toBeGreaterThan(0.55 * brushes.length);
     const tex: number[] = Object.values(TEX);
     for (const [i, b] of brushes.entries()) {
@@ -163,7 +163,7 @@ describe('LANDFALL', () => {
     }
   });
 
-  it('floats nothing but the hull over its floors, the wings, the tarpaulins and what is on the water: every other brush has its foot in the ground', () => {
+  it('floats nothing but the hull over its floors, the wings and their ramps, the tarpaulins and what is on the water: every other brush has its foot in the ground', () => {
     const up = [
       'skin',
       'deck',
@@ -171,6 +171,7 @@ describe('LANDFALL', () => {
       'crate',
       'wingpiece',
       'rail',
+      'ramp',
       'shelter',
       'float',
       'raft',
@@ -713,7 +714,7 @@ describe('LANDFALL, the wreck', () => {
     }
     // Off the middle's back over the wing's root, at a crouch: four steps of half a metre, then
     // onto the fairing's ledge under them, unhurt.
-    const s = red().put(60, HULL.axis[1] + HULL.r, MID, SOUTH);
+    const s = red().put(63.3, HULL.axis[1] + HULL.r, MID, SOUTH);
     const seen: number[] = [];
     for (let k = 0; k < 400 && s.p.z < MID + 9; k++) {
       s.step(KEY.FORWARD | KEY.CROUCH, SOUTH);
@@ -725,7 +726,7 @@ describe('LANDFALL, the wreck', () => {
     expect(s.ev & EV.RESPAWN).toBe(0);
     expect(s.hard).toBeLessThan(12);
     // And back up from the ledge: the two boxes of skin over it are a jump each, then the steps.
-    const up = red().put(60, 8.5, MID + 9, NORTH);
+    const up = red().put(63.3, 8.5, MID + 9, NORTH);
     for (let k = 0; k < 480 && up.p.y < 13.25; k++) {
       up.step(KEY.FORWARD | (up.p.ground && k % 5 === 0 ? KEY.JUMP : 0), NORTH);
     }
@@ -1058,6 +1059,12 @@ const WAYS = {
   ],
 };
 /** The high road, red's half: up the wing from the spawn to the fairing's ledge, a stride over each break. */
+/**
+ * From the wing onto the fairing's ledge west of the buggies' sheet, then along the ledge under it
+ * (2026-11-30); and back.
+ */
+const ONTO_LEDGE = [go(56.5, 137, 8.5), go(57, 133.3, 8.5)];
+const OFF_LEDGE = [go(57, 133.3, 8.5), go(56.5, 136.5, 8.5)];
 const WING_UP = [
   g(66, 224),
   g(62, 185),
@@ -1065,10 +1072,11 @@ const WING_UP = [
   go(55, 173.3, 1.45),
   go(55.5, 161.7, 3),
   go(55.5, 148.9, 6.6),
-  go(62, 137, 8.5),
+  ...ONTO_LEDGE,
 ];
 /** And down it from the ledge to the sand. */
 const WING_DOWN = [
+  ...OFF_LEDGE,
   go(55.5, 147.4, 6.4, false),
   go(55.5, 160.2, 3.2),
   go(55, 173.3, 1.45),
@@ -1078,7 +1086,7 @@ const WING_DOWN = [
 /** From the ledge through the tear into the gallery, to the centre line. */
 const GALLERY = [go(67.5, 133.5, 8.5), go(67.5, MID, 8.5)];
 /** The whole of it: red's wing, the gallery, blue's wing. */
-const HIGH = [...WING_UP, ...GALLERY, ...blue([GALLERY[0], go(62, 136, 8.5), ...WING_DOWN])];
+const HIGH = [...WING_UP, ...GALLERY, ...blue([GALLERY[0], ...WING_DOWN])];
 /** The same on a rail over each break: from the spawn to the centre line. */
 const RAIL = [
   ...WING_UP.slice(0, 4),
@@ -1086,7 +1094,7 @@ const RAIL = [
   go(53.5, 160.1, 3.2, false),
   go(53.5, 149, 6.6),
   go(53.5, 147.4, 6.4, false),
-  go(62, 137, 8.5),
+  ...ONTO_LEDGE,
   ...GALLERY,
 ];
 /** Round the tail: wade to the first float, then jump by jump to the raft on the line; and on from the raft, the same jumps the other way. */
@@ -1244,7 +1252,7 @@ describe('LANDFALL, the ways across, flown with the real physics', () => {
     expect(t.hard).toBeGreaterThan(12);
     // From there out by the blue tear, onto blue's ledge.
     expect(
-      fly(t, blue([go(62, MID + 4, 8.5), go(67.5, 133.5, 8.5), go(62, 136, 8.5)])).failed,
+      fly(t, blue([go(62, MID + 4, 8.5), go(67.5, 133.5, 8.5), OFF_LEDGE[0]])).failed,
     ).toBeUndefined();
   });
 
@@ -1653,7 +1661,6 @@ describe('LANDFALL, capture the flag, end to end through a room', () => {
       go(base[0], base[2] + 3, CAMP),
       ...blue([...WING_UP.slice(1), ...GALLERY]),
       GALLERY[0],
-      go(62, 136, 8.5),
       ...WING_DOWN,
       go(home[0], home[2] - 3, CAMP),
       go(home[0], home[2], home[1], false),

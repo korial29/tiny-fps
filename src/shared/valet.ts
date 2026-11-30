@@ -12,7 +12,7 @@ import type { World } from './world';
 type Vec3 = [number, number, number];
 export type Intent = { keys: number; yaw: number; pitch: number };
 
-const { FORWARD, BACK, USE } = KEY;
+const { FORWARD, BACK, USE, SPRINT } = KEY;
 
 /** The ride's numbers: metres. */
 export const RIDE = {
@@ -31,9 +31,35 @@ export const RIDE = {
   STUCK: 40,
   /** Ticks before it thinks of a car again after it got out or gave up. */
   PAUSE: 600,
+  /** A road (WorldDef.drives) is taken from a point this close to the car, to a goal this close to its end. */
+  ROAD_NEAR: 30,
+  ROAD_END: 40,
 };
 
 const flat = (ax: number, az: number, bx: number, bz: number) => Math.hypot(bx - ax, bz - az);
+
+/**
+ * The road of the world (WorldDef.drives) that takes `car` to `goal`: the rest of it from its point
+ * nearest the car, then the goal; none when no road starts near the car and ends near the goal.
+ */
+export const roadOf = (w: World, car: Rover, goal: Vec3): Vec3[] | undefined => {
+  let best: Vec3[] | undefined;
+  let near: number = RIDE.ROAD_NEAR;
+  for (const road of w.def.drives ?? []) {
+    const end = road.at(-1)!;
+    if (flat(end[0], end[2], goal[0], goal[2]) > RIDE.ROAD_END) {
+      continue;
+    }
+    road.forEach((q, i) => {
+      const d = flat(car.x, car.z, q[0], q[2]);
+      // Not its last point: what is left of the road is worth the drive.
+      if (d < near && i < road.length - 1) {
+        [near, best] = [d, [...road.slice(i), goal]];
+      }
+    });
+  }
+  return best;
+};
 const toward = (x0: number, z0: number, x1: number, z1: number) =>
   norm(Math.atan2(-(x1 - x0), -(z1 - z0)));
 
@@ -46,6 +72,8 @@ export class Valet {
   private index = 0;
   private asleep = -RIDE.PAUSE;
   private walked = 0;
+  /** The road it drives this ride (roadOf()), when it took one. */
+  private road: Vec3[] | undefined;
 
   /**
    * Whether it wants this car now, on foot: it has a long way to go, the car is close and free, and
@@ -90,16 +118,19 @@ export class Valet {
     return undefined;
   }
 
-  /** Called when it sits at the wheel: the ride begins. */
-  public start(t: number): void {
-    [this.since, this.idle, this.index, this.board] = [t, 0, 0, undefined];
+  /** Called when it sits at the wheel: the ride begins, along `road` when the world has one for it. */
+  public start(t: number, road?: Vec3[]): void {
+    [this.since, this.idle, this.index, this.board, this.road] = [t, 0, 0, undefined, road];
   }
 
   /**
    * One tick at the wheel of `car` on its `way` (the points of its path before the first leg; the
-   * goal when none): the keys and look, or a press of USE to get out.
+   * goal when none), or on the road it started on: the keys and look, or a press of USE to get out.
+   * A road's drops are its jumps: it boosts along it, and does not brake for them.
    */
-  public drive(car: Rover, way: readonly Vec3[], w: World, t: number): Intent {
+  public drive(car: Rover, path: readonly Vec3[], w: World, t: number): Intent {
+    const road = this.road;
+    const way = road ?? path;
     const out = (): Intent => {
       this.asleep = t;
       return { keys: t & 1 ? USE : 0, yaw: car.yaw, pitch: 0 };
@@ -129,7 +160,7 @@ export class Valet {
     // A drop ahead: brake, and out once it has stopped.
     const [fx, fz] = forward(car.yaw);
     const ahead = floorAt(w, car.x + fx * RIDE.AHEAD, car.z + fz * RIDE.AHEAD, car.y);
-    if (ahead < car.y - RIDE.DROP) {
+    if (!road && ahead < car.y - RIDE.DROP) {
       return speed < 3 ? out() : { keys: BACK, yaw, pitch: 0 };
     }
     // Slows toward the end of its way, so it gets out at a walking pace.
@@ -139,7 +170,8 @@ export class Valet {
     }
     // Eases off for a sharp turn, so it does not slide past the point.
     const slow = err > 0.9 || (err > 0.4 && speed > 14);
-    return { keys: slow ? (speed > 8 ? BACK : 0) : FORWARD, yaw, pitch: 0 };
+    const boost = road && err < 0.15 ? SPRINT : 0;
+    return { keys: slow ? (speed > 8 ? BACK : 0) : FORWARD | boost, yaw, pitch: 0 };
   }
 }
 

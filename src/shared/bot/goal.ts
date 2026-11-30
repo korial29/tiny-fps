@@ -5,7 +5,7 @@ import type { Vec3 } from '../nav';
 import { eyeHeight, floorAt, norm } from '../physics';
 import { FLAG, MODE } from '../types';
 import type { FlagState, PlayerState } from '../types';
-import { driver } from '../valet';
+import { driver, roadOf } from '../valet';
 import { hidden } from '../world';
 import type { World } from '../world';
 import { BotCombat } from './combat';
@@ -231,7 +231,7 @@ export class BotGoal extends BotCombat {
         // The way it was on led to the car: a new one, to where it goes.
         this.riding = true;
         this.plan(s.world, p, goal);
-        this.valet.start(t);
+        this.valet.start(t, roadOf(s.world, s.car, goal));
       }
       const way: Vec3[] = [];
       for (const st of this.steps.slice(this.step)) {
@@ -255,6 +255,9 @@ export class BotGoal extends BotCombat {
       // Not on an errand to the station: Landfall's bunker is down a forest path no car takes.
       this.why !== 'station' &&
       this.foe < 0 &&
+      // Where the world has roads for its cars (Landfall), a car only for a goal at a road's end:
+      // its way on foot goes where no car does. Once on its way to the car, it keeps to it.
+      (!!this.valet.board || !s.world.def.drives || (!!s.car && !!roadOf(s.world, s.car, goal))) &&
       this.valet.wants(p, s.car, goal, t, this.persona.ride, () => this.rnd())
     ) {
       return s.car ? this.valet.approach(p, s.car, t) : undefined;

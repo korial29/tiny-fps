@@ -326,7 +326,8 @@ const floors = (w: World): Poly[] => {
     }
   };
   brushes.forEach((b, i) => {
-    if (b.max[1] > floor) {
+    // A road's top (Brush.road) is the vehicles': no floor of a way on foot.
+    if (b.max[1] > floor && !b.road) {
       add([b.min[0], b.min[2], b.max[0], b.max[2]], b.max[1], false, i);
     }
   });

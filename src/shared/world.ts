@@ -20,6 +20,8 @@ export interface Brush {
   tint?: Vec3;
   /** Collided with but not drawn: the shape under a drawn-only mesh (the moon's domes). */
   ghost?: boolean;
+  /** A vehicles' way (Landfall's ramps): the bots on foot plan no way over its top (nav.ts), only round it. */
+  road?: boolean;
 }
 
 /** Feet x, y, z (standing on a top) and the yaw to face. */
@@ -92,6 +94,13 @@ export interface WorldDef {
   relief?: ReliefDef;
   /** Where the rovers (rover.ts) are parked, each as a spawn: the middle of its wheels on the ground and the yaw of its nose. Absent: none. */
   rovers?: Spawn[];
+  /**
+   * The roads a bot drives a rover along (valet.ts), each from one camp to the other, points on the
+   * ground in order: Landfall's goes over the wreck by a wing, the ramps and the other wing. A bot at
+   * the wheel near one, whose goal is by its end, follows it instead of its way on foot. Absent:
+   * none.
+   */
+  drives?: Vec3[][];
   /** Where the spaceships (ship.ts) stand on their pads: the floor under the skids and the yaw of the nose. Absent: none. */
   ships?: Spawn[];
   /** The automatic doors (doors.ts). Absent: none. */

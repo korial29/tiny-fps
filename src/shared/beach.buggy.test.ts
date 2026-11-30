@@ -83,4 +83,32 @@ describe("LANDFALL's buggies", () => {
       expect(r.y, `from x ${x}`).toBeGreaterThan(8.5);
     }
   });
+
+  it("climbs the burnt piece of wing from the sand onto the back and ends on blue's side, at a run (the user, 2026-11-30)", () => {
+    for (const keys of [KEY.FORWARD, KEY.FORWARD | KEY.SPRINT]) {
+      const cars = park(world);
+      const r = cars[0];
+      const hp = r.hp;
+      Object.assign(r, { x: 55.5, z: 195, y: walked(55.5, 195) + ROVER.L0 + WR, yaw: 0 });
+      let peak = -Infinity;
+      let slow = Infinity;
+      for (let t = 0; t < 14 * TICK_HZ && r.z > 90; t++) {
+        // Steers onto the piece's axis by the wing's tip, then straight across the back.
+        const [tx, tz] = r.z > 150 ? [60.25, 145] : [60.25, 60];
+        const yaw = Math.atan2(-(tx - r.x), -(tz - r.z));
+        drive(r, input(keys, yaw), world, cars);
+        peak = Math.max(peak, r.y);
+        // On the slope itself: a slope too steep stops a buggy like a wall.
+        if (r.z < 140 && r.z > 128) {
+          slow = Math.min(slow, Math.hypot(r.vx, r.vz));
+        }
+      }
+      expect(peak, `keys ${keys}`).toBeGreaterThan(13.2);
+      expect(r.z, `keys ${keys}`).toBeLessThan(100);
+      // Sprinting it keeps 17 m/s; without, the wing's own climb has slowed it to about 5 m/s before.
+      expect(slow, `keys ${keys}`).toBeGreaterThan(keys & KEY.SPRINT ? 12 : 4);
+      expect(r.hp, `keys ${keys}`).toBe(hp);
+      expect(hp).toBe(10);
+    }
+  });
 });

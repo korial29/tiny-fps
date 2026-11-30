@@ -29,6 +29,7 @@ import { CAMP, DECKS, DEPTH, EDGE, FRAME, HOLD, HULL } from './frame';
 import { at, CELL, NODE, walked } from './ground';
 import { ISLES, SPIRE_PARTS, SPIRES, isletOf } from './islets';
 import { CRAGS, TRUNKS } from './rocks';
+import { RAMP, ramp } from './ramp';
 import { wing } from './wing';
 import { BACK, centre, GAPS } from './wreck';
 
@@ -36,6 +37,7 @@ const [BUNKER_BRUSHES, BUNKER_DEF] = bunker();
 
 const half: Brush[] = [
   ...wing(),
+  ...ramp(),
   ...FALLEN,
   ENGINE,
   ...FLOATS,
@@ -111,6 +113,21 @@ const team = (red: boolean) => {
 };
 /** Where red's buggy is parked, x and z: by the camp's east crate, inside the level sand (FLATS). */
 const BUGGY = [79, 222];
+/**
+ * The buggies' road over the wreck (the user, 2026-11-30): from red's buggy round its camp's crates
+ * to the tip of red's wing, up it onto the sheet's axis and the back, and the same mirrored down
+ * blue's to blue's camp. Blue's road is this one backward.
+ */
+const ROAD_X = (RAMP.x[0] + RAMP.x[1]) / 2;
+const ROAD_HALF: Vec3[] = [
+  [68, 0, 200],
+  [55.5, 0, 182],
+  [55.5, 0, 172],
+  [57, 0, 162],
+  [ROAD_X, 0, 150],
+  [ROAD_X, 0, 136],
+];
+const ROAD: Vec3[] = [...ROAD_HALF, [ROAD_X, 0, MID], ...ROAD_HALF.map(flipPoint).reverse()];
 /** In the gallery, inside red's tear. */
 const GALLERY: Vec3 = [70.5, HULL.axis[1] + DECKS[1], MID + 3];
 
@@ -183,6 +200,8 @@ export const BEACH: WorldDef = {
     [BUGGY[0], CAMP, BUGGY[1], 0],
     [BUGGY[0], CAMP, ZED - BUGGY[1], Math.PI],
   ],
+  // The bots drive over the wreck by the ramps, not along their ways on foot (the user, 2026-11-30).
+  drives: [ROAD, [...ROAD].reverse()],
   floor: DEPTH,
   water: FRAME.water,
   fires: FIRES.map(([x, y, z, , r]): [number, number, number, number, number] => [

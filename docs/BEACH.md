@@ -602,3 +602,36 @@ design in the spirit of a TV mystery bunker; the logo on its screen is our own e
   master → branch: camp 13.0 → 14.1, the path's mouth 14.1 → 15.4, on the path 13.1 → 16.7, the
   glade 12.9 → 16.5. On the path and in the glade master's view is from inside the solid forest,
   which draws less, so those two do not compare like for like.
+
+## The buggies' way over the wreck (the user, 2026-11-30)
+
+"A way for the buggies to get from a wing up onto the plane's back and jump across to the other
+side, for fun", and the bots get lost driving the buggy. The user approved no full ramp: a burnt,
+broken piece of wing fallen from each wing onto the middle section's back.
+
+- **The piece** (`src/shared/beach/ramp.ts`, drawn by `src/client/hulk/ramp.ts`): x 58..62.5,
+  between the flank's two tears so it blocks no way in or out of the wreck. One straight slope of
+  0.36 from the back's edge (z 127.5) down to the wing (`RAMP_Z` about 145.3), 17.8 m long. It is
+  built from collision rows 0.08 m apart (`ramp()`, noted `'ramp'` in LAYOUT, `Brush.road`). Over
+  the fairing's ledge the rows are 0.3 m planks, so runners walk under them (2.4 m clear) from the
+  wing to the gallery; elsewhere they sit on the highest wreck box below, never overlapping. Red's
+  half carries it (`beach/level.ts`); blue's is the mirror.
+- **Slope limit**: measured with the real rover physics. At 0.38 to 0.42 a buggy at full speed
+  hits the slope like a wall a few metres up and goes on at a walking pace; 0.36 is the steepest
+  that keeps 18 to 20 m/s. Half the length is not possible without changing the rover (the user
+  accepted).
+- **Drawn**: the wing's aerofoil across x, dull brushed steel, burnt in blotches darker toward both
+  broken ends, ends open in soot, a girder spar and ragged skin at the lower end. 852 vertices for
+  both; the hulk is 264,924, under its 265,000 budget.
+- **Bots**: `WorldDef.drives` holds Landfall's road (camp, red wing tip, the piece's axis x 60.25,
+  the back, blue's mirror, blue camp; blue's is reversed). `roadOf()` in `valet.ts` takes one that
+  starts within 30 m of the car and ends within 40 m of the goal; `Valet.start(t, road)` keeps it
+  for the ride. On a road the bot sprints when aimed and does not brake for drops. On a map with
+  roads a bot wants the car only when a road leads to its goal (`bot/goal.ts`).
+- **Foot navigation**: `Brush.road` tops are not floors for the bots' nav (`nav.ts`), so their five
+  ways across are unchanged. The foot routes from the wing to the gallery go west of the piece and
+  under it along the ledge.
+- **Tests**: `beach.buggy.test.ts` drives from the sand over the piece onto blue's side (sprint
+  keeps 17 m/s on the slope); `valet.test.ts` rides the road with the real `Valet` for both teams.
+  The brush caps in `beach.test.ts` rose with the user's agreement (1,400 to 1,500 in all, 480 to
+  600 drawn/solid).

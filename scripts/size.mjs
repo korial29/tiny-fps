@@ -131,7 +131,8 @@ const BUDGETS = [
   // 317,440 B: Landfall's bunker, its mission's flash and texts (the user, 2026-11-29).
   // 318,464 B: the Hunter's disc taken off his belt and unfolding, with its sound (the user, 2026-11-30).
   // 319,488 B: the Hunter's loose arms and two-handed harpoon (the user, 2026-11-30).
-  { file: 'dist/index.js', max: 319_488 },
+  // 320,512 B: Landfall's buggy road for the bots and the burnt wing piece (the user, 2026-11-30).
+  { file: 'dist/index.js', max: 320_512 },
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).
@@ -156,7 +157,8 @@ const BUDGETS = [
   // 63,424 B: Landfall's islets and climbing out of the water (the user, 2026-11-28).
   // 63,808 B: the power-ups on the host (the user, 2026-11-28).
   // 65,024 B: survival's waves and lairs on the host (the user, 2026-11-29).
-  { file: 'dist/local.js', max: 67_072 },
+  // 68,096 B: Landfall's buggy road for the bots (valet roads, nav) and the burnt wing piece (the user, 2026-11-30).
+  { file: 'dist/local.js', max: 68_096 },
 ];
 
 // The chunks loaded on demand (import()), by name (the file's, less its hash): each is measured

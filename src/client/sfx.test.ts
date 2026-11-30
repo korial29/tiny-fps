@@ -958,15 +958,20 @@ describe('Landfall\u2019s ambience', () => {
     expect(heard(2, 150)[0]).toBeLessThan(heard(30, 150)[0]);
   });
 
-  it('brings the wind and the insects up toward the forest, the wind in gusts', () => {
-    const [shore, trees] = [heard(30, 150), heard(92, 150)];
-    expect(trees[1]).toBeGreaterThan(shore[1] * 2);
+  it('hushes the wind among the trees (no steady hiss there) and brings the insects up', () => {
+    const [shore, trees] = [heard(30, 150, 3), heard(92, 150, 3)];
+    expect(shore[1]).toBeGreaterThan(0.1);
+    expect(trees[1]).toBeLessThan(shore[1] / 4);
     expect(shore[2]).toBe(0);
     expect(trees[2]).toBeGreaterThan(0.3);
-    const gusts = Array.from({ length: 200 }, (_, t) => heard(92, 150, t)[1]);
-    expect(Math.min(...gusts)).toBeGreaterThan(0.05);
-    expect(Math.max(...gusts)).toBeLessThanOrEqual(1);
-    expect(Math.max(...gusts) / Math.min(...gusts)).toBeGreaterThan(3);
+    // Gusts, not a steady hiss: still a third of the time or more, the gusts up to a quarter.
+    const gusts = Array.from({ length: 200 }, (_, t) => heard(30, 150, t)[1]);
+    expect(gusts.filter(g => g == 0).length).toBeGreaterThan(200 / 3);
+    expect(Math.max(...gusts)).toBeGreaterThan(0.15);
+    expect(Math.max(...gusts)).toBeLessThanOrEqual(0.25);
+    for (let t = 0; t < 200; t++) {
+      expect(heard(92, 150, t)[1]).toBeLessThan(0.06);
+    }
   });
 
   it('crackles by each fire, in both halves, not at a camp', () => {

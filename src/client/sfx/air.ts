@@ -112,8 +112,8 @@ export const FIRES = BURNING.map(([x, , z]) => [x, z]);
 export const SURF = 0.5;
 
 /**
- * Landfall's ambience: the surf, loudest at the waterline; the wind in the palms, in gusts, and
- * the insects, both rising toward the trees; a fire's crackle within some 25 m of one; and a gull
+ * Landfall's ambience: the surf, loudest at the waterline; the wind in the palms, in gusts with
+ * still spells between them, a whisper among the trees; the insects, rising toward them; a fire's crackle within some 25 m of one; and a gull
  * calling over the lagoon.
  */
 export const LANDFALL: Air = {
@@ -125,7 +125,11 @@ export const LANDFALL: Air = {
       d = Math.min(d, Math.hypot(x - FIRES[i][0], z - FIRES[i][1]));
     }
     out[0] = SURF * (0.2 + 0.8 / (1 + ((x - FRAME.shore) / 14) ** 2));
-    out[1] = (0.25 + 0.75 * wood) * (0.55 + 0.45 * Math.sin(t * 0.31) * Math.sin(t * 0.13 + 1));
+    // The wind comes in gusts with silence between them, and only a whisper of it among the
+    // trees: its steady hiss droned on there (the user, 2026-11-30). The two sines' product is
+    // below zero about half the time: the wind is still then.
+    const gust = Math.max(Math.sin(t * 0.31) * Math.sin(t * 0.13 + 1), 0);
+    out[1] = (0.25 - 0.2 * wood) * Math.sqrt(gust);
     out[2] = 0.5 * wood * wood;
     out[3] = Math.max(1 - d / 28, 0) ** 2;
   },

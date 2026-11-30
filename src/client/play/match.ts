@@ -31,6 +31,7 @@ import type { RackSet } from '../props';
 import { BARE, createRenderer } from '../render';
 import { STEPS } from '../loading';
 import { createLobby } from '../lobby';
+import type { Overture } from '../overture/overture';
 import type { Lobby } from '../lobby';
 import type { createTargeting } from '../targeting';
 import { targetingPhysics } from '../targeting-physics';
@@ -65,6 +66,7 @@ export const play = (
   cast = false,
   voices = true,
   look = BARE,
+  overture?: Overture,
 ): { destroy(): void } => {
   const wrap = document.createElement('div');
   const root = wrap.attachShadow({ mode: 'open' });
@@ -116,11 +118,16 @@ export const play = (
     AIRS[key],
   );
   audio.mute(savedMute());
+  // The theme is the overture's until the player is in the game: one theme, not two out of step.
+  audio.hold(!!overture?.live);
   hud.mute(audio.muted);
   hud.frags(0);
   hud.visor(!!world.def.helmets);
   let defaultWeapon: number = WEAPON.GUN;
-  const ctl = createInput(canvas, () => hud.mute(toggleMute(audio)));
+  const ctl = createInput(canvas, () => {
+    hud.mute(toggleMute(audio));
+    overture?.mute(audio.muted);
+  });
   // Any gesture lets the sound start: a click or a key in the menu starts its theme, and so does
   // the click that takes the pointer lock.
   for (const e of ['pointerdown', 'keydown', 'click']) {
@@ -696,6 +703,11 @@ export const play = (
     drawTags(me, others, pov, rd, world, unnamed);
 
     played ||= ctl.locked();
+    // In the game for real: the pointer is the game's and the loading screen is done.
+    if (played && step >= STEPS.length && overture?.live) {
+      overture.stop();
+      audio.hold(false);
+    }
     started ||= played;
     // The menus' theme while the menu shows, the map's music in the game.
     audio.menu(!ctl.locked());

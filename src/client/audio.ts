@@ -55,6 +55,11 @@ export interface Audio {
    * rendered on the first false, so the first click renders one song only.
    */
   menu(on: boolean): void;
+  /**
+   * Keeps everything silent (true) while the overture still plays the theme, before the player is
+   * in the game; false lets the sound in, faded.
+   */
+  hold(on: boolean): void;
   /** Mutes or unmutes everything, music included. */
   mute(on: boolean): void;
   readonly muted: boolean;
@@ -75,7 +80,7 @@ const CRY = 16;
 const CRIES = [5, 9];
 /** Sounds playing at once: past it the quietest goes. */
 const VOICES = 24;
-const MUSIC = 0.5;
+export const MUSIC = 0.5;
 /**
  * The mix (the user, 2026-11-20, by ear in the menu's Audio panel): a bus per group of sounds, its
  * level in dB, in LEVELS' order: voices (the announcer, the players' lines and cries), moves,
@@ -176,6 +181,7 @@ const silent = (): Audio => {
     speak: () => false,
     hush: () => {},
     menu: () => {},
+    hold: () => {},
     mute: on => {
       muted = on;
     },
@@ -206,7 +212,9 @@ export const createAudio = (
     g.connect(to);
     return g;
   };
-  const master = out(ctx.destination);
+  /** Shut while the overture plays (hold()). */
+  const door = out(ctx.destination);
+  const master = out(door);
   const bed = out(master, MUSIC);
   /** The menus' theme's bus, beside the map's music on `bed`. */
   const title = out(master, 0);
@@ -522,6 +530,9 @@ export const createAudio = (
         hushed = on;
         mixed();
       }
+    },
+    hold(on) {
+      door.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, on ? 0.01 : 0.4);
     },
     mute(on) {
       muted = on;

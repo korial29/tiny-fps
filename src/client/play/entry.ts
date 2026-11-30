@@ -10,6 +10,7 @@ import type { Decor } from '../render';
 import { stepwise } from '../tasks';
 import { createLoader } from '../loading';
 import { createLobby } from '../lobby';
+import { createOverture } from '../overture/overture';
 import { play } from './match';
 import type { TinyFps, TinyFpsEvent, TinyFpsOptions } from './types';
 
@@ -46,6 +47,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   let port: SocketLike | undefined;
   let scene: { destroy(): void } | undefined;
   let dead = false;
+  /** The menus' theme from the page's first picture to the player's arrival in the game. */
+  const overture = createOverture();
   /** What the player plays, told in the join: none yet while the character screen shows. */
   let picked: (Choice & { body: number }) | undefined = opts.cast
     ? undefined
@@ -125,6 +128,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         !!opts.cast,
         opts.voices !== false,
         look,
+        overture,
       );
       // The game first in its container, the loading screen over it.
       container.append(loader.el);
@@ -202,6 +206,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         return;
       }
       dead = true;
+      overture?.stop();
       lobby?.destroy();
       scene?.destroy();
       ws.onopen = ws.onclose = ws.onmessage = null;

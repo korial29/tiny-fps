@@ -36,6 +36,7 @@ vi.mock('./audio', () => ({
     loop: () => ({ set: () => {} }),
     hush: () => {},
     menu: () => {},
+    hold: () => {},
     mute: () => {},
     muted: false,
     destroy: () => {},

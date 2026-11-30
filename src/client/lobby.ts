@@ -107,26 +107,28 @@ const BLANK = { fov: 0, roll: 0, lines: 0 } as unknown as Parameters<Renderer['f
 
 const CSS =
   `:host{display:block;width:100%;height:100%}` +
-  `.lb{position:relative;width:100%;height:100%;box-sizing:border-box;overflow:hidden;display:grid;grid-template:"logo main" auto "side main" 1fr "go go" auto/clamp(250px,27vw,360px) minmax(0,1fr);gap:10px clamp(18px,3vw,40px);` +
+  `.lb{position:relative;width:100%;height:100%;box-sizing:border-box;overflow:hidden;display:grid;grid-template:"logo head" auto "side main" 1fr "go go" auto/clamp(300px,34vw,480px) minmax(0,1fr);gap:10px clamp(18px,3vw,40px);` +
   `padding:clamp(14px,3vh,30px) clamp(16px,3.5vw,48px);background:radial-gradient(ellipse at 68% 38%,#1d2a37,#070b10 72%);color:#e9eef3;font:500 14px/1.35 system-ui,sans-serif;user-select:none}` +
   `button{margin:0;padding:0;font:inherit;color:inherit;cursor:pointer;border:1px solid #0000;border-radius:10px;background:none}button:focus-visible{outline:2px solid #ffb347;outline-offset:2px}` +
   `h6{grid-area:logo;margin:0;font:900 clamp(26px,4.4vh,38px)/1 system-ui,sans-serif;letter-spacing:.04em;transform:skewX(-8deg);justify-self:start;` +
   `background:linear-gradient(#fe6,#f92 45%,#d21);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #500) drop-shadow(0 0 14px #f604)}` +
+  // The screen's own title (the user, 2026-11-30), over the big picture; the class's name under it.
+  `h2{grid-area:head;margin:0;text-align:center;font:900 clamp(26px,6vh,58px)/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 4px 30px #f7782a55}` +
   `h4{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8d9aa7}` +
   `.side{grid-area:side;min-height:0;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,14px)}` +
   `.tl{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:clamp(5px,1vh,8px)}` +
-  `.tl button{flex:1 1 0;min-height:0;max-height:92px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;column-gap:12px;align-items:center;padding:6px 12px 6px 6px;text-align:left;` +
+  `.tl button{flex:1 1 0;min-height:0;max-height:150px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;column-gap:18px;align-items:center;padding:8px 16px 8px 8px;text-align:left;` +
   `border-color:#26323e;background:#0f161e;transition:border-color .15s,background .15s}` +
   `.tl button:hover{border-color:#3a4a5a;background:#141e28}.tl [aria-checked=true],.tl [aria-checked=true]:hover{border-color:#f7782a;box-shadow:0 0 0 1px #f7782a;background:linear-gradient(90deg,#f7782a2a,#0f161e 70%)}` +
-  `.tl canvas{grid-row:span 2;height:100%;max-height:78px;aspect-ratio:1;border-radius:8px;image-rendering:pixelated;background:radial-gradient(#26323e,#0d141c)}` +
-  `.tl b{align-self:end;font-size:clamp(14px,2.3vh,18px);font-weight:800;color:#fff}.tl small{align-self:start;font-size:12px;color:#8d9aa7}` +
+  `.tl canvas{grid-row:span 2;height:100%;max-height:132px;aspect-ratio:1;border-radius:10px;image-rendering:pixelated;background:radial-gradient(#26323e,#0d141c)}` +
+  `.tl b{align-self:end;font-size:clamp(18px,3.4vh,28px);font-weight:800;color:#fff}.tl small{align-self:start;font-size:clamp(13px,2vh,16px);color:#8d9aa7}` +
   `.look{display:grid;gap:8px;padding:10px 12px;border:1px solid #26323e;border-radius:12px;background:#0b1117}.look[hidden],.look [hidden]{display:none}` +
   `.look>div{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center}.look h4{margin:0}.look [role=radiogroup]{display:flex;flex-wrap:wrap;gap:5px}` +
   `.look [role=radio]{padding:4px 10px;border-color:#26323e;background:#121a23;font-size:12px;font-weight:700}.look [role=radio]:hover{border-color:#3a4a5a}` +
   `.look [aria-checked=true],.look [aria-checked=true]:hover{border-color:#f7782a;box-shadow:0 0 0 1px #f7782a;color:#fff}` +
   `.sw [role=radio]{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid #0b1016}.sw [aria-checked=true]{box-shadow:0 0 0 2px #f7782a}` +
   `main{grid-area:main;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(6px,1.4vh,14px)}` +
-  `h1{margin:0;text-align:center;font:900 clamp(34px,8.5vh,84px)/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 4px 30px #f7782a55}` +
+  `h1{margin:0;text-align:center;font:900 clamp(24px,5vh,50px)/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f7a04a}` +
   `figure{position:relative;margin:0;min-height:0;border:1px solid #26323e;border-radius:16px;overflow:hidden;background:radial-gradient(#26323e,#0d141c)}` +
   `figure canvas{display:block;width:100%;height:100%}` +
   `figure span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8d9aa7}figure span[hidden]{display:none}` +
@@ -139,7 +141,7 @@ const CSS =
   // the big picture alone (paint()): the tiles are words without a head shot, and the way back is
   // left of Apply.
   // The logo's place stays, empty: the page may show something of its own there (the demo's bar).
-  `.ag h6{visibility:hidden}.ag .tl canvas{display:none}.ag .tl button{grid-template:1fr/auto 1fr;padding-left:16px;max-height:64px}.ag .tl b,.ag .tl small{align-self:center}` +
+  `.ag h6{visibility:hidden}.ag .tl canvas{display:none}.ag .tl button{grid-template:1fr/auto 1fr;padding-left:20px;max-height:92px}.ag .tl b,.ag .tl small{align-self:center}` +
   `.bk{grid-area:go;justify-self:start;align-self:center;padding:10px 14px;font-size:15px;font-weight:700;color:#8d9aa7}.bk:hover{color:#fff}` +
   // The renderer's own canvas: the size of the picture, under it, never seen (portrait() copies from it).
   `.gl{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none}`;
@@ -194,7 +196,7 @@ export const createLobby = (
   const root = host.attachShadow({ mode: 'open' });
   const radio = (label: string, extra = '') => `<button role="radio" ${extra}>${label}</button>`;
   root.innerHTML =
-    `<style>${CSS}</style><div class="lb${again ? ' ag' : ''}"><h6>TINY FPS</h6>` +
+    `<style>${CSS}</style><div class="lb${again ? ' ag' : ''}"><h6>TINY FPS</h6><h2>Select your character</h2>` +
     `<div class="side"><div role="radiogroup" aria-label="Class" class="tl">${roles
       .map(r =>
         radio(

@@ -1,8 +1,17 @@
 // Landfall's islets behind the tail (docs/BEACH.md), and a swimmer climbing out onto a low top.
 import { describe, expect, it } from 'vitest';
 import { Sim, toward } from '../../../test/pilot';
-import { BEACH, FRAME, HULL, ISLETS, ZED, isletOf, walked } from '../beach';
-import { GRAB_MAX, GRAB_MIN, SWIM_DEPTH } from '../constants';
+import { fly, go, leap, mirror } from '../../../test/routes';
+import type { Leg } from '../../../test/routes';
+import { BEACH, FRAME, HULL, ISLETS, SPIRES, STEPS, ZED, isletOf, walked } from '../beach';
+import {
+  DOUBLE_JUMP_SPEED,
+  GRAB_MAX,
+  GRAB_MIN,
+  GRAVITY,
+  JUMP_SPEED,
+  SWIM_DEPTH,
+} from '../constants';
 import { KEY, MODE } from '../types';
 import { build } from '../world';
 
@@ -85,5 +94,90 @@ describe('Landfall islets', () => {
     s.until(p => p.ground && p.mode === MODE.GROUND, KEY.FORWARD, toward(0, 0, 1, 0), 240);
     expect(s.modes.has(MODE.CLIMB)).toBe(true);
     expect(s.p.y).toBeCloseTo(0.35, 4);
+  });
+
+  it('stands the power-ups high, out of reach from the water and from the islets round them', () => {
+    expect(isletOf(SPIRES[0]).top).toBeGreaterThan(5.5);
+    expect(isletOf(SPIRES[1]).top).toBeGreaterThan(isletOf(SPIRES[0]).top);
+    for (const l of [...STEPS, ...SPIRES]) {
+      expect(low(isletOf(l).top)).toBe(false);
+    }
+    // No islet within 5 m of a spire is low enough under it for a jump, a double jump and a pull
+    // up: the last column is the only way on.
+    const reach =
+      (JUMP_SPEED ** 2 + DOUBLE_JUMP_SPEED ** 2) / (2 * GRAVITY) + GRAB_MAX;
+    let near = 0;
+    for (const l of ISLETS) {
+      for (const s of SPIRES) {
+        const [dx, dz] = [l[0] - s[0], l[1] - s[1]];
+        const d = Math.hypot(dx, dz);
+        const gap = d - isletOf(l).outline(-dx / d, -dz / d) - isletOf(s).outline(dx / d, dz / d);
+        if (gap < 5) {
+          near++;
+          expect(isletOf(s).top - isletOf(l).top, `islet ${l[0]}, ${l[1]}`).toBeGreaterThan(reach);
+        }
+      }
+    }
+    expect(near).toBeGreaterThan(1);
+  });
+});
+
+/** The islet, column or spire whose middle is at (x, z). */
+const at = (x: number, z: number) =>
+  [...ISLETS, ...STEPS, ...SPIRES].find(l => Math.hypot(l[0] - x, l[1] - z) < 0.1)!;
+/**
+ * From each stone of `ls` to the next: a step back from its middle, a run across its top and a
+ * jump from its edge onto the next one's middle. A standing jump falls short.
+ */
+const hops = (ls: number[][], double?: number): Leg[] =>
+  ls.slice(1).flatMap((b, i) => {
+    const a = ls[i];
+    const [dx, dz] = [b[0] - a[0], b[1] - a[1]];
+    const d = Math.hypot(dx, dz);
+    const { top, outline } = isletOf(a);
+    const r = outline(dx / d, dz / d) - 0.3;
+    const back = Math.min(0.3, outline(-dx / d, -dz / d) - 0.4);
+    return [
+      go(a[0] - (dx / d) * back, a[1] - (dz / d) * back, top, false),
+      leap([a[0] + (dx / d) * r, a[1] + (dz / d) * r], [b[0], b[1]], isletOf(b).top, {
+        sprint: false,
+        double,
+      }),
+    ];
+  });
+
+describe('Landfall, the columns up to the power-ups (the user, 2026-11-30)', () => {
+  const ways = {
+    'the double damage': [at(-14.95, 139.91), ...STEPS.slice(0, 3), SPIRES[0]],
+    'the super armour': [at(-28.52, 133.35), ...STEPS.slice(3), SPIRES[1]],
+    'across from one way to the other': [STEPS[1], STEPS[4]],
+  };
+  for (const [name, ls] of Object.entries(ways)) {
+    it(`climbs to ${name} column by column, jump by jump, in both halves`, () => {
+      for (const team of [0, 1]) {
+        for (const double of [undefined, 12]) {
+          const legs = hops(ls, double).map(l => (team ? mirror(l, ZED) : l));
+          const [x, z] = ls[0];
+          const s = new Sim(structuredClone(Sim.at(world).p), world).put(
+            x,
+            isletOf(ls[0]).top,
+            team ? ZED - z : z,
+          );
+          s.run(1, 0);
+          expect(fly(s, legs).failed, `team ${team}, double ${double}`).toBeUndefined();
+        }
+      }
+    });
+  }
+
+  it('rises a metre at most a column: a jump clears it by a hand, and no hand catches a jump fallen short', () => {
+    for (const [name, ls] of Object.entries(ways).slice(0, 2)) {
+      for (const [i, b] of ls.slice(1).entries()) {
+        const rise = isletOf(b).top - isletOf(ls[i]).top;
+        expect(rise, name).toBeGreaterThan(0.9);
+        expect(rise, name).toBeLessThanOrEqual(1);
+        expect(rise, name).toBeLessThan(GRAB_MIN);
+      }
+    }
   });
 });

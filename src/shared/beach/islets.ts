@@ -36,12 +36,31 @@ export const ISLETS: number[][] = (() => {
 /**
  * Two tall islets on the centre line behind the tail, each written once, with a power-up on its
  * top (the user, 2026-11-28): x, z, radius, top, seed, and 1 for a form the same on both sides of
- * the line. Their tops stand too high to be caught from the water: a jump from the islets beside
- * them, red's or blue's, 2.5 to 5 m away and 1.1 to 1.5 m lower, and a pull up.
+ * the line. Raised to 5.75 and 6 m and reached only by STEPS (the user, 2026-11-30): the double
+ * damage on the nearer, the super armour, higher, on the further.
  */
 export const SPIRES: number[][] = [
-  [-13, MID, 2, 2.3, 300, 1],
-  [-31, MID, 2.1, 2.4, 301, 1],
+  [-13, MID, 2, 5.75, 300, 1],
+  [-31, MID, 2.1, 6, 301, 1],
+];
+/**
+ * The way up to the spires, red's (blue's are their twins): narrow columns of granite, each about
+ * 1.1 m over the one before and 2 m of water from it, a jump that lands on the top with little to
+ * spare. A runner who falls short is under the top by less than GRAB_MIN, so no hand catches it: he
+ * is in the water and swims back to the first. Islets of ISLETS' kind: x, z, radius, top, seed.
+ * To the double damage from the islet at (-15, 140), 1.84 m: three columns round the west of the
+ * low islet at (-16, 132.5), then a jump east onto the spire. To the super armour from the islet at
+ * (-28.5, 133.4), 1.19 m: east, back west, then south onto the spire. The two ways cross between
+ * the second columns, a hop down from the first's to the second's.
+ */
+export const STEPS: number[][] = [
+  [-19.5, 136, 1.1, 2.84375, 310],
+  [-20.5, 131, 1.1, 3.8125, 311],
+  [-17.2, 127.6, 1, 4.75, 312],
+  [-24.5, 135.5, 1.1, 2.15625, 313],
+  [-24.8, 131.3, 1, 3.125, 314],
+  [-27.5, 128.5, 1, 4.0625, 315],
+  [-31.5, 129.2, 1, 5, 316],
 ];
 /**
  * How far down the islets' rounded edge goes from the top, and how much wider an islet is at the
@@ -142,5 +161,5 @@ const isletParts = (l: number[]): number[][] => {
   }
   return out;
 };
-export const ISLES = ISLETS.flatMap(isletParts);
+export const ISLES = [...ISLETS, ...STEPS].flatMap(isletParts);
 export const SPIRE_PARTS = SPIRES.flatMap(isletParts);

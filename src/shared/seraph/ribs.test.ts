@@ -1,11 +1,12 @@
 // Seraphfall's Ribs route (docs/SERAPH.md), flown with the real physics: the Collarbone (passage
 // 4) and the rib arcade (5).
 import { describe, expect, it } from 'vitest';
-import { NORTH, SOUTH } from '../../../test/pilot';
+import { NORTH, SOUTH, toward } from '../../../test/pilot';
 import { fly, leap, plain } from '../../../test/routes';
 import { EV, MODE } from '../types';
 import { KICK, LEVEL, REACH } from '../seraph';
 import { CROUCH, drive, JUMP, landed, RUN, stand, where, zigzag } from './testing';
+import { RIBS } from './torso';
 import { COLLAR, SHOULDER_Z } from './wing';
 
 const [S0, S1] = SHOULDER_Z;
@@ -102,7 +103,10 @@ describe('SERAPHFALL, passage 5: the rib arcade', () => {
   it('crosses the void (20 m) on two ribs 5 m apart: a wall-run, a kick, the other wall, both ways', () => {
     expect(KICK.ribs).toBe(5);
     expect(S0 - STERNUM[3]).toBe(20);
-    for (const kick of [20, 35]) {
+    // Neither rib spans the void and they do not overlap: 7.5 m of it has no wall at all.
+    expect(RIBS.first[1] - RIBS.first[0]).toBe(6);
+    expect(RIBS.first[0] - RIBS.second[1]).toBe(7.5);
+    for (const kick of [24, 40]) {
       const a = out(kick);
       expect(a.runs).toBe(2);
       expect(landed(a.s, LEVEL.mid, STERNUM), where(a.s)).toBe(true);
@@ -119,5 +123,49 @@ describe('SERAPHFALL, passage 5: the rib arcade', () => {
     expect(
       fly(s, plain([leap([40, S0 + 0.3], [40, 102], LEVEL.mid, { dash: 10, double: 20 })])).ok,
     ).toBe(false);
+  });
+
+  it('is not crossed on one wall-run, whenever it is kicked: the kick has to land on the other rib', () => {
+    // Off the first rib at every other tick of its run (it ends at 44), then nothing held, or
+    // forward held looking away from the second rib: no second wall-run, no sternum.
+    for (const away of [false, true]) {
+      for (let kick = 0; kick <= 70; kick += 2) {
+        const s = stand(38.1, LEVEL.mid, S1 - 0.5, NORTH);
+        s.goTo(38.1, S0 + 0.3, { sprint: true, r: 0.2 });
+        let at = -1;
+        let runs = 0;
+        drive(
+          s,
+          (p, k) => {
+            runs += +(p.mode === MODE.WALLRUN && p.t === 0);
+            if (at < 0 && p.mode === MODE.WALLRUN && p.t === kick) {
+              at = k;
+              return RUN | JUMP;
+            }
+            return at >= 0 && !away ? 0 : RUN | (k === 0 ? JUMP : 0);
+          },
+          (p, k) => (away && at >= 0 && k > at ? toward(p.x, p.z, 37, 100) : NORTH),
+          (p, k) => k > 3 && (p.ground || p.y < 5),
+          400,
+        );
+        expect(s.p.ground, `kick ${kick}, away ${away}: ${where(s)}`).toBe(false);
+        expect(runs).toBe(1);
+      }
+    }
+  });
+
+  it('keeps the second rib out of reach from the shoulder for a jump with a second jump or a dash', () => {
+    // Along the second rib's lane, the second jump or the dash at every other tick: no wall-run
+    // on it carries to the sternum. (Jump, dash and second jump together do come to it: the three
+    // air moves are worth a wall-run, here as on the Pinion.)
+    for (let t = 4; t <= 50; t += 2) {
+      for (const o of [{ double: t }, { dash: t }]) {
+        const s = stand(42.1, LEVEL.mid, S1 - 0.5, NORTH);
+        expect(
+          fly(s, [leap([42.1, S0 + 0.3], [42.1, 100], LEVEL.mid, o)]).ok,
+          JSON.stringify(o),
+        ).toBe(false);
+      }
+    }
   });
 });

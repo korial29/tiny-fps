@@ -37,16 +37,22 @@ export const STERNUM = piece(
 
 // ---------------------------------------------------------------------------------------------
 // Passage 5, the rib arcade: two ribs whose faces look at each other KICK.ribs apart over the void
-// between the shoulder and the sternum. The first is run along from the shoulder, the second to the
-// sternum; neither spans the void alone, so the kick from one to the other is the way.
+// between the shoulder and the sternum. The first is run along from the shoulder and stops well
+// short of the middle; the second starts past it and ends on the sternum. Neither is reached from
+// the other's floor by a jump and a second jump, and a kick off the first that does not land on
+// the second falls: the kick from rib to rib is the way, both ways.
 
 const RM = (LANE.ribs[0] + LANE.ribs[1]) / 2;
-/** The ribs' [foot, top], their thickness, and how far along z each goes: [far, near]. */
+/**
+ * The ribs' [foot, top], their thickness, and how far along z each goes: [far, near]. `first` is 6 m
+ * long: a run along it ends 14 m from the sternum, 2 m more than its last kick carries. `second`
+ * starts 13.5 m from the shoulder: a jump and a second jump come to it under its foot.
+ */
 export const RIBS = {
   y: [LEVEL.mid - 2, LEVEL.high - 1],
   thick: 2,
-  first: [SHOULDER_Z[0] - 14, SHOULDER_Z[0]],
-  second: [MID + TORSO.breast, MID + TORSO.breast + 14],
+  first: [SHOULDER_Z[0] - 6, SHOULDER_Z[0]],
+  second: [MID + TORSO.breast, MID + TORSO.breast + 6.5],
 };
 const rib = (s: number, [z0, z1]: number[]): Brush => {
   const face = RM + (s * KICK.ribs) / 2;

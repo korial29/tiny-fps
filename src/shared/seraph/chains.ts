@@ -40,20 +40,39 @@ export const TONGUE = piece(
 );
 
 /**
- * The facing chain (passage 6): a deck beside the stair's lower links, half a metre over the
- * anchor. Off the link `HANG` (its top 11.5 m over the deck) a walk off the side hurts; a hang
- * from its edge and a drop, or a vault from the next link down, does not.
+ * The facing chain (passage 6): a deck `off` metres out from the stair's flank, a step under the
+ * anchor and 10.25 m under the link `from` (the sixth, counted from the perch). Off that link a
+ * walk or a jump lands on the deck too fast (fall damage past a 10 m drop); a hang from its edge
+ * and a let-go falls short of the deck, to Hell; the hang, a turn and a vault land on it unhurt. A
+ * second jump or a dash late in a fall breaks any fall: no box can take that away.
  */
-export const DECK = { top: DEEP + 0.5, wide: 8, links: 6 };
+export const DECK = { top: DEEP - 0.25, off: 6, wide: 8, links: 6, from: 6 };
 export const DECK_BOX = piece(
   mine,
   'link',
-  CX1,
+  CX1 + DECK.off,
   DECK.top - 1,
   FOOT,
-  CX1 + DECK.wide,
+  CX1 + DECK.off + DECK.wide,
   DECK.top,
   FOOT + DECK.links * STAIR.long,
+  'z',
+);
+
+/**
+ * The curtain: the facing chain's hanging links, a wall along the flank of the stair's links under
+ * `DECK.from`, 6 m over that link. From those links, low enough to step off unhurt, the deck is
+ * out of reach: the way to it is the vault, or the anchor.
+ */
+export const CURTAIN = piece(
+  mine,
+  'link',
+  CX1,
+  DEEP - 1,
+  FOOT,
+  CX1 + 1,
+  LINKS[DECK.from - 1].max[1] + 6,
+  LINKS[DECK.from].max[2],
   'z',
 );
 
@@ -74,4 +93,4 @@ export const EMBERS = [
   [CX1 - 0.5, FOOT - 24, 0.6],
 ];
 
-export const chains = (): Brush[] => [...LINKS, ANCHOR, TONGUE, DECK_BOX, ...ROUND_BOXES];
+export const chains = (): Brush[] => [...LINKS, ANCHOR, TONGUE, DECK_BOX, CURTAIN, ...ROUND_BOXES];

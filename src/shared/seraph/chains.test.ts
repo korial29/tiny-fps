@@ -2,17 +2,17 @@
 // the Sword (9) and the heart (7).
 import { describe, expect, it } from 'vitest';
 import { EAST, NORTH, SOUTH, WEST } from '../../../test/pilot';
-import { fly, leap, plain } from '../../../test/routes';
+import { fly, hang, leap, plain } from '../../../test/routes';
 import { dashKeys } from '../../client/input';
 import { FALL_SAFE } from '../constants';
 import { EV, MODE } from '../types';
 import { LEVEL, MID } from '../seraph';
-import { DECK, DEEP, LINKS, STAIR } from './chains';
+import { CURTAIN, DECK, DEEP, LINKS, STAIR } from './chains';
 import { BASIN, SPINE } from './heart';
 import { GUARD } from './sword';
 import { BACK, CROUCH, drive, FORWARD, JUMP, ladder, landed, RUN, stand, where } from './testing';
 
-const DECK_BOX: [number, number, number, number] = [30, 146, 38, 164];
+const DECK_BOX: [number, number, number, number] = [36, 146, 44, 164];
 
 describe('SERAPHFALL, passage 6: the chains', () => {
   it('goes down ten links of 2 m from the perch to the anchor, walking or sprinting, unhurt', () => {
@@ -39,56 +39,100 @@ describe('SERAPHFALL, passage 6: the chains', () => {
     expect(landed(s, LEVEL.perch, [22, 176, 62, 192]), where(s)).toBe(true);
   });
 
-  /**
-   * Backs off the side of a link over the deck, crouched so as not to go far, catches the edge
-   * and hangs; then lets go (`vault` false) or turns and vaults off it.
-   */
-  const hang = (top: number, vault: boolean) => {
-    const link = LINKS.find(b => b.max[1] === top)!;
-    const s = stand(29.4, top, (link.min[2] + link.max[2]) / 2, WEST);
-    let hung = -1;
-    drive(
-      s,
-      (p, k) => {
-        if (p.mode === MODE.HANG) {
-          hung = hung < 0 ? k : hung;
-          return k - hung === 8 ? (vault ? JUMP : BACK) : 0;
-        }
-        return hung >= 0 ? 0 : p.ground ? BACK | CROUCH : FORWARD;
-      },
-      (_, k) => (vault && hung >= 0 && k - hung >= 4 ? EAST : WEST),
-      (p, k) => (k > 3 && p.ground && p.y < top - 1) || p.y < -20,
-      400,
-    );
-    return s;
+  /** The link the deck is vaulted to from, and the middle of its flank toward the deck. */
+  const FROM = LINKS[DECK.from - 1];
+  const [TOP, Z] = [FROM.max[1], (FROM.min[2] + FROM.max[2]) / 2];
+  /** Backs off that link's flank, catches the edge and hangs; then vaults toward the deck, or lets go. */
+  const off = (vault: boolean) => {
+    const s = stand(28, TOP, Z, NORTH);
+    const f = fly(s, [hang([29.4, Z], [37.5, Z], DECK.top, vault)]);
+    return { s, f };
   };
 
-  it('hurts whoever walks off the fifth link to the deck 11.5 m under it; a hang from its edge does not', () => {
-    const walk = stand(28, 6, 162.5, EAST);
-    drive(
-      walk,
-      () => FORWARD,
-      EAST,
-      p => (p.ground && p.y < 0) || p.y < -20,
-      300,
-    );
-    expect(walk.p.y).toBeCloseTo(DECK.top, 5);
-    expect(walk.hard).toBeGreaterThan(FALL_SAFE);
-    const s = hang(6, false);
+  it('is left by a vault from the sixth link: a hang, a turn, a jump off the edge to the facing chain 6 m out', () => {
+    expect(TOP - DECK.top).toBe(10.25);
+    expect(DECK_BOX[0] - FROM.max[0]).toBe(6);
+    const { s, f } = off(true);
+    expect(f.ok, where(s)).toBe(true);
     expect(s.ev & EV.GRAB).toBe(EV.GRAB);
+    expect(s.modes.has(MODE.HANG)).toBe(true);
+    expect(s.modes.has(MODE.CLIMB)).toBe(false);
     expect(landed(s, DECK.top, DECK_BOX), where(s)).toBe(true);
     expect(s.hard).toBeGreaterThan(19);
+    // From anywhere along the link's flank, and from a metre in from it.
+    for (const [x, z] of [
+      [29.4, FROM.min[2] + 0.6],
+      [29.4, FROM.max[2] - 0.6],
+      [28.5, Z],
+    ]) {
+      const q = stand(28, TOP, Z, NORTH);
+      expect(fly(q, [hang([x, z], [37.5, z], DECK.top)]).ok, where(q)).toBe(true);
+      expect(landed(q, DECK.top, DECK_BOX), where(q)).toBe(true);
+    }
+    // The deck is a step under the anchor: walked up onto it.
+    s.goTo(38, 144);
+    expect(landed(s, DEEP, [26, 137, 44, 146]), where(s)).toBe(true);
   });
 
-  it('is left by a vault from the sixth link: a hang, a turn, a jump off the edge to the facing chain', () => {
-    const s = hang(4, true);
-    expect(s.ev & EV.GRAB).toBe(EV.GRAB);
-    expect(landed(s, DECK.top, DECK_BOX), where(s)).toBe(true);
-    // 4 m and more from the link's side: the vault, not a fall along it.
-    expect(s.p.x).toBeGreaterThan(34);
-    // The deck is a step over the anchor: walked onto it.
-    s.goTo(34, 144);
-    expect(landed(s, DEEP, [26, 137, 44, 146]), where(s)).toBe(true);
+  it('hurts whoever walks, sprints or jumps off that link, and drops to Hell whoever hangs and lets go', () => {
+    for (const [keys, jump] of [
+      [FORWARD, false],
+      [RUN, false],
+      [RUN, true],
+    ] as const) {
+      const s = stand(26.5, TOP, Z, EAST);
+      let jumped = false;
+      drive(
+        s,
+        p => {
+          const now = jump && !jumped && p.x > 29.6;
+          jumped ||= now;
+          return keys | (now ? JUMP : 0);
+        },
+        EAST,
+        p => (p.ground && p.y < 0) || p.y < -20,
+        300,
+      );
+      expect(s.p.y, where(s)).toBeCloseTo(DECK.top, 5);
+      expect(s.hard, where(s)).toBeGreaterThan(FALL_SAFE);
+    }
+    // The same leg with no hang, as the routes' plain() has it: landed on, hurt.
+    const p = stand(28, TOP, Z, NORTH);
+    expect(fly(p, plain([hang([29.4, Z], [37.5, Z], DECK.top)])).ok).toBe(true);
+    expect(p.hard).toBeGreaterThan(FALL_SAFE);
+    // A hang and a let-go: straight down the flank, 6 m short of the deck. Pushing back from the
+    // flank on the way down comes 5 m out, still short.
+    const { s, f } = off(false);
+    expect(f.ok).toBe(false);
+    expect(s.ev & (EV.GRAB | EV.RESPAWN)).toBe(EV.GRAB | EV.RESPAWN);
+    const q = stand(29.4, TOP, Z, WEST);
+    let hung = false;
+    drive(
+      q,
+      p => {
+        hung ||= p.mode === MODE.HANG;
+        return hung ? BACK : p.ground ? BACK | CROUCH : FORWARD;
+      },
+      WEST,
+      p => hung && (p.ground || !!(q.ev & EV.RESPAWN)),
+      400,
+    );
+    expect(q.ev & EV.RESPAWN).toBe(EV.RESPAWN);
+  });
+
+  it('keeps the deck out of reach of the links under that one: a curtain stands along their flank', () => {
+    // The seventh link is 8.25 m over the deck: a step off it would land unhurt.
+    const low = LINKS[DECK.from];
+    expect(low.max[1] - DECK.top).toBeLessThan(10);
+    expect(CURTAIN.min[0]).toBe(low.max[0]);
+    expect(CURTAIN.max[2]).toBe(low.max[2]);
+    expect(CURTAIN.max[1] - TOP).toBe(6);
+    const z = (low.min[2] + low.max[2]) / 2;
+    for (const o of [{}, { double: 20 }, { double: 20, dash: 30 }, { dash: 5, double: 25 }]) {
+      const s = stand(26.5, low.max[1], z, EAST);
+      expect(fly(s, [leap([29.6, z], [38, z], DECK.top, o)]).ok, JSON.stringify(o)).toBe(false);
+      expect(s.p.y).toBe(low.max[1]);
+    }
   });
 });
 

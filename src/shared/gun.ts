@@ -47,6 +47,21 @@ import {
 } from './constants';
 import { KITS } from './kit';
 import type { Kit } from './kit';
+import {
+  ARROW,
+  DART,
+  DART_RELOAD,
+  KUNAI,
+  KUNAI_RELOAD,
+  NOCK_TICKS,
+  SHURIKEN,
+  SHURIKEN_COOL,
+  SHURIKEN_HAND,
+  SHURIKEN_MAX,
+  SHURIKEN_RELOAD,
+  SMOKES,
+  ninjaKind,
+} from './ninja/constants';
 import { coast, forward, move, respawn } from './physics';
 import { tackling } from './tackle';
 import type { Body } from './physics';
@@ -223,11 +238,19 @@ const act = (
   // `ammo`, `mag`), the rail gun rack the shoulder cannon (the rail gun's: `cap` its battery,
   // `rail` the countdown to its next charge) and the laser rifle rack the disc (the rifle's:
   // `rifle` 0 while carried). He takes no standard weapon. A weapon he has not found reads -1.
-  const own = kit.hunter;
+  // The ninja finds his own weapons on the same racks as the Hunter's (the user, 2026-11-30):
+  // the katana rack his yumi (the gun's slot), the gun rack his shuriken (the pistol's), the rail
+  // gun rack his blowgun and the laser rifle rack his kunai and smoke bombs (ninja/constants.ts).
+  const ninja = !!kit.ninja;
+  const own = kit.hunter || ninja;
+  // A projectile kind of the ninja's is never left in another class's `power` (a change of class).
+  if (!ninja && ninjaKind(p.power)) {
+    p.power = 1;
+  }
   // His `rack`: inside the circle of a rack that fills one of his guns: the katana's, his harpoon,
   // or the gun's, his pistol (the user, 2026-11-26). The two never overlap.
   const inside = near('rack') || (!!own && near('blade'));
-  if (own) {
+  if (kit.hunter) {
     p.nades = 0;
     // His `clip`: the ticks before his thrown disc is in his hand again (DISK_LOST), 0 when it is;
     // the room sets it to 0 as he catches it (Room.fly()).
@@ -255,8 +278,9 @@ const act = (
     if (!own || !near('rack')) {
       [p.ammo, p.mag] = [kit.ammo, kit.mag];
     } else {
-      // The Hunter's pistol is the marine's gun: as many shots, as big a battery.
-      [p.side, p.sideMag] = [AMMO_MAX, GUN_MAG];
+      // The Hunter's pistol is the marine's gun: as many shots, as big a battery. The ninja's
+      // shuriken: a pouch and a handful.
+      [p.side, p.sideMag] = ninja ? [SHURIKEN_MAX, SHURIKEN_HAND] : [AMMO_MAX, GUN_MAG];
     }
   }
   p.rack = inside;
@@ -264,30 +288,33 @@ const act = (
   const inRail = near('rail');
   if (armed && gear && inRail && !p.inRail) {
     // The Hunter's cannon comes with a full battery, its countdown stopped.
-    [p.rail, p.cap] = [own ? 0 : kit.rail, kit.cap];
+    [p.rail, p.cap] = [kit.hunter ? 0 : kit.rail, kit.cap];
   }
   p.inRail = inRail;
   const inRifle = near('rifle');
   if (armed && gear && inRifle && !p.inRifle) {
     // The Hunter's disc: one, in his hand; a rack gives no second while the first is out.
-    if (own) {
+    if (kit.hunter) {
       [p.rifle, p.clip] = p.rifle! < 0 ? [0, 0] : [p.rifle!, p.clip];
     } else {
-      [p.rifle, p.clip, p.nades] = [kit.rifle, kit.clip, NADE_MAX];
+      // The ninja's kunai come with smoke bombs in the grenades' place.
+      [p.rifle, p.clip, p.nades] = [kit.rifle, kit.clip, ninja ? SMOKES : NADE_MAX];
     }
   }
   p.inRifle = inRifle;
   // Never more than the class carries: a change of class keeps no marine's ammo on a ninja, and
   // none but the Hunter has his pistol.
   p.ammo = Math.min(p.ammo, kit.ammo);
-  p.side = own ? Math.min(p.side ?? -1, AMMO_MAX) : -1;
-  p.sideMag = Math.min(p.sideMag ?? 0, Math.max(p.side, 0), GUN_MAG);
+  const [sideMax, sideMag] = ninja ? [SHURIKEN_MAX, SHURIKEN_HAND] : [AMMO_MAX, GUN_MAG];
+  p.side = own ? Math.min(p.side ?? -1, sideMax) : -1;
+  p.sideMag = Math.min(p.sideMag ?? 0, Math.max(p.side, 0), sideMag);
+  p.nades = ninja ? Math.min(p.nades ?? 0, SMOKES) : p.nades;
   p.rail = p.rail === undefined ? p.rail : Math.min(p.rail, kit.rail);
   p.rifle = p.rifle === undefined ? p.rifle : Math.min(p.rifle, kit.rifle);
   [p.mag, p.cap, p.clip] = [
     Math.min(p.mag ?? 0, kit.mag),
     Math.min(p.cap ?? 0, kit.cap),
-    own ? p.clip! : Math.min(p.clip ?? 0, kit.clip),
+    kit.hunter ? p.clip! : Math.min(p.clip ?? 0, kit.clip),
   ];
   p.cool = Math.max(0, p.cool - 1);
   p.lob = Math.max(0, (p.lob ?? 0) - 1);
@@ -383,7 +410,10 @@ const act = (
     sideSwap(p);
     swapped = true;
   }
-  const harpoon = own && hand == 0;
+  const harpoon = !!kit.hunter && hand == 0;
+  // The ninja's shuriken (the pistol's slot) and yumi (the gun's).
+  const shuriken = ninja && hand == 4;
+  const bow = ninja && hand == 0;
   if (!armed) {
     [p.charge, p.reload] = [kit.xeno ? p.charge : 0, 0];
     return STRIKE.NONE;
@@ -392,10 +422,15 @@ const act = (
   // then full.
   const [key, size, carried, ticks2] =
     hand == 3
-      ? (['clip', kit.clip, p.rifle!, RIFLE_RELOAD] as const)
+      ? (['clip', kit.clip, p.rifle!, ninja ? KUNAI_RELOAD : RIFLE_RELOAD] as const)
       : hand == 2
-        ? (['cap', kit.cap, p.rail!, RAIL_RELOAD] as const)
-        : (['mag', hand == 4 ? GUN_MAG : kit.mag, p.ammo, GUN_RELOAD] as const);
+        ? (['cap', kit.cap, p.rail!, ninja ? DART_RELOAD : RAIL_RELOAD] as const)
+        : ([
+            'mag',
+            hand == 4 ? sideMag : kit.mag,
+            p.ammo,
+            shuriken ? SHURIKEN_RELOAD : bow ? NOCK_TICKS : GUN_RELOAD,
+          ] as const);
   const [load, full] = [p[key] ?? 0, Math.min(size, carried)];
   if (p.reload) {
     if (!--p.reload) {
@@ -404,7 +439,7 @@ const act = (
   } else if (
     hand >= 0 &&
     hand != 1 &&
-    !(own && hand == 2) &&
+    !(kit.hunter && hand == 2) &&
     !busy &&
     load < full &&
     (!load || i.keys & KEY.RELOAD)
@@ -440,13 +475,15 @@ const act = (
   // The Hunter's harpoon has no burst: its special is the scope, the client's alone (input.ts).
   const pistol = (hand == 0 || hand == 4) && !harpoon && !busy && !p.reload && !p.charge && !!p.mag;
   p.burst = pistol ? (p.burst ?? 0) : 0;
-  if (pistol && !p.cool && (p.burst || i.keys & KEY.SPECIAL)) {
+  // The ninja's bow has none either: G throws a fan of shuriken (SHURIKEN_FAN) when they are in hand.
+  if (pistol && !bow && !p.cool && (p.burst || i.keys & KEY.SPECIAL)) {
     p.burst = (p.burst || (kit.burst ?? BURST)) - 1;
-    p.power = 1;
+    p.power = shuriken ? SHURIKEN : 1;
     p.ammo--;
     p.mag!--;
     p.shots = (p.shots + 1) & 255;
-    p.cool = p.burst ? Math.ceil(kit.cool / 2) : Math.min(15, kit.cool * 2);
+    const cool = shuriken ? SHURIKEN_COOL : kit.cool;
+    p.cool = p.burst ? Math.ceil(cool / 2) : Math.min(15, cool * 2);
     return STRIKE.SHOT;
   }
   // G with the rail gun in hand: a discharge all round him (the host's ring()), RING_COST of the
@@ -507,7 +544,7 @@ const act = (
       p.cut = cutOf(i.keys, !kit.hunter);
       [p.swing, p.charge] = [CUTS[p.cut].ticks, 0];
       launch(p);
-    } else if (p.rifled && own) {
+    } else if (p.rifled && kit.hunter) {
       // The Hunter's disc (the user, 2026-11-23: a weapon of its own, on key 4): thrown on FIRE,
       // it comes back like a boomerang (Room.fly()); thrown again only once it is back in the hand.
       if (!p.clip) {
@@ -521,9 +558,23 @@ const act = (
         p.clip--;
         p.cool = kit.rifleCool;
         p.shots = (p.shots + 1) & 255;
+        // The ninja's kunai is a thrown blade, not a rifle round: a shot of its own kind.
+        if (ninja) {
+          p.power = KUNAI;
+          return STRIKE.SHOT;
+        }
         return STRIKE.LASER;
       }
-    } else if (p.railed && own) {
+    } else if (p.railed && ninja) {
+      // The ninja's blowgun: a dart on the click, then the next loaded (DART_RELOAD).
+      if (p.cap && !p.reload) {
+        p.rail!--;
+        p.cap--;
+        p.power = DART;
+        p.shots = (p.shots + 1) & 255;
+        return STRIKE.SHOT;
+      }
+    } else if (p.railed && kit.hunter) {
       // The Hunter's shoulder cannon fires on the click, one shot each HUNTER_LASER_COOL ticks while
       // held (the user, 2026-11-23): down the look, or at the foe it has locked on (Room.shoulder()).
       if (!p.cool && p.cap) {
@@ -548,18 +599,28 @@ const act = (
         return STRIKE.RAIL;
       }
     } else if (!p.wield && !p.cool && p.mag && !p.reload) {
-      if (harpoon) {
-        p.power = 1;
+      if (harpoon || shuriken) {
+        // A harpoon's bolt, or a shuriken: one on each cooldown while FIRE is held, no charge.
+        p.power = shuriken ? SHURIKEN : 1;
         p.ammo--;
         p.mag--;
         p.charge = 0;
-        p.cool = kit.cool;
+        p.cool = shuriken ? SHURIKEN_COOL : kit.cool;
         p.shots = (p.shots + 1) & 255;
         return STRIKE.SHOT;
       }
-      // Held, the gun charges; let go, it fires (below).
+      // Held, the gun charges (the ninja's bow draws); let go, it fires (below).
       p.charge = Math.min((p.charge ?? 0) + 1, CHARGE_TICKS);
     }
+  } else if (p.charge && bow) {
+    // Let go, the bow looses one arrow, as fast and hard as it was drawn.
+    p.power = ARROW + drawOf(p.charge);
+    p.charge = 0;
+    p.ammo--;
+    p.mag!--;
+    p.shots = (p.shots + 1) & 255;
+    p.cool = kit.cool;
+    return STRIKE.SHOT;
   } else if (p.charge) {
     // Let go: one ball as strong as the charge, spending as many shots.
     p.power = Math.min(powerOf(p.charge), p.mag!);
@@ -676,6 +737,10 @@ const execute = (p: PlayerState): Strike => {
   [p.wield, p.charge, p.heavy] = [blade, 0, false];
   return STRIKE.NONE;
 };
+
+/** A bow's draw after `ticks` held: 0 a tap (under CHARGE_TAP), 1 half drawn, 2 fully (CHARGE_TICKS). */
+export const drawOf = (ticks: number): number =>
+  ticks < CHARGE_TAP ? 0 : ticks < CHARGE_TICKS ? 1 : 2;
 
 /** The strength a charge of `ticks` gives, 1 to CHARGE_MAX: 1 under CHARGE_TAP, CHARGE_MAX at CHARGE_TICKS. */
 export const powerOf = (ticks: number): number =>

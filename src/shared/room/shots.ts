@@ -29,6 +29,7 @@ import { eyeHeight, heightOf, stumble } from '../physics';
 import { PLASMA_LAG, fly, launch, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
 import { FRAG } from '../protocol';
+import { DART, VENOM_TICKS, hpOf, ninjaKind } from '../ninja/constants';
 import { burstOf, shred } from '../survival/limbs';
 import { FALL, LIMB } from '../types';
 import type { Player } from './shared';
@@ -113,7 +114,10 @@ export const shooting = {
       );
       this.ram(b, o);
       const r = b.missile ? MISSILE_R : NADE_R;
-      if (b.burst && this.boom([b.x, b.y, b.z], b.by, b.team, r) && by) {
+      // A ninja's grenade is a smoke bomb (ninja/constants.ts): its burst hurts no one; the clients
+      // draw the smoke.
+      const smoke = !b.missile && !!by && !!this.kit(by).ninja;
+      if (b.burst && !smoke && this.boom([b.x, b.y, b.z], b.by, b.team, r) && by) {
         by.state.hits = (by.state.hits + 1) & 255;
       }
       return;
@@ -146,7 +150,7 @@ export const shooting = {
         }
       } else if (b.power === HARPOON) {
         this.hurt(hull, 1, b.by, b.team);
-      } else if (b.power === DISK) {
+      } else if (b.power === DISK || ninjaKind(b.power)) {
         this.hurt(hull, 1, b.by, b.team);
       } else {
         this.hurt(hull, b.arc ? CUTS[b.arc].hp : (b.power ?? 1), b.by, b.team);
@@ -181,6 +185,13 @@ export const shooting = {
     };
     if (b.power === BOLT) {
       gun(BOLT_HP, false);
+    } else if (ninjaKind(b.power)) {
+      // The ninja's (the user, 2026-11-30): each kind its own hit; a dart's poison dazes him longer
+      // than a blow (VENOM_TICKS), a ball sent back by a katana included.
+      gun(hpOf(b.power!));
+      if (b.power === DART && !foe.state.down) {
+        foe.state.daze = Math.max(foe.state.daze ?? 0, VENOM_TICKS);
+      }
     } else if (b.power === HARPOON || b.power === DISK) {
       gun(b.power === HARPOON ? HARPOON_HP : DISK_HP, b.back, b.power === HARPOON);
     } else if (b.power === 0) {

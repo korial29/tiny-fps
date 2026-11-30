@@ -35,6 +35,7 @@ import {
   BOLT,
   BOLT_SPEED,
 } from './constants';
+import { FLIGHT, ninjaKind } from './ninja/constants';
 import { eyeHeight, gravity, heightOf } from './physics';
 import type { Ball, PlayerState } from './types';
 import { hidden, ray } from './world';
@@ -69,7 +70,9 @@ export const drift = (n: number): [number, number] => [
  * power 0, RIFLE_RANGE to go, and leaves along the look drifted by its shot's pattern.
  */
 export const launch = (p: PlayerState, team = 0, harpoon = false): Flying => {
-  const [dy, dp] = p.rifled ? drift(p.shots) : [0, 0];
+  // The ninja's thrown blades, arrows and darts (gun.ts sets their kind in `power`) go straight.
+  const own = ninjaKind(p.power);
+  const [dy, dp] = p.rifled && !own ? drift(p.shots) : [0, 0];
   const [yaw, pitch] = [p.yaw + dy, p.pitch + dp];
   const [sy, cy, sp, cp] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
   return {
@@ -82,9 +85,9 @@ export const launch = (p: PlayerState, team = 0, harpoon = false): Flying => {
     dx: -sy * cp,
     dy: sp,
     dz: -cy * cp,
-    left: p.rifled ? RIFLE_RANGE : harpoon ? HARPOON_RANGE : GUN_RANGE,
+    left: own ? FLIGHT[p.power!][2] : p.rifled ? RIFLE_RANGE : harpoon ? HARPOON_RANGE : GUN_RANGE,
     burst: false,
-    power: p.rifled ? 0 : harpoon ? HARPOON : (p.power ?? 1),
+    power: own ? p.power : p.rifled ? 0 : harpoon ? HARPOON : (p.power ?? 1),
   };
 };
 
@@ -113,15 +116,17 @@ export const wave = (p: PlayerState, team = 0): Flying => ({
 export const speedOf = (b: Pick<Ball, 'arc' | 'power'>): number =>
   b.arc
     ? ARC_SPEED
-    : b.power === DISK || b.power === DISK_RETURN
-      ? DISK_SPEED
-      : b.power === HARPOON
-        ? HARPOON_SPEED
-        : b.power === BOLT
-          ? BOLT_SPEED
-          : b.power === 0
-            ? RIFLE_SPEED
-            : PLASMA_SPEED;
+    : ninjaKind(b.power)
+      ? FLIGHT[b.power!][0]
+      : b.power === DISK || b.power === DISK_RETURN
+        ? DISK_SPEED
+        : b.power === HARPOON
+          ? HARPOON_SPEED
+          : b.power === BOLT
+            ? BOLT_SPEED
+            : b.power === 0
+              ? RIFLE_SPEED
+              : PLASMA_SPEED;
 
 /** Metres the flight `b` goes in a tick. */
 export const stepOf = (b: Ball): number => speedOf(b) / TICK_HZ;
@@ -178,7 +183,13 @@ export const fly = (
   const d: Vec3 = [b.dx, b.dy, b.dz];
   const go = Math.min(m, b.left);
   const thrown = b.power === DISK || b.power === DISK_RETURN;
-  const radius = thrown ? DISK_R : b.power === HARPOON ? HARPOON_R : PLASMA_R;
+  const radius = thrown
+    ? DISK_R
+    : b.power === HARPOON
+      ? HARPOON_R
+      : ninjaKind(b.power)
+        ? FLIGHT[b.power!][1]
+        : PLASMA_R;
   // The edge of space stops it: past it nothing on the other side is reached.
   const seam = w.def.seam === undefined || !d[1] ? Infinity : (w.def.seam - o[1]) / d[1];
   let t = ray(w, o, d, seam > 1e-6 ? Math.min(go, seam) : go, radius);

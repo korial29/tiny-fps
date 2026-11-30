@@ -22,6 +22,7 @@ import {
   XENO_FEED,
 } from '../constants';
 import { felled, within } from '../gun';
+import { SHURIKEN_MAX } from '../ninja/constants';
 import { forward, stumble } from '../physics';
 import { FRAG } from '../protocol';
 import { PHASE, reaches as atPost } from '../station';
@@ -144,7 +145,8 @@ export const duelling = {
         return [
           q.hp < kit.hp,
           (q.ammo >= 0 && q.ammo < kit.ammo) ||
-            (!own && (q.rifle ?? -1) >= 0 && q.rifle! < kit.rifle),
+            (!own && (q.rifle ?? -1) >= 0 && q.rifle! < kit.rifle) ||
+            (!!kit.ninja && (q.side ?? -1) >= 0 && q.side! < SHURIKEN_MAX),
           !own && (q.rail ?? -1) >= 0 && q.rail! < kit.rail,
           kit.gear && (q.armor ?? 0) < ARMOR_MAX,
           true,
@@ -158,8 +160,12 @@ export const duelling = {
         if (kind == 0) {
           q.hp = Math.min(kit.hp, q.hp + PACK_HP);
         } else if (kind == 1) {
-          // It fills the gun and the laser rifle, whichever he has.
+          // It fills the gun and the laser rifle, whichever he has; the ninja's shuriken too (his
+          // arrows and kunai are in the gun's and the rifle's fields).
           q.ammo = q.ammo < 0 ? -1 : Math.min(kit.ammo, q.ammo + AMMO_PACK);
+          if (kit.ninja && (q.side ?? -1) >= 0) {
+            q.side = SHURIKEN_MAX;
+          }
           q.rifle =
             (q.rifle ?? -1) < 0
               ? -1

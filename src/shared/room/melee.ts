@@ -84,7 +84,7 @@ export const striking = {
       } else {
         const [dx, dz] = knock(p.state);
         stumble(foe.state, dx, dz, SHOCK_TICKS, SHOCK_KNOCK * (p.state.heavy ? HEAVY : 1));
-        foe.state.daze = DAZE_TICKS;
+        foe.state.daze = Math.max(foe.state.daze ?? 0, DAZE_TICKS);
         foe.state.zap = true;
         foe.by = p.info.id;
       }
@@ -127,7 +127,7 @@ export const striking = {
       ) {
         continue;
       }
-      foe.state.daze = DAZE_TICKS;
+      foe.state.daze = Math.max(foe.state.daze ?? 0, DAZE_TICKS);
       if (!xeno && (blow.knock || foe.blows >= PUNCH_STUN)) {
         foe.blows = 0;
         this.drop(foe.info.id);

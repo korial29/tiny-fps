@@ -22,6 +22,11 @@ export const RIDE = {
   /** The point of its way it steers for is at least this far ahead; it gets out this close to the end of the way. */
   LOOK: 15,
   END: 8,
+  /**
+   * On a road (WorldDef.drives) it steers for the point this close: a road's turns are tight, as
+   * on Landfall's wing, which narrows to its root where the buggy turns in to the gallery's tear.
+   */
+  ROAD_LOOK: 5,
   /** Metres ahead it looks for a drop, and the fall that stops it. */
   AHEAD: 14,
   DROP: 2.5,
@@ -137,10 +142,16 @@ export class Valet {
     };
     const speed = Math.hypot(car.vx, car.vz);
     this.idle = speed < 1.5 && t - this.since > RIDE.STUCK ? this.idle + 1 : 0;
-    // Past the nodes it has come up to.
+    // Past the nodes it has come up to; on a road, also those it has gone by along their leg, so it
+    // never turns back for one it missed by a metre.
+    const look = road ? RIDE.ROAD_LOOK : RIDE.LOOK;
+    const by = (i: number): boolean => {
+      const [p, q] = [way[i - 1], way[i]];
+      return !!road && i > 0 && (car.x - q[0]) * (q[0] - p[0]) + (car.z - q[2]) * (q[2] - p[2]) > 0;
+    };
     while (
       this.index < way.length - 1 &&
-      flat(car.x, car.z, way[this.index][0], way[this.index][2]) < RIDE.LOOK
+      (flat(car.x, car.z, way[this.index][0], way[this.index][2]) < look || by(this.index))
     ) {
       this.index++;
     }

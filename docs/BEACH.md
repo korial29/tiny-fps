@@ -646,3 +646,40 @@ broken piece of wing fallen from each wing onto the middle section's back.
   keeps 17 m/s on the slope); `valet.test.ts` rides the road with the real `Valet` for both teams.
   The brush caps in `beach.test.ts` rose with the user's agreement (1,400 to 1,500 in all, 480 to
   600 drawn/solid).
+
+## Through the wreck, not over it; the power-ups up columns (the user, 2026-11-30)
+
+"The gangway breaks Landfall's aim of bringing the players into the plane's carcass: remove it."
+"The buggy must go by the opening in the plane at the very top of the wing, on the right; update
+the bots on this path." "The islets with the power-ups must be harder to get: raise them and make
+a platforming climb to them." This replaces the piece of wing of the section above.
+
+- **The piece is gone**: `beach/ramp.ts`, `client/hulk/ramp.ts`, its rows and its kind `'ramp'`.
+  The foot routes from the wing to the gallery are back on the fairing's ledge as before it. The
+  road machinery stays: `WorldDef.drives`, `roadOf()`, `Brush.road`.
+- **The buggy's way** is the gallery's tear, x 64..71, 2.75 m high, its floor level with the wing's
+  root (8.5 m): up the wing's middle, a turn right on the first piece toward its leading edge (x 71
+  at the root), straight in, across the gallery under the back and out by blue's tear onto blue's
+  wing. The buggy (2.1 m wide, 1.5 m of body) fits as built; the piece caught it before. The wing
+  narrows to x 59..61 at its leading edge until z 157, so the turn is made on the first piece only.
+- **The bots' road** (`ROAD` in `beach/level.ts`): camp, wing tip, its middle, then 58 → 61.5 →
+  65.5 → 67.5 at the tear and on the centre line, mirrored. On a road a bot steers for the point
+  5 m ahead (`RIDE.ROAD_LOOK`, 15 m off roads) and drops a point it has gone by along its leg, so
+  it neither cuts the wing's narrow middle nor circles a point it missed.
+- **The spires** stand at 5.75 m (the double damage, x −13) and 6 m (the super armour, x −31),
+  2.3 and 2.4 before. No islet within 5 m of one is less than a jump, a double jump and a pull up
+  under it (4.53 m).
+- **The columns** (`STEPS` in `beach/islets.ts`, red's; blue's are twins): seven narrow islets, a
+  metre across, each 0.94 to 1 m over the one before and about 2 m of water from it. A jump clears
+  a top by a hand with a run of a few steps; a standing jump falls short, and a runner who falls
+  short is under the top by less than `GRAB_MIN`: in the water, he swims back to the start. To the
+  double damage from the islet at (−15, 140): three columns west of the low islet at (−16, 132.5)
+  and a jump east onto the spire. To the super armour from the islet at (−28.5, 133.4): four
+  columns, east, back west, then south onto the spire. The two ways cross by a hop between their
+  second columns. Drawn as islets at level 2 (`islets()` in `client/jungle/rocks.ts`).
+- **Cost**: islets 36,720 → 38,994 vertices (the columns, 14 at level 2); the hulk 852 fewer (the
+  pieces). Static geometry: match-frame JavaScript unchanged.
+- **Tests**: `beach.buggy.test.ts` drives up red's wing, in by the tear and out down blue's;
+  `valet.test.ts` checks that each team's bot crosses the centre line in the gallery;
+  `beach/islets.test.ts` flies each way up the columns in both halves, with and without the
+  double jump, and checks the rises and the spires' reach.

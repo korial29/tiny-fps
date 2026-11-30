@@ -29,7 +29,6 @@ import { CAMP, DECKS, DEPTH, EDGE, FRAME, HOLD, HULL } from './frame';
 import { at, CELL, NODE, walked } from './ground';
 import { ISLES, SPIRE_PARTS, SPIRES, isletOf } from './islets';
 import { CRAGS, TRUNKS } from './rocks';
-import { RAMP, ramp } from './ramp';
 import { wing } from './wing';
 import { BACK, centre, GAPS } from './wreck';
 
@@ -37,7 +36,6 @@ const [BUNKER_BRUSHES, BUNKER_DEF] = bunker();
 
 const half: Brush[] = [
   ...wing(),
-  ...ramp(),
   ...FALLEN,
   ENGINE,
   ...FLOATS,
@@ -114,18 +112,23 @@ const team = (red: boolean) => {
 /** Where red's buggy is parked, x and z: by the camp's east crate, inside the level sand (FLATS). */
 const BUGGY = [79, 222];
 /**
- * The buggies' road over the wreck (the user, 2026-11-30): from red's buggy round its camp's crates
- * to the tip of red's wing, up it onto the sheet's axis and the back, and the same mirrored down
- * blue's to blue's camp. Blue's road is this one backward.
+ * The buggies' road through the wreck (the user, 2026-11-30): from red's buggy round its camp's
+ * crates to the tip of red's wing, up its middle, then right toward the root's leading edge and in
+ * by the gallery's tear (x 64..71, level with the root), across the gallery on ROAD_X, and the same
+ * mirrored out by blue's tear and down blue's wing to blue's camp. Blue's road is this one backward.
+ * A bot steers for a point 15 m ahead at least (RIDE.LOOK in valet.ts): the line it cuts from the
+ * wing's middle to the tear keeps the buggy on the wing, which narrows toward its root.
  */
-const ROAD_X = (RAMP.x[0] + RAMP.x[1]) / 2;
+const ROAD_X = 67.5;
 const ROAD_HALF: Vec3[] = [
   [68, 0, 200],
   [55.5, 0, 182],
   [55.5, 0, 172],
-  [57, 0, 162],
-  [ROAD_X, 0, 150],
-  [ROAD_X, 0, 136],
+  [56.5, 0, 160],
+  [58, 0, 151],
+  [61.5, 0, 145],
+  [65.5, 0, 140],
+  [ROAD_X, 0, 134],
 ];
 const ROAD: Vec3[] = [...ROAD_HALF, [ROAD_X, 0, MID], ...ROAD_HALF.map(flipPoint).reverse()];
 /** In the gallery, inside red's tear. */

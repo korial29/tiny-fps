@@ -83,7 +83,9 @@ export const followed = (name: string, [x, y]: Vec3): number[] => {
     return [J.CHEST];
   }
   if (name === 'Shoulder plates') {
-    return [x < 0 ? J.CLAVICLE_L : J.CLAVICLE_R];
+    // The bones of the skin they are fitted to (BENDY): on the collarbone alone, the lifted arm's
+    // skin came through them and left the shoulder bare (the user, 2026-11-30).
+    return [J.CHEST, x < 0 ? J.ARM_L : J.ARM_R];
   }
   if (name === 'Blade cuff' || name === 'Wrist blade') {
     return [J.FOREARM_R];
@@ -277,7 +279,7 @@ export const shareOf = (p: Vec3, k: number) => {
 
 /** Whether a part's skin bends at its joints: the anatomy and the soft leg kit, not the knee cap. */
 export const BENDY =
-  /^(Marine anatomy|Right arm|Chest net|Arm net|Yoke|Thigh net|Leg straps|Shin plates|Shin seams|Ankle cuff|Boot lames|Boot side)/;
+  /^(Marine anatomy|Right arm|Chest net|Arm net|Yoke|Shoulder plates|Thigh net|Leg straps|Shin plates|Shin seams|Ankle cuff|Boot lames|Boot side)/;
 export const rigs: Partial<Record<0 | 1 | 2, HunterRig>> = {};
 
 /**

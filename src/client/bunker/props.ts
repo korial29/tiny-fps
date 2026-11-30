@@ -117,7 +117,9 @@ const corridor = (o: Out) => {
   for (const s of [-1, 1]) {
     const [za, zb] = [MID + s * W, MID + s * SIDE[2]].sort((a, b) => a - b);
     sl(o, [DOOR[0], FLOOR + 2.15, za], [DOOR[1], CEIL, zb], CREAM);
-    for (const x of [DOOR[0] - 0.08, DOOR[1]]) {
+    // Each jamb 3 cm proud of the doorway's concrete side, the rest in the wall: flush with it,
+    // the steel and the concrete fought, nothing culled and no depth bias between them.
+    for (const x of [DOOR[0] - 0.05, DOOR[1] - 0.03]) {
       sl(o, [x, FLOOR, za - 0.02], [x + 0.08, FLOOR + 2.15, zb + 0.02], STEEL);
     }
     sl(

@@ -14,5 +14,5 @@ export { RAMP, RAMP_BENDS, RAMP_TOP, RAMP_Z, rampTop } from './beach/ramp';
 export { AWNING, FIRES, FLAME, PROPS } from './beach/camp';
 export { isletOf, ISLETS, SPIRES } from './beach/islets';
 export { BEACH, CABIN, LAYOUT } from './beach/level';
-export { BUNKER, CEIL, POST, STEP } from './beach/bunker';
+export { BUNKER, CEIL, FOOT, MOUTH, POST, STEP, plan, turn, veer } from './beach/bunker';
 export { WALKED, walkedIn } from './beach/forest';

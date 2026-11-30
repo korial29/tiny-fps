@@ -104,7 +104,10 @@ default habit of finishing a change with checks and a PR.
    answers the agent's questions with `SendMessage`.
 5. The `pr` agent commits, pushes, opens the PR and watches its CI right away.
    It fixes failures that the brief and the diff settle, and reports back for
-   anything that needs a decision. Run tests locally only when the user asks.
+   anything that needs a decision. When the PR is in conflict with `master`
+   (no check runs then), it rebases on `origin/master` at once, without
+   asking, and pushes with `--force-with-lease`; so does the main session
+   when it holds the branch. Run tests locally only when the user asks.
 6. When every CI check is green, the agent reports that the PR is ready. Ask
    the user whether to merge with admin rights. On a yes, tell the agent to
    merge (`gh pr merge --merge --admin`); never merge without that yes.

@@ -1,8 +1,9 @@
 // The bunker's hatch (the user, 2026-11-29): a concrete collar round the opening in the clearing,
-// and its two steel leaves thrown open on their hinges along the short sides, past upright, west
-// and east, so that the opening shows to a runner coming up either path (they come from north and
-// south). The leaves' paint is worn: olive, chipped to the steel, rusted in patches and in streaks
-// run down from the top; ribs and a hand wheel; the numbers stencilled small and faded on the east
+// and its two steel leaves thrown open on their hinges along the long sides, past upright, west
+// and east in the world, the stair going down between them (the user, 2026-11-30). Modelled in
+// the plan's frame (shared/beach/bunker.ts), where the stair runs along x: the leaves stand on
+// the sides z - W and z + W. The leaves' paint is worn: olive, chipped to the steel, rusted in patches and in streaks
+// run down from the top; ribs and a hand wheel; the numbers stencilled small and faded on one
 // leaf. Rounded everywhere (bunker/round.ts). Drawn only: the stair's brushes are the way down.
 import { BUNKER, ZED } from '../../shared/beach';
 import { noise } from '../../shared/relief';
@@ -28,7 +29,7 @@ const NUMBERS = '4 8 15 16 23 42';
 /** How far past upright the leaves fell open, radians. */
 const OPEN = 0.35;
 /** The worn paint's grid on each face, metres. */
-const CELL = 0.08;
+const CELL = 0.1;
 
 const sm = (t: number) => {
   const u = Math.min(Math.max(t, 0), 1);
@@ -64,18 +65,19 @@ export const hatch = (o: Out) => {
   rounded(o, [x0 - c, y0, MID - W], [x0, y1, MID + W], CONCRETE);
   rounded(o, [x1, y0, MID - W], [x1 + c, y1, MID + W], CONCRETE);
   // The leaves, each hinged on the collar's inner edge at its end and fallen open past upright.
-  const across = W + 0.05;
-  const half = (x1 - x0) / 4 + 0.03;
-  const Zx: Vec3 = [0, 0, 1];
+  const across = (x1 - x0) / 2 + 0.05;
+  const half = W / 2 + 0.03;
+  // Along the hinge: -x, so that (Zx, up, n) keeps its hand.
+  const Zx: Vec3 = [-1, 0, 0];
   for (const s of [-1, 1]) {
-    const hinge: Vec3 = [(x0 + x1) / 2 + (s * (x1 - x0)) / 2, y1 + 0.03, MID];
+    const hinge: Vec3 = [(x0 + x1) / 2, y1 + 0.03, MID + s * W];
     // Up the leaf from its hinge, and its outer face's normal (its top when it was shut).
-    const up: Vec3 = [s * Math.sin(OPEN), Math.cos(OPEN), 0];
-    const n: Vec3 = [s * Math.cos(OPEN), -Math.sin(OPEN), 0];
+    const up: Vec3 = [0, Math.cos(OPEN), s * Math.sin(OPEN)];
+    const n: Vec3 = [0, -Math.sin(OPEN), s * Math.cos(OPEN)];
     const at = (k: number, l: number, z = 0): Vec3 => [
-      hinge[0] + up[0] * k + n[0] * l,
+      hinge[0] - z,
       hinge[1] + up[1] * k + n[1] * l,
-      hinge[2] + z,
+      hinge[2] + up[2] * k + n[2] * l,
     ];
     const axes: [Vec3, Vec3, Vec3] = [Zx, up, n];
     rbox(o, at(half, 0.04), axes, [across, half, 0.04], OLIVE, -1, 0.03);
@@ -103,16 +105,16 @@ export const hatch = (o: Out) => {
       }
     }
     // Ribs across the outer face, worn too, and the rust along the leaf's free edge.
-    for (const k of [0.3, 0.75, 1.2]) {
+    for (const k of [0.35, 0.95, 1.55]) {
       rbox(o, at(k, 0.1), axes, [across - 0.08, 0.04, 0.022], RIB, -1, 0.018);
     }
     rbox(o, at(top - 0.03, 0.04), axes, [across, 0.035, 0.045], RUST, -1, 0.025);
-    // The hinges: three knuckles along the edge, round.
-    for (const dz of [-across + 0.3, 0, across - 0.3]) {
+    // The hinges: five knuckles along the edge, round.
+    for (const dz of [-1, -0.5, 0, 0.5, 1].map(k => k * (across - 0.3))) {
       rbox(o, at(0, 0, dz), [Zx, up, n], [0.14, 0.06, 0.06], IRON, -1, 0.05);
     }
     if (s < 0) {
-      // A hand wheel on the inner face of the west leaf: a hub and four spokes, a rim of bars.
+      // A hand wheel on the inner face of one leaf: a hub and four spokes, a rim of bars.
       rbox(o, at(half, -0.06), axes, [0.05, 0.05, 0.05], IRON, -1, 0.04);
       const R = 0.24;
       for (let a = 0; a < 12; a++) {
@@ -155,7 +157,7 @@ export const hatch = (o: Out) => {
             const d = dot * 0.42;
             vert(
               o,
-              [p[0] + m[1] * d * up[0], p[1] + m[1] * d * up[1], p[2] + m[0] * d],
+              [p[0] - m[0] * d, p[1] + m[1] * d * up[1], p[2] + m[1] * d * up[2]],
               n,
               STENCIL,
               -1,

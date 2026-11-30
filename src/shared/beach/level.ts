@@ -2,7 +2,7 @@
 // scenery draws, the spawns and the WorldDef. Every piece that notes boxes into `mine` and `line`
 // is imported before LAYOUT reads them.
 import type { Brush, Spawn, WorldDef } from '../world';
-import { BUNKER, bunker } from './bunker';
+import { FOOT, bunker } from './bunker';
 import { FOREST_SOLID } from './forest';
 import { box, both, flip, flipPoint, ghost, line, mine, on, type Piece } from './boxes';
 import {
@@ -214,7 +214,7 @@ export const BEACH: WorldDef = {
   // The sand and the bed, out to an ellipse round the beach that nobody reaches: the walls and
   // the depth close it first. The hole is the bunker's footprint: its brushes are the floor there.
   relief: {
-    hole: [BUNKER.X0, MID - BUNKER.Z, BUNKER.X1, MID + BUNKER.Z],
+    hole: FOOT,
     // Further inland than the islets' bound (BOUND in beach/islets.ts): the forest's paths and glade are walked.
     // Its west end the same, x -44; longer along z so that the beach's corners stay inside.
     bound: [80.5, MID, 124.5, 200],

@@ -24,6 +24,8 @@ export interface StationDef {
   /** The bunker's hatch, x0, z0, x1, z1: open, the sand drawn round it (client/shore.ts). */
   hatch?: [number, number, number, number];
   post: [min: Vec3, max: Vec3];
+  /** Where the console's user stands from its middle, a unit x and z. Absent: west of it, -x. */
+  front?: [x: number, z: number];
   /** The height of the hangar's deck and of the command room's floor. */
   deck: number;
   hall: [min: Vec3, max: Vec3];
@@ -50,11 +52,14 @@ export const STATION = {
 };
 
 /** Where the console's red button stands on its desk (client/station/): its middle and the desk's top. */
-export const knob = ({ post: [lo, hi] }: StationDef): Vec3 => [
-  lo[0] + 0.55,
-  hi[1],
-  (lo[2] + hi[2]) / 2,
-];
+export const knob = ({ post: [lo, hi], front }: StationDef): Vec3 =>
+  front
+    ? [
+        (lo[0] + hi[0]) / 2 + front[0] * ((hi[0] - lo[0]) / 2 - 0.55),
+        hi[1],
+        (lo[2] + hi[2]) / 2 + front[1] * ((hi[2] - lo[2]) / 2 - 0.55),
+      ]
+    : [lo[0] + 0.55, hi[1], (lo[2] + hi[2]) / 2];
 
 /** True when the feet of `p` are within STATION.REACH of the console's sides, at its foot. */
 export const reaches = ({ post: [min, max] }: StationDef, { x, y, z }: PlayerState): boolean =>

@@ -9,6 +9,7 @@ import { palette, MAX_TINTS } from '../client/render';
 import {
   BEACH,
   BUNKER,
+  FOOT,
   CAMP,
   CELL,
   DECKS,
@@ -199,13 +200,26 @@ describe('LANDFALL', () => {
 });
 
 describe('LANDFALL, symmetry', () => {
-  it('has a mirror twin for every brush across the line z = 125, the blue accents for the red', () => {
+  it('has a mirror twin for every brush across the line z = 125, the blue accents for the red, but the bunker under the ground', () => {
     const red = brushes.filter(b => b.tint === TEAM_TINT[0]);
     const blue = brushes.filter(b => b.tint === TEAM_TINT[1]);
     expect(red.length).toBeGreaterThanOrEqual(3);
     expect(red.length).toBe(blue.length);
     expect(red.every(b => b.min[2] > MID + 15)).toBe(true);
+    // The bunker goes down from the centre line into red's half (the user, 2026-11-30): its
+    // brushes, in the relief's hole and under the ground, have no twin. The forest's solid over
+    // it has.
+    const sunk = (b: (typeof brushes)[number]) =>
+      b.min[0] >= FOOT[0] &&
+      b.max[0] <= FOOT[2] &&
+      b.min[2] >= FOOT[1] &&
+      b.max[2] <= FOOT[3] &&
+      b.max[1] <= BUNKER.ROOF;
+    expect(brushes.filter(sunk).length).toBeGreaterThan(20);
     for (const [i, b] of brushes.entries()) {
+      if (sunk(b)) {
+        continue;
+      }
       const t = twin(b);
       expect(
         brushes.some(o => same(o, t) && tinted(o, b)),
@@ -273,7 +287,14 @@ describe('LANDFALL, symmetry', () => {
 describe('LANDFALL, the sand and the seabed', () => {
   it("is a 4 m lattice round the beach, its hole the bunker's, bound by an ellipse the play area is inside", () => {
     expect(relief.cell).toBe(CELL);
-    expect(relief.hole).toEqual([BUNKER.X0, MID - BUNKER.Z, BUNKER.X1, MID + BUNKER.Z]);
+    // The bunker's plan turned a quarter: 24 m across the centre line's x, 44 m into red's half.
+    expect(relief.hole).toEqual(FOOT);
+    expect(FOOT).toEqual([
+      BUNKER.AXIS - BUNKER.Z,
+      MID - (BUNKER.HATCH[0] - BUNKER.X0),
+      BUNKER.AXIS + BUNKER.Z,
+      MID + (BUNKER.X1 - BUNKER.HATCH[0]),
+    ]);
     expect(relief.pits).toHaveLength(0);
     const [cx, cz, a, b] = relief.bound;
     for (const x of [-15, EDGE.east]) {
@@ -334,7 +355,7 @@ describe('LANDFALL, the sand and the seabed', () => {
       src.match(/\*\*|Math\.(?!imul|sqrt|abs|min|max|floor|ceil|round|fround|PI)\w+/g) ?? [],
     ).toEqual([]);
     expect(at(61.5, 143.25)).toBe(at(61.5, 143.25));
-    expect(checksum(relief)).toBe(3273632887);
+    expect(checksum(relief)).toBe(2480346056);
   });
 
   it('is never steeper than 30 degrees, node to node', () => {
@@ -373,7 +394,7 @@ describe('LANDFALL, the sand and the seabed', () => {
   it("is exactly level where the game needs it: the camp, the tip of the wing, the way in to the hold, the bunker's roof", () => {
     // The bunker's hole has no ground: its brushes are the floor there.
     const hole = (x: number, z: number) =>
-      x >= BUNKER.X0 && x <= BUNKER.X1 && Math.abs(z - MID) <= BUNKER.Z;
+      x >= FOOT[0] && x <= FOOT[2] && z >= FOOT[1] && z <= FOOT[3];
     for (const [x0, z0, x1, z1, y] of FLATS) {
       for (let x = x0 - 1.5; x <= x1 + 1.5; x += 0.5) {
         for (let z = z0 - 1.5; z <= z1 + 1.5; z += 0.5) {

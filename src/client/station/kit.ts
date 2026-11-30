@@ -88,8 +88,13 @@ export const lathed = (
   return v;
 };
 
-/** A round bar of radius r from a to b. */
-export const bar = (o: Out, a: Vec3, b: Vec3, r: number, rgb: number[], layer = SHINE) =>
+/**
+ * A round bar of radius r from a to b. Its section is turned toward y; a plumb bar is turned toward
+ * x instead: along y its section had no width and the bar was a line, drawn as nothing.
+ */
+export const bar = (o: Out, a: Vec3, b: Vec3, r: number, rgb: number[], layer = SHINE) => {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const plumb = Math.abs(d[1]) > 0.999 * Math.hypot(d[0], d[1], d[2]);
   segment(
     o,
     lathed(
@@ -105,6 +110,7 @@ export const bar = (o: Out, a: Vec3, b: Vec3, r: number, rgb: number[], layer = 
     ),
     a,
     b,
-    [0, 1, 0],
+    plumb ? [1, 0, 0] : [0, 1, 0],
     1,
   );
+};

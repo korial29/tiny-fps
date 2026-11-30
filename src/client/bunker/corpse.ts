@@ -87,7 +87,7 @@ const square = (o: Out, c: Vec3, a: Vec3, b: Vec3, n: Vec3, rgb: number[]) => {
  * The marine sat on a cushion whose top's middle is `at`, facing the plan's east, the floor at
  * `floor`: his skin and hands onto `o`, in the jumpsuit. Gives back his solved skeleton.
  */
-const seated = (o: number[], at: Vec3, floor: number) => {
+const seated = (o: number[], at: Vec3, floor: number, lying = false) => {
   const p: PlayerState = {
     id: 7,
     x: at[0],
@@ -118,32 +118,53 @@ const seated = (o: number[], at: Vec3, floor: number) => {
     const [x, y, z, w] = solve({ ...pose, rot }).rot[PARENT[j]];
     rot[j] = mul([-x, -y, -z, w], mul(Y, q));
   };
-  // Sunk back in the chair, the head fallen forward and rolled to one side.
-  bend(J.SPINE, [1, 0, 0], 0.2);
-  bend(J.NECK, [1, 0, 0], -0.2);
-  bend(J.HEAD, [1, 0, 0], -0.2);
-  bend(J.HEAD, [0, 0, 1], 0.25);
-  // A chair is higher than a rover's seat: the thighs out to where the shins stand plumb on the
-  // floor, one foot slid a little further.
-  for (const [t, slide] of [
-    [J.THIGH_L, 0],
-    [J.THIGH_R, 0.25],
-  ]) {
-    const hip = solve({ ...pose, rot }).pos[t][1];
-    const reach = Math.cos(slide) * SHIN + SOLE;
-    const th = Math.acos(Math.min(Math.max((hip - floor - reach) / THIGH, -1), 1));
-    world(t, axis([1, 0, 0], th));
-    world(t + 1, axis([1, 0, 0], slide));
-    world(t + 2, axis([1, 0, 0], 0));
+  if (lying) {
+    // Posed upright to be laid on his back (corpse()): straight, the head rolled to one side, the
+    // legs out a little and one knee crooked, the left hand on his belly, the right arm flung out.
+    bend(J.HEAD, [0, 0, 1], 0.55);
+    bend(J.HEAD, [1, 0, 0], -0.15);
+    for (const [t, out, knee] of [
+      [J.THIGH_L, 0.08, 0.05],
+      [J.THIGH_R, -0.12, 0.35],
+    ]) {
+      world(t, mul(axis([0, 0, 1], out), axis([1, 0, 0], knee)));
+      world(t + 1, axis([0, 0, 1], out));
+      world(t + 2, mul(axis([0, 0, 1], out), axis([1, 0, 0], -0.6)));
+    }
+    world(J.ARM_L, mul(axis([0, 0, 1], -0.15), axis([1, 0, 0], 0.25)));
+    world(J.FOREARM_L, mul(axis([0, 1, 0], -0.9), axis([1, 0, 0], 1.45)));
+    world(J.HAND_L, mul(axis([0, 1, 0], -0.9), axis([1, 0, 0], 1.45)));
+    world(J.ARM_R, axis([0, 0, 1], 1.25));
+    world(J.FOREARM_R, axis([0, 0, 1], 1.75));
+    world(J.HAND_R, axis([0, 0, 1], 1.85));
+  } else {
+    // Sunk back in the chair, the head fallen forward and rolled to one side.
+    bend(J.SPINE, [1, 0, 0], 0.2);
+    bend(J.NECK, [1, 0, 0], -0.2);
+    bend(J.HEAD, [1, 0, 0], -0.2);
+    bend(J.HEAD, [0, 0, 1], 0.25);
+    // A chair is higher than a rover's seat: the thighs out to where the shins stand plumb on the
+    // floor, one foot slid a little further.
+    for (const [t, slide] of [
+      [J.THIGH_L, 0],
+      [J.THIGH_R, 0.25],
+    ]) {
+      const hip = solve({ ...pose, rot }).pos[t][1];
+      const reach = Math.cos(slide) * SHIN + SOLE;
+      const th = Math.acos(Math.min(Math.max((hip - floor - reach) / THIGH, -1), 1));
+      world(t, axis([1, 0, 0], th));
+      world(t + 1, axis([1, 0, 0], slide));
+      world(t + 2, axis([1, 0, 0], 0));
+    }
+    // His left hand in his lap: the upper arm a little ahead, the forearm along the thigh.
+    world(J.ARM_L, mul(axis([0, 0, 1], -0.12), axis([1, 0, 0], 0.3)));
+    world(J.FOREARM_L, mul(axis([0, 1, 0], -0.35), axis([1, 0, 0], 1.2)));
+    world(J.HAND_L, mul(axis([0, 1, 0], -0.35), axis([1, 0, 0], 1.3)));
+    // His right arm hangs by the chair, the forearm and the hand straight down.
+    world(J.ARM_R, axis([0, 0, 1], 0.22));
+    world(J.FOREARM_R, axis([0, 0, 1], 0.04));
+    world(J.HAND_R, axis([0, 0, 1], 0));
   }
-  // His left hand in his lap: the upper arm a little ahead, the forearm along the thigh.
-  world(J.ARM_L, mul(axis([0, 0, 1], -0.12), axis([1, 0, 0], 0.3)));
-  world(J.FOREARM_L, mul(axis([0, 1, 0], -0.35), axis([1, 0, 0], 1.2)));
-  world(J.HAND_L, mul(axis([0, 1, 0], -0.35), axis([1, 0, 0], 1.3)));
-  // His right arm hangs by the chair, the forearm and the hand straight down.
-  world(J.ARM_R, axis([0, 0, 1], 0.22));
-  world(J.FOREARM_R, axis([0, 0, 1], 0.04));
-  world(J.HAND_R, axis([0, 0, 1], 0));
   const still = { ...pose, rot };
   r.gait = { ...r.gait, pose: () => still };
   // The lids shut, the jaw dropped.
@@ -185,6 +206,9 @@ const seated = (o: number[], at: Vec3, floor: number) => {
     }
   }
   o.length = to;
+  if (lying) {
+    return s;
+  }
   // Sat against the chair's back, not in it (bunker/props.ts: its front is BACK behind the seat's
   // middle, HALF either side, up to TOP over the floor): moved forward until his back clears it.
   let rear = Infinity;
@@ -200,10 +224,18 @@ const seated = (o: number[], at: Vec3, floor: number) => {
   return { pos: s.pos.map(([x, y, z]): Vec3 => [x + slip, y, z]), rot: s.rot };
 };
 
+/**
+ * Where he lies (the user, 2026-11-30: on the floor by his chair, not in it), in the plan: on his
+ * back, his feet this far west of the chair's middle, his hips this far along z from it. Clear of
+ * the console east of the chair, where a runner presses the button.
+ */
+export const LIE = [0.4, 0.35];
+
 export const corpse = (o: number[]) => {
   const { ROOM, LOW } = BUNKER;
   const from = o.length;
-  const s = seated(o, [ROOM[1] + SEAT[0], LOW + SEAT[2], ZED / 2 + SEAT[1]], LOW);
+  // Posed and dressed upright, high over the floor, then laid down (the end of this function).
+  const s = seated(o, [ROOM[1] + SEAT[0], LOW + 2, ZED / 2 + SEAT[1]], LOW + 1, true);
   const end = o.length;
 
   // His hair: thin straight wisps of mid length from the skull, round the face, falling to the shoulders: on
@@ -486,5 +518,23 @@ export const corpse = (o: number[]) => {
   ]) {
     const arm = add(s.pos[hand], s.pos[fore], -1);
     hoop(add(s.pos[hand], arm, -0.12), arm, 0.03, STITCH, 0.003, 14);
+  }
+
+  // Laid on his back: a quarter turn about z, his front (+x) up and his head west, then onto the
+  // floor beside the chair, his feet LIE[0] west of it. Normals turn with him.
+  const [cx, cz] = [ROOM[1] + SEAT[0], ZED / 2 + SEAT[1]];
+  let [lo, east] = [Infinity, -Infinity];
+  for (let i = from; i < o.length; i += STRIDE) {
+    [o[i], o[i + 1]] = [-o[i + 1], o[i]];
+    [o[i + 3], o[i + 4]] = [-o[i + 4], o[i + 3]];
+    lo = Math.min(lo, o[i + 1]);
+    east = Math.max(east, o[i]);
+  }
+  const hip = s.pos[J.SPINE][2];
+  const [dx, dy, dz] = [cx - LIE[0] - east, LOW + 0.004 - lo, cz + LIE[1] - hip];
+  for (let i = from; i < o.length; i += STRIDE) {
+    o[i] += dx;
+    o[i + 1] += dy;
+    o[i + 2] += dz;
   }
 };

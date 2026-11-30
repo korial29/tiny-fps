@@ -38,8 +38,16 @@ checks"). Work only in the worktree and branch named in your brief.
 - Fix only what the brief and the diff settle: tests, lint, formatting, size
   data, test durations. Report instead of guessing when a fix would change
   gameplay, raise a size budget, or touch code outside the change.
-- Handle merge conflicts by rebasing on `origin/master`; report a conflict
-  whose resolution is not obvious.
+- A PR in conflict with `master` runs no CI: no check is reported and
+  `--watch` returns at once. Before each watch, and again before merging,
+  read `gh pr view <n> --json mergeable,mergeStateStatus`. On `CONFLICTING`
+  or `DIRTY`, rebase on `origin/master` right away, without asking: fetch,
+  rebase, resolve, push with `--force-with-lease`, then watch the new run.
+- Resolve the usual conflicts yourself: in `test/durations.json` keep
+  master's figures and add the lines of the tests the PR adds; in
+  `scripts/size.mjs` keep master's budgets, then build, run `npm run size`
+  and reapply only the raises the user agreed to that are still needed.
+  Report a conflict whose resolution is not obvious.
 
 ## Merge
 

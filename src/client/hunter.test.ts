@@ -10,6 +10,8 @@ import {
   hunterPose,
   hunterRig,
   stripSwing,
+  followed,
+  BENDY,
 } from './hunter';
 import { JOINT, axis, mul, rest, solve, turn } from './rig';
 import { GILT, SHINE, STRIDE, TWILL, WEAVE } from './mesh';
@@ -190,10 +192,10 @@ it('hangs the belt’s front strips clear of the thighs, standing (the user, 202
   for (const side of [-1, 1]) {
     const thigh = points(model[`Thigh net ${side}`]).filter(p => p[1] > foot && p[1] < foot + 0.08);
     const ends = strips.filter(p => p[0] * side > 0.08 && p[1] < foot + 0.08 && p[2] < 0);
-    // 8.9 cm ahead of the thigh's front at rest. At 3.5 cm the thigh came through them as soon
-    // as he stood with a leg forward.
+    // 8.9 cm ahead of the thigh's front at rest, 6.2 cm once the strips were slimmed (the user,
+    // 2026-11-30). At 3.5 cm the thigh came through them as soon as he stood with a leg forward.
     const gap = Math.min(...thigh.map(p => p[2])) - Math.min(...ends.map(p => p[2]));
-    expect(gap, `side ${side}`).toBeGreaterThan(0.07);
+    expect(gap, `side ${side}`).toBeGreaterThan(0.055);
   }
 });
 
@@ -216,10 +218,11 @@ it('swings the strips and the tassets under the belt out of a raised thigh’s w
     });
   };
   // At rest they hang as they are modelled, within 3 degrees (a strip's line a hair inside the
-  // clearance of the thigh it lies on).
+  // clearance of the thigh it lies on); the slimmed front strips (the user, 2026-11-30) lie
+  // closer to the thighs and swing out up to 7 degrees (0.125 rad) to clear them.
   const hung = swings(0);
   for (const [, turned] of hung) {
-    expect(turned).toBeLessThan(0.06);
+    expect(turned).toBeLessThan(0.15);
   }
   // The thigh raised to a sprint's: the strips in front of it swing up over it, those behind the
   // body and on the other side hang still.
@@ -233,4 +236,31 @@ it('swings the strips and the tassets under the belt out of a raised thigh’s w
       expect(turned).toBeCloseTo(hung[i][1], 6);
     }
   });
+});
+
+it('fits the shoulder plates to the skin’s bones, the chest and the arm, not the collarbone (the user, 2026-11-30)', () => {
+  expect(BENDY.test('Shoulder plates')).toBe(true);
+  // The plates sit on the shoulder's skin, which blends the chest and the arm.
+  expect(followed('Shoulder plates', [-0.3, 1.5, 0])).toEqual([JOINT.CHEST, JOINT.ARM_L]);
+  expect(followed('Shoulder plates', [0.3, 1.5, 0])).toEqual([JOINT.CHEST, JOINT.ARM_R]);
+  // Nothing rides the collarbones rigidly: a lifted arm's skin came through the plates.
+  const joints = hunterRig(1).pieces.map(piece => piece.joint);
+  expect(joints).not.toContain(JOINT.CLAVICLE_L);
+  expect(joints).not.toContain(JOINT.CLAVICLE_R);
+});
+
+it('keeps the feet of the belt strips close to the belt (the user, 2026-11-30)', () => {
+  const model = hunter(1);
+  let reach = 0;
+  for (let n = 0; n < 16; n++) {
+    const mesh = model[`Belt strip ${n}`];
+    const low = Math.min(...mesh.filter((_, i) => i % STRIDE === 1));
+    for (let i = 0; i < mesh.length; i += STRIDE) {
+      if (mesh[i + 1] < low + 0.005) {
+        reach = Math.max(reach, Math.abs(mesh[i]));
+      }
+    }
+  }
+  // 0.250 now, 0.285 with the old flare that made the ring look puffy.
+  expect(reach).toBeLessThan(0.27);
 });

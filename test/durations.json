@@ -16,6 +16,7 @@
   "src/client/body/swim.test.ts": 0.1,
   "src/client/buggy/buggy.test.ts": 1,
   "src/client/bunker/corpse.test.ts": 0.7,
+  "src/client/bunker/props.test.ts": 0.3,
   "src/client/burnt/burnt.test.ts": 0.1,
   "src/client/cast-art.test.ts": 0,
   "src/client/cells.test.ts": 21.2,

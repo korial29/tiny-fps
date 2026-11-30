@@ -104,8 +104,7 @@ describe('Landfall islets', () => {
     }
     // No islet within 5 m of a spire is low enough under it for a jump, a double jump and a pull
     // up: the last column is the only way on.
-    const reach =
-      (JUMP_SPEED ** 2 + DOUBLE_JUMP_SPEED ** 2) / (2 * GRAVITY) + GRAB_MAX;
+    const reach = (JUMP_SPEED ** 2 + DOUBLE_JUMP_SPEED ** 2) / (2 * GRAVITY) + GRAB_MAX;
     let near = 0;
     for (const l of ISLETS) {
       for (const s of SPIRES) {

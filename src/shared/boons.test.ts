@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { Sim, toward } from '../../test/pilot';
 import { duo } from '../../test/teams';
-import { FRAME, ISLETS, ZED, isletOf } from './beach';
+import { FRAME, ISLETS, STEPS, ZED, isletOf } from './beach';
 import {
   ARMOR_MAX,
   BOON_BACK,
@@ -219,18 +219,24 @@ const reaches = (
 };
 
 describe('the power-ups are reached', () => {
-  it('on Landfall, from the islets either side of each tall islet, and never from the water', () => {
+  it('on Landfall, from the last column up to each tall islet, never from the islets round it nor the water (the user, 2026-11-30)', () => {
     const w = build(MAPS.landfall);
-    for (const at of [...MAPS.landfall.furies!, ...MAPS.landfall.plates!]) {
-      // The two nearest islets, red's, and their twins.
+    // The last column of each way up (beach/islets.ts STEPS): the double damage's, the super armour's.
+    const last = [STEPS[2], STEPS[6]];
+    for (const [k, at] of [...MAPS.landfall.furies!, ...MAPS.landfall.plates!].entries()) {
+      const c = last[k];
+      const top = isletOf(c).top;
+      expect(reaches(w, [[c[0], top, c[1]]], at), `${at} from its column`).toBeDefined();
+      expect(reaches(w, [[c[0], top, ZED - c[1]]], at), `${at} from the twin`).toBeDefined();
+      // The two nearest islets, red's, and their twins: too low now.
       const near = ISLETS.map(l => [l, Math.hypot(l[0] - at[0], l[1] - at[2])] as const)
         .sort((a, b) => a[1] - b[1])
         .slice(0, 2)
         .map(([l]) => l);
       for (const l of near) {
         const top = isletOf(l).top;
-        expect(reaches(w, [[l[0], top, l[1]]], at), `${at} from ${l[0]}, ${l[1]}`).toBeDefined();
-        expect(reaches(w, [[l[0], top, ZED - l[1]]], at), `${at} from the twin`).toBeDefined();
+        expect(reaches(w, [[l[0], top, l[1]]], at), `${at} from ${l[0]}, ${l[1]}`).toBeUndefined();
+        expect(reaches(w, [[l[0], top, ZED - l[1]]], at), `${at} from the twin`).toBeUndefined();
       }
       expect(at[1] - (FRAME.water - SWIM_DEPTH)).toBeGreaterThan(GRAB_MAX);
     }

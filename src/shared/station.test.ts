@@ -17,11 +17,11 @@ const Y = LO[1];
 const DECK = DEF.deck;
 
 describe('the station, its rules', () => {
-  it('arms for the team that presses, strikes after 30 s, holds the struck 15 s, recharges 90 s from the strike', () => {
+  it('arms for the team that presses, strikes after 60 s, holds the struck 15 s, recharges 90 s from the strike', () => {
     const s = new Station();
     expect(s.wire()).toEqual({ phase: PHASE.READY, team: 0, left: 0 });
     expect(s.press(1)).toBe('armed');
-    expect(s.wire()).toEqual({ phase: PHASE.ARMED, team: 1, left: 30 });
+    expect(s.wire()).toEqual({ phase: PHASE.ARMED, team: 1, left: 60 });
     // A teammate's press changes nothing.
     expect(s.press(1)).toBeUndefined();
     for (let k = 1; k < STATION.ARM; k++) {
@@ -196,7 +196,7 @@ describe('the station in a room', () => {
     post(red);
     send(red, KEY.USE);
     run(2);
-    expect(snap().station).toEqual({ phase: PHASE.ARMED, team: 0, left: 30 });
+    expect(snap().station).toEqual({ phase: PHASE.ARMED, team: 0, left: 60 });
     run(STATION.ARM - 3);
     expect(state(blue).down).toBe(0);
     run(1);

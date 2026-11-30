@@ -132,6 +132,25 @@ Use Node 24 (`.nvmrc`). Run `npm start` for the Vite demo and
 - For visual work, render the built client with a fake socket in headless
   Chromium and inspect the screenshot.
 
+## Visual changes
+
+Judge a visual change on a fixed camera harness, not on a view picked after
+the fact.
+
+- Before the first change, write the harness: a script that renders the built
+  client from a named list of cameras (for a map: a few along each route, the
+  camps, the landmarks, one wide view; for a model: far, near and close). Keep
+  it in the scratchpad and reuse it on every pass. Never move a camera to
+  flatter a result.
+- Each pass fixes the worst spot the harness shows, then renders the same
+  cameras again. Show before and after from the same camera in one picture.
+- Check every pass against the same list: no bare box seen from where a
+  player stands, curved silhouettes, bevelled edges, no visible repeat or
+  blur of the 128 px textures, no shimmer on thin shapes, and the vertex and
+  frame-time budgets below.
+- When briefing a subagent on visual work, give it the harness path, the
+  camera names and this list.
+
 ## Rendering performance
 
 Before changing anything drawn each frame, read [rendering rules](docs/PERFORMANCE.md#rules-for-every-change)

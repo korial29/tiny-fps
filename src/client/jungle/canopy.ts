@@ -33,7 +33,7 @@ const FERNY = new Set(SPARSE);
  * is the undergrowth's back (some 3 m) within a few metres, the crowns of the trees further in,
  * and climbs inland. Lighter on its lumps than between them, so they read as crowns.
  */
-export const canopy = (o: number[], tufts: number[], gy: Ground) => {
+export const canopy = (o: number[], tufts: number[], gy: Ground, low?: number[]) => {
   const n = Math.ceil(LEN / 1.25);
   const m = ROWS.length;
   const p = new Float64Array((n + 1) * m * 4);
@@ -92,7 +92,17 @@ export const canopy = (o: number[], tufts: number[], gy: Ground) => {
       // Ferns over the low hills in front, a point each, set off it a little.
       if (k > 0.3 && b < 0.9 && j && j < 8) {
         const r = (c: number) => hash(i, j, 65 + c);
-        fern(tufts, p[q] + r(0) - 0.5, p[q + 1] - 0.05, p[q + 2] + r(1) - 0.5, i * 31 + j, 0, 5, 3);
+        fern(
+          tufts,
+          p[q] + r(0) - 0.5,
+          p[q + 1] - 0.05,
+          p[q + 2] + r(1) - 0.5,
+          i * 31 + j,
+          0,
+          5,
+          3,
+          low,
+        );
       } else if (
         k > 0.3 &&
         b < 0.9 &&
@@ -102,7 +112,17 @@ export const canopy = (o: number[], tufts: number[], gy: Ground) => {
         // Up the slopes behind, smaller ones: a point each, a point in two past 24 m; and on the
         // banks of the forest's paths and glade, three points in five.
         const r = (c: number) => hash(i, j, 65 + c);
-        fern(tufts, p[q] + r(0) - 0.5, p[q + 1] - 0.05, p[q + 2] + r(1) - 0.5, i * 31 + j, 0, 4, 3);
+        fern(
+          tufts,
+          p[q] + r(0) - 0.5,
+          p[q + 1] - 0.05,
+          p[q + 2] + r(1) - 0.5,
+          i * 31 + j,
+          0,
+          4,
+          3,
+          low,
+        );
       }
       // Red flowers among them, a clump at about one point in three, on the paths' banks too.
       if (
@@ -118,6 +138,7 @@ export const canopy = (o: number[], tufts: number[], gy: Ground) => {
           p[q + 1] - 0.05,
           p[q + 2] + hash(i, j, 71) - 0.5,
           i * 53 + j,
+          low,
         );
       }
     }

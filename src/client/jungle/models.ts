@@ -1,10 +1,10 @@
 // Landfall's forest (docs/BEACH.md): its plants, each built from a seed: fronds, palms, ferns.
 import { TAU } from '../../shared/physics';
 import { hash } from '../../shared/relief';
-import { dress, place, segment, smooth } from '../mesh';
+import { STRIDE, dress, place, segment, smooth } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { BARK as WOOD, LEAF, onLayer } from '../foliage/layers';
-import { DRY, UP } from './constants';
+import { DRY, UP, sm } from './constants';
 
 /** smooth()'s vertices in colour `c`, on the bark's layer. */
 export const bark = (v: number[], c: number[]) => onLayer(dress(v, c), WOOD);
@@ -116,24 +116,47 @@ export const palm = (
   const h = (k: number) => hash(s, k, 77);
   // `size` scales a young palm down: its height, its fronds' length and a little their width.
   const tall = (8 + 5 * h(1) + (2 - lod)) * size;
-  const n = [2, 6, 8][detail];
+  const n = [3, 6, 8][detail];
+  // The far palm's rings are where its shade turns: over its foot and under its crown.
+  const rings = detail ? Array.from({ length: n + 1 }, (_, k) => k / n) : [0, 0.12, 0.7, 1];
   const at = (t: number): Vec3 => [x + lx * t * t, y + tall * t, z + lz * t * t];
+  /**
+   * What stands in its own shade is painted darker, from `from` on: the trunk at its foot and
+   * under the crown, the fronds toward the crown's heart. In the paint, so it shows at any
+   * distance, past the sun's shadow map too, and costs the shader nothing.
+   */
+  const shaded = (from: number, f: (v: number[]) => number) => {
+    for (let i = from; i < o.length; i += STRIDE) {
+      const k = f(o.slice(i, i + 3));
+      for (const c of [6, 7, 9]) {
+        o[i + c] *= k;
+      }
+    }
+  };
+  const heart = (v: number[]) =>
+    0.5 + 0.5 * sm(Math.hypot(v[0] - top[0], v[1] - top[1], v[2] - top[2]) / 2.4);
+  const top = at(1);
+  const trunk = o.length;
   for (let k = 0; k < n; k++) {
-    const t = k / n;
+    const t = rings[k];
     const w = r * (0.62 + 0.38 * (1 - t) * (1 - t));
     const tone = k % 2 ? 0.8 : 1;
     segment(
       o,
       BOLE[detail],
       at(t),
-      at(t + 1 / n),
+      at(rings[k + 1]),
       [1, 0, 0],
       1,
       w,
       BARK.map(v => v * tone),
     );
   }
-  const top = at(1);
+  shaded(trunk, v => {
+    const t = (v[1] - y) / tall;
+    return (0.5 + 0.5 * sm(t / 0.1)) * (1 - 0.45 * sm((t - 0.7) / 0.3));
+  });
+  const crown = o.length;
   const fronds = [8, 10, 12][detail];
   for (let i = 0; i < fronds; i++) {
     frond(
@@ -173,9 +196,53 @@ export const palm = (
       HUSK,
     );
   }
+  shaded(crown, heart);
 };
 
-/** A rosette of feathers on the ground: a fern (`big` 0), or the broad leaves of a banana plant. */
+/**
+ * A fern or a banana plant as it is drawn far off, where its leaflets are finer than a pixel: each
+ * of `n` fronds two triangles, one up to its arch and one down to its tip, bent as frond() bends
+ * it. Dark at its heart as the fern is.
+ */
+const tuft = (o: number[], x: number, y: number, z: number, s: number, big: number, n: number) => {
+  const h = (k: number) => hash(s, k, 79);
+  const y0 = y + 0.1 + 0.3 * big;
+  const w = big ? 0.9 : 0.45;
+  for (let i = 0; i < n; i++) {
+    const a = (TAU * (i + h(i))) / n;
+    const e = (big ? 1.3 : 1.38) + 0.3 * h(10 + i);
+    const len = big ? 2.3 * (1.1 + 0.5 * h(20 + i)) : 2.5 + 1.1 * h(20 + i);
+    // The rib's path in six steps: its arch after three, its tip after six.
+    let [u, v, au, av] = [0, 0, 0, 0];
+    for (let k = 0; k < 6; k++) {
+      const f = Math.max(e - (2.1 * (k + 0.5)) / 6, -1.45);
+      u += (Math.cos(f) * len) / 6;
+      v += (Math.sin(f) * len) / 6;
+      if (k === 2) {
+        [au, av] = [u, v];
+      }
+    }
+    const [c, sn] = [Math.cos(a), Math.sin(a)];
+    const [r, g, b] = FROND[(i + big) % 2];
+    const put = (px: number, py: number, pz: number, up: number, k: number) => {
+      const m = 1 / Math.hypot(1 - up, up);
+      o.push(px, py, pz, c * (1 - up) * m, up * m, sn * (1 - up) * m, r * k, g * k, LEAF, b * k);
+    };
+    const side = (d: number, up: number) =>
+      put(x + c * au - sn * w * d, y0 + av, z + sn * au + c * w * d, up, 0.85);
+    put(x, y0, z, 0.8, 0.4);
+    side(1, 0.8);
+    side(-1, 0.8);
+    side(1, 0.6);
+    side(-1, 0.6);
+    put(x + c * u, y0 + v, z + sn * u, 0.6, 1);
+  }
+};
+
+/**
+ * A rosette of feathers on the ground: a fern (`big` 0), or the broad leaves of a banana plant.
+ * Into `low`, the same plant as it is drawn far off (tuft()).
+ */
 export const fern = (
   o: number[],
   x: number,
@@ -185,19 +252,34 @@ export const fern = (
   big: number,
   n = big ? 7 : 12,
   steps = big ? 8 : 7,
+  low?: number[],
 ) => {
   const h = (k: number) => hash(s, k, 79);
+  const from = o.length;
+  if (low) {
+    tuft(low, x, y, z, s, big, big ? 3 : Math.ceil(n / 2) + 1);
+  }
   // A fern's fronds many and fine (the user, 2026-11-27): narrow leaflets, many to a frond.
   for (let i = 0; i < n; i++) {
     frond(
       o,
       [x, y + 0.1 + 0.3 * big, z],
       (TAU * (i + h(i))) / n,
-      1 + 0.3 * big + 0.3 * h(10 + i),
-      (1.1 + 0.5 * h(20 + i)) * (1 + 1.3 * big),
-      big ? 0.45 : 0.11,
+      // A fern stands to the chest and hides the ground between two of them (the user,
+      // 2026-11-30: taller, more cover): steeper, longer, broader fronds, no vertex more.
+      (big ? 1.3 : 1.38) + 0.3 * h(10 + i),
+      big ? 2.3 * (1.1 + 0.5 * h(20 + i)) : 2.5 + 1.1 * h(20 + i),
+      big ? 0.45 : 0.36,
       steps,
       FROND[(i + big) % 2],
     );
+  }
+  // Darker toward its heart, where its own fronds shade it: in the paint, as the palms'.
+  for (let i = from; i < o.length; i += STRIDE) {
+    const k =
+      0.45 + 0.55 * sm(Math.hypot(o[i] - x, o[i + 1] - y, o[i + 2] - z) / (1.9 + 0.2 * big));
+    for (const c of [6, 7, 9]) {
+      o[i + c] *= k;
+    }
   }
 };

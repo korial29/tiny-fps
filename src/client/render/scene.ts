@@ -103,6 +103,8 @@ export const city = (world: World): World => ({
 export const GRASS_TILE = 16;
 /** Metres from the eye within which a tile of Decor.grass is drawn. */
 export const GRASS_REACH = 20;
+/** Metres from the eye within which a tile of its far shapes (Decor.grassFar) is drawn. */
+export const GRASS_FAR = 60;
 
 /** Metres from the eye within which a palm is drawn finely (and casts a shadow); cheaply past it (instances/cull.ts). */
 export const GROVE_NEAR = 20;
@@ -125,6 +127,11 @@ export type Decor = {
    * flowers), its triangles in tiles of GRASS_TILE metres so that a run of them is a tile.
    */
   grass?: number[];
+  /**
+   * How many of Decor.grass's first vertices are the plants' far shapes, a few triangles each, in
+   * tiles of their own: drawn from where the fine ones thin out (GRASS_REACH) to GRASS_FAR, so the undergrowth does not end at 20 m.
+   */
+  grassFar?: number;
   /** What is drawn by instance (instances/): Landfall's palms, a few variants drawn finely near the eye and cheaply far from it. */
   instances?: Instances;
   /** GLSL of VERT's instance mode (instances/glsl.ts //INSTANCE), which its chunk brings: Landfall's palms. */

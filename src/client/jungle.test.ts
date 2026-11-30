@@ -69,7 +69,7 @@ describe('jungle', () => {
     expect(count(made.canopy)).toBeLessThan(135_000);
     expect(count(made.snags)).toBeLessThan(16_000);
     // Kept as vertices: all but the palms, which jungle() expands from their instances.
-    expect(count(jungle(BEACH)) - count(near())).toBeLessThan(1_190_000);
+    expect(count(jungle(BEACH)) - count(near())).toBeLessThan(1_400_000);
   });
 
   it('plants hundreds of palms from a few variants, each drawn near or far as tall', () => {

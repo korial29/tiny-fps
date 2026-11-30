@@ -5,6 +5,11 @@
 
 /** Leaves: the palms' fronds, the broadleaves' crowns, the undergrowth and the forest's mass. */
 export const LEAF = -1.082;
+/**
+ * A fern's block far off (jungle/mound.ts): leaves to the shader's light (within LEAFY's band), but not a
+ * leaflet that FERN_BLADE cuts to a blade (outside its narrower one).
+ */
+export const MASS = LEAF + 0.0005;
 /** Bark, and charred wood. */
 export const BARK = -1.084;
 /** Burnt earth: the forest's mass where it burnt down to the ground round the nose. */

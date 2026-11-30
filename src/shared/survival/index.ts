@@ -35,6 +35,12 @@ export const humanRole = (role: number | undefined): number | undefined =>
 /** Seconds a human lies down before he is back (the user, 2026-11-29: 8 s, so a group can be overrun). */
 export const SURVIVAL_DOWN = 8;
 
+/**
+ * Seconds a fallen xenomorph's body and its pool of acid last (the user, 2026-11-30: they cluttered
+ * the view until the next wave); it lies, out of sight, until the next wave brings it back.
+ */
+export const XENO_ROT = 5;
+
 /** Seconds between two waves: after the last xenomorph of one is down, or the first wave's wait. */
 export const WAVE_BREAK = 5;
 

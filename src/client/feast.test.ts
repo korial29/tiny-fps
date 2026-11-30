@@ -593,6 +593,63 @@ describe('the katana’s execution drawn', () => {
     expect(gores.length).toBeGreaterThan(10);
     expect(book.get(V)!.bleed).toBeLessThan(EXECUTE.BLEEDING);
   });
+
+  it('bleeds an executed xenomorph acid, not red blood', () => {
+    const [K, V] = [1, 2];
+    const looks = new Map([
+      [K, { role: ROLE.NINJA }],
+      [V, { role: ROLE.XENO }],
+    ]);
+    const state = (id: number, over: Partial<PlayerState>): PlayerState => ({
+      id,
+      x: 0,
+      y: 0,
+      z: 0,
+      vy: 0,
+      yaw: 0,
+      pitch: 0,
+      ground: true,
+      ...STILL,
+      ...over,
+    });
+    const acids: (boolean | undefined)[] = [];
+    const tracer = {
+      shock() {},
+      spit() {},
+      gore: (_p: Vec3, n: number, _s?: number, _d?: Vec3, acid?: boolean) =>
+        n > 0 && acids.push(acid),
+    };
+    const book = new Map<number, Runner>();
+    const frame = (lock: number, over: Partial<PlayerState> = {}) =>
+      animate(
+        book,
+        [
+          state(K, {
+            z: 0.3,
+            blade: true,
+            wield: true,
+            lock,
+            foe: V,
+            exec: lock ? EXEC.KILLER : 0,
+          }),
+          state(V, { z: -1, yaw: Math.PI, lock, foe: K, exec: lock ? EXEC.VICTIM : 0, ...over }),
+        ],
+        1 / 60,
+        undefined,
+        tracer,
+        undefined,
+        undefined,
+        looks,
+      );
+    for (let e = 1; e < EXEC.TICKS; e++) {
+      frame(at(e));
+    }
+    for (let k = 0; k < 30; k++) {
+      frame(0, { down: 100, lost: LIMB.HEAD });
+    }
+    expect(acids.length).toBeGreaterThan(10);
+    expect(acids.every(a => a === true)).toBe(true);
+  });
 });
 
 describe('the fists’ execution drawn (pummel())', () => {

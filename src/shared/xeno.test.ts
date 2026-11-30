@@ -8,6 +8,7 @@ import {
   GLORY_DASH,
   GLORY_REACH,
   XENO_FEED,
+  ACID_HP,
   EXEC,
   GLORY_HP,
   GLORY_TICKS,
@@ -888,6 +889,29 @@ describe('the xenomorph in a room', () => {
     expect([m.state.vx, m.state.vz]).toEqual([0, 0]);
     const frag = sent.map(s => JSON.parse(s)).find(s => s.t == 'frag');
     expect(frag).toMatchObject({ by: k.info.id, who: m.info.id, how: FRAG.GLORY });
+  });
+
+  it('burns with its acid blood the one who executes a xenomorph', () => {
+    const { inner, ps } = room(ROLE.MARINE, ROLE.XENO);
+    const [k, m] = ps;
+    face(k.state, m.state);
+    m.state.z = 49;
+    k.bank = m.bank = 999;
+    let seq = 0;
+    const step = (p: typeof k, keys: number) =>
+      inner.apply(p, { seq: ++seq, keys, yaw: p.state.yaw, pitch: 0 });
+    m.state.hp = GLORY_HP;
+    const life = k.state.hp + (k.state.armor ?? 0);
+    step(k, KEY.USE);
+    expect(m.state.exec).toBe(EXEC.VICTIM);
+    for (let t = 1; t < EXEC.TICKS && k.state.lock; t++) {
+      step(m, 0);
+      if (k.state.lock) {
+        step(k, 0);
+      }
+    }
+    expect([m.state.down > 0, m.state.lost]).toEqual([true, LIMB.BURST]);
+    expect(k.state.hp + (k.state.armor ?? 0)).toBe(life - ACID_HP);
   });
 
   it('executes on E a weak foe ahead with the fists, whatever else is in hand: a dash, no cut, his head burst', () => {

@@ -217,6 +217,10 @@ export const createCombat = (
           // The Hunter's pistol (`sided`) sounds as the marine's gun.
           shing(was, me, undefined, f, hunter(me.id));
           reloads(was, me, undefined, f, hunter(me.id) && !me.sided);
+        } else if (me.wield) {
+          // The first frame: a blade he spawns with (the Hunter's, the ninja's) is drawn by the own
+          // body (body.ts), so it sounds too.
+          shing({ ...me, wield: false }, me, undefined, f, hunter(me.id));
         }
         // A hit on the armour hurts as one on the health. Each pickup has its sound: an armour,
         // a health pack, an ammo pack (more rounds in a gun he had); a gun taken is the gun's.

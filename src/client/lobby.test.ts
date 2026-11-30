@@ -60,6 +60,11 @@ describe('the character screen', () => {
     expect(host.children).toHaveLength(0);
   });
 
+  it('titles the screen "Select your character"', () => {
+    createLobby(host, HIGHLINE, () => {});
+    expect(q('h2').textContent).toBe('Select your character');
+  });
+
   it('names the class picked over its strengths and weaknesses, and hides what it cannot change', () => {
     createLobby(host, MOON, () => {});
     expect(group('Class').map(b => b.querySelector('b')!.textContent)).toEqual([

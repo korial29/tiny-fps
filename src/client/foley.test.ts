@@ -47,6 +47,7 @@ const fake = () => {
   const audio: Audio = {
     unlock: () => {},
     menu: () => {},
+    hold: () => {},
     listen: () => {},
     play: (id, at, gain, rate) => void played.push({ id, at, gain, rate }),
     loop: id => ({ set: (v, r) => void sets[id].push([v, r]) }),

@@ -1,8 +1,9 @@
 // The bots' map of a world: a navigation mesh of the floor a body's middle may stand on, made from
 // the brushes alone (their tops less what stands on them, docs/BOTS.md) and the relief, joined by
 // portals where a body walks, steps or drops from one to the next, and by a link where it jumps
-// and pulls itself up (a crate, a ledge). HIGHLINE's routes, the moon's crossings and Landfall's
-// way round the tail (routes.ts) add their jumps as links, flown as the tests fly them. A way is A* over the rectangles, then the funnel pulls it straight through the
+// and pulls itself up (a crate, a ledge). HIGHLINE's routes, the moon's crossings, Landfall's way
+// round the tail and Seraphfall's three routes (routes.ts) add their jumps, slides and hangs as
+// links, flown as the tests fly them. A way is A* over the rectangles, then the funnel pulls it straight through the
 // portals.
 import { BEACH, HULL, ZED } from './beach';
 import { FALL_SAFE, PLAYER_H, PLAYER_R, STEP_H } from './constants';
@@ -10,8 +11,9 @@ import { HIGHLINE } from './map';
 import { MOON, hops } from './moon';
 import { floorAt, gravity } from './physics';
 import { ground } from './relief';
-import { HIGH, LAGOON, LOW, MID, UP, flip, leap, mirror } from './routes';
+import { CROWN, HIGH, LAGOON, LOW, MID, UP, WAYS, flip, leap, mirror, twin } from './routes';
 import type { Leg } from './routes';
+import { SERAPH, ZED as SERAPH_ZED } from './seraph';
 import { key, near } from './world';
 import type { World } from './world';
 
@@ -533,7 +535,10 @@ const links = (nav: Nav, w: World, start: Vec3, legs: Leg[], route = -1, toll = 
       const [i] = locate(nav, w, from);
       const [j] = locate(nav, w, end(l));
       if (i >= 0 && j >= 0) {
-        const tricky = l.k === 'leap' && (l.dash !== undefined || l.double !== undefined || l.run);
+        const tricky =
+          l.k === 'hang' ||
+          (l.k === 'leap' &&
+            (l.dash !== undefined || l.double !== undefined || l.run || !!l.kicks));
         const pts = run ? [from, end(legs[k - 1]), end(l)] : [from, end(l)];
         let len = 0;
         for (let n = 1; n < pts.length; n++) {
@@ -651,6 +656,30 @@ const build = (w: World): Nav => {
         4,
         true,
       );
+    }
+  }
+  if (w.def === SERAPH) {
+    // Seraphfall's three routes (routes/seraph.ts), an index each as HIGHLINE's: the Halo over the
+    // back, the Ribs through the chest, the Chains under it. The Chains' stair and its walk round
+    // are the mesh's own, so a bot always has a way; the links are the fast lines. The floors on
+    // the centre line are each route's crossing.
+    nav.ways = WAYS.length;
+    const [red] = w.def.teams;
+    const line = SERAPH_ZED / 2;
+    polys.forEach(({ q, y }, i) => {
+      if (q[1] <= line && q[3] >= line) {
+        route[i] = WAYS.findIndex(r => r.mid[1] === y);
+      }
+    });
+    for (const f of [(l: Leg) => l, twin]) {
+      const z = (p: Vec3): Vec3 => (f === twin ? [p[0], p[1], SERAPH_ZED - p[2]] : p);
+      WAYS.forEach((r, k) => {
+        const [sx, sy, sz] = red.spawns[r.start];
+        links(nav, w, z([sx, sy, sz]), r.out.map(f), k);
+        links(nav, w, z(r.mid), r.in.map(f), k);
+      });
+      // The spur up to the ring and its double damage: nobody's route.
+      links(nav, w, z(CROWN.from), CROWN.up.map(f));
     }
   }
   return nav;

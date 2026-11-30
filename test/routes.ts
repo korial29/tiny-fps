@@ -21,6 +21,9 @@ export interface Flight {
 /** Flies one leg. */
 const fly1 = (s: Sim, l: Leg): void => {
   if (l.k === 'go') {
+    if (l.dash) {
+      s.step(dashKeys(FORWARD | (l.sprint ? SPRINT : 0), FORWARD), toward(s.p.x, s.p.z, ...l.to));
+    }
     s.goTo(l.to[0], l.to[1], { sprint: l.sprint, r: l.sprint ? 0.4 : 0.15 });
     s.settle();
     return;
@@ -41,8 +44,6 @@ const fly1 = (s: Sim, l: Leg): void => {
     return;
   }
   if (l.k === 'hang') {
-    s.goTo(l.at[0], l.at[1], { r: 0.15 });
-    s.settle();
     const f = hold();
     let yaw = s.p.yaw;
     s.until(
@@ -53,7 +54,7 @@ const fly1 = (s: Sim, l: Leg): void => {
         return m.keys;
       },
       () => yaw,
-      400,
+      600,
     );
     return;
   }

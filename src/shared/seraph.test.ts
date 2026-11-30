@@ -259,14 +259,23 @@ describe('SERAPHFALL, camps and pickups', () => {
 
 describe('SERAPHFALL, the walked way', () => {
   it('joins the two camps by the Chains route for a body that only walks, drops and pulls itself up', () => {
-    const nav = navOf(world);
+    // The mesh alone: on a map of its own, the routes' links (jumps, kicks, the slide, the vault:
+    // routes/seraph.ts) are priced out, and what is left is walked, dropped and pulled up.
+    const alone = build(SERAPH);
+    const nav = navOf(alone);
+    for (const e of nav.out.flat()) {
+      if (e.legs && (e.route! >= 0 || e.legs.some(l => l.k !== 'leap' || l.sprint))) {
+        e.fails = 1e6;
+      }
+    }
     const [red, blue] = teams;
     const ways: [Spawn, Vec3][] = [
       [red.spawns[0], blue.base],
       [blue.spawns[0], red.base],
     ];
     for (const [from, to] of ways) {
-      const steps = path(nav, world, [from[0], from[1], from[2]], to);
+      const steps = path(nav, alone, [from[0], from[1], from[2]], to);
+      expect(steps.every(s => !s.leg || (s.leg.k === 'leap' && !s.leg.sprint))).toBe(true);
       const last = steps.at(-1)!.to;
       expect(Math.hypot(last[0] - to[0], last[2] - to[2])).toBeLessThan(0.5);
       expect(last[1]).toBeCloseTo(to[1], 1);

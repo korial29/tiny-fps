@@ -7,17 +7,17 @@ export type P = [x: number, z: number];
 
 /**
  * One leg of a route, ending standing on a roof `y` metres up:
- * - `go`: run (or walk) to a point;
+ * - `go`: run (or walk) to a point, with a dash on the floor at its first step when `dash`;
  * - `leap`: run to `at`, jump there and steer for `to`, forward held until it stands (a ledge
  *   caught on the way is climbed). `dash` and `double` are the steps after the jump (after the
  *   wall-run ends, when `run`; after the last kick, with `kicks`) at which to dash forward and to
  *   jump again;
  * - `slide`: run to `from`, then toward `to`, crouched between `c` metres along the way;
- * - `hang`: walk to `at`, beside an edge, back off it looking away from `to`, catch the edge with
- *   the hands and hang; then let go, or (`vault`) turn and jump off it toward `to`.
+ * - `hang`: come to `at`, beside an edge, and stop; back off the edge looking away from `to`, catch
+ *   it with the hands and hang; then let go, or (`vault`) turn and jump off it toward `to`.
  */
 export type Leg =
-  | { k: 'go'; to: P; y: number; sprint: boolean }
+  | { k: 'go'; to: P; y: number; sprint: boolean; dash?: boolean }
   | {
       k: 'leap';
       at: P;
@@ -43,11 +43,12 @@ export type Leg =
 export type Leap = Extract<Leg, { k: 'leap' }>;
 export type Hang = Extract<Leg, { k: 'hang' }>;
 
-export const go = (x: number, z: number, y: number, sprint = true): Leg => ({
+export const go = (x: number, z: number, y: number, sprint = true, dash = false): Leg => ({
   k: 'go',
   to: [x, z],
   y,
   sprint,
+  ...(dash ? { dash } : {}),
 });
 
 export const leap = (
@@ -95,7 +96,7 @@ export const plain = (legs: Leg[]): Leg[] =>
       ? { ...l, dash: undefined, double: undefined, run: false, kicks: undefined, via: undefined }
       : l.k === 'slide' || l.k === 'hang'
         ? go(l.to[0], l.to[1], l.y)
-        : l,
+        : { ...l, dash: undefined },
   );
 
 /** Yaw that faces from (x0, z0) toward (x1, z1): yaw 0 looks toward -z. */
@@ -161,23 +162,30 @@ export const airborne = (
 /** Steps a body hangs before it lets go or vaults, and the step of the hang it turns round at. */
 const HELD = 8;
 const TURN = 4;
-/** Metres a second under which a body that walked to the edge is standing: it backs off from rest. */
+/** Metres a second under which a body is standing: it backs off the edge from rest. */
 const STILL = 0.5;
+/** Metres from `at` that are there, and the speed it comes at: SLOW a second of the way left, CREEP at least, a walk at most. */
+const THERE = 0.25;
+const SLOW = 2;
+const CREEP = 1.5;
+const WALK = 6;
 
-/** Where a hang is: whether the body stood still at `at`, left the floor, and the steps it has hung (-1 before). */
+/** Where a hang is: whether the body came to `at`, stood still there, left the floor, and the steps it has hung (-1 before). */
 export interface Hold {
+  there: boolean;
   still: boolean;
   off: boolean;
   hung: number;
 }
 
-export const hold = (): Hold => ({ still: false, off: false, hung: -1 });
+export const hold = (): Hold => ({ there: false, still: false, off: false, hung: -1 });
 
 /**
- * One step of a hang once the body is at `at`: its keys and yaw. It stops, backs off the edge
- * crouched (a crouched body goes slowly, and stays close to the face), holds forward in the air so
- * the hands catch the edge, hangs, then lets go or turns and vaults. Over when `f.off` and it
- * stands again.
+ * One step of a hang: its keys and yaw. The body comes to `at` slowing down, on a floor or in the
+ * air (down a stair it brakes so as not to run past the edge), stops, backs off the edge crouched
+ * (a crouched body goes slowly, and stays close to the face), holds forward in the air so the
+ * hands catch the edge, hangs, then lets go or turns and vaults. Over when `f.off` and it stands
+ * again.
  */
 export const hanging = (l: Hang, f: Hold, p: PlayerState): { keys: number; yaw: number } => {
   const back = toward(l.to[0], l.to[1], l.at[0], l.at[1]);
@@ -194,6 +202,19 @@ export const hanging = (l: Hang, f: Hold, p: PlayerState): { keys: number; yaw: 
     // Let go: straight down. Vaulted: forward toward the landing while it is ahead.
     const far = Math.hypot(l.to[0] - p.x, l.to[1] - p.z) > 0.5;
     return l.vault ? { keys: far ? KEY.FORWARD : 0, yaw: out } : { keys: 0, yaw: back };
+  }
+  if (!f.there) {
+    const [dx, dz] = [l.at[0] - p.x, l.at[1] - p.z];
+    const d = Math.hypot(dx, dz);
+    if (d >= THERE || !p.ground) {
+      const v = (p.vx * dx + p.vz * dz) / (d || 1);
+      const want = Math.min(WALK, Math.max(CREEP, SLOW * d));
+      return {
+        keys: v < want - STILL ? KEY.FORWARD : v > want + STILL ? KEY.BACK : 0,
+        yaw: toward(p.x, p.z, l.at[0], l.at[1]),
+      };
+    }
+    f.there = true;
   }
   if (p.ground) {
     f.still ||= Math.hypot(p.vx, p.vz) < STILL;

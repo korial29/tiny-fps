@@ -109,9 +109,13 @@ export const LOW: Route = {
   ],
 };
 
-/** The legs of a trip from a spawn of one base to the other flag, and from that flag home. */
-export const trip = (r: Route, from: 'red' | 'blue'): { there: Leg[]; back: Leg[] } => {
-  const [mine, theirs] = from === 'red' ? [(l: Leg) => l, flip] : [flip, (l: Leg) => l];
+/** The legs of a trip from a spawn of one base to the other flag, and from that flag home; `f` mirrors a leg across the map's centre line (HIGHLINE's unless given). */
+export const trip = (
+  r: Route,
+  from: 'red' | 'blue',
+  f: (l: Leg) => Leg = flip,
+): { there: Leg[]; back: Leg[] } => {
+  const [mine, theirs] = from === 'red' ? [(l: Leg) => l, f] : [f, (l: Leg) => l];
   return {
     there: [...r.out.map(mine), ...r.in.map(theirs)],
     back: [...r.flag.map(theirs), ...r.out.map(theirs), ...r.in.map(mine)],

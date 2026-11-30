@@ -6,3 +6,4 @@
 export * from './routes/legs';
 export * from './routes/highline';
 export * from './routes/lagoon';
+export * from './routes/seraph';

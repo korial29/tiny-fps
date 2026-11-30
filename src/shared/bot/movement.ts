@@ -240,8 +240,12 @@ export class BotMove extends BotState {
       // where the roof is wide and no jump comes next, the carrier as his chasers do.
       if (run) {
         const next = this.steps[this.step + 1]?.leg;
-        const dash =
-          leg.sprint && next?.k !== 'leap'
+        // The leg's own dash, at its first step, comes before the bot's.
+        const first = !!leg.dash && f.k < 0 && p.ground;
+        f.k = first ? 0 : f.k;
+        const dash = first
+          ? DASH
+          : leg.sprint && next?.k !== 'leap'
             ? this.dash(this.world!, p, run.yaw, flat(p.x, p.z, ...leg.to) - LEG_ROOM)
             : 0;
         return { ...run, keys: run.keys | dash, free: !this.leapNext() };
@@ -272,17 +276,14 @@ export class BotMove extends BotState {
       return p.ground ? this.landed(p, leg) : { keys: 0, yaw: p.yaw, free: false, exact: true };
     }
     if (leg.k === 'hang') {
-      if (!f.hold) {
-        const run = go(leg.at[0], leg.at[1], 0.15, FORWARD);
-        if (run) {
-          return run;
-        }
-        f.hold = hold();
-      }
-      if (f.hold.off && p.ground) {
+      const h = (f.hold ??= hold());
+      if (h.off && p.ground) {
         return this.landed(p, leg);
       }
-      return { ...hanging(leg, f.hold, p), free: false, exact: true };
+      if (!h.there) {
+        this.unstick(flat(p.x, p.z, leg.at[0], leg.at[1]));
+      }
+      return { ...hanging(leg, h, p), free: false, exact: true };
     }
     const keys = FORWARD | (leg.sprint ? SPRINT : 0);
     if (f.k < 0) {

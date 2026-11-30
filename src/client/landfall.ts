@@ -11,6 +11,7 @@ import { blazes } from './burnt/fire';
 import { hearths } from './hulk/camp';
 import { FOREST_GLSL } from './foliage/layers';
 import { tiled } from './foliage/tiles';
+import { STRIDE } from './mesh';
 import { parts } from './jungle';
 import { seabed } from './seabed';
 import { BARK_PIXEL, FERN_BLADE, PALM_INSTANCE } from './palms/glsl';
@@ -19,9 +20,11 @@ import { volcano } from './volcano';
 /** The beach's forest, then its wreck: a yield between the two (tasks.ts drive()). */
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
   // The undergrowth apart (Decor.grass): drawn near the eye only, in no shadow map; the palms by instance (Decor.instances).
-  const { brush, trees, ...rest } = parts(def);
+  const { brush, low, trees, ...rest } = parts(def);
   const land = ([] as number[]).concat(...Object.values(rest));
-  const grass = tiled(brush);
+  // The plants' far shapes first, then their fine ones (Decor.grassFar).
+  const far = tiled(low);
+  const grass = far.concat(tiled(brush));
   yield;
   // concat(), not push(...): a spread of a million numbers overflows the stack.
   return {
@@ -31,6 +34,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     rock: GRANITE,
     car: BUGGY,
     grass,
+    grassFar: far.length / STRIDE,
     instances: trees,
     instanced: PALM_INSTANCE,
     fade: FERN_BLADE,

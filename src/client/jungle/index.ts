@@ -13,6 +13,7 @@ import { canopy, rise } from './canopy';
 import { EDGE, LEN, burn, edge, singe, sm, spot } from './constants';
 import type { Ground } from './constants';
 import { fern } from './models';
+import { mound } from './mound';
 import { expand, planter } from '../palms/build';
 import { cape, islets, mirror, spires } from './rocks';
 import { snag } from './snag';
@@ -182,15 +183,24 @@ export const parts = (def: WorldDef) => {
 
   // Before the line, among the first trunks: ferns, then the broad leaves and the bushes the wall of leaves stands behind.
   const brush: number[] = [];
+  /**
+   * The same plants as they are drawn far off, a few triangles each (models.ts tuft()), and under
+   * those on the sand a block of leaves (mound.ts): far off the block is the cover, near the eye
+   * the fronds are and there is no block to see (the user, 2026-11-30).
+   */
+  const low: number[] = [];
   // Many of them along the sand's edge (the user, 2026-11-27): two a metre.
   for (let i = 0; i < 2 * LEN; i++) {
     const h = (k: number) => hash(i, k, 86);
     const [x, z, k] = spot((i + h(1)) / 2, -0.5 - 3 * h(2) * h(2));
     if (h(3) < k && burn(x, z) < 0.3 && !cleared(x, z, 0.5)) {
-      fern(brush, x, gy(x, z), z, i, 0, 7, 4);
+      // Seen from the beach: the way back across the line.
+      const [, , ex, ez] = edge((i + h(1)) / 2);
+      mound(low, x, gy(x, z), z, i, [-ex, -ez]);
+      fern(brush, x, gy(x, z), z, i, 0, 7, 4, low);
       // And flowers by one in three.
       if (h(4) < 0.33) {
-        flowers(brush, x + 0.6, gy(x + 0.6, z), z + 0.4, 9000 + i);
+        flowers(brush, x + 0.6, gy(x + 0.6, z), z + 0.4, 9000 + i, low);
       }
     }
   }
@@ -201,16 +211,9 @@ export const parts = (def: WorldDef) => {
       continue;
     }
     // Banana leaves or a fern: no round bush (the user, 2026-11-27: they read as rocks).
-    fern(
-      brush,
-      x,
-      gy(x, z),
-      z,
-      500 + i,
-      h(5) < 0.6 ? 1 : 0,
-      h(5) < 0.6 ? 7 : 9,
-      h(5) < 0.6 ? 8 : 6,
-    );
+    const [, , ex, ez] = edge((i + h(1)) * 1.6);
+    mound(low, x, gy(x, z), z, 500 + i, [-ex, -ez], h(5) < 0.6 ? 1.25 : 1);
+    fern(brush, x, gy(x, z), z, 500 + i, h(5) < 0.6 ? 1 : 0, 6, h(5) < 0.6 ? 8 : 6, low);
   }
 
   // Ferns at the foot of the banks along the paths and round the glade, one every 0.7 m, and a
@@ -235,22 +238,24 @@ export const parts = (def: WorldDef) => {
         if (x < EDGE || cleared(x, z, 0.25)) {
           continue;
         }
-        fern(brush, x, gy(x, z), z, 20000 + n * 3000 + k, 0, 7, 4);
+        // Seen from the path it grows along.
+        mound(low, x, gy(x, z), z, 20000 + n * 3000 + k, [-ox, -oz]);
+        fern(brush, x, gy(x, z), z, 20000 + n * 3000 + k, 0, 7, 4, low);
         if (h(3) < 0.33) {
-          flowers(brush, x + 0.4 * ox, gy(x, z), z + 0.4 * oz, 30000 + n * 3000 + k);
+          flowers(brush, x + 0.4 * ox, gy(x, z), z + 0.4 * oz, 30000 + n * 3000 + k, low);
         }
       }
     }
   });
 
   const far: number[] = [];
-  canopy(far, brush, gy);
-  [brush, far].forEach(singe);
-  return { rocks, islets: shoal, trees: trees.done(), brush, canopy: far, snags };
+  canopy(far, brush, gy, low);
+  [brush, low, far].forEach(singe);
+  return { rocks, islets: shoal, trees: trees.done(), brush, low, canopy: far, snags };
 };
 
 /** Its vertices, in the renderer's format: the palms as drawn near (expand()). */
 export const jungle = (def: WorldDef): number[] => {
-  const { trees, ...rest } = parts(def);
-  return [...Object.values(rest), expand(trees)].flat();
+  const p = parts(def);
+  return [p.rocks, p.islets, p.brush, p.low, p.canopy, p.snags, expand(p.trees)].flat();
 };

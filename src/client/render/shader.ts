@@ -630,6 +630,7 @@ export const UNIFORMS = [
   'Fp',
   'Fc',
   'Gf',
+  'Gn',
 ];
 /** The vertex shader's uniforms (VERT): all the depth passes' program reads. */
 export const DEPTH_UNIFORMS = [

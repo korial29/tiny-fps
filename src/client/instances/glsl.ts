@@ -8,8 +8,8 @@
 /** The copies' attributes (Pa to Pd, types.ts INST) and what VERT hands FRAG for them. */
 export const INST_VERT_HEAD = `#ifdef INSTANCES
 layout(location=3)in vec4 Pa;layout(location=4)in vec4 Pb;layout(location=5)in vec4 Pc;layout(location=6)in vec4 Pd;uniform float T;
-// Pf: the share of the pixels kept (FRAG's dz()); Gf: where the frame's own vertices fade out, from and to (metres from E), 0 for none.
-out float Pf;uniform vec3 E;uniform vec2 Gf;
+// Pf: the share of the pixels kept (FRAG's dz()); Gf: where the frame's own vertices fade out, from and to (metres from E), 0 for none; Gn: where they fade in, the same.
+out float Pf;uniform vec3 E;uniform vec2 Gf,Gn;
 // Lb: a triangle's corner as barycentrics, which the map's code may set otherwise; Lp: a point in the copy's own frame.
 out vec3 Lb,Lp;
 #endif
@@ -29,9 +29,14 @@ Pf=Pd.x;gl_Position=m*vec4(P,1);return;}
 #endif
 `;
 
-/** The frame's own vertices faded out by distance (Gf). */
+/**
+ * The frame's own vertices faded out by distance (Gf), and in (Gn): what fades in keeps the pixels
+ * that what fades out over the same metres drops, so one takes the other's place with no gap.
+ * A vertex 4 m short of fading in is put out of the view: a triangle under 4 m long that has one
+ * such keeps no pixel anyway, and the GPU does not fill it only to drop every pixel of it.
+ */
 export const DIST_FADE_VERT = `#ifdef INSTANCES
-if(Gf.y>0.)Pf=clamp((Gf.y-length(P-E))/(Gf.y-Gf.x),0.,1.);
+if(Gf.y>0.){float fd=length(P-E);Pf=fd<Gn.y?2.+clamp((Gn.y-fd)/(Gn.y-Gn.x),0.,1.):clamp((Gf.y-fd)/(Gf.y-Gf.x),0.,1.);if(fd<Gn.x-4.)gl_Position=vec4(2,2,2,1);}
 #endif
 `;
 

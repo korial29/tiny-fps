@@ -6,7 +6,7 @@ import { lagoon } from '../shore';
 import { plumes } from '../smoke';
 import type { Buffers } from './buffers';
 import type { Programs } from './programs';
-import { GRASS_REACH, GRASS_TILE, GROVE_FAR, GROVE_NEAR } from './scene';
+import { GRASS_FAR, GRASS_REACH, GRASS_TILE, GROVE_FAR, GROVE_NEAR } from './scene';
 import type { Decor } from './scene';
 
 /** What the level draws: its vertices cut into the runs each pass draws, and the draws that go with them. */
@@ -61,12 +61,16 @@ export const createGround = (
   const draws = new Int32Array(runs.n * 2);
   const panes = cells(ground.slice(after * STRIDE, (after + glassN) * STRIDE), glassN, 1e9);
   /** The undergrowth's tiles, and the draws of the last pass. */
+  const lowN = seaN && (d.grassFar ?? 0);
   const tufts = cells(
-    ground.slice(opaque * STRIDE, (opaque + grassN) * STRIDE),
-    grassN,
+    ground.slice((opaque + lowN) * STRIDE, (opaque + grassN) * STRIDE),
+    grassN - lowN,
     GRASS_TILE,
   );
   const tuftDraws = new Int32Array(tufts.n * 2);
+  /** The plants' far shapes, the undergrowth's first vertices (Decor.grassFar): tiles of their own. */
+  const lows = cells(ground.slice(opaque * STRIDE, (opaque + lowN) * STRIDE), lowN, GRASS_TILE);
+  const lowDraws = new Int32Array(lows.n * 2);
   const trees = seaN && d.instances ? instanceDraw(gl, d.instances) : undefined;
   const palms = (m: Float32Array, at: ArrayLike<number>, shadow = false) => {
     if (!trees) {
@@ -84,15 +88,26 @@ export const createGround = (
   };
   const grass = (m: Float32Array, at: ArrayLike<number>) => {
     const n = seen(tufts, m, tuftDraws, GAP, at, GRASS_REACH);
+    const far = lowN ? seen(lows, m, lowDraws, GAP, at, GRASS_FAR) : 0;
     // With the palms by instance, the undergrowth thins out by the pixel over its last 7 m (VERT's Gf).
     if (P.faded) {
       P.use(P.faded);
       P.uni('uniform2f', 'Gf', GRASS_REACH - 7, GRASS_REACH);
     }
+    // The fine plants first, nearest the eye.
     for (let i = 0; i < n; i++) {
-      gl.drawArrays(gl.TRIANGLES, opaque + tuftDraws[i * 2], tuftDraws[i * 2 + 1]);
+      gl.drawArrays(gl.TRIANGLES, opaque + lowN + tuftDraws[i * 2], tuftDraws[i * 2 + 1]);
+    }
+    if (P.faded && far) {
+      // They come in as the fine ones thin out, pixel for pixel, and go at GRASS_FAR.
+      P.uni('uniform2f', 'Gf', GRASS_FAR - 12, GRASS_FAR);
+      P.uni('uniform2f', 'Gn', GRASS_REACH - 7, GRASS_REACH);
+    }
+    for (let i = 0; i < far; i++) {
+      gl.drawArrays(gl.TRIANGLES, opaque + lowDraws[i * 2], lowDraws[i * 2 + 1]);
     }
     if (P.faded) {
+      P.uni('uniform2f', 'Gn', 0, 0);
       P.uni('uniform2f', 'Gf', 0, 0);
       P.use(P.land);
     }

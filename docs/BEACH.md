@@ -455,10 +455,38 @@ sand at the end of a narrow ramp, and the first break was 3.56 m long, longer th
   broadleaf, no round bush.
 - **No texture on the leaves** (the user, after a frame-rate drop): they are plain paint; their
   layers (`LEAF`, `BARK`) tell the shader to take one tap of the sun's shadow map on them, not
-  four, and not to compute the sky they mirror. A palm's **bark** has fibres within 12 m: a 2D
-  noise stretched up the trunk in the palm's own frame and fine streaks bent by it
-  (`palms/glsl.ts` `BARK_PIXEL`, 2026-11-27). A **fern's leaflet** is still one triangle; within
+  four, and not to compute the sky they mirror. A palm's **bark** (`palms/glsl.ts` `BARK_PIXEL`)
+  is ringed every 22 cm by the scars of its fallen fronds, with fibres over them: a 2D noise
+  stretched up the trunk in the palm's own frame and fine streaks bent by it. Each fades out as it
+  gets finer than a pixel (`pw`), not at a set distance (the user, 2026-11-30: the bark seen from
+  further): the rings show at 30 m and more, the noise to some 20 m, the streaks close up. A **fern's leaflet** is still one triangle; within
   12 m the shader keeps only a blade in it, rounded and pointed (`FERN_BLADE`).
+
+- **Its own shade, painted** (the user, 2026-11-30): past some 30 m the sun's shadow map has let
+  go of the palms, and the sun stands over the sea, so their shadows fall behind them into the
+  forest: a shadow painted on the sand was right and showed only from above (tried, taken out).
+  What reads from the beach is the plants' own shade, in their vertices' paint, at no cost a
+  frame: a trunk darker at its foot and under its crown (the far palm's trunk has three rings for
+  it, not two), fronds darker toward the crown's heart, a fern darker toward its own
+  (`jungle/models.ts`).
+- **Ferns to the chest** (the user, 2026-11-30: more cover, taller): steeper, longer fronds (2.5
+  to 3.6 m) and leaflets three times as broad, no vertex more. The flowers are held over them,
+  1.55 to 1.9 m up. Those before the line stand where runners walk: they hide a crouching one.
+- **The undergrowth past 20 m** (`Decor.grassFar`): each fern's far shape (`tuft()`: two
+  triangles a frond, 18 to 30 vertices a fern) and a red spot for one clump of flowers in two (two
+  upright triangles: a level bloom is seen edge on from the beach), in tiles of their own, drawn
+  to `GRASS_FAR` (60 m). They fade in over the metres the fine ones thin out (`Gn`, the same
+  dither's other pixels) and out over their last 12 m; a vertex 4 m short of fading in is put
+  out of the view, so the GPU fills none of them near the eye.
+- **A block of leaves under a fern on the sand, far off only** (`jungle/mound.ts`, the user,
+  2026-11-30, after the bushes of Red Dead Redemption 2: a worked block with twigs out of it): to
+  the knee, faceted, a leaf out of its corners, among the far shapes. Far off it hides the sand
+  with one layer of pixels and reads as a mass of leaves; near the eye it showed as a block
+  whatever dressed it (tried: a low bed, leaves all round), and saved no time that could be
+  measured, so the fronds alone are the cover there. Its sides and leaves are built only where a
+  runner sees them: toward the beach, or toward the path it grows along. Its layer is `MASS`,
+  leaves to the light but not cut to a blade. An idea kept for later: a speckle by the pixel on
+  its facets.
 
 ### What it costs, and how it is drawn
 
@@ -494,6 +522,15 @@ vertices, the snags 15,270 with the denser rows, the decor built some 60 ms soon
 against 474 in headless Chrome). Wreck 238,158
 (debris 37,710, camps 12,684 with the sand banks); smoke 22,410. The user's Mac after it: 57 fps,
 95th centile 17.7 ms (master 17.6 ms).
+
+With the painted shade, the bark's rings, the taller ferns and the undergrowth's far shapes
+(2026-11-30): the palms' variants 13,548 vertices (13,188), the fine undergrowth 927,075
+(934,731), its far shapes and blocks 201,360 more, drawn by tile from 13 to 60 m. A frame at
+1920 × 1080 in headless Chrome on a desktop GPU (no runner, the GPU waited for each frame, two
+alternated runs, the dev server restarted at each): trunks close up 1.72 ms (1.58 to 1.60
+before), ferns close up 1.57 (1.37 to 1.39), the forest's edge at 20 to 30 m 1.51 (1.31 to
+1.34), the beach with the forest past 40 m 1.35 (1.32 to 1.34). Ending the fine ferns at 14 m
+saved nothing that could be measured. Not yet timed on the user's Mac.
 
 ## The volcano (the user, 2026-11-27)
 

@@ -252,9 +252,9 @@ describe('gait: the stride', () => {
 
   it('holds hip and ankle angles in the ranges of real strides', () => {
     for (const [v, hip, ankle] of [
-      [1.4, [25, 45], [-35, -15]],
-      [5, [50, 75], [-50, -25]],
-      [9, [55, 85], [-60, -30]],
+      [1.4, [25, 45], [-60, -15]],
+      [5, [50, 75], [-85, -25]],
+      [9, [55, 85], [-90, -30]],
     ] as const) {
       const frames = stride(jog(v, 5).frames);
       // Hip flexion: the thigh's angle forward of the vertical.
@@ -1745,6 +1745,11 @@ describe('gait: turns and changes of direction (the user, 2026-11-19: natural an
     expect(behind).toBeGreaterThan(0.25);
     expect(behind).toBeLessThan(0.95);
     expect(Math.abs(turnOf(yawOf(fs[30].rot[J.CHEST]), looks[30]))).toBeLessThan(0.15);
+    // A foot that steps round never dips below the floor, whatever the ankle does.
+    const low = Math.min(
+      ...fs.flatMap(f => (['L', 'R'] as const).flatMap(s => sole(f, s).map(q => q[1]))),
+    );
+    expect(low).toBeGreaterThan(-0.005);
     // A foot on the floor stays where it is: it does not spin with the body.
     expect(drift(fs, 'L')).toBeLessThan(0.02);
     expect(drift(fs, 'R')).toBeLessThan(0.02);

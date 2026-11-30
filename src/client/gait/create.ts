@@ -58,6 +58,8 @@ import {
   DIP,
   FISTS,
   GIVE,
+  CLEAR,
+  FLEX,
   HIP,
   HY,
   KA,
@@ -842,7 +844,17 @@ export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0): Gait => {
       const j = n ? J.THIGH_R : J.THIGH_L;
       rot[j] = mul(inv(pw), a);
       rot[j + 1] = mul(inv(a), b);
-      rot[j + 2] = mul(inv(b), mul(axis(Y, fy), axis(X, f.th)));
+      // In the air the foot's pitch is against the world, whatever the shin does: with the knee
+      // folded and the shin thrown back it came up flat against the shin (the user, 2026-11-30:
+      // an unnatural angle). An ankle bends no further than FLEX toward the shin: past it the foot
+      // goes with the shin. Not a planted foot, which the floor holds.
+      const shin = turn(b, REST[j + 2]);
+      const back = Math.atan2(shin[0] * Math.sin(fy) + shin[2] * Math.cos(fy), -shin[1]);
+      // Not near the floor either, where the toes it turns down would go through it (a step
+      // taken standing): the limit comes in over the first CLEAR metres the ankle rises.
+      const up = ease((f.y - f.tg - SOLE) / CLEAR);
+      const th = f.on ? f.th : f.th + (Math.min(f.th, FLEX - back) - f.th) * (1 - f.tw) * up;
+      rot[j + 2] = mul(inv(b), mul(axis(Y, fy), axis(X, th)));
       rot[j + 3] = axis(X, f.th < 0 ? -f.th * f.tw : 0);
     });
 

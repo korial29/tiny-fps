@@ -26,8 +26,8 @@ export const GAITS = {
   d0: [0.002, 0.01, 0.01],
   d1: [0.008, 0.075, 0.05],
   /** Ankle at touchdown (toes up positive) and at toe-off. */
-  td: [0.12, 0.1, -0.12],
-  to: [-0.45, -0.6, -0.8],
+  td: [0.35, 0.18, -0.12],
+  to: [-0.75, -0.85, -0.95],
   /** Pelvis turn, obliquity (the swing side drops), mean tilt and the twice-a-stride tilt. */
   pr: [0.07, 0.1, 0.14],
   po: [0.07, 0.08, 0.07],

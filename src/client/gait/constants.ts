@@ -4,6 +4,10 @@ export const [LEAN, BANK, YAW, DIP, LOW, VX, VZ, HY, UP, KA, KR, W] = [
 ];
 /** Metres a respawn moves a player in a frame, at the least. */
 export const TELEPORT = 5;
+/** How far an ankle bends the foot up toward the shin, from square to it (radians). */
+export const FLEX = 0.1;
+/** How far off the floor the ankle is when that limit is whole (metres): none of it at the floor. */
+export const CLEAR = 0.1;
 /** Half of a hip joint's distance from the middle: the feet stand under the hips on the move. */
 export const HIP = 0.1;
 /**

@@ -36,27 +36,27 @@ Numbers live in `src/shared/seraph/frame.ts` and `constants.ts`; this section sa
 Each is written for red (spawn to centre line, centre line to flag) and mirrored, as Highline's.
 They cross the centre line at different heights so they are seen from one another.
 
-| Route | Where | Height at the line | Character |
-| --- | --- | --- | --- |
-| Halo | over the wing's feathers and the back | 22 | fastest, combos required |
-| Ribs | the wing's bone, the shoulder, through the ribcage | 12 | wall-runs in series |
-| Chains | under the wing, link to link, the sword's guard | -4 | drops, slides, fires, the void close |
+| Route  | Where                                              | Height at the line | Character                            |
+| ------ | -------------------------------------------------- | ------------------ | ------------------------------------ |
+| Halo   | over the wing's feathers and the back              | 22                 | fastest, combos required             |
+| Ribs   | the wing's bone, the shoulder, through the ribcage | 12                 | wall-runs in series                  |
+| Chains | under the wing, link to link, the sword's guard    | -4                 | drops, slides, fires, the void close |
 
 ## Passages
 
 Sizes are targets from `REACH`; each is fixed only once its leg is flown with the real physics.
 
-| # | Name | Route | Geometry | Techniques |
-| --- | --- | --- | --- | --- |
-| 1 | Feather steps | all, out of camp | gaps of 4 m between feather tips | sprint, jump |
-| 2 | The Pinion | Halo | a 17 m gap along one feather's flank | sprint, wall-run, dash |
-| 3 | The Quill | Halo | two parallel faces 3.5 m apart, 8 m of climb, a ledge on top | wall-kicks in zigzag, ledge grab |
-| 4 | The Collarbone | Ribs | a 1.2 m slot, then a 6 m gap | sprint, slide, slide-jump, double jump |
-| 5 | The rib arcade | Ribs | ribs across the spine, 6 m apart, over the void | alternate wall-runs, a kick from rib to rib |
-| 6 | The chains | Chains | links stepping down 2 m at a time, a facing chain | drops, hangs, vault |
-| 7 | The heart | Chains to Ribs | the basin of ichor, an arch under the surface, a rim 1.2 m over it | swim, dive, climb out |
-| 8 | The Halo | above the head | the broken ring at y 31, reached from the skull | wall-run, kick, double jump, air dash, ledge grab |
-| 9 | The Sword | Chains | an 11 m gap to the guard, level with the void | dash, ledge grab and pull-up |
+| #   | Name           | Route            | Geometry                                                           | Techniques                                        |
+| --- | -------------- | ---------------- | ------------------------------------------------------------------ | ------------------------------------------------- |
+| 1   | Feather steps  | all, out of camp | gaps of 4 m between feather tips                                   | sprint, jump                                      |
+| 2   | The Pinion     | Halo             | a 17 m gap along one feather's flank                               | sprint, wall-run, dash                            |
+| 3   | The Quill      | Halo             | two parallel faces 3.5 m apart, 8 m of climb, a ledge on top       | wall-kicks in zigzag, ledge grab                  |
+| 4   | The Collarbone | Ribs             | a 1.2 m slot, then a 6 m gap                                       | sprint, slide, slide-jump, double jump            |
+| 5   | The rib arcade | Ribs             | ribs across the spine, 6 m apart, over the void                    | alternate wall-runs, a kick from rib to rib       |
+| 6   | The chains     | Chains           | links stepping down 2 m at a time, a facing chain                  | drops, hangs, vault                               |
+| 7   | The heart      | Chains to Ribs   | the basin of ichor, an arch under the surface, a rim 1.2 m over it | swim, dive, climb out                             |
+| 8   | The Halo       | above the head   | the broken ring at y 31, reached from the skull                    | wall-run, kick, double jump, air dash, ledge grab |
+| 9   | The Sword      | Chains           | an 11 m gap to the guard, level with the void                      | dash, ledge grab and pull-up                      |
 
 The Halo carries the map's double damage (`furies`); the super armour (`plates`) sits on the
 sword's guard. Routes are sized for the Marine; the Ninja (three dashes) and the Xenomorph (cling)

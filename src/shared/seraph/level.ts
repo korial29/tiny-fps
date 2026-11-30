@@ -99,13 +99,14 @@ export const SERAPH: WorldDef = {
   fires: both(EMBERS.map(([x, z]): Vec3 => [x, DEEP, z])).map(
     ([x, y, z]): [number, number, number, number, number] => [x, y, z, EMBERS[0][2], 2.2],
   ),
-  // Gold from straight overhead, a little toward the head; a pale gold zenith over a deep red
-  // horizon, and a thin red haze.
-  sun: { dir: [0.24, 0.94, 0.24], color: [2.4, 2.05, 1.3] },
+  // Gold from straight overhead, a little toward the head, dim enough that a white feather keeps
+  // its shading; Heaven's pale gold at the zenith over the horizon's amber (the bruise above it and
+  // the pit below are the shader's, seraph-sky/glsl.ts), and a smoke-red haze.
+  sun: { dir: [0.24, 0.94, 0.24], color: [1.25, 1.08, 0.74] },
   sky: [
-    [0.95, 0.82, 0.5],
-    [0.45, 0.06, 0.04],
+    [0.95, 0.78, 0.52],
+    [0.82, 0.43, 0.16],
   ],
-  fog: [0.5, 0.12, 0.08, 0.001],
+  fog: [0.3, 0.07, 0.05, 0.002],
   scenery: 'seraph',
 };

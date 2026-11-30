@@ -879,8 +879,8 @@ describe('Landfall\u2019s ambience', () => {
     return out;
   };
 
-  it('is Landfall\u2019s alone: the surf, the wind, the insects and the fire', () => {
-    expect(Object.keys(AIRS)).toEqual(['landfall']);
+  it('is Landfall\u2019s own: the surf, the wind, the insects and the fire', () => {
+    expect(Object.keys(AIRS)).toEqual(['landfall', 'seraphfall']);
     expect(air.beds).toEqual([surf, breeze, chirr, blaze]);
   });
 

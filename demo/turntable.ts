@@ -15,6 +15,8 @@
 //   color=#e23b3b                         his team colour
 //   set=wield:1,railed:1,ammo:10          PlayerState fields to override (numbers, 0/1 as booleans)
 //   t=0.5                                 seconds he is animated before the pictures (fake clock)
+//   move=1                                he moves at his speed (set=vz:-7,ground:1) instead of
+//                                         running on the spot, the camera alongside
 import { createRenderer } from '../src/client/render';
 import { createRunner, soldier, warmHunter } from '../src/client/soldier';
 import { Verts } from '../src/client/verts';
@@ -49,6 +51,7 @@ const eyeUp = +(q.get('eye') ?? (tall ? 1.2 : 1.0));
 const at = +(q.get('at') ?? (tall ? 1.2 : 1.0));
 const zoom = +(q.get('zoom') ?? (tall ? 0.8 : 1));
 const size = +(q.get('size') ?? 320);
+const moving = q.get('move') === '1';
 const views = (q.get('views') ?? '0,45,90,135,180,270').split(',').map(Number);
 // Each level at a distance inside its band (render.ts: close under 4 m, near under 10, far past),
 // the field of view narrowed with it so he fills the picture alike.
@@ -113,18 +116,22 @@ out.append(head);
 
 const shoot = (away: number, fov: number, deg: number) => {
   const a = me.yaw + (deg * Math.PI) / 180;
-  const eye: [number, number, number] = [
-    me.x - Math.sin(a) * away,
-    me.y + eyeUp,
-    me.z - Math.cos(a) * away,
-  ];
-  const look = Math.atan2(-(me.x - eye[0]), -(me.z - eye[2]));
+  const eye: [number, number, number] = [0, 0, 0];
+  const look = a + Math.PI;
   // The camera at `eye` metres looks up or down to `at` metres over his feet.
   const pitch = Math.atan2(at - eyeUp, away);
   const lens = { fov: fov / zoom - 70, roll: 0, lines: 0 };
   // The same frame several times so the renderer's own easing (shadows, exposure) settles.
   for (let i = 0; i < settle; i++) {
     now += 1000 * dt;
+    if (moving) {
+      // He runs on at his speed, the camera alongside.
+      me.x += me.vx * dt;
+      me.z += me.vz * dt;
+    }
+    eye[0] = me.x - Math.sin(a) * away;
+    eye[1] = me.y + eyeUp;
+    eye[2] = me.z - Math.cos(a) * away;
     rd.frame(
       eye,
       look,

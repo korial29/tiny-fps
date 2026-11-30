@@ -101,6 +101,8 @@ export interface BodyState {
   discThrow: number;
   discBack: number;
   discOut: boolean;
+  /** Seconds since the disc came to his hand: its blades unfold over them (discOpen()). */
+  discHeld: number;
   /** Whether the disc is drawn in his hand: not out, or still in it before the release of a throw. */
   discIn(): boolean;
   /** How far the Hunter's own shoulder cannon is folded out: 0 stowed, 1 out (unfold()). */
@@ -172,6 +174,7 @@ export const createState = (world?: World): BodyState => {
     discThrow: Infinity,
     discBack: Infinity,
     discOut: false,
+    discHeld: 0,
     discIn: () => !st.discOut || st.discThrow < THROW.release,
     cannon: 0,
     railed: false,

@@ -8,7 +8,7 @@ import { flesh } from '../flesh';
 import { handOf } from '../gun';
 import { STYLE, styleOf } from '../hair';
 
-import { CANNON_MUZZLE, blendHunter, hunterPose, stripSwing } from '../hunter';
+import { CANNON_MUZZLE, DISC_DRAW, blendHunter, hunterPose, stripSwing } from '../hunter';
 import { PARRY_IN, cutting } from '../katana';
 import { piece } from '../limbs';
 import { CLOTH, dress } from '../mask';
@@ -305,7 +305,8 @@ export const soldier = (
         // is not on him at all (the user, 2026-11-26): the harpoon, the disc, the shoulder cannon.
         if (
           (piece.harpoon && (p.ammo < 0 || (handOf(p) === 0 && !p.sided))) ||
-          (piece.disc && ((p.rifle ?? -1) < 0 || p.rifled || !!p.clip)) ||
+          (piece.disc &&
+            ((p.rifle ?? -1) < 0 || (p.rifled && r.disc >= DISC_DRAW.grab) || !!p.clip)) ||
           (piece.cannon && (p.rail ?? -1) < 0)
         ) {
           continue;

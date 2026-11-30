@@ -8,8 +8,8 @@ import { inv, reach } from '../body';
 import { dashing, felled } from '../expression';
 import { EXECUTE, FEAST, PUMMEL, eating, mounted, pummeling } from '../feast';
 import { bare, blowOf, blowing, frame, thrown } from '../gait';
-import { focus, holdOf, tiltOf } from '../gun';
-import { handsFree, unfold } from '../hunter';
+import { focus, handOf, holdOf, tiltOf } from '../gun';
+import { DISC_DRAW, handsFree, unfold } from '../hunter';
 import { progress } from '../katana';
 import { ground, track } from '../limbs';
 import type { Vec3 } from '../mesh';
@@ -68,6 +68,13 @@ export const animate = (
       r.prog = progress(r.prog, p, dt);
       r.parry += dt;
       r.cannon = unfold(r.cannon, !!shown.railed && !p.down, dt);
+      const taken = r.disc;
+      r.disc = handOf(p) === 3 ? r.disc + dt : 0;
+      // The Hunter's hand hangs by the disc on his belt: once it has it (DISC_DRAW.grab) the arm
+      // comes up as for a shot, and the blades unfold up there.
+      if (look?.role === ROLE.HUNTER && taken < DISC_DRAW.grab && r.disc >= DISC_DRAW.grab) {
+        r.since = dt;
+      }
       // Put down by the bolt: a burst of sparks, then more as he comes apart.
       const k = fried(p);
       if (k > 0 && k < 1) {

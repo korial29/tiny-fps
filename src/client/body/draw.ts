@@ -38,6 +38,8 @@ import {
   DISC_HOLD,
   DISC_HOOK,
   DISC_SPREAD,
+  DISC_DRAW,
+  discOpen,
   drawDisc,
   drawHarpoon,
   harpoonFeed,
@@ -124,7 +126,10 @@ export const drawOf =
         for (const part of hunterView(st.build)) {
           // The hip's disc is in his hand while it is the weapon, and not on him until he finds
           // it on a rack (the user, 2026-11-26).
-          const noDisc = !!st.me?.rifled || (!!st.me && (st.me.rifle ?? -1) < 0);
+          // Chosen, it stays on the belt until the hand has it (DISC_DRAW.grab).
+          const noDisc =
+            (!!st.me?.rifled && st.discHeld >= DISC_DRAW.grab) ||
+            (!!st.me && (st.me.rifle ?? -1) < 0);
           if (!(noDisc && part.key.endsWith('Flying disc'))) {
             drawHunterPart(out, part, s, pieces);
           }
@@ -237,8 +242,8 @@ export const drawOf =
             pieces,
             (HARPOON_GONE * st.harpoonShot) / HARPOON_OUT,
           );
-        } else if (st.hunter && kind === 3 && !st.discIn()) {
-          // Thrown: the hand is empty until it comes back.
+        } else if (st.hunter && kind === 3 && (!st.discIn() || st.discHeld < DISC_DRAW.grab)) {
+          // Thrown: the hand is empty until it comes back. So it is on its way to the belt.
         } else if (st.hunter && kind === 3) {
           // The armour's disc held by its hub (the user, 2026-11-23): the palm on the hub, the
           // fingers over its face between the blades; its face along the back of the hand
@@ -248,7 +253,7 @@ export const drawOf =
           const at = gunGrip(s.pos[J.HAND_R], q).map(
             (c, i) => c + fwd[i] * DISC_HOLD[0] - ax[i] * DISC_HOLD[1],
           ) as Vec3;
-          drawDisc(out, at, fwd, up, ax);
+          drawDisc(out, at, fwd, up, ax, 1, discOpen(st.discHeld));
         } else if (!(st.hunter && rail)) {
           held(
             out,

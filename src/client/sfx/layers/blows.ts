@@ -1,6 +1,6 @@
 import type { Voice } from '../synth';
 
-/** LAYERS from WADE on: the water, the melee blows, the power-ups and the cannon's shock. */
+/** LAYERS from WADE on: the water, the melee blows, the power-ups, the cannon's shock and the disc's blades. */
 export const BLOWS: Voice[][] = [
   // HUNTER_GROWL: a deep roar rolling under a rasp: two saws an octave and a fifth apart sliding
   // down with a wide vibrato, a breath of low noise, and a guttural tail.
@@ -88,5 +88,38 @@ export const BLOWS: Voice[][] = [
     [2, 50, -1, 0.001, 0.05, 0.6, 0, 1, 0, 1, 1, 0.005],
     [3, 6000, 0, 0.01, 0.2, 0.25, 0.5, 0.4, 0, 1, 0.15, 0.02],
     [3, 500, -0.5, 0.01, 0.1, 0.8, 0, 0.06, 0, 1, 0.55, 0.03],
+  ],
+  // HUNTER_DISC_OPEN, timed on the disc taken off the belt and unfolding (the user, 2026-11-30).
+  // As the hand has it (DISC_DRAW.grab, 0.12 s): the clip let go, a dry snap over a dull knock
+  // and a rub of leather. Once the arm is up (DISC_OPEN: from 0.4 s, over 0.24 s): the catch, a
+  // bright hiss of steel rising as the blades slice out with a whine under it and a ratchet's
+  // tooth for each of the six, then the lock: a hard clack over a low thunk of the hub, and three
+  // inharmonic partials ringing off the blades.
+  [
+    [0, 1500, -1.5, 0.001, 0, 0.016, 0, 0.35, 0, 1, 0.32, 0.12],
+    [2, 170, -1.5, 0.001, 0.008, 0.07, 0, 1, 0, 1, 0.45, 0.12],
+    [3, 1400, -1, 0.004, 0.03, 0.06, 0, 0.15, 0, 1, 0.3, 0.125],
+    [0, 2400, 0, 0.001, 0, 0.012, 0, 0.4, 0, 1, 0.22, 0.385],
+    [3, 7000, 2, 0.004, 0.19, 0.06, 0, 0.6, 0, 1, 0.5, 0.4],
+    [1, 1800, 2.6, 0.004, 0.2, 0.03, 0.05, 0.3, 0, 1, 0.16, 0.4],
+    ...[0.42, 0.455, 0.49, 0.525, 0.56, 0.595].map((late, i): Voice => [
+      0,
+      2000 + 180 * i,
+      0,
+      0.001,
+      0,
+      0.01,
+      0,
+      0.4,
+      0,
+      1,
+      0.2,
+      late,
+    ]),
+    [0, 3100, -2, 0.001, 0, 0.018, 0, 0.55, 0, 1, 0.5, 0.635],
+    [2, 140, -2, 0.001, 0.01, 0.1, 0, 1, 0, 1, 0.55, 0.635],
+    [2, 4300, -0.1, 0.001, 0, 0.32, 0.01, 1, 0, 1, 0.24, 0.635],
+    [2, 6450, -0.1, 0.001, 0, 0.24, 0.01, 1, 0, 1, 0.14, 0.635],
+    [2, 8900, -0.1, 0.001, 0, 0.16, 0.01, 1, 0, 1, 0.07, 0.635],
   ],
 ];

@@ -142,6 +142,13 @@ user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026
   (`DISC_HOLD`, `DISC_CURL`, `DISC_RAISE`, `DISC_TILT`). The disc in hand and in flight is
   `DISC_SCALE` (1.5) times the hip's; it touches the map at `DISK_R` and a body at `DISK_REACH` (0.5 m, the user, 2026-11-25); in flight it is the same mesh, spinning
   nearly flat, with a blue trail (`Tracer.solids()` and `draw()`, `src/client/beams/tracer.ts`).
+  Chosen, it is taken off the belt (the user, 2026-11-30): the hand goes down to the hip, has the
+  disc at `DISC_DRAW.grab` (0.12 s, the hip's stays on him until then) and is up at `DISC_DRAW.up`
+  (0.4 s); only then the six blades unfold, over `DISC_OPEN.over` (0.24 s), a little past their
+  stops (`discReach()`, `discOpen()`, `discFold()`: each tip slides out along the blade's own
+  curve, `DISC_BLADE`). `SOUND.HUNTER_DISC_OPEN` is timed on it: the clip, a hiss of steel with a
+  ratchet's tooth for each blade, then the lock and its ring. The others see and hear it too
+  (`Runner.disc`). Nothing unfolds or sounds while the disc is thrown (`clip`).
 - **Blades' shape.** After a model (the user, 2026-11-24): a long straight shank, a flare with a
   round notch behind it, two barbs swept back and a long point, in pale blue steel, splayed a
   little toward their points (`WRIST_SPLAY`) and straight. Their housing is

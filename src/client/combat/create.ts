@@ -482,6 +482,7 @@ export const createCombat = (
           ammo: p.ammo,
           reload: p.reload,
           rifled: p.rifled,
+          clip: p.clip,
           hits: p.hits,
         });
         // A runner drained by the rail gun's bolt, or shocked by the katana, crackles.

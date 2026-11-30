@@ -5,7 +5,7 @@ import { ease, TAP, pointed, span, swapOf } from '../gun';
 import { deflect, locked, poised } from '../katana';
 import { add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { DISC_RAISE, DISC_TILT } from '../hunter';
+import { DISC_HIP, DISC_RAISE, DISC_TILT, discReach } from '../hunter';
 import { THROW, clamp, throwOf } from './constants';
 import { idle } from './idle';
 import type { BodyState } from './state';
@@ -95,7 +95,13 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     // The disc as in the user's picture (2026-11-23): the back of the hand to the eye, the
     // fingers up and leaning ahead by DISC_TILT, the palm flat on the hub of the disc standing
     // behind it, the fingers over its face between the blades.
-    const hold = pointed(at, add(at, [0, 1, DISC_TILT]), [0, 0, -1], [-1, 0, 0]);
+    // Taken at his hip first (DISC_DRAW): the hand goes down to the belt, the fingers tipped
+    // ahead, and comes up with the disc.
+    const reach = discReach(st.discHeld);
+    at[0] += DISC_HIP[0] * reach;
+    at[1] += DISC_HIP[1] * reach;
+    at[2] += DISC_HIP[2] * reach;
+    const hold = pointed(at, add(at, [0, 1 - 1.4 * reach, DISC_TILT]), [0, 0, -1], [-1, 0, 0]);
     // Empty, the hand sinks a little; the disc caught back knocks it back and down.
     const empty = st.discIn() ? 0 : 1;
     const caught = Math.max(0, 1 - st.discBack / 0.25) ** 2;

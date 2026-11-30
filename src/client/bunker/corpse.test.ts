@@ -21,17 +21,27 @@ describe('the dead man at the console', () => {
     expect(o.every(Number.isFinite)).toBe(true);
   });
 
-  it('keeps his back in front of the chair back', () => {
-    const [x, z] = [BUNKER.ROOM[1] + SEAT[0], ZED / 2 + SEAT[1]];
-    const floor = BUNKER.LOW + SEAT[2];
-    let rear = Infinity;
-    for (let i = 0; i < o.length; i += STRIDE) {
-      if (o[i + 1] > floor && o[i + 1] < floor + 1.07 && Math.abs(o[i + 2] - z) < 0.26) {
-        rear = Math.min(rear, o[i]);
-      }
-    }
-    // The hair threads down his back may brush the cushion by a few centimetres.
-    expect(rear).toBeGreaterThanOrEqual(x - 0.22 - 0.03);
+  it('lies on his back on the floor beside his chair, west of it, inside the room (the user, 2026-11-30)', () => {
+    const { ROOM, LOW } = BUNKER;
+    const x = ROOM[1] + SEAT[0];
+    const [lo, hi] = [Math.min, Math.max].map(f =>
+      [0, 1, 2].map(k => {
+        let v = f === Math.min ? Infinity : -Infinity;
+        for (let i = k; i < o.length; i += STRIDE) {
+          v = f(v, o[i]);
+        }
+        return v;
+      }),
+    );
+    // On the floor, not in it, and no higher than a lying man.
+    expect(lo[1]).toBeGreaterThan(LOW);
+    expect(lo[1]).toBeLessThan(LOW + 0.01);
+    expect(hi[1]).toBeLessThan(LOW + 0.6);
+    // Laid out along x: a man's length, his feet short of the chair's casters.
+    expect(hi[0] - lo[0]).toBeGreaterThan(1.5);
+    expect(hi[0]).toBeLessThan(x - 0.3);
+    expect(lo[0]).toBeGreaterThan(ROOM[0]);
+    expect(Math.max(Math.abs(lo[2] - ZED / 2), Math.abs(hi[2] - ZED / 2))).toBeLessThan(ROOM[2]);
   });
 });
 

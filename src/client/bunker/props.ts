@@ -460,17 +460,28 @@ const computer = (o: Out) => {
   // A swivel chair at the console, out from its desk.
   const cx = r1 - 3.0;
   const cz = MID + 1.4;
-  bar(o, [cx, y, cz], [cx, y + 0.45, cz], 0.03, STEEL);
-  for (const [dx, dz] of [
-    [0.25, 0],
-    [-0.25, 0],
-    [0, 0.25],
-    [0, -0.25],
-  ]) {
-    sl(
+  // Its column from the floor to the seat (the user, 2026-11-30): a hub on the floor, the gas
+  // spring's dark sleeve and its steel rod, on a star of five legs, each on a caster.
+  bar(o, [cx, y + 0.06, cz], [cx, y + 0.13, cz], 0.05, DARK);
+  bar(o, [cx, y + 0.13, cz], [cx, y + 0.33, cz], 0.032, DARK);
+  bar(o, [cx, y + 0.33, cz], [cx, y + 0.46, cz], 0.02, STEEL);
+  for (let k = 0; k < 5; k++) {
+    const a = 0.3 + (2 * Math.PI * k) / 5;
+    const [ux, uz] = [Math.cos(a), Math.sin(a)];
+    bar(
       o,
-      [cx + Math.min(dx, 0) - 0.02, y, cz + Math.min(dz, 0) - 0.02],
-      [cx + Math.max(dx, 0) + 0.02, y + 0.05, cz + Math.max(dz, 0) + 0.02],
+      [cx + 0.04 * ux, y + 0.1, cz + 0.04 * uz],
+      [cx + 0.3 * ux, y + 0.07, cz + 0.3 * uz],
+      0.018,
+      DARK,
+    );
+    const [wx, wz] = [cx + 0.29 * ux, cz + 0.29 * uz];
+    bar(o, [wx, y + 0.07, wz], [wx, y + 0.045, wz], 0.008, STEEL);
+    bar(
+      o,
+      [wx - 0.02 * uz, y + 0.025, wz + 0.02 * ux],
+      [wx + 0.02 * uz, y + 0.025, wz - 0.02 * ux],
+      0.025,
       DARK,
     );
   }

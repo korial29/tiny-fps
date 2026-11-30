@@ -601,8 +601,12 @@ design in the spirit of a TV mystery bunker; the logo on its screen is our own e
   steps in flat colour (`shaft.ts`: Landfall's shader turned the sunlit textured brushes red), the
   rooms' paint, tubes, bunks, lockers, racks and crates (`rooms.ts`), the desk, CRT, keyboard and
   tape cabinets (`terminal.ts`), the 64 by 56 dot screen (`screen.ts`, `font.ts`), lamps
-  (`lamps.ts`). A dead man slumped in the swivel chair by the console (`corpse.ts`, the user,
-  2026-11-30): the marine's body without its armour, pale skin, thin, sparse grey-white hair of mid length, no beard, a white jumpsuit, the DARMA PROJECT emblem printed on
+  (`lamps.ts`). A dead man on his back on the floor by the swivel chair, his feet 0.4 m west of it,
+  clear of the console (`corpse.ts`, the user, 2026-11-30: sat in it at first; posed upright, then
+  laid down a quarter turn). The chair on a column, a gas spring's sleeve and rod, over a star of
+  five legs on casters (`props.ts`): its column was there but drawn as nothing, as was every plumb
+  `bar()` (`station/kit.ts` turned its section toward y, along the bar), the stools' legs among
+  them. The marine's body without its armour, pale skin, thin, sparse grey-white hair of mid length, no beard, a white jumpsuit, the DARMA PROJECT emblem printed on
   one breast and a name tag, DESMOND, on the other. The palms, ferns and snags keep out of the
   paths and the glade (`clear.ts`).
 - **The forest denser** (`jungle/index.ts`, `jungle/canopy.ts`): palms in five rows along the

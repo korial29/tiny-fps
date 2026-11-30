@@ -8,7 +8,8 @@ import { LONG_HOLD, RIFLE_HOLD, RIFLE_TILT, foregrip, kindOf, shouldered } from 
 import { BEHIND, BOW, DEFLECT_LOW, SWAY, bent, deflect, locked, parrying, poised } from '../katana';
 import { add, basis, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINT as J, PARENT, axis, mul, solve, turn } from '../rig';
+import { swing } from '../hunter';
+import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose } from '../rig';
 import { lifted } from './animate';
 import { checking } from './check';
@@ -158,13 +159,6 @@ const HUNT = [0, -0.36, 0.42, 0, 0.6, 0.8];
 /** How far the Hunter's trunk bends forward over his guard, radians (none through a cut). */
 const HUNCH = 0.2;
 /**
- * The Hunter's claws as he runs, as HUNT from the eye: lower and nearer than the guard, the fists
- * pumping in turn against the legs (the user, 2026-11-30: they hung still before him), each
- * PUMP[0] ahead and PUMP[1] up at the front of its swing and as far back and down at the back.
- */
-const RUN_GUARD: Vec3 = [0.06, -0.62, 0.12];
-const PUMP = [0.3, 0.12];
-/**
  * The Hunter's guard alive (the user, 2026-11-30: too stiff): each fist drifts on slow waves of
  * its own, to the side, up and ahead (hertz, metres), and the left one waits LEFT lower and nearer
  * than the right, not its mirror.
@@ -176,11 +170,17 @@ const GUARD_DRIFT = [
 ];
 const LEFT = [0.04, 0.06];
 /**
- * His run's pump, loose: the fist's height comes PUMP_LAG of a stride after its reach, so that it
- * goes round rather than along a line; both fists drop PUMP_DROP as each foot lands, and the
+ * Running, his guard gives way to a man's arm swing (swing() in hunter/motion.ts: the user,
+ * 2026-11-30, the left arm hung straight from fists placed for the runner's shorter arms), and the
  * chest turns PUMP_TWIST after the fist that goes ahead (radians).
  */
-const [PUMP_LAG, PUMP_DROP, PUMP_TWIST] = [0.1, 0.03, 0.1];
+const PUMP_TWIST = 0.1;
+/**
+ * Walking, his guard goes with his steps (the user, 2026-11-30: a slight movement at a slow
+ * walk): each fist STEP[0] ahead and STEP[1] up as its leg goes back, and as far the other way
+ * (metres), and STEP[2] of the run's turn of the chest.
+ */
+const STEP = [0.07, 0.03, 0.6];
 /** How much of the run's pump the Hunter's guard gives way to at `speed`, 0 walking to 1 running. */
 export const pumping = (speed: number) => ease((speed - 1.5) / (RUN_SPEED - 2.5));
 
@@ -221,7 +221,8 @@ export const brandish = (
   // against its leg, the right one ahead as the left foot lands (phase 0). Not through a cut.
   const run = oneHand ? pumping(Math.hypot(p.vx, p.vz)) * (1 - e) : 0;
   const sw = Math.cos(TAU * ph);
-  const pumped = PUMP_TWIST * sw * run;
+  const walk = oneHand ? Math.min(Math.hypot(p.vx, p.vz) / 1.2, 1) * (1 - run) * (1 - e) : 0;
+  const pumped = PUMP_TWIST * sw * (run + STEP[2] * walk);
   // The hands go round with the chest's whole twist and down and up with its bend.
   const [r, u, f] = basis(p.yaw + spin + (1 - SWAY) * tw, Math.max(p.pitch, -BOW) * e - 0.6 * bd);
   /** The camera's space at the eye (right, up, forward) to the world. */
@@ -252,17 +253,15 @@ export const brandish = (
   const eye = s.pos[J.HEAD];
   // Both hands round the grip, the left one BEHIND the right, the elbows down and out, the wrists
   // straight: the katana and the fists go as one piece where the arms hold it (clasp()).
-  const up = Math.cos(TAU * (ph - PUMP_LAG));
-  const drop = PUMP_DROP * Math.cos(2 * TAU * (ph - PUMP_LAG));
   const live = oneHand ? (1 - e) * (1 - run) : 0;
   /** A fist's place from the eye, from its guard `h`, on the `side` (1 right, -1 left). */
   const guard = (h: number[], side: number): Vec3 => {
     const w = (i: number) =>
       GUARD_DRIFT[i][1] * Math.sin(TAU * GUARD_DRIFT[i][0] * t + 1.9 * i + 1.3 * side) * live;
     return [
-      h[0] + (RUN_GUARD[0] - HUNT[0]) * run * side + w(0),
-      h[1] + (RUN_GUARD[1] - HUNT[1] + PUMP[1] * up * side - drop) * run + w(1),
-      h[2] + (RUN_GUARD[2] - HUNT[2] + PUMP[0] * sw * side) * run + w(2),
+      h[0] + w(0),
+      h[1] + w(1) + STEP[1] * Math.cos(TAU * (ph - 0.1)) * side * walk,
+      h[2] + w(2) + STEP[0] * sw * side * walk,
     ];
   };
   const at = add(eye, turn(guard(g, 1)));
@@ -278,6 +277,16 @@ export const brandish = (
     const left = add(eye, turn(guard(rest, -1)));
     shrug(q, s, J.ARM_L, left);
     reach(q, solve(q), J.ARM_L, left, poles[1]);
+    if (run > 0.002) {
+      const speed = Math.hypot(p.vx, p.vz);
+      for (const [a, side] of [
+        [J.ARM_R, 1],
+        [J.ARM_L, -1],
+      ]) {
+        rot[a - 1] = slerp(rot[a - 1], from.rot[a - 1], run);
+        swing(side, ph, speed).forEach((to, i) => (rot[a + i] = slerp(rot[a + i], to, run)));
+      }
+    }
     return q;
   }
   shrug(q, s, J.ARM_L, add(at, dir.map(v => -BEHIND * v) as Vec3));

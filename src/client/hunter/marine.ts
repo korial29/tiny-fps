@@ -314,7 +314,7 @@ export function marineBuild(
       skeleton,
       0,
       // The left hand half open, the right one a fist round the claw's grip (the user, 2026-11-24).
-      [0.19, HUNTER_FIST],
+      [0.55, HUNTER_FIST],
       HUNTER_HAND,
       HUNTER_HAND,
       { claws: 'short' },

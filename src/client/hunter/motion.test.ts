@@ -6,12 +6,12 @@ import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { axes, handOf } from '../gun';
 import { hunterPose } from '../hunter';
-import { JOINT as J } from '../rig';
+import { JOINT as J, solve } from '../rig';
 import type { Pose } from '../rig';
-import { animate, soldier, stance } from '../soldier';
+import { animate, brandish, createRunner, soldier, stance } from '../soldier';
 import type { Runner } from '../soldier';
 import { hunterAt } from '../soldier/hunter';
-import { settle, supple } from './motion';
+import { swing, settle, supple } from './motion';
 
 const DT = 1 / 60;
 const man = (o: Partial<PlayerState> = {}): PlayerState => ({
@@ -130,5 +130,60 @@ describe('a Hunter with the harpoon in both hands (the user, 2026-11-30)', () =>
     const mine = joints(r).j[J.HAND_R];
     expect(hunterAt[J.HAND_R]).toBeDefined();
     expect(Math.hypot(...mine.map((v, i) => v - hunterAt[J.HAND_R][i]))).toBeLessThan(0.01);
+  });
+});
+
+/** The angle of a quaternion (radians). */
+const angle = (q: number[]) => 2 * Math.acos(Math.min(1, Math.abs(q[3])));
+
+describe('a man’s arm swing (the user, 2026-11-30: his left arm hung on the move)', () => {
+  const phases = Array.from({ length: 16 }, (_, i) => i / 16);
+
+  it('swings the two arms opposite in phase, the forearm always bent', () => {
+    for (const ph of phases) {
+      const r = swing(1, ph, RUN_SPEED);
+      const l = swing(-1, ph, RUN_SPEED);
+      const o = swing(1, ph + 0.5, RUN_SPEED);
+      expect(angle(r[1])).toBeGreaterThan(1);
+      expect(angle(l[1])).toBeGreaterThan(1);
+      // Half a stride on, the right arm is where the left was.
+      expect(angle(o[0])).toBeCloseTo(angle(l[0]), 3);
+    }
+  });
+
+  it('puts the claws’ left forearm on that swing at a run', () => {
+    for (const ph of [0, 0.25, 0.5, 0.75]) {
+      const p = man({ wield: true, vz: -RUN_SPEED });
+      const r = createRunner(p);
+      const pose = brandish(r.gait.pose(), p, -1, ph, 0, Infinity, true);
+      const want = swing(-1, ph, RUN_SPEED)[1];
+      for (let k = 0; k < 4; k++) {
+        expect(pose.rot[J.FOREARM_L][k]).toBeCloseTo(want[k], 3);
+      }
+    }
+  });
+
+  it('keeps both hands below his chest with the pistol through a stride', () => {
+    live({ sided: true, ammo: 10 }, 120, RUN_SPEED, (r, i) => {
+      if (i < 60) {
+        return;
+      }
+      const { j } = joints(r);
+      for (const h of [J.HAND_L, J.HAND_R]) {
+        expect(j[h][1]).toBeLessThan(j[J.CHEST][1]);
+      }
+    });
+  });
+
+  it('goes with the steps at a slow walk and is still standing', () => {
+    const at = (speed: number, ph: number) => {
+      const p = man({ wield: true, vz: -speed });
+      const r = createRunner(p);
+      const { s } = { s: solve(brandish(r.gait.pose(), p, -1, ph, 0, Infinity, true)) };
+      return s.pos[J.HAND_L].slice();
+    };
+    const d = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    expect(d(at(1.5, 0), at(1.5, 0.5))).toBeGreaterThan(0.03);
+    expect(d(at(0, 0), at(0, 0.5))).toBeLessThan(0.005);
   });
 });

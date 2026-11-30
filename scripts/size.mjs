@@ -132,7 +132,8 @@ const BUDGETS = [
   // 318,464 B: the Hunter's disc taken off his belt and unfolding, with its sound (the user, 2026-11-30).
   // 319,488 B: the Hunter's loose arms and two-handed harpoon (the user, 2026-11-30).
   // 320,512 B: Landfall's buggy road for the bots and the burnt wing piece (the user, 2026-11-30).
-  { file: 'dist/index.js', max: 320_512 },
+  // 321,024 B: the Hunter's arm swing on the move, with claws and pistol (the user, 2026-11-30).
+  { file: 'dist/index.js', max: 321_024 },
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).

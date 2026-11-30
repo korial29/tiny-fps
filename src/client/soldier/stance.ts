@@ -157,7 +157,8 @@ export const stance = (r: Runner) => {
     // the move (hunter/motion.ts). His claws' guard has its own life (brandish()), and his
     // harpoon is in both hands (shafted()).
     const hand = handOf(p);
-    const held = hand === 3 && !p.clip && r.disc >= DISC_DRAW.grab;
+    // The pistol as the disc: low before him standing, trailed on the run, not pumped up to his head.
+    const held = (hand === 3 && !p.clip && r.disc >= DISC_DRAW.grab) || (hand === 0 && !!p.sided);
     const ease = r.ease ?? settle([0, 0], p, Infinity);
     pose = supple(pose, ease, r.t, r.gait.phase, Math.hypot(p.vx, p.vz), held);
   }

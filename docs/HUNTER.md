@@ -287,7 +287,13 @@ the first-person view and the other classes did not.
   guard or straight down. `settle()` eases how much he stands at ease and how much his arms are his
   own (0 on a ledge, a wall, a seat or swimming); `supple()` lays them over the gait
   (`src/client/hunter/motion.ts`). The hand that holds the disc carries it low, trailed on the run.
-  The claws' guard drifts and its run's pump is looser (`GUARD_DRIFT`, `PUMP_*` in `carry.ts`).
+  On the move his arms follow a man's swing, `swing()` in FK (long arm and small swing walking;
+  elbow near a right angle, fist from hip to chest running; against the legs). It replaces the
+  runner's pump, which on his longer bones left the left arm nearly straight and threw the pistol
+  hand up to his head. The claws' guard drifts (`GUARD_DRIFT` in `carry.ts`), goes with the steps
+  at a slow walk (`STEP`) and gives way to `swing()` by `pumping(speed)` on the run. The pistol in
+  hand counts as held like the disc: low before him standing, trailed on the run. His baked left
+  hand is half closed (curl 0.55).
 - **The harpoon in both hands.** Like the marine's long gun: at the ready across the body, levelled
   at the shot by `r.aim`, the right hand on the grip and the left palm up under its body. Both hands
   stay on it while he runs and sprints (`shafted()` in `src/client/soldier/harpoon.ts`, solved on his

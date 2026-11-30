@@ -1,7 +1,8 @@
 // Test helper: flies the legs of src/shared/routes.ts with a small pilot on test/pilot.ts.
 import { dashKeys } from '../src/client/input';
+import { aim, air, airborne, hanging, hold } from '../src/shared/routes';
 import type { Leg } from '../src/shared/routes';
-import { EV, KEY, MODE } from '../src/shared/types';
+import { EV, KEY } from '../src/shared/types';
 import { toward } from './pilot';
 import type { Sim } from './pilot';
 
@@ -39,28 +40,37 @@ const fly1 = (s: Sim, l: Leg): void => {
     s.settle();
     return;
   }
+  if (l.k === 'hang') {
+    s.goTo(l.at[0], l.at[1], { r: 0.15 });
+    s.settle();
+    const f = hold();
+    let yaw = s.p.yaw;
+    s.until(
+      p => f.off && p.ground,
+      p => {
+        const m = hanging(l, f, p);
+        yaw = m.yaw;
+        return m.keys;
+      },
+      () => yaw,
+      400,
+    );
+    return;
+  }
   const keys = FORWARD | (l.sprint ? SPRINT : 0);
   s.goTo(l.at[0], l.at[1], { sprint: l.sprint, r: 0.2 });
-  let k = -1;
-  let ran = false;
-  let ended = -1;
+  const f = air();
   s.until(
-    p => k >= 0 && p.ground,
+    p => f.k >= 0 && p.ground,
     p => {
-      if (k < 0) {
-        k = 0;
+      if (f.k < 0) {
+        f.k = 0;
         return keys | JUMP;
       }
-      k++;
-      if (p.mode === MODE.WALLRUN) {
-        ran = true;
-      } else if (ran && ended < 0) {
-        ended = k;
-      }
-      const t = l.run ? (ended < 0 ? -1 : k - ended) : k;
-      return (t === l.dash ? dashKeys(keys, FORWARD) : keys) | (t === l.double ? JUMP : 0);
+      const m = airborne(l, f, p);
+      return (m.dash ? dashKeys(keys, FORWARD) : keys) | (m.jump ? JUMP : 0);
     },
-    p => toward(p.x, p.z, l.to[0], l.to[1]),
+    p => toward(p.x, p.z, ...aim(l, f)),
     300,
   );
 };

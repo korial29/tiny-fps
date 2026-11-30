@@ -1,6 +1,7 @@
 import { FALL_SAFE, PLAYER_R, STEP_H } from '../constants';
 import { WADE } from '../nav';
 import { floorAt, forward, gravity, norm } from '../physics';
+import { aim, air, airborne, hanging, hold } from '../routes';
 import type { Leg } from '../routes';
 import { MODE } from '../types';
 import type { PlayerState } from '../types';
@@ -218,7 +219,7 @@ export class BotMove extends BotState {
 
   /** One step of a leg of a route, the way test/routes.ts flies it. */
   protected fly(p: PlayerState, leg: Leg): Move {
-    const f = (this.flight ??= { leg, k: -1, ran: false, ended: -1 });
+    const f = (this.flight ??= { leg, ...air() });
     // A point blocked close by is reached too: a take-off can stand in a wall's lee.
     const go = (x: number, z: number, r: number, keys: number) => {
       const d = flat(p.x, p.z, x, z);
@@ -270,9 +271,22 @@ export class BotMove extends BotState {
       }
       return p.ground ? this.landed(p, leg) : { keys: 0, yaw: p.yaw, free: false, exact: true };
     }
+    if (leg.k === 'hang') {
+      if (!f.hold) {
+        const run = go(leg.at[0], leg.at[1], 0.15, FORWARD);
+        if (run) {
+          return run;
+        }
+        f.hold = hold();
+      }
+      if (f.hold.off && p.ground) {
+        return this.landed(p, leg);
+      }
+      return { ...hanging(leg, f.hold, p), free: false, exact: true };
+    }
     const keys = FORWARD | (leg.sprint ? SPRINT : 0);
-    const yaw = toward(p.x, p.z, leg.to[0], leg.to[1]);
     if (f.k < 0) {
+      const yaw = toward(p.x, p.z, ...aim(leg, f));
       const run = go(leg.at[0], leg.at[1], leg.land ? 1 : 0.2, keys);
       if (run) {
         return run;
@@ -283,18 +297,15 @@ export class BotMove extends BotState {
     if (p.ground) {
       return this.landed(p, leg);
     }
-    f.k++;
-    if (p.mode === MODE.WALLRUN) {
-      f.ran = true;
-    } else if (f.ran && f.ended < 0) {
-      f.ended = f.k;
-    }
-    const n = leg.run ? (f.ended < 0 ? -1 : f.k - f.ended) : f.k;
-    const extra = (n === leg.dash ? DASH : 0) | (n === leg.double ? JUMP : 0);
+    // The step first, then the look: a kick turns it from `via` to `to` on its own step.
+    const m = airborne(leg, f, p);
+    const n = m.n;
+    const yaw = toward(p.x, p.z, ...aim(leg, f));
+    const extra = (m.dash ? DASH : 0) | (m.jump ? JUMP : 0);
     // A body that jumps unlike the marine steers to come down on the point once the leg's dash and
     // double jump are spent: braked before them, a dash falls short of the far roof.
     const spent = n > Math.max(leg.dash ?? -1, leg.double ?? -1);
-    if (leg.land || (this.steer && spent)) {
+    if (leg.land || (this.steer && spent && !leg.kicks)) {
       return {
         keys: this.alight(p, leg.to[0], leg.y, leg.to[1]) | (leg.land ? 0 : extra),
         yaw,

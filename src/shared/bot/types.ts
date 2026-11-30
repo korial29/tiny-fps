@@ -1,7 +1,7 @@
 import type { Kit } from '../kit';
 import type { Vec3 } from '../nav';
 import type { Flying } from '../plasma';
-import type { Leg } from '../routes';
+import type { Air, Hold, Leg } from '../routes';
 import type { Errand } from '../sortie';
 import type { FlagState, PlayerState, Rover } from '../types';
 import type { World } from '../world';
@@ -99,14 +99,12 @@ export interface Move {
   exact: boolean;
 }
 
-/** The run of one leg, as test/routes.ts flies it. */
-export interface Flight {
+/** The run of one leg, as test/routes.ts flies it: a leap's steps in the air (routes/legs.ts), and a hang's. */
+export interface Flight extends Air {
   leg: Leg;
-  /** Steps since the take-off, -1 before it; whether a wall-run came, and the step it ended. */
-  k: number;
-  ran: boolean;
-  ended: number;
   /** Where a slide's run-in ended. */
   x0?: number;
   z0?: number;
+  /** A hang, once the body is at its edge. */
+  hold?: Hold;
 }

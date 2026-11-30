@@ -3,6 +3,7 @@ import type { TinyFps } from '../src/client';
 import { localSocket } from '../src/local';
 import { MAPS } from '../src/shared/maps';
 import { MODES, modeCards } from './modes';
+import { createTheme } from './theme';
 
 /** When this page was built or served (vite.config.ts): tabs of another build do not share a local room. */
 declare const __BUILD__: string;
@@ -15,9 +16,12 @@ const fields = form.elements as unknown as Record<'name' | 'url' | 'skill', HTML
   Record<'map' | 'bots' | 'mode' | 'game', RadioNodeList>;
 const status = $('status');
 /** Shown while playing; the menu the rest of the time. */
+/** The menus' theme while the title page shows; the game plays its own. */
+const theme = createTheme($('menu'));
 const playing = (on: boolean) => {
   ['game', 'bar'].forEach(id => ($(id).hidden = !on));
   $('menu').hidden = on;
+  theme.on(!on);
 };
 
 /** The last choices, so a return to the page starts where it was left. */
@@ -196,32 +200,63 @@ const join = () => {
 };
 
 /**
- * The title page's two steps (the user, 2026-11-30): the game mode on cards of its own, then the
- * map and the settings. Each step is a history entry, so the browser's Back returns to the modes.
+ * The title page's three steps (the user, 2026-11-30): the game mode on cards of its own, then the
+ * map, then the settings and Play. Each step is a history entry, so the browser's Back goes a step
+ * back.
  */
-const step = (map: boolean) => {
-  $('modes').hidden = map;
-  form.hidden = !map;
-  $('keys').hidden = !map;
-  $('step-mode').classList.toggle('on', !map);
-  $('step-map').classList.toggle('on', map);
+const STEPS = ['mode', 'map', 'setup'] as const;
+const TITLES = ['Select your game mode!', 'Select the map!', 'Set up your game!'];
+/** The step on screen, 0 to 2. */
+const at = (): number => history.state?.step ?? 0;
+/** The step the page opened on: the history holds no entry before it. */
+let first = 0;
+const step = (n: number) => {
+  $('modes').hidden = n != 0;
+  form.hidden = n == 0;
+  form.dataset.step = `${n}`;
+  $('keys').hidden = n != 2;
+  STEPS.forEach((s, i) => $(`step-${s}`).classList.toggle('on', i == n));
+  $('step-title').textContent = TITLES[n];
+  // On the settings step the map picked, a reminder in a tile like the mode's.
+  const def = MAPS[fields.map.value];
+  $<HTMLImageElement>('map-art').src =
+    form.querySelector<HTMLImageElement>('.map:has(:checked) img')!.src;
+  $('map-tag').textContent = def.tag ?? '';
+  $('map-name').textContent = def.name ?? '';
+  $('map-lore').textContent = def.lore ?? '';
   for (const card of document.querySelectorAll<HTMLElement>('.mode-card')) {
     card.classList.toggle('last', card.dataset.game == fields.game.value);
+  }
+};
+/** Forward to step `n`, a history entry. */
+const ahead = (n: number) => {
+  history.pushState({ step: n }, '');
+  step(n);
+  scrollTo(0, 0);
+};
+/** Back to the earlier step `n`: through the history while it has the entries. */
+const back = (n: number) => {
+  if (n >= first) {
+    history.go(n - at());
+  } else {
+    history.replaceState({ step: n }, '');
+    first = n;
+    step(n);
   }
 };
 const pickMode = (key: string) => {
   fields.game.value = key;
   sync();
-  history.pushState({ map: true }, '');
-  step(true);
-  scrollTo(0, 0);
+  ahead(1);
 };
-const toModes = () => (history.state?.map ? history.back() : step(false));
 modeCards($('modes'), pickMode);
-$('back').addEventListener('click', toModes);
-// The breadcrumb's first step goes back too, from the maps.
-$('crumb-mode').addEventListener('click', () => form.hidden || toModes());
-addEventListener('popstate', () => step(!!history.state?.map));
+$('back').addEventListener('click', () => back(0));
+$('next').addEventListener('click', () => ahead(2));
+$('back-map').addEventListener('click', () => back(1));
+// The breadcrumb's earlier steps go back too.
+$('crumb-mode').addEventListener('click', () => at() > 0 && back(0));
+$('crumb-map').addEventListener('click', () => at() > 1 && back(1));
+addEventListener('popstate', () => step(at()));
 
 const leave = () => {
   game?.destroy();
@@ -270,7 +305,9 @@ fields.skill.value = pick(
 );
 sync();
 // A link that names the game opens on the maps; otherwise the modes come first.
-step(q.has('game') || q.has('name'));
+first = +(q.has('game') || q.has('name'));
+history.replaceState({ step: first }, '');
+step(first);
 if (q.has('name')) {
   join();
 }

@@ -2,10 +2,11 @@
 // the glade they lead to (FOREST), where the bunker's hatch is (beach/bunker.ts). The solid is
 // ghost boxes, the forest's complement of those: cut on every line of the paths, the glade and
 // the bunker's footprint, cells merged into strips along z, then strips alike along x. Over the
-// bunker the boxes stand on its ceiling, clear of its rooms. No DOM, no Node API.
+// bunker the boxes stand on its ceiling, clear of its rooms; it lies in red's half (the user,
+// 2026-11-30), and the solid is cut alike over its twin in blue's. No DOM, no Node API.
 import type { Brush } from '../world';
 import { box, ghost } from './boxes';
-import { BUNKER, CEIL } from './bunker';
+import { CEIL, FOOT } from './bunker';
 import { MID, STONE, ZED } from './constants';
 import { EDGE, FOREST } from './frame';
 
@@ -27,17 +28,20 @@ export const walkedIn = (x: number, z: number): boolean =>
 
 const solid = (): Brush[] => {
   const [z0, z1] = [EDGE.cape - 2, ZED - EDGE.cape + 2];
-  const hole: Quad = [BUNKER.X0, MID - BUNKER.Z, BUNKER.X1, MID + BUNKER.Z];
+  // The bunker's footprint, in red's half, and its twin in blue's: the solid stays the same on
+  // both sides of the centre line (over blue's, where the ground is whole, its foot is in it).
+  const holes: Quad[] = [FOOT, [FOOT[0], ZED - FOOT[3], FOOT[2], ZED - FOOT[1]]];
   const cuts = (k: 0 | 1, lo: number, hi: number) =>
     [
       ...new Set(
-        [lo, hi, ...[...WALKED, hole].flatMap(q => [q[k], q[k + 2]])].filter(
+        [lo, hi, ...[...WALKED, ...holes].flatMap(q => [q[k], q[k + 2]])].filter(
           v => v >= lo && v <= hi,
         ),
       ),
     ].sort((a, b) => a - b);
   const [xs, zs] = [cuts(0, EDGE.east, FAR), cuts(1, z0, z1)];
-  const under = (x: number, z: number) => x > hole[0] && x < hole[2] && z > hole[1] && z < hole[3];
+  const under = (x: number, z: number) =>
+    holes.some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3]);
   // Each column of cells: its runs of solid along z, each [z0, z1, its foot].
   const columns = xs.slice(1).map((x1, i) => {
     const x = (xs[i] + x1) / 2;

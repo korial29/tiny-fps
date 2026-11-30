@@ -1,7 +1,7 @@
 // The bunker's lamps (the user, 2026-11-29): a light under each fluorescent tube (bunker/rooms.ts
 // draws them), the nearest few to the eye, cold white; red and pulsing while a strike counts down,
 // with a red beam sweeping round the computer room. In the main bundle: no mesh here.
-import { BUNKER, CEIL, ZED } from '../../shared/beach';
+import { BUNKER, CEIL, ZED, turn, veer } from '../../shared/beach';
 import { LIGHT } from '../lights';
 import type { Light } from '../lights';
 import type { Vec3 } from '../mesh';
@@ -10,7 +10,7 @@ const MID = ZED / 2;
 /** How many of the tubes light the eye's surroundings at once. */
 const NEAREST = 6;
 
-/** The middle of each tube under the ceiling, x and z: the corridor's, the side rooms', the computer room's. */
+/** The middle of each tube under the ceiling, x and z in the world: the corridor's, the side rooms', the computer room's. */
 export const TUBES: [number, number][] = (() => {
   const { STAIR, SIDE, ROOM } = BUNKER;
   const out: [number, number][] = [];
@@ -27,7 +27,7 @@ export const TUBES: [number, number][] = (() => {
       out.push([ROOM[0] + dx, MID + dz]);
     }
   }
-  return out;
+  return out.map(([x, z]) => turn(x, z));
 })();
 
 /** The lamps lighting the eye in the bunker, none outside it (`inside` false). */
@@ -52,10 +52,12 @@ export const bunkerLamps = (eye: Vec3, inside: boolean, alarm: boolean, t: numbe
   if (alarm) {
     const [r0, r1] = BUNKER.ROOM;
     const a = t * 3;
+    const [mx, mz] = turn((r0 + r1) / 2, MID);
+    const [dx, dz] = veer(Math.cos(a), Math.sin(a));
     lights.push({
       kind: LIGHT.SPOT,
-      p: [(r0 + r1) / 2, CEIL - 0.4, MID],
-      d: [Math.cos(a) * 0.9, -0.35, Math.sin(a) * 0.9],
+      p: [mx, CEIL - 0.4, mz],
+      d: [dx * 0.9, -0.35, dz * 0.9],
       cone: 0.7,
       range: 16,
       color: [3, 0.2, 0.1],

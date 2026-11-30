@@ -13,49 +13,86 @@ import { TEX } from '../types';
 const { CONCRETE, TILE } = TEX;
 
 /**
- * Metres. Its footprint is the relief's hole (WorldDef.relief.hole), on the lattice's lines: x X0
- * to X1, z MID - Z to MID + Z. The ground round it is level at ROOF (FLATS), the roof's top, SLAB
- * thick; the corridor's, the dormitory's and the armoury's floor is at FLOOR, the computer room's
- * at LOW, steps down at its door. Each z either side of the centre line:
+ * Metres, in the plan's frame: the bunker is written along x on the centre line, its stair going
+ * down east, and turned a quarter into place (turn()), so that the stair goes down along z, from
+ * the centre line into red's half, between the hatch's two leaves, which stand west and east (the
+ * user, 2026-11-30: "the whole bunker and its stair the way the door opens"). In the plan its
+ * footprint is x X0 to X1, z MID - Z to MID + Z; turned, it is the relief's hole (FOOT), on the
+ * lattice's lines. The ground round it is level at ROOF (FLATS), the roof's top; the rooms are HIGH
+ * under a roof as thick as the bunker is deep, the floors SLAB thick; the corridor's, the
+ * dormitory's and the armoury's floor is at FLOOR, the computer room's at LOW, steps down at its
+ * door. Each z either side of the centre line:
  * - the hatch over the stair: x HATCH[0] to HATCH[1], W wide each side; the stair from HATCH[0]
  *   to STAIR, STEPS. The hatch is long enough that a runner walks down under the ceiling's edge
  *   upright (bunker.walk.test.ts);
  * - the corridor from STAIR to ROOM[0], W each side;
- * - the dormitory (north) and the armoury (south): x SIDE[0] to SIDE[1], z SIDE[2] to SIDE[3],
+ * - the dormitory and the armoury either side: x SIDE[0] to SIDE[1], z SIDE[2] to SIDE[3],
  *   their doorways DOOR[0] to DOOR[1] in the corridor's wall;
- * - the computer room: x ROOM[0] to ROOM[1], ROOM[2] each side, its console POST against the east
+ * - the computer room: x ROOM[0] to ROOM[1], ROOM[2] each side, its console POST against the far
  *   wall.
- * The floors (FLOOR 2.8, LOW 1.8) stay over the water's -1.1 (physics/modes.ts wade()).
+ * AXIS is the world's x of the plan's centre line. The floors (FLOOR 1.2, LOW 0.2) stay over the
+ * depth a runner swims from (physics/modes.ts wade(): 1.1 m under the water's 0).
  */
 export const BUNKER = {
-  X0: 148,
-  X1: 188,
+  X0: 146,
+  X1: 190,
   Z: 12,
   ROOF: 6,
   SLAB: 0.5,
-  FLOOR: 2.8,
-  LOW: 1.8,
-  HATCH: [150, 155],
+  HIGH: 2.7,
+  FLOOR: 1.2,
+  LOW: 0.2,
+  HATCH: [150, 157.5],
   W: 2,
-  STAIR: 156,
-  STEPS: 16,
-  SIDE: [157, 168, 2.3, 8],
-  DOOR: [161, 162.6],
-  ROOM: [176.3, 187, 8],
+  STAIR: 158,
+  STEPS: 24,
+  SIDE: [159, 170, 2.3, 8],
+  DOOR: [163, 164.6],
+  ROOM: [178.3, 189, 8],
   /** The steps down into the computer room: how many, and the length they run inside it. */
   DOWN: [5, 1.5],
+  AXIS: 152,
 };
 
-const { X0, X1, Z, ROOF, SLAB, FLOOR, LOW, HATCH, W, STAIR, STEPS, SIDE, DOOR, ROOM, DOWN } =
+const { X0, X1, Z, ROOF, SLAB, HIGH, FLOOR, LOW, HATCH, W, STAIR, STEPS, SIDE, DOOR, ROOM, DOWN } =
   BUNKER;
 /** The ceiling's height: the roof's underside. */
-export const CEIL = ROOF - SLAB;
+export const CEIL = FLOOR + HIGH;
 /** One step of the stair: its run along x and its rise. */
 export const STEP = [(STAIR - HATCH[0]) / STEPS, (ROOF - FLOOR) / STEPS];
 
 /**
- * The console in the computer room: a desk on the centre line, its button at the front (knob()),
- * the terminal at its back, and the east wall's cabinets behind it.
+ * A point of the plan in the world, x and z: a quarter turn (no mirror: what is written on the
+ * walls still reads), the top of the stair on the centre line, the plan's east toward red's camp.
+ */
+export const turn = (x: number, z: number): [number, number] => [
+  BUNKER.AXIS - (z - MID),
+  MID + (x - HATCH[0]),
+];
+/** A direction of the plan in the world, x and z. */
+export const veer = (x: number, z: number): [number, number] => [-z, x];
+/** A point of the world in the plan: turn()'s inverse. */
+export const plan = (x: number, z: number): [number, number] => [
+  HATCH[0] + (z - MID),
+  MID + (BUNKER.AXIS - x),
+];
+/** A box of the plan in the world, x0, z0, x1, z1. */
+const quad = (x0: number, z0: number, x1: number, z1: number): [number, number, number, number] => [
+  ...turn(x0, z1),
+  ...turn(x1, z0),
+];
+const turned = (b: Brush): Brush => {
+  const [x0, z0, x1, z1] = quad(b.min[0], b.min[2], b.max[0], b.max[2]);
+  return { ...b, min: [x0, b.min[1], z0], max: [x1, b.max[1], z1] };
+};
+/** The bunker's footprint in the world, x0, z0, x1, z1: the relief's hole. */
+export const FOOT = quad(X0, MID - Z, X1, MID + Z);
+/** The hatch's opening in the world, x0, z0, x1, z1. */
+export const MOUTH = quad(HATCH[0], MID - W, HATCH[1], MID + W);
+
+/**
+ * The console in the computer room, in the plan: a desk on the centre line, its button at the
+ * front (knob()), the terminal at its back, and the far wall's cabinets behind it.
  */
 export const POST: [Vec3, Vec3] = [
   [ROOM[1] - 2.2, LOW, MID - 1.2],
@@ -87,7 +124,7 @@ const TOP = ROOF - 0.05;
  * mirrored, the centre's pieces once.
  */
 const north: Brush[] = [
-  // Solid west of the stair, along it and the corridor to the dormitory, and past it.
+  // (The plan's words: west is the top of the stair, east the computer room.) Solid west of the stair, along it and the corridor to the dormitory, and past it.
   slab(X0, LOW - SLAB, 0, HATCH[0], TOP, Z),
   // The shaft's walls, under the sky: drawn by the scenery (client/bunker/shaft.ts), as the steps.
   ghost(slab(HATCH[0], FLOOR - SLAB, W, SIDE[0], TOP, Z)),
@@ -148,20 +185,24 @@ export const bunker = (): [Brush[], StationDef] => {
     // The console: a ghost with no tint, drawn as the computer's desk (client/bunker/).
     ghost({ min: POST[0], max: POST[1], top: STONE, side: STONE }),
   ];
+  const hatch = MOUTH;
+  const post = turned({ min: POST[0], max: POST[1], top: STONE, side: STONE });
   return [
-    brushes,
+    brushes.map(turned),
     {
       kind: 'bunker',
-      hatch: [HATCH[0], MID - W, HATCH[1], MID + W],
-      post: POST,
+      hatch,
+      post: [post.min, post.max],
+      // Its user stands on the stair's side of the desk: toward -z.
+      front: veer(-1, 0),
       deck: LOW,
       hall: [
-        [HATCH[0], LOW - 1, MID - Z],
-        [X1, CEIL, MID + Z],
+        [FOOT[0], LOW - 1, hatch[1]],
+        [FOOT[2], CEIL, FOOT[3]],
       ],
       // No satellite: the hull is the bunker's footprint round its axis, the "gun" the hatch.
-      hull: [(X0 + X1) / 2, LOW, MID, ROOF],
-      gun: [(HATCH[0] + HATCH[1]) / 2, ROOF, MID],
+      hull: [(FOOT[0] + FOOT[2]) / 2, LOW, (FOOT[1] + FOOT[3]) / 2, ROOF],
+      gun: [(hatch[0] + hatch[2]) / 2, ROOF, (hatch[1] + hatch[3]) / 2],
     },
   ];
 };

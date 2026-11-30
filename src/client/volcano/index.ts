@@ -47,7 +47,7 @@ const SHOULDER = { x: VOLCANO.x - 170, z: VOLCANO.z - 300, top: 220, foot: 300 }
 const TOWARD = Math.atan2(SHOULDER.z - VOLCANO.z, SHOULDER.x - VOLCANO.x);
 /**
  * The foot comes no nearer the sea than this x, metres: under the canopy's hills (jungle/canopy.ts),
- * and past the bunker's rooms under the forest's glade (shared/beach/bunker.ts, x to 188), whose
+ * and past the bunker's rooms under the forest's glade (shared/beach/bunker.ts, x to 164), whose
  * ceiling it would cut.
  */
 const SHORE = 192;

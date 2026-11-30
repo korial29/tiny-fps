@@ -573,14 +573,21 @@ design in the spirit of a TV mystery bunker; the logo on its screen is our own e
   centre line, x 138 to 172, and a path 5 m wide from the middle of each half, four legs from the
   strand at x 88 (red's z 185 to 190, blue's its mirror). The rest of the forest is solid:
   `FOREST_SOLID`, ghost boxes over the complement of the walked rectangles (`WALKED`,
-  `walkedIn()`), merged into strips; over the bunker they stand on its ceiling. The old ghost wall
-  at x 95 is gone. The relief's bound is longer to the east (`bound` in `beach/level.ts`); the
+  `walkedIn()`), merged into strips; over the bunker, and over its twin in blue's half, they stand
+  on its ceiling. The old ghost wall at x 95 is gone. The relief's bound is longer to the east (`bound` in `beach/level.ts`); the
   trunks are kept out of the paths' mouths.
-- **The bunker** (`beach/bunker.ts`): 40 m by 24 m under the glade, its roof the ground (a FLAT
-  at 6 m, the relief's `hole` over its footprint, where the brushes are the floor). An open
-  hatch 5 m by 4 m, a concrete stair of 16 steps down to a corridor at 2.8 m, the dormitory north
-  and the armoury south, five steps down to the computer room at 1.8 m. The console (`POST`) is the
-  mission's: `StationDef.kind = 'bunker'`.
+- **The bunker** (`beach/bunker.ts`): 44 m by 24 m, its roof the ground (a FLAT at 6 m, level on
+  both sides of the centre line; the relief's `hole` over its footprint `FOOT`, where the brushes
+  are the floor). Its plan is written along x and turned a quarter into place (`turn()`, the
+  user, 2026-11-30: the bunker and its stair the way the hatch opens): the top of the stair is on
+  the centre line at x 152 and everything runs along z into red's half, so the bunker has no
+  mirror twin. Blue's path comes straight to the stair's top; red's passes along the hatch and
+  turns round at it. An open hatch 4 m by 7.5 m, its two leaves hinged on its long sides, west and
+  east, the stair going down between them: 24 concrete steps to a corridor at 1.2 m (4.8 m under
+  the ground; 16 steps and 3.2 m before), the dormitory and the armoury either side, five steps
+  down to the computer room at 0.2 m. The rooms are 2.7 m high under a roof 2.1 m thick. The
+  console (`POST`) is the mission's: `StationDef.kind = 'bunker'`, its user's side
+  `StationDef.front` (toward -z).
 - **The mission**: the station's rules (`Station` in `station.ts`, READY, ARMED, STRUCK, COOL;
   60 s, 15 s, 90 s). Pressing shows the DARMA PROJECT logo and the countdown on the terminal;
   at 0 a blinding flash (`fx.blind(true)`, `FLASH` in `effects.ts`) kills the enemy, who respawns
@@ -589,11 +596,15 @@ design in the spirit of a TV mystery bunker; the logo on its screen is our own e
   to the console, walks in (`walkIn()` in `sortie.ts`, no car: `ride()` refuses for the station).
   It arms only while its team is not ahead, always cancels the enemy's countdown and guards its
   own while it runs.
-- **Drawn** (`client/bunker/`): the hatch's collar and leaves (`hatch.ts`), the shaft's walls and
+- **Drawn** (`client/bunker/`, modelled in the plan's frame and turned at the end by `index.ts`;
+  the screen's dots and the lamps turn theirs): the hatch's collar and leaves (`hatch.ts`), the shaft's walls and
   steps in flat colour (`shaft.ts`: Landfall's shader turned the sunlit textured brushes red), the
   rooms' paint, tubes, bunks, lockers, racks and crates (`rooms.ts`), the desk, CRT, keyboard and
   tape cabinets (`terminal.ts`), the 64 by 56 dot screen (`screen.ts`, `font.ts`), lamps
-  (`lamps.ts`). The palms, ferns and snags keep out of the paths and the glade (`clear.ts`).
+  (`lamps.ts`). A dead man slumped in the swivel chair by the console (`corpse.ts`, the user,
+  2026-11-30): the marine's body without its armour, pale skin, thin, sparse grey-white hair of mid length, no beard, a white jumpsuit, the DARMA PROJECT emblem printed on
+  one breast and a name tag, DESMOND, on the other. The palms, ferns and snags keep out of the
+  paths and the glade (`clear.ts`).
 - **The forest denser** (`jungle/index.ts`, `jungle/canopy.ts`): palms in five rows along the
   paths and the glade (OUTS, deduplicated within 2.2 m), ferns every 0.7 m on their edges with
   flowers, the canopy sheet's rows every 1.5 m. Palms 506 → 984 instances, undergrowth 834k → 935k

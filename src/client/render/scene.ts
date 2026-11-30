@@ -151,10 +151,13 @@ export const decors = new Map<WorldDef, Decor>();
 
 /**
  * The scenery of the map `def`: none for a map that has no chunk of its own (Highline), and one
- * already loaded, at once; else a promise of it, from Tranquility's or Landfall's chunk.
+ * already loaded, at once; else a promise of it, from Tranquility's, Landfall's or Seraphfall's chunk.
  */
 export const decor = (def: WorldDef): Decor | Promise<Decor> => {
-  const had = def.scenery === 'moon' || def.scenery === 'beach' ? decors.get(def) : BARE;
+  const had =
+    def.scenery === 'moon' || def.scenery === 'beach' || def.scenery === 'seraph'
+      ? decors.get(def)
+      : BARE;
   if (had) {
     return had;
   }
@@ -162,7 +165,9 @@ export const decor = (def: WorldDef): Decor | Promise<Decor> => {
   return (
     def.scenery === 'moon'
       ? import('../tranquility').then(m => drive(m.default(def)))
-      : import('../landfall').then(m => drive(m.default(def)))
+      : def.scenery === 'seraph'
+        ? import('../seraphfall').then(m => drive(m.default()))
+        : import('../landfall').then(m => drive(m.default(def)))
   ).then(keep);
 };
 
@@ -183,8 +188,8 @@ export const scenery = (world: World, d = BARE): number[] =>
           ...lagoon(world.def),
         ]
       : world.def.scenery === 'seraph'
-        ? // Seraphfall's grey box (docs/SERAPH.md): its brushes in the sky, nothing under or around.
-          [...level(world), ...vision(world.def), ...zones(world.def)]
+        ? // Seraphfall (docs/SERAPH.md): its brushes are ghosts, the angel drawn over them is its chunk's (seraph/).
+          [...level(world), ...d.land, ...vision(world.def), ...zones(world.def)]
         : [
             ...level(city(world)),
             ...street(world.def),

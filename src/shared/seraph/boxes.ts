@@ -75,7 +75,7 @@ export const piece = (
   const [tex, tint] = LOOK[kind];
   const b = box(x0, y0, z0, x1, y1, z1, tex, tint);
   l.push({ kind, min: b.min, max: b.max, ...(along ? { along } : {}) });
-  return b;
+  return ghost(b);
 };
 
 /** The middle of a piece's top: where a pack or a rack stands on it. */

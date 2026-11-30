@@ -1,0 +1,76 @@
+// The first screen of the title page (the user, 2026-11-30): the game modes as large cards, each a
+// pixel-art picture, what the mode is in a few lines and a short story under it. Picking one goes
+// on to the maps.
+import { ART_H, ART_W, paintCtf, paintSurvival } from './art';
+
+/** A game mode as its card tells it; `key` is `Rules.mode`. */
+type Mode = {
+  key: 'ctf' | 'survival';
+  /** The short badge, also shown beside the settings on the map screen. */
+  tag: string;
+  name: string;
+  /** One line under the name: who plays against whom. */
+  pitch: string;
+  /** The rules, a line each. */
+  rules: string[];
+  /** Three facts at a glance. */
+  facts: string[];
+  lore: string;
+  paint: (g: CanvasRenderingContext2D) => void;
+};
+
+export const MODES: Mode[] = [
+  {
+    key: 'ctf',
+    tag: 'CTF',
+    name: 'Capture the flag',
+    pitch: 'Team against team, across the rooftops.',
+    rules: [
+      'Two teams, two flags. Take the enemy flag from its base and run it home.',
+      'A capture counts only while your own flag is at home.',
+      'First to 3 captures wins, or the team ahead after 8 minutes.',
+    ],
+    facts: ['2 teams', '8 min', 'Players and bots'],
+    lore:
+      'When the old district closed, the runners kept its roofs. Each crew flies a flag over its tower, ' +
+      'and a flag is only worth what it costs to carry home. Tonight two crews want the same wind.',
+    paint: paintCtf,
+  },
+  {
+    key: 'survival',
+    tag: 'SRV',
+    name: 'Survival',
+    pitch: 'Everyone together, against the hive.',
+    rules: [
+      'One side of players and allied bots against waves of xenomorphs.',
+      'Each wave is stronger than the last. Hold out 5 minutes.',
+      'If everyone is down at once, the match is lost. Their acid blood burns: kill them at range.',
+    ],
+    facts: ['Co-op', '5 min', 'Endless waves'],
+    lore:
+      'The colony stopped answering three days ago, and your ship was the nearest. What met you at ' +
+      'the airlock was not the colonists. It climbs the walls and bleeds acid, and there is more of ' +
+      'it every minute. The dropship is coming back. Be alive when it lands.',
+    paint: paintSurvival,
+  },
+];
+
+/** The card of each mode, appended to `root`; `pick` runs with the mode's key on a click. */
+export const modeCards = (root: HTMLElement, pick: (key: string) => void) =>
+  MODES.map(mode => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'mode-card';
+    card.dataset.game = mode.key;
+    card.innerHTML =
+      `<span class="art"><canvas width="${ART_W}" height="${ART_H}"></canvas><b>${mode.tag}</b></span>` +
+      `<span class="body"><strong>${mode.name}</strong><em>${mode.pitch}</em>` +
+      `<span class="facts">${mode.facts.map(f => `<span>${f}</span>`).join('')}</span>` +
+      `<span class="rules">${mode.rules.map(r => `<span>${r}</span>`).join('')}</span>` +
+      `<span class="lore"><small>Story</small>${mode.lore}</span>` +
+      `<span class="cta">Choose ${mode.name.toLowerCase()} →</span></span>`;
+    mode.paint(card.querySelector('canvas')!.getContext('2d')!);
+    card.addEventListener('click', () => pick(mode.key));
+    root.append(card);
+    return card;
+  });

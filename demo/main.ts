@@ -2,6 +2,7 @@ import { tinyFps } from '../src/client';
 import type { TinyFps } from '../src/client';
 import { localSocket } from '../src/local';
 import { MAPS } from '../src/shared/maps';
+import { MODES, modeCards } from './modes';
 
 /** When this page was built or served (vite.config.ts): tabs of another build do not share a local room. */
 declare const __BUILD__: string;
@@ -73,11 +74,6 @@ const FEEL = [
   'They are quick and accurate, and often dash out of the way of a shot.',
   'They react at once, aim true and dodge almost every shot.',
 ];
-/** The games the page offers (Rules.mode): the card under the pick says what each is. */
-const GAMES: Record<string, [string, string, string]> = {
-  ctf: ['CTF', 'Capture the flag', 'First to 3 captures, or the lead after 8 minutes'],
-  survival: ['SRV', 'Survival', 'Everyone together against xenomorph waves: hold out 5 minutes'],
-};
 const BOTS: Record<string, string> = {
   0: 'No bots: the teams are the people who join.',
   4: 'Bots fill each team up to 2 players and make way when people join.',
@@ -97,6 +93,23 @@ const VERSUS: Record<string, string> = { 0: 'None', 4: '2 v 2', 8: '4 v 4' };
 
 let game: TinyFps | undefined;
 
+/** The mode last shown over the maps: its picture is painted again only when it changes. */
+let shown = '';
+/** The map screen's banner: the mode picked, its picture small, its facts and its rules in a line. */
+const chosen = (key: string) => {
+  const mode = MODES.find(m => m.key == key)!;
+  if (key != shown) {
+    shown = key;
+    $('game-tag').textContent = mode.tag;
+    $('game-name').textContent = mode.name;
+    $('game-hint').textContent = mode.pitch;
+    $('game-facts').innerHTML = mode.facts.map(f => `<span>${f}</span>`).join('');
+    $('game-rules').textContent = mode.rules.join(' ');
+    mode.paint($<HTMLCanvasElement>('game-art').getContext('2d')!);
+  }
+  return mode;
+};
+
 /** The hints, the server URL and the summary under Play follow the choices, kept for the next visit. */
 const sync = () => {
   save();
@@ -108,10 +121,7 @@ const sync = () => {
   ($('bots') as HTMLFieldSetElement).disabled = server;
   // A server plays its own game (MODE) too.
   ($('games') as HTMLFieldSetElement).disabled = server;
-  const [tag, title, hint] = GAMES[fields.game.value];
-  $('game-tag').textContent = tag;
-  $('game-name').textContent = title;
-  $('game-hint').textContent = hint;
+  const title = chosen(fields.game.value).name;
   const survival = fields.game.value == 'survival';
   for (const input of document.querySelectorAll<HTMLInputElement>('input[name="bots"]')) {
     input.nextSibling!.textContent = survival ? ALLIES[input.value][0] : VERSUS[input.value];
@@ -185,6 +195,34 @@ const join = () => {
   game.on('quit', leave);
 };
 
+/**
+ * The title page's two steps (the user, 2026-11-30): the game mode on cards of its own, then the
+ * map and the settings. Each step is a history entry, so the browser's Back returns to the modes.
+ */
+const step = (map: boolean) => {
+  $('modes').hidden = map;
+  form.hidden = !map;
+  $('keys').hidden = !map;
+  $('step-mode').classList.toggle('on', !map);
+  $('step-map').classList.toggle('on', map);
+  for (const card of document.querySelectorAll<HTMLElement>('.mode-card')) {
+    card.classList.toggle('last', card.dataset.game == fields.game.value);
+  }
+};
+const pickMode = (key: string) => {
+  fields.game.value = key;
+  sync();
+  history.pushState({ map: true }, '');
+  step(true);
+  scrollTo(0, 0);
+};
+const toModes = () => (history.state?.map ? history.back() : step(false));
+modeCards($('modes'), pickMode);
+$('back').addEventListener('click', toModes);
+// The breadcrumb's first step goes back too, from the maps.
+$('crumb-mode').addEventListener('click', () => form.hidden || toModes());
+addEventListener('popstate', () => step(!!history.state?.map));
+
 const leave = () => {
   game?.destroy();
   game = undefined;
@@ -231,6 +269,8 @@ fields.skill.value = pick(
   '4',
 );
 sync();
+// A link that names the game opens on the maps; otherwise the modes come first.
+step(q.has('game') || q.has('name'));
 if (q.has('name')) {
   join();
 }

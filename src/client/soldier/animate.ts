@@ -131,9 +131,9 @@ export const animate = (
         const was = EXEC.TICKS - r.p.lock! < EXECUTE.KNEEL[0];
         if (was && EXEC.TICKS - p.lock! >= EXECUTE.KNEEL[0]) {
           const chest: Vec3 = [p.x, p.y + (r.fist ? 1.05 : 1.25), p.z];
-          tracer?.gore?.(chest, r.fist ? PUMMEL.SPURT[0] : EXECUTE.WOUND, 2.5);
+          tracer?.gore?.(chest, r.fist ? PUMMEL.SPURT[0] : EXECUTE.WOUND, 2.5, undefined, xeno);
           if (r.fist) {
-            tracer?.gore?.([p.x, p.y + 1.5, p.z], PUMMEL.SPURT[1], 1.5);
+            tracer?.gore?.([p.x, p.y + 1.5, p.z], PUMMEL.SPURT[1], 1.5, undefined, xeno);
           } else {
             tracer?.shock(chest);
           }
@@ -144,9 +144,9 @@ export const animate = (
         const neck: Vec3 =
           r.fist && head ? [head[0], head[1] + 0.1, head[2]] : [p.x, p.y + 1.05, p.z];
         if (r.fist) {
-          tracer?.gore?.(neck, PUMMEL.BURST[0], PUMMEL.BURST[1]);
+          tracer?.gore?.(neck, PUMMEL.BURST[0], PUMMEL.BURST[1], undefined, xeno);
         } else {
-          tracer?.gore?.(neck, EXECUTE.NECK, 3.5);
+          tracer?.gore?.(neck, EXECUTE.NECK, 3.5, undefined, xeno);
           tracer?.shock(neck);
         }
         r.bleed = EXECUTE.BLEEDING;
@@ -178,7 +178,7 @@ export const animate = (
       if (r.bleed && r.cut?.at) {
         r.bleed = Math.max(r.bleed - dt, 0);
         r.gore = (r.gore ?? 0) + EXECUTE.BLEED * dt;
-        tracer?.gore?.(r.cut.at, Math.floor(r.gore), 1.5);
+        tracer?.gore?.(r.cut.at, Math.floor(r.gore), 1.5, undefined, xeno);
         r.gore %= 1;
       }
       // Its prey's blood as it eats: spurting from his head, a burst as it goes.

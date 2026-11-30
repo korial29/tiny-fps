@@ -294,6 +294,19 @@ describe('drawing and sheathing the katana', () => {
     expect(ids()).toEqual([SOUND.IGNITE]);
   });
 
+  it('play the draw of a blade spawned with in hand, on the very first frame', () => {
+    const ninja = setup();
+    for (let i = 0; i < 29; i++) {
+      ninja.frame(player({ ammo: 12, blade: true, wield: true }));
+    }
+    expect(ninja.ids()).toEqual([SOUND.IGNITE]);
+    const hunter = setup(() => true);
+    for (let i = 0; i < 29; i++) {
+      hunter.frame(player({ ammo: 12, mag: 1, blade: true, wield: true }));
+    }
+    expect(hunter.ids()).toEqual([SOUND.HUNTER_BLADE_DRAW]);
+  });
+
   it('play no sheath for a katana that is lost, going down', () => {
     const { frame, ids } = setup();
     frame(player({ ammo: -1, blade: true, wield: true }));

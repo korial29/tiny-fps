@@ -25,6 +25,7 @@ import { felled, within } from '../gun';
 import { forward, stumble } from '../physics';
 import { FRAG } from '../protocol';
 import { PHASE, reaches as atPost } from '../station';
+import { isSurvival } from '../survival';
 import { FALL, LIMB, MODE } from '../types';
 import { FREE } from './shared';
 import type { Player } from './shared';
@@ -65,6 +66,11 @@ export const duelling = {
       const d = Math.hypot(dx, dz) || 1;
       this.harm(prey, Infinity, eater, FRAG.GLORY, felled(FALL.STRUCK, dx / d, dz / d));
       prey.state.lost = head;
+      // An executed xenomorph's acid blood burns its executioner (survival's close kill splashes
+      // it already, waves.ts splash()).
+      if (exec && !isSurvival(this.rules)) {
+        this.acid(prey, eater);
+      }
       // The xenomorph that ate him gets XENO_FEED health back (the user, 2026-11-17).
       if (!exec) {
         eater.state.hp = Math.min(eater.state.hp + XENO_FEED, this.kit(eater).hp);

@@ -582,7 +582,7 @@ design in the spirit of a TV mystery bunker; the logo on its screen is our own e
   and the armoury south, five steps down to the computer room at 1.8 m. The console (`POST`) is the
   mission's: `StationDef.kind = 'bunker'`.
 - **The mission**: the station's rules (`Station` in `station.ts`, READY, ARMED, STRUCK, COOL;
-  30 s, 15 s, 90 s). Pressing shows the DARMA PROJECT logo and the countdown on the terminal;
+  60 s, 15 s, 90 s). Pressing shows the DARMA PROJECT logo and the countdown on the terminal;
   at 0 a blinding flash (`fx.blind(true)`, `FLASH` in `effects.ts`) kills the enemy, who respawns
   after the hold ("BURNT BY THE FLASH").
 - **Bots** (`room/bunker.ts`, `bunkerErrands()`, from `SORTIE_AFTER`): one bot a team, the nearest

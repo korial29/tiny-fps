@@ -37,13 +37,13 @@ export const PHASE = { READY: 0, ARMED: 1, STRUCK: 2, COOL: 3 } as const;
 
 /**
  * Metres from the console's sides on the floor plane within which a player on foot reaches its
- * button, and the ticks of the countdown (30 s), of the disintegrated team's wait (15 s) and of the
+ * button, and the ticks of the countdown (60 s; 30 was too short for the other team to come and cancel it), of the disintegrated team's wait (15 s) and of the
  * recharge from the strike or the cancel to the next mission (90 s); a ship left empty in the
  * station goes home RECALL ticks after the last player has left it (20 s).
  */
 export const STATION = {
   REACH: 1,
-  ARM: 30 * TICK_HZ,
+  ARM: 60 * TICK_HZ,
   OUT: 15 * TICK_HZ,
   COOL: 90 * TICK_HZ,
   RECALL: 20 * TICK_HZ,

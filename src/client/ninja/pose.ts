@@ -2,7 +2,8 @@
 // hand, flat before his hips at rest; raised, his trunk turned side-on and the right hand drawing
 // the string to his cheek.
 import { CHARGE_TICKS } from '../../shared/constants';
-import { inv, wield } from '../body';
+import { inv } from '../body/constants';
+import { wield } from '../body/wield';
 import { add, basis, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, solve } from '../rig';
@@ -13,6 +14,11 @@ import { YUMI } from './arms';
 export interface Hold {
   at: Vec3;
   axes: [Vec3, Vec3, Vec3];
+  /**
+   * In the own first-person view (view.ts), the arrow drawn apart from the bow, thinner, where it
+   * is (on the string or in the right hand), null with none; absent, the bow's own nocked arrow.
+   */
+  arrow?: Hold | null;
 }
 
 /** How far the trunk turns side-on with the yumi raised (rad), and the bow hand's reach (m). */
@@ -29,7 +35,7 @@ const at = (o: Vec3, ...terms: [Vec3, number][]): Vec3 =>
   terms.reduce<Vec3>((p, [v, k]) => add(p, v.map(c => c * k) as Vec3), o);
 
 /** The axes of a weapon pointing along `fwd`, its up as near `up` as square to it. */
-const frameOf = (fwd: Vec3, up: Vec3): [Vec3, Vec3, Vec3] => {
+export const frameOf = (fwd: Vec3, up: Vec3): [Vec3, Vec3, Vec3] => {
   const f = unit(fwd);
   const u = unit(sub(up, f.map(v => v * dot(up, f)) as Vec3));
   return [cross(f, u), u, f];

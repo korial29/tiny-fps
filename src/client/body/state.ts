@@ -5,6 +5,7 @@ import { createFours } from '../fours';
 import { firsts, pressAt } from '../gun';
 import type { Vec3 } from '../mesh';
 import { createTrail } from '../trail';
+import type { BowView } from '../ninja/view';
 import { THROW } from './constants';
 
 /**
@@ -107,6 +108,10 @@ export interface BodyState {
   discIn(): boolean;
   /** How far the Hunter's own shoulder cannon is folded out: 0 stowed, 1 out (unfold()). */
   cannon: number;
+  /** Seconds since the own player's last shot (`shots`): the ninja's loose of an arrow. */
+  loosed: number;
+  /** The ninja's yumi in view as of the last pose() (ninja/view.ts), undefined out of his hands. */
+  bow: BowView | undefined;
   /** Whether the Hunter's own shoulder cannon is in use (the state drawn has it masked). */
   railed: boolean;
   since: number;
@@ -178,6 +183,8 @@ export const createState = (world?: World): BodyState => {
     discIn: () => !st.discOut || st.discThrow < THROW.release,
     cannon: 0,
     railed: false,
+    loosed: Infinity,
+    bow: undefined,
     since: 9,
     fresh: firsts(),
     first: false,

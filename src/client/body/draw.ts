@@ -237,6 +237,8 @@ export const drawOf =
             gunAxes(s.rot[J.HAND_R]) as [Vec3, Vec3, Vec3],
             sided ? 4 : kind,
             st.me,
+            2,
+            st.bow,
           );
         } else if (st.hunter && kind === 0 && !sided) {
           // In close detail (lod 2): the round scope and the lit buttons (harpoonFine()).

@@ -47,6 +47,10 @@ export const createBody = (world?: World): Body => {
         const [hinge, q] = cannonInView(st.cannon, st.target);
         return add(hinge, model(spin(q, CANNON_MUZZLE)));
       }
+      if (st.bow) {
+        // The ninja's arrow leaves from its head on the string (ninja/view.ts).
+        return st.bow.tip;
+      }
       return tip(...holster(st), st.me ? kindOf(st.me) : 0, st.hunter && !!st.me?.sided);
     },
     spun: () => (st.me && st.prog >= 0 ? SWAY * bent(st.me, st.prog)[0] * st.w.blade : 0),

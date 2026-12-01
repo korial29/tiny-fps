@@ -38,6 +38,7 @@ export const updateOf =
     // A new shot with the disc in hand is a throw (gun.ts STRIKE.DISK): the arm sweeps it out.
     st.discThrow =
       st.hunter && p.rifled && st.me && p.shots !== st.me.shots ? 0 : st.discThrow + dt;
+    st.loosed = st.me && p.shots !== st.me.shots ? 0 : st.loosed + dt;
     const out = st.hunter && !!p.clip;
     st.discBack = st.discOut && !out ? 0 : st.discBack + dt;
     st.discOut = out;

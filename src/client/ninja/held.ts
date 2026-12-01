@@ -7,9 +7,12 @@ import type { PlayerState } from '../../shared/types';
 import { place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { kunai, shuriken, spikes, yumi } from './arms';
+import { arrow, kunai, shuriken, spikes, yumi } from './arms';
 import type { Lod } from './arms';
 import type { Hold } from './pose';
+
+/** The own arrow's thickness in the first-person view, against its length. */
+const THIN: Vec3 = [0.5, 0.5, 1];
 
 /**
  * The yumi's frame in a hand along `axes`: a bow is held upright whatever the hand's roll (the gun
@@ -43,12 +46,16 @@ export const heldNinja = (
     const draw = Math.min(1, (p?.charge ?? 0) / CHARGE_TICKS);
     place(
       out,
-      yumi(lod, draw, !!p?.mag),
+      yumi(lod, draw, !!p?.mag && hold?.arrow === undefined),
       hold?.at ?? at,
       hold?.axes ?? upright(axes),
       [0, 0, 0],
       1,
     );
+    if (hold?.arrow) {
+      // Seen from the eye, its shaft thinner: near the cheek it would fill the view.
+      place(out, arrow(lod), hold.arrow.at, hold.arrow.axes, [0, 0, 0], THIN);
+    }
   } else if (kind == 2 && (p?.cap ?? 1) > 0) {
     // The volley in hand (`cap`), fanned between the thumb and the fingers, points forward.
     place(out, spikes(lod, Math.min(p?.cap ?? 3, 3)), at, axes, [0, 0.012, 0], 1);

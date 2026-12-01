@@ -1,9 +1,10 @@
-import { EXEC, HP_MAX, LOCK_WIN } from '../../shared/constants';
+import { DAZE_TICKS, EXEC, HP_MAX, LOCK_WIN } from '../../shared/constants';
+import { SMOKE_R } from '../../shared/ninja/constants';
 import { sabering } from '../../shared/gun';
 import { XENOS } from '../../shared/survival';
 import { createRot } from '../survival/rot';
 import { isNeutral, looked } from '../survival/look';
-import { basis, dot } from '../mesh';
+import { basis, dot, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { mapOf } from '../../shared/maps';
 import { bruise, eyeHeight } from '../../shared/physics';
@@ -490,6 +491,23 @@ export const play = (
     hud.hurt(fx.hurt);
     hud.fury(!!me?.fury);
     hud.glare(fx.glare);
+    // A ninja's bo-shuriken poisons past a blow's daze; his smoke greys the view of whoever is in it.
+    const venom = me ? Math.min(1, Math.max(0, ((me.daze ?? 0) - DAZE_TICKS) / 30)) : 0;
+    const smoke = tracer
+      .thick()
+      .reduce(
+        (k, [c, t]) =>
+          Math.max(
+            k,
+            t *
+              Math.min(
+                1,
+                Math.max(0, (0.9 * SMOKE_R - Math.hypot(...sub(eye, c))) / (0.4 * SMOKE_R)),
+              ),
+          ),
+        0,
+      );
+    hud.haze(venom, smoke);
     const carrying = !!match?.flags.some(f => f.state === FLAG.CARRIED && f.by == you.id);
     const car = driving ? rovers[wheel] : undefined;
     // Anyone but the xenomorph sees the foes weak enough for an execution flash, the katana's or

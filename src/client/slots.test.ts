@@ -67,7 +67,6 @@ describe('the weapon keys', () => {
 
   for (const [name, role] of [
     ['marine', ROLE.MARINE],
-    ['ninja', ROLE.NINJA],
     ['astronaut', ROLE.ASTRONAUT],
   ] as const) {
     for (const pad of ['Digit', 'Numpad']) {
@@ -102,6 +101,40 @@ describe('the weapon keys', () => {
       });
     }
   }
+
+  it("puts the ninja's own weapons on 1 to 5: katana, shuriken, yumi, bo-shuriken, kunai (the user, 2026-11-30)", () => {
+    const LABELS = ['1 katana', '2 shuriken', '3 bow', '4 spikes', '5 kunai'];
+    const OWN = [BLADE, WEAPON.SIDE, GUN, RAIL, RIFLE];
+    ctl.own = true;
+    hud.wear(0, { role: ROLE.NINJA });
+    const { p } = at(0, 0);
+    Object.assign(p, loaded({ ammo: 12, mag: 1, blade: true, rail: 12, rifle: 8, side: 30 }));
+    for (const n of [1, 2, 3, 4, 5, 3, 1, 5, 2, 4]) {
+      key(`Digit${n}`);
+      expect(ctl.weapon, `Digit${n}`).toBe(OWN[n - 1]);
+      step(p, { seq: 0, keys: ctl.take(), yaw: 0, pitch: 0 }, yard, 0, true, [], KITS[ROLE.NINJA]);
+      expect(p.sided ? WEAPON.SIDE : inHand(p), `Digit${n} in hand`).toBe(OWN[n - 1]);
+      expect(p.fists).toBe(false);
+      hud.vitals(
+        p.hp,
+        p.sided ? p.side! : p.ammo,
+        !!p.blade,
+        !!p.wield,
+        p.rail,
+        !!p.railed,
+        0,
+        false,
+        p.rifle,
+        !!p.rifled,
+        0,
+        0,
+        false,
+        !!p.sided,
+        p.sided ? p.ammo : p.side,
+      );
+      expect(lit(), `Digit${n} on the HUD`).toEqual([LABELS[n - 1]]);
+    }
+  });
 
   it('keeps the weapon in hand on a key whose weapon he does not carry, and hides its slot', () => {
     const { p } = at(0, 0);

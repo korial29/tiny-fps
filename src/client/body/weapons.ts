@@ -128,7 +128,9 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
   // The rail gun takes the left hand too, on its front grip, the elbow down and out; the
   // rifle's handguard lies in its palm, a cup (RIFLE_HOLD).
   const two =
-    sd < 0 && ((st.me?.railed && !st.hunter) || (st.me?.rifled && !st.hunter) || st.harpoonDraw)
+    sd < 0 &&
+    !st.ninja &&
+    ((st.me?.railed && !st.hunter) || (st.me?.rifled && !st.hunter) || st.harpoonDraw)
       ? st.w.gun * free
       : 0;
   if (two > 0.002) {
@@ -163,7 +165,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
   const sp = st.me ? swapOf(st.me) : -1;
   const rail = !!st.me?.railed;
   const onLoad =
-    sd < 0 && !st.harpoonDraw && sp >= 0
+    sd < 0 && !st.ninja && !st.harpoonDraw && sp >= 0
       ? st.w.gun *
         free *
         (rail
@@ -174,7 +176,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
   // the hand off the gun down to it, into it and the battery out, then up with it under the
   // grip, where the gun takes it (above BROUGHT). The battery is drawn in the hand (carried).
   const fetch =
-    sd < 0 && !st.harpoonDraw && sp >= 0 && !rail
+    sd < 0 && !st.ninja && !st.harpoonDraw && sp >= 0 && !rail
       ? st.w.gun * free * ease(span(sp, 0.12, 0.2)) * (1 - ease(span(sp, BROUGHT - 0.03, BROUGHT)))
       : 0;
   if (sd < 0) {

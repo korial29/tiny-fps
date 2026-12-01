@@ -1750,7 +1750,7 @@ describe('a punch (the user, 2026-11-11: hit with the fists; half a point, the t
   });
 });
 
-describe('the fists’ blows (the user, 2026-11-13: a combo, a running punch, the ninja twice as fast)', () => {
+describe('the fists’ blows (the user, 2026-11-13: a combo, a running punch; the ninja has none, ninja/arsenal.test.ts)', () => {
   const BARE = { ammo: -1 };
   const facing = (role?: number) => {
     const m = match();
@@ -1863,25 +1863,6 @@ describe('the fists’ blows (the user, 2026-11-13: a combo, a running punch, th
     // A run is no sprint: a jab, which does not reach so far.
     expect(tried(2, 0)).toMatchObject({ cut: BLOW.JAB, hits: 0 });
     expect(PUNCHES[BLOW.LUNGE].reach).toBeGreaterThan(PUNCH.reach + 0.5);
-  });
-
-  it('runs a ninja’s blows and their chain twice as fast as a marine’s', () => {
-    const steps = (role?: number) => {
-      const m = facing(role);
-      m.send(m.cy, KEY.FISTS | FIRE);
-      let n = 1 + until(m, struckOf, KEY.FISTS);
-      m.send(m.cy, KEY.FISTS | FIRE);
-      n += 1 + until(m, struckOf, KEY.FISTS);
-      m.send(m.cy, KEY.FISTS | FIRE);
-      expect(m.state(m.cy).cut).toBe(BLOW.HOOK);
-      n += 1 + until(m, p => !p.swing, KEY.FISTS);
-      return [n, m.state(m.cy).hits];
-    };
-    const [marine, ninja] = [steps(), steps(ROLE.NINJA)];
-    expect(marine[1]).toBe(3);
-    expect(ninja[1]).toBe(3);
-    // Half the steps, and a few more: the swing stops on each strike tick so none is skipped.
-    expect(ninja[0]).toBeLessThanOrEqual(marine[0] * 0.6);
   });
 });
 

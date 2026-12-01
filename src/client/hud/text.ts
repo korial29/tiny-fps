@@ -1,4 +1,11 @@
-import { PARRY, PARRY_WIDE, RULES, XENO_HP } from '../../shared/constants';
+import { PARRY, PARRY_WIDE, RULES, TICK_HZ, XENO_HP } from '../../shared/constants';
+import {
+  ARROW_HP,
+  KUNAI_HP,
+  SHURIKEN_FAN,
+  SPIKE_VOLLEY,
+  VENOM_TICKS,
+} from '../../shared/ninja/constants';
 
 /** The menu of a game paused by Escape (the user, 2026-11-12): play on, then the two parts of the title screen it opens, then leave. */
 export const PAUSE = ['Resume', 'Controls', 'Character', 'Audio', 'Quit'];
@@ -38,8 +45,8 @@ export const ROLES: [name: string, pros: string, cons: string, where: string][] 
   ],
   [
     'Ninja',
-    `20 % faster, higher jumps, 2× wall-run time, 3 dashes. Starts with a katana. Katana and fists attack twice as fast. Between swings the katana parries ${Math.round(PARRY * 100)} % of frontal shots even on the run, deflecting ${Math.round(PARRY_WIDE * 100)} % of parries sideways and the rest toward the aim.`,
-    'Half ammo, magazine size, fire rate and damage. Guns slow movement.',
+    `20 % faster, higher jumps, 2× wall-run time, 3 dashes. Slot 1 is his katana, which cuts twice as fast; between swings it parries ${Math.round(PARRY * 100)} % of frontal shots even on the run, deflecting ${Math.round(PARRY_WIDE * 100)} % of parries sideways and the rest toward the aim. He finds his own weapons on the racks: slot 2 shuriken (1 HP each, hold to throw a stream, G throws a fan of ${SHURIKEN_FAN}), slot 3 a yumi bow (hold to draw: ${ARROW_HP.join(', ')} HP as it is drawn), slot 4 bo-shuriken (a click throws a fanned volley of ${SPIKE_VOLLEY} spikes, 1 HP each, whose poison slows and darkens the view for ${VENOM_TICKS / TICK_HZ} seconds), slot 5 kunai (${KUNAI_HP} HP each, G throws a smoke bomb that hides everyone inside).`,
+    'Takes none of the marine’s guns. No fists. Drawing the bow slows him down.',
     'City maps',
   ],
   [
@@ -122,6 +129,16 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
       ],
       ['Wheel', 'next weapon'],
       ['G|or|Right click', 'gun: burst of 3; rail gun: shock ring; rifle: grenade', 'KeyG'],
+    ],
+  ],
+  [
+    'Ninja',
+    [
+      ['1', 'katana'],
+      ['2', 'shuriken: hold to throw a stream, G a fan'],
+      ['3', 'yumi: hold to draw, let go to loose the arrow'],
+      ['4', 'bo-shuriken: a volley of 3 poisoned spikes'],
+      ['5', 'kunai; G throws a smoke bomb'],
     ],
   ],
   [

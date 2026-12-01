@@ -26,7 +26,9 @@ import { DISC_DRAW, settle, supple } from '../hunter';
 import { shafted } from './harpoon';
 import { BROUGHT, aimed, axes, grip, handOf, kindOf, loadFrame, span, swapOf } from '../gun';
 import { SLASH_TOP } from '../katana';
-import { basis } from '../mesh';
+import { archer, drawn, raise } from '../ninja/pose';
+import { freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
+import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { fetched, pouchAt } from '../pouch';
 import { JOINT as J, REST, RESTS, axis, mul, rest, slerp, solve, turn } from '../rig';
@@ -134,6 +136,7 @@ const BARE: Pose = Object.freeze({ ...rest(), rot: Object.freeze(rest().rot) as 
 
 export const stance = (r: Runner) => {
   const { p } = r;
+  r.hold = undefined;
   // Down or floored, the weapon stays in the hand as it falls. At the wheel both hands are on the yoke.
   const lying = !!p.down || floored(p) || driving(r);
   // In a glory kill (feast.ts) the arms are the kill's: no weapon is held up.
@@ -262,7 +265,34 @@ export const stance = (r: Runner) => {
       r.look?.role === ROLE.HUNTER,
     );
     s = solve(pose);
-  } else if ((p.railed || (p.rifled && r.look?.role !== ROLE.HUNTER)) && !busy) {
+  } else if (
+    r.look?.role === ROLE.NINJA &&
+    !busy &&
+    !p.fists &&
+    !p.sided &&
+    !p.railed &&
+    !p.rifled &&
+    p.ammo >= 0
+  ) {
+    // The ninja's yumi in both hands (ninja/pose.ts), where the bow is drawn too.
+    const raised = raise(r.aim, p.charge ?? 0);
+    const { pose: held, hold } = archer(
+      pose,
+      s,
+      p.yaw,
+      p.pitch,
+      raised,
+      drawn(p.charge ?? 0),
+      !!p.mag,
+    );
+    pose = held;
+    r.hold = hold;
+    s = solve(pose);
+  } else if (
+    ((p.railed && r.look?.role !== ROLE.NINJA) ||
+      (p.rifled && r.look?.role !== ROLE.HUNTER && r.look?.role !== ROLE.NINJA)) &&
+    !busy
+  ) {
     // The rail gun or the rifle in both hands, at the ready when not firing: the left on its front grip, the
     // elbow down and out. On a wall it is put away, unless its bolt is going out (stowed()).
     if (p.railed && stowed(p)) {
@@ -273,7 +303,13 @@ export const stance = (r: Runner) => {
   } else if (r.look?.role === ROLE.HUNTER && handOf(p) === 0 && !p.sided && !busy) {
     pose = shafted(pose, r);
     s = solve(pose);
-  } else if ((r.aim > 0.01 || checking(r) > 0.01) && p.ammo >= 0 && !p.fists && !busy) {
+  } else if (
+    (r.aim > 0.01 || checking(r) > 0.01) &&
+    (p.ammo >= 0 || ((p.railed || p.rifled) && r.look?.role === ROLE.NINJA)) &&
+    !p.fists &&
+    !busy
+  ) {
+    // The ninja's bo-shuriken (`railed`) are thrown from one hand, as the gun is held.
     // Seated, the eye the gun is held out from is lower. Standing still, he looks at it now and
     // then (inspected()).
     const k = checking(r);
@@ -284,15 +320,34 @@ export const stance = (r: Runner) => {
         ? inspected(p, r.focus, k / (k + r.aim))
         : aimed(p.mode == MODE.RIDE ? { ...p, y: p.y - SEATED } : p, r.focus),
       Math.max(r.aim, k),
-      r.look?.role === ROLE.HUNTER ? 0 : kindOf(p),
+      r.look?.role === ROLE.HUNTER || (r.look?.role === ROLE.NINJA && (p.railed || p.rifled))
+        ? 0
+        : kindOf(p),
     );
+    s = solve(pose);
+  }
+  // The ninja's throws take his right arm (ninja/throw.ts), from his eye along his look.
+  const th = r.look?.role === ROLE.NINJA && !busy ? throwOf(p, r.since, r.before) : undefined;
+  // His left hand off any grip, loose before his belly, while a weapon to throw is in his right.
+  const loose = r.look?.role === ROLE.NINJA && !busy && thrownOf(p, r.since) >= 0;
+  if (th || loose) {
+    // A copy: the gait's pose is kept from call to call, and the slerps would pile up in it.
+    pose = { ...pose, rot: pose.rot.slice() };
+    const look = basis(p.yaw, p.pitch);
+    const eye = add(s.pos[J.HEAD], look[2].map(v => v * 0.08) as Vec3);
+    if (th) {
+      throwArm(pose, th, eye, look, 1);
+    }
+    if (loose) {
+      freeLeft(pose, eye, basis(p.yaw, 0), 1);
+    }
     s = solve(pose);
   }
   // In a swap of the gun or the rifle the left hand fetches the new battery from the pouch on the
   // hip and brings it up under the grip (pouch.ts, the user, 2026-11-09).
   const sp = swapOf(p);
   const w =
-    busy || p.wield || p.railed || sp < 0
+    busy || p.wield || p.railed || sp < 0 || r.look?.role === ROLE.NINJA
       ? 0
       : ease(span(sp, 0.12, 0.2)) * (1 - ease(span(sp, BROUGHT - 0.03, BROUGHT)));
   let carry: [Vec3, Vec3[]] | undefined;

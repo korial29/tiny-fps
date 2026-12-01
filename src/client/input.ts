@@ -63,14 +63,17 @@ export const WHEEL_MS = 250;
 
 /**
  * The weapon chosen. The values are the wire's and the HUD's, not the keys' order: SLOTS has that.
- * SIDE is the Hunter's pistol, which KEY.FISTS asks for on the wire (he has no fists).
+ * SIDE is the Hunter's pistol or the ninja's shuriken, which KEY.FISTS asks for on the wire (neither
+ * has fists).
  */
 export const WEAPON = { GUN: 0, BLADE: 1, RAIL: 2, RIFLE: 3, FISTS: 4, SIDE: 5 } as const;
 
 /**
- * The weapon on each key, 1 to 5. The marine, the ninja and the astronaut: fists, katana, pistol,
- * assault (laser) rifle, Tesla (rail) gun (the user, 2026-11-24). The Hunter: wrist blades, his
- * pistol, harpoon, shoulder cannon, disc (the user, 2026-11-26: the pistol on 2, the rest one key on).
+ * The weapon on each key, 1 to 5. The marine and the astronaut: fists, katana, pistol, assault
+ * (laser) rifle, Tesla (rail) gun (the user, 2026-11-24). A class with its own arsenal (OWN_SLOTS):
+ * the Hunter's wrist blades, pistol, harpoon, shoulder cannon, disc (the user, 2026-11-26: the
+ * pistol on 2, the rest one key on), and the ninja's katana, shuriken, yumi, bo-shuriken, kunai (the
+ * user, 2026-11-30), each in the same field.
  */
 export const SLOTS: readonly number[] = [
   WEAPON.FISTS,
@@ -79,14 +82,15 @@ export const SLOTS: readonly number[] = [
   WEAPON.RIFLE,
   WEAPON.RAIL,
 ];
-const HUNTER_SLOTS: readonly number[] = [
+const OWN_SLOTS: readonly number[] = [
   WEAPON.BLADE,
   WEAPON.SIDE,
   WEAPON.GUN,
   WEAPON.RAIL,
   WEAPON.RIFLE,
 ];
-const slots = (hunter: boolean) => (hunter ? HUNTER_SLOTS : SLOTS);
+/** `own`: the player's class has its own arsenal (the Hunter's, the ninja's): OWN_SLOTS, no fists. */
+const slots = (own: boolean) => (own ? OWN_SLOTS : SLOTS);
 
 /** The weapon in a slot (the key's number less one). */
 export const slotted = (slot: number, hunter = false): number => slots(hunter)[slot];
@@ -102,9 +106,9 @@ export const picked = (weapon: number, code: string, hunter = false): number => 
 };
 
 /**
- * Which weapons a player has, by WEAPON: the gun (the Hunter's harpoon), the katana, the rail gun,
- * the laser rifle, the fists (never the Hunter's) and the Hunter's pistol (his alone); all he can
- * have when there is no state yet.
+ * Which weapons a player has, by WEAPON: the gun (the Hunter's harpoon, the ninja's yumi), the
+ * katana, the rail gun, the laser rifle, the fists (none with an own arsenal) and the Hunter's
+ * pistol or the ninja's shuriken; all he can have when there is no state yet.
  */
 export const owned = (p?: PlayerState, hunter = false): boolean[] =>
   p
@@ -127,7 +131,7 @@ export const chosen = (
   now?: PlayerState,
   hunter = false,
 ): number => {
-  // The Hunter's wrist blades come first (the user, 2026-11-23).
+  // The Hunter's wrist blades come first (the user, 2026-11-23), the ninja's katana too.
   if (!now || now.down) {
     return hunter ? WEAPON.BLADE : WEAPON.GUN;
   }
@@ -135,7 +139,8 @@ export const chosen = (
     return +!!now.wield;
   }
   // A weapon just found comes to hand: the katana, the rail gun or the rifle, and for the Hunter,
-  // who starts with his blades alone (the user, 2026-11-26), the harpoon, the cannon or the disc.
+  // who starts with his blades alone (the user, 2026-11-26), the harpoon, the cannon or the disc;
+  // for the ninja, with his katana alone, the yumi, the bo-shuriken, the kunai or the shuriken.
   const [a, b] = [owned(was, hunter), owned(now, hunter)];
   const found = (hunter ? [0, 2, 3, 5] : [1, 2, 3]).find(k => b[k] && !a[k]);
   return weapon === WEAPON.FISTS ? weapon : (found ?? weapon);
@@ -182,6 +187,8 @@ export interface Controls {
   vision: number;
   /** Whether the local player chose the Hunter class. */
   hunter: boolean;
+  /** Whether his class has its own arsenal (the Hunter, the ninja): OWN_SLOTS and no fists. */
+  own: boolean;
   canScope: boolean;
   scoped: boolean;
   /**
@@ -242,6 +249,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
     beast: false,
     vision: 0,
     hunter: false,
+    own: false,
     canScope: false,
     scoped: false,
     peek() {
@@ -270,8 +278,8 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
       return keys;
     },
     track: (was, now) => {
-      c.weapon = chosen(c.weapon, was, now, c.hunter);
-      have = owned(now, c.hunter);
+      c.weapon = chosen(c.weapon, was, now, c.own);
+      have = owned(now, c.own);
       if (
         !now ||
         now.down ||
@@ -346,7 +354,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
         e.preventDefault();
         if (now - swapped >= WHEEL_MS) {
           swapped = now;
-          c.weapon = turned(c.weapon, Math.sign(e.deltaY), have, c.hunter);
+          c.weapon = turned(c.weapon, Math.sign(e.deltaY), have, c.own);
         }
       }
     },
@@ -355,7 +363,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
   on(document, 'keydown', (e: KeyboardEvent) => {
     const bit = keyBit(e.code);
     if (c.locked()) {
-      c.weapon = picked(c.weapon, e.code, c.hunter);
+      c.weapon = picked(c.weapon, e.code, c.own);
     }
     if (e.code == MUTE && !e.repeat && c.locked()) {
       onMute();

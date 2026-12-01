@@ -212,4 +212,16 @@ export const SOUND = {
    * ring as the six blades lock.
    */
   HUNTER_DISC_OPEN: 107,
+  /**
+   * The ninja's own weapons (the user, 2026-11-30): a shuriken whirring off, the yumi let go and
+   * drawn, a bo-shuriken flicked, a kunai thrown, a smoke bomb breaking and steel biting
+   * where one of them strikes.
+   */
+  NINJA_SHURIKEN: 108,
+  NINJA_BOW: 109,
+  NINJA_BOW_DRAW: 110,
+  NINJA_SPIKE: 111,
+  NINJA_KUNAI: 112,
+  NINJA_SMOKE: 113,
+  NINJA_HIT: 114,
 } as const;

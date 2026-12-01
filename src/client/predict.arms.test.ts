@@ -460,7 +460,8 @@ describe('prediction against the room', () => {
         pitch: 0,
       });
     }
-    for (const role of [ROLE.MARINE, ROLE.NINJA]) {
+    // The ninja has no fists (he has his own weapons): only the marine boxes.
+    for (const role of [ROLE.MARINE]) {
       // The guard: the blows the fists threw, stepped with no network.
       const p = spawn(0, world, 0);
       const blows = new Set<number>();

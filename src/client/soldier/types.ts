@@ -1,3 +1,4 @@
+import type { Hold } from '../ninja/pose';
 import type { Choice, PlayerState } from '../../shared/types';
 import type { Face } from '../expression';
 import type { Prey } from '../feast';
@@ -15,6 +16,8 @@ import type { stance } from './stance';
 
 /** What a runner keeps between frames. */
 export interface Runner {
+  /** The ninja's yumi as his hands hold it (ninja/pose.ts), none otherwise. */
+  hold?: Hold;
   /** The player as last seen. */
   p: PlayerState;
   /** Seconds a survival xenomorph has lain in its pool of acid (survival/acid.ts); none while up. */
@@ -29,6 +32,8 @@ export interface Runner {
   /** Seconds since its last shot, and how far its gun arm is raised to aim, eased from 0 to 1. */
   since: number;
   aim: number;
+  /** The seconds between its last two shots: a ninja's throw fades in from the one before (ninja/throw.ts). */
+  before: number;
   /** Where its last shot went, which its gun points at. */
   focus: Vec3;
   /** How far through its katana cut it is, -1 when it is not cutting, the light the blade leaves and the clock of its crackle. */

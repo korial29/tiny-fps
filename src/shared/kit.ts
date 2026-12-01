@@ -24,6 +24,15 @@ import {
   HUNTER_CELLS,
   HUNTER_CELL_TICKS,
 } from './constants';
+import {
+  ARROWS,
+  KUNAIS,
+  KUNAI_COOL,
+  KUNAI_HAND,
+  SHURIKEN_FAN,
+  SPIKES,
+  SPIKE_VOLLEY,
+} from './ninja/constants';
 import type { WorldDef } from './world';
 
 export const ROLE = { MARINE: 0, NINJA: 1, ASTRONAUT: 2, XENO: 3, HUNTER: 4 } as const;
@@ -77,6 +86,8 @@ export interface Kit {
   xeno: boolean;
   /** The Hunter's class identity, used for its weapons and alternate vision modes. */
   hunter?: boolean;
+  /** The ninja's: his own weapons on the racks (ninja/constants.ts), none of the marine's. */
+  ninja?: boolean;
   /**
    * A glory kill's spacing (room.ts feast()): metres this body stands further from the other one
    * than a man's would, front to back, so the two do not go into each other (the user, 2026-11-24).
@@ -113,9 +124,12 @@ const MARINE: Kit = {
 };
 
 /**
- * Faster, higher, twice as long on a wall, three dashes in a row and twice as quick with the blade;
- * with the guns (the user, 2026-11-13) half the ammo, half the magazine, half the rate of fire, half
- * the damage, and slowed hard while one is in hand. The katana in hand strikes balls back (PARRY).
+ * Faster, higher, twice as long on a wall, three dashes in a row and twice as quick with the blade.
+ * The katana in hand strikes balls back (PARRY). He takes none of the marine's guns: the racks give
+ * him his own (the user, 2026-11-30; ninja/constants.ts), in their fields: the yumi's arrows in the
+ * gun's (`ammo`, one nocked in `mag`), the bo-shuriken in the rail gun's (`rail`, a volley in `cap`),
+ * the kunai in the rifle's (`rifle`, `clip`), the shuriken in the Hunter pistol's. Only drawing the
+ * bow slows him (`slow`).
  */
 const NINJA: Kit = {
   run: RUN_SPEED * 1.2,
@@ -126,19 +140,21 @@ const NINJA: Kit = {
   dashes: 3,
   dash: DASH_SPEED,
   haste: 2,
-  ammo: AMMO_MAX / 2,
-  rail: RAIL_MAX / 2,
-  rifle: RIFLE_MAX / 2,
-  cool: GUN_COOLDOWN * 2,
-  rifleCool: RIFLE_COOL * 2,
-  mag: Math.ceil(GUN_MAG / 2),
-  cap: RAIL_CAP / 2,
-  clip: RIFLE_CLIP / 2,
-  damage: 0.5,
+  ammo: ARROWS,
+  rail: SPIKES,
+  rifle: KUNAIS,
+  cool: GUN_COOLDOWN,
+  rifleCool: KUNAI_COOL,
+  mag: 1,
+  cap: SPIKE_VOLLEY,
+  clip: KUNAI_HAND,
+  damage: 1,
+  burst: SHURIKEN_FAN,
   slow: 0.55,
   accel: 1,
   parry: PARRY,
   katana: true,
+  ninja: true,
   hp: HP_MAX,
   gear: true,
   xeno: false,

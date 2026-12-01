@@ -64,8 +64,12 @@ export const move = (
     bodies,
     kit,
     // A gun in hand: one carried, and the katana not in hand (gun.ts's choice at the last step).
-    pace:
-      !p.fists && !p.wield && (p.ammo >= 0 || (p.rail ?? -1) >= 0 || (p.rifle ?? -1) >= 0)
+    // The ninja's weapons are light: only drawing his bow (the gun's slot, a charge) slows him.
+    pace: kit.ninja
+      ? !p.wield && !p.sided && !p.railed && !p.rifled && (p.charge ?? 0) > 0
+        ? kit.slow
+        : 1
+      : !p.fists && !p.wield && (p.ammo >= 0 || (p.rail ?? -1) >= 0 || (p.rifle ?? -1) >= 0)
         ? kit.slow
         : 1,
   };
@@ -110,9 +114,11 @@ export const move = (
     cap(p, SLOW_SPEED);
   }
   // Dazed by a melee hit: the cap climbs back to the sprint as the steps run out, once the stumble is over.
+  // A ninja's bo-shuriken dazes longer (VENOM_TICKS): the cap stays at DAZE_SPEED until the last DAZE_TICKS.
   if (p.daze && !p.stun) {
     p.daze--;
-    cap(p, DAZE_SPEED + ((SPRINT_SPEED - DAZE_SPEED) * (DAZE_TICKS - p.daze)) / DAZE_TICKS);
+    const back = Math.max(0, DAZE_TICKS - p.daze);
+    cap(p, DAZE_SPEED + ((SPRINT_SPEED - DAZE_SPEED) * back) / DAZE_TICKS);
   }
   if (p.y < w.def.floor && p.mode !== MODE.SWIM) {
     // Fallen off the roofs: back at the spawn of the player's id in his team.

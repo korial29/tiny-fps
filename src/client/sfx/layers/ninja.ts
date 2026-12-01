@@ -1,0 +1,50 @@
+import type { Voice } from '../synth';
+
+/** LAYERS from NINJA_SHURIKEN on: the ninja's own weapons (the user, 2026-11-30). */
+export const NINJA: Voice[][] = [
+  // NINJA_SHURIKEN: the flick of the wrist, then the star whirring off: a short bright swish and a
+  // high whistle wavering with its spin.
+  [
+    [0, 1800, 0, 0.001, 0, 0.008, 0, 0.3, 0, 1, 0.12],
+    [3, 7000, -2, 0.001, 0.01, 0.09, 0, 0.5, 0, 1, 0.4],
+    [2, 2600, -0.8, 0.002, 0.02, 0.12, 0.6, 1, 0, 1, 0.12, 0.01],
+  ],
+  // NINJA_BOW: the string let go: its slap on the glove, the bow's deep twang ringing down and an
+  // octave over it, and the arrow's rush of air.
+  [
+    [3, 1500, -1, 0.001, 0, 0.02, 0, 0.3, 0, 1, 0.3],
+    [2, 110, -0.3, 0.001, 0.01, 0.25, 0.08, 1, 0, 1, 0.55],
+    [1, 220, -0.4, 0.001, 0.005, 0.12, 0.05, 0.2, 0, 1, 0.25],
+    [3, 5000, -2.5, 0.004, 0.02, 0.14, 0, 0.45, 0, 1, 0.3, 0.01],
+  ],
+  // NINJA_BOW_DRAW: the yumi drawn: the bamboo's slow creak rising with the pull, a rub of the
+  // string on the glove.
+  [
+    [1, 80, 0.6, 0.15, 0.3, 0.2, 0.8, 0.08, 0, 1, 0.3],
+    [3, 1200, 0.5, 0.1, 0.35, 0.2, 0.5, 0.1, 0, 1, 0.25],
+  ],
+  // NINJA_SPIKE: a bo-shuriken flicked off the fingers (the user, 2026-12-01): a tick of steel on
+  // steel and a thin, quick hiss of the needle through the air.
+  [
+    [0, 4200, 0, 0.001, 0, 0.005, 0, 0.35, 0, 1, 0.12],
+    [3, 7800, -2.6, 0.002, 0.01, 0.07, 0, 0.55, 0, 1, 0.4, 0.01],
+  ],
+  // NINJA_KUNAI: a heavier blade thrown: a swish sweeping down and a low thrum as it turns.
+  [
+    [3, 5200, -2.2, 0.003, 0.015, 0.14, 0, 0.45, 0, 1, 0.45],
+    [2, 700, -1.2, 0.003, 0.01, 0.12, 0.4, 1, 0, 1, 0.12],
+  ],
+  // NINJA_SMOKE: the bomb breaks: a dull pop, a low thump, and the smoke's long hiss pouring out.
+  [
+    [3, 900, -1.5, 0.001, 0, 0.08, 0, 0.35, 0, 1, 0.7],
+    [2, 90, -2, 0.001, 0.01, 0.12, 0, 1, 0, 1, 0.5],
+    [3, 6000, -0.2, 0.05, 0.3, 0.55, 0.2, 0.25, 0, 1, 0.3, 0.05],
+  ],
+  // NINJA_HIT: steel biting into wood, stone or flesh: a dry tock, a short ring of the blade and a
+  // low knock under it.
+  [
+    [3, 2400, -1, 0.001, 0, 0.03, 0, 0.4, 0, 1, 0.5],
+    [2, 1900, -0.2, 0.001, 0.005, 0.18, 0.03, 1, 0, 1, 0.12],
+    [2, 180, -1, 0.001, 0.005, 0.06, 0, 1, 0, 1, 0.35],
+  ],
+];

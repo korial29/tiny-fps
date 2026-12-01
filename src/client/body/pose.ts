@@ -33,6 +33,8 @@ import { clasp } from './wield';
 import type { BodyState } from './state';
 import { holster, blade } from './aim';
 import { leftHand, wieldSword, slapped } from './weapons';
+import { bowIn, bowView } from '../ninja/view';
+import { freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
 
 export const poseOf =
   (st: BodyState): Body['pose'] =>
@@ -434,5 +436,23 @@ export const poseOf =
       }
     }
     slapped(st, q, turn, pat);
+    // The ninja's yumi takes both hands (ninja/view.ts): nocking is no battery swap.
+    st.bow =
+      st.ninja && st.me && bowIn(st.me)
+        ? bowView(q, st.me, eye, turn, st.target, st.hold, st.loosed, st.curls)
+        : undefined;
+    if (st.bow) {
+      [st.carried, st.pointing] = [undefined, 0];
+    }
+    // His throws take the right arm (ninja/throw.ts).
+    const th = st.ninja && st.me ? throwOf(st.me, st.loosed, st.before) : undefined;
+    if (th) {
+      throwArm(q, th, eye, [r, u, f], st.hold);
+    }
+    if (st.ninja && st.me && thrownOf(st.me, st.loosed) >= 0) {
+      // The left hand off any grip, loose before the belly.
+      freeLeft(q, eye, basis(yaw, 0), st.hold);
+      st.curls[0] += (0.5 - st.curls[0]) * st.hold;
+    }
     return solve(q);
   };

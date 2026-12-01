@@ -7,6 +7,7 @@ import { MELT, MELTS, melt } from '../melt';
 import type { Melt } from '../melt';
 import { LIGHT } from '../lights';
 import type { Light } from '../lights';
+import { basis, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import {
   FLASH,
@@ -39,9 +40,15 @@ import {
 } from './constants';
 import type { Orb, Spark, Glow, Bolt, Tracer } from './types';
 import { sub, spun } from './geometry';
+import { ninjaKind } from '../../shared/ninja/constants';
+import { smokeBomb } from '../ninja/arms';
+import { flying } from '../ninja/flight';
+import { createClouds } from '../ninja/smoke';
 import { paint } from './paint';
 
 export const createTracer = (): Tracer => {
+  /** The ninja's smoke bombs' clouds. */
+  const clouds = createClouds();
   let glows: Glow[] = [];
   let sparks: Spark[] = [];
   let bolts: Bolt[] = [];
@@ -194,8 +201,13 @@ export const createTracer = (): Tracer => {
     mount(a) {
       glows.forEach(g => g.own && (g.p = a));
     },
+    smoke(at) {
+      clouds.add(at);
+    },
+    thick: () => clouds.thick(),
     update(dt) {
       clock += dt;
+      clouds.update(dt);
       for (const x of [...glows, ...sparks, ...bolts, ...rays, ...lasers, ...melts]) {
         x.age += dt;
       }
@@ -237,11 +249,17 @@ export const createTracer = (): Tracer => {
       }
     },
     solids(out) {
-      for (const { p, d, power } of balls) {
-        if (power === DISK || power === DISK_RETURN) {
+      for (const { p, d, power, smoke } of balls) {
+        if (smoke) {
+          // A ninja's smoke bomb tumbling in its arc.
+          place(out, smokeBomb(1), p, basis(clock * 9, clock * 5), [0, 0, 0], 1);
+        } else if (power === DISK || power === DISK_RETURN) {
           spun(out, p, d, clock * DISC_SPIN);
+        } else if (ninjaKind(power)) {
+          flying(out, p, d, power!, clock);
         }
       }
+      clouds.draw(out);
     },
     draw(out, eye) {
       seen = eye;
@@ -295,7 +313,9 @@ export const createTracer = (): Tracer => {
                           g.gold ? [1.6, 1.2, 0.2] : [0.25, 0.55, 1.6],
                         ),
           ),
+        // The ninja's projectiles are steel and wood: they cast no light.
         ...[...balls]
+          .filter(o => !ninjaKind(o.power))
           .sort((a, b) => dist(a) - dist(b))
           .slice(0, LIT)
           .map(o =>

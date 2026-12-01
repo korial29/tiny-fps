@@ -7,6 +7,7 @@
 // the rifle's launcher falls as it flies: the own one along the ticks the host's toss() gives it
 // from the predicted launch, the others' on the arc of the last snapshot's place, direction and
 // speed; it always ends in a burst. No DOM.
+import { FLIGHT, ninjaKind } from '../shared/ninja/constants';
 import {
   ARC_R,
   BOLT,
@@ -48,7 +49,9 @@ export const onBody = (b: Ball, p: Pick<PlayerState, 'x' | 'y' | 'z' | 'mode'>):
         ? DISK_REACH
         : b.power === HARPOON
           ? HARPOON_R
-          : PLASMA_R) +
+          : ninjaKind(b.power)
+            ? FLIGHT[b.power!][1]
+            : PLASMA_R) +
     SLACK;
   return (
     b.burst &&
@@ -107,12 +110,17 @@ export interface Balls {
     muzzle: (id: number) => Vec3 | undefined,
     discSound?: (kind: 'return' | 'catch', at: Vec3) => void,
     gold?: (id: number) => boolean,
+    /** Whether a player's grenades are smoke bombs (a ninja's). */
+    smoke?: (id: number) => boolean,
   ): { orbs: Orb[]; bursts: Burst[] };
 }
 
 /** A burst: where, the ball's power, a missile's width in grenades', and the way a ball (not a grenade or a missile) flew. */
-/** Where a ball burst, its power, a missile's width, its way, and whether it was the Hunter's pistol's (yellow). */
-export type Burst = [Vec3, number, number?, Vec3?, boolean?];
+/**
+ * Where a ball burst, its power, a missile's width, its way, whether it was the Hunter's pistol's
+ * (yellow), and whether it was a ninja's smoke bomb.
+ */
+export type Burst = [Vec3, number, number?, Vec3?, boolean?, boolean?];
 
 const at = (b: { x: number; y: number; z: number }): Vec3 => [b.x, b.y, b.z];
 /**
@@ -166,7 +174,13 @@ export const createBalls = (world: World): Balls => {
         return;
       }
       // The wall it bursts on, as the host's fly() finds it.
-      const r = ray(world, o, d, b.left, b.power === HARPOON ? HARPOON_R : PLASMA_R);
+      const r = ray(
+        world,
+        o,
+        d,
+        b.left,
+        b.power === HARPOON ? HARPOON_R : ninjaKind(b.power) ? FLIGHT[b.power!][1] : PLASMA_R,
+      );
       spent.delete(key);
       live.set(key, {
         own: true,
@@ -268,7 +282,7 @@ export const createBalls = (world: World): Balls => {
       }
     },
 
-    frame(now, muzzle, discSound, gold) {
+    frame(now, muzzle, discSound, gold, smoke) {
       const orbs: Orb[] = [];
       const bursts: Burst[] = [];
       for (const cue of discSounds.splice(0)) {
@@ -297,7 +311,9 @@ export const createBalls = (world: World): Balls => {
               f.missile
                 ? [at, f.power, MISSILE_R / NADE_R]
                 : f.power === NADE
-                  ? [at, f.power]
+                  ? smoke?.(f.by)
+                    ? [at, f.power, undefined, undefined, false, true]
+                    : [at, f.power]
                   : gold?.(f.by)
                     ? [at, f.power, undefined, f.d, true]
                     : [at, f.power, undefined, f.d],
@@ -357,6 +373,7 @@ export const createBalls = (world: World): Balls => {
           power: f.power,
           arc: f.arc,
           gold: !!gold?.(f.by),
+          smoke: nade && !!smoke?.(f.by),
         });
       }
       return { orbs, bursts };

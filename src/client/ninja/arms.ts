@@ -264,8 +264,12 @@ export const spikes = (lod: Lod, n: number): number[] =>
     return out;
   });
 
-/** The yumi: its limbs above and below the grip (m), drawn the most at `draw` 1. */
-export const YUMI = { up: 0.82, down: 0.52, bend: 0.13, pull: 0.5 };
+/**
+ * The yumi: its limbs above and below the grip (m), drawn the most at `draw` 1, and how high the
+ * nock sits on the string above the grip's middle: the arrow rests on the top of the bow hand's
+ * fist (on the thumb, as on a yumi), clear of the fingers round the grip.
+ */
+export const YUMI = { up: 0.82, down: 0.52, bend: 0.13, pull: 0.5, nock: 0.065 };
 
 /**
  * The bow's centre line at `s` (-1 the lower tip, 1 the upper), for a draw of 0 to 1: up and down
@@ -298,7 +302,7 @@ export const yumi = (lod: Lod, draw = 0, nocked = false): number[] => {
     rod(out, lod, [0, -0.07, 0.003], [0, 0.07, 0.003], side, 0.019, CORD, WEAVE, [0.9, 1, 1, 0.9]);
     // The string: tip to nock to tip, the nock pulled straight back.
     const [top, low] = [limb(1, draw), limb(-1, draw)];
-    const nock: Vec3 = [0, 0.02, YUMI.bend * (1 + 0.45 * draw) + YUMI.pull * draw + 0.01];
+    const nock: Vec3 = [0, YUMI.nock, YUMI.bend * (1 + 0.45 * draw) + YUMI.pull * draw + 0.01];
     rod(out, 0, top, nock, side, 0.0016, FEATHER);
     rod(out, 0, nock, low, side, 0.0016, FEATHER);
     if (nocked) {

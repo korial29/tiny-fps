@@ -12,6 +12,31 @@ import type { Paint } from '../loft';
  */
 export const B = (x: number, y: number, z: number): Vec3 => [x, z - 0.025, -(y + 0.13)];
 
+/**
+ * How much bigger the gun is drawn than the blockout's metres, about the right hand's grip (the
+ * model's origin), along model x (across), y (up) and z (along): the user, 2026-12-01, "plus
+ * large, plus imposant". The section grows more than the length. The builders work in the
+ * blockout's metres; grow() scales what they made, grown() each place exported from them.
+ */
+export const FLAK_SCALE: Vec3 = [1.4, 1.4, 1.3];
+/** A point of the blockout's model space (B()) where the drawn gun has it. */
+export const grown = (p: Vec3): Vec3 => [
+  p[0] * FLAK_SCALE[0],
+  p[1] * FLAK_SCALE[1],
+  p[2] * FLAK_SCALE[2],
+];
+/** Scales the vertices of `out` (STRIDE 10: place, normal, paint) by FLAK_SCALE, their normals by its inverse. */
+export const grow = (out: number[]) => {
+  const [sx, sy, sz] = FLAK_SCALE;
+  for (let i = 0; i < out.length; i += 10) {
+    out[i] *= sx;
+    out[i + 1] *= sy;
+    out[i + 2] *= sz;
+    const n = unit([out[i + 3] / sx, out[i + 4] / sy, out[i + 5] / sz]);
+    [out[i + 3], out[i + 4], out[i + 5]] = n;
+  }
+};
+
 export const cross = (u: Vec3, v: Vec3): Vec3 => [
   u[1] * v[2] - u[2] * v[1],
   u[2] * v[0] - u[0] * v[2],

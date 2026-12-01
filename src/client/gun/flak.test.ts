@@ -12,6 +12,7 @@ import {
   hinged,
 } from './flak';
 import { verts } from './testing';
+import { FLAK_SCALE } from './flak/shape';
 import { BRUSH_ALONG, BRUSH_BASE, WOOD_BASE } from './flak/glsl';
 import { BRUSHED, WALNUT } from '../mesh';
 
@@ -49,9 +50,10 @@ describe('the flak shotgun', () => {
   it('closes its breech on the action: the barrels’ back at the breech face, the hinge under it', () => {
     for (const l of LODS) {
       const b = barrels(l);
-      // Their rearmost point is the brass at the breech face (FLAK_BREECH), 0.5 mm proud of it.
+      // Their rearmost point is the brass at the breech face (FLAK_BREECH), 0.5 mm proud of it as
+      // modelled (FLAK_SCALE draws it bigger).
       expect(Math.max(...b.map(p => p[2]))).toBeCloseTo(FLAK_BREECH[0][2], 2);
-      expect(Math.max(...b.map(p => p[2]))).toBeLessThan(FLAK_HINGE[2] + 0.005);
+      expect(Math.max(...b.map(p => p[2]))).toBeLessThan(FLAK_HINGE[2] + 0.005 * FLAK_SCALE[2]);
     }
   });
 
@@ -94,18 +96,20 @@ describe('the flak shotgun', () => {
       expect(FLAK_MUZZLES[1][0]).toBeGreaterThan(0);
       // The bores are near black at the muzzle (the far level has none).
       const bore = verts(flakBarrels(l)).filter(
-        v => Math.max(...v.c) < 0.02 && hinged(v.p, 0)[2] < FLAK_MUZZLES[0][2] + 0.01,
+        v =>
+          Math.max(...v.c) < 0.02 && hinged(v.p, 0)[2] < FLAK_MUZZLES[0][2] + 0.01 * FLAK_SCALE[2],
       );
       expect(bore.length, `lod ${l}`).toBeGreaterThan(l ? 2 : -1);
     }
   });
 
   it('holds the fore-end at FLAK_GRIP, under the barrels, and the wrist at the origin', () => {
+    // Within 8 cm of it as modelled, drawn bigger (FLAK_SCALE).
     const b = barrels(2).filter(
-      p => Math.abs(p[2] - FLAK_GRIP[2]) < 0.08 && p[1] < FLAK_GRIP[1] + 0.012,
+      p => Math.abs(p[2] - FLAK_GRIP[2]) < 0.08 * FLAK_SCALE[2] && p[1] < FLAK_GRIP[1] + 0.012,
     );
     expect(Math.min(...b.map(p => p[1]))).toBeLessThan(FLAK_GRIP[1] - 0.012);
-    expect(Math.max(...b.map(p => Math.abs(p[0])))).toBeLessThan(0.03);
+    expect(Math.max(...b.map(p => Math.abs(p[0])))).toBeLessThan(0.03 * FLAK_SCALE[0]);
     expect(Math.hypot(...FLAK_TILT)).toBeCloseTo(1, 9);
     // The stock's wrist is round the origin.
     const wrist = verts(flak(2)).filter(v => v.layer === WALNUT && Math.abs(v.p[2]) < 0.02);

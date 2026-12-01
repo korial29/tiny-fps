@@ -15,12 +15,27 @@ const RIFLE = [0.45, 0.14];
  * The flak shotgun in first person (the user, 2026-12-01): its grip this far right, up and out
  * (metres) of the rifle's, so that it reads whole in the lower right, both hands on it.
  */
-const FLAK_HOLD = [0.045, 0.02, 0];
+const FLAK_HOLD = [0.09, -0.03, -0.17];
 /**
- * Broken open, it comes left toward the middle, lower and further out, rolled a little to its
- * left (radians): its breech and the shells going in under the eye, the left hand under them.
+ * Broken open, it comes left toward the middle and further out, rolled a little to its left
+ * (radians), its nose turned right (`yaw`) and down (`pitch`, tangents): its open breech seen from
+ * over it, the shells going in under the eye, the left hand under them.
  */
-const FLAK_OPENED = { at: [0.15, -0.06, 0.1], roll: -0.3, yaw: 1 };
+const FLAK_OPENED = { at: [0.14, -0.07, 0.2], roll: -0.4, yaw: 0.5, pitch: 0 };
+/**
+ * Shut with a flick (the user, 2026-12-01, after a clip they showed): the gun swung up, its nose
+ * high, round FLAK_STEPS.shut: the share of the reload it peaks at, half the share it lasts, metres
+ * it rises and the tangent its nose goes up.
+ */
+const FLAK_FLICK = { at: 0.9, half: 0.07, lift: 0.06, nose: 0.8 };
+
+/**
+ * A shot's kick of the flak shotgun held close (the user, 2026-12-01: after a clip they showed):
+ * metres it goes back and up and the tangent its nose goes up, a kick's unit each (a double
+ * kicks 5.75; it counts up to 5).
+ * Held 11 cm from the eye, the rifle's 5 cm a unit took its grip behind the eye.
+ */
+const FLAK_RECOIL = { back: 0.018, nose: 0.1, lift: 0.006 };
 
 /**
  * The gun in camera space: where its grip is (lower right, rising from below as it is taken, kicked
@@ -79,8 +94,12 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
       st.lift[0] +
       shake * Math.sin(st.clock * 53),
     -0.25 + 0.018 * a * c - 0.3 * (1 - st.w.gun) + st.lift[1] + shake * Math.sin(st.clock * 61 + 1),
-    // Pushed back at most 15 cm (the flak shotgun 25): past that a kick only throws the nose up.
-    0.4 - RIFLE[1] * r - 0.05 * Math.min(kicked, st.me?.flaked ? 5 : 3) + st.lift[2],
+    // Pushed back at most 15 cm (the flak shotgun FLAK_RECOIL's): past that a kick only throws
+    // the nose up.
+    0.4 -
+      RIFLE[1] * r -
+      (st.me?.flaked ? FLAK_RECOIL.back : 0.05) * Math.min(kicked, st.me?.flaked ? 5 : 3) +
+      st.lift[2],
   ];
   at[0] += rest.at[0];
   at[1] += rest.at[1];
@@ -112,13 +131,22 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     sp >= 0 && !st.me?.railed
       ? Math.max(0, 1 - Math.abs(sp - (fl ? FLAK_STEPS.shut : TAP) - 0.02) / 0.04)
       : 0;
-  at[1] += 0.015 * jolt;
+  const fu = fl && sp >= 0 ? clamp(1 - Math.abs(sp - FLAK_FLICK.at) / FLAK_FLICK.half) : 0;
+  const flick = fu * fu * (3 - 2 * fu);
+  at[1] +=
+    0.015 * jolt + (fl ? FLAK_RECOIL.lift * Math.min(kicked, 5) : 0) + FLAK_FLICK.lift * flick;
   at[2] += 0.01 * jolt;
   // A shot kicks the nose up; a swap lifts it too, the rail gun's down.
   const l = Math.hypot(...st.target);
   const to: Vec3 = [
     st.target[0],
-    st.target[1] + (0.1 * kicked + (r ? 0 : 0.2) * tipped + 0.06 * jolt + rest.nose) * l,
+    st.target[1] +
+      ((fl ? FLAK_RECOIL.nose : 0.1) * kicked +
+        (r ? 0 : 0.2) * tipped +
+        0.06 * jolt +
+        FLAK_FLICK.nose * flick +
+        rest.nose) *
+        l,
     st.target[2],
   ];
   if (disc) {
@@ -172,6 +200,7 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   // and the open breech and the dropped barrels show beside it.
   if (fl) {
     to[0] += FLAK_OPENED.yaw * tipped * l;
+    to[1] += FLAK_OPENED.pitch * tipped * l;
   }
   const turned = roll - 0.35 * look;
   const [rc, rs] = [Math.cos(turned), Math.sin(turned)];

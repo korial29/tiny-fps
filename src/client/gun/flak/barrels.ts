@@ -18,7 +18,7 @@ import {
 } from './constants';
 import { engraving } from './engrave';
 import { bore, brass, brushed, dark, grained, polish } from './paint';
-import { B, cross, quad, rev, skin } from './shape';
+import { B, cross, grow, quad, rev, skin } from './shape';
 
 export { COLLAR_LEN, COLLARS };
 
@@ -252,7 +252,8 @@ export const flakBarrels = (lod: number): number[] => {
   }
   collars(out, lod);
   foreEnd(out, lod > 1 ? 10 : lod ? 6 : 4, lod);
-  // About the hinge.
+  // Drawn bigger than the blockout (FLAK_SCALE), then about the hinge, where it is drawn too.
+  grow(out);
   for (let i = 0; i < out.length; i += STRIDE) {
     for (let d = 0; d < 3; d++) {
       out[i + d] -= FLAK_HINGE[d];

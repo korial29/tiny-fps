@@ -4,6 +4,8 @@ import { floored } from '../../shared/physics';
 import { CUT, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { arc, devour, reach, stowed, wield } from '../body';
+import { along } from '../body/reach';
+import { FLAK_PUSH, flakPush, pushWith } from '../body/weapons';
 import {
   FEAST,
   chew,
@@ -24,7 +26,19 @@ import { FOOT_UP } from '../fours';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait';
 import { DISC_DRAW, settle, supple } from '../hunter';
 import { shafted } from './harpoon';
-import { BROUGHT, aimed, axes, grip, handOf, kindOf, loadFrame, span, swapOf } from '../gun';
+import {
+  BROUGHT,
+  FLAK_STEPS,
+  TAKEN,
+  aimed,
+  axes,
+  grip,
+  handOf,
+  kindOf,
+  loadFrame,
+  span,
+  swapOf,
+} from '../gun';
 import { SLASH_TOP } from '../katana';
 import { archer, drawn, raise } from '../ninja/pose';
 import { freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
@@ -347,12 +361,58 @@ export const stance = (r: Runner) => {
   // In a swap of the gun or the rifle the left hand fetches the new battery from the pouch on the
   // hip and brings it up under the grip (pouch.ts, the user, 2026-11-09).
   const sp = swapOf(p);
+  // The flak shotgun's shells come as in the own view (body/weapons.ts): from the pouch, in from
+  // the left, the hand flat on them pushing them home, then round the barrels to the fore-end.
+  const fl = !!p.flaked;
   const w =
     busy || p.wield || p.railed || sp < 0 || r.look?.role === ROLE.NINJA
       ? 0
-      : ease(span(sp, 0.12, 0.2)) * (1 - ease(span(sp, BROUGHT - 0.03, BROUGHT)));
+      : ease(span(sp, 0.12, 0.2)) *
+        (fl
+          ? 1 - ease(span(sp, FLAK_STEPS.home + 0.03, FLAK_STEPS.shut - 0.08))
+          : 1 - ease(span(sp, BROUGHT - 0.03, BROUGHT)));
   let carry: [Vec3, Vec3[]] | undefined;
-  if (w > 0.002) {
+  if (w > 0.002 && fl) {
+    const q = s.rot[J.HAND_R];
+    const [gp, ga] = [grip(s.pos[J.HAND_R], q, 4), axes(q, 4)];
+    // The look's frame, as the own view's: x right, y up, -z ahead.
+    const [side, top, look] = basis(p.yaw, p.pitch);
+    const view = (v: Vec3): Vec3 =>
+      [0, 1, 2].map(i => side[i] * v[0] + top[i] * v[1] - look[i] * v[2]) as Vec3;
+    const pole = view(FLAK_PUSH.pole);
+    const arm = { ...pose, rot: pose.rot.slice() };
+    if (sp < BROUGHT) {
+      const [foot, ax] = loadFrame(gp, ga, 4, BROUGHT);
+      const f = fetched(sp, pouchAt(s.pos[J.PELVIS], s.rot[J.PELVIS]), [foot, ax], s.pos[J.HAND_L]);
+      if (f.carry) {
+        const k = Math.sin(Math.PI * ease(span(sp, TAKEN, BROUGHT))) ** 0.5;
+        const [back, left, down] = FLAK_PUSH.come;
+        carry = [
+          along(
+            along(along(f.carry[0], f.carry[1][2], -back * k), ga[0], -left * k),
+            ga[1],
+            -down * k,
+          ),
+          f.carry[1],
+        ];
+        const push = flakPush(carry[0], view);
+        pushWith(arm, push.at, push.f, push.n, pole);
+      } else {
+        wield(arm, s, J.ARM_L, f.at, f.g, view([-0.5, -1, -0.35]));
+      }
+    } else {
+      const [foot, [ra, su, up]] = loadFrame(gp, ga, 4, Math.max(sp, 0.4));
+      const push = flakPush(foot, view);
+      const off = ease(span(sp, FLAK_STEPS.home, FLAK_STEPS.home + 0.05));
+      const [left, down, back] = FLAK_PUSH.away;
+      const at = along(along(along(push.at, ra, -left * off), su, -down * off), up, -back * off);
+      pushWith(arm, at, push.f, push.n, pole);
+    }
+    for (const k of [J.ARM_L - 1, J.ARM_L, J.FOREARM_L, J.HAND_L]) {
+      pose.rot[k] = slerp(pose.rot[k], arm.rot[k], w);
+    }
+    s = solve(pose);
+  } else if (w > 0.002) {
     const q = s.rot[J.HAND_R];
     const f = fetched(
       sp,

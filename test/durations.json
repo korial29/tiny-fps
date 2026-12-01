@@ -33,6 +33,7 @@
   "src/client/craft.test.ts": 1.6,
   "src/client/crawl.test.ts": 0,
   "src/client/decor.test.ts": 10.9,
+  "src/client/demo-settings.test.ts": 0,
   "src/client/doors.test.ts": 1.2,
   "src/client/drops.test.ts": 0.2,
   "src/client/dust.test.ts": 0.5,

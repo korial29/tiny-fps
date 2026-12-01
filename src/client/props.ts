@@ -249,16 +249,19 @@ const rect = (a: number, b: number, d: number, e: number): Glyph => [
   ],
 ];
 const CROSS: Glyph = [...rect(-0.13, -0.04, 0.13, 0.04), ...rect(-0.04, -0.13, 0.04, 0.13)];
-/** A cartridge: a round, a pointed tip and a rim. */
-const BULLET: Glyph = [
-  ...rect(-0.035, -0.09, 0.035, 0.04),
+/**
+ * Three small cartridges lying level, one over the other, pointing forward: the laser rifle's
+ * burst (the user, 2026-12-01). Each a round, a pointed tip and a rim.
+ */
+const BULLET: Glyph = [-0.075, 0, 0.075].flatMap((y): Glyph => [
+  ...rect(-0.09, y - 0.022, 0.05, y + 0.022),
   [
-    [-0.035, 0.04],
-    [0.035, 0.04],
-    [0, 0.11],
+    [0.05, y - 0.022],
+    [0.11, y],
+    [0.05, y + 0.022],
   ],
-  ...rect(-0.05, -0.12, 0.05, -0.095),
-];
+  ...rect(-0.115, y - 0.03, -0.095, y + 0.03),
+]);
 
 /** A bolt of lightning: a stroke down to the left, then one down to the right. */
 const BOLT: Glyph = [

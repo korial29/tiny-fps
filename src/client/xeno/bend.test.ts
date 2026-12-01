@@ -16,7 +16,7 @@ const cr = (a: Vec, b: Vec) => [
 ];
 const W = 10;
 
-/** The vertex shader's mode 4 (render/shader.ts) for vertex `o` of the store, in JS. */
+/** The vertex shader's mode 5 (render/shader.ts) for vertex `o` of the store, in JS. */
 const pose = (o: number, d: Float32Array, Z: number, n: number, S: number, k: number) => {
   const p = [
     stored[o],

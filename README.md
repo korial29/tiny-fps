@@ -210,22 +210,22 @@ The subset of `WebSocket` the client uses: `binaryType`, `onopen`, `onclose`, `o
 
 ## Controls
 
-| Action  | Keys                                                                                  |
-| ------- | ------------------------------------------------------------------------------------- |
-| Look    | Mouse (click the game to lock the pointer, Esc to release it)                         |
-| Move    | WASD, or the arrow keys                                                               |
-| Sprint  | Shift, with forward: the top speed builds over about a second                         |
-| Jump    | Space. Press it again in the air for a second jump                                    |
-| Dash    | A move key pressed twice quickly, or Q (A on AZERTY): a short burst, once a second    |
-| Crouch  | C. At sprint speed it is a slide, low enough to go under a 1.2 m slot                 |
-| Fire    | Left button: click to fire the gun, hold to charge it; click to cut with the katana   |
-| Weapon  | 1 the fists, 2 the katana, 3 the gun, 4 the laser rifle, 5 the rail gun, or the wheel |
-| Reload  | R: a new battery in the gun or the rifle, a new capsule on the rail gun (also dry)    |
-| Use     | E: get in and out of a rover or a ship                                                |
-| Grenade | G: the laser rifle's grenade (the xenomorph's tail special)                           |
-| Vision  | V: the Hunter's thermal and xenomorph-detecting visions                               |
-| Swim    | In the sea on Landfall: forward and back dive and climb where you look                |
-| Mute    | M (remembered)                                                                        |
+| Action  | Keys                                                                                                               |
+| ------- | ------------------------------------------------------------------------------------------------------------------ |
+| Look    | Mouse (click the game to lock the pointer, Esc to release it)                                                      |
+| Move    | WASD, or the arrow keys                                                                                            |
+| Sprint  | Shift, with forward: the top speed builds over about a second                                                      |
+| Jump    | Space. Press it again in the air for a second jump                                                                 |
+| Dash    | A move key pressed twice quickly, or Q (A on AZERTY): a short burst, once a second                                 |
+| Crouch  | C. At sprint speed it is a slide, low enough to go under a 1.2 m slot                                              |
+| Fire    | Left button: click to fire the gun, hold to charge it; click to cut with the katana                                |
+| Weapon  | 1 the fists, 2 the katana, 3 the gun, 4 the laser rifle, 5 the rail gun, 6 the flak shotgun, or the wheel          |
+| Reload  | R: a new battery in the gun or the rifle, a new capsule on the rail gun, two shells in the flak shotgun (also dry) |
+| Use     | E: get in and out of a rover or a ship                                                                             |
+| Grenade | G: the laser rifle's grenade, the flak shotgun's both barrels (the xenomorph's tail special)                       |
+| Vision  | V: the Hunter's thermal and xenomorph-detecting visions                                                            |
+| Swim    | In the sea on Landfall: forward and back dive and climb where you look                                             |
+| Mute    | M (remembered)                                                                                                     |
 
 Facing a ledge between 1.2 and 2.4 m above your feet in the air, you take hold of it: forward or Space climbs, back or C lets go, and Space looking away jumps off it. Jumping while running next to a wall, up to half a metre away and not more than about 50 degrees off it, starts a wall-run along its side (about a second, hold forward, Space kicks off). Ctrl is not used, since Ctrl+W closes the tab.
 
@@ -252,6 +252,7 @@ The game is the movement and a capture the flag on top of it, with a tackle, a g
   - The **electric katana** needs no ammo; its whole blade lights up when it is switched on. A cut takes 2 to 4 health by the cut, reaches 2.2 to 3.2 m, and shocks a foe it does not put down: a short stumble the way the blade goes. A cut that puts a foe down takes off the limb the blade crosses, head, arm or leg, drawn only, with no blood.
   - The **rail gun** is a two-handed Tesla gun with a stock, humming in your hands: hold the button and a bolt of lightning goes out, up to 30 m, for 8 s in all, a glass cell screwed on its top holding a third of it, and two smaller ones along its flanks showing the rest, each lit as high as its charge: an empty one, or R, is thrown off and a new one screwed on in 1.5 s. Fired for 2 s on end it overheats: its insulators glow, its cells flicker red, smoke rises off its coils and it cannot fire for 2 s; its counter stays steady. Each pulse of the arc kicks it, and it shakes harder as it heats. An enemy it touches loses 1 health at once, then 1 a second while it holds him and for 3 seconds after, and walks no faster than 3 m/s meanwhile. One it kills is disintegrated. Rail cells on every route refill a third of it.
   - The **laser rifle**, after Halo's assault rifle, is held in both hands: hold the button and it fires 20 red plasma balls a second, to 60 m, every two hits taking 1 health, drifting a little off the crosshair. Each bursts in a big red splash of sparks with a heavy thud. It carries 240 rounds, 60 at a time in a power cell under its body (R or empty: 1.6 s to swap), its count on a counter on top. Ammo packs refill it too.
+  - The **flak shotgun**, the marine's, a sawed-off double barrel from a rack on each team's third route: the button fires one barrel of eight hot shards that bounce twice off the walls over 25 m, G fires both at once, a point-blank blast of fourteen pellets that puts a full-health player down. It carries 24 shells, two in the barrels (R or empty: 1.3 s to break it open and reload).
 - **Health**: 5 points, a plasma hit takes 1, no friendly fire, no regeneration. At 0 a player lies down for 2 seconds, drops a carried flag, loses every weapon and comes back at a team spawn. Health packs give 2 points, ammo packs 20 shots and rail cells a third of the rail gun's lightning; a taken pack is back after 20 seconds, an ammo pack after 10.
 - **Moving**: momentum, sprint, dash, double jump, ledge grab and climb, wall-run, slide, coyote time and a jump buffer. The host decides where everyone is. Your own moves show at once (the client predicts them) and are corrected to the host's state, to the bit.
 - **The others**: drawn 100 ms in the past, interpolated between snapshots, as runners with one continuous skinned body, a face that blinks and grimaces, a combat stance, a natural gait and every parkour move (leaning well out on a wall-run, the feet on it), in their team colour, with the weapon in their hands.

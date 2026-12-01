@@ -33,6 +33,28 @@ the file exclusions and quiet test output; these rules cover the rest.
 - When a test fails, read the failing assertion and the code under test. Don't
   rerun the whole file with more logging before you have a hypothesis.
 
+## Delegating to subagents
+
+A subagent inherits the session's model unless told otherwise, and a session
+on the top model that fans out pays the top price on every branch.
+
+- Pass `model` on every Agent call. Use `sonnet` for mechanical work (merges,
+  pure-move splits, docs, menus, harness scripts, running checks) and `opus`
+  for hard work (3D sculpting, shaders, bot steering, physics). Never let a
+  subagent run on the session's own model when that is the top tier, unless
+  the user asks.
+- The main session orchestrates: it plans, briefs, judges results and decides.
+  It hands the heavy reading and writing to subagents instead of doing them
+  itself.
+- Run one or two subagents at a time. Fan out wider only when the user asks.
+- Keep each brief narrow: one outcome, the files it owns, the checks to run,
+  a word limit on the report. Leave optional follow-ups out unless the user
+  wants them.
+- Resuming an interrupted subagent keeps its original model. When that model
+  was the wrong one, start a fresh subagent on the right model and point it at
+  the worktree's state.
+- Say in one line which model each subagent gets and why, before launching it.
+
 ## Visual iteration on 3D work
 
 - Take screenshots at 800 × 450 unless the change needs detail; crop to the

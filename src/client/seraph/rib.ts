@@ -199,6 +199,8 @@ const RIB: Style = {
   slant: 0,
   end: [3.2, 3.2],
   ridge: 0.1,
+  // Shallow: seen along the run from the lane, deep flutes fan out to the vanishing point.
+  flute: 0.55,
   taper: 0.5,
 };
 

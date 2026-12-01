@@ -10,8 +10,11 @@ import { LAYOUT } from '../../shared/seraph/level';
 import { blend, grid, noise, rnd, sm, soften, tone, tube } from './mesh';
 import type { Style, Vert } from './types';
 
-/** The rows past each end of the box, as a share of the way out to the outline (the outline is the last's: the others only carry the bend). */
-const CAPS = [0.55, 1];
+/** The rows past each end of the box, as a share of the way out to the outline (the outline is the last's: the others only carry the bend): three where the blade is long enough to bend, two on a short one. */
+const CAPS = [0.3, 0.62, 1];
+const SHORT = [0.55, 1];
+/** How long a blade past an end has its three rows, metres. */
+const LONG = 2.5;
 /** How far the outline stands off the box at its top and foot, and how far the rim bulges past it. */
 const OFF = 0.35;
 const RIM = 0.36;
@@ -136,8 +139,9 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
     const c = yf + (yt - yf) * (s > 0 == tip > 0 ? 0.58 : 0.78);
     const free = y.map(v => room(p, t, l, s > 0 ? l1 : l0, s, v, most));
     return y.map((v, j) => {
-      const h = (v - c) / (v > c ? yt - c : c - yf);
-      let e = most * Math.sqrt(Math.max(0, 1 - h * h));
+      const h = Math.abs(v - c) / (v > c ? yt - c : c - yf);
+      // A full round (a superellipse), not a point: no chamfer where it meets the top.
+      let e = most * Math.max(0, 1 - h ** 2.6) ** (1 / 2.6);
       for (let k = 0; k < y.length; k++) {
         e = Math.min(e, free[k] + Math.abs(v - y[k]));
       }
@@ -147,13 +151,14 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
   const n = Math.max(2, Math.round((l1 - l0) / st.band));
   type Row = { a: number; u: number; g: number; s: number };
   const rows: Row[] = [];
-  for (const g of [...CAPS].reverse()) {
+  const caps = (s: number) => (reach[s > 0 == tip > 0 ? 1 : 0] >= LONG ? CAPS : SHORT);
+  for (const g of [...caps(-1)].reverse()) {
     rows.push({ a: l0, u: 0, g, s: -1 });
   }
   for (let i = 0; i <= n; i++) {
     rows.push({ a: l0 + ((l1 - l0) * i) / n, u: i / n, g: 0, s: 0 });
   }
-  for (const g of CAPS) {
+  for (const g of caps(1)) {
     rows.push({ a: l1, u: 1, g, s: 1 });
   }
   const yrow = rows.map(r => (r.s ? ends[r.s > 0 ? 1 : 0] : ys(r.u)));
@@ -177,16 +182,13 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
     q[t] += away * BEND * out * out;
     return [q, away * 2 * BEND * out * r.s];
   };
-  /** The flank's colour: the style's, the flute's crest or groove, a bump at two scales, worn pale at hand height. */
-  const shade = (i: number, j: number, q: Vec3) => {
+  /** The flank's colour: the style's, a bump at two scales, worn pale at hand height. */
+  const shade = (i: number, q: Vec3) => {
     const r = rows[i];
     const col = st.paint(r.u, Math.max(-1.2, Math.min(1.2, across(r.u, q[1]))), i);
     const w = sm(1 - Math.abs(q[1] - hand) / 1.1) * (r.s ? 1 - r.g : 1);
-    const k =
-      (1 - 0.07 * groove(j)) *
-      (0.88 + 0.24 * noise(q, 0.6)) *
-      (0.9 + 0.2 * noise(q, 0.13)) *
-      (1 + 0.28 * w);
+    // The flutes are relief alone (their normals): no band of tone along them.
+    const k = (0.88 + 0.24 * noise(q, 0.6)) * (0.9 + 0.2 * noise(q, 0.13)) * (1 + 0.28 * w);
     return tone(col, k);
   };
   for (const s of [-1, 1]) {
@@ -195,7 +197,8 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
       rows.length - 1,
       stations - 1,
       (i, j): Vert => {
-        const g = groove(j) * (st.flute ?? 1);
+        // The flutes fade out over the blade past each end, so they never fan out round it.
+        const g = groove(j) * (st.flute ?? 1) * (rows[i].s ? 1 - sm(rows[i].g / 0.65) : 1);
         const [q, slope] = point(i, j, s * (hw - SINK * Math.max(0, g)));
         if (st.taper) {
           const off = q[t] - ct;
@@ -204,7 +207,7 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
         const m: Vec3 = [0, -LEAN * g + (st.ridge ?? 0) * (j % 2 ? 1 : -1) * (g ? 0 : 1), 0];
         m[t] = s;
         m[l] = (rows[i].s ? 0 : i % 2 ? st.groove : -st.groove) - s * slope;
-        return [q, unit(m), shade(i, j, q)];
+        return [q, unit(m), shade(i, q)];
       },
       st.layer,
     );
@@ -266,7 +269,7 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
   });
   const shades = keep.map(q => {
     const k = pts.indexOf(q);
-    return shade(loop[k][0], loop[k][1], q);
+    return shade(loop[k][0], q);
   });
   const nk = keep.length;
   const from = o.length;

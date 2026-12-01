@@ -212,7 +212,8 @@ const LAZY = {
   // with the underwing, the curtain and the stair's collars (polish pass 2, 2026-12-01).
   // 13,444 B with round links, the collarbone, the heart and the sword (polish pass 3, 2026-12-01).
   // 14,928 B with fluted plates and their blades, the round broken ring (polish pass 4, 2026-12-01).
-  seraphfall: 15_360,
+  // 16,937 B with the skull's face, the camps' relief, ruff and knuckles (polish pass 5, 2026-12-01).
+  seraphfall: 17_408,
 };
 
 const imports = src => [

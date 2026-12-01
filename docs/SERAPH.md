@@ -271,13 +271,33 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
   0.5 m in front of it, and nothing within 2 m over a floor but another box's skin.
 - A wall run along (a rib, the Quill, the Pinion, the crest: `plate.ts`) is fluted along the run:
   stations up each flank a metre apart, a little uneven, every other one sunk 9 cm with its normal
-  leaning down, the others leaning up; a bump at two scales and a pale band at hand height over
-  the nearest floor. Past each end the outline runs on as a round blade (the rib's 3.2 m, a
-  feather's tip 3 m, its root 1.6 m) bending away from the lane; `room()` shortens it wherever a
-  floor's head room or another face is near, its sides ramping at 45 degrees, never a cliff. The
-  rim is a half round all round that outline.
+  leaning down, the others leaning up: relief alone, no band of tone (shallower on a rib, 0.55, whose
+  flutes a runner sees along the run; 0.2 on the gold crest); a bump at two scales and a pale band
+  at hand height over the nearest floor. Past each end the outline runs on as a round blade (the
+  rib's 3.2 m, a feather's tip 3 m, its root 1.6 m) bending away from the lane over three rows, its
+  outline a superellipse (no chamfer where it meets the top), the flutes fading out over its first
+  two thirds; `room()` shortens it wherever a floor's head room or another face is near, its sides
+  ramping at 45 degrees, never a cliff. The rim is a half round all round that outline.
 - A feather walked on has a raised shaft down its top and the corners of its tip rounded at 0.85 m
   (a point 0.4 m in from both edges is still on it).
+- The skull (`skull.ts`) is one surface, a radius for each direction from its centre: an egg
+  longer toward the crown, its face turned on its cheek toward red's wing and 15 degrees up (seen
+  from the Halo's runners over the Quill's wall), a brow, two sockets 3.4 m deep with a faint ember
+  (layer -2) in each, cheekbones and their arches, the temples, the nose's pear and the mouth
+  under the face, its normals taken from the surface itself. The box presses it: a smooth minimum
+  keeps it under the top (a plateau with a soft rim) and off the face toward the back (a soft cut
+  at the nape, 0.6 m further off past the box's sides, where the back's ledge is taken). A row of
+  upper teeth, the jaw hanging 10 degrees open from its hinges with its own teeth. The halo's
+  crest stands on the plateau. The decor is not mirrored here: blue's side sees the back of the
+  head.
+- A camp's perch (`perch.ts`, `camp.ts`): its top is a relief 3.5 to 13 cm over the box (under
+  SKIN), a dish lowest round the flag, sixteen ridges radiating from it, the paths worn pale from
+  the spawns' two groups to the three lanes, falling back to the box at the coverts. Every covert
+  over the rim is its own (spacing, width, length, lean, tone, how scorched; four steps across,
+  arching over its shaft past the rim). Drawn only: two knuckles under each outer corner and a ruff
+  of 17 small feathers rising from under the back rim behind the spawns, their tips the team's,
+  scorched with a faint ember edge on red's (the Penitents), rimed with a pale frost glow on blue's
+  (the Ascendants).
 - The great ring is a round bar of gold, greyer underneath where Hell's red would turn it orange,
   its inner face a glowing band (layer -2); each broken end is a jagged rim of gold round a glowing
   face, and so is the shard below the gap.
@@ -317,7 +337,7 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
   coverts, the blind of feathers on edge under the Ribs' lane (y 6 to 10, short of the arcade and of
   the stair), the secondaries off a spar at x 21, the primaries fanned past the perch and the map's
   edge, the perch's ruff, the rib arches, the spine under the back and on to the pelvis, the shroud
-  of feathers over the legs, the arms before the head, the jaw and the circlet, the great ring over
+  of feathers over the legs, the arms before the head, the skull's face and jaw, the great ring over
   the halo's arcs (y 36 to 44), the links under the stair, the hangers, and the seven chains toward
   the Gate (40, 400, 100), drawn up to y 120: wrist, elbow and shoulder blade a side, and the base
   of the spine.
@@ -325,6 +345,36 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
   it under 400 000 vertices and counts each family (`COUNT`). The instances' path
   (`render/ground.ts`) is Landfall's own (palms, 20 m and 100 m); feathers and links are not drawn
   by it.
+
+### Closing measurements (polish pass 5, 2026-12-01)
+
+The scenery has one level of detail (a static mesh culled by runs, no far, near or close
+version): 386 400 vertices of the 400 000 allowed, by family (`COUNT`): links 73 668, wing 63 666,
+feathers 57 150, chains 51 960, perches 35 016, bones and skull 33 276, body 28 986, ribs 10 584,
+heart 8 544, halo 6 300, sword 6 072, ring 5 658, vertebrae 5 520. The lazy chunk is 16 937 B gzip.
+
+Headless Chromium on an RTX 5070 (ANGLE, Vulkan), 1280x720, a local room with 8 bots: frame
+JavaScript is the median rAF callback, GPU the median of the frame's timer queries, both the
+median of three interleaved runs before and after the pass; vertices are those drawn in the frame
+(the shadow maps' passes count again). First draw: the longest frame at the start, 186 ms (188 ms
+before).
+
+| Camera   | Frame JS, ms | GPU, ms       | Vertices drawn |
+| -------- | ------------ | ------------- | -------------- |
+| wide     | 3.90 (3.85)  | 1.64 (+3.8 %) | 591 285        |
+| camp-red | 3.60 (3.60)  | 1.14 (+1.8 %) | 578 826        |
+| halo-2   | 4.10 (4.05)  | 2.49 (+2.7 %) | 876 645        |
+| chains-2 | 4.25 (4.25)  | 2.73 (+3.2 %) | 945 507        |
+| ribs-2   | 4.10 (4.05)  | 2.69 (+3.1 %) | 945 909        |
+
+The same measure from the player's own view at a red spawn (own body drawn, the room's 8 bots
+simulated in the tab), two runs each:
+
+| Map         | Frame JS, ms | GPU, ms | Vertices drawn         | First draw, ms |
+| ----------- | ------------ | ------- | ---------------------- | -------------- |
+| Highline    | 7.7          | 1.29    | 488 517 to 726 864     | 180            |
+| Tranquility | 8.6          | 3.57    | 1 181 310 to 1 475 883 | 196 to 287     |
+| Seraphfall  | 8.9          | 2.99    | 955 521 to 1 342 656   | 188            |
 
 ### Harness
 

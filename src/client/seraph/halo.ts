@@ -13,12 +13,12 @@ import type { Style, Vert } from './types';
 
 const CREST: Style = {
   paint: (u, f, k) =>
-    tone(blend(GOLD, PALE_GOLD, sm(f * 1.6 - 0.5)), (k % 2 ? 1 : 0.88) * (0.8 + 0.2 * sm(u * 6))),
+    tone(blend(GOLD, PALE_GOLD, sm(f * 1.6 - 0.5)), (k % 2 ? 1 : 0.96) * (0.84 + 0.16 * sm(u * 6))),
   groove: 0.1,
   band: 2,
   arch: [2.6, 0],
   end: [1, 1],
-  flute: 0.45,
+  flute: 0.2,
   slant: 1.6,
   layer: GILT,
 };

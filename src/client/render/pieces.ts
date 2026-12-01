@@ -1,4 +1,5 @@
 import { STILL } from './constants';
+import { DENSE } from '../xeno/bend';
 import type { Setter } from './shader';
 import type { Pieces } from '../store';
 
@@ -15,7 +16,7 @@ export const placePieces = (
 ) => {
   let [gp, fu] = [0, 0];
   for (let i = 0; i < pieces.length; i++) {
-    const { m, q, t, k, f, w, h, s, z } = pieces[i];
+    const { m, q, t, k, f, w, h, s, z, b } = pieces[i];
     const [g, r] = glowPieces[i] ?? [0, 0];
     if (!depth && (g !== gp || r !== fu)) {
       [gp, fu] = [g, r];
@@ -43,14 +44,19 @@ export const placePieces = (
     } else {
       gl.bindVertexArray(kept);
       uni('uniform4fv', 'R', [...q, ...t, k]);
-      if (h) {
+      if (b) {
+        // A xenomorph's tail, bent along its frames (mode 4): R[0].x its stretch, R[1] its vertebrae's length and count, the rings of one and how many have a frame at each.
+        uni('uniform1i', 'Sm', 4);
+        uni('uniform4fv', 'Sq', b.d);
+        uni('uniform4fv', 'R', [b.k, 0, 0, 1, b.z, b.n, b.s, DENSE]);
+      } else if (h) {
         // Close hair, coloured and swayed by the shader (mode 3, swayOf()).
         uni('uniform1i', 'Sm', 3);
         uni('uniform3fv', 'Hc', h.rgb);
         uni('uniform4f', 'Hs', ...h.sw, h.t);
       }
       gl.drawArrays(gl.TRIANGLES, m.first, m.count);
-      if (h) {
+      if (h || b) {
         uni('uniform1i', 'Sm', 0);
       }
     }

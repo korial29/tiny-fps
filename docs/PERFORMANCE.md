@@ -352,9 +352,10 @@ store's list, as in the game), one runner a frame, and the first frame of one in
 - **The spine and the neck's pipes were rebuilt every frame through `sheet()`**, which allocates per
   triangle: 60 % of its time. Both only follow joints, so the back's half of the spine and the pipes
   are baked into its skin (`backOf()` in `xeno/back.ts`, appended by `shape()`), each point on the two
-  joints of the bones it lies between, and `flesh()` poses them. The tail stays on the CPU
-  (`tail()`), written straight into `out`; its first ring is the skin's last, on the pelvis alone,
-  so there is no crack.
+  joints of the bones it lies between, and `flesh()` poses them. The tail was on the CPU
+  (`tail()`, written straight into `out`; its first ring is the skin's last, on the pelvis alone,
+  so there is no crack). It is now bent by the GPU, in the section below; `tail()` stays for the
+  path without a store list.
 - **Its rigid pieces were made on first sight**: 70 to 90 ms for the close skull. `partsOf()` lists
   them, one piece per joint where they were several, and `render.ts` makes them at the map's load.
   The skull works out each node of its grid once (it is the corner of six triangles), and its close
@@ -367,6 +368,42 @@ store's list, as in the game), one runner a frame, and the first frame of one in
   left out of the depth passes.
 - **Its claws grew every hand vertex every frame**, about the wrist; `hand()` now grows its cached
   hand once (`grow`), hers too.
+
+### Its tail on the GPU and the survival kill stalls (2026-12-01)
+
+Survival stuttered from wave 4 (twelve xenomorphs from wave 2 with four humans), facing about ten
+of them in melee. The simulation took under 1 ms a tick, so the cost was drawing.
+
+- **Each kill stalled 20 to 55 ms.** `track()` in `limbs.ts` skinned a human limb with `sever()`
+  and dropped it with `fall()` every frame (every point of the piece each step; 240 steps at once on
+  `LIMB.BURST`), though a xenomorph's piece is never drawn: `soldier()` draws only the stump,
+  `gash()`. `stump()` now builds just the place of the cut, where the acid sprays, and a xenomorph's
+  pieces only age. Twelve close xenomorphs dying, each burst: 32 to 56 ms, now 4.5 ms.
+- **The first kill of each limb stalled 18 to 104 ms**: `gash()` and `husk()` were built on first
+  use. `warmSteps()` builds them at load for the levels 0, 1 and 3 (about 109 ms, with `straightOf()`
+  about 21 ms). The first head: 104 ms, now 10 ms.
+- **The tail moved to the GPU** (`xeno/bend.ts`, shader mode `Sm == 4`). It was 70 % of a
+  xenomorph's CPU time and its 11 520 close vertices went up every frame. `straightOf(lod)` builds
+  it once, straight along +z, in the store; `bent()` sends dual-quaternion frames (the first ring on
+  the pelvis, one per ring in the first `DENSE` vertebrae, where the curve hairpins, then one per
+  vertebra end: `FRAMES` at most, the size of `Sq`). A vertex's red holds the z it bends at; green
+  and blue the part of a fin's chord that stretches with the tail. The stinger is a rigid piece.
+  `tail()` was split, a pure move, into `shapeOf()`, `firstOf()`, `sweep()` and `stingOf()`. One
+  small visual change: `sweep()` squares a fin's up to the tangent (it sheared fins by about 10 cm
+  near the root), on the CPU path too.
+
+Twelve xenomorphs on Tranquility, in Node, one frame (CPU, as `soldier()` with the store's list):
+
+| Level | Before  | After   |
+| ----- | ------- | ------- |
+| Far   | 1.38 ms | 1.16 ms |
+| Near  | 6.39 ms | 1.35 ms |
+| Close | 5.78 ms | 3.21 ms |
+
+The vertices uploaded a frame at close fell from 138 240 to 0. The totals did not change (turntable:
+191 184 close, 72 990 near, 10 179 far); each xenomorph costs two more draw calls. Against `tail()`
+the bent tube is within 9 mm (17 mm far), its fins within about 1 cm at rest and in a strike, and
+3 to 6 cm only near the tip while the stinger aims. `xeno/bend.test.ts` holds it to 1.5 cm.
 
 ### Its chitin (2026-11-17)
 

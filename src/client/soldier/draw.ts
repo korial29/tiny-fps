@@ -40,6 +40,7 @@ import { ID, ORIGIN, mesh } from '../store';
 import type { Pieces } from '../store';
 import type { Out } from '../verts';
 import { CHITIN_X, HEAD, PIPE, SHELL, lashOf, tail } from '../xeno';
+import { bent } from '../xeno/bend';
 import { RAW } from './common';
 import { dissolve, driving, fried, streaks } from './grasp';
 import {
@@ -367,17 +368,14 @@ export const soldier = (
       pool(out, p, r.pool);
     }
     if (xeno) {
-      tail(
-        out,
-        s,
-        r.t,
-        Math.min(Math.hypot(p.vx, p.vz) / 18, 1),
-        lashOf(p, r.t),
-        color,
-        lod,
-        r.fours?.weight,
-        p,
-      );
+      // Bent by the shader into the store's list (bend.ts), else swept on the CPU.
+      const run = Math.min(Math.hypot(p.vx, p.vz) / 18, 1);
+      const lash = lashOf(p, r.t);
+      if (gpu) {
+        bent(gpu, s, r.t, run, lash, color, lod, r.fours?.weight, p);
+      } else {
+        tail(out, s, r.t, run, lash, color, lod, r.fours?.weight, p);
+      }
       chitin(
         s,
         lod,

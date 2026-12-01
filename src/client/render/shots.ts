@@ -2,7 +2,8 @@ import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { rackWeapon, vestMesh } from '../props';
 import { hunterSteps } from '../soldier';
-import { beast, body, cut } from '../skin';
+import { beast, body, cut, gash, husk } from '../skin';
+import { straightOf } from '../xeno/bend';
 import { preparing } from '../armor';
 import { STYLES, closeMesh } from '../hair';
 import { ID, ORIGIN, mesh } from '../store';
@@ -79,6 +80,16 @@ export const warmSteps = (own?: number, hunter = false): Step[] => [
   ...(own === undefined ? [] : [() => preparing(body(2, own), true)]),
   ...Array.from({ length: STYLES }, (_, s) => () => void closeMesh(s)),
   () => [0, 1, 2, 3].forEach(lod => beast(lod)),
+  // Its skins down without a limb (gash()) or all of them (husk()): built on its first kill, they
+  // stalled that frame by 20 to 100 ms in survival.
+  ...[0, 1, 3].map(lod => () => {
+    for (let limb = LIMB.HEAD; limb <= LIMB.LEG_R; limb++) {
+      gash(lod, limb);
+    }
+    husk(lod);
+    // Its tail, straight, which the shader bends (bend.ts).
+    straightOf(lod);
+  }),
   ...[0, 1, 3].map(
     lod => () => partsOf(lod).forEach(({ key, make }) => mesh(key, o => make(o, ORIGIN, ID))),
   ),

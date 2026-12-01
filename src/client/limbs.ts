@@ -20,7 +20,7 @@ import type { Vec3 } from './mesh';
 import { JOINT as J, axis, mul, solve, turn } from './rig';
 import type { Quat } from './rig';
 import { hands } from './body';
-import { REGION, SHRED, cut, palette, skin } from './skin';
+import { REGION, SHRED, capOf, cut, gash, palette, skin } from './skin';
 import type { Skin } from './skin';
 import { room } from './verts';
 import type { Out } from './verts';
@@ -116,6 +116,29 @@ export const sever = (
 };
 
 /**
+ * A xenomorph's burst limb: no piece is drawn (soldier() draws the stump, gash()), so nothing is
+ * skinned and nothing falls; only the cut's place, where the acid sprays, which soldier() moves with
+ * the body each frame. Skinning and dropping a limb that never shows cost 20 to 30 ms a kill.
+ */
+export const stump = (limb: number, s: ReturnType<typeof solve>, shred: boolean): Piece => {
+  const at = capOf(gash(1, limb)[+shred], s);
+  return {
+    limb,
+    eaten: true,
+    s,
+    c: at,
+    pts: [],
+    long: [0, 1, 0],
+    p: [...at],
+    v: [0, 0, 0],
+    q: [0, 0, 0, 1],
+    w: [0, 0, 0],
+    at,
+    age: 0,
+  };
+};
+
+/**
  * One step of dt seconds of a piece's fall: gravity and spin, then the floor under it, which it
  * bounces off, rubs along and lies down on (its long axis toppling to the level).
  */
@@ -175,7 +198,7 @@ export const track = (
   if (!r.cut) {
     const s = r.s ?? solve(r.gait.pose());
     const all = (shred ? SHRED : [eaten ? LIMB.HEAD : k]).map(limb => {
-      const c = sever(limb, s, r.p, r.build);
+      const c = xeno ? stump(limb, s, shred) : sever(limb, s, r.p, r.build);
       c.eaten = eaten || xeno;
       if (shred && !c.eaten) {
         c.v = c.v.map((x, i) => x + (x - [r.p.vx, r.p.vy, r.p.vz][i]) * (FLING - 1)) as Vec3;
@@ -184,6 +207,9 @@ export const track = (
       return c;
     });
     [r.cut, r.rest] = [all[0], shred ? all.slice(1) : undefined];
+    if (xeno && (fresh || (eaten && !shred))) {
+      return;
+    }
     if (fresh || (eaten && !shred)) {
       for (const c of all) {
         for (let i = 0; i < 240; i++) {
@@ -204,7 +230,11 @@ export const track = (
   }
   for (const c of r.rest ? [r.cut, ...r.rest] : [r.cut]) {
     const t = c.age;
-    fall(c, dt, floor);
+    if (xeno) {
+      c.age += dt;
+    } else {
+      fall(c, dt, floor);
+    }
     if (t < SPIT && Math.floor(c.age * SPITS) > Math.floor(t * SPITS)) {
       if (xeno || c.eaten) {
         tracer?.gore?.(c.at, 1, 1, undefined, xeno);

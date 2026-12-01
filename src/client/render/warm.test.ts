@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest';
+import { LIMB } from '../../shared/types';
+import { parts } from '../skin/pose';
+import { gash, husk } from '../skin/gash';
+import { straightOf } from '../xeno/bend';
+import { through, warmSteps } from './shots';
+
+describe('the load warm-up', () => {
+  it('builds the xenomorph’s stumps and its straight tail, so its first kill does not stall', () => {
+    const slot = (lod: number, limb: number) => parts[(lod + 8) * 8 + limb];
+    expect(slot(1, LIMB.HEAD)).toBeUndefined();
+    warmSteps().forEach(through);
+    for (const lod of [0, 1, 3]) {
+      for (let limb = LIMB.HEAD; limb <= LIMB.LEG_R; limb++) {
+        const built = slot(lod, limb);
+        expect(built, `lod ${lod} limb ${limb}`).toBeDefined();
+        expect(gash(lod, limb)).toBe(built);
+      }
+      expect(husk(lod)).toBe(husk(lod));
+      expect(straightOf(lod)).toBe(straightOf(lod));
+    }
+  }, 60000);
+});

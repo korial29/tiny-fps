@@ -2,6 +2,7 @@ import { cigar } from './cigar';
 import { describe, expect, it, vi } from 'vitest';
 import { pouch } from './pouch';
 import { STILL } from '../shared/physics';
+import { ROLE } from '../shared/kit';
 import { LIMB, TEX } from '../shared/types';
 import type { PlayerState } from '../shared/types';
 import { build } from '../shared/world';
@@ -239,5 +240,38 @@ describe('a Hunter’s kill (PlayerState.shred, the user 2026-11-29)', () => {
     expect(t.gore).toHaveBeenCalledTimes(5);
     expect(t.shock).not.toHaveBeenCalled();
     expect(drawn(r).length / STRIDE).toBe(trunk(1).t.length);
+  });
+});
+
+describe('a xenomorph’s limb cut off', () => {
+  const xeno = (lost: number) => {
+    const book = new Map<number, Runner>();
+    const looks = new Map([[1, { role: ROLE.XENO }]]);
+    for (let i = 0; i < 3; i++) {
+      animate(
+        book,
+        [man({ down: 300 - i, hp: 0, lost })],
+        DT,
+        undefined,
+        tracer(),
+        [],
+        undefined,
+        looks,
+      );
+    }
+    return book.get(1)!;
+  };
+
+  it('keeps no skinned piece to throw, only the place of the stump', () => {
+    for (const lost of [LIMB.ARM_L, LIMB.LEG_R, LIMB.HEAD, LIMB.BURST]) {
+      const r = xeno(lost);
+      expect(r.cut?.pts.length, `lost ${lost}`).toBe(0);
+      expect(r.cut?.eaten).toBe(true);
+      expect(Math.hypot(r.cut!.p[0] - 5, r.cut!.p[1] - 1.5, r.cut!.p[2] + 3)).toBeLessThan(2);
+    }
+  });
+
+  it('still gives a human katana cut a piece of points', () => {
+    expect(felled(LIMB.ARM_L, 2).get(1)!.cut!.pts.length).toBeGreaterThan(0);
   });
 });

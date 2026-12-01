@@ -1,13 +1,12 @@
 // Seraphfall's camps and its heart (docs/SERAPH.md): the perch at each wing's tip, a great plate of
-// bone with a ring in its team's colour round the flag; and the heart's basin under the chest, its
-// rim, the bowl that hangs under it and the ichor that still glows in it.
+// bone with a ring in its team's colour round the flag (the heart's basin is heart.ts).
 import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { LAYOUT } from '../../shared/seraph/level';
 import { BLUE, MID, RED, type Piece } from '../../shared/seraph/constants';
-import { BONE, CHAR, ICHOR, MARROW, PLUME, PLUME_EDGE, SHAFT, VESSEL } from './constants';
+import { BONE, CHAR, MARROW, PLUME, PLUME_EDGE, SHAFT } from './constants';
 import { plume } from './feather';
-import { ball, blend, grid, noise, rbox, rnd, sm, TAU, tone, tube } from './mesh';
+import { ball, blend, grid, rnd, sm, TAU, tone, tube } from './mesh';
 import { bony } from './rib';
 import { LEDGE, slab } from './slab';
 
@@ -160,42 +159,4 @@ const covert = (
     );
     return [q, unit(m), tone(col, pale * (1 - 0.18 * Math.abs(x)))];
   });
-};
-
-const ichor = (q: Vec3, edge: number) =>
-  tone(blend(VESSEL, ICHOR, 0.25 + edge * 0.5), 0.75 + 0.25 * noise(q, 0.7));
-
-/** The basin's rim: a low wall, the vessel's own stuff. */
-export const rim = (o: number[], p: Piece) => rbox(o, p.min, p.max, { paint: ichor });
-
-/** The basin's floor, and what nobody touches: the bowl hanging under it, and the pool, a glow that fades to its edge. */
-export const basin = (o: number[], p: Piece) => {
-  const { min: lo, max: hi } = p;
-  rbox(o, lo, hi, { paint: ichor });
-  const c: Vec3 = [(lo[0] + hi[0]) / 2, lo[1] + 0.3, (lo[2] + hi[2]) / 2];
-  ball(
-    o,
-    c,
-    [(hi[0] - lo[0]) / 2 - 0.2, 4.4, (hi[2] - lo[2]) / 2 + 0.4],
-    10,
-    (q, m) => tone(blend(VESSEL, ICHOR, 0.5 * noise(q, 0.5) ** 3), 0.5 - 0.3 * m[1]),
-    undefined,
-    -1,
-    [5, 10],
-  );
-  grid(
-    o,
-    3,
-    28,
-    (i, j) => {
-      const a = (j / 28) * TAU;
-      const r = [0, 1.6, 3.2, 4.3][i];
-      return [
-        [c[0] + r * Math.cos(a), hi[1] + 0.03, c[2] + r * Math.sin(a)],
-        [0, 1, 0],
-        blend(tone(ICHOR, 1.5), ichor([c[0], hi[1], c[2]], 0), (i / 3) ** 1.5),
-      ];
-    },
-    -2,
-  );
 };

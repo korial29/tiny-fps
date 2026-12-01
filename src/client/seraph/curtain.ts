@@ -27,8 +27,8 @@ const flat = (o: number[], x: number, y: number, z: number, out: number) => {
   const half = (long - wide) / 2;
   const path: Vec3[] = [];
   for (const s of [1, -1]) {
-    for (let i = 0; i <= 7; i++) {
-      const a = (i / 7 - 0.5) * Math.PI;
+    for (let i = 0; i <= 6; i++) {
+      const a = (i / 6 - 0.5) * Math.PI;
       path.push([x, y + s * (half + (wide / 2) * Math.cos(a)), z + s * (wide / 2) * Math.sin(a)]);
     }
   }
@@ -85,7 +85,8 @@ export const curtain = (o: number[], p: Piece) => {
     const z = field[0] + ((field[1] - field[0]) * (c + 0.5)) / cols;
     let y = top - 0.3 - LINK[0] / 2 - (c % 2) * (PITCH / 2);
     let k = 0;
-    for (; y - LINK[0] / 2 > lo[1] - 0.5; y -= PITCH, k++) {
+    // Down to a little past the foot: the free chain under it then starts clear of the touched faces.
+    for (; y - LINK[0] / 2 > lo[1] - 1.5; y -= PITCH, k++) {
       for (const [x, s] of [
         [lo[0], -1],
         [hi[0], 1],
@@ -97,7 +98,17 @@ export const curtain = (o: number[], p: Piece) => {
     // Under the play space: the column hangs on as a free chain, two to four links.
     const end = y + PITCH - LINK[0] / 2;
     const n = 2 + Math.floor(3 * rnd(c, 11));
-    chain(o, [xm, end + 0.2, z], [xm, end - n * 3.9, z], [4.4, 2.9, 0.2], () => [3, 5], 0.9);
+    // Its first link flat in the wall's plane like the relief's, the next across.
+    chain(
+      o,
+      [xm, end + 0.2, z],
+      [xm, end - n * 3.9, z],
+      [4.4, 2.9, 0.2],
+      undefined,
+      0.9,
+      1,
+      [5, 5],
+    );
   }
   // The sheet last: where the links and the frame cover it, its pixels fail the depth test unshaded.
   rbox(o, [lo[0] + SET, foot, lo[2] + SET], [hi[0] - SET, hi[1] - SET, hi[2] - SET], {

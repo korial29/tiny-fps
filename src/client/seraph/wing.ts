@@ -154,8 +154,8 @@ export const wing = (o: number[]) => {
 
 /** Red's hangers, drawn only: the chains the low platforms hang by, from the spar and from under the bones over them. */
 export const hangers = (o: number[]) => {
-  const fine = () => [2, 4];
-  const size = [4, 1.8, 0.22];
+  // Great links, few of them: each one round enough to pass close by.
+  const size = [5.6, 2.6, 0.28];
   for (const [a, b] of [
     [
       [SPAR.x, SPAR.y - 0.5, 144],
@@ -178,7 +178,7 @@ export const hangers = (o: number[]) => {
       [36.3, -6.7, 127.5],
     ],
   ] as Vec3[][]) {
-    chain(o, a, b, size, fine);
+    chain(o, a, b, size, undefined, 1, 0, [6, 5]);
   }
 };
 

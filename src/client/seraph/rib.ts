@@ -1,13 +1,14 @@
 // Seraphfall's bones a runner touches, and its ribcage (docs/SERAPH.md): the slabs of bone (the
 // back, the sternum, the collarbone), the lintel, the two ribs run along, and the arches nobody
 // touches that close the chest between the back and the sternum.
+import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import type { Piece } from '../../shared/seraph/constants';
-import { BONE, MARROW, OLD, PLUME_EDGE } from './constants';
-import { ball, blend, noise, rbox, sm, tone, tube } from './mesh';
+import { MID, type Piece } from '../../shared/seraph/constants';
+import { BONE, ICHOR, MARROW, OLD, PLUME_EDGE, ROUND } from './constants';
+import { ball, blend, grid, noise, sm, TAU, tone, tube } from './mesh';
 import { plate } from './plate';
-import { slab } from './slab';
-import type { Style } from './types';
+import { bead, slab } from './slab';
+import type { Style, Vert } from './types';
 
 /** Bone at `p`: mottled, darker in its hollows. */
 export const bony = (p: Vec3, k = 1) =>
@@ -29,6 +30,20 @@ export const bone = (o: number[], p: Piece) => {
     keel: Math.min(1.4, size[0] / 6),
     ...lane,
   });
+  if (Math.max(...size) <= 20 && Math.abs((lo[2] + hi[2]) / 2 - MID) < 1) {
+    // The sternum: its segments, a seam sunk 4 cm across it every 3.5 m or so, a little wavy.
+    const n = Math.max(2, Math.round(size[0] / 3.5));
+    for (let i = 1; i < n; i++) {
+      const x = lo[0] + (size[0] * i) / n;
+      const path = Array.from({ length: 6 }, (_, j): Vec3 => {
+        const t = j / 5;
+        return [x + 0.15 * Math.sin(t * TAU + i), hi[1], lo[2] + 0.35 + t * (size[1] - 0.7)];
+      });
+      bead(o, path, false, hi[1], [0.34, 0.006, -0.04], (q, j) =>
+        j ? tone(MARROW, 0.85) : bony(q),
+      );
+    }
+  }
   if (Math.min(...size) > 20) {
     // The back: the spine's knobs along its middle and the ribs' lines out from them, a hand's width proud.
     const mid = (lo[2] + hi[2]) / 2;
@@ -63,29 +78,127 @@ export const bone = (o: number[], p: Piece) => {
   }
 };
 
-/** The lintel: a bone across the collarbone, a knob past each end. */
+/** The lintel's stations past each end of its box, as a share of HEAD: how wide and how deep the bone is there, as a share of the box's. */
+const NECK = [
+  [0.15, 0.9, 0.95],
+  [0.35, 0.98, 1.2],
+  [0.55, 1.16, 1.5],
+  [0.72, 1.22, 1.6],
+  [0.85, 1.08, 1.42],
+  [0.94, 0.78, 1],
+  [1, 0, 0],
+];
+/** Metres the lintel's bone runs on past each end of its box to the tip of its head: short at the far end, a feather's flank is there. */
+const HEAD = [4.5, 3.8];
+
+/**
+ * A ring round a rounded rectangle `a` high and `b` deep, its corners `rho` round: three steps a
+ * corner, `q` spans down the front and back, two over the top and the bottom. With each point the
+ * normal of the ellipse through it, so the flat faces shade like the round of a bone.
+ */
+const section = (a: number, b: number, rho: number, q: number): number[][] => {
+  const out: number[][] = [];
+  for (let c = 0; c < 4; c++) {
+    const [su, sv] = [c < 2 ? 1 : -1, c == 0 || c == 3 ? 1 : -1];
+    for (let j = 0; j < 3; j++) {
+      const t = ((c + j / 3) * Math.PI) / 2;
+      const [u, v] = [su * (a - rho) + rho * Math.sin(t), sv * (b - rho) + rho * Math.cos(t)];
+      out.push([u, v]);
+    }
+    // The flat after the corner: over the top or the bottom (along v), down the back or the front (along u).
+    const n = c % 2 ? q : 2;
+    for (let j = 0; j < n; j++) {
+      const f = j / n;
+      const k = (1 - 2 * f) * (c == 1 ? 1 : -1);
+      out.push(c % 2 ? [(a - rho) * k, sv * b] : [su * a, sv * (b - rho) * (1 - 2 * f)]);
+    }
+  }
+  // The tip of a head: every point on the axis, its normal along it (lintel()).
+  if (a <= 0 || b <= 0) {
+    return out.map(() => [0, 0, 0, 0]);
+  }
+  return out.map(([u, v]) => {
+    const l = Math.hypot(u / (a * a), v / (b * b)) || 1;
+    return [u, v, u / (a * a) / l, v / (b * b) / l];
+  });
+};
+
+/**
+ * The lintel: the collarbone over the slot, a long shaft that swells to a knuckled head past each
+ * end of its box. Over the box its top, its underside (the slot's ceiling) and both faces along it
+ * are the box's, edges rounded at ROUND; its faces shade round like a bone's and carry its growth
+ * lines along it. Past the box, where nobody goes, it waists, bends (an S: down and out at one
+ * end, up and in at the other) and swells to the head.
+ */
 export const lintel = (o: number[], p: Piece) => {
   const { min: lo, max: hi } = p;
-  rbox(o, lo, hi, {
-    seg: [6, 3, 1],
-    paint: (q, edge) => blend(bony(q), PLUME_EDGE, edge * 0.6),
-  });
+  const [a, b] = [(hi[1] - lo[1]) / 2, (hi[2] - lo[2]) / 2];
   const [cy, cz] = [(lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
-  for (const x of [lo[0] - 1.2, hi[0] + 1.2]) {
-    ball(o, [x, cy, cz], [2.6, (hi[1] - lo[1]) * 0.58, (hi[2] - lo[2]) / 2 + 0.1], 7, q => bony(q));
+  // Stations along x: [x, how far past the box (-1 or 1 the side, 0 over it), height and depth scale].
+  const st: number[][] = [];
+  for (const [f, ka, kb] of [...NECK].reverse()) {
+    st.push([lo[0] - HEAD[0] * f, -f, ka, kb]);
+  }
+  const n = Math.max(2, Math.round((hi[0] - lo[0]) / 3.5));
+  for (let i = 0; i <= n; i++) {
+    st.push([lo[0] + ((hi[0] - lo[0]) * i) / n, 0, 1, 1]);
+  }
+  for (const [f, ka, kb] of NECK) {
+    st.push([hi[0] + HEAD[1] * f, f, ka, kb]);
+  }
+  const rings = st.map(([, f, ka, kb]) => {
+    const [ra, rb] = [a * ka, b * kb];
+    return section(ra, rb, f ? Math.min(ra, rb) * Math.min(1, 0.3 + 2 * Math.abs(f)) : ROUND, 4);
+  });
+  const w = rings[0].length;
+  grid(o, st.length - 1, w, (i, j): Vert => {
+    const [x, f] = st[i];
+    const [u, v, nu, nv] = rings[i][j % w];
+    // The S: one head bends down and out, the other up and in.
+    const s = sm(Math.abs(f) * 1.6);
+    const y = cy + u + (f < 0 ? -0.9 : 0.7) * s;
+    const z = cz + v + (f < 0 ? 0.6 : -0.6) * s;
+    const q: Vec3 = [x, y, z];
+    // Growth lines along the shaft, darker toward its round edges, paler where it is worn.
+    const line = 0.94 + 0.06 * Math.sin(u * 5.5 + 2 * noise(q, 0.4));
+    const shade = 1 - 0.22 * Math.abs(nu) ** 3 - 0.12 * Math.max(0, -nu);
+    const m: Vec3 =
+      nu || nv
+        ? unit([0.25 * Math.sign(f) * s * (1 - Math.abs(nu)), nu, nv])
+        : [Math.sign(f), 0, 0];
+    return [q, m, tone(bony(q), line * shade)];
+  });
+  // A knuckle on each head, off its middle: the head reads as two condyles.
+  for (const [s, x, h] of [
+    [-1, lo[0] - HEAD[0] * 0.66, HEAD[0]],
+    [1, hi[0] + HEAD[1] * 0.66, HEAD[1]],
+  ]) {
+    const y = cy + (s < 0 ? -0.9 : 0.7) * 0.85 + s * a * 0.45;
+    const z = cz + (s < 0 ? 0.6 : -0.6) * 0.85;
+    ball(o, [x, y, z], [h * 0.3, a * 0.6, b * 1.35], 5, q => bony(q, 0.95));
   }
 };
+
+/** Bone worn pale where hands and feet go. */
+const WORN = [0.86, 0.8, 0.68];
 
 const RIB: Style = {
   paint: (u, f, k) => {
     const p: Vec3 = [u * 14, f * 5, k * 0.3];
-    return blend(bony(p, 0.95 + 0.05 * Math.cos(f * 3)), PLUME_EDGE, sm(Math.abs(f) * 2.5 - 1.7));
+    // Growth lines along the run, a band a station; worn patches over them, a few metres each.
+    const line = 1 + 0.07 * Math.cos(f * 3 * Math.PI);
+    const worn = 0.55 * sm((noise([u * 3, f * 1.6, 7]) - 0.55) * 4);
+    const bone = blend(bony(p, (0.95 + 0.05 * Math.cos(f * 3)) * line), WORN, worn);
+    return blend(bone, PLUME_EDGE, sm(Math.abs(f) * 2.5 - 1.7));
   },
   groove: 0,
   band: 1.4,
-  // No arch over its top: the back lies on it.
+  // No arch over its top: the back lies on it. Under the box it tapers to a rounded keel.
   arch: [0, 2.4],
   slant: 0,
+  across: 6,
+  ridge: 0.1,
+  taper: 0.5,
 };
 
 /** A rib a runner goes along: a broad blade of bone. */
@@ -123,10 +236,27 @@ export const arches = (o: number[], mid: number, half: number, high: number) => 
       o,
       path,
       i => [0.7 * (1 - 0.45 * (i / n) ** 2), 1.05 * (1 - 0.5 * (i / n) ** 2)],
-      8,
+      7,
       q => old(q, 1.1),
       [1, 0, 0],
     );
     ball(o, path[n], [0.5, 0.5, 0.5], 4, q => old(q, 1.1));
+    // The ribs that end by the heart's rim carry its ichor up their side toward the tail, glowing (heart.ts).
+    if (dz > 7) {
+      const vein = path.slice(n - 6).map((q, i): Vec3 => {
+        const r = 0.7 * (1 - 0.45 * ((n - 6 + i) / n) ** 2);
+        return [q[0] - r + 0.03, q[1] + 0.12 * Math.sin(i * 1.7), q[2]];
+      });
+      tube(
+        o,
+        vein.reverse(),
+        i => [0.08 - 0.008 * i],
+        4,
+        () => tone(ICHOR, 0.85),
+        [1, 0, 0],
+        false,
+        -2,
+      );
+    }
   }
 };

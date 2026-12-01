@@ -52,7 +52,11 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, flat = fals
   const top = (r: number[]) => mid + (y1 + OFF + st.arch[0] * arc(r[1]) - mid) * r[2];
   const foot = (r: number[]) =>
     flat ? y0 : mid - (mid - y0 + OFF + st.arch[1] * arc(r[1])) * r[2];
-  const fs = flat ? [0, 0.25, 0.5, 0.75, 1] : [-1, -0.5, 0, 0.5, 1];
+  const spans = st.across ?? 4;
+  const fs = Array.from({ length: spans + 1 }, (_, j) => (flat ? j / spans : (2 * j) / spans - 1));
+  /** How much of its thickness the plate keeps at `y`: all of it over its box's foot. */
+  const thick = (y: number) =>
+    1 - (st.taper ?? 0) * Math.min(1, Math.max(0, (y0 - y) / 2.4)) ** 1.5;
   /** The point of the station i at `f` across the plate (-1 the foot, 1 the top), on the plane `c` off the middle. */
   const point = (i: number, f: number, c: number): Vec3 => {
     const r = rows[i];
@@ -65,9 +69,13 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, flat = fals
       rows.length - 1,
       fs.length - 1,
       (i, j): Vert => {
-        const m: Vec3 = [0, 0, 0];
+        const m: Vec3 = [0, (st.ridge ?? 0) * (j % 2 ? 1 : -1), 0];
         [m[t], m[l]] = [s, i % 2 ? st.groove : -st.groove];
-        return [point(i, fs[j], s * hw), unit(m), st.paint(rows[i][1], fs[j], i)];
+        const q = point(i, fs[j], s * hw);
+        if (st.taper) {
+          q[t] = ct + (q[t] - ct) * thick(q[1]);
+        }
+        return [q, unit(m), st.paint(rows[i][1], fs[j], i)];
       },
       st.layer,
     );
@@ -114,7 +122,7 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, flat = fals
         const out = unit([e[0] - c[0], e[1] - c[1] + f * 1e-3, e[2] - c[2]]);
         const a = (j / 3) * Math.PI;
         const q: Vec3 = [0, 0, 0];
-        q[t] = -Math.cos(a) * hw;
+        q[t] = -Math.cos(a) * hw * thick(e[1]);
         const w = RIM * Math.sin(a) * rows[i][2];
         return [
           [e[0] + q[0] + out[0] * w, e[1] + out[1] * w, e[2] + q[2] + out[2] * w],

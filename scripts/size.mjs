@@ -210,7 +210,8 @@ const LAZY = {
   // Seraphfall's sculpture (seraph/, render/scene.ts decor()): the angel over the map's ghost brushes.
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built, 11,361 B
   // with the underwing, the curtain and the stair's collars (polish pass 2, 2026-12-01).
-  seraphfall: 11_776,
+  // 13,444 B with round links, the collarbone, the heart and the sword (polish pass 3, 2026-12-01).
+  seraphfall: 13_824,
 };
 
 const imports = src => [

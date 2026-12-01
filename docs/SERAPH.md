@@ -270,7 +270,24 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
   through each sampled point of each touched face: a surface within `SKIN`, nothing else within
   0.5 m in front of it, and nothing within 2 m over a floor but another box's skin.
 - Exception: the blade's two edges stand 1.3 m past the box along the guard (its flats are the
-  box's). Under the guard the box is drawn as the grip and the pommel, which stop at y -19.
+  box's). Its section is flat facets: a fuller down each flat, a bevel, and a narrow edge bevel
+  that catches the light. Under the guard the box is drawn as the grip (diagonal turns of hide)
+  and the pommel, which stop at y -19. The guard's underside sweeps down to the blade and a
+  quillon curls under each end, below the ledge a hand takes, to a gold finial.
+- A free link (`chain.ts` `link()`) is a stadium of a round, slightly uneven bar, a weld swelling
+  halfway down one side when finely drawn, darker on its inner side, worn bright where the next
+  link turns in it and warm underneath. Its steps round each end and round its bar are graded by
+  how near a runner's eye can come (`sharp()`: the nearest box of the layout, over a floor's top
+  only), from 7 and 7 down to 4 and 4; the hangers are great links (5.6 m) capped at 6 and 5, the
+  links under the stair at 5 and 5. A link of the seven thinner than a third of its bar is not drawn.
+- The lintel (`rib.ts` `lintel()`) is the collarbone: over its box a rounded rectangle whose
+  normals are an ellipse's, so its faces shade round; past each end it waists, bends (an S) and
+  swells to a knuckled head. The ribs run along have growth bands across their flanks and worn
+  patches, and taper under their box; the sternum carries a sunk seam between its segments.
+- The heart (`heart.ts`): the basin's floor and rim are the boxes' (muscle, fibres up the rim, a
+  tide line of ichor at its foot); under the floor hangs the heart to a leaning apex, a groove down
+  its front, and veins of ichor (layer -2, glowing) climb its sides and on up the three ribs that
+  end by the rim.
 - The curtain (chains.ts `CURTAIN`, the only tall `link`) is touched on every face but its foot:
   a forged sheet 0.1 m in from the box, a rolled bar round its top and ends, and on each flank two
   columns of giant links laid flat whose bars stand at most 0.12 m off the box (`curtain.ts`).
@@ -292,7 +309,7 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
   the halo's arcs (y 36 to 44), the links under the stair, the hangers, and the seven chains toward
   the Gate (40, 400, 100), drawn up to y 120: wrist, elbow and shoulder blade a side, and the base
   of the spine.
-- One level of detail: the scenery is static and culled by runs (`cells.ts`). `count.test.ts` holds
+- One mesh: the scenery is static and culled by runs (`cells.ts`). `count.test.ts` holds
   it under 400 000 vertices and counts each family (`COUNT`). The instances' path
   (`render/ground.ts`) is Landfall's own (palms, 20 m and 100 m); feathers and links are not drawn
   by it.

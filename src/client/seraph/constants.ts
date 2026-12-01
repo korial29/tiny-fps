@@ -25,6 +25,6 @@ export const PALE_GOLD: Vec3 = [0.9, 0.74, 0.38];
 /** The sword's steel and its grip. */
 export const STEEL: Vec3 = [0.72, 0.76, 0.84];
 export const GRIP: Vec3 = [0.2, 0.1, 0.07];
-/** The heart's vessel and its ichor. */
-export const VESSEL: Vec3 = [0.3, 0.42, 0.46];
+/** The heart's muscle and its ichor. */
+export const VESSEL: Vec3 = [0.36, 0.1, 0.11];
 export const ICHOR: Vec3 = [0.3, 0.95, 1];

@@ -24,6 +24,12 @@ export type Style = {
   arch: [top: number, foot: number];
   /** Metres the bands lean toward the tip at the edges. */
   slant: number;
+  /** Spans across a flank, foot to top (4 by default): what the paint's bands across it need. */
+  across?: number;
+  /** How far the normals of every other station across lean up and down: growth lines along the plate. */
+  ridge?: number;
+  /** The share of its thickness the plate loses toward the lowest point of its foot's arch. */
+  taper?: number;
   /** A shaft along the middle of each flank. */
   shaft?: number[];
   layer?: number;

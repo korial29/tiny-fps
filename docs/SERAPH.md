@@ -229,7 +229,7 @@ are 8 different ones played three times.
 | Ribs feathers (`RIBS_STEPS`)   | feather  | 36, 15, 166 / 36, 13, 156             | 44, 16, 172 / 44, 14, 162              |
 | Quill walls (`QUILL_WALLS`)    | feather  | 51.75, 13, 138 / 56.75, 13, 138       | 53.25, 27, 156 / 58.25, 27, 156        |
 | Quill ledge (`QUILL_TOP`)      | feather  | 52, 21, 128                           | 58, 22, 138                            |
-| Pinion wall (`PINION_WALL`)    | feather  | 58, 20, 111                           | 59.5, 30, 129                          |
+| Pinion wall (`PINION_WALL`)    | feather  | 58, 20, 111                           | 59.5, 27, 129                          |
 | bone (`BONE_BOX`)              | bone     | 36, 11, 140                           | 44, 12, 152                            |
 | lintel (`LINTEL`)              | bone     | 33, 13.2, 142                         | 47, 20, 145                            |
 | shoulder (`SHOULDER`)          | bone     | 36, 11, 124                           | 44, 12, 130.5                          |
@@ -281,15 +281,18 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
 - A feather walked on has a raised shaft down its top and the corners of its tip rounded at 0.85 m
   (a point 0.4 m in from both edges is still on it).
 - The skull (`skull.ts`) is one surface, a radius for each direction from its centre: an egg
-  longer toward the crown, its face turned on its cheek toward red's wing and 15 degrees up (seen
-  from the Halo's runners over the Quill's wall), a brow, two sockets 3.4 m deep with a faint ember
-  (layer -2) in each, cheekbones and their arches, the temples, the nose's pear and the mouth
-  under the face, its normals taken from the surface itself. The box presses it: a smooth minimum
-  keeps it under the top (a plateau with a soft rim) and off the face toward the back (a soft cut
-  at the nape, 0.6 m further off past the box's sides, where the back's ledge is taken). A row of
-  upper teeth, the jaw hanging 10 degrees open from its hinges with its own teeth. The halo's
-  crest stands on the plateau. The decor is not mirrored here: blue's side sees the back of the
-  head.
+  raised crown up over the box, 5 m toward the crown arc, with two faces, one toward each wing (each
+  team sees one), turned 20 degrees toward the back and 40 degrees up, so the Halo's runners see
+  red's over the Pinion (whose top was lowered from 30 to 27 m for it, polish pass 6, and whose
+  vane barely arches past it): a brow, two sockets 3.4 m deep with a faint ember (layer -2) in
+  each, cheekbones and their arches, the temples, the nose's pear and the mouth, its normals taken
+  from the surface itself. Its poles are the crown and the chin; the box presses it: a smooth
+  minimum keeps it under the top (a round plateau, larger than the box) and off the face toward
+  the back (the nape, flat over the box's height, 0.6 m further off past its sides, where the
+  back's ledge is taken, and rounding in under it). Under each face a row of upper teeth and the
+  jaw hanging 10 degrees open from its hinges with its own teeth. The halo's crest stands on the
+  plateau. From the camps the Quill's walls hide the head; the wing's arm now hangs from a
+  shoulder 4 m lower, clear of red's face.
 - A camp's perch (`perch.ts`, `camp.ts`): its top is a relief 3.5 to 13 cm over the box (under
   SKIN), a dish lowest round the flag, sixteen ridges radiating from it, the paths worn pale from
   the spawns' two groups to the three lanes, falling back to the box at the coverts. Every covert
@@ -333,6 +336,11 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
   toward the round tip, drawn from the perch's end so the nearest hide the rest from the depth test.
   The wing's and the arms' bones swell from a waist to their knuckles. Vertices cost GPU time here
   almost in proportion (measured 2026-12-01: +9 % vertices drawn, +12 % GPU on the Chains).
+- The back seen from afar (`back.ts`, drawn only): the small of the back, a half barrel from under
+  the slab's tail end to the pelvis, narrowing to the waist, the vertebrae's spines standing 3 m
+  through it as a ridge; and under each long edge of the slab a flank rolling down and out, either
+  side of the Ribs' arcade (x 28.5 to 34.5 and 45.5 to 59.5), under the ledge. Under each perch a
+  palm of bone, wider than the perch and round where it is square (`camp.ts`).
 - Drawn only, colliding with nothing: the wing's arm on the head's side of the lanes and its
   coverts, the blind of feathers on edge under the Ribs' lane (y 6 to 10, short of the arcade and of
   the stair), the secondaries off a spar at x 21, the primaries fanned past the perch and the map's

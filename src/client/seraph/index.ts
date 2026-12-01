@@ -7,6 +7,7 @@ import { STRIDE } from '../mesh';
 import { MID } from '../../shared/seraph/constants';
 import { FRAME, LEVEL, TORSO } from '../../shared/seraph/frame';
 import { LAYOUT } from '../../shared/seraph/level';
+import { flank, lumbar } from './back';
 import { heaven } from './chain';
 import { sculpt } from './fit';
 import { ring } from './halo';
@@ -43,6 +44,9 @@ export function* sculpture(): Generator<undefined, number[], undefined> {
   let from = half.length;
   arches(half, MID, TORSO.half, LEVEL.high);
   limbs(half, MID, SHOULDER);
+  // The flanks under the back's edge: either side of the Ribs' arcade, short of the Halo's landing.
+  flank(half, MID + TORSO.half, TORSO.back[0] + 0.5, 34.5, LEVEL.high);
+  flank(half, MID + TORSO.half, 45.5, TORSO.back[1] - 0.5, LEVEL.high);
   COUNT.body = (2 * (half.length - from)) / STRIDE;
   from = half.length;
   hangers(half);
@@ -55,6 +59,7 @@ export function* sculpture(): Generator<undefined, number[], undefined> {
   let all = o.concat(half, mirrored(half, MID));
   const line: number[] = [];
   spine(line, MID, TORSO.back, LEVEL.high);
+  lumbar(line, MID, 4, TORSO.back[0] - 0.6, LEVEL.high);
   shroud(line, MID, LEVEL.high);
   COUNT.body += line.length / STRIDE;
   from = line.length;

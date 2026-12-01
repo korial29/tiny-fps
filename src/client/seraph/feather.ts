@@ -5,6 +5,7 @@ import { cross } from '../brick';
 import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { MID, type Piece } from '../../shared/seraph/constants';
+import { PINION } from '../../shared/seraph/wing';
 import { ASH, CHAR, PLUME, PLUME_EDGE, ROUND, SHAFT } from './constants';
 import { along, blend, clamp, grid, lerp, put, rbox, rnd, sm, TAU, tone, tube } from './mesh';
 import { plate } from './plate';
@@ -32,9 +33,15 @@ export const VANE: Style = {
   shaft: SHAFT,
 };
 
+/**
+ * The Pinion's vane barely arches over its box: from over the back, the skull's face is seen past
+ * its top (the Halo's runners look over it toward the head).
+ */
+const PINION_VANE: Style = { ...VANE, arch: [0.6, 1.4] };
+
 /** A wall of the Quill or the Pinion: a feather on edge, its bands leaning toward the body. */
 export const quill = (o: number[], p: Piece) => {
-  plate(o, p, VANE, p.min[2] > MID ? -1 : 1);
+  plate(o, p, p.min[1] == PINION.y[0] ? PINION_VANE : VANE, p.min[2] > MID ? -1 : 1);
 };
 
 /**

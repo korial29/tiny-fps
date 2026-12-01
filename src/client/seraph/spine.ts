@@ -53,7 +53,8 @@ export const spine = (o: number[], mid: number, [x0, x1]: number[], high: number
     const y = high - 1.4 - 0.28 * k;
     const s = 1 + 0.03 * k;
     ball(o, [x, y, mid], [1.1 * s, 1.15 * s, 1.5 * s], 5, q => old(q));
-    ball(o, [x - 0.3, y + 1.2 * s, mid], [0.75, 0.9, 0.3], 4, q => old(q, 1.1));
+    // Its spine stands through the small of the back, a ridge seen from afar.
+    ball(o, [x - 0.3, y + 1.9 * s, mid], [0.9, 1.6, 0.35], 4, q => old(q, 1.1));
     for (const d of [-1, 1]) {
       const from: Vec3 = [x, y, mid + d * 1.2 * s];
       tube(
@@ -103,7 +104,7 @@ export const limbs = (o: number[], mid: number, shoulder: Vec3) => {
   limb(o, hip, knee, 1.5, 1);
   limb(o, knee, ankle, 1.15);
   limb(o, ankle, [-39, -16, mid + 8.5], 0.7);
-  const elbow: Vec3 = [77, 2, mid + 19];
+  const elbow: Vec3 = [70, -4, mid + 19];
   const wrist: Vec3 = [88, -13, mid + 13];
   limb(o, shoulder, elbow, 1.25, 0, true);
   limb(o, elbow, wrist, 1, 0, true);

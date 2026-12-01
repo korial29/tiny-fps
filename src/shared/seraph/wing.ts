@@ -55,7 +55,7 @@ const BACK_EDGE = MID + TORSO.half;
 /** The ledge over the Quill, where the Pinion is jumped from: its far end is REACH.run from the back. */
 export const PINION = {
   from: BACK_EDGE + REACH.run,
-  y: [LEVEL.high - 2, LEVEL.high + 8],
+  y: [LEVEL.high - 2, LEVEL.high + 5],
   thick: 1.5,
 };
 export const QUILL_TOP = piece(

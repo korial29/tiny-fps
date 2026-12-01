@@ -175,6 +175,18 @@ export const wrist = (o: number[], p: Piece, red: boolean) => {
       ball(o, c, [r * 1.25, r, r * 1.15], 6, q => bony(q, 0.9 - 0.08 * k));
     }
   }
+  // The palm under it: a cushion of bone wider than the perch, round where the box is square,
+  // under the ledge (only its lower half is drawn: the perch's keel hides the rest).
+  ball(
+    o,
+    [(lo[0] + hi[0]) / 2, hi[1] - 3.3, (lo[2] + hi[2]) / 2 + out * 1.5],
+    [(hi[0] - lo[0]) / 2 + 4, 1.7, (hi[2] - lo[2]) / 2 + 2.5],
+    10,
+    q => bony(q, 0.85),
+    undefined,
+    -1,
+    [2, 10],
+  );
   // The ruff: small feathers rising from under the back's rim, splayed out and up, uneven.
   const n = 17;
   for (let i = 0; i < n; i++) {

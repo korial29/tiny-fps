@@ -13,7 +13,7 @@ import { old } from './rib';
 import { smooth, vane } from './underwing';
 
 /** The arm: the shoulder, the elbow, the wrist and the hand's end past the perch. */
-export const SHOULDER: Vec3 = [63, 17.5, WING.root - 0.5];
+export const SHOULDER: Vec3 = [63, 13.5, WING.root - 0.5];
 const ELBOW: Vec3 = [75, 12.5, 131];
 export const WRIST: Vec3 = [78, 11.5, 160];
 const HAND: Vec3 = [66, 11, WING.tip + 4];

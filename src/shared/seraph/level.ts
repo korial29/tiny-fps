@@ -70,7 +70,7 @@ const off = (b: Brush, dx: number, dz = 0): Vec3 => {
 export const SERAPH: WorldDef = {
   armor: true,
   name: 'Seraphfall',
-  tag: 'A fallen angel, chained mid-fall',
+  tag: 'A fallen angel in chains',
   lore: 'A seraph the size of a city was struck down in the war of Heaven; seven chains caught it mid-fall, between Heaven above and Hell below. Two orders climb its body for the ember of its heart: the Ascendants would haul it back up, the Penitents would let it drop.',
   brushes: [...half, ...half.map(flip), ...centre],
   teams: [team(true), team(false)],

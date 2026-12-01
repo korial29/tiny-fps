@@ -11,7 +11,7 @@ between Heaven above and Hell below, and it has hung there since. Two orders cli
 ember of its heart: the Ascendants (blue) would haul it back up, the Penitents (red) would let it
 drop.
 
-Menu card: name `Seraphfall`, tag `A fallen angel, chained mid-fall`.
+Menu card: name `Seraphfall`, tag `A fallen angel in chains`.
 
 ## Frame and symmetry
 

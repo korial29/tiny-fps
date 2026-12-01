@@ -50,7 +50,7 @@ describe('SERAPHFALL', () => {
   it('is a map of the menu, named, with its tag and its lore', () => {
     expect(MAPS[MAP_KEY]).toBe(SERAPH);
     expect(SERAPH.name).toBe('Seraphfall');
-    expect(SERAPH.tag).toBe('A fallen angel, chained mid-fall');
+    expect(SERAPH.tag).toBe('A fallen angel in chains');
     expect(SERAPH.lore!.length).toBeGreaterThan(80);
     expect(SERAPH.scenery).toBe('seraph');
   });

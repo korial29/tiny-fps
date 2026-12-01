@@ -37,6 +37,8 @@ import {
 } from '../instances/glsl';
 import { CANOPY, CANOPY_GLSL, DULL, GLOSS as SHEEN, HULL, PANEL, TARP, TARP_GLSL } from '../paint';
 import { JOINTS } from '../rig';
+import { CHITIN_X } from '../xeno/common';
+import { FRAMES } from '../xeno/bend';
 import { BARE_REGIONS, COLOURS, REGION, TOP, UNLIT } from '../skin';
 import { CLOTH } from '../mask';
 import { CHANNELS } from '../features';
@@ -66,12 +68,18 @@ import {
 // whether the plates take Sc[0] (Sc[1] the accent); Sq the joints' dual quaternions, Sp the
 // palette, Sw the face's weights. k() is skin() for one vertex (and hb the ninja's hood over it,
 // dress()), the rest armor() for one corner.
+// Sm 4 bends a xenomorph's tail (xeno/bend.ts): the store's mesh straight along +z, each vertex
+// between the two frames its z lies between: Sq's first the first ring's, then one at each ring
+// (R[1].z a vertebra) of the first R[1].w vertebrae, then each other vertebra's end, R[1].x apart
+// (R[1].y vertebrae); their dual
+// quaternions blended as k() blends two joints'. That z is in its red, all CHITIN_X's,
+// put back here, and a fin's chord in its green and blue, stretched by R[0].x as the tail is; a red under 0 is the first ring's, which goes with Sq's first frame alone.
 // fz() is dissolve() in grasp.ts for a piece the bolt burns (Fz of the way): a triangle past its
 // share collapses to a point, the others drift up and out and glow violet white (ARC), unlit.
 export const VERT = `#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;
 uniform mat4 m,Hh[2];uniform float Y;uniform vec3 J[3];uniform vec4 R[2];
-uniform highp sampler2D Sg;uniform int Sm;uniform ivec4 Sb;uniform vec4 Sq[${2 * (JOINTS + 2)}],Sw[${Math.ceil(CHANNELS / 4)}];uniform vec3 Sp[${COLOURS}],Sc[2],Hc;uniform float Ak,Fz;uniform vec4 Hs;
+uniform highp sampler2D Sg;uniform int Sm;uniform ivec4 Sb;uniform vec4 Sq[${2 * Math.max(JOINTS + 2, FRAMES)}],Sw[${Math.ceil(CHANNELS / 4)}];uniform vec3 Sp[${COLOURS}],Sc[2],Hc;uniform float Ak,Fz;uniform vec4 Hs;
 out vec3 P,N,Rp;out vec4 C;out float Wa;
 ${INST_VERT_HEAD}vec3 r(vec3 v){vec3 t=2.*cross(R[0].xyz,v);return v+R[0].w*t+cross(R[0].xyz,t);}
 vec4 g(int i){return texelFetch(Sg,ivec2(i&2047,i>>11),0);}
@@ -113,6 +121,11 @@ Wa=(Ak>0.?((K&1)!=0?2.:1.):0.)+(Sb.w==4?4.:0.);N=q;C=vec4(l.xy,h.w,l.z);fz();gl_
 if(Sm==3){float f=c.y,ph=c.w<0.?-1.:floor((${CARD_BASE}-c.z)*${(1 / CARD_STEP).toFixed(1)})*1.7,T=Hs.w,fo=f*step(0.,ph),o2=fo*(.002+.0015*sin(T*2.7+ph));
 vec3 d=.6*f*Hs.xyz+fo*vec3(.005*sin(T*2.3+ph)+.003*sin(T*5.1+ph*1.7),.002*sin(T*3.1+ph*.7),.004*sin(T*1.9+ph*1.3)+.003)+n*o2;
 P=R[1].xyz+r(p+d);N=r(n);C=vec4(Hc.rg*c.x,c.z,Hc.b*c.x);Rp=vec3(c.w<0.?-1.-c.w:c.w,step(c.w,0.),0);Wa=-1.;fz();gl_Position=m*vec4(P,1);return;}
+if(Sm==4){float z=c.x/R[1].x,S=R[1].z,K=R[1].w,l;int i;if(z<K){z*=S;i=int(clamp(floor(z),0.,K*S-1.));l=z-float(i);i++;}else{i=int(clamp(floor(z),K,R[1].y-1.));l=z-float(i);i+=int(K*S-K)+1;}
+if(c.x<0.){i=0;l=0.;}l=clamp(l,0.,1.);int u=i*2,v=u+2;float s=dot(Sq[u],Sq[v])<0.?-l:l;
+vec4 E=(1.-l)*Sq[u]+s*Sq[v],F=(1.-l)*Sq[u+1]+s*Sq[v+1];float L=length(E);E/=L;F/=L;
+vec3 q=p+vec3(0,c.y,c.w)*(R[0].x-1.),t=cross(E.xyz,q);P=q+2.*(E.w*t+cross(E.xyz,t)+E.w*F.xyz-F.w*E.xyz-cross(F.xyz,E.xyz));t=cross(E.xyz,n);N=n+2.*(E.w*t+cross(E.xyz,t));
+Rp=p;Wa=Ak;C=vec4(${CHITIN_X[0]},${CHITIN_X[1]},c.z,${CHITIN_X[2]});fz();gl_Position=m*vec4(P,1);return;}
 ${INST_VERT}P=R[1].xyz+r(p*R[1].w);Rp=p*R[1].w;Wa=Ak;N=r(n);C=c;fz();gl_Position=m*vec4(P,1);
 ${DIST_FADE_VERT}if(c.z<-1.03&&c.z>-1.08&&R[1]==vec4(0,0,0,1)){vec3 a=(Hh[0]*vec4(P,1)).xyz,b=(Hh[1]*vec4(P,1)).xyz;Rp=(dot(a,a)<dot(b,b)?a:b)+vec3(${HAND_MARK}.,0,0);}}`;
 

@@ -10,6 +10,7 @@ import { room } from '../verts';
 import type { Floats, Out } from '../verts';
 import { CHITIN_X, SIDES, far, mix3, on } from './common';
 import type { Solved } from './common';
+import type { Curve } from './back';
 import {
   BACK,
   BEAD,
@@ -275,18 +276,26 @@ export const strip = (
  * (blade()), glowing in the team's `color`. Written straight into `out`. `lod` 0 far, 1 near, 3 close.
  * `fours` (0 to 1): how far the body is on all fours (fours.ts).
  */
-export const tail = (
-  out: Out,
+/** The tail's curve in the pose `lash`, and where its stinger points when it aims (tail()). */
+export interface Shaped {
+  curve: Curve;
+  stinger?: [Vec3, Vec3];
+  aim: number;
+}
+
+/**
+ * The tail's free part in the pose `lash`, from the solved skeleton `s`: its curve, its last
+ * vertebrae drawn onto the foe ahead of the eyes (`look`) and the stinger's aim. tail() sweeps it
+ * on the CPU, bent() poses a mesh built once along it (bend.ts).
+ */
+export const shapeOf = (
   s: Solved,
   t: number,
   run: number,
   lash: Lash,
-  color: number[],
-  lod: number,
   fours = 0,
   look?: Pick<PlayerState, 'yaw' | 'pitch'>,
-) => {
-  const back = backOf(lod);
+): Shaped => {
   const bones = bonesOf(s, t, run, lash, 1, fours);
   const pull = look ? (lash[8] ?? 0) : 0;
   if (pull > 0 && look) {
@@ -340,11 +349,31 @@ export const tail = (
     stinger = [at, top];
   }
   // From the spine's bone, whose place shapes the curve's start at the pelvis.
-  const curve = curveOf(bones.slice(BACK.length - 3), 4);
+  return { curve: curveOf(bones.slice(BACK.length - 3), 4), stinger, aim };
+};
+
+/** The tail's first ring, the back's last bead's, in the world: its middle, way and side, as ringTo() takes them, and radius. */
+export const firstOf = (s: Solved, lod: number): [Vec3, Vec3, Vec3, number] => {
+  const back = backOf(lod);
   const [P, q] = [s.pos[J.PELVIS], s.rot[J.PELVIS]];
+  return [on(P, q, back.c), turn(q, back.tan), turn(q, [1, 0, 0]), back.r];
+};
+
+/**
+ * The tail's vertebrae along `curve` into `out`, from the ring `first` (firstOf()) on: each a spool
+ * (BEAD) with its fin and, close, its two processes, as tail() draws them. `lod` 0 far, 1 near, 3 close.
+ */
+export const sweep = (
+  out: Out,
+  curve: Curve,
+  first: [Vec3, Vec3, Vec3, number],
+  lod: number,
+  /** Told after each vertebra's fin and processes the place they start at in `out` and how far along the curve the vertebra's middle is. */
+  own?: (from: number, l: number) => void,
+) => {
   const { total } = curve;
   const all = VERTEBRAE[lod];
-  const n = all - back.n;
+  const n = all - backOf(lod).n;
   const [sides, shape] = [SIDES[2][lod], BEAD[lod]];
   /** The way across the curve at a point of it, its up crossed with its way on: not unit, ringTo() makes it so. */
   const across = (up: Vec3, tan: Vec3): Vec3 => [
@@ -353,7 +382,7 @@ export const tail = (
     up[0] * tan[1] - up[1] * tan[0],
   ];
   // The ring the back's last bead ends on, carried by the pelvis as the skin's is: no crack.
-  let na = ringTo(RA, on(P, q, back.c), turn(q, back.tan), turn(q, [1, 0, 0]), back.r, sides);
+  let na = ringTo(RA, ...first, sides);
   for (let v = 0; v < n; v++) {
     for (let j = v ? 0 : 1; j < shape.length; j++) {
       const [b, tan] = along(curve, ((v + j / shape.length) / n) * total);
@@ -363,7 +392,12 @@ export const tail = (
     }
     const u = (v + 0.5) / n;
     if (lod && u < FIN.end) {
+      const from = out.length;
       const [b, tan] = along(curve, u * total);
+      // Its up square to its way, as its rings' is (ringTo()): fin() takes the two as square, and
+      // near the root, where the curve turns about, the curve's own up sheared the fin by 10 cm.
+      const k = b[1][0] * tan[0] + b[1][1] * tan[1] + b[1][2] * tan[2];
+      b[1] = unit(b[1].map((e, i) => e - tan[i] * k) as Vec3);
       const x = unit(across(b[1], tan));
       // Its blade, sunk in the vertebra's waist.
       const steps = FIN.steps[lod];
@@ -397,25 +431,42 @@ export const tail = (
           3,
         );
       }
+      own?.(from, u * total);
     }
   }
-  const [[end, up], w] = along(curve, total);
+};
+
+/** The stinger's root, way and up at the end of the tail `shaped` (shapeOf()), as blade() takes them. */
+export const stingOf = ({ curve, stinger, aim }: Shaped): [Vec3, Vec3, Vec3] => {
+  const [[end, up], w] = along(curve, curve.total);
   if (!stinger) {
-    blade(out, end, w, up, color, sides, lod);
-    return;
+    return [end, w, up];
   }
   // Along the tail's own end, which now leads into the aim, so the blade grows out of it.
   const [at, top] = stinger;
   const way = aim >= 1 ? at : mix3(w, at, aim);
-  blade(
-    out,
+  return [
     end,
     Math.hypot(...way) > 1e-3 ? unit(way) : at,
     aim >= 1 ? top : unit(mix3(up, top, aim)),
-    color,
-    sides,
-    lod,
-  );
+  ];
+};
+
+export const tail = (
+  out: Out,
+  s: Solved,
+  t: number,
+  run: number,
+  lash: Lash,
+  color: number[],
+  lod: number,
+  fours = 0,
+  look?: Pick<PlayerState, 'yaw' | 'pitch'>,
+) => {
+  const shaped = shapeOf(s, t, run, lash, fours, look);
+  sweep(out, shaped.curve, firstOf(s, lod), lod);
+  const sides = SIDES[2][lod];
+  blade(out, ...stingOf(shaped), color, sides, lod);
 };
 
 /** Metres ahead of the eyes the stinger points at through a strike: past where it lands, along the crosshair. */

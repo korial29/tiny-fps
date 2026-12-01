@@ -55,7 +55,7 @@ describe('a runner the bolt burns away, drawn by the shader', () => {
   it('burns every kind of piece in the colour and the depth passes', () => {
     expect(UNIFORMS).toContain('Fz');
     expect(DEPTH_UNIFORMS).toContain('Fz');
-    // The skin, the plates, the hair and the rigid pieces each go through fz().
-    expect(VERT.match(/fz\(\);gl_Position=m\*vec4\(P,1\)/g)?.length).toBe(4);
+    // The skin, the plates, the hair, the tail and the rigid pieces each go through fz().
+    expect(VERT.match(/fz\(\);gl_Position=m\*vec4\(P,1\)/g)?.length).toBe(5);
   });
 });

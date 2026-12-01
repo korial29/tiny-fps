@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import * as lines from '../../test/lines';
-import { problems } from '../../test/pickups';
+import { problems, takes } from '../../test/pickups';
 import { EAST, NORTH, SOUTH, Sim } from '../../test/pilot';
 import {
+  FLAK_MAX,
   FLAG_H,
   FLAG_REACH,
   GRAB_MAX,
@@ -449,6 +450,20 @@ describe('ROOFTOPS, racks and packs', () => {
       for (const [x, y, z] of spawns) {
         expect(y === blade![1] && Math.hypot(x - blade![0], z - blade![2]) < RACK_R).toBe(false);
       }
+    }
+  });
+
+  it('has a flak rack 2.5 m further along the row of racks, clear of the spawns, where a marine stands and takes it', () => {
+    expect(teams.map(t => t.flak)).toEqual([
+      [21, 10, 69],
+      [7, 12.4, -1.2],
+    ]);
+    for (const { rifle, flak, spawns } of teams) {
+      expect(Math.hypot(flak![0] - rifle![0], flak![2] - rifle![2])).toBeCloseTo(2.5, 6);
+      for (const [x, y, z] of spawns) {
+        expect(y === flak![1] && Math.hypot(x - flak![0], z - flak![2]) < RACK_R).toBe(false);
+      }
+      expect(takes(ROOFTOPS, flak!)).toBe(FLAK_MAX);
     }
   });
 });

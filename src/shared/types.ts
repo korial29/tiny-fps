@@ -62,12 +62,17 @@ export const KEY = {
   SPECIAL: 1024,
   /**
    * Set while the player wants the rail gun in hand (the client's choice: 3 or the wheel), with
-   * KEY.BLADE clear. Ignored without the rail gun.
+   * KEY.BLADE clear. Ignored without the rail gun. Set with KEY.RIFLE (and BLADE clear), the two
+   * ask for the flak shotgun instead (the user, 2026-12-01: the u16 of keys is full, so its choice
+   * is that pair of bits, and the input's wire format stays as it was).
    */
   RAIL: 2048,
   /** Press to swap the battery or the capsule of the gun in hand (see GUN_MAG). */
   RELOAD: 4096,
-  /** Set while the player wants the laser rifle in hand (4 or the wheel), with BLADE and RAIL clear. Ignored without it. */
+  /**
+   * Set while the player wants the laser rifle in hand (4 or the wheel), with BLADE and RAIL clear.
+   * Ignored without it. With RAIL set too: the flak shotgun (see KEY.RAIL).
+   */
   RIFLE: 8192,
   /** Press to get into the rover at hand, or out of the one he rides. */
   USE: 16384,
@@ -253,11 +258,22 @@ export interface PlayerState {
   rifled?: boolean;
   /** Standing inside the circle of the team's rifle rack as of the last step. Absent reads false. */
   inRifle?: boolean;
+  /**
+   * Shells carried for the flak shotgun, those in its barrels included; absent or -1 without it
+   * (taken at a flak rack, lost on going down). FLAK_MAX at most.
+   */
+  flak?: number;
+  /** Shells in the flak shotgun's barrels, of `flak`: 0 to FLAK_LOAD. Absent reads 0. */
+  shells?: number;
+  /** The flak shotgun is in hand (KEY.RAIL with KEY.RIFLE). Absent reads false. */
+  flaked?: boolean;
+  /** Standing inside the circle of a flak rack as of the last step. Absent reads false. */
+  inFlak?: boolean;
   /** Ticks FIRE has been held with the gun, up to CHARGE_TICKS, 0 when not charging. Absent reads 0. */
   charge?: number;
   /** Shots left in the pistol's burst (G), 0 to BURST - 1. Absent reads 0. */
   burst?: number;
-  /** The strength of the last shot, 1 to CHARGE_MAX: the shots it spent and the health it takes. Set by the step that fires; not on the wire. */
+  /** The strength of the last shot, 1 to CHARGE_MAX: the shots it spent and the health it takes; for the flak shotgun the shells it fired. Set by the step that fires; not on the wire. */
   power?: number;
   /** Standing inside the circle of the team's rack as of the last step: the gun is filled on arrival only. Absent reads false. */
   rack?: boolean;
@@ -392,7 +408,7 @@ export interface Ball {
   dz: number;
   /** It burst where it is: the last snapshot that carries it. */
   burst: boolean;
-  /** Its strength, 1 to CHARGE_MAX: the health it takes. Absent reads 1. 0 is a laser rifle's, BOLT a rover's, NADE a grenade, HARPOON a Hunter's harpoon. */
+  /** Its strength, 1 to CHARGE_MAX: the health it takes. Absent reads 1. 0 is a laser rifle's, BOLT a rover's, NADE a grenade, HARPOON a Hunter's harpoon, FLAK_SHARD and FLAK_PELLET the flak shotgun's. */
   power?: number;
   /** A grenade's speed along its direction, m/s (the wire keeps whole m/s, 63 at most). Absent for the rest. */
   v?: number;

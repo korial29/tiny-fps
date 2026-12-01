@@ -140,6 +140,8 @@ export function encodeSnapshot(
     v.setUint8(o + 62, ((p.side ?? -1) + 1) | (+!!p.sided << 7));
     v.setUint8(o + 63, p.sideMag ?? 0);
     v.setUint8(o + 64, p.daze ?? 0);
+    v.setUint8(o + 65, (p.flak ?? -1) + 1);
+    v.setUint8(o + 66, ((p.shells ?? 0) & 3) | (+!!p.flaked << 2) | (+!!p.inFlak << 3));
   });
   rovers.forEach((r, i) => {
     const o = mid + i * SNAP_ROVER;

@@ -34,6 +34,12 @@ import {
   TICK_HZ,
   BOLT,
   BOLT_SPEED,
+  FLAK_PELLET,
+  FLAK_R,
+  FLAK_SHARD,
+  FLAK_SPEED,
+  PELLET_R,
+  PELLET_SPEED,
 } from './constants';
 import { FLIGHT, SPIKE, SPIKE_SPREAD, ninjaKind } from './ninja/constants';
 import { eyeHeight, gravity, heightOf } from './physics';
@@ -55,6 +61,8 @@ export interface Flying extends Ball {
   left: number;
   /** A ninja's katana sent it back: it hurts as the shot that came, not as his guns. */
   back?: boolean;
+  /** The brushes a flak shard has bounced off (flak/bounce.ts). Absent reads 0. */
+  bounces?: number;
 }
 
 /** How far shot `n` of the laser rifle drifts off the look, yaw and pitch: a pattern within RIFLE_DRIFT, the same for the host and every client. */
@@ -114,21 +122,25 @@ export const wave = (p: PlayerState, team = 0): Flying => ({
   arc: p.cut,
 });
 
-/** The speed of the flight `b`, m/s: an arc's, a bolt's, a rifle round's (power 0) or a ball's. A grenade has its own (`Ball.v`). */
+/** The speed of the flight `b`, m/s: an arc's, a bolt's, a rifle round's (power 0), a flak shard's or pellet's, or a ball's. A grenade has its own (`Ball.v`). */
 export const speedOf = (b: Pick<Ball, 'arc' | 'power'>): number =>
   b.arc
     ? ARC_SPEED
     : ninjaKind(b.power)
       ? FLIGHT[b.power!][0]
-      : b.power === DISK || b.power === DISK_RETURN
-        ? DISK_SPEED
-        : b.power === HARPOON
-          ? HARPOON_SPEED
-          : b.power === BOLT
-            ? BOLT_SPEED
-            : b.power === 0
-              ? RIFLE_SPEED
-              : PLASMA_SPEED;
+      : b.power === FLAK_SHARD
+        ? FLAK_SPEED
+        : b.power === FLAK_PELLET
+          ? PELLET_SPEED
+          : b.power === DISK || b.power === DISK_RETURN
+            ? DISK_SPEED
+            : b.power === HARPOON
+              ? HARPOON_SPEED
+              : b.power === BOLT
+                ? BOLT_SPEED
+                : b.power === 0
+                  ? RIFLE_SPEED
+                  : PLASMA_SPEED;
 
 /** Metres the flight `b` goes in a tick. */
 export const stepOf = (b: Ball): number => speedOf(b) / TICK_HZ;
@@ -170,6 +182,18 @@ export const cylinder = (
   return lo <= hi && hi >= 0 ? Math.max(lo, 0) : Infinity;
 };
 
+/** The radius of the sphere a flight that is no disc flies as against the map. */
+export const radiusOf = (b: Pick<Ball, 'power'>): number =>
+  b.power === HARPOON
+    ? HARPOON_R
+    : ninjaKind(b.power)
+      ? FLIGHT[b.power!][1]
+      : b.power === FLAK_SHARD
+        ? FLAK_R
+        : b.power === FLAK_PELLET
+          ? PELLET_R
+          : PLASMA_R;
+
 /**
  * Flies `b` on by `m` metres (at most what it has left) as a sphere of PLASMA_R: it stops and
  * bursts on the first brush, or on the first of `foes` whose body (a cylinder PLASMA_R wider, ARC_R
@@ -185,13 +209,7 @@ export const fly = (
   const d: Vec3 = [b.dx, b.dy, b.dz];
   const go = Math.min(m, b.left);
   const thrown = b.power === DISK || b.power === DISK_RETURN;
-  const radius = thrown
-    ? DISK_R
-    : b.power === HARPOON
-      ? HARPOON_R
-      : ninjaKind(b.power)
-        ? FLIGHT[b.power!][1]
-        : PLASMA_R;
+  const radius = thrown ? DISK_R : radiusOf(b);
   // The edge of space stops it: past it nothing on the other side is reached.
   const seam = w.def.seam === undefined || !d[1] ? Infinity : (w.def.seam - o[1]) / d[1];
   let t = ray(w, o, d, seam > 1e-6 ? Math.min(go, seam) : go, radius);

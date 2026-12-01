@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { problems } from '../../test/pickups';
+import { problems, takes } from '../../test/pickups';
 import { EAST, NORTH, SOUTH, Sim, WEST, toward } from '../../test/pilot';
 import { checksum, nodes, off, reach, squares } from '../../test/relief';
 import { flying, rover, run } from '../../test/slope';
@@ -8,6 +8,7 @@ import { PEBBLES, strewn } from '../client/moonscape';
 import { level, palette, MAX_TINTS } from '../client/render';
 import {
   DASH_SPEED,
+  FLAK_MAX,
   FLAG_H,
   FLAG_REACH,
   GRAVITY,
@@ -211,7 +212,7 @@ describe('MOON, symmetry', () => {
     const mirrored = red.spawns.map(([x, y, z, yaw]) => [x, y, ZED - z, yaw + Math.PI]);
     expect(blue.spawns.map(s => key(s)).sort()).toEqual(mirrored.map(s => key(s)).sort());
     expect(red.spawns.every(s => s[3] === 0)).toBe(true);
-    for (const k of ['rack', 'blade', 'rail', 'rifle'] as const) {
+    for (const k of ['rack', 'blade', 'rail', 'rifle', 'flak'] as const) {
       expect(blue[k]).toEqual([red[k]![0], red[k]![1], ZED - red[k]![2]]);
     }
     expect(Math.hypot(red.base[0] - blue.base[0], red.base[2] - blue.base[2])).toBeGreaterThan(60);
@@ -374,6 +375,16 @@ describe('MOON, racks and packs', () => {
       expect(distance(rail!)).toBeGreaterThan(distance(rifle!));
       expect(rifle![0]).toBeGreaterThan(base[0]);
       expect(rail![0]).toBeLessThan(base[0]);
+    }
+  });
+
+  it('puts the flak shotgun on the middle approach, as far out as the rifle, where a marine dropped on it stands and takes it', () => {
+    for (const { base, flak, rifle } of teams) {
+      const distance = ([x, , z]: number[]) => Math.hypot(x - base[0], z - base[2]);
+      expect(flak![0]).toBe(base[0]);
+      expect(distance(flak!)).toBeGreaterThan(60);
+      expect(Math.abs(distance(flak!) - distance(rifle!))).toBeLessThan(10);
+      expect(takes(MOON, flak!)).toBe(FLAK_MAX);
     }
   });
 
@@ -858,12 +869,12 @@ describe('MOON, the relief round the arena', () => {
 
   it('keeps every spawn, flag base, rack and pack on flat ground: the relief is exactly 0 under each', () => {
     const points = [
-      ...teams.flatMap(t => [t.base, ...t.spawns, t.rack!, t.blade!, t.rail!, t.rifle!]),
+      ...teams.flatMap(t => [t.base, ...t.spawns, t.rack!, t.blade!, t.rail!, t.rifle!, t.flak!]),
       ...MOON.packs!,
       ...MOON.ammo!,
       ...MOON.cells!,
     ];
-    expect(points).toHaveLength(2 * 13 + 23);
+    expect(points).toHaveLength(2 * 14 + 23);
     for (const [x, , z] of points) {
       // The cell on the bridge is over the rille.
       expect(ground(world, x, z), `${x}, ${z}`).toBe(z === ZED / 2 ? -Infinity : 0);
@@ -1790,7 +1801,7 @@ describe('MOON, the small relief', () => {
 
   it('keeps a level patch where the game needs one: 1.5 m round every spawn, flag base, rack and pack as it is walked on, the bases, the strips of the measured jumps', () => {
     const points = [
-      ...teams.flatMap(t => [t.base, ...t.spawns, t.rack!, t.blade!, t.rail!, t.rifle!]),
+      ...teams.flatMap(t => [t.base, ...t.spawns, t.rack!, t.blade!, t.rail!, t.rifle!, t.flak!]),
       ...MOON.packs!,
       ...MOON.ammo!,
       ...MOON.cells!,
@@ -2439,7 +2450,7 @@ describe('MOON, a few rocks, pebbles', () => {
 
   it('keeps the pebbles off what the game needs clear: 2.5 m from a base, a pad, a rover, a pack or a spawn, off the strips of the jumps, out of the rille', () => {
     const points = [
-      ...teams.flatMap(t => [t.base, ...t.spawns, t.rack!, t.blade!, t.rail!, t.rifle!]),
+      ...teams.flatMap(t => [t.base, ...t.spawns, t.rack!, t.blade!, t.rail!, t.rifle!, t.flak!]),
       ...MOON.packs!,
       ...MOON.ammo!,
       ...MOON.cells!,

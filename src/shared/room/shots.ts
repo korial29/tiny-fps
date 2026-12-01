@@ -22,7 +22,14 @@ import {
   BOLT,
   BOLT_GRAZE,
   BOLT_HP,
+  FLAK_HP,
+  FLAK_PELLET,
+  FLAK_RANGE,
+  FLAK_SHARD,
+  PELLET_RANGE,
 } from '../constants';
+import { ricochet } from '../flak/bounce';
+import { flakOf } from '../flak/shells';
 import { CHEST, fends, limbOf, roll } from '../blade';
 import { felled } from '../gun';
 import { eyeHeight, heightOf, stumble } from '../physics';
@@ -122,7 +129,8 @@ export const shooting = {
       }
       return;
     }
-    const hit = fly(
+    // A flak shard bounces off the brushes (flak/bounce.ts); the rest burst on the first.
+    const hit = (b.power === FLAK_SHARD ? ricochet : fly)(
       this.world,
       b,
       m,
@@ -152,6 +160,8 @@ export const shooting = {
         this.hurt(hull, 1, b.by, b.team);
       } else if (b.power === DISK || ninjaKind(b.power)) {
         this.hurt(hull, 1, b.by, b.team);
+      } else if (flakOf(b)) {
+        this.hurt(hull, FLAK_HP, b.by, b.team);
       } else {
         this.hurt(hull, b.arc ? CUTS[b.arc].hp : (b.power ?? 1), b.by, b.team);
       }
@@ -173,8 +183,8 @@ export const shooting = {
     }
     // A xenomorph a shot puts down loses the limb it hit, burst (burstOf()). A Hunter's harpoon or
     // pistol (`rips`) takes them all and the head (shred(), the user 2026-11-29); his disc does not.
-    const gun = (hp: number, back = b.back, rips = false) => {
-      if (!this.shot(foe, hp, by, b.dx, b.dz, FRAG.GUN, back)) {
+    const gun = (hp: number, back = b.back, rips = false, how: number = FRAG.GUN) => {
+      if (!this.shot(foe, hp, by, b.dx, b.dz, how, back)) {
         return;
       }
       if (rips && by && !back && this.kit(by).hunter) {
@@ -200,6 +210,9 @@ export const shooting = {
       if (!foe.graze) {
         gun(1);
       }
+    } else if (flakOf(b)) {
+      // A flak shard or pellet: FLAK_HP of a gun's damage each, its own frag (FRAG.FLAK).
+      gun(FLAK_HP, b.back, false, FRAG.FLAK);
     } else if (!b.arc) {
       // The pistol's plasma, plain or charged: some kits' (the Hunter's) hit harder.
       gun((b.power ?? 1) * ((by && this.kit(by).pistol) || 1), b.back, true);
@@ -242,7 +255,15 @@ export const shooting = {
       ...launch({ ...p.state, yaw, rifled: false }, p.info.team),
       id: (p.state.shots + 64 + p.parries) & 255,
       power: b.power ?? 1,
-      left: b.power === 0 ? RIFLE_RANGE : GUN_RANGE,
+      left:
+        b.power === 0
+          ? RIFLE_RANGE
+          : b.power === FLAK_SHARD
+            ? FLAK_RANGE
+            : b.power === FLAK_PELLET
+              ? PELLET_RANGE
+              : GUN_RANGE,
+      bounces: 0,
       back: true,
     });
   },

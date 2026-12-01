@@ -36,6 +36,8 @@ export const FRAG = {
   CLAW: 6,
   /** The xenomorph's pounce that ate his head (GLORY_HP). */
   GLORY: 7,
+  /** The flak shotgun's shards or pellets (the user, 2026-12-01). */
+  FLAK: 8,
 } as const;
 
 export type ServerText =

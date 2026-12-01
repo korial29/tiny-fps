@@ -240,6 +240,8 @@ export type BoxLook = {
   n?: number;
   /** How many spans each axis's flat is cut in: what `warp` has to bend. */
   seg?: number[];
+  /** The same for the underside alone (x, z): coarser than the top, which carries the detail. */
+  under?: number[];
   /** Moves a vertex: the faces nobody touches bulge, taper, hang. */
   warp?: (p: Vec3) => Vec3;
   /** Leans a normal once it is smooth, by the vertex's place before `warp`: grooves on a flat face. */
@@ -256,24 +258,30 @@ export const rbox = (o: number[], lo: Vec3, hi: Vec3, look: BoxLook) => {
   const { r: want = ROUND, n = 2, seg = [1, 1, 1], paint, warp, tilt, layer = -1 } = look;
   const r = Math.min(want, ...hi.map((h, i) => (h - lo[i]) / 2));
   // Each axis's stations: where the round's centre is, and how far the round has turned.
-  const st = [0, 1, 2].map(a => {
-    const out: number[][] = [];
-    for (let i = 0; i < n; i++) {
-      out.push([lo[a] + r, (-Math.PI / 4) * (1 - i / n)]);
-    }
-    for (let i = 0; i <= seg[a]; i++) {
-      out.push([lerp(lo[a] + r, hi[a] - r, i / seg[a]), 0]);
-    }
-    for (let i = 1; i <= n; i++) {
-      out.push([hi[a] - r, ((Math.PI / 4) * i) / n]);
-    }
-    return out;
-  });
+  const stations = (seg: number[]) =>
+    [0, 1, 2].map(a => {
+      const out: number[][] = [];
+      for (let i = 0; i < n; i++) {
+        out.push([lo[a] + r, (-Math.PI / 4) * (1 - i / n)]);
+      }
+      for (let i = 0; i <= seg[a]; i++) {
+        out.push([lerp(lo[a] + r, hi[a] - r, i / seg[a]), 0]);
+      }
+      for (let i = 1; i <= n; i++) {
+        out.push([hi[a] - r, ((Math.PI / 4) * i) / n]);
+      }
+      return out;
+    });
+  const fine = stations(seg);
+  // The underside's own stations: where it meets the flanks their finer ones stand on its chords,
+  // a hairline seen only from under the slab.
+  const coarse = look.under ? stations([look.under[0], seg[1], look.under[1]]) : fine;
   const start = o.length;
   const was: Vec3[] = [];
   for (let a = 0; a < 3; a++) {
     const [p, q] = [(a + 1) % 3, (a + 2) % 3];
     for (const s of [-1, 1]) {
+      const st = a == 1 && s < 0 ? coarse : fine;
       const got: Vec3[] = [];
       grid(
         o,

@@ -46,7 +46,8 @@ return vn(a*3.+T*.008)*vn(a*7.-T*.011+3.)*smoothstep(.2,.85,k)*(1.-smoothstep(.9
  * moves under them, so they sit off-centre from a wing tip), and what it draws there fades (f)
  * as the pixel's footprint on the plane nears the size of the detail, so nothing crawls toward
  * the horizon. Above: the cloud ceiling, its two octaves wound into a slow spiral about the Gate
- * and lit by it; the calm sky beyond, seen through its ragged rim; the ring, left brighter than
+ * and lit by it; the calm sky beyond, seen through its rim (a circle softly bent by a few slow
+ * waves round it, the clouds fraying it a little: the noise alone made it a polygon); the ring, left brighter than
  * white for the bloom; and the shafts. Below:
  * the Maw's dark arms winding inward (s), veins of lava between them (v), bright near the centre
  * and faint far from it, and the white core.
@@ -55,7 +56,7 @@ export const SERAPH_SKY = `float h=d.y;vec3 c=sg(d);
 if(px>0.){vec3 x=vec3(0);
 if(h>0.){float t=(GC.y-E.y)/max(h,.04),f=1.-smoothstep(.03,.12,px*t/h/${GATE.r}.);
 vec2 p=(E.xz+d.xz*t-GC.xz)/${GATE.r}.;float r=length(p),a=1.5*log(r+.2)-T*.005;
-vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*p;float n=vn(q*1.7)*.6+vn(q*4.3+7.)*.4,e=r+.28*(n-.5)-1.;
+vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*p;float n=vn(q*1.7)*.6+vn(q*4.3+7.)*.4,o=atan(p.y,p.x),e=r-1.+.03*sin(2.*o+1.3+T*.004)+.018*sin(5.*o+.4-T*.003)+.01*sin(11.*o+2.1)+.05*(n-.5);
 c=mix(c,mix(vec3(${BRUISE})*.7,H[3]*.65+.22,exp(-max(e,0.)*.9))*(.45+.7*smoothstep(.3,.75,n)),f*.85);
 c=mix(vec3(${BEYOND})*(.75+.9*r*r*r),c,smoothstep(-.12,0.,e));
 c+=(H[3]*.5+.5)*.5*sf(d);

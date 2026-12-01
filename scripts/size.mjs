@@ -209,7 +209,7 @@ const LAZY = {
   landfall: 45_568,
   // Seraphfall's sculpture (seraph/, render/scene.ts decor()): the angel over the map's ghost brushes.
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built.
-  seraphfall: 8_704,
+  seraphfall: 10_240,
 };
 
 const imports = src => [

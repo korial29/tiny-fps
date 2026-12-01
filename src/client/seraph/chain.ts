@@ -70,9 +70,46 @@ export const chain = (
   }
 };
 
-/** A plate of iron a runner walks: the stair's links, the anchor, the deck. */
-export const plate = (o: number[], p: Piece) =>
-  slab(o, p, { rgb: IRON, edge: RUST, under: tone(IRON, 0.6), keel: 0.5, mottle: 0.5, grain: 0.9 });
+/** Metres between the deck's studs along its long rims. */
+const STUD = 2;
+
+/**
+ * A plate of iron a runner walks: the stair's links, the anchor, the deck. A walkway (flat and
+ * longer than a link) is forged plates, dark seams between them; the deck has a stud at each seam
+ * and halfway, along its two long rims, under SKIN.
+ */
+export const plate = (o: number[], p: Piece) => {
+  const { min: lo, max: hi } = p;
+  const size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
+  const walk = size[1] <= 2 && Math.max(size[0], size[2]) > 5;
+  slab(o, p, {
+    rgb: IRON,
+    edge: RUST,
+    under: tone(IRON, 0.6),
+    keel: 0.5,
+    mottle: 0.5,
+    grain: 0.9,
+    ...(walk ? { seam: 4 } : {}),
+  });
+  if (!walk || size[2] < 15) {
+    return;
+  }
+  // The deck, long along z: studs 0.35 m in from its long rims, domes 6 cm high.
+  for (let z = lo[2] + STUD; z < hi[2] - 0.5; z += STUD) {
+    for (const x of [lo[0] + 0.35, hi[0] - 0.35]) {
+      ball(
+        o,
+        [x, hi[1] - 0.04, z],
+        [0.12, 0.07, 0.12],
+        3,
+        q => iron(q, 1.25),
+        undefined,
+        -1,
+        [0, 1],
+      );
+    }
+  }
+};
 
 /** The link under the step from one of the stair's plates (`p`, the higher) to the next, drawn only: it threads under both. */
 export const under = (o: number[], p: Piece, down: number) => {

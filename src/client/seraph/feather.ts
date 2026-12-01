@@ -6,7 +6,7 @@ import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { MID, type Piece } from '../../shared/seraph/constants';
 import { ASH, CHAR, PLUME, PLUME_EDGE, ROUND, SHAFT } from './constants';
-import { along, blend, clamp, grid, lerp, put, rbox, rnd, sm, tone, tube } from './mesh';
+import { along, blend, clamp, grid, lerp, put, rbox, rnd, sm, TAU, tone, tube } from './mesh';
 import { plate } from './plate';
 import type { Style, Vert } from './types';
 
@@ -164,7 +164,8 @@ export const plume = (
   const t0 = 0.05;
   const pale = 0.85 + 0.3 * rnd(id);
   grid(o, bands, cs.length - 1, (i, j): Vert => {
-    const t = lerp(t0, 1, i / bands);
+    // Bands close at the root and the tip, where the outline turns, and long in the straight middle.
+    const t = lerp(t0, 1, i / bands - (0.25 * Math.sin((TAU * i) / bands)) / TAU);
     const c = cs[j];
     // A notch: the barbs of one band parted from the next, on one side.
     const notch = rnd(id * 31 + i, Math.sign(c)) < 0.16 && i > 2 && i < bands - 1 ? 0.62 : 1;
@@ -172,9 +173,10 @@ export const plume = (
     const a = Math.abs(c);
     const s = shaft(Math.min(t + (a * w * 0.5) / len, 1));
     const q = along(along(s, x, c * w), up, -0.14 * w * a * a);
-    const m = unit(along(along(up, d, i % 2 ? 0.3 : -0.3), x, c * 0.3));
+    // Smooth across the vane and along it: the barbs lean to the tip a little, all alike.
+    const m = unit(along(along(up, d, 0.08), x, c * 0.3));
     const col = blend(blend(ASH, SHAFT, c == 0 ? 0.45 : 0), CHAR, sm(t * 1.7 - 0.8) * 0.85);
-    return [q, m, tone(col, pale * (i % 2 ? 1 : 0.86) * (1 - 0.2 * a))];
+    return [q, m, tone(col, pale * (i % 2 ? 1 : 0.93) * (1 - 0.2 * a))];
   });
   if (fine) {
     const path = [0, 0.04, 0.2, 0.45, 0.7, 0.9].map(shaft);

@@ -153,8 +153,8 @@ describe('an ammo pack', () => {
   it('is a violet box with a glowing cyan cartridge on each side, bobbing around its place', () => {
     expect(v.length).toBeGreaterThan(100);
     const glow = v.filter(x => x[8] == -2);
-    // A round, a tip and a rim on each of six faces: five triangles.
-    expect(glow).toHaveLength(6 * 5 * 3);
+    // Three level bullets on each of six faces: fifteen triangles.
+    expect(glow).toHaveLength(6 * 15 * 3);
     for (const g of glow) {
       expect(g[9]).toBeGreaterThan(1);
       expect(g[7]).toBeGreaterThan(g[6] * 2);
@@ -346,9 +346,42 @@ describe('the racks each class sees', () => {
 describe('a rail cell', () => {
   it('is a gunmetal box like the ammo pack, its bolts glowing violet', () => {
     const v = drawn(out => battery(out, [4, 3, 8], 0));
-    expect(v.length).toBe(drawn(out => cell(out, [4, 3, 8], 0)).length - 6 * 3 * 3);
+    expect(v.length).toBe(drawn(out => cell(out, [4, 3, 8], 0)).length - 6 * 13 * 3);
     const glow = v.filter(x => x[8] == -2);
     expect(glow.length).toBe(6 * 2 * 3);
     expect(glow.every(x => x[9] > 2 * x[6] && x[9] > 2 * x[7])).toBe(true);
+  });
+});
+
+describe('ammo packs and rail cells per class', () => {
+  const glowOf = (f: (out: number[]) => void) =>
+    drawn(f)
+      .filter(x => x[8] == -2)
+      .map(x => x.slice(9, 12).join());
+  const pack = (set?: RackSet) => (out: number[]) => cell(out, [4, 3, 8], 0, set);
+  const rail = (set?: RackSet) => (out: number[]) => battery(out, [4, 3, 8], 0, set);
+
+  it('draw nothing for the xenomorph', () => {
+    expect(drawn(pack('none'))).toEqual([]);
+    expect(drawn(rail('none'))).toEqual([]);
+  });
+  it('draw no rail cell for the Hunter, whose cannon charges itself', () => {
+    expect(drawn(rail('hunter'))).toEqual([]);
+  });
+  it('colour the glyph by class', () => {
+    const gear = glowOf(pack('gear'));
+    for (const set of ['ninja', 'hunter'] as const) {
+      const g = glowOf(pack(set));
+      expect(g.length).toBeGreaterThan(0);
+      expect(g).not.toEqual(gear);
+    }
+    const bolt = glowOf(rail('gear'));
+    const stars = glowOf(rail('ninja'));
+    expect(stars.length).toBeGreaterThan(0);
+    expect(stars).not.toEqual(bolt);
+  });
+  it('default to the gear set', () => {
+    expect(drawn(pack())).toEqual(drawn(pack('gear')));
+    expect(drawn(rail())).toEqual(drawn(rail('gear')));
   });
 });

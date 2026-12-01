@@ -352,3 +352,36 @@ describe('a rail cell', () => {
     expect(glow.every(x => x[9] > 2 * x[6] && x[9] > 2 * x[7])).toBe(true);
   });
 });
+
+describe('ammo packs and rail cells per class', () => {
+  const glowOf = (f: (out: number[]) => void) =>
+    drawn(f)
+      .filter(x => x[8] == -2)
+      .map(x => x.slice(9, 12).join());
+  const pack = (set?: RackSet) => (out: number[]) => cell(out, [4, 3, 8], 0, set);
+  const rail = (set?: RackSet) => (out: number[]) => battery(out, [4, 3, 8], 0, set);
+
+  it('draw nothing for the xenomorph', () => {
+    expect(drawn(pack('none'))).toEqual([]);
+    expect(drawn(rail('none'))).toEqual([]);
+  });
+  it('draw no rail cell for the Hunter, whose cannon charges itself', () => {
+    expect(drawn(rail('hunter'))).toEqual([]);
+  });
+  it('colour the glyph by class', () => {
+    const gear = glowOf(pack('gear'));
+    for (const set of ['ninja', 'hunter'] as const) {
+      const g = glowOf(pack(set));
+      expect(g.length).toBeGreaterThan(0);
+      expect(g).not.toEqual(gear);
+    }
+    const bolt = glowOf(rail('gear'));
+    const stars = glowOf(rail('ninja'));
+    expect(stars.length).toBeGreaterThan(0);
+    expect(stars).not.toEqual(bolt);
+  });
+  it('default to the gear set', () => {
+    expect(drawn(pack())).toEqual(drawn(pack('gear')));
+    expect(drawn(rail())).toEqual(drawn(rail('gear')));
+  });
+});

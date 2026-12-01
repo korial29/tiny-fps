@@ -274,6 +274,58 @@ const BOLT: Glyph = [
   ],
 ];
 
+/** An arrow pointing up: a shaft, a head and two flights at the nock (the ninja's yumi). */
+const ARROW: Glyph = [
+  ...rect(-0.012, -0.11, 0.012, 0.06),
+  [
+    [-0.045, 0.06],
+    [0.045, 0.06],
+    [0, 0.13],
+  ],
+  [
+    [-0.012, -0.07],
+    [-0.05, -0.13],
+    [-0.012, -0.11],
+  ],
+  [
+    [0.012, -0.07],
+    [0.012, -0.11],
+    [0.05, -0.13],
+  ],
+];
+
+/** Three bo-shuriken fanned out from below, each a thin spike with a point. */
+const SPIKES_GLYPH: Glyph = [-0.35, 0, 0.35].flatMap(a => {
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  /** A point across (x) and up (y) the spike, turned by `a` about its foot. */
+  const p = (x: number, y: number): [number, number] => [x * c - y * s, x * s + y * c - 0.11];
+  return [
+    [p(-0.014, 0), p(0.014, 0), p(0.014, 0.18)],
+    [p(-0.014, 0), p(0.014, 0.18), p(-0.014, 0.18)],
+    [p(-0.014, 0.18), p(0.014, 0.18), p(0, 0.23)],
+  ];
+});
+
+/** A harpoon pointing up: a shaft and a barbed head (the Hunter's). */
+const HARPOON: Glyph = [
+  ...rect(-0.014, -0.13, 0.014, 0.05),
+  [
+    [-0.035, 0.03],
+    [0.035, 0.03],
+    [0, 0.13],
+  ],
+  [
+    [-0.014, 0.05],
+    [-0.06, -0.01],
+    [-0.014, 0.0],
+  ],
+  [
+    [0.014, 0.05],
+    [0.014, 0.0],
+    [0.06, -0.01],
+  ],
+];
+
 /** A shield: a square top and a point at the bottom. */
 const SHIELD: Glyph = [
   ...rect(-0.11, 0, 0.11, 0.12),
@@ -325,13 +377,36 @@ const BIG = 1.5;
 export const kit = (out: Out, at: Vec3, t: number) =>
   crate(out, at, t, 0.17 * BIG, [0.86, 0.9, 0.88], CROSS, [0.1, 1.2, 0.4], BIG);
 
-/** An ammo pack at `at`: a violet box with a glowing cyan cartridge on each side, the gun's colours. */
-export const cell = (out: Out, at: Vec3, t: number) =>
-  crate(out, at, t, 0.15 * BIG, [0.34, 0.14, 0.58], BULLET, [0.3, 1.4, 1.8], BIG);
+/**
+ * An ammo pack at `at`, as the own class (`set`, rackSetOf()) sees it, the user, 2026-12-01: a
+ * violet box with a glowing cyan cartridge, the gun's colours (marine, astronaut); a black lacquer
+ * box with a glowing orange arrow for the ninja (it fills his arrows, kunai and shuriken); a bronze
+ * box with a glowing red harpoon for the Hunter (it fills his harpoon alone); nothing for the
+ * xenomorph, which takes none (room/duel.ts `wants`).
+ */
+export const cell = (out: Out, at: Vec3, t: number, set: RackSet = 'gear') => {
+  const h = 0.15 * BIG;
+  if (set == 'ninja') {
+    crate(out, at, t, h, [0.1, 0.07, 0.08], ARROW, [2.0, 0.6, 0.15], BIG);
+  } else if (set == 'hunter') {
+    crate(out, at, t, h, [0.42, 0.27, 0.12], HARPOON, [2.2, 0.25, 0.12], BIG);
+  } else if (set == 'gear') {
+    crate(out, at, t, h, [0.34, 0.14, 0.58], BULLET, [0.3, 1.4, 1.8], BIG);
+  }
+};
 
-/** A rail cell at `at`: a gunmetal box with a glowing violet-white bolt on each side, the rail gun's colours. */
-export const battery = (out: Out, at: Vec3, t: number) =>
-  crate(out, at, t, 0.15, [0.14, 0.15, 0.18], BOLT, [1.1, 0.85, 2.6]);
+/**
+ * A rail cell at `at`, as the own class sees it: a gunmetal box with a glowing violet-white bolt,
+ * the rail gun's colours; a dark red lacquer box with three glowing bo-shuriken for the ninja (it
+ * fills them); nothing for the Hunter (his cannon charges itself) or the xenomorph.
+ */
+export const battery = (out: Out, at: Vec3, t: number, set: RackSet = 'gear') => {
+  if (set == 'ninja') {
+    crate(out, at, t, 0.15, [0.3, 0.05, 0.06], SPIKES_GLYPH, [2.0, 0.6, 0.15]);
+  } else if (set == 'gear') {
+    crate(out, at, t, 0.15, [0.14, 0.15, 0.18], BOLT, [1.1, 0.85, 2.6]);
+  }
+};
 
 /** The armour's green, its grooves', its inside's, and its glowing shield's. */
 const ARMOUR = [0.16, 0.85, 0.22];

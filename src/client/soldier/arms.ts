@@ -43,6 +43,7 @@ export const armed = (d: Dress) => {
         p.sided ? 4 : kindOf(p),
         p,
         Math.min(lod, 1) as 0 | 1,
+        r.hold,
       );
     } else if (isHunter && p.rifled && (p.clip || r.disc < DISC_DRAW.grab)) {
       // His disc is out: the hand is empty until it comes back (gun.ts DISK_LOST). Or still on

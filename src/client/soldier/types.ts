@@ -1,3 +1,4 @@
+import type { Hold } from '../ninja/pose';
 import type { Choice, PlayerState } from '../../shared/types';
 import type { Face } from '../expression';
 import type { Prey } from '../feast';
@@ -15,6 +16,8 @@ import type { stance } from './stance';
 
 /** What a runner keeps between frames. */
 export interface Runner {
+  /** The ninja's yumi as his hands hold it (ninja/pose.ts), none otherwise. */
+  hold?: Hold;
   /** The player as last seen. */
   p: PlayerState;
   /** Seconds a survival xenomorph has lain in its pool of acid (survival/acid.ts); none while up. */

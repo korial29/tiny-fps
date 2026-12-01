@@ -1750,7 +1750,7 @@ describe('a punch (the user, 2026-11-11: hit with the fists; half a point, the t
   });
 });
 
-describe('the fists’ blows (the user, 2026-11-13: a combo, a running punch, the ninja twice as fast)', () => {
+describe('the fists’ blows (the user, 2026-11-13: a combo, a running punch; the ninja has none, ninja/arsenal.test.ts)', () => {
   const BARE = { ammo: -1 };
   const facing = (role?: number) => {
     const m = match();

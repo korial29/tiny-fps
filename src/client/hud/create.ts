@@ -162,8 +162,10 @@ export const createHud = (
       mission.classList.toggle('hot', hot);
       set(mission, text);
     },
-    hunterVision(text = '', scoped = false, hint = false) {
+    hunterVision(text = '', scoped = false, hint = false, bow = false) {
       screen.classList.toggle('scoped', scoped);
+      // The yumi's zoom shows its sight's bead and ring, not the harpoon's crosshair.
+      screen.classList.toggle('bow', scoped && bow);
       vision.toggleAttribute('hidden', !text && !hint);
       vision.classList.toggle('idle', !text);
       set(visionName, text || 'VISION');

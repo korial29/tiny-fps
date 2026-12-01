@@ -102,6 +102,7 @@
   "src/client/moonbase/mirror.test.ts": 0.1,
   "src/client/moonbase/round.test.ts": 0,
   "src/client/moonscape.test.ts": 33.5,
+  "src/client/ninja/view.test.ts": 0.2,
   "src/client/overture/overture.test.ts": 0,
   "src/client/pacing.test.ts": 0.1,
   "src/client/pack.test.ts": 0.5,

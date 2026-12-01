@@ -248,6 +248,11 @@ export const HUD_CSS =
   `linear-gradient(#241919,#241919) center/1px 76vmin no-repeat,` +
   `linear-gradient(#241919,#241919) center/76vmin 1px no-repeat,` +
   `radial-gradient(circle at center,transparent 37vmin,#211b1a 38vmin,#080707fa 39vmin)}` +
+  // The yumi's zoom (the user, 2026-12-01): its sight's bright bead in a dark ring, a softer vignette.
+  `.scoped.bow::before{background:` +
+  `radial-gradient(circle at center,#ffc61f 0 3px,#3a2a08 4px,transparent 5px),` +
+  `radial-gradient(circle at center,transparent 3.4vmin,#1c1d20 3.5vmin 3.9vmin,transparent 4vmin),` +
+  `radial-gradient(circle at center,transparent 34vmin,#0d0c0bd0 44vmin)}` +
   `div.v>i,.v dl,.v del,div.o>i,.o dl,.o del{display:none}` +
   `div.v .hl,div.o .hl{display:none}` +
   // A vehicle's health: ten pips over the speed for who is in it, and a small bar over one near by.

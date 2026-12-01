@@ -592,7 +592,7 @@ describe('createInput', () => {
     it('scopes the Hunter’s harpoon while the right button or G is held, and only the left button fires it', () => {
       make();
       lock(true);
-      Object.assign(ctl, { hunter: true, canScope: true, weapon: WEAPON.GUN });
+      Object.assign(ctl, { hunter: true, own: true, canScope: true, weapon: WEAPON.GUN });
       button('mousedown', 2);
       expect(ctl.scoped).toBe(true);
       expect(ctl.take()).toBe(0);
@@ -608,6 +608,21 @@ describe('createInput', () => {
       key('keyup', 'KeyG');
       expect(ctl.scoped).toBe(false);
       expect(ctl.take()).toBe(0);
+    });
+
+    it('scopes the ninja’s yumi the same way, and G sends no special', () => {
+      make();
+      lock(true);
+      Object.assign(ctl, { hunter: false, own: true, canScope: true, weapon: WEAPON.GUN });
+      key('keydown', 'KeyG');
+      expect(ctl.scoped).toBe(true);
+      expect(ctl.take() & KEY.SPECIAL).toBe(0);
+      key('keyup', 'KeyG');
+      expect(ctl.scoped).toBe(false);
+      button('mousedown', 2);
+      expect(ctl.scoped).toBe(true);
+      button('mouseup', 2);
+      expect(ctl.scoped).toBe(false);
     });
 
     it('is not on the right button, nor the middle one', () => {

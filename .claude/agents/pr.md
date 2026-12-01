@@ -53,11 +53,26 @@ checks"). Work only in the worktree and branch named in your brief.
 
 When every check is green, report: the PR URL, the checks that passed and
 "Ready to merge with admin rights?". Do not merge until the main session tells
-you the user said yes. Then run:
+you the user said yes.
+
+`master` moves while you wait: another PR merged after your report puts this
+one in conflict. So every time you are resumed (a yes, a question, anything),
+first run `git fetch origin` and read
+`gh pr view <n> --json mergeable,mergeStateStatus` before anything else. On
+`CONFLICTING` or `DIRTY`, rebase and resolve as in "Watch CI" without asking,
+push with `--force-with-lease` and watch the new run. A yes to merge still
+holds for the rebased PR: once its new run is green, merge without asking
+again. Report only a conflict whose resolution is not obvious, or a failing
+new run.
+
+Then run:
 
 ```
 gh pr merge <n> --merge --admin
 ```
+
+If the merge itself is refused because the branch is out of date or in
+conflict, rebase, watch and merge again in the same way.
 
 ## Clean up
 

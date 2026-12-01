@@ -395,10 +395,10 @@ export const GUN_RANGE = 80;
  * PLASMA_SPEED m/s, is a sphere of PLASMA_R metres, and bursts on the first brush or enemy body it
  * touches (teammates and the shooter let it through). It lives GUN_RANGE / PLASMA_SPEED s. The
  * laser rifle's rounds fly at RIFLE_SPEED. Both were 40 until the user, 2026-11-14: the pistol's
- * twice as fast, the rifle's ten times.
+ * twice as fast, the rifle's ten times; the pistol's as fast as the rifle's since the user, 2026-12-01.
  */
-export const PLASMA_SPEED = 80;
 export const RIFLE_SPEED = 400;
+export const PLASMA_SPEED = RIFLE_SPEED;
 export const PLASMA_R = 0.12;
 /** Ball.power of the Hunter's harpoon: its own projectile kind in snapshots. */
 export const HARPOON = 8;

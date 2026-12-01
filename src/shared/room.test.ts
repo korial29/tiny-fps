@@ -1202,9 +1202,15 @@ describe('Room: the rovers', () => {
     const sat = { ...st(room, b) };
     seat(sat, r, 1);
     expect(st(room, b)).toMatchObject({ x: sat.x, y: sat.y, z: sat.z, mode: MODE.RIDE });
-    // His own inputs turn his look and work his gun, and leave his body on the seat.
-    send(room, b, KEY.FIRE | KEY.FORWARD, 1, 1);
-    send(room, b, KEY.FORWARD, 1, 1);
+    // His own inputs turn his look and work his gun, and leave his body on the seat. They carry
+    // the tick he saw (no lag): a view-less shot is flown on PLASMA_LAG ticks at once, which
+    // spends a ball's whole GUN_RANGE at PLASMA_SPEED.
+    for (const keys of [KEY.FIRE | KEY.FORWARD, KEY.FORWARD]) {
+      const seq = seqs.get(b)!;
+      seqs.set(b, seq + 1);
+      room.receive(b, encodeInput({ seq, keys, yaw: 1, pitch: 0, view: room.ticks }));
+      room.tick();
+    }
     expect(st(room, b)).toMatchObject({ shots: 1, ammo: 9, x: sat.x, z: sat.z });
     expect(st(room, b).yaw).toBeCloseTo(1, 3);
     expect(room['balls']).toHaveLength(1);

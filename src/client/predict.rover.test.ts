@@ -131,7 +131,8 @@ describe('the rover, predicted against the room', () => {
   /**
    * The blue player 80 m east on the rover's way, facing it, the gun in hand: he taps FIRE along
    * the road, a little down, onto the hull that comes at him, while `go` says so and until it
-   * blows up.
+   * blows up. His inputs carry the tick he saw: a view-less shot is flown on PLASMA_LAG ticks
+   * inside receive(), and at PLASMA_SPEED reaches the hull (and blows it up) outside any tick.
    */
   const underFire = (ammo: number, hp: number, go: (k: number) => boolean) => {
     const WEST = Math.PI / 2;
@@ -148,7 +149,10 @@ describe('the rover, predicted against the room', () => {
         const conn = [...room['peers']].find(([, p]) => p?.info.id === 1)![0];
         done ||= !!room['rovers'][0].wreck;
         const keys = !done && go(k) && k % 2 ? KEY.FIRE : 0;
-        room.receive(conn, encodeInput({ seq: seq++, keys, yaw: WEST, pitch: -0.012 }));
+        room.receive(
+          conn,
+          encodeInput({ seq: seq++, keys, yaw: WEST, pitch: -0.012, view: room.ticks }),
+        );
       },
     };
   };

@@ -78,9 +78,9 @@ describe('a plasma ball', () => {
     expect(b.left).toBe(0);
   });
 
-  it("flies the pistol's ball at twice its old 40 m/s, the rifle's round at ten times it (the user, 2026-11-14)", () => {
-    expect(stepOf(launch(shooter())) * TICK_HZ).toBe(80);
-    expect(stepOf(launch(shooter({ power: 5 }))) * TICK_HZ).toBe(80);
+  it("flies the pistol's ball as fast as the rifle's round, ten times its old 40 m/s (the user, 2026-12-01)", () => {
+    expect(stepOf(launch(shooter())) * TICK_HZ).toBe(400);
+    expect(stepOf(launch(shooter({ power: 5 }))) * TICK_HZ).toBe(400);
     expect(stepOf(launch(shooter({ rifled: true }))) * TICK_HZ).toBe(400);
     // The katana's arc keeps its own.
     expect(stepOf(wave(shooter({ cut: 5 })))).toBeLessThan(PLASMA_STEP);

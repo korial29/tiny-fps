@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { MAX_PITCH, PLASMA_R, PLASMA_SPEED, RECOIL, NADE, NADE_COOL } from '../../shared/constants';
 import type { PlayerState } from '../../shared/types';
-import { TRAIL } from '../balls';
+import { CATCH, TRAIL } from '../balls';
 import { createCombat } from '../combat';
 import { aimed, focus, tip } from '../gun';
 import type { Vec3 } from '../mesh';
@@ -53,8 +53,14 @@ describe('the recoil', () => {
     frame(player({ shots: 1 }), [him(1, 1)]);
     expect(ids().slice(-2)).toEqual([SOUND.FURY, SOUND.LASER]);
     // Without it, the shot alone.
+    // (His ball now bursts within three frames, so its splash may follow the shot's sound.)
+    const n = ids().length;
     frame(player({ shots: 1 }), [him(2, 0)]);
-    expect(ids().at(-1)).toBe(SOUND.LASER);
+    expect(
+      ids()
+        .slice(n)
+        .filter(i => i !== SOUND.SPLASH),
+    ).toEqual([SOUND.LASER]);
     expect(ids().filter(i => i === SOUND.FURY)).toHaveLength(2);
   });
 
@@ -231,16 +237,20 @@ describe('the own shots', () => {
     frame(player());
     combat.step(player({ shots: 0 }), player({ shots: 1 }));
     frame(player({ shots: 1 }));
-    // 0.15 s on, past CATCH: 12 m out, on the line from the eye (x 0, y 1.6).
-    for (let k = 0; k < 9; k++) {
+    // 2 frames on: at 400 m/s the wall is 0.05 s away, before the ball has joined its line (CATCH
+    // is 0.12 s). It is eased from the muzzle (0.2, 1.5, -0.6) onto the line from the eye (x 0,
+    // y 1.6), PLASMA_SPEED * t metres out.
+    for (let k = 0; k < 2; k++) {
       frame(player({ shots: 1 }));
     }
     const [o] = orbs();
-    expect(o.p[0]).toBeCloseTo(0, 6);
-    expect(o.p[1]).toBeCloseTo(1.6, 6);
-    expect(o.p[2]).toBeCloseTo(-PLASMA_SPEED * 0.15, 0);
+    const k = 2 / 60 / CATCH;
+    const e = k * (2 - k);
+    expect(o.p[0]).toBeCloseTo(0.2 * (1 - e), 6);
+    expect(o.p[1]).toBeCloseTo(1.5 + 0.1 * e, 6);
+    expect(o.p[2]).toBeCloseTo(-0.6 + (-PLASMA_SPEED * (2 / 60) + 0.6) * e, 6);
     expect(o.tail).toBeCloseTo(TRAIL, 6);
-    // The wall at z = -20, 20 m from the eye: half a second.
+    // The wall at z = -20, 20 m from the eye: 0.05 s.
     for (let k = 0; k < 20 && !bursts.length; k++) {
       frame(player({ shots: 1 }));
     }

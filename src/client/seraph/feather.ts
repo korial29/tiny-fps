@@ -8,8 +8,11 @@ import { MID, type Piece } from '../../shared/seraph/constants';
 import { ASH, CHAR, PLUME, PLUME_EDGE, ROUND, SHAFT } from './constants';
 import { along, blend, clamp, grid, lerp, put, rbox, rnd, sm, TAU, tone, tube } from './mesh';
 import { plate } from './plate';
+import { bead } from './slab';
 import type { Style, Vert } from './types';
 
+/** The radius the corners of a feather walked on are rounded at, seen from over it. */
+const CORNER = 0.85;
 /** Metres a barb's band spans on a feather a runner touches. */
 const BARB = 0.5;
 
@@ -20,9 +23,11 @@ export const VANE: Style = {
     const c = blend(blend(PLUME, SHAFT, sm(1 - a * 6) * 0.6), PLUME_EDGE, sm(a * 2.5 - 1.6));
     return tone(c, (k % 2 ? 1 : 0.9) * (0.92 + 0.08 * rnd(k)) * (0.85 + 0.15 * sm(u * 8)));
   },
-  groove: 0.3,
-  band: 0.9,
+  groove: 0.15,
+  band: 2.4,
   arch: [3.4, 1.4],
+  // A short root, the shaft out of it; a long round tip.
+  end: [1.6, 3],
   slant: 4.5,
   shaft: SHAFT,
 };
@@ -41,6 +46,7 @@ export const quill = (o: number[], p: Piece) => {
 export const step = (o: number[], p: Piece) => {
   const { min: lo, max: hi } = p;
   const tip = lo[2] > MID ? -1 : 1;
+  const root0 = tip > 0 ? lo[2] : hi[2];
   const cx = (lo[0] + hi[0]) / 2;
   const hw = (hi[0] - lo[0]) / 2;
   const len = hi[2] - lo[2];
@@ -48,15 +54,33 @@ export const step = (o: number[], p: Piece) => {
   const band = (z: number) => Math.round(((z - lo[2] - ROUND) / (len - 2 * ROUND)) * n);
   const lean = (q: Vec3) =>
     tip * 0.9 * (Math.abs(q[0] - cx) / hw) * Math.sin((Math.PI * (q[2] - lo[2])) / len);
+  // The corners of its tip rounded at CORNER over the top and down the ledge: a point 0.4 m in from both
+  // edges (fit.test.ts INSET) is still on it.
+  const hl = len / 2;
+  const cz = (lo[2] + hi[2]) / 2;
+  const round = (q: Vec3): Vec3 => {
+    const [vx, vz] = [Math.abs(q[0] - cx) - (hw - CORNER), Math.abs(q[2] - cz) - (hl - CORNER)];
+    if (vx <= 0 || vz <= 0 || Math.sign(q[2] - cz) != tip) {
+      return q;
+    }
+    const k = Math.max(vx, vz) / Math.hypot(vx, vz);
+    return [
+      cx + Math.sign(q[0] - cx) * (hw - CORNER + vx * k),
+      q[1],
+      cz + Math.sign(q[2] - cz) * (hl - CORNER + vz * k),
+    ];
+  };
   rbox(o, lo, hi, {
-    seg: [2, 1, n],
+    seg: [4, 1, n],
+    under: [2, Math.ceil(n / 2)],
     paint: (q, edge, d) => {
       const a = Math.abs(q[0] - cx) / hw;
       const k = band(q[2]);
       const c = blend(blend(PLUME, SHAFT, sm(1 - a * 5) * 0.7), PLUME_EDGE, edge * 0.8);
       return tone(c, d[1] < 0 ? 0.6 : (k % 2 ? 1 : 0.8) * (0.9 + 0.1 * rnd(k, lo[2])));
     },
-    warp: q => {
+    warp: p => {
+      const q = round(p);
       const v = clamp((hi[1] - 0.45 - q[1]) / 0.55);
       const a = (q[0] - cx) / hw;
       return [
@@ -67,6 +91,15 @@ export const step = (o: number[], p: Piece) => {
     },
     tilt: (q, m) => (m[1] > 0.9 ? [m[0], m[1], m[2] + (band(q[2]) % 2 ? 0.5 : -0.5)] : m),
   });
+  // The shaft: a rounded ridge down the middle of the top, 6 cm proud, thinning toward the tip.
+  const shaft = [0, 0.25, 0.5, 0.75, 1].map((f): Vec3 => [
+    cx,
+    hi[1],
+    root0 + tip * (0.4 + f * (len - 1.4)),
+  ]);
+  bead(o, shaft, false, hi[1], [0.4, 0.004, 0.06], (_, j) =>
+    tone(blend(PLUME, SHAFT, 0.55), j ? 1.08 : 0.9),
+  );
   // The fringe: loose barbs out of the flanks and round the tip, under the ledge, dark at their ends.
   const barb = (root: Vec3, to: Vec3, w: number) => {
     const d = unit([to[0] - root[0], 0, to[2] - root[2]]);

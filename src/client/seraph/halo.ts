@@ -6,17 +6,19 @@ import { GILT, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Piece } from '../../shared/seraph/constants';
 import { GOLD, PALE_GOLD } from './constants';
-import { along, blend, sm, TAU, tone, tube } from './mesh';
+import { along, blend, frames, grid, noise, rnd, sm, TAU, tone, tube } from './mesh';
 import { plate } from './plate';
 import { slab } from './slab';
-import type { Style } from './types';
+import type { Style, Vert } from './types';
 
 const CREST: Style = {
   paint: (u, f, k) =>
     tone(blend(GOLD, PALE_GOLD, sm(f * 1.6 - 0.5)), (k % 2 ? 1 : 0.88) * (0.8 + 0.2 * sm(u * 6))),
-  groove: 0.18,
-  band: 1,
+  groove: 0.1,
+  band: 2,
   arch: [2.6, 0],
+  end: [1, 1],
+  flute: 0.45,
   slant: 1.6,
   layer: GILT,
 };
@@ -35,9 +37,15 @@ export const arc = (o: number[], p: Piece) =>
     layer: GILT,
   });
 
+/** The ring's gold seen from under it, where Hell's red would turn it orange: paler, greyer. */
+const UNDER = [0.62, 0.55, 0.42];
+/** The glow of the ring's inner face and of its broken ends: unlit, soft (layer -2). */
+const GLOW = [0.95, 0.74, 0.4];
+
 /**
  * The great ring, drawn only: `r` round `c`, in the plane across `axis`, open over `gap` of its
- * turn, where its two ends are torn thin; the piece that broke off hangs below the gap.
+ * turn. A round bar of gold, its inner face glowing; its two ends broken clean, a jagged rim round a
+ * glowing face; the piece that broke off hangs below the gap.
  */
 export const ring = (o: number[], c: Vec3, r: number, axis: Vec3, gap: number[]) => {
   const n = unit(axis);
@@ -45,23 +53,81 @@ export const ring = (o: number[], c: Vec3, r: number, axis: Vec3, gap: number[])
   const v = cross(n, u);
   const at = (a: number, k: Vec3 = c, tilt = 0): Vec3 =>
     along(along(along(k, u, r * Math.cos(a)), v, r * Math.sin(a)), n, tilt * Math.sin(a * 3));
-  const piece = (a0: number, a1: number, k: Vec3, tilt: number) => {
-    const m = Math.max(4, Math.round(((a1 - a0) / TAU) * 80));
+  const [ra, rb] = [0.8, 0.95];
+  const sides = 12;
+  const gold = (q: Vec3, a: number) => {
+    const up = Math.cos(a * TAU);
+    const col = blend(GOLD, PALE_GOLD, 0.3 + 0.35 * up);
+    return tone(blend(col, UNDER, 0.7 * Math.max(0, -up)), 0.9 + 0.2 * noise(q, 0.7));
+  };
+  const piece = (a0: number, a1: number, k: Vec3, tilt: number, seed: number) => {
+    const m = Math.max(4, Math.round(((a1 - a0) / TAU) * 72));
     const path = Array.from({ length: m + 1 }, (_, i) => at(a0 + ((a1 - a0) * i) / m, k, tilt));
-    const end = (i: number) => sm(Math.min(i, m - i) / 2.2) * 0.85 + 0.15;
     tube(
       o,
       path,
-      i => [0.5 * end(i), 1.5 * end(i)],
-      8,
-      (_, i, a) => tone(blend(GOLD, PALE_GOLD, 0.5 + 0.5 * Math.cos(a * TAU)), i % 2 ? 1 : 0.9),
+      () => [ra, rb],
+      sides,
+      (q, _, a) => gold(q, a),
       n,
       false,
       GILT,
     );
+    const fr = frames(path, n);
+    // The inner face's glow: a band a little proud of the bar, facing the ring's middle.
+    grid(
+      o,
+      m,
+      1,
+      (i, j): Vert => {
+        const [, a, b] = fr[i];
+        const q = along(along(path[i], b, -rb - 0.02), a, (j - 0.5) * 0.7);
+        return [q, [-b[0], -b[1], -b[2]], GLOW];
+      },
+      -2,
+    );
+    // Each end broken: teeth of gold out of the bar, then the face of the break, glowing.
+    for (const e of [0, m]) {
+      const [d0, a, b] = fr[e];
+      const d = tone(d0, e ? 1 : -1) as Vec3;
+      const tooth = (j: number) => 0.15 + 0.7 * ((j % 2) * 0.7 + 0.3 * rnd(j + seed, e));
+      const rim = (j: number, k: number): Vec3 => {
+        const w = ((j % sides) / sides) * TAU;
+        return along(
+          along(along(path[e], a, ra * k * Math.cos(w)), b, rb * k * Math.sin(w)),
+          d,
+          tooth(j % sides) * k,
+        );
+      };
+      grid(
+        o,
+        1,
+        sides,
+        (i, j): Vert => {
+          const w = ((j % sides) / sides) * TAU;
+          const p = i ? rim(j, 1) : along(along(path[e], a, ra * Math.cos(w)), b, rb * Math.sin(w));
+          return [
+            p,
+            unit(along(along([0, 0, 0], a, Math.cos(w)), b, Math.sin(w))),
+            gold(p, j / sides),
+          ];
+        },
+        GILT,
+      );
+      grid(
+        o,
+        1,
+        sides,
+        (i, j): Vert => {
+          const q = i ? along(path[e], d, 0.25) : rim(j, 1);
+          return [q, d, tone(GLOW, i ? 1 : 0.8)];
+        },
+        -2,
+      );
+    }
   };
-  piece(gap[1], gap[0] + TAU, c, 0);
+  piece(gap[1], gap[0] + TAU, c, 0, 1);
   // The shard: a part of the missing turn, lower, turned out of the ring's plane.
   const mid = (gap[0] + gap[1]) / 2;
-  piece(mid - 0.2, mid + 0.22, along(along(c, n, -5.5), u, 1.5), 1.4);
+  piece(mid - 0.2, mid + 0.22, along(along(c, n, -5.5), u, 1.5), 1.4, 2);
 };

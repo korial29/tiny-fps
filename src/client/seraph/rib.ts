@@ -192,11 +192,12 @@ const RIB: Style = {
     return blend(bone, PLUME_EDGE, sm(Math.abs(f) * 2.5 - 1.7));
   },
   groove: 0,
-  band: 1.4,
-  // No arch over its top: the back lies on it. Under the box it tapers to a rounded keel.
+  band: 2,
+  // No arch over its top: the back lies on it. Under the box it tapers to a rounded keel; past
+  // each end it runs on as the blade of the rib, bending away from the lane.
   arch: [0, 2.4],
   slant: 0,
-  across: 6,
+  end: [3.2, 3.2],
   ridge: 0.1,
   taper: 0.5,
 };

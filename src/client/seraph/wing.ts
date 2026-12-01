@@ -113,7 +113,7 @@ export const wing = (o: number[]) => {
     const t = i / (m - 1);
     const root: Vec3 = [SPAR.x - 0.3, SPAR.y + 1.5 * t - 0.2, lerp(z0, z1, t)];
     const way: Vec3 = [-1, -0.1, 0.08 + 0.55 * t * t];
-    plume(o, root, way, 33 + 12 * t + 3 * rnd(i), 4.4, 0.14, 0.2, 16, true, id++);
+    plume(o, root, way, 33 + 12 * t + 3 * rnd(i), 4.4, 0.14, 0.2, 13, true, id++);
     plume(
       o,
       [root[0], root[1] + 0.9, root[2] + 1.8],
@@ -144,7 +144,7 @@ export const wing = (o: number[]) => {
       4.3,
       0.16,
       0.14,
-      18,
+      15,
       true,
       id++,
     );

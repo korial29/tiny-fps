@@ -45,8 +45,11 @@ export const sharp = (c: Vec3, wide: number, r: number, cap = [7, 7]): number[] 
   const d = Math.max(reach(c), 3);
   const end = (wide / 2 / d) * PX;
   const bar = (r / d) * PX;
+  // A great link (3 m wide or more) within 40 m of a runner shows the corners of its ends against
+  // the sky: one step more there.
+  const big = wide >= 3 && d < 40 ? 1 : 0;
   return [
-    Math.min(cap[0], Math.max(4, Math.ceil(Math.sqrt(0.31 * end)))),
+    Math.min(cap[0], Math.max(4, Math.ceil(Math.sqrt(0.31 * end))) + big),
     Math.min(cap[1], bar > 30 ? 7 : bar > 12 ? 6 : bar > 8 ? 5 : 4),
   ];
 };

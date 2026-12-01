@@ -269,6 +269,18 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
   flanks are the box's and its outline arches past the top and the foot. `fit.test.ts` casts a line
   through each sampled point of each touched face: a surface within `SKIN`, nothing else within
   0.5 m in front of it, and nothing within 2 m over a floor but another box's skin.
+- A wall run along (a rib, the Quill, the Pinion, the crest: `plate.ts`) is fluted along the run:
+  stations up each flank a metre apart, a little uneven, every other one sunk 9 cm with its normal
+  leaning down, the others leaning up; a bump at two scales and a pale band at hand height over
+  the nearest floor. Past each end the outline runs on as a round blade (the rib's 3.2 m, a
+  feather's tip 3 m, its root 1.6 m) bending away from the lane; `room()` shortens it wherever a
+  floor's head room or another face is near, its sides ramping at 45 degrees, never a cliff. The
+  rim is a half round all round that outline.
+- A feather walked on has a raised shaft down its top and the corners of its tip rounded at 0.85 m
+  (a point 0.4 m in from both edges is still on it).
+- The great ring is a round bar of gold, greyer underneath where Hell's red would turn it orange,
+  its inner face a glowing band (layer -2); each broken end is a jagged rim of gold round a glowing
+  face, and so is the shard below the gap.
 - Exception: the blade's two edges stand 1.3 m past the box along the guard (its flats are the
   box's). Its section is flat facets: a fuller down each flat, a bevel, and a narrow edge bevel
   that catches the light. Under the guard the box is drawn as the grip (diagonal turns of hide)
@@ -278,7 +290,7 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
   halfway down one side when finely drawn, darker on its inner side, worn bright where the next
   link turns in it and warm underneath. Its steps round each end and round its bar are graded by
   how near a runner's eye can come (`sharp()`: the nearest box of the layout, over a floor's top
-  only), from 7 and 7 down to 4 and 4; the hangers are great links (5.6 m) capped at 6 and 5, the
+  only), from 7 and 7 down to 4 and 4, a link 3 m wide or more one step more round its ends within 40 m; the hangers are great links (5.6 m) capped at 6 and 5, the
   links under the stair at 5 and 5. A link of the seven thinner than a third of its bar is not drawn.
 - The lintel (`rib.ts` `lintel()`) is the collarbone: over its box a rounded rectangle whose
   normals are an ellipse's, so its faces shade round; past each end it waists, bends (an S) and

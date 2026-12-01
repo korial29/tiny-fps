@@ -439,7 +439,11 @@ export const poseOf =
     // The ninja's yumi takes both hands (ninja/view.ts): nocking is no battery swap.
     st.bow =
       st.ninja && st.me && bowIn(st.me)
-        ? bowView(q, st.me, eye, turn, st.target, st.hold, st.loosed, st.curls)
+        ? bowView(q, st.me, eye, turn, st.target, st.hold, st.loosed, st.curls, {
+            phase: st.gait.phase,
+            amp: st.w.amp * (1 + 0.5 * st.w.sprint),
+            clock: st.clock,
+          })
         : undefined;
     if (st.bow) {
       [st.carried, st.pointing] = [undefined, 0];

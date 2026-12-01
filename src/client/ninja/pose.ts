@@ -86,7 +86,7 @@ export const archer = (
   // The nock, as far behind the grip as the draw pulls it (arms.ts yumi()).
   const back = YUMI.bend * (1 + 0.45 * draw) + YUMI.pull * draw + 0.01;
   if (nocked) {
-    const nock = at(grip, [bf, -back], [bu, 0.02]);
+    const nock = at(grip, [bf, -back], [bu, YUMI.nock]);
     wield(pose, solve(pose), J.ARM_R, nock, bu, at([0, 0, 0], [x0, 0.4], [f0, -1], [W, -0.3 * k]));
   }
   return { pose, hold: { at: grip, axes: [bx, bu, bf] } };

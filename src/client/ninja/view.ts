@@ -6,7 +6,9 @@
 // sits on the look. Let go, the string snaps, the right hand flies back and the bow tips forward;
 // then the hand fetches the next arrow from over the right shoulder and nocks it.
 import { NOCK_TICKS } from '../../shared/ninja/constants';
+import { TAU } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
+import { idle } from '../body/idle';
 import { wield } from '../body/wield';
 import { ease, span } from '../gun';
 import { add, dot, mix, sub, unit } from '../mesh';
@@ -49,6 +51,45 @@ export const VIEW = {
   zero: 30,
 };
 
+/** Where the holder is in his stride: its phase (0 to 1 a stride), its size and the body's clock. */
+export interface Stride {
+  phase: number;
+  amp: number;
+  clock: number;
+}
+
+/**
+ * How the yumi moves with the stride (the user, 2026-12-01: it kept still walking and running), at
+ * an amp of 1, low in the hand: metres across with each stride and down with each step, metres
+ * forward, and a roll and a nod (rad). Raised, it keeps RAISED of that: the arms hold it steady.
+ */
+export const SWAY = { across: 0.03, down: 0.025, ahead: 0.012, roll: 0.1, nod: 0.06, raised: 0.35 };
+
+/**
+ * The yumi's sway in camera space for `stride`, raised `k` of the way: its offset, and a function
+ * that turns a camera-space direction by its roll and nod. Standing still it breathes (idle()).
+ */
+export const swayOf = (stride: Stride, k: number) => {
+  const a = stride.amp * (1 - (1 - SWAY.raised) * k);
+  const [s, c, c2] = [1, 1, 2].map((n, i) => (i ? Math.cos : Math.sin)(n * TAU * stride.phase));
+  const rest = idle(stride.clock, 1 - Math.min(1, stride.amp * 4));
+  // Across once a stride, as the hips carry it from foot to foot; down at each footfall.
+  const off: Vec3 = [
+    SWAY.across * a * s + rest.at[0],
+    -SWAY.down * a * (1 - c2) * 0.5 + rest.at[1],
+    SWAY.ahead * a * c,
+  ];
+  const roll = -SWAY.roll * a * s + rest.roll;
+  const nod = SWAY.nod * a * c2 + rest.nose;
+  const [rc, rs, nc, ns] = [Math.cos(roll), Math.sin(roll), Math.cos(nod), Math.sin(nod)];
+  // Rolled about the look, then nodded about the camera's right.
+  const spin = ([x, y, z]: Vec3): Vec3 => {
+    const [x1, y1] = [x * rc - y * rs, x * rs + y * rc];
+    return [x1, y1 * nc - z * ns, y1 * ns + z * nc];
+  };
+  return { off, spin };
+};
+
 /** Whether `p` holds the yumi: the ninja's gun slot, not his shuriken (`sided`). */
 export const bowIn = (p: PlayerState) =>
   !p.down && !p.fists && !p.wield && !p.rifled && !p.railed && !p.sided && p.ammo >= 0;
@@ -65,8 +106,8 @@ const at = (o: Vec3, v: Vec3, k: number): Vec3 => [
  */
 export const SIGHT: Vec3 = (() => {
   const aim = unit(sub([0, 0, VIEW.zero], VIEW.anchor));
-  const grip = at(VIEW.anchor, aim, VIEW.reach);
   const [x, u, f] = frameOf(aim, VIEW.cant);
+  const grip = at(at(VIEW.anchor, aim, VIEW.reach), u, -YUMI.nock);
   const d = sub([0, 0, grip[2]], grip);
   return [dot(d, x), dot(d, u), -dot(d, f)];
 })();
@@ -75,7 +116,7 @@ export const SIGHT: Vec3 = (() => {
  * Poses both arms of `q` on the yumi as `me` holds it, `take` of the way (the gun's share of the
  * right hand, Body's `hold`), for an eye at `eye` whose camera space `turn` maps to the world;
  * `target` is the look's end in camera space, `loosed` the seconds since the last arrow left.
- * Closes the hands in `curls` (left, right).
+ * Closes the hands in `curls` (left, right). It sways with `stride` about the grip.
  */
 export const bowView = (
   q: Pose,
@@ -86,8 +127,8 @@ export const bowView = (
   take: number,
   loosed: number,
   curls: number[],
+  stride: Stride = { phase: 0, amp: 0, clock: 0 },
 ): BowView => {
-  const W = (v: Vec3) => add(eye, turn(v));
   const charge = me.charge ?? 0;
   const draw = drawn(charge);
   // Up as soon as he draws; after a loose it stays up a moment, then comes down.
@@ -95,15 +136,22 @@ export const bowView = (
   const aim = unit(sub(target, VIEW.anchor));
   // The loose: the bow drops a little toward the middle and comes back.
   const drop = ease(span(loosed, 0, 0.06)) * (1 - ease(span(loosed, 0.25, 0.55)));
-  const grip = at(mix(VIEW.low, at(VIEW.anchor, aim, VIEW.reach), k), VIEW.drop, drop);
   const [bx, u0, f0] = frameOf(mix(VIEW.lowFwd, aim, k), mix(VIEW.lowUp, VIEW.cant, k));
+  // Raised, the grip sits the nock's height below the arrow, so that the drawn nock is on the anchor.
+  const raised = at(at(VIEW.anchor, aim, VIEW.reach), u0, -YUMI.nock);
+  const grip = at(mix(VIEW.low, raised, k), VIEW.drop, drop);
+  // The stride's sway: a camera-space point turned about the grip and moved; a direction turned.
+  const { off, spin } = swayOf(stride, k);
+  const P = (v: Vec3) => add(add(grip, spin(sub(v, grip))), off);
+  const W = (v: Vec3) => add(eye, turn(P(v)));
+  const T = (v: Vec3) => turn(spin(v));
   // The loose: the upper limb tips forward about the grip and back.
   const a = VIEW.tip * ease(span(loosed, 0, 0.04)) * (1 - ease(span(loosed, 0.05, 0.3)));
   const bu = add(at([0, 0, 0], u0, Math.cos(a)), at([0, 0, 0], f0, Math.sin(a)));
   const bf = sub(at([0, 0, 0], f0, Math.cos(a)), at([0, 0, 0], u0, Math.sin(a)));
   // The nock, as far behind the grip as the draw pulls it (arms.ts yumi()).
   const back = YUMI.bend * (1 + 0.45 * draw) + YUMI.pull * draw + 0.01;
-  const nock = add(at(grip, bf, -back), at([0, 0, 0], bu, 0.02));
+  const nock = add(at(grip, bf, -back), at([0, 0, 0], bu, YUMI.nock));
   // The right hand: on the string; thrown back off the anchor by the loose; over the shoulder for
   // the next arrow, then in with it from the lower right, and it lays it on the string.
   const thrown = ease(span(loosed, 0, 0.04)) * (1 - ease(span(loosed, 0.25, 0.5)));
@@ -126,13 +174,13 @@ export const bowView = (
     me.mag || carried
       ? {
           at: W(pinch),
-          axes: frameOf(mix(VIEW.bringFwd, bf, me.mag ? 1 : lay), bu).map(turn) as Hold['axes'],
+          axes: frameOf(mix(VIEW.bringFwd, bf, me.mag ? 1 : lay), bu).map(T) as Hold['axes'],
         }
       : null;
   // The right hand leaves the bow with no arrow left to nock.
   const right = take * Math.max(+!!me.mag, +!!me.reload, 1 - span(loosed, 0.3, 0.5));
   const held = { ...q, rot: q.rot.slice() };
-  const up = turn(bu);
+  const up = T(bu);
   // At arm's length the shoulder comes forward after the hand (wield()'s `far`).
   wield(
     held,
@@ -140,14 +188,14 @@ export const bowView = (
     J.ARM_L,
     W(grip),
     up,
-    turn([-0.5, -1, -0.1 - 0.3 * k]),
+    T([-0.5, -1, -0.1 - 0.3 * k]),
     undefined,
     undefined,
     undefined,
     false,
     true,
   );
-  wield(held, solve(held), J.ARM_R, W(hand), up, turn([0.8, -0.5 + 0.2 * k, -0.6]));
+  wield(held, solve(held), J.ARM_R, W(hand), up, T([0.8, -0.5 + 0.2 * k, -0.6]));
   for (const [arm, w] of [
     [J.ARM_L, take],
     [J.ARM_R, right],
@@ -161,9 +209,9 @@ export const bowView = (
   curls[1] += (0.6 - curls[1]) * right;
   return {
     at: W(grip),
-    axes: [turn(bx), up, turn(bf)],
+    axes: [T(bx), up, T(bf)],
     arrow,
-    tip: at(nock, bf, ARROW_LONG),
+    tip: P(at(nock, bf, ARROW_LONG)),
     sight: SIGHT,
   };
 };

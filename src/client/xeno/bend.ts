@@ -2,7 +2,7 @@
 // frame (tail()), it took 70 % of a xenomorph's time, 3.4 ms for twelve close ones, and its
 // vertices went to the GPU every frame. Its mesh is now built once, straight along +z, and a frame
 // sends only a frame of reference per vertebra (dual quaternions, as the skin's joints): the shader
-// (Sm 4) bends each vertex between the two frames its z lies between (kept in its red). The stinger, which follows
+// (Sm 5) bends each vertex between the two frames its z lies between (kept in its red). The stinger, which follows
 // the aim and not the curve, is a rigid piece of the store.
 import { frame } from '../gait/maths';
 import type { Vec3 } from '../mesh';

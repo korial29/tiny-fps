@@ -32,7 +32,7 @@ export interface Draw {
   /** How far the rail gun's bolt has burnt it away, 0 to 1 (fried()): the shader does dissolve(). */
   z?: number;
   /**
-   * Bent by the shader (Sm 4, xeno/bend.ts): a mesh straight along +z, `n` vertebrae `z` long,
+   * Bent by the shader (Sm 5, xeno/bend.ts): a mesh straight along +z, `n` vertebrae `z` long,
    * between frames whose dual quaternions (eight numbers each) carry it onto a xenomorph's tail:
    * its first ring's, those of the first DENSE vertebrae's rings (`s` a vertebra), then each
    * other vertebra's end; `k` how much longer than at rest the tail is, its fins' chords with it.

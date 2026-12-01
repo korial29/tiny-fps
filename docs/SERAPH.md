@@ -96,7 +96,7 @@ bot alone runs each route; a carrier comes home; a match of bots scores a captur
 ## Visuals
 
 Light falls gold from above; embers and a red glow rise from below; feathers drift down. Budget:
-at most 300 000 vertices for the map's own scenery, match-frame JavaScript under 8 ms
+at most 400 000 vertices for the map's own scenery (raised from 300 000 by the user, 2026-12-01), match-frame JavaScript under 8 ms
 (docs/PERFORMANCE.md). The scenery is one lazy chunk with its own budget in `scripts/size.mjs`
 (the user agreed to a new budget of about 45 KB gzip and a small rise of `local.js`, 2026-11-30).
 
@@ -271,6 +271,19 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
   0.5 m in front of it, and nothing within 2 m over a floor but another box's skin.
 - Exception: the blade's two edges stand 1.3 m past the box along the guard (its flats are the
   box's). Under the guard the box is drawn as the grip and the pommel, which stop at y -19.
+- The curtain (chains.ts `CURTAIN`, the only tall `link`) is touched on every face but its foot:
+  a forged sheet 0.1 m in from the box, a rolled bar round its top and ends, and on each flank two
+  columns of giant links laid flat whose bars stand at most 0.12 m off the box (`curtain.ts`).
+  Under the play space the sheet ends torn and its columns hang on as free chains.
+- Each of the stair's plates is the flattened top of a link (`chain.ts` `collar()`): a round ridge
+  13 cm high just in from its rim, and a groove round the eye inside it, both under SKIN. The
+  walkways' plates are laid in two staggered rows of unequal plates; the middle seam is a fine dark
+  line.
+- The underwing (`underwing.ts`): the blind's feathers are vanes with a thickness, an
+  arched top over an underside that looks down and takes Hell's red under-light, rows closer
+  toward the round tip, drawn from the perch's end so the nearest hide the rest from the depth test.
+  The wing's and the arms' bones swell from a waist to their knuckles. Vertices cost GPU time here
+  almost in proportion (measured 2026-12-01: +9 % vertices drawn, +12 % GPU on the Chains).
 - Drawn only, colliding with nothing: the wing's arm on the head's side of the lanes and its
   coverts, the blind of feathers on edge under the Ribs' lane (y 6 to 10, short of the arcade and of
   the stair), the secondaries off a spar at x 21, the primaries fanned past the perch and the map's
@@ -280,7 +293,7 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
   the Gate (40, 400, 100), drawn up to y 120: wrist, elbow and shoulder blade a side, and the base
   of the spine.
 - One level of detail: the scenery is static and culled by runs (`cells.ts`). `count.test.ts` holds
-  it under 300 000 vertices and counts each family (`COUNT`). The instances' path
+  it under 400 000 vertices and counts each family (`COUNT`). The instances' path
   (`render/ground.ts`) is Landfall's own (palms, 20 m and 100 m); feathers and links are not drawn
   by it.
 

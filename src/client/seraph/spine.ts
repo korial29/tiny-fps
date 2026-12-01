@@ -19,8 +19,9 @@ export const vertebra = (o: number[], p: Piece) => {
 };
 
 /** A limb's bone from `a` to `b`: thick at both ends, a knuckle on each. */
-const limb = (o: number[], a: Vec3, b: Vec3, r: number, sag = 0) => {
-  const n = 6;
+const limb = (o: number[], a: Vec3, b: Vec3, r: number, sag = 0, big = false) => {
+  // A leg's or a finger's bones stay coarse; an arm's, over the Chains, swells smoothly into its knuckles.
+  const n = big ? 8 : 6;
   const path = Array.from({ length: n + 1 }, (_, i): Vec3 => {
     const t = i / n;
     return [
@@ -32,11 +33,11 @@ const limb = (o: number[], a: Vec3, b: Vec3, r: number, sag = 0) => {
   tube(
     o,
     path,
-    i => [r * (0.72 + 0.28 * Math.abs(1 - (2 * i) / n) ** 1.5)],
-    8,
+    i => [r * (0.74 + 0.42 * Math.abs(1 - (2 * i) / n) ** 4)],
+    big ? 10 : 8,
     q => old(q),
   );
-  ball(o, b, [r * 1.35, r * 1.35, r * 1.35], 4, q => old(q, 1.05));
+  ball(o, b, [r * 1.3, r * 1.3, r * 1.3], big ? 6 : 4, q => old(q, 1.05));
 };
 
 /**
@@ -104,8 +105,8 @@ export const limbs = (o: number[], mid: number, shoulder: Vec3) => {
   limb(o, ankle, [-39, -16, mid + 8.5], 0.7);
   const elbow: Vec3 = [77, 2, mid + 19];
   const wrist: Vec3 = [88, -13, mid + 13];
-  limb(o, shoulder, elbow, 1.25);
-  limb(o, elbow, wrist, 1);
+  limb(o, shoulder, elbow, 1.25, 0, true);
+  limb(o, elbow, wrist, 1, 0, true);
   for (let f = -1; f <= 1; f++) {
     limb(o, wrist, [91.5 + (f ? 0 : 0.6), -19.5, mid + 13 + f * 1.5], 0.36);
   }

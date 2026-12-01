@@ -89,11 +89,6 @@ export const slab = (o: number[], p: Piece, look: SlabLook) => {
   }
   const r = Math.min(ROUND, ...half);
   const span = (2 * half[a] - 2 * r) / plates;
-  /** Which plate `q` is on: each forged a shade apart. */
-  const plate = (q: Vec3) =>
-    Math.min(Math.floor((q[a] - lo[a] - r) / span + 1e-6), plates - 1) * 2 +
-    (q[b] > mid[b] ? 1 : 0) +
-    lo[a];
   /** How far `q` is in from the rim, metres, and the axis of the nearest edge. */
   const rim = (q: Vec3): [number, number] => {
     const [ex, ez] = [half[0] - Math.abs(q[0] - mid[0]), half[2] - Math.abs(q[2] - mid[2])];
@@ -120,7 +115,7 @@ export const slab = (o: number[], p: Piece, look: SlabLook) => {
       const w = d[1] > 0 ? worn(q) : 0;
       return tone(
         blend(blend(look.rgb, look.edge, edge * 0.7), tone(look.rgb, 1.15), 0.6 * w),
-        (m + (1 - m) * w * 0.6) * (seam ? 0.75 + 0.55 * rnd(plate(q)) : 1),
+        (m + (1 - m) * w * 0.6) * (seam ? 0.8 + 0.4 * noise(q, 0.21) : 1),
       );
     },
     warp: (q): Vec3 => {
@@ -159,25 +154,35 @@ export const slab = (o: number[], p: Piece, look: SlabLook) => {
       tone(look.rgb, mottled(q) * (j ? 1.1 : 0.86)),
     );
   }
-  // An iron slab's seams: grooves between the plates, their lips worn to rust.
+  // An iron slab's seams: grooves between the plates, their lips worn to rust. The two rows of
+  // plates either side of the middle are laid like bricks, each plate a little longer or shorter.
   const lip = (q: Vec3, j: number) =>
-    j ? tone(look.rgb, 0.3) : tone(blend(look.rgb, look.edge, 0.6), 0.85 * mottled(q));
-  for (let i = 1; seam && i < plates; i++) {
-    const t = lo[a] + r + i * span;
-    const ends = [lo[b] + 0.35, hi[b] - 0.35].map((c): Vec3 => {
-      const q: Vec3 = [0, hi[1], 0];
-      [q[a], q[b]] = [t, c];
-      return q;
-    });
-    bead(o, ends, false, hi[1], [0.16, 0.025, 0.01], lip);
+    j ? tone(look.rgb, 0.3) : tone(blend(look.rgb, look.edge, 0.45), 0.75 * mottled(q));
+  for (let h = 0; seam && h < 2; h++) {
+    const across = h ? [mid[b] + 0.05, hi[b] - 0.35] : [lo[b] + 0.35, mid[b] - 0.05];
+    for (let i = h ? 0 : 1; i < plates; i++) {
+      const t = lo[a] + r + span * (i + 0.5 * h + 0.36 * (rnd(i, h + lo[a] + lo[b]) - 0.5));
+      if (t < lo[a] + r + 0.6 || t > hi[a] - r - 0.6) {
+        continue;
+      }
+      const ends = across.map((c): Vec3 => {
+        const q: Vec3 = [0, hi[1], 0];
+        [q[a], q[b]] = [t, c];
+        return q;
+      });
+      bead(o, ends, false, hi[1], [0.16, 0.025, 0.01], lip);
+    }
   }
+  // The middle seam: a fine dark line, its lips barely worn.
   if (seam) {
     const ends = [lo[a] + 0.35, hi[a] - 0.35].map((c): Vec3 => {
       const q: Vec3 = [0, hi[1], 0];
       [q[a], q[b]] = [c, mid[b]];
       return q;
     });
-    bead(o, ends, false, hi[1], [0.16, 0.025, 0.01], lip);
+    bead(o, ends, false, hi[1], [0.1, 0.012, 0.004], (q, j) =>
+      tone(look.rgb, j ? 0.35 : 0.8 * mottled(q)),
+    );
   }
 };
 

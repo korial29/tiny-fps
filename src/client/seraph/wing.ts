@@ -2,12 +2,15 @@
 // angel from afar. Nothing of it stands where a runner goes: the arm's bones pass on the head's
 // side of the lanes with their coverts, the secondaries trail from a spar on the tail's side, and
 // the primaries fan out from under the perch, past the map's edge.
+import { cross } from '../brick';
+import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { LANE, PERCH, WING } from '../../shared/seraph/frame';
 import { chain } from './chain';
 import { plume } from './feather';
-import { ball, lerp, rnd, tube } from './mesh';
+import { along, ball, lerp, rnd, tube } from './mesh';
 import { old } from './rib';
+import { smooth, vane } from './underwing';
 
 /** The arm: the shoulder, the elbow, the wrist and the hand's end past the perch. */
 export const SHOULDER: Vec3 = [63, 17.5, WING.root - 0.5];
@@ -19,8 +22,12 @@ const SPAR = { x: PERCH.x[0] - 0.8, y: 8.5 };
 /** Where the primaries leave from: under the perch's rim. */
 const QUILLS = PERCH.x[0] - 1;
 
+/**
+ * A bone of the arm from `a` to `b`, `r` thick at its waist: a shaft that swells to a knuckle at
+ * either end, bowed up a little, and the joint at `b` two condyles side by side.
+ */
 const bone = (o: number[], a: Vec3, b: Vec3, r: number) => {
-  const n = 6;
+  const n = 12;
   const path = Array.from({ length: n + 1 }, (_, i): Vec3 => {
     const t = i / n;
     return [
@@ -29,18 +36,27 @@ const bone = (o: number[], a: Vec3, b: Vec3, r: number) => {
       lerp(a[2], b[2], t),
     ];
   });
+  // The waist, then the flare into each end: no step where the shaft meets the joint.
   tube(
     o,
     path,
-    i => [r * (0.75 + 0.25 * Math.abs(1 - (2 * i) / n) ** 1.5)],
-    9,
+    i => {
+      const e = Math.abs(1 - (2 * i) / n);
+      const k = 0.78 + 0.5 * e ** 4;
+      return [r * k, r * k * 0.88];
+    },
+    12,
     q => old(q),
   );
-  ball(o, b, [r * 1.4, r * 1.4, r * 1.4], 6, q => old(q, 1.05));
+  const way = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+  const side = unit(cross(way, [0, 1, 0]));
+  for (const s of [-1, 1]) {
+    ball(o, along(b, side, s * r * 0.55), [r * 1.05, r * 1.15, r * 1.05], 7, q => old(q, 1.05));
+  }
 };
 
 export const wing = (o: number[]) => {
-  ball(o, SHOULDER, [2.4, 2.4, 2.4], 7, q => old(q, 1.05));
+  ball(o, SHOULDER, [2.4, 2.4, 2.4], 9, q => old(q, 1.05));
   bone(o, SHOULDER, ELBOW, 1.5);
   bone(o, ELBOW, WRIST, 1.25);
   bone(o, WRIST, HAND, 0.95);
@@ -60,15 +76,25 @@ export const wing = (o: number[]) => {
       }
     }
   }
+  const under = o.length;
   // The blind: long feathers from under the arm to under the Ribs' lane, between the routes' heights
   // and on edge like a blind's slats: a wall of feathers from afar, lines from over them, and no
   // floor to anyone. Short of the rib arcade near the body, and of the stair's well near the perch.
   const [z0, z1] = [WING.root + 3, PERCH.z[0] - 1.5];
+  const slats: number[] = [];
   for (let z = z0; z < z1; z += 3.6) {
+    slats.push(z);
+  }
+  // From the perch's end: a runner under them looks toward the body, and the nearest drawn first
+  // hide the rest from the depth test before they are shaded.
+  for (let k = slats.length - 1; k >= 0; k--) {
+    const z = slats[k];
     const to = z < WING.root + 14 || z > PERCH.z[0] - 24 ? LANE.ribs[1] + 3 : LANE.ribs[0] + 3.5;
     const from = lerp(ELBOW[0], WRIST[0], (z - ELBOW[2]) / (WRIST[2] - ELBOW[2])) - 3.5;
-    plume(o, [from, 8.2, z], [-1, -0.03, 0.03], from - to, 2.5, 1.2, 0.07, 12, false, id++);
+    vane(o, [from, 8.2, z], [-1, -0.03, 0.03], from - to - 4 * rnd(z, 5), 2.9, -1, 0.07, 7, id + k);
   }
+  id += slats.length;
+  smooth(o, under);
   // The secondaries: long feathers off the spar, toward the tail and down, each over the next; a
   // row of coverts over their roots.
   tube(

@@ -3,7 +3,8 @@
 // (fit.test.ts). The rest of a piece is free: it bulges, tapers and hangs.
 import { MID, type Piece } from '../../shared/seraph/constants';
 import { LEVEL, WING } from '../../shared/seraph/frame';
-import { plate as iron, under } from './chain';
+import { collar, plate as iron, under } from './chain';
+import { curtain } from './curtain';
 import { quill, step } from './feather';
 import { arc, crest } from './halo';
 import { basin, perch, rim } from './perch';
@@ -31,6 +32,11 @@ const flanks = (a: number): Face[] => [
   { a, s: 1 },
 ];
 const ALL: Face[] = [0, 1, 2].flatMap(a => [-1, 1].map((s): Face => ({ a, s })));
+
+/** The curtain along the stair's flank: a wall of iron, not a floor (chains.ts CURTAIN). */
+const tall = (p: Piece) => p.kind == 'link' && size(p)[1] > 4;
+/** Its faces: all but its foot, under the play space. */
+const WALL: Face[] = [{ a: 1, s: 1 }, ...flanks(0), ...flanks(2)];
 
 /** The faces of the box of `p` a runner touches. */
 export const touched = (p: Piece): Face[] => {
@@ -60,7 +66,7 @@ export const touched = (p: Piece): Face[] => {
     case 'heart':
       return flat(p) ? FLOOR : ALL.filter(f => f.a != 1 || f.s > 0);
     default:
-      return FLOOR;
+      return tall(p) ? WALL : FLOOR;
   }
 };
 
@@ -84,7 +90,13 @@ export const sculpt = (o: number[], p: Piece) => {
     case 'perch':
       return perch(o, p, WING.flag);
     case 'link':
+      if (tall(p)) {
+        return curtain(o, p);
+      }
       iron(o, p);
+      if (stair(p)) {
+        collar(o, p);
+      }
       // Not under the stair's last link: the anchor is there.
       if (stair(p) && p.max[1] > LEVEL.low) {
         under(o, p, p.min[2] > MID ? -1 : 1);

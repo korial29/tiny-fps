@@ -4,7 +4,7 @@ import { STRIDE } from '../mesh';
 import { COUNT, sculpture } from './index';
 
 /** The map's own scenery may have this many vertices at most (docs/SERAPH.md "Visuals"). */
-const BUDGET = 300_000;
+const BUDGET = 400_000;
 
 test('the sculpture holds its budget of vertices, every family counted', () => {
   const g = sculpture();

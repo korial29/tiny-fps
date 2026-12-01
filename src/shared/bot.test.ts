@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Bot, personaOf, squad } from './bot';
+import { fails } from './bot/combat';
+import { DUCK_GAP, FAIL_GODLIKE, FAIL_NOVICE } from './bot/constants';
 import { step, STRIKE } from './gun';
 import type { Seen } from './bot';
 import { KITS, ROLE } from './kit';
@@ -586,25 +588,46 @@ describe('Bot: after UT2004', () => {
     left: 99,
   });
 
-  /** How many of 20 balls shot straight at a red bot standing still it dashes away from. */
+  /**
+   * How many of 60 balls shot straight at a red bot standing still it dashes away from, one each
+   * DUCK_GAP ticks, and the dashes from a second ball at once after each (none: one draw a burst).
+   */
   const ducks = (skill: number) => {
     const bot = new Bot(0, skill);
     const me = there();
-    let n = 0;
-    for (let k = 0; k < 20; k++) {
-      const i = bot.think({ me, others: [], flags: [home, carried], world, balls: [ball(k)] });
+    let [n, again] = [0, 0];
+    const sight = (balls: ReturnType<typeof ball>[]) => ({
+      me,
+      others: [],
+      flags: [home, carried],
+      world,
+      balls,
+    });
+    for (let k = 0; k < 60; k++) {
+      const i = bot.think(sight([ball(2 * k)]));
       if (i.keys & KEY.DASH) {
         n++;
         // Across the ball's way (east or west), not along it.
         expect(i.keys & (KEY.LEFT | KEY.RIGHT)).not.toBe(0);
       }
+      if (bot.think(sight([ball(2 * k + 1)])).keys & KEY.DASH) {
+        again++;
+      }
+      for (let t = 1; t < DUCK_GAP; t++) {
+        bot.think(sight([]));
+      }
     }
-    return n;
+    return [n, again];
   };
 
-  it('dashes out of the way of the balls coming at it, more often the more skilled', () => {
-    expect(ducks(7)).toBeGreaterThan(ducks(0));
-    expect(ducks(7)).toBeGreaterThanOrEqual(14);
+  it('dashes out of the way of a burst coming at it by its skill, once a burst (the user, 2026-12-01)', () => {
+    const [[novice, n0], [godlike, n7]] = [ducks(0), ducks(7)];
+    expect([n0, n7]).toEqual([0, 0]);
+    // 10 % for a novice, half the time for a godlike one, give or take the draws.
+    expect(novice).toBeLessThan(15);
+    expect(godlike).toBeGreaterThan(20);
+    expect(godlike).toBeLessThan(42);
+    expect([personaOf(0, 0).duck, personaOf(0, 7).duck]).toEqual([0.1, 0.5]);
   });
 
   it('ignores its own team’s balls and those that will miss it', () => {
@@ -652,6 +675,14 @@ describe('Bot: a fair fight', () => {
    * How far off a blue player each shot of a red bot at z 10, looking `yaw`, goes, radians, over
    * `ticks`: the player stands still at (x, z), 10 m ahead by default.
    */
+  /** For each shot of the last shots() call, whether it was one of the FAIL meant to go past (fails()). */
+  let failed: boolean[] = [];
+  /** The shots of `offs` from `from` on that were meant to hit, and those of the FAIL. */
+  const split = (offs: number[], from: number) => [
+    offs.filter((_, k) => k >= from && !failed[k]),
+    offs.filter((_, k) => k >= from && failed[k]),
+  ];
+  const mean = (a: number[]) => a.reduce((b, c) => b + c, 0) / a.length;
   const shots = (
     o: { x?: number; z?: number; yaw?: number; id?: number; ticks?: number; shots?: number } = {},
     hunters?: ReadonlyMap<number, readonly number[]>,
@@ -673,11 +704,13 @@ describe('Bot: a fair fight', () => {
     const foe = { id: 9, team: 1, state: { ...spawn(1, world, 0, 1), x, z } };
     const want = Math.atan2(-(x - me.state.x), -(z - me.state.z));
     const offs: number[] = [];
+    failed = [];
     for (let k = 0; k < (o.ticks ?? 240); k++) {
       const i = bot.think({ me, others: [foe], flags: [home, home], world, hunters });
       me.state.yaw = i.yaw;
       me.state.held = 0;
       if (i.keys & KEY.FIRE) {
+        failed.push(fails(id, me.state.shots, personaOf(id, 7).fail));
         // A u8 on the wire, as step() counts it.
         me.state.shots = (me.state.shots + 1) & 255;
         offs.push(Math.abs(Math.atan2(Math.sin(i.yaw - want), Math.cos(i.yaw - want))));
@@ -692,8 +725,58 @@ describe('Bot: a fair fight', () => {
     expect(offs.length).toBeGreaterThan(warn + 5);
     // 1.6 m beside him at 10 m is 0.16 rad off.
     expect(offs.slice(0, warn).every(a => a > 0.12)).toBe(true);
-    const rest = offs.slice(warn);
-    expect(rest.reduce((a, b) => a + b, 0) / rest.length).toBeLessThan(0.06);
+    // Then at him, but FAIL of them past him.
+    const [on, off] = split(offs, warn);
+    expect(on.length).toBeGreaterThan(3);
+    expect(mean(on)).toBeLessThan(0.06);
+    // Those flinch PAST aside, give or take the aim's wander: a metre off him at the least.
+    expect(off.length).toBeGreaterThan(0);
+    expect(off.every(a => a > 0.09)).toBe(true);
+  });
+
+  it('sends a share of the shots it means to hit past, by its skill (the user, 2026-12-01: too precise)', () => {
+    // 60 % for a novice, 40 % at the default skill, 25 % for a godlike one.
+    expect([0, 4, 7].map(k => personaOf(0, k).fail)).toEqual([
+      FAIL_NOVICE,
+      expect.closeTo(0.4, 9),
+      FAIL_GODLIKE,
+    ]);
+    for (const fail of [FAIL_NOVICE, 0.4, FAIL_GODLIKE]) {
+      for (const id of [0, 3, 7]) {
+        const share =
+          Array.from({ length: 256 }, (_, n) => fails(id, n, fail)).filter(Boolean).length / 256;
+        expect(share).toBeGreaterThan(fail - 0.07);
+        expect(share).toBeLessThan(fail + 0.07);
+      }
+    }
+  });
+
+  it('sends the pistol’s shot past as the trigger is let go, when it leaves (the gun, not a stand-in)', () => {
+    const bot = new Bot(0, 7);
+    const me = { id: 0, team: 0, state: { ...spawn(0, world, 0, 0), ammo: 60, mag: 30 } };
+    const foe = { id: 9, team: 1, state: { ...spawn(1, world, 0, 1), x: 0, z: 0 } };
+    const want = Math.atan2(-(foe.state.x - me.state.x), -(foe.state.z - me.state.z));
+    const [on, off]: number[][] = [[], []];
+    const { warn } = personaOf(0, 7);
+    for (let seq = 0; seq < 400; seq++) {
+      const intent = bot.think({ me, others: [foe], flags: [home, home], world });
+      me.state.yaw = intent.yaw;
+      if (
+        step(me.state, { ...intent, keys: intent.keys & KEY.FIRE, seq }, world, 0) !== STRIKE.SHOT
+      ) {
+        continue;
+      }
+      // The shot it just fired: the count went up as it left.
+      const shot = (me.state.shots - 1) & 255;
+      if (shot >= warn) {
+        const a = Math.abs(Math.atan2(Math.sin(intent.yaw - want), Math.cos(intent.yaw - want)));
+        (fails(0, shot, personaOf(0, 7).fail) ? off : on).push(a);
+      }
+    }
+    expect(on.length).toBeGreaterThan(3);
+    expect(off.length).toBeGreaterThan(0);
+    expect(mean(on)).toBeLessThan(0.06);
+    expect(off.every(a => a > 0.09)).toBe(true);
   });
 
   it.each([
@@ -731,8 +814,7 @@ describe('Bot: a fair fight', () => {
     const offs = shots({ shots: 254 });
     const { warn } = personaOf(0, 7);
     expect(offs.slice(0, warn).every(a => a > 0.12)).toBe(true);
-    const rest = offs.slice(warn);
-    expect(rest.reduce((a, b) => a + b, 0) / rest.length).toBeLessThan(0.06);
+    expect(mean(split(offs, warn)[0])).toBeLessThan(0.06);
   });
 
   it('holds no token while it still reacts to an enemy it meets again', () => {
@@ -761,7 +843,8 @@ describe('Bot: a fair fight', () => {
       world,
     });
     const offs = shots({ ticks: 120 }, undefined, bot);
-    expect(offs[0]).toBeLessThan(0.12);
+    // Its first shot meant to hit, the FAIL left out.
+    expect(split(offs, 0)[0][0]).toBeLessThan(0.12);
   });
 
   it('sees ahead and hears close by, but never shoots one behind its back it has not met', () => {
@@ -779,8 +862,8 @@ describe('Bot: a fair fight', () => {
     expect(busy.length).toBeGreaterThan(5);
     expect(busy.every(a => a > 0.12)).toBe(true);
     // Two of higher ids give way to it.
-    const free = shots({ id: 5 }, new Map([[9, [7, 8]]])).slice(warn);
-    expect(free.reduce((a, b) => a + b, 0) / free.length).toBeLessThan(0.06);
+    const free = shots({ id: 5 }, new Map([[9, [7, 8]]]));
+    expect(mean(split(free, warn)[0])).toBeLessThan(0.06);
   });
 });
 

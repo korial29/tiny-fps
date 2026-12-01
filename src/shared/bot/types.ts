@@ -84,6 +84,8 @@ export interface Persona {
   track: number;
   /** The share of the cars within its walk that it takes on a long way (valet.ts). */
   ride: number;
+  /** The share of the shots it means to hit that it sends past (FAIL_NOVICE to FAIL_GODLIKE by skill). */
+  fail: number;
 }
 
 /** What a bot of a team does, handed out by squad(). */

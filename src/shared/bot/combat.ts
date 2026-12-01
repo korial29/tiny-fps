@@ -26,6 +26,7 @@ import {
   CLOSE,
   CONE,
   CROSS,
+  DUCK_GAP,
   DASH,
   DASHY,
   DASH_GAP,
@@ -55,6 +56,10 @@ import {
 import { flat, keysFor, toward, turn } from './geometry';
 import { BotMove } from './movement';
 import type { Intent, Seen, Sight } from './types';
+
+/** Whether the shot `shots` of the bot `id` is one of the share `fail` that go past: a fixed hash of both. */
+export const fails = (id: number, shots: number, fail: number): boolean =>
+  (Math.imul(shots + 1, 0x9e3779b1) ^ Math.imul(id + 1, 0x85ebca6b)) >>> 24 < fail * 256;
 
 export class BotCombat extends BotMove {
   /**
@@ -130,7 +135,13 @@ export class BotCombat extends BotMove {
    */
   protected evade(s: Sight, out: Intent, exact: boolean): Intent {
     const p = s.me.state;
-    if (exact || !p.ground || p.held & DASH || !s.balls?.length) {
+    if (
+      exact ||
+      !p.ground ||
+      p.held & DASH ||
+      !s.balls?.length ||
+      this.ticks - this.ducked < DUCK_GAP
+    ) {
       return out;
     }
     const chest = p.y + 1.1;
@@ -153,8 +164,9 @@ export class BotCombat extends BotMove {
         this.weighed.clear();
       }
       this.weighed.add(key);
+      this.ducked = this.ticks;
       if (this.rnd() >= this.persona.duck) {
-        continue;
+        return out;
       }
       // Across the ball's way, on the side the bot already stands off it; the other if that is shut.
       const first = mx * -b.dz + mz * b.dx >= 0 ? 1 : -1;
@@ -173,6 +185,7 @@ export class BotCombat extends BotMove {
 
   /** The look and the trigger at the enemy to fight now, if any. */
   protected fight(s: Sight, free: boolean, weapon: number): { keys: number } | undefined {
+    this.flinch = 0;
     const { me, others, world, flags } = s;
     const p = me.state;
     // A route leg and a carrier heading home keep their movement keys instead of fighting.
@@ -285,8 +298,13 @@ export class BotCombat extends BotMove {
     // The count wraps at 256.
     const warning = ((p.shots - this.shot) & 255) + this.railWarnings < this.warned;
     const hit = !warning && before < TOKENS;
+    // Persona.fail of the shots meant to hit go past him all the same (the user, 2026-12-01): a hash
+    // of its id and the shot, not a draw, so its other draws stay as they were. The aim stays on
+    // him and only the shot flinches aside (`flinch`), or turning off and back would hold its fire.
+    const failing = hit && fails(this.id, p.shots, this.persona.fail);
+    const aside = this.past * Math.atan2(PAST, Math.max(d, 1));
     // A shot meant to miss leaves the wander out: on the wrong side it would put it on him.
-    const off = hit ? this.err : this.past * Math.atan2(PAST, Math.max(d, 1));
+    const off = hit ? this.err : aside;
     const want = norm(toward(p.x, p.z, tx, tz) + off);
     const rate = this.persona.turn;
     this.aim = norm(this.aim + Math.max(-rate, Math.min(rate, turn(this.aim, want))));
@@ -314,9 +332,13 @@ export class BotCombat extends BotMove {
     if (!warning && ready && pull) {
       this.hunting = foe.id;
     }
+    const fire = ready && pull && (flak || rail || rifle || this.ticks & 1);
+    // The pistol fires as its trigger is let go, the tick after: the flinch holds through it.
+    this.flinch = failing && (fire || this.pulled) ? aside : 0;
+    this.pulled = !!fire;
     if (flak) {
-      return { keys: ready && pull ? (blast ? SPECIAL : FIRE) : 0 };
+      return { keys: fire ? (blast ? SPECIAL : FIRE) : 0 };
     }
-    return { keys: ready && pull && (rail || rifle || this.ticks & 1) ? FIRE : 0 };
+    return { keys: fire ? FIRE : 0 };
   }
 }

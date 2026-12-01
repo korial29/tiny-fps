@@ -18,6 +18,13 @@ export const TOKENS = 2;
 export const CROSS = 6;
 /** Metres a shot that is meant to miss passes beside the body. */
 export const PAST = 1.6;
+/**
+ * The share of the shots a bot means to hit that it sends past instead, at skill 0 and at 7 (the
+ * user, 2026-12-01: they were too precise, 40 % should miss, by the difficulty): straight between,
+ * 0.4 at the default SKILL (Persona.fail).
+ */
+export const FAIL_NOVICE = 0.6;
+export const FAIL_GODLIKE = 0.25;
 /** The skill of a room's bots when its rules give none: 0 (novice) to 7 (godlike), as in UT2004. */
 export const SKILL = 4;
 
@@ -27,6 +34,12 @@ export const ASIDE = 3;
 /** Seconds ahead a bot looks for a ball coming at it, and how close it must pass, metres, to dash. */
 export const WARN = 0.5;
 export const CLOSE = 1.3;
+/**
+ * Ticks after it weighed a ball coming at it in which a bot weighs no other: its chance to dash
+ * (Persona.duck) is drawn once a burst, not once a ball, or a burst made it dash every time (the
+ * user, 2026-12-01).
+ */
+export const DUCK_GAP = 60;
 /** Ticks without a metre of progress before a point close by counts as reached, and before a new way. */
 export const STUCK_JUMP = 45;
 export const STUCK_PLAN = 180;

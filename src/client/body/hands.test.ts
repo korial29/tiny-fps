@@ -47,6 +47,42 @@ const of = (v: Vert[], c: number[]) =>
   v.filter(q => q.c.every((n, i) => Math.abs(n - c[i]) < 1e-9));
 
 describe('a more real hand (the user, 2026-11-26)', () => {
+  it('closes the little finger alone with `little`', () => {
+    const build = (little: number) => {
+      const out: number[] = [];
+      hand(
+        out,
+        [0, 0, 0],
+        [0, 0, 1],
+        [0, 1, 0],
+        [1, 0, 0],
+        0.3,
+        [0.3, 0.3, 0.3],
+        0,
+        0,
+        undefined,
+        [0.8, 0.6, 0.5],
+        0,
+        false,
+        false,
+        false,
+        1,
+        1,
+        0,
+        little,
+      );
+      return Array.from({ length: out.length / STRIDE }, (_, i) =>
+        out.slice(i * STRIDE, i * STRIDE + 3),
+      );
+    };
+    const [open, shut] = [build(0), build(1)];
+    expect(shut).toHaveLength(open.length);
+    const moved = open.filter((p, i) => p.some((n, k) => Math.abs(n - shut[i][k]) > 1e-9));
+    expect(moved.length).toBeGreaterThan(100);
+    // The thumb is on +x: only vertices on the little finger's side moved.
+    expect(Math.max(...moved.map(p => p[0]))).toBeLessThan(0);
+  });
+
   it('closes into a square fist past a grip: the first bone at a right angle to the back of the hand', () => {
     for (let i = 0; i < 4; i++) {
       // A grip, 0.9, is what it was: the first bone 99 degrees off the line of the hand.

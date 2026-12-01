@@ -79,14 +79,16 @@ export const hand = (
   spread = 1,
   /** How far the fingers' last bones bend further, radians (phalanges()). */
   hook = 0,
+  /** How far the little finger closes past the others toward a fist, 0 to 1, unhooked (an archer's draw). */
+  little = 0,
 ) => {
   // A hand is built in its own space, the same as long as nothing it is made of changes (a grip
   // held, the hand at rest): some ten thousand vertices that are then only carried to the wrist.
   // Its numbers to a billionth: a grip's curl eased onto its 0.9 wanders in its last bits frame
   // to frame, and every frame built the hand again.
-  [curl, point, push, cup] = [curl, point, push, cup].map(tidy);
+  [curl, point, push, cup, little] = [curl, point, push, cup, little].map(tidy);
   to &&= to.map(tidy) as Vec3;
-  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${grow} ${spread} ${hook}`;
+  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${grow} ${spread} ${hook} ${little}`;
   let m = BUILT.get(key);
   if (!m) {
     if (BUILT.size >= KEPT) {
@@ -94,7 +96,21 @@ export const hand = (
     }
     BUILT.set(
       key,
-      (m = shape(curl, tint, point, push, to, bare, cup, lite, lights, claws, spread, hook)),
+      (m = shape(
+        curl,
+        tint,
+        point,
+        push,
+        to,
+        bare,
+        cup,
+        lite,
+        lights,
+        claws,
+        spread,
+        hook,
+        little,
+      )),
     );
     // Grown about the wrist, the origin here: the claws' from the wrist's cuff on.
     for (let i = 0; grow != 1 && i < m.length; i += 10) {
@@ -164,7 +180,13 @@ const shape = (
   clawStyle: Claws = false,
   spread = 1,
   hook = 0,
+  little = 0,
 ): number[] => {
+  /** Finger i's phalanges (index to little): the index straightened by `point`, the little finger closed by `little`. */
+  const bones = (i: number) =>
+    i === 3 && little
+      ? phalanges(curl + (0.95 - curl) * little, i, spread, hook * (1 - little))
+      : phalanges(i ? curl : curl * (1 - point), i, spread, hook);
   const claws = clawStyle === true;
   const shortClaws = clawStyle === 'short';
   // A spread hand's joints bend sharply (the user, 2026-11-23), the others' softly.
@@ -393,7 +415,7 @@ const shape = (
   const drawn: Ring[][] = [];
   for (let i = 0; i < 4; i++) {
     // `point` straightens the index out of the fist, to press a button.
-    const ds = phalanges(i ? curl : curl * (1 - point), i, spread, hook);
+    const ds = bones(i);
     const at: Vec3 = [ROOT_X[i], -0.004, KNUCKLES];
     // A spread hand's lifted first bones leave the palm along it, not tilted with them: no dip
     // behind their root (the user, 2026-11-23).
@@ -479,12 +501,7 @@ const shape = (
   // finger's root and on along the finger's first bone (the user, 2026-11-17: in line with it).
   if (claws && !lite) {
     paint = () => tint.map(c => c * 1.5);
-    sinews(
-      put,
-      PALM,
-      roots,
-      (f: number) => phalanges(f ? curl : curl * (1 - point), f, spread, hook)[0],
-    );
+    sinews(put, PALM, roots, (f: number) => bones(f)[0]);
   }
   // No glove's shell, plate or strap on a near hand, nor on the xenomorph's bare one.
   if (lite || clawStyle) {

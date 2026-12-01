@@ -22,6 +22,8 @@ export interface Grip {
   spread?: number;
   /** The right hand's fingers' last bones bent further, radians: gripping an edge. */
   hook?: number;
+  /** The right little finger closed past the others toward a fist, 0 to 1 (the ninja's draw on the string). */
+  little?: number;
   /** The right index straightened out of the fist as `point` the left (the Hunter's wrist computer). */
   poke?: number;
 }
@@ -49,6 +51,7 @@ export const hands = (
     spread = 1,
     hook = 0,
     poke = 0,
+    little = 0,
   }: Grip = {},
   lite = false,
   skip = -1,
@@ -79,6 +82,7 @@ export const hands = (
       claws === true ? CLAW_HAND : build ? HAND_F : 1,
       i ? spread : 1,
       i ? hook : 0,
+      i ? little : 0,
     );
   });
 

@@ -34,6 +34,7 @@ import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { heldNinja } from '../ninja/held';
 import { throwOf } from '../ninja/throw';
+import { DRAW } from '../ninja/view';
 import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor';
 import {
@@ -205,14 +206,16 @@ export const drawOf =
         {
           point: st.pointing,
           poke: st.poking,
-          push,
-          to: thumbTo(Math.max(tk, 0)),
+          // On the yumi's string, the thumb relaxed toward the palm (ninja/view.ts DRAW).
+          push: st.bow ? st.bow.tuck : push,
+          to: st.bow ? DRAW.thumb : thumbTo(Math.max(tk, 0)),
           cup: st.cupping,
           lights: suit && !!plate,
           claws: st.hunter ? 'short' : st.xeno,
           // The fingers fanned out over the disc's hub (the user, 2026-11-23).
           spread: st.hunter && st.me?.rifled && st.discIn() ? DISC_SPREAD : 1,
-          hook: st.hunter && st.me?.rifled && st.discIn() ? DISC_HOOK : 0,
+          little: st.bow ? DRAW.little * st.bow.tuck : 0,
+          hook: st.bow ? st.bow.hook : st.hunter && st.me?.rifled && st.discIn() ? DISC_HOOK : 0,
         },
       );
       if (st.hold > 0.2) {

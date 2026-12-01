@@ -13,16 +13,40 @@ import { wield } from '../body/wield';
 import { ease, span } from '../gun';
 import { add, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINT as J, slerp, solve } from '../rig';
+import { inv } from '../body/constants';
+import { JOINT as J, mul, slerp, solve, turn as rotate } from '../rig';
 import type { Pose } from '../rig';
-import { ARROW_LONG, YUMI } from './arms';
+import { ARROW_LONG, YUMI, rested } from './arms';
 import { drawn, frameOf, raise } from './pose';
 import type { Hold } from './pose';
 
 /** The yumi in view: its hold in the world, and its arrow's head in the camera's space. */
 export interface BowView extends Hold {
   tip: Vec3;
+  /** How far the right fingers' last joints hook round the string (hands()' `hook`, radians). */
+  hook: number;
+  /** How far the right little finger curls in and the thumb tucks down (hands()' `little`, `push`), 0 to 1. */
+  tuck: number;
 }
+
+/**
+ * The right hand's draw on the string (the user, 2026-12-02, after The Finals' recurve bow): the
+ * Mediterranean hook, three fingers barely closed at the knuckles and hooked at the last joints,
+ * the string in the crease of the last joint, the nock between the index above and the middle
+ * finger below, the back of the hand out to the right. `curl` and `hook` close the fingers
+ * (phalanges()); `at` is where the string crosses the hand from the wrist, along the fingers and
+ * toward the palm (wield()'s FIST); the little finger curled in and the thumb hanging relaxed toward
+ * the palm, as in the video; `below` how far the hand's middle is under the nock, the string's way.
+ */
+export const DRAW = {
+  curl: 0.3,
+  hook: 1.3,
+  at: [0.104, 0.043],
+  below: 0.022,
+  /** The little finger curled in off the string, and the thumb's tip toward the palm and the wrist, relaxed (hand space: x the thumb, y the back, z the fingers). */
+  little: 0.85,
+  thumb: unit([-0.6, -0.6, -0.3]),
+};
 
 /** Camera space (right, up, forward), metres from the eye. */
 export const VIEW = {
@@ -45,8 +69,16 @@ export const VIEW = {
   /** Where the right hand brings the next arrow in, low on the right, and the arrow's heading there. */
   bring: [0.2, -0.15, 0.34] as Vec3,
   bringFwd: [-0.25, 0.12, 1] as Vec3,
-  /** The right hand's pinch from the nock: below and right of it, the fingers hooked up on the string. */
-  pinch: [0.03, -0.035, 0] as Vec3,
+  /**
+   * Where the right elbow goes (wield()'s `held`): out right with the bow low; down under the hand
+   * as the draw folds the arm past the shoulder; down and back at the anchor. Out of the view all
+   * along (out to the side or up, the forearm crossed it).
+   */
+  elbow: [
+    [0.35, -0.34, 0.12],
+    [0.28, -0.42, 0.05],
+    [0.21, -0.46, -0.16],
+  ] as Vec3[],
   /** How far ahead the look's end is when the sight is set (m): it sits on the look beyond that. */
   zero: 30,
 };
@@ -66,21 +98,48 @@ export interface Stride {
 export const SWAY = { across: 0.03, down: 0.025, ahead: 0.012, roll: 0.1, nod: 0.06, raised: 0.35 };
 
 /**
- * The yumi's sway in camera space for `stride`, raised `k` of the way: its offset, and a function
- * that turns a camera-space direction by its roll and nod. Standing still it breathes (idle()).
+ * The strain of holding the draw (the user, 2026-12-02: small human wavers from the effort), at
+ * `effort` 1, the bow at full draw: a slow drift of the arms (metres across and down, radians of
+ * roll and nod) and a fine quick tremor on top, each as a share of the drift. The bead wanders
+ * round the mark with them; the shot keeps to the look.
  */
-export const swayOf = (stride: Stride, k: number) => {
+export const STRAIN = { across: 0.004, down: 0.003, roll: 0.012, nod: 0.007, tremor: 0.2 };
+
+/**
+ * The strain's offset and turn at `clock` (s) for `effort` 0 to 1: sines of unrelated rates, a
+ * drift under 1 Hz and a tremor near 8 Hz, so that it never repeats in a way the eye catches.
+ */
+export const strain = (clock: number, effort: number) => {
+  const w = (a: number, b: number, c: number) =>
+    effort *
+    (0.6 * Math.sin(clock * a) +
+      0.4 * Math.sin(clock * b + 1.7) +
+      STRAIN.tremor * Math.sin(clock * c + 0.4));
+  return {
+    at: [STRAIN.across * w(2.1, 3.7, 47), -STRAIN.down * w(1.6, 4.3, 53)] as [number, number],
+    roll: STRAIN.roll * w(1.3, 2.9, 41),
+    nod: STRAIN.nod * w(1.9, 3.3, 59),
+  };
+};
+
+/**
+ * The yumi's sway in camera space for `stride`, raised `k` of the way: its offset, and a function
+ * that turns a camera-space direction by its roll and nod. Standing still it breathes (idle());
+ * drawn, it wavers with the `effort` (strain()).
+ */
+export const swayOf = (stride: Stride, k: number, effort = 0) => {
   const a = stride.amp * (1 - (1 - SWAY.raised) * k);
+  const shake = strain(stride.clock, effort);
   const [s, c, c2] = [1, 1, 2].map((n, i) => (i ? Math.cos : Math.sin)(n * TAU * stride.phase));
   const rest = idle(stride.clock, 1 - Math.min(1, stride.amp * 4));
   // Across once a stride, as the hips carry it from foot to foot; down at each footfall.
   const off: Vec3 = [
-    SWAY.across * a * s + rest.at[0],
-    -SWAY.down * a * (1 - c2) * 0.5 + rest.at[1],
+    SWAY.across * a * s + rest.at[0] + shake.at[0],
+    -SWAY.down * a * (1 - c2) * 0.5 + rest.at[1] + shake.at[1],
     SWAY.ahead * a * c,
   ];
-  const roll = -SWAY.roll * a * s + rest.roll;
-  const nod = SWAY.nod * a * c2 + rest.nose;
+  const roll = -SWAY.roll * a * s + rest.roll + shake.roll;
+  const nod = SWAY.nod * a * c2 + rest.nose + shake.nod;
   const [rc, rs, nc, ns] = [Math.cos(roll), Math.sin(roll), Math.cos(nod), Math.sin(nod)];
   // Rolled about the look, then nodded about the camera's right.
   const spin = ([x, y, z]: Vec3): Vec3 => {
@@ -141,7 +200,8 @@ export const bowView = (
   const raised = at(at(VIEW.anchor, aim, VIEW.reach), u0, -YUMI.nock);
   const grip = at(mix(VIEW.low, raised, k), VIEW.drop, drop);
   // The stride's sway: a camera-space point turned about the grip and moved; a direction turned.
-  const { off, spin } = swayOf(stride, k);
+  // Held drawn, the arms waver with the effort (strain()), the more the further it is drawn.
+  const { off, spin } = swayOf(stride, k, k * draw);
   const P = (v: Vec3) => add(add(grip, spin(sub(v, grip))), off);
   const W = (v: Vec3) => add(eye, turn(P(v)));
   const T = (v: Vec3) => turn(spin(v));
@@ -166,15 +226,20 @@ export const bowView = (
     nock,
     lay,
   );
-  // The hand itself hooks the string from below and to the right, out of the middle of the view.
-  const hand = add(pinch, at([0, 0, 0], VIEW.pinch, 1 - thrown * (1 - fetch)));
-  // The arrow: on the string once nocked; in the hand from the quiver until then.
+  // On the string (nocked, or as it lays the next arrow there), the hook (DRAW), the hand's middle a
+  // finger under the nock; off it, the pinch that carries the arrow.
+  const on = me.mag ? 1 : lay;
+  const hand = at(pinch, bu, -DRAW.below * on);
+  // The arrow: on the string once nocked, laid from the nock past the limb on its right (rested());
+  // in the hand from the quiver until then.
   const carried = me.reload && t > 0.3;
+  const [rx, , rz] = rested(back);
+  const laid = add(at([0, 0, 0], bx, rx), at([0, 0, 0], bf, -rz));
   const arrow =
     me.mag || carried
       ? {
           at: W(pinch),
-          axes: frameOf(mix(VIEW.bringFwd, bf, me.mag ? 1 : lay), bu).map(T) as Hold['axes'],
+          axes: frameOf(mix(VIEW.bringFwd, laid, me.mag ? 1 : lay), bu).map(T) as Hold['axes'],
         }
       : null;
   // The right hand leaves the bow with no arrow left to nock.
@@ -195,7 +260,25 @@ export const bowView = (
     false,
     true,
   );
-  wield(held, solve(held), J.ARM_R, W(hand), up, T([0.8, -0.5 + 0.2 * k, -0.6]));
+  // The right elbow on its way down and back as the hand comes to the jaw (VIEW.elbow); the forearm runs from it to the hand, the fingers on its line. Along the arrow the forearm ran back into the head as the draw brought the hand
+  // in (the user, 2026-12-02: the arm twisted).
+  const near = Math.min(1, Math.max(0, (VIEW.low[2] - hand[2]) / (VIEW.low[2] - VIEW.anchor[2])));
+  const [e0, e1, e2] = VIEW.elbow;
+  const elbow = near < 0.7 ? mix(e0, e1, ease(near / 0.7)) : mix(e1, e2, ease((near - 0.7) / 0.3));
+  const fore = unit(sub(W(hand), W(elbow)));
+  const lean = dot(fore, up);
+  wield(
+    held,
+    solve(held),
+    J.ARM_R,
+    W(hand),
+    up,
+    T([0.8, -0.5 + 0.2 * k, -0.6]),
+    fore,
+    DRAW.at,
+    // The fingers' lean along the string (wield()'s [S, C]): on the forearm's line exactly.
+    [lean, Math.sqrt(1 - lean * lean)],
+  );
   for (const [arm, w] of [
     [J.ARM_L, take],
     [J.ARM_R, right],
@@ -204,14 +287,28 @@ export const bowView = (
       q.rot[j] = slerp(q.rot[j], held.rot[j], w);
     }
   }
-  // The left fist round the grip, the right fingers hooked on the string.
+  // The left fist round the grip, the right fingers hooked on the string (DRAW).
   curls[0] += (0.95 - curls[0]) * take;
-  curls[1] += (0.6 - curls[1]) * right;
+  curls[1] += (0.6 + (DRAW.curl - 0.6) * on - curls[1]) * right;
+  // Taken out or put away (`take` short of 1), the yumi rides in the left hand where the arm has
+  // got to (the user, 2026-12-02: it stood still in the air as the hands came to it): the hand's
+  // move from its grip, and its turn, carried onto the bow and the arrow.
+  let [place, swing] = [(v: Vec3) => v, (v: Vec3) => v];
+  if (take < 1) {
+    const [now, to] = [solve(q), solve(held)];
+    const d = mul(now.rot[J.HAND_L], inv(to.rot[J.HAND_L]));
+    swing = v => rotate(d, v);
+    place = v => add(now.pos[J.HAND_L], rotate(d, sub(v, to.pos[J.HAND_L])));
+  }
+  const axes = (a: Vec3[]) => a.map(swing) as Hold['axes'];
   return {
-    at: W(grip),
-    axes: [T(bx), up, T(bf)],
-    arrow,
-    tip: P(at(nock, bf, ARROW_LONG)),
+    at: place(W(grip)),
+    axes: axes([T(bx), up, T(bf)]),
+    arrow: arrow && { at: place(arrow.at), axes: axes(arrow.axes) },
+    // The shot's start: the camera's own, the hands on the bow by the time it leaves.
+    tip: P(at(nock, laid, ARROW_LONG)),
     sight: SIGHT,
+    hook: DRAW.hook * on * right,
+    tuck: on * right,
   };
 };

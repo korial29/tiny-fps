@@ -267,9 +267,16 @@ export const spikes = (lod: Lod, n: number): number[] =>
 /**
  * The yumi: its limbs above and below the grip (m), drawn the most at `draw` 1, and how high the
  * nock sits on the string above the grip's middle: the arrow rests on the top of the bow hand's
- * fist (on the thumb, as on a yumi), clear of the fingers round the grip.
+ * fist (on the thumb, as on a yumi), clear of the fingers round the grip, and `side` right of the
+ * bow's middle there: laid against the limb, not through it (the user, 2026-12-02).
  */
-export const YUMI = { up: 0.82, down: 0.52, bend: 0.13, pull: 0.5, nock: 0.065 };
+export const YUMI = { up: 0.82, down: 0.52, bend: 0.13, pull: 0.5, nock: 0.065, side: 0.02 };
+
+/** The nocked arrow's heading in the bow's frame (x right, -z forward) for a nock `back` behind the grip: past the limb on its right. */
+export const rested = (back: number): Vec3 => {
+  const l = Math.hypot(YUMI.side, back);
+  return [YUMI.side / l, 0, -back / l];
+};
 
 /**
  * The bow's centre line at `s` (-1 the lower tip, 1 the upper), for a draw of 0 to 1: up and down
@@ -298,15 +305,19 @@ export const yumi = (lod: Lod, draw = 0, nocked = false): number[] => {
       const w = 0.014 - 0.007 * Math.abs((s0 + s1) / 2);
       rod(out, lod, limb(s0, draw), limb(s1, draw), side, [w, w * 0.62], LACQUER, GLOSS);
     }
-    // The grip: rounded leather, a little thicker than the limbs.
-    rod(out, lod, [0, -0.07, 0.003], [0, 0.07, 0.003], side, 0.019, CORD, WEAVE, [0.9, 1, 1, 0.9]);
+    // The grip: rounded leather, a little thicker than the limbs, ending under the arrow (YUMI.nock)
+    // so that it passes over it, not through it (the user, 2026-12-02).
+    const top = YUMI.nock - 0.024;
+    rod(out, lod, [0, -0.07, 0.003], [0, top, 0.003], side, 0.019, CORD, WEAVE, [0.9, 1, 1, 0.9]);
     // The string: tip to nock to tip, the nock pulled straight back.
-    const [top, low] = [limb(1, draw), limb(-1, draw)];
+    const [tip, low] = [limb(1, draw), limb(-1, draw)];
     const nock: Vec3 = [0, YUMI.nock, YUMI.bend * (1 + 0.45 * draw) + YUMI.pull * draw + 0.01];
-    rod(out, 0, top, nock, side, 0.0016, FEATHER);
+    rod(out, 0, tip, nock, side, 0.0016, FEATHER);
     rod(out, 0, nock, low, side, 0.0016, FEATHER);
     if (nocked) {
-      place(out, arrow(lod), nock, basis(0, 0), [0, 0, 0], 1);
+      // From the nock on the string to its rest beside the limb (rested()).
+      const [x, , z] = rested(nock[2]);
+      place(out, arrow(lod), nock, basis(Math.atan2(-x, -z), 0), [0, 0, 0], 1);
     }
     return out;
   };

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { CHARGE_TICKS } from '../../shared/constants';
 import type { PlayerState } from '../../shared/types';
-import { rest } from '../rig';
+import { JOINT as J, rest, solve } from '../rig';
 import { STRIDE } from '../mesh';
-import { bowSight, YUMI } from './arms';
-import { bowView, SIGHT, VIEW } from './view';
+import { bowSight, rested, YUMI } from './arms';
+import { bowView, SIGHT, STRAIN, strain, VIEW } from './view';
 
 describe('the yumi in the own view', () => {
   it('puts the sight bead on the look at full draw', () => {
@@ -56,5 +56,58 @@ describe('the yumi in the own view', () => {
     expect(move(full)).toBeLessThan(move(low));
     const still = view(low, { phase: 0.3, amp: 0, clock: 0 });
     expect(still.at).toEqual(view(low).at);
+  });
+
+  it('keeps the right elbow right of the eye and below it through the whole draw', () => {
+    for (let c = 0; c <= CHARGE_TICKS; c++) {
+      const q = rest();
+      // The eye a little above the head joint, in the rig's own space.
+      const head = solve(q).pos[J.HEAD];
+      const eye: [number, number, number] = [head[0], head[1] + 0.1, head[2]];
+      bowView(q, { charge: c, mag: 1 } as PlayerState, eye, x => x, end, 1, 1, [0, 0]);
+      const elbow = solve(q).pos[J.ARM_R + 1];
+      // Right of the eye to mid-draw (it went left there); it only comes to the eye's line at the anchor, the hand at the jaw.
+      expect(elbow[0] - eye[0]).toBeGreaterThan(c < CHARGE_TICKS * 0.6 ? 0 : -0.05);
+      expect(elbow[1] - eye[1]).toBeLessThan(0);
+    }
+  });
+
+  it('carries the bow with the left hand while it is taken out', () => {
+    const low = { charge: 0, mag: 1 } as PlayerState;
+    const [a, b] = [1, 0.5].map(take => {
+      const q = rest();
+      const v = bowView(q, low, [0, 0, 0], x => x, end, take, 1, [0, 0]);
+      return { v, hand: solve(q).pos[J.HAND_L] };
+    });
+    expect(b.v.at).not.toEqual(a.v.at);
+    // The bow keeps its distance from the hand: it moved with it.
+    const gap = (o: typeof a) =>
+      Math.hypot(...([0, 1, 2].map(i => o.v.at[i] - o.hand[i]) as number[]));
+    expect(gap(b)).toBeCloseTo(gap(a), 4);
+    // With take 1 the view is the same whatever the pose it starts from.
+    expect(bowView(rest(), low, [0, 0, 0], x => x, end, 1, 1, [0, 0]).at).toEqual(a.v.at);
+  });
+
+  it('rests the arrow against the right of the limb', () => {
+    const [x, , z] = rested(0.5);
+    expect(x).toBeGreaterThan(0);
+    expect(z).toBeLessThan(0);
+    // It passes YUMI.side right of the grip at the grip's own height along the heading.
+    expect(x * (0.5 / -z)).toBeCloseTo(YUMI.side, 6);
+  });
+
+  it('strains not at all at rest and within the amplitudes at full effort', () => {
+    const k = 1 + STRAIN.tremor;
+    for (let t = 0; t < 20; t += 0.37) {
+      const none = strain(t, 0);
+      expect(none.at[0]).toBeCloseTo(0, 9);
+      expect(none.at[1]).toBeCloseTo(0, 9);
+      expect(Math.abs(none.roll) + Math.abs(none.nod)).toBe(0);
+      const s = strain(t, 1);
+      expect(Math.abs(s.at[0])).toBeLessThanOrEqual(STRAIN.across * k + 1e-9);
+      expect(Math.abs(s.at[1])).toBeLessThanOrEqual(STRAIN.down * k + 1e-9);
+      expect(Math.abs(s.roll)).toBeLessThanOrEqual(STRAIN.roll * k + 1e-9);
+      expect(Math.abs(s.nod)).toBeLessThanOrEqual(STRAIN.nod * k + 1e-9);
+    }
   });
 });

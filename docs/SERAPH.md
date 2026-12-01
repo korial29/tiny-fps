@@ -256,6 +256,34 @@ Double damage (75, 31, 100) on the crown arc, super armour (37.5, -4, 100) on th
 the basin (55.25, 6, 100). Embers at (26.5, -6, 131) and (29.5, -6, 122), radius 0.6. Ghost walls
 at x -2 to 0, x 80 to 82, z 0 to 2 and z 198 to 200. 30 pickups of 48.
 
+### Sculpture
+
+The brushes of `LAYOUT` are ghosts (`piece()` in `src/shared/seraph/boxes.ts` returns `ghost(b)`);
+the angel is drawn over them by the lazy chunk `src/client/seraphfall.ts`, built once at load into
+`Decor.land` by `src/client/seraph/` (`index.ts` assembles, `fit.ts` says which family draws a
+piece and which of its faces a runner touches). No texture: every vertex carries a flat colour, so
+nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
+
+- A face a runner touches is drawn within `SKIN` of the box: `rbox()` rounds every edge at 0.3 m
+  (0.12 m off the corner), a slab keeps its top and 0.45 m of ledge and tucks in under it, a wall's
+  flanks are the box's and its outline arches past the top and the foot. `fit.test.ts` casts a line
+  through each sampled point of each touched face: a surface within `SKIN`, nothing else within
+  0.5 m in front of it, and nothing within 2 m over a floor but another box's skin.
+- Exception: the blade's two edges stand 1.3 m past the box along the guard (its flats are the
+  box's). Under the guard the box is drawn as the grip and the pommel, which stop at y -19.
+- Drawn only, colliding with nothing: the wing's arm on the head's side of the lanes and its
+  coverts, the blind of feathers on edge under the Ribs' lane (y 6 to 10, short of the arcade and of
+  the stair), the secondaries off a spar at x 21, the primaries fanned past the perch and the map's
+  edge, the perch's ruff, the rib arches, the spine under the back and on to the pelvis, the shroud
+  of feathers over the legs, the arms before the head, the jaw and the circlet, the great ring over
+  the halo's arcs (y 36 to 44), the links under the stair, the hangers, and the seven chains toward
+  the Gate (40, 400, 100), drawn up to y 120: wrist, elbow and shoulder blade a side, and the base
+  of the spine.
+- One level of detail: the scenery is static and culled by runs (`cells.ts`). `count.test.ts` holds
+  it under 300 000 vertices and counts each family (`COUNT`). The instances' path
+  (`render/ground.ts`) is Landfall's own (palms, 20 m and 100 m); feathers and links are not drawn
+  by it.
+
 ### Harness
 
 Kept in the session's scratchpad, not in the repo: `seraph-harness/run.sh` builds the page with

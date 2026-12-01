@@ -207,6 +207,9 @@ const LAZY = {
   // 32,000 B: soot round the hull's tears, fires on the gaps' frames (the user, 2026-11-29).
   // 45,056 B: the bunker's dead man, the marine's body baked, his hair and jumpsuit (bunker/corpse.ts; the user, 2026-11-30).
   landfall: 45_568,
+  // Seraphfall's sculpture (seraph/, render/scene.ts decor()): the angel over the map's ghost brushes.
+  // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built.
+  seraphfall: 8_704,
 };
 
 const imports = src => [

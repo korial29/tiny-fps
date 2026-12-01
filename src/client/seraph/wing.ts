@@ -158,10 +158,10 @@ export const hangers = (o: number[]) => {
 
 /**
  * Where red's three chains to the Gate take the body: the wing's wrist and elbow, and the shoulder
- * blade, on the rib arch past the arcade (clear of the Pinion's run and of the ring's arcs).
+ * blade, on the rib arch on the tail's side of the arcade (out of the routes' lines of sight).
  */
 export const HOLDS: Vec3[] = [
   [WRIST[0], WRIST[1] + 1, WRIST[2]],
   [ELBOW[0], ELBOW[1] + 1, ELBOW[2]],
-  [47.2, 19.5, WING.root + 7.5],
+  [30.5, 19.5, WING.root + 7.5],
 ];

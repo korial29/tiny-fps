@@ -17,7 +17,9 @@ type Vec3 = [number, number, number];
 
 const world = build(SERAPH);
 const { brushes, teams } = SERAPH;
-const solid = brushes.filter(b => !b.ghost);
+// The body's pieces carry their kind's tint; the walls at the map's edges have none. All are ghosts: the
+// sculpture is drawn over the pieces (src/client/seraph/).
+const solid = brushes.filter(b => b.tint);
 const twin = (b: Brush): Brush => ({
   ...b,
   min: [b.min[0], b.min[1], ZED - b.max[2]],
@@ -78,9 +80,9 @@ describe('SERAPHFALL', () => {
         `brush ${i} at ${b.min} to ${b.max}`,
       ).toBe(true);
     }
-    // Only the walls at the map's edges are ghosts while the map is a grey box.
-    expect(brushes.filter(b => b.ghost)).toHaveLength(4);
-    expect(solid.every(b => b.tint)).toBe(true);
+    // Every brush is a ghost; only the four walls at the map's edges are no piece of the body.
+    expect(brushes.every(b => b.ghost)).toBe(true);
+    expect(brushes.filter(b => !b.tint)).toHaveLength(4);
   });
 
   it('keeps brushes out of each other: touching is fine, overlapping is not', () => {

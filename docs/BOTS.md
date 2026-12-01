@@ -51,6 +51,13 @@ does, and tells a player he is under fire before it hits him. `fight()` in `bot/
   its view and as it moves (`CROSS`, 6 m/s doubles it); it reads his speed late (`track`) and
   leads him by a share of the ball's flight (`lead`); a shot meant to miss leaves the wander out.
 - **Slower.** The reaction is longer and the turn rate lower than before, and it dodges a ball less.
+- **Misses by skill (the user, 2026-12-01: still too precise).** A share of the shots meant to hit
+  fails, `Persona.fail`: 0.6 (Novice, `FAIL_NOVICE`) to 0.25 (Godlike, `FAIL_GODLIKE`), 0.4 at the
+  default skill 4. The draw is a hash of the bot id and its shot count (`fails()`), so `rnd()` and
+  every other decision stay as they were. A failing shot keeps the aim on the target and offsets only
+  the output yaw (`flinch`, `PAST` aside); the pistol holds it through its release tick. The sideways
+  dash is a chance too, `duck` = 0.1 + 0.4 of the skill share, and `evade()` weighs one ball per
+  `DUCK_GAP` (60) ticks, so a burst gives one chance to dash, not one per ball.
 
 On 24 bot-only matches a map, the bots before these rules against the bots with them and with the
 team play below: Highline's accuracy 62 % to 29 %, frags 87 to 41 a match; Tranquility's 53 % to

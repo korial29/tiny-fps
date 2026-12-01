@@ -66,6 +66,12 @@ export class BotState {
 
   protected past = 1;
 
+  /** Radians the shot it fires this tick goes aside of its aim: one of Persona.fail (fight()). */
+  protected flinch = 0;
+
+  /** Whether it pulled the trigger last tick: the pistol's shot leaves as it lets go. */
+  protected pulled = false;
+
   /** A guard's flag and round, the point it goes to, the tick it leaves it, and where it looks there. */
   protected base: Vec3 | undefined;
 
@@ -111,6 +117,9 @@ export class BotState {
 
   /** The balls it has weighed, by shooter and count: it decides once whether to get out of the way. */
   protected weighed = new Set<number>();
+
+  /** The tick it last weighed a ball coming at it (DUCK_GAP). */
+  protected ducked = -Infinity;
 
   /** Its errand to the orbital station, when it has one. */
   protected sortie = new Sortie();

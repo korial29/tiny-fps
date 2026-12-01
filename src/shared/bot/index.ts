@@ -120,7 +120,7 @@ export class Bot extends BotGoal {
       // On guard at the post, it fights whoever comes in sight.
       const f = e && s.errand.go === 'guard' && !e.keys ? this.fight(s, true, weapon) : undefined;
       if (f) {
-        return { keys: f.keys, yaw: this.aim, pitch: this.pitch };
+        return { keys: f.keys, yaw: norm(this.aim + this.flinch), pitch: this.pitch };
       }
       if (e) {
         this.look = this.aim = e.yaw;
@@ -186,7 +186,7 @@ export class Bot extends BotGoal {
     const side = this.dodge(s.world, p);
     const out = {
       keys: (side ? dirs & ~(LEFT | RIGHT) : dirs) | side | keys | fight.keys,
-      yaw: this.aim,
+      yaw: norm(this.aim + this.flinch),
       pitch: this.pitch,
     };
     return this.evade(s, out, false);

@@ -183,7 +183,8 @@ export const play = (
   const blades = world.def.teams.map(t => t.blade);
   const rails = world.def.teams.map(t => t.rail);
   const rifles = world.def.teams.map(t => t.rifle);
-  const lists = { bases, racks, blades, rails, rifles };
+  const flaks = world.def.teams.map(t => t.flak);
+  const lists = { bases, racks, blades, rails, rifles, flaks };
   let roster: PlayerInfo[] = [];
   /** What the own player picked, as last told or answered: drawn at once, and sent to the host, whose roster dresses everyone. */
   let picked: Choice & { body: number } = { body: 0 };

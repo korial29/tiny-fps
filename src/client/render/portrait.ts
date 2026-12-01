@@ -81,6 +81,8 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
             rifle: -1,
             railed: false,
             rifled: false,
+            flak: -1,
+            flaked: false,
           },
           // The Hunter's picture shows all he can find, carried, the hands free (the fists:
           // nothing in hand): his weapons are on him only once found (soldier.ts).

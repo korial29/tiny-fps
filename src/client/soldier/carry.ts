@@ -4,7 +4,7 @@ import { TAU } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { KATANA_LEFT, KATANA_TILT, clasp, inv, reach, shrug, wield } from '../body';
-import { LONG_HOLD, RIFLE_HOLD, RIFLE_TILT, foregrip, kindOf, shouldered } from '../gun';
+import { LONG_HOLD, RIFLE_HOLD, RIFLE_TILT, foregrip, kindOf, shouldered, swapOf } from '../gun';
 import { BEHIND, BOW, DEFLECT_LOW, SWAY, bent, deflect, locked, parrying, poised } from '../katana';
 import { add, basis, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -22,6 +22,23 @@ import type { Runner } from './types';
  * shouldered whatever the pitch (the user, 2026-11-10: it hung across the belly).
  */
 export const POCKET: Vec3 = [-0.025, -0.01, -0.13];
+/**
+ * Where the flak shotgun's stock pad sits at the hip, from the pelvis: to the right, up, ahead
+ * (metres, the body's frame on its heading), so that the right forearm lies over the stock.
+ */
+const HIP: Vec3 = [0.2, 0.14, 0.16];
+/**
+ * How far it swings at a run's stride (metres to the right, up and ahead), and how far its barrels
+ * sway across (radians); a walk swings it in proportion, and it dips a little at speed.
+ */
+const HIP_SWAY = [0.025, 0.025, 0.06, 0.09];
+/**
+ * A shot's recoil at the hip (the user, 2026-12-01: much more): the seconds it lasts, how far it
+ * throws the gun back and up (metres) and its muzzle up (the tangent, about 25 degrees).
+ */
+const HIP_KICK = [0.28, 0.12, 0.05, 0.47];
+/** The flak shotgun's stock pad in its own space (flak/fixed.ts BOTTOM and TOP's last points). */
+const FLAK_PAD: Vec3 = [0, -0.048, 0.067];
 /** How much further ahead the butt is when the gun points straight up or down the chest: its plate, on end, clear of it. */
 const TIPPED = 0.05;
 /**
@@ -37,6 +54,8 @@ const LEAN = 0.6;
  * stretched and pulled the shoulder out to reach the grip).
  */
 const BENT = 0.47;
+/** The same at the hip, the flak shotgun's: the left arm out further, under a squarer trunk. */
+const HIP_REACH = 0.6;
 /** The low ready of a sprint: the barrel this far under the horizon and to the left of the look, the butt still in the shoulder. */
 const LOW = [0.6, 0.35];
 export const ease = (v: number) => (v = Math.min(Math.max(v, 0), 1)) * v * (3 - 2 * v);
@@ -88,17 +107,48 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     pose.rot[J.NECK] = mul(inv(s.rot[J.CHEST]), s0.rot[J.NECK]);
     const spine = turn(s.rot[J.CHEST], [0, 1, 0]);
     const tipped = Math.abs(way[0] * spine[0] + way[1] * spine[1] + way[2] * spine[2]);
-    const butt = add(
-      s.pos[J.ARM_R],
-      turn(s.rot[J.CHEST], [POCKET[0], POCKET[1], POCKET[2] - TIPPED * tipped]),
-    );
+    // The flak shotgun at the hip (the user, 2026-12-01: a sawed-off's hold): its stock's pad
+    // tucked by the right hip under the forearm, its barrels level ahead, on the shot as it fires.
+    // It swings with the stride (the user, 2026-12-01: the walk was stiff): ahead and back with
+    // the right leg, up at each footfall's push, and its barrels sway across, more at speed.
+    const hip = kind == 4;
+    const stride = hip ? Math.min(Math.hypot(p.vx, p.vz) / RUN_SPEED, 1.4) * (1 - r.aim) : 0;
+    const [sw, bob] = [Math.sin(TAU * r.gait.phase), Math.cos(2 * TAU * r.gait.phase)];
+    // A shot throws it back and its muzzle up, and it comes back in a quarter of a second.
+    const kick = hip ? Math.max(0, 1 - r.since / HIP_KICK[0]) ** 2 : 0;
+    const swing = [
+      HIP[0] + HIP_SWAY[0] * sw * stride,
+      HIP[1] + HIP_SWAY[1] * bob * stride + HIP_KICK[2] * kick,
+      HIP[2] + HIP_SWAY[2] * sw * stride - HIP_KICK[1] * kick,
+    ];
+    const butt = hip
+      ? ([0, 1, 2].map(
+          i => s.pos[J.PELVIS][i] + x[i] * swing[0] + u[i] * swing[1] + f[i] * swing[2],
+        ) as Vec3)
+      : add(
+          s.pos[J.ARM_R],
+          turn(s.rot[J.CHEST], [POCKET[0], POCKET[1], POCKET[2] - TIPPED * tipped]),
+        );
+    const level = hip
+      ? ([0, 1, 2].map(
+          i =>
+            butt[i] + 30 * f[i] + HIP_SWAY[3] * 30 * sw * stride * x[i] - 30 * 0.06 * stride * u[i],
+        ) as Vec3)
+      : ahead;
     const to = [0, 1, 2].map(
-      i => (ahead[i] + (r.focus[i] - ahead[i]) * r.aim) * (1 - low) + (butt[i] + 30 * d[i]) * low,
+      i => (level[i] + (r.focus[i] - level[i]) * r.aim) * (1 - low) + (butt[i] + 30 * d[i]) * low,
     ) as Vec3;
-    const [at, ax] = shouldered(butt, to, side, top, kind);
+    if (kick > 0) {
+      const far = Math.hypot(...sub(to, butt));
+      [0, 1, 2].forEach(i => (to[i] += u[i] * far * HIP_KICK[3] * kick));
+    }
+    const [at, ax] = hip
+      ? shouldered(butt, to, x, u, kind, FLAK_PAD)
+      : shouldered(butt, to, side, top, kind);
     const q = lifted(pose, s, [at, ax], 1, kind);
     s = solve(q);
-    const [fore, g, up] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R], kind);
+    // The flak shotgun's fore-end tips down with the barrels as it is broken open.
+    const [fore, g, up] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R], kind, swapOf(p));
     // The rail gun's front grip, as thin as its rear one, in the same open hold.
     const [len, palm] = up ? RIFLE_HOLD : LONG_HOLD;
     const sh = s.pos[J.ARM_L];
@@ -131,13 +181,16 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   };
   // The least turn that bends the left arm enough, by the secant. Seated, the trunk is square
   // to the seat unless the arm needs it.
-  const least = riding ? 0 : BLADED[0];
+  // At the hip the trunk turns only as far as the left arm needs: no rifleman's bladed stance.
+  const least = riding || kind == 4 ? 0 : BLADED[0];
   let [t0, h0] = [0, hold(least)];
   let [t, h] = [least, h0];
-  for (let i = 0; i < 4 && (i ? Math.abs(h.far - BENT) > 2e-3 : h.far > BENT); i++) {
+  // At the hip the left arm goes out nearly straight to the fore-end, the trunk square.
+  const bent = kind == 4 ? HIP_REACH : BENT;
+  for (let i = 0; i < 4 && (i ? Math.abs(h.far - bent) > 2e-3 : h.far > bent); i++) {
     const slope = i ? (h.far - h0.far) / (t - t0 || 1) : -0.3;
     [t0, h0] = [t, h];
-    t = Math.min(Math.max(t + (BENT - h.far) / Math.min(slope, -0.05), least), BLADED[1]);
+    t = Math.min(Math.max(t + (bent - h.far) / Math.min(slope, -0.05), least), BLADED[1]);
     h = hold(t);
   }
   return h.q;

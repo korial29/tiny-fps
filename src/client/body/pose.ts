@@ -4,7 +4,19 @@ import { TAU, eyeHeight, speedOf } from '../../shared/physics';
 import { strokeShare } from '../gait';
 import { SIDE, blowOf, frame, thrown } from '../gait';
 import { FIRE_KEY } from '../computer';
-import { tiltOf, holdOf, LONG_CURL, REAR, TILT, ease, fore, kindOf, span } from '../gun';
+import {
+  tiltOf,
+  holdOf,
+  LONG_CURL,
+  REAR,
+  TILT,
+  ease,
+  flakCradle,
+  fore,
+  kindOf,
+  span,
+  swapOf,
+} from '../gun';
 import { BASE, BOW, SWAY, bent, BEHIND as BACK } from '../katana';
 import { add, basis, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -32,7 +44,7 @@ import type { Body } from './types';
 import { clasp } from './wield';
 import type { BodyState } from './state';
 import { holster, blade } from './aim';
-import { leftHand, wieldSword, slapped } from './weapons';
+import { cradled, leftHand, wieldSword, slapped } from './weapons';
 import { bowIn, bowView } from '../ninja/view';
 import { freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
 
@@ -148,9 +160,12 @@ export const poseOf =
     const wrist = [0, 1, 2].map(i => gp[i] - far * fh[i] + palm * ga[0][i]) as Vec3;
     // The rail gun's front grip, for the left hand.
     // Cup the fixed lower shell with the thumb along the tube as the sleeve extends.
+    // The flak shotgun's fore-end lies across the palm's lower left (flakCradle()).
     const [fc, fd, fu] = st.harpoonDraw
       ? [along(along(gp, ga[2], 0.19), ga[1], 0.091), ga[2], ga[0]]
-      : fore(gp, ga, st.me ? kindOf(st.me) : 2);
+      : st.me?.flaked && !st.hunter
+        ? flakCradle(gp, ga, swapOf(st.me))
+        : fore(gp, ga, st.me ? kindOf(st.me) : 2, st.me ? swapOf(st.me) : -1);
     // The katana and both fists as one piece, the wrists straight, the shoulders gone with the
     // hands (clasp()).
     const kq = { ...q, rot: q.rot.slice() };
@@ -435,6 +450,7 @@ export const poseOf =
         q.rot[k] = slerp(q.rot[k], pawed[k], wf);
       }
     }
+    cradled(st, q, turn);
     slapped(st, q, turn, pat);
     // The ninja's yumi takes both hands (ninja/view.ts): nocking is no battery swap.
     st.bow =

@@ -224,4 +224,14 @@ export const SOUND = {
   NINJA_KUNAI: 112,
   NINJA_SMOKE: 113,
   NINJA_HIT: 114,
+  /**
+   * The flak shotgun (the user, 2026-12-01; layers/flak.ts): a barrel's blast, both barrels', a
+   * shard's ping off a brush, and its reload: broken open, the shells pushed home, snapped shut.
+   */
+  FLAK_SHOT: 115,
+  FLAK_BUCK: 116,
+  FLAK_PING: 117,
+  FLAK_BREAK: 118,
+  FLAK_SHELLS: 119,
+  FLAK_SNAP: 120,
 } as const;

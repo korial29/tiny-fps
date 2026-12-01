@@ -1,6 +1,7 @@
 import { BLOWS } from './layers/blows';
 import { CREATURES } from './layers/creatures';
 import { GAME } from './layers/game';
+import { FLAK } from './layers/flak';
 import { GEAR } from './layers/gear';
 import { HUNTER } from './layers/hunter';
 import { NINJA } from './layers/ninja';
@@ -11,4 +12,12 @@ import type { Voice } from './synth';
  * noise is quiet (lp 0.06 keeps about a tenth of the swing): the loops have a high volume. The
  * entries live in `layers/`, in SOUND order, one file per group.
  */
-export const LAYERS: Voice[][] = [...GAME, ...GEAR, ...CREATURES, ...HUNTER, ...BLOWS, ...NINJA];
+export const LAYERS: Voice[][] = [
+  ...GAME,
+  ...GEAR,
+  ...CREATURES,
+  ...HUNTER,
+  ...BLOWS,
+  ...NINJA,
+  ...FLAK,
+];

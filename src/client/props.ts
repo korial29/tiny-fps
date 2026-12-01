@@ -3,7 +3,7 @@
 // place and the clock, in the renderer's vertex format. Lit and shadowed, but the glow parts.
 import { RACK_R } from '../shared/constants';
 import { GLOW, glow, ring, tri } from './flag';
-import { gun, hunterGun, railgun, rifle } from './gun';
+import { flakShut, gun, hunterGun, railgun, rifle } from './gun';
 import { discVertices, hunter as hunterModel, hunterHarpoon } from './hunter';
 import { sword } from './katana';
 import { kunai, shuriken, spikes, yumi } from './ninja/arms';
@@ -25,7 +25,8 @@ export const packsOf = (all: readonly Vec3[] = [], mask = 0, from = 0): Vec3[] =
  * Which weapons a player's racks show: the standard ones (marine, astronaut), the Hunter's own (his
  * pistol, harpoon, shoulder cannon and disc on the gun, katana, rail gun and rifle points), the
  * ninja's (his shuriken, yumi, bo-shuriken and kunai on the same points, the user, 2026-11-30), or none
- * for a class that takes nothing from them (the xenomorph).
+ * for a class that takes nothing from them (the xenomorph). The flak shotgun's rack is shown to
+ * the standard set alone ('gear': the marine's kit, the astronaut's too).
  */
 export type RackSet = 'gear' | 'hunter' | 'ninja' | 'none';
 
@@ -107,11 +108,11 @@ const weaponOf = (kind: number, set: RackSet): number[] =>
     ? hunterWeapon(kind)
     : set == 'ninja'
       ? ninjaWeapon(kind)
-      : [gun, gun, railgun, rifle][kind](0);
+      : [gun, gun, railgun, rifle, flakShut][kind](0);
 
 /** The scale a rack's weapon is drawn at: the Hunter's and the ninja's come fitted. */
 const scaleOf = (kind: number, set: RackSet) =>
-  set == 'hunter' || set == 'ninja' ? 1 : kind == 3 ? 1.2 : 1.5;
+  set == 'hunter' || set == 'ninja' ? 1 : kind == 3 ? 1.2 : kind == 4 ? 1.3 : 1.5;
 
 /** A rack's rotating rigid weapon, made once in model space. */
 export const rackWeapon = (kind: number, set: RackSet = 'gear') =>
@@ -127,7 +128,8 @@ export const rackWeapon = (kind: number, set: RackSet = 'gear') =>
 /**
  * A rack at `at` (a point on a top): a post and a dish, a ring on the roof of the radius that gives
  * the weapon, and the weapon over it: the gun, or by `kind` the katana (1), crackling, the rail
- * gun (2) or the laser rifle (3); the Hunter's own weapon on those points when `set` is 'hunter'.
+ * gun (2), the laser rifle (3) or the flak shotgun (4); the Hunter's own weapon on those points
+ * when `set` is 'hunter'.
  */
 export const rack = (
   out: Out,
@@ -181,8 +183,9 @@ export const rack = (
 export const RACK_RGB = [1, 0.78, 0.12];
 
 /**
- * Each team's gun rack, katana rack, rail gun rack and laser rifle rack, where it has them, as the
- * own class sees them (`set`): none at all for a class that takes nothing from them.
+ * Each team's gun rack, katana rack, rail gun rack, laser rifle rack and flak shotgun rack, where
+ * it has them, as the own class sees them (`set`): none at all for a class that takes nothing from
+ * them, and the flak shotgun only for a class that takes it (`set` 'gear').
  */
 export const racks = (
   out: Out,
@@ -193,9 +196,10 @@ export const racks = (
   rifles: readonly (Vec3 | undefined)[] = [],
   pieces?: Pieces,
   set: RackSet = 'gear',
+  flaks: readonly (Vec3 | undefined)[] = [],
 ) =>
   set != 'none' &&
-  [guns, blades, rails, rifles].forEach((list, kind) =>
+  [guns, blades, rails, rifles, set == 'gear' ? flaks : []].forEach((list, kind) =>
     list.forEach(at => at && rack(out, at, RACK_RGB, t, kind, pieces, set)),
   );
 

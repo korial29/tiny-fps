@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDLE } from '../../../test/teams';
+import { FRAG } from '../../shared/protocol';
 import { FLAG } from '../../shared/types';
 import type { FlagState } from '../../shared/types';
 import { HP_MAX } from '../../shared/constants';
@@ -204,6 +205,15 @@ describe('createHud', () => {
       expect(box.hidden).toBe(false);
       vi.advanceTimersByTime(1);
       expect(box.hidden).toBe(true);
+    });
+
+    it('shows the flak shotgun’s glyph in a line of the feed for a frag of it (the user, 2026-12-01)', () => {
+      hud.feed(['Ann', 0], ['Bob', 1], FRAG.FLAK);
+      const line = q('ol li:last-child');
+      expect(line.textContent).toBe('AnnBob');
+      expect(line.querySelector('em svg.s path')).not.toBeNull();
+      hud.feed(['Ann', 0], ['Bob', 1], FRAG.GUN);
+      expect(q('ol li:last-child').textContent).toBe('AnnkilledBob');
     });
 
     it('lists the frags top right, names in their teams colours, the oldest going first', () => {

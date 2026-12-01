@@ -90,23 +90,36 @@ describe('CODES', () => {
 
 describe('the weapon choice', () => {
   const { GUN, BLADE, RAIL } = WEAPON;
-  it('picks fists on 1, the katana on 2, the gun on 3, the rifle on 4 and the rail gun on 5, the numpad alike, and keeps the choice on any other key (the user, 2026-11-24)', () => {
-    const order = [WEAPON.FISTS, BLADE, GUN, WEAPON.RIFLE, RAIL];
+  it('picks fists on 1, the katana on 2, the gun on 3, the rifle on 4, the rail gun on 5 and the flak shotgun on 6, the numpad alike, and keeps the choice on any other key (the user, 2026-11-24, 2026-12-01)', () => {
+    const order = [WEAPON.FISTS, BLADE, GUN, WEAPON.RIFLE, RAIL, WEAPON.FLAK];
     for (const pad of ['Digit', 'Numpad']) {
       // From every weapon in hand, the key's own included.
       for (const from of order) {
-        expect([1, 2, 3, 4, 5].map(n => picked(from, `${pad}${n}`))).toEqual(order);
+        expect([1, 2, 3, 4, 5, 6].map(n => picked(from, `${pad}${n}`))).toEqual(order);
       }
     }
     expect(picked(RAIL, 'KeyW')).toBe(RAIL);
-    expect(picked(RAIL, 'Digit6')).toBe(RAIL);
-    expect([0, 1, 2, 3, 4].map(i => slotted(i))).toEqual(order);
+    expect(picked(RAIL, 'Digit7')).toBe(RAIL);
+    expect([0, 1, 2, 3, 4, 5].map(i => slotted(i))).toEqual(order);
     expect(withWeapon(KEY.FIRE, WEAPON.FISTS)).toBe(KEY.FIRE | KEY.FISTS);
     expect(withWeapon(KEY.FIRE, WEAPON.RIFLE)).toBe(KEY.FIRE | KEY.RIFLE);
+    // The flak shotgun is asked for by RAIL and RIFLE together.
+    expect(withWeapon(KEY.FIRE, WEAPON.FLAK)).toBe(KEY.FIRE | KEY.RAIL | KEY.RIFLE);
     // The wheel goes round in the keys' order.
-    const all = [true, true, true, true, true];
+    const all = [true, true, true, true, true, true, true];
     expect(order.map(w => turned(w, 1, all))).toEqual([...order.slice(1), order[0]]);
-    expect(order.map(w => turned(w, -1, all))).toEqual([order[4], ...order.slice(0, 4)]);
+    expect(order.map(w => turned(w, -1, all))).toEqual([order[5], ...order.slice(0, 5)]);
+    // Without the flak shotgun the wheel skips its slot.
+    expect(turned(RAIL, 1, [true, true, true, true, true, false, false])).toBe(WEAPON.FISTS);
+  });
+
+  it('has the marine take the flak shotgun from its rack into his hand, never the Hunter (the user, 2026-12-01)', () => {
+    expect(owned(player({ flak: 24 }))[WEAPON.FLAK]).toBe(true);
+    expect(owned(player({ flak: -1 }))[WEAPON.FLAK]).toBe(false);
+    expect(owned(player({ flak: 24 }), true)[WEAPON.FLAK]).toBe(false);
+    expect(chosen(GUN, player({ flak: -1 }), player({ flak: 24 }))).toBe(WEAPON.FLAK);
+    // The Hunter's sixth key is empty: it keeps his choice.
+    expect(picked(BLADE, 'Digit6', true)).toBe(BLADE);
   });
 
   it('gives the Hunter his blades on 1, pistol on 2, harpoon on 3, cannon on 4 and disc on 5, the wheel in that order (the user, 2026-11-26)', () => {
@@ -143,6 +156,7 @@ describe('the weapon choice', () => {
       true,
       false,
       true,
+      false,
     ]);
     expect(owned(player({ blade: true, side: -1 }), true)[WEAPON.SIDE]).toBe(false);
     // A marine never has it, whatever the field says, and keeps his fists.

@@ -1,0 +1,57 @@
+// The balls that burst this frame (Balls.frame()), seen and heard: a grenade's fireball, a harpoon
+// bolt's impact, a plasma or laser ball's splash. No DOM.
+import { HARPOON, NADE, NADE_R } from '../../shared/constants';
+import { SPIKE, ninjaKind } from '../../shared/ninja/constants';
+import type { PlayerState } from '../../shared/types';
+import type { World } from '../../shared/world';
+import type { Audio } from '../audio';
+import type { Burst } from '../balls';
+import type { Tracer } from '../beams';
+import type { Effects } from '../effects';
+import { surface } from '../melt';
+import { SOUND } from '../sfx';
+
+/** Each of `bursts` where it burst, the own player `me` shaken by a grenade near him. */
+export const burstAll = (
+  world: World,
+  audio: Pick<Audio, 'play'>,
+  tracer: Pick<Tracer, 'blast' | 'impact' | 'burst' | 'smoke'>,
+  fx: Pick<Effects, 'quake'>,
+  me: PlayerState | undefined,
+  bursts: Burst[],
+  rate: () => number,
+) => {
+  // The laser rifle's (power 0) burst red, with a deeper, louder thud.
+  for (const [at, k, wide = 1, d, gold, smoke] of bursts) {
+    if (k === NADE && smoke) {
+      // A ninja's smoke bomb: no fire, a cloud.
+      tracer.smoke(at);
+      audio.play(SOUND.NINJA_SMOKE, at, 1.5, rate());
+      continue;
+    }
+    if (ninjaKind(k)) {
+      // Steel biting where it struck: a spark, a dry tock.
+      tracer.impact(at);
+      audio.play(SOUND.NINJA_HIT, at, k === SPIKE ? -4 : -1, rate());
+      continue;
+    }
+    if (k === NADE) {
+      // A grenade: a fireball, a deep blast, and the view shaken within three radii of it; a
+      // missile's `wide` times as big.
+      tracer.blast(at, wide);
+      audio.play(SOUND.BLAST, at, 4.1, 0.45);
+      audio.play(SOUND.TACKLE, at, 2.9, 0.4);
+      audio.play(SOUND.SPLASH, at, 1.6, 0.35);
+      const d = me ? Math.hypot(at[0] - me.x, at[1] - me.y - 1, at[2] - me.z) : Infinity;
+      fx.quake(Math.max(0, 1 - d / (3 * NADE_R * wide)));
+      continue;
+    }
+    if (k === HARPOON) {
+      tracer.impact(at);
+      audio.play(SOUND.HARPOON_HIT, at, 0.5, rate());
+      continue;
+    }
+    tracer.burst(at, !k, false, d && surface(world, at, d), gold);
+    audio.play(SOUND.SPLASH, at, k ? 0 : 2.3, k ? 1 : 0.6);
+  }
+};

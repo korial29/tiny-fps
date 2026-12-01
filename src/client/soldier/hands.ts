@@ -48,7 +48,14 @@ export const gloves = (
     // The left thumb up the rifle's handguard; the marine's lit buttons on the wrists.
     {
       // The Hunter's disc (`rifled`) is in one hand: no left hand on a handguard.
-      cup: +(!!p.rifled && r.look?.role !== ROLE.HUNTER && !p.down && !floored(p) && !driving(r)),
+      // The flak shotgun's fore-end lies in the same cup.
+      cup: +(
+        (!!p.rifled || !!p.flaked) &&
+        r.look?.role !== ROLE.HUNTER &&
+        !p.down &&
+        !floored(p) &&
+        !driving(r)
+      ),
       lights,
       claws,
       spread: p.rifled && r.look?.role === ROLE.HUNTER ? DISC_SPREAD : 1,
@@ -106,7 +113,7 @@ export const ninjaHands = (d: Dress) => {
   // the hands), so the shader's textures lie on them: the glove woven as his suit, and the
   // plate on the back of the hand and the knuckles' shell in the guard's brushed metal.
   const glove = colors[REGION.GLOVE];
-  const cup = +(!!p.rifled && !p.down && !floored(p) && !driving(r));
+  const cup = +((!!p.rifled || !!p.flaked) && !p.down && !floored(p) && !driving(r));
   for (const j of [J.HAND_L, J.HAND_R]) {
     const i = +(j == J.HAND_R);
     const curl = Math.round(r.curls[i] * 20) / 20;

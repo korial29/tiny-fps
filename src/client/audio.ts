@@ -1,7 +1,7 @@
 // Web Audio: the sounds of sfx.ts placed in 3D around the listener (HRTF, fainter with distance by
 // the inverse law), their levels in dB, the music loop and a map's ambience.
 import type { Vec3 } from './mesh';
-import { LAYERS, LOOPED, MUSIC_RATE, RATE, anthem, music, render, seam } from './sfx';
+import { LAYERS, LOOPED, MUSIC_RATE, RATE, SOUND, anthem, music, render, seam } from './sfx';
 import type { Air, Voice } from './sfx';
 import { CAST } from './voice/cast';
 import { CLIPS } from './voice/clips';
@@ -91,7 +91,12 @@ export const MUSIC = 0.5;
 export const LEVELS = [-22.5, -25.5, -13.5, -10.5, -17.5, -17.5, -6];
 const BAKED = [...LEVELS];
 const MIXED = 'tiny-fps:mix';
-export const LOUD: Record<number, number> = {};
+export const LOUD: Record<number, number> = {
+  // The flak shotgun, the most powerful gun of the game, over the other guns (the user,
+  // 2026-12-01): its blast 4 dB up on the weapons' bus, both barrels 5.
+  [SOUND.FLAK_SHOT]: 4,
+  [SOUND.FLAK_BUCK]: 5,
+};
 export const GROUP =
   '111111111155552022225522222222222222222233344333333333005533002200120120002000' +
   '2222222222' +
@@ -108,7 +113,9 @@ export const GROUP =
   // HUNTER_DISC_OPEN: the disc taken and unfolding, with the weapons.
   '2' +
   // NINJA_SHURIKEN to NINJA_HIT: his weapons', with the weapons; the smoke bomb with the world.
-  '2222232';
+  '2222232' +
+  // The flak shotgun's shots, pings and reload, with the weapons.
+  '222222';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};
 /** Sets bus `i` to `db` live, and keeps the mix for the next visit; none, the mix as made. */

@@ -12,11 +12,11 @@ import type { Hud } from './hud';
 import { createInput, slotOf, slotted, SLOTS, WEAPON } from './input';
 import type { Controls } from './input';
 
-const { FISTS, BLADE, GUN, RIFLE, RAIL } = WEAPON;
+const { FISTS, BLADE, GUN, RIFLE, RAIL, FLAK } = WEAPON;
 
 /** The weapon in hand as the host's state tells it, in WEAPON's values. */
 const inHand = (p: PlayerState): number =>
-  p.fists ? FISTS : p.rifled ? RIFLE : p.railed ? RAIL : p.wield ? BLADE : GUN;
+  p.fists ? FISTS : p.flaked ? FLAK : p.rifled ? RIFLE : p.railed ? RAIL : p.wield ? BLADE : GUN;
 
 /** What 1 to 5 put in hand (the user, 2026-11-24): fists, katana, pistol, assault rifle, Tesla gun. */
 const ORDER = [
@@ -55,8 +55,11 @@ describe('the weapon keys', () => {
     Object.defineProperty(document, 'pointerLockElement', { value: null, configurable: true });
   });
 
-  it('has fists, katana, pistol, assault rifle and Tesla gun on 1 to 5, each weapon in one slot', () => {
-    expect(SLOTS).toEqual([FISTS, BLADE, GUN, RIFLE, RAIL]);
+  it('has fists, katana, pistol, assault rifle and Tesla gun on 1 to 5, the flak shotgun on 6, each weapon in one slot', () => {
+    expect(SLOTS).toEqual([FISTS, BLADE, GUN, RIFLE, RAIL, FLAK]);
+    // The marine's 6 is the flak shotgun (the user, 2026-12-01); the Hunter's is empty.
+    expect(slotted(5)).toBe(FLAK);
+    expect(slotted(5, true)).toBeUndefined();
     for (const hunter of [false, true]) {
       const all = [0, 1, 2, 3, 4].map(slot => slotted(slot, hunter));
       // The Hunter has no fists (4) but his pistol (WEAPON.SIDE, 5) (the user, 2026-11-26).
@@ -134,6 +137,35 @@ describe('the weapon keys', () => {
       );
       expect(lit(), `Digit${n} on the HUD`).toEqual([LABELS[n - 1]]);
     }
+  });
+
+  it("puts the marine's flak shotgun in his hand on 6 and lights its slot (the user, 2026-12-01)", () => {
+    const { p } = at(0, 0);
+    Object.assign(p, loaded({ ammo: 12 }), { flak: 24, shells: 2 });
+    key('Digit6');
+    expect(ctl.weapon).toBe(FLAK);
+    step(p, { seq: 0, keys: ctl.take(), yaw: 0, pitch: 0 }, yard, 0, true, [], KITS[ROLE.MARINE]);
+    expect(inHand(p)).toBe(FLAK);
+    hud.vitals(
+      p.hp,
+      p.ammo,
+      false,
+      false,
+      -1,
+      false,
+      2,
+      false,
+      -1,
+      false,
+      0,
+      0,
+      false,
+      false,
+      -1,
+      24,
+      true,
+    );
+    expect(lit()).toEqual(['6 flak']);
   });
 
   it('keeps the weapon in hand on a key whose weapon he does not carry, and hides its slot', () => {

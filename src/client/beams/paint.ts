@@ -3,6 +3,8 @@
 import {
   DISK,
   DISK_RETURN,
+  FLAK_PELLET,
+  FLAK_SHARD,
   HARPOON,
   NADE,
   NADE_R,
@@ -53,6 +55,8 @@ import {
   SKY,
   SPREAD,
   BORE,
+  FLAK_GLOW,
+  STREAK,
 } from './constants';
 import type { Orb, Spark, Glow, Bolt } from './types';
 import { sub, norm, vert, far, ribbon, disc, crescent } from './geometry';
@@ -68,11 +72,30 @@ export interface Scene {
   rays: { p: Vec3; age: number; from?: Vec3 }[];
   lasers: { a: Vec3; b: Vec3; age: number }[];
   melts: Melt[];
+  /** The flak pellets' streaks left after they burst (Tracer.streak()). Absent: none. */
+  streaks?: { a: Vec3; b: Vec3; age: number }[];
 }
 
 /** Appends the scene's balls, flashes, bolts and sparks, turned to the eye; `rnd` the tracer's own numbers (flicker). */
 export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
-  const { glows, sparks, bolts, balls, zaps, hot, rays, lasers, melts } = scene;
+  const { glows, sparks, bolts, balls, zaps, hot, rays, lasers, melts, streaks = [] } = scene;
+  // The double blast's pellets' lines, left a moment: thin, hot, fading.
+  for (const { a, b, age } of streaks) {
+    const k = 1 - age / STREAK;
+    FLAK_GLOW.forEach(([r, rgb], i) =>
+      ribbon(
+        out,
+        b,
+        a,
+        r * 0.45 * k,
+        rgb.map(c => c * k),
+        eye,
+        0.02 * i,
+        r * 0.1 * k,
+        0.1,
+      ),
+    );
+  }
   for (const { a, b, age } of lasers) {
     const d = norm(sub(b, a));
     const len = Math.hypot(...sub(b, a));
@@ -149,6 +172,22 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
           0.1,
         );
       });
+      continue;
+    }
+    if (power === FLAK_SHARD) {
+      // A flak shard (the user, 2026-12-01): a small white-hot fragment in an orange glow, a short
+      // trail of it behind, tapering.
+      const back = sub(p, d.map(c => c * Math.min(tail, 0.45)) as Vec3);
+      FLAK_GLOW.forEach(([r, rgb], i) => {
+        disc(out, p, r, rgb, eye, 0.02 * i, 6);
+        ribbon(out, p, back, r * 0.6, rgb, eye, 0.02 * i, 0, 0.1);
+      });
+      continue;
+    }
+    if (power === FLAK_PELLET) {
+      // A pellet: a fast thin streak, hot white at its head.
+      const back = sub(p, d.map(c => c * tail) as Vec3);
+      FLAK_GLOW.forEach(([r, rgb], i) => ribbon(out, p, back, r * 0.3, rgb, eye, 0.02 * i, 0, 0.1));
       continue;
     }
     if (power === HARPOON) {

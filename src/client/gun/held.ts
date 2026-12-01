@@ -7,6 +7,7 @@ import type { World } from '../../shared/world';
 import { STRIDE, add, basis, dim as dimmed, dot, place, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { drop } from '../drops';
+import { axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
@@ -14,6 +15,9 @@ import { ID, ORIGIN, mesh } from '../store';
 import type { Pieces } from '../store';
 import { WELL_HOLE, battery, capsule, cell } from './ammo';
 import { lcd, readout, scope, smoke } from './display';
+import { flak, flakBarrels } from './flak';
+import { FLAK_BUTT, FLAK_MUZZLE, barrelFrame, opening, shells } from './flak/hold';
+import { FLAK_HINGE } from './flak/constants';
 import { hunterGun, kindOf } from './kinds';
 import { clamp } from './loft';
 import { EMBER } from './paint';
@@ -114,6 +118,7 @@ export const held = (
   const [at, ax] = [grip(pos, q, kind), axes(q, kind)];
   const w = kindOf(kind);
   const rail = w == 2;
+  const flakked = w == 4;
   const d = 0.08 + 0.92 * light;
   const from = out.length;
   // The spent one thrown out as the swap passes its release, once for each player.
@@ -125,10 +130,15 @@ export const held = (
     swaps.set(id, swap);
     if (was >= 0 && was < rel && swap >= rel) {
       const [foot, fax] = loadFrame(at, ax, w, rel - 1e-4, k, 0, tune);
-      // Out of the grip or the well and ahead, in sight as it falls; the capsule up off its socket.
-      const o = rail ? fax[2].map(v => 2.4 * v) : [0, -0.6, 0];
+      // Out of the grip or the well and ahead, in sight as it falls; the capsule up off its socket;
+      // the flak shotgun's spent shells kicked up and back out of the breech, over the shoulder.
+      const o = rail
+        ? fax[2].map(v => 2.4 * v)
+        : flakked
+          ? [0, 1, 2].map(i => 1.6 * fax[1][i] - 2.6 * fax[2][i])
+          : [0, -0.6, 0];
       drop(
-        rail ? capsule(1, 0) : [sideCell, cell, capsule, cell][w](1),
+        rail ? capsule(1, 0) : [sideCell, cell, capsule, cell, shells][w](1),
         foot,
         fax,
         [0, 1, 2].map(i => vel[i] + o[i] + (rail ? 0.8 : 1.2) * ax[2][i] + 0.2 * ax[0][i]) as Vec3,
@@ -140,13 +150,21 @@ export const held = (
   // The rail gun's cell in use shows its level: none as the old one goes, full as the new one comes.
   // Between its release and BROUGHT the battery is the drop's and then the hand's (`carry`).
   const away = swap >= rel && swap < (rail ? 0.42 : BROUGHT);
-  const seat = away ? (rail ? undefined : carry) : loadFrame(at, ax, w, swap, k, 0, tune);
+  // The flak shotgun's shells are seen only with it broken open, in a reload.
+  const seat =
+    flakked && swap < 0
+      ? undefined
+      : away
+        ? rail
+          ? undefined
+          : carry
+        : loadFrame(at, ax, w, swap, k, 0, tune);
   if (seat) {
     place(
       out,
       rail
         ? capsule(lod, swap < 0 ? cells[0] : +(swap > 0.42))
-        : [sideCell, cell, capsule, cell][w](lod),
+        : [sideCell, cell, capsule, cell, shells][w](lod),
       ...seat,
       [0, 0, 0],
       k,
@@ -180,7 +198,9 @@ export const held = (
   // The gun's body, lit: made once into the store and placed there (store.ts). The Hunter's
   // pistol is the gun in his skin.
   const bronze = !w && skin;
-  const model = bronze ? hunterGun(lod) : [gun, gun, railgun, rifle][w](lod);
+  const model = bronze ? hunterGun(lod) : [gun, gun, railgun, rifle, flak][w](lod);
+  // The flak shotgun's barrels, apart: they tip open about the hinge through a reload.
+  const angle = flakked ? opening(swap) : 0;
   if (list && d == 1) {
     list.push({
       m: mesh(`gun ${w} ${lod}${bronze ? ' hunter' : ''}`, o =>
@@ -192,8 +212,26 @@ export const held = (
       // The Hunter's pistol is drawn worn: the shader scuffs it (pistol.ts).
       w: bronze && 3,
     });
+    if (flakked) {
+      // Made about the hinge in the hand's space; turned about the gun's right by the opening.
+      const [r0, u0, f0] = axes(ID, 4);
+      const hinge = [0, 1, 2].map(
+        i => r0[i] * FLAK_HINGE[0] + u0[i] * FLAK_HINGE[1] - f0[i] * FLAK_HINGE[2],
+      ) as Vec3;
+      list.push({
+        m: mesh(`gun 4 ${lod} barrels`, o =>
+          place(o, flakBarrels(lod), ORIGIN, axes(ID, 4), [0, 0, 0], 1),
+        ),
+        q: angle ? mul(q, axis(r0, -angle)) : q,
+        t: add(at, turn(q, hinge.map(v => v * k) as Vec3)),
+        k,
+      });
+    }
   } else {
     place(out, model, at, ax, [0, 0, 0], k);
+    if (flakked) {
+      place(out, flakBarrels(lod), ...barrelFrame(at, ax, angle, k), [0, 0, 0], k);
+    }
   }
   if (rail && light > 0.98 && swap < 0 && !hot) {
     place(out, arc(t), at, ax, [0, 0, 0], k);
@@ -209,8 +247,9 @@ export const held = (
   if (!w && swap >= 0 && swapped(swap, 0)[0] > 0) {
     place(out, WELL_HOLE, ...loadFrame(at, ax, 0, -1, k), [0, 0, 0], k);
   }
-  // The button that switches it on; the rail gun is switched on by its capsule (tune()).
-  if (!rail) {
+  // The button that switches it on; the rail gun is switched on by its capsule (tune()), and the
+  // flak shotgun has none.
+  if (!rail && !flakked) {
     const knob: number[] = [];
     button(knob, w, press, light, w == 3 || bronze ? [1, 0.25, 0.15] : [0.25, 0.9, 1]);
     place(out, knob, at, ax, [0, 0, 0], k);
@@ -234,7 +273,8 @@ export const tip = (
   bronze = false,
 ): Vec3 => {
   const w = kindOf(kind);
-  const m = bronze && !w ? HUNTER_MUZZLE : [MUZZLE, MUZZLE, RAIL_MUZZLE, RIFLE_MUZZLE][w];
+  const m =
+    bronze && !w ? HUNTER_MUZZLE : [MUZZLE, MUZZLE, RAIL_MUZZLE, RIFLE_MUZZLE, FLAK_MUZZLE][w];
   return [0, 1, 2].map(i => at[i] + u[i] * m[1] - f[i] * m[2]) as Vec3;
 };
 
@@ -264,10 +304,7 @@ export const pointed = (at: Vec3, to: Vec3, side: Vec3, up: Vec3, sag = SAG): Ve
 };
 
 /** The middle of the butt plate of the rail gun and of the laser rifle, in model space: what the shoulder takes. */
-export const BUTTS: Vec3[] = [
-  [0, axisY(-0.392) - 0.045, 0.392],
-  [0, 0.036, 0.336],
-];
+export const BUTTS: Vec3[] = [[0, axisY(-0.392) - 0.045, 0.392], [0, 0.036, 0.336], FLAK_BUTT];
 
 /**
  * A long gun (`kind` 2 the rail gun, 3 the rifle) shouldered: its grip and its axes [right, up,
@@ -280,12 +317,12 @@ export const shouldered = (
   side: Vec3,
   up: Vec3,
   kind: number,
+  b: Vec3 = BUTTS[kind - 2],
 ): [Vec3, Vec3[]] => {
-  const b = BUTTS[kind - 2];
   let at = butt;
   let ax: Vec3[] = [];
   for (let k = 0; k < 2; k++) {
-    ax = pointed(at, to, side, up, kind == 3 ? 0 : SAG);
+    ax = pointed(at, to, side, up, kind >= 3 ? 0 : SAG);
     at = butt.map((v, i) => v - ax[1][i] * b[1] + ax[2][i] * b[2]) as Vec3;
   }
   return [at, ax];
@@ -307,7 +344,7 @@ export const focus = (p: PlayerState, world: World): [Vec3, boolean] => {
 export const aimed = (p: PlayerState, to: Vec3): [Vec3, Vec3[]] => {
   const [r, u, f] = basis(p.yaw, p.pitch);
   const eye: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
-  const [x, y, z] = p.railed || p.rifled ? [0.12, 0.2, 0.28] : [0.2, 0.17, 0.42];
+  const [x, y, z] = p.railed || p.rifled || p.flaked ? [0.12, 0.2, 0.28] : [0.2, 0.17, 0.42];
   const grip = [0, 1, 2].map(i => eye[i] + r[i] * x - u[i] * y + f[i] * z) as Vec3;
   return [grip, pointed(grip, to, r, u)];
 };

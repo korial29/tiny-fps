@@ -2,10 +2,7 @@ import {
   ARMOR_MAX,
   CHARGE_MAX,
   CHARGE_TAP,
-  HARPOON,
   MAX_PITCH,
-  NADE,
-  NADE_R,
   RECOIL,
   TICK_HZ,
   BLOW,
@@ -15,7 +12,7 @@ import { blowOf, blowing } from '../gait';
 import { powerOf, sabering } from '../../shared/gun';
 import { eyeHeight } from '../../shared/physics';
 import { lobbed } from '../../shared/plasma';
-import { ARROW, ARROW_FULL, SPIKE, ninjaKind } from '../../shared/ninja/constants';
+import { ARROW, ARROW_FULL } from '../../shared/ninja/constants';
 import { CUT, KEY, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
@@ -42,8 +39,9 @@ import { SOUND } from '../sfx';
 import { BUZZ, HEAVY_CUE, FIST_CUE, THUD } from './constants';
 import { createCues, filled, heat } from './cues';
 import { muzzleOf, fired, swung, struck, voiceOf, life, dreadful } from './events';
+import { FLAK_SHAKE, blast, bucked, kickOf, landed } from './flak';
+import { burstAll } from './bursts';
 import type { Combat, Blade } from './types';
-import { surface } from '../melt';
 import { SURVIVAL_DOWN } from '../../shared/survival';
 import { isNeutral } from '../survival/look';
 
@@ -68,9 +66,10 @@ export const createCombat = (
     | 'charging'
     | 'lightning'
     | 'tesla'
-  >,
+  > &
+    Partial<Pick<Tracer, 'ricochet' | 'streak'>>,
   ctl: { pitch: number },
-  balls: Pick<Balls, 'fire' | 'frame'>,
+  balls: Pick<Balls, 'fire' | 'frame'> & Partial<Pick<Balls, 'flak' | 'bounced'>>,
   /** The muzzle of a runner's long gun as last drawn, from his feet (Renderer.muzzle()). */
   drawn?: (id: number) => Vec3 | undefined,
   /** The pitch of a player's voice (voiceOf()). */
@@ -84,8 +83,11 @@ export const createCombat = (
   /** Whether a player is a ninja: his own weapons throw steel and wood, not plasma (the user, 2026-11-30). */
   ninja: (id: number) => boolean = () => false,
 ): Combat => {
-  /** The own player after each live step that fired, since the last frame. */
+  /** The own player after each live step that fired, since the last frame, and how many balls it threw. */
   let pending: PlayerState[] = [];
+  let thrown: number[] = [];
+  /** When a flak shard's ping was last heard (ms), and how many. */
+  const pinged = { ping: -Infinity, n: 0 };
   let before: PlayerState | undefined;
   /** When the own runner fell, by performance.now(); 0 while he is up. */
   let fellAt = 0;
@@ -138,7 +140,7 @@ export const createCombat = (
   /** The muzzle of a runner's gun (his rail gun's in hand), as he fires at what he looks at. */
   const gun = (p: PlayerState): Vec3 => {
     // A long gun is shouldered, which only the drawn runner knows (soldier.ts).
-    const d = p.railed || p.rifled ? drawn?.(p.id) : undefined;
+    const d = p.railed || p.rifled || p.flaked ? drawn?.(p.id) : undefined;
     return d
       ? [p.x + d[0], p.y + d[1], p.z + d[2]]
       : tip(...aimed(p, focus(p, world)[0]), kindOf(p), hunter(p.id) && !!p.sided);
@@ -163,8 +165,14 @@ export const createCombat = (
       const n = fired(a, b);
       if (n && b) {
         pending.push({ ...b });
+        thrown.push(n);
       }
-      for (let i = 0; i < n; i++) {
+      // The flak shotgun's shot throws its balls at once: one kick.
+      if (n && b?.flaked) {
+        ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + kickOf(bucked(n)));
+        fx.fire(FLAK_SHAKE[+bucked(n)], true);
+      }
+      for (let i = 0; i < (b?.flaked ? 0 : n); i++) {
         // A charged shot kicks the look up to 3.4 times as far; the laser rifle's, 20 a second, a third as far.
         // A grenade bucks the rifle in the left hand as hard as a half charge.
         const nade = !!b && lobbed(b);
@@ -285,12 +293,21 @@ export const createCombat = (
         } else if (
           was &&
           ((was.ammo >= 0 && me.ammo > was.ammo) ||
-            ((was.rifle ?? -1) >= 0 && (me.rifle ?? -1) > (was.rifle ?? -1)))
+            ((was.rifle ?? -1) >= 0 && (me.rifle ?? -1) > (was.rifle ?? -1)) ||
+            ((was.flak ?? -1) >= 0 && (me.flak ?? -1) > (was.flak ?? -1)))
         ) {
           audio.play(SOUND.AMMO);
+        } else if (was && (was.flak ?? -1) < 0 && (me.flak ?? -1) >= 0) {
+          // The flak shotgun taken at its rack.
+          audio.play(SOUND.GUN);
         }
         const trigger = !!(keys & KEY.FIRE);
-        if (trigger && !held && (me.railed ? me.rail : me.ammo) == 0 && !me.down) {
+        if (
+          trigger &&
+          !held &&
+          (me.flaked ? me.flak : me.railed ? me.rail : me.ammo) == 0 &&
+          !me.down
+        ) {
           audio.play(SOUND.DRY);
         }
         held = trigger;
@@ -347,17 +364,19 @@ export const createCombat = (
           !!me.wield,
           rail < 0 ? -1 : own ? 0 : counted ? rail : charge(rail),
           !!me.railed,
-          me.rifled
-            ? own
-              ? +!me.clip
-              : (me.clip ?? 0)
-            : me.railed
-              ? own || counted
-                ? (me.cap ?? 0)
-                : charge(me.cap ?? 0)
-              : side
-                ? (me.sideMag ?? 0)
-                : (me.mag ?? 0),
+          me.flaked
+            ? (me.shells ?? 0)
+            : me.rifled
+              ? own
+                ? +!me.clip
+                : (me.clip ?? 0)
+              : me.railed
+                ? own || counted
+                  ? (me.cap ?? 0)
+                  : charge(me.cap ?? 0)
+                : side
+                  ? (me.sideMag ?? 0)
+                  : (me.mag ?? 0),
           !!me.reload,
           me.rifle ?? -1,
           !!me.rifled,
@@ -366,6 +385,8 @@ export const createCombat = (
           !!me.fists,
           side,
           side ? me.ammo : (me.side ?? -1),
+          me.flak ?? -1,
+          !!me.flaked,
         );
         cuts.forEach(c => swish(c, undefined, hunter(me.id) && c < FIST_CUE));
         // Survival holds the count at DOWN_TICKS until SURVIVAL_DOWN is nearly over (room/waves.ts):
@@ -391,10 +412,17 @@ export const createCombat = (
         const [, u, f] = basis(v.yaw, v.drawn);
         from = muzzleOf(v);
         tracer.mount(from);
-        for (const p of pending) {
+        for (const [k, p] of pending.entries()) {
           // A double damage running: its sound over the shot's.
           if (p.fury) {
             audio.play(SOUND.FURY, undefined, -1.5);
+          }
+          if (p.flaked) {
+            // One barrel's shards or both barrels' pellets, from the barrels that fired.
+            const buck = bucked(thrown[k]);
+            balls.flak?.(p, now, buck);
+            blast(tracer, audio, from, basis(v.yaw, v.drawn)[0], buck, p.shells ?? 0, true);
+            continue;
           }
           // The Hunter's disc, in the laser rifle's slot (the user, 2026-11-23).
           const discShot = hunter(p.id) && !!p.rifled;
@@ -444,6 +472,7 @@ export const createCombat = (
         hot.push({ p: from, k: filled(me.charge) });
       }
       pending = [];
+      thrown = [];
       cuts = [];
       // The rail guns' bolts: the own from its muzzle, the others' from theirs.
       const zaps: { a: Vec3; b: Vec3 }[] = [];
@@ -459,7 +488,11 @@ export const createCombat = (
         if (was !== undefined && p.shots != was && p.fury) {
           audio.play(SOUND.FURY, at, -1.5);
         }
-        if (was !== undefined && p.shots != was && ninja(p.id) && !p.wield) {
+        if (was !== undefined && p.shots != was && p.flaked) {
+          // His flak shotgun's shot: its balls come with the snapshots.
+          const buck = bucked((p.shots - was) & 255);
+          blast(tracer, audio, gun(p), basis(p.yaw, p.pitch)[0], buck, p.shells ?? 0, false, at);
+        } else if (was !== undefined && p.shots != was && ninja(p.id) && !p.wield) {
           throwCue(p, at);
         } else if (was !== undefined && p.shots != was && lobbed(p)) {
           thump(p, gun(p), now, at);
@@ -533,6 +566,8 @@ export const createCombat = (
           reload: p.reload,
           rifled: p.rifled,
           clip: p.clip,
+          flaked: p.flaked,
+          flak: p.flak,
           hits: p.hits,
         });
         // A runner drained by the rail gun's bolt, or shocked by the katana, crackles.
@@ -566,7 +601,7 @@ export const createCombat = (
           dashed.delete(id);
         }
       }
-      const { orbs, bursts } = balls.frame(
+      const { orbs, bursts: flown } = balls.frame(
         now,
         id => {
           const p = id == me?.id ? me : others.find(q => q.id == id);
@@ -589,43 +624,13 @@ export const createCombat = (
         ninja,
       );
       tracer.orbs(orbs);
+      // The flak shotgun's shards and pellets bouncing and bursting: sparks and pings.
+      const bursts = landed(tracer, audio, balls.bounced?.() ?? [], flown, now, pinged);
       // The shoulder cannon's balls that struck: a thunderclap's shock where each did.
       for (const at of tracer.landed()) {
         audio.play(SOUND.HUNTER_SHOCK, at, 1.5, rate());
       }
-      // The laser rifle's (power 0) burst red, with a deeper, louder thud.
-      for (const [at, k, wide = 1, d, gold, smoke] of bursts) {
-        if (k === NADE && smoke) {
-          // A ninja's smoke bomb: no fire, a cloud.
-          tracer.smoke(at);
-          audio.play(SOUND.NINJA_SMOKE, at, 1.5, rate());
-          continue;
-        }
-        if (ninjaKind(k)) {
-          // Steel biting where it struck: a spark, a dry tock.
-          tracer.impact(at);
-          audio.play(SOUND.NINJA_HIT, at, k === SPIKE ? -4 : -1, rate());
-          continue;
-        }
-        if (k === NADE) {
-          // A grenade: a fireball, a deep blast, and the view shaken within three radii of it; a
-          // missile's `wide` times as big.
-          tracer.blast(at, wide);
-          audio.play(SOUND.BLAST, at, 4.1, 0.45);
-          audio.play(SOUND.TACKLE, at, 2.9, 0.4);
-          audio.play(SOUND.SPLASH, at, 1.6, 0.35);
-          const d = me ? Math.hypot(at[0] - me.x, at[1] - me.y - 1, at[2] - me.z) : Infinity;
-          fx.quake(Math.max(0, 1 - d / (3 * NADE_R * wide)));
-          continue;
-        }
-        if (k === HARPOON) {
-          tracer.impact(at);
-          audio.play(SOUND.HARPOON_HIT, at, 0.5, rate());
-          continue;
-        }
-        tracer.burst(at, !k, false, d && surface(world, at, d), gold);
-        audio.play(SOUND.SPLASH, at, k ? 0 : 2.3, k ? 1 : 0.6);
-      }
+      burstAll(world, audio, tracer, fx, me, bursts, rate);
     },
   };
 };

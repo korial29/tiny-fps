@@ -19,6 +19,15 @@ export const IMPACT_FLASH = 0.05;
 export const DUST_PUFFS = 9;
 export const DUST = [0.5, 0.46, 0.4];
 export const STEEL_SPARKS = 16;
+/** A flak shard's glow and its white-hot core (radius in metres, colour), drawn small; a pellet's streak is a quarter as wide. */
+export const FLAK_GLOW: [number, number[]][] = [
+  [0.05, [1.5, 0.45, 0.08]],
+  [0.018, [3.4, 2.6, 1.5]],
+];
+/** Seconds a pellet's streak stays after it burst, fading (the user, 2026-12-01: the double blast's cone seen). */
+export const STREAK = 0.18;
+/** A flak shard's sparks off a brush it bounces on, and off one it bursts on (the user, 2026-12-01). */
+export const RICOCHET_SPARKS = [4, 2];
 /** Seconds a drop of blood flies, and its colour (the user, 2026-11-16: blood as the xenomorph eats). */
 export const GORE = 0.6;
 export const BLOOD = [0.55, 0.02, 0.015];

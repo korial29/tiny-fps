@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   BOLT,
   EYE,
+  FLAK_PELLETS,
+  FLAK_SHARDS,
+  FLAK_SPEED,
   GRAVITY,
   GUN_RANGE,
   INTERP_DELAY,
@@ -11,6 +14,7 @@ import {
   PLASMA_SPEED,
   TICK_HZ,
 } from '../shared/constants';
+import { ricochet, shards } from '../shared/flak';
 import { STILL } from '../shared/physics';
 import { fly, launch, lob, toss } from '../shared/plasma';
 import type { Ball, PlayerState } from '../shared/types';
@@ -390,5 +394,38 @@ describe('a ball on the own body', () => {
     const ball: Ball = { id: 1, by: 1, x: 0, y: 1, z: -10, dx: 0, dy: 0, dz: -1, burst: false };
     expect(onBody(ball, at)).toBe(false);
     expect(onBody({ ...ball, burst: true }, at)).toBe(true);
+  });
+});
+
+describe('the own flak shotgun (the user, 2026-12-01)', () => {
+  const p = () => me({ flaked: true, shots: 8, power: 1, shells: 1, flak: 23 });
+
+  it('flies one barrel of shards as the host does, off the wall they bounce on, with a spark at each bounce', () => {
+    const balls = createBalls(WORLD);
+    balls.flak(p(), 0, false);
+    // Each shard the host's: the same path, tick by tick, off the wall at z = -20.
+    const host = shards(p());
+    expect(balls.frame(0, muzzle).orbs).toHaveLength(FLAK_SHARDS);
+    const bursts: Vec3[] = [];
+    let bounces = 0;
+    for (let t = 16; t < 2000; t += 16) {
+      bursts.push(...balls.frame(t, muzzle).bursts.map(b => b[0]));
+      bounces += balls.bounced().length;
+    }
+    for (const b of host) {
+      while (!b.burst) {
+        ricochet(WORLD, b, FLAK_SPEED / TICK_HZ, []);
+      }
+    }
+    expect(bounces).toBeGreaterThanOrEqual(FLAK_SHARDS);
+    expect(bursts).toHaveLength(FLAK_SHARDS);
+    host.forEach((b, i) => expect(near(bursts[i], [b.x, b.y, b.z], 1e-5)).toBe(true));
+  });
+
+  it('flies both barrels of pellets straight to the wall', () => {
+    const balls = createBalls(WORLD);
+    balls.flak({ ...p(), shells: 0, power: 2, shots: 14 }, 0, true);
+    expect(balls.frame(0, muzzle).orbs).toHaveLength(2 * FLAK_PELLETS);
+    expect(balls.frame(5000, muzzle).bursts).toEqual([]);
   });
 });

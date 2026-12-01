@@ -123,8 +123,8 @@ describe('the gun on the HUD', () => {
     const lit = () =>
       [...slots().children].filter(k => k.classList.contains('a')).map(k => k.textContent);
 
-    it('has a gun glyph, a katana glyph and the Hunter’s, in the same place', () => {
-      expect(glyphs()).toHaveLength(3);
+    it('has a gun glyph, a katana glyph, the Hunter’s and the flak shotgun’s, in the same place', () => {
+      expect(glyphs()).toHaveLength(4);
       expect(ammo().querySelector('data')).not.toBeNull();
     });
 
@@ -259,6 +259,40 @@ describe('the gun on the HUD', () => {
       expect(HUD_CSS).toMatch(/dl\.r svg\{fill:#c9f\}/);
     });
 
+    it('shows the flak shotgun’s two barrels as shells, the ones carried under them, and its slot 6 (the user, 2026-12-01)', () => {
+      // hp, ammo, blade, wield, rail, railed, loaded (its barrels), swapping, rifle, rifled, nades,
+      // armor, fists, sided, other, flak, flaked.
+      hud.vitals(
+        5,
+        30,
+        false,
+        false,
+        -1,
+        false,
+        1,
+        false,
+        -1,
+        false,
+        0,
+        0,
+        false,
+        false,
+        -1,
+        20,
+        true,
+      );
+      expect([ammo().hidden, ammo().classList.contains('s')]).toEqual([false, true]);
+      expect(count().textContent).toBe('●○');
+      expect(screen.querySelector('dl span')!.textContent).toBe('19\nshells');
+      expect(shown()).toEqual(['1 fists', '3 gun', '6 flak']);
+      expect(lit()).toEqual(['6 flak']);
+      // Out of hand it is still in its slot; without it, its slot is gone.
+      hud.vitals(5, 30, false, false, -1, false, 5, false, -1, false, 0, 0, false, false, -1, 20);
+      expect([ammo().classList.contains('s'), lit()]).toEqual([false, ['3 gun']]);
+      hud.vitals(5, 30, false, false, -1, false, 5, false, -1, false, 0, 0, false, false, -1, -1);
+      expect(shown()).toEqual(['1 fists', '3 gun']);
+    });
+
     it('keeps the slots out of the counter, above it and not below, where the Leave button is', () => {
       expect(HUD_CSS).toMatch(/dl small\{position:absolute;bottom:100%/);
       expect(HUD_CSS).not.toMatch(/dl small\{[^}]*top:100%/);
@@ -267,9 +301,9 @@ describe('the gun on the HUD', () => {
     it('says on the title screen how to pick and how to cut', () => {
       hud.title('Click to play', 'Rooftops');
       const rows = [...screen.querySelectorAll('tr')].map(r => r.textContent);
-      expect(rows).toContain('1 2 3 4 5fists, katana, gun, laser rifle, rail gun');
+      expect(rows).toContain('1 2 3 4 5 6fists, katana, gun, laser rifle, rail gun, flak shotgun');
       expect(rows).toContain(
-        'Numpad 1 Numpad 2 Numpad 3 Numpad 4 Numpad 5fists, katana, gun, laser rifle, rail gun',
+        'Numpad 1 Numpad 2 Numpad 3 Numpad 4 Numpad 5 Numpad 6fists, katana, gun, laser rifle, rail gun, flak shotgun',
       );
       expect(rows).toContain('Wheelnext weapon');
       expect(rows).toContain('W + Left clickthrust');

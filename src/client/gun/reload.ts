@@ -1,5 +1,11 @@
 // The animation of the hands on the gun: reload, swap, button presses, the grip and the fingers.
-import { GUN_RELOAD, RAIL_MAX, RAIL_RELOAD, RIFLE_RELOAD } from '../../shared/constants';
+import {
+  FLAK_RELOAD,
+  GUN_RELOAD,
+  RAIL_MAX,
+  RAIL_RELOAD,
+  RIFLE_RELOAD,
+} from '../../shared/constants';
 import type { PlayerState } from '../../shared/types';
 import { glow as lit } from '../flag';
 import { add, aim, dress, place, smooth, sub, unit } from '../mesh';
@@ -10,6 +16,7 @@ import type { Out } from '../verts';
 import { holdOf, kindOf, tiltOf } from './kinds';
 import { clamp, tube } from './loft';
 import type { Station } from './loft';
+import { flakFore, opening, shellFrame } from './flak/hold';
 import { arcing } from './paint';
 import { FOREGRIP, RAIL_MUZZLE, SLOTS, SPREAD } from './railgun';
 import { RIFLE_GRIP, RIFLE_RISE } from './rifle';
@@ -29,8 +36,8 @@ export const ease = (t: number) => {
 export const span = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
 
 /** How far through the swap of the gun in hand `p` is, 0 to 1; -1 when it is not swapping. */
-export const swapOf = (p: Pick<PlayerState, 'reload' | 'railed' | 'rifled'>): number =>
-  p.reload ? 1 - p.reload / [GUN_RELOAD, 0, RAIL_RELOAD, RIFLE_RELOAD][kindOf(p)] : -1;
+export const swapOf = (p: Pick<PlayerState, 'reload' | 'railed' | 'rifled' | 'flaked'>): number =>
+  p.reload ? 1 - p.reload / [GUN_RELOAD, 0, RAIL_RELOAD, RIFLE_RELOAD, FLAK_RELOAD][kindOf(p)] : -1;
 
 /**
  * The glow of a weapon `t` seconds after it came to hand: dark as it rises, then flickering up to
@@ -52,22 +59,28 @@ export const PRESS = 0.45;
 export const pressAt = (kind: number) => (kind == 2 ? PRESS / 1.4 : PRESS);
 /**
  * The selected weapon slot, or -1 when bare-handed or down: 0 the gun, which is also the Hunter's
- * pistol (`sided`) beside his harpoon.
+ * pistol (`sided`) beside his harpoon, 1 the katana, 2 the rail gun, 3 the rifle, 4 the flak
+ * shotgun (its kindOf()).
  */
 export const handOf = (
-  p: Pick<PlayerState, 'down' | 'fists' | 'wield' | 'rifled' | 'railed' | 'ammo' | 'sided'>,
+  p: Pick<
+    PlayerState,
+    'down' | 'fists' | 'wield' | 'rifled' | 'railed' | 'ammo' | 'sided' | 'flaked'
+  >,
 ): number =>
   p.down || p.fists
     ? -1
     : p.wield
       ? 1
-      : p.rifled
-        ? 3
-        : p.railed
-          ? 2
-          : p.sided || p.ammo >= 0
-            ? 0
-            : -1;
+      : p.flaked
+        ? 4
+        : p.rifled
+          ? 3
+          : p.railed
+            ? 2
+            : p.sided || p.ammo >= 0
+              ? 0
+              : -1;
 
 /**
  * A tracker of the weapons each player has had in hand since taking them: true when the weapon in
@@ -79,12 +92,23 @@ export const firsts = () => {
   return (
     p: Pick<
       PlayerState,
-      'id' | 'ammo' | 'fists' | 'blade' | 'rail' | 'rifle' | 'down' | 'wield' | 'rifled' | 'railed'
+      | 'id'
+      | 'ammo'
+      | 'fists'
+      | 'blade'
+      | 'rail'
+      | 'rifle'
+      | 'down'
+      | 'wield'
+      | 'rifled'
+      | 'railed'
+      | 'flak'
+      | 'flaked'
     >,
   ) => {
     const h = had.get(p.id) ?? new Set<number>();
     had.set(p.id, h);
-    [p.ammo >= 0, p.blade, (p.rail ?? -1) >= 0, (p.rifle ?? -1) >= 0].forEach(
+    [p.ammo >= 0, p.blade, (p.rail ?? -1) >= 0, (p.rifle ?? -1) >= 0, (p.flak ?? -1) >= 0].forEach(
       (o, k) => o || h.delete(k),
     );
     const k = handOf(p);
@@ -110,6 +134,9 @@ export const BUTTONS: [Vec3, Vec3, number][] = [
   [[-0.0036, 0.013, -0.02], unit([-0.3, 0.95, 0]), 0.003],
   [[-0.0313, 0.08, -0.01], unit([-0.98, -0.2, 0]), 0.002],
   [[-0.0271, 0.08, -0.02], unit([-0.89, 0.45, 0]), 0.002],
+  // The flak shotgun has no button: its top lever's thumb pad (flak/fixed.ts), which the right
+  // thumb throws to break it open.
+  [[0.023, 0.0588, -0.04], unit([0.3, 0.95, 0]), 0.002],
 ];
 /** The right thumb's middle joint in a weapon's model space, the hand round its grip. */
 const KNUCKLE: Vec3 = [-0.0148, 0.0463, -0.0198];
@@ -176,6 +203,10 @@ export const swapped = (s: number, kind: boolean | number): number[] => {
   if (s < 0) {
     return [0, 0, 0];
   }
+  if (kindOf(kind) == 4) {
+    // The flak shotgun's shells (flak/hold.ts: shellsOut()), drawn by shellFrame().
+    return [0, 0, 0];
+  }
   if (kindOf(kind) != 2) {
     // Slid 10 cm out down the grip and let go at RELEASE (drops.ts has it then); the new one, from
     // the hand, up into it from 5 cm by 0.54, 12 mm short of home, held there, then slapped home by
@@ -237,6 +268,10 @@ export const loadFrame = (
 ): [Vec3, Vec3[]] => {
   const [r, u, f] = ax;
   const w = kindOf(kind);
+  if (w == 4) {
+    // The flak shotgun's two shells at its breech, tipped open with its barrels.
+    return shellFrame(at, ax, s, k);
+  }
   const rail = w == 2;
   const [c, sn] = rail ? [0, 1] : w == 3 ? UP_WELL : UP_GRIP;
   const [fo, up, xo = 0, back = 0, side = 0] = rail ? SLOTS[i] : w == 3 ? WELL : SEAT;
@@ -290,7 +325,14 @@ export const fore = (
   at: Vec3,
   [r, u, f]: Vec3[],
   kind: boolean | number = 2,
+  swap = -1,
 ): [Vec3, Vec3, Vec3?] => {
+  if (kindOf(kind) == 4) {
+    // The flak shotgun's fore-end, carried as the rifle's handguard, tipping down with the barrels
+    // as they break open (`swap` of a reload).
+    const [p, d] = flakFore(at, [r, u, f], opening(swap));
+    return [p, d, r];
+  }
   const rifle = kindOf(kind) == 3;
   const g = rifle ? RIFLE_GRIP : FOREGRIP;
   const p = [0, 1, 2].map(i => at[i] + r[i] * g[0] + u[i] * g[1] - f[i] * g[2]) as Vec3;
@@ -302,8 +344,8 @@ export const fore = (
 };
 
 /** fore() for the hand at `pos` turned by `q`, which holds the grip. */
-export const foregrip = (pos: Vec3, q: Quat, kind: boolean | number = 2) =>
-  fore(grip(pos, q, kind), axes(q, kind), kind);
+export const foregrip = (pos: Vec3, q: Quat, kind: boolean | number = 2, swap = -1) =>
+  fore(grip(pos, q, kind), axes(q, kind), kind, swap);
 
 /** The rail gun's lightning left as the counters show it: 99 when full (of `max`, a load by default), 0 when spent. */
 export const charge = (rail: number, max = RAIL_MAX): number =>

@@ -354,7 +354,7 @@ vec3 K1(vec3 d,float px);
 vec3 K0(vec3 d,float px){
 vec3 s=K1(d,px);
 #ifdef SERAPH
-s=kn(s)+dn();
+s+=dn();
 #endif
 #ifdef MOON
 if(Ob.x>0.){vec4 m=texture(Og,gl_FragCoord.xy*.5/vec2(textureSize(Og,0)));s=s*(1.-Ob.z*m.a)+Ob.z*m.rgb;}

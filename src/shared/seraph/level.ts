@@ -100,12 +100,12 @@ export const SERAPH: WorldDef = {
     ([x, y, z]): [number, number, number, number, number] => [x, y, z, EMBERS[0][2], 2.2],
   ),
   // Gold from straight overhead, a little toward the head, dim enough that a white feather keeps
-  // its shading; Heaven's pale gold at the zenith over the horizon's amber (the bruise above it and
-  // the pit below are the shader's, seraph-sky/glsl.ts), and a smoke-red haze.
+  // its shading; the dusk gold round the Gate over the horizon's amber (the Gate, the bruise away
+  // from it and the Maw below are the shader's, seraph-sky/glsl.ts), and a smoke-red haze.
   sun: { dir: [0.24, 0.94, 0.24], color: [1.25, 1.08, 0.74] },
   sky: [
-    [0.95, 0.78, 0.52],
-    [0.82, 0.43, 0.16],
+    [0.82, 0.6, 0.32],
+    [0.6, 0.29, 0.12],
   ],
   fog: [0.3, 0.07, 0.05, 0.002],
   scenery: 'seraph',

@@ -10,12 +10,12 @@ import { room } from '../verts';
 import type { Out } from '../verts';
 
 /** Embers and feathers in the air's box, and embers over each fire. */
-export const EMBERS = 150;
+export const EMBERS = 200;
 export const FEATHERS = 40;
 export const SPARKS = 18;
 /** Half the side of the box of air the motes wrap in, metres, and the distances from the eye a mote fades between: gone before it wraps. */
-export const HALF = 14;
-export const FADE = [8, 13.5];
+export const HALF = 11;
+export const FADE = [5.5, 10.5];
 /** The distances a fire's sparks fade between. */
 export const FIRE_FADE = [45, 70];
 /**
@@ -25,23 +25,36 @@ export const FIRE_FADE = [45, 70];
  */
 export const PIXEL = 0.0026;
 /** What an ember's opacity is multiplied by. */
-export const GLOW = 1.8;
-/** Vertices a mote takes: an octahedron, whose smooth normals make it a soft disc to the smoke's shader. */
-export const MOTE_VERTS = 24;
+export const GLOW = 1.4;
+/** An ember's grey: over 1, so it stays brighter than white for the bloom. */
+export const HEAT = 1.3;
+/** Vertices a mote takes: an icosahedron, whose smooth normals make it a soft round dot to the smoke's shader. */
+export const MOTE_VERTS = 60;
 
-/** The octahedron's corners, three numbers each, eight outward triangles. */
+/** The icosahedron's corners on the unit sphere, three numbers each, twenty outward triangles. */
 const DIRS = new Float32Array(MOTE_VERTS * 3);
 {
-  let n = 0;
-  for (let o = 0; o < 8; o++) {
-    const [sx, sy, sz] = [o & 1 ? -1 : 1, o & 2 ? -1 : 1, o & 4 ? -1 : 1];
-    const tri = sx * sy * sz > 0 ? [0, 1, 2] : [0, 2, 1];
-    for (const axis of tri) {
-      DIRS[n++] = axis == 0 ? sx : 0;
-      DIRS[n++] = axis == 1 ? sy : 0;
-      DIRS[n++] = axis == 2 ? sz : 0;
-    }
-  }
+  const g = (1 + Math.sqrt(5)) / 2;
+  const k = 1 / Math.hypot(1, g);
+  const P = [
+    [-1, g, 0],
+    [1, g, 0],
+    [-1, -g, 0],
+    [1, -g, 0],
+    [0, -1, g],
+    [0, 1, g],
+    [0, -1, -g],
+    [0, 1, -g],
+    [g, 0, -1],
+    [g, 0, 1],
+    [-g, 0, -1],
+    [-g, 0, 1],
+  ];
+  const F = [
+    0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1,
+    8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1,
+  ];
+  F.forEach((v, i) => DIRS.set([P[v][0] * k, P[v][1] * k, P[v][2] * k], i * 3));
 }
 
 const smooth = (a: number, b: number, x: number) => {
@@ -85,12 +98,12 @@ export const createMotes = (def: Pick<WorldDef, 'fires'>): Motes => {
         feather ? -(0.45 + 0.5 * rnd()) : 0.5 + 1.1 * rnd(),
         rnd() * 6.283,
         feather ? 0.5 + 0.7 * rnd() : 0.15 + 0.5 * rnd(),
-        feather ? 0.1 + 0.08 * rnd() : 0.03 + 0.035 * rnd(),
+        feather ? 0.14 + 0.1 * rnd() : 0.03 + 0.035 * rnd(),
       ],
       i * 7,
     );
   }
-  // One mote into `a` at `w`: its centre, the three half axes of its octahedron, its grey, its
+  // One mote into `a` at `w`: its centre, the three half axes of its ball, its grey, its
   // opacity and its blue. Returns the next place to write.
   const put = (
     a: { [i: number]: number },
@@ -114,6 +127,8 @@ export const createMotes = (def: Pick<WorldDef, 'fires'>): Motes => {
     alpha: number,
     blue: number,
   ) => {
+    // A flat mote's normals are its ellipsoid's: the corner's direction over the half axes.
+    const round = kr == ku && ku == kf;
     for (let k = 0; k < MOTE_VERTS * 3; k += 3) {
       const dx = DIRS[k];
       const dy = DIRS[k + 1];
@@ -121,9 +136,21 @@ export const createMotes = (def: Pick<WorldDef, 'fires'>): Motes => {
       a[w++] = x + rx * dx * kr + ux * dy * ku + fx * dz * kf;
       a[w++] = y + ry * dx * kr + uy * dy * ku + fy * dz * kf;
       a[w++] = z + rz * dx * kr + uz * dy * ku + fz * dz * kf;
-      a[w++] = rx * dx + ux * dy + fx * dz;
-      a[w++] = ry * dx + uy * dy + fy * dz;
-      a[w++] = rz * dx + uz * dy + fz * dz;
+      let nx = dx;
+      let ny = dy;
+      let nz = dz;
+      if (!round) {
+        nx /= kr;
+        ny /= ku;
+        nz /= kf;
+        const n = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+        nx *= n;
+        ny *= n;
+        nz *= n;
+      }
+      a[w++] = rx * nx + ux * ny + fx * nz;
+      a[w++] = ry * nx + uy * ny + fy * nz;
+      a[w++] = rz * nx + uz * ny + fz * nz;
       a[w++] = grey;
       a[w++] = alpha;
       a[w++] = -3;
@@ -182,7 +209,7 @@ export const createMotes = (def: Pick<WorldDef, 'fires'>): Motes => {
       if (i >= EMBERS && i < air) {
         // A feather: a flat lens, its quill turning slowly and its blade rocking as it falls.
         const yaw = ph + now * (0.2 + 0.3 * sway);
-        const tilt = 1.1 * Math.sin(now * (0.9 + sway) + ph * 2.3);
+        const tilt = 1.1 * Math.sin(now * (0.4 + 0.5 * sway) + ph * 2.3);
         const c = Math.cos(yaw);
         const s = Math.sin(yaw);
         const ct = Math.cos(tilt);
@@ -222,7 +249,7 @@ export const createMotes = (def: Pick<WorldDef, 'fires'>): Motes => {
         if (alpha < 0.02) {
           continue;
         }
-        w = put(a, w, x, y, z, 1, 0, 0, 0, 1, 0, 0, 0, 1, r, r, r, 1, alpha, 0);
+        w = put(a, w, x, y, z, 1, 0, 0, 0, 1, 0, 0, 0, 1, r, r, r, HEAT, alpha, 0);
       }
     }
     out.length = w;

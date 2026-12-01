@@ -10,6 +10,7 @@ import {
   FEATHERS,
   FIRE_FADE,
   GLOW,
+  HEAT,
   HALF,
   MOTE_VERTS,
   PIXEL,
@@ -61,7 +62,7 @@ describe("Seraphfall's motes", () => {
     expect(a.length).toBeGreaterThan(0);
   });
 
-  it('write into the frame what they write into an array, in whole soft octahedra of smoke', () => {
+  it('write into the frame what they write into an array, in whole soft balls of smoke', () => {
     const v = new Verts();
     v.push(1, 2, 3);
     createMotes(DEF)(v, [28, 0, 140], AHEAD, 3);
@@ -71,13 +72,13 @@ describe("Seraphfall's motes", () => {
     expect((plain.length - 3) % (MOTE_VERTS * STRIDE)).toBe(0);
   });
 
-  it('never pass their budget: every mote of the air and of every fire, 24 vertices each', () => {
+  it('never pass their budget: every mote of the air and of every fire, 60 vertices each', () => {
     for (const eye of [AWAY, [28, -4, 130], [40, 17.7, 184]] as Vec3[]) {
       for (let t = 0; t < 40; t += 3.7) {
         expect(drawn(eye, t).length).toBeLessThanOrEqual(EMBERS + FEATHERS + FIRES.length * SPARKS);
       }
     }
-    expect((EMBERS + FEATHERS + FIRES.length * SPARKS) * MOTE_VERTS).toBeLessThan(7000);
+    expect((EMBERS + FEATHERS + FIRES.length * SPARKS) * MOTE_VERTS).toBeLessThan(19000);
   });
 
   it('keep the air around the eye: every mote within its fade, ahead of the eye, gone before it wraps', () => {
@@ -112,7 +113,7 @@ describe("Seraphfall's motes", () => {
       expect(f.blue).toBe(f.grey);
     }
     for (const e of embers) {
-      expect(e.grey).toBe(1);
+      expect(e.grey).toBe(HEAT);
       expect(e.r).toBeLessThan(0.08);
     }
   });

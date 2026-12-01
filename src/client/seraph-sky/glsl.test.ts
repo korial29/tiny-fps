@@ -1,10 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { HIGHLINE } from '../../shared/map';
 import { MAPS } from '../../shared/maps';
+import { MID } from '../../shared/seraph/constants';
+import { FRAME } from '../../shared/seraph/frame';
 import { FOG_LAYER } from '../render/constants';
 import { daylight } from '../render/scene';
 import { FRAG, fragOf } from '../render/shader';
-import { ABYSS_LAYER, BRUISE, EMBER, PIT, SERAPH_HAZE, SERAPH_HEAD, SERAPH_SKY } from './glsl';
+import {
+  ABYSS_LAYER,
+  BEYOND,
+  BRUISE,
+  EMBER,
+  PIT,
+  SERAPH_HAZE,
+  SERAPH_HEAD,
+  SERAPH_SKY,
+} from './glsl';
+import { GATE, MAW } from './landmarks';
 
 const SERAPH = MAPS.seraphfall;
 /** `src` as a map without SERAPH compiles it: each of its blocks cut, up to its #else or #endif. */
@@ -41,9 +53,10 @@ describe("Seraphfall's sky, haze and light in the scene's shader", () => {
     expect(FRAG).toContain('*D*(1.+FY*exp(');
   });
 
-  it('paints Heaven pale and gold, the horizon amber under a bruise, the pit near black and red', () => {
+  it('paints a dusk gold round the Gate, the horizon amber under a bruise, the pit near black and red', () => {
     const [zenith, horizon] = SERAPH.sky;
-    expect(luma(zenith)).toBeGreaterThan(0.75);
+    expect(luma(zenith)).toBeGreaterThan(0.5);
+    expect(luma(zenith)).toBeLessThan(0.7);
     expect(zenith[0]).toBeGreaterThan(zenith[1]);
     expect(zenith[1]).toBeGreaterThan(zenith[2]);
     expect(luma(horizon)).toBeLessThan(luma(zenith));
@@ -51,7 +64,8 @@ describe("Seraphfall's sky, haze and light in the scene's shader", () => {
     // The bruise is violet: more blue than green; the pit and the embers are red.
     expect(BRUISE[2]).toBeGreaterThan(BRUISE[1]);
     expect(luma(BRUISE)).toBeLessThan(luma(horizon));
-    expect(luma(PIT)).toBeLessThan(0.05);
+    expect(luma(PIT)).toBeLessThan(0.01);
+    expect(BEYOND[2]).toBeGreaterThan(BEYOND[0] * 2);
     expect(PIT[0]).toBeGreaterThan(PIT[1] * 2);
     expect(EMBER[0]).toBeGreaterThan(EMBER[1] * 4);
   });
@@ -75,5 +89,20 @@ describe("Seraphfall's sky, haze and light in the scene's shader", () => {
       expect(kn(x)).toBeLessThan(1);
     }
     expect(kn(0.7 - 1e-9)).toBeCloseTo(kn(0.7), 6);
+  });
+
+  it('stands the Gate over the heart and the Maw under it, far past the body, where the shader draws them', () => {
+    for (const mark of [GATE, MAW]) {
+      expect([mark.at[0], mark.at[2]]).toEqual([FRAME.chest, MID]);
+      expect(mark.r).toBeGreaterThan(100);
+    }
+    const tops = SERAPH.brushes.filter(b => !b.ghost).map(b => b.max[1]);
+    expect(GATE.at[1]).toBeGreaterThan(Math.max(...tops) + 300);
+    expect(MAW.at[1]).toBeLessThan(SERAPH.floor - 200);
+    expect(FRAG).toContain(`GC=vec3(${GATE.at}),MC=vec3(${MAW.at})`);
+    expect(SERAPH_SKY).toContain(`/${GATE.r}.`);
+    expect(SERAPH_SKY).toContain(`/${MAW.r}.`);
+    // Left brighter than white for the bloom: the ring and the core are added after the shoulder.
+    expect(SERAPH_SKY).toContain('c=kn(c)+x;');
   });
 });

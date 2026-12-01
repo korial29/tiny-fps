@@ -1,5 +1,5 @@
 // The ninja's own weapons (the user, 2026-11-30): the shuriken, the yumi and its arrow, the
-// blowgun and its dart, the kunai and the smoke bomb. All of them are round: lathed profiles,
+// bo-shuriken, the kunai and the smoke bomb. All of them are round: lathed profiles,
 // capsules and rings, no box (the user: avoid squares and cubes). Each is built in its own frame,
 // model space as place() takes it (x right, y up, -z forward), its grip at the origin, once per
 // level of detail (0 far, 1 near, 2 in hand).
@@ -186,55 +186,81 @@ export const kunai = (lod: Lod): number[] =>
     return out;
   });
 
-/** The blowgun's length (m) and how far its grip is from the mouthpiece. */
-export const BLOWGUN = [0.95, 0.32];
+/** A bo-shuriken's length (m): its grip, where the fingers hold it, at the origin. */
+export const SPIKE_LONG = 0.18;
 
 /**
- * A fukiya, 95 cm of bamboo to the front with a node every 22 cm, its mouthpiece flared and
- * lacquered, a band of cord where the hand holds it.
+ * A bo-shuriken (the user, 2026-12-01, in place of a blowgun): an 18 cm spike of steel, round,
+ * thickest past its middle and drawn to a needle point forward, its back third bound in cord with
+ * a short red tuft.
  */
-export const blowgun = (lod: Lod): number[] =>
-  once(`blowgun ${lod}`, () => {
+export const spike = (lod: Lod): number[] =>
+  once(`spike ${lod}`, () => {
     const out: number[] = [];
-    const [len, back] = BLOWGUN;
-    const tube: [number, number][] = [
-      [0.0045, 0],
-      [0.014, 0],
-    ];
-    for (let n = 0.22; n < len - 0.05; n += 0.22) {
-      tube.push([0.014, n - 0.012], [0.0165, n], [0.014, n + 0.012]);
-    }
-    tube.push([0.0135, len], [0.006, len + 0.002], [0.0045, len]);
-    lathe(out, tube, lod, [0, 0, back - 0.04], BAMBOO);
-    // The mouthpiece: a lacquered flare behind the bamboo.
+    const back = 0.06;
     lathe(
       out,
       [
         [0, 0],
-        [0.018, 0.004],
-        [0.02, 0.018],
-        [0.015, 0.04],
-        [0.014, 0.05],
+        [0.0032, 0.003],
+        [0.0038, 0.06],
+        [0.0046, 0.115],
+        [0.0034, 0.15],
+        [0, SPIKE_LONG],
+      ],
+      lod,
+      [0, 0, back],
+      NINJA_STEEL,
+      SHINE,
+      basis(0, 0),
+      1,
+      0,
+    );
+    lathe(
+      out,
+      [
+        [0.0042, 0],
+        [0.0052, 0.004],
+        [0.0052, 0.046],
+        [0.0042, 0.05],
+      ],
+      lod,
+      [0, 0, back - 0.004],
+      CORD,
+      WEAVE,
+      basis(0, 0),
+      1,
+      0,
+    );
+    lathe(
+      out,
+      [
+        [0, -0.016],
+        [0.0055, -0.003],
+        [0.0025, 0.002],
       ],
       lod,
       [0, 0, back],
       LACQUER,
-      GLOSS,
+      -1,
+      basis(0, 0),
+      1,
+      0,
     );
-    // The cord at the grip.
-    lathe(
-      out,
-      [
-        [0.0142, 0],
-        [0.016, 0.005],
-        [0.016, 0.075],
-        [0.0142, 0.08],
-      ],
-      lod,
-      [0, 0, 0.04],
-      CORD,
-      WEAVE,
-    );
+    return out;
+  });
+
+/** How far apart (rad) the bo-shuriken of a volley fan out in the hand. */
+export const SPIKE_FAN = 0.2;
+
+/** `n` bo-shuriken fanned in the hand plane from their grips, the middle one forward. */
+export const spikes = (lod: Lod, n: number): number[] =>
+  once(`spikes ${lod} ${n}`, () => {
+    const out: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i - (n - 1) / 2) * SPIKE_FAN;
+      place(out, spike(lod), [0.006 * (i - (n - 1) / 2), 0.004 * i, 0], basis(a, 0), [0, 0, 0], 1);
+    }
     return out;
   });
 
@@ -324,26 +350,6 @@ export const arrow = (lod: Lod): number[] =>
       );
       layer(out, from, -1);
     }
-    return out;
-  });
-
-/** A blowgun's dart: a steel needle and a tuft of pale down at its back. */
-export const dart = (lod: Lod): number[] =>
-  once(`dart ${lod}`, () => {
-    const out: number[] = [];
-    rod(out, 0, [0, 0, 0], [0, 0, -0.09], [1, 0, 0], 0.0018, NINJA_STEEL, SHINE, [1, 1, 0.3]);
-    lathe(
-      out,
-      [
-        [0, -0.02],
-        [0.0065, 0],
-        [0.005, 0.014],
-        [0, 0.03],
-      ],
-      lod,
-      [0, 0, 0.02],
-      FEATHER,
-    );
     return out;
   });
 

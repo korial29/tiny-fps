@@ -49,8 +49,6 @@ import { KITS } from './kit';
 import type { Kit } from './kit';
 import {
   ARROW,
-  DART,
-  DART_RELOAD,
   KUNAI,
   KUNAI_RELOAD,
   NOCK_TICKS,
@@ -58,6 +56,10 @@ import {
   SHURIKEN_COOL,
   SHURIKEN_HAND,
   SHURIKEN_MAX,
+  SPIKE,
+  SPIKE_GAP,
+  SPIKE_RELOAD,
+  SPIKE_VOLLEY,
   SHURIKEN_RELOAD,
   SMOKES,
   ninjaKind,
@@ -240,7 +242,7 @@ const act = (
   // `rifle` 0 while carried). He takes no standard weapon. A weapon he has not found reads -1.
   // The ninja finds his own weapons on the same racks as the Hunter's (the user, 2026-11-30):
   // the katana rack his yumi (the gun's slot), the gun rack his shuriken (the pistol's), the rail
-  // gun rack his blowgun and the laser rifle rack his kunai and smoke bombs (ninja/constants.ts).
+  // gun rack his bo-shuriken and the laser rifle rack his kunai and smoke bombs (ninja/constants.ts).
   const ninja = !!kit.ninja;
   const own = kit.hunter || ninja;
   // A projectile kind of the ninja's is never left in another class's `power` (a change of class).
@@ -424,7 +426,7 @@ const act = (
     hand == 3
       ? (['clip', kit.clip, p.rifle!, ninja ? KUNAI_RELOAD : RIFLE_RELOAD] as const)
       : hand == 2
-        ? (['cap', kit.cap, p.rail!, ninja ? DART_RELOAD : RAIL_RELOAD] as const)
+        ? (['cap', kit.cap, p.rail!, ninja ? SPIKE_RELOAD : RAIL_RELOAD] as const)
         : ([
             'mag',
             hand == 4 ? sideMag : kit.mag,
@@ -474,7 +476,18 @@ const act = (
   // cooldown. A swap, a reload, busy hands, a charge or an empty battery end it.
   // The Hunter's harpoon has no burst: its special is the scope, the client's alone (input.ts).
   const pistol = (hand == 0 || hand == 4) && !harpoon && !busy && !p.reload && !p.charge && !!p.mag;
-  p.burst = pistol ? (p.burst ?? 0) : 0;
+  // The ninja's bo-shuriken keep the volley a click started in `burst` while they are in hand.
+  const spikes = ninja && hand == 2 && !busy && !p.reload && !!p.cap;
+  p.burst = pistol || spikes ? (p.burst ?? 0) : 0;
+  if (spikes && p.burst && !p.cool) {
+    p.burst--;
+    p.rail!--;
+    p.cap!--;
+    p.power = SPIKE;
+    p.shots = (p.shots + 1) & 255;
+    p.cool = SPIKE_GAP;
+    return STRIKE.SHOT;
+  }
   // The ninja's bow has none either: G throws a fan of shuriken (SHURIKEN_FAN) when they are in hand.
   if (pistol && !bow && !p.cool && (p.burst || i.keys & KEY.SPECIAL)) {
     p.burst = (p.burst || (kit.burst ?? BURST)) - 1;
@@ -566,12 +579,15 @@ const act = (
         return STRIKE.LASER;
       }
     } else if (p.railed && ninja) {
-      // The ninja's blowgun: a dart on the click, then the next loaded (DART_RELOAD).
-      if (p.cap && !p.reload) {
+      // The ninja's bo-shuriken: a click throws the volley in hand, the first now and the rest
+      // SPIKE_GAP ticks apart (above), then the next volley comes in hand (SPIKE_RELOAD).
+      if (p.cap && !p.reload && !p.cool && !p.burst) {
+        p.burst = Math.min(SPIKE_VOLLEY, p.cap) - 1;
         p.rail!--;
         p.cap--;
-        p.power = DART;
+        p.power = SPIKE;
         p.shots = (p.shots + 1) & 255;
+        p.cool = SPIKE_GAP;
         return STRIKE.SHOT;
       }
     } else if (p.railed && kit.hunter) {

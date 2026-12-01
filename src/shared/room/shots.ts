@@ -29,7 +29,7 @@ import { eyeHeight, heightOf, stumble } from '../physics';
 import { PLASMA_LAG, fly, launch, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
 import { FRAG } from '../protocol';
-import { DART, VENOM_TICKS, hpOf, ninjaKind } from '../ninja/constants';
+import { SPIKE, VENOM_TICKS, hpOf, ninjaKind } from '../ninja/constants';
 import { burstOf, shred } from '../survival/limbs';
 import { FALL, LIMB } from '../types';
 import type { Player } from './shared';
@@ -186,10 +186,10 @@ export const shooting = {
     if (b.power === BOLT) {
       gun(BOLT_HP, false);
     } else if (ninjaKind(b.power)) {
-      // The ninja's (the user, 2026-11-30): each kind its own hit; a dart's poison dazes him longer
+      // The ninja's (the user, 2026-11-30): each kind its own hit; a bo-shuriken's poison dazes him longer
       // than a blow (VENOM_TICKS), a ball sent back by a katana included.
       gun(hpOf(b.power!));
-      if (b.power === DART && !foe.state.down) {
+      if (b.power === SPIKE && !foe.state.down) {
         foe.state.daze = Math.max(foe.state.daze ?? 0, VENOM_TICKS);
       }
     } else if (b.power === HARPOON || b.power === DISK) {

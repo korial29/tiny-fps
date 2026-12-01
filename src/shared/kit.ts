@@ -24,7 +24,7 @@ import {
   HUNTER_CELLS,
   HUNTER_CELL_TICKS,
 } from './constants';
-import { ARROWS, DARTS, KUNAIS, KUNAI_COOL, KUNAI_HAND, SHURIKEN_FAN } from './ninja/constants';
+import { ARROWS, KUNAIS, KUNAI_COOL, KUNAI_HAND, SHURIKEN_FAN, SPIKES, SPIKE_VOLLEY } from './ninja/constants';
 import type { WorldDef } from './world';
 
 export const ROLE = { MARINE: 0, NINJA: 1, ASTRONAUT: 2, XENO: 3, HUNTER: 4 } as const;
@@ -119,7 +119,7 @@ const MARINE: Kit = {
  * Faster, higher, twice as long on a wall, three dashes in a row and twice as quick with the blade.
  * The katana in hand strikes balls back (PARRY). He takes none of the marine's guns: the racks give
  * him his own (the user, 2026-11-30; ninja/constants.ts), in their fields: the yumi's arrows in the
- * gun's (`ammo`, one nocked in `mag`), the blowgun's darts in the rail gun's (`rail`, one in `cap`),
+ * gun's (`ammo`, one nocked in `mag`), the bo-shuriken in the rail gun's (`rail`, a volley in `cap`),
  * the kunai in the rifle's (`rifle`, `clip`), the shuriken in the Hunter pistol's. Only drawing the
  * bow slows him (`slow`).
  */
@@ -133,12 +133,12 @@ const NINJA: Kit = {
   dash: DASH_SPEED,
   haste: 2,
   ammo: ARROWS,
-  rail: DARTS,
+  rail: SPIKES,
   rifle: KUNAIS,
   cool: GUN_COOLDOWN,
   rifleCool: KUNAI_COOL,
   mag: 1,
-  cap: 1,
+  cap: SPIKE_VOLLEY,
   clip: KUNAI_HAND,
   damage: 1,
   burst: SHURIKEN_FAN,

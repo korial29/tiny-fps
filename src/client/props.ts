@@ -6,7 +6,7 @@ import { GLOW, glow, ring, tri } from './flag';
 import { gun, hunterGun, railgun, rifle } from './gun';
 import { discVertices, hunter as hunterModel, hunterHarpoon } from './hunter';
 import { sword } from './katana';
-import { blowgun, kunai, shuriken, yumi } from './ninja/arms';
+import { kunai, shuriken, spikes, yumi } from './ninja/arms';
 import { GILT, GLOSS, STRIDE, basis, dim, place, segment, solid } from './mesh';
 import type { Vec3 } from './mesh';
 import { room } from './verts';
@@ -24,7 +24,7 @@ export const packsOf = (all: readonly Vec3[] = [], mask = 0, from = 0): Vec3[] =
 /**
  * Which weapons a player's racks show: the standard ones (marine, astronaut), the Hunter's own (his
  * pistol, harpoon, shoulder cannon and disc on the gun, katana, rail gun and rifle points), the
- * ninja's (his shuriken, yumi, blowgun and kunai on the same points, the user, 2026-11-30), or none
+ * ninja's (his shuriken, yumi, bo-shuriken and kunai on the same points, the user, 2026-11-30), or none
  * for a class that takes nothing from them (the xenomorph).
  */
 export type RackSet = 'gear' | 'hunter' | 'ninja' | 'none';
@@ -73,7 +73,7 @@ const hunterBuilt: number[][] = [];
 
 /**
  * The ninja's weapon over a rack of `kind`, centred: the shuriken standing on its edge, the yumi
- * laid level, the blowgun and the kunai, each at a size that reads from the roof.
+ * laid level, a fan of bo-shuriken and the kunai, each at a size that reads from the roof.
  */
 const ninjaWeapon = (kind: number): number[] =>
   (ninjaBuilt[kind] ??=
@@ -82,7 +82,7 @@ const ninjaWeapon = (kind: number): number[] =>
       : kind == 1
         ? fit(level(yumi(1)), 1.1)
         : kind == 2
-          ? fit(blowgun(1), 0.95)
+          ? fit(upright(spikes(1, 3)), 0.4)
           : fit(kunai(1), 0.5));
 const ninjaBuilt: number[][] = [];
 

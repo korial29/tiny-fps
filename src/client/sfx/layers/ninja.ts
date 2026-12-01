@@ -23,12 +23,11 @@ export const NINJA: Voice[][] = [
     [1, 80, 0.6, 0.15, 0.3, 0.2, 0.8, 0.08, 0, 1, 0.3],
     [3, 1200, 0.5, 0.1, 0.35, 0.2, 0.5, 0.1, 0, 1, 0.25],
   ],
-  // NINJA_BLOW: a breath through the blowgun: a soft, short puff of air, a hollow note of the tube
-  // under it and the dart's tiny click leaving it.
+  // NINJA_SPIKE: a bo-shuriken flicked off the fingers (the user, 2026-12-01): a tick of steel on
+  // steel and a thin, quick hiss of the needle through the air.
   [
-    [3, 2200, -1.5, 0.004, 0.02, 0.09, 0, 0.25, 0, 1, 0.55],
-    [2, 340, -0.5, 0.004, 0.01, 0.07, 0, 1, 0, 1, 0.15],
-    [0, 3200, 0, 0.001, 0, 0.006, 0, 0.35, 0, 1, 0.1, 0.03],
+    [0, 4200, 0, 0.001, 0, 0.005, 0, 0.35, 0, 1, 0.12],
+    [3, 7800, -2.6, 0.002, 0.01, 0.07, 0, 0.55, 0, 1, 0.4, 0.01],
   ],
   // NINJA_KUNAI: a heavier blade thrown: a swish sweeping down and a low thrum as it turns.
   [

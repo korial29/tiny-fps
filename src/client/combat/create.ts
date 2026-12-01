@@ -15,7 +15,7 @@ import { blowOf, blowing } from '../gait';
 import { powerOf, sabering } from '../../shared/gun';
 import { eyeHeight } from '../../shared/physics';
 import { lobbed } from '../../shared/plasma';
-import { ARROW, ARROW_FULL, DART, ninjaKind } from '../../shared/ninja/constants';
+import { ARROW, ARROW_FULL, SPIKE, ninjaKind } from '../../shared/ninja/constants';
 import { CUT, KEY, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
@@ -125,7 +125,7 @@ export const createCombat = (
       : p.sided
         ? [SOUND.NINJA_SHURIKEN, -1.5]
         : p.railed
-          ? [SOUND.NINJA_BLOW, -2]
+          ? [SOUND.NINJA_SPIKE, -3]
           : p.rifled
             ? [SOUND.NINJA_KUNAI, -1]
             : [SOUND.NINJA_BOW, 0];
@@ -604,7 +604,7 @@ export const createCombat = (
         if (ninjaKind(k)) {
           // Steel biting where it struck: a spark, a dry tock.
           tracer.impact(at);
-          audio.play(SOUND.NINJA_HIT, at, k === DART ? -4 : -1, rate());
+          audio.play(SOUND.NINJA_HIT, at, k === SPIKE ? -4 : -1, rate());
           continue;
         }
         if (k === NADE) {

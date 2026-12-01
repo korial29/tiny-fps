@@ -102,8 +102,8 @@ describe('the weapon keys', () => {
     }
   }
 
-  it("puts the ninja's own weapons on 1 to 5: katana, shuriken, yumi, blowgun, kunai (the user, 2026-11-30)", () => {
-    const LABELS = ['1 katana', '2 shuriken', '3 bow', '4 blowgun', '5 kunai'];
+  it("puts the ninja's own weapons on 1 to 5: katana, shuriken, yumi, bo-shuriken, kunai (the user, 2026-11-30)", () => {
+    const LABELS = ['1 katana', '2 shuriken', '3 bow', '4 spikes', '5 kunai'];
     const OWN = [BLADE, WEAPON.SIDE, GUN, RAIL, RIFLE];
     ctl.own = true;
     hud.wear(0, { role: ROLE.NINJA });

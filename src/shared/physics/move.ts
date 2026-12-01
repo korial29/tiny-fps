@@ -114,7 +114,7 @@ export const move = (
     cap(p, SLOW_SPEED);
   }
   // Dazed by a melee hit: the cap climbs back to the sprint as the steps run out, once the stumble is over.
-  // A ninja's dart dazes longer (VENOM_TICKS): the cap stays at DAZE_SPEED until the last DAZE_TICKS.
+  // A ninja's bo-shuriken dazes longer (VENOM_TICKS): the cap stays at DAZE_SPEED until the last DAZE_TICKS.
   if (p.daze && !p.stun) {
     p.daze--;
     const back = Math.max(0, DAZE_TICKS - p.daze);

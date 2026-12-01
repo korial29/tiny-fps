@@ -35,7 +35,7 @@ import {
   BOLT,
   BOLT_SPEED,
 } from './constants';
-import { FLIGHT, ninjaKind } from './ninja/constants';
+import { FLIGHT, SPIKE, SPIKE_SPREAD, ninjaKind } from './ninja/constants';
 import { eyeHeight, gravity, heightOf } from './physics';
 import type { Ball, PlayerState } from './types';
 import { hidden, ray } from './world';
@@ -73,7 +73,9 @@ export const launch = (p: PlayerState, team = 0, harpoon = false): Flying => {
   // The ninja's thrown blades, arrows and darts (gun.ts sets their kind in `power`) go straight.
   const own = ninjaKind(p.power);
   const [dy, dp] = p.rifled && !own ? drift(p.shots) : [0, 0];
-  const [yaw, pitch] = [p.yaw + dy, p.pitch + dp];
+  // A volley of bo-shuriken fans out, one spike each side of the middle one (gun.ts `burst`).
+  const fan = p.power === SPIKE ? ((p.burst ?? 0) - 1) * SPIKE_SPREAD : 0;
+  const [yaw, pitch] = [p.yaw + dy + fan, p.pitch + dp];
   const [sy, cy, sp, cp] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
   return {
     id: p.shots,

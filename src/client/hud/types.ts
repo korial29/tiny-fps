@@ -65,7 +65,7 @@ export interface Hud {
   /** The orbital strike's light over the view, 0 (none) to 1 (all white), over the down screen. */
   glare(level: number): void;
   /**
-   * The ninja's weapons on the own view (the user, 2026-11-30), each 0 (none) to 1: a dart's poison
+   * The ninja's weapons on the own view (the user, 2026-11-30), each 0 (none) to 1: a bo-shuriken's poison
    * closing in, dark and green, from the edges; a smoke bomb's cloud greying all of it.
    */
   haze(venom: number, smoke: number): void;

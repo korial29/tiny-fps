@@ -72,7 +72,7 @@ export const WEAPON = { GUN: 0, BLADE: 1, RAIL: 2, RIFLE: 3, FISTS: 4, SIDE: 5 }
  * The weapon on each key, 1 to 5. The marine and the astronaut: fists, katana, pistol, assault
  * (laser) rifle, Tesla (rail) gun (the user, 2026-11-24). A class with its own arsenal (OWN_SLOTS):
  * the Hunter's wrist blades, pistol, harpoon, shoulder cannon, disc (the user, 2026-11-26: the
- * pistol on 2, the rest one key on), and the ninja's katana, shuriken, yumi, blowgun, kunai (the
+ * pistol on 2, the rest one key on), and the ninja's katana, shuriken, yumi, bo-shuriken, kunai (the
  * user, 2026-11-30), each in the same field.
  */
 export const SLOTS: readonly number[] = [
@@ -140,7 +140,7 @@ export const chosen = (
   }
   // A weapon just found comes to hand: the katana, the rail gun or the rifle, and for the Hunter,
   // who starts with his blades alone (the user, 2026-11-26), the harpoon, the cannon or the disc;
-  // for the ninja, with his katana alone, the yumi, the blowgun, the kunai or the shuriken.
+  // for the ninja, with his katana alone, the yumi, the bo-shuriken, the kunai or the shuriken.
   const [a, b] = [owned(was, hunter), owned(now, hunter)];
   const found = (hunter ? [0, 2, 3, 5] : [1, 2, 3]).find(k => b[k] && !a[k]);
   return weapon === WEAPON.FISTS ? weapon : (found ?? weapon);

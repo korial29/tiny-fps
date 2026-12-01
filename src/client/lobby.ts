@@ -36,7 +36,7 @@ export const TRAITS: { name: string; tag: string; pros: string[]; cons: string[]
       'Twice the wall-run time, 3 dashes',
       'A katana that cuts twice as fast',
       `The katana parries ${Math.round(PARRY * 100)} % of frontal shots`,
-      'Shuriken, a yumi bow, a poison blowgun',
+      'Shuriken, a yumi bow, poisoned bo-shuriken',
       'Kunai and smoke bombs',
     ],
     cons: ['None of the marine’s guns', 'No fists', 'Drawing the bow slows him'],

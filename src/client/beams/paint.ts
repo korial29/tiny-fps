@@ -9,7 +9,7 @@ import {
   PLASMA_SPEED,
   BOLT as ROVER_BOLT,
 } from '../../shared/constants';
-import { DART, ninjaKind } from '../../shared/ninja/constants';
+import { SPIKE, ninjaKind } from '../../shared/ninja/constants';
 import { drawMelt } from '../melt';
 import type { Melt } from '../melt';
 
@@ -160,8 +160,8 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
     }
     if (ninjaKind(power)) {
       // The ninja's (drawn solid by Tracer.solids()): a faint streak of the air it cuts, no glow;
-      // the dart none, it is silent and unseen.
-      if (power !== DART) {
+      // the bo-shuriken none, thin and quick.
+      if (power !== SPIKE) {
         const back = p.map((v, i) => v - d[i] * Math.min(tail, 1.2)) as Vec3;
         ribbon(out, p, back, 0.012, [0.32, 0.34, 0.38], eye, 0.01, 0, 0.1);
       }

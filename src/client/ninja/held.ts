@@ -1,13 +1,15 @@
 // The ninja's weapon in his hand (the user, 2026-11-30), in the gun's grip as the hand holds it:
 // the yumi upright, drawn as he holds FIRE, an arrow on its string while one is nocked; the
-// blowgun along the look; a kunai point forward; a shuriken lying in the fingers.
+// bo-shuriken of the volley fanned in the fingers; a kunai point forward; a shuriken lying in
+// the fingers.
 import { CHARGE_TICKS } from '../../shared/constants';
 import type { PlayerState } from '../../shared/types';
 import { place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { blowgun, kunai, shuriken, yumi } from './arms';
+import { kunai, shuriken, spikes, yumi } from './arms';
 import type { Lod } from './arms';
+import type { Hold } from './pose';
 
 /**
  * The yumi's frame in a hand along `axes`: a bow is held upright whatever the hand's roll (the gun
@@ -22,7 +24,7 @@ const upright = ([, u, f]: [Vec3, Vec3, Vec3]): [Vec3, Vec3, Vec3] => {
 };
 
 /**
- * Appends the weapon of `kind` (the gun's kinds: 0 the yumi, 2 the blowgun, 3 the kunai; 4 the
+ * Appends the weapon of `kind` (the gun's kinds: 0 the yumi, 2 the bo-shuriken, 3 the kunai; 4 the
  * shuriken, the pistol's slot) held at `at` along `axes` [right, up, forward], as `p` has it.
  */
 export const heldNinja = (
@@ -33,13 +35,16 @@ export const heldNinja = (
   p?: PlayerState,
   /** 2 in the own hand, 1 or 0 in another's (soldier.ts). */
   lod: Lod = 2,
+  /** The yumi where his hands hold it (ninja/pose.ts), seen by the others. */
+  hold?: Hold,
 ) => {
   if (kind == 0) {
     // Drawn with the charge, an arrow on the string while one is nocked.
     const draw = Math.min(1, (p?.charge ?? 0) / CHARGE_TICKS);
-    place(out, yumi(lod, draw, !!p?.mag), at, upright(axes), [0, 0, 0], 1);
-  } else if (kind == 2) {
-    place(out, blowgun(lod), at, axes, [0, 0.01, 0], 1);
+    place(out, yumi(lod, draw, !!p?.mag), hold?.at ?? at, hold?.axes ?? upright(axes), [0, 0, 0], 1);
+  } else if (kind == 2 && (p?.cap ?? 1) > 0) {
+    // The volley in hand (`cap`), fanned between the thumb and the fingers, points forward.
+    place(out, spikes(lod, Math.min(p?.cap ?? 3, 3)), at, axes, [0, 0.012, 0], 1);
   } else if (kind == 3) {
     place(out, kunai(lod), at, axes, [0, 0.005, 0], 1);
   } else if (kind == 4 && (p?.sideMag ?? 1) > 0) {

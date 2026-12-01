@@ -1,11 +1,11 @@
 // The ninja's projectiles in flight (the user, 2026-11-30): solid, lit, casting no light, each its
 // own model along its way: the shuriken spinning flat, the kunai turning about its length, the
-// arrow and the dart straight. The tracer draws them with the disc (Tracer.solids()).
-import { ARROW, ARROW_FULL, DART, KUNAI, SHURIKEN } from '../../shared/ninja/constants';
+// arrow and the bo-shuriken straight. The tracer draws them with the disc (Tracer.solids()).
+import { ARROW, ARROW_FULL, KUNAI, SHURIKEN, SPIKE } from '../../shared/ninja/constants';
 import { aim, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { arrow, dart, kunai, shuriken } from './arms';
+import { arrow, kunai, shuriken, spike } from './arms';
 
 /** Turns a second: a shuriken's spin, a kunai's roll. */
 export const SPIN = { shuriken: 4.5, kunai: 2 };
@@ -35,7 +35,8 @@ export const flying = (out: Out, p: Vec3, d: Vec3, power: number, clock: number)
   } else if (power >= ARROW && power <= ARROW_FULL) {
     // Its head at the ball: the shaft behind it.
     place(out, arrow(1), p, [r, u, f], [0, 0, -0.81], 1);
-  } else if (power === DART) {
-    place(out, dart(1), p, [r, u, f], [0, 0, -0.09], 1.3);
+  } else if (power === SPIKE) {
+    // Point first, its point at the ball.
+    place(out, spike(1), p, [r, u, f], [0, 0, -0.12], 1.3);
   }
 };

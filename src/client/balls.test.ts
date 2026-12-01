@@ -18,23 +18,30 @@ import { build } from '../shared/world';
 import { CATCH, TRAIL, createBalls, onBody } from './balls';
 import type { Vec3 } from './mesh';
 
-/** A roof, and a wall across z = -20. */
-const WORLD = build({
-  brushes: [
-    { min: [-50, -30, -50], max: [50, 0, 50], top: 0, side: 0 },
-    { min: [-50, 0, -21], max: [50, 8, -20], top: 0, side: 0 },
-  ],
-  teams: [
-    { base: [0, 0, 0], spawns: [[0, 0, 0, 0]] },
-    { base: [0, 0, 0], spawns: [[0, 0, 0, 0]] },
-  ],
-  floor: -25,
-  sun: { dir: [0, 1, 0], color: [1, 1, 1] },
-  sky: [
-    [0, 0, 1],
-    [1, 1, 1],
-  ],
-});
+/** A roof, and a wall across z = -wall. */
+const walled = (wall: number) =>
+  build({
+    brushes: [
+      { min: [-100, -30, -100], max: [100, 0, 100], top: 0, side: 0 },
+      { min: [-100, 0, -wall - 1], max: [100, 8, -wall], top: 0, side: 0 },
+    ],
+    teams: [
+      { base: [0, 0, 0], spawns: [[0, 0, 0, 0]] },
+      { base: [0, 0, 0], spawns: [[0, 0, 0, 0]] },
+    ],
+    floor: -25,
+    sun: { dir: [0, 1, 0], color: [1, 1, 1] },
+    sky: [
+      [0, 0, 1],
+      [1, 1, 1],
+    ],
+  });
+/** The wall 20 m ahead: grenades and shots on a body meet it. */
+const WALL = 20;
+const WORLD = walled(WALL);
+/** The wall short of GUN_RANGE, far enough for a pistol ball at PLASMA_SPEED to be seen flying (the user, 2026-12-01: as fast as the rifle's). */
+const FAR = 75;
+const OPEN = walled(FAR);
 
 /** The own player (id 1) at the origin looking along -z, after a step that fired his shot `shots`. */
 const me = (o: Partial<PlayerState> = {}): PlayerState => ({
@@ -58,7 +65,7 @@ const near = (a: Vec3, b: Vec3, d = 1e-6) => Math.hypot(...a.map((v, i) => v - b
 
 describe('an own ball', () => {
   it('is drawn at once out of the muzzle, and joins the line from the eye in CATCH seconds', () => {
-    const b = createBalls(WORLD);
+    const b = createBalls(OPEN);
     b.fire(me(), 1000);
     const first = b.frame(1000, muzzle);
     expect(first.orbs).toHaveLength(1);
@@ -77,25 +84,25 @@ describe('an own ball', () => {
   });
 
   it('is the Hunter’s pistol’s, yellow, to its burst, when `gold` says so of its shooter', () => {
-    const b = createBalls(WORLD);
+    const b = createBalls(OPEN);
     b.fire(me(), 0);
     const gold = (id: number) => id == 1;
     expect(b.frame(10, muzzle, undefined, gold).orbs[0].gold).toBe(true);
-    const wall = (20 - PLASMA_R) / PLASMA_SPEED;
+    const wall = (FAR - PLASMA_R) / PLASMA_SPEED;
     expect(b.frame(wall * 1000 + 5, muzzle, undefined, gold).bursts[0][4]).toBe(true);
-    const c = createBalls(WORLD);
+    const c = createBalls(OPEN);
     c.fire(me(), 0);
     expect(c.frame(10, muzzle).orbs[0].gold).toBe(false);
   });
 
   it('bursts on the wall where the host’s ball does, once, and is then gone', () => {
-    const b = createBalls(WORLD);
+    const b = createBalls(OPEN);
     b.fire(me(), 0);
     const host = launch(me());
-    fly(WORLD, host, GUN_RANGE, []);
+    fly(OPEN, host, GUN_RANGE, []);
     expect(host.burst).toBe(true);
     // Just short of the wall: still flying.
-    const wall = (20 - PLASMA_R) / PLASMA_SPEED;
+    const wall = (FAR - PLASMA_R) / PLASMA_SPEED;
     expect(b.frame(wall * 1000 - 5, muzzle)).toMatchObject({ bursts: [] });
     const { orbs, bursts } = b.frame(wall * 1000 + 5, muzzle);
     expect(orbs).toEqual([]);
@@ -105,7 +112,7 @@ describe('an own ball', () => {
   });
 
   it('goes out of sight at GUN_RANGE with no burst in the open', () => {
-    const b = createBalls(WORLD);
+    const b = createBalls(OPEN);
     b.fire(me({ yaw: Math.PI }), 0);
     const end = (GUN_RANGE / PLASMA_SPEED) * 1000;
     expect(b.frame(end / 2, muzzle).orbs).toHaveLength(1);
@@ -113,7 +120,7 @@ describe('an own ball', () => {
   });
 
   it('takes from the host only where it burst: its flight is the own one', () => {
-    const b = createBalls(WORLD);
+    const b = createBalls(OPEN);
     b.fire(me(), 0);
     const ball = (z: number, burst = false): Ball => ({
       id: 7,
@@ -145,7 +152,7 @@ describe('an own ball', () => {
   });
 
   it('is not burst twice: the host’s word of a burst it already had changes nothing', () => {
-    const b = createBalls(WORLD);
+    const b = createBalls(OPEN);
     b.fire(me(), 0);
     expect(b.frame(1000, muzzle).bursts).toHaveLength(1);
     const late: Ball = { id: 7, by: 1, x: 0, y: EYE, z: -19.88, dx: 0, dy: 0, dz: -1, burst: true };
@@ -241,8 +248,8 @@ describe('a grenade', () => {
       path.push([host.x, host.y, host.z]);
     }
     // On the wall, a ball's radius off it.
-    expect(path.at(-1)![2]).toBeGreaterThanOrEqual(-20);
-    expect(path.at(-1)![2]).toBeLessThan(-20 + PLASMA_R + 1e-3);
+    expect(path.at(-1)![2]).toBeGreaterThanOrEqual(-WALL);
+    expect(path.at(-1)![2]).toBeLessThan(-WALL + PLASMA_R + 1e-3);
     expect(b.frame(0, muzzle).orbs[0].p).toEqual(MUZZLE);
     for (const k of [10, 17, 25]) {
       const [o] = b.frame(k * TICK, muzzle).orbs;
@@ -369,7 +376,7 @@ describe('a ball on the own body', () => {
   });
 
   it('is not one that burst on the wall behind him, nor on the roof at his feet a step off', () => {
-    // Over his head: on to the wall at z = -20.
+    // Over his head: on to the wall at z = -WALL.
     const high = shot(0.3);
     expect(high.hit).toBe(false);
     expect(onBody(high, me({ id: 2, z: -10 }))).toBe(false);

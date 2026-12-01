@@ -770,24 +770,26 @@ describe('a charged shot', () => {
 
 describe('a ball and the shooter’s lag', () => {
   /** Where the ball of Cy's next shot starts: the eye, flown on by his lag (`back` ticks). */
+  const X0 = -60;
   const start = (back: number, view?: number) => {
     const m = match();
-    m.put(m.cy, 0, 0, GUN);
+    // Far west: the lag clamp (PLASMA_LAG * PLASMA_STEP = 80 m) must not reach the wall at x = 30.
+    m.put(m.cy, X0, 0, GUN);
     m.ticks(40);
     m.tap(m.cy, { view: view ?? m.room['ticks'] - back });
     return m.room['balls'][0];
   };
 
   it('starts where the shooter saw it start: flown on by the ticks from his view to now', () => {
-    expect(start(0).x).toBe(0);
-    expect(start(6).x).toBeCloseTo(6 * PLASMA_STEP, 9);
-    expect(start(2.5).x).toBeCloseTo(2.5 * PLASMA_STEP, 9);
+    expect(start(0).x).toBe(X0);
+    expect(start(6).x).toBeCloseTo(X0 + 6 * PLASMA_STEP, 9);
+    expect(start(2.5).x).toBeCloseTo(X0 + 2.5 * PLASMA_STEP, 9);
     // At most PLASMA_LAG ticks, and none for a view ahead of now.
     expect(PLASMA_LAG).toBe(12);
-    expect(start(30).x).toBeCloseTo(PLASMA_LAG * PLASMA_STEP, 9);
-    expect(start(-3).x).toBe(0);
+    expect(start(30).x).toBeCloseTo(X0 + PLASMA_LAG * PLASMA_STEP, 9);
+    expect(start(-3).x).toBe(X0);
     // An input with no view (it saw no snapshot) reads 0: far back, the most.
-    expect(start(0, 0).x).toBeCloseTo(PLASMA_LAG * PLASMA_STEP, 9);
+    expect(start(0, 0).x).toBeCloseTo(X0 + PLASMA_LAG * PLASMA_STEP, 9);
   });
 
   it('hits on that stretch an enemy who is on it now, and bursts on a brush there', () => {
@@ -816,9 +818,9 @@ describe('a ball and the shooter’s lag', () => {
     m.put(m.bob, 30);
     m.ticks(SNAP_EVERY);
     m.tap(m.cy);
-    // The ball takes 45 ticks to come 30 m; after 20 he steps a metre aside.
-    m.ticks(20);
-    expect(m.room['balls'][0].x).toBeCloseTo(20 * PLASMA_STEP, 9);
+    // The ball takes 30 / PLASMA_STEP = 4.5 ticks to come 30 m; after 2 he steps a metre aside.
+    m.ticks(2);
+    expect(m.room['balls'][0].x).toBeCloseTo(2 * PLASMA_STEP, 9);
     m.put(m.bob, 30, 1);
     m.land();
     expect([m.state(m.bob).hp, m.state(m.cy).hits]).toEqual([HP_MAX, 0]);
@@ -827,7 +829,7 @@ describe('a ball and the shooter’s lag', () => {
     m.put(m.bob, 30, 3);
     m.ticks(SNAP_EVERY);
     m.tap(m.cy);
-    m.ticks(20);
+    m.ticks(2);
     m.put(m.bob, 30, 0);
     m.land();
     expect([m.state(m.bob).hp, m.state(m.cy).hits]).toEqual([HP_MAX - 1, 1]);
@@ -848,8 +850,9 @@ describe('a ball and the shooter’s lag', () => {
 describe('the balls on the wire', () => {
   it('go in every snapshot while they fly, named by the shooter’s shots, and once more where they burst', () => {
     const m = match();
-    m.put(m.cy, 0, 0, { ...GUN, shots: 41 });
-    m.put(m.bob, 28);
+    // 78 m away, almost GUN_RANGE: the ball flies about 12 ticks, the longest a pistol ball can.
+    m.put(m.cy, -70, 0, { ...GUN, shots: 41 });
+    m.put(m.bob, 8);
     m.even();
     m.tap(m.cy);
     const seen: Snapshot[] = [];
@@ -861,7 +864,7 @@ describe('the balls on the wire', () => {
     }
     const flying = seen.filter(s => s.balls?.some(b => !b.burst));
     const burst = seen.filter(s => s.balls?.some(b => b.burst));
-    expect(flying.length).toBeGreaterThan(8);
+    expect(flying.length).toBeGreaterThanOrEqual(4);
     expect(burst).toHaveLength(1);
     expect(seen.at(-1)!.balls).toBeUndefined();
     const [b] = flying[0].balls!;
@@ -875,7 +878,7 @@ describe('the balls on the wire', () => {
     const x = flying.map(s => s.balls![0].x);
     x.slice(1).forEach((v, k) => expect(v - x[k]).toBeCloseTo(2 * PLASMA_STEP, 1));
     // It burst in front of Bob, who lost 1 hp.
-    expect(burst[0].balls![0].x).toBeCloseTo(28 - PLAYER_R - PLASMA_R, 1);
+    expect(burst[0].balls![0].x).toBeCloseTo(8 - PLAYER_R - PLASMA_R, 1);
     expect(m.state(m.bob).hp).toBe(HP_MAX - 1);
   });
 

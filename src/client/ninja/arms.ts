@@ -312,6 +312,41 @@ export const yumi = (lod: Lod, draw = 0, nocked = false): number[] => {
   return once(`yumi ${lod} ${step} ${+nocked}`, make);
 };
 
+/** The sight's bead: a bright pin, seen against sky and wall alike. */
+export const BEAD = [1, 0.78, 0.12];
+
+/**
+ * The yumi's sight (the user, 2026-12-01), in the bow's frame: a dark iron bar off the left of the
+ * grip, ending in a bright bead at `bead` seen end on, a ring round it. Drawn only in the own
+ * view, where the bead sits on the look with the bow raised (view.ts SIGHT).
+ */
+export const bowSight = (lod: Lod, bead: Vec3): number[] =>
+  once(`sight ${lod} ${bead.join()}`, () => {
+    const out: number[] = [];
+    const R = 0.014;
+    const [x, y, z] = bead;
+    // The bar ends in the bead, seen end on from the eye; the ring guards it.
+    rod(out, lod, [-0.012, y, z], [x, y, z], [0, 1, 0], 0.004, NINJA_IRON);
+    ring(out, R, 0.0016, lod, bead, basis(0, 0), NINJA_IRON);
+    lathe(
+      out,
+      [
+        [0, 0],
+        [0.005, 0.0025],
+        [0.005, 0.0075],
+        [0, 0.01],
+      ],
+      lod,
+      [x, y, z + 0.005],
+      BEAD,
+      -1,
+      basis(0, 0),
+      1,
+      4,
+    );
+    return out;
+  });
+
 /** An arrow's length (m): its nock at the origin, its head forward. */
 export const ARROW_LONG = 0.85;
 

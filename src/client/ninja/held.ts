@@ -7,7 +7,7 @@ import type { PlayerState } from '../../shared/types';
 import { place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { arrow, kunai, shuriken, smokeBomb, spikes, yumi } from './arms';
+import { arrow, bowSight, kunai, shuriken, smokeBomb, spikes, yumi } from './arms';
 import type { Lod } from './arms';
 import type { Hold } from './pose';
 import { THROWN } from './throw';
@@ -61,6 +61,9 @@ export const heldNinja = (
     if (hold?.arrow) {
       // Seen from the eye, its shaft thinner: near the cheek it would fill the view.
       place(out, arrow(lod), hold.arrow.at, hold.arrow.axes, [0, 0, 0], THIN);
+    }
+    if (hold?.sight) {
+      place(out, bowSight(lod, hold.sight), hold.at, hold.axes, [0, 0, 0], 1);
     }
   } else if (kind == 2 && (p?.cap ?? 1) + still > 0) {
     // The volley in hand (`cap`, and the spike thrown until it leaves), fanned between the thumb

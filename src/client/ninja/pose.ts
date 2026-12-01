@@ -19,6 +19,8 @@ export interface Hold {
    * is (on the string or in the right hand), null with none; absent, the bow's own nocked arrow.
    */
   arrow?: Hold | null;
+  /** In the own first-person view, the sight's bead in the bow's frame (view.ts SIGHT). */
+  sight?: Vec3;
 }
 
 /** How far the trunk turns side-on with the yumi raised (rad), and the bow hand's reach (m). */

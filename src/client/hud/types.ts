@@ -53,7 +53,7 @@ export interface Hud {
    * The Hunter's current local vision mode, `text` empty for the plain view; with `hint`, the V key
    * is shown with it, blinking in the plain view.
    */
-  hunterVision(text?: string, scoped?: boolean, hint?: boolean): void;
+  hunterVision(text?: string, scoped?: boolean, hint?: boolean, bow?: boolean): void;
   /** The Predator-style shoulder-laser sight, at a screen point and progressing to a lock. */
   hunterAim(at?: [number, number], progress?: number, now?: number): void;
   /** The dark rim of a space helmet's visor around the screen: on while the own player wears one, off otherwise. */

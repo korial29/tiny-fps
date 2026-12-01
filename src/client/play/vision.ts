@@ -25,7 +25,7 @@ export interface VisionDeps {
  * (the user, 2026-11-23): the heartbeat and the static under a vision, the cannon's hum.
  */
 export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDeps) => {
-  /** The harpoon scope's zoom, 0 out to 1 in. */
+  /** The zoom of the harpoon's scope or the yumi's sight, 0 out to 1 in. */
   let scope = 0;
   /**
    * The Hunter's view of the last frame, for the flash of a switch; and, under a special view, the
@@ -71,9 +71,10 @@ export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDep
       dt: number,
       tracking: boolean,
     ) {
+      // The Hunter's harpoon and the ninja's yumi (the user, 2026-12-01): the gun's slot of their own arsenal.
       ctl.canScope =
         !!me &&
-        ctl.hunter &&
+        ctl.own &&
         ctl.weapon === WEAPON.GUN &&
         !third &&
         !driving &&
@@ -91,7 +92,12 @@ export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDep
       // look come with the zoom's second half.
       scope = Math.max(0, Math.min(1, scope + (ctl.scoped ? dt / SCOPE_IN : (-2 * dt) / SCOPE_IN)));
       const alive = !!me && !me.down;
-      hud.hunterVision(['', 'THERMAL', 'ALIEN SCAN'][hunterMode], scope > 0.5, ctl.hunter && alive);
+      hud.hunterVision(
+        ['', 'THERMAL', 'ALIEN SCAN'][hunterMode],
+        scope > 0.5,
+        ctl.hunter && alive,
+        !ctl.hunter,
+      );
       if (hunterMode != viewed && alive) {
         audio.play(SOUND.HUNTER_FLASH, undefined, -2);
       }

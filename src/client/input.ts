@@ -228,8 +228,11 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
   let swapped = -Infinity;
   /** G (or the right button, but for the xenomorph) pressed, waiting for its step: the katana's special, a grenade with the rifle, a missile at a ship's stick. */
   let nade = false;
-  /** Whether the Hunter's harpoon is in hand and its scope can come up. */
-  const harpoonReady = () => c.canScope && c.hunter && !c.pilot && c.weapon === WEAPON.GUN;
+  /**
+   * Whether the Hunter's harpoon or the ninja's yumi (the user, 2026-12-01), both in the gun's
+   * slot of their own arsenal, is in hand and its zoom can come up.
+   */
+  const scopeReady = () => c.canScope && c.own && !c.pilot && c.weapon === WEAPON.GUN;
   /** A double left click, waiting for its step, and when the left button was last pressed (ms): the katana's special of the cut. */
   let special = false;
   let clicked = -Infinity;
@@ -288,7 +291,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
         now.rifled ||
         now.fists ||
         now.sided ||
-        !harpoonReady()
+        !scopeReady()
       ) {
         c.scoped = false;
       }
@@ -318,9 +321,9 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
   // with the xenomorph's tail.
   on(document, 'mousedown', (e: MouseEvent) => {
     if (c.locked() && e.button == 2) {
-      // The harpoon's special is its scope (the user, 2026-11-23): held, the view zooms in; the
-      // left button fires.
-      if (harpoonReady()) {
+      // The harpoon's special is its scope (the user, 2026-11-23), the yumi's its sight's zoom
+      // (2026-12-01): held, the view zooms in; the left button fires or draws.
+      if (scopeReady()) {
         c.scoped = true;
         return;
       }
@@ -372,8 +375,8 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
       // The xenomorph's G is its tail, held as the right button is (the user, 2026-11-17).
       if (c.beast) {
         tail();
-      } else if (harpoonReady()) {
-        // G as the right button: the harpoon's scope while it is held.
+      } else if (scopeReady()) {
+        // G as the right button: the harpoon's scope or the yumi's zoom while it is held.
         c.scoped = true;
       } else {
         nade = true;

@@ -164,6 +164,9 @@ user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026
 - **Scope.** The harpoon's special is a sniper scope: held on the right button or G, the view eases
   to an 18° field (about 4×) and the look slows; the left button fires. The host's step gives the
   harpoon no G burst.
+  The ninja's yumi has the same zoom on G or the right button (2026-12-01), with a bead-in-a-ring
+  overlay (`.scoped.bow`) instead of a crosshair; its first-person hold and sight are in
+  `src/client/ninja/view.ts` (`SIGHT`).
 - **Reload.** The gun stays in aim. The fired bolt is drawn leaving the tube; from 35 % of the 1.3 s
   reload the next bolt slides in from behind and seats by 85 %, with its own synthesised sound
   (`SOUND.HARPOON_RELOAD`: a servo whine, the slide, the lock home).

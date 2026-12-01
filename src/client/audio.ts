@@ -106,7 +106,9 @@ export const GROUP =
   // HUNTER_SHOCK: the cannon's impact, with the weapons.
   '2' +
   // HUNTER_DISC_OPEN: the disc taken and unfolding, with the weapons.
-  '2';
+  '2' +
+  // NINJA_SHURIKEN to NINJA_HIT: his weapons', with the weapons; the smoke bomb with the world.
+  '2222232';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};
 /** Sets bus `i` to `db` live, and keeps the mix for the next visit; none, the mix as made. */

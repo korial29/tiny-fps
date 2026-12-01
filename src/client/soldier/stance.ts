@@ -331,6 +331,8 @@ export const stance = (r: Runner) => {
   // His left hand off any grip, loose before his belly, while a weapon to throw is in his right.
   const loose = r.look?.role === ROLE.NINJA && !busy && thrownOf(p, r.since) >= 0;
   if (th || loose) {
+    // A copy: the gait's pose is kept from call to call, and the slerps would pile up in it.
+    pose = { ...pose, rot: pose.rot.slice() };
     const look = basis(p.yaw, p.pitch);
     const eye = add(s.pos[J.HEAD], look[2].map(v => v * 0.08) as Vec3);
     if (th) {

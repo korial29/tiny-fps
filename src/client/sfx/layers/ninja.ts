@@ -38,7 +38,7 @@ export const NINJA: Voice[][] = [
   [
     [3, 900, -1.5, 0.001, 0, 0.08, 0, 0.35, 0, 1, 0.7],
     [2, 90, -2, 0.001, 0.01, 0.12, 0, 1, 0, 1, 0.5],
-    [3, 6000, -0.2, 0.05, 1.2, 1.5, 0.2, 0.25, 0, 1, 0.3, 0.05],
+    [3, 6000, -0.2, 0.05, 0.3, 0.55, 0.2, 0.25, 0, 1, 0.3, 0.05],
   ],
   // NINJA_HIT: steel biting into wood, stone or flesh: a dry tock, a short ring of the blade and a
   // low knock under it.

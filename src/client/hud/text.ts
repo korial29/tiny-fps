@@ -1,5 +1,11 @@
 import { PARRY, PARRY_WIDE, RULES, TICK_HZ, XENO_HP } from '../../shared/constants';
-import { ARROW_HP, KUNAI_HP, SHURIKEN_FAN, SPIKE_VOLLEY, VENOM_TICKS } from '../../shared/ninja/constants';
+import {
+  ARROW_HP,
+  KUNAI_HP,
+  SHURIKEN_FAN,
+  SPIKE_VOLLEY,
+  VENOM_TICKS,
+} from '../../shared/ninja/constants';
 
 /** The menu of a game paused by Escape (the user, 2026-11-12): play on, then the two parts of the title screen it opens, then leave. */
 export const PAUSE = ['Resume', 'Controls', 'Character', 'Audio', 'Quit'];

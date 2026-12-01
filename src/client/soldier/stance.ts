@@ -275,7 +275,15 @@ export const stance = (r: Runner) => {
   ) {
     // The ninja's yumi in both hands (ninja/pose.ts), where the bow is drawn too.
     const raised = raise(r.aim, p.charge ?? 0);
-    const { pose: held, hold } = archer(pose, s, p.yaw, p.pitch, raised, drawn(p.charge ?? 0), !!p.mag);
+    const { pose: held, hold } = archer(
+      pose,
+      s,
+      p.yaw,
+      p.pitch,
+      raised,
+      drawn(p.charge ?? 0),
+      !!p.mag,
+    );
     pose = held;
     r.hold = hold;
     s = solve(pose);

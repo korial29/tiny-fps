@@ -171,7 +171,12 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
     const p = ninja();
     go(p, RAIL);
     expect(go(p, RAIL | FIRE)).toBe(STRIKE.SHOT);
-    expect([p.power, p.rail, p.cap, p.zapping]).toEqual([SPIKE, SPIKES - 1, SPIKE_VOLLEY - 1, false]);
+    expect([p.power, p.rail, p.cap, p.zapping]).toEqual([
+      SPIKE,
+      SPIKES - 1,
+      SPIKE_VOLLEY - 1,
+      false,
+    ]);
     // The rest of the volley follows with FIRE let go, one each SPIKE_GAP ticks.
     const strikes: number[] = [];
     for (let k = 0; k < SPIKE_GAP * SPIKE_VOLLEY; k++) {

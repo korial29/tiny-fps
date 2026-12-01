@@ -24,7 +24,15 @@ import {
   HUNTER_CELLS,
   HUNTER_CELL_TICKS,
 } from './constants';
-import { ARROWS, KUNAIS, KUNAI_COOL, KUNAI_HAND, SHURIKEN_FAN, SPIKES, SPIKE_VOLLEY } from './ninja/constants';
+import {
+  ARROWS,
+  KUNAIS,
+  KUNAI_COOL,
+  KUNAI_HAND,
+  SHURIKEN_FAN,
+  SPIKES,
+  SPIKE_VOLLEY,
+} from './ninja/constants';
 import type { WorldDef } from './world';
 
 export const ROLE = { MARINE: 0, NINJA: 1, ASTRONAUT: 2, XENO: 3, HUNTER: 4 } as const;

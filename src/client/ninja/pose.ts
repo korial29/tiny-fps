@@ -73,10 +73,7 @@ export const archer = (
   const cheek = at(s.pos[J.HEAD], [u, 0.03], [x, 0.07]);
   const low = at(s.pos[J.PELVIS], [x0, -0.08], [f0, 0.28], [W, 0.06]);
   const grip = mix(low, at(cheek, [f, ARCHER.reach]), k);
-  const [bx, bu, bf] = frameOf(
-    mix(at(f0, [W, -0.2]), f, k),
-    mix(x0.map(v => -v) as Vec3, u, k),
-  );
+  const [bx, bu, bf] = frameOf(mix(at(f0, [W, -0.2]), f, k), mix(x0.map(v => -v) as Vec3, u, k));
   wield(pose, solve(pose), J.ARM_L, grip, bu, at([0, 0, 0], [x0, -0.4], [W, -1]));
   // The nock, as far behind the grip as the draw pulls it (arms.ts yumi()).
   const back = YUMI.bend * (1 + 0.45 * draw) + YUMI.pull * draw + 0.01;
@@ -88,8 +85,7 @@ export const archer = (
 };
 
 /** The bow's raise for a charge of `charge` ticks and `aim` (Runner.aim): up as soon as he draws. */
-export const raise = (aim: number, charge: number) =>
-  Math.max(aim, Math.min(1, charge / 8));
+export const raise = (aim: number, charge: number) => Math.max(aim, Math.min(1, charge / 8));
 
 /** The bow's draw for a charge of `charge` ticks. */
 export const drawn = (charge: number) => Math.min(1, charge / CHARGE_TICKS);

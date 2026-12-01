@@ -41,7 +41,14 @@ export const heldNinja = (
   if (kind == 0) {
     // Drawn with the charge, an arrow on the string while one is nocked.
     const draw = Math.min(1, (p?.charge ?? 0) / CHARGE_TICKS);
-    place(out, yumi(lod, draw, !!p?.mag), hold?.at ?? at, hold?.axes ?? upright(axes), [0, 0, 0], 1);
+    place(
+      out,
+      yumi(lod, draw, !!p?.mag),
+      hold?.at ?? at,
+      hold?.axes ?? upright(axes),
+      [0, 0, 0],
+      1,
+    );
   } else if (kind == 2 && (p?.cap ?? 1) > 0) {
     // The volley in hand (`cap`), fanned between the thumb and the fingers, points forward.
     place(out, spikes(lod, Math.min(p?.cap ?? 3, 3)), at, axes, [0, 0.012, 0], 1);

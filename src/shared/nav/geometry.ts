@@ -1,0 +1,192 @@
+import { PLAYER_H, PLAYER_R, STEP_H } from '../constants';
+import { ground } from '../relief';
+import { near } from '../world';
+import type { World } from '../world';
+import type { Poly, Rect } from './types';
+import { KEEP, MERGE, WADE } from './constants';
+
+export const flat = (ax: number, az: number, bx: number, bz: number): number =>
+  Math.sqrt((bx - ax) ** 2 + (bz - az) ** 2);
+
+/** The rectangle r less h: up to four rectangles. */
+const cut = (r: Rect, h: Rect): Rect[] => {
+  if (h[0] >= r[2] || h[2] <= r[0] || h[1] >= r[3] || h[3] <= r[1]) {
+    return [r];
+  }
+  const out: Rect[] = [];
+  const [x0, x1] = [Math.max(r[0], h[0]), Math.min(r[2], h[2])];
+  if (h[0] > r[0]) {
+    out.push([r[0], r[1], h[0], r[3]]);
+  }
+  if (h[2] < r[2]) {
+    out.push([h[2], r[1], r[2], r[3]]);
+  }
+  if (h[1] > r[1]) {
+    out.push([x0, r[1], x1, h[1]]);
+  }
+  if (h[3] < r[3]) {
+    out.push([x0, h[3], x1, r[3]]);
+  }
+  return out;
+};
+
+/** Rectangles that share a whole side, merged, until none do. */
+const merge = (rs: Rect[]): Rect[] => {
+  for (let i = 0; i < rs.length; i++) {
+    for (let j = i + 1; j < rs.length; j++) {
+      const [a, b] = [rs[i], rs[j]];
+      const m: Rect | undefined =
+        a[0] === b[0] && a[2] === b[2] && (a[3] === b[1] || b[3] === a[1])
+          ? [a[0], Math.min(a[1], b[1]), a[2], Math.max(a[3], b[3])]
+          : a[1] === b[1] && a[3] === b[3] && (a[2] === b[0] || b[2] === a[0])
+            ? [Math.min(a[0], b[0]), a[1], Math.max(a[2], b[2]), a[3]]
+            : undefined;
+      if (m) {
+        rs[i] = m;
+        rs.splice(j, 1);
+        j = i;
+      }
+    }
+  }
+  return rs;
+};
+
+/** The height of a rectangle's floor at (x, z). */
+export const heightAt = (w: World, p: Poly, x: number, z: number): number =>
+  p.r ? ground(w, x, z) : p.y;
+
+/** The relief's ground as rectangles of whole squares, none over the hole, a pit, past the bound or in too deep. */
+const lowlands = (w: World): Rect[] => {
+  const r = w.relief;
+  if (!r) {
+    return [];
+  }
+  const { x0, z0, cell, nx, nz, hole, pitted, bound } = r;
+  const dry = w.def.floor + WADE;
+  const [cx, cz, ea, eb] = bound;
+  const [mx, mz] = [nx - 1, nz - 1];
+  const over = (q: Rect, h: readonly number[]) =>
+    q[0] < h[2] && q[2] > h[0] && q[1] < h[3] && q[3] > h[1];
+  const free = new Uint8Array(mx * mz);
+  for (let j = 0; j < mz; j++) {
+    for (let i = 0; i < mx; i++) {
+      const q: Rect = [x0 + i * cell, z0 + j * cell, x0 + (i + 1) * cell, z0 + (j + 1) * cell];
+      let inside = true;
+      for (const [x, z] of [
+        [q[0], q[1]],
+        [q[2], q[1]],
+        [q[0], q[3]],
+        [q[2], q[3]],
+      ]) {
+        inside &&= ((x - cx) / ea) ** 2 + ((z - cz) / eb) ** 2 <= 1 && ground(w, x, z) >= dry;
+      }
+      free[i + j * mx] = +(inside && !over(q, hole) && !pitted[i + j * nx]?.some(p => over(q, p)));
+    }
+  }
+  const out: Rect[] = [];
+  for (let j = 0; j < mz; j++) {
+    for (let i = 0; i < mx; i++) {
+      if (!free[i + j * mx]) {
+        continue;
+      }
+      let a = 1;
+      while (i + a < mx && a < MERGE && free[i + a + j * mx]) {
+        a++;
+      }
+      let b = 1;
+      while (j + b < mz && b < MERGE) {
+        let row = true;
+        for (let k = 0; k < a; k++) {
+          row &&= !!free[i + k + (j + b) * mx];
+        }
+        if (!row) {
+          break;
+        }
+        b++;
+      }
+      for (let l = 0; l < b; l++) {
+        free.fill(0, i + (j + l) * mx, i + a + (j + l) * mx);
+      }
+      out.push([x0 + i * cell, z0 + j * cell, x0 + (i + a) * cell, z0 + (j + b) * cell]);
+    }
+  }
+  return out;
+};
+
+/**
+ * The floor of a world as rectangles a body's middle may stand on: each brush's top, and the
+ * relief's ground, less the footprint of what stands on it within a body's height: kept KEEP off
+ * a wall, cut to the edge of a box low enough to step onto (which is a floor of its own).
+ */
+export const floors = (w: World): Poly[] => {
+  const { brushes, floor, fires } = w.def;
+  const polys: Poly[] = [];
+  const add = (q: Rect, y: number, r: boolean, self: number) => {
+    const s = Math.max(q[2] - q[0], q[3] - q[1]) / 2 + KEEP;
+    let rs = [q];
+    for (const i of near(w, (q[0] + q[2]) / 2, (q[1] + q[3]) / 2, s)) {
+      const b = brushes[i];
+      if (i === self || b.max[0] <= q[0] - KEEP || b.min[0] >= q[2] + KEEP) {
+        continue;
+      }
+      if (b.max[2] <= q[1] - KEEP || b.min[2] >= q[3] + KEEP) {
+        continue;
+      }
+      // The floor under the brush: the highest and the lowest of the ground there, on the relief.
+      let [lo, hi] = [y, y];
+      if (r) {
+        const [ax, az] = [Math.max(q[0], b.min[0]), Math.max(q[1], b.min[2])];
+        const [bx, bz] = [Math.min(q[2], b.max[0]), Math.min(q[3], b.max[2])];
+        const gs = [
+          [ax, az],
+          [bx, az],
+          [ax, bz],
+          [bx, bz],
+          [(ax + bx) / 2, (az + bz) / 2],
+        ].map(([x, z]) => ground(w, x, z));
+        [lo, hi] = [Math.min(...gs), Math.max(...gs)];
+      }
+      const top = b.max[1];
+      // Under the floor, over a head, or a top no higher: on the relief a slab at its height (both
+      // are floor there: a slab half under the ground would leave a hole), on a brush one of the
+      // same height listed after this one (one rectangle is enough).
+      if (top < lo - 0.05 || b.min[1] >= hi + PLAYER_H - 0.05) {
+        continue;
+      }
+      if (top <= hi + 1e-3 && (r || !(top >= y - 1e-3 && i < self))) {
+        continue;
+      }
+      const k = top - hi <= STEP_H ? 0 : KEEP;
+      rs = rs.flatMap(c => cut(c, [b.min[0] - k, b.min[2] - k, b.max[0] + k, b.max[2] + k]));
+    }
+    // The map's flames (WorldDef.fires): the square round each one a body's middle burns in, on
+    // a floor within its height, is no floor, so a bot goes round (the user, 2026-11-29).
+    for (const [fx, fy, fz, fr, fh] of fires ?? []) {
+      const m = fr + PLAYER_R + 0.1;
+      if (fx + m <= q[0] || fx - m >= q[2] || fz + m <= q[1] || fz - m >= q[3]) {
+        continue;
+      }
+      const g = r ? ground(w, fx, fz) : y;
+      if (g < fy + fh && g + PLAYER_H > fy) {
+        rs = rs.flatMap(c => cut(c, [fx - m, fz - m, fx + m, fz + m]));
+      }
+    }
+    for (const c of merge(rs)) {
+      const [x, z] = [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2];
+      // A slab the relief buries is no floor.
+      if (c[2] - c[0] > 0.1 && c[3] - c[1] > 0.1 && (r || ground(w, x, z) <= y + 0.05)) {
+        polys.push({ q: c, y, ...(r ? { r } : {}) });
+      }
+    }
+  };
+  brushes.forEach((b, i) => {
+    // A road's top (Brush.road) is the vehicles': no floor of a way on foot.
+    if (b.max[1] > floor && !b.road) {
+      add([b.min[0], b.min[2], b.max[0], b.max[2]], b.max[1], false, i);
+    }
+  });
+  for (const q of lowlands(w)) {
+    add(q, 0, true, -1);
+  }
+  return polys;
+};

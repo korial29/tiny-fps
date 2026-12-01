@@ -1,0 +1,197 @@
+import { BEACH, HULL, ZED } from '../beach';
+import { HIGHLINE } from '../map';
+import { MOON, hops } from '../moon';
+import { ground } from '../relief';
+import { CROWN, LAGOON, UP, WAYS, flip, leap, mirror, twin } from '../routes';
+import type { Leg } from '../routes';
+import { SERAPH, ZED as SERAPH_ZED } from '../seraph';
+import type { World } from '../world';
+import type { Nav, Vec3 } from './types';
+import { HIGH_ROAD, LEAP, PACE, PORTAL, TRICK } from './constants';
+import { ACROSS, CROSSINGS, ROUTES, end } from './crossings';
+import { flat, floors } from './geometry';
+import { cells, portals } from './portals';
+import { locate } from './locate';
+
+/**
+ * Adds a route's legs from `start` as links: a jump with the run up to it, a slide; the runs
+ * between are the mesh's. With `toll`, the first is a crossing's (see Edge.toll).
+ */
+const links = (nav: Nav, w: World, start: Vec3, legs: Leg[], route = -1, toll = false): void => {
+  let at = start;
+  legs.forEach((l, k) => {
+    const next = legs[k + 1];
+    if (l.k === 'go' && next?.k === 'leap' && next.sprint) {
+      return;
+    }
+    const run = legs[k - 1]?.k === 'go' && l.k === 'leap' && l.sprint;
+    // A run-up's start: the run before the jump left `at` where it was.
+    const from = at;
+    if (l.k !== 'go') {
+      const [i] = locate(nav, w, from);
+      const [j] = locate(nav, w, end(l));
+      if (i >= 0 && j >= 0) {
+        const tricky =
+          l.k === 'hang' ||
+          (l.k === 'leap' &&
+            (l.dash !== undefined || l.double !== undefined || l.run || !!l.kicks));
+        const pts = run ? [from, end(legs[k - 1]), end(l)] : [from, end(l)];
+        let len = 0;
+        for (let n = 1; n < pts.length; n++) {
+          len += flat(pts[n - 1][0], pts[n - 1][2], pts[n][0], pts[n][2]);
+        }
+        nav.out[i].push({
+          to: j,
+          from,
+          end: end(l),
+          legs: run ? [legs[k - 1], l] : [l],
+          route,
+          cost: len / PACE + (tricky ? TRICK : LEAP),
+          ...(toll && k === 0 ? { toll } : {}),
+        });
+      }
+    }
+    at = end(l);
+  });
+};
+
+const build = (w: World): Nav => {
+  const polys = floors(w);
+  const grid = new Map<number, number[]>();
+  polys.forEach((p, i) =>
+    cells(p.q, PORTAL, k => {
+      const list = grid.get(k);
+      if (list) {
+        list.push(i);
+      } else {
+        grid.set(k, [i]);
+      }
+    }),
+  );
+  const route = new Int8Array(polys.length).fill(-1);
+  const nav: Nav = { polys, out: portals(w, polys, grid), grid, route, ways: ROUTES.length };
+  if (w.def === HIGHLINE) {
+    const [red] = w.def.teams;
+    for (const f of [(l: Leg) => l, flip]) {
+      const z = (p: Vec3): Vec3 => (f === flip ? [p[0], p[1], 240 - p[2]] : p);
+      ROUTES.forEach((r, k) => {
+        const [sx, sy, sz] = red.spawns[r.start];
+        links(nav, w, z([sx, sy, sz]), r.out.map(f), k);
+        if (r.flag.length) {
+          links(nav, w, z(red.base), [...r.flag, ...r.out].map(f), k);
+        }
+        links(nav, w, z(r.mid), r.in.map(f), k);
+      });
+      for (const u of Object.values(UP)) {
+        links(nav, w, z(u.from), u.legs.map(f));
+      }
+    }
+  }
+  if (w.def === MOON) {
+    // A rectangle across the rille's middle line, within one of them.
+    polys.forEach(({ q }, i) => {
+      const a = ACROSS.find(([x0, x1]) => q[0] < x1 && q[2] > x0 && q[1] < 140 && q[3] > 140);
+      if (a) {
+        route[i] = a[2];
+      }
+    });
+    // The jumps between the rift's islands, both ways and both sides: a run-up of 6 m, then the leap.
+    for (const { from, to, sprint } of hops()) {
+      for (const [a, b] of [
+        [from, to],
+        [to, from],
+      ]) {
+        for (const side of [1, -1]) {
+          const [ax, az, bx, bz] = [a[0], 140 + side * a[1], b[0], 140 + side * b[1]];
+          const l = Math.hypot(bx - ax, bz - az);
+          const [sx, sz] = [ax - (6 * (bx - ax)) / l, az - (6 * (bz - az)) / l];
+          const y = Math.max(ground(w, bx, bz), 0);
+          links(
+            nav,
+            w,
+            [sx, Math.max(ground(w, sx, sz), 0), sz],
+            [leap([ax, az], [bx, bz], y, { sprint })],
+          );
+        }
+      }
+    }
+    for (const [k, [x, y, z], legs] of CROSSINGS) {
+      links(nav, w, [x, y, z], legs, k, true);
+      links(
+        nav,
+        w,
+        [x, y, 280 - z],
+        legs.map(l => mirror(l, 280)),
+        k,
+        true,
+      );
+    }
+  }
+  if (w.def === BEACH) {
+    // Landfall's five ways across the wreck's line, a route each: the high road (up a wing and
+    // through the gallery, or any floor over the hold), the hold, the west gap with the tail's
+    // inside, the east gap with the nose's, and round the tail by the lagoon. Five, an odd number:
+    // ids alternate between the teams, and an even count would give each team half the ways.
+    const [[tail], [west, east]] = HULL.sections;
+    nav.ways = 5;
+    polys.forEach(({ q, y, r }, i) => {
+      if (q[1] <= ZED / 2 && q[3] >= ZED / 2) {
+        const x = (q[0] + q[2]) / 2;
+        route[i] = !r && y > HIGH_ROAD ? 0 : x < tail ? 4 : x < west ? 2 : x < east ? 1 : 3;
+      }
+    });
+    const [x, z] = LAGOON.start;
+    for (const blue of [false, true]) {
+      const legs = [...LAGOON.out, ...LAGOON.in.map(l => mirror(l, ZED))];
+      const sz = blue ? ZED - z : z;
+      links(
+        nav,
+        w,
+        [x, ground(w, x, sz), sz],
+        blue ? legs.map(l => mirror(l, ZED)) : legs,
+        4,
+        true,
+      );
+    }
+  }
+  if (w.def === SERAPH) {
+    // Seraphfall's three routes (routes/seraph.ts), an index each as HIGHLINE's: the Halo over the
+    // back, the Ribs through the chest, the Chains under it. The Chains' stair and its walk round
+    // are the mesh's own, so a bot always has a way; the links are the fast lines. The floors on
+    // the centre line are each route's crossing.
+    nav.ways = WAYS.length;
+    const [red] = w.def.teams;
+    const line = SERAPH_ZED / 2;
+    polys.forEach(({ q, y }, i) => {
+      if (q[1] <= line && q[3] >= line) {
+        route[i] = WAYS.findIndex(r => r.mid[1] === y);
+      }
+    });
+    for (const f of [(l: Leg) => l, twin]) {
+      const z = (p: Vec3): Vec3 => (f === twin ? [p[0], p[1], SERAPH_ZED - p[2]] : p);
+      WAYS.forEach((r, k) => {
+        const [sx, sy, sz] = red.spawns[r.start];
+        links(nav, w, z([sx, sy, sz]), r.out.map(f), k);
+        links(nav, w, z(r.mid), r.in.map(f), k);
+      });
+      // The spur up to the ring and its double damage: nobody's route.
+      links(nav, w, z(CROWN.from), CROWN.up.map(f));
+    }
+  }
+  return nav;
+};
+
+const built = new WeakMap<World, Nav>();
+
+/** Whether the bots' map of a world is built. */
+export const navBuilt = (w: World): boolean => built.has(w);
+
+/** The bots' map of a world, built once per world. */
+export const navOf = (w: World): Nav => {
+  let nav = built.get(w);
+  if (!nav) {
+    nav = build(w);
+    built.set(w, nav);
+  }
+  return nav;
+};

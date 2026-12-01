@@ -151,10 +151,13 @@ export const decors = new Map<WorldDef, Decor>();
 
 /**
  * The scenery of the map `def`: none for a map that has no chunk of its own (Highline), and one
- * already loaded, at once; else a promise of it, from Tranquility's or Landfall's chunk.
+ * already loaded, at once; else a promise of it, from Tranquility's, Landfall's or Seraphfall's chunk.
  */
 export const decor = (def: WorldDef): Decor | Promise<Decor> => {
-  const had = def.scenery === 'moon' || def.scenery === 'beach' ? decors.get(def) : BARE;
+  const had =
+    def.scenery === 'moon' || def.scenery === 'beach' || def.scenery === 'seraph'
+      ? decors.get(def)
+      : BARE;
   if (had) {
     return had;
   }
@@ -162,7 +165,9 @@ export const decor = (def: WorldDef): Decor | Promise<Decor> => {
   return (
     def.scenery === 'moon'
       ? import('../tranquility').then(m => drive(m.default(def)))
-      : import('../landfall').then(m => drive(m.default(def)))
+      : def.scenery === 'seraph'
+        ? import('../seraphfall').then(m => drive(m.default()))
+        : import('../landfall').then(m => drive(m.default(def)))
   ).then(keep);
 };
 
@@ -182,13 +187,16 @@ export const scenery = (world: World, d = BARE): number[] =>
           ...plumes(world.def, d.blazes),
           ...lagoon(world.def),
         ]
-      : [
-          ...level(city(world)),
-          ...street(world.def),
-          ...trees(world.def),
-          ...vision(world.def),
-          ...zones(world.def),
-        ];
+      : world.def.scenery === 'seraph'
+        ? // Seraphfall (docs/SERAPH.md): its brushes are ghosts, the angel drawn over them is its chunk's (seraph/).
+          [...level(world), ...d.land, ...vision(world.def), ...zones(world.def)]
+        : [
+            ...level(city(world)),
+            ...street(world.def),
+            ...trees(world.def),
+            ...vision(world.def),
+            ...zones(world.def),
+          ];
 
 /** The height the fog layer is anchored at: the lowest top of the world, so that at a roof the layer is a few percent of the haze at most. */
 export const fogRef = ({ brushes }: WorldDef) => Math.min(...brushes.map(b => b.max[1]));

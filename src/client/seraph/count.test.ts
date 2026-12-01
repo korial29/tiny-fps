@@ -1,0 +1,24 @@
+import { writeFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { STRIDE } from '../mesh';
+import { COUNT, sculpture } from './index';
+
+/** The map's own scenery may have this many vertices at most (docs/SERAPH.md "Visuals"). */
+const BUDGET = 400_000;
+
+test('the sculpture holds its budget of vertices, every family counted', () => {
+  const g = sculpture();
+  let n = g.next();
+  while (!n.done) {
+    n = g.next();
+  }
+  const total = n.value.length / STRIDE;
+  // SERAPH_COUNT=<file> writes the counts there: the test run is quiet.
+  if (process.env.SERAPH_COUNT) {
+    writeFileSync(process.env.SERAPH_COUNT, `${JSON.stringify(COUNT)} ${total}\n`);
+  }
+  expect(n.value.every(Number.isFinite)).toBe(true);
+  expect(Object.values(COUNT).reduce((a, b) => a + b, 0)).toBe(total);
+  expect(Object.values(COUNT).every(c => c > 0)).toBe(true);
+  expect(total).toBeLessThan(BUDGET);
+});

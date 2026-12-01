@@ -13,6 +13,7 @@ import type { CtfScene } from '../flag';
 import { drawDrops, fall } from '../drops';
 import type { Vec3 } from '../mesh';
 import { PACK } from '../pack';
+import { createMotes } from '../seraph-sky/motes';
 import type { Prints } from '../prints';
 import { battery, cell, kit, racks, vest } from '../props';
 import { JOINT, turn } from '../rig';
@@ -76,6 +77,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const spins: number[] = [];
   const was: [number, number][] = [];
   const dust = createDust();
+  // Seraphfall's embers and feathers (seraph-sky/motes.ts).
+  const motes = world.def.scenery === 'seraph' ? createMotes(world.def) : undefined;
   const rgb = createRgb();
   // Only the city has traffic.
   const drive = world.def.scenery ? () => {} : traffic(world.def);
@@ -169,6 +172,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       // The dust off their wheels is smoke: it casts nothing wherever it is in the list.
       dust.update(cars, world, dt, eye);
       dust.draw(v);
+      motes?.(v, eye, fwd, now);
       // A carried flag is strapped to its carrier's chest.
       const chests = new Map<number, [Vec3, Quat]>();
       const own = colors.get(body?.id ?? self?.id ?? -1);

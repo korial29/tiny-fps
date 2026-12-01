@@ -375,5 +375,85 @@ export const sky = (): Float32Array => {
   return finish(mix, new Float32Array(mix.length / 2));
 };
 
+/**
+ * Seraphfall's chords, two bars each, in semitones above A2, the bass first: Dm, Bb and Gm over a
+ * held D, then A without its third resolving to the D.
+ */
+export const NAVE = [
+  [-7, 5, 8, 12],
+  [-7, 5, 8, 13],
+  [-7, 5, 10, 13],
+  [-12, 4, 7, 12],
+];
+/**
+ * The bell over them, a beat a character, as the moon's lead: a letter a note from C4 at a. It
+ * tolls twice a bar the first time round, and falls from the octave the second.
+ */
+export const KNELL = ['j...f...k...f...k...h...e...b...', 'o...j.f.o...k.f.m.k.h...j.e.b...'];
+
+/**
+ * Seraphfall's music, a dirge: sixteen bars in D minor at 60 bpm (a beat is a second). An organ
+ * holds each chord over a pedal (a table of its stops, the unison beating at half a hertz), and a
+ * bell tolls a slow falling motif: a hum under its strike, a minor third over it as a cast bell
+ * has, and one far echo. Like music(): mono at MUSIC_RATE, deterministic, its end joining its
+ * start.
+ */
+export const dirge = (): Float32Array => {
+  const n = MUSIC_RATE * 64;
+  // Two seconds of A2 on an organ: the stops at 8, 4, 2 2/3, 2 and 1 foot, and the unison twice.
+  const table = new Float32Array(2 * MUSIC_RATE + 1);
+  for (let i = 0; i <= 2 * MUSIC_RATE; i++) {
+    const w = (Math.PI * i) / MUSIC_RATE;
+    table[i] =
+      Math.sin(220 * w) +
+      Math.sin(221 * w) +
+      0.6 * Math.sin(440 * w) +
+      0.3 * Math.sin(660 * w) +
+      0.25 * Math.sin(880 * w) +
+      0.08 * Math.sin(1760 * w);
+  }
+  // The organ repeats every eight bars: rendered once over half the loop. The bass is louder.
+  const pads = new Float32Array(n / 2);
+  NAVE.forEach((c, i) =>
+    c.forEach((s, k) =>
+      add(
+        pads,
+        table,
+        i * 8 * MUSIC_RATE,
+        2 ** (s / 12),
+        k ? 0.05 : 0.09,
+        10.5 * MUSIC_RATE,
+        2 * MUSIC_RATE,
+        2.5 * MUSIC_RATE,
+      ),
+    ),
+  );
+  const mix = new Float32Array(n);
+  // A3 struck: the strike note, the hum an octave under it, the tierce and the octave over it,
+  // which die first.
+  const bell = synth([2, 220, 0, 0.004, 0, 3, 0, 1, 0, 1, 0.3], 1, MUSIC_RATE);
+  for (const [hz, d, vol] of [
+    [110, 3, 0.2],
+    [262, 1.6, 0.14],
+    [440, 1.2, 0.1],
+    [587, 0.4, 0.06],
+  ]) {
+    synth([2, hz, 0, 0.004, 0, d, 0, 1, 0, 1, vol], 1, MUSIC_RATE).forEach(
+      (x, i) => (bell[i] += x),
+    );
+  }
+  for (let b = 0; b < 64; b++) {
+    const c = KNELL[b >> 5][b & 31];
+    for (let e = 0; c >= 'a' && e < 2; e++) {
+      add(mix, bell, (b + 1.5 * e) * MUSIC_RATE, 2 ** ((key(c) - 57) / 12), 0.9 * 0.25 ** e);
+    }
+  }
+  return mixdown(mix, pads);
+};
+
 /** The music of each map by its key; the others play music(). */
-export const SONGS: Record<string, () => Float32Array> = { tranquility: moon, highline: sky };
+export const SONGS: Record<string, () => Float32Array> = {
+  tranquility: moon,
+  highline: sky,
+  seraphfall: dirge,
+};

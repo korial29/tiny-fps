@@ -20,15 +20,15 @@ worth taking, what tiny-fps took, and what is left.
 
 ## What tiny-fps has taken
 
-| UT2004                 | tiny-fps                                                                                                                                                                                                                                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Skill and traits       | `personaOf(id, skill)`: the aim's first error, the reaction, the aim's turn rate, its wander, its lead and how fast it reads a change of speed, its warning shots, Jumpiness, how long it strafes one way, its chance of dodging a ball. `Rules.botSkill`, `BOT_SKILL` on the server, 0 to 7, 4 when absent. |
-| Dodging projectiles    | `evade()`: an enemy ball that will pass within 1.3 m of the chest in the next half second is weighed once; with the bot's chance it dashes across the ball's way, away from it, where the floor is open. Not on a leg of a route, nor in the air.                                                            |
-| Moving in a fight      | `dodge()`: it strafes one way for a while, then the other, never toward a drop; now and then it jumps or dashes aside.                                                                                                                                                                                       |
-| Reach specs, JumpSpots | A navigation mesh (`nav.ts`): the brushes' tops and the relief as rectangles, joined by portals a body walks, drops or hops through; `routes.ts`'s legs and the moon's `CROSSINGS` as links (a jump, a dash, a double jump, a wall-run, as the tests fly them). A* then the funnel.                          |
-| AlternatePaths         | each bot prefers one of a map's three routes (`ROUTES`), by its id.                                                                                                                                                                                                                                          |
-| Squads                 | `squad()`: roles handed out by the team's numbers each tick (below); the carrier runs rather than fights.                                                                                                                                                                                                    |
-| Moving about           | `walk()`: round a wall or a drop by the nearest open turn, onto a box low enough to jump, a dash where the way ahead is long, straight and wide, the look turning a little each tick.                                                                                                                        |
+| UT2004                 | tiny-fps                                                                                                                                                                                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Skill and traits       | `personaOf(id, skill)`: the aim's first error, the reaction, the aim's turn rate, its wander, its lead and how fast it reads a change of speed, its warning shots, Jumpiness, how long it strafes one way, its chance of dodging a ball. `Rules.botSkill`, `BOT_SKILL` on the server, 0 to 7, 4 when absent.                   |
+| Dodging projectiles    | `evade()`: an enemy ball that will pass within 1.3 m of the chest in the next half second is weighed once; with the bot's chance it dashes across the ball's way, away from it, where the floor is open. Not on a leg of a route, nor in the air.                                                                              |
+| Moving in a fight      | `dodge()`: it strafes one way for a while, then the other, never toward a drop; now and then it jumps or dashes aside.                                                                                                                                                                                                         |
+| Reach specs, JumpSpots | A navigation mesh (`nav.ts`): the brushes' tops and the relief as rectangles, joined by portals a body walks, drops or hops through; `routes.ts`'s legs and the moon's `CROSSINGS` as links (a jump, a dash, a double jump, a wall-run, wall-kicks, a slide, a hang and its vault, as the tests fly them). A* then the funnel. |
+| AlternatePaths         | each bot prefers one of a map's three routes (`ROUTES`, Seraphfall's `WAYS`), by its id.                                                                                                                                                                                                                                       |
+| Squads                 | `squad()`: roles handed out by the team's numbers each tick (below); the carrier runs rather than fights.                                                                                                                                                                                                                      |
+| Moving about           | `walk()`: round a wall or a drop by the nearest open turn, onto a box low enough to jump, a dash where the way ahead is long, straight and wide, the look turning a little each tick.                                                                                                                                          |
 
 Team assignments and pickup choices keep the same distance and id tie-breaks without sorting each tick.
 
@@ -140,3 +140,23 @@ They jumped too much, never took the moon's rovers, and flew off to the orbital 
 - **Cars** (`valet.ts`, `Persona.ride`): on a way of 70 m or more, with a free rover within 25 m that is no farther than half the way, a bot rolls once every 10 s against its `ride` (0.25 to 0.65, from its id). If it takes the car it walks to it, presses USE, plans its way from the wheel and drives along the nodes of its path up to the first leg of a jump, slows toward the end and gets out there. It also gets out when stuck, when a drop opens ahead or after 15 s. Not for a flag carrier. On Tranquility the rille cuts the way, so a ride is the run from the base to the crossing.
 - **The ship**: no bot is sent to the station until 150 s of the match have run (`SORTIE_AFTER` in `room.ts`).
 - **The bunker** (Landfall, the user, 2026-11-29; `room/bunker.ts`): the same mission walked, not flown. From `SORTIE_AFTER`, one bot a team (the nearest to the console) goes in by its path and presses (`walkIn()` in `sortie.ts`). It arms only while its team is not ahead, always cancels the enemy's countdown and stays by the console while its own runs. It takes no car on the way (`ride()` in `bot/goal.ts`).
+
+## Seraphfall's legs (the user, 2026-11-30)
+
+Seraphfall (docs/SERAPH.md) chains wall-kicks, a vault off a hang and a slide into a jump, which
+the legs could not say. They can now, and the bots fly them:
+
+- **Kicks.** A `leap` with `kicks` kicks off each wall-run at the step given, in order; between two
+  facing walls each kick lands on the other. `via` is the point looked at until the last kick. Its
+  dash and second jump count from the last kick.
+- **Hang.** A `hang` leg comes to its edge braking, backs off it crouched, catches it, then lets go
+  or turns and vaults.
+- **One stepper.** `airborne()` and `hanging()` (`routes/legs.ts`) give the keys of each step to
+  the tests' pilot and to `BotMove.fly()` alike. A class that jumps unlike the marine does not steer
+  a leap with kicks in the air: braking between two walls ends the wall-run.
+- **Three ways.** `nav.ts` links `HALO`, `RIBS` and `CHAINS` and their twins; a bot prefers the
+  route of its id modulo 3. A link a bot came down off costs more for the room's life, for every
+  class: the ninja's failed kicks send the marines round too.
+
+Judged on 24 matches: Seraphfall 5.75 captures, 14.1 falls and 27.9 blocks a match; Highline equal
+to master match for match (7.13 captures, 6.58 falls, 26.54 blocks).

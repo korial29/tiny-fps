@@ -1,0 +1,209 @@
+// The bots on Seraphfall (docs/SERAPH.md, docs/BOTS.md): their map knows the three routes, a bot
+// alone flies each of them with the real physics, kicks, vault and all, and a match of bots scores.
+import { describe, expect, it } from 'vitest';
+import { Bot } from './bot';
+import { FALL_SAFE } from './constants';
+import { navOf, path } from './nav';
+import type { Step, Vec3 } from './nav';
+import { move, spawn } from './physics';
+import { decodeSnapshot } from './protocol';
+import { Room } from './room';
+import { WAYS } from './routes';
+import { KEY as MAP, MID, SERAPH } from './seraph';
+import { EV, FLAG, MODE } from './types';
+import type { Conn, FlagState, PlayerState } from './types';
+import { build } from './world';
+
+const world = build(SERAPH);
+const nav = navOf(world);
+const [red, blue] = SERAPH.teams;
+const NAMES = ['Halo', 'Ribs', 'Chains'];
+/** The height a way crosses the centre line at: its last point within 8 m of it. */
+const height = (steps: Step[]): number =>
+  steps.filter(s => Math.abs(s.to[2] - MID) < 8).at(-1)?.to[1] ?? NaN;
+
+describe('SERAPHFALL, the bots’ map', () => {
+  it('joins the two camps by three routes at three heights, one for each a bot prefers, both ways', () => {
+    expect(nav.ways).toBe(3);
+    for (const [from, to] of [
+      [red, blue],
+      [blue, red],
+    ]) {
+      const [x, y, z] = from.spawns[0];
+      for (const [k, r] of WAYS.entries()) {
+        const steps = path(nav, world, [x, y, z], to.base, k);
+        expect(steps.at(-1)!.to, NAMES[k]).toEqual(to.base);
+        expect(height(steps), NAMES[k]).toBe(r.mid[1]);
+        // Its own route's links, and nobody else's.
+        const legs = steps.filter(s => s.leg);
+        expect(legs.length).toBeGreaterThan(3);
+        expect(
+          legs.every(s => s.edge!.route === k || s.edge!.route === -1),
+          NAMES[k],
+        ).toBe(true);
+      }
+      // The carrier's way home is the quickest, whichever it is.
+      expect(path(nav, world, to.base, from.base).at(-1)!.to).toEqual(from.base);
+    }
+  });
+
+  it('flies each route’s own moves: the Quill’s four kicks, the Collarbone’s slide, the chains’ vault', () => {
+    const [x, y, z] = red.spawns[0];
+    const legs = (k: number) =>
+      path(nav, world, [x, y, z], blue.base, k).flatMap(s => (s.leg ? [s.leg] : []));
+    const halo = legs(0);
+    expect(halo.filter(l => l.k === 'leap' && l.kicks?.length === 4)).toHaveLength(1);
+    expect(halo.filter(l => l.k === 'leap' && l.run && l.dash === 1)).toHaveLength(3);
+    const ribs = legs(1);
+    expect(ribs.filter(l => l.k === 'slide')).toHaveLength(2);
+    expect(ribs.filter(l => l.k === 'leap' && l.kicks?.length === 1)).toHaveLength(2);
+    const chains = legs(2);
+    expect(chains.filter(l => l.k === 'hang' && l.vault)).toHaveLength(1);
+    expect(chains.filter(l => l.k === 'leap' && l.dash !== undefined)).toHaveLength(1);
+    // The Chains' way up to the other camp is the stair: eleven pull-ups, the mesh's or the route's.
+    expect(chains.filter(l => l.k === 'leap' && !l.sprint).length).toBeGreaterThanOrEqual(11);
+  });
+
+  it('keeps a walked way for a route that failed: the stair, the walk round, the stair', () => {
+    // A bot of the Halo's whose every link has failed often goes by the mesh alone.
+    const again = build(SERAPH);
+    const other = navOf(again);
+    for (const es of other.out) {
+      for (const e of es) {
+        if (e.legs && e.legs.some(l => l.k === 'hang' || (l.k === 'leap' && l.sprint))) {
+          e.fails = 1000;
+        }
+      }
+    }
+    const [x, y, z] = red.spawns[0];
+    const steps = path(other, again, [x, y, z], blue.base, 0);
+    expect(steps.at(-1)!.to).toEqual(blue.base);
+    // Under the body at the centre line, on the sword's guard, and no vault on the way.
+    const low = steps.filter(s => Math.abs(s.to[2] - MID) < 20);
+    expect(low.length).toBeGreaterThan(0);
+    expect(low.every(s => s.to[1] <= WAYS[2].mid[1] + 0.1)).toBe(true);
+    expect(steps.some(s => s.leg?.k === 'hang')).toBe(false);
+  });
+});
+
+describe('SERAPHFALL, a bot alone with the real physics', () => {
+  const home: FlagState = { state: FLAG.HOME, by: 0, x: 0, y: 0, z: 0, left: 0 };
+
+  /**
+   * A bot of this id and team run until `done` (the other flag, unless given), from its spawn or
+   * from `from`: how high it crossed the centre line, whether it was put back at a spawn, whether
+   * it vaulted off a hang, its hardest landing, the modes it went through, how long it took and
+   * where it ended.
+   */
+  const flight = (
+    id: number,
+    team: number,
+    secs: number,
+    o: { from?: Vec3; flags?: FlagState[]; to?: Vec3 } = {},
+  ) => {
+    // Armed: it has no rack to go by first.
+    const armed = { ammo: 10, mag: 5, blade: true, rifle: 10, rail: 10 };
+    const state: PlayerState = { ...spawn(id, world, 0, team), ...armed };
+    if (o.from) {
+      [state.x, state.y, state.z] = o.from.map(Math.fround);
+    }
+    const me = { id, team, state };
+    const bot = new Bot(id);
+    const [bx, , bz] = o.to ?? SERAPH.teams[1 - team].base;
+    const modes = new Set<number>();
+    let [put, vault, y, hard, ev, k] = [false, false, NaN, 0, 0, 0];
+    for (; k < secs * 60 && (state.x - bx) ** 2 + (state.z - bz) ** 2 >= 4; k++) {
+      const [z, was] = [state.z, state.mode];
+      const i = bot.think({ me, others: [], flags: o.flags ?? [home, home], world });
+      move(state, { ...i, seq: k & 0xffff }, world, team);
+      put ||= !!(state.ev & EV.RESPAWN);
+      ev |= state.ev;
+      modes.add(state.mode);
+      // Off a hang by a jump that is no climb: the vault.
+      vault ||= was === MODE.HANG && state.mode === MODE.AIR && !!(state.ev & EV.JUMP);
+      hard = state.ev & EV.LAND ? Math.max(hard, state.fall) : hard;
+      if ((z - MID) * (state.z - MID) <= 0 && z !== state.z) {
+        y = state.y;
+      }
+    }
+    return { put, vault, y, hard, ev, modes, seconds: k / 60, state };
+  };
+
+  for (const [k, r] of WAYS.entries()) {
+    it(`runs the ${NAMES[k]} to the other flag, red and blue, never fallen nor hurt by a landing`, () => {
+      for (const team of [0, 1]) {
+        const f = flight(k, team, 60);
+        expect([team, f.put, f.y]).toEqual([team, false, r.mid[1]]);
+        expect(f.hard).toBeLessThanOrEqual(FALL_SAFE);
+        // 26.4 s, 26.6 s and 30.6 s when the routes were written: the tests' pilot takes 23.8,
+        // 25.5 and 31.4 (a bot comes at each take-off from its own run-in).
+        expect(f.seconds).toBeLessThan([28, 28, 33][k]);
+        // What the route is made of was flown, not walked round: wall-runs, the slide, the vault,
+        // the dash in the air (the Ribs have none).
+        expect([
+          !!(f.ev & EV.WALLRUN_START),
+          f.modes.has(MODE.SLIDE),
+          f.vault,
+          !!(f.ev & EV.DASH),
+        ]).toEqual(
+          [
+            [true, false, false, true],
+            [true, true, false, false],
+            [false, false, true, true],
+          ][k],
+        );
+        expect(!!(f.ev & EV.GRAB) && !!(f.ev & EV.CLIMB)).toBe(true);
+      }
+    });
+  }
+
+  it('carries the flag home from the other camp by the quickest way, unhurt, whatever its own route', () => {
+    for (const team of [0, 1]) {
+      for (const id of [0, 1, 2]) {
+        const flags = [home, home];
+        const [x, y, z] = SERAPH.teams[1 - team].base;
+        flags[1 - team] = { state: FLAG.CARRIED, by: id, x, y, z, left: 0 };
+        const f = flight(id, team, 60, { from: [x, y, z], flags, to: SERAPH.teams[team].base });
+        expect([team, id, f.put]).toEqual([team, id, false]);
+        expect(f.hard).toBeLessThanOrEqual(FALL_SAFE);
+        expect(f.seconds).toBeLessThan(33);
+      }
+    }
+  });
+});
+
+describe('SERAPHFALL, a match of bots', () => {
+  it('has a bot take the other flag and carry it home to score', () => {
+    const room = new Room({ bots: 9, map: MAP });
+    let last: ArrayBuffer | undefined;
+    const c: Conn = {
+      send: d => {
+        if (typeof d !== 'string') {
+          last = d;
+        }
+      },
+    };
+    room.connect(c);
+    room.receive(c, JSON.stringify({ t: 'join', name: 'bench' }));
+    const players = [
+      ...(
+        room as unknown as { peers: Map<Conn, { bot?: unknown; state: PlayerState }> }
+      ).peers.values(),
+    ];
+    const me = players.find(p => !p.bot)!;
+    let [score, carried, k] = [0, false, 0];
+    // One match is one draw: the match is given 15 minutes.
+    for (; k < 60 * 900 && !score; k++) {
+      // The bench lies down: he touches no flag and nobody shoots him.
+      me.state.down = 999;
+      room.tick();
+      if (last && k % 30 === 0) {
+        const snap = decodeSnapshot(last)!;
+        carried ||= snap.flags.some(f => f.state === FLAG.CARRIED);
+        score = snap.score[0] + snap.score[1];
+      }
+    }
+    expect(carried).toBe(true);
+    expect(score).toBe(1);
+  });
+});

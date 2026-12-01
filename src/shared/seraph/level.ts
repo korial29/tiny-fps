@@ -1,0 +1,112 @@
+// Seraphfall's assembly (docs/SERAPH.md): red's half, flipped for blue's, the centre line, the
+// spawns, the pickups and the WorldDef. Every piece notes its boxes into `mine` and `line` as it is
+// imported, before LAYOUT reads them.
+import type { Brush, Spawn, WorldDef } from '../world';
+import { both, box, flip, flipPoint, ghost, line, mine, on } from './boxes';
+import { BASE, BLADES, GUNS, PERCH_BOX, RAILS, RIFLES, SPAWNS } from './camp';
+import { ANCHOR, chains, DEEP, DECK_BOX, EMBERS } from './chains';
+import { STONE, ZED, type Piece, type Vec3 } from './constants';
+import { FRAME, LEVEL, WING } from './frame';
+import { FURY, halo } from './halo';
+import { heart, VEST } from './heart';
+import { GUARD_BOX, PLATE, sword } from './sword';
+import { BACK, RIB_BOXES, SKULL_BOX, STERNUM, torso } from './torso';
+import { BONE_BOX, HALO_STEPS, QUILL_TOP, RIBS_STEPS, SHOULDER, wing } from './wing';
+
+/** How high the walls at the map's edges stand: nobody is over them. */
+const SKY = 60;
+
+const half: Brush[] = [
+  PERCH_BOX,
+  ...wing(),
+  ...RIB_BOXES,
+  ...chains(),
+  // The wall past the perch: nothing is seen of it, a body thrown that far stops there.
+  ghost(box(0, LEVEL.hell, WING.edge, FRAME.wide, SKY, ZED, STONE)),
+];
+
+const centre: Brush[] = [
+  ...torso(),
+  ...halo(),
+  ...sword(),
+  ...heart(),
+  // The walls along the body, past the tail and past the crown.
+  ghost(box(-2, LEVEL.hell, 0, 0, SKY, ZED, STONE)),
+  ghost(box(FRAME.wide, LEVEL.hell, 0, FRAME.wide + 2, SKY, ZED, STONE)),
+];
+
+/**
+ * Every box a runner touches, both halves, blue's mirrored, each with its kind: what the sculptor
+ * draws a mesh over, within SKIN of the box's faces, once the brushes are ghosts.
+ */
+export const LAYOUT: Piece[] = [
+  ...line,
+  ...mine,
+  ...mine.map((p): Piece => ({
+    ...p,
+    min: [p.min[0], p.min[1], ZED - p.max[2]],
+    max: [p.max[0], p.max[1], ZED - p.min[2]],
+  })),
+];
+
+const team = (red: boolean) => {
+  const side = (p: Vec3) => (red ? p : flipPoint(p));
+  return {
+    base: side(BASE),
+    spawns: red ? SPAWNS : SPAWNS.map(([x, y, z]): Spawn => [x, y, ZED - z, Math.PI]),
+    rack: side(GUNS),
+    blade: side(BLADES),
+    rail: side(RAILS),
+    rifle: side(RIFLES),
+  };
+};
+
+/** A point on a piece's top, `dx` and `dz` from its middle. */
+const off = (b: Brush, dx: number, dz = 0): Vec3 => {
+  const [x, y, z] = on(b);
+  return [x + dx, y, z + dz];
+};
+
+export const SERAPH: WorldDef = {
+  armor: true,
+  name: 'Seraphfall',
+  tag: 'A fallen angel in chains',
+  lore: 'A seraph the size of a city was struck down in the war of Heaven; seven chains caught it mid-fall, between Heaven above and Hell below. Two orders climb its body for the ember of its heart: the Ascendants would haul it back up, the Penitents would let it drop.',
+  brushes: [...half, ...half.map(flip), ...centre],
+  teams: [team(true), team(false)],
+  // Health: the camp, the Ribs' first feather, the shoulder, the anchor; the sternum and the guard's two arms.
+  packs: both(
+    [off(PERCH_BOX, -15, 5), on(RIBS_STEPS[0]), on(SHOULDER), off(ANCHOR, -6)],
+    off(STERNUM, -4),
+  ),
+  // Ammo: the camp, the Halo's first feather, the Quill's ledge, the bone's near end, the deck, the guard.
+  ammo: both([
+    off(PERCH_BOX, 15, 5),
+    on(HALO_STEPS[0]),
+    on(QUILL_TOP),
+    off(BONE_BOX, 0, 4),
+    on(DECK_BOX),
+    off(GUARD_BOX, 0, 12),
+  ]),
+  // Cells: the anchor, the back over each wing root; the skull, either side of the crest.
+  cells: both([off(ANCHOR, 6), off(BACK, 0, 8), off(SKULL_BOX, 0, 3.5)]),
+  // Armour: in the heart's basin.
+  vests: [VEST],
+  furies: [FURY],
+  plates: [PLATE],
+  floor: LEVEL.hell,
+  // No `water`: the basin is dry (heart.ts).
+  fires: both(EMBERS.map(([x, z]): Vec3 => [x, DEEP, z])).map(
+    ([x, y, z]): [number, number, number, number, number] => [x, y, z, EMBERS[0][2], 2.2],
+  ),
+  // Gold from straight overhead, a little toward the head, dim enough that a white feather keeps
+  // its shading; the dusk gold round the Gate over the horizon's amber (the Gate, the bruise away
+  // from it and the Maw below are the shader's, seraph-sky/glsl.ts), and a smoke-red haze.
+  sun: { dir: [0.24, 0.94, 0.24], color: [1.25, 1.08, 0.74] },
+  sky: [
+    [0.82, 0.6, 0.32],
+    [0.6, 0.29, 0.12],
+  ],
+  fog: [0.3, 0.07, 0.05, 0.002],
+  scenery: 'seraph',
+};

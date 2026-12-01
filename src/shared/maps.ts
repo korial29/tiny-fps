@@ -2,12 +2,14 @@
 import { BEACH } from './beach';
 import { HIGHLINE } from './map';
 import { MOON } from './moon';
+import { SERAPH } from './seraph';
 import type { WorldDef } from './world';
 
 export const MAPS: Record<string, WorldDef> = {
   highline: HIGHLINE,
   tranquility: MOON,
   landfall: BEACH,
+  seraphfall: SERAPH,
 };
 
 /** The map of a key; an unknown or missing one is HIGHLINE. */

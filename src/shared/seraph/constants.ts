@@ -1,0 +1,48 @@
+// Seraphfall's shared constants and types (docs/SERAPH.md), imported by every piece of the map.
+import { TEAM_TINT } from '../map';
+import { TEX } from '../types';
+
+export type Vec3 = [number, number, number];
+
+/** The key of the map in MAPS, Rules.map and the menus. */
+export const KEY = 'seraphfall';
+
+/** The seraph's wingspan is 200 m along z: a point at z has its twin at ZED - z. */
+export const ZED = 200;
+export const MID = ZED / 2;
+export const [RED, BLUE] = TEAM_TINT;
+export const { METAL, STEEL, PAINT, WOOD, STONE, GRATE } = TEX;
+
+/** Ambient tints of the drawn pieces: bone, feather, the chains' iron, the halo's gold, the ichor. */
+export const BONE: Vec3 = [0.92, 0.88, 0.78];
+export const PLUME: Vec3 = [0.86, 0.9, 1];
+export const IRON: Vec3 = [0.3, 0.27, 0.26];
+export const GOLD: Vec3 = [1, 0.78, 0.3];
+export const ICHOR: Vec3 = [0.55, 0.95, 1];
+
+/**
+ * What a box of the layout is, for the client's sculptor (LAYOUT, level.ts): each kind is drawn by
+ * one mesh family over ghost brushes. A drawn mesh stays within SKIN of every face a runner
+ * touches, so what is seen is what is run on.
+ */
+export type Kind =
+  | 'feather' // a primary or covert of a wing: a long slab, walked on top, run along its flanks
+  | 'bone' // the wing's arm, the collarbone and the shoulder
+  | 'rib' // an arch of the chest: a wall across the spine, run along
+  | 'vertebra' // a block of the spine, grabbed and climbed
+  | 'link' // a link of a chain, under the body
+  | 'halo' // an arc of the broken ring over the head
+  | 'sword' // the blade through the chest and its guard, under the body
+  | 'heart' // the basin of ichor and its rim
+  | 'perch'; // a camp's platform at a wing tip
+
+/** How far a drawn mesh may stand off the face of its ghost brush where a runner touches it, metres. */
+export const SKIN = 0.15;
+
+export interface Piece {
+  kind: Kind;
+  min: Vec3;
+  max: Vec3;
+  /** The axis the piece runs along, for the meshes that have a length (feathers, ribs, links). */
+  along?: 'x' | 'z';
+}

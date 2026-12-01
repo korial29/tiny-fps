@@ -7,7 +7,7 @@ import { STILL } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { axes } from '../gun';
 import { ACTION, BARREL_END, BARREL_R, BARREL_X, BARREL_Z } from '../gun/flak/constants';
-import { B } from '../gun/flak/shape';
+import { B, FLAK_SCALE } from '../gun/flak/shape';
 import { FLAK_HINGE, opening, shellFrame } from '../gun/flak';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -58,6 +58,8 @@ const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** Metres a hand may sink into a surface it lies on: a glove's skin, no more. */
 const SINK = 0.002;
+/** A point of the drawn gun's space back in the blockout's (FLAK_SCALE smaller), where the gun's numbers are. */
+const shrunk = (p: Vec3): Vec3 => p.map((c, i) => c / FLAK_SCALE[i]) as Vec3;
 
 /** Distance from `p` to the segment a–b. */
 const toSegment = (p: Vec3, a: Vec3, b: Vec3) => {
@@ -75,14 +77,15 @@ const inside = (g: Vec3, angle: number, shells?: [Vec3, Vec3[]]): string => {
   // Shut again: the inverse of hinged().
   const [c, s] = [Math.cos(angle), Math.sin(angle)];
   const [y, z] = [g[1] - FLAK_HINGE[1], g[2] - FLAK_HINGE[2]];
-  const shut: Vec3 = [g[0], y * c - z * s + FLAK_HINGE[1], y * s + z * c + FLAK_HINGE[2]];
+  const shut = shrunk([g[0], y * c - z * s + FLAK_HINGE[1], y * s + z * c + FLAK_HINGE[2]]);
   for (const x of [-BARREL_X, BARREL_X]) {
     if (toSegment(shut, B(x, 0, BARREL_Z), B(x, BARREL_END, BARREL_Z)) < BARREL_R - SINK) {
       return 'barrel';
     }
   }
   // The action, fixed: Blender (x, y, z) from the gun's space.
-  const [bx, by, bz] = [g[0], -g[2] - 0.13, g[1] + 0.025];
+  const o = shrunk(g);
+  const [bx, by, bz] = [o[0], -o[2] - 0.13, o[1] + 0.025];
   if (
     Math.abs(bx) < ACTION.a - SINK &&
     Math.abs(by - ACTION.y) < ACTION.l - SINK &&
@@ -93,9 +96,10 @@ const inside = (g: Vec3, angle: number, shells?: [Vec3, Vec3[]]): string => {
   if (shells) {
     const [foot, [r, , fw]] = shells;
     for (const x of [-BARREL_X, BARREL_X]) {
-      const a = foot.map((v, i) => v + r[i] * x) as Vec3;
-      const b = a.map((v, i) => v + fw[i] * 0.066) as Vec3;
-      if (toSegment(g, a, b) < 0.0102 - SINK) {
+      // The shells drawn FLAK_SCALE bigger, measured back in the blockout's metres.
+      const a = shrunk(foot.map((v, i) => v + r[i] * x * FLAK_SCALE[0]) as Vec3);
+      const b = shrunk(a.map((v, i) => v * FLAK_SCALE[i] + fw[i] * 0.066 * FLAK_SCALE[2]) as Vec3);
+      if (toSegment(o, a, b) < 0.0102 - SINK) {
         return 'shell';
       }
     }
@@ -138,7 +142,9 @@ describe('the left hand on the flak shotgun held, first person', () => {
       let [under, right, left, deep] = [1, 1, 1, 0];
       for (let v = 0; v < drawn.length; v += STRIDE) {
         const d = sub([drawn[v], drawn[v + 1], drawn[v + 2]], gun.t);
-        const g = [dot(d, ax[0]), dot(d, ax[1]), -dot(d, ax[2])].map(c => c / gun.k) as Vec3;
+        const g = shrunk(
+          [dot(d, ax[0]), dot(d, ax[1]), -dot(d, ax[2])].map(c => c / gun.k) as Vec3,
+        );
         if (g[2] > FORE.z0 || g[2] < FORE.z1) {
           continue;
         }

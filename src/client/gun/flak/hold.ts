@@ -7,6 +7,7 @@ import { clamp } from '../loft';
 import { flakBarrels } from './barrels';
 import { flak } from './fixed';
 import { BARREL_X, FLAK_BREECH, FLAK_GRIP, FLAK_HINGE, FLAK_MUZZLES, hinged } from './constants';
+import { FLAK_SCALE, grow } from './shape';
 
 const ease = (t: number) => {
   const u = clamp(t);
@@ -45,14 +46,15 @@ export const opening = (s: number): number =>
 /**
  * How far the shells stand out of their chambers at `s` of a reload, metres along the bores: the
  * spent ones drawn 3.5 cm out by the extractor and kicked out (eject), the new ones from 7 cm out,
- * pushed home by `home`.
+ * pushed home by `home`; as much longer as the gun and its shells are drawn (FLAK_SCALE).
  */
 export const shellsOut = (s: number): number =>
   s < 0
     ? 0
-    : s < FLAK_STEPS.eject
-      ? 0.035 * ease(span(s, 0.08, FLAK_STEPS.eject))
-      : 0.07 * (1 - ease(span(s, FLAK_STEPS.brought, FLAK_STEPS.home)));
+    : FLAK_SCALE[2] *
+      (s < FLAK_STEPS.eject
+        ? 0.035 * ease(span(s, 0.08, FLAK_STEPS.eject))
+        : 0.07 * (1 - ease(span(s, FLAK_STEPS.brought, FLAK_STEPS.home))));
 
 /** The barrels' frame in the world, opened by `angle`, for a gun with axes [right, up, forward]: its up and forward. */
 const tipped = ([, u, f]: Vec3[], angle: number): [Vec3, Vec3] => {
@@ -92,7 +94,7 @@ export const shellFrame = (at: Vec3, ax: Vec3[], s: number, k = 1): [Vec3, Vec3[
  * How far under the fore-end's middle the left hand's hold is, metres: the palm under its walnut,
  * the fingers up its sides short of the barrels (the user, 2026-12-01: they went into them).
  */
-const FORE_CUP = 0.027;
+const FORE_CUP = 0.027 * FLAK_SCALE[1];
 
 /**
  * Where the left hand holds the fore-end, opened by `angle`, and the way it runs forward under the
@@ -105,12 +107,21 @@ export const flakFore = (at: Vec3, ax: Vec3[], angle: number): [Vec3, Vec3] => [
 
 /**
  * The own left hand's hold on the fore-end in first person (the user, 2026-12-01: it floated
- * beside it). The fore-end, 5 cm wide, is narrower than the palm is long: the hand is rolled `roll`
- * radians about the barrels, its fingers rising to the right; its grip point `cup` from the
- * fore-end's middle along the palm's normal (toward the palm) and `slide` along the fingers; the
- * fingers closed by `curl` (0 open, 1 a fist) up its right side.
+ * beside it). The fore-end, 7 cm wide as drawn (FLAK_SCALE), is narrower than the palm is long:
+ * the hand is rolled `roll` radians about the barrels, its fingers rising to the right; its grip
+ * point `cup` from the fore-end's middle along the palm's normal (toward the palm), `slide` along
+ * the fingers and `right` to the gun's right, metres; the fingers closed by `curl` (0 open, 1 a
+ * fist) up its right side; and how far it drops to the gun's left and down off the fore-end on its
+ * way to the pouch (`under`).
  */
-export const FLAK_CRADLE = { roll: 0, cup: -0.01, slide: -0.015, curl: 0.3, under: [0.04, 0.06] };
+export const FLAK_CRADLE = {
+  roll: -0.2,
+  cup: 0.02,
+  slide: -0.015,
+  right: 0.02,
+  curl: 0.37,
+  under: [0.04, 0.06],
+};
 
 /**
  * flakFore() for the own hands (first person): where the left hand's grip is at `s0` of a reload,
@@ -120,7 +131,7 @@ export const flakCradle = (at: Vec3, ax: Vec3[], s0: number): [Vec3, Vec3, Vec3]
   const angle = opening(s0);
   const [up, fw] = tipped(ax, angle);
   const r = ax[0];
-  const { roll, cup, slide } = FLAK_CRADLE;
+  const { roll, cup, slide, right } = FLAK_CRADLE;
   const [c, s] = [Math.cos(roll), Math.sin(roll)];
   const palm = [0, 1, 2].map(i => r[i] * s + up[i] * c) as Vec3;
   const fing = [0, 1, 2].map(i => r[i] * c - up[i] * s) as Vec3;
@@ -137,7 +148,8 @@ export const flakCradle = (at: Vec3, ax: Vec3[], s0: number): [Vec3, Vec3, Vec3]
   const [left, down] = FLAK_CRADLE.under;
   return [
     [0, 1, 2].map(
-      i => mid[i] - palm[i] * cup + fing[i] * slide - (r[i] * left + up[i] * down) * k,
+      i =>
+        mid[i] - palm[i] * cup + fing[i] * slide + r[i] * right - (r[i] * left + up[i] * down) * k,
     ) as Vec3,
     fw,
     fing,
@@ -166,7 +178,8 @@ const [RED, BRASS] = [
 const made: number[][] = [];
 /**
  * Two shells side by side as they go into the chambers, `lod` 0 far to 2 close: their heads at
- * the origin, BARREL_X either side, their noses toward -z. Made once a level.
+ * the origin, BARREL_X either side, their noses toward -z, FLAK_SCALE bigger as the gun is. Made
+ * once a level.
  */
 export const shells = (lod: number): number[] => {
   if (made[lod]) {
@@ -182,6 +195,8 @@ export const shells = (lod: number): number[] => {
     }
     out.push(...brass, ...dress(smooth(HULL, sides, [x, 0, 0]), RED));
   }
+  // As big as the gun's chambers are drawn.
+  grow(out);
   return (made[lod] = out);
 };
 

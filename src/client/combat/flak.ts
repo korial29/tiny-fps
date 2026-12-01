@@ -4,9 +4,12 @@ import { FLAK_PELLET, FLAK_SHARD, FLAK_SHARDS, RECOIL } from '../../shared/const
 import type { Audio } from '../audio';
 import type { Burst } from '../balls';
 import type { Tracer } from '../beams';
-import { BARREL_X } from '../gun/flak/constants';
+import { FLAK_MUZZLES } from '../gun/flak/constants';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx';
+
+/** The right barrel's offset along the gun's right, as it is drawn (metres). */
+const BARREL_X = FLAK_MUZZLES[1][0];
 
 /** Whether a shot of the flak shotgun that put `n` balls in the air was both barrels' pellets (STRIKE.BUCK), not one barrel's shards. */
 export const bucked = (n: number): boolean => n !== FLAK_SHARDS;

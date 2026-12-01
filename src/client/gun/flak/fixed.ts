@@ -6,7 +6,7 @@ import { ACTION, BARREL_R, BARREL_X, BARREL_Z } from './constants';
 import { engraving } from './engrave';
 import type { Paint } from '../loft';
 import { brushed, dark, grained, polish, rubber } from './paint';
-import { B, at, bezier, cross, rbox, rev, section, skin, sweep, through } from './shape';
+import { B, at, bezier, cross, grow, rbox, rev, section, skin, sweep, through } from './shape';
 
 /** The stock's side, in Blender (y, z): its top line from the wrist back to the butt, its bottom line, and the butt pad's two edges. */
 const TOP = [
@@ -293,5 +293,6 @@ export const flak = (lod: number): number[] => {
     }
   }
   stock(out, close ? 8 : lod ? 4 : 3, close ? 12 : lod ? 6 : 4, close ? 3 : 1);
+  grow(out);
   return (fixed[lod] = out);
 };

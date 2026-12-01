@@ -128,36 +128,39 @@ export const wieldSword = (st: BodyState, c: SwordCtx) => {
 
 /**
  * How the left hand carries the flak shotgun's two shells and pushes them home (the user,
- * 2026-12-01): the fingers laid along them toward the chambers, turned `yaw` radians across them
- * to the right; the palm on their upper left (turned `tilt` from facing right toward facing down),
- * the back of the hand to the eye; the wrist bent, the forearm coming from the left and below, so
- * that it stays off the open breech. Its grip point `d` from the middle of their heads along the
- * palm's normal and `a` along the fingers; `hold` its reach and palm (wield()); how far the fingers
- * close; and how far the hand draws back off the shells once they are home.
+ * 2026-12-02, after the reference video: flat on the gun): the fingers and the palm's normal in
+ * the view (x right, y up, -z ahead), the fingers ahead and to the right, the palm down on the
+ * breech; its grip point `d` from the middle of the shells' heads along the palm's normal and `a`
+ * along the fingers; `hold` its reach and palm (wield()); how far the fingers close; how far the
+ * hand draws back off the shells once they are home (left, down, back) and how far the shells
+ * come round from the left on their way from the pouch (back, left, down), metres; and the way
+ * the elbow goes, in the view.
  */
 export const FLAK_PUSH = {
-  yaw: 0,
-  rise: 0.5,
-  tilt: 0.65,
-  d: 0.032,
-  a: -0.06,
+  view: [
+    [0.8, 0, -0.6],
+    [0, -1, 0],
+  ] as Vec3[],
+  d: 0.035,
+  a: -0.03,
   hold: [0.08, 0.02],
   curl: 0,
-  away: [0.08, 0.04, 0],
-  come: [0, 0.06],
+  away: [0.15, 0.1, 0],
+  come: [0, 0.3, 0.2],
+  pole: [-1, 0.3, 0] as Vec3,
 };
 
-/** The left hand on the flak shotgun's shells whose heads' middle is `foot`, axes [right, up, forward into the chambers]: its grip point, the fingers' way and the palm's normal. */
-const flakPush = (foot: Vec3, [r, up, fw]: Vec3[]): { at: Vec3; f: Vec3; n: Vec3 } => {
-  const { yaw, rise, tilt, d, a } = FLAK_PUSH;
-  const f = unit(
-    [0, 1, 2].map(
-      i => fw[i] * Math.cos(yaw) * Math.cos(rise) + r[i] * Math.sin(yaw) + up[i] * Math.sin(rise),
-    ) as Vec3,
-  );
-  const n = unit(
-    across([0, 1, 2].map(i => r[i] * Math.cos(tilt) - up[i] * Math.sin(tilt)) as Vec3, f),
-  );
+/**
+ * The left hand on the flak shotgun's shells whose heads' middle is `foot`: its grip point, the
+ * fingers' way and the palm's normal, with `view` from the view's space to the shells' own.
+ */
+export const flakPush = (
+  foot: Vec3,
+  view: (v: Vec3) => Vec3 = v => v,
+): { at: Vec3; f: Vec3; n: Vec3 } => {
+  const { d, a } = FLAK_PUSH;
+  const f = unit(view(FLAK_PUSH.view[0]));
+  const n = unit(across(view(FLAK_PUSH.view[1]), f));
   return { at: along(along(foot, f, a), n, -d), f, n };
 };
 
@@ -166,7 +169,7 @@ const flakPush = (foot: Vec3, [r, up, fw]: Vec3[]): { at: Vec3; f: Vec3; n: Vec3
  * (world): the wrist where wield() would put it (FLAK_PUSH.hold), the elbow toward `pole`, and the
  * hand turned on the forearm, the wrist bent as it must.
  */
-const pushWith = (q: Pose, at: Vec3, f: Vec3, n: Vec3, pole: Vec3) => {
+export const pushWith = (q: Pose, at: Vec3, f: Vec3, n: Vec3, pole: Vec3) => {
   const [far, palm] = FLAK_PUSH.hold;
   reach(q, solve(q), J.ARM_L, along(along(at, f, -far), n, -palm), pole);
   q.rot[J.HAND_L] = mul(inv(solve(q).rot[J.FOREARM_L]), frame(n, f));
@@ -263,22 +266,22 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
     // metres at most), not down onto its open barrels nor up through its action.
     if (st.me.flaked && f.carry) {
       const k = Math.sin(Math.PI * ease(span(sp, TAKEN, BROUGHT))) ** 0.5;
-      const [back, left] = FLAK_PUSH.come;
+      const [back, left, down] = FLAK_PUSH.come;
       f.carry = [
-        along(along(f.carry[0], f.carry[1][2], -back * k), turn(ga[0]), -left * k),
+        along(
+          along(along(f.carry[0], f.carry[1][2], -back * k), turn(ga[0]), -left * k),
+          turn(ga[1]),
+          -down * k,
+        ),
         f.carry[1],
       ];
     }
     st.carried = f.carry;
     const held = { ...q, rot: q.rot.slice() };
-    // Out of the pouch the flak shotgun's shells lie along the fingers, the palm on them. The
-    // carried frame's second axis is their down (fetched(): forward × right).
-    const push =
-      st.me.flaked && f.carry
-        ? flakPush(f.carry[0], [f.carry[1][0], mix([0, 0, 0], f.carry[1][1], -1), f.carry[1][2]])
-        : undefined;
+    // Out of the pouch the flak shotgun's shells lie under the flat hand, as at the breech.
+    const push = st.me.flaked && f.carry ? flakPush(f.carry[0], turn) : undefined;
     if (push) {
-      pushWith(held, push.at, push.f, push.n, turn([-0.5, -1, -0.35]));
+      pushWith(held, push.at, push.f, push.n, turn(FLAK_PUSH.pole));
     } else {
       wield(held, s, arm, f.at, f.g, turn([-0.5, -1, -0.35]));
     }
@@ -304,7 +307,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
       ? 0
       : 0.12 *
         (sp < TAP - 0.04 ? ease(span(sp, 0.64, TAP - 0.04)) : 1 - span(sp, TAP - 0.04, TAP) ** 3);
-    const push = fl ? flakPush(foot, [ra, su, up]) : undefined;
+    const push = fl ? flakPush(foot) : undefined;
     // The shells home, the hand draws back off them, out to the gun's left, down and back
     // (FLAK_PUSH.away, metres), so that it goes round the barrels to the fore-end.
     const off = push ? ease(span(sp, FLAK_STEPS.home, FLAK_STEPS.home + 0.05)) : 0;
@@ -323,7 +326,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
       shrug(held, s, arm, add(eye, turn(mid)));
     }
     if (push) {
-      pushWith(held, add(eye, turn(mid)), turn(push.f), turn(push.n), turn([-0.5, -1, -0.35]));
+      pushWith(held, add(eye, turn(mid)), turn(push.f), turn(push.n), turn(FLAK_PUSH.pole));
     } else {
       wield(
         held,

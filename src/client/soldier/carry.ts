@@ -4,7 +4,17 @@ import { TAU } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { KATANA_LEFT, KATANA_TILT, clasp, inv, reach, shrug, wield } from '../body';
-import { LONG_HOLD, RIFLE_HOLD, RIFLE_TILT, foregrip, kindOf, shouldered, swapOf } from '../gun';
+import {
+  FLAK_STEPS,
+  LONG_HOLD,
+  RIFLE_HOLD,
+  RIFLE_TILT,
+  foregrip,
+  kindOf,
+  shouldered,
+  span,
+  swapOf,
+} from '../gun';
 import { BEHIND, BOW, DEFLECT_LOW, SWAY, bent, deflect, locked, parrying, poised } from '../katana';
 import { add, basis, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -37,6 +47,13 @@ const HIP_SWAY = [0.025, 0.025, 0.06, 0.09];
  * throws the gun back and up (metres) and its muzzle up (the tangent, about 25 degrees).
  */
 const HIP_KICK = [0.28, 0.12, 0.05, 0.47];
+/**
+ * The flak shotgun broken open to reload, as in the own view (body/aim.ts FLAK_OPENED): its pad
+ * brought in toward the belly and up (metres to the right, up, ahead), its muzzles down and to the
+ * right (tangents), so that the left hand lies flat on its breech; and its flick shut at the end,
+ * the muzzles thrown up (the tangent at the peak).
+ */
+export const HIP_OPEN = { at: [-0.08, 0.14, 0.02], down: 0.35, right: 0.4, flick: 0.5 };
 /** The flak shotgun's stock pad in its own space (flak/fixed.ts BOTTOM and TOP's last points). */
 const FLAK_PAD: Vec3 = [0, -0.048, 0.067];
 /** How much further ahead the butt is when the gun points straight up or down the chest: its plate, on end, clear of it. */
@@ -116,10 +133,14 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     const [sw, bob] = [Math.sin(TAU * r.gait.phase), Math.cos(2 * TAU * r.gait.phase)];
     // A shot throws it back and its muzzle up, and it comes back in a quarter of a second.
     const kick = hip ? Math.max(0, 1 - r.since / HIP_KICK[0]) ** 2 : 0;
+    const sp = hip ? swapOf(p) : -1;
+    const open =
+      sp >= 0 ? ease(span(sp, 0.02, 0.12)) * (1 - ease(span(sp, FLAK_STEPS.shut - 0.04, 1))) : 0;
+    const flick = sp >= 0 ? Math.max(0, 1 - Math.abs(sp - FLAK_STEPS.shut) / 0.07) : 0;
     const swing = [
-      HIP[0] + HIP_SWAY[0] * sw * stride,
-      HIP[1] + HIP_SWAY[1] * bob * stride + HIP_KICK[2] * kick,
-      HIP[2] + HIP_SWAY[2] * sw * stride - HIP_KICK[1] * kick,
+      HIP[0] + HIP_SWAY[0] * sw * stride + HIP_OPEN.at[0] * open,
+      HIP[1] + HIP_SWAY[1] * bob * stride + HIP_KICK[2] * kick + HIP_OPEN.at[1] * open,
+      HIP[2] + HIP_SWAY[2] * sw * stride - HIP_KICK[1] * kick + HIP_OPEN.at[2] * open,
     ];
     const butt = hip
       ? ([0, 1, 2].map(
@@ -138,9 +159,10 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     const to = [0, 1, 2].map(
       i => (level[i] + (r.focus[i] - level[i]) * r.aim) * (1 - low) + (butt[i] + 30 * d[i]) * low,
     ) as Vec3;
-    if (kick > 0) {
+    if (kick > 0 || open > 0 || flick > 0) {
       const far = Math.hypot(...sub(to, butt));
-      [0, 1, 2].forEach(i => (to[i] += u[i] * far * HIP_KICK[3] * kick));
+      const lift = HIP_KICK[3] * kick - HIP_OPEN.down * open + HIP_OPEN.flick * flick;
+      [0, 1, 2].forEach(i => (to[i] += far * (u[i] * lift + x[i] * HIP_OPEN.right * open)));
     }
     const [at, ax] = hip
       ? shouldered(butt, to, x, u, kind, FLAK_PAD)

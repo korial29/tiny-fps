@@ -5,6 +5,7 @@ import { DISC_DRAW, DISC_HOLD, discOpen, drawDisc, drawHarpoon, harpoonFeed } fr
 import { PARRY_IN, cutting, ends as swordEnds, held as sword } from '../katana';
 import { add } from '../mesh';
 import { heldNinja } from '../ninja/held';
+import { throwOf } from '../ninja/throw';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 
@@ -44,6 +45,7 @@ export const armed = (d: Dress) => {
         p,
         Math.min(lod, 1) as 0 | 1,
         r.hold,
+        throwOf(p, r.since, r.before),
       );
     } else if (isHunter && p.rifled && (p.clip || r.disc < DISC_DRAW.grab)) {
       // His disc is out: the hand is empty until it comes back (gun.ts DISK_LOST). Or still on

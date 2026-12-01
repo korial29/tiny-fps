@@ -86,6 +86,7 @@ export const createRunner = (
     fours,
     dash: +dashing(p),
     since: 1e3,
+    before: Infinity,
     aim: 0,
     focus: far(p),
     prog: -1,

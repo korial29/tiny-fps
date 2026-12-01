@@ -61,7 +61,9 @@ export const animate = (
       r.gait.update(p, dt, floor, seat);
       r.fours?.update(p, dt, floor);
       r.dash += (+dashing(p) - r.dash) * (1 - Math.exp(-dt * DASH_RATE));
+      const was = r.since;
       r.since = p.shots == r.p.shots && !p.zapping ? r.since + dt : 0;
+      r.before = r.since ? r.before : was;
       // A shot raises the gun at once, so that it points at the shot when the beam is drawn.
       r.aim = r.since == 0 ? 1 : r.aim + (+(r.since < AIMING) - r.aim) * (1 - Math.exp(-dt * 12));
       r.focus = r.since < AIMING ? (world ? focus(p, world)[0] : far(p)) : r.focus;

@@ -110,6 +110,8 @@ export interface BodyState {
   cannon: number;
   /** Seconds since the own player's last shot (`shots`): the ninja's loose of an arrow. */
   loosed: number;
+  /** The seconds between the last two shots: a throw fades in from the one before (ninja/throw.ts). */
+  before: number;
   /** The ninja's yumi in view as of the last pose() (ninja/view.ts), undefined out of his hands. */
   bow: BowView | undefined;
   /** Whether the Hunter's own shoulder cannon is in use (the state drawn has it masked). */
@@ -184,6 +186,7 @@ export const createState = (world?: World): BodyState => {
     cannon: 0,
     railed: false,
     loosed: Infinity,
+    before: Infinity,
     bow: undefined,
     since: 9,
     fresh: firsts(),

@@ -33,6 +33,7 @@ import {
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { heldNinja } from '../ninja/held';
+import { throwOf } from '../ninja/throw';
 import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor';
 import {
@@ -239,6 +240,7 @@ export const drawOf =
             st.me,
             2,
             st.bow,
+            st.me && throwOf(st.me, st.loosed, st.before),
           );
         } else if (st.hunter && kind === 0 && !sided) {
           // In close detail (lod 2): the round scope and the lit buttons (harpoonFine()).

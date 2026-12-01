@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from './constants';
-import { decodeSnapshot } from './protocol';
+import { FRAG, decodeSnapshot } from './protocol';
 import { Room } from './room';
 import { FLAG } from './types';
 import type { Conn, PlayerState } from './types';
@@ -30,6 +30,15 @@ interface Tally {
   shots: number;
   hits: number;
   frags: number;
+  /** Frags by the weapon, the others with OTHER. */
+  gunFrags: number;
+  flakFrags: number;
+  railFrags: number;
+  bladeFrags: number;
+  otherFrags: number;
+  /** Shells of the flak shotgun the bots fired, and seconds they held it. */
+  flakShells: number;
+  flakHeld: number;
 }
 
 /**
@@ -40,12 +49,15 @@ const play = (n: number): Tally => {
   const room = new Room({ bots: 9, map: MAP, botSkill: n % 8 });
   let last: ArrayBuffer | undefined;
   let frags = 0;
+  const how = new Map<number, number>();
   const c: Conn = {
     send: d => {
       if (typeof d !== 'string') {
         last = d;
       } else if (d.startsWith('{"t":"frag"')) {
         frags++;
+        const h = (JSON.parse(d) as { how: number }).how;
+        how.set(h, (how.get(h) ?? 0) + 1);
       }
     },
   };
@@ -71,6 +83,13 @@ const play = (n: number): Tally => {
     shots: 0,
     hits: 0,
     frags: 0,
+    gunFrags: 0,
+    flakFrags: 0,
+    railFrags: 0,
+    bladeFrags: 0,
+    otherFrags: 0,
+    flakShells: 0,
+    flakHeld: 0,
   };
   const seen = new Map<
     PlayerState,
@@ -84,6 +103,7 @@ const play = (n: number): Tally => {
       down: number;
       shots: number;
       hits: number;
+      flak: number;
     }
   >();
   let flags: number[] = [FLAG.HOME, FLAG.HOME];
@@ -110,10 +130,17 @@ const play = (n: number): Tally => {
         down: s.down,
         shots: s.shots,
         hits: s.hits,
+        flak: s.flak ?? -1,
       };
       // The counters wrap: a step back is a new count.
       t.shots += Math.max(0, s.shots - o.shots);
       t.hits += Math.max(0, s.hits - o.hits);
+      // The shells it carries go down only as it fires them (going down empties it to -1).
+      if (!s.down && (s.flak ?? -1) >= 0 && o.flak > (s.flak ?? -1)) {
+        t.flakShells += o.flak - s.flak!;
+      }
+      t.flakHeld += s.flaked && !s.down ? 1 : 0;
+      o.flak = s.flak ?? -1;
       if (s.down && !o.down) {
         t.deaths++;
       }
@@ -157,6 +184,12 @@ const play = (n: number): Tally => {
   t.exchange /= TICK_HZ;
   t.longestExchange /= TICK_HZ;
   t.frags = frags;
+  t.gunFrags = how.get(FRAG.GUN) ?? 0;
+  t.railFrags = how.get(FRAG.RAIL) ?? 0;
+  t.bladeFrags = how.get(FRAG.BLADE) ?? 0;
+  t.flakFrags = how.get(FRAG.FLAK) ?? 0;
+  t.otherFrags = frags - t.gunFrags - t.flakFrags - t.railFrags - t.bladeFrags;
+  t.flakHeld = Math.round(t.flakHeld / TICK_HZ);
   return t;
 };
 

@@ -22,6 +22,7 @@ import {
   DASH,
   DRIFT,
   FIRE,
+  FLAK,
   FORWARD,
   HOVER,
   LEFT,
@@ -44,19 +45,25 @@ export class Bot extends BotGoal {
       ? 0
       : s.kit?.katana && p.blade
         ? BLADE
-        : // A Hunter's `rail` counts down his cannon's charge: not a rail gun to take.
-          !s.kit?.hunter && (p.rail ?? 0) > 0
-          ? KEY.RAIL
-          : (p.rifle ?? 0) > 0
-            ? KEY.RIFLE
-            : p.ammo < 0 && p.blade
-              ? BLADE
-              : 0;
+        : this.shotgun(s)
+          ? FLAK
+          : // A Hunter's `rail` counts down his cannon's charge: not a rail gun to take.
+            !s.kit?.hunter && (p.rail ?? 0) > 0
+            ? KEY.RAIL
+            : (p.rifle ?? 0) > 0
+              ? KEY.RIFLE
+              : p.ammo < 0 && p.blade
+                ? BLADE
+                : 0;
     if (this.foe >= 0 && this.keys & FIRE && p.zapping) {
       this.railWarnings++;
     }
     const i = this.decide(s, weapon);
     i.keys |= weapon;
+    // Out of a fight, the flak shotgun's barrels are loaded before they are empty.
+    if (weapon === FLAK && this.foe < 0) {
+      i.keys |= KEY.RELOAD;
+    }
     this.keys = i.keys;
     return i;
   }

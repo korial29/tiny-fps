@@ -1,14 +1,19 @@
 import {
   CUTS,
+  FLAK_LOAD,
+  FLAK_SPEED,
+  JUMP_SPEED,
+  PELLET_SPEED,
   PLASMA_SPEED,
   RAIL_RANGE,
   RIFLE_RANGE,
   RIFLE_SPEED,
+  RUN_SPEED,
   STEP_H,
   TICK_HZ,
 } from '../constants';
 import type { Vec3 } from '../nav';
-import { eyeHeight, floorAt, forward, norm } from '../physics';
+import { eyeHeight, floorAt, forward, gravity, norm } from '../physics';
 import { stepOf } from '../plasma';
 import { CUT, FLAG, KEY } from '../types';
 import type { PlayerState } from '../types';
@@ -25,6 +30,9 @@ import {
   DASHY,
   DASH_GAP,
   FIRE,
+  FLAK,
+  FLAK_BLAST,
+  FLAK_NEAR,
   FORWARD,
   HEAR,
   HUNT_Y,
@@ -49,6 +57,30 @@ import { BotMove } from './movement';
 import type { Intent, Seen, Sight } from './types';
 
 export class BotCombat extends BotMove {
+  /**
+   * Whether it takes the flak shotgun in hand (the user, 2026-12-01): against the enemy it fights
+   * within FLAK_NEAR with a shell to fire or no other gun loaded; out of a fight to load its barrels,
+   * or when it has no other gun. Farther, its other guns: the flak's shards fall apart past that.
+   */
+  protected shotgun(s: Sight): boolean {
+    const p = s.me.state;
+    const flak = p.flak ?? -1;
+    if (flak <= 0 || s.kit?.hunter) {
+      return false;
+    }
+    const other = (p.rail ?? 0) > 0 || (p.rifle ?? 0) > 0 || p.ammo > 0;
+    const foe = this.foe >= 0 ? s.others.find(o => o.id === this.foe && !o.state.down) : undefined;
+    if (!foe) {
+      return !other || (p.shells ?? 0) < Math.min(FLAK_LOAD, flak);
+    }
+    const q = foe.state;
+    if (flat(p.x, p.z, q.x, q.z) > FLAK_NEAR) {
+      return !other;
+    }
+    // Empty in a fight: another gun now rather than stand a reload in his fire.
+    return (p.shells ?? 0) > 0 || !other;
+  }
+
   /**
    * How it moves while it fights, as UT2004's bots do: it strafes, one way for a while then the
    * other, never toward a drop, and now and then jumps or dashes aside (its Jumpiness).
@@ -79,7 +111,13 @@ export class BotCombat extends BotMove {
         this.dashed = this.ticks;
         return side | DASH;
       }
-      return p.held & JUMP ? side : side | JUMP;
+      // A jump aside lands as far as its strafe carries it through the air (twice as far under the
+      // moon's gravity): no jump where that is over a drop.
+      const reach = (RUN_SPEED * 2 * JUMP_SPEED) / gravity(w);
+      const lands = [reach / 2, reach].every(
+        r => floorAt(w, p.x + x * r, p.z + z * r, p.y + STEP_H) > p.y - STEP_H,
+      );
+      return p.held & JUMP || !lands ? side : side | JUMP;
     }
     return 0;
   }
@@ -150,7 +188,20 @@ export class BotCombat extends BotMove {
     const eye: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
     const rail = weapon === KEY.RAIL;
     const rifle = weapon === KEY.RIFLE;
-    const range = rail ? RAIL_RANGE : rifle ? RIFLE_RANGE : RANGE;
+    const flak = weapon === FLAK;
+    // With the flak shotgun it still sees as far as its other guns reach, to change back to them.
+    const range = rail
+      ? RAIL_RANGE
+      : rifle
+        ? RIFLE_RANGE
+        : flak
+          ? Math.max(
+              FLAK_NEAR,
+              (p.rail ?? 0) > 0 ? RAIL_RANGE : 0,
+              (p.rifle ?? 0) > 0 ? RIFLE_RANGE : 0,
+              p.ammo > 0 ? RANGE : 0,
+            )
+          : RANGE;
     const carrier = flags[me.team].state === FLAG.CARRIED ? flags[me.team].by : -1;
     let foe: Seen | undefined;
     let best = Infinity;
@@ -217,7 +268,10 @@ export class BotCombat extends BotMove {
       v[1] + (q.vy - v[1]) * k,
       v[2] + (q.vz - v[2]) * k,
     ];
-    const lead = blade || rail ? 0 : (this.persona.lead * d) / (rifle ? RIFLE_SPEED : PLASMA_SPEED);
+    // Both barrels at once at point-blank range, else one barrel of shards.
+    const blast = flak && (p.shells ?? 0) >= FLAK_LOAD && d <= FLAK_BLAST;
+    const speed = rifle ? RIFLE_SPEED : flak ? (blast ? PELLET_SPEED : FLAK_SPEED) : PLASMA_SPEED;
+    const lead = blade || rail ? 0 : (this.persona.lead * d) / speed;
     const [tx, ty, tz] = [q.x + v[0] * lead, q.y + 1.1 + v[1] * lead, q.z + v[2] * lead];
     // The aim wanders about him, never still on him, the more as he crosses its view or it moves.
     const [ux, uz] = [(q.x - p.x) / Math.max(d, 0.1), (q.z - p.z) / Math.max(d, 0.1)];
@@ -250,12 +304,18 @@ export class BotCombat extends BotMove {
       ? !!p.cap && !p.hot
       : rifle
         ? !!p.clip && !p.cool
-        : p.ammo > 0 && (p.mag ?? 0) > 0;
-    const reach = rail || rifle ? Math.hypot(d, ty - eye[1]) : d;
-    const pull = p.ammo < 0 && !weapon ? d < 1.4 : armed && !p.reload && reach < range;
+        : flak
+          ? !!p.shells && !p.cool
+          : p.ammo > 0 && (p.mag ?? 0) > 0;
+    const reach = rail || rifle || flak ? Math.hypot(d, ty - eye[1]) : d;
+    const pull =
+      p.ammo < 0 && !weapon ? d < 1.4 : armed && !p.reload && reach < (flak ? FLAK_NEAR : range);
     // A token is held only by a bot that shoots: not one empty, still reacting or turning.
     if (!warning && ready && pull) {
       this.hunting = foe.id;
+    }
+    if (flak) {
+      return { keys: ready && pull ? (blast ? SPECIAL : FIRE) : 0 };
     }
     return { keys: ready && pull && (rail || rifle || this.ticks & 1) ? FIRE : 0 };
   }

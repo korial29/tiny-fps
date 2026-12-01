@@ -1,4 +1,4 @@
-import { STEP_H } from '../constants';
+import { FLAK_MAX, STEP_H } from '../constants';
 import { touches } from '../ctf';
 import { ashore, navOf, path } from '../nav';
 import type { Vec3 } from '../nav';
@@ -9,12 +9,50 @@ import { driver, roadOf } from '../valet';
 import { hidden } from '../world';
 import type { World } from '../world';
 import { BotCombat } from './combat';
-import { ARM, FLAG_WAIT, HOVER, HUNT, HUNT_Y, LOW, MEND, PAUSE, REPLAN, SWEEP } from './constants';
+import {
+  ARM,
+  FLAG_WAIT,
+  FLAK_FLAG,
+  FLAK_OFF,
+  FLAK_WAY,
+  HOVER,
+  HUNT,
+  HUNT_Y,
+  LOW,
+  MEND,
+  PAUSE,
+  RACK_WAY,
+  REPLAN,
+  SWEEP,
+} from './constants';
 import { at, flat } from './geometry';
 import { round, squad } from './team';
 import type { Intent, Seen, Sight } from './types';
 
 export class BotGoal extends BotCombat {
+  /**
+   * Whether the flak rack at `rack` lies on the attacker's way (the user, 2026-12-01: its detours
+   * cost the flags taken): within FLAK_WAY metres of path, no more than FLAK_OFF metres longer than
+   * the straight way to the enemy flag, and not with that flag within FLAK_FLAG of the bot.
+   */
+  protected onWay(s: Sight, rack: Vec3 | undefined): boolean {
+    if (!rack) {
+      return false;
+    }
+    const p = s.me.state;
+    const theirs = s.flags[1 - s.me.team];
+    const to: Vec3 =
+      theirs.state === FLAG.DROPPED
+        ? [theirs.x, theirs.y, theirs.z]
+        : s.world.def.teams[1 - s.me.team].base;
+    const straight = flat(p.x, p.z, to[0], to[2]);
+    return (
+      straight > FLAK_FLAG &&
+      flat(p.x, p.z, rack[0], rack[2]) < FLAK_WAY &&
+      flat(p.x, p.z, rack[0], rack[2]) + flat(rack[0], rack[2], to[0], to[2]) - straight < FLAK_OFF
+    );
+  }
+
   /** Where it wants to be. */
   protected goalOf(s: Sight): Vec3 {
     const { me, others, flags, world } = s;
@@ -126,6 +164,7 @@ export class BotGoal extends BotCombat {
       p.ammo <= 0 &&
       (p.rail ?? 0) <= 0 &&
       (p.rifle ?? 0) <= 0 &&
+      (p.flak ?? 0) <= 0 &&
       !p.rack &&
       gear &&
       !s.kit?.katana &&
@@ -149,6 +188,12 @@ export class BotGoal extends BotCombat {
         : [
             [home.rail, (p.rail ?? -1) < 0, 'rail rack'],
             [home.rifle, (p.rifle ?? -1) < 0, 'rifle rack'],
+            // The flak shotgun's, for a class that takes it (the marine), and again once it is empty.
+            [
+              home.flak,
+              (s.kit?.flak ?? FLAK_MAX) > 0 && (p.flak ?? -1) <= 0 && this.onWay(s, home.flak),
+              'flak rack',
+            ],
             [home.blade, !p.blade, 'katana rack'],
           ];
       const current = choices.find(
@@ -162,7 +207,7 @@ export class BotGoal extends BotCombat {
         const from = at(p);
         this.rackTarget = undefined;
         this.rackChecked = this.ticks;
-        let nearest = 14;
+        let nearest = RACK_WAY;
         for (const [point, missing, why] of choices) {
           if (!point || !missing || flat(p.x, p.z, point[0], point[2]) >= nearest) {
             continue;

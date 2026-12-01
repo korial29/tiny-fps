@@ -45,6 +45,23 @@ export const FLAG_WAIT = 20 * TICK_HZ;
 export const TACKLE = 4;
 /** Metres a bot without a gun goes out of its way to the rack. */
 export const ARM = 30;
+/** The keys that ask for the flak shotgun: the rail gun's and the rifle's together. */
+export const FLAK = KEY.RAIL | KEY.RIFLE;
+/**
+ * Metres within which a bot fights with the flak shotgun, shards from one barrel, and within which
+ * it fires both barrels' pellets at once when both are loaded. Farther, its other guns.
+ */
+export const FLAK_NEAR = 20;
+export const FLAK_BLAST = 6;
+/** Metres of path at most an attacker goes out of its way to a rack it lacks. */
+export const RACK_WAY = 14;
+/**
+ * The flak rack's detour (BotGoal.onWay()): metres off the bot at most, metres the way to the enemy
+ * flag grows by it at most, and the distance to that flag under which the bot goes straight on.
+ */
+export const FLAK_WAY = 14;
+export const FLAK_OFF = 6;
+export const FLAK_FLAG = 40;
 /** Metres off a bot that takes no gun goes for an enemy in sight, and the most he may be above or below. */
 export const HUNT = 15;
 export const HUNT_Y = 2;

@@ -92,6 +92,13 @@ export interface Tracer {
   burst(at: Vec3, red?: boolean, big?: boolean, face?: { p: Vec3; n: Vec3 }, gold?: boolean): void;
   /** A harpoon bolt's impact at `at`: a brief white-hot flash, steel sparks and a puff of dust. */
   impact(at: Vec3): void;
+  /**
+   * A flak shard off a brush at `at` (a bounce), or a shard or a pellet bursting there (`end`): a
+   * few white-hot steel sparks and a pinpoint of hot light, no dust.
+   */
+  ricochet(at: Vec3, end?: boolean): void;
+  /** A pellet's line from `a` to where it burst, `b`: a thin hot streak left a moment (STREAK s), fading. */
+  streak(a: Vec3, b: Vec3): void;
   /** A grenade burst at `at`: a white-hot fireball in orange puffs that swells and shrinks away, a shower of embers, a strong light. `size` times as wide for a vehicle blowing up. */
   blast(at: Vec3, size?: number): void;
   /** A shock wave from `at`: a ring of fire flat on the ground, out to `r` metres as it fades. */

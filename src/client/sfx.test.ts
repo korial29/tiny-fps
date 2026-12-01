@@ -21,6 +21,7 @@ import {
   surf,
 } from './sfx';
 import type { Voice } from './sfx';
+import { LOUD } from './audio';
 
 const peak = (s: Float32Array) => s.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
 
@@ -135,9 +136,11 @@ describe('the sounds of the game', () => {
       expect(Math.abs(s[s.length - 1])).toBeLessThan(0.01);
       expect(s.length).toBeGreaterThan(0.03 * RATE);
       // The flag sounds are phrases, up to a second; the harpoon's unfolding lasts as long as it
-      // (HARPOON_DRAW, 1.1 s) and its lock rings after it.
+      // (HARPOON_DRAW, 1.1 s) and its lock rings after it. The flak shotgun's blasts roll on, the
+      // most powerful gun's (the user, 2026-12-01): 1.2 s, both barrels 1.65.
+      const flak = id == SOUND.FLAK_SHOT || id == SOUND.FLAK_BUCK;
       expect(s.length).toBeLessThan(
-        (id == SOUND.HARPOON_OPEN ? 1.4 : id >= SOUND.TAKE ? 1 : 0.4) * RATE,
+        (id == SOUND.HARPOON_OPEN ? 1.4 : flak ? 1.7 : id >= SOUND.TAKE ? 1 : 0.4) * RATE,
       );
     });
   });
@@ -607,6 +610,19 @@ describe('the menus\u2019 theme (the user, 2026-11-24: 8-bit, rhythmic, a chord 
 
   it('renders fast', () => {
     expect(Math.min(...times)).toBeLessThan(1000);
+  });
+});
+
+describe('the flak shotgun\u2019s blast (the user, 2026-12-01)', () => {
+  it('is the deepest and loudest of the guns, both barrels heavier still, and never clips', () => {
+    const rms = (s: Float32Array) => Math.sqrt(s.reduce((a, x) => a + x * x, 0) / s.length);
+    const [shot, buck, gun] = [SOUND.FLAK_SHOT, SOUND.FLAK_BUCK, SOUND.LASER].map(id => render(id));
+    expect(rms(shot)).toBeGreaterThan(rms(gun));
+    expect(buck.length).toBeGreaterThan(shot.length);
+    expect(LOUD[SOUND.FLAK_BUCK]).toBeGreaterThan(LOUD[SOUND.FLAK_SHOT]);
+    for (const s of [shot, buck]) {
+      expect(peak(s)).toBeLessThanOrEqual(1);
+    }
   });
 });
 

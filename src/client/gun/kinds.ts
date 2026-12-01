@@ -1,13 +1,29 @@
 // Which weapon a gun model is, and how each kind sits in the hand.
 import type { PlayerState } from '../../shared/types';
 import { hunterPistol } from '../pistol';
+import { FLAK_TILT } from './flak/constants';
 import { TILT } from './sidearm';
 
 /** The Hunter's pistol: its own model (pistol.ts), on the gun's marks. */
 export const hunterGun = (lod: number): number[] => hunterPistol(Math.min(lod, 1));
-/** The weapon a gun model is, from a player or a flag: 0 the gun, 2 the rail gun (or true), 3 the laser rifle. */
-export const kindOf = (p: Pick<PlayerState, 'railed' | 'rifled'> | boolean | number): number =>
-  typeof p == 'number' ? p : typeof p == 'boolean' ? +p * 2 : p.rifled ? 3 : p.railed ? 2 : 0;
+/**
+ * The weapon a gun model is, from a player or a flag: 0 the gun, 2 the rail gun (or true), 3 the
+ * laser rifle, 4 the flak shotgun (the user, 2026-12-01).
+ */
+export const kindOf = (
+  p: Pick<PlayerState, 'railed' | 'rifled' | 'flaked'> | boolean | number,
+): number =>
+  typeof p == 'number'
+    ? p
+    : typeof p == 'boolean'
+      ? +p * 2
+      : p.flaked
+        ? 4
+        : p.rifled
+          ? 3
+          : p.railed
+            ? 2
+            : 0;
 
 /**
  * The tilt of a long gun's grip in the hand, as TILT: the rail gun's and the rifle's are held at
@@ -29,5 +45,6 @@ export const LONG_HOLD = [0.066, 0.029];
 export const LONG_CURL = 0.72;
 /** The hold of a weapon of `kind` (kindOf()) in the hand that has its grip. */
 export const holdOf = (kind: boolean | number = 0) => (kindOf(kind) >= 2 ? LONG_HOLD : HOLD);
-/** The grip's tilt in the hand for a weapon of `kind` (kindOf()): the pistol's, or a long gun's. */
-export const tiltOf = (kind: boolean | number = 0) => (kindOf(kind) >= 2 ? LONG_TILT : TILT);
+/** The grip's tilt in the hand for a weapon of `kind` (kindOf()): the pistol's, a long gun's, or the flak shotgun's wrist. */
+export const tiltOf = (kind: boolean | number = 0) =>
+  kindOf(kind) == 4 ? FLAK_TILT : kindOf(kind) >= 2 ? LONG_TILT : TILT;

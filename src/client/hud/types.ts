@@ -102,6 +102,10 @@ export interface Hud {
      * shots; -1 when he has not found it.
      */
     other?: number,
+    /** The flak shotgun's shells carried, those in its barrels included (-1 none); `loaded` is what its barrels hold when `flaked`. */
+    flak?: number,
+    /** The flak shotgun is in hand (slot 6). */
+    flaked?: boolean,
   ): void;
   /** The health the own player's class has at most (Kit.hp): as many pips. */
   life(max: number): void;
@@ -135,7 +139,7 @@ export interface Hud {
    * A line of the kill feed, top right: `by` put `who` down, each [name, team] in his team's
    * colour. The newest at the bottom, FEED_MAX at most, each gone after FEED_MS.
    */
-  feed(by: [string, number], who: [string, number]): void;
+  feed(by: [string, number], who: [string, number], how?: number): void;
   /**
    * An ally on the radio: the small screen with `name` in `team`'s colour opens for `s` seconds
    * (and COMM_TAIL more), a newer one taking its place, and shows his `face` (COMM pixels square)

@@ -9,27 +9,22 @@ import { cutOf, swingOf } from './blade';
 import {
   AMMO_MAX,
   GUN_MAG,
-  CHARGE_MAX,
-  CHARGE_TAP,
   CHARGE_TICKS,
   DISK_LOST,
+  FLAK_LOAD,
+  FLAK_RELOAD,
   HUNTER_CELL_TICKS,
   HUNTER_LASER_COOL,
   CUTS,
-  DASH_COOLDOWN,
   EXEC,
   GLORY_DASH,
   GLORY_TICKS,
   GUN_RELOAD,
   HEAVY_MAX,
   HEAVY_TAP,
-  LEAP_SPEED,
-  LOCK_BREAK,
-  LUNGE_SPEED,
   NADE_COOL,
   NADE_HOLD,
   NADE_MAX,
-  PICK_H,
   RACK_R,
   HEAT_COOL,
   HEAT_LOCK,
@@ -64,57 +59,23 @@ import {
   SMOKES,
   ninjaKind,
 } from './ninja/constants';
-import { coast, forward, move, respawn } from './physics';
+import { coast, move, respawn } from './physics';
 import { tackling } from './tackle';
 import type { Body } from './physics';
 import { CUT, EV, KEY, MODE, SPECIAL_CUT } from './types';
 import type { Input, PlayerState } from './types';
 import type { World } from './world';
+import { STRIKE } from './gun/strike';
+import type { Strike } from './gun/strike';
+import { beast, duel } from './gun/melee';
+import { launch } from './gun/lunge';
+import { drawOf, powerOf, within } from './gun/maths';
+import { FIRED, pull } from './flak/trigger';
 
-type Vec3 = [number, number, number];
+export { drawOf, felled, powerOf, within } from './gun/maths';
 
-/** Whether the feet of `p` are within `r` of the point `at` on the floor plane and within PICK_H of its height. */
-export const within = (p: PlayerState, at: Vec3, r: number): boolean => {
-  const [dx, dz] = [p.x - at[0], p.z - at[2]];
-  return dx * dx + dz * dz < r * r && Math.abs(p.y - at[1]) < PICK_H;
-};
-
-/** PlayerState.fell of one put down the FALL `kind` by a hit going (dx, dz) on the floor. */
-export const felled = (kind: number, dx: number, dz: number): number =>
-  (kind << 5) | (Math.round((Math.atan2(-dx, -dz) * 16) / Math.PI) & 31);
-
-/**
- * The start of a cut that moves the body, from a floor only: the lunge throws him along the look at
- * LUNGE_SPEED for the burst of a dash, and spends the dash; the leap jumps him LEAP_SPEED up.
- */
-const launch = (p: PlayerState): void => {
-  if (p.mode !== MODE.GROUND) {
-    return;
-  }
-  if (p.cut === CUT.LUNGE) {
-    const [fx, fz] = forward(p.yaw);
-    p.vx = fx * LUNGE_SPEED;
-    p.vz = fz * LUNGE_SPEED;
-    p.dash = DASH_COOLDOWN;
-    p.ev |= EV.DASH;
-  } else if (p.cut === CUT.LEAP) {
-    p.vy = LEAP_SPEED;
-    p.ev |= EV.JUMP;
-  }
-};
-
-/** What a step struck, for the host to resolve: nothing, a shot (a plasma ball), the katana's cut, a rail gun's beam, a laser rifle's shot, or a grenade from its launcher. */
-export const STRIKE = {
-  NONE: 0,
-  SHOT: 1,
-  CUT: 2,
-  RAIL: 3,
-  LASER: 4,
-  NADE: 5,
-  DISK: 6,
-  RING: 7,
-} as const;
-export type Strike = (typeof STRIKE)[keyof typeof STRIKE];
+export { STRIKE } from './gun/strike';
+export type { Strike } from './gun/strike';
 
 /**
  * One input: the move, then the weapons. Returns what struck on this step (STRIKE), for the host to
@@ -137,6 +98,9 @@ export type Strike = (typeof STRIKE)[keyof typeof STRIKE];
  *   cell (`clip`) each RIFLE_COOL ticks while FIRE is held (STRIKE.LASER). Its rack loads NADE_MAX
  *   grenades too: SPECIAL (G) launches one (STRIKE.NADE) when `lob` is 0, even during
  *   a swap of the cell, then `lob` runs NADE_COOL ticks and the rifle holds its fire NADE_HOLD.
+ * - The flak shotgun (KEY.RAIL with KEY.RIFLE, `flaked`; flak/), loaded at its rack on arrival
+ *   for a class whose kit takes it: FIRE fires a barrel of shards (STRIKE.FLAK), SPECIAL both of
+ *   pellets (STRIKE.BUCK), from its two `shells`, broken open as the others are swapped.
  * - The trigger: `cool` and `swing` run down, and at 0 a held FIRE charges the gun, with ammo, and
  *   letting it go fires a ball as strong as the charge (powerOf()), spending as many shots; or it
  *   starts the katana's swing (`cut` from the keys), unless the hands are busy (a hang, a climb).
@@ -228,12 +192,12 @@ const act = (
   // The rack fills the gun on arrival, not on every step spent in its circle.
   // Every rack serves both teams (the user, 2026-11-24): red takes from blue's and blue from
   // red's. The xenomorph (no gear) takes nothing from them.
-  const near = (key: 'rack' | 'blade' | 'rail' | 'rifle') =>
+  const near = (key: 'rack' | 'blade' | 'rail' | 'rifle' | 'flak') =>
     w.def.teams.some(t => !!t[key] && within(p, t[key], RACK_R));
   // A class with no gear takes nothing from the racks, and carries nothing.
   const gear = kit.gear;
   if (!gear) {
-    [p.ammo, p.rail, p.rifle, p.blade, p.nades] = [-1, -1, -1, false, 0];
+    [p.ammo, p.rail, p.rifle, p.blade, p.nades, p.flak] = [-1, -1, -1, false, 0, -1];
   }
   // The Hunter starts with his wrist blades alone and finds his other weapons on the racks (the
   // user, 2026-11-26), which show him his own: the katana rack gives the harpoon (the gun's slot:
@@ -304,6 +268,13 @@ const act = (
     }
   }
   p.inRifle = inRifle;
+  // The flak rack loads the shotgun's two barrels with the shells, on arrival, for a class that
+  // takes it (Kit.flak: the marine's).
+  const inFlak = near('flak');
+  if (armed && gear && kit.flak && inFlak && !p.inFlak) {
+    [p.flak, p.shells] = [kit.flak, FLAK_LOAD];
+  }
+  p.inFlak = inFlak;
   // Never more than the class carries: a change of class keeps no marine's ammo on a ninja, and
   // none but the Hunter has his pistol.
   p.ammo = Math.min(p.ammo, kit.ammo);
@@ -313,6 +284,8 @@ const act = (
   p.nades = ninja ? Math.min(p.nades ?? 0, SMOKES) : p.nades;
   p.rail = p.rail === undefined ? p.rail : Math.min(p.rail, kit.rail);
   p.rifle = p.rifle === undefined ? p.rifle : Math.min(p.rifle, kit.rifle);
+  p.flak = kit.flak ? Math.min(p.flak ?? -1, kit.flak) : -1;
+  p.shells = Math.min(p.shells ?? 0, Math.max(p.flak, 0), FLAK_LOAD);
   [p.mag, p.cap, p.clip] = [
     Math.min(p.mag ?? 0, kit.mag),
     Math.min(p.cap ?? 0, kit.cap),
@@ -375,37 +348,49 @@ const act = (
   // spends more than he has.
   p.mag = Math.min(p.mag ?? 0, Math.max(p.ammo, 0));
   // The hands: 0 the gun (the Hunter's harpoon), 1 the katana (his blades), 2 the rail gun (his
-  // cannon), 3 the laser rifle (his disc), 4 the Hunter's pistol, -1 the fists.
-  const has = [p.ammo >= 0, !!p.blade, (p.rail ?? -1) >= 0, (p.rifle ?? -1) >= 0, p.side >= 0];
+  // cannon), 3 the laser rifle (his disc), 4 the Hunter's pistol, 5 the flak shotgun, -1 the fists.
+  const has = [
+    p.ammo >= 0,
+    !!p.blade,
+    (p.rail ?? -1) >= 0,
+    (p.rifle ?? -1) >= 0,
+    p.side >= 0,
+    p.flak >= 0,
+  ];
   // The Hunter has no fists (the user, 2026-11-23): KEY.FISTS picks his pistol instead
-  // (the user, 2026-11-26), and his blades come first when the choice is not his.
+  // (the user, 2026-11-26), and his blades come first when the choice is not his. RAIL and RIFLE
+  // together ask for the flak shotgun (KEY.RAIL).
   const want =
     own && i.keys & KEY.FISTS
       ? 4
       : i.keys & KEY.BLADE
         ? 1
-        : i.keys & KEY.RAIL
-          ? 2
-          : i.keys & KEY.RIFLE
-            ? 3
-            : 0;
+        : (i.keys & (KEY.RAIL | KEY.RIFLE)) === (KEY.RAIL | KEY.RIFLE)
+          ? 5
+          : i.keys & KEY.RAIL
+            ? 2
+            : i.keys & KEY.RIFLE
+              ? 3
+              : 0;
   const fists = gear && !own && !!(i.keys & KEY.FISTS) && !(p.swing && p.wield);
   const first = own && has[1] ? 1 : has.indexOf(true);
   const hand = p.swing && p.wield ? 1 : fists ? -1 : has[want] ? want : first;
   // A switch of weapon drops the swap under way.
-  if (hand != (p.fists ? -1 : p.sided ? 4 : p.rifled ? 3 : p.railed ? 2 : +!!p.wield)) {
+  const held = p.fists ? -1 : p.flaked ? 5 : p.sided ? 4 : p.rifled ? 3 : p.railed ? 2 : +!!p.wield;
+  if (hand != held) {
     p.reload = 0;
   }
   // A punch under way ends when a weapon comes to hand.
   if (p.swing && hand >= 0 && !p.wield) {
     p.swing = 0;
   }
-  [p.wield, p.railed, p.rifled, p.fists, p.sided] = [
+  [p.wield, p.railed, p.rifled, p.fists, p.sided, p.flaked] = [
     hand == 1,
     hand == 2,
     hand == 3,
     fists,
     hand == 4,
+    hand == 5,
   ];
   // From here the Hunter's pistol in hand is the gun (sideSwap()); his harpoon is the gun otherwise.
   if (hand == 4) {
@@ -423,16 +408,18 @@ const act = (
   // The battery, the capsule or the cell of the gun in hand: swapped when empty or on KEY.RELOAD,
   // then full.
   const [key, size, carried, ticks2] =
-    hand == 3
-      ? (['clip', kit.clip, p.rifle!, ninja ? KUNAI_RELOAD : RIFLE_RELOAD] as const)
-      : hand == 2
-        ? (['cap', kit.cap, p.rail!, ninja ? SPIKE_RELOAD : RAIL_RELOAD] as const)
-        : ([
-            'mag',
-            hand == 4 ? sideMag : kit.mag,
-            p.ammo,
-            shuriken ? SHURIKEN_RELOAD : bow ? NOCK_TICKS : GUN_RELOAD,
-          ] as const);
+    hand == 5
+      ? (['shells', FLAK_LOAD, p.flak, FLAK_RELOAD] as const)
+      : hand == 3
+        ? (['clip', kit.clip, p.rifle!, ninja ? KUNAI_RELOAD : RIFLE_RELOAD] as const)
+        : hand == 2
+          ? (['cap', kit.cap, p.rail!, ninja ? SPIKE_RELOAD : RAIL_RELOAD] as const)
+          : ([
+              'mag',
+              hand == 4 ? sideMag : kit.mag,
+              p.ammo,
+              shuriken ? SHURIKEN_RELOAD : bow ? NOCK_TICKS : GUN_RELOAD,
+            ] as const);
   const [load, full] = [p[key] ?? 0, Math.min(size, carried)];
   if (p.reload) {
     if (!--p.reload) {
@@ -466,6 +453,7 @@ const act = (
     (p.wield && !top) ||
     p.railed ||
     p.rifled ||
+    p.flaked ||
     busy ||
     p.reload ||
     (!p.wield && !p.mag)
@@ -498,6 +486,15 @@ const act = (
     const cool = shuriken ? SHURIKEN_COOL : kit.cool;
     p.cool = p.burst ? Math.ceil(cool / 2) : Math.min(15, cool * 2);
     return STRIKE.SHOT;
+  }
+  // The flak shotgun in hand: FIRE one barrel of shards, SPECIAL both barrels of pellets (pull()).
+  if (p.flaked) {
+    const fired = pull(p, i, busy);
+    return fired === FIRED.SHARDS
+      ? STRIKE.FLAK
+      : fired === FIRED.PELLETS
+        ? STRIKE.BUCK
+        : STRIKE.NONE;
   }
   // G with the rail gun in hand: a discharge all round him (the host's ring()), RING_COST of the
   // capsule, which overheats the gun: it cools 2 s before it fires again.
@@ -650,116 +647,5 @@ const act = (
   return STRIKE.NONE;
 };
 
-/**
- * The half width and height of the screen as the shoulder cannon's lock reads it, as the tangents
- * of the look's half angles: a 70° view high on a 16:9 screen. Host and client share it, so the
- * lock breaks on both when the target leaves it.
- */
-export const SCREEN: readonly [number, number] = [1.2, 0.7];
-
-/** Whether `point` is on the screen of an eye at `eye` looking along `yaw` and `pitch` (SCREEN). */
-export const onScreen = (
-  eye: readonly number[],
-  yaw: number,
-  pitch: number,
-  point: readonly number[],
-): boolean => {
-  const [cp, sp, cy, sy] = [Math.cos(pitch), Math.sin(pitch), Math.cos(yaw), Math.sin(yaw)];
-  const d = [0, 1, 2].map(i => point[i] - eye[i]);
-  // Forward, right and up: yaw zero faces -z with +x on the right.
-  const z = -d[0] * sy * cp + d[1] * sp - d[2] * cy * cp;
-  const x = d[0] * cy - d[2] * sy;
-  const y = d[0] * sy * sp + d[1] * cp + d[2] * cy * sp;
-  return z > 0 && Math.abs(x) < SCREEN[0] * z && Math.abs(y) < SCREEN[1] * z;
-};
-
-/**
- * The xenomorph's blows: FIRE swipes the left claws, then the right while it goes on, a fresh press
- * after a swipe's strike throwing the next at once (BLOW). The right button (KEY.BLADE) strikes with
- * the tail as FIRE cuts with the katana (TAILS): by the keys (cutOf()), its special with SPECIAL (a
- * double click), which can replace the first tap before it strikes. All tail attacks pause
- * at their wind-up while the button is held. On a wall the hands are free.
- */
-const beast = (p: PlayerState, i: Input, fresh: boolean, busy: boolean): void => {
-  if (busy) {
-    return;
-  }
-  const c = TAILS[p.cut ?? 0];
-  const claw = p.cut === BLOW.CLAW_L || p.cut === BLOW.CLAW_R;
-  const tail = !!(i.keys & KEY.BLADE);
-  const elapsed = c.ticks - (p.swing ?? 0);
-  const special =
-    tail &&
-    !!(i.keys & KEY.SPECIAL) &&
-    !!p.swing &&
-    !claw &&
-    !p.heavy &&
-    (p.cut ?? 0) < SPECIAL_CUT &&
-    elapsed < c.strike;
-  if (tail && ((!p.swing && !p.charge) || special)) {
-    const base = cutOf(i.keys);
-    p.cut =
-      i.keys & KEY.SPECIAL
-        ? base === CUT.LEFT || base === CUT.RIGHT
-          ? STING.SPIN
-          : STING.LEAP
-        : base;
-    const charging = !(i.keys & KEY.DASH);
-    [p.heavy, p.swing, p.charge] = charging
-      ? [false, TAILS[p.cut].ticks - TAILS[p.cut].hold, 1]
-      : [false, TAILS[p.cut].ticks, 0];
-  } else if (i.keys & KEY.FIRE && (!p.swing || (fresh && claw && c.ticks - p.swing > c.strike))) {
-    p.cut = p.cut === BLOW.CLAW_L ? BLOW.CLAW_R : BLOW.CLAW_L;
-    [p.heavy, p.swing] = [false, TAILS[p.cut].ticks];
-  }
-};
-
-/**
- * A step in a saber lock: the blade stays in hand and no cut starts. Each FIRE press (FIRE held
- * now, not at the last step) pushes; a side or back key held counts `away`, up to LOCK_BREAK. The
- * lock runs down to 1, where it waits for the host, who parts the two (room.ts).
- */
-const duel = (p: PlayerState, i: Input): Strike => {
-  if (p.exec) {
-    return execute(p);
-  }
-  const fire = !!(i.keys & KEY.FIRE);
-  p.pushes = ((p.pushes ?? 0) + +(fire && !p.pressed)) & 255;
-  p.pressed = fire;
-  p.away = i.keys & (KEY.LEFT | KEY.RIGHT | KEY.BACK) ? Math.min((p.away ?? 0) + 1, LOCK_BREAK) : 0;
-  p.lock = Math.max(1, p.lock! - 1);
-  // The katana stays in hand: a glory kill's two (room.ts) hold none.
-  [p.wield, p.swing, p.charge] = [!!p.blade, 0, 0];
-  return STRIKE.NONE;
-};
-
-/** A lock that is a saber lock, not a glory kill's execution: the blades cross. */
-export const sabering = (p: Pick<PlayerState, 'lock' | 'exec'>): boolean => !!p.lock && !p.exec;
-
-/**
- * A step of a glory kill's execution (EXEC), whatever the keys: with the katana in hand at its start
- * (`wield`, kept through it) the swordsman's two cuts start on their ticks of the lock (EXEC.CUTS: a
- * thrust, then a cut down whose strike is the lock's last tick), and strike no one; the fists'
- * start no swing (their blows are drawn). His victim holds no weapon up. Predicted, as a cut is.
- */
-const execute = (p: PlayerState): Strike => {
-  p.lock = Math.max(1, p.lock! - 1);
-  p.away = p.pushes = 0;
-  const e = EXEC.TICKS - p.lock;
-  const at = (EXEC.CUTS as readonly number[]).indexOf(e);
-  const blade = p.exec === EXEC.KILLER && !!p.wield;
-  p.cut = blade && at >= 0 ? [CUT.THRUST, CUT.SLASH][at] : p.cut;
-  p.swing = blade && at >= 0 ? CUTS[p.cut!].ticks : Math.max(0, (p.swing ?? 0) - 1);
-  [p.wield, p.charge, p.heavy] = [blade, 0, false];
-  return STRIKE.NONE;
-};
-
-/** A bow's draw after `ticks` held: 0 a tap (under CHARGE_TAP), 1 half drawn, 2 fully (CHARGE_TICKS). */
-export const drawOf = (ticks: number): number =>
-  ticks < CHARGE_TAP ? 0 : ticks < CHARGE_TICKS ? 1 : 2;
-
-/** The strength a charge of `ticks` gives, 1 to CHARGE_MAX: 1 under CHARGE_TAP, CHARGE_MAX at CHARGE_TICKS. */
-export const powerOf = (ticks: number): number =>
-  ticks < CHARGE_TAP
-    ? 1
-    : 1 + Math.floor(((CHARGE_MAX - 1) * (ticks - CHARGE_TAP)) / (CHARGE_TICKS - CHARGE_TAP));
+export * from './gun/aim';
+export { sabering } from './gun/melee';

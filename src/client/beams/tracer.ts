@@ -2,7 +2,16 @@
 // trail, a blue flash at the muzzle of a shot, a splash of light and sparks where a ball bursts,
 // the bolts and sparks of the katana's shock, the katana's arcs of energy, and the rail gun's lightning, a new shape each frame. Everything turns to face the camera and is
 // unlit and above 1, so that the bloom makes it glow, but the blood of a glory kill, dark. No DOM, no GL.
-import { DISK, DISK_RETURN, HARPOON, NADE, NADE_R, PLASMA_SPEED } from '../../shared/constants';
+import {
+  DISK,
+  DISK_RETURN,
+  FLAK_PELLET,
+  FLAK_SHARD,
+  HARPOON,
+  NADE,
+  NADE_R,
+  PLASMA_SPEED,
+} from '../../shared/constants';
 import { MELT, MELTS, melt } from '../melt';
 import type { Melt } from '../melt';
 import { LIGHT } from '../lights';
@@ -20,6 +29,8 @@ import {
   IMPACT_FLASH,
   DUST_PUFFS,
   STEEL_SPARKS,
+  RICOCHET_SPARKS,
+  STREAK,
   GORE,
   EMBERS,
   PUFFS,
@@ -57,6 +68,7 @@ export const createTracer = (): Tracer => {
   let hot: { p: Vec3; k: number }[] = [];
   let rays: { p: Vec3; age: number; from?: Vec3 }[] = [];
   let lasers: { a: Vec3; b: Vec3; age: number }[] = [];
+  let streaks: { a: Vec3; b: Vec3; age: number }[] = [];
   let landed: Vec3[] = [];
   /** The marks of molten metal that bursts leave on the faces they hit. */
   let melts: Melt[] = [];
@@ -122,6 +134,13 @@ export const createTracer = (): Tracer => {
       ]);
       glows = [...glows, { p: at, age: 0, impact: true, puffs }].slice(-MAX);
       spray(at, STEEL_SPARKS, 7, false, true);
+    },
+    streak(a, b) {
+      streaks = [...streaks, { a, b, age: 0 }].slice(-MAX);
+    },
+    ricochet(at, end = false) {
+      glows = [...glows, { p: at, age: 0, splash: true, fine: true, hot: 1 }].slice(-MAX);
+      spray(at, RICOCHET_SPARKS[+end], end ? 3 : 6, false, true);
     },
     blast(at, size = 1) {
       const puffs = Array.from({ length: PUFFS }, (): Vec3 => [
@@ -208,7 +227,7 @@ export const createTracer = (): Tracer => {
     update(dt) {
       clock += dt;
       clouds.update(dt);
-      for (const x of [...glows, ...sparks, ...bolts, ...rays, ...lasers, ...melts]) {
+      for (const x of [...glows, ...sparks, ...bolts, ...rays, ...lasers, ...melts, ...streaks]) {
         x.age += dt;
       }
       // A cannon's ball that has got to its end bursts there.
@@ -225,6 +244,7 @@ export const createTracer = (): Tracer => {
       }
       lasers = lasers.filter(l => l.age * PLASMA_SPEED < Math.hypot(...sub(l.b, l.a)));
       rays = rays.filter(r => r.age < RAY);
+      streaks = streaks.filter(s => s.age < STREAK);
       melts = melts.filter(m => m.age < MELT);
       glows = glows.filter(
         g =>
@@ -263,7 +283,12 @@ export const createTracer = (): Tracer => {
     },
     draw(out, eye) {
       seen = eye;
-      paint(out, eye, { glows, sparks, bolts, balls, zaps, hot, rays, lasers, melts }, rnd);
+      paint(
+        out,
+        eye,
+        { glows, sparks, bolts, balls, zaps, hot, rays, lasers, melts, streaks },
+        rnd,
+      );
     },
     lights() {
       const point = (p: Vec3, range: number, k: number, rgb: Vec3): Light => ({
@@ -302,9 +327,11 @@ export const createTracer = (): Tracer => {
                           (g.fine ? 1.2 : 2) * (1 - g.age / SPLASH),
                           (g.hot! < 0
                             ? RED[0]
-                            : g.gold
-                              ? [1.6, 1.2, 0.2]
-                              : [0.35, 0.7, 1.6]) as Vec3,
+                            : g.hot! > 0
+                              ? [0.9, 0.4, 0.12]
+                              : g.gold
+                                ? [1.6, 1.2, 0.2]
+                                : [0.35, 0.7, 1.6]) as Vec3,
                         )
                       : point(
                           g.p,
@@ -323,18 +350,20 @@ export const createTracer = (): Tracer => {
               ? point(o.p, 4, 1.2, [1.4, 0.55, 0.18])
               : o.power === DISK || o.power === DISK_RETURN
                 ? point(o.p, 5, 1.4, [1.4, 0.7, 0.25])
-                : (o.power ?? 1) > 1
-                  ? point(o.p, o.power === NADE ? 3 : 6, 1.5, [1.4, 0.55, 0.15])
-                  : point(
-                      o.p,
-                      4,
-                      1,
-                      o.power === 0
-                        ? [1.4, 0.15, 0.1]
-                        : o.gold
-                          ? [1.4, 1.05, 0.15]
-                          : [0.25, 0.5, 1.4],
-                    ),
+                : o.power === FLAK_SHARD || o.power === FLAK_PELLET
+                  ? point(o.p, 2.5, 0.8, [1.5, 0.6, 0.2])
+                  : (o.power ?? 1) > 1
+                    ? point(o.p, o.power === NADE ? 3 : 6, 1.5, [1.4, 0.55, 0.15])
+                    : point(
+                        o.p,
+                        4,
+                        1,
+                        o.power === 0
+                          ? [1.4, 0.15, 0.1]
+                          : o.gold
+                            ? [1.4, 1.05, 0.15]
+                            : [0.25, 0.5, 1.4],
+                      ),
           ),
         ...hot.slice(0, 2).map(({ p, k }) => point(p, 2 + 3 * k, 0.4 + 1.2 * k, [1.4, 0.55, 0.15])),
         ...rays

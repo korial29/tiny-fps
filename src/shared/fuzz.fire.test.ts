@@ -4,6 +4,12 @@ import {
   ARMOR_MAX,
   GUN_MAG,
   DOWN_TICKS,
+  FLAK_COOL,
+  FLAK_LOAD,
+  FLAK_MAX,
+  FLAK_PELLETS,
+  FLAK_RELOAD,
+  FLAK_SHARDS,
   GUN_COOLDOWN,
   GUN_RELOAD,
   HP_MAX,
@@ -47,6 +53,7 @@ describe('random fire on ROOFTOPS', () => {
     let rings = 0;
     let cuts = 0;
     let wielded = 0;
+    let flaks = 0;
     let downs = 0;
     let wasDown = false;
     for (const [seed, team] of [
@@ -63,6 +70,9 @@ describe('random fire on ROOFTOPS', () => {
       for (let k = 0; k < 20000; k++) {
         if (k % 6 === 0) {
           keys = (rnd() < 0.8 ? KEY.FORWARD : 0) | (Math.floor(rnd() * 0x1000) & ~KEY.FORWARD);
+          // One RAIL in four with RIFLE too: the flak shotgun's choice. (RIFLE alone is never
+          // pressed here.)
+          keys |= keys & KEY.RAIL && k % 24 === 0 ? KEY.RIFLE : 0;
           // G less often: each rail gun's ring overheats it for 2 s, and its bolt would seldom go out.
           keys &= rnd() < 0.15 ? ~0 : ~KEY.SPECIAL;
           yaw += (rnd() - 0.5) * 1.5;
@@ -75,14 +85,23 @@ describe('random fire on ROOFTOPS', () => {
           team,
         );
         const label = `seed ${seed}, step ${k}`;
-        // A plasma shot, a laser shot and the rail gun's ring count a shot; its bolt is a step spent zapping.
-        expect(
-          struck === STRIKE.SHOT ||
-            struck === STRIKE.LASER ||
-            struck === STRIKE.NADE ||
-            struck === STRIKE.RING,
-          label,
-        ).toBe(((p.shots - before) & 255) === 1);
+        // A plasma shot, a laser shot and the rail gun's ring count a shot; its bolt is a step spent
+        // zapping. The flak shotgun counts each ball it throws: a barrel's shards, or the pellets of
+        // the shells it fired at once (`power`).
+        const balls =
+          struck === STRIKE.FLAK
+            ? FLAK_SHARDS
+            : struck === STRIKE.BUCK
+              ? FLAK_PELLETS * p.power!
+              : +(
+                  struck === STRIKE.SHOT ||
+                  struck === STRIKE.LASER ||
+                  struck === STRIKE.NADE ||
+                  struck === STRIKE.RING
+                );
+        expect((p.shots - before) & 255, label).toBe(balls);
+        expect((struck !== STRIKE.FLAK && struck !== STRIKE.BUCK) || !!p.flaked, label).toBe(true);
+        flaks += +(struck === STRIKE.FLAK || struck === STRIKE.BUCK);
         expect(struck !== STRIKE.RING || !!p.railed, label).toBe(true);
         expect((struck !== STRIKE.LASER && struck !== STRIKE.NADE) || !!p.rifled, label).toBe(true);
         expect(struck === STRIKE.RAIL, label).toBe(!!p.zapping);
@@ -95,14 +114,32 @@ describe('random fire on ROOFTOPS', () => {
         // In hand: the katana in mid swing, else the weapon wanted (BLADE, RAIL, RIFLE, or none for
         // the gun) when he has it, else the first he has of the gun, the katana, the rail gun and
         // the rifle; one at most.
-        const has = [p.ammo >= 0, !!p.blade, (p.rail ?? -1) >= 0, (p.rifle ?? -1) >= 0];
-        const want = keys & KEY.BLADE ? 1 : keys & KEY.RAIL ? 2 : keys & KEY.RIFLE ? 3 : 0;
+        // RAIL and RIFLE together want the flak shotgun (5).
+        const has = [
+          p.ammo >= 0,
+          !!p.blade,
+          (p.rail ?? -1) >= 0,
+          (p.rifle ?? -1) >= 0,
+          false,
+          (p.flak ?? -1) >= 0,
+        ];
+        const want =
+          keys & KEY.BLADE
+            ? 1
+            : (keys & (KEY.RAIL | KEY.RIFLE)) === (KEY.RAIL | KEY.RIFLE)
+              ? 5
+              : keys & KEY.RAIL
+                ? 2
+                : keys & KEY.RIFLE
+                  ? 3
+                  : 0;
         const hand = p.swing && p.blade ? 1 : has[want] ? want : has.indexOf(true);
         if (!p.down && !p.lock) {
-          expect([!!p.wield, !!p.railed, !!p.rifled], label).toEqual([
+          expect([!!p.wield, !!p.railed, !!p.rifled, !!p.flaked], label).toEqual([
             hand == 1,
             hand == 2,
             hand == 3,
+            hand == 5,
           ]);
         }
         if (!p.down && rnd() < 0.002) {
@@ -124,6 +161,9 @@ describe('random fire on ROOFTOPS', () => {
             rifled: false,
             nades: 0,
             lob: 0,
+            flak: -1,
+            shells: 0,
+            flaked: false,
           });
         } else if (!p.down && p.hp > 1 && rnd() < 0.01) {
           p.hp--;
@@ -131,7 +171,8 @@ describe('random fire on ROOFTOPS', () => {
           p.armor = Math.floor(rnd() * (ARMOR_MAX + 1));
         }
         // With no weapon at all as the step left him: a swing is then a punch.
-        const bare = p.ammo < 0 && !p.blade && (p.rail ?? -1) < 0 && (p.rifle ?? -1) < 0;
+        const bare =
+          p.ammo < 0 && !p.blade && (p.rail ?? -1) < 0 && (p.rifle ?? -1) < 0 && (p.flak ?? -1) < 0;
         // A rack is far off on these roofs: the gun comes back at random now and then.
         if (!p.down && p.ammo <= 0 && rnd() < 0.02) {
           [p.ammo, p.mag] = [AMMO_MAX, GUN_MAG];
@@ -153,8 +194,10 @@ describe('random fire on ROOFTOPS', () => {
         expect(p.hp, label).toBeLessThanOrEqual(HP_MAX);
         expect(p.ammo, label).toBeGreaterThanOrEqual(-1);
         expect(p.ammo, label).toBeLessThanOrEqual(AMMO_MAX);
-        // Twice the cooldown after the pistol's burst, within the 4 bits `cool` has on the wire.
-        expect(p.cool, label).toBeLessThanOrEqual(2 * GUN_COOLDOWN);
+        // Twice the cooldown after the pistol's burst, or the flak shotgun's, within the 4 bits
+        // `cool` has on the wire.
+        expect(p.cool, label).toBeLessThanOrEqual(Math.max(2 * GUN_COOLDOWN, FLAK_COOL));
+        expect(p.cool, label).toBeLessThanOrEqual(15);
         expect(p.down, label).toBeLessThanOrEqual(DOWN_TICKS);
         expect(p.down > 0, label).toBe(p.hp === 0);
         expect(p.down > 0 ? p.ammo : -1, label).toBe(-1);
@@ -164,8 +207,15 @@ describe('random fire on ROOFTOPS', () => {
           Math.min(RAIL_CAP, Math.max(p.rail ?? -1, 0)),
         );
         expect(p.reload, label).toBeLessThanOrEqual(
-          Math.max(GUN_RELOAD, RAIL_RELOAD, RIFLE_RELOAD),
+          Math.max(GUN_RELOAD, RAIL_RELOAD, RIFLE_RELOAD, FLAK_RELOAD),
         );
+        // The flak shotgun's barrels hold no more than the shells he carries.
+        expect(p.flak ?? -1, label).toBeGreaterThanOrEqual(-1);
+        expect(p.flak ?? -1, label).toBeLessThanOrEqual(FLAK_MAX);
+        expect(p.shells ?? 0, label).toBeLessThanOrEqual(
+          Math.min(FLAK_LOAD, Math.max(p.flak ?? -1, 0)),
+        );
+        expect(!p.flaked || (p.flak ?? -1) >= 0, label).toBe(true);
         expect(p.clip ?? 0, label).toBeLessThanOrEqual(
           Math.min(RIFLE_CLIP, Math.max(p.rifle ?? -1, 0)),
         );
@@ -201,6 +251,10 @@ describe('random fire on ROOFTOPS', () => {
             rail: p.rail ?? -1,
             railed: !!p.railed,
             zapping: !!p.zapping,
+            flak: p.flak ?? -1,
+            shells: p.shells ?? 0,
+            flaked: !!p.flaked,
+            inFlak: !!p.inFlak,
           });
         }
       }
@@ -211,6 +265,7 @@ describe('random fire on ROOFTOPS', () => {
     expect(rings).toBeGreaterThan(5);
     expect(cuts).toBeGreaterThan(300);
     expect(wielded).toBeGreaterThan(5000);
+    expect(flaks).toBeGreaterThan(20);
     expect(downs).toBeGreaterThan(20);
   }, 60_000);
 });

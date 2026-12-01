@@ -118,17 +118,21 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
       ['Shift|+|Left click', 'bare hands, at a sprint: lunge'],
       ['R', 'swap the battery', 'KeyR'],
       [
-        '1|2|3|4|5',
-        'fists, katana, gun, laser rifle, rail gun',
-        'Digit1 Digit2 Digit3 Digit4 Digit5',
+        '1|2|3|4|5|6',
+        'fists, katana, gun, laser rifle, rail gun, flak shotgun',
+        'Digit1 Digit2 Digit3 Digit4 Digit5 Digit6',
       ],
       [
-        'Numpad 1|Numpad 2|Numpad 3|Numpad 4|Numpad 5',
-        'fists, katana, gun, laser rifle, rail gun',
-        'Numpad1 Numpad2 Numpad3 Numpad4 Numpad5',
+        'Numpad 1|Numpad 2|Numpad 3|Numpad 4|Numpad 5|Numpad 6',
+        'fists, katana, gun, laser rifle, rail gun, flak shotgun',
+        'Numpad1 Numpad2 Numpad3 Numpad4 Numpad5 Numpad6',
       ],
       ['Wheel', 'next weapon'],
-      ['G|or|Right click', 'gun: burst of 3; rail gun: shock ring; rifle: grenade', 'KeyG'],
+      [
+        'G|or|Right click',
+        'gun: burst of 3; rail gun: shock ring; rifle: grenade; flak: both barrels',
+        'KeyG',
+      ],
     ],
   ],
   [

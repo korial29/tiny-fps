@@ -290,6 +290,7 @@ export const stance = (r: Runner) => {
     s = solve(pose);
   } else if (
     ((p.railed && r.look?.role !== ROLE.NINJA) ||
+      p.flaked ||
       (p.rifled && r.look?.role !== ROLE.HUNTER && r.look?.role !== ROLE.NINJA)) &&
     !busy
   ) {

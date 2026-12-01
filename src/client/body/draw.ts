@@ -181,13 +181,18 @@ export const drawOf =
       }
       // The right thumb presses the button of the katana or the plasma gun as it comes on.
       const tk = st.me?.wield ? 1 : st.me ? kindOf(st.me) : -1;
+      // It throws the flak shotgun's top lever as a reload breaks it open, and lets it go: a flick
+      // on and off, its way between them through the top strap (flak.reload.test.ts).
+      const lever = tk == 4 && st.me ? swapOf(st.me) : -1;
       const push =
-        st.me &&
-        !st.harpoonDraw &&
-        swapOf(st.me) < 0 &&
-        ((tk == 1 && st.grasp > 0.2) || (tk == 0 && st.hold > 0.2))
-          ? poke(st.since, st.pressOf(tk))
-          : 0;
+        lever >= 0
+          ? +(lever > 0 && lever < 0.09)
+          : st.me &&
+              !st.harpoonDraw &&
+              swapOf(st.me) < 0 &&
+              ((tk == 1 && st.grasp > 0.2) || (tk == 0 && st.hold > 0.2))
+            ? poke(st.since, st.pressOf(tk))
+            : 0;
       // Her hand: the same one, smaller about the wrist, so it closes on the same grips.
       // The xenomorph's hands stay half open, its claws out: it rakes, it does not punch.
       hands(
@@ -214,19 +219,13 @@ export const drawOf =
         // The gauge lights once a press is more than a tap: the strength the shot would have.
         // The Hunter's pistol keeps its battery apart from his harpoon's (`sideMag`).
         // Put away, the hand still holds the last gun in it, not the harpoon (gunKind).
-        const sided =
-          st.drawn === 0 || st.drawn === 2 || st.drawn === 3 ? !!st.me?.sided : st.gunSided;
+        const sided = st.drawn === 0 || st.drawn >= 2 ? !!st.me?.sided : st.gunSided;
         const mag = sided ? st.me?.sideMag : st.me?.mag;
         const level =
           st.me && (st.me.charge ?? 0) >= CHARGE_TAP
             ? Math.min(powerOf(st.me.charge!), mag ?? 0)
             : 0;
-        const kind =
-          st.drawn === 0 || st.drawn === 2 || st.drawn === 3
-            ? st.me
-              ? kindOf(st.me)
-              : 0
-            : st.gunKind;
+        const kind = st.drawn === 0 || st.drawn >= 2 ? (st.me ? kindOf(st.me) : 0) : st.gunKind;
         const rail = kind == 2;
         const sp = st.me ? swapOf(st.me) : -1;
         const on = st.since - Math.max(st.pressOf(kind), 0);
@@ -269,11 +268,13 @@ export const drawOf =
           ) as Vec3;
           drawDisc(out, at, fwd, up, ax, 1, discOpen(st.discHeld));
         } else if (!(st.hunter && rail)) {
+          // The flak shotgun in its close detail (lod 2), from the store; it has no light to boot.
+          const fk = kind == 4;
           held(
             out,
             s.pos[J.HAND_R],
             s.rot[J.HAND_R],
-            1,
+            fk ? 2 : 1,
             clamp(st.hold * 1.5 - 0.5),
             kind == 3 ? st.me!.clip : rail ? charge(st.me!.cap ?? 0) : mag,
             level,
@@ -283,13 +284,17 @@ export const drawOf =
               // Dark from when the old one comes out until the new one is in, the gun's counter
               // dark with it; then the thumb presses the button on its side and the gun boots: the
               // light comes on, and the counter fades in with the boot's whine.
-              light:
-                sp < 0 ? power(on, kind ? undefined : GUN_ON.lit) : 1 - ease(span(sp, 0.1, 0.2)),
+              light: fk
+                ? 1
+                : sp < 0
+                  ? power(on, kind ? undefined : GUN_ON.lit)
+                  : 1 - ease(span(sp, 0.1, 0.2)),
               swap: sp,
-              empty: !(kind == 3 ? st.me?.clip : rail ? st.me?.cap : mag),
+              empty: !fk && !(kind == 3 ? st.me?.clip : rail ? st.me?.cap : mag),
               screen: sp < 0 ? span(on, GUN_ON.from, GUN_ON.up) : 1 - ease(span(sp, 0.1, 0.2)),
               digits: sp < 0 && on >= GUN_ON.digits,
-              press: sp < 0 && kind != 2 ? span(poke(st.since, st.pressOf(kind)), 0.8, 1) : 0,
+              press:
+                sp < 0 && kind != 2 && !fk ? span(poke(st.since, st.pressOf(kind)), 0.8, 1) : 0,
               tune: rail && sp < 0 ? tune(st.since, st.pressOf(2)) : 0,
               nades: kind == 3 ? (st.me?.nades ?? 0) : undefined,
               id: st.me?.id,
@@ -301,7 +306,7 @@ export const drawOf =
               hot: st.me?.hot,
               skin: st.hunter && sided,
               // The Hunter's pistol is drawn from the store, worn (its scuffs on its own frame).
-              list: st.hunter && sided ? pieces : undefined,
+              list: (st.hunter && sided) || fk ? pieces : undefined,
             },
           );
         }

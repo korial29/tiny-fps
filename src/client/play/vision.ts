@@ -82,6 +82,7 @@ export const createVision = ({ audio, hud, ctl, team, beast, hunter }: VisionDep
         !me.lock &&
         !me.wield &&
         !me.rifled &&
+        !me.flaked &&
         !me.railed &&
         !me.fists &&
         me.ammo >= 0;

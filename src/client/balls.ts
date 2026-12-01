@@ -6,26 +6,28 @@
 // seconds. The katana's arcs of energy fly the same way, at ARC_SPEED, from the eye. A grenade of
 // the rifle's launcher falls as it flies: the own one along the ticks the host's toss() gives it
 // from the predicted launch, the others' on the arc of the last snapshot's place, direction and
-// speed; it always ends in a burst. No DOM.
-import { FLIGHT, ninjaKind } from '../shared/ninja/constants';
+// speed; it always ends in a burst. The flak shotgun's shards fly as the host's ricochet() bounces
+// them, the own ones tick by tick from the shot as a grenade's arc, the others' from each snapshot:
+// a bounce is where one turned. No DOM.
 import {
   ARC_R,
   BOLT,
   DISK,
   DISK_RETURN,
   DISK_REACH,
-  HARPOON,
-  HARPOON_R,
+  FLAK_PELLET,
+  FLAK_SHARD,
   INTERP_DELAY,
   MISSILE_R,
   NADE,
   NADE_R,
-  PLASMA_R,
   PLAYER_R,
   TICK_HZ,
 } from '../shared/constants';
 import { gravity, heightOf } from '../shared/physics';
-import { disk, launch, lob, lobbed, speedOf, toss, wave } from '../shared/plasma';
+import { pellets, ricochet, shards } from '../shared/flak';
+import { disk, launch, lob, lobbed, radiusOf, speedOf, stepOf, toss, wave } from '../shared/plasma';
+import type { Flying } from '../shared/plasma';
 import type { Ball, PlayerState } from '../shared/types';
 import { ray } from '../shared/world';
 import type { World } from '../shared/world';
@@ -43,15 +45,7 @@ const SLACK = 0.1;
 export const onBody = (b: Ball, p: Pick<PlayerState, 'x' | 'y' | 'z' | 'mode'>): boolean => {
   const r =
     PLAYER_R +
-    (b.arc
-      ? ARC_R
-      : b.power === DISK || b.power === DISK_RETURN
-        ? DISK_REACH
-        : b.power === HARPOON
-          ? HARPOON_R
-          : ninjaKind(b.power)
-            ? FLIGHT[b.power!][1]
-            : PLASMA_R) +
+    (b.arc ? ARC_R : b.power === DISK || b.power === DISK_RETURN ? DISK_REACH : radiusOf(b)) +
     SLACK;
   return (
     b.burst &&
@@ -64,6 +58,8 @@ export const onBody = (b: Ball, p: Pick<PlayerState, 'x' | 'y' | 'z' | 'mode'>):
 /** Seconds a ball takes to come from the muzzle onto its line, and the metres of its trail. */
 export const CATCH = 0.12;
 export const TRAIL = 1.2;
+/** A flak pellet's streak, metres: long, so that the double blast's cone reads at 150 m/s. */
+export const PELLET_TRAIL = 4;
 
 /** A ball in flight: at `o` at the time `t` (ms), going `d`, until `end`. */
 interface Flight {
@@ -86,8 +82,10 @@ interface Flight {
   power: number;
   /** An arc of energy: the CUT that threw it (Ball.arc). */
   arc?: number;
-  /** An own grenade: its place at each tick from `t`, the last where it bursts. */
+  /** An own grenade or flak shard: its place at each tick from `t`, the last where it bursts. */
   path?: Vec3[];
+  /** An own flak shard's bounces: the tick of each and where, in order, till each is seen (sparks). */
+  kinks?: [number, Vec3][];
   /** Another's grenade: its speed along `d` at `o`, m/s. */
   v?: number;
   /** A ship's missile: it flies straight, and bursts MISSILE_R wide. */
@@ -98,6 +96,8 @@ interface Flight {
 export interface Balls {
   /** The own player fired, or threw an arc with the katana: `p` is his state after the step, `now` the time of the step (ms). */
   fire(p: PlayerState, now: number, harpoon?: boolean, disc?: boolean): void;
+  /** The own player fired the flak shotgun: one barrel's shards, or the pellets of both when `buck`. */
+  flak(p: PlayerState, now: number, buck: boolean): void;
   /** The balls of a snapshot received at `now` (ms); `me` is the own id. */
   snapshot(balls: Ball[], me: number, now: number): void;
   /**
@@ -113,14 +113,17 @@ export interface Balls {
     /** Whether a player's grenades are smoke bombs (a ninja's). */
     smoke?: (id: number) => boolean,
   ): { orbs: Orb[]; bursts: Burst[] };
+  /** Where flak shards bounced as of the last frame(): the others' as their snapshots turned, the own as drawn. */
+  bounced(): Vec3[];
 }
 
 /** A burst: where, the ball's power, a missile's width in grenades', and the way a ball (not a grenade or a missile) flew. */
 /**
  * Where a ball burst, its power, a missile's width, its way, whether it was the Hunter's pistol's
- * (yellow), and whether it was a ninja's smoke bomb.
+ * (yellow), whether it was a ninja's smoke bomb, and for a flak pellet the muzzle it was drawn from:
+ * its streak is left from there (Tracer.streak()).
  */
-export type Burst = [Vec3, number, number?, Vec3?, boolean?, boolean?];
+export type Burst = [Vec3, number, number?, Vec3?, boolean?, boolean?, Vec3?];
 
 const at = (b: { x: number; y: number; z: number }): Vec3 => [b.x, b.y, b.z];
 /**
@@ -131,6 +134,11 @@ const at = (b: { x: number; y: number; z: number }): Vec3 => [b.x, b.y, b.z];
 export const keyOf = (b: Ball): number =>
   ((b.by << 8) | b.id) + (b.power === BOLT || b.missile ? 1 << 16 : 0);
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const unit = (v: Vec3): Vec3 => {
+  const l = Math.hypot(...v) || 1;
+  return [v[0] / l, v[1] / l, v[2] / l];
+};
 
 export const createBalls = (world: World): Balls => {
   const live = new Map<number, Flight>();
@@ -138,6 +146,31 @@ export const createBalls = (world: World): Balls => {
   const spent = new Set<number>();
   /** Disk sound cues discovered in snapshots, played by frame where the audio system lives. */
   const discSounds: { kind: 'return' | 'catch'; at: Vec3 }[] = [];
+  /** Where flak shards bounced since the last frame: the others' as snapshots tell, the own as drawn. */
+  let bounced: Vec3[] = [];
+  /** The bounces the last frame() passed, for bounced(). */
+  let passed: Vec3[] = [];
+
+  /** An own ball `b` fired by `by` at `now`, flying straight to the wall it bursts on, as the host's fly() finds it. */
+  const straight = (by: number, b: Flying, now: number) => {
+    const [o, d]: Vec3[] = [at(b), [b.dx, b.dy, b.dz]];
+    const key = (by << 8) | b.id;
+    const r = ray(world, o, d, b.left, radiusOf(b));
+    spent.delete(key);
+    live.set(key, {
+      own: true,
+      by,
+      t0: now,
+      o,
+      t: now,
+      d,
+      ...(b.power === DISK ? {} : { end: o.map((v, i) => v + d[i] * r) as Vec3 }),
+      pop: b.power !== DISK && r < b.left,
+      due: Infinity,
+      power: b.power ?? 1,
+      arc: b.arc,
+    });
+  };
 
   return {
     fire(p, now, harpoon = false, discShot = false) {
@@ -173,28 +206,44 @@ export const createBalls = (world: World): Balls => {
         });
         return;
       }
-      // The wall it bursts on, as the host's fly() finds it.
-      const r = ray(
-        world,
-        o,
-        d,
-        b.left,
-        b.power === HARPOON ? HARPOON_R : ninjaKind(b.power) ? FLIGHT[b.power!][1] : PLASMA_R,
-      );
-      spent.delete(key);
-      live.set(key, {
-        own: true,
-        by: p.id,
-        t0: now,
-        o,
-        t: now,
-        d,
-        ...(b.power === DISK ? {} : { end: o.map((v, i) => v + d[i] * r) as Vec3 }),
-        pop: b.power !== DISK && r < b.left,
-        due: Infinity,
-        power: b.power ?? 1,
-        arc: b.arc,
-      });
+      straight(p.id, b, now);
+    },
+
+    flak(p, now, buck) {
+      if (buck) {
+        pellets(p).forEach(b => straight(p.id, b, now));
+        return;
+      }
+      for (const b of shards(p)) {
+        // Its whole path, tick by tick as the host flies it, off the brushes it bounces on (no
+        // body: one it bursts on the host tells).
+        const [o, d]: Vec3[] = [at(b), [b.dx, b.dy, b.dz]];
+        const [path, kinks]: [Vec3[], [number, Vec3][]] = [[o], []];
+        const step = stepOf(b);
+        while (!b.burst) {
+          const n = b.bounces ?? 0;
+          ricochet(world, b, step, []);
+          path.push(at(b));
+          if ((b.bounces ?? 0) > n) {
+            kinks.push([path.length - 1, at(b)]);
+          }
+        }
+        const key = (p.id << 8) | b.id;
+        spent.delete(key);
+        live.set(key, {
+          own: true,
+          by: p.id,
+          t0: now,
+          o,
+          t: now,
+          d,
+          pop: true,
+          due: Infinity,
+          power: FLAK_SHARD,
+          path,
+          kinks,
+        });
+      }
     },
 
     snapshot(balls, me, now) {
@@ -264,6 +313,10 @@ export const createBalls = (world: World): Balls => {
         if (b.burst) {
           [f.end, f.pop, f.due] = [at(b), true, now];
         } else {
+          // Another's flak shard that turned since the last snapshot bounced off a brush.
+          if (b.power === FLAK_SHARD && dot(f.d, f.d) > 0 && dot(f.d, [b.dx, b.dy, b.dz]) < 0.999) {
+            bounced.push(at(b));
+          }
           [f.o, f.t, f.d, f.v, f.power, f.returning] = [
             at(b),
             now,
@@ -282,9 +335,14 @@ export const createBalls = (world: World): Balls => {
       }
     },
 
+    bounced: () => passed,
+
     frame(now, muzzle, discSound, gold, smoke) {
       const orbs: Orb[] = [];
       const bursts: Burst[] = [];
+      const bounces = bounced;
+      bounced = [];
+      passed = bounces;
       for (const cue of discSounds.splice(0)) {
         discSound?.(cue.kind, cue.at);
       }
@@ -295,6 +353,10 @@ export const createBalls = (world: World): Balls => {
         const s = ((t - f.t) * speedOf(f)) / 1000;
         const tick = Math.max(0, dt * TICK_HZ);
         const last = f.path ? f.path.length - 1 : 0;
+        // An own shard's bounces as it reaches them.
+        while (f.kinks?.length && f.kinks[0][0] <= tick) {
+          bounces.push(f.kinks.shift()![1]);
+        }
         if (
           (f.path
             ? tick >= last
@@ -307,6 +369,8 @@ export const createBalls = (world: World): Balls => {
           if (f.pop) {
             const at = f.path ? f.path[last] : f.end!;
             // A missile's burst is MISSILE_R wide, as many times a grenade's.
+            // A path's last leg is the way it flew into its burst.
+            const way = f.path && last ? unit(sub(at, f.path[last - 1])) : f.d;
             bursts.push(
               f.missile
                 ? [at, f.power, MISSILE_R / NADE_R]
@@ -314,9 +378,13 @@ export const createBalls = (world: World): Balls => {
                   ? smoke?.(f.by)
                     ? [at, f.power, undefined, undefined, false, true]
                     : [at, f.power]
-                  : gold?.(f.by)
-                    ? [at, f.power, undefined, f.d, true]
-                    : [at, f.power, undefined, f.d],
+                  : f.path
+                    ? [at, f.power, undefined, way]
+                    : gold?.(f.by)
+                      ? [at, f.power, undefined, f.d, true]
+                      : f.power === FLAK_PELLET && f.from
+                        ? [at, f.power, undefined, f.d, false, false, f.from]
+                        : [at, f.power, undefined, f.d],
             );
           }
           if (f.own) {
@@ -340,7 +408,7 @@ export const createBalls = (world: World): Balls => {
             p = f.o.map((v, i) => v + d[i] * Math.min(distance, s)) as Vec3;
           }
         }
-        if (nade) {
+        if (nade || f.path) {
           // Along its ticks, or down the arc gravity gives from the last snapshot.
           const [a, b] = f.path
             ? [f.path[Math.floor(tick)], f.path[Math.floor(tick) + 1]]
@@ -369,7 +437,10 @@ export const createBalls = (world: World): Balls => {
         orbs.push({
           p: q,
           d,
-          tail: Math.min(TRAIL, Math.hypot(...q.map((v, i) => v - from[i]))),
+          tail: Math.min(
+            f.power === FLAK_PELLET ? PELLET_TRAIL : TRAIL,
+            Math.hypot(...q.map((v, i) => v - from[i])),
+          ),
           power: f.power,
           arc: f.arc,
           gold: !!gold?.(f.by),

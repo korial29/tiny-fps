@@ -119,6 +119,10 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
       side: (v.getUint8(o + 62) & 127) - 1,
       sideMag: v.getUint8(o + 63),
       daze: v.getUint8(o + 64),
+      flak: v.getUint8(o + 65) - 1,
+      shells: v.getUint8(o + 66) & 3,
+      flaked: (v.getUint8(o + 66) & 4) > 0,
+      inFlak: (v.getUint8(o + 66) & 8) > 0,
       sided: v.getUint8(o + 62) > 127,
     });
   }

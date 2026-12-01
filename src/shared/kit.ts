@@ -4,6 +4,7 @@
 import {
   AMMO_MAX,
   DOUBLE_JUMP_SPEED,
+  FLAK_MAX,
   GUN_COOLDOWN,
   GUN_MAG,
   HP_MAX,
@@ -67,6 +68,11 @@ export interface Kit {
   pistol?: number;
   /** The shots of his pistol's burst (gun.ts); BURST if unset. */
   burst?: number;
+  /**
+   * The shells the flak rack gives him (FLAK_MAX), 0 or unset for a class that never takes the flak
+   * shotgun: the marine's alone (the user, 2026-12-01), not the Hunter's or the xenomorph's.
+   */
+  flak?: number;
   /** His running speeds with a gun in hand, of his own. */
   slow: number;
   /** The ground's accelerations (ACCEL, SPRINT_ACCEL), as a share of the marine's. */
@@ -114,6 +120,7 @@ const MARINE: Kit = {
   mag: GUN_MAG,
   cap: RAIL_CAP,
   clip: RIFLE_CLIP,
+  flak: FLAK_MAX,
   damage: 1,
   slow: 1,
   accel: 1,
@@ -182,6 +189,7 @@ const XENO: Kit = {
   mag: 0,
   cap: 0,
   clip: 0,
+  flak: 0,
   hp: XENO_HP,
   gear: false,
   xeno: true,
@@ -194,6 +202,7 @@ const HUNTER: Kit = {
   ...MARINE,
   katana: true,
   hunter: true,
+  flak: 0,
   ammo: 12,
   mag: 1,
   // The shoulder cannon's battery and its recharge count (gun.ts), in the rail gun's fields.

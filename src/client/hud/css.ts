@@ -120,7 +120,7 @@ export const HUD_CSS =
   `h2 small{font:900 italic clamp(22px,5vw,46px)/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffd23f;text-shadow:0 0 16px #f90,0 3px 0 #000}h2 :empty{display:none}` +
   // The kill feed, top right, and the own frags, top left.
   `ol{top:30px;right:12px;display:grid;justify-items:end;gap:3px;list-style:none;font-size:13px;font-weight:700}` +
-  `ol li{width:auto;height:auto;padding:3px 9px;border-radius:4px;background:#000a;box-shadow:none;white-space:nowrap}ol li em{position:static;transform:none;margin:0 6px;font-size:11px;opacity:.75}` +
+  `ol li{width:auto;height:auto;padding:3px 9px;border-radius:4px;background:#000a;box-shadow:none;white-space:nowrap}ol li em{position:static;transform:none;margin:0 6px;font-size:11px;opacity:.75}ol li em svg{width:30px;height:15px;vertical-align:-3px;fill:#fc7}` +
   // An ally on the radio (the user, 2026-11-15): his face on a small screen that flickers open
   // under the own frags while he speaks, framed in his team's colour, his name and a level meter;
   // the picture comes scrambled, with bad reception (signal.ts).
@@ -213,6 +213,9 @@ export const HUD_CSS =
   // slots' order) in its colour: the blades' steel, the harpoon's bronze, the cannon's plasma red,
   // the disc's silver. svg.h is the last svg, which `dl:not(.k) svg+svg` would hide.
   `dl svg.h,dl.h svg{display:none}dl.h svg.h{display:block;width:52px;fill-rule:evenodd}dl.h svg.h path{display:none}` +
+  // The flak shotgun's (the user, 2026-12-01): its own glyph in brass, its two barrels' shells as
+  // dots in the count, the shells carried under them.
+  `dl svg.s,dl.s svg{display:none}dl.s svg.s{display:block;width:44px;fill:#fc7}dl.s data{color:#fe9;letter-spacing:-.1em}` +
   `dl.h0 .h :nth-child(1),dl.h1 .h :nth-child(2),dl.h2 .h :nth-child(3),dl.h3 .h :nth-child(4){display:inline}` +
   `dl.h0 svg.h{fill:#8ef}dl.h1 svg.h{fill:#dcb27a}dl.h2 svg.h{fill:#f65}dl.h3 svg.h{fill:#cde}` +
   `dl small{position:absolute;bottom:100%;right:0;display:flex;gap:10px;font-size:11px;white-space:nowrap}dl kbd{font:inherit;opacity:.5}dl kbd.a{opacity:1}` +

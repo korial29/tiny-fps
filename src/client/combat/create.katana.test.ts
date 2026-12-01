@@ -117,6 +117,8 @@ describe('the own hits with the katana', () => {
       false,
       false,
       -1,
+      -1,
+      false,
     );
     frame(player({ ammo: 12, blade: true, wield: false }));
     expect(hud.vitals).toHaveBeenLastCalledWith(
@@ -135,6 +137,8 @@ describe('the own hits with the katana', () => {
       false,
       false,
       -1,
+      -1,
+      false,
     );
   });
 });

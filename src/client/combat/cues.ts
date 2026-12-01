@@ -7,7 +7,7 @@ import { db } from '../audio';
 import type { Audio } from '../audio';
 import type { Balls } from '../balls';
 import type { Tracer } from '../beams';
-import { CUES, pressAt, swapOf, handOf } from '../gun';
+import { CUES, FLAK_CUES, pressAt, swapOf, handOf } from '../gun';
 import type { Vec3 } from '../mesh';
 import { HARPOON_RACK } from '../hunter';
 import { SOUND } from '../sfx';
@@ -191,6 +191,14 @@ export const createCues = (
       if (!r && a < HARPOON_RACK && b >= HARPOON_RACK) {
         audio.play(SOUND.HARPOON_RELOAD, at, -2);
       }
+    } else if (now.flaked) {
+      // The flak shotgun broken open, its shells pushed home, snapped shut (FLAK_CUES).
+      FLAK_CUES.forEach(
+        (c, i) =>
+          a < c &&
+          b >= c &&
+          audio.play([SOUND.FLAK_BREAK, SOUND.FLAK_SHELLS, SOUND.FLAK_SNAP][i], at, i ? -1 : -2),
+      );
     } else {
       // The click of the slap home loud (the user, 2026-11-09).
       CUES[r].forEach(
@@ -208,6 +216,11 @@ export const createCues = (
       // The Hunter's harpoon unfolds as it comes to hand (HARPOON_DRAW): no button to boot.
       if (handOf(was) != h) {
         audio.play(SOUND.HARPOON_OPEN, at, -2);
+      }
+    } else if (h == 4) {
+      // The flak shotgun has nothing to boot: it comes to hand with a check of its action, shut.
+      if (handOf(was) != h) {
+        audio.play(SOUND.FLAK_SNAP, at, -7);
       }
     } else if (
       h != 1 &&

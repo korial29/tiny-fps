@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { EAST, NORTH, Sim } from '../../test/pilot';
-import { problems } from '../../test/pickups';
+import { problems, takes } from '../../test/pickups';
 import { HIGH, LOW, MID, UP, above, fly, go, leap, plain, trip } from '../../test/routes';
 import type { Leg, Route } from '../../test/routes';
 import { palette, MAX_TINTS } from '../client/render';
 import {
+  FLAK_MAX,
   FLAG_H,
   FLAG_REACH,
   MAX_PITCH,
@@ -296,12 +297,20 @@ describe('HIGHLINE, racks and packs', () => {
 
   it('places the rifle and rail farther from each base, symmetrically on different routes', () => {
     const [red, blue] = teams;
-    for (const name of ['rifle', 'rail'] as const) {
+    for (const name of ['rifle', 'rail', 'flak'] as const) {
       const point = red[name]!;
       expect(blue[name]).toEqual([point[0], point[1], ZED - point[2]]);
       expect(Math.hypot(point[0] - red.base[0], point[2] - red.base[2])).toBeGreaterThan(60);
     }
     expect(red.rail![2]).toBeLessThan(red.rifle![2]);
+  });
+
+  it('puts the flak shotgun on the third route, the Lowline, where a marine dropped on it stands and takes it', () => {
+    for (const { flak, rifle } of teams) {
+      expect(flak![1]).toBe(14.5);
+      expect(flak![0]).toBeGreaterThan(rifle![0]);
+      expect(takes(HIGHLINE, flak!)).toBe(FLAK_MAX);
+    }
   });
 
   it('puts both basic weapons directly on the spawn roof, clear of the flag and each other', () => {

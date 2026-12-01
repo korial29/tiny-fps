@@ -13,7 +13,7 @@ const points = (def: WorldDef): Vec3[] => [
   ...def.teams.flatMap(t => [
     ...t.spawns.map(([x, y, z]): Vec3 => [x, y, z]),
     t.base,
-    ...[t.rack, t.blade, t.rail, t.rifle].filter((p): p is Vec3 => !!p),
+    ...[t.rack, t.blade, t.rail, t.rifle, t.flak].filter((p): p is Vec3 => !!p),
   ]),
   ...(def.packs ?? []),
   ...(def.ammo ?? []),

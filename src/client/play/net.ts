@@ -294,7 +294,7 @@ export const createNet = (
         st.names.get(id) ?? 'Someone',
         st.roster.find(p => p.id == id)?.team ?? 0,
       ];
-      hud.feed(who(m.by), who(m.who));
+      hud.feed(who(m.by), who(m.who), m.how);
       // A glory kill: heard where the victim lies (the user, 2026-11-16).
       if (m.how == FRAG.GLORY) {
         const v = st.match?.players.find(q => q.id == m.who);

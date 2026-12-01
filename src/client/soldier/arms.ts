@@ -27,7 +27,7 @@ export const armed = (d: Dress) => {
     }
   } else if (
     !p.fists &&
-    (p.railed ? !stowed(p) : p.ammo >= 0 || p.rifled || (ninja && !!p.sided)) &&
+    (p.railed ? !stowed(p) : p.ammo >= 0 || p.rifled || p.flaked || (ninja && !!p.sided)) &&
     !p.down &&
     !driving(r) &&
     r.pum === undefined
@@ -85,7 +85,8 @@ export const armed = (d: Dress) => {
         r.t,
         {
           swap: sp,
-          light: sp < 0 ? 1 : 1 - ease(span(sp, 0.1, 0.2)),
+          // The flak shotgun has no light to put out through a reload.
+          light: sp < 0 || p.flaked ? 1 : 1 - ease(span(sp, 0.1, 0.2)),
           cells: cellsOf(p),
           heat: (p.heat ?? 0) / HEAT_MAX,
           hot: p.hot,
@@ -98,7 +99,7 @@ export const armed = (d: Dress) => {
         },
       );
     }
-    if (p.railed || p.rifled) {
+    if (p.railed || p.rifled || p.flaked) {
       const q = s.rot[J.HAND_R];
       const m = tip(grip(s.pos[J.HAND_R], q, kindOf(p)), axes(q, kindOf(p)), kindOf(p));
       r.tip = [m[0] - p.x, m[1] - p.y, m[2] - p.z];

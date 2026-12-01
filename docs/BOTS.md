@@ -160,3 +160,14 @@ the legs could not say. They can now, and the bots fly them:
 
 Judged on 24 matches: Seraphfall 5.75 captures, 14.1 falls and 27.9 blocks a match; Highline equal
 to master match for match (7.13 captures, 6.58 falls, 26.54 blocks).
+
+## The flak shotgun (the user, 2026-12-01)
+
+The bots fetch the marine's flak shotgun and use it (`shotgun()` and `fight()` in `bot/combat.ts`, `goalOf()` in `bot/goal.ts`, tests in `bot/flak.test.ts`).
+
+- **The rack.** On attack, a marine bot detours to its team's flak rack (`TeamDef.flak`) as to the rail gun's and the rifle's, when it has no shotgun or an empty one (`'flak rack'`), but only on its way (`onWay()` in `bot/goal.ts`, the user 2026-12-01): the rack within `FLAK_WAY` (14 m) of it and 14 m of path, the way to the enemy flag no more than `FLAK_OFF` (6 m) longer through it, and that flag farther than `FLAK_FLAG` (40 m). A bot with no shell, no round and no shot left goes back to the gun rack.
+- **The choice** (`FLAK`, `KEY.RAIL | KEY.RIFLE`): with shells carried, it takes the shotgun against the enemy it fights within `FLAK_NEAR` (20 m) while a barrel is loaded; farther, or with both barrels empty, its other guns (the rail gun, the rifle, the gun). With no other gun loaded it keeps the shotgun and lets it reload. Out of a fight it holds it while its barrels are not full and presses R (`KEY.RELOAD`), so the next fight starts with both. The Hunter, the ninja and the xenomorph never take it.
+- **The triggers.** Within `FLAK_BLAST` (6 m) with both barrels loaded, SPECIAL: both barrels' pellets at once. Otherwise FIRE: one barrel of shards, as soon as the barrel is cool. It leads its aim by the shards' 120 m/s (the pellets' 400), and keeps its warning shots and tokens as with the other guns.
+- **No jump off a bridge.** Every bot's dodge (`dodge()` in `bot/combat.ts`) jumps aside only where the strafe's flight lands on a floor, half way and all the way (`RUN_SPEED` for the airtime of `JUMP_SPEED` under the map's gravity: 4.2 m, 8.4 m on the moon). The falls Tranquility gained with the shotgun were fights by its racks at the rille's bridge, not the detours.
+- **The bench** (`npm run botmatch`) counts the frags by weapon (`gunFrags`, `flakFrags` for `FRAG.FLAK`, `railFrags`, `bladeFrags`, `otherFrags`), the shells the bots fired (`flakShells`) and the seconds they held it (`flakHeld`).
+- **Judged** on 24 matches a map against master (the branch's base, 70c5e95), means a match, with the detour and the jump above: Highline 7.8 captures (master 7.1), 24.6 flags taken (25.9), 5.5 falls (6.6), 110 frags (112) of which 4.2 by the flak, 45 shells fired and 80 s held; Tranquility 8.3 captures (9.7), 28.5 flags taken (29.5), 3.8 falls (3.5), 72 frags (64) of which 9.3 by the flak, 114 shells and 336 s held. Before them Tranquility lost 2.8 flags taken and gained 1.7 falls; the captures there are now 1.5 down (2.4 times their noise), with 10 deaths more: the shotgun's fights at the bridge.

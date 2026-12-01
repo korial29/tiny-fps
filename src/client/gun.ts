@@ -11,3 +11,4 @@ export * from './gun/ammo';
 export * from './gun/reload';
 export * from './gun/display';
 export * from './gun/held';
+export * from './gun/flak';

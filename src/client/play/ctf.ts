@@ -11,6 +11,8 @@ export interface TeamLists {
   blades: ReturnType<typeof build>['def']['teams'][number]['blade'][];
   rails: ReturnType<typeof build>['def']['teams'][number]['rail'][];
   rifles: ReturnType<typeof build>['def']['teams'][number]['rifle'][];
+  /** The flak shotgun's racks (absent in older lists: none). */
+  flaks?: ReturnType<typeof build>['def']['teams'][number]['flak'][];
 }
 
 /** The flags, bases, racks and packs the renderer and the lights draw, from the latest snapshot. */
@@ -18,7 +20,7 @@ export const ctfOf = (
   world: ReturnType<typeof build>,
   match: Snapshot,
   who: (id: number) => PlayerState | undefined,
-  { bases, racks, blades, rails, rifles }: TeamLists,
+  { bases, racks, blades, rails, rifles, flaks }: TeamLists,
   rackSet: RackSet,
 ) => ({
   bases,
@@ -27,6 +29,7 @@ export const ctfOf = (
   blades,
   rails,
   rifles,
+  flaks,
   rackSet,
   packs: packsOf(world.def.packs, match.packs),
   ammo: packsOf(world.def.ammo, match.packs, world.def.packs?.length),

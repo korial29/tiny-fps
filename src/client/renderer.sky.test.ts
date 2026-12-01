@@ -342,6 +342,8 @@ describe('createRenderer', () => {
         landed: () => [],
         burst: vi.fn(),
         impact: vi.fn(),
+        ricochet: vi.fn(),
+        streak: vi.fn(),
         blast: vi.fn(),
         tesla: vi.fn(),
         ring: vi.fn(),

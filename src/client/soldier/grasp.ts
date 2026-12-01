@@ -74,11 +74,11 @@ export const grasp = (p: PlayerState, seat?: Seat, hunter = false): number[] => 
   if (p.wield) {
     return [0.9, 0.9];
   }
-  if (p.rifled || (p.railed && !stowed(p))) {
+  if (p.rifled || p.flaked || (p.railed && !stowed(p))) {
     // A long gun's grips in an opener hand (LONG_CURL); not the Hunter's, whose disc and cannon
     // only borrow these flags.
     const round = hunter ? 0.9 : LONG_CURL;
-    return [p.rifled ? RIFLE_CURL : round, round];
+    return [p.rifled || p.flaked ? RIFLE_CURL : round, round];
   }
   // In a swap the left hand brings the new battery up from the pouch.
   return [

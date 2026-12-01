@@ -97,6 +97,8 @@ export const ROOFTOPS: WorldDef = {
       blade: [13.5, 10, 69],
       rail: [16, 10, 69],
       rifle: [18.5, 10, 69],
+      // The flak shotgun's (the user, 2026-12-01), 2.5 m further along the row.
+      flak: [21, 10, 69],
     },
     // Blue holds F across the chasm, facing south, its flag 4.8 m from the chasm's edge.
     {
@@ -115,6 +117,7 @@ export const ROOFTOPS: WorldDef = {
       blade: [14.5, 12.4, -1.2],
       rail: [12, 12.4, -1.2],
       rifle: [9.5, 12.4, -1.2],
+      flak: [7, 12.4, -1.2],
     },
   ],
   // One on each of the roofs B, C and E, away from the edges.
@@ -379,6 +382,8 @@ export const HIGHLINE: WorldDef = {
       blade: [38, 26, 217],
       rail: [18, 26, 137],
       rifle: [48, 19, 156],
+      // The flak shotgun's (the user, 2026-12-01) on the third route, the Lowline, past its sign.
+      flak: [84, 14.5, 166],
     },
     {
       base: [32, 26, ZED - 224],
@@ -387,6 +392,7 @@ export const HIGHLINE: WorldDef = {
       blade: [38, 26, ZED - 217],
       rail: [18, 26, ZED - 137],
       rifle: [48, 19, ZED - 156],
+      flak: [84, 14.5, ZED - 166],
     },
   ],
   packs: [

@@ -223,6 +223,8 @@ describe('the sounds and the screen of what happens to the own player', () => {
       false,
       false,
       -1,
+      -1,
+      false,
     );
     expect(hud.down).toHaveBeenLastCalledWith(0, 0);
     frame(player({ hp: 0, ammo: -1, down: 90 }));
@@ -242,6 +244,8 @@ describe('the sounds and the screen of what happens to the own player', () => {
       false,
       false,
       -1,
+      -1,
+      false,
     );
     expect(hud.down).toHaveBeenLastCalledWith(0, 1.5);
   });

@@ -30,6 +30,20 @@ export const STRIDE = 10;
  */
 export const SHINE = -1.25;
 /**
+ * The layer of brushed polished steel (the flak shotgun, the user 2026-12-01): SHINE's light and
+ * reflection, with fine streaks and a long highlight along an axis, worked per pixel (BRUSH_GLSL in
+ * gun/flak/glsl.ts). Its colour carries no colour: its red and green are BRUSH_BASE plus the
+ * vertex's place across the axis, its blue the base plus how far along it (BRUSH_ALONG of it).
+ */
+export const BRUSHED = -1.29;
+/**
+ * The layer of walnut (the flak shotgun's stock and fore-end): lit like -1, its growth rings, figure
+ * and pores worked per pixel (WOOD_GLSL in gun/flak/glsl.ts) from the place in the wood its colour
+ * carries: WOOD_BASE plus across the grain, deep into it, and along it (WOOD_ALONG of it). Over
+ * -0.5: from -1 to -0.5 the shader weaves cloth (WEAVE) and pores skin.
+ */
+export const WALNUT = -0.45;
+/**
  * The layer of a glossy hard shell (the space helmet, its pack): lit like -1 with polished
  * metal's sharp highlight, but none of its sky reflection, which would grey it under a black sky.
  */

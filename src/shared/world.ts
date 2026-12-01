@@ -41,6 +41,8 @@ export interface TeamDef {
   rail?: Vec3;
   /** The laser rifle rack: walking within RACK_R gives the rifle with RIFLE_MAX rounds. */
   rifle?: Vec3;
+  /** The flak shotgun rack: walking within RACK_R gives the flak shotgun with FLAK_MAX shells. */
+  flak?: Vec3;
 }
 
 /** A sliding door (doors.ts): the box its two panels fill when shut, in a doorway of the brushes. */

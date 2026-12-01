@@ -9,7 +9,10 @@ import {
   PLAYER_R,
   RACK_R,
 } from '../src/shared/constants';
+import { step } from '../src/shared/gun';
+import { spawn } from '../src/shared/physics';
 import { ground } from '../src/shared/relief';
+import { MODE } from '../src/shared/types';
 import { build, hidden } from '../src/shared/world';
 import type { WorldDef } from '../src/shared/world';
 
@@ -95,13 +98,14 @@ export const problems = (def: WorldDef): string[] => {
         out.push(`${names[k]} and ${names[j]} are too close`);
       }
     });
-    for (const [t, { base, rack, blade, rail, rifle }] of def.teams.entries()) {
+    for (const [t, { base, rack, blade, rail, rifle, flak }] of def.teams.entries()) {
       for (const [what, at] of [
         ['base', base],
         ['rack', rack],
         ['katana rack', blade],
         ['rail rack', rail],
         ['rifle rack', rifle],
+        ['flak rack', flak],
       ] as const) {
         if (at && Math.hypot(p[0] - at[0], p[2] - at[2]) < 4 * PACK_R) {
           out.push(`${names[k]} is by the ${what} of team ${t}`);
@@ -112,12 +116,34 @@ export const problems = (def: WorldDef): string[] => {
   if (all.length > PACK_BITS) {
     out.push(`more than ${PACK_BITS} packs`);
   }
-  def.teams.forEach(({ base, spawns, rack, blade, rail, rifle }, team) => {
+  // No two racks of the map share ground: each circle is clear of the others'.
+  const racks = def.teams.flatMap(({ rack, blade, rail, rifle, flak }, team) =>
+    (
+      [
+        ['rack', rack],
+        ['katana rack', blade],
+        ['rail rack', rail],
+        ['rifle rack', rifle],
+        ['flak rack', flak],
+      ] as const
+    ).flatMap(([what, at]) => (at ? [[`${what} ${team}`, at] as const] : [])),
+  );
+  racks.forEach(([a, p], k) =>
+    racks.slice(k + 1).forEach(([b, q]) => {
+      if (Math.abs(p[1] - q[1]) < PICK_H && Math.hypot(p[0] - q[0], p[2] - q[2]) < 2 * RACK_R) {
+        out.push(`${a} and ${b} overlap`);
+      }
+    }),
+  );
+  def.teams.forEach(({ base, spawns, rack, blade, rail, rifle, flak }, team) => {
     if (rail) {
       stands(`rail rack ${team}`, rail, RACK_R);
     }
     if (rifle) {
       stands(`rifle rack ${team}`, rifle, RACK_R);
+    }
+    if (flak) {
+      stands(`flak rack ${team}`, flak, RACK_R);
     }
     if (!rack) {
       out.push(`team ${team}: no rack`);
@@ -154,4 +180,20 @@ export const problems = (def: WorldDef): string[] => {
     }
   });
   return out;
+};
+
+/**
+ * The shells a red marine dropped standing on `at` carries after a second there with no key held,
+ * when he still stands on it (the floor holds him there, and its rack is in reach); -2 when he
+ * fell or slid off.
+ */
+export const takes = (def: WorldDef, [x, y, z]: Vec3): number => {
+  const w = build(def);
+  const p = Object.assign(spawn(1, w, 0, 0), { x, y, z, vx: 0, vy: 0, vz: 0 });
+  for (let k = 0; k < 60; k++) {
+    step(p, { seq: k, keys: 0, yaw: 0, pitch: 0, view: 0 }, w, 0);
+  }
+  const still =
+    p.mode === MODE.GROUND && Math.abs(p.y - y) < 0.01 && Math.hypot(p.x - x, p.z - z) < 0.1;
+  return still ? (p.flak ?? -1) : -2;
 };

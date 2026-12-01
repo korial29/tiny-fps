@@ -55,7 +55,7 @@ export const updateOf =
     st.first = now !== st.drawn ? f : st.first && !(st.me?.reload && !p.reload);
     st.since = now !== st.drawn || (st.me?.reload && !p.reload) ? 0 : st.since + dt;
     st.drawn = now;
-    if (now === 0 || now === 2 || now === 3) {
+    if (now === 0 || now >= 2) {
       [st.gunKind, st.gunSided] = [kindOf(p), !!p.sided];
     }
     st.me = { ...p };
@@ -85,7 +85,7 @@ export const updateOf =
       // staying locked to its handguard while wall-running.
       // By the weapon in hand (handOf()), not the one carried: none with the fists chosen, though
       // the pistol is still in the bag.
-      gun: +(!stowed(p) && (now === 0 || now === 2 || now === 3)),
+      gun: +(!stowed(p) && (now === 0 || now >= 2)),
       blade: +(!!p.wield && !p.down && p.mode != MODE.SWIM),
       // A glory kill's hold (room.ts feast()): the xenomorph's, with no blade in it.
       feast: +(st.xeno && !!p.lock && !p.down),

@@ -131,7 +131,17 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       fall(dt);
       drawDrops(v);
       ctf?.bases.forEach((at, team) => base(v, at, teamRgb(team), now));
-      racks(v, ctf?.racks, ctf?.blades, now, ctf?.rails, ctf?.rifles, pieces, ctf?.rackSet);
+      racks(
+        v,
+        ctf?.racks,
+        ctf?.blades,
+        now,
+        ctf?.rails,
+        ctf?.rifles,
+        pieces,
+        ctf?.rackSet,
+        ctf?.flaks,
+      );
       ctf?.packs?.forEach(at => kit(v, at, now));
       ctf?.ammo?.forEach(at => cell(v, at, now, ctf.rackSet));
       ctf?.cells?.forEach(at => battery(v, at, now, ctf.rackSet));

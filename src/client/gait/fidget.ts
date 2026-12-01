@@ -21,7 +21,7 @@ export interface Fidget {
 
 /** Whether `p` holds a gun to look at (CHECK): not the katana, nor bare fists. */
 export const checks = (p: PlayerState): boolean =>
-  !p.wield && !p.fists && (p.ammo >= 0 || !!p.railed || !!p.rifled);
+  !p.wield && !p.fists && (p.ammo >= 0 || !!p.railed || !!p.rifled || !!p.flaked);
 
 /**
  * The gesture of player `id` after `rest` seconds standing still, the same for every client: its

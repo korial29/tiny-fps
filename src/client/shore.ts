@@ -316,7 +316,7 @@ if(fo>0.){float m=.6*vn(q*.3+3.)+.4*vn(q*.9+8.);h+=fo*.05*vn(q*.9);c=mix(c,c*vec
 float wl=${LIFT}-(${SWASH}),dp=wl-y;
 if(dp>0.&&dp<6.&&pw<.1){vec2 p=mod((q+.5*vec2(vn(q*.4+T*.06),vn(q*.4+7.-T*.05)))*2.6,6.2832)-250.,i=p;float s=1.,t;
 for(int j=1;j<5;j++){t=T*.5*(1.-3.5/float(j));i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x));s+=200./length(p/vec2(sin(i.x+t),cos(i.y+t)));}
-lc=1.1*pow(abs(1.17-pow(s/4.,1.4)),8./(1.+30.*pw))*(1.-smoothstep(.04,.1,pw))*smoothstep(0.,.3,dp)*(1.-smoothstep(1.5,6.,dp));}
+lc=1.1*pow(abs(1.17-pow(abs(s)/4.,1.4)),8./(1.+30.*pw))*(1.-smoothstep(.04,.1,pw))*smoothstep(0.,.3,dp)*(1.-smoothstep(1.5,6.,dp));}
 bw*=.35+.65*smoothstep(wl+.12,wl,y);${CHAR}}`;
 
 /** The wet sand's mirror, in main(), after the light: `k` the sky its normal reflects, `fr` the fresnel term; then the caustics, cyan-white, where the sun reaches (`sv`). */

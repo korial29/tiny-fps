@@ -203,8 +203,9 @@ describe("the beach's shader", () => {
   });
 
   it('grains the sand with gradient noise, not value noise, below 1 m', () => {
-    for (const k of ['q*2.2', 'q*6.', 'q*28.', 'q*37.', 'q*170.'])
+    for (const k of ['q*2.2', 'q*6.', 'q*28.', 'q*37.', 'q*170.']) {
       expect(GRAIN).not.toContain(`vn(${k}`);
+    }
     expect(GRAIN).toContain('gn(');
     expect(FRAG).toContain('float gn(vec2 p){');
   });

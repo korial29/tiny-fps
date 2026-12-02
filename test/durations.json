@@ -12,6 +12,7 @@
   "src/client/body.test.ts": 5.4,
   "src/client/body.view.test.ts": 13,
   "src/client/body/flak.reload.test.ts": 7.1,
+  "src/client/body/flak.strafe.test.ts": 0.5,
   "src/client/body/hands.test.ts": 0.1,
   "src/client/body/idle.test.ts": 0,
   "src/client/body/swim.test.ts": 0,

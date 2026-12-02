@@ -77,6 +77,20 @@ export const poseOf =
         q.rot[j] = slerp(q.rot[j], ID, steady);
       }
     }
+    // A long gun in both hands keeps the chest square to the look (the user, 2026-12-02: on a step
+    // to the left the flak shotgun's right shoulder and the gun twisted). Its grips are fixed in the
+    // view, but the hips turn toward a sidestep and the gait's trunk only takes back part of it: the
+    // right shoulder came 5 cm forward onto the flak's grip, held 15 cm from it, nearer than ik()
+    // lets an arm fold, and the hand was pushed off the grip.
+    const square =
+      st.w.gun * +(!st.hunter && !st.ninja && !!(st.me?.flaked || st.me?.rifled || st.me?.railed));
+    if (square > 0.002) {
+      const below = mul(axis(Y, q.yaw), mul(q.rot[J.PELVIS], q.rot[J.SPINE]));
+      const ahead = spin(mul(below, q.rot[J.CHEST]), [0, 0, -1]);
+      const off = Math.atan2(-ahead[0], -ahead[2]) - yaw;
+      const by = -Math.atan2(Math.sin(off), Math.cos(off)) * square;
+      q.rot[J.CHEST] = mul(inv(below), mul(axis(Y, by), mul(below, q.rot[J.CHEST])));
+    }
     const [r, u, f] = basis(yaw, pitch, roll);
     /** Camera space (right, up, forward) as a direction in the world, and a world direction in it. */
     const turn = ([a, b, c]: Vec3): Vec3 => [

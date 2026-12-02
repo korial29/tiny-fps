@@ -1,6 +1,7 @@
 // The own hands on the flak shotgun through a whole reload, first person (the user, 2026-12-01:
-// "ma main rentre dans le canon"): no vertex of either hand inside the steel of its barrels, its
-// action or the shells, at any frame.
+// "ma main rentre dans le canon"): no vertex of either hand inside the steel of its barrels or its
+// action, at any frame. The hand closed round the new shells and their clip may go into them (the
+// user, 2026-12-02: "tant pis si ça rentre dedans"), so they are no longer checked against it.
 import { describe, expect, it, vi } from 'vitest';
 import { FLAK_RELOAD } from '../../shared/constants';
 import { STILL } from '../../shared/physics';
@@ -9,6 +10,9 @@ import { axes } from '../gun';
 import { ACTION, BARREL_END, BARREL_R, BARREL_X, BARREL_Z } from '../gun/flak/constants';
 import { B, FLAK_SCALE } from '../gun/flak/shape';
 import { FLAK_HINGE, opening, shellFrame } from '../gun/flak';
+import { flakClip } from '../gun/flak/clip';
+import { grow } from '../gun/flak/shape';
+import { BROUGHT, RELEASE } from '../gun';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { mesh } from '../store';
@@ -68,6 +72,16 @@ const toSegment = (p: Vec3, a: Vec3, b: Vec3) => {
   return Math.hypot(...sub(p, [a[0] + d[0] * t, a[1] + d[1] * t, a[2] + d[2] * t]));
 };
 
+/** Whether `o` (the blockout's metres, the gun's space) is inside the action, fixed: Blender (x, y, z) from the gun's space. */
+const inAction = (o: Vec3) => {
+  const [bx, by, bz] = [o[0], -o[2] - 0.13, o[1] + 0.025];
+  return (
+    Math.abs(bx) < ACTION.a - SINK &&
+    Math.abs(by - ACTION.y) < ACTION.l - SINK &&
+    Math.abs(bz - ACTION.z) < ACTION.b - SINK
+  );
+};
+
 /**
  * What of the gun the point `g` (the gun's space, the barrels open by `angle`) is inside, or ''.
  * The barrels are tubes of BARREL_R round their axes, turned back shut about the hinge; the
@@ -83,14 +97,8 @@ const inside = (g: Vec3, angle: number, shells?: [Vec3, Vec3[]]): string => {
       return 'barrel';
     }
   }
-  // The action, fixed: Blender (x, y, z) from the gun's space.
   const o = shrunk(g);
-  const [bx, by, bz] = [o[0], -o[2] - 0.13, o[1] + 0.025];
-  if (
-    Math.abs(bx) < ACTION.a - SINK &&
-    Math.abs(by - ACTION.y) < ACTION.l - SINK &&
-    Math.abs(bz - ACTION.z) < ACTION.b - SINK
-  ) {
+  if (inAction(o)) {
     return 'action';
   }
   if (shells) {
@@ -198,25 +206,68 @@ describe('the hands on the flak shotgun through a reload, first person', () => {
       const at = gun!.t;
       const sp = t ? 1 - t / FLAK_RELOAD : -1;
       const angle = opening(sp);
-      // The shells' frame in the gun's own space (shellFrame() on the identity frame).
-      const local =
-        sp >= 0
-          ? shellFrame(
-              [0, 0, 0],
-              [
-                [1, 0, 0],
-                [0, 1, 0],
-                [0, 0, -1],
-              ],
-              sp,
-            )
-          : undefined;
       for (let v = 0; v < drawn.length; v += STRIDE) {
         const d = sub([drawn[v], drawn[v + 1], drawn[v + 2]], at);
         const g: Vec3 = [dot(d, ax[0]), dot(d, ax[1]), -dot(d, ax[2])].map(c => c / gun!.k) as Vec3;
-        const what = inside(g, angle, local);
+        // Not the shells nor the clip: the fist holds them (the user, 2026-12-02).
+        const what = inside(g, angle);
         if (what) {
           hits.push(`${what} at reload ${sp.toFixed(2)}`);
+        }
+      }
+    }
+    expect([...new Set(hits)]).toEqual([]);
+  });
+});
+
+/** The shells' rims' radius (blockout metres): the breech face is recessed that wide round each chamber, where the clip lies. */
+const RIM_R = 0.0112;
+
+describe('the clip on the flak shotgun shells, in the gun', () => {
+  it('never goes into its barrels nor its action, chambered, open or shut (the user, 2026-12-02)', () => {
+    // The clip's vertices in the shells' space, as drawn (FLAK_SCALE bigger).
+    const clip = flakClip();
+    grow(clip);
+    const hits: string[] = [];
+    // Each frame the shells are in the gun: the spent ones until they are kicked out, the new ones
+    // from BROUGHT, through the snap shut, to the reload's end.
+    for (let t = FLAK_RELOAD; t > 0; t--) {
+      const sp = 1 - t / FLAK_RELOAD;
+      if (sp >= RELEASE && sp < BROUGHT) {
+        continue;
+      }
+      const angle = opening(sp);
+      const [foot, [r, u, f]] = shellFrame(
+        [0, 0, 0],
+        [
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, -1],
+        ],
+        sp,
+      );
+      for (let v = 0; v < clip.length; v += STRIDE) {
+        const [x, y, z] = [clip[v], clip[v + 1], clip[v + 2]];
+        const g = [0, 1, 2].map(i => foot[i] + r[i] * x + u[i] * y - f[i] * z) as Vec3;
+        // The barrels shut again (the inverse of hinged()), in the blockout's metres.
+        const [c, s] = [Math.cos(angle), Math.sin(angle)];
+        const [gy, gz] = [g[1] - FLAK_HINGE[1], g[2] - FLAK_HINGE[2]];
+        const shut = shrunk([
+          g[0],
+          gy * c - gz * s + FLAK_HINGE[1],
+          gy * s + gz * c + FLAK_HINGE[2],
+        ]);
+        // Along the bores from the breech face (Blender y), and out of each bore's axis.
+        const along = -shut[2] - 0.13;
+        for (const bx of [-BARREL_X, BARREL_X]) {
+          const out = Math.hypot(shut[0] - bx, shut[1] + 0.025 - BARREL_Z);
+          // The steel: a tube from the face forward, but for the rim's recess at the face.
+          if (along > SINK && along < BARREL_END && out > RIM_R && out < BARREL_R - SINK) {
+            hits.push(`barrel at reload ${sp.toFixed(2)}`);
+          }
+        }
+        if (inAction(shrunk(g))) {
+          hits.push(`action at reload ${sp.toFixed(2)}`);
         }
       }
     }

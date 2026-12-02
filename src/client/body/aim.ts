@@ -7,6 +7,7 @@ import { add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { DISC_HIP, DISC_RAISE, DISC_TILT, discReach } from '../hunter';
 import { THROW, clamp, throwOf } from './constants';
+import { FLAK_SWAY, drift, swayed } from './flak-hand';
 import { idle } from './idle';
 import type { BodyState } from './state';
 
@@ -84,10 +85,14 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   // Standing still the gun breathes (idle()), stilled through a swap, which moves it on its own.
   // Held in both hands it does not roll: the left hand stays on its front grip.
   const rest = idle(st.clock, (1 - clamp(st.w.amp * 4)) * (1 - tipped));
+  // The flak shotgun open floats a little in the hands, as a breath (FLAK_SWAY, the user,
+  // 2026-12-02): the channels after the left hand's own (flakGrip()).
+  const breath = fl ? tipped * swayed(sp) : 0;
   const roll =
     tipped * (fl ? FLAK_OPENED.roll : rifle ? -1.1 : r ? 0.35 : -1.25) -
     0.78 * drawTilt +
-    rest.roll * (1 - r);
+    rest.roll * (1 - r) +
+    (breath && FLAK_SWAY.roll * breath * drift(sp, 9));
   const at: Vec3 = [
     Math.min(0.22, 0.18 * st.wide) * (1 - RIFLE[0] * r) +
       0.012 * a * s +
@@ -118,6 +123,9 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   at[1] += (fl ? FLAK_OPENED.at[1] : 0.03 * rf) * tipped;
   at[2] += (fl ? FLAK_OPENED.at[2] : 0.1 * rf) * tipped;
   at[1] += (r ? 0.03 : 0.17) * tipped;
+  for (let i = 0; breath && i < 3; i++) {
+    at[i] += FLAK_SWAY.gun[i] * breath * drift(sp, 6 + i);
+  }
   // The disc is held up into the lower right of the view, so that it shows whole.
   if (disc) {
     at[0] += DISC_RAISE[0];

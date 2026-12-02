@@ -300,7 +300,10 @@ bw=mix(bw,gl,a);}}`;
  * bump, `pw` the pixel's size on it. Dunes (ridges some 7 m apart and broad mounds, on the dry
  * sand only, from 0.4 m over the water), patches, dimples the size of a footprint, wind ripples and
  * grain down to some 3.5 cm, the small ones faded out where a pixel no longer holds them. `bw` is how wet it is: dark and smooth
- * up to where the sea last ran, with the light's net on the bed under the water.
+ * up to where the sea last ran. `lc` is the light's net on the bed under the water (caustics, added
+ * in WET once the sun's shadow is known): the web of an iterated warp of sines in tiles of 2.4 m,
+ * themselves warped so they do not repeat, from 30 cm deep, fading from 1.5 to 6 m deep and where
+ * a pixel passes 4 cm (its lines broaden and dim first), so it never shimmers far away.
  */
 export const GRAIN = `{vec2 q=P.xz;float y=P.y-${FRAME.water}.,f1=1.-smoothstep(.3,1.,pw*9.),f2=1.-smoothstep(.3,1.,pw*2.5),f3=1.-smoothstep(.3,1.,pw*80.);
 bw=1.-smoothstep(.08,.3+.12*vn(q*.4),y);
@@ -310,8 +313,11 @@ h+=smoothstep(.4,1.6,y)*(1.-fo)*(.24*(sin(dr)+.35*sin(2.*dr))*smoothstep(.2,.7,v
 c*=(.88+.24*vn(q*.13+9.))*(1.+.05*rp+(1.-fo)*(f3*.16*(vn(q*170.)-.5)+f1*.07*(vn(q*37.)-.5)));
 c*=mix(vec3(1),vec3(.52,.47,.4),bw);
 if(fo>0.){float m=.6*vn(q*.3+3.)+.4*vn(q*.9+8.);h+=fo*.05*vn(q*.9);c=mix(c,c*vec3(.82,.76,.66)*(1.-.3*smoothstep(.25,.85,m))*(1.+.06*f2*(vn(q*2.7)-.5)),fo);}
-if(y<0.){vec2 u=q*3.+vn(q*.8)*2.;float ca=vn(u+T*.3)-vn(u+7.-T*.25);c*=1.+.45*f2*pow(max(1.-abs(ca)*2.5,0.),6.)*smoothstep(0.,-.3,y);}
-float wl=${LIFT}-(${SWASH});bw*=.35+.65*smoothstep(wl+.12,wl,y);${CHAR}}`;
+float wl=${LIFT}-(${SWASH}),dp=wl-y;
+if(dp>0.&&dp<6.&&pw<.1){vec2 p=mod((q+.5*vec2(vn(q*.4+T*.06),vn(q*.4+7.-T*.05)))*2.6,6.2832)-250.,i=p;float s=1.,t;
+for(int j=1;j<5;j++){t=T*.5*(1.-3.5/float(j));i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x));s+=200./length(p/vec2(sin(i.x+t),cos(i.y+t)));}
+lc=1.1*pow(abs(1.17-pow(abs(s)/4.,1.4)),8./(1.+30.*pw))*(1.-smoothstep(.04,.1,pw))*smoothstep(0.,.3,dp)*(1.-smoothstep(1.5,6.,dp));}
+bw*=.35+.65*smoothstep(wl+.12,wl,y);${CHAR}}`;
 
-/** The wet sand's mirror, in main(), after the light: `k` the sky its normal reflects, `fr` the fresnel term. */
-export const WET = `c+=bw*k*(.02+.3*fr);`;
+/** The wet sand's mirror, in main(), after the light: `k` the sky its normal reflects, `fr` the fresnel term; then the caustics, cyan-white, where the sun reaches (`sv`). */
+export const WET = `c+=bw*k*(.02+.3*fr);c*=1.+lc*sv*vec3(1.6,2.,2.2);`;

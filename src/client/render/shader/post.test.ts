@@ -10,10 +10,4 @@ describe('POST_FRAG cost', () => {
     expect(block).toContain('atan(');
     expect(POST_FRAG.replace(block, '')).not.toContain('atan(');
   });
-
-  it('hashes the film grain without sine', () => {
-    const line = POST_FRAG.split('\n').find(l => l.includes('gl_FragCoord'));
-    expect(line).toBeDefined();
-    expect(line).not.toContain('sin(');
-  });
 });

@@ -468,19 +468,23 @@ cells in place of 27 saved only 0.4 ms: the rest was the loop's weight on the wh
    match frame went from 9.3 to 65 ms in Chrome after it happened once. That holds for what is built
    once too: `mesh()` and `skinOf()` build into a `Verts` of their own for that reason. The upload copies into one `Float32Array` kept from frame to frame (`floats`
    in `render/buffers.ts`); do not allocate one per frame or per object.
-10. **A pure speed-up changes no pixel.** Prove it: draw the same runners and body before and after
+10. **Never pass a plain `number[]` to a builder that also draws the frame's `Verts`** (`skin`,
+    `armor`, `gloves`, `hand`, `soldier`). Build into a temporary `Verts` and copy the floats out
+    (`captain()` in `hulk/pilot.ts`, `seated()` in `bunker/corpse.ts`): a plain array once through
+    them leaves their loops megamorphic for the whole match (30 times slower on the own hands).
+11. **A pure speed-up changes no pixel.** Prove it: draw the same runners and body before and after
     and compare every float (the method is below). A level of detail is a visual change: show it
     from the distance it is used at, magnified, before and after.
-11. **Measure, do not guess.** Profile before optimising; the hot spot was never where it looked.
-12. **A pixel pays for what it computes, not for what it keeps.** In the fragment shader, work that
+12. **Measure, do not guess.** Profile before optimising; the hot spot was never where it looked.
+13. **A pixel pays for what it computes, not for what it keeps.** In the fragment shader, work that
     only some pixels need (the skin's, the armour's wear) goes under an `if` on what tells them
     apart; multiplying it by a factor that is 0 elsewhere still pays for it on every pixel.
-13. **What a map does not have is not compiled in.** Code for one map or one class only goes under
+14. **What a map does not have is not compiled in.** Code for one map or one class only goes under
     an `#ifdef` that `fragOf()` defines where it is needed (`MOON`, `NINJA`), not behind a uniform
     at 0: unrun, it still slows the whole program. `render.test.ts` checks that Highline's shader
     has none of the moon's and the moon's none of the ninja's. What a part of the scene does not draw is not compiled into its program either (`LAND`, `FLESH`, `ORB`, and `DEPTH` for the shadow maps, whose fragment shader only discards): a material's code goes under `FL()` or `LD()`, or its own `#ifdef`. A class's code goes under its own `#define`, given by `rolesOf()` of the map (`NINJA`); a scene uniform is set with `uni()`, never on the GL (a test checks it), or only one program gets it.
 
-14. **Look at a frame with the runners up close, on every map.** A cost that only shows when a few
+15. **Look at a frame with the runners up close, on every map.** A cost that only shows when a few
     of them fill the screen (a close fight) is missed by a frame of the map alone, and that is when
     the player feels it. Time the GPU at fixed views with three runners at 3 m, as below.
 

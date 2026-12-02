@@ -21,6 +21,7 @@ import type { Quat } from '../rig';
 import { REGION, body, eyesOf, palette, skin } from '../skin';
 import { createRunner, stance } from '../soldier';
 import { gloves } from '../soldier/hands';
+import { Verts } from '../verts';
 import type { Out } from '../station/kit';
 import { vert } from '../station/kit';
 import { GLYPH } from './font';
@@ -179,8 +180,15 @@ const seated = (o: number[], at: Vec3, floor: number, lying = false) => {
   // Bare hands, as pale as his face.
   colors[REGION.GLOVE] = SKIN;
   const from = o.length;
-  skin(o, body(LOD, 0), s, colors, r.face.w);
-  gloves(o, r, s, colors, LOD, false);
+  // Drawn into a Verts, as every frame's runners are, then appended: a plain array once through
+  // skin() and gloves() leaves their hot loops polymorphic in V8, and the own hands then took 30
+  // times longer to copy in every frame of the match (hulk/pilot.ts).
+  const v = new Verts();
+  skin(v, body(LOD, 0), s, colors, r.face.w);
+  gloves(v, r, s, colors, LOD, false);
+  for (let i = 0; i < v.length; i++) {
+    o.push(v.a[i]);
+  }
   // The cloth's texture (the user, 2026-11-30), on the suit's own vertices: lighter and darker in
   // patches, old stains, the grime of the floor on the legs.
   for (let i = from; i < o.length; i += STRIDE) {

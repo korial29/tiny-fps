@@ -568,3 +568,19 @@ console.log(((performance.now() - t0) / 200).toFixed(2), 'ms a frame');
   rest of the Mac and one run of a view can be off by tens of milliseconds. Wrap
   `WebGL2RenderingContext.prototype.shaderSource` to rewrite the shader by a URL parameter, to take
   out one part at a time and find what costs.
+
+### Keep the Mac awake, and how many rounds
+
+- **Run every browser measurement under `caffeinate`**: `caffeinate -dimsu <command>` keeps the
+  display, the idle timer, the disk and the system awake for as long as the command runs, then
+  stops with it (`-u` declares the user active, so the screen does not dim). Without it, the Mac
+  dimmed or went to sleep during the runs of 2026-12-02: Chrome's frames locked at 30 fps, the
+  GPU clocked down and stayed there, and the same view read two regimes some 4 ms apart from one
+  run to the next. That noise was the reason for five rounds and a median of medians. Under
+  `caffeinate`, no run out of 43 stuck at 30 fps and the rounds of a view agreed within about
+  0.1 ms. Leave no `caffeinate` running when the measurement ends. The same holds for any long GPU job: a
+  3D modelling loop, a screenshot harness, a Blender session.
+- **Two rounds are enough**: throw away one warm-up run, then alternate the variants (A, B, A, B)
+  in runs of 10 s. Add a third round only when the two disagree by more than 0.5 ms, or when a run
+  sticks at 30 fps (redo it: something put the Mac to sleep). Runs shorter than 10 s have not been
+  checked for the same agreement yet.

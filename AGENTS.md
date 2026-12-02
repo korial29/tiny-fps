@@ -150,6 +150,10 @@ the fact.
   frame-time budgets below.
 - When briefing a subagent on visual work, give it the harness path, the
   camera names and this list.
+- Run 3D modelling and every GPU-heavy job (screenshot harnesses, headed or
+  headless Chrome renders, Blender) under `caffeinate -dimsu <command>`. A Mac
+  that dims or sleeps mid-run clocks the GPU down: renders stall, frames lock
+  at 30 fps and screenshots or timings come out wrong.
 
 ## Rendering performance
 
@@ -159,6 +163,10 @@ JavaScript under 8 ms. Build and warm up at load, reuse buffers and avoid
 per-vertex allocations. Count vertices at each level of detail. Compare
 vertices exactly for a pure speed-up, and show each changed level of detail
 from the appropriate distance.
+
+Run every browser measurement under `caffeinate -dimsu`: the Mac's sleep
+clocks the GPU down and made the runs disagree by 4 ms. Under it, a warm-up run
+and two alternated rounds are enough (see [measuring](docs/PERFORMANCE.md#keep-the-mac-awake-and-how-many-rounds)).
 
 For any 3D rendering change, measure before and after on Highline and
 Tranquility with the affected classes. Report match-frame CPU time, first

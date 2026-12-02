@@ -22,6 +22,7 @@ import {
   topple,
 } from '../feast';
 import { footing } from '../footing';
+import { posed } from '../ragdoll/create';
 import { FOOT_UP } from '../fours';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait';
 import { DISC_DRAW, settle, supple } from '../hunter';
@@ -179,6 +180,11 @@ export const stance = (r: Runner) => {
     const ease = r.ease ?? settle([0, 0], p, Infinity);
     pose = supple(pose, ease, r.t, r.gait.phase, Math.hypot(p.vx, p.vz), held);
   }
+  // Gone limp: the ragdoll's pose, wherever the body has fallen to.
+  const rag = p.down ? r.limp?.rag : undefined;
+  if (rag) {
+    pose = posed(rag, pose.at, pose.yaw, sink);
+  }
   if (r.jab > 0.002 && !lying && r.blow != TAIL_BLOW) {
     // A punch: the striking fist out (the blow's), the other back to the hip, the chest behind it.
     // The xenomorph's sting is its tail's (xeno.ts), not an arm's.
@@ -257,7 +263,7 @@ export const stance = (r: Runner) => {
   // Down, kneeling or held by the xenomorph, nothing goes through the floor (it still sinks into
   // it at the end).
   const held = !!mate && r.look?.role !== ROLE.XENO;
-  if (p.down || (p.exec === EXEC.VICTIM && p.lock) || held) {
+  if ((p.down && !rag) || (p.exec === EXEC.VICTIM && p.lock) || held) {
     pose = footing(pose, p.y - sink);
   }
   let s = solve(pose);

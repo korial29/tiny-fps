@@ -200,6 +200,17 @@ describe("the beach's shader", () => {
   it("draws the caustics only under shallow, close water, and lets the sun's shadow stop them", () => {
     expect(GRAIN).toContain('if(dp>0.&&dp<6.&&pw<.1)');
     expect(GRAIN).toContain('lc=');
+  });
+
+  it('grains the sand with gradient noise, not value noise, below 1 m', () => {
+    for (const k of ['q*2.2', 'q*6.', 'q*28.', 'q*37.', 'q*170.']) {
+      expect(GRAIN).not.toContain(`vn(${k}`);
+    }
+    expect(GRAIN).toContain('gn(');
+    expect(FRAG).toContain('float gn(vec2 p){');
+  });
+
+  it('keeps the caustics in the shader', () => {
     expect(WET).toContain('lc*sv*');
     // The beach program declares lc where it runs the grain, so Landfall's shader assembles.
     expect(fragOf(BEACH)).toContain('lc=0.');

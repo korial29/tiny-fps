@@ -3,7 +3,7 @@
 // world (collide.ts), then read back as a pose whose joints stay inside their limits (limits.ts)
 // and laid again on the balls. Client side only: the host never sees it. Pure, no DOM.
 import type { World } from '../../shared/world';
-import { RADII } from '../footing';
+import { MARGIN, RADII } from '../footing';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, JOINTS, PARENT, RESTS, axis, mul, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
@@ -193,6 +193,10 @@ const project = (r: Rag) => {
   at.forEach((p, j) => p.forEach((t, i) => (x[j][i] = t + shift[i])));
 };
 
+const SOLES: number[] = [J.TOE_L, J.TOE_R];
+/** How far the heel reaches from the ankle, metres. */
+const HEEL = 0.1;
+
 /** Moves the body `dt` seconds on: `floor`, the height under it when there is no world. */
 export const step = (r: Rag, dt: number, w: World | undefined, floor: number) => {
   if (r.still > SLEEP || r.age > SETTLE + STIFF) {
@@ -204,7 +208,11 @@ export const step = (r: Rag, dt: number, w: World | undefined, floor: number) =>
   const h = dt / n;
   const boxes = w ? around(w, x[0], 2.2) : [];
   const was = x.map(p => [...p] as Vec3);
-  const radii = RADII.map(t => Math.max(t, 0.04));
+  // As footing() keeps a body out of the floor: the armour stands MARGIN off the skin, but at the
+  // soles' points. The ankle's ball takes in the heel: a foot tipped up on it went 10 cm under.
+  const radii = RADII.map((t, j) =>
+    j == J.FOOT_L || j == J.FOOT_R ? HEEL : Math.max(t, 0.04) + (SOLES.includes(j) ? 0 : MARGIN),
+  );
   for (let k = 0; k < n; k++) {
     const stiff = Math.min(Math.max((r.age - SETTLE) / STIFF, 0), 1);
     const air = Math.pow(AIR, h) * Math.pow(0.002, h * stiff);
@@ -258,12 +266,34 @@ export const step = (r: Rag, dt: number, w: World | undefined, floor: number) =>
     // from that (the body fed itself and bounced), so each joint goes no faster than before it.
     const before = v.map((_, j) => Math.min(Math.hypot(...sub(x[j], was[j])) / h, FASTEST));
     project(r);
+    // Out of the floor and the walls as a whole, and the push gives no speed. Pushed out one by
+    // one, a foot the limits lay under the floor (the ankle bent no further) was no longer where
+    // the pose draws it, and the bones pulled the body up off it, faster every step.
+    const laid = x.map(p => [...p] as Vec3);
+    const lo: Vec3 = [0, 0, 0];
+    const hi: Vec3 = [0, 0, 0];
+    const pushed: boolean[] = [];
+    for (let j = 0; j < JOINTS; j++) {
+      if (r.off[j]) {
+        continue;
+      }
+      const p: Vec3 = [...x[j]] as Vec3;
+      lying[j] = collide(p, was[j], radii[j], boxes, w, floor) || lying[j];
+      pushed[j] = p[1] > x[j][1];
+      for (let i = 0; i < 3; i++) {
+        lo[i] = Math.min(lo[i], p[i] - x[j][i]);
+        hi[i] = Math.max(hi[i], p[i] - x[j][i]);
+      }
+    }
     let fast = 0;
     for (let j = 0; j < JOINTS; j++) {
-      lying[j] = (!r.off[j] && collide(x[j], was[j], radii[j], boxes, w, floor)) || lying[j];
       const rub = lying[j] ? Math.pow(RUB, h) : 1;
       for (let i = 0; i < 3; i++) {
-        v[j][i] = ((x[j][i] - was[j][i]) / h) * (i == 1 ? 1 : rub);
+        x[j][i] += lo[i] + hi[i];
+        v[j][i] = ((laid[j][i] - was[j][i]) / h) * (i == 1 ? 1 : rub);
+      }
+      if (pushed[j] && v[j][1] < 0) {
+        v[j][1] = 0;
       }
       const n = Math.hypot(...v[j]);
       if (n > before[j]) {

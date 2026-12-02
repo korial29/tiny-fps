@@ -55,7 +55,7 @@ const links = (nav: Nav, w: World, start: Vec3, legs: Leg[], route = -1, toll = 
   });
 };
 
-const build = (w: World): Nav => {
+const build = (w: World, climbs: boolean): Nav => {
   const polys = floors(w);
   const grid = new Map<number, number[]>();
   polys.forEach((p, i) =>
@@ -69,7 +69,13 @@ const build = (w: World): Nav => {
     }),
   );
   const route = new Int8Array(polys.length).fill(-1);
-  const nav: Nav = { polys, out: portals(w, polys, grid), grid, route, ways: ROUTES.length };
+  const nav: Nav = {
+    polys,
+    out: portals(w, polys, grid, climbs),
+    grid,
+    route,
+    ways: ROUTES.length,
+  };
   if (w.def === HIGHLINE) {
     const [red] = w.def.teams;
     for (const f of [(l: Leg) => l, flip]) {
@@ -182,16 +188,21 @@ const build = (w: World): Nav => {
 };
 
 const built = new WeakMap<World, Nav>();
+const climbed = new WeakMap<World, Nav>();
 
 /** Whether the bots' map of a world is built. */
-export const navBuilt = (w: World): boolean => built.has(w);
+export const navBuilt = (w: World, climbs = false): boolean => (climbs ? climbed : built).has(w);
 
-/** The bots' map of a world, built once per world. */
-export const navOf = (w: World): Nav => {
-  let nav = built.get(w);
+/**
+ * The bots' map of a world, built once per world: with `climbs`, the xenomorph's, where it climbs
+ * the walls it holds instead of jumping up the low ones (climb.ts).
+ */
+export const navOf = (w: World, climbs = false): Nav => {
+  const maps = climbs ? climbed : built;
+  let nav = maps.get(w);
   if (!nav) {
-    nav = build(w);
-    built.set(w, nav);
+    nav = build(w, climbs);
+    maps.set(w, nav);
   }
   return nav;
 };

@@ -58,6 +58,18 @@ const fly1 = (s: Sim, l: Leg): void => {
     );
     return;
   }
+  if (l.k === 'climb') {
+    // To the wall's foot, then into the wall facing the top, up it and over (the xenomorph's).
+    s.goTo(l.at[0], l.at[1], { sprint: true, r: 0.4 });
+    s.until(
+      p => p.ground && p.y > l.y - 0.3,
+      FORWARD | SPRINT,
+      p => toward(p.x, p.z, l.to[0], l.to[1]),
+      60 * 20,
+    );
+    s.settle();
+    return;
+  }
   const keys = FORWARD | (l.sprint ? SPRINT : 0);
   s.goTo(l.at[0], l.at[1], { sprint: l.sprint, r: 0.2 });
   const f = air();

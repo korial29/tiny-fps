@@ -185,8 +185,10 @@ export const thinking = {
     if (isSurvival(this.rules)) {
       // The xenomorphs' lairs, with the mesh they are found on.
       lairsOf(this.world);
+      navOf(this.world, true);
     } else if (this.rules.bots) {
       navOf(this.world);
+      navOf(this.world, true);
     }
   },
 

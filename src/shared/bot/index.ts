@@ -102,6 +102,7 @@ export class Bot extends BotGoal {
     this.hunting = -1;
     this.world = s.world;
     this.steer = !!s.kit && s.kit.jump !== JUMP_SPEED;
+    this.climbs = !!s.kit?.xeno;
     if (p.down) {
       this.goal = this.rackTarget = undefined;
       this.flagWait = 0;
@@ -131,6 +132,22 @@ export class Bot extends BotGoal {
     }
     this.gaze = undefined;
     const target = this.goalOf(s);
+    // The xenomorph lies in wait on a wall for an enemy who comes its way; flag duties call it off.
+    if (this.climbs && this.lurk.busy && this.urgent()) {
+      const l = this.lurk.end(p);
+      if (l) {
+        return l;
+      }
+    } else if (this.climbs) {
+      const l = this.lurk.think(s, t, () => this.rnd());
+      if (l) {
+        this.why = 'lurk';
+        this.goal = undefined;
+        this.look = this.aim = l.yaw;
+        this.pitch = l.pitch;
+        return l;
+      }
+    }
     const ride = this.ride(s, p, target, t);
     if (ride) {
       return ride;

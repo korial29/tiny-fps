@@ -1,6 +1,7 @@
-import { FALL_SAFE, PLAYER_H, STEP_H } from '../constants';
+import { CLIMB_INSET, FALL_SAFE, PLAYER_H, STEP_H } from '../constants';
 import { floorAt, gravity } from '../physics';
-import { leap } from '../routes';
+import { clear } from '../physics/collision';
+import { climbOf, leap } from '../routes';
 import { key } from '../world';
 import type { World } from '../world';
 import { PASS } from './types';
@@ -12,12 +13,14 @@ import {
   HOP_DEPTH,
   INSIDE,
   ONTO,
+  PACE,
   PORTAL,
   PULL,
   PULL_COST,
   RUN_UP,
   SPAN,
 } from './constants';
+import { CLIMB_COST, CLIMB_MIN, FOOT, holds, roomy } from './climb';
 import { heightAt } from './geometry';
 
 /** The cells a rectangle touches, `m` metres round it. */
@@ -32,9 +35,15 @@ export const cells = (q: Rect, m: number, f: (k: number) => void): void => {
 /**
  * Joins the rectangles that touch, or face each other across a crack of PORTAL at most, along a
  * side: walked either way when their heights are a step apart, dropped down when the lower is a
- * fall that does not hurt, jumped up onto a box of HOP at most.
+ * fall that does not hurt, jumped up onto a box of HOP at most. With `climbs` (the xenomorph's
+ * mesh), a wall it climbs (climb.ts) is a link up whatever its height, in place of a pull up.
  */
-export const portals = (w: World, polys: Poly[], grid: Map<number, number[]>): Edge[][] => {
+export const portals = (
+  w: World,
+  polys: Poly[],
+  grid: Map<number, number[]>,
+  climbs = false,
+): Edge[][] => {
   const out: Edge[][] = polys.map(() => []);
   const deep = (0.8 * FALL_SAFE) ** 2 / (2 * gravity(w));
   // The rectangle that last met each: one in several cells is met once.
@@ -100,13 +109,32 @@ export const portals = (w: World, polys: Poly[], grid: Map<number, number[]>): E
           const s = u[n] > d[n] ? 1 : -1;
           const e = u[s > 0 ? n : n + 2];
           const [f, t] = [-RUN_UP, ONTO].map(k => at2(e + s * k));
-          const pull =
-            !hop && h <= PULL && Math.abs(floorAt(w, t[0], t[1], hi + PLAYER_H) - hi) < 0.1;
+          const room = Math.abs(floorAt(w, t[0], t[1], hi + PLAYER_H) - hi) < 0.1;
+          const pull = !hop && h <= PULL && room;
           if (pull || h <= DROP || (h <= deep && depth(d) >= SPAN)) {
             join(up, down, PASS.DROP);
           }
+          // The xenomorph's climb: from FOOT off the face, square to it, onto the top.
+          const foot = at2(e - s * FOOT);
+          const side = n === 0 ? (s > 0 ? 1 : 2) : s > 0 ? 3 : 4;
           if (hop) {
             join(down, up, PASS.HOP);
+          } else if (
+            climbs &&
+            h > CLIMB_MIN &&
+            room &&
+            roomy(w, at2(e + s * CLIMB_INSET), n, hi) &&
+            clear(w, t[0], t[1], hi + 0.01, hi + PLAYER_H) &&
+            holds(w, foot[0], foot[1], side, lo, hi)
+          ) {
+            out[down].push({
+              to: up,
+              from: [foot[0], lo, foot[1]],
+              end: [t[0], hi, t[1]],
+              legs: [climbOf(foot, t, hi)],
+              route: -1,
+              cost: h / PACE + CLIMB_COST,
+            });
           } else if (pull) {
             // Flown as a leg: from RUN_UP short of the edge to past it.
             out[down].push({

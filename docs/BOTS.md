@@ -178,3 +178,20 @@ The bots fetch the marine's flak shotgun and use it (`shotgun()` and `fight()` i
 - **No jump off a bridge.** Every bot's dodge (`dodge()` in `bot/combat.ts`) jumps aside only where the strafe's flight lands on a floor, half way and all the way (`RUN_SPEED` for the airtime of `JUMP_SPEED` under the map's gravity: 4.2 m, 8.4 m on the moon). The falls Tranquility gained with the shotgun were fights by its racks at the rille's bridge, not the detours.
 - **The bench** (`npm run botmatch`) counts the frags by weapon (`gunFrags`, `flakFrags` for `FRAG.FLAK`, `railFrags`, `bladeFrags`, `otherFrags`), the shells the bots fired (`flakShells`) and the seconds they held it (`flakHeld`).
 - **Judged** on 24 matches a map against master (the branch's base, 70c5e95), means a match, with the detour and the jump above: Highline 7.8 captures (master 7.1), 24.6 flags taken (25.9), 5.5 falls (6.6), 110 frags (112) of which 4.2 by the flak, 45 shells fired and 80 s held; Tranquility 8.3 captures (9.7), 28.5 flags taken (29.5), 3.8 falls (3.5), 72 frags (64) of which 9.3 by the flak, 114 shells and 336 s held. Before them Tranquility lost 2.8 flags taken and gained 1.7 falls; the captures there are now 1.5 down (2.4 times their noise), with 10 deaths more: the shotgun's fights at the bridge.
+
+## The xenomorph on the walls (the user, 2026-12-02)
+
+It has no limit on a wall, so its bots climb for their goal and for tactics.
+
+- **Its own mesh.** `navOf(w, true)` (`nav/climb.ts`, `nav/portals.ts`) adds a `climb` link wherever a floor meets a higher one across a wall the xenomorph can climb, whatever its height. Each candidate is checked against the real physics:
+  - the wall rises more than `PLAYER_H + STEP_H`. A lower one it jumps up onto, as a man does;
+  - one box covers it from the knees to the head at the foot, as `clingTo` wants (`wallGap`);
+  - `holdAt` holds it every 0.5 m up;
+  - no lip hangs over the face where it clings, drawn in against the wall;
+  - 5 cm is clear each way along the wall, at the foot and where `MODE.CLIMB` pulls it up onto the top.
+
+  A climb costs its height at `PACE` plus 1 s, so A* takes it when it is the shorter way. The other classes' mesh has no climb.
+- **Flying a climb** (`scale()` in `bot/movement.ts`): it runs to the foot, holds forward and the sprint facing the wall, climbs, and the climb onto the top finishes it. Off the wall, or held at the foot for `CLIMB_TRY` ticks, the link costs more (`Edge.fails`) and it plans anew. Every climb of Highline, Tranquility and Landfall is flown in tests, by the route flyer (`nav.climb.test.ts`) and by the bot's pilot (`bot/climb.test.ts`).
+- **The ambush** (`bot/lurk.ts`): an enemy in sight comes its way, between 10 and 30 m. On a draw of one in two, at most once every 6 s, it goes to a climbable wall within 8 m on its floor, on his side, and up it 2.5 m. There it hangs still, watching him. When he is within 7 m and not above it, it leaps off the wall at him, looking up off the wall so it kicks out more than it drops. In the air it dashes within 4 m, at his height, which is the pounce. Hurt on the wall, it leaps if he is within 14 m, else it lets go. It gives up after 12 s.
+- **Fleeing up:** at a third of its health or under, on a floor, with an enemy's gun on it from beyond 4 m, it climbs over the nearest wall within 10 m that does not lead toward him. On the top it walks back from the edge while he sees it, and stands out of his sight for up to 5 s, or until he comes within 10 m. It flees at most once every 6 s.
+- **Flag duties first.** A carrier to chase, a flag to bring home or to return calls off an ambush or a flight.

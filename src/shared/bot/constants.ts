@@ -42,6 +42,8 @@ export const CLOSE = 1.3;
 export const DUCK_GAP = 60;
 /** Ticks without a metre of progress before a point close by counts as reached, and before a new way. */
 export const STUCK_JUMP = 45;
+/** Ticks a xenomorph pushes into a wall at its foot for a hold before the climb has failed. */
+export const CLIMB_TRY = 30;
 export const STUCK_PLAN = 180;
 /**
  * Ticks a straight run to a goal is kept before a way is looked for again, and the metres the goal

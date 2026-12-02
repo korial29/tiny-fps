@@ -14,7 +14,9 @@ export type P = [x: number, z: number];
  *   jump again;
  * - `slide`: run to `from`, then toward `to`, crouched between `c` metres along the way;
  * - `hang`: come to `at`, beside an edge, and stop; back off the edge looking away from `to`, catch
- *   it with the hands and hang; then let go, or (`vault`) turn and jump off it toward `to`.
+ *   it with the hands and hang; then let go, or (`vault`) turn and jump off it toward `to`;
+ * - `climb`: the xenomorph's, run to `at` at a wall's foot, take hold of the wall facing `to` over
+ *   its top and climb it, then up onto the top (nav's climbs, never a route's).
  */
 export type Leg =
   | { k: 'go'; to: P; y: number; sprint: boolean; dash?: boolean }
@@ -38,7 +40,8 @@ export type Leg =
       via?: P;
     }
   | { k: 'slide'; from: P; to: P; c: [number, number]; y: number }
-  | { k: 'hang'; at: P; to: P; y: number; vault: boolean };
+  | { k: 'hang'; at: P; to: P; y: number; vault: boolean }
+  | { k: 'climb'; at: P; to: P; y: number };
 
 export type Leap = Extract<Leg, { k: 'leap' }>;
 export type Hang = Extract<Leg, { k: 'hang' }>;
@@ -73,6 +76,8 @@ export const hang = (at: P, to: P, y: number, vault = true): Leg => ({
   y,
   vault,
 });
+
+export const climbOf = (at: P, to: P, y: number): Leg => ({ k: 'climb', at, to, y });
 
 /** The mirror image of a leg across z = zed / 2. */
 export const mirror = (l: Leg, zed: number): Leg => {

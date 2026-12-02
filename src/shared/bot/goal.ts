@@ -212,7 +212,7 @@ export class BotGoal extends BotCombat {
           if (!point || !missing || flat(p.x, p.z, point[0], point[2]) >= nearest) {
             continue;
           }
-          const steps = path(navOf(world), world, from, point);
+          const steps = path(navOf(world, this.climbs), world, from, point);
           if (steps.at(-1)?.to !== point) {
             continue;
           }
@@ -322,7 +322,7 @@ export class BotGoal extends BotCombat {
     // the attack. Not a body that jumps unlike the marine the links were flown with: it keeps to
     // the route it knows.
     const direct = (this.urgent() && !this.steer) || this.why.endsWith(' rack');
-    const nav = navOf(w);
+    const nav = navOf(w, this.climbs);
     // The route it prefers, one of the world's: the bots of a team spread over them.
     const prefer = direct ? -1 : this.id % nav.ways;
     // A swimmer first makes for the nearest sand he can wade out on: from where he floats, the

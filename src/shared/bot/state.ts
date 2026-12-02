@@ -3,6 +3,7 @@ import { Sortie } from '../sortie';
 import { Valet } from '../valet';
 import type { World } from '../world';
 import { DASH_GAP, REPLAN, SKILL } from './constants';
+import { Lurk } from './lurk';
 import { personaOf } from './persona';
 import type { Flight, Persona } from './types';
 
@@ -134,6 +135,12 @@ export class BotState {
    * steers every leap in the air to come down on its point, as the moon's (`land`).
    */
   protected steer = false;
+
+  /** Whether it climbs the walls it holds, the xenomorph: it goes by its own mesh (`navOf`). */
+  protected climbs = false;
+
+  /** Its ambush from a wall, the xenomorph's (lurk.ts). */
+  protected lurk = new Lurk();
 
   public constructor(id: number, skill = SKILL) {
     this.id = id;

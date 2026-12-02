@@ -1,5 +1,7 @@
 // Test helper: a player driven step by step through the real physics, the inputs kept so the
 // same run can be replayed through the room and the predictor.
+import { KITS } from '../src/shared/kit';
+import type { Kit } from '../src/shared/kit';
 import { move, spawn } from '../src/shared/physics';
 import { onWire } from '../src/shared/protocol';
 import { EV, KEY } from '../src/shared/types';
@@ -30,6 +32,8 @@ export class Sim {
 
   public p: PlayerState;
   public w: World;
+  /** The class it moves as: the marine's unless set. */
+  public kit: Kit = KITS[0];
 
   public constructor(p: PlayerState, w: World) {
     this.p = p;
@@ -51,7 +55,7 @@ export class Sim {
   public step(keys: number, yaw = this.p.yaw, pitch = 0): PlayerState {
     const i = onWire({ keys, yaw, pitch, seq: 0 });
     this.inputs.push({ keys: i.keys, yaw: i.yaw, pitch: i.pitch });
-    move(this.p, i, this.w);
+    move(this.p, i, this.w, 0, [], this.kit);
     this.ev |= this.p.ev;
     this.modes.add(this.p.mode);
     this.low = Math.min(this.low, this.p.y);

@@ -11,6 +11,7 @@ import {
   AHEAD,
   BACK,
   BRAKE,
+  CLIMB_TRY,
   CROUCH,
   DASH,
   DASH_FAR,
@@ -30,7 +31,7 @@ import {
 } from './constants';
 import { flat, toward, turn } from './geometry';
 import { BotState } from './state';
-import type { Move } from './types';
+import type { Flight, Move } from './types';
 
 export class BotMove extends BotState {
   /**
@@ -285,6 +286,9 @@ export class BotMove extends BotState {
       }
       return { ...hanging(leg, h, p), free: false, exact: true };
     }
+    if (leg.k === 'climb') {
+      return this.scale(p, leg, f, go);
+    }
     const keys = FORWARD | (leg.sprint ? SPRINT : 0);
     if (f.k < 0) {
       const yaw = toward(p.x, p.z, ...aim(leg, f));
@@ -320,6 +324,40 @@ export class BotMove extends BotState {
       free: false,
       exact: true,
     };
+  }
+
+  /**
+   * A climb, the xenomorph's: to the wall's foot, then into the wall with the sprint held facing
+   * the top (clingTo), up it (cling) and over (MODE.CLIMB). Off the wall or held at its foot too
+   * long, the climb has failed: landed() makes it dearer and plans anew.
+   */
+  protected scale(
+    p: PlayerState,
+    leg: Extract<Leg, { k: 'climb' }>,
+    f: Flight,
+    go: (x: number, z: number, r: number, keys: number) => Move | undefined,
+  ): Move {
+    const up = {
+      keys: FORWARD | SPRINT,
+      yaw: toward(p.x, p.z, ...leg.to),
+      free: false,
+      exact: true,
+    };
+    if (p.mode === MODE.CLING || p.mode === MODE.CLIMB) {
+      f.ran = true;
+      return up;
+    }
+    if (f.k < 0) {
+      const run = go(leg.at[0], leg.at[1], 0.2, FORWARD | SPRINT);
+      if (run) {
+        return run;
+      }
+      f.k = 0;
+    }
+    if (p.ground && (f.ran || p.y > leg.y - 0.3 || ++f.k > CLIMB_TRY)) {
+      return this.landed(p, leg);
+    }
+    return p.ground ? up : { keys: 0, yaw: p.yaw, free: false, exact: true };
   }
 
   /**

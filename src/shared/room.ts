@@ -217,6 +217,7 @@ export class Room {
       const world = build(mapOf(this.next));
       if (this.rules.bots) {
         navOf(world);
+        navOf(world, true);
       }
       this.ready = [this.next, world];
     }

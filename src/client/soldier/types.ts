@@ -121,8 +121,8 @@ export interface Runner {
   s?: ReturnType<typeof solve>;
   /** The skeleton drawn the frame before `s`: the speed a limp body starts with. */
   prev?: ReturnType<typeof solve>;
-  /** Down: the seconds since, and the ragdoll once he has gone limp (ragdoll/limp.ts). */
-  limp?: { t: number; rag?: Rag };
+  /** Down: the seconds since, the ragdoll once he has gone limp (ragdoll/limp.ts), and whether the frag's weapon has thrown it. */
+  limp?: { t: number; rag?: Rag; told?: boolean };
 }
 
 /** What soldier() hands the pieces it draws on the body (hands.ts, gear.ts, arms.ts). */

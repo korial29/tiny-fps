@@ -48,7 +48,7 @@ const SLEEP = 0.4;
 const SETTLE = 1;
 const STIFF = 2;
 /** The fastest a joint is let go with, m/s: a body not drawn for a while has stale places. */
-const FASTEST = 9;
+const FASTEST = 12;
 
 /** How heavy each joint's share of the body is, kg: the trunk and the thighs carry most. */
 const MASS = [12, 8, 10, 2, 5, 1.5, 3, 2, 0.6, 1.5, 3, 2, 0.6, 8, 4, 1, 0.3, 8, 4, 1, 0.3];

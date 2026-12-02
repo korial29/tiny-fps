@@ -14,6 +14,7 @@ import { LINE, SAID } from '../voice/clips';
 import { TAUNT_LATE } from '../taunt';
 import { db } from '../audio';
 import { onBody } from '../balls';
+import { tell } from '../ragdoll/blows';
 import { beats, cues, say } from '../beats';
 import { KILLCAM } from '../killcam';
 import { WEAPON } from '../input';
@@ -295,6 +296,8 @@ export const createNet = (
         st.roster.find(p => p.id == id)?.team ?? 0,
       ];
       hud.feed(who(m.by), who(m.who), m.how);
+      // The weapon that put him down throws his limp body its own way (ragdoll/blows.ts).
+      tell(m.who, m.how, !!st.match?.players.find(q => q.id == m.by)?.rifled);
       // A glory kill: heard where the victim lies (the user, 2026-11-16).
       if (m.how == FRAG.GLORY) {
         const v = st.match?.players.find(q => q.id == m.who);

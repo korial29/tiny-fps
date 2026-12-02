@@ -5,6 +5,7 @@ import { SHINE, dress, smooth } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { clamp } from '../loft';
 import { flakBarrels } from './barrels';
+import { flakClip } from './clip';
 import { flak } from './fixed';
 import { BARREL_X, FLAK_BREECH, FLAK_GRIP, FLAK_HINGE, FLAK_MUZZLES, hinged } from './constants';
 import { FLAK_SCALE, grow } from './shape';
@@ -178,8 +179,8 @@ const [RED, BRASS] = [
 const made: number[][] = [];
 /**
  * Two shells side by side as they go into the chambers, `lod` 0 far to 2 close: their heads at
- * the origin, BARREL_X either side, their noses toward -z, FLAK_SCALE bigger as the gun is. Made
- * once a level.
+ * the origin, BARREL_X either side, their noses toward -z, FLAK_SCALE bigger as the gun is, held
+ * by their clip (flakClip(), the same 60 vertices at every level). Made once a level.
  */
 export const shells = (lod: number): number[] => {
   if (made[lod]) {
@@ -195,6 +196,7 @@ export const shells = (lod: number): number[] => {
     }
     out.push(...brass, ...dress(smooth(HULL, sides, [x, 0, 0]), RED));
   }
+  out.push(...flakClip());
   // As big as the gun's chambers are drawn.
   grow(out);
   return (made[lod] = out);

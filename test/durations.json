@@ -75,6 +75,7 @@
   "src/client/hulk.test.ts": 4.9,
   "src/client/hulk/debris.test.ts": 0,
   "src/client/hulk/ends.test.ts": 2.9,
+  "src/client/hulk/pilot.test.ts": 0.7,
   "src/client/hunter.disc.test.ts": 0.5,
   "src/client/hunter.rig.test.ts": 2.3,
   "src/client/hunter.test.ts": 3.7,

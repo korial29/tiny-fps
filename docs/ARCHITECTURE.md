@@ -180,7 +180,7 @@ runs to `rules.scoreLimit` (3) captures or `rules.timeLimit` (480 s), the most c
 
 ### Lighting
 
-(`render.ts`): the sector light is a dim ambient; up to `MAX_LIGHTS` spots and points from `gather()` (`lights.ts`: the flashlights, the lava) add up in the scene's shader (compiled per map by `fragOf()`: the moon's code under `#ifdef MOON` only where there is a moon, `PERFORMANCE.md` rule 13), and the first `MAX_SHADOWS` shadowed spots get a depth pass into a shadow-map array (the same program, colour writes off). Lava and the unlit layer -2 light themselves. The lit scene goes into a 4x multisampled offscreen target (RGBA16F with `EXT_color_buffer_float`, RGBA8 otherwise), resolved to a texture; the post program adds a three-level bloom, a tone shoulder, a vignette, grain, a cool grade and gamma.
+(`render.ts`): the sector light is a dim ambient; up to `MAX_LIGHTS` spots and points from `gather()` (`lights.ts`: the flashlights, the lava) add up in the scene's shader (compiled per map by `fragOf()`: the moon's code under `#ifdef MOON` only where there is a moon, `PERFORMANCE.md` rule 14), and the first `MAX_SHADOWS` shadowed spots get a depth pass into a shadow-map array (the same program, colour writes off). Lava and the unlit layer -2 light themselves. The lit scene goes into a 4x multisampled offscreen target (RGBA16F with `EXT_color_buffer_float`, RGBA8 otherwise), resolved to a texture; the post program adds a three-level bloom, a tone shoulder, a vignette, grain, a cool grade and gamma.
 
 ### Orbital station
 

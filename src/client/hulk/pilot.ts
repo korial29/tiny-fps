@@ -4,6 +4,7 @@ import type { PlayerState } from '../../shared/types';
 import { JOINT as J, PARENT, axis, mul, solve } from '../rig';
 import type { Vec3 } from '../mesh';
 import { createRunner, soldier } from '../soldier';
+import { Verts } from '../verts';
 import { ink, o, off } from './common';
 import { ball, slab, turn } from './shapes';
 
@@ -71,17 +72,20 @@ export const captain = (x: number, y: number, z: number) => {
   hang(J.HAND_R, 0);
   const still = { ...pose, rot };
   r.gait = { ...r.gait, pose: () => still };
-  const from = o.length;
-  soldier(o, r, SHIRT, 1, false, false);
+  // Drawn into a Verts, as every frame's runners are, not into the hulk's plain array: a plain
+  // array once through soldier() leaves its hot loops (hand(), skin()) polymorphic in V8, and the
+  // own hands then took 30 times longer to copy in every frame of the match.
+  const v = new Verts();
+  soldier(v, r, SHIRT, 1, false, false);
   // Without the glow of the spare battery in his pouch (pouch.ts): the dead show no light.
-  const kept = [];
-  for (let i = from; i < o.length; i += 3 * STRIDE) {
-    if (o[i + 8] != GLOW && o[i + STRIDE + 8] != GLOW && o[i + 2 * STRIDE + 8] != GLOW) {
-      kept.push(...o.slice(i, i + 3 * STRIDE));
+  const a = v.a;
+  for (let i = 0; i < v.length; i += 3 * STRIDE) {
+    if (a[i + 8] != GLOW && a[i + STRIDE + 8] != GLOW && a[i + 2 * STRIDE + 8] != GLOW) {
+      for (let k = i; k < i + 3 * STRIDE; k++) {
+        o.push(a[k]);
+      }
     }
   }
-  o.length = from;
-  o.push(...kept);
 };
 
 /** Floats a vertex, and the layer of an unlit glow (put() in common.ts). */

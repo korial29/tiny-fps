@@ -12,7 +12,7 @@
  * quartz, black mica in uneven clusters) and laths of pink feldspar up to 10 cm. The mica and the
  * cracks lie low. The wet foot is the vertices' shade.
  *
- * Every pixel of rock pays for it (docs/PERFORMANCE.md, rule 12): a scale a pixel no longer holds
+ * Every pixel of rock pays for it (docs/PERFORMANCE.md, rule 13): a scale a pixel no longer holds
  * is not faded but skipped (`if`), the streaks only on steep faces, the lichen only on those facing
  * up, and the noises are shared: eight vn3() at most up close, four far off. The first version, all of it on
  * every pixel, cost 8 ms of GPU with a boulder filling half the screen at 1600 x 900.

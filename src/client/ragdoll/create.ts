@@ -24,6 +24,13 @@ export interface Rag {
   /** Seconds it has lain still: past SLEEP it is no longer moved. Seconds since it went limp. */
   still: number;
   age: number;
+  /**
+   * The joints of the limbs cut off (limbs.ts): they weigh nothing, hold nothing and touch
+   * nothing; laid on the pose still, but not drawn. `mass` is each joint's weight then, and `total` theirs.
+   */
+  off: boolean[];
+  mass: number[];
+  total: number;
 }
 
 /** Gravity, m/s². */
@@ -144,6 +151,9 @@ export const ragdoll = (s: { pos: Vec3[]; rot: Quat[] }, v: Vec3[], kick: Vec3, 
     len: LINKS.map(([a, b]) => Math.hypot(...sub(at[a], at[b]))),
     still: 0,
     age: 0,
+    off: MASS.map(() => false),
+    mass: [...MASS],
+    total: TOTAL,
   };
 };
 
@@ -177,7 +187,7 @@ const project = (r: Rag) => {
   const shift = [0, 0, 0];
   for (let j = 0; j < JOINTS; j++) {
     for (let i = 0; i < 3; i++) {
-      shift[i] += ((x[j][i] - at[j][i]) * MASS[j]) / TOTAL;
+      shift[i] += ((x[j][i] - at[j][i]) * r.mass[j]) / r.total;
     }
   }
   at.forEach((p, j) => p.forEach((t, i) => (x[j][i] = t + shift[i])));
@@ -201,7 +211,7 @@ export const step = (r: Rag, dt: number, w: World | undefined, floor: number) =>
     const mean = [0, 0, 0];
     for (let j = 0; j < JOINTS; j++) {
       for (let i = 0; i < 3; i++) {
-        mean[i] += (v[j][i] * MASS[j]) / TOTAL;
+        mean[i] += (v[j][i] * r.mass[j]) / r.total;
       }
     }
     const pull = 1 - Math.exp(-LIMP * h);
@@ -210,6 +220,13 @@ export const step = (r: Rag, dt: number, w: World | undefined, floor: number) =>
         v[j][i] += (mean[i] - v[j][i]) * pull;
       }
       was[j] = [...x[j]] as Vec3;
+      // A joint cut off does not move of itself: laid on the pose (project()), it stays where the
+      // bones hold it. Left to fall, it was read as where the shoulders or the neck point, and
+      // turned the trunk on its own.
+      if (r.off[j]) {
+        v[j] = [0, 0, 0];
+        continue;
+      }
       v[j][1] -= G * h;
       for (let i = 0; i < 3; i++) {
         v[j][i] *= air;
@@ -220,6 +237,9 @@ export const step = (r: Rag, dt: number, w: World | undefined, floor: number) =>
     for (let pass = 0; pass < PASSES; pass++) {
       for (let l = 0; l < LINKS.length; l++) {
         const [a, b] = LINKS[l];
+        if (r.off[a] || r.off[b]) {
+          continue;
+        }
         const want = r.len[l];
         const d = sub(x[b], x[a]);
         const len = Math.hypot(...d) || 1e-6;
@@ -230,7 +250,7 @@ export const step = (r: Rag, dt: number, w: World | undefined, floor: number) =>
         }
       }
       for (let j = 0; j < JOINTS; j++) {
-        lying[j] = collide(x[j], was[j], radii[j], boxes, w, floor) || !!lying[j];
+        lying[j] = (!r.off[j] && collide(x[j], was[j], radii[j], boxes, w, floor)) || !!lying[j];
       }
     }
     // The speed is what the step did, the floor's rub taken off it across the floor. Laying the
@@ -240,7 +260,7 @@ export const step = (r: Rag, dt: number, w: World | undefined, floor: number) =>
     project(r);
     let fast = 0;
     for (let j = 0; j < JOINTS; j++) {
-      lying[j] = collide(x[j], was[j], radii[j], boxes, w, floor) || lying[j];
+      lying[j] = (!r.off[j] && collide(x[j], was[j], radii[j], boxes, w, floor)) || lying[j];
       const rub = lying[j] ? Math.pow(RUB, h) : 1;
       for (let i = 0; i < 3; i++) {
         v[j][i] = ((x[j][i] - was[j][i]) / h) * (i == 1 ? 1 : rub);
@@ -249,7 +269,7 @@ export const step = (r: Rag, dt: number, w: World | undefined, floor: number) =>
       if (n > before[j]) {
         v[j] = v[j].map(t => (t * before[j]) / n) as Vec3;
       }
-      fast = Math.max(fast, Math.min(n, before[j]));
+      fast = r.off[j] ? fast : Math.max(fast, Math.min(n, before[j]));
     }
     r.still = fast < REST_SPEED ? r.still + h : 0;
   }
@@ -269,4 +289,19 @@ export const posed = (r: Rag, at: Vec3, yaw: number, sink: number): Pose => {
     rot: r.rot.map((q, j) => (j ? q : mul(inv(Y), q))),
     rest: r.rest,
   };
+};
+
+/** Takes off the joint `j` and every joint under it: a limb cut off. */
+export const detach = (r: Rag, j: number) => {
+  for (let k = j; k < JOINTS; k++) {
+    let up = k;
+    while (up > j) {
+      up = PARENT[up];
+    }
+    if (up == j && !r.off[k]) {
+      r.off[k] = true;
+      r.total -= r.mass[k];
+      r.mass[k] = 0;
+    }
+  }
 };

@@ -45,6 +45,8 @@ export const BLOW = {
   FIST: blow(3.5, 1.2, 2.5, 0, 0.7, 2),
   /** A rover: struck whole, thrown far and turning. */
   VEHICLE: blow(8, 8, 8, 7, 3, 3),
+  /** The Hunter's kill that takes the head and the four limbs (PlayerState.shred): what is left is thrown hard. */
+  SHRED: blow(6, 5, 6, 3, 1.5, 3),
   /** The xenomorph's claws: torn backward. */
   CLAW: blow(3.5, 1.5, 2.5, 0.5, 0.6),
   SHOT: blow(3, 1.8, 2.2, 1, 0.8),

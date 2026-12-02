@@ -9,7 +9,7 @@ import type { WorldDef } from '../shared/world';
 import { STRIDE } from './mesh';
 import { GRANITE } from './granite';
 import { FRAG, decor, fragOf, scenery } from './render';
-import { LIFT, LUMPS, SAND, SEA, STREWN, lagoon, shore } from './shore';
+import { GRAIN, LIFT, LUMPS, SAND, SEA, STREWN, WET, lagoon, shore } from './shore';
 
 /** The beach of docs/BEACH.md as a relief: the bed 3 m down at the sea's edge, the sand 2.5 m up at the trees, a little rough. */
 const at = (x: number, z: number) =>
@@ -195,5 +195,13 @@ describe("the beach's shader", () => {
       expect(fragOf(BEACH, 'LAND')).toContain(word);
       expect(rest).not.toContain(word);
     }
+  });
+
+  it("draws the caustics only under shallow, close water, and lets the sun's shadow stop them", () => {
+    expect(GRAIN).toContain('if(dp>0.&&dp<6.&&pw<.1)');
+    expect(GRAIN).toContain('lc=');
+    expect(WET).toContain('lc*sv*');
+    // The beach program declares lc where it runs the grain, so Landfall's shader assembles.
+    expect(fragOf(BEACH)).toContain('lc=0.');
   });
 });

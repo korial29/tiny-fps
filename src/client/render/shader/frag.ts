@@ -365,7 +365,7 @@ ac*=max(1.-vh*(smoothstep(ln-.03,ln,al)+step(1.5,kd)*(1.-smoothstep(0.,.1,al))),
 c*=.8+.4*hq.z;st=hq.z;st2=hq.y;}
 float f=1.-smoothstep(.6,2.5,${SIZE / TILE}.*max(length(dFdx(C.xy)),length(dFdy(C.xy))));
 #ifdef BEACH
-float bw=0.,hk=0.;bool bs=abs(L-(${SAND}))<.005;if(bs)${GRAIN}
+float bw=0.,hk=0.,lc=0.;bool bs=abs(L-(${SAND}))<.005;if(bs)${GRAIN}
 if(abs(L-(${TARP}))<.001)${TARP_GLSL}
 //FOREST
 if(abs(L-${TEX.GRATE}.)<.5)h*=${GRATE_RELIEF}.;

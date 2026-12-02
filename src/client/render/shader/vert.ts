@@ -104,6 +104,9 @@ out vec2 U;void main(){U=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;gl_Position=vec4(
 // pixel two rows down: the blurs spread one into a flat grey square, and the GPU's fast maths
 // still let a few through on the moon's ground at the ring where it fades into the globe, seen
 // from orbit (the user, 2026-11-27). isnan() here costs a test per tap, not the scene's fast maths.
+// The speed lines (L) are skipped when off: their atan and two sines ran on every pixel of every
+// frame at a weight of 0. The grain keeps its sine hash: the sine-free ones tried cost bundle
+// bytes or drew a visible lattice.
 export const POST_FRAG = `#version 300 es
 precision highp float;uniform sampler2D S[4];uniform vec4 Y;uniform float L,Dp;in vec2 U;out vec4 o;
 vec3 b(vec2 x){vec3 c=texture(S[0],x).rgb;if(any(isnan(c)))return vec3(0);return c*smoothstep(.9,2.,max(c.r,max(c.g,c.b)));}
@@ -120,8 +123,8 @@ c=s+texture(S[1],U).rgb*1.3+texture(S[2],U).rgb*1.+texture(S[3],U).rgb*.7;
 vec2 q=U-.5;
 c=min(c,.6)+.4*(1.-exp(-max(c-.6,0.)/.4));
 c=mix(c,c*vec3(.3,.7,.95)+vec3(0,.025,.045),Dp*.85);
-float a=atan(q.y,q.x)*24.,h=fract(sin(floor(a)*12.9898)*43758.5453);
-c+=L*step(.85-.5*L,h)*sin(fract(a)*3.1416)*smoothstep(.2,.6,length(q))*fract(length(q)*3.-Y.w*.002+h*9.)*.22;
+if(L>0.){float a=atan(q.y,q.x)*24.,h=fract(sin(floor(a)*12.9898)*43758.5453);
+c+=L*step(.85-.5*L,h)*sin(fract(a)*3.1416)*smoothstep(.2,.6,length(q))*fract(length(q)*3.-Y.w*.002+h*9.)*.22;}
 c*=1.-(.7+.3*L+.4*Dp)*dot(q,q);
 c=pow(max(c*vec3(.97,1.,1.03),0.),vec3(.92))+(fract(sin(dot(gl_FragCoord.xy+Y.w,vec2(12.9898,78.233)))*43758.5453)-.5)*.03;}
 o=vec4(c,1);}`;

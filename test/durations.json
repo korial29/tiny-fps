@@ -125,6 +125,7 @@
   "src/client/render.test.ts": 0.2,
   "src/client/render/filter.test.ts": 0,
   "src/client/render/shader.test.ts": 0,
+  "src/client/render/shader/post.test.ts": 0,
   "src/client/render/warm.test.ts": 4.3,
   "src/client/renderer.moon.test.ts": 12.8,
   "src/client/renderer.sky.test.ts": 7.9,

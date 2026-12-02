@@ -9,6 +9,7 @@ import type { Piece } from '../limbs';
 import type { Vec3 } from '../mesh';
 import type { solve } from '../rig';
 import type { Pose, Quat } from '../rig';
+import type { Rag } from '../ragdoll/create';
 import type { Pieces } from '../store';
 import type { Trail } from '../trail';
 import type { Out } from '../verts';
@@ -118,6 +119,10 @@ export interface Runner {
   fist?: boolean;
   /** The skeleton as last drawn: a limb cut off leaves from it (limbs.ts track()). */
   s?: ReturnType<typeof solve>;
+  /** The skeleton drawn the frame before `s`: the speed a limp body starts with. */
+  prev?: ReturnType<typeof solve>;
+  /** Down: the seconds since, and the ragdoll once he has gone limp (ragdoll/limp.ts). */
+  limp?: { t: number; rag?: Rag };
 }
 
 /** What soldier() hands the pieces it draws on the body (hands.ts, gear.ts, arms.ts). */

@@ -18,6 +18,7 @@ import type { Pose } from '../rig';
 import { DASH_RATE, far } from './common';
 import { CLOSE, fried, grasp } from './grasp';
 import { AIMING, GRIN, HURT, MAD, createRunner, floorOf, same, seatOf, watched } from './runner';
+import { limp } from '../ragdoll/limp';
 import { POOL_GROW, SPLASH_AT, SPLASH_DROPS, SPLASH_SPEED } from '../survival/acid';
 import { isNeutral } from '../survival/look';
 import type { Runner } from './types';
@@ -231,6 +232,7 @@ export const animate = (
           fr.flinch = 1;
         }
       }
+      limp(r, p, dt, world);
       r.p = { ...p };
     } else {
       book.set(p.id, createRunner(p, seat, build, look));

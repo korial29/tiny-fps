@@ -1,6 +1,6 @@
 import { mapKey, mapOf } from '../../shared/maps';
 import { modeOf } from '../../shared/mode';
-import { looked, setNeutral } from '../survival/look';
+import { looked, setLook } from '../survival/look';
 import { parseText } from '../../shared/protocol/text';
 import type { ClientText, ServerText } from '../../shared/protocol/text';
 import type { Choice, PlayerInfo, SocketLike } from '../../shared/types';
@@ -11,6 +11,7 @@ import { stepwise } from '../tasks';
 import { createLoader } from '../loading';
 import { createLobby } from '../lobby';
 import { createOverture } from '../overture/overture';
+import { createTally } from '../deathmatch/tally';
 import { play } from './match';
 import { roleNumber } from '../catalog';
 import type { TinyFps, TinyFpsEvent, TinyFpsOptions } from './types';
@@ -33,14 +34,17 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     close: [],
     quit: [],
     start: [],
+    frag: [],
+    end: [],
   };
+  const tally = createTally();
   const emit = (ev: TinyFpsEvent) => listeners[ev].forEach(cb => cb());
   const ws = opts.socket ?? (new WebSocket(opts.url!) as unknown as SocketLike);
   ws.binaryType = 'arraybuffer';
   let map = mapKey(opts.map);
   /** The game played: survival draws the scene neutral (survival/look.ts), so a change mounts it afresh as a new map does. */
   let mode = modeOf(opts.mode);
-  setNeutral(mode == 'survival');
+  setLook(mode);
   let roster: PlayerInfo[] = [];
   /** The connection is open, and the last roster as it came: a new scene gets both. */
   let up = false;
@@ -180,12 +184,13 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   };
   ws.onmessage = ev => {
     const m = typeof ev.data == 'string' ? parseText<ServerText>(ev.data) : null;
+    const said = tally.take(m);
     if (m?.t == 'roster') {
       [told, roster] = [ev.data as string, m.players];
       if (mapKey(m.map) != map || modeOf(m.mode) != mode) {
         map = mapKey(m.map);
         mode = modeOf(m.mode);
-        setNeutral(mode == 'survival');
+        setLook(mode);
         scene?.destroy();
         mount();
         emit('roster');
@@ -195,6 +200,9 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     port?.onmessage?.(ev);
     if (m?.t == 'roster') {
       emit('roster');
+    }
+    if (said) {
+      emit(said);
     }
   };
   const lobby = opts.cast
@@ -220,6 +228,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   return {
     on: (ev, cb) => void listeners[ev].push(cb),
     players: () => roster,
+    frags: () => tally.frags,
+    result: tally.result,
     setRole(role) {
       const n = roleNumber(role);
       if (n !== undefined) {

@@ -2,7 +2,7 @@ import { bruise, eyeHeight } from '../../../shared/physics';
 import { PHASE, inside } from '../../../shared/station';
 import { XENOS } from '../../../shared/survival';
 import { EV } from '../../../shared/types';
-import { isNeutral } from '../../survival/look';
+import { isSurvival } from '../../survival/look';
 import { chasePitch } from '../../vehicle/chase';
 import { SOUND } from '../../sfx/sounds';
 import { STEP } from '../constants';
@@ -30,7 +30,7 @@ export const observe = (s: Match, fr: Frame, now: number) => {
   const flashed = (id: number) => st?.phase === PHASE.STRUCK && team(id) != st.team;
   const struck = st?.phase === PHASE.STRUCK && !bunker;
   // In survival a fallen xenomorph's body goes XENO_ROT after it fell, its name at once.
-  const horde = isNeutral();
+  const horde = isSurvival();
   const xeno = (id: number) => team(id) === XENOS;
   if (horde) {
     rot.see(others, now, xeno);

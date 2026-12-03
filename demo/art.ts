@@ -287,3 +287,62 @@ export const paintSurvival = (g: Paint) => {
   rect(g, 56, 75, 6, 2, '#fff');
   rect(g, 58, 73, 2, 6, '#fff');
 };
+
+/** Deathmatch: four runners in their own colours on one roof at night, tracers between them, a ranking in the corner. */
+export const paintDeathmatch = (g: Paint) => {
+  const rnd = seeded(21);
+  bands(g, 0, [
+    [14, '#070b1c'],
+    [12, '#0f1634'],
+    [12, '#1a2150'],
+    [12, '#2a2f66'],
+    [40, '#3b3a78'],
+  ]);
+  for (let i = 0; i < 30; i++) {
+    rect(g, rnd() * ART_W, rnd() * 34, 1, 1, rnd() < 0.3 ? '#fff' : '#8d9bd8');
+  }
+  // Far towers with lit windows.
+  for (let x = 0; x < ART_W;) {
+    const w = 9 + rnd() * 12;
+    const h = 14 + rnd() * 26;
+    rect(g, x, 56 - h, w, h, '#14173a');
+    for (let y = 56 - h + 3; y < 54; y += 4) {
+      for (let wx = x + 2; wx < x + w - 2; wx += 3) {
+        if (rnd() < 0.35) {
+          rect(g, wx, y, 1, 2, '#ffd37a');
+        }
+      }
+    }
+    x += w + 1;
+  }
+  // The roof: a slab with a lit edge and tar seams.
+  rect(g, 0, 56, ART_W, 34, '#1d1f2e');
+  rect(g, 0, 56, ART_W, 2, '#5b5f86');
+  dither(g, 0, 58, ART_W, 2, '#2a2d44', '#1d1f2e');
+  for (const y of [66, 76, 86]) {
+    rect(g, 0, y, ART_W, 1, '#2a2d44');
+  }
+  // Four runners, each in the colour the game gives a player (the first four of PLAYER_COLORS).
+  const runner = (x: number, y: number, c: string, flip: boolean) =>
+    sprite(g, x, y, MARINE, { h: '#e8d4bc', b: c, g: '#111', l: '#23253a' }, flip, 2);
+  // Tracers first, so that the runners stand over them.
+  for (let i = 0; i < 40; i++) {
+    rect(g, 34 + i, 60 + i * 0.25, 1, 1, i & 2 ? '#ffe680' : '#fff');
+    rect(g, 124 - i, 52 + i * 0.35, 1, 1, i & 2 ? '#ffe680' : '#fff');
+  }
+  runner(20, 44, '#ff3d4f', false);
+  runner(122, 36, '#2f80ff', true);
+  runner(60, 62, '#2ecc40', false);
+  runner(96, 64, '#ffd60a', true);
+  rect(g, 50, 70, 4, 4, '#ffe680');
+  rect(g, 49, 71, 6, 2, '#fff');
+  // The ranking in the corner: a bar per colour, the longest first.
+  [
+    ['#ff3d4f', 20],
+    ['#2f80ff', 16],
+    ['#2ecc40', 11],
+    ['#ffd60a', 7],
+  ].forEach(([c, n], i) => {
+    rect(g, 4, 4 + i * 4, +n, 2, `${c}`);
+  });
+};

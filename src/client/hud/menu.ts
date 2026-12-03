@@ -1,8 +1,8 @@
 import type { Choice } from '../../shared/types';
 import { LEVELS, mix } from '../audio';
 import { ROLE } from '../../shared/kit';
-import { isNeutral } from '../survival/look';
-import { HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL } from './text';
+import { isFfa, isSurvival } from '../survival/look';
+import { DEATHMATCH_GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL } from './text';
 import { set } from './dom';
 import type { Hud } from './types';
 
@@ -17,13 +17,16 @@ export const createMenu = (
   quit: () => void,
   recast?: () => void,
 ) => {
-  if (isNeutral()) {
-    // The title screen's game: survival in place of capture the flag.
+  if (isSurvival() || isFfa()) {
+    // The title screen's game: survival or deathmatch in place of capture the flag.
+    const [abbr, name, lines] = isFfa()
+      ? ['DM', 'Deathmatch', DEATHMATCH_GOAL]
+      : ['SRV', 'Survival', SURVIVAL_GOAL];
     const goal = screen.querySelector('blockquote')!;
-    goal.querySelector('abbr')!.textContent = 'SRV';
-    goal.querySelector('strong')!.textContent = 'Survival';
+    goal.querySelector('abbr')!.textContent = abbr;
+    goal.querySelector('strong')!.textContent = name;
     goal.querySelectorAll('span').forEach(s => s.remove());
-    goal.insertAdjacentHTML('beforeend', SURVIVAL_GOAL.map(l => `<span>${l}</span>`).join(''));
+    goal.insertAdjacentHTML('beforeend', lines.map(l => `<span>${l}</span>`).join(''));
   }
   const one = <T extends HTMLElement>(sel: string) => screen.querySelector<T>(sel)!;
   const [muted, menu] = ['h5', 'aside'].map(t => one(t));

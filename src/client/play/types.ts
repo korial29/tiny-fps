@@ -1,3 +1,4 @@
+import type { Result } from '../../shared/protocol/text';
 import type { GameMode } from '../../shared/mode';
 import type { PlayerInfo, SocketLike } from '../../shared/types';
 import type { ClassKey } from '../catalog';
@@ -16,7 +17,10 @@ export interface TinyFpsOptions {
    * it: the host picks it.
    */
   map?: string;
-  /** The game the room plays, 'ctf' (the default) or 'survival': the roster's word wins, as for the map. */
+  /**
+   * The game the room plays: 'ctf' (the default), 'survival' or 'deathmatch' (everyone for himself,
+   * no flag, first to 20 frags). The roster's word wins, as for the map.
+   */
   mode?: GameMode;
   /** The character to play (BODY): the man (0, the default) or the woman (1). The look only. */
   body?: number;
@@ -41,13 +45,35 @@ export interface TinyFpsOptions {
 /**
  * quit: the player left from the pause menu (Escape, then Quit); the page decides where he goes.
  * start: the character screen's Start (TinyFpsOptions.cast), the map loading from then on.
+ * frag: a player put another down (TinyFps.frags() is up to date). end: a match is over
+ * (TinyFps.result() tells who won).
  */
-export type TinyFpsEvent = 'roster' | 'open' | 'close' | 'quit' | 'start';
+export type TinyFpsEvent = 'roster' | 'open' | 'close' | 'quit' | 'start' | 'frag' | 'end';
+
+/** How a match ended, as the host told it. */
+export interface MatchResult {
+  /** The captures of red and blue; [0, 0] in survival and deathmatch. */
+  score: [number, number];
+  /** Every player's result: `team` is his own (2 or more, unique) in deathmatch. */
+  players: Result[];
+  /** Deathmatch: the ids at the top, one for a win, several for a draw. */
+  top?: number[];
+  /** Survival: the wave the humans got to, and whether they were overrun. */
+  wave?: number;
+  lost?: boolean;
+}
 
 export interface TinyFps {
   on(ev: TinyFpsEvent, cb: () => void): void;
   /** Everyone in the room, the own player included. */
   players(): PlayerInfo[];
+  /**
+   * Deathmatch: each player's frags this match by id, live; empty in the other modes. Follow it
+   * with the 'frag' and 'roster' events.
+   */
+  frags(): ReadonlyMap<number, number>;
+  /** How the last match ended (see MatchResult), undefined before the first one ends. Read it on the 'end' event. */
+  result(): MatchResult | undefined;
   /**
    * Changes the class at once, keeping the build, tone and hair. A class the map or the mode does
    * not offer falls back to the default. Once the character screen's Start has joined the room.

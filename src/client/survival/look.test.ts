@@ -5,7 +5,18 @@ import { HIGHLINE, TEAM_TINT } from '../../shared/map';
 import { NEUTRAL_COLOR, XENO_COLOR } from '../../shared/survival';
 import { TEX } from '../../shared/types';
 import type { WorldDef } from '../../shared/world';
-import { NEUTRAL_TINT, looked, offered, setNeutral, teamColor, teamTint } from './look';
+import { FFA, playerColor } from '../../shared/deathmatch';
+import {
+  NEUTRAL_TINT,
+  isFfa,
+  isNeutral,
+  isSurvival,
+  looked,
+  offered,
+  setLook,
+  teamColor,
+  teamTint,
+} from './look';
 
 const GREEN: [number, number, number] = [0.1, 0.8, 0.2];
 const box = { min: [0, 0, 0], max: [1, 1, 1], top: TEX.TILE, side: TEX.BRICK } as const;
@@ -21,7 +32,7 @@ const DEF = {
   floor: -20,
 } as unknown as WorldDef;
 
-afterEach(() => setNeutral(false));
+afterEach(() => setLook('ctf'));
 
 describe('survival look', () => {
   it('gives the map back untouched outside survival', () => {
@@ -31,7 +42,7 @@ describe('survival look', () => {
   });
 
   it('swaps only the team tints for the neutral one, on a copy kept for the next mount', () => {
-    setNeutral(true);
+    setLook('survival');
     const out = looked(DEF);
     expect(out).not.toBe(DEF);
     expect(out.brushes.map(b => b.tint)).toEqual([NEUTRAL_TINT, GREEN, undefined, NEUTRAL_TINT]);
@@ -47,7 +58,17 @@ describe('survival look', () => {
   it('offers the people every class of the map but the xenomorph in survival', () => {
     expect(rolesOf(HIGHLINE)).toContain(ROLE.XENO);
     expect(offered(HIGHLINE)).toEqual(rolesOf(HIGHLINE));
-    setNeutral(true);
+    setLook('survival');
     expect(offered(HIGHLINE)).toEqual(rolesOf(HIGHLINE).filter(r => r != ROLE.XENO));
+  });
+
+  it('gives deathmatch the neutral look of the bases but none of survival, and every class', () => {
+    setLook('deathmatch');
+    expect([isNeutral(), isFfa(), isSurvival()]).toEqual([true, true, false]);
+    expect(looked(DEF).brushes[0].tint).toBe(NEUTRAL_TINT);
+    expect(teamTint(FFA)).toBe(NEUTRAL_TINT);
+    expect(offered(HIGHLINE)).toEqual(rolesOf(HIGHLINE));
+    expect(teamColor(FFA + 3)).toBe(playerColor(FFA + 3));
+    expect(teamColor(0)).toBe(NEUTRAL_COLOR);
   });
 });

@@ -6,6 +6,7 @@ import { GRAB_MAX } from '../shared/constants/movement';
 import { STEP_H } from '../shared/constants/core';
 import type { Brush, WorldDef } from '../shared/world';
 import { teamRgb } from './flag';
+import { isFfa } from './survival/look';
 import type { Vec3 } from './mesh';
 import type { Out } from './verts';
 
@@ -171,7 +172,7 @@ const FRAME = 0.35;
  */
 export const zones = ({ teams, scenery }: WorldDef): number[] => {
   const out: number[] = [];
-  if (scenery === 'moon') {
+  if (scenery === 'moon' || isFfa()) {
     return out;
   }
   teams.forEach(({ base: [x, y, z] }, team) => {

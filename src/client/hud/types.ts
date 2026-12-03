@@ -1,3 +1,4 @@
+import type { Row } from '../deathmatch/ranking';
 import type { Result } from '../../shared/protocol/text';
 import type { Choice, Snapshot } from '../../shared/types';
 import type { Mark } from '../marks';
@@ -9,6 +10,8 @@ export interface Summary {
   /** Survival: the wave the humans got to, and whether they were overrun. */
   wave?: number;
   lost?: boolean;
+  /** Deathmatch: the ids at the top, one for a win, more for a draw. */
+  top?: number[];
 }
 
 export interface Hud {
@@ -128,6 +131,11 @@ export interface Hud {
   down(level: number, left: number, what?: string): void;
   /** A line in the middle of the top of the screen in `color`, else `team`'s colour, for a few seconds; a newer one replaces it. */
   banner(text: string, team?: number, color?: string): void;
+  /**
+   * Deathmatch: the ranking of every player by frags (deathmatch/ranking.ts): the own frags and
+   * the leader's take the score's place, the top five and the own line show top left. Writes only what changed.
+   */
+  ranking(rows: readonly Row[], me: number): void;
   /** The own frags this match, top left. */
   frags(n: number): void;
   /**

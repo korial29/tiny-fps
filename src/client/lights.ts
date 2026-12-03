@@ -4,6 +4,7 @@
 import { NOBODY } from '../shared/types';
 import type { PlayerState, Rover } from '../shared/types';
 import { teamRgb } from './flag';
+import { isFfa } from './survival/look';
 import type { CtfScene } from './flag';
 import { basis } from './mesh';
 import type { Vec3 } from './mesh';
@@ -100,7 +101,7 @@ export const gather = (scene: Scene): Light[] => {
   });
   return [
     // Over the ring, at the height of a hand: the pad glows and breathes with the ring.
-    ...ctf.bases.map(([x, y, z], team) =>
+    ...(isFfa() ? [] : ctf.bases).map(([x, y, z], team) =>
       point([x, y + 1.2, z], team, BASE_RANGE, 1.1 + 0.3 * Math.sin(t * 3)),
     ),
     ...ctf.flags

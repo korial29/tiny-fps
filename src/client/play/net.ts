@@ -7,7 +7,10 @@ import type { ServerText } from '../../shared/protocol/text';
 import { MODE } from '../../shared/types';
 import type { Choice, PlayerInfo, Snapshot, SocketLike } from '../../shared/types';
 import { ROLE, buildOf, kitOf, roleOf } from '../../shared/kit';
-import { offered } from '../survival/look';
+import { sideOf } from '../../shared/deathmatch';
+import { endLine } from '../deathmatch/result';
+import { rank } from '../deathmatch/ranking';
+import { isFfa, offered } from '../survival/look';
 import type { build as buildWorld } from '../../shared/world';
 import { TONES, toneOf } from '../features';
 import { styleOf } from '../hair/constants';
@@ -23,6 +26,7 @@ import { KILLCAM } from '../killcam';
 import { WEAPON } from '../input';
 import { rackSetOf } from '../props';
 import type { RackSet } from '../props';
+import type { Frags } from '../deathmatch/ranking';
 import type { Summary } from '../hud/types';
 import type { Renderer } from '../render';
 import type { createAnnouncer } from '../announce';
@@ -48,6 +52,8 @@ export interface NetState {
   roster: PlayerInfo[];
   /** The latest snapshot, for the flags and the match; the one before it tells what just happened. */
   match: Snapshot | undefined;
+  /** Deathmatch: each player's frags this match. */
+  frags: Frags;
   colors: Map<number, string>;
   names: Map<number, string>;
   teams: Map<number, number>;
@@ -181,7 +187,7 @@ export const createNet = (
           if (beat.kind == 'start') {
             hud.frags(0);
             // A new match: everyone is back at a spawn, facing the way his team's spawns do.
-            [ctl.yaw, ctl.pitch] = [world.def.teams[st.you.team].spawns[0][3], 0];
+            [ctl.yaw, ctl.pitch] = [world.def.teams[sideOf(st.you.team)].spawns[0][3], 0];
           }
           for (const c of cues(beat, st.you)) {
             audio.play(c.id, c.at, db(c.gain ?? 1), c.rate);
@@ -281,6 +287,10 @@ export const createNet = (
       if (weapon !== st.defaultWeapon) {
         ctl.weapon = st.defaultWeapon = weapon;
       }
+      if (isFfa()) {
+        st.frags.set(m.frags);
+        hud.ranking(rank(st.roster, st.frags.map), st.you.id);
+      }
       hud.magazines([kit.mag, kit.cap, kit.clip]);
       hud.life(kit.hp);
       [st.hpMax, ctl.beast] = [kit.hp, kit.xeno];
@@ -320,6 +330,10 @@ export const createNet = (
           st.kill = { who: m.who, until: performance.now() + KILLCAM.HOLD * 1000 };
         }
       }
+      if (isFfa()) {
+        st.frags.add(m.by, m.n);
+        hud.ranking(rank(st.roster, st.frags.map), st.you.id);
+      }
       if (m.by == st.you.id) {
         hud.frags(m.n);
         const line = announcer.frag(m, st.you, performance.now() / 1000);
@@ -340,7 +354,12 @@ export const createNet = (
         taunts.frag(m, st.you.id, performance.now() / 1000);
       }
     } else if (m?.t == 'end') {
-      st.ended = { score: m.score, players: m.players, wave: m.wave, lost: m.lost };
+      st.ended = { score: m.score, players: m.players, wave: m.wave, lost: m.lost, top: m.top };
+      if (m.top) {
+        // Deathmatch: the line follows the ids at the top.
+        audio.say(endLine(m.top, st.you.id));
+        return;
+      }
       // Survival scores nothing: the humans (team 0) win by holding out, lose by being overrun.
       const score: [number, number] = m.lost === undefined ? m.score : m.lost ? [0, 1] : [1, 0];
       audio.say(announcer.end(score, st.you.team));

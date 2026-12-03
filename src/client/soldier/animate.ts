@@ -29,7 +29,7 @@ import { CLOSE, fried, grasp } from './grasp';
 import { AIMING, GRIN, HURT, MAD, createRunner, floorOf, same, seatOf, watched } from './runner';
 import { limp } from '../ragdoll/limp';
 import { POOL_GROW, SPLASH_AT, SPLASH_DROPS, SPLASH_SPEED } from '../survival/acid';
-import { isNeutral } from '../survival/look';
+import { isSurvival } from '../survival/look';
 import { windOn } from '../ninja/wind';
 import type { Runner } from './types';
 
@@ -253,7 +253,7 @@ export const animate = (
     const run = book.get(p.id)!;
     const fell = run.pool === undefined;
     run.pool =
-      p.down && isNeutral() && run.look?.role === ROLE.XENO
+      p.down && isSurvival() && run.look?.role === ROLE.XENO
         ? r
           ? (run.pool ?? 0) + dt
           : POOL_GROW

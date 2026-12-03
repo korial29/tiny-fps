@@ -10,7 +10,7 @@
 
 **▶ Play it now: https://korial29.github.io/tiny-fps/**
 
-A tiny multiplayer first-person game for the browser, written in TypeScript with raw WebGL2, no game library and no runtime dependency. It plays two ways: capture the flag between two teams of players on rooftops, inspired by Mirror's Edge, with parkour movement, or survival, where the humans hold out together against waves of xenomorph bots. Four maps: Highline, a symmetric rooftop map, Tranquility, a moon base in a crater, Landfall, a Caribbean beach with a crashed ship across it, and Seraphfall, a fallen angel hung in chains between Heaven and Hell. You move with the parkour moves and a tackle, and fight with a plasma gun, an electric katana, a rail gun, a laser rifle and a flak shotgun, or with the ninja's bow and throwing blades and the Hunter's harpoon, disc and cannon. Five classes to play: the marine, the ninja, the astronaut, the xenomorph and the Hunter ([`docs/PLAN.md`](docs/PLAN.md), [`docs/WEAPON.md`](docs/WEAPON.md), [`docs/CHARACTERS.md`](docs/CHARACTERS.md), [`docs/HUNTER.md`](docs/HUNTER.md)). Everything is generated in code: geometry, textures, lights. There are no images, fonts or assets to serve.
+A tiny multiplayer first-person game for the browser, written in TypeScript with raw WebGL2, no game library and no runtime dependency. It plays three ways: capture the flag between two teams of players on rooftops, inspired by Mirror's Edge, with parkour movement; survival, where the humans hold out together against waves of xenomorph bots; or deathmatch, everyone for himself with no flag, first to 20 frags. Four maps: Highline, a symmetric rooftop map, Tranquility, a moon base in a crater, Landfall, a Caribbean beach with a crashed ship across it, and Seraphfall, a fallen angel hung in chains between Heaven and Hell. You move with the parkour moves and a tackle, and fight with a plasma gun, an electric katana, a rail gun, a laser rifle and a flak shotgun, or with the ninja's bow and throwing blades and the Hunter's harpoon, disc and cannon. Five classes to play: the marine, the ninja, the astronaut, the xenomorph and the Hunter ([`docs/PLAN.md`](docs/PLAN.md), [`docs/WEAPON.md`](docs/WEAPON.md), [`docs/CHARACTERS.md`](docs/CHARACTERS.md), [`docs/HUNTER.md`](docs/HUNTER.md)). Everything is generated in code: geometry, textures, lights. There are no images, fonts or assets to serve.
 
 It started as a co-op shooter inspired by carlini's [Yet Another Doom Clone](https://github.com/carlini/js13k2019-yet-another-doom-clone) (js13k 2019). Only the ideas were reused, not the code. The renderer, the netcode and the sound come from that first game.
 
@@ -102,9 +102,9 @@ Each URL path is its own room: `/my-room` and `/other` are two separate games. A
 PORT=8787 npx tiny-fps-server
 ```
 
-`MAP=tranquility`, `MAP=landfall` or `MAP=seraphfall` starts a new room on the moon map, the beach or the fallen angel (the default is `highline`). `MODE=survival` makes survival, against xenomorph waves, the default mode (otherwise capture the flag). With `ROOM_QUERY=1` the URL of the player who creates a room sets its `map`, `mode`, `bots` and `botSkill` (`wss://host/arena?mode=survival&map=landfall&bots=6`) over those defaults: an unknown map plays the default, bots are capped at the room size and `botSkill` at 0 to 7. Only the creator's query counts, later joiners' are ignored, and a query never sets the player cap, the limits or the map lock. In local mode the tab that hosts the room starts it on its client's `map` and `mode` options, which the demo's Map and Mode steps set.
+`MAP=tranquility`, `MAP=landfall` or `MAP=seraphfall` starts a new room on the moon map, the beach or the fallen angel (the default is `highline`). `MODE=survival` makes survival, against xenomorph waves, the default mode, and `MODE=deathmatch` makes the free for all the default (otherwise capture the flag). With `ROOM_QUERY=1` the URL of the player who creates a room sets its `map`, `mode`, `bots` and `botSkill` (`wss://host/arena?mode=survival&map=landfall&bots=6`, or `?mode=deathmatch`) over those defaults: an unknown map plays the default, bots are capped at the room size and `botSkill` at 0 to 7. Only the creator's query counts, later joiners' are ignored, and a query never sets the player cap, the limits or the map lock. In local mode the tab that hosts the room starts it on its client's `map` and `mode` options, which the demo's Map and Mode steps set.
 
-`BOTS=8` fills each room with bots up to 8 players while at least one person plays: the bots even out the teams, and each one leaves when a person joins. In local mode it is the `bots` rule of `localSocket()`, which the demo's Bots menu sets. `BOT_SKILL` (0 to 7, 4 when unset) sets how well they aim, react and dodge, as UT2004's bot skill does: the `botSkill` rule, which the demo's Bot level menu sets in local mode (Novice to Godlike). A bot takes the gun at its rack, runs the routes of Highline (jumps, dashes and wall-runs included) or the lanes of the Moon, takes the flag, chases the one who has its own and shoots the enemies it sees.
+`BOTS=8` fills each room with bots up to 8 players while at least one person plays: the bots even out the teams (in deathmatch they are more players of the free for all), and each one leaves when a person joins. In local mode it is the `bots` rule of `localSocket()`, which the demo's Bots menu sets. `BOT_SKILL` (0 to 7, 4 when unset) sets how well they aim, react and dodge, as UT2004's bot skill does: the `botSkill` rule, which the demo's Bot level menu sets in local mode (Novice to Godlike). A bot takes the gun at its rack, runs the routes of Highline (jumps, dashes and wall-runs included) or the lanes of the Moon, takes the flag, chases the one who has its own and shoots the enemies it sees.
 
 ### The host picks the map
 
@@ -129,7 +129,7 @@ The canvas fills its container, at any size and ratio. Give the container a size
 
 ### `tinyFps(container, options)`
 
-Mounts the game and joins. Returns `{ on, players, setRole, destroy }`.
+Mounts the game and joins. Returns `{ on, players, frags, result, setRole, destroy }`.
 
 | Option   | Type         | Description                                                                                                                                                                                                      |
 | -------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -137,7 +137,7 @@ Mounts the game and joins. Returns `{ on, players, setRole, destroy }`.
 | `url`    | `string`     | WebSocket URL, room in the path. Ignored when `socket` is given.                                                                                                                                                 |
 | `socket` | `SocketLike` | Any WebSocket-like object, e.g. `localSocket('room')`.                                                                                                                                                           |
 | `map`    | `string`     | The map's key, built until the roster names the one the room plays (the roster's wins).                                                                                                                          |
-| `mode`   | `string`     | `'ctf'` (the default) or `'survival'`, until the roster names the room's (the roster's wins).                                                                                                                    |
+| `mode`   | `string`     | `'ctf'` (the default), `'survival'` or `'deathmatch'`, until the roster names the room's (the roster's wins).                                                                                                    |
 | `body`   | `number`     | The character's look: the man (0, the default) or the woman (1).                                                                                                                                                 |
 | `role`   | `ClassKey`   | `'marine'`, `'ninja'`, `'astronaut'`, `'xeno'` or `'hunter'`: the class sent in the join and preselected on the title and character screens. One the map or mode does not offer falls back to the map's default. |
 | `cast`   | `boolean`    | Opens on the character screen; the map loads once its Start is pressed.                                                                                                                                          |
@@ -156,14 +156,30 @@ Without WebGL2 the game stays connected and says so on screen.
 | `roster` | A player joined or left; read the list with `players()`. |
 | `quit`   | The player left from the pause menu (Esc, then Quit).    |
 | `start`  | The character screen's Start was pressed (`cast`).       |
+| `frag`   | A player put another down; `frags()` is up to date.      |
+| `end`    | A match is over; `result()` tells who won.               |
 
 ```ts
 game.on('roster', () => console.log(game.players().map(p => p.name)));
 ```
 
+The events carry no payload: read the state they announce with `players()`, `frags()` and `result()`.
+
+### `frags()` and `result()`
+
+`frags()` is a live `ReadonlyMap` of each player's frags by id this match, filled in deathmatch and empty in the other modes; follow it with the `frag` and `roster` events (a roster at each new match resets it). `result()` is how the last match ended, `undefined` before the first one does (read it on `end`): `{ score, players, top?, wave?, lost? }`. `score` is red's and blue's captures, `[0, 0]` outside capture the flag. `players` holds each player's `{ id, name, team, caps, returns, frags }`. In deathmatch `top` lists the ids at the top: one id is the winner, several a draw. `wave` and `lost` are survival's.
+
+```ts
+game.on('end', () => {
+  const { top = [], players } = game.result()!;
+  const names = players.filter(p => top.includes(p.id)).map(p => p.name);
+  console.log(top.length === 1 ? `${names[0]} wins` : 'Draw');
+});
+```
+
 ### `players()`
 
-Everyone in the room, you included: `{ id, name, team, color, bot?, body?, tone?, hair?, role? }[]`. `team` is 0 (red) or 1 (blue), and `color` is the team's CSS colour. `bot` is set for a bot, `body`, `tone` and `hair` for the look picked (absent: the man, or one picked by the id), and `role` for the class on the maps that offer the choice (absent: the map's default). In survival the humans are team 0 and the xenomorphs team 1.
+Everyone in the room, you included: `{ id, name, team, color, bot?, body?, tone?, hair?, role? }[]`. `team` is 0 (red) or 1 (blue), and `color` is the team's CSS colour. In deathmatch every player is a team of his own: `team` is 2 or more and unique to him while he is in the room, and `color` is his own colour. `bot` is set for a bot, `body`, `tone` and `hair` for the look picked (absent: the man, or one picked by the id), and `role` for the class on the maps that offer the choice (absent: the map's default). In survival the humans are team 0 and the xenomorphs team 1.
 
 ### `setRole(role)`
 
@@ -171,7 +187,7 @@ Changes the class at once, keeping the build, tone and hair. A class the map or 
 
 ### Catalogue
 
-For your own menus, exported from the client entry without the maps' geometry: `MAP_LIST` (`{ key, name, helmets }[]`, the keys the `map` option takes) and `MAP_KEYS`, `MODES` (`{ key: 'ctf' | 'survival', name }[]`), `CLASSES` (`{ key, name }[]`) and `classesFor(map, mode)`, the class keys a map offers in a mode, the default first. The moon (Tranquility) offers the astronaut instead of the marine and the ninja, and survival keeps the xenomorph to the bots.
+For your own menus, exported from the client entry without the maps' geometry: `MAP_LIST` (`{ key, name, helmets }[]`, the keys the `map` option takes) and `MAP_KEYS`, `MODES` (`{ key: 'ctf' | 'survival' | 'deathmatch', name }[]`), `CLASSES` (`{ key, name }[]`) and `classesFor(map, mode)`, the class keys a map offers in a mode, the default first. The moon (Tranquility) offers the astronaut instead of the marine and the ninja, and survival keeps the xenomorph to the bots (deathmatch offers every class, the xenomorph too).
 
 ```ts
 import { classesFor, tinyFps } from '@korial29/tiny-fps';
@@ -191,7 +207,7 @@ A same-browser socket for `tinyFps`. `rules` apply to the game the tab hosts, so
 
 ### `serve({ port | server, rules? })`: `@korial29/tiny-fps/server`
 
-Starts the WebSocket server, one room per URL path (the query is not part of the room's name: `/room?mode=survival` joins `/room`), and returns an async `stop()`. `rules` is a `Partial<Rules>` for every room, or a function `(room, url) => Partial<Rules>` called once when a room is created, with the room's name and the creator's `URL`, so one server can host a capture-the-flag room next to a survival one:
+Starts the WebSocket server, one room per URL path (the query is not part of the room's name: `/room?mode=survival` joins `/room`), and returns an async `stop()`. `rules` is a `Partial<Rules>` for every room, or a function `(room, url) => Partial<Rules>` called once when a room is created, with the room's name and the creator's `URL`, so one server can host a capture-the-flag room next to a survival one and a deathmatch:
 
 ```ts
 serve({
@@ -202,7 +218,7 @@ serve({
 
 ### `Room`: `@korial29/tiny-fps/room`
 
-The host without the WebSocket server, to run behind a transport you already have (Socket.io, a worker…). Each peer is a `Conn` (`{ send(data) }`): pass it to `connect()`, its frames to `receive()` (text as a string, binary as an `ArrayBuffer` of exactly its bytes) and call `disconnect()` when it leaves. `start()` runs the clock, `stop()` ends it. `MAPS` lists the maps, each with its `name`, and `RULES` holds the default rules.
+The host without the WebSocket server, to run behind a transport you already have (Socket.io, a worker…). Each peer is a `Conn` (`{ send(data) }`): pass it to `connect()`, its frames to `receive()` (text as a string, binary as an `ArrayBuffer` of exactly its bytes) and call `disconnect()` when it leaves. `start()` runs the clock, `stop()` ends it. In deathmatch `room.ctf.top()` gives the ids of the leaders, `room.ctf.winner()` the leader's own team number (-1 for a draw) and `room.ctf.tally()` the frags of each player. `MAPS` lists the maps, each with its `name`, and `RULES` holds the default rules.
 
 ```ts
 import { Room } from '@korial29/tiny-fps/room';
@@ -229,16 +245,18 @@ The subset of `WebSocket` the client uses: `binaryType`, `onopen`, `onclose`, `o
 
 ### Rules
 
-| Rule         | Default      | Description                                                                       |
-| ------------ | ------------ | --------------------------------------------------------------------------------- |
-| `maxPlayers` | `16`         | Players in a room; the next ones are told the room is full.                       |
-| `scoreLimit` | `3`          | Captures that end a match at once.                                                |
-| `timeLimit`  | `480`        | Seconds a match lasts. The team with more captures wins, a level score is a draw. |
-| `map`        | `'highline'` | The map's key: `highline`, `tranquility`, `landfall` or `seraphfall`.             |
-| `lockMap`    | `false`      | The room plays `map` for its whole life: the host's picks are ignored.            |
-| `mode`       | `'ctf'`      | `'ctf'` or `'survival'`.                                                          |
-| `bots`       | none         | Fills the room with bots up to this many players while a person is in it.         |
-| `botSkill`   | `4`          | The bots' skill, 0 (novice) to 7 (godlike).                                       |
+| Rule         | Default      | Description                                                                                                                                           |
+| ------------ | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maxPlayers` | `16`         | Players in a room; the next ones are told the room is full.                                                                                           |
+| `scoreLimit` | `3`          | Captures that end a match at once; in deathmatch one player's frags (default 20).                                                                     |
+| `timeLimit`  | `480`        | Seconds a match lasts. The team with more captures wins, a level score is a draw (deathmatch: the most frags, a tie at the top is a draw; 480 s too). |
+| `map`        | `'highline'` | The map's key: `highline`, `tranquility`, `landfall` or `seraphfall`.                                                                                 |
+| `lockMap`    | `false`      | The room plays `map` for its whole life: the host's picks are ignored.                                                                                |
+| `mode`       | `'ctf'`      | `'ctf'`, `'survival'` or `'deathmatch'`.                                                                                                              |
+| `bots`       | none         | Fills the room with bots up to this many players while a person is in it.                                                                             |
+| `botSkill`   | `4`          | The bots' skill, 0 (novice) to 7 (godlike).                                                                                                           |
+
+In deathmatch the rules read differently: `scoreLimit` counts one player's frags and `timeLimit` the seconds, and when you leave them unset the defaults are 20 frags and 480 s. A value you set wins, so `{ ...RULES, mode: 'deathmatch' }` carries `RULES.scoreLimit` (3) over and ends the match at 3 frags: pass only `{ mode: 'deathmatch' }` (or set `scoreLimit` yourself).
 
 ---
 
@@ -275,8 +293,9 @@ Keys are read by their position (`KeyboardEvent.code`), so on an AZERTY keyboard
 
 The game is the movement and a capture the flag on top of it, with a tackle, a gun and a katana to stop a carrier ([`docs/PLAN.md`](docs/PLAN.md), [`docs/WEAPON.md`](docs/WEAPON.md)).
 
-- **Game modes**: two, picked on the demo's title page, which goes in three steps (the mode, the map, the settings). **Capture the flag** is the default and what the rest of this section describes. In **survival** ([`src/shared/survival/`](src/shared/survival/index.ts)) the humans play together, in white, against waves of xenomorph bots, in red: there are no flags, and the humans win when they hold out for 300 seconds. Each wave brings one more xenomorph per human than the last, in lairs at least 30 m from every human where the map allows, and the bots' skill goes up a level a wave. A human who goes down is back after 8 seconds, so a group can be overrun, and may not play the xenomorph. A fallen xenomorph lies in a pool of acid until the next wave, which burns whoever stands in it, and one killed at close range splashes the humans around it.
-- **Teams**: red and blue. A joiner goes to the smaller team (red on a tie), up to 16 players in all. Each team starts on its own tower and wears its colour, name tags included.
+- **Game modes**: three, picked on the demo's title page, which goes in three steps (the mode, the map, the settings). **Capture the flag** is the default and what the rest of this section describes. In **survival** ([`src/shared/survival/`](src/shared/survival/index.ts)) the humans play together, in white, against waves of xenomorph bots, in red: there are no flags, and the humans win when they hold out for 300 seconds. Each wave brings one more xenomorph per human than the last, in lairs at least 30 m from every human where the map allows, and the bots' skill goes up a level a wave. A human who goes down is back after 8 seconds, so a group can be overrun, and may not play the xenomorph. A fallen xenomorph lies in a pool of acid until the next wave, which burns whoever stands in it, and one killed at close range splashes the humans around it.
+- **Deathmatch** ([`src/shared/deathmatch/`](src/shared/deathmatch/index.ts)): everyone for himself. Each player is a team of his own with his own colour on his body, his name tag, the kill feed and the ranking, and every other player is a foe. There are no flags and no bases. The HUD shows your frags and the leader's, with the top five and your own line in player colours. A match ends at 20 frags or after 8 minutes, when the most frags win and a tie at the top is a draw; the end screen names the winner in his colour and tables every player by frags. Every class can be picked, the xenomorph too. Colour shows best on the marine, whose jacket and armour wear it; the ninja shows it on his mask, pads and collar, the xenomorph on its crest, spine glow and tail sting, and the Hunter on his dash trail and name tag only.
+- **Teams**: red and blue in capture the flag. A joiner goes to the smaller team (red on a tie), up to 16 players in all. Each team starts on its own tower and wears its colour, name tags included.
 - **Capture the flag**: touch the enemy flag, at its base or where it was dropped, to take it, and carry it to your own base while your own flag is there: that is a capture, and the flag goes home. Touch your own dropped flag to send it home at once; left alone it goes home after 10 seconds. A carrier who falls off the roofs or leaves drops it where he last stood. A tackled carrier drops it too, and it lies there for 2 seconds: nobody can send it home, and the carrier's teammates can grab it. There is a ring of light on each base, a marker toward each flag (and toward your base while you carry), a banner for each event and a sound for a take, a drop, a return and a capture.
 - **A match** ends at 3 captures or after 8 minutes, then everyone sees the result and each player's captures and returns for 10 seconds, and a new match starts with everyone back at their spawn, on the map the host picked.
 - **The map**: Highline, 94 by 240 m under an open sky, the same for both teams (the blue half is the mirror of the red one). Each team holds a 26 m tower with its flag and eight spawns. Three routes lead to the other tower, and they meet at the plaza in the middle. The **Spine** (west, 26 m) is the fast one, about 25 s by sprint: an 11 m gap that takes a dash or a double jump, a 17 m viaduct along a wall that takes a wall-run and a dash, a beam over the plaza. **Midtown** (centre, 19 to 21 m) is roofs, short gaps and ledges to grab, about 36 s. The **Lowline** (east, 14.5 m) is stairs, short gaps and a sign to slide under, about 39 s, and needs no special move. A miss costs time: roofs under the gaps and ladders of ledges lead back up, and only a fall into the street puts you back at your tower.
@@ -313,6 +332,7 @@ The game is the movement and a capture the flag on top of it, with a tackle, a g
 - [x] Tranquility's crater of 600 by 720 m with relief, a base to walk into, rovers to drive and ships that fight in orbit over the moon
 - [x] Landfall, a beach with a crashed ship, dunes, granite headlands, a forest with a bunker, islets, buggies and a sea to swim and climb out of
 - [x] Survival, a second game mode: the humans together against waves of xenomorph bots, with acid pools
+- [x] Deathmatch, a third game mode: everyone for himself, a colour each, a live ranking, first to 20 frags
 - [x] The strike, a mission to arm a laser (the orbital station, the bunker) that the other team has 60 seconds to cancel
 - [x] Power-ups on every map: double damage and super armour
 - [x] Ragdolls: limp bodies thrown by the weapon that put them down, with cut limbs

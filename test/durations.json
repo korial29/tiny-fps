@@ -77,7 +77,7 @@
   "src/client/hair.test.ts": 12.2,
   "src/client/hairload.test.ts": 9.6,
   "src/client/helm.test.ts": 2.4,
-  "src/client/helmet.test.ts": 1.5,
+  "src/client/helmet/helmet.test.ts": 1.5,
   "src/client/hud/create.gun.test.ts": 0.5,
   "src/client/hud/create.match.test.ts": 0.6,
   "src/client/hud/create.rover.test.ts": 0.3,

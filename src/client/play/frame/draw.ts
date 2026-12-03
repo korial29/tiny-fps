@@ -1,0 +1,145 @@
+import { buildOf } from '../../../shared/kit';
+import { PHASE } from '../../../shared/station';
+import { gather } from '../../lights';
+import { lamps } from '../../lamps';
+import { STEPS } from '../../loading';
+import { hullHud, titleOf } from '../hudwire';
+import { matchHud } from '../mission';
+import type { Frame, Match } from '../state';
+
+/**
+ * The loading steps, then the scene on the canvas with what is drawn over it (the aim, the Hunter's
+ * marks, the bot view's names). True when a loading step ends the frame here.
+ */
+export const draw = (s: Match, fr: Frame, now: number): boolean => {
+  const {
+    rd,
+    progress,
+    preview,
+    world,
+    predictor,
+    hud,
+    ctl,
+    canvas,
+    vision,
+    hunt,
+    botcam,
+    team,
+    parts: { tracer, body, doors, melee, button, wrecks },
+  } = s;
+  const { me, pov, view, pitch, spy, visible, lens, ctf, third, shown, k, dt, st } = fr;
+  const { width, height, car, rovers, others, driving } = fr;
+  // A message for the title screen (no WebGL, a closed connection, a full room) ends the loading.
+  if (s.msg && s.step < STEPS.length) {
+    progress((s.step = STEPS.length));
+  }
+  // Loading: the portraits in a frame, the world in the next, each frame a step of the bar. The
+  // first ones build the armour, seconds of it; the bar goes on on the compositor meanwhile.
+  if (me && rd && s.step == 1 && s.colors.has(s.you.id)) {
+    progress((s.step = 2));
+    return true;
+  }
+  if (me && rd) {
+    // A new look's first picture and the haircut samples render one at a time between frames;
+    // the selectors stay responsive while they warm up. Then the picture moves on in the frame.
+    preview.frame(now, rd, me);
+    // The character screen open in the match: its picture by this renderer, before the view too.
+    s.recast?.paint(now, (into, c, shot) =>
+      rd!.portrait(into, me, buildOf(c, world.def), s.colors.get(s.you.id) ?? '', c, shot),
+    );
+    if (s.step == 2) {
+      progress((s.step = 3));
+      return true;
+    }
+    const painted = rd.frame(
+      pov,
+      view,
+      pitch,
+      spy ? visible.filter(p => p !== spy) : visible,
+      s.colors,
+      lens,
+      [
+        ...gather({ eye: pov, yaw: view, pitch, others: visible, t: now / 1000, ctf }),
+        ...(world.def.station
+          ? lamps(world.def.station, pov, st?.phase === PHASE.ARMED, now / 1000)
+          : []),
+        ...tracer.lights(),
+      ],
+      third || vision.scoped ? undefined : body,
+      ctf,
+      tracer,
+      shown,
+      // Not while the camera is still in the head: it would see the inside of it.
+      k > 0.2 || spy ? me : undefined,
+      v => {
+        doors.draw(v, pov, dt);
+        melee.draw(v, visible);
+        button?.draw(v, pov, st?.phase ?? PHASE.READY, now / 1000, dt, st?.left);
+        wrecks.draw(v);
+      },
+      { width, height, now: melee.clock(now), fury: !!me?.fury },
+    );
+    if (painted) {
+      s.displayed = predictor.viewTick(now);
+    }
+    if (s.step < STEPS.length) {
+      progress((s.step = STEPS.length));
+    }
+    hud.aim(
+      s.targeting?.frame(
+        car?.ship && (car.wreck || me.down || spy || s.match?.over) ? undefined : car,
+        ctl,
+        pov,
+        canvas.width / canvas.height,
+        rd.project,
+        rovers,
+        others,
+        s.you.team,
+        team,
+      ),
+    );
+    hunt.frame(now, me, rd, others, pov, view, pitch, third, driving, s.you.team);
+    botcam.draw(rd.project, id => s.names.get(id) ?? '?');
+  }
+  return false;
+};
+
+/** The HUD over the scene (the hull, the match, the name tags), the menus and their theme. */
+export const overlay = (s: Match, fr: Frame) => {
+  const { hud, world, rd, ctl, audio, overture, drawTags, bases } = s;
+  const { me, seat, rovers, pov, car, eye, view, who, others, unnamed } = fr;
+  hullHud(hud, world, me, seat, rovers, pov, rd);
+  matchHud(
+    hud,
+    world,
+    s.match,
+    me,
+    rd,
+    s.you,
+    !!car?.ship,
+    eye,
+    view,
+    bases,
+    who,
+    s.names,
+    s.ended,
+  );
+  drawTags(me, others, pov, rd, world, unnamed);
+
+  s.played ||= ctl.locked();
+  // In the game for real: the pointer is the game's and the loading screen is done.
+  if (s.played && s.step >= STEPS.length && overture?.live) {
+    overture.stop();
+    audio.hold(false);
+  }
+  s.started ||= s.played;
+  // The menus' theme while the menu shows, the map's music in the game.
+  audio.menu(!ctl.locked());
+  hud.paused(s.started, !s.played);
+  hud.title(
+    titleOf(s.msg, s.open, s.ready, ctl.locked(), s.started),
+    world.def.name ?? '',
+    world.def.tag,
+    world.def.lore,
+  );
+};

@@ -1,0 +1,95 @@
+import { EXEC } from '../../../shared/constants';
+import { eyeHeight } from '../../../shared/physics';
+import { sees } from '../../killcam';
+import { SCOPE_FOV } from '../constants';
+import type { Frame, Match } from '../state';
+
+/** Where the view is drawn from: the head, the chase view, the kill camera or a bot's eyes, and its lens. */
+export const camera = (s: Match, fr: Frame, now: number) => {
+  const {
+    ctl,
+    rd,
+    hud,
+    vision,
+    botcam,
+    hunt,
+    parts: { fx, chase, killcam, crawl, body },
+  } = s;
+  const { eye, rovers, driving, dt, me, others } = fr;
+  // The camera moves for the eye only: the inputs keep sending the real height and angles. A
+  // cut's twist turns the drawn view a little with the body.
+  const cam: [number, number, number] = [eye[0], eye[1] + fx.dy, eye[2]];
+  // At the wheel the camera leaves the head for the chase view, and comes back on the way out:
+  // what shakes the head (the bob, the dips, the rolls) fades with the share of it.
+  const shot = chase.frame(
+    rovers[s.wheel],
+    driving,
+    cam,
+    ctl.pitch + fx.pitch,
+    ctl.yaw,
+    ctl.pitch,
+    dt,
+  );
+  // A glory kill of the own player's is watched from outside (killcam.ts): the xenomorph's lock
+  // on its prey, then the kill a moment longer, the katana's too (the user, 2026-11-16).
+  const victim =
+    me && !driving
+      ? others.find(p =>
+          (ctl.beast && me.lock && !me.wield) || (me.lock && me.exec === EXEC.KILLER)
+            ? p.id == me.foe
+            : p.id == s.kill.who && now < s.kill.until,
+        )
+      : undefined;
+  const watch = killcam.frame(
+    me && victim
+      ? [
+          [me.x, me.y, me.z],
+          [victim.x, victim.y, victim.z],
+        ]
+      : undefined,
+    ctl.yaw,
+    cam,
+    dt,
+  );
+  const k = Math.max(shot.k, watch.k);
+  hud.outside(watch.k > 0);
+  rd?.vision(sees(ctl.beast, watch.k));
+  const hunterMode = vision.frame(rd, others, s.you.team);
+  // Watching a bot (B), the view is its eyes', and the own player is drawn as one of the others.
+  const spy = botcam.id === undefined ? undefined : others.find(p => p.id == botcam.id);
+  const third = k > 0 || !!spy;
+  vision.scoping(hunterMode, me, third, driving, dt, hunt.tracking);
+  const pov: [number, number, number] = spy
+    ? [spy.x, spy.y + eyeHeight(spy), spy.z]
+    : watch.k
+      ? watch.at
+      : shot.at;
+  // On a wall the xenomorph's view turns over onto it, its floor (crawl.ts).
+  crawl.update(me, dt);
+  const [turned, tilted, roll] = crawl.view(
+    ctl.yaw + body.spun() * (1 - k),
+    shot.pitch,
+    fx.roll * (1 - k),
+  );
+  // The shortest way round from the eye's look to the kill camera's.
+  const swing = Math.atan2(Math.sin(watch.yaw - turned), Math.cos(watch.yaw - turned));
+  const view = spy ? spy.yaw : turned + swing * watch.k;
+  const pitch = spy ? spy.pitch : tilted + (watch.pitch - tilted) * watch.k;
+  const lens = spy
+    ? fx
+    : third
+      ? { ...fx, roll, fov: fx.fov * (1 - k) + shot.fov }
+      : {
+          ...fx,
+          roll,
+          fov: fx.fov + (SCOPE_FOV - fx.fov) * vision.scope * vision.scope * (3 - 2 * vision.scope),
+        };
+  fr.cam = cam;
+  fr.k = k;
+  fr.spy = spy;
+  fr.third = third;
+  fr.pov = pov;
+  fr.view = view;
+  fr.pitch = pitch;
+  fr.lens = lens;
+};

@@ -123,6 +123,9 @@ Still to do, found by the same audit:
   map's load.
 - **The own body is 70 % of a frame's JavaScript**: 4.1 ms (2.6 at #253), the marine's armour on
   it 73 000 vertices since #257. #277 works out each shared corner once: 2.3 ms.
+  Since 2026-12-03 its plates off the screen are neither worked out nor sent (`cull()` in
+  `armor/wear.ts`): some 1.8 to 0.5 ms on Landfall. This holds only because the own body is drawn in
+  the view alone and casts no shadow.
 
 ### Tranquility in 2 v 2
 

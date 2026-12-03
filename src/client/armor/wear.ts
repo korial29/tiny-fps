@@ -1,8 +1,8 @@
 import { GLOSS, STRIDE, WEAVE } from '../mesh';
 import type { Skin } from '../skin';
 import { room } from '../verts';
-import type { Out } from '../verts';
-import { CORNER, TRI, TURN } from './types';
+import type { Floats, Out } from '../verts';
+import { CORNER, PACK, TRI, TURN } from './types';
 import type { Recipe, Shared } from './types';
 import { REGIONS } from './regions';
 import { SCRATCHED } from './clip';
@@ -62,13 +62,6 @@ export const prepare = (s: Skin, fine: boolean): Recipe => {
   return recipes[+fine].get(s)!;
 };
 
-/**
- * Appends the armour cut out of the skin `s` drawn into `out` from the float `from` on (skin()
- * writes three vertices per triangle of s.t, in order). Not `fine` (a runner not close by), curved
- * outlines follow the skin's own triangles, unrefined, and there are no scratches. `plate` is the
- * plates' colour (their walls a shade darker): white when absent, the astronaut's, who has his own
- * details in his team's colour `accent` too. The `ninja` wears his own armour.
- */
 /** The recipe on the skin `s` (`fine` or not) and the triangles of it a wearer has (armor()'s rules): its first numbers' indices. */
 export const wornOf = (
   s: Skin,
@@ -82,10 +75,11 @@ export const wornOf = (
   return [r, ((r.k ??= [])[wearer] ??= wearing(r.t, ninja, astro, bare))];
 };
 
-/** The distinct corners of the triangles `list` of a recipe (Shared). */
+/** The triangles `list` of a recipe and their distinct corners, as armor() reads them (Shared), not painted yet. */
 const shared = (c: number[], t: number[], list: Int32Array): Shared => {
   const seen = new Map<string, number>();
-  const u: number[] = [];
+  const o: number[] = [];
+  const g: number[] = [];
   const x = new Int32Array(list.length * 3);
   for (let n = 0; n < list.length; n++) {
     const i = list[n];
@@ -94,29 +88,139 @@ const shared = (c: number[], t: number[], list: Int32Array): Shared => {
       const key = `${turn} ${c.slice(ci, ci + CORNER)}`;
       let k = seen.get(key);
       if (k === undefined) {
-        seen.set(key, (k = u.length / 2));
-        u.push(ci, turn);
+        seen.set(key, (k = o.length));
+        o.push(c[ci] * 3 * STRIDE);
+        const b = c.slice(ci + 1, ci + 4);
+        // A weight is the other way for a corner whose normal is turned (cooking()): the place is not.
+        const m = b.map((v, e) => (turn & (TURN << e) ? -v : v));
+        const slope = c.slice(ci + 5, ci + 8);
+        const r = c.slice(ci + 8, ci + 11);
+        const l = Math.sqrt(r[0] ** 2 + r[1] ** 2 + r[2] ** 2) || 1;
+        // A turned normal is level too (the world's level: a runner mostly stands).
+        g.push(...b, ...m, ...m.map(v => (v > 0 ? v : 0)), c[ci + 4], ...slope);
+        g.push(...(slope.some(v => v) ? r.map(v => v / l) : [0, 0, 0]));
       }
       x[n * 3 + j] = k;
     }
   }
-  const rest = new Float64Array((u.length / 2) * 3);
-  for (let k = 0; k < u.length; k += 2) {
-    const ci = u[k];
-    if (c[ci + 5] || c[ci + 6] || c[ci + 7]) {
-      const l = Math.sqrt(c[ci + 8] ** 2 + c[ci + 9] ** 2 + c[ci + 10] ** 2) || 1;
-      const o = (k / 2) * 3;
-      rest[o] = c[ci + 8] / l;
-      rest[o + 1] = c[ci + 9] / l;
-      rest[o + 2] = c[ci + 10] / l;
-    }
+  return {
+    o: Int32Array.from(o),
+    g: Float64Array.from(g),
+    x,
+    wall: Uint8Array.from(list, i => t[i + 4] & 1),
+    tint: new Float64Array(list.length * 4),
+    by: [],
+  };
+};
+
+/** The colours of the triangles `list` into `S.tint`: nothing to do while the wearer keeps his. */
+const paint = (
+  S: Shared,
+  t: number[],
+  list: Int32Array,
+  plate: number[] | undefined,
+  accent: number[],
+) => {
+  const { by, tint } = S;
+  let same = by.length > 0;
+  for (let j = 0; j < 3; j++) {
+    same &&= by[j] === (plate ? plate[j] : -1) && by[j + 3] === accent[j];
   }
-  return { u: Int32Array.from(u), x, rest };
+  if (same) {
+    return;
+  }
+  for (let j = 0; j < 3; j++) {
+    by[j] = plate ? plate[j] : -1;
+    by[j + 3] = accent[j];
+  }
+  for (let n = 0; n < list.length; n++) {
+    const i = list[n];
+    const kind = t[i + 4];
+    // The plates and their walls in `plate` when given; the scratches in their own.
+    let rgb = [t[i], t[i + 1], t[i + 2]];
+    // The marine's details keep their own colours.
+    if (!(kind & OWN)) {
+      if (rgb[0] < 0) {
+        rgb = accent;
+      } else if (plate && t[i + 3] == GLOSS) {
+        rgb = plate;
+      } else if (plate && kind & 1) {
+        rgb = plate.map(v => v * 0.75);
+      } else if (plate && t[i + 5] < 0) {
+        // On coloured plates the scratches are white (the user, 2026-11-10); on white ones, grey.
+        rgb = SCRATCHED[+(rgb[0] > 0.55)];
+      }
+    }
+    tint[n * 4] = rgb[0];
+    tint[n * 4 + 1] = rgb[1];
+    // The sash's weave is the shader's on a rest place: the CPU's vertices have none, so plain.
+    tint[n * 4 + 2] = t[i + 3] == WEAVE ? -1 : t[i + 3];
+    tint[n * 4 + 3] = rgb[2];
+  }
 };
 
 /** Each distinct corner's place and normal, six numbers, from frame to frame. */
-export let Q = new Float64Array(0);
+let Q = new Float64Array(0);
+/** Each distinct corner's sides of the view it is past (bits), then whether a triangle on the screen has it. */
+let past = new Uint8Array(0);
+let need = new Uint8Array(0);
 
+/** How far past a side of the view a corner counts as out of it, in clip space: well over a float's rounding. */
+const OUT = 1e-3;
+
+/**
+ * Marks in `need` the corners of `S`'s triangles that may be on the screen, seen through `m` (the
+ * view and projection). A triangle is off it when its three corners are past the same side. Each
+ * corner is taken where it is on the skin, before it is set off it: the sides are pushed out by
+ * how far it goes, so a triangle in view is never left out.
+ */
+const cull = (S: Shared, a: Floats, from: number, m: ArrayLike<number>) => {
+  const { o: first, g, x } = S;
+  if (past.length < first.length) {
+    past = new Uint8Array(first.length);
+    need = new Uint8Array(first.length);
+  }
+  // The most a side's distance (clip space) changes for a metre.
+  const reach =
+    Math.max(
+      Math.hypot(m[0], m[4], m[8]),
+      Math.hypot(m[1], m[5], m[9]),
+      Math.hypot(m[2], m[6], m[10]),
+    ) + Math.hypot(m[3], m[7], m[11]);
+  for (let k = 0, e = 0; k < first.length; k++, e += PACK) {
+    const o = from + first[k];
+    const o1 = o + STRIDE;
+    const o2 = o1 + STRIDE;
+    const b0 = g[e];
+    const b1 = g[e + 1];
+    const b2 = g[e + 2];
+    const px = a[o] * b0 + a[o1] * b1 + a[o2] * b2;
+    const py = a[o + 1] * b0 + a[o1 + 1] * b1 + a[o2 + 1] * b2;
+    const pz = a[o + 2] * b0 + a[o1 + 2] * b1 + a[o2 + 2] * b2;
+    const cx = m[0] * px + m[4] * py + m[8] * pz + m[12];
+    const cy = m[1] * px + m[5] * py + m[9] * pz + m[13];
+    const cz = m[2] * px + m[6] * py + m[10] * pz + m[14];
+    const w = m[3] * px + m[7] * py + m[11] * pz + m[15] + OUT + Math.abs(g[e + 9]) * reach;
+    past[k] =
+      +(cx > w) | (+(-cx > w) << 1) | (+(cy > w) << 2) | (+(-cy > w) << 3) | (+(-cz > w) << 4);
+    need[k] = 0;
+  }
+  for (let i = 0; i < x.length; i += 3) {
+    if (!(past[x[i]] & past[x[i + 1]] & past[x[i + 2]])) {
+      need[x[i]] = need[x[i + 1]] = need[x[i + 2]] = 1;
+    }
+  }
+};
+
+/**
+ * Appends the armour cut out of the skin `s` drawn into `out` from the float `from` on (skin()
+ * writes three vertices per triangle of s.t, in order). Not `fine` (a runner not close by), curved
+ * outlines follow the skin's own triangles, unrefined, and there are no scratches. `plate` is the
+ * plates' colour (their walls a shade darker): white when absent, the astronaut's, who has his own
+ * details in his team's colour `accent` too. The `ninja` wears his own armour. With `view`, the
+ * frame's view and projection, the triangles wholly off one side of the screen are left out: only for
+ * what is drawn in that view alone, as the own body is (it casts no shadow).
+ */
 export const armor = (
   out: Out,
   from: number,
@@ -126,60 +230,55 @@ export const armor = (
   ninja = false,
   accent = [0.8, 0.8, 0.82],
   bare = false,
+  view?: ArrayLike<number>,
 ) => {
   const astro = !plate && !ninja;
   const [r, list] = wornOf(s, fine, ninja, astro, bare);
-  const { c, t } = r;
-  const { u, x, rest } = ((r.s ??= [])[+ninja | (+astro << 1) | (+bare << 2)] ??= shared(
-    c,
-    t,
-    list,
-  ));
-  if (Q.length < u.length * 3) {
-    Q = new Float64Array(u.length * 3);
+  const S = ((r.s ??= [])[+ninja | (+astro << 1) | (+bare << 2)] ??= shared(r.c, r.t, list));
+  paint(S, r.t, list, plate, accent);
+  const { o: first, g, x, wall, tint } = S;
+  if (Q.length < first.length * 6) {
+    Q = new Float64Array(first.length * 6);
   }
-  const P = new Float64Array(9);
-  const N = new Float64Array(9);
+  const at = Q;
   let w = out.length;
   const a = room(out, list.length * 3 * STRIDE);
+  if (view) {
+    cull(S, a, from, view);
+  }
   // Each corner once, though most are the corner of two or three triangles.
-  for (let k = 0, q = 0; k < u.length; k += 2, q += 6) {
-    const ci = u[k];
-    // A weight is the other way for a corner whose normal is turned (cooking()): the place is not.
-    const kind = u[k + 1];
-    const o = from + c[ci] * 3 * STRIDE;
-    const b0 = c[ci + 1];
-    const b1 = c[ci + 2];
-    const b2 = c[ci + 3];
-    const m0 = kind & TURN ? -b0 : b0;
-    const m1 = kind & (TURN << 1) ? -b1 : b1;
-    const m2 = kind & (TURN << 2) ? -b2 : b2;
+  for (let k = 0, q = 0, e = 0; k < first.length; k++, q += 6, e += PACK) {
+    if (view && !need[k]) {
+      continue;
+    }
+    const o = from + first[k];
     const o1 = o + STRIDE;
     const o2 = o1 + STRIDE;
-    const x0 = a[o] * b0 + a[o1] * b1 + a[o2] * b2;
-    const y = a[o + 1] * b0 + a[o1 + 1] * b1 + a[o2 + 1] * b2;
-    const z = a[o + 2] * b0 + a[o1 + 2] * b1 + a[o2 + 2] * b2;
+    const b0 = g[e];
+    const b1 = g[e + 1];
+    const b2 = g[e + 2];
+    const m0 = g[e + 3];
+    const m1 = g[e + 4];
+    const m2 = g[e + 5];
     let nx = a[o + 3] * m0 + a[o1 + 3] * m1 + a[o2 + 3] * m2;
-    // A turned normal is level too (the world's level: a runner mostly stands).
-    let ny =
-      a[o + 4] * (m0 > 0 ? m0 : 0) + a[o1 + 4] * (m1 > 0 ? m1 : 0) + a[o2 + 4] * (m2 > 0 ? m2 : 0);
+    let ny = a[o + 4] * g[e + 6] + a[o1 + 4] * g[e + 7] + a[o2 + 4] * g[e + 8];
     let nz = a[o + 5] * m0 + a[o1 + 5] * m1 + a[o2 + 5] * m2;
     const nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
     nx /= nl;
     ny /= nl;
     nz /= nl;
-    const d = c[ci + 4];
-    Q[q] = x0 + nx * d;
-    Q[q + 1] = y + ny * d;
-    Q[q + 2] = z + nz * d;
-    let gx = c[ci + 5];
-    let gy = c[ci + 6];
-    let gz = c[ci + 7];
+    const d = g[e + 9];
+    at[q] = a[o] * b0 + a[o1] * b1 + a[o2] * b2 + nx * d;
+    at[q + 1] = a[o + 1] * b0 + a[o1 + 1] * b1 + a[o2 + 1] * b2 + ny * d;
+    at[q + 2] = a[o + 2] * b0 + a[o1 + 2] * b1 + a[o2 + 2] * b2 + nz * d;
+    let gx = g[e + 10];
+    let gy = g[e + 11];
+    let gz = g[e + 12];
     if (gx || gy || gz) {
       // The swell's slope, turned as the normal turned from rest to drawn (Rodrigues), tilts it.
-      const rx = rest[(k / 2) * 3];
-      const ry = rest[(k / 2) * 3 + 1];
-      const rz = rest[(k / 2) * 3 + 2];
+      const rx = g[e + 13];
+      const ry = g[e + 14];
+      const rz = g[e + 15];
       const kx = ry * nz - rz * ny;
       const ky = rz * nx - rx * nz;
       const kz = rx * ny - ry * nx;
@@ -205,81 +304,55 @@ export const armor = (
       ny /= ml;
       nz /= ml;
     }
-    Q[q + 3] = nx;
-    Q[q + 4] = ny;
-    Q[q + 5] = nz;
+    at[q + 3] = nx;
+    at[q + 4] = ny;
+    at[q + 5] = nz;
   }
-  for (let n = 0; n < list.length; n++) {
-    const i = list[n];
-    const kind = t[i + 4];
-    for (let j = 0; j < 9; j += 3) {
-      const q = x[n * 3 + j / 3] * 6;
-      P[j] = Q[q];
-      P[j + 1] = Q[q + 1];
-      P[j + 2] = Q[q + 2];
-      N[j] = Q[q + 3];
-      N[j + 1] = Q[q + 4];
-      N[j + 2] = Q[q + 5];
+  // Written by index rather than pushed: the close armour is some 73 000 vertices.
+  for (let n = 0, i = 0, c = 0; n < wall.length; n++, i += 3, c += 4) {
+    if (view && past[x[i]] & past[x[i + 1]] & past[x[i + 2]]) {
+      continue;
     }
-    if (kind & 1) {
+    const p0 = x[i] * 6;
+    const p1 = x[i + 1] * 6;
+    const p2 = x[i + 2] * 6;
+    let fx = 0;
+    let fy = 0;
+    let fz = 0;
+    const flat = wall[n];
+    if (flat) {
       // A wall: its own flat normal, as wound.
-      const ax = P[3] - P[0];
-      const ay = P[4] - P[1];
-      const az = P[5] - P[2];
-      const bx = P[6] - P[0];
-      const by = P[7] - P[1];
-      const bz = P[8] - P[2];
-      const fx = ay * bz - az * by;
-      const fy = az * bx - ax * bz;
-      const fz = ax * by - ay * bx;
+      const ax = at[p1] - at[p0];
+      const ay = at[p1 + 1] - at[p0 + 1];
+      const az = at[p1 + 2] - at[p0 + 2];
+      const bx = at[p2] - at[p0];
+      const by = at[p2 + 1] - at[p0 + 1];
+      const bz = at[p2 + 2] - at[p0 + 2];
+      fx = ay * bz - az * by;
+      fy = az * bx - ax * bz;
+      fz = ax * by - ay * bx;
       const fl = Math.sqrt(fx * fx + fy * fy + fz * fz);
       if (fl < 1e-12) {
         continue;
       }
-      for (let j = 0; j < 9; j += 3) {
-        N[j] = fx / fl;
-        N[j + 1] = fy / fl;
-        N[j + 2] = fz / fl;
-      }
+      fx /= fl;
+      fy /= fl;
+      fz /= fl;
     }
-    // The plates and their walls in `plate` when given; the scratches in their own.
-    let cr = t[i];
-    let cg = t[i + 1];
-    let cb = t[i + 2];
-    // Plain numbers, no array a triangle (as below).
-    // The marine's details keep their own colours.
-    const tone =
-      kind & OWN
-        ? undefined
-        : cr < 0
-          ? accent
-          : plate && t[i + 3] == GLOSS
-            ? plate
-            : plate && !(kind & 1) && t[i + 5] < 0
-              ? // On coloured plates the scratches are white (the user, 2026-11-10); on white ones, grey.
-                SCRATCHED[+(cr > 0.55)]
-              : undefined;
-    if (tone) {
-      cr = tone[0];
-      cg = tone[1];
-      cb = tone[2];
-    } else if (plate && kind & 1 && !(kind & OWN)) {
-      cr = plate[0] * 0.75;
-      cg = plate[1] * 0.75;
-      cb = plate[2] * 0.75;
-    }
-    // Written by index rather than pushed: the close armour is some 20 000 vertices.
-    for (let j = 0; j < 9; j += 3, w += STRIDE) {
-      a[w] = P[j];
-      a[w + 1] = P[j + 1];
-      a[w + 2] = P[j + 2];
-      a[w + 3] = N[j];
-      a[w + 4] = N[j + 1];
-      a[w + 5] = N[j + 2];
+    const cr = tint[c];
+    const cg = tint[c + 1];
+    const layer = tint[c + 2];
+    const cb = tint[c + 3];
+    for (let j = 0, q = p0; j < 3; j++, q = j == 1 ? p1 : p2, w += STRIDE) {
+      a[w] = at[q];
+      a[w + 1] = at[q + 1];
+      a[w + 2] = at[q + 2];
+      a[w + 3] = flat ? fx : at[q + 3];
+      a[w + 4] = flat ? fy : at[q + 4];
+      a[w + 5] = flat ? fz : at[q + 5];
       a[w + 6] = cr;
       a[w + 7] = cg;
-      // The sash's weave is the shader's on a rest place: the CPU's vertices have none, so plain.
-      a[w + 8] = t[i + 3] == WEAVE ? -1 : t[i + 3];
+      a[w + 8] = layer;
       a[w + 9] = cb;
     }
   }

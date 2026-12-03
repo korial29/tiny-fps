@@ -37,6 +37,7 @@ export interface Body {
    * Appends the body's vertices (see STRIDE) in the jacket `color`; nothing when pose() has none.
    * Its rigid pieces go to `pieces` when given (the Hunter's armour and harpoon): kept on the GPU,
    * they carry their rest place, which their textures need, where the frame's vertices have none.
+   * With `view`, the frame's view and projection, its armour off the screen is left out.
    */
   draw(
     out: Out,
@@ -46,6 +47,7 @@ export interface Body {
     roll?: number,
     color?: number[],
     pieces?: Pieces,
+    view?: ArrayLike<number>,
   ): void;
   /** The own player's character (BUILD in rig.ts, PlayerInfo.body): the woman's arms are slimmer and her hands smaller, on the same grips; `tone` the skin he picked (the default's when absent). */
   wear(build: number, tone?: number[], ninja?: boolean, xeno?: boolean, hunter?: boolean): void;

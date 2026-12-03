@@ -38,6 +38,14 @@ PAT or bypass rule is needed — `GITHUB_TOKEN` can push a tag. `package.json` o
 
 A manual `workflow_dispatch` (with a `patch`/`minor`/`major` input) is available as a fallback.
 
+### `dependabot-automerge.yml` — dependency bumps
+Approves Dependabot's minor and patch bumps and enables auto-merge, so they merge once the
+required checks pass. Majors wait for a manual merge. Dependabot groups the npm bumps in one PR
+and rebases it itself when it conflicts with `master`.
+
+A merge made by `GITHUB_TOKEN` starts no other workflow: these bumps ship with the next
+release and the next demo deploy.
+
 ### `deploy-pages.yml` — demo
 On every push to `master`: builds the demo (`npm run build:demo`) and force-pushes
 `dist-demo/` as an orphan commit on `gh-pages`, served at https://korial29.github.io/tiny-fps/.
@@ -51,7 +59,7 @@ Run the helper (requires `gh` with admin rights):
 ./.github/setup-repo.sh
 ```
 
-It creates the labels and protects `master`.
+It creates the labels, protects `master` and allows auto-merge.
 
 Then **Settings → Pages →** source *Deploy from a branch*, branch `gh-pages`, folder `/`.
 

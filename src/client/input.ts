@@ -273,9 +273,8 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
       const keys =
         moved |
         (nade ? KEY.SPECIAL : 0) |
-        (special && !c.pilot && c.weapon != WEAPON.RIFLE && c.weapon != WEAPON.FLAK
-          ? KEY.FIRE | KEY.SPECIAL
-          : 0);
+        // The katana's alone (the user, 2026-12-03): with any other weapon a double click is two clicks.
+        (special && !c.pilot && c.weapon == WEAPON.BLADE ? KEY.FIRE | KEY.SPECIAL : 0);
       return withWeapon(keys, c.weapon);
     },
     take() {

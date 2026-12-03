@@ -28,14 +28,14 @@ export const ninjaKind = (power: number | undefined): boolean =>
 /**
  * The shuriken: SHURIKEN_MAX carried, SHURIKEN_HAND in the hand at a time (a reload takes the next
  * from the pouch), one thrown each SHURIKEN_COOL ticks while FIRE is held; G throws SHURIKEN_FAN of
- * them half as far apart (the pistol's burst). Each takes SHURIKEN_HP.
+ * them in a line (FAN_SPREAD). Each takes SHURIKEN_HP.
  */
 export const SHURIKEN_MAX = 30;
 export const SHURIKEN_HAND = 10;
 export const SHURIKEN_COOL = 6;
 export const SHURIKEN_FAN = 3;
 export const SHURIKEN_RELOAD = 40;
-export const SHURIKEN_HP = 1;
+export const SHURIKEN_HP = 2;
 
 /**
  * The yumi: ARROWS carried, one nocked. FIRE held draws it (the gun's `charge`, slowing him to his
@@ -49,19 +49,25 @@ export const ARROW_SPEED: readonly number[] = [70, 110, 160];
 export const ARROW_RANGE = 120;
 
 /**
- * The bo-shuriken, poisoned steel spikes: SPIKES carried, a volley of SPIKE_VOLLEY in the hand
- * (`cap`), all thrown on a click, one each SPIKE_GAP ticks (the pistol's `burst`), fanned
- * SPIKE_SPREAD rad apart; the next volley in hand SPIKE_RELOAD ticks later. Each takes SPIKE_HP and
+ * The bo-shuriken, poisoned steel spikes: SPIKES carried, SPIKE_VOLLEY in the hand (`cap`), one
+ * thrown on a click, all those in hand on G (the user, 2026-12-03: a click threw them all before),
+ * in a line (FAN_SPREAD); the next in hand SPIKE_RELOAD ticks later. Each takes SPIKE_HP and
  * poisons: the foe it reaches is dazed VENOM_TICKS (`daze`, past a blow's DAZE_TICKS: held at
  * DAZE_SPEED until the last DAZE_TICKS), his view dimmed meanwhile.
  */
 export const SPIKES = 18;
 export const SPIKE_VOLLEY = 3;
-export const SPIKE_GAP = 3;
-export const SPIKE_SPREAD = 0.035;
 export const SPIKE_RELOAD = 36;
-export const SPIKE_HP = 1;
+export const SPIKE_HP = 2;
 export const VENOM_TICKS = 150;
+
+/**
+ * G's volley of shuriken or bo-shuriken (the user, 2026-12-03: in a line, to cover more ground and
+ * reach several foes): FAN_GAP ticks apart, so they fly abreast, the first down the look and one
+ * each side of it, FAN_SPREAD rad off: a metre at 10 m. All three reach one man within 4 m or so.
+ */
+export const FAN_GAP = 1;
+export const FAN_SPREAD = 0.1;
 
 /**
  * The kunai: KUNAIS carried, KUNAI_HAND in the hand, one thrown each KUNAI_COOL ticks (`cool` has 4
@@ -72,7 +78,7 @@ export const KUNAIS = 8;
 export const KUNAI_HAND = 4;
 export const KUNAI_COOL = 15;
 export const KUNAI_RELOAD = 54;
-export const KUNAI_HP = 3;
+export const KUNAI_HP = 4;
 export const SMOKES = 2;
 export const SMOKE_R = 5;
 export const SMOKE_TICKS = 8 * 60;
@@ -87,7 +93,7 @@ export const SMOKE_TICKS = 8 * 60;
  *   the next winds up as the last leaves;
  * - the shuriken, a flick of the wrist: SHURIKEN_WIND for the first of a stream; held, each next
  *   one winds up as the last leaves, in SHURIKEN_STREAM (SHURIKEN_COOL), and keeps its cadence;
- * - the bo-shuriken, a short snap: SPIKE_WIND, then the volley SPIKE_GAP apart;
+ * - the bo-shuriken, a short snap: SPIKE_WIND, one or the volley;
  * - the smoke bomb, an underhand toss: SMOKE_WIND.
  * Held, the kunai and the shuriken still release one each KUNAI_COOL (SHURIKEN_COOL) ticks.
  */
@@ -107,7 +113,10 @@ export const FLIGHT: Readonly<Record<number, readonly [number, number, number]>>
   [KUNAI]: [55, 0.1, 40],
 };
 
-/** What a hit of the projectile `power` takes. */
+/**
+ * What a hit of the projectile `power` takes. The thrown ones hit harder since the user, 2026-12-03
+ * (1, 1 and 3 before): they ask him to be close and fire no steady stream.
+ */
 export const hpOf = (power: number): number =>
   power === SHURIKEN
     ? SHURIKEN_HP

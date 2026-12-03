@@ -299,7 +299,8 @@ the blade's curve the right way round.
   alone (`input.ts`): with the katana in hand and no swing running, it cuts the
   energy arc, `ARC_L` with LEFT alone held, else `ARC_R`, whatever else is held.
   A double left click (`DOUBLE_CLICK_MS`, 300 ms) sends one step with FIRE and
-  `KEY.SPECIAL`, but for the rifle and at a ship's stick: the keys pick the
+  `KEY.SPECIAL` with the katana in hand alone (the user, 2026-12-03; with any
+  other weapon it is two plain clicks): the keys pick the
   special of their cut, the cut plus `SPECIAL_CUT` (lunge, arc, leap). A press
   during a swing does nothing: no cut is turned into its special any more (the
   xenomorph's tail still is, `SPECIAL_LATE`).

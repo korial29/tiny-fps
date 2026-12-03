@@ -52,7 +52,7 @@ describe('prediction against the room with the ninja’s throws', () => {
       ...put(4, () => RIFLE | FIRE),
       ...put(5, () => RAIL),
       // A volley of bo-shuriken.
-      ...put(1, () => RAIL | FIRE),
+      ...put(1, () => RAIL | SPECIAL),
       ...put(30, () => RAIL),
       // A smoke bomb, and one dropped by a swap to the shuriken.
       ...put(1, () => RIFLE | SPECIAL),

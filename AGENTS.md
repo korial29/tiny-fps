@@ -27,6 +27,11 @@ Tooling, CI and transport follow `korial29/air-hockey` (`~/dev/air-hockey`).
 - Check gzip budgets with `npm run build` and `npm run size`. The active limits
   live in [scripts/size.mjs](scripts/size.mjs). Raise a budget only with the
   user's agreement.
+- The application's quality comes before the size budgets. Never make code
+  fragile to save bytes: no source built by cutting another file's text at
+  markers, no hidden coupling between files. Share code through exported
+  constants and functions. When the robust version passes a budget, propose
+  raising it and say by how much, rather than trimming the design.
 
 ## Code layout
 

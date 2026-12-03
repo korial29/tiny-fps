@@ -34,7 +34,9 @@ describe('createHud', () => {
     hud.hunterVision('THERMAL', false, true);
     expect(state()).toEqual([false, false, 'VTHERMAL']);
     // The crosshair's i rule of the host (6 px) must not squeeze the label.
-    expect(HUD_CSS).toContain('i.hv{pointer-events:none;top:auto;bottom:34px;left:12px;width:auto;height:auto;');
+    expect(HUD_CSS).toContain(
+      'i.hv{pointer-events:none;top:auto;bottom:34px;left:12px;width:auto;height:auto;',
+    );
   });
 
   it('closes the three sides of the Hunter laser’s triangle over its target, then turns it locked', () => {

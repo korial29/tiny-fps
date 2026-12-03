@@ -95,6 +95,11 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
 - `src/shared/bot/`: A bot (`Bot.think()`: one input a tick from the host's own
   state): a goal from the flags, a leg flown as the tests fly it, the gun at the
   enemies in sight; the xenomorph's ambush and flight up a wall (`lurk.ts`)
+- `src/shared/rover/`: The rover's simulation (`MOON.md`): `constants.ts` `ROVER`,
+  the guns, seats and shared constants, `geometry.ts` wheels, footprint, hull and
+  `solid()`, `park.ts` `park()` and `homeOf()`, `hits.ts` `struck()`, `reach()`
+  and `slashed()`, `drive.ts` `drive()`, `seats.ts` boarding, riding and leaving,
+  `guns.ts` aim, bolts and missile; `src/shared/rover.ts` re-exports them
 - `src/shared/ship.ts`: The moon's combat ship: `pilot()` (arcade flight, the
   ceiling and the crater's edge), `shipHull()`, `wings()` and `shipBodies()`
   (the wings collide, `WING`), `struck()` (hull and wings), the crash's jolt; a

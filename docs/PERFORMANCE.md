@@ -554,11 +554,11 @@ Scratch scripts, kept out of the repo (put them in your scratchpad or delete the
 committing). Bundle with esbuild so the profile keeps function names and lines:
 
 ```bash
-npx esbuild src/bench.ts --bundle --platform=node --format=esm --outfile=/tmp/bench.mjs
+npx esbuild bench.ts --bundle --platform=node --format=esm --outfile=/tmp/bench.mjs
 node /tmp/bench.mjs
 ```
 
-A match frame, in `src/bench.ts`:
+A match frame, in your scratch `bench.ts` (not in the repo):
 
 ```ts
 import { MAPS } from './shared/maps';

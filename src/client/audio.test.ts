@@ -71,6 +71,7 @@ class FakeContext {
   static all: FakeContext[] = [];
   currentTime = 3;
   destination = {} as Node;
+  /** In the order they are made: the limiter's, the door, the master, the music, the theme. */
   gains: Node[] = [];
   sources: Node[] = [];
   buffers: { length: number; rate: number }[] = [];
@@ -106,6 +107,14 @@ class FakeContext {
       },
     });
   createBiquadFilter = () => Object.assign(this.node(), { type: '', frequency: { value: 0 } });
+  createDynamicsCompressor = () =>
+    Object.assign(this.node(), {
+      threshold: { value: 0 },
+      knee: { value: 0 },
+      ratio: { value: 0 },
+      attack: { value: 0 },
+      release: { value: 0 },
+    });
   createWaveShaper = () => Object.assign(this.node(), { curve: null as Float32Array | null });
   createBufferSource() {
     const n = this.node();
@@ -180,7 +189,7 @@ describe('the mix', () => {
     a.play(SOUND.HIT);
     expect(voice().vol).toBeCloseTo(gain(-25.5), 5);
     // The map's music on the third gain, the menus' theme on the fourth (the door and the master first): the theme first.
-    const [bed, title] = fake().gains.slice(2, 4);
+    const [bed, title] = fake().gains.slice(3, 5);
     const music = [expect.closeTo(0.5 * gain(-6), 5), 3, expect.any(Number)];
     expect(title.gain.setTargetAtTime).toHaveBeenLastCalledWith(...music);
     expect(bed.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 3, expect.any(Number));
@@ -380,7 +389,7 @@ describe('loop', () => {
   it('goes through the master gain, so mute silences it', () => {
     const a = unlocked();
     a.loop(SOUND.HIT).set(1, 1);
-    expect(loops()[0].to!.to).toBe(fake().gains[1]);
+    expect(loops()[0].to!.to).toBe(fake().gains[2]);
   });
 
   it('seams the sounds that loop, and only them', () => {
@@ -425,7 +434,7 @@ describe('a map\u2019s ambience', () => {
     audio.listen(EYE, 0);
     expect(beds().map(s => s.buffer!.length)).toEqual([21, 22]);
     const [g] = beds().map(s => s.to!);
-    expect(g.to).toBe(fake().gains[1]);
+    expect(g.to).toBe(fake().gains[2]);
     expect(g.gain.setTargetAtTime).toHaveBeenLastCalledWith(
       expect.closeTo(0.1 * gain(-6)),
       3,
@@ -477,7 +486,7 @@ describe('mute', () => {
   it('ramps the master gain to 0 and back', () => {
     install();
     const a = createAudio(LAYERS);
-    const ramp = fake().gains[1].gain.setTargetAtTime;
+    const ramp = fake().gains[2].gain.setTargetAtTime;
     a.mute(true);
     expect(a.muted).toBe(true);
     expect(ramp).toHaveBeenLastCalledWith(0, 3, expect.any(Number));

@@ -39,9 +39,9 @@ export const burstAll = (
       // A grenade: a fireball, a deep blast, and the view shaken within three radii of it; a
       // missile's `wide` times as big.
       tracer.blast(at, wide);
-      audio.play(SOUND.BLAST, at, 4.1, 0.45);
-      audio.play(SOUND.TACKLE, at, 2.9, 0.4);
-      audio.play(SOUND.SPLASH, at, 1.6, 0.35);
+      audio.play(SOUND.BLAST, at, -0.9, 0.45);
+      audio.play(SOUND.TACKLE, at, -2.1, 0.4);
+      audio.play(SOUND.SPLASH, at, -3.4, 0.35);
       const d = me ? Math.hypot(at[0] - me.x, at[1] - me.y - 1, at[2] - me.z) : Infinity;
       fx.quake(Math.max(0, 1 - d / (3 * NADE_R * wide)));
       continue;

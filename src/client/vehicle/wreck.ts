@@ -329,8 +329,8 @@ export const createWrecks = (world: World, { tracer, audio, fx }: Stage): Wrecks
     tracer.blast(at, 2.2 * big);
     tracer.ring([r.x, r.y - (r.ship ? 1.2 : 1), r.z], 9 * big);
     fuses.push([0.12, along(r, half), 1.4 * big], [0.27, along(r, -half), 1.6 * big]);
-    audio.play(SOUND.WRECK, at, 7.6, r.ship ? 0.85 : 1);
-    audio.play(SOUND.BLAST, at, 4.1, 0.35);
+    audio.play(SOUND.WRECK, at, -1, r.ship ? 0.85 : 1);
+    audio.play(SOUND.BLAST, at, -4.5, 0.35);
     for (let i = 0; i < BITS; i++) {
       const [a, s] = [rnd() * 6.283, (3 + 9 * rnd()) * big];
       bits.push({

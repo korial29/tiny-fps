@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { HIGHLINE, ROOFTOPS } from '../shared/map';
-import { TEX } from '../shared/types';
-import { build } from '../shared/world';
-import { MAX_TINTS, city, palette } from './render';
-import { STRIDE } from './mesh';
+import { HIGHLINE, ROOFTOPS } from '../../shared/map';
+import { TEX } from '../../shared/types';
+import { build } from '../../shared/world';
+import { MAX_TINTS, city, palette } from '../render';
+import { STRIDE } from '../mesh';
 import { skyline, trees } from './skyline';
 import { MARKS, ROAD, STREET, grid } from './street';
 

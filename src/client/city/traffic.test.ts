@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { HIGHLINE, ROOFTOPS } from '../shared/map';
-import type { WorldDef } from '../shared/world';
-import { STRIDE } from './mesh';
-import type { Vec3 } from './mesh';
+import { HIGHLINE, ROOFTOPS } from '../../shared/map';
+import type { WorldDef } from '../../shared/world';
+import { STRIDE } from '../mesh';
+import type { Vec3 } from '../mesh';
 import { FAR as CITY, MARKS, PITCH, ROAD, STREET, grid } from './street';
 import {
   CARS,

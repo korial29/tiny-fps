@@ -172,6 +172,11 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     engines, feet, lights and vertex budget, `parts.ts` the ring, skin, slab,
     wing and patch helpers, `build.ts` `build()`, `assembly.ts` `burn()`,
     `legs()` and `craft()`; `craft.ts` re-exports them),
+  - the female runner's hair (`hair/`: `constants.ts` the styles and head
+    scale, `maths.ts` clamp, ease and curve, `shells.ts` the hairline and the
+    shells, `sheet.ts`, `strands.ts` the locks and cards, `close.ts` the close
+    mesh, `assemble.ts` `tress()`, `sway()` and `hair()`; `hair.ts` re-exports
+    them),
   - input,
   - the other players' runner (`soldier.ts`: one gait per player, skinned each
     frame, plus the dash streaks; near and close his hands are the own body's
@@ -455,7 +460,7 @@ must keep it): the man's legs under a trunk 3 cm shorter, narrower shoulders,
 shorter arms. Her skin is the man's vertex for vertex (`retarget()` in
 `skin.ts`: volumes shaped on his rest mesh, then each joint's `SCALE` about its
 bind), kept as `Skin.u` so `armor.ts` cuts the same plates on her. Her face is
-carved by the same functions with `fem` on; her hair is `hair.ts` (five styles
+carved by the same functions with `fem` on; her hair is `hair/` (five styles
 by id, on the head joint, nothing under a helmet); the man has a half-smoked
 cigarillo in the corner of his mouth (`cigar.ts`, the user 2026-11-14: on the
 head joint, 8 mm wide and 5 cm out of the mouth, a band, ash and a glowing
@@ -516,7 +521,7 @@ way (a runner coming apart, the own body) draws them clean.
 
 ### Hair
 
-(`hair.ts`, the user 2026-11-15): seen close (`lod` 3) her hair is strand cards
+(`hair/`, the user 2026-11-15): seen close (`lod` 3) her hair is strand cards
 layered as in recent games over its shell, drawn in a little and dark
 (`closeOf()`): a dense base that never moves, clumps of which a share moves,
 thin flyaways that all do, and cards wound round each lock (tail, bun, braid,

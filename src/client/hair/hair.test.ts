@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { STYLE, STYLES, cardsOf, closeOf } from './hair';
-import { CARD_BASE, CARD_STEP, GILT, GLOSS, HAIR_ROOT, HAIR_SPAN, SHINE } from './mesh';
-import { swayOf } from './store';
+import { STYLE, STYLES, cardsOf, closeOf } from '../hair';
+import { CARD_BASE, CARD_STEP, GILT, GLOSS, HAIR_ROOT, HAIR_SPAN, SHINE } from '../mesh';
+import { swayOf } from '../store';
 
 /** A layer the shader would read as something other than hair: the body, a shine, a glow. */
 const other = (l: number) =>

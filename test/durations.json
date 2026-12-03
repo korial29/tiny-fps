@@ -72,7 +72,7 @@
   "src/client/gun/reload.test.ts": 0,
   "src/client/gun/rifle.test.ts": 0,
   "src/client/gun/sidearm.test.ts": 0.1,
-  "src/client/hair.test.ts": 19.2,
+  "src/client/hair/hair.test.ts": 19.2,
   "src/client/hairload.test.ts": 8.7,
   "src/client/helm.test.ts": 2,
   "src/client/helmet/helmet.test.ts": 1.4,

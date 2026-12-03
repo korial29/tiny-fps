@@ -14,7 +14,7 @@ import { tiled } from './foliage/tiles';
 import { STRIDE } from './mesh';
 import { parts } from './jungle';
 import { seabed } from './seabed';
-import { BARK_PIXEL, FERN_BLADE, PALM_INSTANCE } from './palms/glsl';
+import { BARK_PIXEL, FERN_BLADE, FERN_VEINS, PALM_INSTANCE } from './palms/glsl';
 import { LEAVES } from './palms/leaves';
 import { volcano } from './volcano';
 
@@ -40,7 +40,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     instanced: PALM_INSTANCE,
     fade: FERN_BLADE,
     leaves: LEAVES,
-    forest: FOREST_GLSL + BARK_PIXEL,
+    forest: FOREST_GLSL + BARK_PIXEL + FERN_VEINS,
     blazes: [...blazes(def), ...hearths()],
   };
 }

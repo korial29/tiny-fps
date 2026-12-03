@@ -40,3 +40,16 @@ export const BARK_PIXEL = `
 if(abs(L-(${BARK}))<.0008){float kr=1.-smoothstep(.3,1.,pw*14.);if(kr>0.){float kn=1.-smoothstep(.3,1.,pw*38.),kf=1.-smoothstep(.3,1.,pw*55.),a=kn>0.?vn(vec2((Lp.x+Lp.z)*18.,Lp.y*.6)):.5,b=kf>0.?.5+.5*sin((Lp.x*.8-Lp.z)*110.+a*6.):.5,r=.5+.5*sin(Lp.y*28.+3.*kn*(a-.5)),fb=.6*a+.4*b;c*=mix(1.,.7+.6*fb,kn)*(1.-.3*kr*smoothstep(.5,.95,r));h+=kn*.015*fb-kr*.02*r;}}
 #endif
 `;
+
+/**
+ * A fern's leaflet close up (//FOREST, under FADE): a pale midrib from the frond's rib to the tip,
+ * veins slanting off it toward the tip, the leaf darker between them and at its edge. All of it from
+ * the triangle's corners (VERT's Lb, as FERN_BLADE): no noise and no texture read, for leaves lie
+ * many deep. It fades out as the veins get finer than a pixel (`pw`), and by 12 m, where the blade
+ * ends. Not on a palm (Lb -1), nor on a fern's far block (MASS).
+ */
+export const FERN_VEINS = `
+#ifdef FADE
+if(Lb.x>=0.&&abs(L-(${LEAF}))<.0003){float kv=(1.-smoothstep(.3,.9,pw*25.))*(1.-smoothstep(8.,12.,length(P-E)));if(kv>0.){float t=Lb.z,x=abs(Lb.y-Lb.x),v=abs(fract(t*9.-x*7.)*2.-1.),y=t-.38,r=x*x*4.+y*y*2.6;c*=mix(1.,(.8+.16*v+.12*smoothstep(.85,1.,v))*(1.-.3*r*r),kv);c=mix(c,c*1.35+vec3(.02,.02,.008),kv*(1.-smoothstep(.006,.026,x)));}}
+#endif
+`;

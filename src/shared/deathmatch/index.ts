@@ -1,6 +1,7 @@
 // Deathmatch (the user, 2026-12-03): everyone against everyone, no flag, the most frags win. Each
 // player is a team of his own, so that every foe test stays as it is: his team is FFA plus a slot
 // no other player present has, and the slot is his colour.
+import type { Kit } from '../kit';
 import { modeOf } from '../mode';
 import type { Rules } from '../types';
 
@@ -51,3 +52,10 @@ export const freeTeam = (taken: readonly number[]): number => {
   }
   return team;
 };
+
+/**
+ * The gun a class of `team` comes in with: in deathmatch the marine (and the astronaut, his like on
+ * the moon) has his pistol, loaded (the user, 2026-12-03); else none, it is on the racks.
+ */
+export const sidearm = (team: number, kit: Kit): { ammo: number; mag: number } =>
+  team >= FFA && kit.gear && !kit.katana ? { ammo: kit.ammo, mag: kit.mag } : { ammo: -1, mag: 0 };

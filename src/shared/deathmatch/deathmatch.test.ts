@@ -3,6 +3,7 @@ import { join, roster, ticks } from '../../../test/bot';
 import { createPredictor } from '../../client/predict';
 import { END_SCREEN, MAX_PLAYERS, TICK_HZ } from '../constants/core';
 import { DOWN_TICKS } from '../constants/guns';
+import { KITS, ROLE } from '../kit';
 import { ROOFTOPS } from '../map';
 import { MAPS } from '../maps';
 import { eyeHeight } from '../physics';
@@ -139,13 +140,41 @@ describe('deathmatch: the spawns', () => {
     expect(places.size).toBeGreaterThan(2);
   });
 
-  it('spreads everybody over the map at a new match', () => {
-    const room = arena();
+  it.each(Object.keys(MAPS))('never starts two players side by side on %s', map => {
+    const room = arena({ map });
     Array.from({ length: 8 }, (_, k) => join(room, `p${k}`));
+    const nearest = () => {
+      const all = room.players().map(p => p.state);
+      return Math.min(...all.flatMap((a, i) => all.slice(i + 1).map(b => gap(a, b))));
+    };
+    // As they join, then at a new match.
+    expect(nearest()).toBeGreaterThan(15);
     room.restart(room.players());
-    const all = room.players().map(p => p.state);
-    const gaps = all.flatMap((a, i) => all.slice(i + 1).map(b => gap(a, b)));
-    expect(Math.min(...gaps)).toBeGreaterThan(9);
+    expect(nearest()).toBeGreaterThan(15);
+  });
+
+  it('gives the marine his loaded pistol, at the start and each time he comes back', () => {
+    const room = arena();
+    const c = join(room, 'me');
+    const me = room.players()[0];
+    const pistol = { ammo: KITS[ROLE.MARINE].ammo, mag: KITS[ROLE.MARINE].mag };
+    expect(me.state).toMatchObject(pistol);
+    room.harm(me, Infinity);
+    expect(me.state.ammo).toBe(-1);
+    for (let k = 0; k < DOWN_TICKS; k++) {
+      room.tick();
+      room.receive(c, encodeInput(input(k)));
+    }
+    expect(me.state).toMatchObject(pistol);
+    // Another class does not inherit it.
+    room.receive(c, JSON.stringify({ t: 'body', body: 0, role: ROLE.NINJA }));
+    expect(me.state.ammo).toBe(-1);
+  });
+
+  it('leaves the marine unarmed in capture the flag', () => {
+    const room = new Room();
+    join(room, 'me');
+    expect(room.players()[0].state.ammo).toBe(-1);
   });
 
   it('keeps the predictor and the room in exact agreement through a respawn', () => {

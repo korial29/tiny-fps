@@ -91,7 +91,7 @@ export const DEATHMATCH_GOAL = [
   'Everyone for himself: no teams, no flag. Every other player is a foe.',
   `First to ${FRAG_LIMIT} frags wins, or the most after ${DEATHMATCH_TIME / 60} minutes. A tie at the top is a draw.`,
   'Everyone has his own colour on his body, his name and the ranking.',
-  'Find basic weapons near your spawn and heavier weapons along the routes.',
+  'You come in far from the others. The marine has his pistol; the other weapons are on the racks.',
 ];
 
 export const GOAL = [

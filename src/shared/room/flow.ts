@@ -22,7 +22,7 @@ export const flowing = {
    */
   place(this: Room, id: number, team: number, others: PlayerState[], kit: Kit): PlayerState {
     if (isDeathmatch(this.rules)) {
-      return { ...spawn(id, this.world, id, team, kit), ...haven(this, id, others) };
+      return { ...spawn(id, this.world, id, team, kit), ...haven(this, id, others, true) };
     }
     const n = this.world.def.teams[team].spawns.findIndex((_, k) => {
       const { x, z } = spawn(id, this.world, k, team);

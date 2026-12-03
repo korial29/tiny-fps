@@ -1,6 +1,6 @@
 import { INPUT_BURST, MAX_REWIND, RULES, SNAP_EVERY, TICK_HZ } from './constants/core';
 import { Ctf } from './ctf';
-import { DEATHMATCH_TIME, FRAG_LIMIT, isDeathmatch } from './deathmatch';
+import { DEATHMATCH_TIME, FRAG_LIMIT, isDeathmatch, sidearm } from './deathmatch';
 import { swing } from './doors';
 import { MAPS, mapKey, mapOf } from './maps';
 import { navOf } from './nav';
@@ -15,7 +15,7 @@ import { drive } from './rover/drive';
 import { park } from './rover/park';
 import { skid } from './rover/geometry';
 import { Station } from './station';
-import { ROLE } from './kit';
+import { ROLE, kitOf } from './kit';
 import { SURVIVAL_TIME, WAVE_BREAK, humanRole, isSurvival } from './survival';
 import { NOBODY } from './types';
 import type { Conn, Every, PlayerState, Rover, Rules } from './types';
@@ -152,7 +152,7 @@ export class Room {
   /** Survival: the ticks each fallen xenomorph has lain, for its pool of acid (XENO_ROT). */
   rots = new Map<number, number>();
 
-  /** Lairs and havens given so far, so that the next one is elsewhere. */
+  /** Lairs given so far, so that the next one is elsewhere. */
   lairs = 0;
 
   /** Missing rules fall back to RULES. The map is the rules' one, unless a definition is given. */
@@ -273,6 +273,10 @@ export class Room {
           info.role = p.bot ? ROLE.XENO : humanRole(info.role);
         }
         if (JSON.stringify(info) !== JSON.stringify(p.info)) {
+          // The marine's pistol does not go over to another class as its own gun.
+          if (isDeathmatch(this.rules) && info.role !== p.info.role && !p.state.down) {
+            Object.assign(p.state, sidearm(info.team, kitOf(info.role, this.world.def)));
+          }
           p.info = info;
           this.roster();
         }

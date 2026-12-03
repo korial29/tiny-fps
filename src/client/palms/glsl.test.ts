@@ -7,7 +7,9 @@ describe('FERN_VEINS', () => {
     expect(FERN_VEINS).toContain('Lb.x>=0.');
   });
   it('makes no texture or noise call', () => {
-    for (const call of ['texture(', 'vn(', 'vn3(']) expect(FERN_VEINS).not.toContain(call);
+    for (const call of ['texture(', 'vn(', 'vn3(']) {
+      expect(FERN_VEINS).not.toContain(call);
+    }
   });
   it('fades out between 8 and 12 m', () => {
     expect(FERN_VEINS).toContain('smoothstep(8.,12.');

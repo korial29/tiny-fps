@@ -8,13 +8,17 @@ export interface ServeOptions {
   port?: number;
   /** Attach to an existing HTTP server instead. */
   server?: Server;
-  /** Match rules for every room; missing ones fall back to RULES. */
-  rules?: Partial<Rules>;
+  /**
+   * Match rules; missing ones fall back to RULES. Either one set for every room, or a function
+   * called once when a room is created, with its name (the room key: the path, never the query)
+   * and the creator's URL, so each room can play its own map, mode or bots.
+   */
+  rules?: Partial<Rules> | ((room: string, url: URL) => Partial<Rules>);
 }
 
-/** `/demo` → "demo", `/` → "default". Undecodable paths are kept as is. */
-const roomName = (url = '/'): string => {
-  const path = new URL(url, 'http://x').pathname.slice(1);
+/** `/demo?x=1` → "demo", `/` → "default": the query is not part of the key. Undecodable paths are kept as is. */
+const roomName = (url: URL): string => {
+  const path = url.pathname.slice(1);
   let name = path;
   try {
     name = decodeURIComponent(path);
@@ -38,9 +42,14 @@ export const serve = (opts: ServeOptions): (() => Promise<void>) => {
   const rooms = new Map<string, { room: Room; conns: number }>();
 
   wss.on('connection', (ws, req) => {
-    const name = roomName(req.url);
-    // Rooms are dropped as soon as they empty, so conns === 0 means a new one.
-    const entry = rooms.get(name) ?? { room: new Room(opts.rules), conns: 0 };
+    const url = new URL(req.url ?? '/', 'http://x');
+    const name = roomName(url);
+    // Rooms are dropped as soon as they empty, so conns === 0 means a new one: the rules
+    // function runs for it only, so later joiners' queries change nothing.
+    const entry = rooms.get(name) ?? {
+      room: new Room(typeof opts.rules === 'function' ? opts.rules(name, url) : opts.rules),
+      conns: 0,
+    };
     const { room } = entry;
     if (!entry.conns++) {
       rooms.set(name, entry);

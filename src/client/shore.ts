@@ -224,6 +224,27 @@ export const shore = (def: WorldDef): number[] => build(def)[0];
 /** The sea, in the renderer's format: drawn after everything that stands in it, blended (render.ts). */
 export const lagoon = (def: WorldDef): number[] => build(def)[1];
 
+/** A number as a GLSL float literal, to seven significant digits. */
+const glf = (v: number) => {
+  const t = String(+v.toPrecision(7));
+  return /[.e]/.test(t) ? t : `${t}.`;
+};
+
+/**
+ * The sea's chop, in WATER: seven waves, the i-th of wavenumber 0.6 e^(0.66 i) per metre, heading
+ * (i - 2) × 0.8 rad, speed 1.3 √k and phase 5 × the heading. Their constants are worked out here and
+ * written into the shader: the GPU computed them per pixel in a loop whose length depended on the
+ * distance, which it could not unroll (some 0.9 ms a frame on Landfall at DPR 2).
+ */
+export const CHOP = Array.from({ length: 7 }, (_, i) => {
+  const [k, a] = [0.6 * Math.exp(0.66 * i), (i - 2) * 0.8];
+  return { k, dx: Math.cos(a), dz: Math.sin(a), speed: Math.sqrt(k) * 1.3, phase: a * 5 };
+});
+
+/** One wave of CHOP added to the slope `gd` at the warped point `w`, weighed by `m` (GLSL), faded out where it is finer than the pixel `pf`. */
+const wave = ({ k, dx, dz, speed, phase }: (typeof CHOP)[number], m: string) =>
+  `gd+=vec2(${glf(dx)},${glf(dz)})*cos(dot(vec2(${glf(k * dx)},${glf(k * dz)}),w)-T*${glf(speed)}${phase < 0 ? '' : '+'}${glf(phase)})*(1.-smoothstep(.15,.6,${glf(k)}*pf))*${m};`;
+
 /** How far under its sheet the waterline is at a point `q` of the plan, in GLSL: it comes and goes between 0 and 2 LIFT. */
 const SWASH = `${LIFT}+${LIFT}*sin(T*.55+q.y*.13+4.*vn(q*.05))`;
 
@@ -240,14 +261,14 @@ s=mix(s,vec3(1.22,1.2,1.17)*(.8+.3*max(dot(d,O),0.)),f*.9);}`;
  * distance to the eye. It is drawn twice, blended: with Z at 2 what the water lets through of
  * what is under it (red goes first, so pale sand turns turquoise, then blue), and with Z at 1 the
  * light it adds: what the water scatters, the sky mirrored on its waves (more at a grazing angle),
- * the sun's glitter, the foam along the sand and the haze. Within 18 m of the eye two short waves
- * (39 and 20 cm) add a chop to the normal, fading out from 6 m; past 18 m they are not computed.
+ * the sun's glitter, the foam along the sand and the haze. The normal's chop is CHOP's waves; within 18 m of the eye its
+ * two shortest (39 and 20 cm) add to it, fading out from 6 m; past 18 m they are not computed.
  */
 export const WATER = (fog: string) => `{vec2 q=P.xz;float d=C.x-(${SWASH});if(d<0.)discard;
 float ds=length(P-E),pf=length(fwidth(q)),fz=${fog},fo;vec3 V=(E-P)/ds;
 vec2 w=q+1.5*vn(q*.09+T*.04),gd=vec2(0);
-for(int i=0;i<(ds<18.?7:5);i++){float k=.6*exp(.66*float(i)),a=(float(i)-2.)*.8;vec2 dr=vec2(cos(a),sin(a));
-gd+=dr*cos(k*dot(dr,w)-T*sqrt(k)*1.3+a*5.)*(1.-smoothstep(.15,.6,k*pf))*(i<5?.055:.04-.04*smoothstep(6.,18.,ds));}
+${CHOP.slice(0, 5).map(v => wave(v, '.055')).join('')}
+if(ds<18.){float m=.04-.04*smoothstep(6.,18.,ds);${CHOP.slice(5).map(v => wave(v, 'm')).join('')}}
 gd*=.35+.65*smoothstep(0.,.6,d);
 vec3 n=normalize(vec3(-gd.x,1,-gd.y));float fr=.02+.6*pow(clamp(1.-dot(n,V),0.,1.),5.);
 float fn=vn(q*1.7+vec2(T*.12,0))*vn(q*5.-vec2(T*.2,T*.07));

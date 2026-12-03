@@ -9,7 +9,7 @@ import type { WorldDef } from '../shared/world';
 import { STRIDE } from './mesh';
 import { GRANITE } from './granite';
 import { FRAG, decor, fragOf, scenery } from './render';
-import { GRAIN, LIFT, LUMPS, SAND, SEA, STREWN, WET, lagoon, shore } from './shore';
+import { CHOP, GRAIN, LIFT, LUMPS, SAND, SEA, STREWN, WATER, WET, lagoon, shore } from './shore';
 
 /** The beach of docs/BEACH.md as a relief: the bed 3 m down at the sea's edge, the sand 2.5 m up at the trees, a little rough. */
 const at = (x: number, z: number) =>
@@ -214,5 +214,29 @@ describe("the beach's shader", () => {
     expect(WET).toContain('lc*sv*');
     // The beach program declares lc where it runs the grain, so Landfall's shader assembles.
     expect(fragOf(BEACH)).toContain('lc=0.');
+  });
+});
+
+describe("the sea's chop", () => {
+  const water = WATER('0.');
+
+  it('is unrolled: no loop, seven waves, the two finest only near the eye', () => {
+    expect(water).not.toMatch(/for\s*\(/);
+    expect(water.match(/gd\+=/g)).toHaveLength(7);
+    const near = water.slice(water.indexOf('if(ds<18.)'));
+    expect(near.match(/gd\+=/g)).toHaveLength(2);
+  });
+
+  it('keeps the constants of the loop it replaced', () => {
+    expect(CHOP).toHaveLength(7);
+    CHOP.forEach((v, i) => {
+      const k = 0.6 * Math.exp(0.66 * i);
+      const a = (i - 2) * 0.8;
+      expect(v.k).toBeCloseTo(k, 9);
+      expect(v.dx).toBeCloseTo(Math.cos(a), 9);
+      expect(v.dz).toBeCloseTo(Math.sin(a), 9);
+      expect(v.speed).toBeCloseTo(1.3 * Math.sqrt(k), 9);
+      expect(v.phase).toBeCloseTo(5 * a, 9);
+    });
   });
 });

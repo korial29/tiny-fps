@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { BLOW, PLAYER_R, STING } from '../shared/constants';
-import { MODE, SIDE } from '../shared/types';
-import type { PlayerState } from '../shared/types';
+import { BLOW, PLAYER_R, STING } from '../../shared/constants';
+import { MODE, SIDE } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
 import { DROP, RISE, createFours } from './fours';
-import { JOINT as J, rest, solve, turn } from './rig';
-import { FOOT_TIP } from './xeno';
-import type { Vec3 } from './mesh';
+import { JOINT as J, rest, solve, turn } from '../rig';
+import { FOOT_TIP } from '../xeno';
+import type { Vec3 } from '../mesh';
 
 const DT = 1 / 60;
 

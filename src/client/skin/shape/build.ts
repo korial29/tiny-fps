@@ -1,0 +1,60 @@
+import { LIMB } from '../../../shared/types';
+import { KIND } from '../../features';
+import { backOf } from '../../xeno';
+import type { Skin } from '../lofts';
+import { channels } from './channels';
+import { context } from './context';
+import { head } from './head';
+import { lofts } from './lofts';
+import { armpits, shoulders } from './relax';
+import { shade as occlusion } from './shade';
+
+/**
+ * The skin's mesh at a level of detail, the xenomorph's or the runner's: each stage pushes into
+ * one context made here, in this order; the stages that read what an earlier one left take it
+ * as an argument (the trunk's rows, the vertices' neighbours).
+ */
+export const shape = (lod: number, xeno = false): Skin => {
+  const s = context(lod, xeno);
+  const { v, j, w, t, c, l, g, c2, cm } = s;
+  const trunk = lofts(s);
+  if (lod != 2 && !xeno) {
+    head(s, trunk);
+  }
+  const near = armpits(s);
+  const o = occlusion(s);
+  const m = channels(s, near);
+  const r = shoulders(s, near);
+  // The xenomorph's spine down its back and the pipes up its neck (backOf() in xeno.ts): baked in,
+  // so the shader poses them with the rest of it. In the open: no shade.
+  let shade = o;
+  if (xeno && lod != 2) {
+    const x = backOf(lod).baked;
+    const at = w.length;
+    shade = new Float32Array(at + x.w.length).fill(1);
+    shade.set(o);
+    for (let i = 0; i < x.w.length; i++) {
+      v.push(...x.v.slice(i * 6, i * 6 + 6));
+      j.push(x.j[i * 2], x.j[i * 2 + 1]);
+      w.push(x.w[i]);
+      g.push(KIND.BODY);
+    }
+    x.t.forEach(k => t.push(k + at));
+    c.push(...x.c);
+    l.push(...Array<number>(x.t.length / 3).fill(LIMB.NONE));
+  }
+  return {
+    v: new Float32Array(v),
+    o: shade,
+    j: new Uint8Array(j),
+    w: new Float32Array(w),
+    t: new Uint16Array(t),
+    c: new Uint8Array(c),
+    l: new Uint8Array(l),
+    c2: Uint8Array.from({ length: c.length }, (_, i) => c2[i] ?? 0),
+    cm: Float32Array.from({ length: c.length }, (_, i) => cm[i] ?? 0),
+    g: new Uint8Array(g),
+    m,
+    r,
+  };
+};

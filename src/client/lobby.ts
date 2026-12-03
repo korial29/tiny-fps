@@ -176,12 +176,21 @@ export const createLobby = (
   def: WorldDef,
   start: (c: Cast) => void,
   now?: Partial<Cast>,
+  /** The class the screen opens on, over the saved one (TinyFpsOptions.role). */
+  role?: number,
 ): Lobby => {
   const roles = offered(def);
   const again = !!now;
   // A part the player never picked is undefined in a match (JSON drops it): the default stays.
   const was = JSON.parse(JSON.stringify(now ?? load())) as Partial<Cast>;
-  let c: Cast = { body: 0, tone: 0, hair: 0, role: roles[0], ...was };
+  let c: Cast = {
+    body: 0,
+    tone: 0,
+    hair: 0,
+    role: roles[0],
+    ...was,
+    ...(role === undefined ? {} : { role }),
+  };
   c.body = +!!c.body;
   if (!roles.includes(c.role ?? -1)) {
     c.role = roles[0];

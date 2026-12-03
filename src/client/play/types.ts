@@ -1,4 +1,5 @@
 import type { PlayerInfo, SocketLike } from '../../shared/types';
+import type { ClassKey } from '../catalog';
 
 export type { PlayerInfo, SocketLike } from '../../shared/types';
 
@@ -18,6 +19,11 @@ export interface TinyFpsOptions {
   mode?: 'ctf' | 'survival';
   /** The character to play (BODY): the man (0, the default) or the woman (1). The look only. */
   body?: number;
+  /**
+   * The class to play: sent in the join, and preselected on the title screen and the character
+   * screen. One the map or the mode does not offer falls back to the map's default, as in the game.
+   */
+  role?: ClassKey;
   /**
    * Opens on the character screen (lobby.ts): the room is joined and the map loads only once its
    * Start is pressed, with the character picked there. Without it, the room is joined at once.
@@ -41,6 +47,11 @@ export interface TinyFps {
   on(ev: TinyFpsEvent, cb: () => void): void;
   /** Everyone in the room, the own player included. */
   players(): PlayerInfo[];
+  /**
+   * Changes the class at once, keeping the build, tone and hair. A class the map or the mode does
+   * not offer falls back to the default. Once the character screen's Start has joined the room.
+   */
+  setRole(role: ClassKey): void;
   /** Closes the socket, stops the loop and removes the canvas. */
   destroy(): void;
 }

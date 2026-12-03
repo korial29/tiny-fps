@@ -12,6 +12,7 @@ import { createLoader } from '../loading';
 import { createLobby } from '../lobby';
 import { createOverture } from '../overture/overture';
 import { play } from './match';
+import { roleNumber } from '../catalog';
 import type { TinyFps, TinyFpsEvent, TinyFpsOptions } from './types';
 
 /**
@@ -45,14 +46,15 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   let up = false;
   let told: string | undefined;
   let port: SocketLike | undefined;
-  let scene: { destroy(): void } | undefined;
+  let scene: { destroy(): void; setRole(role: number): void } | undefined;
   let dead = false;
   /** The menus' theme from the page's first picture to the player's arrival in the game. */
   const overture = createOverture();
   /** What the player plays, told in the join: none yet while the character screen shows. */
+  const first = roleNumber(opts.role);
   let picked: (Choice & { body: number }) | undefined = opts.cast
     ? undefined
-    : { body: opts.body ?? 0 };
+    : { body: opts.body ?? 0, ...(first === undefined ? {} : { role: first }) };
   const join = () =>
     ws.send(
       JSON.stringify({
@@ -74,7 +76,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     port = p;
     const key = map;
     const loader = createLoader(container, looked(mapOf(key)));
-    let live: { destroy(): void } | undefined;
+    let live: { destroy(): void; setRole(role: number): void } | undefined;
     /** What the scene is told before it starts: the last roster, then all that comes meanwhile. */
     const early: { data: string | ArrayBuffer }[] = told ? [{ data: told }] : [];
     p.onmessage = ev => early.push(ev);
@@ -143,11 +145,22 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
       raf = requestAnimationFrame(next => (timers[1] = setTimeout(() => start(next - first))));
     });
     scene = {
+      setRole(role) {
+        if (live) {
+          live.setRole(role);
+        } else if (picked) {
+          // The scene is loading: the host is told now, and the scene finds it in the roster.
+          picked = { ...picked, role };
+          if (up) {
+            ws.send(JSON.stringify({ t: 'body', ...picked } satisfies ClientText));
+          }
+        }
+      },
       destroy() {
         cancelAnimationFrame(raf);
         timers.forEach(clearTimeout);
         live?.destroy();
-        live = { destroy() {} };
+        live = { destroy() {}, setRole() {} };
         loader.destroy();
       },
     };
@@ -185,22 +198,34 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     }
   };
   const lobby = opts.cast
-    ? createLobby(container, looked(mapOf(map)), c => {
-        picked = c;
-        // Start goes straight into the game, not to the pause menu: its click (or Enter) is the
-        // gesture a pointer lock needs, and the game's canvas does not exist yet. The container
-        // holds the lock meanwhile; play() moves it to the canvas, which needs no new gesture.
-        Promise.resolve(container.requestPointerLock?.()).catch(() => {});
-        if (up) {
-          join();
-        }
-        mount();
-        emit('start');
-      })
+    ? createLobby(
+        container,
+        looked(mapOf(map)),
+        c => {
+          picked = c;
+          // Start goes straight into the game, not to the pause menu: its click (or Enter) is the
+          // gesture a pointer lock needs, and the game's canvas does not exist yet. The container
+          // holds the lock meanwhile; play() moves it to the canvas, which needs no new gesture.
+          Promise.resolve(container.requestPointerLock?.()).catch(() => {});
+          if (up) {
+            join();
+          }
+          mount();
+          emit('start');
+        },
+        undefined,
+        first,
+      )
     : (mount(), undefined);
   return {
     on: (ev, cb) => void listeners[ev].push(cb),
     players: () => roster,
+    setRole(role) {
+      const n = roleNumber(role);
+      if (n !== undefined) {
+        scene?.setRole(n);
+      }
+    },
     destroy() {
       if (dead) {
         return;

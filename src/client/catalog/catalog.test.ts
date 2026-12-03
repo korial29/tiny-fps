@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { MAPS } from '../../shared/maps';
+import { ROLE } from '../../shared/kit';
+import { MODES as MODE_KEYS } from '../../shared/survival';
+import { CLASSES, MAP_KEYS, MAP_LIST, MODES, classOn, classesFor, roleKey, roleNumber } from '.';
+
+describe('catalogue', () => {
+  it('lists the maps of MAPS, with their names and helmets', () => {
+    expect([...MAP_KEYS].sort()).toEqual(Object.keys(MAPS).sort());
+    for (const m of MAP_LIST) {
+      expect(m.name).toBe(MAPS[m.key].name);
+      expect(m.helmets).toBe(!!MAPS[m.key].helmets);
+    }
+  });
+
+  it('lists the modes of MODES', () => {
+    expect(MODES.map(m => m.key)).toEqual([...MODE_KEYS]);
+  });
+
+  it('maps class names to ROLE numbers and back', () => {
+    expect(CLASSES.map(c => roleNumber(c.key))).toEqual([
+      ROLE.MARINE,
+      ROLE.NINJA,
+      ROLE.ASTRONAUT,
+      ROLE.XENO,
+      ROLE.HUNTER,
+    ]);
+    expect(CLASSES.map(c => roleKey(roleNumber(c.key)))).toEqual(CLASSES.map(c => c.key));
+    expect(roleNumber('toString')).toBeUndefined();
+    expect(roleNumber(undefined)).toBeUndefined();
+  });
+
+  it('offers the classes of each map and mode', () => {
+    expect(classesFor('highline')).toEqual(['marine', 'ninja', 'xeno', 'hunter']);
+    expect(classesFor('tranquility')).toEqual(['astronaut', 'xeno', 'hunter']);
+    expect(classesFor('nowhere')).toEqual(classesFor('highline'));
+    expect(classesFor('landfall', 'survival')).toEqual(['marine', 'ninja', 'hunter']);
+    expect(classesFor('tranquility', 'survival')).toEqual(['astronaut', 'hunter']);
+  });
+
+  it('falls back to the default class when the map or mode does not offer it', () => {
+    expect(classOn('ninja', 'highline')).toBe('ninja');
+    expect(classOn('ninja', 'tranquility')).toBe('astronaut');
+    expect(classOn('astronaut', 'highline')).toBe('marine');
+    expect(classOn('xeno', 'highline', 'ctf')).toBe('xeno');
+    expect(classOn('xeno', 'highline', 'survival')).toBe('marine');
+    expect(classOn('bogus', 'highline')).toBe('marine');
+    expect(classOn(undefined, 'tranquility')).toBe('astronaut');
+  });
+});

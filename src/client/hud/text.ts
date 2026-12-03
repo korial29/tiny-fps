@@ -149,9 +149,10 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
     'Hunter',
     [
       ['1', 'wrist blades, no thrust'],
-      ['2', 'harpoon; hold G or right click to zoom through its scope, left click fires'],
-      ['3', 'shoulder cannon: click fires (3 HP); 3 seconds on a target locks its aim'],
-      ['4', 'disc: click throws it (3 HP), it comes back like a boomerang'],
+      ['2', "pistol, as the marine's gun"],
+      ['3', 'harpoon; hold G or right click to zoom through its scope, left click fires'],
+      ['4', 'shoulder cannon: click fires (3 HP); 3 seconds on a target locks its aim'],
+      ['5', 'disc: click throws it (3 HP), it comes back like a boomerang'],
       ['V', 'cycle normal, thermal and alien scan', 'KeyV'],
     ],
   ],

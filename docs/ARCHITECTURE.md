@@ -124,6 +124,11 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - prediction (`predict.ts`),
   - WebGL drawing (`render.ts`, the frame; its programs, buffers, targets,
     ground, vertices and portraits in `render/`),
+  - the client's match (`play/match.ts`: `play()` wires the scene and runs
+    the frame loop; `play/state.ts` holds the `Match` state and the `Frame`
+    values one stage hands to the next; `play/frame/` has the stages
+    `simulate`, `scene` (`observe`, `ride`), `feel` (`feel`, `animate`),
+    `camera`, `fight` and `draw` (`draw`, `overlay`)),
   - the scenery of Tranquility and Landfall in chunks of their own loaded with
     the map (`decor()` in `render.ts`: `tranquility.ts`, `landfall.ts`; each
     lazy chunk has its budget in `scripts/size.mjs`),

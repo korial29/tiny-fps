@@ -1,0 +1,154 @@
+import type { PlayerState, Rover, Snapshot, SocketLike } from '../../shared/types';
+import type { build } from '../../shared/world';
+import type { createRot } from '../survival/rot';
+import type { createAudio } from '../audio';
+import type { createHud } from '../hud';
+import type { Controls } from '../input';
+import type { createPredictor } from '../predict';
+import type { createPacing } from '../pacing';
+import type { Lobby } from '../lobby';
+import type { Overture } from '../overture/overture';
+import type { createTargeting } from '../targeting';
+import type { Renderer } from '../render';
+import type { createWatch } from '../watch';
+import type { createHunter } from './hunter';
+import type { ctfOf } from './ctf';
+import type { createMind } from './mind';
+import type { NetState } from './net';
+import type { createParts } from './parts';
+import type { createPreview } from './preview';
+import type { createTags } from './tags';
+import type { createVision } from './vision';
+
+/** The match's parts made by createParts() (parts.ts). */
+export type Parts = ReturnType<typeof createParts>;
+
+/**
+ * One match on the client (match.ts play()): the parts made once at its start, and the state its
+ * frame, its keys and the host's messages read and change. Made once; every stage of the frame takes it.
+ */
+export interface Match extends NetState {
+  ws: SocketLike;
+  canvas: HTMLCanvasElement;
+  progress: (step: number) => void;
+  overture: Overture | undefined;
+  world: ReturnType<typeof build>;
+  rd: Renderer | undefined;
+  predictor: ReturnType<typeof createPredictor>;
+  audio: ReturnType<typeof createAudio>;
+  hud: ReturnType<typeof createHud>;
+  ctl: Controls;
+  parts: Parts;
+  /** The bases, racks and weapons of the teams, for ctfOf() (ctf.ts). */
+  lists: Parameters<typeof ctfOf>[3];
+  bases: Match['lists']['bases'];
+  drawTags: ReturnType<typeof createTags>['frame'];
+  /** A player's team, from the roster. */
+  team: (id: number) => number | undefined;
+  /** Survival: a fallen xenomorph's body goes after a while. */
+  rot: ReturnType<typeof createRot>;
+  /** The bot view (watch.ts): B looks through a bot's eyes, the next one, then the own again. */
+  botcam: ReturnType<typeof createWatch>;
+  mind: ReturnType<typeof createMind>;
+  pacing: ReturnType<typeof createPacing>;
+  /** The menu's pictures (preview.ts). */
+  preview: ReturnType<typeof createPreview>;
+  /** The Hunter's shoulder cannon lock (hunter.ts). */
+  hunt: ReturnType<typeof createHunter>;
+  /** The Hunter's visions and scope (vision.ts). */
+  vision: ReturnType<typeof createVision>;
+  /** The rovers' and ships' aim, once its chunk is in (maps with vehicles only). */
+  targeting: ReturnType<typeof createTargeting> | undefined;
+  /** The character screen while it is open in the match. */
+  recast: Lobby | undefined;
+  /**
+   * The player has been in the game: Escape then opens the pause menu. Coming from the character
+   * screen he has picked already: the title screen is the pause menu, its first button Play.
+   */
+  started: boolean;
+  played: boolean;
+  open: boolean;
+  /** The own player is known, and the look angles start from where the host spawned it. */
+  ready: boolean;
+  /** When the own player last landed hard enough to hurt (ms): that hurt comes from no foe. */
+  thud: number;
+  /** The rover last driven (its index), whether the own player is seated, and since when (ms). */
+  wheel: number;
+  seated: boolean;
+  since: number;
+  last: number | undefined;
+  rendered: number | undefined;
+  /** When the station's klaxon last sounded: again every KLAXON ms in it while a strike counts down. */
+  blared: number;
+  displayed: number | undefined;
+  acc: number;
+  raf: number;
+  dead: boolean;
+  /** The loading step under way (STEPS): the map is built, the room is being joined. */
+  step: number;
+}
+
+/**
+ * What one stage of the frame works out for the next ones: the frame's own values, written over in
+ * place each frame (made once in play(), so the frame allocates nothing more for them).
+ */
+export interface Frame {
+  dt: number;
+  width: number;
+  height: number;
+  me: PlayerState | undefined;
+  others: PlayerState[];
+  st: Snapshot['station'] | undefined;
+  bunker: boolean;
+  flashed: (id: number) => boolean;
+  unnamed: (id: number) => boolean;
+  visible: PlayerState[];
+  eye: [number, number, number];
+  rovers: Rover[];
+  seat: { rover: number; seat: 0 | 1 } | undefined;
+  driving: boolean;
+  who: (id: number) => PlayerState | undefined;
+  ctf: ReturnType<typeof ctfOf> | undefined;
+  hit: { ev: number; fall: number };
+  car: Rover | undefined;
+  cam: [number, number, number];
+  k: number;
+  spy: PlayerState | undefined;
+  third: boolean;
+  pov: [number, number, number];
+  view: number;
+  pitch: number;
+  lens: Parameters<Renderer['frame']>[5];
+  shown: ReturnType<Parts['wrecks']['frame']>;
+}
+
+/** The frame's values before the first frame: each stage writes its own before the next reads them. */
+export const createFrame = (fx: Frame['lens']): Frame => ({
+  dt: 0,
+  width: 0,
+  height: 0,
+  me: undefined,
+  others: [],
+  st: undefined,
+  bunker: false,
+  flashed: () => false,
+  unnamed: () => false,
+  visible: [],
+  eye: [0, 0, 0],
+  rovers: [],
+  seat: undefined,
+  driving: false,
+  who: () => undefined,
+  ctf: undefined,
+  hit: { ev: 0, fall: 0 },
+  car: undefined,
+  cam: [0, 0, 0],
+  k: 0,
+  spy: undefined,
+  third: false,
+  pov: [0, 0, 0],
+  view: 0,
+  pitch: 0,
+  lens: fx,
+  shown: [],
+});

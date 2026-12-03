@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { HIGHLINE, ROOFTOPS } from '../shared/map';
-import { build } from '../shared/world';
-import type { WorldDef } from '../shared/world';
-import { STRIDE } from './mesh';
-import { city, level, scenery } from './render';
+import { HIGHLINE, ROOFTOPS } from '../../shared/map';
+import { build } from '../../shared/world';
+import type { WorldDef } from '../../shared/world';
+import { STRIDE } from '../mesh';
+import { city, level, scenery } from '../render';
 import { skyline } from './skyline';
 import { FAR, MARKS, PITCH, ROAD, STREET, area, deepen, grid, scale, street } from './street';
 

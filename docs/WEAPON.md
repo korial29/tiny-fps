@@ -1,27 +1,78 @@
 # Weapon
 
-The user's direction, 2026-11-06: a first gun, taken near the spawn. It is inspired by the Halo plasma pistol: a curved alien sidearm, violet metal with cyan glow strips. It fires lasers at a high rate, with an ammo counter and recoil. Players have 5 HP, and 5 hits put a player down. Health packs are spread over the map and give 2 HP each. A hit plays a hit sound to the shooter, as in Quake 3. Everything stays procedural, with no assets. The client budget is raised to 48 KB (the user, 2026-11-06).
+The user's direction, 2026-11-06: a first gun, taken near the spawn. It is
+inspired by the Halo plasma pistol: a curved alien sidearm, violet metal with
+cyan glow strips. It fires lasers at a high rate, with an ammo counter and
+recoil. Players have 5 HP, and 5 hits put a player down. Health packs are spread
+over the map and give 2 HP each. A hit plays a hit sound to the shooter, as in
+Quake 3. Everything stays procedural, with no assets. The client budget is
+raised to 48 KB (the user, 2026-11-06).
 
 ## Rules
 
-| Rule         | Value                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Health       | `HP_MAX` 5, a hit takes 1. No friendly fire. No regeneration.                                                                                                                                                                                                                                                                                                                                          |
-| Gun          | Taken at either team's rack (`TeamDef.rack`, within `RACK_R`; every rack serves both teams, the user 2026-11-24) with `AMMO_MAX` 60 shots. The rack fills on arrival only: stepping into the circle loads `AMMO_MAX` once, staying gives nothing more, and leaving and coming back loads it again (`PlayerState.rack` tells he is inside, on the wire). Lost when going down. `ammo` is -1 without it. |
-| Fire         | Hold                                                                                                                                                                                                                                                                                                                                                                                                   | Two hands, like a rifle (the user, 2026-11-07). The right hand holds the grip and the left closes round the front grip (`fore()`, `foregrip()`), its thumb up toward the barrel and the elbow down and out. The gun sits nearer the middle and the chest than the pistol so the left arm reaches: `RIFLE` in `body.ts` in first person, and shouldered on the runners (`shouldered()` in `gun.ts`, `stance()` in `soldier.ts`, the user, 2026-11-10: it hung across the belly): the butt plate in the hollow of the right shoulder (`POCKET`), the barrel along the look, the trunk turned behind it and leaning with its pitch (`carried()`: `BLADED` at least, then as far as it takes for the left wrist to be `BENT` from its shoulder, `LEAN`), so both elbows are bent and no collarbone turns to reach (the user, 2026-11-10: the arm stretched and pulled the shoulder out), and down and across at the low ready (`LOW`) in a sprint when not firing. The shoulder plates stay on the shoulders (`capped()` in `skin.ts`: a share of the upper arm's swing, none of its turn about itself). Its shots are seen to leave from the muzzle as drawn (`Runner.tip`, `Renderer.muzzle()`, `combat.ts`). Before this, the front grip was 13 cm out of the left arm's reach. `stance()` in `soldier.ts` poses a runner, and tests check that the left palm sits within 1.5 cm of the front grip. |
-| Recoil       | A view kick of `RECOIL` up per shot, on the client. The kick is in the pitch the inputs carry, so the host aims where the player sees. Sustained fire climbs.                                                                                                                                                                                                                                          |
-| Down         | At 0 HP the player lies down for `DOWN_TICKS` (2 s) and cannot move or fire. A carried flag drops where he fell, with the tackle's 2 s lock. Then he is back at a team spawn with full health and no gun.                                                                                                                                                                                              |
-| Health packs | `WorldDef.packs`, with the ammo packs and the rail cells up to `PACK_BITS` (48). Within `PACK_R` a pack gives `PACK_HP` (2) up to `HP_MAX`; a player at full health does not take it. It is back after `PACK_BACK` (20 s). `Snapshot.packs` holds the bits of the packs that are there: 48 bits on the wire (u16 then u32), read with arithmetic since the bitwise operators stop at 32.               |
-| Tackle       | Unchanged; it works with or without the gun.                                                                                                                                                                                                                                                                                                                                                           |
+Rule / Value
 
-The gun state (`hp`, `ammo`, `cool`, `down`, `shots`, `hits`) is in `PlayerState`. A shared step fires it from the inputs, so the client predicts its own shots and ammo exactly. Hits and damage are the host's. The `shots` and `hits` counters (u8, wrapping) go on the wire, so every client flashes the others' muzzles, and the shooter hears a hit when its `hits` changes.
+- Health: `HP_MAX` 5, a hit takes 1. No friendly fire. No regeneration.
+- Gun: Taken at either team's rack (`TeamDef.rack`, within `RACK_R`; every rack
+  serves both teams, the user 2026-11-24) with `AMMO_MAX` 60 shots. The rack
+  fills on arrival only: stepping into the circle loads `AMMO_MAX` once, staying
+  gives nothing more, and leaving and coming back loads it again
+  (`PlayerState.rack` tells he is inside, on the wire). Lost when going down.
+  `ammo` is -1 without it.
+- Fire: Hold | Two hands, like a rifle (the user, 2026-11-07). The right hand
+  holds the grip and the left closes round the front grip (`fore()`,
+  `foregrip()`), its thumb up toward the barrel and the elbow down and out. The
+  gun sits nearer the middle and the chest than the pistol so the left arm
+  reaches: `RIFLE` in `body.ts` in first person, and shouldered on the runners
+  (`shouldered()` in `gun.ts`, `stance()` in `soldier.ts`, the user, 2026-11-10:
+  it hung across the belly): the butt plate in the hollow of the right shoulder
+  (`POCKET`), the barrel along the look, the trunk turned behind it and leaning
+  with its pitch (`carried()`: `BLADED` at least, then as far as it takes for
+  the left wrist to be `BENT` from its shoulder, `LEAN`), so both elbows are
+  bent and no collarbone turns to reach (the user, 2026-11-10: the arm stretched
+  and pulled the shoulder out), and down and across at the low ready (`LOW`) in
+  a sprint when not firing. The shoulder plates stay on the shoulders
+  (`capped()` in `skin.ts`: a share of the upper arm's swing, none of its turn
+  about itself). Its shots are seen to leave from the muzzle as drawn
+  (`Runner.tip`, `Renderer.muzzle()`, `combat.ts`). Before this, the front grip
+  was 13 cm out of the left arm's reach. `stance()` in `soldier.ts` poses a
+  runner, and tests check that the left palm sits within 1.5 cm of the front
+  grip.
+- Recoil: A view kick of `RECOIL` up per shot, on the client. The kick is in the
+  pitch the inputs carry, so the host aims where the player sees. Sustained fire
+  climbs.
+- Down: At 0 HP the player lies down for `DOWN_TICKS` (2 s) and cannot move or
+  fire. A carried flag drops where he fell, with the tackle's 2 s lock. Then he
+  is back at a team spawn with full health and no gun.
+- Health packs: `WorldDef.packs`, with the ammo packs and the rail cells up to
+  `PACK_BITS` (48). Within `PACK_R` a pack gives `PACK_HP` (2) up to `HP_MAX`; a
+  player at full health does not take it. It is back after `PACK_BACK` (20 s).
+  `Snapshot.packs` holds the bits of the packs that are there: 48 bits on the
+  wire (u16 then u32), read with arithmetic since the bitwise operators stop at 32.
+- Tackle: Unchanged; it works with or without the gun.
+
+The gun state (`hp`, `ammo`, `cool`, `down`, `shots`, `hits`) is in
+`PlayerState`. A shared step fires it from the inputs, so the client predicts
+its own shots and ammo exactly. Hits and damage are the host's. The `shots` and
+`hits` counters (u8, wrapping) go on the wire, so every client flashes the
+others' muzzles, and the shooter hears a hit when its `hits` changes.
 
 ## Steps
 
-| #   | Step              | What changes                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| --- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Rules on the host | `gun.ts`: the shared trigger (cooldown, ammo, shots counter) run with every input on the host and in the predictor, and the hitscan against rewound others. Damage, going down, respawn, flag drop, racks and packs in the room. The inputs carry `KEY.FIRE` (keys go to 9 bits); the snapshot carries `hp`, `ammo`, `down`, `shots`, `hits` and `packs`. Racks and packs placed on HIGHLINE and ROOFTOPS.                       |
-| 2   | Gun and feedback  | The gun model, a procedural curved pistol in the right hand of the own body and of every runner. Laser beams with a muzzle flash and impact sparks. The recoil kick. A down pose and a fade for a fallen runner. A HUD with health pips and an ammo counter, and a hurt flash. Sounds: the laser, the Quake 3 style hit sound, hurt, down, gun and pack pickups. Rack and pack models on the map. Fire on the left mouse button. |
+Step / What changes
+
+- 1 / Rules on the host: `gun.ts`: the shared trigger (cooldown, ammo, shots
+  counter) run with every input on the host and in the predictor, and the
+  hitscan against rewound others. Damage, going down, respawn, flag drop, racks
+  and packs in the room. The inputs carry `KEY.FIRE` (keys go to 9 bits); the
+  snapshot carries `hp`, `ammo`, `down`, `shots`, `hits` and `packs`. Racks and
+  packs placed on HIGHLINE and ROOFTOPS.
+- 2 / Gun and feedback: The gun model, a procedural curved pistol in the right
+  hand of the own body and of every runner. Laser beams with a muzzle flash and
+  impact sparks. The recoil kick. A down pose and a fade for a fallen runner. A
+  HUD with health pips and an ammo counter, and a hurt flash. Sounds: the laser,
+  the Quake 3 style hit sound, hurt, down, gun and pack pickups. Rack and pack
+  models on the map. Fire on the left mouse button.
 
 Steps 1 and 2 are done.
 
@@ -29,138 +80,369 @@ Steps 1 and 2 are done.
 
 - The gun is aligned with the shot: its barrel points where the laser goes, and the laser leaves its muzzle.
 - The gun's top is smooth, and it shows the ammo count on its back, glowing digits facing the player.
-- Ammo packs are spread over the map (`WorldDef.ammo`): within `PACK_R` a player with the gun and fewer than `AMMO_MAX` shots takes `AMMO_PACK` (20) shots, up to `AMMO_MAX`. A player without the gun does not take it. It is back after `AMMO_BACK` (10 s; the user, 2026-11-08). On HIGHLINE there are 20: nine per half (two on the Spine, four in Midtown, three on the Lowline), mirrored, and a pair in the plaza. Their bits follow the health packs' in `Snapshot.packs`.
+- Ammo packs are spread over the map (`WorldDef.ammo`): within `PACK_R` a player
+  with the gun and fewer than `AMMO_MAX` shots takes `AMMO_PACK` (20) shots, up
+  to `AMMO_MAX`. A player without the gun does not take it. It is back after
+  `AMMO_BACK` (10 s; the user, 2026-11-08). On HIGHLINE there are 20: nine per
+  half (two on the Spine, four in Midtown, three on the Lowline), mirrored, and
+  a pair in the plaza. Their bits follow the health packs' in `Snapshot.packs`.
 
 ## The electric katana (the user, 2026-11-06)
 
-A second weapon: a katana with a cyan electric glow along the blade. Its cut depends on the direction key held: a thrust, a cut across or a slash from above. The client budget is raised to 56 KB for it (the user, 2026-11-06).
+A second weapon: a katana with a cyan electric glow along the blade. Its cut
+depends on the direction key held: a thrust, a cut across or a slash from above.
+The client budget is raised to 56 KB for it (the user, 2026-11-06).
 
-| Rule    | Value                                                                                                                                                                                                                                                                                                                                                                     |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pickup  | Taken at either team's katana rack (`TeamDef.blade`, within `RACK_R`), next to the gun rack. No ammo. Lost on going down, with the gun.                                                                                                                                                                                                                                   |
-| In hand | A player carries both. `KEY.BLADE` says which one he wants in hand: 1 the gun, 2 the katana, the wheel swaps. Without the gun the katana is in hand whatever the bit says, and it stays in hand through a swing, so a cut that started always strikes. `PlayerState.wield` is the result of the step.                                                                     |
-| Cuts    | FIRE with the katana in hand starts a cut when the last swing is over (`swing` 0), unless the hands are busy (a hang, a climb). LEFT or RIGHT alone cuts across from that side, else FORWARD thrusts, else it slashes down. The numbers per cut are in `CUTS`: thrust 2 HP, 2.4 m, a narrow line, 0.4 s; across 2 HP, 1.9 m, a wide arc, 0.5 s; slash 3 HP, 1.9 m, 0.6 s. |
-| Hit     | Host only, on the strike tick, against the enemies as the attacker saw them (`Room.rewind`). Every enemy in the cut's reach and arc is hit, and the attacker's `hits` goes up once.                                                                                                                                                                                       |
-| Shock   | A hit that does not put the enemy down shocks him: a stumble of `SHOCK_TICKS` (0.4 s), thrown `SHOCK_KNOCK` the way the blade goes (a thrust and a slash along the attacker's look, a cut across toward the side it ends on). `zap` tells the client it is a shock, not a tackle: no tackle banner. It does not drop a carried flag; going down does.                     |
-| On wire | `blade`, `wield`, `zap` in the top 3 bits of the gun field (bits 21, 22, 23). One byte more per player (46): bits 0-5 `swing`, bits 6-7 `cut`. The input keys take 10 bits.                                                                                                                                                                                               |
+Rule / Value
 
-`gun.ts` `step()` runs the katana with the gun: the rack, the choice of the weapon in hand, the swing timer. It returns which weapon struck on this step, so the host resolves a shot or a cut. Both are predicted by the client exactly; the hits and the shock are the host's. `step()` returns `STRIKE.NONE`, `STRIKE.SHOT` or `STRIKE.CUT` (gun.ts); `blade.ts` has `cutOf(keys)`, `strike(world, attacker, foes)` and `knock(attacker)`.
+- Pickup: Taken at either team's katana rack (`TeamDef.blade`, within `RACK_R`),
+  next to the gun rack. No ammo. Lost on going down, with the gun.
+- In hand: A player carries both. `KEY.BLADE` says which one he wants in hand: 1
+  the gun, 2 the katana, the wheel swaps. Without the gun the katana is in hand
+  whatever the bit says, and it stays in hand through a swing, so a cut that
+  started always strikes. `PlayerState.wield` is the result of the step.
+- Cuts: FIRE with the katana in hand starts a cut when the last swing is over
+  (`swing` 0), unless the hands are busy (a hang, a climb). LEFT or RIGHT alone
+  cuts across from that side, else FORWARD thrusts, else it slashes down. The
+  numbers per cut are in `CUTS`: thrust 2 HP, 2.4 m, a narrow line, 0.4 s;
+  across 2 HP, 1.9 m, a wide arc, 0.5 s; slash 3 HP, 1.9 m, 0.6 s.
+- Hit: Host only, on the strike tick, against the enemies as the attacker saw
+  them (`Room.rewind`). Every enemy in the cut's reach and arc is hit, and the
+  attacker's `hits` goes up once.
+- Shock: A hit that does not put the enemy down shocks him: a stumble of
+  `SHOCK_TICKS` (0.4 s), thrown `SHOCK_KNOCK` the way the blade goes (a thrust
+  and a slash along the attacker's look, a cut across toward the side it ends
+  on). `zap` tells the client it is a shock, not a tackle: no tackle banner. It
+  does not drop a carried flag; going down does.
+- On wire: `blade`, `wield`, `zap` in the top 3 bits of the gun field (bits 21,
+  22, 23). One byte more per player (46): bits 0-5 `swing`, bits 6-7 `cut`. The
+  input keys take 10 bits.
 
-| #   | Step            | What changes                                                                                                                                                                                                                                                                                                                                                                               |
-| --- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 3   | Katana rules    | `blade.ts`: the cut a key set gives, and the strike test. `step()` with the katana, the room's strike, the damage and the shock, `zap`. The wire. Katana racks on HIGHLINE and ROOFTOPS.                                                                                                                                                                                                   |
-| 4   | Katana and feel | The model: a slightly curved blade with a cyan glow and crackling arcs, a round guard, a wrapped grip, in the own right hand and in every runner's. The three cuts in first person and on the runners, a glowing trail. The electric hit: sparks, the shocked runner crackles. Sounds: draw, swing, electric hit. HUD: the weapon in hand. 1, 2 and the wheel. The katana rack on the map. |
+`gun.ts` `step()` runs the katana with the gun: the rack, the choice of the
+weapon in hand, the swing timer. It returns which weapon struck on this step, so
+the host resolves a shot or a cut. Both are predicted by the client exactly; the
+hits and the shock are the host's. `step()` returns `STRIKE.NONE`, `STRIKE.SHOT`
+or `STRIKE.CUT` (gun.ts); `blade.ts` has `cutOf(keys)`,
+`strike(world, attacker, foes)` and `knock(attacker)`.
 
-Step 3 is done: racks on HIGHLINE (47, 26, 231.5 and its mirror) and ROOFTOPS (13.5, 10, 69 and 14.5, 12.4, -1.2), 2.5 m from the gun rack.
+Step / What changes
 
-The racks stand on the armoury (the user, 2026-11-07): on HIGHLINE a plinth 1.5 m high in the team colour, past the flag ahead of the spawns, with the gun rack at (30.75, 27.5, 217) and the katana rack 2.5 m from it, and their mirrors. They are in sight from the spawns, and a player takes them by running there and jumping up, as in the Hunger Games: `PICK_H` keeps the roof under them out of reach. ROOFTOPS keeps its racks on the spawn roof.
+- 3 / Katana rules: `blade.ts`: the cut a key set gives, and the strike test.
+  `step()` with the katana, the room's strike, the damage and the shock, `zap`.
+  The wire. Katana racks on HIGHLINE and ROOFTOPS.
+- 4 / Katana and feel: The model: a slightly curved blade with a cyan glow and
+  crackling arcs, a round guard, a wrapped grip, in the own right hand and in
+  every runner's. The three cuts in first person and on the runners, a glowing
+  trail. The electric hit: sparks, the shocked runner crackles. Sounds: draw,
+  swing, electric hit. HUD: the weapon in hand. 1, 2 and the wheel. The katana
+  rack on the map.
 
-Step 4 is done: `katana.ts` (the model, its hold and the cut keys in camera space), `trail.ts`, the cuts in `body.ts` and `soldier.ts`, the rack in `props.ts`. The weapon choice is in `input.ts`, the shock beat in `beats.ts`, the sparks and crackle in `beams/tracer.ts`. With empty hands the own arms hang out of view and swing with the stride (the user, 2026-11-06).
+Step 3 is done: racks on HIGHLINE (47, 26, 231.5 and its mirror) and ROOFTOPS
+(13.5, 10, 69 and 14.5, 12.4, -1.2), 2.5 m from the gun rack.
+
+The racks stand on the armoury (the user, 2026-11-07): on HIGHLINE a plinth 1.5
+m high in the team colour, past the flag ahead of the spawns, with the gun rack
+at (30.75, 27.5, 217) and the katana rack 2.5 m from it, and their mirrors. They
+are in sight from the spawns, and a player takes them by running there and
+jumping up, as in the Hunger Games: `PICK_H` keeps the roof under them out of
+reach. ROOFTOPS keeps its racks on the spawn roof.
+
+Step 4 is done: `katana.ts` (the model, its hold and the cut keys in camera
+space), `trail.ts`, the cuts in `body.ts` and `soldier.ts`, the rack in
+`props.ts`. The weapon choice is in `input.ts`, the shock beat in `beats.ts`,
+the sparks and crackle in `beams/tracer.ts`. With empty hands the own arms hang
+out of view and swing with the stride (the user, 2026-11-06).
 
 ## A longer katana, two hands, limb cuts (the user, 2026-11-06)
 
-The katana gets longer, is held in both hands and swings wider. The cut that puts a foe down takes off the limb the blade crosses. The limb cut is only drawn: it changes no rule.
+The katana gets longer, is held in both hands and swings wider. The cut that
+puts a foe down takes off the limb the blade crosses. The limb cut is only
+drawn: it changes no rule.
 
-| Rule   | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Blade  | About 1 m from the guard to the point (was 74 cm), with a grip long enough for two hands with a gap. Reach is 0.25 m longer (`CUTS`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Hands  | Both hands on the grip, in the guard and in every cut, in the first person and on the other runners.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Swings | Longer (`CUTS`: 28, 34, 34 and 40 ticks), with a real wind-up (out at the side, above the head, a pull back for the thrust) and a full follow-through. The strike still passes the middle of the view.                                                                                                                                                                                                                                                                                                                                                                                                |
-| Limb   | `limbOf(p, f)` in `blade.ts`: where the cut crosses the foe's body. The blade's line runs along the look from the chest, so a level cut meets the arms. Thrust and the cuts across: its height at his distance, as a share of his height. Above `NECK` the head, below `HIPS` a leg, else an arm. The side is the one the blade meets first: for a cut across, the side it comes from; for a thrust, the side where the line enters his body. A thrust within `MIDLINE` of his middle at arm height takes nothing. A slash takes the head within `MIDLINE`, else the arm on the side where it enters. |
-| State  | `PlayerState.lost` (`LIMB`) is set by the room when a cut puts a player down, and cleared when he is back up. Shots never set it. On the wire: a new byte at the end of the player record (47 bytes), bits 0-2.                                                                                                                                                                                                                                                                                                                                                                                       |
-| Look   | The limb comes off at its joint with the body (head at the neck, arm at the shoulder, leg at the hip) as a separate piece that falls, bounces and lies on the roof until the body is gone. Both cut faces are capped and glow red-orange, cauterized; cyan sparks burst at the cut and the stump spits a few more for a second. No blood.                                                                                                                                                                                                                                                             |
+Rule / Value
+
+- Blade: About 1 m from the guard to the point (was 74 cm), with a grip long
+  enough for two hands with a gap. Reach is 0.25 m longer (`CUTS`).
+- Hands: Both hands on the grip, in the guard and in every cut, in the first
+  person and on the other runners.
+- Swings: Longer (`CUTS`: 28, 34, 34 and 40 ticks), with a real wind-up (out at
+  the side, above the head, a pull back for the thrust) and a full
+  follow-through. The strike still passes the middle of the view.
+- Limb: `limbOf(p, f)` in `blade.ts`: where the cut crosses the foe's body. The
+  blade's line runs along the look from the chest, so a level cut meets the
+  arms. Thrust and the cuts across: its height at his distance, as a share of
+  his height. Above `NECK` the head, below `HIPS` a leg, else an arm. The side
+  is the one the blade meets first: for a cut across, the side it comes from;
+  for a thrust, the side where the line enters his body. A thrust within
+  `MIDLINE` of his middle at arm height takes nothing. A slash takes the head
+  within `MIDLINE`, else the arm on the side where it enters.
+- State: `PlayerState.lost` (`LIMB`) is set by the room when a cut puts a player
+  down, and cleared when he is back up. Shots never set it. On the wire: a new
+  byte at the end of the player record (47 bytes), bits 0-2.
+- Look: The limb comes off at its joint with the body (head at the neck, arm at
+  the shoulder, leg at the hip) as a separate piece that falls, bounces and lies
+  on the roof until the body is gone. Both cut faces are capped and glow
+  red-orange, cauterized; cyan sparks burst at the cut and the stump spits a few
+  more for a second. No blood.
 
 Steps:
 
-5. Rules: `limbOf()` and its tests, `lost` set in `Room.cut()` and cleared on respawn, the wire byte. The longer `CUTS` numbers are in the contract.
-6. Katana: the longer blade and grip in `katana.ts`, the two-hand guard and the wider cut keys, in the first person (`body.ts`) and on the runners (`soldier.ts`).
-7. Limb cuts: the severed piece (the skin's triangles of the limb's joints, see `skin.ts`), its fall, the caps and the sparks, drawn for a runner whose `lost` is set.
+5. Rules: `limbOf()` and its tests, `lost` set in `Room.cut()` and cleared on
+   respawn, the wire byte. The longer `CUTS` numbers are in the contract.
+6. Katana: the longer blade and grip in `katana.ts`, the two-hand guard and the
+   wider cut keys, in the first person (`body.ts`) and on the runners
+   (`soldier.ts`).
+7. Limb cuts: the severed piece (the skin's triangles of the limb's joints, see
+   `skin.ts`), its fall, the caps and the sparks, drawn for a runner whose
+   `lost` is set.
 
-Steps 5, 6 and 7 are done. The blade is 1.0 m with a 26 cm grip, the left hand 14 cm behind the right; the runners hold it in a swordsman's middle guard (the user, 2026-11-10: stand like a samurai; before, upright before the right shoulder): both hands on the grip before the navel, the blade rising ahead to a foe's throat (`CARRY` in `soldier.ts`), the right foot forward, the left heel up, the knees soft and the back straight (`KAMAE` in `gait/constants.ts`); running, the legs stride and the hands stay in the guard. The cuts start from it and come back to it. The skin is split along the rings where each limb's loft meets the trunk (`cut()` in `skin.ts`), and `limbs.ts` throws and lands the piece.
+Steps 5, 6 and 7 are done. The blade is 1.0 m with a 26 cm grip, the left hand
+14 cm behind the right; the runners hold it in a swordsman's middle guard (the
+user, 2026-11-10: stand like a samurai; before, upright before the right
+shoulder): both hands on the grip before the navel, the blade rising ahead to a
+foe's throat (`CARRY` in `soldier.ts`), the right foot forward, the left heel
+up, the knees soft and the back straight (`KAMAE` in `gait/constants.ts`);
+running, the legs stride and the hands stay in the guard. The cuts start from it
+and come back to it. The skin is split along the rings where each limb's loft
+meets the trunk (`cut()` in `skin.ts`), and `limbs.ts` throws and lands the
+piece.
 
 ## The hold, like Jedi Knight 2 (the user, 2026-11-07)
 
-The user found the katana badly held and the arms twisted, and pointed at Jedi Knight 2's first-person saber fights. Measured before the fix: the wrist turned up to 127° against the forearm and bent up to 171°, and the elbow twisted up to 177°. The hands were placed from the blade alone, both with the right hand's turn, so the mirrored left hand held the grip backwards, and the arm only swung the shortest way to them.
+The user found the katana badly held and the arms twisted, and pointed at Jedi
+Knight 2's first-person saber fights. Measured before the fix: the wrist turned
+up to 127° against the forearm and bent up to 171°, and the elbow twisted up to
+177°. The hands were placed from the blade alone, both with the right hand's
+turn, so the mirrored left hand held the grip backwards, and the arm only swung
+the shortest way to them.
 
-- `wield()` in `body/wield.ts` places one arm on the grip for both the own body and the runners. The hand comes first: its axis leaves the handle on the shoulder's side, the thumb along the handle. The elbow goes where the forearm carries on that axis, and it is a hinge. The forearm's turn about itself is split half at the elbow, half at the wrist.
-- The guard holds the hands low, at the bottom of the view, the blade leaning forward: more blade than hands (the user, 2026-11-07).
-- The cuts swing the whole arms (the user, 2026-11-07: "the moves start from the wrist only"). The hands go round a wide arc with the blade pointing out along it: over the left shoulder, across the middle and out low to the right for the cut from the left (40 to 55 cm of travel), above the head and down to the bottom of the view for the slash, back to the right hip and out for the thrust. The cut from the right is written apart, shorter on its wind-up, where the left arm reaches across the chest. Every key keeps both grips within 0.6 m of their shoulders, so the arms reach them standing and running.
-- The wrists do not bend at all (the user, 2026-11-07: "the wrists still bend; arm movement only", after a slow-motion video of real cuts). `clasp()` in `body.ts` holds the katana and both fists as one rigid piece: each hand at a fixed turn about the handle, its forearm carrying on along its fingers, so each elbow is a forearm's length back from its wrist. The piece goes the least way from where the cut puts it (a radian of the blade weighing as 10 cm of the hands) to where both elbows are an upper arm's length from their shoulders: two equations in six unknowns, a few Gauss-Newton steps. The shoulders shrug first (`shrug()`), so the solve sees them where they end. Both wrists stay within a degree of straight through every cut, in the first person and on the runners; the cut keys' hand positions were searched for it, and the strikes aim level again.
-- The body moves with the cut (the user, 2026-11-07: "only the forearms move"). `trunk()` in `katana.ts` gives the trunk a twist, a bend and a lean through each cut, 0 in the guard. The chest takes 60 % of it and the waist 40 %. A cut across coils toward its wind-up and unwinds hard through the strike (±0.55 rad). A slash arches back, then folds over. A thrust draws the right shoulder back, then drives it out with a lean into the point. The body on its feet turns `SWAY` (20 %) of the twist. The runner's hands go round with the whole twist; in the first person the view turns `SWAY` of it and the hands 30 % more, so they stay on screen. The bend stays the trunk's own, so a strike stays on the crosshair. `wield()` raises the clavicle with a hand over the shoulder and brings it forward with a long reach.
+- `wield()` in `body/wield.ts` places one arm on the grip for both the own body
+  and the runners. The hand comes first: its axis leaves the handle on the
+  shoulder's side, the thumb along the handle. The elbow goes where the forearm
+  carries on that axis, and it is a hinge. The forearm's turn about itself is
+  split half at the elbow, half at the wrist.
+- The guard holds the hands low, at the bottom of the view, the blade leaning
+  forward: more blade than hands (the user, 2026-11-07).
+- The cuts swing the whole arms (the user, 2026-11-07: "the moves start from the
+  wrist only"). The hands go round a wide arc with the blade pointing out along
+  it: over the left shoulder, across the middle and out low to the right for the
+  cut from the left (40 to 55 cm of travel), above the head and down to the
+  bottom of the view for the slash, back to the right hip and out for the
+  thrust. The cut from the right is written apart, shorter on its wind-up, where
+  the left arm reaches across the chest. Every key keeps both grips within 0.6 m
+  of their shoulders, so the arms reach them standing and running.
+- The wrists do not bend at all (the user, 2026-11-07: "the wrists still bend;
+  arm movement only", after a slow-motion video of real cuts). `clasp()` in
+  `body.ts` holds the katana and both fists as one rigid piece: each hand at a
+  fixed turn about the handle, its forearm carrying on along its fingers, so
+  each elbow is a forearm's length back from its wrist. The piece goes the least
+  way from where the cut puts it (a radian of the blade weighing as 10 cm of the
+  hands) to where both elbows are an upper arm's length from their shoulders:
+  two equations in six unknowns, a few Gauss-Newton steps. The shoulders shrug
+  first (`shrug()`), so the solve sees them where they end. Both wrists stay
+  within a degree of straight through every cut, in the first person and on the
+  runners; the cut keys' hand positions were searched for it, and the strikes
+  aim level again.
+- The body moves with the cut (the user, 2026-11-07: "only the forearms move").
+  `trunk()` in `katana.ts` gives the trunk a twist, a bend and a lean through
+  each cut, 0 in the guard. The chest takes 60 % of it and the waist 40 %. A cut
+  across coils toward its wind-up and unwinds hard through the strike (±0.55
+  rad). A slash arches back, then folds over. A thrust draws the right shoulder
+  back, then drives it out with a lean into the point. The body on its feet
+  turns `SWAY` (20 %) of the twist. The runner's hands go round with the whole
+  twist; in the first person the view turns `SWAY` of it and the hands 30 %
+  more, so they stay on screen. The bend stays the trunk's own, so a strike
+  stays on the crosshair. `wield()` raises the clavicle with a hand over the
+  shoulder and brings it forward with a long reach.
 
 ## The blade stays in the plane of the cut (the user, 2026-11-08)
 
-The user saw the wrist bend and the blade swing out sideways in the cuts: "the katana stays straight ahead, the arms and the chest go with the cut, the wrists do not move; a diagonal is fine". Two causes:
+The user saw the wrist bend and the blade swing out sideways in the cuts: "the
+katana stays straight ahead, the arms and the chest go with the cut, the wrists
+do not move; a diagonal is fine". Two causes:
 
-- The keys gave the blade its own direction, which turned round the hands: back over the head, then out level to the right after a cut across.
-- `clasp()` turned the blade freely to reach the arms' length (a radian weighed as 10 cm of the hands): up to 0.6 rad out of its line.
+- The keys gave the blade its own direction, which turned round the hands: back
+  over the head, then out level to the right after a cut across.
+- `clasp()` turned the blade freely to reach the arms' length (a radian weighed
+  as 10 cm of the hands): up to 0.6 rad out of its line.
 
 The fix:
 
-- `swung()` in `katana.ts` keys the cuts by the grip alone. The blade lies in the plane of the cut, `WRISTS` (1 rad) above the line from the shoulders to the grip, so it rises and falls with the arms.
-- The planes: upright for the slash and the leap, leaning 0.7 rad for the cuts across (now diagonals, from high on one side to low on the other), 0.85 rad for the arc's cut. The cuts from the right go half as far on the far side (`FAR`), where the right arm reaches across the body. A test fails if the blade leaves its plane, lies out level to a side or points back.
-- `clasp()` now weighs a radian of the blade as 3 m of the hands: the hands move, the blade keeps its line. `GUARD` and the runners' `CARRY` became the hold the old solve drew, so the guard and the carry do not change.
-- Left as it is: in a cut from the right, the left elbow comes up into the left of the view at the strike for a few frames.
+- `swung()` in `katana.ts` keys the cuts by the grip alone. The blade lies in
+  the plane of the cut, `WRISTS` (1 rad) above the line from the shoulders to
+  the grip, so it rises and falls with the arms.
+- The planes: upright for the slash and the leap, leaning 0.7 rad for the cuts
+  across (now diagonals, from high on one side to low on the other), 0.85 rad
+  for the arc's cut. The cuts from the right go half as far on the far side
+  (`FAR`), where the right arm reaches across the body. A test fails if the
+  blade leaves its plane, lies out level to a side or points back.
+- `clasp()` now weighs a radian of the blade as 3 m of the hands: the hands
+  move, the blade keeps its line. `GUARD` and the runners' `CARRY` became the
+  hold the old solve drew, so the guard and the carry do not change.
+- Left as it is: in a cut from the right, the left elbow comes up into the left
+  of the view at the strike for a few frames.
 
 ## Wider swings, special cuts, the curve (the user, 2026-11-07)
 
-The user asked for even wider swings with the arms, a special move on a double click (a full turn while cutting for the cut across, the others left to us), and the blade's curve the right way round.
+The user asked for even wider swings with the arms, a special move on a double
+click (a full turn while cutting for the cut across, the others left to us), and
+the blade's curve the right way round.
 
-- The curve: the point rises toward the spine and the edge is on the outside of the curve, as on a katana. In the guard the spine faces the wielder, so the blade curves slightly toward him.
-- Wider: the first-person trunk turns toward the hands (0.6 rad per metre of the grip off the guard, `body.ts`), as the runners' already did. The shoulders follow and the keys go further: the cut across travels 64 cm, and the slash rises higher.
-- G or the right button (the user, 2026-11-20) sends one step with `KEY.SPECIAL` alone (`input.ts`): with the katana in hand and no swing running, it cuts the energy arc, `ARC_L` with LEFT alone held, else `ARC_R`, whatever else is held. A double left click (`DOUBLE_CLICK_MS`, 300 ms) sends one step with FIRE and `KEY.SPECIAL`, but for the rifle and at a ship's stick: the keys pick the special of their cut, the cut plus `SPECIAL_CUT` (lunge, arc, leap). A press during a swing does nothing: no cut is turned into its special any more (the xenomorph's tail still is, `SPECIAL_LATE`).
+- The curve: the point rises toward the spine and the edge is on the outside of
+  the curve, as on a katana. In the guard the spine faces the wielder, so the
+  blade curves slightly toward him.
+- Wider: the first-person trunk turns toward the hands (0.6 rad per metre of the
+  grip off the guard, `body.ts`), as the runners' already did. The shoulders
+  follow and the keys go further: the cut across travels 64 cm, and the slash
+  rises higher.
+- G or the right button (the user, 2026-11-20) sends one step with `KEY.SPECIAL`
+  alone (`input.ts`): with the katana in hand and no swing running, it cuts the
+  energy arc, `ARC_L` with LEFT alone held, else `ARC_R`, whatever else is held.
+  A double left click (`DOUBLE_CLICK_MS`, 300 ms) sends one step with FIRE and
+  `KEY.SPECIAL`, but for the rifle and at a ship's stick: the keys pick the
+  special of their cut, the cut plus `SPECIAL_CUT` (lunge, arc, leap). A press
+  during a swing does nothing: no cut is turned into its special any more (the
+  xenomorph's tail still is, `SPECIAL_LATE`).
 
-| Special | Keys   | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lunge   | W      | 36 ticks, strikes at 12, reach 3.2 m, 3 hp. From a floor he is thrown along the look at `LUNGE_SPEED` (13 m/s) for a dash's burst; it spends the dash. Drawn back deep to the hip, then the arms straight out, held through the throw.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Arc     | A or D | 46 ticks, strikes at 20 (the user, 2026-11-08: it replaces a spin). A heavy cut down across: raised high over the shoulder on its side, down through the middle, out low on the other. The blade strikes no one. At the strike it throws an arc of energy (`wave()`, plasma.ts) from the eye along the look: `ARC_SPEED` (24 m/s), `ARC_RANGE` (15 m) at most, stopped by the first brush, and it meets a body `ARC_R` (0.6 m) off its line. The foe it meets takes 3 hp. If he stays up he is floored: a stumble of `FLOOR_TICKS` (63) with `zap`, thrown `ARC_KNOCK` (7 m/s) along its flight, and he drops the flag. While `floored()` (the stun over `SHOCK_TICKS`, about 0.65 s) he lies down and his keys do not move him; the last 0.4 s is a shock's stumble while he gets up. One it puts down loses the limb a cut across along its line would take. Drawn as a cyan crescent tilted the way the blade came down. |
-| Leap    | none   | 58 ticks, strikes at 40, reach 2.4 m, 4 hp. From a floor he jumps `LEAP_SPEED` (7.5 m/s, 1.4 m up): the arms raised high through the jump, the blow down just before the landing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+Special / Keys / Rule
 
-The cut is 3 bits on the wire (bits 6-7 of the swing byte and bit 3 of the `lost` byte), the keys 11 bits. A special goes as its base cut for the limb it takes off.
+- Lunge / W: 36 ticks, strikes at 12, reach 3.2 m, 3 hp. From a floor he is
+  thrown along the look at `LUNGE_SPEED` (13 m/s) for a dash's burst; it spends
+  the dash. Drawn back deep to the hip, then the arms straight out, held through
+  the throw.
+- Arc / A or D: 46 ticks, strikes at 20 (the user, 2026-11-08: it replaces a
+  spin). A heavy cut down across: raised high over the shoulder on its side,
+  down through the middle, out low on the other. The blade strikes no one. At
+  the strike it throws an arc of energy (`wave()`, plasma.ts) from the eye along
+  the look: `ARC_SPEED` (24 m/s), `ARC_RANGE` (15 m) at most, stopped by the
+  first brush, and it meets a body `ARC_R` (0.6 m) off its line. The foe it
+  meets takes 3 hp. If he stays up he is floored: a stumble of `FLOOR_TICKS`
+  (63) with `zap`, thrown `ARC_KNOCK` (7 m/s) along its flight, and he drops the
+  flag. While `floored()` (the stun over `SHOCK_TICKS`, about 0.65 s) he lies
+  down and his keys do not move him; the last 0.4 s is a shock's stumble while
+  he gets up. One it puts down loses the limb a cut across along its line would
+  take. Drawn as a cyan crescent tilted the way the blade came down.
+- Leap / none: 58 ticks, strikes at 40, reach 2.4 m, 4 hp. From a floor he jumps
+  `LEAP_SPEED` (7.5 m/s, 1.4 m up): the arms raised high through the jump, the
+  blow down just before the landing.
+
+The cut is 3 bits on the wire (bits 6-7 of the swing byte and bit 3 of the
+`lost` byte), the keys 11 bits. A special goes as its base cut for the limb it
+takes off.
 
 ## Saber locks (the user, 2026-11-07)
 
-After Jedi Outcast: when two foes cut at the same time, the blades lock; the faster clicker wins, and either can step out by going a few steps aside or back. The user chose: the loser is hit and thrown back, and a lock needs the two cuts at the same time, face to face.
+After Jedi Outcast: when two foes cut at the same time, the blades lock; the
+faster clicker wins, and either can step out by going a few steps aside or back.
+The user chose: the loser is hit and thrown back, and a lock needs the two cuts
+at the same time, face to face.
 
-| Rule    | Value                                                                                                                                                                                                                                                                                                                                                                                                |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trigger | `crossing()` in `blade.ts`, when a cut strikes and reaches a foe who swings the katana too: his strike is within `LOCK_WINDOW` ticks (9, 0.15 s) of now, before or after, each is in the other's reach and faces him within `LOCK_FACING` (0.9 rad), and neither is locked. The room locks both: no cut lands, the swings stop, they stand still. Specials count.                                    |
-| In it   | `step()` keeps the locked player where he is with the katana in hand and starts nothing. Each FIRE press counts one `pushes` (a press, not a hold: `pressed` keeps the last step's FIRE). A side or back key held counts `away`. `lock` runs down from `LOCK_TICKS` (240, 4 s) to 1 and waits for the host.                                                                                          |
-| Ends    | The room checks after each input. The first to lead by `LOCK_WIN` (8) presses wins: the other takes `LOCK_HP` (3), and if he stays up, the katana's shock thrown along the winner's look. `LOCK_BREAK` steps (24, 0.4 s) of a side or back key free both, unharmed, and he walks off. At the end of `LOCK_TICKS` they stumble back from each other. It also ends when the other goes down or leaves. |
-| Wire    | 4 bytes more a player (52): `lock`, `foe` with `pressed`, `pushes`, `away`. The own lock is predicted from the snapshot on: the hold, the presses, the counting.                                                                                                                                                                                                                                     |
-| Feel    | The hold (`LOCK`, `locked()` in `katana.ts`): the hands before the chest, the blade rising and leaning to the left, so that the two blades cross in an X between the runners. It shakes, and each own press drives it on. The trunk leans into the foe. Sparks crackle where the blades cross, with a buzz of zaps. The HUD shows a tug-of-war gauge under the crosshair, without a label.           |
+Rule / Value
+
+- Trigger: `crossing()` in `blade.ts`, when a cut strikes and reaches a foe who
+  swings the katana too: his strike is within `LOCK_WINDOW` ticks (9, 0.15 s) of
+  now, before or after, each is in the other's reach and faces him within
+  `LOCK_FACING` (0.9 rad), and neither is locked. The room locks both: no cut
+  lands, the swings stop, they stand still. Specials count.
+- In it: `step()` keeps the locked player where he is with the katana in hand
+  and starts nothing. Each FIRE press counts one `pushes` (a press, not a hold:
+  `pressed` keeps the last step's FIRE). A side or back key held counts `away`.
+  `lock` runs down from `LOCK_TICKS` (240, 4 s) to 1 and waits for the host.
+- Ends: The room checks after each input. The first to lead by `LOCK_WIN` (8)
+  presses wins: the other takes `LOCK_HP` (3), and if he stays up, the katana's
+  shock thrown along the winner's look. `LOCK_BREAK` steps (24, 0.4 s) of a side
+  or back key free both, unharmed, and he walks off. At the end of `LOCK_TICKS`
+  they stumble back from each other. It also ends when the other goes down or
+  leaves.
+- Wire: 4 bytes more a player (52): `lock`, `foe` with `pressed`, `pushes`,
+  `away`. The own lock is predicted from the snapshot on: the hold, the presses,
+  the counting.
+- Feel: The hold (`LOCK`, `locked()` in `katana.ts`): the hands before the
+  chest, the blade rising and leaning to the left, so that the two blades cross
+  in an X between the runners. It shakes, and each own press drives it on. The
+  trunk leans into the foe. Sparks crackle where the blades cross, with a buzz
+  of zaps. The HUD shows a tug-of-war gauge under the crosshair, without a
+  label.
 
 ## The charged shot (the user, 2026-11-07)
 
-Held, the gun's button charges a shot, and letting go fires it. A full charge spends 5 shots and puts any foe down. A gauge under the ammo counter shows the charge. The client budget goes to 60 KB for it (the user, 2026-11-07).
+Held, the gun's button charges a shot, and letting go fires it. A full charge
+spends 5 shots and puts any foe down. A gauge under the ammo counter shows the
+charge. The client budget goes to 60 KB for it (the user, 2026-11-07).
 
-| Rule     | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trigger  | FIRE held with the gun, the cooldown over and a shot left, counts `charge` up to `CHARGE_TICKS` (60, 1 s), and holds it there. Letting go fires one ball. A tap is a plain shot, on its release; tapping can fire every 8 steps (the cooldown, 7, then a press). There is no more full auto.                                                                                                                                                                                                   |
-| Strength | `powerOf(charge)`: 1 under `CHARGE_TAP` (10 ticks), then up to `CHARGE_MAX` (5) at `CHARGE_TICKS`, and no more than the shots left. The ball spends that many shots and takes that much health: 5 is `HP_MAX`, a one-shot.                                                                                                                                                                                                                                                                     |
-| Drops    | The katana in hand, a hang or a climb, no shot left, going down or the end of the match drop the charge without a shot.                                                                                                                                                                                                                                                                                                                                                                        |
-| Wire     | `charge` is a byte at the end of the player (48 bytes), so the own charge is predicted exactly. A ball carries its `power` (11 bytes a ball). `power` on the player is the last shot's, set by the step that fires, and is not sent.                                                                                                                                                                                                                                                           |
-| Feel     | The gauge on the gun's screen, 5 cells under the digits, lights once a press is more than a tap: cyan as it grows, all orange at the full charge. While it charges the gun shakes (4.5 mm at the top) and an orange light swells at its muzzle, the others' too (the user, 2026-11-07). The charged ball and its flash are orange and up to twice the size; the shot kicks the view up to 3.4 times as far and the gun back 3 times; a long deep blast (`SOUND.BLAST`, 0.55 s) plays under it. |
+Rule / Value
+
+- Trigger: FIRE held with the gun, the cooldown over and a shot left, counts
+  `charge` up to `CHARGE_TICKS` (60, 1 s), and holds it there. Letting go fires
+  one ball. A tap is a plain shot, on its release; tapping can fire every 8
+  steps (the cooldown, 7, then a press). There is no more full auto.
+- Strength: `powerOf(charge)`: 1 under `CHARGE_TAP` (10 ticks), then up to
+  `CHARGE_MAX` (5) at `CHARGE_TICKS`, and no more than the shots left. The ball
+  spends that many shots and takes that much health: 5 is `HP_MAX`, a one-shot.
+- Drops: The katana in hand, a hang or a climb, no shot left, going down or the
+  end of the match drop the charge without a shot.
+- Wire: `charge` is a byte at the end of the player (48 bytes), so the own
+  charge is predicted exactly. A ball carries its `power` (11 bytes a ball).
+  `power` on the player is the last shot's, set by the step that fires, and is
+  not sent.
+- Feel: The gauge on the gun's screen, 5 cells under the digits, lights once a
+  press is more than a tap: cyan as it grows, all orange at the full charge.
+  While it charges the gun shakes (4.5 mm at the top) and an orange light swells
+  at its muzzle, the others' too (the user, 2026-11-07). The charged ball and
+  its flash are orange and up to twice the size; the shot kicks the view up to
+  3.4 times as far and the gun back 3 times; a long deep blast (`SOUND.BLAST`,
+  0.55 s) plays under it.
 
 ## Plasma balls (the user, 2026-11-06)
 
-The gun stops being a hitscan laser: like Doom's plasma gun it fires glowing balls that fly, so a shot is led and can be dodged. Its sound gets much deeper, like the Doom 3 plasma rifle.
+The gun stops being a hitscan laser: like Doom's plasma gun it fires glowing
+balls that fly, so a shot is led and can be dodged. Its sound gets much deeper,
+like the Doom 3 plasma rifle.
 
-| Rule      | Value                                                                                                                                                                                                                                                                                                                   |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shot      | Unchanged trigger (`GUN_COOLDOWN`, ammo, `shots`, recoil). Each shot is a ball from the eye along the look at `PLASMA_SPEED` (40 m/s), radius `PLASMA_R`, for `GUN_RANGE` m.                                                                                                                                            |
-| Hit       | The host moves every ball each tick as a swept sphere: it bursts on the first brush (`ray`) or enemy body (a cylinder of `PLAYER_R` + `PLASMA_R` and the body's height) on its way that tick. An enemy hit takes 1 hp and counts in the shooter's `hits`. Teammates, the shooter and players lying down let it through. |
-| Lag       | A ball starts where the shooter saw it start: the host advances a new ball by the shooter's lag (the input's view tick to now, at most 12 ticks), testing the brushes and the others as they are now over that stretch.                                                                                                 |
-| Wire      | The snapshot carries the balls in flight, at most `PLASMA_MAX`: an id (u8, wraps), the shooter's id, where it is and where it goes, and one last time with a burst flag where it burst, so that every client draws the burst.                                                                                           |
-| Own balls | The shooter's client spawns its own ball at once when its predicted step fires and flies it itself; the host's copy of it is used only for its burst.                                                                                                                                                                   |
-| Look      | A blue-white glowing ball with a soft halo and a short trail, lighting what it passes if the renderer can afford it; a bright splash of light and sparks where it bursts. The muzzle flashes blue.                                                                                                                      |
-| Sound     | A plasma shot that falls from the treble to the bass, a square and a saw a few hertz apart for a flanger's sweep over a short thump (the user, 2026-11-07, after a deep Doom 3 style one), and a wet electric splash at the burst, placed in the world.                                                                 |
+Rule / Value
 
-Done: `plasma.ts` (`launch()`, `fly()`: the swept sphere against the brushes, `ray()` grown by `PLASMA_R`, and the enemy cylinders), the balls in `Room` (lag capped at `PLASMA_LAG` 12 ticks, flown against the others as they are now; a ball is named by its shooter's id and his `shots` after the shot), 10 bytes a ball after the flags (a count byte, only when any flies), a burst sent once more since every snapshot reaches every peer. The client (`balls.ts`) flies its own balls from the predicted shot along the host's line and to the same wall, takes the host's copy only for a burst short of the wall, and draws the others' INTERP_DELAY late, eased out of the muzzle in 0.12 s. `beams.ts` draws them, the blue flash and the splash with sparks and lights; the laser beam is gone. The burst plays `SOUND.ZAP` until `SOUND.SPLASH` and the deep shot land in `sfx.ts`.
+- Shot: Unchanged trigger (`GUN_COOLDOWN`, ammo, `shots`, recoil). Each shot is
+  a ball from the eye along the look at `PLASMA_SPEED` (40 m/s), radius
+  `PLASMA_R`, for `GUN_RANGE` m.
+- Hit: The host moves every ball each tick as a swept sphere: it bursts on the
+  first brush (`ray`) or enemy body (a cylinder of `PLAYER_R` + `PLASMA_R` and
+  the body's height) on its way that tick. An enemy hit takes 1 hp and counts in
+  the shooter's `hits`. Teammates, the shooter and players lying down let it
+  through.
+- Lag: A ball starts where the shooter saw it start: the host advances a new
+  ball by the shooter's lag (the input's view tick to now, at most 12 ticks),
+  testing the brushes and the others as they are now over that stretch.
+- Wire: The snapshot carries the balls in flight, at most `PLASMA_MAX`: an id
+  (u8, wraps), the shooter's id, where it is and where it goes, and one last
+  time with a burst flag where it burst, so that every client draws the burst.
+- Own balls: The shooter's client spawns its own ball at once when its predicted
+  step fires and flies it itself; the host's copy of it is used only for its
+  burst.
+- Look: A blue-white glowing ball with a soft halo and a short trail, lighting
+  what it passes if the renderer can afford it; a bright splash of light and
+  sparks where it bursts. The muzzle flashes blue.
+- Sound: A plasma shot that falls from the treble to the bass, a square and a
+  saw a few hertz apart for a flanger's sweep over a short thump (the user,
+  2026-11-07, after a deep Doom 3 style one), and a wet electric splash at the
+  burst, placed in the world.
+
+Done: `plasma.ts` (`launch()`, `fly()`: the swept sphere against the brushes,
+`ray()` grown by `PLASMA_R`, and the enemy cylinders), the balls in `Room` (lag
+capped at `PLASMA_LAG` 12 ticks, flown against the others as they are now; a
+ball is named by its shooter's id and his `shots` after the shot), 10 bytes a
+ball after the flags (a count byte, only when any flies), a burst sent once more
+since every snapshot reaches every peer. The client (`balls.ts`) flies its own
+balls from the predicted shot along the host's line and to the same wall, takes
+the host's copy only for a burst short of the wall, and draws the others'
+INTERP_DELAY late, eased out of the muzzle in 0.12 s. `beams.ts` draws them, the
+blue flash and the splash with sparks and lights; the laser beam is gone. The
+burst plays `SOUND.ZAP` until `SOUND.SPLASH` and the deep shot land in `sfx.ts`.
 
 ## The rail gun (the user, 2026-11-07)
 
-A third weapon that slows the enemy it hits and takes 1 health a second. The user chose: the drain lasts 3 s and a new hit starts it again, a third rack with key 3, and the client budget goes to 64 KB.
+A third weapon that slows the enemy it hits and takes 1 health a second. The
+user chose: the drain lasts 3 s and a new hit starts it again, a third rack with
+key 3, and the client budget goes to 64 KB.
 
 After the first try (the user, 2026-11-07), it became a Tesla gun:
 
@@ -169,164 +451,601 @@ After the first try (the user, 2026-11-07), it became a Tesla gun:
 - the ammo counter in the gun's own colours;
 - an enemy the bolt kills is disintegrated.
 
-| Rule           | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Pickup         | Either team's rail rack (`TeamDef.rail`, within `RACK_R`). On HIGHLINE it is on the armoury, on the other side of the gun rack (the plinth was widened to x 27). On ROOFTOPS it is on the spawn roof. It loads `RAIL_MAX` (240) ticks of lightning, 8 s, on arrival, like the gun's rack.                                                                                                                                                                                                                                                                          |
-| In hand        | `KEY.RAIL` (key 5, the wheel). He holds the weapon he asked for if he has it, otherwise the first he has of the gun, the katana and the rail gun. A swing keeps the katana in hand. `PlayerState.railed`.                                                                                                                                                                                                                                                                                                                                                          |
-| Cells          | Rail cells across the map (the user, 2026-11-08), in `WorldDef.cells`. On HIGHLINE there are 11: one on each route of each half, mirrored, and one in the middle of the plaza. On ROOFTOPS there are 3. Within `PACK_R`, a player with the rail gun and less than `RAIL_MAX` takes `RAIL_CELL` (80 ticks, a third of a load). The cell is back after `PACK_BACK`. Its bit in `Snapshot.packs` follows the ammo packs' bits. A cell is a gunmetal box with a violet-white bolt on each side (`battery()` in `props.ts`).                                            |
-| Fire           | Each step with FIRE held and lightning left sets `zapping` and returns `STRIKE.RAIL`; one in `RAIL_SPEND` (2) spends a tick, `cool` counting the steps between (the user, 2026-11-08: it ran out too fast). `shots` does not count it.                                                                                                                                                                                                                                                                                                                             |
-| Hit            | Host only. `beam()` (`rail.ts`) runs from the eye along the look to the first brush within `RAIL_RANGE` (30 m), or to the first enemy as the shooter saw him (`Room.rewind`).                                                                                                                                                                                                                                                                                                                                                                                      |
-| Drain          | The bolt sets the enemy's `slow` to `RAIL_TICKS` (180) on every step it touches him. The first touch, when he was not drained, takes 1 hp and counts a hit. After that the host takes 1 hp every `RAIL_DRAIN` (60) of his steps while `slow` runs (`Player.burn`). While `slow` runs, `move()` caps his speed on the floor plane at `SLOW_SPEED` (3 m/s). Going down ends the drain.                                                                                                                                                                               |
-| Fried          | A drain point that puts him down sets `fried`. Respawning clears it (`STILL`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Wire           | 3 more bytes per player (55): the lightning plus one; `railed`, `inRail` and `zapping` in one byte; `slow`. `fried` is bit 4 of the `lost` byte. Keys take 12 bits.                                                                                                                                                                                                                                                                                                                                                                                                |
-| Model          | `railgun()` in `client/gun/railgun.ts`, about a metre long: a stock to the shoulder, a gunmetal receiver on the gun's grip, a front grip under a barrel in three copper coils, and two electrodes forking 10 cm apart with glowing tips. `arc(t)` is the spark between the tips, a new shape 30 times a second. The counter is a small LCD set in a dark case on the left flank of the receiver, tilted up and back to the eye (`lcd()`, the user, 2026-11-08). It shows dark digits on pale green, turns amber at 15 or less, and shows `charge()`, 99 when full. |
-| Hold           | Two hands (the user, 2026-11-07): the right on the grip, the left on the front grip (`fore()`, `foregrip()`), with the elbow down and out. This applies in first person (`body.ts`) and on the runners, who shoulder it (above). On a wall-run it is put away (`stowed()`, the user, 2026-11-08): the hand on the wall's side brushes the wall and the other swings with the stride. While the bolt goes out it is back in both hands.                                                                                                                             |
-| Hum            | `SOUND.HUM`, a looped 60 Hz buzz with a faint fizz, plays softly while the own rail gun is in hand. While the bolt goes out, `SOUND.BUZZ` plays over it (the user, 2026-11-08): a saw and a square that beat, looped, with the pitch swung up and down by 35 % 1.6 times a second (`WAIL` in `combat/constants.ts`). Another runner's bolt crackles with the same swing.                                                                                                                                                                                           |
-| Bolt           | `lightning()` in `beams/tracer.ts` takes this frame's bolts. Each is a jagged violet-white line from the muzzle to where the look meets a wall, with a fork and sparks at the end. It is redrawn every frame and is thinner near the eye. A crackle (`SOUND.RAIL`) plays every 0.09 s while the bolt is held. A drained runner crackles.                                                                                                                                                                                                                           |
-| Disintegration | `dissolve()` in `soldier.ts`, over `FRY` (0.9 s) from the moment he goes down. The body glows violet-white, each triangle drifts up and out, and they vanish one by one. Sparks burst at the start and keep coming. Then nothing is drawn until he respawns.                                                                                                                                                                                                                                                                                                       |
+Rule / Value
+
+- Pickup: Either team's rail rack (`TeamDef.rail`, within `RACK_R`). On HIGHLINE
+  it is on the armoury, on the other side of the gun rack (the plinth was
+  widened to x 27). On ROOFTOPS it is on the spawn roof. It loads `RAIL_MAX`
+  (240) ticks of lightning, 8 s, on arrival, like the gun's rack.
+- In hand: `KEY.RAIL` (key 5, the wheel). He holds the weapon he asked for if he
+  has it, otherwise the first he has of the gun, the katana and the rail gun. A
+  swing keeps the katana in hand. `PlayerState.railed`.
+- Cells: Rail cells across the map (the user, 2026-11-08), in `WorldDef.cells`.
+  On HIGHLINE there are 11: one on each route of each half, mirrored, and one in
+  the middle of the plaza. On ROOFTOPS there are 3. Within `PACK_R`, a player
+  with the rail gun and less than `RAIL_MAX` takes `RAIL_CELL` (80 ticks, a
+  third of a load). The cell is back after `PACK_BACK`. Its bit in
+  `Snapshot.packs` follows the ammo packs' bits. A cell is a gunmetal box with a
+  violet-white bolt on each side (`battery()` in `props.ts`).
+- Fire: Each step with FIRE held and lightning left sets `zapping` and returns
+  `STRIKE.RAIL`; one in `RAIL_SPEND` (2) spends a tick, `cool` counting the
+  steps between (the user, 2026-11-08: it ran out too fast). `shots` does not
+  count it.
+- Hit: Host only. `beam()` (`rail.ts`) runs from the eye along the look to the
+  first brush within `RAIL_RANGE` (30 m), or to the first enemy as the shooter
+  saw him (`Room.rewind`).
+- Drain: The bolt sets the enemy's `slow` to `RAIL_TICKS` (180) on every step it
+  touches him. The first touch, when he was not drained, takes 1 hp and counts a
+  hit. After that the host takes 1 hp every `RAIL_DRAIN` (60) of his steps while
+  `slow` runs (`Player.burn`). While `slow` runs, `move()` caps his speed on the
+  floor plane at `SLOW_SPEED` (3 m/s). Going down ends the drain.
+- Fried: A drain point that puts him down sets `fried`. Respawning clears it
+  (`STILL`).
+- Wire: 3 more bytes per player (55): the lightning plus one; `railed`, `inRail`
+  and `zapping` in one byte; `slow`. `fried` is bit 4 of the `lost` byte. Keys
+  take 12 bits.
+- Model: `railgun()` in `client/gun/railgun.ts`, about a metre long: a stock to
+  the shoulder, a gunmetal receiver on the gun's grip, a front grip under a
+  barrel in three copper coils, and two electrodes forking 10 cm apart with
+  glowing tips. `arc(t)` is the spark between the tips, a new shape 30 times a
+  second. The counter is a small LCD set in a dark case on the left flank of the
+  receiver, tilted up and back to the eye (`lcd()`, the user, 2026-11-08). It
+  shows dark digits on pale green, turns amber at 15 or less, and shows
+  `charge()`, 99 when full.
+- Hold: Two hands (the user, 2026-11-07): the right on the grip, the left on the
+  front grip (`fore()`, `foregrip()`), with the elbow down and out. This applies
+  in first person (`body.ts`) and on the runners, who shoulder it (above). On a
+  wall-run it is put away (`stowed()`, the user, 2026-11-08): the hand on the
+  wall's side brushes the wall and the other swings with the stride. While the
+  bolt goes out it is back in both hands.
+- Hum: `SOUND.HUM`, a looped 60 Hz buzz with a faint fizz, plays softly while
+  the own rail gun is in hand. While the bolt goes out, `SOUND.BUZZ` plays over
+  it (the user, 2026-11-08): a saw and a square that beat, looped, with the
+  pitch swung up and down by 35 % 1.6 times a second (`WAIL` in
+  `combat/constants.ts`). Another runner's bolt crackles with the same swing.
+- Bolt: `lightning()` in `beams/tracer.ts` takes this frame's bolts. Each is a
+  jagged violet-white line from the muzzle to where the look meets a wall, with
+  a fork and sparks at the end. It is redrawn every frame and is thinner near
+  the eye. A crackle (`SOUND.RAIL`) plays every 0.09 s while the bolt is held. A
+  drained runner crackles.
+- Disintegration: `dissolve()` in `soldier.ts`, over `FRY` (0.9 s) from the
+  moment he goes down. The body glows violet-white, each triangle drifts up and
+  out, and they vanish one by one. Sparks burst at the start and keep coming.
+  Then nothing is drawn until he respawns.
 
 ## Polished metal (the user, 2026-11-08)
 
-The guns' metal (the pistol's violet, the rail gun's steel and copper) is on its own layer, `SHINE` (-1.25, `mesh.ts`). The shader lights it like the flat bodies, with a sharper and stronger highlight (the last `SPEC` row), then turns about a third of it into the sky it mirrors, tinted by its colour and darker where the reflection looks at the ground. A bright streak shows where it mirrors just above the horizon, so the tubes glint along their curve and the glint moves with the view.
+The guns' metal (the pistol's violet, the rail gun's steel and copper) is on its
+own layer, `SHINE` (-1.25, `mesh.ts`). The shader lights it like the flat
+bodies, with a sharper and stronger highlight (the last `SPEC` row), then turns
+about a third of it into the sky it mirrors, tinted by its colour and darker
+where the reflection looks at the ground. A bright streak shows where it mirrors
+just above the horizon, so the tubes glint along their curve and the glint moves
+with the view.
 
 ## The charged cut (the user, 2026-11-08)
 
 Holding the button on a cut keeps it locked in a high position. The release is a wider, stronger and slower move.
 
-| Rule    | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hold    | FIRE held on a thrust, a cut across or a slash stops its swing at the top of the wind-up (`CUTS[cut].hold`: 8, 4, 4 and 11 ticks in), and `charge` counts up to `HEAVY_MAX` (60). Specials have no hold. Busy hands or the end of the match drop the charge, and the cut goes on.                                                                                                                                                                                            |
-| Release | Let go before `HEAVY_TAP` (15 ticks) and the cut goes on as it was. Let go after it and the rest of the cut is heavy (`heavy`, bit 5 of the `lost` byte): its own swing timer, `HEAVY` (1.8) times as slow from the top, `HEAVY_HP` (2) more health, `HEAVY_REACH` (0.5 m) further, an arc `HEAVY_ARC` (1.4) times as wide, and a shock `HEAVY` times as hard. `swingOf()` in `blade.ts` gives a swing's numbers either way.                                                 |
-| Feel    | While it charges, the hands wait at the top of the wind-up and tremble. The release runs from there at `HEAVY` times the time (`progress()`), and from the strike on the hands go `AMPLE` (1.3) times as far across and up, and the trunk `AMPLE_TRUNK` (1.5) times (`poised()`, `bent()` in `katana.ts`). The release's swish is louder and much deeper. The cut across holds early in its wind-up, the blade raised: held over the shoulder, the arms would fill the view. |
+Rule / Value
+
+- Hold: FIRE held on a thrust, a cut across or a slash stops its swing at the
+  top of the wind-up (`CUTS[cut].hold`: 8, 4, 4 and 11 ticks in), and `charge`
+  counts up to `HEAVY_MAX` (60). Specials have no hold. Busy hands or the end of
+  the match drop the charge, and the cut goes on.
+- Release: Let go before `HEAVY_TAP` (15 ticks) and the cut goes on as it was.
+  Let go after it and the rest of the cut is heavy (`heavy`, bit 5 of the `lost`
+  byte): its own swing timer, `HEAVY` (1.8) times as slow from the top,
+  `HEAVY_HP` (2) more health, `HEAVY_REACH` (0.5 m) further, an arc `HEAVY_ARC`
+  (1.4) times as wide, and a shock `HEAVY` times as hard. `swingOf()` in
+  `blade.ts` gives a swing's numbers either way.
+- Feel: While it charges, the hands wait at the top of the wind-up and tremble.
+  The release runs from there at `HEAVY` times the time (`progress()`), and from
+  the strike on the hands go `AMPLE` (1.3) times as far across and up, and the
+  trunk `AMPLE_TRUNK` (1.5) times (`poised()`, `bent()` in `katana.ts`). The
+  release's swish is louder and much deeper. The cut across holds early in its
+  wind-up, the blade raised: held over the shoulder, the arms would fill the
+  view.
 
 ## Magazines and the power-on (the user, 2026-11-08)
 
-| Rule         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gun battery  | `mag`, `GUN_MAG` (15) shots of `ammo`, which stays the total carried. A shot spends both. The charge stops at what the battery holds.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Rail capsule | `cap`, `RAIL_CAP` (80) ticks of `rail`, a third of a load (as a rail cell). The bolt spends both.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Swap         | Starts when the one in hand is empty and more is carried, or on `KEY.RELOAD` (R) with room in it. `reload` counts `GUN_RELOAD` (54) or `RAIL_RELOAD` (90) ticks without firing; the step that ends it loads `min(size, carried)` and may fire. It drops the charge. A switch of weapon drops the swap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Racks, packs | The racks fill the total and the magazine. Packs and rail cells add to the total only: an empty magazine then swaps by itself.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| Wire         | `mag`, `cap`, `reload` as u8 after `slow`: 58 bytes a player. Keys are 13 bits.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Drawing      | `held()` (`client/gun/held.ts`) draws the battery (`battery()`) under the grip or the capsule (`capsule()`) on the receiver, where `swapped()` puts them: the battery slides out and drops, a new one comes up into the grip, 12 mm short of home, and the left palm drops 12 cm off it and slaps it home hard, jolting the gun up 1.5 cm, a loud click; the spent battery let go at `RELEASE` (0.18) and thrown down and ahead to fall, spin, bounce and lie on the floor for 3 s (drops.ts; the rail gun's capsule thrown up off its socket at 0.28); the left hand at the pouch on the left hip by `AT_POUCH` (0.28), the new one out by `TAKEN` (0.34) and brought under the grip by `BROUGHT` (0.5) (pouch.ts; the user, 2026-11-09: let it fall, take a new one from a belt pouch); placed by 0.54 of the swap and held there to 0.6, slapped at `TAP` (0.76), the gun back in aim from 0.8 (the user, 2026-11-09: slower, 1.3 s) at `TAP` (0.82 of the swap), when it clicks (the user, 2026-11-09); while the battery is out, the mouth of its seat shows as a dark hole on the shell under the grip (`WELL_HOLE`, the user, 2026-11-09); the capsule unscrews a turn and a half, is thrown up spinning, a new one comes down and screws on. In the first person the gun tips over (`holster()`, body.ts) and the left hand brings the new one (`loadFrame()`).                                                           |
-| Power-on     | A weapon is switched on by hand the first time it comes to hand (`firsts()`: a weapon lost, going down, is new again; the user, 2026-11-09), each its own way, at `PRESS` (0.45 s; the rail gun's `pressAt(2)`): the right thumb presses the plasma gun's button on its left flank and the katana's on the top of its grip (`thumbTo()`), the left index the laser rifle's, the hand off its front grip, flat, its back up (`poke()`, `buttonAt()`), and the left hand turns the rail gun's capsule a quarter of a turn (`tune()`, which it then keeps). From the press the weapon lights up (`power()`, 0.6 s; the gun's 0.95 s; the katana's 0.3 s, its whole blade: it is no light saber) and combat.ts plays `BOOT`, or the katana's `IGNITE` (a click, crackles and a rising buzz). Drawn again, or after a swap, it lights up at once. The spark and the crackle only at full.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Counters     | The gun's back shows the battery (red at 4 or fewer) on the gun's own back (the user, 2026-11-09: in the line of the gun like the rifle's counter, the top smooth and in one piece): the body's top climbs all the way back to the counter, its highest point, with no dip before it (the user, 2026-11-09); `cutBack()` cuts the top of the body (16 sides round near, so its edge is round) with a straight face leaning toward the player (`BACK`, `BACK_N`), glossy black, each triangle across it split so its edge is clean, a smooth glossy black superellipse laid over it (`FACE`) so the polygon's corners don't show; on it, with no screen or support of its own, the digits 4.2 cm wide, alien glyphs whose segments are thin slashes cut on the slant, apart from each other, leaning forward (the user, 2026-11-09), in the middle of a round glowing frame 2.4 mm wide, 2 mm inside the outline (the user, 2026-11-09: wider); as the gun boots the counter fades in from 0.05 to 0.6 s with the `BOOT` sound's whine, full at its beep (`GUN_ON`; the user, 2026-11-09: faster, to follow the sound), without the gun's flicker; inside the frame, printed circuit tracks run from the digits to pads near it, dim in the digits' colour (`TRACKS`, mirrored left and right; the user, 2026-11-09), the rail LCD the capsule (99 full). The HUD shows the magazine big, the rest after it, faded through a swap. |
-| Budget       | The client budget goes to 68 KB gzip (the user's choice): the change took it 203 B past 64 KB.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+Rule / Detail
+
+- Gun battery: `mag`, `GUN_MAG` (15) shots of `ammo`, which stays the total
+  carried. A shot spends both. The charge stops at what the battery holds.
+- Rail capsule: `cap`, `RAIL_CAP` (80) ticks of `rail`, a third of a load (as a
+  rail cell). The bolt spends both.
+- Swap: Starts when the one in hand is empty and more is carried, or on
+  `KEY.RELOAD` (R) with room in it. `reload` counts `GUN_RELOAD` (54) or
+  `RAIL_RELOAD` (90) ticks without firing; the step that ends it loads
+  `min(size, carried)` and may fire. It drops the charge. A switch of weapon
+  drops the swap.
+- Racks, packs: The racks fill the total and the magazine. Packs and rail cells
+  add to the total only: an empty magazine then swaps by itself.
+- Wire: `mag`, `cap`, `reload` as u8 after `slow`: 58 bytes a player. Keys are
+  13 bits.
+- Drawing: `held()` (`client/gun/held.ts`) draws the battery (`battery()`) under
+  the grip or the capsule (`capsule()`) on the receiver, where `swapped()` puts
+  them: the battery slides out and drops, a new one comes up into the grip, 12
+  mm short of home, and the left palm drops 12 cm off it and slaps it home hard,
+  jolting the gun up 1.5 cm, a loud click; the spent battery let go at `RELEASE`
+  (0.18) and thrown down and ahead to fall, spin, bounce and lie on the floor
+  for 3 s (drops.ts; the rail gun's capsule thrown up off its socket at 0.28);
+  the left hand at the pouch on the left hip by `AT_POUCH` (0.28), the new one
+  out by `TAKEN` (0.34) and brought under the grip by `BROUGHT` (0.5) (pouch.ts;
+  the user, 2026-11-09: let it fall, take a new one from a belt pouch); placed
+  by 0.54 of the swap and held there to 0.6, slapped at `TAP` (0.76), the gun
+  back in aim from 0.8 (the user, 2026-11-09: slower, 1.3 s) at `TAP` (0.82 of
+  the swap), when it clicks (the user, 2026-11-09); while the battery is out,
+  the mouth of its seat shows as a dark hole on the shell under the grip
+  (`WELL_HOLE`, the user, 2026-11-09); the capsule unscrews a turn and a half,
+  is thrown up spinning, a new one comes down and screws on. In the first person
+  the gun tips over (`holster()`, body.ts) and the left hand brings the new one
+  (`loadFrame()`).
+- Power-on: A weapon is switched on by hand the first time it comes to hand
+  (`firsts()`: a weapon lost, going down, is new again; the user, 2026-11-09),
+  each its own way, at `PRESS` (0.45 s; the rail gun's `pressAt(2)`): the right
+  thumb presses the plasma gun's button on its left flank and the katana's on
+  the top of its grip (`thumbTo()`), the left index the laser rifle's, the hand
+  off its front grip, flat, its back up (`poke()`, `buttonAt()`), and the left
+  hand turns the rail gun's capsule a quarter of a turn (`tune()`, which it then
+  keeps). From the press the weapon lights up (`power()`, 0.6 s; the gun's 0.95
+  s; the katana's 0.3 s, its whole blade: it is no light saber) and combat.ts
+  plays `BOOT`, or the katana's `IGNITE` (a click, crackles and a rising buzz).
+  Drawn again, or after a swap, it lights up at once. The spark and the crackle
+  only at full.
+- Counters: The gun's back shows the battery (red at 4 or fewer) on the gun's
+  own back (the user, 2026-11-09: in the line of the gun like the rifle's
+  counter, the top smooth and in one piece): the body's top climbs all the way
+  back to the counter, its highest point, with no dip before it (the user,
+  2026-11-09); `cutBack()` cuts the top of the body (16 sides round near, so its
+  edge is round) with a straight face leaning toward the player (`BACK`,
+  `BACK_N`), glossy black, each triangle across it split so its edge is clean, a
+  smooth glossy black superellipse laid over it (`FACE`) so the polygon's
+  corners don't show; on it, with no screen or support of its own, the digits
+  4.2 cm wide, alien glyphs whose segments are thin slashes cut on the slant,
+  apart from each other, leaning forward (the user, 2026-11-09), in the middle
+  of a round glowing frame 2.4 mm wide, 2 mm inside the outline (the user,
+  2026-11-09: wider); as the gun boots the counter fades in from 0.05 to 0.6 s
+  with the `BOOT` sound's whine, full at its beep (`GUN_ON`; the user,
+  2026-11-09: faster, to follow the sound), without the gun's flicker; inside
+  the frame, printed circuit tracks run from the digits to pads near it, dim in
+  the digits' colour (`TRACKS`, mirrored left and right; the user, 2026-11-09),
+  the rail LCD the capsule (99 full). The HUD shows the magazine big, the rest
+  after it, faded through a swap.
+- Budget: The client budget goes to 68 KB gzip (the user's choice): the change
+  took it 203 B past 64 KB.
 
 ## Reload sounds, the gun's boot, the capsule screwed by hand (the user, 2026-11-08)
 
-| Change         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Sounds         | `EJECT` (the battery let go), `CLICK` (the new one home), `POP` (the capsule jumping off), `SCREW` (a turn of the wrist, three ratchet ticks), `BOOT` (a gun powering up: a rising whine and a beep). `reloads()` (combat/create.ts) plays them as a swap passes its `CUES` (gun.ts), for the own player and the others, and `BOOT` when a gun or the rail gun comes to hand or a swap ends.                                                                                         |
-| The gun's boot | `GUN_ON`: the counter fades in, 0.05 to 0.6 s, its glow rising with the whine of `BOOT` and full at its beep (`Lit.screen`; the user, 2026-11-09: just a screen that lights up, then faster to follow the sound), apart from the gun's flicker; the light reaches full at 1.4 s (`power(t, 1.4)`); the rifle's digits show from 1.05 s. In a swap the counter goes dark as the battery comes out, and fades in again once the new one is in. The katana and the rail gun keep 0.6 s. |
-| The capsule    | It unscrews itself and jumps off, no hand on it (0.1 to 0.42 of the swap). The left hand comes from 0.34, brings the new one down onto the socket, and screws it in three strokes of a sixth of a turn (`screwed()`): the wrist and the capsule turn together, then the fingers let go and the wrist turns back. The capsule's axis goes through the hollow of the hand, the fingers round it (`CAPSULE_HOLD`, `CAPSULE_CURL`; the user, 2026-11-10: the fist closed beside it).     |
+Change / Detail
+
+- Sounds: `EJECT` (the battery let go), `CLICK` (the new one home), `POP` (the
+  capsule jumping off), `SCREW` (a turn of the wrist, three ratchet ticks),
+  `BOOT` (a gun powering up: a rising whine and a beep). `reloads()`
+  (combat/create.ts) plays them as a swap passes its `CUES` (gun.ts), for the
+  own player and the others, and `BOOT` when a gun or the rail gun comes to hand
+  or a swap ends.
+- The gun's boot: `GUN_ON`: the counter fades in, 0.05 to 0.6 s, its glow rising
+  with the whine of `BOOT` and full at its beep (`Lit.screen`; the user,
+  2026-11-09: just a screen that lights up, then faster to follow the sound),
+  apart from the gun's flicker; the light reaches full at 1.4 s
+  (`power(t, 1.4)`); the rifle's digits show from 1.05 s. In a swap the counter
+  goes dark as the battery comes out, and fades in again once the new one is in.
+  The katana and the rail gun keep 0.6 s.
+- The capsule: It unscrews itself and jumps off, no hand on it (0.1 to 0.42 of
+  the swap). The left hand comes from 0.34, brings the new one down onto the
+  socket, and screws it in three strokes of a sixth of a turn (`screwed()`): the
+  wrist and the capsule turn together, then the fingers let go and the wrist
+  turns back. The capsule's axis goes through the hollow of the hand, the
+  fingers round it (`CAPSULE_HOLD`, `CAPSULE_CURL`; the user, 2026-11-10: the
+  fist closed beside it).
 
 ## The laser rifle (the user, 2026-11-08)
 
-An automatic two-handed rifle after Halo's assault rifle (a reference picture: an angular dark body, a tall housing with the ammo counter on its sloped back).
+An automatic two-handed rifle after Halo's assault rifle (a reference picture:
+an angular dark body, a tall housing with the ammo counter on its sloped back).
 
-| Rule       | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Taking it  | A fourth rack on the armoury, `TeamDef.rifle`, 2.5 m past the rail gun's (the plinth is 2 m wider). On arrival: `RIFLE_MAX` (240) rounds and a full cell. Key 4 (`KEY.RIFLE`), or the wheel.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Fire       | FIRE held: one round each `RIFLE_COOL` (3) ticks, 20 a second, from the cell (`clip`, `RIFLE_CLIP` 60), `STRIKE.LASER`. Each is a ball like the gun's but red and smaller (the user, 2026-11-08), power 0: `launch()` sends it along the look turned by `drift(shots)` (plasma.ts, a pattern within `RIFLE_DRIFT`), `RIFLE_RANGE` (60 m) to go. A power-0 ball that bursts on an enemy counts a hit, and every `RIFLE_HITS` (2) of them on him take 1 hp (`graze`, cleared when he goes down). Its flash is red (`flash(…, -1)`). The recoil of a shot is 0.3 of the gun's.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Impact     | A red ball's burst hits harder than the gun's (the user, 2026-11-08): a red splash and red light (`burst(at, true)`; finer since 2026-11-28, see below), and the splash sound louder and lower (gain 1.3, rate 0.6). `balls.frame()` gives each burst with its ball's power.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Cell       | Swapped like the others (`RIFLE_RELOAD` 96 ticks). An ammo pack gives the rifle `RIFLE_CLIP` rounds too.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Wire       | `rifle` (+1) and `clip` u8 after `reload`, `rifled` and `inRifle` in bits 3 and 4 of `railing`: 60 bytes a player; keys 14 bits.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Model      | `rifle()` (`client/gun/rifle.ts`): one body in olive gunmetal from the butt to the lens (`PROFILE`), a trapezoid from the side with rounded edges: tall at the butt, a straight top, the underside rising and curving up into the end of the barrel (the user, 2026-11-08), a housing on top in one block of polished grey metal (`housing()`, `HOUSING`): one trapezoid section wider at its foot, only its top corners a little rounded, straight along the top to the end of the barrel where its top comes down onto it, its back a flat face sloping up and forward that carries `scope()` (the user, 2026-11-08: a block, solid with the rifle at the counter), (a trapezoid screen filling that face above the body but for a 1.3 mm rim of metal, the user, 2026-11-09: 4.3 cm up the face, thinly ringed in cyan, two cyan digits 1.55 cm tall in its middle, well inside the ring, red at 7 or fewer), small details on the near model only (`details()`, the user, 2026-11-09: as if it held some electronics): two grooves along the housing's top and one along each side with a bright lip, cross-head screws on the housing and the body, a dark panel of three LEDs (red, amber, cyan) on each side of the housing at the back, a vent of five slots on each side of the butt, a red lens at the end (`RIFLE_MUZZLE`), red strips along the sides; the left hand carries the handguard from under it, a solid block of the body's own olive under it, as wide as the body, 4 cm deep and 16 cm long along its underside, its edges rounded, 14 cm ahead of the grip (`RIFLE_GRIP`, `GUARD`; the user, 2026-11-10: a solid block to grip the rifle by): the block lies in the palm of a cupped hand (`RIFLE_HOLD`, `RIFLE_CURL`; the user, 2026-11-10: the fist closed beside it), the hand square across under it, the fingers up its right side, the thumb closed on its left (`CUP` in body.ts). Out of reach, this hand brings its shoulder after it (`far` in `wield()`), so it stays on the handguard crouched. The cell (`cell()`) sits under the body behind the grip. |
-| Animations | Held in both hands, a little further out and higher than the rail gun. A shot: a red ball from the muzzle, a red flash, `SOUND.LASE` (a 75 ms thump deep in the bass, a sub sine from 75 Hz under a square from 160 Hz: the user, 2026-11-08), the recoil. A swap: the rifle tips over and goes dark, the cell drops, the left hand brings a new one up into it (EJECT, CLICK), then it boots. Others hold it in both hands too.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| HUD        | Slot 4, the gun glyph in red, the cell big and the rest after it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+Rule / Detail
+
+- Taking it: A fourth rack on the armoury, `TeamDef.rifle`, 2.5 m past the rail
+  gun's (the plinth is 2 m wider). On arrival: `RIFLE_MAX` (240) rounds and a
+  full cell. Key 4 (`KEY.RIFLE`), or the wheel.
+- Fire: FIRE held: one round each `RIFLE_COOL` (3) ticks, 20 a second, from the
+  cell (`clip`, `RIFLE_CLIP` 60), `STRIKE.LASER`. Each is a ball like the gun's
+  but red and smaller (the user, 2026-11-08), power 0: `launch()` sends it along
+  the look turned by `drift(shots)` (plasma.ts, a pattern within `RIFLE_DRIFT`),
+  `RIFLE_RANGE` (60 m) to go. A power-0 ball that bursts on an enemy counts a
+  hit, and every `RIFLE_HITS` (2) of them on him take 1 hp (`graze`, cleared
+  when he goes down). Its flash is red (`flash(…, -1)`). The recoil of a shot is
+  0.3 of the gun's.
+- Impact: A red ball's burst hits harder than the gun's (the user, 2026-11-08):
+  a red splash and red light (`burst(at, true)`; finer since 2026-11-28, see
+  below), and the splash sound louder and lower (gain 1.3, rate 0.6).
+  `balls.frame()` gives each burst with its ball's power.
+- Cell: Swapped like the others (`RIFLE_RELOAD` 96 ticks). An ammo pack gives
+  the rifle `RIFLE_CLIP` rounds too.
+- Wire: `rifle` (+1) and `clip` u8 after `reload`, `rifled` and `inRifle` in
+  bits 3 and 4 of `railing`: 60 bytes a player; keys 14 bits.
+- Model: `rifle()` (`client/gun/rifle.ts`): one body in olive gunmetal from the
+  butt to the lens (`PROFILE`), a trapezoid from the side with rounded edges:
+  tall at the butt, a straight top, the underside rising and curving up into the
+  end of the barrel (the user, 2026-11-08), a housing on top in one block of
+  polished grey metal (`housing()`, `HOUSING`): one trapezoid section wider at
+  its foot, only its top corners a little rounded, straight along the top to the
+  end of the barrel where its top comes down onto it, its back a flat face
+  sloping up and forward that carries `scope()` (the user, 2026-11-08: a block,
+  solid with the rifle at the counter), (a trapezoid screen filling that face
+  above the body but for a 1.3 mm rim of metal, the user, 2026-11-09: 4.3 cm up
+  the face, thinly ringed in cyan, two cyan digits 1.55 cm tall in its middle,
+  well inside the ring, red at 7 or fewer), small details on the near model only
+  (`details()`, the user, 2026-11-09: as if it held some electronics): two
+  grooves along the housing's top and one along each side with a bright lip,
+  cross-head screws on the housing and the body, a dark panel of three LEDs
+  (red, amber, cyan) on each side of the housing at the back, a vent of five
+  slots on each side of the butt, a red lens at the end (`RIFLE_MUZZLE`), red
+  strips along the sides; the left hand carries the handguard from under it, a
+  solid block of the body's own olive under it, as wide as the body, 4 cm deep
+  and 16 cm long along its underside, its edges rounded, 14 cm ahead of the grip
+  (`RIFLE_GRIP`, `GUARD`; the user, 2026-11-10: a solid block to grip the rifle
+  by): the block lies in the palm of a cupped hand (`RIFLE_HOLD`, `RIFLE_CURL`;
+  the user, 2026-11-10: the fist closed beside it), the hand square across under
+  it, the fingers up its right side, the thumb closed on its left (`CUP` in
+  body.ts). Out of reach, this hand brings its shoulder after it (`far` in
+  `wield()`), so it stays on the handguard crouched. The cell (`cell()`) sits
+  under the body behind the grip.
+- Animations: Held in both hands, a little further out and higher than the rail
+  gun. A shot: a red ball from the muzzle, a red flash, `SOUND.LASE` (a 75 ms
+  thump deep in the bass, a sub sine from 75 Hz under a square from 160 Hz: the
+  user, 2026-11-08), the recoil. A swap: the rifle tips over and goes dark, the
+  cell drops, the left hand brings a new one up into it (EJECT, CLICK), then it
+  boots. Others hold it in both hands too.
+- HUD: Slot 4, the gun glyph in red, the cell big and the rest after it.
 
 ### The grenade launcher (the user, 2026-11-10)
 
-"A double click and it sends an explosive grenade at range, like on an M16": the solid handguard under the rifle is an under-barrel launcher, an M203 under an M16. Constants in `constants.ts`, all easy to tune.
+"A double click and it sends an explosive grenade at range, like on an M16": the
+solid handguard under the rifle is an under-barrel launcher, an M203 under an
+M16. Constants in `constants.ts`, all easy to tune.
 
-| Rule       | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stock      | `NADE_MAX` (3) grenades, loaded by the rifle's rack with the rounds, on arrival only. No ammo pack refills them. Gone when he goes down (`nades`).                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Launch     | G (`KEY.SPECIAL` alone, one step: `input.ts`; a double click until the user moved it on 2026-11-10) with the rifle in hand, a grenade left and `lob` at 0: `STRIKE.NADE`, not a round. `lob` then runs `NADE_COOL` (60 ticks, 1 s) and the rifle holds its fire `NADE_HOLD` (7) ticks. It fires during a swap of the cell, not with busy hands nor after the match. With no grenade or inside the cooldown G does nothing; a double click with the rifle is two plain clicks.                                                                                                      |
-| Flight     | `lob()` (plasma.ts): from the eye along the look, no drift, `NADE_SPEED` 36 m/s, named by `shots` like a ball, `Ball.power` `NADE` (7) and its speed in `Ball.v`. `toss()` flies one tick: the map's gravity bends it (`gravity(w)`, so the moon throws twice as far), then `fly()` sweeps it as a sphere of `PLASMA_R`. Level from the eye it lands about 14 m out, at 45° about 65 m. Its state is rounded to float32 each tick. It goes through teammates and rovers, as the balls do.                                                                                          |
-| Burst      | On the first brush or enemy body, or after `NADE_RANGE` (150 m) of flight, in the air. Always a burst.                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Blast      | `blast()` (plasma.ts): `NADE_HP` (5) at the body, falling off in a line to nothing at `NADE_R` (8 m; 5 until the user, 2026-11-14), rounded up. A ship's missile (`Ball.missile`) is the same burst out to `MISSILE_R` (14 m). The distance is to the nearest point of the body's axis, feet to head. Nothing when a brush hides both that point and the chest (`hidden()`). Players are taken where they stand at the burst, not rewound.                                                                                                                                         |
-| Who        | Every enemy who is up, and the owner (the choice made here: a grenade at one's own feet puts one down). No teammate, as for every weapon. One `hits` for the shooter when it hurt at least one enemy, none for hurting himself.                                                                                                                                                                                                                                                                                                                                                    |
-| Host       | `Room.shoot()` flies it by the shooter's lag first (the view tick to now, `PLASMA_LAG` ticks at most, a tick of its arc at a time), then `Room.fly()` a tick a tick. So the host's burst leads the shooter's screen by his lag, as a ball's does.                                                                                                                                                                                                                                                                                                                                  |
-| Prediction | `nades` and `lob` are `step()`'s, replayed exactly. The shooter's client flies its own grenade from the predicted launch with the same `toss()` (`balls.ts`, the whole arc at once, `Flight.path`), and takes the host's copy only for a burst short of the wall (a body): the arc is cut there. The others' arc on from the last snapshot's place, direction and speed under gravity, `INTERP_DELAY` late.                                                                                                                                                                        |
-| Wire       | One byte more a player, 62: bits 0-5 `lob`, bits 6-7 `nades`. A ball's power byte: bit 6 set and the speed in whole m/s in bits 0-5 (63 at most). `lobbed()` tells a grenade from a round off the state: `lob` over `NADE_COOL - NADE_HOLD` right after a change of `shots`.                                                                                                                                                                                                                                                                                                       |
-| Model      | `rifle()`: a steel barrel 3.8 cm out of the block's front with a ring round a dark mouth (`NADE_MUZZLE`), a breech cap at the back.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Effects    | Launch: an orange flash at the launcher's mouth, a hollow thump (`TACKLE` at 0.55 and `DASH` at 0.7), the rifle bucks in the left hand (`fx.fire(3)`) and the look kicks twice a shot's. Flight: a small orange core with a thin trail, lighting what it passes. Burst (`tracer.blast()`): a fireball of true size, 0.35 of `NADE_R` at its widest then shrinking away in `BOOM` 0.45 s, white-hot in orange puffs, 40 embers, a light of 4 `NADE_R`; `BLAST`, `TACKLE` and `SPLASH` played low; `fx.quake()` shakes the view within 3 `NADE_R`, as hard as a tackle at the burst. |
-| HUD        | The grenades as dots after the rifle's spare count, hollow once spent: `●●○`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+Rule / Detail
+
+- Stock: `NADE_MAX` (3) grenades, loaded by the rifle's rack with the rounds, on
+  arrival only. No ammo pack refills them. Gone when he goes down (`nades`).
+- Launch: G (`KEY.SPECIAL` alone, one step: `input.ts`; a double click until the
+  user moved it on 2026-11-10) with the rifle in hand, a grenade left and `lob`
+  at 0: `STRIKE.NADE`, not a round. `lob` then runs `NADE_COOL` (60 ticks, 1 s)
+  and the rifle holds its fire `NADE_HOLD` (7) ticks. It fires during a swap of
+  the cell, not with busy hands nor after the match. With no grenade or inside
+  the cooldown G does nothing; a double click with the rifle is two plain
+  clicks.
+- Flight: `lob()` (plasma.ts): from the eye along the look, no drift,
+  `NADE_SPEED` 36 m/s, named by `shots` like a ball, `Ball.power` `NADE` (7) and
+  its speed in `Ball.v`. `toss()` flies one tick: the map's gravity bends it
+  (`gravity(w)`, so the moon throws twice as far), then `fly()` sweeps it as a
+  sphere of `PLASMA_R`. Level from the eye it lands about 14 m out, at 45° about
+  65 m. Its state is rounded to float32 each tick. It goes through teammates and
+  rovers, as the balls do.
+- Burst: On the first brush or enemy body, or after `NADE_RANGE` (150 m) of
+  flight, in the air. Always a burst.
+- Blast: `blast()` (plasma.ts): `NADE_HP` (5) at the body, falling off in a line
+  to nothing at `NADE_R` (8 m; 5 until the user, 2026-11-14), rounded up. A
+  ship's missile (`Ball.missile`) is the same burst out to `MISSILE_R` (14 m).
+  The distance is to the nearest point of the body's axis, feet to head. Nothing
+  when a brush hides both that point and the chest (`hidden()`). Players are
+  taken where they stand at the burst, not rewound.
+- Who: Every enemy who is up, and the owner (the choice made here: a grenade at
+  one's own feet puts one down). No teammate, as for every weapon. One `hits`
+  for the shooter when it hurt at least one enemy, none for hurting himself.
+- Host: `Room.shoot()` flies it by the shooter's lag first (the view tick to
+  now, `PLASMA_LAG` ticks at most, a tick of its arc at a time), then
+  `Room.fly()` a tick a tick. So the host's burst leads the shooter's screen by
+  his lag, as a ball's does.
+- Prediction: `nades` and `lob` are `step()`'s, replayed exactly. The shooter's
+  client flies its own grenade from the predicted launch with the same `toss()`
+  (`balls.ts`, the whole arc at once, `Flight.path`), and takes the host's copy
+  only for a burst short of the wall (a body): the arc is cut there. The others'
+  arc on from the last snapshot's place, direction and speed under gravity,
+  `INTERP_DELAY` late.
+- Wire: One byte more a player, 62: bits 0-5 `lob`, bits 6-7 `nades`. A ball's
+  power byte: bit 6 set and the speed in whole m/s in bits 0-5 (63 at most).
+  `lobbed()` tells a grenade from a round off the state: `lob` over
+  `NADE_COOL - NADE_HOLD` right after a change of `shots`.
+- Model: `rifle()`: a steel barrel 3.8 cm out of the block's front with a ring
+  round a dark mouth (`NADE_MUZZLE`), a breech cap at the back.
+- Effects: Launch: an orange flash at the launcher's mouth, a hollow thump
+  (`TACKLE` at 0.55 and `DASH` at 0.7), the rifle bucks in the left hand
+  (`fx.fire(3)`) and the look kicks twice a shot's. Flight: a small orange core
+  with a thin trail, lighting what it passes. Burst (`tracer.blast()`): a
+  fireball of true size, 0.35 of `NADE_R` at its widest then shrinking away in
+  `BOOM` 0.45 s, white-hot in orange puffs, 40 embers, a light of 4 `NADE_R`;
+  `BLAST`, `TACKLE` and `SPLASH` played low; `fx.quake()` shakes the view within
+  3 `NADE_R`, as hard as a tackle at the burst.
+- HUD: The grenades as dots after the rifle's spare count, hollow once spent:
+  `●●○`.
 
 ## Armour, 8 HP (the user, 2026-11-14)
 
 Players get 3 more health, and armour: 3 points more, found on the map, back 10 s after it is taken.
 
-| Rule     | Value                                                                                                                                                                                                                                                          |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Health   | `HP_MAX` 8 (was 5).                                                                                                                                                                                                                                            |
-| Armour   | `PlayerState.armor`, 0 to `ARMOR_MAX` (3). Every point of damage takes armour first, then health (`Room.harm()`). The kills outright (a vehicle blowing up with its crew, a rover's splat) go through it. Going down loses it; a spawn starts without.         |
-| Pickups  | `WorldDef.vests`, with the packs in `Snapshot.packs` (after the rail cells). Within `PACK_R` a player who is up and short of `ARMOR_MAX` is filled to it; it is gone `ARMOR_BACK` (10 s).                                                                      |
-| Places   | Highline: on the plaza's dais beside the orange pad, and at the end of the Spine in each half, off its line (a reward for making the viaduct). Tranquility: on the high middle stone of the east crossing, and a module roof in each half. Rooftops: one on D. |
-| Wire     | hp takes 4 bits: its high bit is bit 5 of `foe`. The armour is bits 6-7 of `lost`. No byte more.                                                                                                                                                               |
-| Feedback | Gold pips after the health on the HUD, only the ones there. A hit on the armour sounds and shows as one on the health; an armour taken sounds as a pack.                                                                                                       |
+Rule / Value
 
-Side effects: a full charge (`CHARGE_MAX` 5) and a grenade's centre (`NADE_HP` 5) took a fresh player down at 5 HP; at 8 they leave him on 3.
+- Health: `HP_MAX` 8 (was 5).
+- Armour: `PlayerState.armor`, 0 to `ARMOR_MAX` (3). Every point of damage takes
+  armour first, then health (`Room.harm()`). The kills outright (a vehicle
+  blowing up with its crew, a rover's splat) go through it. Going down loses it;
+  a spawn starts without.
+- Pickups: `WorldDef.vests`, with the packs in `Snapshot.packs` (after the rail
+  cells). Within `PACK_R` a player who is up and short of `ARMOR_MAX` is filled
+  to it; it is gone `ARMOR_BACK` (10 s).
+- Places: Highline: on the plaza's dais beside the orange pad, and at the end of
+  the Spine in each half, off its line (a reward for making the viaduct).
+  Tranquility: on the high middle stone of the east crossing, and a module roof
+  in each half. Rooftops: one on D.
+- Wire: hp takes 4 bits: its high bit is bit 5 of `foe`. The armour is bits 6-7
+  of `lost`. No byte more.
+- Feedback: Gold pips after the health on the HUD, only the ones there. A hit on
+  the armour sounds and shows as one on the health; an armour taken sounds as a
+  pack.
+
+Side effects: a full charge (`CHARGE_MAX` 5) and a grenade's centre (`NADE_HP` 5)
+took a fresh player down at 5 HP; at 8 they leave him on 3.
 
 ## The xenomorph's claws, tail and dash (the user, 2026-11-15)
 
 A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing and it wears no armour, for 12 health.
 
-- Claws: FIRE swipes the left claws, then the right while it is held, a fresh press after a swipe's strike throwing the next at once (`BLOW.CLAW_L`, `CLAW_R`: 16 ticks, the strike at 5, 1.8 m, `XENO_CLAW` (2) hp each). They never count toward the third punch's stun.
-- Tail (the user, 2026-11-16, after Aliens versus Predator, 1999): the right button or G strikes by the keys (`TAILS`: a stab, a sweep from either side, a lash), slower than any cut. Held, it stops at the top of its wind-up and charges (`charge`, up to `HEAVY_MAX`, a second); let go, it strikes as hard as it charged (`sting()`): 2 hp let go before a quarter second (`HEAVY_TAP`), up to 6 at a full charge (`TAIL_HP`), farther and wider (the heavy release). The charge stays set through the release, so the host reads it at the strike. Full, it hurts a lot but never puts down a marine with full health (8). The specials (a double right click): the SPIN all round, 3 hp, and the LEAP, 5. It never stuns.
-- Dash (the user, 2026-11-16: in place of the charged pounce): Q or a double tap of a move key, as a man dashes, but 1.4 times as fast so as far (`XENO_DASH`, 22.4 m/s for 10 ticks) and three in a row, as the ninja's chain. The first enemy its body meets in a dash's burst is pinned: 2 hp, his flag dropped, a stumble of a second; the burst stops on him, and the next pin waits half a second (`TACKLE_COOLDOWN`), so a chain is not three pins. It shrieks as it dashes.
-- Glory kill (the user, 2026-11-16, after DOOM 2016): an enemy up with 3 hp or less (`GLORY_HP`) pulses lightly blue-white in the xenomorph's vision, and "E glory kill" shows when one is within 2.5 m and ahead. E there locks the two for 2 s (`GLORY_TICKS`; 0.9 s until the user, 2026-11-16, wanted time to see the climb and the bite): the xenomorph comes in a metre from him, neither moves, his flag drops. As drawn (`feast.ts`, the user, 2026-11-16: it climbs on him and eats his head, not as high as his chest, its head over his), after its dash it lunges into him and climbs a little on him, its feet on the front of his thighs, its knees forward and apart, its claws over his shoulders, leaning over his head, while he turns to it, bends back under it and raises his arms against it in panic, his hands on its belly as drawn and never through it, the elbows down, shoving and clawing to tear it off him (`FEAST.HOLD`, `CLAW`; the user, 2026-11-17); it draws its head back, then bites down a tenth of a second before his head goes (`BITE` in `body.ts`), his head thrown about in panic and his body fighting it meanwhile, jerked back as it seizes him (`FEAST.PANIC`, `STARTLE`, `STRUGGLE`); from its strike it shakes its head left and right as it eats (`chew()`, `FEAST.CHEW`) and his blood spurts from his head, a burst as it goes (`FEAST.GORE`, dark drops of `gore()` in `beams/tracer.ts`): the poses alone, the host still holds them a metre apart. After the kill it hops back off him on an arc over 0.5 s (`FEAST.DROP`, `HOP`) and he falls on his side from where it held him, about his right foot, going limp (`topple()`); its head kept down at his, still chewing, for 1.4 s, then lifted slowly over 0.8 s as the chewing dies out, only part of the way (`FEAST.LOW`), as it drops into a low hunting crouch, as a cat, only then (`crouch()`, `FEAST.CROUCH`; the user, 2026-11-17: standing first), the rest and the crouch let go of over 1.2 s more, once the killer's camera is back in his eye (`FEAST.FEED`; the user, 2026-11-17: not all at once); its body and head stay turned to him all along, whatever the player looks at (`intent()`). The two rock left and right together as they fight (`FEAST.SWAY`), and his blood drips from his thighs where its feet grip them (`FEAST.GRIP`). On the bite he goes down at once, through his armour, his head gone (`LIMB.EATEN`: no piece thrown, a raw neck), a frag of `FRAG.GLORY` that gives the xenomorph `XENO_FEED` (1) health back, "glory kill!" with a punch of the view, and the bite heard where he lies. If either goes down first, the kill is off. A dash into him only pins him.
-- The katana's glory kill (the user, 2026-11-16; an execution since 2026-11-17, not at once): with the katana in hand the same enemies flash, and E on one within 2.5 m ahead locks the two for 1.47 s (`EXEC.TICKS`, 88 ticks; `exec` KILLER and VICTIM, bits 6-7 of the `away` byte, so no saber lock: `sabering()`). The swordsman dashes to 1.3 m in front of him over `GLORY_DASH` ticks, runs him through (`CUT.THRUST`, from tick 26; the user, 2026-11-19: a thrust first) and on its strike he drops onto his right knee, his left foot ahead, bent over with his hands on his belly, panting, his head shaking no (the user, 2026-11-17), a spurt of blood and sparks; then the swordsman draws the blade out, raises it over his head in both hands, holds it there and cuts down (`CUT.SLASH`, from tick 71; the user, 2026-11-19: a samurai's execution, he no longer spins on himself) on the bowed neck, its strike the lock's last tick: his head goes (`LIMB.HEAD`, from where it was drawn), a burst of blood and sparks, the neck bleeding a moment, and the body, still on its knee, tips over onto its right side where it is (`topple()`; the user, 2026-11-17: no sudden change to another fall). Both are `step()`'s cuts, so predicted, and strike no one; the keys do nothing meanwhile. If either goes down first, it is off. A frag of `FRAG.GLORY`, with a shing and a zap; the swordsman watches it from outside (`killcam.ts`). His legs go with his blade (`lunge()`, `LUNGE`; the user, 2026-11-19: he stood fixed to the floor): a lunge onto the right foot behind the thrust, back as he draws the blade out, up as he raises it, a step in and a sink under the cut down; drawn, nothing of it on the host. Drawn in `feast.ts` (`kneel()`, `raised()`, `lunge()`, `EXECUTE`).
-- The fists' glory kill (the user, 2026-11-17: a glory kill for everyone): anyone but the xenomorph, whatever is in hand but the katana (a katana carried and not held counts for nothing), sees the same enemies flash and executes one the same way on E within 2.5 m ahead: the same lock (`EXEC.TICKS`, `exec`), the killer's `wield` false all through it, which tells the clients it is the fists'. He bounds in to 0.7 m (`EXEC.FIST`) over `GLORY_DASH` ticks, a fighter's leap and not a slide (the user, 2026-11-17: `PUMMEL.LEAP`, `LEAD`, `TRAIL`: a dip, a push off the back foot, the left knee driven up and the right leg folded behind in the air, down on the left foot then the right, the knees taking it), then stands in his guard, the feet under him. His right fist drawn back low by the hip goes up into the victim's belly on the very tick the katana's cut down strikes, so the victim kneels as for the katana: blood from his belly and his mouth, no sparks. He puts his left hand on the bowed head, raises the right fist high over his shoulder, holds it a beat and brings it down on the head on the lock's last tick: the head bursts (`LIMB.BURST`: no piece thrown, a raw neck, a burst of blood where it was drawn, then the neck bleeding) and the body tips over from its knee as for the katana. His weapon is put away for the time of it. Nothing of the fists is on the host: `step()` throws no swing in it, the blows are drawn (`pummel()`, `PUMMEL` in `feast.ts`, the killer's ticks smoothed between snapshots, the follow-through after the kill). A frag of `FRAG.GLORY`; the killer watches it from outside.
-- The killer watches a glory kill in third person (the user, 2026-11-16; `killcam.ts`): the camera leaves the head in a quarter second for the side of the two, the one with more room, a little behind the killer, looking at the middle of them, and turns slowly round toward their profile; it stays through the xenomorph's lock and 1.1 s after the kill (`KILLCAM.HOLD`), the katana's too, backing off to keep the thrown body in the shot, then comes back to the eye. The crosshair, the gun and the visor go meanwhile. Out of the xenomorph's head its vision goes too, from halfway out (`sees()`): the world and the prey in their own colours, no glow. The client's alone: nothing on the wire, the victim sees it in first person.
+- Claws: FIRE swipes the left claws, then the right while it is held, a fresh
+  press after a swipe's strike throwing the next at once (`BLOW.CLAW_L`,
+  `CLAW_R`: 16 ticks, the strike at 5, 1.8 m, `XENO_CLAW` (2) hp each). They
+  never count toward the third punch's stun.
+- Tail (the user, 2026-11-16, after Aliens versus Predator, 1999): the right
+  button or G strikes by the keys (`TAILS`: a stab, a sweep from either side, a
+  lash), slower than any cut. Held, it stops at the top of its wind-up and
+  charges (`charge`, up to `HEAVY_MAX`, a second); let go, it strikes as hard as
+  it charged (`sting()`): 2 hp let go before a quarter second (`HEAVY_TAP`), up
+  to 6 at a full charge (`TAIL_HP`), farther and wider (the heavy release). The
+  charge stays set through the release, so the host reads it at the strike.
+  Full, it hurts a lot but never puts down a marine with full health (8). The
+  specials (a double right click): the SPIN all round, 3 hp, and the LEAP, 5. It
+  never stuns.
+- Dash (the user, 2026-11-16: in place of the charged pounce): Q or a double tap
+  of a move key, as a man dashes, but 1.4 times as fast so as far (`XENO_DASH`,
+  22.4 m/s for 10 ticks) and three in a row, as the ninja's chain. The first
+  enemy its body meets in a dash's burst is pinned: 2 hp, his flag dropped, a
+  stumble of a second; the burst stops on him, and the next pin waits half a
+  second (`TACKLE_COOLDOWN`), so a chain is not three pins. It shrieks as it
+  dashes.
+- Glory kill (the user, 2026-11-16, after DOOM 2016): an enemy up with 3 hp or
+  less (`GLORY_HP`) pulses lightly blue-white in the xenomorph's vision, and "E
+  glory kill" shows when one is within 2.5 m and ahead. E there locks the two
+  for 2 s (`GLORY_TICKS`; 0.9 s until the user, 2026-11-16, wanted time to see
+  the climb and the bite): the xenomorph comes in a metre from him, neither
+  moves, his flag drops. As drawn (`feast.ts`, the user, 2026-11-16: it climbs
+  on him and eats his head, not as high as his chest, its head over his), after
+  its dash it lunges into him and climbs a little on him, its feet on the front
+  of his thighs, its knees forward and apart, its claws over his shoulders,
+  leaning over his head, while he turns to it, bends back under it and raises
+  his arms against it in panic, his hands on its belly as drawn and never
+  through it, the elbows down, shoving and clawing to tear it off him
+  (`FEAST.HOLD`, `CLAW`; the user, 2026-11-17); it draws its head back, then
+  bites down a tenth of a second before his head goes (`BITE` in `body.ts`), his
+  head thrown about in panic and his body fighting it meanwhile, jerked back as
+  it seizes him (`FEAST.PANIC`, `STARTLE`, `STRUGGLE`); from its strike it
+  shakes its head left and right as it eats (`chew()`, `FEAST.CHEW`) and his
+  blood spurts from his head, a burst as it goes (`FEAST.GORE`, dark drops of
+  `gore()` in `beams/tracer.ts`): the poses alone, the host still holds them a
+  metre apart. After the kill it hops back off him on an arc over 0.5 s
+  (`FEAST.DROP`, `HOP`) and he falls on his side from where it held him, about
+  his right foot, going limp (`topple()`); its head kept down at his, still
+  chewing, for 1.4 s, then lifted slowly over 0.8 s as the chewing dies out,
+  only part of the way (`FEAST.LOW`), as it drops into a low hunting crouch, as
+  a cat, only then (`crouch()`, `FEAST.CROUCH`; the user, 2026-11-17: standing
+  first), the rest and the crouch let go of over 1.2 s more, once the killer's
+  camera is back in his eye (`FEAST.FEED`; the user, 2026-11-17: not all at
+  once); its body and head stay turned to him all along, whatever the player
+  looks at (`intent()`). The two rock left and right together as they fight
+  (`FEAST.SWAY`), and his blood drips from his thighs where its feet grip them
+  (`FEAST.GRIP`). On the bite he goes down at once, through his armour, his head
+  gone (`LIMB.EATEN`: no piece thrown, a raw neck), a frag of `FRAG.GLORY` that
+  gives the xenomorph `XENO_FEED` (1) health back, "glory kill!" with a punch of
+  the view, and the bite heard where he lies. If either goes down first, the
+  kill is off. A dash into him only pins him.
+- The katana's glory kill (the user, 2026-11-16; an execution since 2026-11-17,
+  not at once): with the katana in hand the same enemies flash, and E on one
+  within 2.5 m ahead locks the two for 1.47 s (`EXEC.TICKS`, 88 ticks; `exec`
+  KILLER and VICTIM, bits 6-7 of the `away` byte, so no saber lock:
+  `sabering()`). The swordsman dashes to 1.3 m in front of him over `GLORY_DASH`
+  ticks, runs him through (`CUT.THRUST`, from tick 26; the user, 2026-11-19: a
+  thrust first) and on its strike he drops onto his right knee, his left foot
+  ahead, bent over with his hands on his belly, panting, his head shaking no
+  (the user, 2026-11-17), a spurt of blood and sparks; then the swordsman draws
+  the blade out, raises it over his head in both hands, holds it there and cuts
+  down (`CUT.SLASH`, from tick 71; the user, 2026-11-19: a samurai's execution,
+  he no longer spins on himself) on the bowed neck, its strike the lock's last
+  tick: his head goes (`LIMB.HEAD`, from where it was drawn), a burst of blood
+  and sparks, the neck bleeding a moment, and the body, still on its knee, tips
+  over onto its right side where it is (`topple()`; the user, 2026-11-17: no
+  sudden change to another fall). Both are `step()`'s cuts, so predicted, and
+  strike no one; the keys do nothing meanwhile. If either goes down first, it is
+  off. A frag of `FRAG.GLORY`, with a shing and a zap; the swordsman watches it
+  from outside (`killcam.ts`). His legs go with his blade (`lunge()`, `LUNGE`;
+  the user, 2026-11-19: he stood fixed to the floor): a lunge onto the right
+  foot behind the thrust, back as he draws the blade out, up as he raises it, a
+  step in and a sink under the cut down; drawn, nothing of it on the host. Drawn
+  in `feast.ts` (`kneel()`, `raised()`, `lunge()`, `EXECUTE`).
+- The fists' glory kill (the user, 2026-11-17: a glory kill for everyone):
+  anyone but the xenomorph, whatever is in hand but the katana (a katana carried
+  and not held counts for nothing), sees the same enemies flash and executes one
+  the same way on E within 2.5 m ahead: the same lock (`EXEC.TICKS`, `exec`),
+  the killer's `wield` false all through it, which tells the clients it is the
+  fists'. He bounds in to 0.7 m (`EXEC.FIST`) over `GLORY_DASH` ticks, a
+  fighter's leap and not a slide (the user, 2026-11-17: `PUMMEL.LEAP`, `LEAD`,
+  `TRAIL`: a dip, a push off the back foot, the left knee driven up and the
+  right leg folded behind in the air, down on the left foot then the right, the
+  knees taking it), then stands in his guard, the feet under him. His right fist
+  drawn back low by the hip goes up into the victim's belly on the very tick the
+  katana's cut down strikes, so the victim kneels as for the katana: blood from
+  his belly and his mouth, no sparks. He puts his left hand on the bowed head,
+  raises the right fist high over his shoulder, holds it a beat and brings it
+  down on the head on the lock's last tick: the head bursts (`LIMB.BURST`: no
+  piece thrown, a raw neck, a burst of blood where it was drawn, then the neck
+  bleeding) and the body tips over from its knee as for the katana. His weapon
+  is put away for the time of it. Nothing of the fists is on the host: `step()`
+  throws no swing in it, the blows are drawn (`pummel()`, `PUMMEL` in
+  `feast.ts`, the killer's ticks smoothed between snapshots, the follow-through
+  after the kill). A frag of `FRAG.GLORY`; the killer watches it from outside.
+- The killer watches a glory kill in third person (the user, 2026-11-16;
+  `killcam.ts`): the camera leaves the head in a quarter second for the side of
+  the two, the one with more room, a little behind the killer, looking at the
+  middle of them, and turns slowly round toward their profile; it stays through
+  the xenomorph's lock and 1.1 s after the kill (`KILLCAM.HOLD`), the katana's
+  too, backing off to keep the thrown body in the shot, then comes back to the
+  eye. The crosshair, the gun and the visor go meanwhile. Out of the xenomorph's
+  head its vision goes too, from halfway out (`sees()`): the world and the prey
+  in their own colours, no glow. The client's alone: nothing on the wire, the
+  victim sees it in first person.
 - Acid: an enemy's katana or fists that hit it cost him 1 hp, never another xenomorph's.
-- The glory kills' sounds (the user, 2026-11-17; `gloryfx.ts`): cued on the ticks of the lock as the killer counts them, `sfx.ts`'s sounds. The xenomorph's: an impact as it lands on him, his cries in his own voice every 0.35 s, its claws in his thighs, its hiss as it draws its head back, a shriek, the bite's crunch, its chewing; after the kill two more rakes, its landing, a low hiss as it crouches. The katana's: the cut down's zap and his cry, his knee on the roof, his panting, the blade's shing before the spin; after the kill, his body hitting the roof. The fists' (`FIST_CUES`, the user 2026-11-17): the effort and the jump of the bound, the left foot then the right landing, the fist's whoosh and its thud in his belly, his cry in his voice, his knee on the roof, his panting, the hand slapping onto his head, the killer's breath in and effort, the whoosh of the punch down; after the kill the head bursting (`SOUND.SMASH`, its own: a thump, bone cracking, a wet splatter) and his body hitting the roof. The cuts' swishes, the dashes, the frag's sounds are the game's own.
+- The glory kills' sounds (the user, 2026-11-17; `gloryfx.ts`): cued on the
+  ticks of the lock as the killer counts them, `sfx.ts`'s sounds. The
+  xenomorph's: an impact as it lands on him, his cries in his own voice every
+  0.35 s, its claws in his thighs, its hiss as it draws its head back, a shriek,
+  the bite's crunch, its chewing; after the kill two more rakes, its landing, a
+  low hiss as it crouches. The katana's: the cut down's zap and his cry, his
+  knee on the roof, his panting, the blade's shing before the spin; after the
+  kill, his body hitting the roof. The fists' (`FIST_CUES`, the user
+  2026-11-17): the effort and the jump of the bound, the left foot then the
+  right landing, the fist's whoosh and its thud in his belly, his cry in his
+  voice, his knee on the roof, his panting, the hand slapping onto his head, the
+  killer's breath in and effort, the whoosh of the punch down; after the kill
+  the head bursting (`SOUND.SMASH`, its own: a thump, bone cracking, a wet
+  splatter) and his body hitting the roof. The cuts' swishes, the dashes, the
+  frag's sounds are the game's own.
 - Kills by any of these are `FRAG.CLAW`, but a glory kill's `FRAG.GLORY`.
 
 ## The ninja's parry (the user, 2026-11-16)
 
 With the katana in hand the ninja meets the shots that come at him and strikes them back where he aims.
 
-- Which: a ball of the gun (any charge), a round of the laser rifle or a vehicle's bolt; not a grenade, a missile or the katana's arc. It must come at him within `PARRY_ARC` (1.2 rad) of his facing, while he is passive and on his feet: not in a cut, a punch or charging one (the user: only when passive), not hanging, climbing, seated or stumbling (`fends()`, blade.ts). Walking, running, sprinting or in the air, he parries.
-- How often: `Kit.parry`, `PARRY` (0.7) for the ninja, 0 for the others. The host rolls it (`roll()`, a hash of the tick, the ball and the ninja: the same match plays the same).
-- What: the ball ends on his blade (its burst, no hit for its shooter), and one as strong leaves his eye along his look (`Room.deflect()`), or `PARRY_WIDE` (0.3) of the time `PARRY_SIDE` (1.2 rad) off it to his left or right, one side as often as the other (the user, 2026-11-16: so the foe in front is not killed too easily), his and his team's, with its full range again. It hurts at the full strength of the shot that came, not the half of his guns (`Flying.back`), and its hits and frags are his. Its id is his `shots` + 64 + his parries, u8, so it names no ball of his still in flight.
+- Which: a ball of the gun (any charge), a round of the laser rifle or a
+  vehicle's bolt; not a grenade, a missile or the katana's arc. It must come at
+  him within `PARRY_ARC` (1.2 rad) of his facing, while he is passive and on his
+  feet: not in a cut, a punch or charging one (the user: only when passive), not
+  hanging, climbing, seated or stumbling (`fends()`, blade.ts). Walking,
+  running, sprinting or in the air, he parries.
+- How often: `Kit.parry`, `PARRY` (0.7) for the ninja, 0 for the others. The
+  host rolls it (`roll()`, a hash of the tick, the ball and the ninja: the same
+  match plays the same).
+- What: the ball ends on his blade (its burst, no hit for its shooter), and one
+  as strong leaves his eye along his look (`Room.deflect()`), or `PARRY_WIDE`
+  (0.3) of the time `PARRY_SIDE` (1.2 rad) off it to his left or right, one side
+  as often as the other (the user, 2026-11-16: so the foe in front is not killed
+  too easily), his and his team's, with its full range again. It hurts at the
+  full strength of the shot that came, not the half of his guns (`Flying.back`),
+  and its hits and frags are his. Its id is his `shots` + 64 + his parries, u8,
+  so it names no ball of his still in flight.
 - Wire: nothing new; the sent-back ball is an ordinary ball of his.
-- Animation (the user: a parry needs one): the blade snaps into the parry in `PARRY_IN` (0.06 s) from whatever hold it is in, then eases back by `PARRY_OUT` (0.38 s), with a streak like a cut's (`parrying()`, `deflect()`). In the own view (`DEFLECT`, katana.ts) the katana lies along the view's diagonal, the hilt at the bottom right and the point past the top left corner (the user: across the whole screen). On a runner (`DEFLECT_LOW`) the block is low, so that it guards him (the user): the fists before the belly, the blade forward and across the trunk to the height of the left shoulder. Both hands stay on the grip with the wrists straight (`clasp()` in body.ts), which pulls the fists toward the body's middle and lifts them to the chest when the blade turns upright; a parry stiffens the blade's line there (`turn`) so the hands move rather than the blade. The own view (`Body.parried()`) starts it when the snapshot shows the ball he sent back; a runner (`Renderer.parried()`, `Runner.parry`) is at its block `INTERP_DELAY` later, when the ball meets the blade where he is drawn.
-- Feedback: a client hears a ring (`SHING` high, with a `ZAP`) where a new ball of a player with the katana in hand appears: he fires none, so it can only be a parry. The class menu says it in the ninja's strengths.
+- Animation (the user: a parry needs one): the blade snaps into the parry in
+  `PARRY_IN` (0.06 s) from whatever hold it is in, then eases back by
+  `PARRY_OUT` (0.38 s), with a streak like a cut's (`parrying()`, `deflect()`).
+  In the own view (`DEFLECT`, katana.ts) the katana lies along the view's
+  diagonal, the hilt at the bottom right and the point past the top left corner
+  (the user: across the whole screen). On a runner (`DEFLECT_LOW`) the block is
+  low, so that it guards him (the user): the fists before the belly, the blade
+  forward and across the trunk to the height of the left shoulder. Both hands
+  stay on the grip with the wrists straight (`clasp()` in body.ts), which pulls
+  the fists toward the body's middle and lifts them to the chest when the blade
+  turns upright; a parry stiffens the blade's line there (`turn`) so the hands
+  move rather than the blade. The own view (`Body.parried()`) starts it when the
+  snapshot shows the ball he sent back; a runner (`Renderer.parried()`,
+  `Runner.parry`) is at its block `INTERP_DELAY` later, when the ball meets the
+  blade where he is drawn.
+- Feedback: a client hears a ring (`SHING` high, with a `ZAP`) where a new ball
+  of a player with the katana in hand appears: he fires none, so it can only be
+  a parry. The class menu says it in the ninja's strengths.
 
 ## Secondary fire of the pistol and the Tesla gun (the user, 2026-11-23)
 
-G or the right button with the pistol in hand fires a burst of three; with the Tesla gun, an electric ring all round the player that slows and shocks every enemy in it.
+G or the right button with the pistol in hand fires a burst of three; with the
+Tesla gun, an electric ring all round the player that slows and shocks every
+enemy in it.
 
-| Rule  | Value                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Burst | `KEY.SPECIAL` with the pistol in hand, the cooldown over, a shot in the battery and no charge: `BURST` (3) plain shots (power 1, `STRIKE.SHOT`), half the kit's cooldown apart (4 ticks, a ninja's 7), then twice the cooldown (15 at most: `cool` has 4 bits). A swap, a reload, busy hands, a charge or an empty battery end it.                                                                             |
-| Wire  | `burst`, the shots left, is bits 6-7 of the charge byte (a charge holds 60 at most), so the own burst is predicted exactly. No byte more.                                                                                                                                                                                                                                                                      |
-| Ring  | `KEY.SPECIAL` with the rail gun in hand, not hot, not swapping, `RING_COST` (20) ticks in the capsule: they are spent, the gun is overheated (`heat` `HEAT_MAX`, `hot`: 2 s before it fires again) and `shots` counts one (`STRIKE.RING`).                                                                                                                                                                     |
-| Hit   | Host only (`Room.ring()`): every enemy within `RING_R` (4 m) on the floor plane of the shooter as he drew them, within `RING_H` (2.5 m) of his height and with no brush between the two chests, takes 1 hp at once and is drained as the bolt drains (`slow` `RAIL_TICKS`), then, still up and in no lock, shocked: `SHOCK_TICKS` thrown `SHOCK_KNOCK` out of the ring, `zap`. One hit for the shooter.        |
-| Feel  | `tesla()` in `beams/tracer.ts`: a jagged loop of the bolt's lightning just off the floor, out to `RING_R` in a third of its 0.5 s, with five bolts from the chest out to it, a new shape each frame, and a faint light (a strong one washed the white roofs out). A deep zap and a crack under it; the view shakes as for a grenade, no kick up. Others' rings are read off `shots` with the rail gun in hand. |
+Rule / Value
+
+- Burst: `KEY.SPECIAL` with the pistol in hand, the cooldown over, a shot in the
+  battery and no charge: `BURST` (3) plain shots (power 1, `STRIKE.SHOT`), half
+  the kit's cooldown apart (4 ticks, a ninja's 7), then twice the cooldown (15
+  at most: `cool` has 4 bits). A swap, a reload, busy hands, a charge or an
+  empty battery end it.
+- Wire: `burst`, the shots left, is bits 6-7 of the charge byte (a charge holds
+  60 at most), so the own burst is predicted exactly. No byte more.
+- Ring: `KEY.SPECIAL` with the rail gun in hand, not hot, not swapping,
+  `RING_COST` (20) ticks in the capsule: they are spent, the gun is overheated
+  (`heat` `HEAT_MAX`, `hot`: 2 s before it fires again) and `shots` counts one
+  (`STRIKE.RING`).
+- Hit: Host only (`Room.ring()`): every enemy within `RING_R` (4 m) on the floor
+  plane of the shooter as he drew them, within `RING_H` (2.5 m) of his height
+  and with no brush between the two chests, takes 1 hp at once and is drained as
+  the bolt drains (`slow` `RAIL_TICKS`), then, still up and in no lock, shocked:
+  `SHOCK_TICKS` thrown `SHOCK_KNOCK` out of the ring, `zap`. One hit for the
+  shooter.
+- Feel: `tesla()` in `beams/tracer.ts`: a jagged loop of the bolt's lightning
+  just off the floor, out to `RING_R` in a third of its 0.5 s, with five bolts
+  from the chest out to it, a new shape each frame, and a faint light (a strong
+  one washed the white roofs out). A deep zap and a crack under it; the view
+  shakes as for a grenade, no kick up. Others' rings are read off `shots` with
+  the rail gun in hand.
 
 ## Finer impacts and molten marks (the user, 2026-11-28)
 
 The pistol's and the laser rifle's impacts were too big. They are finer now, and each leaves a
 mark of molten metal on what it hit, like a bullet's mark but burnt by a laser.
 
-| Part   | Behaviour                                                                                                                                                                                                                                                                                                                                                                     |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Splash | `burst()` in `beams/tracer.ts`: the splash swells to `SPLASH_WIDE` of the ball's halo, 0.45 for the pistol and 40 % of that for the rifle's red ball (the user, 2026-11-28: too coarse over the mark); 5 sparks at 2.2 m/s for the pistol, 7 at 2.8 m/s for the rifle; a light of 3 m. `burst(at, red, true)` keeps the old wide splash, with no mark (the station's strike). |
-| Face   | `surface()` in `melt/`: `balls.frame()` gives each ball's burst with the way it flew; a thin `ray()` from just behind the ball's centre finds the face it stopped `PLASMA_R` short of, and two more beside it give the face's normal. A burst on a body or in the open finds no face and leaves no mark.                                                                      |
-| Mark   | `melt()` and `drawMelt()`: a ragged patch of 10 triangles, `MELT_R` (3 cm) across its middle, flat on the face 6 mm off it, unlit and added to what is behind. It goes from bright yellow through orange to a dull red in `MELT` (2.4 s), shrinking a little, with a faint halo for its first 40 %.                                                                           |
-| Cost   | `MELTS` (80) marks at most, the rim worked out when made: 60 vertices a hot mark, 30 a cooler one; 48 hot marks (a rifle's 2.4 s of fire) draw in 0.12 ms on the dev Mac (Vitest, Node 24), 80 in 0.19 ms. The rifle's bursts throw 17 fewer sparks each, about 900 vertices fewer in a firefight.                                                                            |
+Part / Behaviour
 
-| Rule  | Value                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Burst | `KEY.SPECIAL` with the pistol in hand, the cooldown over, a shot in the battery and no charge: `BURST` (3) plain shots (power 1, `STRIKE.SHOT`), half the kit's cooldown apart (4 ticks, a ninja's 7), then twice the cooldown (15 at most: `cool` has 4 bits). A swap, a reload, busy hands, a charge or an empty battery end it.                                                                      |
-| Wire  | `burst`, the shots left, is bits 6-7 of the charge byte (a charge holds 60 at most), so the own burst is predicted exactly. No byte more.                                                                                                                                                                                                                                                               |
-| Ring  | `KEY.SPECIAL` with the rail gun in hand, not hot, not swapping, `RING_COST` (20) ticks in the capsule: they are spent, the gun is overheated (`heat` `HEAT_MAX`, `hot`: 2 s before it fires again) and `shots` counts one (`STRIKE.RING`).                                                                                                                                                              |
-| Hit   | Host only (`Room.ring()`): every enemy within `RING_R` (4 m) on the floor plane of the shooter as he drew them, within `RING_H` (2.5 m) of his height and with no brush between the two chests, takes 1 hp at once and is drained as the bolt drains (`slow` `RAIL_TICKS`), then, still up and in no lock, shocked: `SHOCK_TICKS` thrown `SHOCK_KNOCK` out of the ring, `zap`. One hit for the shooter. |
-| Feel  | `tesla()` in `beams.ts`: a jagged loop of the bolt's lightning just off the floor, out to `RING_R` in a third of its 0.5 s, with five bolts from the chest out to it, a new shape each frame, and a faint light (a strong one washed the white roofs out). A deep zap and a crack under it; the view shakes as for a grenade, no kick up. Others' rings are read off `shots` with the rail gun in hand. |
+- Splash: `burst()` in `beams/tracer.ts`: the splash swells to `SPLASH_WIDE` of
+  the ball's halo, 0.45 for the pistol and 40 % of that for the rifle's red ball
+  (the user, 2026-11-28: too coarse over the mark); 5 sparks at 2.2 m/s for the
+  pistol, 7 at 2.8 m/s for the rifle; a light of 3 m. `burst(at, red, true)`
+  keeps the old wide splash, with no mark (the station's strike).
+- Face: `surface()` in `melt/`: `balls.frame()` gives each ball's burst with the
+  way it flew; a thin `ray()` from just behind the ball's centre finds the face
+  it stopped `PLASMA_R` short of, and two more beside it give the face's normal.
+  A burst on a body or in the open finds no face and leaves no mark.
+- Mark: `melt()` and `drawMelt()`: a ragged patch of 10 triangles, `MELT_R` (3
+  cm) across its middle, flat on the face 6 mm off it, unlit and added to what
+  is behind. It goes from bright yellow through orange to a dull red in `MELT`
+  (2.4 s), shrinking a little, with a faint halo for its first 40 %.
+- Cost: `MELTS` (80) marks at most, the rim worked out when made: 60 vertices a
+  hot mark, 30 a cooler one; 48 hot marks (a rifle's 2.4 s of fire) draw in 0.12
+  ms on the dev Mac (Vitest, Node 24), 80 in 0.19 ms. The rifle's bursts throw
+  17 fewer sparks each, about 900 vertices fewer in a firefight.
+
+Rule / Value
+
+- Burst: `KEY.SPECIAL` with the pistol in hand, the cooldown over, a shot in the
+  battery and no charge: `BURST` (3) plain shots (power 1, `STRIKE.SHOT`), half
+  the kit's cooldown apart (4 ticks, a ninja's 7), then twice the cooldown (15
+  at most: `cool` has 4 bits). A swap, a reload, busy hands, a charge or an
+  empty battery end it.
+- Wire: `burst`, the shots left, is bits 6-7 of the charge byte (a charge holds
+  60 at most), so the own burst is predicted exactly. No byte more.
+- Ring: `KEY.SPECIAL` with the rail gun in hand, not hot, not swapping,
+  `RING_COST` (20) ticks in the capsule: they are spent, the gun is overheated
+  (`heat` `HEAT_MAX`, `hot`: 2 s before it fires again) and `shots` counts one
+  (`STRIKE.RING`).
+- Hit: Host only (`Room.ring()`): every enemy within `RING_R` (4 m) on the floor
+  plane of the shooter as he drew them, within `RING_H` (2.5 m) of his height
+  and with no brush between the two chests, takes 1 hp at once and is drained as
+  the bolt drains (`slow` `RAIL_TICKS`), then, still up and in no lock, shocked:
+  `SHOCK_TICKS` thrown `SHOCK_KNOCK` out of the ring, `zap`. One hit for the
+  shooter.
+- Feel: `tesla()` in `beams.ts`: a jagged loop of the bolt's lightning just off
+  the floor, out to `RING_R` in a third of its 0.5 s, with five bolts from the
+  chest out to it, a new shape each frame, and a faint light (a strong one
+  washed the white roofs out). A deep zap and a crack under it; the view shakes
+  as for a grenade, no kick up. Others' rings are read off `shots` with the rail
+  gun in hand.
 
 ## Melee reach, daze and hit feedback (the user, 2026-11-28)
 
@@ -334,29 +1053,68 @@ Cuts missed too often and a hit felt flat. The katana's four cuts and the xenomo
 reach further and wider, swing a little quicker and ampler, slow whoever they hit, and every landed
 blow shows, sounds and, for the own one, is felt.
 
-| Part      | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Reach     | `CUTS` (`constants.ts`): the thrust 3 m and 0.4 rad, the cuts across 2.6 m and 1.4 rad, the slash 2.6 m and 0.65 rad, the lunge 3.6 m. The claws (`CLAW`) 2.4 m and 1 rad.                                                                                                                                                                                                                                                                                                                                                                                   |
-| Pace      | Some 15 % quicker: the thrust 24 ticks (strike at 8), across 29 (11), the slash 34 (14); the claws 14 (5). `EXEC.CUTS[1]` follows the slash so its strike is still the lock's last tick.                                                                                                                                                                                                                                                                                                                                                                     |
-| Amplitude | `BROAD` and `BROAD_TRUNK` (`katana.ts`): the cuts across and down swing 15 % wider round the guard and twist the trunk 30 % more, coming on out of the guard and going back into it. Not the thrusts, the arcs or the leap. The claws' `RAKE_UP` and `RAKE_DOWN` (`body/fingers.ts`) are wider too.                                                                                                                                                                                                                                                          |
-| Daze      | Host and prediction (`physics.ts`): a foe a cut, a blow or a swipe hits and does not put down gets `daze` `DAZE_TICKS` (1 s). Once his stumble is over, his floor speed is capped from `DAZE_SPEED` (2 m/s) back up to `SPRINT_SPEED` as it runs out. One byte more per player on the wire (65).                                                                                                                                                                                                                                                             |
-| Feedback  | `src/client/melee/`: the client finds each landed blow (its attacker's `hits` went up mid-swing, and a foe within the swing's reach, with `SLACK`, lost health). The victim gets a glowing scar on his chest along the blade's way (`scars.ts`): white hot, yellow and orange for 1.5 s, an ember by `SCAR_LIFE` (4 s), three streaks for the claws, gone when he is down. Blood is thrown the way of the cut, more on a kill, with the blade's sparks. Each blow has its own sound: `SLICE` (katana), `REND` (claws), `KILL` and `SEVER` (`sfx/layers.ts`). |
-| Own blow  | A hit-stop (`STOP`: the drawn clock stands still 55 ms, 80 for a heavy cut, 110 for a kill; the camera stays free), a short shake rolled toward the cut's side and a zoom of the view by a few degrees (`Effects.smite`).                                                                                                                                                                                                                                                                                                                                    |
+Part / What it does
+
+- Reach: `CUTS` (`constants.ts`): the thrust 3 m and 0.4 rad, the cuts across
+  2.6 m and 1.4 rad, the slash 2.6 m and 0.65 rad, the lunge 3.6 m. The claws
+  (`CLAW`) 2.4 m and 1 rad.
+- Pace: Some 15 % quicker: the thrust 24 ticks (strike at 8), across 29 (11),
+  the slash 34 (14); the claws 14 (5). `EXEC.CUTS[1]` follows the slash so its
+  strike is still the lock's last tick.
+- Amplitude: `BROAD` and `BROAD_TRUNK` (`katana.ts`): the cuts across and down
+  swing 15 % wider round the guard and twist the trunk 30 % more, coming on out
+  of the guard and going back into it. Not the thrusts, the arcs or the leap.
+  The claws' `RAKE_UP` and `RAKE_DOWN` (`body/fingers.ts`) are wider too.
+- Daze: Host and prediction (`physics.ts`): a foe a cut, a blow or a swipe hits
+  and does not put down gets `daze` `DAZE_TICKS` (1 s). Once his stumble is
+  over, his floor speed is capped from `DAZE_SPEED` (2 m/s) back up to
+  `SPRINT_SPEED` as it runs out. One byte more per player on the wire (65).
+- Feedback: `src/client/melee/`: the client finds each landed blow (its
+  attacker's `hits` went up mid-swing, and a foe within the swing's reach, with
+  `SLACK`, lost health). The victim gets a glowing scar on his chest along the
+  blade's way (`scars.ts`): white hot, yellow and orange for 1.5 s, an ember by
+  `SCAR_LIFE` (4 s), three streaks for the claws, gone when he is down. Blood is
+  thrown the way of the cut, more on a kill, with the blade's sparks. Each blow
+  has its own sound: `SLICE` (katana), `REND` (claws), `KILL` and `SEVER`
+  (`sfx/layers.ts`).
+- Own blow: A hit-stop (`STOP`: the drawn clock stands still 55 ms, 80 for a
+  heavy cut, 110 for a kill; the camera stays free), a short shake rolled toward
+  the cut's side and a zoom of the view by a few degrees (`Effects.smite`).
 
 ## The power-ups: the double damage and the super armour (the user, 2026-11-28)
 
 One of each a map, on its centre line, where it is seen from afar but hard to reach (`WorldDef.furies`,
 `WorldDef.plates`, after the armours in `Snapshot.packs`; constants after `ARMOR_BACK`).
 
-| What          | How                                                                                                                                                                                                                                                                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Double damage | Taken by anyone up within `PACK_R` (again while it runs: it starts over): `PlayerState.fury`, `FURY_TICKS` (20 s), the host's alone. `Room.harm()` doubles every point its holder deals to another, whatever the weapon (the ninja's halves too, after they are banked). Lost on going down. Back `BOON_BACK` (60 s) after it was taken.    |
-| Super armour  | Taken by a class with armour short of `SUPER_ARMOR` (8): the armour filled to 8. A vest only fills to `ARMOR_MAX` (3), so it never takes it back down; worn under 3 a vest fills it to 3. Lost on going down. Back `BOON_BACK` after it was taken.                                                                                          |
-| Wire          | The armour is 4 bits: its low two bits 6-7 of `lost`, its high two bits 4-5 of `mag` (the gun's battery, `GUN_MAG` 15, keeps bits 0-3). Whether a double damage runs is bit 6 of `mag` (the ticks stay on the host).                                                                                                                        |
-| Drawn         | `src/client/boons/`: the double damage two red crystals turning each its own way over a white-hot core, glowing and beating; the super armour the armour's cuirass (`armour()` in `props.ts`) recoloured gold, 1.3 times as big, its shield white-blue.                                                                                     |
-| Its holder    | Tinted a light red with a red glow at his edges (`Fu` in the scene shader: his team's colour still shows), in third person (`glowRanges`, `glowPieces` with the glory kill's pulse) and in his own first-person view (`FrameView.fury`, around the own body's draw). The HUD shows "2× damage" over the health, beating (`Hud.fury()`).     |
-| Sounds        | `SOUND.FURY` over every shot of a holder, his own and the others' where they are; `FURY_TAKE` and `PLATE_TAKE` when taken, with the power-up's name in the middle of the screen in its colour (`Hud.banner()`'s `color`: red, gold). All original, synthesized as the others (`sfx/layers.ts`), after Quake 3's quad damage only in spirit. |
-| HUD           | The armour's gold pips go up to `SUPER_ARMOR`.                                                                                                                                                                                                                                                                                              |
+What / How
+
+- Double damage: Taken by anyone up within `PACK_R` (again while it runs: it
+  starts over): `PlayerState.fury`, `FURY_TICKS` (20 s), the host's alone.
+  `Room.harm()` doubles every point its holder deals to another, whatever the
+  weapon (the ninja's halves too, after they are banked). Lost on going down.
+  Back `BOON_BACK` (60 s) after it was taken.
+- Super armour: Taken by a class with armour short of `SUPER_ARMOR` (8): the
+  armour filled to 8. A vest only fills to `ARMOR_MAX` (3), so it never takes it
+  back down; worn under 3 a vest fills it to 3. Lost on going down. Back
+  `BOON_BACK` after it was taken.
+- Wire: The armour is 4 bits: its low two bits 6-7 of `lost`, its high two bits
+  4-5 of `mag` (the gun's battery, `GUN_MAG` 15, keeps bits 0-3). Whether a
+  double damage runs is bit 6 of `mag` (the ticks stay on the host).
+- Drawn: `src/client/boons/`: the double damage two red crystals turning each
+  its own way over a white-hot core, glowing and beating; the super armour the
+  armour's cuirass (`armour()` in `props.ts`) recoloured gold, 1.3 times as big,
+  its shield white-blue.
+- Its holder: Tinted a light red with a red glow at his edges (`Fu` in the scene
+  shader: his team's colour still shows), in third person (`glowRanges`,
+  `glowPieces` with the glory kill's pulse) and in his own first-person view
+  (`FrameView.fury`, around the own body's draw). The HUD shows "2× damage" over
+  the health, beating (`Hud.fury()`).
+- Sounds: `SOUND.FURY` over every shot of a holder, his own and the others'
+  where they are; `FURY_TAKE` and `PLATE_TAKE` when taken, with the power-up's
+  name in the middle of the screen in its colour (`Hud.banner()`'s `color`: red,
+  gold). All original, synthesized as the others (`sfx/layers.ts`), after Quake
+  3's quad damage only in spirit.
+- HUD: The armour's gold pips go up to `SUPER_ARMOR`.
 
 Where they stand (each flown with the physics in `src/shared/boons.test.ts`):
 
@@ -393,16 +1151,47 @@ barrel throws hot shards that bounce off the walls, both at once a point-blank b
 The marine's sixth weapon; no other class takes it. Its numbers live in `src/shared/flak/constants.ts`
 (re-exported by `constants.ts`), its rules in `src/shared/flak/`.
 
-| Rule        | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Taking it   | A fifth rack a team, `TeamDef.flak`, on the third route of each map: Highline's Lowline past its sign (84, 14.5, 166 for red, mirrored for blue), Tranquility's (80, 0, 156 and 80, 0, 124), ROOFTOPS' (21, 10, 69 and 7, 12.4, -1.2). On arrival, for a class whose kit takes it (`Kit.flak`, the marine's `FLAK_MAX`): `FLAK_MAX` (24) shells carried (`flak`) and both barrels loaded (`shells`, `FLAK_LOAD` 2, part of `flak`). Every rack serves both teams. Lost on going down.               |
-| Choosing it | Key 6, or the wheel: `KEY.RAIL` with `KEY.RIFLE` (the u16 of keys is full, so the pair asks for it). In hand: `flaked`.                                                                                                                                                                                                                                                                                                                                                                             |
-| Fire        | FIRE: one barrel (`STRIKE.FLAK`), `FLAK_SHARDS` (8) shards in a cone of `FLAK_CONE` (0.06 rad) round the look, a sunflower pattern turned by `shots` (`spread()`), `FLAK_SPEED` (120 m/s), `FLAK_HP` (1) each. A shard bounces off the brushes like light off a mirror (`ricochet()`, `flak/bounce.ts`), up to `FLAK_BOUNCES` (2) times, over a path of `FLAK_RANGE` (25 m); it bursts on the next brush, on an enemy or at the end of its path. Held, it fires again `FLAK_COOL` (15) ticks later. |
-| Blast       | SPECIAL (G or the right button): every loaded barrel at once (`STRIKE.BUCK`): `FLAK_PELLETS` (7) pellets a shell in a tight cone of `PELLET_CONE` (0.045 rad), `PELLET_SPEED` (400 m/s), `PELLET_RANGE` (12 m), no bounce, `FLAK_HP` each: both barrels point-blank put down a full `HP_MAX`.                                                                                                                                                                                                       |
-| Damage      | Each shard or pellet is a gun hit of `FLAK_HP`: doubled by a fury, halved on a ninja's armour as the gun's, parried by a ninja as a ball. A kill is its own frag, `FRAG.FLAK` (8), with its icon in the kill feed.                                                                                                                                                                                                                                                                                  |
-| Reload      | Broken open when both barrels are spent, or on R (`KEY.RELOAD`) with room in them: `FLAK_RELOAD` (78 ticks, 1.3 s), then `min(FLAK_LOAD, flak)` shells. A switch of weapon drops it.                                                                                                                                                                                                                                                                                                                |
-| Shots       | `pull()` (`flak/trigger.ts`) spends the shells and counts every ball in `shots`; `shards()` and `pellets()` (`flak/shells.ts`) name them up to it, so the shooter's client makes the same balls the host does. `Ball.power` is `FLAK_SHARD` (11) or `FLAK_PELLET` (12); `flakOf()` tells them apart from the gun's.                                                                                                                                                                                 |
-| Host        | `Room` runs them as balls (`room/step.ts`, `room/shots.ts`), the shards through `ricochet()` instead of `fly()`.                                                                                                                                                                                                                                                                                                                                                                                    |
-| Wire        | Two bytes more a player, 67: `flak` + 1 (0 none), then bits 0-1 `shells`, bit 2 `flaked`, bit 3 `inFlak`.                                                                                                                                                                                                                                                                                                                                                                                           |
-| Bots        | Fetched and used: see [bots](BOTS.md#the-flak-shotgun-the-user-2026-12-01).                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| Model       | `src/client/gun/flak/`: blocked out in Blender, then built in code: the two barrels on a hinge (`barrels.ts`, tipped open through a reload), the action, strap, lever, guard and walnut stock (`fixed.ts`), two dark collars with glowing ember slits (`collar.ts`), scroll engraving at the close level (`engrave.ts`), brushed steel and walnut in the scene's shader (`glsl.ts`).                                                                                                                |
+Rule / Detail
+
+- Taking it: A fifth rack a team, `TeamDef.flak`, on the third route of each
+  map: Highline's Lowline past its sign (84, 14.5, 166 for red, mirrored for
+  blue), Tranquility's (80, 0, 156 and 80, 0, 124), ROOFTOPS' (21, 10, 69 and 7,
+  12.4, -1.2). On arrival, for a class whose kit takes it (`Kit.flak`, the
+  marine's `FLAK_MAX`): `FLAK_MAX` (24) shells carried (`flak`) and both barrels
+  loaded (`shells`, `FLAK_LOAD` 2, part of `flak`). Every rack serves both
+  teams. Lost on going down.
+- Choosing it: Key 6, or the wheel: `KEY.RAIL` with `KEY.RIFLE` (the u16 of keys
+  is full, so the pair asks for it). In hand: `flaked`.
+- Fire: FIRE: one barrel (`STRIKE.FLAK`), `FLAK_SHARDS` (8) shards in a cone of
+  `FLAK_CONE` (0.06 rad) round the look, a sunflower pattern turned by `shots`
+  (`spread()`), `FLAK_SPEED` (120 m/s), `FLAK_HP` (1) each. A shard bounces off
+  the brushes like light off a mirror (`ricochet()`, `flak/bounce.ts`), up to
+  `FLAK_BOUNCES` (2) times, over a path of `FLAK_RANGE` (25 m); it bursts on the
+  next brush, on an enemy or at the end of its path. Held, it fires again
+  `FLAK_COOL` (15) ticks later.
+- Blast: SPECIAL (G or the right button): every loaded barrel at once
+  (`STRIKE.BUCK`): `FLAK_PELLETS` (7) pellets a shell in a tight cone of
+  `PELLET_CONE` (0.045 rad), `PELLET_SPEED` (400 m/s), `PELLET_RANGE` (12 m), no
+  bounce, `FLAK_HP` each: both barrels point-blank put down a full `HP_MAX`.
+- Damage: Each shard or pellet is a gun hit of `FLAK_HP`: doubled by a fury,
+  halved on a ninja's armour as the gun's, parried by a ninja as a ball. A kill
+  is its own frag, `FRAG.FLAK` (8), with its icon in the kill feed.
+- Reload: Broken open when both barrels are spent, or on R (`KEY.RELOAD`) with
+  room in them: `FLAK_RELOAD` (78 ticks, 1.3 s), then `min(FLAK_LOAD, flak)`
+  shells. A switch of weapon drops it.
+- Shots: `pull()` (`flak/trigger.ts`) spends the shells and counts every ball in
+  `shots`; `shards()` and `pellets()` (`flak/shells.ts`) name them up to it, so
+  the shooter's client makes the same balls the host does. `Ball.power` is
+  `FLAK_SHARD` (11) or `FLAK_PELLET` (12); `flakOf()` tells them apart from the
+  gun's.
+- Host: `Room` runs them as balls (`room/step.ts`, `room/shots.ts`), the shards
+  through `ricochet()` instead of `fly()`.
+- Wire: Two bytes more a player, 67: `flak` + 1 (0 none), then bits 0-1
+  `shells`, bit 2 `flaked`, bit 3 `inFlak`.
+- Bots: Fetched and used: see
+  [bots](BOTS.md#the-flak-shotgun-the-user-2026-12-01).
+- Model: `src/client/gun/flak/`: blocked out in Blender, then built in code: the
+  two barrels on a hinge (`barrels.ts`, tipped open through a reload), the
+  action, strap, lever, guard and walnut stock (`fixed.ts`), two dark collars
+  with glowing ember slits (`collar.ts`), scroll engraving at the close level
+  (`engrave.ts`), brushed steel and walnut in the scene's shader (`glsl.ts`).

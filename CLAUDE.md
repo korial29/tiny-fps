@@ -8,12 +8,18 @@ the file exclusions and quiet test output; these rules cover the rest.
 
 ## Reading the repo
 
-- Never read a whole file over 500 lines. Most of `src/client` is 1 000 to
-  2 700 lines (`body.ts`, `skin.ts`, `xeno.ts`, `armor.ts`, `render.ts`…).
+- Never read a whole file over 500 lines. No source file passes 2 000 lines
+  now; the long ones are mostly tests (`src/shared/weapon.test.ts`,
+  `src/shared/moon.test.ts`, `src/client/gait.test.ts`…) and a few models
+  (`src/client/hunter/model.ts`, `src/client/skin/shape.ts`,
+  `src/client/moonscape.ts`). Old names such as `body.ts`, `skin.ts` and
+  `render.ts` are thin entries over folders. When unsure, check with `wc -l`.
   Find the symbol with Grep (`-n`), then Read only that range with
   `offset` and `limit`.
-- The docs are long (`docs/WEAPON.md` about 120 KB, `docs/ARCHITECTURE.md`
-  80 KB, `docs/MOON.md` 55 KB, `docs/PERFORMANCE.md` 30 KB). List the headings
+- The docs are long (`docs/WEAPON.md` and `docs/ARCHITECTURE.md` are the
+  longest; `docs/MOON.md` about 70 KB, `docs/BEACH.md` 55 KB,
+  `docs/PERFORMANCE.md` 45 KB, `docs/SERAPH.md` 35 KB, `docs/HUNTER.md`
+  25 KB). List the headings
   first with `grep -n '^#' docs/<file>.md`, then read the section you need.
 - Never read or grep the generated Base64 files in `src/client/voice/`
   (`mp3.ts`, `opus.ts`, `cast-mp3.ts`, `cast-opus.ts`, about 1 MB). When you

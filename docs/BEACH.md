@@ -664,7 +664,7 @@ design in the spirit of a TV mystery bunker; the logo on its screen is our own e
 side, for fun", and the bots get lost driving the buggy. The user approved no full ramp: a burnt,
 broken piece of wing fallen from each wing onto the middle section's back.
 
-- **The piece** (`src/shared/beach/ramp.ts`, drawn by `src/client/hulk/ramp.ts`): x 58..62.5,
+- **The piece** (`src/shared/beach/ramp.ts`, drawn by `src/client/hulk/ramp.ts`; both files were deleted the same day, see the next section): x 58..62.5,
   between the flank's two tears so it blocks no way in or out of the wreck. One straight slope of
   0.36 from the back's edge (z 127.5) down to the wing (`RAMP_Z` about 145.3), 17.8 m long. It is
   built from collision rows 0.08 m apart (`ramp()`, noted `'ramp'` in LAYOUT, `Brush.road`). Over

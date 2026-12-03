@@ -35,8 +35,9 @@ Tooling, CI and transport follow `korial29/air-hockey` (`~/dev/air-hockey`).
 
 ## Code layout
 
-`src/client` holds more than 200 flat files, and many run over 2 000 lines. Keep
-new code small and in folders.
+`src/client` still holds about 200 flat files (sources, thin entries and tests),
+but no source file passes 2 000 lines; `wc -l` lists the long ones, mostly
+tests. Keep new code small and in folders.
 
 - Put each new feature in a folder named after it (`src/client/render/`,
   `src/client/hunter/`), not in a new flat file.
@@ -64,14 +65,16 @@ new code small and in folders.
   `src/shared/highline.test.ts` for symmetry, clearance, routes and captures.
   The route legs in `src/shared/routes.ts` are used by tests and bots. Before
   changing a leg, check where it lands with the actual physics. See
-  [Highline design](docs/PLAN.md) and [Tranquility](docs/MOON.md).
+  [Highline design](docs/PLAN.md) and [Tranquility](docs/MOON.md), [Landfall](docs/BEACH.md) (the beach)
+  and [Seraphfall](docs/SERAPH.md) (the parkour level).
 - **Bots and combat.** See [bots](docs/BOTS.md) for decision-making and
   benchmarks, including at least 24 bot-only matches against master when
   judging a bot change. See [weapons](docs/WEAPON.md) for combat and
   [Hunter](docs/HUNTER.md) for that class.
 - **Client.** `src/client/index.ts` owns the entry point, `hud.ts` the HUD and
   menus, and `render.ts` the WebGL renderer (its shaders, camera maths, world data, shots, programs, buffers, targets, ground draws, frame vertices and portraits live in `src/client/render/`). See [characters](docs/CHARACTERS.md)
-  and [graphics](docs/GRAPHICS.md) for their specific work, and
+  and [graphics](docs/GRAPHICS.md) for their specific work,
+  [parity](docs/PARITY.md) for the feature list taken from the doom clone, and
   [design tools](docs/CHARACTERS.md#design-tools) for the turntable page and
   Blender, which sketches shapes but never ships them. Before modelling a
   large 3D shape whose silhouette decides how it reads (a ship, a vehicle, a

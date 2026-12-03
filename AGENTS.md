@@ -169,9 +169,9 @@ per-vertex allocations. Count vertices at each level of detail. Compare
 vertices exactly for a pure speed-up, and show each changed level of detail
 from the appropriate distance.
 
-Run every browser measurement under `caffeinate -dimsu`: the Mac's sleep
-clocks the GPU down and made the runs disagree by 4 ms. Under it, a warm-up run
-and two alternated rounds are enough (see [measuring](docs/PERFORMANCE.md#keep-the-mac-awake-and-how-many-rounds)).
+Run every browser measurement on mains power and under `caffeinate -dimsu`:
+battery and the Mac's sleep clock the GPU down and made the runs disagree by
+4 ms. Under both, a warm-up run and two alternated rounds are enough (see [measuring](docs/PERFORMANCE.md#keep-the-mac-awake-and-how-many-rounds)).
 
 For any 3D rendering change, measure before and after on Highline and
 Tranquility with the affected classes. Report match-frame CPU time, first
@@ -180,6 +180,11 @@ in the same change and consult the user about any remaining increase.
 
 ## Git, PRs and releases
 
+- At the start of every session, run `git fetch origin` and rebase the branch
+  you work on onto `origin/master` (`git rebase --autostash origin/master`; on
+  `master` itself this is a fast-forward), in the main checkout and in any
+  worktree you resume. Resolve conflicts before any other change, and push a
+  rebased public branch with `--force-with-lease`.
 - Before starting a feature, fetch `origin/master`, create a worktree on it
   and create the feature's branch there. Never start on the branch or the
   uncommitted changes of another task.

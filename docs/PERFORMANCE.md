@@ -580,6 +580,8 @@ console.log(((performance.now() - t0) / 200).toFixed(2), 'ms a frame');
   `caffeinate`, no run out of 43 stuck at 30 fps and the rounds of a view agreed within about
   0.1 ms. Leave no `caffeinate` running when the measurement ends. The same holds for any long GPU job: a
   3D modelling loop, a screenshot harness, a Blender session.
+- **Measure on mains power**: check `pmset -g batt` reports `AC Power` before a run. On battery
+  (12 % on 2026-12-03) macOS throttled the GPU and every run sat at 30 fps, `caffeinate` or not.
 - **Two rounds are enough**: throw away one warm-up run, then alternate the variants (A, B, A, B)
   in runs of 10 s. Add a third round only when the two disagree by more than 0.5 ms, or when a run
   sticks at 30 fps (redo it: something put the Mac to sleep). Runs shorter than 10 s have not been

@@ -102,7 +102,7 @@ Each URL path is its own room: `/my-room` and `/other` are two separate games. A
 PORT=8787 npx tiny-fps-server
 ```
 
-`MAP=tranquility`, `MAP=landfall` or `MAP=seraphfall` starts a new room on the moon map, the beach or the fallen angel (the default is `highline`). `MODE=survival` starts it in survival, against xenomorph waves (the default is capture the flag). In local mode the tab that hosts the room starts it on its client's `map` and `mode` options, which the demo's Map and Mode steps set.
+`MAP=tranquility`, `MAP=landfall` or `MAP=seraphfall` starts a new room on the moon map, the beach or the fallen angel (the default is `highline`). `MODE=survival` makes survival, against xenomorph waves, the default mode (otherwise capture the flag). With `ROOM_QUERY=1` the URL of the player who creates a room sets its `map`, `mode`, `bots` and `botSkill` (`wss://host/arena?mode=survival&map=landfall&bots=6`) over those defaults: an unknown map plays the default, bots are capped at the room size and `botSkill` at 0 to 7. Only the creator's query counts, later joiners' are ignored, and a query never sets the player cap, the limits or the map lock. In local mode the tab that hosts the room starts it on its client's `map` and `mode` options, which the demo's Map and Mode steps set.
 
 `BOTS=8` fills each room with bots up to 8 players while at least one person plays: the bots even out the teams, and each one leaves when a person joins. In local mode it is the `bots` rule of `localSocket()`, which the demo's Bots menu sets. `BOT_SKILL` (0 to 7, 4 when unset) sets how well they aim, react and dodge, as UT2004's bot skill does: the `botSkill` rule, which the demo's Bot level menu sets in local mode (Novice to Godlike). A bot takes the gun at its rack, runs the routes of Highline (jumps, dashes and wall-runs included) or the lanes of the Moon, takes the flag, chases the one who has its own and shoots the enemies it sees.
 
@@ -174,7 +174,14 @@ A same-browser socket for `tinyFps`. `rules` apply to the game the tab hosts, so
 
 ### `serve({ port | server, rules? })`: `@korial29/tiny-fps/server`
 
-Starts the WebSocket server, one room per URL path, and returns an async `stop()`. `rules` apply to every room.
+Starts the WebSocket server, one room per URL path (the query is not part of the room's name: `/room?mode=survival` joins `/room`), and returns an async `stop()`. `rules` is a `Partial<Rules>` for every room, or a function `(room, url) => Partial<Rules>` called once when a room is created, with the room's name and the creator's `URL`, so one server can host a capture-the-flag room next to a survival one:
+
+```ts
+serve({
+  port: 8787,
+  rules: room => (room.startsWith('zombies') ? { mode: 'survival', bots: 4 } : { mode: 'ctf' }),
+});
+```
 
 ### `Room`: `@korial29/tiny-fps/room`
 

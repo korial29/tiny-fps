@@ -16,16 +16,31 @@ export interface Recipe {
 }
 
 /**
- * A wearer's corners, each distinct one once: its first number in the recipe's `c` and its turned
- * weights (TURN bits) in `u`, two numbers a corner; in `x` the three of each triangle of its list.
- * Next to each other, triangles share their corners, two or three times over on the marine.
+ * A wearer's armour as armor() reads it each frame, in typed arrays in the order read. Next to each
+ * other, triangles share their corners, two or three times over on the marine: each distinct one is
+ * here once.
  */
 export interface Shared {
-  u: Int32Array;
+  /** Per corner, the first float of its skin triangle in what skin() wrote. */
+  o: Int32Array;
+  /**
+   * Per corner, PACK numbers: its three weights; the same for its normal (the other way where it is
+   * turned), and for its normal's height (0 where turned); how far off the skin; the slope of the
+   * swell at rest; the unit normal at rest (only where there is a slope).
+   */
+  g: Float64Array;
+  /** Per triangle, its three corners. */
   x: Int32Array;
-  rest: Float64Array;
+  /** Per triangle, 1 for a wall (its normal its own, flat). */
+  wall: Uint8Array;
+  /** Per triangle, its colour and layer as the shader takes them (r, g, layer, b), painted for `by`. */
+  tint: Float64Array;
+  /** The plates' colour (-1s for none) and the accent that `tint` was painted for. */
+  by: number[];
 }
 
+/** The numbers of a corner in Shared.g. */
+export const PACK = 16;
 export const CORNER = 11;
 export const TRI = 6;
 /** A triangle's kind, bits: 1 a wall (its normal its own, flat); from TURN on, one for each corner of its skin triangle whose normal is taken the other way. */

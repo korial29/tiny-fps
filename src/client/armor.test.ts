@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BELLY, BICEPS, CAST, CHEST, GAP, REGIONS, armor } from './armor';
 import { GLOSS, STRIDE } from './mesh';
+import { viewProj } from './render';
 import { JOINT as J, rest, solve } from './rig';
 import { body, palette, skin } from './skin';
 
@@ -20,6 +21,42 @@ const draw = (lod: number, build = 0) => {
 };
 
 describe('the armour', () => {
+  it('leaves out in the own view only triangles wholly off the screen, and keeps the rest as they are', () => {
+    const s = body(2, 0);
+    const worn = (view?: Float32Array) => {
+      const out: number[] = [];
+      skin(out, s, solve(rest([0, 0, 0], 0, 0)), palette([0.9, 0.2, 0.1]));
+      const n = out.length;
+      armor(out, 0, s, true, [0.9, 0.2, 0.1], false, undefined, false, view);
+      const v = out.slice(n);
+      return Array.from({ length: v.length / (3 * STRIDE) }, (_, i) =>
+        v.slice(i * 3 * STRIDE, (i + 1) * 3 * STRIDE),
+      );
+    };
+    const whole = worn();
+    for (const pitch of [0.5, 0, -0.8, -1.5]) {
+      const m = viewProj([0, 1.6, 0], 0, pitch, 16 / 9, 0, Math.tan((35 * Math.PI) / 180));
+      const kept = new Set(worn(m).map(String));
+      const row = (t: number[], j: number, k: number) =>
+        m[k] * t[j] + m[k + 4] * t[j + 1] + m[k + 8] * t[j + 2] + m[k + 12];
+      /** Whether the triangle's corners are all past one side of the view. */
+      const off = (t: number[]) =>
+        [
+          [0, 1],
+          [0, -1],
+          [1, 1],
+          [1, -1],
+          [2, -1],
+        ].some(([k, sign]) =>
+          [0, STRIDE, 2 * STRIDE].every(j => sign * row(t, j, k) > row(t, j, 3)),
+        );
+      expect(whole.filter(t => !kept.has(String(t)) && !off(t))).toEqual([]);
+      const all = new Set(whole.map(String));
+      expect([...kept].every(t => all.has(t))).toBe(true);
+      expect(kept.size).toBeLessThan(all.size);
+    }
+  });
+
   for (const lod of [0, 1, 3]) {
     it(`is whole triangles with unit normals, glossy plates on dark edges, at level ${lod}`, () => {
       const [, v] = draw(lod);

@@ -164,6 +164,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         now,
         dt,
         X.prints,
+        vp,
       );
       const { crowd, own, beamAt, bodyAt } = F;
       B.upload(v);

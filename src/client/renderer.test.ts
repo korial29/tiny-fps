@@ -596,6 +596,7 @@ describe('createRenderer', () => {
         fx.roll,
         [1, 0, 0],
         expect.any(Array),
+        expect.anything(),
       );
       expect(draws()).toEqual([
         [0, FLOOR_VERTS],

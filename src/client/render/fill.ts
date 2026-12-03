@@ -67,6 +67,8 @@ export interface Fill {
     now: number,
     dt: number,
     prints: Prints | undefined,
+    /** The frame's view and projection. */
+    vp: Float32Array,
   ) => void;
 }
 
@@ -109,6 +111,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       now,
       dt,
       prints,
+      vp,
     ) => {
       const { v, pieces, bodyPieces, glowPieces, glowRanges } = F;
       const { runners } = S;
@@ -233,7 +236,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       }
       F.bodyAt = v.length;
       bodyPieces.length = 0;
-      body?.draw(v, eye, yaw, pitch, fx.roll, rgb(colors.get(body.id) ?? '#888'), bodyPieces);
+      body?.draw(v, eye, yaw, pitch, fx.roll, rgb(colors.get(body.id) ?? '#888'), bodyPieces, vp);
       if (body) {
         // Where its hands are: their skin's grain is drawn on them (VERT's `Hh`).
         P.uni('uniformMatrix4fv', 'Hh', false, body.palms);

@@ -73,7 +73,7 @@ import type { BodyState } from './state';
 
 export const drawOf =
   (st: BodyState, pose: Body['pose']): Body['draw'] =>
-  (out, eye, yaw, pitch, roll = 0, color = [0.7, 0.7, 0.7], pieces) => {
+  (out, eye, yaw, pitch, roll = 0, color = [0.7, 0.7, 0.7], pieces, view) => {
     const s = pose(eye, yaw, pitch, roll);
     if (s) {
       palmsOf(s, st.palms);
@@ -125,7 +125,17 @@ export const drawOf =
       }
       // The ninja's own plates in his team's colour (soldier.ts).
       if ((st.world?.def.armor && !st.xeno && !st.hunter) || st.ninja) {
-        armor(out, from, body(2, st.build), true, plate, st.ninja, color, !st.world?.def.armor);
+        armor(
+          out,
+          from,
+          body(2, st.build),
+          true,
+          plate,
+          st.ninja,
+          color,
+          !st.world?.def.armor,
+          view,
+        );
       }
       if (st.hunter) {
         for (const part of hunterView(st.build)) {

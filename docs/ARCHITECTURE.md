@@ -103,7 +103,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   (the hangar, the command room and its console, the satellite's cylinder as
   ghost brushes, `HULL`), `StationDef`, the mission's rules (`Station`: READY,
   ARMED, STRUCK, COOL), `reaches()` and `inside()`; drawn by
-  `src/client/satellite.ts`, told by `src/client/mission.ts`;
+  `src/client/station/satellite.ts`, told by `src/client/mission.ts`;
   `src/shared/sortie.ts` is a bot's errand there
 - `src/server/`: Node `ws` adapter (`@korial29/tiny-fps/server`) and its CLI,
   copied from air-hockey

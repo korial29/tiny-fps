@@ -157,7 +157,7 @@
   "src/client/rig.test.ts": 0,
   "src/client/rover.test.ts": 2.1,
   "src/client/ninja/sash.test.ts": 1.9,
-  "src/client/satellite.test.ts": 0.1,
+  "src/client/station/satellite.test.ts": 0.1,
   "src/client/seabed/seabed.test.ts": 1.3,
   "src/client/seraph-sky/glsl.test.ts": 0,
   "src/client/seraph-sky/motes.test.ts": 6.5,

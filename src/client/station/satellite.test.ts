@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MOON } from '../shared/moon';
-import { STRIDE } from './mesh';
+import { MOON } from '../../shared/moon';
+import { STRIDE } from '../mesh';
 import { satellite } from './satellite';
 
 const def = MOON.station!;

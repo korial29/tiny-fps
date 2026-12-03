@@ -44,7 +44,7 @@
   "src/client/doors.test.ts": 0.6,
   "src/client/effects.test.ts": 0.1,
   "src/client/expression.test.ts": 0.6,
-  "src/client/face.test.ts": 0,
+  "src/client/face/face.test.ts": 0,
   "src/client/features.test.ts": 0,
   "src/client/female.armor.test.ts": 19.1,
   "src/client/female.hair.test.ts": 13.3,

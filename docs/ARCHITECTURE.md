@@ -177,6 +177,9 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     shells, `sheet.ts`, `strands.ts` the locks and cards, `close.ts` the close
     mesh, `assemble.ts` `tress()`, `sway()` and `hair()`; `hair.ts` re-exports
     them),
+  - the HUD's pixel-art faces (`face/`: `constants.ts` the colours and sizes,
+    `hunter.ts` the runner's head, `beast.ts` the xeno's, `sprite.ts` the
+    frames, `mood.ts` `mood()`; `face.ts` re-exports them),
   - input,
   - the other players' runner (`soldier.ts`: one gait per player, skinned each
     frame, plus the dash streaks; near and close his hands are the own body's
@@ -898,7 +901,7 @@ the trunk swaying), heading up, along or head first down it as the look heads on
 it, posed as on a floor but lower, the hind legs stretched flat behind it
 (`FLAT`, `ARCH`); the tail trails behind (`column()`'s `fours`). No helmet on
 the moon, no limb cut (`limbs.ts`), no face channels. Its face on the HUD is its
-own head (`LOOK.XENO`, `beast()` in `face.ts`: a black dome, glowing slits,
+own head (`LOOK.XENO`, `beast()` in `face/beast.ts`: a black dome, glowing slits,
 fangs, acid for wounds), the same 57 frames as the runner's. The own
 first-person body is `beast(2)` with the claws, the feet and the toes; on a wall
 it is on all fours as the others see it (`fours.ts` in `body.ts`, the user
@@ -1238,7 +1241,7 @@ their own (±0.6 mm, `KEYS`) in the palette's `INNER`, the lips' colour that
 (`KIND.TEETH`, close only): an upper arch on the skull and a lower one on the
 jaw just behind it, a shadow between two teeth, the canine longer, moved by
 `JAW`, `WIDTH` and `CHIN` alone. To add an expression: a `POSE` and a `LAYERS`
-row, and its frame in the HUD's `face.ts` (`frame()`, `mood()`). To add a
+row, and its frame in the HUD's `face/` (`frame()` in `constants.ts`, `mood()` in `mood.ts`). To add a
 channel: a `CH` id and its field in `shift()`; `skin.ts` bakes it. Levels: close
 and near carry the channels (6180 and 1806 vertices skinned, the ears shells of
 their own: a rim, the ridge inside it and its branches, the bowl, the flaps, the

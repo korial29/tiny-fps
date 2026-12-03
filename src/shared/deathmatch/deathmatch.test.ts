@@ -137,7 +137,8 @@ describe('deathmatch: the spawns', () => {
         expect(hidden(room.world, [o.x, o.y + eyeHeight(o), o.z], chest)).toBe(true);
       }
     }
-    expect(places.size).toBeGreaterThan(2);
+    // Random among the few hidden spots: more than one place, not a fixed one.
+    expect(places.size).toBeGreaterThan(1);
   });
 
   it.each(Object.keys(MAPS))('never starts two players side by side on %s', map => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { GUN_MAG } from '../shared/constants';
-import { BACK, BACK_N, MUZZLE, readout } from './gun';
-import { GLOSS, STRIDE } from './mesh';
+import { GUN_MAG } from '../../shared/constants';
+import { BACK, BACK_N, MUZZLE, readout } from '../gun';
+import { GLOSS, STRIDE } from '../mesh';
 import { WINDOW, hunterPistol } from './pistol';
 
 /** The vertices of `v`: position, normal, colour and layer. */

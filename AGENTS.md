@@ -134,6 +134,9 @@ Use Node 24 (`.nvmrc`). Run `npm start` for the Vite demo and
 - For prediction changes, run the same inputs through the room and predictor
   and check exact agreement. Pass `ROOFTOPS` explicitly to the test room.
 - Run `npm run lint` for formatting (oxfmt), linting (oxlint) and TypeScript checks.
+- Mute every browser launched for a test, a measurement or a screenshot
+  (`--mute-audio` for Chrome), headless or not. Otherwise the game's sound plays
+  on the user's speakers.
 - For visual work, render the built client with a fake socket in headless
   Chromium and inspect the screenshot.
 

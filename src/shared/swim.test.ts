@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { SWIM_DEPTH, SWIM_SPEED } from './constants';
+import { SWIM_DEPTH, SWIM_SPEED } from './constants/core';
 import { STRIKE, step } from './gun';
-import { onWire } from './protocol';
+import { onWire } from './protocol/input';
 import { EV, KEY, MODE, TEX } from './types';
 import { spawn } from './physics';
 import { build } from './world';

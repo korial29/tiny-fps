@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { FLAK_RELOAD } from '../../shared/flak/constants';
 import { STILL } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
-import { FLAK_STEPS, axes, grip, loadFrame } from '../gun';
+import { FLAK_STEPS } from '../gun/flak';
+import { axes, grip, loadFrame } from '../gun/reload';
 import { JOINT as J } from '../rig';
-import { animate, stance } from '../soldier';
+import { animate } from './animate';
+import { stance } from './stance';
 import type { Runner } from './types';
 
 const DT = 1 / 60;

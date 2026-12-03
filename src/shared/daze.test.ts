@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DAZE_SPEED, DAZE_TICKS, SPRINT_SPEED } from './constants';
+import { DAZE_SPEED, DAZE_TICKS } from './constants/blade';
+import { SPRINT_SPEED } from './constants/movement';
 import { ROOFTOPS } from './map';
 import { move, spawn } from './physics';
 import { KEY } from './types';

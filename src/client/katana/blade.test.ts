@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BASE, BEHIND, TIP, katana } from '../katana';
+import { BASE, BEHIND, TIP } from './constants';
+import { katana } from './blade';
 import type { Vert } from './testing';
 import { near, far, range, mean, away, along } from './testing';
 

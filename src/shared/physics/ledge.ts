@@ -10,10 +10,10 @@ import {
   HANG_MIN_TICKS,
   HANG_SLIDE_TICKS,
   HANG_SNAP,
-  PLAYER_H,
   VAULT_SPEED,
   VAULT_UP,
-} from '../constants';
+} from '../constants/movement';
+import { PLAYER_H } from '../constants/core';
 import { EV, KEY, MODE, SIDE } from '../types';
 import type { PlayerState } from '../types';
 import type { World } from '../world';

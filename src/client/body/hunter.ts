@@ -7,11 +7,11 @@ import {
   CANNON_FOLD,
   CANNON_HINGE,
   CANNON_POST as POST_BASE,
-  hunter as hunterModel,
-  folded,
-} from '../hunter';
+} from '../hunter/constants';
+import { hunter as hunterModel } from '../hunter/model';
+import { folded } from '../hunter/animation';
 
-import { body } from '../skin';
+import { body } from '../skin/pose';
 import type { Out } from '../verts';
 import type { Pieces } from '../store';
 import { placeRigid } from './reach';

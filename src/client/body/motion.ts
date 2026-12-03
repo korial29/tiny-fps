@@ -1,10 +1,11 @@
-import { GLORY_TICKS, STEP_H } from '../../shared/constants';
+import { GLORY_TICKS } from '../../shared/constants/health';
+import { STEP_H } from '../../shared/constants/core';
 import { TAU } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
-import type { Floor } from '../gait';
+import type { Floor } from '../gait/types';
 import type { Vec3 } from '../mesh';
 
 /** The floor under a player standing at height `y`: the first top within a step above or below it. */

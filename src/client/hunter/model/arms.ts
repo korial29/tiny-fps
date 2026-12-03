@@ -1,5 +1,5 @@
 import { STRIDE, TWILL, unit } from '../../mesh';
-import { wristBlade } from '../../katana';
+import { wristBlade } from '../../katana/wrist';
 import { WRIST_LIFT, WRIST_UP, silver } from '../constants';
 import type { Model } from './types';
 import { part } from './surface';

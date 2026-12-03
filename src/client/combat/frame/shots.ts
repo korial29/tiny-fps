@@ -1,12 +1,12 @@
 // The own shots of the frame: their flashes, sounds and balls from the own muzzle, and its charge.
 import { throwHand } from '../../ninja/wind';
-import { CHARGE_TAP } from '../../../shared/constants';
+import { CHARGE_TAP } from '../../../shared/constants/guns';
 import { lobbed } from '../../../shared/plasma';
 import type { PlayerState } from '../../../shared/types';
-import { NADE_MUZZLE, RIFLE_MUZZLE } from '../../gun';
+import { NADE_MUZZLE, RIFLE_MUZZLE } from '../../gun/rifle';
 import { basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { SOUND } from '../../sfx';
+import { SOUND } from '../../sfx/sounds';
 import { filled, heat } from '../cues';
 import { muzzleOf } from '../events';
 import { blast, bucked } from '../flak';

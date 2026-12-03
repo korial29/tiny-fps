@@ -1,4 +1,4 @@
-import { reach } from '../../body';
+import { reach } from '../../body/reach';
 import { basis, mix } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { solve } from '../../rig';

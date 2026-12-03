@@ -4,16 +4,13 @@ import {
   CROUCH_SPEED,
   LOW_EYE,
   LOW_H,
-  PLAYER_H,
-  PLAYER_R,
-  RUN_SPEED,
   SLIDE_DECEL,
   SLIDE_END_SPEED,
   SLIDE_MIN_SPEED,
   SLIDE_TICKS,
   SPRINT_SPEED,
-  TICK_HZ,
-} from './constants';
+} from './constants/movement';
+import { PLAYER_H, PLAYER_R, RUN_SPEED, TICK_HZ } from './constants/core';
 import { eyeHeight, heightOf, speedOf } from './physics';
 import { EV, KEY, MODE } from './types';
 

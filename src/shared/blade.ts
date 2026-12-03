@@ -13,15 +13,12 @@ import {
   LOCK_FACING,
   LOCK_WINDOW,
   MIDLINE,
-  NADE,
   NECK,
   PARRY_ARC,
-  PLAYER_R,
-  TAIL_FAR,
-  TAIL_FAST,
-  TAIL_HP,
-  TAILS,
-} from './constants';
+} from './constants/blade';
+import { NADE } from './constants/guns';
+import { PLAYER_R } from './constants/core';
+import { TAIL_FAR, TAIL_FAST, TAIL_HP, TAILS } from './constants/health';
 import { forward, heightOf } from './physics';
 import { CUT, KEY, LIMB, MODE, SPECIAL_CUT } from './types';
 import type { Ball, PlayerState } from './types';

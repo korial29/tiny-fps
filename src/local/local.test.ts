@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RULES } from '../shared/constants';
-import { decodeSnapshot, encodeInput } from '../shared/protocol';
-import type { ServerText } from '../shared/protocol';
+import { RULES } from '../shared/constants/core';
+import { decodeSnapshot } from '../shared/protocol/decode';
+import { encodeInput } from '../shared/protocol/input';
+import type { ServerText } from '../shared/protocol/text';
 import { Room } from '../shared/room';
 import type { Rules, SocketLike } from '../shared/types';
 import { KEY } from '../shared/types';

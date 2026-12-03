@@ -1,18 +1,14 @@
 // The harness of the prediction tests with weapons (src/client/predict.arms.test.ts and
 // predict.melee.test.ts): a room and a predictor raced on the same inputs under lag, and the
 // scripted and random plays they are raced on.
-import {
-  AMMO_MAX,
-  AMMO_PACK,
-  DASH_COOLDOWN,
-  DASH_TICKS,
-  DOWN_TICKS,
-  TICK_HZ,
-} from '../src/shared/constants';
+import { AMMO_MAX, AMMO_PACK, DOWN_TICKS } from '../src/shared/constants/guns';
+import { DASH_COOLDOWN, DASH_TICKS } from '../src/shared/constants/movement';
+import { TICK_HZ } from '../src/shared/constants/core';
 import { STRIKE, step } from '../src/shared/gun';
 import { ROOFTOPS } from '../src/shared/map';
 import { move, spawn, stumble } from '../src/shared/physics';
-import { decodeSnapshot, encodeInput, onWire } from '../src/shared/protocol';
+import { decodeSnapshot } from '../src/shared/protocol/decode';
+import { encodeInput, onWire } from '../src/shared/protocol/input';
 import { kitOf } from '../src/shared/kit';
 import { Room } from '../src/shared/room';
 import { EV, KEY, MODE } from '../src/shared/types';

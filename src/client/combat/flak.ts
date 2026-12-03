@@ -1,12 +1,13 @@
 // What the flak shotgun's shots look and sound like (the user, 2026-12-01): the flash of the
 // barrel that fired (both for a double), its blast, and its shards and pellets landing. No DOM.
-import { FLAK_PELLET, FLAK_SHARD, FLAK_SHARDS, RECOIL } from '../../shared/constants';
+import { FLAK_PELLET, FLAK_SHARD, FLAK_SHARDS } from '../../shared/flak/constants';
+import { RECOIL } from '../../shared/constants/guns';
 import type { Audio } from '../audio';
-import type { Burst } from '../balls';
+import type { Burst } from './balls';
 import type { Tracer } from '../beams';
 import { FLAK_MUZZLES } from '../gun/flak/constants';
 import type { Vec3 } from '../mesh';
-import { SOUND } from '../sfx';
+import { SOUND } from '../sfx/sounds';
 
 /** The right barrel's offset along the gun's right, as it is drawn (metres). */
 const BARREL_X = FLAK_MUZZLES[1][0];

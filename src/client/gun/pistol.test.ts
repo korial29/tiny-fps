@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { GUN_MAG } from '../../shared/constants';
-import { BACK, BACK_N, MUZZLE, readout } from '../gun';
+import { GUN_MAG } from '../../shared/constants/guns';
+import { BACK, BACK_N, MUZZLE } from './sidearm';
+import { readout } from './display';
 import { GLOSS, STRIDE } from '../mesh';
 import { WINDOW, hunterPistol } from './pistol';
 

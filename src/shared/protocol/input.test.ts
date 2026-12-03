@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  INPUT_BYTES,
-  MSG_INPUT,
-  MSG_SNAPSHOT,
-  decodeInput,
-  encodeInput,
-  onWire,
-} from '../protocol';
+import { INPUT_BYTES, MSG_INPUT, MSG_SNAPSHOT } from './constants';
+import { decodeInput, encodeInput, onWire } from './input';
 import { KEY } from '../types';
 
 const bytes = (buf: ArrayBuffer): number[] => [...new Uint8Array(buf)];

@@ -3,7 +3,7 @@
 // everyone, and unless an enemy presses the same button in time, lasers from the sky disintegrate
 // his whole team, who lie OUT ticks before they are back. Then the station recharges. The host's
 // rules, ticked at TICK_HZ like ctf.ts: no DOM, no Node API, nothing here moves a player.
-import { TICK_HZ } from './constants';
+import { TICK_HZ } from './constants/core';
 import { TEX } from './types';
 import type { PlayerState, StationState } from './types';
 import type { Brush, Door } from './world';
@@ -21,7 +21,7 @@ export interface StationDef {
    * forest: no lasers and no hangar, a blinding flash kills the other team.
    */
   kind?: 'bunker';
-  /** The bunker's hatch, x0, z0, x1, z1: open, the sand drawn round it (client/shore.ts). */
+  /** The bunker's hatch, x0, z0, x1, z1: open, the sand drawn round it (client/shore/). */
   hatch?: [number, number, number, number];
   post: [min: Vec3, max: Vec3];
   /** Where the console's user stands from its middle, a unit x and z. Absent: west of it, -x. */

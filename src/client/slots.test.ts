@@ -7,8 +7,8 @@ import { at, yard } from '../../test/yard';
 import { step } from '../shared/gun';
 import { KITS, ROLE } from '../shared/kit';
 import type { PlayerState } from '../shared/types';
-import { createHud } from './hud';
-import type { Hud } from './hud';
+import { createHud } from './hud/create';
+import type { Hud } from './hud/types';
 import { createInput, slotOf, slotted, SLOTS, WEAPON } from './input';
 import type { Controls } from './input';
 

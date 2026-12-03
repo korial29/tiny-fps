@@ -1,27 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { EAST, yard } from '../../test/yard';
+import { EYE, PLAYER_H, PLAYER_R, TICK_HZ, GRAVITY, ORBIT } from './constants/core';
 import {
-  EYE,
   GUN_RANGE,
-  LOW_EYE,
-  LOW_H,
   PLASMA_R,
   PLASMA_SPEED,
-  PLAYER_H,
-  PLAYER_R,
-  TICK_HZ,
-  GRAVITY,
   NADE,
   NADE_HP,
   MISSILE_R,
   NADE_R,
   NADE_RANGE,
   NADE_SPEED,
-  ORBIT,
   DISK_R,
   DISK_RANGE,
   DISK_REACH,
-} from './constants';
+} from './constants/guns';
+import { LOW_EYE, LOW_H } from './constants/movement';
 import { MOON } from './moon';
 import { spawn } from './physics';
 import { PLASMA_STEP, blast, cylinder, disk, fly, launch, lob, stepOf, toss, wave } from './plasma';

@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { END_SCREEN, HP_MAX, PLAYER_R, SNAP_EVERY, TICK_HZ } from '../constants';
+import { END_SCREEN, PLAYER_R, SNAP_EVERY, TICK_HZ } from '../constants/core';
+import { HP_MAX } from '../constants/health';
 import { MOON } from '../moon';
-import { FRAG, encodeInput } from '../protocol';
+import { FRAG } from '../protocol/text';
+import { encodeInput } from '../protocol/input';
 import { Room } from '../room';
-import { ROVER, park, seat } from '../rover';
+import { ROVER } from '../rover/constants';
+import { park } from '../rover/park';
+import { seat } from '../rover/seats';
 import { FLAG, KEY, MODE, NOBODY, TEAM } from '../types';
 import type { PlayerState, Rover } from '../types';
 import { build } from '../world';

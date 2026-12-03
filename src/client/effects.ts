@@ -1,15 +1,14 @@
 // Camera feel, fed each frame: field of view, eye height, roll and speed lines. No DOM, times in
 // seconds, unit-tested. It only moves what is drawn: the inputs sent keep the real eye and angles.
+import { BLOW } from '../shared/constants/health';
 import {
-  BLOW,
   DASH_COOLDOWN,
   DASH_TICKS,
-  RUN_SPEED,
   SPRINT_SPEED,
-  STEP_H,
   STUMBLE_TICKS,
-  HEAT_MAX,
-} from '../shared/constants';
+} from '../shared/constants/movement';
+import { RUN_SPEED, STEP_H } from '../shared/constants/core';
+import { HEAT_MAX } from '../shared/constants/guns';
 import { eyeHeight, floored, speedOf } from '../shared/physics';
 import { CUT, EV, KEY, MODE } from '../shared/types';
 import type { PlayerState } from '../shared/types';

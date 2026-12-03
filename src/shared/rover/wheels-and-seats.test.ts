@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { EAST } from '../../../test/pilot';
 import { land, box, hill, rover } from '../../../test/slope';
 import { A, B, BODY, BODY_H, L0, RB, REST, WR, f32, flat, yard } from '../../../test/rover';
-import { DASH_COOLDOWN, DASH_TICKS, PLAYER_R } from '../constants';
+import { DASH_COOLDOWN, DASH_TICKS } from '../constants/movement';
+import { PLAYER_R } from '../constants/core';
 import { spawn } from '../physics';
 import { ground } from '../relief';
-import { ROVER, board, footprint, leave, park, seat, wheels } from '../rover';
+import { ROVER } from './constants';
+import { board, leave, seat } from './seats';
+import { footprint, wheels } from './geometry';
+import { park } from './park';
 import { MODE, NOBODY } from '../types';
 
 describe('wheels and footprint', () => {

@@ -4,19 +4,17 @@ import {
   AMMO_PACK,
   CHARGE_MAX,
   CHARGE_TICKS,
-  DASH_COOLDOWN,
-  DASH_TICKS,
   DOWN_TICKS,
   GUN_COOLDOWN,
-  HP_MAX,
-  INTERP_DELAY,
-  RUN_SPEED,
-  TICK_HZ,
-} from '../shared/constants';
+} from '../shared/constants/guns';
+import { DASH_COOLDOWN, DASH_TICKS } from '../shared/constants/movement';
+import { HP_MAX } from '../shared/constants/health';
+import { INTERP_DELAY, RUN_SPEED, TICK_HZ } from '../shared/constants/core';
 import { STRIKE, step } from '../shared/gun';
 import { ROOFTOPS } from '../shared/map';
 import { STILL, move, spawn, stumble } from '../shared/physics';
-import { decodeInput, decodeSnapshot, encodeInput, onWire } from '../shared/protocol';
+import { decodeInput, encodeInput, onWire } from '../shared/protocol/input';
+import { decodeSnapshot } from '../shared/protocol/decode';
 import { ROLE, kitOf } from '../shared/kit';
 import { Room } from '../shared/room';
 import { EV, KEY, MODE } from '../shared/types';

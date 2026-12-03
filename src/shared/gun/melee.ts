@@ -1,7 +1,8 @@
 // The xenomorph's blows and the steps of a saber lock or a glory kill, which gun.ts's step() hands
 // over to. No DOM, no Node API.
 import { cutOf } from '../blade';
-import { BLOW, CUTS, EXEC, LOCK_BREAK, STING, TAILS } from '../constants';
+import { BLOW, EXEC, STING, TAILS } from '../constants/health';
+import { CUTS, LOCK_BREAK } from '../constants/blade';
 import { CUT, KEY, SPECIAL_CUT } from '../types';
 import type { Input, PlayerState } from '../types';
 import { STRIKE } from './strike';

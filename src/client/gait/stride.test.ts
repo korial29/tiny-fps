@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createGait } from '../gait';
+import { createGait } from './create';
 import { JOINT as J, JOINTS, solve, turn } from '../rig';
 import {
   DT,

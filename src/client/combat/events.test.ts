@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CUTS, GUN_RANGE } from '../../shared/constants';
+import { CUTS } from '../../shared/constants/blade';
+import { GUN_RANGE } from '../../shared/constants/guns';
 import { CUT } from '../../shared/types';
 import { fired, sight, struck, swung } from '../combat';
 import { WORLD, cutting, player } from './testing';

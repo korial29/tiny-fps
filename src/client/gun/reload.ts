@@ -1,11 +1,6 @@
 // The animation of the hands on the gun: reload, swap, button presses, the grip and the fingers.
-import {
-  FLAK_RELOAD,
-  GUN_RELOAD,
-  RAIL_MAX,
-  RAIL_RELOAD,
-  RIFLE_RELOAD,
-} from '../../shared/constants';
+import { FLAK_RELOAD } from '../../shared/flak/constants';
+import { GUN_RELOAD, RAIL_MAX, RAIL_RELOAD, RIFLE_RELOAD } from '../../shared/constants/guns';
 import type { PlayerState } from '../../shared/types';
 import { glow as lit } from '../flag';
 import { add, aim, dress, place, smooth, sub, unit } from '../mesh';

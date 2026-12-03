@@ -1,24 +1,22 @@
-import { RUN_SPEED } from '../../shared/constants';
+import { RUN_SPEED } from '../../shared/constants/core';
 import { sabering } from '../../shared/gun';
 import { TAU } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { KATANA_LEFT, KATANA_TILT, clasp, inv, reach, shrug, wield } from '../body';
-import {
-  FLAK_STEPS,
-  LONG_HOLD,
-  RIFLE_HOLD,
-  RIFLE_TILT,
-  foregrip,
-  kindOf,
-  shouldered,
-  span,
-  swapOf,
-} from '../gun';
-import { BEHIND, BOW, DEFLECT_LOW, SWAY, bent, deflect, locked, parrying, poised } from '../katana';
+import { KATANA_LEFT, KATANA_TILT, reach, shrug } from '../body/reach';
+import { clasp, wield } from '../body/wield';
+import { inv } from '../body/constants';
+import { FLAK_STEPS } from '../gun/flak';
+import { LONG_HOLD, kindOf } from '../gun/kinds';
+import { RIFLE_HOLD, RIFLE_TILT } from '../gun/rifle';
+import { foregrip, span, swapOf } from '../gun/reload';
+import { shouldered } from '../gun/held';
+import { BEHIND } from '../katana/constants';
+import { BOW, DEFLECT_LOW, deflect, locked, parrying } from '../katana/poses';
+import { SWAY, bent, poised } from '../katana/progress';
 import { add, basis, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { swing } from '../hunter';
+import { swing } from '../hunter/motion';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose } from '../rig';
 import { lifted } from './animate';

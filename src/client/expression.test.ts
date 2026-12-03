@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DASH_COOLDOWN, RUN_SPEED, SPRINT_SPEED } from '../shared/constants';
+import { DASH_COOLDOWN, SPRINT_SPEED } from '../shared/constants/movement';
+import { RUN_SPEED } from '../shared/constants/core';
 import { MODE } from '../shared/types';
 import type { PlayerState } from '../shared/types';
 import {

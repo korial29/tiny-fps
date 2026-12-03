@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { EAST, NORTH, SOUTH, Sim } from '../../../test/pilot';
 import { fly, go, leap, plain } from '../../../test/routes';
 import { dashKeys } from '../../client/input';
-import { PACK_R } from '../constants';
+import { PACK_R } from '../constants/guns';
 import { EV, MODE } from '../types';
 import { FURY, RING } from './halo';
 import { FEATHER } from './wing';

@@ -4,22 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { Sim, toward } from '../../test/pilot';
 import { duo } from '../../test/teams';
 import { FRAME, ISLETS, STEPS, ZED, isletOf } from './beach';
-import {
-  ARMOR_MAX,
-  BOON_BACK,
-  GRAB_MAX,
-  SWIM_DEPTH,
-  FURY_TICKS,
-  HP_MAX,
-  PACK_BITS,
-  SNAP_EVERY,
-  SUPER_ARMOR,
-  TICK_HZ,
-} from './constants';
+import { ARMOR_MAX, BOON_BACK, FURY_TICKS, HP_MAX, SUPER_ARMOR } from './constants/health';
+import { GRAB_MAX } from './constants/movement';
+import { SWIM_DEPTH, SNAP_EVERY, TICK_HZ } from './constants/core';
+import { PACK_BITS } from './constants/guns';
 import { MAPS } from './maps';
 import { ZED as ZED_MOON } from './moon';
 import { STILL } from './physics';
-import { decodeSnapshot } from './protocol';
+import { decodeSnapshot } from './protocol/decode';
 import { Room } from './room';
 import { KEY, MODE, TEX } from './types';
 import type { Conn, PlayerState, Snapshot } from './types';

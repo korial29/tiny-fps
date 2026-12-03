@@ -1,16 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ARENA, match } from '../../../test/weapon';
-import {
-  AMMO_MAX,
-  AMMO_PACK,
-  END_SCREEN,
-  HP_MAX,
-  AMMO_BACK,
-  RAIL_CELL,
-  RAIL_MAX,
-  SNAP_EVERY,
-  TICK_HZ,
-} from '../constants';
+import { AMMO_MAX, AMMO_PACK, AMMO_BACK, RAIL_CELL, RAIL_MAX } from '../constants/guns';
+import { END_SCREEN, SNAP_EVERY, TICK_HZ } from '../constants/core';
+import { HP_MAX } from '../constants/health';
 import { MODE } from '../types';
 import type { WorldDef } from '../world';
 

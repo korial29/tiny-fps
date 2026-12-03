@@ -1,6 +1,6 @@
 // Test helpers: a recording peer and the room drivers shared by the pieces of the bot tests.
-import { decodeSnapshot } from '../src/shared/protocol';
-import type { ServerText } from '../src/shared/protocol';
+import { decodeSnapshot } from '../src/shared/protocol/decode';
+import type { ServerText } from '../src/shared/protocol/text';
 import type { Room } from '../src/shared/room';
 import type { Conn, Snapshot } from '../src/shared/types';
 

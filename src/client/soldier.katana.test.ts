@@ -1,15 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { CUTS, RUN_SPEED } from '../shared/constants';
+import { CUTS } from '../shared/constants/blade';
+import { RUN_SPEED } from '../shared/constants/core';
 import { STILL } from '../shared/physics';
 import { CUT, MODE } from '../shared/types';
 import type { PlayerState } from '../shared/types';
-import { grip } from './gun';
-import { BEHIND, BROAD, PARRY_IN, PARRY_OUT, axes, ends } from './katana';
-import { KATANA_LEFT } from './body';
+import { grip } from './gun/reload';
+import { BEHIND } from './katana/constants';
+import { BROAD } from './katana/progress';
+import { PARRY_IN, PARRY_OUT } from './katana/poses';
+import { axes, ends } from './katana/sword';
+import { KATANA_LEFT } from './body/reach';
 import { STRIDE, add, basis, dot, sub } from './mesh';
 import { JOINT as J, solve, turn } from './rig';
-import { animate, brandish, createRunner, pumping, soldier, stance } from './soldier';
-import type { Runner } from './soldier';
+import { animate } from './soldier/animate';
+import { brandish, pumping } from './soldier/carry';
+import { createRunner } from './soldier/runner';
+import { soldier } from './soldier/draw';
+import { stance } from './soldier/stance';
+import type { Runner } from './soldier/types';
 
 const DT = 1 / 60;
 const man = (o: Partial<PlayerState> = {}): PlayerState => ({

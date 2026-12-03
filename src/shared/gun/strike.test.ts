@@ -16,10 +16,10 @@ import {
   RAIL_MAX,
   RAIL_SPEND,
   RAIL_RELOAD,
-  HP_MAX,
-} from '../constants';
+} from '../constants/guns';
+import { HP_MAX } from '../constants/health';
 import { STRIKE, powerOf, step } from '../gun';
-import { onWire } from '../protocol';
+import { onWire } from '../protocol/input';
 import { KEY, MODE } from '../types';
 
 it('can punch with weapons in reserve and re-equip the katana afterward', () => {

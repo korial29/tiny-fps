@@ -6,13 +6,14 @@ import { ROLE } from '../shared/kit';
 import { LIMB, TEX } from '../shared/types';
 import type { PlayerState } from '../shared/types';
 import { build } from '../shared/world';
-import { hands } from './body';
+import { hands } from './body/hands';
 import { LIMP, fall, ground, sever } from './limbs';
 import { STRIDE } from './mesh';
 import { JOINT as J, rest, solve, turn } from './rig';
-import { body, cut, trunk } from './skin';
-import { animate, soldier } from './soldier';
-import type { Runner } from './soldier';
+import { body, cut, trunk } from './skin/pose';
+import { animate } from './soldier/animate';
+import { soldier } from './soldier/draw';
+import type { Runner } from './soldier/types';
 
 const DT = 1 / 60;
 const LIMBS = [LIMB.HEAD, LIMB.ARM_L, LIMB.ARM_R, LIMB.LEG_L, LIMB.LEG_R];

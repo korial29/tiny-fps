@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { GUN_RELOAD, RAIL_RELOAD, CUTS } from '../../shared/constants';
+import { GUN_RELOAD, RAIL_RELOAD } from '../../shared/constants/guns';
+import { CUTS } from '../../shared/constants/blade';
 import { step } from '../../shared/gun';
 import { KITS, ROLE } from '../../shared/kit';
 import { MAPS } from '../../shared/maps';
@@ -8,8 +9,8 @@ import { CUT, KEY } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { build } from '../../shared/world';
 import { createCombat } from '../combat';
-import { pressAt } from '../gun';
-import { SOUND } from '../sfx';
+import { pressAt } from '../gun/reload';
+import { SOUND } from '../sfx/sounds';
 import { VIEW, WORLD, cutting, player, setup } from './testing';
 
 describe('the own cuts', () => {

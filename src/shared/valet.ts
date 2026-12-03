@@ -4,7 +4,7 @@
 // turns to a leg, ends, or is blocked. It never drives for the sake of it: the way is the flag's.
 // Pure, no DOM, no Node API.
 import { forward, floorAt, norm } from './physics';
-import { nearby } from './rover';
+import { nearby } from './rover/seats';
 import { KEY, MODE } from './types';
 import type { PlayerState, Rover } from './types';
 import type { World } from './world';

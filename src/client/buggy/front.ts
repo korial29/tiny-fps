@@ -4,7 +4,7 @@
 // back round its corners (the user, 2026-11-28: no spikes, a rounded metal bumper). In the body's
 // frame (rover/mesh.ts P()): the team's colour in `t`, the rest in `o`.
 import type { Vec3 } from '../mesh';
-import { LINK, P, loft, panel, rod, section } from '../rover';
+import { LINK, P, loft, panel, rod, section } from '../rover/mesh';
 import { BRUSHED, BUMPER, DARK, IRON, PAINT, STEEL } from './constants';
 import { top } from './hull';
 

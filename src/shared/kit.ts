@@ -3,28 +3,21 @@
 // the predictor take it from the player's `role` and the map, so both run the same numbers.
 import {
   AMMO_MAX,
-  DOUBLE_JUMP_SPEED,
-  FLAK_MAX,
   GUN_COOLDOWN,
   GUN_MAG,
-  HP_MAX,
   RAIL_CAP,
   RIFLE_CLIP,
-  JUMP_SPEED,
   RAIL_MAX,
   RIFLE_COOL,
   RIFLE_MAX,
-  RUN_SPEED,
-  SPRINT_SPEED,
-  WALLRUN_TICKS,
-  PARRY,
-  DASH_SPEED,
-  XENO_DASH,
-  XENO_HP,
-  XENO_PACE,
   HUNTER_CELLS,
   HUNTER_CELL_TICKS,
-} from './constants';
+} from './constants/guns';
+import { DOUBLE_JUMP_SPEED, SPRINT_SPEED, WALLRUN_TICKS, DASH_SPEED } from './constants/movement';
+import { FLAK_MAX } from './flak/constants';
+import { HP_MAX, XENO_DASH, XENO_HP, XENO_PACE } from './constants/health';
+import { JUMP_SPEED, RUN_SPEED } from './constants/core';
+import { PARRY } from './constants/blade';
 import {
   ARROWS,
   KUNAIS,

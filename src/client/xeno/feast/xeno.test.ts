@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { GLORY_DASH, GLORY_TICKS } from '../../../shared/constants';
-import { BITE } from '../../body';
-import { FEAST, chew, clutched, crouch, eating, mounted, seize, swaying } from '../feast';
+import { GLORY_DASH, GLORY_TICKS } from '../../../shared/constants/health';
+import { BITE } from '../../body/motion';
+import { FEAST } from './constants';
+import { chew, clutched, crouch, eating, mounted, seize, swaying } from './xeno';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, rest, solve, turn } from '../../rig';
 import { dist, PREY, xeno } from './testing';

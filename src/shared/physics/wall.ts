@@ -4,7 +4,6 @@ import {
   CLIMB_INSET,
   COYOTE_TICKS,
   DECAY,
-  PLAYER_H,
   SPRINT_ACCEL,
   WALLRUN_DRAG,
   WALLRUN_KEEP_SPEED,
@@ -19,11 +18,9 @@ import {
   WALL_PULL,
   WALL_REACH,
   WALL_TURN_KEEP,
-  CLING_FACING,
-  CLING_HOLD,
-  CLING_LEAP,
-  CLING_WALK,
-} from '../constants';
+} from '../constants/movement';
+import { PLAYER_H } from '../constants/core';
+import { CLING_FACING, CLING_HOLD, CLING_LEAP, CLING_WALK } from '../constants/health';
 import { EV, KEY, MODE, SIDE } from '../types';
 import type { PlayerState } from '../types';
 import type { World } from '../world';

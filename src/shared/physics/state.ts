@@ -4,20 +4,14 @@ import {
   COYOTE_TICKS,
   DASH_COOLDOWN,
   DASH_TICKS,
-  EYE,
-  SWIM_EYE,
-  GRAVITY,
-  HP_MAX,
   LOW_EYE,
   LOW_H,
-  PLAYER_H,
-  RUN_SPEED,
   STUMBLE_KNOCK,
   STUMBLE_TICKS,
-  SHOCK_TICKS,
-  FALL_HP,
-  FALL_SAFE,
-} from '../constants';
+} from '../constants/movement';
+import { EYE, SWIM_EYE, GRAVITY, PLAYER_H, RUN_SPEED } from '../constants/core';
+import { HP_MAX, FALL_HP, FALL_SAFE } from '../constants/health';
+import { SHOCK_TICKS } from '../constants/blade';
 
 import { EV, LIMB, MODE, SIDE } from '../types';
 import type { PlayerState } from '../types';

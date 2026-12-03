@@ -3,9 +3,7 @@ import { duo } from '../../test/teams';
 import {
   EYE,
   GRAVITY,
-  LOW_EYE,
   SWIM_EYE,
-  LOW_H,
   JUMP_SPEED,
   MAX_PITCH,
   PLAYER_H,
@@ -13,7 +11,8 @@ import {
   RUN_SPEED,
   STEP_H,
   TICK_HZ,
-} from './constants';
+} from './constants/core';
+import { LOW_EYE, LOW_H } from './constants/movement';
 import {
   STILL,
   eyeHeight,

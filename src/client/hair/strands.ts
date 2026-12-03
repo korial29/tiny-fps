@@ -1,6 +1,6 @@
 import { CARD_BASE, CARD_STEP } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { TOP, scalp } from '../skin';
+import { TOP, scalp } from '../skin/head';
 import { LOCKS, SHELLS } from './shells';
 import { clamp } from './maths';
 import { STYLE, LOWEST } from './constants';

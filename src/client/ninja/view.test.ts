@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHARGE_TICKS } from '../../shared/constants';
+import { CHARGE_TICKS } from '../../shared/constants/guns';
 import type { PlayerState } from '../../shared/types';
 import { JOINT as J, rest, solve } from '../rig';
 import { STRIDE } from '../mesh';

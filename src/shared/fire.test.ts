@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { BEACH, FIRES, FLAME, LAYOUT, ZED, walked } from './beach';
-import { FIRE_HP, FIRE_TICKS, HP_MAX, PLAYER_H, PLAYER_R } from './constants';
+import { FIRE_HP, FIRE_TICKS } from './constants/guns';
+import { HP_MAX } from './constants/health';
+import { PLAYER_H, PLAYER_R } from './constants/core';
 import { heightAt, navOf } from './nav';
-import { LAGOON } from './routes';
+import { LAGOON } from './routes/lagoon';
 import { STILL } from './physics';
-import { encodeInput } from './protocol';
+import { encodeInput } from './protocol/input';
 import { Room } from './room';
 import { TEX } from './types';
 import type { Conn, PlayerState } from './types';

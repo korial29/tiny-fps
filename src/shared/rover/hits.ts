@@ -1,6 +1,6 @@
 import { forward, gapTo, heightOf } from '../physics';
 import { cylinder } from '../plasma';
-import { reach as shipReach, struck as shipStruck } from '../ship';
+import { reach as shipReach, struck as shipStruck } from '../ship/hits';
 import { hidden } from '../world';
 import type { Body } from '../physics';
 import type { PlayerState, Rover } from '../types';

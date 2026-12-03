@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CUTS } from '../../shared/constants';
+import { CUTS } from '../../shared/constants/blade';
 import { CUT, SPECIAL_CUT } from '../../shared/types';
-import { BEHIND, GUARD, stroke } from '../katana';
+import { BEHIND } from './constants';
+import { GUARD } from './poses';
+import { stroke } from './keys';
 import { dot, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { away, tipAt, strikeOf, steps } from './testing';

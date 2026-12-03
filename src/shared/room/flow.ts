@@ -1,10 +1,11 @@
-import { INPUT_BURST, TACKLE_COOLDOWN, TEAM_COLOR } from '../constants';
+import { INPUT_BURST, TEAM_COLOR } from '../constants/core';
+import { TACKLE_COOLDOWN } from '../constants/movement';
 import { Bot } from '../bot';
 import { ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
 import { shut } from '../doors';
 import { spawn } from '../physics';
-import type { ServerText } from '../protocol';
+import type { ServerText } from '../protocol/text';
 import { HUMANS, NEUTRAL_COLOR, XENOS, XENO_COLOR, humanRole, isSurvival } from '../survival';
 import type { Conn, PlayerState } from '../types';
 import { SPAWN_CLEAR, SPLAT_COOLDOWN, chosen, cleanName, unique } from './shared';

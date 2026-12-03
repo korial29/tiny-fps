@@ -1,6 +1,7 @@
 // The xenomorph's climbs (its own mesh, `navOf(w, true)`; the user, 2026-12-02: it has no limit
 // on a wall): the checks that a wall between two floors is one it climbs with the real physics.
-import { CLING_HOLD, PLAYER_H, PLAYER_R, STEP_H } from '../constants';
+import { CLING_HOLD } from '../constants/health';
+import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
 import { TOWARD } from '../physics';
 import { clear } from '../physics/collision';
 import { holdAt, wallGap } from '../physics/probe';

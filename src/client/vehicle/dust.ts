@@ -7,7 +7,7 @@ import type { Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
 import { dress, place, smooth } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { contacts, springs } from '../rover';
+import { contacts, springs } from '../rover/draw';
 import type { Out } from '../verts';
 
 /** Metres a second along the ground from which the wheels raise dust, and across the nose (a slide) from which they do at any speed. */

@@ -1,8 +1,8 @@
 // The chase camera of a rover: behind and above it along the driver's look, trailing it on a
 // spring, never under the ground nor through a brush. Pure, no DOM, unit-tested.
 import { ground } from '../../shared/relief';
-import { ROVER } from '../../shared/rover';
-import { SHIP } from '../../shared/ship';
+import { ROVER } from '../../shared/rover/constants';
+import { SHIP } from '../../shared/ship/constants';
 import type { Rover } from '../../shared/types';
 import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';

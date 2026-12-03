@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GLOW } from './flag';
 import { GLOSS, STRIDE } from './mesh';
 import type { Vec3 } from './mesh';
-import { shrunk } from './helmet';
+import { shrunk } from './helmet/constants';
 import { CUP_F, HOSE, PACK, crotch, hose, pack } from './pack';
 import { JOINT as J, axis, rest, solve, turn } from './rig';
 import type { Quat } from './rig';

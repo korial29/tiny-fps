@@ -1,28 +1,24 @@
-import { BLOW, GRAB_GAP, PLAYER_R, PUNCHES, SWIM_DEPTH } from '../../shared/constants';
+import { BLOW, PUNCHES } from '../../shared/constants/health';
+import { GRAB_GAP } from '../../shared/constants/movement';
+import { PLAYER_R, SWIM_DEPTH } from '../../shared/constants/core';
 import { sabering } from '../../shared/gun';
 import { TAU, eyeHeight, speedOf } from '../../shared/physics';
-import { strokeShare } from '../gait';
-import { SIDE, blowOf, frame, thrown } from '../gait';
-import { FIRE_KEY } from '../computer';
-import {
-  tiltOf,
-  holdOf,
-  LONG_CURL,
-  REAR,
-  TILT,
-  ease,
-  flakCradle,
-  fore,
-  kindOf,
-  span,
-  swapOf,
-} from '../gun';
-import { BASE, BOW, SWAY, bent, BEHIND as BACK } from '../katana';
+import { strokeShare } from '../gait/moves';
+import { SIDE, blowOf, thrown } from '../gait/fists';
+import { frame } from '../gait/maths';
+import { FIRE_KEY } from '../hunter/computer';
+import { tiltOf, holdOf, LONG_CURL, kindOf } from '../gun/kinds';
+import { REAR, TILT } from '../gun/sidearm';
+import { ease, fore, span, swapOf } from '../gun/reload';
+import { flakCradle } from '../gun/flak';
+import { BASE, BEHIND as BACK } from '../katana/constants';
+import { BOW } from '../katana/poses';
+import { SWAY, bent } from '../katana/progress';
 import { add, basis, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
 import type { Pose, Quat } from '../rig';
-import { DISC_CURL } from '../hunter';
+import { DISC_CURL } from '../hunter/disc';
 import { ID } from '../store';
 import { AWAY, SURFACED, BEHIND, DROP, POLE, X, Y, Z, clamp, dist, inv } from './constants';
 import {

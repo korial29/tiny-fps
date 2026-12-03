@@ -4,7 +4,8 @@ import { STRIDE } from '../src/client/mesh';
 import type { Vec3 } from '../src/client/mesh';
 import { rest, solve } from '../src/client/rig';
 import type { Pose, Quat } from '../src/client/rig';
-import { body, palette, skin } from '../src/client/skin';
+import { body, skin } from '../src/client/skin/pose';
+import { palette } from '../src/client/skin/head';
 import { KIND } from '../src/client/features';
 
 export const JACKET = [0.1, 0.8, 0.2];

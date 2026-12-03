@@ -2,7 +2,7 @@ import { ENGINES, HULL as SHAPE } from '../../shared/beach';
 import { hash, noise } from '../../shared/relief';
 import { TEX } from '../../shared/types';
 import { dress, smooth } from '../mesh';
-import { DULL, HULL } from '../paint';
+import { DULL, HULL } from './paint';
 import type { V } from './types';
 import {
   tex,

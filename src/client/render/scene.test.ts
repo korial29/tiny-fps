@@ -16,8 +16,8 @@ import {
   scenery,
   city,
 } from '../render';
-import { trees } from '../skyline';
-import { street } from '../street';
+import { trees } from '../city/skyline';
+import { street } from '../city/street';
 import { LAYERS } from '../textures';
 import { vision, zones } from '../vision';
 import { brush, worldOf, spot } from '../../../test/render';

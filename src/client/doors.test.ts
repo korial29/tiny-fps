@@ -3,7 +3,7 @@ import { MOON } from '../shared/moon';
 import { build } from '../shared/world';
 import { LIGHT, createDoors, panels } from './doors';
 import { STRIDE } from './mesh';
-import { SOUND } from './sfx';
+import { SOUND } from './sfx/sounds';
 
 /** The vertices of a door drawn `open`. */
 const drawn = (i: number, open: number) => {

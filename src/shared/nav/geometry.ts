@@ -1,4 +1,4 @@
-import { PLAYER_H, PLAYER_R, STEP_H } from '../constants';
+import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
 import { ground } from '../relief';
 import { near } from '../world';
 import type { World } from '../world';

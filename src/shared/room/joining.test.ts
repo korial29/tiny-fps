@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { END_SCREEN, MAX_NAME, MAX_PLAYERS, SNAP_EVERY, TEAM_COLOR, TICK_HZ } from '../constants';
+import {
+  END_SCREEN,
+  MAX_NAME,
+  MAX_PLAYERS,
+  SNAP_EVERY,
+  TEAM_COLOR,
+  TICK_HZ,
+} from '../constants/core';
 import { HIGHLINE } from '../map';
 import { MOON } from '../moon';
 import { navBuilt } from '../nav';

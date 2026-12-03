@@ -2,8 +2,8 @@
 // poses frame by frame, and the measures taken on them.
 import { MODE } from '../src/shared/types';
 import type { PlayerState } from '../src/shared/types';
-import { createGait } from '../src/client/gait';
-import type { Floor, Gait } from '../src/client/gait';
+import { createGait } from '../src/client/gait/create';
+import type { Floor, Gait } from '../src/client/gait/types';
 import type { Vec3 } from '../src/client/mesh';
 import { JOINT as J, solve, turn } from '../src/client/rig';
 import type { Quat } from '../src/client/rig';

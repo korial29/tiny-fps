@@ -1,5 +1,5 @@
 import { TEX } from '../../shared/types';
-import { TARP } from '../paint';
+import { TARP } from './paint';
 import type { Mat, V } from './types';
 import { cross, gy, ink, put, sub, tex, unit } from './common';
 

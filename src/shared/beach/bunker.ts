@@ -113,12 +113,12 @@ const floor = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: n
   top: TILE,
 });
 
-/** The roof's top as collided with: a hair under the clearing's sand drawn over it (client/shore.ts). */
+/** The roof's top as collided with: a hair under the clearing's sand drawn over it (client/shore/). */
 const TOP = ROOF - 0.05;
 
 /**
  * The bunker's brushes, drawn concrete; the sand of the clearing is drawn over its roof but at the
- * hatch (client/shore.ts). Everything between the rooms is solid, so nothing is open under the
+ * hatch (client/shore/). Everything between the rooms is solid, so nothing is open under the
  * roof but the rooms, and goes up through the roof to its top: a solid's top flush with the
  * ceiling's underside, the two facing apart, fought it when drawn. The north half is written and
  * mirrored, the centre's pieces once.

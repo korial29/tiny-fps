@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { render } from '../sfx';
-import { DISC_DRAW, DISC_OPEN } from '../hunter';
+import { render } from '../sfx/render';
+import { DISC_DRAW, DISC_OPEN } from '../hunter/disc';
 import { LAYERS } from '../sfx/layers';
 import { SOUND } from '../sfx/sounds';
 import { RATE } from '../sfx/synth';

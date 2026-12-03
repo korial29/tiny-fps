@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { AMMO_MAX } from '../../shared/constants';
+import { AMMO_MAX } from '../../shared/constants/guns';
 import { MODE, SIDE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { createBody } from '../body';
-import type { Body } from '../body';
-import { MUZZLE, REAR, button, gun, readout } from '../gun';
+import { createBody } from './create';
+import type { Body } from './types';
+import { MUZZLE, REAR, gun } from '../gun/sidearm';
+import { button } from '../gun/reload';
+import { readout } from '../gun/display';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';

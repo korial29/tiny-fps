@@ -5,7 +5,7 @@ import type { Decor } from './render';
 import { furnishing } from './moonbase';
 import { GLAZE } from './moonbase/mirror';
 import { HEAVENS, heavens, moonscaping } from './moonscape';
-import { hangar, satellite } from './satellite';
+import { hangar, satellite } from './station/satellite';
 
 /**
  * The moon's ground drawn once, its runners' colours by key (render.ts palette), and its Earth

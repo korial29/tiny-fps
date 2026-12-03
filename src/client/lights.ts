@@ -7,7 +7,7 @@ import { teamRgb } from './flag';
 import type { CtfScene } from './flag';
 import { basis } from './mesh';
 import type { Vec3 } from './mesh';
-import { headlights } from './rover';
+import { headlights } from './rover/draw';
 
 export const LIGHT = {
   /** A cone from p along d. */

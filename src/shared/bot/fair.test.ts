@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Bot, personaOf } from '../bot';
+import { Bot, personaOf } from './index';
 import { fails } from './combat';
 import { FAIL_GODLIKE, FAIL_NOVICE } from './constants';
 import { step, STRIKE } from '../gun';

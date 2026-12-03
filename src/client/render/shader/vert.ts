@@ -14,11 +14,13 @@ import { DIST_FADE_VERT, INST_VERT, INST_VERT_HEAD, INST_VERT_INIT } from '../..
 import { JOINTS } from '../../rig';
 import { CHITIN_X } from '../../xeno/common';
 import { FRAMES } from '../../xeno/bend';
-import { BARE_REGIONS, COLOURS, REGION, TOP, UNLIT } from '../../skin';
-import { CLOTH } from '../../mask';
+import { BARE_REGIONS } from '../../skin/pose';
+import { COLOURS, REGION, TOP, UNLIT } from '../../skin/head';
+import { CLOTH } from '../../ninja/mask';
 import { CHANNELS } from '../../features';
 import { PLATE, VERT as VERT_TEXELS } from '../../flesh';
-import { OWN, SCRATCHED } from '../../armor';
+import { OWN } from '../../armor/details';
+import { SCRATCHED } from '../../armor/clip';
 import { BOOT_LAYER, SUIT } from '../constants';
 
 // Y > 0 is the sky: a fullscreen triangle from gl_VertexID at depth 1, whose varying P is the view

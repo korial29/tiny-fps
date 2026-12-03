@@ -1,6 +1,6 @@
 // The camera-facing shapes the tracer is drawn with: ribbons, discs, the arc's crescent, the spun disc.
 import { CUT } from '../../shared/types';
-import { discVertices } from '../hunter';
+import { discVertices } from '../hunter/disc';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';

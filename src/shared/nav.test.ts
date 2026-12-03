@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HIGHLINE } from './map';
 import { MOON } from './moon';
 import { PASS, funnel, locate, navOf, path } from './nav';
-import { leap } from './routes';
+import { leap } from './routes/legs';
 import type { Vec3 } from './nav';
 import { TEX } from './types';
 import { build } from './world';

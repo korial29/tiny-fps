@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { at, EAST, NORTH, WEST } from '../../test/yard';
-import { DASH_SPEED, MAX_PITCH } from '../shared/constants';
+import { DASH_SPEED } from '../shared/constants/movement';
+import { MAX_PITCH } from '../shared/constants/core';
 import { EV, KEY } from '../shared/types';
 import type { PlayerState } from '../shared/types';
 import { STILL } from '../shared/physics';

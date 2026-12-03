@@ -1,10 +1,11 @@
 // One live step of the own player: the recoil and the kick of each shot, the swish and the punch of a cut.
-import { MAX_PITCH, RECOIL } from '../../shared/constants';
+import { MAX_PITCH } from '../../shared/constants/core';
+import { RECOIL } from '../../shared/constants/guns';
 import { lobbed } from '../../shared/plasma';
 import { ARROW, ARROW_FULL } from '../../shared/ninja/constants';
 import { CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { blowOf } from '../gait';
+import { blowOf } from '../gait/fists';
 import { HEAVY_CUE, FIST_CUE } from './constants';
 import { fired, swung, struck } from './events';
 import { FLAK_SHAKE, bucked, kickOf } from './flak';

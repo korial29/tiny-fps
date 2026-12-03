@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { LIMB } from '../../shared/types';
 import { GLOW } from '../flag';
-import { SCALE, SHELL, WRAP, band, helmet, inside, shrunk, uOf } from '../helmet';
+import { SCALE, SHELL, WRAP, shrunk } from './constants';
+import { band, inside, uOf } from './maths';
+import { helmet } from './assembly';
 import { GLOSS, SHINE, STRIDE, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, rest, solve, turn } from '../rig';
 import type { Quat } from '../rig';
-import { body } from '../skin';
+import { body } from '../skin/pose';
 
 const HEAD = solve(rest()).pos[J.HEAD];
 const IDENT: Quat = [0, 0, 0, 1];

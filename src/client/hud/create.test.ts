@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { XENO_HP } from '../../shared/constants';
+import { XENO_HP } from '../../shared/constants/health';
 import { HUD_CSS, rim } from './css';
 import { createHud } from './create';
-import { VISOR } from '../helmet';
+import { VISOR } from '../helmet/constants';
 import type { Hud } from './types';
 
 describe('createHud', () => {

@@ -1,6 +1,6 @@
 // Test helper: a yard to try each move on, with a ledge, a wall or a low slot where it needs one.
 import { EAST, NORTH, SOUTH, Sim, WEST } from './pilot';
-import { RUN_SPEED } from '../src/shared/constants';
+import { RUN_SPEED } from '../src/shared/constants/core';
 import { MODE, TEX } from '../src/shared/types';
 import { build } from '../src/shared/world';
 import type { Brush, World } from '../src/shared/world';

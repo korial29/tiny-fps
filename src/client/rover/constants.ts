@@ -1,5 +1,5 @@
 // The rover's model: sizes, colours and fixed points in the body's frame (x right, y up, -z the nose).
-import { ROVER } from '../../shared/rover';
+import { ROVER } from '../../shared/rover/constants';
 import { SHINE } from '../mesh';
 import type { Vec3 } from '../mesh';
 

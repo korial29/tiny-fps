@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { FRAG } from '../../shared/protocol';
+import { FRAG } from '../../shared/protocol/text';
 import { JOINT as J, rest, solve } from '../rig';
 import type { Vec3 } from '../mesh';
 import { BLOW, blowOf, strike, take, tell } from './blows';

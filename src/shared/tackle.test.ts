@@ -5,10 +5,10 @@ import {
   STUMBLE_TICKS,
   TACKLE_COOLDOWN,
   TACKLE_REACH,
-  PLAYER_R,
-  SNAP_EVERY,
-} from './constants';
-import { decodeSnapshot, encodeInput } from './protocol';
+} from './constants/movement';
+import { PLAYER_R, SNAP_EVERY } from './constants/core';
+import { decodeSnapshot } from './protocol/decode';
+import { encodeInput } from './protocol/input';
 import { Room } from './room';
 import { reaches, tackling } from './tackle';
 import { STILL, spawn } from './physics';

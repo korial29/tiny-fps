@@ -1,16 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ARENA, GUN, match } from '../../../test/weapon';
-import {
-  ARMOR_BACK,
-  ARMOR_MAX,
-  DOWN_TICKS,
-  FLAG_LOCK,
-  HP_MAX,
-  PACK_BACK,
-  PACK_HP,
-  SNAP_EVERY,
-  TICK_HZ,
-} from '../constants';
+import { ARMOR_BACK, ARMOR_MAX, HP_MAX } from '../constants/health';
+import { DOWN_TICKS, PACK_BACK, PACK_HP } from '../constants/guns';
+import { FLAG_LOCK, SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { felled } from '../gun';
 import { spawn } from '../physics';
 import { FALL, FLAG, KEY, MODE, TEAM } from '../types';

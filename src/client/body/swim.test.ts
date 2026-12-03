@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { SWIM_DEPTH } from '../../shared/constants';
+import { SWIM_DEPTH } from '../../shared/constants/core';
 import { MAPS } from '../../shared/maps';
 import { STILL, eyeHeight, spawn } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { build } from '../../shared/world';
-import { createBody } from '../body';
+import { createBody } from './create';
 import { JOINT as J } from '../rig';
 
 const world = build(MAPS.landfall);

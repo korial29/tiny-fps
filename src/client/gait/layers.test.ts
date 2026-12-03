@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER_H } from '../../shared/constants';
+import { PLAYER_H } from '../../shared/constants/core';
 import { MODE } from '../../shared/types';
-import { createGait } from '../gait';
-import type { Floor } from '../gait';
+import { createGait } from './create';
+import type { Floor } from './types';
 import { JOINT as J, JOINTS, solve } from '../rig';
 import {
   DT,

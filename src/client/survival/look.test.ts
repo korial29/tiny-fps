@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { TEAM_COLOR } from '../../shared/constants';
+import { TEAM_COLOR } from '../../shared/constants/core';
 import { ROLE, rolesOf } from '../../shared/kit';
 import { HIGHLINE, TEAM_TINT } from '../../shared/map';
 import { NEUTRAL_COLOR, XENO_COLOR } from '../../shared/survival';

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Bot, squad } from '../bot';
-import type { Seen } from '../bot';
+import { Bot, squad } from './index';
+import type { Seen } from './index';
 import { step } from '../gun';
 import { KITS, ROLE } from '../kit';
 import { HIGHLINE } from '../map';

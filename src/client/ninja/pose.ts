@@ -1,7 +1,7 @@
 // The ninja's arms with his yumi (the user, 2026-12-01), seen by the others: the bow in his left
 // hand, flat before his hips at rest; raised, his trunk turned side-on and the right hand drawing
 // the string to his cheek.
-import { CHARGE_TICKS } from '../../shared/constants';
+import { CHARGE_TICKS } from '../../shared/constants/guns';
 import { inv } from '../body/constants';
 import { wield } from '../body/wield';
 import { add, basis, dot, sub, unit } from '../mesh';

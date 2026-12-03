@@ -4,8 +4,9 @@ import { spawn } from '../shared/physics';
 import { ROLE } from '../shared/kit';
 import { build } from '../shared/world';
 import { GILT, GLOSS, SHINE, SKIN_LAYER } from './mesh';
-import { animate, soldier } from './soldier';
-import type { Runner } from './soldier';
+import { animate } from './soldier/animate';
+import { soldier } from './soldier/draw';
+import type { Runner } from './soldier/types';
 import type { Pieces } from './store';
 import { pose } from '../../test/flesh';
 

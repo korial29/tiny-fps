@@ -1,7 +1,9 @@
 // Test helpers: the arena world, a recording peer and the room drivers shared by the pieces of the room tests.
-import { ACCEL, RUN_SPEED, TICK_HZ } from '../src/shared/constants';
-import { decodeSnapshot, encodeInput } from '../src/shared/protocol';
-import type { ServerText } from '../src/shared/protocol';
+import { ACCEL } from '../src/shared/constants/movement';
+import { RUN_SPEED, TICK_HZ } from '../src/shared/constants/core';
+import { decodeSnapshot } from '../src/shared/protocol/decode';
+import { encodeInput } from '../src/shared/protocol/input';
+import type { ServerText } from '../src/shared/protocol/text';
 import type { Room } from '../src/shared/room';
 import { TEX } from '../src/shared/types';
 import type { Conn, Input, Snapshot } from '../src/shared/types';

@@ -13,14 +13,14 @@ import { STRIDE } from './mesh';
 import { filled } from './store';
 import { LAYERS } from './textures';
 import { PORTRAIT, MAX_PIXELS, SHADOW, backing, createRenderer, scenery } from './render';
-import type * as Traffic from './traffic';
+import type * as Traffic from './city/traffic';
 import { duo } from '../../test/teams';
 import { Verts } from './verts';
 import { record } from '../../test/draws';
 
 // The traffic is off unless a test turns it on: the draws below are counted to the vertex.
 const cars = vi.hoisted(() => ({ on: false }));
-vi.mock('./traffic', async importOriginal => {
+vi.mock('./city/traffic', async importOriginal => {
   const real = await importOriginal<typeof Traffic>();
   return {
     ...real,

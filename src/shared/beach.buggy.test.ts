@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { BEACH, CAMP, DECKS, HULL, ZED, walked } from './beach';
-import { TICK_HZ } from './constants';
+import { TICK_HZ } from './constants/core';
 import { forward } from './physics';
-import { ROVER, drive, park } from './rover';
+import { ROVER } from './rover/constants';
+import { drive } from './rover/drive';
+import { park } from './rover/park';
 import { KEY } from './types';
 import type { Input } from './types';
 import { build } from './world';

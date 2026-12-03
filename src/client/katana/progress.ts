@@ -1,5 +1,6 @@
 import { swingOf } from '../../shared/blade';
-import { CUTS, TICK_HZ } from '../../shared/constants';
+import { CUTS } from '../../shared/constants/blade';
+import { TICK_HZ } from '../../shared/constants/core';
 import { CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { stroke, strikeAt } from './keys';

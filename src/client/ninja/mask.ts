@@ -11,13 +11,14 @@
 // and a big hollow on each cheek sunk in the shell inside a thin rim, its floor black mesh; the face
 // under it is pressed in. Built once, carried by the head joint like the hair
 // (hair.ts), the woman's scaled to her head.
-import { HEAD_SCALE } from '../hair';
+import { HEAD_SCALE } from '../hair/constants';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
 import { STRIDE, TWILL, WEAVE } from '../mesh';
-import { REGION, TOP, bindOf, scalp } from '../skin';
-import type { Skin } from '../skin';
+import { REGION, TOP, scalp } from '../skin/head';
+import { bindOf } from '../skin/pose';
+import type { Skin } from '../skin/lofts';
 import { room } from '../verts';
 import type { Out } from '../verts';
 

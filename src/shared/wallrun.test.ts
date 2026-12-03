@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EAST, NORTH, running } from '../../test/yard';
 import {
   AIR_JUMPS,
-  GRAVITY,
-  PLAYER_R,
-  RUN_SPEED,
   SPRINT_SPEED,
-  TICK_HZ,
   WALLRUN_GRAVITY,
   WALLRUN_LIFT,
   WALLRUN_MIN_SPEED,
@@ -18,7 +14,8 @@ import {
   WALL_KICK_BOOST,
   WALL_KICK_SPEED,
   WALL_KICK_UP,
-} from './constants';
+} from './constants/movement';
+import { GRAVITY, PLAYER_R, RUN_SPEED, TICK_HZ } from './constants/core';
 import { EV, KEY, MODE, SIDE } from './types';
 
 const { FORWARD, JUMP, SPRINT, DASH } = KEY;

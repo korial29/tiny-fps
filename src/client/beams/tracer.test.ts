@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NADE, NADE_R, PLASMA_R } from '../../shared/constants';
+import { NADE, NADE_R, PLASMA_R } from '../../shared/constants/guns';
 import { build } from '../../shared/world';
 import { MELT, MELTS, MELT_R, surface } from '../melt';
 import { BOOM, FLASH, SPLASH, createTracer } from '../beams';

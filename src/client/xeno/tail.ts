@@ -1,8 +1,9 @@
 import { swingOf } from '../../shared/blade';
-import { HEAVY_TAP, STING, TAILS } from '../../shared/constants';
+import { HEAVY_TAP } from '../../shared/constants/blade';
+import { STING, TAILS } from '../../shared/constants/health';
 import { TAU } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
-import { ease } from '../gun';
+import { ease } from '../gun/reload';
 import { SHINE, basis, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';

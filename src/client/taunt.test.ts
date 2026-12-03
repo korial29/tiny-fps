@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { FRAG } from '../shared/protocol';
+import { FRAG } from '../shared/protocol/text';
 import type { Vec3 } from './mesh';
-import { SOUND, secondsOf } from './sfx';
+import { SOUND } from './sfx/sounds';
+import { secondsOf } from './sfx/render';
 import {
   HUNTER_CALLS,
   TAUNT_DELAY,

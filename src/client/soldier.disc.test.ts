@@ -2,10 +2,12 @@ import { expect, it } from 'vitest';
 import { ROLE } from '../shared/kit';
 import { STILL } from '../shared/physics';
 import type { PlayerState } from '../shared/types';
-import { DISC_DRAW, DISC_OPEN, discBladesAt, discVertices, hunter as model } from './hunter';
+import { DISC_DRAW, DISC_OPEN, discBladesAt, discVertices } from './hunter/disc';
+import { hunter as model } from './hunter/model';
 import { STRIDE } from './mesh';
-import { animate, soldier } from './soldier';
-import type { Runner } from './soldier';
+import { animate } from './soldier/animate';
+import { soldier } from './soldier/draw';
+import type { Runner } from './soldier/types';
 
 const DT = 1 / 60;
 const hunter = (o: Partial<PlayerState> = {}): PlayerState => ({

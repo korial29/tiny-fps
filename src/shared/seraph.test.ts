@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { problems } from '../../test/pickups';
 import { palette, MAX_TINTS } from '../client/render';
-import { FLAG_H, FLAG_REACH, PACK_BITS, PLAYER_H, PLAYER_R } from './constants';
+import { FLAG_H, FLAG_REACH, PLAYER_H, PLAYER_R } from './constants/core';
+import { PACK_BITS } from './constants/guns';
 import { TEAM_TINT } from './map';
 import { MAPS } from './maps';
 import { navOf, path } from './nav';

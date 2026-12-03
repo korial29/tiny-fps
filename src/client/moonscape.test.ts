@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { empty, reach } from '../../test/relief';
-import { STEP_H } from '../shared/constants';
+import { STEP_H } from '../shared/constants/core';
 import { LAYOUT, MOON, PYLONS, rockMid, rockOf } from '../shared/moon';
 import { KICKERS, NX, NZ, S, gap, mask } from '../shared/moon/rift';
 import { ground } from '../shared/relief';

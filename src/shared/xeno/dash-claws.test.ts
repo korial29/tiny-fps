@@ -1,22 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { IDLE } from '../../../test/teams';
-import {
-  BLOW,
-  STING,
-  TAILS,
-  TAIL_LEAP,
-  DASH_COOLDOWN,
-  DASH_SPEED,
-  XENO_DASH,
-  XENO_HP,
-  HEAVY_MAX,
-  TAIL_FAR,
-  HEAVY_TAP,
-} from '../constants';
+import { BLOW, STING, TAILS, TAIL_LEAP, XENO_DASH, XENO_HP, TAIL_FAR } from '../constants/health';
+import { DASH_COOLDOWN, DASH_SPEED } from '../constants/movement';
+import { HEAVY_MAX, HEAVY_TAP } from '../constants/blade';
 import { swingOf } from '../blade';
 import { STRIKE, step } from '../gun';
 import { ROOFTOPS } from '../map';
-import { decodeSnapshot, encodeSnapshot } from '../protocol';
+import { decodeSnapshot } from '../protocol/decode';
+import { encodeSnapshot } from '../protocol/encode';
 import { pouncing } from '../tackle';
 import { KEY, MODE } from '../types';
 import type { PlayerState } from '../types';

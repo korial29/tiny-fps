@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  MSG_SNAPSHOT,
-  SNAP_BALL,
-  SNAP_HEAD,
-  SNAP_MATCH,
-  SNAP_PLAYER,
-  decodeSnapshot,
-  encodeSnapshot,
-} from '../protocol';
-import { NADE } from '../constants';
+import { MSG_SNAPSHOT, SNAP_BALL, SNAP_HEAD, SNAP_MATCH, SNAP_PLAYER } from './constants';
+import { decodeSnapshot } from './decode';
+import { encodeSnapshot } from './encode';
+import { NADE } from '../constants/guns';
 import { CUT, FLAG, KEY, LIMB, MODE, SIDE } from '../types';
 import type { Ball, FlagState, Snapshot } from '../types';
 import { IDLE } from '../../../test/teams';

@@ -1,4 +1,4 @@
-import { C, S } from '../katana';
+import { C, S } from '../katana/constants';
 import { STRIDE, add, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, turn as spin } from '../rig';

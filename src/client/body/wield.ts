@@ -1,5 +1,5 @@
-import { frame } from '../gait';
-import { C, S, BEHIND as BACK } from '../katana';
+import { frame } from '../gait/maths';
+import { C, S, BEHIND as BACK } from '../katana/constants';
 import { add, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, REST, axis, mul, solve } from '../rig';

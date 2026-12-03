@@ -1,5 +1,5 @@
-import { VEHICLE } from '../constants';
-import { dock } from '../ship';
+import { VEHICLE } from '../constants/core';
+import { dock } from '../ship/bodies';
 import { norm } from '../physics';
 import { NOBODY } from '../types';
 import type { Rover } from '../types';

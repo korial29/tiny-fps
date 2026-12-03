@@ -3,14 +3,16 @@
 // face's weights. The same sums as skin() and armor(), which stay the CPU's way (the tests, the own
 // body, a runner coming apart).
 import { CHANNELS, TRAITS } from './features';
-import { CORNER, TRI, wornOf } from './armor';
-import { COLOURS, duals, mouthed, skin } from './skin';
-import { dress, dressedOf } from './mask';
+import { CORNER, TRI } from './armor/types';
+import { wornOf } from './armor/wear';
+import { COLOURS } from './skin/head';
+import { duals, mouthed, skin } from './skin/pose';
+import { dress, dressedOf } from './ninja/mask';
 import { JOINT as J, rest, solve } from './rig';
 import { STRIDE } from './mesh';
 import { Verts } from './verts';
 import { LIMB } from '../shared/types';
-import type { Skin } from './skin';
+import type { Skin } from './skin/lofts';
 import { ORIGIN, ID, texels } from './store';
 import type { Pieces } from './store';
 import type { Quat } from './rig';

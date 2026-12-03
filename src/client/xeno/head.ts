@@ -1,12 +1,13 @@
 import { TAU } from '../../shared/physics';
-import { ease } from '../gun';
-import { cross, face, sheet } from '../helmet';
-import type { Spot } from '../helmet';
+import { ease } from '../gun/reload';
+import { cross, face, sheet } from '../helmet/maths';
+import type { Spot } from '../helmet/maths';
 import { GLOSS, STRIDE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
-import { CREST_E, CREST_LEN, HEAD_K, HEAD_X, RIM, bindOf, domeAt } from '../skin';
+import { CREST_E, CREST_LEN, HEAD_K, HEAD_X, RIM, domeAt } from '../skin/lofts';
+import { bindOf } from '../skin/pose';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { CHITIN_X, SIDES, on } from './common';

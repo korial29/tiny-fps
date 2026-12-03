@@ -5,7 +5,7 @@
 // it). In the body's frame (rover/mesh.ts P()): the team's colour in `t`, the rest in `o`.
 import { add, mix, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { P, panel } from '../rover';
+import { P, panel } from '../rover/mesh';
 import { BACK_A, BELT, BELT_W, BRUSHED, DARK, IRON, PAINT, SCREEN_A, STEEL } from './constants';
 
 /** Where the rocker meets the door. */

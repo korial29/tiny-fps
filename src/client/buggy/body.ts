@@ -1,15 +1,16 @@
 // Landfall's buggy, its body (the user, 2026-11-27: a buggy for each camp; 2026-11-28: an armoured
-// buggy, as a reference picture): a closed, armoured tub on the rover's chassis (shared/rover.ts),
+// buggy, as a reference picture): a closed, armoured tub on the rover's chassis (shared/rover/),
 // so the seats, the guns, the suspension's towers and the headlights stand where the rover's do.
 // The hull (hull.ts) narrower than the track, its big wheels outside it with no mudguards; a cabin
 // open on top, a raked windscreen and a cage of steel tubes with a gun on it (cabin.ts); a long low bonnet with
 // a scoop and two humps, the grille's upright bars and a push bar ending in blades (front.ts). The
 // plates in the team's colour darkened, the rest black iron. x right, y up, -z the nose, the
 // origin at the body's centre.
-import { GUNS } from '../../shared/rover';
+import { GUNS } from '../../shared/rover/constants';
 import { GLOW, glow } from '../flag';
 import { STRIDE, add, dress, smooth } from '../mesh';
-import { LENS, LINK, P, TUBE, loft, panel, rod } from '../rover';
+import { LENS } from '../rover/constants';
+import { LINK, P, TUBE, loft, panel, rod } from '../rover/mesh';
 import { DARK, DIALS, IRON, LAMP, SEAT, STEEL, TAIL, WHITE } from './constants';
 import { cabin } from './cabin';
 import { front } from './front';
@@ -126,7 +127,7 @@ export const body = (level: number): [number[], number[]] => {
     rod(o, LINK, P(s * 0.24, -0.26, -1.88), P(s * 0.245, -0.255, -1.91), 0.045, DARK);
   }
 
-  // A laser along each side, as the rover's (GUNS, shared/rover.ts): a dark barrel on two clamps, its mouth glowing green.
+  // A laser along each side, as the rover's (GUNS, shared/rover/): a dark barrel on two clamps, its mouth glowing green.
   for (const [x, y, a] of GUNS) {
     rod(o, TUBE, P(x, y, a - 1.1), P(x, y, a - 0.06), 0.065, [0.16, 0.17, 0.2]);
     rod(o, TUBE, P(x, y, a - 1.2), P(x, y, a - 1.1), 0.085, STEEL);

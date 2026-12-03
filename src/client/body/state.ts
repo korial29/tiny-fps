@@ -1,8 +1,8 @@
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
-import { createGait } from '../gait';
-import { createFours } from '../fours';
-import { firsts, pressAt } from '../gun';
+import { createGait } from '../gait/create';
+import { createFours } from '../xeno/fours';
+import { firsts, pressAt } from '../gun/reload';
 import type { Vec3 } from '../mesh';
 import { createTrail } from '../trail';
 import type { BowView } from '../ninja/view';

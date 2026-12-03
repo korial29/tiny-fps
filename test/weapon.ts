@@ -1,8 +1,11 @@
 // Test helper: a four-player match in a Room, for the weapon tests (src/shared/weapon/).
 import { cutOf } from '../src/shared/blade';
-import { AMMO_MAX, CUTS, RAIL_MAX, SNAP_EVERY } from '../src/shared/constants';
+import { AMMO_MAX, RAIL_MAX } from '../src/shared/constants/guns';
+import { CUTS } from '../src/shared/constants/blade';
+import { SNAP_EVERY } from '../src/shared/constants/core';
 import { STILL } from '../src/shared/physics';
-import { decodeSnapshot, encodeInput } from '../src/shared/protocol';
+import { decodeSnapshot } from '../src/shared/protocol/decode';
+import { encodeInput } from '../src/shared/protocol/input';
 import { Room } from '../src/shared/room';
 import { FLAG, KEY, TEX } from '../src/shared/types';
 import type { Conn, PlayerState, Rules, Snapshot } from '../src/shared/types';

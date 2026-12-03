@@ -35,7 +35,7 @@ export const LEVEL = {
 export const WING = { root: 112, tip: 192, edge: 198, flag: [40, 184] };
 
 /**
- * What the passages are sized against (src/shared/constants.ts, measured by the physics tests): a
+ * What the passages are sized against (src/shared/constants/, measured by the physics tests): a
  * plain sprint jump clears `jump` metres and not `far`; `dash` needs a dash or a second jump, `run`
  * a wall-run and a dash. A ledge is caught at most `grab` over the feet at the top of a jump; a
  * fall of more than `hurt` costs health, so no route asks for one. A slide fits under `slot`.

@@ -1,6 +1,6 @@
 // Which weapon a gun model is, and how each kind sits in the hand.
 import type { PlayerState } from '../../shared/types';
-import { hunterPistol } from '../pistol';
+import { hunterPistol } from './pistol';
 import { FLAK_TILT } from './flak/constants';
 import { TILT } from './sidearm';
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DEAD, EXPR, FH, FRAMES, FW, GLOW, MORE, PALETTE, frame, mood, sprite } from '../face';
-import type { Feel } from '../face';
+import { DEAD, EXPR, FH, FRAMES, FW, GLOW, MORE, PALETTE, frame } from './constants';
+import { mood } from './mood';
+import { sprite } from './sprite';
+import type { Feel } from './mood';
 
 const calm: Feel = { hp: 5, max: 5, down: false, flag: false, lost: 0, got: false, firing: 0 };
 

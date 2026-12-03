@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
+import { DISC_BLADE } from './hunter/model';
 import {
-  DISC_BLADE,
   DISC_DRAW,
   discReach,
   DISC_OPEN,
@@ -10,7 +10,7 @@ import {
   discOpen,
   discVertices,
   drawDisc,
-} from './hunter';
+} from './hunter/disc';
 import { STRIDE } from './mesh';
 import type { Vec3 } from './mesh';
 import { Verts } from './verts';

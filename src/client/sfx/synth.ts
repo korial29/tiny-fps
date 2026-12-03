@@ -1,3 +1,6 @@
+// Sound synthesis, jsfxr style: each sound is a handful of numbers rendered once into samples.
+// No DOM, no Web Audio: audio.ts turns the samples into buffers. Music is rendered the same way.
+
 /**
  * One oscillator: wave (0 square, 1 saw, 2 sine, 3 noise held for one period), hz, slide in octaves
  * per second, attack, sustain and decay in seconds, vibrato depth, low-pass (0..1, 1 is off),

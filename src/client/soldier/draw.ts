@@ -1,45 +1,39 @@
 import { ROLE } from '../../shared/kit';
 import { LIMB } from '../../shared/types';
-import { PAD, armor } from '../armor';
-import { inv } from '../body';
+import { PAD } from '../armor/regions/colours';
+import { armor } from '../armor/wear';
+import { inv } from '../body/constants';
 import { dashing, strain } from '../expression';
 import { toneFor } from '../features';
 import { flesh } from '../flesh';
-import { handOf } from '../gun';
-import { STYLE, styleOf } from '../hair';
+import { handOf } from '../gun/reload';
+import { STYLE, styleOf } from '../hair/constants';
 
-import { CANNON_MUZZLE, DISC_DRAW, blendHunter, hunterPose, stripSwing } from '../hunter';
-import { PARRY_IN, cutting } from '../katana';
+import { CANNON_MUZZLE } from '../hunter/constants';
+import { DISC_DRAW } from '../hunter/disc';
+import { blendHunter, hunterPose, stripSwing } from '../hunter/animation';
+import { PARRY_IN } from '../katana/poses';
+import { cutting } from '../katana/progress';
 import { piece } from '../limbs';
-import { CLOTH, dress } from '../mask';
+import { CLOTH, dress } from '../ninja/mask';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import { pouch } from '../pouch';
 import { JOINT as J, axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
-import { blades, drape } from '../sash';
-import {
-  REGION,
-  beardOf,
-  beast,
-  body,
-  capOf,
-  cut,
-  eyesOf,
-  gash,
-  hairOf,
-  husk,
-  palette,
-  skin,
-  tressOf,
-  trunk,
-} from '../skin';
-import type { Skin } from '../skin';
+import { blades, drape } from '../ninja/sash';
+import { REGION, beardOf, eyesOf, hairOf, palette, tressOf } from '../skin/head';
+import { beast, body, capOf, cut, skin, trunk } from '../skin/pose';
+import { gash, husk } from '../skin/gash';
+import type { Skin } from '../skin/lofts';
 import { ID, ORIGIN, mesh } from '../store';
 import type { Pieces } from '../store';
 import type { Out } from '../verts';
-import { CHITIN_X, HEAD, PIPE, SHELL, lashOf, tail } from '../xeno';
+import { CHITIN_X } from '../xeno/common';
+import { HEAD, SHELL } from '../xeno/head';
+import { PIPE } from '../xeno/back';
+import { lashOf, tail } from '../xeno/tail';
 import { bent } from '../xeno/bend';
 import { RAW } from './common';
 import { dissolve, driving, fried, streaks } from './grasp';

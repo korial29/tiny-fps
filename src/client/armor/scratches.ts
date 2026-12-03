@@ -1,7 +1,7 @@
-import type { Skin } from '../skin';
+import type { Skin } from '../skin/lofts';
 import type { Corner, Moulded } from './types';
-import { REGIONS, OFF, partOf } from './regions';
-import type { Region } from './regions';
+import { REGIONS, OFF, partOf } from './regions/table';
+import type { Region } from './regions/types';
 import { landed, LIMITS, SCRATCHES, WORN } from './clip';
 import { seeded, shaped } from './shell';
 import {

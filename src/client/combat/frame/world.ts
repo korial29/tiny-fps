@@ -3,7 +3,7 @@ import { sabering } from '../../../shared/gun';
 import { MODE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
-import { SOUND } from '../../sfx';
+import { SOUND } from '../../sfx/sounds';
 import { BUZZ } from '../constants';
 import { burstAll } from '../bursts';
 import { landed } from '../flak';

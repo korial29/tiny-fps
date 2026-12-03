@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { PlayerState } from '../../shared/types';
-import { BITE, devour } from '../body';
-import { GLORY_TICKS } from '../../shared/constants';
-import { BOW, ends } from '../katana';
+import { BITE, devour } from './motion';
+import { GLORY_TICKS } from '../../shared/constants/health';
+import { BOW } from '../katana/poses';
+import { ends } from '../katana/sword';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 import { hands, man, pose, seen, watch } from '../../../test/body';

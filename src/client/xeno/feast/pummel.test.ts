@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { EXEC } from '../../../shared/constants';
+import { EXEC } from '../../../shared/constants/health';
 import { ROLE } from '../../../shared/kit';
 import { STILL } from '../../../shared/physics';
 import { LIMB } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
-import { EXECUTE, PUMMEL, kneel, pummel, pummeling } from '../feast';
+import { EXECUTE, PUMMEL } from './constants';
+import { kneel } from './prey';
+import { pummel, pummeling } from './pummel';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, axis, mul, rest, solve } from '../../rig';
-import { animate, grasp, stance } from '../../soldier';
-import type { Runner } from '../../soldier';
+import { animate } from '../../soldier/animate';
+import { grasp } from '../../soldier/grasp';
+import { stance } from '../../soldier/stance';
+import type { Runner } from '../../soldier/types';
 import { dist } from './testing';
 
 describe('the fists’ execution drawn (pummel())', () => {

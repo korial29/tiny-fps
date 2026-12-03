@@ -5,9 +5,10 @@ import { add } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat, solve } from '../rig';
-import { swing } from '../skin';
-import { FOOT_TIP, PART, partsOf } from '../xeno';
-import type { Part } from '../xeno';
+import { swing } from '../skin/pose';
+import { FOOT_TIP } from '../xeno/limbs';
+import { PART, partsOf } from '../xeno/parts';
+import type { Part } from '../xeno/parts';
 
 /** Its legs and arms (partsOf()): the shin, foot, toe and upper arm joints, left then right. */
 const LIMBS_X = [

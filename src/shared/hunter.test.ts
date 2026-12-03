@@ -16,11 +16,12 @@ import {
   HUNTER_LASER_LOCK,
   RAIL_CAP,
   RAIL_MAX,
-} from './constants';
+} from './constants/guns';
 import { STRIKE, step } from './gun';
 import { KITS, ROLE } from './kit';
 import { STILL, spawn } from './physics';
-import { decodeSnapshot, encodeInput } from './protocol';
+import { decodeSnapshot } from './protocol/decode';
+import { encodeInput } from './protocol/input';
 import { Room } from './room';
 import { CUT, KEY, TEX } from './types';
 import type { Flying } from './plasma';

@@ -8,15 +8,16 @@
 import { placePieces } from './render/pieces';
 import { ROLE } from '../shared/kit';
 import { heightOf } from '../shared/physics';
-import { altitude } from '../shared/ship';
+import { altitude } from '../shared/ship/pilot';
 import { hidden } from '../shared/world';
 import type { World } from '../shared/world';
 import { STRIDE, basis } from './mesh';
 import { beams } from './lights';
 import { mouths, rooms, vista } from '../shared/station';
 import type { Vec3 } from './mesh';
-import { GRIN, warmHunter } from './soldier';
-import { PARRY_IN } from './katana';
+import { GRIN } from './soldier/runner';
+import { warmHunter } from './soldier/hunter';
+import { PARRY_IN } from './katana/poses';
 import { seen } from './cells';
 import {
   FOV_DEG,

@@ -4,14 +4,8 @@ import { Sim, toward } from '../../../test/pilot';
 import { fly, go, leap, mirror } from '../../../test/routes';
 import type { Leg } from '../../../test/routes';
 import { BEACH, FRAME, HULL, ISLETS, SPIRES, STEPS, ZED, isletOf, walked } from '../beach';
-import {
-  DOUBLE_JUMP_SPEED,
-  GRAB_MAX,
-  GRAB_MIN,
-  GRAVITY,
-  JUMP_SPEED,
-  SWIM_DEPTH,
-} from '../constants';
+import { DOUBLE_JUMP_SPEED, GRAB_MAX, GRAB_MIN } from '../constants/movement';
+import { GRAVITY, JUMP_SPEED, SWIM_DEPTH } from '../constants/core';
 import { KEY, MODE } from '../types';
 import { build } from '../world';
 

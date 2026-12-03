@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { IDLE } from '../../test/teams';
-import { DOWN_TICKS, ORBIT, STEP_H, TICK_HZ } from './constants';
+import { DOWN_TICKS } from './constants/guns';
+import { ORBIT, STEP_H, TICK_HZ } from './constants/core';
 import { MOON, ZED } from './moon';
 import { STILL, floorAt } from './physics';
-import { decodeSnapshot, encodeInput, encodeSnapshot } from './protocol';
+import { decodeSnapshot } from './protocol/decode';
+import { encodeInput } from './protocol/input';
+import { encodeSnapshot } from './protocol/encode';
 import { Room } from './room';
-import { SHIP } from './ship';
+import { SHIP } from './ship/constants';
 import { COMMAND, PHASE, STATION, Station, inside, reaches, station } from './station';
 import { KEY, MODE } from './types';
 import type { Conn, PlayerState, Snapshot } from './types';

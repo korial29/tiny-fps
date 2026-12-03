@@ -4,8 +4,8 @@
 // ship home and get out on the pad. The room picks the bot (Room.errands()); bot.ts asks errand()
 // each tick. Pure, no DOM, no Node API.
 import { forward, norm } from './physics';
-import { SHIP } from './ship';
-import { nearby } from './rover';
+import { SHIP } from './ship/constants';
+import { nearby } from './rover/seats';
 import { HULL, inside, reaches } from './station';
 import type { StationDef } from './station';
 import { KEY, MODE, NOBODY } from './types';

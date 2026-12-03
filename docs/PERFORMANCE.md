@@ -613,7 +613,7 @@ console.log(((performance.now() - t0) / 200).toFixed(2), 'ms a frame');
   (`?map=highline&bots=8&mode=local`), then count `requestAnimationFrame` over 8 s. The pane, and
   the app's window, must be showing: hidden, it runs at 1 frame a second or less and the numbers
   mean nothing. A steadier measure of the JavaScript alone: in the page's console, import the
-  modules through Vite (`import('/@fs/<repo>/src/client/soldier.ts')`) and time the frame above,
+  modules through Vite (`import('/@fs/<repo>/src/client/soldier/draw.ts')`) and time the frame above,
   in a page reloaded for it (what ran in it before changes what V8 compiled).
 - **The GPU's time**: before the game starts, wrap `HTMLCanvasElement.prototype.getContext` to
   keep the first `webgl2` context and its `EXT_disjoint_timer_query_webgl2`, and wrap

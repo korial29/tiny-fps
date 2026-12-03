@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDLE } from '../../test/teams';
-import { STUMBLE_TICKS, TEAM_COLOR } from '../shared/constants';
+import { STUMBLE_TICKS } from '../shared/constants/movement';
+import { TEAM_COLOR } from '../shared/constants/core';
 import { STILL, spawn } from '../shared/physics';
-import { encodeSnapshot } from '../shared/protocol';
-import type { ServerText } from '../shared/protocol';
+import { encodeSnapshot } from '../shared/protocol/encode';
+import type { ServerText } from '../shared/protocol/text';
 import { ROOFTOPS } from '../shared/map';
 import { FLAG, TEAM } from '../shared/types';
 import type { FlagState, PlayerInfo, SnapPlayer, SocketLike } from '../shared/types';
@@ -12,7 +13,7 @@ import { build } from '../shared/world';
 import type * as effects from './effects';
 import { tinyFps } from './index';
 import type { TinyFps } from './index';
-import { SOUND } from './sfx';
+import { SOUND } from './sfx/sounds';
 import type * as Render from './render';
 
 // The renderer's builds (warmSteps()) are left out: the scene waits for none. Run for real, the

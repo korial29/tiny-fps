@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { GUN, SWORD, match, swing } from '../../../test/weapon';
 import { cutOf } from '../blade';
-import { CUTS, DOWN_TICKS, END_SCREEN, HP_MAX, SNAP_EVERY, TICK_HZ, PLAYER_H } from '../constants';
+import { CUTS } from '../constants/blade';
+import { DOWN_TICKS } from '../constants/guns';
+import { END_SCREEN, SNAP_EVERY, TICK_HZ, PLAYER_H } from '../constants/core';
+import { HP_MAX } from '../constants/health';
 import { felled } from '../gun';
 import { CUT, FALL, KEY, LIMB } from '../types';
 

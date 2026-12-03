@@ -1,10 +1,11 @@
-import { RAIL_DRAIN } from '../constants';
+import { RAIL_DRAIN } from '../constants/guns';
 import { STRIKE, step } from '../gun';
 import { bruise } from '../physics';
 import type { Body } from '../physics';
 import { disk, lob } from '../plasma';
 import { pellets, shards } from '../flak/shells';
-import { hulls, leave, ride } from '../rover';
+import { hulls } from '../rover/geometry';
+import { leave, ride } from '../rover/seats';
 import { EV, KEY, MODE } from '../types';
 import type { Input, PlayerState, Rover } from '../types';
 import { spot } from './shared';

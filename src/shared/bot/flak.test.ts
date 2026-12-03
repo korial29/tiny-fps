@@ -1,9 +1,9 @@
 // The bots and the flak shotgun (the user, 2026-12-01): they fetch it at their rack, fire both
 // barrels point-blank, shards at mid range, their other guns farther, and load it out of a fight.
 import { describe, expect, it } from 'vitest';
-import { Bot } from '../bot';
-import type { Seen, Sight } from '../bot';
-import { FLAK_LOAD, FLAK_MAX } from '../constants';
+import { Bot } from './index';
+import type { Seen, Sight } from './index';
+import { FLAK_LOAD, FLAK_MAX } from '../flak/constants';
 import { step, STRIKE } from '../gun';
 import type { Strike } from '../gun';
 import { KITS, ROLE } from '../kit';

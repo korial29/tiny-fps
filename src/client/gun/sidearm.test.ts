@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MUZZLE, gun } from '../gun';
+import { MUZZLE, gun } from './sidearm';
 import { SHINE, dot, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { near, verts } from './testing';

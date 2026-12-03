@@ -2,7 +2,8 @@
 // geometry a centimetre proud of the surface. A ledge or box edge he can grab or climb gets a band
 // along its lip, a pipe or a beam is red all over, a long free-standing wall gets a stripe at hand
 // height. No DOM, no GL.
-import { GRAB_MAX, STEP_H } from '../shared/constants';
+import { GRAB_MAX } from '../shared/constants/movement';
+import { STEP_H } from '../shared/constants/core';
 import type { Brush, WorldDef } from '../shared/world';
 import { teamRgb } from './flag';
 import type { Vec3 } from './mesh';

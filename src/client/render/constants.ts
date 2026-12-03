@@ -1,4 +1,4 @@
-import { REGION } from '../skin';
+import { REGION } from '../skin/head';
 
 /** Tints a world can use at once, white included (see palette). */
 export const MAX_TINTS = 16;

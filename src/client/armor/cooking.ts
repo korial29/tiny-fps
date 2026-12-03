@@ -1,21 +1,12 @@
 import { GLOSS, WEAVE } from '../mesh';
-import type { Skin } from '../skin';
+import type { Skin } from '../skin/lofts';
 import { TURN } from './types';
 import type { Corner, Recipe, Moulded } from './types';
-import {
-  PART,
-  GUSSET,
-  beltOff,
-  BROWN,
-  CLOTH,
-  PAD,
-  REGIONS,
-  OFF,
-  WHITE,
-  WALL,
-  partOf,
-} from './regions';
-import type { Region } from './regions';
+import { PART } from './regions/types';
+import { GUSSET, beltOff } from './regions/legs';
+import { BROWN, CLOTH, PAD } from './regions/colours';
+import { REGIONS, OFF, WHITE, WALL, partOf } from './regions/table';
+import type { Region } from './regions/types';
 import { angle, split, landed, clip, REACH, BITS, LIMITS, SPANS } from './clip';
 import { shaped, moulding, casting } from './shell';
 import { scratchesOn } from './scratches';

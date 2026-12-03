@@ -1,4 +1,4 @@
-import { SOUND } from '../sfx';
+import { SOUND } from '../sfx/sounds';
 
 /** The sound of each cue of a swap (CUES): the gun's, then the rail gun's. */
 export const RELOADS = [

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BUNKER } from '../../../shared/beach';
 import { MID } from '../../../shared/beach/constants';
 import { STRIDE } from '../../mesh';
-import { props } from '../props';
+import { props } from './assembly';
 
 describe('the bunker props', () => {
   it('lay no face on the concrete sides of the doorways (they z-fought: no culling, no depth bias)', () => {

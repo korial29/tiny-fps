@@ -8,12 +8,10 @@ import {
   GRAB_REACH,
   HANG_H,
   JUMP_BUFFER_TICKS,
-  PLAYER_H,
-  PLAYER_R,
-  STEP_H,
   WALL_REACH,
-  CLING_HOLD,
-} from '../constants';
+} from '../constants/movement';
+import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
+import { CLING_HOLD } from '../constants/health';
 import type { PlayerState } from '../types';
 import { near } from '../world';
 import type { Brush, World } from '../world';

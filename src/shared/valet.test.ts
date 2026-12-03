@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BEACH, DECKS, HULL, ZED } from './beach';
-import { encodeInput } from './protocol';
+import { encodeInput } from './protocol/input';
 import { Room } from './room';
-import { drive, park } from './rover';
+import { drive } from './rover/drive';
+import { park } from './rover/park';
 import { KEY } from './types';
 import { Valet, roadOf } from './valet';
 import { build } from './world';

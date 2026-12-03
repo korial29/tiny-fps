@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { button, grip } from '../gun';
-import { BASE, TIP, arcs, axes, ends, fingers, held, katana, sword } from '../katana';
+import { button, grip } from '../gun/reload';
+import { BASE, TIP } from './constants';
+import { arcs, axes, ends, fingers, held, sword } from './sword';
+import { katana } from './blade';
 import { dot } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn } from '../rig';

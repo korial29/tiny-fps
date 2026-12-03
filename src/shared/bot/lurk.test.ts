@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
-import { Bot } from '../bot';
-import { EYE } from '../constants';
+import { Bot } from './index';
+import { EYE } from '../constants/core';
 import { KITS, ROLE } from '../kit';
 import { move, spawn } from '../physics';
 import { pouncing, reaches } from '../tackle';

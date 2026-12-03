@@ -1,5 +1,5 @@
 import type { Vec3 } from '../../mesh';
-import { LINK, P, panel, rod } from '../../rover';
+import { LINK, P, panel, rod } from '../../rover/mesh';
 import { DARK, GREY, GUNMETAL, HULL, LINE, TEAM, WHITE } from '../constants';
 import { across, ring, skin } from '../parts';
 import type { Build } from './types';

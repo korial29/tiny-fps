@@ -1,5 +1,7 @@
-import { CUTS } from '../../shared/constants';
-import { BASE, TIP, katana, stroke } from '../katana';
+import { CUTS } from '../../shared/constants/blade';
+import { BASE, TIP } from './constants';
+import { katana } from './blade';
+import { stroke } from './keys';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { axis, mul } from '../rig';

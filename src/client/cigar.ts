@@ -6,7 +6,8 @@ import type { Quat } from './rig';
 import { STRIDE, aim, dress, place, smooth, unit } from './mesh';
 import type { Vec3 } from './mesh';
 import { lipLine } from './features';
-import { bindOf, onHead } from './skin';
+import { bindOf } from './skin/pose';
+import { onHead } from './skin/head';
 import { room } from './verts';
 import type { Out } from './verts';
 

@@ -1,6 +1,7 @@
-import { FALL_SAFE, GUN_RANGE } from '../../shared/constants';
+import { FALL_SAFE } from '../../shared/constants/health';
+import { GUN_RANGE } from '../../shared/constants/guns';
 import { swingOf } from '../../shared/blade';
-import { blowing } from '../gait';
+import { blowing } from '../gait/fists';
 import type { PlayerState } from '../../shared/types';
 import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';

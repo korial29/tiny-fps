@@ -1,21 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_ROVERS, SNAP_HEAD, decodeSnapshot, encodeSnapshot } from '../protocol';
+import { MAX_ROVERS, SNAP_HEAD } from './constants';
+import { decodeSnapshot } from './decode';
+import { encodeSnapshot } from './encode';
 import {
   AIR_JUMPS,
-  CUTS,
-  AMMO_MAX,
-  ARMOR_MAX,
   COYOTE_TICKS,
   DASH_COOLDOWN,
-  DOWN_TICKS,
-  FLAK_LOAD,
-  FLAK_MAX,
-  GUN_COOLDOWN,
-  HP_MAX,
   JUMP_BUFFER_TICKS,
+  SLIDE_TICKS,
+  STUMBLE_TICKS,
+} from '../constants/movement';
+import { CUTS, SHOCK_TICKS } from '../constants/blade';
+import {
+  AMMO_MAX,
+  DOWN_TICKS,
+  GUN_COOLDOWN,
   GUN_MAG,
   GUN_RELOAD,
-  MAX_PLAYERS,
   RAIL_CAP,
   RAIL_MAX,
   RAIL_RELOAD,
@@ -24,10 +25,10 @@ import {
   RIFLE_MAX,
   RIFLE_RELOAD,
   RAIL_TICKS,
-  SHOCK_TICKS,
-  SLIDE_TICKS,
-  STUMBLE_TICKS,
-} from '../constants';
+} from '../constants/guns';
+import { ARMOR_MAX, HP_MAX } from '../constants/health';
+import { FLAK_LOAD, FLAK_MAX } from '../flak/constants';
+import { MAX_PLAYERS } from '../constants/core';
 import { MAPS } from '../maps';
 import { CUT, FALL, KEY, LIMB, MODE, NOBODY, SIDE } from '../types';
 import { felled } from '../gun';

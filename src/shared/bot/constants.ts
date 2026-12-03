@@ -1,4 +1,4 @@
-import { TICK_HZ } from '../constants';
+import { TICK_HZ } from '../constants/core';
 import { KEY } from '../types';
 
 export const { FORWARD, BACK, LEFT, RIGHT, JUMP, SPRINT, DASH, CROUCH, FIRE, BLADE, SPECIAL } = KEY;

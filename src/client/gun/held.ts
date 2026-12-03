@@ -1,12 +1,12 @@
 // The gun in the hand: how it is drawn and aimed from a player state.
-import { GUN_RANGE, RAIL_CAP } from '../../shared/constants';
+import { GUN_RANGE, RAIL_CAP } from '../../shared/constants/guns';
 import { eyeHeight } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
 import { STRIDE, add, basis, dim as dimmed, dot, place, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { drop } from '../drops';
+import { drop } from './drops';
 import { axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';

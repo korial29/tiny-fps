@@ -1,6 +1,6 @@
 import { SHINE, STRIDE, TWILL, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { panel } from '../../rover';
+import { panel } from '../../rover/mesh';
 import { glow } from '../../flag';
 import { disc, lathe } from './lathe';
 

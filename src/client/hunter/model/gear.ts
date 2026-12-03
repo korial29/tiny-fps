@@ -1,7 +1,7 @@
 import { SHINE, TWILL, aim, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { bronze, graphite, silver } from '../constants';
-import { drawHarpoon } from '../harpoon';
+import { drawHarpoon } from '../harpoon/draw';
 import { DISC_BLADE, alloy, rim } from './constants';
 import type { Model } from './types';
 import { limb, panel, part } from './surface';

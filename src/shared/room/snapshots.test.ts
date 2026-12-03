@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { INPUT_BURST, MAX_REWIND, SNAP_EVERY, TICK_HZ } from '../constants';
-import { decodeSnapshot } from '../protocol';
+import { INPUT_BURST, MAX_REWIND, SNAP_EVERY, TICK_HZ } from '../constants/core';
+import { decodeSnapshot } from '../protocol/decode';
 import { Room } from '../room';
 import { KEY, TEX } from '../types';
 import type { Every, PlayerState } from '../types';

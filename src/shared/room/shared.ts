@@ -1,4 +1,5 @@
-import { MAX_NAME, TACKLE_COOLDOWN, TICK_HZ } from '../constants';
+import { MAX_NAME, TICK_HZ } from '../constants/core';
+import { TACKLE_COOLDOWN } from '../constants/movement';
 import type { Bot } from '../bot';
 import { KITS, ROLE } from '../kit';
 import { BODY, HAIRS_N, NOBODY, TONES_N } from '../types';

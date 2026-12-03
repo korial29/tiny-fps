@@ -6,13 +6,12 @@ import {
   ARC_RANGE,
   FLOOR_TICKS,
   CUTS,
-  DOWN_TICKS,
-  HP_MAX,
-  PLAYER_R,
   SHOCK_KNOCK,
   SHOCK_TICKS,
-  SNAP_EVERY,
-} from '../constants';
+} from '../constants/blade';
+import { DOWN_TICKS } from '../constants/guns';
+import { HP_MAX } from '../constants/health';
+import { PLAYER_R, SNAP_EVERY } from '../constants/core';
 import { floored } from '../physics';
 import { CUT, FLAG, KEY, LIMB, TEAM } from '../types';
 

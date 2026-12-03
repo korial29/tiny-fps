@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { capsule, cellsOf, grip, held, insulators, lcd, railgun } from '../gun';
-import type { Lit } from '../gun';
+import { capsule } from './ammo';
+import { cellsOf, held } from './held';
+import { grip } from './reload';
+import { insulators, railgun } from './railgun';
+import { lcd } from './display';
+import type { Lit } from './held';
 import { IDENT, verts } from './testing';
 
 describe('the rail gun’s counter and socket', () => {

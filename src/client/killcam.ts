@@ -1,7 +1,8 @@
 // The camera of a glory kill (the user, 2026-11-16): out of the killer's head, it watches the two
 // from the side, turning slowly round them, while the xenomorph holds and eats its prey or the
 // katana's beheaded foe flies back, then comes back to the eye. Pure, no DOM, unit-tested.
-import { GLORY_TICKS, TICK_HZ } from '../shared/constants';
+import { GLORY_TICKS } from '../shared/constants/health';
+import { TICK_HZ } from '../shared/constants/core';
 import { ground } from '../shared/relief';
 import { ray } from '../shared/world';
 import type { World } from '../shared/world';

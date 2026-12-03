@@ -1,4 +1,4 @@
-import { TICK_HZ } from '../../shared/constants';
+import { TICK_HZ } from '../../shared/constants/core';
 
 export const STEP = 1 / TICK_HZ;
 /** Steps run in one frame at most: a background tab catches up by this much, not by minutes. */

@@ -1,30 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import {
   AMMO_MAX,
-  ARMOR_MAX,
   GUN_MAG,
   DOWN_TICKS,
+  GUN_COOLDOWN,
+  GUN_RELOAD,
+  RAIL_CAP,
+  RAIL_MAX,
+  RAIL_RELOAD,
+  RIFLE_CLIP,
+  RIFLE_RELOAD,
+} from './constants/guns';
+import { ARMOR_MAX, HP_MAX } from './constants/health';
+import {
   FLAK_COOL,
   FLAK_LOAD,
   FLAK_MAX,
   FLAK_PELLETS,
   FLAK_RELOAD,
   FLAK_SHARDS,
-  GUN_COOLDOWN,
-  GUN_RELOAD,
-  HP_MAX,
-  MAX_PITCH,
-  RAIL_CAP,
-  RAIL_MAX,
-  RAIL_RELOAD,
-  RIFLE_CLIP,
-  RIFLE_RELOAD,
-} from './constants';
+} from './flak/constants';
+import { MAX_PITCH } from './constants/core';
 import { swingOf } from './blade';
 import { STRIKE, step } from './gun';
 import { ROOFTOPS } from './map';
 import { spawn } from './physics';
-import { decodeSnapshot, encodeSnapshot, onWire } from './protocol';
+import { decodeSnapshot } from './protocol/decode';
+import { encodeSnapshot } from './protocol/encode';
+import { onWire } from './protocol/input';
 import { KEY } from './types';
 import type { PlayerState } from './types';
 import { build } from './world';

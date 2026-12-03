@@ -3,16 +3,16 @@
 // action, at any frame. The hand closed round the new shells and their clip may go into them (the
 // user, 2026-12-02: "tant pis si ça rentre dedans"), so they are no longer checked against it.
 import { describe, expect, it, vi } from 'vitest';
-import { FLAK_RELOAD } from '../../shared/constants';
+import { FLAK_RELOAD } from '../../shared/flak/constants';
 import { STILL } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
-import { axes } from '../gun';
+import { axes } from '../gun/reload';
 import { ACTION, BARREL_END, BARREL_R, BARREL_X, BARREL_Z } from '../gun/flak/constants';
 import { B, FLAK_SCALE } from '../gun/flak/shape';
 import { FLAK_HINGE, opening, shellFrame } from '../gun/flak';
 import { flakClip } from '../gun/flak/clip';
 import { grow } from '../gun/flak/shape';
-import { BROUGHT, RELEASE } from '../gun';
+import { BROUGHT, RELEASE } from '../gun/reload';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { mesh } from '../store';

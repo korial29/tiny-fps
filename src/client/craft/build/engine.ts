@@ -1,5 +1,5 @@
 import { dress, place, smooth } from '../../mesh';
-import { LINK, P, rod } from '../../rover';
+import { LINK, P, rod } from '../../rover/mesh';
 import { COPPER, DARK, ENGINE, GREY, GUNMETAL, LINE, O, PALE, SELF, TEAM } from '../constants';
 import type { Build } from './types';
 

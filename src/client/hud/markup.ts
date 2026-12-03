@@ -1,6 +1,6 @@
-import { HP_MAX, SUPER_ARMOR } from '../../shared/constants';
+import { HP_MAX, SUPER_ARMOR } from '../../shared/constants/health';
 import { TONES } from '../features';
-import { FH, FW } from '../face';
+import { FH, FW } from '../face/constants';
 import { COMM } from './format';
 import { CAST, CONTROLS, GOAL, MIXES, PAUSE, ROLES, SHOT, TABS, swatch } from './text';
 

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { createGait } from '../gait';
-import type { Seat } from '../gait';
+import { createGait } from './create';
+import type { Seat } from './types';
 import { basis } from '../mesh';
-import { grips } from '../rover';
+import { grips } from '../rover/draw';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, solve, turn } from '../rig';
 import { DT, state } from '../../../test/gait';

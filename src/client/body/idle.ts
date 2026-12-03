@@ -1,5 +1,5 @@
 import { TAU } from '../../shared/physics';
-import { ease, span } from '../gun';
+import { ease, span } from '../gun/reload';
 import type { Vec3 } from '../mesh';
 
 /** Breaths a second standing still: one every four seconds. */

@@ -1,12 +1,14 @@
 // The own player's frame: his hits and wounds, his pickups, his weapons' loops and the HUD.
-import { ARMOR_MAX, CHARGE_TAP, TICK_HZ, BLOW } from '../../../shared/constants';
+import { ARMOR_MAX, BLOW } from '../../../shared/constants/health';
+import { CHARGE_TAP } from '../../../shared/constants/guns';
+import { TICK_HZ } from '../../../shared/constants/core';
 import { KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { SURVIVAL_DOWN } from '../../../shared/survival';
 import { db } from '../../audio';
-import { blowOf } from '../../gait';
-import { charge, handOf } from '../../gun';
-import { SOUND } from '../../sfx';
+import { blowOf } from '../../gait/fists';
+import { charge, handOf } from '../../gun/reload';
+import { SOUND } from '../../sfx/sounds';
 import { isNeutral } from '../../survival/look';
 import { FIST_CUE, THUD } from '../constants';
 import { filled } from '../cues';

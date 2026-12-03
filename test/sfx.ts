@@ -1,6 +1,9 @@
 // Test helper: small measures of a rendered sound and the game's sounds by name, shared by the sfx
 // tests.
-import { LAYERS, RATE, SOUND, render } from '../src/client/sfx';
+import { LAYERS } from '../src/client/sfx/layers';
+import { RATE } from '../src/client/sfx/synth';
+import { SOUND } from '../src/client/sfx/sounds';
+import { render } from '../src/client/sfx/render';
 
 export const peak = (s: Float32Array) => s.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
 

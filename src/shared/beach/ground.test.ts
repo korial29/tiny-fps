@@ -18,7 +18,7 @@ import {
   at,
   walked,
 } from '../beach';
-import { EYE, SWIM_DEPTH, SWIM_SPEED } from '../constants';
+import { EYE, SWIM_DEPTH, SWIM_SPEED } from '../constants/core';
 import { ground } from '../relief';
 import { EV, KEY, MODE } from '../types';
 import { world, relief, MID, red, teams } from '../../../test/beach';

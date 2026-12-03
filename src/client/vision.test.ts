@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../test/teams';
-import { GRAB_MAX } from '../shared/constants';
+import { GRAB_MAX } from '../shared/constants/movement';
 import { ROOFTOPS } from '../shared/map';
 import { TEX } from '../shared/types';
 import type { Brush, WorldDef } from '../shared/world';

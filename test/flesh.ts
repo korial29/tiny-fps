@@ -1,12 +1,14 @@
 // The vertex shader's skin and armour (render.ts's VERT, modes 1 and 2) in JavaScript, for the tests:
 // what the GPU draws of a Draw with flesh, from the same texels.
 import { GLOSS, WEAVE } from '../src/client/mesh';
-import { OWN, SCRATCHED } from '../src/client/armor';
+import { OWN } from '../src/client/armor/details';
+import { SCRATCHED } from '../src/client/armor/clip';
 import { PLATE, VERT } from '../src/client/flesh';
 import { BOOT_LAYER, SUIT } from '../src/client/render';
-import { BARE_REGIONS, REGION, UNLIT } from '../src/client/skin';
+import { BARE_REGIONS } from '../src/client/skin/pose';
+import { REGION, UNLIT } from '../src/client/skin/head';
 import { SKIN_LAYER } from '../src/client/mesh';
-import { CLOTH } from '../src/client/mask';
+import { CLOTH } from '../src/client/ninja/mask';
 import { data } from '../src/client/store';
 import type { Draw } from '../src/client/store';
 

@@ -4,7 +4,7 @@ import type { build } from '../../shared/world';
 import type { Controls } from '../input';
 import { HEAD, PORTRAIT } from '../render';
 import type { Renderer } from '../render';
-import type { createHud } from '../hud';
+import type { createHud } from '../hud/create';
 import { PREVIEW_HZ } from './constants';
 
 /** What the menu's pictures read: the match's parts, and the own look and colours as they are when asked. */

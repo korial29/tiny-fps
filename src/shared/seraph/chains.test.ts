@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { EAST, NORTH, SOUTH, WEST } from '../../../test/pilot';
 import { fly, hang, leap, plain } from '../../../test/routes';
 import { dashKeys } from '../../client/input';
-import { FALL_SAFE } from '../constants';
+import { FALL_SAFE } from '../constants/health';
 import { EV, MODE } from '../types';
 import { LEVEL, MID } from '../seraph';
 import { CURTAIN, DECK, DEEP, LINKS, STAIR } from './chains';

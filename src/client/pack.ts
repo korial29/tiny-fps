@@ -5,9 +5,10 @@
 // back); the hose is built each frame between the head and the chest, which move apart.
 import { TAU } from '../shared/physics';
 import { GLOW, glow } from './flag';
-import { cross, loft, pow, quad, sheet, shrunk, sub, unit } from './helmet';
+import { cross, loft, pow, quad, sheet, sub, unit } from './helmet/maths';
+import { shrunk } from './helmet/constants';
 import { GLOSS, STRIDE, aim, place } from './mesh';
-import type { Spot } from './helmet';
+import type { Spot } from './helmet/maths';
 import type { Vec3 } from './mesh';
 import { turn } from './rig';
 import type { Quat } from './rig';

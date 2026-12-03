@@ -3,7 +3,8 @@
 // projectile at its end (`shots` goes up), so a throw is drawn from the click on, on the predicted
 // own state and on the others' snapshots alike; between ticks the clock runs on the frame time,
 // held within the tick the wind-up is at.
-import { NADE_COOL, TICK_HZ } from '../../shared/constants';
+import { NADE_COOL } from '../../shared/constants/guns';
+import { TICK_HZ } from '../../shared/constants/core';
 import { HAND, SMOKE_MARK, windOf } from '../../shared/ninja/throw';
 import type { PlayerState } from '../../shared/types';
 

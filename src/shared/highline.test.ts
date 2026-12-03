@@ -4,21 +4,14 @@ import { problems, takes } from '../../test/pickups';
 import { HIGH, LOW, MID, UP, above, fly, go, leap, plain, trip } from '../../test/routes';
 import type { Leg, Route } from '../../test/routes';
 import { palette, MAX_TINTS } from '../client/render';
-import {
-  FLAK_MAX,
-  FLAG_H,
-  FLAG_REACH,
-  MAX_PITCH,
-  PACK_BITS,
-  PLAYER_H,
-  PLAYER_R,
-  RACK_R,
-  SNAP_EVERY,
-} from './constants';
+import { FLAK_MAX } from './flak/constants';
+import { FLAG_H, FLAG_REACH, MAX_PITCH, PLAYER_H, PLAYER_R, SNAP_EVERY } from './constants/core';
+import { PACK_BITS, RACK_R } from './constants/guns';
 import { touches } from './ctf';
 import { HIGHLINE, TEAM_TINT } from './map';
 import { bruise, move, spawn } from './physics';
-import { decodeSnapshot, encodeInput } from './protocol';
+import { decodeSnapshot } from './protocol/decode';
+import { encodeInput } from './protocol/input';
 import { Room } from './room';
 import { EV, FLAG, KEY, MODE, TEAM, TEX } from './types';
 import type { Conn, PlayerState, Snapshot } from './types';

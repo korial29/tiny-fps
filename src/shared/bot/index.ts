@@ -12,7 +12,7 @@ export { personaOf } from './persona';
 export { squad } from './team';
 export type { BotView, Intent, Persona, Seen, Sight, Squad } from './types';
 
-import { JUMP_SPEED } from '../constants';
+import { JUMP_SPEED } from '../constants/core';
 import type { Vec3 } from '../nav';
 import { norm } from '../physics';
 import { EV, KEY, MODE } from '../types';

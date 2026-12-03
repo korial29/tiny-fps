@@ -2,8 +2,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { HIGHLINE } from '../../shared/map';
 import { build } from '../../shared/world';
-import { VEHICLE } from '../../shared/constants';
-import { ROVER } from '../../shared/rover';
+import { VEHICLE } from '../../shared/constants/core';
+import { ROVER } from '../../shared/rover/constants';
 import { MODE, NOBODY } from '../../shared/types';
 import type { Rover } from '../../shared/types';
 import { HUD_CSS } from './css';

@@ -1,15 +1,15 @@
 // The balls that burst this frame (Balls.frame()), seen and heard: a grenade's fireball, a harpoon
 // bolt's impact, a plasma or laser ball's splash. No DOM.
-import { HARPOON, NADE, NADE_R } from '../../shared/constants';
+import { HARPOON, NADE, NADE_R } from '../../shared/constants/guns';
 import { SPIKE, ninjaKind } from '../../shared/ninja/constants';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
 import type { Audio } from '../audio';
-import type { Burst } from '../balls';
+import type { Burst } from './balls';
 import type { Tracer } from '../beams';
 import type { Effects } from '../effects';
 import { surface } from '../melt';
-import { SOUND } from '../sfx';
+import { SOUND } from '../sfx/sounds';
 
 /** Each of `bursts` where it burst, the own player `me` shaken by a grenade near him. */
 export const burstAll = (

@@ -1,4 +1,4 @@
-import { PLAYER_R, STEP_H } from '../constants';
+import { PLAYER_R, STEP_H } from '../constants/core';
 import { key } from '../world';
 import type { World } from '../world';
 import type { Nav, Poly, Vec3 } from './types';

@@ -1,5 +1,5 @@
-import { ORBIT } from '../../shared/constants';
-import { free, gap2, nearby } from '../../shared/rover';
+import { ORBIT } from '../../shared/constants/core';
+import { free, gap2, nearby } from '../../shared/rover/seats';
 import { MODE } from '../../shared/types';
 import type { PlayerState, Rover } from '../../shared/types';
 

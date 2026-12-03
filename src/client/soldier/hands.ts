@@ -1,14 +1,15 @@
 import { ROLE } from '../../shared/kit';
 import { floored } from '../../shared/physics';
 import { LIMB } from '../../shared/types';
-import { SASH } from '../armor';
-import { RAKE, hands } from '../body';
-import { DISC_HOOK, DISC_SPREAD } from '../hunter';
+import { SASH } from '../armor/regions/colours';
+import { RAKE } from '../body/fingers';
+import { hands } from '../body/hands';
+import { DISC_HOOK, DISC_SPREAD } from '../hunter/disc';
 
 import { CHITIN, STRIDE, TWILL, WEAVE } from '../mesh';
 import { JOINT as J } from '../rig';
 import type { solve } from '../rig';
-import { REGION } from '../skin';
+import { REGION } from '../skin/head';
 import { room } from '../verts';
 import type { Out } from '../verts';
 

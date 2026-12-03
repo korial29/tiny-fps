@@ -70,8 +70,8 @@ building.
 | Shore    | `client/landfall/shore.ts`, the water in `render.ts`    | The sand's mesh, the water, the horizon, the sky                                       |
 | Edge     | `client/jungle/`, `client/foliage/`, `client/burnt/`    | The forest with its levels of detail, the headlands, the burnt trees round the nose    |
 | Wreck    | `client/hulk/`                                          | The hull, wings, engines, debris and inside, drawn on the map's boxes (after playtest) |
-| Bots     | `shared/nav.ts`, `shared/routes.ts`                     | Navigation, 24 bot matches (after playtest)                                            |
-| Mood     | `client/sfx.ts`, `demo/`                                | Smoke, fire, surf, a song, the menu card (after playtest)                              |
+| Bots     | `shared/nav.ts`, `shared/routes/`                     | Navigation, 24 bot matches (after playtest)                                            |
+| Mood     | `client/sfx/`, `demo/`                                | Smoke, fire, surf, a song, the menu card (after playtest)                              |
 
 Target: 300,000 vertices at most (Tranquility: 436,467), match-frame JavaScript under 8 ms.
 
@@ -366,13 +366,13 @@ spawns and clear of the crates and the tarpaulins, its nose toward the other cam
 twin across the centre line. The four wheels stand on lattice nodes inside `FLATS`' level margin:
 at x 80 the sand rises toward the node at x 84 and a wheel there sat 8 cm high.
 
-- **The simulation is the moon rover's** (`src/shared/rover.ts`): the same chassis, two seats,
+- **The simulation is the moon rover's** (`src/shared/rover/`): the same chassis, two seats,
   lasers, 10 HP, wreck and respawn, under Landfall's full gravity. No gameplay rule changed.
 - **The look is its own** (`src/client/buggy/`, built in `rover()`'s `look`, `Look` in
   `src/client/rover/draw.ts`): an armoured buggy (see below, 2026-11-28). Landfall's chunk brings
   it (`Decor.car`, `landfall.ts`): nothing in the main bundle.
 - **The client's rover model** moved to `src/client/rover/` (`constants`, `mesh`, `parts`,
-  `body`, `draw`), `src/client/rover.ts` re-exporting it; the moon's rover draws as before
+  `body`, `draw`), `src/client/rover/`; the moon's rover draws as before
   (`MOON_LOOK`, the default).
 - **Dust**: the wheels throw pale sand on the beach (`SAND_TINT` in `dust.ts`), the moon's grey
   elsewhere.

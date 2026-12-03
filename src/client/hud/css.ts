@@ -1,4 +1,4 @@
-import { VISOR } from '../helmet';
+import { VISOR } from '../helmet/constants';
 
 /**
  * The outline of the helmet's visor as the runners wear it (helmet.ts: VISOR and band()), seen from

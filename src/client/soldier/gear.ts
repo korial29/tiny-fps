@@ -1,14 +1,15 @@
 import { LIMB } from '../../shared/types';
-import { PAD } from '../armor';
+import { PAD } from '../armor/regions/colours';
 import { cigar } from '../cigar';
-import { HEAD_SCALE, hair, styleOf, sway } from '../hair';
+import { HEAD_SCALE, styleOf } from '../hair/constants';
+import { hair, sway } from '../hair/assemble';
 import { helm } from '../helm';
-import { helmet } from '../helmet';
-import { mask } from '../mask';
+import { helmet } from '../helmet/assembly';
+import { mask } from '../ninja/mask';
 import { CUP_F, crotch, hose, pack } from '../pack';
-import { pads } from '../pads';
+import { pads } from '../ninja/pads';
 import { JOINT as J } from '../rig';
-import { tressOf } from '../skin';
+import { tressOf } from '../skin/head';
 import { dissolve } from './grasp';
 import type { Dress } from './types';
 

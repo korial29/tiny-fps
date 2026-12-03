@@ -1,5 +1,6 @@
 // The start of a cut that moves the body (gun.ts's step() runs it as a cut starts).
-import { DASH_COOLDOWN, LEAP_SPEED, LUNGE_SPEED } from '../constants';
+import { DASH_COOLDOWN } from '../constants/movement';
+import { LEAP_SPEED, LUNGE_SPEED } from '../constants/blade';
 import { forward } from '../physics';
 import { CUT, EV, MODE } from '../types';
 import type { PlayerState } from '../types';

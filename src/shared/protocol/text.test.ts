@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseText } from '../protocol';
-import type { ServerText } from '../protocol';
+import { parseText } from './text';
+import type { ServerText } from './text';
 
 describe('the end of a match', () => {
   it('is a text message with the score and what each player did', () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MUSIC_RATE, SONGS, anthem, moon, music, sky } from '../sfx';
+import { MUSIC_RATE, SONGS, moon, music, sky } from './music';
+import { anthem } from './anthem';
 import { peak, rms } from '../../../test/sfx';
 
 describe('music', () => {

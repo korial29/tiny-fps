@@ -5,9 +5,10 @@ import { ROLE } from '../shared/kit';
 import { LIMB } from '../shared/types';
 import { build } from '../shared/world';
 import { STRIDE } from './mesh';
-import { animate, soldier } from './soldier';
-import type { Runner } from './soldier';
-import { cut } from './skin';
+import { animate } from './soldier/animate';
+import { soldier } from './soldier/draw';
+import type { Runner } from './soldier/types';
+import { cut } from './skin/pose';
 import { pose } from '../../test/flesh';
 import type { Pieces } from './store';
 

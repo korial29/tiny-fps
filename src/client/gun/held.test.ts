@@ -1,21 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { STILL } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
-import { GUN_RANGE } from '../../shared/constants';
+import { GUN_RANGE } from '../../shared/constants/guns';
 import { build } from '../../shared/world';
-import {
-  HUNTER_MUZZLE,
-  MUZZLE,
-  REAR,
-  TILT,
-  aimed,
-  battery,
-  focus,
-  grip,
-  held,
-  pointed,
-  tip,
-} from '../gun';
+import { HUNTER_MUZZLE, MUZZLE, REAR, TILT } from './sidearm';
+import { aimed, focus, held, pointed, tip } from './held';
+import { battery } from './ammo';
+import { grip } from './reload';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { axis, turn } from '../rig';

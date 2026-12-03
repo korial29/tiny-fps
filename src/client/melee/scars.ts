@@ -2,7 +2,7 @@
 // hit): a glowing gash on the victim's chest along the blade's way, white hot, then yellow and
 // orange, cooling to an ember over SCAR_LIFE seconds. Each is kept in the runner's own frame (his
 // feet, turned with his yaw), so it goes with him; gone when he is down. No DOM, no GL.
-import { BLOW } from '../../shared/constants';
+import { BLOW } from '../../shared/constants/health';
 import { CUT } from '../../shared/types';
 import { heightOf } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';

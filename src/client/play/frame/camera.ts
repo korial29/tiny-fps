@@ -1,4 +1,4 @@
-import { EXEC } from '../../../shared/constants';
+import { EXEC } from '../../../shared/constants/health';
 import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../../killcam';
 import { SCOPE_FOV } from '../constants';

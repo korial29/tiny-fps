@@ -4,12 +4,11 @@ import {
   DASH_EXIT_SPEED,
   DASH_TICKS,
   JUMP_BUFFER_TICKS,
-  MAX_PITCH,
-  SLOW_SPEED,
-  DAZE_SPEED,
-  DAZE_TICKS,
   SPRINT_SPEED,
-} from '../constants';
+} from '../constants/movement';
+import { MAX_PITCH } from '../constants/core';
+import { SLOW_SPEED } from '../constants/guns';
+import { DAZE_SPEED, DAZE_TICKS } from '../constants/blade';
 import { KEY, MODE } from '../types';
 import type { Input, PlayerState } from '../types';
 import { KITS } from '../kit';

@@ -1,5 +1,5 @@
 import { swingOf } from '../../shared/blade';
-import { BLOW, PUNCHES, TAILS } from '../../shared/constants';
+import { BLOW, PUNCHES, TAILS } from '../../shared/constants/health';
 import type { PlayerState } from '../../shared/types';
 import { axis, mul } from '../rig';
 import type { Quat } from '../rig';

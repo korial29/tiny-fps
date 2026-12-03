@@ -1,3 +1,7 @@
+// The gun: a curved alien sidearm lofted from rings (violet metal, cyan glow), and the maths of the
+// hand that holds it. Model space has the middle of the grip at the origin, x right, y up, the
+// muzzle toward -z (like mesh.ts); place() carries it to the world. No DOM.
+
 // The alien sidearm: its model, its marks and the circuit traced on its bulb.
 import { TAU } from '../../shared/physics';
 import { SHINE, STRIDE, sub, unit } from '../mesh';

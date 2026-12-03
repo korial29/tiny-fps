@@ -1,4 +1,4 @@
-import { ORBIT, TICK_HZ } from '../constants';
+import { ORBIT, TICK_HZ } from '../constants/core';
 import type { Rover } from '../types';
 
 /** The ship's sizes and its handling. Lengths in metres, rates per second. */

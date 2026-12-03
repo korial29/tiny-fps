@@ -1,21 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { swingOf } from '../../shared/blade';
-import { CUTS, HEAVY } from '../../shared/constants';
+import { CUTS, HEAVY } from '../../shared/constants/blade';
 import { CUT } from '../../shared/types';
-import {
-  AMPLE,
-  AMPLE_TRUNK,
-  DEFLECT,
-  GUARD,
-  PARRY_IN,
-  PARRY_OUT,
-  deflect,
-  parrying,
-  bent,
-  cutting,
-  poised,
-  progress,
-} from '../katana';
+import { AMPLE, AMPLE_TRUNK, bent, cutting, poised, progress } from './progress';
+import { DEFLECT, GUARD, PARRY_IN, PARRY_OUT, deflect, parrying } from './poses';
 import { strikeOf } from './testing';
 
 describe('progress', () => {

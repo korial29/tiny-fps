@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { EAST, WEST, toward } from '../../../test/pilot';
 import { land, box, flying, hill, ramp, rest, rise, rover, run, speeds } from '../../../test/slope';
 import { BODY, BODY_H, RB, REST, WR, f32, flat, input, yard } from '../../../test/rover';
-import { STEP_H } from '../constants';
-import { onWire } from '../protocol';
+import { STEP_H } from '../constants/core';
+import { onWire } from '../protocol/input';
 import { ground } from '../relief';
-import { ROVER, drive, footprint, park, wheels } from '../rover';
+import { ROVER } from './constants';
+import { drive } from './drive';
+import { footprint, wheels } from './geometry';
+import { park } from './park';
 import { KEY, NOBODY } from '../types';
 import type { Input, Rover } from '../types';
 

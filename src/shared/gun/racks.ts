@@ -1,7 +1,8 @@
 // The racks and what a class carries, the first part of a step's weapons (gun.ts act()): the
 // racks fill the weapons on arrival, and nothing is ever carried past the class's kit. Moved out
 // of gun.ts as it was (a pure move). No DOM, no Node API.
-import { AMMO_MAX, FLAK_LOAD, GUN_MAG, HUNTER_CELL_TICKS, NADE_MAX, RACK_R } from '../constants';
+import { AMMO_MAX, GUN_MAG, HUNTER_CELL_TICKS, NADE_MAX, RACK_R } from '../constants/guns';
+import { FLAK_LOAD } from '../flak/constants';
 import type { Kit } from '../kit';
 import { SHURIKEN_HAND, SHURIKEN_MAX, SMOKES, ninjaKind } from '../ninja/constants';
 import type { PlayerState } from '../types';

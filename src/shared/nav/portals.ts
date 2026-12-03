@@ -1,7 +1,9 @@
-import { CLIMB_INSET, FALL_SAFE, PLAYER_H, STEP_H } from '../constants';
+import { CLIMB_INSET } from '../constants/movement';
+import { FALL_SAFE } from '../constants/health';
+import { PLAYER_H, STEP_H } from '../constants/core';
 import { floorAt, gravity } from '../physics';
 import { clear } from '../physics/collision';
-import { climbOf, leap } from '../routes';
+import { climbOf, leap } from '../routes/legs';
 import { key } from '../world';
 import type { World } from '../world';
 import { PASS } from './types';

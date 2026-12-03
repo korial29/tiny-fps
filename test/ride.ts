@@ -3,10 +3,11 @@
 // holds once it has applied the same inputs: the same player and the same rover, to the bit.
 import { createPredictor } from '../src/client/predict';
 import type { Predictor } from '../src/client/predict';
-import { TICK_HZ } from '../src/shared/constants';
-import { decodeSnapshot, encodeInput } from '../src/shared/protocol';
+import { TICK_HZ } from '../src/shared/constants/core';
+import { decodeSnapshot } from '../src/shared/protocol/decode';
+import { encodeInput } from '../src/shared/protocol/input';
 import { Room } from '../src/shared/room';
-import { wheels } from '../src/shared/rover';
+import { wheels } from '../src/shared/rover/geometry';
 import { KEY, MODE } from '../src/shared/types';
 import type { Conn, Input, PlayerState, Rover } from '../src/shared/types';
 import { build } from '../src/shared/world';

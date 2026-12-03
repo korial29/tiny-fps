@@ -5,7 +5,7 @@
 import type { Door, World } from '../shared/world';
 import type { Vec3 } from './mesh';
 import { box, face, lit } from './brick';
-import { SOUND } from './sfx';
+import { SOUND } from './sfx/sounds';
 import type { Out } from './verts';
 
 const FRAME = [0.16, 0.17, 0.2];

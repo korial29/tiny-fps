@@ -6,8 +6,8 @@
 // thin stalk with a sight on the right one, up past the dome. A pure function of the head joint's
 // place, built once per level of detail in the head's own frame (metres, -z the front).
 import { TAU } from '../shared/physics';
-import { face, pow, sheet } from './helmet';
-import type { Spot } from './helmet';
+import { face, pow, sheet } from './helmet/maths';
+import type { Spot } from './helmet/maths';
 import { GLOSS, SHINE, place } from './mesh';
 import type { Vec3 } from './mesh';
 import { turn } from './rig';

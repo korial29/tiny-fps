@@ -1,5 +1,6 @@
-import { HIGH, LOW, MID, leap } from '../routes';
-import type { Leg } from '../routes';
+import { HIGH, LOW, MID } from '../routes/highline';
+import { leap } from '../routes/legs';
+import type { Leg } from '../routes/legs';
 import type { Vec3 } from './types';
 
 /** The routes, fastest first: the Spine, Midtown, the Lowline. */

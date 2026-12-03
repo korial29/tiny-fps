@@ -1,8 +1,9 @@
 import { STRIDE, WEAVE, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
-import { body } from '../skin';
-import { hands, HUNTER_HAND } from '../body';
+import { body } from '../skin/pose';
+import { hands } from '../body/hands';
+import { HUNTER_HAND } from '../body/fingers';
 import { KIND } from '../features';
 import { JOINT as J, JOINTS, rest, solve } from '../rig';
 import { Verts } from '../verts';

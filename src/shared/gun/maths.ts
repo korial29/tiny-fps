@@ -1,5 +1,5 @@
 // The small sums of the triggers (gun.ts re-exports them): a rack's reach, a fall's byte, a charge's strength.
-import { CHARGE_MAX, CHARGE_TAP, CHARGE_TICKS, PICK_H } from '../constants';
+import { CHARGE_MAX, CHARGE_TAP, CHARGE_TICKS, PICK_H } from '../constants/guns';
 import type { PlayerState } from '../types';
 
 type Vec3 = [number, number, number];

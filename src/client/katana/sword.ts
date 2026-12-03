@@ -1,5 +1,5 @@
 import { glow as lit, tri } from '../flag';
-import { button, grip } from '../gun';
+import { button, grip } from '../gun/reload';
 import { dim, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn } from '../rig';

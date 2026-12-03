@@ -2,12 +2,12 @@
 // flags, of the tackles and of the katana's shocks. The wire carries states, not events: a take, a
 // drop, a return, a capture, a new match, a tackle and a shock are the differences between the flags,
 // the score and the stumble timers of one snapshot and the next. No DOM.
-import { TEAM_NAME } from '../shared/constants';
+import { TEAM_NAME } from '../shared/constants/core';
 import { PHASE } from '../shared/station';
 import { FLAG } from '../shared/types';
 import type { Snapshot } from '../shared/types';
 import type { Vec3 } from './mesh';
-import { SOUND } from './sfx';
+import { SOUND } from './sfx/sounds';
 
 /** One thing that happened. `flag` is the team the flag belongs to. */
 export type Beat =

@@ -1,25 +1,14 @@
-import {
-  HEAVY,
-  LOCK_TICKS,
-  RAIL_TICKS,
-  SHOCK_KNOCK,
-  SHOCK_TICKS,
-  DAZE_TICKS,
-  STUMBLE_KNOCK,
-  STUMBLE_TICKS,
-  PUNCHES,
-  TAILS,
-  PUNCH_HITS,
-  PUNCH_MEMORY,
-  PUNCH_STUN,
-} from '../constants';
+import { HEAVY, LOCK_TICKS, SHOCK_KNOCK, SHOCK_TICKS, DAZE_TICKS } from '../constants/blade';
+import { RAIL_TICKS } from '../constants/guns';
+import { STUMBLE_KNOCK, STUMBLE_TICKS } from '../constants/movement';
+import { PUNCHES, TAILS, PUNCH_HITS, PUNCH_MEMORY, PUNCH_STUN } from '../constants/health';
 import { crossing, knock, limbOf, sting, strike, swingOf } from '../blade';
 import { felled } from '../gun';
 import { forward, stumble } from '../physics';
 import { wave } from '../plasma';
-import { FRAG } from '../protocol';
+import { FRAG } from '../protocol/text';
 import { beam } from '../rail';
-import { slashed, struck } from '../rover';
+import { slashed, struck } from '../rover/hits';
 import { CUT, FALL } from '../types';
 import { SEATS, FREE, pick } from './shared';
 import type { Player } from './shared';

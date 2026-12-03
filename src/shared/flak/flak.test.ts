@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { AMMO_MAX, RAIL_MAX, RIFLE_MAX } from '../constants/guns';
 import {
-  AMMO_MAX,
   FLAK_BOUNCES,
   FLAK_CONE,
   FLAK_COOL,
@@ -14,21 +14,19 @@ import {
   FLAK_SHARD,
   FLAK_SHARDS,
   FLAK_SPEED,
-  HP_MAX,
   PELLET_CONE,
   PELLET_RANGE,
-  RAIL_MAX,
-  RIFLE_MAX,
-  SNAP_EVERY,
-  TICK_HZ,
-} from '../constants';
+} from './constants';
+import { HP_MAX } from '../constants/health';
+import { SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { STRIKE, step } from '../gun';
 import { KITS, ROLE } from '../kit';
 import { ROOFTOPS } from '../map';
 import { STILL, spawn } from '../physics';
 import { launch, speedOf } from '../plasma';
 import type { Flying } from '../plasma';
-import { FRAG, encodeInput, onWire } from '../protocol';
+import { FRAG } from '../protocol/text';
+import { encodeInput, onWire } from '../protocol/input';
 import { Room } from '../room';
 import { KEY, TEX } from '../types';
 import type { Conn, PlayerState } from '../types';

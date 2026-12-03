@@ -1,4 +1,4 @@
-import { PLAYER_R } from '../constants';
+import { PLAYER_R } from '../constants/core';
 
 /** Metres a second a bot is taken to run, for the costs. */
 export const PACE = 7;

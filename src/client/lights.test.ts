@@ -7,7 +7,7 @@ import { BEAM_DIP, BEAM_RANGE, LIGHT, MAX_LIGHTS, beams, gather } from './lights
 import type { Scene } from './lights';
 import { basis } from './mesh';
 import type { Vec3 } from './mesh';
-import { headlights } from './rover';
+import { headlights } from './rover/draw';
 
 const player = (id: number, x: number, yaw = 0): PlayerState => ({
   id,

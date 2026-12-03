@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDLE } from '../../test/teams';
-import { INTERP_DELAY, TEAM_COLOR } from '../shared/constants';
+import { INTERP_DELAY, TEAM_COLOR } from '../shared/constants/core';
 import { MOON } from '../shared/moon';
 import { spawn, STILL } from '../shared/physics';
-import { decodeInput, encodeSnapshot } from '../shared/protocol';
-import { park } from '../shared/rover';
+import { decodeInput } from '../shared/protocol/input';
+import { encodeSnapshot } from '../shared/protocol/encode';
+import { park } from '../shared/rover/park';
 import { KEY, MODE } from '../shared/types';
 import type { SnapPlayer, SocketLike } from '../shared/types';
 import { build } from '../shared/world';

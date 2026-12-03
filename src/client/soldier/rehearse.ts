@@ -3,7 +3,7 @@ import { STILL } from '../../shared/physics';
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { rest, solve } from '../rig';
-import { palette } from '../skin';
+import { palette } from '../skin/head';
 import { Verts } from '../verts';
 import { animate } from './animate';
 import { soldier } from './draw';

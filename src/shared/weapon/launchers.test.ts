@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { GUN, match } from '../../../test/weapon';
+import { HP_MAX } from '../constants/health';
 import {
-  HP_MAX,
   PLASMA_R,
-  PLAYER_R,
   RIFLE_CLIP,
   RIFLE_COOL,
   RIFLE_DRIFT,
@@ -11,15 +10,14 @@ import {
   RIFLE_MAX,
   RIFLE_RANGE,
   RIFLE_RELOAD,
-  SNAP_EVERY,
-  TICK_HZ,
   NADE,
   NADE_COOL,
   NADE_MAX,
   NADE_SPEED,
   NADE_HP,
   NADE_R,
-} from '../constants';
+} from '../constants/guns';
+import { PLAYER_R, SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { drift, lob, toss } from '../plasma';
 import { KEY } from '../types';
 

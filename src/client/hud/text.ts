@@ -1,4 +1,6 @@
-import { PARRY, PARRY_WIDE, RULES, TICK_HZ, XENO_HP } from '../../shared/constants';
+import { PARRY, PARRY_WIDE } from '../../shared/constants/blade';
+import { RULES, TICK_HZ } from '../../shared/constants/core';
+import { XENO_HP } from '../../shared/constants/health';
 import {
   ARROW_HP,
   KUNAI_HP,

@@ -1,5 +1,5 @@
 // Test helper: the player and rover of a snapshot frame, and its bytes as numbers.
-import { VEHICLE } from '../src/shared/constants';
+import { VEHICLE } from '../src/shared/constants/core';
 import { STILL } from '../src/shared/physics';
 import { MODE, NOBODY } from '../src/shared/types';
 import type { Rover, SnapPlayer } from '../src/shared/types';

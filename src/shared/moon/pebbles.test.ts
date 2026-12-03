@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EAST, Sim } from '../../../test/pilot';
 import { PEBBLES, strewn } from '../../client/moonscape';
-import { RUN_SPEED, STEP_H, TICK_HZ } from '../constants';
+import { RUN_SPEED, STEP_H, TICK_HZ } from '../constants/core';
 import { FLATS, LAYOUT, PYLONS, MOON, STRIPS, ZED } from '../moon';
 import { ground } from '../relief';
 import { KEY, TEX } from '../types';

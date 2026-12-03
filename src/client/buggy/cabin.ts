@@ -4,7 +4,8 @@
 // rear dampers' towers, the bare engine behind the crew, and a gun on a post on the roll hoop. In
 // the body's frame (rover/mesh.ts P()): the team's colour in `t`, the rest in `o`.
 import type { Vec3 } from '../mesh';
-import { A, LINK, P, TOWER, TUBE, loft, panel, rod, section } from '../rover';
+import { A, TOWER } from '../rover/constants';
+import { LINK, P, TUBE, loft, panel, rod, section } from '../rover/mesh';
 import { BELT, BELT_W, DARK, ENGINE, IRON, PAINT, SCREEN_A, STEEL } from './constants';
 
 /** The cage's bare steel tubes, as light as the moon rover's. */

@@ -1,9 +1,9 @@
 import { throwHand } from '../ninja/wind';
-import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants';
+import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns';
 import { powerOf } from '../../shared/gun';
-import { wristComputer } from '../computer';
+import { wristComputer } from '../hunter/computer';
 import { pouch } from '../pouch';
-import { blades, drape } from '../sash';
+import { blades, drape } from '../ninja/sash';
 import {
   GUN_ON,
   axes as gunAxes,
@@ -14,23 +14,16 @@ import {
   tune,
   charge,
   ease,
-  kindOf,
-  held,
   power,
   span,
   swapOf,
-  cellsOf,
-} from '../gun';
-import {
-  cutting,
-  ends,
-  held as sword,
-  PARRY_IN,
-  BLADE_EXTEND,
-  wristBlades,
-  wristHousing,
-  wristEnds,
-} from '../katana';
+} from '../gun/reload';
+import { kindOf } from '../gun/kinds';
+import { held, cellsOf } from '../gun/held';
+import { cutting } from '../katana/progress';
+import { ends, held as sword } from '../katana/sword';
+import { PARRY_IN } from '../katana/poses';
+import { BLADE_EXTEND, wristBlades, wristHousing, wristEnds } from '../katana/wrist';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { heldNinja } from '../ninja/held';
@@ -38,23 +31,18 @@ import { throwOf } from '../ninja/throw';
 import { OPEN_SPREAD, OWN, gripOf, openOf } from '../ninja/grip';
 import { DRAW } from '../ninja/view';
 import { JOINT as J, axis, mul, turn as spin } from '../rig';
-import { armor } from '../armor';
-import {
-  DISC_HOLD,
-  DISC_HOOK,
-  DISC_SPREAD,
-  DISC_DRAW,
-  discOpen,
-  drawDisc,
-  drawHarpoon,
-  harpoonFeed,
-  HARPOON_GONE,
-  HARPOON_OUT,
-  folded,
-} from '../hunter';
-import { REGION, beast, body, palette, skin } from '../skin';
-import { CHITIN_X, FOOT_TIP, HOOKED, PART, lashOf, partsOf, tail } from '../xeno';
-import { CLOTH } from '../mask';
+import { armor } from '../armor/wear';
+import { DISC_HOLD, DISC_HOOK, DISC_SPREAD, DISC_DRAW, discOpen, drawDisc } from '../hunter/disc';
+import { drawHarpoon, harpoonFeed } from '../hunter/harpoon/draw';
+import { HARPOON_GONE, HARPOON_OUT } from '../hunter/harpoon/constants';
+import { folded } from '../hunter/animation';
+import { REGION, palette } from '../skin/head';
+import { beast, body, skin } from '../skin/pose';
+import { CHITIN_X } from '../xeno/common';
+import { FOOT_TIP } from '../xeno/limbs';
+import { HOOKED, lashOf, tail } from '../xeno/tail';
+import { PART, partsOf } from '../xeno/parts';
+import { CLOTH } from '../ninja/mask';
 import { expand, mesh } from '../store';
 import { FEET, clamp, made } from './constants';
 import { HUNTER_HAND, RAKE } from './fingers';

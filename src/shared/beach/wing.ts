@@ -27,7 +27,7 @@ export const wing = (): Brush[] =>
     const z = (v: number, out = push) => MID + HULL.r + SHIP[1].fair[1][2] + WING.span * v + out;
     const coarse = Math.ceil((z(v1) - z(v0)) / 1.4);
     // A row rises RISE at most over the next: a runner climbs it as a slope, and the drawn wing's
-    // top (client/hulk.ts) lies within half of that of every row's.
+    // top (client/hulk/) lies within half of that of every row's.
     const rows = Math.max(coarse, Math.ceil((y0 - y1) / RISE - 1e-9) + 1);
     const last = WING.pieces[n - 1];
     return [

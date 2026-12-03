@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ROOFTOPS } from '../../shared/map';
 import { forward } from '../../shared/physics';
-import { ROVER } from '../../shared/rover';
+import { ROVER } from '../../shared/rover/constants';
 import type { Light } from '../lights';
 import {
   SHADOW,

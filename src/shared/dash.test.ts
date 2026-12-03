@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NORTH, WEST, at, falling } from '../../test/yard';
-import {
-  DASH_COOLDOWN,
-  DASH_EXIT_SPEED,
-  DASH_SPEED,
-  DASH_TICKS,
-  RUN_SPEED,
-  TICK_HZ,
-} from './constants';
+import { DASH_COOLDOWN, DASH_EXIT_SPEED, DASH_SPEED, DASH_TICKS } from './constants/movement';
+import { RUN_SPEED, TICK_HZ } from './constants/core';
 import { speedOf } from './physics';
 import { EV, KEY } from './types';
 

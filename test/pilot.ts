@@ -3,7 +3,7 @@
 import { KITS } from '../src/shared/kit';
 import type { Kit } from '../src/shared/kit';
 import { move, spawn } from '../src/shared/physics';
-import { onWire } from '../src/shared/protocol';
+import { onWire } from '../src/shared/protocol/input';
 import { EV, KEY } from '../src/shared/types';
 import type { Input, PlayerState } from '../src/shared/types';
 import type { World } from '../src/shared/world';

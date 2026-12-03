@@ -1,4 +1,5 @@
-import { CUTS, EXEC } from '../../../shared/constants';
+import { CUTS } from '../../../shared/constants/blade';
+import { EXEC } from '../../../shared/constants/health';
 import { CUT } from '../../../shared/types';
 
 export const FEAST = {

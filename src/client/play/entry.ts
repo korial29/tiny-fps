@@ -1,8 +1,8 @@
 import { mapKey, mapOf } from '../../shared/maps';
 import { modeOf } from '../../shared/survival';
 import { looked, setNeutral } from '../survival/look';
-import { parseText } from '../../shared/protocol';
-import type { ClientText, ServerText } from '../../shared/protocol';
+import { parseText } from '../../shared/protocol/text';
+import type { ClientText, ServerText } from '../../shared/protocol/text';
 import type { Choice, PlayerInfo, SocketLike } from '../../shared/types';
 import { buildOf } from '../../shared/kit';
 import { BARE, decor, warmSteps } from '../render';

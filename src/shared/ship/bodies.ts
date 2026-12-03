@@ -1,4 +1,4 @@
-import { VEHICLE } from '../constants';
+import { VEHICLE } from '../constants/core';
 import { norm } from '../physics';
 import type { Body } from '../physics';
 import { NOBODY } from '../types';

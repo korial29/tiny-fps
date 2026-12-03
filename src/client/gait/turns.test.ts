@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { DOWN_TICKS } from '../../shared/constants';
+import { DOWN_TICKS } from '../../shared/constants/guns';
 import { felled } from '../../shared/gun';
 import { FALL } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { createGait } from '../gait';
-import type { Floor } from '../gait';
+import { createGait } from './create';
+import type { Floor } from './types';
 import { JOINT as J, turn } from '../rig';
 import { DT, state, sim, sub, mean, sole, contacts, yawOf, roll } from '../../../test/gait';
 import type { Frame } from '../../../test/gait';

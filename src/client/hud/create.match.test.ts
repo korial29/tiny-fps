@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDLE } from '../../../test/teams';
-import { FRAG } from '../../shared/protocol';
+import { FRAG } from '../../shared/protocol/text';
 import { FLAG } from '../../shared/types';
 import type { FlagState } from '../../shared/types';
-import { HP_MAX } from '../../shared/constants';
+import { HP_MAX } from '../../shared/constants/health';
 import { BANNER_MS, COMM, COMM_TAIL, FEED_MAX, FEED_MS, FRAG_MS, clock } from './format';
 import { createHud } from './create';
 import type { Hud, Summary } from './types';

@@ -1,13 +1,15 @@
-import { gap2 } from '../../shared/rover';
+import { gap2 } from '../../shared/rover/seats';
 
-import { SHIP, altitude, limits } from '../../shared/ship';
+import { SHIP } from '../../shared/ship/constants';
+import { altitude, limits } from '../../shared/ship/pilot';
 import { glory } from '../../shared/tackle';
 import type { PlayerState, Rover } from '../../shared/types';
-import { VEHICLE } from '../../shared/constants';
+import { VEHICLE } from '../../shared/constants/core';
 import { hidden } from '../../shared/world';
 import type { build } from '../../shared/world';
-import { GLORY_ACT, OUT_HINT, boarding, kmh } from '../hud';
-import type { createHud } from '../hud';
+import { GLORY_ACT, OUT_HINT } from '../hud/text';
+import { boarding, kmh } from '../hud/format';
+import type { createHud } from '../hud/create';
 import type { Controls } from '../input';
 import type { Renderer } from '../render';
 import { NEAR_HULL } from './constants';

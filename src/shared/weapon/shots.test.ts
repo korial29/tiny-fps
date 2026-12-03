@@ -5,12 +5,11 @@ import {
   CHARGE_MAX,
   CHARGE_TICKS,
   GUN_RANGE,
-  HP_MAX,
   PLASMA_MAX,
   PLASMA_R,
-  PLAYER_R,
-  SNAP_EVERY,
-} from '../constants';
+} from '../constants/guns';
+import { HP_MAX } from '../constants/health';
+import { PLAYER_R, SNAP_EVERY } from '../constants/core';
 import { PLASMA_LAG, PLASMA_STEP, launch } from '../plasma';
 import { KEY, MODE } from '../types';
 import type { Snapshot } from '../types';

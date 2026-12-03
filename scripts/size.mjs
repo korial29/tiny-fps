@@ -139,7 +139,8 @@ const BUDGETS = [
   // 355,584 B: the palms' own light fragment program, approved by the user 2026-12-03.
   // 355,840 B: the ring of three frame buffers, approved by the user 2026-12-03.
   // 360,448 B: the ninja's wind-up throws and own-view grip (PR #574).
-  { file: 'dist/index.js', max: 363_520 }, // raised for the split of src/client into folders, approved by the user 2026-12-03
+  // 363,520 B: the split of src/client into folders, approved by the user 2026-12-03.
+  { file: 'dist/index.js', max: 365_568 }, // the long functions cut into stages (#606-#609) and the re-export files removed, approved by the user 2026-12-03
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).

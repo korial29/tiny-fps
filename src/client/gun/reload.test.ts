@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { GUN_RELOAD, RAIL_RELOAD } from '../../shared/constants';
+import { GUN_RELOAD, RAIL_RELOAD } from '../../shared/constants/guns';
+import { battery } from './ammo';
 import {
-  battery,
   button,
-  held,
   loadFrame,
   power,
   PRESS,
@@ -18,7 +17,8 @@ import {
   BROUGHT,
   CUES,
   TAP,
-} from '../gun';
+} from './reload';
+import { held } from './held';
 import { SHINE, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { IDENT, verts } from './testing';

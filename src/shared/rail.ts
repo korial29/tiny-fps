@@ -1,7 +1,8 @@
 // The rail gun's beam (the user, 2026-11-07): instant, from the eye along the look to the first
 // wall, or the first enemy body on the way. The host resolves it against the enemies as the
 // shooter saw them; every client draws it to the wall. No DOM, no Node API.
-import { PLAYER_R, RAIL_RANGE } from './constants';
+import { PLAYER_R } from './constants/core';
+import { RAIL_RANGE } from './constants/guns';
 import { eyeHeight, heightOf } from './physics';
 import { cylinder } from './plasma';
 import type { PlayerState } from './types';

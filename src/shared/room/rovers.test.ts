@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { HP_MAX, TICK_HZ, BOLT, BOLT_HP, BOLT_SPEED } from '../constants';
+import { HP_MAX } from '../constants/health';
+import { TICK_HZ } from '../constants/core';
+import { BOLT, BOLT_HP, BOLT_SPEED } from '../constants/guns';
 import { respawn, stumble } from '../physics';
-import { encodeInput } from '../protocol';
+import { encodeInput } from '../protocol/input';
 import { Room } from '../room';
-import { ROVER, seat, solid } from '../rover';
+import { ROVER } from '../rover/constants';
+import { seat } from '../rover/seats';
+import { solid } from '../rover/geometry';
 import { KEY, MODE, NOBODY } from '../types';
 import type { PlayerState, Rover } from '../types';
 import { build } from '../world';

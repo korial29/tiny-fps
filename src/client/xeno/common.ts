@@ -1,6 +1,6 @@
 import { TAU } from '../../shared/physics';
-import { cross } from '../helmet';
-import type { Spot } from '../helmet';
+import { cross } from '../helmet/maths';
+import type { Spot } from '../helmet/maths';
 import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn } from '../rig';

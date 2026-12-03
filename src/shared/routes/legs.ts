@@ -1,3 +1,9 @@
+// The routes of the maps as lists of legs, flown with the real physics by the tests
+// (test/routes.ts) and by the bots (bot/movement.ts). A route is written once for red's half,
+// outbound (a spawn to the centre line) and inbound (the centre line to the flag); the blue half's
+// are their mirror images across the map's centre line, so a whole way across is `out` then the
+// mirror of `in`.
+
 // The legs a route is made of, and how one is steered in the air: the tests' pilot (test/routes.ts)
 // and the bots' (bot/movement.ts) ask the same functions for the keys of each step.
 import { KEY, MODE } from '../types';

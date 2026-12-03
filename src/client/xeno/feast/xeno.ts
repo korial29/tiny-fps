@@ -4,8 +4,10 @@
 // shoulders, leaning over his head, rears its head back and bites; he bends back under it, his
 // hands up against its chest. After the kill it lets go of him as he falls. Poses only: the host
 // still holds the two a metre apart and nothing of it is on the wire. Pure, no DOM.
-import { GLORY_TICKS, TICK_HZ } from '../../../shared/constants';
-import { BITE, reach } from '../../body';
+import { GLORY_TICKS } from '../../../shared/constants/health';
+import { TICK_HZ } from '../../../shared/constants/core';
+import { BITE } from '../../body/motion';
+import { reach } from '../../body/reach';
 import { basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, axis, mul, slerp, solve } from '../../rig';

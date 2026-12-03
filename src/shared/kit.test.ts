@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { IDLE, duo } from '../../test/teams';
-import { CUTS, RUN_SPEED, WALLRUN_TICKS } from './constants';
+import { CUTS } from './constants/blade';
+import { RUN_SPEED } from './constants/core';
+import { WALLRUN_TICKS } from './constants/movement';
 import { STRIKE, step } from './gun';
 import { KITS, ROLE, buildOf, kitOf, roleOf, rolesOf } from './kit';
 import type { Kit } from './kit';
 import { MAPS } from './maps';
 import { STILL, move, spawn } from './physics';
-import { decodeSnapshot, encodeSnapshot } from './protocol';
+import { decodeSnapshot } from './protocol/decode';
+import { encodeSnapshot } from './protocol/encode';
 import { chosen } from './room';
 import { EV, KEY, MODE, TEX } from './types';
 import type { PlayerState } from './types';

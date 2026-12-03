@@ -3,14 +3,14 @@
 // slumped, which falls apart over its last second; the fresh vehicle shimmering in on its spawn.
 // Everything is read off the vehicles' health and wreck time as the snapshots give them: nothing
 // else comes over the wire. No DOM, no GL.
-import { TICK_HZ, VEHICLE } from '../../shared/constants';
+import { TICK_HZ, VEHICLE } from '../../shared/constants/core';
 import { gravity } from '../../shared/physics';
 import type { Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
 import { db } from '../audio';
 import { STRIDE, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { SOUND } from '../sfx';
+import { SOUND } from '../sfx/sounds';
 import { room } from '../verts';
 import type { Out } from '../verts';
 

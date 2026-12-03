@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { seat } from '../../shared/rover';
-import { COCKPIT, PODS, SHIP, SHIP_GUNS, point } from '../../shared/ship';
+import { seat } from '../../shared/rover/seats';
+import { COCKPIT, PODS, SHIP, SHIP_GUNS } from '../../shared/ship/constants';
+import { point } from '../../shared/ship/axes';
 import { NOBODY } from '../../shared/types';
 import type { PlayerState, Rover } from '../../shared/types';
-import { BUDGET, ENGINE, FEET, HULL, LIGHTS, NOZZLES, WING, burn, craft, legs } from '../craft';
+import { BUDGET, ENGINE, FEET, HULL, LIGHTS, NOZZLES, WING } from './constants';
+import { burn, craft, legs } from './assembly';
 import { SHINE, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 

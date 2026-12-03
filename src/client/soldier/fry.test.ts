@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { DOWN_TICKS } from '../../shared/constants';
+import { DOWN_TICKS } from '../../shared/constants/guns';
 import { ROLE } from '../../shared/kit';
 import { MAPS } from '../../shared/maps';
 import { spawn } from '../../shared/physics';
 import { build } from '../../shared/world';
 import { DEPTH_UNIFORMS, UNIFORMS, VERT } from '../render/shader';
 import type { Pieces } from '../store';
-import { animate, fried, soldier } from '../soldier';
+import { animate } from './animate';
+import { fried } from './grasp';
+import { soldier } from './draw';
 import type { Runner } from './types';
 
 const world = build(MAPS.highline);

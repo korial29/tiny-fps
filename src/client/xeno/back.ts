@@ -1,10 +1,10 @@
 import { TAU } from '../../shared/physics';
-import { cross } from '../helmet';
-import type { Spot } from '../helmet';
+import { cross } from '../helmet/maths';
+import type { Spot } from '../helmet/maths';
 import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, rest, solve, turn } from '../rig';
-import { REGION } from '../skin';
+import { REGION } from '../skin/head';
 import { SIDES, far, mix3, on, ring, smooth } from './common';
 import type { Bone, Solved } from './common';
 import { COIL, HOOK, HOOKED, LAID, TAIL } from './tail';

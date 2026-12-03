@@ -100,10 +100,12 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   `solid()`, `park.ts` `park()` and `homeOf()`, `hits.ts` `struck()`, `reach()`
   and `slashed()`, `drive.ts` `drive()`, `seats.ts` boarding, riding and leaving,
   `guns.ts` aim, bolts and missile; `src/shared/rover.ts` re-exports them
-- `src/shared/ship.ts`: The moon's combat ship: `pilot()` (arcade flight, the
-  ceiling and the crater's edge), `shipHull()`, `wings()` and `shipBodies()`
-  (the wings collide, `WING`), `struck()` (hull and wings), the crash's jolt; a
-  `Rover` with `ship` set, drawn by `src/client/craft/` (`MOON.md`)
+- `src/shared/ship/`: The moon's combat ship: `constants.ts` shared constants and
+  helpers, `axes.ts` axes, frames and `point()`, `bodies.ts` `shipHull()`,
+  `wings()` and `shipBodies()` (the wings collide, `WING`), `pilot.ts` `pilot()`
+  (arcade flight, the ceiling and the crater's edge, the crash's jolt), `hits.ts`
+  `struck()` (hull and wings) and `reach()`; `src/shared/ship.ts` re-exports them;
+  a `Rover` with `ship` set, drawn by `src/client/craft/` (`MOON.md`)
 - `src/shared/station.ts`: The moon's orbital station (`MOON.md`): `station()`
   (the hangar, the command room and its console, the satellite's cylinder as
   ghost brushes, `HULL`), `StationDef`, the mission's rules (`Station`: READY,

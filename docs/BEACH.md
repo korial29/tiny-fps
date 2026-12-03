@@ -66,7 +66,7 @@ building.
 | Piece    | Files                                                   | What                                                                                   |
 | -------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Contract | `shared/beach/` constants, `world.ts`, `maps.ts`, stubs | The frame, the wreck's footprint, a flat playable map                                  |
-| Map      | `shared/beach/`, `shared/beach.test.ts`                 | Relief, the wreck and the debris as grey boxes, packs, spawns, the tests               |
+| Map      | `shared/beach/`, `shared/beach/*.test.ts`               | Relief, the wreck and the debris as grey boxes, packs, spawns, the tests               |
 | Shore    | `client/shore.ts`, the water in `render.ts`             | The sand's mesh, the water, the horizon, the sky                                       |
 | Edge     | `client/jungle/`, `client/foliage/`, `client/burnt/`    | The forest with its levels of detail, the headlands, the burnt trees round the nose    |
 | Wreck    | `client/hulk/`                                          | The hull, wings, engines, debris and inside, drawn on the map's boxes (after playtest) |
@@ -236,7 +236,7 @@ The beach is 25 % longer, the camps further apart, and the headlands read as the
   1 ms cheaper than master's.
 - Vertices, the drawn level without smoke: 257,634 → 262,734 (sand 35,232 → 40,440, sea 13,908 →
   16,008, rocks 51,756 → 45,006, palms 29,736 → 39,648, forest, undergrowth and canopy 55,872 →
-  51,624). Ways across, red's spawn to blue's flag side (beach.test.ts): east gap 23.4 → 27.8 s,
+  51,624). Ways across, red's spawn to blue's flag side (beach/ways.test.ts): east gap 23.4 → 27.8 s,
   west gap 19.0 → 23.4 s, hold 19.7 → 24.1 s, high road 22.5 → 24.8 s, rails 23.5 → 27.9 s, lower
   deck 20.8 → 25.1 s, lagoon 19.8 → 22.7 s.
 
@@ -688,7 +688,7 @@ broken piece of wing fallen from each wing onto the middle section's back.
   under it along the ledge.
 - **Tests**: `beach.buggy.test.ts` drives from the sand over the piece onto blue's side (sprint
   keeps 17 m/s on the slope); `valet.test.ts` rides the road with the real `Valet` for both teams.
-  The brush caps in `beach.test.ts` rose with the user's agreement (1,400 to 1,500 in all, 480 to
+  The brush caps in `beach/layout.test.ts` rose with the user's agreement (1,400 to 1,500 in all, 480 to
   600 drawn/solid).
 
 ## Through the wreck, not over it; the power-ups up columns (the user, 2026-11-30)

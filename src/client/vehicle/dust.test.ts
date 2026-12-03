@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { duo } from '../../test/teams';
-import { gravity } from '../shared/physics';
-import { ROVER } from '../shared/rover';
-import { NOBODY, TEX } from '../shared/types';
-import type { Rover } from '../shared/types';
-import { build } from '../shared/world';
+import { duo } from '../../../test/teams';
+import { gravity } from '../../shared/physics';
+import { ROVER } from '../../shared/rover';
+import { NOBODY, TEX } from '../../shared/types';
+import type { Rover } from '../../shared/types';
+import { build } from '../../shared/world';
 import {
   DUST_FAR,
   DUST_LIFE,
@@ -15,8 +15,8 @@ import {
   createDust,
   raising,
 } from './dust';
-import { STRIDE } from './mesh';
-import { contacts } from './rover';
+import { STRIDE } from '../mesh';
+import { contacts } from '../rover';
 
 const world = (gravity = 0.5) =>
   build({

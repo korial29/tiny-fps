@@ -264,6 +264,9 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - toes,
   - tendons and eyes (`xeno/`, its skin `beast()` in `skin.ts`, its claws
     `hand()`'s)
+  - what every vehicle shares (`vehicle/`: `chase.ts` the chase camera,
+    `dust.ts` the wheels' dust, `wreck.ts` the damage arcs, the explosion and
+    the wreck; `chase.ts`, `dust.ts` and `wreck.ts` re-export them),
 - `src/client/gun/flak.ts` (re-exports `src/client/gun/flak/`): The flak
   shotgun's model and hold (the user, 2026-12-01): `fixed.ts` (action, fences,
   strap and lever, guard, triggers, stock), `barrels.ts` (the barrels that tip
@@ -1364,7 +1367,7 @@ it (`room/bunker.ts`, `walkIn()` in `sortie.ts`).
 ### Vehicle damage
 
 (`VEHICLE` in `constants.ts`, `Room.hurt()`, `wreck()`, `boom()`,
-`src/client/wreck.ts`, `MOON.md`): a rover and a ship have 10 HP, the host's
+`src/client/vehicle/wreck.ts`, `MOON.md`): a rover and a ship have 10 HP, the host's
 alone like a player's `hp` (no step reads it, the snapshot carries it in the
 vehicle's kind byte, the wreck's time in the next). A vehicle's bolts take
 `BOLT_HP` (1) from a player each and 1 from a hull every `BOLT_GRAZE` (2) (the

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { JOINT as J, rest, solve } from '../rig';
+import { JOINT as J, rest, solve, turn } from '../rig';
 import { AT } from './throw';
 import { LIFE, OWN, gripArm, lifeOf, settleOf } from './grip';
-import { guardLeft } from './guard';
+import { GUARD, guardLeft } from './guard';
 import { THROWN } from './wind';
 
-const eye: [number, number, number] = [0, 0, 0];
-const same = (v: [number, number, number]) => v;
+const eye: [number, number, number] = [0, 1.62, 0];
+const same = ([x, y, z]: [number, number, number]): [number, number, number] => [x, y, -z];
 
 /** The own view's two hands at `clock`, standing: the right gripping `kind`, the left resting on its wrist. */
 const hands = (kind: number, clock: number) => {
@@ -20,10 +20,28 @@ const hands = (kind: number, clock: number) => {
 const gap = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 describe('the ninja in his own view', () => {
-  it('rests the left hand on the right wrist through a few seconds of idle', () => {
+  it('rests the left palm on the right wrist through a few seconds of idle', () => {
     for (let c = 0; c < 6; c += 0.5) {
       const s = hands(THROWN.KUNAI, c);
-      expect(gap(s.pos[J.HAND_L], s.pos[J.HAND_R])).toBeLessThan(0.2);
+      const [rb, rf] = [turn(s.rot[J.HAND_R], [1, 0, 0]), turn(s.rot[J.HAND_R], [0, -1, 0])];
+      // The palm, as guard.ts places it: the left wrist, a palm's length along the fingers and a
+      // hair toward the back of the hand (its local -x, its fingers local -y).
+      const [lf, lb] = [turn(s.rot[J.HAND_L], [0, -1, 0]), turn(s.rot[J.HAND_L], [-1, 0, 0])];
+      const palm = [0, 1, 2].map(
+        i => s.pos[J.HAND_L][i] + GUARD.palm[0] * lf[i] + GUARD.palm[1] * lb[i],
+      );
+      // Where it should rest: across the right wrist's back, along it and to its right (x).
+      const spot = [0, 1, 2].map(
+        i =>
+          s.pos[J.HAND_R][i] +
+          GUARD.rest.out * rb[i] +
+          GUARD.rest.along * rf[i] +
+          (i === 0 ? GUARD.rest.right : 0),
+      );
+      // It sits on the spot to within the left float (its own, a few mm) ...
+      expect(gap(palm, spot)).toBeLessThan(0.015);
+      // ... which is itself within 6.4 cm of the wrist by design (GUARD.rest), 8 cm with margin.
+      expect(gap(palm, s.pos[J.HAND_R])).toBeLessThan(0.08);
     }
   });
 

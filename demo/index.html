@@ -79,7 +79,7 @@
         border: 0;
         min-width: 0;
       }
-      /* The map step: the mode picked, then the maps. The settings step: the settings and Play alone. */
+      /* Each step shows its own section alone (the user, 2026-12-03): the modes, the maps, the settings. */
       form {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
@@ -87,44 +87,17 @@
         align-items: start;
       }
       form[data-step='1'] .panel,
-      form[data-step='1'] .map-sub,
-      form[data-step='1'] #chosen-map,
-      form[data-step='2'] #maps {
+      form[data-step='2'] #maps,
+      form[data-step='2'] #next {
         display: none;
       }
-      /* The settings step: the mode, the map and the settings one under the other, each under its
-         name like the map step's blocks; no side panel (the user, 2026-12-01). */
-      form[data-step='1'] .setup-sub {
-        display: none;
-      }
-      /* Each block's name on the map step, as plain as the step's title (the user, 2026-11-30). */
-      .sub,
-      legend.sub {
+      /* The way back at the bottom left, the way on at the bottom right. */
+      .foot {
         display: flex;
-        align-items: center;
+        justify-content: space-between;
         gap: 12px;
-        margin: 0 0 12px;
-        font-size: 22px;
-        font-weight: 900;
-        letter-spacing: 0.02em;
-        text-transform: none;
-        color: var(--fg);
       }
-      h3.sub {
-        margin-bottom: -12px;
-      }
-      .sub::before {
-        content: '';
-        width: 6px;
-        height: 24px;
-        border-radius: 3px;
-        background: var(--accent);
-      }
-      .next {
-        display: flex;
-        justify-content: flex-end;
-        margin-top: 20px;
-      }
+      #back,
       #next {
         width: auto;
         min-height: 48px;
@@ -137,6 +110,7 @@
         font-weight: 800;
         cursor: pointer;
       }
+      #back:hover,
       #next:hover {
         filter: brightness(1.08);
       }
@@ -474,93 +448,6 @@
       .mode-card:hover .cta {
         color: var(--hot);
       }
-      /* The map screen's reminder of the mode picked: its picture small, what it is, the way back. */
-      .chosen {
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: 192px minmax(0, 1fr) auto;
-        gap: 20px;
-        align-items: center;
-        padding: 12px 20px 12px 12px;
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        background: var(--card);
-      }
-      .chosen canvas,
-      .chosen img {
-        display: block;
-        width: 192px;
-        aspect-ratio: 16 / 9;
-        border-radius: 10px;
-        image-rendering: pixelated;
-      }
-      .chosen div {
-        display: grid;
-        gap: 4px;
-      }
-      .chosen small {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--muted);
-      }
-      .chosen small b {
-        padding: 1px 6px;
-        border-radius: 5px;
-        background: #f7782a26;
-        color: var(--hot);
-        font:
-          900 11px/1.3 ui-monospace,
-          monospace;
-      }
-      .chosen strong {
-        font-size: 22px;
-        font-weight: 900;
-        line-height: 1.15;
-      }
-      .chosen em {
-        font-style: normal;
-        font-weight: 700;
-        color: var(--hot);
-      }
-      #game-rules,
-      #map-lore {
-        font-size: 13px;
-        color: var(--muted);
-      }
-      #back,
-      #back-map {
-        width: auto;
-        min-height: 38px;
-        padding: 4px 16px;
-        font-size: 14px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      #back:hover,
-      #back-map:hover {
-        border-color: var(--accent);
-      }
-      @media (max-width: 640px) {
-        .chosen {
-          grid-template-columns: 112px minmax(0, 1fr);
-        }
-        .chosen canvas,
-        .chosen img {
-          width: 112px;
-        }
-        #game-rules,
-        #map-lore {
-          display: none;
-        }
-        #back {
-          grid-column: 1 / -1;
-        }
-      }
       /* A choice of a few: every option in sight, one click each. */
       .seg {
         display: grid;
@@ -804,20 +691,7 @@
       </header>
       <section id="modes" aria-label="Choose a game mode"></section>
       <form id="form" hidden>
-        <h3 class="sub">Game mode</h3>
-        <div class="chosen" aria-label="Chosen game mode">
-          <canvas id="game-art" width="160" height="90"></canvas>
-          <div>
-            <small>Game mode <b id="game-tag">CTF</b></small>
-            <strong id="game-name">Capture the flag</strong>
-            <em id="game-hint">Team against team, across the rooftops.</em>
-            <span class="facts" id="game-facts"></span>
-            <span id="game-rules"></span>
-          </div>
-          <button type="button" id="back">← Change mode</button>
-        </div>
-        <fieldset id="maps">
-          <legend class="sub">Map selection</legend>
+        <fieldset id="maps" aria-label="Choose a map">
           <div class="maps">
             <label class="map">
               <input type="radio" name="map" value="highline" checked />
@@ -872,21 +746,7 @@
               </div>
             </label>
           </div>
-          <div class="next">
-            <button type="button" id="next">Next: game settings →</button>
-          </div>
         </fieldset>
-        <h3 class="sub map-sub">Map</h3>
-        <div class="chosen" id="chosen-map" aria-label="Chosen map">
-          <img id="map-art" alt="" />
-          <div>
-            <small>Map <b id="map-tag"></b></small>
-            <strong id="map-name"></strong>
-            <span id="map-lore"></span>
-          </div>
-          <button type="button" id="back-map">← Change map</button>
-        </div>
-        <h3 class="sub setup-sub">Game settings</h3>
         <section class="panel" aria-label="Game settings">
           <fieldset id="games" hidden>
             <legend>Game</legend>
@@ -933,6 +793,10 @@
             <p id="summary" aria-live="polite"></p>
           </div>
         </section>
+        <div class="foot">
+          <button type="button" id="back">← Back</button>
+          <button type="button" id="next">Next: game settings →</button>
+        </div>
       </form>
       <p class="keys" id="keys" hidden>
         Pick your character on the next screen. <kbd>Esc</kbd> in the game lists every key.

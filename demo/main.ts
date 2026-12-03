@@ -105,23 +105,6 @@ const VERSUS: Record<string, string> = { 0: 'None', 4: '2 v 2', 8: '4 v 4' };
 
 let game: TinyFps | undefined;
 
-/** The mode last shown over the maps: its picture is painted again only when it changes. */
-let shown = '';
-/** The map screen's banner: the mode picked, its picture small, its facts and its rules in a line. */
-const chosen = (key: string) => {
-  const mode = MODES.find(m => m.key == key)!;
-  if (key != shown) {
-    shown = key;
-    $('game-tag').textContent = mode.tag;
-    $('game-name').textContent = mode.name;
-    $('game-hint').textContent = mode.pitch;
-    $('game-facts').innerHTML = mode.facts.map(f => `<span>${f}</span>`).join('');
-    $('game-rules').textContent = mode.rules.join(' ');
-    mode.paint($<HTMLCanvasElement>('game-art').getContext('2d')!);
-  }
-  return mode;
-};
-
 /** The hints, the server URL and the summary under Play follow the choices, kept for the next visit. */
 const sync = () => {
   save();
@@ -133,7 +116,7 @@ const sync = () => {
   ($('bots') as HTMLFieldSetElement).disabled = server;
   // A server plays its own game (MODE) too.
   ($('games') as HTMLFieldSetElement).disabled = server;
-  const title = chosen(fields.game.value).name;
+  const title = MODES.find(m => m.key == fields.game.value)!.name;
   const survival = fields.game.value == 'survival';
   const ffa = fields.game.value == 'deathmatch';
   for (const input of document.querySelectorAll<HTMLInputElement>('input[name="bots"]')) {
@@ -236,13 +219,6 @@ const step = (n: number) => {
   $('keys').hidden = n != 2;
   STEPS.forEach((s, i) => $(`step-${s}`).classList.toggle('on', i == n));
   $('step-title').textContent = TITLES[n];
-  // On the settings step the map picked, a reminder in a tile like the mode's.
-  const def = MAPS[fields.map.value];
-  $<HTMLImageElement>('map-art').src =
-    form.querySelector<HTMLImageElement>('.map:has(:checked) img')!.src;
-  $('map-tag').textContent = def.tag ?? '';
-  $('map-name').textContent = def.name ?? '';
-  $('map-lore').textContent = def.lore ?? '';
   for (const card of document.querySelectorAll<HTMLElement>('.mode-card')) {
     card.classList.toggle('last', card.dataset.game == fields.game.value);
   }
@@ -269,9 +245,8 @@ const pickMode = (key: string) => {
   ahead(1);
 };
 modeCards($('modes'), pickMode);
-$('back').addEventListener('click', () => back(0));
+$('back').addEventListener('click', () => back(at() - 1));
 $('next').addEventListener('click', () => ahead(2));
-$('back-map').addEventListener('click', () => back(1));
 // The breadcrumb's earlier steps go back too.
 $('crumb-mode').addEventListener('click', () => at() > 0 && back(0));
 $('crumb-map').addEventListener('click', () => at() > 1 && back(1));

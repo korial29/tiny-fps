@@ -8,7 +8,7 @@ import { FLAG, MODE } from '../types';
 import type { FlagState, PlayerState } from '../types';
 import { driver, roadOf } from '../valet';
 import { hidden } from '../world';
-import type { World } from '../world';
+import type { TeamDef, World } from '../world';
 import { BotCombat } from './combat';
 import {
   ARM,
@@ -59,6 +59,9 @@ export class BotGoal extends BotCombat {
     const { me, others, flags, world } = s;
     const p = me.state;
     const { team } = me;
+    if (s.solo) {
+      return this.alone(s);
+    }
     const home = world.def.teams[team];
     const [mine, theirs] = [flags[team], flags[1 - team]];
     // A player is chased where he stands, or will stand: on the floor under him when he is in the
@@ -138,19 +141,9 @@ export class BotGoal extends BotCombat {
       return at(prey.state);
     }
     // Mend after urgent flag duties have been dealt with.
-    if (p.hp <= LOW) {
-      let pack: Vec3 | undefined;
-      let nearest = MEND;
-      for (const q of s.packs ?? []) {
-        const d = flat(p.x, p.z, q[0], q[2]);
-        if (d < nearest) {
-          [pack, nearest] = [q, d];
-        }
-      }
-      if (pack) {
-        this.why = 'health';
-        return pack;
-      }
+    const pack = this.mend(s);
+    if (pack) {
+      return pack;
     }
     const h = role === 'escort' ? holder(theirs) : undefined;
     if (h) {
@@ -161,42 +154,118 @@ export class BotGoal extends BotCombat {
       this.why = 'help';
       return at(trouble.state);
     }
-    if (
+    if (this.bare(s) && home.rack && flat(p.x, p.z, home.rack[0], home.rack[2]) < ARM) {
+      this.why = 'gun rack';
+      return home.rack;
+    }
+    // Detour for a weapon not yet carried, without abandoning urgent flag duties.
+    const rack = role === 'attack' ? this.detour(s, [home]) : undefined;
+    if (rack) {
+      return rack;
+    }
+    if (role === 'guard') {
+      this.why = 'guard';
+      return this.patrol(world, p, home.base, world.def.teams[1 - team].base);
+    }
+    this.why = 'take flag';
+    return theirs.state === FLAG.DROPPED
+      ? [theirs.x, theirs.y, theirs.z]
+      : world.def.teams[1 - team].base;
+  }
+
+  /**
+   * Deathmatch's goal: a pack when it is low, a gun when it has none, then the nearest enemy, with a
+   * detour for the weapons of either side's racks on the way. With nobody up it makes for a base.
+   */
+  protected alone(s: Sight): Vec3 {
+    const p = s.me.state;
+    const { teams } = s.world.def;
+    const off = (v: Vec3) => Math.hypot(v[0] - p.x, v[1] - p.y, v[2] - p.z);
+    const nearest = (points: readonly Vec3[]): Vec3 | undefined =>
+      points.reduce<Vec3 | undefined>(
+        (best, v) => (!best || off(v) < off(best) ? v : best),
+        undefined,
+      );
+    const pack = this.mend(s);
+    if (pack) {
+      return pack;
+    }
+    const rack = this.bare(s) ? nearest(teams.flatMap(t => (t.rack ? [t.rack] : []))) : undefined;
+    if (rack) {
+      this.why = 'gun rack';
+      return rack;
+    }
+    const detour = this.detour(s, teams);
+    if (detour) {
+      return detour;
+    }
+    this.why = 'hunt';
+    const foes = s.others.filter(o => !o.state.down).map(o => at(o.state));
+    return nearest(foes) ?? teams[this.id & 1].base;
+  }
+
+  /** The nearest health pack within MEND when it is low. */
+  protected mend(s: Sight): Vec3 | undefined {
+    const p = s.me.state;
+    let pack: Vec3 | undefined;
+    let nearest = MEND;
+    for (const q of p.hp <= LOW ? (s.packs ?? []) : []) {
+      const d = flat(p.x, p.z, q[0], q[2]);
+      if (d < nearest) {
+        [pack, nearest] = [q, d];
+      }
+    }
+    if (pack) {
+      this.why = 'health';
+    }
+    return pack;
+  }
+
+  /** Whether it has no shot left and its class takes a gun from the racks, away from one. */
+  protected bare(s: Sight): boolean {
+    const p = s.me.state;
+    return (
       p.ammo <= 0 &&
       (p.rail ?? 0) <= 0 &&
       (p.rifle ?? 0) <= 0 &&
       (p.flak ?? 0) <= 0 &&
       !p.rack &&
-      gear &&
-      !s.kit?.katana &&
-      home.rack &&
-      flat(p.x, p.z, home.rack[0], home.rack[2]) < ARM
-    ) {
-      this.why = 'gun rack';
-      return home.rack;
-    }
-    // Detour for a weapon not yet carried, without abandoning urgent flag duties. The Hunter,
-    // whose blades are all he spawns with, finds his own on the racks (the user, 2026-11-26): the
-    // harpoon on the katana's, the cannon on the rail gun's and the disc on the rifle's.
+      (s.kit?.gear ?? true) &&
+      !s.kit?.katana
+    );
+  }
+
+  /**
+   * The rack of `homes` with a weapon it has not, within RACK_WAY of walk. The Hunter, whose blades
+   * are all he spawns with, finds his own on the racks (the user, 2026-11-26): the harpoon on the
+   * katana's, the cannon on the rail gun's and the disc on the rifle's.
+   */
+  protected detour(s: Sight, homes: readonly TeamDef[]): Vec3 | undefined {
+    const p = s.me.state;
+    const { world } = s;
     const own = !!s.kit?.hunter;
-    if (gear && (!s.kit?.katana || own) && role === 'attack') {
-      const choices: [Vec3 | undefined, boolean, string][] = own
-        ? [
-            [home.blade, p.ammo < 0, 'harpoon rack'],
-            [home.rail, (p.rail ?? -1) < 0, 'cannon rack'],
-            [home.rifle, (p.rifle ?? -1) < 0, 'disc rack'],
-          ]
-        : [
-            [home.rail, (p.rail ?? -1) < 0, 'rail rack'],
-            [home.rifle, (p.rifle ?? -1) < 0, 'rifle rack'],
-            // The flak shotgun's, for a class that takes it (the marine), and again once it is empty.
-            [
-              home.flak,
-              (s.kit?.flak ?? FLAK_MAX) > 0 && (p.flak ?? -1) <= 0 && this.onWay(s, home.flak),
-              'flak rack',
+    if ((s.kit?.gear ?? true) && (!s.kit?.katana || own)) {
+      const choices = homes.flatMap((home): [Vec3 | undefined, boolean, string][] =>
+        own
+          ? [
+              [home.blade, p.ammo < 0, 'harpoon rack'],
+              [home.rail, (p.rail ?? -1) < 0, 'cannon rack'],
+              [home.rifle, (p.rifle ?? -1) < 0, 'disc rack'],
+            ]
+          : [
+              [home.rail, (p.rail ?? -1) < 0, 'rail rack'],
+              [home.rifle, (p.rifle ?? -1) < 0, 'rifle rack'],
+              // The flak shotgun's, for a class that takes it (the marine), and again once it is empty.
+              [
+                home.flak,
+                (s.kit?.flak ?? FLAK_MAX) > 0 &&
+                  (p.flak ?? -1) <= 0 &&
+                  (!!s.solo || this.onWay(s, home.flak)),
+                'flak rack',
+              ],
+              [home.blade, !p.blade, 'katana rack'],
             ],
-            [home.blade, !p.blade, 'katana rack'],
-          ];
+      );
       const current = choices.find(
         ([point, missing]) => missing && point && point === this.rackTarget,
       );
@@ -235,14 +304,7 @@ export class BotGoal extends BotCombat {
         }
       }
     }
-    if (role === 'guard') {
-      this.why = 'guard';
-      return this.patrol(world, p, home.base, world.def.teams[1 - team].base);
-    }
-    this.why = 'take flag';
-    return theirs.state === FLAG.DROPPED
-      ? [theirs.x, theirs.y, theirs.z]
-      : world.def.teams[1 - team].base;
+    return undefined;
   }
 
   /** The guard's point: round its flag, a stop at each point, one way or the other by its id. */

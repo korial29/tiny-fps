@@ -37,6 +37,8 @@ export interface Sight {
   hunters?: ReadonlyMap<number, readonly number[]>;
   /** Survival: it hunts the nearest enemy up, wherever he is, and nothing else (room/waves.ts). */
   swarm?: boolean;
+  /** Deathmatch: no team and no flag, it arms itself, mends and hunts the nearest enemy (solo.ts). */
+  solo?: boolean;
 }
 
 export type Intent = { keys: number; yaw: number; pitch: number };

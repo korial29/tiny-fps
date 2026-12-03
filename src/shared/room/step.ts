@@ -1,4 +1,5 @@
 import { RAIL_DRAIN } from '../constants/guns';
+import { isDeathmatch } from '../deathmatch';
 import { STRIKE, step } from '../gun';
 import { bruise } from '../physics';
 import type { Body } from '../physics';
@@ -8,6 +9,7 @@ import { hulls } from '../rover/geometry';
 import { leave, ride } from '../rover/seats';
 import { EV, KEY, MODE } from '../types';
 import type { Input, PlayerState, Rover } from '../types';
+import { comeBack } from './haven';
 import { spot } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -49,6 +51,9 @@ export const stepping = {
           this.solids(p.state),
           this.kit(p),
         );
+        if (lying && p.state.down === 1 && isDeathmatch(this.rules)) {
+          comeBack(this, p);
+        }
         this.ctf.moved(p.state);
         // A hard landing hurts, and counts as nobody's hit; one that puts him down drops his flag.
         const fall = p.state.ev & EV.LAND && !lying && !this.ctf.over ? bruise(p.state.fall) : 0;

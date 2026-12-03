@@ -9,6 +9,7 @@ import {
   STUMBLE_KNOCK,
   STUMBLE_TICKS,
 } from '../constants/movement';
+import { sideOf } from '../deathmatch';
 import { EYE, SWIM_EYE, GRAVITY, PLAYER_H, RUN_SPEED } from '../constants/core';
 import { HP_MAX, FALL_HP, FALL_SAFE } from '../constants/health';
 import { SHOCK_TICKS } from '../constants/blade';
@@ -87,7 +88,7 @@ export const spawn = (
   team = 0,
   kit: Kit = KITS[0],
 ): PlayerState => {
-  const { spawns } = w.def.teams[team];
+  const { spawns } = w.def.teams[sideOf(team)];
   const [x, y, z, yaw] = spawns[((n % spawns.length) + spawns.length) % spawns.length];
   return {
     id,

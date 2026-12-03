@@ -24,6 +24,7 @@ import { SHURIKEN_MAX } from '../ninja/constants';
 import { forward, stumble } from '../physics';
 import { FRAG } from '../protocol/text';
 import { PHASE, reaches as atPost } from '../station';
+import { isDeathmatch } from '../deathmatch';
 import { isSurvival } from '../survival';
 import { FALL, LIMB, MODE } from '../types';
 import { FREE } from './shared';
@@ -188,12 +189,20 @@ export const duelling = {
   /** The rover `p` is seated in and his seat (0 the driver's), or nothing on foot. */
   /**
    * A press of USE on foot at the station's console: it arms the mission for his team, or cancels
-   * the other team's. False when he is not there to press it.
+   * the other team's. False when he is not there to press it, or in deathmatch, which has no mission.
    */
   press(this: Room, p: Player): boolean {
     const def = this.world.def.station;
     const q = p.state;
-    if (!def || q.down || q.stun || q.lock || q.mode === MODE.RIDE || !atPost(def, q)) {
+    if (
+      !def ||
+      isDeathmatch(this.rules) ||
+      q.down ||
+      q.stun ||
+      q.lock ||
+      q.mode === MODE.RIDE ||
+      !atPost(def, q)
+    ) {
       return false;
     }
     if (!this.ctf.over) {

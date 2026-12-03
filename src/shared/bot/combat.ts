@@ -1,5 +1,6 @@
 import { CUTS } from '../constants/blade';
 import { FLAK_LOAD, FLAK_SPEED, PELLET_SPEED } from '../flak/constants';
+import { sideOf } from '../deathmatch';
 import { JUMP_SPEED, RUN_SPEED, STEP_H, TICK_HZ } from '../constants/core';
 import { PLASMA_SPEED, RAIL_RANGE, RIFLE_RANGE, RIFLE_SPEED } from '../constants/guns';
 import type { Vec3 } from '../nav';
@@ -179,7 +180,8 @@ export class BotCombat extends BotMove {
     const { me, others, world, flags } = s;
     const p = me.state;
     // A route leg and a carrier heading home keep their movement keys instead of fighting.
-    const theirs = flags[1 - me.team];
+    const side = sideOf(me.team);
+    const theirs = flags[1 - side];
     if (
       !p.ground ||
       !free ||
@@ -205,7 +207,7 @@ export class BotCombat extends BotMove {
               p.ammo > 0 ? RANGE : 0,
             )
           : RANGE;
-    const carrier = flags[me.team].state === FLAG.CARRIED ? flags[me.team].by : -1;
+    const carrier = flags[side].state === FLAG.CARRIED ? flags[side].by : -1;
     let foe: Seen | undefined;
     let best = Infinity;
     for (const o of others) {

@@ -9,9 +9,12 @@ export const FLAG = { HOME: 0, CARRIED: 1, DROPPED: 2 } as const;
 export interface PlayerInfo {
   id: number;
   name: string;
-  /** TEAM, set when the player joins and kept for the room's life. */
+  /**
+   * TEAM, set when the player joins and kept for the room's life; in deathmatch a number of his own,
+   * from FFA (deathmatch/) up.
+   */
   team: number;
-  /** CSS colour: the team's (TEAM_COLOR). */
+  /** CSS colour: the team's (TEAM_COLOR); in survival its side's, in deathmatch his own. */
   color: string;
   /** BODY: the character he plays. Absent for the man, as before there was a choice. */
   body?: number;
@@ -516,9 +519,9 @@ export interface StationState {
 /** Room rules, set by the host. Defaults in constants.ts (RULES). */
 export interface Rules {
   maxPlayers: number;
-  /** Captures that end the match at once; in deathmatch, one player's frags. */
+  /** Captures that end the match at once; in deathmatch, one player's frags (FRAG_LIMIT when absent). */
   scoreLimit: number;
-  /** Seconds a match lasts: the team with more captures wins, a tie is a draw. */
+  /** Seconds a match lasts: the team with more captures wins (in deathmatch the player with more frags), a tie is a draw. */
   timeLimit: number;
   /** The map's key in MAPS (maps.ts); an unknown one plays 'highline'. */
   map?: string;

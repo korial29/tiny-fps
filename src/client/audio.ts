@@ -7,6 +7,7 @@ import { MUSIC_RATE, music } from './sfx/music';
 import { RATE } from './sfx/synth';
 import { SOUND } from './sfx/sounds';
 import { anthem } from './sfx/anthem';
+import { limiter } from './sfx/limiter';
 import { seam } from './sfx/voices';
 import type { Air } from './sfx/air';
 import type { Voice } from './sfx/synth';
@@ -229,7 +230,7 @@ export const createAudio = (
     return g;
   };
   /** Shut while the overture plays (hold()). */
-  const door = out(ctx.destination);
+  const door = out(limiter(ctx));
   const master = out(door);
   const bed = out(master, MUSIC);
   /** The menus' theme's bus, beside the map's music on `bed`. */

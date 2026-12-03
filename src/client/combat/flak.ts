@@ -47,7 +47,7 @@ export const blast = (
   for (const x of barrelsOf(buck, shells)) {
     tracer.flash([0, 1, 2].map(i => at[i] + right[i] * x) as Vec3, own, 1);
   }
-  audio.play(buck ? SOUND.FLAK_BUCK : SOUND.FLAK_SHOT, where, buck ? 5 : 3);
+  audio.play(buck ? SOUND.FLAK_BUCK : SOUND.FLAK_SHOT, where);
 };
 
 /** Metres of a pellet's line left behind where it burst. */

@@ -108,8 +108,8 @@ export const createCues = (
   /** The rail gun's ring of `p`, heard at `at` (the own when not given): lightning all round him and a deep crack. */
   const discharge = (p: PlayerState, at?: Vec3) => {
     tracer.tesla([p.x, p.y, p.z], RING_R);
-    audio.play(SOUND.ZAP, at, at ? 1 : 0.8, 0.5);
-    audio.play(SOUND.BLAST, at, at ? 0.6 : 0.45, 1.5);
+    audio.play(SOUND.ZAP, at, at ? 0 : -1.9, 0.5);
+    audio.play(SOUND.BLAST, at, at ? -4.4 : -6.9, 1.5);
   };
   /** A grenade leaves the launcher of `p` at `from`, heard at `at` (the own when not given): an orange flash and a hollow thump. */
   const thump = (p: PlayerState, from: Vec3, now: number, at?: Vec3) => {

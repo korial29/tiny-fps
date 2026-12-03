@@ -282,7 +282,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     panel (`MIXES` in `hud.ts`, each player's own kept in the browser by
     `mix()`, Reset back to `LEVELS`), a sound's own over it in `LOUD`, the dB of
     each call added; a placed sound through an HRTF panner, 6 dB less each
-    doubling of the distance past `NEAR` 2 m, not played past `RANGE` 80 m),
+    doubling of the distance past `NEAR` 2 m, not played past `RANGE` 80 m; the sum goes through a safety-net limiter, `sfx/limiter.ts`: a compressor from -3 dB then a soft clip),
   - the players' spoken taunts (`taunt.ts`, the sprite in `voice/cast*.ts`),
   - the menus' theme before the match (`overture/overture.ts`:
     `createOverture()`, on its own audio context, closed once faded out),

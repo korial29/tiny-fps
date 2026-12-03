@@ -445,6 +445,10 @@ filter, before sharing the armour).
   compiled (the man's build only; some 170 ms of the load in Node). Katana kill frame, close
   level, in Node: the first kill about 11 ms to 3 ms (530 ms before this PR; a woman's about
   4 ms), later kills about 1 ms.
+- **A woman's limp hands too.** The rehearsal also builds her gloved hands at each step of their
+  curl. Her first beheading, close level, in Node: the kill frame about 4 ms to 1 ms, the five
+  frames after it about 4 ms to 0.5 ms each. The load steps' total did not change (about 1.9 s in
+  Node).
 
 ### Its chitin (2026-11-17)
 

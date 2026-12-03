@@ -16,10 +16,11 @@ describe('createHud', () => {
   const q = <T extends HTMLElement>(sel: string) => screen.querySelector<T>(sel)!;
   const muted = () => q('h5');
 
-  it('anchors the Hunter vision badge at the bottom left, above the player count', () => {
+  it('anchors the Hunter vision badge left of the face at the bottom centre', () => {
     const rule = HUD_CSS.match(/i\.hv\{[^}]*\}/)![0];
-    expect(rule).toContain('bottom:34px');
-    expect(rule).toContain('left:12px');
+    expect(rule).toContain('bottom:12px');
+    expect(rule).toContain('left:auto');
+    expect(rule).toContain('right:calc(50% + 176px)');
     expect(rule).not.toContain('left:50%');
     expect(rule).not.toContain('top:48px');
   });
@@ -35,7 +36,7 @@ describe('createHud', () => {
     expect(state()).toEqual([false, false, 'VTHERMAL']);
     // The crosshair's i rule of the host (6 px) must not squeeze the label.
     expect(HUD_CSS).toContain(
-      'i.hv{pointer-events:none;top:auto;bottom:34px;left:12px;width:auto;height:auto;',
+      'i.hv{pointer-events:none;top:auto;bottom:12px;left:auto;right:calc(50% + 176px);width:auto;height:auto;',
     );
   });
 

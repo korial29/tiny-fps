@@ -1,7 +1,7 @@
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { rackWeapon, vestMesh } from '../props';
-import { hunterSteps } from '../soldier';
+import { hunterSteps, rehearse } from '../soldier';
 import { beast, body, cut, gash, husk } from '../skin';
 import { straightOf } from '../xeno/bend';
 import { preparing } from '../armor';
@@ -81,6 +81,7 @@ export const warmSteps = (own?: number, hunter = false): Step[] => [
   () => void textures(),
   plating,
   ...outfit(0),
+  rehearse,
   ...(own === undefined ? [] : [() => preparing(body(2, own), true)]),
   ...Array.from({ length: STYLES }, (_, s) => () => void closeMesh(s)),
   () => [0, 1, 2, 3].forEach(lod => beast(lod)),

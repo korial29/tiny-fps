@@ -436,6 +436,15 @@ filter, before sharing the armour).
   (`skinOf()`) at levels 0, 1 and 3. Other limbs are still prepared at their first cut (1.6 MB each
   close up). Katana kill frame, close level, two runs: the first kill about 20 ms to 11 ms (530 ms
   before this PR), later kills about 4 ms to 1.4 ms.
+- **A dead marine's hands were built again every frame.** Going limp, they cost 4 to 5 ms a frame
+  for the 60 frames after each death. `hands.ts` now rounds the fingers' curl to a twentieth
+  (`notch()`) for every runner, as the ninja's and the xenomorph's hands already were: about
+  0.5 ms. On a long gun, the other runners' fingertips move by 4 mm at most.
+- **A beheading is rehearsed at load.** `warmSteps()` (`soldier/rehearse.ts`) draws a beheaded
+  marine once, for nobody, a slice at a time, so the first kill finds the hands built and the code
+  compiled (the man's build only; some 170 ms of the load in Node). Katana kill frame, close
+  level, in Node: the first kill about 11 ms to 3 ms (530 ms before this PR; a woman's about
+  4 ms), later kills about 1 ms.
 
 ### Its chitin (2026-11-17)
 

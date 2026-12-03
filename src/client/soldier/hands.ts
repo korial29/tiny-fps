@@ -18,6 +18,12 @@ import { handless, lostOf } from './xeno';
 import type { Dress } from './types';
 
 /**
+ * The fingers' curl to a twentieth: a hand is built once a step and kept (hand() in glove.ts). Eased
+ * freely, a dead man's hands going limp were built again every frame, 4 to 5 ms each for a second.
+ */
+const notch = (curl: number) => Math.round(curl * 20) / 20;
+
+/**
  * The runner's hands on his wrists (hands() in body.ts), the fingers closed as r.curls says: none
  * far, where the skin's sleeves end in mittens; lighter near. A space suit's gloves cover the
  * fingertips. Not the hand of an arm a cut took off.
@@ -42,7 +48,7 @@ export const gloves = (
     out,
     s,
     r.build ?? 0,
-    claws ? r.curls.map(c => Math.min(c, RAKE)) : r.curls,
+    r.curls.map(c => notch(claws ? Math.min(c, RAKE) : c)),
     glove,
     suit ? glove : colors[REGION.FLESH],
     // The left thumb up the rifle's handguard; the marine's lit buttons on the wrists.
@@ -78,7 +84,7 @@ export const xenoHands = (d: Dress) => {
       continue;
     }
     const i = +(j == J.HAND_R);
-    const curl = Math.round(Math.min(r.curls[i], RAKE) * 20) / 20;
+    const curl = notch(Math.min(r.curls[i], RAKE));
     rigid(`xeno hand ${lod < 3} ${i} ${curl}`, s.pos[j], s.rot[j], (o, a, q) => {
       const at: ReturnType<typeof solve> = { ...s, pos: [], rot: [] };
       [at.pos[j], at.rot[j]] = [a, q];
@@ -116,7 +122,7 @@ export const ninjaHands = (d: Dress) => {
   const cup = +((!!p.rifled || !!p.flaked) && !p.down && !floored(p) && !driving(r));
   for (const j of [J.HAND_L, J.HAND_R]) {
     const i = +(j == J.HAND_R);
-    const curl = Math.round(r.curls[i] * 20) / 20;
+    const curl = notch(r.curls[i]);
     rigid(`ninja hand ${lod < 3} ${i} ${curl} ${cup} ${build}`, s.pos[j], s.rot[j], (o, a, q) => {
       const at: ReturnType<typeof solve> = { ...s, pos: [], rot: [] };
       [at.pos[j], at.rot[j]] = [a, q];

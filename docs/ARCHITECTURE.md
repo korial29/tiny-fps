@@ -208,10 +208,13 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     legs solved onto the planted feet, hands on goals placed in the view:
     hanging along the body out of view at rest, swinging with the stride on a
     run, on the katana's grip when it is in hand, drawn over a cleared depth),
-  - the katana (`katana.ts`: the model with its glowing edge and crackle,
-    `held()` and `ends()` for a hand, and the three cuts as keys of the grip and
-    blade in the camera's space, `stroke()` and `progress()`, which the own
-    hands and the runners' arm share) and its swing trail (`trail.ts`: a ribbon
+  - the katana (`katana.ts` re-exports `katana/`: `blade.ts` the model with its
+    glowing edge and crackle, `wrist.ts` the wrist blade and its housing,
+    `sword.ts`, `poses.ts` and `held()` and `ends()` for a hand, `keys.ts` the
+    three cuts as keys of the grip and blade in the camera's space and
+    `stroke()`, `progress.ts` `progress()`, which the own hands and the
+    runners' arm share, `trunk.ts`, with `constants.ts`, `maths.ts` and
+    `loft.ts`; the tests sit beside them) and its swing trail (`trail.ts`: a ribbon
     fading in 0.15 s),
   - vertex helpers (`mesh.ts`),
   - camera feel (`effects.ts`: field of view, eye height, roll, speed lines),

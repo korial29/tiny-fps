@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { STILL } from '../shared/physics';
-import { MODE, SIDE } from '../shared/types';
-import type { PlayerState } from '../shared/types';
+import { STILL } from '../../shared/physics';
+import { MODE, SIDE } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
 import { createCrawl, turned } from './crawl';
-import { basis } from './mesh';
+import { basis } from '../mesh';
 
 /** Yaws that look toward +x (the east wall), +z along it and -x away from it. */
 const [EAST, SOUTH, WEST] = [(3 * Math.PI) / 2, Math.PI, Math.PI / 2];

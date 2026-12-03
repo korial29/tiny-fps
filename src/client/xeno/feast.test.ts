@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { CUTS, EXEC, GLORY_DASH, GLORY_TICKS } from '../shared/constants';
-import { ROLE } from '../shared/kit';
-import { STILL } from '../shared/physics';
-import { CUT, LIMB } from '../shared/types';
-import type { PlayerState } from '../shared/types';
-import { BITE, inv } from './body';
+import { CUTS, EXEC, GLORY_DASH, GLORY_TICKS } from '../../shared/constants';
+import { ROLE } from '../../shared/kit';
+import { STILL } from '../../shared/physics';
+import { CUT, LIMB } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
+import { BITE, inv } from '../body';
 import {
   EXECUTE,
   FEAST,
@@ -25,11 +25,11 @@ import {
   topple,
   toppled,
 } from './feast';
-import { KILLCAM } from './killcam';
-import type { Vec3 } from './mesh';
-import { JOINT as J, axis, mul, rest, solve, turn } from './rig';
-import { animate, grasp, stance } from './soldier';
-import type { Runner } from './soldier';
+import { KILLCAM } from '../killcam';
+import type { Vec3 } from '../mesh';
+import { JOINT as J, axis, mul, rest, solve, turn } from '../rig';
+import { animate, grasp, stance } from '../soldier';
+import type { Runner } from '../soldier';
 
 const dist = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const PREY: Vec3 = [0, 0, -1];

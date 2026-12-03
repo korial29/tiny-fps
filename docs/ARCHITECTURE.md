@@ -651,7 +651,7 @@ dashes' high bit is bit 4 of `foe`, `cool`'s high bit bit 7 of `railing`. Drawn
 (`soldier.ts`, `body.ts`): a black suit (`CLOTH`) with the team's colour on its
 stripes, woven (`WEAVE`, below); on an armoured map an armour of his own in the
 team's colour (the user, 2026-11-13, on his picture): the `alone` regions of
-`armor.ts`, no scratches (a vest: a chest piece up to the neck in one block, its
+`armor.ts` (its region table is `armor/regions/table.ts`, with `chest.ts`, `arm.ts` and `legs.ts` holding the shapes), no scratches (a vest: a chest piece up to the neck in one block, its
 top one smooth curve down into the armhole (`vestTop()`), with a chevron bottom,
 a cut down the sternum from the middle of its top (`NOTCH`) and its pecs flat
 (`FLAT`, the user 2026-11-18), three lames down the belly that go round to the

@@ -267,6 +267,11 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - what every vehicle shares (`vehicle/`: `chase.ts` the chase camera,
     `dust.ts` the wheels' dust, `wreck.ts` the damage arcs, the explosion and
     the wreck; `chase.ts`, `dust.ts` and `wreck.ts` re-export them),
+  - Landfall's scenery (`landfall/`: `shore.ts` the sand, sea and horizon,
+    `smoke.ts` the smoke and fires over the wreck, `granite.ts` the granite
+    fragment of the map's shader; `shore.ts`, `smoke.ts` and `granite.ts`
+    re-export them; `src/client/landfall.ts` is the entry of the lazy chunk,
+    not a re-export), and the wreck's paint in `hulk/paint.ts`,
 - `src/client/gun/flak.ts` (re-exports `src/client/gun/flak/`): The flak
   shotgun's model and hold (the user, 2026-12-01): `fixed.ts` (action, fences,
   strap and lever, guard, triggers, stock), `barrels.ts` (the barrels that tip

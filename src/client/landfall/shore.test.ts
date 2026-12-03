@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { BEACH, FRAME, HULL, ZED } from '../shared/beach';
-import { HIGHLINE } from '../shared/map';
-import { MAPS } from '../shared/maps';
-import { ground, noise } from '../shared/relief';
-import { TEX } from '../shared/types';
-import { build } from '../shared/world';
-import type { WorldDef } from '../shared/world';
-import { STRIDE } from './mesh';
+import { BEACH, FRAME, HULL, ZED } from '../../shared/beach';
+import { HIGHLINE } from '../../shared/map';
+import { MAPS } from '../../shared/maps';
+import { ground, noise } from '../../shared/relief';
+import { TEX } from '../../shared/types';
+import { build } from '../../shared/world';
+import type { WorldDef } from '../../shared/world';
+import { STRIDE } from '../mesh';
 import { GRANITE } from './granite';
-import { FRAG, decor, fragOf, scenery } from './render';
+import { FRAG, decor, fragOf, scenery } from '../render';
 import { CHOP, GRAIN, LIFT, LUMPS, SAND, SEA, STREWN, WATER, WET, lagoon, shore } from './shore';
 
 /** The beach of docs/BEACH.md as a relief: the bed 3 m down at the sea's edge, the sand 2.5 m up at the trees, a little rough. */

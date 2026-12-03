@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { BEACH, ENGINES, FRAME, HULL, ZED } from '../shared/beach';
-import { HIGHLINE } from '../shared/map';
-import { MAPS } from '../shared/maps';
-import { STRIDE } from './mesh';
-import { FRAG, fragOf } from './render';
+import { BEACH, ENGINES, FRAME, HULL, ZED } from '../../shared/beach';
+import { HIGHLINE } from '../../shared/map';
+import { MAPS } from '../../shared/maps';
+import { STRIDE } from '../mesh';
+import { FRAG, fragOf } from '../render';
 import { SEA } from './shore';
 import { BANDS, FIRES, PLUME, SLICES, SMOKE, plumes } from './smoke';
-import { blazes } from './burnt/fire';
+import { blazes } from '../burnt/fire';
 
 const BLAZES = blazes(BEACH);
 const v = plumes(BEACH, BLAZES);

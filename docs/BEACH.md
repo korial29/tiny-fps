@@ -67,7 +67,7 @@ building.
 | -------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Contract | `shared/beach/` constants, `world.ts`, `maps.ts`, stubs | The frame, the wreck's footprint, a flat playable map                                  |
 | Map      | `shared/beach/`, `shared/beach/*.test.ts`               | Relief, the wreck and the debris as grey boxes, packs, spawns, the tests               |
-| Shore    | `client/shore.ts`, the water in `render.ts`             | The sand's mesh, the water, the horizon, the sky                                       |
+| Shore    | `client/landfall/shore.ts`, the water in `render.ts`    | The sand's mesh, the water, the horizon, the sky                                       |
 | Edge     | `client/jungle/`, `client/foliage/`, `client/burnt/`    | The forest with its levels of detail, the headlands, the burnt trees round the nose    |
 | Wreck    | `client/hulk/`                                          | The hull, wings, engines, debris and inside, drawn on the map's boxes (after playtest) |
 | Bots     | `shared/nav.ts`, `shared/routes.ts`                     | Navigation, 24 bot matches (after playtest)                                            |

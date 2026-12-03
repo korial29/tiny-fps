@@ -623,7 +623,7 @@ Change / Detail
 - Sounds: `EJECT` (the battery let go), `CLICK` (the new one home), `POP` (the
   capsule jumping off), `SCREW` (a turn of the wrist, three ratchet ticks),
   `BOOT` (a gun powering up: a rising whine and a beep). `reloads()`
-  (combat/create.ts) plays them as a swap passes its `CUES` (gun.ts), for the
+  (combat/cues.ts) plays them as a swap passes its `CUES` (gun.ts), for the
   own player and the others, and `BOOT` when a gun or the rail gun comes to hand
   or a swap ends.
 - The gun's boot: `GUN_ON`: the counter fades in, 0.05 to 0.6 s, its glow rising

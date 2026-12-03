@@ -117,7 +117,7 @@ user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026
     plain shots take 3 health.
   - **Burst.** Two shots on G, not `BURST` (`Kit.burst`).
   - **Recoil.** A Desert Eagle's (the user, 2026-11-28): the look climbs 2.5 times `RECOIL`
-    plain and up to 17.5 times charged (`combat/create.ts`); the gun in view kicks twice as hard,
+    plain and up to 17.5 times charged (`combat/step.ts`); the gun in view kicks twice as hard,
     up to 5 charged, and settles in a fifth of a second (`fire(power, heavy)`, `effects.ts`). It
     is pushed back at most 15 cm; past that it only throws its nose up. Third person has no kick,
     as for every gun.
@@ -278,7 +278,7 @@ All in `src/client/hunter/` (re-exported by `src/client/hunter.ts`); nothing her
   the blades in steel blue, the harpoon in bronze, the cannon in plasma red, the disc in silver.
 - **Blades out.** They slide out each time they are taken, not only the first: after the press
   (`pressAt(1)`), once the arm is up, with `SOUND.HUNTER_BLADE_DRAW` in time (`body.ts`,
-  `shing()` in `combat/create.ts`).
+  `shing()` in `combat/cues.ts`).
 
 ## Body motion (the user, 2026-11-30)
 

@@ -1,0 +1,171 @@
+// What the combat's stages share: its dependencies and the state it keeps from frame to frame.
+import { lobbed } from '../../shared/plasma';
+import type { PlayerState } from '../../shared/types';
+import type { World } from '../../shared/world';
+import type { Audio, Loop } from '../audio';
+import type { Balls } from '../balls';
+import type { Tracer } from '../beams';
+import type { Effects } from '../effects';
+import { aimed, firsts, focus, kindOf, tip, handOf } from '../gun';
+import type { Hud } from '../hud';
+import type { Vec3 } from '../mesh';
+import { SOUND } from '../sfx';
+import { createCues } from './cues';
+import type { Blade } from './types';
+
+export type CombatAudio = Pick<Audio, 'play'> & Partial<Pick<Audio, 'loop'>>;
+export type CombatHud = Pick<Hud, 'vitals' | 'hit' | 'down' | 'banner'>;
+export type CombatFx = Pick<Effects, 'fire' | 'cut' | 'wound' | 'lie' | 'quake' | 'blow' | 'punch'>;
+export type CombatTracer = Pick<
+  Tracer,
+  | 'flash'
+  | 'burst'
+  | 'impact'
+  | 'blast'
+  | 'smoke'
+  | 'orbs'
+  | 'update'
+  | 'mount'
+  | 'crackle'
+  | 'laser'
+  | 'landed'
+  | 'charging'
+  | 'lightning'
+  | 'tesla'
+> &
+  Partial<Pick<Tracer, 'ricochet' | 'streak'>>;
+export type CombatBalls = Pick<Balls, 'fire' | 'frame'> & Partial<Pick<Balls, 'flak' | 'bounced'>>;
+
+/** The combat's dependencies (createCombat's arguments) and its state, made once per combat. */
+export interface CombatState {
+  world: World;
+  audio: CombatAudio;
+  hud: CombatHud;
+  fx: CombatFx;
+  tracer: CombatTracer;
+  ctl: { pitch: number };
+  balls: CombatBalls;
+  /** Whether a player is a xenomorph. */
+  beast: (id: number) => boolean;
+  /** Whether a player fires the Hunter's harpoon rather than a plasma ball. */
+  hunter: (id: number) => boolean;
+  /** Whether a player is a ninja. */
+  ninja: (id: number) => boolean;
+  /** The sounds and beams of the shots, cuts and cries (createCues()). */
+  cues: ReturnType<typeof createCues>;
+  /** A ninja's throw or shot, heard from `at` (his own when undefined). */
+  throwCue: (p: PlayerState, at?: Vec3) => void;
+  /** The muzzle of a runner's gun (his rail gun's in hand), as he fires at what he looks at. */
+  gun: (p: PlayerState) => Vec3;
+  /** Whether the weapon in a player's hand has just come to it for the first time (firsts()). */
+  fresh: ReturnType<typeof firsts>;
+  /** The own player after each live step that fired, since the last frame, and how many balls it threw. */
+  pending: PlayerState[];
+  thrown: number[];
+  /** When a flak shard's ping was last heard (ms), and how many. */
+  pinged: { ping: number; n: number };
+  before: PlayerState | undefined;
+  /** When the own runner fell, by performance.now(); 0 while he is up. */
+  fellAt: number;
+  held: boolean;
+  /** Seconds since the last buzz of the saber locks. */
+  buzz: number;
+  /** The `shots` of each other player at the last frame, and what the katana reads of him. */
+  seen: Map<number, number>;
+  /** The health of each other player at the last frame, whether he was down, and his vertical speed. */
+  lives: Map<number, [number, boolean, number]>;
+  blades: Map<number, Blade>;
+  /** The own cuts started in the live steps since the last frame. */
+  cuts: number[];
+  /** Each other player's charge at the last frame: the strength of his next shot. */
+  charges: Map<number, number>;
+  /** Each other player's dash timer at the last frame: a xenomorph's dash is heard as it goes up. */
+  dashed: Map<number, number>;
+  /** The own rail gun's hum and its bolt's buzz, started when it is first in hand. */
+  hum: Loop | undefined;
+  buzzing: Loop | undefined;
+  charging: Loop | undefined;
+  /** The own shoulder cannon's lock (lock()). */
+  locked: Vec3 | undefined;
+}
+
+/** The weapon in the hand of `p`: 0 the gun, 1 the katana, 2 the rail gun, -1 none. */
+/** Whether a player's swing is a blow of his fists: no weapon at all. */
+export const fists = (p?: Blade) => !!p && (!p.blade || !!p.fists) && handOf(p) < 0;
+
+/** The combat's state at its start, around its dependencies (createCombat's arguments). */
+export const createState = (
+  world: World,
+  audio: CombatAudio,
+  hud: CombatHud,
+  fx: CombatFx,
+  tracer: CombatTracer,
+  ctl: { pitch: number },
+  balls: CombatBalls,
+  drawn: ((id: number) => Vec3 | undefined) | undefined,
+  voice: (id: number) => number,
+  bodyOf: (id: number) => number | undefined,
+  beast: (id: number) => boolean,
+  hunter: (id: number) => boolean,
+  ninja: (id: number) => boolean,
+): CombatState => {
+  const cues = createCues(world, audio, tracer, balls, voice, bodyOf, beast, hunter);
+  const { rate } = cues;
+  /**
+   * A ninja's throw or shot, heard from `at` (his own when undefined): by the weapon in his hand
+   * (the others' `power` is not on the wire), a smoke bomb tossed underhand.
+   */
+  const throwCue = (p: PlayerState, at?: Vec3) => {
+    const [sound, db] = lobbed(p)
+      ? [SOUND.NINJA_KUNAI, -4]
+      : p.sided
+        ? [SOUND.NINJA_SHURIKEN, -1.5]
+        : p.railed
+          ? [SOUND.NINJA_SPIKE, -3]
+          : p.rifled
+            ? [SOUND.NINJA_KUNAI, -1]
+            : [SOUND.NINJA_BOW, 0];
+    audio.play(sound, at, db, lobbed(p) ? 0.8 * rate() : rate());
+  };
+  /** The muzzle of a runner's gun (his rail gun's in hand), as he fires at what he looks at. */
+  const gun = (p: PlayerState): Vec3 => {
+    // A long gun is shouldered, which only the drawn runner knows (soldier.ts).
+    const d = p.railed || p.rifled || p.flaked ? drawn?.(p.id) : undefined;
+    return d
+      ? [p.x + d[0], p.y + d[1], p.z + d[2]]
+      : tip(...aimed(p, focus(p, world)[0]), kindOf(p), hunter(p.id) && !!p.sided);
+  };
+  return {
+    world,
+    audio,
+    hud,
+    fx,
+    tracer,
+    ctl,
+    balls,
+    beast,
+    hunter,
+    ninja,
+    cues,
+    throwCue,
+    gun,
+    fresh: firsts(),
+    pending: [],
+    thrown: [],
+    pinged: { ping: -Infinity, n: 0 },
+    before: undefined,
+    fellAt: 0,
+    held: false,
+    buzz: 0,
+    seen: new Map<number, number>(),
+    lives: new Map<number, [number, boolean, number]>(),
+    blades: new Map<number, Blade>(),
+    cuts: [],
+    charges: new Map<number, number>(),
+    dashed: new Map<number, number>(),
+    hum: undefined,
+    buzzing: undefined,
+    charging: undefined,
+    locked: undefined,
+  };
+};

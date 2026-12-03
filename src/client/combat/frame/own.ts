@@ -1,0 +1,219 @@
+// The own player's frame: his hits and wounds, his pickups, his weapons' loops and the HUD.
+import { ARMOR_MAX, CHARGE_TAP, TICK_HZ, BLOW } from '../../../shared/constants';
+import { KEY } from '../../../shared/types';
+import type { PlayerState } from '../../../shared/types';
+import { SURVIVAL_DOWN } from '../../../shared/survival';
+import { db } from '../../audio';
+import { blowOf } from '../../gait';
+import { charge, handOf } from '../../gun';
+import { SOUND } from '../../sfx';
+import { isNeutral } from '../../survival/look';
+import { FIST_CUE, THUD } from '../constants';
+import { filled } from '../cues';
+import { life, dreadful } from '../events';
+import { fists } from '../state';
+import type { CombatState } from '../state';
+
+/** The own hits that landed, the xenomorph's hiss, and the weapon drawn or reloaded. */
+const hitsAndHands = (s: CombatState, me: PlayerState, was: PlayerState | undefined) => {
+  const { audio, hud, fx, beast, hunter } = s;
+  const { rate, shing, reloads } = s.cues;
+  if (was && me.hits != was.hits) {
+    audio.play(SOUND.HIT);
+    hud.hit();
+    // A blow of the fists that landed: a thud, and a hook or a lunge kicks the look.
+    if (fists(me)) {
+      const b = blowOf(me, beast(me.id));
+      audio.play(SOUND.TACKLE, undefined, db(THUD[0][b]), THUD[1]);
+      if (b >= BLOW.HOOK) {
+        fx.punch();
+      }
+    }
+    if (me.wield) {
+      audio.play(hunter(me.id) ? SOUND.HUNTER_BLADE_HIT : SOUND.ZAP);
+    }
+  }
+  // The xenomorph hisses as it starts to charge its tail (its dash's shriek is foley.ts's).
+  if (was && beast(me.id) && !(was.charge ?? 0) && (me.charge ?? 0) > 0 && !me.down) {
+    audio.play(SOUND.XENO_HISS, undefined, -5.2, rate());
+  }
+  const f = s.fresh(me) ? handOf(me) : -1;
+  if (was) {
+    // The Hunter's pistol (`sided`) sounds as the marine's gun.
+    shing(was, me, undefined, f, hunter(me.id));
+    reloads(was, me, undefined, f, hunter(me.id) && !me.sided);
+  } else if (me.wield) {
+    // The first frame: a blade he spawns with (the Hunter's, the ninja's) is drawn by the own
+    // body (body.ts), so it sounds too.
+    shing({ ...me, wield: false }, me, undefined, f, hunter(me.id));
+  }
+};
+
+/** The own wounds and pickups: health, armour, double damage, guns and ammo. */
+const lifeAndPickups = (s: CombatState, me: PlayerState, was: PlayerState | undefined) => {
+  const { audio, hud, fx, hunter } = s;
+  // A hit on the armour hurts as one on the health. Each pickup has its sound: an armour,
+  // a health pack, an ammo pack (more rounds in a gun he had); a gun taken is the gun's.
+  if (was && life(me) < life(was)) {
+    const died = me.down > 0 && !was.down;
+    audio.play(died ? SOUND.DOWN : SOUND.HURT);
+    s.cues.cry(me.id, died, undefined, dreadful({ life: life(was), vy: was.vy }, me));
+    fx.wound();
+  } else if (was && life(me) > life(was) && !was.down) {
+    // The super armour: past what a vest gives, its own sound and its name on the screen.
+    const plated = (me.armor ?? 0) > ARMOR_MAX && (me.armor ?? 0) > (was.armor ?? 0);
+    audio.play(
+      plated ? SOUND.PLATE_TAKE : (me.armor ?? 0) > (was.armor ?? 0) ? SOUND.ARMOR : SOUND.PACK,
+    );
+    if (plated) {
+      hud.banner('Super armour', undefined, '#ffc93a');
+    }
+  }
+  // A double damage taken: its sound, and its name on the screen in its red.
+  if (was && me.fury && !was.fury) {
+    audio.play(SOUND.FURY_TAKE);
+    hud.banner('Double damage', undefined, '#ff4a3a');
+  }
+  // The Hunter's `rail` is his shoulder cannon's countdown to a shot back (gun.ts), not a rail
+  // gun picked up: it rises on each shot, silently (the user, 2026-11-24).
+  if (
+    was &&
+    ((was.ammo < 0 && me.ammo >= 0) || (!hunter(me.id) && (me.rail ?? -1) > (was.rail ?? -1)))
+  ) {
+    audio.play(SOUND.GUN);
+  } else if (
+    was &&
+    ((was.ammo >= 0 && me.ammo > was.ammo) ||
+      ((was.rifle ?? -1) >= 0 && (me.rifle ?? -1) > (was.rifle ?? -1)) ||
+      ((was.flak ?? -1) >= 0 && (me.flak ?? -1) > (was.flak ?? -1)))
+  ) {
+    audio.play(SOUND.AMMO);
+  } else if (was && (was.flak ?? -1) < 0 && (me.flak ?? -1) >= 0) {
+    // The flak shotgun taken at its rack.
+    audio.play(SOUND.GUN);
+  }
+};
+
+/** The own trigger pulled dry, the rail gun's hum and buzz, the plasma gun's whine, the bow's creak. */
+const loops = (s: CombatState, me: PlayerState, keys: number, now: number) => {
+  const { audio, beast, hunter, ninja } = s;
+  const trigger = !!(keys & KEY.FIRE);
+  if (
+    trigger &&
+    !s.held &&
+    (me.flaked ? me.flak : me.railed ? me.rail : me.ammo) == 0 &&
+    !me.down
+  ) {
+    audio.play(SOUND.DRY);
+  }
+  s.held = trigger;
+  // A soft hum while the rail gun is in hand; while its bolt goes out, an electric buzz
+  // over it, its pitch going up and down.
+  if (me.railed || s.hum) {
+    s.hum ??= audio.loop?.(SOUND.HUM);
+    s.buzzing ??= audio.loop?.(SOUND.BUZZ);
+    // The Hunter's shoulder cannon takes the rail gun's slot but not its hum (the user,
+    // 2026-11-24: no sound while it reloads).
+    const on = me.railed && !me.down && !hunter(me.id) && !ninja(me.id);
+    s.hum?.set(on ? 0.18 : 0, 1);
+    s.buzzing?.set(on && me.zapping ? 0.55 : 0, s.cues.wail(now));
+  }
+  // The plasma gun charging (the user, 2026-11-09): a whine past a tap, rising with the
+  // charge, louder as it fills.
+  if (me.ammo >= 0 || s.charging) {
+    s.charging ??= audio.loop?.(SOUND.CHARGE);
+    // The xenomorph's charge is its tail's: no gun whine (the user, 2026-11-23).
+    const off =
+      me.wield ||
+      me.down ||
+      beast(me.id) ||
+      (hunter(me.id) && me.railed) ||
+      ninja(me.id) ||
+      (me.charge ?? 0) < CHARGE_TAP;
+    const c = off ? -1 : filled(me.charge);
+    s.charging?.set(c < 0 ? 0 : 0.2 + 0.25 * c, 0.8 + 1.2 * Math.max(c, 0));
+  }
+  // The ninja's yumi drawn: the bamboo creaks as the pull starts.
+  if (
+    ninja(me.id) &&
+    !me.wield &&
+    !me.sided &&
+    !me.railed &&
+    !me.rifled &&
+    (me.charge ?? 0) > 0 &&
+    !(s.before?.charge ?? 0)
+  ) {
+    audio.play(SOUND.NINJA_BOW_DRAW, undefined, -3);
+  }
+};
+
+/** The own vitals on the HUD: health, ammo and magazines of the weapon in hand, armour. */
+const vitals = (s: CombatState, me: PlayerState) => {
+  const rail = me.rail ?? -1;
+  // The ninja's darts are counted as they are, as his other weapons.
+  const counted = s.ninja(me.id);
+  // The Hunter's `rail` counts down to his cannon's next shot back and `cap` holds its shots
+  // (gun.ts): the shots left, nothing in reserve.
+  const own = s.hunter(me.id);
+  // The Hunter's pistol in hand shows its own shots and battery (`side`, `sideMag`).
+  const side = !!me.sided;
+  s.hud.vitals(
+    me.hp,
+    side ? (me.side ?? -1) : me.ammo,
+    !!me.blade,
+    !!me.wield,
+    rail < 0 ? -1 : own ? 0 : counted ? rail : charge(rail),
+    !!me.railed,
+    me.flaked
+      ? (me.shells ?? 0)
+      : me.rifled
+        ? own
+          ? +!me.clip
+          : (me.clip ?? 0)
+        : me.railed
+          ? own || counted
+            ? (me.cap ?? 0)
+            : charge(me.cap ?? 0)
+          : side
+            ? (me.sideMag ?? 0)
+            : (me.mag ?? 0),
+    !!me.reload,
+    me.rifle ?? -1,
+    !!me.rifled,
+    me.nades ?? 0,
+    me.armor ?? 0,
+    !!me.fists,
+    side,
+    side ? me.ammo : (me.side ?? -1),
+    me.flak ?? -1,
+    !!me.flaked,
+  );
+};
+
+/** The own player's frame, from his state at the last one (`before`), which it then updates. */
+export const ownFrame = (s: CombatState, me: PlayerState, keys: number, now: number) => {
+  const was = s.before;
+  hitsAndHands(s, me, was);
+  lifeAndPickups(s, me, was);
+  loops(s, me, keys, now);
+  vitals(s, me);
+  s.cuts.forEach(c => s.cues.swish(c, undefined, s.hunter(me.id) && c < FIST_CUE));
+  // Survival holds the count at DOWN_TICKS until SURVIVAL_DOWN is nearly over (room/waves.ts):
+  // the time left is counted here from the fall.
+  if (me.down && !s.fellAt) {
+    s.fellAt = performance.now();
+  } else if (!me.down) {
+    s.fellAt = 0;
+  }
+  const rest = isNeutral() && s.fellAt ? SURVIVAL_DOWN - (performance.now() - s.fellAt) / 1000 : 0;
+  s.hud.down(s.fx.lie, Math.max(me.down / TICK_HZ, rest));
+  s.before = { ...me };
+};
+
+/** No own player: no last state, and his loops silent. */
+export const ownGone = (s: CombatState) => {
+  s.before = undefined;
+  s.hum?.set(0, 1);
+  s.buzzing?.set(0, 1);
+  s.charging?.set(0, 1);
+};

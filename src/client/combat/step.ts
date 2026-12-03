@@ -1,0 +1,87 @@
+// One live step of the own player: the recoil and the kick of each shot, the swish and the punch of a cut.
+import { MAX_PITCH, RECOIL } from '../../shared/constants';
+import { lobbed } from '../../shared/plasma';
+import { ARROW, ARROW_FULL } from '../../shared/ninja/constants';
+import { CUT } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
+import { blowOf } from '../gait';
+import { HEAVY_CUE, FIST_CUE } from './constants';
+import { fired, swung, struck } from './events';
+import { FLAK_SHAKE, bucked, kickOf } from './flak';
+import { fists } from './state';
+import type { CombatState } from './state';
+
+/** The step's shots: kept for the next frame, and the look kicked up and the view shaken by each. */
+const recoil = (s: CombatState, n: number, b?: PlayerState) => {
+  const { ctl, fx, hunter, ninja } = s;
+  if (n && b) {
+    s.pending.push({ ...b });
+    s.thrown.push(n);
+  }
+  // The flak shotgun's shot throws its balls at once: one kick.
+  if (n && b?.flaked) {
+    ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + kickOf(bucked(n)));
+    fx.fire(FLAK_SHAKE[+bucked(n)], true);
+  }
+  for (let i = 0; i < (b?.flaked ? 0 : n); i++) {
+    // A charged shot kicks the look up to 3.4 times as far; the laser rifle's, 20 a second, a third as far.
+    // A grenade bucks the rifle in the left hand as hard as a half charge.
+    const nade = !!b && lobbed(b);
+    // The rail gun's ring does not kick the look; it shakes the view as a grenade does.
+    // The Hunter's pistol, a hand cannon (the user, 2026-11-28: a Desert Eagle), climbs 2.5 times
+    // as far, and charged up to 17.5 times.
+    const heavy = !!b?.sided && hunter(b.id) && !b.railed && !b.rifled;
+    const power = b?.power ?? 1;
+    // The ninja's throws and his bow barely move the look, and kick no gun in view.
+    const thrown = !!b && ninja(b.id) && !b.wield;
+    if (thrown) {
+      const bow = power >= ARROW && power <= ARROW_FULL;
+      ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + RECOIL * (bow ? 0.8 : nade ? 0.5 : 0.25));
+      continue;
+    }
+    const k = nade
+      ? 2
+      : b?.railed
+        ? 0
+        : b?.rifled
+          ? 0.3
+          : heavy
+            ? 2.5 * (1 + 1.5 * (power - 1))
+            : 1 + 0.6 * (power - 1);
+    ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + RECOIL * k);
+    // The Hunter's shoulder cannon jolts the view as a plain shot.
+    const cannon = !!b?.railed && hunter(b.id);
+    const shot = nade || (b?.railed && !cannon) ? 3 : cannon ? 1 : b?.power;
+    if (heavy && !nade) {
+      fx.fire(shot, true);
+    } else {
+      fx.fire(shot);
+    }
+  }
+};
+
+/** The step's cut or blow: its swish kept for the next frame, its punch when it strikes. */
+const cutOf = (s: CombatState, a?: PlayerState, b?: PlayerState) => {
+  const { fx } = s;
+  const xeno = !!b && s.beast(b.id);
+  const c = swung(a, b, xeno);
+  if (c >= 0) {
+    s.cuts.push(fists(b) ? FIST_CUE + blowOf(b!, xeno) : c + (b?.heavy ? HEAVY_CUE : 0));
+  }
+  if (b && struck(a, b, xeno) && fists(b)) {
+    fx.blow(blowOf(b, xeno));
+  } else if (b && struck(a, b)) {
+    fx.cut(b.cut ?? 0);
+    // The ARC cut throws its arc of energy at its strike.
+    if (b.cut == CUT.ARC_L || b.cut == CUT.ARC_R) {
+      s.pending.push({ ...b });
+    }
+  }
+};
+
+/** One live step of the own player, its state before and after (Combat.step()). */
+export const stepCombat = (s: CombatState, a?: PlayerState, b?: PlayerState) => {
+  const n = fired(a, b);
+  recoil(s, n, b);
+  cutOf(s, a, b);
+};

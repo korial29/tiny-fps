@@ -48,7 +48,7 @@ export const NAME = 'DESMOND';
 export const SEAT = [-3.0, 1.4, 0.55];
 /** The chair's back: how far behind the seat's middle its front is, its half width and its top over the floor. */
 const [BACK, HALF, TOP] = [0.22, 0.26, 1.07];
-/** How far over the seat point the rider's pose sits on its cushion (gait.test.ts' CUSHION). */
+/** How far over the seat point the rider's pose sits on its cushion (gait/rover.test.ts' CUSHION). */
 const CUSHION = 0.13;
 /** The skin's level of detail: the near one, as the wreck's captain. */
 const LOD = 1;

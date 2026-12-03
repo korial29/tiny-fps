@@ -526,7 +526,7 @@ cells in place of 27 saved only 0.4 ms: the rest was the loop's weight on the wh
     apart; multiplying it by a factor that is 0 elsewhere still pays for it on every pixel.
 14. **What a map does not have is not compiled in.** Code for one map or one class only goes under
     an `#ifdef` that `fragOf()` defines where it is needed (`MOON`, `NINJA`), not behind a uniform
-    at 0: unrun, it still slows the whole program. `render.test.ts` checks that Highline's shader
+    at 0: unrun, it still slows the whole program. `render/glsl.test.ts` checks that Highline's shader
     has none of the moon's and the moon's none of the ninja's. What a part of the scene does not draw is not compiled into its program either (`LAND`, `FLESH`, `ORB`, and `DEPTH` for the shadow maps, whose fragment shader only discards): a material's code goes under `FL()` or `LD()`, or its own `#ifdef`. A class's code goes under its own `#define`, given by `rolesOf()` of the map (`NINJA`); a scene uniform is set with `uni()`, never on the GL (a test checks it), or only one program gets it.
 
 15. **Look at a frame with the runners up close, on every map.** A cost that only shows when a few

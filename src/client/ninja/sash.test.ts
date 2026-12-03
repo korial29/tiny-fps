@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BELT, BROWN, armor } from './armor';
-import { SHINE, STRIDE } from './mesh';
-import { JOINT as J, axis, mul, rest, solve } from './rig';
+import { BELT, BROWN, armor } from '../armor';
+import { SHINE, STRIDE } from '../mesh';
+import { JOINT as J, axis, mul, rest, solve } from '../rig';
 import { HIPS, SASH_Y, SKIRT, TABARD, blades, drape } from './sash';
-import { body, palette, skin } from './skin';
+import { body, palette, skin } from '../skin';
 
 const RED = [0.9, 0.2, 0.1];
 const rows = (v: number[]) =>

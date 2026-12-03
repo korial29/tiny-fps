@@ -1,0 +1,387 @@
+// The ninja's shoulder pads (the user, 2026-11-13, on his picture of a ninja's armour): on each
+// shoulder three lames one over the other, the lowest the longest, each with a plain round end just
+// past the arm, creased down its middle, sloping down over the shoulder to cover it (the user:
+// discreet, but over the shoulders) and turned down onto the arm at its end. A
+// piece of their own, built once for the right shoulder and mirrored: carried at the arm's joint,
+// turned as the collarbone is and a little as the arm (so it lifts when the arm does). And his collar,
+// on the chest at the neck's foot.
+import { GLOSS, STRIDE, TWILL } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { JOINT as J } from '../rig';
+import type { Quat } from '../rig';
+import { room } from '../verts';
+import { ID, ORIGIN, mesh } from '../store';
+import type { Pieces } from '../store';
+import type { Out } from '../verts';
+
+/**
+ * A lame, from the arm's joint at rest (metres, +x out): where it starts and ends across, its half
+ * width fore and aft, and its height at its start.
+ */
+export const LAMES = [
+  [-0.05, 0.09, 0.115, 0.053],
+  [-0.058, 0.06, 0.102, 0.063],
+  [-0.066, 0.03, 0.089, 0.073],
+];
+/**
+ * His collar, standing round the back of the neck and open in front: how far round from the back it
+ * goes each side (rad), its radius at its foot and how much wider at its top, its foot under the
+ * neck's joint, and its height at the back and at its ends.
+ */
+export const COLLAR = { a: 2.5, r: 0.085, flare: 0.035, foot: -0.035, back: 0.12, end: 0.05 };
+/** How far a lame rises to its point, how far its edges fall from its crease, its thickness, and the share of the arm's turn it takes. */
+// Its point no longer kicks up (the user, 2026-11-17: fold it down onto the arm): it turns down, RISE under 0.
+const [RISE, FALL, THICK, LIFT] = [-0.015, 0.075, 0.007, 0.55];
+/** Where along a lame it is widest. */
+const WIDE = 0.45;
+/** How far a lame slopes down along the shoulder to its end. */
+const SLOPE = 0.085;
+
+/**
+ * The shoulder under the pads (the user, 2026-11-13: the pads went into the shoulder): the top of
+ * the skin round the arm's joint as he stands, measured on it: rising to the neck, falling fast past
+ * the joint, and fore and aft.
+ * A lame stays `CLEAR` over it, each one `STACK` more than the one under.
+ */
+const shoulder = (x: number, z: number) => {
+  const out = Math.max(x - 0.02, 0);
+  const t = Math.min(Math.max((x + 0.04) / 0.06, 0), 1);
+  const [front, back] = [FRONT[0] + (FRONT[1] - FRONT[0]) * t, REAR[0] + (REAR[1] - REAR[0]) * t];
+  return 0.038 - 0.4 * x - out * (0.5 + 18 * out) - (z < 0 ? front : back) * z * z;
+};
+/**
+ * How fast it falls in front (the user, 2026-11-13: wrap the front of the shoulders), by the neck
+ * and from over the joint on: there the skin falls some 4 cm in 6, by the neck far less.
+ */
+const FRONT = [3, 9];
+/**
+ * And behind (the user, 2026-11-17: wrap the shoulder round to the back): level by the neck, over
+ * the blade; falling past the joint, round the back of the arm. 7 there went 1 mm into her shoulder
+ * behind the joint, where her skin falls less than his.
+ */
+const REAR = [2.5, 5.5];
+// Closer (the user, 2026-11-17: a void between the pads and the shoulders), then clear again, with
+// their edges falling less: they went into the arm as it moved.
+const [CLEAR, STACK] = [0.016, 0.008];
+/** How round the lame's turn onto the shoulder is (m): the width of the smooth maximum. */
+const EASE = 0.016;
+
+/**
+ * The lames' front half (the user, 2026-11-13: wrap the front of the shoulders more): this much
+ * wider than their back half, and falling this much further, down over the front of the shoulder
+ * (1.6 plunged too steeply, the user, 2026-11-13), down onto the chest piece (the user: fill the
+ * gap between the pads and the plates).
+ */
+export const FORE = { wide: 1.25, fall: 1 };
+/** Their back half (the user, 2026-11-13: the pads go on behind too): as FORE, over the shoulder blade. */
+export const AFT = { wide: 1.2, fall: 1.3 };
+/**
+ * How a lame falls from its crease to its edges, as a power of the way across: round over the
+ * shoulder, not a roof's straight slope (the user, 2026-11-13: round the slope; it was 1.3).
+ */
+export const CROWN = 2;
+
+/** The lame `i` at `u` across it (-1 its front edge, 1 its back) and `v` along it, `d` under its top. */
+const at = (i: number, u: number, v: number, d = 0): Vec3 => {
+  const l = LAMES[i];
+  // A plain round end (the user, 2026-11-17: a simpler edge; it tapered straight to a point, three
+  // of them a zigzag).
+  const w = v < WIDE ? 0.85 + (0.15 * v) / WIDE : Math.sqrt(1 - ((v - WIDE) / (1 - WIDE)) ** 2);
+  const fore = u < 0;
+  const half = fore ? FORE : AFT;
+  const [x, z] = [l[0] + (l[1] - l[0]) * v, 0.01 + u * w * l[2] * half.wide];
+  const y = l[3] - SLOPE * v + RISE * v ** 3 - FALL * w * Math.abs(u) ** CROWN * half.fall;
+  // Eased onto the shoulder rather than bent onto it at once: no kink where it starts to follow it.
+  const [a, b] = [y, shoulder(x, z) + CLEAR + i * STACK];
+  return [x, (a + b + Math.sqrt((a - b) ** 2 + EASE * EASE)) / 2 - d, z];
+};
+
+/** The lame's top's normal at `u`, `v`, off its slopes: shaded round, not in facets. */
+const atN = (i: number, u: number, v: number): Vec3 => {
+  const e = 1e-3;
+  const [p, q] = [at(i, Math.min(u + e, 1), v), at(i, Math.max(u - e, -1), v)];
+  const [f, g] = [at(i, u, Math.min(v + e, 1)), at(i, u, Math.max(v - e, 0))];
+  const [s, t] = [p.map((c, j) => c - q[j]), f.map((c, j) => c - g[j])];
+  const n = [s[1] * t[2] - s[2] * t[1], s[2] * t[0] - s[0] * t[2], s[0] * t[1] - s[1] * t[0]];
+  const k = (Math.hypot(...n) || 1) * (n[1] < 0 ? -1 : 1);
+  return [n[0] / k, n[1] / k, n[2] / k];
+};
+
+/** The collar at `u` round it (-1 to 1) and `v` up it, `d` inside its outer face. */
+const ring = (u: number, v: number, d = 0): Vec3 => {
+  const { a, r, flare, foot, back, end } = COLLAR;
+  const h = v * (back - (back - end) * u * u);
+  const q = r + (flare * h) / back - d;
+  return [q * Math.sin(u * a), foot + h, 0.008 + q * Math.cos(u * a)];
+};
+
+/**
+ * The marine's shoulder bell (the user, 2026-11-13, on a picture of a trooper's armour: a big round
+ * shell over each shoulder, hanging over the top of the arm): from the arm's joint at rest, its
+ * middle across, its radius out and fore and aft, its top, how far round it goes each side of
+ * straight out (rad), its length at its outer middle and how much shorter at its ends, and how much
+ * it flares at its rim; and her bell's size to his.
+ */
+export const BELL = {
+  x: -0.012,
+  r: [0.09, 0.092],
+  top: 0.064,
+  a: 1.9,
+  len: 0.2,
+  cut: 0.075,
+  flare: 0.06,
+  fem: 0.8,
+};
+/** The share of its length that is its dome, a quarter of a round; under it the bell is straight. */
+const DOME = 0.55;
+
+/** The bell at `u` round it (-1 its front end, 1 its back) and `v` down it, `d` inside its outer face. */
+const bell = (u: number, v: number, d = 0): Vec3 => {
+  const { x, r, top, a, len, cut, flare } = BELL;
+  const [l, t] = [len - cut * u * u, (Math.min(v / DOME, 1) * Math.PI) / 2];
+  // Round as a ball down to its widest, then straight, flaring a little.
+  const w = Math.sin(t) + flare * Math.max(v - DOME, 0);
+  const drop = l * DOME * (1 - Math.cos(t)) + l * Math.max(v - DOME, 0);
+  return [
+    x + (r[0] - d) * w * Math.cos(u * a),
+    top - d * Math.cos(t) - drop,
+    (r[1] - d) * w * Math.sin(u * a),
+  ];
+};
+/** Its outer face's normal there, off its slopes: smooth shading, no facets. */
+const bellN = (u: number, v: number): Vec3 => {
+  const e = 1e-3;
+  const [p, q] = [bell(u + e, v), bell(u - e, v)];
+  const [f, g] = [bell(u, Math.min(v + e, 1)), bell(u, Math.max(v - e, 1e-4))];
+  const [s, t] = [p.map((c, i) => c - q[i]), f.map((c, i) => c - g[i])];
+  const n = [s[1] * t[2] - s[2] * t[1], s[2] * t[0] - s[0] * t[2], s[0] * t[1] - s[1] * t[0]];
+  const k = Math.hypot(...n);
+  // At its top the slopes round it are nil: up.
+  return k < 1e-12 ? [0, 1, 0] : [n[0] / k, n[1] / k, n[2] / k];
+};
+
+/**
+ * The band round the bell (the user, 2026-11-13: more detail on the astronaut): its rows of the
+ * bell's outer face, drawn in `pads()`'s `band` colour, and the shade that tells them.
+ */
+export const BAND = { rows: [8], shade: 2 };
+
+/** A lame's quads across and along it (its top shaded round, so ten across). */
+const [LAME_COLS, LAME_ROWS] = [10, 6];
+/** A lame's quads: its top and underside, its inner end, its front and back edges. */
+export const LAME_QUADS = LAME_COLS * LAME_ROWS * 2 + LAME_COLS + LAME_ROWS * 2;
+
+/** The ninja's collar (the user, 2026-11-13: vary the colours): brown cloth, matte. */
+export const COLLAR_CLOTH = [0.3, 0.18, 0.1];
+
+/** Built once at each level: the full one, and the far one (`pads()`'s `far`). */
+const made: number[][][] = [];
+
+/**
+ * A far runner's pieces: a lame's quads across and along it, the collar's round it, the bell's
+ * round it and the heights down it where its rows meet (the band's row kept as it is).
+ */
+const FAR = { cols: 4, rows: 3, collar: 8, bell: 10, down: [0, 0.2, 0.4, 0.55, 8 / 12, 9 / 12, 1] };
+
+/** The right pad at rest: triangles of [x, y, z, nx, ny, nz, shade], the shade 1 on top. Coarser `far`. */
+const make = (far: boolean) => {
+  const [COLS, ROWS] = far ? [FAR.cols, FAR.rows] : [LAME_COLS, LAME_ROWS];
+  let out: number[] = [];
+  const quad = (p: Vec3[], shade: number) => {
+    // Its normal off its diagonals; its corners wound to face that way.
+    const [e, f] = [p[2].map((c, j) => c - p[0][j]), p[1].map((c, j) => c - p[3][j])];
+    const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+    const k = Math.hypot(...n) || 1;
+    [0, 2, 1, 0, 3, 2].forEach(i => out.push(...p[i], n[0] / k, n[1] / k, n[2] / k, shade));
+  };
+  for (let l = 0; l < LAMES.length; l++) {
+    for (let c = 0; c < COLS; c++) {
+      const [u0, u1] = [(2 * c) / COLS - 1, (2 * (c + 1)) / COLS - 1];
+      for (let r = 0; r < ROWS; r++) {
+        const [v0, v1] = [r / ROWS, (r + 1) / ROWS];
+        // Its top, wound to face up, each corner with the surface's own normal; its underside.
+        const from = out.length;
+        quad([at(l, u0, v0), at(l, u0, v1), at(l, u1, v1), at(l, u1, v0)], 1);
+        [
+          [u0, v0],
+          [u1, v1],
+          [u0, v1],
+          [u0, v0],
+          [u1, v0],
+          [u1, v1],
+        ].forEach(([u, v], k) => {
+          const o = from + k * 7 + 3;
+          [out[o], out[o + 1], out[o + 2]] = atN(l, u, v);
+        });
+        quad(
+          [at(l, u0, v0, THICK), at(l, u1, v0, THICK), at(l, u1, v1, THICK), at(l, u0, v1, THICK)],
+          0.4,
+        );
+      }
+      // Its inner end's edge.
+      quad([at(l, u0, 0), at(l, u1, 0), at(l, u1, 0, THICK), at(l, u0, 0, THICK)], 0.7);
+    }
+    for (let r = 0; r < ROWS; r++) {
+      const [v0, v1] = [r / ROWS, (r + 1) / ROWS];
+      // Its front and back edges.
+      quad([at(l, -1, v1), at(l, -1, v0), at(l, -1, v0, THICK), at(l, -1, v1, THICK)], 0.7);
+      quad([at(l, 1, v0), at(l, 1, v1), at(l, 1, v1, THICK), at(l, 1, v0, THICK)], 0.7);
+    }
+  }
+  const pad = out;
+  out = [];
+  const round = far ? FAR.collar : 16;
+  for (let c = 0; c < round; c++) {
+    const [u0, u1] = [c / (round / 2) - 1, (c + 1) / (round / 2) - 1];
+    for (const [v0, v1] of far
+      ? [[0, 1]]
+      : [
+          [0, 0.5],
+          [0.5, 1],
+        ]) {
+      quad([ring(u0, v0), ring(u0, v1), ring(u1, v1), ring(u1, v0)], 1);
+      quad(
+        [ring(u0, v0, THICK), ring(u1, v0, THICK), ring(u1, v1, THICK), ring(u0, v1, THICK)],
+        0.4,
+      );
+    }
+    quad([ring(u0, 1), ring(u0, 1, THICK), ring(u1, 1, THICK), ring(u1, 1)], 0.7);
+  }
+  for (const u of [-1, 1]) {
+    const p = [ring(u, 0), ring(u, 1), ring(u, 1, THICK), ring(u, 0, THICK)];
+    quad(u < 0 ? p.reverse() : p, 0.7);
+  }
+  const collar = out;
+  out = [];
+  const [BC, BR] = [far ? FAR.bell : 20, 12];
+  const down = far ? FAR.down : Array.from({ length: BR + 1 }, (_, r) => r / BR);
+  for (let c = 0; c < BC; c++) {
+    const [u0, u1] = [(2 * c) / BC - 1, (2 * (c + 1)) / BC - 1];
+    for (let r = 0; r + 1 < down.length; r++) {
+      const [v0, v1] = [down[r], down[r + 1]];
+      // Its outer face, each corner with the surface's own normal.
+      const from = out.length;
+      quad(
+        [bell(u0, v0), bell(u0, v1), bell(u1, v1), bell(u1, v0)],
+        BAND.rows.some(b => v0 === b / BR && v1 === (b + 1) / BR) ? BAND.shade : 1,
+      );
+      [
+        [u0, v0],
+        [u1, v1],
+        [u0, v1],
+        [u0, v0],
+        [u1, v0],
+        [u1, v1],
+      ].forEach(([u, v], i) => {
+        const [n, o] = [bellN(u, v), from + i * 7 + 3];
+        // Out, as the flat normal the quad was wound by.
+        const k = n[0] * out[o] + n[1] * out[o + 1] + n[2] * out[o + 2] < 0 ? -1 : 1;
+        [out[o], out[o + 1], out[o + 2]] = [n[0] * k, n[1] * k, n[2] * k];
+      });
+      quad(
+        [bell(u0, v0, THICK), bell(u1, v0, THICK), bell(u1, v1, THICK), bell(u0, v1, THICK)],
+        0.4,
+      );
+    }
+    quad([bell(u0, 1), bell(u1, 1), bell(u1, 1, THICK), bell(u0, 1, THICK)], 0.7);
+  }
+  return [pad, collar, out];
+};
+
+/**
+ * Appends the ninja's shoulder pads and his collar on the solved pose `s`, the pads in `color` (the
+ * sash's grey for him, brushed metal), the collar in COLLAR_CLOTH;
+ * smaller on the woman (`build`). Or the `marine`'s shoulder bells, and no collar, with a band
+ * round them in `band` (the astronaut's team colour on his white bells).
+ */
+export const pads = (
+  out: Out,
+  s: { pos: Vec3[]; rot: Quat[] },
+  build = 0,
+  color = [0.5, 0.5, 0.5],
+  marine = false,
+  band = color,
+  /** A far runner's: fewer quads. */
+  far = false,
+  /** The frame's pieces of the store: each pad and the collar go there, built once (store.ts). */
+  list?: Pieces,
+  /** Reuse the layered shoulder pieces without the ninja's collar. */
+  shouldersOnly = false,
+) => {
+  const [lames, collar, shell] = (made[+far] ??= make(far));
+  const pad = marine ? shell : lames;
+  // Hers smaller; her bells slimmer still (the user, 2026-11-13: over the shoulder, but finer).
+  const k = build ? (marine ? BELL.fem : 0.9) : 1;
+  /** The piece `m` into `to` at `o` turned by `rot`, `kk` its size, mirrored with `side` -1; of `cloth` when given, matte. */
+  const place = (
+    to: Out,
+    m: number[],
+    o: Vec3,
+    rot: Quat,
+    side: number,
+    kk: number,
+    cloth?: number[],
+  ) => {
+    let w = to.length;
+    const dst = room(to, (m.length / 7) * STRIDE);
+    const [qx, qy, qz, qw] = rot;
+    for (let i = 0; i < m.length; i += 7 * 3) {
+      // Mirrored: its corners in the other order.
+      for (let e = 0; e < 3; e++) {
+        const j = i + (side > 0 ? e : (3 - e) % 3) * 7;
+        // turn() written out, in plain numbers: a pad is some three thousand vertices a frame.
+        const x = m[j] * kk * side;
+        const y = m[j + 1] * kk;
+        const z = m[j + 2] * kk;
+        const tx = 2 * (qy * z - qz * y);
+        const ty = 2 * (qz * x - qx * z);
+        const tz = 2 * (qx * y - qy * x);
+        dst[w] = o[0] + (x + qw * tx + qy * tz - qz * ty);
+        dst[w + 1] = o[1] + (y + qw * ty + qz * tx - qx * tz);
+        dst[w + 2] = o[2] + (z + qw * tz + qx * ty - qy * tx);
+        const nx = m[j + 3] * side;
+        const ny = m[j + 4];
+        const nz = m[j + 5];
+        const sx = 2 * (qy * nz - qz * ny);
+        const sy = 2 * (qz * nx - qx * nz);
+        const sz = 2 * (qx * ny - qy * nx);
+        dst[w + 3] = nx + qw * sx + qy * sz - qz * sy;
+        dst[w + 4] = ny + qw * sy + qz * sx - qx * sz;
+        dst[w + 5] = nz + qw * sz + qx * sy - qy * sx;
+        const banded = m[j + 6] == BAND.shade;
+        const rgb = banded ? band : (cloth ?? color);
+        const shade = banded ? 1 : m[j + 6];
+        dst[w + 6] = rgb[0] * shade;
+        dst[w + 7] = rgb[1] * shade;
+        // The ninja's are brushed metal as his guard is (the user, 2026-11-17: the sash's grey; they were gold, GILT).
+        dst[w + 8] = shade != 1 || cloth ? -1 : marine ? GLOSS : TWILL;
+        dst[w + 9] = rgb[2] * shade;
+        w += STRIDE;
+      }
+    }
+    to.length = w;
+  };
+  /** Into the frame's vertices, or the piece made once into the store and placed there. */
+  const lay = (key: string, m: number[], o: Vec3, rot: Quat, side: number, cloth?: number[]) =>
+    list
+      ? list.push({
+          m: mesh(`${key} ${+far} ${+marine} ${color} ${band} ${side}`, v =>
+            place(v, m, ORIGIN, ID, side, 1, cloth),
+          ),
+          q: rot,
+          t: o,
+          k,
+        })
+      : place(out, m, o, rot, side, k, cloth);
+  for (const side of [1, -1]) {
+    const [arm, clavicle] = side > 0 ? [J.ARM_R, J.CLAVICLE_R] : [J.ARM_L, J.CLAVICLE_L];
+    const [a, b] = [s.rot[clavicle], s.rot[arm]];
+    const f = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1) * LIFT;
+    const q = a.map((c, i) => c * (1 - LIFT) + b[i] * f);
+    const n = Math.hypot(...q) || 1;
+    lay('pad', pad, s.pos[arm], q.map(c => c / n) as Quat, side);
+  }
+  if (!marine && !shouldersOnly) {
+    lay('collar', collar, s.pos[J.NECK], s.rot[J.CHEST], 1, COLLAR_CLOTH);
+  }
+};

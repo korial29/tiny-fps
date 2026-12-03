@@ -202,6 +202,19 @@ describe("the beach's shader", () => {
     expect(GRAIN).toContain('lc=');
   });
 
+  it('has no repeating caustics tile, no gloss on the submerged bed and a capped mirrored sky', () => {
+    const from = GRAIN.indexOf('if(dp>0.&&dp<6.&&pw<.1)');
+    const caustics = GRAIN.slice(from, GRAIN.indexOf('bw*=(.35', from));
+    // The old warp of sines repeated every 2.4 m (mod 2pi at a scale of 2.6) and drew a grid.
+    expect(caustics).not.toMatch(/mod\(|sin\(|for\(/);
+    expect(caustics.match(/gn\(/g)?.length).toBeGreaterThanOrEqual(4);
+    // The bed loses its wet gloss (bw) by 10 cm under the water line.
+    expect(GRAIN).toContain('bw*=(.35+.65*smoothstep(wl+.12,wl,y))*(1.-smoothstep(0.,.1,dp))');
+    // The sky mirrored in the wet sand and in the sea is capped, so the sun's disc is no white fleck.
+    expect(WET).toContain('min(k,1.)');
+    expect(WATER('0.')).toContain('min(K1(r,0.),1.)');
+  });
+
   it('grains the sand with gradient noise, not value noise, below 1 m', () => {
     for (const k of ['q*2.2', 'q*6.', 'q*28.', 'q*37.', 'q*170.']) {
       expect(GRAIN).not.toContain(`vn(${k}`);
@@ -218,7 +231,8 @@ describe("the beach's shader", () => {
         ),
       );
     }
-    expect(GRAIN.match(/gn\(/g)).toHaveLength(5);
+    // Five octaves, the dunes' mounds, the colour patches, the caustics' warp (2) and their creases (2).
+    expect(GRAIN.match(/gn\(/g)).toHaveLength(11);
     expect(GRAIN.indexOf('if(y<.42){')).toBeLessThan(GRAIN.indexOf('if(dp>0.&&dp<6.&&pw<.1)'));
   });
 

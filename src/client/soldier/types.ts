@@ -1,6 +1,7 @@
 import type { Hold } from '../ninja/pose';
 import type { Wind } from '../ninja/wind';
 import type { Choice, PlayerState } from '../../shared/types';
+import type { Livery } from '../deathmatch/livery';
 import type { Face } from '../expression';
 import type { Prey } from '../xeno/feast/pummel';
 import type { Fours } from '../xeno/fours';
@@ -166,6 +167,8 @@ export interface Dress {
   plated: boolean;
   armored: boolean;
   plate?: number[];
+  /** Where he wears `color`. */
+  livery: Livery;
   marine: boolean;
   /** The katana in hand, out (soldier()'s). */
   blade?: boolean;

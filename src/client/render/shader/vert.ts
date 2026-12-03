@@ -19,7 +19,8 @@ import { COLOURS, REGION, TOP, UNLIT } from '../../skin/head';
 import { CLOTH } from '../../ninja/mask';
 import { CHANNELS } from '../../features';
 import { PLATE, VERT as VERT_TEXELS } from '../../flesh';
-import { OWN } from '../../armor/details';
+import { BREAST, OWN } from '../../armor/details';
+import { SHADE } from '../../hunter/paint';
 import { SCRATCHED } from '../../armor/clip';
 import { BOOT_LAYER, SUIT } from '../constants';
 
@@ -38,6 +39,7 @@ import { BOOT_LAYER, SUIT } from '../constants';
 // (R[1].y vertebrae); their dual
 // quaternions blended as k() blends two joints'. That z is in its red, all CHITIN_X's,
 // put back here, and a fin's chord in its green and blue, stretched by R[0].x as the tail is; a red under 0 is the first ring's, which goes with Sq's first frame alone.
+// Sm 6 is a placed piece in Sc[0], as dark as its own colour is under the Hunter's alloy (hunter/paint.ts).
 // fz() is dissolve() in grasp.ts for a piece the bolt burns (Fz of the way): a triangle past its
 // share collapses to a point, the others drift up and out and glow violet white (ARC), unlit.
 export const VERT = `#version 300 es
@@ -80,8 +82,8 @@ else if(G4.xyz!=vec3(0)){float l=length(R4.xyz);vec3 o=R4.xyz/(l>0.?l:1.),e=cros
 if(sn>1e-6){float cs=dot(o,q);vec3 u=e/sn;s=s*cs+cross(u,s)*sn+u*dot(u,s)*(1.-cs);}
 q-=s;l=length(q);q/=l>0.?l:1.;}
 vec3 l=g(b+6).xyz;bool pl=Sb.w!=0;
-if(l.x<0.)l=Sc[1];else if((K&${OWN})!=0){}else if(pl&&abs(h.w-(${GLOSS}))<.01)l=Sc[0];else if(pl&&(K&1)!=0)l=Sc[0]*.75;else if(pl&&G4.w>0.)l=l.x>.55?vec3(${SCRATCHED[1]}):vec3(${SCRATCHED[0]});
-Wa=(Ak>0.?((K&1)!=0?2.:1.):0.)+(Sb.w==4?4.:0.);N=q;C=vec4(l.xy,h.w,l.z);fz();gl_Position=m*vec4(P,1);return;}
+if(l.x<0.)l=Sc[1];else if(Sb.w==5&&(K&${BREAST})!=0)l=(K&1)!=0?Sc[0]*.75:Sc[0];else if((K&${OWN})!=0){}else if(pl&&abs(h.w-(${GLOSS}))<.01)l=Sc[0];else if(pl&&(K&1)!=0)l=Sc[0]*.75;else if(pl&&G4.w>0.)l=l.x>.55?vec3(${SCRATCHED[1]}):vec3(${SCRATCHED[0]});
+Wa=(Ak>0.?((K&1)!=0?2.:1.):0.)+(Sb.w>3?4.:0.);N=q;C=vec4(l.xy,h.w,l.z);fz();gl_Position=m*vec4(P,1);return;}
 if(Sm==3){float f=c.y,ph=c.w<0.?-1.:floor((${CARD_BASE}-c.z)*${(1 / CARD_STEP).toFixed(1)})*1.7,T=Hs.w,fo=f*step(0.,ph),o2=fo*(.002+.0015*sin(T*2.7+ph));
 vec3 d=.6*f*Hs.xyz+fo*vec3(.005*sin(T*2.3+ph)+.003*sin(T*5.1+ph*1.7),.002*sin(T*3.1+ph*.7),.004*sin(T*1.9+ph*1.3)+.003)+n*o2;
 P=R[1].xyz+r(p+d);N=r(n);C=vec4(Hc.rg*c.x,c.z,Hc.b*c.x);Rp=vec3(c.w<0.?-1.-c.w:c.w,step(c.w,0.),0);Wa=-1.;fz();gl_Position=m*vec4(P,1);return;}
@@ -90,7 +92,7 @@ if(c.x<0.){i=0;l=0.;}l=clamp(l,0.,1.);int u=i*2,v=u+2;float s=dot(Sq[u],Sq[v])<0
 vec4 E=(1.-l)*Sq[u]+s*Sq[v],F=(1.-l)*Sq[u+1]+s*Sq[v+1];float L=length(E);E/=L;F/=L;
 vec3 q=p+vec3(0,c.y,c.w)*(R[0].x-1.),t=cross(E.xyz,q);P=q+2.*(E.w*t+cross(E.xyz,t)+E.w*F.xyz-F.w*E.xyz-cross(F.xyz,E.xyz));t=cross(E.xyz,n);N=n+2.*(E.w*t+cross(E.xyz,t));
 Rp=p;Wa=Ak;C=vec4(${CHITIN_X[0]},${CHITIN_X[1]},c.z,${CHITIN_X[2]});fz();gl_Position=m*vec4(P,1);return;}
-${INST_VERT}P=R[1].xyz+r(p*R[1].w);Rp=p*R[1].w;Wa=Ak;N=r(n);C=c;fz();gl_Position=m*vec4(P,1);
+${INST_VERT}P=R[1].xyz+r(p*R[1].w);Rp=p*R[1].w;Wa=Ak;N=r(n);C=c;if(Sm==6)C.xyw=Sc[0]*(c.x+c.y+c.w)*${SHADE.toFixed(4)};fz();gl_Position=m*vec4(P,1);
 ${DIST_FADE_VERT}if(c.z<-1.03&&c.z>-1.08&&R[1]==vec4(0,0,0,1)){vec3 a=(Hh[0]*vec4(P,1)).xyz,b=(Hh[1]*vec4(P,1)).xyz;Rp=(dot(a,a)<dot(b,b)?a:b)+vec3(${HAND_MARK}.,0,0);}}`;
 
 // A fullscreen triangle from gl_VertexID, no buffer.

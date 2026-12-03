@@ -31,6 +31,8 @@ export interface Draw {
   h?: { rgb: number[]; sw: Vec3; t: number };
   /** How far the rail gun's bolt has burnt it away, 0 to 1 (fried()): the shader does dissolve(). */
   z?: number;
+  /** Painted (hunter/paint.ts): its vertices from `run[0]` up to `run[1]` are drawn in `rgb`, their own shade kept. */
+  c?: { rgb: number[]; run: [number, number] };
   /**
    * Bent by the shader (Sm 5, xeno/bend.ts): a mesh straight along +z, `n` vertebrae `z` long,
    * between frames whose dual quaternions (eight numbers each) carry it onto a xenomorph's tail:
@@ -62,6 +64,8 @@ export interface Flesh {
   woven?: boolean;
   /** The ninja's armour: its trunk is quilted (render.ts). */
   quilt?: boolean;
+  /** Of the ninja's armour, his breastplate takes `plate` (deathmatch/livery.ts). */
+  breast?: boolean;
 }
 
 /** What the vertex shader reads by texel (flesh.ts): four floats each, 2048 a row. */

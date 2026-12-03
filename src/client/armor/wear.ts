@@ -7,7 +7,7 @@ import type { Recipe, Shared } from './types';
 import { REGIONS } from './regions/table';
 import { SCRATCHED } from './clip';
 import { cooking } from './cooking';
-import { ASTRO, MARINE, OWN } from './details';
+import { ASTRO, BREAST, MARINE, OWN } from './details';
 
 const recipes = [new WeakMap<Skin, Recipe>(), new WeakMap<Skin, Recipe>()];
 
@@ -155,15 +155,17 @@ const paint = (
   list: Int32Array,
   plate: number[] | undefined,
   accent: number[],
+  breast: boolean,
 ) => {
   const { by, tint } = S;
-  let same = by.length > 0;
+  let same = by.length > 0 && by[6] === +breast;
   for (let j = 0; j < 3; j++) {
     same &&= by[j] === (plate ? plate[j] : -1) && by[j + 3] === accent[j];
   }
   if (same) {
     return;
   }
+  by[6] = +breast;
   for (let j = 0; j < 3; j++) {
     by[j] = plate ? plate[j] : -1;
     by[j + 3] = accent[j];
@@ -173,8 +175,10 @@ const paint = (
     const kind = t[i + 4];
     // The plates and their walls in `plate` when given; the scratches in their own.
     let rgb = [t[i], t[i + 1], t[i + 2]];
-    // The marine's details keep their own colours.
-    if (!(kind & OWN)) {
+    if (breast && plate && kind & BREAST) {
+      rgb = kind & 1 ? plate.map(v => v * 0.75) : plate;
+    } else if (!(kind & OWN)) {
+      // The marine's details keep their own colours.
       if (rgb[0] < 0) {
         rgb = accent;
       } else if (plate && t[i + 3] == GLOSS) {
@@ -266,11 +270,14 @@ export const armor = (
   accent = [0.8, 0.8, 0.82],
   bare = false,
   view?: ArrayLike<number>,
+  /** The astronaut's details, on plates in `plate` too. */
+  astro = !plate && !ninja,
+  /** Of the ninja's armour, his breastplate in `plate` (deathmatch/livery.ts). */
+  breast = false,
 ) => {
-  const astro = !plate && !ninja;
   const [r, list] = wornOf(s, fine, ninja, astro, bare);
   const S = ((r.s ??= [])[+ninja | (+astro << 1) | (+bare << 2)] ??= shared(r.c, r.t, list));
-  paint(S, r.t, list, plate, accent);
+  paint(S, r.t, list, plate, accent, breast);
   const { o: first, g, x, wall, tint } = S;
   if (Q.length < first.length * 6) {
     Q = new Float64Array(first.length * 6);

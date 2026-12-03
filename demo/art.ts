@@ -336,13 +336,4 @@ export const paintDeathmatch = (g: Paint) => {
   runner(96, 64, '#ffd60a', true);
   rect(g, 50, 70, 4, 4, '#ffe680');
   rect(g, 49, 71, 6, 2, '#fff');
-  // The ranking in the corner: a bar per colour, the longest first.
-  [
-    ['#ff3d4f', 20],
-    ['#2f80ff', 16],
-    ['#2ecc40', 11],
-    ['#ffd60a', 7],
-  ].forEach(([c, n], i) => {
-    rect(g, 4, 4 + i * 4, +n, 2, `${c}`);
-  });
 };

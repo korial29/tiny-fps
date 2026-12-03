@@ -2,7 +2,7 @@
 import { board } from './ranking';
 import type { Row } from './ranking';
 
-/** Writes `rows` into `list` (one <li> each, in their colours) and the two score spans, only when they changed. */
+/** Writes `rows` into `list` (one <bdo> each (an <li> is a segment of the health bar), in their colours) and the two score spans, only when they changed. */
 export const createBoard = (list: HTMLElement, mine: HTMLElement, lead: HTMLElement) => {
   let shown = '';
   const text = (el: HTMLElement, s: string, color = '') => {
@@ -28,7 +28,7 @@ export const createBoard = (list: HTMLElement, mine: HTMLElement, lead: HTMLElem
         list.lastElementChild!.remove();
       }
       while (list.children.length < lines.length) {
-        list.append(document.createElement('li'));
+        list.append(document.createElement('bdo'));
       }
       lines.forEach((r, i) => {
         const li = list.children[i] as HTMLElement;

@@ -1,0 +1,98 @@
+// The own shots of the frame: their flashes, sounds and balls from the own muzzle, and its charge.
+import { throwHand } from '../../ninja/wind';
+import { CHARGE_TAP } from '../../../shared/constants';
+import { lobbed } from '../../../shared/plasma';
+import type { PlayerState } from '../../../shared/types';
+import { NADE_MUZZLE, RIFLE_MUZZLE } from '../../gun';
+import { basis } from '../../mesh';
+import type { Vec3 } from '../../mesh';
+import { SOUND } from '../../sfx';
+import { filled, heat } from '../cues';
+import { muzzleOf } from '../events';
+import { blast, bucked } from '../flak';
+import type { CombatState } from '../state';
+import type { View } from '../types';
+
+/** The own shots since the last frame, from the own muzzle in view `v`, which it returns. */
+export const ownShots = (s: CombatState, v: View, now: number): Vec3 => {
+  const { audio, tracer, balls, hunter, ninja, throwCue } = s;
+  const { rate, laser, lase, cannon, discharge, thump } = s.cues;
+  // The own shots: a flash on the muzzle, and their balls, which leave it.
+  const [, u, f] = basis(v.yaw, v.drawn);
+  const from = muzzleOf(v);
+  tracer.mount(from);
+  for (const [k, p] of s.pending.entries()) {
+    // A double damage running: its sound over the shot's.
+    if (p.fury) {
+      audio.play(SOUND.FURY, undefined, -1.5);
+    }
+    if (p.flaked) {
+      // One barrel's shards or both barrels' pellets, from the barrels that fired.
+      const buck = bucked(s.thrown[k]);
+      balls.flak?.(p, now, buck);
+      blast(tracer, audio, from, basis(v.yaw, v.drawn)[0], buck, p.shells ?? 0, true);
+      continue;
+    }
+    // The Hunter's disc, in the laser rifle's slot (the user, 2026-11-23).
+    const discShot = hunter(p.id) && !!p.rifled;
+    if (p.wield && !discShot) {
+      balls.fire(p, now);
+      continue;
+    }
+    if (ninja(p.id)) {
+      // His throws leave his hand, his arrows and darts their bow and tube: no flash.
+      balls.fire(p, now);
+      throwCue(p);
+      continue;
+    }
+    if (lobbed(p)) {
+      // The launcher's mouth, under and behind the rifle's.
+      const [dy, dz] = [NADE_MUZZLE[1] - RIFLE_MUZZLE[1], RIFLE_MUZZLE[2] - NADE_MUZZLE[2]];
+      thump(p, from.map((c, i) => c + u[i] * dy + f[i] * dz) as Vec3, now);
+      continue;
+    }
+    if (p.rifled && !discShot) {
+      lase(p, from, now);
+      continue;
+    }
+    if (hunter(p.id) && p.railed) {
+      // From the shoulder cannon's muzzle as the own view draws it.
+      cannon(p, from, undefined, s.locked);
+      continue;
+    }
+    if (p.railed) {
+      discharge(p);
+      continue;
+    }
+    // The Hunter's pistol fires plasma, as the marine's gun.
+    const harpoon = hunter(p.id) && !discShot && !p.sided;
+    balls.fire(p, now, harpoon, discShot);
+    if (discShot) {
+      audio.play(SOUND.HUNTER_DISC_THROW, undefined, -2.3, rate());
+    } else {
+      tracer.flash(from, true, heat(p.power), hunter(p.id) && !!p.sided);
+      laser(undefined, p.power, harpoon);
+    }
+  }
+  return from;
+};
+
+/** The own muzzle charging, added to `hot`. */
+export const ownHot = (
+  s: CombatState,
+  from: Vec3 | undefined,
+  me: PlayerState | undefined,
+  hot: { p: Vec3; k: number }[],
+) => {
+  // With a weapon to throw in hand the ninja's `charge` is a throw's wind-up (shared/ninja/throw.ts), not a muzzle's.
+  if (
+    from &&
+    me &&
+    !me.wield &&
+    !(s.ninja(me.id) && throwHand(me) >= 0) &&
+    !s.beast(me.id) &&
+    (me.charge ?? 0) >= CHARGE_TAP
+  ) {
+    hot.push({ p: from, k: filled(me.charge) });
+  }
+};

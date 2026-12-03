@@ -1,0 +1,160 @@
+// Each other player's frame: his shots, cries, charge and dash, cuts, blows and weapons, from what he was.
+import { throwHand } from '../../ninja/wind';
+import { CHARGE_MAX, CHARGE_TAP } from '../../../shared/constants';
+import { strike } from '../../../shared/blade';
+import { powerOf } from '../../../shared/gun';
+import { eyeHeight } from '../../../shared/physics';
+import { lobbed } from '../../../shared/plasma';
+import type { PlayerState } from '../../../shared/types';
+import { db } from '../../audio';
+import { blowOf, blowing } from '../../gait';
+import { handOf } from '../../gun';
+import { basis } from '../../mesh';
+import type { Vec3 } from '../../mesh';
+import { SOUND } from '../../sfx';
+import { HEAVY_CUE, FIST_CUE, THUD } from '../constants';
+import { filled, heat } from '../cues';
+import { swung, life, dreadful } from '../events';
+import { blast, bucked } from '../flak';
+import { fists } from '../state';
+import type { CombatState } from '../state';
+
+/** His rail gun's bolt, and the shot he fired since the last frame (his `shots` went on), heard at `at`. */
+const shots = (
+  s: CombatState,
+  p: PlayerState,
+  at: Vec3,
+  zaps: { a: Vec3; b: Vec3 }[],
+  dt: number,
+  now: number,
+) => {
+  const { audio, tracer, hunter, ninja, gun } = s;
+  const { rate, laser, lase, cannon, discharge, thump, zap } = s.cues;
+  const was = s.seen.get(p.id);
+  if (p.zapping && !(hunter(p.id) && p.railed)) {
+    zap(zaps, p, gun(p), dt, now, at);
+  }
+  if (was !== undefined && p.shots != was && p.fury) {
+    audio.play(SOUND.FURY, at, -1.5);
+  }
+  if (was !== undefined && p.shots != was && p.flaked) {
+    // His flak shotgun's shot: its balls come with the snapshots.
+    const buck = bucked((p.shots - was) & 255);
+    blast(tracer, audio, gun(p), basis(p.yaw, p.pitch)[0], buck, p.shells ?? 0, false, at);
+  } else if (was !== undefined && p.shots != was && ninja(p.id) && !p.wield) {
+    s.throwCue(p, at);
+  } else if (was !== undefined && p.shots != was && lobbed(p)) {
+    thump(p, gun(p), now, at);
+  } else if (was !== undefined && p.shots != was && hunter(p.id) && p.railed) {
+    cannon(p, gun(p), at);
+  } else if (was !== undefined && p.shots != was && p.railed) {
+    discharge(p, at);
+  } else if (was !== undefined && p.shots != was && hunter(p.id) && p.rifled) {
+    audio.play(SOUND.HUNTER_DISC_THROW, at, -2.3, rate());
+  } else if (was !== undefined && p.shots != was && p.rifled) {
+    lase(p, gun(p), now, at);
+  } else if (was !== undefined && p.shots != was) {
+    // His charge at the last frame gives the strength of the shot.
+    const c = s.charges.get(p.id) ?? 0;
+    const power = c >= CHARGE_TAP ? Math.min(powerOf(c), CHARGE_MAX) : 1;
+    tracer.flash(gun(p), false, heat(power), hunter(p.id) && !!p.sided);
+    laser(at, power, hunter(p.id) && !p.sided);
+  }
+  s.seen.set(p.id, p.shots);
+};
+
+/** His cry when hurt, a xenomorph's hiss and shriek, and his muzzle charging, added to `hot`. */
+const lifeAndCharge = (s: CombatState, p: PlayerState, at: Vec3, hot: { p: Vec3; k: number }[]) => {
+  const { audio, beast } = s;
+  const { rate } = s.cues;
+  const lived = s.lives.get(p.id);
+  if (lived && life(p) < lived[0]) {
+    s.cues.cry(p.id, p.down > 0 && !lived[1], at, dreadful({ life: lived[0], vy: lived[2] }, p));
+  }
+  s.lives.set(p.id, [life(p), p.down > 0, p.vy]);
+  // Another xenomorph: a hiss as its tail charges, a shriek as it dashes (its timer went up).
+  const charged = s.charges.get(p.id);
+  if (charged !== undefined && beast(p.id) && !p.down) {
+    if (!charged && (p.charge ?? 0) > 0) {
+      audio.play(SOUND.XENO_HISS, at, -4.4, rate());
+    }
+    if (p.dash > (s.dashed.get(p.id) ?? Infinity)) {
+      audio.play(SOUND.SHRIEK, at, -1.9, rate());
+    }
+  }
+  s.charges.set(p.id, p.charge ?? 0);
+  s.dashed.set(p.id, p.dash);
+  if (
+    (p.charge ?? 0) >= CHARGE_TAP &&
+    p.ammo >= 0 &&
+    !p.wield &&
+    !(s.ninja(p.id) && throwHand(p) >= 0) &&
+    !p.down
+  ) {
+    hot.push({ p: s.gun(p), k: filled(p.charge) });
+  }
+};
+
+/** His swing's swish, his blow's thud (and its knock on the own player), his weapon drawn or reloaded. */
+const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: Vec3) => {
+  const { audio, fx, beast, hunter } = s;
+  const { swish, shing, reloads } = s.cues;
+  const old = s.blades.get(p.id);
+  const c = swung(old, p, beast(p.id));
+  if (c >= 0) {
+    const cue = fists(p) ? FIST_CUE + blowOf(p, beast(p.id)) : c + (p.heavy ? HEAVY_CUE : 0);
+    swish(cue, at, hunter(p.id) && cue < FIST_CUE);
+  }
+  // A blow of his fists the host counted: a thud, and the own player knocked when it is he
+  // that the blow reaches.
+  if (old && p.hits != old.hits && fists(p) && p.swing) {
+    const b = blowOf(p, beast(p.id));
+    audio.play(SOUND.TACKLE, at, db(THUD[0][b]), THUD[1]);
+    if (me && !me.down && strike(s.world, p, [me], blowing(p, beast(p.id))).length) {
+      fx.blow(b, true);
+    }
+  }
+  const f = s.fresh(p) ? handOf(p) : -1;
+  if (old) {
+    shing(old, p, at, f, hunter(p.id));
+    reloads(old, p, at, f, hunter(p.id) && !p.sided);
+  }
+  s.blades.set(p.id, {
+    swing: p.swing,
+    cut: p.cut,
+    wield: p.wield,
+    blade: p.blade,
+    fists: p.fists,
+    heavy: p.heavy,
+    charge: p.charge,
+    down: p.down,
+    railed: p.railed,
+    ammo: p.ammo,
+    reload: p.reload,
+    rifled: p.rifled,
+    clip: p.clip,
+    flaked: p.flaked,
+    flak: p.flak,
+    hits: p.hits,
+  });
+};
+
+/** Another player's frame: his bolts added to `zaps`, his charging muzzle to `hot`. */
+export const otherFrame = (
+  s: CombatState,
+  p: PlayerState,
+  me: PlayerState | undefined,
+  hot: { p: Vec3; k: number }[],
+  zaps: { a: Vec3; b: Vec3 }[],
+  dt: number,
+  now: number,
+) => {
+  const at: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
+  shots(s, p, at, zaps, dt, now);
+  lifeAndCharge(s, p, at, hot);
+  hands(s, p, me, at);
+  // A runner drained by the rail gun's bolt, or shocked by the katana, crackles.
+  if ((p.zap && p.stun > 0) || p.slow) {
+    s.tracer.crackle([p.x, p.y + 1, p.z]);
+  }
+};

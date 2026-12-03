@@ -191,6 +191,13 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - the HUD's pixel-art faces (`face/`: `constants.ts` the colours and sizes,
     `hunter.ts` the runner's head, `beast.ts` the xeno's, `sprite.ts` the
     frames, `mood.ts` `mood()`; `face.ts` re-exports them),
+  - what a state change sounds, shows and shoots (`combat/`: `create.ts`
+    `createCombat()` returns `{lock, step, frame}`; `state.ts` `CombatState`
+    and `createState()`, one object passed to every stage; `step.ts`
+    `stepCombat()`; `frame/frame.ts` `frameCombat()` runs the stages in order:
+    `own.ts` hits, life, loops and vitals, `shots.ts` the own shots and heat,
+    `others.ts` the other players, `world.ts` saber locks, forgotten players
+    and flights),
   - input,
   - the other players' runner (`soldier.ts`: one gait per player, skinned each
     frame, plus the dash streaks; near and close his hands are the own body's

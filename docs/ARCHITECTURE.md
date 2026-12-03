@@ -1392,7 +1392,7 @@ ship left in the empty station goes home after `STATION.RECALL`. On Landfall the
 same rules run a bunker in the forest (`StationDef.kind = 'bunker'`,
 `beach/bunker.ts`, `BEACH.md`; its plan is turned a quarter into red's half, the
 console's user side is `StationDef.front`): its console's strike is a blinding
-flash (`fx.blind(true)`), it is drawn by `src/client/bunker/`, and bots walk to
+flash (`fx.blind(true)`), it is drawn by `src/client/bunker/` (its furniture in `bunker/props/`: `constants.ts`, `furniture.ts`, one file per room, `assembly.ts` for `props`), and bots walk to
 it (`room/bunker.ts`, `walkIn()` in `sortie.ts`).
 
 ### Vehicle damage

@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import { LAYERS, LOOPED, RATE, SOUND, render, seam } from '../sfx';
+import type { Voice } from '../sfx';
+import { peak, rms } from '../../../test/sfx';
+
+/** Two made-up sounds to run the generator on: they stay as they were before the game had its own. */
+const SOUNDS: Record<string, Voice[]> = {
+  // A noise crack over a short thump, and a saw and a square falling out of tune over grit.
+  crack: [
+    [3, 7000, -0.5, 0.002, 0, 0.06, 0, 0.6, 0, 1, 0.8],
+    [0, 220, -5, 0.002, 0, 0.075, 0, 0.3, 0, 1, 0.5],
+  ],
+  growl: [
+    [1, 160, -1.5, 0.003, 0.04, 0.22, 0.2, 0.5, 0, 1, 0.6],
+    [0, 83, -1, 0.003, 0.04, 0.22, 0, 0.3, 0, 1, 0.4],
+    [3, 3000, 0, 0.002, 0, 0.12, 0, 0.4, 0, 1, 0.5],
+  ],
+  // A late voice: it starts 0.22 s after the first.
+  late: [
+    [2, 55, -1, 0.01, 0.01, 0.12, 0, 1, 0, 1, 0.9],
+    [2, 48, -1, 0.01, 0.01, 0.14, 0, 1, 0, 1, 0.6, 0.22],
+  ],
+};
+const LAYERS_FIXTURE = Object.values(SOUNDS);
+
+describe.each(Object.keys(SOUNDS))('%s', name => {
+  const id = Object.keys(SOUNDS).indexOf(name);
+  const s = render(id, LAYERS_FIXTURE);
+
+  it('is deterministic', () => {
+    expect(render(id, LAYERS_FIXTURE)).toEqual(s);
+  });
+
+  it('is audible and within [-1, 1]', () => {
+    expect(peak(s)).toBeGreaterThan(0.3);
+    expect(peak(s)).toBeLessThanOrEqual(1);
+  });
+
+  it('starts and ends silent: no click', () => {
+    expect(Math.abs(s[0])).toBeLessThan(0.01);
+    expect(Math.abs(s[s.length - 1])).toBeLessThan(0.01);
+  });
+
+  it('lasts between 30 ms and a second', () => {
+    expect(s.length).toBeGreaterThan(0.03 * RATE);
+    expect(s.length).toBeLessThan(RATE);
+  });
+});
+
+describe('render', () => {
+  it('delays a voice by its start, and is as long as the latest one ends', () => {
+    const id = Object.keys(SOUNDS).indexOf('late');
+    const s = render(id, LAYERS_FIXTURE);
+    expect(s.length).toBe(Math.round(0.22 * RATE) + Math.ceil((0.01 + 0.01 + 0.14) * RATE));
+    // Between the two thumps the first has decayed: the second is not there yet.
+    expect(peak(s.subarray(0.17 * RATE, 0.2 * RATE))).toBeLessThan(0.1);
+    expect(peak(s.subarray(0.25 * RATE, 0.3 * RATE))).toBeGreaterThan(0.1);
+  });
+});
+
+describe('seam', () => {
+  it('drops the cross-fade from the length and joins the end to the start', () => {
+    const sine = Float32Array.from({ length: 5000 }, (_, i) => Math.sin(i * 0.1));
+    const out = seam(sine, 500);
+    expect(out).toHaveLength(4500);
+    // The first sample is the one that follows the last in the original: no step between them.
+    expect(Math.abs(out[0] - out[out.length - 1])).toBeLessThan(0.11);
+    expect(out[0]).toBe(sine[4500]);
+    expect(out[1000]).toBe(sine[1000]);
+  });
+
+  it('keeps the power through the cross-fade, for noise', () => {
+    let seed = 1;
+    const noise = Float32Array.from(
+      { length: 22000 },
+      () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1,
+    );
+    const out = seam(noise, 2000);
+    expect(rms(out.subarray(0, 2000)) / rms(out.subarray(2000))).toBeGreaterThan(0.9);
+    expect(rms(out.subarray(0, 2000)) / rms(out.subarray(2000))).toBeLessThan(1.1);
+  });
+
+  it.each(LOOPED)(
+    'makes the loop %i a bed that does not click, two seconds long (the Hunter’s static six)',
+    id => {
+      const s = seam(render(id, LAYERS));
+      expect(Math.abs(s.length / RATE - (id == SOUND.STATIC ? 6 : 2))).toBeLessThan(0.01);
+      expect(rms(s)).toBeGreaterThan(0.05);
+      expect(rms(s)).toBeLessThan(0.4);
+      const steps = s.map((x, i) => Math.abs(x - s[(i + 1) % s.length]));
+      const wrap = steps[steps.length - 1];
+      expect(wrap).toBeLessThanOrEqual(steps.subarray(0, -1).reduce((m, x) => Math.max(m, x), 0));
+      expect(peak(s)).toBeLessThan(1.1);
+    },
+  );
+});

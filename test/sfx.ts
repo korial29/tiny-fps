@@ -1,0 +1,28 @@
+// Test helper: small measures of a rendered sound and the game's sounds by name, shared by the sfx
+// tests.
+import { LAYERS, RATE, SOUND, render } from '../src/client/sfx';
+
+export const peak = (s: Float32Array) => s.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+
+export const rms = (s: Float32Array) => Math.sqrt(s.reduce((m, x) => m + x * x, 0) / s.length);
+/** Zero crossings a second. */
+export const crossings = (s: Float32Array) =>
+  s.reduce((n, x, i) => n + +(i > 0 && s[i - 1] < 0 !== x < 0), 0) / (s.length / RATE);
+/** The sound by its name in SOUND. */
+export const sound = (name: keyof typeof SOUND) => render(SOUND[name], LAYERS);
+/**
+ * The pitch of `s` at `t`: the shortest lag from `lag` on that carries most of the energy, walked
+ * up to its top. The shortest, as every other period of a rasp is louder and twice the period
+ * matches better.
+ */
+export const pitch = (s: Float32Array, t: number, lag = 70) => {
+  const a = Math.round(t * RATE);
+  const c = (l: number) => s.subarray(a, a + 1200).reduce((m, x, i) => m + x * s[a + i + l], 0);
+  while (c(lag) < 0.6 * c(0)) {
+    lag++;
+  }
+  while (c(lag + 1) > c(lag)) {
+    lag++;
+  }
+  return RATE / lag;
+};

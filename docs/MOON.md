@@ -247,7 +247,7 @@ wreck on the Bowl's floor).
   bridge's landing, the east stones' approach, each mound and the rover's run-up behind it.
 - **Jumps** (`CROSSINGS`, `hops()`): a point in a crack and the way across; the take-off a metre
   short of the edge, the landing 1.5 m past the far one, a sprint over 5 m of void. The bots' nav
-  links them both ways (`nav.ts`), each flown with the physics in `moon.test.ts`.
+  links them both ways (`nav.ts`), each flown with the physics in `moon/crossings.test.ts`.
 - **Pylons** (`PYLONS`): nine a side in the sinkholes and the cracks' wide parts, tops from -0.4
   to 1.2 m, each within 3.5 m of another or an edge.
 - **Rovers.** Ramps in the relief (`KICKERS`, 1.2 m up over 7 m to the crack's edge, level 4 m
@@ -260,7 +260,7 @@ wreck on the Bowl's floor).
   land). Three rovers a team, parked in sight before the base:
   one facing each two-way ramp, (57, 219) turned toward the west one, off the bots' way to the
   door, and (154, 218); one in front of the dome (90, 208), facing the middle ramp, which a bot
-  boards on its way out. Each ramp is flown by a rover both sides in `moon.test.ts`.
+  boards on its way out. Each ramp is flown by a rover both sides in `moon/crossings.test.ts`.
 - **Moved for room:** the ammo packs to (103, 164.5) and (131, 188), three rocks a few metres
   (36, 156.5), (100, 167), and two pebble sites.
 - **Drawn** (`src/client/moonscape/rift.ts`): every lattice square with an open corner is the

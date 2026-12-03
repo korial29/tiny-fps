@@ -38,6 +38,7 @@ import type * as Traffic from './traffic';
 import { duo } from '../../test/teams';
 import { pose } from '../../test/flesh';
 import { record } from '../../test/draws';
+import { RING } from './render/buffers';
 
 // The traffic is off unless a test turns it on: the draws below are counted to the vertex.
 const cars = vi.hoisted(() => ({ on: false }));
@@ -285,14 +286,17 @@ describe('createRenderer', () => {
         return [to, stamped] as const;
       };
       frame();
-      const [buffer, none] = frame();
-      expect(none).toBe(false);
+      // The frame's buffers are taken in turn: frame n writes to the n-th modulo RING, each its own.
+      const ring = Array.from({ length: RING }, () => frame());
+      expect(ring.map(r => r[1])).toEqual(Array(RING).fill(false));
+      const buffers = ring.map(r => r[0]);
+      expect(new Set(buffers).size).toBe(RING);
       // A step: its print is stamped in this frame, from the prints' queue.
       plant.n = 1;
-      expect(frame()).toEqual([buffer, true]);
+      expect(frame()).toEqual([buffers[0], true]);
       // The frame after it: its vertices still go to the frame's buffer, not into that queue, where
       // they do not fit and the bodies stayed as they were before the step.
-      expect(frame()[0]).toBe(buffer);
+      expect(frame()[0]).toBe(buffers[1]);
     });
 
     it('draws the moon’s stars in the sky, and its Earth wherever the eye is, at the same angle: they are infinitely far', async () => {

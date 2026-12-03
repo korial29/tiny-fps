@@ -3,11 +3,12 @@ import { describe, expect, it } from 'vitest';
 
 const html = readFileSync(new URL('../../demo/index.html', import.meta.url), 'utf8');
 
-describe('demo settings step', () => {
-  it('names the settings under the mode and the map, right before the panel', () => {
-    expect(html).toMatch(
-      /<h3 class="sub setup-sub">Game settings<\/h3>\s*<section class="panel" aria-label="Game settings">/,
-    );
+describe('demo steps', () => {
+  it('shows one section a step: the maps, then the settings', () => {
+    const hidden = html.match(/(form\[data-step='\d'\] [^{]*)\{\s*display: none/)?.[1];
+    expect(hidden).toContain("form[data-step='1'] .panel");
+    expect(hidden).toContain("form[data-step='2'] #maps");
+    expect(html).not.toContain('class="chosen"');
   });
 
   it('has no side column for the settings step', () => {

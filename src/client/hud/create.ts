@@ -105,7 +105,7 @@ export const createHud = (
   let radio: ReturnType<typeof setTimeout> | undefined;
   /** The radio screen's frame request. */
   let tuned = 0;
-  const board = createBoard(one('menu'), red, blue);
+  const board = createBoard(one('hgroup'), red, blue);
   const tint = (el: HTMLElement, team: number) => (el.style.color = teamColor(team));
   [red, redFlag].forEach(el => tint(el, 0));
   [blue, blueFlag].forEach(el => tint(el, 1));
@@ -393,7 +393,7 @@ export const createHud = (
       timer = setTimeout(() => (banner.hidden = true), BANNER_MS);
     },
     ranking(rows, me) {
-      one('menu').hidden = false;
+      one('hgroup').hidden = false;
       board.update(rows, me);
     },
     frags(n) {

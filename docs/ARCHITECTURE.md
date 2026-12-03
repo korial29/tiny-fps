@@ -173,7 +173,9 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     them),
   - the moon helmet's geometry (`helmet/`: `constants.ts` the dimensions and
     colours, `maths.ts` the vector helpers and the shell, visor and guard,
-    `scratches.ts`, `kit.ts` the cached pieces, `assembly.ts` `helmet()`;
+    `scratches.ts`, `kit.ts` the cached pieces (cache, collar and gloss pass over
+    the part builders of `kit/`: `types.ts`, `shell.ts`, `visor.ts`, `guard.ts`,
+    `cheeks.ts`, `intakes.ts`, `plates.ts`, `roof.ts`), `assembly.ts` `helmet()`;
     `helmet.ts` re-exports them),
   - the moon's spaceship as drawn (`craft/`: `constants.ts` the colours, hull,
     engines, feet, lights and vertex budget, `parts.ts` the ring, skin, slab,

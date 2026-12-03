@@ -3,6 +3,7 @@
 # One-time repository setup for the single-branch CI/CD:
 #   - creates the release labels
 #   - protects the `master` branch
+#   - allows auto-merge, for Dependabot's minor and patch bumps
 #
 # Requirements: GitHub CLI (`gh`) authenticated with admin rights on the repo.
 # Usage: ./.github/setup-repo.sh
@@ -55,6 +56,14 @@ JSON
 }
 
 protect_master
+
+# -----------------------------------------------------------------------------
+# Dependabot auto-merge (dependabot-automerge.yml)
+# -----------------------------------------------------------------------------
+echo "Allowing auto-merge and approvals by GitHub Actions..."
+gh api -X PATCH "repos/${REPO}" -F allow_auto_merge=true >/dev/null
+gh api -X PUT "repos/${REPO}/actions/permissions/workflow" \
+  -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true >/dev/null
 
 echo
 echo "Done. Remaining manual steps (see .github/CI.md):"

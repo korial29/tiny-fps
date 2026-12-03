@@ -3,8 +3,19 @@ updates:
   - package-ecosystem: npm
     directory: '/'
     schedule:
-      interval: weekly
+      # Daily, so that a PR left behind master gets another chance the next day.
+      interval: daily
     open-pull-requests-limit: 5
+    # Minor and patch bumps merge unread (dependabot-automerge.yml): leave a bad
+    # release a week to be noticed and pulled from npm.
+    cooldown:
+      default-days: 7
+    # One PR for all of them: separate ones conflict in package-lock.json.
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
     labels:
       - dependencies
       - 'release:patch'

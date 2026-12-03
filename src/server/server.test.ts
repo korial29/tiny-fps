@@ -101,7 +101,7 @@ describe('serve', () => {
     const b = client('/other', 'b');
     const c = client('/', 'c');
     const d = client('/demo?x=1', 'd');
-    await until(() => [a, b, c].every(x => x.roster()) && a.names().length === 2);
+    await until(() => [a, b, c, d].every(x => x.roster()) && a.names().length === 2);
     expect(a.names().sort()).toEqual(['a', 'd']);
     expect(b.names()).toEqual(['b']);
     expect(c.names()).toEqual(['c']);

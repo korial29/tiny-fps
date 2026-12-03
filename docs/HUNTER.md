@@ -154,7 +154,7 @@ user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026
   little toward their points (`WRIST_SPLAY`) and straight. Their housing is
   low and square, with a ribbed rail along each shoulder and a slot for each
   blade in its flat nose. The blades are no deeper than it, so they stay inside it folded and
-  clear of the hand out (`src/client/katana.ts`). They slide out to `SOUND.HUNTER_BLADE_DRAW`: a
+  clear of the hand out (`src/client/katana/wrist.ts`). They slide out to `SOUND.HUNTER_BLADE_DRAW`: a
   loud scrape, each blade's locking click, the bracer's thunk and a ring.
 - **No thrust.** The blades slash where the katana would thrust: FORWARD with FIRE gives `CUT.SLASH`,
   and its special the leap, never the lunge (`cutOf(keys, false)`, `src/shared/blade.ts`).

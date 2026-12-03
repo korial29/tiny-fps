@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { wristBlade } from './katana';
-import { STRIDE, TWILL } from './mesh';
+import { wristBlade } from '../katana';
+import { STRIDE, TWILL } from '../mesh';
 
 it('keeps the Hunter’s wrist blades within their housing’s height, clear of the hand (the user, 2026-11-24)', () => {
   for (const lod of [0, 1]) {

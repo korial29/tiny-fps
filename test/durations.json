@@ -189,6 +189,7 @@
   "src/client/xeno/bend.test.ts": 0.2,
   "src/local/local.test.ts": 0.4,
   "src/room/room.test.ts": 0,
+  "src/server/rooms.test.ts": 0.6,
   "src/server/server.test.ts": 0.2,
   "src/shared/beach.bot.test.ts": 4.4,
   "src/shared/beach.buggy.test.ts": 0.1,

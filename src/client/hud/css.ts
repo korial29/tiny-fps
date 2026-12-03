@@ -97,10 +97,10 @@ export const HUD_CSS =
   // The orbital station's mission under the score, in amber; urgent, red and blinking.
   `var{top:66px;left:50%;transform:translateX(-50%);padding:5px 14px;border:1px solid #ffb34780;border-radius:4px;background:#000b;color:#ffb347;font:800 normal clamp(11px,2.6vw,14px)/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}` +
   `var.hot{color:#ff5a3c;border-color:#ff5a3c;animation:hot 1s steps(2) infinite}@keyframes hot{50%{border-color:#ff5a3c00}}` +
-  `i.hv{pointer-events:none;top:48px;width:auto;height:auto;margin:0;white-space:nowrap;left:50%;transform:translateX(-50%);padding:4px 10px;border:1px solid #8fffc080;border-radius:4px;background:#00130dcc;color:#a4ffcf;font:800 11px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}` +
+  `i.hv{pointer-events:none;top:auto;bottom:34px;left:12px;width:auto;height:auto;margin:0;white-space:nowrap;padding:8px 14px 8px 8px;border:1px solid #8fffc080;border-radius:6px;background:#00130dcc;color:#a4ffcf;font:800 16px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}` +
   // The Hunter's V: a key cap before the view's name; blinking while the view is the plain one, to
   // tell the player the view can change (the user, 2026-11-23).
-  `i.hv kbd{display:inline-block;font:inherit;margin-right:7px;padding:2px 5px;border:1px solid #a4ffcf;border-radius:3px;color:#00130d;background:#a4ffcf}i.hv.idle{animation:blink .5s steps(2) infinite alternate}` +
+  `i.hv kbd{display:inline-block;font:inherit;margin-right:10px;padding:5px 9px;border:1px solid #a4ffcf;border-radius:4px;color:#00130d;background:#a4ffcf}i.hv.idle{animation:blink .5s steps(2) infinite alternate}` +
   // The Hunter's shoulder cannon: Predator-like red brackets close around one target, then lock.
   `i.hl{z-index:2;width:0;height:0;color:#ff3029;filter:drop-shadow(0 0 4px #f21);transition:filter .12s}` +
   // The three sides of a triangle round the foe (the user, 2026-11-23), each a bar 14 px from his

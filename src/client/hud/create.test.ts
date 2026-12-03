@@ -16,6 +16,14 @@ describe('createHud', () => {
   const q = <T extends HTMLElement>(sel: string) => screen.querySelector<T>(sel)!;
   const muted = () => q('h5');
 
+  it('anchors the Hunter vision badge at the bottom left, above the player count', () => {
+    const rule = HUD_CSS.match(/i\.hv\{[^}]*\}/)![0];
+    expect(rule).toContain('bottom:34px');
+    expect(rule).toContain('left:12px');
+    expect(rule).not.toContain('left:50%');
+    expect(rule).not.toContain('top:48px');
+  });
+
   it('shows the Hunter the V key: blinking in the plain view, steady with a special one', () => {
     const label = q<HTMLElement>('i.hv');
     const state = () => [label.hidden, label.classList.contains('idle'), label.textContent];
@@ -26,7 +34,7 @@ describe('createHud', () => {
     hud.hunterVision('THERMAL', false, true);
     expect(state()).toEqual([false, false, 'VTHERMAL']);
     // The crosshair's i rule of the host (6 px) must not squeeze the label.
-    expect(HUD_CSS).toContain('i.hv{pointer-events:none;top:48px;width:auto;height:auto;');
+    expect(HUD_CSS).toContain('i.hv{pointer-events:none;top:auto;bottom:34px;left:12px;width:auto;height:auto;');
   });
 
   it('closes the three sides of the Hunter laser’s triangle over its target, then turns it locked', () => {

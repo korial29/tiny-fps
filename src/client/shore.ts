@@ -310,7 +310,7 @@ const CHAR = `float cz=abs(q.y-${ZED / 2}.);if(cz<40.){
 float ht=max(max(1.-abs(q.x-${HOT[0]}.)/26.,1.-abs(q.x-${HOT[1]}.)/14.),0.),
 wd=cz/(1.+1.2*smoothstep(${HOT[1] - 14}.,${HOT[1] + 6}.,q.x))+6.*vn(vec2(q.x*.06,q.y*.15))+30.
 -30.*smoothstep(8.,20.,q.x)*(1.-smoothstep(${HOT[1] + 8}.,${HOT[1] + 26}.,q.x))-3.*ht;
-c*=mix(vec3(1),vec3(.13,.09,.07),(1.-smoothstep(18.,29.,wd))*(.7+.3*vn(q*.7)));
+if(wd<29.)c*=mix(vec3(1),vec3(.13,.09,.07),(1.-smoothstep(18.,29.,wd))*(.7+.3*vn(q*.7)));
 if(wd<19.){vec2 u=q*2.5+2.*vn(q*.3),ic=floor(u),fc=fract(u);float d1=9.,d2=9.,id=0.;
 for(int j=0;j<9;j++){vec2 g=vec2(j%3,j/3)-1.,o=ic+g,pt=g+vec2(h3(vec3(o,1)),h3(vec3(o,2)))-fc;float d=dot(pt,pt);
 if(d<d1){d2=d1;d1=d;id=h3(vec3(o,3));}else if(d<d2)d2=d;}
@@ -329,20 +329,30 @@ bw=mix(bw,gl,a);}}`;
  * in WET once the sun's shadow is known): the web of an iterated warp of sines in tiles of 2.4 m,
  * themselves warped so they do not repeat, from 30 cm deep, fading from 1.5 to 6 m deep and where
  * a pixel passes 4 cm (its lines broaden and dim first), so it never shimmers far away.
+ *
+ * Each noise is worked out only where its weight is not 0: the finest grain shows within a few
+ * metres of the eye, and nothing is wet from 0.42 m over the water on.
  */
 export const GRAIN = `{vec2 q=P.xz;float y=P.y-${FRAME.water}.,f1=1.-smoothstep(.3,1.,pw*9.),f2=1.-smoothstep(.3,1.,pw*2.5);
-bw=1.-smoothstep(.08,.3+.12*vn(q*.4),y);
-float fo=smoothstep(${FRAME.trees + 4}.,${FRAME.trees + 10}.,q.x),rp=fo>=1.?0.:sin((dot(q,vec2(.95,.3))+1.2*vn(q*.3))*18.)*smoothstep(.3,.7,vn(q*.07+5.))*f1*(1.-.6*bw)*(1.-fo);
-float dr=dot(q,vec2(.27,.86))+2.5*vn(q*.04);
-h+=smoothstep(.4,1.6,y)*(1.-fo)*(.24*(sin(dr)+.35*sin(2.*dr))*smoothstep(.2,.7,vn(q*.025+7.))+.9*vn(q*.06))+.018*rp+(1.-smoothstep(.4,1.,pw*13.))*.03*gn(q*2.2)+(1.-.5*bw)*((1.-smoothstep(.4,1.,pw*36.))*.01*gn(mat2(.8,.6,-.6,.8)*q*6.+3.)+(1.-smoothstep(.4,1.,pw*170.))*.005*gn(mat2(.6,-.8,.8,.6)*q*28.)*(1.-fo));
-c*=(.88+.24*vn(q*.13+9.))*(1.+.05*rp+(1.-fo)*((1.-smoothstep(.4,1.,pw*420.))*.13*gn(mat2(.8,-.6,.6,.8)*q*170.)+(1.-smoothstep(.4,1.,pw*90.))*.06*gn(mat2(.6,.8,-.8,.6)*q*37.+5.)));
+bw=y<.42?1.-smoothstep(.08,.3+.12*vn(q*.4),y):0.;
+float fo=smoothstep(${FRAME.trees + 4}.,${FRAME.trees + 10}.,q.x),rp=fo>=1.||f1<=0.?0.:sin((dot(q,vec2(.95,.3))+1.2*vn(q*.3))*18.)*smoothstep(.3,.7,vn(q*.07+5.))*f1*(1.-.6*bw)*(1.-fo);
+float dw=smoothstep(.4,1.6,y)*(1.-fo),gc=0.;
+if(dw>0.){float dr=dot(q,vec2(.27,.86))+2.5*vn(q*.04);h+=dw*(.24*(sin(dr)+.35*sin(2.*dr))*smoothstep(.2,.7,vn(q*.025+7.))+.9*vn(q*.06));}
+h+=.018*rp;
+if(pw*13.<1.)h+=(1.-smoothstep(.4,1.,pw*13.))*.03*gn(q*2.2);
+if(pw*36.<1.)h+=(1.-.5*bw)*(1.-smoothstep(.4,1.,pw*36.))*.01*gn(mat2(.8,.6,-.6,.8)*q*6.+3.);
+if(fo<1.){
+if(pw*90.<1.)gc+=(1.-smoothstep(.4,1.,pw*90.))*.06*gn(mat2(.6,.8,-.8,.6)*q*37.+5.);
+if(pw*170.<1.)h+=(1.-.5*bw)*(1.-smoothstep(.4,1.,pw*170.))*.005*gn(mat2(.6,-.8,.8,.6)*q*28.)*(1.-fo);
+if(pw*420.<1.)gc+=(1.-smoothstep(.4,1.,pw*420.))*.13*gn(mat2(.8,-.6,.6,.8)*q*170.);}
+c*=(.88+.24*vn(q*.13+9.))*(1.+.05*rp+(1.-fo)*gc);
 c*=mix(vec3(1),vec3(.52,.47,.4),bw);
 if(fo>0.){float m=.6*vn(q*.3+3.)+.4*vn(q*.9+8.);h+=fo*.05*vn(q*.9);c=mix(c,c*vec3(.82,.76,.66)*(1.-.3*smoothstep(.25,.85,m))*(1.+.06*f2*(vn(q*2.7)-.5)),fo);}
-float wl=${LIFT}-(${SWASH}),dp=wl-y;
+if(y<.42){float wl=${LIFT}-(${SWASH}),dp=wl-y;
 if(dp>0.&&dp<6.&&pw<.1){vec2 p=mod((q+.5*vec2(vn(q*.4+T*.06),vn(q*.4+7.-T*.05)))*2.6,6.2832)-250.,i=p;float s=1.,t;
 for(int j=1;j<5;j++){t=T*.5*(1.-3.5/float(j));i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x));s+=200./length(p/vec2(sin(i.x+t),cos(i.y+t)));}
 lc=1.1*pow(abs(1.17-pow(abs(s)/4.,1.4)),8./(1.+30.*pw))*(1.-smoothstep(.04,.1,pw))*smoothstep(0.,.3,dp)*(1.-smoothstep(1.5,6.,dp));}
-bw*=(.35+.65*smoothstep(wl+.12,wl,y))*(1.-.85*smoothstep(0.,.3,dp));${CHAR}}`;
+bw*=(.35+.65*smoothstep(wl+.12,wl,y))*(1.-.85*smoothstep(0.,.3,dp));}${CHAR}}`;
 
 /** The wet sand's mirror, in main(), after the light: `k` the sky its normal reflects, `fr` the fresnel term; then the caustics, cyan-white, where the sun reaches (`sv`). */
 export const WET = `c+=bw*k*(.02+.3*fr);c*=1.+lc*sv*vec3(1.6,2.,2.2);`;

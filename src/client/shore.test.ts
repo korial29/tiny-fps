@@ -210,6 +210,18 @@ describe("the beach's shader", () => {
     expect(FRAG).toContain('float gn(vec2 p){');
   });
 
+  it('computes each grain octave only where its weight is not 0', () => {
+    for (const k of ['13', '36', '90', '170', '420']) {
+      expect(GRAIN).toMatch(
+        new RegExp(
+          `if\\(pw\\*${k}\\.<1\\.\\)[^;]*smoothstep\\(\\.4,1\\.,pw\\*${k}\\.\\)[^;]*gn\\(`,
+        ),
+      );
+    }
+    expect(GRAIN.match(/gn\(/g)).toHaveLength(5);
+    expect(GRAIN.indexOf('if(y<.42){')).toBeLessThan(GRAIN.indexOf('if(dp>0.&&dp<6.&&pw<.1)'));
+  });
+
   it('keeps the caustics in the shader', () => {
     expect(WET).toContain('lc*sv*');
     // The beach program declares lc where it runs the grain, so Landfall's shader assembles.

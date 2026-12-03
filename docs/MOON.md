@@ -46,7 +46,7 @@ rille. Every jump, gap and climb is sized for half gravity and checked with the 
 | Engine    | world.ts fields (done), physics gravity, map choice (Rules.map, roster `map`, client option, demo select, server `MAP`), render: moon scenery instead of the city, budget 92 KB | agent A |
 | Map       | src/shared/moon.ts (`MOON`), its tests                                                                                                                                          | agent B |
 | Moonscape | src/client/moonscape.ts: domes, tubes, pads, shuttles, masts, rovers, boulders, crater rim, stars, the Earth, all drawn once                                                    | agent C |
-| Helmets   | src/client/helmet.ts, soldier.ts, a visor rim in the HUD                                                                                                                        | agent D |
+| Helmets   | src/client/helmet/ (entry `helmet.ts`), soldier.ts, a visor rim in the HUD                                                                                                      | agent D |
 
 ## The crater (2026-11-10)
 

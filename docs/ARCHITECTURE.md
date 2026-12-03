@@ -164,6 +164,10 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     paving and the markings, `traffic.ts` its cars, `skyline.ts` the towers in
     the blocks round it; `street.ts`, `traffic.ts` and `skyline.ts` re-export
     them),
+  - the moon helmet's geometry (`helmet/`: `constants.ts` the dimensions and
+    colours, `maths.ts` the vector helpers and the shell, visor and guard,
+    `scratches.ts`, `kit.ts` the cached pieces, `assembly.ts` `helmet()`;
+    `helmet.ts` re-exports them),
   - input,
   - the other players' runner (`soldier.ts`: one gait per player, skinned each
     frame, plus the dash streaks; near and close his hands are the own body's

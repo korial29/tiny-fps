@@ -9,6 +9,7 @@ import { dress, dressedOf } from './mask';
 import { JOINT as J, rest, solve } from './rig';
 import { STRIDE } from './mesh';
 import { Verts } from './verts';
+import { LIMB } from '../shared/types';
 import type { Skin } from './skin';
 import { ORIGIN, ID, texels } from './store';
 import type { Pieces } from './store';
@@ -68,14 +69,8 @@ const pack = (
   return texels(out);
 };
 
-/**
- * Where the skin `s` is in `data`, made once: its vertices and its corners (a corner: its vertex, its
- * colour, the colour it fades to and how far). With `hood`, the ninja's (build and face): dress() at
- * rest on the skin his face's traits have shaped, its pressed places taken as the rest's, and only
- * the face's expressions left for the shader, none under the guard (hidden there, and the jaw would
- * push the face through it).
- */
-export const skinOf = (s: Skin, hood?: [number, ArrayLike<number>]): [number, number] => {
+/** Where the corners of the skin `s` are in `data`, made once: its vertex, its colour, the colour it fades to and how far. */
+const cornersOf = (s: Skin) => {
   let cs = corners.get(s);
   if (cs === undefined) {
     const c = new Float32Array(s.t.length * 4);
@@ -84,6 +79,17 @@ export const skinOf = (s: Skin, hood?: [number, ArrayLike<number>]): [number, nu
     }
     corners.set(s, (cs = texels(c)));
   }
+  return cs;
+};
+
+/**
+ * Where the skin `s` is in `data`, made once: its vertices and its corners (cornersOf()). With `hood`, the ninja's (build and face): dress() at
+ * rest on the skin his face's traits have shaped, its pressed places taken as the rest's, and only
+ * the face's expressions left for the shader, none under the guard (hidden there, and the jaw would
+ * push the face through it).
+ */
+export const skinOf = (s: Skin, hood?: [number, ArrayLike<number>]): [number, number] => {
+  const cs = cornersOf(s);
   const traits = hood ? Array.from(hood[1]).slice(TRAITS, CHANNELS) : [];
   const key = hood ? `${hood[0]} ${traits}` : '';
   // dress() reads the triangles, which differ between the halves.
@@ -121,14 +127,17 @@ export const skinOf = (s: Skin, hood?: [number, ArrayLike<number>]): [number, nu
   return [vs, cs];
 };
 
-/** Where an armour is in `data` and its vertices, by skin, fineness and wearer. */
-const worn = new WeakMap<Skin, Map<string, [number, number]>>();
+/** An armour: where it is in `data`, its vertices, and how many come before each LIMB's. */
+type Worn = [at: number, count: number, limbs: number[]];
+/** The armours made, by skin, fineness and wearer. */
+const worn = new WeakMap<Skin, Map<string, Worn>>();
 
 /**
  * The armour armor() cuts out of the skin `s`, made once into `data`, its vertices of PLATE texels:
  * [its skin triangle, its corner in its triangle, the triangle's kind, its layer], each corner's
  * [weights, distance off the skin], its own swell slope and whether it is a scratch, its normal at
  * rest, its colour. Each vertex carries its triangle's corners: a wall's normal is the triangle's.
+ * Limb by limb, so a part of a body draws runs of the whole one's (runsOf()).
  */
 export const armourOf = (
   s: Skin,
@@ -136,13 +145,17 @@ export const armourOf = (
   ninja: boolean,
   astro: boolean,
   bare: boolean,
-): [number, number] => {
+): Worn => {
   const key = `${+fine} ${+ninja} ${+astro} ${+bare}`;
-  const book = worn.get(s) ?? new Map<string, [number, number]>();
+  const book = worn.get(s) ?? new Map<string, Worn>();
   worn.set(s, book);
   let at = book.get(key);
   if (!at) {
     const [{ c, t }, list] = wornOf(s, fine, ninja, astro, bare);
+    const limbs = Array.from(
+      { length: LIMB.LEG_R + 2 },
+      (_, k) => 3 * list.filter(i => s.l![c[(i / TRI) * 3 * CORNER]] < k).length,
+    );
     const v = new Float32Array(list.length * 3 * PLATE * 4);
     list.forEach((i, n) => {
       const ci = (i / TRI) * 3 * CORNER;
@@ -158,9 +171,41 @@ export const armourOf = (
         v.set([t[i], t[i + 1], t[i + 2], 0], o + 24);
       }
     });
-    book.set(key, (at = [texels(v), list.length * 3]));
+    book.set(key, (at = [texels(v), list.length * 3, limbs]));
   }
   return at;
+};
+
+/** The limbs a part of a body has, kept by part. */
+const kept = new WeakMap<Skin, Set<number>>();
+
+/**
+ * The runs of vertices the skin `s` wears of the armour of the whole body, each [its place in
+ * `data`, its vertices]: all of it, or a part of a body (Skin.of) those of the limbs it has.
+ */
+const runsOf = (s: Skin, [at, count, limbs]: Worn): [number, number][] => {
+  if (!s.of) {
+    return [[at, count]];
+  }
+  let has = kept.get(s);
+  if (!has) {
+    kept.set(s, (has = new Set(s.l)));
+  }
+  const runs: [number, number][] = [];
+  let end = -1;
+  for (let k = 0; k + 1 < limbs.length; k++) {
+    const n = limbs[k + 1] - limbs[k];
+    if (!n || !has.has(k)) {
+      continue;
+    }
+    if (end == limbs[k]) {
+      runs[runs.length - 1][1] += n;
+    } else {
+      runs.push([at + limbs[k] * PLATE, n]);
+    }
+    end = limbs[k + 1];
+  }
+  return runs;
 };
 
 /**
@@ -188,7 +233,7 @@ export const flesh = (
   const pal = Float32Array.from(mouthed(colors, face).flat());
   const w = new Float32Array(Math.ceil(CHANNELS / 4) * 4);
   w.set(face && s.m.length ? Array.from(face).slice(0, CHANNELS) : []);
-  const go = (kind: number, at: number, count: number, a?: typeof armour) =>
+  const go = (kind: number, at: number, count: number, a?: typeof armour, corner = cs) =>
     list.push({
       m: { first: 0, count },
       q: ID,
@@ -196,7 +241,7 @@ export const flesh = (
       k: 1,
       f: {
         kind,
-        at: [vs, at, cs],
+        at: [vs, at, corner],
         d,
         pal,
         face: w,
@@ -211,7 +256,12 @@ export const flesh = (
   go(1, cs, s.t.length);
   if (armour) {
     const { fine, plate, ninja = false, bare = false } = armour;
-    const [at, n] = armourOf(s, fine, ninja, !plate && !ninja, bare);
-    go(2, at, n, armour);
+    // A part of a body wears runs of the whole one's, already there, by the whole one's corners (the
+    // two number their vertices alike). Made anew, it stalled the frame of the cut by half a second.
+    const whole = s.of?.s ?? s;
+    const corner = cornersOf(whole);
+    for (const [at, n] of runsOf(s, armourOf(whole, fine, ninja, !plate && !ninja, bare))) {
+      go(2, at, n, armour, corner);
+    }
   }
 };

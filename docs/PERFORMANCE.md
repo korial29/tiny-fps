@@ -408,6 +408,29 @@ The vertices uploaded a frame at close fell from 138 240 to 0. The totals did no
 the bent tube is within 9 mm (17 mm far), its fins within about 1 cm at rest and in a strike, and
 3 to 6 cm only near the tip while the stinger aims. `xeno/bend.test.ts` holds it to 1.5 cm.
 
+### A glory kill without the stall (2026-12-03)
+
+The frame a katana took a limb off a marine in armour stalled by about half a second.
+
+- **The armour of the cut body was cooked anew on its first draw.** A severed part was a body of
+  its own, so its armour was built and sent to the GPU from scratch. `Skin.of` (`skin/lofts.ts`,
+  set by `sever()` in `skin/pose.ts`) now ties a part to its whole body, and `flesh.ts` draws runs
+  of the whole body's armour, already on the GPU (`wear.ts` lists its triangles limb by limb).
+  `partial()` in `wear.ts` filters the recipe for the CPU path.
+- **A human head burst by the fists or eaten by a xenomorph was skinned and dropped 240 steps at
+  once**, though never drawn. `limbs.ts` now uses `stump()`, as for xenomorphs.
+
+Kill frame, CPU in Node (Highline, close level, animate and draw), not browser timings:
+
+| Kill                  | Before | After |
+| --------------------- | ------ | ----- |
+| Katana, first marine  | 530 ms | 25 ms |
+| Katana, later marines | 10 ms  | 6 ms  |
+| Fists                 | 40 ms  | 4 ms  |
+
+The data sent to the GPU on a first beheading fell from 8 MB to 1.6 MB (measured after the recipe
+filter, before sharing the armour).
+
 ### Its chitin (2026-11-17)
 
 The chitin's plates (`CHITIN`, #305) were a cellular noise worked out on every pixel of it: the

@@ -63,7 +63,7 @@ describe('a body cut by the katana, posed by the shader (flesh.ts)', () => {
     }
   }, 120_000);
 
-  it("draws the ninja's stump and its armour (none, as on the CPU: a cut skin has no recipe) as the CPU does", () => {
+  it("draws the ninja's stump and its armour as the CPU does", () => {
     const r = severed(ROLE.NINJA, LIMB.ARM_R);
     const cpu: number[] = [];
     soldier(cpu, r, [0.9, 0.2, 0.1], 3, false, true);
@@ -80,5 +80,20 @@ describe('a body cut by the katana, posed by the shader (flesh.ts)', () => {
     expect(apart(cpu, skin.slice(0, stump))).toBeLessThan(1e-4);
     // On the CPU his armour follows the stump's skin.
     expect(apart(cpu, plates, stump)).toBeLessThan(1e-4);
+  }, 120_000);
+
+  it("wears the whole body's armour on a marine beheaded, making none anew (it stalled the kill by half a second)", () => {
+    const armour = (r: Runner) => {
+      const list: Pieces = [];
+      soldier([], r, [0.9, 0.2, 0.1], 3, false, true, list);
+      return list.filter(d => d.f?.kind == 2);
+    };
+    const r = severed(ROLE.MARINE, LIMB.HEAD);
+    const off = armour(r);
+    r.cut = undefined;
+    const whole = armour(r);
+    // The head has none of it: the same vertices, all of them.
+    expect(off.map(d => [d.f!.at[1], d.m.count])).toEqual(whole.map(d => [d.f!.at[1], d.m.count]));
+    expect(off[0].m.count).toBeGreaterThan(0);
   }, 120_000);
 });

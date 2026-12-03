@@ -185,10 +185,12 @@ export const sever = (s: Skin, limb: number): Skin[] => {
     [[], []],
     [[], []],
   ];
+  const from: number[][] = [[], []];
   const [own, other] = [new Set<number>(), new Set<number>()];
   s.l!.forEach((part, i) => {
     const k = +(part == limb);
     l[k].push(part);
+    from[k].push(s.of ? s.of.k[i] : i);
     for (let e = 0; e < 3; e++) {
       t[k].push(s.t[i * 3 + e]);
       c[k].push(s.c[i * 3 + e]);
@@ -209,6 +211,7 @@ export const sever = (s: Skin, limb: number): Skin[] => {
       l[0].push(0);
       l[1].push(limb);
       for (const k of [0, 1]) {
+        from[k].push(-1);
         c[k].push(CAP, CAP, CAP);
         c2[k].push(0, 0, 0);
         cm[k].push(0, 0, 0);
@@ -239,6 +242,7 @@ export const sever = (s: Skin, limb: number): Skin[] => {
     g,
     b: s.b,
     u,
+    of: { s: s.of?.s ?? s, k: Int32Array.from(from[k]) },
     m: s.m,
     t: new Uint16Array(x),
     l: new Uint8Array(l[k]),

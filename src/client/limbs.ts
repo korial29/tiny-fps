@@ -30,6 +30,8 @@ export const LIMP = 0.35;
 
 /** Seconds the stump spits sparks, and sparks a second. */
 const SPIT = 1;
+/** Seconds a piece first seen lying has fallen for. */
+const LAIN = 4;
 const SPITS = 12;
 /** The drops of a xenomorph's limb bursting, and how fast they fly, m/s. */
 const [BURST_DROPS, BURST_SPRAY] = [40, 3];
@@ -116,12 +118,13 @@ export const sever = (
 };
 
 /**
- * A xenomorph's burst limb: no piece is drawn (soldier() draws the stump, gash()), so nothing is
- * skinned and nothing falls; only the cut's place, where the acid sprays, which soldier() moves with
- * the body each frame. Skinning and dropping a limb that never shows cost 20 to 30 ms a kill.
+ * A limb burst or eaten, `part` the skin whose cut face is drawn: no piece is drawn (soldier() draws
+ * the stump), so nothing is skinned and nothing falls; only the cut's place, where the blood sprays,
+ * which soldier() moves with the body each frame. Skinning and dropping a limb that never shows cost
+ * 20 to 40 ms a kill.
  */
-export const stump = (limb: number, s: ReturnType<typeof solve>, shred: boolean): Piece => {
-  const at = capOf(gash(1, limb)[+shred], s);
+export const stump = (limb: number, s: ReturnType<typeof solve>, part: Skin): Piece => {
+  const at = capOf(part, s);
   return {
     limb,
     eaten: true,
@@ -198,8 +201,11 @@ export const track = (
   if (!r.cut) {
     const s = r.s ?? solve(r.gait.pose());
     const all = (shred ? SHRED : [eaten ? LIMB.HEAD : k]).map(limb => {
-      const c = xeno ? stump(limb, s, shred) : sever(limb, s, r.p, r.build);
-      c.eaten = eaten || xeno;
+      const c = xeno
+        ? stump(limb, s, gash(1, limb)[+shred])
+        : eaten
+          ? stump(limb, s, cut(1, limb, r.build)[+shred])
+          : sever(limb, s, r.p, r.build);
       if (shred && !c.eaten) {
         c.v = c.v.map((x, i) => x + (x - [r.p.vx, r.p.vy, r.p.vz][i]) * (FLING - 1)) as Vec3;
         c.w = c.w.map(x => x * FLING) as Vec3;
@@ -212,7 +218,11 @@ export const track = (
     }
     if (fresh || (eaten && !shred)) {
       for (const c of all) {
-        for (let i = 0; i < 240; i++) {
+        if (c.eaten) {
+          c.age = LAIN;
+          continue;
+        }
+        for (let i = 0; i < LAIN * 60; i++) {
           fall(c, 1 / 60, floor);
         }
       }
@@ -230,7 +240,7 @@ export const track = (
   }
   for (const c of r.rest ? [r.cut, ...r.rest] : [r.cut]) {
     const t = c.age;
-    if (xeno) {
+    if (c.eaten) {
       c.age += dt;
     } else {
       fall(c, dt, floor);

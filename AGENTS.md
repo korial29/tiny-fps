@@ -172,6 +172,10 @@ per-vertex allocations. Count vertices at each level of detail. Compare
 vertices exactly for a pure speed-up, and show each changed level of detail
 from the appropriate distance.
 
+Before adding or changing an animation or a one-off event (a death, a cut, a
+weapon switch), read [animations and one-off events](docs/PERFORMANCE.md#animations-and-one-off-events)
+and time the event itself, with a varying time step.
+
 Run every browser measurement on mains power and under `caffeinate -dimsu`:
 battery and the Mac's sleep clock the GPU down and made the runs disagree by
 4 ms. Under both, a warm-up run and two alternated rounds are enough (see [measuring](docs/PERFORMANCE.md#keep-the-mac-awake-and-how-many-rounds)).

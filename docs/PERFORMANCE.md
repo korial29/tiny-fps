@@ -533,6 +533,21 @@ cells in place of 27 saved only 0.4 ms: the rest was the loop's weight on the wh
     of them fill the screen (a close fight) is missed by a frame of the map alone, and that is when
     the player feels it. Time the GPU at fixed views with three runners at 3 m, as below.
 
+## Animations and one-off events
+
+A death, a cut, a weapon switch: the steady state says nothing of them. A glory kill stalled half a
+second while match frames measured fine. Besides the rules above (2 and 5 most of all):
+
+1. **Time the event, then the 60 frames after it**, not the loop alone.
+2. **Vary the time step.** At a fixed 1/60 s an eased value repeats from run to run and a cache keyed
+   on it seems to work; in the game it misses every frame.
+3. **Time the first time, then the second**, for each build, role and level of detail, in armour
+   (every map has it). The first shows what is built late, the second what is never kept.
+4. **Draw a part out of the whole.** A body cut up wears runs of the whole one's armour (`Skin.of`,
+   `runsOf()` in `flesh.ts`): build nothing anew for a piece of what is already there.
+5. **Do not simulate what is never drawn.** A head that bursts has no piece to drop.
+6. **Rehearse a rare, dear event at load**, a slice at a time, as `soldier/rehearse.ts` does.
+
 ## How to measure
 
 Scratch scripts, kept out of the repo (put them in your scratchpad or delete them before

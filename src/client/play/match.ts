@@ -68,7 +68,7 @@ export const play = (
   voices = true,
   look = BARE,
   overture?: Overture,
-): { destroy(): void } => {
+): { destroy(): void; setRole(role: number): void } => {
   const wrap = document.createElement('div');
   const root = wrap.attachShadow({ mode: 'open' });
   root.innerHTML = SHELL;
@@ -741,6 +741,8 @@ export const play = (
   raf = requestAnimationFrame(frame);
 
   return {
+    /** Changes the class at once, as the character screen does: the build, tone and hair stay. */
+    setRole: role => pick({ ...picked, role }),
     destroy() {
       if (dead) {
         return;

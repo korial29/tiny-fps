@@ -30,8 +30,8 @@ It started as a co-op shooter inspired by carlini's [Yet Another Doom Clone](htt
 
 | Entry                       | What it is                                                             | Size (gzip) |
 | --------------------------- | ---------------------------------------------------------------------- | ----------- |
-| `@korial29/tiny-fps`        | The game client: rendering, lights and shadows, input, prediction, HUD | ~275 KB     |
-| `@korial29/tiny-fps/local`  | Same-browser multiplayer, no server: the host runs in a tab            | ~58 KB      |
+| `@korial29/tiny-fps`        | The game client: rendering, lights and shadows, input, prediction, HUD | ~347 KB     |
+| `@korial29/tiny-fps/local`  | Same-browser multiplayer, no server: the host runs in a tab            | ~73 KB      |
 | `@korial29/tiny-fps/server` | Node WebSocket server (needs `ws`)                                     | Node only   |
 | `@korial29/tiny-fps/room`   | The authoritative `Room` alone, no `ws`: bring your own transport      | Node only   |
 
@@ -129,20 +129,21 @@ The canvas fills its container, at any size and ratio. Give the container a size
 
 ### `tinyFps(container, options)`
 
-Mounts the game and joins. Returns `{ on, players, destroy }`.
+Mounts the game and joins. Returns `{ on, players, setRole, destroy }`.
 
-| Option   | Type         | Description                                                                                          |
-| -------- | ------------ | ---------------------------------------------------------------------------------------------------- |
-| `name`   | `string`     | Player name shown above your head (16 characters max). A taken name gets a suffix (`Bob 2`).         |
-| `url`    | `string`     | WebSocket URL, room in the path. Ignored when `socket` is given.                                     |
-| `socket` | `SocketLike` | Any WebSocket-like object, e.g. `localSocket('room')`.                                               |
-| `map`    | `string`     | The map's key, built until the roster names the one the room plays (the roster's wins).              |
-| `mode`   | `string`     | `'ctf'` (the default) or `'survival'`, until the roster names the room's (the roster's wins).        |
-| `body`   | `number`     | The character's look: the man (0, the default) or the woman (1).                                     |
-| `cast`   | `boolean`    | Opens on the character screen; the map loads once its Start is pressed.                              |
-| `voices` | `boolean`    | `false`: no announcer and no players' voices, and their sprites (about 190 KB) are never downloaded. |
+| Option   | Type         | Description                                                                                                                                                                                                      |
+| -------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`   | `string`     | Player name shown above your head (16 characters max). A taken name gets a suffix (`Bob 2`).                                                                                                                     |
+| `url`    | `string`     | WebSocket URL, room in the path. Ignored when `socket` is given.                                                                                                                                                 |
+| `socket` | `SocketLike` | Any WebSocket-like object, e.g. `localSocket('room')`.                                                                                                                                                           |
+| `map`    | `string`     | The map's key, built until the roster names the one the room plays (the roster's wins).                                                                                                                          |
+| `mode`   | `string`     | `'ctf'` (the default) or `'survival'`, until the roster names the room's (the roster's wins).                                                                                                                    |
+| `body`   | `number`     | The character's look: the man (0, the default) or the woman (1).                                                                                                                                                 |
+| `role`   | `ClassKey`   | `'marine'`, `'ninja'`, `'astronaut'`, `'xeno'` or `'hunter'`: the class sent in the join and preselected on the title and character screens. One the map or mode does not offer falls back to the map's default. |
+| `cast`   | `boolean`    | Opens on the character screen; the map loads once its Start is pressed.                                                                                                                                          |
+| `voices` | `boolean`    | `false`: no announcer and no players' voices, and their sprites (about 190 KB) are never downloaded.                                                                                                             |
 
-The class is not an option: the player picks it in the game, on the title screen or, with `cast`, on the character screen (with the body, the skin and the haircut).
+The player can still change the class in the game, on the title screen or, with `cast`, on the character screen (with the body, the skin and the haircut).
 
 Without WebGL2 the game stays connected and says so on screen.
 
@@ -163,6 +164,22 @@ game.on('roster', () => console.log(game.players().map(p => p.name)));
 ### `players()`
 
 Everyone in the room, you included: `{ id, name, team, color, bot?, body?, tone?, hair?, role? }[]`. `team` is 0 (red) or 1 (blue), and `color` is the team's CSS colour. `bot` is set for a bot, `body`, `tone` and `hair` for the look picked (absent: the man, or one picked by the id), and `role` for the class on the maps that offer the choice (absent: the map's default). In survival the humans are team 0 and the xenomorphs team 1.
+
+### `setRole(role)`
+
+Changes the class at once, keeping the build, tone and hair. A class the map or mode does not offer falls back to the default. Call it once the game has joined (after Start when `cast` is set).
+
+### Catalogue
+
+For your own menus, exported from the client entry without the maps' geometry: `MAP_LIST` (`{ key, name, helmets }[]`, the keys the `map` option takes) and `MAP_KEYS`, `MODES` (`{ key: 'ctf' | 'survival', name }[]`), `CLASSES` (`{ key, name }[]`) and `classesFor(map, mode)`, the class keys a map offers in a mode, the default first. The moon (Tranquility) offers the astronaut instead of the marine and the ninja, and survival keeps the xenomorph to the bots.
+
+```ts
+import { classesFor, tinyFps } from '@korial29/tiny-fps';
+
+const game = tinyFps(el, { name: 'Bob', url, map: 'tranquility', role: 'hunter' });
+classesFor('tranquility', 'ctf'); // ['astronaut', 'xeno', 'hunter']
+game.setRole('astronaut');
+```
 
 ### `destroy()`
 

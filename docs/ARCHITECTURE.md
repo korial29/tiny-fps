@@ -177,7 +177,9 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     `helmet.ts` re-exports them),
   - the moon's spaceship as drawn (`craft/`: `constants.ts` the colours, hull,
     engines, feet, lights and vertex budget, `parts.ts` the ring, skin, slab,
-    wing and patch helpers, `build.ts` `build()`, `assembly.ts` `burn()`,
+    wing and patch helpers, `build.ts` `build()` (an orchestrator over the
+    part builders in `build/`: `types.ts`, `helpers.ts`, `hull.ts`, `canopy.ts`,
+    `detail.ts`, `circuits.ts`, `engine.ts`, `wing.ts`), `assembly.ts` `burn()`,
     `legs()` and `craft()`; `craft.ts` re-exports them),
   - the female runner's hair (`hair/`: `constants.ts` the styles and head
     scale, `maths.ts` clamp, ease and curve, `shells.ts` the hairline and the

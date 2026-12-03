@@ -96,7 +96,7 @@ user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026
   wire the harpoon is the gun (no weapon key), the cannon `KEY.RAIL`, the disc `KEY.RIFLE`, and the
   pistol `KEY.FISTS`: he has no fists, so the bit is free for it (`WEAPON.SIDE` on the client).
 - **Pistol (the user, 2026-11-26, rebuilt 2026-11-28).** A model of its own (`hunterPistol()`,
-  `src/client/pistol.ts`) on the plasma gun's grip, battery, button and screen face, so the hands
+  `src/client/gun/pistol.ts`) on the plasma gun's grip, battery, button and screen face, so the hands
   and the swap need nothing new. Built as a modern hand cannon: a straight slide round the bore,
   its axis raised level with the screen (`HUNTER_MUZZLE`, 10.5 cm up against the marine's 7.5;
   `tip()` takes it when `bronze`), the screen in an optic block on the slide's back, a low frame

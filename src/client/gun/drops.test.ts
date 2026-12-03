@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { LIFE, clearDrops, drawDrops, drop, drops, fall } from './drops';
-import { RELEASE, battery, held } from './gun';
-import type { Vec3 } from './mesh';
-import { STRIDE } from './mesh';
+import { RELEASE, battery, held } from '../gun';
+import type { Vec3 } from '../mesh';
+import { STRIDE } from '../mesh';
 
 const AX: Vec3[] = [
   [1, 0, 0],

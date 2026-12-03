@@ -13,14 +13,14 @@ import {
   PLASMA_R,
   PLASMA_SPEED,
   TICK_HZ,
-} from '../shared/constants';
-import { ricochet, shards } from '../shared/flak';
-import { STILL } from '../shared/physics';
-import { fly, launch, lob, toss } from '../shared/plasma';
-import type { Ball, PlayerState } from '../shared/types';
-import { build } from '../shared/world';
+} from '../../shared/constants';
+import { ricochet, shards } from '../../shared/flak';
+import { STILL } from '../../shared/physics';
+import { fly, launch, lob, toss } from '../../shared/plasma';
+import type { Ball, PlayerState } from '../../shared/types';
+import { build } from '../../shared/world';
 import { CATCH, TRAIL, createBalls, onBody } from './balls';
-import type { Vec3 } from './mesh';
+import type { Vec3 } from '../mesh';
 
 /** A roof, and a wall across z = -wall. */
 const walled = (wall: number) =>

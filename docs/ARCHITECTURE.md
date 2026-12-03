@@ -160,10 +160,10 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - the procedural textures (`textures.ts`: brick, tile, lava, stone, metal,
     wood, moss, grate, then the look of step 8: concrete, glass, steel, paint),
   - runner vision (`vision.ts`),
-  - the street under the roofs (`street.ts`: the road grid, the paving and the
-    markings),
-  - its cars (`traffic.ts`) and the skyline of towers in the blocks round it
-    (`skyline.ts`),
+  - the city round and under the roofs (`city/`: `street.ts` the road grid, the
+    paving and the markings, `traffic.ts` its cars, `skyline.ts` the towers in
+    the blocks round it; `street.ts`, `traffic.ts` and `skyline.ts` re-export
+    them),
   - input,
   - the other players' runner (`soldier.ts`: one gait per player, skinned each
     frame, plus the dash streaks; near and close his hands are the own body's

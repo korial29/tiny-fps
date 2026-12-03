@@ -344,7 +344,7 @@ describe('the cuts', () => {
         const g = unit([k[3], k[4], k[5]]);
         const l: Vec3 = [k[0] - BEHIND * g[0], k[1] - BEHIND * g[1], k[2] - BEHIND * g[2]];
         // An arm and a fist, and the shoulder coming forward and the trunk bending toward a long
-        // reach (wield(), trunk()): roughly here, exactly in body.test's grip through every cut.
+        // reach (wield(), trunk()): roughly here, exactly in body/carry.test's grip through every cut.
         expect(away([k[0], k[1], k[2]], right)).toBeLessThan(0.7);
         expect(away(l, left)).toBeLessThan(0.7);
         expect(k[2]).toBeGreaterThan(0.08);
@@ -373,7 +373,7 @@ describe('the cuts', () => {
   });
 
   it('aims at the middle of the view at the strike: high and to the left, which the straight wrists bring onto the crosshair', () => {
-    // The point the keys aim at; where it goes is body.test's: the arms' grip (lock()) lowers it.
+    // The point the keys aim at; where it goes is body/carry.test's: the arms' grip (lock()) lowers it.
     for (const cut of [CUT.THRUST, CUT.LEFT, CUT.RIGHT, CUT.SLASH]) {
       const [x, y, z] = tipAt(cut, strikeOf(cut));
       expect(Math.abs(x)).toBeLessThan(0.35);
@@ -391,7 +391,7 @@ describe('the cuts', () => {
     steps(0.3, s)
       .slice(1)
       .forEach((p, i, all) => expect(z(p)).toBeGreaterThan(z(all[i - 1] ?? 0.3) - 1e-9));
-    // (by 6 cm in the keys: the arms carry the point on further, see body.test)
+    // (by 6 cm in the keys: the arms carry the point on further, see body/carry.test)
     expect(z(s) - z(0.3)).toBeGreaterThan(0.06);
     const longest = Math.max(...steps(0, 1, 200).map(z));
     expect(z(s)).toBeGreaterThan(longest - 0.05);

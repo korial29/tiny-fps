@@ -271,6 +271,14 @@ describe('a xenomorph’s limb cut off', () => {
     }
   });
 
+  it('keeps none either for a human head burst or eaten, which is never drawn', () => {
+    for (const lost of [LIMB.BURST, LIMB.EATEN]) {
+      const { cut } = felled(lost, 2).get(1)!;
+      expect(cut!.eaten).toBe(true);
+      expect(cut!.pts.length, `lost ${lost}`).toBe(0);
+    }
+  });
+
   it('still gives a human katana cut a piece of points', () => {
     expect(felled(LIMB.ARM_L, 2).get(1)!.cut!.pts.length).toBeGreaterThan(0);
   });

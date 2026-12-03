@@ -11,3 +11,4 @@ export * from './soldier/grasp';
 export * from './soldier/stance';
 export * from './soldier/hunter';
 export * from './soldier/draw';
+export * from './soldier/rehearse';

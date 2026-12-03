@@ -408,6 +408,48 @@ The vertices uploaded a frame at close fell from 138 240 to 0. The totals did no
 the bent tube is within 9 mm (17 mm far), its fins within about 1 cm at rest and in a strike, and
 3 to 6 cm only near the tip while the stinger aims. `xeno/bend.test.ts` holds it to 1.5 cm.
 
+### A glory kill without the stall (2026-12-03)
+
+The frame a katana took a limb off a marine in armour stalled by about half a second.
+
+- **The armour of the cut body was cooked anew on its first draw.** A severed part was a body of
+  its own, so its armour was built and sent to the GPU from scratch. `Skin.of` (`skin/lofts.ts`,
+  set by `sever()` in `skin/pose.ts`) now ties a part to its whole body, and `flesh.ts` draws runs
+  of the whole body's armour, already on the GPU (`wear.ts` lists its triangles limb by limb).
+  `partial()` in `wear.ts` filters the recipe for the CPU path.
+- **A human head burst by the fists or eaten by a xenomorph was skinned and dropped 240 steps at
+  once**, though never drawn. `limbs.ts` now uses `stump()`, as for xenomorphs.
+
+Kill frame, CPU in Node (Highline, close level, animate and draw), not browser timings:
+
+| Kill                  | Before | After |
+| --------------------- | ------ | ----- |
+| Katana, first marine  | 530 ms | 25 ms |
+| Katana, later marines | 10 ms  | 6 ms  |
+| Fists                 | 40 ms  | 4 ms  |
+
+The data sent to the GPU on a first beheading fell from 8 MB to 1.6 MB (measured after the recipe
+filter, before sharing the armour).
+
+- **The first beheading is warmed up at load.** `sever()` skins the limb into a kept `Verts`, and
+  `outfit()` in `render/shots.ts` prepares the beheaded body and the head for the shader
+  (`skinOf()`) at levels 0, 1 and 3. Other limbs are still prepared at their first cut (1.6 MB each
+  close up). Katana kill frame, close level, two runs: the first kill about 20 ms to 11 ms (530 ms
+  before this PR), later kills about 4 ms to 1.4 ms.
+- **A dead marine's hands were built again every frame.** Going limp, they cost 4 to 5 ms a frame
+  for the 60 frames after each death. `hands.ts` now rounds the fingers' curl to a twentieth
+  (`notch()`) for every runner, as the ninja's and the xenomorph's hands already were: about
+  0.5 ms. On a long gun, the other runners' fingertips move by 4 mm at most.
+- **A beheading is rehearsed at load.** `warmSteps()` (`soldier/rehearse.ts`) draws a beheaded
+  marine once, for nobody, a slice at a time, so the first kill finds the hands built and the code
+  compiled (the man's build only; some 170 ms of the load in Node). Katana kill frame, close
+  level, in Node: the first kill about 11 ms to 3 ms (530 ms before this PR; a woman's about
+  4 ms), later kills about 1 ms.
+- **A woman's limp hands too.** The rehearsal also builds her gloved hands at each step of their
+  curl. Her first beheading, close level, in Node: the kill frame about 4 ms to 1 ms, the five
+  frames after it about 4 ms to 0.5 ms each. The load steps' total did not change (about 1.9 s in
+  Node).
+
 ### Its chitin (2026-11-17)
 
 The chitin's plates (`CHITIN`, #305) were a cellular noise worked out on every pixel of it: the
@@ -490,6 +532,21 @@ cells in place of 27 saved only 0.4 ms: the rest was the loop's weight on the wh
 15. **Look at a frame with the runners up close, on every map.** A cost that only shows when a few
     of them fill the screen (a close fight) is missed by a frame of the map alone, and that is when
     the player feels it. Time the GPU at fixed views with three runners at 3 m, as below.
+
+## Animations and one-off events
+
+A death, a cut, a weapon switch: the steady state says nothing of them. A glory kill stalled half a
+second while match frames measured fine. Besides the rules above (2 and 5 most of all):
+
+1. **Time the event, then the 60 frames after it**, not the loop alone.
+2. **Vary the time step.** At a fixed 1/60 s an eased value repeats from run to run and a cache keyed
+   on it seems to work; in the game it misses every frame.
+3. **Time the first time, then the second**, for each build, role and level of detail, in armour
+   (every map has it). The first shows what is built late, the second what is never kept.
+4. **Draw a part out of the whole.** A body cut up wears runs of the whole one's armour (`Skin.of`,
+   `runsOf()` in `flesh.ts`): build nothing anew for a piece of what is already there.
+5. **Do not simulate what is never drawn.** A head that bursts has no piece to drop.
+6. **Rehearse a rare, dear event at load**, a slice at a time, as `soldier/rehearse.ts` does.
 
 ## How to measure
 

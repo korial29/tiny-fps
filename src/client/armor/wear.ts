@@ -11,8 +11,11 @@ import { ASTRO, MARINE, OWN } from './details';
 
 const recipes = [new WeakMap<Skin, Recipe>(), new WeakMap<Skin, Recipe>()];
 
-/** The triangles of the recipe's `t` (their first number's index) that a wearer has: armor()'s rules. */
-const wearing = (t: number[], ninja: boolean, astro: boolean, bare: boolean) => {
+/**
+ * The triangles of the recipe's `t` (their first number's index) that a wearer has: armor()'s rules.
+ * Limb by limb (`l`, Skin.l), so a part of a body wears runs of them (flesh.ts).
+ */
+const wearing = ({ c, t }: Recipe, l: Skin['l'], ninja: boolean, astro: boolean, bare: boolean) => {
   const keep: number[] = [];
   for (let i = 0; i < t.length; i += TRI) {
     // The ninja's own armour alone, without scratches, and none of it on another.
@@ -27,7 +30,32 @@ const wearing = (t: number[], ninja: boolean, astro: boolean, bare: boolean) => 
     }
     keep.push(i);
   }
-  return Int32Array.from(keep);
+  // Stable: a limb's scratches stay after its plates.
+  const limb = (i: number) => l![c[(i / TRI) * 3 * CORNER]];
+  return Int32Array.from(keep.sort((a, b) => limb(a) - limb(b)));
+};
+
+/**
+ * The recipe of a part of a body (Skin.of), out of the whole body's `r`: what is cut out of the skin
+ * triangles the part kept. Cooked anew, it stalled the frame a limb came off by up to half a second.
+ */
+const partial = (r: Recipe, { s, k }: NonNullable<Skin['of']>): Recipe => {
+  const to = new Int32Array(s.t.length / 3).fill(-1);
+  k.forEach((was, i) => was >= 0 && (to[was] = i));
+  const out: Recipe = { c: [], t: [] };
+  for (let i = 0, ci = 0; i < r.t.length; i += TRI, ci += 3 * CORNER) {
+    const now = to[r.c[ci]];
+    if (now < 0) {
+      continue;
+    }
+    for (let e = 0; e < TRI; e++) {
+      out.t.push(r.t[i + e]);
+    }
+    for (let e = 0; e < 3 * CORNER; e++) {
+      out.c.push(e % CORNER ? r.c[ci + e] : now);
+    }
+  }
+  return out;
 };
 
 /** The recipes under way (preparing()), by skin, not `fine` then `fine`. */
@@ -43,6 +71,13 @@ const cooks = [
 export const preparing = (s: Skin, fine: boolean): boolean => {
   if (recipes[+fine].has(s)) {
     return false;
+  }
+  if (s.of) {
+    const more = preparing(s.of.s, fine);
+    if (!more) {
+      recipes[+fine].set(s, partial(recipes[+fine].get(s.of.s)!, s.of));
+    }
+    return more;
   }
   let g = cooks[+fine].get(s);
   if (!g) {
@@ -72,7 +107,7 @@ export const wornOf = (
 ): [Recipe, Int32Array] => {
   const r = prepare(s, fine);
   const wearer = +ninja | (+astro << 1) | (+bare << 2);
-  return [r, ((r.k ??= [])[wearer] ??= wearing(r.t, ninja, astro, bare))];
+  return [r, ((r.k ??= [])[wearer] ??= wearing(r, s.l, ninja, astro, bare))];
 };
 
 /** The triangles `list` of a recipe and their distinct corners, as armor() reads them (Shared), not painted yet. */

@@ -60,6 +60,8 @@ export interface Skin {
   /** The BUILD it is (rig.ts), the man's when absent; and, for another, the man's rest mesh it was made from, as `v`: the armour's regions are written on him. */
   b?: number;
   u?: Float32Array;
+  /** A part of a body cut up (sever()): the whole body, and per triangle its index there, -1 for a cut face's. */
+  of?: { s: Skin; k: Int32Array };
   /**
    * Per channel (CH in features.ts) the vertices it moves and, six floats each, how far at full
    * weight: the position's shift, then the normal's. skin() adds them to the rest mesh.

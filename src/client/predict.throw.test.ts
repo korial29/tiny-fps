@@ -1,0 +1,81 @@
+// The prediction against the room with the ninja's throws (the user, 2026-12-03): a click winds a
+// throw up and the projectile leaves at its end (shared/ninja/throw.ts). The wind-up runs in
+// `charge` and `burst`, so the host and the predicting client must agree on them tick by tick,
+// through a release, a wind-up dropped by a swap and a held stream of shuriken. The harness is
+// test/arms.ts, on ROOFTOPS.
+import { describe, expect, it } from 'vitest';
+import { ROLE } from '../shared/kit';
+import { ROOFTOPS } from '../shared/map';
+import {
+  ARROWS,
+  KUNAIS,
+  KUNAI_HAND,
+  SHURIKEN_HAND,
+  SHURIKEN_MAX,
+  SMOKES,
+  SPIKES,
+  SPIKE_VOLLEY,
+} from '../shared/ninja/constants';
+import { KEY } from '../shared/types';
+import type { PlayerState } from '../shared/types';
+import { LAGS, race } from '../../test/arms';
+
+const { FIRE, SPECIAL, RAIL, RIFLE, FISTS } = KEY;
+
+/** All four of his weapons, as the racks give them. */
+const ARMED: Partial<PlayerState> = {
+  ammo: ARROWS,
+  mag: 1,
+  rail: SPIKES,
+  cap: SPIKE_VOLLEY,
+  rifle: KUNAIS,
+  clip: KUNAI_HAND,
+  nades: SMOKES,
+  side: SHURIKEN_MAX,
+  sideMag: SHURIKEN_HAND,
+  wield: false,
+};
+
+/** `n` steps of `keys`, the look turning a little each step so the release's aim is its own. */
+const put = (n: number, keys: (k: number) => number) =>
+  Array.from({ length: n }, (_, k) => ({ keys: keys(k), yaw: 0.3 + k * 0.01, pitch: 0.1 }));
+
+describe('prediction against the room with the ninja’s throws', () => {
+  it('agrees with the host exactly through wind-ups, releases, a swap that drops one and a held stream, under every lag', () => {
+    // Standing at the spawn, nobody about.
+    const steps = [
+      // A kunai: one click, then the wind-up and its release with FIRE let go.
+      ...put(3, () => RIFLE),
+      ...put(1, () => RIFLE | FIRE),
+      ...put(30, () => RIFLE),
+      // A kunai dropped by a swap to the bo-shuriken four ticks into its wind-up.
+      ...put(4, () => RIFLE | FIRE),
+      ...put(5, () => RAIL),
+      // A volley of bo-shuriken.
+      ...put(1, () => RAIL | FIRE),
+      ...put(30, () => RAIL),
+      // A smoke bomb, and one dropped by a swap to the shuriken.
+      ...put(1, () => RIFLE | SPECIAL),
+      ...put(80, () => RIFLE),
+      ...put(1, () => RIFLE | SPECIAL),
+      ...put(4, () => RIFLE),
+      // A held stream of shuriken, a fan on G, then one dropped by the swap to the kunai.
+      ...put(40, () => FISTS | FIRE),
+      ...put(10, () => FISTS),
+      ...put(1, () => FISTS | SPECIAL),
+      ...put(30, () => FISTS),
+      ...put(3, () => FISTS | FIRE),
+      ...put(20, () => RIFLE),
+    ];
+    for (const [name, lag] of LAGS) {
+      const r = race(lag, steps, 0, [], [], true, { role: ROLE.NINJA, arm: ARMED, def: ROOFTOPS });
+      expect([r.worst, r.end, r.final, r.differing], `${name} lag`).toEqual([0, 0, 0, []]);
+      expect(r.lastDiffering, `${name} lag`).toEqual([]);
+      // One kunai, a volley of three, a stream of six (40 ticks held: the first wind-up starts on
+      // tick 0 and takes SHURIKEN_WIND, the next ones on ticks 10, 16, … 34 take SHURIKEN_STREAM;
+      // the last is released after FIRE is let go) and a fan of three; one smoke bomb. The
+      // dropped ones throw nothing.
+      expect([r.shots, r.lobs], `${name} lag`).toEqual([1 + SPIKE_VOLLEY + 6 + 3, 1]);
+    }
+  }, 60_000);
+});

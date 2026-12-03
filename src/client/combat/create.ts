@@ -1,3 +1,4 @@
+import { throwHand } from '../ninja/wind';
 import {
   ARMOR_MAX,
   CHARGE_MAX,
@@ -468,7 +469,15 @@ export const createCombat = (
       }
       // The muzzles charging: the own, and every other gun in hand.
       const hot: { p: Vec3; k: number }[] = [];
-      if (from && me && !me.wield && !beast(me.id) && (me.charge ?? 0) >= CHARGE_TAP) {
+      // With a weapon to throw in hand the ninja's `charge` is a throw's wind-up (shared/ninja/throw.ts), not a muzzle's.
+      if (
+        from &&
+        me &&
+        !me.wield &&
+        !(ninja(me.id) && throwHand(me) >= 0) &&
+        !beast(me.id) &&
+        (me.charge ?? 0) >= CHARGE_TAP
+      ) {
         hot.push({ p: from, k: filled(me.charge) });
       }
       pending = [];
@@ -529,7 +538,13 @@ export const createCombat = (
         }
         charges.set(p.id, p.charge ?? 0);
         dashed.set(p.id, p.dash);
-        if ((p.charge ?? 0) >= CHARGE_TAP && p.ammo >= 0 && !p.wield && !p.down) {
+        if (
+          (p.charge ?? 0) >= CHARGE_TAP &&
+          p.ammo >= 0 &&
+          !p.wield &&
+          !(ninja(p.id) && throwHand(p) >= 0) &&
+          !p.down
+        ) {
           hot.push({ p: gun(p), k: filled(p.charge) });
         }
         const old = blades.get(p.id);

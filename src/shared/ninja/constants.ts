@@ -77,6 +77,26 @@ export const SMOKES = 2;
 export const SMOKE_R = 5;
 export const SMOKE_TICKS = 8 * 60;
 
+/**
+ * The wind-up of each throw, ticks from the click to the release (the user, 2026-12-03: a throw
+ * that looks human, with room to breathe, not one that leaves on the click): the hand gathers back
+ * and whips forward, and the projectile leaves at the end, aimed where the look is then (throw.ts).
+ * The ammunition is spent at the release; a swap, a reload, busy hands, a lock or a down before it
+ * cancel the throw.
+ * - the kunai, a full overhand throw: KUNAI_WIND (0.25 s), as long as KUNAI_COOL, so that held
+ *   the next winds up as the last leaves;
+ * - the shuriken, a flick of the wrist: SHURIKEN_WIND for the first of a stream; held, each next
+ *   one winds up as the last leaves, in SHURIKEN_STREAM (SHURIKEN_COOL), and keeps its cadence;
+ * - the bo-shuriken, a short snap: SPIKE_WIND, then the volley SPIKE_GAP apart;
+ * - the smoke bomb, an underhand toss: SMOKE_WIND.
+ * Held, the kunai and the shuriken still release one each KUNAI_COOL (SHURIKEN_COOL) ticks.
+ */
+export const KUNAI_WIND = 15;
+export const SHURIKEN_WIND = 10;
+export const SHURIKEN_STREAM = SHURIKEN_COOL;
+export const SPIKE_WIND = 13;
+export const SMOKE_WIND = 16;
+
 /** Each projectile's speed (m/s), its radius against the map and bodies, and its range (m). */
 export const FLIGHT: Readonly<Record<number, readonly [number, number, number]>> = {
   [SHURIKEN]: [90, 0.12, 45],

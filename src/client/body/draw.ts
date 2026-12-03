@@ -1,3 +1,4 @@
+import { throwHand } from '../ninja/wind';
 import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants';
 import { powerOf } from '../../shared/gun';
 import { wristComputer } from '../computer';
@@ -34,6 +35,7 @@ import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { heldNinja } from '../ninja/held';
 import { throwOf } from '../ninja/throw';
+import { OPEN_SPREAD, OWN, gripOf, openOf } from '../ninja/grip';
 import { DRAW } from '../ninja/view';
 import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor';
@@ -194,6 +196,8 @@ export const drawOf =
               ((tk == 1 && st.grasp > 0.2) || (tk == 0 && st.hold > 0.2))
             ? poke(st.since, st.pressOf(tk))
             : 0;
+      const thrown = st.ninja && st.me ? throwOf(st.me, st.wind, OWN) : undefined;
+      const opened = thrown ? openOf(thrown.motion, thrown.since) * thrown.w * st.hold : 0;
       // Her hand: the same one, smaller about the wrist, so it closes on the same grips.
       // The xenomorph's hands stay half open, its claws out: it rakes, it does not punch.
       hands(
@@ -213,8 +217,13 @@ export const drawOf =
           lights: suit && !!plate,
           claws: st.hunter ? 'short' : st.xeno,
           // The fingers fanned out over the disc's hub (the user, 2026-11-23).
-          spread: st.hunter && st.me?.rifled && st.discIn() ? DISC_SPREAD : 1,
+          // The ninja's fingers fanned out as the hand opens after a throw (ninja/grip.ts).
+          spread:
+            st.hunter && st.me?.rifled && st.discIn()
+              ? DISC_SPREAD
+              : 1 + (OPEN_SPREAD - 1) * opened,
           little: st.bow ? DRAW.little * st.bow.tuck : 0,
+          fan: st.fan,
           hook: st.bow ? st.bow.hook : st.hunter && st.me?.rifled && st.discIn() ? DISC_HOOK : 0,
         },
       );
@@ -225,7 +234,7 @@ export const drawOf =
         const sided = st.drawn === 0 || st.drawn >= 2 ? !!st.me?.sided : st.gunSided;
         const mag = sided ? st.me?.sideMag : st.me?.mag;
         const level =
-          st.me && (st.me.charge ?? 0) >= CHARGE_TAP
+          st.me && !(st.ninja && throwHand(st.me) >= 0) && (st.me.charge ?? 0) >= CHARGE_TAP
             ? Math.min(powerOf(st.me.charge!), mag ?? 0)
             : 0;
         const kind = st.drawn === 0 || st.drawn >= 2 ? (st.me ? kindOf(st.me) : 0) : st.gunKind;
@@ -234,16 +243,16 @@ export const drawOf =
         const on = st.since - Math.max(st.pressOf(kind), 0);
         if (st.ninja) {
           // The ninja's own weapons (the user, 2026-11-30), in the gun's grip.
-          heldNinja(
-            out,
-            gunGrip(s.pos[J.HAND_R], s.rot[J.HAND_R]),
-            gunAxes(s.rot[J.HAND_R]) as [Vec3, Vec3, Vec3],
-            sided ? 4 : kind,
-            st.me,
-            2,
-            st.bow,
-            st.me && throwOf(st.me, st.loosed, st.before),
-          );
+          // The weapons he throws in the fist's own hold (ninja/grip.ts), the yumi in the gun's.
+          const nk = sided ? 4 : kind;
+          const [at, ax] =
+            nk >= 2
+              ? gripOf(nk, s.pos[J.HAND_R], s.rot[J.HAND_R])
+              : [
+                  gunGrip(s.pos[J.HAND_R], s.rot[J.HAND_R]),
+                  gunAxes(s.rot[J.HAND_R]) as [Vec3, Vec3, Vec3],
+                ];
+          heldNinja(out, at, ax, nk, st.me, 2, st.bow, thrown);
         } else if (st.hunter && kind === 0 && !sided) {
           // In close detail (lod 2): the round scope and the lit buttons (harpoonFine()).
           drawHarpoon(

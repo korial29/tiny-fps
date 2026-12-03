@@ -42,7 +42,7 @@ import {
 } from '../gun';
 import { SLASH_TOP } from '../katana';
 import { archer, drawn, raise } from '../ninja/pose';
-import { freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
+import { counterOf, freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { fetched, pouchAt } from '../pouch';
@@ -348,9 +348,9 @@ export const stance = (r: Runner) => {
     s = solve(pose);
   }
   // The ninja's throws take his right arm (ninja/throw.ts), from his eye along his look.
-  const th = r.look?.role === ROLE.NINJA && !busy ? throwOf(p, r.since, r.before) : undefined;
+  const th = r.look?.role === ROLE.NINJA && !busy ? throwOf(p, r.wind) : undefined;
   // His left hand off any grip, loose before his belly, while a weapon to throw is in his right.
-  const loose = r.look?.role === ROLE.NINJA && !busy && thrownOf(p, r.since) >= 0;
+  const loose = r.look?.role === ROLE.NINJA && !busy && thrownOf(p, r.wind) >= 0;
   if (th || loose) {
     // A copy: the gait's pose is kept from call to call, and the slerps would pile up in it.
     pose = { ...pose, rot: pose.rot.slice() };
@@ -360,7 +360,7 @@ export const stance = (r: Runner) => {
       throwArm(pose, th, eye, look, 1);
     }
     if (loose) {
-      freeLeft(pose, eye, basis(p.yaw, 0), 1);
+      freeLeft(pose, eye, basis(p.yaw, 0), 1, th ? counterOf(th.motion, th.since) : 0);
     }
     s = solve(pose);
   }

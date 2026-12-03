@@ -1,4 +1,5 @@
 import type { Hold } from '../ninja/pose';
+import type { Wind } from '../ninja/wind';
 import type { Choice, PlayerState } from '../../shared/types';
 import type { Face } from '../expression';
 import type { Prey } from '../feast';
@@ -34,8 +35,8 @@ export interface Runner {
   /** Seconds since its last shot, and how far its gun arm is raised to aim, eased from 0 to 1. */
   since: number;
   aim: number;
-  /** The seconds between its last two shots: a ninja's throw fades in from the one before (ninja/throw.ts). */
-  before: number;
+  /** The clock of a ninja's throws, from the click that winds one up (ninja/wind.ts). */
+  wind: Wind;
   /** Where its last shot went, which its gun points at. */
   focus: Vec3;
   /** How far through its katana cut it is, -1 when it is not cutting, the light the blade leaves and the clock of its crackle. */

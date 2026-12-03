@@ -1,3 +1,4 @@
+import { throwHand } from '../ninja/wind';
 import { CHARGE_TAP, CHARGE_TICKS, HEAT_MAX } from '../../shared/constants';
 import { sabering } from '../../shared/gun';
 import { TAU } from '../../shared/physics';
@@ -51,7 +52,10 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   const zap = +!!st.me?.zapping;
   const heat = (st.me?.heat ?? 0) / HEAT_MAX;
   const held =
-    st.me && !st.me.wield && (st.me.charge ?? 0) >= CHARGE_TAP
+    st.me &&
+    !st.me.wield &&
+    !(st.ninja && throwHand(st.me) >= 0) &&
+    (st.me.charge ?? 0) >= CHARGE_TAP
       ? Math.min(1, (st.me.charge! - CHARGE_TAP) / (CHARGE_TICKS - CHARGE_TAP))
       : -1;
   const kicked =

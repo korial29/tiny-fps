@@ -20,19 +20,24 @@ import {
   KUNAI,
   KUNAIS,
   KUNAI_HAND,
+  KUNAI_COOL,
   KUNAI_HP,
+  KUNAI_WIND,
   NOCK_TICKS,
   SHURIKEN,
   SHURIKEN_COOL,
   SHURIKEN_FAN,
   SHURIKEN_HAND,
   SHURIKEN_MAX,
+  SHURIKEN_WIND,
   SMOKES,
+  SMOKE_WIND,
   SPIKE,
   SPIKES,
   SPIKE_GAP,
   SPIKE_RELOAD,
   SPIKE_VOLLEY,
+  SPIKE_WIND,
   VENOM_TICKS,
 } from './constants';
 
@@ -123,11 +128,16 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
   it('throws a shuriken each SHURIKEN_COOL ticks while FIRE is held, and a fan of them on G', () => {
     const p = ninja();
     go(p, FISTS);
-    const s = Array.from({ length: SHURIKEN_COOL * 2 + 1 }, () => go(p, FISTS | FIRE));
-    expect(s.filter(x => x === STRIKE.SHOT).length).toBe(3);
+    // Wound up SHURIKEN_WIND ticks, then one each SHURIKEN_COOL: the next winds up as one leaves,
+    // in SHURIKEN_STREAM.
+    const s = Array.from({ length: SHURIKEN_WIND + SHURIKEN_COOL * 2 + 1 }, () =>
+      go(p, FISTS | FIRE),
+    );
+    const at = s.flatMap((x, k) => (x === STRIKE.SHOT ? [k] : []));
+    expect(at).toEqual([0, 1, 2].map(n => SHURIKEN_WIND + n * SHURIKEN_COOL));
     expect([p.power, p.side, p.sideMag]).toEqual([SHURIKEN, SHURIKEN_MAX - 3, SHURIKEN_HAND - 3]);
-    // Never a charge, and none of the arrows spent.
-    expect([p.charge, p.ammo]).toEqual([0, ARROWS]);
+    // None of the arrows spent.
+    expect(p.ammo).toBe(ARROWS);
     const q = ninja();
     go(q, FISTS);
     const fan = Array.from({ length: 30 }, (_, k) => go(q, FISTS | (k ? 0 : SPECIAL)));
@@ -170,7 +180,11 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
   it('throws the volley of bo-shuriken on one click, SPIKE_GAP apart, the next in hand SPIKE_RELOAD later (the user, 2026-12-01)', () => {
     const p = ninja();
     go(p, RAIL);
-    expect(go(p, RAIL | FIRE)).toBe(STRIKE.SHOT);
+    // The click winds the throw up: nothing leaves, nothing is spent until SPIKE_WIND ticks later.
+    expect(go(p, RAIL | FIRE)).toBe(STRIKE.NONE);
+    expect(go(p, RAIL, SPIKE_WIND - 1)).toBe(STRIKE.NONE);
+    expect([p.rail, p.cap]).toEqual([SPIKES, SPIKE_VOLLEY]);
+    expect(go(p, RAIL)).toBe(STRIKE.SHOT);
     expect([p.power, p.rail, p.cap, p.zapping]).toEqual([
       SPIKE,
       SPIKES - 1,
@@ -192,6 +206,7 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
     const p = ninja();
     go(p, RAIL);
     go(p, RAIL | FIRE);
+    go(p, RAIL, SPIKE_WIND);
     const first = launch(p);
     go(p, RAIL, SPIKE_GAP * 2);
     const last = launch(p);
@@ -204,15 +219,76 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
   it('throws a kunai straight, not a rifle round, and a smoke bomb on G', () => {
     const p = ninja();
     go(p, RIFLE);
-    expect(go(p, RIFLE | FIRE)).toBe(STRIKE.SHOT);
+    go(p, RIFLE | FIRE);
+    expect(go(p, RIFLE, KUNAI_WIND - 1)).toBe(STRIKE.NONE);
+    expect(go(p, RIFLE)).toBe(STRIKE.SHOT);
     expect([p.power, p.rifle, p.clip]).toEqual([KUNAI, KUNAIS - 1, KUNAI_HAND - 1]);
     const b = launch(p);
     expect([b.power, b.left, b.dx, b.dy]).toEqual([KUNAI, FLIGHT[KUNAI][2], 1, 0]);
     expect(speedOf(b)).toBe(FLIGHT[KUNAI][0]);
     const q = ninja();
     go(q, RIFLE);
-    expect(go(q, RIFLE | SPECIAL)).toBe(STRIKE.NADE);
+    go(q, RIFLE | SPECIAL);
+    expect(go(q, RIFLE, SMOKE_WIND - 1)).toBe(STRIKE.NONE);
+    expect(q.nades).toBe(SMOKES);
+    expect(go(q, RIFLE)).toBe(STRIKE.NADE);
     expect(q.nades).toBe(SMOKES - 1);
+  });
+
+  it('releases a throw at the end of its wind-up, aimed where the look is then (the user, 2026-12-03)', () => {
+    const p = ninja();
+    go(p, RIFLE);
+    go(p, RIFLE | FIRE);
+    expect([p.charge, p.burst]).toEqual([1, 0]);
+    go(p, RIFLE, KUNAI_WIND - 1);
+    expect(p.charge).toBe(KUNAI_WIND);
+    // The release's step looks north: the kunai flies north, not east where the click looked.
+    expect(step(p, { seq: 0, keys: RIFLE, yaw: 0, pitch: 0 }, world, 0, true, [], NINJA)).toBe(
+      STRIKE.SHOT,
+    );
+    const b = launch(p);
+    expect([b.dx, b.dz]).toEqual([-0, -1]);
+    expect(p.charge).toBe(0);
+  });
+
+  it('keeps the held kunai’s cadence: one each KUNAI_COOL ticks after the first wind-up', () => {
+    const p = ninja();
+    go(p, RIFLE);
+    const s = Array.from({ length: KUNAI_WIND + KUNAI_COOL * 2 + 1 }, () => go(p, RIFLE | FIRE));
+    const at = s.flatMap((x, k) => (x === STRIKE.SHOT ? [k] : []));
+    expect(at).toEqual([0, 1, 2].map(n => KUNAI_WIND + n * KUNAI_COOL));
+  });
+
+  it('drops a wind-up without spending on a swap, a reload, a hang or a down', () => {
+    // A swap to the katana mid wind-up, and back: nothing thrown, nothing spent.
+    const p = ninja();
+    go(p, RIFLE);
+    go(p, RIFLE | FIRE, 3);
+    expect(go(p, 0)).toBe(STRIKE.NONE);
+    expect([p.charge, p.burst, p.clip, p.rifle]).toEqual([0, 0, KUNAI_HAND, KUNAIS]);
+    expect(go(p, RIFLE, KUNAI_WIND + 2)).toBe(STRIKE.NONE);
+    expect(p.clip).toBe(KUNAI_HAND);
+    // The fan dropped by a swap throws none of it later.
+    const q = ninja();
+    go(q, FISTS);
+    go(q, FISTS | SPECIAL);
+    go(q, RAIL);
+    const after = Array.from({ length: 20 }, () => go(q, FISTS));
+    expect(after.filter(x => x === STRIKE.SHOT).length).toBe(0);
+    expect(q.side).toBe(SHURIKEN_MAX);
+    // A reload of the kunai mid wind-up.
+    const r = ninja({ clip: KUNAI_HAND - 1 });
+    go(r, RIFLE);
+    go(r, RIFLE | FIRE, 2);
+    go(r, RIFLE | KEY.RELOAD);
+    expect([r.charge, r.clip]).toEqual([0, KUNAI_HAND - 1]);
+    // Put down mid wind-up of a smoke bomb.
+    const d = ninja();
+    go(d, RIFLE);
+    go(d, RIFLE | SPECIAL, 2);
+    d.down = 30;
+    go(d, RIFLE);
+    expect([d.charge, d.burst, d.nades]).toEqual([0, 0, SMOKES]);
   });
 
   it('keeps none of it as a marine, and the marine none of the ninja’s kinds', () => {
@@ -260,7 +336,7 @@ describe('the ninja’s weapons through the room', () => {
     const b = duel();
     b.send(RIFLE);
     b.send(RIFLE | FIRE);
-    b.send(RIFLE, 20);
+    b.send(RIFLE, 40);
     expect(b.foe.hp).toBe(b.hp - KUNAI_HP);
     const c = duel();
     c.send(0);
@@ -274,7 +350,7 @@ describe('the ninja’s weapons through the room', () => {
     const d = duel();
     d.send(RAIL);
     d.send(RAIL | FIRE);
-    d.send(RAIL, 15);
+    d.send(RAIL, 30);
     expect(d.hp - d.foe.hp).toBeGreaterThanOrEqual(1);
     expect(d.hp - d.foe.hp).toBeLessThanOrEqual(SPIKE_VOLLEY);
     expect(d.foe.daze).toBeGreaterThan(DAZE_TICKS);

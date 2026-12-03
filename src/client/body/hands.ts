@@ -20,6 +20,8 @@ export interface Grip {
   claws?: Claws;
   /** The right hand's fingers fanned out this many times an open hand's (the Hunter's disc). */
   spread?: number;
+  /** The left hand's fingers fanned out this many times an open hand's (the ninja's guard). */
+  fan?: number;
   /** The right hand's fingers' last bones bent further, radians: gripping an edge. */
   hook?: number;
   /** The right little finger closed past the others toward a fist, 0 to 1 (the ninja's draw on the string). */
@@ -49,6 +51,7 @@ export const hands = (
     lights = false,
     claws = false,
     spread = 1,
+    fan = 1,
     hook = 0,
     poke = 0,
     little = 0,
@@ -80,7 +83,7 @@ export const hands = (
       // The xenomorph's hands larger (CLAW_HAND), but at the wrist, where they meet the arm's
       // cuff, and growing from it over 4 cm; hers smaller.
       claws === true ? CLAW_HAND : build ? HAND_F : 1,
-      i ? spread : 1,
+      i ? spread : fan,
       i ? hook : 0,
       i ? little : 0,
     );

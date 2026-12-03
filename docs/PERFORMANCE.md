@@ -431,6 +431,12 @@ Kill frame, CPU in Node (Highline, close level, animate and draw), not browser t
 The data sent to the GPU on a first beheading fell from 8 MB to 1.6 MB (measured after the recipe
 filter, before sharing the armour).
 
+- **The first beheading is warmed up at load.** `sever()` skins the limb into a kept `Verts`, and
+  `outfit()` in `render/shots.ts` prepares the beheaded body and the head for the shader
+  (`skinOf()`) at levels 0, 1 and 3. Other limbs are still prepared at their first cut (1.6 MB each
+  close up). Katana kill frame, close level, two runs: the first kill about 20 ms to 11 ms (530 ms
+  before this PR), later kills about 4 ms to 1.4 ms.
+
 ### Its chitin (2026-11-17)
 
 The chitin's plates (`CHITIN`, #305) were a cellular noise worked out on every pixel of it: the

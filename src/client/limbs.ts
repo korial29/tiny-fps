@@ -22,7 +22,7 @@ import type { Quat } from './rig';
 import { hands } from './body';
 import { REGION, SHRED, capOf, cut, gash, palette, skin } from './skin';
 import type { Skin } from './skin';
-import { room } from './verts';
+import { Verts, room } from './verts';
 import type { Out } from './verts';
 
 /** How closed the hand of an arm cut off is (hand() in body.ts). */
@@ -76,6 +76,9 @@ export interface Piece {
   b?: number;
 }
 
+/** What sever() skins a limb into, kept: a plain array through skin() took some 5 ms of the kill's frame. */
+const skinned = new Verts();
+
 /**
  * The limb `limb` of `p` coming off the body posed as `s`: thrown with the body's speed, a little
  * outward (and back) from the hips and up, tumbling outward.
@@ -86,13 +89,19 @@ export const sever = (
   p: PlayerState,
   build = 0,
 ): Piece => {
-  const v: number[] = [];
-  skin(v, cut(1, limb, build)[1], s, palette([0, 0, 0]));
-  const n = v.length / STRIDE;
-  const at = v.slice(v.length - STRIDE, v.length - STRIDE + 3) as Vec3;
-  const c = [0, 1, 2].map(k => v.reduce((m, x, i) => (i % STRIDE == k ? m + x : m), 0) / n) as Vec3;
+  skinned.length = 0;
+  skin(skinned, cut(1, limb, build)[1], s, palette([0, 0, 0]));
+  const { a: v, length } = skinned;
+  const last = length - STRIDE;
+  const at: Vec3 = [v[last], v[last + 1], v[last + 2]];
+  const c: Vec3 = [0, 0, 0];
+  for (let i = 0; i < length; i += STRIDE) {
+    for (let k = 0; k < 3; k++) {
+      c[k] += (v[i + k] * STRIDE) / length;
+    }
+  }
   const pts: Vec3[] = [];
-  for (let i = 0; i < v.length; i += STRIDE * 3) {
+  for (let i = 0; i < length; i += STRIDE * 3) {
     pts.push([v[i] - c[0], v[i + 1] - c[1], v[i + 2] - c[2]]);
   }
   const hip = s.pos[J.PELVIS];

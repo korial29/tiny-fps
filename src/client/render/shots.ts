@@ -5,6 +5,7 @@ import { hunterSteps } from '../soldier';
 import { beast, body, cut, gash, husk } from '../skin';
 import { straightOf } from '../xeno/bend';
 import { preparing } from '../armor';
+import { skinOf } from '../flesh';
 import { STYLES, closeMesh } from '../hair';
 import { ID, ORIGIN, mesh } from '../store';
 import { partsOf } from '../xeno';
@@ -70,6 +71,9 @@ export const outfit = (build: number): Step[] => [
       cut(lod, limb, build);
     }
   }),
+  // Beheaded, as a glory kill leaves him: the body and the head for the shader, some 12 ms of the
+  // kill's frame close up. The other limbs are left to their first cut: 1.6 MB each close up.
+  ...[0, 1, 3].map(lod => () => cut(lod, LIMB.HEAD, build).forEach(s => skinOf(s))),
 ];
 
 export const warmSteps = (own?: number, hunter = false): Step[] => [

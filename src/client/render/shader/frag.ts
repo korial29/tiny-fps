@@ -213,9 +213,10 @@ return c+X*((.1+.9*clamp(H[4].g*1.2,0.,1.))*(.2*pow(k,24.)+.05*pow(k,4.))+2.*smo
 }
 ${NOISE}#ifdef BEACH
 // Gradient noise, about -0.7 to 0.7: unlike vn its slope is not zero at the lattice's nodes, so a
-// bump made of it lights no regular grid of glints under a sharp highlight (the wet sand's).
+// bump made of it lights no regular grid of glints under a sharp highlight (the wet sand's). The
+// quintic fade keeps the slope smooth across the cells' edges, which a bump would show as squares.
 vec2 gg(vec2 i){float a=6.2832*vh(i);return vec2(cos(a),sin(a));}
-float gn(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(dot(gg(i),f),dot(gg(i+vec2(1,0)),f-vec2(1,0)),u.x),mix(dot(gg(i+vec2(0,1)),f-vec2(0,1)),dot(gg(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y);}
+float gn(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(dot(gg(i),f),dot(gg(i+vec2(1,0)),f-vec2(1,0)),u.x),mix(dot(gg(i+vec2(0,1)),f-vec2(0,1)),dot(gg(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y);}
 #endif
 void bqw(vec2 u,float n,out vec2 g0,out vec2 a,out vec2 b){vec2 p=u*n-.5,i=floor(p),f=p-i,f2=f*f,f3=f2*f,w0=(1.-3.*f+3.*f2-f3)/6.,w1=(4.-6.*f2+3.*f3)/6.,w2=(1.+3.*f+3.*f2-3.*f3)/6.;g0=w0+w1;a=(i-.5+w1/g0)/n;b=(i+1.5+(f3/6.)/(1.-g0))/n;}
 vec4 bc(sampler2DArray s,vec2 u,float l,float n){vec2 g,a,b;bqw(u,n,g,a,b);return mix(mix(textureLod(s,vec3(b,l),0.),textureLod(s,vec3(a.x,b.y,l),0.),g.x),mix(textureLod(s,vec3(b.x,a.y,l),0.),textureLod(s,vec3(a,l),0.),g.x),g.y);}
@@ -372,7 +373,7 @@ vec3 m=normalize(abs(det)*n-sign(det)*f*(dFdx(h)*a+dFdy(h)*b)+n*1e-9);
 float dm=step(abs(L-${TEX.STEEL + DULL}),.01);
 ${SPEC_OF}if(kt>0.)R=vec2(.22*kg,40.);if(kr>0.)R=vec2(.5*(.3+.7*rr),36.);
 #ifdef BEACH
-if(bs)R=mix(vec2(.05,10.),vec2(.8,140.),bw);
+if(bs)R=mix(vec2(.03,10.),vec2(.16,60.),bw);
 if(hk>0.)R=vec2(.7*hk,260.);
 if(abs(L-${TEX.STEEL}.)<.5||abs(L-${TEX.METAL}.)<.5)R=vec2(${BRIGHT_METAL});
 if(abs(L-${TEX.GRATE}.)<.5)R=vec2(${BRIGHT_GRATE});

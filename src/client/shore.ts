@@ -267,8 +267,12 @@ s=mix(s,vec3(1.22,1.2,1.17)*(.8+.3*max(dot(d,O),0.)),f*.9);}`;
 export const WATER = (fog: string) => `{vec2 q=P.xz;float d=C.x-(${SWASH});if(d<0.)discard;
 float ds=length(P-E),pf=length(fwidth(q)),fz=${fog},fo;vec3 V=(E-P)/ds;
 vec2 w=q+1.5*vn(q*.09+T*.04),gd=vec2(0);
-${CHOP.slice(0, 5).map(v => wave(v, '.055')).join('')}
-if(ds<18.){float m=.04-.04*smoothstep(6.,18.,ds);${CHOP.slice(5).map(v => wave(v, 'm')).join('')}}
+${CHOP.slice(0, 5)
+  .map(v => wave(v, '.055'))
+  .join('')}
+if(ds<18.){float m=.04-.04*smoothstep(6.,18.,ds);${CHOP.slice(5)
+  .map(v => wave(v, 'm'))
+  .join('')}}
 gd*=.35+.65*smoothstep(0.,.6,d);
 vec3 n=normalize(vec3(-gd.x,1,-gd.y));float fr=.02+.6*pow(clamp(1.-dot(n,V),0.,1.),5.);
 float fn=vn(q*1.7+vec2(T*.12,0))*vn(q*5.-vec2(T*.2,T*.07));

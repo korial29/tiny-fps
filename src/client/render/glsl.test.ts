@@ -4,6 +4,7 @@ import { HIGHLINE } from '../../shared/map';
 import { MAPS } from '../../shared/maps';
 import { TEX } from '../../shared/types';
 import { TWILL } from '../mesh';
+import { VISION_PIXEL } from './shader/pieces';
 import { FOG_CLIMB, FOG_FAR, FOG_RISE, fogDepth, FRAG, fragOf, POST_FRAG } from '../render';
 
 describe('the regolith in the shader', () => {
@@ -248,5 +249,14 @@ describe('the glory kill flash', () => {
   });
   it('reaches the feet, the tail and the claws of the runners drawn as pieces', () => {
     expect(FRAG).toContain('Gp*(.55+.45*sin(T*14.))');
+  });
+});
+
+describe('the vision loop in the shader', () => {
+  it('is bounded by the constant size of Ve, breaking at Vn, not bounded by the uniform', () => {
+    const size = /uniform vec4 Ve\[(\d+)\]/.exec(FRAG)?.[1];
+    expect(size).toBe('16');
+    expect(VISION_PIXEL).toContain(`for(int i=0;i<${size};i++){if(i>=Vn-1)break;`);
+    expect(VISION_PIXEL).not.toMatch(/for\(int i=0;i<Vn/);
   });
 });

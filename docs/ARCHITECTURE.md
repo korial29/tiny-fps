@@ -237,7 +237,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     killer counts them, a few after the kill on the clock, sfx.ts's sounds at
     other gains and rates, a victim's cries in his voice; the fists' with
     `SOUND.SMASH`, a head bursting),
-  - the xenomorph's glory kill as drawn (`feast.ts`: it climbs a little on its
+  - the xenomorph's glory kill as drawn (`xeno/feast/`: it climbs a little on its
     prey, its feet on his thighs and its claws on his shoulders, and bites his
     head from above, he bends back under it, poses alone),
   - the flags and bases as meshes (`flag.ts`),
@@ -776,13 +776,13 @@ m), by `glory()` with no world, executes him (the user, 2026-11-17,
 on one knee, a spin into a cut across that takes his head (`LIMB.HEAD`) on the
 lock's last tick, `FRAG.GLORY`; both cuts are `step()`'s, predicted, and strike
 no one; `exec` tells it from a saber lock (`sabering()`); the body tips over
-from its knee (`topple()` in `feast.ts`); a shing and a zap where he falls. The
+from its knee (`topple()` in `xeno/feast/`); a shing and a zap where he falls. The
 fists' for everyone else (the user, 2026-11-17: a glory kill for everyone,
 `WEAPON.md`): anyone but the xenomorph without the katana in hand sees the same
 enemies flash and executes one on E the same way and over the same lock, `wield`
 false all through it (`execute()` keeps the killer's `wield` from the lock's
 start), dashing to `EXEC.FIST`; no swing on the host, the blows drawn
-(`pummel()`, `PUMMEL`, `pummeling()` in `feast.ts`: a bound in, not a slide, a
+(`pummel()`, `PUMMEL`, `pummeling()` in `xeno/feast/`: a bound in, not a slide, a
 punch in the belly on the katana's cut down's strike so the victim kneels the
 same, a hand on his head, a punch down on it on the last tick), the gun put away
 meanwhile; his head bursts (`LIMB.BURST`, drawn as `EATEN` with a burst of

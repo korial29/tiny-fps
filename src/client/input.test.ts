@@ -699,6 +699,19 @@ describe('createInput', () => {
       key('keyup', 'KeyG');
     });
 
+    it('sends no special on a double click with any other weapon than the katana', () => {
+      make();
+      lock(true);
+      for (const weapon of Object.values(WEAPON).filter(w => w != WEAPON.BLADE)) {
+        ctl.weapon = weapon;
+        for (let n = 0; n < 2; n++) {
+          button('mousedown', 0);
+          button('mouseup', 0);
+        }
+        expect(ctl.take() & KEY.SPECIAL, `weapon ${weapon}`).toBe(0);
+      }
+    });
+
     it('sends one step of SPECIAL with the katana chosen on a press of G or of the right button, and of FIRE and SPECIAL on a double click', () => {
       make();
       lock(true);

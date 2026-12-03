@@ -5,6 +5,8 @@ import {
   ARROW_HP,
   KUNAI_HP,
   SHURIKEN_FAN,
+  SHURIKEN_HP,
+  SPIKE_HP,
   SPIKE_VOLLEY,
   VENOM_TICKS,
 } from '../../shared/ninja/constants';
@@ -47,7 +49,7 @@ export const ROLES: [name: string, pros: string, cons: string, where: string][] 
   ],
   [
     'Ninja',
-    `20 % faster, higher jumps, 2× wall-run time, 3 dashes. Slot 1 is his katana, which cuts twice as fast; between swings it parries ${Math.round(PARRY * 100)} % of frontal shots even on the run, deflecting ${Math.round(PARRY_WIDE * 100)} % of parries sideways and the rest toward the aim. He finds his own weapons on the racks: slot 2 shuriken (1 HP each, hold to throw a stream, G throws a fan of ${SHURIKEN_FAN}), slot 3 a yumi bow (hold to draw: ${ARROW_HP.join(', ')} HP as it is drawn; hold G or right click to zoom), slot 4 bo-shuriken (a click throws a fanned volley of ${SPIKE_VOLLEY} spikes, 1 HP each, whose poison slows and darkens the view for ${VENOM_TICKS / TICK_HZ} seconds), slot 5 kunai (${KUNAI_HP} HP each, G throws a smoke bomb that hides everyone inside).`,
+    `20 % faster, higher jumps, 2× wall-run time, 3 dashes. Slot 1 is his katana, which cuts twice as fast; between swings it parries ${Math.round(PARRY * 100)} % of frontal shots even on the run, deflecting ${Math.round(PARRY_WIDE * 100)} % of parries sideways and the rest toward the aim. He finds his own weapons on the racks: slot 2 shuriken (${SHURIKEN_HP} HP each, hold to throw a stream, G throws ${SHURIKEN_FAN} in a line), slot 3 a yumi bow (hold to draw: ${ARROW_HP.join(', ')} HP as it is drawn; hold G or right click to zoom), slot 4 bo-shuriken (${SPIKE_HP} HP each, G throws ${SPIKE_VOLLEY} in a line; their poison slows and darkens the view for ${VENOM_TICKS / TICK_HZ} seconds), slot 5 kunai (${KUNAI_HP} HP each, G throws a smoke bomb that hides everyone inside).`,
     'Takes none of the marine’s guns. No fists. Drawing the bow slows him down.',
     'City maps',
   ],

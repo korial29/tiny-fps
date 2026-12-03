@@ -6,7 +6,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
 
 ## Layout
 
-- `src/shared/constants.ts` (re-exports `src/shared/constants/`): Tick rate,
+- `src/shared/constants/`: Tick rate,
   player size, speeds, history length, input bank, the team names and colours,
   the flag constants (`FLAG_REACH`, `FLAG_RETURN`, `FLAG_LOCK`, `END_SCREEN`),
   default rules (`RULES`)
@@ -31,7 +31,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   movement modes (see Movement below), the player cylinder against the boxes
   (slide, step up, stand on the highest top, bump a ceiling), respawn under the
   kill floor
-- `src/shared/protocol.ts`: Wire format (its layout); the codecs in `protocol/`:
+- `src/shared/protocol/`: Wire format (its layout); the codecs:
   text frames, input, snapshot encode and decode
 - `src/shared/ctf.ts`: Capture the flag, the host's rules: the two flags, the
   score, the match clock, the end of a match. Pure rules over the players the
@@ -74,8 +74,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
 - `src/shared/room.ts`: One game, transport-agnostic: roster and teams, inputs,
   snapshots, the per-tick history of the players, `rewind()`, `drop()` and the
   tackle
-- `src/shared/routes.ts`: The maps' routes as legs, the entry of `routes/`:
-  `legs.ts` has the legs (`go` with a dash on the floor, `leap` with its dash,
+- `src/shared/routes/`: The maps' routes as legs: `legs.ts` has the legs (`go` with a dash on the floor, `leap` with its dash,
   double jump, wall-run, wall-kicks (`kicks`, the step of each wall-run it is
   kicked off at) and `via` (the point looked at until the last kick), `slide`,
   `hang` (off an edge by the hands, then a let-go or a vault)) and the steppers
@@ -99,12 +98,12 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   the guns, seats and shared constants, `geometry.ts` wheels, footprint, hull and
   `solid()`, `park.ts` `park()` and `homeOf()`, `hits.ts` `struck()`, `reach()`
   and `slashed()`, `drive.ts` `drive()`, `seats.ts` boarding, riding and leaving,
-  `guns.ts` aim, bolts and missile; `src/shared/rover.ts` re-exports them
+  `guns.ts` aim, bolts and missile
 - `src/shared/ship/`: The moon's combat ship: `constants.ts` shared constants and
   helpers, `axes.ts` axes, frames and `point()`, `bodies.ts` `shipHull()`,
   `wings()` and `shipBodies()` (the wings collide, `WING`), `pilot.ts` `pilot()`
   (arcade flight, the ceiling and the crater's edge, the crash's jolt), `hits.ts`
-  `struck()` (hull and wings) and `reach()`; `src/shared/ship.ts` re-exports them;
+  `struck()` (hull and wings) and `reach()`;
   a `Rover` with `ship` set, drawn by `src/client/craft/` (`MOON.md`)
 - `src/shared/station.ts`: The moon's orbital station (`MOON.md`): `station()`
   (the hangar, the command room and its console, the satellite's cylinder as
@@ -132,8 +131,8 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - the scenery of Tranquility and Landfall in chunks of their own loaded with
     the map (`decor()` in `render.ts`: `tranquility.ts`, `landfall.ts`; each
     lazy chunk has its budget in `scripts/size.mjs`),
-  - Landfall's forest along the beach and the headlands' rocks (`jungle/`,
-    `jungle.ts` re-exports it): `index.ts` (`jungle()`), `canopy.ts` (the
+  - Landfall's forest along the beach and the headlands' rocks (`jungle/`):
+    `index.ts` (`jungle()`), `canopy.ts` (the
     forest's mass behind the line), `models.ts` (palms, ferns, fronds),
     `mound.ts` (a fern as a block for the far view), `rocks.ts` (headlands,
     islets, spires), `snag.ts` (trees the crash burnt), `constants.ts`,
@@ -150,8 +149,8 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     the lagoon, mirrored about the centre line),
   - Landfall's volcano (`volcano/`: `volcano()`, a tall cone behind the forest,
     drawn only),
-  - Landfall's crashed ship and camps (`hulk/`, `hulk.ts` re-exports its
-    pieces): `parts.ts` (`hulk()`), `hull.ts`, `wings.ts`, `cabin.ts`,
+  - Landfall's crashed ship and camps (`hulk/`):
+    `parts.ts` (`hulk()`), `hull.ts`, `wings.ts`, `cabin.ts`,
     `inside.ts`, `seats.ts`, `hold.ts`, `trim.ts`, `soot.ts`, `scorch.ts`,
     `debris.ts`, `camp.ts` and `tent.ts` (the survivors' camps), `pilot.ts`,
     `shapes.ts`, `common.ts`, `marks.ts`, `chair.ts`, `types.ts`,
@@ -180,22 +179,20 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     colours, `maths.ts` the vector helpers and the shell, visor and guard,
     `scratches.ts`, `kit.ts` the cached pieces (cache, collar and gloss pass over
     the part builders of `kit/`: `types.ts`, `shell.ts`, `visor.ts`, `guard.ts`,
-    `cheeks.ts`, `intakes.ts`, `plates.ts`, `roof.ts`), `assembly.ts` `helmet()`;
-    `helmet.ts` re-exports them),
+    `cheeks.ts`, `intakes.ts`, `plates.ts`, `roof.ts`), `assembly.ts` `helmet()`),
   - the moon's spaceship as drawn (`craft/`: `constants.ts` the colours, hull,
     engines, feet, lights and vertex budget, `parts.ts` the ring, skin, slab,
     wing and patch helpers, `build.ts` `build()` (an orchestrator over the
     part builders in `build/`: `types.ts`, `helpers.ts`, `hull.ts`, `canopy.ts`,
     `detail.ts`, `circuits.ts`, `engine.ts`, `wing.ts`), `assembly.ts` `burn()`,
-    `legs()` and `craft()`; `craft.ts` re-exports them),
+    `legs()` and `craft()`),
   - the female runner's hair (`hair/`: `constants.ts` the styles and head
     scale, `maths.ts` clamp, ease and curve, `shells.ts` the hairline and the
     shells, `sheet.ts`, `strands.ts` the locks and cards, `close.ts` the close
-    mesh, `assemble.ts` `tress()`, `sway()` and `hair()`; `hair.ts` re-exports
-    them),
+    mesh, `assemble.ts` `tress()`, `sway()` and `hair()`),
   - the HUD's pixel-art faces (`face/`: `constants.ts` the colours and sizes,
     `hunter.ts` the runner's head, `beast.ts` the xeno's, `sprite.ts` the
-    frames, `mood.ts` `mood()`; `face.ts` re-exports them),
+    frames, `mood.ts` `mood()`),
   - what a state change sounds, shows and shoots (`combat/`: `create.ts`
     `createCombat()` returns `{lock, step, frame}`; `state.ts` `CombatState`
     and `createState()`, one object passed to every stage; `step.ts`
@@ -243,7 +240,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     legs solved onto the planted feet, hands on goals placed in the view:
     hanging along the body out of view at rest, swinging with the stride on a
     run, on the katana's grip when it is in hand, drawn over a cleared depth),
-  - the katana (`katana.ts` re-exports `katana/`: `blade.ts` the model with its
+  - the katana (`katana/`: `blade.ts` the model with its
     glowing edge and crackle, `wrist.ts` the wrist blade and its housing,
     `sword.ts`, `poses.ts` and `held()` and `ends()` for a hand, `keys.ts` the
     three cuts as keys of the grip and blade in the camera's space and
@@ -468,7 +465,7 @@ red's `half` or the `centre` list, nothing else; the blue side is the flip. Keep
 a crack between two brushes either closed or at least a body wide, keep every
 ledge to climb 2.2 m or less above the roof it is caught from, and keep a metre
 of air between a ledge and the roof next to it so the hanging body has room. The
-routes are data in `src/shared/routes.ts` (legs of `go`, `leap`, `slide` and
+routes are data in `src/shared/routes/` (legs of `go`, `leap`, `slide` and
 `hang`, `routes/legs.ts`), flown with the real physics by the tests
 (`test/routes.ts` on `test/pilot.ts`) and by the bots, so a move of a brush
 shows at once as a leg that no longer lands; change a leg's numbers only after

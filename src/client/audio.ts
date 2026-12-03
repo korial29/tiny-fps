@@ -1,8 +1,15 @@
 // Web Audio: the sounds of sfx.ts placed in 3D around the listener (HRTF, fainter with distance by
 // the inverse law), their levels in dB, the music loop and a map's ambience.
 import type { Vec3 } from './mesh';
-import { LAYERS, LOOPED, MUSIC_RATE, RATE, SOUND, anthem, music, render, seam } from './sfx';
-import type { Air, Voice } from './sfx';
+import { LAYERS } from './sfx/layers';
+import { LOOPED, render } from './sfx/render';
+import { MUSIC_RATE, music } from './sfx/music';
+import { RATE } from './sfx/synth';
+import { SOUND } from './sfx/sounds';
+import { anthem } from './sfx/anthem';
+import { seam } from './sfx/voices';
+import type { Air } from './sfx/air';
+import type { Voice } from './sfx/synth';
 import { CAST } from './voice/cast';
 import { CLIPS } from './voice/clips';
 

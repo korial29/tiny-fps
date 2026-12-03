@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EAST, NORTH, Sim, WEST, toward } from '../../test/pilot';
-import { EYE, GRAVITY, JUMP_SPEED, PLAYER_H, PLAYER_R } from './constants';
+import { EYE, GRAVITY, JUMP_SPEED, PLAYER_H, PLAYER_R } from './constants/core';
 import { LAYOUT, MOON, ZED } from './moon';
 import {
   BASE,

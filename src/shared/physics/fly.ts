@@ -1,5 +1,5 @@
 // Moving the cylinder by its speed for one step.
-import { STEP_H } from '../constants';
+import { STEP_H } from '../constants/core';
 import { bound } from '../relief';
 import type { PlayerState } from '../types';
 import type { World } from '../world';

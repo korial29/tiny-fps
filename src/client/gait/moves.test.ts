@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { STUMBLE_DRAG, STUMBLE_KNOCK, STUMBLE_TICKS } from '../../shared/constants';
+import { STUMBLE_DRAG, STUMBLE_KNOCK, STUMBLE_TICKS } from '../../shared/constants/movement';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { MOVE, MOVES, createGait } from '../gait';
+import { MOVE, MOVES } from './moves';
+import { createGait } from './create';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, JOINTS, solve, turn } from '../rig';
 import {

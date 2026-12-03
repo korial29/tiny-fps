@@ -1,17 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { SWORD, match, swing } from '../../../test/weapon';
 import { swingOf } from '../blade';
-import {
-  CUTS,
-  HEAVY_HP,
-  HEAVY_TAP,
-  HP_MAX,
-  PLAYER_R,
-  SHOCK_KNOCK,
-  SHOCK_TICKS,
-  SNAP_EVERY,
-  TICK_HZ,
-} from '../constants';
+import { CUTS, HEAVY_HP, HEAVY_TAP, SHOCK_KNOCK, SHOCK_TICKS } from '../constants/blade';
+import { HP_MAX } from '../constants/health';
+import { PLAYER_R, SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { CUT, KEY } from '../types';
 
 const { FORWARD, LEFT, RIGHT, FIRE } = KEY;

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { LAYERS, LOOPED, RATE, SOUND, render } from '../sfx';
+import { LAYERS } from './layers';
+import { LOOPED, render } from './render';
+import { RATE } from './synth';
+import { SOUND } from './sounds';
 import { crossings, peak, pitch, rms, sound } from '../../../test/sfx';
 
 describe('the sounds of the game', () => {

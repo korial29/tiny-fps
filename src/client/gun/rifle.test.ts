@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { NADE_MAX } from '../../shared/constants';
-import { cell, fore, rifle, NADE_MUZZLE, RIFLE_GRIP, GUARD, scope, held, tip } from '../gun';
+import { NADE_MAX } from '../../shared/constants/guns';
+import { cell } from './ammo';
+import { fore } from './reload';
+import { rifle, NADE_MUZZLE, RIFLE_GRIP, GUARD } from './rifle';
+import { scope } from './display';
+import { held, tip } from './held';
 import { STRIDE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { IDENT, knob, verts } from './testing';

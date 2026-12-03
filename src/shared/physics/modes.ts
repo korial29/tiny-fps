@@ -4,12 +4,10 @@ import {
   COYOTE_TICKS,
   DASH_COOLDOWN,
   DASH_TICKS,
-  SWIM_ACCEL,
-  SWIM_RISE,
-  SWIM_SPEED,
   SLIDE_MIN_SPEED,
   WALLRUN_GRAVITY,
-} from '../constants';
+} from '../constants/movement';
+import { SWIM_ACCEL, SWIM_RISE, SWIM_SPEED } from '../constants/core';
 
 import { EV, KEY, MODE, SIDE } from '../types';
 import type { PlayerState } from '../types';

@@ -1,18 +1,9 @@
 import { expect, it } from 'vitest';
-import {
-  HARPOON_GONE,
-  HARPOON_RACK,
-  HUNTER_REST,
-  drawHarpoon,
-  harpoonFeed,
-  hunter,
-  hunterHarpoon,
-  hunterPose,
-  hunterRig,
-  stripSwing,
-  followed,
-  BENDY,
-} from './hunter';
+import { HARPOON_GONE, HARPOON_RACK } from './hunter/harpoon/constants';
+import { HUNTER_REST } from './hunter/rest';
+import { drawHarpoon, harpoonFeed, hunterHarpoon } from './hunter/harpoon/draw';
+import { hunter } from './hunter/model';
+import { hunterPose, hunterRig, stripSwing, followed, BENDY } from './hunter/animation';
 import { JOINT, axis, mul, rest, solve, turn } from './rig';
 import { GILT, SHINE, STRIDE, TWILL, WEAVE } from './mesh';
 

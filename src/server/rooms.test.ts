@@ -3,7 +3,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import WebSocket from 'ws';
-import { RULES } from '../shared/constants';
+import { RULES } from '../shared/constants/core';
 import { Room } from '../shared/room';
 import type { Rules } from '../shared/types';
 import { serve } from './index';

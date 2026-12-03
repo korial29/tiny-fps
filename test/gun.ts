@@ -1,7 +1,7 @@
 // Test helper: the yards and the one-step drivers the gun tests share.
-import { AMMO_MAX } from '../src/shared/constants';
+import { AMMO_MAX } from '../src/shared/constants/guns';
 import { STRIKE, step } from '../src/shared/gun';
-import { onWire } from '../src/shared/protocol';
+import { onWire } from '../src/shared/protocol/input';
 import { KEY } from '../src/shared/types';
 import type { PlayerState } from '../src/shared/types';
 import { build } from '../src/shared/world';

@@ -1,5 +1,5 @@
 // Units, tolerances and the small maths the other pieces share.
-import { TICK_HZ } from '../constants';
+import { TICK_HZ } from '../constants/core';
 import type { PlayerState } from '../types';
 
 export const DT = 1 / TICK_HZ;

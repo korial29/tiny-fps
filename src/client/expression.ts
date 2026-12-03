@@ -1,7 +1,8 @@
 // A face's life: what the runner is doing (a Mood) to the weights of the face's channels
 // (features.ts), eased, with blinks at irregular intervals, a gaze that follows the aim and darts
 // about a little. Seeded by the player's id: the same face for everyone who sees him.
-import { DASH_COOLDOWN, DASH_TICKS, RUN_SPEED, SPRINT_SPEED } from '../shared/constants';
+import { DASH_COOLDOWN, DASH_TICKS, SPRINT_SPEED } from '../shared/constants/movement';
+import { RUN_SPEED } from '../shared/constants/core';
 import { MODE } from '../shared/types';
 import type { PlayerState } from '../shared/types';
 import { CH, CHANNELS, TRAITS, lookIn, lookOf } from './features';

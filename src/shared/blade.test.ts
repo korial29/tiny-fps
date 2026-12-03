@@ -4,19 +4,10 @@ import { crossing, cutOf, knock, limbOf, strike } from './blade';
 import { step } from './gun';
 import { HIGHLINE, ROOFTOPS } from './map';
 import { spawn } from './physics';
-import { onWire } from './protocol';
-import {
-  CUTS,
-  DASH_COOLDOWN,
-  HIPS,
-  LOCK_FACING,
-  LOCK_WINDOW,
-  LOW_H,
-  MIDLINE,
-  NECK,
-  PLAYER_H,
-  PLAYER_R,
-} from './constants';
+import { onWire } from './protocol/input';
+import { CUTS, HIPS, LOCK_FACING, LOCK_WINDOW, MIDLINE, NECK } from './constants/blade';
+import { DASH_COOLDOWN, LOW_H } from './constants/movement';
+import { PLAYER_H, PLAYER_R } from './constants/core';
 import { CUT, KEY, LIMB, MODE, SPECIAL_CUT, TEX } from './types';
 import type { PlayerState } from './types';
 import { build } from './world';

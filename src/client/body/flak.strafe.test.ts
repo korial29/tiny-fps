@@ -5,7 +5,7 @@ import { MAPS } from '../../shared/maps';
 import { STILL, spawn } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { build } from '../../shared/world';
-import { createBody } from '../body';
+import { createBody } from './create';
 import { JOINT as J } from '../rig';
 
 const world = build(MAPS.highline);

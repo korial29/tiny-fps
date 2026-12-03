@@ -1,7 +1,7 @@
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Quat } from '../rig';
-import { grips } from '../rover';
+import { grips } from '../rover/draw';
 import { SOLE, TAU, X, Y, Z, clamp, cross, ease, frame, inv, limb, lin, perp, unit } from './maths';
 import { MOVE, SIT, tipped } from './moves';
 import { UP, W } from './constants';

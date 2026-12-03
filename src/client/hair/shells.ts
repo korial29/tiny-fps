@@ -1,4 +1,4 @@
-import { HAIRLINE_F } from '../skin';
+import { HAIRLINE_F } from '../skin/head';
 import { curve, ease } from './maths';
 
 /** Her hairline by the angle from the front, 0 to pi (skin.ts tints her scalp from it): a pulled style ends 2 mm short of it, on the hair. */

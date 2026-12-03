@@ -1,18 +1,15 @@
 import type { PlayerState } from '../../shared/types';
-import {
-  CANNON_FOLD,
-  CANNON_HINGE,
-  HUNTER_REST,
-  folded,
-  hunterRig,
-  hunterWristEnds,
-} from '../hunter';
-import type { HunterPiece } from '../hunter';
+import { CANNON_FOLD, CANNON_HINGE } from '../hunter/constants';
+import { HUNTER_REST } from '../hunter/rest';
+import { folded, hunterRig } from '../hunter/animation';
+import { hunterWristEnds } from '../hunter/model';
+import type { HunterPiece } from '../hunter/animation';
 import { STRIDE, add, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, turn } from '../rig';
 import type { Quat } from '../rig';
-import { husk, trunk } from '../skin';
+import { husk } from '../skin/gash';
+import { trunk } from '../skin/pose';
 import { ID, ORIGIN, mesh } from '../store';
 import { room } from '../verts';
 import type { Out } from '../verts';

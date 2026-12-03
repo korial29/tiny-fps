@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { LAYERS, LOOPED, RATE, SOUND, render, seam } from '../sfx';
+import { LAYERS } from './layers';
+import { LOOPED, render } from './render';
+import { RATE } from './synth';
+import { SOUND } from './sounds';
+import { seam } from './voices';
 import { crossings, peak, rms, sound } from '../../../test/sfx';
 
 describe('the rover', () => {

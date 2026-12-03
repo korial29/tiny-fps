@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
-import { CHARGE_TAP, CHARGE_TICKS, DAZE_TICKS, HP_MAX, RUN_SPEED } from '../constants';
+import { CHARGE_TAP, CHARGE_TICKS } from '../constants/guns';
+import { DAZE_TICKS } from '../constants/blade';
+import { HP_MAX } from '../constants/health';
+import { RUN_SPEED } from '../constants/core';
 import { STRIKE, step } from '../gun';
 import { KITS, ROLE } from '../kit';
 import { STILL, move, spawn } from '../physics';
 import { launch, speedOf } from '../plasma';
 import type { Flying } from '../plasma';
-import { encodeInput } from '../protocol';
+import { encodeInput } from '../protocol/input';
 import { Room } from '../room';
 import { KEY, TEX } from '../types';
 import type { Conn, PlayerState } from '../types';

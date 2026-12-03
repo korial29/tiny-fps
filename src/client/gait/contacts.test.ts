@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { CLIMB_FWD_SPEED, CLIMB_RISE } from '../../shared/constants';
+import { CLIMB_FWD_SPEED, CLIMB_RISE } from '../../shared/constants/movement';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { createGait } from '../gait';
+import { createGait } from './create';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, JOINTS, PARENT, REST, solve, turn } from '../rig';
 import { DT, state, sim, sub, spread, sole, lean } from '../../../test/gait';

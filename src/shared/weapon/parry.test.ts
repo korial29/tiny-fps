@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { EAST, GUN, SWORD, match } from '../../../test/weapon';
 import type { Peer } from '../../../test/weapon';
-import { HP_MAX, RUN_SPEED, SNAP_EVERY, PARRY, PARRY_SIDE, PARRY_WIDE } from '../constants';
+import { HP_MAX } from '../constants/health';
+import { RUN_SPEED, SNAP_EVERY } from '../constants/core';
+import { PARRY, PARRY_SIDE, PARRY_WIDE } from '../constants/blade';
 import { ROLE } from '../kit';
 import type { Flying } from '../plasma';
 import { CUT, KEY } from '../types';

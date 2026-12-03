@@ -6,7 +6,7 @@
 // throw it drops and draws back toward the chest, then comes back. The others see freeLeft().
 import { inv } from '../body/constants';
 import { reach, twist } from '../body/reach';
-import { frame } from '../gait';
+import { frame } from '../gait/maths';
 import { add, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, REST, axis, mul, slerp, solve, turn as rotate } from '../rig';

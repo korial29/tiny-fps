@@ -1,12 +1,15 @@
-// Test helper: flies the legs of src/shared/routes.ts with a small pilot on test/pilot.ts.
+// Test helper: flies the legs of src/shared/routes/ with a small pilot on test/pilot.ts.
 import { dashKeys } from '../src/client/input';
-import { aim, air, airborne, hanging, hold } from '../src/shared/routes';
-import type { Leg } from '../src/shared/routes';
+import { aim, air, airborne, hanging, hold } from '../src/shared/routes/legs';
+import type { Leg } from '../src/shared/routes/legs';
 import { EV, KEY } from '../src/shared/types';
 import { toward } from './pilot';
 import type { Sim } from './pilot';
 
-export * from '../src/shared/routes';
+export * from '../src/shared/routes/legs';
+export * from '../src/shared/routes/highline';
+export * from '../src/shared/routes/lagoon';
+export * from '../src/shared/routes/seraph';
 
 const { FORWARD, JUMP, SPRINT, CROUCH } = KEY;
 

@@ -32,7 +32,7 @@ export interface Piece {
   min: Vec3;
   max: Vec3;
 }
-/** Red's pieces and the centre line's, as they are made: ghosts, collided with and drawn by the scenery (client/hulk.ts). */
+/** Red's pieces and the centre line's, as they are made: ghosts, collided with and drawn by the scenery (client/hulk/). */
 export const mine: Piece[] = [];
 export const line: Piece[] = [];
 export const note = (l: Piece[], kind: string, b: Brush): Brush => {

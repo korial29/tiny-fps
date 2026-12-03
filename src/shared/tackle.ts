@@ -1,16 +1,9 @@
 // The tackle, the host's rule: a dash or a slide into an enemy carrier. These are the two tests;
 // the room asks them of the tackler's input, against the carriers as the tackler drew them
 // (rewind), and applies the result with `stumble()` (physics.ts) and `Room.drop()`.
-import {
-  DASH_COOLDOWN,
-  DASH_TICKS,
-  GLORY_ARC,
-  GLORY_HP,
-  GLORY_REACH,
-  PLAYER_H,
-  PLAYER_R,
-  TACKLE_REACH,
-} from './constants';
+import { DASH_COOLDOWN, DASH_TICKS, TACKLE_REACH } from './constants/movement';
+import { GLORY_ARC, GLORY_HP, GLORY_REACH } from './constants/health';
+import { PLAYER_H, PLAYER_R } from './constants/core';
 import { forward, heightOf } from './physics';
 import { MODE } from './types';
 import type { PlayerState } from './types';

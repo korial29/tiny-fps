@@ -8,9 +8,11 @@ import { EMBER, HOLD_X, LEN, cigar } from './cigar';
 import { lipLine } from './features';
 import { STRIDE } from './mesh';
 import { JOINT as J } from './rig';
-import { bindOf, onHead } from './skin';
-import { animate, soldier } from './soldier';
-import type { Runner } from './soldier';
+import { bindOf } from './skin/pose';
+import { onHead } from './skin/head';
+import { animate } from './soldier/animate';
+import { soldier } from './soldier/draw';
+import type { Runner } from './soldier/types';
 
 /** The cigar on the head at rest, in the head's own space. */
 const rest = () => {

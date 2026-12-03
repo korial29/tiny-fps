@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER_H, PLAYER_R } from '../../shared/constants';
+import { PLAYER_H, PLAYER_R } from '../../shared/constants/core';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT, JOINTS, PARENT, axis, rest, solve, turn } from '../rig';
 import type { Quat } from '../rig';
-import { body } from '../skin';
+import { body } from './pose';
 import { FLESH, HAIR, draw, at, bend, dist, edges, piece } from '../../../test/skin';
 
 const KNEE = Math.PI / 2;

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { LAYERS, RATE, SOUND, render, seam } from '../sfx';
+import { LAYERS } from './layers';
+import { RATE } from './synth';
+import { SOUND } from './sounds';
+import { render } from './render';
+import { seam } from './voices';
 import { LOUD } from '../audio';
 import { peak, rms, sound } from '../../../test/sfx';
 

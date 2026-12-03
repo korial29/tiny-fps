@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
 import { gravity } from '../../shared/physics';
-import { ROVER } from '../../shared/rover';
+import { ROVER } from '../../shared/rover/constants';
 import { NOBODY, TEX } from '../../shared/types';
 import type { Rover } from '../../shared/types';
 import { build } from '../../shared/world';
@@ -16,7 +16,7 @@ import {
   raising,
 } from './dust';
 import { STRIDE } from '../mesh';
-import { contacts } from '../rover';
+import { contacts } from '../rover/draw';
 
 const world = (gravity = 0.5) =>
   build({

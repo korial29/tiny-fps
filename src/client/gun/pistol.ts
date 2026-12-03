@@ -6,7 +6,7 @@
 import { glow, tri } from '../flag';
 import { GLOSS, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { BACK, BACK_N, HUNTER_MUZZLE as MUZZLE } from '../gun';
+import { BACK, BACK_N, HUNTER_MUZZLE as MUZZLE } from './sidearm';
 
 /** Worn bronze, its darker rims, the barrel's graphite, bone paint, the screen's black glass. */
 const BRONZE: Vec3 = [0.34, 0.25, 0.15];

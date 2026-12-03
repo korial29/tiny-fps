@@ -3,7 +3,7 @@ import { vi } from 'vitest';
 import { STILL } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { build } from '../../shared/world';
-import { createBalls } from '../balls';
+import { createBalls } from './balls';
 import { createTracer } from '../beams';
 import type { Orb } from '../beams';
 import { createCombat } from './create';

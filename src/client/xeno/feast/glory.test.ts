@@ -3,14 +3,15 @@ import { ROLE } from '../../../shared/kit';
 import { STILL } from '../../../shared/physics';
 import { LIMB } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
-import { inv } from '../../body';
-import { FEAST } from '../feast';
+import { inv } from '../../body/constants';
+import { FEAST } from './constants';
 import { KILLCAM } from '../../killcam';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, mul, turn } from '../../rig';
 import type { solve } from '../../rig';
-import { animate, stance } from '../../soldier';
-import type { Runner } from '../../soldier';
+import { animate } from '../../soldier/animate';
+import { stance } from '../../soldier/stance';
+import type { Runner } from '../../soldier/types';
 import { dist } from './testing';
 
 describe('a glory kill drawn', () => {

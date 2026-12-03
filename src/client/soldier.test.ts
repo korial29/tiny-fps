@@ -1,29 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CUTS,
-  DASH_COOLDOWN,
-  DOWN_TICKS,
-  PLAYER_H,
-  PLAYER_R,
-  BLOW,
-  PUNCH,
-  PUNCHES,
-} from '../shared/constants';
+import { CUTS } from '../shared/constants/blade';
+import { DASH_COOLDOWN } from '../shared/constants/movement';
+import { DOWN_TICKS } from '../shared/constants/guns';
+import { PLAYER_H, PLAYER_R } from '../shared/constants/core';
+import { BLOW, PUNCH, PUNCHES } from '../shared/constants/health';
 import { STILL } from '../shared/physics';
 import { CUT, MODE, SIDE, TEX } from '../shared/types';
 import type { PlayerState } from '../shared/types';
 import { build } from '../shared/world';
 import type { WorldDef } from '../shared/world';
-import { LONG_CURL, MUZZLE, REAR, RIFLE_CURL, aimed, button, grip, gun, tip } from './gun';
-import { axes } from './katana';
-import { inv } from './body';
-import type { Solved } from './body';
+import { LONG_CURL } from './gun/kinds';
+import { MUZZLE, REAR, gun } from './gun/sidearm';
+import { RIFLE_CURL } from './gun/rifle';
+import { aimed, tip } from './gun/held';
+import { button, grip } from './gun/reload';
+import { axes } from './katana/sword';
+import { inv } from './body/constants';
+import type { Solved } from './body/types';
 import { STRIDE, basis, dot, sub } from './mesh';
 import type { Vec3 } from './mesh';
 import { JOINT as J, turn } from './rig';
-import { GRIN, animate, createRunner, grasp, soldier, stance } from './soldier';
-import type { Runner } from './soldier';
-import { palette, shaved } from './skin';
+import { GRIN, createRunner } from './soldier/runner';
+import { animate } from './soldier/animate';
+import { grasp } from './soldier/grasp';
+import { soldier } from './soldier/draw';
+import { stance } from './soldier/stance';
+import type { Runner } from './soldier/types';
+import { palette, shaved } from './skin/head';
 import { CH, lookOf, toneOf } from './features';
 import { POSE } from './expression';
 import { EMBER } from './cigar';

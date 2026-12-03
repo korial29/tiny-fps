@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { CUTS, EXEC } from '../../../shared/constants';
+import { CUTS } from '../../../shared/constants/blade';
+import { EXEC } from '../../../shared/constants/health';
 import { ROLE } from '../../../shared/kit';
 import { STILL } from '../../../shared/physics';
 import { CUT, LIMB } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
-import { EXECUTE, kneel, lunge, kneeling, raised, topple, toppled } from '../feast';
+import { EXECUTE } from './constants';
+import { kneel, kneeling, raised, topple, toppled } from './prey';
+import { lunge } from './pummel';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, rest, solve, turn } from '../../rig';
-import { animate, stance } from '../../soldier';
-import type { Runner } from '../../soldier';
+import { animate } from '../../soldier/animate';
+import { stance } from '../../soldier/stance';
+import type { Runner } from '../../soldier/types';
 import { dist } from './testing';
 
 describe('the katana’s execution drawn', () => {

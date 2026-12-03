@@ -1,4 +1,4 @@
-import { HUD_CSS } from '../hud';
+import { HUD_CSS } from '../hud/css';
 
 /** The match's shadow DOM: its styles and the canvas, the crosshair and the frame counter. */
 export const SHELL =

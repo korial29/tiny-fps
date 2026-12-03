@@ -1,17 +1,7 @@
-import {
-  CUTS,
-  FLAK_LOAD,
-  FLAK_SPEED,
-  JUMP_SPEED,
-  PELLET_SPEED,
-  PLASMA_SPEED,
-  RAIL_RANGE,
-  RIFLE_RANGE,
-  RIFLE_SPEED,
-  RUN_SPEED,
-  STEP_H,
-  TICK_HZ,
-} from '../constants';
+import { CUTS } from '../constants/blade';
+import { FLAK_LOAD, FLAK_SPEED, PELLET_SPEED } from '../flak/constants';
+import { JUMP_SPEED, RUN_SPEED, STEP_H, TICK_HZ } from '../constants/core';
+import { PLASMA_SPEED, RAIL_RANGE, RIFLE_RANGE, RIFLE_SPEED } from '../constants/guns';
 import type { Vec3 } from '../nav';
 import { eyeHeight, floorAt, forward, gravity, norm } from '../physics';
 import { stepOf } from '../plasma';

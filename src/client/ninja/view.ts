@@ -10,7 +10,7 @@ import { TAU } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { idle } from '../body/idle';
 import { wield } from '../body/wield';
-import { ease, span } from '../gun';
+import { ease, span } from '../gun/reload';
 import { add, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { inv } from '../body/constants';

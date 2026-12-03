@@ -1,8 +1,9 @@
-import { FALL_SAFE, PLAYER_R, STEP_H } from '../constants';
+import { FALL_SAFE } from '../constants/health';
+import { PLAYER_R, STEP_H } from '../constants/core';
 import { WADE } from '../nav';
 import { floorAt, forward, gravity, norm } from '../physics';
-import { aim, air, airborne, hanging, hold } from '../routes';
-import type { Leg } from '../routes';
+import { aim, air, airborne, hanging, hold } from '../routes/legs';
+import type { Leg } from '../routes/legs';
 import { MODE } from '../types';
 import type { PlayerState } from '../types';
 import { ray } from '../world';

@@ -1,4 +1,4 @@
-import { SWIM_SPEED } from '../../shared/constants';
+import { SWIM_SPEED } from '../../shared/constants/core';
 import { JOINT as J, axis, mul, slerp } from '../rig';
 import type { Quat } from '../rig';
 import type { Seat } from './types';
@@ -70,7 +70,7 @@ export const MOVE = {
 } as const;
 
 /**
- * A seated body, from the seat point (the player's position, the feet of shared/rover.ts' seat())
+ * A seated body, from the seat point (the player's position, the feet of shared/rover/' seat())
  * in the rover's frame: the pelvis above it and behind it (on a cushion whose top is 0.13 m up,
  * before a back 0.3 m behind that leans away), the trunk's lean back, the ankles ahead and above,
  * half the feet's spread, and the toes' pitch up against the footwell's slope.

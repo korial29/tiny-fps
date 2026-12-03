@@ -3,7 +3,8 @@
 // them from the pouch to the breech, lines them up with the chambers with the wrist, rolls onto
 // their heads to push them home and lets go; and a slight float of the hand and the open gun
 // through the reload. No DOM.
-import { BROUGHT, FLAK_STEPS, TAKEN, ease, shellsOut, span } from '../gun';
+import { BROUGHT, TAKEN, ease, span } from '../gun/reload';
+import { FLAK_STEPS, shellsOut } from '../gun/flak';
 import { CLIP_TAB } from '../gun/flak/clip';
 import { grown } from '../gun/flak/shape';
 import { add, mix, unit } from '../mesh';

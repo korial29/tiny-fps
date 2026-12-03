@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EAST, NORTH, SOUTH, Sim, WEST } from '../../../test/pilot';
 import { nodes, off, reach } from '../../../test/relief';
 import { flying, rover, run } from '../../../test/slope';
-import { RUN_SPEED, TICK_HZ } from '../constants';
+import { RUN_SPEED, TICK_HZ } from '../constants/core';
 import { FLATS, HOLLOW, LAYOUT, LIP, MOON, MOUNDS, STRIPS, ZED } from '../moon';
 import { ground } from '../relief';
 import { EV, KEY, TEX } from '../types';

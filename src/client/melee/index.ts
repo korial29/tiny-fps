@@ -9,7 +9,7 @@ import type { Audio } from '../audio';
 import type { Tracer } from '../beams';
 import type { Effects } from '../effects';
 import type { Vec3 } from '../mesh';
-import { SOUND } from '../sfx';
+import { SOUND } from '../sfx/sounds';
 import type { Out } from '../verts';
 import { CHEST_AT, DROPS, KILL_DROPS, SKIN, SMITE_K, SPRAY, STOP, THROW } from './constants';
 import { createHits } from './hits';

@@ -10,7 +10,7 @@
 // after the release counts the volley or the fan left. Both are on the wire (protocol.ts `charge`),
 // so the predictor replays a wind-up from the host's snapshot and both see where the hand is.
 // A later charged kunai (hold to charge) would grow the kunai's wind-up here.
-import { NADE_COOL, NADE_HOLD } from '../constants';
+import { NADE_COOL, NADE_HOLD } from '../constants/guns';
 import { STRIKE } from '../gun/strike';
 import type { Strike } from '../gun/strike';
 import type { Kit } from '../kit';

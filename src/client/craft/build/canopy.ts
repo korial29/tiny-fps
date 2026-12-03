@@ -1,8 +1,9 @@
-import { COCKPIT } from '../../../shared/ship';
+import { COCKPIT } from '../../../shared/ship/constants';
 import { glow } from '../../flag';
 import { STRIDE, mix, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { LINK, P, TUBE, grips, panel, rod } from '../../rover';
+import { LINK, P, TUBE, panel, rod } from '../../rover/mesh';
+import { grips } from '../../rover/draw';
 import {
   DARK,
   FRAME,

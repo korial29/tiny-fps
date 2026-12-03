@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BLOW, PUNCH, PUNCHES } from '../../shared/constants';
+import { BLOW, PUNCH, PUNCHES } from '../../shared/constants/health';
 import type { PlayerState } from '../../shared/types';
-import { createGait, thrown } from '../gait';
-import type { Gait } from '../gait';
+import { createGait } from './create';
+import { thrown } from './fists';
+import type { Gait } from './types';
 import { JOINT as J, solve, turn } from '../rig';
 import { DT, D, state, sim, jog, sub, spread, knee } from '../../../test/gait';
 import type { Frame } from '../../../test/gait';

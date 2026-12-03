@@ -1,4 +1,4 @@
-import { GRAVITY, JUMP_SPEED, ORBIT, PLAYER_R } from '../src/shared/constants';
+import { GRAVITY, JUMP_SPEED, ORBIT, PLAYER_R } from '../src/shared/constants/core';
 import { MOON } from '../src/shared/moon';
 import { build } from '../src/shared/world';
 import type { Brush } from '../src/shared/world';

@@ -1,6 +1,7 @@
-import { BOLT, NADE } from '../constants';
+import { BOLT, NADE } from '../constants/guns';
 import { forward } from '../physics';
-import { PODS, SHIP, SHIP_GUNS, point } from '../ship';
+import { PODS, SHIP, SHIP_GUNS } from '../ship/constants';
+import { point } from '../ship/axes';
 import type { Flying } from '../plasma';
 import type { Rover } from '../types';
 import { ROVER, GUNS, max } from './constants';

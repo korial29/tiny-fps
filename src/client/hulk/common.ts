@@ -5,8 +5,8 @@ import { hash, noise } from '../../shared/relief';
 import { TEX } from '../../shared/types';
 import { SHINE, place } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { CANOPY, HULL } from '../paint';
-import { SAND } from '../shore';
+import { CANOPY, HULL } from './paint';
+import { SAND } from '../landfall/shore';
 import type { V, Mat } from './types';
 
 export const tex = (l: number, k = 1, s = 1, r?: boolean): Mat => ({ l, c: [k], s, r });

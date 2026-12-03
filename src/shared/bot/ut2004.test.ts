@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Bot, personaOf } from '../bot';
+import { Bot, personaOf } from './index';
 import { DUCK_GAP } from './constants';
 import { FLAG, KEY, TEX } from '../types';
 import type { FlagState } from '../types';

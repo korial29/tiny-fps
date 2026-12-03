@@ -10,7 +10,7 @@ import {
   FLAG_RETURN,
   PLAYER_H,
   TICK_HZ,
-} from './constants';
+} from './constants/core';
 import { EV, FLAG } from './types';
 import { isSurvival } from './survival';
 import type { FlagState, PlayerState, Rules, Snapshot } from './types';

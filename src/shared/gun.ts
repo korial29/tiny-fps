@@ -10,17 +10,9 @@ import {
   GUN_MAG,
   CHARGE_TICKS,
   DISK_LOST,
-  FLAK_LOAD,
-  FLAK_RELOAD,
   HUNTER_CELL_TICKS,
   HUNTER_LASER_COOL,
-  CUTS,
-  EXEC,
-  GLORY_DASH,
-  GLORY_TICKS,
   GUN_RELOAD,
-  HEAVY_MAX,
-  HEAVY_TAP,
   NADE_COOL,
   NADE_HOLD,
   HEAT_COOL,
@@ -31,12 +23,19 @@ import {
   RIFLE_RELOAD,
   BURST,
   RING_COST,
+} from './constants/guns';
+import { FLAK_LOAD, FLAK_RELOAD } from './flak/constants';
+import { CUTS, HEAVY_MAX, HEAVY_TAP } from './constants/blade';
+import {
+  EXEC,
+  GLORY_DASH,
+  GLORY_TICKS,
   BLOW,
   PUNCHES,
   TAILS,
   TAIL_LEAP,
   STING,
-} from './constants';
+} from './constants/health';
 import { KITS } from './kit';
 import type { Kit } from './kit';
 import {

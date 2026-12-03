@@ -2,13 +2,13 @@
 // alone flies each of them with the real physics, kicks, vault and all, and a match of bots scores.
 import { describe, expect, it } from 'vitest';
 import { Bot } from './bot';
-import { FALL_SAFE } from './constants';
+import { FALL_SAFE } from './constants/health';
 import { navOf, path } from './nav';
 import type { Step, Vec3 } from './nav';
 import { move, spawn } from './physics';
-import { decodeSnapshot } from './protocol';
+import { decodeSnapshot } from './protocol/decode';
 import { Room } from './room';
-import { WAYS } from './routes';
+import { WAYS } from './routes/seraph';
 import { KEY as MAP, MID, SERAPH } from './seraph';
 import { EV, FLAG, MODE } from './types';
 import type { Conn, FlagState, PlayerState } from './types';

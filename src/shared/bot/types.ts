@@ -1,7 +1,7 @@
 import type { Kit } from '../kit';
 import type { Vec3 } from '../nav';
 import type { Flying } from '../plasma';
-import type { Air, Hold, Leg } from '../routes';
+import type { Air, Hold, Leg } from '../routes/legs';
 import type { Errand } from '../sortie';
 import type { FlagState, PlayerState, Rover } from '../types';
 import type { World } from '../world';

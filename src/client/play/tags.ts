@@ -1,4 +1,4 @@
-import { PLAYER_H } from '../../shared/constants';
+import { PLAYER_H } from '../../shared/constants/core';
 import type { PlayerState } from '../../shared/types';
 import { hidden } from '../../shared/world';
 import type { build } from '../../shared/world';

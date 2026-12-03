@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
 import { spawn } from '../../shared/physics';
-import { ROVER, seat } from '../../shared/rover';
+import { ROVER } from '../../shared/rover/constants';
+import { seat } from '../../shared/rover/seats';
 import { NOBODY, TEX } from '../../shared/types';
 import type { Rover } from '../../shared/types';
 import { build } from '../../shared/world';
@@ -9,7 +10,7 @@ import type { Brush, World } from '../../shared/world';
 import { GLOW } from '../flag';
 import { STRIDE, TWILL } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { MOON_LOOK, contacts, rover } from '../rover';
+import { MOON_LOOK, contacts, rover } from '../rover/draw';
 import { BUGGY } from '.';
 import { HALF } from './wheel';
 

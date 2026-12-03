@@ -2,8 +2,9 @@
 // is judged on. Skipped unless BOTMATCH gives the number of matches: `npm run botmatch`.
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { TICK_HZ } from './constants';
-import { FRAG, decodeSnapshot } from './protocol';
+import { TICK_HZ } from './constants/core';
+import { FRAG } from './protocol/text';
+import { decodeSnapshot } from './protocol/decode';
 import { Room } from './room';
 import { FLAG } from './types';
 import type { Conn, PlayerState } from './types';

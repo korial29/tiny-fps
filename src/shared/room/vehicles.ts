@@ -1,26 +1,18 @@
-import { NADE_HP, NADE_R, PLAYER_R, RAIL_DRAIN, VEHICLE } from '../constants';
+import { NADE_HP, NADE_R, RAIL_DRAIN } from '../constants/guns';
+import { PLAYER_R, VEHICLE } from '../constants/core';
 import { felled } from '../gun';
 import { floorAt, heightOf, respawn, stumble } from '../physics';
 import { blast, cylinder } from '../plasma';
 import type { Flying } from '../plasma';
-import { FRAG } from '../protocol';
-import {
-  board,
-  bolts,
-  footprint,
-  free,
-  gap2,
-  homeOf,
-  missile,
-  park,
-  reach,
-  ROVER,
-  seat,
-  struck,
-  nearby,
-} from '../rover';
-import type { Sight } from '../rover';
-import { SHIP } from '../ship';
+import { FRAG } from '../protocol/text';
+import { board, free, gap2, seat, nearby } from '../rover/seats';
+import { bolts, missile } from '../rover/guns';
+import { footprint } from '../rover/geometry';
+import { homeOf, park } from '../rover/park';
+import { reach, struck } from '../rover/hits';
+import { ROVER } from '../rover/constants';
+import type { Sight } from '../rover/guns';
+import { SHIP } from '../ship/constants';
 import { FALL, KEY, MODE, NOBODY } from '../types';
 import type { Input, Rover } from '../types';
 import { hidden, ray } from '../world';

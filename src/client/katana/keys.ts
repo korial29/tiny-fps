@@ -1,4 +1,4 @@
-import { CUTS } from '../../shared/constants';
+import { CUTS } from '../../shared/constants/blade';
 import type { Vec3 } from '../mesh';
 import { GUARD } from './poses';
 import { clamp, cross, sum } from './maths';

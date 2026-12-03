@@ -1,27 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { CUTS, DASH_COOLDOWN, EYE, LOW_EYE } from '../shared/constants';
+import { CUTS } from '../shared/constants/blade';
+import { DASH_COOLDOWN, LOW_EYE } from '../shared/constants/movement';
+import { EYE } from '../shared/constants/core';
 import { STILL } from '../shared/physics';
 import { CUT, MODE, SIDE } from '../shared/types';
 import type { PlayerState } from '../shared/types';
-import { CAPSULE_HOLD, KATANA_LEFT, createBody } from './body';
-import type { Body } from './body';
-import {
-  GUARD,
-  RIFLE_GRIP,
-  RIFLE_HOLD,
-  LONG_HOLD,
-  RIFLE_RISE,
-  axes as gunAxes,
-  foregrip,
-  grip,
-  loadFrame,
-  swapOf,
-} from './gun';
-import { BEHIND, PARRY_IN, axes, ends } from './katana';
+import { CAPSULE_HOLD, KATANA_LEFT } from './body/reach';
+import { createBody } from './body/create';
+import type { Body } from './body/types';
+import { GUARD, RIFLE_GRIP, RIFLE_HOLD, RIFLE_RISE } from './gun/rifle';
+import { LONG_HOLD } from './gun/kinds';
+import { axes as gunAxes, foregrip, grip, loadFrame, swapOf } from './gun/reload';
+import { BEHIND } from './katana/constants';
+import { PARRY_IN } from './katana/poses';
+import { axes, ends } from './katana/sword';
 import { SHINE, STRIDE, add, basis, dot, sub, unit } from './mesh';
 import type { Vec3 } from './mesh';
 import { JOINT as J, turn } from './rig';
-import { palette } from './skin';
+import { palette } from './skin/head';
 
 const DT = 1 / 60;
 const TEAM = [0.1, 0.8, 0.2];

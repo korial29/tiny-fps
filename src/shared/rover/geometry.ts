@@ -1,6 +1,6 @@
-import { VEHICLE } from '../constants';
+import { VEHICLE } from '../constants/core';
 import { floorAt, forward } from '../physics';
-import { shipBodies, shipHull } from '../ship';
+import { shipBodies, shipHull } from '../ship/bodies';
 import type { Body } from '../physics';
 import type { PlayerState, Rover } from '../types';
 import type { World } from '../world';

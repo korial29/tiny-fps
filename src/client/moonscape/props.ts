@@ -5,7 +5,7 @@ import { GLOW, ring } from '../flag';
 import { dress, place, smooth } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { moonbase } from '../moonbase';
-import { hull } from '../moonhull';
+import { hull } from '../moonbase/moonhull';
 
 const POLE = dress(
   smooth(

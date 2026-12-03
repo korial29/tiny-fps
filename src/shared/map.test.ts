@@ -2,19 +2,19 @@ import { describe, expect, it } from 'vitest';
 import * as lines from '../../test/lines';
 import { problems, takes } from '../../test/pickups';
 import { EAST, NORTH, SOUTH, Sim } from '../../test/pilot';
+import { FLAK_MAX } from './flak/constants';
 import {
-  FLAK_MAX,
   FLAG_H,
   FLAG_REACH,
-  GRAB_MAX,
   GRAVITY,
   JUMP_SPEED,
   PLAYER_H,
   PLAYER_R,
-  RACK_R,
   RUN_SPEED,
   STEP_H,
-} from './constants';
+} from './constants/core';
+import { GRAB_MAX } from './constants/movement';
+import { RACK_R } from './constants/guns';
 import { ROOFTOPS } from './map';
 import { move, spawn } from './physics';
 import { EV, KEY, MODE, TEX } from './types';

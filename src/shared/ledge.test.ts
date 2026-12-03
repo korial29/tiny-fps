@@ -5,11 +5,9 @@ import {
   CLIMB_MAX_TICKS,
   HANG_H,
   HANG_SLIDE_TICKS,
-  PLAYER_H,
-  PLAYER_R,
-  TICK_HZ,
   VAULT_SPEED,
-} from './constants';
+} from './constants/movement';
+import { PLAYER_H, PLAYER_R, TICK_HZ } from './constants/core';
 import { EV, KEY, MODE, SIDE } from './types';
 
 const { FORWARD, BACK, JUMP, CROUCH } = KEY;

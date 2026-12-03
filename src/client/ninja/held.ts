@@ -2,7 +2,7 @@
 // the yumi upright, drawn as he holds FIRE, an arrow on its string while one is nocked; the
 // bo-shuriken of the volley fanned in the fingers; a kunai point forward; a shuriken lying in
 // the fingers.
-import { CHARGE_TICKS } from '../../shared/constants';
+import { CHARGE_TICKS } from '../../shared/constants/guns';
 import type { PlayerState } from '../../shared/types';
 import { place } from '../mesh';
 import type { Vec3 } from '../mesh';

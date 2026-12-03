@@ -1,10 +1,10 @@
 import { GLOSS, STRIDE, WEAVE } from '../mesh';
-import type { Skin } from '../skin';
+import type { Skin } from '../skin/lofts';
 import { room } from '../verts';
 import type { Floats, Out } from '../verts';
 import { CORNER, PACK, TRI, TURN } from './types';
 import type { Recipe, Shared } from './types';
-import { REGIONS } from './regions';
+import { REGIONS } from './regions/table';
 import { SCRATCHED } from './clip';
 import { cooking } from './cooking';
 import { ASTRO, MARINE, OWN } from './details';

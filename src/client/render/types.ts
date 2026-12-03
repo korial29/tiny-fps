@@ -1,5 +1,5 @@
 import type { Choice, PlayerState, Rover } from '../../shared/types';
-import type { Body } from '../body';
+import type { Body } from '../body/types';
 import type { Tracer } from '../beams';
 import type { Effects } from '../effects';
 import type { CtfScene } from '../flag';

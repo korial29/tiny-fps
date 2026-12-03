@@ -1,24 +1,19 @@
 import {
   HUNTER_LASER_HP,
   HUNTER_LASER_LOCK,
-  PLAYER_H,
-  PLAYER_R,
   FIRE_HP,
   FIRE_TICKS,
   RAIL_TICKS,
   RING_H,
   RING_R,
   GUN_RANGE,
-  SHOCK_KNOCK,
-  SHOCK_TICKS,
-  GLORY_DASH,
-  EXEC,
-  GLORY_TICKS,
-  TICK_HZ,
-} from '../constants';
+} from '../constants/guns';
+import { PLAYER_H, PLAYER_R, TICK_HZ } from '../constants/core';
+import { SHOCK_KNOCK, SHOCK_TICKS } from '../constants/blade';
+import { GLORY_DASH, EXEC, GLORY_TICKS } from '../constants/health';
 import { onScreen } from '../gun';
 import { eyeHeight, stumble } from '../physics';
-import { FRAG } from '../protocol';
+import { FRAG } from '../protocol/text';
 import { beam } from '../rail';
 import { shred } from '../survival/limbs';
 import { glory } from '../tackle';

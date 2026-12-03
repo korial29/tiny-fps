@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CUTS } from '../../shared/constants';
+import { CUTS } from '../../shared/constants/blade';
 import { CUT } from '../../shared/types';
-import { trunk } from '../katana';
+import { trunk } from './trunk';
 
 describe('the trunk through a cut', () => {
   const ALL = Object.values(CUT);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EAST, NORTH, WEST, at, running } from '../../test/yard';
-import { RUN_SPEED, SPRINT_SPEED, TICK_HZ } from './constants';
+import { RUN_SPEED, TICK_HZ } from './constants/core';
+import { SPRINT_SPEED } from './constants/movement';
 import { speedOf, sprinting } from './physics';
 import { KEY } from './types';
 

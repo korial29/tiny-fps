@@ -14,10 +14,12 @@ import {
   sword,
 } from '../../../test/gun';
 import { EAST, yard } from '../../../test/yard';
-import { AMMO_MAX, CUTS, HP_MAX, HEAVY, HEAVY_MAX, HEAVY_TAP } from '../constants';
+import { AMMO_MAX } from '../constants/guns';
+import { CUTS, HEAVY, HEAVY_MAX, HEAVY_TAP } from '../constants/blade';
+import { HP_MAX } from '../constants/health';
 import { swingOf } from '../blade';
 import { STRIKE, step } from '../gun';
-import { onWire } from '../protocol';
+import { onWire } from '../protocol/input';
 import { CUT, KEY, MODE } from '../types';
 import type { PlayerState } from '../types';
 

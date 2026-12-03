@@ -38,7 +38,7 @@ Tooling, CI and transport follow `korial29/air-hockey` (`~/dev/air-hockey`).
 
 ## Code layout
 
-`src/client` still holds about 200 flat files (sources, thin entries and tests),
+`src/client` still holds about 150 flat files (sources and tests),
 but no source file passes 2 000 lines; `wc -l` lists the long ones, mostly
 tests. Keep new code small and in folders.
 
@@ -47,9 +47,10 @@ tests. Keep new code small and in folders.
 - When a file you touch passes 600 lines, split it by responsibility in the same
   PR, unless the user says otherwise. Split along existing seams (shaders,
   geometry, maths, state, types) and keep each piece under about 400 lines.
-- Keep the old path as a thin entry that re-exports the folder (`export * from
-  './render/camera'`). Imports elsewhere then stay valid, and tests keep
-  importing `./render`. Move a test next to the piece it covers when you split.
+- When you split or move a file, rewrite the importers to the new paths in the
+  same PR and leave no re-export file behind (a codemod that resolves each
+  symbol to its declaring file does it). Move a test next to the piece it
+  covers when you split.
 - Keep a split a pure move: no behaviour change, no renamed symbol. Check it
   with `tsc`, oxlint, oxfmt and the narrow tests of that module.
 - Avoid import cycles between the pieces: shared constants and types go in
@@ -59,14 +60,14 @@ tests. Keep new code small and in folders.
 ## Working on a subsystem
 
 - **Simulation and networking.** Start in `src/shared/room.ts`,
-  `src/client/predict.ts` and `src/shared/protocol.ts` as relevant.
+  `src/client/predict.ts` and `src/shared/protocol/` as relevant.
   [Architecture reference](docs/ARCHITECTURE.md) has the module map and
   implementation notes. Code and tests define the current wire format and
   behaviour.
 - **Maps.** Highline mirrors red's `half` and has a symmetric `centre`. Edit
   those two lists. Keep ROOFTOPS test-course geometry fixed. Check
   `src/shared/highline.test.ts` for symmetry, clearance, routes and captures.
-  The route legs in `src/shared/routes.ts` are used by tests and bots. Before
+  The route legs in `src/shared/routes/` are used by tests and bots. Before
   changing a leg, check where it lands with the actual physics. See
   [Highline design](docs/PLAN.md) and [Tranquility](docs/MOON.md), [Landfall](docs/BEACH.md) (the beach)
   and [Seraphfall](docs/SERAPH.md) (the parkour level).
@@ -74,7 +75,7 @@ tests. Keep new code small and in folders.
   benchmarks, including at least 24 bot-only matches against master when
   judging a bot change. See [weapons](docs/WEAPON.md) for combat and
   [Hunter](docs/HUNTER.md) for that class.
-- **Client.** `src/client/index.ts` owns the entry point, `hud.ts` the HUD and
+- **Client.** `src/client/index.ts` owns the entry point, `hud/` the HUD and
   menus, and `render.ts` the WebGL renderer (its shaders, camera maths, world data, shots, programs, buffers, targets, ground draws, frame vertices and portraits live in `src/client/render/`). See [characters](docs/CHARACTERS.md)
   and [graphics](docs/GRAPHICS.md) for their specific work,
   [parity](docs/PARITY.md) for the feature list taken from the doom clone, and

@@ -1,9 +1,10 @@
 import { squad } from '../bot';
 import { navOf } from '../nav';
-import { onWire } from '../protocol';
-import type { ServerText } from '../protocol';
-import { gap2, homeOf } from '../rover';
-import { SHIP } from '../ship';
+import { onWire } from '../protocol/input';
+import type { ServerText } from '../protocol/text';
+import { gap2 } from '../rover/seats';
+import { homeOf } from '../rover/park';
+import { SHIP } from '../ship/constants';
 import type { Errand } from '../sortie';
 import { bunkerErrands } from './bunker';
 import { RIDE } from '../valet';

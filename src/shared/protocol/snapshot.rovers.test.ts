@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  MAX_ROVERS,
-  SNAP_BALL,
-  SNAP_HEAD,
-  SNAP_MATCH,
-  SNAP_PLAYER,
-  SNAP_ROVER,
-  decodeSnapshot,
-  encodeSnapshot,
-} from '../protocol';
-import { MAX_PLAYERS, VEHICLE } from '../constants';
+import { MAX_ROVERS, SNAP_BALL, SNAP_HEAD, SNAP_MATCH, SNAP_PLAYER, SNAP_ROVER } from './constants';
+import { decodeSnapshot } from './decode';
+import { encodeSnapshot } from './encode';
+import { MAX_PLAYERS, VEHICLE } from '../constants/core';
 import { FLAG, NOBODY } from '../types';
 import type { Ball, FlagState, Rover, Snapshot } from '../types';
 import { IDLE } from '../../../test/teams';

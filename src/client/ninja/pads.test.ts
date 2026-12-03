@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { SASH } from '../armor';
+import { SASH } from '../armor/regions/colours';
 import { GLOSS, STRIDE, TWILL } from '../mesh';
 import { AFT, BAND, BELL, COLLAR_CLOTH, CROWN, FORE, LAME_QUADS, LAMES, pads } from './pads';
 import { JOINT as J, rest, solve } from '../rig';
-import { body, palette, skin } from '../skin';
+import { body, skin } from '../skin/pose';
+import { palette } from '../skin/head';
 
 describe("pads, the ninja's shoulder pads and collar", () => {
   const pose = solve(rest());

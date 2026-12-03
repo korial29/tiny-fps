@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { STYLE, STYLES, cardsOf, closeOf } from '../hair';
+import { STYLE, STYLES } from './constants';
+import { cardsOf } from './strands';
+import { closeOf } from './close';
 import { CARD_BASE, CARD_STEP, GILT, GLOSS, HAIR_ROOT, HAIR_SPAN, SHINE } from '../mesh';
 import { swayOf } from '../store';
 

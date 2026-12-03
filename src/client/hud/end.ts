@@ -1,4 +1,4 @@
-import { TEAM_NAME } from '../../shared/constants';
+import { TEAM_NAME } from '../../shared/constants/core';
 import { HUMANS } from '../../shared/survival';
 import { teamColor } from '../survival/look';
 import { set } from './dom';

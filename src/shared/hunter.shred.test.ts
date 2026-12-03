@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../test/teams';
-import {
-  DISK_HP,
-  GUN_MAG,
-  AMMO_MAX,
-  HUNTER_CELLS,
-  HUNTER_LASER_HP,
-  SUPER_ARMOR,
-} from './constants';
+import { DISK_HP, GUN_MAG, AMMO_MAX, HUNTER_CELLS, HUNTER_LASER_HP } from './constants/guns';
+import { SUPER_ARMOR } from './constants/health';
 import { KITS, ROLE } from './kit';
 import { STILL } from './physics';
-import { decodeSnapshot, encodeInput } from './protocol';
+import { decodeSnapshot } from './protocol/decode';
+import { encodeInput } from './protocol/input';
 import { Room } from './room';
 import { KEY, LIMB, TEX } from './types';
 import type { Conn, PlayerState } from './types';

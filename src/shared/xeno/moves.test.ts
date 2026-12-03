@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CLING_WALK, RUN_SPEED, SPRINT_SPEED, XENO_PACE, WALL_KICK_SPEED } from '../constants';
+import { CLING_WALK, XENO_PACE } from '../constants/health';
+import { RUN_SPEED } from '../constants/core';
+import { SPRINT_SPEED, WALL_KICK_SPEED } from '../constants/movement';
 import { KEY, MODE } from '../types';
 import { MARINE, XENO, EAST, WEST, at, go } from '../../../test/xeno';
 

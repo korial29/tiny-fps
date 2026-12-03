@@ -1,4 +1,4 @@
-import { SHIP, WING } from '../../shared/ship';
+import { SHIP, WING } from '../../shared/ship/constants';
 import { SHINE } from '../mesh';
 import type { Vec3 } from '../mesh';
 

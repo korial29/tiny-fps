@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { MAX_PITCH, PLASMA_R, PLASMA_SPEED, RECOIL, NADE, NADE_COOL } from '../../shared/constants';
+import { MAX_PITCH } from '../../shared/constants/core';
+import { PLASMA_R, PLASMA_SPEED, RECOIL, NADE, NADE_COOL } from '../../shared/constants/guns';
 import type { PlayerState } from '../../shared/types';
-import { CATCH, TRAIL } from '../balls';
+import { CATCH, TRAIL } from './balls';
 import { createCombat } from '../combat';
-import { aimed, focus, tip } from '../gun';
+import { aimed, focus, tip } from '../gun/held';
 import type { Vec3 } from '../mesh';
-import { SOUND } from '../sfx';
+import { SOUND } from '../sfx/sounds';
 import { VIEW, WORLD, mk, player, setup } from './testing';
 
 describe('the recoil', () => {

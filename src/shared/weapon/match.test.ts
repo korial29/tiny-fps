@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { GUN, match } from '../../../test/weapon';
-import { END_SCREEN, GUN_COOLDOWN, HP_MAX, PACK_HP, TICK_HZ } from '../constants';
+import { END_SCREEN, TICK_HZ } from '../constants/core';
+import { GUN_COOLDOWN, PACK_HP } from '../constants/guns';
+import { HP_MAX } from '../constants/health';
 
 describe('a match', () => {
   it('does not let anyone fire or take a rack while the end screen shows', () => {

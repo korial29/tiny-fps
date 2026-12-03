@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BODY } from '../../shared/types';
 import { ROLE } from '../../shared/kit';
-import { GUN_MAG, HP_MAX, RIFLE_CLIP, SUPER_ARMOR, XENO_HP } from '../../shared/constants';
+import { GUN_MAG, RIFLE_CLIP } from '../../shared/constants/guns';
+import { HP_MAX, SUPER_ARMOR, XENO_HP } from '../../shared/constants/health';
 import { HUD_CSS } from './css';
 import { HIT_MS } from './format';
 import { createHud } from './create';

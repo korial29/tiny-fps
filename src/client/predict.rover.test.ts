@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { HP_MAX, INTERP_DELAY, RUN_SPEED } from '../shared/constants';
+import { HP_MAX } from '../shared/constants/health';
+import { INTERP_DELAY, RUN_SPEED } from '../shared/constants/core';
 import { STILL } from '../shared/physics';
-import { decodeSnapshot, encodeInput } from '../shared/protocol';
+import { decodeSnapshot } from '../shared/protocol/decode';
+import { encodeInput } from '../shared/protocol/input';
 import { Room } from '../shared/room';
-import { ROVER, park, seat } from '../shared/rover';
+import { ROVER } from '../shared/rover/constants';
+import { park } from '../shared/rover/park';
+import { seat } from '../shared/rover/seats';
 import { KEY, MODE, NOBODY } from '../shared/types';
 import type { Conn, PlayerState, Rover, SnapPlayer, Snapshot } from '../shared/types';
 import { build } from '../shared/world';

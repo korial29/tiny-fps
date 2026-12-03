@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { RUN_SPEED } from '../../shared/constants';
+import { RUN_SPEED } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { axes, handOf } from '../gun';
-import { hunterPose } from '../hunter';
+import { axes, handOf } from '../gun/reload';
+import { hunterPose } from './animation';
 import { JOINT as J, solve } from '../rig';
 import type { Pose } from '../rig';
-import { animate, brandish, createRunner, soldier, stance } from '../soldier';
-import type { Runner } from '../soldier';
+import { animate } from '../soldier/animate';
+import { brandish } from '../soldier/carry';
+import { createRunner } from '../soldier/runner';
+import { soldier } from '../soldier/draw';
+import { stance } from '../soldier/stance';
+import type { Runner } from '../soldier/types';
 import { hunterAt } from '../soldier/hunter';
 import { swing, settle, supple } from './motion';
 

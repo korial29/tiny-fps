@@ -3,14 +3,13 @@
 import {
   DISK,
   DISK_RETURN,
-  FLAK_PELLET,
-  FLAK_SHARD,
   HARPOON,
   NADE,
   NADE_R,
   PLASMA_SPEED,
   BOLT as ROVER_BOLT,
-} from '../../shared/constants';
+} from '../../shared/constants/guns';
+import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
 import { SPIKE, ninjaKind } from '../../shared/ninja/constants';
 import { drawMelt } from '../melt';
 import type { Melt } from '../melt';

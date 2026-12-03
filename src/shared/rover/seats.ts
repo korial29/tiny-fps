@@ -1,8 +1,10 @@
-import { DASH_COOLDOWN, DASH_TICKS, PLAYER_H, PLAYER_R } from '../constants';
+import { DASH_COOLDOWN, DASH_TICKS } from '../constants/movement';
+import { PLAYER_H, PLAYER_R } from '../constants/core';
 import { step } from '../gun';
 import { floorAt, shove } from '../physics';
 import { bound } from '../relief';
-import { COCKPIT, OUT as SHIP_OUT, SHIP, point } from '../ship';
+import { COCKPIT, OUT as SHIP_OUT, SHIP } from '../ship/constants';
+import { point } from '../ship/axes';
 import { KEY, MODE, NOBODY } from '../types';
 import type { Input, PlayerState, Rover } from '../types';
 import type { World } from '../world';

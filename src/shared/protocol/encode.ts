@@ -1,4 +1,5 @@
-import { NADE, VEHICLE } from '../constants';
+import { NADE } from '../constants/guns';
+import { VEHICLE } from '../constants/core';
 import { FLAG, KEY } from '../types';
 import type { PlayerState, SnapPlayer, Snapshot } from '../types';
 import {

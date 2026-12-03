@@ -1,18 +1,14 @@
 // The left hand's weapon work in first person, moved out of weapons.ts: the front grip, the
 // battery, the capsule, the button and the flak shotgun's shells. No DOM.
-import { frame } from '../gait';
+import { frame } from '../gait/maths';
 import { fetched, pouchAt } from '../pouch';
+import { RIFLE_CURL, RIFLE_HOLD, RIFLE_TILT } from '../gun/rifle';
+import { LONG_CURL, LONG_HOLD, kindOf } from '../gun/kinds';
 import {
-  RIFLE_CURL,
-  RIFLE_HOLD,
-  RIFLE_TILT,
-  LONG_CURL,
-  LONG_HOLD,
   buttonAt,
   poke,
   tune,
   ease,
-  kindOf,
   loadFrame,
   TAP,
   BROUGHT,
@@ -20,10 +16,9 @@ import {
   screwed,
   span,
   swapOf,
-  FLAK_CRADLE,
-  FLAK_STEPS,
-} from '../gun';
-import { C, S } from '../katana';
+} from '../gun/reload';
+import { FLAK_CRADLE, FLAK_STEPS } from '../gun/flak';
+import { C, S } from '../katana/constants';
 import { add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, mul, slerp, solve } from '../rig';

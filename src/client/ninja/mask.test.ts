@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { STRIDE, TWILL, WEAVE } from '../mesh';
 import { CLOTH, MOUTH, dress, mask } from './mask';
 import { JOINT as J, rest, solve } from '../rig';
-import { bindOf, body, palette, skin } from '../skin';
+import { bindOf, body, skin } from '../skin/pose';
+import { palette } from '../skin/head';
 
 describe('mask, the ninja hood and face guard', () => {
   // On the head joint at rest, unturned: where it was fitted.

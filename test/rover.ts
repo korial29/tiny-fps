@@ -1,5 +1,5 @@
 // Test helper: the rover tests' shared world, constants and input builder.
-import { ROVER } from '../src/shared/rover';
+import { ROVER } from '../src/shared/rover/constants';
 import { TEX } from '../src/shared/types';
 import type { Input } from '../src/shared/types';
 import { build } from '../src/shared/world';

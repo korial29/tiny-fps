@@ -200,7 +200,7 @@ user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026
 
 ## Look (the user, 2026-11-24, after a reference picture)
 
-All in `src/client/hunter/` (re-exported by `src/client/hunter.ts`); nothing here is on the wire.
+All in `src/client/hunter/`; nothing here is on the wire.
 
 - **Dreadlocks.** Eight separate locks a side (`DREADS`, part `Dreads`), rooted under the shell's rim
   from the temple round to the nape, each of its own length with bronze rings. The first three of

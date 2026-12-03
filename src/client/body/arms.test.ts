@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { GRAB_GAP, PLAYER_R, PUNCH } from '../../shared/constants';
+import { GRAB_GAP } from '../../shared/constants/movement';
+import { PLAYER_R } from '../../shared/constants/core';
+import { PUNCH } from '../../shared/constants/health';
 import { MODE, SIDE } from '../../shared/types';
-import { createBody } from '../body';
+import { createBody } from './create';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 import {

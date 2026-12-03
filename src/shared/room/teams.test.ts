@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { END_SCREEN, FLAG_RETURN, HP_MAX, SNAP_EVERY, TEAM_COLOR, TICK_HZ } from '../constants';
+import { END_SCREEN, FLAG_RETURN, SNAP_EVERY, TEAM_COLOR, TICK_HZ } from '../constants/core';
+import { HP_MAX } from '../constants/health';
 import { respawn } from '../physics';
-import { FRAG } from '../protocol';
+import { FRAG } from '../protocol/text';
 import { Room } from '../room';
 import { FLAG, KEY, TEAM, TEX } from '../types';
 import type { Snapshot } from '../types';

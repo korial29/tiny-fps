@@ -1,4 +1,4 @@
-import type { Leg } from '../routes';
+import type { Leg } from '../routes/legs';
 
 export type Vec3 = [number, number, number];
 export type Rect = [x0: number, z0: number, x1: number, z1: number];

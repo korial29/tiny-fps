@@ -9,7 +9,7 @@ import {
   PLAYER_H,
   RULES,
   TICK_HZ,
-} from './constants';
+} from './constants/core';
 import { Ctf, touches } from './ctf';
 import type { Runner } from './ctf';
 import { spawn } from './physics';

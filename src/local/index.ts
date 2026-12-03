@@ -1,5 +1,5 @@
-import { parseText } from '../shared/protocol';
-import type { ClientText } from '../shared/protocol';
+import { parseText } from '../shared/protocol/text';
+import type { ClientText } from '../shared/protocol/text';
 import { Room } from '../shared/room';
 import type { Conn, Every, Rules, SocketLike } from '../shared/types';
 

@@ -3,10 +3,8 @@
 // throws an arc of energy that flies the same way, slower, shorter and wider (wave()). The room
 // keeps both and flies them each tick; the shooter's client flies its own the same way. No DOM, no
 // Node API.
+import { ARC_R, ARC_RANGE, ARC_SPEED } from './constants/blade';
 import {
-  ARC_R,
-  ARC_RANGE,
-  ARC_SPEED,
   DISK,
   DISK_RETURN,
   DISK_RANGE,
@@ -27,20 +25,21 @@ import {
   NADE_SPEED,
   PLASMA_R,
   PLASMA_SPEED,
-  PLAYER_R,
   RIFLE_DRIFT,
   RIFLE_RANGE,
   RIFLE_SPEED,
-  TICK_HZ,
   BOLT,
   BOLT_SPEED,
+} from './constants/guns';
+import { PLAYER_R, TICK_HZ } from './constants/core';
+import {
   FLAK_PELLET,
   FLAK_R,
   FLAK_SHARD,
   FLAK_SPEED,
   PELLET_R,
   PELLET_SPEED,
-} from './constants';
+} from './flak/constants';
 import { FLIGHT, SPIKE, SPIKE_SPREAD, ninjaKind } from './ninja/constants';
 import { eyeHeight, gravity, heightOf } from './physics';
 import type { Ball, PlayerState } from './types';

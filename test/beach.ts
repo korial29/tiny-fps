@@ -3,7 +3,7 @@ import { Sim } from './pilot';
 import { go, mirror } from './routes';
 import type { Leg } from './routes';
 import { BEACH, DEPTH, EDGE, LAYOUT, ZED, walked, walkedIn } from '../src/shared/beach';
-import { PLAYER_R } from '../src/shared/constants';
+import { PLAYER_R } from '../src/shared/constants/core';
 import { spawn } from '../src/shared/physics';
 import { TEAM } from '../src/shared/types';
 import type { PlayerState } from '../src/shared/types';

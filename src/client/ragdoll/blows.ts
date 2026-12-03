@@ -1,7 +1,7 @@
 // How the weapon that put a runner down throws his limp body (the user, 2026-12-02: the laser
 // throws him, the flak more so, the katana tips him over). The host's frag message says the
 // weapon; the snapshot's fall (PlayerState.fell) the way the hit went. Client side only.
-import { FRAG } from '../../shared/protocol';
+import { FRAG } from '../../shared/protocol/text';
 import { FALL } from '../../shared/types';
 import { JOINT as J, JOINTS } from '../rig';
 import type { Vec3 } from '../mesh';

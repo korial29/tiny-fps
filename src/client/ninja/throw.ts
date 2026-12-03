@@ -9,11 +9,11 @@
 // - the kunai: a full overhand throw, cocked by the ear, whipped forward, followed down;
 // - the smoke bomb (G with the kunai): an underhand toss, swung back low then up before the chest.
 // A throw clicked before the last has settled fades in from it, so a stream does not pop.
-import { TICK_HZ } from '../../shared/constants';
+import { TICK_HZ } from '../../shared/constants/core';
 import { KUNAI_WIND, SHURIKEN_WIND, SMOKE_WIND, SPIKE_WIND } from '../../shared/ninja/constants';
 import type { PlayerState } from '../../shared/types';
 import { wield } from '../body/wield';
-import { ease, span } from '../gun';
+import { ease, span } from '../gun/reload';
 import { add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, slerp, solve } from '../rig';

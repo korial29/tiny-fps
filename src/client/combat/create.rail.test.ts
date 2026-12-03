@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CHARGE_TAP, INTERP_DELAY, HARPOON } from '../../shared/constants';
+import { CHARGE_TAP, HARPOON } from '../../shared/constants/guns';
+import { INTERP_DELAY } from '../../shared/constants/core';
 import type { PlayerState } from '../../shared/types';
 import { createCombat } from '../combat';
-import { aimed, focus, tip } from '../gun';
+import { aimed, focus, tip } from '../gun/held';
 import type { Vec3 } from '../mesh';
-import { SOUND } from '../sfx';
+import { SOUND } from '../sfx/sounds';
 import { VIEW, WORLD, player, setup } from './testing';
 
 describe('the rail gun’s bolts', () => {

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { drive, stepwise } from './tasks';
-import { body } from './skin';
-import { prepare, preparing } from './armor';
+import { body } from './skin/pose';
+import { prepare, preparing } from './armor/wear';
 import { plates, plating } from './textures';
 import { warmSteps } from './render';
 

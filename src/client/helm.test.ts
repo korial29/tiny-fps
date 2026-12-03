@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { STILL } from '../shared/physics';
 import { LIMB } from '../shared/types';
-import { CUP, CUP_Y, bust } from './armor';
+import { CUP, CUP_Y, bust } from './armor/regions/chest';
 import { CREST, CUT, DOME, EAR, PIT, TEE, dome, glazed, helm, onDome, slit } from './helm';
-import { helmet } from './helmet';
+import { helmet } from './helmet/assembly';
 import { GLOSS, SHINE, STRIDE } from './mesh';
 import type { Vec3 } from './mesh';
 import { JOINT as J, rest, solve } from './rig';
 import type { Quat } from './rig';
-import { BUST_Y, body } from './skin';
-import { createRunner, soldier } from './soldier';
+import { BUST_Y, body } from './skin/pose';
+import { createRunner } from './soldier/runner';
+import { soldier } from './soldier/draw';
 
 const HEAD = solve(rest()).pos[J.HEAD];
 const IDENT: Quat = [0, 0, 0, 1];

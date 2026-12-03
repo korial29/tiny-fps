@@ -9,23 +9,21 @@
 // speed; it always ends in a burst. The flak shotgun's shards fly as the host's ricochet() bounces
 // them, the own ones tick by tick from the shot as a grenade's arc, the others' from each snapshot:
 // a bounce is where one turned. No DOM.
+import { ARC_R } from '../../shared/constants/blade';
 import {
-  ARC_R,
   BOLT,
   DISK,
   DISK_RETURN,
   DISK_REACH,
-  FLAK_PELLET,
-  FLAK_SHARD,
-  INTERP_DELAY,
   MISSILE_R,
   NADE,
   NADE_R,
-  PLAYER_R,
-  TICK_HZ,
-} from '../../shared/constants';
+} from '../../shared/constants/guns';
+import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
+import { INTERP_DELAY, PLAYER_R, TICK_HZ } from '../../shared/constants/core';
 import { gravity, heightOf } from '../../shared/physics';
-import { pellets, ricochet, shards } from '../../shared/flak';
+import { pellets, shards } from '../../shared/flak/shells';
+import { ricochet } from '../../shared/flak/bounce';
 import {
   disk,
   launch,

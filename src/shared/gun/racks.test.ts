@@ -14,10 +14,12 @@ import {
 } from '../../../test/gun';
 import { loaded } from '../../../test/loaded';
 import { EAST, at, yard } from '../../../test/yard';
-import { AMMO_MAX, CUTS, DOWN_TICKS, HP_MAX, PICK_H, RACK_R } from '../constants';
+import { AMMO_MAX, DOWN_TICKS, PICK_H, RACK_R } from '../constants/guns';
+import { CUTS } from '../constants/blade';
+import { HP_MAX } from '../constants/health';
 import { step, within } from '../gun';
 import { spawn } from '../physics';
-import { onWire } from '../protocol';
+import { onWire } from '../protocol/input';
 import { CUT, EV, MODE } from '../types';
 import type { PlayerState } from '../types';
 import { build } from '../world';

@@ -1,11 +1,12 @@
-import { DOWN_TICKS, TICK_HZ } from '../constants';
+import { DOWN_TICKS } from '../constants/guns';
+import { TICK_HZ } from '../constants/core';
 import { Bot } from '../bot';
 import { SKILL } from '../bot/constants';
 import { kitOf } from '../kit';
 import type { Kit } from '../kit';
 import { felled } from '../gun';
 import { forward, respawn } from '../physics';
-import { FRAG } from '../protocol';
+import { FRAG } from '../protocol/text';
 import {
   SURVIVAL_DOWN,
   SURVIVAL_XENO_HP,

@@ -4,7 +4,8 @@ import type { build } from '../../shared/world';
 import { brief, goal } from '../mission';
 import { marks } from '../marks';
 import { isNeutral } from '../survival/look';
-import type { createHud, Summary } from '../hud';
+import type { createHud } from '../hud/create';
+import type { Summary } from '../hud/types';
 import type { Renderer } from '../render';
 
 /**

@@ -1,16 +1,19 @@
 // What the body tests (src/client/body/*.test.ts) share: a player on the spot, a body that has
 // watched him, the camera's view and the vertices drawn.
 import { expect } from 'vitest';
-import { DASH_COOLDOWN, EYE, LOW_EYE } from '../src/shared/constants';
+import { DASH_COOLDOWN, LOW_EYE } from '../src/shared/constants/movement';
+import { EYE } from '../src/shared/constants/core';
 import { STILL } from '../src/shared/physics';
 import { MODE, SIDE } from '../src/shared/types';
 import type { PlayerState } from '../src/shared/types';
-import { FINGER_SIDES, createBody } from '../src/client/body';
-import type { Body } from '../src/client/body';
+import { FINGER_SIDES } from '../src/client/body/fingers';
+import { createBody } from '../src/client/body/create';
+import type { Body } from '../src/client/body/types';
 import { STRIDE, basis } from '../src/client/mesh';
 import type { Vec3 } from '../src/client/mesh';
 import { JOINT as J } from '../src/client/rig';
-import { CUFF_SIDES, palette } from '../src/client/skin';
+import { CUFF_SIDES } from '../src/client/skin/lofts';
+import { palette } from '../src/client/skin/head';
 
 export const DT = 1 / 60;
 export const TEAM = [0.1, 0.8, 0.2];

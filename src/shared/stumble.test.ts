@@ -4,13 +4,12 @@ import {
   DASH_COOLDOWN,
   DASH_SPEED,
   DASH_TICKS,
-  RUN_SPEED,
   SPRINT_SPEED,
   STUMBLE_KNOCK,
   STUMBLE_SPEED,
   STUMBLE_TICKS,
-  TICK_HZ,
-} from './constants';
+} from './constants/movement';
+import { RUN_SPEED, TICK_HZ } from './constants/core';
 import { speedOf, stumble } from './physics';
 import { EV, KEY, MODE } from './types';
 

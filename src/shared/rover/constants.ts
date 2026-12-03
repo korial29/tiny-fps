@@ -1,4 +1,4 @@
-import { PLAYER_R, TICK_HZ } from '../constants';
+import { PLAYER_R, TICK_HZ } from '../constants/core';
 import type { Rover } from '../types';
 
 /** The rover's sizes and its handling (docs/MOON.md). Lengths in metres, per wheel rates for a body of mass 1. */

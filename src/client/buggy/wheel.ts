@@ -2,7 +2,8 @@
 // about the x axis, its outer face toward +x; rover/parts.ts). The simulation's wheel is the
 // rover's (WR): only the look differs.
 import { TAU } from '../../shared/physics';
-import { WR, panel } from '../rover';
+import { WR } from '../rover/constants';
+import { panel } from '../rover/mesh';
 import type { Vec3 } from '../mesh';
 import { STRIDE, dress, smooth } from '../mesh';
 

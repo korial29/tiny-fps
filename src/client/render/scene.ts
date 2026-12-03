@@ -1,10 +1,10 @@
 import type { World, WorldDef } from '../../shared/world';
 import { tints } from '../../shared/world';
-import { lagoon, shore } from '../shore';
-import { plumes } from '../smoke';
+import { lagoon, shore } from '../landfall/shore';
+import { plumes } from '../landfall/smoke';
 import type { Vec3 } from '../mesh';
-import { skyline, trees } from '../skyline';
-import { deepen, street } from '../street';
+import { skyline, trees } from '../city/skyline';
+import { deepen, street } from '../city/street';
 import { drive } from '../tasks';
 import { vision, zones } from '../vision';
 import type { Look } from '../rover/draw';

@@ -2,8 +2,8 @@
 // starting and its last minute, the flags and the captures told from the own team's side, and a run
 // of shots that mostly hit; and off the host's frag messages, the own frags in quick succession and
 // in a row, the first blood and a kill with the fists. No DOM, no sound.
-import { FRAG } from '../shared/protocol';
-import type { ServerText } from '../shared/protocol';
+import { FRAG } from '../shared/protocol/text';
+import type { ServerText } from '../shared/protocol/text';
 import type { Snapshot } from '../shared/types';
 import type { Beat } from './beats';
 import { LINE } from './voice/clips';

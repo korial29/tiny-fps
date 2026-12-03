@@ -1,16 +1,10 @@
-import {
-  DOWN_TICKS,
-  ACID_HP,
-  POUNCE_HP,
-  POUNCE_STUN,
-  TACKLE_COOLDOWN,
-  DASH_COOLDOWN,
-  DASH_TICKS,
-} from '../constants';
+import { DOWN_TICKS } from '../constants/guns';
+import { ACID_HP, POUNCE_HP, POUNCE_STUN } from '../constants/health';
+import { TACKLE_COOLDOWN, DASH_COOLDOWN, DASH_TICKS } from '../constants/movement';
 import { felled } from '../gun';
 import { forward, speedOf, stumble } from '../physics';
-import { FRAG } from '../protocol';
-import type { ServerText } from '../protocol';
+import { FRAG } from '../protocol/text';
+import type { ServerText } from '../protocol/text';
 import { pouncing, reaches, tackling } from '../tackle';
 import { FALL, LIMB, MODE } from '../types';
 import type { PlayerState } from '../types';

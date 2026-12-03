@@ -3,8 +3,10 @@ import { STILL } from '../shared/physics';
 import type { PlayerState } from '../shared/types';
 import { basis } from './mesh';
 import { JOINT as J, turn } from './rig';
-import { WATCH, animate, soldier, watched } from './soldier';
-import type { Runner } from './soldier';
+import { WATCH, watched } from './soldier/runner';
+import { animate } from './soldier/animate';
+import { soldier } from './soldier/draw';
+import type { Runner } from './soldier/types';
 
 const DT = 1 / 60;
 const man = (o: Partial<PlayerState> = {}): PlayerState => ({

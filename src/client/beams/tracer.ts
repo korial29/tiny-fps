@@ -5,13 +5,12 @@
 import {
   DISK,
   DISK_RETURN,
-  FLAK_PELLET,
-  FLAK_SHARD,
   HARPOON,
   NADE,
   NADE_R,
   PLASMA_SPEED,
-} from '../../shared/constants';
+} from '../../shared/constants/guns';
+import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
 import { MELT, MELTS, melt } from '../melt';
 import type { Melt } from '../melt';
 import { LIGHT } from '../lights';

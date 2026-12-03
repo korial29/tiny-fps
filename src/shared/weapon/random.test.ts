@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { GUN, SWORD, match } from '../../../test/weapon';
 import { swingOf } from '../blade';
-import { AMMO_MAX, AMMO_PACK, DOWN_TICKS, GUN_COOLDOWN, HP_MAX } from '../constants';
+import { AMMO_MAX, AMMO_PACK, DOWN_TICKS, GUN_COOLDOWN } from '../constants/guns';
+import { HP_MAX } from '../constants/health';
 import { KEY } from '../types';
 
 const { FORWARD, LEFT, RIGHT, BACK, FIRE, JUMP, BLADE } = KEY;

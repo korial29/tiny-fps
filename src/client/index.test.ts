@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDLE } from '../../test/teams';
-import { TEAM_COLOR } from '../shared/constants';
+import { TEAM_COLOR } from '../shared/constants/core';
 import { STILL, spawn } from '../shared/physics';
-import { FRAG, encodeSnapshot } from '../shared/protocol';
-import type { ServerText } from '../shared/protocol';
+import { FRAG } from '../shared/protocol/text';
+import { encodeSnapshot } from '../shared/protocol/encode';
+import type { ServerText } from '../shared/protocol/text';
 import { HIGHLINE, ROOFTOPS } from '../shared/map';
 import { MOON } from '../shared/moon';
 import { PHASE } from '../shared/station';

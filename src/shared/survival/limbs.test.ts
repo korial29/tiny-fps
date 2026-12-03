@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TICK_HZ, XENO_HP } from '../constants';
+import { TICK_HZ } from '../constants/core';
+import { XENO_HP } from '../constants/health';
 import { ROOFTOPS } from '../map';
 import { STILL, heightOf } from '../physics';
 import { launch } from '../plasma';

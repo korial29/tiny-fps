@@ -1,5 +1,5 @@
 import type { Choice, PlayerState } from '../../shared/types';
-import type { Runner } from '../soldier';
+import type { Runner } from '../soldier/types';
 
 /**
  * What createRenderer's frame and portrait share and change: the runners drawn, the modes the

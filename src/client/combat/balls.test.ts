@@ -1,20 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   BOLT,
-  EYE,
-  FLAK_PELLETS,
-  FLAK_SHARDS,
-  FLAK_SPEED,
-  GRAVITY,
   GUN_RANGE,
-  INTERP_DELAY,
   NADE,
   NADE_COOL,
   PLASMA_R,
   PLASMA_SPEED,
-  TICK_HZ,
-} from '../../shared/constants';
-import { ricochet, shards } from '../../shared/flak';
+} from '../../shared/constants/guns';
+import { EYE, GRAVITY, INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
+import { FLAK_PELLETS, FLAK_SHARDS, FLAK_SPEED } from '../../shared/flak/constants';
+import { ricochet } from '../../shared/flak/bounce';
+import { shards } from '../../shared/flak/shells';
 import { STILL } from '../../shared/physics';
 import { fly, launch, lob, toss } from '../../shared/plasma';
 import type { Ball, PlayerState } from '../../shared/types';

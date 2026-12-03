@@ -1,14 +1,6 @@
 // Test helper: what a map must get right about its gun and katana racks and its packs.
-import {
-  EYE,
-  FLAG_REACH,
-  PACK_BITS,
-  PACK_R,
-  PICK_H,
-  PLAYER_H,
-  PLAYER_R,
-  RACK_R,
-} from '../src/shared/constants';
+import { EYE, FLAG_REACH, PLAYER_H, PLAYER_R } from '../src/shared/constants/core';
+import { PACK_BITS, PACK_R, PICK_H, RACK_R } from '../src/shared/constants/guns';
 import { step } from '../src/shared/gun';
 import { spawn } from '../src/shared/physics';
 import { ground } from '../src/shared/relief';

@@ -7,13 +7,17 @@ import type { PlayerState } from '../shared/types';
 import { GLOSS, STRIDE } from './mesh';
 import { BUILD, JOINT as J, rest, solve } from './rig';
 import { helm } from './helm';
-import { helmet } from './helmet';
+import { helmet } from './helmet/assembly';
 import { hose } from './pack';
-import { body, tressOf } from './skin';
-import { createRunner, soldier } from './soldier';
-import { LOWEST, STYLE, STYLES, hair, styleOf, tress } from './hair';
-import { armor } from './armor';
-import { palette, skin } from './skin';
+import { body } from './skin/pose';
+import { tressOf } from './skin/head';
+import { createRunner } from './soldier/runner';
+import { soldier } from './soldier/draw';
+import { LOWEST, STYLE, STYLES, styleOf } from './hair/constants';
+import { hair, tress } from './hair/assemble';
+import { armor } from './armor/wear';
+import { palette } from './skin/head';
+import { skin } from './skin/pose';
 
 const F = BUILD.FEMALE;
 const who = (o: Partial<PlayerState> = {}): PlayerState => ({

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { createGait } from '../gait';
+import { createGait } from './create';
 import { JOINT as J, solve, turn } from '../rig';
 import { FLEX } from './constants';
 

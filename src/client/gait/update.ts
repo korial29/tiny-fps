@@ -1,4 +1,6 @@
-import { DASH_COOLDOWN, DASH_TICKS, DOWN_TICKS, TICK_HZ } from '../../shared/constants';
+import { DASH_COOLDOWN, DASH_TICKS } from '../../shared/constants/movement';
+import { DOWN_TICKS } from '../../shared/constants/guns';
+import { TICK_HZ } from '../../shared/constants/core';
 import { TOWARD, floored } from '../../shared/physics';
 import { FALL, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';

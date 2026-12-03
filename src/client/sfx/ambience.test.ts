@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { FIRES, ZED } from '../../shared/beach';
-import { AIRS, MUSIC_RATE, RATE, SURF, blaze, breeze, chirr, render, surf } from '../sfx';
+import { AIRS, SURF, blaze, breeze, chirr, surf } from './air';
+import { MUSIC_RATE } from './music';
+import { RATE } from './synth';
+import { render } from './render';
 import { peak } from '../../../test/sfx';
 
 describe('Landfall\u2019s ambience', () => {

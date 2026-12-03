@@ -9,7 +9,7 @@
 //   smoke bombs in its grenades (`nades`, `lob`) on G.
 // A projectile's kind is its Ball.power, past the Hunter's (DISK_RETURN) and under bit 6 (a
 // grenade's flag on the wire). No DOM, no Node API.
-import { HP_MAX } from '../constants';
+import { HP_MAX } from '../constants/health';
 
 /** Ball.power of a shuriken. */
 export const SHURIKEN = 11;

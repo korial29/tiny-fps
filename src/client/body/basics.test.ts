@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { EYE } from '../../shared/constants';
+import { EYE } from '../../shared/constants/core';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { createBody } from '../body';
+import { createBody } from './create';
 import { JOINT as J } from '../rig';
 import {
   DT,

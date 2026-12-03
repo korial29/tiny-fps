@@ -1,25 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import {
-  MSG_INPUT,
-  MSG_SNAPSHOT,
-  SNAP_HEAD,
-  SNAP_PLAYER,
-  decodeInput,
-  decodeSnapshot,
-  encodeInput,
-  encodeSnapshot,
-} from '../protocol';
+import { MSG_INPUT, MSG_SNAPSHOT, SNAP_HEAD, SNAP_PLAYER } from './constants';
+import { decodeInput, encodeInput } from './input';
+import { decodeSnapshot } from './decode';
+import { encodeSnapshot } from './encode';
 import {
   AMMO_MAX,
-  ARMOR_MAX,
   DOWN_TICKS,
   GUN_COOLDOWN,
-  HP_MAX,
   PACK_BITS,
   RAIL_MAX,
   RAIL_TICKS,
-  STUMBLE_TICKS,
-} from '../constants';
+} from '../constants/guns';
+import { ARMOR_MAX, HP_MAX } from '../constants/health';
+import { STUMBLE_TICKS } from '../constants/movement';
 import { CUT, KEY, LIMB, MODE } from '../types';
 import type { SnapPlayer } from '../types';
 import { IDLE } from '../../../test/teams';

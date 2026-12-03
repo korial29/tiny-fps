@@ -17,10 +17,11 @@ import {
   at,
   section,
 } from '../beach';
-import { GRAB_MAX, GRAVITY, JUMP_SPEED, PLAYER_H, STEP_H } from '../constants';
+import { GRAB_MAX } from '../constants/movement';
+import { GRAVITY, JUMP_SPEED, PLAYER_H, STEP_H } from '../constants/core';
 import { floorAt } from '../physics';
 import { ground } from '../relief';
-import { ROVER } from '../rover';
+import { ROVER } from '../rover/constants';
 import { EV, KEY, MODE } from '../types';
 import { world, brushes, MID, meets, pieces, red } from '../../../test/beach';
 

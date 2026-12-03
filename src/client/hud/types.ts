@@ -1,4 +1,4 @@
-import type { Result } from '../../shared/protocol';
+import type { Result } from '../../shared/protocol/text';
 import type { Choice, Snapshot } from '../../shared/types';
 import type { Mark } from '../marks';
 

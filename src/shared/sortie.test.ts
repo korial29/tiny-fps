@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { MOON } from './moon';
 import { STILL } from './physics';
-import { encodeInput } from './protocol';
+import { encodeInput } from './protocol/input';
 import { Room } from './room';
-import { SHIP } from './ship';
+import { SHIP } from './ship/constants';
 import { SORTIE, approach, steer } from './sortie';
 import { PHASE, STATION, inside } from './station';
 import { KEY, MODE, NOBODY } from './types';

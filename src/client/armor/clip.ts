@@ -1,6 +1,7 @@
 import type { Corner } from './types';
-import { PART, REGIONS } from './regions';
-import type { Region } from './regions';
+import { PART } from './regions/types';
+import { REGIONS } from './regions/table';
+import type { Region } from './regions/types';
 
 /** The angle of the rest point (x, z) round the region's middle line, degrees: + outward on a limb, toward +x on the trunk; from the region's face. */
 export const angle = (g: Region, x: number, z: number) => {

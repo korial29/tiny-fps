@@ -1,6 +1,6 @@
 import { TAU } from '../../shared/physics';
-import { sheet } from '../helmet';
-import type { Spot } from '../helmet';
+import { sheet } from '../helmet/maths';
+import type { Spot } from '../helmet/maths';
 import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';

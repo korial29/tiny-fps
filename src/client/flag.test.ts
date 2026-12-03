@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FLAG_REACH, TEAM_COLOR } from '../shared/constants';
+import { FLAG_REACH, TEAM_COLOR } from '../shared/constants/core';
 import { STILL } from '../shared/physics';
 import { FLAG, TEAM } from '../shared/types';
 import type { FlagState, PlayerState } from '../shared/types';

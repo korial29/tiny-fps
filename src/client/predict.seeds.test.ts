@@ -1,18 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import {
-  AMMO_MAX,
-  AMMO_PACK,
-  DASH_COOLDOWN,
-  DASH_TICKS,
-  DOWN_TICKS,
-  PLAYER_H,
-  STEP_H,
-  TICK_HZ,
-} from '../shared/constants';
+import { AMMO_MAX, AMMO_PACK, DOWN_TICKS } from '../shared/constants/guns';
+import { DASH_COOLDOWN, DASH_TICKS } from '../shared/constants/movement';
+import { PLAYER_H, STEP_H, TICK_HZ } from '../shared/constants/core';
 import { STRIKE, step } from '../shared/gun';
 import { ROOFTOPS } from '../shared/map';
 import { move, spawn, stumble } from '../shared/physics';
-import { decodeSnapshot, encodeInput, onWire } from '../shared/protocol';
+import { decodeSnapshot } from '../shared/protocol/decode';
+import { encodeInput, onWire } from '../shared/protocol/input';
 import { kitOf } from '../shared/kit';
 import { Room } from '../shared/room';
 import { EV, KEY, MODE } from '../shared/types';

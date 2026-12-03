@@ -9,9 +9,6 @@ import {
   AMMO_MAX,
   CHARGE_MAX,
   CHARGE_TICKS,
-  CUTS,
-  END_SCREEN,
-  HP_MAX,
   NADE_HP,
   NADE_R,
   NADE_MAX,
@@ -20,17 +17,22 @@ import {
   RAIL_TICKS,
   RIFLE_COOL,
   RIFLE_MAX,
-  SNAP_EVERY,
-  TICK_HZ,
-  VEHICLE,
   BOLT_GRAZE,
-} from './constants';
+} from './constants/guns';
+import { CUTS } from './constants/blade';
+import { END_SCREEN, SNAP_EVERY, TICK_HZ, VEHICLE } from './constants/core';
+import { HP_MAX } from './constants/health';
 import { STILL } from './physics';
 import { blast } from './plasma';
-import { decodeSnapshot, encodeInput } from './protocol';
+import { decodeSnapshot } from './protocol/decode';
+import { encodeInput } from './protocol/input';
 import { Room } from './room';
-import { ROVER, homeOf, park, reach, solid, struck } from './rover';
-import { PODS, SHIP, point } from './ship';
+import { ROVER } from './rover/constants';
+import { homeOf, park } from './rover/park';
+import { reach, struck } from './rover/hits';
+import { solid } from './rover/geometry';
+import { PODS, SHIP } from './ship/constants';
+import { point } from './ship/axes';
 import { CUT, FLAG, KEY, MODE, NOBODY, TEX } from './types';
 import type { Conn, PlayerState, Rover, Rules } from './types';
 import { build } from './world';

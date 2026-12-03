@@ -1,15 +1,9 @@
-import { frame } from '../gait';
-import {
-  axes as gunAxes,
-  RIFLE_HOLD,
-  RIFLE_TILT,
-  grip as gunGrip,
-  kindOf,
-  loadFrame,
-  swapOf,
-  flakCradle,
-} from '../gun';
-import { C, S, BEHIND as BACK } from '../katana';
+import { frame } from '../gait/maths';
+import { axes as gunAxes, grip as gunGrip, loadFrame, swapOf } from '../gun/reload';
+import { RIFLE_HOLD, RIFLE_TILT } from '../gun/rifle';
+import { kindOf } from '../gun/kinds';
+import { flakCradle } from '../gun/flak';
+import { C, S, BEHIND as BACK } from '../katana/constants';
 import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, mul, slerp, solve } from '../rig';

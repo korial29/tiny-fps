@@ -1,5 +1,5 @@
 // The rover's body: the nose, the tub, the power unit, the hoops, the seats, the dish and the guns.
-import { GUNS } from '../../shared/rover';
+import { GUNS } from '../../shared/rover/constants';
 import { GLOW, glow } from '../flag';
 import { STRIDE, add, aim, dress, place, smooth } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -263,7 +263,7 @@ export const body = (level: number): [number[], number[]] => {
     bar(sill, cowl, 0.03);
     bar(rear[i], P(s * 0.4, 0.1, -1.9), 0.03);
   }
-  // A laser along each side, on its pod: a dark barrel on two clamps, its mouth glowing green (GUNS, shared/rover.ts).
+  // A laser along each side, on its pod: a dark barrel on two clamps, its mouth glowing green (GUNS, shared/rover/).
   for (const [x, y, a] of GUNS) {
     bar(P(x, y, a - 1.1), P(x, y, a - 0.06), 0.065, [0.16, 0.17, 0.2]);
     bar(P(x, y, a - 1.2), P(x, y, a - 1.1), 0.085, ALU);

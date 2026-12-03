@@ -1,5 +1,5 @@
 // The player cylinder against the boxes: push out, slide, jostle other bodies, floor and ceiling spans.
-import { PLAYER_H, PLAYER_R, STEP_H } from '../constants';
+import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
 import { ground } from '../relief';
 import { atPoint, near } from '../world';
 import type { Brush, World } from '../world';

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { TICK_HZ } from '../constants';
+import { TICK_HZ } from '../constants/core';
 import { ROLE } from '../kit';
 import { ROOFTOPS } from '../map';
-import type { ServerText } from '../protocol';
+import type { ServerText } from '../protocol/text';
 import { Room } from '../room';
 import { FLAG } from '../types';
 import type { Conn, Rules } from '../types';

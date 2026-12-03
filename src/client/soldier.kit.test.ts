@@ -1,30 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../shared/kit';
-import { mask } from './mask';
-import { PAD } from './armor';
-import { DOWN_TICKS, TICK_HZ } from '../shared/constants';
+import { mask } from './ninja/mask';
+import { PAD } from './armor/regions/colours';
+import { DOWN_TICKS } from '../shared/constants/guns';
+import { TICK_HZ } from '../shared/constants/core';
 import { STILL } from '../shared/physics';
 import { LIMB, MODE, NOBODY, SIDE } from '../shared/types';
 import type { PlayerState, Rover } from '../shared/types';
-import {
-  LONG_HOLD,
-  REAR,
-  RIFLE_HOLD,
-  foregrip,
-  axes as frameOf,
-  grip,
-  railgun,
-  rifle,
-  tip,
-} from './gun';
-import { inv } from './body';
-import { SCALE, SHELL } from './helmet';
+import { LONG_HOLD } from './gun/kinds';
+import { REAR } from './gun/sidearm';
+import { RIFLE_HOLD, rifle } from './gun/rifle';
+import { foregrip, axes as frameOf, grip } from './gun/reload';
+import { railgun } from './gun/railgun';
+import { tip } from './gun/held';
+import { inv } from './body/constants';
+import { SCALE, SHELL } from './helmet/constants';
 import { GLOSS, SHINE, STRIDE, add, basis } from './mesh';
 import type { Vec3 } from './mesh';
 import { JOINT as J, REST, solve, turn } from './rig';
-import { FRY, HUNTER_GEAR, animate, dissolve, fried, seatOf, soldier, stance } from './soldier';
-import type { Runner } from './soldier';
-import { hunter } from './hunter';
+import { FRY, dissolve, fried } from './soldier/grasp';
+import { HUNTER_GEAR } from './soldier/hunter';
+import { animate } from './soldier/animate';
+import { seatOf } from './soldier/runner';
+import { soldier } from './soldier/draw';
+import { stance } from './soldier/stance';
+import type { Runner } from './soldier/types';
+import { hunter } from './hunter/model';
 import { PACK, pack } from './pack';
 
 const DT = 1 / 60;

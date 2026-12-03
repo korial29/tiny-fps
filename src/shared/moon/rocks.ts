@@ -1,6 +1,6 @@
 // The moon's boulders and crags, as brushes.
 
-import { PLAYER_H, STEP_H } from '../constants';
+import { PLAYER_H, STEP_H } from '../constants/core';
 import { box } from '../moonbase';
 import { hash, noise } from '../relief';
 import { c1 } from './rift';

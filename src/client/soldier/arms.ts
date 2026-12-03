@@ -1,8 +1,13 @@
-import { HEAT_MAX } from '../../shared/constants';
-import { stowed } from '../body';
-import { axes, cellsOf, grip, handOf, held, kindOf, span, swapOf, tip } from '../gun';
-import { DISC_DRAW, DISC_HOLD, discOpen, drawDisc, drawHarpoon, harpoonFeed } from '../hunter';
-import { PARRY_IN, cutting, ends as swordEnds, held as sword } from '../katana';
+import { HEAT_MAX } from '../../shared/constants/guns';
+import { stowed } from '../body/motion';
+import { axes, grip, handOf, span, swapOf } from '../gun/reload';
+import { cellsOf, held, tip } from '../gun/held';
+import { kindOf } from '../gun/kinds';
+import { DISC_DRAW, DISC_HOLD, discOpen, drawDisc } from '../hunter/disc';
+import { drawHarpoon, harpoonFeed } from '../hunter/harpoon/draw';
+import { PARRY_IN } from '../katana/poses';
+import { cutting } from '../katana/progress';
+import { ends as swordEnds, held as sword } from '../katana/sword';
 import { add } from '../mesh';
 import { heldNinja } from '../ninja/held';
 import { throwOf } from '../ninja/throw';

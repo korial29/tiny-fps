@@ -3,20 +3,22 @@
 // in the frame of the surface it is on (ahead along it, to its right, out of it), so a floor and a
 // wall are the same sum: the trunk along the surface, each paw planted on it until its stride lifts
 // it, the limbs by two-bone IK. stance() in soldier.ts lays it over the runner's pose. No DOM.
-import { BLOW, PLAYER_R } from '../../shared/constants';
+import { BLOW } from '../../shared/constants/health';
+import { PLAYER_R } from '../../shared/constants/core';
 import { TAU, TOWARD } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { inv, reach } from '../body';
-import { frame } from '../gait';
-import type { Floor } from '../gait';
+import { inv } from '../body/constants';
+import { reach } from '../body/reach';
+import { frame } from '../gait/maths';
+import type { Floor } from '../gait/types';
 import { dot, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { cross } from '../helmet';
+import { cross } from '../helmet/maths';
 import { JOINT as J, JOINTS, PARENT, RESTS, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { damp } from '../spring';
-import { FOOT_TIP } from '../xeno';
+import { FOOT_TIP } from './limbs';
 
 /** How far the xenomorph's foot is tipped down from flat on its ball, radians: steep, the arch of its sole showing. */
 export const FOOT_UP = 1.0;

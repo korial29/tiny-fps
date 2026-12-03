@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { problems } from '../../../test/pickups';
 import { BEACH, CAMP, FRAME, HOLD, HULL, LAYOUT, PROPS, HEARTH, ZED } from '../beach';
-import { FLAG_H, FLAG_REACH, PLAYER_H, STEP_H } from '../constants';
+import { FLAG_H, FLAG_REACH, PLAYER_H, STEP_H } from '../constants/core';
 import { TEAM_TINT } from '../map';
 import { move, spawn } from '../physics';
 import { ground } from '../relief';

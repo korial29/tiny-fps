@@ -4,14 +4,14 @@ import {
   AIR_SPEED,
   CROUCH_SPEED,
   LOW_H,
-  PLAYER_H,
   SLIDE_DECEL,
   SLIDE_END_SPEED,
   SLIDE_MIN_SPEED,
   SLIDE_TICKS,
   STUMBLE_DRAG,
   STUMBLE_SPEED,
-} from '../constants';
+} from '../constants/movement';
+import { PLAYER_H } from '../constants/core';
 import { EV, KEY, MODE } from '../types';
 import type { PlayerState } from '../types';
 import type { World } from '../world';

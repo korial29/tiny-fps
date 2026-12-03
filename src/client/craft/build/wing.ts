@@ -1,6 +1,6 @@
-import { PODS, SHIP_GUNS } from '../../../shared/ship';
+import { PODS, SHIP_GUNS } from '../../../shared/ship/constants';
 import type { Vec3 } from '../../mesh';
-import { LINK, P, TUBE, panel, rod } from '../../rover';
+import { LINK, P, TUBE, panel, rod } from '../../rover/mesh';
 import { DARK, GREY, GUNMETAL, PALE, TEAM, WHITE } from '../constants';
 import { across, patch, slab, wing } from '../parts';
 import type { Build } from './types';

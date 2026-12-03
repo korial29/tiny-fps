@@ -1,6 +1,6 @@
 // The neutral look of survival (the user, 2026-11-29): no red, no blue. The scene of a survival room
 // draws the runners, the bases, their lights and the HUD in white; the room's teams stay as they are.
-import { TEAM_COLOR } from '../../shared/constants';
+import { TEAM_COLOR } from '../../shared/constants/core';
 import { ROLE, rolesOf } from '../../shared/kit';
 import { TEAM_TINT } from '../../shared/map';
 import { NEUTRAL_COLOR, XENOS, XENO_COLOR } from '../../shared/survival';

@@ -1,5 +1,6 @@
 /** Fixtures shared by the tests of the gun's pieces. */
-import { button, gun } from '../gun';
+import { button } from './reload';
+import { gun } from './sidearm';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';

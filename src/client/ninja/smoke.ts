@@ -2,7 +2,7 @@
 // swell out to SMOKE_R in a second, hang thick, then thin out over the last of SMOKE_TICKS. Drawn
 // as smoke (layer -3: see-through, its opacity in green; it casts nothing). No DOM.
 import { SMOKE_R, SMOKE_TICKS } from '../../shared/ninja/constants';
-import { TICK_HZ } from '../../shared/constants';
+import { TICK_HZ } from '../../shared/constants/core';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 

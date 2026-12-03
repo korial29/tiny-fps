@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { ServerText } from '../shared/protocol';
+import type { ServerText } from '../shared/protocol/text';
 import { MAPS, RULES, Room } from './index';
 import type { Conn } from './index';
 

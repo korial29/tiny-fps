@@ -1,5 +1,5 @@
 import type { Vec3 } from '../../mesh';
-import { P, panel } from '../../rover';
+import { P, panel } from '../../rover/mesh';
 import { TRACK, WING } from '../constants';
 import { deck } from './helpers';
 import type { Build } from './types';

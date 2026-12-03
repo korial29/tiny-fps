@@ -1,6 +1,6 @@
 import { add, mix } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { LINK, P, TUBE, panel, rod } from '../../rover';
+import { LINK, P, TUBE, panel, rod } from '../../rover/mesh';
 import { COPPER, DARK, ENGINE, GREY, GUNMETAL, HULL, LINE, PALE } from '../constants';
 import { slab } from '../parts';
 import { deck, flank } from './helpers';

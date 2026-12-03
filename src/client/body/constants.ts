@@ -1,10 +1,10 @@
-import { ease, span } from '../gun';
+import { ease, span } from '../gun/reload';
 import { sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 import type { Quat } from '../rig';
 
-import type { Part } from '../xeno';
+import type { Part } from '../xeno/parts';
 import type { Out } from '../verts';
 import { ID, ORIGIN } from '../store';
 

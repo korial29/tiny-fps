@@ -1,11 +1,17 @@
 // The things lying on the roofs: a gun rack (a yellow stand with a gun turning over
 // it), the health packs (a white box with a glowing green cross, bobbing) and the armour. Pure functions of the
 // place and the clock, in the renderer's vertex format. Lit and shadowed, but the glow parts.
-import { RACK_R } from '../shared/constants';
+import { RACK_R } from '../shared/constants/guns';
 import { GLOW, glow, ring, tri } from './flag';
-import { flakShut, gun, hunterGun, railgun, rifle } from './gun';
-import { discVertices, hunter as hunterModel, hunterHarpoon } from './hunter';
-import { sword } from './katana';
+import { flakShut } from './gun/flak';
+import { gun } from './gun/sidearm';
+import { hunterGun } from './gun/kinds';
+import { railgun } from './gun/railgun';
+import { rifle } from './gun/rifle';
+import { discVertices } from './hunter/disc';
+import { hunter as hunterModel } from './hunter/model';
+import { hunterHarpoon } from './hunter/harpoon/draw';
+import { sword } from './katana/sword';
 import { kunai, shuriken, spikes, yumi } from './ninja/arms';
 import { GILT, GLOSS, STRIDE, basis, dim, place, segment, solid } from './mesh';
 import type { Vec3 } from './mesh';

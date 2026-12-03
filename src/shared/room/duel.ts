@@ -1,30 +1,28 @@
 import {
   AMMO_BACK,
   AMMO_PACK,
-  ARMOR_BACK,
-  ARMOR_MAX,
-  BOON_BACK,
   DOWN_TICKS,
-  LOCK_BREAK,
-  LOCK_HP,
-  LOCK_WIN,
   PACK_BACK,
   PACK_HP,
   PACK_R,
-  FURY_TICKS,
-  SUPER_ARMOR,
   RAIL_CELL,
   RIFLE_CLIP,
-  SHOCK_KNOCK,
-  SHOCK_TICKS,
+} from '../constants/guns';
+import {
+  ARMOR_BACK,
+  ARMOR_MAX,
+  BOON_BACK,
+  FURY_TICKS,
+  SUPER_ARMOR,
   EXEC,
-  TICK_HZ,
   XENO_FEED,
-} from '../constants';
+} from '../constants/health';
+import { LOCK_BREAK, LOCK_HP, LOCK_WIN, SHOCK_KNOCK, SHOCK_TICKS } from '../constants/blade';
+import { TICK_HZ } from '../constants/core';
 import { felled, within } from '../gun';
 import { SHURIKEN_MAX } from '../ninja/constants';
 import { forward, stumble } from '../physics';
-import { FRAG } from '../protocol';
+import { FRAG } from '../protocol/text';
 import { PHASE, reaches as atPost } from '../station';
 import { isSurvival } from '../survival';
 import { FALL, LIMB, MODE } from '../types';

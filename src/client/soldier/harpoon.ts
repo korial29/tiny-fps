@@ -1,8 +1,9 @@
-import { RUN_SPEED } from '../../shared/constants';
+import { RUN_SPEED } from '../../shared/constants/core';
 import { TAU, eyeHeight } from '../../shared/physics';
-import { inv, reach } from '../body';
-import { frame } from '../gait';
-import { hunterPose } from '../hunter';
+import { inv } from '../body/constants';
+import { reach } from '../body/reach';
+import { frame } from '../gait/maths';
+import { hunterPose } from '../hunter/animation';
 import { add, basis, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, solve } from '../rig';

@@ -15,14 +15,15 @@ import {
 } from '../shared/beach';
 import { build } from '../shared/world';
 import { TEAM_TINT } from '../shared/map';
-import { canopy, hulk, parts } from './hulk';
+import { canopy } from './hulk/cabin';
+import { hulk, parts } from './hulk/parts';
 import { TRIM, drift, o, setGy, setO } from './hulk/common';
 import { ends } from './hulk/hull';
 import { wall } from './hulk/trim';
 import { MAX_TINTS, city, palette } from './render';
-import { CANOPY, DULL, HULL, TARP } from './paint';
+import { CANOPY, DULL, HULL, TARP } from './hulk/paint';
 import { STRIDE } from './mesh';
-import { SAND } from './shore';
+import { SAND } from './landfall/shore';
 import type { Piece } from '../shared/beach';
 import { TEX } from '../shared/types';
 

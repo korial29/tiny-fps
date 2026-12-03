@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DOWN_TICKS, FALL_HP, FALL_SAFE, HP_MAX } from './constants';
+import { DOWN_TICKS } from './constants/guns';
+import { FALL_HP, FALL_SAFE, HP_MAX } from './constants/health';
 import { STILL, bruise } from './physics';
-import { encodeInput } from './protocol';
+import { encodeInput } from './protocol/input';
 import { Room } from './room';
 import { FLAG, TEX } from './types';
 import type { Conn, PlayerState } from './types';

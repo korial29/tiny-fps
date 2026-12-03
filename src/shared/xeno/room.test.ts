@@ -12,19 +12,19 @@ import {
   TAILS,
   XENO_CLAW,
   HP_MAX,
-  DASH_COOLDOWN,
-  DASH_TICKS,
   POUNCE_HP,
   POUNCE_STUN,
-  TACKLE_COOLDOWN,
   XENO_HP,
-  HEAVY_MAX,
   TAIL_HP,
-} from '../constants';
+} from '../constants/health';
+import { DASH_COOLDOWN, DASH_TICKS, TACKLE_COOLDOWN } from '../constants/movement';
+import { HEAVY_MAX } from '../constants/blade';
 import { step } from '../gun';
 import { ROLE } from '../kit';
 import { ROOFTOPS } from '../map';
-import { FRAG, decodeSnapshot, encodeSnapshot } from '../protocol';
+import { FRAG } from '../protocol/text';
+import { decodeSnapshot } from '../protocol/decode';
+import { encodeSnapshot } from '../protocol/encode';
 import { Room } from '../room';
 import { glory, pouncing } from '../tackle';
 import { KEY, LIMB, MODE } from '../types';

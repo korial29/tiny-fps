@@ -4,12 +4,10 @@ import {
   AIR_JUMPS,
   COYOTE_TICKS,
   DOUBLE_JUMP_SPEED,
-  GRAVITY,
   JUMP_BUFFER_TICKS,
-  JUMP_SPEED,
   SPRINT_SPEED,
-  TICK_HZ,
-} from './constants';
+} from './constants/movement';
+import { GRAVITY, JUMP_SPEED, TICK_HZ } from './constants/core';
 import { EV, KEY, MODE } from './types';
 
 const { FORWARD, JUMP } = KEY;

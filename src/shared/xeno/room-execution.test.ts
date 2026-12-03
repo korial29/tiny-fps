@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import { CUTS } from '../constants/blade';
 import {
-  CUTS,
   GLORY_DASH,
   ACID_HP,
   EXEC,
   GLORY_HP,
   GLORY_TICKS,
-  DASH_COOLDOWN,
   POUNCE_HP,
   POUNCE_STUN,
   XENO_HP,
-} from '../constants';
+} from '../constants/health';
+import { DASH_COOLDOWN } from '../constants/movement';
 import { KITS, ROLE } from '../kit';
 import { ROOFTOPS } from '../map';
-import { FRAG } from '../protocol';
+import { FRAG } from '../protocol/text';
 import { Room } from '../room';
 import { CUT, KEY, LIMB, MODE } from '../types';
 import type { Conn, Input, PlayerState } from '../types';

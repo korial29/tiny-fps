@@ -23,7 +23,9 @@
 //   period=4  speed=6  away=7             live: seconds standing and running, his speed (m/s), the
 //                                         camera's distance (m); views' first angle is the camera's
 import { createRenderer } from '../src/client/render';
-import { createRunner, soldier, warmHunter } from '../src/client/soldier';
+import { createRunner } from '../src/client/soldier/runner';
+import { soldier } from '../src/client/soldier/draw';
+import { warmHunter } from '../src/client/soldier/hunter';
 import { Verts } from '../src/client/verts';
 import { STRIDE } from '../src/client/mesh';
 import { MAPS } from '../src/shared/maps';

@@ -1,6 +1,7 @@
 import { JOINT as J } from '../rig';
 import { HAIR_ROOT, HAIR_SPAN } from '../mesh';
-import { TOP, bindOf } from '../skin';
+import { TOP } from '../skin/head';
+import { bindOf } from '../skin/pose';
 import { room } from '../verts';
 import { mesh } from '../store';
 import { clamp } from './maths';

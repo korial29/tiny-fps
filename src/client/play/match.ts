@@ -1,13 +1,14 @@
-import { HP_MAX } from '../../shared/constants';
+import { HP_MAX } from '../../shared/constants/health';
 import { createRot } from '../survival/rot';
 import { looked } from '../survival/look';
 import { mapOf } from '../../shared/maps';
-import type { ClientText } from '../../shared/protocol';
+import type { ClientText } from '../../shared/protocol/text';
 import type { Choice, SocketLike } from '../../shared/types';
-import { AIRS, SONGS } from '../sfx';
+import { AIRS } from '../sfx/air';
+import { SONGS } from '../sfx/music';
 import { build } from '../../shared/world';
 import { createAudio, savedMute, toggleMute } from '../audio';
-import { createHud } from '../hud';
+import { createHud } from '../hud/create';
 import { createWatch } from '../watch';
 import { createInput, WEAPON } from '../input';
 import { createPredictor } from '../predict';

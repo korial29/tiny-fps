@@ -5,10 +5,10 @@ import { MOON } from '../shared/moon';
 import { PHASE } from '../shared/station';
 import type { Snapshot, StationState } from '../shared/types';
 import { beats, cues, say } from './beats';
-import { createHud } from './hud';
+import { createHud } from './hud/create';
 import { marks } from './marks';
 import { brief, goal } from './mission';
-import { SOUND } from './sfx';
+import { SOUND } from './sfx/sounds';
 
 const at = (phase: number, team = 0, left = 0): StationState => ({ phase, team, left });
 

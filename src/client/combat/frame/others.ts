@@ -1,17 +1,17 @@
 // Each other player's frame: his shots, cries, charge and dash, cuts, blows and weapons, from what he was.
 import { throwHand } from '../../ninja/wind';
-import { CHARGE_MAX, CHARGE_TAP } from '../../../shared/constants';
+import { CHARGE_MAX, CHARGE_TAP } from '../../../shared/constants/guns';
 import { strike } from '../../../shared/blade';
 import { powerOf } from '../../../shared/gun';
 import { eyeHeight } from '../../../shared/physics';
 import { lobbed } from '../../../shared/plasma';
 import type { PlayerState } from '../../../shared/types';
 import { db } from '../../audio';
-import { blowOf, blowing } from '../../gait';
-import { handOf } from '../../gun';
+import { blowOf, blowing } from '../../gait/fists';
+import { handOf } from '../../gun/reload';
 import { basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { SOUND } from '../../sfx';
+import { SOUND } from '../../sfx/sounds';
 import { HEAVY_CUE, FIST_CUE, THUD } from '../constants';
 import { filled, heat } from '../cues';
 import { swung, life, dreadful } from '../events';

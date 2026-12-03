@@ -10,9 +10,9 @@ import {
   RIFLE_CLIP,
   RIFLE_COOL,
   RIFLE_RELOAD,
-} from '../constants';
+} from '../constants/guns';
 import { STRIKE, step } from '../gun';
-import { onWire } from '../protocol';
+import { onWire } from '../protocol/input';
 import { KEY, MODE } from '../types';
 import type { PlayerState } from '../types';
 import { build } from '../world';

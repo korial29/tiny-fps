@@ -3,9 +3,10 @@ import { HIGHLINE } from '../shared/map';
 import { spawn } from '../shared/physics';
 import { ROLE } from '../shared/kit';
 import { build } from '../shared/world';
-import { createBody } from './body';
-import { animate, soldier } from './soldier';
-import type { Runner } from './soldier';
+import { createBody } from './body/create';
+import { animate } from './soldier/animate';
+import { soldier } from './soldier/draw';
+import type { Runner } from './soldier/types';
 import { Verts, room } from './verts';
 
 describe('Verts, the frame vertices (docs/PERFORMANCE.md)', () => {

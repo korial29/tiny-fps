@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { STRIDE } from '../mesh';
 import {} from '../rig';
-import { beardOf, body, jaw, palette } from '../skin';
+import { beardOf, jaw, palette } from './head';
+import { body } from './pose';
 import { CH, EYE, IRIS_R, KIND, MOUTH_X, POCKET, PUPIL_R, TONES, ball, lipLine } from '../features';
 import {
   JACKET,

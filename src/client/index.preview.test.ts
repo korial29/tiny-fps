@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDLE } from '../../test/teams';
-import { TEAM_COLOR } from '../shared/constants';
+import { TEAM_COLOR } from '../shared/constants/core';
 import { spawn, STILL } from '../shared/physics';
-import { encodeSnapshot } from '../shared/protocol';
+import { encodeSnapshot } from '../shared/protocol/encode';
 import type { SnapPlayer, SocketLike } from '../shared/types';
 import { tinyFps } from './index';
 import type { TinyFps } from './index';

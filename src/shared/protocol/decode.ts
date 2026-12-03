@@ -1,4 +1,4 @@
-import { NADE } from '../constants';
+import { NADE } from '../constants/guns';
 import { FLAG, KEY, MODE } from '../types';
 import type { Ball, FlagState, Rover, Snapshot } from '../types';
 import {

@@ -1,6 +1,6 @@
 import { add, dress, mix, smooth, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { P, panel } from '../rover';
+import { P, panel } from '../rover/mesh';
 import { FLAT, HULL, ROOF, STATIONS, WING } from './constants';
 
 /** The hull across `a` ahead: half its width, its top and its keel, between two stations. */

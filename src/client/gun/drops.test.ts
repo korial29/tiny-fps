@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { LIFE, clearDrops, drawDrops, drop, drops, fall } from './drops';
-import { RELEASE, battery, held } from '../gun';
+import { RELEASE } from './reload';
+import { battery } from './ammo';
+import { held } from './held';
 import type { Vec3 } from '../mesh';
 import { STRIDE } from '../mesh';
 

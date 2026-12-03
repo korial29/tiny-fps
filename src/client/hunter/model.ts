@@ -1,6 +1,8 @@
+// Hunter design study. Parts share the runner's metre scale, -z facing and mesh vertex format.
+
 import type { Vec3 } from '../mesh';
 
-import { wristEnds } from '../katana';
+import { wristEnds } from '../katana/wrist';
 import { WRIST_LIFT, WRIST_UP, stature } from './constants';
 import { built, marineBuild } from './marine';
 import { bladeMount, cuffs } from './model/arms';

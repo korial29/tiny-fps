@@ -1,7 +1,9 @@
 // Test helper: grounds that are not flat, for the rover. A relief with no hole, flat at y = 0 where
 // its `at` says nothing else, the brushes standing on it; and a rover driven on it step by step.
-import { onWire } from '../src/shared/protocol';
-import { drive, park, wheels } from '../src/shared/rover';
+import { onWire } from '../src/shared/protocol/input';
+import { drive } from '../src/shared/rover/drive';
+import { park } from '../src/shared/rover/park';
+import { wheels } from '../src/shared/rover/geometry';
 import { KEY, TEX } from '../src/shared/types';
 import type { Rover } from '../src/shared/types';
 import { build } from '../src/shared/world';

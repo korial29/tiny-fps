@@ -2,20 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { loaded } from '../../../test/loaded';
 import { EAST, GUN, SWORD, match } from '../../../test/weapon';
 import type { Look, Peer } from '../../../test/weapon';
+import { CUTS } from '../constants/blade';
 import {
-  CUTS,
   HP_MAX,
-  PLAYER_R,
-  SNAP_EVERY,
   BLOW,
   PUNCH,
   PUNCHES,
   PUNCH_HITS,
   PUNCH_MEMORY,
   PUNCH_STUN,
-  STUMBLE_KNOCK,
-  STUMBLE_TICKS as REEL,
-} from '../constants';
+} from '../constants/health';
+import { PLAYER_R, SNAP_EVERY } from '../constants/core';
+import { STUMBLE_KNOCK, STUMBLE_TICKS as REEL } from '../constants/movement';
 import { felled } from '../gun';
 import { CUT, FALL, FLAG, KEY, MODE } from '../types';
 import type { PlayerState } from '../types';

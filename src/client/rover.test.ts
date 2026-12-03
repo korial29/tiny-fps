@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { duo } from '../../test/teams';
 import { forward, spawn } from '../shared/physics';
-import { GUNS, ROVER, seat, wheels } from '../shared/rover';
+import { GUNS, ROVER } from '../shared/rover/constants';
+import { seat } from '../shared/rover/seats';
+import { wheels } from '../shared/rover/geometry';
 import { NOBODY, TEX } from '../shared/types';
 import type { Rover } from '../shared/types';
 import { build } from '../shared/world';
@@ -10,7 +12,7 @@ import { GLOW } from './flag';
 import { SHINE, STRIDE, basis } from './mesh';
 import type { Vec3 } from './mesh';
 import type * as Mesh from './mesh';
-import { SEATS, contacts, grips, headlights, rolled, rover, springs } from './rover';
+import { SEATS, contacts, grips, headlights, rolled, rover, springs } from './rover/draw';
 
 // The shapes are counted: a level of detail builds its meshes once.
 vi.mock('./mesh', async original => {
@@ -133,7 +135,7 @@ describe('rover', () => {
     // A fresh copy of the module, and of the shapes it counts.
     vi.resetModules();
     const made = vi.mocked((await import('./mesh')).smooth).mock.calls;
-    const fresh = await import('./rover');
+    const fresh = await import('./rover/draw');
     const draw = (lod: number, o: Partial<Rover> = {}) => {
       const out: number[] = [];
       fresh.rover(out, state(o), kerb, 2, [0, 0, 1], lod);

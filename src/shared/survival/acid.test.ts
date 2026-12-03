@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TICK_HZ } from '../constants';
+import { TICK_HZ } from '../constants/core';
 import { ROLE } from '../kit';
 import { ROOFTOPS } from '../map';
 import { Room } from '../room';

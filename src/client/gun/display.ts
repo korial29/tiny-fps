@@ -1,12 +1,12 @@
 // The gun displays: the digits, the counter, the LCD, the scope and the smoke.
-import { CHARGE_MAX, NADE_MAX } from '../../shared/constants';
+import { CHARGE_MAX, NADE_MAX } from '../../shared/constants/guns';
 import { TAU } from '../../shared/physics';
 import { glow as lit, tri } from '../flag';
 import { place, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { GLYPHS, SHOTS } from '../computer';
-import { WINDOW } from '../pistol';
+import { GLYPHS, SHOTS } from '../hunter/computer';
+import { WINDOW } from './pistol';
 import { sgn, tube } from './loft';
 import { DARK } from './paint';
 import { axisY } from './railgun';

@@ -1,6 +1,6 @@
 // The bots at Landfall's bunker (the user, 2026-11-29): as on Tranquility, but not all the time.
 import { describe, expect, it } from 'vitest';
-import { encodeInput } from '../protocol';
+import { encodeInput } from '../protocol/input';
 import { Room } from '../room';
 import { PHASE } from '../station';
 import type { Conn, PlayerState } from '../types';

@@ -9,7 +9,7 @@ import type { WorldDef } from '../../shared/world';
 import { STRIDE } from '../mesh';
 import { corpse } from './corpse';
 import { hatch } from './hatch';
-import { props } from './props';
+import { props } from './props/assembly';
 import { rooms } from './rooms';
 import { shaft } from './shaft';
 import { terminal } from './terminal';

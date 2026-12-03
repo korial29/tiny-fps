@@ -1,4 +1,4 @@
-import { MAX_PITCH } from '../shared/constants';
+import { MAX_PITCH } from '../shared/constants/core';
 import { EV, KEY } from '../shared/types';
 import type { PlayerState } from '../shared/types';
 

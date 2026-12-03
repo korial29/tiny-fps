@@ -1,4 +1,5 @@
-import { FLAK_MAX, STEP_H } from '../constants';
+import { FLAK_MAX } from '../flak/constants';
+import { STEP_H } from '../constants/core';
 import { touches } from '../ctf';
 import { ashore, navOf, path } from '../nav';
 import type { Vec3 } from '../nav';

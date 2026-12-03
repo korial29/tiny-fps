@@ -1,4 +1,9 @@
-import { EYE, STEP_H } from '../../shared/constants';
+// The other players' model: a runner's skin (skin.ts) posed by its gait (gait.ts), in the
+// renderer's vertex format. A runner is the last PlayerState seen and the gait that eases the body
+// toward it; the dash streaks are the only thing drawn here that the gait does not pose. A
+// player's (x, y, z) is the bottom of the feet. No DOM.
+
+import { EYE, STEP_H } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
 import { MODE } from '../../shared/types';
 import type { Choice, PlayerState, Rover } from '../../shared/types';
@@ -6,12 +11,12 @@ import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
 import { createFace, dashing } from '../expression';
 import { CH } from '../features';
-import { createFours } from '../fours';
-import { createGait } from '../gait';
-import type { Floor, Seat } from '../gait';
+import { createFours } from '../xeno/fours';
+import { createGait } from '../gait/create';
+import type { Floor, Seat } from '../gait/types';
 import { basis } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { shaved } from '../skin';
+import { shaved } from '../skin/head';
 import { createTrail } from '../trail';
 import { newWind } from '../ninja/wind';
 import { far } from './common';

@@ -7,7 +7,8 @@
 // Low on health with a gun on it in the open, it flees up instead: up the nearest wall that is not
 // toward him and over its top, then back from the edge out of his sight, and it stays there HIDE
 // seconds, unless he comes near: then about its goal again.
-import { PLAYER_H, STEP_H, XENO_HP } from '../constants';
+import { PLAYER_H, STEP_H } from '../constants/core';
+import { XENO_HP } from '../constants/health';
 import { navOf } from '../nav';
 import type { Vec3 } from '../nav';
 import { eyeHeight, floorAt, forward, norm } from '../physics';

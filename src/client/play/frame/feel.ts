@@ -1,4 +1,4 @@
-import { DAZE_TICKS, LOCK_WIN } from '../../../shared/constants';
+import { DAZE_TICKS, LOCK_WIN } from '../../../shared/constants/blade';
 import { SMOKE_R } from '../../../shared/ninja/constants';
 import { sabering } from '../../../shared/gun';
 import { FLAG } from '../../../shared/types';

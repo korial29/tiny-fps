@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../test/teams';
 import { Sim } from '../../test/pilot';
-import { JUMP_SPEED, GRAVITY, TICK_HZ } from './constants';
+import { JUMP_SPEED, GRAVITY, TICK_HZ } from './constants/core';
 import { KEY, TEX } from './types';
 import { build } from './world';
 

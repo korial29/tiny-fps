@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Bot } from '../bot';
+import { Bot } from './index';
 import { KITS, ROLE } from '../kit';
 import type { Kit } from '../kit';
 import { HIGHLINE } from '../map';

@@ -1,4 +1,4 @@
-// The moon's spaceship, drawn (the simulation is shared/ship.ts): a single-seat strike fighter of
+// The moon's spaceship, drawn (the simulation is shared/ship/): a single-seat strike fighter of
 // the game's own design. A long, slender nose that tapers straight to a sensor tip, close to half
 // the ship; the cockpit set well back behind it under a low canopy of flat panes in a frame, which
 // runs into a spine; an engine against each flank of the hull's back, a wide cowl and a thinner
@@ -12,12 +12,12 @@
 // missiles left and the lights are added after them.
 import { NOBODY } from '../../shared/types';
 import type { Rover } from '../../shared/types';
-import { PODS, SHIP } from '../../shared/ship';
+import { PODS, SHIP } from '../../shared/ship/constants';
 import { glow } from '../flag';
 import { basis, mix, place } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { LINK, TUBE, rod } from '../rover';
-import { char, pose } from '../wreck';
+import { LINK, TUBE, rod } from '../rover/mesh';
+import { char, pose } from '../vehicle/wreck';
 import type { Out } from '../verts';
 import { build } from './build';
 import { BEAD, CONE } from './parts';

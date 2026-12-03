@@ -1,46 +1,29 @@
-import { BLOW, EXEC } from '../../shared/constants';
+import { BLOW, EXEC } from '../../shared/constants/health';
 import { ROLE } from '../../shared/kit';
 import { floored } from '../../shared/physics';
 import { CUT, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { arc, devour, reach, stowed, wield } from '../body';
+import { arc, reach } from '../body/reach';
+import { devour, stowed } from '../body/motion';
+import { wield } from '../body/wield';
 import { along } from '../body/reach';
 import { FLAK_PUSH, flakPush, pushWith } from '../body/weapons';
-import {
-  FEAST,
-  chew,
-  clutched,
-  crouch,
-  eating,
-  intent,
-  kneel,
-  lunge,
-  pummel,
-  raised,
-  seize,
-  swaying,
-  topple,
-} from '../feast';
+import { FEAST } from '../xeno/feast/constants';
+import { chew, clutched, crouch, eating, intent, seize, swaying } from '../xeno/feast/xeno';
+import { kneel, raised, topple } from '../xeno/feast/prey';
+import { lunge, pummel } from '../xeno/feast/pummel';
 import { footing } from '../footing';
 import { posed } from '../ragdoll/create';
-import { FOOT_UP } from '../fours';
-import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait';
-import { DISC_DRAW, settle, supple } from '../hunter';
+import { FOOT_UP } from '../xeno/fours';
+import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';
+import { DISC_DRAW } from '../hunter/disc';
+import { settle, supple } from '../hunter/motion';
 import { shafted } from './harpoon';
-import {
-  BROUGHT,
-  FLAK_STEPS,
-  TAKEN,
-  aimed,
-  axes,
-  grip,
-  handOf,
-  kindOf,
-  loadFrame,
-  span,
-  swapOf,
-} from '../gun';
-import { SLASH_TOP } from '../katana';
+import { BROUGHT, TAKEN, axes, grip, handOf, loadFrame, span, swapOf } from '../gun/reload';
+import { FLAK_STEPS } from '../gun/flak';
+import { aimed } from '../gun/held';
+import { kindOf } from '../gun/kinds';
+import { SLASH_TOP } from '../katana/keys';
 import { archer, drawn, raise } from '../ninja/pose';
 import { counterOf, freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
 import { add, basis } from '../mesh';
@@ -48,7 +31,7 @@ import type { Vec3 } from '../mesh';
 import { fetched, pouchAt } from '../pouch';
 import { JOINT as J, REST, RESTS, axis, mul, rest, slerp, solve, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
-import { FOOT_TIP } from '../xeno';
+import { FOOT_TIP } from '../xeno/limbs';
 import { FLINCH, lifted } from './animate';
 import { brandish, carried, ease } from './carry';
 import { checking, inspected } from './check';

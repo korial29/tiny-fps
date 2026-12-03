@@ -1,9 +1,10 @@
 import { ROLE, roleOf } from '../../shared/kit';
 import type { PlayerInfo, PlayerState } from '../../shared/types';
 import type { build } from '../../shared/world';
-import { FH, FW, GLOW, LOOK, PALETTE, sprite } from '../face';
-import { COMM } from '../hud';
-import type { createHud } from '../hud';
+import { FH, FW, GLOW, LOOK, PALETTE } from '../face/constants';
+import { sprite } from '../face/sprite';
+import { COMM } from '../hud/format';
+import type { createHud } from '../hud/create';
 import { FACE } from '../render';
 import type { Renderer } from '../render';
 import type { createTaunts } from '../taunt';

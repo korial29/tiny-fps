@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EAST, NORTH, SOUTH, Sim, WEST, toward } from '../../../test/pilot';
 import { rover, run } from '../../../test/slope';
-import { PLAYER_H, PLAYER_R, RUN_SPEED, STEP_H, TICK_HZ } from '../constants';
+import { PLAYER_H, PLAYER_R, RUN_SPEED, STEP_H, TICK_HZ } from '../constants/core';
 import { LAYOUT, rockMid, rockOf } from '../moon';
 import { ground } from '../relief';
 import { KEY } from '../types';

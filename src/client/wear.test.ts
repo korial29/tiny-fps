@@ -3,8 +3,9 @@ import { MAPS } from '../shared/maps';
 import { spawn } from '../shared/physics';
 import { ROLE } from '../shared/kit';
 import { build } from '../shared/world';
-import { animate, soldier } from './soldier';
-import type { Runner } from './soldier';
+import { animate } from './soldier/animate';
+import { soldier } from './soldier/draw';
+import type { Runner } from './soldier/types';
 import type { Pieces } from './store';
 
 /** The pieces a runner of `role` on `map` sends the GPU, close up. */

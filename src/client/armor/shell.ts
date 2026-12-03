@@ -1,21 +1,21 @@
-import { BUST, BUST_Y, body } from '../skin';
-import type { Skin } from '../skin';
+// The armour of the moon's space suit (the user, 2026-11-10: the shoulder pads part of an armour,
+// white hard plates over the suit as the troopers of space operas wear, not copied; then: fitted to
+// the body's shape, the chest and the belly pieces 2 cm apart, thick, scratched). Each plate is cut
+// out of the skin: its triangles in the plate's region of the body at rest are clipped to the
+// region's edges exactly, once per skin (a recipe: each corner a skin triangle and its weights);
+// each frame the corners are found on the skin as drawn and set off it along its normals, glossy
+// white, with a wall down to the skin round the plate's edge as its thickness. So a plate has the
+// body's own shape and bends with it.
+
+import { BUST, BUST_Y, body } from '../skin/pose';
+import type { Skin } from '../skin/lofts';
 import { TURN } from './types';
 import type { Corner, Moulded, Shell } from './types';
-import {
-  PART,
-  smooth,
-  twin,
-  pecs,
-  bust,
-  CAST,
-  vambrace,
-  chestHigh,
-  REGIONS,
-  OFF,
-  partOf,
-} from './regions';
-import type { Region } from './regions';
+import { PART, smooth, twin } from './regions/types';
+import { pecs, bust, chestHigh } from './regions/chest';
+import { CAST, vambrace } from './regions/arm';
+import { REGIONS, OFF, partOf } from './regions/table';
+import type { Region } from './regions/types';
 import { LIMITS } from './clip';
 
 export const seeded = (seed: number) => () => {

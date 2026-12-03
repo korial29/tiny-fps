@@ -26,7 +26,7 @@ export const FALLEN = Array.from({ length: 6 }, (_, k) => {
 
 /**
  * Where it burns, both halves: the foot of each column of smoke (x, y, z), how high it rises, and
- * its radius at the foot and at the top (client/smoke.ts draws them). Their flames burn (FLAME).
+ * its radius at the foot and at the top (client/smoke/ draws them). Their flames burn (FLAME).
  * On the back of the fallen engine, which burns, and on the south-west corner of each engine in
  * the lagoon, clear of the jumps over its north half (routes.ts LAGOON). Then a challenge on the
  * ways across, with a way round (the user, 2026-11-29): on each frame fallen in a gap, on its

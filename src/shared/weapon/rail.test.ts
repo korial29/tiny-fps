@@ -5,21 +5,20 @@ import {
   AMMO_MAX,
   DOWN_TICKS,
   GUN_COOLDOWN,
-  HP_MAX,
   RAIL_MAX,
   RAIL_RANGE,
   RAIL_SPEND,
   RAIL_TICKS,
-  RUN_SPEED,
   SLOW_SPEED,
-  SHOCK_TICKS,
-  SNAP_EVERY,
   BURST,
   HEAT_MAX,
   RAIL_CAP,
   RING_COST,
   RING_R,
-} from '../constants';
+} from '../constants/guns';
+import { HP_MAX } from '../constants/health';
+import { RUN_SPEED, SNAP_EVERY } from '../constants/core';
+import { SHOCK_TICKS } from '../constants/blade';
 import { speedOf } from '../physics';
 import { KEY } from '../types';
 

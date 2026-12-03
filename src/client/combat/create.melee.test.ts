@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DASH_COOLDOWN, BLOW, STING, TAILS, PUNCHES, HEAVY_MAX } from '../../shared/constants';
+import { DASH_COOLDOWN } from '../../shared/constants/movement';
+import { BLOW, STING, TAILS, PUNCHES } from '../../shared/constants/health';
+import { HEAVY_MAX } from '../../shared/constants/blade';
 import { swingOf } from '../../shared/blade';
 import { CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { createCombat } from '../combat';
-import { SOUND } from '../sfx';
+import { SOUND } from '../sfx/sounds';
 import { VIEW, WORLD, cutting, player, setup } from './testing';
 
 describe('the others and the katana', () => {

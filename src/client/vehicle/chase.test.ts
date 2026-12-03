@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { box, land, rise } from '../../../test/slope';
 import { ground } from '../../shared/relief';
-import { AIM_MIN, ROVER, aimOf, bolts } from '../../shared/rover';
+import { AIM_MIN, aimOf, bolts } from '../../shared/rover/guns';
+import { ROVER } from '../../shared/rover/constants';
 import { NOBODY } from '../../shared/types';
 import type { Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
 import { CHASE, chasePitch, createChase } from './chase';
-import { craft } from '../craft';
+import { craft } from '../craft/assembly';
 import { STRIDE } from '../mesh';
-import { rover } from '../rover';
+import { rover } from '../rover/draw';
 import type { Chase, Shot } from './chase';
 import type { Vec3 } from '../mesh';
 

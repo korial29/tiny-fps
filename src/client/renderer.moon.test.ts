@@ -1,22 +1,22 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STILL } from '../shared/physics';
-import { ROVER } from '../shared/rover';
-import { ORBIT } from '../shared/constants';
+import { ROVER } from '../shared/rover/constants';
+import { ORBIT } from '../shared/constants/core';
 import { MOON } from '../shared/moon';
 import { ground } from '../shared/relief';
-import { SHIP } from '../shared/ship';
+import { SHIP } from '../shared/ship/constants';
 import { MODE, NOBODY, TEX } from '../shared/types';
 import type { PlayerState, Rover } from '../shared/types';
 import { build } from '../shared/world';
 import type { Brush, World, WorldDef } from '../shared/world';
-import { craft } from './craft';
+import { craft } from './craft/assembly';
 import { createEffects } from './effects';
 import { HEAVENS } from './moonscape';
 import { teamRgb } from './flag';
 import { BEAM_RANGE } from './lights';
 import { SHINE, STRIDE } from './mesh';
-import { headlights, rover } from './rover';
+import { headlights, rover } from './rover/draw';
 import {
   FOG_LAYER,
   FOG_RISE,
@@ -34,7 +34,7 @@ import {
   palette,
   scenery,
 } from './render';
-import type * as Traffic from './traffic';
+import type * as Traffic from './city/traffic';
 import { duo } from '../../test/teams';
 import { pose } from '../../test/flesh';
 import { record } from '../../test/draws';
@@ -42,7 +42,7 @@ import { RING } from './render/buffers';
 
 // The traffic is off unless a test turns it on: the draws below are counted to the vertex.
 const cars = vi.hoisted(() => ({ on: false }));
-vi.mock('./traffic', async importOriginal => {
+vi.mock('./city/traffic', async importOriginal => {
   const real = await importOriginal<typeof Traffic>();
   return {
     ...real,

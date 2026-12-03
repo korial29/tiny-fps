@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { EAST, WEST } from '../../../test/pilot';
 import { land, flying, off, ramp, rest, rover, run, speeds, upTo } from '../../../test/slope';
 import { L0, REST, WR, f32, flat, yard, world } from '../../../test/rover';
-import { SPRINT_SPEED } from '../constants';
-import { ROVER, park } from '../rover';
+import { SPRINT_SPEED } from '../constants/movement';
+import { ROVER } from './constants';
+import { park } from './park';
 import { KEY, NOBODY } from '../types';
 
 describe('park', () => {

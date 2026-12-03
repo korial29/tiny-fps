@@ -1,4 +1,4 @@
-import { ORBIT } from '../../../shared/constants';
+import { ORBIT } from '../../../shared/constants/core';
 import { TEX } from '../../../shared/types';
 import { BRUSH_GLSL, BRUSH_HL, BRUSH_MIRROR, WOOD_GLSL } from '../../gun/flak/glsl';
 import {
@@ -16,10 +16,10 @@ import {
   TWILL,
 } from '../../mesh';
 import { MAX_LIGHTS } from '../../lights';
-import { GRAIN, SAND, SKY, WATER, WET } from '../../shore';
+import { GRAIN, SAND, SKY, WATER, WET } from '../../landfall/shore';
 import { N as PRINT_TEXELS, SPAN } from '../../prints';
 import { FRAME } from '../../../shared/beach';
-import { PLUME, SMOKE } from '../../smoke';
+import { PLUME, SMOKE } from '../../landfall/smoke';
 import { FADE_DEPTH, FADE_FRAG_HEAD, FADE_PIXEL } from '../../instances/glsl';
 import {
   CANOPY,
@@ -30,7 +30,7 @@ import {
   PANEL,
   TARP,
   TARP_GLSL,
-} from '../../paint';
+} from '../../hulk/paint';
 import { PLATES, SIZE } from '../../textures';
 import {
   ABYSS_LAYER,

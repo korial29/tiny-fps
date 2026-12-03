@@ -1,7 +1,7 @@
 import type { PlayerState } from '../../shared/types';
-import { CHECK } from '../gait';
+import { CHECK } from '../gait/fidget';
 import { eyeHeight } from '../../shared/physics';
-import { aimed, pointed } from '../gun';
+import { aimed, pointed } from '../gun/held';
 import { basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Runner } from './types';

@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { EYE, HEAVY_MAX, HEAVY_TAP, STING, TAILS } from '../shared/constants';
+import { EYE } from '../shared/constants/core';
+import { HEAVY_MAX, HEAVY_TAP } from '../shared/constants/blade';
+import { STING, TAILS } from '../shared/constants/health';
 import { STILL } from '../shared/physics';
 import { swingOf } from '../shared/blade';
 import { MODE, SIDE } from '../shared/types';
 import type { PlayerState } from '../shared/types';
-import { createBody } from './body';
-import type { Body } from './body';
+import { createBody } from './body/create';
+import type { Body } from './body/types';
 import { STRIDE, basis } from './mesh';
 import type { Vec3 } from './mesh';
 import { JOINT as J } from './rig';
-import { HOOKED, lashOf } from './xeno';
+import { HOOKED, lashOf } from './xeno/tail';
 
 // The xenomorph's own first-person body (the user, 2026-11-16): on a wall it heads where it looks,
 // and its tail answers a click at once, coiled in an S on its side while it charges.

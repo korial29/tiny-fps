@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Sim } from '../../test/pilot';
-import { AIR_JUMPS, DASH_COOLDOWN, MAX_PITCH } from './constants';
+import { AIR_JUMPS, DASH_COOLDOWN } from './constants/movement';
+import { MAX_PITCH } from './constants/core';
 import { ROOFTOPS } from './map';
-import { decodeSnapshot, encodeSnapshot } from './protocol';
+import { decodeSnapshot } from './protocol/decode';
+import { encodeSnapshot } from './protocol/encode';
 import { EV, MODE } from './types';
 import type { PlayerState, SnapPlayer } from './types';
 import { build } from './world';

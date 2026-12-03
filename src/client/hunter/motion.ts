@@ -1,4 +1,4 @@
-import { RUN_SPEED } from '../../shared/constants';
+import { RUN_SPEED } from '../../shared/constants/core';
 import { TAU } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';

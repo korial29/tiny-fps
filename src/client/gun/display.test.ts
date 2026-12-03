@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CHARGE_MAX } from '../../shared/constants';
-import { held, readout, TRACKS } from '../gun';
+import { CHARGE_MAX } from '../../shared/constants/guns';
+import { held } from './held';
+import { readout, TRACKS } from './display';
 import { unit } from '../mesh';
 import { IDENT, verts } from './testing';
 

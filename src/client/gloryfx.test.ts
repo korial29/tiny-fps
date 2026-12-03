@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EXEC, GLORY_TICKS } from '../shared/constants';
+import { EXEC, GLORY_TICKS } from '../shared/constants/health';
 import { STILL } from '../shared/physics';
 import type { PlayerState } from '../shared/types';
 import {
@@ -13,7 +13,7 @@ import {
 } from './gloryfx';
 import type { Cue } from './gloryfx';
 import type { Vec3 } from './mesh';
-import { SOUND } from './sfx';
+import { SOUND } from './sfx/sounds';
 
 const [K, V] = [1, 2];
 const state = (id: number, over: Partial<PlayerState>): PlayerState => ({

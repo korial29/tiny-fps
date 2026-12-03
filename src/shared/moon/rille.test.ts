@@ -1,16 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { EAST, Sim, WEST } from '../../../test/pilot';
 import { level } from '../../client/render';
-import {
-  DASH_SPEED,
-  GRAVITY,
-  JUMP_SPEED,
-  PLAYER_R,
-  RUN_SPEED,
-  SPRINT_SPEED,
-  STEP_H,
-  TICK_HZ,
-} from '../constants';
+import { DASH_SPEED, SPRINT_SPEED } from '../constants/movement';
+import { GRAVITY, JUMP_SPEED, PLAYER_R, RUN_SPEED, STEP_H, TICK_HZ } from '../constants/core';
 import { LAYOUT, MOON, WEST_GAP, ZED } from '../moon';
 import { EV, KEY } from '../types';
 import { world, brushes, RILLE0, RILLE1, HALF, APEX, topAt } from '../../../test/moon';

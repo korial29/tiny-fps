@@ -3,6 +3,6 @@
 // an ArrayBuffer of exactly its bytes) and call disconnect() when it goes. start() runs the
 // room's clock, stop() ends it.
 export { Room } from '../shared/room';
-export { RULES } from '../shared/constants';
+export { RULES } from '../shared/constants/core';
 export { MAPS } from '../shared/maps';
 export type { Conn, Rules } from '../shared/types';

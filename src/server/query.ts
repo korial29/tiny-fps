@@ -1,4 +1,4 @@
-import { RULES } from '../shared/constants';
+import { RULES } from '../shared/constants/core';
 import { mapKey } from '../shared/maps';
 import { modeOf } from '../shared/survival';
 import type { Rules } from '../shared/types';

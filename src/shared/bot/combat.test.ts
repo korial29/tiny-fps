@@ -1,7 +1,7 @@
 // A bot's dodge in a fight: no jump aside where it would land over a drop.
 import { describe, expect, it } from 'vitest';
-import { Bot } from '../bot';
-import type { Seen } from '../bot';
+import { Bot } from './index';
+import type { Seen } from './index';
 import { spawn } from '../physics';
 import { FLAG, KEY, TEX } from '../types';
 import type { FlagState } from '../types';

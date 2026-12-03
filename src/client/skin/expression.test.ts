@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { rest, solve } from '../rig';
-import { body, eyesOf, hairOf, palette, shaved, skin } from '../skin';
+import { body, skin } from './pose';
+import { eyesOf, hairOf, palette, shaved } from './head';
 import {
   CH,
   CHANNELS,

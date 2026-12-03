@@ -1,6 +1,6 @@
 import { GILT, STRIDE, TWILL, mix, segment, solid, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { LINK, TUBE, loft, panel, rod } from '../../rover';
+import { LINK, TUBE, loft, panel, rod } from '../../rover/mesh';
 import { leather, silver } from '../constants';
 import { disc, lathe } from './lathe';
 import { harpoonFine } from './fine';

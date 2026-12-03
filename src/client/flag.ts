@@ -2,7 +2,7 @@
 // a cloth that waves), as triangles in the renderer's vertex format (mesh.ts). Pure functions of the
 // state and the clock, no state, no DOM, no GL. Everything is lit and casts a shadow, but the rings
 // and the pole tips (layer -2), which glow.
-import { FLAG_REACH } from '../shared/constants';
+import { FLAG_REACH } from '../shared/constants/core';
 import { teamColor } from './survival/look';
 import { FLAG } from '../shared/types';
 import type { FlagState, PlayerState } from '../shared/types';

@@ -1,5 +1,6 @@
-import { EXEC } from '../../../shared/constants';
-import { inv, reach } from '../../body';
+import { EXEC } from '../../../shared/constants/health';
+import { inv } from '../../body/constants';
+import { reach } from '../../body/reach';
 import { basis, mix } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, axis, mul, solve } from '../../rig';

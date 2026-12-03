@@ -1,13 +1,24 @@
+// The moon's rover, drawn (the simulation is shared/rover/): an open two-seat buggy of its own
+// design. White panels and gold foil on a tube frame, a low wedge of a nose under a shock hoop, a
+// roll hoop behind the seats with a dish on its corner and a whip at the tail, and four wire-mesh
+// wheels with zigzag treads far out at the corners, each on a wishbone and a long coil-over, under
+// a fender in the team's colour. A pure function of the rover's state and the world: no state, no
+// DOM. The rigid parts are built once per level of detail in the body's frame (x right, y up, -z
+// the nose, the origin at the body's centre) and placed each frame; the wishbones and the dampers
+// are stretched between their ends.
+
 // The rover placed in the world: its kit per level of detail, the wheels on their springs, the
 // wishbones and coil-overs stretched between their ends, the yoke turning, the damage shown.
 import { forward } from '../../shared/physics';
-import { ROVER, seat, wheels } from '../../shared/rover';
+import { ROVER } from '../../shared/rover/constants';
+import { seat } from '../../shared/rover/seats';
+import { wheels } from '../../shared/rover/geometry';
 import type { PlayerState, Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
 import { STRIDE, add, aim, basis, dress, place, segment, smooth, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { char, pose } from '../wreck';
+import { char, pose } from '../vehicle/wreck';
 import { AT, CARRIER, DAMPER, GEAR, LENS, STEEL, TOWER, YOKE } from './constants';
 import { body } from './body';
 import { LINK, TUBE } from './mesh';
@@ -29,7 +40,7 @@ interface Kit {
  * What a rover is drawn with, each at a level of detail (0 far, 1 mid, 2 near) in the body's frame:
  * its body (what keeps its colours, and what takes the team's, white), a wheel about the x axis and
  * a fender over it of `n` plates. The suspension, the yoke and the placing are the same for every
- * look: they follow the simulation (shared/rover.ts).
+ * look: they follow the simulation (shared/rover/).
  */
 export interface Look {
   body: (level: number) => [number[], number[]];
@@ -79,7 +90,7 @@ const kit = (lod: number, look: Look): Kit => {
 
 /**
  * How far each wheel's spring is squeezed, metres in 0..CMAX, in AT's order: the simulation's own
- * (wheels() in shared/rover.ts), from the state and the world alone. 0 is a wheel hanging in the air.
+ * (wheels() in shared/rover/), from the state and the world alone. 0 is a wheel hanging in the air.
  */
 export const springs = (r: Rover, w: World): number[] => wheels(r, w).map(k => k[3]);
 

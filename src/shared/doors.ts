@@ -2,7 +2,7 @@
 // someone comes near, and shut behind him. The host moves them (Room.tick) and sends how far each
 // is open; a body never meets one, a shot and the eye stop at one less than half open (ray() in
 // world.ts). No DOM, no Node API.
-import { TICK_HZ } from './constants';
+import { TICK_HZ } from './constants/core';
 import type { Door, World } from './world';
 
 type Vec3 = [number, number, number];

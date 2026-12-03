@@ -1,21 +1,20 @@
-import {
-  GUN_MAG,
-  HP_MAX,
-  RAIL_CAP,
-  RAIL_MAX,
-  FLAK_LOAD,
-  NADE_MAX,
-  RIFLE_CLIP,
-  TEAM_NAME,
-  VEHICLE,
-} from '../../shared/constants';
-import { SHIP } from '../../shared/ship';
+// The HUD, in the game's Shadow DOM: the title screen (a menu on the left, the Game panel with the characters,
+// the mode and the map, the Controls panel), the muted mark, the score
+// and the clock with the state of both flags, the markers toward the flags, the banner of the last
+// event and the end screen of a match.
+
+import { GUN_MAG, RAIL_CAP, RAIL_MAX, NADE_MAX, RIFLE_CLIP } from '../../shared/constants/guns';
+import { HP_MAX } from '../../shared/constants/health';
+import { FLAK_LOAD } from '../../shared/flak/constants';
+import { TEAM_NAME, VEHICLE } from '../../shared/constants/core';
+import { SHIP } from '../../shared/ship/constants';
 import { isNeutral, teamColor, waveOf } from '../survival/look';
 import { FLAG } from '../../shared/types';
 import { slotted, WEAPON } from '../input';
 import { ROLE } from '../../shared/kit';
 import { SHURIKEN_HAND, SMOKES } from '../../shared/ninja/constants';
-import { FH, FW, LOOK, PALETTE, sprite } from '../face';
+import { FH, FW, LOOK, PALETTE } from '../face/constants';
+import { sprite } from '../face/sprite';
 import { createSignal, scramble } from '../signal';
 import {
   BANNER_MS,
@@ -30,7 +29,7 @@ import {
   warning,
 } from './format';
 import { FLAK_GLYPH, MARKUP } from './markup';
-import { FRAG } from '../../shared/protocol';
+import { FRAG } from '../../shared/protocol/text';
 import { set } from './dom';
 import { createEnd } from './end';
 import { createMenu } from './menu';

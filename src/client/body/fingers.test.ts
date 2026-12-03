@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { FINGER_SIDES, STRAP, finger, hand, phalanges } from '../body';
-import type { Body } from '../body';
+import { FINGER_SIDES, STRAP, finger, phalanges } from './fingers';
+import { hand } from './glove';
+import type { Body } from './types';
 import { STRIDE, dot } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, rest, solve, turn } from '../rig';
-import { CUFF, CUFF_SIDES, body as skinOf } from '../skin';
+import { CUFF, CUFF_SIDES } from '../skin/lofts';
+import { body as skinOf } from '../skin/pose';
 import {
   FINGER,
   FLESH,

@@ -1,4 +1,4 @@
-import { encodeInput } from '../../../shared/protocol';
+import { encodeInput } from '../../../shared/protocol/input';
 import { MAX_STEPS, STEP } from '../constants';
 import type { Match } from '../state';
 

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { LAYERS, LOOPED, RATE, SOUND, render, seam } from '../sfx';
-import type { Voice } from '../sfx';
+import { LAYERS } from './layers';
+import { LOOPED, render } from './render';
+import { RATE } from './synth';
+import { SOUND } from './sounds';
+import { seam } from './voices';
+import type { Voice } from './synth';
 import { peak, rms } from '../../../test/sfx';
 
 /** Two made-up sounds to run the generator on: they stay as they were before the game had its own. */

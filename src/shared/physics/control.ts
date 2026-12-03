@@ -1,14 +1,6 @@
 // What every mode step shares: the per-step controls, steering, the speed cap, the jump and the water line.
-import {
-  ACCEL,
-  DECAY,
-  SWIM_DEPTH,
-  FRICTION,
-  GRIP,
-  PLAYER_R,
-  RUN_SPEED,
-  SPRINT_ACCEL,
-} from '../constants';
+import { ACCEL, DECAY, FRICTION, GRIP, SPRINT_ACCEL } from '../constants/movement';
+import { SWIM_DEPTH, PLAYER_R, RUN_SPEED } from '../constants/core';
 import { EV } from '../types';
 import type { PlayerState } from '../types';
 import type { Kit } from '../kit';

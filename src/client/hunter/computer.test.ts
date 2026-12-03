@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HUNTER_CELLS } from '../../shared/constants';
+import { HUNTER_CELLS } from '../../shared/constants/guns';
 import { SHOTS, wristComputer } from './computer';
 import { STRIDE, TWILL } from '../mesh';
 

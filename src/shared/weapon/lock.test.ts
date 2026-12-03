@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { EAST, SWORD, match, swing } from '../../../test/weapon';
-import { LOCK_BREAK, LOCK_HP, LOCK_TICKS, LOCK_WIN, CUTS, HP_MAX, SNAP_EVERY } from '../constants';
+import { LOCK_BREAK, LOCK_HP, LOCK_TICKS, LOCK_WIN, CUTS } from '../constants/blade';
+import { HP_MAX } from '../constants/health';
+import { SNAP_EVERY } from '../constants/core';
 import { CUT, KEY } from '../types';
 
 const { FORWARD, LEFT, RIGHT, BACK, FIRE, SPRINT } = KEY;

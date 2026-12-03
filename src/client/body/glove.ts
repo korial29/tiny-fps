@@ -2,8 +2,8 @@ import { TAU } from '../../shared/physics';
 import { STRIDE, add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
-import { CUFF, CUFF_NEAR, CUFF_SIDES } from '../skin';
-import { CLAW } from '../xeno';
+import { CUFF, CUFF_NEAR, CUFF_SIDES } from '../skin/lofts';
+import { CLAW } from '../xeno/body';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { X } from './constants';

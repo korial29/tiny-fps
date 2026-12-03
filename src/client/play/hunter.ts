@@ -3,13 +3,13 @@ import { eyeHeight } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { hidden } from '../../shared/world';
 import type { build } from '../../shared/world';
-import { SOUND } from '../sfx';
+import { SOUND } from '../sfx/sounds';
 import { WEAPON } from '../input';
 import type { Controls } from '../input';
 import type { Renderer } from '../render';
 import type { createAudio } from '../audio';
 import type { createCombat } from '../combat';
-import type { createHud } from '../hud';
+import type { createHud } from '../hud/create';
 
 /** What the Hunter's shoulder cannon needs: the match's parts it reads and drives. */
 export interface HunterDeps {

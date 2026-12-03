@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FORWARD, FIRE, hit, armed } from '../../../test/gun';
-import { EXEC, CUTS, LOCK_BREAK, LOCK_TICKS } from '../constants';
+import { EXEC } from '../constants/health';
+import { CUTS, LOCK_BREAK, LOCK_TICKS } from '../constants/blade';
 import { STRIKE, sabering } from '../gun';
 import { CUT, KEY } from '../types';
 import type { PlayerState } from '../types';

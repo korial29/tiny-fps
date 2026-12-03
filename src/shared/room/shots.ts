@@ -1,7 +1,5 @@
+import { ARC_KNOCK, CUTS, FLOOR_TICKS, PARRY_SIDE, PARRY_WIDE } from '../constants/blade';
 import {
-  ARC_KNOCK,
-  CUTS,
-  FLOOR_TICKS,
   HARPOON,
   HARPOON_HP,
   DISK,
@@ -14,20 +12,13 @@ import {
   GUN_RANGE,
   NADE,
   RIFLE_RANGE,
-  PARRY_SIDE,
-  PARRY_WIDE,
   RIFLE_HITS,
-  TICK_HZ,
-  VEHICLE,
   BOLT,
   BOLT_GRAZE,
   BOLT_HP,
-  FLAK_HP,
-  FLAK_PELLET,
-  FLAK_RANGE,
-  FLAK_SHARD,
-  PELLET_RANGE,
-} from '../constants';
+} from '../constants/guns';
+import { TICK_HZ, VEHICLE } from '../constants/core';
+import { FLAK_HP, FLAK_PELLET, FLAK_RANGE, FLAK_SHARD, PELLET_RANGE } from '../flak/constants';
 import { ricochet } from '../flak/bounce';
 import { flakOf } from '../flak/shells';
 import { CHEST, fends, limbOf, roll } from '../blade';
@@ -35,7 +26,7 @@ import { felled } from '../gun';
 import { eyeHeight, heightOf, stumble } from '../physics';
 import { PLASMA_LAG, fly, launch, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
-import { FRAG } from '../protocol';
+import { FRAG } from '../protocol/text';
 import { SPIKE, VENOM_TICKS, hpOf, ninjaKind } from '../ninja/constants';
 import { burstOf, shred } from '../survival/limbs';
 import { FALL, LIMB } from '../types';

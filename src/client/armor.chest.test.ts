@@ -1,23 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ARMHOLE,
-  BACK,
-  BELT,
-  BRACER,
-  DOME,
-  FLANK,
-  NOTCH,
-  REGIONS,
-  BROWN,
-  GOLD,
-  SHIELD,
-  SIGN,
-  VEST,
-  armor,
-} from './armor';
+import { ARMHOLE, BACK, BRACER, FLANK, SHIELD, VEST } from './armor/regions/chest';
+import { BELT } from './armor/regions/legs';
+import { DOME } from './armor/shell';
+import { NOTCH } from './armor/fit';
+import { REGIONS } from './armor/regions/table';
+import { BROWN } from './armor/regions/colours';
+import { GOLD, SIGN } from './armor/details';
+import { armor } from './armor/wear';
 import { GLOSS, STRIDE } from './mesh';
 import { rest, solve } from './rig';
-import { body, palette, skin } from './skin';
+import { body, skin } from './skin/pose';
+import { palette } from './skin/head';
 
 /** The skin at rest drawn, then the armour cut out of it: [the skin's floats, the armour's]. */
 const draw = (lod: number, build = 0) => {

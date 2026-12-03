@@ -453,14 +453,17 @@ sand at the end of a narrow ramp, and the first break was 3.56 m long, longer th
   shade its own out to 30 m), ferns on every point of its near rows, red flowers
   (`foliage/flower.ts`) among them and along the sand's edge, two ferns a metre there. No
   broadleaf, no round bush.
-- **No texture on the leaves** (the user, after a frame-rate drop): they are plain paint; their
+- **No texture read on the leaves** (the user, after a frame-rate drop): they are plain paint; their
   layers (`LEAF`, `BARK`) tell the shader to take one tap of the sun's shadow map on them, not
   four, and not to compute the sky they mirror. A palm's **bark** (`palms/glsl.ts` `BARK_PIXEL`)
   is ringed every 22 cm by the scars of its fallen fronds, with fibres over them: a 2D noise
   stretched up the trunk in the palm's own frame and fine streaks bent by it. Each fades out as it
   gets finer than a pixel (`pw`), not at a set distance (the user, 2026-11-30: the bark seen from
   further): the rings show at 30 m and more, the noise to some 20 m, the streaks close up. A **fern's leaflet** is still one triangle; within
-  12 m the shader keeps only a blade in it, rounded and pointed (`FERN_BLADE`).
+  12 m the shader keeps only a blade in it, rounded and pointed (`FERN_BLADE`), and paints a midrib
+  and slanting veins on it (`FERN_VEINS`, the user, 2026-12-03), worked out from the triangle's
+  corners: no noise, no texture, no vertex more. They fade out from 8 to 12 m. The banana plants'
+  leaves, built by the same code, have them too.
 
 - **Its own shade, painted** (the user, 2026-11-30): past some 30 m the sun's shadow map has let
   go of the palms, and the sun stands over the sea, so their shadows fall behind them into the

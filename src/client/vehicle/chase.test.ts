@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { box, land, rise } from '../../test/slope';
-import { ground } from '../shared/relief';
-import { AIM_MIN, ROVER, aimOf, bolts } from '../shared/rover';
-import { NOBODY } from '../shared/types';
-import type { Rover } from '../shared/types';
-import type { World } from '../shared/world';
+import { box, land, rise } from '../../../test/slope';
+import { ground } from '../../shared/relief';
+import { AIM_MIN, ROVER, aimOf, bolts } from '../../shared/rover';
+import { NOBODY } from '../../shared/types';
+import type { Rover } from '../../shared/types';
+import type { World } from '../../shared/world';
 import { CHASE, chasePitch, createChase } from './chase';
-import { craft } from './craft';
-import { STRIDE } from './mesh';
-import { rover } from './rover';
+import { craft } from '../craft';
+import { STRIDE } from '../mesh';
+import { rover } from '../rover';
 import type { Chase, Shot } from './chase';
-import type { Vec3 } from './mesh';
+import type { Vec3 } from '../mesh';
 
 const DT = 1 / 60;
 const EYE: Vec3 = [-0.45, 2.4, 0.1];

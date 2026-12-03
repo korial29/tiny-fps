@@ -1,18 +1,18 @@
 // A vehicle's damage as it is drawn and heard (wreck.ts): the arcs by health, the wreck, the
 // explosion, the vehicle parked afresh.
 import { describe, expect, it, vi } from 'vitest';
-import { duo } from '../../test/teams';
-import { TICK_HZ, VEHICLE } from '../shared/constants';
-import { ROVER } from '../shared/rover';
-import { SHIP } from '../shared/ship';
-import { NOBODY, TEX } from '../shared/types';
-import type { Rover } from '../shared/types';
-import { build } from '../shared/world';
-import { craft } from './craft';
-import { STRIDE } from './mesh';
-import type { Vec3 } from './mesh';
-import { rover } from './rover';
-import { SOUND } from './sfx';
+import { duo } from '../../../test/teams';
+import { TICK_HZ, VEHICLE } from '../../shared/constants';
+import { ROVER } from '../../shared/rover';
+import { SHIP } from '../../shared/ship';
+import { NOBODY, TEX } from '../../shared/types';
+import type { Rover } from '../../shared/types';
+import { build } from '../../shared/world';
+import { craft } from '../craft';
+import { STRIDE } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { rover } from '../rover';
+import { SOUND } from '../sfx';
 import { ANCHORS, SHIMMER, arcs, char, createWrecks, order, pose, sparking, spots } from './wreck';
 
 const flat = build({

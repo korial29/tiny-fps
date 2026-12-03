@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { seat } from '../shared/rover';
-import { COCKPIT, PODS, SHIP, SHIP_GUNS, point } from '../shared/ship';
-import { NOBODY } from '../shared/types';
-import type { PlayerState, Rover } from '../shared/types';
-import { BUDGET, ENGINE, FEET, HULL, LIGHTS, NOZZLES, WING, burn, craft, legs } from './craft';
-import { SHINE, STRIDE } from './mesh';
-import type { Vec3 } from './mesh';
+import { seat } from '../../shared/rover';
+import { COCKPIT, PODS, SHIP, SHIP_GUNS, point } from '../../shared/ship';
+import { NOBODY } from '../../shared/types';
+import type { PlayerState, Rover } from '../../shared/types';
+import { BUDGET, ENGINE, FEET, HULL, LIGHTS, NOZZLES, WING, burn, craft, legs } from '../craft';
+import { SHINE, STRIDE } from '../mesh';
+import type { Vec3 } from '../mesh';
 
 const TEAM = [0.9, 0.2, 0.1];
 const OTHER = [0.1, 0.3, 0.9];

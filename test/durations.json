@@ -38,7 +38,7 @@
   "src/client/combat/create.shots.test.ts": 0,
   "src/client/combat/create.vitals.test.ts": 0,
   "src/client/combat/events.test.ts": 0,
-  "src/client/craft.test.ts": 0.6,
+  "src/client/craft/craft.test.ts": 0.6,
   "src/client/decor.test.ts": 5.6,
   "src/client/demo-settings.test.ts": 0,
   "src/client/doors.test.ts": 0.7,

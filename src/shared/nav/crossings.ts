@@ -17,7 +17,7 @@ export const ACROSS: [x0: number, x1: number, route: number][] = [
 ];
 
 /**
- * The jumps over MOON's rille from red's side, as moon.test.ts flies them: the west long jump (a
+ * The jumps over MOON's rille from red's side, as moon/crossings.test.ts flies them: the west long jump (a
  * sprint jumped at the lip, a dash late in the air), and the east stones at 1.2, 2.4 and 1.2 m,
  * each a jump that comes down on the stone. Blue's are their mirror. With the bridge, they are the
  * moon's three routes, an index of ROUTES each, so that bots spread over them.

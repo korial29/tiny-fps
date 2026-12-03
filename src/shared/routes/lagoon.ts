@@ -4,7 +4,7 @@ import type { Leg, P } from './legs';
 
 /**
  * Landfall's way round the wreck's tail, through the lagoon where the bed is out of depth (flown
- * by beach.test.ts): from `start` in red's shallows, walked west so the first jump is come at
+ * by beach/ways.test.ts): from `start` in red's shallows, walked west so the first jump is come at
  * along its line, onto the float aground there, to the second float, up onto the engine and down
  * to the raft on the centre line (`out`); and from the raft back by the same boxes to red's
  * shallows (`in`). Blue's are their mirror across z = 125, so a way round is `out` then the

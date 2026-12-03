@@ -164,7 +164,7 @@ export const CRACKS = [
 /**
  * The jumps between the islands, red's: a point in a crack and the way across it (x, z from the
  * centre line, a unit vector). A body takes off a metre short of the edge and lands 1.5 m past
- * the far one (hops()): the bots' links, flown both ways in moon.test.ts.
+ * the far one (hops()): the bots' links, flown both ways in moon/crossings.test.ts.
  */
 export const CROSSINGS = [
   // Over the front: the north-west, the mound's, the middle, the hollow's and the east island.

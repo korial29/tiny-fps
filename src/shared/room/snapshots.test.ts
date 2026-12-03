@@ -1,0 +1,314 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { INPUT_BURST, MAX_REWIND, SNAP_EVERY, TICK_HZ } from '../constants';
+import { decodeSnapshot } from '../protocol';
+import { Room } from '../room';
+import { KEY, TEX } from '../types';
+import type { Every, PlayerState } from '../types';
+import type { WorldDef } from '../world';
+import { ARENA, input, join, names, peer, ramp, snap, ticks } from '../../../test/room';
+import { duo } from '../../../test/teams';
+
+describe('Room: inputs and snapshots', () => {
+  it('moves a player with each input at once, and acks its seq', () => {
+    const room = new Room({}, ARENA);
+    const a = join(room);
+    const [x0, z0] = [ARENA.teams[0].spawns[0][0], ARENA.teams[0].spawns[0][2]];
+    ticks(room, SNAP_EVERY);
+    // Nothing applied yet: seq 65535 is acked, the one before the client's first (0).
+    expect(snap(a).players[0]).toMatchObject({ x: x0, z: z0, ack: 65535 });
+
+    // Yaw 0 faces -z: 6 inputs forward, from a stand.
+    for (let k = 0; k < 6; k++) {
+      room.receive(a, input(k, KEY.FORWARD));
+    }
+    ticks(room, SNAP_EVERY);
+    const p = snap(a).players[0];
+    expect(p.ack).toBe(5);
+    expect(p.z).toBeCloseTo(z0 - ramp(6), 2);
+    expect(p.x).toBeCloseTo(x0, 2);
+    expect(p.ground).toBe(true);
+    expect(p.y).toBeCloseTo(1, 2);
+  });
+
+  it('applies jumps and gravity through the shared physics', () => {
+    const room = new Room({}, ARENA);
+    const a = join(room);
+    room.receive(a, input(0, KEY.JUMP));
+    ticks(room, SNAP_EVERY);
+    expect(snap(a).players[0]).toMatchObject({ ground: false, ack: 0 });
+    expect(snap(a).players[0].y).toBeGreaterThan(1.1);
+    expect(snap(a).players[0].vy).toBeGreaterThan(6);
+  });
+
+  it('puts a player that walks off the world back at its spawn, standing', () => {
+    // A 10 m island with the kill floor 20 m below.
+    const island: WorldDef = {
+      ...ARENA,
+      brushes: [{ min: [-5, -5, -5], max: [5, 0, 5], top: TEX.TILE, side: TEX.BRICK }],
+      teams: duo([[0, 0, 0, 0]]),
+    };
+    const room = new Room({}, island);
+    const a = join(room);
+    for (let k = 0; k < 300; k++) {
+      room.receive(a, input(k, KEY.FORWARD, (3 * Math.PI) / 2));
+      room.tick();
+    }
+    const ys = a.bins.map(b => decodeSnapshot(b)!.players[0]);
+    // Down to the kill floor, then up again in one snapshot: standing at the spawn, 0.1 m on.
+    const k = ys.findIndex((p, i) => i > 0 && p.y > ys[i - 1].y + 10);
+    expect(Math.min(...ys.map(p => p.y))).toBeLessThan(-15);
+    expect(k).toBeGreaterThan(0);
+    expect(ys[k]).toMatchObject({ y: 0, vy: 0, ground: true });
+    expect(Math.hypot(ys[k].x, ys[k].z)).toBeLessThan(0.3);
+  });
+
+  it('drops the inputs beyond the INPUT_BURST bank, unacked, and earns one per tick', () => {
+    const room = new Room({}, ARENA);
+    const a = join(room);
+    for (let k = 0; k < INPUT_BURST + 5; k++) {
+      room.receive(a, input(k, KEY.FORWARD));
+    }
+    ticks(room, SNAP_EVERY);
+    // INPUT_BURST steps forward, the last acked seq is the INPUT_BURST-th.
+    expect(snap(a).players[0].ack).toBe(INPUT_BURST - 1);
+    expect(snap(a).players[0].z).toBeCloseTo(ARENA.teams[0].spawns[0][2] - ramp(INPUT_BURST), 2);
+
+    // The two ticks above earned two inputs.
+    for (let k = 0; k < 5; k++) {
+      room.receive(a, input(100 + k, KEY.FORWARD));
+    }
+    ticks(room, SNAP_EVERY);
+    expect(snap(a).players[0].ack).toBe(101);
+
+    // The bank is capped: a long pause does not save up more than INPUT_BURST.
+    ticks(room, 100);
+    for (let k = 0; k < 30; k++) {
+      room.receive(a, input(200 + k));
+    }
+    ticks(room, SNAP_EVERY);
+    expect(snap(a).players[0].ack).toBe(200 + INPUT_BURST - 1);
+  });
+
+  it('keeps one bank per player and ignores frames from a peer that has not joined', () => {
+    const room = new Room({}, ARENA);
+    const a = join(room);
+    const b = join(room);
+    const lurker = peer();
+    room.connect(lurker);
+    room.receive(lurker, input(0, KEY.FORWARD));
+    room.receive(peer(), input(0, KEY.FORWARD));
+    for (let k = 0; k < INPUT_BURST; k++) {
+      room.receive(a, input(k, KEY.FORWARD));
+    }
+    room.receive(b, input(0, KEY.FORWARD));
+    ticks(room, SNAP_EVERY);
+    const ps = snap(a).players;
+    expect(ps.map(p => p.ack)).toEqual([INPUT_BURST - 1, 0]);
+    expect(lurker.bins).toEqual([]);
+  });
+
+  it('ignores malformed binary frames', () => {
+    const room = new Room({}, ARENA);
+    const a = join(room);
+    room.receive(a, new ArrayBuffer(3));
+    room.receive(a, new ArrayBuffer(8));
+    ticks(room, SNAP_EVERY);
+    expect(snap(a).players[0]).toMatchObject({ ack: 65535, z: ARENA.teams[0].spawns[0][2] });
+  });
+
+  it('sends one snapshot every SNAP_EVERY ticks to every joined peer, and none to the others', () => {
+    const room = new Room({}, ARENA);
+    const a = join(room);
+    const b = join(room);
+    const lurker = peer();
+    room.connect(lurker);
+    ticks(room, SNAP_EVERY * 3 - 1);
+    expect(a.bins).toHaveLength(2);
+    room.tick();
+    expect(a.bins).toHaveLength(3);
+    expect(b.bins).toHaveLength(3);
+    expect(lurker.bins).toHaveLength(0);
+    expect(snap(a).tick).toBe(SNAP_EVERY * 3);
+    expect(snap(a).players.map(p => p.id)).toEqual([0, 1]);
+    // One buffer for all.
+    expect(a.bins.at(-1)).toBe(b.bins.at(-1));
+  });
+
+  it('does not run without players, and drops a leaver from the next snapshot', () => {
+    const room = new Room({}, ARENA);
+    ticks(room, 10);
+    const a = join(room);
+    const b = join(room);
+    ticks(room, SNAP_EVERY);
+    expect(snap(a).players).toHaveLength(2);
+    room.disconnect(b);
+    ticks(room, SNAP_EVERY);
+    expect(snap(a).players.map(p => p.id)).toEqual([0]);
+    expect(b.bins).toHaveLength(1);
+    // Unknown and repeated disconnects are harmless.
+    room.disconnect(b);
+    room.disconnect(peer());
+    expect(names(a)).toEqual(['a']);
+  });
+});
+
+describe('Room: timer', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const timed = () => {
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    let cb = (): void => {};
+    const stop = vi.fn();
+    const every = vi.fn<Every>((f, ms) => {
+      cb = f;
+      expect(ms).toBeCloseTo(1000 / TICK_HZ);
+      return stop;
+    });
+    return { every, stop, advance: (ms: number) => ((now += ms), cb()) };
+  };
+
+  it('ticks at TICK_HZ whatever the timer jitter, and starts once', () => {
+    const t = timed();
+    const room = new Room({}, ARENA);
+    const a = join(room);
+    room.start(t.every);
+    room.start(t.every);
+    expect(t.every).toHaveBeenCalledTimes(1);
+    // One second (and a ms) in uneven callbacks: 60 ticks, 30 snapshots.
+    for (const ms of [5, 30, 12, 50, 1, 100, 300, 300, 203]) {
+      t.advance(ms);
+    }
+    expect(a.bins).toHaveLength(TICK_HZ / SNAP_EVERY);
+    expect(snap(a).tick).toBe(TICK_HZ);
+  });
+
+  it('replays at most a bounded catch-up after a stall, and stops', () => {
+    const t = timed();
+    const room = new Room({}, ARENA);
+    const a = join(room);
+    room.start(t.every);
+    t.advance(10_000);
+    expect(snap(a).tick).toBe(20);
+    room.stop();
+    room.stop();
+    expect(t.stop).toHaveBeenCalledTimes(1);
+    // It can start again.
+    room.start(t.every);
+    expect(t.every).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('Room: rewind', () => {
+  /** Two players, A (id 0, at rest) and B (id 1), and B's state in every snapshot A got. */
+  const duel = (pre = 0) => {
+    const room = new Room({}, ARENA);
+    const a = join(room, 'A');
+    const b = join(room, 'B');
+    ticks(room, pre);
+    let tick = pre;
+    let seq = 0;
+    /** B's state in every snapshot, by absolute tick. */
+    const bAt = new Map<number, PlayerState>();
+    let seen = 0;
+    return {
+      room,
+      b,
+      bAt,
+      get tick() {
+        return tick;
+      },
+      /** B runs sideways (+x) one step per tick for n ticks. */
+      run: (n: number) => {
+        for (let k = 0; k < n; k++) {
+          room.receive(b, input(seq++ & 0xffff, KEY.RIGHT));
+          room.tick();
+          tick++;
+          for (; seen < a.bins.length; seen++) {
+            bAt.set(
+              tick,
+              decodeSnapshot(a.bins[seen])!.players.find(p => p.id === 1)!,
+            );
+          }
+        }
+      },
+    };
+  };
+
+  /**
+   * B as A's client would draw it at the absolute tick: its recorded states, kept and clamped
+   * like the room does, interpolated linearly between the two snapshots around it.
+   */
+  const drawn = (d: ReturnType<typeof duel>, at: number): PlayerState => {
+    const kept = [...d.bAt.keys()]
+      .filter(t => t >= d.tick - MAX_REWIND && t <= d.tick)
+      .sort((x, y) => x - y);
+    const t = Math.min(Math.max(at, kept[0]), kept.at(-1)!);
+    const lo = kept.filter(k => k <= t).at(-1)!;
+    const hi = kept.find(k => k >= t)!;
+    const [p, q] = [d.bAt.get(lo)!, d.bAt.get(hi)!];
+    const u = hi > lo ? (t - lo) / (hi - lo) : 0;
+    return { ...q, x: p.x + (q.x - p.x) * u, y: p.y + (q.y - p.y) * u, z: p.z + (q.z - p.z) * u };
+  };
+
+  /** What the room rewinds A's view to, checked against B as drawn at the tick `at`. */
+  const rewound = (d: ReturnType<typeof duel>, at: number, view: number) => {
+    const [got, ...more] = d.room.rewind(0, view);
+    const want = drawn(d, at);
+    expect(more).toEqual([]);
+    expect(got.id).toBe(1);
+    expect([got.x, got.y, got.z]).toEqual([want.x, want.y, want.z].map(v => expect.closeTo(v, 3)));
+    return got;
+  };
+
+  it('puts the others where they were drawn at the view tick, not where they are now', () => {
+    const d = duel();
+    d.run(60);
+    const got = rewound(d, d.tick - 20, d.tick - 20);
+    // B has run 2 m since.
+    expect(d.bAt.get(d.tick)!.x - got.x).toBeCloseTo(2, 3);
+  });
+
+  it('interpolates between the two snapshots around a fractional view', () => {
+    const d = duel();
+    d.run(60);
+    const view = d.tick - 20 + 0.5;
+    const got = rewound(d, view, view);
+    // Not on a snapshot: B is halfway, 0.05 m past the earlier one.
+    const lo = d.bAt.get(Math.floor(view / 2) * 2)!;
+    expect(got.x - lo.x).toBeGreaterThan(0.04);
+    expect(got.x - lo.x).toBeLessThan(0.11);
+  });
+
+  it('clamps a view older than MAX_REWIND to the oldest kept tick, and a future one to the newest', () => {
+    // Ticks 82, 84, ... 112 are kept at 112: the oldest is 82.
+    const old = duel();
+    old.run(112);
+    rewound(old, 0, old.tick - 100);
+    const ahead = duel();
+    ahead.run(80);
+    rewound(ahead, ahead.tick + 6, ahead.tick + 6);
+  });
+
+  it('reads the view against the current tick on the u16 circle, across the wrap', () => {
+    const d = duel(65520);
+    d.run(50);
+    // The host is at 65570: tick 34 on the wire. A view of 15 is 19 ticks back, at 65551.
+    expect(d.tick).toBe(65570);
+    rewound(d, 65570 - 19, 15);
+    // A view still short of the wrap, with the host past it.
+    const e = duel(65520);
+    e.run(50);
+    rewound(e, 65550, 65550);
+  }, 60_000);
+
+  it('leaves out the asker, and stands a player the history does not hold where it is', () => {
+    const d = duel();
+    expect(d.room.rewind(0, 0).map(p => p.id)).toEqual([1]);
+    d.run(10);
+    // C joins after the last snapshot: there is nothing to rewind it to.
+    const c = join(d.room, 'C');
+    const cState = d.room['peers'].get(c)!.state;
+    expect(d.room.rewind(0, d.tick - 10).find(p => p.id === 2)).toEqual(cState);
+  });
+});

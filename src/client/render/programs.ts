@@ -10,6 +10,8 @@ export interface Programs {
   land: Variant;
   /** The land's program with the palms' and the undergrowth's dither (FRAG's FADE): only their draws pay for its discard. */
   faded: Variant | undefined;
+  /** The palms' own program (Decor.leaves, palms/leaves.ts), where the map brings one: their paint lit by the sun and the sky, and no more of the land's work. */
+  leaves: Variant | undefined;
   bodies: Variant;
   globed: Variant | undefined;
   /** The shadow maps' program: depth only. */
@@ -53,7 +55,13 @@ export const createPrograms = (gl: WebGL2RenderingContext, world: World, d: Deco
     // Instances only where the map has them (INSTANCES), its own code for them spliced in.
     const has = (src: string) => (d.instances ? src.replace('\n', '\n#define INSTANCES\n') : src);
     const vert = has(VERT.replace('//INSTANCE', d.instanced ?? ''));
-    const frag = fragOf(world.def, kind, d.rock, sight, d.glaze, d.forest, d.fade);
+    const frag =
+      kind == 'LEAVES'
+        ? // The palms' own (Decor.leaves): the map's bark code at //FOREST, the vision's under VISION.
+          d
+            .leaves!.replace('//FOREST', d.forest ?? '')
+            .replace('\n', sight ? '\n#define VISION\n' : '\n')
+        : fragOf(world.def, kind, d.rock, sight, d.glaze, d.forest, d.fade);
     const [p, l] = link(vert, has(frag), names);
     return { p, u: l, sent: new Map(), kind };
   };
@@ -101,6 +109,7 @@ export const createPrograms = (gl: WebGL2RenderingContext, world: World, d: Deco
         variant('DEPTH', DEPTH_UNIFORMS),
       ];
       P.faded = d.instances ? variant('LAND\n#define FADE') : undefined;
+      P.leaves = d.instances && d.leaves ? variant('LEAVES') : undefined;
       live = undefined;
     },
     fresh: () => {

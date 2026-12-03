@@ -98,7 +98,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
 - `src/shared/ship.ts`: The moon's combat ship: `pilot()` (arcade flight, the
   ceiling and the crater's edge), `shipHull()`, `wings()` and `shipBodies()`
   (the wings collide, `WING`), `struck()` (hull and wings), the crash's jolt; a
-  `Rover` with `ship` set, drawn by `src/client/craft.ts` (`MOON.md`)
+  `Rover` with `ship` set, drawn by `src/client/craft/` (`MOON.md`)
 - `src/shared/station.ts`: The moon's orbital station (`MOON.md`): `station()`
   (the hangar, the command room and its console, the satellite's cylinder as
   ghost brushes, `HULL`), `StationDef`, the mission's rules (`Station`: READY,
@@ -168,6 +168,10 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     colours, `maths.ts` the vector helpers and the shell, visor and guard,
     `scratches.ts`, `kit.ts` the cached pieces, `assembly.ts` `helmet()`;
     `helmet.ts` re-exports them),
+  - the moon's spaceship as drawn (`craft/`: `constants.ts` the colours, hull,
+    engines, feet, lights and vertex budget, `parts.ts` the ring, skin, slab,
+    wing and patch helpers, `build.ts` `build()`, `assembly.ts` `burn()`,
+    `legs()` and `craft()`; `craft.ts` re-exports them),
   - input,
   - the other players' runner (`soldier.ts`: one gait per player, skinned each
     frame, plus the dash streaks; near and close his hands are the own body's

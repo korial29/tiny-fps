@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   require-release-label:
@@ -21,7 +22,13 @@ jobs:
         with:
           script: |
             const allowed = ['release:major', 'release:minor', 'release:patch', 'release:skip'];
-            const labels = context.payload.pull_request.labels.map(l => l.name);
+            // The labels as they are now, not the event's: Dependabot adds its own just after
+            // opening the PR, so the "opened" event carries none.
+            const { data } = await github.rest.issues.listLabelsOnIssue({
+              ...context.repo,
+              issue_number: context.payload.pull_request.number,
+            });
+            const labels = data.map(l => l.name);
             const found = labels.filter(l => allowed.includes(l));
 
             if (found.length === 0) {

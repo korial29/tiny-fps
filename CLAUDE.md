@@ -11,8 +11,7 @@ the file exclusions and quiet test output; these rules cover the rest.
 - Never read a whole file over 500 lines. No source file passes 2 000 lines
   now; the long ones are mostly tests (`src/shared/weapon.test.ts`,
   `src/shared/moon.test.ts`, `src/client/gait.test.ts`…) and a few models
-  (`src/client/hunter/model.ts`, `src/client/skin/shape.ts`,
-  `src/client/moonscape.ts`). Old names such as `body.ts`, `skin.ts` and
+  (`src/client/skin/shape.ts`, `src/client/moonscape.ts`). Old names such as `body.ts`, `skin.ts` and
   `render.ts` are thin entries over folders. When unsure, check with `wc -l`.
   Find the symbol with Grep (`-n`), then Read only that range with
   `offset` and `limit`.

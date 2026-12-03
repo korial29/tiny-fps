@@ -35,6 +35,7 @@ import type { Out } from '../verts';
 import { CHITIN_X } from '../xeno/common';
 import { HEAD, SHELL } from '../xeno/head';
 import { PIPE } from '../xeno/back';
+import { trailing } from '../xeno/feast/maul';
 import { lashOf, tail } from '../xeno/tail';
 import { bent } from '../xeno/bend';
 import { RAW } from './common';
@@ -394,7 +395,8 @@ export const soldier = (
     if (xeno) {
       // Bent by the shader into the store's list (bend.ts), else swept on the CPU.
       const run = Math.min(Math.hypot(p.vx, p.vz) / 18, 1);
-      const lash = lashOf(p, r.t);
+      const hang = lashOf(p, r.t);
+      const lash = r.maul === undefined || p.swing ? hang : trailing(hang, r.maul, r.fate ?? 0);
       if (gpu) {
         bent(gpu, s, r.t, run, lash, color, lod, r.fours?.weight, p);
       } else {

@@ -13,7 +13,7 @@ import type { Vec3 } from '../../mesh';
 import { JOINT as J, axis, mul, slerp, solve } from '../../rig';
 import type { Pose } from '../../rig';
 import { FEAST } from './constants';
-import { clamp, ease, facing, limb, off, wrap, X } from './helpers';
+import { clamp, ease, facing, off, seized, wrap, X } from './helpers';
 
 /** How far onto its prey the xenomorph is with `lock` ticks of its glory kill left: 0 on its feet, 1 on him. */
 export const mounted = (lock: number): number =>
@@ -44,24 +44,29 @@ export const seize = (pose: Pose, prey: Vec3, m: number, sway = 0, hop = 0, size
   rot[J.PELVIS] = mul(axis([0, 0, 1], -FEAST.SWAY[1] * sway), rot[J.PELVIS]);
   // On a bigger prey (Kit size: the Hunter), its holds on him to his scale.
   const [feet, claws] = [FEAST.FEET, FEAST.CLAWS].map(v => v.map(c => c * size));
+  // Off him, its feet push off and its claws let go over the first half of the hop.
+  const g = hop ? m * (1 - ease(clamp((0.9 - m) / 0.4))) : m;
+  const s = solve(q);
   for (const [side, thigh, arm] of [
     [-1, J.THIGH_L, J.ARM_L],
     [1, J.THIGH_R, J.ARM_R],
   ]) {
-    limb(
+    seized(
       q,
       thigh,
       off(prey, r, f, side * feet[0], -feet[1], feet[2]),
       off([0, 0, 0], r, f, 0.6 * side, 1, 0.4),
-      m,
+      g,
+      s,
     );
     // The elbows out and back.
-    limb(
+    seized(
       q,
       arm,
       off(prey, r, f, side * claws[0], -claws[1], claws[2]),
       off([0, 0, 0], r, f, side, -0.5, -0.4),
-      m,
+      g,
+      s,
     );
   }
   return q;
@@ -72,7 +77,7 @@ export const seize = (pose: Pose, prey: Vec3, m: number, sway = 0, hop = 0, size
  * bent back with his hips sunk, his feet where they were, his arms raised against it (his hands on
  * its belly `bust` as drawn, when it is known), jerked
  * back as it seizes him, then fighting it, his head thrown about in panic, at `t` seconds (the
- * user, 2026-11-16).
+ * user, 2026-11-16), as `strong` (0 to 1) as he still is.
  */
 export const clutched = (
   pose: Pose,
@@ -81,6 +86,7 @@ export const clutched = (
   t = 0,
   bust?: Vec3,
   sway = 0,
+  strong = 1,
 ): Pose => {
   if (m <= 0) {
     return pose;
@@ -88,7 +94,7 @@ export const clutched = (
   const [yaw, f, r] = facing(pose.at, eater);
   const rot = pose.rot.slice();
   FEAST.BEND.forEach((a, i) => (rot[J.SPINE + i] = mul(rot[J.SPINE + i], axis(X, a * m))));
-  const [tw, rk, shove] = FEAST.STRUGGLE.map(a => a * m);
+  const [tw, rk, shove] = FEAST.STRUGGLE.map(a => a * m * strong);
   rot[J.SPINE] = mul(
     rot[J.SPINE],
     mul(
@@ -101,7 +107,7 @@ export const clutched = (
     axis([0, 1, 0], tw * (0.6 * Math.sin(5.7 * t) + 0.4 * Math.sin(9.1 * t + 2))),
   );
   // Each way at its own pace, so it never repeats the same jerk.
-  const [yw, pt, rl] = FEAST.PANIC.map(a => a * m);
+  const [yw, pt, rl] = FEAST.PANIC.map(a => a * m * strong);
   rot[J.HEAD] = mul(
     rot[J.HEAD],
     mul(
@@ -114,16 +120,17 @@ export const clutched = (
   const q: Pose = { ...pose, yaw: pose.yaw + wrap(yaw - pose.yaw) * m, rot };
   const feet = solve(q);
   q.hips = [q.hips[0] - 0.6 * FEAST.SWAY[0] * sway, q.hips[1] - FEAST.SINK * m, q.hips[2]];
+  const s = solve(q);
   for (const [side, thigh, arm] of [
     [-1, J.THIGH_L, J.ARM_L],
     [1, J.THIGH_R, J.ARM_R],
   ]) {
     // Each foot back where it stood, the knee bent ahead.
-    reach(q, solve(q), thigh, feet.pos[thigh + 2], f);
+    reach(q, s, thigh, feet.pos[thigh + 2], f);
     // Raised against it in panic, each hand shoving and clawing at its own time, the elbows down
     // and a little out, as a push bends them (the user, 2026-11-17): on its belly as drawn
     // (`bust`), shoving by pulling back off it, never into it.
-    const [lift, wide] = FEAST.CLAW.map(a => a * m);
+    const [lift, wide] = FEAST.CLAW.map(a => a * m * strong);
     const jab = shove * Math.max(Math.sin(7.9 * t + (side - 1) * 1.7), 0);
     const claw = lift * Math.sin(9.7 * t + side * 2.3);
     const sway = wide * Math.sin(6.1 * t + side);
@@ -132,7 +139,7 @@ export const clutched = (
     const to = bust
       ? off(bust, r, f, side * across + sway, -out - jab, up + claw)
       : off(pose.at, r, f, side * push[0] + sway, push[1] - jab, push[2] + claw);
-    limb(q, arm, to, off([0, 0, 0], r, f, 0.6 * side, -0.2, -1), m);
+    seized(q, arm, to, off([0, 0, 0], r, f, 0.6 * side, -0.2, -1), m, s);
   }
   return q;
 };
@@ -200,15 +207,16 @@ export const crouch = (pose: Pose, w: number): Pose => {
     rot,
     hips: [pose.hips[0], pose.hips[1] - sink * w, pose.hips[2] + back * w],
   };
+  const s = solve(q);
   for (const [side, thigh, arm] of [
     [-1, J.THIGH_L, J.ARM_L],
     [1, J.THIGH_R, J.ARM_R],
   ]) {
     // The feet where they stood, the knees bent ahead over them.
-    reach(q, solve(q), thigh, feet.pos[thigh + 2], f);
-    const pelvis = solve(q).pos[J.PELVIS];
+    reach(q, s, thigh, feet.pos[thigh + 2], f);
+    const pelvis = s.pos[J.PELVIS];
     const claw = off([pelvis[0], pose.at[1], pelvis[2]], r, f, side * across, ahead, low);
-    limb(q, arm, claw, off([0, 0, 0], r, f, side, -0.3, 0.2), w);
+    seized(q, arm, claw, off([0, 0, 0], r, f, side, -0.3, 0.2), w, s, ease(clamp(1.3 * w)));
   }
   return q;
 };

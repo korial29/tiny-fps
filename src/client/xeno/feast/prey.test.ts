@@ -7,7 +7,7 @@ import { CUT, LIMB } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { EXECUTE } from './constants';
 import { kneel, kneeling, raised, topple, toppled } from './prey';
-import { lunge } from './pummel';
+import { lunge } from './lunge';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, rest, solve, turn } from '../../rig';
 import { animate } from '../../soldier/animate';

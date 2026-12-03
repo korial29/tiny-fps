@@ -170,6 +170,18 @@ the fact.
   that dims or sleeps mid-run clocks the GPU down: renders stall, frames lock
   at 30 fps and screenshots or timings come out wrong.
 
+## Character animation
+
+Character movement follows the human anatomy and skeleton, and looks fluid,
+flexible and natural. Stiff movements and stiff postures are not allowed.
+
+- Move the whole body, the back included: the pelvis, spine and shoulders bend
+  and turn with every effort, within what the joints allow.
+- Stagger the joints: the hips lead, then the chest, the arms and the head. Let
+  each move overshoot a little and settle.
+- Keep a held pose alive with breathing, weight shifts and small tremors.
+- Judge it in motion, at normal speed and slowed down, as well as on stills.
+
 ## Rendering performance
 
 Before changing anything drawn each frame, read [rendering rules](docs/PERFORMANCE.md#rules-for-every-change)

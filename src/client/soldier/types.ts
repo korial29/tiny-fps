@@ -119,7 +119,17 @@ export interface Runner {
   prey?: Prey;
   /** The katana's execution (feast.ts lunge()): its swordsman's ticks into the lock, smoothed as `pum`, running on past it for his recovery. */
   exe?: number;
+  /** An execution's victim: his ticks into the lock, smoothed as `pum`. */
+  doom?: number;
+  /** Where the small motions of the execution he is in, or was last in, start (feast/flex.ts fateOf()). */
+  fate?: number;
   fist?: boolean;
+  /** The xenomorph's glory kill, either of the two: its ticks into the lock, smoothed as `pum`; the xenomorph's run on past the kill. */
+  maul?: number;
+  /** The xenomorph's prey's joints as last drawn, for its holds on him. */
+  held?: Vec3[];
+  /** Where that prey is, as its eyes follow him (feast/glare.ts). */
+  eyed?: Vec3;
   /** The skeleton as last drawn: a limb cut off leaves from it (limbs.ts track()). */
   s?: ReturnType<typeof solve>;
   /** The skeleton drawn the frame before `s`: the speed a limp body starts with. */

@@ -265,7 +265,11 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     `SOUND.SMASH`, a head bursting),
   - the xenomorph's glory kill as drawn (`xeno/feast/`: it climbs a little on its
     prey, its feet on his thighs and its claws on his shoulders, and bites his
-    head from above, he bends back under it, poses alone),
+    head from above, he bends back under it, poses alone), with the executions'
+    poses: `xeno.ts`, `maul.ts`, `throes.ts`, `wrestle.ts` and `glare.ts` the
+    xenomorph's and its prey's, `pummel.ts` and `sway.ts` the fists', `lunge.ts` the
+    katana's, `prey.ts` and `suffer.ts` their victim's, `back.ts` the killers' backs
+    and `flex.ts` the small motions over them all,
   - the flags and bases as meshes (`flag.ts`),
   - the HUD (`hud.ts`: score, clock, flag states, markers, banner, end screen)
     with the markers' places (`marks.ts`) and the events read off snapshot

@@ -15,12 +15,11 @@ import {
   WEAVE,
   TWILL,
 } from '../../mesh';
-import { MAX_LIGHTS, MAX_SHADOWS } from '../../lights';
+import { MAX_LIGHTS } from '../../lights';
 import { GRAIN, SAND, SKY, WATER, WET } from '../../shore';
 import { N as PRINT_TEXELS, SPAN } from '../../prints';
 import { FRAME } from '../../../shared/beach';
 import { PLUME, SMOKE } from '../../smoke';
-import { FOLIAGE_SHADOW } from '../../foliage/layers';
 import { FADE_DEPTH, FADE_FRAG_HEAD, FADE_PIXEL } from '../../instances/glsl';
 import {
   CANOPY,
@@ -32,7 +31,7 @@ import {
   TARP,
   TARP_GLSL,
 } from '../../paint';
-import { LAYERS, PLATES, SIZE } from '../../textures';
+import { PLATES, SIZE } from '../../textures';
 import {
   ABYSS_LAYER,
   SERAPH_HAZE,
@@ -41,18 +40,22 @@ import {
   SERAPH_TONE,
   SERAPH_UNDER,
 } from '../../seraph-sky/glsl';
+import { BOOT_LAYER, FOG_LAYER, FOG_RISE, MAX_TINTS, MOON_R, SHADOW, TILE } from '../constants';
 import {
-  BOOT_LAYER,
-  FOG_CLIMB,
-  FOG_FAR,
-  FOG_LAYER,
-  FOG_RISE,
-  MAX_TINTS,
-  MOON_R,
-  SHADOW,
-  TILE,
-} from '../constants';
-import { SPEC } from './vert';
+  EASE,
+  FOG_AT,
+  FY_LAND,
+  HAZE,
+  HEAD,
+  LIGHT,
+  NOISE,
+  SHADE,
+  SPECS,
+  SPEC_OF,
+  SUN,
+  VISION_HEAD,
+  VISION_PIXEL,
+} from './pieces';
 import {
   BANDS,
   BRIGHT_GRATE,
@@ -120,11 +123,7 @@ export const MIRROR_NEAR = [30, 55];
 /** Landfall's haze over a pixel `ds` metres from the eye, for what its own code draws (the sea, the smoke). */
 export const MIST = `1.-exp(-F.a*ds*(1.+${FOG_LAYER}*exp(${FOG_RISE}*(U-E.y))))`;
 export const FRAG = `#version 300 es
-precision highp float;precision highp sampler2DArray;precision highp sampler2DArrayShadow;
-in vec3 P,N,Rp;in vec4 C;in float Wa;uniform vec3 E;uniform float T,Z,Y,Ss;uniform int Q;
-uniform vec4 A[${MAX_LIGHTS}],B[${MAX_LIGHTS}],K[${MAX_LIGHTS}],F,Ob,Cb;uniform float U;uniform float Sn;uniform vec3 G[${MAX_TINTS}],H[5],O,X;uniform mat4 M[${MAX_SHADOWS}],W;
-uniform sampler2DArray S;uniform sampler2DArrayShadow D;uniform highp sampler3D Pl;uniform vec4 Ve[16];uniform int Vn;uniform int Hv;uniform float Gp;uniform float Fu;uniform sampler2D Og;out vec4 o;
-${FADE_FRAG_HEAD}#ifdef PRINTS
+${HEAD}${FADE_FRAG_HEAD}#ifdef PRINTS
 uniform sampler2D Fp;uniform vec2 Fc;
 #endif
 #ifdef MIRROR
@@ -145,15 +144,7 @@ ${FADE_DEPTH}}
 #else
 #define LD(x) 0.
 #endif
-vec3 xv(vec3 c){return dot(c,vec3(.3,.59,.11))*vec3(.55,.8,1.2);}
-vec3 tv(vec3 c){float l=dot(c,vec3(.3,.59,.11));return vec3(.02,.06,.22)+min(l,1.5)*vec3(.06,.2,.5);}
-vec3 av(vec3 c){float l=dot(c,vec3(.3,.59,.11));return vec3(.25,.08,.01)+min(l,1.5)*vec3(1.1,.5,.12);}
-vec3 hv(vec3 c){return Hv==1?tv(c):Hv==2?av(c):xv(c);}
-vec3 hpal(float t){return t<.33?mix(vec3(.1,1.3,.25),vec3(1.8,1.7,.15),t*3.):t<.66?mix(vec3(1.8,1.7,.15),vec3(2.1,.75,.06),t*3.-1.):mix(vec3(2.1,.75,.06),vec3(2.3,.12,.06),t*3.-2.);}
-const vec2 SP[${SPEC.length}]=vec2[](${SPEC.map(([a, b]) => `vec2(${a},${b})`)});
-vec3 e(vec3 x){return 2.*(1.-exp(-.5*x));}
-vec3 nz(vec3 v){return v*inversesqrt(max(dot(v,v),1e-12));}
-vec3 hs(vec3 p){p=fract(p*vec3(.1031,.103,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
+${VISION_HEAD}${SPECS}${EASE}vec3 hs(vec3 p){p=fract(p*vec3(.1031,.103,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 float n3(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);
 return mix(mix(mix(hs(i).x,hs(i+vec3(1,0,0)).x,f.x),mix(hs(i+vec3(0,1,0)).x,hs(i+vec3(1,1,0)).x,f.x),f.y),mix(mix(hs(i+vec3(0,0,1)).x,hs(i+vec3(1,0,1)).x,f.x),mix(hs(i+vec3(0,1,1)).x,hs(i+vec3(1,1,1)).x,f.x),f.y),f.z);}
 float cp(float d){return 1.4*d*exp(-2.*d*d)-1.3*(d-1.)*exp(-8.*(d-1.)*(d-1.));}
@@ -192,7 +183,7 @@ float gn(vec2 p);
 #ifdef SERAPH
 ${SERAPH_HEAD}#define FY ${ABYSS_LAYER}.
 #else
-#define FY ${FOG_LAYER}
+${FY_LAND}
 #endif
 vec3 K1(vec3 d,float px);
 vec3 K0(vec3 d,float px){
@@ -220,11 +211,7 @@ if(px>0.)c+=Sn*sk(d,px);
 return c+X*((.1+.9*clamp(H[4].g*1.2,0.,1.))*(.2*pow(k,24.)+.05*pow(k,4.))+2.*smoothstep(.9993,.9997,k));
 #endif
 }
-float vh(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
-float h3(vec3 q){uvec3 u=uvec3(ivec3(floor(q)));uint h=u.x*1597334673u^u.y*3812015801u^u.z*2798796415u;h^=h>>15;h*=2246822519u;h^=h>>13;return float(h)*2.3283064e-10;}
-float vn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vh(i),vh(i+vec2(1,0)),f.x),mix(vh(i+vec2(0,1)),vh(i+vec2(1,1)),f.x),f.y);}
-#ifdef BEACH
+${NOISE}#ifdef BEACH
 // Gradient noise, about -0.7 to 0.7: unlike vn its slope is not zero at the lattice's nodes, so a
 // bump made of it lights no regular grid of glints under a sharp highlight (the wet sand's).
 vec2 gg(vec2 i){float a=6.2832*vh(i);return vec2(cos(a),sin(a));}
@@ -383,7 +370,7 @@ if(abs(L-(${HULL}))<.005)${PANEL}
 #endif
 vec3 m=normalize(abs(det)*n-sign(det)*f*(dFdx(h)*a+dFdy(h)*b)+n*1e-9);
 float dm=step(abs(L-${TEX.STEEL + DULL}),.01);
-vec2 R=SP[int(s>0.?L+.5:L<-1.2?${LAYERS + 1}.:L<-1.1?${LAYERS + 2}.:${LAYERS}.)];if(kt>0.)R=vec2(.22*kg,40.);if(kr>0.)R=vec2(.5*(.3+.7*rr),36.);
+${SPEC_OF}if(kt>0.)R=vec2(.22*kg,40.);if(kr>0.)R=vec2(.5*(.3+.7*rr),36.);
 #ifdef BEACH
 if(bs)R=mix(vec2(.05,10.),vec2(.8,140.),bw);
 if(hk>0.)R=vec2(.7*hk,260.);
@@ -392,15 +379,11 @@ if(abs(L-${TEX.GRATE}.)<.5)R=vec2(${BRIGHT_GRATE});
 if(dm>0.)R=vec2(${DULL_METAL});
 #endif
 vec3 y=mix(vec3(1),G[int(min(I,${MAX_TINTS - 1}.))]*(C.w-2.*I),s),V=normalize(E-P),w=nz(n+m);
-float sd=max(dot(m,O),0.)*smoothstep(0.,.1,dot(n,O)),sv=1.;
+${SUN}
 sd=mix(sd,.5*sqrt(max(1.-dot(Tn,O)*dot(Tn,O),0.))*smoothstep(-.3,.4,dot(n,O)),kx*.6);
 vec3 wr=vec3(.38,.16,.1),sw=clamp((dot(m,O)+wr)/(1.+wr),0.,1.)*smoothstep(-.35,.1,dot(n,O));
-if(sd>0.&&g<1.){
-vec4 q=W*vec4(P+n*.08,1);q.xyz=q.xyz*.5+.5;
-float v=0.;${FOLIAGE_SHADOW}
-for(int j=0;j<4;j++)v+=texture(D,vec4(q.xy+(vec2(j&1,j>>1)*2.-1.)*${0.75 / SHADOW},0,q.z-.0004));
-sv=mix(v/4.,1.,smoothstep(.8,1.,max(max(abs(q.x-.5),abs(q.y-.5)),abs(q.z-.5))*2.));}
-vec3 l=y*(mix(mix(H[1],H[0],max(w.y,0.)),H[2],max(-w.y,0.))+X*mix(vec3(sd),sw,kb)*sv),sp=X*sv*sd*pow(max(dot(m,nz(O+V)),0.),R.y);
+${SHADE}
+${LIGHT}
 vec3 Hh=nz(O+V),T1=nz(Tn+m*(-.1+.12*(st-.5))),T2=nz(Tn+m*(.15+.12*(st-.5)));float d1=dot(T1,Hh),d2=dot(T2,Hh);
 vec3 hl=kx*X*sv*smoothstep(-.15,.35,dot(n,O))*(.08*pow(max(1.-d1*d1,0.),80.)*(.5+st)+.06*c/(dot(c,vec3(.3,.5,.2))+.02)*pow(max(1.-d2*d2,0.),14.)*(.3+1.4*st2*st));
 ${BRUSH_HL}
@@ -451,22 +434,15 @@ c=mix(c,k*(.4+c)*(.2+.8*smoothstep(-.1,.25,r.y)+1.6*exp(-abs(r.y-.12)*18.)),step
 c+=step(abs(L-(${GLOSS})),.02)*(.3*fr+.1*smoothstep(.2,.9,r.y))*(.3+.7*sv)*mix(1.,sm*(1.-ch),wa);
 c+=wa*ch*X*sv*sd*pow(max(dot(m,nz(O+V)),0.),60.)*.5;
 c=mix(c,c*(.5+2.2*dot(k,vec3(.3,.4,.3)))*(.3+.7*smoothstep(-.1,.25,r.y)+1.5*exp(-abs(r.y-.12)*18.)),step(abs(L-(${GILT})),.02)*(.45+.45*fr));
-float D=min(length(P-E),${FOG_FAR}.),x=clamp(${FOG_RISE}*(P.y-E.y),-${FOG_CLIMB}.,${FOG_CLIMB}.),z=step(L,-2.5),ht=0.;
+${FOG_AT},z=step(L,-2.5),ht=0.;
 c.g=mix(c.g,c.r,z);
 float xr=0.;vec3 fc=F.rgb;
 #ifdef SERAPH
 ${SERAPH_TONE}
 ${SERAPH_HAZE}
 #endif
-#ifdef VISION
-if(Vn>0){
-vec3 xd=P-E;float xa=max(dot(xd.xz,xd.xz),1e-4);
-float hh=0.,hc=0.;for(int i=0;i<Vn-1;i++){vec4 e=Ve[i];float cw=step(50.,abs(e.w)),eh=abs(e.w)-100.*cw;vec2 dq=P.xz-e.xz;float reach=Hv==2||cw>.5?1.4:.5;float hi=step(dot(dq,dq),reach)*step(e.y+.03,P.y)*step(P.y,e.y+eh);hc=max(hc,hi*cw);hi*=1.-cw;ht=max(ht,hi);float hf=(P.y-e.y)/eh;float rd=length(dq),vo=exp(-(hf-.56)*(hf-.56)*25.)*(1.-smoothstep(.24,.44,rd)),hbd=max(1.-abs(hf-.68)*1.6+1.1*vo,step(.85,hf)*mix(.8,.45,smoothstep(.9,1.,hf)));float hb=mix(mix(hbd,.42,smoothstep(.76,.85,hf)),mix(.15,.45,smoothstep(.45,.75,hf)),smoothstep(.19,.26,rd));hh=max(hh,hi*clamp(hb*(.7+.3*abs(dot(n,V))),0.,1.));
-if(e.w>0.||cw>.5)continue;float xs=max(dot(e.xz-E.xz,xd.xz)/xa,0.);vec3 xp=E+xd*xs;float xh=eh*.5;float halo=Hv==2?.9:.34;xr=max(xr,(1.-smoothstep(halo*.35,halo,length(xp.xz-e.xz)))*(1.-smoothstep(.8,1.,abs(xp.y-e.y-xh)/xh)));}
-c=mix(hv(c),Hv==2?vec3(.15,2.,1.8)*(.7+.5*abs(dot(n,V))):Hv==1?hpal(hh):vec3(2.4,1.,.3)*(.45+.55*abs(dot(n,V))),ht);c=mix(c,Hv==2?vec3(.1,1.8,2.):Hv==1?vec3(2.,.75,.06):vec3(2.,.75,.2),xr*(.6+.15*sin(T*7.)));c=mix(c,vec3(.03,.1,.55)*(.6+.4*abs(dot(n,V))),hc);fc=hv(fc);}
-#endif
-c=mix(c,vec3(2.,.45,.03),Gp*(.55+.45*sin(T*14.)));c=mix(c,vec3(1.5,.22,.16)*(.3+dot(c,vec3(.3,.5,.2))),Fu*.22)+Fu*(.75+.25*sin(T*4.))*vec3(1.6,.12,.06)*pow(max(1.-abs(dot(n,V)),0.),2.);
-o=vec4(mix(c,fc,1.-exp(-F.a*(1.-.6*step(1.,float(Vn)))*(1.-max(ht,xr))*D*(1.+FY*exp(${FOG_RISE}*(U-E.y))*(abs(x)<1e-3?1.-x*.5:(1.-exp(-x))/x)))),mix(1.,C.y*pow(abs(dot(n,V)),2.),z)*mix(1.,ac,kc)*ah);
+${VISION_PIXEL}c=mix(c,vec3(2.,.45,.03),Gp*(.55+.45*sin(T*14.)));c=mix(c,vec3(1.5,.22,.16)*(.3+dot(c,vec3(.3,.5,.2))),Fu*.22)+Fu*(.75+.25*sin(T*4.))*vec3(1.6,.12,.06)*pow(max(1.-abs(dot(n,V)),0.),2.);
+o=vec4(${HAZE},mix(1.,C.y*pow(abs(dot(n,V)),2.),z)*mix(1.,ac,kc)*ah);
 #ifdef SERAPH
 o.rgb+=dn();
 #endif

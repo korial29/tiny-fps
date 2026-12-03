@@ -113,6 +113,7 @@
   "src/client/pacing.test.ts": 0,
   "src/client/pack.test.ts": 0.2,
   "src/client/pads.test.ts": 0.9,
+  "src/client/palms/leaves.test.ts": 0,
   "src/client/palms/palms.test.ts": 0,
   "src/client/pistol.test.ts": 0,
   "src/client/predict.arms.test.ts": 15.5,

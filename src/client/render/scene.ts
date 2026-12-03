@@ -136,6 +136,8 @@ export type Decor = {
   instances?: Instances;
   /** GLSL of VERT's instance mode (instances/glsl.ts //INSTANCE), which its chunk brings: Landfall's palms. */
   instanced?: string;
+  /** The palms' own fragment shader (palms/leaves.ts), which its chunk brings: Decor.forest goes at its //FOREST. */
+  leaves?: string;
   /** GLSL of FADE's pixel (//FADE), which its chunk brings: Landfall's ferns cut to blades. */
   fade?: string;
   /** GLSL for the forest's own layers under BEACH, spliced in by fragOf(): Landfall's burnt earth, which its chunk brings. */

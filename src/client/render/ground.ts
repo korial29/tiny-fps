@@ -32,7 +32,7 @@ export interface Ground {
   trees: ReturnType<typeof instanceDraw> | undefined;
   /**
    * Draws the palms in the frustum of `m`: near ones within GROVE_NEAR of `at`, far ones past it to
-   * GROVE_FAR unless `shadow`, with the land's dither (`faded`) but in a shadow pass.
+   * GROVE_FAR unless `shadow`, with their own program (`leaves`, else the land's dither `faded`) but in a shadow pass.
    */
   palms: (m: Float32Array, at: ArrayLike<number>, shadow?: boolean) => void;
   /** Draws the undergrowth's tiles in the frustum of `m` within GRASS_REACH of `eye`. */
@@ -76,13 +76,14 @@ export const createGround = (
     if (!trees) {
       return;
     }
-    if (!shadow && P.faded) {
-      P.use(P.faded);
+    const own = P.leaves ?? P.faded;
+    if (!shadow && own) {
+      P.use(own);
     }
     trees.draw(m, at, GROVE_NEAR, GROVE_FAR, shadow, sm => P.uni('uniform1i', 'Sm', sm));
     gl.bindVertexArray(B.main);
     gl.bindBuffer(gl.ARRAY_BUFFER, B.frameBuf);
-    if (!shadow && P.faded) {
+    if (!shadow && own) {
       P.use(P.land);
     }
   };

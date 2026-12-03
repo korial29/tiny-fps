@@ -15,6 +15,7 @@ import { STRIDE } from './mesh';
 import { parts } from './jungle';
 import { seabed } from './seabed';
 import { BARK_PIXEL, FERN_BLADE, PALM_INSTANCE } from './palms/glsl';
+import { LEAVES } from './palms/leaves';
 import { volcano } from './volcano';
 
 /** The beach's forest, then its wreck: a yield between the two (tasks.ts drive()). */
@@ -38,6 +39,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     instances: trees,
     instanced: PALM_INSTANCE,
     fade: FERN_BLADE,
+    leaves: LEAVES,
     forest: FOREST_GLSL + BARK_PIXEL,
     blazes: [...blazes(def), ...hearths()],
   };

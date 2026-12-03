@@ -1,0 +1,122 @@
+import {
+  ACID,
+  CHIT,
+  CHIT_HI,
+  DEAD,
+  EXPR,
+  FH,
+  FW,
+  GLOW,
+  GOLD,
+  GREY,
+  LINE,
+  MORE,
+  MOUTH,
+  TEETH,
+} from './constants';
+
+/**
+ * The xenomorph's head in the frame `n`, the frames as the runner's: its long skull seen from the
+ * front, a dome of black chitin with a sheen down its crest (gold in the GLOW frame), narrowing to
+ * the jaw; no eyes (the user, 2026-11-24); its jaws, closed on their fangs, open in a hiss (an
+ * ouch, the shout), bared (a grin), wide (a rage). Its wounds are acid: a splash, a crack in the
+ * dome, acid from the mouth, more cracks. Dead, grey, the jaw slack. Turned toward a hit, the
+ * features move 2 pixels that way.
+ */
+export const beast = (n: number): Uint8Array => {
+  const p = new Uint8Array(FW * FH);
+  const dead = n == DEAD;
+  const more = n >= MORE;
+  const level = dead ? 4 : n == GLOW ? 0 : more ? Math.floor((n - MORE) / 3) : Math.floor(n / 8);
+  const e = more ? 8 + ((n - MORE) % 3) : n >= 40 ? -1 : n % 8;
+  const put = (x: number, y: number, c: number) => {
+    if (x >= 0 && x < FW && y >= 0 && y < FH) {
+      p[y * FW + x] = c;
+    }
+  };
+  const box = (x: number, y: number, w: number, h: number, c: number) => {
+    for (let j = 0; j < h; j++) {
+      for (let i = 0; i < w; i++) {
+        put(x + i, y + j, c);
+      }
+    }
+  };
+  const t = e == EXPR.TURN_L ? -2 : e == EXPR.TURN_R ? 2 : 0;
+  const [body, hi] = dead ? [GREY, GREY] : [CHIT, n == GLOW ? GOLD : CHIT_HI];
+  // The half width of the head at row y: a dome down to row 12, then the jaw narrowing to a snout.
+  const half = (y: number) =>
+    y <= 12
+      ? 8.6 * Math.sqrt(Math.max(0, 1 - ((y - 11.5) / 10.5) ** 2))
+      : 8.6 - (5.4 * (y - 12)) / 15;
+  for (let y = 1; y < FH - 1; y++) {
+    const w = half(y);
+    for (let x = 0; x < FW; x++) {
+      const d = Math.abs(x - 11.5);
+      if (d < w) {
+        put(x, y, d > w - 1 || y == FH - 2 ? LINE : body);
+      }
+    }
+  }
+  // The crest's sheen, and a rim of light down its left side.
+  box(11, 2, 2, 8, hi);
+  box(10, 4, 1, 4, hi);
+  for (let y = 6; y < 16; y++) {
+    put(Math.ceil(11.5 - half(y)) + 1, y, hi);
+  }
+  // Its far cheek in shadow, turned.
+  if (t && !dead) {
+    for (let y = 12; y < 24; y++) {
+      put(t > 0 ? 4 : 19, y, LINE);
+    }
+  }
+  const wide = e == EXPR.OUCH || e == EXPR.SHOUT;
+  // The jaws: shut on their fangs, or open.
+  const m = 8 + t;
+  const open = dead || wide || e == EXPR.RAGE;
+  if (open) {
+    const h = e == EXPR.SHOUT || e == EXPR.RAGE ? 5 : 4;
+    box(m, 20, 8, h, LINE);
+    box(m + 1, 21, 6, h - 2, MOUTH);
+    for (let k = 0; k < 6; k += 2) {
+      put(m + 1 + k, 21, TEETH);
+      put(m + 2 + k, 19 + h - 1, TEETH);
+    }
+  } else if (e == EXPR.GRIN || n == GLOW) {
+    box(m, 21, 8, 2, TEETH);
+    box(m, 23, 8, 1, LINE);
+    for (let k = 1; k < 8; k += 2) {
+      put(m + k, 22, LINE);
+    }
+  } else {
+    box(m + 1, 22, 6, 1, LINE);
+    for (let k = 1; k < 7; k += 2) {
+      put(m + k, 21, TEETH);
+    }
+    if (e == EXPR.EFFORT) {
+      // A string of acid from the jaw.
+      put(m + 6, 23, ACID);
+      put(m + 6, 24, ACID);
+    }
+  }
+  // The wounds, in acid.
+  if (level >= 1) {
+    box(5 + t, 17, 2, 1, ACID);
+  }
+  if (level >= 2) {
+    put(15, 4, LINE);
+    put(16, 5, LINE);
+    put(16, 6, LINE);
+    put(17, 7, ACID);
+  }
+  if (level >= 3) {
+    put(m + 2, 24 + +open, ACID);
+    put(m + 2, 25 + +open, ACID);
+  }
+  if (level >= 4) {
+    put(7, 3, LINE);
+    put(8, 4, LINE);
+    put(7, 5, LINE);
+    box(6, 6, 1, 3, ACID);
+  }
+  return p;
+};

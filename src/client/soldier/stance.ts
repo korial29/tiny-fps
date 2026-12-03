@@ -1,17 +1,25 @@
-import { BLOW, EXEC } from '../../shared/constants/health';
+import { BLOW, EXEC, GLORY_TICKS } from '../../shared/constants/health';
+import { TICK_HZ } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
 import { floored } from '../../shared/physics';
 import { CUT, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { arc, reach } from '../body/reach';
-import { devour, stowed } from '../body/motion';
+import { BITE, devour, stowed } from '../body/motion';
 import { wield } from '../body/wield';
 import { along } from '../body/reach';
 import { FLAK_PUSH, flakPush, pushWith } from '../body/weapons';
 import { FEAST } from '../xeno/feast/constants';
+import { swell } from '../xeno/feast/flex';
+import { glare, shaking } from '../xeno/feast/glare';
+import { maul } from '../xeno/feast/maul';
+import { throes } from '../xeno/feast/throes';
+import { strength } from '../xeno/feast/wrestle';
 import { chew, clutched, crouch, eating, intent, seize, swaying } from '../xeno/feast/xeno';
 import { kneel, raised, topple } from '../xeno/feast/prey';
-import { lunge, pummel } from '../xeno/feast/pummel';
+import { breathing } from '../xeno/feast/suffer';
+import { follow, lunge } from '../xeno/feast/lunge';
+import { pummel } from '../xeno/feast/pummel';
 import { footing } from '../footing';
 import { posed } from '../ragdoll/create';
 import { FOOT_UP } from '../xeno/fours';
@@ -132,6 +140,12 @@ const menace = (pose: Pose, bite = 0): Pose => {
 /** A pose with nothing in it, for one wholly laid over: shared, so frozen. */
 const BARE: Pose = Object.freeze({ ...rest(), rot: Object.freeze(rest().rot) as Quat[] });
 
+/** How far the xenomorph and its prey rock together (swaying()), still as its teeth go in. */
+const rocking = (r: Runner): number => {
+  const e = r.maul ?? 0;
+  return 0.7 * swaying(GLORY_TICKS - e, r.mount!) * (1 - swell(e, BITE[1], BITE[2], 999, 1000));
+};
+
 export const stance = (r: Runner) => {
   const { p } = r;
   r.hold = undefined;
@@ -211,7 +225,7 @@ export const stance = (r: Runner) => {
     const [held, slow] = FEAST.LOW;
     if (r.menace || p.lock || mate || fed) {
       const bite = r.feed ? held + (devour(0) - held) * fed : 0;
-      pose = menace(pose, p.lock ? devour(p.lock) : bite);
+      pose = menace(pose, p.lock ? devour(GLORY_TICKS - (r.maul ?? GLORY_TICKS - p.lock)) : bite);
     } else if (r.low) {
       // The whole of its menace let go of together, as its head comes up.
       const k = ease(r.low / slow);
@@ -221,23 +235,34 @@ export const stance = (r: Runner) => {
     pose = r.fours?.apply(pose) ?? pose;
     if (mate) {
       // After the kill it hops back off him on an arc (FEAST.HOP), its head still at his.
-      const hop = p.lock ? 0 : Math.sin(Math.PI * (1 - r.mount!));
-      pose = seize(pose, mate, r.mount!, p.lock ? swaying(p.lock, r.mount!) : 0, hop, r.size);
+      // It pushes off: slow at first.
+      const m = p.lock ? r.mount! : 1 - (1 - r.mount!) ** 1.5;
+      const hop = p.lock ? 0 : Math.sin(Math.PI * (1 - m));
+      pose = seize(pose, mate, m, p.lock ? rocking(r) : 0, hop, r.size);
     }
-    // Chewing as it bites, and on after the kill, dying out as its head lifts.
-    pose = chew(pose, p.lock ? eating(p.lock, r.mount ?? 0) : fed, r.t);
     // Standing as it eats; down in a low hunting crouch only at the end, as its head comes up
     // (FEAST.CROUCH, the user 2026-11-17), then back to its prowl slowly.
     pose = crouch(pose, r.feed ? 1 - fed : ease((r.low ?? 0) / slow));
+    if (r.maul !== undefined) {
+      const done = p.lock || r.maul >= GLORY_TICKS - 3;
+      const w = (done ? 1 : r.mount!) * (1 - (r.fours?.weight ?? 0));
+      pose = maul(pose, r.maul, r.fate ?? 0, w, r.held);
+      pose = r.eyed ? glare(pose, r.eyed, r.maul, r.fate ?? 0, w) : pose;
+    }
+    // It shakes what it bites, then only chews (glare()).
+    pose = chew(pose, (p.lock ? eating(p.lock, r.mount ?? 0) : fed) * shaking(r.maul ?? 0), r.t);
   } else if (mate && !lying) {
-    const sway = p.lock ? swaying(p.lock, r.mount!) : 0;
-    pose = r.knelt = clutched(pose, mate, r.mount!, r.t, r.bust, sway);
+    const [e, v] = [r.maul ?? 0, r.fate ?? 0];
+    const sway = p.lock ? rocking(r) : 0;
+    pose = clutched(pose, mate, r.mount!, e / TICK_HZ + 9 * v, r.bust, sway, strength(e));
+    pose = r.knelt = throes(pose, e, v, p.lock ? 1 : r.mount!);
   } else if (p.exec === EXEC.VICTIM && p.lock && r.with && !lying) {
-    pose = r.knelt = kneel(pose, r.with, p.lock, r.t);
+    const e = r.doom ?? EXEC.TICKS - p.lock;
+    pose = r.knelt = kneel(pose, r.with, EXEC.TICKS - e, breathing(e), r.fate, r.fist);
   }
   // The fists' execution's blows, and their follow-through after the kill.
   if (r.pum !== undefined && r.prey && !lying) {
-    pose = pummel(pose, r.pum, r.prey);
+    pose = pummel(pose, r.pum, r.prey, r.fate);
   }
   // Beheaded on his knee: the same kneel, tipping over, not another fall.
   if (r.slain && p.down && r.knelt) {
@@ -257,7 +282,7 @@ export const stance = (r: Runner) => {
         ? raised(EXEC.TICKS - (r.exe ?? EXEC.TICKS - p.lock), r.prog, SLASH_TOP)
         : -1;
     // His legs go with his blade.
-    pose = r.exe === undefined ? pose : lunge(pose, r.exe);
+    pose = r.exe === undefined ? pose : lunge(pose, r.exe, r.fate);
     pose = brandish(
       pose,
       up < 0 ? p : { ...p, cut: CUT.SLASH },
@@ -267,6 +292,8 @@ export const stance = (r: Runner) => {
       r.parry,
       r.look?.role === ROLE.HUNTER,
     );
+    // His trunk follows through, the blade with it.
+    pose = r.exe === undefined ? pose : follow(pose, r.exe, r.fate);
     s = solve(pose);
   } else if (
     r.look?.role === ROLE.NINJA &&

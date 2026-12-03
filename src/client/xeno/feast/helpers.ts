@@ -1,7 +1,7 @@
 import { reach } from '../../body/reach';
 import { basis, mix } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { solve } from '../../rig';
+import { slerp, solve } from '../../rig';
 import type { Pose } from '../../rig';
 
 export const length = (v: Vec3) => Math.sqrt(v[0] ** 2 + v[1] ** 2 + v[2] ** 2);
@@ -24,10 +24,27 @@ export const off = (o: Vec3, r: Vec3, f: Vec3, side: number, toward: number, up:
   o[2] + r[2] * side + f[2] * toward,
 ];
 
-/** The pose's limb from `j` (thigh or upper arm) onto `to`, the share `m` of the way from where it is. */
-export const limb = (q: Pose, j: number, to: Vec3, pole: Vec3, m: number) => {
-  const s = solve(q);
+/**
+ * The pose's limb from `j` (thigh or upper arm) onto `to`, the share `m` of the way from where it is.
+ * `s`: `q` solved, the same for all its limbs, as none moves another.
+ */
+export const limb = (q: Pose, j: number, to: Vec3, pole: Vec3, m: number, s = solve(q)) => {
   reach(q, s, j, mix(s.pos[j + 2], to, m), pole);
+};
+
+/** limb(), its middle joint swung out to `pole` as `m` grows, `k` of the way: it does not jump there. */
+export const seized = (
+  q: Pose,
+  j: number,
+  to: Vec3,
+  pole: Vec3,
+  m: number,
+  s = solve(q),
+  k = clamp(3 * m),
+) => {
+  const own = [q.rot[j], q.rot[j + 1]];
+  limb(q, j, to, pole, m, s);
+  own.forEach((o, i) => (q.rot[j + i] = slerp(o, q.rot[j + i], k)));
 };
 
 /** Of eased keys [tick, value], the value at `e`: a strike's key (`hard`) speeds up into it, as a blow does. */

@@ -141,7 +141,8 @@ const BUDGETS = [
   // 360,448 B: the ninja's wind-up throws and own-view grip (PR #574).
   // 363,520 B: the split of src/client into folders, approved by the user 2026-12-03.
   // 365,568 B: the long functions cut into stages (#606-#609) and the re-export files removed, approved by the user 2026-12-03.
-  { file: 'dist/index.js', max: 366_592 }, // the deathmatch mode, approved by the user 2026-12-03
+  // 366,592 B: the deathmatch mode, approved by the user 2026-12-03.
+  { file: 'dist/index.js', max: 372_736 }, // the looser glory kills, approved by the user 2026-12-03
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).

@@ -1,5 +1,5 @@
 import { strike } from '../../shared/blade';
-import { EXEC } from '../../shared/constants/health';
+import { EXEC, GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
 import { KITS, ROLE } from '../../shared/kit';
 import type { Choice, PlayerState, Rover } from '../../shared/types';
@@ -10,6 +10,8 @@ import { reach } from '../body/reach';
 import { dashing, felled } from '../expression';
 import { EXECUTE, FEAST, PUMMEL } from '../xeno/feast/constants';
 import { eating, mounted } from '../xeno/feast/xeno';
+import { glaring } from '../xeno/feast/glare';
+import { fateOf } from '../xeno/feast/flex';
 import { pummeling } from '../xeno/feast/pummel';
 import { bare, blowOf, blowing, thrown } from '../gait/fists';
 import { frame } from '../gait/maths';
@@ -21,6 +23,7 @@ import { handsFree, unfold } from '../hunter/animation';
 import { settle } from '../hunter/motion';
 import { progress } from '../katana/progress';
 import { ground, track } from '../limbs';
+import { mix } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, mul, slerp, solve } from '../rig';
 import type { Pose } from '../rig';
@@ -57,7 +60,13 @@ export const animate = (
     const seen = book.get(p.id);
     if (seen) {
       const w = watched(p, others, seen.watching);
-      seen.watch = w?.at;
+      // Once the blow of an execution is in, its killer looks at his victim's head as drawn, bowed,
+      // and the victim, doubled over, at no one.
+      const struck = p.exec && p.lock && EXEC.TICKS - p.lock >= EXECUTE.KNEEL[0];
+      const head = p.exec === EXEC.KILLER ? book.get(p.foe ?? -1)?.s?.pos[J.HEAD] : undefined;
+      // The xenomorph's on its prey (feast/glare.ts), at no one else.
+      const eating = seen.eyed && glaring(seen.maul ?? 0);
+      seen.watch = struck ? head : eating ? undefined : w?.at;
       seen.watching = w?.id;
     }
     const build = builds?.get(p.id) ?? 0;
@@ -121,14 +130,34 @@ export const animate = (
       const foe = p.lock && p.foe !== undefined ? others.find(q => q.id == p.foe) : undefined;
       const mate = foe && !p.exec && xeno != (book.get(foe.id)?.look?.role === ROLE.XENO);
       if (mate) {
-        [r.mate, r.mount] = [foe.id, mounted(p.lock!)];
+        // Smoothed between snapshots, and the same small motions for both.
+        const e = GLORY_TICKS - p.lock!;
+        const was = r.maul ?? -Infinity;
+        if (!r.p.lock || r.fate === undefined) {
+          const [k, o] = xeno ? [p, foe] : [foe, p];
+          r.fate = fateOf(k.id, o.id, k.hits);
+        }
+        r.maul = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
+        [r.mate, r.mount] = [foe.id, mounted(GLORY_TICKS - r.maul)];
         r.size = KITS[book.get(foe.id)?.look?.role ?? ROLE.MARINE].size;
       } else {
         r.mount = Math.max((r.mount ?? 0) - dt / FEAST.DROP, 0);
+        if (r.maul !== undefined) {
+          // Cut short, it is let go of as it stands.
+          const done = r.maul >= GLORY_TICKS - 3;
+          r.maul =
+            !p.down && (done ? xeno : r.mount) ? r.maul + (done ? dt * TICK_HZ : 0) : undefined;
+        }
       }
       const on = r.mount ? others.find(q => q.id == r.mate) : p.exec ? foe : undefined;
       r.with = on && [on.x, on.y, on.z];
       // Its prey's hands go on its belly as it was last drawn; it eats on a while after the kill.
+      r.held = xeno && p.lock && mate ? book.get(r.mate!)?.s?.pos : r.held;
+      // Its eyes follow him down, a little late, and stay where he lay before he sinks into the floor.
+      const lies =
+        xeno && r.maul! < GLORY_TICKS + 85 ? book.get(r.mate!)?.s?.pos[J.CHEST] : undefined;
+      const late = 1 - Math.exp(-dt * 7);
+      r.eyed = r.maul === undefined ? undefined : lies ? mix(r.eyed ?? lies, lies, late) : r.eyed;
       r.bust = !xeno && r.mount ? book.get(r.mate!)?.s?.pos[J.SPINE] : undefined;
       const fed = r.feed;
       r.feed =
@@ -175,6 +204,21 @@ export const animate = (
           tracer?.shock(neck);
         }
         r.bleed = EXECUTE.BLEEDING;
+      }
+      // An execution's two start on the same small motions, and its victim's ticks run smoothly: the
+      // snapshots bring every second one.
+      if (p.exec && p.lock && foe) {
+        if (!r.p.exec || r.fate === undefined) {
+          const [k, o] = p.exec === EXEC.KILLER ? [p, foe] : [foe, p];
+          r.fate = fateOf(k.id, o.id, k.hits);
+        }
+      }
+      if (victim(p)) {
+        const e = EXEC.TICKS - p.lock!;
+        const was = r.doom ?? -Infinity;
+        r.doom = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
+      } else {
+        r.doom = undefined;
       }
       // The katana's execution's swordsman: his ticks into it, smoothed, and on past the kill.
       if (p.exec === EXEC.KILLER && p.lock && p.wield && !p.down) {

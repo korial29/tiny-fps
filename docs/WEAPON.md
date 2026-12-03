@@ -822,8 +822,9 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   glory kill" shows when one is within 2.5 m and ahead. E there locks the two
   for 2 s (`GLORY_TICKS`; 0.9 s until the user, 2026-11-16, wanted time to see
   the climb and the bite): the xenomorph comes in a metre from him, neither
-  moves, his flag drops. As drawn (`feast.ts`, the user, 2026-11-16: it climbs
-  on him and eats his head, not as high as his chest, its head over his), after
+  moves, his flag drops. As drawn (`src/client/xeno/feast/`, the user,
+  2026-11-16: it climbs on him and eats his head, not as high as his chest, its
+  head over his), after
   its dash it lunges into him and climbs a little on him, its feet on the front
   of his thighs, its knees forward and apart, its claws over his shoulders,
   leaning over his head, while he turns to it, bends back under it and raises
@@ -852,6 +853,21 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   gives the xenomorph `XENO_FEED` (1) health back, "glory kill!" with a punch of
   the view, and the bite heard where he lies. If either goes down first, the
   kill is off. A dash into him only pins him.
+- Its glory kill moves as an animal's (the user, 2026-12-03: looser and more
+  natural, the back too). `maul()` (`feast/maul.ts`) coils and whips its back,
+  puts its weight on one gripping foot then the other, lets its feet and claws
+  slip and dig in again on his drawn thighs and shoulders, and drives the bite
+  from the pelvis; `trailing()` swings its tail against it. `throes()` is the
+  prey's: a step back as it lands on him, his back arched and wrenched, his
+  knees giving and catching, his arms pushing in turn and tiring, then he
+  buckles and falls to the side it wrenched him to. Both read the same pulls and
+  shoves (`wrestle.ts`), so each moves the other. From the bite on its head
+  stays on him, whatever its back does (`glare()`, `feast/glare.ts`; the user,
+  2026-12-03: its head tipped back, a steady gaze is scarier): through the hop,
+  the meal and the crouch, then slowly back to the player's look. This replaces
+  the lift of `FEAST.LOW` for where it looks. It shakes its head only until the
+  kill, then hardly chews, and once landed it is still but for its breath (the
+  user, 2026-12-03: the end read as spasms).
 - The katana's glory kill (the user, 2026-11-16; an execution since 2026-11-17,
   not at once): with the katana in hand the same enemies flash, and E on one
   within 2.5 m ahead locks the two for 1.47 s (`EXEC.TICKS`, 88 ticks; `exec`
@@ -874,7 +890,9 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   the user, 2026-11-19: he stood fixed to the floor): a lunge onto the right
   foot behind the thrust, back as he draws the blade out, up as he raises it, a
   step in and a sink under the cut down; drawn, nothing of it on the host. Drawn
-  in `feast.ts` (`kneel()`, `raised()`, `lunge()`, `EXECUTE`).
+  in `src/client/xeno/feast/` (`kneel()` and `raised()` in `prey.ts`, `lunge()` in
+  `lunge.ts`, `EXECUTE`). After the cut the blade stays level and is turned aside,
+  clear of the kneeling body (`follow()`).
 - The fists' glory kill (the user, 2026-11-17: a glory kill for everyone):
   anyone but the xenomorph, whatever is in hand but the katana (a katana carried
   and not held counts for nothing), sees the same enemies flash and executes one
@@ -894,8 +912,19 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   bleeding) and the body tips over from its knee as for the katana. His weapon
   is put away for the time of it. Nothing of the fists is on the host: `step()`
   throws no swing in it, the blows are drawn (`pummel()`, `PUMMEL` in
-  `feast.ts`, the killer's ticks smoothed between snapshots, the follow-through
+  `src/client/xeno/feast/`, the killer's ticks smoothed between snapshots, the
+  follow-through
   after the kill). A frag of `FRAG.GLORY`; the killer watches it from outside.
+- The two executions are loose and human (the user, 2026-12-03: they were too
+  stiff, then the killer's back did not move). `spine()` (`feast/back.ts`) bends
+  the killer's back on keys: rounded as he coils and strikes, arched under the
+  raised fist or blade, from the pelvis up to the neck a few ticks apart, his
+  shoulders going with his hands; the hands and the feet stay where the pose has
+  them, so every blow lands on its tick and its spot. Small motions (`flex.ts`:
+  settling, drifts, tremors, breaths) go over the killer (`sway.ts`, `lunge.ts`)
+  and the victim (`suffer.ts`: he winces, folds, rocks on his knee, reaches out).
+  They follow the lock's ticks and the kill's own seed (`fateOf()`): the same for
+  everyone, at any frame rate, another from kill to kill.
 - The killer watches a glory kill in third person (the user, 2026-11-16;
   `killcam.ts`): the camera leaves the head in a quarter second for the side of
   the two, the one with more room, a little behind the killer, looking at the

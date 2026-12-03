@@ -36,6 +36,12 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
 - `src/shared/ctf.ts`: Capture the flag, the host's rules: the two flags, the
   score, the match clock, the end of a match. Pure rules over the players the
   room hands in; it never changes a `PlayerState`
+- `src/shared/survival/`: Survival, the humans against waves of xenomorph bots
+  (`index.ts`: `MODES`, `GameMode`, the neutral and xenomorph colours),
+  `lairs.ts` (`lairsOf()`, `lairFor()`: where a wave comes in), `acid.ts` (the
+  pool under a fallen xenomorph, `inPool()`, and the splash of a close kill),
+  `limbs.ts` (`burstOf()`, `shred()`: the limb a killing shot bursts; changes no
+  rule)
 - `src/shared/tackle.ts`: The two tests of the tackle: `tackling()` (a slide, or
   the burst of a dash) and `reaches()` (two cylinders overlap with
   `TACKLE_REACH` on top). The room applies them; `stumble()` (`physics.ts`) is
@@ -114,6 +120,43 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - the scenery of Tranquility and Landfall in chunks of their own loaded with
     the map (`decor()` in `render.ts`: `tranquility.ts`, `landfall.ts`; each
     lazy chunk has its budget in `scripts/size.mjs`),
+  - Landfall's forest along the beach and the headlands' rocks (`jungle/`,
+    `jungle.ts` re-exports it): `index.ts` (`jungle()`), `canopy.ts` (the
+    forest's mass behind the line), `models.ts` (palms, ferns, fronds),
+    `mound.ts` (a fern as a block for the far view), `rocks.ts` (headlands,
+    islets, spires), `snag.ts` (trees the crash burnt), `constants.ts`,
+  - the forest's paint layers for the shader (`foliage/`: `layers.ts`), its
+    small red flowers (`flower.ts`) and the undergrowth cut into tiles drawn
+    near the eye only (`tiles.ts`: `tiled()`),
+  - Landfall's palms by instance (`palms/`: `build.ts` `planter()` and
+    `expand()`, `glsl.ts` the vertex and pixel code, `leaves.ts`, `types.ts`),
+  - things drawn by instance (`instances/`: `types.ts` the copies and their two
+    meshes, `cull.ts` `binner()` tests each copy against the frustum and the
+    distance, `draw.ts` `instanceDraw()` one instanced draw a mesh, `glsl.ts`
+    the shader side with the dither between meshes),
+  - Landfall's seabed (`seabed/`: `seabed()`, pebbles, shells and laminaria in
+    the lagoon, mirrored about the centre line),
+  - Landfall's volcano (`volcano/`: `volcano()`, a tall cone behind the forest,
+    drawn only),
+  - Landfall's crashed ship and camps (`hulk/`, `hulk.ts` re-exports its
+    pieces): `parts.ts` (`hulk()`), `hull.ts`, `wings.ts`, `cabin.ts`,
+    `inside.ts`, `seats.ts`, `hold.ts`, `trim.ts`, `soot.ts`, `scorch.ts`,
+    `debris.ts`, `camp.ts` and `tent.ts` (the survivors' camps), `pilot.ts`,
+    `shapes.ts`, `common.ts`, `marks.ts`, `chair.ts`, `types.ts`,
+  - Landfall's armoured buggy (`buggy/`: `BUGGY`, a `Look` on the rover's
+    chassis; `body.ts` over `hull.ts`, `cabin.ts`, `front.ts`, `wheel.ts` for
+    the sand tyres, `constants.ts`),
+  - the moon's scenery, drawn only (`moonscape/`, `moonscape.ts` re-exports
+    it): `scene.ts` (`moonscape()`, `moonscaping()`), `terrain.ts` (the bowl,
+    craters, relief, ravine, rims, sites), `rocks.ts` (blocks, boulders, crags,
+    pillars), `pebbles.ts` (`strewn()`, `PEBBLES`), `props.ts` (pads, masts,
+    the shuttle, the dish), `ranges.ts` (`RANGES`, the mountain rings),
+    `sky.ts` (`heavens()`, the Earth), `noise.ts`, `constants.ts`, and
+    `rift.ts` (`rift()`, both sides of `src/shared/moon/rift.ts` and the rock
+    walls down its edges),
+  - Seraphfall's sky (`seraph-sky/`: `glsl.ts` the sky, haze and light spliced
+    into the scene's fragment shader, `landmarks.ts` the Gate overhead and the
+    Maw underneath, `motes.ts` embers and feathers as a function of time),
   - the procedural textures (`textures.ts`: brick, tile, lava, stone, metal,
     wood, moss, grate, then the look of step 8: concrete, glass, steel, paint),
   - runner vision (`vision.ts`),
@@ -129,6 +172,10 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - the limb a finishing katana cut takes off (`limbs.ts`: the piece thrown from
     the pose of the cut, falling and bouncing on the roof, the glowing caps and
     the stump's sparks; the split is `cut()` in `skin.ts`),
+  - the limp body of a runner put down (`ragdoll/`: `create.ts` `ragdoll()`,
+    `step()` and `posed()` balls at the joints, `collide.ts` against the
+    brushes and the relief, `limits.ts` joint limits, `blows.ts` how each
+    weapon throws it, `limp.ts` `limp()` takes the body over; client only),
   - the xenomorph on all fours (`fours.ts`: a gallop on a floor and a crawl on a
     wall, laid over the runner's pose),
   - the shared skeleton (`rig.ts`: joints, rest pose, forward kinematics),
@@ -181,6 +228,13 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - the HUD (`hud.ts`: score, clock, flag states, markers, banner, end screen)
     with the markers' places (`marks.ts`) and the events read off snapshot
     differences (`beats.ts`: flags, captures and tackles),
+  - the survival mode's look (`survival/`: `look.ts` the neutral tint and the
+    wave, `acid.ts` the pool of acid under a fallen xenomorph, `rot.ts` the
+    bodies that go after `XENO_ROT`),
+  - the marks of molten metal a ball leaves where it bursts (`melt/`: `melt()`
+    and `surface()`, fading from yellow through orange to red),
+  - the two power-ups on the maps (`boons/`: `fury()` the double damage's
+    crystal and `plate()` the super armour's gold cuirass),
   - the lights of each frame (`lights.ts`: the glow of the bases),
   - the synth,
   - the movement sounds and music (`sfx.ts`),
@@ -191,6 +245,11 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     each call added; a placed sound through an HRTF panner, 6 dB less each
     doubling of the distance past `NEAR` 2 m, not played past `RANGE` 80 m),
   - the players' spoken taunts (`taunt.ts`, the sprite in `voice/cast*.ts`),
+  - the menus' theme before the match (`overture/overture.ts`:
+    `createOverture()`, on its own audio context, closed once faded out),
+  - the maps, modes and classes by key for an embedding page's menus
+    (`catalog/`: `MAP_LIST`, `MAP_KEYS`, `MODES`, `roleNumber()`, `roleKey()`; a
+    plain table, so the main bundle does not pull every map's geometry),
   - the movement sounds fed from events and strides (`foley.ts`),
   - the frame's vertices in a typed buffer kept from frame to frame
     (`verts.ts`),

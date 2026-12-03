@@ -219,6 +219,10 @@ const step = (n: number) => {
   $('keys').hidden = n != 2;
   STEPS.forEach((s, i) => $(`step-${s}`).classList.toggle('on', i == n));
   $('step-title').textContent = TITLES[n];
+  // The buttons say the steps they go to, as the breadcrumb names them.
+  const name = (i: number) => (STEPS[i] ? $(`step-${STEPS[i]}`).textContent : '');
+  $('back').textContent = `← ${name(n - 1)}`;
+  $('next').textContent = `${name(n + 1)} →`;
   for (const card of document.querySelectorAll<HTMLElement>('.mode-card')) {
     card.classList.toggle('last', card.dataset.game == fields.game.value);
   }

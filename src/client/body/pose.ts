@@ -46,7 +46,9 @@ import type { BodyState } from './state';
 import { holster, blade } from './aim';
 import { cradled, leftHand, wieldSword, slapped } from './weapons';
 import { bowIn, bowView } from '../ninja/view';
-import { freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
+import { counterOf, throwArm, throwOf, thrownOf } from '../ninja/throw';
+import { guardLeft } from '../ninja/guard';
+import { OPEN_CURL, OWN, gripArm, openOf } from '../ninja/grip';
 
 export const poseOf =
   (st: BodyState): Body['pose'] =>
@@ -478,15 +480,48 @@ export const poseOf =
     if (st.bow) {
       [st.carried, st.pointing] = [undefined, 0];
     }
-    // His throws take the right arm (ninja/throw.ts).
-    const th = st.ninja && st.me ? throwOf(st.me, st.loosed, st.before) : undefined;
+    // His weapon to throw low in the right fist (ninja/grip.ts), then his throws take the right arm
+    // (ninja/throw.ts), from that hold and back to it, the hand open once the weapon has left it.
+    const grip = st.ninja && st.me ? thrownOf(st.me, st.wind) : -1;
+    if (grip >= 0) {
+      const curl = gripArm(
+        q,
+        grip,
+        eye,
+        turn,
+        st.hold,
+        {
+          phase: st.gait.phase,
+          amp: st.w.amp * (1 + 0.5 * st.w.sprint),
+          clock: st.clock,
+        },
+        // The throw's time as its motion counts it (the release on the motion's own).
+        st.wind.t - st.wind.release + (OWN[grip]?.release ?? 0),
+      );
+      st.curls[1] += (curl - st.curls[1]) * st.hold;
+    }
+    const th = st.ninja && st.me ? throwOf(st.me, st.wind, OWN) : undefined;
     if (th) {
       throwArm(q, th, eye, [r, u, f], st.hold);
+      st.curls[1] += (OPEN_CURL - st.curls[1]) * openOf(th.motion, th.since) * th.w * st.hold;
     }
-    if (st.ninja && st.me && thrownOf(st.me, st.loosed) >= 0) {
-      // The left hand off any grip, loose before the belly.
-      freeLeft(q, eye, basis(yaw, 0), st.hold);
-      st.curls[0] += (0.5 - st.curls[0]) * st.hold;
+    st.fan = 1;
+    if (grip >= 0) {
+      // The left hand open in a guard before the right wrist (ninja/guard.ts), drawn back through a
+      // throw.
+      const [curl, fan] = guardLeft(
+        q,
+        eye,
+        turn,
+        st.hold,
+        { phase: st.gait.phase, amp: st.w.amp * (1 + 0.5 * st.w.sprint), clock: st.clock },
+        th ? counterOf(th.motion, th.since) : 0,
+        ((sr: ReturnType<typeof solve>): [Vec3, Quat] => [sr.pos[J.HAND_R], sr.rot[J.HAND_R]])(
+          solve(q),
+        ),
+      );
+      st.curls[0] += (curl - st.curls[0]) * st.hold;
+      st.fan = 1 + (fan - 1) * st.hold;
     }
     return solve(q);
   };

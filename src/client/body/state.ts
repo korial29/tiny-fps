@@ -6,6 +6,8 @@ import { firsts, pressAt } from '../gun';
 import type { Vec3 } from '../mesh';
 import { createTrail } from '../trail';
 import type { BowView } from '../ninja/view';
+import { newWind } from '../ninja/wind';
+import type { Wind } from '../ninja/wind';
 import { THROW } from './constants';
 
 /**
@@ -110,8 +112,10 @@ export interface BodyState {
   cannon: number;
   /** Seconds since the own player's last shot (`shots`): the ninja's loose of an arrow. */
   loosed: number;
-  /** The seconds between the last two shots: a throw fades in from the one before (ninja/throw.ts). */
-  before: number;
+  /** How far the left fingers fan out (hands()' `fan`): the ninja's open guard (ninja/guard.ts). */
+  fan: number;
+  /** The clock of the ninja's throws, from the click that winds one up (ninja/wind.ts). */
+  wind: Wind;
   /** The ninja's yumi in view as of the last pose() (ninja/view.ts), undefined out of his hands. */
   bow: BowView | undefined;
   /** Whether the Hunter's own shoulder cannon is in use (the state drawn has it masked). */
@@ -186,7 +190,8 @@ export const createState = (world?: World): BodyState => {
     cannon: 0,
     railed: false,
     loosed: Infinity,
-    before: Infinity,
+    fan: 1,
+    wind: newWind(),
     bow: undefined,
     since: 9,
     fresh: firsts(),

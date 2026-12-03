@@ -7,7 +7,6 @@
 // a fall and a respawn the way the host plays them.
 import { cutOf, swingOf } from './blade';
 import {
-  AMMO_MAX,
   GUN_MAG,
   CHARGE_TICKS,
   DISK_LOST,
@@ -24,8 +23,6 @@ import {
   HEAVY_TAP,
   NADE_COOL,
   NADE_HOLD,
-  NADE_MAX,
-  RACK_R,
   HEAT_COOL,
   HEAT_LOCK,
   HEAT_MAX,
@@ -44,21 +41,13 @@ import { KITS } from './kit';
 import type { Kit } from './kit';
 import {
   ARROW,
-  KUNAI,
   KUNAI_RELOAD,
   NOCK_TICKS,
-  SHURIKEN,
-  SHURIKEN_COOL,
   SHURIKEN_HAND,
-  SHURIKEN_MAX,
-  SPIKE,
-  SPIKE_GAP,
   SPIKE_RELOAD,
-  SPIKE_VOLLEY,
   SHURIKEN_RELOAD,
-  SMOKES,
-  ninjaKind,
 } from './ninja/constants';
+import { HAND, dropThrow, throwing } from './ninja/throw';
 import { coast, move, respawn } from './physics';
 import { tackling } from './tackle';
 import type { Body } from './physics';
@@ -69,8 +58,9 @@ import { STRIKE } from './gun/strike';
 import type { Strike } from './gun/strike';
 import { beast, duel } from './gun/melee';
 import { launch } from './gun/lunge';
-import { drawOf, powerOf, within } from './gun/maths';
+import { drawOf, powerOf } from './gun/maths';
 import { FIRED, pull } from './flak/trigger';
+import { restock } from './gun/racks';
 
 export { drawOf, felled, powerOf, within } from './gun/maths';
 
@@ -175,6 +165,10 @@ const act = (
   p.zap = !!p.stun && !!p.zap;
   if (down || locked) {
     p.burst = 0;
+    // A throw of the ninja's being wound up is dropped (ninja/throw.ts).
+    if (kit.ninja && (p.sided || p.railed || p.rifled)) {
+      dropThrow(p);
+    }
   }
   if (down) {
     // A fall under the kill floor has already put him back, and cleared `down`.
@@ -189,108 +183,12 @@ const act = (
   // FIRE pressed now and not at the last step: the fists chain their blows on a press.
   const fresh = !!(i.keys & KEY.FIRE) && !p.pressed;
   p.pressed = !!(i.keys & KEY.FIRE);
-  // The rack fills the gun on arrival, not on every step spent in its circle.
-  // Every rack serves both teams (the user, 2026-11-24): red takes from blue's and blue from
-  // red's. The xenomorph (no gear) takes nothing from them.
-  const near = (key: 'rack' | 'blade' | 'rail' | 'rifle' | 'flak') =>
-    w.def.teams.some(t => !!t[key] && within(p, t[key], RACK_R));
-  // A class with no gear takes nothing from the racks, and carries nothing.
+  // The racks, and nothing carried past the kit (gun/racks.ts).
+  restock(p, w, kit, armed);
   const gear = kit.gear;
-  if (!gear) {
-    [p.ammo, p.rail, p.rifle, p.blade, p.nades, p.flak] = [-1, -1, -1, false, 0, -1];
-  }
-  // The Hunter starts with his wrist blades alone and finds his other weapons on the racks (the
-  // user, 2026-11-26), which show him his own: the katana rack gives the harpoon (the gun's slot:
-  // `ammo`, `mag`), the rail gun rack the shoulder cannon (the rail gun's: `cap` its battery,
-  // `rail` the countdown to its next charge) and the laser rifle rack the disc (the rifle's:
-  // `rifle` 0 while carried). He takes no standard weapon. A weapon he has not found reads -1.
-  // The ninja finds his own weapons on the same racks as the Hunter's (the user, 2026-11-30):
-  // the katana rack his yumi (the gun's slot), the gun rack his shuriken (the pistol's), the rail
-  // gun rack his bo-shuriken and the laser rifle rack his kunai and smoke bombs (ninja/constants.ts).
   const ninja = !!kit.ninja;
   const own = kit.hunter || ninja;
-  // A projectile kind of the ninja's is never left in another class's `power` (a change of class).
-  if (!ninja && ninjaKind(p.power)) {
-    p.power = 1;
-  }
-  // His `rack`: inside the circle of a rack that fills one of his guns: the katana's, his harpoon,
-  // or the gun's, his pistol (the user, 2026-11-26). The two never overlap.
-  const inside = near('rack') || (!!own && near('blade'));
-  if (kit.hunter) {
-    p.nades = 0;
-    // His `clip`: the ticks before his thrown disc is in his hand again (DISK_LOST), 0 when it is;
-    // the room sets it to 0 as he catches it (Room.fly()).
-    p.clip = Math.max(0, (p.clip ?? 0) - 1);
-    // A class taken after the spawn (it changes at the next step, not at a respawn) keeps none of a
-    // marine's rifle rounds or rail gun capsule: the disc is carried empty (0), and the cannon's
-    // countdown never runs past a charge.
-    p.rifle = (p.rifle ?? -1) >= 0 ? 0 : -1;
-    // The cannon's battery (`cap`, HUNTER_CELLS when full) gets a shot back each HUNTER_CELL_TICKS
-    // without firing, counted down in `rail` (the user, 2026-11-23).
-    if ((p.rail ?? -1) >= 0) {
-      p.cap = Math.min(p.cap ?? kit.cap, kit.cap);
-      p.rail = Math.min(p.rail!, HUNTER_CELL_TICKS);
-      if (p.cap >= kit.cap) {
-        p.rail = 0;
-      } else if (p.rail > 1) {
-        p.rail--;
-      } else {
-        p.cap++;
-        p.rail = p.cap < kit.cap ? HUNTER_CELL_TICKS : 0;
-      }
-    }
-  }
-  if (armed && gear && inside && !p.rack) {
-    if (!own || !near('rack')) {
-      [p.ammo, p.mag] = [kit.ammo, kit.mag];
-    } else {
-      // The Hunter's pistol is the marine's gun: as many shots, as big a battery. The ninja's
-      // shuriken: a pouch and a handful.
-      [p.side, p.sideMag] = ninja ? [SHURIKEN_MAX, SHURIKEN_HAND] : [AMMO_MAX, GUN_MAG];
-    }
-  }
-  p.rack = inside;
-  p.blade = !!kit.katana || !!p.blade || (armed && gear && near('blade'));
-  const inRail = near('rail');
-  if (armed && gear && inRail && !p.inRail) {
-    // The Hunter's cannon comes with a full battery, its countdown stopped.
-    [p.rail, p.cap] = [kit.hunter ? 0 : kit.rail, kit.cap];
-  }
-  p.inRail = inRail;
-  const inRifle = near('rifle');
-  if (armed && gear && inRifle && !p.inRifle) {
-    // The Hunter's disc: one, in his hand; a rack gives no second while the first is out.
-    if (kit.hunter) {
-      [p.rifle, p.clip] = p.rifle! < 0 ? [0, 0] : [p.rifle!, p.clip];
-    } else {
-      // The ninja's kunai come with smoke bombs in the grenades' place.
-      [p.rifle, p.clip, p.nades] = [kit.rifle, kit.clip, ninja ? SMOKES : NADE_MAX];
-    }
-  }
-  p.inRifle = inRifle;
-  // The flak rack loads the shotgun's two barrels with the shells, on arrival, for a class that
-  // takes it (Kit.flak: the marine's).
-  const inFlak = near('flak');
-  if (armed && gear && kit.flak && inFlak && !p.inFlak) {
-    [p.flak, p.shells] = [kit.flak, FLAK_LOAD];
-  }
-  p.inFlak = inFlak;
-  // Never more than the class carries: a change of class keeps no marine's ammo on a ninja, and
-  // none but the Hunter has his pistol.
-  p.ammo = Math.min(p.ammo, kit.ammo);
-  const [sideMax, sideMag] = ninja ? [SHURIKEN_MAX, SHURIKEN_HAND] : [AMMO_MAX, GUN_MAG];
-  p.side = own ? Math.min(p.side ?? -1, sideMax) : -1;
-  p.sideMag = Math.min(p.sideMag ?? 0, Math.max(p.side, 0), sideMag);
-  p.nades = ninja ? Math.min(p.nades ?? 0, SMOKES) : p.nades;
-  p.rail = p.rail === undefined ? p.rail : Math.min(p.rail, kit.rail);
-  p.rifle = p.rifle === undefined ? p.rifle : Math.min(p.rifle, kit.rifle);
-  p.flak = kit.flak ? Math.min(p.flak ?? -1, kit.flak) : -1;
-  p.shells = Math.min(p.shells ?? 0, Math.max(p.flak, 0), FLAK_LOAD);
-  [p.mag, p.cap, p.clip] = [
-    Math.min(p.mag ?? 0, kit.mag),
-    Math.min(p.cap ?? 0, kit.cap),
-    kit.hunter ? p.clip! : Math.min(p.clip ?? 0, kit.clip),
-  ];
+  const sideMag = ninja ? SHURIKEN_HAND : GUN_MAG;
   p.cool = Math.max(0, p.cool - 1);
   p.lob = Math.max(0, (p.lob ?? 0) - 1);
   const busy = p.mode === MODE.HANG || p.mode === MODE.CLIMB || p.mode === MODE.SWIM;
@@ -354,8 +252,9 @@ const act = (
     !!p.blade,
     (p.rail ?? -1) >= 0,
     (p.rifle ?? -1) >= 0,
-    p.side >= 0,
-    p.flak >= 0,
+    // restock() has set both.
+    p.side! >= 0,
+    p.flak! >= 0,
   ];
   // The Hunter has no fists (the user, 2026-11-23): KEY.FISTS picks his pistol instead
   // (the user, 2026-11-26), and his blades come first when the choice is not his. RAIL and RIFLE
@@ -379,6 +278,10 @@ const act = (
   const held = p.fists ? -1 : p.flaked ? 5 : p.sided ? 4 : p.rifled ? 3 : p.railed ? 2 : +!!p.wield;
   if (hand != held) {
     p.reload = 0;
+    // And the ninja's wind-up, or his bow's draw (ninja/throw.ts).
+    if (ninja) {
+      dropThrow(p);
+    }
   }
   // A punch under way ends when a weapon comes to hand.
   if (p.swing && hand >= 0 && !p.wield) {
@@ -403,13 +306,14 @@ const act = (
   const bow = ninja && hand == 0;
   if (!armed) {
     [p.charge, p.reload] = [kit.xeno ? p.charge : 0, 0];
+    p.burst = ninja ? 0 : p.burst;
     return STRIKE.NONE;
   }
   // The battery, the capsule or the cell of the gun in hand: swapped when empty or on KEY.RELOAD,
   // then full.
   const [key, size, carried, ticks2] =
     hand == 5
-      ? (['shells', FLAK_LOAD, p.flak, FLAK_RELOAD] as const)
+      ? (['shells', FLAK_LOAD, p.flak!, FLAK_RELOAD] as const)
       : hand == 3
         ? (['clip', kit.clip, p.rifle!, ninja ? KUNAI_RELOAD : RIFLE_RELOAD] as const)
         : hand == 2
@@ -446,6 +350,10 @@ const act = (
     beast(p, i, fresh, busy);
     return STRIKE.NONE;
   }
+  // The ninja's shuriken, bo-shuriken, kunai and smoke bombs are wound up, then thrown.
+  if (ninja && hand >= HAND.SPIKES && hand <= HAND.SHURIKEN) {
+    return throwing(p, i, hand, kit, busy);
+  }
   // The gun's charge goes with the katana in hand and not charging, the rail gun, the hands busy,
   // or no shot left.
   if (
@@ -464,27 +372,15 @@ const act = (
   // cooldown. A swap, a reload, busy hands, a charge or an empty battery end it.
   // The Hunter's harpoon has no burst: its special is the scope, the client's alone (input.ts).
   const pistol = (hand == 0 || hand == 4) && !harpoon && !busy && !p.reload && !p.charge && !!p.mag;
-  // The ninja's bo-shuriken keep the volley a click started in `burst` while they are in hand.
-  const spikes = ninja && hand == 2 && !busy && !p.reload && !!p.cap;
-  p.burst = pistol || spikes ? (p.burst ?? 0) : 0;
-  if (spikes && p.burst && !p.cool) {
-    p.burst--;
-    p.rail!--;
-    p.cap!--;
-    p.power = SPIKE;
-    p.shots = (p.shots + 1) & 255;
-    p.cool = SPIKE_GAP;
-    return STRIKE.SHOT;
-  }
-  // The ninja's bow has none either: G throws a fan of shuriken (SHURIKEN_FAN) when they are in hand.
+  p.burst = pistol ? (p.burst ?? 0) : 0;
+  // The ninja's bow has none either (his shuriken throw a fan: ninja/throw.ts).
   if (pistol && !bow && !p.cool && (p.burst || i.keys & KEY.SPECIAL)) {
     p.burst = (p.burst || (kit.burst ?? BURST)) - 1;
-    p.power = shuriken ? SHURIKEN : 1;
+    p.power = 1;
     p.ammo--;
     p.mag!--;
     p.shots = (p.shots + 1) & 255;
-    const cool = shuriken ? SHURIKEN_COOL : kit.cool;
-    p.cool = p.burst ? Math.ceil(cool / 2) : Math.min(15, cool * 2);
+    p.cool = p.burst ? Math.ceil(kit.cool / 2) : Math.min(15, kit.cool * 2);
     return STRIKE.SHOT;
   }
   // The flak shotgun in hand: FIRE one barrel of shards, SPECIAL both barrels of pellets (pull()).
@@ -568,24 +464,7 @@ const act = (
         p.clip--;
         p.cool = kit.rifleCool;
         p.shots = (p.shots + 1) & 255;
-        // The ninja's kunai is a thrown blade, not a rifle round: a shot of its own kind.
-        if (ninja) {
-          p.power = KUNAI;
-          return STRIKE.SHOT;
-        }
         return STRIKE.LASER;
-      }
-    } else if (p.railed && ninja) {
-      // The ninja's bo-shuriken: a click throws the volley in hand, the first now and the rest
-      // SPIKE_GAP ticks apart (above), then the next volley comes in hand (SPIKE_RELOAD).
-      if (p.cap && !p.reload && !p.cool && !p.burst) {
-        p.burst = Math.min(SPIKE_VOLLEY, p.cap) - 1;
-        p.rail!--;
-        p.cap--;
-        p.power = SPIKE;
-        p.shots = (p.shots + 1) & 255;
-        p.cool = SPIKE_GAP;
-        return STRIKE.SHOT;
       }
     } else if (p.railed && kit.hunter) {
       // The Hunter's shoulder cannon fires on the click, one shot each HUNTER_LASER_COOL ticks while
@@ -612,13 +491,13 @@ const act = (
         return STRIKE.RAIL;
       }
     } else if (!p.wield && !p.cool && p.mag && !p.reload) {
-      if (harpoon || shuriken) {
-        // A harpoon's bolt, or a shuriken: one on each cooldown while FIRE is held, no charge.
-        p.power = shuriken ? SHURIKEN : 1;
+      if (harpoon) {
+        // A harpoon's bolt: one on each cooldown while FIRE is held, no charge.
+        p.power = 1;
         p.ammo--;
         p.mag--;
         p.charge = 0;
-        p.cool = shuriken ? SHURIKEN_COOL : kit.cool;
+        p.cool = kit.cool;
         p.shots = (p.shots + 1) & 255;
         return STRIKE.SHOT;
       }

@@ -11,6 +11,7 @@ import { TOWARD } from './fingers';
 import { RATES, floorOf, stowed } from './motion';
 import type { Body } from './types';
 import type { BodyState } from './state';
+import { windOn } from '../ninja/wind';
 
 export const updateOf =
   (st: BodyState): Body['update'] =>
@@ -39,9 +40,12 @@ export const updateOf =
     st.discThrow =
       st.hunter && p.rifled && st.me && p.shots !== st.me.shots ? 0 : st.discThrow + dt;
     if (st.me && p.shots !== st.me.shots) {
-      [st.before, st.loosed] = [st.loosed, 0];
+      st.loosed = 0;
     } else {
       st.loosed += dt;
+    }
+    if (st.ninja) {
+      windOn(st.wind, p, dt);
     }
     const out = st.hunter && !!p.clip;
     st.discBack = st.discOut && !out ? 0 : st.discBack + dt;

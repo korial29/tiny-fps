@@ -13,6 +13,7 @@ import { basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { shaved } from '../skin';
 import { createTrail } from '../trail';
+import { newWind } from '../ninja/wind';
 import { far } from './common';
 import { fried, grasp } from './grasp';
 import type { Runner } from './types';
@@ -86,7 +87,7 @@ export const createRunner = (
     fours,
     dash: +dashing(p),
     since: 1e3,
-    before: Infinity,
+    wind: newWind(),
     aim: 0,
     focus: far(p),
     prog: -1,

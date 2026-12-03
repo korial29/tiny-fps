@@ -13,6 +13,14 @@ import type { Hold } from './pose';
 import { THROWN } from './throw';
 import type { Throw } from './throw';
 
+/**
+ * How much larger the weapons to throw are in the own hand than in another's (the user, 2026-12-03:
+ * the kunai a third of the view's width, as the knife of the video), by heldNinja()'s kind: 2 the
+ * bo-shuriken, 3 the kunai, 4 the shuriken. Seen from the eye at arm's length their true size read
+ * as toys; the thrown ones keep theirs.
+ */
+export const OWN_SIZE: Record<number, number> = { 2: 1.6, 3: 1.6, 4: 1.4 };
+
 /** The own arrow's thickness in the first-person view, against its length. */
 const THIN: Vec3 = [0.5, 0.5, 1];
 
@@ -42,10 +50,12 @@ export const heldNinja = (
   lod: Lod = 2,
   /** The yumi where his hands hold it (ninja/pose.ts), seen by the others. */
   hold?: Hold,
-  /** The throw under way (throw.ts): the weapon leaves the hand at its release. */
+  /** The throw under way (throw.ts): the weapon leaves the hand at its release, the end of the wind-up. */
   th?: Throw,
 ) => {
   const gone = !!th?.gone;
+  const size = lod == 2 ? (OWN_SIZE[kind] ?? 1) : 1;
+  // Ammunition is spent at the release (shared/ninja/throw.ts): until then the count has it.
   const still = th?.before ? 1 : 0;
   if (kind == 0) {
     // Drawn with the charge, an arrow on the string while one is nocked.
@@ -65,10 +75,9 @@ export const heldNinja = (
     if (hold?.sight) {
       place(out, bowSight(lod, hold.sight), hold.at, hold.axes, [0, 0, 0], 1);
     }
-  } else if (kind == 2 && (p?.cap ?? 1) + still > 0) {
-    // The volley in hand (`cap`, and the spike thrown until it leaves), fanned between the thumb
-    // and the fingers, points forward.
-    place(out, spikes(lod, Math.min((p?.cap ?? 3) + still, 3)), at, axes, [0, 0.012, 0], 1);
+  } else if (kind == 2 && (p?.cap ?? 1) > 0) {
+    // The volley in hand (`cap`), fanned between the thumb and the fingers, points forward.
+    place(out, spikes(lod, Math.min(p?.cap ?? 3, 3)), at, axes, [0, 0.012, 0], size);
   } else if (kind == 3 && th?.kind == THROWN.SMOKE && (still || gone)) {
     // The smoke bomb in place of the kunai until it leaves, then the hand empty until it is back.
     if (still) {
@@ -76,9 +85,9 @@ export const heldNinja = (
       place(out, smokeBomb(lod), at, axes, [0, 0.02, 0.03], lod < 2 ? 1.6 : 1);
     }
   } else if (kind == 3 && !gone) {
-    place(out, kunai(lod), at, axes, [0, 0.005, 0], 1);
-  } else if (kind == 4 && (p?.sideMag ?? 1) + still > 0 && !gone) {
+    place(out, kunai(lod), at, axes, [0, 0.005, 0], size);
+  } else if (kind == 4 && (p?.sideMag ?? 1) > 0 && !gone) {
     // Between the thumb and the fingers, its face toward the look.
-    place(out, shuriken(lod), at, axes, [0, 0.03, 0.05], 1);
+    place(out, shuriken(lod), at, axes, [0, 0.03, 0.05], size);
   }
 };

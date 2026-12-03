@@ -21,6 +21,7 @@ import { AIMING, GRIN, HURT, MAD, createRunner, floorOf, same, seatOf, watched }
 import { limp } from '../ragdoll/limp';
 import { POOL_GROW, SPLASH_AT, SPLASH_DROPS, SPLASH_SPEED } from '../survival/acid';
 import { isNeutral } from '../survival/look';
+import { windOn } from '../ninja/wind';
 import type { Runner } from './types';
 
 /** A blow taken: seconds it lasts, and how far it throws the head and the chest back (radians). */
@@ -62,9 +63,10 @@ export const animate = (
       r.gait.update(p, dt, floor, seat);
       r.fours?.update(p, dt, floor);
       r.dash += (+dashing(p) - r.dash) * (1 - Math.exp(-dt * DASH_RATE));
-      const was = r.since;
       r.since = p.shots == r.p.shots && !p.zapping ? r.since + dt : 0;
-      r.before = r.since ? r.before : was;
+      if (look?.role === ROLE.NINJA) {
+        windOn(r.wind, p, dt);
+      }
       // A shot raises the gun at once, so that it points at the shot when the beam is drawn.
       r.aim = r.since == 0 ? 1 : r.aim + (+(r.since < AIMING) - r.aim) * (1 - Math.exp(-dt * 12));
       r.focus = r.since < AIMING ? (world ? focus(p, world)[0] : far(p)) : r.focus;

@@ -24,7 +24,7 @@ const F = [1, 0, 0];
 const U = [0, 1, 0];
 const S = [0, 0, 1];
 
-/** How far over the seat point the rider's pose sits on its cushion (gait.test.ts' CUSHION). */
+/** How far over the seat point the rider's pose sits on its cushion (gait/rover.test.ts' CUSHION). */
 const CUSHION = 0.13;
 /** A sixtieth of a second: a second of them settles the gait's springs. */
 const DT = 1 / 60;

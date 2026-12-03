@@ -16,7 +16,7 @@ export const placePieces = (
 ) => {
   let [gp, fu] = [0, 0];
   for (let i = 0; i < pieces.length; i++) {
-    const { m, q, t, k, f, w, h, s, z, b } = pieces[i];
+    const { m, q, t, k, f, w, h, s, z, b, c } = pieces[i];
     const [g, r] = glowPieces[i] ?? [0, 0];
     if (!depth && (g !== gp || r !== fu)) {
       [gp, fu] = [g, r];
@@ -33,8 +33,13 @@ export const placePieces = (
       gl.bindVertexArray(none);
       uni('uniform1i', 'Sm', f.kind);
       uni('uniform1f', 'Ss', f.seed ?? 0);
-      // The skin's last: 2 its chitin (CHITIN), 3 a woven suit (WEAVE), 4 the ninja's plated armour (quilted on the trunk, Wa + 4), else whether an armour is plated.
-      uni('uniform4i', 'Sb', ...f.at, f.chitin ? 2 : f.woven ? 3 : f.quilt ? 4 : +!!f.plate);
+      // The skin's last: 2 its chitin (CHITIN), 3 a woven suit (WEAVE), 4 the ninja's plated armour (quilted on the trunk, Wa + 4), 5 the same with its breastplate painted, else whether an armour is plated.
+      uni(
+        'uniform4i',
+        'Sb',
+        ...f.at,
+        f.chitin ? 2 : f.woven ? 3 : f.quilt ? 4 + +!!f.breast : +!!f.plate,
+      );
       uni('uniform4fv', 'Sq', f.d);
       uni('uniform3fv', 'Sp', f.pal);
       uni('uniform4fv', 'Sw', f.face);
@@ -55,7 +60,22 @@ export const placePieces = (
         uni('uniform3fv', 'Hc', h.rgb);
         uni('uniform4f', 'Hs', ...h.sw, h.t);
       }
-      gl.drawArrays(gl.TRIANGLES, m.first, m.count);
+      if (c && !depth) {
+        // The painted run in mode 6, between what comes before it and after it.
+        const [from, to] = c.run;
+        if (from) {
+          gl.drawArrays(gl.TRIANGLES, m.first, from);
+        }
+        uni('uniform1i', 'Sm', 6);
+        uni('uniform3fv', 'Sc', [...c.rgb, 0, 0, 0]);
+        gl.drawArrays(gl.TRIANGLES, m.first + from, to - from);
+        uni('uniform1i', 'Sm', 0);
+        if (to < m.count) {
+          gl.drawArrays(gl.TRIANGLES, m.first + to, m.count - to);
+        }
+      } else {
+        gl.drawArrays(gl.TRIANGLES, m.first, m.count);
+      }
       if (h || b) {
         uni('uniform1i', 'Sm', 0);
       }

@@ -1,6 +1,7 @@
 import { throwHand } from '../ninja/wind';
 import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns';
 import { powerOf } from '../../shared/gun';
+import { ROLE } from '../../shared/kit';
 import { wristComputer } from '../hunter/computer';
 import { pouch } from '../pouch';
 import { blades, drape } from '../ninja/sash';
@@ -32,6 +33,7 @@ import { OPEN_SPREAD, OWN, gripOf, openOf } from '../ninja/grip';
 import { DRAW } from '../ninja/view';
 import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor/wear';
+import { liveryOf } from '../deathmatch/livery';
 import { DISC_HOLD, DISC_HOOK, DISC_SPREAD, DISC_DRAW, discOpen, drawDisc } from '../hunter/disc';
 import { drawHarpoon, harpoonFeed } from '../hunter/harpoon/draw';
 import { HARPOON_GONE, HARPOON_OUT } from '../hunter/harpoon/constants';
@@ -68,7 +70,9 @@ export const drawOf =
       // An armoured suit (see palette()): its gloves cover the fingers too; white armour in space,
       // else in the team's colour.
       const suit = !!st.world?.def.armor && !st.ninja && !st.xeno && !st.hunter;
-      const plate = st.world?.def.helmets ? undefined : color;
+      const helmets = !!st.world?.def.helmets;
+      const role = st.ninja ? ROLE.NINJA : st.hunter ? ROLE.HUNTER : undefined;
+      const { plate, accent, breast } = liveryOf(color, role, helmets);
       const colors = palette(
         st.hunter ? [0.34, 0.25, 0.17] : st.ninja || st.xeno ? CLOTH : color,
         undefined,
@@ -120,9 +124,11 @@ export const drawOf =
           true,
           plate,
           st.ninja,
-          color,
+          accent,
           !st.world?.def.armor,
           view,
+          helmets && !st.ninja,
+          breast,
         );
       }
       if (st.hunter) {
@@ -212,7 +218,7 @@ export const drawOf =
           push: st.bow ? st.bow.tuck : push,
           to: st.bow ? DRAW.thumb : thumbTo(Math.max(tk, 0)),
           cup: st.cupping,
-          lights: suit && !!plate,
+          lights: suit && !helmets,
           claws: st.hunter ? 'short' : st.xeno,
           // The fingers fanned out over the disc's hub (the user, 2026-11-23).
           // The ninja's fingers fanned out as the hand opens after a throw (ninja/grip.ts).

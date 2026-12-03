@@ -221,7 +221,17 @@ export const flesh = (
   pose: { pos: Vec3[]; rot: Quat[] },
   colors: number[][],
   face: ArrayLike<number> | undefined,
-  armour?: { fine: boolean; plate?: number[]; accent: number[]; ninja?: boolean; bare?: boolean },
+  armour?: {
+    fine: boolean;
+    plate?: number[];
+    accent: number[];
+    ninja?: boolean;
+    bare?: boolean;
+    /** The astronaut's details: without `plate`, his white armour, unless told. */
+    astro?: boolean;
+    /** Of the ninja's, his breastplate in `plate`. */
+    breast?: boolean;
+  },
   hood?: number,
   /** The runner's id: his skin's marks. */
   seed = 0,
@@ -253,16 +263,17 @@ export const flesh = (
         chitin,
         woven: woven && kind == 1,
         quilt: !!a?.ninja,
+        breast: a?.breast,
       },
     });
   go(1, cs, s.t.length);
   if (armour) {
-    const { fine, plate, ninja = false, bare = false } = armour;
+    const { fine, plate, ninja = false, bare = false, astro = !plate && !ninja } = armour;
     // A part of a body wears runs of the whole one's, already there, by the whole one's corners (the
     // two number their vertices alike). Made anew, it stalled the frame of the cut by half a second.
     const whole = s.of?.s ?? s;
     const corner = cornersOf(whole);
-    for (const [at, n] of runsOf(s, armourOf(whole, fine, ninja, !plate && !ninja, bare))) {
+    for (const [at, n] of runsOf(s, armourOf(whole, fine, ninja, astro, bare))) {
       go(2, at, n, armour, corner);
     }
   }

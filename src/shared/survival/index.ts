@@ -3,11 +3,8 @@
 // xenomorphs team 1. Only the look is neutral: no flag, the humans and every base white, the
 // xenomorphs red (XENO_COLOR).
 import { ROLE } from '../kit';
+import { modeOf } from '../mode';
 import type { Rules } from '../types';
-
-/** The game modes a room plays, capture the flag first (the default). */
-export const MODES = ['ctf', 'survival'] as const;
-export type GameMode = (typeof MODES)[number];
 
 /** What the humans, their allied bots and every base wear in survival, in place of the team colours. */
 export const NEUTRAL_COLOR = '#ffffff';
@@ -21,9 +18,6 @@ export const SURVIVAL_TIME = 300;
 /** The humans' team in survival; the xenomorphs are the other one. */
 export const HUMANS = 0;
 export const XENOS = 1;
-
-/** The mode of a rule set or of a roster's word: anything unknown plays capture the flag. */
-export const modeOf = (mode: unknown): GameMode => (mode === 'survival' ? 'survival' : 'ctf');
 
 export const isSurvival = (rules: Pick<Rules, 'mode'>): boolean =>
   modeOf(rules.mode) === 'survival';

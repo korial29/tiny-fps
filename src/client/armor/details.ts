@@ -160,6 +160,8 @@ export const ASTRO = 16;
 export const MARINE = 32;
 /** A triangle's kind bit: in its own colour on any plate (the marine's details). */
 export const OWN = 64;
+/** A triangle's kind bit: the ninja's breastplate, all round his trunk, painted in deathmatch (deathmatch/livery.ts). */
+export const BREAST = 128;
 export const DARK = [0.07, 0.07, 0.08];
 /** 忍's on the ninja's chest: dark gold, polished (the user, 2026-11-28: DARK, it was lost in the plate's seams and wear). */
 export const GOLD: [number[], number] = [[0.46, 0.32, 0.07], -1];

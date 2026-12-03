@@ -10,7 +10,7 @@ import type { Region } from './regions/types';
 import { angle, split, landed, clip, REACH, BITS, LIMITS, SPANS } from './clip';
 import { shaped, moulding, casting } from './shell';
 import { scratchesOn } from './scratches';
-import { OWN } from './details';
+import { BREAST, OWN } from './details';
 
 /** The ninja's plates' walls: its colour a shade down, as wear() shades the plates' walls. */
 const EDGE = PAD.map(c => c * 0.75);
@@ -214,6 +214,8 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
           }
           continue;
         }
+        // The ninja's armour in its own near black (OWN), his breastplate paintable.
+        const own = region.alone ? OWN | (part == PART.TRUNK ? BREAST : 0) : 0;
         const off = (c: Corner) =>
           mould
             ? mould(c, k)[0]
@@ -227,7 +229,7 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
             region.swell,
             region.alone ? PAD : WHITE,
             GLOSS,
-            region.alone ? OWN : 0,
+            own,
             k,
             mould && cs.map(c => mould(c, k)),
           );
@@ -248,7 +250,7 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
           const outward =
             f[0] * (p[0] - mid[0]) + f[1] * (p[1] - mid[1]) + f[2] * (p[2] - mid[2]) >= 0;
           const [P, Q] = outward ? [p, q] : [q, p];
-          const [wall, kind] = region.alone ? [EDGE, 1 | OWN] : [WALL, 1];
+          const [wall, kind] = region.alone ? [EDGE, 1 | own] : [WALL, 1];
           add([P, Q, Q], [off(P), off(Q), 0.0015], undefined, wall, -1, kind, k);
           add([P, Q, P], [off(P), 0.0015, 0.0015], undefined, wall, -1, kind, k);
         }

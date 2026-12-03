@@ -9,6 +9,7 @@ import {
   STUMBLE_KNOCK,
   STUMBLE_TICKS,
 } from '../constants/movement';
+import { sideOf, sidearm } from '../deathmatch';
 import { EYE, SWIM_EYE, GRAVITY, PLAYER_H, RUN_SPEED } from '../constants/core';
 import { HP_MAX, FALL_HP, FALL_SAFE } from '../constants/health';
 import { SHOCK_TICKS } from '../constants/blade';
@@ -87,7 +88,7 @@ export const spawn = (
   team = 0,
   kit: Kit = KITS[0],
 ): PlayerState => {
-  const { spawns } = w.def.teams[team];
+  const { spawns } = w.def.teams[sideOf(team)];
   const [x, y, z, yaw] = spawns[((n % spawns.length) + spawns.length) % spawns.length];
   return {
     id,
@@ -99,6 +100,7 @@ export const spawn = (
     pitch: 0,
     ground: true,
     ...STILL,
+    ...sidearm(team, kit),
     hp: kit.hp,
     // The Hunter too starts with his blades alone: he finds the rest on the racks (gun.ts step()).
     blade: !!kit.katana,
@@ -108,7 +110,7 @@ export const spawn = (
 
 /**
  * Puts the player back at the spawn of his id in his team, looking where he looked, with full
- * health and no gun (EV.RESPAWN). The shot and hit counters go on: a reset would read as a shot.
+ * health and the gun he comes in with, if any (EV.RESPAWN). The shot and hit counters go on: a reset would read as a shot.
  */
 export const respawn = (p: PlayerState, w: World, team: number, kit: Kit = KITS[0]): void => {
   const { yaw, pitch, id, shots, hits } = p;

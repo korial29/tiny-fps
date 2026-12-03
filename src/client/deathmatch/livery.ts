@@ -1,0 +1,46 @@
+// What of a runner's body wears his player's colour in deathmatch (the user, 2026-12-03): painted
+// armour, a few pieces a class. The marine's plates and the astronaut's, the ninja's breastplate,
+// the Hunter's shoulder plates and chest armour (hunter/paint.ts), the xenomorph's sting (its tail).
+import { ROLE } from '../../shared/kit';
+import { isFfa } from '../survival/look';
+
+export interface Livery {
+  /** The armour's plates: their own colour when absent (the astronaut's white). */
+  plate?: number[];
+  /** The details on the astronaut's plates. */
+  accent: number[];
+  /** Only the ninja's breastplate takes `plate`. */
+  breast: boolean;
+  /** The Hunter's painted armour. */
+  hunter?: number[];
+  /** The ideograms on the ninja's mask. */
+  sign: number[];
+  /** A xenomorph's stumps: its team's colour glows there. */
+  stump: number[];
+}
+
+const [LIGHT, DARK] = [
+  [0.85, 0.86, 0.88],
+  [0.07, 0.07, 0.08],
+];
+/** How bright a colour is to the eye, from which the details on it go dark. */
+const BRIGHT = 0.62;
+/** A xenomorph's flesh where it is cut. */
+const FLESH = [0.12, 0.13, 0.1];
+
+/** Where a runner of the class `role` wears `color`, on a map of space suits with `helmets`. */
+export const liveryOf = (color: number[], role: number | undefined, helmets: boolean): Livery => {
+  const team = { accent: color, breast: false, sign: color, stump: color };
+  if (!isFfa()) {
+    return { ...team, plate: helmets ? undefined : color };
+  }
+  const bright = 0.3 * color[0] + 0.59 * color[1] + 0.11 * color[2] > BRIGHT;
+  return {
+    plate: color,
+    accent: helmets ? (bright ? DARK : LIGHT) : color,
+    breast: role === ROLE.NINJA,
+    hunter: role === ROLE.HUNTER ? color : undefined,
+    sign: LIGHT,
+    stump: FLESH,
+  };
+};

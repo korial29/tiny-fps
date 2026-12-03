@@ -35,6 +35,7 @@ import { animate, feel } from './frame/feel';
 import { camera } from './frame/camera';
 import { fight } from './frame/fight';
 import { draw, overlay } from './frame/draw';
+import { createFrags } from '../deathmatch/ranking';
 
 /**
  * The game on one map, talking through `ws`: the scene, the HUD, the input, the sound. `progress`
@@ -214,6 +215,7 @@ export const play = (
     you: { id: -1, team: 0 },
     roster: [],
     match: undefined,
+    frags: createFrags(),
     colors: new Map<number, string>(),
     names: new Map<number, string>(),
     teams: new Map<number, number>(),

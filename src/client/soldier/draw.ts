@@ -3,6 +3,7 @@ import { LIMB } from '../../shared/types';
 import { PAD } from '../armor/regions/colours';
 import { armor } from '../armor/wear';
 import { inv } from '../body/constants';
+import { liveryOf } from '../deathmatch/livery';
 import { dashing, strain } from '../expression';
 import { toneFor } from '../features';
 import { flesh } from '../flesh';
@@ -12,6 +13,7 @@ import { STYLE, styleOf } from '../hair/constants';
 import { CANNON_MUZZLE } from '../hunter/constants';
 import { DISC_DRAW } from '../hunter/disc';
 import { blendHunter, hunterPose, stripSwing } from '../hunter/animation';
+import { repaint } from '../hunter/paint';
 import { PARRY_IN } from '../katana/poses';
 import { cutting } from '../katana/progress';
 import { piece } from '../limbs';
@@ -105,6 +107,7 @@ export const soldier = (
   helmets &&= !xeno && !isHunter;
   const plated = armored && !xeno && !isHunter;
   armored &&= !ninja && !xeno && !isHunter;
+  const livery = liveryOf(color, picked?.role, helmets);
   const colors = palette(
     ninja || xeno ? CLOTH : color,
     xeno ? CHITIN_X : build ? tressOf(p.id, picked) : hairOf(p.id, picked),
@@ -126,7 +129,7 @@ export const soldier = (
     [colors[TRIM], colors[FLESH], colors[CAP], colors[STRIPE]] = [
       HEAD,
       CHITIN_X.map(v => v * 0.6),
-      color,
+      livery.stump,
       PIPE,
     ];
   }
@@ -143,9 +146,9 @@ export const soldier = (
     // A shaved side: the scalp's hair is stubble, the skin showing through it.
     colors[4] = colors[4].map((v, i) => v * 0.5 + colors[3][i] * 0.42);
   }
-  // The armour: white in space, else in the team's colour.
-  const plate = helmets ? undefined : color;
-  const marine = plated && !ninja && !!plate;
+  // The armour: white in space, else in the team's colour; in deathmatch, the player's.
+  const { plate, accent, breast } = livery;
+  const marine = plated && !ninja && !helmets;
   const { s, sink, yaw, carry } = stance(r);
   r.s = s;
   // His face: a wince when hit, a grimace down, a shout in a cut or a dash, effort in a sprint or a
@@ -203,7 +206,9 @@ export const soldier = (
         at,
         colors,
         face,
-        armour ? { fine: lod > 2, plate, accent: color, ninja, bare: !plated } : undefined,
+        armour
+          ? { fine: lod > 2, plate, accent, ninja, bare: !plated, astro: helmets && !ninja, breast }
+          : undefined,
         hood,
         p.id,
         xeno,
@@ -220,7 +225,19 @@ export const soldier = (
     }
     // The armour, cut out of the skin just drawn.
     if (armour) {
-      armor(out, from, sk, lod > 2, plate, ninja, color, !plated);
+      armor(
+        out,
+        from,
+        sk,
+        lod > 2,
+        plate,
+        ninja,
+        accent,
+        !plated,
+        undefined,
+        helmets && !ninja,
+        breast,
+      );
     }
   };
   // What the pieces drawn on the body need (hands.ts, gear.ts, arms.ts).
@@ -243,6 +260,7 @@ export const soldier = (
     plated,
     armored,
     plate,
+    livery,
     marine,
     blade,
     carry,
@@ -293,7 +311,11 @@ export const soldier = (
       const joints = hunterPose(s.pos, s.rot, [p.x, p.y, p.z], yaw, hunterAt);
       const rig = hunterPieces(detail);
       for (const band of rig.bands) {
+        const start = out.length;
         blendHunter(out, band, joints, s.rot);
+        if (livery.hunter && band.painted) {
+          repaint(out, start, band.painted, livery.hunter);
+        }
       }
       for (const piece of rig.pieces) {
         // A weapon in hand is drawn there, not where it is carried; one he has not found on a rack
@@ -327,6 +349,7 @@ export const soldier = (
         const [at, q] = piece.strip
           ? stripSwing(piece.strip, joints[J.PELVIS], s.rot[J.PELVIS], joints)
           : [joints[piece.joint], s.rot[piece.joint]];
+        const start = out.length;
         rigid(
           hunterKey(detail, piece),
           at,
@@ -336,6 +359,13 @@ export const soldier = (
           true,
           piece.thin,
         );
+        if (livery.hunter && piece.painted) {
+          if (gpu) {
+            gpu[gpu.length - 1].c = { rgb: livery.hunter, run: piece.painted };
+          } else {
+            repaint(out, start, piece.painted, livery.hunter);
+          }
+        }
       }
       if (blade) {
         const [elbow, q] = [joints[J.FOREARM_R], s.rot[J.FOREARM_R]];

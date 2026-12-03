@@ -1,6 +1,7 @@
 import { TEAM_NAME } from '../../shared/constants/core';
 import { HUMANS } from '../../shared/survival';
 import { teamColor } from '../survival/look';
+import { table as ranked, verdict } from '../deathmatch/result';
 import { set } from './dom';
 import type { Hud, Summary } from './types';
 
@@ -20,7 +21,21 @@ export const createEnd = (screen: HTMLElement): Hud['end'] => {
       built = undefined;
       return;
     }
-    if (built !== sum && sum.lost !== undefined) {
+    if (built !== sum && sum.top !== undefined) {
+      // Deathmatch: the winner in his colour, or a draw, and everyone by frags in his own colour.
+      built = sum;
+      const v = verdict(sum.top, sum.players, teamColor);
+      set(title, v.title);
+      title.style.color = v.color;
+      set(score, '');
+      table.replaceChildren();
+      table.insertAdjacentHTML('beforeend', '<tr><th>Player<th>Frags</tr>');
+      for (const p of ranked(sum.players)) {
+        const tr = table.insertRow();
+        [p.name, p.frags].forEach(v => (tr.insertCell().textContent = `${v}`));
+        tr.style.color = teamColor(p.team);
+      }
+    } else if (built !== sum && sum.lost !== undefined) {
       // Survival: held out or overrun, the wave they got to, and each one's kills.
       built = sum;
       set(title, sum.lost ? 'OVERRUN' : 'SURVIVED');

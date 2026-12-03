@@ -36,6 +36,9 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
 - `src/shared/ctf.ts`: Capture the flag, the host's rules: the two flags, the
   score, the match clock, the end of a match. Pure rules over the players the
   room hands in; it never changes a `PlayerState`
+- `src/shared/deathmatch/`: Deathmatch, everyone for himself: each player a
+  team of his own (`FFA` and up, `sideOf()` for the map side), his colour
+  (`playerColor()`), `FRAG_LIMIT` and `DEATHMATCH_TIME`
 - `src/shared/survival/`: Survival, the humans against waves of xenomorph bots
   (`index.ts`: `MODES`, `GameMode`, the neutral and xenomorph colours),
   `lairs.ts` (`lairsOf()`, `lairFor()`: where a wave comes in), `acid.ts` (the
@@ -267,6 +270,13 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - the HUD (`hud.ts`: score, clock, flag states, markers, banner, end screen)
     with the markers' places (`marks.ts`) and the events read off snapshot
     differences (`beats.ts`: flags, captures and tackles),
+  - the deathmatch client (`deathmatch/`: `ranking.ts` the frags by player and
+    the HUD's top five, `board.ts` the HUD lines, `result.ts` the winner or
+    draw of the end screen and the announcer's line, `tally.ts` what
+    `tinyFps()` gives an embedding page: `frags()`, `result()`, the `frag` and
+    `end` events); `survival/look.ts` tells `isNeutral()` (no flag, white
+    bases: survival and deathmatch) from `isSurvival()` (the horde, its wave
+    and the 8 s down),
   - the survival mode's look (`survival/`: `look.ts` the neutral tint and the
     wave, `acid.ts` the pool of acid under a fallen xenomorph, `rot.ts` the
     bodies that go after `XENO_ROT`),

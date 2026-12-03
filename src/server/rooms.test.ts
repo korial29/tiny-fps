@@ -103,6 +103,7 @@ describe('queryRules', () => {
     expect(q('map=seraphfall').map).toBe('seraphfall');
     expect(q('mode=bogus').mode).toBe('ctf');
     expect(q('mode=survival').mode).toBe('survival');
+    expect(q('mode=deathmatch').mode).toBe('deathmatch');
     expect(q('bots=99').bots).toBe(RULES.maxPlayers);
     expect(q('bots=99', { maxPlayers: 4 }).bots).toBe(4);
     expect(q('bots=-2').bots).toBe(0);

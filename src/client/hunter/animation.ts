@@ -8,6 +8,8 @@ import type { Out } from '../verts';
 import type { Quat } from '../rig';
 import { CANNON_HINGE, CANNON_SWING, STRIP, stature } from './constants';
 import { hunter } from './model';
+import { PAINTED, runTo } from './paint';
+import type { Run } from './paint';
 import { HUNTER_REST } from './rest';
 
 /** The shoulder cannon's fold `k`, moved toward out (`out`) or stowed by `dt` seconds. */
@@ -116,6 +118,8 @@ export interface HunterPiece {
   disc: boolean;
   /** A strip under the belt, from its hinge rather than the joint (stripSwing()). */
   strip?: HunterStrip;
+  /** Its vertices in the player's colour in deathmatch (paint.ts). */
+  painted?: Run;
   vertices: number[];
 }
 
@@ -221,6 +225,8 @@ export interface HunterBand {
   b: number;
   vertices: Float32Array;
   w: Float32Array;
+  /** As a piece's. */
+  painted?: Run;
 }
 
 /** The Hunter's rigid pieces and, near, his blended joint bands. */
@@ -296,7 +302,11 @@ export const hunterRig = (
     return rigs[lod]!;
   }
   const pieces = new Map<number, HunterPiece>();
-  const bands = BENDS.map(() => ({ vertices: [] as number[], w: [] as number[] }));
+  const bands = BENDS.map(() => ({
+    vertices: [] as number[],
+    w: [] as number[],
+    painted: undefined as Run | undefined,
+  }));
   for (const [name, v] of Object.entries(hunter(lod))) {
     if (skip(name)) {
       continue;
@@ -353,6 +363,9 @@ export const hunterRig = (
           }
         }
         if (band >= 0) {
+          if (PAINTED.has(name)) {
+            bands[band].painted = runTo(bands[band].painted, bands[band].w.length);
+          }
           for (let n = 0; n < 3; n++) {
             bands[band].vertices.push(...v.slice(i + n * STRIDE, i + (n + 1) * STRIDE));
             bands[band].w.push(shareOf(corners[n], band));
@@ -379,6 +392,9 @@ export const hunterRig = (
         : strip
           ? add(strip.at, HUNTER_REST[J.PELVIS])
           : HUNTER_REST[joint];
+      if (PAINTED.has(name)) {
+        piece.painted = runTo(piece.painted, piece.vertices.length / STRIDE);
+      }
       for (let k = i; k < i + 3 * STRIDE; k += STRIDE) {
         piece.vertices.push(
           v[k] - o[0],
@@ -397,6 +413,7 @@ export const hunterRig = (
         b: BENDS[k][1],
         vertices: Float32Array.from(band.vertices),
         w: Float32Array.from(band.w),
+        painted: band.painted,
       }))
       .filter(band => band.w.length > 0),
   });

@@ -1,5 +1,6 @@
 import { PARRY, PARRY_WIDE } from '../../shared/constants/blade';
 import { RULES, TICK_HZ } from '../../shared/constants/core';
+import { DEATHMATCH_TIME, FRAG_LIMIT } from '../../shared/deathmatch';
 import { XENO_HP } from '../../shared/constants/health';
 import {
   ARROW_HP,
@@ -83,6 +84,14 @@ export const SURVIVAL_GOAL = [
   'Everyone on one team against waves of xenomorphs, stronger with each wave.',
   'Hold out 5 minutes. The match is lost if everyone is down at once.',
   'Shots burst their limbs, and their acid blood burns: kill them at range.',
+];
+
+/** The title screen's words on deathmatch, in place of GOAL's. */
+export const DEATHMATCH_GOAL = [
+  'Everyone for himself: no teams, no flag. Every other player is a foe.',
+  `First to ${FRAG_LIMIT} frags wins, or the most after ${DEATHMATCH_TIME / 60} minutes. A tie at the top is a draw.`,
+  'Everyone has his own colour on his body, his name and the ranking.',
+  'You come in far from the others. The marine has his pistol; the other weapons are on the racks.',
 ];
 
 export const GOAL = [

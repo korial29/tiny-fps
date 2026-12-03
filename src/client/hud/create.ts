@@ -8,7 +8,8 @@ import { HP_MAX } from '../../shared/constants/health';
 import { FLAK_LOAD } from '../../shared/flak/constants';
 import { TEAM_NAME, VEHICLE } from '../../shared/constants/core';
 import { SHIP } from '../../shared/ship/constants';
-import { isNeutral, teamColor, waveOf } from '../survival/look';
+import { createBoard } from '../deathmatch/board';
+import { isFfa, isNeutral, teamColor, waveOf } from '../survival/look';
 import { FLAG } from '../../shared/types';
 import { slotted, WEAPON } from '../input';
 import { ROLE } from '../../shared/kit';
@@ -104,6 +105,7 @@ export const createHud = (
   let radio: ReturnType<typeof setTimeout> | undefined;
   /** The radio screen's frame request. */
   let tuned = 0;
+  const board = createBoard(one('hgroup'), red, blue);
   const tint = (el: HTMLElement, team: number) => (el.style.color = teamColor(team));
   [red, redFlag].forEach(el => tint(el, 0));
   [blue, blueFlag].forEach(el => tint(el, 1));
@@ -117,6 +119,11 @@ export const createHud = (
     mute: on => (muted.hidden = !on),
     match(m, who) {
       bar.toggleAttribute('hidden', false);
+      if (isFfa()) {
+        // Deathmatch: ranking() writes the frags in place of the score; there is no flag.
+        set(time, m.over ? 'END' : clock(m.clock));
+        return;
+      }
       if (isNeutral()) {
         // Survival: no team score and no flag, only the clock to hold out against.
         set(red, waveOf() ? `WAVE ${waveOf()}` : 'HOLD OUT');
@@ -384,6 +391,10 @@ export const createHud = (
       banner.style.color = color ?? (team === undefined ? '#fff' : teamColor(team));
       clearTimeout(timer);
       timer = setTimeout(() => (banner.hidden = true), BANNER_MS);
+    },
+    ranking(rows, me) {
+      one('hgroup').hidden = false;
+      board.update(rows, me);
     },
     frags(n) {
       tally.hidden = false;

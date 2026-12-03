@@ -140,7 +140,8 @@ const BUDGETS = [
   // 355,840 B: the ring of three frame buffers, approved by the user 2026-12-03.
   // 360,448 B: the ninja's wind-up throws and own-view grip (PR #574).
   // 363,520 B: the split of src/client into folders, approved by the user 2026-12-03.
-  { file: 'dist/index.js', max: 365_568 }, // the long functions cut into stages (#606-#609) and the re-export files removed, approved by the user 2026-12-03
+  // 365,568 B: the long functions cut into stages (#606-#609) and the re-export files removed, approved by the user 2026-12-03.
+  { file: 'dist/index.js', max: 366_592 }, // the deathmatch mode, approved by the user 2026-12-03
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).
@@ -169,7 +170,8 @@ const BUDGETS = [
   // 73,100 B: the flak shotgun, approved by the user 2026-12-01.
   // 73,230 B: the bots' miss share.
   // 75,136 B: the xenomorph bots' climbs, ambush and flight up a wall (the user, 2026-12-02).
-  { file: 'dist/local.js', max: 75_776 }, // raised for the ninja's wind-up throws (PR #574)
+  // 75,776 B: the ninja's wind-up throws (PR #574).
+  { file: 'dist/local.js', max: 76_800 }, // the deathmatch mode, approved by the user 2026-12-03
 ];
 
 // The chunks loaded on demand (import()), by name (the file's, less its hash): each is measured

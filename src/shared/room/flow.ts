@@ -1,6 +1,7 @@
 import { INPUT_BURST, TEAM_COLOR } from '../constants/core';
 import { TACKLE_COOLDOWN } from '../constants/movement';
 import { Bot } from '../bot';
+import { freeTeam, isDeathmatch, playerColor } from '../deathmatch';
 import { ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
 import { shut } from '../doors';
@@ -8,14 +9,21 @@ import { spawn } from '../physics';
 import type { ServerText } from '../protocol/text';
 import { HUMANS, NEUTRAL_COLOR, XENOS, XENO_COLOR, humanRole, isSurvival } from '../survival';
 import type { Conn, PlayerState } from '../types';
+import { haven } from './haven';
 import { SPAWN_CLEAR, SPLAT_COOLDOWN, chosen, cleanName, unique } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
 /** Joining, leaving the roster and the match's start and end. */
 export const flowing = {
-  /** The first spawn point of the team with none of `others` within SPAWN_CLEAR, else the next one round-robin. */
+  /**
+   * The first spawn point of the team with none of `others` within SPAWN_CLEAR, else the next one
+   * round-robin. In deathmatch, away from them all (haven.ts).
+   */
   place(this: Room, id: number, team: number, others: PlayerState[], kit: Kit): PlayerState {
+    if (isDeathmatch(this.rules)) {
+      return { ...spawn(id, this.world, id, team, kit), ...haven(this, id, others, true) };
+    }
     const n = this.world.def.teams[team].spawns.findIndex((_, k) => {
       const { x, z } = spawn(id, this.world, k, team);
       return !others.some(o => Math.hypot(o.x - x, o.z - z) < SPAWN_CLEAR);
@@ -34,6 +42,7 @@ export const flowing = {
       score: this.ctf.score,
       players: tally,
       ...(isSurvival(this.rules) ? { wave: this.wave, lost: this.ctf.lost } : {}),
+      ...(isDeathmatch(this.rules) ? { top: this.ctf.top() } : {}),
     } satisfies ServerText);
     players.forEach(p => p.conn.send(msg));
   },
@@ -52,6 +61,10 @@ export const flowing = {
       p.state = { ...this.place(p.info.id, p.info.team, put, this.kit(p)), shots, hits };
       put.push(p.state);
       this.ctf.place(p.info.id, p.state);
+    }
+    // The frags start again: the clients count them from the roster's.
+    if (isDeathmatch(this.rules)) {
+      this.roster();
     }
   },
 
@@ -86,10 +99,19 @@ export const flowing = {
       id++;
     }
     // The smaller team, red when they are equal. In survival the humans and their allied bots are
-    // one team in white, the xenomorph bots the other in red.
+    // one team in white, the xenomorph bots the other in red. In deathmatch each is his own.
     const survival = isSurvival(this.rules);
     const reds = players.filter(p => p.info.team === 0).length;
-    const team = survival ? (bot ? side : HUMANS) : reds > players.length - reds ? 1 : 0;
+    const deathmatch = isDeathmatch(this.rules);
+    const team = deathmatch
+      ? freeTeam(players.map(p => p.info.team))
+      : survival
+        ? bot
+          ? side
+          : HUMANS
+        : reds > players.length - reds
+          ? 1
+          : 0;
     const choice = chosen(picked);
     if (survival) {
       choice.role = team === XENOS ? ROLE.XENO : humanRole(choice.role);
@@ -104,7 +126,13 @@ export const flowing = {
           players.map(p => p.info.name),
         ),
         team,
-        color: survival ? (team === XENOS ? XENO_COLOR : NEUTRAL_COLOR) : TEAM_COLOR[team],
+        color: deathmatch
+          ? playerColor(team)
+          : survival
+            ? team === XENOS
+              ? XENO_COLOR
+              : NEUTRAL_COLOR
+            : TEAM_COLOR[team],
         ...choice,
         ...(bot ? { bot } : {}),
       },
@@ -140,6 +168,7 @@ export const flowing = {
     const list = this.players()
       .map(p => p.info)
       .sort((a, b) => a.id - b.id);
+    const frags = this.ctf.tally().map((t): [number, number] => [t.id, t.frags]);
     this.humans().forEach(p =>
       p.conn.send(
         JSON.stringify({
@@ -150,6 +179,7 @@ export const flowing = {
           host: this.host()?.info.id,
           next: this.next,
           ...(isSurvival(this.rules) ? { mode: 'survival' as const, wave: this.wave } : {}),
+          ...(isDeathmatch(this.rules) ? { mode: 'deathmatch' as const, frags } : {}),
         } satisfies ServerText),
       ),
     );

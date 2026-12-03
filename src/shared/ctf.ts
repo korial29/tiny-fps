@@ -12,6 +12,7 @@ import {
   TICK_HZ,
 } from './constants/core';
 import { EV, FLAG } from './types';
+import { isDeathmatch } from './deathmatch';
 import { isSurvival } from './survival';
 import type { FlagState, PlayerState, Rules, Snapshot } from './types';
 import { ray } from './world';
@@ -161,8 +162,18 @@ export class Ctf {
     this.lost = true;
   }
 
-  /** The winning team of a match that is over, or -1 for a draw. */
+  /** The ids of the players with the most frags: one leads, several are level. */
+  public top(): number[] {
+    const most = Math.max(...[...this.mates.values()].map(m => m.frags));
+    return [...this.mates].filter(([, m]) => m.frags === most).map(([id]) => id);
+  }
+
+  /** The winning team of a match that is over, or -1 for a draw: in deathmatch, the leader's own. */
   public winner(): number {
+    if (isDeathmatch(this.rules)) {
+      const [id, ...level] = this.top();
+      return level.length ? -1 : (this.mates.get(id)?.team ?? -1);
+    }
     const [r, b] = this.score;
     return r > b ? 0 : b > r ? 1 : -1;
   }
@@ -234,11 +245,13 @@ export class Ctf {
       }
       return;
     }
-    // Survival has no flag: they stay home, untouched, and only the clock runs.
-    if (!isSurvival(this.rules)) {
+    // Survival and deathmatch have no flag: they stay home, untouched, and only the clock runs.
+    const deathmatch = isDeathmatch(this.rules);
+    if (!deathmatch && !isSurvival(this.rules)) {
       this.flagsTick(players);
     }
-    if (this.lost || this.score.some(s => s >= this.rules.scoreLimit) || --this.clock <= 0) {
+    const scores = deathmatch ? [...this.mates.values()].map(m => m.frags) : this.score;
+    if (this.lost || scores.some(s => s >= this.rules.scoreLimit) || --this.clock <= 0) {
       this.over = true;
       this.clock = END_SCREEN * TICK_HZ;
       return 'end';

@@ -9,7 +9,7 @@ import { db } from '../../audio';
 import { blowOf } from '../../gait/fists';
 import { charge, handOf } from '../../gun/reload';
 import { SOUND } from '../../sfx/sounds';
-import { isNeutral } from '../../survival/look';
+import { isSurvival } from '../../survival/look';
 import { FIST_CUE, THUD } from '../constants';
 import { filled } from '../cues';
 import { life, dreadful } from '../events';
@@ -207,7 +207,7 @@ export const ownFrame = (s: CombatState, me: PlayerState, keys: number, now: num
   } else if (!me.down) {
     s.fellAt = 0;
   }
-  const rest = isNeutral() && s.fellAt ? SURVIVAL_DOWN - (performance.now() - s.fellAt) / 1000 : 0;
+  const rest = isSurvival() && s.fellAt ? SURVIVAL_DOWN - (performance.now() - s.fellAt) / 1000 : 0;
   s.hud.down(s.fx.lie, Math.max(me.down / TICK_HZ, rest));
   s.before = { ...me };
 };

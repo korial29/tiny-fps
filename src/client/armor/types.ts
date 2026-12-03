@@ -35,7 +35,7 @@ export interface Shared {
   wall: Uint8Array;
   /** Per triangle, its colour and layer as the shader takes them (r, g, layer, b), painted for `by`. */
   tint: Float64Array;
-  /** The plates' colour (-1s for none) and the accent that `tint` was painted for. */
+  /** The plates' colour (-1s for none), the accent and whether it is the ninja's breastplate's, that `tint` was painted for. */
   by: number[];
 }
 

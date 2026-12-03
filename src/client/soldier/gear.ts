@@ -33,6 +33,7 @@ export const gear = (d: Dress) => {
     plated,
     armored,
     plate,
+    livery,
   } = d;
   const { p } = r;
   // Her hair, on her head while it is on her; tucked in under a helmet or the ninja's hood.
@@ -67,7 +68,16 @@ export const gear = (d: Dress) => {
   if (plated) {
     const from = out.length;
     const n0 = gpu?.length ?? 0;
-    pads(out, s, build, ninja ? PAD : (plate ?? [0.85, 0.86, 0.88]), !ninja, color, !lod, gpu);
+    pads(
+      out,
+      s,
+      build,
+      ninja ? PAD : (plate ?? [0.85, 0.86, 0.88]),
+      !ninja,
+      livery.accent,
+      !lod,
+      gpu,
+    );
     // And so are the bells and the pads.
     gpu?.forEach((d, i) => i >= n0 && (d.w = true));
     if (k > 0) {
@@ -79,14 +89,14 @@ export const gear = (d: Dress) => {
     if (gpu) {
       // Hers is his, smaller.
       rigid(
-        `mask ${color} ${!lod}`,
+        `mask ${livery.sign} ${!lod}`,
         s.pos[J.HEAD],
         s.rot[J.HEAD],
-        (o, a, q) => mask(o, a, q, 0, color, !lod, PAD),
+        (o, a, q) => mask(o, a, q, 0, livery.sign, !lod, PAD),
         build ? HEAD_SCALE : 1,
       );
     } else {
-      mask(out, s.pos[J.HEAD], s.rot[J.HEAD], build, color, !lod, PAD);
+      mask(out, s.pos[J.HEAD], s.rot[J.HEAD], build, livery.sign, !lod, PAD);
     }
     if (k > 0) {
       dissolve(out, from, k);

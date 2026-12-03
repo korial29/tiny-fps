@@ -1,12 +1,12 @@
 import { RULES } from '../shared/constants/core';
 import { mapKey } from '../shared/maps';
-import { modeOf } from '../shared/survival';
+import { modeOf } from '../shared/mode';
 import type { Rules } from '../shared/types';
 
 /**
  * Lets the creator's URL query (`?map=landfall&mode=survival&bots=6&botSkill=5`) set a room's
  * map, mode, bots and bot skill over `base`. Every value is validated: an unknown map plays the
- * default, a mode is ctf unless 'survival', bots are clamped to maxPlayers, botSkill to 0..7 (a
+ * default, a mode is ctf unless 'survival' or 'deathmatch', bots are clamped to maxPlayers, botSkill to 0..7 (a
  * non-number is dropped). Never sets maxPlayers, the limits or lockMap.
  */
 export const queryRules = (base: Partial<Rules>, query: URLSearchParams): Partial<Rules> => {

@@ -8,7 +8,7 @@ import { craft } from '../craft/assembly';
 import { createDust } from '../vehicle/dust';
 import type { Effects } from '../effects';
 import { base, flag, teamRgb } from '../flag';
-import { isNeutral } from '../survival/look';
+import { isFfa, isNeutral } from '../survival/look';
 import type { CtfScene } from '../flag';
 import { drawDrops, fall } from '../gun/drops';
 import type { Vec3 } from '../mesh';
@@ -134,7 +134,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       // The spent batteries and capsules falling to the floor.
       fall(dt);
       drawDrops(v);
-      ctf?.bases.forEach((at, team) => base(v, at, teamRgb(team), now));
+      // A deathmatch has no flag base either.
+      (isFfa() ? [] : (ctf?.bases ?? [])).forEach((at, team) => base(v, at, teamRgb(team), now));
       racks(
         v,
         ctf?.racks,

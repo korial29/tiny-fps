@@ -1,4 +1,6 @@
 import { squad } from '../bot';
+import { isDeathmatch } from '../deathmatch';
+import { havensOf } from '../deathmatch/havens';
 import { navOf } from '../nav';
 import { onWire } from '../protocol/input';
 import type { ServerText } from '../protocol/text';
@@ -31,7 +33,11 @@ export const thinking = {
     const health = packs.filter((_, k) => !this.gone[k]);
     const errands = this.errands(players);
     // Each team's roles, once a tick and before any bot moves: the same for all of them.
-    const squads = [0, 1].map(team => squad(team, others, this.ctf.flags, this.world));
+    // Nobody has a team in deathmatch.
+    const solo = isDeathmatch(this.rules);
+    const squads = (solo ? [] : [0, 1]).map(team =>
+      squad(team, others, this.ctf.flags, this.world),
+    );
     // Who shot to hit whom last tick: a few of them hit, the others shoot past (bot.ts, TOKENS).
     const hunters = new Map<number, number[]>();
     for (const p of players) {
@@ -61,6 +67,7 @@ export const thinking = {
           packs: health,
           squad: squads[p.info.team],
           ...(survival ? { swarm: true } : {}),
+          ...(solo ? { solo: true } : {}),
         });
         p.seq = ((p.seq ?? -1) + 1) & 0xffff;
         // Built only for a bot someone watches.
@@ -101,10 +108,10 @@ export const thinking = {
    * mission waits or the other team's strike counts down, the nearest to its team's ship of its bots
    * that are up and carry no flag, when that ship stands free on its pad; one in the station keeps
    * guard while its own team's strike counts down. A bot in its ship or in the station with no
-   * errand goes home. Landfall's bunker is walked to (room/bunker.ts).
+   * errand goes home. Landfall's bunker is walked to (room/bunker.ts). No errand in deathmatch.
    */
   errands(this: Room, players: Player[]): Map<number, Errand> {
-    const def = this.world.def.station;
+    const def = isDeathmatch(this.rules) ? undefined : this.world.def.station;
     if (def?.kind === 'bunker') {
       return bunkerErrands(this, players, def);
     }
@@ -187,7 +194,12 @@ export const thinking = {
       // The xenomorphs' lairs, with the mesh they are found on.
       lairsOf(this.world);
       navOf(this.world, true);
-    } else if (this.rules.bots) {
+      return;
+    }
+    if (isDeathmatch(this.rules)) {
+      havensOf(this.world);
+    }
+    if (this.rules.bots) {
       navOf(this.world);
       navOf(this.world, true);
     }
@@ -262,7 +274,7 @@ export const thinking = {
 
   /**
    * Bots in and out so that there are `want` players, the humans first, the teams even: a bot comes
-   * on the smaller team and leaves the larger one.
+   * on the smaller team and leaves the larger one. In deathmatch the last bot in leaves.
    */
   fill(this: Room, want: number = this.wanted()): void {
     if (isSurvival(this.rules)) {

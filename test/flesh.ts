@@ -1,7 +1,7 @@
 // The vertex shader's skin and armour (render.ts's VERT, modes 1 and 2) in JavaScript, for the tests:
 // what the GPU draws of a Draw with flesh, from the same texels.
 import { GLOSS, WEAVE } from '../src/client/mesh';
-import { OWN } from '../src/client/armor/details';
+import { BREAST, OWN } from '../src/client/armor/details';
 import { SCRATCHED } from '../src/client/armor/clip';
 import { PLATE, VERT } from '../src/client/flesh';
 import { BOOT_LAYER, SUIT } from '../src/client/render';
@@ -151,6 +151,8 @@ export const pose = (out: number[], d: Draw) => {
     const pl = !!f.plate;
     if (l[0] < 0) {
       l = f.accent!;
+    } else if (f.breast && K & BREAST) {
+      l = K & 1 ? f.plate!.map(c => c * 0.75) : f.plate!;
     } else if (K & OWN) {
       // The marine's details and the forearm's bevel keep their own colours.
     } else if (pl && Math.abs(h[3] - GLOSS) < 0.01) {

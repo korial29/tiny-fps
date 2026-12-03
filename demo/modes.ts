@@ -1,11 +1,12 @@
 // The first screen of the title page (the user, 2026-11-30): the game modes as large cards, each a
 // pixel-art picture, what the mode is in a few lines and a short story under it. Picking one goes
 // on to the maps.
-import { ART_H, ART_W, paintCtf, paintSurvival } from './art';
+import { DEATHMATCH_TIME, FRAG_LIMIT } from '../src/shared/deathmatch';
+import { ART_H, ART_W, paintCtf, paintDeathmatch, paintSurvival } from './art';
 
 /** A game mode as its card tells it; `key` is `Rules.mode`. */
 type Mode = {
-  key: 'ctf' | 'survival';
+  key: 'ctf' | 'survival' | 'deathmatch';
   /** The short badge, also shown beside the settings on the map screen. */
   tag: string;
   name: string;
@@ -52,6 +53,23 @@ export const MODES: Mode[] = [
       'the airlock was not the colonists. It climbs the walls and bleeds acid, and there is more of ' +
       'it every minute. The dropship is coming back. Be alive when it lands.',
     paint: paintSurvival,
+  },
+  {
+    key: 'deathmatch',
+    tag: 'DM',
+    name: 'Deathmatch',
+    pitch: 'Everyone for himself, on the rooftops.',
+    rules: [
+      'No teams and no flag: every other player is a foe, and each has his own colour.',
+      `First to ${FRAG_LIMIT} frags wins, or the most frags after ${DEATHMATCH_TIME / 60} minutes.`,
+      'A tie at the top is a draw. Every class can be picked, the xenomorph too.',
+    ],
+    facts: ['Free for all', `${DEATHMATCH_TIME / 60} min`, `${FRAG_LIMIT} frags`],
+    lore:
+      'The crews are gone and the flags are down. What is left on the roofs is a handful of runners ' +
+      'and one rule: the last name on the board is nobody. Pick a colour, pick a gun, and make the ' +
+      'ranking say yours.',
+    paint: paintDeathmatch,
   },
 ];
 

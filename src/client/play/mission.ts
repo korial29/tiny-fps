@@ -3,7 +3,7 @@ import type { PlayerState, Snapshot } from '../../shared/types';
 import type { build } from '../../shared/world';
 import { brief, goal } from '../mission';
 import { marks } from '../marks';
-import { isNeutral } from '../survival/look';
+import { isFfa, isNeutral } from '../survival/look';
 import type { createHud } from '../hud/create';
 import type { Summary } from '../hud/types';
 import type { Renderer } from '../render';
@@ -31,7 +31,9 @@ export const matchHud = (
   // The orbital mission: to a pilot, to who is in the station, to everyone while a strike is armed.
   const def = world.def.station;
   const aim =
-    me && def ? brief(st, you.team, riding, inside(def, me.x, me.y, me.z), def.kind) : undefined;
+    me && def && !isFfa()
+      ? brief(st, you.team, riding, inside(def, me.x, me.y, me.z), def.kind)
+      : undefined;
   if (match) {
     hud.match(match, id => names.get(id) ?? '?');
     hud.marks(

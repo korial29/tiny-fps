@@ -24,6 +24,7 @@ import {
   BURST,
   RING_COST,
 } from './constants/guns';
+import { FFA } from './deathmatch';
 import { FLAK_LOAD, FLAK_RELOAD } from './flak/constants';
 import { CUTS, HEAVY_MAX, HEAVY_TAP } from './constants/blade';
 import {
@@ -69,7 +70,8 @@ export type { Strike } from './gun/strike';
 /**
  * One input: the move, then the weapons. Returns what struck on this step (STRIKE), for the host to
  * resolve it: a shot, or a cut, which is not a shot.
- * - Down: the keys are dropped, and when `down` runs out the player is back at a spawn.
+ * - Down: the keys are dropped, and when `down` runs out the player is back at a spawn. In deathmatch
+ *   it stops at 1: the host alone knows where he comes back, and puts him there (room/haven.ts).
  * - Either team's rack fills the gun when the player steps into its circle (`rack` tells he is in it),
  *   and again each time he comes back; staying gives nothing. The katana rack gives the katana,
  *   once and for good: it stays until he goes down.
@@ -171,7 +173,7 @@ const act = (
   }
   if (down) {
     // A fall under the kill floor has already put him back, and cleared `down`.
-    if (p.down > 0 && !--p.down) {
+    if (p.down > (team < FFA ? 0 : 1) && !--p.down) {
       respawn(p, w, team, kit);
     }
     return STRIKE.NONE;

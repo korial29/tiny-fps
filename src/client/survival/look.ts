@@ -3,6 +3,8 @@
 import { TEAM_COLOR } from '../../shared/constants/core';
 import { ROLE, rolesOf } from '../../shared/kit';
 import { TEAM_TINT } from '../../shared/map';
+import { FFA, playerColor } from '../../shared/deathmatch';
+import type { GameMode } from '../../shared/mode';
 import { NEUTRAL_COLOR, XENOS, XENO_COLOR } from '../../shared/survival';
 import type { Vec3 } from '../mesh';
 import type { WorldDef } from '../../shared/world';
@@ -10,14 +12,20 @@ import type { WorldDef } from '../../shared/world';
 /** The brush tint in place of a team's: off white, so that it stays a lit accent in the palette (white is its first, unlit slot). */
 export const NEUTRAL_TINT: Vec3 = [0.92, 0.94, 0.96];
 
-let neutral = false;
+let mode: GameMode = 'ctf';
 
-/** The scene that mounts next, and the HUD, wear the neutral look (or the team colours again). */
-export const setNeutral = (on: boolean): void => {
-  neutral = on;
+/** The game the scene that mounts next, and the HUD, show: survival and deathmatch wear the neutral look. */
+export const setLook = (m: GameMode): void => {
+  mode = m;
 };
 
-export const isNeutral = (): boolean => neutral;
+/** No flag, white bases, neutral map accents: survival and deathmatch. Survival-only things use isSurvival. */
+export const isNeutral = (): boolean => mode !== 'ctf';
+
+/** The xeno horde, its waves, the downed runners' 8 s and the white-and-red teams. */
+export const isSurvival = (): boolean => mode === 'survival';
+
+export const isFfa = (): boolean => mode === 'deathmatch';
 
 let wave = 0;
 
@@ -30,14 +38,22 @@ export const waveOf = (): number => wave;
 
 /** The classes a person may pick on the map: in survival the xenomorph is the bots' alone. */
 export const offered = (def: WorldDef): number[] =>
-  rolesOf(def).filter(r => !neutral || r != ROLE.XENO);
+  rolesOf(def).filter(r => !isSurvival() || r != ROLE.XENO);
 
-/** A team's CSS colour: in survival white for the humans, red for the xenomorphs. */
+/** A team's CSS colour: in survival white for the humans, red for the xenomorphs, in deathmatch the player's own. */
 export const teamColor = (team: number): string =>
-  neutral ? (team === XENOS ? XENO_COLOR : NEUTRAL_COLOR) : TEAM_COLOR[team];
+  mode === 'deathmatch'
+    ? team >= FFA
+      ? playerColor(team)
+      : NEUTRAL_COLOR
+    : mode === 'survival'
+      ? team === XENOS
+        ? XENO_COLOR
+        : NEUTRAL_COLOR
+      : TEAM_COLOR[team];
 
 /** A team's brush tint, the neutral one in survival. */
-export const teamTint = (team: number): Vec3 => (neutral ? NEUTRAL_TINT : TEAM_TINT[team]);
+export const teamTint = (team: number): Vec3 => (isNeutral() ? NEUTRAL_TINT : TEAM_TINT[team]);
 
 const team = (t: Vec3 | undefined): boolean => !!t && TEAM_TINT.some(k => `${k}` === `${t}`);
 const copies = new WeakMap<WorldDef, WorldDef>();
@@ -47,7 +63,7 @@ const copies = new WeakMap<WorldDef, WorldDef>();
  * neutral tint. The room's own definition, the host tab's too, is never touched.
  */
 export const looked = (def: WorldDef): WorldDef => {
-  if (!neutral) {
+  if (!isNeutral()) {
     return def;
   }
   let out = copies.get(def);

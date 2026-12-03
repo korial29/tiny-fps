@@ -1,4 +1,5 @@
 import type { BotView } from '../bot';
+import type { GameMode } from '../mode';
 import type { Choice, PlayerInfo } from '../types';
 
 /**
@@ -53,9 +54,11 @@ export type ServerText =
       host?: number;
       next?: string;
       /** The game played (Rules.mode); absent, capture the flag. */
-      mode?: 'ctf' | 'survival';
+      mode?: GameMode;
       /** Survival's wave, from 1; 0 before the first. */
       wave?: number;
+      /** Deathmatch: the frags of each player, by id, sent afresh at each new match. */
+      frags?: [id: number, n: number][];
     }
   | { t: 'full' }
   /**
@@ -71,6 +74,8 @@ export type ServerText =
       /** Survival: the wave the humans got to, and whether they were overrun before the clock ran out. */
       wave?: number;
       lost?: boolean;
+      /** Deathmatch: the ids at the top, one for a win, more for a draw. */
+      top?: number[];
     }
   /** What the bot a player watches is up to, ten times a second. */
   | ({ t: 'bot' } & BotView);

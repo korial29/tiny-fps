@@ -3,29 +3,44 @@ import { data, filled, stored, used } from '../store';
 import type { Verts } from '../verts';
 import { TAIL, TEXELS } from './constants';
 
+/**
+ * The frame's buffers taken in turn. Writing the frame's vertices into the buffer the GPU still
+ * reads for the frame before made the driver wait for it (or copy it whole): with three, the
+ * buffer written was last drawn two frames ago.
+ */
+export const RING = 3;
+
+/** One of the frame's buffers: the ground at its head, then the frame's vertices; its size in bytes. */
+interface Slot {
+  vao: WebGLVertexArrayObject;
+  buf: WebGLBuffer;
+  cap: number;
+}
+
 /** The frame's buffer and the store's, the vertex arrays that read them, and what each frame sends. */
 export interface Buffers {
-  /** The vertex arrays of the frame's buffer and of the store's, the two buffers, and the store's floats sent and room. */
+  /** The vertex arrays of this frame's buffer (one of RING, changed by upload) and of the store's, and this frame's buffer. */
   main: WebGLVertexArrayObject;
   kept: WebGLVertexArrayObject;
   frameBuf: WebGLBuffer;
   none: WebGLVertexArrayObject;
   /** Makes the buffers and arrays again: on creation, and on a restored context. */
   setup: (trees?: { setup: (layout: () => void) => void }) => void;
-  /** Sends the frame's vertices `v`, the pieces and the data made since the last frame. */
+  /** Moves to the next of the frame's buffers, binds it, and sends the frame's vertices `v` to it, then the pieces and the data made since the last frame. */
   upload: (v: Verts) => void;
 }
 
 export const createBuffers = (gl: WebGL2RenderingContext, ground: number[]): Buffers => {
   const tail = ground.length * 4;
-  /** The buffer's size in bytes, and the frame's vertices as the GPU takes them: both kept from frame to frame. */
-  let cap = tail + TAIL;
+  /** The frame's buffers, the one in use, and the frame's vertices as the GPU takes them, kept from frame to frame. */
+  let ring: Slot[] = [];
+  let at = 0;
   let floats = new Float32Array(0);
   /** The store's floats sent and room, its data texture (store.ts, unit 4), its rows, and the floats of `data` it holds. */
   let [sent, roomy, rows, read] = [0, 0, 0, 0];
   let [held, flesh] = [{} as WebGLBuffer, {} as WebGLTexture];
-  /** (Re)allocates the buffer at cap bytes and puts the level back at its head. */
-  const alloc = () => {
+  /** (Re)allocates the bound buffer at cap bytes and puts the level back at its head. */
+  const alloc = (cap: number) => {
     gl.bufferData(gl.ARRAY_BUFFER, cap, gl.DYNAMIC_DRAW);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(ground));
   };
@@ -54,15 +69,26 @@ export const createBuffers = (gl: WebGL2RenderingContext, ground: number[]): Buf
       [sent, roomy] = [0, 0];
       // The palms' variants for good, and the buffer of their instances.
       trees?.setup(layout);
-      gl.bindVertexArray((B.main = gl.createVertexArray()));
-      gl.bindBuffer(gl.ARRAY_BUFFER, (B.frameBuf = gl.createBuffer()));
-      alloc();
-      layout();
+      ring = Array.from({ length: RING }, () => {
+        const s = { vao: gl.createVertexArray(), buf: gl.createBuffer(), cap: tail + TAIL };
+        gl.bindVertexArray(s.vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, s.buf);
+        alloc(s.cap);
+        layout();
+        return s;
+      });
+      at = RING - 1;
+      [B.main, B.frameBuf] = [ring[at].vao, ring[at].buf];
     },
     upload: v => {
-      if (tail + v.length * 4 > cap) {
-        cap = tail + v.length * 8;
-        alloc();
+      at = (at + 1) % RING;
+      const s = ring[at];
+      [B.main, B.frameBuf] = [s.vao, s.buf];
+      gl.bindVertexArray(s.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, s.buf);
+      if (tail + v.length * 4 > s.cap) {
+        s.cap = tail + v.length * 8;
+        alloc(s.cap);
       }
       // Into the same floats every frame: a new array of some two million a frame was a pause of its own.
       if (floats.length < v.length) {

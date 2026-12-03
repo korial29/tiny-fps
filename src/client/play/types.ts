@@ -1,3 +1,4 @@
+import type { GameMode } from '../../shared/mode';
 import type { PlayerInfo, SocketLike } from '../../shared/types';
 import type { ClassKey } from '../catalog';
 
@@ -16,7 +17,7 @@ export interface TinyFpsOptions {
    */
   map?: string;
   /** The game the room plays, 'ctf' (the default) or 'survival': the roster's word wins, as for the map. */
-  mode?: 'ctf' | 'survival';
+  mode?: GameMode;
   /** The character to play (BODY): the man (0, the default) or the woman (1). The look only. */
   body?: number;
   /**

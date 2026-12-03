@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAPS } from '../../shared/maps';
 import { ROLE } from '../../shared/kit';
-import { MODES as MODE_KEYS } from '../../shared/survival';
+import { MODES as MODE_KEYS } from '../../shared/mode';
 import { CLASSES, MAP_KEYS, MAP_LIST, MODES, classOn, classesFor, roleKey, roleNumber } from '.';
 
 describe('catalogue', () => {

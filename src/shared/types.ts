@@ -1,3 +1,5 @@
+import type { GameMode } from './mode';
+
 /** The two teams: an index into WorldDef.teams, TEAM_NAME and TEAM_COLOR. */
 export const TEAM = { RED: 0, BLUE: 1 } as const;
 
@@ -514,7 +516,7 @@ export interface StationState {
 /** Room rules, set by the host. Defaults in constants.ts (RULES). */
 export interface Rules {
   maxPlayers: number;
-  /** Captures that end the match at once. */
+  /** Captures that end the match at once; in deathmatch, one player's frags. */
   scoreLimit: number;
   /** Seconds a match lasts: the team with more captures wins, a tie is a draw. */
   timeLimit: number;
@@ -529,8 +531,8 @@ export interface Rules {
   bots?: number;
   /** The bots' skill, 0 (novice) to 7 (godlike) as in UT2004 (bot.ts's SKILL when absent). */
   botSkill?: number;
-  /** The game: capture the flag (the default) or survival against xenomorph waves (survival/). */
-  mode?: 'ctf' | 'survival';
+  /** The game: capture the flag (the default), survival (survival/) or deathmatch (deathmatch/). */
+  mode?: GameMode;
 }
 
 /**

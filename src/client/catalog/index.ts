@@ -2,7 +2,7 @@
 // A plain table, not MAPS: importing src/shared/maps.ts would pull every map's geometry into the
 // main bundle. catalog.test.ts checks the table against MAPS.
 import { ROLE, roleOf, rolesOf } from '../../shared/kit';
-import type { GameMode } from '../../shared/survival';
+import type { GameMode } from '../../shared/mode';
 
 export type ClassKey = 'marine' | 'ninja' | 'astronaut' | 'xeno' | 'hunter';
 
@@ -36,6 +36,7 @@ export const MAP_KEYS: readonly string[] = MAP_LIST.map(m => m.key);
 export const MODES: readonly { key: GameMode; name: string }[] = [
   { key: 'ctf', name: 'Capture the flag' },
   { key: 'survival', name: 'Survival' },
+  { key: 'deathmatch', name: 'Deathmatch' },
 ];
 
 export const CLASSES: readonly { key: ClassKey; name: string }[] = [

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { serve } from './index';
+import { modeOf } from '../shared/mode';
 import { queryRules } from './query';
 
 const port = Number(process.env.PORT) || 8787;
@@ -9,7 +10,7 @@ const port = Number(process.env.PORT) || 8787;
 const botSkill = process.env.BOT_SKILL ? Number(process.env.BOT_SKILL) : undefined;
 const defaults = {
   map: process.env.MAP,
-  mode: process.env.MODE === 'survival' ? 'survival' : 'ctf',
+  mode: modeOf(process.env.MODE),
   bots: Number(process.env.BOTS) || 0,
   botSkill,
 } as const;

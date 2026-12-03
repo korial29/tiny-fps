@@ -1,5 +1,5 @@
 import { mapKey, mapOf } from '../../shared/maps';
-import { modeOf } from '../../shared/survival';
+import { modeOf } from '../../shared/mode';
 import { looked, setNeutral } from '../survival/look';
 import { parseText } from '../../shared/protocol/text';
 import type { ClientText, ServerText } from '../../shared/protocol/text';

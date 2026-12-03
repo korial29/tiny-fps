@@ -2,20 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
 import { ROLE } from '../kit';
 import { ROOFTOPS } from '../map';
+import { modeOf } from '../mode';
 import type { ServerText } from '../protocol/text';
 import { Room } from '../room';
 import { FLAG } from '../types';
 import type { Conn, Rules } from '../types';
-import {
-  HUMANS,
-  NEUTRAL_COLOR,
-  SURVIVAL_TIME,
-  WAVE_BREAK,
-  XENOS,
-  XENO_COLOR,
-  humanRole,
-  modeOf,
-} from '.';
+import { HUMANS, NEUTRAL_COLOR, SURVIVAL_TIME, WAVE_BREAK, XENOS, XENO_COLOR, humanRole } from '.';
 
 /** A peer that keeps the texts the room sends it. */
 const peer = () => {
@@ -45,7 +37,7 @@ const roster = (c: ReturnType<typeof peer>) => {
 const room = (rules: Partial<Rules>) => new Room(rules, ROOFTOPS);
 
 describe('survival: the mode', () => {
-  it('reads anything but survival as capture the flag', () => {
+  it('reads an unknown mode as capture the flag', () => {
     expect([modeOf('survival'), modeOf('ctf'), modeOf(undefined), modeOf('x')]).toEqual([
       'survival',
       'ctf',

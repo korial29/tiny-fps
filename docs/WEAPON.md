@@ -350,6 +350,9 @@ Rule / Value
   FIRE press counts one `pushes` (a press, not a hold: `pressed` keeps the last step's FIRE). `lock`
   runs down from `LOCK_TICKS` (300, 5 s) to 1 and waits for the host. Bots click too (`clicks` in
   `bot/persona.ts`).
+- Gap: They close in to `LOCK_GAP` (1 m, times their mean size) over the first 20 ticks, each half the
+  way (`close()` in `room/melee.ts`), so that shots meet the bodies as drawn. One with no floor there
+  stays.
 - Ends: Once both have had their ticks (one waits for the other's late inputs `LOCK_WAIT` at most), the
   one with the most presses wins: the other takes `LOCK_HP` (3), which kills him if he is too weak, or
   the katana's shock thrown along the winner's look. A tie throws both apart at `LOCK_KNOCK` (12 m/s),

@@ -1,5 +1,5 @@
-// The two of a saber lock drawn chest to chest: the rules leave each where he struck from, up to 3 m
-// from the other, where no blade could meet the other's. Pure.
+// The two of a saber lock drawn chest to chest: the rules bring them there over the lock's first third
+// of a second (room/melee.ts close()), unless there is no floor, and this makes up the rest. Pure.
 import { KITS, ROLE } from '../../shared/kit';
 import { CUT } from '../../shared/types';
 import type { Choice, PlayerState } from '../../shared/types';

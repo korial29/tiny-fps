@@ -1,7 +1,22 @@
-import { HEAVY, LOCK_TICKS, SHOCK_KNOCK, SHOCK_TICKS, DAZE_TICKS } from '../constants/blade';
+import {
+  HEAVY,
+  LOCK_GAP,
+  LOCK_TICKS,
+  SHOCK_KNOCK,
+  SHOCK_TICKS,
+  DAZE_TICKS,
+} from '../constants/blade';
 import { RAIL_TICKS } from '../constants/guns';
 import { STUMBLE_KNOCK, STUMBLE_TICKS } from '../constants/movement';
-import { PUNCHES, TAILS, PUNCH_HITS, PUNCH_MEMORY, PUNCH_STUN } from '../constants/health';
+import { TICK_HZ } from '../constants/core';
+import {
+  GLORY_DASH,
+  PUNCHES,
+  TAILS,
+  PUNCH_HITS,
+  PUNCH_MEMORY,
+  PUNCH_STUN,
+} from '../constants/health';
 import { crossing, knock, limbOf, sting, strike, swingOf } from '../blade';
 import { felled } from '../gun';
 import { forward, stumble } from '../physics';
@@ -10,10 +25,39 @@ import { FRAG } from '../protocol/text';
 import { beam } from '../rail';
 import { slashed, struck } from '../rover/hits';
 import { CUT, FALL } from '../types';
+import { ray } from '../world';
 import { SEATS, FREE, pick } from './shared';
 import { reap } from './sickle';
 import type { Player } from './shared';
 import type { Room } from '../room';
+
+/** How far under his feet a player drawn into a saber lock must find a floor, metres. */
+const SOLE = 0.6;
+
+/**
+ * The two of a saber lock close in on each other to LOCK_GAP, each half the way, over the lock's first
+ * GLORY_DASH ticks (act() in gun.ts), so that they are where they are drawn. One with no floor there (a
+ * gap between two roofs) stays where he is.
+ */
+const close = (room: Room, a: Player, b: Player): void => {
+  const [dx, dz] = [b.state.x - a.state.x, b.state.z - a.state.z];
+  const d = Math.hypot(dx, dz);
+  const size = ((room.kit(a).size ?? 1) + (room.kit(b).size ?? 1)) / 2;
+  const by = (d - LOCK_GAP * size) / 2;
+  if (d < 1e-6 || by <= 0) {
+    return;
+  }
+  for (const [{ state: q }, way] of [
+    [a, by / d],
+    [b, -by / d],
+  ] as const) {
+    const [x, z] = [dx * way, dz * way];
+    if (ray(room.world, [q.x + x, q.y + 0.1, q.z + z], [0, -1, 0], SOLE) < SOLE) {
+      const v = TICK_HZ / GLORY_DASH;
+      [q.vx, q.vz] = [Math.fround(x * v), Math.fround(z * v)];
+    }
+  }
+};
 
 /** The close and the rail weapons: blade cuts, punches and the rail gun's bolt. */
 export const striking = {
@@ -59,6 +103,7 @@ export const striking = {
         Object.assign(a.state, { ...FREE, lock: LOCK_TICKS, foe: b.info.id, pressed: true });
         Object.assign(a.state, { swing: 0, charge: 0, stun: 0, zap: false, vx: 0, vz: 0 });
       }
+      close(this, p, locked);
       foes = foes.filter(q => q !== locked);
     }
     if (!foes.length && !cars.length) {

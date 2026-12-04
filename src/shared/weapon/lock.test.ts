@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EAST, SWORD, match, swing } from '../../../test/weapon';
-import { LOCK_HP, LOCK_KNOCK, LOCK_TICKS, CUTS } from '../constants/blade';
-import { HP_MAX } from '../constants/health';
+import { LOCK_GAP, LOCK_HP, LOCK_KNOCK, LOCK_TICKS, CUTS } from '../constants/blade';
+import { GLORY_DASH, HP_MAX } from '../constants/health';
 import { SNAP_EVERY } from '../constants/core';
 import { CUT, KEY } from '../types';
 
@@ -13,10 +13,10 @@ describe('a saber lock', () => {
    * Cy (red, at 0 facing east) and Bob (blue, 2 m east facing west) both thrust on the same ticks,
    * to the strike: the blades lock. Returns the match.
    */
-  const lock = () => {
+  const lock = (apart = 2) => {
     const m = match();
     m.put(m.cy, 0, 0, SWORD);
-    m.put(m.bob, 2, 0, { ...SWORD, yaw: WEST });
+    m.put(m.bob, apart, 0, { ...SWORD, yaw: WEST });
     m.ticks(SNAP_EVERY);
     for (let k = 0; k <= CUTS[CUT.THRUST].strike; k++) {
       m.send(m.cy, k ? FORWARD : FIRE | FORWARD);
@@ -54,8 +54,30 @@ describe('a saber lock', () => {
     expect(m.snap(m.ann).players.find(p => p.id === 2)).toMatchObject({ foe: 1 });
   });
 
+  it('brings the two chest to chest, LOCK_GAP apart, each half the way', () => {
+    const m = lock(3);
+    expect(m.state(m.bob).x - m.state(m.cy).x).toBeGreaterThan(LOCK_GAP + 0.5);
+    const mid = (m.state(m.cy).x + m.state(m.bob).x) / 2;
+    both(
+      m,
+      GLORY_DASH + 2,
+      () => 0,
+      () => 0,
+    );
+    const [a, b] = [m.state(m.cy), m.state(m.bob)];
+    expect(b.x - a.x).toBeCloseTo(LOCK_GAP, 1);
+    expect((a.x + b.x) / 2).toBeCloseTo(mid, 1);
+    expect([a.vx, a.vz, b.vx, b.vz]).toEqual([0, 0, 0, 0]);
+  });
+
   it('holds both where they stand: the keys do not move them', () => {
     const m = lock();
+    both(
+      m,
+      GLORY_DASH + 2,
+      () => 0,
+      () => 0,
+    );
     const [x, z] = [m.state(m.cy).x, m.state(m.cy).z];
     both(
       m,
@@ -113,6 +135,12 @@ describe('a saber lock', () => {
   it('lets no one step out, whatever the keys', () => {
     for (const key of [LEFT, RIGHT, BACK, KEY.DASH, KEY.JUMP, KEY.SPECIAL]) {
       const m = lock();
+      both(
+        m,
+        GLORY_DASH + 2,
+        () => key,
+        () => 0,
+      );
       const { x, z } = m.state(m.cy);
       both(
         m,

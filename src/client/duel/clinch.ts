@@ -1,7 +1,7 @@
 // A saber lock as drawn (docs/WEAPON.md "Saber locks"): what one of the two keeps from frame to frame
 // while the blades are crossed. Both read the same presses, so each one's blade is where the other's
 // meets it. Pure.
-import { LOCK_LEAD, LOCK_TICKS } from '../../shared/constants/blade';
+import { LOCK_GAP, LOCK_LEAD, LOCK_TICKS } from '../../shared/constants/blade';
 import { TICK_HZ } from '../../shared/constants/core';
 import { sabering } from '../../shared/gun';
 import type { PlayerState } from '../../shared/types';
@@ -74,8 +74,8 @@ export const newClinch = (): Clinch => ({
   ...{ hits: 0, won: WON, feet: [] },
 });
 
-/** How far apart the two are drawn while their blades are locked, metres: chest to chest over them (they lock up to 3 m apart). */
-export const CLOSE_IN = 1;
+/** How far apart the two are drawn while their blades are locked, metres: chest to chest over them, as the rules bring them. */
+export const CLOSE_IN = LOCK_GAP;
 /** How far past the middle the one LOCK_LEAD presses ahead drives the blades, and what a press adds to their speed (metres, m/s). */
 const DRIVE = 0.15;
 const HEAVE = 1.1;

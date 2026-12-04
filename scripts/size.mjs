@@ -174,7 +174,7 @@ const BUDGETS = [
   // 73,230 B: the bots' miss share.
   // 75,136 B: the xenomorph bots' climbs, ambush and flight up a wall (the user, 2026-12-02).
   // 75,776 B: the ninja's wind-up throws (PR #574).
-  { file: 'dist/local.js', max: 79_872 }, // the ninja's grapple, approved by the user 2026-12-04
+  { file: 'dist/local.js', max: 81_408 }, // 79,872 B until the bots' stairs, low openings and fewer falls (the user, 2026-12-04)
 ];
 
 // The chunks loaded on demand (import()), by name (the file's, less its hash): each is measured

@@ -144,7 +144,7 @@ const BUDGETS = [
   // 366,592 B: the deathmatch mode, approved by the user 2026-12-03.
   // 385,024 B: the ninja's grapple, approved by the user 2026-12-04.
   // 389,120 B: the blade duel's struggle and sounds, approved by the user 2026-12-04.
-  { file: 'dist/index.js', max: 393_216 }, // the Tesla link gun, approved by the user 2026-12-04 (384 KB, from 383 KB)
+  { file: 'dist/index.js', max: 393_728 }, // 393,216 B until Seraphfall's materials and see-through feathers (the user, 2026-12-04)
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).
@@ -229,7 +229,8 @@ const LAZY = {
   // 13,444 B with round links, the collarbone, the heart and the sword (polish pass 3, 2026-12-01).
   // 14,928 B with fluted plates and their blades, the round broken ring (polish pass 4, 2026-12-01).
   // 16,937 B with the skull's face, the camps' relief, ruff and knuckles (polish pass 5, 2026-12-01).
-  seraphfall: 17_408,
+  // 20,564 B with its materials, its stairs and its walked bones (the user, 2026-12-04: raise it as needed).
+  seraphfall: 20_992,
 };
 
 const imports = src => [

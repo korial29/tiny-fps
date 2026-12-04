@@ -1,3 +1,4 @@
+import { aimRunner } from '../hunter/repeater/view';
 import { BLOW, EXEC, GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
@@ -345,6 +346,10 @@ export const stance = (r: Runner) => {
     }
     pose = carried(pose, s, r);
     s = solve(pose);
+  } else if (r.repeating && r.aim > 0.01 && !busy) {
+    // The Hunter's wrist laser: his arm out at what he fires at.
+    pose = aimRunner(pose, s, r.focus, r.aim);
+    s = solve(pose);
   } else if (r.look?.role === ROLE.HUNTER && handOf(p) === 0 && !p.sided && !busy) {
     pose = shafted(pose, r);
     s = solve(pose);
@@ -352,7 +357,7 @@ export const stance = (r: Runner) => {
     (r.aim > 0.01 || checking(r) > 0.01) &&
     // A bomb is not aimed as a gun: the hand hangs until it throws.
     !(r.look?.role === ROLE.NINJA && bombIn(p)) &&
-    (p.ammo >= 0 || r.repeating || ((p.railed || p.rifled) && r.look?.role === ROLE.NINJA)) &&
+    (p.ammo >= 0 || ((p.railed || p.rifled) && r.look?.role === ROLE.NINJA)) &&
     !p.fists &&
     !busy
   ) {

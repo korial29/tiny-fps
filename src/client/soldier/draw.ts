@@ -2,11 +2,12 @@ import { ROLE } from '../../shared/kit';
 import { LIMB } from '../../shared/types';
 import { PAD } from '../armor/regions/colours';
 import { armor } from '../armor/wear';
+import { smokes } from '../cigar';
 import { inv } from '../body/constants';
 import { liveryOf } from '../deathmatch/livery';
 import { dashing, strain } from '../expression';
 import { toneFor } from '../features';
-import { flesh } from '../flesh';
+import { flesh, hoodOf } from '../flesh';
 import { handOf } from '../gun/reload';
 import { STYLE, styleOf } from '../hair/constants';
 
@@ -180,6 +181,7 @@ export const soldier = (
     hurt: r.hurt / HURT,
     effort: strain(p),
     focus: Math.max(r.aim, +!!p.charge),
+    bite: smokes({ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0 }),
     shout: +(r.prog >= 0 || dashing(p) || !!r.mount),
     grin: +(r.grin > 0),
     anger: Math.min((2 * r.mad) / MAD, 1),
@@ -221,8 +223,10 @@ export const soldier = (
     }
     skin(out, sk, at, colors, face);
     if (hood !== undefined) {
-      // The hood painted on the head, the face under the guard pressed in.
-      dress(out, from, sk, s.pos[J.HEAD], s.rot[J.HEAD], hood);
+      // The hood painted on the head, the face under the guard pressed in; its opening where the
+      // shader's is (flesh.ts), worked out at rest, with a face.
+      const bare = face ? hoodOf(sk, hood, face)[0] : undefined;
+      dress(out, from, sk, s.pos[J.HEAD], s.rot[J.HEAD], hood, bare);
     }
     // The armour, cut out of the skin just drawn.
     if (armour) {

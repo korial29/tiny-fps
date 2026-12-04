@@ -1,21 +1,33 @@
-// The man's cigarillo (the user, 2026-11-14): thin, half smoked, clenched in the corner of his
-// mouth, pointing out and a little down, a band near the lips, grey ash and a glowing ember. Carried by the head
-// joint like the ninja's guard (mask.ts): made once on the man's head at rest.
+// The man's cigarillo (the user, 2026-11-14): thin, half smoked, clenched between his teeth in
+// the corner of his mouth (CH.BITE opens the teeth and the lips round it), pointing out and a
+// little up, a band near the lips, grey ash and a glowing ember. Carried by the head joint like
+// the ninja's guard (mask.ts): made once on the man's head at rest.
 import { JOINT as J, turn } from './rig';
 import type { Quat } from './rig';
 import { STRIDE, aim, dress, place, smooth, unit } from './mesh';
 import type { Vec3 } from './mesh';
-import { lipLine } from './features';
+import { BITE_R, BITE_X, lipLine } from './features';
 import { bindOf } from './skin/pose';
 import { onHead } from './skin/head';
 import { room } from './verts';
 import type { Out } from './verts';
 
-/** Where the lips hold it, metres across from the mouth's middle (to his right), and the way it points. */
-export const HOLD_X = 0.013;
-const AXIS = unit([0.28, -0.14, -0.95]);
+/** Where the teeth hold it, metres across from the mouth's middle (to his right), and the way it points: out, a little up with the bite. */
+export const HOLD_X = BITE_X;
+const AXIS = unit([0.28, 0.05, -0.95]);
 /** What is left of it out of the mouth, half smoked, and its radius. */
-export const [LEN, R] = [0.05, 0.0042];
+export const [LEN, R] = [0.05, BITE_R];
+
+/** Whether a runner has the cigar in his mouth: a man's bare face, near enough, not down. */
+export const smokes = (o: {
+  lod: number;
+  build: number;
+  helmets: boolean;
+  ninja: boolean;
+  xeno: boolean;
+  isHunter: boolean;
+  down: boolean;
+}) => !!o.lod && !o.build && !o.helmets && !o.ninja && !o.xeno && !o.isHunter && !o.down;
 const [LEAF, BAND, ASH] = [
   [0.24, 0.13, 0.06],
   [0.55, 0.12, 0.08],
@@ -28,7 +40,8 @@ export const EMBER = [2.2, 0.32, 0.05];
 const make = (fine: boolean): number[] => {
   const sides = fine ? 10 : 4;
   const y = lipLine(HOLD_X) - 0.0008;
-  // Its mouth end a few millimetres behind the lips.
+  // Its mouth end a few millimetres behind the lips, the leaf on into the mouth past the teeth
+  // that grip it: no gap round it between them.
   const at: Vec3 = [HOLD_X, y, onHead(HOLD_X, y) + 0.004];
   const frame = aim(AXIS, [0, 1, 0]);
   const out: number[] = [];
@@ -36,9 +49,9 @@ const make = (fine: boolean): number[] => {
     ? [
         [
           [
-            [0, -0.003],
-            [R * 0.8, -0.003],
-            [R * 0.95, 0],
+            [0, -0.008],
+            [R * 0.85, -0.008],
+            [R * 0.97, -0.006],
             [R, 0.007],
           ],
           LEAF,
@@ -80,8 +93,8 @@ const make = (fine: boolean): number[] => {
     : [
         [
           [
-            [0, -0.003],
-            [R * 0.85, -0.003],
+            [0, -0.008],
+            [R * 0.85, -0.008],
             [R, LEN - 0.009],
           ],
           LEAF,

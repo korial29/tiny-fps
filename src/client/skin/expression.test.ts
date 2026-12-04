@@ -3,7 +3,7 @@ import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { rest, solve } from '../rig';
 import { body, skin } from './pose';
-import { eyesOf, hairOf, palette, shaved } from './head';
+import { TEETH, eyesOf, hairOf, palette, shaved } from './head';
 import {
   CH,
   CHANNELS,
@@ -175,10 +175,18 @@ describe('skin', () => {
       expect(out / corner.length).toBeGreaterThan(0.002);
       expect(Math.abs(moved(still, smile, brow, 1))).toBeLessThan(1e-4);
       expect(moved(still, d(CH.FROWN), corner, 1)).toBeLessThan(-0.002);
-      // The lips off the teeth: the line between them is the teeth's colour.
-      const teeth = colors[24];
-      const bared = d(CH.GRIT).filter(r => Math.abs(r[6] - teeth[0] * 1) < 0.02 && r[9] > 0.6);
-      expect(bared.length).toBeGreaterThan(4);
+      // The lips off the teeth: the teeth are pieces of their own (KIND.TEETH). Those showing
+      // are the palette's teeth colour in shade (at most 0.82 of it), always darker than the eye
+      // whites (0.85 and over), which an assertion on the colour alone mistook for them.
+      const grit = d(CH.GRIT);
+      const lit = kind(KIND.TEETH).filter(i => grit[i][6] > 0.6);
+      expect(lit.length).toBeGreaterThan(4);
+      for (const i of lit) {
+        expect(grit[i][6]).toBeLessThanOrEqual(colors[TEETH][0] * 0.82);
+        expect(grit[i][6]).toBeLessThan(0.8);
+      }
+      // Baring them parts the lips: the upper lip's edge rises off the teeth.
+      expect(moved(still, grit, near(0.004, 1.6385, 0.004), 1)).toBeGreaterThan(0);
       // A squint: the lower lids' edges up.
       const lower = kind(KIND.LID_L).filter(i => Math.abs(s.v[i * 6] - EYE[0]) < 0.002);
       const top = (x: number[][]) => Math.max(...lower.map(i => x[i][1]));

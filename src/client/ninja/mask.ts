@@ -413,9 +413,19 @@ const make = (far: boolean): number[] => {
  * Dresses the head of the skin `s` just drawn into `out` from `from` (skin(), in the order of its
  * triangles' corners), on the head joint at `at` turned by `q`: the hood painted on it (the head,
  * the neck and the skin at the neck's foot, but the opening round the eyes, soft at its edge), and
- * the face under the guard pressed in behind it.
+ * the face under the guard pressed in behind it. With `bare`, each vertex's bare share is taken
+ * from it (flesh.ts's hoodOf(), worked out at rest) rather than from where the face's expressions
+ * put the vertex: as the shader's hood does.
  */
-export const dress = (out: Out, from: number, s: Skin, at: Vec3, q: Quat, build = 0) => {
+export const dress = (
+  out: Out,
+  from: number,
+  s: Skin,
+  at: Vec3,
+  q: Quat,
+  build = 0,
+  bare?: ArrayLike<number>,
+) => {
   const o = bindOf(0)[J.HEAD];
   const k = build ? HEAD_SCALE : 1;
   const back: Quat = [-q[0], -q[1], -q[2], q[3]];
@@ -437,7 +447,7 @@ export const dress = (out: Out, from: number, s: Skin, at: Vec3, q: Quat, build 
     const w = from + h * STRIDE;
     if (DONE[i] != stamp) {
       DONE[i] = stamp;
-      BARE[i] = -1;
+      BARE[i] = bare ? bare[i] : -1;
       PRESS[i * 3] = NaN;
       const l = turn(back, [buf[w] - at[0], buf[w + 1] - at[1], buf[w + 2] - at[2]]);
       const [x, y, z] = [l[0] / k + o[0], l[1] / k + o[1], l[2] / k + o[2]];
@@ -447,8 +457,10 @@ export const dress = (out: Out, from: number, s: Skin, at: Vec3, q: Quat, build 
       const a = Math.atan2(x, cz - z);
       const qa = Math.abs(a);
       // How far inside the opening, metres: bare beyond 12 mm, eased, the hood's black outside it.
-      const inside = Math.min(y - under(a), arch(a) - y, (SLIT - qa) * 0.08);
-      BARE[i] = clamp(inside / 0.012) ** 2 * (3 - 2 * clamp(inside / 0.012));
+      if (!bare) {
+        const inside = Math.min(y - under(a), arch(a) - y, (SLIT - qa) * 0.08);
+        BARE[i] = clamp(inside / 0.012) ** 2 * (3 - 2 * clamp(inside / 0.012));
+      }
       // Under the guard: drawn in behind its inner face. Under the hood's cloth: what stands out
       // of the skull (the ears) is drawn in under it.
       const guarded = covers(qa, y);
@@ -470,13 +482,13 @@ export const dress = (out: Out, from: number, s: Skin, at: Vec3, q: Quat, build 
         }
       }
     }
-    const bare = BARE[i];
-    if (bare < 0) {
+    const share = BARE[i];
+    if (share < 0) {
       continue;
     }
-    buf[w + 6] = CLOTH[0] + (buf[w + 6] - CLOTH[0]) * bare;
-    buf[w + 7] = CLOTH[1] + (buf[w + 7] - CLOTH[1]) * bare;
-    buf[w + 9] = CLOTH[2] + (buf[w + 9] - CLOTH[2]) * bare;
+    buf[w + 6] = CLOTH[0] + (buf[w + 6] - CLOTH[0]) * share;
+    buf[w + 7] = CLOTH[1] + (buf[w + 7] - CLOTH[1]) * share;
+    buf[w + 9] = CLOTH[2] + (buf[w + 9] - CLOTH[2]) * share;
     if (PRESS[i * 3] === PRESS[i * 3]) {
       [buf[w], buf[w + 1], buf[w + 2]] = [PRESS[i * 3], PRESS[i * 3 + 1], PRESS[i * 3 + 2]];
     }

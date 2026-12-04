@@ -301,8 +301,12 @@ describe('soldier', () => {
   });
 
   it('turns with its yaw: the whites of the eyes, at the front of the face, go where it looks', () => {
+    // The whites are shaded now (about 0.6, 0.55, 0.52 at the corners), so they are told from the
+    // skin by being light and grey: the skin is at least 0.25 redder than blue.
     const eyes = (yaw: number) =>
-      rows(draw({ yaw })).filter(p => p[1] > 1 + 1.55 && p[4] + p[5] + p[6] > 2.4);
+      rows(draw({ yaw })).filter(
+        p => p[1] > 1 + 1.55 && p[4] + p[5] + p[6] > 1.3 && p[4] - p[6] < 0.15,
+      );
     const [a, b] = [eyes(0), eyes(Math.PI / 2)];
     const mean = (v: number[][], i: number) => v.reduce((s, p) => s + p[i], 0) / v.length;
     expect(a.length).toBeGreaterThan(10);
@@ -682,7 +686,22 @@ describe('a runner’s face (expression.ts): what he does shows on it', () => {
     const still = new Map<number, Runner>();
     play(still, [man({ ammo: 5 })], 30);
     r = play(still, [man({ ammo: 4, shots: 1 })], 12);
-    expect(wears(r, POSE.FOCUS)).toBe(true);
+    // He bites his cigar (CH.BITE): the clench takes the place of the pressed lips, so the pose
+    // is the focus without PRESS.
+    expect(r.face.w[CH.BITE]).toBe(1);
+    expect(
+      wears(
+        r,
+        POSE.FOCUS.filter(([ch]) => ch != CH.PRESS),
+      ),
+    ).toBe(true);
+    expect(r.face.w[CH.PRESS]).toBe(0);
+    // Far away (no cigar), the whole focus, lips pressed included.
+    const far = new Map<number, Runner>();
+    play(far, [man({ ammo: 5 })], 30, 0);
+    const aimed = play(far, [man({ ammo: 4, shots: 1 })], 12, 0);
+    expect(aimed.face.w[CH.BITE]).toBe(0);
+    expect(wears(aimed, POSE.FOCUS)).toBe(true);
     r = play(still, [man({ ammo: 4, shots: 1 })], 180);
     expect(r.face.w[CH.SQUINT]).toBeLessThan(0.2);
     // A dash: a shout, at once, and gone soon after.

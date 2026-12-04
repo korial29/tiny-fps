@@ -40,6 +40,10 @@ import { BOOT_LAYER, SUIT } from '../constants';
 // quaternions blended as k() blends two joints'. That z is in its red, all CHITIN_X's,
 // put back here, and a fin's chord in its green and blue, stretched by R[0].x as the tail is; a red under 0 is the first ring's, which goes with Sq's first frame alone.
 // Sm 6 is a placed piece in Sc[0], as dark as its own colour is under the Hunter's alloy (hunter/paint.ts).
+// The scalp's hair (Sm 1): a triangle with any hair on a corner takes the hair layer, whole from
+// the crown down (TOP), and Wa from -0.47 at a corner with no hair to -0.04 at one all hair: frag.ts
+// fades the hair look into the skin's by it, across the triangles, instead of switching per
+// triangle in steps, and gives the short hair a duller sheen than a woman's long hair.
 // fz() is dissolve() in grasp.ts for a piece the bolt burns (Fz of the way): a triangle past its
 // share collapses to a point, the others drift up and out and glow violet white (ARC), unlit.
 export const VERT = `#version 300 es
@@ -66,10 +70,10 @@ ${INST_VERT_INIT}
 if(Y>.5){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(q,1,1);P=J[0]*q.x+J[1]*q.y+J[2];N=vec3(0);C=vec4(0);return;}
 if(Sm==1){vec4 h=g(Sb.y+gl_VertexID);k(int(h.x),P,N);int a=int(h.y);vec3 l=Sp[a];l+=(Sp[int(h.z)]-l)*h.w;l*=sh;
 if(hb.x>=0.&&(hb.y>.5||a==${REGION.FLESH}))l=vec3(${CLOTH})+(l-vec3(${CLOTH}))*hb.x;
-float hw=0.;for(int i=0;i<3;i++){vec4 o=g(Sb.y+gl_VertexID/3*3+i);hw+=int(o.y)==${REGION.HAIR}?1.-(int(o.z)!=${REGION.HAIR}?o.w:0.):int(o.z)==${REGION.HAIR}?o.w:0.;}hw/=3.;
+float hw=0.;for(int i=0;i<3;i++){vec4 o=g(Sb.y+gl_VertexID/3*3+i);hw+=int(o.y)==${REGION.HAIR}?1.-(int(o.z)!=${REGION.HAIR}?o.w:0.):int(o.z)==${REGION.HAIR}?o.w:0.;}hw/=3.;float hv=a==${REGION.HAIR}?1.-(int(h.z)!=${REGION.HAIR}?h.w:0.):int(h.z)==${REGION.HAIR}?h.w:0.;
 float bw=float(${BARE_REGIONS.map(r => `a==${r}`).join('||')})*(hb.x<0.?1.:hb.x);
 float cw=Sb.w!=3?0.:${SUIT.map(r => `a==${r}`).join('||')}?1.:a==${REGION.FLESH}&&hb.x>=0.?1.-hb.x:0.;
-C=vec4(l.xy,a==${UNLIT[0]}||a==${UNLIT[1]}?-2.:Sb.w==2&&a!=${REGION.BELT}?a==${REGION.HAIR}?${GLOSS}:${CHITIN}:hw>.5&&hb.x<0.?${HAIR_ROOT}-${HAIR_SPAN}*clamp((${TOP}-ry)/.3,0.,1.):-1.+(${SKIN_LAYER}+1.)*bw+(${WEAVE}+1.)*cw+(Sb.w==3&&a==${REGION.UPPER}?${BOOT_LAYER - WEAVE}:0.),l.z);fz();gl_Position=m*vec4(P,1);return;}
+C=vec4(l.xy,a==${UNLIT[0]}||a==${UNLIT[1]}?-2.:Sb.w==2&&a!=${REGION.BELT}?a==${REGION.HAIR}?${GLOSS}:${CHITIN}:hw>.02&&hb.x<0.?${HAIR_ROOT}-${HAIR_SPAN}*(.12+.88*clamp((${TOP}-ry)/.3,0.,1.)):-1.+(${SKIN_LAYER}+1.)*bw+(${WEAVE}+1.)*cw+(Sb.w==3&&a==${REGION.UPPER}?${BOOT_LAYER - WEAVE}:0.),l.z);Wa=hw>.02&&hb.x<0.&&a!=${UNLIT[0]}&&a!=${UNLIT[1]}?-.04-.43*(1.-sqrt(hv)):0.;fz();gl_Position=m*vec4(P,1);return;}
 if(Sm==2){int b=Sb.y+gl_VertexID*${PLATE},j,K,t;vec4 h=g(b),G4=g(b+4),R4=g(b+5);j=int(h.y);K=int(h.z);t=int(h.x)*3;
 vec3 X[3],Z[3],W3[3],M3[3],XR[3],RR[3];
 for(int i=0;i<3;i++){k(int(g(Sb.z+t+i).x),X[i],Z[i]);XR[i]=kr;}

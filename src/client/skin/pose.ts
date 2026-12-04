@@ -22,6 +22,7 @@ import {
   clamp,
 } from './head';
 import { SWING_R } from './lofts';
+import { sex } from './traits';
 import type { Skin } from './lofts';
 import { shape } from './shape';
 
@@ -143,12 +144,9 @@ export const BUST = 0.028;
 /** Where it is fullest, metres up (the user, 2026-11-11: a little higher; it was 1.345). */
 export const BUST_Y = 1.37;
 
-/** How much larger her eyes are than his. */
-export const EYES = 0.09;
-
 export const generate = (lod: number, build: number, xeno = false): Skin => {
   female(+(build == BUILD.FEMALE));
-  eyes(1 + EYES * fem);
+  eyes(sex(fem).eyes);
   try {
     const s = shape(lod, xeno);
     return build ? retarget(s, build) : s;
@@ -402,7 +400,11 @@ export const mouthed = (colors: number[][], face?: ArrayLike<number>) => {
   if (flush) {
     pal[BLUSH] = colors[BLUSH].map((c, i) => c * (1 + flush * [0.14, -0.12, -0.12][i]));
   }
-  const open = clamp(Math.max((face?.[CH.JAW] ?? 0) * 4, (face?.[CH.GRIT] ?? 0) * 3));
+  // The cigar's bite parts the lips on one side, onto the teeth: the inside of the lips half as
+  // dark, or it would hide them.
+  const open = clamp(
+    Math.max((face?.[CH.JAW] ?? 0) * 4, (face?.[CH.GRIT] ?? 0) * 3, (face?.[CH.BITE] ?? 0) * 0.5),
+  );
   if (open) {
     pal[LINE] = colors[LINE].map((c, i) => c + (MOUTH[i] - c) * open);
     pal[INNER] = colors[INNER].map((c, i) => c + (MOUTH[i] * 1.5 - c) * open);

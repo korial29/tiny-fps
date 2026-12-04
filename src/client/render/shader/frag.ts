@@ -31,7 +31,7 @@ import {
   TARP,
   TARP_GLSL,
 } from '../../hulk/paint';
-import { PLATES, SIZE } from '../../textures';
+import { LAYERS, PLATES, SIZE } from '../../textures';
 import {
   ABYSS_LAYER,
   SERAPH_HAZE,
@@ -276,7 +276,7 @@ t.rgb*=1.-.3*prk;
 #endif
 vec3 c=mix(vec3(C.xy,C.w),t.rgb,s);
 vec3 n=normalize(normalize(N)+cg),dx=dFdx(P),dy=dFdy(P),a=cross(dy,n),b=cross(n,dx);
-float kb=FL(clamp(-(L+1.)/.06,0.,1.)*step(-1.08,L)*step(L,-.5)),pw=max(length(dx),length(dy));
+float sc=step(-1.497,L)*step(L,-1.443)*step(-.49,Wa)*step(Wa,-.02),hz=sc*clamp((-Wa-.04)/.43,0.,1.),kb=FL(max(clamp(-(L+1.)/.06,0.,1.)*step(-1.08,L)*step(L,-.5),hz)),pw=max(length(dx),length(dy));
 float f1=kb*(1.-smoothstep(.35,1.,pw*1500.)),f2=kb*(1.-smoothstep(.35,1.,pw*600.)),f3=kb*(1.-smoothstep(.35,1.,pw*180.));
 float pore=0.,n6=0.,n18=0.,n9=0.;
 if(kb>0.){pore=smoothstep(.62,.86,n3(Rp*1500.));float ma=n3(Rp*65.)-.5,mb=n3(Rp*24.+7.)-.5,md=.09*ma+.07*mb;
@@ -343,7 +343,7 @@ c*=1.+wz*fb*(.5*(1.-t)-.2-.6*smoothstep(.12,0.,t));h+=wz*fb*.0012*(1.-t);
 float tie=smoothstep(.383,.387,y)*(1.-smoothstep(.399,.403,y)),sp=smoothstep(.0035,.001,abs(abs(Rp.x)-.089))*step(Rp.z,-.125)*step(y,.075);
 c=mix(c,vec3(.2,.19,.18),tie*.8)*(1.-.8*sp);h+=tie*.0015-.001*sp;}
 #endif
-float ah=1.,kh=FL(step(-1.497,L)*step(L,-1.443)*smoothstep(.02,.12,(-1.45-L)/.04)),hp=max(length(dx),length(dy)),st=0.,st2=0.;
+float ah=1.,kh=FL(step(-1.497,L)*step(L,-1.443)*smoothstep(.02,.12,(-1.45-L)/.04)*(1.-hz)),hp=max(length(dx),length(dy)),st=0.,st2=0.;
 vec3 Tn=-nz((dFdx(L)*a+dFdy(L)*b)*sign(det));Tn=nz(Tn-n*dot(Tn,n));
 if(kh>0.){for(int i=-3;i<=3;i++){vec3 q=P+Tn*float(i)*.011;st+=vn3(q*650.);st2+=vn3(q*200.+4.);}
 st=clamp(.5+(st/7.-.5)*1.7,0.,1.);st2=clamp(.5+(st2/7.-.5)*2.6,0.,1.);
@@ -371,7 +371,7 @@ if(abs(L-(${HULL}))<.005)${PANEL}
 #endif
 vec3 m=normalize(abs(det)*n-sign(det)*f*(dFdx(h)*a+dFdy(h)*b)+n*1e-9);
 float dm=step(abs(L-${TEX.STEEL + DULL}),.01);
-${SPEC_OF}if(kt>0.)R=vec2(.22*kg,40.);if(kr>0.)R=vec2(.5*(.3+.7*rr),36.);
+${SPEC_OF}R=mix(R,SP[${LAYERS}],sc);if(kt>0.)R=vec2(.22*kg,40.);if(kr>0.)R=vec2(.5*(.3+.7*rr),36.);
 #ifdef BEACH
 if(bs)R=mix(vec2(.03,10.),vec2(.16,60.),bw);
 if(hk>0.)R=vec2(.7*hk,260.);
@@ -386,7 +386,7 @@ vec3 wr=vec3(.38,.16,.1),sw=clamp((dot(m,O)+wr)/(1.+wr),0.,1.)*smoothstep(-.35,.
 ${SHADE}
 ${LIGHT}
 vec3 Hh=nz(O+V),T1=nz(Tn+m*(-.1+.12*(st-.5))),T2=nz(Tn+m*(.15+.12*(st-.5)));float d1=dot(T1,Hh),d2=dot(T2,Hh);
-vec3 hl=kx*X*sv*smoothstep(-.15,.35,dot(n,O))*(.08*pow(max(1.-d1*d1,0.),80.)*(.5+st)+.06*c/(dot(c,vec3(.3,.5,.2))+.02)*pow(max(1.-d2*d2,0.),14.)*(.3+1.4*st2*st));
+vec3 hl=kx*(1.-.7*sc)*X*sv*smoothstep(-.15,.35,dot(n,O))*(.08*pow(max(1.-d1*d1,0.),80.)*(.5+st)+.06*c/(dot(c,vec3(.3,.5,.2))+.02)*pow(max(1.-d2*d2,0.),14.)*(.3+1.4*st2*st));
 ${BRUSH_HL}
 vec3 skp=kb*X*sv*sd*pow(max(dot(m,nz(O+V)),0.),90.)*(.07+.4*pow(clamp(1.-dot(n,V),0.,1.),5.))*(.6+.8*n9);
 #ifdef SERAPH
@@ -409,7 +409,7 @@ for(int j=0;j<4;j++)v+=texture(D,vec4(q.xy+(vec2(j&1,j>>1)*2.-1.)*${0.75 / SHADO
 w*=v/4.;}
 l+=K[i].rgb*w;
 sp+=K[i].rgb*w*pow(max(dot(m,nz(d+V)),0.),R.y);}
-c=c*mix(e(l),vec3(1.4),g)+e(sp*R.x*(1.-kx)*(1.-.75*kb)*(1.-.8*kbr)*(.4+.6*mix(1.,t.a,s))+hl+skp);
+c=c*mix(e(l),vec3(1.4),g)+e(sp*R.x*(1.-kx)*(1.-.75*max(kb,sc))*(1.-.8*kbr)*(.4+.6*mix(1.,t.a,s))+hl+skp);
 vec3 r=reflect(-V,m),k=K1(r,0.);float fr=pow(clamp(1.-dot(m,V),0.,1.),4.);
 c+=kb*k*(.01+.08*fr)*(.4+.6*sv);
 #ifdef MOON

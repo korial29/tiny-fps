@@ -23,6 +23,8 @@ export interface Mood {
   grin: number;
   /** Hit, tackled or punched by a foe: it lingers once the wince is gone. */
   anger: number;
+  /** The cigar in his mouth: clenched in his teeth (CH.BITE), whatever else his face does. */
+  bite: boolean;
   /** Where he aims from where his head points: radians to his right, and up. */
   gx: number;
   gy: number;
@@ -36,17 +38,24 @@ export const CALM: Mood = {
   shout: 0,
   grin: 0,
   anger: 0,
+  bite: false,
   gx: 0,
   gy: 0,
 };
 
 /** The expressions, each the weights of the channels it moves. */
 export const POSE = {
-  /** At rest: a soldier's face, the brows a touch low, the mouth set. */
+  /**
+   * At rest: a soldier in a fight, hard and focused, a little angry: the brows low and drawn
+   * together, the lower lids tight, the lips pressed and the corners a hair down. No smile.
+   */
   NEUTRAL: [
-    [CH.BROW_DOWN, 0.3],
-    [CH.SQUINT, 0.1],
-    [CH.SMILE, 0.1],
+    [CH.BROW_DOWN, 0.9],
+    [CH.SQUINT, 0.12],
+    [CH.TENSE, 0.35],
+    [CH.PRESS, 0.4],
+    [CH.FROWN, 0.4],
+    [CH.SNEER, 0.08],
   ],
   EFFORT: [
     [CH.BROW_DOWN, 0.5],
@@ -54,9 +63,12 @@ export const POSE = {
     [CH.JAW, 0.3],
     [CH.GRIT, 0.25],
   ],
+  /** Aiming: the rest's hard look, harder; one eye narrowed down the sights. */
   FOCUS: [
-    [CH.BROW_DOWN, 0.6],
+    [CH.BROW_DOWN, 1.1],
     [CH.SQUINT, 0.6],
+    [CH.TENSE, 0.25],
+    [CH.PRESS, 0.35],
     [CH.FROWN, 0.25],
     [CH.PUCKER, 0.2],
   ],
@@ -171,7 +183,8 @@ export interface Face {
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(Math.max(v, lo), hi);
 
 export const createFace = (id: number): Face => {
-  const w = lookOf(id);
+  // Born at rest, not blank: a picture drawn on his first frame shows the face he wears.
+  const w = expression(POSE.NEUTRAL, id);
   const k = LAYERS.map(() => 0);
   const goal = new Float32Array(TRAITS);
   // A small generator of its own: the blinks and the glances of a face are its own, and the same on every screen.
@@ -191,6 +204,8 @@ export const createFace = (id: number): Face => {
     update(dt, mood) {
       if (HOLD.pose) {
         w.set(expression(HOLD.pose, id));
+        w[CH.BITE] = +mood.bite;
+        w[CH.PRESS] *= 1 - w[CH.BITE];
         return;
       }
       t += dt;
@@ -244,6 +259,10 @@ export const createFace = (id: number): Face => {
       w[CH.LOOK_X] = lx / far;
       w[CH.LOOK_Y] = ly / far;
       w[CH.LOOK_IN] = lookIn(w[CH.LOOK_X], w[CH.LOOK_Y]);
+      // Held while the cigar is in, at once: it is there or not (a picture's first frame too).
+      w[CH.BITE] = +mood.bite;
+      // The bite parts the lips on the clenched teeth: not pressed together over them.
+      w[CH.PRESS] *= 1 - w[CH.BITE];
       const shut = clamp(Math.max(lids, blink(age)) + 0.3 * Math.max(-ly, 0));
       w[CH.BLINK] = shut;
       w[CH.BLINK_MID] = 4 * shut * (1 - shut);

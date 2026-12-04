@@ -23,6 +23,7 @@ import { newReel } from '../ninja/kusarigama/beat';
 import { far } from './common';
 import { fried, grasp } from './grasp';
 import type { Runner } from './types';
+import { FEMALE } from '../skin/traits';
 
 /** A man's haircuts (look.ts's HAIR_NAMES[0]): how long the hair stands off the scalp, the first one shaved. */
 export const LENGTHS = [0, 0.18, 0.55, 1];
@@ -60,7 +61,7 @@ export const femme = (w: Float32Array) => {
   w[CH.JOWL] = Math.min(w[CH.JOWL] * 0.5, 0.1) - 0.2;
   w[CH.CHIN] = Math.min(w[CH.CHIN] * 0.6, 0.2);
   w[CH.NOSE_W] = Math.min(w[CH.NOSE_W], 0.3);
-  w[CH.LIPS] = Math.max(w[CH.LIPS], 0) * 0.6 + 0.3;
+  w[CH.LIPS] = Math.max(w[CH.LIPS], 0) * FEMALE.fullLips[0] + FEMALE.fullLips[1];
   w[CH.LIDS] = Math.min(w[CH.LIDS], 0.3);
   w[CH.HAIR] = 0;
   w[CH.EARS] = Math.min(w[CH.EARS], 0) - 0.4;

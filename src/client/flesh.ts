@@ -84,11 +84,52 @@ const cornersOf = (s: Skin) => {
   return cs;
 };
 
+/** The hood's work at rest on a skin, by build and face traits (hoodOf()). */
+const hoods = new WeakMap<Skin, Map<string, Hood>>();
+/** The hood at rest: each vertex's bare share (-1: none), where it is pressed in (NaN: not), and the rest places it was worked out on. */
+type Hood = [bare: Float64Array, press: Float64Array, rested: Float32Array];
+
 /**
- * Where the skin `s` is in `data`, made once: its vertices and its corners (cornersOf()). With `hood`, the ninja's (build and face): dress() at
- * rest on the skin his face's traits have shaped, its pressed places taken as the rest's, and only
- * the face's expressions left for the shader, none under the guard (hidden there, and the jaw would
- * push the face through it).
+ * The ninja's hood (build `build`, face `face`) on the skin `s`, made once: dress() at rest on the
+ * skin his face's traits have shaped, none of its expressions. The shader's hood (skinOf()) and the
+ * CPU's (soldier/draw.ts) both take its bare shares, so an expression that moves the skin (the brow
+ * down over the eyes' opening) moves the hood's edge with it on both, and they draw the same.
+ */
+export const hoodOf = (s: Skin, build: number, face: ArrayLike<number>): Hood => {
+  const traits = Array.from(face).slice(TRAITS, CHANNELS);
+  const key = `${build} ${traits}`;
+  const book = hoods.get(s) ?? new Map<string, Hood>();
+  hoods.set(s, book);
+  let h = book.get(key);
+  if (h === undefined) {
+    const n = s.w.length;
+    const shaped = new Float32Array(CHANNELS);
+    shaped.set(traits, TRAITS);
+    const at = solve(rest([0, 0, 0], 0, build));
+    // Into a Verts, as in a frame: a plain array through skin() would slow it for good (V8).
+    const v = new Verts();
+    skin(
+      v,
+      s,
+      at,
+      Array.from({ length: COLOURS }, () => [1, 1, 1]),
+      shaped,
+    );
+    dress(v, 0, s, at.pos[J.HEAD], at.rot[J.HEAD], build);
+    const [bare, press] = dressedOf(n);
+    const rested = Float32Array.from(s.v);
+    for (let t = s.t.length - 1; t >= 0; t--) {
+      rested.set(v.a.subarray(t * STRIDE, t * STRIDE + 6), s.t[t] * 6);
+    }
+    book.set(key, (h = [bare, press, rested]));
+  }
+  return h;
+};
+
+/**
+ * Where the skin `s` is in `data`, made once: its vertices and its corners (cornersOf()). With `hood`, the ninja's (build and face): hoodOf()'s
+ * hood at rest, its pressed places taken as the rest's, and only the face's expressions left for
+ * the shader, none under the guard (hidden there, and the jaw would push the face through it).
  */
 export const skinOf = (s: Skin, hood?: [number, ArrayLike<number>]): [number, number] => {
   const cs = cornersOf(s);
@@ -101,25 +142,7 @@ export const skinOf = (s: Skin, hood?: [number, ArrayLike<number>]): [number, nu
   let vs = book.get(key);
   if (vs === undefined) {
     if (hood) {
-      const n = s.w.length;
-      const face = new Float32Array(CHANNELS);
-      face.set(traits, TRAITS);
-      const at = solve(rest([0, 0, 0], 0, hood[0]));
-      // Into a Verts, as in a frame: a plain array through skin() would slow it for good (V8).
-      const v = new Verts();
-      skin(
-        v,
-        s,
-        at,
-        Array.from({ length: COLOURS }, () => [1, 1, 1]),
-        face,
-      );
-      dress(v, 0, s, at.pos[J.HEAD], at.rot[J.HEAD], hood[0]);
-      const [bare, press] = dressedOf(n);
-      const rested = Float32Array.from(s.v);
-      for (let h = s.t.length - 1; h >= 0; h--) {
-        rested.set(v.a.subarray(h * STRIDE, h * STRIDE + 6), s.t[h] * 6);
-      }
+      const [bare, press, rested] = hoodOf(s, hood[0], hood[1]);
       vs = pack(s, rested, (k, ch) => ch < TRAITS && press[k * 3] !== press[k * 3], bare);
     } else {
       vs = pack(s, s.v, () => true);

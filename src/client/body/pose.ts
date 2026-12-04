@@ -21,7 +21,7 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { DISC_CURL } from '../hunter/disc';
-import { repeaterMuzzle } from '../hunter/repeater/model';
+import { repeaterMuzzle } from '../hunter/repeater/draw';
 import { aimArm } from '../hunter/repeater/view';
 import { ID } from '../store';
 import { AWAY, SURFACED, BEHIND, DROP, POLE, X, Y, Z, clamp, dist, inv } from './constants';
@@ -472,7 +472,12 @@ export const poseOf =
       }
       const aiming = sd > 0 ? ease(st.raised) * free : 0;
       if (aiming > 0.002) {
-        aimArm(q, s, eye, turn, st.target, aiming);
+        aimArm(q, s, eye, turn, st.target, aiming, {
+          phase: st.gait.phase,
+          amp: st.w.amp * (1 + 0.5 * st.w.sprint),
+          clock: st.clock,
+          since: st.loosed,
+        });
         st.curls[1] += (0.9 - st.curls[1]) * aiming;
       }
       wieldSword(st, {
@@ -578,7 +583,7 @@ export const poseOf =
     }
     const posed = solve(q);
     st.wristMuzzle = st.repeating
-      ? view(sub(repeaterMuzzle(posed.pos[J.HAND_R], posed.rot[J.FOREARM_R]), eye))
+      ? view(sub(repeaterMuzzle(posed.pos[J.HAND_R], posed.rot[J.FOREARM_R], st.raised), eye))
       : undefined;
     return posed;
   };

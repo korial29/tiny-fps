@@ -9,7 +9,7 @@ import { gun } from './gun/sidearm';
 import { hunterGun } from './gun/kinds';
 import { railgun } from './gun/railgun';
 import { rifle } from './gun/rifle';
-import { repeaterModel } from './hunter/repeater/model';
+import { repeaterWhole } from './hunter/repeater/draw';
 import { discVertices } from './hunter/disc';
 import { hunter as hunterModel } from './hunter/model';
 import { hunterHarpoon } from './hunter/harpoon/draw';
@@ -84,7 +84,7 @@ const hunterWeapon = (kind: number): number[] =>
           ? fit(hunterModel(0)['Shoulder laser'], 0.6)
           : kind == 3
             ? fit(discVertices(0), 0.45)
-            : fit(repeaterModel(), 0.45));
+            : fit(upright(repeaterWhole(1)), 0.5));
 const hunterBuilt: number[][] = [];
 
 /**
@@ -216,8 +216,8 @@ export const RACK_RGB = [1, 0.78, 0.12];
 /**
  * Each team's gun rack, katana rack, rail gun rack, laser rifle rack, flak shotgun rack and rocket
  * launcher rack, where it has them, as the own class sees them (`set`): none at all for a class that
- * takes nothing from them, the last only for a class that takes it (`set` 'gear'), and the flak
- * shotgun's for the Hunter too, whose wrist laser is on it.
+ * takes nothing from them, the last two only for a class that takes them (`set` 'gear'), and the
+ * rocket launcher's for the Hunter too, whose wrist laser (his kind 4) is on it.
  */
 export const racks = (
   out: Out,
@@ -237,7 +237,7 @@ export const racks = (
     blades,
     rails,
     rifles,
-    ...(set == 'gear' ? [flaks, rockets] : set == 'hunter' ? [flaks] : []),
+    ...(set == 'gear' ? [flaks, rockets] : set == 'hunter' ? [rockets] : []),
   ].forEach((list, kind) =>
     list.forEach(at => at && rack(out, at, RACK_RGB, t, kind, pieces, set)),
   );

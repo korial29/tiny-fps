@@ -104,6 +104,7 @@ export const createRunner = (
     trail: createTrail(),
     t: 0,
     cannon: 0,
+    laser: 0,
     disc: 0,
     hurt: 0,
     grin: 0,

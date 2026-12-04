@@ -3,6 +3,7 @@ import { CANNON_FOLD, CANNON_HINGE } from '../hunter/constants';
 import { HUNTER_REST } from '../hunter/rest';
 import { folded, hunterRig } from '../hunter/animation';
 import { hunterWristEnds } from '../hunter/model';
+import { repeaterAll } from '../hunter/repeater/draw';
 import type { HunterPiece } from '../hunter/animation';
 import { STRIDE, add, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -72,6 +73,11 @@ export const hunterSteps = (): (() => void)[] =>
             mesh(hunterKey(lod, piece), o => placeHunterPart(o, piece.vertices, ORIGIN, ID));
           }
         }),
+        () => {
+          for (const [key, vertices] of repeaterAll()) {
+            mesh(key, o => placeHunterPart(o, vertices, ORIGIN, ID));
+          }
+        },
         // What his kills leave (PlayerState.shred): some 30 ms for the trunks, 100 for the husks, not
         // in the frame of the first.
         () => [0, 1, 2, 3].forEach(lod => [0, 1].forEach(build => trunk(lod, build))),

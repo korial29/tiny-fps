@@ -163,8 +163,15 @@ the fact.
   player stands, curved silhouettes, bevelled edges, no visible repeat or
   blur of the 128 px textures, no shimmer on thin shapes, and the vertex and
   frame-time budgets below.
+- On 3D models and animations, iterate as long as you find defects, before
+  showing the result to the user: render, list the defects, fix the worst,
+  render again. Stop when two full passes in a row show nothing a player would
+  notice. Look at the pictures at full size, with close-ups of the hands and of
+  what they hold, in first and third person, and at strips of consecutive
+  frames for fast moves. Hands close round what they hold, and joints stay
+  within what a human body can do.
 - When briefing a subagent on visual work, give it the harness path, the
-  camera names and this list.
+  camera names and these rules.
 - Run 3D modelling and every GPU-heavy job (screenshot harnesses, headed or
   headless Chrome renders, Blender) under `caffeinate -dimsu <command>`. A Mac
   that dims or sleeps mid-run clocks the GPU down: renders stall, frames lock

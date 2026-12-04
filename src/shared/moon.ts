@@ -211,6 +211,8 @@ const team = (z: number, s: Spawn[]) => {
     rail: side([43, 0, 158]),
     // The flak shotgun's (the user, 2026-12-01) on the middle approach, before the bridge.
     flak: side([80, 0, 156]),
+    // The rocket launcher's east of the bridge, across it from the rail gun's.
+    rocket: side([114, 0, 154]),
   };
 };
 

@@ -6,13 +6,22 @@ import { ROOFTOPS } from '../shared/map';
 import { KEY } from '../shared/types';
 import { LAGS, race, play } from '../../test/arms';
 
+/**
+ * The course without the rocket launcher's racks: at random, a player who has nothing else fires it at
+ * his feet, and the host alone deals his own blast. rocket/flight.test.ts races the launcher itself.
+ */
+const UNBLASTED = {
+  ...ROOFTOPS,
+  teams: ROOFTOPS.teams.map(t => ({ ...t, rocket: undefined })) as typeof ROOFTOPS.teams,
+};
+
 describe('prediction against the room', () => {
   it('agrees with the host exactly on a run of random fire: ammo, cool and shots, under every lag', () => {
     for (const team of [0, 1]) {
       for (const seed of [7, 99, 2024]) {
         const steps = play(seed, team);
         for (const [name, lag] of LAGS) {
-          const r = race(lag, steps, team, [], [], true);
+          const r = race(lag, steps, team, [], [], true, { def: UNBLASTED });
           const label = `team ${team}, seed ${seed}, ${name} lag`;
           expect([r.worst, r.end, r.final, r.differing], label).toEqual([0, 0, 0, []]);
           // The guards: the gun was fetched at the rack and fired, many times, and went on after a fall.

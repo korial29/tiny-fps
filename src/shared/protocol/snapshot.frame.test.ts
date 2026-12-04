@@ -35,7 +35,7 @@ describe('snapshot frame', () => {
     expect(bytes(encodeSnapshot(snapshot, meta))).toEqual(bytes(encodeSnapshot(expected)));
   });
 
-  it('has a 5-byte head, 74 bytes per player, then the match: 10 bytes and a byte per flag at home', () => {
+  it('has a 5-byte head, 76 bytes per player, then the match: 10 bytes and a byte per flag at home', () => {
     const buf = encodeSnapshot({
       tick: 0x1234,
       players: [
@@ -116,7 +116,7 @@ describe('snapshot frame', () => {
       ...IDLE,
       packs: 2 ** 47 + 0x8000_0005,
     });
-    expect([SNAP_HEAD, SNAP_PLAYER, SNAP_MATCH]).toEqual([5, 74, 10]);
+    expect([SNAP_HEAD, SNAP_PLAYER, SNAP_MATCH]).toEqual([5, 76, 10]);
     expect(buf.byteLength).toBe(SNAP_HEAD + SNAP_PLAYER + SNAP_MATCH + 2);
     expect(bytes(buf)).toEqual([
       ...[MSG_SNAPSHOT, 0x12, 0x34, 1, 0],
@@ -168,6 +168,7 @@ describe('snapshot frame', () => {
       1 | 4 | 8 | 16, // shells 1, flaked << 2, inFlak << 3, laden << 4
       200, // tow
       ...[0, 48, 0xff, 0xc0, 0x0c, 0x81], // the bite, in 1/32 m
+      ...[0, 0], // no rocket launcher
       ...[0, 0, 0x01, 0xe0], // red 0, blue 0, clock 480 s, not over
       ...[0x80, 0, 0x80, 0, 0, 5], // packs 0 and 2, 31 and 47
       ...[0, 0], // both flags at home

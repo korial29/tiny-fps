@@ -61,7 +61,8 @@ export const KEY = {
   /**
    * Set for one step by G or the right button (the client's choice): with the katana in hand, the
    * special of the cut the keys give (see CUT); with the laser rifle in hand, a grenade from its
-   * launcher; with the pistol, a burst of BURST shots; with the rail gun, a discharge all round
+   * launcher; with the pistol, a burst of BURST shots; with the rocket launcher, held to load
+   * grenades; with the rail gun, a discharge all round
    * (RING_R).
    */
   SPECIAL: 1024,
@@ -69,7 +70,8 @@ export const KEY = {
    * Set while the player wants the rail gun in hand (the client's choice: 3 or the wheel), with
    * KEY.BLADE clear. Ignored without the rail gun. Set with KEY.RIFLE (and BLADE clear), the two
    * ask for the flak shotgun instead (the user, 2026-12-01: the u16 of keys is full, so its choice
-   * is that pair of bits, and the input's wire format stays as it was).
+   * is that pair of bits, and the input's wire format stays as it was). Set with KEY.BLADE, and
+   * RIFLE clear, it asks for the rocket launcher.
    */
   RAIL: 2048,
   /** Press to swap the battery or the capsule of the gun in hand (see GUN_MAG). */
@@ -440,7 +442,7 @@ export interface Ball {
   dz: number;
   /** It burst where it is: the last snapshot that carries it. */
   burst: boolean;
-  /** Its strength, 1 to CHARGE_MAX: the health it takes. Absent reads 1. 0 is a laser rifle's, BOLT a rover's, NADE a grenade, HARPOON a Hunter's harpoon, FLAK_SHARD and FLAK_PELLET the flak shotgun's. */
+  /** Its strength, 1 to CHARGE_MAX: the health it takes. Absent reads 1. 0 is a laser rifle's, BOLT a rover's, NADE a grenade, HARPOON a Hunter's harpoon, FLAK_SHARD and FLAK_PELLET the flak shotgun's, ROCKET and BOUNCER the rocket launcher's. */
   power?: number;
   /** A grenade's speed along its direction, m/s (the wire keeps whole m/s, 63 at most). Absent for the rest. */
   v?: number;

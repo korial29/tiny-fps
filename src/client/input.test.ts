@@ -91,25 +91,27 @@ describe('CODES', () => {
 
 describe('the weapon choice', () => {
   const { GUN, BLADE, RAIL } = WEAPON;
-  it('picks fists on 1, the katana on 2, the gun on 3, the rifle on 4, the rail gun on 5 and the flak shotgun on 6, the numpad alike, and keeps the choice on any other key (the user, 2026-11-24, 2026-12-01)', () => {
-    const order = [WEAPON.FISTS, BLADE, GUN, WEAPON.RIFLE, RAIL, WEAPON.FLAK];
+  it('picks fists on 1, the katana on 2, the gun on 3, the rifle on 4, the rail gun on 5, the flak shotgun on 6 and the rocket launcher on 7, the numpad alike, and keeps the choice on any other key (the user, 2026-11-24, 2026-12-01)', () => {
+    const order = [WEAPON.FISTS, BLADE, GUN, WEAPON.RIFLE, RAIL, WEAPON.FLAK, WEAPON.ROCKET];
     for (const pad of ['Digit', 'Numpad']) {
       // From every weapon in hand, the key's own included.
       for (const from of order) {
-        expect([1, 2, 3, 4, 5, 6].map(n => picked(from, `${pad}${n}`))).toEqual(order);
+        expect([1, 2, 3, 4, 5, 6, 7].map(n => picked(from, `${pad}${n}`))).toEqual(order);
       }
     }
     expect(picked(RAIL, 'KeyW')).toBe(RAIL);
-    expect(picked(RAIL, 'Digit7')).toBe(RAIL);
-    expect([0, 1, 2, 3, 4, 5].map(i => slotted(i))).toEqual(order);
+    expect(picked(RAIL, 'Digit8')).toBe(RAIL);
+    expect([0, 1, 2, 3, 4, 5, 6].map(i => slotted(i))).toEqual(order);
     expect(withWeapon(KEY.FIRE, WEAPON.FISTS)).toBe(KEY.FIRE | KEY.FISTS);
     expect(withWeapon(KEY.FIRE, WEAPON.RIFLE)).toBe(KEY.FIRE | KEY.RIFLE);
     // The flak shotgun is asked for by RAIL and RIFLE together.
     expect(withWeapon(KEY.FIRE, WEAPON.FLAK)).toBe(KEY.FIRE | KEY.RAIL | KEY.RIFLE);
+    // The rocket launcher by BLADE and RAIL.
+    expect(withWeapon(KEY.FIRE, WEAPON.ROCKET)).toBe(KEY.FIRE | KEY.BLADE | KEY.RAIL);
     // The wheel goes round in the keys' order.
-    const all = [true, true, true, true, true, true, true];
+    const all = [true, true, true, true, true, true, true, true];
     expect(order.map(w => turned(w, 1, all))).toEqual([...order.slice(1), order[0]]);
-    expect(order.map(w => turned(w, -1, all))).toEqual([order[5], ...order.slice(0, 5)]);
+    expect(order.map(w => turned(w, -1, all))).toEqual([order[6], ...order.slice(0, 6)]);
     // Without the flak shotgun the wheel skips its slot.
     expect(turned(RAIL, 1, [true, true, true, true, true, false, false])).toBe(WEAPON.FISTS);
   });
@@ -157,6 +159,7 @@ describe('the weapon choice', () => {
       true,
       false,
       true,
+      false,
       false,
     ]);
     expect(owned(player({ blade: true, side: -1 }), true)[WEAPON.SIDE]).toBe(false);
@@ -697,6 +700,41 @@ describe('createInput', () => {
       key('keydown', 'KeyG', true);
       expect(ctl.take()).toBe(KEY.RIFLE);
       key('keyup', 'KeyG');
+    });
+
+    it('holds SPECIAL with the rocket launcher in hand while the right button or G is down, one step with another gun', () => {
+      make();
+      lock(true);
+      const right = (type: 'mousedown' | 'mouseup') => button(type, 2);
+      const g = (type: 'keydown' | 'keyup') => key(type, 'KeyG');
+      const special = () => [0, 1, 2].map(() => !!(ctl.take() & KEY.SPECIAL));
+      ctl.track(player({ rockets: 24, ammo: 9 }), player({ rockets: 24, ammo: 9 }));
+      for (const [down, up] of [
+        [() => right('mousedown'), () => right('mouseup')],
+        [() => g('keydown'), () => g('keyup')],
+      ]) {
+        ctl.weapon = WEAPON.ROCKET;
+        down();
+        expect(special()).toEqual([true, true, true]);
+        up();
+        expect(special()).toEqual([false, false, false]);
+        // A click between two steps still counts once.
+        down();
+        up();
+        expect(special()).toEqual([true, false, false]);
+        ctl.weapon = WEAPON.GUN;
+        down();
+        expect(special()).toEqual([true, false, false]);
+        up();
+      }
+      // Both down: held until both are up.
+      ctl.weapon = WEAPON.ROCKET;
+      right('mousedown');
+      g('keydown');
+      right('mouseup');
+      expect(special()).toEqual([true, true, true]);
+      g('keyup');
+      expect(special()).toEqual([false, false, false]);
     });
 
     it('sends SPECIAL on the right button with the ninja’s kusarigama, his yumi alone zooming', () => {

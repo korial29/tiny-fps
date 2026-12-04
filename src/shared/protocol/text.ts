@@ -39,6 +39,8 @@ export const FRAG = {
   GLORY: 7,
   /** The flak shotgun's shards or pellets (the user, 2026-12-01). */
   FLAK: 8,
+  /** The rocket launcher's rockets and grenades. */
+  ROCKET: 9,
 } as const;
 
 export type ServerText =

@@ -6,6 +6,7 @@
 import { GUN_MAG, RAIL_CAP, RAIL_MAX, NADE_MAX, RIFLE_CLIP } from '../../shared/constants/guns';
 import { HP_MAX } from '../../shared/constants/health';
 import { FLAK_LOAD } from '../../shared/flak/constants';
+import { ROCKET_TUBES } from '../../shared/rocket/constants';
 import { TEAM_NAME, VEHICLE } from '../../shared/constants/core';
 import { SHIP } from '../../shared/ship/constants';
 import { createBoard } from '../deathmatch/board';
@@ -29,7 +30,7 @@ import {
   height,
   warning,
 } from './format';
-import { FLAK_GLYPH, MARKUP } from './markup';
+import { FLAK_GLYPH, MARKUP, ROCKET_GLYPH } from './markup';
 import { FRAG } from '../../shared/protocol/text';
 import { set } from './dom';
 import { createEnd } from './end';
@@ -241,23 +242,28 @@ export const createHud = (
         other = -1,
         flak = -1,
         flaked = false,
+        rockets = -1,
+        rocketed = false,
       ] = values;
       pips.forEach((li, i) => li.classList.toggle('e', i >= hp));
       plates.forEach((li, i) => li.classList.toggle('e', i >= armor));
       life.classList.toggle('low', hp <= 1);
       const have = [rounds >= 0, blade, rail >= 0, rifle >= 0];
-      const k = !fists && !railed && !rifled && !flaked && blade && (wield || !have[0]);
-      const n = flaked ? flak : rifled ? rifle : railed ? rail : rounds;
-      ammo.hidden = !have.some(Boolean) && !fists && flak < 0;
+      const k =
+        !fists && !railed && !rifled && !flaked && !rocketed && blade && (wield || !have[0]);
+      const n = rocketed ? rockets : flaked ? flak : rifled ? rifle : railed ? rail : rounds;
+      ammo.hidden = !have.some(Boolean) && !fists && flak < 0 && rockets < 0;
       ammo.classList.toggle('b', fists);
       ammo.classList.toggle('k', k);
       ammo.classList.toggle('r', railed);
       ammo.classList.toggle('f', rifled && !own);
       ammo.classList.toggle('s', flaked);
+      ammo.classList.toggle('l', rocketed);
       const m = Math.max(loaded ?? n, 0);
       // The Hunter's shoulder cannon and disc and the ninja's kusarigama spend nothing: no count, never empty.
       const cannon = (hunter && (railed || rifled)) || (ninja && railed);
-      ammo.classList.toggle('e', !k && !m && !cannon);
+      // The rocket launcher's barrels are empty between two volleys: it is out with no rocket left.
+      ammo.classList.toggle('e', !k && !(rocketed ? n : m) && !cannon);
       ammo.classList.toggle('w', swapping);
       // The Hunter's glyph, by his slot: the blades, the harpoon, the cannon, the disc.
       const glyph = k ? 0 : railed ? 2 : rifled ? 3 : 1;
@@ -266,19 +272,17 @@ export const createHud = (
       for (let i = 0; i < 4; i++) {
         ammo.classList.toggle(`h${i}`, hunter && glyph == i);
       }
-      // The flak shotgun's two barrels as two shells, a hollow one for a spent barrel.
+      // The flak shotgun's two barrels as two shells, a hollow one for a spent barrel; the rocket
+      // launcher's six, a full one for a barrel loaded.
+      const barrels = rocketed ? ROCKET_TUBES : flaked ? FLAK_LOAD : 0;
       set(
         count,
-        cannon
-          ? '∞'
-          : flaked
-            ? `${'●'.repeat(m)}${'○'.repeat(Math.max(FLAK_LOAD - m, 0))}`
-            : `${m}`,
+        cannon ? '∞' : barrels ? `${'●'.repeat(m)}${'○'.repeat(Math.max(barrels - m, 0))}` : `${m}`,
       );
       // The rest as the magazines it makes, full ones and an open one for a part, over its count.
       const rest = cannon ? 0 : Math.max(n - m, 0);
-      const size = flaked
-        ? FLAK_LOAD
+      const size = barrels
+        ? barrels
         : rifled
           ? mags[2]
           : railed
@@ -295,15 +299,15 @@ export const createHud = (
         spare,
         cannon
           ? ''
-          : flaked
-            ? `${rest}\nshells`
+          : barrels
+            ? `${rest}\n${rocketed ? 'rockets' : 'shells'}`
             : `${'▮'.repeat(rest / size)}${rest % size ? '▯' : ''}\n${rest}${dots}`,
       );
       const names = hunter
-        ? ['1 blades', '2 pistol', '3 harpoon', '4 cannon', '5 disc', '']
+        ? ['1 blades', '2 pistol', '3 harpoon', '4 cannon', '5 disc', '', '']
         : ninja
-          ? ['1 katana', '2 shuriken', '3 bow', '4 sickle', '5 bombs', '']
-          : ['1 fists', '2 katana', '3 gun', '4 rifle', '5 rail', '6 flak'];
+          ? ['1 katana', '2 shuriken', '3 bow', '4 sickle', '5 bombs', '', '']
+          : ['1 fists', '2 katana', '3 gun', '4 rifle', '5 rail', '6 flak', '7 rocket'];
       // The keys in slot order; each shows the weapon in that slot (the Hunter's blades are first).
       const held = fists
         ? 4
@@ -311,13 +315,15 @@ export const createHud = (
           ? 5
           : k
             ? 1
-            : flaked
-              ? WEAPON.FLAK
-              : rifled
-                ? 3
-                : railed
-                  ? 2
-                  : 0;
+            : rocketed
+              ? WEAPON.ROCKET
+              : flaked
+                ? WEAPON.FLAK
+                : rifled
+                  ? 3
+                  : railed
+                    ? 2
+                    : 0;
       [...slots.children].forEach((kbd, i) => {
         const w = slotted(i, own);
         kbd.textContent = names[i];
@@ -332,7 +338,9 @@ export const createHud = (
               : !!have[w]
           : w == WEAPON.FLAK
             ? flak >= 0
-            : w > 3 || have[w];
+            : w == WEAPON.ROCKET
+              ? rockets >= 0
+              : w > 3 || have[w];
         (kbd as HTMLElement).hidden = !got;
         kbd.classList.toggle('a', w == held);
       });
@@ -456,6 +464,9 @@ export const createHud = (
       if (how === FRAG.FLAK) {
         verb.innerHTML = FLAK_GLYPH;
         verb.title = 'flak shotgun';
+      } else if (how === FRAG.ROCKET) {
+        verb.innerHTML = ROCKET_GLYPH;
+        verb.title = 'rocket launcher';
       } else {
         verb.textContent = 'killed';
       }

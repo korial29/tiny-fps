@@ -54,6 +54,7 @@ import { beast, duel, sabering } from './gun/melee';
 import { launch } from './gun/lunge';
 import { drawOf, powerOf } from './gun/maths';
 import { FIRED, pull } from './flak/trigger';
+import { feed, unload, wait } from './rocket/trigger';
 import { restock } from './gun/racks';
 
 export { drawOf, felled, powerOf, within } from './gun/maths';
@@ -86,6 +87,8 @@ export type { Strike } from './gun/strike';
  * - The flak shotgun (KEY.RAIL with KEY.RIFLE, `flaked`; flak/), loaded at its rack on arrival
  *   for a class whose kit takes it: FIRE fires a barrel of shards (STRIKE.FLAK), SPECIAL both of
  *   pellets (STRIKE.BUCK), from its two `shells`, broken open as the others are swapped.
+ * - The rocket launcher (KEY.BLADE with KEY.RAIL, `rocketed`; rocket/): FIRE held loads rockets,
+ *   SPECIAL grenades, let go launches them all (STRIKE.ROCKETS, STRIKE.BOUNCERS).
  * - The trigger: `cool` and `swing` run down, and at 0 a held FIRE charges the gun, with ammo, and
  *   letting it go fires a ball as strong as the charge (powerOf()), spending as many shots; or it
  *   starts the katana's swing (`cut` from the keys), unless the hands are busy (a hang, a climb).
@@ -163,8 +166,10 @@ const act = (
   p.hot = !!p.hot && p.heat > HEAT_LOCK;
   p.zapping = false;
   p.zap = !!p.stun && !!p.zap;
+  wait(p);
   if (down || locked) {
     p.burst = 0;
+    unload(p);
     // A throw of the ninja's being wound up is dropped (ninja/throw.ts).
     if (kit.ninja && (p.sided || p.railed || p.rifled)) {
       dropThrow(p);
@@ -247,7 +252,8 @@ const act = (
   // spends more than he has.
   p.mag = Math.min(p.mag ?? 0, Math.max(p.ammo, 0));
   // The hands: 0 the gun (the Hunter's harpoon), 1 the katana (his blades), 2 the rail gun (his
-  // cannon), 3 the laser rifle (his disc), 4 the Hunter's pistol, 5 the flak shotgun, -1 the fists.
+  // cannon), 3 the laser rifle (his disc), 4 the Hunter's pistol, 5 the flak shotgun,
+  // 6 the rocket launcher, -1 the fists.
   const has = [
     p.ammo >= 0,
     !!p.blade,
@@ -256,27 +262,42 @@ const act = (
     // restock() has set both.
     p.side! >= 0,
     p.flak! >= 0,
+    p.rockets! >= 0,
   ];
   // The Hunter has no fists (the user, 2026-11-23): KEY.FISTS picks his pistol instead
   // (the user, 2026-11-26), and his blades come first when the choice is not his. RAIL and RIFLE
-  // together ask for the flak shotgun (KEY.RAIL).
+  // together ask for the flak shotgun (KEY.RAIL), BLADE and RAIL without RIFLE for the rocket launcher.
   const want =
     own && i.keys & KEY.FISTS
       ? 4
-      : i.keys & KEY.BLADE
-        ? 1
-        : (i.keys & (KEY.RAIL | KEY.RIFLE)) === (KEY.RAIL | KEY.RIFLE)
-          ? 5
-          : i.keys & KEY.RAIL
-            ? 2
-            : i.keys & KEY.RIFLE
-              ? 3
-              : 0;
+      : (i.keys & (KEY.BLADE | KEY.RAIL | KEY.RIFLE)) === (KEY.BLADE | KEY.RAIL)
+        ? 6
+        : i.keys & KEY.BLADE
+          ? 1
+          : (i.keys & (KEY.RAIL | KEY.RIFLE)) === (KEY.RAIL | KEY.RIFLE)
+            ? 5
+            : i.keys & KEY.RAIL
+              ? 2
+              : i.keys & KEY.RIFLE
+                ? 3
+                : 0;
   const fists = gear && !own && !!(i.keys & KEY.FISTS) && !(p.swing && p.wield);
   const first = own && has[1] ? 1 : has.indexOf(true);
   const hand = p.swing && p.wield ? 1 : fists ? -1 : has[want] ? want : first;
   // A switch of weapon drops the swap under way.
-  const held = p.fists ? -1 : p.flaked ? 5 : p.sided ? 4 : p.rifled ? 3 : p.railed ? 2 : +!!p.wield;
+  const held = p.fists
+    ? -1
+    : p.rocketed
+      ? 6
+      : p.flaked
+        ? 5
+        : p.sided
+          ? 4
+          : p.rifled
+            ? 3
+            : p.railed
+              ? 2
+              : +!!p.wield;
   if (hand != held) {
     p.reload = 0;
     // And the ninja's wind-up, or his bow's draw (ninja/throw.ts).
@@ -289,14 +310,19 @@ const act = (
   if (p.swing && hand >= 0 && !p.wield) {
     p.swing = 0;
   }
-  [p.wield, p.railed, p.rifled, p.fists, p.sided, p.flaked] = [
+  [p.wield, p.railed, p.rifled, p.fists, p.sided, p.flaked, p.rocketed] = [
     hand == 1,
     hand == 2,
     hand == 3,
     fists,
     hand == 4,
     hand == 5,
+    hand == 6,
   ];
+  // A volley is dropped, unspent, by a switch of weapon, busy hands or the end of the match.
+  if (hand != 6 || busy || !armed) {
+    unload(p);
+  }
   // From here the Hunter's pistol in hand is the gun (sideSwap()); his harpoon is the gun otherwise.
   if (hand == 4) {
     sideSwap(p);
@@ -334,6 +360,8 @@ const act = (
   } else if (
     hand >= 0 &&
     hand != 1 &&
+    // The rocket launcher's barrels load as it fires (rocket/trigger.ts).
+    hand != 6 &&
     !(own && hand == 2) &&
     !busy &&
     load < full &&
@@ -364,6 +392,7 @@ const act = (
     p.railed ||
     p.rifled ||
     p.flaked ||
+    p.rocketed ||
     busy ||
     p.reload ||
     (!p.wield && !p.mag)
@@ -393,6 +422,9 @@ const act = (
       : fired === FIRED.PELLETS
         ? STRIKE.BUCK
         : STRIKE.NONE;
+  }
+  if (p.rocketed) {
+    return busy ? STRIKE.NONE : feed(p, i.keys);
   }
   // G with the rail gun in hand: a discharge all round him (the host's ring()), RING_COST of the
   // capsule, which overheats the gun: it cools 2 s before it fires again.

@@ -99,11 +99,16 @@ const lifeAndPickups = (s: CombatState, me: PlayerState, was: PlayerState | unde
     was &&
     ((was.ammo >= 0 && me.ammo > was.ammo) ||
       ((was.rifle ?? -1) >= 0 && (me.rifle ?? -1) > (was.rifle ?? -1)) ||
-      ((was.flak ?? -1) >= 0 && (me.flak ?? -1) > (was.flak ?? -1)))
+      ((was.flak ?? -1) >= 0 && (me.flak ?? -1) > (was.flak ?? -1)) ||
+      ((was.rockets ?? -1) >= 0 && (me.rockets ?? -1) > (was.rockets ?? -1)))
   ) {
     audio.play(SOUND.AMMO);
-  } else if (was && (was.flak ?? -1) < 0 && (me.flak ?? -1) >= 0) {
-    // The flak shotgun taken at its rack.
+  } else if (
+    was &&
+    (((was.flak ?? -1) < 0 && (me.flak ?? -1) >= 0) ||
+      ((was.rockets ?? -1) < 0 && (me.rockets ?? -1) >= 0))
+  ) {
+    // The flak shotgun or the rocket launcher taken at its rack.
     audio.play(SOUND.GUN);
   }
 };
@@ -115,7 +120,7 @@ const loops = (s: CombatState, me: PlayerState, keys: number, now: number) => {
   if (
     trigger &&
     !s.held &&
-    (me.flaked ? me.flak : me.railed ? me.rail : me.ammo) == 0 &&
+    (me.rocketed ? me.rockets : me.flaked ? me.flak : me.railed ? me.rail : me.ammo) == 0 &&
     !me.down &&
     // The kusarigama never runs dry: its `rail` is 0 when it is ready.
     !(me.railed && ninja(me.id))
@@ -185,19 +190,21 @@ const vitals = (s: CombatState, me: PlayerState) => {
     !!me.wield,
     rail < 0 ? -1 : recharges ? 0 : charge(rail),
     !!me.railed,
-    me.flaked
-      ? (me.shells ?? 0)
-      : me.rifled
-        ? own
-          ? +!me.clip
-          : (me.clip ?? 0)
-        : me.railed
-          ? recharges
-            ? (me.cap ?? 0)
-            : charge(me.cap ?? 0)
-          : side
-            ? (me.sideMag ?? 0)
-            : (me.mag ?? 0),
+    me.rocketed
+      ? (me.tubes ?? 0)
+      : me.flaked
+        ? (me.shells ?? 0)
+        : me.rifled
+          ? own
+            ? +!me.clip
+            : (me.clip ?? 0)
+          : me.railed
+            ? recharges
+              ? (me.cap ?? 0)
+              : charge(me.cap ?? 0)
+            : side
+              ? (me.sideMag ?? 0)
+              : (me.mag ?? 0),
     !!me.reload,
     me.rifle ?? -1,
     !!me.rifled,
@@ -208,6 +215,8 @@ const vitals = (s: CombatState, me: PlayerState) => {
     side ? me.ammo : (me.side ?? -1),
     me.flak ?? -1,
     !!me.flaked,
+    me.rockets ?? -1,
+    !!me.rocketed,
   );
 };
 

@@ -48,6 +48,8 @@ export interface TeamDef {
   rifle?: Vec3;
   /** The flak shotgun rack: walking within RACK_R gives the flak shotgun with FLAK_MAX shells. */
   flak?: Vec3;
+  /** The rocket launcher's rack: walking within RACK_R gives it with ROCKET_MAX rockets. */
+  rocket?: Vec3;
 }
 
 /** A sliding door (doors.ts): the box its two panels fill when shut, in a doorway of the brushes. */

@@ -138,7 +138,8 @@ export const play = (
   const blades = world.def.teams.map(t => t.blade);
   const rails = world.def.teams.map(t => t.rail);
   const rifles = world.def.teams.map(t => t.rifle);
-  const flaks = world.def.teams.map(t => t.flak);
+  // The rocket launcher's racks show the flak shotgun until it has a model of its own for them.
+  const flaks = world.def.teams.flatMap(t => [t.flak, t.rocket]);
   const lists = { bases, racks, blades, rails, rifles, flaks };
   /** What the own player picked, as last told or answered: drawn at once, and sent to the host, whose roster dresses everyone. */
   const picked: Choice & { body: number } = { body: 0 };

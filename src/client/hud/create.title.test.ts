@@ -301,15 +301,17 @@ describe('createHud', () => {
       expect(rows).toContain('Eget in, get out');
       expect(rows).toContain('Left clicklasers');
       expect(rows).toContain(
-        'G or Right clickgun: burst of 3; rail gun: shock ring; rifle: grenade; flak: both barrels',
+        'G or Right clickgun: burst of 3; rail gun: shock ring; rifle: grenade; flak: both barrels; rocket launcher: hold to load grenades that bounce',
       );
       expect(rows).toContain('G or Right clickmissiles');
       expect(rows).toContain(
         'Q or W A S D twicedash, three in a row and further than a man: it pins whoever it reaches',
       );
-      expect(rows).toContain('1 2 3 4 5 6fists, katana, gun, laser rifle, rail gun, flak shotgun');
       expect(rows).toContain(
-        'Numpad 1 Numpad 2 Numpad 3 Numpad 4 Numpad 5 Numpad 6fists, katana, gun, laser rifle, rail gun, flak shotgun',
+        '1 2 3 4 5 6 7fists, katana, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
+      );
+      expect(rows).toContain(
+        'Numpad 1 Numpad 2 Numpad 3 Numpad 4 Numpad 5 Numpad 6 Numpad 7fists, katana, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
       );
       expect(rows).toContain('G or Right clickenergy arc');
       expect(rows).toContain('Double clickspecial: lunge, energy arc, leap');

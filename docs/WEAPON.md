@@ -1179,6 +1179,33 @@ Every seven seconds at rest a gun held in one hand is looked at (the user, 2026-
 second it comes up 2.5 cm and 3 cm toward the middle, turns its nose 17° left and rolls its top 20°
 right, so that its left side faces the eye, holds, and goes back in half a second (`lookOf()`).
 
+## The rocket launcher (the user, 2026-12-04)
+
+After Unreal Tournament's: six barrels in a drum, loaded while a button is held and launched together.
+The marine's and the astronaut's seventh weapon. Its numbers live in `src/shared/rocket/constants.ts`,
+its rules in `src/shared/rocket/`.
+
+- Taking it: `TeamDef.rocket`, for a class whose kit takes it (`Kit.rocket`): `ROCKET_MAX` (24)
+  rockets (`rockets`), the barrels empty. Red's racks (blue's are mirrored): Highline's plaza (45, 15,
+  131), Tranquility (114, 0, 154), Landfall's open sand (52, 180), Seraphfall's perch (54, 178.5),
+  ROOFTOPS (8.5, 10, 69; blue's 19.5, 12.4, -1.2). Lost on going down. The racks show the flak shotgun
+  for now.
+- Choosing it: Key 7, or the wheel: `KEY.BLADE` with `KEY.RAIL`, `KEY.RIFLE` clear. In hand: `rocketed`.
+- Loading: `feed()` (`rocket/trigger.ts`). A press of FIRE puts a rocket in a barrel at once, held one
+  more each `ROCKET_LOAD` ticks; the release or the sixth launches them (`STRIKE.ROCKETS`). SPECIAL
+  (G or the right button, held: `input.ts`) does the same with grenades (`STRIKE.BOUNCERS`). `loading`
+  runs the wait to the next rocket, and to the next press after a launch. A switch of weapon, busy
+  hands or a vehicle's wheel drop what is loaded, unspent.
+- Flight: `rocket/shells.ts` makes the volley, `soar()` (`rocket/flight.ts`) flies each a tick at a time
+  in float32. Rockets leave side by side, `ROCKET_FAN` apart; with SPECIAL pressed as they load (`tight`),
+  as one bundle turning round the look. A grenade is a point that bounces, lies still on a floor and
+  bursts on an enemy or at its fuse (`BOUNCER_FUSE`).
+- Damage: `Room.boom()` with `ROCKET_HP` at the body, nothing from `ROCKET_BLAST` metres: enemies and the
+  owner, no teammate, no push. A katana does not send them back. A kill is `FRAG.ROCKET` (9).
+- Wire: Two bytes more a player, 76: `rockets` + 1 and `tubes`; `loading` and `volley`; `rocketed`,
+  `inRocket` and `tight` in the flak shotgun's byte. `Ball.power` is `ROCKET` (22) or `BOUNCER` (23).
+- Bots: They may pick it up, and never ask for it.
+
 ## The flak shotgun (the user, 2026-12-01)
 
 A sawed-off side-by-side double barrel for the marine, after Unreal Tournament's flak cannon: one

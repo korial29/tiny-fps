@@ -21,6 +21,8 @@ import {
 } from '../../shared/constants/guns';
 import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
 import { INTERP_DELAY, PLAYER_R, TICK_HZ } from '../../shared/constants/core';
+import { ROCKET, VOLLEY } from '../../shared/rocket/constants';
+import { bouncers, rocketOf, rockets } from '../../shared/rocket/shells';
 import { gravity, heightOf } from '../../shared/physics';
 import { pellets, shards } from '../../shared/flak/shells';
 import { ricochet } from '../../shared/flak/bounce';
@@ -52,6 +54,7 @@ import {
 } from '../../shared/ninja/constants';
 import type { Orb } from '../beams';
 import { arrived, far } from '../ninja/hooked';
+import { along, extend } from './rocket';
 import type { Vec3 } from '../mesh';
 
 /** Metres of slack round a body for onBody(): the wire keeps a ball's place to 1/32 m. */
@@ -106,6 +109,10 @@ interface Flight {
   arc?: number;
   /** An own grenade or flak shard: its place at each tick from `t`, the last where it bursts. */
   path?: Vec3[];
+  /** An own rocket or grenade of the rocket launcher still flown on along its `path` as it is drawn. */
+  ahead?: Flying;
+  /** Another's: the times (ms) and places the snapshots gave. */
+  trace?: [number, Vec3][];
   /** An own flak shard's bounces: the tick of each and where, in order, till each is seen (sparks). */
   kinks?: [number, Vec3][];
   /** The own kusarigama's chain: `end` is a wall it holds on. */
@@ -133,6 +140,8 @@ export interface Balls {
   fire(p: PlayerState, now: number, harpoon?: boolean, disc?: boolean): void;
   /** The own player fired the flak shotgun: one barrel's shards, or the pellets of both when `buck`. */
   flak(p: PlayerState, now: number, buck: boolean): void;
+  /** The own player launched a volley of the rocket launcher: `volley` (VOLLEY) is what it was loaded with. */
+  volley(p: PlayerState, now: number, volley?: number): void;
   /** The balls of a snapshot received at `now` (ms); `me` is the own id. */
   snapshot(balls: Ball[], me: number, now: number): void;
   /**
@@ -288,6 +297,31 @@ export const createBalls = (world: World): Balls => {
       }
     },
 
+    volley(p, now, volley) {
+      for (const b of (volley === VOLLEY.GRENADES ? bouncers : rockets)(p)) {
+        if (b.power === ROCKET && !b.bundle) {
+          straight(p.id, b, now);
+          continue;
+        }
+        const [o, d]: Vec3[] = [at(b), [b.dx, b.dy, b.dz]];
+        const key = (p.id << 8) | b.id;
+        spent.delete(key);
+        live.set(key, {
+          own: true,
+          by: p.id,
+          t0: now,
+          o,
+          t: now,
+          d,
+          pop: true,
+          due: Infinity,
+          power: b.power!,
+          path: [o],
+          ahead: b,
+        });
+      }
+    },
+
     snapshot(balls, me, now) {
       const keys = new Set<number>();
       for (const b of balls) {
@@ -314,6 +348,7 @@ export const createBalls = (world: World): Balls => {
               missile: b.missile,
               smoke: b.smoke,
               returning: false,
+              ...(rocketOf(b) && { trace: [] }),
             }),
           );
         }
@@ -348,7 +383,7 @@ export const createBalls = (world: World): Balls => {
               // It burst on a body, short of the wall: the arc is cut where it comes nearest.
               const gap = (q: Vec3) => Math.hypot(...q.map((c, i) => c - at(b)[i]));
               const n = f.path.reduce((m, q, i, l) => (gap(q) < gap(l[m]) ? i : m), 0);
-              f.path = [...f.path.slice(0, n + 1), at(b)];
+              [f.path, f.ahead, f.pop] = [[...f.path.slice(0, n + 1), at(b)], undefined, true];
             } else if (f) {
               [f.end, f.pop] = [at(b), b.power !== DISK_RETURN && !chain];
               if (b.power === DISK_RETURN || chain) {
@@ -362,6 +397,7 @@ export const createBalls = (world: World): Balls => {
         if (!f) {
           continue;
         }
+        f.trace?.push([now, at(b)]);
         if (b.burst) {
           [f.end, f.pop, f.due] = [at(b), !chain, now];
         } else if (b.power !== HOOK_FAST || f.power !== HOOK_FAST) {
@@ -421,6 +457,9 @@ export const createBalls = (world: World): Balls => {
         const dt = (t - f.t) / 1000;
         const s = ((t - f.t) * speedOf(f)) / 1000;
         const tick = Math.max(0, dt * TICK_HZ);
+        if (f.ahead && extend(world, f.ahead, f.path!, tick + 1)) {
+          [f.pop, f.ahead] = [f.ahead.burst, undefined];
+        }
         const last = f.path ? f.path.length - 1 : 0;
         // An own shard's bounces as it reaches them.
         while (f.kinks?.length && f.kinks[0][0] <= tick) {
@@ -430,6 +469,7 @@ export const createBalls = (world: World): Balls => {
           (f.path
             ? tick >= last
             : !nade &&
+              !f.trace &&
               !f.returning &&
               f.power !== HOOK &&
               f.end &&
@@ -519,6 +559,9 @@ export const createBalls = (world: World): Balls => {
                 f.o[1] + f.d[1] * v * dt - 0.5 * g * dt * dt,
                 f.o[2] + f.d[2] * v * dt,
               ];
+        }
+        if (f.trace) {
+          [p, d] = along(f.trace, t);
         }
         f.born ??= now;
         // An arc leaves the eye, not a muzzle.

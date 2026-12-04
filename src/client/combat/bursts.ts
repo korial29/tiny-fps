@@ -2,6 +2,8 @@
 // bolt's impact, a plasma or laser ball's splash. No DOM.
 import { HARPOON, NADE, NADE_R } from '../../shared/constants/guns';
 import { ninjaKind } from '../../shared/ninja/constants';
+import { ROCKET_BLAST } from '../../shared/rocket/constants';
+import { rocketOf } from '../../shared/rocket/shells';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
 import type { Audio } from '../audio';
@@ -22,7 +24,9 @@ export const burstAll = (
   rate: () => number,
 ) => {
   // The laser rifle's (power 0) burst red, with a deeper, louder thud.
-  for (const [at, k, wide = 1, d, gold, smoke] of bursts) {
+  for (const [at, k, size = 1, d, gold, smoke] of bursts) {
+    const rocket = rocketOf({ power: k });
+    const wide = rocket ? ROCKET_BLAST / NADE_R : size;
     if (k === NADE && smoke) {
       // A ninja's smoke bomb: no fire, a cloud.
       tracer.smoke(at);
@@ -35,9 +39,9 @@ export const burstAll = (
       audio.play(SOUND.NINJA_HIT, at, -1, rate());
       continue;
     }
-    if (k === NADE) {
+    if (k === NADE || rocket) {
       // A grenade: a fireball, a deep blast, and the view shaken within three radii of it; a
-      // missile's `wide` times as big.
+      // missile's `wide` times as big, the rocket launcher's smaller.
       tracer.blast(at, wide);
       audio.play(SOUND.BLAST, at, -0.9, 0.45);
       audio.play(SOUND.TACKLE, at, -2.1, 0.4);

@@ -11,14 +11,16 @@ import { bombIn } from '../ninja/wind';
 import { HEAVY_CUE, FIST_CUE } from './constants';
 import { fired, swung, struck } from './events';
 import { FLAK_SHAKE, bucked, kickOf } from './flak';
+import { ROCKET_KICK, ROCKET_SHAKE } from './rocket';
 import { fists } from './state';
 import type { CombatState } from './state';
 
 /** The step's shots: kept for the next frame, and the look kicked up and the view shaken by each. */
-const recoil = (s: CombatState, n: number, b?: PlayerState) => {
+const recoil = (s: CombatState, n: number, a?: PlayerState, b?: PlayerState) => {
   const { ctl, fx, hunter, ninja } = s;
   if (n && b) {
-    s.pending.push({ ...b });
+    // What a volley of the rocket launcher was of is told by the state before its launch.
+    s.pending.push(b.rocketed ? { ...b, volley: a?.volley } : { ...b });
     s.thrown.push(n);
   }
   // The flak shotgun's shot throws its balls at once: one kick.
@@ -26,7 +28,12 @@ const recoil = (s: CombatState, n: number, b?: PlayerState) => {
     ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + kickOf(bucked(n)));
     fx.fire(FLAK_SHAKE[+bucked(n)], true);
   }
-  for (let i = 0; i < (b?.flaked ? 0 : n); i++) {
+  // So does a volley of the rocket launcher.
+  if (n && b?.rocketed) {
+    ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + ROCKET_KICK);
+    fx.fire(ROCKET_SHAKE);
+  }
+  for (let i = 0; i < (b?.flaked || b?.rocketed ? 0 : n); i++) {
     // A charged shot kicks the look up to 3.4 times as far; the laser rifle's, 20 a second, a third as far.
     // A grenade bucks the rifle in the left hand as hard as a half charge.
     const nade = !!b && lobbed(b);
@@ -97,6 +104,6 @@ export const stepCombat = (s: CombatState, a?: PlayerState, b?: PlayerState) => 
   if (b && s.ninja(b.id) && bombIn(b) && b.charge) {
     s.fx.heave(effortOf(b));
   }
-  recoil(s, n, b);
+  recoil(s, n, a, b);
   cutOf(s, a, b);
 };

@@ -216,6 +216,8 @@ export const HUD_CSS =
   // The flak shotgun's (the user, 2026-12-01): its own glyph in brass, its two barrels' shells as
   // dots in the count, the shells carried under them.
   `dl svg.s,dl.s svg{display:none}dl.s svg.s{display:block;width:44px;fill:#fc7}dl.s data{color:#fe9;letter-spacing:-.1em}` +
+  // The rocket launcher's: its six barrels as dots, the rockets still to load under them.
+  `dl svg.l,dl.l svg{display:none}dl.l svg.l{display:block;width:44px;fill:#f95}dl.l data{color:#fc9;font-size:26px;letter-spacing:-.05em}` +
   `dl.h0 .h :nth-child(1),dl.h1 .h :nth-child(2),dl.h2 .h :nth-child(3),dl.h3 .h :nth-child(4){display:inline}` +
   `dl.h0 svg.h{fill:#8ef}dl.h1 svg.h{fill:#dcb27a}dl.h2 svg.h{fill:#f65}dl.h3 svg.h{fill:#cde}` +
   `dl small{position:absolute;bottom:100%;right:0;display:flex;gap:10px;font-size:11px;white-space:nowrap}dl kbd{font:inherit;opacity:.5}dl kbd.a{opacity:1}` +

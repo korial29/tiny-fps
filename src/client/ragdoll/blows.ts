@@ -62,7 +62,7 @@ export const blowOf = (how: number, rifle: boolean): Blow | undefined =>
       : BLOW.PISTOL
     : how == FRAG.FLAK
       ? BLOW.FLAK
-      : how == FRAG.NADE
+      : how == FRAG.NADE || how == FRAG.ROCKET
         ? BLOW.NADE
         : how == FRAG.BLADE
           ? BLOW.BLADE

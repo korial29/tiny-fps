@@ -139,6 +139,8 @@ const sand = (x: number, z: number): Vec3 => [x, walked(x, z), z];
 // within 0.3 m of the water.
 export const [GUNS, BLADES] = [sand(49, 221), sand(71, 221)];
 export const [RIFLES, RAILS] = [sand(84, 185), sand(38, 156)];
+/** The rocket launcher's, on the open sand between the camp and the wreck's wing. */
+export const ROCKETS = sand(52, 180);
 
 /** The debris between the camp and the wing, a line to run: a panel, a container, the landing gear, a second container, the wing. */
 // The panel and the first container are lower than they were on the camp's level sand: the dunes

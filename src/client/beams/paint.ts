@@ -9,6 +9,7 @@ import {
   PLASMA_SPEED,
   BOLT as ROVER_BOLT,
 } from '../../shared/constants/guns';
+import { rocketOf } from '../../shared/rocket/shells';
 import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
 import { ninjaKind } from '../../shared/ninja/constants';
 import { drawMelt } from '../melt';
@@ -158,7 +159,7 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
       }
       continue;
     }
-    if (power === NADE) {
+    if (power === NADE || rocketOf({ power })) {
       // A grenade: a small hot core in an orange glow, a thin trail of it behind.
       HOT.forEach((rgb, i) => {
         disc(out, p, i ? 0.035 : 0.09, rgb, eye, 0.02 * i);

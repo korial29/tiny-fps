@@ -10,6 +10,7 @@ import { SOUND } from '../../sfx/sounds';
 import { filled, heat } from '../cues';
 import { muzzleOf } from '../events';
 import { blast, bucked } from '../flak';
+import { launched } from '../rocket';
 import type { CombatState } from '../state';
 import type { View } from '../types';
 
@@ -31,6 +32,11 @@ export const ownShots = (s: CombatState, v: View, now: number): Vec3 => {
       const buck = bucked(s.thrown[k]);
       balls.flak?.(p, now, buck);
       blast(tracer, audio, from, basis(v.yaw, v.drawn)[0], buck, p.shells ?? 0, true);
+      continue;
+    }
+    if (p.rocketed) {
+      balls.volley?.(p, now, p.volley);
+      launched(tracer, audio, from);
       continue;
     }
     // The Hunter's disc, in the laser rifle's slot (the user, 2026-11-23).

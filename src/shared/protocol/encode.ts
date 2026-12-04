@@ -144,12 +144,20 @@ export function encodeSnapshot(
     v.setUint8(o + 65, (p.flak ?? -1) + 1);
     v.setUint8(
       o + 66,
-      ((p.shells ?? 0) & 3) | (+!!p.flaked << 2) | (+!!p.inFlak << 3) | (+!!p.laden << 4),
+      ((p.shells ?? 0) & 3) |
+        (+!!p.flaked << 2) |
+        (+!!p.inFlak << 3) |
+        (+!!p.laden << 4) |
+        (+!!p.rocketed << 5) |
+        (+!!p.inRocket << 6) |
+        (+!!p.tight << 7),
     );
     v.setUint8(o + 67, p.tow ?? 0);
     [p.biteX, p.biteY, p.biteZ].forEach((c = 0, k) =>
       v.setInt16(o + 68 + 2 * k, clamp16(c * BALL_POS)),
     );
+    v.setUint8(o + 74, ((p.rockets ?? -1) + 1) | ((p.tubes ?? 0) << 5));
+    v.setUint8(o + 75, (p.loading ?? 0) | ((p.volley ?? 0) << 6));
   });
   rovers.forEach((r, i) => {
     const o = mid + i * SNAP_ROVER;

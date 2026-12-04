@@ -212,6 +212,8 @@ describe('createHud', () => {
       const line = q('ol li:last-child');
       expect(line.textContent).toBe('AnnBob');
       expect(line.querySelector('em svg.s path')).not.toBeNull();
+      hud.feed(['Ann', 0], ['Bob', 1], FRAG.ROCKET);
+      expect(q('ol li:last-child').querySelector('em svg.l path')).not.toBeNull();
       hud.feed(['Ann', 0], ['Bob', 1], FRAG.GUN);
       expect(q('ol li:last-child').textContent).toBe('AnnkilledBob');
     });

@@ -21,6 +21,9 @@ import { TICK_HZ, VEHICLE } from '../constants/core';
 import { FLAK_HP, FLAK_PELLET, FLAK_RANGE, FLAK_SHARD, PELLET_RANGE } from '../flak/constants';
 import { ricochet } from '../flak/bounce';
 import { flakOf } from '../flak/shells';
+import { ROCKET_BLAST, ROCKET_HP } from '../rocket/constants';
+import { soar } from '../rocket/flight';
+import { rocketOf } from '../rocket/shells';
 import { CHEST, fends, limbOf, roll } from '../blade';
 import { felled } from '../gun';
 import { eyeHeight, heightOf, stumble } from '../physics';
@@ -40,7 +43,7 @@ export const shooting = {
    * A shot of `p` went off at the view tick `view`: its ball (or the arc `b` of an ARC cut) starts
    * where `p` saw it start, flown on by his lag (the view tick to now, at most PLASMA_LAG ticks)
    * against the others as they are now. Past PLASMA_MAX balls in flight, the oldest bursts. A
-   * grenade (lob()) is flown on the same way, a tick of its arc at a time.
+   * grenade (lob()) is flown on the same way, a tick of its arc at a time, and the rocket launcher's.
    */
   shoot(this: Room, p: Player, view = 0, b?: Flying): void {
     // The Hunter's gun shoots his harpoon, his pistol (`sided`) plasma as the marine's.
@@ -49,7 +52,7 @@ export const shooting = {
     const lag = (this.ticks - view + 0x10000) % 0x10000;
     this.balls.push(b);
     const ticks = Math.min(lag < 0x8000 ? lag : 0, PLASMA_LAG);
-    if (b.power === NADE) {
+    if (b.power === NADE || rocketOf(b)) {
       for (let k = 0; k < ticks && !b.burst; k++) {
         this.fly(b, 0);
       }
@@ -126,6 +129,23 @@ export const shooting = {
         return;
       }
       if (b.burst && this.boom([b.x, b.y, b.z], b.by, b.team, r) && by) {
+        by.state.hits = (by.state.hits + 1) & 255;
+      }
+      return;
+    }
+    if (rocketOf(b)) {
+      // A rocket or a grenade of the launcher: a tick whatever `m`, and its burst a blast too.
+      soar(
+        this.world,
+        b,
+        foes.map(f => f.state),
+      );
+      this.ram(b, o);
+      if (
+        b.burst &&
+        this.boom([b.x, b.y, b.z], b.by, b.team, ROCKET_BLAST, ROCKET_HP, FRAG.ROCKET) &&
+        by
+      ) {
         by.state.hits = (by.state.hits + 1) & 255;
       }
       return;

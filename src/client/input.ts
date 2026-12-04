@@ -28,8 +28,8 @@ const BITS: Record<string, number> = {
 };
 
 /** The keys that pick a weapon, in SLOTS' order, and the ones that act on a press: mute, and the rifle's grenade. */
-const DIGITS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'];
-const NUMPAD = ['Numpad1', 'Numpad2', 'Numpad3', 'Numpad4', 'Numpad5', 'Numpad6'];
+const DIGITS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7'];
+const NUMPAD = ['Numpad1', 'Numpad2', 'Numpad3', 'Numpad4', 'Numpad5', 'Numpad6', 'Numpad7'];
 const [MUTE, NADE] = ['KeyM', 'KeyG'];
 const VISION = 'KeyV';
 
@@ -65,17 +65,26 @@ export const WHEEL_MS = 250;
  * The weapon chosen. The values are the wire's and the HUD's, not the keys' order: SLOTS has that.
  * SIDE is the Hunter's pistol or the ninja's shuriken, which KEY.FISTS asks for on the wire (neither
  * has fists). FLAK is the marine's flak shotgun, which KEY.RAIL with KEY.RIFLE asks for (the user,
- * 2026-12-01).
+ * 2026-12-01). ROCKET is the rocket launcher, which KEY.BLADE with KEY.RAIL asks for.
  */
-export const WEAPON = { GUN: 0, BLADE: 1, RAIL: 2, RIFLE: 3, FISTS: 4, SIDE: 5, FLAK: 6 } as const;
+export const WEAPON = {
+  GUN: 0,
+  BLADE: 1,
+  RAIL: 2,
+  RIFLE: 3,
+  FISTS: 4,
+  SIDE: 5,
+  FLAK: 6,
+  ROCKET: 7,
+} as const;
 
 /**
- * The weapon on each key, 1 to 5. The marine and the astronaut: fists, katana, pistol, assault
+ * The weapon on each key, 1 to 7. The marine and the astronaut: fists, katana, pistol, assault
  * (laser) rifle, Tesla (rail) gun (the user, 2026-11-24), and the flak shotgun on 6 (the user,
- * 2026-12-01). A class with its own arsenal (OWN_SLOTS): the Hunter's wrist blades, pistol, harpoon,
+ * 2026-12-01), the rocket launcher on 7. A class with its own arsenal (OWN_SLOTS): the Hunter's wrist blades, pistol, harpoon,
  * shoulder cannon, disc (the user, 2026-11-26: the pistol on 2, the rest one key on), and the ninja's
  * katana, shuriken, yumi, kusarigama, bombs (the user, 2026-11-30), each in the same field; his 6
- * is empty.
+ * and 7 are empty.
  */
 export const SLOTS: readonly number[] = [
   WEAPON.FISTS,
@@ -84,6 +93,7 @@ export const SLOTS: readonly number[] = [
   WEAPON.RIFLE,
   WEAPON.RAIL,
   WEAPON.FLAK,
+  WEAPON.ROCKET,
 ];
 const OWN_SLOTS: readonly number[] = [
   WEAPON.BLADE,
@@ -111,7 +121,7 @@ export const picked = (weapon: number, code: string, hunter = false): number => 
 /**
  * Which weapons a player has, by WEAPON: the gun (the Hunter's harpoon, the ninja's yumi), the
  * katana, the rail gun, the laser rifle, the fists (none with an own arsenal), the Hunter's pistol
- * or the ninja's shuriken and the flak shotgun (never theirs); all he can have when there is no
+ * or the ninja's shuriken, the flak shotgun and the rocket launcher (never theirs); all he can have when there is no
  * state yet.
  */
 export const owned = (p?: PlayerState, hunter = false): boolean[] =>
@@ -124,8 +134,9 @@ export const owned = (p?: PlayerState, hunter = false): boolean[] =>
         !hunter,
         hunter && (p.side ?? -1) >= 0,
         !hunter && (p.flak ?? -1) >= 0,
+        !hunter && (p.rockets ?? -1) >= 0,
       ]
-    : [true, true, true, true, !hunter, hunter, !hunter];
+    : [true, true, true, true, !hunter, hunter, !hunter, !hunter];
 
 /**
  * Follow the spawn's weapon and switch to newly picked-up special weapons unless fists are selected.
@@ -143,21 +154,31 @@ export const chosen = (
   if (!was || was.down || now.ev & EV.RESPAWN || (hunter && weapon === WEAPON.FISTS)) {
     return +!!now.wield;
   }
-  // A weapon just found comes to hand: the katana, the rail gun, the rifle or the flak shotgun, and for
+  // A weapon just found comes to hand: the katana, the rail gun, the rifle, the flak shotgun or the rocket launcher, and for
   // the Hunter, who starts with his blades alone (the user, 2026-11-26), the harpoon, the cannon or the
   // disc; for the ninja, with his katana alone, the yumi, the kusarigama, the bombs or the shuriken.
   const [a, b] = [owned(was, hunter), owned(now, hunter)];
-  const found = (hunter ? [0, 2, 3, 5] : [1, 2, 3, 6]).find(k => b[k] && !a[k]);
+  const found = (hunter ? [0, 2, 3, 5] : [1, 2, 3, 6, 7]).find(k => b[k] && !a[k]);
   return weapon === WEAPON.FISTS ? weapon : (found ?? weapon);
 };
 
 /**
  * The keys of a step with KEY.BLADE set while the katana is the choice, KEY.RAIL while the rail gun
  * is, KEY.RIFLE while the rifle is, KEY.FISTS while the fists or the Hunter's pistol are, KEY.RAIL
- * with KEY.RIFLE while the flak shotgun is.
+ * with KEY.RIFLE while the flak shotgun is, KEY.BLADE with KEY.RAIL while the rocket launcher is.
  */
 export const withWeapon = (keys: number, weapon: number): number =>
-  keys | [0, KEY.BLADE, KEY.RAIL, KEY.RIFLE, KEY.FISTS, KEY.FISTS, KEY.RAIL | KEY.RIFLE][weapon];
+  keys |
+  [
+    0,
+    KEY.BLADE,
+    KEY.RAIL,
+    KEY.RIFLE,
+    KEY.FISTS,
+    KEY.FISTS,
+    KEY.RAIL | KEY.RIFLE,
+    KEY.BLADE | KEY.RAIL,
+  ][weapon];
 
 /** The choice the wheel turns to, `dir` 1 or -1: the next weapon he has in slot order, including fists. */
 export const turned = (weapon: number, dir: number, have: boolean[], hunter = false): number => {
@@ -203,7 +224,7 @@ export interface Controls {
    * direction, so the dash goes that way whatever else is held, and nothing else is on the wire.
    * The step after a press of G or of the right button carries SPECIAL: the katana's special cut
    * with it in hand, a grenade with the rifle, a missile at a ship's stick (step() ignores it with
-   * the other guns).
+   * the other guns). With the rocket launcher, every step they are held carries it.
    */
   take(): number;
   /** The next step's keys without consuming queued presses, for the local visual preview. */
@@ -234,6 +255,10 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
   let swapped = -Infinity;
   /** G (or the right button, but for the xenomorph) pressed, waiting for its step: the katana's special, a grenade with the rifle, a missile at a ship's stick. */
   let nade = false;
+  /** The right button (2) and G held now: with the rocket launcher in hand SPECIAL is held with them. */
+  const alt = new Set<number | string>();
+  const loading = () =>
+    alt.size > 0 && !c.pilot && c.weapon === WEAPON.ROCKET && have[WEAPON.ROCKET];
   /**
    * Whether the Hunter's harpoon or the ninja's yumi (the user, 2026-12-01), both in the gun's
    * slot of their own arsenal, is in hand and its zoom can come up.
@@ -272,7 +297,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
       }
       const keys =
         moved |
-        (nade ? KEY.SPECIAL : 0) |
+        (nade || loading() ? KEY.SPECIAL : 0) |
         // The katana's alone (the user, 2026-12-03): with any other weapon a double click is two clicks.
         (special && !c.pilot && c.weapon == WEAPON.BLADE ? KEY.FIRE | KEY.SPECIAL : 0);
       return withWeapon(keys, c.weapon);
@@ -297,6 +322,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
         now.railed ||
         now.rifled ||
         now.flaked ||
+        now.rocketed ||
         now.fists ||
         now.sided ||
         !scopeReady()
@@ -329,6 +355,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
   // with the xenomorph's tail.
   on(document, 'mousedown', (e: MouseEvent) => {
     if (c.locked() && e.button == 2) {
+      alt.add(e.button);
       // The harpoon's special is its scope (the user, 2026-11-23), the yumi's its sight's zoom
       // (2026-12-01): held, the view zooms in; the left button fires or draws.
       if (scopeReady()) {
@@ -351,6 +378,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
       c.keys &= ~KEY.FIRE;
     }
     if (e.button == 2) {
+      alt.delete(e.button);
       c.scoped = false;
       stinging = false;
     }
@@ -380,6 +408,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
       onMute();
     }
     if (e.code == NADE && !e.repeat && c.locked()) {
+      alt.add(e.code);
       // The xenomorph's G is its tail, held as the right button is (the user, 2026-11-17).
       if (c.beast) {
         tail();
@@ -415,6 +444,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
     down.delete(e.code);
     c.keys &= ~keyBit(e.code);
     if (e.code == NADE) {
+      alt.delete(e.code);
       stinging = false;
       c.scoped = false;
     }
@@ -423,6 +453,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
     c.keys = pending = 0;
     c.scoped = false;
     sting = stinging = false;
+    alt.clear();
     down.clear();
     tapped.clear();
   };

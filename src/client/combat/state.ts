@@ -41,7 +41,7 @@ export type CombatTracer = Pick<
 > &
   Partial<Pick<Tracer, 'ricochet' | 'streak'>>;
 export type CombatBalls = Pick<Balls, 'fire' | 'frame'> &
-  Partial<Pick<Balls, 'flak' | 'bounced' | 'free'>>;
+  Partial<Pick<Balls, 'flak' | 'volley' | 'bounced' | 'free'>>;
 
 /** The combat's dependencies (createCombat's arguments) and its state, made once per combat. */
 export interface CombatState {
@@ -139,7 +139,7 @@ export const createState = (
   /** The muzzle of a runner's gun (his rail gun's in hand), as he fires at what he looks at. */
   const gun = (p: PlayerState): Vec3 => {
     // A long gun is shouldered, which only the drawn runner knows (soldier.ts).
-    const d = p.railed || p.rifled || p.flaked ? drawn?.(p.id) : undefined;
+    const d = p.railed || p.rifled || p.flaked || p.rocketed ? drawn?.(p.id) : undefined;
     return d
       ? [p.x + d[0], p.y + d[1], p.z + d[2]]
       : tip(...aimed(p, focus(p, world)[0]), kindOf(p), hunter(p.id) && !!p.sided);

@@ -5,6 +5,7 @@ import { bruise } from '../physics';
 import type { Body } from '../physics';
 import { disk, lob } from '../plasma';
 import { pellets, shards } from '../flak/shells';
+import { bouncers, rockets } from '../rocket/shells';
 import { hulls } from '../rover/geometry';
 import { leave, ride } from '../rover/seats';
 import { EV, KEY, MODE } from '../types';
@@ -82,6 +83,9 @@ export const stepping = {
           this.shoot(p, input.view, disk(p.state, p.info.team));
         } else if (struck === STRIKE.FLAK || struck === STRIKE.BUCK) {
           const balls = struck === STRIKE.FLAK ? shards : pellets;
+          balls(p.state, p.info.team).forEach(b => this.shoot(p, input.view, b));
+        } else if (struck === STRIKE.ROCKETS || struck === STRIKE.BOUNCERS) {
+          const balls = struck === STRIKE.ROCKETS ? rockets : bouncers;
           balls(p.state, p.info.team).forEach(b => this.shoot(p, input.view, b));
         }
         Object.assign(p.state, here);

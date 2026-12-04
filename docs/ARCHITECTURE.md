@@ -68,6 +68,9 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   (`FLAK_*`, `PELLET_*`, re-exported by `constants.ts`), `trigger.ts` (`pull()`,
   run by `step()` with it in hand), `shells.ts` (`spread()`, `shards()`,
   `pellets()`), `bounce.ts` (`ricochet()`, a shard's flight off the brushes).
+- `src/shared/rocket/`: The rocket launcher (`WEAPON.md`): `constants.ts`, `trigger.ts` (`feed()`,
+  run by `step()` with it in hand), `shells.ts` (`rockets()`, `bouncers()`), `flight.ts` (`soar()`, a
+  tick of either).
 - `src/shared/plasma.ts`: The plasma balls of the gun: `launch()` (from the eye
   along the look, named by the shooter's `shots`) and `fly()` (a swept sphere
   against the brushes and the enemy bodies), run by the room each tick; the

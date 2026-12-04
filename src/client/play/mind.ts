@@ -56,7 +56,8 @@ export const createMind = (hud: ReturnType<typeof createHud>) => {
               +!!q.blade +
               +((q.rail ?? -1) >= 0) +
               +((q.rifle ?? -1) >= 0) +
-              +((q.flak ?? -1) >= 0)
+              +((q.flak ?? -1) >= 0) +
+              +((q.rockets ?? -1) >= 0)
             : 0;
         firing = keys & KEY.FIRE && !me.down ? firing + dt : 0;
         hud.face(

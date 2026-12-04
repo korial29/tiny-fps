@@ -12,6 +12,6 @@ describe('victims', () => {
   });
 
   it('leaves out a player who is down', () => {
-    expect(victims([player(1, { slow: 90, down: true })], [])).toEqual([]);
+    expect(victims([player(1, { slow: 90, down: 1 })], [])).toEqual([]);
   });
 });

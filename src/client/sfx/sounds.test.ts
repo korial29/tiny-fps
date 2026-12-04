@@ -39,8 +39,8 @@ describe('the sounds of the game', () => {
       expect(s.length).toBeGreaterThan(0.03 * RATE);
       // The flag sounds are phrases, up to a second; the harpoon's unfolding lasts as long as it
       // (HARPOON_DRAW, 1.1 s) and its lock rings after it. The flak shotgun's blasts roll on, the
-      // most powerful gun's (the user, 2026-12-01): 1.2 s, both barrels 1.65.
-      const flak = id == SOUND.FLAK_SHOT || id == SOUND.FLAK_BUCK;
+      // most powerful gun's (the user, 2026-12-01): 1.2 s, both barrels 1.65; so does a rocket's explosion.
+      const flak = id == SOUND.FLAK_SHOT || id == SOUND.FLAK_BUCK || id == SOUND.ROCKET_BLAST;
       expect(s.length).toBeLessThan(
         (id == SOUND.HARPOON_OPEN ? 1.4 : flak ? 1.7 : id >= SOUND.TAKE ? 1 : 0.4) * RATE,
       );

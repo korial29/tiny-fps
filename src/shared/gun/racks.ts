@@ -6,6 +6,7 @@ import { FLAK_LOAD } from '../flak/constants';
 import type { Kit } from '../kit';
 import { SHURIKEN_HAND, SHURIKEN_MAX, SMOKES } from '../ninja/constants';
 import { rearm } from '../ninja/hook';
+import { ROCKET_TUBES } from '../rocket/constants';
 import type { PlayerState } from '../types';
 import type { World } from '../world';
 import { within } from './maths';
@@ -15,12 +16,12 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   // The rack fills the gun on arrival, not on every step spent in its circle.
   // Every rack serves both teams (the user, 2026-11-24): red takes from blue's and blue from
   // red's. The xenomorph (no gear) takes nothing from them.
-  const near = (key: 'rack' | 'blade' | 'rail' | 'rifle' | 'flak') =>
+  const near = (key: 'rack' | 'blade' | 'rail' | 'rifle' | 'flak' | 'rocket') =>
     w.def.teams.some(t => !!t[key] && within(p, t[key], RACK_R));
   // A class with no gear takes nothing from the racks, and carries nothing.
   const gear = kit.gear;
   if (!gear) {
-    [p.ammo, p.rail, p.rifle, p.blade, p.nades, p.flak] = [-1, -1, -1, false, 0, -1];
+    [p.ammo, p.rail, p.rifle, p.blade, p.nades, p.flak, p.rockets] = [-1, -1, -1, false, 0, -1, -1];
   }
   // The Hunter starts with his wrist blades alone and finds his other weapons on the racks (the
   // user, 2026-11-26), which show him his own: the katana rack gives the harpoon (the gun's slot:
@@ -103,6 +104,12 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
     [p.flak, p.shells] = [kit.flak, FLAK_LOAD];
   }
   p.inFlak = inFlak;
+  // The rocket launcher's, its barrels empty: they load as it fires (rocket/trigger.ts).
+  const inRocket = near('rocket');
+  if (armed && gear && kit.rocket && inRocket && !p.inRocket) {
+    p.rockets = kit.rocket;
+  }
+  p.inRocket = inRocket;
   // Never more than the class carries: a change of class keeps no marine's ammo on a ninja, and
   // none but the Hunter has his pistol.
   p.ammo = Math.min(p.ammo, kit.ammo);
@@ -114,6 +121,8 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   p.rifle = p.rifle === undefined ? p.rifle : Math.min(p.rifle, kit.rifle);
   p.flak = kit.flak ? Math.min(p.flak ?? -1, kit.flak) : -1;
   p.shells = Math.min(p.shells ?? 0, Math.max(p.flak, 0), FLAK_LOAD);
+  p.rockets = kit.rocket ? Math.min(p.rockets ?? -1, kit.rocket) : -1;
+  p.tubes = Math.min(p.tubes ?? 0, Math.max(p.rockets, 0), ROCKET_TUBES);
   [p.mag, p.cap, p.clip] = [
     Math.min(p.mag ?? 0, kit.mag),
     Math.min(p.cap ?? 0, kit.cap),

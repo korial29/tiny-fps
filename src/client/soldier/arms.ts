@@ -3,6 +3,7 @@ import { stowed } from '../body/motion';
 import { axes, grip, handOf, span, swapOf } from '../gun/reload';
 import { cellsOf, held, tip } from '../gun/held';
 import { kindOf } from '../gun/kinds';
+import { cycleOf } from '../gun/rocket/cycle';
 import { DISC_DRAW, DISC_HOLD, discOpen, drawDisc } from '../hunter/disc';
 import { drawHarpoon, harpoonFeed } from '../hunter/harpoon/draw';
 import { PARRY_IN } from '../katana/poses';
@@ -34,7 +35,9 @@ export const armed = (d: Dress) => {
     }
   } else if (
     !p.fists &&
-    (p.railed ? !stowed(p) : p.ammo >= 0 || p.rifled || p.flaked || (ninja && !!p.sided)) &&
+    (p.railed
+      ? !stowed(p)
+      : p.ammo >= 0 || p.rifled || p.flaked || p.rocketed || (ninja && !!p.sided)) &&
     !p.down &&
     !driving(r) &&
     r.pum === undefined
@@ -108,12 +111,13 @@ export const armed = (d: Dress) => {
           floor: p.ground ? p.y : undefined,
           vel: [p.vx, p.vy, p.vz],
           carry,
+          drum: lod && p.rocketed ? cycleOf(p) : undefined,
           list: gpu,
           skin: isHunter && !!p.sided,
         },
       );
     }
-    if (p.railed || p.rifled || p.flaked) {
+    if (p.railed || p.rifled || p.flaked || p.rocketed) {
       const q = s.rot[J.HAND_R];
       const m = tip(grip(s.pos[J.HAND_R], q, kindOf(p)), axes(q, kindOf(p)), kindOf(p));
       // The kusarigama's chain leaves from his left fist, a bomb from where his hand will let it go.

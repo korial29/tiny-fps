@@ -61,7 +61,8 @@ export const KEY = {
   /**
    * Set for one step by G or the right button (the client's choice): with the katana in hand, the
    * special of the cut the keys give (see CUT); with the laser rifle in hand, a grenade from its
-   * launcher; with the pistol, a burst of BURST shots; with the rail gun, a discharge all round
+   * launcher; with the pistol, a burst of BURST shots; with the rocket launcher, held to load
+   * grenades; with the rail gun, a discharge all round
    * (RING_R).
    */
   SPECIAL: 1024,
@@ -69,7 +70,8 @@ export const KEY = {
    * Set while the player wants the rail gun in hand (the client's choice: 3 or the wheel), with
    * KEY.BLADE clear. Ignored without the rail gun. Set with KEY.RIFLE (and BLADE clear), the two
    * ask for the flak shotgun instead (the user, 2026-12-01: the u16 of keys is full, so its choice
-   * is that pair of bits, and the input's wire format stays as it was).
+   * is that pair of bits, and the input's wire format stays as it was). Set with KEY.BLADE, and
+   * RIFLE clear, it asks for the rocket launcher.
    */
   RAIL: 2048,
   /** Press to swap the battery or the capsule of the gun in hand (see GUN_MAG). */
@@ -277,6 +279,20 @@ export interface PlayerState {
   flaked?: boolean;
   /** Standing inside the circle of a flak rack as of the last step. Absent reads false. */
   inFlak?: boolean;
+  /** Rockets carried for the rocket launcher, those loaded for the next volley included; absent or -1 without it (rocket/constants.ts). */
+  rockets?: number;
+  /** Barrels loaded for the volley under way, of `rockets`: 0 to ROCKET_TUBES. Absent reads 0. */
+  tubes?: number;
+  /** What the volley is of: VOLLEY. Absent reads NONE. */
+  volley?: number;
+  /** The volley's rockets will fly as one bundle: the other button was pressed while they loaded. Absent reads false. */
+  tight?: boolean;
+  /** Ticks to the next rocket in its barrel, or, after a launch, to the next press; ROCKET_LOAD at the start of each. Absent reads 0. */
+  loading?: number;
+  /** The rocket launcher is in hand. Absent reads false. */
+  rocketed?: boolean;
+  /** Standing inside the circle of a rocket rack as of the last step. Absent reads false. */
+  inRocket?: boolean;
   /** Ticks FIRE has been held with the gun, up to CHARGE_TICKS, 0 when not charging. Absent reads 0. */
   charge?: number;
   /** Shots left in the pistol's burst (G), 0 to BURST - 1. Absent reads 0. */
@@ -426,7 +442,7 @@ export interface Ball {
   dz: number;
   /** It burst where it is: the last snapshot that carries it. */
   burst: boolean;
-  /** Its strength, 1 to CHARGE_MAX: the health it takes. Absent reads 1. 0 is a laser rifle's, BOLT a rover's, NADE a grenade, HARPOON a Hunter's harpoon, FLAK_SHARD and FLAK_PELLET the flak shotgun's. */
+  /** Its strength, 1 to CHARGE_MAX: the health it takes. Absent reads 1. 0 is a laser rifle's, BOLT a rover's, NADE a grenade, HARPOON a Hunter's harpoon, FLAK_SHARD and FLAK_PELLET the flak shotgun's, ROCKET and BOUNCER the rocket launcher's. */
   power?: number;
   /** A grenade's speed along its direction, m/s (the wire keeps whole m/s, 63 at most). Absent for the rest. */
   v?: number;

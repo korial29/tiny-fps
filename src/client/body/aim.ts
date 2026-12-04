@@ -3,6 +3,7 @@ import { CHARGE_TAP, CHARGE_TICKS, HEAT_MAX } from '../../shared/constants/guns'
 import { TAU } from '../../shared/physics';
 import { FLAK_STEPS } from '../gun/flak';
 import { ease, TAP, span, swapOf } from '../gun/reload';
+import { cycleOf } from '../gun/rocket/cycle';
 import { pointed } from '../gun/held';
 import { deflect } from '../katana/poses';
 import { poised } from '../katana/progress';
@@ -40,6 +41,17 @@ const FLAK_FLICK = { at: 0.9, half: 0.07, lift: 0.06, nose: 0.8 };
  * Held 11 cm from the eye, the rifle's 5 cm a unit took its grip behind the eye.
  */
 const FLAK_RECOIL = { back: 0.018, nose: 0.1, lift: 0.006 };
+/**
+ * The rocket launcher in first person (the user, 2026-12-04: Unreal Tournament's framing): its grip
+ * this far right, up and out (metres) of the rail gun's, so that the gun is large in the lower right,
+ * pointing up to the crosshair, the player looking down on its plate and its screen.
+ */
+const ROCKET_HOLD = [0.082, -0.075, -0.055];
+/** Its nose turned this much left and up of the crosshair (tangents): more of the drum shows beside the collar. */
+const ROCKET_NOSE = [-0.07, 0.045];
+/** A volley's kick, as FLAK_RECOIL; a rocket rammed home pushes the gun ahead and down (metres), and the drum's turn rolls it (radians). */
+const ROCKET_RECOIL = { back: 0.02, nose: 0.045, lift: 0.006 };
+const ROCKET_LOADS = { ahead: 0.007, down: 0.003, roll: 0.022 };
 
 /**
  * The gun in camera space: where its grip is (lower right, rising from below as it is taken, kicked
@@ -75,7 +87,9 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   const rifle = !!st.me?.rifled && !st.hunter;
   // The flak shotgun in both hands too, its fore-end where the rifle's handguard is.
   const fl = !!st.me?.flaked;
-  const r = st.me?.railed || rifle || fl || st.harpoonDraw ? 1 : 0;
+  const rk = !!st.me?.rocketed;
+  const load = rk ? cycleOf(st.me!) : undefined;
+  const r = st.me?.railed || rifle || fl || rk || st.harpoonDraw ? 1 : 0;
   // A swap tips the gun over to show the battery under it, or the capsule on its top, and back.
   // The harpoon stays in aim: its next bolt feeds in on its own (drawHarpoon()).
   const sp = st.me && !st.harpoonDraw ? swapOf(st.me) : -1;
@@ -97,7 +111,8 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   const roll =
     tipped * (fl ? FLAK_OPENED.roll : rifle ? -1.1 : r ? 0.35 : -1.25) -
     0.78 * drawTilt +
-    rest.roll * (1 - r) +
+    rest.roll * (1 - r) -
+    ROCKET_LOADS.roll * (load?.twist ?? 0) +
     (breath && FLAK_SWAY.roll * breath * drift(sp, 9));
   const at: Vec3 = [
     Math.min(0.22, 0.18 * st.wide) * (1 - RIFLE[0] * r) +
@@ -109,7 +124,7 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     // the nose up.
     0.4 -
       RIFLE[1] * r -
-      (st.me?.flaked ? FLAK_RECOIL.back : 0.05) * Math.min(kicked, st.me?.flaked ? 5 : 3) +
+      (fl ? FLAK_RECOIL.back : rk ? ROCKET_RECOIL.back : 0.05) * Math.min(kicked, fl ? 5 : 3) +
       st.lift[2],
   ];
   at[0] += rest.at[0];
@@ -124,6 +139,12 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     at[0] += FLAK_HOLD[0];
     at[1] += FLAK_HOLD[1];
     at[2] += FLAK_HOLD[2];
+  }
+  if (load) {
+    at[0] += ROCKET_HOLD[0];
+    at[1] += ROCKET_HOLD[1] - ROCKET_LOADS.down * load.jolt;
+    at[2] += ROCKET_HOLD[2] + ROCKET_LOADS.ahead * load.jolt;
+    at[1] += ROCKET_RECOIL.lift * Math.min(kicked, 3);
   }
   at[0] -= (fl ? FLAK_OPENED.at[0] : rf ? 0.1 : r ? 0.04 : 0.12) * tipped;
   at[1] += (fl ? FLAK_OPENED.at[1] : 0.03 * rf) * tipped;
@@ -155,7 +176,7 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   const to: Vec3 = [
     st.target[0],
     st.target[1] +
-      ((fl ? FLAK_RECOIL.nose : 0.1) * kicked +
+      ((fl ? FLAK_RECOIL.nose : rk ? ROCKET_RECOIL.nose : 0.1) * kicked +
         (r ? 0 : 0.2) * tipped +
         0.06 * jolt +
         FLAK_FLICK.nose * flick +
@@ -216,9 +237,14 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     to[0] += FLAK_OPENED.yaw * tipped * l;
     to[1] += FLAK_OPENED.pitch * tipped * l;
   }
+  if (rk) {
+    to[0] += ROCKET_NOSE[0] * l;
+    to[1] += ROCKET_NOSE[1] * l;
+  }
   const turned = roll - 0.35 * look;
   const [rc, rs] = [Math.cos(turned), Math.sin(turned)];
-  return [at, pointed(at, to, [rc, rs, 0], [-rs, rc, 0])];
+  // The rocket launcher lies along the look, its axis not dipped as a pistol's.
+  return [at, pointed(at, to, [rc, rs, 0], [-rs, rc, 0], rk ? 0 : undefined)];
 };
 
 /**

@@ -21,6 +21,7 @@ import {
   PANEL,
   RAILS,
   RIFLES,
+  ROCKETS,
   SCRAP,
   shelter,
 } from './camp';
@@ -110,6 +111,7 @@ const team = (red: boolean) => {
     blade: side(BLADES),
     rifle: side(RIFLES),
     rail: side(RAILS),
+    rocket: side(ROCKETS),
   };
 };
 /** Where red's buggy is parked, x and z: by the camp's east crate, inside the level sand (FLATS). */

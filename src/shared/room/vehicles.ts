@@ -284,17 +284,25 @@ export const driving = {
   /**
    * A blast at `c`, the grenade's rule, of player `by` of `team`: every enemy on foot who is up,
    * and `by` himself, lose what blast() gives where they stand now; every enemy vehicle loses
-   * NADE_HP at its hull, less with the distance to it, nothing from `w` (NADE_R, a missile's
-   * MISSILE_R) on or behind a brush.
+   * `most` (NADE_HP, a rocket's ROCKET_HP) at its hull, less with the distance to it, nothing from `w`
+   * (NADE_R, a missile's MISSILE_R, a rocket's ROCKET_BLAST) on or behind a brush. `how` is the FRAG.
    * Who is seated is behind his hull: the blast takes nothing from him. True when it hurt an enemy
    * or his vehicle.
    */
-  boom(this: Room, c: [number, number, number], by: number, team: number, w = NADE_R): boolean {
+  boom(
+    this: Room,
+    c: [number, number, number],
+    by: number,
+    team: number,
+    w = NADE_R,
+    most = NADE_HP,
+    how: number = FRAG.NADE,
+  ): boolean {
     let hit = false;
     for (const r of this.targets(team)) {
       const d = reach(r, c);
       if (d < w && !hidden(this.world, c, [r.x, r.y, r.z])) {
-        this.hurt(r, Math.ceil(NADE_HP * (1 - d / w)), by, team);
+        this.hurt(r, Math.ceil(most * (1 - d / w)), by, team);
         hit = true;
       }
     }
@@ -302,7 +310,7 @@ export const driving = {
       const own = q.info.id === by;
       const hp =
         !q.state.down && q.state.mode !== MODE.RIDE && (own || q.info.team !== team)
-          ? blast(this.world, c, q.state, w)
+          ? blast(this.world, c, q.state, w, most)
           : 0;
       if (hp) {
         this.shot(
@@ -311,7 +319,7 @@ export const driving = {
           this.players().find(o => o.info.id === by),
           q.state.x - c[0],
           q.state.z - c[2],
-          FRAG.NADE,
+          how,
         );
         hit ||= !own;
       }

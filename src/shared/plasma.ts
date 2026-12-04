@@ -41,6 +41,7 @@ import {
   PELLET_SPEED,
 } from './flak/constants';
 import { FLIGHT, SMOKE, ninjaKind } from './ninja/constants';
+import { BOUNCER, ROCKET, ROCKET_R, ROCKET_SPEED } from './rocket/constants';
 import { fanOf } from './ninja/throw';
 import { eyeHeight, gravity, heightOf } from './physics';
 import type { Ball, PlayerState } from './types';
@@ -63,6 +64,8 @@ export interface Flying extends Ball {
   back?: boolean;
   /** The brushes a flak shard has bounced off (flak/bounce.ts). Absent reads 0. */
   bounces?: number;
+  /** A rocket of a tight volley: the yaw and pitch of the look it turns round, and its place round it (rocket/flight.ts). */
+  bundle?: readonly [yaw: number, pitch: number, phase: number];
   /** The kusarigama's: the id of the foe on its hook, and the ticks it may pull him yet (room/hook.ts). */
   hooked?: number;
   /** The kusarigama's: it flies to the wall its ninja's throw catches, or is held there. */
@@ -135,15 +138,17 @@ export const speedOf = (b: Pick<Ball, 'arc' | 'power'>): number =>
         ? FLAK_SPEED
         : b.power === FLAK_PELLET
           ? PELLET_SPEED
-          : b.power === DISK || b.power === DISK_RETURN
-            ? DISK_SPEED
-            : b.power === HARPOON
-              ? HARPOON_SPEED
-              : b.power === BOLT
-                ? BOLT_SPEED
-                : b.power === 0
-                  ? RIFLE_SPEED
-                  : PLASMA_SPEED;
+          : b.power === ROCKET
+            ? ROCKET_SPEED
+            : b.power === DISK || b.power === DISK_RETURN
+              ? DISK_SPEED
+              : b.power === HARPOON
+                ? HARPOON_SPEED
+                : b.power === BOLT
+                  ? BOLT_SPEED
+                  : b.power === 0
+                    ? RIFLE_SPEED
+                    : PLASMA_SPEED;
 
 /** Metres the flight `b` goes in a tick. */
 export const stepOf = (b: Ball): number => speedOf(b) / TICK_HZ;
@@ -185,7 +190,7 @@ export const cylinder = (
   return lo <= hi && hi >= 0 ? Math.max(lo, 0) : Infinity;
 };
 
-/** The radius of the sphere a flight that is no disc flies as against the map. */
+/** The radius of the sphere a flight that is no disc flies as against the map: a bouncing grenade is a point. */
 export const radiusOf = (b: Pick<Ball, 'power'>): number =>
   b.power === HARPOON
     ? HARPOON_R
@@ -195,7 +200,11 @@ export const radiusOf = (b: Pick<Ball, 'power'>): number =>
         ? FLAK_R
         : b.power === FLAK_PELLET
           ? PELLET_R
-          : PLASMA_R;
+          : b.power === ROCKET
+            ? ROCKET_R
+            : b.power === BOUNCER
+              ? 0
+              : PLASMA_R;
 
 /**
  * Flies `b` on by `m` metres (at most what it has left) as a sphere of PLASMA_R: it stops and
@@ -282,14 +291,14 @@ export const toss = (w: World, b: Flying, foes: PlayerState[]): PlayerState | un
 /**
  * The health a grenade bursting at `c` takes from `p`: NADE_HP at the body, less with the distance
  * to its nearest point (the axis, feet to head), nothing from `r` (NADE_R, a missile's MISSILE_R)
- * on, rounded up. Nothing when a brush hides both that point and the chest.
+ * on, rounded up. A rocket's takes `hp` there. Nothing when a brush hides both that point and the chest.
  */
-export const blast = (w: World, c: Vec3, p: PlayerState, r = NADE_R): number => {
+export const blast = (w: World, c: Vec3, p: PlayerState, r = NADE_R, hp = NADE_HP): number => {
   const h = heightOf(p);
   const near: Vec3 = [p.x, Math.max(p.y, Math.min(p.y + h, c[1])), p.z];
   const [dx, dy, dz] = [near[0] - c[0], near[1] - c[1], near[2] - c[2]];
   const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
   return d >= r || (hidden(w, c, near) && hidden(w, c, [p.x, p.y + 0.7 * h, p.z]))
     ? 0
-    : Math.ceil(NADE_HP * (1 - d / r));
+    : Math.ceil(hp * (1 - d / r));
 };

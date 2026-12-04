@@ -144,7 +144,8 @@ const BUDGETS = [
   // 366,592 B: the deathmatch mode, approved by the user 2026-12-03.
   // 385,024 B: the ninja's grapple, approved by the user 2026-12-04.
   // 389,120 B: the blade duel's struggle and sounds, approved by the user 2026-12-04.
-  { file: 'dist/index.js', max: 393_728 }, // 393,216 B until Seraphfall's materials and see-through feathers (the user, 2026-12-04)
+  // 393,728 B: Seraphfall's materials and see-through feathers (the user, 2026-12-04).
+  { file: 'dist/index.js', max: 406_528 }, // 393,728 B until the rocket launcher (the user, 2026-12-04)
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).
@@ -174,7 +175,8 @@ const BUDGETS = [
   // 73,230 B: the bots' miss share.
   // 75,136 B: the xenomorph bots' climbs, ambush and flight up a wall (the user, 2026-12-02).
   // 75,776 B: the ninja's wind-up throws (PR #574).
-  { file: 'dist/local.js', max: 81_408 }, // 79,872 B until the bots' stairs, low openings and fewer falls (the user, 2026-12-04)
+  // 81,408 B: the bots' stairs, low openings and fewer falls (the user, 2026-12-04).
+  { file: 'dist/local.js', max: 82_432 }, // 81,408 B until the rocket launcher (the user, 2026-12-04)
 ];
 
 // The chunks loaded on demand (import()), by name (the file's, less its hash): each is measured

@@ -4,6 +4,7 @@
 import { RACK_R } from '../shared/constants/guns';
 import { GLOW, glow, ring, tri } from './flag';
 import { flakShut } from './gun/flak';
+import { launcherWhole } from './gun/rocket/launcher';
 import { gun } from './gun/sidearm';
 import { hunterGun } from './gun/kinds';
 import { railgun } from './gun/railgun';
@@ -124,17 +125,21 @@ const turned = (v: readonly number[], a: number, b: number): number[] => {
   return out;
 };
 
+/** The rocket launcher over its rack, centred, at its size there. */
+const rocketRack = () => (rocketBuilt ??= fit(launcherWhole(1), 0.9));
+let rocketBuilt: number[] | undefined;
+
 /** The vertices over a rack of `kind` in `set`. */
 const weaponOf = (kind: number, set: RackSet): number[] =>
   set == 'hunter'
     ? hunterWeapon(kind)
     : set == 'ninja'
       ? ninjaWeapon(kind)
-      : [gun, gun, railgun, rifle, flakShut][kind](0);
+      : [gun, gun, railgun, rifle, flakShut, rocketRack][kind](0);
 
 /** The scale a rack's weapon is drawn at: the Hunter's and the ninja's come fitted. */
 const scaleOf = (kind: number, set: RackSet) =>
-  set == 'hunter' || set == 'ninja' ? 1 : kind == 3 ? 1.2 : kind == 4 ? 1.3 : 1.5;
+  set == 'hunter' || set == 'ninja' || kind == 5 ? 1 : kind == 3 ? 1.2 : kind == 4 ? 1.3 : 1.5;
 
 /** A rack's rotating rigid weapon, made once in model space. */
 export const rackWeapon = (kind: number, set: RackSet = 'gear') =>
@@ -150,7 +155,7 @@ export const rackWeapon = (kind: number, set: RackSet = 'gear') =>
 /**
  * A rack at `at` (a point on a top): a post and a dish, a ring on the roof of the radius that gives
  * the weapon, and the weapon over it: the gun, or by `kind` the katana (1), crackling, the rail
- * gun (2), the laser rifle (3) or the flak shotgun (4); the Hunter's own weapon on those points
+ * gun (2), the laser rifle (3), the flak shotgun (4) or the rocket launcher (5); the Hunter's own weapon on those points
  * when `set` is 'hunter'.
  */
 export const rack = (
@@ -191,7 +196,7 @@ export const rack = (
       t: over,
       k: scaleOf(kind, set),
       // The Hunter's pistol, scuffed as in his hand.
-      w: set == 'hunter' && kind == 0 && 3,
+      w: kind == 5 || (set == 'hunter' && kind == 0 && 3),
     });
   } else {
     place(out, weaponOf(kind, set), over, ax, [0, 0, 0], scaleOf(kind, set));
@@ -205,9 +210,9 @@ export const rack = (
 export const RACK_RGB = [1, 0.78, 0.12];
 
 /**
- * Each team's gun rack, katana rack, rail gun rack, laser rifle rack and flak shotgun rack, where
- * it has them, as the own class sees them (`set`): none at all for a class that takes nothing from
- * them, and the flak shotgun only for a class that takes it (`set` 'gear').
+ * Each team's gun rack, katana rack, rail gun rack, laser rifle rack, flak shotgun rack and rocket
+ * launcher rack, where it has them, as the own class sees them (`set`): none at all for a class that
+ * takes nothing from them, and the last two only for a class that takes them (`set` 'gear').
  */
 export const racks = (
   out: Out,
@@ -219,9 +224,10 @@ export const racks = (
   pieces?: Pieces,
   set: RackSet = 'gear',
   flaks: readonly (Vec3 | undefined)[] = [],
+  rockets: readonly (Vec3 | undefined)[] = [],
 ) =>
   set != 'none' &&
-  [guns, blades, rails, rifles, set == 'gear' ? flaks : []].forEach((list, kind) =>
+  [guns, blades, rails, rifles, ...(set == 'gear' ? [flaks, rockets] : [])].forEach((list, kind) =>
     list.forEach(at => at && rack(out, at, RACK_RGB, t, kind, pieces, set)),
   );
 

@@ -88,7 +88,7 @@ export const createAnnouncer = (): Announcer => {
       const landed = (is.hits - was.hits) & 255;
       // The gun's balls only: the katana's cuts and arcs, the rifle's rounds and the bolt hit
       // without a shot or a shot at a time.
-      if (is.ammo >= 0 && !is.wield && !is.rifled && !is.railed && !is.flaked) {
+      if (is.ammo >= 0 && !is.wield && !is.rifled && !is.railed && !is.flaked && !is.rocketed) {
         shots += (is.shots - was.shots) & 255;
         hits += landed;
         if (shots >= AIM_SHOTS) {

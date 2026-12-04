@@ -345,7 +345,8 @@ describe('createRenderer', () => {
         .find(s => s.includes('sampler2DArray'))!;
       expect(frag).toContain('uniform float U;');
       expect(frag).toContain(`${FOG_LAYER}*exp(${FOG_RISE}*(U-E.y))`);
-      expect(set('U').map(c => c.slice(2))).toEqual([[fogRef(ROOM.def)]]);
+      // The world pass and the rocket pass each set it.
+      expect(set('U').map(c => c.slice(2))).toEqual([[fogRef(ROOM.def)], [fogRef(ROOM.def)]]);
     });
   });
 

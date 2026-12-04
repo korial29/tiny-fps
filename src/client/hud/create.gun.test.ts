@@ -124,8 +124,8 @@ describe('the gun on the HUD', () => {
     const lit = () =>
       [...slots().children].filter(k => k.classList.contains('a')).map(k => k.textContent);
 
-    it('has a gun glyph, a katana glyph, the Hunter’s and the flak shotgun’s, in the same place', () => {
-      expect(glyphs()).toHaveLength(4);
+    it('has a gun glyph, a katana glyph, the Hunter’s, the flak shotgun’s and the rocket launcher’s, in the same place', () => {
+      expect(glyphs()).toHaveLength(5);
       expect(ammo().querySelector('data')).not.toBeNull();
     });
 
@@ -302,9 +302,11 @@ describe('the gun on the HUD', () => {
     it('says on the title screen how to pick and how to cut', () => {
       hud.title('Click to play', 'Rooftops');
       const rows = [...screen.querySelectorAll('tr')].map(r => r.textContent);
-      expect(rows).toContain('1 2 3 4 5 6fists, katana, gun, laser rifle, rail gun, flak shotgun');
       expect(rows).toContain(
-        'Numpad 1 Numpad 2 Numpad 3 Numpad 4 Numpad 5 Numpad 6fists, katana, gun, laser rifle, rail gun, flak shotgun',
+        '1 2 3 4 5 6 7fists, katana, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
+      );
+      expect(rows).toContain(
+        'Numpad 1 Numpad 2 Numpad 3 Numpad 4 Numpad 5 Numpad 6 Numpad 7fists, katana, gun, laser rifle, rail gun, flak shotgun, rocket launcher',
       );
       expect(rows).toContain('Wheelnext weapon');
       expect(rows).toContain('W + Left clickthrust');

@@ -14,7 +14,7 @@ import { HOUSING_BACK, HOUSING_FOOT, HOUSING_SLOPE } from './rifle';
 import { BACK, BACK_N, FACE } from './sidearm';
 
 /** The segments of the digits 0 to 9, a to g: top, top right, bottom right, bottom, bottom left, top left, middle. */
-const DIGITS = [
+export const DIGITS = [
   'abcdef',
   'bc',
   'abdeg',
@@ -29,7 +29,7 @@ const DIGITS = [
 /** A digit: width, height, thickness of a segment, gap between the two digits. */
 const [DW, DH, DT, DGAP] = [0.019, 0.0205, 0.005, 0.004];
 /** The rectangle of each segment in a digit `w` wide, `h` tall, its segments `t` thick: across and up from its bottom left corner. */
-const segments = (
+export const segments = (
   w: number,
   h: number,
   t: number,

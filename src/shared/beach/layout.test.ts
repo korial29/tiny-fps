@@ -126,7 +126,7 @@ describe('LANDFALL, symmetry', () => {
 
   it('mirrors the bases, the spawns, the racks and the packs, the blue spawns facing back', () => {
     const [r, b] = teams;
-    for (const k of ['base', 'rack', 'blade', 'rifle', 'rail'] as const) {
+    for (const k of ['base', 'rack', 'blade', 'rifle', 'rail', 'rocket'] as const) {
       expect(b[k]).toEqual(flipped(r[k]!));
     }
     expect(b.spawns).toEqual(r.spawns.map(([x, y, z]) => [x, y, ZED - z, Math.PI]));

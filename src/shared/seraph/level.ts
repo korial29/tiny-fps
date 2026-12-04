@@ -3,7 +3,7 @@
 // imported, before LAYOUT reads them.
 import type { Brush, Spawn, WorldDef } from '../world';
 import { both, box, flip, flipPoint, ghost, line, mine, on } from './boxes';
-import { BASE, BLADES, GUNS, PERCH_BOX, RAILS, RIFLES, SPAWNS } from './camp';
+import { BASE, BLADES, GUNS, PERCH_BOX, RAILS, RIFLES, ROCKETS, SPAWNS } from './camp';
 import { ANCHOR, chains, DEEP, DECK_BOX, EMBERS } from './chains';
 import { STONE, ZED, type Piece, type Vec3 } from './constants';
 import { FRAME, LEVEL, WING } from './frame';
@@ -64,6 +64,7 @@ const team = (red: boolean) => {
     blade: side(BLADES),
     rail: side(RAILS),
     rifle: side(RIFLES),
+    rocket: side(ROCKETS),
   };
 };
 

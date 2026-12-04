@@ -113,6 +113,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
     ((st.me?.railed && !st.hunter) ||
       (st.me?.rifled && !st.hunter) ||
       st.me?.flaked ||
+      st.me?.rocketed ||
       st.harpoonDraw)
       ? st.w.gun * free
       : 0;
@@ -133,7 +134,8 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
       fu ? RIFLE_HOLD : st.hunter ? FIST : LONG_HOLD,
       fu ? RIFLE_TILT : undefined,
       false,
-      !!fu,
+      // The rocket launcher's front grip is far too, low on the right.
+      !!fu || !!st.me?.rocketed,
     );
     for (const k of [arm - 1, arm, arm + 1, arm + 2]) {
       q.rot[k] = slerp(q.rot[k], held.rot[k], two);

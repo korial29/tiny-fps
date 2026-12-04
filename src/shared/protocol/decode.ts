@@ -128,6 +128,13 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
       biteX: v.getInt16(o + 68) / BALL_POS,
       biteY: v.getInt16(o + 70) / BALL_POS,
       biteZ: v.getInt16(o + 72) / BALL_POS,
+      rocketed: (v.getUint8(o + 66) & 32) > 0,
+      inRocket: (v.getUint8(o + 66) & 64) > 0,
+      tight: v.getUint8(o + 66) > 127,
+      rockets: (v.getUint8(o + 74) & 31) - 1,
+      tubes: v.getUint8(o + 74) >> 5,
+      loading: v.getUint8(o + 75) & 63,
+      volley: v.getUint8(o + 75) >> 6,
     });
   }
   const rovers: Rover[] = [];

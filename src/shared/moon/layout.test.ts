@@ -151,7 +151,7 @@ describe('MOON, symmetry', () => {
     const mirrored = red.spawns.map(([x, y, z, yaw]) => [x, y, ZED - z, yaw + Math.PI]);
     expect(blue.spawns.map(s => key(s)).sort()).toEqual(mirrored.map(s => key(s)).sort());
     expect(red.spawns.every(s => s[3] === 0)).toBe(true);
-    for (const k of ['rack', 'blade', 'rail', 'rifle', 'flak'] as const) {
+    for (const k of ['rack', 'blade', 'rail', 'rifle', 'flak', 'rocket'] as const) {
       expect(blue[k]).toEqual([red[k]![0], red[k]![1], ZED - red[k]![2]]);
     }
     expect(Math.hypot(red.base[0] - blue.base[0], red.base[2] - blue.base[2])).toBeGreaterThan(60);

@@ -9,6 +9,7 @@ import {
   PLASMA_SPEED,
   BOLT as ROVER_BOLT,
 } from '../../shared/constants/guns';
+import { rocketOf } from '../../shared/rocket/shells';
 import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
 import { ninjaKind } from '../../shared/ninja/constants';
 import { drawMelt } from '../melt';
@@ -156,6 +157,10 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
         const at = p.map((v, j) => v - d[j] * tail * (i / FUSE_SPARKS) + rnd() * 0.02 * i) as Vec3;
         disc(out, at, 0.026 * (1.1 - i / FUSE_SPARKS), HOT[1], eye, 0, 4);
       }
+      continue;
+    }
+    if (rocketOf({ power })) {
+      // The rocket launcher's are solid, their fire and smoke their own (rocket/fx.ts).
       continue;
     }
     if (power === NADE) {

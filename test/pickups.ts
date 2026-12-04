@@ -90,7 +90,7 @@ export const problems = (def: WorldDef): string[] => {
         out.push(`${names[k]} and ${names[j]} are too close`);
       }
     });
-    for (const [t, { base, rack, blade, rail, rifle, flak }] of def.teams.entries()) {
+    for (const [t, { base, rack, blade, rail, rifle, flak, rocket }] of def.teams.entries()) {
       for (const [what, at] of [
         ['base', base],
         ['rack', rack],
@@ -98,6 +98,7 @@ export const problems = (def: WorldDef): string[] => {
         ['rail rack', rail],
         ['rifle rack', rifle],
         ['flak rack', flak],
+        ['rocket rack', rocket],
       ] as const) {
         if (at && Math.hypot(p[0] - at[0], p[2] - at[2]) < 4 * PACK_R) {
           out.push(`${names[k]} is by the ${what} of team ${t}`);
@@ -109,7 +110,7 @@ export const problems = (def: WorldDef): string[] => {
     out.push(`more than ${PACK_BITS} packs`);
   }
   // No two racks of the map share ground: each circle is clear of the others'.
-  const racks = def.teams.flatMap(({ rack, blade, rail, rifle, flak }, team) =>
+  const racks = def.teams.flatMap(({ rack, blade, rail, rifle, flak, rocket }, team) =>
     (
       [
         ['rack', rack],
@@ -117,6 +118,7 @@ export const problems = (def: WorldDef): string[] => {
         ['rail rack', rail],
         ['rifle rack', rifle],
         ['flak rack', flak],
+        ['rocket rack', rocket],
       ] as const
     ).flatMap(([what, at]) => (at ? [[`${what} ${team}`, at] as const] : [])),
   );
@@ -127,7 +129,7 @@ export const problems = (def: WorldDef): string[] => {
       }
     }),
   );
-  def.teams.forEach(({ base, spawns, rack, blade, rail, rifle, flak }, team) => {
+  def.teams.forEach(({ base, spawns, rack, blade, rail, rifle, flak, rocket }, team) => {
     if (rail) {
       stands(`rail rack ${team}`, rail, RACK_R);
     }
@@ -136,6 +138,9 @@ export const problems = (def: WorldDef): string[] => {
     }
     if (flak) {
       stands(`flak rack ${team}`, flak, RACK_R);
+    }
+    if (rocket) {
+      stands(`rocket rack ${team}`, rocket, RACK_R);
     }
     if (!rack) {
       out.push(`team ${team}: no rack`);

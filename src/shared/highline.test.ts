@@ -290,7 +290,7 @@ describe('HIGHLINE, racks and packs', () => {
 
   it('places the rifle and rail farther from each base, symmetrically on different routes', () => {
     const [red, blue] = teams;
-    for (const name of ['rifle', 'rail', 'flak'] as const) {
+    for (const name of ['rifle', 'rail', 'flak', 'rocket'] as const) {
       const point = red[name]!;
       expect(blue[name]).toEqual([point[0], point[1], ZED - point[2]]);
       expect(Math.hypot(point[0] - red.base[0], point[2] - red.base[2])).toBeGreaterThan(60);

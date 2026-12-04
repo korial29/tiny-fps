@@ -41,6 +41,7 @@ import type { createPredictor } from '../predict';
 import type { createTaunts } from '../taunt';
 import type { createTracer } from '../beams';
 import type { createWatch } from '../watch';
+import { rocketOf } from '../../shared/rocket/shells';
 import { setWave } from '../survival/look';
 
 /** The match's state that the host's messages change and the frame reads: match.ts holds it, accessors lead here. */
@@ -144,7 +145,7 @@ export const createNet = (
           const p = s.players.find(q => q.id === b.by);
           const at: [number, number, number] | undefined =
             b.by === st.you.id ? undefined : [b.x, b.y, b.z];
-          if (p?.wield && p.mode !== MODE.RIDE && !b.arc && b.power !== NADE) {
+          if (p?.wield && p.mode !== MODE.RIDE && !b.arc && b.power !== NADE && !rocketOf(b)) {
             audio.play(SOUND.SHING, at, -1.9, 1.6);
             audio.play(SOUND.ZAP, at, -8, 1.3);
             rd?.parried(b.by, at ? INTERP_DELAY / 1000 : 0);

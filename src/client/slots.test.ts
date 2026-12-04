@@ -12,7 +12,7 @@ import type { Hud } from './hud/types';
 import { createInput, slotOf, slotted, SLOTS, WEAPON } from './input';
 import type { Controls } from './input';
 
-const { FISTS, BLADE, GUN, RIFLE, RAIL, FLAK } = WEAPON;
+const { FISTS, BLADE, GUN, RIFLE, RAIL, FLAK, ROCKET } = WEAPON;
 
 /** The weapon in hand as the host's state tells it, in WEAPON's values. */
 const inHand = (p: PlayerState): number =>
@@ -55,8 +55,8 @@ describe('the weapon keys', () => {
     Object.defineProperty(document, 'pointerLockElement', { value: null, configurable: true });
   });
 
-  it('has fists, katana, pistol, assault rifle and Tesla gun on 1 to 5, the flak shotgun on 6, each weapon in one slot', () => {
-    expect(SLOTS).toEqual([FISTS, BLADE, GUN, RIFLE, RAIL, FLAK]);
+  it('has fists, katana, pistol, assault rifle and Tesla gun on 1 to 5, the flak shotgun on 6, the rocket launcher on 7, each weapon in one slot', () => {
+    expect(SLOTS).toEqual([FISTS, BLADE, GUN, RIFLE, RAIL, FLAK, ROCKET]);
     // The marine's 6 is the flak shotgun (the user, 2026-12-01); the Hunter's is empty.
     expect(slotted(5)).toBe(FLAK);
     expect(slotted(5, true)).toBeUndefined();

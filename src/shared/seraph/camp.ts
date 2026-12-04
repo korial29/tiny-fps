@@ -24,3 +24,5 @@ export const GUNS: Vec3 = [31, LEVEL.perch, 181];
 export const BLADES: Vec3 = [49, LEVEL.perch, 181];
 export const RAILS: Vec3 = [24.5, LEVEL.perch, 184];
 export const RIFLES: Vec3 = [59.5, LEVEL.perch, 184];
+/** The rocket launcher's, between the katana's and the rifle's, nearer the edge. */
+export const ROCKETS: Vec3 = [54, LEVEL.perch, 178.5];

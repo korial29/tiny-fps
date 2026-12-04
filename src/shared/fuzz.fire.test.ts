@@ -22,6 +22,7 @@ import {
 } from './flak/constants';
 import { MAX_PITCH } from './constants/core';
 import { swingOf } from './blade';
+import { ROCKET_LOAD, ROCKET_MAX, ROCKET_TUBES } from './rocket/constants';
 import { STRIKE, step } from './gun';
 import { ROOFTOPS } from './map';
 import { spawn } from './physics';
@@ -57,6 +58,7 @@ describe('random fire on ROOFTOPS', () => {
     let cuts = 0;
     let wielded = 0;
     let flaks = 0;
+    let volleys = 0;
     let downs = 0;
     let wasDown = false;
     for (const [seed, team] of [
@@ -96,15 +98,22 @@ describe('random fire on ROOFTOPS', () => {
             ? FLAK_SHARDS
             : struck === STRIKE.BUCK
               ? FLAK_PELLETS * p.power!
-              : +(
-                  struck === STRIKE.SHOT ||
-                  struck === STRIKE.LASER ||
-                  struck === STRIKE.NADE ||
-                  struck === STRIKE.RING
-                );
+              : struck === STRIKE.ROCKETS || struck === STRIKE.BOUNCERS
+                ? p.power!
+                : +(
+                    struck === STRIKE.SHOT ||
+                    struck === STRIKE.LASER ||
+                    struck === STRIKE.NADE ||
+                    struck === STRIKE.RING
+                  );
         expect((p.shots - before) & 255, label).toBe(balls);
         expect((struck !== STRIKE.FLAK && struck !== STRIKE.BUCK) || !!p.flaked, label).toBe(true);
         flaks += +(struck === STRIKE.FLAK || struck === STRIKE.BUCK);
+        expect(
+          (struck !== STRIKE.ROCKETS && struck !== STRIKE.BOUNCERS) || !!p.rocketed,
+          label,
+        ).toBe(true);
+        volleys += +(struck === STRIKE.ROCKETS || struck === STRIKE.BOUNCERS);
         expect(struck !== STRIKE.RING || !!p.railed, label).toBe(true);
         expect((struck !== STRIKE.LASER && struck !== STRIKE.NADE) || !!p.rifled, label).toBe(true);
         expect(struck === STRIKE.RAIL, label).toBe(!!p.zapping);
@@ -117,7 +126,7 @@ describe('random fire on ROOFTOPS', () => {
         // In hand: the katana in mid swing, else the weapon wanted (BLADE, RAIL, RIFLE, or none for
         // the gun) when he has it, else the first he has of the gun, the katana, the rail gun and
         // the rifle; one at most.
-        // RAIL and RIFLE together want the flak shotgun (5).
+        // RAIL and RIFLE together want the flak shotgun (5), BLADE and RAIL the rocket launcher (6).
         const has = [
           p.ammo >= 0,
           !!p.blade,
@@ -125,24 +134,28 @@ describe('random fire on ROOFTOPS', () => {
           (p.rifle ?? -1) >= 0,
           false,
           (p.flak ?? -1) >= 0,
+          (p.rockets ?? -1) >= 0,
         ];
         const want =
-          keys & KEY.BLADE
-            ? 1
-            : (keys & (KEY.RAIL | KEY.RIFLE)) === (KEY.RAIL | KEY.RIFLE)
-              ? 5
-              : keys & KEY.RAIL
-                ? 2
-                : keys & KEY.RIFLE
-                  ? 3
-                  : 0;
+          (keys & (KEY.BLADE | KEY.RAIL | KEY.RIFLE)) === (KEY.BLADE | KEY.RAIL)
+            ? 6
+            : keys & KEY.BLADE
+              ? 1
+              : (keys & (KEY.RAIL | KEY.RIFLE)) === (KEY.RAIL | KEY.RIFLE)
+                ? 5
+                : keys & KEY.RAIL
+                  ? 2
+                  : keys & KEY.RIFLE
+                    ? 3
+                    : 0;
         const hand = p.swing && p.blade ? 1 : has[want] ? want : has.indexOf(true);
         if (!p.down && !p.lock) {
-          expect([!!p.wield, !!p.railed, !!p.rifled, !!p.flaked], label).toEqual([
+          expect([!!p.wield, !!p.railed, !!p.rifled, !!p.flaked, !!p.rocketed], label).toEqual([
             hand == 1,
             hand == 2,
             hand == 3,
             hand == 5,
+            hand == 6,
           ]);
         }
         if (!p.down && rnd() < 0.002) {
@@ -167,6 +180,12 @@ describe('random fire on ROOFTOPS', () => {
             flak: -1,
             shells: 0,
             flaked: false,
+            rockets: -1,
+            tubes: 0,
+            volley: 0,
+            tight: false,
+            loading: 0,
+            rocketed: false,
           });
         } else if (!p.down && p.hp > 1 && rnd() < 0.01) {
           p.hp--;
@@ -175,13 +194,21 @@ describe('random fire on ROOFTOPS', () => {
         }
         // With no weapon at all as the step left him: a swing is then a punch.
         const bare =
-          p.ammo < 0 && !p.blade && (p.rail ?? -1) < 0 && (p.rifle ?? -1) < 0 && (p.flak ?? -1) < 0;
+          p.ammo < 0 &&
+          !p.blade &&
+          (p.rail ?? -1) < 0 &&
+          (p.rifle ?? -1) < 0 &&
+          (p.flak ?? -1) < 0 &&
+          (p.rockets ?? -1) < 0;
         // A rack is far off on these roofs: the gun comes back at random now and then.
         if (!p.down && p.ammo <= 0 && rnd() < 0.02) {
           [p.ammo, p.mag] = [AMMO_MAX, GUN_MAG];
         }
         if (!p.down && !p.blade && rnd() < 0.01) {
           p.blade = true;
+        }
+        if (!p.down && (p.rockets ?? -1) <= 0 && k % 97 === 0) {
+          p.rockets = ROCKET_MAX;
         }
         if (!p.down && (p.rail ?? -1) <= 0 && rnd() < 0.01) {
           p.rail = RAIL_MAX;
@@ -219,6 +246,13 @@ describe('random fire on ROOFTOPS', () => {
           Math.min(FLAK_LOAD, Math.max(p.flak ?? -1, 0)),
         );
         expect(!p.flaked || (p.flak ?? -1) >= 0, label).toBe(true);
+        // The rocket launcher's barrels too, and they are loaded only in hand, never full: six are launched.
+        expect(p.tubes ?? 0, label).toBeLessThanOrEqual(
+          Math.min(ROCKET_TUBES - 1, Math.max(p.rockets ?? -1, 0)),
+        );
+        expect(!p.tubes, label).toBe(!p.volley);
+        expect(!p.tubes || !!p.rocketed, label).toBe(true);
+        expect(p.loading ?? 0, label).toBeLessThanOrEqual(ROCKET_LOAD);
         expect(p.clip ?? 0, label).toBeLessThanOrEqual(
           Math.min(RIFLE_CLIP, Math.max(p.rifle ?? -1, 0)),
         );
@@ -258,6 +292,13 @@ describe('random fire on ROOFTOPS', () => {
             shells: p.shells ?? 0,
             flaked: !!p.flaked,
             inFlak: !!p.inFlak,
+            rockets: p.rockets ?? -1,
+            tubes: p.tubes ?? 0,
+            volley: p.volley ?? 0,
+            tight: !!p.tight,
+            loading: p.loading ?? 0,
+            rocketed: !!p.rocketed,
+            inRocket: !!p.inRocket,
           });
         }
       }
@@ -269,6 +310,7 @@ describe('random fire on ROOFTOPS', () => {
     expect(cuts).toBeGreaterThan(300);
     expect(wielded).toBeGreaterThan(5000);
     expect(flaks).toBeGreaterThan(20);
+    expect(volleys).toBeGreaterThan(20);
     expect(downs).toBeGreaterThan(20);
   }, 60_000);
 });

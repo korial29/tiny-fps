@@ -18,6 +18,7 @@ import { HEAVY_CUE, FIST_CUE, THUD } from '../constants';
 import { begun, filled, heat } from '../cues';
 import { swung, life, dreadful } from '../events';
 import { blast, bucked } from '../flak';
+import { launched, loads } from '../rocket';
 import { fists } from '../state';
 import type { CombatState } from '../state';
 
@@ -43,6 +44,8 @@ const shots = (
     // His flak shotgun's shot: its balls come with the snapshots.
     const buck = bucked((p.shots - was) & 255);
     blast(tracer, audio, gun(p), basis(p.yaw, p.pitch)[0], buck, p.shells ?? 0, false, at);
+  } else if (was !== undefined && p.shots != was && p.rocketed) {
+    launched(tracer, audio, gun(p), basis(p.yaw, p.pitch)[2], rate(), at);
   } else if (was !== undefined && p.shots != was && ninja(p.id) && !p.wield) {
     s.throwCue(p, at);
   } else if (was !== undefined && p.shots != was && lobbed(p)) {
@@ -124,6 +127,7 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
   }
   const f = s.fresh(p) ? handOf(p) : -1;
   if (old) {
+    loads(s.audio, old, p, at);
     shing(old, p, at, f, hunter(p.id));
     // A ninja's bombs have no battery to swap nor boot.
     if (!(s.ninja(p.id) && bombIn(p))) {
@@ -146,6 +150,10 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
     clip: p.clip,
     flaked: p.flaked,
     flak: p.flak,
+    rocketed: p.rocketed,
+    rockets: p.rockets,
+    tubes: p.tubes,
+    loading: p.loading,
     hits: p.hits,
   });
 };

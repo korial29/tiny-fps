@@ -72,6 +72,32 @@ describe('Bot: a xenomorph lies in wait on a wall (lurk.ts)', () => {
     expect(lurkers.every(r => r.waited > 60 && r.struck)).toBe(true);
   });
 
+  it('drops straight down off the wall when it lets go, and steers for nothing on the way', () => {
+    let dropped = 0;
+    for (const id of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const me = { id, team: 0, state: put(id, 0, 0, Math.PI) };
+      const him = { id: 99, team: 1, state: put(2, -2, -26, Math.PI) };
+      const bot = new Bot(id);
+      let waited = 0;
+      for (let k = 0; k < 8 * 60; k++) {
+        const s = { me, others: [him], flags: [home, home], world: yard, kit: XENO, swarm: true };
+        const i = bot.think(s);
+        const air = me.state.mode === MODE.AIR && waited > 30;
+        // Its prey goes down: it lets go.
+        him.state.down = waited > 30 ? 99 : 0;
+        dropped += +air;
+        expect(air ? i.keys & (KEY.FORWARD | KEY.BACK | KEY.JUMP | KEY.DASH) : 0).toBe(0);
+        move(me.state, { ...i, seq: k & 0xffff }, yard, 0, [], XENO);
+        move(him.state, { keys: KEY.FORWARD, yaw: Math.PI, pitch: 0, seq: k & 0xffff }, yard, 1);
+        waited += +(me.state.mode === MODE.CLING && !i.keys);
+        if (waited > 30 && me.state.ground) {
+          break;
+        }
+      }
+    }
+    expect(dropped).toBeGreaterThan(5);
+  });
+
   /** A xenomorph bot with `hp` by the wall, and an armed marine standing 14 m off it: where it is after `secs`. */
   const shot = (hp: number, secs = 4) => {
     const me = { id: 1, team: 0, state: { ...put(1, 0, 0, Math.PI), hp } };

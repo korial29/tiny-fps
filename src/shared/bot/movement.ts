@@ -1,6 +1,7 @@
 import { FALL_SAFE } from '../constants/health';
-import { PLAYER_R, STEP_H } from '../constants/core';
-import { WADE } from '../nav';
+import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
+import { GRAB_MAX } from '../constants/movement';
+import { WADE, navOf, stoops } from '../nav';
 import { floorAt, forward, gravity, norm } from '../physics';
 import { aim, air, airborne, hanging, hold } from '../routes/legs';
 import type { Leg } from '../routes/legs';
@@ -19,6 +20,7 @@ import {
   DASH_GAP,
   DASH_RUN,
   DETOURS,
+  DUCK_FROM,
   FORWARD,
   HOP,
   HOP_DEPTH,
@@ -28,6 +30,7 @@ import {
   SPRINT,
   STUCK_JUMP,
   STUCK_PLAN,
+  TREAD,
   WIDE,
 } from './constants';
 import { flat, toward, turn } from './geometry';
@@ -91,6 +94,15 @@ export class BotMove extends BotState {
    */
   protected walk(p: PlayerState, want: number, d: number): Move {
     const w = this.world!;
+    // Under what hangs low, and from a little before it: crouched, straight on (a sprint slides).
+    const [fx, fz] = forward(want);
+    const nav = navOf(w, this.climbs);
+    if (
+      p.ground &&
+      [0, DUCK_FROM / 2, DUCK_FROM].some(t => stoops(nav, w, p.x + fx * t, p.y, p.z + fz * t))
+    ) {
+      return { keys: FORWARD | SPRINT | CROUCH, yaw: want, free: false, exact: true };
+    }
     let yaw = want;
     let hop = false;
     let shut = true;
@@ -184,7 +196,7 @@ export class BotMove extends BotState {
     for (let h = STEP_H + 0.01; clear && h < 1.9; h += 0.2) {
       clear = ray(w, [p.x, p.y + h, p.z], [fx, 0, fz], ahead) >= ahead;
     }
-    if (clear) {
+    if (clear || (ahead === AHEAD && this.stair(w, p, fx, fz))) {
       return 'open';
     }
     // A box to jump onto: low enough, with a floor behind it no lower than the bot stands, not a
@@ -198,6 +210,21 @@ export class BotMove extends BotState {
       }
     }
     return 'hop';
+  }
+
+  /** Whether what stands in the way is a stair: floor all along, each rise one a body walks up. */
+  protected stair(w: World, p: PlayerState, fx: number, fz: number): boolean {
+    let y = p.y;
+    for (let t = 0; t < AHEAD; t += TREAD) {
+      const [x, z] = [p.x + fx * t, p.z + fz * t];
+      for (const h of [STEP_H + 0.01, 1.2, PLAYER_H]) {
+        if (ray(w, [x, y + h, z], [fx, 0, fz], TREAD) < TREAD) {
+          return false;
+        }
+      }
+      y = floorAt(w, x + fx * TREAD, z + fz * TREAD, y + STEP_H);
+    }
+    return true;
   }
 
   protected next(): void {
@@ -311,6 +338,9 @@ export class BotMove extends BotState {
     // A body that jumps unlike the marine steers to come down on the point once the leg's dash and
     // double jump are spent: braked before them, a dash falls short of the far roof.
     const spent = n > Math.max(leg.dash ?? -1, leg.double ?? -1);
+    if (spent && this.short(p, leg)) {
+      return { keys: keys | JUMP, yaw, free: false, exact: true };
+    }
     if (leg.land || (this.steer && spent && !leg.kicks)) {
       return {
         keys: this.alight(p, leg.to[0], leg.y, leg.to[1]) | (leg.land ? 0 : extra),
@@ -371,6 +401,21 @@ export class BotMove extends BotState {
     const g = gravity(this.world!);
     const t = Math.max((p.vy + Math.sqrt(Math.max(p.vy ** 2 + 2 * g * (p.y - y), 0))) / g, 0.05);
     return v * t < d - 0.3 ? FORWARD : v * t > d + 0.3 ? BACK : 0;
+  }
+
+  /** Whether a sprint's jump falls short, over nothing to stand on: the second jump it has left saves it. */
+  protected short(p: PlayerState, leg: Extract<Leg, { k: 'leap' }>): boolean {
+    const w = this.world!;
+    return (
+      leg.sprint &&
+      !leg.kicks &&
+      p.mode === MODE.AIR &&
+      p.vy < 0 &&
+      p.y < leg.y - GRAB_MAX &&
+      p.jumps > 0 &&
+      !(p.held & JUMP) &&
+      floorAt(w, p.x, p.z, p.y) < p.y - FALL_SAFE ** 2 / (2 * gravity(w))
+    );
   }
 
   /** Whether the edge after this one is a jump that wants the run-up of this one. */

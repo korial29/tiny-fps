@@ -8,6 +8,8 @@ export interface Poly {
   q: Rect;
   y: number;
   r?: boolean;
+  /** Under something too low to stand: gone through crouched. */
+  low?: boolean;
 }
 
 /** How a body goes through a portal: walks either way, drops down it, or jumps up onto a box. */

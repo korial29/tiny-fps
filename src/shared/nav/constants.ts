@@ -8,6 +8,8 @@ export const TRICK = 1.5;
 /** Seconds added to a drop and to a jump onto a box. */
 export const DOWN = 0.3;
 export const HOP_COST = 1;
+/** Seconds added to a way under something low: crouched, and slowly past the first metres. */
+export const DUCK_COST = 2;
 /** The highest box a body jumps onto standing (a standing jump lands on 1.7 m), and the floor it wants behind the edge. */
 export const HOP = 1.6;
 export const HOP_DEPTH = 2.5;

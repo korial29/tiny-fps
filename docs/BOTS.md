@@ -156,6 +156,10 @@ the legs could not say. They can now, and the bots fly them:
 - **Kicks.** A `leap` with `kicks` kicks off each wall-run at the step given, in order; between two
   facing walls each kick lands on the other. `via` is the point looked at until the last kick. Its
   dash and second jump count from the last kick.
+- **Stairs and low openings** (the user, 2026-12-04). A stair is walked, not hopped: each rise ahead is one
+  a body walks up (`stair()` in `movement.ts`). What hangs 1 to 1.8 m over a floor leaves a rectangle of its own
+  (`Poly.low`), two seconds dearer, gone through crouched. A sprint's jump that falls short over the void takes
+  its second jump. A xenomorph that lets go of a wall drops straight down.
 - **Hang.** A `hang` leg comes to its edge braking, backs off it crouched, catches it, then lets go
   or turns and vaults.
 - **One stepper.** `airborne()` and `hanging()` (`routes/legs.ts`) give the keys of each step to

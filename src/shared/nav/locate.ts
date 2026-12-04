@@ -30,6 +30,12 @@ export const under = (nav: Nav, w: World, x: number, y: number, z: number, m: nu
   return best;
 };
 
+/** Whether a body at (x, y, z) is under something too low to stand (Poly.low). */
+export const stoops = (nav: Nav, w: World, x: number, y: number, z: number): boolean => {
+  const i = under(nav, w, x, y, z, 0);
+  return i >= 0 && !!nav.polys[i].low;
+};
+
 /** The point of a rectangle nearest (x, z), on its floor. */
 export const onto = (w: World, p: Poly, x: number, z: number): Vec3 => {
   const [cx, cz] = [Math.min(Math.max(x, p.q[0]), p.q[2]), Math.min(Math.max(z, p.q[1]), p.q[3])];

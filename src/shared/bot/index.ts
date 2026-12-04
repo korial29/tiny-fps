@@ -137,6 +137,9 @@ export class Bot extends BotGoal {
     } else {
       this.sortie.board = undefined;
     }
+    if (this.climbs && this.lurk.drops(s.world, p)) {
+      return { keys: 0, yaw: p.yaw, pitch: 0 };
+    }
     this.gaze = undefined;
     const target = this.goalOf(s);
     // The xenomorph lies in wait on a wall for an enemy who comes its way; flag duties call it off.

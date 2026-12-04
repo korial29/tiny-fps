@@ -1,6 +1,7 @@
 import { BLOWS } from './layers/blows';
 import { CREATURES } from './layers/creatures';
 import { GAME } from './layers/game';
+import { DUEL } from './layers/duel';
 import { FLAK } from './layers/flak';
 import { GEAR } from './layers/gear';
 import { HUNTER } from './layers/hunter';
@@ -22,4 +23,5 @@ export const LAYERS: Voice[][] = [
   ...NINJA,
   ...FLAK,
   ...KUSARIGAMA,
+  ...DUEL,
 ];

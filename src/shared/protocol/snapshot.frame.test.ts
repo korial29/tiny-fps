@@ -75,11 +75,10 @@ describe('snapshot frame', () => {
           // Down: his fall goes in the charge's byte.
           charge: 9,
           fell: 42,
-          lock: 200,
+          lock: 300,
           foe: 5,
           pressed: true,
           pushes: 17,
-          away: 3,
           exec: 2,
           rail: 7,
           railed: true,
@@ -148,10 +147,10 @@ describe('snapshot frame', () => {
       0b10010100, // swing 20, cut RIGHT (2) << 6
       4 | 16, // lost LEG_L, fried << 4
       42, // fell, as he is down (else charge)
-      200, // lock
+      44, // lock 300: 256 + 44, its high bit in exec's byte
       5 | 128, // foe 5, FIRE held at the last step
       17, // pushes
-      3 | (2 << 6), // away 3, exec VICTIM << 6
+      1 | (2 << 6), // the lock's high bit, exec VICTIM << 6
       8, // rail: 7 ticks plus one
       1 | 4 | 8 | 32, // railed, zapping << 2, rifled << 3, hot << 5
       130, // slow

@@ -13,18 +13,6 @@ export const BOW = 0.3;
 /** The guard as the arms hold it: the hands low, the blade near upright. */
 export const GUARD = [0.06, -0.25, 0.42, 0.14, 0.82, 0.55];
 /**
- * The saber lock's hold, like GUARD: the hands up before the chest and the blade rising ahead,
- * leaning to the left, so that it crosses the foe's, which leans to his own left.
- */
-export const LOCK = [0.03, -0.22, 0.45, -0.32, 0.8, 0.5];
-/** The lock's hold shaking with the clock `t` (s), the hands out by `push` (0 to 1) of 6 cm: a press drives the blade on. */
-export const locked = (t: number, push = 0): number[] => [
-  LOCK[0] + 0.004 * Math.sin(t * 37),
-  LOCK[1] + 0.004 * Math.sin(t * 43 + 1),
-  LOCK[2] + 0.06 * push,
-  ...LOCK.slice(3),
-];
-/**
  * The parry (the user, 2026-11-16), in the own view: the katana across the whole view, from its
  * bottom right corner to its top left, its edge to the shot. The grip is asked for past the arms'
  * reach on the right: clasp() keeps the wrists straight and pulls the fists in to the bottom middle,

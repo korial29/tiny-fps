@@ -314,8 +314,8 @@ export interface PlayerState {
   zap?: boolean;
   /**
    * Ticks left in a saber lock (LOCK_TICKS at its start, held at 1 until the host parts it), 0 when
-   * not locked; while locked the keys do not move him, FIRE presses push (`pushes`) and a side or back
-   * key held counts `away`. `foe` is the id of the one he is locked with, and `pressed` whether FIRE
+   * not locked; while locked the keys do not move him, FIRE presses push (`pushes`).
+   * `foe` is the id of the one he is locked with, and `pressed` whether FIRE
    * was held at the last step, to tell a press. All absent read 0 or false.
    */
   lock?: number;
@@ -324,7 +324,6 @@ export interface PlayerState {
   pressed?: boolean;
   /** In a katana's glory kill rather than a saber lock: EXEC.KILLER or EXEC.VICTIM. Absent reads 0. */
   exec?: number;
-  away?: number;
   /** Ticks of lightning left in the rail gun; absent or -1 without it (taken at the team's rail rack, lost on going down). */
   rail?: number;
   /** The rail gun is in hand (see KEY.RAIL). Absent reads false. */

@@ -6,8 +6,7 @@ export const RELOADS = [
   [SOUND.POP, SOUND.SCREW, SOUND.SCREW, SOUND.SCREW],
 ];
 
-/** Seconds between two buzzes of a saber lock, and two crackles of a rail gun's bolt. */
-export const BUZZ = 0.16;
+/** Seconds between two crackles of a rail gun's bolt. */
 export const CRACKLE = 0.09;
 /** A bolt's buzz goes up and down 1.6 times a second, by 35 % of its pitch either way. */
 export const WAIL = [1.6, 0.35];

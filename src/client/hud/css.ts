@@ -229,6 +229,7 @@ export const HUD_CSS =
   `ins{left:50%;top:64%;width:min(320px,70vw);height:12px;transform:translateX(-50%);border-radius:6px;` +
   `background:linear-gradient(90deg,#e23b3b,#fff3 50%,#8ef);box-shadow:0 0 0 1px #0008}` +
   `ins i{position:absolute;top:-5px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 8px #8ef}` +
+  `ins kbd{position:absolute;left:50%;top:24px;transform:translateX(-50%);white-space:nowrap;color:#fff;font:900 18px/1 system-ui,sans-serif;letter-spacing:.12em;font-variant-numeric:tabular-nums}` +
   `figure{left:50%;bottom:24px;transform:translateX(-50%)}figure canvas{display:block;width:72px;height:87px;image-rendering:pixelated;filter:drop-shadow(0 2px 2px #000a)}` +
   // The rim of a helmet round the view: the dark of the shell at the corners, as it always was, and the outline of the
   // helmet's own visor (RIM, below) as a pale line over a clear view. Drawn before the face, the health and the counts.

@@ -26,7 +26,7 @@ import {
 } from './constants/guns';
 import { FFA } from './deathmatch';
 import { FLAK_LOAD, FLAK_RELOAD } from './flak/constants';
-import { CUTS, HEAVY_MAX, HEAVY_TAP } from './constants/blade';
+import { CUTS, HEAVY_MAX, HEAVY_TAP, LOCK_TICKS } from './constants/blade';
 import {
   EXEC,
   GLORY_DASH,
@@ -50,7 +50,7 @@ import type { Input, PlayerState } from './types';
 import type { World } from './world';
 import { STRIKE } from './gun/strike';
 import type { Strike } from './gun/strike';
-import { beast, duel } from './gun/melee';
+import { beast, duel, sabering } from './gun/melee';
 import { launch } from './gun/lunge';
 import { drawOf, powerOf } from './gun/maths';
 import { FIRED, pull } from './flak/trigger';
@@ -142,12 +142,14 @@ const act = (
     unhook(p);
   }
   // A glory kill, the xenomorph's or an execution: it dashes to its prey over the lock's
-  // first GLORY_DASH ticks (feast() in room.ts gives it the speed), then stays.
-  const all = p.exec ? EXEC.TICKS : GLORY_TICKS;
-  const killer = !p.wield || p.exec === EXEC.KILLER;
+  // first GLORY_DASH ticks (feast() in room.ts gives it the speed), then stays. The two of a saber
+  // lock close in on each other the same way (close() in room/melee.ts).
+  const saber = sabering(p) && !!p.wield;
+  const all = p.exec ? EXEC.TICKS : saber ? LOCK_TICKS : GLORY_TICKS;
+  const killer = saber || !p.wield || p.exec === EXEC.KILLER;
   if (locked && killer && p.lock! > all - GLORY_DASH && (p.vx || p.vz)) {
     coast(p, w, bodies);
-    p.ev = p.lock == all ? EV.DASH : 0;
+    p.ev = p.lock == all && !saber ? EV.DASH : 0;
     if (p.lock! <= all - GLORY_DASH + 1) {
       p.vx = p.vz = 0;
     }

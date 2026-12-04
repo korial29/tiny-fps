@@ -9,6 +9,7 @@ import { BITE, devour, stowed } from '../body/motion';
 import { wield } from '../body/wield';
 import { along } from '../body/reach';
 import { FLAK_PUSH, flakPush, pushWith } from '../body/weapons';
+import { wrestle } from '../duel/wrestle';
 import { FEAST } from '../xeno/feast/constants';
 import { swell } from '../xeno/feast/flex';
 import { glare, shaking } from '../xeno/feast/glare';
@@ -293,6 +294,11 @@ export const stance = (r: Runner) => {
       r.parry,
       r.look?.role === ROLE.HUNTER,
     );
+    // A saber lock takes the whole body.
+    if (r.clinch?.w) {
+      const at: Vec3 = [p.x, p.y, p.z];
+      pose = wrestle(pose, r.clinch, at, p.yaw, r.look?.role === ROLE.HUNTER);
+    }
     // His trunk follows through, the blade with it.
     pose = r.exe === undefined ? pose : follow(pose, r.exe, r.fate);
     s = solve(pose);

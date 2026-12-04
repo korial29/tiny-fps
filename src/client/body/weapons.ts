@@ -1,4 +1,8 @@
+import { smooth } from '../duel/clinch';
+import { NEARER } from '../duel/own';
+import type { Hold } from '../duel/own';
 import { frame } from '../gait/maths';
+import { wristEnds } from '../katana/wrist';
 import { axes as gunAxes, grip as gunGrip, loadFrame, swapOf } from '../gun/reload';
 import { RIFLE_HOLD, RIFLE_TILT } from '../gun/rifle';
 import { kindOf } from '../gun/kinds';
@@ -25,15 +29,16 @@ interface SwordCtx {
   eye: Vec3;
   q: Pose;
   s: Solved;
-  sw: { at: Vec3; g: Vec3 } | undefined;
+  sw: Hold | undefined;
   onSword: number;
   keep: (v: Vec3) => Vec3;
   clear: Vec3;
   kq: Pose;
   grip0: Vec3;
   blade0: Vec3;
-  fingR: Vec3;
-  fingL: Vec3;
+  /** The way the fingers point, the wrists straight (clasp()); in a saber lock the wrists give, and the blade stays on the foe's. */
+  fingR?: Vec3;
+  fingL?: Vec3;
 }
 
 /** Both hands on the katana, or the Hunter's right arm on its wrist blades. */
@@ -43,14 +48,28 @@ export const wieldSword = (st: BodyState, c: SwordCtx) => {
     // Lead with the wrist. The elbow stays wide so the two blades cross into view.
     const at = add(eye, add(keep(add(sw.at, [0.1, 0.12, -0.14])), clear));
     const held = { ...q, rot: q.rot.slice() };
-    reach(held, s, arm, at, keep([1, -0.8, 0.25]));
-    const solved = solve(held);
-    const forearm = unit(sub(solved.pos[J.HAND_R], solved.pos[J.FOREARM_R]));
-    // The back of the wrist rolled well over to the right: the blades lean on their side (the
-    // user, 2026-11-23).
-    const dorsal = unit(across(keep(CLAW_ROLL), forearm));
-    held.rot[J.FOREARM_R] = mul(inv(solved.rot[arm]), frame(dorsal, forearm));
-    held.rot[J.HAND_R] = ID;
+    const hold = (to: Vec3) => {
+      reach(held, s, arm, to, keep([1, -0.8, 0.25]));
+      const solved = solve(held);
+      const forearm = unit(sub(solved.pos[J.HAND_R], solved.pos[J.FOREARM_R]));
+      // The back of the wrist rolled well over to the right: the blades lean on their side (the
+      // user, 2026-11-23).
+      const dorsal = unit(across(keep(CLAW_ROLL), forearm));
+      held.rot[J.FOREARM_R] = mul(inv(solved.rot[arm]), frame(dorsal, forearm));
+      held.rot[J.HAND_R] = ID;
+    };
+    hold(at);
+    if (sw.meet) {
+      // In a saber lock his blades are on the foe's, as the eye sees them (NEARER).
+      const cross = along(eye, keep(sw.meet), NEARER);
+      let to = at;
+      for (let n = 0; n < 2; n++) {
+        const now = solve(held);
+        const [root, point] = wristEnds(now.pos[J.HAND_R], now.rot[J.FOREARM_R]);
+        to = mix(to, add(to, sub(cross, mix(root, point, 0.6))), smooth(st.clinch.w));
+        hold(to);
+      }
+    }
     for (const k of [arm, arm + 1, arm + 2]) {
       q.rot[k] = slerp(q.rot[k], held.rot[k], onSword);
     }
@@ -58,7 +77,7 @@ export const wieldSword = (st: BodyState, c: SwordCtx) => {
     // Both hands round the grip, the left one BACK behind the right, the wrists straight.
     const at = along(grip0, blade0, sd > 0 ? 0 : -BACK);
     const held = { ...q, rot: q.rot.slice() };
-    held.rot[arm - 1] = kq.rot[arm - 1];
+    held.rot[arm - 1] = sw.meet ? held.rot[arm - 1] : kq.rot[arm - 1];
     wield(
       held,
       s,
@@ -70,6 +89,7 @@ export const wieldSword = (st: BodyState, c: SwordCtx) => {
       sd > 0 ? FIST : KATANA_LEFT,
       sd > 0 ? [S, C] : KATANA_TILT,
       sd < 0,
+      !!sw.meet,
     );
     for (const k of [arm - 1, arm, arm + 1, arm + 2]) {
       q.rot[k] = slerp(q.rot[k], held.rot[k], onSword);

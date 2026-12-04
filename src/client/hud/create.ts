@@ -76,7 +76,7 @@ export const createHud = (
     pips.splice(max).forEach(li => li.remove());
   };
   const [life, ammo, marker, fallen] = [one('ul'), one('dl'), one('s'), one('mark')];
-  const [rope, knot] = [one('ins'), one('ins i')];
+  const [rope, knot, urge] = [one('ins'), one('ins i'), one('ins kbd')];
   const [count, spare, slots] = [one('data'), one('dl span'), one('dl small')];
   let ticker: ReturnType<typeof setTimeout> | undefined;
   const [frame, mug] = [one('figure'), one<HTMLCanvasElement>('figure canvas')];
@@ -365,9 +365,13 @@ export const createHud = (
       clearTimeout(ticker);
       ticker = setTimeout(() => (marker.hidden = true), HIT_MS);
     },
-    duel(lead) {
+    duel(lead, left = 0) {
       rope.toggleAttribute('hidden', lead === undefined);
-      knot.style.left = `${50 + 50 * Math.max(-1, Math.min(1, lead ?? 0))}%`;
+      if (lead === undefined) {
+        return;
+      }
+      set(urge, `CLICK! ${left.toFixed(1)}`);
+      knot.style.left = `${50 + 50 * Math.max(-1, Math.min(1, lead))}%`;
     },
     down(level, left, what = 'DOWN') {
       fallen.toggleAttribute('hidden', level < 0.02);

@@ -20,6 +20,7 @@ export const personaOf = (id: number, skill = SKILL): Persona => {
     duck: 0.1 + 0.4 * s,
     warn: Math.round(1 + 2 * (1 - s) + r(5)),
     shake: (0.15 - 0.1 * s) * (0.75 + 0.5 * r(6)),
+    clicks: 14 - 5 * s + 3 * r(7),
     lead: 0.3 + 0.6 * s,
     track: 0.03 + 0.09 * s,
     ride: 0.25 + 0.4 * r(7),

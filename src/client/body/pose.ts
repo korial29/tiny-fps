@@ -1,9 +1,11 @@
 import { BLOW, PUNCHES } from '../../shared/constants/health';
 import { GRAB_GAP } from '../../shared/constants/movement';
 import { PLAYER_R, SWIM_DEPTH } from '../../shared/constants/core';
-import { sabering } from '../../shared/gun';
 import { TAU, eyeHeight, speedOf } from '../../shared/physics';
 import { strokeShare } from '../gait/moves';
+import { smooth } from '../duel/clinch';
+import { LEFT_IN, PUSH, crossed } from '../duel/own';
+import type { Hold } from '../duel/own';
 import { SIDE, blowOf, thrown } from '../gait/fists';
 import { frame } from '../gait/maths';
 import { FIRE_KEY } from '../hunter/computer';
@@ -100,11 +102,12 @@ export const poseOf =
     const view = (v: Vec3): Vec3 => [dot(v, r), dot(v, u), dot(v, f)];
     // The trunk follows the look a little, and moves through the katana's cut (trunk()): it
     // twists, bends and leans, the chest more than the waist, so the shoulders carry the arms.
-    const sw = st.w.blade > 0.002 ? blade(st) : undefined;
-    // Locked, the trunk leans into the foe.
+    let sw: Hold | undefined = st.w.blade > 0.002 ? blade(st) : undefined;
+    const lock = smooth(st.clinch.w);
+    // Locked, the trunk leans into the foe, or back from him.
     const [tw, bd, ln] =
-      sw && sabering(st.me)
-        ? [0, 0.15 * st.w.blade, 0]
+      sw && lock
+        ? [LEFT_IN * lock, (0.14 + 0.12 * st.clinch.chest[0]) * lock, 0]
         : sw && st.prog >= 0
           ? bent(st.me, st.prog).map(v => v * st.w.blade)
           : [0, 0, 0];
@@ -115,6 +118,8 @@ export const poseOf =
     // top (any more and they leave the view in a wind-up). The bend is the trunk's alone, so the
     // strike stays on the crosshair.
     const [kr, ku, kf] = basis(yaw + HANDS * tw, Math.max(pitch, -BOW), roll);
+    // In a saber lock the blade is where the foe's meets it.
+    sw = sw && lock ? crossed(st.clinch, [kr, ku, kf], sw) : sw;
     const keep = ([a, b, c]: Vec3): Vec3 => [
       kr[0] * a + ku[0] * b + kf[0] * c,
       kr[1] * a + ku[1] * b + kf[1] * c,
@@ -182,7 +187,7 @@ export const poseOf =
     // The katana and both fists as one piece, the wrists straight, the shoulders gone with the
     // hands (clasp()).
     const kq = { ...q, rot: q.rot.slice() };
-    let [grip0, blade0, fingR, fingL]: Vec3[] = [eye, Y, Y, Y];
+    let [grip0, blade0, fingR, fingL]: [Vec3, Vec3, Vec3?, Vec3?] = [eye, Y];
     if (sw && !st.hunter) {
       // In the guard 6 cm toward the middle of the body and 5 cm up, back in a cut: the left arm
       // crosses less before the chest, the right fist stays in sight (the user, 2026-11-09).
@@ -196,7 +201,7 @@ export const poseOf =
                 mix(
                   [0, 0, 0],
                   [-0.05, 0.05, 0],
-                  st.prog < 0 ? 1 : (1 - Math.sin(Math.PI * clamp(st.prog))) ** 2,
+                  (st.prog < 0 ? 1 : (1 - Math.sin(Math.PI * clamp(st.prog))) ** 2) * (1 - lock),
                 ),
               ),
             ),
@@ -207,13 +212,15 @@ export const poseOf =
       ];
       shrug(kq, s, J.ARM_R, at);
       shrug(kq, s, J.ARM_L, along(at, g, -BACK));
-      [grip0, blade0, fingR, fingL] = clasp(
-        solve(kq),
-        at,
-        g,
-        [keep([0.5, -1, -0.35]), keep([-0.5, -1, -0.35])],
-        0.1 * (1 - 0.98 * st.braced),
-      );
+      [grip0, blade0, fingR, fingL] = sw.meet
+        ? [at, g, undefined, undefined]
+        : clasp(
+            solve(kq),
+            at,
+            g,
+            [keep([0.5, -1, -0.35]), keep([-0.5, -1, -0.35])],
+            0.1 * (1 - 0.98 * st.braced),
+          );
     }
     /** The left hand's slap of the gun's battery: its weight and how far off the battery it is. */
     const pat = { w: 0, tap: 0 };
@@ -313,6 +320,10 @@ export const poseOf =
       const [reached, tucked] = guard > 0 && st.me ? counter(st.me, st.prog) : [0, 0];
       h = mix(h, mix(mix(GUARD, LUNGE_L, reached), TUCK, tucked), guard);
       h[1] += 0.012 * k * guard * (1 - reached - tucked);
+      // In a saber lock it pushes behind the right wrist.
+      if (guard > 0 && sw?.meet) {
+        h = mix(h, [-sw.meet[0] + PUSH[0], sw.meet[1] + PUSH[1], sw.meet[2] + PUSH[2]], lock);
+      }
       // With the shoulder cannon out, the left forearm comes up across the view, the computer on
       // the bracer turned to the eye, as the cannon unfolds (handsFree() took `railed` off `me`).
       const reading = st.hunter && sd < 0 && st.railed ? ease(st.cannon) * free : 0;

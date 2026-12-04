@@ -1,5 +1,4 @@
 import { RUN_SPEED } from '../../shared/constants/core';
-import { sabering } from '../../shared/gun';
 import { TAU } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
@@ -12,7 +11,7 @@ import { RIFLE_HOLD, RIFLE_TILT } from '../gun/rifle';
 import { foregrip, span, swapOf } from '../gun/reload';
 import { shouldered } from '../gun/held';
 import { BEHIND } from '../katana/constants';
-import { BOW, DEFLECT_LOW, deflect, locked, parrying } from '../katana/poses';
+import { BOW, DEFLECT_LOW, deflect, parrying } from '../katana/poses';
 import { SWAY, bent, poised } from '../katana/progress';
 import { add, basis, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -271,10 +270,8 @@ export const brandish = (
   parry = Infinity,
   oneHand = false,
 ): Pose => {
-  // In a saber lock the blade crosses the foe's, shaking, and the trunk leans into him.
-  const lk = sabering(p);
-  const e = lk ? 1 : prog < 0 ? 0 : ease(prog * 6) * ease((1 - prog) * 5);
-  const k = lk ? locked(t) : poised(p, Math.max(prog, 0), t);
+  const e = prog < 0 ? 0 : ease(prog * 6) * ease((1 - prog) * 5);
+  const k = poised(p, Math.max(prog, 0), t);
   // A parry snaps the blade across from whatever hold it is in, and holds its line (clasp()).
   const pe = parrying(parry);
   const base = oneHand ? HUNT : CARRY;
@@ -285,7 +282,7 @@ export const brandish = (
   );
   g[1] += 0.02 * Math.sin(TAU * ph) * (1 - e);
   // A cut turns the whole body on its feet with a share of the trunk's twist.
-  const [tw, sweep, ln] = lk ? [0, 0.15, 0] : prog < 0 ? [0, 0, 0] : bent(p, prog).map(v => v * e);
+  const [tw, sweep, ln] = prog < 0 ? [0, 0, 0] : bent(p, prog).map(v => v * e);
   // The Hunter hunched over his guard.
   const bd = sweep + (oneHand ? HUNCH * (1 - e) : 0);
   const spin = prog < 0 ? 0 : SWAY * tw;

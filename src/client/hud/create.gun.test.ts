@@ -360,15 +360,16 @@ describe('the saber lock gauge', () => {
     const rope = screen.querySelector('ins')!;
     const knot = screen.querySelector<HTMLElement>('ins i')!;
     expect(rope.hidden).toBe(true);
-    hud.duel(0);
+    hud.duel(0, 4.26);
     expect([rope.hidden, knot.style.left]).toEqual([false, '50%']);
+    // What to do, and the time left (the user, 2026-12-04: no one leaves before it is settled).
+    expect(rope.textContent).toBe('CLICK! 4.3');
     hud.duel(0.5);
     expect(knot.style.left).toBe('75%');
     hud.duel(-3);
     expect(knot.style.left).toBe('0%');
     hud.duel(undefined);
     expect(rope.hidden).toBe(true);
-    expect(HUD_CSS).not.toMatch(/CLICK/);
     // Not a b: the name tags are, and they would be drawn as gauges.
     expect(HUD_CSS).not.toMatch(/(^|[},])b[{ ]/);
   });

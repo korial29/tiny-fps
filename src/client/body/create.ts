@@ -34,6 +34,9 @@ export const createBody = (world?: World): Body => {
     get id() {
       return st.me?.id ?? -1;
     },
+    get me() {
+      return st.me;
+    },
     update: updateOf(st),
     pose,
     wear(b, t, n = false, x = false, h = false) {

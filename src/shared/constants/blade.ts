@@ -87,16 +87,21 @@ export const PARRY_WIDE = 0.3;
 export const PARRY_SIDE = 1.2;
 
 /**
- * The saber lock (the user, 2026-11-07, after Jedi Outcast): two foes whose cuts strike within
- * LOCK_WINDOW ticks (0.15 s) of each other, each in the other's reach and facing him (within
- * LOCK_FACING radians of his look), lock blades instead of cutting. Each FIRE press pushes, and the
- * first to lead by LOCK_WIN presses wins: the other takes LOCK_HP and the katana's shock. LOCK_TICKS
- * (4 s) without a winner part them, stumbling; LOCK_BREAK ticks (0.4 s) of a side or back key held
- * step one out and free both. Ticks and presses are u8 on the wire.
+ * The saber lock (the user, 2026-11-07, after Jedi Outcast; its rule 2026-12-04): two foes whose
+ * cuts strike within LOCK_WINDOW ticks (0.15 s) of each other, each in the other's reach and facing
+ * him (within LOCK_FACING radians of his look), lock blades instead of cutting. Neither can cut or
+ * walk off until it is settled: each FIRE press pushes, and after LOCK_TICKS (5 s) the one with the
+ * most presses wins. The other takes LOCK_HP and the katana's shock; as many each, both are thrown
+ * apart at LOCK_KNOCK m/s, unharmed. They are drawn together to LOCK_GAP metres,
+ * chest to chest (times their mean size). LOCK_LEAD presses ahead fill the HUD's gauge. A side whose ticks are up waits for the
+ * other's at most LOCK_WAIT ticks (his inputs may be late). The ticks take 9
+ * bits on the wire, the presses wrap at 256.
  */
 export const LOCK_WINDOW = 9;
 export const LOCK_FACING = 0.9;
-export const LOCK_WIN = 8;
+export const LOCK_LEAD = 8;
 export const LOCK_HP = 3;
-export const LOCK_TICKS = 240;
-export const LOCK_BREAK = 24;
+export const LOCK_TICKS = 300;
+export const LOCK_GAP = 1;
+export const LOCK_KNOCK = 12;
+export const LOCK_WAIT = 30;

@@ -2,7 +2,7 @@
 // over to. No DOM, no Node API.
 import { cutOf } from '../blade';
 import { BLOW, EXEC, STING, TAILS } from '../constants/health';
-import { CUTS, LOCK_BREAK } from '../constants/blade';
+import { CUTS } from '../constants/blade';
 import { CUT, KEY, SPECIAL_CUT } from '../types';
 import type { Input, PlayerState } from '../types';
 import { STRIKE } from './strike';
@@ -51,17 +51,15 @@ export const beast = (p: PlayerState, i: Input, fresh: boolean, busy: boolean): 
 
 /**
  * A step in a saber lock: the blade stays in hand and no cut starts. Each FIRE press (FIRE held
- * now, not at the last step) pushes; a side or back key held counts `away`, up to LOCK_BREAK. The
- * lock runs down to 1, where it waits for the host, who parts the two (room.ts).
+ * now, not at the last step) pushes; no key steps out. The lock runs down to 1, where it waits for the host, who parts the two (room.ts).
  */
 export const duel = (p: PlayerState, i: Input): Strike => {
   if (p.exec) {
     return execute(p);
   }
   const fire = !!(i.keys & KEY.FIRE);
-  p.pushes = ((p.pushes ?? 0) + +(fire && !p.pressed)) & 255;
+  p.pushes = ((p.pushes ?? 0) + +(fire && !p.pressed && p.lock! > 1)) & 255;
   p.pressed = fire;
-  p.away = i.keys & (KEY.LEFT | KEY.RIGHT | KEY.BACK) ? Math.min((p.away ?? 0) + 1, LOCK_BREAK) : 0;
   p.lock = Math.max(1, p.lock! - 1);
   // The katana stays in hand: a glory kill's two (room.ts) hold none.
   [p.wield, p.swing, p.charge] = [!!p.blade, 0, 0];
@@ -79,7 +77,7 @@ export const sabering = (p: Pick<PlayerState, 'lock' | 'exec'>): boolean => !!p.
  */
 export const execute = (p: PlayerState): Strike => {
   p.lock = Math.max(1, p.lock! - 1);
-  p.away = p.pushes = 0;
+  p.pushes = 0;
   const e = EXEC.TICKS - p.lock;
   const at = (EXEC.CUTS as readonly number[]).indexOf(e);
   const blade = p.exec === EXEC.KILLER && !!p.wield;

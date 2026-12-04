@@ -13,6 +13,7 @@ export { squad } from './team';
 export type { BotView, Intent, Persona, Seen, Sight, Squad } from './types';
 
 import { JUMP_SPEED } from '../constants/core';
+import { sabering } from '../gun';
 import type { Vec3 } from '../nav';
 import { norm } from '../physics';
 import { EV, KEY, MODE } from '../types';
@@ -38,6 +39,9 @@ import { BotGoal } from './goal';
 import type { BotView, Intent, Sight } from './types';
 
 export class Bot extends BotGoal {
+  /** Ticks to its next click in a saber lock. */
+  private click = 0;
+
   /** The input of this tick. */
   public think(s: Sight): Intent {
     const p = s.me.state;
@@ -58,7 +62,7 @@ export class Bot extends BotGoal {
     if (this.foe >= 0 && this.keys & FIRE && p.zapping) {
       this.railWarnings++;
     }
-    const i = this.decide(s, weapon);
+    const i = sabering(p) && p.wield && !p.down ? this.push() : this.decide(s, weapon);
     i.keys |= weapon;
     // Out of a fight, the flak shotgun's barrels are loaded before they are empty.
     if (weapon === FLAK && this.foe < 0) {
@@ -93,6 +97,15 @@ export class Bot extends BotGoal {
       foe: this.foe,
       keys: this.keys,
     };
+  }
+
+  /** In a saber lock: a click every `clicks` ticks or so, as fast as its skill. */
+  private push(): Intent {
+    const press = --this.click <= 0;
+    if (press) {
+      this.click = Math.round(this.persona.clicks * (0.75 + 0.5 * this.rnd()));
+    }
+    return { keys: press ? FIRE : 0, yaw: this.aim, pitch: 0 };
   }
 
   /** think()'s work. */

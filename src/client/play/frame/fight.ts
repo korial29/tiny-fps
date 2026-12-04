@@ -14,12 +14,16 @@ export const fight = (s: Match, fr: Frame, now: number) => {
   } = s;
   const { me, third, eye, cam, pitch, others, dt, flashed, st, bunker, rovers } = fr;
   // The driver is unarmed and his body is the renderer's to draw whole: no sight, no muzzle.
-  const look = me && !third ? sight(world, eye, cam, ctl.yaw, ctl.pitch, pitch) : undefined;
+  const look = me && !third ? sight(world, eye, ctl.yaw, ctl.pitch, pitch) : undefined;
   if (look) {
     // Locked on, the shoulder cannon points at the foe (at the last frame's place of him).
     const [r, u, f] = basis(ctl.yaw, pitch);
     const d = hunt.lockedAt?.map((v, i) => v - cam[i]);
-    body.aim(d ? [dot(d as Vec3, r), dot(d as Vec3, u), dot(d as Vec3, f)] : look.local);
+    if (d) {
+      body.aim([dot(d as Vec3, r), dot(d as Vec3, u), dot(d as Vec3, f)]);
+    } else {
+      body.aim(look.local, dt);
+    }
   }
   // The glory kills' sounds, on their locks' ticks (gloryfx.ts).
   gloryfx.frame(me ? [me, ...others] : others);

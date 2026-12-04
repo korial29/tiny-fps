@@ -18,13 +18,13 @@ export const muzzleOf = (v: View): Vec3 => {
 
 /**
  * Where the own shots end: the first wall along the look ray from the eye, or the range. `local` is
- * that point in the camera's space (right, up, forward), which is turned by the drawn pitch, so
- * that the gun can point at it.
+ * that point from the eye, along the axes of the camera (right, up, forward), which is turned by the
+ * drawn pitch, so that the gun can point at it. Not from the camera itself: it lags up to half a
+ * metre behind the eye on a stair, and the gun's nose jumped up at each step.
  */
 export const sight = (
   world: World,
   eye: Vec3,
-  cam: Vec3,
   yaw: number,
   pitch: number,
   drawn: number,
@@ -36,7 +36,7 @@ export const sight = (
     end,
     hit: d < GUN_RANGE,
     local: basis(yaw, drawn).map(
-      a => (end[0] - cam[0]) * a[0] + (end[1] - cam[1]) * a[1] + (end[2] - cam[2]) * a[2],
+      a => (end[0] - eye[0]) * a[0] + (end[1] - eye[1]) * a[1] + (end[2] - eye[2]) * a[2],
     ) as Vec3,
   };
 };

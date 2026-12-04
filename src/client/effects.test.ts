@@ -284,6 +284,26 @@ describe('eye', () => {
     expect(fx.dy).toBeGreaterThan(-0.3);
   });
 
+  it('takes 0.46 m stairs without a jolt: the drawn eye’s speed changes by under 2 m/s a frame', () => {
+    // The old plain decay set off at about 5 m/s on each step.
+    for (const every of [9, 10, 0]) {
+      const [fx, flat] = [createEffects(), createEffects()];
+      let [drawn, speed, worst] = [0, 0, 0];
+      for (let k = 0; k < 150; k++) {
+        const y = every ? 0.46 * Math.floor(k / every) : k >= 60 ? 0.46 : 0;
+        fx.update(at(7, k / 60, { y }), KEY.FORWARD, DT);
+        flat.update(at(7, k / 60), KEY.FORWARD, DT);
+        const eye = y + fx.dy - flat.dy;
+        const v = (eye - drawn) / DT;
+        if (k > 1) {
+          worst = Math.max(worst, Math.abs(v - speed));
+        }
+        [drawn, speed] = [eye, v];
+      }
+      expect(worst).toBeLessThan(2);
+    }
+  });
+
   it('follows a step down as smoothly, and leaves the slopes, a fall and a respawn alone', () => {
     const fx = run(createEffects(), me({ y: 1 }), 0.2);
     fx.update(me({ y: 0.85 }), 0, DT);

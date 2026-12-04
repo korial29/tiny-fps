@@ -124,17 +124,32 @@ export const HANDS = 0.3;
 const [TRUNK_W, TRUNK_D] = [0.22, 0.17];
 /** How far under the neck the chest stands out the most, and half the width it hides across, to the shoulders. */
 const [CHEST_AT, SHOULDERS] = [0.16, 0.3];
+/** Over how many metres past an edge of the trunk its push fades out: a weapon held on the edge does not jump. */
+const FADE = 0.08;
+const fade = (past: number) => clamp(1 - past / FADE);
+/** The trunk's line: from under the hips to the neck. */
+export type Trunk = [Vec3, Vec3];
+export const trunkOf = (s: Solved): Trunk => [add(s.pos[J.PELVIS], [0, -0.25, 0]), s.pos[J.NECK]];
+/**
+ * The trunk of `s` as it stands still under `eye`, facing `yaw` and looking `pitch`: at its height,
+ * without the lean of a stride, which swings the hips 20 cm to each side at a change of direction.
+ */
+export const upright = (s: Solved, eye: Vec3, yaw: number, pitch: number): Trunk => {
+  const [a, b] = trunkOf(s);
+  const under = (y: number, ahead: number): Vec3 => [
+    eye[0] - Math.sin(yaw) * ahead,
+    y,
+    eye[2] - Math.cos(yaw) * ahead,
+  ];
+  return [under(a[1], -0.09 + 0.11 * pitch), under(b[1], -0.08 + 0.025 * pitch)];
+};
 /**
  * How far forward (along the body's front, `yaw`) the point `p` must go to be in sight from `eye`
- * and out of the trunk of `s`: an upright ellipse TRUNK_W by TRUNK_D round the line from under the
- * hips to the neck. Under the chest, the line from the eye over its front hides what is behind it,
- * so a point there must be ahead of that line. 0 when it is clear already, or beside the trunk.
+ * and out of the trunk: an upright ellipse TRUNK_W by TRUNK_D round its line. Under the chest, the
+ * line from the eye over its front hides what is behind it, so a point there must be ahead of that
+ * line. 0 when it is clear already, or beside the trunk.
  */
-export const outOf = (s: Solved, yaw: number, eye: Vec3, p: Vec3): number => {
-  const [a, b] = [add(s.pos[J.PELVIS], [0, -0.25, 0]), s.pos[J.NECK]];
-  if (p[1] > b[1] + 0.05) {
-    return 0;
-  }
+export const outOf = ([a, b]: Trunk, yaw: number, eye: Vec3, p: Vec3): number => {
   const c = mix(a, b, clamp((p[1] - a[1]) / (b[1] - a[1])));
   /** On the body's right and front, from the trunk's line at that height. */
   const [side, front] = [
@@ -142,15 +157,23 @@ export const outOf = (s: Solved, yaw: number, eye: Vec3, p: Vec3): number => {
     (v: Vec3) => -v[0] * Math.sin(yaw) - v[2] * Math.cos(yaw),
   ];
   const d = sub(p, c);
-  const k = Math.abs(side(d)) / TRUNK_W;
-  let need = k < 1 && p[1] >= a[1] ? TRUNK_D * Math.sqrt(1 - k * k) : -Infinity;
+  const [off, ahead] = [Math.abs(side(d)), front(d)];
+  const round =
+    p[1] >= a[1]
+      ? (TRUNK_D * Math.sqrt(Math.max(0, 1 - (off / TRUNK_W) ** 2)) - ahead) *
+        fade(off - TRUNK_W) *
+        fade(p[1] - b[1] - 0.05)
+      : 0;
   // The chest stands out as far all the way to the shoulders: the line from the eye over it.
   const top = b[1] - CHEST_AT;
-  if (k < SHOULDERS / TRUNK_W && p[1] < top && eye[1] > top) {
-    const e = front(sub(eye, c));
-    need = Math.max(need, e + ((TRUNK_D - e) * (eye[1] - p[1])) / (eye[1] - top));
-  }
-  return Math.max(0, need - front(d));
+  const e = front(sub(eye, c));
+  const over =
+    eye[1] > top
+      ? (e + ((TRUNK_D - e) * (eye[1] - Math.min(p[1], top))) / (eye[1] - top) - ahead) *
+        fade(off - SHOULDERS) *
+        fade(p[1] - top)
+      : 0;
+  return Math.max(0, round, over);
 };
 
 /** The shoulder of arm `j` of `q` (`s` solved) goes with the hand at `at`: up as it rises over it, forward as it reaches out. */

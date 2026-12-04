@@ -16,7 +16,7 @@ describe('fired', () => {
 
 describe('sight', () => {
   it('is the end of the look ray, in the world and in the camera space the gun points in', () => {
-    const near = sight(WORLD, [0, 1.6, 0], [0, 1.6, 0], 0, 0, 0);
+    const near = sight(WORLD, [0, 1.6, 0], 0, 0, 0);
     expect(near.hit).toBe(true);
     expect(near.end).toEqual([
       expect.closeTo(0, 6),
@@ -25,14 +25,14 @@ describe('sight', () => {
     ]);
     // The camera space is (right, up, forward): 20 m straight ahead.
     expect(near.local).toEqual([expect.closeTo(0, 6), expect.closeTo(0, 6), expect.closeTo(20, 3)]);
-    const far = sight(WORLD, [0, 1.6, 0], [0, 1.6, 0], Math.PI, 0, 0);
+    const far = sight(WORLD, [0, 1.6, 0], Math.PI, 0, 0);
     expect(far.hit).toBe(false);
     expect(far.local[2]).toBeCloseTo(GUN_RANGE, 3);
   });
 
-  it('follows the camera when it moves or shakes: the same point seen from the camera', () => {
-    // The camera 10 cm above the eye and pitched 0.05 higher than the look: the end drops and goes right of nothing.
-    const s = sight(WORLD, [0, 1.6, 0], [0, 1.7, 0], 0, 0, 0.05);
+  it('follows the camera when it shakes: the same point along its turned axes', () => {
+    // The camera pitched 0.05 higher than the look: the end drops.
+    const s = sight(WORLD, [0, 1.6, 0], 0, 0, 0.05);
     expect(s.local[1]).toBeLessThan(-0.1);
     expect(Math.hypot(...s.local)).toBeCloseTo(20, 0);
   });

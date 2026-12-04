@@ -30,6 +30,9 @@ import { createState } from './state';
 import type { Body } from './types';
 import { updateOf } from './update';
 
+/** How fast the gun follows a change of the distance aimed at (a stair's edge, then the sky), per second. */
+const AIM_EASE = 8;
+
 export const createBody = (world?: World): Body => {
   const st = createState(world);
   const pose = poseOf(st);
@@ -54,9 +57,13 @@ export const createBody = (world?: World): Body => {
       }
     },
     draw: drawOf(st, pose),
-    aim(t) {
+    aim(t, dt = Infinity) {
       const l = Math.hypot(...t);
-      st.target = l < 3 ? (l ? (t.map(v => (v * 3) / l) as Vec3) : [0, 0, 3]) : t;
+      const near = 1 / Math.max(l, 3);
+      const was = 1 / Math.hypot(...st.target);
+      // By the inverse of the distance: the gun's turn toward the crosshair goes with it.
+      const k = 1 / (near + (was - near) * Math.exp(-AIM_EASE * dt));
+      st.target = l ? (t.map(v => (v * k) / l) as Vec3) : [0, 0, k];
     },
     muzzle: () => {
       if (st.railed) {

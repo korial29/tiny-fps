@@ -47,7 +47,7 @@ describe('SERAPHFALL, the bots’ map', () => {
     }
   });
 
-  it('flies each route’s own moves: the Quill’s four kicks, the Collarbone’s slide, the chains’ vault', () => {
+  it('flies each route’s own moves: the Quill’s four kicks, the Collarbone’s slide, the Sword’s dash', () => {
     const [x, y, z] = red.spawns[0];
     const legs = (k: number) =>
       path(nav, world, [x, y, z], blue.base, k).flatMap(s => (s.leg ? [s.leg] : []));
@@ -58,10 +58,9 @@ describe('SERAPHFALL, the bots’ map', () => {
     expect(ribs.filter(l => l.k === 'slide')).toHaveLength(2);
     expect(ribs.filter(l => l.k === 'leap' && l.kicks?.length === 1)).toHaveLength(2);
     const chains = legs(2);
-    expect(chains.filter(l => l.k === 'hang' && l.vault)).toHaveLength(1);
+    // Both stairs are run: no vault, no pull-up but the guard's.
+    expect(chains.filter(l => l.k === 'hang')).toHaveLength(0);
     expect(chains.filter(l => l.k === 'leap' && l.dash !== undefined)).toHaveLength(1);
-    // The Chains' way up to the other camp is the stair: eleven pull-ups, the mesh's or the route's.
-    expect(chains.filter(l => l.k === 'leap' && !l.sprint).length).toBeGreaterThanOrEqual(11);
   });
 
   it('keeps a walked way for a route that failed: the stair, the walk round, the stair', () => {
@@ -138,10 +137,11 @@ describe('SERAPHFALL, a bot alone with the real physics', () => {
         // 26.4 s, 26.6 s and 30.6 s when the routes were written: the tests' pilot takes 23.8,
         // 25.5 and 31.4 (a bot comes at each take-off from its own run-in).
         expect(f.seconds).toBeLessThan([28, 28, 33][k]);
-        // What the route is made of was flown, not walked round: wall-runs, the slide, the vault,
-        // the dash in the air (the Ribs have none).
+        // What the route is made of was flown, not walked round: wall-runs, the slide, the dash in the
+        // air (the Ribs have none). The Chains ask for no wall-run, but a bot that hops up the stair
+        // may take one along the curtain.
         expect([
-          !!(f.ev & EV.WALLRUN_START),
+          k === 2 || !!(f.ev & EV.WALLRUN_START),
           f.modes.has(MODE.SLIDE),
           f.vault,
           !!(f.ev & EV.DASH),
@@ -149,7 +149,7 @@ describe('SERAPHFALL, a bot alone with the real physics', () => {
           [
             [true, false, false, true],
             [true, true, false, false],
-            [false, false, true, true],
+            [true, false, false, true],
           ][k],
         );
         expect(!!(f.ev & EV.GRAB) && !!(f.ev & EV.CLIMB)).toBe(true);

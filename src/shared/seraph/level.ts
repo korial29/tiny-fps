@@ -9,6 +9,7 @@ import { STONE, ZED, type Piece, type Vec3 } from './constants';
 import { FRAME, LEVEL, WING } from './frame';
 import { FURY, halo } from './halo';
 import { heart, VEST } from './heart';
+import { limbs } from './limb';
 import { GUARD_BOX, PLATE, sword } from './sword';
 import { BACK, RIB_BOXES, SKULL_BOX, STERNUM, torso } from './torso';
 import { BONE_BOX, HALO_STEPS, QUILL_TOP, RIBS_STEPS, SHOULDER, wing } from './wing';
@@ -22,6 +23,7 @@ const slick = (b: Brush): Brush => ({ ...ghost(b), slick: true });
 const half: Brush[] = [
   PERCH_BOX,
   ...wing(),
+  ...limbs(),
   ...RIB_BOXES,
   ...chains(),
   // The wall past the perch: nothing is seen of it, a body thrown that far stops there.
@@ -49,6 +51,7 @@ export const LAYOUT: Piece[] = [
     ...p,
     min: [p.min[0], p.min[1], ZED - p.max[2]],
     max: [p.max[0], p.max[1], ZED - p.min[2]],
+    ...(p.down && p.along === 'z' ? { down: p.down > 0 ? -1 : 1 } : {}),
   })),
 ];
 

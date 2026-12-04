@@ -33,6 +33,7 @@ export const createGpu = (
   B: Buffers,
   T: Offscreen,
   trees: { setup: (layout: () => void) => void } | undefined,
+  grain: Uint8Array | undefined,
 ): Gpu => {
   const { uni, use } = P;
   const { sun, sky } = world.def;
@@ -90,6 +91,27 @@ export const createGpu = (
     gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, pn, pn, pn, 0, gl.RED, gl.UNSIGNED_BYTE, plates());
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.activeTexture(gl.TEXTURE0);
+    if (grain) {
+      // Unit 8: the grain of the map's own materials (Decor.grain); it repeats too.
+      const side = Math.cbrt(grain.length / 4);
+      uni('uniform1i', 'Gr', 8);
+      gl.activeTexture(gl.TEXTURE8);
+      gl.bindTexture(gl.TEXTURE_3D, gl.createTexture());
+      gl.texImage3D(
+        gl.TEXTURE_3D,
+        0,
+        gl.RGBA8,
+        side,
+        side,
+        side,
+        0,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        grain,
+      );
+      gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.activeTexture(gl.TEXTURE0);
+    }
     uni('uniform4fv', 'R', STILL);
     // The crater's bound: its centre and one over its half axes, for the relief's edge fading into the globe.
     const b = world.relief?.bound ?? [0, 0, 1, 1];

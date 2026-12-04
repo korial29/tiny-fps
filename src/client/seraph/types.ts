@@ -35,4 +35,6 @@ export type Style = {
   /** A shaft along the middle of each flank. */
   shaft?: number[];
   layer?: number;
+  /** The shaft's layer and the rim's, if not the flanks'. */
+  horn?: number;
 };

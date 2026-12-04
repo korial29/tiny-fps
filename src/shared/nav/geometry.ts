@@ -1,4 +1,5 @@
 import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
+import { LOW_H } from '../constants/movement';
 import { ground } from '../relief';
 import { near } from '../world';
 import type { World } from '../world';
@@ -116,7 +117,8 @@ const lowlands = (w: World): Rect[] => {
 /**
  * The floor of a world as rectangles a body's middle may stand on: each brush's top, and the
  * relief's ground, less the footprint of what stands on it within a body's height: kept KEEP off
- * a wall, cut to the edge of a box low enough to step onto (which is a floor of its own).
+ * a wall, cut to the edge of a box low enough to step onto (which is a floor of its own). What hangs
+ * too low to stand under leaves a floor of its own, gone through crouched (Poly.low).
  */
 export const floors = (w: World): Poly[] => {
   const { brushes, floor, fires } = w.def;
@@ -124,6 +126,9 @@ export const floors = (w: World): Poly[] => {
   const add = (q: Rect, y: number, r: boolean, self: number) => {
     const s = Math.max(q[2] - q[0], q[3] - q[1]) / 2 + KEEP;
     let rs = [q];
+    // The floor under what hangs low, and what stands on the floor, to take off it.
+    const low: Rect[] = [];
+    const solid: Rect[] = [];
     for (const i of near(w, (q[0] + q[2]) / 2, (q[1] + q[3]) / 2, s)) {
       const b = brushes[i];
       if (i === self || b.max[0] <= q[0] - KEEP || b.min[0] >= q[2] + KEEP) {
@@ -157,7 +162,13 @@ export const floors = (w: World): Poly[] => {
         continue;
       }
       const k = top - hi <= STEP_H ? 0 : KEEP;
-      rs = rs.flatMap(c => cut(c, [b.min[0] - k, b.min[2] - k, b.max[0] + k, b.max[2] + k]));
+      const h: Rect = [b.min[0] - k, b.min[2] - k, b.max[0] + k, b.max[2] + k];
+      rs = rs.flatMap(c => cut(c, h));
+      if (!r && b.min[1] >= y + LOW_H + 0.1) {
+        low.push([0, 1, 2, 3].map(n => (n < 2 ? Math.max : Math.min)(h[n], q[n])) as Rect);
+      } else {
+        solid.push(h);
+      }
     }
     // The map's flames (WorldDef.fires): the square round each one a body's middle burns in, on
     // a floor within its height, is no floor, so a bot goes round (the user, 2026-11-29).
@@ -169,6 +180,13 @@ export const floors = (w: World): Poly[] => {
       const g = r ? ground(w, fx, fz) : y;
       if (g < fy + fh && g + PLAYER_H > fy) {
         rs = rs.flatMap(c => cut(c, [fx - m, fz - m, fx + m, fz + m]));
+      }
+    }
+    for (const l of low) {
+      for (const c of solid.reduce((a, h) => a.flatMap(v => cut(v, h)), [l])) {
+        if (c[2] - c[0] > 2 * PLAYER_R && c[3] - c[1] > 0.1) {
+          polys.push({ q: c, y, low: true });
+        }
       }
     }
     for (const c of merge(rs)) {

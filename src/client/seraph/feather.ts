@@ -7,6 +7,7 @@ import type { Vec3 } from '../mesh';
 import { MID, type Piece } from '../../shared/seraph/constants';
 import { PINION } from '../../shared/seraph/wing';
 import { ASH, CHAR, PLUME, PLUME_EDGE, ROUND, SHAFT } from './constants';
+import { across, cast, HORNY, vaned } from './matter';
 import { along, blend, clamp, grid, lerp, put, rbox, rnd, sm, TAU, tone, tube } from './mesh';
 import { plate } from './plate';
 import { bead } from './slab';
@@ -31,6 +32,7 @@ export const VANE: Style = {
   end: [1.6, 3],
   slant: 4.5,
   shaft: SHAFT,
+  horn: HORNY,
 };
 
 /**
@@ -41,7 +43,11 @@ const PINION_VANE: Style = { ...VANE, arch: [0.6, 1.4] };
 
 /** A wall of the Quill or the Pinion: a feather on edge, its bands leaning toward the body. */
 export const quill = (o: number[], p: Piece) => {
-  plate(o, p, p.min[1] == PINION.y[0] ? PINION_VANE : VANE, p.min[2] > MID ? -1 : 1);
+  const from = o.length;
+  const tip = p.min[2] > MID ? -1 : 1;
+  plate(o, p, p.min[1] == PINION.y[0] ? PINION_VANE : VANE, tip);
+  const [half, mid] = [(p.max[1] - p.min[1]) / 2, (p.max[1] + p.min[1]) / 2];
+  cast(o, from, q => vaned([0, 0, tip], half + 3, q[1] - mid));
 };
 
 /**
@@ -52,6 +58,7 @@ export const quill = (o: number[], p: Piece) => {
  */
 export const step = (o: number[], p: Piece) => {
   const { min: lo, max: hi } = p;
+  const from = o.length;
   const tip = lo[2] > MID ? -1 : 1;
   const root0 = tip > 0 ? lo[2] : hi[2];
   const cx = (lo[0] + hi[0]) / 2;
@@ -98,6 +105,8 @@ export const step = (o: number[], p: Piece) => {
     },
     tilt: (q, m) => (m[1] > 0.9 ? [m[0], m[1], m[2] + (band(q[2]) % 2 ? 0.5 : -0.5)] : m),
   });
+  cast(o, from, q => vaned([0, 0, tip], hw, q[0] - cx));
+  const ridge = o.length;
   // The shaft: a rounded ridge down the middle of the top, 6 cm proud, thinning toward the tip.
   const shaft = [0, 0.25, 0.5, 0.75, 1].map((f): Vec3 => [
     cx,
@@ -107,6 +116,8 @@ export const step = (o: number[], p: Piece) => {
   bead(o, shaft, false, hi[1], [0.4, 0.004, 0.06], (_, j) =>
     tone(blend(PLUME, SHAFT, 0.55), j ? 1.08 : 0.9),
   );
+  cast(o, ridge, HORNY);
+  const fringe = o.length;
   // The fringe: loose barbs out of the flanks and round the tip, under the ledge, dark at their ends.
   const barb = (root: Vec3, to: Vec3, w: number) => {
     const d = unit([to[0] - root[0], 0, to[2] - root[2]]);
@@ -152,6 +163,7 @@ export const step = (o: number[], p: Piece) => {
       hw / 7,
     );
   }
+  cast(o, fringe, q => vaned([0, 0, tip], hw, q[0] - cx));
   // The quill: the shaft bare out of the root, dropping away from the top.
   const root = tip > 0 ? lo[2] : hi[2];
   const path = [0, 1, 2, 3].map((i): Vec3 => [
@@ -165,6 +177,9 @@ export const step = (o: number[], p: Piece) => {
     i => [0.3 - 0.06 * i],
     6,
     () => tone(SHAFT, 0.8),
+    [0, 1, 0],
+    false,
+    HORNY,
   );
 };
 
@@ -190,6 +205,7 @@ export const plume = (
   fine: boolean,
   id: number,
 ) => {
+  const from = o.length;
   const d = unit(dir);
   const x0 = unit(cross(d, [0, 1, 0]));
   const u0 = cross(x0, d);
@@ -227,6 +243,9 @@ export const plume = (
       5,
       (_, i) => blend(SHAFT, ASH, i / 6),
       up,
+      false,
+      HORNY,
     );
   }
+  cast(o, from, q => vaned(d, wide, across(root, q, x)));
 };

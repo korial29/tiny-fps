@@ -36,7 +36,8 @@ export const mirrors = (brushes: readonly Brush[] = []): boolean =>
  * map's rocks under BEACH (Decor.rock: Landfall's granite, from its chunk), `glaze` that of its indoor
  * windows under MOON (Decor.glaze: Tranquility's traced reflections, from its chunk), `forest` that of
  * the forest's own layers under BEACH (Decor.forest: Landfall's burnt earth, from its chunk), `fade`
- * the pixel code of what is drawn by instance under FADE (Decor.fade: Landfall's ferns). `sight` adds the
+ * the pixel code of what is drawn by instance under FADE (Decor.fade: Landfall's ferns), `matter` the map's own materials, before main() (Decor.matter:
+ * Seraphfall's bone, iron and feathers). `sight` adds the
  * vision's filter and its glowing prey (VISION), for a frame in a xenomorph's or the Hunter's
  * vision: its loop and palettes were 4.6 ms a frame on Highline with none ever drawn, 1.4 on
  * Tranquility and none on Landfall, through the registers they take from every pixel.

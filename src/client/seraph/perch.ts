@@ -6,13 +6,14 @@ import { LAYOUT } from '../../shared/seraph/level';
 import { BLUE, MID, RED, type Piece } from '../../shared/seraph/constants';
 import { BONE, CHAR, MARROW, PLUME, PLUME_EDGE, SHAFT } from './constants';
 import { plume } from './feather';
+import { cast, vaned } from './matter';
 import { ball, blend, grid, rnd, sm, TAU, tone, tube } from './mesh';
 import { bony } from './rib';
 import { LEDGE, slab } from './slab';
 import { relief, wrist } from './camp';
 
 /** A camp's perch: bone, a deep keel, knuckles under its corners, its team's ring round `flag` (x, z). */
-export const perch = (o: number[], p: Piece, flag: number[]) => {
+export const perch = (o: number[], p: Piece, flag: number[], veil = o) => {
   const { min: lo, max: hi } = p;
   const red = lo[2] > MID;
   const z = red ? flag[1] : 2 * MID - flag[1];
@@ -27,7 +28,7 @@ export const perch = (o: number[], p: Piece, flag: number[]) => {
     wear: 1,
     scallop: 0.09,
   });
-  wrist(o, p, red);
+  wrist(o, p, red, veil);
   const team = red ? RED : BLUE;
   for (const [r, w] of [
     [3.2, 0.16],
@@ -123,6 +124,7 @@ const covert = (
   id: number,
   lift: number,
 ) => {
+  const from = o.length;
   const j = 2 - k;
   // The profile: metres out from the rim (in, on the top, is negative), metres under the top.
   const prof = [
@@ -170,4 +172,7 @@ const covert = (
     );
     return [q, unit(m), tone(col, pale * (1 - 0.18 * Math.abs(x)))];
   });
+  const out: Vec3 = [0, 0, 0];
+  out[k] = s;
+  cast(o, from, q => vaned(out, wide / 2, q[j] - at[j]));
 };

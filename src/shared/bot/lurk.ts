@@ -109,6 +109,8 @@ export class Lurk {
   /** Whether it flees up the wall and over its top, rather than waits on it; the tick it last did. */
   over = false;
   fled = -CALM;
+  /** Whether it has let go of a wall and is not down yet. */
+  private dropping = false;
 
   /**
    * Its input this tick while it lies in wait, or undefined when it does not (it goes about its
@@ -316,7 +318,14 @@ export class Lurk {
     this.phase = 'idle';
     this.prey = -1;
     this.perch = undefined;
-    return p.mode === MODE.CLING ? { keys: CROUCH, yaw: p.yaw, pitch: 0 } : undefined;
+    this.dropping = p.mode === MODE.CLING;
+    return this.dropping ? { keys: CROUCH, yaw: p.yaw, pitch: 0 } : undefined;
+  }
+
+  /** Whether it comes down off a wall it let go of, a floor under it: steered for its goal, it would miss it. */
+  drops(w: World, p: PlayerState): boolean {
+    this.dropping &&= !p.ground;
+    return this.dropping && p.mode === MODE.AIR && floorAt(w, p.x, p.z, p.y) > w.def.floor;
   }
 
   /** Whether it is about an ambush or a flight up a wall: the goal and the way wait. */

@@ -10,6 +10,6 @@ export { PASS } from './nav/types';
 export { WADE } from './nav/constants';
 export { ROUTES, end } from './nav/crossings';
 export { heightAt } from './nav/geometry';
-export { ashore, locate } from './nav/locate';
+export { ashore, locate, stoops } from './nav/locate';
 export { navBuilt, navOf } from './nav/build';
 export { funnel, path } from './nav/path';

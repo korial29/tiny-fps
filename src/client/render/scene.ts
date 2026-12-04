@@ -118,6 +118,12 @@ export type Decor = {
   glass?: number[];
   /** GLSL for the map's rocks (TEX.ROCK) under BEACH, spliced in by fragOf(): Landfall's granite, which its chunk brings. */
   rock?: string;
+  /** GLSL for the map's own materials, spliced in before main() by fragOf(): Seraphfall's bone, iron, feathers (seraph/glsl.ts), which its chunk brings. */
+  matter?: string;
+  /** What is drawn see-through, nearest surface only and casting no shadow: the feathers of Seraphfall nobody stands on. */
+  veil?: number[];
+  /** The grain those materials read (Gr): a cube of RGBA texels, GRAIN a side (seraph/grain.ts). */
+  grain?: Uint8Array;
   /** GLSL for the map's indoor windows under MOON, spliced in by fragOf(): Tranquility's traced reflections, which its chunk brings. */
   glaze?: string;
   /** How the map's rovers look, if not as the moon's: Landfall's buggy, which its chunk brings. */
@@ -191,7 +197,7 @@ export const scenery = (world: World, d = BARE): number[] =>
         ]
       : world.def.scenery === 'seraph'
         ? // Seraphfall (docs/SERAPH.md): its brushes are ghosts, the angel drawn over them is its chunk's (seraph/).
-          [...level(world), ...d.land, ...vision(world.def), ...zones(world.def)]
+          [...level(world), ...d.land, ...vision(world.def), ...zones(world.def), ...(d.veil ?? [])]
         : [
             ...level(city(world)),
             ...street(world.def),

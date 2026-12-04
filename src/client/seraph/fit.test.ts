@@ -115,7 +115,8 @@ const check = (pieces: Piece[], tris: Tri[]) => {
 };
 
 test('each family draws within SKIN of every face of its box a runner touches', () => {
-  for (const p of LAYOUT) {
+  // A limb is one bone over its boxes: the next test has it.
+  for (const p of LAYOUT.filter(b => b.kind != 'limb')) {
     const o: number[] = [];
     sculpt(o, p);
     const { bare, seen } = check([p], triangles(o));
@@ -130,7 +131,7 @@ test('nothing of the whole sculpture stands in front of a touched face', () => {
   while (!n.done) {
     n = g.next();
   }
-  const { bare, hidden, seen } = check(LAYOUT, triangles(n.value));
+  const { bare, hidden, seen } = check(LAYOUT, triangles(n.value.land.concat(n.value.veil)));
   expect(bare).toEqual([]);
   expect(hidden).toEqual([]);
   expect(seen).toBeGreaterThan(2000);

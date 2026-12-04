@@ -132,7 +132,7 @@ export const basin = (o: number[], p: Piece) => {
       );
     }
   }
-  // The pool.
+  // The pool, between the two flights up to the sternum.
   grid(
     o,
     3,
@@ -141,7 +141,7 @@ export const basin = (o: number[], p: Piece) => {
       const a = (j / 28) * TAU;
       const r = [0, 1.6, 3.2, 4.3][i];
       return [
-        [(lo[0] + hi[0]) / 2 + r * Math.cos(a), hi[1] + 0.03, MID + r * Math.sin(a)],
+        [(lo[0] + hi[0]) / 2 + r * Math.cos(a), hi[1] + 0.03, MID + 0.53 * r * Math.sin(a)],
         [0, 1, 0],
         blend(tone(ICHOR, 1.5), flesh([c[0], hi[1], c[2]], 0.6), (i / 3) ** 1.5),
       ];

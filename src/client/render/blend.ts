@@ -46,3 +46,29 @@ export const smoke = (gl: WebGL2RenderingContext, at: number, n: number) => {
   gl.depthMask(true);
   gl.disable(gl.BLEND);
 };
+
+/**
+ * See-through surfaces over the finished scene, the nearest one a pixel and no other: their depth
+ * first, with `depth`'s program (a hair back, so that the same surface passes after it), then their
+ * colour by its alpha. Nothing to sort, and one layer shaded however many overlap.
+ */
+export const gauze = (
+  gl: WebGL2RenderingContext,
+  depth: () => void,
+  colour: () => void,
+  draw: () => void,
+) => {
+  depth();
+  gl.colorMask(false, false, false, false);
+  gl.enable(gl.POLYGON_OFFSET_FILL);
+  gl.polygonOffset(1, 2);
+  draw();
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+  gl.polygonOffset(2, 4);
+  gl.colorMask(true, true, true, true);
+  colour();
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  draw();
+  gl.disable(gl.BLEND);
+};

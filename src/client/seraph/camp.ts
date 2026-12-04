@@ -9,6 +9,7 @@ import { LANE } from '../../shared/seraph/frame';
 import type { Piece } from '../../shared/seraph/constants';
 import { SPAWNS } from '../../shared/seraph/camp';
 import { BONE, PLUME, PLUME_EDGE, SHAFT } from './constants';
+import { across, cast, vaned } from './matter';
 import { ball, blend, grid, noise, rnd, sm, tone } from './mesh';
 import { bony } from './rib';
 
@@ -100,6 +101,7 @@ const ruffle = (
   red: boolean,
   id: number,
 ) => {
+  const from = o.length;
   const d = unit(dir);
   const x = unit([d[2], 0, -d[0]]);
   const up = unit([
@@ -131,6 +133,7 @@ const ruffle = (
     );
     return [at(t, c), m, tone(col, pale * (1 - 0.15 * Math.abs(c)))];
   });
+  cast(o, from, q => vaned(d, wide, across(root, q, x)));
   // The tip's edge, glowing faintly: an ember's rim or the frost's.
   grid(
     o,
@@ -153,7 +156,7 @@ const along3 = (a: Vec3, b: Vec3, k: number): Vec3 => [
 ];
 
 /** Round the perch, drawn only: the wrist's knuckles at its corners and the ruff behind the spawns. */
-export const wrist = (o: number[], p: Piece, red: boolean) => {
+export const wrist = (o: number[], p: Piece, red: boolean, veil = o) => {
   const { min: lo, max: hi } = p;
   // Outward, toward the map's edge: the far side from the lanes.
   const out = red ? 1 : -1;
@@ -195,6 +198,6 @@ export const wrist = (o: number[], p: Piece, red: boolean) => {
     const root: Vec3 = [x, hi[1] - 0.75 - 0.3 * rnd(i, 12), back + out * 0.75];
     const splay = (t - 0.5) * 1.1 + 0.3 * (rnd(i, 13) - 0.5);
     const dir: Vec3 = [Math.sin(splay), 0.2 + 0.25 * rnd(i, 14), out * Math.cos(splay)];
-    ruffle(o, root, dir, 2 + 1.4 * rnd(i, 15), 1 + 0.4 * rnd(i, 16), red, 300 + i);
+    ruffle(veil, root, dir, 2 + 1.4 * rnd(i, 15), 1 + 0.4 * rnd(i, 16), red, 300 + i);
   }
 };

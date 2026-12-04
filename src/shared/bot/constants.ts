@@ -89,6 +89,10 @@ export const BRAKE = 0.3;
 export const SAFE = 0.8;
 /** The turns off its way a walking bot tries round a wall or a drop, radians, nearest first: back a little, last. */
 export const DETOURS = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2];
+/** Metres before something low from which a bot ducks. */
+export const DUCK_FROM = 0.8;
+/** Metres between two looks at a stair's floor: less than its treads are deep. */
+export const TREAD = 0.25;
 /** The highest box a bot jumps onto on its way, metres (a standing jump lands on 1.7 m), and the floor it wants behind its edge. */
 export const HOP = 1.6;
 export const HOP_DEPTH = 2.5;

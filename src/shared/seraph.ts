@@ -12,5 +12,6 @@ export * from './seraph/torso';
 export * from './seraph/halo';
 export * from './seraph/sword';
 export * from './seraph/chains';
+export * from './seraph/limb';
 export * from './seraph/heart';
 export { LAYOUT, SERAPH } from './seraph/level';

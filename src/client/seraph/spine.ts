@@ -1,22 +1,9 @@
-// Seraphfall's spine and the far-off body (docs/SERAPH.md): the vertebrae a runner climbs from the
-// sword's guard, and what nobody touches: the spine under the back and on toward the tail, the
-// pelvis, the legs trailing behind, the arms hanging before the head.
+// Seraphfall's far-off body (docs/SERAPH.md), which nobody touches: the spine under the back and on
+// toward the tail, the pelvis, the legs trailing behind, the arms hanging before the head.
 import type { Vec3 } from '../mesh';
-import type { Piece } from '../../shared/seraph/constants';
-import { PLUME_EDGE } from './constants';
 import { plume } from './feather';
-import { ball, blend, rbox, rnd, tube } from './mesh';
+import { ball, rnd, tube } from './mesh';
 import { bony, old } from './rib';
-
-/** A vertebra a runner climbs: a block of bone, a wing of bone out of each side under its ledge. */
-export const vertebra = (o: number[], p: Piece) => {
-  const { min: lo, max: hi } = p;
-  rbox(o, lo, hi, { r: 0.25, paint: (q, edge) => blend(bony(q), PLUME_EDGE, edge * 0.7) });
-  const x = (lo[0] + hi[0]) / 2;
-  for (const z of [lo[2] - 0.5, hi[2] + 0.5]) {
-    ball(o, [x, hi[1] - 1.5, z], [0.55, 0.7, 1], 5, q => bony(q, 0.85));
-  }
-};
 
 /** A limb's bone from `a` to `b`: thick at both ends, a knuckle on each. */
 const limb = (o: number[], a: Vec3, b: Vec3, r: number, sag = 0, big = false) => {
@@ -83,7 +70,7 @@ export const shroud = (o: number[], mid: number, high: number) => {
     plume(
       o,
       [5, high - 4.6 - 0.25 * Math.abs(i), mid + i * 2.4],
-      [-1, -0.16, i * 0.085],
+      [-1, -0.34, i * 0.085],
       44 - 2.2 * Math.abs(i) + 3 * rnd(i, 9),
       4.2,
       i * 0.1,

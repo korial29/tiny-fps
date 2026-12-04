@@ -12,12 +12,13 @@ test('the sculpture holds its budget of vertices, every family counted', () => {
   while (!n.done) {
     n = g.next();
   }
-  const total = n.value.length / STRIDE;
+  const all = n.value.land.concat(n.value.veil);
+  const total = all.length / STRIDE;
   // SERAPH_COUNT=<file> writes the counts there: the test run is quiet.
   if (process.env.SERAPH_COUNT) {
     writeFileSync(process.env.SERAPH_COUNT, `${JSON.stringify(COUNT)} ${total}\n`);
   }
-  expect(n.value.every(Number.isFinite)).toBe(true);
+  expect(all.every(Number.isFinite)).toBe(true);
   expect(Object.values(COUNT).reduce((a, b) => a + b, 0)).toBe(total);
   expect(Object.values(COUNT).every(c => c > 0)).toBe(true);
   expect(total).toBeLessThan(BUDGET);

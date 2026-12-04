@@ -3,8 +3,10 @@
 // imports these meshes.
 import type { Decor } from './render';
 import { sculpture } from './seraph';
+import { MATTER } from './seraph/glsl';
+import { grain } from './seraph/grain';
 
 /** The sculpture, a family at a time, a yield between two (tasks.ts drive()). */
 export default function* (): Generator<undefined, Decor, undefined> {
-  return { land: yield* sculpture(), sky: [] };
+  return { ...(yield* sculpture()), sky: [], matter: MATTER, grain: grain() };
 }

@@ -5,6 +5,7 @@ import { cross } from '../brick';
 import { STRIDE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { ROUND } from './constants';
+import { unturned } from './matter';
 import type { Vert } from './types';
 
 export const TAU = Math.PI * 2;
@@ -323,6 +324,7 @@ export const mirrored = (v: number[], mid: number): number[] => {
   for (let i = 0; i < out.length; i += STRIDE) {
     out[i + 2] = 2 * mid - out[i + 2];
     out[i + 5] = -out[i + 5];
+    out[i + 8] = unturned(out[i + 8]);
   }
   return out;
 };

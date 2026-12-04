@@ -221,7 +221,7 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
         () => st.shaft!,
         [0, 1, 0],
         false,
-        st.layer,
+        st.horn ?? st.layer,
       );
     }
   }
@@ -239,7 +239,7 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
       () => st.shaft!,
       [0, 1, 0],
       false,
-      st.layer,
+      st.horn ?? st.layer,
     );
   }
   // The rim: a half round from one flank to the other all round the outline (foot, the far end,
@@ -297,7 +297,7 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
       m[t] = -Math.cos(a);
       return [q, unit(m), blend(shades[k], st.paint(0.5, 1.2, k), 0.35)];
     },
-    st.layer,
+    st.horn ?? st.layer,
   );
   soften(o, from, 0.2);
 };

@@ -1,7 +1,7 @@
 import type { World } from '../world';
 import { PASS } from './types';
 import type { Edge, Nav, Step, Vec3 } from './types';
-import { AREA, DOWN, EDGE, HOP_COST, OTHER, OVER, PACE, RUN_IN } from './constants';
+import { AREA, DOWN, DUCK_COST, EDGE, HOP_COST, OTHER, OVER, PACE, RUN_IN } from './constants';
 import { end } from './crossings';
 import { flat, heightAt } from './geometry';
 import { locate, onto, under } from './locate';
@@ -154,6 +154,7 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] 
         p = nearest(e.a!, e.b!, x, z);
         c = flat(x, z, p[0], p[1]) / PACE + (e.pass === PASS.HOP ? HOP_COST : e.pass ? DOWN : 0);
       }
+      c += nav.polys[e.to].low && !nav.polys[i].low ? DUCK_COST : 0;
       // Onto a crossing of another route than its own, by a portal or a link.
       const r = nav.route[e.to];
       c += r >= 0 && prefer >= 0 && r !== prefer && nav.route[i] !== r ? AREA : 0;

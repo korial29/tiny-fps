@@ -1,23 +1,41 @@
-// Seraphfall's chains, red's (docs/SERAPH.md, passages 6 and 9): the stair of links under the
+// Seraphfall's chains, red's (docs/SERAPH.md, passages 6 and 9): the stair under the
 // wing, the deck beside it, the anchor and its tongue toward the sword's guard, and the walk round.
-// Every box here touches the next: this is the route a body walks, drops and pulls itself up along.
+// Every box here touches the next: this is the route a body walks.
 import type { Brush } from '../world';
 import { mine, piece } from './boxes';
 import { MID } from './constants';
 import { LANE, LEVEL, PERCH } from './frame';
+import { flight } from './stairs';
 import { GUARD } from './sword';
 
 const [CX0, CX1] = LANE.chains;
 const EDGE = PERCH.z[0];
 
-/** The stair: `n` links of `long` metres, each `drop` under the one before, from the perch's edge. */
-export const STAIR = { n: 10, long: 3, drop: 2 };
-export const LINKS = Array.from({ length: STAIR.n }, (_, k): Brush => {
-  const top = LEVEL.perch - (k + 1) * STAIR.drop;
-  const z1 = EDGE - k * STAIR.long;
-  return piece(mine, 'link', CX0, top - 1, z1 - STAIR.long, CX1, top, z1, 'z');
-});
-const FOOT = EDGE - STAIR.n * STAIR.long;
+/**
+ * The stair: an upper flight from the perch's edge, a landing `land` metres long (the vault's,
+ * passage 6), a lower flight to the anchor. A sprint keeps its speed on it both ways; with steps
+ * of 0.4 by 0.5 m the camera rises as on a slope (client/effects.ts STEP_EASE).
+ */
+export const STAIR = { rise: 0.4, tread: 0.5, upper: 29, lower: 24, land: 3.5 };
+const STEP = [STAIR.rise, STAIR.tread];
+const LAND_TOP = 4;
+const LAND_Z = EDGE - STAIR.upper * STAIR.tread;
+export const LANDING = piece(
+  mine,
+  'link',
+  CX0,
+  LAND_TOP - 1,
+  LAND_Z - STAIR.land,
+  CX1,
+  LAND_TOP,
+  LAND_Z,
+  'z',
+);
+const flights = [
+  ...flight(mine, 'stair', 'z', -1, EDGE, LANE.chains, LEVEL.perch, [STAIR.upper, ...STEP]),
+  ...flight(mine, 'stair', 'z', -1, LANDING.min[2], LANE.chains, LAND_TOP, [STAIR.lower, ...STEP]),
+];
+const FOOT = LANDING.min[2] - STAIR.lower * STAIR.tread;
 /** The floor under the stair: 2 m under the guard, so that the guard's edge is caught from a jump. */
 export const DEEP = LEVEL.low - 2;
 
@@ -40,13 +58,13 @@ export const TONGUE = piece(
 );
 
 /**
- * The facing chain (passage 6): a deck `off` metres out from the stair's flank, a step under the
- * anchor and 10.25 m under the link `from` (the sixth, counted from the perch). Off that link a
- * walk or a jump lands on the deck too fast (fall damage past a 10 m drop); a hang from its edge
- * and a let-go falls short of the deck, to Hell; the hang, a turn and a vault land on it unhurt. A
- * second jump or a dash late in a fall breaks any fall: no box can take that away.
+ * The facing chain (passage 6): a deck `long` metres long, `off` metres out from the stair's flank,
+ * a step under the anchor and 10.25 m under the stair's landing. Off the landing a walk or a jump
+ * lands on the deck too fast (fall damage past a 10 m drop); a hang from its edge and a let-go falls
+ * short of the deck, to Hell; the hang, a turn and a vault land on it unhurt. A second jump or a
+ * dash late in a fall breaks any fall: no box can take that away.
  */
-export const DECK = { top: DEEP - 0.25, off: 6, wide: 8, links: 6, from: 6 };
+export const DECK = { top: DEEP - 0.25, off: 6, wide: 8, long: 18 };
 export const DECK_BOX = piece(
   mine,
   'link',
@@ -55,14 +73,14 @@ export const DECK_BOX = piece(
   FOOT,
   CX1 + DECK.off + DECK.wide,
   DECK.top,
-  FOOT + DECK.links * STAIR.long,
+  FOOT + DECK.long,
   'z',
 );
 
 /**
- * The curtain: the facing chain's hanging links, a wall along the flank of the stair's links under
- * `DECK.from`, 6 m over that link. From those links, low enough to step off unhurt, the deck is
- * out of reach: the way to it is the vault, or the anchor.
+ * The curtain: the facing chain's hanging links, a wall along the flank of the stair's lower flight,
+ * 6 m over the landing. From that flight, low enough to step off unhurt, the deck is out of reach:
+ * the way to it is the vault, or the anchor.
  */
 export const CURTAIN = piece(
   mine,
@@ -71,8 +89,8 @@ export const CURTAIN = piece(
   DEEP - 1,
   FOOT,
   CX1 + 1,
-  LINKS[DECK.from - 1].max[1] + 6,
-  LINKS[DECK.from].max[2],
+  LAND_TOP + 6,
+  LANDING.min[2],
   'z',
 );
 
@@ -93,4 +111,12 @@ export const EMBERS = [
   [CX1 - 0.5, FOOT - 24, 0.6],
 ];
 
-export const chains = (): Brush[] => [...LINKS, ANCHOR, TONGUE, DECK_BOX, CURTAIN, ...ROUND_BOXES];
+export const chains = (): Brush[] => [
+  LANDING,
+  ...flights,
+  ANCHOR,
+  TONGUE,
+  DECK_BOX,
+  CURTAIN,
+  ...ROUND_BOXES,
+];

@@ -61,7 +61,7 @@ export const createPrograms = (gl: WebGL2RenderingContext, world: World, d: Deco
           d
             .leaves!.replace('//FOREST', d.forest ?? '')
             .replace('\n', sight ? '\n#define VISION\n' : '\n')
-        : fragOf(world.def, kind, d.rock, sight, d.glaze, d.forest, d.fade);
+        : fragOf(world.def, kind, d.rock, sight, d.glaze, d.forest, d.fade, d.matter);
     const [p, l] = link(vert, has(frag), names);
     return { p, u: l, sent: new Map(), kind };
   };

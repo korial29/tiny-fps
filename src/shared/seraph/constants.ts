@@ -29,8 +29,11 @@ export type Kind =
   | 'feather' // a primary or covert of a wing: a long slab, walked on top, run along its flanks
   | 'bone' // the wing's arm, the collarbone and the shoulder
   | 'rib' // an arch of the chest: a wall across the spine, run along
-  | 'vertebra' // a block of the spine, grabbed and climbed
+  | 'limb' // a stretch of the arm or of the spar that hold the wing's feathers, walked along its top
+  | 'vertebra' // a step of the spine's stair, up to the heart
   | 'link' // a link of a chain, under the body
+  | 'stair' // a step of the chains' stair, under the wing
+  | 'sinew' // a step of the heart's stair, up to the sternum
   | 'halo' // an arc of the broken ring over the head
   | 'sword' // the blade through the chest and its guard, under the body
   | 'heart' // the basin of ichor and its rim
@@ -45,4 +48,6 @@ export interface Piece {
   max: Vec3;
   /** The axis the piece runs along, for the meshes that have a length (feathers, ribs, links). */
   along?: 'x' | 'z';
+  /** For a stair's step: the way down along that axis. */
+  down?: 1 | -1;
 }

@@ -16,13 +16,16 @@ import { BONE_BOX, HALO_STEPS, QUILL_TOP, RIBS_STEPS, SHOULDER, wing } from './w
 /** How high the walls at the map's edges stand: nobody is over them. */
 const SKY = 60;
 
+/** One of those walls: no chain holds on it. */
+const slick = (b: Brush): Brush => ({ ...ghost(b), slick: true });
+
 const half: Brush[] = [
   PERCH_BOX,
   ...wing(),
   ...RIB_BOXES,
   ...chains(),
   // The wall past the perch: nothing is seen of it, a body thrown that far stops there.
-  ghost(box(0, LEVEL.hell, WING.edge, FRAME.wide, SKY, ZED, STONE)),
+  slick(box(0, LEVEL.hell, WING.edge, FRAME.wide, SKY, ZED, STONE)),
 ];
 
 const centre: Brush[] = [
@@ -31,8 +34,8 @@ const centre: Brush[] = [
   ...sword(),
   ...heart(),
   // The walls along the body, past the tail and past the crown.
-  ghost(box(-2, LEVEL.hell, 0, 0, SKY, ZED, STONE)),
-  ghost(box(FRAME.wide, LEVEL.hell, 0, FRAME.wide + 2, SKY, ZED, STONE)),
+  slick(box(-2, LEVEL.hell, 0, 0, SKY, ZED, STONE)),
+  slick(box(FRAME.wide, LEVEL.hell, 0, FRAME.wide + 2, SKY, ZED, STONE)),
 ];
 
 /**

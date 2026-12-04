@@ -82,7 +82,7 @@ export const createBody = (world?: World): Body => {
       const [r, u, f] = basis(yaw, pitch);
       const [a, b, c] = st.hook.swing;
       const hand = eye.map((v, i) => v + r[i] * a + u[i] * b + f[i] * c) as Vec3;
-      whirling(out, st.me, st.reel, hand, eye, true);
+      whirling(out, st.me, st.reel, hand, eye, true, world);
     },
     palms: st.palms,
     get steps() {

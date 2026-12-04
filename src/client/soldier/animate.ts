@@ -35,6 +35,7 @@ import { POOL_GROW, SPLASH_AT, SPLASH_DROPS, SPLASH_SPEED } from '../survival/ac
 import { isSurvival } from '../survival/look';
 import { windOn } from '../ninja/wind';
 import { reelOn } from '../ninja/kusarigama/beat';
+import { CHAIN_CURL } from '../ninja/kusarigama/wrist';
 import type { Runner } from './types';
 
 /** A blow taken: seconds it lasts, and how far it throws the head and the chest back (radians). */
@@ -45,7 +46,7 @@ export const animate = (
   others: PlayerState[],
   dt: number,
   world?: World,
-  tracer?: Pick<Tracer, 'shock' | 'spit'> & Partial<Pick<Tracer, 'gore' | 'chain'>>,
+  tracer?: Pick<Tracer, 'shock' | 'spit'> & Partial<Pick<Tracer, 'gore' | 'chain' | 'pulled'>>,
   rovers?: Rover[],
   builds?: ReadonlyMap<number, number>,
   looks?: ReadonlyMap<number, Choice>,
@@ -92,6 +93,7 @@ export const animate = (
       r.focus = r.since < AIMING ? (world ? focus(p, world)[0] : far(p)) : r.focus;
       r.prog = progress(r.prog, p, dt);
       r.parry += dt;
+      r.pulled = tracer?.pulled?.(p.id) ? 0 : (r.pulled ?? Infinity) + dt;
       r.cannon = unfold(r.cannon, !!shown.railed && !p.down, dt);
       const taken = r.disc;
       r.disc = handOf(p) === 3 ? r.disc + dt : 0;
@@ -124,6 +126,10 @@ export const animate = (
       const xeno = r.look?.role === ROLE.XENO;
       r.jab += (thrown(p, xeno) - r.jab) * (1 - Math.exp(-dt * 45));
       const g = grasp(p, r.seat, r.look?.role === ROLE.HUNTER);
+      if (r.hook) {
+        g[0] = CHAIN_CURL;
+        g[1] += (CHAIN_CURL - g[1]) * r.reel.reap;
+      }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
       r.blow = thrown(p, xeno) > 0 ? blowOf(p, xeno) : r.blow;
       r.flinch = Math.max(r.flinch - dt / FLINCH[0], 0);

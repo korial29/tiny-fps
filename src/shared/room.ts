@@ -380,6 +380,8 @@ export class Room {
       this.load();
       this.restart(players);
     }
+    // For the steps of the ninja's grapple (ninja/grapple.ts).
+    players.forEach(p => (p.state.laden = this.ctf.carrying(p.info.id) >= 0));
     this.seats();
     this.rovers.forEach((r, k) => this.dock(r, k));
     this.recall(players);

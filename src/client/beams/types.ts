@@ -18,8 +18,11 @@ export interface Orb {
   smoke?: boolean;
   /** The kusarigama's chain: the ninja's hand, which it runs from to `p` (power HOOK, HOOKED, HOOK_BACK). */
   hand?: Vec3;
-  /** The chain's: the id of its ninja. */
+  /** The chain's: the ids of its ninja and of the foe it pulls. */
   by?: number;
+  on?: number;
+  /** The own chain's, back with its foe: he is drawn late, and still on it. */
+  late?: boolean;
 }
 
 export interface Spark {
@@ -122,6 +125,8 @@ export interface Tracer {
   orbs(list: Orb[]): void;
   /** The kusarigama's chain player `id` has out, if any. */
   chain(id: number): Orb | undefined;
+  /** Whether a kusarigama's chain pulls player `id`. */
+  pulled(id: number): boolean;
   /** The katana's shock at `at`: a burst of sparks and bolts. */
   shock(at: Vec3): void;
   /** One frame of the crackle around a shocked runner whose middle is `at`: a few bolts, flickering. */

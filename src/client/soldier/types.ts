@@ -135,6 +135,8 @@ export interface Runner {
   held?: Vec3[];
   /** Where that prey is, as its eyes follow him (feast/glare.ts). */
   eyed?: Vec3;
+  /** Seconds since a kusarigama's chain let go of him: its sickle's cut is steel's (limbs.ts). */
+  pulled?: number;
   /** The skeleton as last drawn: a limb cut off leaves from it (limbs.ts track()). */
   s?: ReturnType<typeof solve>;
   /** The skeleton drawn the frame before `s`: the speed a limp body starts with. */

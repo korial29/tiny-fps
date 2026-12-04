@@ -308,9 +308,10 @@ const centre: Brush[] = [
   box([56, 15, 114], [59, 16.5, 117], TEX.STEEL),
   box([56, 15, 123], [59, 16.5, 126], TEX.STEEL),
   box([15.35, 25.5, 106], [15.85, 26, 134], TEX.STEEL),
-  // Two masts on the east terrace, tall enough to find the middle from either base.
-  box([70, 14.5, 108], [70.8, 38, 108.8], TEX.STEEL),
-  box([70, 14.5, 131.2], [70.8, 38, 132], TEX.STEEL),
+  // Two masts on the east terrace, tall enough to find the middle from either base. Slick: their
+  // tops are no perch.
+  { ...box([70, 14.5, 108], [70.8, 38, 108.8], TEX.STEEL), slick: true },
+  { ...box([70, 14.5, 131.2], [70.8, 38, 132], TEX.STEEL), slick: true },
   box([66, 14.5, 110], [69, 15.9, 113], TEX.STEEL),
   box([66, 14.5, 127], [69, 15.9, 130], TEX.STEEL),
 ];

@@ -259,7 +259,8 @@ export const drawOf =
                   gunAxes(s.rot[J.HAND_R]) as [Vec3, Vec3, Vec3],
                 ];
           if (nk == 2) {
-            if (st.hook) {
+            // Less in hand it is under the view, on its way to the katana's grip or back.
+            if (st.hook && st.hold > 0.5) {
               drawHook(out, s, st.hook.beat, 2, st.hook.turn, st.hook.lean, hookIn(st.me!));
             }
           } else {

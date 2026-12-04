@@ -22,6 +22,7 @@ import type { Ctl } from './control';
 import { hang, climb } from './ledge';
 import { cling } from './wall';
 import { free, wade, swim } from './modes';
+import { tow } from './tow';
 
 /**
  * Applies one input for 1 / TICK_HZ s, in place: yaw and pitch from the input (pitch clamped to
@@ -97,7 +98,9 @@ export const move = (
   if (p.mode === MODE.CLING) {
     cling(p, w, c);
   }
-  if (p.mode === MODE.SWIM) {
+  if (p.mode === MODE.TOW || p.mode === MODE.DANGLE) {
+    tow(p, w, c);
+  } else if (p.mode === MODE.SWIM) {
     swim(p, w, c);
   } else if (p.mode === MODE.CLIMB) {
     climb(p, w);

@@ -65,6 +65,8 @@ export interface Flying extends Ball {
   bounces?: number;
   /** The kusarigama's: the id of the foe on its hook, and the ticks it may pull him yet (room/hook.ts). */
   hooked?: number;
+  /** The kusarigama's: it flies to the wall its ninja's throw catches, or is held there. */
+  tied?: boolean;
   hold?: number;
 }
 

@@ -16,6 +16,7 @@ import type { Strike } from '../gun/strike';
 import type { Kit } from '../kit';
 import { KEY } from '../types';
 import type { Input, PlayerState } from '../types';
+import type { World } from '../world';
 import {
   FAN_GAP,
   FAN_SPREAD,
@@ -125,9 +126,10 @@ export const throwing = (
   hand: number,
   kit: Kit,
   busy: boolean,
+  w: World,
 ): Strike => {
   if (hand == HAND.HOOK) {
-    return casting(p, i, busy);
+    return casting(p, i, busy, w);
   }
   const load = hand == HAND.SHURIKEN ? (p.mag ?? 0) : (p.clip ?? 0);
   const ready = !busy && !p.reload && load > 0;

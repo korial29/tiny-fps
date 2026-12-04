@@ -152,6 +152,9 @@ export const MODE = {
   CLING: 8,
   /** Swimming (WorldDef.water): afloat on the surface, slow, unarmed. */
   SWIM: 9,
+  /** The ninja pulled to the wall his kusarigama's chain caught (ninja/grapple.ts), and hanging there by it. */
+  TOW: 10,
+  DANGLE: 11,
 } as const;
 
 /**
@@ -351,6 +354,17 @@ export interface PlayerState {
   shred?: boolean;
   /** While down: bits 5-6 the FALL, bits 0-4 the way the hit went, a yaw in 32nds of a turn (felled() in gun.ts). Absent reads 0. */
   fell?: number;
+  /**
+   * The ninja's grapple (ninja/grapple.ts): the ticks before his chain can catch a wall again, or
+   * TOW_OUT while it flies to one. Absent reads 0.
+   */
+  tow?: number;
+  /** The point of the wall it caught, in 1/32 m. Absent reads 0. */
+  biteX?: number;
+  biteY?: number;
+  biteZ?: number;
+  /** Carries a flag, as of the host's last tick: no grapple. Absent reads false. */
+  laden?: boolean;
   /** For the animation, not sent: the EV bits of the last step, and the speed of a landing. */
   ev: number;
   fall: number;

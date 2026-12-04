@@ -338,6 +338,7 @@ describe('createRenderer', () => {
         smoke: vi.fn(),
         thick: () => [],
         chain: () => undefined,
+        pulled: () => false,
         flash: vi.fn(),
         laser: vi.fn(),
         landed: () => [],

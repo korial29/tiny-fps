@@ -76,6 +76,7 @@ export const STILL = {
   daze: 0,
   fried: false,
   heavy: false,
+  tow: 0,
   ev: 0,
   fall: 0,
 };
@@ -156,7 +157,7 @@ export const enter = (p: PlayerState, mode: number): void => {
 /**
  * A tackle lands on the player: he stumbles for `ticks` (STUMBLE_TICKS) and is thrown `knock`
  * (STUMBLE_KNOCK) m/s along (dx, dz), a unit vector (the tackler's way). It ends a dash, a wall-run,
- * a hang and a climb, and clears a jump press and the coyote window. For the host to call between
+ * a hang, a climb and the ninja's pull to a wall, and clears a jump press and the coyote window. For the host to call between
  * two steps. The katana's shock calls it with its own ticks and knock.
  */
 export const stumble = (
@@ -172,10 +173,12 @@ export const stumble = (
   p.dash = Math.min(p.dash, DASH_COOLDOWN - DASH_TICKS);
   p.coyote = 0;
   p.buffer = 0;
-  if (p.mode === MODE.HANG || p.mode === MODE.CLIMB) {
+  const towed = p.mode === MODE.TOW || p.mode === MODE.DANGLE;
+  if (p.mode === MODE.HANG || p.mode === MODE.CLIMB || towed) {
     p.vy = 0;
   }
   if (
+    towed ||
     p.mode === MODE.HANG ||
     p.mode === MODE.CLIMB ||
     p.mode === MODE.WALLRUN ||

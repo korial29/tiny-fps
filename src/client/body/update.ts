@@ -1,5 +1,6 @@
 import { DASH_COOLDOWN, DASH_TICKS } from '../../shared/constants/movement';
 import { sabering } from '../../shared/gun';
+import { onChain } from '../../shared/ninja/grapple';
 import { speedOf, sprinting } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import { strokeRate } from '../gait/moves';
@@ -78,7 +79,7 @@ export const updateOf =
     st.trail.update(dt);
     const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH || p.mode == MODE.WALLRUN;
     const dash = p.dash > DASH_COOLDOWN - DASH_TICKS;
-    const air = p.mode == MODE.AIR && !dash;
+    const air = (p.mode == MODE.AIR || onChain(p.mode)) && !dash;
     const to = {
       amp: walks ? clamp(speedOf(p) / 9) : 0,
       sprint: +sprinting(p),

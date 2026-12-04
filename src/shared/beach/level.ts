@@ -59,7 +59,10 @@ const half: Brush[] = [
   ...CRAGS.flatMap(c => c.parts).map(([x0, y0, z0, x1, y1, z1]) =>
     ghost(box(x0, y0, z0, x1, y1, z1, STONE)),
   ),
-  ghost(box(-60, -10, ZED - EDGE.cape, EDGE.east + 2, 40, ZED - EDGE.cape + 2, STONE)),
+  {
+    ...ghost(box(-60, -10, ZED - EDGE.cape, EDGE.east + 2, 40, ZED - EDGE.cape + 2, STONE)),
+    slick: true,
+  },
 ];
 
 /**

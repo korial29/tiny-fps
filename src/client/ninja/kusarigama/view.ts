@@ -1,6 +1,7 @@
 // The kusarigama in the ninja's own view, and on the others' runners: what poses the arms each frame
 // and what drawHook() needs to draw it (draw.ts).
 import type { PlayerState } from '../../../shared/types';
+import { onChain } from '../../../shared/ninja/grapple';
 import { TAU } from '../../../shared/physics';
 import { add, basis, dot, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
@@ -11,9 +12,10 @@ import { THROWN, throwHand } from '../wind';
 import type { Wind } from '../wind';
 import { swayOf } from '../view';
 import type { Stride } from '../view';
-import { OWN_HOLDS, SEEN_HOLDS, fistOf, hookArms } from './arms';
+import { OWN_HOLDS, SEEN_HOLDS, hookArms } from './arms';
 import { beatOf } from './beat';
 import type { Beat, Reel } from './beat';
+import { CHAIN_CURL, HOLD, outlet } from './wrist';
 
 /** The kusarigama in hand as last posed. */
 export interface Held {
@@ -27,6 +29,9 @@ export interface Held {
   /** The right one, which swings the sickle, as `tip`. */
   swing: Vec3;
 }
+
+/** How far under its hold it goes to be put away (m): tall, it stood in front of the katana drawn. */
+const LOW = 0.9;
 
 /** Whether `p` holds it. */
 export const hookIn = (p: PlayerState) => throwHand(p) == THROWN.HOOK;
@@ -54,22 +59,23 @@ export const hookView = (
   const beat = beatOf(w, reel);
   const still = 1 - Math.min(1, stride.amp * 4);
   // Off its hold it comes up from under the view.
-  const low: Vec3 = [0, -0.1 * Math.sin(Math.PI * take) * (1 - take), 0];
+  const low: Vec3 = [0, -LOW * (1 - take), 0];
   const float = (s: Stride): Vec3 =>
     add(add(swayOf(s, 0, 0.3).off, lifeOf(s.clock, still).off), low);
   hookArms(q, OWN_HOLDS, beat, eye, turn, take, stride.clock, [
     float(apart(stride)),
     float(stride),
   ]);
-  curls[0] += (0.85 - curls[0]) * take;
-  curls[1] += (0.95 - curls[1]) * take;
+  curls[0] += (CHAIN_CURL - curls[0]) * take;
+  // Its chain is thinner than the sickle's shaft.
+  curls[1] += (HOLD.curl + (CHAIN_CURL - HOLD.curl) * beat.reap - curls[1]) * take;
   const s = solve(q);
-  const fist = fistOf(s.pos[J.HAND_L], s.rot[J.HAND_L], true);
+  const fist = outlet(s.pos[J.HAND_L], s.rot[J.HAND_L], true);
   const seen = (p: Vec3): Vec3 => {
     const d = sub(p, eye);
     return [dot(d, turn([1, 0, 0])), dot(d, turn([0, 1, 0])), dot(d, turn([0, 0, 1]))];
   };
-  const swing = seen(fistOf(s.pos[J.HAND_R], s.rot[J.HAND_R], false));
+  const swing = seen(outlet(s.pos[J.HAND_R], s.rot[J.HAND_R], false));
   return { beat, lean: leanOf(stride), turn, tip: seen(fist), fist, swing };
 };
 
@@ -85,19 +91,23 @@ export const hookRunner = (
 ): Held => {
   const beat = beatOf(w, reel);
   const aim = Math.max(beat.cast, beat.haul, beat.cut);
-  const [r, u, f] = basis(p.yaw, p.pitch * aim);
+  // Pulled to a wall, along the chain.
+  const on = onChain(p.mode) ? sub([p.biteX!, p.biteY!, p.biteZ!], head) : undefined;
+  const [r, u, f] = on
+    ? basis(Math.atan2(-on[0], -on[2]), Math.atan2(on[1], Math.hypot(on[0], on[2])))
+    : basis(p.yaw, p.pitch * aim);
   const turn = (v: Vec3): Vec3 =>
     [0, 1, 2].map(i => r[i] * v[0] + u[i] * v[1] + f[i] * v[2]) as Vec3;
   const eye = add(head, turn([0, 0, 0.08]));
   const stride = { clock, phase, amp: Math.min(1, Math.hypot(p.vx, p.vz) / 9) };
   const step = 0.05 * stride.amp * Math.sin(TAU * phase);
   const breath = 0.006 * Math.sin(clock * 1.6);
-  hookArms(pose, SEEN_HOLDS, beat, eye, turn, 1, clock, [
+  hookArms(pose, SEEN_HOLDS, beat, eye, turn, reel.take, clock, [
     [0, breath, step],
     [0, breath, -step],
   ]);
   const s = solve(pose);
-  const fist = fistOf(s.pos[J.HAND_L], s.rot[J.HAND_L], true);
-  const swing = fistOf(s.pos[J.HAND_R], s.rot[J.HAND_R], false);
+  const fist = outlet(s.pos[J.HAND_L], s.rot[J.HAND_L], true);
+  const swing = outlet(s.pos[J.HAND_R], s.rot[J.HAND_R], false);
   return { beat, lean: leanOf(stride), turn, tip: fist, fist, swing };
 };

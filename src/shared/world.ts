@@ -20,6 +20,11 @@ export interface Brush {
   tint?: Vec3;
   /** Collided with but not drawn: the shape under a drawn-only mesh (the moon's domes). */
   ghost?: boolean;
+  /**
+   * The ninja's chain does not hold on it (ninja/grapple.ts): a wall that closes the play area, or
+   * a piece whose top is over the play space.
+   */
+  slick?: boolean;
   /** A vehicles' way (Landfall's ramps): the bots on foot plan no way over its top (nav.ts), only round it. */
   road?: boolean;
 }

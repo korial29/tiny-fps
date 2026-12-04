@@ -1,5 +1,6 @@
 // What the frame draws of everyone at once: the saber locks, the balls in flight and where they burst.
 import { sabering } from '../../../shared/gun';
+import { grappling } from '../../../shared/ninja/grapple';
 import { MODE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
@@ -65,6 +66,9 @@ export const flight = (
 ) => {
   const { world, audio, tracer, fx, balls, hunter, ninja, gun } = s;
   const { rate } = s.cues;
+  if (me && !grappling(me)) {
+    balls.free?.(me.id, now);
+  }
   const { orbs, bursts: flown } = balls.frame(
     now,
     id => {

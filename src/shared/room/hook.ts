@@ -2,11 +2,13 @@
 // it turns back to the ninja, a hooked foe with it. The foe is moved by his own steps, through the
 // map's walls and floors like any other: the host only gives him his speed, between two of them. As he
 // arrives the sickle strikes him on its own (room/sickle.ts), and he is free.
-import { STEP_H } from '../constants/core';
+import { STEP_H, TICK_HZ } from '../constants/core';
 import { CHEST } from '../blade';
 import {
   HOOKED,
   HOOK_BACK,
+  HOOK_FAST,
+  HOOK_OUT,
   HOOK_GRIP,
   HOOK_HOLD,
   HOOK_HP,
@@ -15,6 +17,7 @@ import {
   HOOK_STUN,
   HOOK_TOUCH,
 } from '../ninja/constants';
+import { grappling, unhook } from '../ninja/grapple';
 import { reaping } from '../ninja/hook';
 import { eyeHeight, heightOf, stumble } from '../physics';
 import { stepOf } from '../plasma';
@@ -28,8 +31,35 @@ import type { Room } from '../room';
 export const gripHp = (q: PlayerState, p?: PlayerState): number =>
   Math.min(HOOK_HP, Math.floor((q.hp + (q.armor ?? 0) - 1) / (p?.fury ? 2 : 1)));
 
+/** The chain `b` has reached no one in its range: it flies on to the point its ninja's throw catches, if any (ninja/grapple.ts), else turns back. */
+export const flyOn = (room: Room, b: Flying, by?: Player) => {
+  if (by && grappling(by.state)) {
+    [b.tied, b.burst, b.left] = [true, false, 1];
+  } else {
+    turnBack(room, b);
+  }
+};
+
+/** A tick of a chain that flies on to the wall, or is held there while its ninja is on it. */
+const bite = (b: Flying, p: PlayerState) => {
+  const way = [p.biteX! - b.x, p.biteY! - b.y, p.biteZ! - b.z];
+  const d = Math.hypot(...way);
+  const go = Math.min(HOOK_OUT / TICK_HZ, d);
+  if (go < d) {
+    [b.dx, b.dy, b.dz] = way.map(v => v / d);
+    [b.x, b.y, b.z] = [b.x + b.dx * go, b.y + b.dy * go, b.z + b.dz * go];
+  } else {
+    [b.x, b.y, b.z, b.power] = [p.biteX!, p.biteY!, p.biteZ!, HOOK_FAST];
+  }
+};
+
 /** The chain `b` turns back, with `foe` on its hook when he can be pulled: he stumbles and drops the flag. */
 export const turnBack = (room: Room, b: Flying, foe?: Player) => {
+  const by = room.players().find(q => q.info.id === b.by);
+  if (by) {
+    // Whatever stopped it, it catches no wall.
+    unhook(by.state);
+  }
   // `left` only keeps it in flight: it ends in the hand.
   [b.power, b.burst, b.left] = [HOOK_BACK, false, 1];
   if (!foe || foe.state.down || foe.state.lock) {
@@ -68,6 +98,11 @@ const pull = (q: PlayerState, p: PlayerState): boolean => {
 /** A tick of the chain `b` on its way back to `by`: pulling its foe, or reeled in empty. It bursts in the hand, or when he is down, gone or reaps again. */
 export const reel = (room: Room, b: Flying, by?: Player) => {
   const p = by?.state;
+  if (b.tied && p && grappling(p)) {
+    bite(b, p);
+    return;
+  }
+  b.tied = false;
   if (!p || p.down || reaping(p)) {
     b.burst = true;
   }

@@ -23,10 +23,12 @@ export const KUNAI = 16;
 /** Ball.power of the chain coming back with a foe on its hook, and empty (past the flak's). */
 export const HOOKED = 19;
 export const HOOK_BACK = 20;
+/** Ball.power of the chain held by the wall it caught, its ninja on it (grapple.ts). */
+export const HOOK_FAST = 21;
 
 /** Whether the flight's power names the kusarigama's chain, going or coming back. */
 export const chainKind = (power: number | undefined): boolean =>
-  power === HOOK || power === HOOKED || power === HOOK_BACK;
+  power === HOOK || power === HOOKED || power === HOOK_BACK || power === HOOK_FAST;
 
 /** Whether the flight's power names one of the ninja's projectiles. */
 export const ninjaKind = (power: number | undefined): boolean =>
@@ -75,6 +77,31 @@ export const HOOK_GRIP = 63;
 export const HOOK_STUN = 6;
 export const HOOK_COOL = 105;
 export const HOOK_AWAY = 62;
+
+/**
+ * The grapple (the user, 2026-12-04; grapple.ts, physics/tow.ts): the same throw at a wall or a roof
+ * of the map pulls the ninja to the point it caught. GRAPPLE.range: how far from his eye, m; under 20
+ * so that a tower of 26 m takes two throws, a double jump before the first included. `cool`: the ticks from
+ * the start of a pull before a throw can catch a wall again. He flies at `speed` m/s, for `most` ticks
+ * at most, then hangs there `hang` ticks by the chain, his feet `arms` m under it, or takes hold of a
+ * ledge up to `lip` m higher than his hands reach on their own. Let go, he keeps `keep` of his speed, and
+ * rises at `up` m/s at most: a jump gives him `hop` at least. That jump is his air jump: the pull takes
+ * it, or a throw at the top of a double jump, then both again off the wall, would clear the tower.
+ */
+export const GRAPPLE = {
+  range: 18,
+  cool: 210,
+  speed: 20,
+  most: 90,
+  hang: 30,
+  arms: 2.6,
+  lip: 1.2,
+  keep: 0.5,
+  up: 8,
+  hop: 6,
+} as const;
+/** `tow` while the chain flies to the point it will catch: more than GRAPPLE.cool. */
+export const TOW_OUT = 255;
 
 /** The sickle's own strike on the foe the chain has pulled in, as he is let go: its reach (as a cut's) and its hp. */
 export const HOOK_CUT = { reach: 2, arc: Math.PI, hp: 4 } as const;
@@ -139,6 +166,7 @@ export const FLIGHT: Readonly<Record<number, readonly [number, number, number]>>
   [HOOK]: [HOOK_OUT, 0.15, HOOK_RANGE],
   [HOOKED]: [HOOK_SPEED, 0.15, HOOK_RANGE],
   [HOOK_BACK]: [HOOK_SPEED, 0.15, HOOK_RANGE],
+  [HOOK_FAST]: [HOOK_OUT, 0.15, HOOK_RANGE],
   [KUNAI]: [55, 0.1, 40],
 };
 

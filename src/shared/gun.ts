@@ -40,6 +40,7 @@ import {
 import { KITS } from './kit';
 import type { Kit } from './kit';
 import { ARROW, KUNAI_RELOAD, NOCK_TICKS, SHURIKEN_HAND, SHURIKEN_RELOAD } from './ninja/constants';
+import { onChain, unhook } from './ninja/grapple';
 import { HAND, dropThrow, throwing } from './ninja/throw';
 import { coast, move, respawn } from './physics';
 import { tackling } from './tackle';
@@ -137,6 +138,9 @@ const act = (
 ): Strike => {
   const down = p.down > 0;
   const locked = !down && (p.lock ?? 0) > 0;
+  if (down || locked) {
+    unhook(p);
+  }
   // A glory kill, the xenomorph's or an execution: it dashes to its prey over the lock's
   // first GLORY_DASH ticks (feast() in room.ts gives it the speed), then stays.
   const all = p.exec ? EXEC.TICKS : GLORY_TICKS;
@@ -185,7 +189,8 @@ const act = (
   const sideMag = ninja ? SHURIKEN_HAND : GUN_MAG;
   p.cool = Math.max(0, p.cool - 1);
   p.lob = Math.max(0, (p.lob ?? 0) - 1);
-  const busy = p.mode === MODE.HANG || p.mode === MODE.CLIMB || p.mode === MODE.SWIM;
+  const busy =
+    p.mode === MODE.HANG || p.mode === MODE.CLIMB || p.mode === MODE.SWIM || onChain(p.mode);
   // The katana's swing runs down, but stays at the top of a cut's wind-up while FIRE is held there:
   // a charge. Let go after HEAVY_TAP, the rest of the cut is the heavy release, its own timer; busy
   // hands or the end of the match drop the charge and the cut goes on.
@@ -275,6 +280,7 @@ const act = (
     // And the ninja's wind-up, or his bow's draw (ninja/throw.ts).
     if (ninja) {
       dropThrow(p);
+      unhook(p);
     }
   }
   // A punch under way ends when a weapon comes to hand.
@@ -346,7 +352,7 @@ const act = (
   }
   // The ninja's shuriken, kusarigama, kunai and smoke bombs are wound up, then thrown.
   if (ninja && hand >= HAND.HOOK && hand <= HAND.SHURIKEN) {
-    return throwing(p, i, hand, kit, busy);
+    return throwing(p, i, hand, kit, busy, w);
   }
   // The gun's charge goes with the katana in hand and not charging, the rail gun, the hands busy,
   // or no shot left.

@@ -4,6 +4,7 @@ import { DEATHMATCH_TIME, FRAG_LIMIT } from '../../shared/deathmatch';
 import { XENO_HP } from '../../shared/constants/health';
 import {
   ARROW_HP,
+  GRAPPLE,
   HOOK_CUT,
   HOOK_HP,
   HOOK_RANGE,
@@ -51,7 +52,7 @@ export const ROLES: [name: string, pros: string, cons: string, where: string][] 
   ],
   [
     'Ninja',
-    `20 % faster, higher jumps, 2× wall-run time, 3 dashes. Slot 1 is his katana, which cuts twice as fast; between swings it parries ${Math.round(PARRY * 100)} % of frontal shots even on the run, deflecting ${Math.round(PARRY_WIDE * 100)} % of parries sideways and the rest toward the aim. He finds his own weapons on the racks: slot 2 shuriken (${SHURIKEN_HP} HP each, hold to throw a stream, G throws ${SHURIKEN_FAN} in a line), slot 3 a yumi bow (hold to draw: ${ARROW_HP.join(', ')} HP as it is drawn; hold G or right click to zoom), slot 4 a kusarigama (a chain sickle: hold to whirl it round him, ${REAP.hp} HP at once, then each ${REAP.ticks / TICK_HZ} s, to every enemy within ${REAP.reach} m; G or right click hooks the first enemy within ${HOOK_RANGE} m, ${HOOK_HP} HP, makes him drop the flag and pulls him onto the sickle, ${HOOK_CUT.hp} HP), slot 5 kunai (${KUNAI_HP} HP each, G throws a smoke bomb that hides everyone inside).`,
+    `20 % faster, higher jumps, 2× wall-run time, 3 dashes. Slot 1 is his katana, which cuts twice as fast; between swings it parries ${Math.round(PARRY * 100)} % of frontal shots even on the run, deflecting ${Math.round(PARRY_WIDE * 100)} % of parries sideways and the rest toward the aim. He finds his own weapons on the racks: slot 2 shuriken (${SHURIKEN_HP} HP each, hold to throw a stream, G throws ${SHURIKEN_FAN} in a line), slot 3 a yumi bow (hold to draw: ${ARROW_HP.join(', ')} HP as it is drawn; hold G or right click to zoom), slot 4 a kusarigama (a chain sickle: hold to whirl it round him, ${REAP.hp} HP at once, then each ${REAP.ticks / TICK_HZ} s, to every enemy within ${REAP.reach} m; G or right click hooks the first enemy within ${HOOK_RANGE} m, ${HOOK_HP} HP, makes him drop the flag and pulls him onto the sickle, ${HOOK_CUT.hp} HP; a wall or a roof within ${GRAPPLE.range} m pulls him there instead, each ${GRAPPLE.cool / TICK_HZ} s, not with the flag: jump to let go), slot 5 kunai (${KUNAI_HP} HP each, G throws a smoke bomb that hides everyone inside).`,
     'Takes none of the marine’s guns. No fists. Drawing the bow slows him down.',
     'City maps',
   ],
@@ -157,7 +158,7 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
       ['3', 'yumi: hold to draw, let go to loose the arrow; hold G or right click to zoom'],
       [
         '4',
-        'kusarigama: hold to whirl the sickle round you; G or right click hooks an enemy onto it',
+        'kusarigama: hold to whirl the sickle round you; G or right click hooks an enemy onto it, or a wall to fly to',
       ],
       ['5', 'kunai; G throws a smoke bomb'],
     ],

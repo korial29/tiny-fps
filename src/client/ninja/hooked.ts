@@ -12,13 +12,13 @@ const APART = 5;
 /** `orbs` with the hook of each chain that pulls someone on the chest of the nearest who stumbles of `players`. */
 export const onHook = (orbs: Orb[], players: PlayerState[]): Orb[] => {
   for (const o of orbs) {
-    let near = o.power === HOOKED ? APART : 0;
+    let near = o.power === HOOKED || o.late ? APART : 0;
     const { p } = o;
     for (const q of near ? players : []) {
       const at: Vec3 = [q.x, q.y + CHEST * heightOf(q), q.z];
       const d = Math.hypot(at[0] - p[0], at[1] - p[1], at[2] - p[2]);
       if (q.stun > 0 && !q.down && d < near) {
-        [near, o.p] = [d, at];
+        [near, o.p, o.on] = [d, at, q.id];
       }
     }
   }

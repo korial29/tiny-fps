@@ -24,6 +24,7 @@ import { REGION, palette } from './skin/head';
 import { SHRED, capOf, cut, skin } from './skin/pose';
 import { gash } from './skin/gash';
 import type { Skin } from './skin/lofts';
+import { cutAt, hunterOf, limbPoints } from './soldier/maimed';
 import { Verts, room } from './verts';
 import type { Out } from './verts';
 
@@ -110,6 +111,33 @@ export const sever = (
   for (let i = 0; i < length; i += STRIDE * 3) {
     pts.push([v[i] - c[0], v[i + 1] - c[1], v[i + 2] - c[2]]);
   }
+  return thrown(limb, s, p, at, c, pts, build);
+};
+
+/** The Hunter's limb `limb`, as sever()'s: `h` his own joints (hunterOf()), which its pieces are on. */
+const severHunter = (limb: number, h: ReturnType<typeof solve>, p: PlayerState): Piece => {
+  const all = limbPoints(limb, h);
+  const c = [0, 1, 2].map(k => all.reduce((n, x) => n + x[k], 0) / all.length) as Vec3;
+  return thrown(
+    limb,
+    h,
+    p,
+    cutAt(limb, h),
+    c,
+    all.map(x => sub(x, c)),
+  );
+};
+
+/** The piece whose cut is at `at`, its middle `c` and its points round it `pts`, leaving the body. */
+const thrown = (
+  limb: number,
+  s: ReturnType<typeof solve>,
+  p: PlayerState,
+  at: Vec3,
+  c: Vec3,
+  pts: Vec3[],
+  build = 0,
+): Piece => {
   const hip = s.pos[J.PELVIS];
   const out = unit([
     at[0] - hip[0] + 0.3 * Math.sin(p.yaw),
@@ -138,8 +166,11 @@ export const sever = (
  * which soldier() moves with the body each frame. Skinning and dropping a limb that never shows cost
  * 20 to 40 ms a kill.
  */
-export const stump = (limb: number, s: ReturnType<typeof solve>, part: Skin): Piece => {
-  const at = capOf(part, s);
+export const stump = (limb: number, s: ReturnType<typeof solve>, part: Skin): Piece =>
+  burst(limb, s, capOf(part, s));
+
+/** stump(), its cut at `at`. */
+const burst = (limb: number, s: ReturnType<typeof solve>, at: Vec3): Piece => {
   return {
     limb,
     eaten: true,
@@ -217,12 +248,17 @@ export const track = (
   const shred = !!r.p.shred;
   if (!r.cut) {
     const s = r.s ?? solve(r.gait.pose());
+    const h = r.look?.role === ROLE.HUNTER && hunterOf(s, r.p);
     const all = (shred ? SHRED : [eaten ? LIMB.HEAD : k]).map(limb => {
-      const c = xeno
-        ? stump(limb, s, gash(1, limb)[+shred])
-        : eaten
-          ? stump(limb, s, cut(1, limb, r.build)[+shred])
-          : sever(limb, s, r.p, r.build);
+      const c = h
+        ? eaten
+          ? burst(limb, h, cutAt(limb, h))
+          : severHunter(limb, h, r.p)
+        : xeno
+          ? stump(limb, s, gash(1, limb)[+shred])
+          : eaten
+            ? stump(limb, s, cut(1, limb, r.build)[+shred])
+            : sever(limb, s, r.p, r.build);
       c.raw = !xeno && k === LIMB.HEAD && (r.pulled ?? Infinity) < STRUCK;
       if (shred && !c.eaten) {
         c.v = c.v.map((x, i) => x + (x - [r.p.vx, r.p.vy, r.p.vz][i]) * (FLING - 1)) as Vec3;

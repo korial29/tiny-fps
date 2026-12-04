@@ -198,6 +198,7 @@
   "src/client/soldier/flak.reload.test.ts": 0,
   "src/client/soldier/fry.test.ts": 4.1,
   "src/client/soldier/hands.test.ts": 2.3,
+  "src/client/soldier/maimed.test.ts": 1,
   "src/client/spring.test.ts": 0,
   "src/client/station/button.test.ts": 0,
   "src/client/station/command.test.ts": 0,

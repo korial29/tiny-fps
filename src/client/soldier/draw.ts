@@ -17,7 +17,7 @@ import { blendHunter, hunterPose, stripSwing } from '../hunter/animation';
 import { repaint } from '../hunter/paint';
 import { PARRY_IN } from '../katana/poses';
 import { cutting } from '../katana/progress';
-import { piece } from '../limbs';
+import { piece, placed } from '../limbs';
 import { CLOTH, dress } from '../ninja/mask';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -56,6 +56,7 @@ import { pool } from '../survival/acid';
 import type { Dress, Runner } from './types';
 import { armed } from './arms';
 import { gear } from './gear';
+import { face, ofLimb } from './maimed';
 import { gloves, ninjaHands, xenoHands } from './hands';
 import { chitin, lostOf } from './xeno';
 
@@ -272,7 +273,7 @@ export const soldier = (
   };
   // A shred (limbs.ts): the trunk alone, every piece's stump where it is on it. Torn, not cauterized.
   const cuts = r.cut && (r.rest ? [r.cut, ...r.rest] : [r.cut]);
-  if (r.cut && cuts && !xeno) {
+  if (r.cut && cuts && !xeno && !isHunter) {
     const cs = r.rest ? trunk(lod, build) : cut(lod, r.cut.limb, build)[0];
     if (r.cut.eaten || r.cut.raw || r.rest) {
       colors[REGION.CAP] = RAW;
@@ -315,61 +316,80 @@ export const soldier = (
       const detail = Math.min(lod, 1) as HunterLod;
       const joints = hunterPose(s.pos, s.rot, [p.x, p.y, p.z], yaw, hunterAt);
       const rig = hunterPieces(detail);
-      for (const band of rig.bands) {
-        const start = out.length;
-        blendHunter(out, band, joints, s.rot);
-        if (livery.hunter && band.painted) {
-          repaint(out, start, band.painted, livery.hunter);
+      /** His pieces and bands on the joints that `has` takes, in the pose `at`. */
+      const put = (at: Pick<typeof s, 'pos' | 'rot'>, has: (joint: number) => boolean) => {
+        for (const band of rig.bands) {
+          if (!has(band.a)) {
+            continue;
+          }
+          const start = out.length;
+          blendHunter(out, band, at.pos, at.rot);
+          if (livery.hunter && band.painted) {
+            repaint(out, start, band.painted, livery.hunter);
+          }
         }
-      }
-      for (const piece of rig.pieces) {
-        // A weapon in hand is drawn there, not where it is carried; one he has not found on a rack
-        // is not on him at all (the user, 2026-11-26): the harpoon, the disc, the shoulder cannon.
-        if (
-          (piece.harpoon && (p.ammo < 0 || (handOf(p) === 0 && !p.sided))) ||
-          (piece.disc &&
-            ((p.rifle ?? -1) < 0 || (p.rifled && r.disc >= DISC_DRAW.grab) || !!p.clip)) ||
-          (piece.cannon && (p.rail ?? -1) < 0)
-        ) {
-          continue;
-        }
-        if (piece.cannon) {
-          const [hinge, q] = cannonOf(joints[J.CHEST], s.rot[J.CHEST], p, r.cannon);
+        for (const piece of rig.pieces) {
+          // A weapon in hand is drawn there, not where it is carried; one he has not found on a rack
+          // is not on him at all (the user, 2026-11-26): the harpoon, the disc, the shoulder cannon.
+          if (
+            !has(piece.joint) ||
+            (piece.harpoon && (p.ammo < 0 || (handOf(p) === 0 && !p.sided))) ||
+            (piece.disc &&
+              ((p.rifle ?? -1) < 0 || (p.rifled && r.disc >= DISC_DRAW.grab) || !!p.clip)) ||
+            (piece.cannon && (p.rail ?? -1) < 0)
+          ) {
+            continue;
+          }
+          if (piece.cannon) {
+            const [hinge, q] = cannonOf(at.pos[J.CHEST], at.rot[J.CHEST], p, r.cannon);
+            rigid(
+              hunterKey(detail, piece),
+              hinge,
+              q,
+              (o, position, rotation) => placeHunterPart(o, piece.vertices, position, rotation),
+              1,
+              true,
+            );
+            // Its shots are seen to leave from its muzzle (combat.ts gun()).
+            if (r.cannon > 0) {
+              const m = add(hinge, turn(q, CANNON_MUZZLE));
+              r.tip = [m[0] - p.x, m[1] - p.y, m[2] - p.z];
+            }
+            continue;
+          }
+          // A strip under the belt hangs on its hinge, swung out of a thigh's way (stripSwing()).
+          const [on, q] = piece.strip
+            ? stripSwing(piece.strip, at.pos[J.PELVIS], at.rot[J.PELVIS], at.pos)
+            : [at.pos[piece.joint], at.rot[piece.joint]];
+          const start = out.length;
           rigid(
             hunterKey(detail, piece),
-            hinge,
+            on,
             q,
             (o, position, rotation) => placeHunterPart(o, piece.vertices, position, rotation),
             1,
             true,
+            piece.thin,
           );
-          // Its shots are seen to leave from its muzzle (combat.ts gun()).
-          if (r.cannon > 0) {
-            const m = add(hinge, turn(q, CANNON_MUZZLE));
-            r.tip = [m[0] - p.x, m[1] - p.y, m[2] - p.z];
+          if (livery.hunter && piece.painted) {
+            if (gpu) {
+              gpu[gpu.length - 1].c = { rgb: livery.hunter, run: piece.painted };
+            } else {
+              repaint(out, start, piece.painted, livery.hunter);
+            }
           }
-          continue;
         }
-        // A strip under the belt hangs on its hinge, swung out of a thigh's way (stripSwing()).
-        const [at, q] = piece.strip
-          ? stripSwing(piece.strip, joints[J.PELVIS], s.rot[J.PELVIS], joints)
-          : [joints[piece.joint], s.rot[piece.joint]];
-        const start = out.length;
-        rigid(
-          hunterKey(detail, piece),
-          at,
-          q,
-          (o, position, rotation) => placeHunterPart(o, piece.vertices, position, rotation),
-          1,
-          true,
-          piece.thin,
-        );
-        if (livery.hunter && piece.painted) {
-          if (gpu) {
-            gpu[gpu.length - 1].c = { rgb: livery.hunter, run: piece.painted };
-          } else {
-            repaint(out, start, piece.painted, livery.hunter);
-          }
+      };
+      // Less the limbs cut off (limbs.ts), each cut closed by a face; the limbs lie where they fell.
+      const own = { ...s, pos: joints };
+      put(own, j => !cuts?.some(c => ofLimb(j, c.limb)));
+      for (const c of cuts ?? []) {
+        const color = c.eaten || c.raw || r.rest ? RAW : colors[REGION.CAP];
+        c.at = face(out, c.limb, own, color);
+        if (!c.eaten) {
+          const lying = placed(c, sink);
+          put(lying, j => ofLimb(j, c.limb));
+          face(out, c.limb, lying, color, true);
         }
       }
       if (blade) {

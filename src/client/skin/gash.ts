@@ -7,7 +7,7 @@ import { SHRED, beast, parts, sever } from './pose';
 
 const { NONE, HEAD, ARM_L, ARM_R, LEG_L, LEG_R } = LIMB;
 /** Per joint (JOINT in rig.ts) the LIMB it belongs to: the pelvis, spine, chest, neck and collarbones none. */
-const OWNER = [
+export const OWNER = [
   ...[NONE, NONE, NONE, NONE, HEAD],
   ...[NONE, ARM_L, ARM_L, ARM_L, NONE, ARM_R, ARM_R, ARM_R],
   ...[LEG_L, LEG_L, LEG_L, LEG_L, LEG_R, LEG_R, LEG_R, LEG_R],

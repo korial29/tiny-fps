@@ -65,6 +65,8 @@ export const ZAP: [number, number[]][] = [
 ];
 /** How much thicker it is at the full strength of its hold on a target. */
 export const ZAP_GRIP = 2;
+/** The metres from the muzzle at which the own bolt is half as thick, as seen by its shooter. */
+export const ZAP_FAR = 3;
 export const KINK = 0.6;
 /** Balls that light what they pass, the nearest first. */
 export const LIT = 4;

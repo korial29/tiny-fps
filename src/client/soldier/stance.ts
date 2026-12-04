@@ -45,6 +45,7 @@ import { JOINT as J, REST, RESTS, axis, mul, rest, slerp, solve, turn } from '..
 import type { Pose, Quat } from '../rig';
 import { FOOT_TIP } from '../xeno/limbs';
 import { FLINCH, lifted } from './animate';
+import { convulse } from '../tesla/convulse';
 import { brandish, carried, ease } from './carry';
 import { checking, inspected } from './check';
 import { driving } from './grasp';
@@ -212,6 +213,9 @@ export const stance = (r: Runner) => {
     rot[J.HEAD] = mul(rot[J.HEAD], axis([1, 0, 0], FLINCH[1] * k));
     rot[J.CHEST] = mul(rot[J.CHEST], axis([1, 0, 0], FLINCH[2] * k));
     pose = { ...pose, rot };
+  }
+  if (r.shock && !busy) {
+    pose = convulse(pose, r.t, r.shock);
   }
   if (r.look?.role === ROLE.XENO && !lying) {
     // On all fours in a sprint and on a wall, which leaves nothing of the prowl once it is all in.

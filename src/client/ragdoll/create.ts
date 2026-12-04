@@ -307,6 +307,8 @@ const tip = (r: Rag, lying: boolean[], radii: number[], h: number): boolean => {
 const SOLES: number[] = [J.TOE_L, J.TOE_R];
 /** How far the heel reaches from the ankle, metres. */
 const HEEL = 0.1;
+/** How far the seat reaches from a hip: a body sat on the floor went 4 cm under on the hips' own balls. */
+const SEAT = 0.18;
 
 /** Moves the body `dt` seconds on: `floor`, the height under it when there is no world. */
 export const step = (r: Rag, dt: number, w: World | undefined, floor: number) => {
@@ -322,7 +324,11 @@ export const step = (r: Rag, dt: number, w: World | undefined, floor: number) =>
   // As footing() keeps a body out of the floor: the armour stands MARGIN off the skin, but at the
   // soles' points. The ankle's ball takes in the heel: a foot tipped up on it went 10 cm under.
   const radii = RADII.map((t, j) =>
-    j == J.FOOT_L || j == J.FOOT_R ? HEEL : Math.max(t, 0.04) + (SOLES.includes(j) ? 0 : MARGIN),
+    j == J.FOOT_L || j == J.FOOT_R
+      ? HEEL
+      : j == J.THIGH_L || j == J.THIGH_R
+        ? SEAT
+        : Math.max(t, 0.04) + (SOLES.includes(j) ? 0 : MARGIN),
   );
   for (let k = 0; k < n; k++) {
     const stiff = r.laid ? Math.min(Math.max((r.down - SETTLE) / STIFF, 0), 1) : 0;

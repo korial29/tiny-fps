@@ -87,7 +87,7 @@ describe('the rail gun', () => {
     expect(at).toHaveLength(HP_MAX);
     expect(at[7] - at[6]).toBeLessThan(at[1] - at[0]);
     expect(at[7]).toBeLessThan(HEAT_MAX);
-    expect(at[7]).toBeGreaterThan(60);
+    expect(at[7]).toBeGreaterThan(45);
     expect(m.state(m.dee).hp).toBe(HP_MAX);
     expect(m.state(m.cy).hits).toBe(HP_MAX);
   });
@@ -96,12 +96,12 @@ describe('the rail gun', () => {
     const m = match();
     m.put(m.cy, 0, 0, RAILGUN);
     m.put(m.bob, 10);
-    bolt(m, m.cy, 60);
+    bolt(m, m.cy, 40);
     const hp = m.state(m.bob).hp;
     m.hold(m.bob, 200, 0);
     m.ticks(LINK_GRACE + 1);
     expect(m.state(m.bob).hp).toBe(hp);
-    bolt(m, m.cy, 15);
+    bolt(m, m.cy, 8);
     expect(m.state(m.bob).hp).toBe(hp);
   });
 
@@ -118,7 +118,7 @@ describe('the rail gun', () => {
     m.put(m.cy, 0, 0, RAILGUN);
     m.put(m.ann, 5);
     m.put(m.bob, 10);
-    bolt(m, m.cy, 25);
+    bolt(m, m.cy, 15);
     expect([m.state(m.ann).hp, m.state(m.bob).hp]).toEqual([HP_MAX, HP_MAX - 1]);
   });
 
@@ -145,7 +145,7 @@ describe('the rail gun', () => {
     const m = match();
     m.put(m.cy, 0, 0, RAILGUN);
     m.put(m.bob, 10, 0, { hp: 3 });
-    bolt(m, m.cy, 30);
+    bolt(m, m.cy, 20);
     expect(m.state(m.bob).fried).toBe(false);
   });
 });
@@ -182,6 +182,17 @@ describe('the rail gun’s ring', () => {
     // He is electrocuted on: 1 hp more a second.
     m.hold(m.bob, 60, 0);
     expect(m.state(m.bob).hp).toBe(HP_MAX - 2);
+    // Thrown over a metre, the slowing not holding him back.
+    const now = m.state(m.bob);
+    expect(Math.hypot(now.x - 2, now.z - 2.5)).toBeGreaterThan(1);
+  });
+
+  it('reaches an enemy at 5.5 m, as RING_R is 6 m', () => {
+    const m = match();
+    m.put(m.cy, 0, 0, RAILGUN);
+    m.put(m.bob, 0, -5.5);
+    ring(m, m.cy);
+    expect(m.state(m.bob)).toMatchObject({ slow: RAIL_TICKS, zap: true });
   });
 
   it('does not go through a wall, nor fire again before the gun has cooled', () => {

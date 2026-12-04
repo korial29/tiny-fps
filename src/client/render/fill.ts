@@ -25,6 +25,8 @@ import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
 import type { Pieces } from '../store';
 import { traffic } from '../city/traffic';
+import { FULL } from '../tesla/constants';
+import { electrocute } from '../tesla/shock';
 import { Verts } from '../verts';
 import type { Out } from '../verts';
 import { CLOSE, NEAR, ROVER_MID, ROVER_NEAR, SHIP_MID, SHIP_NEAR } from './constants';
@@ -244,8 +246,14 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       // What glows casts nothing: it comes after the last thing that casts a shadow.
       F.beamAt = v.length;
       tracer?.draw(v, eye);
+      let full = FULL;
       for (const p of crowd) {
         const r = runners.get(p.id);
+        if (r?.shock) {
+          const d = Math.hypot(p.x - eye[0], p.z - eye[2]);
+          const lod = full-- > 0 ? (d < CLOSE ? 3 : +(d < NEAR)) : 0;
+          electrocute(v, eye, r, lod);
+        }
         r?.trail.draw(v);
         if (r?.hook && hookIn(p)) {
           streak(v, p, r.reel);

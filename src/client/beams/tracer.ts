@@ -56,6 +56,8 @@ import { createClouds } from '../ninja/smoke';
 import { rocketOf } from '../../shared/rocket/shells';
 import { createRocketFx } from '../rocket/fx';
 import { paint } from './paint';
+import { glows as shine } from '../tesla/victims';
+import type { Victim } from '../tesla/victims';
 
 export const createTracer = (): Tracer => {
   /** The ninja's smoke bombs' clouds. */
@@ -65,7 +67,8 @@ export const createTracer = (): Tracer => {
   let sparks: Spark[] = [];
   let bolts: Bolt[] = [];
   let balls: Orb[] = [];
-  let zaps: { a: Vec3; b: Vec3; k?: number }[] = [];
+  let zaps: { a: Vec3; b: Vec3; k?: number; on?: number }[] = [];
+  let shocks: Victim[] = [];
   let hot: { p: Vec3; k: number }[] = [];
   let rays: { p: Vec3; age: number; from?: Vec3 }[] = [];
   let lasers: { a: Vec3; b: Vec3; age: number }[] = [];
@@ -114,6 +117,10 @@ export const createTracer = (): Tracer => {
       zaps = list;
       list.forEach(({ b, k = 0 }) => rnd() > 0.4 && spray(b, 2 + Math.round(3 * k), 3 + 2 * k));
     },
+    electrify(list) {
+      shocks = list;
+    },
+    shocked: id => shocks.find(v => v.id === id)?.k ?? 0,
     burst(at, red, big, face, gold = false) {
       glows = [
         ...glows,
@@ -313,17 +320,12 @@ export const createTracer = (): Tracer => {
       return [
         ...rockets.lights(seen),
         ...bolts.slice(-2).map(b => point(b.m, 3, 0.8 * (1 - b.age / BOLT), [0.3, 0.7, 1.3])),
-        // Faint on a body: a strong one washes out the white roofs and hides him.
+        // A bolt that holds a body lights it as a victim (tesla/).
         ...zaps
+          .filter(z => z.on === undefined)
           .slice(0, 2)
-          .map(z =>
-            point(
-              z.b,
-              z.k === undefined ? 6 : 3,
-              z.k === undefined ? 1.6 : 0.15 + 0.25 * z.k,
-              [0.7, 0.5, 1.8],
-            ),
-          ),
+          .map(z => point(z.b, 6, 1.6, [0.7, 0.5, 1.8])),
+        ...shine(shocks, seen, clock),
         ...glows
           .slice(-4)
           .map(g =>

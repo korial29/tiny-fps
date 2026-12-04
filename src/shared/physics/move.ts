@@ -110,10 +110,12 @@ export const move = (
 
   wade(p, w);
 
-  // Drained by a rail hit: slowed on the floor plane.
+  // Drained by the rail gun's ring: slowed on the floor plane, once its throw is over.
   if (p.slow) {
     p.slow--;
-    cap(p, SLOW_SPEED);
+    if (!p.stun) {
+      cap(p, SLOW_SPEED);
+    }
   }
   // Dazed by a melee hit: the cap climbs back to the sprint as the steps run out, once the stumble is over.
   if (p.daze && !p.stun) {

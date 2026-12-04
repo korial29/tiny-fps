@@ -27,7 +27,7 @@ const shots = (
   s: CombatState,
   p: PlayerState,
   at: Vec3,
-  zaps: { a: Vec3; b: Vec3; k?: number }[],
+  zaps: { a: Vec3; b: Vec3; k?: number; on?: number }[],
   dt: number,
   now: number,
 ) => {
@@ -164,7 +164,7 @@ export const otherFrame = (
   p: PlayerState,
   me: PlayerState | undefined,
   hot: { p: Vec3; k: number }[],
-  zaps: { a: Vec3; b: Vec3; k?: number }[],
+  zaps: { a: Vec3; b: Vec3; k?: number; on?: number }[],
   dt: number,
   now: number,
 ) => {
@@ -172,8 +172,8 @@ export const otherFrame = (
   shots(s, p, at, zaps, dt, now);
   lifeAndCharge(s, p, at, hot);
   hands(s, p, me, at);
-  // A runner drained by the rail gun's ring, or shocked by the katana, crackles.
-  if ((p.zap && p.stun > 0) || p.slow) {
+  // A runner shocked by the katana crackles; one the Tesla gun shocks has his own (tesla/).
+  if (p.zap && p.stun > 0 && !p.slow) {
     s.tracer.crackle([p.x, p.y + 1, p.z]);
   }
 };

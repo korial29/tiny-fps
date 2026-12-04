@@ -5,11 +5,12 @@ import {
   FIRE_TICKS,
   RAIL_TICKS,
   RING_H,
+  RING_KNOCK,
   RING_R,
   GUN_RANGE,
 } from '../constants/guns';
 import { PLAYER_H, PLAYER_R, TICK_HZ } from '../constants/core';
-import { SHOCK_KNOCK, SHOCK_TICKS } from '../constants/blade';
+import { SHOCK_TICKS } from '../constants/blade';
 import { GLORY_DASH, EXEC, GLORY_TICKS } from '../constants/health';
 import { onScreen } from '../gun';
 import { eyeHeight, stumble } from '../physics';
@@ -124,7 +125,7 @@ export const hunting = {
       [foe.burn, foe.railer, foe.state.slow] = [0, p, RAIL_TICKS];
       this.fry(foe);
       if (!foe.state.down && !foe.state.lock) {
-        stumble(foe.state, dx / (d || 1), dz / (d || 1), SHOCK_TICKS, SHOCK_KNOCK);
+        stumble(foe.state, dx / (d || 1), dz / (d || 1), SHOCK_TICKS, RING_KNOCK);
         foe.state.zap = true;
         foe.by = p.info.id;
       }

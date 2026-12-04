@@ -76,6 +76,8 @@ export interface Runner {
   blow: number;
   /** How far his head is still thrown back by a blow he took, 1 to 0. */
   flinch: number;
+  /** How hard the Tesla gun shocks him, 0 to 1, dying down once it lets go (tesla/). */
+  shock?: number;
   /** His face (expression.ts), and the seconds it has yet to live through: soldier() moves it once drawn, where the head's turn is known. */
   face: Face;
   dt: number;

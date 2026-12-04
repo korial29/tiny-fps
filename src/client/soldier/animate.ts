@@ -35,6 +35,7 @@ import { AIMING, GRIN, HURT, MAD, createRunner, floorOf, same, seatOf, watched }
 import { limp } from '../ragdoll/limp';
 import { POOL_GROW, SPLASH_AT, SPLASH_DROPS, SPLASH_SPEED } from '../survival/acid';
 import { isSurvival } from '../survival/look';
+import { FADE } from '../tesla/constants';
 import { BALL } from '../ninja/bomb/motions';
 import { openOf } from '../ninja/grip';
 import { throwOf } from '../ninja/throw';
@@ -51,7 +52,8 @@ export const animate = (
   others: PlayerState[],
   dt: number,
   world?: World,
-  tracer?: Pick<Tracer, 'shock' | 'spit'> & Partial<Pick<Tracer, 'gore' | 'chain' | 'pulled'>>,
+  tracer?: Pick<Tracer, 'shock' | 'spit'> &
+    Partial<Pick<Tracer, 'gore' | 'chain' | 'pulled' | 'shocked'>>,
   rovers?: Rover[],
   builds?: ReadonlyMap<number, number>,
   looks?: ReadonlyMap<number, Choice>,
@@ -146,6 +148,7 @@ export const animate = (
         g[0] = BALL.curl;
       }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
+      r.shock = p.down ? 0 : Math.max(tracer?.shocked?.(p.id) ?? 0, (r.shock ?? 0) - dt / FADE);
       r.blow = thrown(p, xeno) > 0 ? blowOf(p, xeno) : r.blow;
       r.flinch = Math.max(r.flinch - dt / FLINCH[0], 0);
       // A glory kill: the two locked, a xenomorph and its prey; after it, it slides off him. Or the

@@ -355,6 +355,8 @@ describe('createRenderer', () => {
         orbs: vi.fn(),
         shock: vi.fn(),
         lightning: vi.fn(),
+        electrify: vi.fn(),
+        shocked: () => 0,
         charging: vi.fn(),
         crackle: vi.fn(),
         spit: vi.fn(),

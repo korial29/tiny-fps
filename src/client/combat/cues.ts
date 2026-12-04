@@ -146,7 +146,7 @@ export const createCues = (
    * and down in pitch as the own buzz goes; the own is the buzz.
    */
   const zap = (
-    list: { a: Vec3; b: Vec3; k?: number }[],
+    list: { a: Vec3; b: Vec3; k?: number; on?: number }[],
     p: PlayerState,
     from: Vec3,
     dt: number,
@@ -162,7 +162,12 @@ export const createCues = (
     } else if (tick - (links.get(p.id)?.at ?? tick) > LINK_GRACE) {
       links.delete(p.id);
     }
-    list.push({ a: from, b: o.map((v, i) => v + d[i] * t) as Vec3, k: hit && grip(p.id) });
+    list.push({
+      a: from,
+      b: o.map((v, i) => v + d[i] * t) as Vec3,
+      k: hit && grip(p.id),
+      on: hit?.id,
+    });
     if (!at) {
       return;
     }

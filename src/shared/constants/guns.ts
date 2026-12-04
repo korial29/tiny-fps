@@ -138,11 +138,13 @@ export const HEAT_LOCK = 0;
 /**
  * The rail gun's ring (the user, 2026-11-23): G or the right button with it in hand spends RING_COST
  * ticks of the capsule in one discharge round the player, which overheats the gun (HEAT_MAX, 2 s to
- * cool; the user asked for a smaller one than the first 6 m). Every enemy within RING_R metres on the floor plane and RING_H of his height, in sight of
+ * cool; 6 m again since 2026-12-04, the user: 4 m was seldom felt in a fight). Every enemy within RING_R metres on the floor plane and RING_H of his height, in sight of
  * his chest, takes 1 hp, then 1 more each RAIL_DRAIN ticks for RAIL_TICKS (3 s), slowed under SLOW_SPEED, and is
- * shocked as a katana shocks (SHOCK_TICKS, thrown out of the ring).
+ * shocked as a katana shocks (SHOCK_TICKS), thrown outwards at RING_KNOCK.
  */
-export const [RING_COST, RING_R, RING_H] = [20, 4, 2.5];
+export const [RING_COST, RING_R, RING_H] = [20, 6, 2.5];
+/** How fast the ring throws them, m/s: about a metre and a half on the ground. */
+export const RING_KNOCK = 12;
 export const RAIL_TICKS = 180;
 export const RAIL_DRAIN = 60;
 export const SLOW_SPEED = 3;

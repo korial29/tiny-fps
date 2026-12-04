@@ -38,6 +38,7 @@ export type CombatTracer = Pick<
   | 'landed'
   | 'charging'
   | 'lightning'
+  | 'electrify'
   | 'tesla'
 > &
   Partial<Pick<Tracer, 'ricochet' | 'streak'>>;

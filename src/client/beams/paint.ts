@@ -13,6 +13,8 @@ import { rocketOf } from '../../shared/rocket/shells';
 import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
 import { ninjaKind } from '../../shared/ninja/constants';
 import { drawMelt } from '../melt';
+import { bolt as zap } from '../tesla/bolt';
+import { discharged } from '../tesla/ring';
 import type { Melt } from '../melt';
 
 import type { Vec3 } from '../mesh';
@@ -22,7 +24,6 @@ import {
   SPLASH,
   SPARK,
   BOOM,
-  TESLA,
   EMBER,
   IMPACT,
   IMPACT_FLASH,
@@ -37,9 +38,6 @@ import {
   BLAZE,
   SPLASH_WIDE,
   BOLT,
-  ZAP,
-  ZAP_GRIP,
-  KINK,
   CANNON_TRAIL,
   DISC_TRAIL,
   DISC_GLOW,
@@ -272,34 +270,7 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
     }
   }
   for (const { p, age, size = 1 } of glows.filter(g => g.tesla)) {
-    // Out to its radius in a third of its time, a jagged loop just off the floor, and a few bolts
-    // from the chest out to it, a new shape each frame.
-    const k = age / TESLA;
-    const [r, f] = [size * Math.min(1, Math.sqrt(3 * k)), 1 - k];
-    const at = (a: number, q: number, h: number): Vec3 => [
-      p[0] + Math.cos(a) * q,
-      p[1] + h,
-      p[2] + Math.sin(a) * q,
-    ];
-    const zig = (line: Vec3[], w: number) => {
-      for (let i = 1; i < line.length; i++) {
-        ZAP.forEach(([h, rgb], z) =>
-          ribbon(out, line[i - 1], line[i], h * w * f, rgb, eye, 0.01 * z, h * w * f, 0.35),
-        );
-      }
-    };
-    const loop = Array.from({ length: 41 }, (_, i) =>
-      at((i * Math.PI) / 20, r, 0.15 + 0.2 * Math.abs(rnd())),
-    );
-    loop[40] = loop[0];
-    zig(loop, 1.6);
-    for (let j = 0; j < 5; j++) {
-      const a = rnd() * Math.PI;
-      zig(
-        [0, 1, 2, 3, 4].map(i => at(a + (i % 4 && rnd() * 0.2), (r * i) / 4, 1 - 0.2 * i)),
-        0.8,
-      );
-    }
+    discharged(out, p, size, age, eye, rnd);
   }
   for (const { p, age, puffs = [], size = 1 } of glows.filter(g => g.boom && !g.ring)) {
     // The fireball, at its true size: out to FIRE of NADE_R in a quarter of its time, then it
@@ -378,38 +349,8 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
   for (const m of melts) {
     drawMelt(out, m);
   }
-  for (const { a, b, k: grip = 0 } of zaps) {
-    // A bolt that has held its target a while is up to ZAP_GRIP times as thick, its halo brighter.
-    const wide = 1 + (ZAP_GRIP - 1) * grip;
-    const glow = ZAP.map(([w, rgb]) => [w * wide, rgb.map(c => c * (1 + 0.2 * grip))] as const);
-    // Kinks every KINK metres or so, thrown across by a tenth of that, the ends held; a branch
-    // leaves a kink and forks off for three more.
-    const d = sub(b, a);
-    const l = Math.hypot(...d);
-    const n = Math.min(Math.max(Math.ceil(l / KINK), 4), 40);
-    const off = (p: Vec3, k: number): Vec3 =>
-      p.map(v => v + rnd() * k * Math.min(l, 4) * 0.04) as Vec3;
-    const line = [a];
-    for (let i = 1; i < n; i++) {
-      line.push(off(a.map((v, j) => v + (d[j] * i) / n) as Vec3, 1));
-    }
-    line.push(b);
-    const from = Math.floor((0.3 + 0.4 * Math.abs(rnd())) * n);
-    const fork = [line[from]];
-    for (let i = 1; i <= 3; i++) {
-      fork.push(off(fork[i - 1].map((v, j) => v + (d[j] * 0.8) / n) as Vec3, 1.5));
-    }
-    for (const [path, k] of [
-      [line, 1],
-      [fork, 0.5],
-    ] as [Vec3[], number][]) {
-      for (let i = 1; i < path.length; i++) {
-        // Thinner near the eye, so that the own bolt does not fill the view.
-        glow.forEach(([w, rgb], z) =>
-          ribbon(out, path[i - 1], path[i], w * k, rgb, eye, 0.01 * z, w * k, 0.35),
-        );
-      }
-    }
+  for (const { a, b, k = 0 } of zaps) {
+    zap(out, a, b, k, eye, rnd);
   }
   for (const { a, m, b, age, wide } of bolts) {
     const k = (1 - age / BOLT) * (wide ? wide * far(eye, m, 1) : 1);

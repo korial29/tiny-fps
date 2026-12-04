@@ -5,7 +5,7 @@ import { TICK_HZ } from '../constants/core';
 
 /** Ticks on one target for the bolt to reach full strength, and the hp a second it takes at first and then. */
 export const LINK_RAMP = 90;
-export const LINK_HP = [3, 10] as const;
+export const LINK_HP = [5, 15] as const;
 /** Ticks the bolt may slip off its target and find it again as strong. */
 export const LINK_GRACE = 12;
 /** What a vehicle's hull takes of it. */

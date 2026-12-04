@@ -480,9 +480,9 @@ Rule / Value
   first brush within `RAIL_RANGE` (30 m), or to the first enemy as the shooter
   saw him (`Room.rewind`).
 - Damage (the user, 2026-12-04, after Unreal Tournament 2004's link gun): the
-  longer the bolt holds one enemy, the faster it hurts (`tesla/link.ts`): from 3
-  to 10 hp a second (`LINK_HP`) over `LINK_RAMP` (90 ticks), so 8 hp go in 1.33
-  s. Off him for more than `LINK_GRACE` (12 ticks), or on another, it starts
+  longer the bolt holds one enemy, the faster it hurts (`tesla/link.ts`): from 5
+  to 15 hp a second (`LINK_HP`) over `LINK_RAMP` (90 ticks), so 8 hp go in about
+  1 s. Off him for more than `LINK_GRACE` (12 ticks), or on another, it starts
   again. A hull takes half (`LINK_HULL`). It neither slows nor shocks, and stops
   when it leaves him: only the ring electrocutes (`slow`, `Player.burn`).
 - Fried: A point of its lightning, the bolt's or the ring's, that puts him down
@@ -1018,11 +1018,11 @@ Rule / Value
   `RING_COST` (20) ticks in the capsule: they are spent, the gun is overheated
   (`heat` `HEAT_MAX`, `hot`: 2 s before it fires again) and `shots` counts one
   (`STRIKE.RING`).
-- Hit: Host only (`Room.ring()`): every enemy within `RING_R` (4 m) on the floor
+- Hit: Host only (`Room.ring()`): every enemy within `RING_R` (6 m) on the floor
   plane of the shooter as he drew them, within `RING_H` (2.5 m) of his height
   and with no brush between the two chests, takes 1 hp at once and is electrocuted (`slow` `RAIL_TICKS`: 1 hp
   a second for 3 s, slowed), then, still up and in no lock, shocked:
-  `SHOCK_TICKS` thrown `SHOCK_KNOCK` out of the ring, `zap`. One hit for the
+  `SHOCK_TICKS` thrown `RING_KNOCK` (about 1.5 m) outwards, `zap`. One hit for the
   shooter.
 - Feel: `tesla()` in `beams/tracer.ts`: a jagged loop of the bolt's lightning
   just off the floor, out to `RING_R` in a third of its 0.5 s, with five bolts
@@ -1030,6 +1030,16 @@ Rule / Value
   one washed the white roofs out). A deep zap and a crack under it; the view
   shakes as for a grenade, no kick up. Others' rings are read off `shots` with
   the rail gun in hand.
+- Victim (the user, 2026-12-04): an enemy the bolt holds, or who is `slow` after
+  the ring, is drawn electrocuted (`src/client/tesla/`): lightning along his
+  drawn skeleton, arcs to the ground, a violet light and a small convulsion.
+  The bolt thins with distance so that it hides no far target; the ring is drawn
+  at waist height too. Client only: nothing is sent for it.
+- Victim (the user, 2026-12-04): an enemy the bolt holds, or who is `slow` after
+  the ring, is drawn electrocuted (`src/client/tesla/`): lightning along his
+  drawn skeleton, arcs to the ground, a violet light and a small convulsion.
+  The bolt thins with distance so that it hides no far target; the ring is drawn
+  at waist height too. Client only: nothing is sent for it.
 
 ## Finer impacts and molten marks (the user, 2026-11-28)
 
@@ -1069,11 +1079,11 @@ Rule / Value
   `RING_COST` (20) ticks in the capsule: they are spent, the gun is overheated
   (`heat` `HEAT_MAX`, `hot`: 2 s before it fires again) and `shots` counts one
   (`STRIKE.RING`).
-- Hit: Host only (`Room.ring()`): every enemy within `RING_R` (4 m) on the floor
+- Hit: Host only (`Room.ring()`): every enemy within `RING_R` (6 m) on the floor
   plane of the shooter as he drew them, within `RING_H` (2.5 m) of his height
   and with no brush between the two chests, takes 1 hp at once and is electrocuted (`slow` `RAIL_TICKS`: 1 hp
   a second for 3 s, slowed), then, still up and in no lock, shocked:
-  `SHOCK_TICKS` thrown `SHOCK_KNOCK` out of the ring, `zap`. One hit for the
+  `SHOCK_TICKS` thrown `RING_KNOCK` (about 1.5 m) outwards, `zap`. One hit for the
   shooter.
 - Feel: `tesla()` in `beams.ts`: a jagged loop of the bolt's lightning just off
   the floor, out to `RING_R` in a third of its 0.5 s, with five bolts from the

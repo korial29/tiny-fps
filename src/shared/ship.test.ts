@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as ride from '../../test/ride';
 import { box, land } from '../../test/slope';
 import { duo } from '../../test/teams';
-import { BOLT_GRAZE, RAIL_DRAIN } from './constants/guns';
+import { BOLT_GRAZE } from './constants/guns';
 import { ORBIT, TICK_HZ, VEHICLE } from './constants/core';
 import { MOON } from './moon';
 import { move } from './physics';
@@ -415,9 +415,13 @@ describe('the ship, predicted against the room', () => {
         setup: host => (room = host),
         each: (pred, _, k) => {
           if (k === 200) {
-            // The rail gun's burn takes its last hp in the host's next tick.
-            room['rovers'][0].hp = 1;
-            room['wear'][0] = { graze: 0, sear: 9, burn: RAIL_DRAIN - 1, by: 1, team: 1 };
+            // Its last hp goes in the host's next tick.
+            const dock = room.dock.bind(room);
+            room.dock = (r, i) => {
+              room.dock = dock;
+              room.hurt(r, VEHICLE.HP, 1, 1);
+              dock(r, i);
+            };
           }
           flying.push(!!pred.riding());
         },

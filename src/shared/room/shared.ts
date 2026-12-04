@@ -2,7 +2,8 @@ import { MAX_NAME, TICK_HZ } from '../constants/core';
 import { TACKLE_COOLDOWN } from '../constants/movement';
 import type { Bot } from '../bot';
 import { KITS, ROLE } from '../kit';
-import { BODY, HAIRS_N, NOBODY, TONES_N } from '../types';
+import { BODY, HAIRS_N, TONES_N } from '../types';
+import type { Link } from '../tesla/link';
 import type { Choice, Conn, Every, PlayerInfo, PlayerState } from '../types';
 
 export interface Player {
@@ -27,8 +28,10 @@ export interface Player {
   tackled: number;
   /** The host tick a rover last ran him over. */
   run: number;
-  /** Ticks drained by the rail gun's bolt since its first touch, while `slow` runs. */
+  /** Ticks drained by the rail gun's ring since its shock, while `slow` runs. */
   burn?: number;
+  /** His rail gun's hold on its target. */
+  link?: Link;
   /** Steps he has waited at the end of a saber lock for the other's inputs (duel()). */
   waited?: number;
   /** Ticks in a map's flames without a break (WorldDef.fires). */
@@ -65,15 +68,10 @@ export const SORTIE_AFTER = 150 * TICK_HZ;
 /** Ticks before a rover can run the same player over again. */
 export const SPLAT_COOLDOWN = TACKLE_COOLDOWN;
 /**
- * What the host alone keeps of a vehicle's damage: the bolts on its hull toward the next hp, the
- * ticks the rail gun's bolt still drains it and those since its first touch, and whose it is.
+ * What the host alone keeps of a vehicle's damage: the bolts on its hull toward the next hp.
  */
 export interface Wear {
   graze: number;
-  sear: number;
-  burn: number;
-  by: number;
-  team: number;
 }
 /** Ticks between two of a bot's views to the players who watch it. */
 export const WATCH = 6;
@@ -141,7 +139,7 @@ export const setEvery: Every = (cb, ms) => {
 };
 
 /** A vehicle parked afresh, for the host's own count of its damage. */
-export const NEW: Wear = { graze: 0, sear: 0, burn: 0, by: NOBODY, team: -1 };
+export const NEW: Wear = { graze: 0 };
 /** A player out of any saber lock. */
 export const FREE = { lock: 0, foe: 0, pushes: 0, pressed: false, exec: 0 };
 /** Where a rewound copy of a player stood and looked, to put over his live state. */

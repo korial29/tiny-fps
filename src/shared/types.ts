@@ -335,7 +335,7 @@ export interface PlayerState {
   /** The rail gun's heat, 0 to HEAT_MAX, and whether it overheated and cannot fire until it cools (gun.ts). Absent reads 0. */
   heat?: number;
   hot?: boolean;
-  /** Ticks left drained by the bolt: slowed under SLOW_SPEED, and the host takes 1 hp each RAIL_DRAIN. Absent reads 0. */
+  /** Ticks left drained by the rail gun's ring: slowed under SLOW_SPEED, and the host takes 1 hp each RAIL_DRAIN. Absent reads 0. */
   slow?: number;
   /** Ticks left dazed by a melee hit (DAZE_TICKS), the speed held under a cap that climbs back. Absent reads 0. */
   daze?: number;

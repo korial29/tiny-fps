@@ -6,7 +6,6 @@ import {
   SHOCK_TICKS,
   DAZE_TICKS,
 } from '../constants/blade';
-import { RAIL_TICKS } from '../constants/guns';
 import { STUMBLE_KNOCK, STUMBLE_TICKS } from '../constants/movement';
 import { TICK_HZ } from '../constants/core';
 import {
@@ -23,6 +22,7 @@ import { forward, stumble } from '../physics';
 import { wave } from '../plasma';
 import { FRAG } from '../protocol/text';
 import { beam } from '../rail';
+import { LINK_HULL, drain, hold } from '../tesla/link';
 import { slashed, struck } from '../rover/hits';
 import { CUT, FALL } from '../types';
 import { ray } from '../world';
@@ -180,8 +180,9 @@ export const striking = {
 
   /**
    * The rail gun's bolt of `p` at the view tick `view`: the first enemy it enters as `p` drew him is
-   * drained for RAIL_TICKS more (`slow`). A first touch, when he was not drained, takes 1 hp at once
-   * and counts a hit. An enemy vehicle's hull is drained the same way, and shields who is behind it.
+   * hurt the faster the longer it holds him (tesla/link.ts), a hit counted for each hp. It neither
+   * slows nor shocks: the ring does. An enemy vehicle's hull is held the same way, takes LINK_HULL of
+   * it, and shields who is behind it.
    */
   rail(this: Room, p: Player, view: number | undefined): void {
     if (this.kit(p).hunter) {
@@ -189,7 +190,7 @@ export const striking = {
       return;
     }
     const { o, d, t, hit } = beam(this.world, p.state, this.enemies(p, view));
-    // An enemy hull before the body or the wall takes the bolt: seared RAIL_TICKS more (dock()).
+    // An enemy hull before the body or the wall takes the bolt.
     const [s, k] = this.hulls(p.info.team, view).reduce(
       (best, [r, n]) => {
         const u = struck(r, o, d, best[0]);
@@ -198,24 +199,22 @@ export const striking = {
       [t, -1],
     );
     if (s < t) {
-      const w = this.wear[k];
-      const fresh = !w.sear;
-      Object.assign(w, { sear: RAIL_TICKS, by: p.info.id, team: p.info.team });
-      if (fresh) {
+      // Hulls are held as -1, -2…: no player's id.
+      p.link = hold(p.link, -1 - k, this.ticks);
+      const hp = drain(p.link, LINK_HULL);
+      if (hp) {
         p.state.hits = (p.state.hits + 1) & 255;
-        w.burn = 0;
-        this.hurt(this.rovers[k], 1, p.info.id, p.info.team);
+        this.hurt(this.rovers[k], hp, p.info.id, p.info.team);
       }
       return;
     }
     const foe = this.players().find(q => q.info.id === hit?.id);
     if (foe) {
-      const fresh = !foe.state.slow;
-      foe.state.slow = RAIL_TICKS;
-      if (fresh) {
+      p.link = hold(p.link, foe.info.id, this.ticks);
+      const hp = drain(p.link);
+      if (hp) {
         p.state.hits = (p.state.hits + 1) & 255;
-        [foe.burn, foe.railer] = [0, p];
-        this.fry(foe);
+        this.fry(foe, p, hp);
       }
     }
   },

@@ -4,6 +4,9 @@ import { TAIL_BLOW } from '../gait/fists';
 import type { PlayerState } from '../../shared/types';
 import { reaping } from '../../shared/ninja/hook';
 import { beam } from '../../shared/rail';
+import { LINK_GRACE, hold, strength } from '../../shared/tesla/link';
+import type { Link } from '../../shared/tesla/link';
+import { TICK_HZ } from '../../shared/constants/core';
 import type { World } from '../../shared/world';
 import { db } from '../audio';
 import type { Audio } from '../audio';
@@ -36,6 +39,7 @@ export const createCues = (
   bodyOf: (id: number) => number | undefined,
   beast: (id: number) => boolean,
   hunter: (id: number) => boolean,
+  team: (id: number) => number | undefined,
 ) => {
   let seq = 0;
   /** A little off the pitch each time, so that a burst does not drone: the next of the same sequence as rate(). */
@@ -129,19 +133,36 @@ export const createCues = (
   const wail = (now: number) => 1 + WAIL[1] * Math.sin(2 * Math.PI * WAIL[0] * (now / 1000));
   /** Seconds to the next crackle of each other player's bolt. */
   const crackles = new Map<number, number>();
+  /** Everyone this frame, and each bolt's hold on its target as drawn here: the host's own deals the damage. */
+  let runners: PlayerState[] = [];
+  const links = new Map<number, Link>();
+  /** How strong the bolt of player `id` was last drawn, 0 to 1. */
+  const grip = (id: number) => {
+    const l = links.get(id);
+    return l ? strength(l) : 0;
+  };
   /**
-   * The bolt of `p` this frame, from `from`. An other's, at `at`, crackles every CRACKLE seconds, up
+   * The bolt of `p` this frame, from `from` to the first enemy or wall, swelling as it holds him. An other's, at `at`, crackles every CRACKLE seconds, up
    * and down in pitch as the own buzz goes; the own is the buzz.
    */
   const zap = (
-    list: { a: Vec3; b: Vec3 }[],
+    list: { a: Vec3; b: Vec3; k?: number }[],
     p: PlayerState,
     from: Vec3,
     dt: number,
     now: number,
     at?: Vec3,
   ) => {
-    list.push({ a: from, b: end(p) });
+    const side = team(p.id);
+    const foes = runners.filter(q => q.id !== p.id && !q.down && team(q.id) !== side);
+    const { o, d, t, hit } = beam(world, p, foes);
+    const tick = (now / 1000) * TICK_HZ;
+    if (hit) {
+      links.set(p.id, hold(links.get(p.id), hit.id, tick, dt * TICK_HZ));
+    } else if (tick - (links.get(p.id)?.at ?? tick) > LINK_GRACE) {
+      links.delete(p.id);
+    }
+    list.push({ a: from, b: o.map((v, i) => v + d[i] * t) as Vec3, k: hit && grip(p.id) });
     if (!at) {
       return;
     }
@@ -277,8 +298,9 @@ export const createCues = (
     }
   };
   /** Plays the boots whose press has come, at `now` (ms). */
-  const advance = (now: number) => {
+  const advance = (now: number, all: PlayerState[]) => {
     clock = now;
+    runners = all;
     // The boots waiting for their press.
     for (let i = later.length; i--;) {
       const [t, id, at, g, r] = later[i];
@@ -298,6 +320,7 @@ export const createCues = (
     discharge,
     thump,
     zap,
+    grip,
     wail,
     swish,
     kusari,

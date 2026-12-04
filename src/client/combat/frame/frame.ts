@@ -18,7 +18,7 @@ export const frameCombat = (
   dt: number,
   now: number,
 ) => {
-  s.cues.advance(now);
+  s.cues.advance(now, me ? [me, ...others] : others);
   s.tracer.update(dt);
   if (me) {
     ownFrame(s, me, keys, now);
@@ -33,7 +33,7 @@ export const frameCombat = (
   s.thrown = [];
   s.cuts = [];
   // The rail guns' bolts: the own from its muzzle, the others' from theirs.
-  const zaps: { a: Vec3; b: Vec3 }[] = [];
+  const zaps: { a: Vec3; b: Vec3; k?: number }[] = [];
   if (from && me?.zapping && !(s.hunter(me.id) && me.railed)) {
     s.cues.zap(zaps, me, from, dt, now);
   }

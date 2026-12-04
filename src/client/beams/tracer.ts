@@ -62,7 +62,7 @@ export const createTracer = (): Tracer => {
   let sparks: Spark[] = [];
   let bolts: Bolt[] = [];
   let balls: Orb[] = [];
-  let zaps: { a: Vec3; b: Vec3 }[] = [];
+  let zaps: { a: Vec3; b: Vec3; k?: number }[] = [];
   let hot: { p: Vec3; k: number }[] = [];
   let rays: { p: Vec3; age: number; from?: Vec3 }[] = [];
   let lasers: { a: Vec3; b: Vec3; age: number }[] = [];
@@ -108,7 +108,7 @@ export const createTracer = (): Tracer => {
     },
     lightning(list) {
       zaps = list;
-      list.forEach(({ b }) => rnd() > 0.4 && spray(b, 2, 3));
+      list.forEach(({ b, k = 0 }) => rnd() > 0.4 && spray(b, 2 + Math.round(3 * k), 3 + 2 * k));
     },
     burst(at, red, big, face, gold = false) {
       glows = [
@@ -304,7 +304,17 @@ export const createTracer = (): Tracer => {
       const dist = (o: Orb) => Math.hypot(...sub(o.p, seen));
       return [
         ...bolts.slice(-2).map(b => point(b.m, 3, 0.8 * (1 - b.age / BOLT), [0.3, 0.7, 1.3])),
-        ...zaps.slice(0, 2).map(z => point(z.b, 6, 1.6, [0.7, 0.5, 1.8])),
+        // Faint on a body: a strong one washes out the white roofs and hides him.
+        ...zaps
+          .slice(0, 2)
+          .map(z =>
+            point(
+              z.b,
+              z.k === undefined ? 6 : 3,
+              z.k === undefined ? 1.6 : 0.15 + 0.25 * z.k,
+              [0.7, 0.5, 1.8],
+            ),
+          ),
         ...glows
           .slice(-4)
           .map(g =>

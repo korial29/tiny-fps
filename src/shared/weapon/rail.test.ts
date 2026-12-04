@@ -9,7 +9,6 @@ import {
   RAIL_RANGE,
   RAIL_SPEND,
   RAIL_TICKS,
-  SLOW_SPEED,
   BURST,
   HEAT_MAX,
   RAIL_CAP,
@@ -17,12 +16,12 @@ import {
   RING_R,
 } from '../constants/guns';
 import { HP_MAX } from '../constants/health';
-import { RUN_SPEED, SNAP_EVERY } from '../constants/core';
+import { SNAP_EVERY } from '../constants/core';
 import { SHOCK_TICKS } from '../constants/blade';
-import { speedOf } from '../physics';
+import { LINK_GRACE } from '../tesla/link';
 import { KEY } from '../types';
 
-const { FORWARD, FIRE, SPRINT, RAIL } = KEY;
+const { FIRE, RAIL } = KEY;
 
 describe('the rail gun', () => {
   /**
@@ -69,58 +68,57 @@ describe('the rail gun', () => {
     expect(m.state(m.cy)).toMatchObject({ rail: 0, zapping: false });
   });
 
-  it('touches the first enemy on the look: 1 hp and a hit at the first touch, drained and slowed', () => {
+  it('hurts the first enemy on the look the faster the longer it holds him, with no shock nor slow', () => {
     const m = match();
     m.put(m.cy, 0, 0, RAILGUN);
     m.put(m.bob, 10);
     m.put(m.dee, 20);
-    bolt(m, m.cy, 5);
-    expect(m.state(m.bob)).toMatchObject({ hp: HP_MAX - 1, slow: RAIL_TICKS });
-    expect(m.state(m.dee)).toMatchObject({ hp: HP_MAX });
-    // One hit for the touch, however long it is held; no ball.
-    expect(m.state(m.cy)).toMatchObject({ hits: 1, rail: RAIL_MAX - Math.ceil(5 / RAIL_SPEND) });
-    expect(m.room['balls']).toHaveLength(0);
+    const at: number[] = [];
+    for (let k = 1; k <= HEAT_MAX && !m.state(m.bob).down; k++) {
+      const was = m.state(m.bob).hp;
+      bolt(m, m.cy);
+      const now = m.state(m.bob);
+      if (now.hp < was) {
+        at.push(k);
+      }
+      expect(now).toMatchObject({ slow: 0, stun: 0 });
+    }
+    // Down before the gun overheats, each hp sooner after the last than the one before.
+    expect(at).toHaveLength(HP_MAX);
+    expect(at[7] - at[6]).toBeLessThan(at[1] - at[0]);
+    expect(at[7]).toBeLessThan(HEAT_MAX);
+    expect(at[7]).toBeGreaterThan(60);
+    expect(m.state(m.dee).hp).toBe(HP_MAX);
+    expect(m.state(m.cy).hits).toBe(HP_MAX);
   });
 
-  it('drains 1 hp a second while it holds him, and for 3 s after it lets go', () => {
+  it('hurts him no more once it lets go, and starts weak again', () => {
     const m = match();
     m.put(m.cy, 0, 0, RAILGUN);
     m.put(m.bob, 10);
-    const hp = () => m.state(m.bob).hp;
-    bolt(m, m.cy, 59, [m.bob]);
-    expect(hp()).toBe(HP_MAX - 1);
-    bolt(m, m.cy, 1, [m.bob]);
-    expect(hp()).toBe(HP_MAX - 2);
-    // Let go: 179 ticks of drain left, two more seconds of it.
+    bolt(m, m.cy, 60);
+    const hp = m.state(m.bob).hp;
     m.hold(m.bob, 200, 0);
-    expect([hp(), m.state(m.bob).slow]).toEqual([HP_MAX - 4, 0]);
-  });
-
-  it('slows him under SLOW_SPEED while drained, and he runs again after', () => {
-    const m = match();
-    m.put(m.cy, 0, 0, RAILGUN);
-    m.put(m.bob, 10, 0, { hp: HP_MAX });
-    bolt(m, m.cy);
-    m.hold(m.bob, 60, FORWARD | SPRINT, { yaw: Math.PI });
-    expect(speedOf(m.state(m.bob))).toBeLessThanOrEqual(SLOW_SPEED + 1e-6);
-    m.hold(m.bob, RAIL_TICKS, FORWARD, { yaw: Math.PI });
-    expect(speedOf(m.state(m.bob))).toBeCloseTo(RUN_SPEED, 3);
+    m.ticks(LINK_GRACE + 1);
+    expect(m.state(m.bob).hp).toBe(hp);
+    bolt(m, m.cy, 15);
+    expect(m.state(m.bob).hp).toBe(hp);
   });
 
   it('stops at a brush and at RAIL_RANGE, and passes over a teammate to the enemy behind', () => {
     const m = match();
     m.put(m.cy, 25, 0, RAILGUN);
     m.put(m.bob, 35);
-    bolt(m, m.cy);
+    bolt(m, m.cy, 30);
     expect(m.state(m.bob).hp).toBe(HP_MAX);
     m.put(m.cy, -10, 0, RAILGUN);
     m.put(m.bob, -10 + RAIL_RANGE + 1);
-    bolt(m, m.cy);
+    bolt(m, m.cy, 30);
     expect(m.state(m.bob).hp).toBe(HP_MAX);
     m.put(m.cy, 0, 0, RAILGUN);
     m.put(m.ann, 5);
     m.put(m.bob, 10);
-    bolt(m, m.cy);
+    bolt(m, m.cy, 25);
     expect([m.state(m.ann).hp, m.state(m.bob).hp]).toEqual([HP_MAX, HP_MAX - 1]);
   });
 
@@ -128,7 +126,7 @@ describe('the rail gun', () => {
     const m = match();
     m.put(m.cy, 0, 0, RAILGUN);
     m.put(m.bob, 10, 0, { hp: 1, rail: 4, railed: true });
-    bolt(m, m.cy);
+    bolt(m, m.cy, 30);
     expect(m.state(m.bob)).toMatchObject({
       hp: 0,
       down: DOWN_TICKS,
@@ -147,7 +145,7 @@ describe('the rail gun', () => {
     const m = match();
     m.put(m.cy, 0, 0, RAILGUN);
     m.put(m.bob, 10, 0, { hp: 3 });
-    bolt(m, m.cy);
+    bolt(m, m.cy, 30);
     expect(m.state(m.bob).fried).toBe(false);
   });
 });
@@ -181,7 +179,7 @@ describe('the rail gun’s ring', () => {
       hits: 1,
       shots: 1,
     });
-    // He is drained on as by the bolt: 1 hp more a second.
+    // He is electrocuted on: 1 hp more a second.
     m.hold(m.bob, 60, 0);
     expect(m.state(m.bob).hp).toBe(HP_MAX - 2);
   });

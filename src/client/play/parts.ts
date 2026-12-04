@@ -77,6 +77,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle }: PartsDep
     beast,
     hunter,
     ninja,
+    id => roster().find(p => p.id == id)?.team,
   );
   // A melee hit's scars, blood, sparks and sounds, and the own one's hit-stop, shake and zoom.
   const melee = createMelee(world, audio, tracer, fx, beast);

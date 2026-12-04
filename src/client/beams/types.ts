@@ -86,8 +86,8 @@ export interface Tracer {
   flash(a: Vec3, own?: boolean, hot?: number, gold?: boolean): void;
   /** The muzzles charging this frame and how far, 0 to 1: an orange light swelling at each. */
   charging(list: { p: Vec3; k: number }[]): void;
-  /** The rail guns' bolts this frame, each from its muzzle `a` to where it ends `b`: jagged, with a branch, sparks at the end. */
-  lightning(list: { a: Vec3; b: Vec3 }[]): void;
+  /** The rail guns' bolts this frame, each from its muzzle `a` to where it ends `b`: jagged, with a branch, sparks at the end; `k` how strong on the enemy it holds, 0 to 1: thicker, brighter, more sparks. */
+  lightning(list: { a: Vec3; b: Vec3; k?: number }[]): void;
   /** The Hunter's shoulder cannon's shot from `a` to `b`: a red ball like the pistol's flying there, bursting at `b`. */
   laser(a: Vec3, b: Vec3): void;
   /** Where the shoulder cannon's balls struck since the last call (its shock is heard there). */

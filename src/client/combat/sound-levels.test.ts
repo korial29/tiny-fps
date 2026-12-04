@@ -25,6 +25,7 @@ describe('the levels of the loud sounds', () => {
       () => undefined,
       () => false,
       () => false,
+      () => undefined,
     );
     cues.discharge(player(), [3, 1, 0]);
     cues.discharge(player());

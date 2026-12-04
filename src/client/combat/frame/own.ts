@@ -132,7 +132,9 @@ const loops = (s: CombatState, me: PlayerState, keys: number, now: number) => {
     // 2026-11-24: no sound while it reloads).
     const on = me.railed && !me.down && !hunter(me.id) && !ninja(me.id);
     s.hum?.set(on ? 0.18 : 0, 1);
-    s.buzzing?.set(on && me.zapping ? 0.55 : 0, s.cues.wail(now));
+    // Higher and louder as the bolt holds its target.
+    const k = me.zapping ? s.cues.grip(me.id) : 0;
+    s.buzzing?.set(on && me.zapping ? 0.55 + 0.25 * k : 0, s.cues.wail(now) * (1 + 0.6 * k));
   }
   // The plasma gun charging (the user, 2026-11-09): a whine past a tap, rising with the
   // charge, louder as it fills.

@@ -1,13 +1,12 @@
 import { CUTS } from '../constants/blade';
-import { FLAK_LOAD, FLAK_SPEED, PELLET_SPEED } from '../flak/constants';
 import { sideOf } from '../deathmatch';
 import { JUMP_SPEED, RUN_SPEED, STEP_H, TICK_HZ } from '../constants/core';
-import { PLASMA_SPEED, RAIL_RANGE, RIFLE_RANGE, RIFLE_SPEED } from '../constants/guns';
+import { RING_R } from '../constants/guns';
 import type { Vec3 } from '../nav';
 import { unseen } from '../ninja/clouds';
 import { eyeHeight, floorAt, forward, gravity, norm } from '../physics';
 import { stepOf } from '../plasma';
-import { CUT, FLAG, KEY } from '../types';
+import { CUT, FLAG } from '../types';
 import type { PlayerState } from '../types';
 import type { World } from '../world';
 import {
@@ -22,9 +21,6 @@ import {
   DASHY,
   DASH_GAP,
   FIRE,
-  FLAK,
-  FLAK_BLAST,
-  FLAK_NEAR,
   FORWARD,
   HEAR,
   HUNT_Y,
@@ -34,7 +30,6 @@ import {
   MEMORY,
   NEAR,
   PAST,
-  RANGE,
   RIGHT,
   SIDE,
   SPECIAL,
@@ -44,6 +39,8 @@ import {
   VIEW,
   WARN,
 } from './constants';
+import type { Arm } from './arsenal';
+import { calm, chained, fitting, KEEP, sightOf } from './arsenal';
 import { flat, keysFor, toward, turn } from './geometry';
 import { BotMove } from './movement';
 import type { Intent, Seen, Sight } from './types';
@@ -54,27 +51,28 @@ export const fails = (id: number, shots: number, fail: number): boolean =>
 
 export class BotCombat extends BotMove {
   /**
-   * Whether it takes the flak shotgun in hand (the user, 2026-12-01): against the enemy it fights
-   * within FLAK_NEAR with a shell to fire or no other gun loaded; out of a fight to load its barrels,
-   * or when it has no other gun. Farther, its other guns: the flak's shards fall apart past that.
+   * The weapon the bot takes in hand (the user, 2026-12-04), by how far the enemy it fights is: one
+   * of those that fit, kept KEEP ticks or more while it still does. Out of a fight the last one for
+   * as long, then the one it goes about with (calm()).
    */
-  protected shotgun(s: Sight): boolean {
+  protected choose(s: Sight): Arm {
     const p = s.me.state;
-    const flak = p.flak ?? -1;
-    if (flak <= 0 || s.kit?.hunter) {
-      return false;
+    if (chained(p) && this.arm) {
+      return this.arm;
     }
-    const other = (p.rail ?? 0) > 0 || (p.rifle ?? 0) > 0 || p.ammo > 0;
-    const foe = this.foe >= 0 ? s.others.find(o => o.id === this.foe && !o.state.down) : undefined;
+    const foe = s.others.find(o => o.id === this.foe && !o.state.down)?.state;
     if (!foe) {
-      return !other || (p.shells ?? 0) < Math.min(FLAK_LOAD, flak);
+      const keep = s.kit?.katana && this.arm && this.ticks < this.armed;
+      return (this.arm = keep ? this.arm! : calm(s.kit, p));
     }
-    const q = foe.state;
-    if (flat(p.x, p.z, q.x, q.z) > FLAK_NEAR) {
-      return !other;
+    const d = flat(p.x, p.z, foe.x, foe.z);
+    const fit = fitting(s.kit, p, d, foe.y - p.y, this.arm?.keys === BLADE);
+    if (!this.arm || !fit.includes(this.arm) || this.ticks >= this.armed) {
+      // No draw for a single one: its other draws stay as they were.
+      this.arm = fit.length > 1 ? fit[Math.floor(this.rnd() * fit.length)] : fit[0];
+      this.armed = this.ticks + KEEP + (fit.length > 1 ? Math.floor(this.rnd() * KEEP) : 0);
     }
-    // Empty in a fight: another gun now rather than stand a reload in his fire.
-    return (p.shells ?? 0) > 0 || !other;
+    return this.arm;
   }
 
   /**
@@ -175,9 +173,9 @@ export class BotCombat extends BotMove {
   }
 
   /** The look and the trigger at the enemy to fight now, if any. */
-  protected fight(s: Sight, free: boolean, weapon: number): { keys: number } | undefined {
+  protected fight(s: Sight, free: boolean): { keys: number } | undefined {
     this.flinch = 0;
-    const { me, others, flags } = s;
+    const { me, others, flags, world } = s;
     const p = me.state;
     // A route leg and a carrier heading home keep their movement keys instead of fighting.
     const side = sideOf(me.team);
@@ -191,22 +189,8 @@ export class BotCombat extends BotMove {
       return undefined;
     }
     const eye: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
-    const rail = weapon === KEY.RAIL;
-    const rifle = weapon === KEY.RIFLE;
-    const flak = weapon === FLAK;
-    // With the flak shotgun it still sees as far as its other guns reach, to change back to them.
-    const range = rail
-      ? RAIL_RANGE
-      : rifle
-        ? RIFLE_RANGE
-        : flak
-          ? Math.max(
-              FLAK_NEAR,
-              (p.rail ?? 0) > 0 ? RAIL_RANGE : 0,
-              (p.rifle ?? 0) > 0 ? RIFLE_RANGE : 0,
-              p.ammo > 0 ? RANGE : 0,
-            )
-          : RANGE;
+    const { arm = calm(s.kit, p) } = this;
+    const range = sightOf(s.kit, p);
     const carrier = flags[side].state === FLAG.CARRIED ? flags[side].by : -1;
     let foe: Seen | undefined;
     let best = Infinity;
@@ -264,7 +248,7 @@ export class BotCombat extends BotMove {
     }
     this.met.set(foe.id, this.ticks);
     const d = flat(p.x, p.z, q.x, q.z);
-    const blade = weapon === BLADE || !!(p.swing && p.wield);
+    const blade = arm.keys === BLADE || !!(p.swing && p.wield);
     // His speed as it makes it out, late; the lead a share of the ball's flight.
     const v = this.speed;
     const k = this.persona.track;
@@ -273,10 +257,7 @@ export class BotCombat extends BotMove {
       v[1] + (q.vy - v[1]) * k,
       v[2] + (q.vz - v[2]) * k,
     ];
-    // Both barrels at once at point-blank range, else one barrel of shards.
-    const blast = flak && (p.shells ?? 0) >= FLAK_LOAD && d <= FLAK_BLAST;
-    const speed = rifle ? RIFLE_SPEED : flak ? (blast ? PELLET_SPEED : FLAK_SPEED) : PLASMA_SPEED;
-    const lead = blade || rail ? 0 : (this.persona.lead * d) / speed;
+    const lead = blade || !arm.speed ? 0 : (this.persona.lead * d) / arm.speed;
     const [tx, ty, tz] = [q.x + v[0] * lead, q.y + 1.1 + v[1] * lead, q.z + v[2] * lead];
     // The aim wanders about him, never still on him, the more as he crosses its view or it moves.
     const [ux, uz] = [(q.x - p.x) / Math.max(d, 0.1), (q.z - p.z) / Math.max(d, 0.1)];
@@ -310,27 +291,31 @@ export class BotCombat extends BotMove {
       const inReach = d < CUTS[CUT.SLASH].reach && Math.abs(q.y - p.y) < HUNT_Y;
       return { keys: ready && inReach && !p.swing ? (this.rnd() < 0.25 ? SPECIAL : FIRE) : 0 };
     }
-    const armed = rail
-      ? !!p.cap && !p.hot
-      : rifle
-        ? !!p.clip && !p.cool
-        : flak
-          ? !!p.shells && !p.cool
-          : p.ammo > 0 && (p.mag ?? 0) > 0;
-    const reach = rail || rifle || flak ? Math.hypot(d, ty - eye[1]) : d;
-    const pull =
-      p.ammo < 0 && !weapon ? d < 1.4 : armed && !p.reload && reach < (flak ? FLAK_NEAR : range);
+    const near = (o: Seen) =>
+      o.team !== me.team && !o.state.down && flat(p.x, p.z, o.state.x, o.state.z) < RING_R;
+    const keys = arm.pull({
+      p,
+      d: Math.hypot(d, ty - eye[1]),
+      yaw: norm(this.aim + (failing ? aside : 0)),
+      pitch: this.pitch,
+      ready,
+      sure: hit && !failing,
+      t: this.ticks,
+      round: others.filter(near).length,
+      world,
+    });
     // A token is held only by a bot that shoots: not one empty, still reacting or turning.
-    if (!warning && ready && pull) {
+    if (!warning && ready && (keys || this.pulled)) {
       this.hunting = foe.id;
     }
-    const fire = ready && pull && (flak || rail || rifle || this.ticks & 1);
-    // The pistol fires as its trigger is let go, the tick after: the flinch holds through it.
-    this.flinch = failing && (fire || this.pulled) ? aside : 0;
-    this.pulled = !!fire;
-    if (flak) {
-      return { keys: fire ? (blast ? SPECIAL : FIRE) : 0 };
+    // The pistol fires as its trigger is let go, the tick after, and a throw leaves at the end of
+    // its wind-up (`charge`): the flinch holds through both.
+    this.flinch = failing && (keys || this.pulled || p.charge) ? aside : 0;
+    this.pulled = !!keys;
+    // A bomb meant to miss is not aimed up: it falls short.
+    if (arm.lobs && (keys & SPECIAL || p.charge) && hit && !failing) {
+      this.pitch += Math.atan((gravity(world) * d) / (2 * arm.lobs ** 2));
     }
-    return { keys: fire ? FIRE : 0 };
+    return { keys };
   }
 }

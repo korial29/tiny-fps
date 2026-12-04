@@ -135,7 +135,7 @@ Sources: [UT2004 bot internal variables](<https://wiki.beyondunreal.com/UE2:Bot_
 
 The bots take the marine, the ninja and the xenomorph in turn by their name (`BOT_ROLES` in `room.ts`), so a room of eight has all three on each map; the moon offers no ninja and makes him an astronaut (`roleOf()`). The room hands each bot its `Kit` (`Sight.kit`):
 
-- The Hunter, who spawns with his blades alone, detours on attack to the racks that hold his own weapons: the harpoon on the katana rack, the cannon on the rail gun rack and the disc on the rifle rack.
+- The Hunter and the ninja, who spawn with their blades alone, detour on attack to the racks that hold their own weapons (see [weapons by distance](#weapons-by-distance-the-user-2026-12-04)).
 - A class that takes no gun (`Kit.gear` false, the xenomorph) never walks to the rack, and runs at an enemy it sees within `HUNT` (15 m) and `HUNT_Y` (2 m) of its height: its claws reach an arm's length.
 - A class that jumps unlike the marine the routes were flown with (the ninja, the xenomorph, `Kit.jump`) steers every leap in the air to come down on its point, as the moon's `land` legs, still pressing a leg's dash and double jump on their step. Held forward all the way, the xenomorph's jump twice as high overshot the leaps before the enemy tower, caught a wall and fell.
 
@@ -170,10 +170,10 @@ to master match for match (7.13 captures, 6.58 falls, 26.54 blocks).
 
 ## The flak shotgun (the user, 2026-12-01)
 
-The bots fetch the marine's flak shotgun and use it (`shotgun()` and `fight()` in `bot/combat.ts`, `goalOf()` in `bot/goal.ts`, tests in `bot/flak.test.ts`).
+The bots fetch the marine's flak shotgun and use it (`SHOTGUN` in `bot/arsenal.ts`, `goalOf()` in `bot/goal.ts`, tests in `bot/flak.test.ts`).
 
 - **The rack.** On attack, a marine bot detours to its team's flak rack (`TeamDef.flak`) as to the rail gun's and the rifle's, when it has no shotgun or an empty one (`'flak rack'`), but only on its way (`onWay()` in `bot/goal.ts`, the user 2026-12-01): the rack within `FLAK_WAY` (14 m) of it and 14 m of path, the way to the enemy flag no more than `FLAK_OFF` (6 m) longer through it, and that flag farther than `FLAK_FLAG` (40 m). A bot with no shell, no round and no shot left goes back to the gun rack.
-- **The choice** (`FLAK`, `KEY.RAIL | KEY.RIFLE`): with shells carried, it takes the shotgun against the enemy it fights within `FLAK_NEAR` (20 m) while a barrel is loaded; farther, or with both barrels empty, its other guns (the rail gun, the rifle, the gun). With no other gun loaded it keeps the shotgun and lets it reload. Out of a fight it holds it while its barrels are not full and presses R (`KEY.RELOAD`), so the next fight starts with both. The Hunter, the ninja and the xenomorph never take it.
+- **The choice** (`FLAK`, `KEY.RAIL | KEY.RIFLE`): one of the marine's weapons by distance (`SHOTGUN` in `bot/arsenal.ts`), within `FLAK_NEAR` (20 m) while a barrel is loaded. With no other gun loaded it keeps the shotgun and lets it reload. Out of a fight it holds it while its barrels are not full and presses R (`KEY.RELOAD`). The Hunter, the ninja and the xenomorph never take it.
 - **The triggers.** Within `FLAK_BLAST` (6 m) with both barrels loaded, SPECIAL: both barrels' pellets at once. Otherwise FIRE: one barrel of shards, as soon as the barrel is cool. It leads its aim by the shards' 120 m/s (the pellets' 400), and keeps its warning shots and tokens as with the other guns.
 - **No jump off a bridge.** Every bot's dodge (`dodge()` in `bot/combat.ts`) jumps aside only where the strafe's flight lands on a floor, half way and all the way (`RUN_SPEED` for the airtime of `JUMP_SPEED` under the map's gravity: 4.2 m, 8.4 m on the moon). The falls Tranquility gained with the shotgun were fights by its racks at the rille's bridge, not the detours.
 - **The bench** (`npm run botmatch`) counts the frags by weapon (`gunFrags`, `flakFrags` for `FRAG.FLAK`, `railFrags`, `bladeFrags`, `otherFrags`), the shells the bots fired (`flakShells`) and the seconds they held it (`flakHeld`).
@@ -198,7 +198,23 @@ It has no limit on a wall, so its bots climb for their goal and for tactics.
   - 5 cm is clear each way along the wall, at the foot and where `MODE.CLIMB` pulls it up onto the top.
 
   A climb costs its height at `PACE` plus 1 s, so A* takes it when it is the shorter way. The other classes' mesh has no climb.
+
 - **Flying a climb** (`scale()` in `bot/movement.ts`): it runs to the foot, holds forward and the sprint facing the wall, climbs, and the climb onto the top finishes it. Off the wall, or held at the foot for `CLIMB_TRY` ticks, the link costs more (`Edge.fails`) and it plans anew. Every climb of Highline, Tranquility and Landfall is flown in tests, by the route flyer (`nav.climb.test.ts`) and by the bot's pilot (`bot/climb.test.ts`).
 - **The ambush** (`bot/lurk.ts`): an enemy in sight comes its way, between 10 and 30 m. On a draw of one in two, at most once every 6 s, it goes to a climbable wall within 8 m on its floor, on his side, and up it 2.5 m. There it hangs still, watching him. When he is within 7 m and not above it, it leaps off the wall at him, looking up off the wall so it kicks out more than it drops. In the air it dashes within 4 m, at his height, which is the pounce. Hurt on the wall, it leaps if he is within 14 m, else it lets go. It gives up after 12 s.
 - **Fleeing up:** at a third of its health or under, on a floor, with an enemy's gun on it from beyond 4 m, it climbs over the nearest wall within 10 m that does not lead toward him. On the top it walks back from the edge while he sees it, and stands out of his sight for up to 5 s, or until he comes within 10 m. It flees at most once every 6 s.
 - **Flag duties first.** A carrier to chase, a flag to bring home or to return calls off an ambush or a flight.
+
+## Weapons by distance (the user, 2026-12-04)
+
+Every bot uses all the weapons it has found: hand to hand close by, what it throws or shoots farther (`bot/arsenal.ts`, tests in `bot/arsenal.test.ts`). Each weapon (`Arm`) has the distances it is for, whether it is loaded, and its own trigger. Among those that fit, the bot draws one and keeps it 2 to 4 s (`KEEP`, `choose()` in `bot/combat.ts`).
+
+| Class             | Close by                     | Farther                                                                                                                                             |
+| ----------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Marine, astronaut | katana (2.5 m), flak shotgun | flak to 20 m, rail gun to 30 m (its discharge when two are round it), pistol with bursts to 35 m, laser rifle from 15 m with a grenade now and then |
+| Ninja             | katana, kusarigama (5 m)     | hook to 11 m, shuriken to 20 m, bombs from 10 to 25 m (a smoke bomb when low), bow from 15 m                                                        |
+| Hunter            | blades (5 m)                 | pistol to 18 m, disc from 7 m, shoulder cannon from 12 m, harpoon from 18 m                                                                         |
+
+- **Racks.** The ninja fetches his four weapons, the Hunter his pistol too, and both fill an empty one again, only where the rack is on the way (`onWay()`). The Hunter's harpoon, cannon and disc keep the plain detour when he has not found them.
+- **The hook** is not thrown where a miss would catch a wall and pull the bot there (`walled()`).
+- **Blocks.** A marine who fights with his katana locks blades for 5 s, which the bench counts as a block: 44 a match on Highline (master 21).
+- **Measured** on 24 matches of Highline, before the bombs and the last katana distance: 6.1 captures a match with the new detours, 8.1 without (master 8.9). Whether the walk or the better armed defenders cost them was not settled: the user called off the comparison.

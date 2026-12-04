@@ -259,6 +259,7 @@
   "src/shared/beach/wreck.test.ts": 0.3,
   "src/shared/blade.test.ts": 0,
   "src/shared/boons.test.ts": 1.5,
+  "src/shared/bot/arsenal.test.ts": 0.4,
   "src/shared/bot/climb.test.ts": 2.7,
   "src/shared/bot/combat.test.ts": 0.3,
   "src/shared/bot/fair.test.ts": 0.1,

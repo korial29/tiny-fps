@@ -236,21 +236,44 @@ export class BotGoal extends BotCombat {
   }
 
   /**
-   * The rack of `homes` with a weapon it has not, within RACK_WAY of walk. The Hunter, whose blades
-   * are all he spawns with, finds his own on the racks (the user, 2026-11-26): the harpoon on the
-   * katana's, the cannon on the rail gun's and the disc on the rifle's.
+   * The rack of `homes` with a weapon it has not, within RACK_WAY of walk. The Hunter and the ninja,
+   * whose blades are all they spawn with, find their own on the racks (the user, 2026-11-26 and
+   * 2026-12-04), and fill there again those they have emptied: on the katana's the harpoon or the
+   * bow, on the gun's the pistol or the shuriken, on the rail gun's the cannon or the kusarigama, on
+   * the rifle's the disc or the bombs.
    */
   protected detour(s: Sight, homes: readonly TeamDef[]): Vec3 | undefined {
     const p = s.me.state;
     const { world } = s;
-    const own = !!s.kit?.hunter;
+    const ninja = !!s.kit?.ninja;
+    const own = !!s.kit?.hunter || ninja;
+    const way = (rack: Vec3 | undefined) => !!s.solo || this.onWay(s, rack);
     if ((s.kit?.gear ?? true) && (!s.kit?.katana || own)) {
       const choices = homes.flatMap((home): [Vec3 | undefined, boolean, string][] =>
         own
           ? [
-              [home.blade, p.ammo < 0, 'harpoon rack'],
-              [home.rail, (p.rail ?? -1) < 0, 'cannon rack'],
-              [home.rifle, (p.rifle ?? -1) < 0, 'disc rack'],
+              // A rack fills on arrival: stood in its circle (`rack`, `inRifle`), it gives no more.
+              [
+                home.blade,
+                (p.ammo < 0 && !ninja) || (p.ammo <= 0 && !p.rack && way(home.blade)),
+                ninja ? 'bow rack' : 'harpoon rack',
+              ],
+              [
+                home.rack,
+                (p.side ?? -1) <= 0 && !p.rack && way(home.rack),
+                ninja ? 'shuriken rack' : 'pistol rack',
+              ],
+              [
+                home.rail,
+                (p.rail ?? -1) < 0 && (!ninja || way(home.rail)),
+                ninja ? 'kusarigama rack' : 'cannon rack',
+              ],
+              // The disc carried reads 0.
+              [
+                home.rifle,
+                ninja ? (p.rifle ?? -1) <= 0 && !p.inRifle && way(home.rifle) : (p.rifle ?? -1) < 0,
+                ninja ? 'bomb rack' : 'disc rack',
+              ],
             ]
           : [
               [home.rail, (p.rail ?? -1) < 0, 'rail rack'],

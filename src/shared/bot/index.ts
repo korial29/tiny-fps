@@ -26,6 +26,7 @@ import {
   FLAK,
   FORWARD,
   HOVER,
+  JUMP,
   LEFT,
   REPLAN,
   RIGHT,
@@ -34,6 +35,7 @@ import {
   SWING,
   WALK_TURN,
 } from './constants';
+import { drawing } from './arsenal';
 import { at, flat, keysFor, turn } from './geometry';
 import { BotGoal } from './goal';
 import type { BotView, Intent, Sight } from './types';
@@ -45,24 +47,16 @@ export class Bot extends BotGoal {
   /** The input of this tick. */
   public think(s: Sight): Intent {
     const p = s.me.state;
-    const weapon = p.down
-      ? 0
-      : s.kit?.katana && p.blade
-        ? BLADE
-        : this.shotgun(s)
-          ? FLAK
-          : // A Hunter's `rail` counts down his cannon's charge: not a rail gun to take.
-            !s.kit?.hunter && (p.rail ?? 0) > 0
-            ? KEY.RAIL
-            : (p.rifle ?? 0) > 0
-              ? KEY.RIFLE
-              : p.ammo < 0 && p.blade
-                ? BLADE
-                : 0;
+    const arm = this.choose(s);
+    let weapon = p.down ? 0 : arm.keys;
     if (this.foe >= 0 && this.keys & FIRE && p.zapping) {
       this.railWarnings++;
     }
-    const i = sabering(p) && p.wield && !p.down ? this.push() : this.decide(s, weapon);
+    const i = sabering(p) && p.wield && !p.down ? this.push() : this.decide(s);
+    // Its enemy gone, a drawn bow is put away rather than loosed at nobody.
+    if (this.foe < 0 && drawing(p, arm)) {
+      weapon = BLADE;
+    }
     i.keys |= weapon;
     // Out of a fight, the flak shotgun's barrels are loaded before they are empty.
     if (weapon === FLAK && this.foe < 0) {
@@ -109,7 +103,7 @@ export class Bot extends BotGoal {
   }
 
   /** think()'s work. */
-  private decide(s: Sight, weapon: number): Intent {
+  private decide(s: Sight): Intent {
     const t = ++this.ticks;
     const p = s.me.state;
     this.hunting = -1;
@@ -132,7 +126,7 @@ export class Bot extends BotGoal {
     if (s.errand) {
       const e = this.sortie.think(this.id, p, s.errand, t);
       // On guard at the post, it fights whoever comes in sight.
-      const f = e && s.errand.go === 'guard' && !e.keys ? this.fight(s, true, weapon) : undefined;
+      const f = e && s.errand.go === 'guard' && !e.keys ? this.fight(s, true) : undefined;
       if (f) {
         return { keys: f.keys, yaw: norm(this.aim + this.flinch), pitch: this.pitch };
       }
@@ -186,7 +180,7 @@ export class Bot extends BotGoal {
       this.plan(s.world, p, goal);
     }
     const move = this.pilot(p);
-    const fight = this.fight(s, move.free, weapon);
+    const fight = this.fight(s, move.free);
     if (!fight) {
       this.pitch = 0;
       // The carrier turns at once: a swing would cost him the sprint as he runs for it.
@@ -213,7 +207,8 @@ export class Bot extends BotGoal {
     // it keeps to its way sideways rather than stand.
     const keys = move.keys & ~(FORWARD | BACK | LEFT | RIGHT | SPRINT);
     const dirs = move.keys & FORWARD ? keysFor(this.aim, move.yaw) : 0;
-    const side = this.dodge(s.world, p);
+    // The bow is drawn with both feet on the ground: in the air it would be put away.
+    const side = this.dodge(s.world, p) & (drawing(p, this.arm) ? ~(JUMP | DASH) : ~0);
     const out = {
       keys: (side ? dirs & ~(LEFT | RIGHT) : dirs) | side | keys | fight.keys,
       yaw: norm(this.aim + this.flinch),

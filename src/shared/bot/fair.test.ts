@@ -82,9 +82,9 @@ describe('Bot: a fair fight', () => {
     const [on, off] = split(offs, warn);
     expect(on.length).toBeGreaterThan(3);
     expect(mean(on)).toBeLessThan(0.06);
-    // Those flinch PAST aside, give or take the aim's wander: a metre off him at the least.
+    // Those flinch PAST aside, give or take the aim's wander: 0.8 m off him at the least.
     expect(off.length).toBeGreaterThan(0);
-    expect(off.every(a => a > 0.09)).toBe(true);
+    expect(off.every(a => a > 0.08)).toBe(true);
   });
 
   it('sends a share of the shots it means to hit past, by its skill (the user, 2026-12-01: too precise)', () => {

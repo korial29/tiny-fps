@@ -51,4 +51,5 @@ export const RING_BOXES = [
 /** The double damage: on the crown arc's middle. */
 export const FURY: Vec3 = [RING.x[1] - RING.wide / 2, LEVEL.halo, MID];
 
-export const halo = (): Brush[] => [CREST_BOX, ...RING_BOXES];
+/** The crest is slick: the ninja's chain would put him on its top. */
+export const halo = (): Brush[] => [{ ...CREST_BOX, slick: true }, ...RING_BOXES];

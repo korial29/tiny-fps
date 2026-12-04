@@ -605,7 +605,7 @@ describe('ROOFTOPS, the lines the course is laid out for', () => {
     // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xenomorph's, SWIM Landfall's sea.
     expect([...s.modes].sort()).toEqual(
       Object.values(MODE)
-        .filter(m => m !== MODE.RIDE && m !== MODE.CLING && m !== MODE.SWIM)
+        .filter(m => m !== MODE.RIDE && m !== MODE.CLING && m !== MODE.SWIM && m < MODE.TOW)
         .sort(),
     );
     // Every event but the respawn: nothing was rescued.

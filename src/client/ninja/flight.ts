@@ -1,7 +1,15 @@
 // The ninja's projectiles in flight (the user, 2026-11-30): solid, lit, casting no light, each its
 // own model along its way: the shuriken spinning flat, the kunai turning about its length, the
 // arrow straight. The kusarigama's chain and weight are reeling()'s. The tracer draws them with the disc (Tracer.solids()).
-import { ARROW, ARROW_FULL, HOOK, HOOKED, KUNAI, SHURIKEN } from '../../shared/ninja/constants';
+import {
+  ARROW,
+  ARROW_FULL,
+  HOOK,
+  HOOKED,
+  HOOK_FAST,
+  KUNAI,
+  SHURIKEN,
+} from '../../shared/ninja/constants';
 import { add, aim, mix, place, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
@@ -42,7 +50,7 @@ export const flying = (out: Out, p: Vec3, d: Vec3, power: number, clock: number)
 
 /**
  * Appends the kusarigama's chain out of the hand `hand` to its weight at `p`, seen from `eye`: a
- * little slack going out, taut with a foe on it, loose coming back empty.
+ * little slack going out, taut with a foe on it or on a wall, loose coming back empty.
  */
 export const reeling = (out: Out, hand: Vec3, p: Vec3, power: number, eye: Vec3) => {
   const to = sub(p, hand);
@@ -51,7 +59,7 @@ export const reeling = (out: Out, hand: Vec3, p: Vec3, power: number, eye: Vec3)
     return;
   }
   const d = unit(to);
-  const sag = power === HOOKED ? 0 : l * (power === HOOK ? 0.025 : 0.07);
+  const sag = power === HOOKED || power === HOOK_FAST ? 0 : l * (power === HOOK ? 0.025 : 0.045);
   // The weight's point at the ball, its tail on the chain.
   const tail = add(p, mix([0, 0, 0], d, -Math.min(TIED, l)));
   chain(out, hand, tail, sag, eye);

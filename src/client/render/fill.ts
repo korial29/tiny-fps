@@ -236,7 +236,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       for (const p of crowd) {
         const { hook, reel } = runners.get(p.id)!;
         if (hook && hookIn(p)) {
-          whirling(v, p, reel, hook.swing, eye);
+          whirling(v, p, reel, hook.swing, eye, false, world);
         }
       }
       // What glows casts nothing: it comes after the last thing that casts a shadow.

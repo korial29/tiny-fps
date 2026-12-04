@@ -100,6 +100,14 @@ describe('snapshot frame', () => {
     expect([a.charge, a.burst, b.charge, b.burst]).toEqual([60, 2, 0, 1]);
   });
 
+  it('carries the grapple: its wait, the point it caught and the flag that bars it', () => {
+    const on = { mode: MODE.TOW, tow: 255, biteX: -107.96875, biteY: 752, biteZ: 387, laden: true };
+    const players = [player(1, on), player(2)];
+    const [a, b] = decodeSnapshot(encodeSnapshot({ tick: 0, players, ...IDLE }))!.players;
+    expect(a).toMatchObject(on);
+    expect(b).toMatchObject({ tow: 0, biteX: 0, biteY: 0, biteZ: 0, laden: false });
+  });
+
   it('round-trips MODE.RIDE', () => {
     // Seated, the USE that got him in still held, every neighbour of the mode's three bits set.
     const p = player(6, { mode: MODE.RIDE, wall: SIDE.NORTH, jumps: 1, dashes: 1, held: KEY.USE });
@@ -197,9 +205,9 @@ describe('snapshot frame', () => {
     }
     expect(NOBODY).toBeGreaterThanOrEqual(MAX_PLAYERS);
     expect(NOBODY).toBeLessThanOrEqual(255);
-    // The mode is 4 bits (3 and bit 6 of foe), SWIM the last value.
-    expect(Math.max(...Object.values(MODE))).toBe(MODE.SWIM);
-    expect(MODE.SWIM).toBeLessThanOrEqual(15);
+    // The mode is 4 bits (3 and bit 6 of foe), DANGLE the last value.
+    expect(Math.max(...Object.values(MODE))).toBe(MODE.DANGLE);
+    expect(MODE.DANGLE).toBeLessThanOrEqual(15);
     expect(Object.keys(SIDE).length).toBeLessThanOrEqual(8);
     // A slide, a wall-run and a climb end long before t saturates, and the key bits are fifteen.
     expect(SLIDE_TICKS).toBeLessThan(255);

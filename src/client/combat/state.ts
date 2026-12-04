@@ -36,7 +36,8 @@ export type CombatTracer = Pick<
   | 'tesla'
 > &
   Partial<Pick<Tracer, 'ricochet' | 'streak'>>;
-export type CombatBalls = Pick<Balls, 'fire' | 'frame'> & Partial<Pick<Balls, 'flak' | 'bounced'>>;
+export type CombatBalls = Pick<Balls, 'fire' | 'frame'> &
+  Partial<Pick<Balls, 'flak' | 'bounced' | 'free'>>;
 
 /** The combat's dependencies (createCombat's arguments) and its state, made once per combat. */
 export interface CombatState {

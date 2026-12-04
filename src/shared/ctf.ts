@@ -1,7 +1,7 @@
 // Capture the flag, the host's side: the two flags, the score, the match clock and the end of a
 // match. Rules over the players the room hands in, ticked at TICK_HZ; no timer, no DOM, no sockets.
-// The flags never touch the movement: nothing here changes a PlayerState, so prediction is the same
-// with or without them.
+// Nothing here changes a PlayerState: the room tells who carries one (`laden`), which the ninja's
+// grapple alone reads.
 import {
   END_SCREEN,
   FLAG_H,

@@ -32,6 +32,8 @@ export const LIMP = 0.35;
 
 /** Seconds the stump spits sparks, and sparks a second. */
 const SPIT = 1;
+/** Within these seconds of the kusarigama's chain letting go of him, it was its sickle. */
+const STRUCK = 0.4;
 /** Seconds a piece first seen lying has fallen for. */
 const LAIN = 4;
 const SPITS = 12;
@@ -60,6 +62,8 @@ export interface Piece {
   limb: number;
   /** The head a xenomorph ate (LIMB.EATEN), a punch burst (LIMB.BURST) or a xenomorph's limb burst: the stump is drawn, not the piece. */
   eaten?: boolean;
+  /** Cut off by steel, the kusarigama's sickle: the cut bleeds and does not glow. */
+  raw?: boolean;
   /** The joints in the pose of the cut, which the limb is skinned with, and its middle then. */
   s: ReturnType<typeof solve>;
   c: Vec3;
@@ -192,6 +196,8 @@ export const track = (
     rest?: Piece[];
     build?: number;
     look?: Choice;
+    /** Seconds since a kusarigama's chain let go of him. */
+    pulled?: number;
     /** The skeleton as last drawn, which the limb leaves from: the gait's pose without it. */
     s?: ReturnType<typeof solve>;
   },
@@ -217,6 +223,7 @@ export const track = (
         : eaten
           ? stump(limb, s, cut(1, limb, r.build)[+shred])
           : sever(limb, s, r.p, r.build);
+      c.raw = !xeno && k === LIMB.HEAD && (r.pulled ?? Infinity) < STRUCK;
       if (shred && !c.eaten) {
         c.v = c.v.map((x, i) => x + (x - [r.p.vx, r.p.vy, r.p.vz][i]) * (FLING - 1)) as Vec3;
         c.w = c.w.map(x => x * FLING) as Vec3;
@@ -242,7 +249,7 @@ export const track = (
     for (const c of all) {
       if (xeno) {
         tracer?.gore?.(c.at, shred ? SHRED_DROPS : BURST_DROPS, BURST_SPRAY, undefined, true);
-      } else if (c.eaten) {
+      } else if (c.eaten || c.raw) {
         tracer?.gore?.(c.at, SHRED_DROPS, SHRED_SPRAY);
       } else {
         tracer?.shock(c.at);
@@ -257,7 +264,7 @@ export const track = (
       fall(c, dt, floor);
     }
     if (t < SPIT && Math.floor(c.age * SPITS) > Math.floor(t * SPITS)) {
-      if (xeno || c.eaten) {
+      if (xeno || c.eaten || c.raw) {
         tracer?.gore?.(c.at, 1, 1, undefined, xeno);
       } else {
         tracer?.spit(c.at);

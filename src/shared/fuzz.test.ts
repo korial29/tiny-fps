@@ -100,7 +100,7 @@ describe('random play on ROOFTOPS', () => {
     // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xenomorph's, SWIM Landfall's sea.
     expect([...seen].sort()).toEqual(
       Object.values(MODE)
-        .filter(m => m !== MODE.RIDE && m !== MODE.CLING && m !== MODE.SWIM)
+        .filter(m => m !== MODE.RIDE && m !== MODE.CLING && m !== MODE.SWIM && m < MODE.TOW)
         .sort(),
     );
     expect(events).toBe(Object.values(EV).reduce((a, b) => a | b, 0));

@@ -1,6 +1,7 @@
 import { DASH_COOLDOWN, DASH_TICKS } from '../../shared/constants/movement';
 import { DOWN_TICKS } from '../../shared/constants/guns';
 import { TICK_HZ } from '../../shared/constants/core';
+import { onChain } from '../../shared/ninja/grapple';
 import { TOWARD, floored } from '../../shared/physics';
 import { FALL, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
@@ -35,7 +36,7 @@ export const update = (me: State, p: PlayerState, dt: number, floor?: Floor, sea
   dt = clamp(dt, 0, 0.1);
   me.fresh = !me.known || Math.hypot(p.x - me.q.x, p.y - me.q.y, p.z - me.q.z) > TELEPORT;
   const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH;
-  const air = p.mode == MODE.AIR;
+  const air = p.mode == MODE.AIR || onChain(p.mode);
   // The stride sees the velocity a moment late, so that a stop or a turn moves the feet smoothly.
   const set = (i: number, to: number, w: number) => {
     if (me.fresh) {

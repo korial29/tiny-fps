@@ -2,8 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { HOOK, HOOKED, HOOK_BACK, HOOK_RANGE, REAP } from '../../../shared/ninja/constants';
 import { REAP_MARK } from '../../../shared/ninja/hook';
+import { TICK_HZ } from '../../../shared/constants/core';
 import { STILL } from '../../../shared/physics';
 import type { PlayerState } from '../../../shared/types';
+import { build } from '../../../shared/world';
 import { STRIDE } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { yumi } from '../arms';
@@ -49,7 +51,7 @@ describe('the kusarigama, drawn', () => {
   });
 
   it('whirls, throws, hauls, then has the weight back in the hand', () => {
-    const w = { ...newWind(), kind: THROWN.HOOK, release: 0.25, t: 0.12 };
+    const w = { ...newWind(), kind: THROWN.HOOK, release: 0.25, t: 0.15 };
     const r = newReel();
     expect(beatOf(w, r)).toMatchObject({ cast: 0, held: true });
     expect(beatOf(w, r).whirl).toBe(1);
@@ -129,5 +131,36 @@ describe('the kusarigama, drawn', () => {
       reelOn(r, undefined, 1 / 60, me);
     }
     expect(blade().all).toBe(0);
+  });
+
+  it('keeps the whirling sickle on this side of a wall', () => {
+    const wall = -1.2;
+    const world = build({
+      brushes: [{ min: [-9, -1, wall - 1], max: [9, 8, wall], top: 0, side: 0 }],
+      teams: [
+        { base: [0, 0, 0], spawns: [[0, 0, 0, 0]] },
+        { base: [0, 0, 0], spawns: [[0, 0, 0, 0]] },
+      ],
+      floor: -25,
+      sun: { dir: [0, 1, 0], color: [1, 1, 1] },
+      sky: [
+        [0, 0, 1],
+        [1, 1, 1],
+      ],
+    });
+    const p = { ...STILL, x: 0, y: 0, z: 0, yaw: 0, pitch: 0 } as PlayerState;
+    const deepest = (w?: typeof world) => {
+      const r = { ...newReel(), reap: 1 };
+      let z = 0;
+      for (let k = 0; k < REAP.ticks; k++) {
+        r.sweep = k / TICK_HZ;
+        const v: number[] = [];
+        whirling(v, p, r, [0.25, 1.4, -0.3], [0, 1.6, 0], true, w);
+        z = Math.min(z, ...v.filter((_, i) => i % STRIDE === 2));
+      }
+      return z;
+    };
+    expect(deepest()).toBeLessThan(wall - 0.5);
+    expect(deepest(world)).toBeGreaterThan(wall);
   });
 });

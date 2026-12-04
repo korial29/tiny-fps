@@ -361,13 +361,15 @@ export const stance = (r: Runner) => {
   // The ninja's throws take his right arm (ninja/throw.ts), from his eye along his look.
   const th = r.look?.role === ROLE.NINJA && !busy ? throwOf(p, r.wind) : undefined;
   // His left hand off any grip, loose before his belly, while a weapon to throw is in his right.
-  const hooked = r.look?.role === ROLE.NINJA && !busy && !stowed(p) && hookIn(p);
+  const free = r.look?.role === ROLE.NINJA && !busy;
+  const hooked = free && !stowed(p) && hookIn(p);
   const loose = r.look?.role === ROLE.NINJA && !busy && !hooked && thrownOf(p, r.wind) >= 0;
   r.hook = undefined;
-  if (hooked) {
-    // The kusarigama takes both his arms.
+  if (hooked || (free && r.reel.take > 0.02)) {
+    // The kusarigama takes both his arms, and lets go of them once put away.
     pose = { ...pose, rot: pose.rot.slice() };
-    r.hook = hookRunner(pose, p, r.wind, r.reel, s.pos[J.HEAD], r.t, r.gait.phase);
+    const held = hookRunner(pose, p, r.wind, r.reel, s.pos[J.HEAD], r.t, r.gait.phase);
+    r.hook = hooked ? held : undefined;
     s = solve(pose);
   }
   if (th || loose) {

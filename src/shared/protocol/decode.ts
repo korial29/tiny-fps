@@ -124,6 +124,11 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
       flaked: (v.getUint8(o + 66) & 4) > 0,
       inFlak: (v.getUint8(o + 66) & 8) > 0,
       sided: v.getUint8(o + 62) > 127,
+      laden: (v.getUint8(o + 66) & 16) > 0,
+      tow: v.getUint8(o + 67),
+      biteX: v.getInt16(o + 68) / BALL_POS,
+      biteY: v.getInt16(o + 70) / BALL_POS,
+      biteZ: v.getInt16(o + 72) / BALL_POS,
     });
   }
   const rovers: Rover[] = [];

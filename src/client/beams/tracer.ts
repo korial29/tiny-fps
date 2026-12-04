@@ -268,6 +268,7 @@ export const createTracer = (): Tracer => {
       }
     },
     chain: id => balls.find(o => o.hand && o.by === id),
+    pulled: id => balls.some(o => o.on === id),
     solids(out) {
       for (const { p, d, power, smoke, hand } of balls) {
         if (hand) {

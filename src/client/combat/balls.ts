@@ -39,9 +39,18 @@ import type { Flying } from '../../shared/plasma';
 import type { Ball, PlayerState } from '../../shared/types';
 import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
-import { HOOK, HOOKED, HOOK_BACK, HOOK_COOL, chainKind } from '../../shared/ninja/constants';
+import {
+  GRAPPLE,
+  HOOK,
+  HOOKED,
+  HOOK_BACK,
+  HOOK_COOL,
+  HOOK_FAST,
+  TOW_OUT,
+  chainKind,
+} from '../../shared/ninja/constants';
 import type { Orb } from '../beams';
-import { arrived } from '../ninja/hooked';
+import { arrived, far } from '../ninja/hooked';
 import type { Vec3 } from '../mesh';
 
 /** Metres of slack round a body for onBody(): the wire keeps a ball's place to 1/32 m. */
@@ -68,6 +77,8 @@ export const onBody = (b: Ball, p: Pick<PlayerState, 'x' | 'y' | 'z' | 'mode'>):
 /** Seconds a ball takes to come from the muzzle onto its line, and the metres of its trail. */
 export const CATCH = 0.12;
 export const TRAIL = 1.2;
+/** How far from the wall the kusarigama's bite sparks, and from the hand its weight is in it (m). */
+const [SPARK, HAND] = [0.25, 0.8];
 /** A flak pellet's streak, metres: long, so that the double blast's cone reads at 150 m/s. */
 export const PELLET_TRAIL = 4;
 
@@ -96,11 +107,19 @@ interface Flight {
   path?: Vec3[];
   /** An own flak shard's bounces: the tick of each and where, in order, till each is seen (sparks). */
   kinks?: [number, Vec3][];
+  /** The own kusarigama's chain: `end` is a wall it holds on. */
+  fast?: boolean;
   /** Another's grenade: its speed along `d` at `o`, m/s. */
   v?: number;
   /** A ship's missile: it flies straight, and bursts MISSILE_R wide. */
   missile?: boolean;
   returning?: boolean;
+  /** The kusarigama's chain on a wall (HOOK_FAST): its bite has been seen. */
+  bit?: boolean;
+  /** The own chain has let go of a foe it pulled. */
+  late?: boolean;
+  /** The own chain off its wall before the host's word of it: it comes back on its own. */
+  freed?: boolean;
 }
 
 /** A thing thrown that comes back: the Hunter's disc turning back and caught; the kusarigama's chain catching a foe, its sickle striking him as he arrives, and reeled in empty. */
@@ -126,6 +145,8 @@ export interface Balls {
     /** Whether a player's grenades are smoke bombs (a ninja's). */
     smoke?: (id: number) => boolean,
   ): { orbs: Orb[]; bursts: Burst[] };
+  /** The own ninja `id` has let go of his wall at `now` (ms): his chain comes back at once. */
+  free(id: number, now: number): void;
   /** Where flak shards bounced as of the last frame(): the others' as their snapshots turned, the own as drawn. */
   bounced(): Vec3[];
 }
@@ -165,10 +186,12 @@ export const createBalls = (world: World): Balls => {
   let passed: Vec3[] = [];
 
   /** An own ball `b` fired by `by` at `now`, flying straight to the wall it bursts on, as the host's fly() finds it. */
-  const straight = (by: number, b: Flying, now: number) => {
+  const straight = (by: number, b: Flying, now: number, onto?: Vec3) => {
     const [o, d]: Vec3[] = [at(b), [b.dx, b.dy, b.dz]];
     const key = (by << 8) | b.id;
     const r = ray(world, o, d, b.left, radiusOf(b));
+    // The kusarigama's chain flies on to the wall the throw catches (ninja/grapple.ts).
+    const bite = b.power === HOOK ? onto : undefined;
     spent.delete(key);
     live.set(key, {
       own: true,
@@ -177,7 +200,8 @@ export const createBalls = (world: World): Balls => {
       o,
       t: now,
       d,
-      ...(b.power === DISK ? {} : { end: o.map((v, i) => v + d[i] * r) as Vec3 }),
+      ...(b.power === DISK ? {} : { end: bite ?? (o.map((v, i) => v + d[i] * r) as Vec3) }),
+      fast: !!bite,
       pop: b.power !== DISK && b.power !== HOOK && r < b.left,
       // The kusarigama's chain waits at its end for the host's word, never past its next throw.
       due: b.power === HOOK ? now + (HOOK_COOL / TICK_HZ) * 1000 : Infinity,
@@ -220,7 +244,7 @@ export const createBalls = (world: World): Balls => {
         });
         return;
       }
-      straight(p.id, b, now);
+      straight(p.id, b, now, p.tow === TOW_OUT ? [p.biteX!, p.biteY!, p.biteZ!] : undefined);
     },
 
     flak(p, now, buck) {
@@ -299,10 +323,12 @@ export const createBalls = (world: World): Balls => {
           if (!chain) {
             discSounds.push({ kind: 'catch', at: at(b), by: b.by });
           }
-          f.returning = false;
+          // Another's chain, seen late, is still on its way to the hand.
+          f.returning = chain && !own;
         }
         if (own) {
-          if (f && returning) {
+          if (f && returning && !f.freed) {
+            f.late ||= f.power === HOOKED && b.power === HOOK_BACK;
             [f.o, f.t, f.d, f.power, f.returning] = [
               at(b),
               now,
@@ -333,7 +359,7 @@ export const createBalls = (world: World): Balls => {
         }
         if (b.burst) {
           [f.end, f.pop, f.due] = [at(b), !chain, now];
-        } else {
+        } else if (b.power !== HOOK_FAST || f.power !== HOOK_FAST) {
           // Another's flak shard that turned since the last snapshot bounced off a brush.
           if (b.power === FLAK_SHARD && dot(f.d, f.d) > 0 && dot(f.d, [b.dx, b.dy, b.dz]) < 0.999) {
             bounced.push(at(b));
@@ -356,6 +382,15 @@ export const createBalls = (world: World): Balls => {
       }
     },
 
+    free(id, now) {
+      for (const f of live.values()) {
+        if (f.own && f.by === id && f.power === HOOK_FAST) {
+          [f.t, f.power, f.returning, f.freed] = [now, HOOK_BACK, true, true];
+          discSounds.push({ kind: 'rattle', at: f.o, by: id });
+        }
+      }
+    },
+
     bounced: () => passed,
 
     frame(now, muzzle, discSound, gold, smoke) {
@@ -373,6 +408,11 @@ export const createBalls = (world: World): Balls => {
       for (const [key, f] of live) {
         const t = f.own ? now : now - INTERP_DELAY;
         const nade = f.power === NADE;
+        if (f.fast && f.power === HOOK && far(f.end!, f.o) <= ((t - f.t) * speedOf(f)) / 1000) {
+          // The own chain is at its wall: there till the host brings it back, or the longest pull is over.
+          [f.o, f.t, f.end, f.power] = [f.end!, t, undefined, HOOK_FAST];
+          f.due = now + ((GRAPPLE.most + GRAPPLE.hang) / TICK_HZ) * 1000;
+        }
         const dt = (t - f.t) / 1000;
         const s = ((t - f.t) * speedOf(f)) / 1000;
         const tick = Math.max(0, dt * TICK_HZ);
@@ -424,15 +464,36 @@ export const createBalls = (world: World): Balls => {
         }
         // The kusarigama's chain stays at its end until it turns back.
         const go = f.power === HOOK && f.end ? Math.min(s, Math.hypot(...sub(f.end, f.o))) : s;
-        let p = f.o.map((v, i) => v + f.d[i] * go) as Vec3;
+        let p = f.o.map(
+          (v, i) => v + f.d[i] * (f.power === HOOK_FAST ? Math.min(go, 0) : go),
+        ) as Vec3;
+        if (f.power === HOOK_FAST && s >= 0 && !f.bit) {
+          // Steel on the wall: a shard's sparks and ping.
+          f.bit = true;
+          // In front of the wall, which would hide half of its glow.
+          bounces.push(f.o.map((v, i) => v - f.d[i] * SPARK) as Vec3);
+        }
         let d = f.d;
         if (f.returning) {
           const target = muzzle(f.by);
           if (target) {
             const delta = target.map((v, i) => v - f.o[i]);
             const distance = Math.hypot(...delta) || 1;
-            d = delta.map(v => v / distance) as Vec3;
+            if (f.freed && s >= distance) {
+              spent.add(key);
+              live.delete(key);
+              continue;
+            }
+            // Another's, seen late, is still on its way to where the host has it: not behind the hand.
+            d = s < 0 ? f.d : (delta.map(v => v / distance) as Vec3);
             p = f.o.map((v, i) => v + d[i] * Math.min(distance, s)) as Vec3;
+            if (chainKind(f.power)) {
+              // The host reels it in to the eye: the last of the way goes to the hand.
+              const k = Math.min(Math.max((2 * HAND - far(p, target)) / HAND, 0), 1);
+              for (let i = 0; i < 3; i++) {
+                p[i] += (target[i] - p[i]) * k;
+              }
+            }
           }
         }
         if (nade || f.path) {
@@ -472,7 +533,11 @@ export const createBalls = (world: World): Balls => {
           arc: f.arc,
           gold: !!gold?.(f.by),
           smoke: nade && !!smoke?.(f.by),
-          ...(chainKind(f.power) && { hand: muzzle(f.by) ?? from, by: f.by }),
+          ...(chainKind(f.power) && {
+            hand: muzzle(f.by) ?? from,
+            by: f.by,
+            late: f.late && arrived(f.o, muzzle(f.by)),
+          }),
         });
       }
       return { orbs, bursts };

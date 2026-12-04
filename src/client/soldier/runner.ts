@@ -20,6 +20,7 @@ import { shaved } from '../skin/head';
 import { createTrail } from '../trail';
 import { newWind } from '../ninja/wind';
 import { newReel } from '../ninja/kusarigama/beat';
+import { hookIn } from '../ninja/kusarigama/view';
 import { far } from './common';
 import { fried, grasp } from './grasp';
 import type { Runner } from './types';
@@ -95,7 +96,7 @@ export const createRunner = (
     dash: +dashing(p),
     since: 1e3,
     wind: newWind(),
-    reel: newReel(),
+    reel: { ...newReel(), take: +(hookIn(p) && look?.role === ROLE.NINJA) },
     aim: 0,
     focus: far(p),
     prog: -1,

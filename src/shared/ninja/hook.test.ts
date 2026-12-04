@@ -167,10 +167,12 @@ describe('the kusarigama’s chain through the room', () => {
     }
   });
 
-  it('comes back empty from the end of its range and from a wall', () => {
+  it('comes back empty from the end of its range and from a wall it cannot hold', () => {
     const far = duel(FLAT, { x: HOOK_RANGE + 2 });
     expect(far.cast()).toEqual([HOOK, HOOK_BACK]);
-    const wall = duel(arena([...FLAT.brushes, box([4, 1, -5], [4.5, 5, 5])]), { x: 7 });
+    const wall = duel(arena([...FLAT.brushes, { ...box([4, 1, -5], [4.5, 5, 5]), slick: true }]), {
+      x: 7,
+    });
     expect(wall.cast()).toEqual([HOOK, HOOK_BACK]);
     for (const d of [far, wall]) {
       expect([d.foe.hp, d.foe.stun]).toEqual([d.hp, 0]);

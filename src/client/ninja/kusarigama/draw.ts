@@ -7,14 +7,15 @@ import type { Out } from '../../verts';
 import { JOINT as J } from '../../rig';
 import type { solve } from '../../rig';
 import type { Lod } from '../parts';
-import { fistOf, shaftOf, whirled } from './arms';
+import { shaftOf, whirled } from './arms';
 import type { Beat } from './beat';
 import { chain } from './chain';
 import { SHAFT, WEIGHT, sickle, weight } from './model';
 import { THROWN_OUT } from './whirl';
+import { channel, outlet } from './wrist';
 
 /** How far the weight hangs from the fist, his own view's and the others' (m). */
-const HANG = { own: 0.085, seen: 0.28 };
+const HANG = { own: 0.07, seen: 0.28 };
 /** How much longer the chain is let out as it whirls (m). */
 const LET = { own: 0.07, seen: 0.2 };
 
@@ -43,7 +44,8 @@ export const drawHook = (
   lean: [number, number],
   both = true,
 ) => {
-  const at = fistOf(s.pos[J.HAND_R], s.rot[J.HAND_R], false);
+  const right = [s.pos[J.HAND_R], s.rot[J.HAND_R], false] as const;
+  const [at] = channel(...right);
   const axes = shaftOf(s.rot[J.HAND_R]);
   const flown = b.reap >= THROWN_OUT;
   // Whirling, the chain has its links out there: another's hands keep a plain line.
@@ -54,17 +56,18 @@ export const drawHook = (
   if (!both) {
     return;
   }
-  const fist = fistOf(s.pos[J.HAND_L], s.rot[J.HAND_L], true);
-  // From the butt's ring; hauling, from the right fist, which has closed on the chain (but to cut).
-  const haul = b.haul * (1 - b.cut);
-  const ring = mix(
-    add(at, mix([0, 0, 0], axes[2], -(SHAFT.butt + SHAFT.ring + 0.012))),
-    at,
-    flown ? 1 : haul,
-  );
-  const apart = Math.hypot(ring[0] - fist[0], ring[1] - fist[1], ring[2] - fist[2]);
+  const left = [s.pos[J.HAND_L], s.rot[J.HAND_L], true] as const;
+  // Through the left fist: in under its little finger, out past its thumb.
+  const [tail, fist] = [outlet(...left, true), outlet(...left)];
+  // From the butt's ring, or from the right fist the sickle has left.
+  const ring = flown
+    ? outlet(...right, true)
+    : add(at, mix([0, 0, 0], axes[2], -(SHAFT.butt + SHAFT.ring + 0.006)));
+  const apart = Math.hypot(ring[0] - tail[0], ring[1] - tail[1], ring[2] - tail[2]);
+  // Hung from one to the other it has no belly.
+  const flat = Math.hypot(ring[0] - tail[0], ring[2] - tail[2]) / (apart || 1);
   // From the fist on: its whole links are the ones in sight.
-  chain(out, fist, ring, Math.max(0.02, 0.16 - 0.25 * apart) * (1 - haul), links);
+  chain(out, tail, ring, flat * Math.max(0.02, 0.16 - 0.25 * apart), links);
   if (!b.held) {
     return;
   }
@@ -73,7 +76,8 @@ export const drawHook = (
   const hang = unit([lean[0], -1, lean[1]]);
   const d = b.whirl > 0.001 ? unit(mix(hang, turn(whirled(b.spin)), b.whirl)) : hang;
   const end = add(fist, mix([0, 0, 0], d, long));
-  chain(out, fist, end, 0, links);
+  // Its last link in the weight.
+  chain(out, fist, add(end, mix([0, 0, 0], d, 0.006)), 0, links);
   plumb(out, end, d, lod);
 };
 

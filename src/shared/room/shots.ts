@@ -30,7 +30,7 @@ import { FRAG } from '../protocol/text';
 import { HOOK, HOOKED, HOOK_BACK, hpOf, ninjaKind } from '../ninja/constants';
 import { burstOf, shred } from '../survival/limbs';
 import { FALL, LIMB } from '../types';
-import { gripHp, reel, turnBack } from './hook';
+import { flyOn, gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -105,8 +105,8 @@ export const shooting = {
       b.power = DISK_RETURN;
       return;
     }
-    // The kusarigama's chain on its way back.
-    if (b.power === HOOKED || b.power === HOOK_BACK) {
+    // The kusarigama's chain on its way back, or on a wall.
+    if (b.tied || b.power === HOOKED || b.power === HOOK_BACK) {
       reel(this, b, by);
       return;
     }
@@ -140,7 +140,7 @@ export const shooting = {
         b.burst = false;
         b.left = 1;
       }
-      // The kusarigama's: a wall, a hull, a parry or the end of its range sends it back empty.
+      // The kusarigama's: a hull or a parry sends it back empty.
       if (b.power === HOOK && (b.burst || b.left <= 0)) {
         turnBack(this, b);
       }
@@ -171,6 +171,10 @@ export const shooting = {
     }
     const foe = foes.find(q => q.state === hit);
     if (!foe) {
+      if (b.power === HOOK && (b.burst || b.left <= 0)) {
+        flyOn(this, b, by);
+        return;
+      }
       turnDiskBack();
       return;
     }

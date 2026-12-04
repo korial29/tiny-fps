@@ -274,7 +274,7 @@ export const soldier = (
   const cuts = r.cut && (r.rest ? [r.cut, ...r.rest] : [r.cut]);
   if (r.cut && cuts && !xeno) {
     const cs = r.rest ? trunk(lod, build) : cut(lod, r.cut.limb, build)[0];
-    if (r.cut.eaten || r.rest) {
+    if (r.cut.eaten || r.cut.raw || r.rest) {
       colors[REGION.CAP] = RAW;
     }
     // Posed by the shader as the whole body is: on the CPU, the skin of a body lying cut close by

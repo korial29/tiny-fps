@@ -2,7 +2,7 @@
 // space as place() takes it (x right, y up, -z forward): the shaft runs forward from the grip at the
 // origin, the blade comes out to the right of its top, its edge toward the hand. Sizes from a
 // Blender blockout. Built once per level of detail (0 far, 1 near, 2 in hand).
-import { GLOSS, SHINE, WEAVE, basis } from '../../mesh';
+import { GLOSS, SHINE, STRIDE, WEAVE, basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { NINJA_IRON, lathe, once, ring } from '../parts';
 import type { Lod } from '../parts';
@@ -13,10 +13,13 @@ export const SHAFT = { top: 0.28, butt: 0.17, ring: 0.02 };
 /** The blade: how far it comes out, its width at the shaft, its thickness, how far under the shaft's top it sits, and how it rises then falls toward the hand. */
 const BLADE = { long: 0.25, wide: 0.05, thick: 0.005, under: 0.03, rise: 0.022, fall: 0.115 };
 
+/** How much the normals of the blade's sides turn over it. */
+const HOLLOW = 0.9;
+
 const WOOD = [0.16, 0.085, 0.045];
 const BAND = [0.46, 0.48, 0.52];
 const BODY = [0.15, 0.15, 0.165];
-const EDGE = [0.82, 0.84, 0.88];
+const EDGE = [0.66, 0.68, 0.72];
 /** The wrap: a dark indigo cord, off the wood's brown. */
 const WRAP = [0.07, 0.075, 0.12];
 
@@ -64,10 +67,23 @@ const blade = (out: number[], lod: Lod) => {
       tri(out, a, b, c, core, rgb, layer);
       tri(out, a, c, d, core, rgb, layer);
     };
+    const from = out.length;
     for (const y of [1, -1]) {
       const [h, g] = [s.half * y, e.half * y];
       quad([s.x, h, s.spine], [e.x, g, e.spine], [e.x, g, e.bevel], [s.x, h, s.bevel], BODY);
       quad([s.x, h, s.bevel], [e.x, g, e.bevel], [e.x, 0, e.edge], [s.x, 0, s.edge], EDGE, SHINE);
+    }
+    for (let v = from; v < out.length; v += STRIDE) {
+      // Hollow ground: as a flat face, the whole of it flashed white in the sun at once.
+      const t = out[v] / BLADE.long;
+      const { spine, edge } = section(t);
+      const n = [
+        out[v + 3] + HOLLOW * (t - 0.5),
+        out[v + 4],
+        out[v + 5] + HOLLOW * ((out[v + 2] - spine) / (edge - spine || 1) - 0.5),
+      ];
+      const l = Math.hypot(...n);
+      n.forEach((x, k) => (out[v + 3 + k] = x / l));
     }
     quad(
       [s.x, s.half, s.spine],

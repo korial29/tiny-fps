@@ -98,9 +98,9 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   }
   p.inRifle = inRifle;
   // The flak rack loads the shotgun's two barrels with the shells, on arrival, for a class that
-  // takes it (Kit.flak: the marine's).
+  // takes it (Kit.flak: the marine's). The Hunter's wrist laser, in the same fields, is on the rocket rack.
   const inFlak = near('flak');
-  if (armed && gear && kit.flak && inFlak && !p.inFlak) {
+  if (armed && gear && kit.flak && !kit.hunter && inFlak && !p.inFlak) {
     [p.flak, p.shells] = [kit.flak, FLAK_LOAD];
   }
   p.inFlak = inFlak;
@@ -108,6 +108,10 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   const inRocket = near('rocket');
   if (armed && gear && kit.rocket && inRocket && !p.inRocket) {
     p.rockets = kit.rocket;
+  }
+  // The Hunter's wrist laser: every map has this rack, not the flak shotgun's.
+  if (armed && kit.hunter && inRocket && !p.inRocket) {
+    p.flak = kit.flak;
   }
   p.inRocket = inRocket;
   // Never more than the class carries: a change of class keeps no marine's ammo on a ninja, and
@@ -120,7 +124,7 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   p.rail = p.rail === undefined ? p.rail : Math.min(p.rail, kit.rail);
   p.rifle = p.rifle === undefined ? p.rifle : Math.min(p.rifle, kit.rifle);
   p.flak = kit.flak ? Math.min(p.flak ?? -1, kit.flak) : -1;
-  p.shells = Math.min(p.shells ?? 0, Math.max(p.flak, 0), FLAK_LOAD);
+  p.shells = kit.hunter ? 0 : Math.min(p.shells ?? 0, Math.max(p.flak, 0), FLAK_LOAD);
   p.rockets = kit.rocket ? Math.min(p.rockets ?? -1, kit.rocket) : -1;
   p.tubes = Math.min(p.tubes ?? 0, Math.max(p.rockets, 0), ROCKET_TUBES);
   [p.mag, p.cap, p.clip] = [

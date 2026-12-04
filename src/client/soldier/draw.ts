@@ -50,6 +50,7 @@ import {
   placeHunterPart,
 } from './hunter';
 import type { HunterLod } from './hunter';
+import { repeaterMuzzle, repeaterPieces } from '../hunter/repeater/draw';
 import { HURT, MAD, WATCH } from './runner';
 import { stance } from './stance';
 import { pool } from '../survival/acid';
@@ -380,6 +381,30 @@ export const soldier = (
           }
         }
       };
+      // His wrist laser on the right forearm, once found on a rack.
+      if ((p.flak ?? -1) >= 0 && !cuts?.some(c => ofLimb(J.FOREARM_R, c.limb))) {
+        const [hand, q] = [joints[J.HAND_R], s.rot[J.FOREARM_R]];
+        for (const [key, vertices, at, turned] of repeaterPieces(
+          hand,
+          q,
+          lod > 2 ? 2 : detail,
+          r.laser,
+          r.repeating ? r.since : Infinity,
+        )) {
+          rigid(
+            key,
+            at,
+            turned,
+            (o, position, rotation) => placeHunterPart(o, vertices, position, rotation),
+            1,
+            true,
+          );
+        }
+        if (r.repeating) {
+          const m = repeaterMuzzle(hand, q, r.laser);
+          r.tip = [m[0] - p.x, m[1] - p.y, m[2] - p.z];
+        }
+      }
       // Less the limbs cut off (limbs.ts), each cut closed by a face; the limbs lie where they fell.
       const own = { ...s, pos: joints };
       put(own, j => !cuts?.some(c => ofLimb(j, c.limb)));

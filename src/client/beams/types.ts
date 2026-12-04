@@ -101,6 +101,8 @@ export interface Tracer {
   shocked(id: number): number;
   /** The Hunter's shoulder cannon's shot from `a` to `b`: a red ball like the pistol's flying there, bursting at `b`. */
   laser(a: Vec3, b: Vec3): void;
+  /** A shot of the Hunter's wrist laser from `a` to `b`: a thin red beam, there at once (hunter/repeater/beam.ts). */
+  pulse(a: Vec3, b: Vec3): void;
   /** Where the shoulder cannon's balls struck since the last call (its shock is heard there). */
   landed(): Vec3[];
   /**

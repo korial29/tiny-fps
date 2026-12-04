@@ -1,17 +1,16 @@
-import { onScreen } from '../../shared/gun';
+import { guides, onScreen } from '../../shared/gun';
 import { eyeHeight } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { hidden } from '../../shared/world';
 import type { build } from '../../shared/world';
 import { SOUND } from '../sfx/sounds';
-import { WEAPON } from '../input';
 import type { Controls } from '../input';
 import type { Renderer } from '../render';
 import type { createAudio } from '../audio';
 import type { createCombat } from '../combat';
 import type { createHud } from '../hud/create';
 
-/** What the Hunter's shoulder cannon needs: the match's parts it reads and drives. */
+/** What the lock of the Hunter's shoulder cannon and wrist laser needs: the match's parts it reads and drives. */
 export interface HunterDeps {
   world: ReturnType<typeof build>;
   audio: ReturnType<typeof createAudio>;
@@ -23,7 +22,7 @@ export interface HunterDeps {
 }
 
 /**
- * The Hunter's shoulder cannon lock (the user, 2026-11-23): it keeps a foe on the screen, closes its
+ * The lock of the Hunter's shoulder cannon and wrist laser (the user, 2026-11-23): it keeps a foe on the screen, closes its
  * triangles on him over three seconds, then follows him. Holds the lock between frames.
  */
 export const createHunter = ({ world, audio, hud, ctl, combat, team }: HunterDeps) => {
@@ -54,8 +53,9 @@ export const createHunter = ({ world, audio, hud, ctl, combat, team }: HunterDep
       youTeam: number,
     ) {
       tracking = false;
-      const laserSelected =
-        ctl.hunter && ctl.weapon === WEAPON.RAIL && !third && !me.down && !driving;
+      // With the cannon or the wrist laser in hand, as the host has it (guides()): the lock is kept
+      // from one to the other.
+      const laserSelected = ctl.hunter && guides(me) && !third && !me.down && !driving;
       const chest = (p: PlayerState): [number, number, number] => [
         p.x,
         p.y + eyeHeight(p) * 0.65,

@@ -1,5 +1,6 @@
 import { STRIDE, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { guides } from '../../shared/gun/aim';
 import type { PlayerState } from '../../shared/types';
 
 import { JOINT as J, JOINTS, PARENT, axis, mul, rest, solve, turn } from '../rig';
@@ -16,11 +17,13 @@ import { HUNTER_REST } from './rest';
 export const unfold = (k: number, out: boolean, dt: number): number =>
   Math.min(1, Math.max(0, k + ((out ? 1 : -1) * dt) / CANNON_SWING));
 /**
- * The Hunter as his arms are posed: with the shoulder cannon in use his hands hold nothing, so he
- * is drawn as with no weapon in hand (not the rail gun's hold, nor the harpoon's).
+ * The Hunter as his arms are posed: with the shoulder cannon or the wrist laser in use his hands
+ * hold nothing, so he is drawn as with no weapon in hand (not the rail gun's hold, the shotgun's, nor
+ * the harpoon's).
  */
-export const handsFree = <P extends Pick<PlayerState, 'railed' | 'ammo' | 'zapping'>>(p: P): P =>
-  p.railed ? { ...p, railed: false, ammo: -1, zapping: false } : p;
+export const handsFree = <P extends Pick<PlayerState, 'railed' | 'flaked' | 'ammo' | 'zapping'>>(
+  p: P,
+): P => (guides(p) ? { ...p, railed: false, flaked: false, ammo: -1, zapping: false } : p);
 /** How far along its swing a cannon folded out by `k` is: a smooth start and stop. */
 export const folded = (k: number): number => k * k * (3 - 2 * k);
 

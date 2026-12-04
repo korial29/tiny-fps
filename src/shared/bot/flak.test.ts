@@ -58,7 +58,15 @@ const play = (me: Seen, others: Seen[], n: number, extra: Partial<Sight> = {}) =
     const intent = bot.think({ me, others, flags: [home, home], world, ...extra });
     // Stood still: the fight is about the trigger and the hand, not the strafe.
     const hands = KEY.FIRE | KEY.SPECIAL | KEY.RAIL | KEY.RIFLE | KEY.RELOAD;
-    const fired = step(me.state, { ...intent, keys: intent.keys & hands, seq }, world, 0);
+    const fired = step(
+      me.state,
+      { ...intent, keys: intent.keys & hands, seq },
+      world,
+      0,
+      true,
+      [],
+      extra.kit,
+    );
     strikes.push(fired);
     keys.push(intent.keys);
   }
@@ -108,10 +116,34 @@ describe('Bot: the flak shotgun', () => {
     expect(strikes).toContain(STRIKE.FLAK);
   });
 
-  it('never takes it as the Hunter', () => {
-    const me = marine();
-    const { keys } = play(me, [enemy(4)], 30, { kit: KITS[ROLE.HUNTER] });
-    expect(keys.some(k => (k & FLAK) === FLAK)).toBe(false);
+  it('fires it as the wrist laser it is for the Hunter: a held stream, never both barrels', () => {
+    const me = marine({ ammo: -1, mag: 0, rail: -1, rifle: -1, shells: 0, flak: 60 });
+    const { keys, strikes } = play(me, [enemy(20)], 120, { kit: KITS[ROLE.HUNTER] });
+    expect(keys.some(k => (k & FLAK) === FLAK)).toBe(true);
+    expect(keys.some(k => k & KEY.SPECIAL)).toBe(false);
+    expect(strikes).toContain(STRIKE.PULSE);
+  });
+
+  it('fetches the wrist laser as the Hunter from the rocket rack on HIGHLINE, even one just passed', () => {
+    const w = build(HIGHLINE);
+    const kit = KITS[ROLE.HUNTER];
+    for (const [team, off] of [
+      [0, -6],
+      [1, 6],
+    ] as const) {
+      const [x, y, z] = HIGHLINE.teams[team].rocket!;
+      const me: Seen = {
+        id: 0,
+        team,
+        state: { ...spawn(team, w, 0, team, kit), x, y, z: z + off },
+      };
+      const bot = new Bot(team);
+      for (let k = 0; k < 600 && (me.state.flak ?? -1) < 0; k++) {
+        const intent = bot.think({ me, others: [], flags: [home, home], world: w, kit });
+        step(me.state, { ...intent, seq: k }, w, team, true, [], kit);
+      }
+      expect(me.state.flak, `team ${team}`).toBe(kit.flak);
+    }
   });
 
   it('walks to its team’s flak rack on its way on HIGHLINE and takes the shotgun, not back to one behind', () => {

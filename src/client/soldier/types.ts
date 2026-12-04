@@ -56,6 +56,10 @@ export interface Runner {
   clinch?: Clinch;
   /** How far the Hunter's shoulder cannon is folded out, 0 stowed to 1 along his look. */
   cannon: number;
+  /** How far his wrist laser's barrels are slid out, 0 to 1. */
+  laser: number;
+  /** The Hunter's wrist laser is in use: his right arm comes up to fire it, the hand empty. */
+  repeating?: boolean;
   /** Seconds since the Hunter's disc came to his hand: its blades unfold over them (discOpen()). */
   disc: number;
   /** The Hunter's arms: how much he stands at ease and how much they are his own (settle()). */

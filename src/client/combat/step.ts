@@ -15,6 +15,9 @@ import { ROCKET_KICK, ROCKET_SHAKE } from './rocket';
 import { fists } from './state';
 import type { CombatState } from './state';
 
+/** How far a shot of the Hunter's wrist laser kicks the look up, 15 a second. */
+const PULSE_KICK = 0.1 * RECOIL;
+
 /** The step's shots: kept for the next frame, and the look kicked up and the view shaken by each. */
 const recoil = (s: CombatState, n: number, a?: PlayerState, b?: PlayerState) => {
   const { ctl, fx, hunter, ninja } = s;
@@ -22,6 +25,11 @@ const recoil = (s: CombatState, n: number, a?: PlayerState, b?: PlayerState) => 
     // What a volley of the rocket launcher was of is told by the state before its launch.
     s.pending.push(b.rocketed ? { ...b, volley: a?.volley } : { ...b });
     s.thrown.push(n);
+  }
+  // The Hunter's wrist laser barely moves the look, and shakes nothing.
+  if (b?.flaked && hunter(b.id)) {
+    ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + PULSE_KICK * n);
+    return;
   }
   // The flak shotgun's shot throws its balls at once: one kick.
   if (n && b?.flaked) {

@@ -61,6 +61,7 @@ import {
   hunterView,
   postVertices,
 } from './hunter';
+import { repeaterPieces } from '../hunter/repeater/draw';
 import { placeRigid } from './reach';
 import type { Body } from './types';
 import type { BodyState } from './state';
@@ -353,6 +354,18 @@ export const drawOf =
         // (the user, 2026-11-24: not only the first), once the arm is up, in time with their
         // sound (combat.ts, shing()), and back in.
         wristHousing(out, s.pos[J.HAND_R], s.rot[J.FOREARM_R], 1, pieces);
+        // The wrist laser beside it, once found on a rack.
+        if ((st.me?.flak ?? -1) >= 0) {
+          for (const [key, vertices, at, q] of repeaterPieces(
+            s.pos[J.HAND_R],
+            s.rot[J.FOREARM_R],
+            2,
+            st.raised,
+            st.repeating ? st.loosed : Infinity,
+          )) {
+            placeRigid(out, key, vertices, q, at, pieces);
+          }
+        }
         const extended = st.me?.wield
           ? ease(clamp((st.since - pressAt(1)) / BLADE_EXTEND))
           : clamp(st.grasp * 1.5 - 0.5);

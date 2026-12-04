@@ -257,4 +257,6 @@ export const SOUND = {
   ROCKET_LAUNCH: 132,
   ROCKET_BOUNCE: 133,
   ROCKET_BLAST: 134,
+  /** A shot of the Hunter's wrist laser (hunter/repeater/sound.ts). */
+  HUNTER_PULSE: 135,
 } as const;

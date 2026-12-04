@@ -195,7 +195,8 @@ const vitals = (s: CombatState, me: PlayerState) => {
     me.rocketed
       ? (me.tubes ?? 0)
       : me.flaked
-        ? (me.shells ?? 0)
+        ? // The Hunter's wrist laser fires all it carries: no magazine.
+          ((own ? me.flak : me.shells) ?? 0)
         : me.rifled
           ? own
             ? +!me.clip

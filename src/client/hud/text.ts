@@ -171,6 +171,7 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
       ['3', 'harpoon; hold G or right click to zoom through its scope, left click fires'],
       ['4', 'shoulder cannon: click fires (3 HP); 3 seconds on a target locks its aim'],
       ['5', 'disc: click throws it (3 HP), it comes back like a boomerang'],
+      ['6', 'wrist laser: hold to fire a stream; it locks on as the cannon does'],
       ['V', 'cycle normal, thermal and alien scan', 'KeyV'],
     ],
   ],

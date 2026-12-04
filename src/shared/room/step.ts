@@ -73,6 +73,8 @@ export const stepping = {
           this.cut(p, input.view);
         } else if (struck === STRIKE.RAIL) {
           this.rail(p, input.view);
+        } else if (struck === STRIKE.PULSE) {
+          this.pulse(p, input.view);
         } else if (struck === STRIKE.LASER) {
           this.shoot(p, input.view);
         } else if (struck === STRIKE.NADE) {

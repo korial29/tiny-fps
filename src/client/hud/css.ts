@@ -209,17 +209,17 @@ export const HUD_CSS =
   `color:#ff5a46;text-shadow:0 0 8px #f20c,0 1px 2px #000;animation:fy .5s ease-in-out infinite alternate}@keyframes fy{to{opacity:.6}}` +
   `dl{right:12px;bottom:10px;display:flex;align-items:center;gap:10px}dl svg{width:38px;fill:#fff;filter:drop-shadow(0 1px 1px #000)}` +
   `dl.k svg:first-child,dl:not(.k) svg+svg,dl.k data,dl.k span,dl.b>:not(small){display:none}dl.w data{opacity:.35}dl.k svg{width:64px;fill:#8ef}dl.r svg{fill:#c9f}dl.r data{color:#dcf}dl.f svg{fill:#f86}dl.f data{color:#fdb}dl span::first-line{font-size:22px}` +
-  // The Hunter's own glyphs (the user, 2026-11-24): the one of the weapon in hand (h0 to h3, in his
+  // The Hunter's own glyphs (the user, 2026-11-24): the one of the weapon in hand (h0 to h4, in his
   // slots' order) in its colour: the blades' steel, the harpoon's bronze, the cannon's plasma red,
-  // the disc's silver. svg.h is the last svg, which `dl:not(.k) svg+svg` would hide.
+  // the disc's silver, the wrist laser's red. svg.h is the last svg, which `dl:not(.k) svg+svg` would hide.
   `dl svg.h,dl.h svg{display:none}dl.h svg.h{display:block;width:52px;fill-rule:evenodd}dl.h svg.h path{display:none}` +
   // The flak shotgun's (the user, 2026-12-01): its own glyph in brass, its two barrels' shells as
   // dots in the count, the shells carried under them.
   `dl svg.s,dl.s svg{display:none}dl.s svg.s{display:block;width:44px;fill:#fc7}dl.s data{color:#fe9;letter-spacing:-.1em}` +
   // The rocket launcher's: its six barrels as dots, the rockets still to load under them.
   `dl svg.l,dl.l svg{display:none}dl.l svg.l{display:block;width:44px;fill:#f95}dl.l data{color:#fc9;font-size:26px;letter-spacing:-.05em}` +
-  `dl.h0 .h :nth-child(1),dl.h1 .h :nth-child(2),dl.h2 .h :nth-child(3),dl.h3 .h :nth-child(4){display:inline}` +
-  `dl.h0 svg.h{fill:#8ef}dl.h1 svg.h{fill:#dcb27a}dl.h2 svg.h{fill:#f65}dl.h3 svg.h{fill:#cde}` +
+  `dl.h0 .h :nth-child(1),dl.h1 .h :nth-child(2),dl.h2 .h :nth-child(3),dl.h3 .h :nth-child(4),dl.h4 .h :nth-child(5){display:inline}` +
+  `dl.h0 svg.h{fill:#8ef}dl.h1 svg.h{fill:#dcb27a}dl.h2 svg.h{fill:#f65}dl.h3 svg.h{fill:#cde}dl.h4 svg.h{fill:#f65}` +
   `dl small{position:absolute;bottom:100%;right:0;display:flex;gap:10px;font-size:11px;white-space:nowrap}dl kbd{font:inherit;opacity:.5}dl kbd.a{opacity:1}` +
   `dl data{font:900 clamp(30px,5vw,46px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}dl.e data{color:#f66}` +
   `s{left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;` +

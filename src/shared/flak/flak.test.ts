@@ -99,13 +99,12 @@ describe('the flak shotgun in hand', () => {
     expect(q.flaked).toBe(true);
   });
 
-  it('is taken at its rack on arrival by the marine alone: FLAK_MAX shells, two in the barrels', () => {
+  it('is taken at its rack on arrival by the marine alone (the Hunter’s wrist laser is in repeater/): FLAK_MAX shells, two in the barrels', () => {
     for (const [role, flak] of [
       [ROLE.MARINE, FLAK_MAX],
       [ROLE.ASTRONAUT, FLAK_MAX],
       [ROLE.NINJA, -1],
       [ROLE.XENO, -1],
-      [ROLE.HUNTER, -1],
     ]) {
       const p = man(-20, 52);
       hold(p, 1, FLAK, role);
@@ -200,7 +199,7 @@ describe('the flak shotgun in hand', () => {
       STRIKE.NONE,
     );
     expect(p.shells).toBe(FLAK_LOAD);
-    hold(p, 1, FLAK, ROLE.HUNTER);
+    hold(p, 1, FLAK, ROLE.NINJA);
     expect([p.flak, p.shells, p.flaked]).toEqual([-1, 0, false]);
   });
 });

@@ -13,6 +13,7 @@ import { PLAYER_H, PLAYER_R, TICK_HZ } from '../constants/core';
 import { SHOCK_TICKS } from '../constants/blade';
 import { GLORY_DASH, EXEC, GLORY_TICKS } from '../constants/health';
 import { onScreen } from '../gun';
+import { REPEATER_HP } from '../repeater/constants';
 import { eyeHeight, stumble } from '../physics';
 import { FRAG } from '../protocol/text';
 import { beam } from '../rail';
@@ -25,7 +26,7 @@ import { FREE } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
-/** The Hunter's kit: shoulder laser, ring, scorch, fry and feast. */
+/** The Hunter's kit: shoulder laser, wrist laser, ring, scorch, fry and feast. */
 export const hunting = {
   /** The shoulder laser's assisted target, kept inside a narrow forward cone and clear line of sight. */
   shoulderTarget(this: Room, p: Player, view: number | undefined): PlayerState | undefined {
@@ -69,10 +70,26 @@ export const hunting = {
   },
 
   /**
-   * A shot of the shoulder cannon (gun.ts paces them): at the foe locked on for HUNTER_LASER_LOCK,
-   * else straight down the look. The first enemy in its line takes HUNTER_LASER_HP.
+   * A shot of the shoulder cannon (gun.ts paces them). The first enemy in its line takes
+   * HUNTER_LASER_HP, and one it puts down is torn apart.
    */
   shoulder(this: Room, p: Player, view: number | undefined): void {
+    const foe = this.guided(p, view, HUNTER_LASER_HP);
+    if (foe) {
+      shred(foe.state, false);
+    }
+  },
+
+  /** A shot of the wrist laser (repeater/trigger.ts paces them), guided as the cannon's. */
+  pulse(this: Room, p: Player, view: number | undefined): void {
+    this.guided(p, view, REPEATER_HP);
+  },
+
+  /**
+   * A guided shot of `p`: at the foe locked on for HUNTER_LASER_LOCK, else straight down the look.
+   * The first enemy in its line takes `hp`; returned when that puts him down.
+   */
+  guided(this: Room, p: Player, view: number | undefined, hp: number): Player | undefined {
     const lock = this.hunterLocks.get(p.info.id);
     const target =
       lock && this.ticks - lock.since >= HUNTER_LASER_LOCK
@@ -94,10 +111,11 @@ export const hunting = {
     const foe = this.players().find(q => q.info.id === aimed.hit?.id);
     if (foe) {
       p.state.hits = (p.state.hits + 1) & 255;
-      if (this.shot(foe, HUNTER_LASER_HP, p, aimed.d[0], aimed.d[2])) {
-        shred(foe.state, false);
+      if (this.shot(foe, hp, p, aimed.d[0], aimed.d[2])) {
+        return foe;
       }
     }
+    return undefined;
   },
 
   /**

@@ -57,9 +57,11 @@ describe('the weapon keys', () => {
 
   it('has fists, katana, pistol, assault rifle and Tesla gun on 1 to 5, the flak shotgun on 6, the rocket launcher on 7, each weapon in one slot', () => {
     expect(SLOTS).toEqual([FISTS, BLADE, GUN, RIFLE, RAIL, FLAK, ROCKET]);
-    // The marine's 6 is the flak shotgun (the user, 2026-12-01); the Hunter's is empty.
+    // The marine's 6 is the flak shotgun (the user, 2026-12-01); the Hunter's his wrist laser, the ninja's empty.
     expect(slotted(5)).toBe(FLAK);
     expect(slotted(5, true)).toBeUndefined();
+    expect(slotted(5, true, true)).toBe(FLAK);
+    expect(slotted(6, true, true)).toBeUndefined();
     for (const hunter of [false, true]) {
       const all = [0, 1, 2, 3, 4].map(slot => slotted(slot, hunter));
       // The Hunter has no fists (4) but his pistol (WEAPON.SIDE, 5) (the user, 2026-11-26).

@@ -189,6 +189,7 @@ export const race = (
   let cuts = 0;
   let lobs = 0;
   let flaks = 0;
+  let pulses = 0;
   let rings = 0;
   let wielded = 0;
   let fills = 0;
@@ -258,6 +259,7 @@ export const race = (
     cuts += +(fired === STRIKE.CUT);
     lobs += +(fired === STRIKE.NADE);
     flaks += +(fired === STRIKE.FLAK || fired === STRIKE.BUCK);
+    pulses += +(fired === STRIKE.PULSE);
     rings += +(fired === STRIKE.RING);
     wielded += +!!ref.wield;
     fills += +(ref.ammo > had);
@@ -299,6 +301,7 @@ export const race = (
     /** Grenades the reference launched, and the flak shotgun's shots. */
     lobs,
     flaks,
+    pulses,
     rings,
     wielded,
     fills,

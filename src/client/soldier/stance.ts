@@ -1,3 +1,4 @@
+import { READY, aimRunner } from '../hunter/repeater/view';
 import { BLOW, EXEC, GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
@@ -345,7 +346,7 @@ export const stance = (r: Runner) => {
     }
     pose = carried(pose, s, r);
     s = solve(pose);
-  } else if (r.look?.role === ROLE.HUNTER && handOf(p) === 0 && !p.sided && !busy) {
+  } else if (!r.repeating && r.look?.role === ROLE.HUNTER && handOf(p) === 0 && !p.sided && !busy) {
     pose = shafted(pose, r);
     s = solve(pose);
   } else if (
@@ -371,6 +372,13 @@ export const stance = (r: Runner) => {
         ? 0
         : kindOf(p),
     );
+    s = solve(pose);
+  }
+  if (r.laser > 0.01 && !busy) {
+    // The Hunter's wrist laser: his arm out at what he fires at, and nearly so between two shots, so
+    // that the first beam leaves from the muzzle too. On a wall or swimming it is out to fire only.
+    const out = ease(r.laser) * Math.max(r.aim, stowed(p) ? 0 : READY);
+    pose = aimRunner(pose, s, r.focus, out);
     s = solve(pose);
   }
   // The ninja's throws take his right arm (ninja/throw.ts), from his eye along his look.

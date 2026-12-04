@@ -21,6 +21,7 @@ import { holdOf, tiltOf } from '../gun/kinds';
 import { DISC_DRAW } from '../hunter/disc';
 import { handsFree, unfold } from '../hunter/animation';
 import { settle } from '../hunter/motion';
+import { raise } from '../hunter/repeater/view';
 import { progress } from '../katana/progress';
 import { ground, track } from '../limbs';
 import { mix } from '../mesh';
@@ -106,6 +107,8 @@ export const animate = (
       r.parry += dt;
       r.pulled = tracer?.pulled?.(p.id) ? 0 : (r.pulled ?? Infinity) + dt;
       r.cannon = unfold(r.cannon, !!shown.railed && !p.down, dt);
+      r.repeating = look?.role === ROLE.HUNTER && !!shown.flaked;
+      r.laser = raise(r.laser, r.repeating && !p.down, dt);
       const taken = r.disc;
       r.disc = handOf(p) === 3 ? r.disc + dt : 0;
       // The Hunter's hand hangs by the disc on his belt: once it has it (DISC_DRAW.grab) the arm

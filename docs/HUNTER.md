@@ -87,6 +87,28 @@ user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026
   bent nearly level, the hand straight on its line, the index on the computer (`POKE`). It presses
   at each shot (`cool`). The view above stays clear.
 
+## Wrist laser
+
+A rapid-fire laser on his right forearm, on key 6 (the user, 2026-12-04). It takes the flak
+shotgun's fields, so the wire is unchanged: `flak` its rounds, `flaked` in hand, `KEY.RAIL` with
+`KEY.RIFLE` its choice; `shells` stays 0. Its numbers are in `src/shared/repeater/constants.ts`.
+
+- **Found on the rocket launcher's rack**, full (`REPEATER_ROUNDS`) on each arrival, lost on going
+  down. No reload, no recharge, no special. Every map has that rack.
+- **Fire.** Held, one instant shot each `REPEATER_COOL` ticks (`pulse()`), `REPEATER_HP` each, the
+  half points kept on the foe (`Room.shot()`).
+- **Lock.** The shoulder cannon's own (`guides()`, `Room.guided()`, `src/client/play/hunter.ts`),
+  kept through a switch from one to the other. The lock is not on the wire: the others see his beams
+  go down his look, as the cannon's.
+- **Client.** `src/client/hunter/repeater/`: its place on the arm (`frame.ts`), the meshes
+  (`model.ts`), its pieces and muzzle (`draw.ts`), the arm (`view.ts`), the beams and the sound. His
+  hands hold nothing (`handsFree()`).
+- **Shape.** A slim pewter body on the thumb's side of the right bracer, a blade over three thin
+  barrels that turn by one a shot; the vents and the barrels glow with the heat. With another weapon
+  in use the blade and the barrels slide back into the body (`SLIDE`), clear of what the hand holds.
+- **Arm.** The forearm lies on the shot exactly (`extend()`), so the barrels point where the beam
+  goes. A runner keeps it nearly up between shots (`READY`): his first beam leaves from the muzzle.
+
 ## Blades, harpoon and slots (the user, 2026-11-23)
 
 - **Slots.** The wrist blades are on 1, his pistol on 2, the harpoon on 3, the cannon on 4 and the

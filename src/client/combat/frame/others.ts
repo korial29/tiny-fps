@@ -32,7 +32,7 @@ const shots = (
   now: number,
 ) => {
   const { audio, tracer, hunter, ninja, gun } = s;
-  const { rate, laser, lase, cannon, discharge, thump, zap } = s.cues;
+  const { rate, laser, lase, cannon, pulse, discharge, thump, zap } = s.cues;
   const was = s.seen.get(p.id);
   if (p.zapping && !(hunter(p.id) && p.railed)) {
     zap(zaps, p, gun(p), dt, now, at);
@@ -40,7 +40,9 @@ const shots = (
   if (was !== undefined && p.shots != was && p.fury) {
     audio.play(SOUND.FURY, at, -1.5);
   }
-  if (was !== undefined && p.shots != was && p.flaked) {
+  if (was !== undefined && p.shots != was && p.flaked && hunter(p.id)) {
+    pulse(p, gun(p), at);
+  } else if (was !== undefined && p.shots != was && p.flaked) {
     // His flak shotgun's shot: its balls come with the snapshots.
     const buck = bucked((p.shots - was) & 255);
     blast(tracer, audio, gun(p), basis(p.yaw, p.pitch)[0], buck, p.shells ?? 0, false, at);

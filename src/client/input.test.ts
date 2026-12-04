@@ -116,13 +116,21 @@ describe('the weapon choice', () => {
     expect(turned(RAIL, 1, [true, true, true, true, true, false, false])).toBe(WEAPON.FISTS);
   });
 
-  it('has the marine take the flak shotgun from its rack into his hand, never the Hunter (the user, 2026-12-01)', () => {
+  it('has the marine take the flak shotgun from its rack into his hand, the Hunter his wrist laser, never the ninja (the user, 2026-12-01)', () => {
     expect(owned(player({ flak: 24 }))[WEAPON.FLAK]).toBe(true);
     expect(owned(player({ flak: -1 }))[WEAPON.FLAK]).toBe(false);
     expect(owned(player({ flak: 24 }), true)[WEAPON.FLAK]).toBe(false);
     expect(chosen(GUN, player({ flak: -1 }), player({ flak: 24 }))).toBe(WEAPON.FLAK);
-    // The Hunter's sixth key is empty: it keeps his choice.
+    // The ninja's sixth key is empty: it keeps his choice.
     expect(picked(BLADE, 'Digit6', true)).toBe(BLADE);
+    // The Hunter's is his wrist laser's, in the shotgun's place.
+    const found = owned(player({ blade: true, ammo: -1, flak: 120 }), true, true);
+    expect(found[WEAPON.FLAK]).toBe(true);
+    expect(picked(BLADE, 'Digit6', true, true)).toBe(WEAPON.FLAK);
+    expect(turned(BLADE, 1, found, true, true)).toBe(WEAPON.FLAK);
+    expect(turned(BLADE, -1, found, true, true)).toBe(WEAPON.FLAK);
+    const [was, now] = [-1, 120].map(flak => player({ blade: true, flak }));
+    expect(chosen(BLADE, was, now, true, true)).toBe(WEAPON.FLAK);
   });
 
   it('gives the Hunter his blades on 1, pistol on 2, harpoon on 3, cannon on 4 and disc on 5, the wheel in that order (the user, 2026-11-26)', () => {

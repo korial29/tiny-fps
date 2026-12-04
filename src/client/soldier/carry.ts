@@ -106,8 +106,10 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   const d = basis(p.yaw + LOW[1], -LOW[0])[2];
   const way = unit([0, 1, 2].map(i => look[i] + (d[i] - look[i]) * low) as Vec3);
   const riding = p.mode == MODE.RIDE;
-  // Nor does the trunk lean behind the rocket launcher: it stays at the hip, in the left hand's reach.
-  const lean = axis(x, riding || kind == 5 ? 0 : (LEAN * Math.asin(way[1])) / 2);
+  const bow = riding ? 0 : LEAN * Math.asin(way[1]);
+  const lean = axis(x, bow / 2);
+  // The rocket launcher at the hip goes with the trunk's lean, so that both hands stay on it.
+  const hung = axis(x, kind == 5 ? bow : 0);
   const ahead = far(p);
   const pole = [0, 1, 2].map(i => -0.4 * x[i] - u[i] - 0.2 * f[i]) as Vec3;
   /** The trunk turned by `turned`, the gun shouldered in the right hand; the left hand's place on it, and how far its wrist is from its shoulder. */
@@ -148,17 +150,26 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       hipAt[2] + HIP_SWAY[2] * sw * stride - HIP_KICK[1] * kick + HIP_OPEN.at[2] * open,
     ];
     const butt = hip
-      ? ([0, 1, 2].map(
-          i => s.pos[J.PELVIS][i] + x[i] * swing[0] + u[i] * swing[1] + f[i] * swing[2],
-        ) as Vec3)
+      ? add(
+          s.pos[J.PELVIS],
+          turn(
+            hung,
+            [0, 1, 2].map(i => x[i] * swing[0] + u[i] * swing[1] + f[i] * swing[2]) as Vec3,
+          ),
+        )
       : add(
           s.pos[J.ARM_R],
           turn(s.rot[J.CHEST], [POCKET[0], POCKET[1], POCKET[2] - TIPPED * tipped]),
         );
+    // The flak shotgun's barrels stay level; the rocket launcher follows the look up and down.
+    const ahead30 = kind == 5 ? look : f;
     const level = hip
       ? ([0, 1, 2].map(
           i =>
-            butt[i] + 30 * f[i] + HIP_SWAY[3] * 30 * sw * stride * x[i] - 30 * 0.06 * stride * u[i],
+            butt[i] +
+            30 * ahead30[i] +
+            HIP_SWAY[3] * 30 * sw * stride * x[i] -
+            30 * 0.06 * stride * u[i],
         ) as Vec3)
       : ahead;
     const to = [0, 1, 2].map(

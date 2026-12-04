@@ -13,8 +13,6 @@ import {
   SHURIKEN_HAND,
   SHURIKEN_MAX,
   SMOKES,
-  SPIKES,
-  SPIKE_VOLLEY,
 } from '../shared/ninja/constants';
 import { KEY } from '../shared/types';
 import type { PlayerState } from '../shared/types';
@@ -26,8 +24,8 @@ const { FIRE, SPECIAL, RAIL, RIFLE, FISTS } = KEY;
 const ARMED: Partial<PlayerState> = {
   ammo: ARROWS,
   mag: 1,
-  rail: SPIKES,
-  cap: SPIKE_VOLLEY,
+  rail: 0,
+  cap: 1,
   rifle: KUNAIS,
   clip: KUNAI_HAND,
   nades: SMOKES,
@@ -48,12 +46,19 @@ describe('prediction against the room with the ninja’s throws', () => {
       ...put(3, () => RIFLE),
       ...put(1, () => RIFLE | FIRE),
       ...put(30, () => RIFLE),
-      // A kunai dropped by a swap to the bo-shuriken four ticks into its wind-up.
+      // A kunai dropped by a swap to the kusarigama four ticks into its wind-up.
       ...put(4, () => RIFLE | FIRE),
       ...put(5, () => RAIL),
-      // A volley of bo-shuriken.
+      // The kusarigama: two sweeps and part of a third, which the hook cuts short; FIRE held on until
+      // the sickle whirls again and SPECIAL until the hook flies again; a sweep dropped by a swap.
+      ...put(110, () => RAIL | FIRE),
       ...put(1, () => RAIL | SPECIAL),
-      ...put(30, () => RAIL),
+      ...put(100, () => RAIL | FIRE),
+      ...put(50, () => RAIL | SPECIAL),
+      ...put(80, () => RAIL),
+      ...put(1, () => RAIL | FIRE),
+      ...put(4, () => RAIL),
+      ...put(3, () => RIFLE),
       // A smoke bomb, and one dropped by a swap to the shuriken.
       ...put(1, () => RIFLE | SPECIAL),
       ...put(80, () => RIFLE),
@@ -71,11 +76,11 @@ describe('prediction against the room with the ninja’s throws', () => {
       const r = race(lag, steps, 0, [], [], true, { role: ROLE.NINJA, arm: ARMED, def: ROOFTOPS });
       expect([r.worst, r.end, r.final, r.differing], `${name} lag`).toEqual([0, 0, 0, []]);
       expect(r.lastDiffering, `${name} lag`).toEqual([]);
-      // One kunai, a volley of three, a stream of six (40 ticks held: the first wind-up starts on
+      // One kunai, the chain twice, a stream of six (40 ticks held: the first wind-up starts on
       // tick 0 and takes SHURIKEN_WIND, the next ones on ticks 10, 16, … 34 take SHURIKEN_STREAM;
       // the last is released after FIRE is let go) and a fan of three; one smoke bomb. The
       // dropped ones throw nothing.
-      expect([r.shots, r.lobs], `${name} lag`).toEqual([1 + SPIKE_VOLLEY + 6 + 3, 1]);
+      expect([r.shots, r.lobs], `${name} lag`).toEqual([1 + 2 + 6 + 3, 1]);
     }
   }, 60_000);
 });

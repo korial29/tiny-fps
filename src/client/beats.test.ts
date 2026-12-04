@@ -1,3 +1,4 @@
+import { HOOKED } from '../shared/ninja/constants';
 import { describe, expect, it } from 'vitest';
 import { IDLE } from '../../test/teams';
 import { TEAM_NAME } from '../shared/constants/core';
@@ -167,6 +168,18 @@ describe('tackles', () => {
     const before = snap({ players: [runner(1), runner(2)] });
     const after = snap({ players: [runner(1, { stun: 48, by: 2 }), runner(2)] });
     expect(beats(before, after)).toEqual([{ kind: 'tackle', who: 1, by: 2, at: [1, 11, 0] }]);
+  });
+
+  it('tells a hook of the kusarigama from a tackle, in its own words', () => {
+    const before = snap({ players: [runner(1), runner(2)] });
+    const ball = { id: 1, by: 2, x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 1, burst: false };
+    const after = snap({
+      players: [runner(1, { stun: 62, by: 2 }), runner(2)],
+      balls: [{ ...ball, power: HOOKED }],
+    });
+    const [beat] = beats(before, after);
+    expect(beat).toMatchObject({ kind: 'tackle', who: 1, by: 2, hook: true });
+    expect(say(beat, red, name)?.text).toBe('Hooked P1!');
   });
 
   it('reads one tackle once: not while the stumble runs down, not when it ends', () => {

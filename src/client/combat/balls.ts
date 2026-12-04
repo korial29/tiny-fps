@@ -39,7 +39,9 @@ import type { Flying } from '../../shared/plasma';
 import type { Ball, PlayerState } from '../../shared/types';
 import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
+import { HOOK, HOOKED, HOOK_BACK, HOOK_COOL, chainKind } from '../../shared/ninja/constants';
 import type { Orb } from '../beams';
+import { arrived } from '../ninja/hooked';
 import type { Vec3 } from '../mesh';
 
 /** Metres of slack round a body for onBody(): the wire keeps a ball's place to 1/32 m. */
@@ -101,6 +103,9 @@ interface Flight {
   returning?: boolean;
 }
 
+/** A thing thrown that comes back: the Hunter's disc turning back and caught; the kusarigama's chain catching a foe, its sickle striking him as he arrives, and reeled in empty. */
+export type ReturnCue = 'return' | 'catch' | 'hook' | 'cut' | 'rattle';
+
 export interface Balls {
   /** The own player fired, or threw an arc with the katana: `p` is his state after the step, `now` the time of the step (ms). */
   fire(p: PlayerState, now: number, harpoon?: boolean, disc?: boolean): void;
@@ -116,7 +121,7 @@ export interface Balls {
   frame(
     now: number,
     muzzle: (id: number) => Vec3 | undefined,
-    discSound?: (kind: 'return' | 'catch', at: Vec3) => void,
+    discSound?: (kind: ReturnCue, at: Vec3) => void,
     gold?: (id: number) => boolean,
     /** Whether a player's grenades are smoke bombs (a ninja's). */
     smoke?: (id: number) => boolean,
@@ -153,7 +158,7 @@ export const createBalls = (world: World): Balls => {
   /** Own balls that ended here before the host's word of their burst came: it is not drawn twice. */
   const spent = new Set<number>();
   /** Disk sound cues discovered in snapshots, played by frame where the audio system lives. */
-  const discSounds: { kind: 'return' | 'catch'; at: Vec3 }[] = [];
+  const discSounds: { kind: ReturnCue; at: Vec3; by: number }[] = [];
   /** Where flak shards bounced since the last frame: the others' as snapshots tell, the own as drawn. */
   let bounced: Vec3[] = [];
   /** The bounces the last frame() passed, for bounced(). */
@@ -173,8 +178,9 @@ export const createBalls = (world: World): Balls => {
       t: now,
       d,
       ...(b.power === DISK ? {} : { end: o.map((v, i) => v + d[i] * r) as Vec3 }),
-      pop: b.power !== DISK && r < b.left,
-      due: Infinity,
+      pop: b.power !== DISK && b.power !== HOOK && r < b.left,
+      // The kusarigama's chain waits at its end for the host's word, never past its next throw.
+      due: b.power === HOOK ? now + (HOOK_COOL / TICK_HZ) * 1000 : Infinity,
       power: b.power ?? 1,
       arc: b.arc,
     });
@@ -260,7 +266,8 @@ export const createBalls = (world: World): Balls => {
         const key = keyOf(b);
         let f = live.get(key);
         keys.add(key);
-        const returning = b.returning || b.power === DISK_RETURN;
+        const chain = b.power === HOOKED || b.power === HOOK_BACK;
+        const returning = b.returning || b.power === DISK_RETURN || chain;
         const own = b.by == me && (f?.own || spent.has(key));
         if (!f && !own) {
           live.set(
@@ -282,19 +289,25 @@ export const createBalls = (world: World): Balls => {
           );
         }
         if (f && returning && !f.returning) {
-          discSounds.push({ kind: 'return', at: at(b) });
+          const kind = !chain ? 'return' : b.power === HOOKED ? 'hook' : 'rattle';
+          discSounds.push({ kind, at: at(b), by: b.by });
+        }
+        if (f?.power === HOOKED && b.power === HOOK_BACK) {
+          discSounds.push({ kind: 'cut', at: at(b), by: b.by });
         }
         if (f?.returning && b.burst) {
-          discSounds.push({ kind: 'catch', at: at(b) });
+          if (!chain) {
+            discSounds.push({ kind: 'catch', at: at(b), by: b.by });
+          }
           f.returning = false;
         }
         if (own) {
-          if (f && (b.returning || b.power === DISK_RETURN)) {
+          if (f && returning) {
             [f.o, f.t, f.d, f.power, f.returning] = [
               at(b),
               now,
               [b.dx, b.dy, b.dz],
-              DISK_RETURN,
+              chain ? b.power! : DISK_RETURN,
               true,
             ];
           }
@@ -306,8 +319,8 @@ export const createBalls = (world: World): Balls => {
               const n = f.path.reduce((m, q, i, l) => (gap(q) < gap(l[m]) ? i : m), 0);
               f.path = [...f.path.slice(0, n + 1), at(b)];
             } else if (f) {
-              [f.end, f.pop] = [at(b), b.power !== DISK_RETURN];
-              if (b.power === DISK_RETURN) {
+              [f.end, f.pop] = [at(b), b.power !== DISK_RETURN && !chain];
+              if (b.power === DISK_RETURN || chain) {
                 f.due = now;
                 f.returning = false;
               }
@@ -319,7 +332,7 @@ export const createBalls = (world: World): Balls => {
           continue;
         }
         if (b.burst) {
-          [f.end, f.pop, f.due] = [at(b), true, now];
+          [f.end, f.pop, f.due] = [at(b), !chain, now];
         } else {
           // Another's flak shard that turned since the last snapshot bounced off a brush.
           if (b.power === FLAK_SHARD && dot(f.d, f.d) > 0 && dot(f.d, [b.dx, b.dy, b.dz]) < 0.999) {
@@ -331,7 +344,7 @@ export const createBalls = (world: World): Balls => {
             [b.dx, b.dy, b.dz],
             b.v,
             b.power ?? 1,
-            b.returning || b.power === DISK_RETURN,
+            returning,
           ];
         }
       }
@@ -352,7 +365,10 @@ export const createBalls = (world: World): Balls => {
       bounced = [];
       passed = bounces;
       for (const cue of discSounds.splice(0)) {
-        discSound?.(cue.kind, cue.at);
+        // A foe let go of on the way is not struck.
+        if (cue.kind !== 'cut' || arrived(cue.at, muzzle(cue.by))) {
+          discSound?.(cue.kind, cue.at);
+        }
       }
       for (const [key, f] of live) {
         const t = f.own ? now : now - INTERP_DELAY;
@@ -370,6 +386,7 @@ export const createBalls = (world: World): Balls => {
             ? tick >= last
             : !nade &&
               !f.returning &&
+              f.power !== HOOK &&
               f.end &&
               s >= dot(f.end.map((v, i) => v - f.o[i]) as Vec3, f.d)) ||
           t >= f.due
@@ -405,7 +422,9 @@ export const createBalls = (world: World): Balls => {
           // Not fired yet, as the others are drawn.
           continue;
         }
-        let p = f.o.map((v, i) => v + f.d[i] * s) as Vec3;
+        // The kusarigama's chain stays at its end until it turns back.
+        const go = f.power === HOOK && f.end ? Math.min(s, Math.hypot(...sub(f.end, f.o))) : s;
+        let p = f.o.map((v, i) => v + f.d[i] * go) as Vec3;
         let d = f.d;
         if (f.returning) {
           const target = muzzle(f.by);
@@ -453,6 +472,7 @@ export const createBalls = (world: World): Balls => {
           arc: f.arc,
           gold: !!gold?.(f.by),
           smoke: nade && !!smoke?.(f.by),
+          ...(chainKind(f.power) && { hand: muzzle(f.by) ?? from, by: f.by }),
         });
       }
       return { orbs, bursts };

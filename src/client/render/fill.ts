@@ -12,6 +12,8 @@ import { isFfa, isNeutral } from '../survival/look';
 import type { CtfScene } from '../flag';
 import { drawDrops, fall } from '../gun/drops';
 import type { Vec3 } from '../mesh';
+import { hookIn } from '../ninja/kusarigama/view';
+import { streak, whirling } from '../ninja/kusarigama/whirl';
 import { PACK } from '../pack';
 import { createMotes } from '../seraph-sky/motes';
 import type { Prints } from '../prints';
@@ -230,14 +232,27 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         flag(v, f, teamRgb(f.team), now, f.by && chests.get(f.by.id)),
       );
       tracer?.solids(v);
+      body?.whirl(v, eye, yaw, pitch);
+      for (const p of crowd) {
+        const { hook, reel } = runners.get(p.id)!;
+        if (hook && hookIn(p)) {
+          whirling(v, p, reel, hook.swing, eye);
+        }
+      }
       // What glows casts nothing: it comes after the last thing that casts a shadow.
       F.beamAt = v.length;
       tracer?.draw(v, eye);
       for (const p of crowd) {
-        runners.get(p.id)?.trail.draw(v);
+        const r = runners.get(p.id);
+        r?.trail.draw(v);
+        if (r?.hook && hookIn(p)) {
+          streak(v, p, r.reel);
+        }
       }
+      body?.whirl(v, eye, yaw, pitch, true);
       F.bodyAt = v.length;
       bodyPieces.length = 0;
+      body?.chain(tracer?.chain(body.id));
       body?.draw(v, eye, yaw, pitch, fx.roll, rgb(colors.get(body.id) ?? '#888'), bodyPieces, vp);
       if (body) {
         // Where its hands are: their skin's grain is drawn on them (VERT's `Hh`).

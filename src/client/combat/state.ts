@@ -123,7 +123,7 @@ export const createState = (
       : p.sided
         ? [SOUND.NINJA_SHURIKEN, -1.5]
         : p.railed
-          ? [SOUND.NINJA_SPIKE, -3]
+          ? [SOUND.NINJA_CHAIN, -2]
           : p.rifled
             ? [SOUND.NINJA_KUNAI, -1]
             : [SOUND.NINJA_BOW, 0];

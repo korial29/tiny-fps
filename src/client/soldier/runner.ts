@@ -19,6 +19,7 @@ import type { Vec3 } from '../mesh';
 import { shaved } from '../skin/head';
 import { createTrail } from '../trail';
 import { newWind } from '../ninja/wind';
+import { newReel } from '../ninja/kusarigama/beat';
 import { far } from './common';
 import { fried, grasp } from './grasp';
 import type { Runner } from './types';
@@ -93,6 +94,7 @@ export const createRunner = (
     dash: +dashing(p),
     since: 1e3,
     wind: newWind(),
+    reel: newReel(),
     aim: 0,
     focus: far(p),
     prog: -1,

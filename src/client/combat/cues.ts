@@ -2,6 +2,7 @@ import { CHARGE_MAX, CHARGE_TAP, CHARGE_TICKS, RING_R } from '../../shared/const
 import { BLOW } from '../../shared/constants/health';
 import { TAIL_BLOW } from '../gait/fists';
 import type { PlayerState } from '../../shared/types';
+import { reaping } from '../../shared/ninja/hook';
 import { beam } from '../../shared/rail';
 import type { World } from '../../shared/world';
 import { db } from '../audio';
@@ -22,6 +23,9 @@ export const heat = (power = 1) => (power - 1) / (CHARGE_MAX - 1);
 /** How far a charge of `ticks` has gone past a tap, 0 to 1. */
 export const filled = (ticks = 0) =>
   Math.min(1, Math.max(0, (ticks - CHARGE_TAP) / (CHARGE_TICKS - CHARGE_TAP)));
+
+/** Whether a `charge` has just begun, `was` the last frame's: from none, or over again. */
+export const begun = (charge = 0, was = 0) => charge > 0 && (!was || charge < was);
 
 export const createCues = (
   world: World,
@@ -176,6 +180,20 @@ export const createCues = (
     );
   };
 
+  /** The kusarigama of `p` swung, at `at`: its weight whirled for a throw, or a sweep of its sickle. */
+  const kusari = (p: PlayerState, at?: Vec3) =>
+    audio.play(
+      reaping(p) ? SOUND.NINJA_REAP : SOUND.NINJA_WHIRL,
+      at,
+      at ? -2 : -4,
+      at || reaping(p) ? rate() : 1,
+    );
+  /** Its sickle biting into a foe. */
+  const bite = (at?: Vec3) => {
+    audio.play(SOUND.NINJA_HIT, at, 0, 0.75 * rate());
+    audio.play(SOUND.TACKLE, at, -8, 1.3);
+  };
+
   /** Sounds to play later: when (ms), which, where, and how loud and fast. */
   const later: [number, number, Vec3 | undefined, number, number][] = [];
   let clock = 0;
@@ -282,6 +300,8 @@ export const createCues = (
     zap,
     wail,
     swish,
+    kusari,
+    bite,
     reloads,
     shing,
     end,

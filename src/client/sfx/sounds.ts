@@ -214,13 +214,13 @@ export const SOUND = {
   HUNTER_DISC_OPEN: 107,
   /**
    * The ninja's own weapons (the user, 2026-11-30): a shuriken whirring off, the yumi let go and
-   * drawn, a bo-shuriken flicked, a kunai thrown, a smoke bomb breaking and steel biting
+   * drawn, the kusarigama's chain thrown, a kunai thrown, a smoke bomb breaking and steel biting
    * where one of them strikes.
    */
   NINJA_SHURIKEN: 108,
   NINJA_BOW: 109,
   NINJA_BOW_DRAW: 110,
-  NINJA_SPIKE: 111,
+  NINJA_CHAIN: 111,
   NINJA_KUNAI: 112,
   NINJA_SMOKE: 113,
   NINJA_HIT: 114,
@@ -234,4 +234,9 @@ export const SOUND = {
   FLAK_BREAK: 118,
   FLAK_SHELLS: 119,
   FLAK_SNAP: 120,
+  /** The kusarigama (layers/kusarigama.ts): its weight whirled, its chain catching a foe, and reeled in, and a sweep of its sickle. */
+  NINJA_WHIRL: 121,
+  NINJA_HOOK: 122,
+  NINJA_RATTLE: 123,
+  NINJA_REAP: 124,
 } as const;

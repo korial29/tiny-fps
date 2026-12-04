@@ -88,7 +88,7 @@ export const createHud = (
   const [prompt, act, meter, speed] = ['samp', 'samp span', 'cite', 'cite span'].map(t => one(t));
   const vignette = one('u');
   const light = one('sup');
-  const [venomed, smoked] = [one('u.v'), one('u.s')];
+  const smoked = one('u.s');
   const rim = one('del');
   const mission = one('var');
   const vision = one('i.hv');
@@ -194,15 +194,10 @@ export const createHud = (
         vignette.style.opacity = v;
       }
     },
-    haze(venom, smoke) {
-      for (const [el, k] of [
-        [venomed, venom],
-        [smoked, smoke],
-      ] as const) {
-        const v = k < 0.01 ? '' : `${Math.min(1, k).toFixed(2)}`;
-        if (el.style.opacity != v) {
-          el.style.opacity = v;
-        }
+    haze(smoke) {
+      const v = smoke < 0.01 ? '' : `${Math.min(1, smoke).toFixed(2)}`;
+      if (smoked.style.opacity != v) {
+        smoked.style.opacity = v;
       }
     },
     glare(level) {
@@ -260,8 +255,8 @@ export const createHud = (
       ammo.classList.toggle('f', rifled && !own);
       ammo.classList.toggle('s', flaked);
       const m = Math.max(loaded ?? n, 0);
-      // The Hunter's shoulder cannon and disc spend nothing: no count, never empty.
-      const cannon = hunter && (railed || rifled);
+      // The Hunter's shoulder cannon and disc and the ninja's kusarigama spend nothing: no count, never empty.
+      const cannon = (hunter && (railed || rifled)) || (ninja && railed);
       ammo.classList.toggle('e', !k && !m && !cannon);
       ammo.classList.toggle('w', swapping);
       // The Hunter's glyph, by his slot: the blades, the harpoon, the cannon, the disc.
@@ -287,9 +282,7 @@ export const createHud = (
         : rifled
           ? mags[2]
           : railed
-            ? ninja
-              ? mags[1]
-              : (mags[1] * 99) / RAIL_MAX
+            ? (mags[1] * 99) / RAIL_MAX
             : sided
               ? ninja
                 ? SHURIKEN_HAND
@@ -309,7 +302,7 @@ export const createHud = (
       const names = hunter
         ? ['1 blades', '2 pistol', '3 harpoon', '4 cannon', '5 disc', '']
         : ninja
-          ? ['1 katana', '2 shuriken', '3 bow', '4 spikes', '5 kunai', '']
+          ? ['1 katana', '2 shuriken', '3 bow', '4 sickle', '5 kunai', '']
           : ['1 fists', '2 katana', '3 gun', '4 rifle', '5 rail', '6 flak'];
       // The keys in slot order; each shows the weapon in that slot (the Hunter's blades are first).
       const held = fists

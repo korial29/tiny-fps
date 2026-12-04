@@ -73,7 +73,7 @@
 //     arc of energy bit 7 set and the CUT that threw it (Ball.arc) in bits 0-6, or for a grenade
 //     (power NADE) bit 6 set and its speed in whole m/s in bits 0-5 (Ball.v), bit 7 too for a ship's
 //     missile (an arc's CUT never reaches bit 6); the Hunter disc uses power 9 outbound and 10 returning,
-//     the flak shotgun 17 (FLAK_SHARD) for a shard and 18 (FLAK_PELLET) for a pellet.
+//     the flak shotgun 17 (FLAK_SHARD) for a shard and 18 (FLAK_PELLET) for a pellet; the ninja's are in ninja/constants.ts.
 //   Then, only on a map with doors: the balls' count is always written (0 with none), and after
 //   the balls [doors u8], then a nibble a door, the first in the high half of its byte: how far it
 //   is open in fifteenths (Snapshot.doors). 1 + doors / 2 bytes, and 1 more when no ball flies.

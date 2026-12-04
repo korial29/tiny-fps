@@ -9,7 +9,9 @@
 import { SWAY, bent } from '../katana/progress';
 import { CHITIN_X } from '../xeno/common';
 import { createGait } from '../gait/create';
-import { add } from '../mesh';
+import { hookIn } from '../ninja/kusarigama/view';
+import { streak, whirling } from '../ninja/kusarigama/whirl';
+import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn as spin } from '../rig';
 import { cannonInView, model } from './hunter';
@@ -60,10 +62,28 @@ export const createBody = (world?: World): Body => {
         // The ninja's arrow leaves from its head on the string (ninja/view.ts).
         return st.bow.tip;
       }
+      if (st.hook) {
+        // The kusarigama's chain leaves from the left fist (ninja/kusarigama/view.ts).
+        return st.hook.tip;
+      }
       return tip(...holster(st), st.me ? kindOf(st.me) : 0, st.hunter && !!st.me?.sided);
     },
     spun: () => (st.me && st.prog >= 0 ? SWAY * bent(st.me, st.prog)[0] * st.w.blade : 0),
     parried: () => (st.parry = 0),
+    chain: out => (st.chained = out),
+    whirl(out, eye, yaw, pitch, arc) {
+      if (!st.me || !st.hook || !hookIn(st.me)) {
+        return;
+      }
+      if (arc) {
+        streak(out, st.me, st.reel);
+        return;
+      }
+      const [r, u, f] = basis(yaw, pitch);
+      const [a, b, c] = st.hook.swing;
+      const hand = eye.map((v, i) => v + r[i] * a + u[i] * b + f[i] * c) as Vec3;
+      whirling(out, st.me, st.reel, hand, eye, true);
+    },
     palms: st.palms,
     get steps() {
       return st.gait.steps;

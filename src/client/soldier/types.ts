@@ -1,5 +1,7 @@
 import type { Hold } from '../ninja/pose';
 import type { Wind } from '../ninja/wind';
+import type { Reel } from '../ninja/kusarigama/beat';
+import type { Held } from '../ninja/kusarigama/view';
 import type { Choice, PlayerState } from '../../shared/types';
 import type { Livery } from '../deathmatch/livery';
 import type { Face } from '../expression';
@@ -38,6 +40,9 @@ export interface Runner {
   aim: number;
   /** The clock of a ninja's throws, from the click that winds one up (ninja/wind.ts). */
   wind: Wind;
+  /** His kusarigama's chain (kusarigama/beat.ts), and the weapon as his hands hold it. */
+  reel: Reel;
+  hook?: Held;
   /** Where its last shot went, which its gun points at. */
   focus: Vec3;
   /** How far through its katana cut it is, -1 when it is not cutting, the light the blade leaves and the clock of its crackle. */

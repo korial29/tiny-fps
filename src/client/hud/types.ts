@@ -68,10 +68,9 @@ export interface Hud {
   /** The orbital strike's light over the view, 0 (none) to 1 (all white), over the down screen. */
   glare(level: number): void;
   /**
-   * The ninja's weapons on the own view (the user, 2026-11-30), each 0 (none) to 1: a bo-shuriken's poison
-   * closing in, dark and green, from the edges; a smoke bomb's cloud greying all of it.
+   * The ninja's smoke bomb on the own view (the user, 2026-11-30), 0 (none) to 1: its cloud greying all of it.
    */
-  haze(venom: number, smoke: number): void;
+  haze(smoke: number): void;
   /**
    * The health as pips out of HP_MAX, and the weapon in hand: the ammo counter with the gun glyph,
    * the katana glyph when `wield` (or when it is all there is), or the rail gun's lightning left

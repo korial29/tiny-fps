@@ -1,13 +1,12 @@
 // The ninja's weapon in his hand (the user, 2026-11-30), in the gun's grip as the hand holds it:
-// the yumi upright, drawn as he holds FIRE, an arrow on its string while one is nocked; the
-// bo-shuriken of the volley fanned in the fingers; a kunai point forward; a shuriken lying in
-// the fingers.
+// the yumi upright, drawn as he holds FIRE, an arrow on its string while one is nocked; a kunai
+// point forward; a shuriken lying in the fingers. The kusarigama is kusarigama/draw.ts's.
 import { CHARGE_TICKS } from '../../shared/constants/guns';
 import type { PlayerState } from '../../shared/types';
 import { place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { arrow, bowSight, kunai, shuriken, smokeBomb, spikes, yumi } from './arms';
+import { arrow, bowSight, kunai, shuriken, smokeBomb, yumi } from './arms';
 import type { Lod } from './arms';
 import type { Hold } from './pose';
 import { THROWN } from './throw';
@@ -15,11 +14,11 @@ import type { Throw } from './throw';
 
 /**
  * How much larger the weapons to throw are in the own hand than in another's (the user, 2026-12-03:
- * the kunai a third of the view's width, as the knife of the video), by heldNinja()'s kind: 2 the
- * bo-shuriken, 3 the kunai, 4 the shuriken. Seen from the eye at arm's length their true size read
+ * the kunai a third of the view's width, as the knife of the video), by heldNinja()'s kind:
+ * 3 the kunai, 4 the shuriken. Seen from the eye at arm's length their true size read
  * as toys; the thrown ones keep theirs.
  */
-export const OWN_SIZE: Record<number, number> = { 2: 1.6, 3: 1.6, 4: 1.4 };
+export const OWN_SIZE: Record<number, number> = { 3: 1.6, 4: 1.4 };
 
 /** The own arrow's thickness in the first-person view, against its length. */
 const THIN: Vec3 = [0.5, 0.5, 1];
@@ -37,7 +36,7 @@ const upright = ([, u, f]: [Vec3, Vec3, Vec3]): [Vec3, Vec3, Vec3] => {
 };
 
 /**
- * Appends the weapon of `kind` (the gun's kinds: 0 the yumi, 2 the bo-shuriken, 3 the kunai; 4 the
+ * Appends the weapon of `kind` (the gun's kinds: 0 the yumi, 3 the kunai; 4 the
  * shuriken, the pistol's slot) held at `at` along `axes` [right, up, forward], as `p` has it.
  */
 export const heldNinja = (
@@ -75,9 +74,6 @@ export const heldNinja = (
     if (hold?.sight) {
       place(out, bowSight(lod, hold.sight), hold.at, hold.axes, [0, 0, 0], 1);
     }
-  } else if (kind == 2 && (p?.cap ?? 1) > 0) {
-    // The volley in hand (`cap`), fanned between the thumb and the fingers, points forward.
-    place(out, spikes(lod, Math.min(p?.cap ?? 3, 3)), at, axes, [0, 0.012, 0], size);
   } else if (kind == 3 && th?.kind == THROWN.SMOKE && (still || gone)) {
     // The smoke bomb in place of the kunai until it leaves, then the hand empty until it is back.
     if (still) {

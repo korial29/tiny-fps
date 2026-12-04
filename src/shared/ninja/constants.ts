@@ -3,7 +3,7 @@
 // so the wire is unchanged:
 // - the gun rack: the shuriken, in the Hunter pistol's fields (`side`, `sideMag`, `sided`, KEY.FISTS);
 // - the katana rack: the yumi bow, in the gun's (`ammo`, `mag`; no weapon key);
-// - the rail gun rack: bo-shuriken (the user, 2026-12-01, in place of a blowgun), in the rail
+// - the rail gun rack: the kusarigama (the user, 2026-12-03, in place of bo-shuriken), in the rail
 //   gun's (`rail`, `cap`, `railed`, KEY.RAIL);
 // - the laser rifle rack: the kunai, in the rifle's (`rifle`, `clip`, `rifled`, KEY.RIFLE), and
 //   smoke bombs in its grenades (`nades`, `lob`) on G.
@@ -16,14 +16,21 @@ export const SHURIKEN = 11;
 /** Ball.power of an arrow loosed at a tap, half drawn and fully drawn: ARROW + its draw (0 to 2). */
 export const ARROW = 12;
 export const ARROW_FULL = ARROW + 2;
-/** Ball.power of a bo-shuriken. */
-export const SPIKE = 15;
+/** Ball.power of the kusarigama's chain flying out. */
+export const HOOK = 15;
 /** Ball.power of a kunai. */
 export const KUNAI = 16;
+/** Ball.power of the chain coming back with a foe on its hook, and empty (past the flak's). */
+export const HOOKED = 19;
+export const HOOK_BACK = 20;
+
+/** Whether the flight's power names the kusarigama's chain, going or coming back. */
+export const chainKind = (power: number | undefined): boolean =>
+  power === HOOK || power === HOOKED || power === HOOK_BACK;
 
 /** Whether the flight's power names one of the ninja's projectiles. */
 export const ninjaKind = (power: number | undefined): boolean =>
-  power !== undefined && power >= SHURIKEN && power <= KUNAI;
+  power !== undefined && ((power >= SHURIKEN && power <= KUNAI) || chainKind(power));
 
 /**
  * The shuriken: SHURIKEN_MAX carried, SHURIKEN_HAND in the hand at a time (a reload takes the next
@@ -49,20 +56,40 @@ export const ARROW_SPEED: readonly number[] = [70, 110, 160];
 export const ARROW_RANGE = 120;
 
 /**
- * The bo-shuriken, poisoned steel spikes: SPIKES carried, SPIKE_VOLLEY in the hand (`cap`), one
- * thrown on a click, all those in hand on G (the user, 2026-12-03: a click threw them all before),
- * in a line (FAN_SPREAD); the next in hand SPIKE_RELOAD ticks later. Each takes SPIKE_HP and
- * poisons: the foe it reaches is dazed VENOM_TICKS (`daze`, past a blow's DAZE_TICKS: held at
- * DAZE_SPEED until the last DAZE_TICKS), his view dimmed meanwhile.
+ * The kusarigama's hook, on SPECIAL (hook.ts, room/hook.ts). Its weighted chain flies HOOK_RANGE
+ * metres at HOOK_OUT m/s and takes HOOK_HP from the foe it hooks, then comes back at HOOK_SPEED with
+ * him, for HOOK_HOLD ticks at most, until he is HOOK_NEAR metres from the ninja (HOOK_TOUCH off the
+ * ground), centre to centre. Hooked, he stumbles HOOK_GRIP ticks (the wire's most), and HOOK_STUN
+ * once he is let go: he can fight back almost at once (the user, 2026-12-03). HOOK_COOL after a throw
+ * the next winds up: 2 s between two, with HOOK_WIND. HOOK_AWAY after it the chain is back in hand,
+ * but for a foe caught on something on the way.
  */
-export const SPIKES = 18;
-export const SPIKE_VOLLEY = 3;
-export const SPIKE_RELOAD = 36;
-export const SPIKE_HP = 2;
-export const VENOM_TICKS = 150;
+export const HOOK_RANGE = 12;
+export const HOOK_OUT = 40;
+export const HOOK_HP = 2;
+export const HOOK_SPEED = 18;
+export const HOOK_HOLD = 42;
+export const HOOK_NEAR = 1.6;
+export const HOOK_TOUCH = 0.9;
+export const HOOK_GRIP = 63;
+export const HOOK_STUN = 6;
+export const HOOK_COOL = 105;
+export const HOOK_AWAY = 62;
+
+/** The sickle's own strike on the foe the chain has pulled in, as he is let go: its reach (as a cut's) and its hp. */
+export const HOOK_CUT = { reach: 2, arc: Math.PI, hp: 4 } as const;
 
 /**
- * G's volley of shuriken or bo-shuriken (the user, 2026-12-03: in a line, to cover more ground and
+ * The kusarigama's reaping, on FIRE (the user, 2026-12-03): damage all round the ninja, the sickle
+ * flying at the end of its chain, a turn each `turn` ticks. It takes `hp` from every foe within
+ * `reach` (as a cut's: strike(), blade.ts) on the click's own step, then each `ticks` (0.8 s) while
+ * FIRE is held. `cool`: the ticks after a strike before a new reaping can start, so that swapping
+ * weapons does not strike faster (`cool` has 4 bits on the wire).
+ */
+export const REAP = { ticks: 48, turn: 24, cool: 15, reach: 3.5, arc: Math.PI, hp: 2 } as const;
+
+/**
+ * G's volley of shuriken (the user, 2026-12-03: in a line, to cover more ground and
  * reach several foes): FAN_GAP ticks apart, so they fly abreast, the first down the look and one
  * each side of it, FAN_SPREAD rad off: a metre at 10 m. All three reach one man within 4 m or so.
  */
@@ -93,14 +120,14 @@ export const SMOKE_TICKS = 8 * 60;
  *   the next winds up as the last leaves;
  * - the shuriken, a flick of the wrist: SHURIKEN_WIND for the first of a stream; held, each next
  *   one winds up as the last leaves, in SHURIKEN_STREAM (SHURIKEN_COOL), and keeps its cadence;
- * - the bo-shuriken, a short snap: SPIKE_WIND, one or the volley;
+ * - the kusarigama, the chain swung once round: HOOK_WIND;
  * - the smoke bomb, an underhand toss: SMOKE_WIND.
  * Held, the kunai and the shuriken still release one each KUNAI_COOL (SHURIKEN_COOL) ticks.
  */
 export const KUNAI_WIND = 15;
 export const SHURIKEN_WIND = 10;
 export const SHURIKEN_STREAM = SHURIKEN_COOL;
-export const SPIKE_WIND = 13;
+export const HOOK_WIND = 15;
 export const SMOKE_WIND = 16;
 
 /** Each projectile's speed (m/s), its radius against the map and bodies, and its range (m). */
@@ -109,7 +136,9 @@ export const FLIGHT: Readonly<Record<number, readonly [number, number, number]>>
   [ARROW]: [ARROW_SPEED[0], 0.06, ARROW_RANGE],
   [ARROW + 1]: [ARROW_SPEED[1], 0.06, ARROW_RANGE],
   [ARROW_FULL]: [ARROW_SPEED[2], 0.06, ARROW_RANGE],
-  [SPIKE]: [70, 0.05, 40],
+  [HOOK]: [HOOK_OUT, 0.15, HOOK_RANGE],
+  [HOOKED]: [HOOK_SPEED, 0.15, HOOK_RANGE],
+  [HOOK_BACK]: [HOOK_SPEED, 0.15, HOOK_RANGE],
   [KUNAI]: [55, 0.1, 40],
 };
 
@@ -120,8 +149,8 @@ export const FLIGHT: Readonly<Record<number, readonly [number, number, number]>>
 export const hpOf = (power: number): number =>
   power === SHURIKEN
     ? SHURIKEN_HP
-    : power === SPIKE
-      ? SPIKE_HP
+    : power === HOOK
+      ? HOOK_HP
       : power === KUNAI
         ? KUNAI_HP
         : ARROW_HP[power - ARROW];

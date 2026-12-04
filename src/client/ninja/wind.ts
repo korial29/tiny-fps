@@ -5,11 +5,12 @@
 // held within the tick the wind-up is at.
 import { NADE_COOL } from '../../shared/constants/guns';
 import { TICK_HZ } from '../../shared/constants/core';
+import { reaping } from '../../shared/ninja/hook';
 import { HAND, SMOKE_MARK, windOf } from '../../shared/ninja/throw';
 import type { PlayerState } from '../../shared/types';
 
-/** The weapons thrown: as gun.ts names the hand's slots (2 the rail gun's, 3 the rifle's, 4 the pistol's), 5 the smoke bomb. */
-export const THROWN = { SPIKES: 2, KUNAI: 3, SHURIKEN: 4, SMOKE: 5 } as const;
+/** The weapons thrown: as gun.ts names the hand's slots (2 the rail gun's: the kusarigama's chain, 3 the rifle's, 4 the pistol's), 5 the smoke bomb. */
+export const THROWN = { HOOK: 2, KUNAI: 3, SHURIKEN: 4, SMOKE: 5 } as const;
 
 /** The throwing weapon in `p`'s hand (THROWN, the kunai's for a smoke bomb), -1 for none. */
 export const throwHand = (p: PlayerState): number =>
@@ -18,7 +19,7 @@ export const throwHand = (p: PlayerState): number =>
     : p.sided
       ? THROWN.SHURIKEN
       : p.railed
-        ? THROWN.SPIKES
+        ? THROWN.HOOK
         : p.rifled
           ? THROWN.KUNAI
           : -1;
@@ -61,7 +62,8 @@ const LATE = 0.25;
 /** Moves the clock of `w` on by `dt` seconds for the state `p`. */
 export const windOn = (w: Wind, p: PlayerState, dt: number) => {
   const hand = throwHand(p);
-  const c = hand < 0 ? 0 : (p.charge ?? 0);
+  // The kusarigama's sweep counts in `charge` too: no throw.
+  const c = hand < 0 || reaping(p) ? 0 : (p.charge ?? 0);
   const shot = w.shots >= 0 && p.shots !== w.shots;
   // The gun's slot the hand is in, and whether a smoke bomb is wound up with the kunai.
   const slot = hand == THROWN.SHURIKEN ? HAND.SHURIKEN : hand;

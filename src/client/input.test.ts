@@ -699,6 +699,16 @@ describe('createInput', () => {
       key('keyup', 'KeyG');
     });
 
+    it('sends SPECIAL on the right button with the ninja’s kusarigama, his yumi alone zooming', () => {
+      make();
+      lock(true);
+      [ctl.own, ctl.canScope, ctl.weapon] = [true, true, WEAPON.RAIL];
+      button('mousedown', 2);
+      button('mouseup', 2);
+      expect(ctl.take()).toBe(KEY.RAIL | KEY.SPECIAL);
+      expect([ctl.take(), ctl.scoped]).toEqual([KEY.RAIL, false]);
+    });
+
     it('sends no special on a double click with any other weapon than the katana', () => {
       make();
       lock(true);

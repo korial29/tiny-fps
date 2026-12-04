@@ -1,7 +1,7 @@
 // The ninja's own hold of his thrown weapons in first person (the user, 2026-12-03, after a video of
 // a knife held low): the fist low in the lower right of the view, the back of the hand and the
 // knuckles toward the eye, the forearm coming in from the lower right corner on the hand's line
-// (a straight wrist). The kunai and the bo-shuriken lie across the bottom of the view, out of the
+// (a straight wrist). The kunai lies across the bottom of the view, out of the
 // fist toward its left and a little forward; the shuriken is pinched flat between the thumb and
 // the index, half of it past the hand.
 //
@@ -54,13 +54,6 @@ export const HOLDS: Record<number, Hold> = {
     g: unit([-0.98, -0.06, 0.12]),
     curl: 0.92,
   },
-  // The bo-shuriken the same, fanned, a little more forward.
-  [THROWN.SPIKES]: {
-    at: [-0.01, -0.175, 0.38],
-    fing: FING,
-    g: unit([-0.95, -0.06, 0.3]),
-    curl: 0.88,
-  },
   // The shuriken pinched: the hand a little more open.
   [THROWN.SHURIKEN]: {
     at: [-0.01, -0.175, 0.38],
@@ -84,9 +77,6 @@ export const gripOf = (kind: number, pos: Vec3, q: Quat): [Vec3, [Vec3, Vec3, Ve
     // Pinched on the thumb's side, half of it behind the fist: heldNinja() lifts it 3 cm off the
     // back of the hand and 5 cm toward the thumb, as in the gun's grip.
     at = add(add(at, mix([0, 0, 0], f, -0.01)), mix([0, 0, 0], back, -0.045));
-  } else if (kind == THROWN.SPIKES) {
-    // The spikes' binding in the fist, their steel out of it.
-    at = add(at, mix([0, 0, 0], f, 0.025));
   }
   return [at, [cross(f, up), up, f]];
 };
@@ -219,7 +209,6 @@ export const OPEN_SPREAD = 2.2;
 export const OPEN_CURL = 0.08;
 
 const K = HOLDS[THROWN.KUNAI];
-const P = HOLDS[THROWN.SPIKES];
 const R = HOLDS[THROWN.SHURIKEN];
 /** The handle's way as a throw goes: up and forward as a gun's grip (throwArm()'s). */
 const UP: Vec3 = unit([0, 1, 1]);
@@ -247,23 +236,6 @@ export const OWN: Record<number, Motion> = {
     in: 0.001,
     out: [0.32, 0.74],
     release: AT.SHURIKEN,
-    fade: 0.03,
-  },
-  // A short snap: gathered up beside the ear and held, then forward, the volley leaving as it goes
-  // out ahead.
-  [THROWN.SPIKES]: {
-    keys: [
-      [0, P.at, [0.6, -1, -0.3], P.g],
-      [0.08, [0.09, -0.13, 0.31], [0.7, -0.4, -0.4], unit([-0.3, 0.8, 0.2]), PACE.IN],
-      [0.15, [0.19, -0.04, 0.22], [0.8, 0.2, -0.4], unit([0.1, 1, -0.3]), PACE.OUT],
-      [0.18, [0.195, -0.03, 0.21], [0.8, 0.2, -0.4], unit([0.1, 1, -0.35])],
-      [AT.SPIKES, [0.13, -0.07, 0.48], [0.8, -0.3, -0.4], UP, PACE.IN],
-      [0.33, [0.08, -0.15, 0.6], [0.8, -0.6, -0.3], UP, PACE.OUT],
-      [0.4, [0.075, -0.17, 0.575], [0.8, -0.6, -0.3], UP],
-    ],
-    in: 0.001,
-    out: [0.4, 0.84],
-    release: AT.SPIKES,
     fade: 0.03,
   },
   // The full overhand: gathered up and back beside the ear, in view at its right edge, held a

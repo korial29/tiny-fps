@@ -3,7 +3,7 @@
 // each level of detail writes.
 //
 // Parameters:
-//   arms=shuriken,kunai,spike,spikes,yumi,arrow,smoke   the rows
+//   arms=shuriken,kunai,sickle,weight,yumi,arrow,smoke   the rows
 //   lod=2                                    the level of detail (0 far, 1 near, 2 in hand)
 //   views=0,60,120,200,290                   degrees round the weapon, from its right side
 //   pitch=20                                 degrees the camera looks down on it
@@ -12,7 +12,8 @@
 import { createRenderer } from '../src/client/render';
 import { STRIDE, basis, place } from '../src/client/mesh';
 import type { Vec3 } from '../src/client/mesh';
-import { arrow, kunai, shuriken, smokeBomb, spike, spikes, yumi } from '../src/client/ninja/arms';
+import { arrow, kunai, shuriken, smokeBomb, yumi } from '../src/client/ninja/arms';
+import { sickle, weight } from '../src/client/ninja/kusarigama/model';
 import type { Lod } from '../src/client/ninja/arms';
 import { MAPS } from '../src/shared/maps';
 import { build } from '../src/shared/world';
@@ -27,13 +28,13 @@ const draw = +(q.get('draw') ?? 0.8);
 const ARMS: Record<string, { v: () => number[]; size: number }> = {
   shuriken: { v: () => shuriken(lod), size: 0.15 },
   kunai: { v: () => kunai(lod), size: 0.3 },
-  spikes: { v: () => spikes(lod, 3), size: 0.3 },
+  sickle: { v: () => sickle(lod), size: 0.48 },
   yumi: { v: () => yumi(lod, draw, true), size: 1.5 },
   arrow: { v: () => arrow(lod), size: 0.9 },
-  spike: { v: () => spike(lod), size: 0.22 },
+  weight: { v: () => weight(lod), size: 0.1 },
   smoke: { v: () => smokeBomb(lod), size: 0.11 },
 };
-const rows = (q.get('arms') ?? 'shuriken,kunai,spikes,yumi').split(',').filter(k => ARMS[k]);
+const rows = (q.get('arms') ?? 'shuriken,kunai,sickle,yumi').split(',').filter(k => ARMS[k]);
 const views = (q.get('views') ?? '0,60,120,200,290').split(',').map(Number);
 const down = (+(q.get('pitch') ?? 20) * Math.PI) / 180;
 const size = +(q.get('size') ?? 240);

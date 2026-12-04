@@ -39,14 +39,7 @@ import {
 } from './constants/health';
 import { KITS } from './kit';
 import type { Kit } from './kit';
-import {
-  ARROW,
-  KUNAI_RELOAD,
-  NOCK_TICKS,
-  SHURIKEN_HAND,
-  SPIKE_RELOAD,
-  SHURIKEN_RELOAD,
-} from './ninja/constants';
+import { ARROW, KUNAI_RELOAD, NOCK_TICKS, SHURIKEN_HAND, SHURIKEN_RELOAD } from './ninja/constants';
 import { HAND, dropThrow, throwing } from './ninja/throw';
 import { coast, move, respawn } from './physics';
 import { tackling } from './tackle';
@@ -318,7 +311,7 @@ const act = (
       : hand == 3
         ? (['clip', kit.clip, p.rifle!, ninja ? KUNAI_RELOAD : RIFLE_RELOAD] as const)
         : hand == 2
-          ? (['cap', kit.cap, p.rail!, ninja ? SPIKE_RELOAD : RAIL_RELOAD] as const)
+          ? (['cap', kit.cap, p.rail!, RAIL_RELOAD] as const)
           : ([
               'mag',
               hand == 4 ? sideMag : kit.mag,
@@ -333,12 +326,12 @@ const act = (
   } else if (
     hand >= 0 &&
     hand != 1 &&
-    !(kit.hunter && hand == 2) &&
+    !(own && hand == 2) &&
     !busy &&
     load < full &&
     (!load || i.keys & KEY.RELOAD)
   ) {
-    // The Hunter's cannon is never swapped: its battery comes back on its own (above).
+    // The Hunter's cannon and the ninja's kusarigama are never swapped: they come back on their own (racks.ts).
     [p.reload, p.charge] = [ticks2, 0];
   }
   // With no weapon at all the swing is a punch (PUNCHES, by its blow), not a cut.
@@ -351,8 +344,8 @@ const act = (
     beast(p, i, fresh, busy);
     return STRIKE.NONE;
   }
-  // The ninja's shuriken, bo-shuriken, kunai and smoke bombs are wound up, then thrown.
-  if (ninja && hand >= HAND.SPIKES && hand <= HAND.SHURIKEN) {
+  // The ninja's shuriken, kusarigama, kunai and smoke bombs are wound up, then thrown.
+  if (ninja && hand >= HAND.HOOK && hand <= HAND.SHURIKEN) {
     return throwing(p, i, hand, kit, busy);
   }
   // The gun's charge goes with the katana in hand and not charging, the rail gun, the hands busy,

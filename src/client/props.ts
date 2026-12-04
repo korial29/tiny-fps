@@ -12,7 +12,10 @@ import { discVertices } from './hunter/disc';
 import { hunter as hunterModel } from './hunter/model';
 import { hunterHarpoon } from './hunter/harpoon/draw';
 import { sword } from './katana/sword';
-import { kunai, shuriken, spikes, yumi } from './ninja/arms';
+import { kunai, shuriken, yumi } from './ninja/arms';
+import { chain } from './ninja/kusarigama/chain';
+import { plumb } from './ninja/kusarigama/draw';
+import { sickle } from './ninja/kusarigama/model';
 import { GILT, GLOSS, STRIDE, basis, dim, place, segment, solid } from './mesh';
 import type { Vec3 } from './mesh';
 import { room } from './verts';
@@ -30,7 +33,7 @@ export const packsOf = (all: readonly Vec3[] = [], mask = 0, from = 0): Vec3[] =
 /**
  * Which weapons a player's racks show: the standard ones (marine, astronaut), the Hunter's own (his
  * pistol, harpoon, shoulder cannon and disc on the gun, katana, rail gun and rifle points), the
- * ninja's (his shuriken, yumi, bo-shuriken and kunai on the same points, the user, 2026-11-30), or none
+ * ninja's (his shuriken, yumi, kusarigama and kunai on the same points, the user, 2026-11-30), or none
  * for a class that takes nothing from them (the xenomorph). The flak shotgun's rack is shown to
  * the standard set alone ('gear': the marine's kit, the astronaut's too).
  */
@@ -80,7 +83,7 @@ const hunterBuilt: number[][] = [];
 
 /**
  * The ninja's weapon over a rack of `kind`, centred: the shuriken standing on its edge, the yumi
- * laid level, a fan of bo-shuriken and the kunai, each at a size that reads from the roof.
+ * laid level, the kusarigama's sickle standing and the kunai, each at a size that reads from the roof.
  */
 const ninjaWeapon = (kind: number): number[] =>
   (ninjaBuilt[kind] ??=
@@ -89,9 +92,21 @@ const ninjaWeapon = (kind: number): number[] =>
       : kind == 1
         ? fit(level(yumi(1)), 1.1)
         : kind == 2
-          ? fit(upright(spikes(1, 3)), 0.4)
+          ? fit(hung(), 0.6)
           : fit(kunai(1), 0.5));
 const ninjaBuilt: number[][] = [];
+
+/**
+ * The kusarigama over its rack: the sickle standing, its blade out to the side, and its chain hung from
+ * the head, off the blade's plane: seen edge on, as it turns, it is still no stick.
+ */
+const hung = (): number[] => {
+  const out = fit(upright(sickle(1)), 0.5);
+  const end: Vec3 = [-0.06, -0.06, 0.1];
+  chain(out, [-0.1, 0.22, 0.015], end, 0.02, 1);
+  plumb(out, end, [0, -1, 0], 1);
+  return turned(out, 2, 0);
+};
 
 /** Vertices turned a quarter about x: what lay flat stands on its edge, facing forward. */
 const upright = (v: readonly number[]): number[] => turned(v, 1, 2);
@@ -307,18 +322,6 @@ const ARROW: Glyph = [
   ],
 ];
 
-/** Three bo-shuriken fanned out from below, each a thin spike with a point. */
-const SPIKES_GLYPH: Glyph = [-0.35, 0, 0.35].flatMap(a => {
-  const [c, s] = [Math.cos(a), Math.sin(a)];
-  /** A point across (x) and up (y) the spike, turned by `a` about its foot. */
-  const p = (x: number, y: number): [number, number] => [x * c - y * s, x * s + y * c - 0.11];
-  return [
-    [p(-0.014, 0), p(0.014, 0), p(0.014, 0.18)],
-    [p(-0.014, 0), p(0.014, 0.18), p(-0.014, 0.18)],
-    [p(-0.014, 0.18), p(0.014, 0.18), p(0, 0.23)],
-  ];
-});
-
 /** A harpoon pointing up: a shaft and a barbed head (the Hunter's). */
 const HARPOON: Glyph = [
   ...rect(-0.014, -0.13, 0.014, 0.05),
@@ -410,13 +413,11 @@ export const cell = (out: Out, at: Vec3, t: number, set: RackSet = 'gear') => {
 
 /**
  * A rail cell at `at`, as the own class sees it: a gunmetal box with a glowing violet-white bolt,
- * the rail gun's colours; a dark red lacquer box with three glowing bo-shuriken for the ninja (it
- * fills them); nothing for the Hunter (his cannon charges itself) or the xenomorph.
+ * the rail gun's colours; nothing for the Hunter (his cannon charges itself), the ninja (his
+ * kusarigama needs none) or the xenomorph.
  */
 export const battery = (out: Out, at: Vec3, t: number, set: RackSet = 'gear') => {
-  if (set == 'ninja') {
-    crate(out, at, t, 0.15, [0.3, 0.05, 0.06], SPIKES_GLYPH, [2.0, 0.6, 0.15]);
-  } else if (set == 'gear') {
+  if (set == 'gear') {
     crate(out, at, t, 0.15, [0.14, 0.15, 0.18], BOLT, [1.1, 0.85, 2.6]);
   }
 };

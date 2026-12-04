@@ -5,12 +5,12 @@
 // speeds up to the release, a loose follow-through that slows down past it, a short pause and an
 // unhurried way back to the hold:
 // - the shuriken: a flat backhand flick across the body, cocked before the left of the chest;
-// - the bo-shuriken: a short overhand snap from beside the ear, the volley leaving as it goes;
 // - the kunai: a full overhand throw, cocked by the ear, whipped forward, followed down;
 // - the smoke bomb (G with the kunai): an underhand toss, swung back low then up before the chest.
+// The kusarigama's chain has its own arms (kusarigama/arms.ts).
 // A throw clicked before the last has settled fades in from it, so a stream does not pop.
 import { TICK_HZ } from '../../shared/constants/core';
-import { KUNAI_WIND, SHURIKEN_WIND, SMOKE_WIND, SPIKE_WIND } from '../../shared/ninja/constants';
+import { KUNAI_WIND, SHURIKEN_WIND, SMOKE_WIND } from '../../shared/ninja/constants';
 import type { PlayerState } from '../../shared/types';
 import { wield } from '../body/wield';
 import { ease, span } from '../gun/reload';
@@ -52,7 +52,6 @@ export interface Motion {
 /** The release of each throw, seconds from the click (the simulation's wind-up). */
 export const AT = {
   SHURIKEN: SHURIKEN_WIND / TICK_HZ,
-  SPIKES: SPIKE_WIND / TICK_HZ,
   KUNAI: KUNAI_WIND / TICK_HZ,
   SMOKE: SMOKE_WIND / TICK_HZ,
 };
@@ -75,22 +74,6 @@ const MOTIONS: Record<number, Motion> = {
     in: 0.03,
     out: [0.32, 0.68],
     release: AT.SHURIKEN,
-    fade: 0.03,
-  },
-  // Up by the ear, held, the forearm snapped forward, then down after the volley.
-  [THROWN.SPIKES]: {
-    keys: [
-      [0, [0.2, -0.34, 0.24], [0.8, -0.4, -0.4]],
-      [0.07, [0.22, -0.18, 0.14], [0.8, 0, -0.4], undefined, PACE.IN],
-      [0.15, [0.2, 0.02, 0.02], [0.8, 0.4, -0.4], undefined, PACE.OUT],
-      [0.18, [0.2, 0.03, 0], [0.8, 0.4, -0.4]],
-      [AT.SPIKES, [0.16, -0.04, 0.4], [0.8, -0.2, -0.4], undefined, PACE.IN],
-      [0.33, [0.1, -0.26, 0.42], [0.8, -0.6, -0.3], undefined, PACE.OUT],
-      [0.4, [0.1, -0.29, 0.4], [0.8, -0.6, -0.3]],
-    ],
-    in: 0.04,
-    out: [0.4, 0.8],
-    release: AT.SPIKES,
     fade: 0.03,
   },
   // Behind the head, the elbow up, held; whipped over the shoulder; down across the body.

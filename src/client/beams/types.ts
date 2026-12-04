@@ -16,6 +16,10 @@ export interface Orb {
   gold?: boolean;
   /** A ninja's grenade: a smoke bomb, drawn dark and solid, not a hot core. */
   smoke?: boolean;
+  /** The kusarigama's chain: the ninja's hand, which it runs from to `p` (power HOOK, HOOKED, HOOK_BACK). */
+  hand?: Vec3;
+  /** The chain's: the id of its ninja. */
+  by?: number;
 }
 
 export interface Spark {
@@ -116,6 +120,8 @@ export interface Tracer {
   arc(a: Vec3, b: Vec3, wide?: number): void;
   /** The balls to draw this frame. */
   orbs(list: Orb[]): void;
+  /** The kusarigama's chain player `id` has out, if any. */
+  chain(id: number): Orb | undefined;
   /** The katana's shock at `at`: a burst of sparks and bolts. */
   shock(at: Vec3): void;
   /** One frame of the crackle around a shocked runner whose middle is `at`: a few bolts, flickering. */

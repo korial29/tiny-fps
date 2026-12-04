@@ -8,6 +8,9 @@ import { createTrail } from '../trail';
 import type { BowView } from '../ninja/view';
 import { newWind } from '../ninja/wind';
 import type { Wind } from '../ninja/wind';
+import { newReel } from '../ninja/kusarigama/beat';
+import type { Chain, Reel } from '../ninja/kusarigama/beat';
+import type { Held } from '../ninja/kusarigama/view';
 import { THROW } from './constants';
 
 /**
@@ -116,6 +119,10 @@ export interface BodyState {
   fan: number;
   /** The clock of the ninja's throws, from the click that winds one up (ninja/wind.ts). */
   wind: Wind;
+  /** His kusarigama's chain (kusarigama/beat.ts), its flight as the last frame had it, and the weapon as of the last pose(). */
+  reel: Reel;
+  chained: Chain | undefined;
+  hook: Held | undefined;
   /** The ninja's yumi in view as of the last pose() (ninja/view.ts), undefined out of his hands. */
   bow: BowView | undefined;
   /** Whether the Hunter's own shoulder cannon is in use (the state drawn has it masked). */
@@ -192,6 +199,9 @@ export const createState = (world?: World): BodyState => {
     loosed: Infinity,
     fan: 1,
     wind: newWind(),
+    reel: newReel(),
+    chained: undefined,
+    hook: undefined,
     bow: undefined,
     since: 9,
     fresh: firsts(),

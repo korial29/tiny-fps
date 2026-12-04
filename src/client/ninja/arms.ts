@@ -1,5 +1,5 @@
 // The ninja's own weapons (the user, 2026-11-30): the shuriken, the yumi and its arrow, the
-// bo-shuriken, the kunai and the smoke bomb. All of them are round: lathed profiles,
+// kunai and the smoke bomb (the kusarigama is in kusarigama/). All of them are round: lathed profiles,
 // capsules and rings, no box (the user: avoid squares and cubes). Each is built in its own frame,
 // model space as place() takes it (x right, y up, -z forward), its grip at the origin, once per
 // level of detail (0 far, 1 near, 2 in hand).
@@ -94,84 +94,6 @@ export const kunai = (lod: Lod): number[] =>
     lathe(out, grip, lod, [0, 0, 0.05], CORD, WEAVE);
     // The pommel's ring, upright, behind the grip.
     ring(out, 0.016, 0.0035, lod, [0, 0, 0.07], basis(Math.PI / 2, 0), NINJA_IRON, SHINE);
-    return out;
-  });
-
-/** A bo-shuriken's length (m): its grip, where the fingers hold it, at the origin. */
-export const SPIKE_LONG = 0.18;
-
-/**
- * A bo-shuriken (the user, 2026-12-01, in place of a blowgun): an 18 cm spike of steel, round,
- * thickest past its middle and drawn to a needle point forward, its back third bound in cord with
- * a short red tuft.
- */
-export const spike = (lod: Lod): number[] =>
-  once(`spike ${lod}`, () => {
-    const out: number[] = [];
-    const back = 0.06;
-    lathe(
-      out,
-      [
-        [0, 0],
-        [0.0032, 0.003],
-        [0.0038, 0.06],
-        [0.0046, 0.115],
-        [0.0034, 0.15],
-        [0, SPIKE_LONG],
-      ],
-      lod,
-      [0, 0, back],
-      NINJA_STEEL,
-      SHINE,
-      basis(0, 0),
-      1,
-      0,
-    );
-    lathe(
-      out,
-      [
-        [0.0042, 0],
-        [0.0052, 0.004],
-        [0.0052, 0.046],
-        [0.0042, 0.05],
-      ],
-      lod,
-      [0, 0, back - 0.004],
-      CORD,
-      WEAVE,
-      basis(0, 0),
-      1,
-      0,
-    );
-    lathe(
-      out,
-      [
-        [0, -0.016],
-        [0.0055, -0.003],
-        [0.0025, 0.002],
-      ],
-      lod,
-      [0, 0, back],
-      LACQUER,
-      -1,
-      basis(0, 0),
-      1,
-      0,
-    );
-    return out;
-  });
-
-/** How far apart (rad) the bo-shuriken of a volley fan out in the hand. */
-export const SPIKE_FAN = 0.2;
-
-/** `n` bo-shuriken fanned in the hand plane from their grips, the middle one forward. */
-export const spikes = (lod: Lod, n: number): number[] =>
-  once(`spikes ${lod} ${n}`, () => {
-    const out: number[] = [];
-    for (let i = 0; i < n; i++) {
-      const a = (i - (n - 1) / 2) * SPIKE_FAN;
-      place(out, spike(lod), [0.006 * (i - (n - 1) / 2), 0.004 * i, 0], basis(a, 0), [0, 0, 0], 1);
-    }
     return out;
   });
 

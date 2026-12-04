@@ -5,6 +5,7 @@ import { AMMO_MAX, GUN_MAG, HUNTER_CELL_TICKS, NADE_MAX, RACK_R } from '../const
 import { FLAK_LOAD } from '../flak/constants';
 import type { Kit } from '../kit';
 import { SHURIKEN_HAND, SHURIKEN_MAX, SMOKES, ninjaKind } from '../ninja/constants';
+import { rearm } from '../ninja/hook';
 import type { PlayerState } from '../types';
 import type { World } from '../world';
 import { within } from './maths';
@@ -28,7 +29,7 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   // `rifle` 0 while carried). He takes no standard weapon. A weapon he has not found reads -1.
   // The ninja finds his own weapons on the same racks as the Hunter's (the user, 2026-11-30):
   // the katana rack his yumi (the gun's slot), the gun rack his shuriken (the pistol's), the rail
-  // gun rack his bo-shuriken and the laser rifle rack his kunai and smoke bombs (ninja/constants.ts).
+  // gun rack his kusarigama and the laser rifle rack his kunai and smoke bombs (ninja/constants.ts).
   const ninja = !!kit.ninja;
   const own = kit.hunter || ninja;
   // A projectile kind of the ninja's is never left in another class's `power` (a change of class).
@@ -62,6 +63,9 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
       }
     }
   }
+  if (ninja && (p.rail ?? -1) >= 0) {
+    rearm(p);
+  }
   if (armed && gear && inside && !p.rack) {
     if (!own || !near('rack')) {
       [p.ammo, p.mag] = [kit.ammo, kit.mag];
@@ -74,9 +78,10 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   p.rack = inside;
   p.blade = !!kit.katana || !!p.blade || (armed && gear && near('blade'));
   const inRail = near('rail');
-  if (armed && gear && inRail && !p.inRail) {
-    // The Hunter's cannon comes with a full battery, its countdown stopped.
-    [p.rail, p.cap] = [kit.hunter ? 0 : kit.rail, kit.cap];
+  // A ninja who has his kusarigama takes no second one while its chain is out.
+  if (armed && gear && inRail && !p.inRail && !(ninja && (p.rail ?? -1) >= 0)) {
+    // The Hunter's cannon comes with a full battery, its countdown stopped; the kusarigama ready.
+    [p.rail, p.cap] = [own ? 0 : kit.rail, kit.cap];
   }
   p.inRail = inRail;
   const inRifle = near('rifle');

@@ -47,7 +47,7 @@ export const MARKUP =
   `<article role="tabpanel" class="mx" hidden><h4>Volume</h4>${MIXES.map(
     ([n]) => `<div>${n}<input type="range" min="-40" max="6" step="0.5"><span></span></div>`,
   ).join('')}<button>Reset</button></article></main></aside>` +
-  `<del hidden></del><u></u><u class=v></u><u class=s></u><h5 hidden>Muted (M)</h5>` +
+  `<del hidden></del><u></u><u class=s></u><h5 hidden>Muted (M)</h5>` +
   `<ul>${'<li></li>'.repeat(HP_MAX)}${'<li class=a></li>'.repeat(SUPER_ARMOR)}</ul><bdi hidden>2× damage</bdi><figure hidden><canvas width="${FW}" height="${FH}"></canvas></figure>` +
   `<dl hidden><svg viewBox="0 0 38 22"><path d="M1 7c3-5 13-7 22-4l7 3 3 1v4l-6 1-4 2-1 1-3 6h-5l2-7-5-1c-6-1-12-3-10-6z"/></svg>` +
   `<svg viewBox="0 0 38 22"><path d="M12 14.4C19 11.6 29 6.4 37 1c-3.6 7-14.4 13.4-24.4 16zM1 20.2l7-6.6 1.6 1.8-7 6.6zM7.6 12.4l3.2-1.4 2 4.6-3.2 1.4z"/></svg>` +

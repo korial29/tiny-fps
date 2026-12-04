@@ -53,7 +53,7 @@ describe('the ninja in his own view', () => {
   });
 
   it('lets go of each throw at the end of its wind-up, the arm back in its hold after', () => {
-    for (const k of [THROWN.KUNAI, THROWN.SPIKES, THROWN.SHURIKEN, THROWN.SMOKE]) {
+    for (const k of [THROWN.KUNAI, THROWN.SHURIKEN, THROWN.SMOKE]) {
       const m = OWN[k];
       expect(m.release).toBeGreaterThan(0.15);
       expect(m.out[0]).toBeGreaterThan(m.release);

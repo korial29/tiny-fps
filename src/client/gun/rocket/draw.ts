@@ -46,8 +46,8 @@ export const drawLauncher = (
         q: by ? mul(q, axis(ax0[2], -by)) : q,
         t: add(at, turn(q, on(ax0, p))),
         k,
-        // Worn: the shader scuffs its paint.
-        w: true,
+        // Worn finely: the shader scuffs its paint, its chips small enough for a gun held close.
+        w: 3,
       });
       return;
     }

@@ -1,4 +1,4 @@
-// The rocket launcher's finishes. The painted parts are on GLOSS: drawn worn (Draw.w 3), the shader
+// The rocket launcher's finishes. The painted parts are on GLOSS: drawn worn (Draw.w), the shader
 // scuffs them with grime, chips and scratches, as the Hunter's pistol.
 import { GLOSS } from '../../mesh';
 import { mix } from '../loft';
@@ -19,11 +19,14 @@ const coat =
 export const green = coat([0.034, 0.068, 0.04]);
 export const rail = coat([0.085, 0.19, 0.095]);
 export const yellow = coat([0.6, 0.36, 0.065]);
-export const tube = coat([0.04, 0.042, 0.07]);
+// Off GLOSS: the shader chips curved parts the most, which ate these two up.
+export const tube = coat([0.06, 0.064, 0.1], -1);
 export const black = coat([0.04, 0.043, 0.046]);
 /** Bare steel (the fins, the trough's wall), and the dark steel of the grips. */
-export const steel = coat([0.3, 0.28, 0.26]);
+export const steel = coat([0.5, 0.47, 0.44]);
 export const gunmetal = coat([0.085, 0.085, 0.09]);
+/** The vents' ribs, worn bright. */
+export const vent = coat([0.26, 0.27, 0.265], -1);
 /** The insides nobody lights. */
 export const hollow: Paint = () => [0.008, 0.009, -1, 0.009];
 /** The plate's and the rail's printed marks. */

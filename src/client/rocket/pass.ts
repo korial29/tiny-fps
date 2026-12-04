@@ -29,9 +29,9 @@ export const smokeRgb = (world: World): [Vec3, Vec3] => {
   const { color } = world.def.sun;
   /** Nearly white: a third of the light's own tint. */
   const pale = (c: number[]) => c.map(v => grey(c) + (v - grey(c)) / 3) as Vec3;
-  const lit = pale(above.map((c, i) => 0.5 * c + 0.28 * color[i]));
-  const k = Math.max(0.8, Math.min(1.15, grey(lit))) / Math.max(grey(lit), 1e-3);
-  const j = Math.max(0.42, Math.min(0.56, grey(side))) / Math.max(grey(side), 1e-3);
+  const lit = pale(above.map((c, i) => 0.8 * c + 0.45 * color[i]));
+  const k = Math.max(0.8, Math.min(1.5, grey(lit))) / Math.max(grey(lit), 1e-3);
+  const j = Math.max(0.42, Math.min(0.75, 1.6 * grey(side))) / Math.max(grey(side), 1e-3);
   return [lit.map(c => c * k) as Vec3, pale(side).map(c => c * j) as Vec3];
 };
 

@@ -1205,6 +1205,13 @@ its rules in `src/shared/rocket/`.
 - Wire: Two bytes more a player, 76: `rockets` + 1 and `tubes`; `loading` and `volley`; `rocketed`,
   `inRocket` and `tight` in the flak shotgun's byte. `Ball.power` is `ROCKET` (22) or `BOUNCER` (23).
 - Bots: They may pick it up, and never ask for it.
+- Looks: `src/client/rocket/`, after Unreal Tournament's. Flames, smoke and fireballs are soft sprites
+  (puffs) in one instanced draw (`pass.ts`, `glsl.ts`): `fx.ts` gives each its birth, speed and life, and the
+  GPU ages it. A trail thins seen end on, so that a volley does not blind who fires it. The rockets and grenades
+  are solid (`shells.ts`), drawn larger in flight than in the drum. At most five lights (`fx.ts`, `lights()`).
+- Sounds: `sfx/layers/rocket.ts`: the drum turning, a rocket rammed home, the launch, a grenade's bounce, the blast.
+  `combat/rocket.ts` times them to what is drawn.
+- In others' view the launcher aims along the look and the trunk leans with it (`soldier/carry.ts`).
 
 ## The flak shotgun (the user, 2026-12-01)
 

@@ -5,7 +5,7 @@ import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import { cross, section, skin, sweep } from '../flak/shape';
 import { COLLAR, DRUM, P } from './constants';
-import { amber, black, green, gunmetal, hollow, pale, steel } from './paint';
+import { amber, black, green, hollow, pale, steel, vent } from './paint';
 import { block, face, mark, patch, sheet, solid } from './shape';
 import type { Spot } from './shape';
 
@@ -123,7 +123,7 @@ const rib = (out: Out, f: number, s: number) =>
       1,
       0.002,
     ),
-    gunmetal,
+    vent,
   );
 
 /** The collar and what is fixed on it. `lod` 0 far, 1 near, 2 close. */
@@ -208,7 +208,7 @@ export const collar = (out: Out, lod: number) => {
     }
     patch(out, SLOPE, -0.028, 0.0455, 0.028, 0.0468, pale);
     for (const s of [-1, 1]) {
-      for (const f of [0.032, 0.045, 0.058]) {
+      for (const f of [0.024, 0.041, 0.058]) {
         rib(out, f, s);
       }
     }

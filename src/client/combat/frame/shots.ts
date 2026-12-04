@@ -36,7 +36,7 @@ export const ownShots = (s: CombatState, v: View, now: number): Vec3 => {
     }
     if (p.rocketed) {
       balls.volley?.(p, now, p.volley);
-      launched(tracer, audio, from);
+      launched(tracer, audio, from, f, rate());
       continue;
     }
     // The Hunter's disc, in the laser rifle's slot (the user, 2026-11-23).

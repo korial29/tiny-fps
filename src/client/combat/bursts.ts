@@ -2,7 +2,6 @@
 // bolt's impact, a plasma or laser ball's splash. No DOM.
 import { HARPOON, NADE, NADE_R } from '../../shared/constants/guns';
 import { ninjaKind } from '../../shared/ninja/constants';
-import { ROCKET_BLAST } from '../../shared/rocket/constants';
 import { rocketOf } from '../../shared/rocket/shells';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
@@ -10,6 +9,7 @@ import type { Audio } from '../audio';
 import type { Burst } from './balls';
 import type { Tracer } from '../beams';
 import type { Effects } from '../effects';
+import { exploded } from './rocket';
 import { surface } from '../melt';
 import { SOUND } from '../sfx/sounds';
 
@@ -17,16 +17,19 @@ import { SOUND } from '../sfx/sounds';
 export const burstAll = (
   world: World,
   audio: Pick<Audio, 'play'>,
-  tracer: Pick<Tracer, 'blast' | 'impact' | 'burst' | 'smoke'>,
+  tracer: Pick<Tracer, 'blast' | 'impact' | 'burst' | 'smoke' | 'rockets'>,
   fx: Pick<Effects, 'quake'>,
   me: PlayerState | undefined,
   bursts: Burst[],
   rate: () => number,
 ) => {
+  let rockets = 0;
   // The laser rifle's (power 0) burst red, with a deeper, louder thud.
   for (const [at, k, size = 1, d, gold, smoke] of bursts) {
-    const rocket = rocketOf({ power: k });
-    const wide = rocket ? ROCKET_BLAST / NADE_R : size;
+    if (rocketOf({ power: k })) {
+      exploded(world, tracer, audio, fx, at, me, rockets++, rate());
+      continue;
+    }
     if (k === NADE && smoke) {
       // A ninja's smoke bomb: no fire, a cloud.
       tracer.smoke(at);
@@ -39,15 +42,15 @@ export const burstAll = (
       audio.play(SOUND.NINJA_HIT, at, -1, rate());
       continue;
     }
-    if (k === NADE || rocket) {
+    if (k === NADE) {
       // A grenade: a fireball, a deep blast, and the view shaken within three radii of it; a
-      // missile's `wide` times as big, the rocket launcher's smaller.
-      tracer.blast(at, wide);
+      // missile's `size` times as big.
+      tracer.blast(at, size);
       audio.play(SOUND.BLAST, at, -0.9, 0.45);
       audio.play(SOUND.TACKLE, at, -2.1, 0.4);
       audio.play(SOUND.SPLASH, at, -3.4, 0.35);
       const d = me ? Math.hypot(at[0] - me.x, at[1] - me.y - 1, at[2] - me.z) : Infinity;
-      fx.quake(Math.max(0, 1 - d / (3 * NADE_R * wide)));
+      fx.quake(Math.max(0, 1 - d / (3 * NADE_R * size)));
       continue;
     }
     if (k === HARPOON) {

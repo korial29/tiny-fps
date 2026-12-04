@@ -1,6 +1,7 @@
 // What the tracer draws and its interface.
 import type { Light } from '../lights';
 import type { Vec3 } from '../mesh';
+import type { RocketFx } from '../rocket/fx';
 import type { Out } from '../verts';
 
 /** A ball as drawn this frame: its centre, its unit direction, and the metres of trail behind it. */
@@ -24,6 +25,9 @@ export interface Orb {
   on?: number;
   /** The own chain's, back with its foe: he is drawn late, and still on it. */
   late?: boolean;
+  /** The rocket launcher's: which one it is, from frame to frame, and whether the own player fired it. */
+  key?: number;
+  own?: boolean;
 }
 
 export interface Spark {
@@ -79,6 +83,8 @@ export interface Bolt {
 }
 
 export interface Tracer {
+  /** The rocket launcher's volleys: their smoke, their fire and the shells themselves. */
+  rockets: RocketFx;
   /**
    * A shot's flash at the muzzle `a`; `own` for the player's, which stays on its muzzle; `hot` how
    * charged it was, 0 to 1; `gold` the Hunter's pistol's, yellow.

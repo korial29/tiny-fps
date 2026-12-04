@@ -16,6 +16,7 @@ import { isSurvival } from '../../survival/look';
 import { FIST_CUE, THUD } from '../constants';
 import { begun, filled } from '../cues';
 import { life, dreadful } from '../events';
+import { loads } from '../rocket';
 import { fists } from '../state';
 import type { CombatState } from '../state';
 
@@ -47,6 +48,7 @@ const hitsAndHands = (s: CombatState, me: PlayerState, was: PlayerState | undefi
   }
   const f = s.fresh(me) ? handOf(me) : -1;
   if (was) {
+    loads(audio, was, me);
     // The Hunter's pistol (`sided`) sounds as the marine's gun.
     shing(was, me, undefined, f, hunter(me.id));
     // A ninja's bombs have no battery to swap nor boot.

@@ -581,6 +581,7 @@ export const createBalls = (world: World): Balls => {
           arc: f.arc,
           gold: !!gold?.(f.by),
           smoke: !!f.smoke,
+          ...(rocketOf(f) && { key, own: f.own }),
           ...(nade && !f.smoke && !f.missile && ninja?.(f.by) && { bomb: true }),
           ...(chainKind(f.power) && {
             hand: muzzle(f.by) ?? from,

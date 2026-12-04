@@ -53,11 +53,14 @@ import { ninjaKind } from '../../shared/ninja/constants';
 import { tumbling } from '../ninja/bomb/fuse';
 import { flying, reeling } from '../ninja/flight';
 import { createClouds } from '../ninja/smoke';
+import { rocketOf } from '../../shared/rocket/shells';
+import { createRocketFx } from '../rocket/fx';
 import { paint } from './paint';
 
 export const createTracer = (): Tracer => {
   /** The ninja's smoke bombs' clouds. */
   const clouds = createClouds();
+  const rockets = createRocketFx();
   let glows: Glow[] = [];
   let sparks: Spark[] = [];
   let bolts: Bolt[] = [];
@@ -100,6 +103,7 @@ export const createTracer = (): Tracer => {
   };
 
   return {
+    rockets,
     flash(a, own, k = 0, gold = false) {
       glows = [...glows, { p: a, age: 0, own, hot: k, gold }].slice(-MAX);
     },
@@ -175,6 +179,7 @@ export const createTracer = (): Tracer => {
     },
     orbs(list) {
       balls = list;
+      rockets.fly(list);
     },
     shock(at) {
       spray(at, SHOCK_SPARKS, 4);
@@ -217,6 +222,7 @@ export const createTracer = (): Tracer => {
     },
     mount(a) {
       glows.forEach(g => g.own && (g.p = a));
+      rockets.mount(a);
     },
     smoke(at) {
       clouds.add(at);
@@ -225,6 +231,7 @@ export const createTracer = (): Tracer => {
     update(dt) {
       clock += dt;
       clouds.update(dt);
+      rockets.update(dt);
       for (const x of [...glows, ...sparks, ...bolts, ...rays, ...lasers, ...melts, ...streaks]) {
         x.age += dt;
       }
@@ -281,6 +288,7 @@ export const createTracer = (): Tracer => {
         }
       }
       clouds.draw(out);
+      rockets.solids(out);
     },
     draw(out, eye) {
       seen = eye;
@@ -303,6 +311,7 @@ export const createTracer = (): Tracer => {
       });
       const dist = (o: Orb) => Math.hypot(...sub(o.p, seen));
       return [
+        ...rockets.lights(seen),
         ...bolts.slice(-2).map(b => point(b.m, 3, 0.8 * (1 - b.age / BOLT), [0.3, 0.7, 1.3])),
         // Faint on a body: a strong one washes out the white roofs and hides him.
         ...zaps
@@ -353,7 +362,7 @@ export const createTracer = (): Tracer => {
           ),
         // The ninja's projectiles are steel and wood, his smoke bomb has no fire: they cast no light.
         ...[...balls]
-          .filter(o => !ninjaKind(o.power) && !o.smoke)
+          .filter(o => !ninjaKind(o.power) && !o.smoke && !rocketOf(o))
           .sort((a, b) => dist(a) - dist(b))
           .slice(0, LIT)
           .map(o =>

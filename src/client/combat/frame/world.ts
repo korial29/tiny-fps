@@ -10,6 +10,7 @@ import { SOUND } from '../../sfx/sounds';
 import type { ReturnCue } from '../balls';
 import { burstAll } from '../bursts';
 import { landed } from '../flak';
+import { ticked } from '../rocket';
 import type { CombatState } from '../state';
 
 /** The saber locks: the sparks where the blades cross and their sounds (duel/cues.ts). */
@@ -76,6 +77,7 @@ export const flight = (
     ninja,
   );
   tracer.orbs(onHook(orbs, me ? [me, ...others] : others));
+  ticked(tracer, audio, rate);
   // The flak shotgun's shards and pellets bouncing and bursting: sparks and pings.
   const bursts = landed(tracer, audio, balls.bounced?.() ?? [], flown, now, s.pinged);
   // The shoulder cannon's balls that struck: a thunderclap's shock where each did.

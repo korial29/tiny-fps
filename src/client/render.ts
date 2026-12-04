@@ -38,6 +38,7 @@ import { createFill } from './render/fill';
 import { createGround } from './render/ground';
 import { gauze, glass, sea, smoke } from './render/blend';
 import { createPortrait } from './render/portrait';
+import { createPuffPass } from './rocket/pass';
 import { createPrograms } from './render/programs';
 import { createSession } from './render/state';
 import { createGpu } from './render/gpu';
@@ -79,19 +80,25 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const { sun } = world.def;
   const sunDir = sun.dir.map(v => v / Math.hypot(...sun.dir)) as Vec3;
   const X = createGpu(gl, world, size, sunDir, P, B, T, trees, d.grain);
+  const puffs = createPuffPass(gl, world, sunDir);
   let vp = new Float32Array(16);
 
   const place = (depth = false) =>
     placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, depth);
 
-  X.setup();
+  const setup = () => {
+    X.setup();
+    puffs.setup();
+    P.fresh();
+  };
+  setup();
 
   const onLost = (e: Event) => {
     e.preventDefault();
     S.lost = true;
   };
   const onRestored = () => {
-    X.setup();
+    setup();
     S.lost = false;
   };
   canvas.addEventListener('webglcontextlost', onLost);
@@ -372,6 +379,15 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       }
       if (smokeN) {
         smoke(gl, first - seaN - smokeN, smokeN);
+      }
+      if (
+        tracer &&
+        !S.posing &&
+        puffs.draw(tracer.rockets, vp, eye, [right, up, fwd], S.seeing || !!S.hunterMode)
+      ) {
+        gl.bindVertexArray(B.main);
+        gl.bindBuffer(gl.ARRAY_BUFFER, B.frameBuf);
+        P.fresh();
       }
       if (v.length > bodyAt || bodyPieces.length) {
         // Last, over a cleared depth: the body never sinks into a wall.

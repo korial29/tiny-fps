@@ -248,4 +248,13 @@ export const SOUND = {
   DUEL_HEAVE: 127,
   DUEL_BREAK: 128,
   DUEL_BURST: 129,
+  /**
+   * The rocket launcher (layers/rocket.ts; the user, 2026-12-04): its drum turning, a rocket rammed
+   * home, a volley leaving, a grenade's bounce, an explosion.
+   */
+  ROCKET_TURN: 130,
+  ROCKET_LOAD: 131,
+  ROCKET_LAUNCH: 132,
+  ROCKET_BOUNCE: 133,
+  ROCKET_BLAST: 134,
 } as const;

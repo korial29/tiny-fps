@@ -3,9 +3,14 @@
 import { RECOIL } from '../../shared/constants/guns';
 import { soar } from '../../shared/rocket/flight';
 import type { Flying } from '../../shared/plasma';
+import { ROCKET_BLAST, ROCKET_LOAD, ROCKET_TUBES } from '../../shared/rocket/constants';
+import type { PlayerState } from '../../shared/types';
+import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
 import type { Audio } from '../audio';
 import type { Tracer } from '../beams';
+import type { Effects } from '../effects';
+import { LOAD_STEPS } from '../gun/rocket/cycle';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
 
@@ -40,14 +45,89 @@ export const along = (trace: [number, Vec3][], t: number): [at: Vec3, d: Vec3] =
   ];
 };
 
-/** A volley leaves the muzzle `from`, heard at `at` (the own when not given): a flash and a hollow thump, the rifle launcher's for now. */
+/** A volley leaves the barrels at `from` along `d`, heard at `at` (the own when not given): their flash and smoke, and the rockets' whoosh. */
 export const launched = (
-  tracer: Pick<Tracer, 'flash'>,
+  tracer: Pick<Tracer, 'rockets'>,
   audio: Pick<Audio, 'play'>,
   from: Vec3,
+  d: Vec3,
+  rate: number,
   at?: Vec3,
 ) => {
-  tracer.flash(from, !at, 1);
-  audio.play(SOUND.TACKLE, at, at ? -0.9 : -3.1, 0.5);
-  audio.play(SOUND.DASH, at, at ? -4 : -7, 0.6);
+  tracer.rockets.launch(from, d, !at);
+  audio.play(SOUND.ROCKET_LAUNCH, at, at ? 0 : -3, rate);
+};
+
+type Drum = Pick<PlayerState, 'rocketed' | 'rockets' | 'tubes' | 'loading'>;
+/** How far the drum of `p` is through a load, 0 to 1; -1 when it loads nothing (as cycle.ts draws it). */
+const load = (p: Drum) =>
+  p.rocketed && p.loading && p.rockets && (p.tubes ?? 0) < Math.min(p.rockets, ROCKET_TUBES)
+    ? 1 - p.loading / ROCKET_LOAD
+    : -1;
+
+/**
+ * What the launcher's drum is heard doing between two frames of a player, at `at` (the own when not
+ * given): turning as a load starts, the clunk of the rocket rammed home as it is seen to be, and of
+ * the first one at the press.
+ */
+export const loads = (audio: Pick<Audio, 'play'>, was: Drum, now: Drum, at?: Vec3) => {
+  if (!was.rocketed || !now.rocketed) {
+    return;
+  }
+  const [a, b] = [load(was), load(now)];
+  const tubes = now.tubes ?? 0;
+  if (b >= 0 && (a < 0 || b < a)) {
+    audio.play(SOUND.ROCKET_TURN, at, at ? -8 : -9);
+  }
+  const { home } = LOAD_STEPS;
+  if ((b >= home && a < home) || (tubes === 1 && !was.tubes)) {
+    // Each a little higher than the last: the drum filling is heard.
+    audio.play(SOUND.ROCKET_LOAD, at, at ? -4 : -5, 0.94 + 0.025 * tubes);
+  }
+};
+
+/** The launcher's grenades that bounced, each as loud as it struck. */
+export const ticked = (
+  tracer: Pick<Tracer, 'rockets'>,
+  audio: Pick<Audio, 'play'>,
+  rate: () => number,
+) => {
+  for (const [at, hard] of tracer.rockets.bounced().slice(0, 3)) {
+    audio.play(SOUND.ROCKET_BOUNCE, at, Math.min(0, -14 + 1.3 * hard), rate());
+  }
+};
+
+/** Metres a fireball's middle is kept off what it burst on. */
+const CLEAR = 0.85;
+/** `at` moved off the faces near it, so that no wall or floor cuts the ball in two. */
+export const clear = (world: World, at: Vec3): Vec3 => {
+  const p: Vec3 = [...at];
+  for (let i = 0; i < 3; i++) {
+    for (const s of [-1, 1]) {
+      const d: Vec3 = [0, 0, 0];
+      d[i] = s;
+      p[i] -= s * (CLEAR - ray(world, at, d, CLEAR));
+    }
+  }
+  return p;
+};
+
+/**
+ * A rocket or a grenade burst at `at`: its fireball, a deep blast, and the own player `me` shaken near
+ * it. The `nth` of its volley in the same frame is heard lower: a full drum is not six times as loud.
+ */
+export const exploded = (
+  world: World,
+  tracer: Pick<Tracer, 'rockets'>,
+  audio: Pick<Audio, 'play'>,
+  fx: Pick<Effects, 'quake'>,
+  at: Vec3,
+  me: PlayerState | undefined,
+  nth: number,
+  rate: number,
+) => {
+  tracer.rockets.explode(clear(world, at));
+  audio.play(SOUND.ROCKET_BLAST, at, -5 * nth, rate);
+  const d = me ? Math.hypot(at[0] - me.x, at[1] - me.y - 1, at[2] - me.z) : Infinity;
+  fx.quake(Math.max(0, 1 - d / (3 * ROCKET_BLAST)));
 };

@@ -159,7 +159,11 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
       }
       continue;
     }
-    if (power === NADE || rocketOf({ power })) {
+    if (rocketOf({ power })) {
+      // The rocket launcher's are solid, their fire and smoke their own (rocket/fx.ts).
+      continue;
+    }
+    if (power === NADE) {
       // A grenade: a small hot core in an orange glow, a thin trail of it behind.
       HOT.forEach((rgb, i) => {
         disc(out, p, i ? 0.035 : 0.09, rgb, eye, 0.02 * i);

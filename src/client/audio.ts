@@ -104,6 +104,8 @@ export const LOUD: Record<number, number> = {
   // 2026-12-01): its blast 4 dB up on the weapons' bus, both barrels 5.
   [SOUND.FLAK_SHOT]: 4,
   [SOUND.FLAK_BUCK]: 5,
+  // The rocket launcher's explosion carries: over the guns, under the flak shotgun's blasts.
+  [SOUND.ROCKET_BLAST]: 3,
 };
 export const GROUP =
   '111111111155552022225522222222222222222233344333333333005533002200120120002000' +
@@ -127,6 +129,8 @@ export const GROUP =
   // The kusarigama's, with the weapons.
   '2222' +
   // A saber lock's, with the weapons.
+  '22222' +
+  // The rocket launcher's, with the weapons.
   '22222';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};

@@ -124,6 +124,28 @@ describe('Bot: the flak shotgun', () => {
     expect(strikes).toContain(STRIKE.PULSE);
   });
 
+  it('fetches the wrist laser as the Hunter from the rocket rack on HIGHLINE, even one just passed', () => {
+    const w = build(HIGHLINE);
+    const kit = KITS[ROLE.HUNTER];
+    for (const [team, off] of [
+      [0, -6],
+      [1, 6],
+    ] as const) {
+      const [x, y, z] = HIGHLINE.teams[team].rocket!;
+      const me: Seen = {
+        id: 0,
+        team,
+        state: { ...spawn(team, w, 0, team, kit), x, y, z: z + off },
+      };
+      const bot = new Bot(team);
+      for (let k = 0; k < 600 && (me.state.flak ?? -1) < 0; k++) {
+        const intent = bot.think({ me, others: [], flags: [home, home], world: w, kit });
+        step(me.state, { ...intent, seq: k }, w, team, true, [], kit);
+      }
+      expect(me.state.flak, `team ${team}`).toBe(kit.flak);
+    }
+  });
+
   it('walks to its team’s flak rack on its way on HIGHLINE and takes the shotgun, not back to one behind', () => {
     const w = build(HIGHLINE);
     for (const [team, off, takes] of [

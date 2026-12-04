@@ -276,7 +276,7 @@ export class BotGoal extends BotCombat {
               ],
               [
                 home.rocket,
-                !ninja && (p.flak ?? -1) <= 0 && !p.inRocket && way(home.rocket),
+                !ninja && ((p.flak ?? -1) < 0 || (p.flak === 0 && !p.inRocket && way(home.rocket))),
                 'wrist laser rack',
               ],
             ]

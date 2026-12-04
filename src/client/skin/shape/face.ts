@@ -1,4 +1,15 @@
-import { KIND, IRIS_R, MOUTH_Y, PUPIL_R, ball, iris, lid, lipLine, white } from '../../features';
+import {
+  KIND,
+  IRIS_R,
+  MOUTH_Y,
+  PUPIL_R,
+  ball,
+  iris,
+  lid,
+  lidEdge,
+  lipLine,
+  white,
+} from '../../features';
 import {
   FLESH,
   WHITE,
@@ -75,7 +86,41 @@ export const eyes = (hd: Head) => {
     W.length,
     true,
     (i, r) => white(W[r], round(i)),
-    (_, r) => [WHITE, SHADE, W[r] > 0.9 ? 0.5 : W[r] > 0.7 ? 0.2 : 0],
+    // Shaded to its rim, more under the upper lid and into the corners: a white seen in the open
+    // is never flat (the user, 2026-12-04: they read as a doll's).
+    (i, r) => {
+      const a = round(i);
+      const rim = Math.min(W[r], 1);
+      return [
+        WHITE,
+        SHADE,
+        Math.min(
+          0.1 +
+            0.5 * rim ** 2 +
+            0.3 * rim * Math.max(Math.sin(a), 0) +
+            0.15 * rim * Math.cos(a) ** 2,
+          0.85,
+        ),
+      ];
+    },
+  );
+  // The caruncle, near and close: a small pink mound in the inner corner, between the lids.
+  patch(
+    hd,
+    KIND.WHITE,
+    5,
+    2,
+    true,
+    (i, r) => {
+      const a = (2 * Math.PI * i) / 5;
+      const cy = (lidEdge(true, -0.88) + lidEdge(false, -0.88)) / 2;
+      const [x, y] = [
+        white(0.9, Math.PI)[0] + 0.0011 * r * Math.cos(a),
+        cy + 0.0008 * r * Math.sin(a),
+      ];
+      return [x, y, ball(x, y) - 0.0004 * (1 - r)];
+    },
+    (_, r) => [LIP, SHADE, 0.25 + 0.35 * r],
   );
   // The iris on it: a dark pupil, the iris, a darker ring round it.
   const I = close ? [0, 0.34, 0.44, 0.8, 1] : [0, 0.42, 1];
@@ -124,8 +169,9 @@ export const eyes = (hd: Head) => {
       (_, r) =>
         S[r] == 1
           ? [FLESH, LASH, upper ? 0.9 + 0.1 * fem : 0.3]
-          : fem && upper && S[r] > 0.5
-            ? [FLESH, LASH, 0.45]
+          : upper && S[r] > 0.5
+            ? // The lash line thick along the upper lid's edge (hers darker, LASH).
+              [FLESH, LASH, 0.2 + 0.25 * fem]
             : [FLESH, SHADE, upper && S[r] > 0.5 ? 0.08 : 0],
       (i, r) => [(2 * i) / (cols - 1) - 1, S[r]],
     );
@@ -153,13 +199,15 @@ export const eyes = (hd: Head) => {
   // row on the skull, the lower one on the jaw, a little behind it (the bite). Hidden by the
   // closed lips; the mouth opening (POCKET in features.ts) shows them.
   if (close) {
-    // Across from the middle: the two incisors, the canine (a shadow at each even column), the back.
-    const TOOTH = [0, 0.0024, 0.0047, 0.0068, 0.0088, 0.0112, 0.0135, 0.0185];
+    // Across from the middle: the two incisors, the canine, two premolars (a shadow at each even
+    // column), the back, near the mouth's corner: the cigar's bite (CH.BITE) shows them.
+    const TOOTH = [0, 0.0024, 0.0047, 0.0068, 0.0088, 0.0112, 0.0135, 0.016, 0.0185, 0.021, 0.0225];
     const z0 = surf(0, MOUTH_Y) + 0.004;
     for (const upper of [true, false]) {
       const d = upper ? 1 : -1;
-      // The upper row's edge 2 mm under the line between the lips, the lower one's 1.5 mm over it.
-      const rows = upper ? [0.0075, -0.0016, -0.0021] : [0.0075, -0.0001, -0.0006];
+      // The upper row's edge 2 mm under the line between the lips, the lower one's 1.5 mm over it;
+      // a row between the root and the edge keeps the shade at the gum, the tooth white below it.
+      const rows = upper ? [0.0075, 0.0035, -0.0016, -0.0021] : [0.0075, 0.0045, -0.0001, -0.0006];
       patch(
         hd,
         KIND.TEETH,
@@ -168,12 +216,12 @@ export const eyes = (hd: Head) => {
         false,
         (i, r) => {
           const x = TOOTH[i];
-          const tip = r ? 0.0008 * bell(x - 0.0112, 0.002) : 0;
+          const tip = r > 1 ? 0.0008 * bell(x - 0.0112, 0.002) : 0;
           const y = lipLine(x) + d * (rows[r] - tip);
           const z =
             Math.max(z0 + 22 * x * x, surf(x, y) + 0.0035) +
             (upper ? 0 : 0.0016) +
-            (r == 2 ? 0.0012 : 0);
+            (r == 3 ? 0.0012 : 0);
           return [x, y, z];
         },
         (i, r) =>
@@ -182,7 +230,7 @@ export const eyes = (hd: Head) => {
             : i == TOOTH.length - 1
               ? [TEETH, SHADE, 0.6]
               : i % 2 == 0
-                ? [TEETH, SHADE, 0.3]
+                ? [TEETH, SHADE, 0.2]
                 : [TEETH, TEETH, 0],
         () => [upper ? 0 : 0.22, 0, 0],
       );

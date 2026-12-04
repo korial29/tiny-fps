@@ -18,7 +18,8 @@ describe('skin', () => {
     // 26000 until the close head took 2.5 times the neck's sides and finer rows (the user, 2026-11-08).
     // 34000 until the close arms took 24 sides (the user, 2026-11-09).
     // 36000 until the ears were carved (the user, 2026-11-14).
-    expect(close).toBeLessThanOrEqual(37000);
+    // 37100 for the premolars and the caruncles (the user, 2026-12-04).
+    expect(close).toBeLessThanOrEqual(37100);
     expect(far).toBeLessThan(near * 0.3);
     // Near carries the measured rings too, so it is less far below close than it was.
     expect(near).toBeLessThan(close * 0.45);
@@ -27,7 +28,8 @@ describe('skin', () => {
     expect(body(0).w.length).toBeLessThan(340);
     expect(body(1).w.length).toBeLessThan(2000);
     // 6000 until the ears were carved: a rim, the ridge and its branches, the bowl, the flaps (the user, 2026-11-14).
-    expect(body(3).w.length).toBeLessThan(6300);
+    // 6400 for the premolars and the caruncles (the user, 2026-12-04).
+    expect(body(3).w.length).toBeLessThan(6400);
     // The eye's own body: no head; the close sides (a round chest looking down), its arms' rings
     // doubled, and a thin wrist (the user, 2026-11-09: fewer angles, whatever the budget).
     expect(draw(2).length / STRIDE).toBeLessThan(12000);

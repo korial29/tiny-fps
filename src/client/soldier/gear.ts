@@ -1,6 +1,6 @@
 import { LIMB } from '../../shared/types';
 import { PAD } from '../armor/regions/colours';
-import { cigar } from '../cigar';
+import { cigar, smokes } from '../cigar';
 import { HEAD_SCALE, styleOf } from '../hair/constants';
 import { hair, sway } from '../hair/assemble';
 import { helm } from '../helm';
@@ -56,7 +56,7 @@ export const gear = (d: Dress) => {
   }
   // The man's cigar, not on a far runner: not under a helmet or the ninja's guard, and it drops
   // when he goes down (lying face down, it would go through the roof).
-  if (lod && !build && !helmets && !ninja && !xeno && !isHunter && !p.down) {
+  if (smokes({ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0 })) {
     const from = out.length;
     const fine = lod > 2;
     rigid(`cigar ${fine}`, s.pos[J.HEAD], s.rot[J.HEAD], (o, a, q) => cigar(o, a, q, fine));

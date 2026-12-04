@@ -53,23 +53,28 @@ export const CH = {
   PRESS: 16,
   TENSE: 17,
   FLUSH: 18,
+  /**
+   * The cigar clenched (cigar.ts), on his right only: the teeth on that side apart onto it, the
+   * lips drawn back off them round it, the corner back and the cheek bunched; the other side shut.
+   */
+  BITE: 19,
   /** A wider head, a longer lower face, a wider jaw, fuller cheeks. */
-  WIDTH: 19,
-  CHIN: 20,
-  JOWL: 21,
-  CHEEK: 22,
+  WIDTH: 20,
+  CHIN: 21,
+  JOWL: 22,
+  CHEEK: 23,
   /** A wider nose, a longer one, a heavier brow ridge, fuller lips, ears standing out. */
-  NOSE_W: 23,
-  NOSE_L: 24,
-  RIDGE: 25,
-  LIPS: 26,
-  EARS: 27,
+  NOSE_W: 24,
+  NOSE_L: 25,
+  RIDGE: 26,
+  LIPS: 27,
+  EARS: 28,
   /** Longer hair (0 to 1), heavier lids, and what is not the same on both sides of a face. */
-  HAIR: 28,
-  LIDS: 29,
-  ASYM: 30,
+  HAIR: 29,
+  LIDS: 30,
+  ASYM: 31,
 } as const;
-export const [TRAITS, CHANNELS] = [19, 31];
+export const [TRAITS, CHANNELS] = [20, 32];
 /** The trait channels came after 15 expressions: their draws keep those numbers, so every face stays his own. */
 const SALT = 15 - TRAITS;
 
@@ -102,6 +107,8 @@ const LIFT = 0.0011;
 export const [MOUTH_Y, MOUTH_K, MOUTH_X] = [1.627, 0.25, 0.0245];
 /** How far back the line between the lips goes as the mouth opens (JAW, GRIT at full): behind the teeth. */
 export const POCKET = 0.02;
+/** Where the teeth grip the cigar (cigar.ts), metres across to his right of the mouth's middle, and its radius there. */
+export const [BITE_X, BITE_R] = [0.013, 0.0042];
 /** The line between the lips at `ax` across. */
 export const lipLine = (ax: number) => MOUTH_Y - MOUTH_K * ax * ax;
 
@@ -114,8 +121,8 @@ export const ball = (ax: number, y: number) =>
 /** The line through the eye's corners at t (-1 the inner one, 1 the outer, a little higher). */
 const canth = (t: number) => EYE[1] + 0.0008 * t;
 const arch = (t: number) => Math.max(1 - t * t, 0) ** 0.7;
-/** The open lids' edges at t: the upper one just over the top of the iris, the lower one at its bottom. */
-const [UP, LOW] = [0.0043, 0.0055];
+/** The open lids' edges at t: the upper one well over the top of the iris (a relaxed look, not a stare), the lower one at its bottom. */
+const [UP, LOW] = [0.0037, 0.0055];
 
 /**
  * A lid's edge at t, `c` of the way to the other lid's open edge: an upper lid at 1 is shut, under
@@ -205,7 +212,10 @@ export const shift = (
   n: number[],
   surf: (x: number, y: number) => number,
 ): number[] | undefined => {
-  if (!kind || (kind == KIND.TEETH && ch != CH.JAW && ch != CH.WIDTH && ch != CH.CHIN)) {
+  if (
+    !kind ||
+    (kind == KIND.TEETH && ch != CH.JAW && ch != CH.WIDTH && ch != CH.CHIN && ch != CH.BITE)
+  ) {
     return;
   }
   const [ax, sd] = [Math.abs(x), Math.sign(x) || 1];
@@ -348,6 +358,57 @@ export const shift = (
     }
     case CH.PUCKER:
       return [-sd * 0.004 * c, 0, -0.0022 * bell(x, 0.016) * bell(y - MOUTH_Y, 0.009) * front];
+    case CH.BITE: {
+      // The cigar on his right side (`side`, from a little off the middle out past the corner);
+      // the whole mouth parted a little on the clenched teeth (`ajar`, a lens that closes a little
+      // before each corner).
+      const side = step(0.004, 0.011, x) * (1 - step(0.03, 0.038, x));
+      const ajar = Math.max(1 - (x / 0.021) ** 2, 0) ** 0.6;
+      const dy = y - lipLine(ax);
+      if (kind == KIND.TEETH) {
+        // Clenched: the upper row (uv 0, the skull's) from 1.6 mm under the lips' line to 0.7 mm,
+        // the lower one (the jaw's) from 0.1 mm over it to 0.2 mm under, just behind the upper
+        // one. Each row's edge on the cigar where it lies between them: their gap follows the
+        // cigar's round section (`s`, as wide as it, the straight edge between two columns just
+        // off it); the cigar's middle is 0.8 mm under the line.
+        const s = Math.sqrt(Math.max(1 - ((x - BITE_X) / (1.05 * BITE_R)) ** 2, 0));
+        const g = BITE_R + 0.0003;
+        return [
+          0,
+          uv![0] > 0 ? -0.0003 * (1 - s) - (0.0009 + g) * s : 0.0009 * (1 - s) + (0.0008 + g) * s,
+          0,
+        ];
+      }
+      if (!side && !ajar) {
+        return;
+      }
+      // The lips off the teeth round the cigar, the corner back and up, the cheek over it bunched.
+      // The rows next to the line (`near`) go with their lip and back into the mouth, behind the
+      // teeth: left at the front they would make a wall over them. The line itself goes back (pit).
+      const k = Math.exp(-(((ax - 0.04) / 0.016) ** 2) - ((y - 1.645) / 0.014) ** 2) * side * front;
+      const near = (1 - step(0.0008, 0.0012, Math.abs(dy))) * +(Math.abs(dy) > 0.0002);
+      // The lips part round the cigar and close again within a cigar's width past it, a little
+      // further toward the corner, short of it. Elsewhere they stay parted on the teeth, the
+      // lower lip more than the upper one: the lower half of the upper row shows, and the top of
+      // the lower one.
+      const wrap =
+        (1 - (x < BITE_X ? step(0.003, 0.009, BITE_X - x) : step(0.004, 0.0115, x - BITE_X))) *
+        side;
+      const [up, down] = [Math.max(wrap, 0.25 * ajar), Math.max(wrap, ajar)];
+      const off =
+        dy > 0.0002
+          ? up * (0.0042 * near + 0.003 * (1 - near) * bell(dy - 0.004, 0.008))
+          : dy < -0.0002
+            ? -down * (0.0052 * near + 0.0038 * (1 - near) * bell(dy + 0.004, 0.008))
+            : 0;
+      // Back out of sight wherever the lips part at all, however little.
+      const deep = Math.min(Math.max(wrap, ajar) * 5, 1) * front;
+      return [
+        0.0012 * c * side + 0.0008 * k,
+        front * off + 0.0008 * c * side + 0.0018 * k,
+        POCKET * pit * deep + 0.0035 * near * deep + 0.0012 * c * side - 0.0016 * k,
+      ];
+    }
     case CH.WIDTH:
       return [x * 0.045 * step(1.572, 1.62, y), 0, 0];
     case CH.CHIN:

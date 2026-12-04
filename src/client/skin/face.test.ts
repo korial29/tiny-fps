@@ -170,7 +170,16 @@ describe('skin', () => {
     expect(lash.length).toBeGreaterThan(20);
     expect(lash.every(p => Math.abs(Math.abs(p[0]) - EYE[0]) < 0.0175)).toBe(true);
     // Lips under the nose, ears out of the sides.
-    const lips = corners(s, LIP_);
+    // The caruncles, the pink mounds in the eyes' inner corners, are the lip's colour too: told
+    // from the lips by their height, at the eyes.
+    const pink = corners(s, LIP_);
+    const [caruncles, lips] = [pink.filter(p => p[1] > 1.65), pink.filter(p => p[1] <= 1.65)];
+    expect(caruncles.length).toBeGreaterThan(0);
+    expect(
+      caruncles.every(
+        p => Math.abs(Math.abs(p[0]) - EYE[0]) < 0.0175 && Math.abs(p[1] - EYE[1]) < 0.004,
+      ),
+    ).toBe(true);
     expect(lips.length).toBeGreaterThan(30);
     expect(lips.every(p => Math.abs(p[0]) < 0.025 && p[1] > 1.609 && p[1] < 1.634)).toBe(true);
     for (const side of [1, -1]) {

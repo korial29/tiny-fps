@@ -1,11 +1,12 @@
 import { JOINT as J } from '../../rig';
 import { KIND, EYE as EYE_AT, lipLine } from '../../features';
 import { NECK_Y, fem, jaw, bell, step, clamp } from '../head';
+import { lines } from './lines';
 import type { Shape } from './types';
 
 /** Puts the smooth normals in `v` and returns the baked occlusion, a float per vertex. */
 export const shade = (s: Shape) => {
-  const { tier, v, j, w, t, g, uvs } = s;
+  const { tier, v, j, w, t, g } = s;
   /** Smooth normals of the positions P (`st` floats a vertex): the area-weighted mean of the triangles around a vertex. */
   const normals = (P: ArrayLike<number>, st: number) => {
     const out = new Float32Array(w.length * 3);
@@ -60,12 +61,16 @@ export const shade = (s: Shape) => {
   for (let i = 0; i < w.length; i++) {
     const [x, y, z] = v.slice(i * 6, i * 6 + 3);
     const ax = Math.abs(x);
+    // The socket's shade, on the skin round the eye and on the lids alike, so a lid is not a
+    // paler plate in it; and the upper lid's crease, the brow's shadow over it.
+    const eye =
+      0.3 * Math.exp(-(((ax - EYE_AT[0]) / 0.021) ** 2) - ((y - EYE_AT[1] - 0.002) / 0.012) ** 2) +
+      0.16 * bell(ax - EYE_AT[0] - 0.002, 0.013) * bell(y - EYE_AT[1] - 0.0145, 0.0025);
     if (g[i] == KIND.HEAD && tier > 0 && z < 0) {
       const aq = Math.atan2(ax, -z);
       o[i] *=
         1 -
-        0.24 *
-          Math.exp(-(((ax - EYE_AT[0]) / 0.021) ** 2) - ((y - EYE_AT[1] - 0.002) / 0.012) ** 2) -
+        eye -
         0.16 * bell(x, 0.013) * bell(y - 1.6475, 0.0045) -
         0.1 * bell(x, 0.015) * bell(y - lipLine(ax) + 0.0135, 0.004) -
         (tier > 1 ? 0.26 : 0.1) *
@@ -74,8 +79,11 @@ export const shade = (s: Shape) => {
           // Under the jaw's front, to nothing up its back edge (which rises steeply across the
           // columns: they stepped it) and none behind it, where the head goes on into the neck.
           clamp((1.45 + 0.3 * fem - aq) / 0.35);
-    } else if (g[i] == KIND.LID_U) {
-      o[i] *= 0.9 + 0.1 * uvs[i]![1];
+      // A line's lit edge (lines() a little over 1) brightens a shaded face, but no shade passes 1.
+      o[i] = Math.min(o[i] * lines(x, y, aq, tier), 1);
+    } else if (g[i] == KIND.LID_U || g[i] == KIND.LID_L) {
+      // As dark as the skin it comes out of, the upper one darker up into its crease.
+      o[i] *= 1 - eye;
     } else if (g[i] == KIND.TEETH) {
       // In the mouth, out of the light.
       o[i] *= 0.8;

@@ -109,7 +109,7 @@ describe('what a pixel pays for', () => {
     expect(fragOf(HIGHLINE, 'FLESH')).toContain('#define NINJA');
     expect(fragOf(HIGHLINE)).toMatch(/^#version 300 es\n#define LAND\n#define FLESH\n/);
     for (const code of [
-      'float kb=FL(',
+      'kb=FL(',
       'float wa=FL(',
       'float kt=FL(',
       'float kr=FL(',
@@ -164,7 +164,7 @@ describe('what a pixel pays for', () => {
       flat += depth ? '' : ch;
       depth -= ch == '}' ? 1 : 0;
     }
-    expect(flat).toContain('float kb=');
+    expect(flat).toContain(',kb=FL(');
     expect(flat).not.toContain('n3(');
   });
 });

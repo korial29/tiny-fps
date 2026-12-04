@@ -188,6 +188,7 @@
   "src/client/skin/face.test.ts": 0.6,
   "src/client/skin/gash.test.ts": 0.2,
   "src/client/skin/mesh.test.ts": 2.5,
+  "src/client/skin/traits.test.ts": 0.1,
   "src/client/skinpass.test.ts": 4.5,
   "src/client/slots.test.ts": 0.2,
   "src/client/soldier.disc.test.ts": 20.8,

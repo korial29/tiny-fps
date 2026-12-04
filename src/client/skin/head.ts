@@ -1,3 +1,4 @@
+import { sex } from './traits';
 import type { Choice } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { MOUTH_X, MOUTH_Y, TONES, hash, toneFor, lipLine } from '../features';
@@ -123,6 +124,7 @@ export const palette = (
   fem = false,
 ): number[][] => {
   const SKIN = tone;
+  const lipTint = sex(+fem).lipTint;
   const [coat, legs] = suit ? [SUIT, SUIT.map(v => v * 0.94)] : [jacket, jacket.map(v => v * 0.62)];
   return [
     coat,
@@ -133,10 +135,11 @@ export const palette = (
     suit ? BLACK : [0.2, 0.19, 0.14],
     suit ? [0.03, 0.03, 0.035] : [0.09, 0.085, 0.07],
     suit ? BLACK : [0.22, 0.21, 0.16],
-    [0.85, 0.83, 0.8],
+    // The whites: never paper white, a little warm and grey, shaded more to the lids (eyes() in shape/face.ts).
+    [0.62, 0.58, 0.55],
     eyes,
     // Her lips are red on any skin (the user, 2026-11-12), his a shade of his own.
-    SKIN.map((v, i) => (fem ? v * 0.5 + [0.3, 0.03, 0.06][i] : v * [0.84, 0.62, 0.66][i])),
+    SKIN.map((v, i) => v * lipTint[0][i] + lipTint[1][i]),
     SKIN.map(v => v * 0.55),
     hair.map((v, i) => v * 0.4 + SKIN[i] * 0.3),
     SKIN.map((v, i) => v * (1 - 0.34 * beard) + (hair[i] * 0.1 + [0, 0.01, 0.03][i]) * beard),
@@ -148,11 +151,12 @@ export const palette = (
     [1.3, 1.3, 1.3],
     [2.8, 0.5, 0.12],
     [0.015, 0.012, 0.012],
-    fem ? [0.03, 0.025, 0.025] : hair.map((v, i) => v * 0.25 + SKIN[i] * 0.12),
+    // The lash line: dark whatever the hair, hers darker still.
+    fem ? [0.02, 0.017, 0.017] : hair.map((v, i) => v * 0.15 + SKIN[i] * 0.05 + 0.012),
     SKIN.map((v, i) => v * [1.02, 0.86, 0.84][i]),
     [0.86, 0.81, 0.7],
     // The lips' inner edges: the lips' colour, gone dark as the mouth opens (mouthed()).
-    SKIN.map((v, i) => (fem ? v * 0.5 + [0.3, 0.03, 0.06][i] : v * [0.84, 0.62, 0.66][i])),
+    SKIN.map((v, i) => v * lipTint[0][i] + lipTint[1][i]),
   ];
 };
 
@@ -207,7 +211,7 @@ export const jaw = (aq: number) => [
     0.0015 * step(0.6, 1.2, aq) * (1 - step(1.5, 1.7, aq)) -
     // Hers sharper round its angle (the user, 2026-11-14).
     0.0015 * fem * bell(aq - 1.3, 0.25) +
-    (0.009 - 0.006 * fem) * bell(aq - 1.55, 0.3) +
+    sex(fem).angleSoft * bell(aq - 1.55, 0.3) +
     // Behind the ear the head goes on into the neck with no line (the user, 2026-11-14).
     0.034 * step(1.65, 2.3, aq),
 ];
@@ -291,18 +295,22 @@ export const scalp = (a: number, y: number, off = 0): Vec3 => {
 /** The crown of the man's head at rest, metres. */
 export const TOP = 1.803;
 
-/** Where the hair starts, by the angle from the front (0 to pi): the forehead, the temples, a short sideburn, over the ear, the nape. */
+/**
+ * Where the hair starts, by the angle from the front (0 to pi): the forehead, the temples, a
+ * sideburn that tapers to a rounded point in front of the ear, over the ear, the nape.
+ */
 export const HAIRLINE_M = [
   // The forehead a third of the face, from the hairline to the brow (the user, 2026-11-14).
   [0, 1.768],
   [0.5, 1.762],
-  [0.8, 1.745],
-  [1.1, 1.718],
-  [1.3, 1.672],
-  [1.45, 1.672],
-  [1.55, 1.712],
+  [0.8, 1.746],
+  [1.05, 1.725],
+  [1.22, 1.7],
+  [1.36, 1.67],
+  [1.48, 1.692],
+  [1.6, 1.712],
   [1.95, 1.712],
-  [2.25, 1.64],
+  [2.3, 1.645],
   [Math.PI, 1.625],
 ];
 /** The woman's: a higher, rounder forehead, no sideburn, clear of the ear, a higher nape. hair.ts lays her styles down to it. */
@@ -315,11 +323,32 @@ export const HAIRLINE_F = [
   [2.35, 1.664],
   [Math.PI, 1.65],
 ];
+/**
+ * The hairline's height at aq: a monotone cubic through the keys (Fritsch and Butland's slopes), so
+ * it neither overshoots a key nor flattens at each one into steps, as a smoothstep between keys did.
+ */
 export const hairline = (aq: number) => {
-  const HAIRLINE = fem ? HAIRLINE_F : HAIRLINE_M;
-  const k = HAIRLINE.findIndex(r => r[0] >= aq);
-  const [a, b] = [HAIRLINE[Math.max(k - 1, 0)], HAIRLINE[Math.max(k, 0)]];
-  return a[1] + (b[1] - a[1]) * step(0, 1, (aq - a[0]) / (b[0] - a[0] || 1));
+  const H = fem ? HAIRLINE_F : HAIRLINE_M;
+  // Past the last key (aq at π, straight behind) the last segment, which ends there inclusive.
+  const j = H.findIndex(r => r[0] > aq);
+  const i = Math.min(Math.max((j < 0 ? H.length : j) - 1, 0), H.length - 2);
+  const sec = (k: number) => (H[k + 1][1] - H[k][1]) / (H[k + 1][0] - H[k][0]);
+  const slope = (k: number) => {
+    if (k == 0 || k == H.length - 1) {
+      return 0;
+    }
+    const [a, b] = [sec(k - 1), sec(k)];
+    return a * b > 0 ? (2 * a * b) / (a + b) : 0;
+  };
+  const h = H[i + 1][0] - H[i][0];
+  const t = clamp((aq - H[i][0]) / h);
+  const [t2, t3] = [t * t, t * t * t];
+  return (
+    (2 * t3 - 3 * t2 + 1) * H[i][1] +
+    (t3 - 2 * t2 + t) * h * slope(i) +
+    (-2 * t3 + 3 * t2) * H[i + 1][1] +
+    (t3 - t2) * h * slope(i + 1)
+  );
 };
 
 export const bell = (a: number, s: number) => Math.exp(-((a / s) ** 2));
@@ -366,21 +395,23 @@ export const face = (x: number, y: number, aq: number, fine: boolean) => {
   /** The height as the lips see it: along the line between them, which falls to the corners. */
   const ym = y - lipLine(ax) + 1.6168;
   // The brow over deep sockets, cheekbones and the hollow under them, the jaw's corners, the lips,
-  // a square chin; the forehead leaning back over the brow. A soldier's face (the user, 2026-11-08).
+  // the chin; the forehead leaning back over the brow. A soldier's face (the user, 2026-11-08);
+  // what is his or hers is in traits.ts.
+  const T = sex(fem);
   d +=
     f ** 2 *
-    (-(0.013 - 0.003 * fem) * bell(ax - 0.032, 0.014) * bell(y - 1.69, 0.009) +
-      (0.01 - 0.0055 * fem) * bell(ax - 0.03, 0.025) * bell(y - arcade(ax), 0.007) +
-      (0.0065 - 0.001 * fem) * bell(ax - 0.048 + 0.002 * fem, 0.012) * bell(y - 1.668, 0.011) +
-      (0.01 - 0.0025 * fem) *
-        bell(ax - 0.056 + 0.005 * fem, 0.014 - 0.002 * fem) *
-        bell(y - 1.598, 0.013) -
-      (0.002 - 0.002 * fem) * bell(ax - 0.05, 0.012) * bell(y - 1.632, 0.01) +
+    (-T.socket * bell(ax - 0.032, 0.014) * bell(y - 1.69, 0.009) -
+      // The socket deeper up under the brow, where the upper lid folds into it.
+      0.0025 * bell(ax - 0.033, 0.012) * bell(y - 1.7015, 0.005) +
+      T.brow * bell(ax - 0.03, 0.025) * bell(y - arcade(ax), 0.007) +
+      T.cheekbone[0] * bell(ax - T.cheekbone[1], T.cheekbone[2]) * bell(y - 1.668, 0.011) +
+      T.angle[0] * bell(ax - T.angle[1], T.angle[2]) * bell(y - T.angle[3], T.angle[4]) -
+      T.hollow * bell(ax - 0.05, 0.012) * bell(y - 1.632, 0.01) +
       0.0026 * bell(x, 0.027) * bell(ym - 1.627, 0.007) +
-      (0.0034 + 0.001 * fem) * bell(x, 0.026) * bell(ym - 1.6198, 0.0046) +
-      (0.0026 + 0.001 * fem) * bell(x, 0.024) * bell(ym - 1.6112, 0.004) -
+      T.lips[0] * bell(x, 0.026) * bell(ym - 1.6198, 0.0046) +
+      T.lips[1] * bell(x, 0.024) * bell(ym - 1.6112, 0.004) -
       0.001 * bell(x, 0.016) * bell(ym - 1.6025, 0.003) +
-      0.0068 * bell(x, 0.033 - 0.01 * fem) * bell(y - 1.597, 0.012) -
+      T.chin[0] * Math.exp(-((ax / T.chin[1]) ** T.chin[4])) * bell(y - T.chin[2], T.chin[3]) -
       (0.003 - 0.0015 * fem) * step(1.715, 1.75, y));
   // The nostrils set in under the tip, the groove from the nose to the upper lip, the line between
   // the lips, and a fold each side from the nose's wing to the corner of the mouth. The lids are
@@ -407,14 +438,16 @@ export const face = (x: number, y: number, aq: number, fine: boolean) => {
 // out to the tail, thinning into the skin at their edges, so they go where the skin goes. At rest
 // they are level: the look is the expression's (CH.BROW_DOWN and the others).
 /** A brow's middle line at x across and its half height there. */
-export const browAt = (x: number) => [
-  arcade(x) + 0.0015 - 0.015 * Math.max(0.02 - x, 0) + 0.0012 * fem,
-  Math.max(
-    (0.0044 - 0.0014 * fem) * clamp((x - 0.006 - 0.003 * fem) / 0.006) -
-      0.09 * Math.max(x - 0.028, 0),
-    0,
-  ),
-];
+export const browAt = (x: number) => {
+  const [lift, thin, start, tail] = sex(fem).browPaint;
+  return [
+    arcade(x) + 0.0015 - 0.015 * Math.max(0.02 - x, 0) + lift - tail * Math.max(x - 0.032, 0),
+    Math.max(
+      (0.0044 - thin) * clamp((x - 0.006 - start) / 0.006) - 0.09 * Math.max(x - 0.028, 0),
+      0,
+    ),
+  ];
+};
 
 /**
  * The colour of the head at a point of it: a palette colour, a second one and how much of it (the
@@ -425,7 +458,14 @@ export const tint = (x: number, y: number, aq: number, fine: boolean): number[] 
   // How far over the hairline, across it: where it runs down the temple a column is all hair or
   // none, and it is the blend between two columns that draws it straight.
   const run = (hairline(aq + 0.03) - hairline(Math.max(aq - 0.03, 0))) / (0.06 * 0.085);
-  const h = clamp((y - hairline(aq)) / Math.hypot(1, run) / (fine ? 0.009 : 0.03) + 0.5);
+  // A hairline is never a ruled line: it wavers by a millimetre or two. From the temple back it
+  // fades over a few centimetres, the skin showing through less and less up to the top (a
+  // barber's fade), the sideburn and the nape thinning out to nothing; the forehead's is sharp.
+  const ragged = 0.0011 * Math.sin(aq * 37 + 1.3) + 0.0007 * Math.sin(aq * 83 + 0.4);
+  const fade = fine ? 0.009 + 0.008 * step(0.85, 1.35, aq) : 0.03;
+  const h = clamp(
+    ((y - hairline(aq) - ragged) / Math.hypot(1, run) + (fine ? 0.0045 : 0.015)) / fade,
+  );
   if (h >= 1) {
     return [HAIR, HAIR, 0];
   }
@@ -457,10 +497,10 @@ export const tint = (x: number, y: number, aq: number, fine: boolean): number[] 
     const u = Math.max(1 - (ax / MOUTH_X) ** 2, 0);
     const lip =
       dy > 0
-        ? (0.0086 + 0.001 * fem) *
+        ? sex(fem).lipPaint[0] *
           (1 - 0.34 * bell(x, 0.0034) + 0.1 * bell(ax - 0.0068, 0.004)) *
           u ** 0.6
-        : (0.0078 + 0.0014 * fem) * (1 - (ax / MOUTH_X) ** 3) ** 0.6 * u ** 0.2;
+        : sex(fem).lipPaint[1] * (1 - (ax / MOUTH_X) ** 3) ** 0.6 * u ** 0.2;
     const l = clamp((lip - Math.abs(dy)) / 0.0025);
     if (l > 0) {
       return [STUBBLE, LIP, l];

@@ -12,6 +12,7 @@ import { createRunner, femme } from './soldier/runner';
 import { stance } from './soldier/stance';
 import { HEAD_SCALE } from './hair/constants';
 import { CH, lookOf } from './features';
+import { FEMALE } from './skin/traits';
 import { FRAMES, PALETTE } from './face/constants';
 import { sprite } from './face/sprite';
 import { createBody } from './body/create';
@@ -192,13 +193,16 @@ describe('her hands on the weapons', () => {
 });
 
 describe('her face', () => {
-  it('never has the heavy brow or the wide jaw of the draw, and has fuller lips', () => {
+  it('never has the heavy brow or the wide jaw of the draw, and has her own lips: his draw scaled and lifted by her table, never under its floor', () => {
     for (let id = 0; id < 60; id++) {
       const w = lookOf(id);
+      const his = Math.max(w[CH.LIPS], 0);
       femme(w);
       expect(w[CH.RIDGE]).toBeLessThan(0);
       expect(w[CH.JOWL]).toBeLessThan(0);
-      expect(w[CH.LIPS]).toBeGreaterThan(0.2);
+      const [scale, floor] = FEMALE.fullLips;
+      expect(w[CH.LIPS]).toBeCloseTo(his * scale + floor, 5);
+      expect(w[CH.LIPS]).toBeGreaterThanOrEqual(floor);
     }
   });
   it('blinks and looks as his does: the same channels on her head', () => {

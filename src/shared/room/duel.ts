@@ -17,8 +17,9 @@ import {
   EXEC,
   XENO_FEED,
 } from '../constants/health';
-import { LOCK_BREAK, LOCK_HP, LOCK_WIN, SHOCK_KNOCK, SHOCK_TICKS } from '../constants/blade';
+import { LOCK_HP, LOCK_KNOCK, LOCK_WAIT, SHOCK_KNOCK, SHOCK_TICKS } from '../constants/blade';
 import { TICK_HZ } from '../constants/core';
+import { STUMBLE_TICKS } from '../constants/movement';
 import { felled, within } from '../gun';
 import { SHURIKEN_MAX } from '../ninja/constants';
 import { forward, stumble } from '../physics';
@@ -34,10 +35,10 @@ import type { Room } from '../room';
 /** Saber locks, health packs and the use key. */
 export const duelling = {
   /**
-   * A saber lock of `p`, after his input: it ends when a side leads by LOCK_WIN presses (the other
-   * takes LOCK_HP and the katana's shock, thrown along the winner's look), when one has stepped out
-   * (LOCK_BREAK ticks of a side or back key: both are free), or when it has run its LOCK_TICKS (both
-   * stumble apart). A lock whose other side is gone, down or no longer locked with him ends too.
+   * A saber lock of `p`, after his input: held until it has run its LOCK_TICKS, then the one with the
+   * most presses wins: the other takes LOCK_HP and the katana's shock, thrown along the winner's
+   * look. As many each, both are thrown violently apart. A lock whose other side is gone, down or no
+   * longer locked with him ends at once.
    */
   duel(this: Room, p: Player): void {
     const q = p.state;
@@ -77,14 +78,15 @@ export const duelling = {
       }
       return;
     }
-    const lead = (q.pushes ?? 0) - (o.state.pushes ?? 0);
-    const out = (q.away ?? 0) >= LOCK_BREAK || (o.state.away ?? 0) >= LOCK_BREAK;
-    if (Math.abs(lead) < LOCK_WIN && !out && q.lock > 1) {
+    // Both had as many steps to click in, however late the inputs of one come.
+    p.waited = q.lock > 1 ? 0 : (p.waited ?? 0) + 1;
+    if (q.lock > 1 || (o.state.lock > 1 && p.waited < LOCK_WAIT)) {
       return;
     }
+    const lead = (q.pushes ?? 0) - (o.state.pushes ?? 0);
     Object.assign(q, FREE);
     Object.assign(o.state, FREE);
-    if (Math.abs(lead) >= LOCK_WIN) {
+    if (lead) {
       const [w, l] = lead > 0 ? [p, o] : [o, p];
       w.state.hits = (w.state.hits + 1) & 255;
       if (!this.harm(l, LOCK_HP, w, FRAG.BLADE, felled(FALL.STRUCK, ...forward(w.state.yaw)))) {
@@ -93,12 +95,12 @@ export const duelling = {
         l.state.zap = true;
         l.by = w.info.id;
       }
-    } else if (!out) {
-      // Run out: each thrown back from the other.
+    } else {
+      // A tie: each thrown back from the other.
       const [dx, dz] = [o.state.x - q.x, o.state.z - q.z];
       const d = Math.hypot(dx, dz) || 1;
-      stumble(q, -dx / d, -dz / d);
-      stumble(o.state, dx / d, dz / d);
+      stumble(q, -dx / d, -dz / d, STUMBLE_TICKS, LOCK_KNOCK);
+      stumble(o.state, dx / d, dz / d, STUMBLE_TICKS, LOCK_KNOCK);
     }
   },
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FORWARD, FIRE, hit, armed } from '../../../test/gun';
 import { EXEC } from '../constants/health';
-import { CUTS, LOCK_BREAK, LOCK_TICKS } from '../constants/blade';
+import { CUTS, LOCK_TICKS } from '../constants/blade';
 import { STRIKE, sabering } from '../gun';
 import { CUT, KEY } from '../types';
 import type { PlayerState } from '../types';
@@ -15,7 +15,6 @@ describe('a saber lock', () => {
       foe: 1,
       pushes: 0,
       pressed: true,
-      away: 0,
       ...over,
     });
 
@@ -37,20 +36,6 @@ describe('a saber lock', () => {
     const q = locked();
     hit(q, FIRE);
     expect(q.pushes).toBe(0);
-  });
-
-  it('counts the steps a side or back key is held, up to LOCK_BREAK, and starts again when let go', () => {
-    const p = locked();
-    for (let k = 0; k < 10; k++) {
-      hit(p, KEY.LEFT);
-    }
-    expect(p.away).toBe(10);
-    hit(p, FORWARD);
-    expect(p.away).toBe(0);
-    for (let k = 0; k < LOCK_BREAK + 10; k++) {
-      hit(p, KEY.BACK | KEY.RIGHT);
-    }
-    expect(p.away).toBe(LOCK_BREAK);
   });
 
   it('runs down to 1 and waits there for the host', () => {
@@ -83,7 +68,7 @@ describe('a katana’s execution (EXEC)', () => {
       if (p.swing! > was) {
         starts.push([e, p.cut!]);
       }
-      expect([p.x, p.z, p.shots, p.wield, p.away, p.pushes]).toEqual([0, 0, 0, true, 0, 0]);
+      expect([p.x, p.z, p.shots, p.wield, p.pushes]).toEqual([0, 0, 0, true, 0]);
     }
     expect(starts).toEqual([
       [EXEC.CUTS[0], CUT.THRUST],

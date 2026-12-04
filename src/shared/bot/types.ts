@@ -80,6 +80,8 @@ export interface Persona {
   warn: number;
   /** Radians its aim wanders about the target, about. */
   shake: number;
+  /** Ticks between two of its clicks in a saber lock, on average. */
+  clicks: number;
   /** The share of a target's flight time it leads him by. */
   lead: number;
   /** The share of a target's change of speed it catches up with a tick. */

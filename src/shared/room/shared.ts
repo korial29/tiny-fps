@@ -29,6 +29,8 @@ export interface Player {
   run: number;
   /** Ticks drained by the rail gun's bolt since its first touch, while `slow` runs. */
   burn?: number;
+  /** Steps he has waited at the end of a saber lock for the other's inputs (duel()). */
+  waited?: number;
   /** Ticks in a map's flames without a break (WorldDef.fires). */
   scorch?: number;
   /** The laser rifle's hits on him toward the next hp: every RIFLE_HITS take one. */
@@ -141,7 +143,7 @@ export const setEvery: Every = (cb, ms) => {
 /** A vehicle parked afresh, for the host's own count of its damage. */
 export const NEW: Wear = { graze: 0, sear: 0, burn: 0, by: NOBODY, team: -1 };
 /** A player out of any saber lock. */
-export const FREE = { lock: 0, foe: 0, pushes: 0, pressed: false, away: 0, exec: 0 };
+export const FREE = { lock: 0, foe: 0, pushes: 0, pressed: false, exec: 0 };
 /** Where a rewound copy of a player stood and looked, to put over his live state. */
 export const pick = ({ x, y, z, yaw }: PlayerState) => ({ x, y, z, yaw });
 /** Where a player stands. */

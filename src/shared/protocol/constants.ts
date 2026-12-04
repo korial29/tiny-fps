@@ -10,7 +10,7 @@
 //   without any. Then players × 74 bytes:
 //   [id u8][x f32][y f32][z f32][vx f32][vy f32][vz f32][edge f32]
 //   [yaw u16][pitch i16][ack u16][mode u8][t u8][dash u8][timers u8][stun u8]
-//   [gun u24][shots u8][hits u8][swing u8][lost u8][charge u8][lock u8][foe u8][pushes u8][away u8]
+//   [gun u24][shots u8][hits u8][swing u8][lost u8][charge u8][lock u8][foe u8][pushes u8][exec u8]
 //   [rail u8][railing u8][slow u8][mag u8][cap u8][reload u8][rifle u8][clip u8][heat u8][nade u8]
 //   [side u8][sideMag u8][daze u8][flak u8][shotgun u8]
 //   [tow u8][biteX i16][biteY i16][biteZ i16]
@@ -37,8 +37,8 @@
 //   way the hit went, in 32nds of a turn; bit 7 `shred`).
 //   lock: the ticks left in a saber lock; foe: bits 0-3 the id locked with, bit 4 the high bit of the
 //   dashes left, bit 5 the high bit of hp, bit 6 the high bit of the mode, bit 7 FIRE held at the
-//   last step (`pressed`); pushes: the FIRE presses in the lock; away: the ticks a side or back key
-//   has been held in it (bits 0-5; bits 6-7 `exec`: a katana's glory kill, EXEC).
+//   last step (`pressed`); pushes: the FIRE presses in the lock; exec: bit 0 the high
+//   bit of lock, bits 6-7 `exec` (a katana's glory kill, EXEC).
 //   rail: the rail gun's ticks of lightning plus one (0: no rail gun);
 //   railing: bit 0 railed (it is in hand), bit 1 inRail (inside the circle of the rail rack), bit 2
 //   zapping (its bolt went out), bit 3 rifled (the laser rifle in hand), bit 4 inRifle, bit 5 hot (overheated),

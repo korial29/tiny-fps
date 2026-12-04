@@ -107,7 +107,7 @@ export function encodeSnapshot(
       o + 47,
       p.down ? (p.fell ?? 0) | (p.shred ? 128 : 0) : (p.charge ?? 0) | ((p.burst ?? 0) << 6),
     );
-    v.setUint8(o + 48, p.lock ?? 0);
+    v.setUint8(o + 48, (p.lock ?? 0) & 255);
     v.setUint8(
       o + 49,
       ((p.foe ?? 0) & 15) |
@@ -117,7 +117,7 @@ export function encodeSnapshot(
         (p.pressed ? 128 : 0),
     );
     v.setUint8(o + 50, p.pushes ?? 0);
-    v.setUint8(o + 51, (p.away ?? 0) | ((p.exec ?? 0) << 6));
+    v.setUint8(o + 51, ((p.lock ?? 0) >> 8) | ((p.exec ?? 0) << 6));
     v.setUint8(o + 52, (p.rail ?? -1) + 1);
     v.setUint8(
       o + 53,

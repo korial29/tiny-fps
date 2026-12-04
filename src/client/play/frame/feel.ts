@@ -1,4 +1,4 @@
-import { LOCK_WIN } from '../../../shared/constants/blade';
+import { LOCK_LEAD } from '../../../shared/constants/blade';
 import { SMOKE_R } from '../../../shared/ninja/constants';
 import { sabering } from '../../../shared/gun';
 import { FLAG } from '../../../shared/types';
@@ -67,7 +67,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   // A saber lock: the gauge of the tug of war, the own presses against the foe's.
   // Not a glory kill's: nobody pushes there.
   const foe = me && sabering(me) && me.wield ? who(me.foe ?? -1) : undefined;
-  hud.duel(foe ? ((me!.pushes ?? 0) - (foe.pushes ?? 0)) / LOCK_WIN : undefined);
+  hud.duel(foe ? ((me!.pushes ?? 0) - (foe.pushes ?? 0)) / LOCK_LEAD : undefined);
   fr.car = car;
 };
 

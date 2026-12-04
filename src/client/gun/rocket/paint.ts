@@ -23,7 +23,7 @@ export const yellow = coat([0.6, 0.36, 0.065]);
 export const tube = coat([0.06, 0.064, 0.1], -1);
 export const black = coat([0.04, 0.043, 0.046]);
 /** Bare steel (the fins, the trough's wall), and the dark steel of the grips. */
-export const steel = coat([0.5, 0.47, 0.44]);
+export const steel = coat([0.42, 0.395, 0.37]);
 export const gunmetal = coat([0.085, 0.085, 0.09]);
 /** The vents' ribs, worn bright. */
 export const vent = coat([0.26, 0.27, 0.265], -1);

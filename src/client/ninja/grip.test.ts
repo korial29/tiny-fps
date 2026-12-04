@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { BOMB_RELOAD, BOMB_WIND } from '../../shared/ninja/constants';
+import { TICK_HZ } from '../../shared/constants/core';
 import { JOINT as J, rest, solve, turn } from '../rig';
-import { AT } from './throw';
+import { AT } from './motion';
 import { LIFE, OWN, gripArm, lifeOf, settleOf } from './grip';
 import { GUARD, guardLeft } from './guard';
 import { THROWN } from './wind';
@@ -22,7 +24,7 @@ const gap = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a
 describe('the ninja in his own view', () => {
   it('rests the left palm on the right wrist through a few seconds of idle', () => {
     for (let c = 0; c < 6; c += 0.5) {
-      const s = hands(THROWN.KUNAI, c);
+      const s = hands(THROWN.SHURIKEN, c);
       const [rb, rf] = [turn(s.rot[J.HAND_R], [1, 0, 0]), turn(s.rot[J.HAND_R], [0, -1, 0])];
       // The palm, as guard.ts places it: the left wrist, a palm's length along the fingers and a
       // hair toward the back of the hand (its local -x, its fingers local -y).
@@ -47,21 +49,23 @@ describe('the ninja in his own view', () => {
 
   it('keeps the left hand left of the right one', () => {
     for (let c = 0; c < 6; c += 0.5) {
-      const s = hands(THROWN.KUNAI, c);
+      const s = hands(THROWN.SHURIKEN, c);
       expect(s.pos[J.HAND_L][0]).toBeLessThan(s.pos[J.HAND_R][0] + 0.12);
     }
   });
 
   it('lets go of each throw at the end of its wind-up, the arm back in its hold after', () => {
-    for (const k of [THROWN.KUNAI, THROWN.SHURIKEN, THROWN.SMOKE]) {
+    for (const k of [THROWN.BOMB, THROWN.SHURIKEN, THROWN.SMOKE]) {
       const m = OWN[k];
       expect(m.release).toBeGreaterThan(0.15);
       expect(m.out[0]).toBeGreaterThan(m.release);
       expect(m.out[1]).toBeGreaterThan(m.out[0]);
     }
-    expect(OWN[THROWN.KUNAI].release).toBe(AT.KUNAI);
+    expect(OWN[THROWN.BOMB].release).toBe(AT.BOMB);
     expect(OWN[THROWN.SHURIKEN].release).toBe(AT.SHURIKEN);
-    expect(OWN[THROWN.KUNAI].out[1]).toBeGreaterThan(0.9);
+    // The next bomb is in the hand as the reload ends, not after.
+    expect(OWN[THROWN.BOMB].out[1]).toBeCloseTo((BOMB_WIND + 1 + BOMB_RELOAD) / TICK_HZ, 6);
+    expect(OWN[THROWN.BOMB].grab).toBeLessThan(OWN[THROWN.BOMB].out[1]);
   });
 
   it('floats by a hair, never still, and settles after a throw', () => {
@@ -78,6 +82,6 @@ describe('the ninja in his own view', () => {
     expect(turn).toBeLessThan((4 * Math.PI) / 180);
     expect(hi - lo).toBeGreaterThan(LIFE.drift);
     expect(lifeOf(3, 0).off.map(Math.abs)).toEqual([0, 0, 0]);
-    expect(settleOf(THROWN.KUNAI, 10)).toEqual([0, 0, 0]);
+    expect(settleOf(THROWN.BOMB, 10)).toEqual([0, 0, 0]);
   });
 });

@@ -45,8 +45,8 @@ import { holster, blade } from './aim';
 import { cradled, leftHand, wieldSword, slapped } from './weapons';
 import { bowIn, bowView } from '../ninja/view';
 import { hookIn, hookView } from '../ninja/kusarigama/view';
-import { counterOf, throwArm, throwOf, thrownOf } from '../ninja/throw';
-import { guardLeft } from '../ninja/guard';
+import { THROWN, counterOf, throwArm, throwOf, thrownOf } from '../ninja/throw';
+import { LOOSE, guardLeft } from '../ninja/guard';
 import { OPEN_CURL, OWN, gripArm, openOf } from '../ninja/grip';
 
 export const poseOf =
@@ -548,6 +548,7 @@ export const poseOf =
         ((sr: ReturnType<typeof solve>): [Vec3, Quat] => [sr.pos[J.HAND_R], sr.rot[J.HAND_R]])(
           solve(q),
         ),
+        grip == THROWN.SHURIKEN ? undefined : LOOSE,
       );
       st.curls[0] += (curl - st.curls[0]) * st.hold;
       st.fan = 1 + (fan - 1) * st.hold;

@@ -33,6 +33,8 @@ export const wield = (
   bent = false,
   /** The shoulder follows a hand out of reach. */
   far = false,
+  /** How far the pole takes the elbow of a hand `held` off the line of the fingers: the wrist bends. */
+  down = 0,
 ) => {
   if (!held) {
     shrug(q, solved, j, at);
@@ -70,7 +72,7 @@ export const wield = (
   // The elbow where the forearm carries on the hand's axis: toward the pole too for a free hand,
   // exactly there for a held one; bent, on the line `held` gave it (clasp()'s square hold).
   const ideal = sub(along(wrist, bent && held ? unit(held) : fing, -l2), a);
-  const [e, f] = ik(a, wrist, held ? ideal : add(ideal, pole), l1, l2);
+  const [e, f] = ik(a, wrist, add(ideal, held ? mix([0, 0, 0], pole, down) : pole), l1, l2);
   const [u, v] = [unit(sub(e, a)), unit(sub(f, e))];
   const bend = cross(u, v);
   const h = unit(Math.hypot(...bend) > 1e-3 ? bend : cross(u, mix([0, 0, 0], pole, -1)));

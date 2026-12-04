@@ -75,6 +75,9 @@ export interface Scene {
   streaks?: { a: Vec3; b: Vec3; age: number }[];
 }
 
+/** The sparks behind a ninja's bomb in flight. */
+const FUSE_SPARKS = 7;
+
 /** Appends the scene's balls, flashes, bolts and sparks, turned to the eye; `rnd` the tracer's own numbers (flicker). */
 export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
   const { glows, sparks, bolts, balls, zaps, hot, rays, lasers, melts, streaks = [] } = scene;
@@ -137,22 +140,21 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
       ),
     );
   }
-  for (const { p, d, tail, power = 1, arc, gold, smoke, hand } of balls) {
+  for (const { p, d, tail, power = 1, arc, gold, smoke, bomb, hand } of balls) {
     if (arc) {
       crescent(out, p, d, arc, eye);
       continue;
     }
-    if (power === NADE && smoke) {
-      // A ninja's smoke bomb, drawn solid (Tracer.solids()): only its fuse's spark glows.
-      disc(
-        out,
-        p.map((v, i) => v + (i == 1 ? 0.06 : 0)) as Vec3,
-        0.02,
-        [2.4, 1.3, 0.5],
-        eye,
-        0.02,
-        6,
-      );
+    if (smoke) {
+      // Drawn solid (Tracer.solids()): no fire.
+      continue;
+    }
+    if (bomb) {
+      // Solid too, its fuse with it: here the few sparks it leaves behind.
+      for (let i = 1; i <= FUSE_SPARKS; i++) {
+        const at = p.map((v, j) => v - d[j] * tail * (i / FUSE_SPARKS) + rnd() * 0.02 * i) as Vec3;
+        disc(out, at, 0.026 * (1.1 - i / FUSE_SPARKS), HOT[1], eye, 0, 4);
+      }
       continue;
     }
     if (power === NADE) {

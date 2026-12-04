@@ -10,6 +10,7 @@ import { db } from '../../audio';
 import { blowOf } from '../../gait/fists';
 import { charge, handOf } from '../../gun/reload';
 import { hookIn } from '../../ninja/kusarigama/view';
+import { bombIn } from '../../ninja/wind';
 import { SOUND } from '../../sfx/sounds';
 import { isSurvival } from '../../survival/look';
 import { FIST_CUE, THUD } from '../constants';
@@ -48,7 +49,10 @@ const hitsAndHands = (s: CombatState, me: PlayerState, was: PlayerState | undefi
   if (was) {
     // The Hunter's pistol (`sided`) sounds as the marine's gun.
     shing(was, me, undefined, f, hunter(me.id));
-    reloads(was, me, undefined, f, hunter(me.id) && !me.sided);
+    // A ninja's bombs have no battery to swap nor boot.
+    if (!(s.ninja(me.id) && bombIn(me))) {
+      reloads(was, me, undefined, f, hunter(me.id) && !me.sided);
+    }
   } else if (me.wield) {
     // The first frame: a blade he spawns with (the Hunter's, the ninja's) is drawn by the own
     // body (body.ts), so it sounds too.

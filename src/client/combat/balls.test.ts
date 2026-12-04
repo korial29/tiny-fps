@@ -324,7 +324,8 @@ describe('a grenade', () => {
       const [own, other] = [createBalls(WORLD), createBalls(WORLD)];
       own.fire(p, 0);
       other.snapshot([{ ...host }], 2, 0);
-      expect(other.frame(INTERP_DELAY, muzzle).orbs[0].smoke).toBe(cloud);
+      const [orb] = other.frame(INTERP_DELAY, muzzle, undefined, undefined, () => true).orbs;
+      expect([orb.smoke, !!orb.bomb]).toEqual([cloud, !cloud]);
       let n = 0;
       for (; !host.burst; n++) {
         toss(WORLD, host, []);

@@ -12,7 +12,8 @@ import { discVertices } from './hunter/disc';
 import { hunter as hunterModel } from './hunter/model';
 import { hunterHarpoon } from './hunter/harpoon/draw';
 import { sword } from './katana/sword';
-import { kunai, shuriken, yumi } from './ninja/arms';
+import { shuriken, yumi } from './ninja/arms';
+import { bomb } from './ninja/bomb/model';
 import { chain } from './ninja/kusarigama/chain';
 import { plumb } from './ninja/kusarigama/draw';
 import { sickle } from './ninja/kusarigama/model';
@@ -83,7 +84,7 @@ const hunterBuilt: number[][] = [];
 
 /**
  * The ninja's weapon over a rack of `kind`, centred: the shuriken standing on its edge, the yumi
- * laid level, the kusarigama's sickle standing and the kunai, each at a size that reads from the roof.
+ * laid level, the kusarigama's sickle standing and the bomb, each at a size that reads from the roof.
  */
 const ninjaWeapon = (kind: number): number[] =>
   (ninjaBuilt[kind] ??=
@@ -93,7 +94,7 @@ const ninjaWeapon = (kind: number): number[] =>
         ? fit(level(yumi(1)), 1.1)
         : kind == 2
           ? fit(hung(), 0.6)
-          : fit(kunai(1), 0.5));
+          : fit(bomb(2), 0.36));
 const ninjaBuilt: number[][] = [];
 
 /**

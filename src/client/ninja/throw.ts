@@ -5,56 +5,23 @@
 // speeds up to the release, a loose follow-through that slows down past it, a short pause and an
 // unhurried way back to the hold:
 // - the shuriken: a flat backhand flick across the body, cocked before the left of the chest;
-// - the kunai: a full overhand throw, cocked by the ear, whipped forward, followed down;
-// - the smoke bomb (G with the kunai): an underhand toss, swung back low then up before the chest.
+// - the bomb and the smoke bomb (G with the bombs), lobbed overhand and tossed underhand (bomb/).
 // The kusarigama's chain has its own arms (kusarigama/arms.ts).
 // A throw clicked before the last has settled fades in from it, so a stream does not pop.
-import { TICK_HZ } from '../../shared/constants/core';
-import { BOMB_WIND, SHURIKEN_WIND, SMOKE_WIND } from '../../shared/ninja/constants';
 import type { PlayerState } from '../../shared/types';
 import { wield } from '../body/wield';
 import { ease, span } from '../gun/reload';
-import { add, mix, unit } from '../mesh';
+import { add, basis, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, slerp, solve } from '../rig';
 import type { Pose } from '../rig';
+import { BALL, SEEN } from './bomb/motions';
+import { AT, PACE, releaseOf } from './motion';
+import type { Motion } from './motion';
 import { THROWN, throwHand } from './wind';
 import type { Wind } from './wind';
 
 export { THROWN } from './wind';
-
-/**
- * How a leg of a motion runs between its keys: IO slow out of the last key and slow into this one
- * (into a cocked arm, a pause), IN speeding up to this one (the whip to the release), OUT slowing
- * from the last (the follow-through after it).
- */
-export const PACE = { IO: 0, IN: 1, OUT: 2 } as const;
-
-/**
- * A key of a throw: its time from the click (s), the hand (right, up, forward from the eye, m), its
- * pole, the handle's way through the fist (camera space; up and forward as a gun's grip when left
- * out) and how the leg into it runs (PACE, IO when left out).
- */
-export type Key = [number, Vec3, Vec3, Vec3?, number?];
-
-export interface Motion {
-  keys: Key[];
-  /** Seconds to take the arm from its hold or stance. */
-  in: number;
-  /** When it starts back to its hold from the last key, and when it is there. */
-  out: [number, number];
-  /** When the weapon leaves the hand: the end of the wind-up (shared/ninja/constants.ts). */
-  release: number;
-  /** Seconds a throw takes to fade in from the one before. */
-  fade: number;
-}
-
-/** The release of each throw, seconds from the click (the simulation's wind-up). */
-export const AT = {
-  SHURIKEN: SHURIKEN_WIND / TICK_HZ,
-  KUNAI: BOMB_WIND / TICK_HZ,
-  SMOKE: SMOKE_WIND / TICK_HZ,
-};
 
 // The others' view of the throws, from the eye along the look: bigger than the own, as they read at
 // a distance.
@@ -76,44 +43,14 @@ const MOTIONS: Record<number, Motion> = {
     release: AT.SHURIKEN,
     fade: 0.03,
   },
-  // Behind the head, the elbow up, held; whipped over the shoulder; down across the body.
-  [THROWN.KUNAI]: {
-    keys: [
-      [0, [0.22, -0.34, 0.22], [0.6, -0.4, -0.4]],
-      [0.09, [0.27, -0.1, 0.04], [0.6, 0.2, -0.4], undefined, PACE.IN],
-      [0.17, [0.24, 0.14, -0.14], [0.6, 0.6, -0.4], undefined, PACE.OUT],
-      [0.205, [0.24, 0.15, -0.16], [0.6, 0.6, -0.4]],
-      [AT.KUNAI, [0.12, -0.02, 0.55], [0.8, -0.2, -0.4], undefined, PACE.IN],
-      [0.36, [-0.02, -0.4, 0.38], [1, -0.8, 0], undefined, PACE.OUT],
-      [0.44, [-0.02, -0.44, 0.34], [1, -0.8, 0]],
-    ],
-    in: 0.04,
-    out: [0.44, 0.92],
-    release: AT.KUNAI,
-    fade: 0.04,
-  },
-  // Swung back low by the hip, held, then forward and up before the chest.
-  [THROWN.SMOKE]: {
-    keys: [
-      [0, [0.2, -0.36, 0.2], [0.4, -0.6, -0.6]],
-      [0.09, [0.24, -0.5, 0.08], [0.4, -0.4, -0.8], undefined, PACE.IN],
-      [0.18, [0.22, -0.6, -0.08], [0.4, -0.2, -1], undefined, PACE.OUT],
-      [0.215, [0.22, -0.61, -0.1], [0.4, -0.2, -1]],
-      [AT.SMOKE, [0.08, -0.17, 0.42], [0.6, -1, -0.2], undefined, PACE.IN],
-      [0.38, [0.04, -0.06, 0.5], [0.6, -1, -0.2], undefined, PACE.OUT],
-      [0.47, [0.04, -0.09, 0.48], [0.6, -1, -0.2]],
-    ],
-    in: 0.04,
-    out: [0.47, 0.92],
-    release: AT.SMOKE,
-    fade: 0.04,
-  },
+  [THROWN.BOMB]: SEEN.BOMB,
+  [THROWN.SMOKE]: SEEN.SMOKE,
 };
 
 /** The weapon of `p`'s throws (THROWN), -1 for none (the yumi, the fists, the katana); the smoke bomb while `w` throws one. */
 export const thrownOf = (p: PlayerState, w?: Wind): number => {
   const hand = throwHand(p);
-  return hand == THROWN.KUNAI && w?.kind == THROWN.SMOKE && w.t < Infinity ? THROWN.SMOKE : hand;
+  return hand == THROWN.BOMB && w?.kind == THROWN.SMOKE && w.t < Infinity ? THROWN.SMOKE : hand;
 };
 
 /** A throw at one moment: how much of the right arm it takes, its hand, pole and the hand's axis. */
@@ -126,12 +63,19 @@ export interface Throw {
   before: boolean;
   /** Whether the weapon has left the hand, until the hand is on its way back to its hold. */
   gone: boolean;
-  /** The handle's way through the fist, camera space. */
+  /** The handle's way through the fist, camera space; the thumb's, for a hand round a ball. */
   axis: Vec3;
+  /** The fingers' way from the wrist, for a hand round a ball (Key). */
+  fing?: Vec3;
   /** The seconds since the click, and the motion played. */
   since: number;
   motion: Motion;
 }
+
+/** How far the elbow keeps to its pole under a hand round a ball. */
+const BENT = 0.5;
+/** How far ahead of the head's joint the others' eye is taken to be (m). */
+export const AHEAD = 0.08;
 
 /** The handle's way when a key leaves it out (camera space). */
 const GRIP: Vec3 = [0, Math.SQRT1_2, Math.SQRT1_2];
@@ -162,7 +106,7 @@ export const homing = (x: number) => ease(Math.min(1, Math.max(0, x)) ** 0.8);
 /** How far the wrist trails the hand, seconds. */
 const LAG = 0.012;
 
-const at = (m: Motion, t: number): [Vec3, Vec3, number, Vec3] => {
+const at = (m: Motion, t: number): [Vec3, Vec3, number, Vec3, Vec3?] => {
   const k = m.keys;
   let i = 0;
   while (i < k.length - 2 && t > k[i + 1][0]) {
@@ -173,8 +117,9 @@ const at = (m: Motion, t: number): [Vec3, Vec3, number, Vec3] => {
   const e = paced(k[i + 1][4], x);
   const key = (j: number) => k[Math.max(0, Math.min(k.length - 1, j))];
   const on = (n: 1 | 2) => spline(key(i - 1)[n], k[i][n], k[i + 1][n], key(i + 2)[n], e);
-  const ax = (n: number) => key(n)[3] ?? GRIP;
-  return [on(1), on(2), w, unit(spline(ax(i - 1), ax(i), ax(i + 1), ax(i + 2), e))];
+  const way = (ax: (n: number) => Vec3) => unit(spline(ax(i - 1), ax(i), ax(i + 1), ax(i + 2), e));
+  const fing = k[0][5] && way(n => key(n)[5]!);
+  return [on(1), on(2), w, way(n => key(n)[3] ?? GRIP), fing];
 };
 
 /** Seconds a wind-up dropped before its release takes to go back to the hold. */
@@ -206,9 +151,20 @@ export const throwOf = (
   if (w.t == Infinity && w.after < DROP) {
     // Dropped in its wind-up: back to the hold from where it had got to.
     const t = timeOf(m, w, w.drop);
-    const [hand, pole, wt, axis] = at(m, t);
+    const [hand, pole, wt, axis, fing] = at(m, t);
     const back = 1 - homing(w.after / DROP);
-    return { kind, w: wt * back, hand, pole, before: true, gone: false, axis, since: t, motion: m };
+    return {
+      kind,
+      w: wt * back,
+      hand,
+      pole,
+      before: true,
+      gone: false,
+      axis,
+      fing,
+      since: t,
+      motion: m,
+    };
   }
   const since = timeOf(m, w, w.t);
   if (!(since < m.out[1])) {
@@ -216,11 +172,11 @@ export const throwOf = (
   }
   let [hand, pole, wt] = at(m, since);
   // The wrist a moment behind the arm.
-  let axis = at(m, Math.max(0, since - LAG))[3];
+  let [, , , axis, fing] = at(m, Math.max(0, since - LAG));
   const before = timeOf(m, w, w.before);
   if (since < m.fade && before + since < m.out[1]) {
     // Faded in from the throw before, where it had got to.
-    const [h0, p0, w0, a0] = at(m, before + since);
+    const [h0, p0, w0, a0, f0] = at(m, before + since);
     const c = ease(since / m.fade);
     [hand, pole, wt, axis] = [
       mix(h0, hand, c),
@@ -228,6 +184,7 @@ export const throwOf = (
       w0 + (wt - w0) * c,
       mix(a0, axis, c),
     ];
+    fing = fing && f0 && mix(f0, fing, c);
   }
   return {
     kind,
@@ -235,11 +192,19 @@ export const throwOf = (
     hand,
     pole,
     before: since < m.release,
-    gone: since >= m.release && since < m.out[0] + 0.04,
+    gone: since >= m.release && since < (m.grab ?? m.out[0] + 0.04),
     axis,
+    fing,
     since,
     motion: m,
   };
+};
+
+/** Where the hand of `p`, his head at `head`, lets go of a throw of `kind`, as the others see him. */
+export const letGo = (p: PlayerState, head: Vec3, kind: number): Vec3 => {
+  const [x, u, f] = basis(p.yaw, p.pitch);
+  const [a, b, c] = releaseOf(MOTIONS[kind] ?? MOTIONS[THROWN.BOMB]);
+  return head.map((v, i) => v + x[i] * a + u[i] * b + f[i] * (c + AHEAD)) as Vec3;
 };
 
 /**
@@ -253,20 +218,35 @@ export const counterOf = (m: Motion, t: number): number =>
 const FREE: Vec3 = [-0.08, -0.62, 0.2];
 /** How it draws back and out to the left through a throw, the shoulders turning with the right arm. */
 const COUNTER: Vec3 = [-0.12, 0.08, -0.1];
+/** Through the throw of a bomb it points at the mark as the right arm is cocked, then comes in as it goes through. */
+const LOB: Vec3[] = [
+  [-0.02, 0.5, 0.36],
+  [-0.12, 0.16, -0.06],
+];
 
 /**
  * Puts the left arm of `q`, `take` of the way, loose before the belly while the right hand has a
  * weapon to throw, drawn back `counter` of the way: from `eye` in the body's level frame `[x, u, f]`
- * (right, up, forward).
+ * (right, up, forward). `swing` is a bomb's throw's (bomb/trunk.ts swingOf()).
  */
-export const freeLeft = (q: Pose, eye: Vec3, [x, u, f]: Vec3[], take: number, counter = 0) => {
+export const freeLeft = (
+  q: Pose,
+  eye: Vec3,
+  [x, u, f]: Vec3[],
+  take: number,
+  counter = 0,
+  swing = 0,
+) => {
   if (take < 0.002) {
     return;
   }
   const to = (v: Vec3): Vec3 => [0, 1, 2].map(i => x[i] * v[0] + u[i] * v[1] + f[i] * v[2]) as Vec3;
   const held = { ...q, rot: q.rot.slice() };
   // The hand's axis across the body, the elbow down and out.
-  const hand = add(FREE, mix([0, 0, 0], COUNTER, counter));
+  const off = swing
+    ? mix([0, 0, 0], LOB[+(swing > 0)], Math.abs(swing))
+    : mix([0, 0, 0], COUNTER, counter);
+  const hand = add(FREE, off);
   wield(held, solve(held), J.ARM_L, add(eye, to(hand)), unit(add(x, f)), to([-0.6, -1, -0.2]));
   for (const j of [J.ARM_L - 1, J.ARM_L, J.ARM_L + 1, J.ARM_L + 2]) {
     q.rot[j] = slerp(q.rot[j], held.rot[j], take);
@@ -285,7 +265,14 @@ export const throwArm = (q: Pose, th: Throw, eye: Vec3, [x, u, f]: Vec3[], take:
   const to = (v: Vec3): Vec3 => [0, 1, 2].map(i => x[i] * v[0] + u[i] * v[1] + f[i] * v[2]) as Vec3;
   const held = { ...q, rot: q.rot.slice() };
   // The hand's axis: up as a gun's grip, leaning the way it throws, unless the motion says.
-  wield(held, solve(held), J.ARM_R, add(eye, to(th.hand)), unit(to(th.axis)), to(th.pole));
+  const [at, g, pole] = [add(eye, to(th.hand)), unit(to(th.axis)), to(th.pole)];
+  if (th.fing) {
+    // Round a ball, the hand turned as the motion says, the shoulder coming after it.
+    const fing = unit(to(th.fing));
+    wield(held, solve(held), J.ARM_R, at, g, pole, fing, BALL.at, [0, 1], false, true, BENT);
+  } else {
+    wield(held, solve(held), J.ARM_R, at, g, pole);
+  }
   for (const j of [J.ARM_R - 1, J.ARM_R, J.ARM_R + 1, J.ARM_R + 2]) {
     q.rot[j] = slerp(q.rot[j], held.rot[j], w);
   }

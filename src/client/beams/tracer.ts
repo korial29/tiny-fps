@@ -15,7 +15,6 @@ import { MELT, MELTS, melt } from '../melt';
 import type { Melt } from '../melt';
 import { LIGHT } from '../lights';
 import type { Light } from '../lights';
-import { basis, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import {
   FLASH,
@@ -51,7 +50,7 @@ import {
 import type { Orb, Spark, Glow, Bolt, Tracer } from './types';
 import { sub, spun } from './geometry';
 import { ninjaKind } from '../../shared/ninja/constants';
-import { smokeBomb } from '../ninja/arms';
+import { tumbling } from '../ninja/bomb/fuse';
 import { flying, reeling } from '../ninja/flight';
 import { createClouds } from '../ninja/smoke';
 import { paint } from './paint';
@@ -270,12 +269,11 @@ export const createTracer = (): Tracer => {
     chain: id => balls.find(o => o.hand && o.by === id),
     pulled: id => balls.some(o => o.on === id),
     solids(out) {
-      for (const { p, d, power, smoke, hand } of balls) {
+      for (const { p, d, power, tail, smoke, bomb, hand } of balls) {
         if (hand) {
           reeling(out, hand, p, power!, seen);
-        } else if (smoke) {
-          // A ninja's smoke bomb tumbling in its arc.
-          place(out, smokeBomb(1), p, basis(clock * 9, clock * 5), [0, 0, 0], 1);
+        } else if (smoke || bomb) {
+          tumbling(out, p, !!smoke, clock, tail);
         } else if (power === DISK || power === DISK_RETURN) {
           spun(out, p, d, clock * DISC_SPIN);
         } else if (ninjaKind(power)) {
@@ -343,9 +341,9 @@ export const createTracer = (): Tracer => {
                           g.gold ? [1.6, 1.2, 0.2] : [0.25, 0.55, 1.6],
                         ),
           ),
-        // The ninja's projectiles are steel and wood: they cast no light.
+        // The ninja's projectiles are steel and wood, his smoke bomb has no fire: they cast no light.
         ...[...balls]
-          .filter(o => !ninjaKind(o.power))
+          .filter(o => !ninjaKind(o.power) && !o.smoke)
           .sort((a, b) => dist(a) - dist(b))
           .slice(0, LIT)
           .map(o =>
@@ -356,7 +354,7 @@ export const createTracer = (): Tracer => {
                 : o.power === FLAK_SHARD || o.power === FLAK_PELLET
                   ? point(o.p, 2.5, 0.8, [1.5, 0.6, 0.2])
                   : (o.power ?? 1) > 1
-                    ? point(o.p, o.power === NADE ? 3 : 6, 1.5, [1.4, 0.55, 0.15])
+                    ? point(o.p, o.power === NADE ? 3 : 6, o.bomb ? 0.5 : 1.5, [1.4, 0.55, 0.15])
                     : point(
                         o.p,
                         4,

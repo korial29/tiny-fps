@@ -34,7 +34,7 @@ import { casting } from './hook';
 /** The hands that throw, as gun.ts numbers them: the rail gun's, the rifle's and the pistol's slots. */
 export const HAND = { HOOK: 2, BOMB: 3, SHURIKEN: 4 } as const;
 
-/** `burst` while a smoke bomb is wound up with the kunai in hand. */
+/** `burst` while a smoke bomb is wound up with the bombs in hand. */
 export const SMOKE_MARK = 1;
 /** `burst` while the next shuriken of a held stream is wound up (shorter: SHURIKEN_STREAM). */
 export const STREAM_MARK = 2;

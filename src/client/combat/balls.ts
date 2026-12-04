@@ -138,13 +138,15 @@ export interface Balls {
   /**
    * The balls to draw at `now` (ms) and the places where one burst since the last frame. `muzzle`
    * gives the muzzle of a player's gun, where a new ball is first drawn; `gold` whether a player's
-   * balls are the Hunter's pistol's, drawn yellow.
+   * balls are the Hunter's pistol's, drawn yellow, and `ninja` whether he is one: his grenades are
+   * bombs.
    */
   frame(
     now: number,
     muzzle: (id: number) => Vec3 | undefined,
     discSound?: (kind: ReturnCue, at: Vec3) => void,
     gold?: (id: number) => boolean,
+    ninja?: (id: number) => boolean,
   ): { orbs: Orb[]; bursts: Burst[] };
   /** The own ninja `id` has let go of his wall at `now` (ms): his chain comes back at once. */
   free(id: number, now: number): void;
@@ -396,7 +398,7 @@ export const createBalls = (world: World): Balls => {
 
     bounced: () => passed,
 
-    frame(now, muzzle, discSound, gold) {
+    frame(now, muzzle, discSound, gold, ninja) {
       const orbs: Orb[] = [];
       const bursts: Burst[] = [];
       const bounces = bounced;
@@ -536,6 +538,7 @@ export const createBalls = (world: World): Balls => {
           arc: f.arc,
           gold: !!gold?.(f.by),
           smoke: !!f.smoke,
+          ...(nade && !f.smoke && !f.missile && ninja?.(f.by) && { bomb: true }),
           ...(chainKind(f.power) && {
             hand: muzzle(f.by) ?? from,
             by: f.by,

@@ -1,9 +1,8 @@
 // The ninja's own hold of his thrown weapons in first person (the user, 2026-12-03, after a video of
 // a knife held low): the fist low in the lower right of the view, the back of the hand and the
 // knuckles toward the eye, the forearm coming in from the lower right corner on the hand's line
-// (a straight wrist). The kunai lies across the bottom of the view, out of the
-// fist toward its left and a little forward; the shuriken is pinched flat between the thumb and
-// the index, half of it past the hand.
+// (a straight wrist). The shuriken is pinched flat between the thumb and the index, half of it past
+// the hand; a bomb lies in a hand turned palm up (bomb/motions.ts).
 //
 // With the back of a right hand to the eye the blade can only point left out of the thumb's side
 // of the fist: out of the little finger's (an ice-pick grip) it would need the wrist bent past
@@ -12,12 +11,14 @@
 import { wield } from '../body/wield';
 import { cross } from '../body/fingers';
 import { FIST } from '../body/reach';
-import { add, dot, mix, sub, unit } from '../mesh';
+import { add, aim, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, slerp, solve, turn as spin } from '../rig';
 import type { Pose, Quat } from '../rig';
-import { AT, PACE, THROWN } from './throw';
-import type { Motion } from './throw';
+import { BALL, FUSE_OUT, HOLD, OWN as BOMBS } from './bomb/motions';
+import { AT, PACE } from './motion';
+import type { Motion } from './motion';
+import { THROWN } from './wind';
 import { BREATH_HZ } from '../body/idle';
 import { TAU } from '../../shared/physics';
 import { swayOf } from './view';
@@ -32,6 +33,8 @@ export interface Hold {
   g: Vec3;
   /** How closed the fingers are (hands()' curl). */
   curl: number;
+  /** A hand round a ball: its middle from the wrist (BALL.at), `g` the thumb's way. A fist when left out. */
+  ball?: [number, number];
 }
 
 /** The fingers up, left and forward, the back of the hand turned to the eye. */
@@ -47,13 +50,7 @@ const [SL, CL] = [Math.sin(LEAN), Math.cos(LEAN)];
 
 /** The holds, by the weapon thrown. */
 export const HOLDS: Record<number, Hold> = {
-  // The kunai across the bottom of the view, its point left and a little forward.
-  [THROWN.KUNAI]: {
-    at: [-0.01, -0.175, 0.38],
-    fing: FING,
-    g: unit([-0.98, -0.06, 0.12]),
-    curl: 0.92,
-  },
+  [THROWN.BOMB]: { ...HOLD, curl: BALL.curl, ball: BALL.at },
   // The shuriken pinched: the hand a little more open.
   [THROWN.SHURIKEN]: {
     at: [-0.01, -0.175, 0.38],
@@ -62,11 +59,24 @@ export const HOLDS: Record<number, Hold> = {
     curl: 0.7,
   },
 };
-HOLDS[THROWN.SMOKE] = HOLDS[THROWN.KUNAI];
+HOLDS[THROWN.SMOKE] = HOLDS[THROWN.BOMB];
+
+type Axes = [Vec3, Vec3, Vec3];
 
 /** The weapon of `kind` in the right hand at `pos` turned by `q`: where it is held and its axes [right, up, forward], forward its point. */
-export const gripOf = (kind: number, pos: Vec3, q: Quat): [Vec3, [Vec3, Vec3, Vec3]] => {
+export const gripOf = (kind: number, pos: Vec3, q: Quat): [Vec3, Axes] => {
   const [back, fing, th] = [spin(q, [1, 0, 0]), spin(q, [0, -1, 0]), spin(q, [0, 0, -1])];
+  if (kind == THROWN.BOMB || kind == THROWN.SMOKE) {
+    // In the palm, the fuse where no finger is.
+    const c = add(add(pos, mix([0, 0, 0], fing, BALL.at[0])), mix([0, 0, 0], back, -BALL.at[1]));
+    const u = unit(
+      [0, 1, 2].map(
+        i => -back[i] * FUSE_OUT.palm + th[i] * FUSE_OUT.thumb + fing[i] * FUSE_OUT.fing,
+      ) as Vec3,
+    );
+    const [r, b] = aim(u, th);
+    return [c, [r, u, mix([0, 0, 0], b, -1)]];
+  }
   // In the fist: 7.8 cm along the fingers from the wrist and 2.2 cm toward the palm (FIST).
   let at = add(add(pos, mix([0, 0, 0], fing, 0.078)), mix([0, 0, 0], back, -0.022));
   // Out of the thumb's side, leaning toward the fingertips.
@@ -194,8 +204,8 @@ export const gripArm = (
     turn(sway(h.g)),
     turn([0.6, -1, -0.3]),
     turn(sway(fing)),
-    FIST,
-    [SL, CL],
+    h.ball ?? FIST,
+    h.ball ? [0, 1] : [SL, CL],
   );
   for (const j of [J.ARM_R - 1, J.ARM_R, J.ARM_R + 1, J.ARM_R + 2]) {
     q.rot[j] = slerp(q.rot[j], held.rot[j], take);
@@ -208,7 +218,6 @@ export const OPEN_SPREAD = 2.2;
 /** How closed the open hand is. */
 export const OPEN_CURL = 0.08;
 
-const K = HOLDS[THROWN.KUNAI];
 const R = HOLDS[THROWN.SHURIKEN];
 /** The handle's way as a throw goes: up and forward as a gun's grip (throwArm()'s). */
 const UP: Vec3 = unit([0, 1, 1]);
@@ -238,45 +247,15 @@ export const OWN: Record<number, Motion> = {
     release: AT.SHURIKEN,
     fade: 0.03,
   },
-  // The full overhand: gathered up and back beside the ear, in view at its right edge, held a
-  // moment, whipped forward over the shoulder, followed through down and ahead.
-  [THROWN.KUNAI]: {
-    keys: [
-      [0, K.at, [0.6, -1, -0.3], K.g],
-      [0.09, [0.1, -0.13, 0.32], [0.7, -0.4, -0.4], unit([-0.5, 0.8, 0.1]), PACE.IN],
-      [0.17, [0.2, -0.02, 0.25], [0.7, 0.2, -0.5], unit([-0.1, 0.8, -0.6]), PACE.OUT],
-      [0.205, [0.203, -0.008, 0.24], [0.7, 0.2, -0.5], unit([-0.1, 0.77, -0.63])],
-      [AT.KUNAI, [0.12, -0.04, 0.5], [0.8, -0.2, -0.4], unit([0, 0.5, 1]), PACE.IN],
-      [0.35, [0.03, -0.19, 0.57], [0.8, -0.4, -0.4], unit([-0.2, 0.15, 1]), PACE.OUT],
-      [0.43, [0.03, -0.205, 0.55], [0.8, -0.4, -0.4], unit([-0.2, 0.1, 1])],
-    ],
-    in: 0.001,
-    out: [0.43, 0.95],
-    release: AT.KUNAI,
-    fade: 0.04,
-  },
-  // The smoke bomb tossed underhand: swung back low by the hip and held, then up before the chest,
-  // out ahead.
-  [THROWN.SMOKE]: {
-    keys: [
-      [0, K.at, [0.6, -1, -0.3], K.g],
-      [0.1, [0.12, -0.32, 0.28], [0.5, -0.6, -0.6], unit([0, 0.6, 1]), PACE.IN],
-      [0.18, [0.21, -0.48, 0.04], [0.4, -0.2, -1], unit([0, 0.3, 1]), PACE.OUT],
-      [0.215, [0.215, -0.49, 0.03], [0.4, -0.2, -1], unit([0, 0.3, 1])],
-      [AT.SMOKE, [0.08, -0.17, 0.44], [0.6, -1, -0.2], UP, PACE.IN],
-      [0.38, [0.05, -0.07, 0.55], [0.6, -1, -0.2], UP, PACE.OUT],
-      [0.47, [0.05, -0.085, 0.53], [0.6, -1, -0.2], UP],
-    ],
-    in: 0.001,
-    out: [0.47, 0.98],
-    release: AT.SMOKE,
-    fade: 0.04,
-  },
+  [THROWN.BOMB]: BOMBS.BOMB,
+  [THROWN.SMOKE]: BOMBS.SMOKE,
 };
 
 /** How open the hand is through a throw of `m` at `t` seconds: from the release until it comes back. */
 export const openOf = (m: Motion, t: number): number => {
   const e = (x: number) => x * x * (3 - 2 * x);
   const c = (x: number) => Math.min(1, Math.max(0, x));
-  return e(c((t - m.release) / 0.04)) * (1 - e(c((t - m.out[0]) / (m.out[1] - m.out[0]))));
+  // Closed on the next one as it takes it, or on its way back.
+  const [from, to] = m.grab ? [m.grab - 0.08, m.grab] : m.out;
+  return e(c((t - m.release) / 0.04)) * (1 - e(c((t - from) / (to - from))));
 };

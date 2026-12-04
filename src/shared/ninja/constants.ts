@@ -133,7 +133,7 @@ export const FAN_SPREAD = 0.1;
  */
 export const BOMBS = 4;
 export const BOMB_HAND = 1;
-export const BOMB_RELOAD = 44;
+export const BOMB_RELOAD = 39;
 export const SMOKES = 2;
 export const SMOKE_R = 5;
 export const SMOKE_TICKS = 8 * 60;
@@ -144,13 +144,14 @@ export const SMOKE_TICKS = 8 * 60;
  * and whips forward, and the projectile leaves at the end, aimed where the look is then (throw.ts).
  * The ammunition is spent at the release; a swap, a reload, busy hands, a lock or a down before it
  * cancel the throw.
- * - the bomb, a full overhand throw: BOMB_WIND (0.25 s);
+ * - the bomb, a full overhand throw: BOMB_WIND (0.33 s, the user, 2026-12-04: long enough to
+ *   read the effort);
  * - the shuriken, a flick of the wrist: SHURIKEN_WIND for the first of a stream; held, each next
  *   one winds up as the last leaves, in SHURIKEN_STREAM (SHURIKEN_COOL), and keeps its cadence;
  * - the kusarigama, the chain swung once round: HOOK_WIND;
  * - the smoke bomb, an underhand toss: SMOKE_WIND.
  */
-export const BOMB_WIND = 15;
+export const BOMB_WIND = 20;
 export const SHURIKEN_WIND = 10;
 export const SHURIKEN_STREAM = SHURIKEN_COOL;
 export const HOOK_WIND = 15;

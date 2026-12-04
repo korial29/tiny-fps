@@ -64,6 +64,7 @@ export const setup = (hunter?: (id: number) => boolean) => {
     quake: vi.fn(),
     lie: 0,
     blow: vi.fn(),
+    heave: vi.fn(),
     punch: vi.fn(),
   };
   const tracer = createTracer();

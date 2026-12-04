@@ -29,6 +29,8 @@ export interface Motion {
   release: number;
   /** When the hand has the next one, out of the pouch; as it starts back when left out. */
   grab?: number;
+  /** Its keys run as one curve (bomb/flow.ts), the legs' own paces unused, and how far the wrist trails it (s). */
+  trail?: number;
   /** Seconds a throw takes to fade in from the one before. */
   fade: number;
 }

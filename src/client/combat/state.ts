@@ -18,7 +18,10 @@ import type { Blade } from './types';
 
 export type CombatAudio = Pick<Audio, 'play'> & Partial<Pick<Audio, 'loop'>>;
 export type CombatHud = Pick<Hud, 'vitals' | 'hit' | 'down' | 'banner'>;
-export type CombatFx = Pick<Effects, 'fire' | 'cut' | 'wound' | 'lie' | 'quake' | 'blow' | 'punch'>;
+export type CombatFx = Pick<
+  Effects,
+  'fire' | 'cut' | 'wound' | 'lie' | 'quake' | 'blow' | 'heave' | 'punch'
+>;
 export type CombatTracer = Pick<
   Tracer,
   | 'flash'

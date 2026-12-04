@@ -116,6 +116,9 @@ export const LIFE = {
   stride: 1.25,
 };
 
+/** How much further a bomb's weight sways the hand. */
+const HEFT = 1.9;
+
 /** The fists' life at `clock` (s), `still` 0 walking to 1 standing: an offset in camera space and a turn of the hand's directions. */
 export const lifeOf = (clock: number, still: number) => {
   const breath = Math.sin(TAU * BREATH_HZ * clock);
@@ -186,7 +189,8 @@ export const gripArm = (
   }
   const { off: o0, spin: s0 } = swayOf({ ...stride, amp: stride.amp * LIFE.stride }, 0, FLOAT);
   const life = lifeOf(stride.clock, 1 - Math.min(1, stride.amp * 4));
-  const off = add(o0, life.off);
+  // A bomb weighs on the hand: it sways further.
+  const off = add(o0, mix([0, 0, 0], life.off, h.ball ? HEFT : 1));
   const sway = (v: Vec3) => life.spin(s0(v));
   const bow = Math.sin(Math.PI * take);
   const at = add(

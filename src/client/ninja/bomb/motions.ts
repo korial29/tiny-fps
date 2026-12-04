@@ -7,8 +7,8 @@ import { BOMB_RELOAD, BOMB_WIND } from '../../../shared/ninja/constants';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { AT, PACE } from '../motion';
-import type { Motion } from '../motion';
+import { AT } from '../motion';
+import type { Key, Motion } from '../motion';
 
 /**
  * The hand round a shell of 9 cm: the curl that lays the fingers on it, its middle from the wrist
@@ -44,6 +44,24 @@ const HIP = {
   fing: unit([-0.45, -0.7, 0.55]),
 };
 const POLE: Vec3 = [0.6, -0.8, -0.4];
+/** The elbow's way as the others see it: hanging, led out behind, then driven ahead of the hand into the whip. */
+const [HUNG, LED, DRIVEN]: Vec3[] = [
+  [0.3, 0, -1],
+  [0.8, -0.4, -0.5],
+  [0.8, -0.2, 0.6],
+];
+
+/** A key of a motion that runs as one curve: when, the hand, the fingers' way, the thumb's, the elbow's. */
+const key = (t: number, at: Vec3, fing: Vec3, thumb: Vec3, pole = POLE): Key => [
+  t,
+  at,
+  pole,
+  unit(thumb),
+  undefined,
+  unit(fing),
+];
+/** When the hand is at the sash, has the next bomb and starts back. */
+const FETCH = [0.69, 0.73, 0.76];
 
 /** The whole of the throw of a bomb, from the click to the next in hand (s): the release, a tick, the reload. */
 const CYCLE = (BOMB_WIND + 1 + BOMB_RELOAD) / TICK_HZ;
@@ -51,50 +69,48 @@ const CYCLE = (BOMB_WIND + 1 + BOMB_RELOAD) / TICK_HZ;
 export const OWN: { BOMB: Motion; SMOKE: Motion } = {
   BOMB: {
     keys: [
-      [0, HOLD.at, POLE, HOLD.g, PACE.IO, HOLD.fing],
-      // Gathered in and up, the hips already turning away.
-      [0.08, [0.2, -0.1, 0.33], POLE, unit([-0.1, 0.9, -0.3]), PACE.IN, unit([0, 0.5, 0.6])],
-      // Cocked by the ear, at the right edge of the view, the palm forward under the shell.
-      [0.16, [0.27, 0.03, 0.22], POLE, unit([-0.95, 0.2, 0]), PACE.OUT, unit([0.1, 0.9, -0.4])],
-      [0.19, [0.272, 0.035, 0.215], POLE, unit([-0.95, 0.2, 0]), PACE.IO, unit([0.1, 0.9, -0.43])],
+      key(0, HOLD.at, HOLD.fing, HOLD.g),
+      // Dropped under its weight, then swung out, up and over in one round way.
+      key(0.07, [0.15, -0.23, 0.35], [0, 0.4, 0.8], [0.3, 0.85, -0.3]),
+      key(0.15, [0.28, -0.19, 0.31], [0.25, 0.4, 0.6], [-0.4, 0.8, -0.3]),
+      key(0.22, [0.35, -0.02, 0.25], [0.2, 0.9, 0], [-0.9, 0.3, 0]),
+      key(0.28, [0.3, 0.1, 0.24], [0.1, 0.9, -0.4], [-0.95, 0.15, 0]),
       // Let go out ahead, over the shoulder.
-      [AT.BOMB, [0.14, 0, 0.5], POLE, unit([-1, 0.05, 0]), PACE.IN, unit([-0.05, 0.45, 0.85])],
-      // Followed through, down across the body.
-      [0.36, [-0.02, -0.2, 0.54], POLE, unit([-0.9, 0.3, -0.2]), PACE.OUT, unit([-0.4, 0.05, 0.9])],
-      [
-        0.43,
-        [-0.04, -0.27, 0.48],
-        POLE,
-        unit([-0.85, 0.3, -0.1]),
-        PACE.IO,
-        unit([-0.4, -0.15, 0.85]),
-      ],
-      [0.62, SASH.at, POLE, SASH.g, PACE.IO, SASH.fing],
-      [0.7, [SASH.at[0], SASH.at[1] - 0.02, SASH.at[2]], POLE, SASH.g, PACE.IO, SASH.fing],
+      key(AT.BOMB, [0.14, 0.02, 0.5], [-0.05, 0.6, 0.75], [-1, 0.05, 0]),
+      // Past it and across the body, down, then swung back by its own weight.
+      key(0.41, [-0.04, -0.18, 0.55], [-0.4, 0, 0.9], [-0.9, 0.3, -0.2]),
+      key(0.49, [-0.16, -0.26, 0.5], [-0.5, -0.4, 0.75], [-0.85, 0.3, -0.3]),
+      key(0.57, [0.01, -0.35, 0.43], [-0.35, -0.3, 0.85], [-0.6, 0.7, 0]),
+      key(FETCH[0], SASH.at, SASH.fing, SASH.g),
+      key(FETCH[2], [SASH.at[0], SASH.at[1] - 0.02, SASH.at[2]], SASH.fing, SASH.g),
     ],
     in: 0.001,
-    out: [0.7, CYCLE],
+    out: [FETCH[2], CYCLE],
     release: AT.BOMB,
-    grab: 0.66,
+    grab: FETCH[1],
+    trail: 0.02,
     fade: 0.04,
   },
   SMOKE: {
     keys: [
-      [0, HOLD.at, POLE, HOLD.g, PACE.IO, HOLD.fing],
+      key(0, HOLD.at, HOLD.fing, HOLD.g),
       // Swung back low by the hip, where the one bomb goes back for the other.
-      [0.1, [0.18, -0.36, 0.22], POLE, unit([0.9, 0.3, 0]), PACE.IN, unit([0, -0.5, 0.8])],
-      [0.18, [0.24, -0.56, 0], POLE, unit([1, 0, 0]), PACE.OUT, unit([0, -1, -0.2])],
-      [0.21, [0.24, -0.57, -0.01], POLE, unit([1, 0, 0]), PACE.IO, unit([0, -1, -0.25])],
-      [AT.SMOKE, [0.1, -0.17, 0.46], POLE, unit([1, 0.1, 0]), PACE.IN, unit([-0.05, 0.3, 0.95])],
-      [0.38, [0.06, -0.06, 0.52], POLE, unit([1, 0.1, 0]), PACE.OUT, unit([-0.1, 0.8, 0.55])],
-      [0.45, [0.06, -0.08, 0.5], POLE, unit([1, 0.1, 0]), PACE.IO, unit([-0.1, 0.75, 0.6])],
-      [0.64, SASH.at, POLE, SASH.g, PACE.IO, SASH.fing],
-      [0.7, SASH.at, POLE, SASH.g, PACE.IO, SASH.fing],
+      key(0.1, [0.19, -0.38, 0.22], [0, -0.5, 0.8], [0.9, 0.3, 0]),
+      key(0.18, [0.25, -0.58, -0.02], [0, -1, -0.25], [1, 0, 0]),
+      key(0.22, [0.22, -0.5, 0.12], [0, -0.85, 0.3], [1, 0, 0]),
+      key(AT.SMOKE, [0.1, -0.17, 0.46], [-0.05, 0.3, 0.95], [1, 0.1, 0]),
+      // Up after it, then down, loose, and past the hip.
+      key(0.35, [0, 0.04, 0.5], [-0.15, 0.85, 0.5], [1, 0.1, 0]),
+      key(0.44, [0.02, -0.14, 0.47], [-0.1, 0.5, 0.8], [0.9, 0.4, 0]),
+      key(0.55, [0.16, -0.36, 0.34], [-0.1, -0.1, 0.95], [0.5, 0.85, 0.1]),
+      key(FETCH[0], SASH.at, SASH.fing, SASH.g),
+      key(FETCH[2], SASH.at, SASH.fing, SASH.g),
     ],
     in: 0.001,
-    out: [0.7, CYCLE],
+    out: [FETCH[2], CYCLE],
     release: AT.SMOKE,
-    grab: 0.67,
+    grab: FETCH[1],
+    trail: 0.02,
     fade: 0.04,
   },
 };
@@ -105,45 +121,45 @@ export const SWITCH = 0.17;
 export const SEEN: { BOMB: Motion; SMOKE: Motion } = {
   BOMB: {
     keys: [
-      [0, [0.26, -0.5, 0.2], POLE, unit([0.1, 0.8, 0.5]), PACE.IO, unit([0, -0.4, 0.9])],
-      [0.08, [0.33, -0.14, 0.12], POLE, unit([-0.4, 0.8, 0.2]), PACE.IN, unit([0.15, 0.6, 0.4])],
-      [0.16, [0.34, 0.1, -0.2], POLE, unit([-1, 0, 0]), PACE.OUT, unit([0.1, 0.75, -0.65])],
-      [0.19, [0.34, 0.11, -0.22], POLE, unit([-1, 0, 0]), PACE.IO, unit([0.1, 0.72, -0.7])],
-      [AT.BOMB, [0.14, 0.1, 0.55], POLE, unit([-1, 0, 0]), PACE.IN, unit([-0.05, 0.5, 0.85])],
-      [
-        0.36,
-        [-0.12, -0.42, 0.42],
-        POLE,
-        unit([-0.9, 0.2, -0.3]),
-        PACE.OUT,
-        unit([-0.4, -0.7, 0.5]),
-      ],
-      [0.43, [-0.14, -0.52, 0.34], POLE, unit([-0.8, 0.2, -0.4]), PACE.IO, unit([-0.4, -0.8, 0.4])],
-      [0.62, HIP.at, POLE, HIP.g, PACE.IO, HIP.fing],
-      [0.7, HIP.at, POLE, HIP.g, PACE.IO, HIP.fing],
+      key(0, [0.28, -0.8, 0.08], [0, -0.95, 0.25], [-0.2, 0.2, 0.95], HUNG),
+      // Down and back past the hip, up behind the shoulder, over the top.
+      key(0.09, [0.34, -0.76, -0.2], [0.1, -0.85, -0.5], [-0.8, -0.1, 0.5], HUNG),
+      key(0.17, [0.46, -0.4, -0.5], [0.3, -0.2, -0.9], [-0.9, 0.2, -0.2], LED),
+      key(0.24, [0.42, 0.02, -0.34], [0.2, 0.7, -0.7], [-1, 0, 0], LED),
+      key(0.29, [0.34, 0.16, -0.12], [0.1, 0.75, -0.65], [-1, 0, 0], DRIVEN),
+      key(AT.BOMB, [0.15, 0.12, 0.54], [-0.05, 0.6, 0.75], [-1, 0, 0]),
+      // Across the body, past the left hip, and swung back.
+      key(0.41, [-0.1, -0.28, 0.52], [-0.4, -0.5, 0.75], [-0.9, 0.2, -0.3]),
+      key(0.49, [-0.24, -0.58, 0.28], [-0.5, -0.85, 0.1], [-0.8, 0.3, -0.4]),
+      key(0.57, [-0.08, -0.62, 0.26], [-0.2, -0.9, 0.3], [-0.5, 0.4, 0.4]),
+      key(FETCH[0], HIP.at, HIP.fing, HIP.g),
+      key(FETCH[2], HIP.at, HIP.fing, HIP.g),
     ],
-    in: 0.07,
-    out: [0.7, CYCLE],
+    in: 0.09,
+    out: [FETCH[2], CYCLE],
     release: AT.BOMB,
-    grab: 0.66,
+    grab: FETCH[1],
+    trail: 0.02,
     fade: 0.04,
   },
   SMOKE: {
     keys: [
-      [0, [0.26, -0.5, 0.16], POLE, unit([0.6, 0.3, 0.6]), PACE.IO, unit([0, -0.8, 0.5])],
-      [0.1, [0.3, -0.62, 0], POLE, unit([0.9, 0, 0.2]), PACE.IN, unit([0, -1, 0])],
-      [0.18, [0.32, -0.62, -0.22], POLE, unit([1, 0, 0]), PACE.OUT, unit([0, -0.85, -0.5])],
-      [0.21, [0.32, -0.615, -0.24], POLE, unit([1, 0, 0]), PACE.IO, unit([0, -0.82, -0.55])],
-      [AT.SMOKE, [0.12, -0.26, 0.5], POLE, unit([1, 0.1, 0]), PACE.IN, unit([-0.05, 0.2, 0.95])],
-      [0.38, [0.06, 0, 0.46], POLE, unit([1, 0.1, 0]), PACE.OUT, unit([-0.1, 0.85, 0.5])],
-      [0.45, [0.06, -0.03, 0.45], POLE, unit([1, 0.1, 0]), PACE.IO, unit([-0.1, 0.8, 0.55])],
-      [0.64, HIP.at, POLE, HIP.g, PACE.IO, HIP.fing],
-      [0.7, HIP.at, POLE, HIP.g, PACE.IO, HIP.fing],
+      key(0, [0.28, -0.8, 0.08], [0, -0.95, 0.25], [0.2, 0.2, 0.95], HUNG),
+      key(0.1, [0.33, -0.76, -0.18], [0, -0.9, -0.4], [0.9, 0, 0.3], HUNG),
+      key(0.17, [0.31, -0.74, -0.36], [0, -0.7, -0.7], [1, 0, 0], HUNG),
+      key(0.21, [0.3, -0.76, -0.14], [0, -0.95, -0.3], [1, 0, 0], HUNG),
+      key(AT.SMOKE, [0.13, -0.26, 0.5], [-0.05, 0.2, 0.95], [1, 0.1, 0]),
+      key(0.35, [-0.04, 0.15, 0.36], [-0.15, 0.9, 0.4], [1, 0.1, 0]),
+      key(0.44, [0, -0.12, 0.42], [-0.1, 0.6, 0.75], [0.9, 0.3, 0]),
+      key(0.55, [0.18, -0.46, 0.32], [-0.1, -0.5, 0.85], [0.5, 0.7, 0.3]),
+      key(FETCH[0], HIP.at, HIP.fing, HIP.g),
+      key(FETCH[2], HIP.at, HIP.fing, HIP.g),
     ],
-    in: 0.07,
-    out: [0.7, CYCLE],
+    in: 0.09,
+    out: [FETCH[2], CYCLE],
     release: AT.SMOKE,
-    grab: 0.67,
+    grab: FETCH[1],
+    trail: 0.02,
     fade: 0.04,
   },
 };

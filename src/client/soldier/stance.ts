@@ -35,7 +35,7 @@ import { kindOf } from '../gun/kinds';
 import { SLASH_TOP } from '../katana/keys';
 import { archer, drawn, raise } from '../ninja/pose';
 import { hookIn, hookRunner } from '../ninja/kusarigama/view';
-import { GENTLE, swingOf, throwBody } from '../ninja/bomb/trunk';
+import { balance, effort, throwBody, weigh } from '../ninja/bomb/trunk';
 import { AHEAD, THROWN, counterOf, freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
 import { bombIn } from '../ninja/wind';
 import { add, basis } from '../mesh';
@@ -386,8 +386,11 @@ export const stance = (r: Runner) => {
     // A copy: the gait's pose is kept from call to call, and the slerps would pile up in it.
     pose = { ...pose, rot: pose.rot.slice() };
     if (th && (th.kind == THROWN.BOMB || th.kind == THROWN.SMOKE)) {
-      pose = throwBody(pose, th, th.kind == THROWN.BOMB ? 1 : GENTLE);
+      pose = throwBody(pose, th, effort(th), Math.hypot(p.vx, p.vy, p.vz));
       s = solve(pose);
+    }
+    if (bombIn(p)) {
+      weigh(pose, r.t, 1 - (th?.w ?? 0));
     }
     const look = basis(p.yaw, p.pitch);
     const eye = add(s.pos[J.HEAD], look[2].map(v => v * AHEAD) as Vec3);
@@ -395,9 +398,8 @@ export const stance = (r: Runner) => {
       throwArm(pose, th, eye, look, 1);
     }
     if (loose) {
-      const bomb = th && (th.kind == THROWN.BOMB || th.kind == THROWN.SMOKE);
       const counter = th ? counterOf(th.motion, th.since) : 0;
-      freeLeft(pose, eye, basis(p.yaw, 0), 1, counter, bomb ? swingOf(th) : 0);
+      freeLeft(pose, eye, basis(p.yaw, 0), 1, counter, bombIn(p) ? balance(th, r.t) : undefined);
     }
     s = solve(pose);
   }

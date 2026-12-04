@@ -15,6 +15,7 @@ import { add, basis, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, slerp, solve } from '../rig';
 import type { Pose } from '../rig';
+import { flow } from './bomb/flow';
 import { BALL, SEEN } from './bomb/motions';
 import { AT, PACE, releaseOf } from './motion';
 import type { Motion } from './motion';
@@ -106,8 +107,25 @@ export const homing = (x: number) => ease(Math.min(1, Math.max(0, x)) ** 0.8);
 /** How far the wrist trails the hand, seconds. */
 const LAG = 0.012;
 
+/** The keys of a motion that runs as one curve, as flow() reads them. */
+const curves = new WeakMap<Motion, number[][]>();
+const beats = (m: Motion) => {
+  let c = curves.get(m);
+  if (!c) {
+    c = m.keys.map(k => [k[0], ...k[1], ...k[2], ...k[3]!, ...k[5]!]);
+    curves.set(m, c);
+  }
+  return c;
+};
+
 const at = (m: Motion, t: number): [Vec3, Vec3, number, Vec3, Vec3?] => {
   const k = m.keys;
+  if (m.trail) {
+    const v = flow(beats(m), t);
+    const w = ease(span(t, 0, m.in)) * (1 - homing(span(t, m.out[0], m.out[1])));
+    const n = (i: number) => v.slice(i, i + 3) as Vec3;
+    return [n(0), n(3), w, unit(n(6)), unit(n(9))];
+  }
   let i = 0;
   while (i < k.length - 2 && t > k[i + 1][0]) {
     i++;
@@ -172,7 +190,7 @@ export const throwOf = (
   }
   let [hand, pole, wt] = at(m, since);
   // The wrist a moment behind the arm.
-  let [, , , axis, fing] = at(m, Math.max(0, since - LAG));
+  let [, , , axis, fing] = at(m, Math.max(0, since - (m.trail ?? LAG)));
   const before = timeOf(m, w, w.before);
   if (since < m.fade && before + since < m.out[1]) {
     // Faded in from the throw before, where it had got to.
@@ -218,16 +236,10 @@ export const counterOf = (m: Motion, t: number): number =>
 const FREE: Vec3 = [-0.08, -0.62, 0.2];
 /** How it draws back and out to the left through a throw, the shoulders turning with the right arm. */
 const COUNTER: Vec3 = [-0.12, 0.08, -0.1];
-/** Through the throw of a bomb it points at the mark as the right arm is cocked, then comes in as it goes through. */
-const LOB: Vec3[] = [
-  [-0.02, 0.5, 0.36],
-  [-0.12, 0.16, -0.06],
-];
-
 /**
  * Puts the left arm of `q`, `take` of the way, loose before the belly while the right hand has a
  * weapon to throw, drawn back `counter` of the way: from `eye` in the body's level frame `[x, u, f]`
- * (right, up, forward). `swing` is a bomb's throw's (bomb/trunk.ts swingOf()).
+ * (right, up, forward). `by` is a bomb's throw's instead (bomb/trunk.ts balance()).
  */
 export const freeLeft = (
   q: Pose,
@@ -235,7 +247,7 @@ export const freeLeft = (
   [x, u, f]: Vec3[],
   take: number,
   counter = 0,
-  swing = 0,
+  by?: Vec3,
 ) => {
   if (take < 0.002) {
     return;
@@ -243,9 +255,7 @@ export const freeLeft = (
   const to = (v: Vec3): Vec3 => [0, 1, 2].map(i => x[i] * v[0] + u[i] * v[1] + f[i] * v[2]) as Vec3;
   const held = { ...q, rot: q.rot.slice() };
   // The hand's axis across the body, the elbow down and out.
-  const off = swing
-    ? mix([0, 0, 0], LOB[+(swing > 0)], Math.abs(swing))
-    : mix([0, 0, 0], COUNTER, counter);
+  const off = by ?? mix([0, 0, 0], COUNTER, counter);
   const hand = add(FREE, off);
   wield(held, solve(held), J.ARM_L, add(eye, to(hand)), unit(add(x, f)), to([-0.6, -1, -0.2]));
   for (const j of [J.ARM_L - 1, J.ARM_L, J.ARM_L + 1, J.ARM_L + 2]) {

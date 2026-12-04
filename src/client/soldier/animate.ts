@@ -106,6 +106,7 @@ export const animate = (
       r.parry += dt;
       r.pulled = tracer?.pulled?.(p.id) ? 0 : (r.pulled ?? Infinity) + dt;
       r.cannon = unfold(r.cannon, !!shown.railed && !p.down, dt);
+      r.repeating = look?.role === ROLE.HUNTER && !!shown.flaked;
       const taken = r.disc;
       r.disc = handOf(p) === 3 ? r.disc + dt : 0;
       // The Hunter's hand hangs by the disc on his belt: once it has it (DISC_DRAW.grab) the arm

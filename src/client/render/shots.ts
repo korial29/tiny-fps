@@ -103,7 +103,7 @@ export const warmSteps = (own?: number, hunter = false): Step[] => [
   ),
   () => {
     [0, 2, 3].forEach(kind => rackWeapon(kind));
-    [0, 1, 2, 3].forEach(kind => rackWeapon(kind, 'hunter'));
+    [0, 1, 2, 3, 4].forEach(kind => rackWeapon(kind, 'hunter'));
     [0, 1, 2, 3].forEach(kind => rackWeapon(kind, 'ninja'));
     vestMesh();
   },

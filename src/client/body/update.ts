@@ -10,6 +10,7 @@ import { parrying } from '../katana/poses';
 import { progress } from '../katana/progress';
 import { HARPOON_DRAW } from '../hunter/harpoon/constants';
 import { handsFree, unfold } from '../hunter/animation';
+import { raise } from '../hunter/repeater/view';
 import { clamp } from './constants';
 import { TOWARD } from './fingers';
 import { RATES, floorOf, stowed } from './motion';
@@ -32,7 +33,10 @@ export const updateOf =
     st.cannon = st.hunter ? unfold(st.cannon, !!p.railed && !p.down, dt) : 0;
     // The shoulder cannon leaves his hands free: they move as with no weapon (handsFree()).
     st.railed = st.hunter && !!p.railed;
-    if (st.railed) {
+    // So does the wrist laser, its arm up.
+    st.repeating = st.hunter && !!p.flaked;
+    st.raised = raise(st.raised, st.repeating && !p.down, dt);
+    if (st.railed || st.repeating) {
       p = handsFree(p);
     }
     const floor = st.world && floorOf(st.world, p.y);

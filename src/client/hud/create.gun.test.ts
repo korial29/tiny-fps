@@ -219,7 +219,7 @@ describe('the gun on the HUD', () => {
     });
 
     it('shows the Hunter’s own glyph of the weapon in hand, and none of his on a marine', () => {
-      const glyph = () => [0, 1, 2, 3].filter(i => ammo().classList.contains(`h${i}`));
+      const glyph = () => [0, 1, 2, 3, 4].filter(i => ammo().classList.contains(`h${i}`));
       hud.vitals(5, 30, true, true, 7, false, 6);
       expect([ammo().classList.contains('h'), glyph()]).toEqual([false, []]);
       hud.wear(BODY.MALE, { role: ROLE.HUNTER });
@@ -233,7 +233,23 @@ describe('the gun on the HUD', () => {
         hud.vitals(...(args as unknown as Parameters<typeof hud.vitals>));
         expect([ammo().classList.contains('h'), glyph()]).toEqual([true, [i]]);
       }
-      expect(ammo().querySelectorAll('svg.h path')).toHaveLength(4);
+      expect(ammo().querySelectorAll('svg.h path')).toHaveLength(5);
+    });
+
+    it('counts the Hunter’s wrist laser in rounds, not in shells, under his key 6', () => {
+      hud.wear(BODY.MALE, { role: ROLE.HUNTER });
+      const laser = (left: number) =>
+        hud.vitals(
+          ...([5, -1, true, false, -1, false, left, false, -1, false, 0, 0] as const),
+          ...([false, false, -1, left, true] as const),
+        );
+      laser(87);
+      expect(ammo().querySelector('data')!.textContent).toBe('87');
+      expect(ammo().querySelector('span')!.textContent).toBe('');
+      expect(['h4', 's', 'e'].map(c => ammo().classList.contains(c))).toEqual([true, false, false]);
+      expect(ammo().querySelector('kbd.a')!.textContent).toBe('6 laser');
+      laser(0);
+      expect(ammo().classList.contains('e')).toBe(true);
     });
 
     it('counts nothing for the Hunter’s shoulder cannon, which spends nothing and is never empty', () => {

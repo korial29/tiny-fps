@@ -17,7 +17,7 @@ import type { View } from '../types';
 /** The own shots since the last frame, from the own muzzle in view `v`, which it returns. */
 export const ownShots = (s: CombatState, v: View, now: number): Vec3 => {
   const { audio, tracer, balls, hunter, ninja, throwCue } = s;
-  const { rate, laser, lase, cannon, discharge, thump } = s.cues;
+  const { rate, laser, lase, cannon, pulse, discharge, thump } = s.cues;
   // The own shots: a flash on the muzzle, and their balls, which leave it.
   const [, u, f] = basis(v.yaw, v.drawn);
   const from = muzzleOf(v);
@@ -26,6 +26,10 @@ export const ownShots = (s: CombatState, v: View, now: number): Vec3 => {
     // A double damage running: its sound over the shot's.
     if (p.fury) {
       audio.play(SOUND.FURY, undefined, -1.5);
+    }
+    if (p.flaked && hunter(p.id)) {
+      pulse(p, from, undefined, s.locked);
+      continue;
     }
     if (p.flaked) {
       // One barrel's shards or both barrels' pellets, from the barrels that fired.

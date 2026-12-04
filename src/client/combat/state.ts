@@ -41,7 +41,7 @@ export type CombatTracer = Pick<
   | 'electrify'
   | 'tesla'
 > &
-  Partial<Pick<Tracer, 'ricochet' | 'streak'>>;
+  Partial<Pick<Tracer, 'ricochet' | 'streak' | 'pulse'>>;
 export type CombatBalls = Pick<Balls, 'fire' | 'frame'> &
   Partial<Pick<Balls, 'flak' | 'volley' | 'bounced' | 'free'>>;
 

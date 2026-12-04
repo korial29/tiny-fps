@@ -9,6 +9,7 @@ import { gun } from './gun/sidearm';
 import { hunterGun } from './gun/kinds';
 import { railgun } from './gun/railgun';
 import { rifle } from './gun/rifle';
+import { repeaterModel } from './hunter/repeater/model';
 import { discVertices } from './hunter/disc';
 import { hunter as hunterModel } from './hunter/model';
 import { hunterHarpoon } from './hunter/harpoon/draw';
@@ -37,7 +38,8 @@ export const packsOf = (all: readonly Vec3[] = [], mask = 0, from = 0): Vec3[] =
  * pistol, harpoon, shoulder cannon and disc on the gun, katana, rail gun and rifle points), the
  * ninja's (his shuriken, yumi, kusarigama and bombs on the same points, the user, 2026-11-30), or none
  * for a class that takes nothing from them (the xenomorph). The flak shotgun's rack is shown to
- * the standard set alone ('gear': the marine's kit, the astronaut's too).
+ * the standard set ('gear': the marine's kit, the astronaut's too), and to the Hunter with his wrist
+ * laser on it.
  */
 export type RackSet = 'gear' | 'hunter' | 'ninja' | 'none';
 
@@ -70,7 +72,7 @@ const fit = (v: readonly number[], length: number): number[] => {
 
 /**
  * The Hunter's weapon over a rack of `kind`, centred, at its size on the rack (scale 1): his
- * pistol (the gun in his bronze), the harpoon, the shoulder cannon and the disc.
+ * pistol (the gun in his bronze), the harpoon, the shoulder cannon, the disc and the wrist laser.
  */
 const hunterWeapon = (kind: number): number[] =>
   (hunterBuilt[kind] ??=
@@ -80,7 +82,9 @@ const hunterWeapon = (kind: number): number[] =>
         ? fit(hunterHarpoon(0), 0.8)
         : kind == 2
           ? fit(hunterModel(0)['Shoulder laser'], 0.6)
-          : fit(discVertices(0), 0.45));
+          : kind == 3
+            ? fit(discVertices(0), 0.45)
+            : fit(repeaterModel(), 0.45));
 const hunterBuilt: number[][] = [];
 
 /**
@@ -212,7 +216,8 @@ export const RACK_RGB = [1, 0.78, 0.12];
 /**
  * Each team's gun rack, katana rack, rail gun rack, laser rifle rack, flak shotgun rack and rocket
  * launcher rack, where it has them, as the own class sees them (`set`): none at all for a class that
- * takes nothing from them, and the last two only for a class that takes them (`set` 'gear').
+ * takes nothing from them, the last only for a class that takes it (`set` 'gear'), and the flak
+ * shotgun's for the Hunter too, whose wrist laser is on it.
  */
 export const racks = (
   out: Out,
@@ -227,7 +232,13 @@ export const racks = (
   rockets: readonly (Vec3 | undefined)[] = [],
 ) =>
   set != 'none' &&
-  [guns, blades, rails, rifles, ...(set == 'gear' ? [flaks, rockets] : [])].forEach((list, kind) =>
+  [
+    guns,
+    blades,
+    rails,
+    rifles,
+    ...(set == 'gear' ? [flaks, rockets] : set == 'hunter' ? [flaks] : []),
+  ].forEach((list, kind) =>
     list.forEach(at => at && rack(out, at, RACK_RGB, t, kind, pieces, set)),
   );
 

@@ -320,12 +320,13 @@ describe('the racks each class sees', () => {
     expect(all('hunter').length).toBe([0, 1, 2, 3].reduce((n, k) => n + one('hunter', k), 0));
   });
 
-  it('shows the flak rack and its gun to the marine, not to the ninja nor the Hunter (the user, 2026-12-01)', () => {
+  it('shows the flak rack and its gun to the marine, the Hunter his wrist laser on it, and the ninja nothing (the user, 2026-12-01)', () => {
     const flak = (set: RackSet) =>
       drawn(out => racks(out, [], [], 0, [], [], undefined, set, [at]));
     expect(flak('gear').length).toBeGreaterThan(0);
     expect(flak('ninja')).toEqual([]);
-    expect(flak('hunter')).toEqual([]);
+    expect(flak('hunter').length).toBeGreaterThan(0);
+    expect(flak('hunter')).not.toEqual(flak('gear'));
   });
 
   it('draws nothing for the xenomorph', () => {

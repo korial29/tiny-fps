@@ -58,6 +58,8 @@ import { createRocketFx } from '../rocket/fx';
 import { paint } from './paint';
 import { glows as shine } from '../tesla/victims';
 import type { Victim } from '../tesla/victims';
+import { BEAM, beams } from '../hunter/repeater/beam';
+import type { Beam } from '../hunter/repeater/beam';
 
 export const createTracer = (): Tracer => {
   /** The ninja's smoke bombs' clouds. */
@@ -73,6 +75,7 @@ export const createTracer = (): Tracer => {
   let rays: { p: Vec3; age: number; from?: Vec3 }[] = [];
   let lasers: { a: Vec3; b: Vec3; age: number }[] = [];
   let streaks: { a: Vec3; b: Vec3; age: number }[] = [];
+  let pulses: Beam[] = [];
   let landed: Vec3[] = [];
   /** The marks of molten metal that bursts leave on the faces they hit. */
   let melts: Melt[] = [];
@@ -219,6 +222,9 @@ export const createTracer = (): Tracer => {
     laser(a, b) {
       lasers.push({ a, b, age: 0 });
     },
+    pulse(a, b) {
+      pulses = [...pulses, { a, b, age: 0 }].slice(-MAX);
+    },
     landed() {
       const at = landed;
       landed = [];
@@ -242,6 +248,8 @@ export const createTracer = (): Tracer => {
       for (const x of [...glows, ...sparks, ...bolts, ...rays, ...lasers, ...melts, ...streaks]) {
         x.age += dt;
       }
+      pulses.forEach(x => (x.age += dt));
+      pulses = pulses.filter(x => x.age < BEAM);
       // A cannon's ball that has got to its end bursts there.
       for (const l of lasers) {
         if (l.age * PLASMA_SPEED >= Math.hypot(...sub(l.b, l.a))) {
@@ -305,6 +313,7 @@ export const createTracer = (): Tracer => {
         { glows, sparks, bolts, balls, zaps, hot, rays, lasers, melts, streaks },
         rnd,
       );
+      beams(out, pulses, eye);
     },
     lights() {
       const point = (p: Vec3, range: number, k: number, rgb: Vec3): Light => ({

@@ -352,7 +352,7 @@ export const stance = (r: Runner) => {
     (r.aim > 0.01 || checking(r) > 0.01) &&
     // A bomb is not aimed as a gun: the hand hangs until it throws.
     !(r.look?.role === ROLE.NINJA && bombIn(p)) &&
-    (p.ammo >= 0 || ((p.railed || p.rifled) && r.look?.role === ROLE.NINJA)) &&
+    (p.ammo >= 0 || r.repeating || ((p.railed || p.rifled) && r.look?.role === ROLE.NINJA)) &&
     !p.fists &&
     !busy
   ) {

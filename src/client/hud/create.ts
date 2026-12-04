@@ -257,7 +257,9 @@ export const createHud = (
       ammo.classList.toggle('k', k);
       ammo.classList.toggle('r', railed);
       ammo.classList.toggle('f', rifled && !own);
-      ammo.classList.toggle('s', flaked);
+      // The Hunter's wrist laser is in the shotgun's fields: rounds alone, no barrels.
+      const pulses = hunter && flaked;
+      ammo.classList.toggle('s', flaked && !pulses);
       ammo.classList.toggle('l', rocketed);
       const m = Math.max(loaded ?? n, 0);
       // The Hunter's shoulder cannon and disc and the ninja's kusarigama spend nothing: no count, never empty.
@@ -265,16 +267,16 @@ export const createHud = (
       // The rocket launcher's barrels are empty between two volleys: it is out with no rocket left.
       ammo.classList.toggle('e', !k && !(rocketed ? n : m) && !cannon);
       ammo.classList.toggle('w', swapping);
-      // The Hunter's glyph, by his slot: the blades, the harpoon, the cannon, the disc.
-      const glyph = k ? 0 : railed ? 2 : rifled ? 3 : 1;
+      // The Hunter's glyph, by his slot: the blades, the harpoon, the cannon, the disc, the wrist laser.
+      const glyph = k ? 0 : pulses ? 4 : railed ? 2 : rifled ? 3 : 1;
       // His pistol counts as the marine's gun, with the gun's glyph.
       ammo.classList.toggle('h', hunter && !sided);
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 5; i++) {
         ammo.classList.toggle(`h${i}`, hunter && glyph == i);
       }
       // The flak shotgun's two barrels as two shells, a hollow one for a spent barrel; the rocket
       // launcher's six, a full one for a barrel loaded.
-      const barrels = rocketed ? ROCKET_TUBES : flaked ? FLAK_LOAD : 0;
+      const barrels = rocketed ? ROCKET_TUBES : flaked && !pulses ? FLAK_LOAD : 0;
       set(
         count,
         cannon ? '∞' : barrels ? `${'●'.repeat(m)}${'○'.repeat(Math.max(barrels - m, 0))}` : `${m}`,
@@ -297,14 +299,14 @@ export const createHud = (
       const dots = rifled ? `  ${'●'.repeat(nades)}${'○'.repeat(Math.max(bombs - nades, 0))}` : '';
       set(
         spare,
-        cannon
+        cannon || pulses
           ? ''
           : barrels
             ? `${rest}\n${rocketed ? 'rockets' : 'shells'}`
             : `${'▮'.repeat(rest / size)}${rest % size ? '▯' : ''}\n${rest}${dots}`,
       );
       const names = hunter
-        ? ['1 blades', '2 pistol', '3 harpoon', '4 cannon', '5 disc', '', '']
+        ? ['1 blades', '2 pistol', '3 harpoon', '4 cannon', '5 disc', '6 laser', '']
         : ninja
           ? ['1 katana', '2 shuriken', '3 bow', '4 sickle', '5 bombs', '', '']
           : ['1 fists', '2 katana', '3 gun', '4 rifle', '5 rail', '6 flak', '7 rocket'];
@@ -325,7 +327,7 @@ export const createHud = (
                     ? 2
                     : 0;
       [...slots.children].forEach((kbd, i) => {
-        const w = slotted(i, own);
+        const w = slotted(i, own, hunter);
         kbd.textContent = names[i];
         (kbd as HTMLElement).title = names[i];
         // The Hunter shows the weapons he has found and no others, and has no fists (the user,
@@ -335,7 +337,9 @@ export const createHud = (
             ? (sided ? rounds : other) >= 0
             : w == WEAPON.GUN
               ? (sided ? other : rounds) >= 0
-              : !!have[w]
+              : w == WEAPON.FLAK
+                ? flak >= 0
+                : !!have[w]
           : w == WEAPON.FLAK
             ? flak >= 0
             : w == WEAPON.ROCKET

@@ -128,6 +128,10 @@ export interface BodyState {
   bow: BowView | undefined;
   /** Whether the Hunter's own shoulder cannon is in use (the state drawn has it masked). */
   railed: boolean;
+  /** The same of his wrist laser, how far its arm is up (hunter/repeater/view.ts) and its muzzle (view space) as of the last pose(). */
+  repeating: boolean;
+  raised: number;
+  wristMuzzle: Vec3 | undefined;
   since: number;
   /** Whether the weapon in hand came to it for the first time (firsts()): only then is it switched on, by hand (the user, 2026-11-09). */
   readonly fresh: ReturnType<typeof firsts>;
@@ -196,6 +200,9 @@ export const createState = (world?: World): BodyState => {
     discIn: () => !st.discOut || st.discThrow < THROW.release,
     cannon: 0,
     railed: false,
+    repeating: false,
+    raised: 0,
+    wristMuzzle: undefined,
     loosed: Infinity,
     fan: 1,
     wind: newWind(),

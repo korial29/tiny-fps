@@ -23,11 +23,14 @@ const LOOK: Record<Kind, [tex: number, tint: Vec3]> = {
   feather: [PAINT, PLUME],
   bone: [STONE, BONE],
   rib: [STONE, BONE],
+  limb: [STONE, BONE],
   vertebra: [STONE, BONE],
   link: [METAL, IRON],
+  stair: [METAL, IRON],
   halo: [PAINT, GOLD],
   sword: [STEEL, IRON],
   heart: [STONE, ICHOR],
+  sinew: [STONE, ICHOR],
   perch: [STONE, BONE],
 };
 

@@ -92,34 +92,3 @@ export const zigzag = (
   );
   return runs;
 };
-
-/**
- * Holds forward facing `yaw` and jumps once on every new floor: up a stair of ledges, each caught
- * from the jump and climbed, until `done` or `max` ticks. Returns the pull-ups.
- */
-export const ladder = (
-  s: Sim,
-  yaw: number,
-  done: (p: PlayerState) => boolean,
-  max = 1500,
-): number => {
-  let last = NaN;
-  let pulls = 0;
-  let was: number = MODE.GROUND;
-  drive(
-    s,
-    p => {
-      pulls += +(p.mode === MODE.CLIMB && was !== MODE.CLIMB);
-      was = p.mode;
-      if (p.mode === MODE.GROUND && p.y !== last && p.t > 2) {
-        last = p.y;
-        return FORWARD | JUMP;
-      }
-      return FORWARD;
-    },
-    yaw,
-    p => done(p) || p.y < SERAPH.floor + 5,
-    max,
-  );
-  return pulls;
-};

@@ -13,6 +13,7 @@ export const fragOf = (
   glaze = '',
   forest = '',
   fade = '',
+  matter = '',
 ) =>
   FRAG.replace(
     '\n',
@@ -21,6 +22,7 @@ export const fragOf = (
     .replace('//ROCK', rock && `if(abs(L-${TEX.ROCK}.)<.5)${rock}`)
     .replace('//GLAZE', kind.startsWith('LAND') ? glaze : '')
     .replace('//FOREST', kind.startsWith('LAND') ? forest : '')
+    .replace('//MATTER', kind.startsWith('LAND') ? matter : '')
     .replace('//FADE', fade);
 
 /** A map whose ground takes footprints (createPrints): Landfall's sand, the moon's regolith. */

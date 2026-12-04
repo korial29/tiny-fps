@@ -1,9 +1,9 @@
 // Seraphfall's sculpture (docs/SERAPH.md): which mesh family is drawn over each box of LAYOUT, and
 // which faces of the box a runner touches: there the drawn surface stays within SKIN of the box
 // (fit.test.ts). The rest of a piece is free: it bulges, tapers and hangs.
-import { MID, type Piece } from '../../shared/seraph/constants';
-import { LEVEL, WING } from '../../shared/seraph/frame';
-import { collar, plate as iron, under } from './chain';
+import type { Piece } from '../../shared/seraph/constants';
+import { WING } from '../../shared/seraph/frame';
+import { plate as iron } from './chain';
 import { curtain } from './curtain';
 import { quill, step } from './feather';
 import { arc, crest } from './halo';
@@ -12,15 +12,13 @@ import { perch } from './perch';
 import { bone, lintel, rib } from './rib';
 import { skull } from './skull';
 import { LEDGE } from './slab';
-import { vertebra } from './spine';
+import { tread } from './stair';
 import { blade, guard } from './sword';
 import type { Face } from './types';
 
 const size = (p: Piece) => p.max.map((v, i) => v - p.min[i]);
 /** A floor: a box a metre or two thick, walked on. */
 const flat = (p: Piece) => size(p)[1] <= 2;
-/** A stair's link, not a platform: the chains' plates no longer than their lane is wide. */
-const stair = (p: Piece) => size(p)[2] <= 3 && size(p)[0] <= 4;
 
 /** The top, and the ledge round it. */
 const FLOOR: Face[] = [
@@ -57,8 +55,11 @@ export const touched = (p: Piece): Face[] => {
               { a: 0, s: -1 },
             ]
           : [{ a: 1, s: 1 }, { a: 1, s: -1 }, ...flanks(2)];
+    case 'limb':
+    case 'stair':
     case 'vertebra':
-      return [{ a: 1, s: 1 }, ...flanks(0)];
+    case 'sinew':
+      return [{ a: 1, s: 1 }];
     case 'halo':
       return flat(p) ? FLOOR : flanks(2);
     case 'sword':
@@ -71,8 +72,8 @@ export const touched = (p: Piece): Face[] => {
   }
 };
 
-/** The mesh over the box of `p`, and what hangs off it that nobody touches. */
-export const sculpt = (o: number[], p: Piece) => {
+/** The mesh over the box of `p`, and what hangs off it that nobody touches; its see-through feathers to `veil`. */
+export const sculpt = (o: number[], p: Piece, veil = o) => {
   switch (p.kind) {
     case 'feather':
       return flat(p) ? step(o, p) : quill(o, p);
@@ -80,8 +81,13 @@ export const sculpt = (o: number[], p: Piece) => {
       return rib(o, p);
     case 'bone':
       return flat(p) ? bone(o, p) : size(p)[1] > 8 ? skull(o, p) : lintel(o, p);
+    case 'limb':
+      // Drawn whole, not a box at a time: wing.ts.
+      return;
+    case 'stair':
     case 'vertebra':
-      return vertebra(o, p);
+    case 'sinew':
+      return tread(o, p);
     case 'halo':
       return flat(p) ? arc(o, p) : crest(o, p);
     case 'sword':
@@ -89,18 +95,11 @@ export const sculpt = (o: number[], p: Piece) => {
     case 'heart':
       return flat(p) ? basin(o, p) : rim(o, p);
     case 'perch':
-      return perch(o, p, WING.flag);
+      return perch(o, p, WING.flag, veil);
     case 'link':
       if (tall(p)) {
         return curtain(o, p);
       }
       iron(o, p);
-      if (stair(p)) {
-        collar(o, p);
-      }
-      // Not under the stair's last link: the anchor is there.
-      if (stair(p) && p.max[1] > LEVEL.low) {
-        under(o, p, p.min[2] > MID ? -1 : 1);
-      }
   }
 };

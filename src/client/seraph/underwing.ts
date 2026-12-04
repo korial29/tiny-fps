@@ -7,6 +7,7 @@ import { cross } from '../brick';
 import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { ASH, CHAR, PLUME_EDGE, SHAFT } from './constants';
+import { across, cast, vaned } from './matter';
 import { along, blend, grid, lerp, rnd, sm, soften, tone } from './mesh';
 
 /** Across a vane's underside, from its trailing edge (-1) to its leading edge (1): close round the shaft. */
@@ -35,6 +36,7 @@ export const vane = (
   rows: number,
   id: number,
 ) => {
+  const from = o.length;
   const d = unit(dir);
   const x0 = unit(cross(d, [0, 1, 0]));
   const u0 = cross(x0, d);
@@ -83,6 +85,7 @@ export const vane = (
   // The underside first: from the Chains under it, the top's pixels then fail the depth test unshaded.
   side(-1, ACROSS);
   side(1, OVER);
+  cast(o, from, q => vaned(d, wide, across(root, q, x)));
 };
 
 /** Smooth the normals of the vanes written to `o` since the float `from`: the thin edge keeps its crease. */

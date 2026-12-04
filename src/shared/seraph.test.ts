@@ -58,7 +58,7 @@ describe('SERAPHFALL', () => {
 
   it('has brushes with min below max, known textures and tints the palette holds', () => {
     expect(brushes.length).toBeGreaterThan(60);
-    expect(brushes.length).toBeLessThan(160);
+    expect(brushes.length).toBeLessThan(360);
     const tex: number[] = Object.values(TEX);
     for (const [i, b] of brushes.entries()) {
       for (let a = 0; a < 3; a++) {

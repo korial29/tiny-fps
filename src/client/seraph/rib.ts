@@ -22,7 +22,10 @@ export const bone = (o: number[], p: Piece) => {
   const { min: lo, max: hi } = p;
   const size = [hi[0] - lo[0], hi[2] - lo[2]];
   // A lane's floor (the great slabs keep their knobs instead): growth ridges, its middle worn.
-  const lane = Math.max(...size) <= 20 ? { ridge: [1.1, 3], wear: 0.8, scallop: 0.06 } : {};
+  const lane =
+    Math.max(...size) <= 20 && Math.min(...size) > 5
+      ? { ridge: [1.1, 3], wear: 0.8, scallop: 0.06 }
+      : {};
   slab(o, p, {
     rgb: BONE,
     edge: PLUME_EDGE,

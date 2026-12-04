@@ -21,6 +21,10 @@ export interface Ground {
   glassN: number;
   /** Its undergrowth, before the glass: drawn near the eye only, in no shadow map. */
   grassN: number;
+  /** Seraphfall's see-through feathers, the last of the ground's vertices there: drawn apart, blended, after the sky; no shadow. */
+  veilN: number;
+  /** Draws those of their runs in the frustum of `m`. */
+  veil: (m: Float32Array) => void;
   /** The ground's opaque vertices, before the undergrowth, the Earth, the glass, the smoke and the sea. */
   opaque: number;
   /** Where what follows the undergrowth starts: the glass, the smoke, the sea. */
@@ -54,8 +58,9 @@ export const createGround = (
   const smokeN = seaN && plumes(world.def, d.blazes).length / STRIDE;
   const glassN = seaN && (d.glass?.length ?? 0) / STRIDE;
   const grassN = seaN && (d.grass?.length ?? 0) / STRIDE;
-  const opaque = ground.length / STRIDE - heavensN - grassN - glassN - smokeN - seaN;
-  const after = opaque + grassN;
+  const veilN = (world.def.scenery === 'seraph' ? (d.veil?.length ?? 0) : 0) / STRIDE;
+  const opaque = ground.length / STRIDE - heavensN - grassN - glassN - smokeN - seaN - veilN;
+  const after = opaque + grassN + veilN;
   /** Those cut into runs, each pass drawing those in its view (cells.ts), and the draws of the last one. */
   const runs = cells(ground, opaque);
   const draws = new Int32Array(runs.n * 2);
@@ -119,7 +124,17 @@ export const createGround = (
       gl.drawArrays(gl.TRIANGLES, draws[i * 2], draws[i * 2 + 1]);
     }
   };
+  const veils = cells(ground.slice(opaque * STRIDE, (opaque + veilN) * STRIDE), veilN);
+  const veilDraws = new Int32Array(veils.n * 2);
+  const veil = (m: Float32Array) => {
+    const n = seen(veils, m, veilDraws);
+    for (let i = 0; i < n; i++) {
+      gl.drawArrays(gl.TRIANGLES, opaque + veilDraws[i * 2], veilDraws[i * 2 + 1]);
+    }
+  };
   return {
+    veilN,
+    veil,
     heavensN,
     seaN,
     smokeN,

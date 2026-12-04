@@ -1,5 +1,6 @@
 // Seraphfall's sculpture (docs/SERAPH.md): its flat colours and the sizes its families agree on.
-// No texture: a vertex carries its colour (mesh.ts layer -1), so nothing is a 128 px tile.
+// A vertex carries its colour; what it is made of is its layer (matter.ts), and the shader adds the
+// material's detail (glsl.ts): nothing is a 128 px tile.
 import type { Vec3 } from '../mesh';
 
 /** The radius every edge of a box a runner touches is rounded with: 0.41 of it is how far the round stands off the corner, under SKIN. */

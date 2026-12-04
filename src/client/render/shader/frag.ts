@@ -112,6 +112,7 @@ import {
 // what hides him: the view ray through the pixel, on past it, passes within his cylinder. One in
 // sight gets no through-wall glow. Gp pulses over the full geometry of a glory kill target; Fu tints a
 // runner with a double damage running a light red, glowing red at his edges: his team's colour still shows.
+// MATTER is defined by a map's own materials (Decor.matter), which mt() gives to the pixels of their layers.
 /** Metres from the eye where the mirrors begin to fade to the sky, and where they end. */
 export const MIRROR_NEAR = [30, 55];
 
@@ -223,6 +224,7 @@ vec4 bc(sampler2DArray s,vec2 u,float l,float n){vec2 g,a,b;bqw(u,n,g,a,b);retur
 #ifdef PRINTS
 vec4 bp(vec2 u){vec2 g,a,b;bqw(u,${PRINT_TEXELS}.,g,a,b);return mix(mix(textureLod(Fp,b,0.),textureLod(Fp,vec2(a.x,b.y),0.),g.x),mix(textureLod(Fp,vec2(b.x,a.y),0.),textureLod(Fp,a,0.),g.x),g.y);}
 #endif
+//MATTER
 void main(){
 ${FADE_PIXEL}#ifdef ORB
 vec3 d=normalize(P);bool t;o=vec4(mg(d,length(fwidth(d))*.5,t),t);
@@ -369,9 +371,15 @@ if(bs){float pr=smoothstep(.1,.45,P.y-${FRAME.water}.);h+=prh*pr;c*=1.-.38*prk*p
 #endif
 if(abs(L-(${HULL}))<.005)${PANEL}
 #endif
+#ifdef MATTER
+vec2 Rm=vec2(0),dL=vec2(dFdx(L),dFdy(L));if(L<-.5&&L>-.99||L<-1.1&&L>-1.5)mt(L,P,pw,dx,dy,dL,c,h,Rm,ah);
+#endif
 vec3 m=normalize(abs(det)*n-sign(det)*f*(dFdx(h)*a+dFdy(h)*b)+n*1e-9);
 float dm=step(abs(L-${TEX.STEEL + DULL}),.01);
 ${SPEC_OF}R=mix(R,SP[${LAYERS}],sc);if(kt>0.)R=vec2(.22*kg,40.);if(kr>0.)R=vec2(.5*(.3+.7*rr),36.);
+#ifdef MATTER
+if(Rm.y>0.)R=Rm;
+#endif
 #ifdef BEACH
 if(bs)R=mix(vec2(.03,10.),vec2(.16,60.),bw);
 if(hk>0.)R=vec2(.7*hk,260.);

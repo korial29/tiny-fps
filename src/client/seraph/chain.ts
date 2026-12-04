@@ -8,7 +8,7 @@ import type { Piece } from '../../shared/seraph/constants';
 import { IRON, RUST } from './constants';
 import { LAYOUT } from '../../shared/seraph/level';
 import { along, ball, blend, noise, rnd, tone, tube } from './mesh';
-import { bead, slab } from './slab';
+import { slab } from './slab';
 
 const iron = (p: Vec3, k = 1) => tone(blend(IRON, RUST, 0.55 * noise(p, 0.6) ** 2), k);
 /** What Hell's glow under the chains warms: the underside of a bar. */
@@ -156,7 +156,7 @@ export const chain = (
 const STUD = 2;
 
 /**
- * A plate of iron a runner walks: the stair's links, the anchor, the deck. A walkway (flat and
+ * A plate of iron a runner walks: the stair's landing, the anchor, the deck. A walkway (flat and
  * longer than a link) is forged plates, dark seams between them; the deck has a stud at each seam
  * and halfway, along its two long rims, under SKIN.
  */
@@ -193,58 +193,12 @@ export const plate = (o: number[], p: Piece) => {
   }
 };
 
-/** The link under the step from one of the stair's plates (`p`, the higher) to the next, drawn only: it threads under both. */
-export const under = (o: number[], p: Piece, down: number) => {
-  const x = (p.min[0] + p.max[0]) / 2;
-  const z = down > 0 ? p.max[2] : p.min[2];
-  const d = unit([0, -2, down * 3]);
-  const c: Vec3 = [x, p.max[1] - 2.6, z];
-  // Its ends are under the plates: what shows is its sides.
-  const [k, sides] = sharp(c, 1.5, 0.23, [5, 5]);
-  link(o, c, d, [1, 0, 0], [4.4, 1.5, 0.23], k, sides, 1, z);
-};
-
-/** A rounded rectangle on the top of `p`, `d` in from its rim, its corners `k` steps round. */
-const loop = (p: Piece, d: number, k: number): Vec3[] => {
-  const { min: lo, max: hi } = p;
-  const [cx, cz] = [(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2];
-  const [ax, az] = [(hi[0] - lo[0]) / 2 - d, (hi[2] - lo[2]) / 2 - d];
-  const rc = Math.min(ax, az) * 0.65;
-  const out: Vec3[] = [];
-  for (const [sx, sz, a0] of [
-    [1, 1, 0],
-    [-1, 1, 1],
-    [-1, -1, 2],
-    [1, -1, 3],
-  ]) {
-    for (let i = 0; i <= k; i++) {
-      const a = ((a0 + i / k) * Math.PI) / 2;
-      out.push([
-        cx + sx * (ax - rc) + rc * Math.cos(a),
-        hi[1],
-        cz + sz * (az - rc) + rc * Math.sin(a),
-      ]);
-    }
-  }
-  return out;
-};
-
-/**
- * The link one of the stair's plates was beaten from, on its top and under SKIN: the bar a round
- * ridge 13 cm high just in from the rim, and a groove round the flattened eye inside it.
- */
-export const collar = (o: number[], p: Piece) => {
-  const top = p.max[1];
-  bead(o, loop(p, 0.42, 3), true, top, [0.7, 0.008, 0.13], (q, j) => iron(q, j ? 1.4 : 0.95));
-  bead(o, loop(p, 0.95, 2), true, top, [0.2, 0.004, -0.03], (q, j) =>
-    j ? tone(IRON, 0.5) : iron(q, 0.95),
-  );
-};
-
-/** One of the seven: from `a` straight toward `to`, up to the height `high`, great links that get coarser with the distance and thin to nothing at the top; a shackle at its foot. */
-export const heaven = (o: number[], a: Vec3, to: Vec3, high: number) => {
+/** One of the seven: from `a` straight toward `to`, up to the height `high`, great links that get coarser with the distance and thin to nothing at the top; a `shackle` at its foot unless its first link goes round what it holds. */
+export const heaven = (o: number[], a: Vec3, to: Vec3, high: number, shackle = true) => {
   const d = unit([to[0] - a[0], to[1] - a[1], to[2] - a[2]]);
-  ball(o, a, [1.3, 1.3, 1.3], 5, q => iron(q, 1.2));
+  if (shackle) {
+    ball(o, a, [1.3, 1.3, 1.3], 5, q => iron(q, 1.2));
+  }
   chain(
     o,
     a,

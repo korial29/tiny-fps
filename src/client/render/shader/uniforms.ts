@@ -43,6 +43,7 @@ export const UNIFORMS = [
   'Vn',
   'Hv',
   'Pl',
+  'Gr',
   'Og',
   'Fp',
   'Fc',

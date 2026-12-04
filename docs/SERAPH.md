@@ -37,27 +37,27 @@ Numbers live in `src/shared/seraph/frame.ts` and `constants.ts`; this section sa
 Each is written for red (spawn to centre line, centre line to flag) and mirrored, as Highline's.
 They cross the centre line at different heights so they are seen from one another.
 
-| Route  | Where                                              | Height at the line | Character                            |
-| ------ | -------------------------------------------------- | ------------------ | ------------------------------------ |
-| Halo   | over the wing's feathers and the back              | 22                 | fastest, combos required             |
-| Ribs   | the wing's bone, the shoulder, through the ribcage | 12                 | wall-runs in series                  |
-| Chains | under the wing, link to link, the sword's guard    | -4                 | drops, slides, fires, the void close |
+| Route  | Where                                              | Height at the line | Character                                |
+| ------ | -------------------------------------------------- | ------------------ | ---------------------------------------- |
+| Halo   | over the wing's feathers and the back              | 22                 | fastest, combos required                 |
+| Ribs   | the wing's bone, the shoulder, through the ribcage | 12                 | wall-runs in series                      |
+| Chains | under the wing, the stair, the sword's guard       | -4                 | the stair, the dash over the void, fires |
 
 ## Passages
 
 Sizes are targets from `REACH`; each is fixed only once its leg is flown with the real physics.
 
-| #   | Name           | Route          | Geometry                                                                                                               | Techniques                                              |
-| --- | -------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| 1   | Feather steps  | Halo, Ribs     | two feathers a lane, gaps of 4 m, the second 2 m down                                                                  | run, jump; back up: ledge grab                          |
-| 2   | The Pinion     | Halo           | a 17 m gap along one feather's flank                                                                                   | sprint, wall-run, dash, double jump                     |
-| 3   | The Quill      | Halo           | two parallel faces 3.5 m apart and 18 m long, 8 m of climb, a ledge on top                                             | four wall-kicks in zigzag, ledge grab                   |
-| 4   | The Collarbone | Ribs           | a 1.2 m slot 3 m long, 2 m of bone, then a 9.5 m gap                                                                   | sprint, slide, jump out of it, double jump, ledge grab  |
-| 5   | The rib arcade | Ribs           | two ribs across the spine, 5 m apart, 6 m and 6.5 m long, 7.5 m of bare void between their ends, over 20 m             | wall-run, a kick from rib to rib, wall-run              |
-| 6   | The chains     | Chains         | ten links stepping down 2 m, a deck (the facing chain) 6 m out and 10.25 m under link 6, a curtain along links 7 to 10 | drops; hang and vault; back up: pull-ups                |
-| 7   | The heart      | Chains to Ribs | four vertebrae 2 m apart, the dry basin, its rim 3.2 m up, the sternum's edge                                          | seven pull-ups (swim, dive, climb out once it is wet)   |
-| 8   | The Halo       | above the head | the broken ring at y 31, 10 m off the skull's crest                                                                    | wall-run, kick, air dash, double jump, ledge grab       |
-| 9   | The Sword      | Chains         | a 10 m gap to the guard, 2 m up                                                                                        | sprint jump, dash at the top of it, ledge grab, pull-up |
+| #   | Name           | Route          | Geometry                                                                                                                                             | Techniques                                              |
+| --- | -------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 1   | Feather steps  | Halo, Ribs     | two feathers a lane, gaps of 4 m, the second 2 m down                                                                                                | run, jump; back up: ledge grab                          |
+| 2   | The Pinion     | Halo           | a 17 m gap along one feather's flank                                                                                                                 | sprint, wall-run, dash, double jump                     |
+| 3   | The Quill      | Halo           | two parallel faces 3.5 m apart and 18 m long, 8 m of climb, a ledge on top                                                                           | four wall-kicks in zigzag, ledge grab                   |
+| 4   | The Collarbone | Ribs           | a 1.2 m slot 3 m long, 2 m of bone, then a 9.5 m gap                                                                                                 | sprint, slide, jump out of it, double jump, ledge grab  |
+| 5   | The rib arcade | Ribs           | two ribs across the spine, 5 m apart, 6 m and 6.5 m long, 7.5 m of bare void between their ends, over 20 m                                           | wall-run, a kick from rib to rib, wall-run              |
+| 6   | The chains     | Chains         | a stair of 0.4 m steps, a landing on it; optional: a deck (the facing chain) 6 m out and 10.25 m under the landing, a curtain along the lower flight | sprint; hang and vault                                  |
+| 7   | The heart      | Chains to Ribs | two stairs up beside the guard to the dry basin, two more from it to the sternum                                                                     | sprint                                                  |
+| 8   | The Halo       | above the head | the broken ring at y 31, 10 m off the skull's crest                                                                                                  | wall-run, kick, air dash, double jump, ledge grab       |
+| 9   | The Sword      | Chains         | a 10 m gap to the guard, 2 m up                                                                                                                      | sprint jump, dash at the top of it, ledge grab, pull-up |
 
 The Halo carries the map's double damage (`furies`); the super armour (`plates`) sits on the
 sword's guard. Routes are sized for the Marine; the Ninja (three dashes) and the Xenomorph (cling)
@@ -148,8 +148,7 @@ what each proves. Coordinates are red's half and the centre line; blue's is the 
 ### What differs from the plan
 
 - **No water.** `wade()` puts any body under `water - 1.1` afloat, in the open air too. With
-  `water: 8` the whole Chains route (y -6 to -4) would swim. The basin is built dry and passage 7
-  is a climb of pull-ups. Making it wet needs a physics rule (water bounded to a box), which is a
+  `water: 8` the whole Chains route (y -6 to -4) would swim. The basin is built dry. Making it wet needs a physics rule (water bounded to a box), which is a
   gameplay change for the user to decide.
 - **Ribs 5 m apart, not 6** (`KICK.ribs`). A kick carries 4.7 m sideways while forward is held
   (air control turns the speed back along the look), 0.5 m short of a face 6 m away.
@@ -160,7 +159,7 @@ what each proves. Coordinates are red's half and the centre line; blue's is the 
   for the kick, the dash and the second jump together.
 - **Feather steps are on the Halo and Ribs lanes only.** The Chains route leaves the perch by its
   stair, which touches it: the walked way has no gap.
-- **The walked way** is the Chains route with the walk round the Sword's gap: perch, ten links,
+- **The walked way** is the Chains route with the walk round the Sword's gap: perch, stair,
   anchor, the round chain (x 26 to 30, z 110 to 137, the embers on it), a link to the guard's
   flank (a 2 m pull-up), and the same mirrored. `nav.ts` joins the two camps by it (tested).
 - **The rib arcade asks for its kick from rib to rib** (the user, 2026-11-30). The first rib was 14 m
@@ -171,13 +170,20 @@ what each proves. Coordinates are red's half and the centre line; blue's is the 
   What is left: jump, dash and second jump together come to the second rib without the first
   (226 of 304 timings tried). The three air moves are worth a wall-run, as on the Pinion; the void
   is 20 m and cannot be longer (the sternum is on the centre line).
-- **The deck asks for the vault** (the user, 2026-11-30). It touched the stair's flank, 11.5 m
-  under link 5: a walk off link 6 landed unhurt. Now it stands 6 m out and 10.25 m under link 6,
-  and a curtain 17 m tall stands along links 7 to 10: a walk, a sprint or a jump off link 6 lands
-  at 20.3 to 21.7 m/s (1 hp), a hang and a let-go falls 6 m short of it, to Hell (5 m out pushing
-  back from the flank), the vault lands at 19.3. What no box can take away: a second jump or a
-  dash late in a fall resets the vertical speed, so a walk off link 6 with either lands unhurt.
-  Closing that needs a physics rule, which is a gameplay change for the user to decide.
+- **Stairs are run** (the user, 2026-12-04: too many interruptions). The chains' stair was ten links
+  2 m apart, eleven pull-ups on the way back, and the heart's seven. Now every stair is a `flight()`
+  (`stairs.ts`) of steps under `STEP_H`: forward and the sprint held, no jump, no hand
+  (`stairs.test.ts`). Steps of 0.4 by 0.5 m keep the eye within 6 cm of a straight slope.
+- **The vault to the deck is optional** since then: off the stair's landing it takes 2.5 s more than the
+  stair to the same place, so no route goes by it (`VAULT` in `routes/seraph.ts` flies it). A walk, a
+  sprint or a jump off the landing lands on the deck hurt, a hang and a let-go falls short of it, to
+  Hell, the vault lands at 19.3 m/s. A second jump or a dash late in a fall lands unhurt anyway.
+- **The wing's two long bones are walked** (the user, 2026-12-04; `limb.ts`): boxes of 1 to 6 m, at most
+  0.15 m apart in height and 0.6 m sideways, with one smooth bone drawn over them. The spar is jumped to
+  from the stair (4 m) or dropped to from the perch, and left by a jump to the stair's landing. The arm is
+  jumped to from the perch's flank, 4 m under it, and left by a jump and a second jump back, or at the
+  shoulder by a jump down to the basin's rim. No chain of the ninja's holds on them (`slick`).
+- **The feathers nobody stands on droop and are seen through** (the user, 2026-12-04: they read as a wall).
 - Passages that are not hard gates: the Sword the other way (down 2 m) needs no dash. A dash
   replaces the slide's speed on the Collarbone. The Collarbone the other way is crossed under the
   lintel crouched, not sliding (the leg lands by the hands on the bone's end). The seven chains to
@@ -190,11 +196,11 @@ times are red's to 0.02 s. A bot alone, the marine, from its spawn to the other 
 (`seraph.bot.test.ts`); the ninja takes 32 to 53 s and the xenomorph 24 to 26 s, each by its own
 jumps.
 
-| Route  | There, back (s) | A bot (s) | Legs that are gated                                                        | Techniques                                                                                               |
-| ------ | --------------- | --------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Halo   | 23.8, 24.9      | 26.4      | the Quill (4 kicks), the Pinion both ways, the Quill come down             | sprint, jump, wall-run, wall kick, zigzag kicks, ledge grab and climb, air dash, double jump, dash, drop |
-| Ribs   | 25.5, 25.0      | 26.6      | the slide and its jump, the arcade both ways, the gap and the slot back    | sprint, jump, slide, slide-jump, double jump, ledge grab and climb, wall-run, wall kick, dash            |
-| Chains | 31.1, 32.1      | 30.6      | the vault, the Sword (back: the jump down and the stair's eleven pull-ups) | sprint, drop, hang and vault, jump, air dash, ledge grab and climb, dash                                 |
+| Route  | There, back (s) | A bot (s) | Legs that are gated                                                     | Techniques                                                                                               |
+| ------ | --------------- | --------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Halo   | 23.8, 24.9      | 26.4      | the Quill (4 kicks), the Pinion both ways, the Quill come down          | sprint, jump, wall-run, wall kick, zigzag kicks, ledge grab and climb, air dash, double jump, dash, drop |
+| Ribs   | 25.5, 25.0      | 26.6      | the slide and its jump, the arcade both ways, the gap and the slot back | sprint, jump, slide, slide-jump, double jump, ledge grab and climb, wall-run, wall kick, dash            |
+| Chains | 23.2, 24.0      | 26.6      | the Sword                                                               | sprint, jump, air dash, ledge grab and climb, dash; its spur: hang and vault                             |
 
 The spur to the ring (`CROWN`, passage 8) takes 5.8 s from the back and is nobody's route: a link
 of the mesh for whoever goes for the double damage. The combos of passages 2, 3, 4, 5, 8 and 9 are
@@ -215,41 +221,43 @@ are 8 different ones played three times.
 | 2   | ledge (57.5, 22, 128.3) to the back z 111, y 22: 17 m        | `leap({ run, dash: 1, double: 12 })`, 3.4 s with the run-up                                                                           | wall-run alone; a jump down the lane                                                               | the same from (57.5, 110.7), lands at z 132              |
 | 4   | bone y 12, lintel z 142 to 145, edge z 140, shoulder z 130.5 | crouch from z 145.6 to 141.5 (slide), jump at z 140.4, double 22 to 30 ticks later, hang                                              | the double jump; the crouch                                                                        | sprint jump at z 130.2, double at 18 to 30, land sliding |
 | 5   | shoulder (38.1, 12, 124.3) to sternum z 104: 20 m            | sprint, jump, kick the first rib 20 to 44 steps into the run (the leg: 32), hold forward on the second                                | no kick; one wall-run kicked at any step; a jump with a second jump or a dash along the second rib | from (41.9, 103.7), kick at 24 to 46 (the leg: 34)       |
-| 6   | perch to anchor y -6: 22 m down in 4.5 s sprinting           | forward; hardest landing 12.7 m/s. Link 6 (y 4) to the deck (y -6.25, 6 m out): hang, turn, vault, 19.3 m/s, 7.9 m out                | walked off 20.3 m/s (hurt), jumped off 21.7; hang and let go: Hell                                 | 11 pull-ups, 12 s                                        |
+| 6   | perch to anchor y -6: 22 m down at a sprint                  | forward. The landing (y 4) to the deck (y -6.25, 6 m out): hang, turn, vault, 19.3 m/s                                                | walked or jumped off: hurt; hang and let go: Hell                                                  | forward                                                  |
 | 9   | tongue (40, -6, 126.3) to guard z 116, y -4: 10 m            | sprint, jump, dash at tick 24 to 28, hang, forward                                                                                    | no dash; a dash at tick 14                                                                         | sprint jump, no dash needed                              |
-| 7   | guard (41.6, -4, 100) to basin y 6, then sternum y 12        | forward and a jump on each new floor: 5 pull-ups east, then 2 west from (50.3, 6, 96.5)                                               | n/a                                                                                                | drops                                                    |
+| 7   | guard (42, -4, 115.8) to basin y 6, then sternum y 12        | forward                                                                                                                               | n/a                                                                                                | forward                                                  |
 | 8   | skull (63, 25, 101.1) to the ring's arc z 110, y 31          | sprint east, jump, kick 50 to 60 ticks into the run, face the arc, dash 22 to 26 ticks after the kick, double 30 to 34, hang, forward | the kick, the dash or the double jump                                                              | drop to the skull, 6 m                                   |
 
 ### Pieces
 
-| Piece (constant)               | Kind     | min x, y, z                           | max x, y, z                            |
-| ------------------------------ | -------- | ------------------------------------- | -------------------------------------- |
-| perch (`PERCH_BOX`)            | perch    | 22, 14, 176                           | 62, 16, 192                            |
-| Halo feathers (`HALO_STEPS`)   | feather  | 52, 15, 166 / 52, 13, 156             | 58, 16, 172 / 58, 14, 162              |
-| Ribs feathers (`RIBS_STEPS`)   | feather  | 36, 15, 166 / 36, 13, 156             | 44, 16, 172 / 44, 14, 162              |
-| Quill walls (`QUILL_WALLS`)    | feather  | 51.75, 13, 138 / 56.75, 13, 138       | 53.25, 27, 156 / 58.25, 27, 156        |
-| Quill ledge (`QUILL_TOP`)      | feather  | 52, 21, 128                           | 58, 22, 138                            |
-| Pinion wall (`PINION_WALL`)    | feather  | 58, 20, 111                           | 59.5, 27, 129                          |
-| bone (`BONE_BOX`)              | bone     | 36, 11, 140                           | 44, 12, 152                            |
-| lintel (`LINTEL`)              | bone     | 33, 13.2, 142                         | 47, 20, 145                            |
-| shoulder (`SHOULDER`)          | bone     | 36, 11, 124                           | 44, 12, 130.5                          |
-| ribs (`RIB_BOXES`)             | rib      | 35.5, 10, 118 / 42.5, 10, 104         | 37.5, 21, 124 / 44.5, 21, 110.5        |
-| links 1 to 10 (`LINKS`)        | link     | 26, 15 - 2k, 176 - 3k                 | 30, 16 - 2k, 179 - 3k                  |
-| anchor (`ANCHOR`)              | link     | 26, -7, 137                           | 44, -6, 146                            |
-| tongue (`TONGUE`)              | link     | 37, -7, 126                           | 43, -6, 137                            |
-| deck (`DECK_BOX`)              | link     | 36, -7.25, 146                        | 44, -6.25, 164                         |
-| curtain (`CURTAIN`)            | link     | 30, -7, 146                           | 31, 10, 158                            |
-| walk round (`ROUND_BOXES`)     | link     | 26, -7, 110 / 30, -7, 110             | 30, -6, 137 / 36, -6, 114              |
-| back (`BACK`)                  | bone     | 28, 21, 89                            | 60, 22, 111                            |
-| sternum (`STERNUM`)            | bone     | 34, 11, 96                            | 48, 12, 104                            |
-| skull (`SKULL_BOX`)            | bone     | 60, 15, 94                            | 72, 25, 106                            |
-| crest (`CREST_BOX`)            | halo     | 60, 25, 99.5                          | 72, 34, 100.5                          |
-| ring arcs (`RING_BOXES`)       | halo     | 62, 30, 110 / 62, 30, 88 / 74, 30, 90 | 76, 31, 112 / 76, 31, 90 / 76, 31, 110 |
-| guard (`GUARD_BOX`)            | sword    | 36, -5, 84                            | 44, -4, 116                            |
-| blade (`BLADE`)                | sword    | 39, -29, 99 / 39, -4, 99              | 41, -5, 101 / 41, 11, 101              |
-| vertebrae 1 to 4 (`VERTEBRAE`) | vertebra | 42.5 + 1.5(k - 1), foot, 98           | 44 + 1.5(k - 1), -4 + 2k, 102          |
-| basin floor (`BASIN_FLOOR`)    | heart    | 48.5, 5, 94                           | 60, 6, 106                             |
-| basin rim (`RIM`), top 9.2     | heart    | 1 m thick round the floor             | open toward the vertebrae, z 98 to 102 |
+| Piece (constant)                       | Kind           | min x, y, z                                                          | max x, y, z                            |
+| -------------------------------------- | -------------- | -------------------------------------------------------------------- | -------------------------------------- |
+| perch (`PERCH_BOX`)                    | perch          | 22, 14, 176                                                          | 62, 16, 192                            |
+| Halo feathers (`HALO_STEPS`)           | feather        | 52, 15, 166 / 52, 13, 156                                            | 58, 16, 172 / 58, 14, 162              |
+| Ribs feathers (`RIBS_STEPS`)           | feather        | 36, 15, 166 / 36, 13, 156                                            | 44, 16, 172 / 44, 14, 162              |
+| Quill walls (`QUILL_WALLS`)            | feather        | 51.75, 13, 138 / 56.75, 13, 138                                      | 53.25, 27, 156 / 58.25, 27, 156        |
+| Quill ledge (`QUILL_TOP`)              | feather        | 52, 21, 128                                                          | 58, 22, 138                            |
+| Pinion wall (`PINION_WALL`)            | feather        | 58, 20, 111                                                          | 59.5, 27, 129                          |
+| bone (`BONE_BOX`)                      | bone           | 36, 11, 140                                                          | 44, 12, 152                            |
+| lintel (`LINTEL`)                      | bone           | 33, 13.2, 142                                                        | 47, 20, 145                            |
+| shoulder (`SHOULDER`)                  | bone           | 36, 11, 124                                                          | 44, 12, 130.5                          |
+| ribs (`RIB_BOXES`)                     | rib            | 35.5, 10, 118 / 42.5, 10, 104                                        | 37.5, 21, 124 / 44.5, 21, 110.5        |
+| stair (`flights`), landing (`LANDING`) | stair, link    | steps 0.4 m down and 0.5 m on, from z 176 and from z 158; 26, 3, 158 | 30, 4, 161.5                           |
+| arm (`ARM_BOXES`), spar (`SPAR_BOXES`) | limb           | along `ARM` and `SPAR`, 1.6 m wide                                   |                                        |
+| anchor (`ANCHOR`)                      | link           | 26, -7, 137                                                          | 44, -6, 146                            |
+| tongue (`TONGUE`)                      | link           | 37, -7, 126                                                          | 43, -6, 137                            |
+| deck (`DECK_BOX`)                      | link           | 36, -7.25, 146                                                       | 44, -6.25, 164                         |
+| curtain (`CURTAIN`)                    | link           | 30, -7, 146                                                          | 31, 10, 158                            |
+| walk round (`ROUND_BOXES`)             | link           | 26, -7, 110 / 30, -7, 110                                            | 30, -6, 137 / 36, -6, 114              |
+| back (`BACK`)                          | bone           | 28, 21, 89                                                           | 60, 22, 111                            |
+| sternum (`STERNUM`)                    | bone           | 34, 11, 96                                                           | 48, 12, 104                            |
+| skull (`SKULL_BOX`)                    | bone           | 60, 15, 94                                                           | 72, 25, 106                            |
+| crest (`CREST_BOX`)                    | halo           | 60, 25, 99.5                                                         | 72, 34, 100.5                          |
+| ring arcs (`RING_BOXES`)               | halo           | 62, 30, 110 / 62, 30, 88 / 74, 30, 90                                | 76, 31, 112 / 76, 31, 90 / 76, 31, 110 |
+| guard (`GUARD_BOX`)                    | sword          | 36, -5, 84                                                           | 44, -4, 116                            |
+| blade (`BLADE`)                        | sword          | 39, -29, 99 / 39, -4, 99                                             | 41, -5, 101 / 41, 11, 101              |
+| spine's stair (`spine`)                | vertebra, bone | x 44 to 47, down from z 102 and from z 98; its landing 44, 5, 98     | 48.5, 6, 102                           |
+| heart's stair (`sinew`)                | sinew          | x 48 to 56.25, z 95 to 97.5 and 102.5 to 105                         |                                        |
+| basin floor (`BASIN_FLOOR`)            | heart          | 48.5, 5, 94                                                          | 60, 6, 106                             |
+| basin rim (`RIM`), top 9.2             | heart          | 1 m thick round the floor                                            | open toward the vertebrae, z 98 to 102 |
 
 Flag (40, 16, 184), spawns z 187.5 and 190, racks at (31, 181), (49, 181), (24.5, 184), (59.5, 184).
 Double damage (75, 31, 100) on the crown arc, super armour (37.5, -4, 100) on the guard, armour in
@@ -261,8 +269,8 @@ at x -2 to 0, x 80 to 82, z 0 to 2 and z 198 to 200. 30 pickups of 48.
 The brushes of `LAYOUT` are ghosts (`piece()` in `src/shared/seraph/boxes.ts` returns `ghost(b)`);
 the angel is drawn over them by the lazy chunk `src/client/seraphfall.ts`, built once at load into
 `Decor.land` by `src/client/seraph/` (`index.ts` assembles, `fit.ts` says which family draws a
-piece and which of its faces a runner touches). No texture: every vertex carries a flat colour, so
-nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
+piece and which of its faces a runner touches). Every vertex carries a flat colour and the layer of
+its material ("Materials" below): nothing is a 128 px tile.
 
 - A face a runner touches is drawn within `SKIN` of the box: `rbox()` rounds every edge at 0.3 m
   (0.12 m off the corner), a slab keeps its top and 0.45 m of ledge and tucks in under it, a wall's
@@ -313,8 +321,7 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
   halfway down one side when finely drawn, darker on its inner side, worn bright where the next
   link turns in it and warm underneath. Its steps round each end and round its bar are graded by
   how near a runner's eye can come (`sharp()`: the nearest box of the layout, over a floor's top
-  only), from 7 and 7 down to 4 and 4, a link 3 m wide or more one step more round its ends within 40 m; the hangers are great links (5.6 m) capped at 6 and 5, the
-  links under the stair at 5 and 5. A link of the seven thinner than a third of its bar is not drawn.
+  only), from 7 and 7 down to 4 and 4, a link 3 m wide or more one step more round its ends within 40 m; the hangers are great links (5.6 m) capped at 6 and 5. A link of the seven thinner than a third of its bar is not drawn.
 - The lintel (`rib.ts` `lintel()`) is the collarbone: over its box a rounded rectangle whose
   normals are an ellipse's, so its faces shade round; past each end it waists, bends (an S) and
   swells to a knuckled head. The ribs run along have growth bands across their flanks and worn
@@ -327,13 +334,18 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
   a forged sheet 0.1 m in from the box, a rolled bar round its top and ends, and on each flank two
   columns of giant links laid flat whose bars stand at most 0.12 m off the box (`curtain.ts`).
   Under the play space the sheet ends torn and its columns hang on as free chains.
-- Each of the stair's plates is the flattened top of a link (`chain.ts` `collar()`): a round ridge
-  13 cm high just in from its rim, and a groove round the eye inside it, both under SKIN. The
-  walkways' plates are laid in two staggered rows of unequal plates; the middle seam is a fine dark
+- A stair's step (`stair.ts` `tread()`) is a plate with a rounded nosing worn bright down its middle, its
+  underside one slope with the next's. The chains' stair lies on two chains, the spine's on vertebrae.
+  The walkways' plates are laid in two staggered rows of unequal plates; the middle seam is a fine dark
   line.
+- See-through feathers (`Decor.veil`): the coverts off the arm, the blind, the secondaries, the primaries,
+  the shroud and the camps' ruffs. They are drawn after the sky by `gauze()` (`render/blend.ts`): their
+  depth first, then the nearest one's colour by its alpha, so there is nothing to sort and one layer is
+  shaded however many overlap. They cast no shadow. The alpha closes from 45 to 130 m, so the angel keeps
+  its wings from afar. Feathers a runner walks on or runs along stay opaque.
 - The underwing (`underwing.ts`): the blind's feathers are vanes with a thickness, an
   arched top over an underside that looks down and takes Hell's red under-light, rows closer
-  toward the round tip, drawn from the perch's end so the nearest hide the rest from the depth test.
+  toward the round tip, drooping clear of the Chains.
   The wing's and the arms' bones swell from a waist to their knuckles. Vertices cost GPU time here
   almost in proportion (measured 2026-12-01: +9 % vertices drawn, +12 % GPU on the Chains).
 - The back seen from afar (`back.ts`, drawn only): the small of the back, a half barrel from under
@@ -341,18 +353,38 @@ nothing is a 128 px tile; barbs are bands of tone and of leaning normals.
   through it as a ridge; and under each long edge of the slab a flank rolling down and out, either
   side of the Ribs' arcade (x 28.5 to 34.5 and 45.5 to 59.5), under the ledge. Under each perch a
   palm of bone, wider than the perch and round where it is square (`camp.ts`).
-- Drawn only, colliding with nothing: the wing's arm on the head's side of the lanes and its
-  coverts, the blind of feathers on edge under the Ribs' lane (y 6 to 10, short of the arcade and of
-  the stair), the secondaries off a spar at x 21, the primaries fanned past the perch and the map's
+- Drawn only, colliding with nothing: the arm's coverts, the blind of feathers on edge
+  beside the Ribs' lane, the secondaries off the spar, the primaries fanned past the perch and the map's
   edge, the perch's ruff, the rib arches, the spine under the back and on to the pelvis, the shroud
   of feathers over the legs, the arms before the head, the skull's face and jaw, the great ring over
-  the halo's arcs (y 36 to 44), the links under the stair, the hangers, and the seven chains toward
-  the Gate (40, 400, 100), drawn up to y 120: wrist, elbow and shoulder blade a side, and the base
-  of the spine.
+  the halo's arcs (y 36 to 44), the chains under the stair, the hangers, and the seven chains toward
+  the Gate (40, 400, 100), drawn up to y 120: past the wrist and past the elbow (each through a great link
+  round the arm, which a runner goes through), the shoulder blade, and the base of the spine.
 - One mesh: the scenery is static and culled by runs (`cells.ts`). `count.test.ts` holds
   it under 400 000 vertices and counts each family (`COUNT`). The instances' path
   (`render/ground.ts`) is Landfall's own (palms, 20 m and 100 m); feathers and links are not drawn
   by it.
+
+### Materials
+
+Each pixel's material is worked out in the map's own program, from its place in the world (2026-12-04,
+the user: the map looked bare). `seraph/matter.ts` names the layers (bone, iron, flesh, horn, a feather's
+vane, beside mesh.ts's gold and steel), and `cast()` stamps one on what a family has written that has
+none yet. `seraph/glsl.ts` is the code, spliced into the LAND program alone (`Decor.matter`, `mt()` in
+`frag.ts`): no other map, no runner and no depth pass has it.
+
+- Bone: stains along its sutures, cracks at two scales, pores. Iron: rust in patches, pits, hammered
+  facets where it is bare. Flesh: fibres down the walls, vessels. Horn (the shafts, the thick edge of a
+  feather on edge): long fibres. Gold: beaten leaves, tarnish. Steel: brushing along the blade, stains.
+- A feather's layer also holds its shaft's azimuth (one of 48), its width (one of 4) and how far off the
+  shaft the vertex is (`vaned()`), so its barbs leave the shaft and lean to the tip whichever way it lies.
+  `mirrored()` turns the azimuth with the wing (`unturned()`).
+- The noise is read from a 32 texel cube (`seraph/grain.ts`, `Gr` on unit 8), the cracks from the
+  chitin's plates (`Pl`). The materials cost
+  an M2 0.4 to 0.6 ms a frame at 1080p (5.1 to 5.7 ms on the camp, the Halo and the Ribs); with the noise
+  worked out by hashes in the shader instead, they cost 1.2 to 2 ms.
+- Each scale fades out before its cells are 3 pixels wide. The branches are per pixel, so no derivative
+  is taken inside `mt()`.
 
 ### Closing measurements (polish pass 5, 2026-12-01)
 

@@ -5,16 +5,19 @@
 import type { Vec3 } from '../mesh';
 import { STRIDE } from '../mesh';
 import { MID } from '../../shared/seraph/constants';
+import type { Piece } from '../../shared/seraph/constants';
 import { FRAME, LEVEL, TORSO } from '../../shared/seraph/frame';
 import { LAYOUT } from '../../shared/seraph/level';
 import { flank, lumbar } from './back';
 import { heaven } from './chain';
 import { sculpt } from './fit';
 import { ring } from './halo';
+import { BONY, cast, FLESHY, IRONY } from './matter';
 import { mirrored } from './mesh';
 import { arches } from './rib';
 import { limbs, shroud, spine } from './spine';
-import { hangers, HOLDS, SHOULDER, wing } from './wing';
+import { carriers } from './stair';
+import { hangers, HOLD, RINGS, SHOULDER, wing } from './wing';
 
 /** Where the seven chains lead: the Gate, the opening of light the sky draws far over the heart. */
 const GATE: Vec3 = [FRAME.chest, 400, MID];
@@ -24,21 +27,38 @@ const RISE = 120;
 /** How many vertices each family has, for the budget (docs/PERFORMANCE.md): filled by sculpture(). */
 export const COUNT: Record<string, number> = {};
 
+/** What a piece is made of, by its kind: bone if not here. */
+const OF: Partial<Record<Piece['kind'], number>> = {
+  heart: FLESHY,
+  sinew: FLESHY,
+  link: IRONY,
+  stair: IRONY,
+  sword: IRONY,
+};
+
+/** The map's own scenery: `land`, and `veil`, the feathers drawn see-through because nobody stands on them. */
+export type Sculpture = { land: number[]; veil: number[] };
+
 /** The map's own scenery, a family at a time (a yield between two: tasks.ts drive()). */
-export function* sculpture(): Generator<undefined, number[], undefined> {
+export function* sculpture(): Generator<undefined, Sculpture, undefined> {
   const o: number[] = [];
+  const trim: number[] = [];
   const tally = (name: string, from: number) => {
     COUNT[name] = (COUNT[name] ?? 0) + (o.length - from) / STRIDE;
   };
   for (const p of LAYOUT) {
     const from = o.length;
-    sculpt(o, p);
-    tally(p.kind, from);
+    sculpt(o, p, trim);
+    cast(o, from, OF[p.kind] ?? BONY);
+    if (o.length > from) {
+      tally(p.kind, from);
+    }
   }
   yield;
   // Red's half of what nobody touches, then its mirror.
   const half: number[] = [];
-  wing(half);
+  const veil: number[] = [];
+  wing(half, veil);
   COUNT.wing = (2 * half.length) / STRIDE;
   yield;
   let from = half.length;
@@ -48,26 +68,39 @@ export function* sculpture(): Generator<undefined, number[], undefined> {
   flank(half, MID + TORSO.half, TORSO.back[0] + 0.5, 34.5, LEVEL.high);
   flank(half, MID + TORSO.half, 45.5, TORSO.back[1] - 0.5, LEVEL.high);
   COUNT.body = (2 * (half.length - from)) / STRIDE;
+  cast(half, 0, BONY);
   from = half.length;
   hangers(half);
-  // Three a side (the wrist, the elbow, the shoulder blade): with the one at the base of the spine, the seven.
-  for (const hold of HOLDS) {
-    heaven(half, hold, GATE, RISE);
+  // Three a side (past the wrist, past the elbow, the shoulder blade): with the one at the base of the spine, the seven.
+  heaven(half, HOLD, GATE, RISE);
+  for (const ring of RINGS) {
+    heaven(half, ring, GATE, RISE, false);
   }
+  const bones: number[] = [];
+  carriers(half, bones, MID);
   COUNT.chains = (2 * (half.length - from)) / STRIDE;
+  cast(half, from, IRONY);
+  cast(bones, 0, BONY);
+  half.push(...bones);
+  COUNT.body += (2 * bones.length) / STRIDE;
   yield;
   let all = o.concat(half, mirrored(half, MID));
   const line: number[] = [];
   spine(line, MID, TORSO.back, LEVEL.high);
   lumbar(line, MID, 4, TORSO.back[0] - 0.6, LEVEL.high);
-  shroud(line, MID, LEVEL.high);
+  const tail: number[] = [];
+  shroud(tail, MID, LEVEL.high);
   COUNT.body += line.length / STRIDE;
+  cast(line, 0, BONY);
   from = line.length;
   heaven(line, [9, LEVEL.high - 1.5, MID], GATE, RISE);
   COUNT.chains += (line.length - from) / STRIDE;
+  cast(line, from, IRONY);
   from = line.length;
   ring(line, [FRAME.head + 7, LEVEL.halo + 9.5, MID], 17, [-0.22, 1, 0.1], [2.5, 3.4]);
   COUNT.ring = (line.length - from) / STRIDE;
   all = all.concat(line);
-  return all;
+  const soft = trim.concat(veil, mirrored(veil, MID), tail);
+  COUNT.veil = soft.length / STRIDE;
+  return { land: all, veil: soft };
 }

@@ -36,7 +36,7 @@ import { backing, outfit, through, warmSteps } from './render/shots';
 import { createBuffers } from './render/buffers';
 import { createFill } from './render/fill';
 import { createGround } from './render/ground';
-import { glass, sea, smoke } from './render/blend';
+import { gauze, glass, sea, smoke } from './render/blend';
 import { createPortrait } from './render/portrait';
 import { createPrograms } from './render/programs';
 import { createSession } from './render/state';
@@ -72,12 +72,13 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const G = createGround(gl, world, d, ground, P, B);
   const { heavensN, seaN, smokeN, glassN, grassN, after, panes, paned, trees, palms, grass, map } =
     G;
+  const { veilN, veil } = G;
   const T = createOffscreen(gl, world);
   const F = createFill(world, d, S, P);
   const { v, pieces, bodyPieces, glowPieces, glowRanges } = F;
   const { sun } = world.def;
   const sunDir = sun.dir.map(v => v / Math.hypot(...sun.dir)) as Vec3;
-  const X = createGpu(gl, world, size, sunDir, P, B, T, trees);
+  const X = createGpu(gl, world, size, sunDir, P, B, T, trees, d.grain);
   let vp = new Float32Array(16);
 
   const place = (depth = false) =>
@@ -358,6 +359,14 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         gl.disable(gl.SCISSOR_TEST);
       }
       uni('uniform1f', 'Y', 0);
+      if (veilN) {
+        gauze(
+          gl,
+          () => use(P.shade),
+          () => use(P.land),
+          () => veil(vp),
+        );
+      }
       if (glassN && seen(panes, vp, paned)) {
         glass(gl, uni, first - seaN - smokeN - glassN, glassN);
       }

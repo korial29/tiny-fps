@@ -103,20 +103,9 @@ export const RIBS: Route = {
   ],
 };
 
-/** The stair's links, red's: the n-th (from 1) is 3 m long, its far end at z = 176 - 3 n, its top at 16 - 2 n. */
-const LINKS = 10;
-/** Up the stair from the anchor: each link's end caught from a jump and climbed, then the perch. */
-const stair = (): Leg[] =>
-  Array.from({ length: LINKS + 1 }, (_, k): Leg => {
-    const edge = 146 + 3 * k;
-    return leap([28, edge - 0.9], [28, edge + 1.2], -4 + 2 * k, { sprint: false });
-  });
-
 /**
- * The Chains: down the stair to its sixth link, the hang from its flank and the vault to the
- * facing chain's deck (passage 6), the anchor's tongue, the sprint jump and the dash to the
- * sword's guard, caught and climbed (9); back by the jump down to the tongue and the stair's
- * eleven pull-ups.
+ * The Chains: down the stair at a run, the anchor's tongue, the sprint jump and the dash to the
+ * sword's guard, caught and climbed (9); back by the jump down to the tongue and up the stair.
  */
 export const CHAINS: Route = {
   mid: [37.5, -4, 100],
@@ -124,9 +113,7 @@ export const CHAINS: Route = {
   flag: [],
   out: [
     go(28, 178, 16),
-    go(28, 165.5, 8),
-    hang([29.4, 159.5], [37.5, 159.5], -6.25),
-    go(39, 148, -6.25),
+    go(28, 144.8, -6),
     go(40, 136, -6),
     leap([40, 126.3], [40, 114], -4, { dash: 26 }),
     go(37.5, 100, -4),
@@ -136,11 +123,20 @@ export const CHAINS: Route = {
     leap([38, 115.7], [38.5, 131], -6),
     go(39, 139.5, -6),
     go(28, 141, -6),
-    go(28, 144.5, -6, false),
-    ...stair(),
+    go(28, 144.5, -6),
+    go(28, 178, 16),
     go(40, 184, 16, true, true),
   ],
 };
 
-/** Seraphfall's routes, fastest first: the Halo, the Ribs, the Chains. */
+/**
+ * The Chains' spur, from the stair's landing to the facing chain's deck and the anchor (passage 6): a
+ * hang from the landing's flank and a vault. The stair is quicker: no route goes by it.
+ */
+export const VAULT: { from: [number, number, number]; legs: Leg[] } = {
+  from: [28, 4, 159.5],
+  legs: [hang([29.4, 159.5], [37.5, 159.5], -6.25), go(39, 148, -6.25), go(40, 136, -6)],
+};
+
+/** Seraphfall's routes: the Halo, the Ribs, the Chains. */
 export const WAYS = [HALO, RIBS, CHAINS];

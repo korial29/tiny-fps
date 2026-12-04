@@ -10,7 +10,7 @@ import { PACK_R } from './constants/guns';
 import { RUN_SPEED } from './constants/core';
 import { touches } from './ctf';
 import { bruise, spawn } from './physics';
-import { CHAINS, CROWN, HALO, RIBS, WAYS, twin } from './routes/seraph';
+import { CHAINS, CROWN, HALO, RIBS, VAULT, WAYS, twin } from './routes/seraph';
 import { FURY, LEVEL, MID, SERAPH, ZED } from './seraph';
 import { EV, KEY, MODE, TEAM } from './types';
 import { build } from './world';
@@ -66,13 +66,14 @@ describe('SERAPHFALL, the three routes, flown with the real physics', () => {
     }
   }
 
-  it('crosses camp to camp in 22 to 27 s by the Halo and the Ribs, and takes 5 s more by the Chains', () => {
+  it('crosses camp to camp in 22 to 27 s by each of the three', () => {
     expect(times['Halo red']).toBeGreaterThan(22);
     expect(times['Halo red']).toBeLessThan(25);
     expect(times['Ribs red']).toBeGreaterThan(times['Halo red']);
     expect(times['Ribs red']).toBeLessThan(27);
-    expect(times['Chains red']).toBeGreaterThan(times['Ribs red'] + 4);
-    expect(times['Chains red']).toBeLessThan(33);
+    // The Chains' stair is run (the user, 2026-12-04): 31 s when each of its links was climbed.
+    expect(times['Chains red']).toBeGreaterThan(22);
+    expect(times['Chains red']).toBeLessThan(25);
   });
 
   it('crosses the centre line at three heights: over the back, through the chest, on the sword’s guard', () => {
@@ -160,11 +161,11 @@ describe('SERAPHFALL, the gates', () => {
         const { gates, open } = shut(() => at(r, team), [...legs.there, ...legs.back]);
         expect(open, `${name} from ${from}`).toEqual([]);
         // Each gate of the route twice a trip: its own on the way out, its twin on the way in, and back.
-        expect(gates.length, name).toBe({ Halo: 8, Ribs: 12, Chains: 4 }[name]);
+        expect(gates.length, name).toBe({ Halo: 8, Ribs: 12, Chains: 2 }[name]);
         count += gates.length;
       }
     }
-    expect(count).toBe(48);
+    expect(count).toBe(44);
     const [x, y, z] = CROWN.from;
     const crown = shut(() => Sim.at(world).put(x, y, z), CROWN.up);
     expect(crown.gates).toHaveLength(1);
@@ -196,8 +197,8 @@ describe('SERAPHFALL, the gates', () => {
     ]);
     // Out: the Collarbone's slide and its jump, the arcade. In: the arcade, the gap, the slot.
     expect(kinds(RIBS)).toEqual(['slide', 'double', 'kicks 1', 'kicks 1', 'double', 'slide']);
-    // Out: the vault, the Sword. In: nothing asked for (the Sword is jumped down, the stair climbed).
-    expect(kinds(CHAINS)).toEqual(['hang', 'dash']);
+    // Out: the Sword. In: nothing asked for (the Sword is jumped down, the stair run).
+    expect(kinds(CHAINS)).toEqual(['dash']);
   });
 });
 
@@ -396,14 +397,18 @@ describe('SERAPHFALL, the techniques', () => {
     const [x, y, z] = CROWN.from;
     watch('Halo', Sim.at(world).put(x, y, z), [...CROWN.up, ...CROWN.down]);
 
+    // So is the Chains' spur: the vault off its stair (passage 6).
+    const [vx, vy, vz] = VAULT.from;
+    watch('Chains', Sim.at(world).put(vx, vy, vz), VAULT.legs);
+
     expect([...all].sort()).toEqual([...TECHNIQUES].sort());
     expect([...combos].sort()).toEqual(Object.keys(COMBOS).sort());
     // Each route has its character: the Halo's kicks and combos, the Ribs' slide and wall-runs in
-    // series, the Chains' drops and its vault, with no wall-run at all.
+    // series, the Chains' dash and its vault, with no wall-run at all.
     expect(by.Halo.has('zigzag kicks')).toBe(true);
     expect(by.Ribs.has('slide-jump')).toBe(true);
     expect(by.Chains.has('hang + vault')).toBe(true);
-    expect(by.Chains.has('drop')).toBe(true);
+    expect(by.Chains.has('air dash')).toBe(true);
     expect(by.Chains.has('wall-run')).toBe(false);
   });
 });

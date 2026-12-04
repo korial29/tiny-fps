@@ -60,6 +60,7 @@ export const thinking = {
           flags: this.ctf.flags,
           world: this.world,
           balls: this.balls,
+          clouds: this.clouds,
           errand: errands.get(p.info.id),
           car: this.carOf(p),
           kit: this.kit(p),

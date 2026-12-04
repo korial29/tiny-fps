@@ -349,6 +349,16 @@ describe('snapshot frame', () => {
       expect(decodeSnapshot(buf)!.balls![0].arc).toBeUndefined();
     });
 
+    it('tell a ninja’s smoke bomb from his explosive one: bit 6 of the shooter’s byte, the speed kept', () => {
+      const sent = [true, undefined].flatMap(smoke =>
+        [false, true].map(burst => ball({ by: 15, power: NADE, v: 36, smoke, burst })),
+      );
+      const got = decodeSnapshot(encodeSnapshot(snap(sent)))!.balls!;
+      expect(got.map(b => [b.by, b.power, b.v, b.smoke, b.burst])).toEqual(
+        sent.map(b => [15, NADE, 36, b.smoke, b.burst]),
+      );
+    });
+
     it('carry the katana’s arcs of energy in the power byte: bit 7 and the cut that threw it', () => {
       const none = SNAP_HEAD + SNAP_MATCH + 2;
       const sent = [ball({ arc: CUT.ARC_L }), ball({ id: 7, arc: CUT.ARC_R }), ball({ power: 5 })];

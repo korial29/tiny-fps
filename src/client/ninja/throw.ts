@@ -10,7 +10,7 @@
 // The kusarigama's chain has its own arms (kusarigama/arms.ts).
 // A throw clicked before the last has settled fades in from it, so a stream does not pop.
 import { TICK_HZ } from '../../shared/constants/core';
-import { KUNAI_WIND, SHURIKEN_WIND, SMOKE_WIND } from '../../shared/ninja/constants';
+import { BOMB_WIND, SHURIKEN_WIND, SMOKE_WIND } from '../../shared/ninja/constants';
 import type { PlayerState } from '../../shared/types';
 import { wield } from '../body/wield';
 import { ease, span } from '../gun/reload';
@@ -52,7 +52,7 @@ export interface Motion {
 /** The release of each throw, seconds from the click (the simulation's wind-up). */
 export const AT = {
   SHURIKEN: SHURIKEN_WIND / TICK_HZ,
-  KUNAI: KUNAI_WIND / TICK_HZ,
+  KUNAI: BOMB_WIND / TICK_HZ,
   SMOKE: SMOKE_WIND / TICK_HZ,
 };
 

@@ -54,7 +54,7 @@ export const flight = (
   from: Vec3 | undefined,
   now: number,
 ) => {
-  const { world, audio, tracer, fx, balls, hunter, ninja, gun } = s;
+  const { world, audio, tracer, fx, balls, hunter, gun } = s;
   const { rate } = s.cues;
   if (me && !grappling(me)) {
     balls.free?.(me.id, now);
@@ -73,8 +73,6 @@ export const flight = (
       const p = id == me?.id ? me : others.find(q => q.id == id);
       return !!p?.sided && hunter(id);
     },
-    // A ninja's grenades are smoke bombs.
-    ninja,
   );
   tracer.orbs(onHook(orbs, me ? [me, ...others] : others));
   // The flak shotgun's shards and pellets bouncing and bursting: sparks and pings.

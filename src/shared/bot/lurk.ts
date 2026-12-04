@@ -11,10 +11,10 @@ import { PLAYER_H, STEP_H } from '../constants/core';
 import { XENO_HP } from '../constants/health';
 import { navOf } from '../nav';
 import type { Vec3 } from '../nav';
+import { unseen } from '../ninja/clouds';
 import { eyeHeight, floorAt, forward, norm } from '../physics';
 import { KEY, MODE } from '../types';
 import type { PlayerState } from '../types';
-import { hidden } from '../world';
 import type { World } from '../world';
 import { flat, toward } from './geometry';
 import type { Intent, Seen, Sight } from './types';
@@ -144,7 +144,7 @@ export class Lurk {
       return undefined;
     }
     const eye: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
-    const prey = others.find(o => o.team !== me.team && this.comes(world, eye, p, o));
+    const prey = others.find(o => o.team !== me.team && this.comes(s, eye, p, o));
     if (!prey) {
       return undefined;
     }
@@ -189,7 +189,7 @@ export class Lurk {
         armed &&
         d > CLAWS &&
         d < FAR &&
-        !hidden(world, eye, [q.x, q.y + 1.2, q.z])
+        !unseen(s, eye, [q.x, q.y + 1.2, q.z])
       );
     });
     if (!gun) {
@@ -215,14 +215,14 @@ export class Lurk {
   }
 
   /** An enemy up, in sight, between NEAR and FAR, closing on it. */
-  private comes(w: World, eye: Vec3, p: PlayerState, o: Seen): boolean {
+  private comes(s: Sight, eye: Vec3, p: PlayerState, o: Seen): boolean {
     const q = o.state;
     const d = flat(p.x, p.z, q.x, q.z);
     if (q.down || d >= FAR || d <= NEAR) {
       return false;
     }
     const [ux, uz] = [(p.x - q.x) / d, (p.z - q.z) / d];
-    return q.vx * ux + q.vz * uz > CLOSING && !hidden(w, eye, [q.x, q.y + 1.2, q.z]);
+    return q.vx * ux + q.vz * uz > CLOSING && !unseen(s, eye, [q.x, q.y + 1.2, q.z]);
   }
 
   private toFoot(p: PlayerState, t: number): Intent | undefined {
@@ -293,7 +293,7 @@ export class Lurk {
     }
     const away = toward(q.x, q.z, p.x, p.z);
     const [fx, fz] = forward(away);
-    const seen = !hidden(s.world, [q.x, q.y + eyeHeight(q), q.z], [p.x, p.y + 1.1, p.z]);
+    const seen = !unseen(s, [q.x, q.y + eyeHeight(q), q.z], [p.x, p.y + 1.1, p.z]);
     const floor = floorAt(s.world, p.x + fx * AHEAD, p.z + fz * AHEAD, p.y + STEP_H);
     const go = seen && floor > p.y - STEP_H;
     return { keys: go ? FORWARD : 0, yaw: go ? away : norm(away + Math.PI), pitch: 0 };

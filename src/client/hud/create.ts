@@ -302,7 +302,7 @@ export const createHud = (
       const names = hunter
         ? ['1 blades', '2 pistol', '3 harpoon', '4 cannon', '5 disc', '']
         : ninja
-          ? ['1 katana', '2 shuriken', '3 bow', '4 sickle', '5 kunai', '']
+          ? ['1 katana', '2 shuriken', '3 bow', '4 sickle', '5 bombs', '']
           : ['1 fists', '2 katana', '3 gun', '4 rifle', '5 rail', '6 flak'];
       // The keys in slot order; each shows the weapon in that slot (the Hunter's blades are first).
       const held = fists

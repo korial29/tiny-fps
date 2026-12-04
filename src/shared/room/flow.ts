@@ -54,6 +54,7 @@ export const flowing = {
     this.gone.fill(0);
     this.fresh();
     this.station.reset();
+    this.clouds = [];
     shut(this.world);
     this.calm();
     for (const p of players) {

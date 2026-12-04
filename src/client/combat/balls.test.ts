@@ -11,6 +11,7 @@ import { EYE, GRAVITY, INTERP_DELAY, TICK_HZ } from '../../shared/constants/core
 import { FLAK_PELLETS, FLAK_SHARDS, FLAK_SPEED } from '../../shared/flak/constants';
 import { ricochet } from '../../shared/flak/bounce';
 import { shards } from '../../shared/flak/shells';
+import { SMOKE } from '../../shared/ninja/constants';
 import { STILL } from '../../shared/physics';
 import { fly, launch, lob, toss } from '../../shared/plasma';
 import type { Ball, PlayerState } from '../../shared/types';
@@ -310,6 +311,30 @@ describe('a grenade', () => {
     b.snapshot([{ ...ball, x: at[0], y: at[1], z: at[2], burst: true }], 1, 1500);
     expect(b.frame(1500 + INTERP_DELAY - 1, muzzle).bursts).toEqual([]);
     expect(b.frame(1500 + INTERP_DELAY, muzzle)).toEqual({ orbs: [], bursts: [[at, NADE]] });
+  });
+
+  it('of a ninja is the explosive bomb or the smoke bomb he threw, on the host’s arc, whoever sees it', () => {
+    const bomb = me({ rifled: true, pitch: 0.3, power: NADE });
+    const smoke = me({ rifled: true, pitch: 0.3, power: SMOKE, lob: NADE_COOL });
+    for (const [p, cloud] of [
+      [bomb, false],
+      [smoke, true],
+    ] as const) {
+      const host = lob(p);
+      const [own, other] = [createBalls(WORLD), createBalls(WORLD)];
+      own.fire(p, 0);
+      other.snapshot([{ ...host }], 2, 0);
+      expect(other.frame(INTERP_DELAY, muzzle).orbs[0].smoke).toBe(cloud);
+      let n = 0;
+      for (; !host.burst; n++) {
+        toss(WORLD, host, []);
+      }
+      other.snapshot([{ ...host }], 2, n * TICK);
+      const at: Vec3 = [host.x, host.y, host.z];
+      const burst = cloud ? [at, NADE, undefined, undefined, false, true] : [at, NADE];
+      expect(own.frame(n * TICK + 1, muzzle).bursts).toEqual([burst]);
+      expect(other.frame(n * TICK + INTERP_DELAY, muzzle).bursts).toEqual([burst]);
+    }
   });
 });
 

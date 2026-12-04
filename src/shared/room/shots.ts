@@ -27,7 +27,7 @@ import { eyeHeight, heightOf, stumble } from '../physics';
 import { PLASMA_LAG, fly, launch, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
 import { FRAG } from '../protocol/text';
-import { HOOK, HOOKED, HOOK_BACK, hpOf, ninjaKind } from '../ninja/constants';
+import { HOOK, HOOKED, HOOK_BACK, SMOKE_TICKS, hpOf, ninjaKind } from '../ninja/constants';
 import { burstOf, shred } from '../survival/limbs';
 import { FALL, LIMB } from '../types';
 import { flyOn, gripHp, reel, turnBack } from './hook';
@@ -118,10 +118,14 @@ export const shooting = {
       );
       this.ram(b, o);
       const r = b.missile ? MISSILE_R : NADE_R;
-      // A ninja's grenade is a smoke bomb (ninja/constants.ts): its burst hurts no one; the clients
-      // draw the smoke.
-      const smoke = !b.missile && !!by && !!this.kit(by).ninja;
-      if (b.burst && !smoke && this.boom([b.x, b.y, b.z], b.by, b.team, r) && by) {
+      if (b.smoke) {
+        // Its burst hurts no one: a cloud, which the clients draw and the bots cannot see through.
+        if (b.burst) {
+          this.clouds.push({ x: b.x, y: b.y, z: b.z, left: SMOKE_TICKS });
+        }
+        return;
+      }
+      if (b.burst && this.boom([b.x, b.y, b.z], b.by, b.team, r) && by) {
         by.state.hits = (by.state.hits + 1) & 255;
       }
       return;

@@ -39,7 +39,7 @@ import {
 } from './constants/health';
 import { KITS } from './kit';
 import type { Kit } from './kit';
-import { ARROW, KUNAI_RELOAD, NOCK_TICKS, SHURIKEN_HAND, SHURIKEN_RELOAD } from './ninja/constants';
+import { ARROW, BOMB_RELOAD, NOCK_TICKS, SHURIKEN_HAND, SHURIKEN_RELOAD } from './ninja/constants';
 import { onChain, unhook } from './ninja/grapple';
 import { HAND, dropThrow, throwing } from './ninja/throw';
 import { coast, move, respawn } from './physics';
@@ -317,7 +317,7 @@ const act = (
     hand == 5
       ? (['shells', FLAK_LOAD, p.flak!, FLAK_RELOAD] as const)
       : hand == 3
-        ? (['clip', kit.clip, p.rifle!, ninja ? KUNAI_RELOAD : RIFLE_RELOAD] as const)
+        ? (['clip', kit.clip, p.rifle!, ninja ? BOMB_RELOAD : RIFLE_RELOAD] as const)
         : hand == 2
           ? (['cap', kit.cap, p.rail!, RAIL_RELOAD] as const)
           : ([
@@ -352,7 +352,7 @@ const act = (
     beast(p, i, fresh, busy);
     return STRIKE.NONE;
   }
-  // The ninja's shuriken, kusarigama, kunai and smoke bombs are wound up, then thrown.
+  // The ninja's shuriken, kusarigama, bombs and smoke bombs are wound up, then thrown.
   if (ninja && hand >= HAND.HOOK && hand <= HAND.SHURIKEN) {
     return throwing(p, i, hand, kit, busy, w);
   }

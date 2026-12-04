@@ -69,7 +69,8 @@
 //     DROPPED: [x i16][y i16][z i16] in 1/16 m, [left u8] whole seconds before it goes home.
 //   Then, only when there are any, the plasma balls and the katana's arcs: [count u8], count × 11 bytes:
 //     [id u8][by u8][x i16][y i16][z i16][yaw u8][pitch i8][power u8]
-//     id: the shooter's `shots` after the shot; by: bits 0-6 the shooter's id, bit 7 burst (it burst
+//     id: the shooter's `shots` after the shot; by: bits 0-5 the shooter's id, bit 6 a ninja's smoke
+//     bomb (Ball.smoke: a grenade in `power`, as his explosive bomb), bit 7 burst (it burst
 //     where it is: the last snapshot that carries it); x, y, z in 1/32 m; the direction as a yaw in
 //     256ths of a turn and a pitch in 127ths of a quarter turn; power: the health it takes, or for an
 //     arc of energy bit 7 set and the CUT that threw it (Ball.arc) in bits 0-6, or for a grenade

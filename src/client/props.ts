@@ -33,7 +33,7 @@ export const packsOf = (all: readonly Vec3[] = [], mask = 0, from = 0): Vec3[] =
 /**
  * Which weapons a player's racks show: the standard ones (marine, astronaut), the Hunter's own (his
  * pistol, harpoon, shoulder cannon and disc on the gun, katana, rail gun and rifle points), the
- * ninja's (his shuriken, yumi, kusarigama and kunai on the same points, the user, 2026-11-30), or none
+ * ninja's (his shuriken, yumi, kusarigama and bombs on the same points, the user, 2026-11-30), or none
  * for a class that takes nothing from them (the xenomorph). The flak shotgun's rack is shown to
  * the standard set alone ('gear': the marine's kit, the astronaut's too).
  */
@@ -396,7 +396,7 @@ export const kit = (out: Out, at: Vec3, t: number) =>
 /**
  * An ammo pack at `at`, as the own class (`set`, rackSetOf()) sees it, the user, 2026-12-01: a
  * violet box with a glowing cyan cartridge, the gun's colours (marine, astronaut); a black lacquer
- * box with a glowing orange arrow for the ninja (it fills his arrows, kunai and shuriken); a bronze
+ * box with a glowing orange arrow for the ninja (it fills his arrows, bombs and shuriken); a bronze
  * box with a glowing red harpoon for the Hunter (it fills his harpoon alone); nothing for the
  * xenomorph, which takes none (room/duel.ts `wants`).
  */

@@ -40,7 +40,7 @@ import {
   PELLET_R,
   PELLET_SPEED,
 } from './flak/constants';
-import { FLIGHT, ninjaKind } from './ninja/constants';
+import { FLIGHT, SMOKE, ninjaKind } from './ninja/constants';
 import { fanOf } from './ninja/throw';
 import { eyeHeight, gravity, heightOf } from './physics';
 import type { Ball, PlayerState } from './types';
@@ -239,19 +239,25 @@ export const fly = (
 /**
  * The grenade `p` has just launched (`p` the state after that step): from the eye along the look,
  * with no drift, at NADE_SPEED, NADE_RANGE metres of flight to go. Named by his `shots` like a ball.
+ * The ninja's bombs are grenades too; a smoke bomb (`power` SMOKE: ninja/throw.ts) says so.
  */
 export const lob = (p: PlayerState, team = 0): Flying => ({
   ...launch({ ...p, rifled: false }, team),
   left: NADE_RANGE,
   power: NADE,
   v: NADE_SPEED,
+  ...(p.power === SMOKE ? { smoke: true } : {}),
 });
 
 /**
- * Whether the shot `p` has just fired (a change of `shots`) was a grenade: the rifle holds its
- * fire NADE_HOLD ticks after one, so nothing else of his counts in them.
+ * Whether the shot `p` has just fired (a change of `shots`) was a grenade of the launcher, or a
+ * ninja's smoke bomb: the rifle holds its fire NADE_HOLD ticks after one, so nothing else of his
+ * counts in them. A ninja's explosive bomb is not one: bombed().
  */
 export const lobbed = (p: PlayerState): boolean => !p.wield && (p.lob ?? 0) > NADE_COOL - NADE_HOLD;
+
+/** Whether the shot `p` has just thrown is a ninja's explosive bomb: `power` is not on the wire, so for the step that throws alone. */
+export const bombed = (p: PlayerState): boolean => !p.wield && p.power === NADE;
 
 /**
  * One tick of the grenade `b`: the map's gravity bends its flight (not a missile's), then it flies on as a ball

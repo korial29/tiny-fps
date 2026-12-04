@@ -73,7 +73,9 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   against the brushes and the enemy bodies), run by the room each tick; the
   client flies its own with them. The rifle's grenade: `lob()`, `toss()` (a tick
   of its arc under the map's gravity) and `blast()` (the health its burst takes
-  from a player: distance and line of sight)
+  from a player: distance and line of sight). The ninja's bombs are grenades too
+  (`ninja/throw.ts`), his smoke bomb with `Ball.smoke`; `ninja/clouds.ts` keeps
+  its cloud on the host and has `unseen()`, the bots' line of sight
 - `src/shared/room.ts`: One game, transport-agnostic: roster and teams, inputs,
   snapshots, the per-tick history of the players, `rewind()`, `drop()` and the
   tackle

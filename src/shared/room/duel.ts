@@ -163,7 +163,7 @@ export const duelling = {
           q.hp = Math.min(kit.hp, q.hp + PACK_HP);
         } else if (kind == 1) {
           // It fills the gun and the laser rifle, whichever he has; the ninja's shuriken too (his
-          // arrows and kunai are in the gun's and the rifle's fields).
+          // arrows and bombs are in the gun's and the rifle's fields).
           q.ammo = q.ammo < 0 ? -1 : Math.min(kit.ammo, q.ammo + AMMO_PACK);
           if (kit.ninja && (q.side ?? -1) >= 0) {
             q.side = SHURIKEN_MAX;

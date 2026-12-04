@@ -4,11 +4,11 @@ import { sideOf } from '../deathmatch';
 import { JUMP_SPEED, RUN_SPEED, STEP_H, TICK_HZ } from '../constants/core';
 import { PLASMA_SPEED, RAIL_RANGE, RIFLE_RANGE, RIFLE_SPEED } from '../constants/guns';
 import type { Vec3 } from '../nav';
+import { unseen } from '../ninja/clouds';
 import { eyeHeight, floorAt, forward, gravity, norm } from '../physics';
 import { stepOf } from '../plasma';
 import { CUT, FLAG, KEY } from '../types';
 import type { PlayerState } from '../types';
-import { hidden } from '../world';
 import type { World } from '../world';
 import {
   ASIDE,
@@ -177,7 +177,7 @@ export class BotCombat extends BotMove {
   /** The look and the trigger at the enemy to fight now, if any. */
   protected fight(s: Sight, free: boolean, weapon: number): { keys: number } | undefined {
     this.flinch = 0;
-    const { me, others, world, flags } = s;
+    const { me, others, flags } = s;
     const p = me.state;
     // A route leg and a carrier heading home keep their movement keys instead of fighting.
     const side = sideOf(me.team);
@@ -234,7 +234,7 @@ export class BotCombat extends BotMove {
           flat(m.state.x, m.state.z, q.x, q.z) < NEAR,
       );
       const score = o.id === carrier ? d - range : onMate ? d - range / 2 : d;
-      if (score < best && !hidden(world, eye, [q.x, q.y + 1.2, q.z])) {
+      if (score < best && !unseen(s, eye, [q.x, q.y + 1.2, q.z])) {
         [foe, best] = [o, score];
       }
     }

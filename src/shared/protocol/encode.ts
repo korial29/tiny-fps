@@ -184,7 +184,7 @@ export function encodeSnapshot(
   }
   for (const b of balls) {
     v.setUint8(o, b.id);
-    v.setUint8(o + 1, (b.by & 127) | (b.burst ? 128 : 0));
+    v.setUint8(o + 1, (b.by & 63) | (b.smoke ? 64 : 0) | (b.burst ? 128 : 0));
     [b.x, b.y, b.z].forEach((c, k) => v.setInt16(o + 2 + 2 * k, clamp16(c * BALL_POS)));
     v.setUint8(o + 8, Math.round(Math.atan2(-b.dx, -b.dz) * YAW8) & 255);
     v.setInt8(o + 9, Math.round(Math.asin(Math.max(-1, Math.min(1, b.dy))) * PITCH8));

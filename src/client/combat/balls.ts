@@ -27,6 +27,7 @@ import { ricochet } from '../../shared/flak/bounce';
 import {
   disk,
   launch,
+  bombed,
   lob,
   lobbed,
   radiusOf,
@@ -113,6 +114,8 @@ interface Flight {
   v?: number;
   /** A ship's missile: it flies straight, and bursts MISSILE_R wide. */
   missile?: boolean;
+  /** A ninja's smoke bomb (Ball.smoke). */
+  smoke?: boolean;
   returning?: boolean;
   /** The kusarigama's chain on a wall (HOOK_FAST): its bite has been seen. */
   bit?: boolean;
@@ -142,8 +145,6 @@ export interface Balls {
     muzzle: (id: number) => Vec3 | undefined,
     discSound?: (kind: ReturnCue, at: Vec3) => void,
     gold?: (id: number) => boolean,
-    /** Whether a player's grenades are smoke bombs (a ninja's). */
-    smoke?: (id: number) => boolean,
   ): { orbs: Orb[]; bursts: Burst[] };
   /** The own ninja `id` has let go of his wall at `now` (ms): his chain comes back at once. */
   free(id: number, now: number): void;
@@ -217,7 +218,7 @@ export const createBalls = (world: World): Balls => {
           ? wave(p)
           : discShot
             ? disk(p)
-            : lobbed(p)
+            : lobbed(p) || bombed(p)
               ? lob(p)
               : launch(p, 0, harpoon && !p.rifled && !p.sided);
       const [o, d]: Vec3[] = [at(b), [b.dx, b.dy, b.dz]];
@@ -240,6 +241,7 @@ export const createBalls = (world: World): Balls => {
           pop: true,
           due: Infinity,
           power: NADE,
+          smoke: b.smoke,
           path,
         });
         return;
@@ -308,6 +310,7 @@ export const createBalls = (world: World): Balls => {
               power: b.power ?? 1,
               arc: b.arc,
               missile: b.missile,
+              smoke: b.smoke,
               returning: false,
             }),
           );
@@ -393,7 +396,7 @@ export const createBalls = (world: World): Balls => {
 
     bounced: () => passed,
 
-    frame(now, muzzle, discSound, gold, smoke) {
+    frame(now, muzzle, discSound, gold) {
       const orbs: Orb[] = [];
       const bursts: Burst[] = [];
       const bounces = bounced;
@@ -440,7 +443,7 @@ export const createBalls = (world: World): Balls => {
               f.missile
                 ? [at, f.power, MISSILE_R / NADE_R]
                 : f.power === NADE
-                  ? smoke?.(f.by)
+                  ? f.smoke
                     ? [at, f.power, undefined, undefined, false, true]
                     : [at, f.power]
                   : f.path
@@ -532,7 +535,7 @@ export const createBalls = (world: World): Balls => {
           power: f.power,
           arc: f.arc,
           gold: !!gold?.(f.by),
-          smoke: nade && !!smoke?.(f.by),
+          smoke: !!f.smoke,
           ...(chainKind(f.power) && {
             hand: muzzle(f.by) ?? from,
             by: f.by,

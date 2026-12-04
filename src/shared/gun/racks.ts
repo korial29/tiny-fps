@@ -1,10 +1,10 @@
 // The racks and what a class carries, the first part of a step's weapons (gun.ts act()): the
 // racks fill the weapons on arrival, and nothing is ever carried past the class's kit. Moved out
 // of gun.ts as it was (a pure move). No DOM, no Node API.
-import { AMMO_MAX, GUN_MAG, HUNTER_CELL_TICKS, NADE_MAX, RACK_R } from '../constants/guns';
+import { AMMO_MAX, GUN_MAG, HUNTER_CELL_TICKS, NADE, NADE_MAX, RACK_R } from '../constants/guns';
 import { FLAK_LOAD } from '../flak/constants';
 import type { Kit } from '../kit';
-import { SHURIKEN_HAND, SHURIKEN_MAX, SMOKES, ninjaKind } from '../ninja/constants';
+import { SHURIKEN_HAND, SHURIKEN_MAX, SMOKES } from '../ninja/constants';
 import { rearm } from '../ninja/hook';
 import type { PlayerState } from '../types';
 import type { World } from '../world';
@@ -29,11 +29,12 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   // `rifle` 0 while carried). He takes no standard weapon. A weapon he has not found reads -1.
   // The ninja finds his own weapons on the same racks as the Hunter's (the user, 2026-11-30):
   // the katana rack his yumi (the gun's slot), the gun rack his shuriken (the pistol's), the rail
-  // gun rack his kusarigama and the laser rifle rack his kunai and smoke bombs (ninja/constants.ts).
+  // gun rack his kusarigama and the laser rifle rack his bombs and smoke bombs (ninja/constants.ts).
   const ninja = !!kit.ninja;
   const own = kit.hunter || ninja;
-  // A projectile kind of the ninja's is never left in another class's `power` (a change of class).
-  if (!ninja && ninjaKind(p.power)) {
+  // A projectile kind of the ninja's (a bomb's NADE the lowest: a shot's strength stays under it) is
+  // never left in another class's `power` (a change of class).
+  if (!ninja && (p.power ?? 1) >= NADE) {
     p.power = 1;
   }
   // His `rack`: inside the circle of a rack that fills one of his guns: the katana's, his harpoon,
@@ -90,7 +91,7 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
     if (kit.hunter) {
       [p.rifle, p.clip] = p.rifle! < 0 ? [0, 0] : [p.rifle!, p.clip];
     } else {
-      // The ninja's kunai come with smoke bombs in the grenades' place.
+      // The ninja's bombs come with smoke bombs in the grenades' place.
       [p.rifle, p.clip, p.nades] = [kit.rifle, kit.clip, ninja ? SMOKES : NADE_MAX];
     }
   }

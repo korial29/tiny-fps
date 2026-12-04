@@ -5,8 +5,9 @@
 // - the katana rack: the yumi bow, in the gun's (`ammo`, `mag`; no weapon key);
 // - the rail gun rack: the kusarigama (the user, 2026-12-03, in place of bo-shuriken), in the rail
 //   gun's (`rail`, `cap`, `railed`, KEY.RAIL);
-// - the laser rifle rack: the kunai, in the rifle's (`rifle`, `clip`, `rifled`, KEY.RIFLE), and
-//   smoke bombs in its grenades (`nades`, `lob`) on G.
+// - the laser rifle rack: explosive bombs (the user, 2026-12-04, in place of the kunai), in the
+//   rifle's (`rifle`, `clip`, `rifled`, KEY.RIFLE), and smoke bombs in its grenades (`nades`, `lob`)
+//   on G. Both fly as grenades (Ball.power NADE), the smoke bomb with Ball.smoke.
 // A projectile's kind is its Ball.power, past the Hunter's (DISK_RETURN) and under bit 6 (a
 // grenade's flag on the wire). No DOM, no Node API.
 import { HP_MAX } from '../constants/health';
@@ -18,8 +19,8 @@ export const ARROW = 12;
 export const ARROW_FULL = ARROW + 2;
 /** Ball.power of the kusarigama's chain flying out. */
 export const HOOK = 15;
-/** Ball.power of a kunai. */
-export const KUNAI = 16;
+/** PlayerState.power of a smoke bomb just thrown; an explosive one's is NADE (throw.ts, plasma.ts's lob()). */
+export const SMOKE = 16;
 /** Ball.power of the chain coming back with a foe on its hook, and empty (past the flak's). */
 export const HOOKED = 19;
 export const HOOK_BACK = 20;
@@ -32,7 +33,7 @@ export const chainKind = (power: number | undefined): boolean =>
 
 /** Whether the flight's power names one of the ninja's projectiles. */
 export const ninjaKind = (power: number | undefined): boolean =>
-  power !== undefined && ((power >= SHURIKEN && power <= KUNAI) || chainKind(power));
+  power !== undefined && ((power >= SHURIKEN && power <= ARROW_FULL) || chainKind(power));
 
 /**
  * The shuriken: SHURIKEN_MAX carried, SHURIKEN_HAND in the hand at a time (a reload takes the next
@@ -124,15 +125,15 @@ export const FAN_GAP = 1;
 export const FAN_SPREAD = 0.1;
 
 /**
- * The kunai: KUNAIS carried, KUNAI_HAND in the hand, one thrown each KUNAI_COOL ticks (`cool` has 4
- * bits), KUNAI_HP each. SMOKES smoke bombs come with them (the rifle's grenades, `nades`): a burst
- * of smoke SMOKE_R metres wide for SMOKE_TICKS, which hurts no one.
+ * The explosive bombs: BOMBS carried, BOMB_HAND in the hand, the next taken from the pouch in
+ * BOMB_RELOAD ticks: one a second while FIRE is held, the wind-up (BOMB_WIND) included. Each flies and
+ * bursts as the rifle's grenade (NADE_SPEED, NADE_HP, NADE_R), its thrower hurt too. SMOKES smoke
+ * bombs come with them (the rifle's grenades, `nades`): a burst of smoke SMOKE_R metres wide for
+ * SMOKE_TICKS, which hurts no one and blinds the bots too (clouds.ts).
  */
-export const KUNAIS = 8;
-export const KUNAI_HAND = 4;
-export const KUNAI_COOL = 15;
-export const KUNAI_RELOAD = 54;
-export const KUNAI_HP = 4;
+export const BOMBS = 4;
+export const BOMB_HAND = 1;
+export const BOMB_RELOAD = 44;
 export const SMOKES = 2;
 export const SMOKE_R = 5;
 export const SMOKE_TICKS = 8 * 60;
@@ -143,15 +144,13 @@ export const SMOKE_TICKS = 8 * 60;
  * and whips forward, and the projectile leaves at the end, aimed where the look is then (throw.ts).
  * The ammunition is spent at the release; a swap, a reload, busy hands, a lock or a down before it
  * cancel the throw.
- * - the kunai, a full overhand throw: KUNAI_WIND (0.25 s), as long as KUNAI_COOL, so that held
- *   the next winds up as the last leaves;
+ * - the bomb, a full overhand throw: BOMB_WIND (0.25 s);
  * - the shuriken, a flick of the wrist: SHURIKEN_WIND for the first of a stream; held, each next
  *   one winds up as the last leaves, in SHURIKEN_STREAM (SHURIKEN_COOL), and keeps its cadence;
  * - the kusarigama, the chain swung once round: HOOK_WIND;
  * - the smoke bomb, an underhand toss: SMOKE_WIND.
- * Held, the kunai and the shuriken still release one each KUNAI_COOL (SHURIKEN_COOL) ticks.
  */
-export const KUNAI_WIND = 15;
+export const BOMB_WIND = 15;
 export const SHURIKEN_WIND = 10;
 export const SHURIKEN_STREAM = SHURIKEN_COOL;
 export const HOOK_WIND = 15;
@@ -167,7 +166,6 @@ export const FLIGHT: Readonly<Record<number, readonly [number, number, number]>>
   [HOOKED]: [HOOK_SPEED, 0.15, HOOK_RANGE],
   [HOOK_BACK]: [HOOK_SPEED, 0.15, HOOK_RANGE],
   [HOOK_FAST]: [HOOK_OUT, 0.15, HOOK_RANGE],
-  [KUNAI]: [55, 0.1, 40],
 };
 
 /**
@@ -175,10 +173,4 @@ export const FLIGHT: Readonly<Record<number, readonly [number, number, number]>>
  * (1, 1 and 3 before): they ask him to be close and fire no steady stream.
  */
 export const hpOf = (power: number): number =>
-  power === SHURIKEN
-    ? SHURIKEN_HP
-    : power === HOOK
-      ? HOOK_HP
-      : power === KUNAI
-        ? KUNAI_HP
-        : ARROW_HP[power - ARROW];
+  power === SHURIKEN ? SHURIKEN_HP : power === HOOK ? HOOK_HP : ARROW_HP[power - ARROW];

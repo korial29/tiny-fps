@@ -2,6 +2,7 @@ import type { Hold } from '../ninja/pose';
 import type { Wind } from '../ninja/wind';
 import type { Reel } from '../ninja/kusarigama/beat';
 import type { Held } from '../ninja/kusarigama/view';
+import type { Clinch } from '../duel/clinch';
 import type { Choice, PlayerState } from '../../shared/types';
 import type { Livery } from '../deathmatch/livery';
 import type { Face } from '../expression';
@@ -51,6 +52,8 @@ export interface Runner {
   parry: number;
   trail: Trail;
   t: number;
+  /** The saber lock he is in, or is just out of (duel/clinch.ts). */
+  clinch?: Clinch;
   /** How far the Hunter's shoulder cannon is folded out, 0 stowed to 1 along his look. */
   cannon: number;
   /** Seconds since the Hunter's disc came to his hand: its blades unfold over them (discOpen()). */

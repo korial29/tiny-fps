@@ -6,6 +6,7 @@ import type { Audio, Loop } from '../audio';
 import type { Balls } from './balls';
 import type { Tracer } from '../beams';
 import type { Effects } from '../effects';
+import type { Duel, DuelOut } from '../duel/cues';
 import { aimed, focus, tip } from '../gun/held';
 import { firsts, handOf } from '../gun/reload';
 import { kindOf } from '../gun/kinds';
@@ -71,8 +72,9 @@ export interface CombatState {
   /** When the own runner fell, by performance.now(); 0 while he is up. */
   fellAt: number;
   held: boolean;
-  /** Seconds since the last buzz of the saber locks. */
-  buzz: number;
+  /** The saber locks under way, and what their cues drive (duel/cues.ts). */
+  duels: Duel[];
+  sparring: DuelOut;
   /** The `shots` of each other player at the last frame, and what the katana reads of him. */
   seen: Map<number, number>;
   /** The health of each other player at the last frame, whether he was down, and his vertical speed. */
@@ -159,7 +161,13 @@ export const createState = (
     before: undefined,
     fellAt: 0,
     held: false,
-    buzz: 0,
+    duels: [],
+    sparring: {
+      play: (id, at, db, rate) => audio.play(id, at, db, rate),
+      crackle: at => tracer.crackle(at),
+      quake: k => k && fx.quake(k),
+      rate,
+    },
     seen: new Map<number, number>(),
     lives: new Map<number, [number, boolean, number]>(),
     blades: new Map<number, Blade>(),

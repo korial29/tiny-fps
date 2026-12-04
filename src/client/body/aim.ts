@@ -1,11 +1,10 @@
 import { throwHand } from '../ninja/wind';
 import { CHARGE_TAP, CHARGE_TICKS, HEAT_MAX } from '../../shared/constants/guns';
-import { sabering } from '../../shared/gun';
 import { TAU } from '../../shared/physics';
 import { FLAK_STEPS } from '../gun/flak';
 import { ease, TAP, span, swapOf } from '../gun/reload';
 import { pointed } from '../gun/held';
-import { deflect, locked } from '../katana/poses';
+import { deflect } from '../katana/poses';
 import { poised } from '../katana/progress';
 import { add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -230,18 +229,9 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
 export const blade = (st: BodyState) => {
   const a = st.w.amp * (1 + 0.5 * st.w.sprint);
   const [s, c] = [Math.sin(TAU * st.gait.phase), Math.cos(TAU * st.gait.phase)];
-  // In a saber lock the blade crosses the foe's, shaking, and each press drives it on.
-  const k = deflect(
-    st.me && sabering(st.me)
-      ? locked(st.clock, st.jolt)
-      : poised(st.me ?? {}, Math.max(st.prog, 0), st.clock),
-    st.braced,
-  );
-  // The guard breathes standing still, but not through a cut or a lock.
-  const rest = idle(
-    st.clock,
-    (1 - clamp(st.w.amp * 4)) * +(st.prog < 0 && !(st.me && sabering(st.me))),
-  );
+  const k = deflect(poised(st.me ?? {}, Math.max(st.prog, 0), st.clock), st.braced);
+  // The guard breathes standing still, but not through a cut.
+  const rest = idle(st.clock, (1 - clamp(st.w.amp * 4)) * +(st.prog < 0));
   const at: Vec3 = [
     k[0] + 0.012 * a * s + rest.at[0],
     k[1] + 0.018 * a * c - 0.35 * (1 - st.w.blade) + rest.at[1],

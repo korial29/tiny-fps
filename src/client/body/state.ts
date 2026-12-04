@@ -1,3 +1,5 @@
+import { newClinch } from '../duel/clinch';
+import type { Clinch } from '../duel/clinch';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
 import { createGait } from '../gait/create';
@@ -60,9 +62,8 @@ export interface BodyState {
   wide: number;
   /** How far through its cut the katana is, -1 when it is not cutting; and the light it leaves. */
   prog: number;
-  /** In a saber lock: the presses seen so far, and the jolt of the last one (1, easing to 0). */
-  pushes: number;
-  jolt: number;
+  /** The saber lock he is in, or is just out of. */
+  readonly clinch: Clinch;
   readonly trail: ReturnType<typeof createTrail>;
   /** Where the gun points, in the camera's space. */
   target: Vec3;
@@ -168,8 +169,7 @@ export const createState = (world?: World): BodyState => {
     grasp: 0,
     wide: 1.6,
     prog: -1,
-    pushes: 0,
-    jolt: 0,
+    clinch: newClinch(),
     trail: createTrail(),
     target: [0, 0, 8],
     lift: [0, 0, 0],

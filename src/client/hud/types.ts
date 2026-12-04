@@ -123,9 +123,10 @@ export interface Hud {
   wear(body: number, c?: Choice, roles?: number[]): void;
   /**
    * A saber lock: the gauge of the tug of war under the crosshair, with `lead` the own side's, -1
-   * (the foe wins) to 1 (he wins); undefined hides it.
+   * (the foe wins) to 1 (he wins); undefined hides it. Under it CLICK! and the seconds `left`: no one
+   * leaves a lock before it is settled (the user, 2026-12-04).
    */
-  duel(lead: number | undefined): void;
+  duel(lead: number | undefined, left?: number): void;
   /** The state of being down: `level` 0 (up) to 1 hides or greys the screen, `left` seconds till the respawn. */
   down(level: number, left: number, what?: string): void;
   /** A line in the middle of the top of the screen in `color`, else `team`'s colour, for a few seconds; a newer one replaces it. */

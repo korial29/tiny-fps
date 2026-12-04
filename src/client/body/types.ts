@@ -12,8 +12,17 @@ export type Solved = ReturnType<typeof solve>;
 export interface Body {
   /** The own player's id, -1 before the first snapshot. */
   readonly id: number;
-  /** Advances dt seconds: the own player, eased (undefined before the first snapshot), the kick of the gun (0 to 1) and the aspect of the screen, which keeps the gun in a narrow one. */
-  update(me: PlayerState | undefined, dt: number, kick?: number, aspect?: number): void;
+  /** The own player as of the last update. */
+  readonly me?: PlayerState;
+  /** Advances dt seconds: the own player, eased (undefined before the first snapshot), the kick of the gun (0 to 1) and the aspect of the screen, which keeps the gun in a narrow one; in a saber lock, the foe and the two's mean size (sizeOf() in duel/near.ts). */
+  update(
+    me: PlayerState | undefined,
+    dt: number,
+    kick?: number,
+    aspect?: number,
+    foe?: PlayerState,
+    size?: number,
+  ): void;
   /**
    * Where the look ray ends, in the camera's space (right, up, forward), each frame: the gun points
    * at it, at least 3 m out, so that the beam leaves the emitter along its long axis.

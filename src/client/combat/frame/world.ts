@@ -4,35 +4,25 @@ import { grappling } from '../../../shared/ninja/grapple';
 import { MODE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
+import { cues } from '../../duel/cues';
 import { onHook } from '../../ninja/hooked';
 import { SOUND } from '../../sfx/sounds';
-import { BUZZ } from '../constants';
 import type { ReturnCue } from '../balls';
 import { burstAll } from '../bursts';
 import { landed } from '../flak';
 import type { CombatState } from '../state';
 
-/** Each saber lock, once: sparks where the blades cross, between the two, and a buzz. */
+/** The saber locks: the sparks where the blades cross and their sounds (duel/cues.ts). */
 export const saberLocks = (
   s: CombatState,
   me: PlayerState | undefined,
   others: PlayerState[],
   dt: number,
 ) => {
-  s.buzz += dt;
   const all = me ? [me, ...others] : others;
-  for (const p of all) {
-    // A glory kill's lock has no blades to cross.
-    const f = sabering(p) && p.wield ? all.find(q => q.id === p.foe) : undefined;
-    if (f && (p.id < f.id || !f.lock)) {
-      const at: Vec3 = [(p.x + f.x) / 2, (p.y + f.y) / 2 + 1.45, (p.z + f.z) / 2];
-      s.tracer.crackle(at);
-      if (s.buzz > BUZZ) {
-        s.audio.play(SOUND.ZAP, at, -9.1, 0.8 + 0.4 * s.cues.jitter());
-      }
-    }
+  if (s.duels.length || all.some(sabering)) {
+    cues(s.duels, all, me, dt, s.sparring);
   }
-  s.buzz = s.buzz > BUZZ ? 0 : s.buzz;
 };
 
 /** What was kept of the players no longer in `others`, dropped. */

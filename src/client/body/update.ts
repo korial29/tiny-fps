@@ -1,8 +1,8 @@
 import { DASH_COOLDOWN, DASH_TICKS } from '../../shared/constants/movement';
-import { sabering } from '../../shared/gun';
 import { onChain } from '../../shared/ninja/grapple';
 import { speedOf, sprinting } from '../../shared/physics';
-import { MODE } from '../../shared/types';
+import { CUT, MODE } from '../../shared/types';
+import { breaking, struggle } from '../duel/clinch';
 import { strokeRate } from '../gait/moves';
 import { kindOf } from '../gun/kinds';
 import { handOf } from '../gun/reload';
@@ -20,7 +20,7 @@ import { reelOn } from '../ninja/kusarigama/beat';
 
 export const updateOf =
   (st: BodyState): Body['update'] =>
-  (p, dt, k = 0, aspect = 1.6) => {
+  (p, dt, k = 0, aspect = 1.6, foe, size) => {
     // A fresh kick is the harpoon's shot: its bolt leaves the tube; the reload feeds the next.
     st.harpoonShot = k > st.kick + 0.5 ? 0 : st.harpoonShot + dt;
     st.kick = k;
@@ -73,9 +73,10 @@ export const updateOf =
     st.swimPh = p.mode == MODE.SWIM ? (st.swimPh + dt * strokeRate(speedOf(p))) % 1 : st.swimPh;
     st.parry += dt;
     st.braced = parrying(st.parry);
-    st.prog = progress(st.prog, p, dt);
-    st.jolt = (p.pushes ?? 0) !== st.pushes && sabering(p) ? 1 : st.jolt * Math.exp(-dt * 12);
-    st.pushes = p.pushes ?? 0;
+    struggle(st.clinch, p, foe, dt, size);
+    const through = breaking(st.clinch);
+    st.me.cut = through < 0 ? p.cut : CUT.SLASH;
+    st.prog = Math.max(progress(st.prog, p, dt), through);
     st.trail.update(dt);
     const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH || p.mode == MODE.WALLRUN;
     const dash = p.dash > DASH_COOLDOWN - DASH_TICKS;

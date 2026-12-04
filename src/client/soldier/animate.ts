@@ -25,6 +25,8 @@ import { progress } from '../katana/progress';
 import { ground, track } from '../limbs';
 import { mix } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { breaking } from '../duel/clinch';
+import { locking } from '../duel/near';
 import { JOINT as J, mul, slerp, solve } from '../rig';
 import type { Pose } from '../rig';
 import { DASH_RATE, far } from './common';
@@ -50,6 +52,8 @@ export const animate = (
   rovers?: Rover[],
   builds?: ReadonlyMap<number, number>,
   looks?: ReadonlyMap<number, Choice>,
+  /** The own player when the view is from his eyes: he is not one of the `others`. */
+  own?: PlayerState,
 ) => {
   for (const id of book.keys()) {
     if (!others.some(p => p.id == id)) {
@@ -58,8 +62,10 @@ export const animate = (
   }
   for (const shown of others) {
     // The Hunter's shoulder cannon leaves his hands free: his arms move as with no weapon.
-    const p = looks?.get(shown.id)?.role === ROLE.HUNTER ? handsFree(shown) : shown;
-    const seen = book.get(p.id);
+    const free = looks?.get(shown.id)?.role === ROLE.HUNTER ? handsFree(shown) : shown;
+    const seen = book.get(free.id);
+    // In a saber lock he is drawn closed in on his foe.
+    const p = seen ? locking(seen, free, others, own, dt, looks) : free;
     if (seen) {
       const w = watched(p, others, seen.watching);
       // Once the blow of an execution is in, its killer looks at his victim's head as drawn, bowed,
@@ -91,7 +97,7 @@ export const animate = (
       // A shot raises the gun at once, so that it points at the shot when the beam is drawn.
       r.aim = r.since == 0 ? 1 : r.aim + (+(r.since < AIMING) - r.aim) * (1 - Math.exp(-dt * 12));
       r.focus = r.since < AIMING ? (world ? focus(p, world)[0] : far(p)) : r.focus;
-      r.prog = progress(r.prog, p, dt);
+      r.prog = Math.max(progress(r.prog, p, dt), r.clinch ? breaking(r.clinch) : -1);
       r.parry += dt;
       r.pulled = tracer?.pulled?.(p.id) ? 0 : (r.pulled ?? Infinity) + dt;
       r.cannon = unfold(r.cannon, !!shown.railed && !p.down, dt);

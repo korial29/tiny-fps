@@ -1,10 +1,17 @@
 import { LOCK_LEAD } from '../../../shared/constants/blade';
+import { TICK_HZ } from '../../../shared/constants/core';
 import { SMOKE_R } from '../../../shared/ninja/constants';
 import { sabering } from '../../../shared/gun';
 import { FLAG } from '../../../shared/types';
+import { ahead } from '../../duel/clinch';
+import { sizeOf } from '../../duel/near';
 import { sub } from '../../mesh';
 import { rideHud } from '../hudwire';
 import type { Frame, Match } from '../state';
+
+/** The foe the own player is in a saber lock with. */
+const rival = ({ me, who }: Frame) =>
+  me && sabering(me) && me.wield ? who(me.foe ?? -1) : undefined;
 
 /** What the own player feels this frame: the view's effects, the haze, the seat's HUD, the face, the duel. */
 export const feel = (s: Match, fr: Frame, now: number) => {
@@ -17,7 +24,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
     team,
     parts: { fx, body, tracer },
   } = s;
-  const { me, others, seat, dt, hit, eye, driving, rovers, who } = fr;
+  const { me, others, seat, dt, hit, eye, driving, rovers } = fr;
   // The bob goes with the legs as last drawn.
   // Seated, the move keys are the rover's: no strafe leans the view.
   fx.update(me, seat ? 0 : ctl.keys, dt, hit, body.phase);
@@ -66,8 +73,11 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   }
   // A saber lock: the gauge of the tug of war, the own presses against the foe's.
   // Not a glory kill's: nobody pushes there.
-  const foe = me && sabering(me) && me.wield ? who(me.foe ?? -1) : undefined;
-  hud.duel(foe ? ((me!.pushes ?? 0) - (foe.pushes ?? 0)) / LOCK_LEAD : undefined);
+  const foe = rival(fr);
+  hud.duel(
+    foe ? ahead(me!.pushes, foe.pushes) / LOCK_LEAD : undefined,
+    Math.max((me?.lock ?? 0) - 1, 0) / TICK_HZ,
+  );
   fr.car = car;
 };
 
@@ -77,10 +87,12 @@ export const animate = (s: Match, fr: Frame) => {
     ctl,
     world,
     rd,
-    parts: { fx, body, foley },
+    parts: { fx, body, foley, hunter },
   } = s;
   const { me, dt, width, height, hit, others, seat, rovers, driving } = fr;
-  body.update(me, dt, fx.kick, width / (height || 1));
+  const foe = rival(fr);
+  const size = foe && me && sizeOf(me, hunter);
+  body.update(me, dt, fx.kick, width / (height || 1), foe, size);
   // The steps sound as the drawn feet land: the own body's now, the others' as last drawn.
   foley.me(me, hit, body.steps);
   foley.others(others, id => rd?.steps(id));

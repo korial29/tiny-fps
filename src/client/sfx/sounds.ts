@@ -239,4 +239,13 @@ export const SOUND = {
   NINJA_HOOK: 122,
   NINJA_RATTLE: 123,
   NINJA_REAP: 124,
+  /**
+   * A saber lock (layers/duel.ts; the user, 2026-12-04): the blades meet, grind on each other, are
+   * heaved by a press; then one side breaks through, or both are thrown apart.
+   */
+  DUEL_CLASH: 125,
+  DUEL_GRIND: 126,
+  DUEL_HEAVE: 127,
+  DUEL_BREAK: 128,
+  DUEL_BURST: 129,
 } as const;

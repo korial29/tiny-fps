@@ -356,12 +356,15 @@ Rule / Value
   unharmed. It also ends when the other goes down or leaves.
 - Wire: 4 bytes a player: `lock` (its high bit in `exec`'s byte), `foe` with `pressed`, `pushes`,
   `exec`. The own lock is predicted from the snapshot on: the hold, the presses, the counting.
-- Feel: The hold (`LOCK`, `locked()` in `katana.ts`): the hands before the
-  chest, the blade rising and leaning to the left, so that the two blades cross
-  in an X between the runners. It shakes, and each own press drives it on. The
-  trunk leans into the foe. Sparks crackle where the blades cross, with a buzz
-  of zaps. The HUD shows a tug-of-war gauge under the crosshair, without a
-  label.
+- Feel (`src/client/duel/`; the user, 2026-12-04: a physical struggle): the rules leave the two up to
+  3 m apart, so they are drawn closed in on each other (`near.ts`), or the foe alone in the own view.
+  `clinch.ts` keeps where the blades cross, on springs that each press of either knocks on and back,
+  the same for both, so that the blades meet in an X whoever holds them. `wrestle.ts` puts the body
+  behind the blade, the hips first, then the chest and the head: the one ahead leans over the other,
+  who bends backward; `feet.ts` shuffles the feet. `own.ts` is the same from the own eyes. The winner's
+  blade goes on through in a cut down. The sounds (`cues.ts`, `sfx/layers/duel.ts`): a clash, the
+  blades grinding, a heave a press, a break for the win, a burst for the tie. The HUD shows a
+  tug-of-war gauge under the crosshair, with CLICK! and the seconds left.
 
 ## The charged shot (the user, 2026-11-07)
 

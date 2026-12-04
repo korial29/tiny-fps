@@ -122,7 +122,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       const crowd = self ? [...others, self] : others;
       F.crowd = crowd;
       // A picture's runner moves on by its own time (poseDt); the scene's drops and dust wait.
-      animate(runners, crowd, S.posing ? S.poseDt : dt, world, tracer, rovers, S.builds, S.looks);
+      const step = S.posing ? S.poseDt : dt;
+      animate(runners, crowd, step, world, tracer, rovers, S.builds, S.looks, body?.me);
       // Each footfall since the last frame, of the others and of the own body, into the soil.
       if (prints && !S.posing) {
         for (const r of runners.values()) {

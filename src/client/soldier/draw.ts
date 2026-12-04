@@ -180,7 +180,7 @@ export const soldier = (
   r.face.update(r.dt, {
     down: p.down > 0,
     hurt: r.hurt / HURT,
-    effort: strain(p),
+    effort: Math.max(strain(p), r.clinch?.w ?? 0),
     focus: Math.max(r.aim, +!!p.charge),
     bite: smokes({ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0 }),
     shout: +(r.prog >= 0 || dashing(p) || !!r.mount),

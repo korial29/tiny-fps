@@ -101,9 +101,11 @@ export const stepping = (s?: PlayerState): boolean => walks(s) || s?.mode === MO
 
 /**
  * How fast the drawn eye catches up with a step the feet took at once, per second. Over a row of
- * low steps (the wrecked wing on Landfall, 0.15 m each) the eye then rises as on a slope.
+ * low steps (the wrecked wing on Landfall, 0.15 m each) the eye then rises as on a slope. It is
+ * the rate of a critically damped spring: the eye picks up speed and slows down, where a plain
+ * decay set off at 5 m/s on each 0.46 m stair.
  */
-export const STEP_EASE = 12;
+export const STEP_EASE = 18;
 /** The least height change in a frame taken for a step rather than a slope, metres. */
 const STEP_MIN = 0.05;
 
@@ -218,9 +220,10 @@ export const createEffects = (): Effects => {
   /** The eye height as drawn; undefined until the first state, which it starts at. */
   let h: number | undefined;
   let last: PlayerState | undefined;
-  /** The feet's height last frame, and the drawn eye's lag behind a step taken since (metres). */
+  /** The feet's height last frame, and the drawn eye's lag behind a step taken since (metres) and its speed. */
   let feet = 0;
   let lag = 0;
+  let catchUp = 0;
   const y: Spring = [0, 0];
   const p: Spring = [0, 0];
   const r: Spring = [0, 0];
@@ -335,7 +338,15 @@ export const createEffects = (): Effects => {
       // follows. Above STEP_H it was no step (a respawn); under STEP_MIN a slope of the relief.
       const rise = me?.ground && last?.ground ? me.y - feet : 0;
       const a = Math.abs(rise);
-      lag = a > STEP_H ? 0 : (lag - (a > STEP_MIN ? rise : 0)) * Math.exp(-dt * STEP_EASE);
+      if (a > STEP_H) {
+        [lag, catchUp] = [0, 0];
+      } else {
+        // Solved exactly, so that it is the same at any frame rate.
+        lag -= a > STEP_MIN ? rise : 0;
+        const j = (catchUp + STEP_EASE * lag) * dt;
+        const e = Math.exp(-dt * STEP_EASE);
+        [lag, catchUp] = [(lag + j) * e, (catchUp - STEP_EASE * j) * e];
+      }
       feet = me?.y ?? 0;
       last = me;
 

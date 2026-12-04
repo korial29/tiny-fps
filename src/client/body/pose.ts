@@ -37,7 +37,8 @@ import {
   counter,
 } from './fingers';
 import { CURLS, ROLLS, devour, loop, strokeHand } from './motion';
-import { HANDS, across, along, outOf, reach, shrug } from './reach';
+import { HANDS, across, along, outOf, reach, shrug, trunkOf, upright } from './reach';
+import type { Trunk } from './reach';
 import type { Body } from './types';
 import { clasp } from './wield';
 import type { BodyState } from './state';
@@ -160,16 +161,26 @@ export const poseOf =
     // The weapons stay out of the trunk and in sight: looking down, their grips would sink into the
     // chest or under it, so they go forward until they are clear. The katana's two grips and its
     // guard go together.
-    const out = (pts: Vec3[], to = turn) =>
-      along([0, 0, 0], fwd, Math.max(...pts.map(p => outOf(s, q.yaw, eye, add(eye, to(p))))));
+    const out = (pts: Vec3[], trunk: Trunk, facing: number, to = turn) =>
+      along(
+        [0, 0, 0],
+        [-Math.sin(facing), 0, -Math.cos(facing)],
+        Math.max(...pts.map(p => outOf(trunk, facing, eye, add(eye, to(p))))),
+      );
     st.lift = [0, 0, 0];
     const [g0, gx] = holster(st);
     // The gun's grip, the back of its body and the top of its counter, which lie toward the chest.
     const on = ([x, y, z]: Vec3): Vec3 =>
       [0, 1, 2].map(i => g0[i] + gx[0][i] * x + gx[1][i] * y - gx[2][i] * z) as Vec3;
-    st.lift = view(out([g0, on(REAR), on([0, 0.146, 0.038])]));
+    // Out of the trunk standing upright and facing the look, not of the striding one: its hips turn
+    // and lean at each change of direction, and the gun jumped up to 25 cm in the view with them.
+    // In a slide the trunk lies back for good.
+    const [a0, b0] = trunkOf(s);
+    const [a1, b1] = upright(s, eye, yaw, pitch);
+    const still: Trunk = [mix(a1, a0, st.w.slide), mix(b1, b0, st.w.slide)];
+    st.lift = view(out([g0, on(REAR), on([0, 0.146, 0.038])], still, yaw));
     const clear = sw
-      ? out([sw.at, along(sw.at, sw.g, -BACK), along(sw.at, sw.g, BASE)], keep)
+      ? out([sw.at, along(sw.at, sw.g, -BACK), along(sw.at, sw.g, BASE)], [a0, b0], q.yaw, keep)
       : st.lift;
     // The gun hand's wrist: the grip is 8 cm along the fingers from it and 2 cm toward the palm.
     const [gp, ga] = holster(st);

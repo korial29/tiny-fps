@@ -26,8 +26,9 @@ export interface Body {
   /**
    * Where the look ray ends, in the camera's space (right, up, forward), each frame: the gun points
    * at it, at least 3 m out, so that the beam leaves the emitter along its long axis.
+   * With `dt` it follows a change of distance smoothly, else at once.
    */
-  aim(target: Vec3): void;
+  aim(target: Vec3, dt?: number): void;
   /** The muzzle of the gun in the right hand, in the camera's space (right, up, forward), as of the last update. */
   muzzle(): Vec3;
   /** How far a share of the trunk's twist in a cut has turned the body as of the last update (radians, trunk()): the drawn view turns with it. */

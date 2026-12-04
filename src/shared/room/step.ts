@@ -91,7 +91,7 @@ export const stepping = {
           this.enter(p);
         }
       }
-      // The bolt drains him: 1 hp each RAIL_DRAIN ticks after its first touch.
+      // The ring's shock drains him: 1 hp each RAIL_DRAIN ticks after its first.
       p.burn = slow ? (p.burn ?? 0) + 1 : 0;
       if (slow && !(p.burn % RAIL_DRAIN)) {
         this.fry(p);

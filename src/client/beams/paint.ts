@@ -37,6 +37,7 @@ import {
   SPLASH_WIDE,
   BOLT,
   ZAP,
+  ZAP_GRIP,
   KINK,
   CANNON_TRAIL,
   DISC_TRAIL,
@@ -66,7 +67,7 @@ export interface Scene {
   sparks: Spark[];
   bolts: Bolt[];
   balls: Orb[];
-  zaps: { a: Vec3; b: Vec3 }[];
+  zaps: { a: Vec3; b: Vec3; k?: number }[];
   hot: { p: Vec3; k: number }[];
   rays: { p: Vec3; age: number; from?: Vec3 }[];
   lasers: { a: Vec3; b: Vec3; age: number }[];
@@ -372,7 +373,10 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
   for (const m of melts) {
     drawMelt(out, m);
   }
-  for (const { a, b } of zaps) {
+  for (const { a, b, k: grip = 0 } of zaps) {
+    // A bolt that has held its target a while is up to ZAP_GRIP times as thick, its halo brighter.
+    const wide = 1 + (ZAP_GRIP - 1) * grip;
+    const glow = ZAP.map(([w, rgb]) => [w * wide, rgb.map(c => c * (1 + 0.2 * grip))] as const);
     // Kinks every KINK metres or so, thrown across by a tenth of that, the ends held; a branch
     // leaves a kink and forks off for three more.
     const d = sub(b, a);
@@ -396,7 +400,7 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
     ] as [Vec3[], number][]) {
       for (let i = 1; i < path.length; i++) {
         // Thinner near the eye, so that the own bolt does not fill the view.
-        ZAP.forEach(([w, rgb], z) =>
+        glow.forEach(([w, rgb], z) =>
           ribbon(out, path[i - 1], path[i], w * k, rgb, eye, 0.01 * z, w * k, 0.35),
         );
       }

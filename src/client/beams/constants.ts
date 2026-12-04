@@ -63,6 +63,8 @@ export const ZAP: [number, number[]][] = [
   [0.035, [0.45, 0.3, 1.5]],
   [0.009, [1.6, 1.3, 3]],
 ];
+/** How much thicker it is at the full strength of its hold on a target. */
+export const ZAP_GRIP = 2;
 export const KINK = 0.6;
 /** Balls that light what they pass, the nearest first. */
 export const LIT = 4;

@@ -116,8 +116,9 @@ export const createState = (
   beast: (id: number) => boolean,
   hunter: (id: number) => boolean,
   ninja: (id: number) => boolean,
+  team: (id: number) => number | undefined,
 ): CombatState => {
-  const cues = createCues(world, audio, tracer, balls, voice, bodyOf, beast, hunter);
+  const cues = createCues(world, audio, tracer, balls, voice, bodyOf, beast, hunter, team);
   const { rate } = cues;
   /**
    * A ninja's throw or shot, heard from `at` (his own when undefined): by the weapon in his hand

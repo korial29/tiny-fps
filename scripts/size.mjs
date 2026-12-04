@@ -144,7 +144,7 @@ const BUDGETS = [
   // 366,592 B: the deathmatch mode, approved by the user 2026-12-03.
   // 385,024 B: the ninja's grapple, approved by the user 2026-12-04.
   // 389,120 B: the blade duel's struggle and sounds, approved by the user 2026-12-04.
-  { file: 'dist/index.js', max: 392_192 }, // the ninja's explosive bombs, approved by the user 2026-12-04
+  { file: 'dist/index.js', max: 393_216 }, // the Tesla link gun, approved by the user 2026-12-04 (384 KB, from 383 KB)
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).

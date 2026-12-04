@@ -1,6 +1,7 @@
 // A vehicle's health through the room (the user, 2026-11-12): what each weapon takes from a hull,
 // whose shots count, the hull and its crew apart, the explosion at 0, the wreck and the vehicle
 // parked afresh.
+import { LINK_RAMP } from './tesla/link';
 import { describe, expect, it } from 'vitest';
 import { loaded } from '../../test/loaded';
 import { duo } from '../../test/teams';
@@ -12,9 +13,7 @@ import {
   NADE_HP,
   NADE_R,
   NADE_MAX,
-  RAIL_DRAIN,
   RAIL_MAX,
-  RAIL_TICKS,
   RIFLE_COOL,
   RIFLE_MAX,
   BOLT_GRAZE,
@@ -197,6 +196,12 @@ describe('a vehicle parked afresh', () => {
   });
 });
 
+/** Cy's bolt has held the second vehicle to within a step of its next hp. */
+const held = (m: Match) => {
+  const cy = m.room['players']().find(p => p.state === m.state(m.cy))!;
+  cy.link = { foe: -2, held: LINK_RAMP, at: m.room['ticks'], owed: 0.99 };
+};
+
 describe('what each weapon takes from an enemy vehicle', () => {
   it('a plasma ball takes its power: 1 a plain shot, CHARGE_MAX a full charge', () => {
     const m = match();
@@ -256,24 +261,23 @@ describe('what each weapon takes from an enemy vehicle', () => {
     expect(hp(m)).toEqual([10, 10 - 8 / BOLT_GRAZE, 10, 10]);
   });
 
-  it('the rail gun’s bolt sears it: 1 at the first touch, 1 more each RAIL_DRAIN ticks, RAIL_TICKS after it lets go', () => {
+  it('the rail gun’s bolt hurts it the faster the longer it holds it, and no more once let go', () => {
     const m = match();
     gunner(m, { rail: RAIL_MAX });
     m.ticks(SNAP_EVERY);
-    m.hold(m.cy, 1, RAIL | FIRE, DOWN);
-    expect(hp(m)[1]).toBe(9);
-    expect(m.state(m.cy).hits).toBe(1);
-    // Held on: no second first touch.
-    m.hold(m.cy, RAIL_DRAIN - 2, RAIL | FIRE, DOWN);
-    expect(hp(m)[1]).toBe(9);
-    m.hold(m.cy, 2, RAIL | FIRE, DOWN);
-    expect(hp(m)[1]).toBe(8);
-    expect(m.state(m.cy).hits).toBe(1);
-    // Let go: it burns RAIL_TICKS more, then no further.
-    m.hold(m.cy, RAIL_TICKS + RAIL_DRAIN, 0);
-    expect(hp(m)[1]).toBe(8 - RAIL_TICKS / RAIL_DRAIN);
-    m.ticks(4 * RAIL_DRAIN);
-    expect(hp(m)[1]).toBe(8 - RAIL_TICKS / RAIL_DRAIN);
+    const held = (n: number) => {
+      const was = hp(m)[1]!;
+      for (let k = 0; k < n; k++) {
+        m.hold(m.cy, 1, RAIL | FIRE, DOWN);
+      }
+      return was - hp(m)[1]!;
+    };
+    const [first, second] = [held(40), held(40)];
+    expect(second).toBeGreaterThan(first);
+    const left = hp(m)[1];
+    m.hold(m.cy, 1, 0);
+    m.ticks(240);
+    expect(hp(m)[1]).toBe(left);
   });
 
   it('a grenade takes NADE_HP on the hull, less beside it, nothing behind a wall', () => {
@@ -362,6 +366,7 @@ describe('what each weapon takes from an enemy vehicle', () => {
     // The rover is put 30 m further south: Cy still draws it where it was.
     m.cars()[1].z += 30;
     m.ticks(SNAP_EVERY);
+    held(m);
     m.hold(m.cy, 1, RAIL | FIRE, { ...DOWN, view: then });
     expect(hp(m)[1]).toBe(9);
     // A ball flies through the place it has left.
@@ -430,6 +435,7 @@ describe('the hull and its crew', () => {
     m.board(m.bob, 1);
     gunner(m, { rail: RAIL_MAX, rifle: RIFLE_MAX, nades: NADE_MAX });
     m.ticks(SNAP_EVERY);
+    held(m);
     m.hold(m.cy, 1, RAIL | FIRE, DOWN);
     expect(hp(m)[1]).toBe(9);
     expect(m.state(m.bob)).toMatchObject({ hp: HP_MAX, slow: 0 });
@@ -612,7 +618,7 @@ describe('a new match, a new map, an empty room', () => {
     expect(m.cars().map(r => [r.x, r.z, r.hp, r.wreck, r.driver])).toEqual(
       park(W).map(r => [r.x, r.z, r.hp, r.wreck, NOBODY]),
     );
-    expect(m.room['wear'].every(w => !w.graze && !w.sear)).toBe(true);
+    expect(m.room['wear'].every(w => !w.graze)).toBe(true);
   });
 
   it('parks them afresh when the room empties', () => {

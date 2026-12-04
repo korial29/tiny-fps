@@ -27,6 +27,8 @@ export const createCombat = (
   hunter: (id: number) => boolean = () => false,
   /** Whether a player is a ninja: his own weapons throw steel and wood, not plasma (the user, 2026-11-30). */
   ninja: (id: number) => boolean = () => false,
+  /** A player's team: a rail gun's bolt stops on an enemy. */
+  team: (id: number) => number | undefined = () => undefined,
 ): Combat => {
   // Every stage reads and writes this one state, made once here (state.ts).
   const s = createState(
@@ -43,6 +45,7 @@ export const createCombat = (
     beast,
     hunter,
     ninja,
+    team,
   );
   return {
     lock(at) {

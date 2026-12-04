@@ -101,8 +101,8 @@ export const hunting = {
 
   /**
    * The rail gun's ring of `p` at the view tick `view`: every enemy within RING_R of him as `p` drew
-   * him, within RING_H of his height and in sight of his chest, is drained as the bolt drains (a
-   * first hp at once) and, still up and in no lock, shocked out of the ring. One hit for `p`.
+   * him, within RING_H of his height and in sight of his chest, is electrocuted for RAIL_TICKS (a
+   * first hp at once, slowed) and, still up and in no lock, shocked out of the ring. One hit for `p`.
    */
   ring(this: Room, p: Player, view: number | undefined): void {
     const me = p.state;
@@ -134,7 +134,6 @@ export const hunting = {
     }
   },
 
-  /** 1 hp of the bolt's drain to `foe`, as his railer deals it; if it puts him down he is disintegrated (`fried`). */
   /** The map's flames (WorldDef.fires) burn a body in them: FIRE_HP on the first tick, then each FIRE_TICKS, nobody's hit. */
   scorch(this: Room, p: Player): void {
     const { x, y, z, hp } = p.state;
@@ -151,16 +150,10 @@ export const hunting = {
     }
   },
 
-  fry(this: Room, foe: Player): void {
-    const r = foe.railer?.state ?? foe.state;
-    foe.state.fried = this.shot(
-      foe,
-      1,
-      foe.railer,
-      foe.state.x - r.x,
-      foe.state.z - r.z,
-      FRAG.RAIL,
-    );
+  /** `hp` of the rail gun's lightning to `foe` from `by`; if it puts him down he is disintegrated (`fried`). */
+  fry(this: Room, foe: Player, by = foe.railer, hp = 1): void {
+    const r = by?.state ?? foe.state;
+    foe.state.fried = this.shot(foe, hp, by, foe.state.x - r.x, foe.state.z - r.z, FRAG.RAIL);
   },
 
   /**

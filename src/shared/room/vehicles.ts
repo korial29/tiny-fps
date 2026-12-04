@@ -1,4 +1,4 @@
-import { NADE_HP, NADE_R, RAIL_DRAIN } from '../constants/guns';
+import { NADE_HP, NADE_R } from '../constants/guns';
 import { PLAYER_R, VEHICLE } from '../constants/core';
 import { felled } from '../gun';
 import { floorAt, heightOf, respawn, stumble } from '../physics';
@@ -208,8 +208,7 @@ export const driving = {
 
   /**
    * A vehicle's clock outside its driver's inputs: a wreck is parked afresh after VEHICLE.WRECK
-   * ticks; a hull the rail gun's bolt sears loses 1 hp each RAIL_DRAIN ticks after its first touch;
-   * a ship short of missiles loads one each SHIP.RELOAD ticks.
+   * ticks; a ship short of missiles loads one each SHIP.RELOAD ticks.
    */
   dock(this: Room, r: Rover, k: number): void {
     if (r.wreck) {
@@ -218,14 +217,7 @@ export const driving = {
       }
       return;
     }
-    const w = this.wear[k];
-    if (w.sear) {
-      w.sear--;
-      if (!(++w.burn % RAIL_DRAIN)) {
-        this.hurt(r, 1, w.by, w.team);
-      }
-    }
-    if (!r.ship || r.wreck) {
+    if (!r.ship) {
       return;
     }
     this.rearm[k] = (r.nades ?? 0) < SHIP.MISSILES ? (this.rearm[k] ?? 0) + 1 : 0;

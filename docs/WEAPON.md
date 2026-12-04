@@ -479,13 +479,14 @@ Rule / Value
 - Hit: Host only. `beam()` (`rail.ts`) runs from the eye along the look to the
   first brush within `RAIL_RANGE` (30 m), or to the first enemy as the shooter
   saw him (`Room.rewind`).
-- Drain: The bolt sets the enemy's `slow` to `RAIL_TICKS` (180) on every step it
-  touches him. The first touch, when he was not drained, takes 1 hp and counts a
-  hit. After that the host takes 1 hp every `RAIL_DRAIN` (60) of his steps while
-  `slow` runs (`Player.burn`). While `slow` runs, `move()` caps his speed on the
-  floor plane at `SLOW_SPEED` (3 m/s). Going down ends the drain.
-- Fried: A drain point that puts him down sets `fried`. Respawning clears it
-  (`STILL`).
+- Damage (the user, 2026-12-04, after Unreal Tournament 2004's link gun): the
+  longer the bolt holds one enemy, the faster it hurts (`tesla/link.ts`): from 3
+  to 10 hp a second (`LINK_HP`) over `LINK_RAMP` (90 ticks), so 8 hp go in 1.33
+  s. Off him for more than `LINK_GRACE` (12 ticks), or on another, it starts
+  again. A hull takes half (`LINK_HULL`). It neither slows nor shocks, and stops
+  when it leaves him: only the ring electrocutes (`slow`, `Player.burn`).
+- Fried: A point of its lightning, the bolt's or the ring's, that puts him down
+  sets `fried`. Respawning clears it (`STILL`).
 - Wire: 3 more bytes per player (55): the lightning plus one; `railed`, `inRail`
   and `zapping` in one byte; `slow`. `fried` is bit 4 of the `lost` byte. Keys
   take 12 bits.
@@ -509,8 +510,8 @@ Rule / Value
   pitch swung up and down by 35 % 1.6 times a second (`WAIL` in
   `combat/constants.ts`). Another runner's bolt crackles with the same swing.
 - Bolt: `lightning()` in `beams/tracer.ts` takes this frame's bolts. Each is a
-  jagged violet-white line from the muzzle to where the look meets a wall, with
-  a fork and sparks at the end. It is redrawn every frame and is thinner near
+  jagged violet-white line from the muzzle to the first enemy or wall on the look,
+  up to `ZAP_GRIP` times as thick as it holds him (its buzz rises too), with a fork and sparks at the end. It is redrawn every frame and is thinner near
   the eye. A crackle (`SOUND.RAIL`) plays every 0.09 s while the bolt is held. A
   drained runner crackles.
 - Disintegration: `dissolve()` in `soldier.ts`, over `FRY` (0.9 s) from the
@@ -1019,8 +1020,8 @@ Rule / Value
   (`STRIKE.RING`).
 - Hit: Host only (`Room.ring()`): every enemy within `RING_R` (4 m) on the floor
   plane of the shooter as he drew them, within `RING_H` (2.5 m) of his height
-  and with no brush between the two chests, takes 1 hp at once and is drained as
-  the bolt drains (`slow` `RAIL_TICKS`), then, still up and in no lock, shocked:
+  and with no brush between the two chests, takes 1 hp at once and is electrocuted (`slow` `RAIL_TICKS`: 1 hp
+  a second for 3 s, slowed), then, still up and in no lock, shocked:
   `SHOCK_TICKS` thrown `SHOCK_KNOCK` out of the ring, `zap`. One hit for the
   shooter.
 - Feel: `tesla()` in `beams/tracer.ts`: a jagged loop of the bolt's lightning
@@ -1070,8 +1071,8 @@ Rule / Value
   (`STRIKE.RING`).
 - Hit: Host only (`Room.ring()`): every enemy within `RING_R` (4 m) on the floor
   plane of the shooter as he drew them, within `RING_H` (2.5 m) of his height
-  and with no brush between the two chests, takes 1 hp at once and is drained as
-  the bolt drains (`slow` `RAIL_TICKS`), then, still up and in no lock, shocked:
+  and with no brush between the two chests, takes 1 hp at once and is electrocuted (`slow` `RAIL_TICKS`: 1 hp
+  a second for 3 s, slowed), then, still up and in no lock, shocked:
   `SHOCK_TICKS` thrown `SHOCK_KNOCK` out of the ring, `zap`. One hit for the
   shooter.
 - Feel: `tesla()` in `beams.ts`: a jagged loop of the bolt's lightning just off

@@ -118,9 +118,8 @@ export const PICK_H = 1;
 /**
  * The rail gun (rail.ts, the user, 2026-11-07), a Tesla gun: taken at the team's third rack with
  * RAIL_MAX ticks of lightning, it throws a bolt RAIL_RANGE metres to the first wall or enemy on
- * every step FIRE is held, one tick spent each RAIL_SPEND steps (8 s in all, the user 2026-11-08). An enemy the bolt touches is drained while it
- * does and RAIL_TICKS (3 s) after: 1 hp at the first touch, then 1 more each RAIL_DRAIN ticks, his
- * speed on the floor plane held under SLOW_SPEED. Ticks are u8 on the wire.
+ * every step FIRE is held, one tick spent each RAIL_SPEND steps (8 s in all, the user 2026-11-08). The longer it holds an enemy, the
+ * faster it hurts (tesla/link.ts, the user, 2026-12-04). Ticks are u8 on the wire.
  */
 export const RAIL_MAX = 240;
 export const RAIL_SPEND = 2;
@@ -140,7 +139,7 @@ export const HEAT_LOCK = 0;
  * The rail gun's ring (the user, 2026-11-23): G or the right button with it in hand spends RING_COST
  * ticks of the capsule in one discharge round the player, which overheats the gun (HEAT_MAX, 2 s to
  * cool; the user asked for a smaller one than the first 6 m). Every enemy within RING_R metres on the floor plane and RING_H of his height, in sight of
- * his chest, takes 1 hp, is drained as the bolt drains (RAIL_TICKS, slowed under SLOW_SPEED) and
+ * his chest, takes 1 hp, then 1 more each RAIL_DRAIN ticks for RAIL_TICKS (3 s), slowed under SLOW_SPEED, and is
  * shocked as a katana shocks (SHOCK_TICKS, thrown out of the ring).
  */
 export const [RING_COST, RING_R, RING_H] = [20, 4, 2.5];

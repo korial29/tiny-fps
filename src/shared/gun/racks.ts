@@ -98,16 +98,20 @@ export const restock = (p: PlayerState, w: World, kit: Kit, armed: boolean) => {
   }
   p.inRifle = inRifle;
   // The flak rack loads the shotgun's two barrels with the shells, on arrival, for a class that
-  // takes it (Kit.flak: the marine's); it fills the Hunter's wrist laser, which has no barrels.
+  // takes it (Kit.flak: the marine's). The Hunter's wrist laser, in the same fields, is on the rocket rack.
   const inFlak = near('flak');
-  if (armed && gear && kit.flak && inFlak && !p.inFlak) {
-    [p.flak, p.shells] = [kit.flak, kit.hunter ? 0 : FLAK_LOAD];
+  if (armed && gear && kit.flak && !kit.hunter && inFlak && !p.inFlak) {
+    [p.flak, p.shells] = [kit.flak, FLAK_LOAD];
   }
   p.inFlak = inFlak;
   // The rocket launcher's, its barrels empty: they load as it fires (rocket/trigger.ts).
   const inRocket = near('rocket');
   if (armed && gear && kit.rocket && inRocket && !p.inRocket) {
     p.rockets = kit.rocket;
+  }
+  // The Hunter's wrist laser: every map has this rack, not the flak shotgun's.
+  if (armed && kit.hunter && inRocket && !p.inRocket) {
+    p.flak = kit.flak;
   }
   p.inRocket = inRocket;
   // Never more than the class carries: a change of class keeps no marine's ammo on a ninja, and

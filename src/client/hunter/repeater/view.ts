@@ -10,10 +10,12 @@ import { ID } from '../../store';
 import { inv } from '../../body/constants';
 
 /** The right wrist then (view space: right, up, forward), and where the back of the forearm faces. */
-const WRIST: Vec3 = [0.19, -0.2, 0.44];
-const BACK: Vec3 = [0.9, 0.4, 0];
+const WRIST: Vec3 = [0.2, -0.235, 0.44];
+const BACK: Vec3 = [1, -0.08, 0];
 /** A runner's right wrist then: metres out from the shoulder along the shot, and under it. */
-const OUT = [0.46, 0.08];
+const OUT = [0.41, 0.15];
+/** How far a runner's arm is up between two shots: it still swings a little with his stride. */
+export const READY = 0.93;
 /** Seconds the arm takes to come up, or go down. */
 const RAISE = 0.2;
 
@@ -31,10 +33,15 @@ const extend = (
   w: number,
 ) => {
   const was = q.rot.slice();
-  // The elbow a forearm's length back from the wrist along the shot: the arm bends toward it.
-  const elbow = along(to, ahead, -Math.hypot(...sub(s.pos[J.HAND_R], s.pos[J.FOREARM_R])));
-  const middle = s.pos[J.ARM_R].map((v, i) => (v + to[i]) / 2) as Vec3;
-  reach(q, s, J.ARM_R, to, unit(sub(elbow, middle)));
+  // The elbow a forearm's length back from the wrist along the shot, brought to the upper arm's
+  // length from the shoulder: the wrist goes with it, so the forearm lies on the shot exactly.
+  const [shoulder, was0, was1] = [s.pos[J.ARM_R], s.pos[J.FOREARM_R], s.pos[J.HAND_R]];
+  const fore0 = Math.hypot(...sub(was1, was0));
+  const bent = unit(sub(along(to, ahead, -fore0), shoulder));
+  const elbow = along(shoulder, bent, Math.hypot(...sub(was0, shoulder)));
+  const wrist = along(elbow, ahead, fore0);
+  const middle = shoulder.map((v, i) => (v + wrist[i]) / 2) as Vec3;
+  reach(q, s, J.ARM_R, wrist, unit(sub(elbow, middle)));
   const solved = solve(q);
   const fore = unit(sub(solved.pos[J.HAND_R], solved.pos[J.FOREARM_R]));
   q.rot[J.FOREARM_R] = mul(inv(solved.rot[J.ARM_R]), frame(unit(across(back, fore)), fore));
@@ -42,6 +49,25 @@ const extend = (
   for (const j of [J.ARM_R, J.FOREARM_R, J.HAND_R]) {
     q.rot[j] = slerp(was[j], q.rot[j], w);
   }
+};
+
+/** What moves the own arm: the stride's phase (turns) and size, the clock and the seconds since the last shot. */
+interface Life {
+  phase: number;
+  amp: number;
+  clock: number;
+  since: number;
+}
+
+/** The own wrist's place (view space): it breathes, bobs with the stride and is kicked back by each shot. */
+const held = ({ phase, amp, clock, since }: Life): Vec3 => {
+  const stride = 2 * Math.PI * phase;
+  const kick = Math.max(0, 1 - since / 0.07) ** 2;
+  return [
+    WRIST[0] + 0.011 * amp * Math.sin(stride) + 0.0015 * Math.sin(clock * 1.1),
+    WRIST[1] + 0.008 * amp * Math.cos(2 * stride) + 0.003 * Math.sin(clock * 1.9) + 0.002 * kick,
+    WRIST[2] - 0.009 * kick,
+  ];
 };
 
 /**
@@ -55,7 +81,11 @@ export const aimArm = (
   turn: (v: Vec3) => Vec3,
   target: Vec3,
   w: number,
-) => extend(q, s, add(eye, turn(WRIST)), unit(turn(sub(target, WRIST))), turn(BACK), w);
+  life: Life,
+) => {
+  const wrist = held(life);
+  extend(q, s, add(eye, turn(wrist)), unit(turn(sub(target, wrist))), turn(BACK), w);
+};
 
 /** A runner's pose with his right arm `w` of the way to aiming the laser at `target`, out from the shoulder. */
 export const aimRunner = (
@@ -68,6 +98,6 @@ export const aimRunner = (
   const from = s.pos[J.ARM_R];
   const ahead = unit(sub(target, from));
   const [x, y, z] = along(from, ahead, OUT[0]);
-  extend(q, s, [x, y - OUT[1], z], ahead, [-ahead[2], 0.4, ahead[0]], w);
+  extend(q, s, [x, y - OUT[1], z], ahead, [-ahead[2], 0, ahead[0]], w);
   return q;
 };

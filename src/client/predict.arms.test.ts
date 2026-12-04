@@ -88,7 +88,7 @@ describe('prediction against the room', () => {
   }, 60_000);
 
   it('agrees with the host exactly with the Hunter’s wrist laser: the rack, the stream, the switches, under every lag', () => {
-    const rack = ROOFTOPS.teams[0].flak!;
+    const rack = ROOFTOPS.teams[0].rocket!;
     const from = ROOFTOPS.teams[0].spawns[0];
     const yaw = Math.atan2(-(rack[0] - from[0]), -(rack[2] - from[2]));
     const d = Math.hypot(rack[0] - from[0], rack[2] - from[2]);

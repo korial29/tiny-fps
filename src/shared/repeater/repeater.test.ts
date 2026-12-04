@@ -1,7 +1,7 @@
 // The Hunter's wrist laser: its trigger, its rack, its guided shots and its lock through the room.
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
-import { FLAK_LOAD, FLAK_MAX } from '../flak/constants';
+import { ROCKET_MAX } from '../rocket/constants';
 import { HUNTER_LASER_LOCK } from '../constants/guns';
 import { STRIKE, step } from '../gun';
 import { KITS, ROLE } from '../kit';
@@ -22,8 +22,8 @@ const EAST = -Math.PI / 2;
 const ARENA: WorldDef = {
   brushes: [{ min: [-100, -5, -100], max: [100, 1, 100], top: TEX.TILE, side: TEX.BRICK }],
   teams: [
-    { ...duo([[0, 1, 0, EAST]])[0], base: [-60, 1, 4], flak: [-20, 1, 52] },
-    { ...duo([[40, 1, 0, EAST]])[1], base: [60, 1, 4], flak: [60, 1, 52] },
+    { ...duo([[0, 1, 0, EAST]])[0], base: [-60, 1, 4], rocket: [-20, 1, 52] },
+    { ...duo([[40, 1, 0, EAST]])[1], base: [60, 1, 4], rocket: [60, 1, 52], flak: [60, 1, 40] },
   ],
   floor: -20,
   sun: { dir: [0, 1, 0], color: [1, 1, 1] },
@@ -43,7 +43,7 @@ const hunter = (over: Partial<PlayerState> = {}): PlayerState =>
   Object.assign(spawn(0, world, 0, 0, KITS[ROLE.HUNTER]), over);
 
 describe('the Hunter’s wrist laser', () => {
-  it('is not on him at the spawn; the flak rack gives it full, again on each arrival only', () => {
+  it('is not on him at the spawn; the rocket rack gives it full, again on each arrival only', () => {
     const p = hunter();
     go(p, LASER);
     expect(p).toMatchObject({ flak: -1, flaked: false, wield: true });
@@ -73,11 +73,10 @@ describe('the Hunter’s wrist laser', () => {
     expect(q).toMatchObject({ flak: 50, reload: 0 });
   });
 
-  it('leaves the marine his shotgun and the ninja nothing at that rack', () => {
+  it('leaves the marine his rocket launcher and the ninja nothing at that rack', () => {
     const m = Object.assign(spawn(0, world, 0, 0, KITS[ROLE.MARINE]), { x: -20, z: 52 });
     go(m, LASER, 1, ROLE.MARINE);
-    expect(m).toMatchObject({ flak: FLAK_MAX, shells: FLAK_LOAD, flaked: true });
-    expect(go(m, LASER | FIRE, 1, ROLE.MARINE)).toEqual([STRIKE.FLAK]);
+    expect(m).toMatchObject({ rockets: ROCKET_MAX, flak: -1, flaked: false });
     const n = Object.assign(spawn(0, world, 0, 0, KITS[ROLE.NINJA]), { x: -20, z: 52 });
     go(n, LASER, 1, ROLE.NINJA);
     expect(n).toMatchObject({ flak: -1, flaked: false });

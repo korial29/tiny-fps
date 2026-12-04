@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
 import { CHARGE_TAP, CHARGE_TICKS } from '../constants/guns';
-import { DAZE_TICKS } from '../constants/blade';
 import { HP_MAX } from '../constants/health';
 import { RUN_SPEED } from '../constants/core';
 import { STRIKE, step } from '../gun';
@@ -24,7 +23,6 @@ import {
   KUNAIS,
   KUNAI_HAND,
   KUNAI_COOL,
-  FAN_GAP,
   FAN_SPREAD,
   KUNAI_HP,
   KUNAI_WIND,
@@ -38,13 +36,6 @@ import {
   SHURIKEN_WIND,
   SMOKES,
   SMOKE_WIND,
-  SPIKE,
-  SPIKES,
-  SPIKE_RELOAD,
-  SPIKE_HP,
-  SPIKE_VOLLEY,
-  SPIKE_WIND,
-  VENOM_TICKS,
 } from './constants';
 
 const [MARINE, NINJA] = [KITS[ROLE.MARINE], KITS[ROLE.NINJA]];
@@ -87,8 +78,8 @@ const go = (p: PlayerState, keys: number, n = 1, kit = NINJA) => {
 const ARMED: Partial<PlayerState> = {
   ammo: ARROWS,
   mag: 1,
-  rail: SPIKES,
-  cap: SPIKE_VOLLEY,
+  rail: 0,
+  cap: 1,
   rifle: KUNAIS,
   clip: KUNAI_HAND,
   nades: SMOKES,
@@ -112,10 +103,10 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
     Object.assign(p, STILL, { x: -20, z: 43, y: 1 });
     go(p, 0);
     expect(p).toMatchObject({ ammo: ARROWS, mag: 1 });
-    // The rail gun rack: his bo-shuriken, a volley in hand.
+    // The rail gun rack: his kusarigama, its chain in hand.
     Object.assign(p, STILL, { x: -20, z: 46, y: 1 });
     go(p, RAIL);
-    expect(p).toMatchObject({ rail: SPIKES, cap: SPIKE_VOLLEY, railed: true });
+    expect(p).toMatchObject({ rail: 0, cap: 1, railed: true });
     // The rifle rack: his kunai and smoke bombs.
     Object.assign(p, STILL, { x: -20, z: 49, y: 1 });
     go(p, RIFLE);
@@ -183,27 +174,6 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
     expect(top({ wield: false, charge: 20 }, FORWARD)).toBeCloseTo(free * NINJA.slow, 3);
   });
 
-  it('throws one bo-shuriken on a click, the volley on G, the next in hand SPIKE_RELOAD later (the user, 2026-12-03)', () => {
-    const one = ninja();
-    go(one, RAIL);
-    // The click winds the throw up: nothing leaves, nothing is spent until SPIKE_WIND ticks later.
-    expect(go(one, RAIL | FIRE)).toBe(STRIKE.NONE);
-    expect(go(one, RAIL, SPIKE_WIND - 1)).toBe(STRIKE.NONE);
-    expect([one.rail, one.cap]).toEqual([SPIKES, SPIKE_VOLLEY]);
-    expect(go(one, RAIL)).toBe(STRIKE.SHOT);
-    const after = Array.from({ length: 30 }, () => go(one, RAIL));
-    expect(after.includes(STRIKE.SHOT)).toBe(false);
-    expect([one.power, one.rail, one.cap]).toEqual([SPIKE, SPIKES - 1, SPIKE_VOLLEY - 1]);
-    const p = ninja();
-    go(p, RAIL);
-    go(p, RAIL | SPECIAL);
-    const volley = Array.from({ length: SPIKE_WIND + SPIKE_VOLLEY * FAN_GAP }, () => go(p, RAIL));
-    expect(volley.filter(x => x === STRIKE.SHOT).length).toBe(SPIKE_VOLLEY);
-    expect([p.rail, p.burst ?? 0]).toEqual([SPIKES - SPIKE_VOLLEY, 0]);
-    go(p, RAIL, SPIKE_RELOAD + 1);
-    expect(p.cap).toBe(SPIKE_VOLLEY);
-  });
-
   it('spreads a volley in a level line, the first down the look, and throws single ones straight', () => {
     // Which side of the look each flies (the vertical of look × its way).
     const side = (p: PlayerState, b: Flying) => -Math.cos(p.yaw) * b.dx + Math.sin(p.yaw) * b.dz;
@@ -220,17 +190,15 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
       }
       return out;
     };
-    for (const slot of [FISTS, RAIL]) {
-      const [a, b, c] = thrown(slot, SPECIAL);
-      expect(a).toBeCloseTo(0, 6);
-      expect(Math.abs(b)).toBeCloseTo(Math.sin(FAN_SPREAD), 5);
-      expect(c).toBeCloseTo(-b, 5);
-      // A click, and FIRE held: all down the look.
-      for (const held of [1, 30]) {
-        const single = thrown(slot, FIRE, held);
-        expect(single.length).toBeGreaterThan(held > 1 ? 1 : 0);
-        single.forEach(x => expect(x).toBeCloseTo(0, 6));
-      }
+    const [a, b, c] = thrown(FISTS, SPECIAL);
+    expect(a).toBeCloseTo(0, 6);
+    expect(Math.abs(b)).toBeCloseTo(Math.sin(FAN_SPREAD), 5);
+    expect(c).toBeCloseTo(-b, 5);
+    // A click, and FIRE held: all down the look.
+    for (const held of [1, 30]) {
+      const single = thrown(FISTS, FIRE, held);
+      expect(single.length).toBeGreaterThan(held > 1 ? 1 : 0);
+      single.forEach(x => expect(x).toBeCloseTo(0, 6));
     }
   });
 
@@ -362,16 +330,6 @@ describe('the ninja’s weapons through the room', () => {
     c.send(0, 10);
     expect(c.foe.down).toBeGreaterThan(0);
     expect(HP_MAX).toBe(c.hp);
-  });
-
-  it('poisons with bo-shuriken: dazed VENOM_TICKS, held at the daze’s slowest past DAZE_TICKS', () => {
-    const d = duel();
-    d.send(RAIL);
-    d.send(RAIL | FIRE);
-    d.send(RAIL, 30);
-    expect(d.hp - d.foe.hp).toBe(SPIKE_HP);
-    expect(d.foe.daze).toBeGreaterThan(DAZE_TICKS);
-    expect(d.foe.daze).toBeLessThanOrEqual(VENOM_TICKS);
   });
 
   it('throws smoke bombs that hurt no one', () => {

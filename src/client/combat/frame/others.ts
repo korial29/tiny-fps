@@ -1,8 +1,10 @@
 // Each other player's frame: his shots, cries, charge and dash, cuts, blows and weapons, from what he was.
+import { hookIn } from '../../ninja/kusarigama/view';
 import { throwHand } from '../../ninja/wind';
 import { CHARGE_MAX, CHARGE_TAP } from '../../../shared/constants/guns';
 import { strike } from '../../../shared/blade';
 import { powerOf } from '../../../shared/gun';
+import { reaping } from '../../../shared/ninja/hook';
 import { eyeHeight } from '../../../shared/physics';
 import { lobbed } from '../../../shared/plasma';
 import type { PlayerState } from '../../../shared/types';
@@ -13,7 +15,7 @@ import { basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { SOUND } from '../../sfx/sounds';
 import { HEAVY_CUE, FIST_CUE, THUD } from '../constants';
-import { filled, heat } from '../cues';
+import { begun, filled, heat } from '../cues';
 import { swung, life, dreadful } from '../events';
 import { blast, bucked } from '../flak';
 import { fists } from '../state';
@@ -82,6 +84,9 @@ const lifeAndCharge = (s: CombatState, p: PlayerState, at: Vec3, hot: { p: Vec3;
       audio.play(SOUND.SHRIEK, at, -1.9, rate());
     }
   }
+  if (charged !== undefined && s.ninja(p.id) && hookIn(p) && begun(p.charge, charged)) {
+    s.cues.kusari(p, at);
+  }
   s.charges.set(p.id, p.charge ?? 0);
   s.dashed.set(p.id, p.dash);
   if (
@@ -113,6 +118,9 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
     if (me && !me.down && strike(s.world, p, [me], blowing(p, beast(p.id))).length) {
       fx.blow(b, true);
     }
+  }
+  if (old && p.hits != old.hits && s.ninja(p.id) && reaping(p)) {
+    s.cues.bite(at);
   }
   const f = s.fresh(p) ? handOf(p) : -1;
   if (old) {

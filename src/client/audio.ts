@@ -123,7 +123,9 @@ export const GROUP =
   // NINJA_SHURIKEN to NINJA_HIT: his weapons', with the weapons; the smoke bomb with the world.
   '2222232' +
   // The flak shotgun's shots, pings and reload, with the weapons.
-  '222222';
+  '222222' +
+  // The kusarigama's, with the weapons.
+  '2222';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};
 /** Sets bus `i` to `db` live, and keeps the mix for the next visit; none, the mix as made. */

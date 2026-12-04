@@ -63,6 +63,9 @@ export interface Flying extends Ball {
   back?: boolean;
   /** The brushes a flak shard has bounced off (flak/bounce.ts). Absent reads 0. */
   bounces?: number;
+  /** The kusarigama's: the id of the foe on its hook, and the ticks it may pull him yet (room/hook.ts). */
+  hooked?: number;
+  hold?: number;
 }
 
 /** How far shot `n` of the laser rifle drifts off the look, yaw and pitch: a pattern within RIFLE_DRIFT, the same for the host and every client. */

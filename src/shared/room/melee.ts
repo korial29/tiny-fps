@@ -11,6 +11,7 @@ import { beam } from '../rail';
 import { slashed, struck } from '../rover/hits';
 import { CUT, FALL } from '../types';
 import { SEATS, FREE, pick } from './shared';
+import { reap } from './sickle';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -25,6 +26,10 @@ export const striking = {
    * `p` drew it) takes the cut's hp, and its crew none of it.
    */
   cut(this: Room, p: Player, view: number | undefined): void {
+    if (p.state.railed) {
+      reap(this, p, view);
+      return;
+    }
     if (!p.state.wield && (!p.state.blade || p.state.fists)) {
       this.punch(p, view);
       return;

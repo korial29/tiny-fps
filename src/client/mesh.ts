@@ -1,6 +1,6 @@
 // Vertex format and the shapes built from it, shared by the renderer and the models. No DOM.
 import { TAU } from '../shared/physics';
-import { room } from './verts';
+import { Verts, room } from './verts';
 import type { Out } from './verts';
 
 export type Vec3 = [number, number, number];
@@ -269,6 +269,9 @@ export const solid = (
   return v;
 };
 
+/** Where place() builds what goes to a plain array: its loop only ever writes to a typed store. */
+const spare = new Verts();
+
 /**
  * Appends model-space vertices (x right, y up, -z forward) scaled by k (one factor, or one per
  * axis), then carried to the world: axes `[r, u, f]` at eye, moved by off = (right, up, forward)
@@ -285,33 +288,50 @@ export const place = (
   k: number | Vec3,
   tint: number[] = [1, 1, 1],
 ) => {
+  if (Array.isArray(out)) {
+    spare.length = 0;
+    place(spare, src, eye, [r, u, f], off, k, tint);
+    for (let i = 0; i < spare.length; i++) {
+      out.push(spare.a[i]);
+    }
+    return;
+  }
   const [kx, ky, kz] = typeof k == 'number' ? [k, k, k] : k;
   const even = kx == ky && ky == kz;
   const [rx, ry, rz, ux, uy, uz, fx, fy, fz] = [...r, ...u, ...f];
   const ox = eye[0] + rx * off[0] + ux * off[1] + fx * off[2];
   const oy = eye[1] + ry * off[0] + uy * off[1] + fy * off[2];
   const oz = eye[2] + rz * off[0] + uz * off[1] + fz * off[2];
+  const a = out.room(src.length);
+  let at = out.length;
   for (let i = 0; i < src.length; i += STRIDE) {
-    const [x, y, z] = [src[i] * kx, src[i + 1] * ky, src[i + 2] * kz];
-    let [m, n, w] = [src[i + 3], src[i + 4], src[i + 5]];
+    const x = src[i] * kx;
+    const y = src[i + 1] * ky;
+    const z = src[i + 2] * kz;
+    let m = src[i + 3];
+    let n = src[i + 4];
+    let w = src[i + 5];
     if (!even) {
-      [m, n, w] = [m / kx, n / ky, w / kz];
+      m /= kx;
+      n /= ky;
+      w /= kz;
       const h = Math.sqrt(m * m + n * n + w * w) || 1;
-      [m, n, w] = [m / h, n / h, w / h];
+      m /= h;
+      n /= h;
+      w /= h;
     }
-    out.push(
-      ox + rx * x + ux * y - fx * z,
-      oy + ry * x + uy * y - fy * z,
-      oz + rz * x + uz * y - fz * z,
-      rx * m + ux * n - fx * w,
-      ry * m + uy * n - fy * w,
-      rz * m + uz * n - fz * w,
-      src[i + 6] * tint[0],
-      src[i + 7] * tint[1],
-      src[i + 8],
-      src[i + 9] * tint[2],
-    );
+    a[at++] = ox + rx * x + ux * y - fx * z;
+    a[at++] = oy + ry * x + uy * y - fy * z;
+    a[at++] = oz + rz * x + uz * y - fz * z;
+    a[at++] = rx * m + ux * n - fx * w;
+    a[at++] = ry * m + uy * n - fy * w;
+    a[at++] = rz * m + uz * n - fz * w;
+    a[at++] = src[i + 6] * tint[0];
+    a[at++] = src[i + 7] * tint[1];
+    a[at++] = src[i + 8];
+    a[at++] = src[i + 9] * tint[2];
   }
+  out.length = at;
 };
 
 /** Dims by `k` the glow (layer -2) of the vertices of `out` from the float `from` on: a light that is off, or coming on. */

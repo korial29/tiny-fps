@@ -1,7 +1,7 @@
 // The balls that burst this frame (Balls.frame()), seen and heard: a grenade's fireball, a harpoon
 // bolt's impact, a plasma or laser ball's splash. No DOM.
 import { HARPOON, NADE, NADE_R } from '../../shared/constants/guns';
-import { SPIKE, ninjaKind } from '../../shared/ninja/constants';
+import { ninjaKind } from '../../shared/ninja/constants';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
 import type { Audio } from '../audio';
@@ -32,7 +32,7 @@ export const burstAll = (
     if (ninjaKind(k)) {
       // Steel biting where it struck: a spark, a dry tock.
       tracer.impact(at);
-      audio.play(SOUND.NINJA_HIT, at, k === SPIKE ? -4 : -1, rate());
+      audio.play(SOUND.NINJA_HIT, at, -1, rate());
       continue;
     }
     if (k === NADE) {

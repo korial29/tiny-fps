@@ -42,6 +42,7 @@ import type { BodyState } from './state';
 import { holster, blade } from './aim';
 import { cradled, leftHand, wieldSword, slapped } from './weapons';
 import { bowIn, bowView } from '../ninja/view';
+import { hookIn, hookView } from '../ninja/kusarigama/view';
 import { counterOf, throwArm, throwOf, thrownOf } from '../ninja/throw';
 import { guardLeft } from '../ninja/guard';
 import { OPEN_CURL, OWN, gripArm, openOf } from '../ninja/grip';
@@ -476,9 +477,30 @@ export const poseOf =
     if (st.bow) {
       [st.carried, st.pointing] = [undefined, 0];
     }
+    // His kusarigama takes both hands, put away from there too.
+    const hooked =
+      st.ninja &&
+      st.me &&
+      (hookIn(st.me) || (st.gunKind == 2 && st.hold > 0.02 && (st.me.wield || st.me.fists)));
+    st.hook = hooked
+      ? hookView(
+          q,
+          st.wind,
+          st.reel,
+          eye,
+          turn,
+          st.hold,
+          {
+            phase: st.gait.phase,
+            amp: st.w.amp * (1 + 0.5 * st.w.sprint),
+            clock: st.clock,
+          },
+          st.curls,
+        )
+      : undefined;
     // His weapon to throw low in the right fist (ninja/grip.ts), then his throws take the right arm
     // (ninja/throw.ts), from that hold and back to it, the hand open once the weapon has left it.
-    const grip = st.ninja && st.me ? thrownOf(st.me, st.wind) : -1;
+    const grip = st.ninja && st.me && !hooked ? thrownOf(st.me, st.wind) : -1;
     if (grip >= 0) {
       const curl = gripArm(
         q,

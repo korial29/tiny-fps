@@ -87,7 +87,6 @@ export const HUD_CSS =
   `h5{top:8px;right:12px;font-size:12px}` +
   // The red halo of a hit: a glow in from every edge over a dark red rim.
   `u{inset:0;opacity:0;box-shadow:inset 0 0 16vmin 3vmin #e00c;background:radial-gradient(ellipse at center,#0000 55%,#a008 100%)}` +
-  `u.v{box-shadow:inset 0 0 24vmin 8vmin #1c3a10d0;background:radial-gradient(ellipse at center,#0000 35%,#0d1a07d8 100%)}` +
   `u.s{box-shadow:none;background:#8a8d92e8}` +
   // The orbital strike's light: white from above, red hot round it, growing until the view is white.
   `sup{inset:0;z-index:1;opacity:0;--w:0%;background:radial-gradient(circle at 50% 0,#fff var(--w),#ffd2bc calc(var(--w) + 30%),#ff3c1e00 calc(var(--w) + 80%))}` +

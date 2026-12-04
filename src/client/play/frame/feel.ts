@@ -1,4 +1,4 @@
-import { DAZE_TICKS, LOCK_WIN } from '../../../shared/constants/blade';
+import { LOCK_WIN } from '../../../shared/constants/blade';
 import { SMOKE_R } from '../../../shared/ninja/constants';
 import { sabering } from '../../../shared/gun';
 import { FLAG } from '../../../shared/types';
@@ -24,8 +24,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   hud.hurt(fx.hurt);
   hud.fury(!!me?.fury);
   hud.glare(fx.glare);
-  // A ninja's bo-shuriken poisons past a blow's daze; his smoke greys the view of whoever is in it.
-  const venom = me ? Math.min(1, Math.max(0, ((me.daze ?? 0) - DAZE_TICKS) / 30)) : 0;
+  // A ninja's smoke greys the view of whoever is in it.
   const smoke = tracer
     .thick()
     .reduce(
@@ -40,7 +39,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
         ),
       0,
     );
-  hud.haze(venom, smoke);
+  hud.haze(smoke);
   const carrying = !!s.match?.flags.some(f => f.state === FLAG.CARRIED && f.by == s.you.id);
   const car = driving ? rovers[s.wheel] : undefined;
   // Anyone but the xenomorph sees the foes weak enough for an execution flash, the katana's or

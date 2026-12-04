@@ -1,6 +1,7 @@
 import type { PlayerState } from '../../shared/types';
 import type { Plant } from '../prints';
 import type { Vec3 } from '../mesh';
+import type { Chain } from '../ninja/kusarigama/beat';
 import type { solve } from '../rig';
 
 import type { Out } from '../verts';
@@ -24,6 +25,10 @@ export interface Body {
   spun(): number;
   /** The katana in hand just struck a ball back: it snaps into the parry (DEFLECT, katana.ts) and eases back. */
   parried(): void;
+  /** The ninja's own kusarigama's chain this frame, if it is out (Tracer.chain()). */
+  chain(out: Chain | undefined): void;
+  /** His own sickle whirling, seen from `eye` looking along `yaw` and `pitch`; with `arc`, the glowing arc it leaves. */
+  whirl(out: Out, eye: Vec3, yaw: number, pitch: number, arc?: boolean): void;
   /** Where its two hands were at the last draw(): the world to each hand's own space (palmsOf()), for the shader's skin pass on bare hands. */
   readonly palms: Float32Array;
   /** Its gait's footsteps so far and stride phase (Gait.steps, Gait.phase): the sounds of its steps and the bob of the view go with its feet. */

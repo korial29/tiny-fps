@@ -28,6 +28,8 @@ import { BLADE_EXTEND, wristBlades, wristHousing, wristEnds } from '../katana/wr
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { heldNinja } from '../ninja/held';
+import { drawHook } from '../ninja/kusarigama/draw';
+import { hookIn } from '../ninja/kusarigama/view';
 import { throwOf } from '../ninja/throw';
 import { OPEN_SPREAD, OWN, gripOf, openOf } from '../ninja/grip';
 import { DRAW } from '../ninja/view';
@@ -256,7 +258,13 @@ export const drawOf =
                   gunGrip(s.pos[J.HAND_R], s.rot[J.HAND_R]),
                   gunAxes(s.rot[J.HAND_R]) as [Vec3, Vec3, Vec3],
                 ];
-          heldNinja(out, at, ax, nk, st.me, 2, st.bow, thrown);
+          if (nk == 2) {
+            if (st.hook) {
+              drawHook(out, s, st.hook.beat, 2, st.hook.turn, st.hook.lean, hookIn(st.me!));
+            }
+          } else {
+            heldNinja(out, at, ax, nk, st.me, 2, st.bow, thrown);
+          }
         } else if (st.hunter && kind === 0 && !sided) {
           // In close detail (lod 2): the round scope and the lit buttons (harpoonFine()).
           drawHarpoon(

@@ -33,6 +33,7 @@ import { aimed } from '../gun/held';
 import { kindOf } from '../gun/kinds';
 import { SLASH_TOP } from '../katana/keys';
 import { archer, drawn, raise } from '../ninja/pose';
+import { hookIn, hookRunner } from '../ninja/kusarigama/view';
 import { counterOf, freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -340,7 +341,7 @@ export const stance = (r: Runner) => {
     !p.fists &&
     !busy
   ) {
-    // The ninja's bo-shuriken (`railed`) are thrown from one hand, as the gun is held.
+    // The ninja's kusarigama (`railed`) is thrown from one hand, as the gun is held.
     // Seated, the eye the gun is held out from is lower. Standing still, he looks at it now and
     // then (inspected()).
     const k = checking(r);
@@ -360,7 +361,15 @@ export const stance = (r: Runner) => {
   // The ninja's throws take his right arm (ninja/throw.ts), from his eye along his look.
   const th = r.look?.role === ROLE.NINJA && !busy ? throwOf(p, r.wind) : undefined;
   // His left hand off any grip, loose before his belly, while a weapon to throw is in his right.
-  const loose = r.look?.role === ROLE.NINJA && !busy && thrownOf(p, r.wind) >= 0;
+  const hooked = r.look?.role === ROLE.NINJA && !busy && !stowed(p) && hookIn(p);
+  const loose = r.look?.role === ROLE.NINJA && !busy && !hooked && thrownOf(p, r.wind) >= 0;
+  r.hook = undefined;
+  if (hooked) {
+    // The kusarigama takes both his arms.
+    pose = { ...pose, rot: pose.rot.slice() };
+    r.hook = hookRunner(pose, p, r.wind, r.reel, s.pos[J.HEAD], r.t, r.gait.phase);
+    s = solve(pose);
+  }
   if (th || loose) {
     // A copy: the gait's pose is kept from call to call, and the slerps would pile up in it.
     pose = { ...pose, rot: pose.rot.slice() };

@@ -263,7 +263,7 @@ describe('createRenderer', () => {
       const moon = build({ ...ROOM.def, relief: MOON.relief, scenery: 'moon' });
       const rd = createRenderer(canvas, moon);
       const plant = { x: 2, y: ground(moon, 2, 2), z: 2, yaw: 0, side: 1, n: 0 };
-      const body = { id: 1, plant, draw: () => {} };
+      const body = { id: 1, plant, draw: () => {}, whirl: () => {}, chain: () => {} };
       // Every call since the renderer was made: what is bound outlives a frame.
       calls.length = 0;
       let bound: unknown;

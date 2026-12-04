@@ -34,6 +34,7 @@ import { limp } from '../ragdoll/limp';
 import { POOL_GROW, SPLASH_AT, SPLASH_DROPS, SPLASH_SPEED } from '../survival/acid';
 import { isSurvival } from '../survival/look';
 import { windOn } from '../ninja/wind';
+import { reelOn } from '../ninja/kusarigama/beat';
 import type { Runner } from './types';
 
 /** A blow taken: seconds it lasts, and how far it throws the head and the chest back (radians). */
@@ -44,7 +45,7 @@ export const animate = (
   others: PlayerState[],
   dt: number,
   world?: World,
-  tracer?: Pick<Tracer, 'shock' | 'spit'> & Partial<Pick<Tracer, 'gore'>>,
+  tracer?: Pick<Tracer, 'shock' | 'spit'> & Partial<Pick<Tracer, 'gore' | 'chain'>>,
   rovers?: Rover[],
   builds?: ReadonlyMap<number, number>,
   looks?: ReadonlyMap<number, Choice>,
@@ -84,6 +85,7 @@ export const animate = (
       r.since = p.shots == r.p.shots && !p.zapping ? r.since + dt : 0;
       if (look?.role === ROLE.NINJA) {
         windOn(r.wind, p, dt);
+        reelOn(r.reel, tracer?.chain?.(p.id), dt, p);
       }
       // A shot raises the gun at once, so that it points at the shot when the beam is drawn.
       r.aim = r.since == 0 ? 1 : r.aim + (+(r.since < AIMING) - r.aim) * (1 - Math.exp(-dt * 12));

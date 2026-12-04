@@ -373,8 +373,9 @@ describe('ammo packs and rail cells per class', () => {
     expect(drawn(pack('none'))).toEqual([]);
     expect(drawn(rail('none'))).toEqual([]);
   });
-  it('draw no rail cell for the Hunter, whose cannon charges itself', () => {
+  it('draw no rail cell for the Hunter and the ninja, whose cannon and kusarigama need none', () => {
     expect(drawn(rail('hunter'))).toEqual([]);
+    expect(drawn(rail('ninja'))).toEqual([]);
   });
   it('colour the glyph by class', () => {
     const gear = glowOf(pack('gear'));
@@ -383,10 +384,6 @@ describe('ammo packs and rail cells per class', () => {
       expect(g.length).toBeGreaterThan(0);
       expect(g).not.toEqual(gear);
     }
-    const bolt = glowOf(rail('gear'));
-    const stars = glowOf(rail('ninja'));
-    expect(stars.length).toBeGreaterThan(0);
-    expect(stars).not.toEqual(bolt);
   });
   it('default to the gear set', () => {
     expect(drawn(pack())).toEqual(drawn(pack('gear')));

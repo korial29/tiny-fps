@@ -139,14 +139,15 @@ export const duelling = {
       const wants = (o: Player) => {
         const [q, kit] = [o.state, this.kit(o)];
         // The Hunter's disc (`rifle` 0) takes no rounds and his cannon (`rail`, its countdown)
-        // charges itself: an ammo pack fills his harpoon alone, and a rail cell is not his.
+        // charges itself: an ammo pack fills his harpoon alone, and a rail cell is not his (nor the
+        // ninja's, whose kusarigama waits in `rail`).
         const own = !!kit.hunter;
         return [
           q.hp < kit.hp,
           (q.ammo >= 0 && q.ammo < kit.ammo) ||
             (!own && (q.rifle ?? -1) >= 0 && q.rifle! < kit.rifle) ||
             (!!kit.ninja && (q.side ?? -1) >= 0 && q.side! < SHURIKEN_MAX),
-          !own && (q.rail ?? -1) >= 0 && q.rail! < kit.rail,
+          !own && !kit.ninja && (q.rail ?? -1) >= 0 && q.rail! < kit.rail,
           kit.gear && (q.armor ?? 0) < ARMOR_MAX,
           true,
           kit.gear && (q.armor ?? 0) < SUPER_ARMOR,

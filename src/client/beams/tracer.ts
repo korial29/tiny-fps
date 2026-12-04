@@ -52,7 +52,7 @@ import type { Orb, Spark, Glow, Bolt, Tracer } from './types';
 import { sub, spun } from './geometry';
 import { ninjaKind } from '../../shared/ninja/constants';
 import { smokeBomb } from '../ninja/arms';
-import { flying } from '../ninja/flight';
+import { flying, reeling } from '../ninja/flight';
 import { createClouds } from '../ninja/smoke';
 import { paint } from './paint';
 
@@ -267,9 +267,12 @@ export const createTracer = (): Tracer => {
         s.p = s.p.map((v, i) => v + s.v[i] * dt) as Vec3;
       }
     },
+    chain: id => balls.find(o => o.hand && o.by === id),
     solids(out) {
-      for (const { p, d, power, smoke } of balls) {
-        if (smoke) {
+      for (const { p, d, power, smoke, hand } of balls) {
+        if (hand) {
+          reeling(out, hand, p, power!, seen);
+        } else if (smoke) {
           // A ninja's smoke bomb tumbling in its arc.
           place(out, smokeBomb(1), p, basis(clock * 9, clock * 5), [0, 0, 0], 1);
         } else if (power === DISK || power === DISK_RETURN) {

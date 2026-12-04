@@ -6,8 +6,8 @@
 // `charge` counts the wind-up, 1 on the click's step up to the weapon's wind, then the release; 0
 // when none is under way. `burst` names what is wound while it runs (0 a throw of the weapon in
 // hand, SMOKE_MARK a smoke bomb with the kunai in hand, STREAM_MARK the next shuriken of a held
-// stream, the kit's `burst` a fan of shuriken, SPIKE_VOLLEY one of bo-shuriken), and
-// after the release counts the volley or the fan left. Both are on the wire (protocol.ts `charge`),
+// stream, the kit's `burst` a volley of shuriken), and
+// after the release counts the volley left. Both are on the wire (protocol.ts `charge`),
 // so the predictor replays a wind-up from the host's snapshot and both see where the hand is.
 // A later charged kunai (hold to charge) would grow the kunai's wind-up here.
 import { NADE_COOL, NADE_HOLD } from '../constants/guns';
@@ -19,6 +19,7 @@ import type { Input, PlayerState } from '../types';
 import {
   FAN_GAP,
   FAN_SPREAD,
+  HOOK_WIND,
   KUNAI,
   KUNAI_WIND,
   SHURIKEN,
@@ -27,13 +28,11 @@ import {
   SHURIKEN_STREAM,
   SHURIKEN_WIND,
   SMOKE_WIND,
-  SPIKE,
-  SPIKE_VOLLEY,
-  SPIKE_WIND,
 } from './constants';
+import { casting } from './hook';
 
 /** The hands that throw, as gun.ts numbers them: the rail gun's, the rifle's and the pistol's slots. */
-export const HAND = { SPIKES: 2, KUNAI: 3, SHURIKEN: 4 } as const;
+export const HAND = { HOOK: 2, KUNAI: 3, SHURIKEN: 4 } as const;
 
 /** `burst` while a smoke bomb is wound up with the kunai in hand. */
 export const SMOKE_MARK = 1;
@@ -42,8 +41,8 @@ export const STREAM_MARK = 2;
 
 /** The ticks from the click to the release of a throw from `hand`, `burst` its mark. */
 export const windOf = (hand: number, burst = 0): number =>
-  hand == HAND.SPIKES
-    ? SPIKE_WIND
+  hand == HAND.HOOK
+    ? HOOK_WIND
     : hand == HAND.SHURIKEN
       ? burst == STREAM_MARK
         ? SHURIKEN_STREAM
@@ -52,7 +51,7 @@ export const windOf = (hand: number, burst = 0): number =>
         ? SMOKE_WIND
         : KUNAI_WIND;
 
-/** Drops a throw being wound up, or a volley under way, spending nothing more. */
+/** Drops a throw being wound up, or a fan under way, spending nothing more. */
 export const dropThrow = (p: PlayerState) => {
   [p.charge, p.burst] = [0, 0];
 };
@@ -63,19 +62,13 @@ const wind = (p: PlayerState, mark: number): Strike => {
   return STRIKE.NONE;
 };
 
-/** The next of a volley of bo-shuriken or of a fan of shuriken under way (`burst` of them left). */
-const next = (p: PlayerState, hand: number): Strike => {
+/** The next of a fan of shuriken under way (`burst` of them left). */
+const next = (p: PlayerState): Strike => {
   p.burst!--;
   p.shots = (p.shots + 1) & 255;
-  if (hand == HAND.SPIKES) {
-    p.rail!--;
-    p.cap!--;
-    p.power = SPIKE;
-  } else {
-    p.ammo--;
-    p.mag!--;
-    p.power = SHURIKEN;
-  }
+  p.ammo--;
+  p.mag!--;
+  p.power = SHURIKEN;
   p.cool = p.burst ? FAN_GAP : Math.min(15, SHURIKEN_COOL * 2);
   return STRIKE.SHOT;
 };
@@ -86,9 +79,7 @@ const next = (p: PlayerState, hand: number): Strike => {
  * wind-up of the next (release()).
  */
 export const fanOf = (p: PlayerState): number =>
-  (p.railed || p.sided) && (p.power === SPIKE || p.power === SHURIKEN) && p.cool
-    ? ([-1, 1, 0][p.burst ?? 0] ?? 0) * FAN_SPREAD
-    : 0;
+  p.sided && p.power === SHURIKEN && p.cool ? ([-1, 1, 0][p.burst ?? 0] ?? 0) * FAN_SPREAD : 0;
 
 /** The release at the end of the wind-up: what leaves, and its ammunition spent. */
 const release = (p: PlayerState, i: Input, hand: number, kit: Kit, load: number): Strike => {
@@ -101,7 +92,7 @@ const release = (p: PlayerState, i: Input, hand: number, kit: Kit, load: number)
     return STRIKE.NADE;
   }
   if (p.burst && p.burst != STREAM_MARK) {
-    return next(p, hand);
+    return next(p);
   }
   p.shots = (p.shots + 1) & 255;
   // The next one released a cool after this one when FIRE is held: its wind-up overlaps the cool.
@@ -109,10 +100,6 @@ const release = (p: PlayerState, i: Input, hand: number, kit: Kit, load: number)
     p.rifle!--;
     p.clip!--;
     [p.power, p.cool] = [KUNAI, Math.max(0, kit.rifleCool - KUNAI_WIND)];
-  } else if (hand == HAND.SPIKES) {
-    p.rail!--;
-    p.cap!--;
-    [p.power, p.cool] = [SPIKE, 0];
   } else {
     p.ammo--;
     p.mag!--;
@@ -128,8 +115,8 @@ const release = (p: PlayerState, i: Input, hand: number, kit: Kit, load: number)
 
 /**
  * One step of the ninja's throwing hand `hand` (HAND), after gun.ts has run the cool, the reload
- * and the swap: winds a throw up on a click (FIRE; SPECIAL a smoke bomb with the kunai, a volley
- * with the shuriken and the bo-shuriken), releases it at the end, and throws the rest of a volley or a fan. Busy hands or a
+ * and the swap: winds a throw up on a click (FIRE; SPECIAL a smoke bomb with the kunai, a volley with
+ * the shuriken, the kusarigama's hook), releases it at the end, and throws the rest of a volley. Busy hands or a
  * reload under way drop a wind-up (a smoke bomb only busy hands, as it is thrown during a reload).
  */
 export const throwing = (
@@ -139,8 +126,10 @@ export const throwing = (
   kit: Kit,
   busy: boolean,
 ): Strike => {
-  const load =
-    hand == HAND.SHURIKEN ? (p.mag ?? 0) : hand == HAND.SPIKES ? (p.cap ?? 0) : (p.clip ?? 0);
+  if (hand == HAND.HOOK) {
+    return casting(p, i, busy);
+  }
+  const load = hand == HAND.SHURIKEN ? (p.mag ?? 0) : (p.clip ?? 0);
   const ready = !busy && !p.reload && load > 0;
   if (p.charge) {
     const smoke = hand == HAND.KUNAI && !!p.burst;
@@ -154,18 +143,18 @@ export const throwing = (
     p.charge = 0;
     return release(p, i, hand, kit, load);
   }
-  // A volley or a fan under way goes on while the weapon is ready; the kunai has none.
+  // A fan under way goes on while the weapon is ready; the kunai has none.
   if (hand == HAND.KUNAI || !ready) {
     p.burst = 0;
   }
   if (p.burst) {
-    return p.cool ? STRIKE.NONE : next(p, hand);
+    return p.cool ? STRIKE.NONE : next(p);
   }
   if (hand == HAND.KUNAI && i.keys & KEY.SPECIAL && !busy && p.nades && !p.lob) {
     return wind(p, SMOKE_MARK);
   }
   if (hand != HAND.KUNAI && i.keys & KEY.SPECIAL && ready && !p.cool) {
-    return wind(p, hand == HAND.SPIKES ? SPIKE_VOLLEY : (kit.burst ?? SHURIKEN_FAN));
+    return wind(p, kit.burst ?? SHURIKEN_FAN);
   }
   if (i.keys & KEY.FIRE && ready && !p.cool) {
     return wind(p, 0);

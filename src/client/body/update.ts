@@ -15,6 +15,7 @@ import { RATES, floorOf, stowed } from './motion';
 import type { Body } from './types';
 import type { BodyState } from './state';
 import { windOn } from '../ninja/wind';
+import { reelOn } from '../ninja/kusarigama/beat';
 
 export const updateOf =
   (st: BodyState): Body['update'] =>
@@ -49,6 +50,7 @@ export const updateOf =
     }
     if (st.ninja) {
       windOn(st.wind, p, dt);
+      reelOn(st.reel, st.chained, dt, p);
     }
     const out = st.hunter && !!p.clip;
     st.discBack = st.discOut && !out ? 0 : st.discBack + dt;

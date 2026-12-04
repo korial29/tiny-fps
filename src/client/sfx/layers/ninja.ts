@@ -23,11 +23,14 @@ export const NINJA: Voice[][] = [
     [1, 80, 0.6, 0.15, 0.3, 0.2, 0.8, 0.08, 0, 1, 0.3],
     [3, 1200, 0.5, 0.1, 0.35, 0.2, 0.5, 0.1, 0, 1, 0.25],
   ],
-  // NINJA_SPIKE: a bo-shuriken flicked off the fingers (the user, 2026-12-01): a tick of steel on
-  // steel and a thin, quick hiss of the needle through the air.
+  // NINJA_CHAIN: the kusarigama's chain thrown: the weight's swish sweeping down, the links running
+  // out after it.
   [
-    [0, 4200, 0, 0.001, 0, 0.005, 0, 0.35, 0, 1, 0.12],
-    [3, 7800, -2.6, 0.002, 0.01, 0.07, 0, 0.55, 0, 1, 0.4, 0.01],
+    [3, 4800, -2.4, 0.004, 0.015, 0.16, 0, 0.45, 0, 1, 0.6],
+    [2, 3100, -0.6, 0.001, 0.002, 0.03, 0, 1, 0, 1, 0.14, 0.02],
+    [2, 2500, -0.6, 0.001, 0.002, 0.03, 0, 1, 0, 1, 0.14, 0.05],
+    [2, 2900, -0.6, 0.001, 0.002, 0.03, 0, 1, 0, 1, 0.12, 0.075],
+    [2, 2300, -0.6, 0.001, 0.002, 0.04, 0, 1, 0, 1, 0.1, 0.1],
   ],
   // NINJA_KUNAI: a heavier blade thrown: a swish sweeping down and a low thrum as it turns.
   [

@@ -2,16 +2,18 @@
 import { ARMOR_MAX, BLOW } from '../../../shared/constants/health';
 import { CHARGE_TAP } from '../../../shared/constants/guns';
 import { TICK_HZ } from '../../../shared/constants/core';
+import { reaping } from '../../../shared/ninja/hook';
 import { KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { SURVIVAL_DOWN } from '../../../shared/survival';
 import { db } from '../../audio';
 import { blowOf } from '../../gait/fists';
 import { charge, handOf } from '../../gun/reload';
+import { hookIn } from '../../ninja/kusarigama/view';
 import { SOUND } from '../../sfx/sounds';
 import { isSurvival } from '../../survival/look';
 import { FIST_CUE, THUD } from '../constants';
-import { filled } from '../cues';
+import { begun, filled } from '../cues';
 import { life, dreadful } from '../events';
 import { fists } from '../state';
 import type { CombatState } from '../state';
@@ -30,6 +32,9 @@ const hitsAndHands = (s: CombatState, me: PlayerState, was: PlayerState | undefi
       if (b >= BLOW.HOOK) {
         fx.punch();
       }
+    }
+    if (reaping(me)) {
+      s.cues.bite();
     }
     if (me.wield) {
       audio.play(hunter(me.id) ? SOUND.HUNTER_BLADE_HIT : SOUND.ZAP);
@@ -53,7 +58,7 @@ const hitsAndHands = (s: CombatState, me: PlayerState, was: PlayerState | undefi
 
 /** The own wounds and pickups: health, armour, double damage, guns and ammo. */
 const lifeAndPickups = (s: CombatState, me: PlayerState, was: PlayerState | undefined) => {
-  const { audio, hud, fx, hunter } = s;
+  const { audio, hud, fx, hunter, ninja } = s;
   // A hit on the armour hurts as one on the health. Each pickup has its sound: an armour,
   // a health pack, an ammo pack (more rounds in a gun he had); a gun taken is the gun's.
   if (was && life(me) < life(was)) {
@@ -77,10 +82,13 @@ const lifeAndPickups = (s: CombatState, me: PlayerState, was: PlayerState | unde
     hud.banner('Double damage', undefined, '#ff4a3a');
   }
   // The Hunter's `rail` is his shoulder cannon's countdown to a shot back (gun.ts), not a rail
-  // gun picked up: it rises on each shot, silently (the user, 2026-11-24).
+  // gun picked up: it rises on each shot, silently (the user, 2026-11-24); the ninja's kusarigama's the same.
   if (
     was &&
-    ((was.ammo < 0 && me.ammo >= 0) || (!hunter(me.id) && (me.rail ?? -1) > (was.rail ?? -1)))
+    ((was.ammo < 0 && me.ammo >= 0) ||
+      (!hunter(me.id) &&
+        (me.rail ?? -1) > (was.rail ?? -1) &&
+        (!ninja(me.id) || (was.rail ?? -1) < 0)))
   ) {
     audio.play(SOUND.GUN);
   } else if (
@@ -104,7 +112,9 @@ const loops = (s: CombatState, me: PlayerState, keys: number, now: number) => {
     trigger &&
     !s.held &&
     (me.flaked ? me.flak : me.railed ? me.rail : me.ammo) == 0 &&
-    !me.down
+    !me.down &&
+    // The kusarigama never runs dry: its `rail` is 0 when it is ready.
+    !(me.railed && ninja(me.id))
   ) {
     audio.play(SOUND.DRY);
   }
@@ -135,6 +145,10 @@ const loops = (s: CombatState, me: PlayerState, keys: number, now: number) => {
     const c = off ? -1 : filled(me.charge);
     s.charging?.set(c < 0 ? 0 : 0.2 + 0.25 * c, 0.8 + 1.2 * Math.max(c, 0));
   }
+  // The kusarigama's weight swung round as the wind-up starts, or each sweep of its sickle.
+  if (ninja(me.id) && hookIn(me) && begun(me.charge, s.before?.charge)) {
+    s.cues.kusari(me);
+  }
   // The ninja's yumi drawn: the bamboo creaks as the pull starts.
   if (
     ninja(me.id) &&
@@ -152,11 +166,10 @@ const loops = (s: CombatState, me: PlayerState, keys: number, now: number) => {
 /** The own vitals on the HUD: health, ammo and magazines of the weapon in hand, armour. */
 const vitals = (s: CombatState, me: PlayerState) => {
   const rail = me.rail ?? -1;
-  // The ninja's darts are counted as they are, as his other weapons.
-  const counted = s.ninja(me.id);
   // The Hunter's `rail` counts down to his cannon's next shot back and `cap` holds its shots
-  // (gun.ts): the shots left, nothing in reserve.
+  // (gun.ts): the shots left, nothing in reserve. The ninja's kusarigama the same.
   const own = s.hunter(me.id);
+  const recharges = own || s.ninja(me.id);
   // The Hunter's pistol in hand shows its own shots and battery (`side`, `sideMag`).
   const side = !!me.sided;
   s.hud.vitals(
@@ -164,7 +177,7 @@ const vitals = (s: CombatState, me: PlayerState) => {
     side ? (me.side ?? -1) : me.ammo,
     !!me.blade,
     !!me.wield,
-    rail < 0 ? -1 : own ? 0 : counted ? rail : charge(rail),
+    rail < 0 ? -1 : recharges ? 0 : charge(rail),
     !!me.railed,
     me.flaked
       ? (me.shells ?? 0)
@@ -173,7 +186,7 @@ const vitals = (s: CombatState, me: PlayerState) => {
           ? +!me.clip
           : (me.clip ?? 0)
         : me.railed
-          ? own || counted
+          ? recharges
             ? (me.cap ?? 0)
             : charge(me.cap ?? 0)
           : side

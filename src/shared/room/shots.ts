@@ -27,9 +27,10 @@ import { eyeHeight, heightOf, stumble } from '../physics';
 import { PLASMA_LAG, fly, launch, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
 import { FRAG } from '../protocol/text';
-import { SPIKE, VENOM_TICKS, hpOf, ninjaKind } from '../ninja/constants';
+import { HOOK, HOOKED, HOOK_BACK, hpOf, ninjaKind } from '../ninja/constants';
 import { burstOf, shred } from '../survival/limbs';
 import { FALL, LIMB } from '../types';
+import { gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -104,6 +105,11 @@ export const shooting = {
       b.power = DISK_RETURN;
       return;
     }
+    // The kusarigama's chain on its way back.
+    if (b.power === HOOKED || b.power === HOOK_BACK) {
+      reel(this, b, by);
+      return;
+    }
     if (b.power === NADE) {
       toss(
         this.world,
@@ -133,6 +139,10 @@ export const shooting = {
         b.power = DISK_RETURN;
         b.burst = false;
         b.left = 1;
+      }
+      // The kusarigama's: a wall, a hull, a parry or the end of its range sends it back empty.
+      if (b.power === HOOK && (b.burst || b.left <= 0)) {
+        turnBack(this, b);
       }
     };
     const hull = this.ram(b, o);
@@ -165,7 +175,10 @@ export const shooting = {
       return;
     }
     if (fends(foe.state, b) && roll(this.ticks, b.by, b.id, foe.info.id) < this.kit(foe).parry) {
-      this.deflect(foe, b);
+      // A katana knocks the kusarigama's chain away: none flies back.
+      if (b.power !== HOOK) {
+        this.deflect(foe, b);
+      }
       turnDiskBack();
       return;
     }
@@ -187,11 +200,10 @@ export const shooting = {
     if (b.power === BOLT) {
       gun(BOLT_HP, false);
     } else if (ninjaKind(b.power)) {
-      // The ninja's (the user, 2026-11-30): each kind its own hit; a bo-shuriken's poison dazes him longer
-      // than a blow (VENOM_TICKS), a ball sent back by a katana included.
-      gun(hpOf(b.power!));
-      if (b.power === SPIKE && !foe.state.down) {
-        foe.state.daze = Math.max(foe.state.daze ?? 0, VENOM_TICKS);
+      // The ninja's (the user, 2026-11-30): each kind its own hit; the kusarigama's hooks him.
+      gun(b.power === HOOK ? gripHp(foe.state, by?.state) : hpOf(b.power!));
+      if (b.power === HOOK) {
+        turnBack(this, b, foe);
       }
     } else if (b.power === HARPOON || b.power === DISK) {
       gun(b.power === HARPOON ? HARPOON_HP : DISK_HP, b.back, b.power === HARPOON);

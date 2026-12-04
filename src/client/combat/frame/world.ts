@@ -3,8 +3,10 @@ import { sabering } from '../../../shared/gun';
 import { MODE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
+import { onHook } from '../../ninja/hooked';
 import { SOUND } from '../../sfx/sounds';
 import { BUZZ } from '../constants';
+import type { ReturnCue } from '../balls';
 import { burstAll } from '../bursts';
 import { landed } from '../flak';
 import type { CombatState } from '../state';
@@ -45,6 +47,14 @@ export const forget = (s: CombatState, others: PlayerState[]) => {
   }
 };
 
+/** The sound and the dB of each cue of a thing that comes back (Balls.frame()). */
+const CUES: Record<Exclude<ReturnCue, 'cut'>, [number, number]> = {
+  return: [SOUND.HUNTER_DISC_RETURN, -2.8],
+  catch: [SOUND.HUNTER_DISC_CATCH, -1.2],
+  hook: [SOUND.NINJA_HOOK, 0],
+  rattle: [SOUND.NINJA_RATTLE, -3],
+};
+
 /** The balls in flight from their muzzles, and where they bounce, burst and strike. */
 export const flight = (
   s: CombatState,
@@ -63,12 +73,7 @@ export const flight = (
       return !p || p.mode === MODE.RIDE ? undefined : p === me ? from : gun(p);
     },
     (kind, at) =>
-      audio.play(
-        kind === 'return' ? SOUND.HUNTER_DISC_RETURN : SOUND.HUNTER_DISC_CATCH,
-        at,
-        kind === 'return' ? -2.8 : -1.2,
-        rate(),
-      ),
+      kind === 'cut' ? s.cues.bite(at) : audio.play(CUES[kind][0], at, CUES[kind][1], rate()),
     // The Hunter's pistol's balls are yellow (the user, 2026-11-28).
     id => {
       const p = id == me?.id ? me : others.find(q => q.id == id);
@@ -77,7 +82,7 @@ export const flight = (
     // A ninja's grenades are smoke bombs.
     ninja,
   );
-  tracer.orbs(orbs);
+  tracer.orbs(onHook(orbs, me ? [me, ...others] : others));
   // The flak shotgun's shards and pellets bouncing and bursting: sparks and pings.
   const bursts = landed(tracer, audio, balls.bounced?.() ?? [], flown, now, s.pinged);
   // The shoulder cannon's balls that struck: a thunderclap's shock where each did.

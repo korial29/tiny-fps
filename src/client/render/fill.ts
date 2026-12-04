@@ -149,6 +149,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         pieces,
         ctf?.rackSet,
         ctf?.flaks,
+        ctf?.rockets,
       );
       ctf?.packs?.forEach(at => kit(v, at, now));
       ctf?.ammo?.forEach(at => cell(v, at, now, ctf.rackSet));

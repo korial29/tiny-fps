@@ -330,6 +330,7 @@ export const stance = (r: Runner) => {
   } else if (
     ((p.railed && r.look?.role !== ROLE.NINJA) ||
       p.flaked ||
+      p.rocketed ||
       (p.rifled && r.look?.role !== ROLE.HUNTER && r.look?.role !== ROLE.NINJA)) &&
     !busy
   ) {

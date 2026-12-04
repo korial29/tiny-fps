@@ -1,0 +1,84 @@
+// The rocket launcher in a hand: its fixed part, the drum turned as it loads, the rockets in it and in the trough.
+import { add, place } from '../../mesh';
+import type { Vec3 } from '../../mesh';
+import { axis, mul, turn } from '../../rig';
+import type { Quat } from '../../rig';
+import { ID, ORIGIN, mesh } from '../../store';
+import type { Pieces } from '../../store';
+import type { Out } from '../../verts';
+import { SIXTH } from './constants';
+import { REST, rocketAt } from './cycle';
+import type { Cycle } from './cycle';
+import { DRUM_AT, drum } from './drum';
+import { drumFull, launcher } from './launcher';
+import { cutOf, rocket } from './rocket';
+import { counter } from './screen';
+
+/** The gun's axes [right, up, forward] in the hand's own space, as reload.ts's axes() gives them. */
+type Axes = Vec3[];
+
+/**
+ * Appends the launcher whose grip is at `at` with axes `ax`, `k` times its size, its drum as `c`
+ * has it, and `ammo` on its screen if given. With `list` its parts come from the store, turned by
+ * the hand's `q`, `ax0` the gun's axes in the hand's space.
+ */
+export const drawLauncher = (
+  out: Out,
+  at: Vec3,
+  ax: Axes,
+  lod: number,
+  k: number,
+  c: Cycle = REST,
+  ammo?: number,
+  list?: Pieces,
+  q: Quat = ID,
+  ax0: Axes = ax,
+) => {
+  /** A point of the gun in the hand's space (`a0`) or the world's, from its grip. */
+  const on = (a: Axes, p: Vec3): Vec3 =>
+    [0, 1, 2].map(i => k * (a[0][i] * p[0] + a[1][i] * p[1] - a[2][i] * p[2])) as Vec3;
+  const spun = -SIXTH * c.turn;
+  const part = (key: string, model: () => number[], p: Vec3, by = 0) => {
+    if (list) {
+      list.push({
+        m: mesh(`rocket launcher ${key} ${lod}`, o => place(o, model(), ORIGIN, ax0, [0, 0, 0], 1)),
+        // Turned about the drum's axis: the gun's forward, the model's -z.
+        q: by ? mul(q, axis(ax0[2], -by)) : q,
+        t: add(at, turn(q, on(ax0, p))),
+        k,
+        // Worn: the shader scuffs its paint.
+        w: true,
+      });
+      return;
+    }
+    const [s, co] = [Math.sin(by), Math.cos(by)];
+    const a = by
+      ? [
+          ax[0].map((v, i) => v * co + ax[1][i] * s) as Vec3,
+          ax[1].map((v, i) => v * co - ax[0][i] * s) as Vec3,
+          ax[2],
+        ]
+      : ax;
+    place(out, model(), add(at, on(ax, p)), a, [0, 0, 0], k);
+  };
+  part('body', () => launcher(lod), ORIGIN);
+  // At rest, and from afar, the drum and its rockets are one piece.
+  const whole = !lod || c.still;
+  part(whole ? 'drum full' : 'drum', () => (whole ? drumFull(lod) : drum(lod)), DRUM_AT, spun);
+  if (lod) {
+    if (!whole) {
+      c.reach.forEach((f, i) => {
+        if (f !== undefined) {
+          const cut = cutOf(f);
+          part(`rocket ${cut}`, () => rocket(lod, cut), rocketAt(i, c.turn, f));
+        }
+      });
+    }
+    for (const f of c.trough) {
+      part('rocket 0', () => rocket(lod), rocketAt(0, 0, f));
+    }
+  }
+  if (ammo !== undefined) {
+    place(out, counter(ammo), at, ax, [0, 0, 0], k);
+  }
+};

@@ -8,22 +8,24 @@ import { TILT } from './sidearm';
 export const hunterGun = (lod: number): number[] => hunterPistol(Math.min(lod, 1));
 /**
  * The weapon a gun model is, from a player or a flag: 0 the gun, 2 the rail gun (or true), 3 the
- * laser rifle, 4 the flak shotgun (the user, 2026-12-01).
+ * laser rifle, 4 the flak shotgun (the user, 2026-12-01), 5 the rocket launcher (the user, 2026-12-04).
  */
 export const kindOf = (
-  p: Pick<PlayerState, 'railed' | 'rifled' | 'flaked'> | boolean | number,
+  p: Pick<PlayerState, 'railed' | 'rifled' | 'flaked' | 'rocketed'> | boolean | number,
 ): number =>
   typeof p == 'number'
     ? p
     : typeof p == 'boolean'
       ? +p * 2
-      : p.flaked
-        ? 4
-        : p.rifled
-          ? 3
-          : p.railed
-            ? 2
-            : 0;
+      : p.rocketed
+        ? 5
+        : p.flaked
+          ? 4
+          : p.rifled
+            ? 3
+            : p.railed
+              ? 2
+              : 0;
 
 /**
  * The tilt of a long gun's grip in the hand, as TILT: the rail gun's and the rifle's are held at

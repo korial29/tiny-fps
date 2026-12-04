@@ -15,6 +15,7 @@ import { flakFore, opening, shellFrame } from './flak/hold';
 import { arcing } from './paint';
 import { FOREGRIP, RAIL_MUZZLE, SLOTS, SPREAD } from './railgun';
 import { RIFLE_GRIP, RIFLE_RISE } from './rifle';
+import { ROCKET_FORE } from './rocket/constants';
 
 /** Where the battery's foot sits seated, forward and up of the grip, and the way it goes up the grip (unit, forward and up). */
 const SEAT = [-0.0434, -0.0868];
@@ -31,8 +32,13 @@ export const ease = (t: number) => {
 export const span = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
 
 /** How far through the swap of the gun in hand `p` is, 0 to 1; -1 when it is not swapping. */
-export const swapOf = (p: Pick<PlayerState, 'reload' | 'railed' | 'rifled' | 'flaked'>): number =>
-  p.reload ? 1 - p.reload / [GUN_RELOAD, 0, RAIL_RELOAD, RIFLE_RELOAD, FLAK_RELOAD][kindOf(p)] : -1;
+export const swapOf = (
+  p: Pick<PlayerState, 'reload' | 'railed' | 'rifled' | 'flaked' | 'rocketed'>,
+): number =>
+  // The rocket launcher has no reload: its drum loads as it fires (rocket/cycle.ts).
+  p.reload && !p.rocketed
+    ? 1 - p.reload / [GUN_RELOAD, 0, RAIL_RELOAD, RIFLE_RELOAD, FLAK_RELOAD][kindOf(p)]
+    : -1;
 
 /**
  * The glow of a weapon `t` seconds after it came to hand: dark as it rises, then flickering up to
@@ -55,27 +61,29 @@ export const pressAt = (kind: number) => (kind == 2 ? PRESS / 1.4 : PRESS);
 /**
  * The selected weapon slot, or -1 when bare-handed or down: 0 the gun, which is also the Hunter's
  * pistol (`sided`) beside his harpoon, 1 the katana, 2 the rail gun, 3 the rifle, 4 the flak
- * shotgun (its kindOf()).
+ * shotgun, 5 the rocket launcher (its kindOf()).
  */
 export const handOf = (
   p: Pick<
     PlayerState,
-    'down' | 'fists' | 'wield' | 'rifled' | 'railed' | 'ammo' | 'sided' | 'flaked'
+    'down' | 'fists' | 'wield' | 'rifled' | 'railed' | 'ammo' | 'sided' | 'flaked' | 'rocketed'
   >,
 ): number =>
   p.down || p.fists
     ? -1
     : p.wield
       ? 1
-      : p.flaked
-        ? 4
-        : p.rifled
-          ? 3
-          : p.railed
-            ? 2
-            : p.sided || p.ammo >= 0
-              ? 0
-              : -1;
+      : p.rocketed
+        ? 5
+        : p.flaked
+          ? 4
+          : p.rifled
+            ? 3
+            : p.railed
+              ? 2
+              : p.sided || p.ammo >= 0
+                ? 0
+                : -1;
 
 /**
  * A tracker of the weapons each player has had in hand since taking them: true when the weapon in
@@ -99,13 +107,20 @@ export const firsts = () => {
       | 'railed'
       | 'flak'
       | 'flaked'
+      | 'rockets'
+      | 'rocketed'
     >,
   ) => {
     const h = had.get(p.id) ?? new Set<number>();
     had.set(p.id, h);
-    [p.ammo >= 0, p.blade, (p.rail ?? -1) >= 0, (p.rifle ?? -1) >= 0, (p.flak ?? -1) >= 0].forEach(
-      (o, k) => o || h.delete(k),
-    );
+    [
+      p.ammo >= 0,
+      p.blade,
+      (p.rail ?? -1) >= 0,
+      (p.rifle ?? -1) >= 0,
+      (p.flak ?? -1) >= 0,
+      (p.rockets ?? -1) >= 0,
+    ].forEach((o, k) => o || h.delete(k));
     const k = handOf(p);
     return k >= 0 && !h.has(k) && !!h.add(k);
   };
@@ -132,6 +147,8 @@ export const BUTTONS: [Vec3, Vec3, number][] = [
   // The flak shotgun has no button: its top lever's thumb pad (flak/fixed.ts), which the right
   // thumb throws to break it open.
   [[0.023, 0.0588, -0.04], unit([0.3, 0.95, 0]), 0.002],
+  // Nor has the rocket launcher: the side of its grip, where the thumb rests.
+  [[-0.013, 0.03, -0.01], [-1, 0, 0], 0.002],
 ];
 /** The right thumb's middle joint in a weapon's model space, the hand round its grip. */
 const KNUCKLE: Vec3 = [-0.0148, 0.0463, -0.0198];
@@ -329,7 +346,7 @@ export const fore = (
     return [p, d, r];
   }
   const rifle = kindOf(kind) == 3;
-  const g = rifle ? RIFLE_GRIP : FOREGRIP;
+  const g = rifle ? RIFLE_GRIP : kindOf(kind) == 5 ? ROCKET_FORE : FOREGRIP;
   const p = [0, 1, 2].map(i => at[i] + r[i] * g[0] + u[i] * g[1] - f[i] * g[2]) as Vec3;
   // The rifle's handguard is carried from under it, the palm up: the thumb along it on its left,
   // the hand square across under it and the fingers up its right side.

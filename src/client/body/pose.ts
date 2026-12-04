@@ -84,7 +84,12 @@ export const poseOf =
     // right shoulder came 5 cm forward onto the flak's grip, held 15 cm from it, nearer than ik()
     // lets an arm fold, and the hand was pushed off the grip.
     const square =
-      st.w.gun * +(!st.hunter && !st.ninja && !!(st.me?.flaked || st.me?.rifled || st.me?.railed));
+      st.w.gun *
+      +(
+        !st.hunter &&
+        !st.ninja &&
+        !!(st.me?.flaked || st.me?.rifled || st.me?.railed || st.me?.rocketed)
+      );
     if (square > 0.002) {
       const below = mul(axis(Y, q.yaw), mul(q.rot[J.PELVIS], q.rot[J.SPINE]));
       const ahead = spin(mul(below, q.rot[J.CHEST]), [0, 0, -1]);

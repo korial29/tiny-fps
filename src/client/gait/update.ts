@@ -134,7 +134,9 @@ export const update = (me: State, p: PlayerState, dt: number, floor?: Floor, sea
   set(W + 2 * MOVE.CLING, +cling, 12);
   set(W + 2 * MOVE.SWIM, +(p.mode == MODE.SWIM), 8);
   me.sat = rides ? (seat ?? { yaw: p.yaw, pitch: 0, roll: 0, steer: 0, s: 1 }) : me.sat;
-  me.armed = !p.fists && (p.ammo >= 0 || !!p.railed || !!p.rifled || !!p.flaked || !!p.wield);
+  me.armed =
+    !p.fists &&
+    (p.ammo >= 0 || !!p.railed || !!p.rifled || !!p.flaked || !!p.rocketed || !!p.wield);
   set(me.KEN, +(!!p.wield && me.bow > 0), 10);
   set(me.BARE, +(!me.armed && me.bow > 0 && !p.down), 8);
   set(LOW, +(p.mode == MODE.CROUCH), 12);

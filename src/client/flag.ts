@@ -59,6 +59,8 @@ export interface CtfScene {
   rifles?: readonly (Vec3 | undefined)[];
   /** The flak shotgun racks. */
   flaks?: readonly (Vec3 | undefined)[];
+  /** The rocket launcher racks. */
+  rockets?: readonly (Vec3 | undefined)[];
   /** Which weapons the own class sees on the racks (rackSetOf()): the standard ones when not given. */
   rackSet?: RackSet;
   packs?: readonly Vec3[];

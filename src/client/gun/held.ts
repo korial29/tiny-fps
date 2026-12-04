@@ -18,6 +18,9 @@ import { lcd, readout, scope, smoke } from './display';
 import { flak, flakBarrels } from './flak';
 import { FLAK_BUTT, FLAK_MUZZLE, barrelFrame, opening, shells } from './flak/hold';
 import { FLAK_HINGE } from './flak/constants';
+import { ROCKET_MUZZLE } from './rocket/constants';
+import type { Cycle } from './rocket/cycle';
+import { drawLauncher } from './rocket/draw';
 import { hunterGun, kindOf } from './kinds';
 import { clamp } from './loft';
 import { EMBER } from './paint';
@@ -71,6 +74,8 @@ export interface Lit {
   vel?: Vec3;
   /** Where the hand holds the new battery or cell while it brings it from the pouch (its foot and axes, as loadFrame()). */
   carry?: [Vec3, Vec3[]];
+  /** The rocket launcher's drum (cycleOf()): at rest when absent. */
+  drum?: Cycle;
 }
 
 /** The levels of the rail gun's three cells for `p` (0 to 1): the capsule in use, then what it carries beside, a capsule's worth to each. */
@@ -113,10 +118,16 @@ export const held = (
     carry,
     list,
     skin = false,
+    drum,
   }: Lit = {},
 ) => {
   const [at, ax] = [grip(pos, q, kind), axes(q, kind)];
   const w = kindOf(kind);
+  if (w == 5) {
+    // The rocket launcher: no battery, no light to boot, no button.
+    drawLauncher(out, at, ax, lod, k, drum, ammo, list, q, axes(ID, w));
+    return;
+  }
   const rail = w == 2;
   const flakked = w == 4;
   const d = 0.08 + 0.92 * light;
@@ -274,7 +285,9 @@ export const tip = (
 ): Vec3 => {
   const w = kindOf(kind);
   const m =
-    bronze && !w ? HUNTER_MUZZLE : [MUZZLE, MUZZLE, RAIL_MUZZLE, RIFLE_MUZZLE, FLAK_MUZZLE][w];
+    bronze && !w
+      ? HUNTER_MUZZLE
+      : [MUZZLE, MUZZLE, RAIL_MUZZLE, RIFLE_MUZZLE, FLAK_MUZZLE, ROCKET_MUZZLE][w];
   return [0, 1, 2].map(i => at[i] + u[i] * m[1] - f[i] * m[2]) as Vec3;
 };
 
@@ -344,7 +357,8 @@ export const focus = (p: PlayerState, world: World): [Vec3, boolean] => {
 export const aimed = (p: PlayerState, to: Vec3): [Vec3, Vec3[]] => {
   const [r, u, f] = basis(p.yaw, p.pitch);
   const eye: Vec3 = [p.x, p.y + eyeHeight(p), p.z];
-  const [x, y, z] = p.railed || p.rifled || p.flaked ? [0.12, 0.2, 0.28] : [0.2, 0.17, 0.42];
+  const [x, y, z] =
+    p.railed || p.rifled || p.flaked || p.rocketed ? [0.12, 0.2, 0.28] : [0.2, 0.17, 0.42];
   const grip = [0, 1, 2].map(i => eye[i] + r[i] * x - u[i] * y + f[i] * z) as Vec3;
   return [grip, pointed(grip, to, r, u)];
 };

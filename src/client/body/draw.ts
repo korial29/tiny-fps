@@ -21,6 +21,7 @@ import {
   swapOf,
 } from '../gun/reload';
 import { kindOf } from '../gun/kinds';
+import { cycleOf } from '../gun/rocket/cycle';
 import { held, cellsOf } from '../gun/held';
 import { cutting } from '../katana/progress';
 import { ends, held as sword } from '../katana/sword';
@@ -296,15 +297,22 @@ export const drawOf =
           ) as Vec3;
           drawDisc(out, at, fwd, up, ax, 1, discOpen(st.discHeld));
         } else if (!(st.hunter && rail)) {
-          // The flak shotgun in its close detail (lod 2), from the store; it has no light to boot.
-          const fk = kind == 4;
+          // The flak shotgun and the rocket launcher in their close detail (lod 2), from the store;
+          // they have no light to boot.
+          const fk = kind >= 4;
           held(
             out,
             s.pos[J.HAND_R],
             s.rot[J.HAND_R],
             fk ? 2 : 1,
             clamp(st.hold * 1.5 - 0.5),
-            kind == 3 ? st.me!.clip : rail ? charge(st.me!.cap ?? 0) : mag,
+            kind == 5
+              ? (st.me!.rockets ?? 0)
+              : kind == 3
+                ? st.me!.clip
+                : rail
+                  ? charge(st.me!.cap ?? 0)
+                  : mag,
             level,
             kind,
             st.clock,
@@ -332,6 +340,7 @@ export const drawOf =
               cells: st.me && cellsOf(st.me),
               heat: (st.me?.heat ?? 0) / HEAT_MAX,
               hot: st.me?.hot,
+              drum: st.me && kind == 5 ? cycleOf(st.me) : undefined,
               skin: st.hunter && sided,
               // The Hunter's pistol is drawn from the store, worn (its scuffs on its own frame).
               list: (st.hunter && sided) || fk ? pieces : undefined,

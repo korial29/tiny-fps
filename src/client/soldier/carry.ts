@@ -51,6 +51,11 @@ const HIP_KICK = [0.28, 0.12, 0.05, 0.47];
  * the muzzles thrown up (the tangent at the peak).
  */
 export const HIP_OPEN = { at: [-0.08, 0.14, 0.02], down: 0.35, right: 0.4, flick: 0.5 };
+/**
+ * Where the rocket launcher's grip is at the hip, from the pelvis, as HIP: the forearm level under
+ * its body, the elbow behind it.
+ */
+const ROCKET_HIP: Vec3 = [0.22, 0.18, 0.29];
 /** The flak shotgun's stock pad in its own space (flak/fixed.ts BOTTOM and TOP's last points). */
 const FLAK_PAD: Vec3 = [0, -0.048, 0.067];
 /** How much further ahead the butt is when the gun points straight up or down the chest: its plate, on end, clear of it. */
@@ -101,7 +106,8 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   const d = basis(p.yaw + LOW[1], -LOW[0])[2];
   const way = unit([0, 1, 2].map(i => look[i] + (d[i] - look[i]) * low) as Vec3);
   const riding = p.mode == MODE.RIDE;
-  const lean = axis(x, riding ? 0 : (LEAN * Math.asin(way[1])) / 2);
+  // Nor does the trunk lean behind the rocket launcher: it stays at the hip, in the left hand's reach.
+  const lean = axis(x, riding || kind == 5 ? 0 : (LEAN * Math.asin(way[1])) / 2);
   const ahead = far(p);
   const pole = [0, 1, 2].map(i => -0.4 * x[i] - u[i] - 0.2 * f[i]) as Vec3;
   /** The trunk turned by `turned`, the gun shouldered in the right hand; the left hand's place on it, and how far its wrist is from its shoulder. */
@@ -125,7 +131,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     // tucked by the right hip under the forearm, its barrels level ahead, on the shot as it fires.
     // It swings with the stride (the user, 2026-12-01: the walk was stiff): ahead and back with
     // the right leg, up at each footfall's push, and its barrels sway across, more at speed.
-    const hip = kind == 4;
+    // So is the rocket launcher, its body over the forearm.
+    const hip = kind >= 4;
+    const hipAt = kind == 5 ? ROCKET_HIP : HIP;
     const stride = hip ? Math.min(Math.hypot(p.vx, p.vz) / RUN_SPEED, 1.4) * (1 - r.aim) : 0;
     const [sw, bob] = [Math.sin(TAU * r.gait.phase), Math.cos(2 * TAU * r.gait.phase)];
     // A shot throws it back and its muzzle up, and it comes back in a quarter of a second.
@@ -135,9 +143,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       sp >= 0 ? ease(span(sp, 0.02, 0.12)) * (1 - ease(span(sp, FLAK_STEPS.shut - 0.04, 1))) : 0;
     const flick = sp >= 0 ? Math.max(0, 1 - Math.abs(sp - FLAK_STEPS.shut) / 0.07) : 0;
     const swing = [
-      HIP[0] + HIP_SWAY[0] * sw * stride + HIP_OPEN.at[0] * open,
-      HIP[1] + HIP_SWAY[1] * bob * stride + HIP_KICK[2] * kick + HIP_OPEN.at[1] * open,
-      HIP[2] + HIP_SWAY[2] * sw * stride - HIP_KICK[1] * kick + HIP_OPEN.at[2] * open,
+      hipAt[0] + HIP_SWAY[0] * sw * stride + HIP_OPEN.at[0] * open,
+      hipAt[1] + HIP_SWAY[1] * bob * stride + HIP_KICK[2] * kick + HIP_OPEN.at[1] * open,
+      hipAt[2] + HIP_SWAY[2] * sw * stride - HIP_KICK[1] * kick + HIP_OPEN.at[2] * open,
     ];
     const butt = hip
       ? ([0, 1, 2].map(
@@ -162,7 +170,7 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       [0, 1, 2].forEach(i => (to[i] += far * (u[i] * lift + x[i] * HIP_OPEN.right * open)));
     }
     const [at, ax] = hip
-      ? shouldered(butt, to, x, u, kind, FLAK_PAD)
+      ? shouldered(butt, to, x, u, kind, kind == 5 ? [0, 0, 0] : FLAK_PAD)
       : shouldered(butt, to, side, top, kind);
     const q = lifted(pose, s, [at, ax], 1, kind);
     s = solve(q);
@@ -201,7 +209,7 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   // The least turn that bends the left arm enough, by the secant. Seated, the trunk is square
   // to the seat unless the arm needs it.
   // At the hip the trunk turns only as far as the left arm needs: no rifleman's bladed stance.
-  const least = riding || kind == 4 ? 0 : BLADED[0];
+  const least = riding || kind >= 4 ? 0 : BLADED[0];
   let [t0, h0] = [0, hold(least)];
   let [t, h] = [least, h0];
   // At the hip the left arm goes out nearly straight to the fore-end, the trunk square.

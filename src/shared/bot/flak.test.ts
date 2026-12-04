@@ -80,7 +80,7 @@ describe('Bot: the flak shotgun', () => {
   });
 
   it('fights with its rail gun past the flak’s range', () => {
-    const me = marine({ rail: 240, cap: 80 });
+    const me = marine({ ammo: -1, mag: 0, rail: 240, cap: 80 });
     const { strikes, keys } = play(me, [enemy(26)], 180);
     expect(keys.some(k => (k & FLAK) === FLAK)).toBe(false);
     expect(strikes).toContain(STRIKE.RAIL);

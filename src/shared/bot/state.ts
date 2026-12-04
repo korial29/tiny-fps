@@ -1,3 +1,4 @@
+import type { Arm } from './arsenal';
 import type { Step, Vec3 } from '../nav';
 import { Sortie } from '../sortie';
 import { Valet } from '../valet';
@@ -72,6 +73,11 @@ export class BotState {
 
   /** Whether it pulled the trigger last tick: the pistol's shot leaves as it lets go. */
   protected pulled = false;
+
+  /** The weapon in hand of a class that has its own (arsenal.ts), and the tick it may take another. */
+  protected arm: Arm | undefined;
+
+  protected armed = 0;
 
   /** A guard's flag and round, the point it goes to, the tick it leaves it, and where it looks there. */
   protected base: Vec3 | undefined;

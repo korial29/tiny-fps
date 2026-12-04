@@ -240,7 +240,7 @@ export class BotGoal extends BotCombat {
    * whose blades are all they spawn with, find their own on the racks (the user, 2026-11-26 and
    * 2026-12-04), and fill there again those they have emptied: on the katana's the harpoon or the
    * bow, on the gun's the pistol or the shuriken, on the rail gun's the cannon or the kusarigama, on
-   * the rifle's the disc or the bombs.
+   * the rifle's the disc or the bombs, on the flak shotgun's the Hunter's wrist laser.
    */
   protected detour(s: Sight, homes: readonly TeamDef[]): Vec3 | undefined {
     const p = s.me.state;
@@ -273,6 +273,11 @@ export class BotGoal extends BotCombat {
                 home.rifle,
                 ninja ? (p.rifle ?? -1) <= 0 && !p.inRifle && way(home.rifle) : (p.rifle ?? -1) < 0,
                 ninja ? 'bomb rack' : 'disc rack',
+              ],
+              [
+                home.flak,
+                !ninja && (p.flak ?? -1) <= 0 && !p.inFlak && way(home.flak),
+                'wrist laser rack',
               ],
             ]
           : [

@@ -2,6 +2,7 @@
 // going down and back. The harness is test/arms.ts.
 import { describe, expect, it } from 'vitest';
 import { AMMO_MAX, GUN_MAG, DOWN_TICKS, NADE_MAX } from '../shared/constants/guns';
+import { ROLE } from '../shared/kit';
 import { ROOFTOPS } from '../shared/map';
 import { KEY } from '../shared/types';
 import { LAGS, race, play } from '../../test/arms';
@@ -83,6 +84,33 @@ describe('prediction against the room', () => {
       expect([r.worst, r.end, r.final, r.differing], `${name} lag`).toEqual([0, 0, 0, []]);
       expect(r.lastDiffering, `${name} lag`).toEqual([]);
       expect(r.flaks, `${name} lag`).toBeGreaterThanOrEqual(6);
+    }
+  }, 60_000);
+
+  it('agrees with the host exactly with the Hunter’s wrist laser: the rack, the stream, the switches, under every lag', () => {
+    const rack = ROOFTOPS.teams[0].flak!;
+    const from = ROOFTOPS.teams[0].spawns[0];
+    const yaw = Math.atan2(-(rack[0] - from[0]), -(rack[2] - from[2]));
+    const d = Math.hypot(rack[0] - from[0], rack[2] - from[2]);
+    const put = (n: number, keys: (k: number) => number) =>
+      Array.from({ length: n }, (_, k) => ({ keys: keys(k), yaw, pitch: 0.2 }));
+    const steps = [
+      ...put(Math.round((d - 0.5) * 10) + 3, () => KEY.FORWARD),
+      // Bursts, G and R now and then (neither does anything), and turns to the blades and back.
+      ...put(
+        600,
+        k =>
+          (k % 120 < 110 ? KEY.RAIL | KEY.RIFLE : KEY.BLADE) |
+          (k % 50 < 40 ? KEY.FIRE : 0) |
+          (k % 41 === 5 ? KEY.SPECIAL : 0) |
+          (k % 97 === 50 ? KEY.RELOAD : 0),
+      ),
+    ];
+    for (const [name, lag] of LAGS) {
+      const r = race(lag, steps, 0, [], [], true, { role: ROLE.HUNTER });
+      expect([r.worst, r.end, r.final, r.differing], `${name} lag`).toEqual([0, 0, 0, []]);
+      expect(r.lastDiffering, `${name} lag`).toEqual([]);
+      expect(r.pulses, `${name} lag`).toBeGreaterThan(60);
     }
   }, 60_000);
 

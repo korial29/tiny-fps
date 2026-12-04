@@ -270,12 +270,13 @@ export interface PlayerState {
   inRifle?: boolean;
   /**
    * Shells carried for the flak shotgun, those in its barrels included; absent or -1 without it
-   * (taken at a flak rack, lost on going down). FLAK_MAX at most.
+   * (taken at a flak rack, lost on going down). FLAK_MAX at most. The Hunter's wrist laser's rounds,
+   * REPEATER_ROUNDS at most.
    */
   flak?: number;
   /** Shells in the flak shotgun's barrels, of `flak`: 0 to FLAK_LOAD. Absent reads 0. */
   shells?: number;
-  /** The flak shotgun is in hand (KEY.RAIL with KEY.RIFLE). Absent reads false. */
+  /** The flak shotgun, or the Hunter's wrist laser, is in hand (KEY.RAIL with KEY.RIFLE). Absent reads false. */
   flaked?: boolean;
   /** Standing inside the circle of a flak rack as of the last step. Absent reads false. */
   inFlak?: boolean;

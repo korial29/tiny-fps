@@ -1,4 +1,10 @@
 // The screen the shoulder cannon's lock reads (gun.ts), shared by the host and the client.
+import type { PlayerState } from '../types';
+
+/** Whether a Hunter holds a weapon that locks on and guides its shots: the shoulder cannon or the wrist laser. */
+export const guides = (p: Pick<PlayerState, 'railed' | 'flaked'>): boolean =>
+  !!p.railed || !!p.flaked;
+
 /**
  * The half width and height of the screen as the shoulder cannon's lock reads it, as the tangents
  * of the look's half angles: a 70° view high on a 16:9 screen. Host and client share it, so the

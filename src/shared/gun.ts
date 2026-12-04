@@ -54,6 +54,7 @@ import { beast, duel, sabering } from './gun/melee';
 import { launch } from './gun/lunge';
 import { drawOf, powerOf } from './gun/maths';
 import { FIRED, pull } from './flak/trigger';
+import { pulse } from './repeater/trigger';
 import { feed, unload, wait } from './rocket/trigger';
 import { restock } from './gun/racks';
 
@@ -87,6 +88,8 @@ export type { Strike } from './gun/strike';
  * - The flak shotgun (KEY.RAIL with KEY.RIFLE, `flaked`; flak/), loaded at its rack on arrival
  *   for a class whose kit takes it: FIRE fires a barrel of shards (STRIKE.FLAK), SPECIAL both of
  *   pellets (STRIKE.BUCK), from its two `shells`, broken open as the others are swapped.
+ *   The Hunter's wrist laser takes its fields, its rack and its keys (repeater/): FIRE held is a
+ *   stream of shots (STRIKE.PULSE), from the rounds carried, never swapped.
  * - The rocket launcher (KEY.BLADE with KEY.RAIL, `rocketed`; rocket/): FIRE held loads rockets,
  *   SPECIAL grenades, let go launches them all (STRIKE.ROCKETS, STRIKE.BOUNCERS).
  * - The trigger: `cool` and `swing` run down, and at 0 a held FIRE charges the gun, with ammo, and
@@ -252,7 +255,7 @@ const act = (
   // spends more than he has.
   p.mag = Math.min(p.mag ?? 0, Math.max(p.ammo, 0));
   // The hands: 0 the gun (the Hunter's harpoon), 1 the katana (his blades), 2 the rail gun (his
-  // cannon), 3 the laser rifle (his disc), 4 the Hunter's pistol, 5 the flak shotgun,
+  // cannon), 3 the laser rifle (his disc), 4 the Hunter's pistol, 5 the flak shotgun (his wrist laser),
   // 6 the rocket launcher, -1 the fists.
   const has = [
     p.ammo >= 0,
@@ -363,11 +366,13 @@ const act = (
     // The rocket launcher's barrels load as it fires (rocket/trigger.ts).
     hand != 6 &&
     !(own && hand == 2) &&
+    !(kit.hunter && hand == 5) &&
     !busy &&
     load < full &&
     (!load || i.keys & KEY.RELOAD)
   ) {
     // The Hunter's cannon and the ninja's kusarigama are never swapped: they come back on their own (racks.ts).
+    // Nor is his wrist laser, which fires all it carries.
     [p.reload, p.charge] = [ticks2, 0];
   }
   // With no weapon at all the swing is a punch (PUNCHES, by its blow), not a cut.
@@ -415,6 +420,9 @@ const act = (
     return STRIKE.SHOT;
   }
   // The flak shotgun in hand: FIRE one barrel of shards, SPECIAL both barrels of pellets (pull()).
+  if (p.flaked && kit.hunter) {
+    return pulse(p, i, busy) ? STRIKE.PULSE : STRIKE.NONE;
+  }
   if (p.flaked) {
     const fired = pull(p, i, busy);
     return fired === FIRED.SHARDS

@@ -15,6 +15,7 @@ import {
 } from './constants/guns';
 import { DOUBLE_JUMP_SPEED, SPRINT_SPEED, WALLRUN_TICKS, DASH_SPEED } from './constants/movement';
 import { FLAK_MAX } from './flak/constants';
+import { REPEATER_ROUNDS } from './repeater/constants';
 import { ROCKET_MAX } from './rocket/constants';
 import { HP_MAX, XENO_DASH, XENO_HP, XENO_PACE } from './constants/health';
 import { JUMP_SPEED, RUN_SPEED } from './constants/core';
@@ -56,7 +57,8 @@ export interface Kit {
   burst?: number;
   /**
    * The shells the flak rack gives him (FLAK_MAX), 0 or unset for a class that never takes the flak
-   * shotgun: the marine's alone (the user, 2026-12-01), not the Hunter's or the xenomorph's.
+   * shotgun: the marine's alone (the user, 2026-12-01), not the xenomorph's. The Hunter's are his
+   * wrist laser's rounds (REPEATER_ROUNDS).
    */
   flak?: number;
   /** The rockets the rocket rack gives him (ROCKET_MAX), 0 or unset for a class that takes no rocket launcher: the marine's and the astronaut's. */
@@ -192,7 +194,7 @@ const HUNTER: Kit = {
   ...MARINE,
   katana: true,
   hunter: true,
-  flak: 0,
+  flak: REPEATER_ROUNDS,
   rocket: 0,
   ammo: 12,
   mag: 1,

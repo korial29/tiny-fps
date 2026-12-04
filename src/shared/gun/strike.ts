@@ -15,5 +15,7 @@ export const STRIKE = {
   /** The rocket launcher's volley: `power` rockets, or bouncing grenades. */
   ROCKETS: 10,
   BOUNCERS: 11,
+  /** A shot of the Hunter's wrist laser (repeater/trigger.ts). */
+  PULSE: 12,
 } as const;
 export type Strike = (typeof STRIKE)[keyof typeof STRIKE];

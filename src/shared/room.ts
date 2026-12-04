@@ -29,6 +29,7 @@ import { harming } from './room/harm';
 import { havensOf } from './deathmatch/havens';
 import { shooting } from './room/shots';
 import { striking } from './room/melee';
+import { guides } from './gun/aim';
 import { hunting } from './room/hunter';
 import { duelling } from './room/duel';
 import { driving } from './room/vehicles';
@@ -339,7 +340,7 @@ export class Room {
     this.clouds = fade(this.clouds);
     this.think(players);
     for (const p of players) {
-      if (!this.kit(p).hunter || p.state.down || !p.state.railed) {
+      if (!this.kit(p).hunter || p.state.down || !guides(p.state)) {
         this.hunterLocks.delete(p.info.id);
         continue;
       }
@@ -494,6 +495,8 @@ export class Room {
   declare shoulderTarget: (typeof hunting)['shoulderTarget'];
   declare lockedOn: (typeof hunting)['lockedOn'];
   declare shoulder: (typeof hunting)['shoulder'];
+  declare pulse: (typeof hunting)['pulse'];
+  declare guided: (typeof hunting)['guided'];
   declare ring: (typeof hunting)['ring'];
   declare scorch: (typeof hunting)['scorch'];
   declare fry: (typeof hunting)['fry'];

@@ -12,7 +12,9 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, REST, axis, mul, slerp, solve, turn as rotate } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { TAU } from '../../shared/physics';
+import { ownBalance } from './bomb/trunk';
 import { FLOAT, LIFE } from './grip';
+import type { Throw } from './throw';
 import { swayOf } from './view';
 import type { Stride } from './view';
 
@@ -40,6 +42,21 @@ export const GUARD = {
   bow: [-0.03, -0.05, -0.02] as Vec3,
 };
 
+/**
+ * With a bomb in the right hand, whose wrist is turned up: loose on the left, balancing the throws
+ * (bomb/trunk.ts ownBalance()).
+ */
+const LOOSE = {
+  wrist: [-0.2, -0.27, 0.32] as Vec3,
+  fing: unit([0.42, 0.5, 0.76]),
+};
+
+/** LOOSE through the throw `th`: the fingers follow the hand's way. */
+export const looseOf = (th?: Throw) => {
+  const by = th ? ownBalance(th) : ([0, 0, 0] as Vec3);
+  return { wrist: add(LOOSE.wrist, by), fing: unit(add(LOOSE.fing, mix([0, 0, 0], by, 2.2))) };
+};
+
 /** How far the left fingers flex now and then: their curl from GUARD's up to this, and their fan about it. */
 export const FLEX = { curl: 0.1, spread: 0.15 };
 
@@ -61,6 +78,8 @@ export const guardLeft = (
   counter = 0,
   /** The right wrist in the world and its turn, as the right arm was posed: the palm rests on it. */
   on?: [Vec3, Quat],
+  /** What it does instead of resting there (LOOSE). */
+  free?: { wrist: Vec3; fing: Vec3 },
 ): [number, number] => {
   if (take < 0.002) {
     return [0, 1];
@@ -68,10 +87,10 @@ export const guardLeft = (
   const own = { ...stride, clock: stride.clock * PACE + START };
   const { off, spin } = swayOf({ ...own, amp: own.amp * LIFE.stride }, 0, FLOAT * 0.8);
   const bow = Math.sin(Math.PI * take);
-  const fing = unit(turn(spin(GUARD.fing)));
+  const fing = unit(turn(spin((free ?? GUARD).fing)));
   const away = add(
-    add(GUARD.wrist, off),
-    add(mix([0, 0, 0], GUARD.back, counter), mix([0, 0, 0], GUARD.bow, bow)),
+    add((free ?? GUARD).wrist, off),
+    add(free ? [0, 0, 0] : mix([0, 0, 0], GUARD.back, counter), mix([0, 0, 0], GUARD.bow, bow)),
   );
   let wrist = add(eye, turn(away));
   // The back of the hand toward the eye: the way to the eye, square to the fingers.
@@ -79,7 +98,7 @@ export const guardLeft = (
     const look = sub(eye, at);
     return unit(sub(look, mix([0, 0, 0], fing, dot(look, fing))));
   };
-  if (on && counter < 0.998) {
+  if (on && !free && counter < 0.998) {
     // On the right wrist, which carries it as the right hand floats: the palm across the back of
     // the right wrist, its own float (`off`) on top, so that the two never part nor sink into each
     // other; a throw takes it off toward `away`.

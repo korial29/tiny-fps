@@ -35,7 +35,10 @@ import { AIMING, GRIN, HURT, MAD, createRunner, floorOf, same, seatOf, watched }
 import { limp } from '../ragdoll/limp';
 import { POOL_GROW, SPLASH_AT, SPLASH_DROPS, SPLASH_SPEED } from '../survival/acid';
 import { isSurvival } from '../survival/look';
-import { windOn } from '../ninja/wind';
+import { BALL } from '../ninja/bomb/motions';
+import { openOf } from '../ninja/grip';
+import { throwOf } from '../ninja/throw';
+import { bombIn, windOn } from '../ninja/wind';
 import { reelOn } from '../ninja/kusarigama/beat';
 import { CHAIN_CURL } from '../ninja/kusarigama/wrist';
 import type { Runner } from './types';
@@ -135,6 +138,12 @@ export const animate = (
       if (r.hook) {
         g[0] = CHAIN_CURL;
         g[1] += (CHAIN_CURL - g[1]) * r.reel.reap;
+      }
+      if (look?.role === ROLE.NINJA && bombIn(p) && !p.down) {
+        // Round a bomb, open once it has gone, round the next from the sash.
+        const th = throwOf(p, r.wind);
+        g[1] = BALL.curl * (1 - (th ? openOf(th.motion, th.since) : 0));
+        g[0] = BALL.curl;
       }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
       r.blow = thrown(p, xeno) > 0 ? blowOf(p, xeno) : r.blow;

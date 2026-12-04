@@ -434,6 +434,8 @@ export interface Ball {
   arc?: number;
   /** A ship's missile (power NADE): it flies straight, and its blast reaches MISSILE_R. */
   missile?: boolean;
+  /** A ninja's smoke bomb (power NADE): its burst hurts no one and leaves a cloud. */
+  smoke?: boolean;
   /** A Hunter disc which is steering back to its owner. */
   returning?: boolean;
 }

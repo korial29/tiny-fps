@@ -9,8 +9,11 @@
 import { SWAY, bent } from '../katana/progress';
 import { CHITIN_X } from '../xeno/common';
 import { createGait } from '../gait/create';
+import { OWN } from '../ninja/grip';
 import { hookIn } from '../ninja/kusarigama/view';
 import { streak, whirling } from '../ninja/kusarigama/whirl';
+import { releaseOf } from '../ninja/motion';
+import { THROWN, bombIn } from '../ninja/wind';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn as spin } from '../rig';
@@ -68,6 +71,10 @@ export const createBody = (world?: World): Body => {
       if (st.hook) {
         // The kusarigama's chain leaves from the left fist (ninja/kusarigama/view.ts).
         return st.hook.tip;
+      }
+      if (st.ninja && st.me && bombIn(st.me)) {
+        // A bomb leaves from the hand that lets go of it.
+        return releaseOf(OWN[st.wind.kind] ?? OWN[THROWN.BOMB]);
       }
       return tip(...holster(st), st.me ? kindOf(st.me) : 0, st.hunter && !!st.me?.sided);
     },

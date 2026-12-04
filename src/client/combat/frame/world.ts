@@ -73,7 +73,6 @@ export const flight = (
       const p = id == me?.id ? me : others.find(q => q.id == id);
       return !!p?.sided && hunter(id);
     },
-    // A ninja's grenades are smoke bombs.
     ninja,
   );
   tracer.orbs(onHook(orbs, me ? [me, ...others] : others));

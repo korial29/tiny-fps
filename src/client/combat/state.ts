@@ -18,7 +18,10 @@ import type { Blade } from './types';
 
 export type CombatAudio = Pick<Audio, 'play'> & Partial<Pick<Audio, 'loop'>>;
 export type CombatHud = Pick<Hud, 'vitals' | 'hit' | 'down' | 'banner'>;
-export type CombatFx = Pick<Effects, 'fire' | 'cut' | 'wound' | 'lie' | 'quake' | 'blow' | 'punch'>;
+export type CombatFx = Pick<
+  Effects,
+  'fire' | 'cut' | 'wound' | 'lie' | 'quake' | 'blow' | 'heave' | 'punch'
+>;
 export type CombatTracer = Pick<
   Tracer,
   | 'flash'
@@ -122,13 +125,13 @@ export const createState = (
    */
   const throwCue = (p: PlayerState, at?: Vec3) => {
     const [sound, db] = lobbed(p)
-      ? [SOUND.NINJA_KUNAI, -4]
+      ? [SOUND.NINJA_BOMB, -4]
       : p.sided
         ? [SOUND.NINJA_SHURIKEN, -1.5]
         : p.railed
           ? [SOUND.NINJA_CHAIN, -2]
           : p.rifled
-            ? [SOUND.NINJA_KUNAI, -1]
+            ? [SOUND.NINJA_BOMB, -1]
             : [SOUND.NINJA_BOW, 0];
     audio.play(sound, at, db, lobbed(p) ? 0.8 * rate() : rate());
   };

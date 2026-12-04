@@ -1,4 +1,5 @@
-import { throwHand } from '../ninja/wind';
+import { BALL } from '../ninja/bomb/motions';
+import { bombIn, throwHand } from '../ninja/wind';
 import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns';
 import { powerOf } from '../../shared/gun';
 import { ROLE } from '../../shared/kit';
@@ -204,6 +205,7 @@ export const drawOf =
             : 0;
       const thrown = st.ninja && st.me ? throwOf(st.me, st.wind, OWN) : undefined;
       const opened = thrown ? openOf(thrown.motion, thrown.since) * thrown.w * st.hold : 0;
+      const ball = st.ninja && !!st.me && bombIn(st.me);
       // Her hand: the same one, smaller about the wrist, so it closes on the same grips.
       // The xenomorph's hands stay half open, its claws out: it rakes, it does not punch.
       hands(
@@ -217,8 +219,9 @@ export const drawOf =
           point: st.pointing,
           poke: st.poking,
           // On the yumi's string, the thumb relaxed toward the palm (ninja/view.ts DRAW).
-          push: st.bow ? st.bow.tuck : push,
-          to: st.bow ? DRAW.thumb : thumbTo(Math.max(tk, 0)),
+          // Round a ninja's bomb, the thumb closed on it (ninja/bomb/motions.ts).
+          push: st.bow ? st.bow.tuck : ball ? BALL.push * (1 - opened) * st.hold : push,
+          to: st.bow ? DRAW.thumb : ball ? BALL.thumb : thumbTo(Math.max(tk, 0)),
           cup: st.cupping,
           lights: suit && !helmets,
           claws: st.hunter ? 'short' : st.xeno,
@@ -264,7 +267,7 @@ export const drawOf =
               drawHook(out, s, st.hook.beat, 2, st.hook.turn, st.hook.lean, hookIn(st.me!));
             }
           } else {
-            heldNinja(out, at, ax, nk, st.me, 2, st.bow, thrown);
+            heldNinja(out, at, ax, nk, st.me, 2, st.bow, thrown, st.clock);
           }
         } else if (st.hunter && kind === 0 && !sided) {
           // In close detail (lod 2): the round scope and the lit buttons (harpoonFine()).

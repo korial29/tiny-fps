@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
-import { CHARGE_TAP, CHARGE_TICKS } from '../constants/guns';
+import { CHARGE_TAP, CHARGE_TICKS, NADE, NADE_SPEED } from '../constants/guns';
 import { HP_MAX } from '../constants/health';
-import { RUN_SPEED } from '../constants/core';
+import { RUN_SPEED, TICK_HZ } from '../constants/core';
 import { STRIKE, step } from '../gun';
 import { KITS, ROLE } from '../kit';
 import { STILL, move, spawn } from '../physics';
-import { launch, speedOf } from '../plasma';
+import { launch, lob } from '../plasma';
 import type { Flying } from '../plasma';
 import { encodeInput } from '../protocol/input';
 import { Room } from '../room';
@@ -18,14 +18,10 @@ import {
   ARROW,
   ARROWS,
   ARROW_FULL,
-  FLIGHT,
-  KUNAI,
-  KUNAIS,
-  KUNAI_HAND,
-  KUNAI_COOL,
+  BOMBS,
+  BOMB_HAND,
+  BOMB_WIND,
   FAN_SPREAD,
-  KUNAI_HP,
-  KUNAI_WIND,
   NOCK_TICKS,
   SHURIKEN,
   SHURIKEN_COOL,
@@ -34,6 +30,7 @@ import {
   SHURIKEN_HP,
   SHURIKEN_MAX,
   SHURIKEN_WIND,
+  SMOKE,
   SMOKES,
   SMOKE_WIND,
 } from './constants';
@@ -80,8 +77,8 @@ const ARMED: Partial<PlayerState> = {
   mag: 1,
   rail: 0,
   cap: 1,
-  rifle: KUNAIS,
-  clip: KUNAI_HAND,
+  rifle: BOMBS,
+  clip: BOMB_HAND,
   nades: SMOKES,
   side: SHURIKEN_MAX,
   sideMag: SHURIKEN_HAND,
@@ -107,10 +104,10 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
     Object.assign(p, STILL, { x: -20, z: 46, y: 1 });
     go(p, RAIL);
     expect(p).toMatchObject({ rail: 0, cap: 1, railed: true });
-    // The rifle rack: his kunai and smoke bombs.
+    // The rifle rack: his bombs and smoke bombs.
     Object.assign(p, STILL, { x: -20, z: 49, y: 1 });
     go(p, RIFLE);
-    expect(p).toMatchObject({ rifle: KUNAIS, clip: KUNAI_HAND, nades: SMOKES, rifled: true });
+    expect(p).toMatchObject({ rifle: BOMBS, clip: BOMB_HAND, nades: SMOKES, rifled: true });
   });
 
   it('has no fists: KEY.FISTS takes his shuriken, and without them leaves the katana in hand', () => {
@@ -202,23 +199,23 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
     }
   });
 
-  it('throws a kunai straight, not a rifle round, and a smoke bomb on G', () => {
+  it('throws an explosive bomb on FIRE and a smoke bomb on G, each a grenade of its kind', () => {
     const p = ninja();
     go(p, RIFLE);
     go(p, RIFLE | FIRE);
-    expect(go(p, RIFLE, KUNAI_WIND - 1)).toBe(STRIKE.NONE);
-    expect(go(p, RIFLE)).toBe(STRIKE.SHOT);
-    expect([p.power, p.rifle, p.clip]).toEqual([KUNAI, KUNAIS - 1, KUNAI_HAND - 1]);
-    const b = launch(p);
-    expect([b.power, b.left, b.dx, b.dy]).toEqual([KUNAI, FLIGHT[KUNAI][2], 1, 0]);
-    expect(speedOf(b)).toBe(FLIGHT[KUNAI][0]);
+    expect(go(p, RIFLE, BOMB_WIND - 1)).toBe(STRIKE.NONE);
+    expect(go(p, RIFLE)).toBe(STRIKE.NADE);
+    expect([p.rifle, p.clip, p.nades]).toEqual([BOMBS - 1, BOMB_HAND - 1, SMOKES]);
+    expect(lob(p)).toMatchObject({ power: NADE, v: NADE_SPEED, dx: 1, dy: 0 });
+    expect(lob(p).smoke).toBeUndefined();
     const q = ninja();
     go(q, RIFLE);
     go(q, RIFLE | SPECIAL);
     expect(go(q, RIFLE, SMOKE_WIND - 1)).toBe(STRIKE.NONE);
     expect(q.nades).toBe(SMOKES);
     expect(go(q, RIFLE)).toBe(STRIKE.NADE);
-    expect(q.nades).toBe(SMOKES - 1);
+    expect([q.nades, q.rifle]).toEqual([SMOKES - 1, BOMBS]);
+    expect(lob(q)).toMatchObject({ power: NADE, v: NADE_SPEED, smoke: true });
   });
 
   it('releases a throw at the end of its wind-up, aimed where the look is then (the user, 2026-12-03)', () => {
@@ -226,23 +223,23 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
     go(p, RIFLE);
     go(p, RIFLE | FIRE);
     expect([p.charge, p.burst]).toEqual([1, 0]);
-    go(p, RIFLE, KUNAI_WIND - 1);
-    expect(p.charge).toBe(KUNAI_WIND);
-    // The release's step looks north: the kunai flies north, not east where the click looked.
+    go(p, RIFLE, BOMB_WIND - 1);
+    expect(p.charge).toBe(BOMB_WIND);
+    // The release's step looks north: the bomb flies north, not east where the click looked.
     expect(step(p, { seq: 0, keys: RIFLE, yaw: 0, pitch: 0 }, world, 0, true, [], NINJA)).toBe(
-      STRIKE.SHOT,
+      STRIKE.NADE,
     );
-    const b = launch(p);
+    const b = lob(p);
     expect([b.dx, b.dz]).toEqual([-0, -1]);
     expect(p.charge).toBe(0);
   });
 
-  it('keeps the held kunai’s cadence: one each KUNAI_COOL ticks after the first wind-up', () => {
+  it('throws one bomb a second while FIRE is held, till the pouch is empty', () => {
     const p = ninja();
     go(p, RIFLE);
-    const s = Array.from({ length: KUNAI_WIND + KUNAI_COOL * 2 + 1 }, () => go(p, RIFLE | FIRE));
-    const at = s.flatMap((x, k) => (x === STRIKE.SHOT ? [k] : []));
-    expect(at).toEqual([0, 1, 2].map(n => KUNAI_WIND + n * KUNAI_COOL));
+    const s = Array.from({ length: 360 }, () => go(p, RIFLE | FIRE));
+    const at = s.flatMap((x, k) => (x === STRIKE.NADE ? [k] : []));
+    expect(at).toEqual(Array.from({ length: BOMBS }, (_, n) => BOMB_WIND + n * TICK_HZ));
   });
 
   it('drops a wind-up without spending on a swap, a reload, a hang or a down', () => {
@@ -251,9 +248,9 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
     go(p, RIFLE);
     go(p, RIFLE | FIRE, 3);
     expect(go(p, 0)).toBe(STRIKE.NONE);
-    expect([p.charge, p.burst, p.clip, p.rifle]).toEqual([0, 0, KUNAI_HAND, KUNAIS]);
-    expect(go(p, RIFLE, KUNAI_WIND + 2)).toBe(STRIKE.NONE);
-    expect(p.clip).toBe(KUNAI_HAND);
+    expect([p.charge, p.burst, p.clip, p.rifle]).toEqual([0, 0, BOMB_HAND, BOMBS]);
+    expect(go(p, RIFLE, BOMB_WIND + 2)).toBe(STRIKE.NONE);
+    expect(p.clip).toBe(BOMB_HAND);
     // The fan dropped by a swap throws none of it later.
     const q = ninja();
     go(q, FISTS);
@@ -262,12 +259,12 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
     const after = Array.from({ length: 20 }, () => go(q, FISTS));
     expect(after.filter(x => x === STRIKE.SHOT).length).toBe(0);
     expect(q.side).toBe(SHURIKEN_MAX);
-    // A reload of the kunai mid wind-up.
-    const r = ninja({ clip: KUNAI_HAND - 1 });
-    go(r, RIFLE);
-    go(r, RIFLE | FIRE, 2);
-    go(r, RIFLE | KEY.RELOAD);
-    expect([r.charge, r.clip]).toEqual([0, KUNAI_HAND - 1]);
+    // A reload of the shuriken mid wind-up.
+    const r = ninja({ sideMag: SHURIKEN_HAND - 1 });
+    go(r, FISTS);
+    go(r, FISTS | FIRE, 2);
+    go(r, FISTS | KEY.RELOAD);
+    expect([r.charge, r.sideMag]).toEqual([0, SHURIKEN_HAND - 1]);
     // Put down mid wind-up of a smoke bomb.
     const d = ninja();
     go(d, RIFLE);
@@ -278,16 +275,18 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
   });
 
   it('keeps none of it as a marine, and the marine none of the ninja’s kinds', () => {
-    const p = ninja({ power: KUNAI });
-    go(p, 0, 1, MARINE);
-    expect(p).toMatchObject({ side: -1, power: 1 });
+    for (const power of [NADE, SHURIKEN, SMOKE]) {
+      const p = ninja({ power });
+      go(p, 0, 1, MARINE);
+      expect(p).toMatchObject({ side: -1, power: 1 });
+    }
     expect(MARINE.ninja).toBeUndefined();
   });
 });
 
 describe('the ninja’s weapons through the room', () => {
-  /** A ninja with all his weapons at the slab's middle and a marine 12 m east of him. */
-  const duel = () => {
+  /** A ninja with all his weapons at the slab's middle and a marine 12 m east of him, a second by his side when `two`. */
+  const duel = (two = false) => {
     const room = new Room({}, ARENA);
     const c: Conn = { send: () => {} };
     room.connect(c);
@@ -299,6 +298,17 @@ describe('the ninja’s weapons through the room', () => {
     const foe: PlayerState = room['peers'].get(foeC)!.state;
     Object.assign(p, STILL, ARMED, { x: 0, y: 1, z: 0, wield: false });
     Object.assign(foe, STILL, { x: 12, y: 1, z: 0, yaw: -EAST, ground: true, armor: 0 });
+    // The third in joins the ninja's team, the fourth his foe's.
+    const more = Array.from({ length: two ? 2 : 0 }, (_, k) => {
+      const q: Conn = { send: () => {} };
+      room.connect(q);
+      room.receive(q, JSON.stringify({ t: 'join', name: `more ${k}`, role: ROLE.MARINE }));
+      return room['peers'].get(q)!;
+    });
+    const mate = more.find(q => q.info.team === 1)?.state;
+    if (mate) {
+      Object.assign(mate, STILL, { x: 12, y: 1, z: 3, ground: true, armor: 0 });
+    }
     let seq = 0;
     const send = (keys: number, n = 1) => {
       for (let k = 0; k < n; k++) {
@@ -310,20 +320,16 @@ describe('the ninja’s weapons through the room', () => {
       }
     };
     const balls = () => (room['balls'] as Flying[]).map(b => b.power);
-    return { foe, send, balls, hp: foe.hp };
+    const clouds = () => room['clouds'].length;
+    return { me: p, foe, mate, send, balls, clouds, hp: foe.hp };
   };
 
-  it('hits for each kind’s own health: a shuriken SHURIKEN_HP, a kunai KUNAI_HP, a full draw kills', () => {
+  it('hits for each kind’s own health: a shuriken SHURIKEN_HP, a full draw kills', () => {
     const a = duel();
     a.send(FISTS);
     a.send(FISTS | FIRE);
     a.send(FISTS, 20);
     expect(a.foe.hp).toBe(a.hp - SHURIKEN_HP);
-    const b = duel();
-    b.send(RIFLE);
-    b.send(RIFLE | FIRE);
-    b.send(RIFLE, 40);
-    expect(b.foe.hp).toBe(b.hp - KUNAI_HP);
     const c = duel();
     c.send(0);
     c.send(FIRE, CHARGE_TICKS + 1);
@@ -332,11 +338,26 @@ describe('the ninja’s weapons through the room', () => {
     expect(HP_MAX).toBe(c.hp);
   });
 
-  it('throws smoke bombs that hurt no one', () => {
+  it('hurts every foe round a bomb’s burst, and none round a smoke bomb’s, which leaves a cloud', () => {
+    for (const [key, hurts] of [
+      [FIRE, true],
+      [SPECIAL, false],
+    ] as const) {
+      const s = duel(true);
+      s.send(RIFLE);
+      s.send(RIFLE | key);
+      s.send(RIFLE, 60);
+      expect([s.foe.hp < s.hp, s.mate!.hp < s.hp], `key ${key}`).toEqual([hurts, hurts]);
+      expect(s.clouds()).toBe(hurts ? 0 : 1);
+    }
+  });
+
+  it('hurts its thrower too, close to its burst', () => {
     const s = duel();
+    s.foe.x = 3;
     s.send(RIFLE);
-    s.send(RIFLE | SPECIAL);
-    s.send(RIFLE, 120);
-    expect(s.foe.hp).toBe(s.hp);
+    s.send(RIFLE | FIRE);
+    s.send(RIFLE, 30);
+    expect(s.me.hp).toBeLessThan(HP_MAX);
   });
 });

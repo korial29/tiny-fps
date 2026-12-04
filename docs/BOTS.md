@@ -179,6 +179,13 @@ The bots fetch the marine's flak shotgun and use it (`shotgun()` and `fight()` i
 - **The bench** (`npm run botmatch`) counts the frags by weapon (`gunFrags`, `flakFrags` for `FRAG.FLAK`, `railFrags`, `bladeFrags`, `otherFrags`), the shells the bots fired (`flakShells`) and the seconds they held it (`flakHeld`).
 - **Judged** on 24 matches a map against master (the branch's base, 70c5e95), means a match, with the detour and the jump above: Highline 7.8 captures (master 7.1), 24.6 flags taken (25.9), 5.5 falls (6.6), 110 frags (112) of which 4.2 by the flak, 45 shells fired and 80 s held; Tranquility 8.3 captures (9.7), 28.5 flags taken (29.5), 3.8 falls (3.5), 72 frags (64) of which 9.3 by the flak, 114 shells and 336 s held. Before them Tranquility lost 2.8 flags taken and gained 1.7 falls; the captures there are now 1.5 down (2.4 times their noise), with 10 deaths more: the shotgun's fights at the bridge.
 
+## The ninja's smoke (the user, 2026-12-04)
+
+The host keeps the smoke bombs' clouds (`Room.clouds`) and the bots' line of
+sight, `unseen()` in `ninja/clouds.ts`, stops on them as on a wall: a bot loses a
+foe who is in one or behind one, and sees nobody from inside. Use `unseen()`, not
+`hidden()`, for anything a bot sees; blasts and shots keep `hidden()`.
+
 ## The xenomorph on the walls (the user, 2026-12-02)
 
 It has no limit on a wall, so its bots climb for their goal and for tactics.

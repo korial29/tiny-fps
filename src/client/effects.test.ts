@@ -440,6 +440,28 @@ describe('tackle', () => {
   });
 });
 
+describe('a throw of the whole body', () => {
+  it('leans and dips the eye a little, never the aim', () => {
+    const fx = createEffects();
+    run(fx, undefined, 0.1);
+    let [roll, dip] = [0, 0];
+    for (let i = 0; i < 60; i++) {
+      if (i < 20) {
+        fx.heave(1);
+      } else if (i == 20) {
+        fx.heave(1, true);
+      }
+      fx.update(undefined, 0, 1 / 60);
+      [roll, dip] = [Math.max(roll, Math.abs(fx.roll)), Math.min(dip, fx.dy)];
+      expect(fx.pitch).toBeCloseTo(0, 9);
+    }
+    expect(roll).toBeGreaterThan(0.015);
+    expect(roll).toBeLessThan(0.05);
+    expect(dip).toBeLessThan(-0.015);
+    expect(dip).toBeGreaterThan(-0.06);
+  });
+});
+
 describe('shape', () => {
   it('holds the numbers the camera draws and the stride, and update', () => {
     expect(Object.keys(createEffects()).sort()).toEqual([
@@ -450,6 +472,7 @@ describe('shape', () => {
       'fire',
       'fov',
       'glare',
+      'heave',
       'hurt',
       'jolt',
       'kick',

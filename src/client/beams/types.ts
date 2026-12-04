@@ -14,8 +14,9 @@ export interface Orb {
   arc?: number;
   /** The Hunter's pistol's: yellow (YELLOW), not cyan. */
   gold?: boolean;
-  /** A ninja's grenade: a smoke bomb, drawn dark and solid, not a hot core. */
+  /** A ninja's smoke bomb or explosive one: drawn solid (Tracer.solids()), not as a hot core. */
   smoke?: boolean;
+  bomb?: boolean;
   /** The kusarigama's chain: the ninja's hand, which it runs from to `p` (power HOOK, HOOKED, HOOK_BACK). */
   hand?: Vec3;
   /** The chain's: the ids of its ninja and of the foe it pulls. */

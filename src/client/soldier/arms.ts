@@ -9,9 +9,10 @@ import { PARRY_IN } from '../katana/poses';
 import { cutting } from '../katana/progress';
 import { ends as swordEnds, held as sword } from '../katana/sword';
 import { add } from '../mesh';
+import { gripOf } from '../ninja/grip';
 import { heldNinja } from '../ninja/held';
 import { drawHook } from '../ninja/kusarigama/draw';
-import { throwOf } from '../ninja/throw';
+import { THROWN, letGo, throwOf } from '../ninja/throw';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 
@@ -45,15 +46,20 @@ export const armed = (d: Dress) => {
     } else if (ninja && !p.railed) {
       // The ninja's own weapons (the user, 2026-11-30), in the gun's grip.
       const q = s.rot[J.HAND_R];
+      // A bomb lies in the palm (ninja/grip.ts).
+      const [at, ax] = p.rifled
+        ? gripOf(THROWN.BOMB, s.pos[J.HAND_R], q)
+        : [grip(s.pos[J.HAND_R], q), axes(q) as [Vec3, Vec3, Vec3]];
       heldNinja(
         out,
-        grip(s.pos[J.HAND_R], q),
-        axes(q) as [Vec3, Vec3, Vec3],
+        at,
+        ax,
         p.sided ? 4 : kindOf(p),
         p,
         Math.min(lod, 1) as 0 | 1,
         r.hold,
         throwOf(p, r.wind),
+        r.t,
       );
     } else if (isHunter && p.rifled && (p.clip || r.disc < DISC_DRAW.grab)) {
       // His disc is out: the hand is empty until it comes back (gun.ts DISK_LOST). Or still on
@@ -110,8 +116,8 @@ export const armed = (d: Dress) => {
     if (p.railed || p.rifled || p.flaked) {
       const q = s.rot[J.HAND_R];
       const m = tip(grip(s.pos[J.HAND_R], q, kindOf(p)), axes(q, kindOf(p)), kindOf(p));
-      // The kusarigama's chain leaves from his left fist.
-      const from = r.hook?.fist ?? m;
+      // The kusarigama's chain leaves from his left fist, a bomb from where his hand will let it go.
+      const from = r.hook?.fist ?? (ninja && p.rifled ? letGo(p, s.pos[J.HEAD], r.wind.kind) : m);
       r.tip = [from[0] - p.x, from[1] - p.y, from[2] - p.z];
     }
   }

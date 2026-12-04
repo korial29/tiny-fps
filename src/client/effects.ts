@@ -71,6 +71,12 @@ export interface Effects {
    */
   blow(b: number, taken?: boolean): void;
   /**
+   * A throw of the whole body, `k` its strength: called each step of its wind-up (the eye sinks and
+   * leans back with the weight), then once as it goes (`gone`: it dips the other way). The look's
+   * direction stays.
+   */
+  heave(k: number, gone?: boolean): void;
+  /**
    * The own melee blow landed (the user, 2026-11-28: the most feedback): a short shake of the eye
    * and the look, rolled toward `side` (-1 left, 1 right, 0 none), and the view zoomed in a few
    * degrees and back; `k` 1 for a hit, more for a heavy one or a kill.
@@ -166,6 +172,11 @@ const STRIKE = [-0.5, 1.5, 1.2];
 /** A blow of the fists: the eye's speed, the look's and the roll's; then the same for one taken. */
 const FIST = [-0.3, 0.3, 0.7];
 const KNOCKED = [-1.4, 1.8, 1.6];
+/** A throw: the eye's speed and the roll's, of each step of the wind-up and as it goes. */
+const HEAVE = [
+  [-0.07, 0.11],
+  [-0.7, -1.2],
+];
 /** A hit: the same, and a floor at which the view lies, tilted (radians) and lowered to a hand's width. */
 const WOUND = [-1.5, 0.8, 1.5];
 const LIE = [0.9, 0.3];
@@ -280,6 +291,12 @@ export const createEffects = (): Effects => {
         (c == CUT.LEFT || c == CUT.ARC_L ? 1 : c == CUT.RIGHT || c == CUT.ARC_R ? -1 : 0) *
         STRIKE[2];
       thump = c == CUT.THRUST || arc ? 1 : thump;
+    },
+
+    heave(k, gone) {
+      const [eye, roll] = HEAVE[+!!gone];
+      y[1] += eye * k;
+      r[1] += roll * k;
     },
 
     smite(side, k) {

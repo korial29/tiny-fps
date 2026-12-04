@@ -2,10 +2,12 @@
 import { MAX_PITCH } from '../../shared/constants/core';
 import { RECOIL } from '../../shared/constants/guns';
 import { lobbed } from '../../shared/plasma';
-import { ARROW, ARROW_FULL } from '../../shared/ninja/constants';
+import { ARROW, ARROW_FULL, SMOKE } from '../../shared/ninja/constants';
+import { SMOKE_MARK } from '../../shared/ninja/throw';
 import { CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { blowOf } from '../gait/fists';
+import { bombIn } from '../ninja/wind';
 import { HEAVY_CUE, FIST_CUE } from './constants';
 import { fired, swung, struck } from './events';
 import { FLAK_SHAKE, bucked, kickOf } from './flak';
@@ -36,6 +38,11 @@ const recoil = (s: CombatState, n: number, b?: PlayerState) => {
     // The ninja's throws and his bow barely move the look, and kick no gun in view.
     const thrown = !!b && ninja(b.id) && !b.wield;
     if (thrown) {
+      if (bombIn(b)) {
+        // A bomb's throw moves the eye, not the aim.
+        fx.heave(effortOf(b), true);
+        continue;
+      }
       const bow = power >= ARROW && power <= ARROW_FULL;
       ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + RECOIL * (bow ? 0.8 : nade ? 0.5 : 0.25));
       continue;
@@ -61,6 +68,10 @@ const recoil = (s: CombatState, n: number, b?: PlayerState) => {
   }
 };
 
+/** How hard a ninja's bomb is thrown: the smoke bomb's toss takes less. */
+const effortOf = (p: PlayerState) =>
+  (p.charge ? p.burst === SMOKE_MARK : p.power === SMOKE) ? 0.6 : 1;
+
 /** The step's cut or blow: its swish kept for the next frame, its punch when it strikes. */
 const cutOf = (s: CombatState, a?: PlayerState, b?: PlayerState) => {
   const { fx } = s;
@@ -83,6 +94,9 @@ const cutOf = (s: CombatState, a?: PlayerState, b?: PlayerState) => {
 /** One live step of the own player, its state before and after (Combat.step()). */
 export const stepCombat = (s: CombatState, a?: PlayerState, b?: PlayerState) => {
   const n = fired(a, b);
+  if (b && s.ninja(b.id) && bombIn(b) && b.charge) {
+    s.fx.heave(effortOf(b));
+  }
   recoil(s, n, b);
   cutOf(s, a, b);
 };

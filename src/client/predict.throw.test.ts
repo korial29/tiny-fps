@@ -8,8 +8,9 @@ import { ROLE } from '../shared/kit';
 import { ROOFTOPS } from '../shared/map';
 import {
   ARROWS,
-  KUNAIS,
-  KUNAI_HAND,
+  BOMBS,
+  BOMB_HAND,
+  BOMB_RELOAD,
   SHURIKEN_HAND,
   SHURIKEN_MAX,
   SMOKES,
@@ -26,8 +27,8 @@ const ARMED: Partial<PlayerState> = {
   mag: 1,
   rail: 0,
   cap: 1,
-  rifle: KUNAIS,
-  clip: KUNAI_HAND,
+  rifle: BOMBS,
+  clip: BOMB_HAND,
   nades: SMOKES,
   side: SHURIKEN_MAX,
   sideMag: SHURIKEN_HAND,
@@ -42,11 +43,14 @@ describe('prediction against the room with the ninja’s throws', () => {
   it('agrees with the host exactly through wind-ups, releases, a swap that drops one and a held stream, under every lag', () => {
     // Standing at the spawn, nobody about.
     const steps = [
-      // A kunai: one click, then the wind-up and its release with FIRE let go.
+      // A bomb: one click, then the wind-up and its release with FIRE let go, and the next in hand.
       ...put(3, () => RIFLE),
       ...put(1, () => RIFLE | FIRE),
-      ...put(30, () => RIFLE),
-      // A kunai dropped by a swap to the kusarigama four ticks into its wind-up.
+      ...put(30 + BOMB_RELOAD, () => RIFLE),
+      // Two more, FIRE held.
+      ...put(2 * 60, () => RIFLE | FIRE),
+      ...put(BOMB_RELOAD, () => RIFLE),
+      // A bomb dropped by a swap to the kusarigama four ticks into its wind-up.
       ...put(4, () => RIFLE | FIRE),
       ...put(5, () => RAIL),
       // The kusarigama: two sweeps and part of a third, which the hook cuts short; FIRE held on until
@@ -64,7 +68,7 @@ describe('prediction against the room with the ninja’s throws', () => {
       ...put(80, () => RIFLE),
       ...put(1, () => RIFLE | SPECIAL),
       ...put(4, () => RIFLE),
-      // A held stream of shuriken, a fan on G, then one dropped by the swap to the kunai.
+      // A held stream of shuriken, a fan on G, then one dropped by the swap to the bombs.
       ...put(40, () => FISTS | FIRE),
       ...put(10, () => FISTS),
       ...put(1, () => FISTS | SPECIAL),
@@ -76,11 +80,11 @@ describe('prediction against the room with the ninja’s throws', () => {
       const r = race(lag, steps, 0, [], [], true, { role: ROLE.NINJA, arm: ARMED, def: ROOFTOPS });
       expect([r.worst, r.end, r.final, r.differing], `${name} lag`).toEqual([0, 0, 0, []]);
       expect(r.lastDiffering, `${name} lag`).toEqual([]);
-      // One kunai, the chain twice, a stream of six (40 ticks held: the first wind-up starts on
+      // The chain twice, a stream of six (40 ticks held: the first wind-up starts on
       // tick 0 and takes SHURIKEN_WIND, the next ones on ticks 10, 16, … 34 take SHURIKEN_STREAM;
-      // the last is released after FIRE is let go) and a fan of three; one smoke bomb. The
+      // the last is released after FIRE is let go) and a fan of three; three bombs and one smoke bomb. The
       // dropped ones throw nothing.
-      expect([r.shots, r.lobs], `${name} lag`).toEqual([1 + 2 + 6 + 3, 1]);
+      expect([r.shots, r.lobs], `${name} lag`).toEqual([2 + 6 + 3, 3 + 1]);
     }
   }, 60_000);
 });

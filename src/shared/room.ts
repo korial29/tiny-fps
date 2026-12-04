@@ -4,6 +4,8 @@ import { DEATHMATCH_TIME, FRAG_LIMIT, isDeathmatch, sidearm } from './deathmatch
 import { swing } from './doors';
 import { MAPS, mapKey, mapOf } from './maps';
 import { navOf } from './nav';
+import { fade } from './ninja/clouds';
+import type { Cloud } from './ninja/clouds';
 import type { Body } from './physics';
 import { stepOf } from './plasma';
 import type { Flying } from './plasma';
@@ -92,6 +94,9 @@ export class Room {
 
   /** The plasma balls in flight, and the ones that burst since the last snapshot, which sends them once more. */
   balls: Flying[] = [];
+
+  /** The smoke bombs' clouds, for the bots' sight (ninja/clouds.ts). */
+  clouds: Cloud[] = [];
 
   /** Target and start tick of each Hunter's uninterrupted shoulder-laser lock. */
   hunterLocks = new Map<number, { target: number; since: number }>();
@@ -324,13 +329,14 @@ export class Room {
     this.freed.clear();
     const players = this.players();
     if (!players.length) {
-      this.balls = [];
+      [this.balls, this.clouds] = [[], []];
       return;
     }
     const now = ++this.ticks;
     for (const p of players) {
       p.bank = Math.min(INPUT_BURST, p.bank + 1);
     }
+    this.clouds = fade(this.clouds);
     this.think(players);
     for (const p of players) {
       if (!this.kit(p).hunter || p.state.down || !p.state.railed) {

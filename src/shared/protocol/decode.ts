@@ -179,7 +179,7 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
     const [yaw, pitch] = [v.getUint8(o + 8) / YAW8, v.getInt8(o + 9) / PITCH8];
     balls.push({
       id: v.getUint8(o),
-      by: v.getUint8(o + 1) & 127,
+      by: v.getUint8(o + 1) & 63,
       x: v.getInt16(o + 2) / BALL_POS,
       y: v.getInt16(o + 4) / BALL_POS,
       z: v.getInt16(o + 6) / BALL_POS,
@@ -187,6 +187,7 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
       dy: Math.sin(pitch),
       dz: -Math.cos(yaw) * Math.cos(pitch),
       burst: v.getUint8(o + 1) > 127,
+      ...(v.getUint8(o + 1) & 64 ? { smoke: true } : {}),
       ...(v.getUint8(o + 10) > 191
         ? { power: NADE, v: v.getUint8(o + 10) & 63, missile: true }
         : v.getUint8(o + 10) > 127

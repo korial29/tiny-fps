@@ -1,6 +1,6 @@
 // Each other player's frame: his shots, cries, charge and dash, cuts, blows and weapons, from what he was.
 import { hookIn } from '../../ninja/kusarigama/view';
-import { throwHand } from '../../ninja/wind';
+import { bombIn, throwHand } from '../../ninja/wind';
 import { CHARGE_MAX, CHARGE_TAP } from '../../../shared/constants/guns';
 import { strike } from '../../../shared/blade';
 import { powerOf } from '../../../shared/gun';
@@ -125,7 +125,10 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
   const f = s.fresh(p) ? handOf(p) : -1;
   if (old) {
     shing(old, p, at, f, hunter(p.id));
-    reloads(old, p, at, f, hunter(p.id) && !p.sided);
+    // A ninja's bombs have no battery to swap nor boot.
+    if (!(s.ninja(p.id) && bombIn(p))) {
+      reloads(old, p, at, f, hunter(p.id) && !p.sided);
+    }
   }
   s.blades.set(p.id, {
     swing: p.swing,

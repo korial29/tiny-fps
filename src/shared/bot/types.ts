@@ -1,5 +1,6 @@
 import type { Kit } from '../kit';
 import type { Vec3 } from '../nav';
+import type { Cloud } from '../ninja/clouds';
 import type { Flying } from '../plasma';
 import type { Air, Hold, Leg } from '../routes/legs';
 import type { Errand } from '../sortie';
@@ -23,6 +24,8 @@ export interface Sight {
   world: World;
   /** The balls in flight, to get out of their way. */
   balls?: readonly Flying[];
+  /** The smoke clouds it cannot see through (unseen()). */
+  clouds?: readonly Cloud[];
   /** What the room asks of it at the orbital station (sortie.ts). */
   errand?: Errand;
   /** The free rover within its walk, or the one it drives (valet.ts). */

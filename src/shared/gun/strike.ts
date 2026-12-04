@@ -12,5 +12,8 @@ export const STRIKE = {
   /** The flak shotgun: one barrel of shards (flak/shells.ts shards()), or both of pellets (pellets()). */
   FLAK: 8,
   BUCK: 9,
+  /** The rocket launcher's volley: `power` rockets, or bouncing grenades. */
+  ROCKETS: 10,
+  BOUNCERS: 11,
 } as const;
 export type Strike = (typeof STRIKE)[keyof typeof STRIKE];

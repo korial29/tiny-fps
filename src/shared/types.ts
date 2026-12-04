@@ -277,6 +277,20 @@ export interface PlayerState {
   flaked?: boolean;
   /** Standing inside the circle of a flak rack as of the last step. Absent reads false. */
   inFlak?: boolean;
+  /** Rockets carried for the rocket launcher, those loaded for the next volley included; absent or -1 without it (rocket/constants.ts). */
+  rockets?: number;
+  /** Barrels loaded for the volley under way, of `rockets`: 0 to ROCKET_TUBES. Absent reads 0. */
+  tubes?: number;
+  /** What the volley is of: VOLLEY. Absent reads NONE. */
+  volley?: number;
+  /** The volley's rockets will fly as one bundle: the other button was pressed while they loaded. Absent reads false. */
+  tight?: boolean;
+  /** Ticks to the next rocket in its barrel, or, after a launch, to the next press; ROCKET_LOAD at the start of each. Absent reads 0. */
+  loading?: number;
+  /** The rocket launcher is in hand. Absent reads false. */
+  rocketed?: boolean;
+  /** Standing inside the circle of a rocket rack as of the last step. Absent reads false. */
+  inRocket?: boolean;
   /** Ticks FIRE has been held with the gun, up to CHARGE_TICKS, 0 when not charging. Absent reads 0. */
   charge?: number;
   /** Shots left in the pistol's burst (G), 0 to BURST - 1. Absent reads 0. */

@@ -330,6 +330,7 @@
   "src/shared/protocol/snapshot.rovers.test.ts": 0,
   "src/shared/protocol/text.test.ts": 0,
   "src/shared/relief.test.ts": 0,
+  "src/shared/repeater/repeater.test.ts": 0.1,
   "src/shared/rocket/flight.test.ts": 1.6,
   "src/shared/rocket/trigger.test.ts": 0.8,
   "src/shared/room/bunker.test.ts": 3,

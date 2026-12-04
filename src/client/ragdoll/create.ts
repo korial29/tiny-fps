@@ -24,6 +24,9 @@ export interface Rag {
   /** Seconds it has lain still: past SLEEP it is no longer moved. Seconds since it went limp. */
   still: number;
   age: number;
+  /** Seconds its trunk has rested on something, and whether it did at the last step: see SETTLE. */
+  down: number;
+  laid: boolean;
   /**
    * The joints of the limbs cut off (limbs.ts): they weigh nothing, hold nothing and touch
    * nothing; laid on the pose still, but not drawn. `mass` is each joint's weight then, and `total` theirs.
@@ -38,7 +41,7 @@ const G = 9.8;
 /** The longest step, s: a frame is cut into as many. */
 const STEP = 1 / 120;
 /** Passes of the bones and the world each step. */
-const PASSES = 4;
+const PASSES = 8;
 /** The share of its speed a ball keeps each second in the air, and on the ground across it. */
 const AIR = 0.6;
 const RUB = 0.05;
@@ -48,12 +51,23 @@ const LIMP = 2.5;
 const REST_SPEED = 0.15;
 const SLEEP = 0.4;
 /**
- * Seconds limp before it stiffens: its speed dies out over the next STIFF seconds, and it sleeps
+ * Seconds down before it stiffens: its speed dies out over the next STIFF seconds, and it sleeps
  * at the end whatever it does. The bones and the limits never quite agree, and a body left to them
- * crawls on the floor.
+ * crawls on the floor. Only a body down stiffens or sleeps, its trunk resting on something: counted
+ * from when it went limp, a body thrown far slowed in the air and froze there, or on its head or
+ * its feet before it had tipped over.
  */
 const SETTLE = 1;
 const STIFF = 2;
+/** Seconds limp after which it sleeps wherever it is: a body wedged upright that nothing tips over. */
+const LONGEST = 15;
+/** A body is down when its weight is no higher than this over what it rests on, metres. */
+const LOW = 0.35;
+/**
+ * The least lean a body held up tips over with, as a share of its height: one stood dead upright
+ * on its head or its feet goes over too.
+ */
+const LEAN = 0.3;
 /** The fastest a joint is let go with, m/s: a body not drawn for a while has stale places. */
 const FASTEST = 12;
 
@@ -63,13 +77,24 @@ const W = MASS.map(m => 1 / m);
 const TOTAL = MASS.reduce((a, b) => a + b, 0);
 
 /** The joints that keep their distances to one another: the hips' and the shoulders'. */
-const HIPS: number[] = [J.PELVIS, J.THIGH_L, J.THIGH_R];
+const HIPS: number[] = [J.PELVIS, J.SPINE, J.THIGH_L, J.THIGH_R];
 const SHOULDERS: number[] = [J.CHEST, J.NECK, J.CLAVICLE_L, J.CLAVICLE_R, J.ARM_L, J.ARM_R];
 const pairs = (js: number[]) => js.flatMap((a, i) => js.slice(i + 1).map(b => [a, b]));
 const LINKS: number[][] = [
   ...PARENT.flatMap((p, j) => (p < 0 || (HIPS.includes(j) && HIPS.includes(p)) ? [] : [[p, j]])),
   ...pairs(HIPS),
   ...pairs(SHOULDERS).filter(([a, b]) => !(PARENT[b] == a && SHOULDERS.includes(a))),
+];
+
+/**
+ * The hips and the shoulders are flat (rig.ts: every rest offset in them has z 0), and lengths
+ * alone do not keep four joints in a plane: a hip sagged under its leg as freely as the leg fell,
+ * so the leg never turned about it and stayed raised over a body lying down. Each of these four
+ * is kept flat.
+ */
+const FLAT: number[][] = [
+  [J.PELVIS, J.SPINE, J.THIGH_L, J.THIGH_R],
+  [J.CHEST, J.NECK, J.ARM_L, J.ARM_R],
 ];
 
 /** The child that each joint's bone points at; -1 at the ends, which keep their local rotation. */
@@ -125,6 +150,27 @@ const frame = (x: Vec3, up: Vec3): Quat => {
   return q.map(t => t / n) as Quat;
 };
 
+/** Brings the four joints `f` back into one plane, the lighter ones moved the most. */
+const flatten = (x: Vec3[], [a, b, c, d]: number[]) => {
+  const [p, q, s] = [sub(x[b], x[a]), sub(x[c], x[a]), sub(x[d], x[a])];
+  const gb = cross(q, s);
+  const gc = cross(s, p);
+  const gd = cross(p, q);
+  const ga: Vec3 = [-gb[0] - gc[0] - gd[0], -gb[1] - gc[1] - gd[1], -gb[2] - gc[2] - gd[2]];
+  const sum = W[a] * dot(ga, ga) + W[b] * dot(gb, gb) + W[c] * dot(gc, gc) + W[d] * dot(gd, gd);
+  if (sum < 1e-12) {
+    return;
+  }
+  // Six times the volume the four span: none when they are flat.
+  const k = -dot(p, gb) / sum;
+  const g = [ga, gb, gc, gd];
+  [a, b, c, d].forEach((j, n) => {
+    for (let i = 0; i < 3; i++) {
+      x[j][i] += k * W[j] * g[n][i];
+    }
+  });
+};
+
 /**
  * A body let go from the skeleton `s` (as drawn) moving at `v` (each joint, m/s), struck with
  * `kick` (m/s, most of it on the trunk and the head).
@@ -151,6 +197,8 @@ export const ragdoll = (s: { pos: Vec3[]; rot: Quat[] }, v: Vec3[], kick: Vec3, 
     len: LINKS.map(([a, b]) => Math.hypot(...sub(at[a], at[b]))),
     still: 0,
     age: 0,
+    down: 0,
+    laid: false,
     off: MASS.map(() => false),
     mass: [...MASS],
     total: TOTAL,
@@ -193,13 +241,76 @@ const project = (r: Rag) => {
   at.forEach((p, j) => p.forEach((t, i) => (x[j][i] = t + shift[i])));
 };
 
+/**
+ * Tips over a body held up by the joints `lying`: turned about them the way its weight leans, as
+ * a whole. Pushed back out of the floor as a whole (step()), it stands on its head, its knees or
+ * its feet as a block would, and the bones alone do not bring it down. Returns whether it is down:
+ * its weight low over what it rests on.
+ */
+const tip = (r: Rag, lying: boolean[], radii: number[], h: number): boolean => {
+  const { x, v } = r;
+  const c = [0, 0, 0];
+  const p = [0, 0, 0];
+  let floor = 0;
+  let n = 0;
+  for (let j = 0; j < JOINTS; j++) {
+    for (let i = 0; i < 3; i++) {
+      c[i] += (x[j][i] * r.mass[j]) / r.total;
+      p[i] += lying[j] ? x[j][i] : 0;
+    }
+    floor += lying[j] ? x[j][1] - radii[j] : 0;
+    n += lying[j] ? 1 : 0;
+  }
+  if (!n) {
+    return false;
+  }
+  const laid = c[1] - floor / n < LOW;
+  let [ox, oz] = [c[0] - p[0] / n, c[2] - p[2] / n];
+  if (Math.hypot(ox, oz) < 1e-4) {
+    // Dead upright: over its own front.
+    [ox, oz] = [x[J.CHEST][2] - x[J.SPINE][2] || 1, x[J.SPINE][0] - x[J.CHEST][0]];
+  }
+  const far = Math.hypot(ox, oz);
+  [ox, oz] = [ox / far, oz / far];
+  // About the joint it rests on that is furthest the way its weight leans: past it, nothing
+  // holds the weight up.
+  let at = -1;
+  for (let j = 0; j < JOINTS; j++) {
+    if (lying[j] && (at < 0 || x[j][0] * ox + x[j][2] * oz > x[at][0] * ox + x[at][2] * oz)) {
+      at = j;
+    }
+  }
+  const q = x[at];
+  const up = c[1] - q[1];
+  let lean = (c[0] - q[0]) * ox + (c[2] - q[2]) * oz;
+  // A body down turns only when its weight is past what it rests on (laid on its heels alone, it
+  // hung level over the floor); one held up goes over whatever it stands on.
+  if (laid ? lean <= 0 : up <= 0) {
+    return laid;
+  }
+  lean = laid ? lean : Math.max(lean, LEAN * up);
+  const turn = (G * lean * h) / (lean * lean + up * up);
+  // ω × (x - q), ω flat and across the lean.
+  for (let j = 0; j < JOINTS; j++) {
+    const along = (x[j][0] - q[0]) * ox + (x[j][2] - q[2]) * oz;
+    // Down, what is past them only: the rest lies on the floor, and its limbs would be lifted.
+    if (!r.off[j] && !(laid && along <= 0)) {
+      const high = x[j][1] - q[1];
+      v[j][0] += turn * ox * high;
+      v[j][1] -= turn * along;
+      v[j][2] += turn * oz * high;
+    }
+  }
+  return laid;
+};
+
 const SOLES: number[] = [J.TOE_L, J.TOE_R];
 /** How far the heel reaches from the ankle, metres. */
 const HEEL = 0.1;
 
 /** Moves the body `dt` seconds on: `floor`, the height under it when there is no world. */
 export const step = (r: Rag, dt: number, w: World | undefined, floor: number) => {
-  if (r.still > SLEEP || r.age > SETTLE + STIFF) {
+  if (r.still > SLEEP || r.down > SETTLE + STIFF || r.age > LONGEST) {
     return;
   }
   r.age += dt;
@@ -214,7 +325,7 @@ export const step = (r: Rag, dt: number, w: World | undefined, floor: number) =>
     j == J.FOOT_L || j == J.FOOT_R ? HEEL : Math.max(t, 0.04) + (SOLES.includes(j) ? 0 : MARGIN),
   );
   for (let k = 0; k < n; k++) {
-    const stiff = Math.min(Math.max((r.age - SETTLE) / STIFF, 0), 1);
+    const stiff = r.laid ? Math.min(Math.max((r.down - SETTLE) / STIFF, 0), 1) : 0;
     const air = Math.pow(AIR, h) * Math.pow(0.002, h * stiff);
     const mean = [0, 0, 0];
     for (let j = 0; j < JOINTS; j++) {
@@ -257,6 +368,11 @@ export const step = (r: Rag, dt: number, w: World | undefined, floor: number) =>
           x[b][i] -= d[i] * e * W[b];
         }
       }
+      for (const f of FLAT) {
+        if (!f.some(j => r.off[j])) {
+          flatten(x, f);
+        }
+      }
       for (let j = 0; j < JOINTS; j++) {
         lying[j] = (!r.off[j] && collide(x[j], was[j], radii[j], boxes, w, floor)) || !!lying[j];
       }
@@ -285,12 +401,19 @@ export const step = (r: Rag, dt: number, w: World | undefined, floor: number) =>
         hi[i] = Math.max(hi[i], p[i] - x[j][i]);
       }
     }
+    // What the body is pushed back by stops as much of each joint's way into the floor or the
+    // wall, and turns none of it back. Left whole, the way down of a body held up by its head
+    // or its feet grew every step, its trunk never touching anything: it stood there, then
+    // leapt when another joint met the floor.
     let fast = 0;
     for (let j = 0; j < JOINTS; j++) {
       const rub = lying[j] ? Math.pow(RUB, h) : 1;
       for (let i = 0; i < 3; i++) {
         x[j][i] += lo[i] + hi[i];
-        v[j][i] = ((laid[j][i] - was[j][i]) / h) * (i == 1 ? 1 : rub);
+        const went = laid[j][i] - was[j][i];
+        const s = lo[i] + hi[i];
+        const kept = went * s < 0 ? (Math.abs(s) < Math.abs(went) ? went + s : 0) : went;
+        v[j][i] = (kept / h) * (i == 1 ? 1 : rub);
       }
       if (pushed[j] && v[j][1] < 0) {
         v[j][1] = 0;
@@ -301,7 +424,9 @@ export const step = (r: Rag, dt: number, w: World | undefined, floor: number) =>
       }
       fast = r.off[j] ? fast : Math.max(fast, Math.min(n, before[j]));
     }
-    r.still = fast < REST_SPEED ? r.still + h : 0;
+    r.laid = tip(r, lying, radii, h);
+    r.down += r.laid ? h : 0;
+    r.still = r.laid && fast < REST_SPEED ? r.still + h : 0;
   }
 };
 

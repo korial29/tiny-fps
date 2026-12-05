@@ -10,7 +10,7 @@ import { PUMMEL } from '../xeno/feast/constants';
 import { pummeling } from '../xeno/feast/pummel';
 import type { Seat } from '../gait/types';
 import { ARC } from '../gun/paint';
-import { LONG_CURL } from '../gun/kinds';
+import { curlOf, kindOf } from '../gun/kinds';
 import { RIFLE_CURL } from '../gun/rifle';
 import { handOf, swapOf } from '../gun/reload';
 import { STRIDE, unit } from '../mesh';
@@ -83,7 +83,7 @@ export const grasp = (p: PlayerState, seat?: Seat, hunter = false): number[] => 
   if (p.rifled || p.flaked || p.rocketed || (p.railed && !stowed(p))) {
     // A long gun's grips in an opener hand (LONG_CURL); not the Hunter's, whose disc and cannon
     // only borrow these flags.
-    const round = hunter ? 0.9 : LONG_CURL;
+    const round = hunter ? 0.9 : curlOf(kindOf(p));
     return [p.rifled || p.flaked ? RIFLE_CURL : round, round];
   }
   // In a swap the left hand brings the new battery up from the pouch.

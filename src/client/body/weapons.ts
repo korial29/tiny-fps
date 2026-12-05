@@ -4,9 +4,9 @@ import type { Hold } from '../duel/own';
 import { frame } from '../gait/maths';
 import { wristEnds } from '../katana/wrist';
 import { axes as gunAxes, grip as gunGrip, loadFrame, swapOf } from '../gun/reload';
-import { RIFLE_HOLD, RIFLE_TILT } from '../gun/rifle';
+import { RIFLE_HOLD } from '../gun/rifle';
 import { kindOf } from '../gun/kinds';
-import { flakCradle } from '../gun/flak';
+import { FLAK_CRADLE, flakCradle } from '../gun/flak';
 import { C, S, BEHIND as BACK } from '../katana/constants';
 import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -124,9 +124,10 @@ export const cradled = (st: BodyState, q: Pose, turn: (v: Vec3) => Vec3) => {
     turn([-0.5, -1, -0.35]),
     u,
     RIFLE_HOLD,
-    RIFLE_TILT,
+    FLAK_CRADLE.tilt,
     false,
     true,
+    FLAK_CRADLE.down,
   );
   for (const k of [J.ARM_L - 1, J.ARM_L, J.FOREARM_L, J.HAND_L]) {
     q.rot[k] = slerp(q.rot[k], held.rot[k], st.cupping);

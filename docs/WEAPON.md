@@ -1270,7 +1270,19 @@ Rule / Detail
 - Bots: Fetched and used: see
   [bots](BOTS.md#the-flak-shotgun-the-user-2026-12-01).
 - Model: `src/client/gun/flak/`: blocked out in Blender, then built in code: the
-  two barrels on a hinge (`barrels.ts`, tipped open through a reload), the
-  action, strap, lever, guard and walnut stock (`fixed.ts`), two dark collars
-  with glowing ember slits (`collar.ts`), scroll engraving at the close level
-  (`engrave.ts`), brushed steel and walnut in the scene's shader (`glsl.ts`).
+  two thick barrels on a hinge (`barrels.ts`, tipped open through a reload) under
+  a stepped top rib with a block sight (`plate.ts`), the standing breech with its
+  two round bosses, latch and top lever (`breech.ts`), the action, its hinge bar
+  and guard (`fixed.ts`), the walnut stock under the action's pointed steel
+  tongues (`stock.ts`), scroll engraving on the bosses at the close level
+  (`engrave.ts`), brushed polished steel and walnut in the scene's shader (`glsl.ts`).
+- Shot and reload, after a super shotgun's reference video (the user, 2026-12-04):
+  the reload starts on the tick after the last shot, so it plays the video's 1.3 s
+  in real time, its first quarter the recoil. `FLAK_STEPS` (`steps.ts`) has every
+  moment as a share of `FLAK_RELOAD`, for the own view and the others alike: the
+  barrels drop open, the two spent shells fly out (`eject.ts`), the chambers
+  smoke, the left hand brings two shells in their clip and pushes them home, a
+  flick snaps it shut. `body/flak-view.ts` has the gun's way through it in the own
+  view, as keys; `body/flak-hand.ts` the left hand's. The flash and the smoke are
+  soft sprites of the rocket launcher's store (`beams/flak.ts`), the flash's heart
+  drawn with the own gun (`blaze.ts`); one barrel kicks and flashes less than both.

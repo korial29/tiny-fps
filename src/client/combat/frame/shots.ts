@@ -35,7 +35,7 @@ export const ownShots = (s: CombatState, v: View, now: number): Vec3 => {
       // One barrel's shards or both barrels' pellets, from the barrels that fired.
       const buck = bucked(s.thrown[k]);
       balls.flak?.(p, now, buck);
-      blast(tracer, audio, from, basis(v.yaw, v.drawn)[0], buck, p.shells ?? 0, true);
+      blast(tracer, audio, from, basis(v.yaw, v.drawn), buck, p.shells ?? 0, true);
       continue;
     }
     if (p.rocketed) {

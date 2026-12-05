@@ -16,7 +16,10 @@ import type { Pieces } from '../store';
 import { WELL_HOLE, battery, capsule, cell } from './ammo';
 import { lcd, readout, scope, smoke } from './display';
 import { flak, flakBarrels } from './flak';
-import { FLAK_BUTT, FLAK_MUZZLE, barrelFrame, opening, shells } from './flak/hold';
+import { eject, vents } from './flak/eject';
+import { FLAK_BUTT, FLAK_MUZZLE, barrelFrame, breechAt } from './flak/hold';
+import { shells } from './flak/shells';
+import { FLAK_STEPS, opening } from './flak/steps';
 import { FLAK_HINGE } from './flak/constants';
 import { ROCKET_MUZZLE } from './rocket/constants';
 import type { Cycle } from './rocket/cycle';
@@ -74,6 +77,8 @@ export interface Lit {
   vel?: Vec3;
   /** Where the hand holds the new battery or cell while it brings it from the pouch (its foot and axes, as loadFrame()). */
   carry?: [Vec3, Vec3[]];
+  /** The flak shotgun's shells carried: the last one is loaded alone. */
+  flak?: number;
   /** The rocket launcher's drum (cycleOf()): at rest when absent. */
   drum?: Cycle;
 }
@@ -119,6 +124,7 @@ export const held = (
     list,
     skin = false,
     drum,
+    flak: carried,
   }: Lit = {},
 ) => {
   const [at, ax] = [grip(pos, q, kind), axes(q, kind)];
@@ -133,7 +139,7 @@ export const held = (
   const d = 0.08 + 0.92 * light;
   const from = out.length;
   // The spent one thrown out as the swap passes its release, once for each player.
-  const rel = rail ? RAIL_RELEASE : RELEASE;
+  const rel = rail ? RAIL_RELEASE : flakked ? FLAK_STEPS.eject : RELEASE;
   // The Hunter's pistol takes a battery of its own bronze (the user, 2026-11-26).
   const sideCell = (l: number) => battery(l, skin);
   if (id !== undefined) {
@@ -141,26 +147,31 @@ export const held = (
     swaps.set(id, swap);
     if (was >= 0 && was < rel && swap >= rel) {
       const [foot, fax] = loadFrame(at, ax, w, rel - 1e-4, k, 0, tune);
-      // Out of the grip or the well and ahead, in sight as it falls; the capsule up off its socket;
-      // the flak shotgun's spent shells kicked up and back out of the breech, over the shoulder.
-      const o = rail
-        ? fax[2].map(v => 2.4 * v)
-        : flakked
-          ? [0, 1, 2].map(i => 1.6 * fax[1][i] - 2.6 * fax[2][i])
-          : [0, -0.6, 0];
-      drop(
-        rail ? capsule(1, 0) : [sideCell, cell, capsule, cell, shells][w](1),
-        foot,
-        fax,
-        [0, 1, 2].map(i => vel[i] + o[i] + (rail ? 0.8 : 1.2) * ax[2][i] + 0.2 * ax[0][i]) as Vec3,
-        fax[0].map(v => (rail ? 9 : 5) * v) as Vec3,
-        floor ?? foot[1] - 1.2,
-      );
+      if (flakked) {
+        eject(foot, fax, vel, floor ?? foot[1] - 1.2, lod > 1);
+      } else {
+        // Out of the grip or the well and ahead, in sight as it falls; the capsule up off its socket.
+        const o = rail ? fax[2].map(v => 2.4 * v) : [0, -0.6, 0];
+        drop(
+          rail ? capsule(1, 0) : [sideCell, cell, capsule, cell][w](1),
+          foot,
+          fax,
+          [0, 1, 2].map(
+            i => vel[i] + o[i] + (rail ? 0.8 : 1.2) * ax[2][i] + 0.2 * ax[0][i],
+          ) as Vec3,
+          fax[0].map(v => (rail ? 9 : 5) * v) as Vec3,
+          floor ?? foot[1] - 1.2,
+        );
+      }
+    }
+    if (flakked && swap >= 0) {
+      // The open breech smokes.
+      vents.set(id, { at: breechAt(at, ax, swap, k), s: swap, own: lod > 1 });
     }
   }
   // The rail gun's cell in use shows its level: none as the old one goes, full as the new one comes.
   // Between its release and BROUGHT the battery is the drop's and then the hand's (`carry`).
-  const away = swap >= rel && swap < (rail ? 0.42 : BROUGHT);
+  const away = swap >= rel && swap < (rail ? 0.42 : flakked ? FLAK_STEPS.brought : BROUGHT);
   // The flak shotgun's shells are seen only with it broken open, in a reload.
   const seat =
     flakked && swap < 0
@@ -175,7 +186,9 @@ export const held = (
       out,
       rail
         ? capsule(lod, swap < 0 ? cells[0] : +(swap > 0.42))
-        : [sideCell, cell, capsule, cell, shells][w](lod),
+        : flakked
+          ? shells(lod, swap < rel ? 2 : carried)
+          : [sideCell, cell, capsule, cell][w](lod),
       ...seat,
       [0, 0, 0],
       k,
@@ -292,7 +305,7 @@ export const tip = (
 };
 
 /** How far the model's long axis (REAR to MUZZLE) points below the gun's own forward, radians. */
-const SAG = Math.atan2(REAR[1] - MUZZLE[1], REAR[2] - MUZZLE[2]);
+export const SAG = Math.atan2(REAR[1] - MUZZLE[1], REAR[2] - MUZZLE[2]);
 
 /**
  * The axes [right, up, forward] of a gun held with its grip at `at` so that its long axis, from the

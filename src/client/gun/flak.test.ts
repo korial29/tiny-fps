@@ -47,13 +47,13 @@ describe('the flak shotgun', () => {
     }
   });
 
-  it('closes its breech on the action: the barrels’ back at the breech face, the hinge under it', () => {
+  it('closes its breech on the action: the barrels’ back at the breech face, the hinge ahead of it', () => {
     for (const l of LODS) {
       const b = barrels(l);
       // Their rearmost point is the brass at the breech face (FLAK_BREECH), 0.5 mm proud of it as
       // modelled (FLAK_SCALE draws it bigger).
       expect(Math.max(...b.map(p => p[2]))).toBeCloseTo(FLAK_BREECH[0][2], 2);
-      expect(Math.max(...b.map(p => p[2]))).toBeLessThan(FLAK_HINGE[2] + 0.005 * FLAK_SCALE[2]);
+      expect(FLAK_HINGE[2]).toBeLessThan(FLAK_BREECH[0][2]);
     }
   });
 
@@ -67,8 +67,8 @@ describe('the flak shotgun', () => {
           expect(dist(open[i], FLAK_HINGE)).toBeCloseTo(dist(p, FLAK_HINGE), 6);
           expect(open[i][0]).toBe(p[0]);
         });
-        // Some of the barrels' part stays within 2 cm of the pin it turns on.
-        expect(Math.min(...open.map(p => dist(p, FLAK_HINGE)))).toBeLessThan(0.02);
+        // Some of the barrels' part stays within 5 cm of the pin it turns on, in the fore-end's wood.
+        expect(Math.min(...open.map(p => dist(p, FLAK_HINGE)))).toBeLessThan(0.05);
         // The muzzles drop; the chambers swing forward off the action's standing breech.
         const [m, br] = [FLAK_MUZZLES[0], FLAK_BREECH[0]].map(p => hinged(sub(p, FLAK_HINGE), a));
         expect(m[1]).toBeLessThan(FLAK_MUZZLES[0][1]);
@@ -104,10 +104,13 @@ describe('the flak shotgun', () => {
   });
 
   it('holds the fore-end at FLAK_GRIP, under the barrels, and the wrist at the origin', () => {
-    // Within 8 cm of it as modelled, drawn bigger (FLAK_SCALE).
-    const b = barrels(2).filter(
-      p => Math.abs(p[2] - FLAK_GRIP[2]) < 0.08 * FLAK_SCALE[2] && p[1] < FLAK_GRIP[1] + 0.012,
-    );
+    // Its walnut within 8 cm of it as modelled, drawn bigger (FLAK_SCALE).
+    const b = verts(flakBarrels(2))
+      .filter(v => v.layer === WALNUT)
+      .map(v => hinged(v.p, 0))
+      .filter(
+        p => Math.abs(p[2] - FLAK_GRIP[2]) < 0.08 * FLAK_SCALE[2] && p[1] < FLAK_GRIP[1] + 0.012,
+      );
     expect(Math.min(...b.map(p => p[1]))).toBeLessThan(FLAK_GRIP[1] - 0.012);
     expect(Math.max(...b.map(p => Math.abs(p[0])))).toBeLessThan(0.03 * FLAK_SCALE[0]);
     expect(Math.hypot(...FLAK_TILT)).toBeCloseTo(1, 9);
@@ -117,15 +120,10 @@ describe('the flak shotgun', () => {
     expect(Math.max(...wrist.map(v => v.p[1]))).toBeGreaterThan(0);
   });
 
-  it('glows only in its ember slits, faintly, at the near levels', () => {
-    for (const l of [1, 2]) {
-      const glow = verts(flakBarrels(l)).filter(v => v.layer === -2);
-      // Two slits on each of the two collars, two triangles each.
-      expect(glow.length).toBe(4 * 6);
-      for (const v of glow) {
-        expect(v.c[0]).toBeLessThan(1.2);
-        expect(v.c[0]).toBeGreaterThan(v.c[1] * 3);
-      }
+  it('glows nowhere: bare worn steel and wood', () => {
+    for (const l of LODS) {
+      const all = [...verts(flak(l)), ...verts(flakBarrels(l))];
+      expect(all.filter(v => v.layer === -2)).toEqual([]);
     }
   });
 

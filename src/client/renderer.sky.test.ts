@@ -6,6 +6,7 @@ import type { PlayerState } from '../shared/types';
 import { build } from '../shared/world';
 import type { Brush, WorldDef } from '../shared/world';
 import { createRocketFx } from './rocket/fx';
+import { createFlakFx } from './beams/flak';
 import { createEffects } from './effects';
 import type { Light } from './lights';
 import { STRIDE } from './mesh';
@@ -336,6 +337,7 @@ describe('createRenderer', () => {
       );
       rd.frame([1, 1.6, 1], 0, 0, [], new Map(), createEffects(), [], undefined, undefined, {
         rockets: createRocketFx(),
+        flak: createFlakFx(createRocketFx().puffs, () => 0),
         solids: vi.fn(),
         smoke: vi.fn(),
         thick: () => [],

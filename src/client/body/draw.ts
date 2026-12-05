@@ -22,7 +22,9 @@ import {
 } from '../gun/reload';
 import { kindOf } from '../gun/kinds';
 import { cycleOf } from '../gun/rocket/cycle';
-import { held, cellsOf } from '../gun/held';
+import { held, cellsOf, tip } from '../gun/held';
+import { BLAZE, blaze } from '../gun/flak/blaze';
+import { FLAK_FIST, FLAK_MUZZLES } from '../gun/flak/constants';
 import { cutting } from '../katana/progress';
 import { ends, held as sword } from '../katana/sword';
 import { PARRY_IN } from '../katana/poses';
@@ -219,7 +221,7 @@ export const drawOf =
         st.hunter ? HUNTER_HAND : suit ? colors[7] : colors[3],
         {
           point: st.pointing,
-          poke: st.poking,
+          poke: tk == 4 ? FLAK_FIST.point * st.hold : st.poking,
           // On the yumi's string, the thumb relaxed toward the palm (ninja/view.ts DRAW).
           // Round a ninja's bomb, the thumb closed on it (ninja/bomb/motions.ts).
           push: st.bow ? st.bow.tuck : ball ? BALL.push * (1 - opened) * st.hold : push,
@@ -341,12 +343,21 @@ export const drawOf =
               cells: st.me && cellsOf(st.me),
               heat: (st.me?.heat ?? 0) / HEAT_MAX,
               hot: st.me?.hot,
+              flak: st.me?.flak,
               drum: st.me && kind == 5 ? cycleOf(st.me) : undefined,
               skin: st.hunter && sided,
               // The Hunter's pistol is drawn from the store, worn (its scuffs on its own frame).
               list: (st.hunter && sided) || fk ? pieces : undefined,
             },
           );
+          if (kind == 4 && st.loosed < BLAZE.life) {
+            const ax = gunAxes(s.rot[J.HAND_R], 4);
+            const [n, left] = [st.me!.power ?? 1, st.me!.shells];
+            const m = tip(gunGrip(s.pos[J.HAND_R], s.rot[J.HAND_R], 4), ax, 4);
+            const x = n > 1 ? 0 : FLAK_MUZZLES[+!!left][0];
+            const at = m.map((c, i) => c + ax[0][i] * x) as Vec3;
+            blaze(out, at, basis(yaw, pitch, roll), st.loosed, n);
+          }
         }
       }
       if (st.hunter) {

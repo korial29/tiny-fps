@@ -1,7 +1,6 @@
 import { throwHand } from '../ninja/wind';
 import { CHARGE_TAP, CHARGE_TICKS, HEAT_MAX } from '../../shared/constants/guns';
 import { TAU } from '../../shared/physics';
-import { FLAK_STEPS } from '../gun/flak';
 import { ease, TAP, span, swapOf } from '../gun/reload';
 import { cycleOf } from '../gun/rocket/cycle';
 import { pointed } from '../gun/held';
@@ -12,6 +11,7 @@ import type { Vec3 } from '../mesh';
 import { DISC_HIP, DISC_RAISE, DISC_TILT, discReach } from '../hunter/disc';
 import { THROW, clamp, throwOf } from './constants';
 import { FLAK_SWAY, drift, swayed } from './flak-hand';
+import { flakMove, flakTurned } from './flak-view';
 import { idle } from './idle';
 import type { BodyState } from './state';
 
@@ -20,19 +20,9 @@ const RIFLE = [0.45, 0.14];
  * The flak shotgun in first person (the user, 2026-12-01): its grip this far right, up and out
  * (metres) of the rifle's, so that it reads whole in the lower right, both hands on it.
  */
-const FLAK_HOLD = [0.09, -0.03, -0.17];
-/**
- * Broken open, it comes left toward the middle and further out, rolled a little to its left
- * (radians), its nose turned right (`yaw`) and down (`pitch`, tangents): its open breech seen from
- * over it, the shells going in under the eye, the left hand under them.
- */
-const FLAK_OPENED = { at: [0.14, -0.07, 0.2], roll: -0.4, yaw: 0.5, pitch: 0 };
-/**
- * Shut with a flick (the user, 2026-12-01, after a clip they showed): the gun swung up, its nose
- * high, round FLAK_STEPS.shut: the share of the reload it peaks at, half the share it lasts, metres
- * it rises and the tangent its nose goes up.
- */
-const FLAK_FLICK = { at: 0.9, half: 0.07, lift: 0.06, nose: 0.8 };
+const FLAK_HOLD = [-0.017, -0.012, -0.15];
+/** What turns its bores along the look (tangents): pointed() works from the pistol's muzzle, not from them. */
+const FLAK_NOSE = [0.015, -0.026];
 
 /**
  * A shot's kick of the flak shotgun held close (the user, 2026-12-01: after a clip they showed):
@@ -94,22 +84,20 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   // The harpoon stays in aim: its next bolt feeds in on its own (drawHarpoon()).
   const sp = st.me && !st.harpoonDraw ? swapOf(st.me) : -1;
   // Tipped over from the start, and back into aim after the slap (the user, 2026-11-09).
-  // The flak shotgun is brought toward the middle, its breech under the eye, while it is open.
-  const tipped =
-    sp < 0
-      ? 0
-      : ease(span(sp, 0, 0.12)) *
-        (1 - ease(fl ? span(sp, FLAK_STEPS.shut - 0.04, 1) : span(sp, 0.8, 1)));
+  // The flak shotgun has its own way through a reload (flakMove()).
+  const move = fl && sp >= 0 ? flakMove(sp) : undefined;
+  const swap = sp < 0 ? 0 : ease(span(sp, 0, 0.12)) * (1 - ease(span(sp, 0.8, 1)));
+  const tipped = fl ? 0 : swap;
   const drawTilt = st.harpoonDraw ? 1 - ease(st.harpoonDraw) : 0;
   const disc = st.hunter && !!st.me?.rifled;
   // Standing still the gun breathes (idle()), stilled through a swap, which moves it on its own.
   // Held in both hands it does not roll: the left hand stays on its front grip.
-  const rest = idle(st.clock, (1 - clamp(st.w.amp * 4)) * (1 - tipped));
+  const rest = idle(st.clock, (1 - clamp(st.w.amp * 4)) * (1 - swap));
   // The flak shotgun open floats a little in the hands, as a breath (FLAK_SWAY, the user,
   // 2026-12-02): the channels after the left hand's own (flakGrip()).
-  const breath = fl ? tipped * swayed(sp) : 0;
+  const breath = fl ? swap * swayed(sp) : 0;
   const roll =
-    tipped * (fl ? FLAK_OPENED.roll : rifle ? -1.1 : r ? 0.35 : -1.25) -
+    tipped * (rifle ? -1.1 : r ? 0.35 : -1.25) -
     0.78 * drawTilt +
     rest.roll * (1 - r) -
     ROCKET_LOADS.roll * (load?.twist ?? 0) +
@@ -146,9 +134,9 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     at[2] += ROCKET_HOLD[2] + ROCKET_LOADS.ahead * load.jolt;
     at[1] += ROCKET_RECOIL.lift * Math.min(kicked, 3);
   }
-  at[0] -= (fl ? FLAK_OPENED.at[0] : rf ? 0.1 : r ? 0.04 : 0.12) * tipped;
-  at[1] += (fl ? FLAK_OPENED.at[1] : 0.03 * rf) * tipped;
-  at[2] += (fl ? FLAK_OPENED.at[2] : 0.1 * rf) * tipped;
+  at[0] -= (rf ? 0.1 : r ? 0.04 : 0.12) * tipped;
+  at[1] += 0.03 * rf * tipped;
+  at[2] += 0.1 * rf * tipped;
   at[1] += (r ? 0.03 : 0.17) * tipped;
   for (let i = 0; breath && i < 3; i++) {
     at[i] += FLAK_SWAY.gun[i] * breath * drift(sp, 6 + i);
@@ -161,15 +149,9 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   }
   // The slap home jolts the gun or the rifle: up 1.5 cm and back 1 cm, the nose kicked up, and
   // it settles (the user, 2026-11-09: a slight shock).
-  // The flak shotgun's jolt is its barrels snapped shut.
   const jolt =
-    sp >= 0 && !st.me?.railed
-      ? Math.max(0, 1 - Math.abs(sp - (fl ? FLAK_STEPS.shut : TAP) - 0.02) / 0.04)
-      : 0;
-  const fu = fl && sp >= 0 ? clamp(1 - Math.abs(sp - FLAK_FLICK.at) / FLAK_FLICK.half) : 0;
-  const flick = fu * fu * (3 - 2 * fu);
-  at[1] +=
-    0.015 * jolt + (fl ? FLAK_RECOIL.lift * Math.min(kicked, 5) : 0) + FLAK_FLICK.lift * flick;
+    sp >= 0 && !st.me?.railed && !fl ? Math.max(0, 1 - Math.abs(sp - TAP - 0.02) / 0.04) : 0;
+  at[1] += 0.015 * jolt + (fl ? FLAK_RECOIL.lift * Math.min(kicked, 5) : 0);
   at[2] += 0.01 * jolt;
   // A shot kicks the nose up; a swap lifts it too, the rail gun's down.
   const l = Math.hypot(...st.target);
@@ -179,7 +161,6 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
       ((fl ? FLAK_RECOIL.nose : rk ? ROCKET_RECOIL.nose : 0.1) * kicked +
         (r ? 0 : 0.2) * tipped +
         0.06 * jolt +
-        FLAK_FLICK.nose * flick +
         rest.nose) *
         l,
     st.target[2],
@@ -230,12 +211,9 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   at[0] -= 0.03 * look;
   at[1] += 0.025 * look;
   to[0] -= 0.3 * look * l;
-  // The flak shotgun broken open turns its muzzles to the right (FLAK_OPENED.yaw, the tangent of
-  // the turn), its breech to the eye's left: the left hand pushes the shells in from that side,
-  // and the open breech and the dropped barrels show beside it.
   if (fl) {
-    to[0] += FLAK_OPENED.yaw * tipped * l;
-    to[1] += FLAK_OPENED.pitch * tipped * l;
+    to[0] += FLAK_NOSE[0] * l;
+    to[1] += FLAK_NOSE[1] * l;
   }
   if (rk) {
     to[0] += ROCKET_NOSE[0] * l;
@@ -244,7 +222,8 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   const turned = roll - 0.35 * look;
   const [rc, rs] = [Math.cos(turned), Math.sin(turned)];
   // The rocket launcher lies along the look, its axis not dipped as a pistol's.
-  return [at, pointed(at, to, [rc, rs, 0], [-rs, rc, 0], rk ? 0 : undefined)];
+  const ax = pointed(at, to, [rc, rs, 0], [-rs, rc, 0], rk || fl ? 0 : undefined);
+  return move ? [add(at, [move[0], move[1], move[2]]), flakTurned(ax, move)] : [at, ax];
 };
 
 /**

@@ -170,6 +170,8 @@ the fact.
   what they hold, in first and third person, and at strips of consecutive
   frames for fast moves. Hands close round what they hold, and joints stay
   within what a human body can do.
+  Fix a known defect that a player can see before showing the result; don't
+  just list it.
 - When briefing a subagent on visual work, give it the harness path, the
   camera names and these rules.
 - Run 3D modelling and every GPU-heavy job (screenshot harnesses, headed or

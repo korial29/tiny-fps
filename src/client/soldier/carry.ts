@@ -46,11 +46,11 @@ const HIP_SWAY = [0.025, 0.025, 0.06, 0.09];
 const HIP_KICK = [0.28, 0.12, 0.05, 0.47];
 /**
  * The flak shotgun broken open to reload, as in the own view (body/aim.ts FLAK_OPENED): its pad
- * brought in toward the belly and up (metres to the right, up, ahead), its muzzles down and to the
- * right (tangents), so that the left hand lies flat on its breech; and its flick shut at the end,
+ * brought in toward the belly and up (metres to the right, up, ahead), its muzzles up a little and to the
+ * right (tangents; the barrels drop off it), so that the left hand lies flat on its breech; and its flick shut at the end,
  * the muzzles thrown up (the tangent at the peak).
  */
-export const HIP_OPEN = { at: [-0.08, 0.14, 0.02], down: 0.35, right: 0.4, flick: 0.5 };
+export const HIP_OPEN = { at: [-0.08, 0.14, 0.02], down: -0.05, right: 0.4, flick: 0.5 };
 /**
  * Where the rocket launcher's grip is at the hip, from the pelvis, as HIP: the forearm level under
  * its body, the elbow behind it.
@@ -142,8 +142,11 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     const kick = hip ? Math.max(0, 1 - r.since / HIP_KICK[0]) ** 2 : 0;
     const sp = hip ? swapOf(p) : -1;
     const open =
-      sp >= 0 ? ease(span(sp, 0.02, 0.12)) * (1 - ease(span(sp, FLAK_STEPS.shut - 0.04, 1))) : 0;
-    const flick = sp >= 0 ? Math.max(0, 1 - Math.abs(sp - FLAK_STEPS.shut) / 0.07) : 0;
+      sp >= 0
+        ? ease(span(sp, FLAK_STEPS.drop, FLAK_STEPS.open + 0.03)) *
+          (1 - ease(span(sp, FLAK_STEPS.flick, FLAK_STEPS.back)))
+        : 0;
+    const flick = sp >= 0 ? Math.max(0, 1 - Math.abs(sp - FLAK_STEPS.flick) / 0.07) : 0;
     const swing = [
       hipAt[0] + HIP_SWAY[0] * sw * stride + HIP_OPEN.at[0] * open,
       hipAt[1] + HIP_SWAY[1] * bob * stride + HIP_KICK[2] * kick + HIP_OPEN.at[1] * open,

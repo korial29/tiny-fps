@@ -12,20 +12,29 @@ import {
   loadFrame,
   TAP,
   BROUGHT,
-  TAKEN,
   screwed,
   span,
   swapOf,
 } from '../gun/reload';
-import { FLAK_CRADLE, FLAK_STEPS } from '../gun/flak';
+import { FLAK_CRADLE, FLAK_FETCH, FLAK_STEPS } from '../gun/flak';
 import { C, S } from '../katana/constants';
 import { add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINT as J, mul, slerp, solve } from '../rig';
+import { JOINT as J, REST, axis, mul, slerp, solve } from '../rig';
 import type { Pose } from '../rig';
 import { inv } from './constants';
-import { FLAK_PINCH, flakGrip } from './flak-hand';
-import { CAPSULE_CURL, CAPSULE_HOLD, CAPSULE_UP, FIST, across, along, reach, shrug } from './reach';
+import { FLAK_PINCH, flakCarry, flakGrip, flakHung } from './flak-hand';
+import {
+  CAPSULE_CURL,
+  CAPSULE_HOLD,
+  CAPSULE_UP,
+  FIST,
+  across,
+  along,
+  reach,
+  shrug,
+  twist,
+} from './reach';
 import { rotate, wield } from './wield';
 import type { BodyState } from './state';
 
@@ -50,6 +59,8 @@ interface HandCtx {
   ga: Vec3[];
   pk: number;
   pat: Pat;
+  /** How far the hand is off the flak shotgun's fore-end (handOff()). */
+  hung: number;
 }
 
 /**
@@ -102,9 +113,23 @@ export const pushWith = (q: Pose, at: Vec3, f: Vec3, n: Vec3, pole: Vec3) => {
   q.rot[J.HAND_L] = mul(inv(solve(q).rot[J.FOREARM_L]), frame(n, f));
 };
 
+/** pushWith() for the own hand round the flak shotgun's shells: its turn about the forearm is the forearm's, as an arm's is. */
+const holdShells = (
+  q: Pose,
+  { at, f, n }: { at: Vec3; f: Vec3; n: Vec3 },
+  turn: (v: Vec3) => Vec3,
+) => {
+  pushWith(q, at, f, n, turn(FLAK_PINCH.pole));
+  const bone = unit(REST[J.HAND_L]);
+  const own = axis(bone, twist(q.rot[J.HAND_L], bone));
+  q.rot[J.FOREARM_L] = mul(q.rot[J.FOREARM_L], own);
+  q.rot[J.HAND_L] = mul(inv(own), q.rot[J.HAND_L]);
+};
+
 /** The left hand's weapon work: the front grip, the battery, the capsule and the button. */
 export const leftHand = (st: BodyState, c: HandCtx) => {
-  const { sd, free, q, s, arm, eye, turn, fu, fc, fd, gp, ga, pk, pat } = c;
+  const { sd, free, q, s, arm, eye, turn, fu, fd, gp, ga, pk, pat, hung } = c;
+  const fc = hung ? flakHung(c.fc, hung) : c.fc;
   // The rail gun takes the left hand too, on its front grip, the elbow down and out; the
   // rifle's handguard lies in its palm, a cup (RIFLE_HOLD).
   const two =
@@ -132,10 +157,11 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
       fu && turn(fu),
       // The Hunter's harpoon keeps the fist it had.
       fu ? RIFLE_HOLD : st.hunter ? FIST : LONG_HOLD,
-      fu ? RIFLE_TILT : undefined,
+      fu ? (st.me?.flaked ? FLAK_CRADLE.tilt : RIFLE_TILT) : undefined,
       false,
       // The rocket launcher's front grip is far too, low on the right.
       !!fu || !!st.me?.rocketed,
+      st.me?.flaked ? FLAK_CRADLE.down : 0,
     );
     for (const k of [arm - 1, arm, arm + 1, arm + 2]) {
       q.rot[k] = slerp(q.rot[k], held.rot[k], two);
@@ -146,7 +172,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
       two;
   }
   if (sd < 0) {
-    st.cupping = fu ? two : 0;
+    st.cupping = fu ? two * (1 - hung) : 0;
   }
   // In a swap the left hand brings the new battery up under the grip, or takes the capsule
   // off the top and screws the new one on.
@@ -162,11 +188,11 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
           ? ease(span(sp, 0.34, 0.46)) * (1 - ease(span(sp, 0.88, 0.96)))
           : // The flak shotgun's hand takes over from fetch's at BROUGHT itself, where the two
             // agree: before it fetch's shells are still off the chambers (FLAK_PINCH.come).
-            (fl ? +(sp >= BROUGHT) : ease(span(sp, BROUGHT - 0.03, BROUGHT))) *
+            (fl ? +(sp >= FLAK_STEPS.brought) : ease(span(sp, BROUGHT - 0.03, BROUGHT))) *
             (1 -
               ease(
                 fl
-                  ? span(sp, FLAK_STEPS.home + 0.03, FLAK_STEPS.shut - 0.08)
+                  ? span(sp, FLAK_STEPS.home + 0.015, FLAK_STEPS.flick)
                   : span(sp, TAP + 0.03, 0.9),
               )))
       : 0;
@@ -179,53 +205,32 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
     sd < 0 && !st.ninja && !st.harpoonDraw && sp >= 0 && !rail
       ? st.w.gun *
         free *
-        ease(span(sp, 0.12, 0.2)) *
-        (fl ? +(sp < BROUGHT) : 1 - ease(span(sp, BROUGHT - 0.03, BROUGHT)))
+        ease(fl ? span(sp, FLAK_STEPS.drop, FLAK_STEPS.open) : span(sp, 0.12, 0.2)) *
+        (fl ? +(sp < FLAK_STEPS.brought) : 1 - ease(span(sp, BROUGHT - 0.03, BROUGHT)))
       : 0;
   if (sd < 0) {
     st.carried = undefined;
   }
   if (fetch > 0.002 && st.me) {
-    const [foot, ax] = loadFrame(gp, ga, kindOf(st.me), BROUGHT);
+    const [foot, ax] = loadFrame(gp, ga, kindOf(st.me), fl ? FLAK_STEPS.brought : BROUGHT);
     const f = fetched(
       sp,
       pouchAt(s.pos[J.PELVIS], s.rot[J.PELVIS]),
       [add(eye, turn(foot)), ax.map(turn)],
       add(eye, turn(along(gp, ga[1], -0.12))),
+      fl ? FLAK_FETCH : undefined,
     );
-    // The flak shotgun's shells come to the breech from below it, a little behind and to its left
-    // (FLAK_PINCH.come, metres at most): the arm comes up from the pouch, not across the view.
+    // The flak shotgun's shells come in from the left of the view, over its open breech.
     if (st.me.flaked && f.carry) {
-      // Off its line by the sine of the way, no longer its square root (the user, 2026-12-02): the
-      // hand laid on the heads at the end of it would come up through the chambered ones.
-      const k = Math.sin(Math.PI * ease(span(sp, TAKEN, BROUGHT)));
-      const [back, left, down] = FLAK_PINCH.come;
-      f.carry = [
-        along(
-          along(along(f.carry[0], f.carry[1][2], -back * k), turn(ga[0]), -left * k),
-          turn(ga[1]),
-          -down * k,
-        ),
-        f.carry[1],
-      ];
+      f.carry = [flakCarry(sp, f.inside, add(eye, turn(foot)), turn), f.carry[1]];
     }
     // Out of the pouch the flak shotgun's shells are held in the hand (flakGrip()): turned off the
-    // chambers' line on the way and lined up by the wrist, floating with it. fetched()'s carried
-    // frame has its up the other way round (cross() in the world, which the view mirrors): turned
-    // back, it is shellFrame()'s at BROUGHT.
-    const push =
-      st.me.flaked && f.carry
-        ? flakGrip(
-            f.carry[0],
-            [f.carry[1][0], mix([0, 0, 0], f.carry[1][1], -1), f.carry[1][2]],
-            sp,
-            turn,
-          )
-        : undefined;
+    // chambers' line on the way and lined up by the wrist, floating with it.
+    const push = st.me.flaked && f.carry ? flakGrip(f.carry[0], ax.map(turn), sp, turn) : undefined;
     st.carried = push ? push.shells : f.carry;
     const held = { ...q, rot: q.rot.slice() };
     if (push) {
-      pushWith(held, push.at, push.f, push.n, turn(FLAK_PUSH.pole));
+      holdShells(held, push, turn);
     } else {
       wield(held, s, arm, f.at, f.g, turn([-0.5, -1, -0.35]));
     }
@@ -255,7 +260,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
     // The shells home, the hand draws back off them, out to the gun's left, down and back
     // (FLAK_PINCH.away, metres), so that it goes round the barrels to the fore-end: out to the
     // left and back first, off the heads, and only then down, past the action's side.
-    const off = push ? ease(span(sp, FLAK_STEPS.home, FLAK_STEPS.home + 0.05)) : 0;
+    const off = push ? ease(span(sp, FLAK_STEPS.home, FLAK_STEPS.home + 0.04)) : 0;
     const drop = push ? ease(span(sp, FLAK_STEPS.home + 0.03, FLAK_STEPS.home + 0.09)) : 0;
     const [left, down, back] = FLAK_PINCH.away;
     const mid = push
@@ -272,7 +277,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
       shrug(held, s, arm, add(eye, turn(mid)));
     }
     if (push) {
-      pushWith(held, add(eye, turn(mid)), turn(push.f), turn(push.n), turn(FLAK_PUSH.pole));
+      holdShells(held, { at: add(eye, turn(mid)), f: turn(push.f), n: turn(push.n) }, turn);
     } else {
       wield(
         held,

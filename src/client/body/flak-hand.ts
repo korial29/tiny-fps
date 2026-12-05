@@ -3,49 +3,44 @@
 // them from the pouch to the breech, lines them up with the chambers with the wrist, rolls onto
 // their heads to push them home and lets go; and a slight float of the hand and the open gun
 // through the reload. No DOM.
-import { BROUGHT, TAKEN, ease, span } from '../gun/reload';
+import { ease, span } from '../gun/reload';
 import { FLAK_STEPS, shellsOut } from '../gun/flak';
-import { CLIP_TAB } from '../gun/flak/clip';
-import { grown } from '../gun/flak/shape';
-import { add, mix, unit } from '../mesh';
+import { add, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { keyed } from './keyed';
 import { across, along } from './reach';
 import { rotate } from './wield';
 
 /**
  * How the left hand carries the two shells in their clip and pushes them home (the user,
- * 2026-12-02: no pinch, the hand nearly flat on the clip and the heads), in the shells' own frame
- * [right, up, forward into the chambers]: the palm on the heads (`n`, toward the chambers), the
- * fingers to the right across them (`f`), almost closed round the block (`curl`, the user,
- * 2026-12-02: gripping it), all the way to the seat; its grip point `at` from the
- * clip's tab (metres; wield()'s, near the knuckles), the palm's skin on the heads. The fingers open
- * quickly (`open`) as the shells seat (FLAK_STEPS.home), the clip left on their rims.
+ * 2026-12-04, after the reference video), in the shells' own frame [right, up, forward into the
+ * chambers]: the hand comes over them from the left, the palm on their heads (`n`, toward the
+ * chambers), the fingers to the right across them (`f`) and down round the right one (`curl`), the
+ * noses out under the hand; its grip point `at` from the middle of the heads (metres; wield()'s,
+ * near the knuckles), the heads `deep` in the hand until then. The fingers open flat (`open`) as they come `push[1]` to `push[0]` metres out
+ * of the chambers, the palm driving them home.
  *
- * From the pouch the fist is closed round the shells and the clip instead (`wrap`: the palm on the
- * pair's left flank, the fingers up over them, the user, 2026-12-02: "tant pis si ça rentre
- * dedans"), and rolls onto their heads (the pose above) as they come `push[1]` to `push[0]` metres
- * out of the chambers.
- *
- * The shells come to the breech from `come` behind it, left of it and below it (metres at most),
- * the arm up from the pouch below the view. On their way in they come `tilt` radians off the
+ * On their way in they come `tilt` radians off the
  * chambers' line (noses up about their right, rolled about their axis), the wrist turning them in
  * line just before BROUGHT along (1 - u)² (1 - `over` u), which swings some 9 % past the line and
  * back; and pushing them home the wrist bends `flex` radians about their up, about the tab. Off
  * them, the hand goes `away` to the left, down and back (the drop last, past the action's side).
+ * The elbow goes toward `pole` in the view, out and ahead: the forearm crosses close to the eye.
  */
 export const FLAK_PINCH = {
-  wrap: { n: [1, 0, 0] as Vec3, f: [0.35, 1, 0.3] as Vec3, at: [0.008, 0.035, 0.01] as Vec3 },
-  push: [0.04, 0.085] as [number, number],
-  n: [0.46, -0.76, 0.46] as Vec3,
-  f: [0.87, 0.28, -0.41] as Vec3,
-  at: [0.045, 0.045, -0.05] as Vec3,
-  curl: 0.8,
+  push: [0.045, 0.075] as [number, number],
+  n: [0.1, 0, 1] as Vec3,
+  f: [1, 0, 0] as Vec3,
+  at: [0.025, 0.012, -0.004] as Vec3,
+  deep: 0.009,
+  lift: [0, 0, -0.032] as Vec3,
+  curl: 0.52,
   open: 0.2,
-  come: [0.03, 0.06, 0.12] as Vec3,
-  away: [0.28, 0.1, 0.06] as Vec3,
-  tilt: [0.22, -0.28] as [number, number],
+  away: [0.17, 0.05, 0.12] as Vec3,
+  tilt: [-0.92, -0.1] as [number, number],
   over: 2.6,
   flex: 0.1,
+  pole: [-0.8, 0, 0.6] as Vec3,
 };
 
 /**
@@ -81,20 +76,45 @@ export const swayed = (sp: number): number =>
 
 /**
  * The shells' turn off the chambers' line at `sp` (before BROUGHT), radians [about their right,
- * about their axis]: full on the way, then lined up by the wrist in the last 0.12 of the way,
+ * about their axis]: full on the way, then lined up by the wrist in the last 0.08 of the way,
  * overshooting a little and settling at nothing at BROUGHT, its rate nothing there.
  */
 const tilted = (sp: number): [number, number] => {
+  const { taken: TAKEN, brought: BROUGHT } = FLAK_STEPS;
   if (sp < TAKEN || sp >= BROUGHT) {
     return [0, 0];
   }
-  const u = span(sp, BROUGHT - 0.12, BROUGHT);
+  const u = span(sp, BROUGHT - 0.08, BROUGHT);
   const k = ease(span(sp, TAKEN, TAKEN + 0.06)) * (1 - u) ** 2 * (1 - FLAK_PINCH.over * u);
   return [FLAK_PINCH.tilt[0] * k, FLAK_PINCH.tilt[1] * k];
 };
 
-/** The clip's tab, as big as the shells are drawn. */
-const TAB = grown(CLIP_TAB);
+/** Where the left hand hangs through a reload when it is at nothing, in the view: under its lower left. */
+export const FLAK_HIP: Vec3 = [-0.24, -0.5, 0.16];
+/** Its way between the fore-end at `fore` and there, `k` of it gone: straight down off the wood, then away. */
+export const flakHung = (fore: Vec3, k: number): Vec3 =>
+  [k ** 2.5, k, k ** 2.5].map((w, i) => fore[i] + (FLAK_HIP[i] - fore[i]) * w) as Vec3;
+/**
+ * The way the new shells come to the breech, from the pouch: the share of the reload, then metres to
+ * the right, up and ahead of the chambers in the view. In from the left and over the open breech, as
+ * in the reference video (the user, 2026-12-04), then down to it.
+ */
+const COME = [
+  [0.425, -0.27, -0.04, -0.04],
+  [0.465, -0.17, -0.01, -0.04],
+  [0.51, -0.06, 0.01, -0.03],
+];
+
+/** Where the middle of the shells' heads is at `sp` on its way from `pouch` to `seat`, the chambers (world; `view` turns the view's vectors into it). */
+export const flakCarry = (sp: number, pouch: Vec3, seat: Vec3, view: (v: Vec3) => Vec3): Vec3 => {
+  const { taken, brought } = FLAK_STEPS;
+  const keys = [
+    [taken, ...pouch],
+    ...COME.map(([t, ...o]) => [t, ...add(seat, view(o as Vec3))]),
+    [brought, ...seat],
+  ];
+  return keyed(keys, sp) as Vec3;
+};
 
 /** `v` in the frame `ax`: the sum of its axes by `v`'s terms. */
 const inFrame = (v: Vec3, ax: Vec3[]): Vec3 =>
@@ -112,8 +132,8 @@ export const flakGrip = (
   sp: number,
   view: (v: Vec3) => Vec3 = v => v,
 ): { shells: [Vec3, Vec3[]]; at: Vec3; f: Vec3; n: Vec3; curl: number } => {
-  const { n: n1, f: f1, at: a1, wrap, push, curl, open, flex } = FLAK_PINCH;
-  const { home } = FLAK_STEPS;
+  const { n: n0, f: f0, at: a0, lift, push, curl, open, flex, deep } = FLAK_PINCH;
+  const { home, brought: BROUGHT } = FLAK_STEPS;
   // Locked to the shells while they are pushed home: the float only before and after.
   const lock =
     ease(span(sp, BROUGHT - 0.1, BROUGHT)) * (1 - ease(span(sp, home + 0.08, home + 0.18)));
@@ -129,13 +149,17 @@ export const flakGrip = (
   // The wrist bends about the tab as it drives the shells home, and back.
   const bend = flex * Math.sin(Math.PI * span(sp, BROUGHT, home));
   const wrist = (v: Vec3) => rotate(v, along([0, 0, 0], sax[1], bend));
-  // The fist round the shells' rear until they are `push[1]` out of the chambers, then on their
-  // heads by `push[0]`, to drive them home: it cannot follow them into the steel.
+  // Round them until they are `push[1]` out of the chambers, flat on their heads by `push[0]`: the
+  // fingers cannot follow them into the steel.
   const on = 1 - ease(span(shellsOut(Math.max(sp, BROUGHT)), push[0], push[1]));
-  const n = wrist(unit(inFrame(mix(wrap.n, n1, on), sax)));
-  const f = unit(across(wrist(inFrame(mix(wrap.f, f1, on), sax)), n));
-  const at = add(add(head, inFrame(TAB, sax)), wrist(inFrame(mix(wrap.at, a1, on), sax)));
-  // The fingers open a little as the shells seat: the clip stays on their rims.
-  const c = curl + (open - curl) * ease(span(sp, home - 0.01, home + 0.04));
+  const n = wrist(unit(inFrame(n0, sax)));
+  const f = unit(across(wrist(inFrame(f0, sax)), n));
+  // The shells home, it comes up off the heads, not into the breech's face.
+  const off = ease(span(sp, home - 0.055, home - 0.02));
+  const at = add(
+    head,
+    wrist(inFrame(add(a0, [off * lift[0], off * lift[1], off * lift[2] - deep * (1 - on)]), sax)),
+  );
+  const c = curl + (open - curl) * on;
   return { shells: [head, sax], at, f, n, curl: c };
 };

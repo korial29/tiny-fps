@@ -35,6 +35,7 @@ export type CombatTracer = Pick<
   | 'crackle'
   | 'laser'
   | 'rockets'
+  | 'flak'
   | 'landed'
   | 'charging'
   | 'lightning'

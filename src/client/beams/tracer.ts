@@ -55,6 +55,7 @@ import { flying, reeling } from '../ninja/flight';
 import { createClouds } from '../ninja/smoke';
 import { rocketOf } from '../../shared/rocket/shells';
 import { createRocketFx } from '../rocket/fx';
+import { createFlakFx } from './flak';
 import { paint } from './paint';
 import { glows as shine } from '../tesla/victims';
 import type { Victim } from '../tesla/victims';
@@ -65,6 +66,7 @@ export const createTracer = (): Tracer => {
   /** The ninja's smoke bombs' clouds. */
   const clouds = createClouds();
   const rockets = createRocketFx();
+  const flak = createFlakFx(rockets.puffs, rockets.time);
   let glows: Glow[] = [];
   let sparks: Spark[] = [];
   let bolts: Bolt[] = [];
@@ -110,6 +112,7 @@ export const createTracer = (): Tracer => {
 
   return {
     rockets,
+    flak,
     flash(a, own, k = 0, gold = false) {
       glows = [...glows, { p: a, age: 0, own, hot: k, gold }].slice(-MAX);
     },
@@ -190,6 +193,7 @@ export const createTracer = (): Tracer => {
     orbs(list) {
       balls = list;
       rockets.fly(list);
+      flak.glow();
     },
     shock(at) {
       spray(at, SHOCK_SPARKS, 4);
@@ -236,6 +240,7 @@ export const createTracer = (): Tracer => {
     mount(a) {
       glows.forEach(g => g.own && (g.p = a));
       rockets.mount(a);
+      flak.mount(a);
     },
     smoke(at) {
       clouds.add(at);
@@ -245,6 +250,7 @@ export const createTracer = (): Tracer => {
       clock += dt;
       clouds.update(dt);
       rockets.update(dt);
+      flak.update(dt);
       for (const x of [...glows, ...sparks, ...bolts, ...rays, ...lasers, ...melts, ...streaks]) {
         x.age += dt;
       }
@@ -328,6 +334,7 @@ export const createTracer = (): Tracer => {
       const dist = (o: Orb) => Math.hypot(...sub(o.p, seen));
       return [
         ...rockets.lights(seen),
+        ...flak.lights(),
         ...bolts.slice(-2).map(b => point(b.m, 3, 0.8 * (1 - b.age / BOLT), [0.3, 0.7, 1.3])),
         // A bolt that holds a body lights it as a victim (tesla/).
         ...zaps

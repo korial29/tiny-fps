@@ -45,7 +45,7 @@ const shots = (
   } else if (was !== undefined && p.shots != was && p.flaked) {
     // His flak shotgun's shot: its balls come with the snapshots.
     const buck = bucked((p.shots - was) & 255);
-    blast(tracer, audio, gun(p), basis(p.yaw, p.pitch)[0], buck, p.shells ?? 0, false, at);
+    blast(tracer, audio, gun(p), basis(p.yaw, p.pitch), buck, p.shells ?? 0, false, at);
   } else if (was !== undefined && p.shots != was && p.rocketed) {
     launched(tracer, audio, gun(p), basis(p.yaw, p.pitch)[2], rate(), at);
   } else if (was !== undefined && p.shots != was && ninja(p.id) && !p.wield) {

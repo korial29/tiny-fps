@@ -1,179 +1,156 @@
 // The flak shotgun's barrels: the part that tips open about the hinge to reload.
-import { STRIDE, sub, unit } from '../../mesh';
+import { STRIDE } from '../../mesh';
 import type { Out } from '../../verts';
 import type { Paint } from '../loft';
-import { COLLAR_LEN, COLLARS, collars } from './collar';
 import {
   BARREL_END,
   BARREL_R,
   BARREL_X,
   BARREL_Z,
+  BOSS,
+  CHAMBER_R,
   FLAK_HINGE,
+  DECK,
+  RIB,
   RIB_FOOT,
-  RIB_TOP,
-  RIB_W,
-  RIB_Y0,
-  RIB_Y1,
-  TOOTH_TOP,
+  RIDGE,
+  SIGHT,
 } from './constants';
-import { engraving } from './engrave';
-import { bore, brass, brushed, dark, grained, polish } from './paint';
-import { B, cross, grow, quad, rev, skin } from './shape';
+import { bore, brushed, dark, face, grained, worn } from './paint';
+import { plate } from './plate';
+import { B, grow, quad, rev, skin } from './shape';
 
-export { COLLAR_LEN, COLLARS };
+/** The radius of the breech's sleeve round each chamber, flush with the bosses behind it (fixed.ts). */
+export const SLEEVE_R = BOSS.r - 0.0003;
 
-/**
- * The barrel at Blender x `cx`: brushed steel round its own axis, then its dark muzzle ring and
- * the bore near black, by how far along a vertex is (Blender y) and how far from the axis.
- */
+/** The barrel at Blender x `cx`: polished steel brushed round its own axis, its bore near black. */
 const barrelPaint = (cx: number): Paint => {
   const steel = brushed(cx, BARREL_Z - 0.025, Math.sign(cx));
   return (p, n) => {
     const y = -p[2] - 0.13;
     const r = Math.hypot(p[0] - cx, p[1] + 0.025 - BARREL_Z);
-    return y < 0.3818
-      ? steel(p, n)
-      : r < 0.001 || (r < 0.0127 && y < 0.4025)
-        ? bore(p, n)
-        : dark(p, n);
+    return y > 0.38 && r < BORE_R + 0.0002 && y < BARREL_END - 0.0005 ? bore(p, n) : steel(p, n);
   };
 };
+const BORE_R = 0.0142;
 
 /**
- * One barrel at Blender x `cx`, `n` sides: its breech face round the brass, its edge rounded into
- * the tube, the tube, a bevel up to the dark muzzle ring, the ring's front edge rounded, and the
- * bore (a cone into the dark close, a black disc further).
+ * One barrel at Blender x `cx`, `n` sides: the sleeve round its chamber with a raised ring before
+ * it, the tube, the muzzle's thicker band, its edge rounded, and the
+ * bore (a wall into the dark close, a black disc further).
  */
 const barrel = (out: Out, cx: number, n: number, lod: number) => {
   const R = BARREL_R;
-  const ring = R * 1.12;
-  skin(
-    out,
-    rev(
-      cx,
-      [
-        [0, 0],
-        [0, R],
-        [0.3812, R],
-        [0.3832, ring],
-        ...(lod > 1
-          ? [
-              [0.4022, ring],
-              [0.403, 0.0125],
-              [0.395, 0],
-            ]
-          : [
-              [0.403, ring],
-              [0.403, 0],
-            ]),
-      ],
-      n,
-    ),
-    barrelPaint(cx),
-  );
-  // The shell's brass head in the chamber, a hair proud of the breech face, close only.
+  const band = R * 1.07;
+  const steel = lod > 1 ? barrelPaint(cx) : farPaint(cx);
   if (lod > 1) {
-    skin(
-      out,
-      rev(
-        cx,
+    // Skinned in pieces, so that each step keeps a crisp edge; the raised ring rubbed bright.
+    const lip = SLEEVE_R + 0.0006;
+    const pieces: [number[][], Paint?][] = [
+      // The breech face, a ring round the empty chamber.
+      [
         [
-          [-0.0005, 0],
-          [-0.0005, 0.013],
+          [0, CHAMBER_R],
+          [0, SLEEVE_R],
         ],
-        n,
-      ),
-      brass,
-    );
+        face,
+      ],
+      [
+        [
+          [0, SLEEVE_R],
+          [0.0262, SLEEVE_R],
+        ],
+      ],
+      [
+        [
+          [0.0262, lip],
+          [0.0305, lip],
+        ],
+        worn,
+      ],
+      [
+        [
+          [0.0305, lip],
+          [0.033, R * 1.07],
+        ],
+      ],
+      [
+        [
+          [0.033, R * 1.07],
+          [0.06, R],
+          [0.346, R],
+        ],
+      ],
+      [
+        [
+          [0.346, R],
+          [0.346, band],
+        ],
+      ],
+      [
+        [
+          [0.346, band],
+          [0.4005, band],
+          [0.403, R * 0.97],
+          [0.403, BORE_R],
+          [0.395, 0],
+        ],
+      ],
+    ];
+    for (const [rows, paint = steel] of pieces) {
+      skin(out, rev(cx, rows, n, BARREL_Z), paint);
+    }
+  } else {
+    const rows = [
+      [0, 0],
+      [0, SLEEVE_R],
+      [0.032, SLEEVE_R],
+      [0.036, R],
+      [0.403, R],
+      [0.403, 0],
+    ];
+    skin(out, rev(cx, rows, n, BARREL_Z), steel);
+  }
+  // The chamber's dark, seen with the gun broken open (the shells are shells()).
+  if (lod > 1) {
+    const hollow = [
+      // Shallow: the rib's foot lies just ahead of it.
+      [0.014, 0],
+      [0, CHAMBER_R],
+    ];
+    skin(out, rev(cx, hollow, n, BARREL_Z), bore);
   }
 };
-
-/** Brushed along the rib's own middle. */
-const ribSteel = brushed(0, (RIB_FOOT + RIB_TOP) / 2 - 0.025);
-
-/**
- * The rib's notched teeth, 2.5 mm high every 6.5 mm (none inside the collars): a sawtooth, each
- * tooth 2.5 mm long, a ramp rising forward from the rib's width to a point over its front, three
- * faces (a triangle seen from the side or from behind).
- */
-const teeth = (out: Out) => {
-  const half = 0.00125;
-  for (let y = RIB_Y0 + 0.006; y < RIB_Y1 - 0.008; y += 0.0065) {
-    if (COLLARS.some(c => y > c - 0.002 && y < c + COLLAR_LEN + 0.002)) {
-      continue;
-    }
-    const top = B(0, y + half, TOOTH_TOP);
-    const c = [
-      [-1, -1],
-      [1, -1],
-      [0, 1],
-    ].map(([x, d]) => B(x * RIB_W, y + d * half, RIB_TOP));
-    for (let i = 0; i < 3; i++) {
-      const [p, q] = [c[i], c[(i + 1) % 3]];
-      const n = unit(cross(sub(q, p), sub(top, p)));
-      for (const v of [p, q, top]) {
-        out.push(...v, ...n, ...ribSteel(v, n));
-      }
-    }
-  }
+/** barrelPaint() without a bore's wall: black in the middle of the muzzle's face. */
+const farPaint = (cx: number): Paint => {
+  const steel = barrelPaint(cx);
+  return (p, n) =>
+    -p[2] - 0.13 > 0.4 && Math.hypot(p[0] - cx, p[1] + 0.025 - BARREL_Z) < 0.001
+      ? bore(p, n)
+      : steel(p, n);
 };
 
 /**
- * The top rib: a bar of the barrels' brushed steel between them, its top edges rounded, a dark
- * flute along each side, notched on top and a steel bead at its front close.
+ * The top rib, in steps: a wide flat rib from the muzzle to the breech, over the gap between the
+ * barrels; on its rear half a wider plate, its outline notched; on that a ridge rising toward the
+ * eye between two grooves, and at its end the block sight.
  */
 const rib = (out: Out, lod: number) => {
-  const [y0, y1] = [RIB_Y0, RIB_Y1];
-  const mid = (RIB_FOOT + RIB_TOP) / 2;
-  const [hw, hh] = [RIB_W, (RIB_TOP - RIB_FOOT) / 2];
-  // A rounded bar: its section a superellipse, square but for its corners.
-  skin(
-    out,
-    rev(
-      0,
-      [
-        [y0, 0],
-        ...(lod > 1
-          ? [
-              [y0, hw * 0.8, hh * 0.8],
-              [y0 + 0.001, hw, hh],
-              [y1 - 0.001, hw, hh],
-              [y1, hw * 0.8, hh * 0.8],
-            ]
-          : [
-              [y0, hw, hh],
-              [y1, hw, hh],
-            ]),
-        [y1, 0],
-      ],
-      4,
-      mid,
-      0.01,
-    ),
-    ribSteel,
-  );
-  if (lod) {
+  const b = lod > 1 ? 0.0011 : 0;
+  plate(out, RIB, RIB_FOOT, b);
+  plate(out, lod > 1 ? DECK : [DECK[0], DECK[DECK.length - 1]], 0.0835, b);
+  plate(out, lod > 1 ? RIDGE : [RIDGE[0], RIDGE[2]], 0.094, b);
+  plate(out, SIGHT, 0.097, lod > 1 ? 0.0052 : 0);
+  if (lod > 1) {
     for (const s of [-1, 1]) {
-      const x = s * (RIB_W + 0.0002);
+      const [x0, x1, z] = [s * 0.0085, s * 0.0112, 0.0978];
       quad(
         out,
-        [
-          B(x, y0 + 0.006, 0.0795),
-          B(x, y1 - 0.006, 0.0795),
-          B(x, y1 - 0.006, 0.0812),
-          B(x, y0 + 0.006, 0.0812),
-        ],
-        [s, 0, 0],
+        [B(x0, 0.07, z), B(x0, 0.15, z), B(x1, 0.146, z), B(x1, 0.074, z)],
+        [0, 1, 0],
         dark,
       );
     }
-  }
-  if (lod > 1) {
-    teeth(out);
-    // The front bead, a small steel ball on the rib's top.
-    const r = 0.0017;
-    const ball = [0, 0.71, 1, 0.71, 0].map((k, i) => [0.3668 + (i * 2 * r) / 4, r * k]);
-    skin(out, rev(0, ball, 5, RIB_TOP + r * 0.9), polish);
   }
 };
 
@@ -215,10 +192,9 @@ const foreEnd = (out: Out, n: number, lod: number) => {
 const barreled: number[][] = [];
 /**
  * The flak shotgun's barrels (the user's Blender blockout, 2026-12-01), the part that tips open to
- * reload: the two barrels side by side in brushed steel with their dark muzzle rings, bores and
- * the brass of the shells in their breech, the walnut fore-end under them, the notched rib on top
- * with its bead, and the two dark flak collars round both, an ember slit glowing in each side.
- * Built about FLAK_HINGE: see hinged() for the turn that opens them. `lod` 0 far, 1 near, 2 close.
+ * reload: the two thick barrels side by side in polished steel, banded at the breech and the muzzle, the
+ * two chambers in their breech, the walnut fore-end under them and the stepped rib on top with
+ * its block sight. Built about FLAK_HINGE: see hinged() for the turn that opens them. `lod` 0 far, 1 near, 2 close.
  */
 export const flakBarrels = (lod: number): number[] => {
   if (barreled[lod]) {
@@ -227,10 +203,7 @@ export const flakBarrels = (lod: number): number[] => {
   const out: number[] = [];
   if (lod) {
     for (const s of [-1, 1]) {
-      barrel(out, s * BARREL_X, lod > 1 ? 12 : 7, lod);
-    }
-    if (lod > 1) {
-      engraving(out, 'barrels');
+      barrel(out, s * BARREL_X, lod > 1 ? 16 : 6, lod);
     }
     rib(out, lod);
   } else {
@@ -241,16 +214,17 @@ export const flakBarrels = (lod: number): number[] => {
         0,
         [
           [0, 0],
-          [0, 0.038, BARREL_R],
-          [BARREL_END, 0.038, BARREL_R],
+          [0, 0.043, BARREL_R],
+          [BARREL_END, 0.043, BARREL_R],
           [BARREL_END, 0],
         ],
         6,
+        BARREL_Z,
       ),
       brushed(0, BARREL_Z - 0.025),
     );
+    plate(out, RIB, 0.08, 0);
   }
-  collars(out, lod);
   foreEnd(out, lod > 1 ? 10 : lod ? 6 : 4, lod);
   // Drawn bigger than the blockout (FLAK_SCALE), then about the hinge, where it is drawn too.
   grow(out);

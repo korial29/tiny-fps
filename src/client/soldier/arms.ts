@@ -111,6 +111,7 @@ export const armed = (d: Dress) => {
           floor: p.ground ? p.y : undefined,
           vel: [p.vx, p.vy, p.vz],
           carry,
+          flak: p.flak,
           drum: lod && p.rocketed ? cycleOf(p) : undefined,
           list: gpu,
           skin: isHunter && !!p.sided,

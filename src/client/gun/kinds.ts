@@ -1,7 +1,7 @@
 // Which weapon a gun model is, and how each kind sits in the hand.
 import type { PlayerState } from '../../shared/types';
 import { hunterPistol } from './pistol';
-import { FLAK_TILT } from './flak/constants';
+import { FLAK_FIST, FLAK_TILT } from './flak/constants';
 import { TILT } from './sidearm';
 
 /** The Hunter's pistol: its own model (pistol.ts), on the gun's marks. */
@@ -46,7 +46,10 @@ const HOLD = [0.078, 0.022];
 export const LONG_HOLD = [0.066, 0.029];
 export const LONG_CURL = 0.72;
 /** The hold of a weapon of `kind` (kindOf()) in the hand that has its grip. */
-export const holdOf = (kind: boolean | number = 0) => (kindOf(kind) >= 2 ? LONG_HOLD : HOLD);
+export const holdOf = (kind: boolean | number = 0) =>
+  kindOf(kind) == 4 ? FLAK_FIST.at : kindOf(kind) >= 2 ? LONG_HOLD : HOLD;
+/** How closed the right hand is round the grip of a long gun of `kind` (kindOf()). */
+export const curlOf = (kind: number) => (kind == 4 ? FLAK_FIST.curl : LONG_CURL);
 /** The grip's tilt in the hand for a weapon of `kind` (kindOf()): the pistol's, a long gun's, or the flak shotgun's wrist. */
 export const tiltOf = (kind: boolean | number = 0) =>
   kindOf(kind) == 4 ? FLAK_TILT : kindOf(kind) >= 2 ? LONG_TILT : TILT;

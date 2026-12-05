@@ -24,7 +24,7 @@ import { kindOf } from '../gun/kinds';
 import { cycleOf } from '../gun/rocket/cycle';
 import { held, cellsOf, tip } from '../gun/held';
 import { BLAZE, blaze } from '../gun/flak/blaze';
-import { FLAK_MUZZLES } from '../gun/flak/constants';
+import { FLAK_FIST, FLAK_MUZZLES } from '../gun/flak/constants';
 import { cutting } from '../katana/progress';
 import { ends, held as sword } from '../katana/sword';
 import { PARRY_IN } from '../katana/poses';
@@ -221,7 +221,7 @@ export const drawOf =
         st.hunter ? HUNTER_HAND : suit ? colors[7] : colors[3],
         {
           point: st.pointing,
-          poke: st.poking,
+          poke: tk == 4 ? FLAK_FIST.point * st.hold : st.poking,
           // On the yumi's string, the thumb relaxed toward the palm (ninja/view.ts DRAW).
           // Round a ninja's bomb, the thumb closed on it (ninja/bomb/motions.ts).
           push: st.bow ? st.bow.tuck : ball ? BALL.push * (1 - opened) * st.hold : push,

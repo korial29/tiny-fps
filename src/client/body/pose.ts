@@ -9,7 +9,7 @@ import type { Hold } from '../duel/own';
 import { SIDE, blowOf, thrown } from '../gait/fists';
 import { frame } from '../gait/maths';
 import { FIRE_KEY } from '../hunter/computer';
-import { tiltOf, holdOf, LONG_CURL, kindOf } from '../gun/kinds';
+import { tiltOf, holdOf, curlOf, LONG_HOLD, kindOf } from '../gun/kinds';
 import { REAR, TILT } from '../gun/sidearm';
 import { ease, fore, span, swapOf } from '../gun/reload';
 import { flakCradle, handOff } from '../gun/flak';
@@ -202,6 +202,11 @@ export const poseOf =
     const fh = [0, 1, 2].map(i => tilt[1] * ga[2][i] - tilt[0] * ga[1][i]) as Vec3;
     const [far, palm] = holdOf(st.hunter ? 0 : pk);
     const wrist = [0, 1, 2].map(i => gp[i] - far * fh[i] + palm * ga[0][i]) as Vec3;
+    // The flak shotgun's hand is further out on its thick stock than on a long gun's grip: the arm
+    // folds as if it were not, so that the gun kicks and opens where it does.
+    const slip =
+      flaked &&
+      ([0, 1, 2].map(i => (LONG_HOLD[0] - far) * fh[i] + (palm - LONG_HOLD[1]) * ga[0][i]) as Vec3);
     // The rail gun's front grip, for the left hand.
     // Cup the fixed lower shell with the thumb along the tube as the sleeve extends.
     // The flak shotgun's fore-end lies across the palm's lower left (flakCradle()).
@@ -391,7 +396,7 @@ export const poseOf =
               ? DISC_CURL
               : 0.3
             : !st.hunter && pk >= 2 && sd > 0
-              ? LONG_CURL
+              ? curlOf(pk)
               : 0.9) -
           curl) *
           taken +
@@ -427,7 +432,8 @@ export const poseOf =
         const elbow = along(to, unit(turn(POKE)), -fore);
         bend = mix(bend, unit(sub(elbow, mix(s.pos[J.ARM_R], to, 0.5))), typing);
       }
-      reach(q, s, arm, to, bend);
+      const off = sd > 0 && slip ? along([0, 0, 0], turn(slip), st.hold) : undefined;
+      reach(q, s, arm, to, bend, false, off);
       if (typing > 0.002) {
         // The index lies on the forearm's line, which the shoulder's place bends off POKE as he
         // runs: its tip went past the key and into the computer (the user, 2026-11-25). The wrist

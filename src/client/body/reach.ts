@@ -81,10 +81,17 @@ export const arc = (a: Vec3, b: Vec3): Quat => {
  * The middle joint of a two-bone limb from `a` toward `b`, bones l1 and l2, bent toward `pole`; and
  * the end it reaches, which is short of `b` when that is out of reach.
  */
-export const ik = (a: Vec3, b: Vec3, pole: Vec3, l1: number, l2: number): [Vec3, Vec3] => {
+export const ik = (
+  a: Vec3,
+  b: Vec3,
+  pole: Vec3,
+  l1: number,
+  l2: number,
+  near = 0.15,
+): [Vec3, Vec3] => {
   const d = sub(b, a);
   const n = unit(d);
-  const len = Math.max(Math.min(Math.hypot(...d), (l1 + l2) * 0.99), 0.15);
+  const len = Math.max(Math.min(Math.hypot(...d), (l1 + l2) * 0.99), near);
   const x = (l1 * l1 - l2 * l2 + len * len) / (2 * len);
   const h = Math.sqrt(Math.max(l1 * l1 - x * x, 0));
   const p = unit(sub(pole, mix([0, 0, 0], n, dot(pole, n))));
@@ -95,10 +102,22 @@ export const ik = (a: Vec3, b: Vec3, pole: Vec3, l1: number, l2: number): [Vec3,
  * Turns the limb of root joint j (a shoulder, a hip) in `q` so that its end reaches `to`, the
  * middle joint toward `pole`. `s` is q solved: the bones keep their twist and swing the shortest
  * way. The end joint keeps its own turn in the world (a foot stays flat) or follows the bone (a hand).
+ * With `off`, the place `off` before `to` is what the limb folds to; its end goes `off` from there.
  */
-export const reach = (q: Pose, s: Solved, j: number, to: Vec3, pole: Vec3, flat = false) => {
+export const reach = (
+  q: Pose,
+  s: Solved,
+  j: number,
+  to: Vec3,
+  pole: Vec3,
+  flat = false,
+  off?: Vec3,
+) => {
   const [a, b, c] = [s.pos[j], s.pos[j + 1], s.pos[j + 2]];
-  const [e, f] = ik(a, to, pole, dist(a, b), dist(b, c));
+  const [l1, l2] = [dist(a, b), dist(b, c)];
+  const [e, f] = off
+    ? ik(a, add(ik(a, sub(to, off), pole, l1, l2)[1], off), pole, l1, l2, 0.1)
+    : ik(a, to, pole, l1, l2);
   const r1 = mul(arc(sub(b, a), sub(e, a)), s.rot[j]);
   const r2 = mul(arc(sub(c, b), sub(f, e)), s.rot[j + 1]);
   q.rot[j] = mul(inv(s.rot[PARENT[j]]), r1);

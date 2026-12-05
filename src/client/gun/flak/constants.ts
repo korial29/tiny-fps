@@ -74,6 +74,13 @@ export const FLAK_STOCK: Vec3 = grown(B(0, -0.19, -0.035));
  */
 export const FLAK_RAKE = (50 * Math.PI) / 180;
 export const FLAK_TILT = [Math.sin(FLAK_RAKE), Math.cos(FLAK_RAKE)];
+/**
+ * Where the right hand holds the stock's wrist, as LONG_HOLD (kinds.ts), and how closed it is: 5 by
+ * 6.5 cm of wood, twice as thick as a grip. The palm lies on its right side and the fingers go round
+ * under it in an open hand, their tips on its left; the index (`point`) opens further, where the
+ * stock widens toward the action.
+ */
+export const FLAK_FIST = { at: [0.07, 0.04], curl: 0.56, point: 0.2 };
 
 /** A point `p` of flakBarrels() (about the hinge) in the gun's space, the barrels opened by `angle` radians (muzzles down). */
 export const hinged = (p: Vec3, angle: number): Vec3 => {

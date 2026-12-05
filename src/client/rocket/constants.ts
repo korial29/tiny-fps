@@ -6,6 +6,8 @@
  */
 export const PUFF = 12;
 export const KIND = {
+  /** Smoke of the gun in the hand, right before the eye (beams/flak.ts): darker underneath, to read on a white floor. */
+  VENT: -2,
   /** A trail's smoke: its speed is the way the trail goes, and it drifts by its seed. */
   TRAIL: -1,
   SMOKE: 0,

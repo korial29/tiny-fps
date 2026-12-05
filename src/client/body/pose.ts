@@ -12,7 +12,8 @@ import { FIRE_KEY } from '../hunter/computer';
 import { tiltOf, holdOf, LONG_CURL, kindOf } from '../gun/kinds';
 import { REAR, TILT } from '../gun/sidearm';
 import { ease, fore, span, swapOf } from '../gun/reload';
-import { flakCradle } from '../gun/flak';
+import { flakCradle, handOff } from '../gun/flak';
+import { FLAK_STOCK } from '../gun/flak/constants';
 import { BASE, BEHIND as BACK } from '../katana/constants';
 import { BOW } from '../katana/poses';
 import { SWAY, bent } from '../katana/progress';
@@ -180,7 +181,14 @@ export const poseOf =
     const [a0, b0] = trunkOf(s);
     const [a1, b1] = upright(s, eye, yaw, pitch);
     const still: Trunk = [mix(a1, a0, st.w.slide), mix(b1, b0, st.w.slide)];
-    st.lift = view(out([g0, on(REAR), on([0, 0.146, 0.038])], still, yaw));
+    // The flak shotgun has neither, and is held close: level, only its grip is kept out; looking
+    // down its stock too, which would sink into the chest.
+    const flaked = !!st.me?.flaked && !st.hunter;
+    const rear = flaked ? [FLAK_STOCK] : [REAR, [0, 0.146, 0.038] as Vec3];
+    const off = out([g0, ...rear.map(on)], still, yaw);
+    st.lift = view(
+      flaked ? mix(out([g0], still, yaw), off, smooth(clamp((-pitch - 0.6) / 0.5))) : off,
+    );
     const clear = sw
       ? out([sw.at, along(sw.at, sw.g, -BACK), along(sw.at, sw.g, BASE)], [a0, b0], q.yaw, keep)
       : st.lift;
@@ -202,6 +210,8 @@ export const poseOf =
       : st.me?.flaked && !st.hunter
         ? flakCradle(gp, ga, swapOf(st.me))
         : fore(gp, ga, st.me ? kindOf(st.me) : 2, st.me ? swapOf(st.me) : -1);
+    // Off it through a reload, the hand hangs out of the view between its trips (FLAK_HIP).
+    const hung = st.me?.flaked && fu ? handOff(swapOf(st.me)) : 0;
     // The katana and both fists as one piece, the wrists straight, the shoulders gone with the
     // hands (clasp()).
     const kq = { ...q, rot: q.rot.slice() };
@@ -496,7 +506,7 @@ export const poseOf =
         fingR,
         fingL,
       });
-      leftHand(st, { sd, free, q, s, arm, eye, turn, fu, fc, fd, gp, ga, pk, pat });
+      leftHand(st, { sd, free, q, s, arm, eye, turn, fu, fc, fd, gp, ga, pk, pat, hung });
       // On a wall the fore paws stay on it (fours.ts).
       for (const k of [arm - 1, arm, arm + 1, arm + 2]) {
         q.rot[k] = slerp(q.rot[k], pawed[k], wf);

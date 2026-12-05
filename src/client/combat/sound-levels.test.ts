@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SOUND } from '../sfx/sounds';
+import { createTracer } from '../beams';
+import { basis } from '../mesh';
 import { blast } from './flak';
 import { createCues } from './cues';
 import { WORLD, player } from './testing';
@@ -8,7 +10,8 @@ describe('the levels of the loud sounds', () => {
   it('play the flak shot with no dB added over its own', () => {
     for (const buck of [false, true]) {
       const audio = { play: vi.fn() };
-      blast({ flash: vi.fn() }, audio, [0, 1, 0], [1, 0, 0], buck, 1, true);
+      const flak = { ...createTracer().flak, fire: vi.fn() };
+      blast({ flak }, audio, [0, 1, 0], basis(0, 0), buck, 1, true);
       expect(audio.play).toHaveBeenCalledTimes(1);
       expect(audio.play).toHaveBeenCalledWith(buck ? SOUND.FLAK_BUCK : SOUND.FLAK_SHOT, undefined);
     }

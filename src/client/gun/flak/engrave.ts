@@ -1,10 +1,10 @@
-// The flak shotgun's scroll engraving: thin dark lines cut into the barrels' flanks, the fences and the action's sides, at the close level only.
+// The flak shotgun's scroll engraving: thin dark lines cut into the bosses behind the barrels, at the close level only.
 import { unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
-import { ACTION, BARREL_R, BARREL_X, BARREL_Z } from './constants';
+import { BARREL_X, BARREL_Z, BOSS } from './constants';
 import { engrave } from './paint';
-import { B, cross, quad } from './shape';
+import { B, at, cross, quad } from './shape';
 
 /** How wide a line is cut, and how far it stands off the steel so that it never flickers into it. */
 const [WIDE, LIFT] = [0.0005, 0.00018];
@@ -17,25 +17,25 @@ interface Surface {
   normal: (y: number, v: number) => Vec3;
 }
 
-/** The outer flank of the tube (a barrel, or a fence carrying it on) on the side `s`. */
-const flank = (s: number): Surface => {
-  const r = BARREL_R + LIFT;
+/** The boss on the side `s`: its dome round the point that faces back, up and out, `y` and `v` metres over it. */
+const boss = (s: number): Surface => {
+  const { r, y: y0, l } = BOSS;
+  // Toward the middle of the engraving, and the way its `y` (forward and up) and `v` (inward) go.
+  const d = unit([s * 0.52, 0.6, 0.62]);
+  const t = unit(cross([0, 1, 0], d));
+  const u = cross(d, t);
+  const dir = (y: number, v: number) => unit(at(d, [t, y / r], [u, v / r]));
   return {
-    on: (y, v) => B(s * (BARREL_X + r * Math.cos(v / r)), y, BARREL_Z + r * Math.sin(v / r)),
-    normal: (_, v) => [s * Math.cos(v / r), Math.sin(v / r), 0],
-  };
-};
-
-/** The action's side on the side `s`: its squircle section's half width at `v` over its middle. */
-const side = (s: number): Surface => {
-  const { z, a, b, e } = ACTION;
-  const x = (v: number) => {
-    const sn = Math.min(Math.abs(v / b) ** (1 / e), 1);
-    return a * Math.sqrt(1 - sn * sn) ** e;
-  };
-  return {
-    on: (y, v) => B(s * (x(v) + LIFT), y, z + v),
-    normal: (_, v) => unit([s, -(x(v + 0.0005) - x(v - 0.0005)) / 0.001, 0]),
+    on: (y, v) => {
+      const [a, b, c] = dir(y, v);
+      const k = r + LIFT;
+      const p = B(s * BARREL_X, -y0, BARREL_Z);
+      return [p[0] + a * k, p[1] + b * k, p[2] + c * (l + LIFT)];
+    },
+    normal: (y, v) => {
+      const [a, b, c] = dir(y, v);
+      return unit([a / r, b / r, c / l]);
+    },
   };
 };
 
@@ -51,7 +51,7 @@ const tri = (out: Out, t: Vec3[], n: Vec3) => {
 };
 
 /**
- * Lines cut in `S`: each a polyline of [y, v]. A long straight piece (a border) is a thin quad;
+ * Lines cut in `S`: each a polyline of [y, v]. A long piece is a thin quad;
  * the short pieces of a curve are a single triangle each, wide at one end and pointed at the other,
  * the wide end alternating: half the vertices, and at a width of a pixel or two the eye sees a
  * line, a little beaded, as a burin's cut is.
@@ -128,134 +128,29 @@ const leaf = ([y, v]: number[], a: number, l: number, w: number) => {
   return [p(0, 0), p(l * 0.45, w / 2), p(l, 0), p(l * 0.45, -w / 2)];
 };
 
-/** A fine double border: two rectangles from y0 to y1 and `h` up and down, the inner `gap` in. */
-const border = (y0: number, y1: number, h: number, gap: number): number[][][] =>
-  [0, gap].flatMap(g => [
-    [
-      [y0 + g, h - g],
-      [y1 - g, h - g],
-    ],
-    [
-      [y0 + g, g - h],
-      [y1 - g, g - h],
-    ],
-    [
-      [y0 + g, g - h],
-      [y0 + g, h - g],
-    ],
-    [
-      [y1 - g, g - h],
-      [y1 - g, h - g],
-    ],
-  ]);
-
-/** The panel on each barrel's flank (Blender y from, to) and the half height of its outer border. */
-const PANEL = [0.028, 0.218];
-const BORDER = 0.0102;
-
 /**
- * The barrels' engraving (the user: a rich hunting gun's scroll, fine and legible): a panel on
- * each barrel's outer flank from the action to the first collar in a fine double border, filled by
- * a vine waving along it. Off each crest the vine rolls on into a C-scroll up to the border; off
- * each crossing of the middle a smaller tendril curls the other way; leaves sprout along it, one
- * back from each crossing and one out of the foot of each scroll.
+ * A boss's engraving: a ring round its face, and in it a pair of C-scrolls back to back, a
+ * smaller curl over and under each, and leaves between.
  */
-const barrelScroll = (out: Out, S: Surface) => {
-  const [y0, y1] = PANEL;
-  const [s0, s1, A, waves] = [y0 + 0.006, y1 - 0.006, 0.0013, 3];
-  const k = (s1 - s0) / waves;
-  // Eight points a wave, so that each crest and each crossing is one of them.
-  const stem = Array.from({ length: waves * 8 + 1 }, (_, j) => {
-    const y = s0 + ((s1 - s0) * j) / (waves * 8);
-    return [y, A * Math.sin(((y - s0) / k) * Math.PI * 2)];
-  });
+const bossScroll = (out: Out, S: Surface) => {
+  const ring = (r: number) => spiral(0, 0, r, r, 0, 1, 22);
   const curls: number[][][] = [];
   const cut: number[][][] = [];
-  for (let c = 0; c < waves * 2; c++) {
-    const u = c % 2 ? -1 : 1;
-    const y = s0 + k * (c / 2 + 0.25);
-    const r = 0.0035;
-    // The C-scroll: from the crest, forward, round toward the border and in, a turn and a half.
-    curls.push(spiral(y, u * (A + r), r, r * 0.12, -u * Math.PI * 0.5, 1.5, 9, u));
-    // The tendril: from the next crossing, back and toward the other border, smaller.
-    const yc = y + k / 4;
-    const t = 0.0019;
-    curls.push(spiral(yc - t * 0.4, -u * t, t, t * 0.15, u * Math.PI * 0.35, 1.25, 6, u));
-    cut.push(leaf([yc, 0], Math.PI - u * 0.5, 0.0058, 0.0021));
-    cut.push(leaf([y - 0.0012, u * A * 0.7], u * 0.55 + Math.PI, 0.0045, 0.0017));
-  }
-  lines(out, S, [...border(y0, y1, BORDER, 0.0014), stem, ...curls]);
-  leaves(out, S, cut);
-};
-
-/**
- * The fences' engraving: on each fence's outer flank a C-scroll of a turn and a half opening
- * forward, a smaller curl under it turning the other way, a tendril off its foot, and two leaves.
- */
-const fenceScroll = (out: Out, S: Surface) => {
-  lines(out, S, [
-    spiral(-0.0135, 0.0015, 0.0075, 0.0012, Math.PI * 0.7, 1.45, 12),
-    spiral(-0.0222, -0.0074, 0.0028, 0.0006, 0, 1.2, 6, -1),
-    spiral(-0.0065, -0.0068, 0.002, 0.0004, Math.PI, 1.1, 6),
-  ]);
-  leaves(out, S, [
-    leaf([-0.0182, 0.0066], 2.6, 0.006, 0.0022),
-    leaf([-0.009, -0.0045], -0.4, 0.0048, 0.0018),
-  ]);
-};
-
-/**
- * The action's sides: a panel in a fine double border with rounded-off corners, two C-scrolls
- * facing each other across a short stem, each with a tendril curling out of it and a leaf, and a
- * small curl in each corner.
- */
-const actionScroll = (out: Out, S: Surface) => {
-  const { y } = ACTION;
-  const [y0, y1, h] = [y - 0.025, y + 0.025, 0.0115];
-  const cut: number[][][] = [];
-  const curls: number[][][] = [];
   for (const d of [-1, 1]) {
-    const c = y + d * 0.0115;
-    // Each scroll from the stem's end out toward its end of the panel and round, inward.
-    curls.push(spiral(c + d * 0.002, 0, 0.0072, 0.0009, d > 0 ? Math.PI : 0, 1.45, 18, d));
-    curls.push(spiral(c - d * 0.0035, -d * 0.0075, 0.0018, 0.0003, d * 1.2, 1.1, 6, -d));
-    cut.push(leaf([y - d * 0.0035, 0], d > 0 ? 1.1 : Math.PI + 1.1, 0.0055, 0.002));
-    cut.push(leaf([c + d * 0.0105, -d * 0.006], d > 0 ? -0.9 : Math.PI - 0.9, 0.0042, 0.0016));
+    curls.push(spiral(d * 0.0054, 0, 0.0046, 0.0008, d > 0 ? Math.PI : 0, 1.7, 15, d));
     for (const e of [-1, 1]) {
-      curls.push(
-        spiral(
-          c + d * 0.0108,
-          e * 0.0078,
-          0.0016,
-          0.0003,
-          e > 0 ? -Math.PI / 2 : Math.PI / 2,
-          0.9,
-          5,
-          d * e,
-        ),
-      );
+      curls.push(spiral(d * 0.0032, e * 0.0078, 0.0026, 0.0005, -e * 1.57, 1.3, 8, d * e));
     }
+    cut.push(leaf([0, d * 0.0015], d * 1.57, 0.0065, 0.0024));
+    cut.push(leaf([d * 0.0088, d * 0.005], d > 0 ? 2.3 : -0.84, 0.0042, 0.0017));
   }
-  lines(out, S, [
-    ...border(y0, y1, h, 0.0013),
-    [
-      [y - 0.0063, 0],
-      [y + 0.0063, 0],
-    ],
-    ...curls,
-  ]);
+  lines(out, S, [ring(0.0132), ...curls]);
   leaves(out, S, cut);
 };
 
-/** The engraving of the barrels, the fences or the action's sides, on both sides. */
-export const engraving = (out: Out, part: 'barrels' | 'fences' | 'action') => {
+/** The engraving of the two bosses. */
+export const engraving = (out: Out) => {
   for (const s of [-1, 1]) {
-    if (part == 'barrels') {
-      barrelScroll(out, flank(s));
-    } else if (part == 'fences') {
-      fenceScroll(out, flank(s));
-    } else {
-      actionScroll(out, side(s));
-    }
+    bossScroll(out, boss(s));
   }
 };

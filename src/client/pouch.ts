@@ -68,26 +68,29 @@ export const pouch = (out: Out, at: Vec3, q: Quat) => {
  * The left hand fetching a new battery from the pouch at `s` of a swap (the user, 2026-11-09): from
  * `start` down over the pouch, into it, then up with the battery along an arc to `seat`, where the
  * gun takes it at BROUGHT. Where the hand holds it (the battery's middle) and the way it points,
- * the battery's foot and axes once it is out, and how closed the hand is.
+ * the battery's foot and axes once it is out, how closed the hand is, and where the pouch is. `steps`: when the hand sets
+ * off, is at the pouch, out of it and at the seat.
  */
 export const fetched = (
   s: number,
   [mouth, [, , down]]: [Vec3, Vec3[]],
   [seat, ax]: [Vec3, Vec3[]],
   start: Vec3,
-): { at: Vec3; g: Vec3; carry?: [Vec3, Vec3[]]; curl: number } => {
+  [off, atPouch, taken, brought] = [0.14, AT_POUCH, TAKEN, BROUGHT],
+): { at: Vec3; g: Vec3; inside: Vec3; carry?: [Vec3, Vec3[]]; curl: number } => {
   const up = down.map(v => -v) as Vec3;
-  const k = ease(span(s, TAKEN, BROUGHT));
-  const dip = span(s, AT_POUCH, AT_POUCH + 0.03) - span(s, TAKEN - 0.03, TAKEN);
+  const k = ease(span(s, taken, brought));
+  const dip = span(s, atPouch, atPouch + 0.03) - span(s, taken - 0.03, taken);
   const inside = along(mouth, up, 0.046 - 0.05 * dip);
   const arc = along(mix(inside, along(seat, ax[2], 0.046), k), up, 0.1 * Math.sin(Math.PI * k));
   const g = unit(mix(up, ax[2], k));
   const r = unit(along(ax[0], g, -dot(ax[0], g)));
-  return s < TAKEN
+  return s < taken
     ? {
-        at: mix(start, inside, ease(span(s, 0.14, AT_POUCH))),
+        at: mix(start, inside, ease(span(s, off, atPouch))),
         g,
-        curl: s < AT_POUCH + 0.02 ? 0.35 : 0.9,
+        inside,
+        curl: s < atPouch + 0.02 ? 0.35 : 0.9,
       }
-    : { at: arc, g, carry: [along(arc, g, -0.046), [r, cross(g, r), g]], curl: 0.9 };
+    : { at: arc, g, inside, carry: [along(arc, g, -0.046), [r, cross(g, r), g]], curl: 0.9 };
 };

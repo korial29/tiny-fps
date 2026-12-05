@@ -11,7 +11,8 @@ import type { Out } from '../verts';
 import { holdOf, kindOf, tiltOf } from './kinds';
 import { clamp, tube } from './loft';
 import type { Station } from './loft';
-import { flakFore, opening, shellFrame } from './flak/hold';
+import { flakFore, shellFrame } from './flak/hold';
+import { opening } from './flak/steps';
 import { arcing } from './paint';
 import { FOREGRIP, RAIL_MUZZLE, SLOTS, SPREAD } from './railgun';
 import { RIFLE_GRIP, RIFLE_RISE } from './rifle';
@@ -216,7 +217,7 @@ export const swapped = (s: number, kind: boolean | number): number[] => {
     return [0, 0, 0];
   }
   if (kindOf(kind) == 4) {
-    // The flak shotgun's shells (flak/hold.ts: shellsOut()), drawn by shellFrame().
+    // The flak shotgun's shells (flak/steps.ts: shellsOut()), drawn by shellFrame().
     return [0, 0, 0];
   }
   if (kindOf(kind) != 2) {

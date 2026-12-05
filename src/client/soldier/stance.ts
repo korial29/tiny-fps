@@ -29,8 +29,8 @@ import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';
 import { DISC_DRAW } from '../hunter/disc';
 import { settle, supple } from '../hunter/motion';
 import { shafted } from './harpoon';
-import { BROUGHT, TAKEN, axes, grip, handOf, loadFrame, span, swapOf } from '../gun/reload';
-import { FLAK_STEPS } from '../gun/flak';
+import { BROUGHT, axes, grip, handOf, loadFrame, span, swapOf } from '../gun/reload';
+import { FLAK_FETCH, FLAK_STEPS } from '../gun/flak';
 import { aimed } from '../gun/held';
 import { kindOf } from '../gun/kinds';
 import { SLASH_TOP } from '../katana/keys';
@@ -425,9 +425,9 @@ export const stance = (r: Runner) => {
   const w =
     busy || p.wield || p.railed || sp < 0 || r.look?.role === ROLE.NINJA
       ? 0
-      : ease(span(sp, 0.12, 0.2)) *
+      : ease(fl ? span(sp, FLAK_STEPS.drop, FLAK_STEPS.open) : span(sp, 0.12, 0.2)) *
         (fl
-          ? 1 - ease(span(sp, FLAK_STEPS.home + 0.03, FLAK_STEPS.shut - 0.08))
+          ? 1 - ease(span(sp, FLAK_STEPS.home + 0.04, FLAK_STEPS.shut))
           : 1 - ease(span(sp, BROUGHT - 0.03, BROUGHT)));
   let carry: [Vec3, Vec3[]] | undefined;
   if (w > 0.002 && fl) {
@@ -439,11 +439,17 @@ export const stance = (r: Runner) => {
       [0, 1, 2].map(i => side[i] * v[0] + top[i] * v[1] - look[i] * v[2]) as Vec3;
     const pole = view(FLAK_PUSH.pole);
     const arm = { ...pose, rot: pose.rot.slice() };
-    if (sp < BROUGHT) {
-      const [foot, ax] = loadFrame(gp, ga, 4, BROUGHT);
-      const f = fetched(sp, pouchAt(s.pos[J.PELVIS], s.rot[J.PELVIS]), [foot, ax], s.pos[J.HAND_L]);
+    if (sp < FLAK_STEPS.brought) {
+      const [foot, ax] = loadFrame(gp, ga, 4, FLAK_STEPS.brought);
+      const f = fetched(
+        sp,
+        pouchAt(s.pos[J.PELVIS], s.rot[J.PELVIS]),
+        [foot, ax],
+        s.pos[J.HAND_L],
+        FLAK_FETCH,
+      );
       if (f.carry) {
-        const k = Math.sin(Math.PI * ease(span(sp, TAKEN, BROUGHT))) ** 0.5;
+        const k = Math.sin(Math.PI * ease(span(sp, FLAK_STEPS.taken, FLAK_STEPS.brought))) ** 0.5;
         const [back, left, down] = FLAK_PUSH.come;
         carry = [
           along(

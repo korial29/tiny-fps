@@ -13,17 +13,21 @@ export {
 export {
   FLAK_BUTT,
   FLAK_CRADLE,
-  FLAK_CUES,
   FLAK_MUZZLE,
-  FLAK_OPEN,
-  FLAK_STEPS,
   barrelFrame,
   flakShut,
   flakCradle,
   flakFore,
   onBarrels,
-  opening,
   shellFrame,
-  shells,
-  shellsOut,
 } from './flak/hold';
+export { shells } from './flak/shells';
+export {
+  FLAK_CUES,
+  FLAK_FETCH,
+  FLAK_OPEN,
+  FLAK_STEPS,
+  handOff,
+  opening,
+  shellsOut,
+} from './flak/steps';

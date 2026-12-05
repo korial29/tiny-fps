@@ -32,21 +32,21 @@ export const barrelsOf = (buck: boolean, shells: number): number[] =>
 
 /**
  * A shot of the flak shotgun: a hot flash at the muzzle of each barrel that fired, `at` the middle
- * of the muzzles and `right` the gun's right; its blast, heard at `where` (the own one at the ear).
+ * of the muzzles, `right` the gun's right and `ahead` the way it points; its blast, heard at `where`
+ * (the own one at the ear).
  */
 export const blast = (
-  tracer: Pick<Tracer, 'flash'>,
+  tracer: Pick<Tracer, 'flak'>,
   audio: Pick<Audio, 'play'>,
   at: Vec3,
-  right: Vec3,
+  [right, , ahead]: Vec3[],
   buck: boolean,
   shells: number,
   own: boolean,
   where?: Vec3,
 ) => {
-  for (const x of barrelsOf(buck, shells)) {
-    tracer.flash([0, 1, 2].map(i => at[i] + right[i] * x) as Vec3, own, 1);
-  }
+  const off = barrelsOf(buck, shells).map(x => right.map(c => c * x) as Vec3);
+  tracer.flak.fire(at, off, ahead, own);
   audio.play(buck ? SOUND.FLAK_BUCK : SOUND.FLAK_SHOT, where);
 };
 

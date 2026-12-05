@@ -1,43 +1,37 @@
-// The flak shotgun's finishes: bright brushed steel, dark collars, walnut with its grain, brass, rubber and the embers.
-import { BRUSHED, SHINE, WALNUT } from '../../mesh';
+// The flak shotgun's finishes: worn bare steel, walnut with its grain and rubber.
+import { BRUSHED, GLOSS, WALNUT } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { mix } from '../loft';
 import type { Paint } from '../loft';
 import { BRUSH_ALONG, BRUSH_BASE, WOOD_ALONG, WOOD_BASE } from './glsl';
 
-/**
- * Bright polished steel, brushed (the user: bright grey, not dark): about (0.66, 0.67, 0.69) on a
- * side, lighter facing up, darker facing down, with a faint brushing along the barrels.
- */
-export const polish: Paint = (p, n) => {
-  const [r, g, b] = mix([0.5, 0.51, 0.53], [0.84, 0.85, 0.87], (n[1] + 1) / 2);
-  const k = 1 + 0.035 * Math.sin(p[0] * 1300 + p[1] * 900);
-  return [r * k, g * k, SHINE, b * k];
+/** Worn bare steel, a warm grey, lighter facing up: the guard and the small parts. */
+export const polish: Paint = (_, n) => {
+  const [r, g, b] = mix([0.2, 0.19, 0.175], [0.46, 0.445, 0.42], (n[1] + 1) / 2);
+  return [r, g, GLOSS, b];
 };
-/** Steel lines cut into it: the scroll engraving and the rib's flutes. */
+/** The edges of the plates, rubbed bright. */
+export const worn: Paint = () => [0.52, 0.5, GLOSS, 0.465];
+/** Steel lines cut into it: the scroll engraving. */
 export const engrave: Paint = (_, n) => {
-  const [r, g, b] = mix([0.12, 0.12, 0.13], [0.24, 0.24, 0.25], (n[1] + 1) / 2);
-  return [r, g, SHINE, b];
+  const [r, g, b] = mix([0.07, 0.06, 0.05], [0.14, 0.125, 0.105], (n[1] + 1) / 2);
+  return [r, g, GLOSS, b];
 };
-/** The dark of the collars, the muzzle rings, the lever and the triggers: (0.06, 0.06, 0.065) polished. */
+/** The dark steel of the triggers and of the grooves between the plates. */
 export const dark: Paint = (_, n) => {
-  const [r, g, b] = mix([0.035, 0.035, 0.04], [0.11, 0.11, 0.12], (n[1] + 1) / 2);
-  return [r, g, SHINE, b];
+  const [r, g, b] = mix([0.04, 0.037, 0.034], [0.12, 0.112, 0.1], (n[1] + 1) / 2);
+  return [r, g, GLOSS, b];
 };
 /** The bores, near black. */
 export const BORE = [0.008, 0.008, 0.01];
-export const brass: Paint = (_, n) => {
-  const [r, g, b] = mix([0.42, 0.3, 0.1], [0.95, 0.74, 0.36], (n[1] + 1) / 2);
-  return [r, g, SHINE, b];
-};
+/** The breech's two faces, matt: they turn up to the sky as it is broken open, and polished ones shone white. */
+export const face: Paint = () => [0.15, 0.145, -1, 0.135];
 /** The butt pad's black rubber. */
 export const rubber: Paint = () => [0.045, 0.045, -1, 0.05];
 export const bore: Paint = () => [BORE[0], BORE[1], -1, BORE[2]];
-/** The ember slits on the collars: dim orange that blooms (unlit), a faint glow, not a light. */
-export const ember: Paint = () => [0.9 * 1.2, 0.22 * 1.2, -2, 0.03 * 1.2];
 
 /**
- * Brushed polished steel (BRUSHED), its brushing along the gun (-z) round the axis through (`cx`,
+ * Worn steel (BRUSHED), its brushing along the gun (-z) round the axis through (`cx`,
  * `cy`) (model x, y): the shader draws its streaks and long highlight from where each vertex lies
  * round that axis, which its colour carries (glsl.ts). `sx` -1 mirrors it, so that the seam of the
  * angle lies on the inner side of the left barrel too.

@@ -10,17 +10,17 @@ import { BARREL_X } from './constants';
  * The strip's outline across the heads' faces (the blockout's metres, the shells' space: x right,
  * y up, the heads' faces at z 0, their noses toward -z), a convex hexagon: from under the right
  * rim's middle, where it is hidden in the rim, left under the left rim's and out past its edge
- * (0.0112) as the tab, rounded off short of the barrel's flank (0.038 out of the middle). Its band
+ * (0.0156) as the tab, rounded off short of the barrel's flank (0.043 out of the middle). Its band
  * is 4 mm high, its middle 6.5 mm under the heads' middles, where the strip shows only between the
  * rims.
  */
 const OUTLINE: [number, number][] = [
   [BARREL_X + 0.0026, -0.0085],
   [BARREL_X + 0.0026, -0.0045],
-  [-0.031, -0.0045],
-  [-0.0365, -0.0055],
-  [-0.0365, -0.0075],
-  [-0.031, -0.0085],
+  [-0.035, -0.0045],
+  [-0.0405, -0.0055],
+  [-0.0405, -0.0075],
+  [-0.035, -0.0085],
 ];
 /**
  * How deep the strip is, back and front: 1.2 mm under the rims' faces to 1.6 mm, their thickness,
@@ -29,8 +29,6 @@ const OUTLINE: [number, number][] = [
  * of the action's face as the gun shuts over it.
  */
 export const CLIP_Z: [number, number] = [-0.0012, -0.0016];
-/** The tab's middle, where the fingers pinch it: the blockout's metres, the shells' space. */
-export const CLIP_TAB: Vec3 = [-0.034, -0.0065, -0.0014];
 /** Dark blued steel, lit plainly (layer -1): not to catch the eye beside the brass. */
 const DARK = [0.07, 0.075, 0.085];
 /**

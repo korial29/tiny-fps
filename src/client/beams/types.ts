@@ -1,4 +1,5 @@
 // What the tracer draws and its interface.
+import type { FlakFx } from './flak';
 import type { Light } from '../lights';
 import type { Vec3 } from '../mesh';
 import type { RocketFx } from '../rocket/fx';
@@ -86,6 +87,8 @@ export interface Bolt {
 export interface Tracer {
   /** The rocket launcher's volleys: their smoke, their fire and the shells themselves. */
   rockets: RocketFx;
+  /** The flak shotgun's flashes, and the smoke of its open breech. */
+  flak: FlakFx;
   /**
    * A shot's flash at the muzzle `a`; `own` for the player's, which stays on its muzzle; `hot` how
    * charged it was, 0 to 1; `gold` the Hunter's pistol's, yellow.

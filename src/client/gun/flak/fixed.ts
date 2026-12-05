@@ -83,7 +83,7 @@ const bar = (out: Out, close: boolean) => {
 const fixed: number[][] = [];
 /**
  * The flak shotgun (the user's Blender blockout, 2026-12-01): a side-by-side sawed-off double
- * barrel. This is its fixed part: the worn action with rounded edges, the standing breech over it
+ * barrel. This is its fixed part: the polished action with rounded edges, the standing breech over it
  * (breech.ts), the steel trigger guard and the two dark triggers, the walnut stock and its domed
  * rubber butt pad. The barrels are flakBarrels(). `lod` 0 far, 1 near, 2 close (with the engraving).
  */

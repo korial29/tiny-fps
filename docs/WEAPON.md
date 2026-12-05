@@ -1275,7 +1275,7 @@ Rule / Detail
   two round bosses, latch and top lever (`breech.ts`), the action, its hinge bar
   and guard (`fixed.ts`), the walnut stock under the action's pointed steel
   tongues (`stock.ts`), scroll engraving on the bosses at the close level
-  (`engrave.ts`), worn steel and walnut in the scene's shader (`glsl.ts`).
+  (`engrave.ts`), brushed polished steel and walnut in the scene's shader (`glsl.ts`).
 - Shot and reload, after a super shotgun's reference video (the user, 2026-12-04):
   the reload starts on the tick after the last shot, so it plays the video's 1.3 s
   in real time, its first quarter the recoil. `FLAK_STEPS` (`steps.ts`) has every

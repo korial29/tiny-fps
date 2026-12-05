@@ -23,7 +23,7 @@ import { B, grow, quad, rev, skin } from './shape';
 /** The radius of the breech's sleeve round each chamber, flush with the bosses behind it (fixed.ts). */
 export const SLEEVE_R = BOSS.r - 0.0003;
 
-/** The barrel at Blender x `cx`: worn steel brushed round its own axis, its bore near black. */
+/** The barrel at Blender x `cx`: polished steel brushed round its own axis, its bore near black. */
 const barrelPaint = (cx: number): Paint => {
   const steel = brushed(cx, BARREL_Z - 0.025, Math.sign(cx));
   return (p, n) => {
@@ -192,7 +192,7 @@ const foreEnd = (out: Out, n: number, lod: number) => {
 const barreled: number[][] = [];
 /**
  * The flak shotgun's barrels (the user's Blender blockout, 2026-12-01), the part that tips open to
- * reload: the two thick barrels side by side in worn steel, banded at the breech and the muzzle, the
+ * reload: the two thick barrels side by side in polished steel, banded at the breech and the muzzle, the
  * two chambers in their breech, the walnut fore-end under them and the stepped rib on top with
  * its block sight. Built about FLAK_HINGE: see hinged() for the turn that opens them. `lod` 0 far, 1 near, 2 close.
  */

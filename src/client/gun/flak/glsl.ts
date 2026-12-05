@@ -9,7 +9,7 @@ import { BRUSHED, WALNUT } from '../../mesh';
  * BRUSH_BASE's plus BRUSH_ALONG times how far along the axis. Without this code (another program)
  * it shows as the plain steel the base is.
  */
-export const BRUSH_BASE = [0.37, 0.36, 0.34];
+export const BRUSH_BASE = [0.5, 0.51, 0.53];
 export const BRUSH_ALONG = 0.25;
 /** What a walnut vertex's colour holds (grained() in paint.ts): WOOD_BASE plus across the grain, into the wood, and WOOD_ALONG times along it. */
 export const WOOD_BASE = [0.36, 0.14, 0.06];
@@ -18,18 +18,18 @@ export const WOOD_ALONG = 0.25;
 const f = (v: number) => v.toFixed(4);
 
 /** How much less of the sky brushed steel mirrors than polished (SHINE): its brushing blurs it. */
-export const BRUSH_MIRROR = 0.7;
+export const BRUSH_MIRROR = 0.35;
 
 /**
- * Worn steel: `sa` the arc round the axis (metres), so that its streaks run along the axis whatever
- * the surface; the streaks lighten or darken the steel (no relief: a relief this fine shimmers in
- * the derivatives' 2 by 2 pixels), and BRUSH_HL's highlight with it; a brown tarnish lies over it
- * in patches (b1). The fine ones fade out once a pixel spans them. Needs c (shader.ts).
+ * Brushed steel: `sa` the arc round the axis (metres), so that its streaks run along the axis
+ * whatever the surface; three octaves of streaks, each faded out once a pixel spans it, lighten
+ * or darken the steel (no relief: a relief this fine shimmers in the derivatives' 2 by 2 pixels),
+ * and BRUSH_HL's highlight with it. Needs c (shader.ts).
  */
 export const BRUSH_GLSL = `float kbr=FL(step(abs(L-(${BRUSHED})),.004)),bsr=.5;
 if(kbr>0.){vec2 bq=C.xy-vec2(${f(BRUSH_BASE[0])},${f(BRUSH_BASE[1])});float sa=atan(bq.y,bq.x)*length(bq),al=(C.w-${f(BRUSH_BASE[2])})*${f(1 / BRUSH_ALONG)},fs=max(fwidth(sa),1e-7);
-float g2=1.-smoothstep(.3,1.,fs*800.),g3=1.-smoothstep(.3,1.,fs*320.),b1=n3(vec3(bq,al*.5)*80.)+.6*mix(.5,n3(vec3(bq,al*.4)*320.),g3),b2=n3(vec3(sa*800.,al*2.5,5.));
-bsr=clamp(.5+g2*.6*(b2-.5),0.,1.);c=vec3(${BRUSH_BASE.map(f).join(',')})*(.9+.2*bsr)*mix(vec3(1.06),vec3(.82,.775,.71),smoothstep(.45,1.4,b1));}`;
+float b1=n3(vec3(sa*2200.,al*5.,1.)),b2=n3(vec3(sa*800.,al*2.5,5.)),b3=n3(vec3(sa*260.,al*1.2,9.)),g1=1.-smoothstep(.3,1.,fs*2200.),g2=1.-smoothstep(.3,1.,fs*800.),g3=1.-smoothstep(.3,1.,fs*260.);
+bsr=clamp(.5+g1*.3*(b1-.5)+g2*.6*(b2-.5)+g3*.12*(b3-.5),0.,1.);c=vec3(${BRUSH_BASE.map(f).join(',')})*(.6+.4*bsr);}`;
 
 /**
  * Brushed steel's highlight: a sharp lobe whose sharpness and strength follow the streaks, so that

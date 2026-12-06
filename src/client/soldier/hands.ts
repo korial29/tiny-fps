@@ -4,6 +4,9 @@ import { LIMB } from '../../shared/types';
 import { SASH } from '../armor/regions/colours';
 import { RAKE } from '../body/fingers';
 import { hands } from '../body/hands';
+import { kindOf } from '../gun/kinds';
+import { PLASMA_FIST } from '../gun/plasma/constants';
+import { thumbTo } from '../gun/reload';
 import { DISC_HOOK, DISC_SPREAD } from '../hunter/disc';
 
 import { CHITIN, STRIDE, TWILL, WEAVE } from '../mesh';
@@ -45,11 +48,27 @@ export const gloves = (
   }
   const { p } = r;
   const glove = colors[REGION.GLOVE];
+  // The plasma pistol in his right hand (not the Hunter's pistol, a ninja's weapons or a
+  // xenomorph's claws): the index on its trigger, the thumb along its left flank, as the own body.
+  const role = r.look?.role;
+  const plasma =
+    !claws &&
+    role !== ROLE.HUNTER &&
+    role !== ROLE.NINJA &&
+    !p.wield &&
+    !p.fists &&
+    kindOf(p) == 0 &&
+    p.ammo >= 0 &&
+    !p.down &&
+    !floored(p) &&
+    !driving(r) &&
+    r.curls[1] > 0.85;
   hands(
     out,
     s,
     r.build ?? 0,
-    r.curls.map(c => notch(claws ? Math.min(c, RAKE) : c)),
+    // Round the plasma pistol's grip the hand opener, as the own body's (PLASMA_FIST).
+    r.curls.map((c, i) => notch(claws ? Math.min(c, RAKE) : i && plasma ? PLASMA_FIST.curl : c)),
     glove,
     suit ? glove : colors[REGION.FLESH],
     // The left thumb up the rifle's handguard; the marine's lit buttons on the wrists.
@@ -65,6 +84,9 @@ export const gloves = (
       ),
       lights,
       claws,
+      poke: plasma ? PLASMA_FIST.point : 0,
+      push: plasma ? PLASMA_FIST.thumb : 0,
+      to: plasma ? thumbTo(0) : undefined,
       spread: p.rifled && r.look?.role === ROLE.HUNTER ? DISC_SPREAD : 1,
       hook: p.rifled && r.look?.role === ROLE.HUNTER ? DISC_HOOK : 0,
     },

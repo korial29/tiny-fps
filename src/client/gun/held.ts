@@ -13,7 +13,8 @@ import { room } from '../verts';
 import type { Out } from '../verts';
 import { ID, ORIGIN, mesh } from '../store';
 import type { Pieces } from '../store';
-import { WELL_HOLE, battery, capsule, cell } from './ammo';
+import { PLASMA_WELL, WELL_HOLE, battery, capsule, cell } from './ammo';
+import { low, lowGun } from './plasma/low';
 import { lcd, readout, scope, smoke } from './display';
 import { flak, flakBarrels } from './flak';
 import { eject, vents } from './flak/eject';
@@ -52,6 +53,8 @@ import { HUNTER_MUZZLE, MUZZLE, REAR, gun } from './sidearm';
 export interface Lit {
   /** The frame's pieces of the store: the gun's body, lit, goes there (store.ts). */
   list?: Pieces;
+  /** The shots in the battery where no counter shows them (a runner's): its lines turn red low. */
+  shots?: number;
   /** The gun in the Hunter's bronze (hunterGun()): his pistol. */
   skin?: boolean;
   light?: number;
@@ -125,6 +128,7 @@ export const held = (
     skin = false,
     drum,
     flak: carried,
+    shots,
   }: Lit = {},
 ) => {
   const [at, ax] = [grip(pos, q, kind), axes(q, kind)];
@@ -222,12 +226,18 @@ export const held = (
   // The gun's body, lit: made once into the store and placed there (store.ts). The Hunter's
   // pistol is the gun in his skin.
   const bronze = !w && skin;
-  const model = bronze ? hunterGun(lod) : [gun, gun, railgun, rifle, flak][w](lod);
+  // The plasma pistol's lines red with its counter when the battery is low (plasma/low.ts).
+  const red = !w && !bronze && (shots === undefined ? low(ammo) : low(shots));
+  const model = bronze
+    ? hunterGun(lod)
+    : red
+      ? lowGun(lod)
+      : [gun, gun, railgun, rifle, flak][w](lod);
   // The flak shotgun's barrels, apart: they tip open about the hinge through a reload.
   const angle = flakked ? opening(swap) : 0;
   if (list && d == 1) {
     list.push({
-      m: mesh(`gun ${w} ${lod}${bronze ? ' hunter' : ''}`, o =>
+      m: mesh(`gun ${w} ${lod}${bronze ? ' hunter' : ''}${red ? ' low' : ''}`, o =>
         place(o, model, ORIGIN, axes(ID, w), [0, 0, 0], 1),
       ),
       q,
@@ -269,7 +279,7 @@ export const held = (
   // Through a swap of the gun, the dark hole of its battery's seat under the grip while the battery
   // is out of it (the user, 2026-11-09); the battery covers it home.
   if (!w && swap >= 0 && swapped(swap, 0)[0] > 0) {
-    place(out, WELL_HOLE, ...loadFrame(at, ax, 0, -1, k), [0, 0, 0], k);
+    place(out, bronze ? WELL_HOLE : PLASMA_WELL, ...loadFrame(at, ax, 0, -1, k), [0, 0, 0], k);
   }
   // The button that switches it on; the rail gun is switched on by its capsule (tune()), and the
   // flak shotgun has none.

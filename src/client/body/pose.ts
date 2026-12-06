@@ -10,6 +10,7 @@ import { SIDE, blowOf, thrown } from '../gait/fists';
 import { frame } from '../gait/maths';
 import { FIRE_KEY } from '../hunter/computer';
 import { tiltOf, holdOf, curlOf, LONG_HOLD, kindOf } from '../gun/kinds';
+import { PLASMA_FIST } from '../gun/plasma/constants';
 import { REAR, TILT } from '../gun/sidearm';
 import { ease, fore, span, swapOf } from '../gun/reload';
 import { flakCradle, handOff } from '../gun/flak';
@@ -397,7 +398,9 @@ export const poseOf =
               : 0.3
             : !st.hunter && pk >= 2 && sd > 0
               ? curlOf(pk)
-              : 0.9) -
+              : !st.hunter && !st.ninja && !st.xeno && pk == 0 && sd > 0
+                ? PLASMA_FIST.curl
+                : 0.9) -
           curl) *
           taken +
         (GUARD_CURL + 0.5 * tucked - curl) * guard +

@@ -37,16 +37,12 @@ export const cell = (lod: number): number[] =>
 const packs: number[][] = [];
 
 /**
- * The mouth of the gun's battery seat, in the battery's frame: a dark disc a little wider than it,
- * laid on the slanted shell where the battery goes in, 2 mm out of it. The shell's distance from
- * the battery's foot, in 0.1 mm, round two rings (measured on gun(1)).
+ * The mouth of a gun's battery seat, in the battery's frame: a dark disc a little wider than it,
+ * laid on the slanted shell where the battery goes in, 2 mm out of it. `rims`: the shell's
+ * distance from the battery's foot, in 0.1 mm, round two rings of 12 points.
  */
-export const WELL_HOLE = (() => {
+const wellHole = (rims: [number, number[]][]) => {
   const out: number[] = [];
-  const rims = [
-    [0.0086, [226, 239, 257, 260, 258, 239, 226, 227, 225, 221, 225, 227]],
-    [0.0172, [235, 278, 314, 320, 315, 278, 235, 237, 233, 225, 233, 237]],
-  ] as const;
   const at = (k: number, j: number): Vec3 => [
     rims[k][0] * Math.cos((j * TAU) / 12),
     rims[k][0] * Math.sin((j * TAU) / 12),
@@ -59,7 +55,17 @@ export const WELL_HOLE = (() => {
     tri(out, at(0, j), at(1, j + 1), at(0, j + 1), c);
   }
   return out;
-})();
+};
+/** The Hunter's pistol's (measured on the plasma pistol's shell before 2026-12-06, which his kept). */
+export const WELL_HOLE = wellHole([
+  [0.0086, [226, 239, 257, 260, 258, 239, 226, 227, 225, 221, 225, 227]],
+  [0.0172, [235, 278, 314, 320, 315, 278, 235, 237, 233, 225, 233, 237]],
+]);
+/** The plasma pistol's, measured on its slim smooth hull near (plasma/hull.ts, the user, 2026-12-06). */
+export const PLASMA_WELL = wellHole([
+  [0.0086, [225, 232, 250, 256, 250, 232, 225, 224, 224, 224, 224, 224]],
+  [0.0172, [243, 269, 292, 304, 292, 271, 243, 234, 223, 222, 223, 234]],
+]);
 
 /**
  * The gun's battery (the user, 2026-11-08), built once: a gunmetal cell in the grip, along its own

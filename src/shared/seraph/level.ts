@@ -6,9 +6,11 @@ import { both, box, flip, flipPoint, ghost, line, mine, on } from './boxes';
 import { BASE, BLADES, GUNS, PERCH_BOX, RAILS, RIFLES, ROCKETS, SPAWNS } from './camp';
 import { ANCHOR, chains, DEEP, DECK_BOX, EMBERS } from './chains';
 import { STONE, ZED, type Piece, type Vec3 } from './constants';
+import { fills, LINE_FILLS } from './fill';
 import { FRAME, LEVEL, WING } from './frame';
 import { FURY, halo } from './halo';
 import { heart, VEST } from './heart';
+import { hell, HELL } from './hell';
 import { limbs } from './limb';
 import { GUARD_BOX, PLATE, sword } from './sword';
 import { BACK, RIB_BOXES, SKULL_BOX, STERNUM, torso } from './torso';
@@ -26,6 +28,8 @@ const half: Brush[] = [
   ...limbs(),
   ...RIB_BOXES,
   ...chains(),
+  ...hell(),
+  ...fills(),
   // The wall past the perch: nothing is seen of it, a body thrown that far stops there.
   slick(box(0, LEVEL.hell, WING.edge, FRAME.wide, SKY, ZED, STONE)),
 ];
@@ -35,6 +39,7 @@ const centre: Brush[] = [
   ...halo(),
   ...sword(),
   ...heart(),
+  ...LINE_FILLS,
   // The walls along the body, past the tail and past the crown.
   slick(box(-2, LEVEL.hell, 0, 0, SKY, ZED, STONE)),
   slick(box(FRAME.wide, LEVEL.hell, 0, FRAME.wide + 2, SKY, ZED, STONE)),
@@ -65,6 +70,7 @@ const team = (red: boolean) => {
     rail: side(RAILS),
     rifle: side(RIFLES),
     rocket: side(ROCKETS),
+    flak: side(HELL.flak),
   };
 };
 
@@ -81,12 +87,12 @@ export const SERAPH: WorldDef = {
   lore: 'A seraph the size of a city was struck down in the war of Heaven; seven chains caught it mid-fall, between Heaven above and Hell below. Two orders climb its body for the ember of its heart: the Ascendants would haul it back up, the Penitents would let it drop.',
   brushes: [...half, ...half.map(flip), ...centre],
   teams: [team(true), team(false)],
-  // Health: the camp, the Ribs' first feather, the shoulder, the anchor; the sternum and the guard's two arms.
+  // Health: the camp, the Ribs' first feather, the shoulder, the anchor, two islets; the sternum.
   packs: both(
-    [off(PERCH_BOX, -15, 5), on(RIBS_STEPS[0]), on(SHOULDER), off(ANCHOR, -6)],
+    [off(PERCH_BOX, -15, 5), on(RIBS_STEPS[0]), on(SHOULDER), off(ANCHOR, -6), ...HELL.packs],
     off(STERNUM, -4),
   ),
-  // Ammo: the camp, the Halo's first feather, the Quill's ledge, the bone's near end, the deck, the guard.
+  // Ammo: the camp, the Halo's first feather, the Quill's ledge, the bone's near end, the deck, the guard, an islet.
   ammo: both([
     off(PERCH_BOX, 15, 5),
     on(HALO_STEPS[0]),
@@ -94,14 +100,16 @@ export const SERAPH: WorldDef = {
     off(BONE_BOX, 0, 4),
     on(DECK_BOX),
     off(GUARD_BOX, 0, 12),
+    ...HELL.ammo,
   ]),
   // Cells: the anchor, the back over each wing root; the skull, either side of the crest.
   cells: both([off(ANCHOR, 6), off(BACK, 0, 8), off(SKULL_BOX, 0, 3.5)]),
-  // Armour: in the heart's basin.
-  vests: [VEST],
+  // Armour: in the heart's basin, and on a large islet each side.
+  vests: both(HELL.vests, VEST),
   furies: [FURY],
   plates: [PLATE],
-  floor: LEVEL.hell,
+  // Hell's crust (hell.ts) catches every fall but into the river of lava, a metre under its surface.
+  floor: LEVEL.lava - 1,
   // No `water`: the basin is dry (heart.ts).
   fires: both(EMBERS.map(([x, z]): Vec3 => [x, DEEP, z])).map(
     ([x, y, z]): [number, number, number, number, number] => [x, y, z, EMBERS[0][2], 2.2],

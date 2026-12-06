@@ -3,6 +3,7 @@
 // under, swelling at its joints and closing past its ends.
 import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { LIMB_FLANK, swell } from '../../shared/seraph/limb';
 import { grid, lerp, soften, TAU } from './mesh';
 import { old } from './rib';
 
@@ -11,7 +12,7 @@ const HALF = [
   [0, -0.03],
   [0.75, 0],
   [1.12, 0.09],
-  [1.34, 0.42],
+  [LIMB_FLANK, 0.42],
   [1.28, 1.05],
   [0.8, 1.65],
   [0, 1.9],
@@ -22,7 +23,7 @@ const RING = [
     .reverse()
     .map(([x, y]) => [-x, y]),
 ];
-/** How far past each end it goes on, and how much of its section is left there. */
+/** How far past each end it goes on, and how much of its section is left there (shared LIMB_END). */
 const CAP = [
   [0.45, 0.93],
   [0.85, 0.7],
@@ -51,7 +52,7 @@ export const limb = (o: number[], path: Vec3[], step: number, joint: number) => 
       pts.push({
         p: [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)],
         d,
-        k: 1 + joint * (end ? 0.5 : 1) * Math.exp(-((far / 2.6) ** 2)),
+        k: swell(joint, far, end),
         s: 1,
       });
     }

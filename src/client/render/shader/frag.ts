@@ -112,7 +112,8 @@ import {
 // what hides him: the view ray through the pixel, on past it, passes within his cylinder. One in
 // sight gets no through-wall glow. Gp pulses over the full geometry of a glory kill target; Fu tints a
 // runner with a double damage running a light red, glowing red at his edges: his team's colour still shows.
-// MATTER is defined by a map's own materials (Decor.matter), which mt() gives to the pixels of their layers.
+// MATTER is defined by a map's own materials (Decor.matter), which mt() gives to the pixels of their layers;
+// it may make a pixel glow (g), as Seraphfall's lava and the cracks of its basalt.
 /** Metres from the eye where the mirrors begin to fade to the sky, and where they end. */
 export const MIRROR_NEAR = [30, 55];
 
@@ -372,7 +373,7 @@ if(bs){float pr=smoothstep(.1,.45,P.y-${FRAME.water}.);h+=prh*pr;c*=1.-.38*prk*p
 if(abs(L-(${HULL}))<.005)${PANEL}
 #endif
 #ifdef MATTER
-vec2 Rm=vec2(0),dL=vec2(dFdx(L),dFdy(L));if(L<-.5&&L>-.99||L<-1.1&&L>-1.5)mt(L,P,pw,dx,dy,dL,c,h,Rm,ah);
+vec2 Rm=vec2(0),dL=vec2(dFdx(L),dFdy(L));if(L<-.5&&L>-.99||L<-1.1&&L>-1.5)mt(L,P,pw,dx,dy,dL,c,h,Rm,ah,g);
 #endif
 vec3 m=normalize(abs(det)*n-sign(det)*f*(dFdx(h)*a+dFdy(h)*b)+n*1e-9);
 float dm=step(abs(L-${TEX.STEEL + DULL}),.01);

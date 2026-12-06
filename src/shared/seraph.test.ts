@@ -9,7 +9,8 @@ import { TEAM_TINT } from './map';
 import { MAPS } from './maps';
 import { navOf, path } from './nav';
 import { move, spawn } from './physics';
-import { KEY as MAP_KEY, LAYOUT, LEVEL, MID, SERAPH, WING, ZED } from './seraph';
+import { fills, LINE_FILLS } from './seraph/fill';
+import { KEY as MAP_KEY, LAYOUT, LEVEL, MID, RIVER, SERAPH, WING, ZED } from './seraph';
 import { TEX } from './types';
 import { build } from './world';
 import type { Brush, Spawn } from './world';
@@ -46,6 +47,9 @@ const meets = (b: Brush, x: number, y: number, z: number, h: number) =>
   b.min[1] < y + h &&
   b.max[1] > y + 1e-6;
 const flipped = ([x, y, z]: number[]) => [x, y, ZED - z];
+/** Whether (x, z) is inside the brush's footprint. */
+const within = (b: Brush, x: number, z: number) =>
+  b.min[0] < x && x < b.max[0] && b.min[2] < z && z < b.max[2];
 
 describe('SERAPHFALL', () => {
   it('is a map of the menu, named, with its tag and its lore', () => {
@@ -58,7 +62,7 @@ describe('SERAPHFALL', () => {
 
   it('has brushes with min below max, known textures and tints the palette holds', () => {
     expect(brushes.length).toBeGreaterThan(60);
-    expect(brushes.length).toBeLessThan(360);
+    expect(brushes.length).toBeLessThan(420);
     const tex: number[] = Object.values(TEX);
     for (const [i, b] of brushes.entries()) {
       for (let a = 0; a < 3; a++) {
@@ -81,9 +85,10 @@ describe('SERAPHFALL', () => {
         `brush ${i} at ${b.min} to ${b.max}`,
       ).toBe(true);
     }
-    // Every brush is a ghost; only the four walls at the map's edges are no piece of the body.
+    // Every brush is a ghost; only the four walls at the map's edges and the fills under a
+    // neighbour's mesh (seraph/fill.ts) are no piece of the body.
     expect(brushes.every(b => b.ghost)).toBe(true);
-    expect(brushes.filter(b => !b.tint)).toHaveLength(4);
+    expect(brushes.filter(b => !b.tint)).toHaveLength(4 + LINE_FILLS.length + 2 * fills().length);
   });
 
   it('keeps brushes out of each other: touching is fine, overlapping is not', () => {
@@ -112,8 +117,19 @@ describe('SERAPHFALL', () => {
         ]) {
           const gap = Math.max(a.min[x] - b.max[x], b.min[x] - a.max[x]);
           const [lo, hi] = [Math.max(a.min[y], b.min[y]), Math.min(a.max[y], b.max[y])];
+          // A third brush that fills the gap whole (a step of Hell's stair between two others) leaves no crack.
+          const [g0, g1] = [Math.min(a.max[x], b.max[x]), Math.max(a.min[x], b.min[x])];
+          const filled = brushes.some(
+            c =>
+              c.min[x] <= g0 &&
+              c.max[x] >= g1 &&
+              c.min[y] <= lo &&
+              c.max[y] >= hi &&
+              c.min[1] <= y0 &&
+              c.max[1] >= y1,
+          );
           expect(
-            gap < 1e-9 || gap > 2 * PLAYER_R + 0.1 || hi - lo < 1e-9 || y1 - y0 < 0.5,
+            filled || gap < 1e-9 || gap > 2 * PLAYER_R + 0.1 || hi - lo < 1e-9 || y1 - y0 < 0.5,
             `brushes ${i} (${a.min}) and ${j} (${b.min}): a ${gap} m crack`,
           ).toBe(true);
         }
@@ -121,10 +137,24 @@ describe('SERAPHFALL', () => {
     }
   });
 
-  it('has no top under the keel, a kill floor well under it, and no water', () => {
-    expect(Math.min(...solid.map(b => b.max[1]))).toBeGreaterThanOrEqual(LEVEL.keel);
-    expect(SERAPH.floor).toBe(LEVEL.hell);
-    expect(SERAPH.floor).toBeLessThan(Math.min(...solid.map(b => b.max[1])) - 20);
+  it('has no top under the keel but Hell, a kill floor under the river of lava only, and no water', () => {
+    // Under the keel: Hell's crust, its stairs and its islets (hell.ts), none under the crust.
+    const low = LAYOUT.filter(p => p.max[1] < LEVEL.keel);
+    expect(low.every(p => ['crust', 'crag', 'islet'].includes(p.kind))).toBe(true);
+    expect(Math.min(...solid.map(b => b.max[1]))).toBe(LEVEL.crust);
+    // The kill floor is under the lava's surface; the crust covers each half but the river.
+    expect(SERAPH.floor).toBeLessThan(LEVEL.lava);
+    expect(LEVEL.lava).toBeLessThan(LEVEL.crust);
+    for (const [x, z] of [
+      [1, MID + RIVER + 1],
+      [79, WING.edge - 1],
+      [40, MID - RIVER - 1],
+    ]) {
+      expect(solid.some(b => b.max[1] === LEVEL.crust && within(b, x, z))).toBe(true);
+    }
+    for (const z of [MID - RIVER + 1, MID, MID + RIVER - 1]) {
+      expect(solid.some(b => b.max[1] === LEVEL.crust && within(b, 20, z))).toBe(false);
+    }
     // A body under WorldDef.water swims wherever it is (physics/modes.ts): the Chains route is
     // under the heart, so the basin is dry.
     expect(SERAPH.water).toBeUndefined();
@@ -156,12 +186,15 @@ describe('SERAPHFALL, symmetry', () => {
     }
     expect(Math.min(...brushes.map(b => b.min[2]))).toBe(0);
     expect(Math.max(...brushes.map(b => b.max[2]))).toBe(ZED);
-    expect(Math.max(...solid.map(b => b.max[2]))).toBe(WING.tip);
+    // The body ends at the wing tip; only Hell's crust goes on under it to the wall.
+    expect(Math.max(...solid.filter(b => b.max[1] > LEVEL.crust).map(b => b.max[2]))).toBe(
+      WING.tip,
+    );
   });
 
   it('mirrors the bases, the spawns, the racks, the packs and the fires, the blue spawns facing back', () => {
     const [r, b] = teams;
-    for (const k of ['base', 'rack', 'blade', 'rifle', 'rail', 'rocket'] as const) {
+    for (const k of ['base', 'rack', 'blade', 'rifle', 'rail', 'rocket', 'flak'] as const) {
       expect(b[k]).toEqual(flipped(r[k]!));
     }
     expect(b.spawns).toEqual(r.spawns.map(([x, y, z]) => [x, y, ZED - z, Math.PI]));

@@ -6,6 +6,7 @@
 // play space (the box's foot) the sheet ends torn and the columns hang on as free chains.
 import type { Vec3 } from '../mesh';
 import type { Piece } from '../../shared/seraph/constants';
+import { LEVEL } from '../../shared/seraph/frame';
 import { IRON, RUST } from './constants';
 import { chain } from './chain';
 import { blend, clamp, noise, rbox, rnd, tone, tube } from './mesh';
@@ -97,7 +98,11 @@ export const curtain = (o: number[], p: Piece) => {
     }
     // Under the play space: the column hangs on as a free chain, two to four links.
     const end = y + PITCH - LINK[0] / 2;
-    const n = 2 + Math.floor(3 * rnd(c, 11));
+    // Over Hell's crust (hell.ts) it ends 2.3 m clear of it: nothing drawn hangs where a runner walks.
+    const n = Math.max(
+      1,
+      Math.min(2 + Math.floor(3 * rnd(c, 11)), Math.floor((end - LEVEL.crust - 2.3) / 3.9)),
+    );
     // Its first link flat in the wall's plane like the relief's, the next across.
     chain(
       o,

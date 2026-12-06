@@ -2,7 +2,7 @@ import { BEACH, HULL, ZED } from '../beach';
 import { HIGHLINE } from '../map';
 import { MOON, hops } from '../moon';
 import { ground } from '../relief';
-import { CROWN, WAYS, twin } from '../routes/seraph';
+import { CROWN, ISLETS, WAYS, twin } from '../routes/seraph';
 import { LAGOON } from '../routes/lagoon';
 import { UP, flip } from '../routes/highline';
 import { leap, mirror } from '../routes/legs';
@@ -183,8 +183,12 @@ const build = (w: World, climbs: boolean): Nav => {
         links(nav, w, z([sx, sy, sz]), r.out.map(f), k);
         links(nav, w, z(r.mid), r.in.map(f), k);
       });
-      // The spur up to the ring and its double damage: nobody's route.
+      // The spur up to the ring and its double damage: nobody's route. So are Hell's islets and
+      // their pickups; the crust's stair back up is the mesh's own.
       links(nav, w, z(CROWN.from), CROWN.up.map(f));
+      for (const { from, legs } of ISLETS) {
+        links(nav, w, z(from), legs.map(f));
+      }
     }
   }
   return nav;

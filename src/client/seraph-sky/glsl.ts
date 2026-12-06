@@ -28,6 +28,8 @@ export const BEYOND = [0.15, 0.25, 0.5];
  * toward the Gate (GC) and the bruise away from it; a thin amber band at the horizon; below, the
  * pit, redder toward the Maw (MC) and the horizon. sf() is the shafts of light, a function of the
  * angle around the Gate's direction only: they fan out from its ring and stand still on the screen.
+ * Under the horizon (d.y <= -0.05) they are nothing: sf() returns before its two noises, which
+ * saves them on every pixel of Hell seen from above.
  */
 export const SERAPH_HEAD = `float vn(vec2 p);
 const vec3 GC=vec3(${GATE.at}),MC=vec3(${MAW.at});
@@ -36,7 +38,7 @@ float dn(){return(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.005
 vec3 sg(vec3 d){float h=d.y,k=max(dot(d,nz(GC-E)),0.),m=max(dot(d,nz(MC-E)),0.);m*=m*m;
 vec3 c=h>0.?mix(vec3(${BRUISE}),H[3],k*k):mix(vec3(${PIT}),vec3(${EMBER}),min(.7*exp(h*9.)+.8*m*m,1.));
 return mix(c,H[4],exp(-abs(h)*(h>0.?12.:16.)))+(H[3]*.5+.5)*.25*pow(k,12.);}
-float sf(vec3 d){vec3 g=nz(GC-E),u=normalize(cross(g,vec3(1,0,0)));vec2 a=normalize(vec2(dot(d,u),dot(d,cross(g,u)))+1e-5);float k=max(dot(d,g),0.);
+float sf(vec3 d){if(d.y<=-.05)return 0.;vec3 g=nz(GC-E),u=normalize(cross(g,vec3(1,0,0)));vec2 a=normalize(vec2(dot(d,u),dot(d,cross(g,u)))+1e-5);float k=max(dot(d,g),0.);
 return vn(a*3.+T*.008)*vn(a*7.-T*.011+3.)*smoothstep(.2,.85,k)*(1.-smoothstep(.93,.965,k))*smoothstep(-.05,.3,d.y);}
 `;
 

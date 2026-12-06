@@ -18,6 +18,13 @@ const LONG = 2.5;
 /** How far the outline stands off the box at its top and foot, and how far the rim bulges past it. */
 const OFF = 0.35;
 const RIM = 0.36;
+/**
+ * Over a floor, from UNDER under its top (a lip seen as its edge, reach.test.ts) to HEAD over it (the
+ * head of a runner at the top of a second jump), no blade stands past an end.
+ */
+const UNDER = 1.3;
+const HEAD = 4.2;
+const EDGE_PAD = 1.5;
 /** Metres between two stations up a flank over the box: a flute every two. */
 const FLUTE = 1;
 /** How deep a flute's groove is sunk into the flank (under SKIN), and how far the normals lean up and down across it. */
@@ -56,25 +63,44 @@ const lane = (p: Piece, t: number, l: number): [number, number] => {
  * How far past its end `e` (the way `s` along `l`) the outline may stand at the height `y`, metres,
  * up to `most`: nothing drawn over a floor up to a head's height over it, nor before another face.
  */
-const room = (p: Piece, t: number, l: number, e: number, s: number, y: number, most: number) => {
+const room = (
+  p: Piece,
+  t: number,
+  l: number,
+  e: number,
+  s: number,
+  y: number,
+  most: number,
+  flush = false,
+) => {
   const [t0, t1] = [p.min[t] - 0.3, p.max[t] + 0.3];
   let ok = most;
   for (const b of LAYOUT) {
-    if (b === p) {
+    // A plate whose top is flush with its box's is a floor past its own ends too.
+    if (b === p && !flush) {
       continue;
     }
-    const fl = flat(b);
-    if (y < (fl ? b.max[1] - 1 : b.min[1] - 0.6) || y > b.max[1] + (fl ? 2.2 : 0.6)) {
+    // A floor: a slab, a bone (the skull and the lintel are tall ones), or this plate's own flush top.
+    const fl = flat(b) || b.kind == 'bone' || b === p;
+    // Out of that height the blade may stand out as far as it is from it: never a cliff.
+    const [lo, hi] = fl
+      ? [Math.min(b === p ? Infinity : b.min[1] - 0.6, b.max[1] - UNDER), b.max[1] + HEAD]
+      : [b.min[1] - 0.6, b.max[1] + 0.6];
+    const dy = Math.max(lo - y, 0, y - hi);
+    if (dy >= most) {
       continue;
     }
-    const pad = fl ? 0.1 : 0.6;
+    // Clear of a floor's edge by as far as a runner sees it as that floor's (reach.test.ts).
+    const pad = fl ? EDGE_PAD : 0.6;
     if (b.max[t] + pad < t0 || b.min[t] - pad > t1) {
       continue;
     }
     if (s > 0 ? b.max[l] + pad <= e : b.min[l] - pad >= e) {
       continue;
     }
-    ok = Math.min(ok, Math.max(0, s > 0 ? b.min[l] - pad - e : e - b.max[l] - pad));
+    // Short of the face by the rim's bulge, so that the rim stays behind it.
+    const gap = s > 0 ? b.min[l] - pad - e : e - b.max[l] - pad;
+    ok = Math.min(ok, dy + Math.max(0, gap) - RIM);
   }
   return ok;
 };
@@ -100,12 +126,15 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
   };
   // The arch is highest nearer the root: the outline falls away toward the tip.
   const arc = (u: number) => Math.sin(Math.PI * (tip > 0 ? u : 1 - u) ** 0.7) ** 0.8;
-  const top = (u: number) => y1 + OFF + st.arch[0] * arc(u);
+  // A flush top: the rim's round on the box's top, not over it.
+  const top = (u: number) => y1 + (st.flush ? -RIM : OFF) + st.arch[0] * arc(u);
   const foot = (u: number) => (standing ? y0 : y0 - OFF - st.arch[1] * arc(u));
   // Stations up a flank: over the outline below the box, the flutes over it, the outline above.
   const flutes = Math.max(2, 2 * Math.round((y1 - y0) / FLUTE / 2));
   const below = standing ? 0 : KEEL;
-  const stations = below + flutes + 1 + EDGE;
+  // On a flush top the flutes end where the rim's round starts, and no outline arches over it.
+  const [fy, edge] = st.flush ? [y1 - RIM, 0] : [y1, EDGE];
+  const stations = below + flutes + 1 + edge;
   const ys = (u: number): number[] => {
     const out: number[] = [];
     for (let k = 0; k < below; k++) {
@@ -115,10 +144,10 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
     // A little uneven, like growth: each inner station off its place by up to a fifth of a step.
     for (let m = 0; m <= flutes; m++) {
       const jitter = m && m < flutes ? 0.4 * (rnd(m, y0 + l0) - 0.5) : 0;
-      out.push(y0 + ((y1 - y0) * (m + jitter)) / flutes);
+      out.push(y0 + ((fy - y0) * (m + jitter)) / flutes);
     }
-    for (let k = 1; k <= EDGE; k++) {
-      out.push(y1 + (top(u) - y1) * (1 - (1 - k / EDGE) ** 1.4));
+    for (let k = 1; k <= edge; k++) {
+      out.push(y1 + (top(u) - y1) * (1 - (1 - k / edge) ** 1.4));
     }
     return out;
   };
@@ -137,7 +166,7 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
     const [yf, yt] = [y[0], y[y.length - 1]];
     // The tip's round is a little over the middle; the root's is a shoulder under the top.
     const c = yf + (yt - yf) * (s > 0 == tip > 0 ? 0.58 : 0.78);
-    const free = y.map(v => room(p, t, l, s > 0 ? l1 : l0, s, v, most));
+    const free = y.map(v => room(p, t, l, s > 0 ? l1 : l0, s, v, most, st.flush));
     return y.map((v, j) => {
       const h = Math.abs(v - c) / (v > c ? yt - c : c - yf);
       // A full round (a superellipse), not a point: no chamfer where it meets the top.
@@ -227,10 +256,15 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
   }
   if (st.shaft) {
     // The quill: the shaft bare out of the root's end, at the middle of the plate's thickness.
+    // As long as there is room past the root at its height, up to 5 m.
     const root = tip > 0 ? l0 : l1;
-    const path = [0.4, -1.5, -3.2, -5].map((d, i) =>
-      at(root + tip * d, mid - 0.06 * i * i, away * BEND * Math.max(0, -d) ** 2 * 0.5),
-    );
+    const free = Math.max(0, room(p, t, l, root, -tip, mid, 5, st.flush));
+    const path = [0.4, -1.5, -3.2, -5]
+      .filter((d, i) => i < 2 || -d <= free)
+      .map((d, i) => {
+        const e = Math.max(d, -free);
+        return at(root + tip * e, mid - 0.06 * i * i, away * BEND * Math.max(0, -e) ** 2 * 0.5);
+      });
     tube(
       o,
       path,

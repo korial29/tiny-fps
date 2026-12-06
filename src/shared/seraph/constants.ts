@@ -37,7 +37,10 @@ export type Kind =
   | 'halo' // an arc of the broken ring over the head
   | 'sword' // the blade through the chest and its guard, under the body
   | 'heart' // the basin of ichor and its rim
-  | 'perch'; // a camp's platform at a wing tip
+  | 'perch' // a camp's platform at a wing tip
+  | 'crust' // Hell's floor of basalt under a wing, walked on (hell.ts)
+  | 'crag' // a step of a stair hewn in Hell's rock, from the crust up to the Chains
+  | 'islet'; // the flat top of a rock floating between Hell and the body
 
 /** How far a drawn mesh may stand off the face of its ghost brush where a runner touches it, metres. */
 export const SKIN = 0.15;

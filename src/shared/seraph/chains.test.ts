@@ -50,7 +50,7 @@ describe('SERAPHFALL, passage 6: the chains', () => {
     expect(landed(s, DEEP, [26, 137, 44, 146]), where(s)).toBe(true);
   });
 
-  it('hurts whoever walks, sprints or jumps off the landing, and drops to Hell whoever hangs and lets go', () => {
+  it('hurts whoever walks, sprints or jumps off the landing, and drops to Hell’s crust whoever hangs and lets go', () => {
     for (const [keys, jump] of [
       [FORWARD, false],
       [RUN, false],
@@ -76,11 +76,13 @@ describe('SERAPHFALL, passage 6: the chains', () => {
     const p = stand(28, TOP, Z, NORTH);
     expect(fly(p, plain([hang([29.4, Z], [37.5, Z], DECK.top)])).ok).toBe(true);
     expect(p.hard).toBeGreaterThan(FALL_SAFE);
-    // A hang and a let-go: straight down the flank, 6 m short of the deck. Pushing back from the
-    // flank on the way down comes 5 m out, still short.
+    // A hang and a let-go: straight down the flank, 6 m short of the deck, 18 m down to Hell's
+    // crust (hell.ts), hurt. Pushing back from the flank on the way down comes 5 m out, still short.
     const { s, f } = off(false);
     expect(f.ok).toBe(false);
-    expect(s.ev & (EV.GRAB | EV.RESPAWN)).toBe(EV.GRAB | EV.RESPAWN);
+    expect(s.ev & (EV.GRAB | EV.RESPAWN)).toBe(EV.GRAB);
+    expect(s.p.y, where(s)).toBe(LEVEL.crust);
+    expect(s.hard, where(s)).toBeGreaterThan(FALL_SAFE);
     const q = stand(29.4, TOP, Z, WEST);
     let hung = false;
     drive(
@@ -93,7 +95,7 @@ describe('SERAPHFALL, passage 6: the chains', () => {
       p => hung && (p.ground || !!(q.ev & EV.RESPAWN)),
       400,
     );
-    expect(q.ev & EV.RESPAWN).toBe(EV.RESPAWN);
+    expect(q.p.y, where(q)).toBe(LEVEL.crust);
   });
 
   it('keeps the deck out of reach of the flight under the landing: a curtain stands along its flank', () => {

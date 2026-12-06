@@ -2,14 +2,13 @@ import { hash } from '../../shared/maths/hash';
 import { noise } from '../../shared/maths/noise';
 import type { V } from './types';
 import { MID, DOWN, ink, face, teeth } from './common';
+import { SCORCH_LIFT as LIFT } from './data';
 
 // ---------------------------------------------------------------------------------------------
 // The carpet round a hole in a passengers' deck (the user, 2026-11-27): burnt black at the
 // hole's edge, browning out to a rim of round bites where the fire ate into it, the rim still
 // smouldering here and there; its torn hem curled over the edge and hanging.
 
-/** How far over the carpet's top the char lies: it hides the carpet under it, near and far. */
-const LIFT = 0.012;
 /** Singed carpet, a dull brown, lit darker toward the hole down to black char. */
 const CHAR = ink([0.12, 0.085, 0.06]);
 /** The hem's underside, burnt through: darker than the char, yet no soot (a lamp's cable is). */

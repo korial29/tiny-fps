@@ -7,9 +7,7 @@ import { hash } from '../../shared/maths/hash';
 import type { World, WorldDef } from '../../shared/world';
 import { cleared } from '../bunker/clear';
 import { CLEARING, broken } from './clearing';
-
-/** Stumps under this height burn at their break; the others at their foot. Metres. */
-const LOW = 2.2;
+import { LOW } from './data';
 
 /**
  * The fires among the snags, as smoke.ts's FIRES (x, y, z, the smoke's height, its radius at the

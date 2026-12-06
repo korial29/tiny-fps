@@ -7,9 +7,14 @@ import { BLUE, MID, RED, type Piece } from '../../shared/seraph/constants';
 import { BONE, CHAR, MARROW, PLUME, PLUME_EDGE, SHAFT } from './constants';
 import { plume } from './feather';
 import { cast, vaned } from './matter';
-import { ball, blend, grid, rnd, sm, TAU, tone, tube } from './mesh';
+import { ball, blend, rnd, tone } from './mesh';
+import { grid } from '../shape/grid';
+import { ease } from '../shape/ease';
+import { TAU } from '../../shared/physics';
+import { tube } from '../shape/sweep';
 import { bony } from './rib';
-import { LEDGE, slab } from './slab';
+import { LEDGE } from './data';
+import { slab } from './slab';
 import { relief, wrist } from './camp';
 
 /** A camp's perch: bone, a deep keel, knuckles under its corners, its team's ring round `flag` (x, z). */
@@ -168,7 +173,7 @@ const covert = (
     const col = blend(
       blend(blend(PLUME, SHAFT, shaft ? 0.6 : 0), PLUME_EDGE, 0.35 * Math.abs(x)),
       CHAR,
-      scorch * sm(t * 1.8 - 0.8),
+      scorch * ease(t * 1.8 - 0.8),
     );
     return [q, unit(m), tone(col, pale * (1 - 0.18 * Math.abs(x)))];
   });

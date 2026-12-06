@@ -3,8 +3,8 @@
 // one (-1) and the glossy steel and gold of mesh.ts, which have their own layers.
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
-
-const TAU = Math.PI * 2;
+import { clamp } from '../../shared/maths/clamp';
+import { TAU } from '../../shared/physics';
 
 export const BONY = -0.98;
 export const IRONY = -0.96;
@@ -22,7 +22,7 @@ export const HEAT = 0.003;
 export const MOLTEN = -0.97;
 
 /** The layer of basalt `heat` hot (0 to 1). */
-export const basalt = (heat: number) => BASALT + HEAT * (2 * Math.min(Math.max(heat, 0), 1) - 1);
+export const basalt = (heat: number) => BASALT + HEAT * (2 * clamp(heat) - 1);
 
 /**
  * A feather's layer also says which way its shaft runs (one of WAYS azimuths, toward the tip) and

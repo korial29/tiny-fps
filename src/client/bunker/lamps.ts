@@ -5,10 +5,25 @@ import { BUNKER, CEIL, ZED, turn, veer } from '../../shared/beach';
 import { LIGHT } from '../lights';
 import type { Light } from '../lights';
 import type { Vec3 } from '../mesh';
+import {
+  ALARM,
+  BEAM,
+  BEAM_CONE,
+  BEAM_DOWN,
+  BEAM_DROP,
+  BEAM_OUT,
+  BEAM_RANGE,
+  BEAM_TURN,
+  CALM,
+  NEAREST,
+  PULSE,
+  PULSE_LOW,
+  PULSE_RATE,
+  TUBE_DROP,
+  TUBE_RANGE,
+} from './data/frame';
 
 const MID = ZED / 2;
-/** How many of the tubes light the eye's surroundings at once. */
-const NEAREST = 6;
 
 /** The middle of each tube under the ceiling, x and z in the world: the corridor's, the side rooms', the computer room's. */
 export const TUBES: [number, number][] = (() => {
@@ -35,32 +50,32 @@ export const bunkerLamps = (eye: Vec3, inside: boolean, alarm: boolean, t: numbe
   if (!inside) {
     return [];
   }
-  const k = alarm ? 0.55 + 0.45 * Math.sin(t * 6) : 1;
-  const color = (alarm ? [2.2, 0.2, 0.12] : [1.25, 1.25, 1.1]).map(c => c * k) as Vec3;
+  const k = alarm ? PULSE_LOW + PULSE * Math.sin(t * PULSE_RATE) : 1;
+  const color = (alarm ? ALARM : CALM).map(c => c * k) as Vec3;
   const near = TUBES.map(([x, z]) => [x, z, Math.hypot(x - eye[0], z - eye[2])])
     .sort((a, b) => a[2] - b[2])
     .slice(0, NEAREST);
   const lights: Light[] = near.map(([x, z]) => ({
     kind: LIGHT.POINT,
-    p: [x, CEIL - 0.3, z],
+    p: [x, CEIL - TUBE_DROP, z],
     d: [0, -1, 0],
     cone: 0,
-    range: 9,
+    range: TUBE_RANGE,
     color,
     shadow: false,
   }));
   if (alarm) {
     const [r0, r1] = BUNKER.ROOM;
-    const a = t * 3;
+    const a = t * BEAM_TURN;
     const [mx, mz] = turn((r0 + r1) / 2, MID);
     const [dx, dz] = veer(Math.cos(a), Math.sin(a));
     lights.push({
       kind: LIGHT.SPOT,
-      p: [mx, CEIL - 0.4, mz],
-      d: [dx * 0.9, -0.35, dz * 0.9],
-      cone: 0.7,
-      range: 16,
-      color: [3, 0.2, 0.1],
+      p: [mx, CEIL - BEAM_DROP, mz],
+      d: [dx * BEAM_OUT, -BEAM_DOWN, dz * BEAM_OUT],
+      cone: BEAM_CONE,
+      range: BEAM_RANGE,
+      color: [...BEAM],
       shadow: false,
     });
   }

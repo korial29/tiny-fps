@@ -6,6 +6,7 @@ import { hash } from '../../shared/maths/hash';
 import { noise } from '../../shared/maths/noise';
 import { TEX } from '../../shared/types';
 import type { Piece } from '../../shared/beach';
+import { STRIDE } from '../mesh';
 import type { Mat, V } from './types';
 import {
   LAMP,
@@ -131,7 +132,7 @@ const askew =
     const t = s * (bias + spread * (2 * hash(seed(p), 3, 61) - 1));
     const [c, sn] = [Math.cos(t), Math.sin(t)];
     const m = mid(p.min, p.max);
-    for (let i = from; i < o.length; i += 10) {
+    for (let i = from; i < o.length; i += STRIDE) {
       const [x, z, nx, nz] = [o[i] - m[0], o[i + 2] - m[2], o[i + 3], o[i + 5]];
       [o[i], o[i + 2]] = [m[0] + c * x - sn * z, m[2] + sn * x + c * z];
       [o[i + 3], o[i + 5]] = [c * nx - sn * nz, sn * nx + c * nz];

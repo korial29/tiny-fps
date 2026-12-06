@@ -24,12 +24,6 @@ const CASES = [
 const NET = ink([0.12, 0.14, 0.07]);
 const BELT = ink([0.55, 0.42, 0.05]);
 
-/** Where the luggage lies in each section's hold: x0 and x1 (the tail's is awash). */
-export const LUGGAGE = [
-  [1, 44.6, 73.4],
-  [2, 82.6, 94.5],
-];
-
 /** The luggage of the hold of section n from xa to xb. */
 export const luggage = (n: number, xa: number, xb: number) => {
   const y = SHAPE.axis[n] + SHIP[n].floor;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STRIDE } from '../mesh';
-import { VOLCANO, volcano } from '.';
+import { volcano } from '.';
+import { VOLCANO } from './data';
 
 describe('volcano', () => {
   const v = volcano();

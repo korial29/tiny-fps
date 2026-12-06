@@ -6,14 +6,13 @@ import type { Vec3 } from '../mesh';
 import type { Piece } from '../../shared/seraph/constants';
 import { IRON, RUST } from './constants';
 import { LAYOUT } from '../../shared/seraph/level';
-import { along, ball, blend, noise, rnd, tone, tube } from './mesh';
+import { ball, blend, noise, rnd, tone } from './mesh';
+import { along } from '../shape/vec';
+import { tube } from '../shape/sweep';
 import { slab } from './slab';
+import { CHAIN_EMBER as EMBER, CHAIN_WORN as WORN, PX, STUD } from './data';
 
 const iron = (p: Vec3, k = 1) => tone(blend(IRON, RUST, 0.55 * noise(p, 0.6) ** 2), k);
-/** What Hell's glow under the chains warms: the underside of a bar. */
-const EMBER = [0.78, 0.33, 0.13];
-/** Worn bright where one link turns in the next. */
-const WORN = [0.5, 0.47, 0.45];
 
 /**
  * How far a runner's eye can come to `c`, metres: to the nearest box of the layout, up to 1.8 m over
@@ -31,9 +30,6 @@ const reach = (c: Vec3) => {
   }
   return Math.sqrt(best);
 };
-
-/** Pixels a radian spans 800 px wide, the harness's and a small window's. */
-const PX = 510;
 
 /**
  * The steps round each end of a link (`wide` across) and round its bar (`r` thick) at `c`, by how big
@@ -150,9 +146,6 @@ export const chain = (
     link(o, c, d, (i + turn) % 2 ? u : v, bar, k, sides, shade, i + a[0] + a[2]);
   }
 };
-
-/** Metres between the deck's studs along its long rims. */
-const STUD = 2;
 
 /**
  * A plate of iron a runner walks: the stair's landing, the anchor, the deck. A walkway (flat and

@@ -17,12 +17,14 @@ import {
   teeth,
   setO,
 } from './common';
-import { ROWS, ROUND, SILL, form, wide, spot, ring, SHATTER, skin } from './hull';
+import { ROWS, SHATTER } from './data';
+import { ROUND, SILL, form, wide, spot, ring, skin } from './hull';
 import { flat, reach } from './inside';
 import { rod, ball, slab, turn } from './shapes';
 import { trim } from './trim';
 import { seats, galley, lavatory } from './seats';
-import { LUGGAGE, luggage } from './hold';
+import { LUGGAGE } from './data';
+import { luggage } from './hold';
 import { captain, cap } from './pilot';
 import { back } from './chair';
 

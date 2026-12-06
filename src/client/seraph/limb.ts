@@ -3,32 +3,18 @@
 // under, swelling at its joints and closing past its ends.
 import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { LIMB_FLANK, swell } from '../../shared/seraph/limb';
-import { grid, lerp, soften, TAU } from './mesh';
+import { swell } from '../../shared/seraph/limb';
+import { lerp, soften } from './mesh';
+import { grid } from '../shape/grid';
+import { TAU } from '../../shared/physics';
 import { old } from './rib';
+import { LIMB_CAP as CAP, LIMB_HALF as HALF } from './data';
 
-/** Half of a section, from the middle of the top round to the middle of the underside: metres off the middle, metres under the top. */
-const HALF = [
-  [0, -0.03],
-  [0.75, 0],
-  [1.12, 0.09],
-  [LIMB_FLANK, 0.42],
-  [1.28, 1.05],
-  [0.8, 1.65],
-  [0, 1.9],
-];
 const RING = [
   ...HALF,
   ...HALF.slice(1, -1)
     .reverse()
     .map(([x, y]) => [-x, y]),
-];
-/** How far past each end it goes on, and how much of its section is left there (shared LIMB_END). */
-const CAP = [
-  [0.45, 0.93],
-  [0.85, 0.7],
-  [1.1, 0.35],
-  [1.15, 0],
 ];
 
 /** A limb along `path` (its top's middle), a ring every `step` metres or so; `joint` is how much it swells at a point of the path. */

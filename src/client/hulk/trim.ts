@@ -2,9 +2,10 @@ import { DECKS, HULL as SHAPE, LINES, SHIP } from '../../shared/beach';
 import { hash } from '../../shared/maths/hash';
 import type { V, Mat } from './types';
 import { ink, MID, CEIL, FLAT, TRIM, WALL, SOOT, off, face, loft } from './common';
-import { ARCH, SILL, lines, lining, stations } from './hull';
+import { SILL, lines, lining, stations } from './hull';
 import { reach } from './inside';
 import { cube } from './shapes';
+import { ARCH, BIN } from './data';
 
 // ---------------------------------------------------------------------------------------------
 // The cabin's trim (the user, 2026-11-27: an airliner's): the overhead bins along the main deck,
@@ -80,17 +81,6 @@ const strip = (
   loft(a, at(xb), m, behind);
 };
 
-/** The bins' profile over the main deck's floor: their underside, the curved door, then a cove up to the ceiling. */
-const BIN = [
-  [0, 2.05],
-  [0.6, 2.0],
-  [0.68, 2.12],
-  [0.72, 2.45],
-  [0.66, 2.78],
-  [0.9, 3.25],
-  [1.3, 3.58],
-  [1.75, 3.7],
-];
 /** A cove's profile: a quarter round of radius 1 from the wall (0, -1) to the ceiling (1, 0). */
 const COVE = [0, 1, 2, 3].map(i => [
   1 - Math.cos((i * Math.PI) / 6),

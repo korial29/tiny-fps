@@ -2,12 +2,14 @@ import { STILL } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { JOINT as J, PARENT, axis, mul, solve } from '../rig';
+import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { createRunner } from '../soldier/runner';
 import { soldier } from '../soldier/draw';
 import { Verts } from '../verts';
 import { ink, o, off } from './common';
 import { ball, slab, turn } from './shapes';
+import { CUSHION, DT, GLOW, SHIRT } from './data';
 
 // ---------------------------------------------------------------------------------------------
 // The captain (the user, 2026-11-27: a dead pilot in the captain's seat, the marine's body
@@ -15,8 +17,6 @@ import { ball, slab, turn } from './shapes';
 // forward and toward the window, the head on the chest. His cap lies on the floor behind the
 // seat. Posed once and baked into the hulk.
 
-/** His shirt, white; navy cap, its black peak and gold badge. */
-const SHIRT = [0.8, 0.81, 0.83];
 const NAVY = ink([0.05, 0.06, 0.1]);
 const SHOE = ink([0.03, 0.03, 0.035]);
 const GOLD = ink([0.55, 0.42, 0.12]);
@@ -24,11 +24,6 @@ const GOLD = ink([0.55, 0.42, 0.12]);
 const F = [1, 0, 0];
 const U = [0, 1, 0];
 const S = [0, 0, 1];
-
-/** How far over the seat point the rider's pose sits on its cushion (gait/rover.test.ts' CUSHION). */
-const CUSHION = 0.13;
-/** A sixtieth of a second: a second of them settles the gait's springs. */
-const DT = 1 / 60;
 
 /** The captain, seated with the middle of his seat's cushion at (x, y, z) (y the cushion's top), facing +x. */
 export const captain = (x: number, y: number, z: number) => {
@@ -88,10 +83,6 @@ export const captain = (x: number, y: number, z: number) => {
     }
   }
 };
-
-/** Floats a vertex, and the layer of an unlit glow (put() in common.ts). */
-const STRIDE = 10;
-const GLOW = -2;
 
 /** The captain's cap on the floor at (x, y, z), turned `t` round the vertical: its domed crown, the black peak rounded at its front, the round badge. */
 export const cap = (x: number, y: number, z: number, t: number) => {

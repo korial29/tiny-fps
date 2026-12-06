@@ -3,6 +3,7 @@
 import { FRAME, HULL, ZED } from '../../shared/beach';
 import { TAU } from '../../shared/physics';
 import { noise } from '../../shared/maths/noise';
+import { ease } from '../shape/ease';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 
@@ -21,11 +22,6 @@ export const LEN = 2 * (RUN + ARC) + ZED + 2 * (BACK - TURN);
 /** The line steps this far back round the wreck's nose, which lies in the trees: a clearing at the end of its furrow. */
 export const NOSE = HULL.sections[2][1] + 3 - EDGE;
 
-export const sm = (t: number) => {
-  t = Math.min(Math.max(t, 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
 /**
  * How burnt the forest is at (x, z), 0 to 1: a fan round the nose and ahead of it, where the ship
  * ended, burnt out in its middle and ragged at its edge. None on the sand's side of the first
@@ -35,8 +31,8 @@ export const burn = (x: number, z: number, wide = 1.15) => {
   const [u, v] = [(x - HULL.sections[2][1] + 2) / 32, (z - ZED / 2) / 26];
   const d = u * u + v * v;
   return d < 3
-    ? sm(2.2 * (wide - Math.sqrt(d) - 0.3 * noise(x / 7, z / 7, 6))) *
-        sm((x - FRAME.trees + 6) / 10)
+    ? ease(2.2 * (wide - Math.sqrt(d) - 0.3 * noise(x / 7, z / 7, 6))) *
+        ease((x - FRAME.trees + 6) / 10)
     : 0;
 };
 /** Scorched leaves, and charred wood. */
@@ -76,8 +72,8 @@ export const edge = (s: number): number[] => {
 /** The point d metres behind the line at s (x, z), and how much forest there is there: none at the headland's seaward end. */
 export const spot = (s: number, d: number): Vec3 => {
   const [x, z, nx, nz] = edge(s);
-  const k = d + NOSE * nx * sm((22 - Math.abs(z - ZED / 2)) / 10);
-  return [x + nx * k, z + nz * k, sm((x - WEST) / 30)];
+  const k = d + NOSE * nx * ease((22 - Math.abs(z - ZED / 2)) / 10);
+  return [x + nx * k, z + nz * k, ease((x - WEST) / 30)];
 };
 
 /** A model's length (-z) stood up. */

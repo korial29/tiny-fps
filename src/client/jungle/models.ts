@@ -4,7 +4,9 @@ import { hash } from '../../shared/maths/hash';
 import { STRIDE, dress, place, segment, smooth } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { BARK as WOOD, LEAF, onLayer } from '../foliage/layers';
-import { DRY, UP, sm } from './constants';
+import { DRY, UP } from './constants';
+import { ease } from '../shape/ease';
+import { BARK, FROND, HUSK } from './data';
 
 /** smooth()'s vertices in colour `c`, on the bark's layer. */
 export const bark = (v: number[], c: number[]) => onLayer(dress(v, c), WOOD);
@@ -41,14 +43,6 @@ export const BLOB = [
     5,
   ),
 ].map(v => dress(v, [1, 1, 1]));
-export const BARK = [0.4, 0.33, 0.24];
-export const HUSK = [0.3, 0.2, 0.08];
-/** Fronds: young, grown, old. */
-export const FROND = [
-  [0.16, 0.34, 0.07],
-  [0.1, 0.26, 0.06],
-  [0.22, 0.29, 0.08],
-];
 
 /**
  * A feather of leaflets from `at`: its rib leaves toward the bearing a at the elevation e and
@@ -134,7 +128,7 @@ export const palm = (
     }
   };
   const heart = (v: number[]) =>
-    0.5 + 0.5 * sm(Math.hypot(v[0] - top[0], v[1] - top[1], v[2] - top[2]) / 2.4);
+    0.5 + 0.5 * ease(Math.hypot(v[0] - top[0], v[1] - top[1], v[2] - top[2]) / 2.4);
   const top = at(1);
   const trunk = o.length;
   for (let k = 0; k < n; k++) {
@@ -154,7 +148,7 @@ export const palm = (
   }
   shaded(trunk, v => {
     const t = (v[1] - y) / tall;
-    return (0.5 + 0.5 * sm(t / 0.1)) * (1 - 0.45 * sm((t - 0.7) / 0.3));
+    return (0.5 + 0.5 * ease(t / 0.1)) * (1 - 0.45 * ease((t - 0.7) / 0.3));
   });
   const crown = o.length;
   const fronds = [8, 10, 12][detail];
@@ -277,7 +271,7 @@ export const fern = (
   // Darker toward its heart, where its own fronds shade it: in the paint, as the palms'.
   for (let i = from; i < o.length; i += STRIDE) {
     const k =
-      0.45 + 0.55 * sm(Math.hypot(o[i] - x, o[i + 1] - y, o[i + 2] - z) / (1.9 + 0.2 * big));
+      0.45 + 0.55 * ease(Math.hypot(o[i] - x, o[i + 1] - y, o[i + 2] - z) / (1.9 + 0.2 * big));
     for (const c of [6, 7, 9]) {
       o[i + c] *= k;
     }

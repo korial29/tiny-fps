@@ -11,13 +11,21 @@ import type { Piece } from '../../shared/seraph/constants';
 import { FRAME, LEVEL, WING } from '../../shared/seraph/frame';
 import { CRAG, RIVER } from '../../shared/seraph/hell';
 import { basalt, BASALT, MOLTEN } from './matter';
-import { blend, grid, lerp, noise, rnd, soften, TAU, tone } from './mesh';
+import { blend, lerp, noise, rnd, soften, tone } from './mesh';
+import { grid } from '../shape/grid';
+import { TAU } from '../../shared/physics';
 import type { Vert } from './types';
-
-/** Basalt on a walked top (ash on it), on a face, and under an islet (scorched). */
-const ASH: Vec3 = [0.15, 0.13, 0.125];
-const ROCK: Vec3 = [0.1, 0.085, 0.08];
-const SCORCH: Vec3 = [0.17, 0.085, 0.06];
+import {
+  CRUST_ROUND as ROUND,
+  CRUST_UNDER as UNDER,
+  HELL_ASH as ASH,
+  HELL_SCORCH as SCORCH,
+  ISLET_CORNER as CORNER,
+  ISLET_RINGS as RINGS,
+  PAST,
+  ROCK,
+  TREAD,
+} from './data';
 
 /** Red's side of a piece (1) or blue's (-1), and a place in red's frame: x, the height, the distance from the centre line. */
 const sideOf = (p: Piece) => (p.min[2] + p.max[2] > 2 * MID ? 1 : -1);
@@ -63,28 +71,6 @@ const square = (cx: number, cw: number, hx: number, hw: number, r: number, t: nu
   const sw = Math.abs(s) < 1e-9 ? 0 : Math.sign(s);
   return [cx + sx * (hx - r) + r * c, cw + sw * (hw - r) + r * s];
 };
-
-/** The corners' round of an islet's top: 0.11 m off the box 0.4 m from a corner, under SKIN. */
-const CORNER = 0.8;
-
-/**
- * An islet's rings from its top down: how far in from the box's square (metres) or out round it
- * (the lip's circle, by its share `r`), the height under the top (or the share `u` of the way down
- * the cone to its tip), and how hot. The top's edge is rounded within SKIN; under the ledge a
- * runner's hands take, the rock bulges out to the lip, then hangs as a lobed cone.
- */
-const RINGS: { in?: number; under?: number; r?: number; u?: number; heat: number }[] = [
-  { in: 0.12, under: 0, heat: 0.4 },
-  { in: 0, under: 0.12, heat: 0.4 },
-  { in: 0, under: 0.45, heat: 0.3 },
-  { r: 1.04, under: 0.95, heat: 0.45 },
-  { r: 0.98, under: 1.6, heat: 0.55 },
-  { r: 0.72, u: 0.3, heat: 0.65 },
-  { r: 0.46, u: 0.55, heat: 0.75 },
-  { r: 0.22, u: 0.78, heat: 0.88 },
-  { r: 0.07, u: 0.93, heat: 0.97 },
-  { r: 0, u: 1, heat: 1 },
-];
 
 /**
  * An islet over the box of `p`: its top the box's (a rounded square, the corners within SKIN where
@@ -176,14 +162,6 @@ export const islet = (o: number[], p: Piece) => {
 // ---------------------------------------------------------------------------------------------
 // A step of the stair hewn in the crust.
 
-/** A step's tread, front to back: metres behind its front edge, metres under its top, and its normal (out of the front, up). */
-const TREAD = [
-  [0.02, 0.4, -1, 0],
-  [0, 0.09, -0.95, 0.3],
-  [0.03, 0.02, -0.5, 0.86],
-  [0.1, 0, 0, 1],
-];
-
 /** A step of `CRAG.rise` over the box of `p` (along x), a block down to the crust: its tread with a worn nosing, its riser, its flanks. */
 export const crag = (o: number[], p: Piece) => {
   const s = sideOf(p);
@@ -218,21 +196,9 @@ export const crag = (o: number[], p: Piece) => {
 // ---------------------------------------------------------------------------------------------
 // The crust.
 
-/** How far the plateau runs on past the walls: toward the tail, toward the head (short of the hand that hangs there), past the wing's edge. */
-const PAST = { tail: 22, head: 5, wide: 18, far: 22 };
 /** The far edge of the crust's box from the centre line, and the play area's ends along x. */
 const FAR = WING.edge - MID;
 const [X0, X1] = [0, FRAME.wide];
-/** Points round the plateau's outline, and its cone's rings under the lip: their share of the way to its axis and their height. */
-const ROUND = 30;
-const UNDER = [
-  [0, LEVEL.crust - 0.3],
-  [-0.03, LEVEL.crust - 1.6],
-  [0.1, LEVEL.crust - 7],
-  [0.32, LEVEL.crust - 18],
-  [0.6, LEVEL.crust - 32],
-  [1, LEVEL.crust - 50],
-];
 
 /** The plateau's outline at `u` (0 at the bank toward the tail, 1 at the bank toward the head), red's frame, and the edge of the box it stands off. */
 const outline = (u: number): { o: number[]; box: number[]; out: number[] } => {

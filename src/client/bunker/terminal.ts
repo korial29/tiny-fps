@@ -8,22 +8,9 @@ import type { StationDef } from '../../shared/station';
 import { rounded as slab } from './round';
 import type { Out } from '../station/kit';
 import { SCREEN } from './screen';
+import { BEIGE, CABINET, DARK, DESK, GLASS, KEY, LAMPS, REEL, TOP, YELLOW } from './data/drawn';
 
 const MID = ZED / 2;
-const DESK = [0.34, 0.36, 0.35];
-const TOP = [0.5, 0.48, 0.42];
-const BEIGE = [0.58, 0.53, 0.42];
-const DARK = [0.04, 0.05, 0.05];
-const GLASS = [0.01, 0.05, 0.03];
-const KEY = [0.52, 0.48, 0.38];
-const YELLOW = [0.95, 0.72, 0.08];
-const CABINET = [0.55, 0.53, 0.47];
-const REEL = [0.12, 0.12, 0.13];
-const LAMPS = [
-  [1.6, 0.15, 0.08],
-  [0.2, 1.4, 0.35],
-  [1.6, 0.9, 0.12],
-];
 
 /** A small hash in [0, 1): which lamps of the cabinets are lit. */
 const hash = (i: number, j: number) => {

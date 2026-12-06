@@ -21,7 +21,8 @@ import {
   RAW,
   DOWN,
 } from './common';
-import { sheet, ARCH, SILL, ends, form, wide, stations, lines, lining, open, broken } from './hull';
+import { ARCH } from './data';
+import { sheet, SILL, ends, form, wide, stations, lines, lining, open, broken } from './hull';
 import { scorch } from './scorch';
 
 /** The holds' floors: bright galvanised steel grating, its bars 12.5 cm apart (the user, 2026-11-26: metallic). */

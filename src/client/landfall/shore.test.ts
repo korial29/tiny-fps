@@ -10,7 +10,8 @@ import type { WorldDef } from '../../shared/world';
 import { STRIDE } from '../mesh';
 import { GRANITE } from './granite';
 import { FRAG, decor, fragOf, scenery } from '../render';
-import { CHOP, GRAIN, LIFT, LUMPS, SAND, SEA, STREWN, WATER, WET, lagoon, shore } from './shore';
+import { LUMPS, STREWN } from './data';
+import { CHOP, GRAIN, LIFT, SAND, SEA, WATER, WET, lagoon, shore } from './shore';
 
 /** The beach of docs/BEACH.md as a relief: the bed 3 m down at the sea's edge, the sand 2.5 m up at the trees, a little rough. */
 const at = (x: number, z: number) =>

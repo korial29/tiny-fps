@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BEACH, BUNKER, ZED } from '../../shared/beach';
 import { STRIDE } from '../mesh';
-import { SEAT, corpse } from './corpse';
+import { corpse } from './corpse';
+import { SEAT } from './data/drawn';
 
 describe('the dead man at the console', () => {
   const o: number[] = [];

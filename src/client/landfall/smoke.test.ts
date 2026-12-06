@@ -5,7 +5,8 @@ import { MAPS } from '../../shared/maps';
 import { STRIDE } from '../mesh';
 import { FRAG, fragOf } from '../render';
 import { SEA } from './shore';
-import { BANDS, FIRES, PLUME, SLICES, SMOKE, plumes } from './smoke';
+import { BANDS, SLICES } from './data';
+import { FIRES, PLUME, SMOKE, plumes } from './smoke';
 import { blazes } from '../burnt/fire';
 
 const BLAZES = blazes(BEACH);

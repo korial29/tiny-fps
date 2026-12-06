@@ -5,14 +5,23 @@ import { GILT, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Piece } from '../../shared/seraph/constants';
 import { GOLD, PALE_GOLD } from './constants';
-import { along, blend, frames, grid, noise, rnd, sm, TAU, tone, tube } from './mesh';
+import { blend, noise, rnd, tone } from './mesh';
+import { along } from '../shape/vec';
+import { frames, tube } from '../shape/sweep';
+import { grid } from '../shape/grid';
+import { ease } from '../shape/ease';
+import { TAU } from '../../shared/physics';
 import { plate } from './plate';
 import { slab } from './slab';
 import type { Style, Vert } from './types';
+import { HALO_GLOW as GLOW, HALO_UNDER as UNDER } from './data';
 
 const CREST: Style = {
   paint: (u, f, k) =>
-    tone(blend(GOLD, PALE_GOLD, sm(f * 1.6 - 0.5)), (k % 2 ? 1 : 0.96) * (0.84 + 0.16 * sm(u * 6))),
+    tone(
+      blend(GOLD, PALE_GOLD, ease(f * 1.6 - 0.5)),
+      (k % 2 ? 1 : 0.96) * (0.84 + 0.16 * ease(u * 6)),
+    ),
   groove: 0.1,
   band: 2,
   arch: [2.6, 0],
@@ -35,11 +44,6 @@ export const arc = (o: number[], p: Piece) =>
     mottle: 0.1,
     layer: GILT,
   });
-
-/** The ring's gold seen from under it, where Hell's red would turn it orange: paler, greyer. */
-const UNDER = [0.62, 0.55, 0.42];
-/** The glow of the ring's inner face and of its broken ends: unlit, soft (layer -2). */
-const GLOW = [0.95, 0.74, 0.4];
 
 /**
  * The great ring, drawn only: `r` round `c`, in the plane across `axis`, open over `gap` of its

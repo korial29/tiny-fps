@@ -6,16 +6,8 @@ import { FRAME } from '../../shared/seraph/frame';
 import { FOG_LAYER } from '../render/constants';
 import { daylight } from '../render/scene';
 import { FRAG, fragOf } from '../render/shader';
-import {
-  ABYSS_LAYER,
-  BEYOND,
-  BRUISE,
-  EMBER,
-  PIT,
-  SERAPH_HAZE,
-  SERAPH_HEAD,
-  SERAPH_SKY,
-} from './glsl';
+import { SERAPH_HAZE, SERAPH_HEAD, SERAPH_SKY } from './glsl';
+import { ABYSS_LAYER, BEYOND, BRUISE, EMBER, PIT } from './data';
 import { GATE, MAW } from './landmarks';
 
 const SERAPH = MAPS.seraphfall;

@@ -2,7 +2,6 @@
 // map's chunk loads. First the mesh over each box a runner touches (fit.ts), then what nobody
 // touches: red's wing, ribs and limbs and their mirror, and on the centre line the spine, the
 // great ring and the seven chains to Heaven.
-import type { Vec3 } from '../mesh';
 import { STRIDE } from '../mesh';
 import { MID } from '../../shared/seraph/constants';
 import type { Piece } from '../../shared/seraph/constants';
@@ -18,12 +17,8 @@ import { mirrored } from './mesh';
 import { arches } from './rib';
 import { shroud, spine } from './spine';
 import { carriers } from './stair';
-import { hangers, HOLD, RINGS, wing } from './wing';
-
-/** Where the seven chains lead: the Gate, the opening of light the sky draws far over the heart. */
-const GATE: Vec3 = [FRAME.chest, 400, MID];
-/** The height a chain is drawn up to, metres: it thins into the haze well before the Gate. */
-const RISE = 120;
+import { hangers, RINGS, wing } from './wing';
+import { GATE, HOLD, RISE } from './data';
 
 /** How many vertices each family has, for the budget (docs/PERFORMANCE.md): filled by sculpture(). */
 export const COUNT: Record<string, number> = {};

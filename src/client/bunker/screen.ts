@@ -3,10 +3,12 @@
 // pressed, the DARMA PROJECT logo (an emblem of our own: a ring, a sun rising over two waves), and
 // while the strike counts down, the seconds left under it. A grid of PX by PY dots. No DOM.
 import { POST, ZED, plan, turn, veer } from '../../shared/beach';
+import { clamp } from '../../shared/maths/clamp';
 import { PHASE } from '../../shared/station';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { GLYPH } from './font';
+import { BRIGHT, FAR, GREEN, PX, PY } from './data/frame';
 
 /** The terminal's screen in the plan's frame: its middle (on its glass), width along z and height (bunker/terminal.ts). */
 export const SCREEN = {
@@ -14,13 +16,6 @@ export const SCREEN = {
   w: 0.68,
   h: 0.56,
 };
-
-/** The screen's grid of dots, across and down. */
-export const [PX, PY] = [64, 56];
-const GREEN = [0.25, 1.5, 0.45];
-const BRIGHT = [0.7, 2.2, 0.9];
-/** Metres from the screen past which nothing of it is drawn but its glass. */
-const FAR = 30;
 
 type Dot = [number, number];
 
@@ -68,7 +63,7 @@ export const LOGO: Dot[] = [
 const PROMPT: Dot[] = text('>:', 3, 3);
 const CURSOR: Dot[] = text('_', 15, 3);
 /** The seconds' two figures, under the logo. */
-const clock = (s: number): Dot[] => centred(`${Math.min(Math.max(s, 0), 99)}`.padStart(2, '0'), 48);
+const clock = (s: number): Dot[] => centred(`${clamp(s, 0, 99)}`.padStart(2, '0'), 48);
 
 export interface Screen {
   /** The screen's dots, the eye at `eye`, the mission in `phase` with `left` seconds of it, `t` s. */

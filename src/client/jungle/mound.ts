@@ -4,7 +4,7 @@
 // and a block there showed as a block.
 import { hash } from '../../shared/maths/hash';
 import { LEAF, MASS } from '../foliage/layers';
-import { FROND } from './models';
+import { FROND } from './data';
 
 /**
  * A fern's block at (x, y, z), seed s, `k` its size (1 a fern's): to the knee, wider at its foot

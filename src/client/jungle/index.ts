@@ -11,7 +11,8 @@ import { CLEARING } from '../burnt/clearing';
 import { cleared } from '../bunker/clear';
 import { flowers } from '../foliage/flower';
 import { canopy, rise } from './canopy';
-import { EDGE, LEN, burn, edge, singe, sm, spot } from './constants';
+import { EDGE, LEN, burn, edge, singe, spot } from './constants';
+import { ease } from '../shape/ease';
 import type { Ground } from './constants';
 import { fern } from './models';
 import { mound } from './mound';
@@ -78,7 +79,7 @@ export const parts = (def: WorldDef) => {
         continue;
       }
       // Deep in the mass a tree stands in it: its crown comes out, its trunk is not seen.
-      const y = gy(x, z) + Math.max(k * (1 - sm(2.5 * b)) * rise(far) - 5, 0);
+      const y = gy(x, z) + Math.max(k * (1 - ease(2.5 * b)) * rise(far) - 5, 0);
       const [, , nx, nz] = edge(s);
       const seed = 1000 + row * 1000 + i;
       // Palms only (the user, 2026-11-27): no broadleaf among them.

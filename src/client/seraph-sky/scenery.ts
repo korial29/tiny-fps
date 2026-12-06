@@ -3,14 +3,8 @@
 import { landOf } from '../render/scenery/land';
 import type { MapScenery } from '../render/scenery/types';
 import { drive } from '../tasks';
-import {
-  ABYSS_LAYER,
-  SERAPH_HAZE,
-  SERAPH_HEAD,
-  SERAPH_SKY,
-  SERAPH_TONE,
-  SERAPH_UNDER,
-} from './glsl';
+import { SERAPH_HAZE, SERAPH_HEAD, SERAPH_SKY, SERAPH_TONE, SERAPH_UNDER } from './glsl';
+import { ABYSS_LAYER } from './data';
 
 export const SERAPH_SCENERY: MapScenery = {
   of: def => def.scenery === 'seraph',

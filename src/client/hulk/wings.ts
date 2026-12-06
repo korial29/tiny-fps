@@ -2,22 +2,13 @@ import { HULL as SHAPE, LAYOUT, SHIP, WING, edge, thick } from '../../shared/bea
 import type { Piece } from '../../shared/beach';
 import { noise } from '../../shared/maths/noise';
 import type { V } from './types';
-import { MID, SKIN, GIRDER, SOOT, sm, off, loft, bar } from './common';
+import { MID, SKIN, GIRDER, SOOT, off, loft, bar } from './common';
+import { ease } from '../shape/ease';
 import { sheet, ragged } from './hull';
+import { FOIL } from './data';
 
 // ---------------------------------------------------------------------------------------------
 // The wings.
-
-/** The aerofoil along the chord, from the trailing edge to the leading one: the chord's share, and how much of the wing's thickness is under the top there. Both edges are sharp. */
-export const FOIL = [
-  [0, 0],
-  [0.08, 0.3],
-  [0.3, 0.8],
-  [0.55, 1],
-  [0.8, 0.75],
-  [0.95, 0.3],
-  [1, 0],
-];
 
 /** A wing (red's with s = 1): three thin slabs, each a plane through the tops of its rows of the map, torn at the breaks. */
 export const wing = (s: number) => {
@@ -61,7 +52,7 @@ export const wing = (s: number) => {
         n ? Math.abs(Math.abs(p[2] - MID) + MID - zv(v0)) : 9,
         n < 2 ? Math.abs(Math.abs(p[2] - MID) + MID - zv(v1)) : 9,
       );
-      return 0.12 + 0.88 * sm((d - 0.7 * noise(p[0] / 1.3, p[2] / 1.3, 17)) / 0.9);
+      return 0.12 + 0.88 * ease((d - 0.7 * noise(p[0] / 1.3, p[2] / 1.3, 17)) / 0.9);
     };
     sheet(
       vs.map(v => FOIL.map(([u]) => at(v, u, 0))),

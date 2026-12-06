@@ -12,7 +12,7 @@ import { crag, crust, islet } from './hell';
 import { perch } from './perch';
 import { bone, lintel, rib } from './rib';
 import { skull } from './skull';
-import { LEDGE } from './slab';
+import { LEDGE } from './data';
 import { tread } from './stair';
 import { blade, guard } from './sword';
 import type { Face } from './types';

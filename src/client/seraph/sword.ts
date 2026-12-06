@@ -4,12 +4,14 @@ import { GILT, GLOSS, STRIDE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Piece } from '../../shared/seraph/constants';
 import { GOLD, GRIP, IRON, PALE_GOLD, STEEL } from './constants';
-import { ball, blend, grid, sm, TAU, tone, tube } from './mesh';
+import { ball, blend, tone } from './mesh';
+import { grid } from '../shape/grid';
+import { ease } from '../shape/ease';
+import { TAU } from '../../shared/physics';
+import { tube } from '../shape/sweep';
 import type { Vert } from './types';
 import { slab } from './slab';
-
-/** How far past the box each edge of the blade stands, along the guard: the faces across are the box's. */
-const EDGE = 1.3;
+import { SWORD_EDGE as EDGE } from './data';
 
 /** The guard: a bar of dark iron edged with gold, its underside sweeping down to the blade, a quillon curling under each end to a gold finial. */
 export const guard = (o: number[], p: Piece) => {
@@ -38,7 +40,7 @@ export const guard = (o: number[], p: Piece) => {
       path,
       i => [0.75 - 0.03 * i, 0.8 - 0.04 * i],
       8,
-      (_, i, a) => blend(tone(IRON, 1.4), GOLD, sm((i - 5) / 3) + 0.25 * Math.cos(a * TAU) ** 8),
+      (_, i, a) => blend(tone(IRON, 1.4), GOLD, ease((i - 5) / 3) + 0.25 * Math.cos(a * TAU) ** 8),
       [1, 0, 0],
       false,
       GILT,

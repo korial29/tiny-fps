@@ -1,26 +1,20 @@
 // Seraphfall's sculpture (docs/SERAPH.md): the shapes every family is made of. All of them are
 // grids of vertices with smooth normals: a tube along a path, an ellipsoid, a box with round edges.
-// Built once at load into the map's static vertices (render/scene.ts Decor.land).
+// Built once at load into the map's static vertices (render/scene.ts Decor.land). The grid, the
+// frames and the tube along a path are the kit's (shape/grid.ts, shape/sweep.ts), designed from
+// this file's.
 import { STRIDE, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { ease } from '../shape/ease';
+import { grid } from '../shape/grid';
+import { along } from '../shape/vec';
 import { ROUND } from './constants';
 import { unturned } from './matter';
 import type { Vert } from './types';
 
-export const TAU = Math.PI * 2;
-export const clamp = (t: number, a = 0, b = 1) => Math.min(Math.max(t, a), b);
-export const sm = (t: number) => {
-  t = clamp(t);
-  return t * t * (3 - 2 * t);
-};
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const blend = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
 export const tone = (a: number[], k: number) => a.map(v => v * k);
-export const along = (a: Vec3, d: Vec3, k: number): Vec3 => [
-  a[0] + d[0] * k,
-  a[1] + d[1] * k,
-  a[2] + d[2] * k,
-];
 
 const hash = (x: number, y: number, z: number) => {
   const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
@@ -32,7 +26,7 @@ export const rnd = (i: number, k = 0) => hash(i, k, 7.3);
 export const noise = ([x, y, z]: Vec3, k = 1) => {
   [x, y, z] = [x * k, y * k, z * k];
   const [i, j, l] = [Math.floor(x), Math.floor(y), Math.floor(z)];
-  const [u, v, w] = [sm(x - i), sm(y - j), sm(z - l)];
+  const [u, v, w] = [ease(x - i), ease(y - j), ease(z - l)];
   const at = (a: number, b: number, c: number) => hash(i + a, j + b, l + c);
   const row = (b: number, c: number) => lerp(at(0, b, c), at(1, b, c), u);
   return lerp(lerp(row(0, 0), row(1, 0), v), lerp(row(0, 1), row(1, 1), v), w);
@@ -41,52 +35,6 @@ export const noise = ([x, y, z]: Vec3, k = 1) => {
 /** One vertex in the renderer's format (mesh.ts STRIDE): a flat colour on the layer `layer`. */
 export const put = (o: number[], [p, n, c]: Vert, layer = -1) => {
   o.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], layer, c[2]);
-};
-
-const same = (a: Vec3, b: Vec3) => a[0] == b[0] && a[1] == b[1] && a[2] == b[2];
-
-/**
- * A grid of `rows` by `cols` quads, its vertex (i, j) given by `at`: two triangles a quad, less
- * those that have collapsed to a line (a pole, a tip). `seen` is told each vertex written.
- */
-export const grid = (
-  o: number[],
-  rows: number,
-  cols: number,
-  at: (i: number, j: number) => Vert,
-  layer = -1,
-  seen?: (i: number, j: number) => void,
-) => {
-  const v: Vert[] = [];
-  for (let i = 0; i <= rows; i++) {
-    for (let j = 0; j <= cols; j++) {
-      v.push(at(i, j));
-    }
-  }
-  const w = cols + 1;
-  for (let i = 0; i < rows; i++) {
-    for (let j = 0; j < cols; j++) {
-      const q = [
-        [i, j],
-        [i + 1, j],
-        [i + 1, j + 1],
-        [i, j + 1],
-      ];
-      for (const t of [
-        [0, 1, 2],
-        [0, 2, 3],
-      ]) {
-        const [a, b, c] = t.map(k => v[q[k][0] * w + q[k][1]]);
-        if (same(a[0], b[0]) || same(b[0], c[0]) || same(a[0], c[0])) {
-          continue;
-        }
-        for (const k of t) {
-          put(o, v[q[k][0] * w + q[k][1]], layer);
-          seen?.(q[k][0], q[k][1]);
-        }
-      }
-    }
-  }
 };
 
 /**
@@ -148,55 +96,6 @@ export const soften = (o: number[], from = 0, crease = 0.45, to = o.length) => {
       }
     }
   }
-};
-
-/** The frames along a path: its tangent, and two axes across it carried from point to point without twist, the first as near `up` as it can be. */
-export const frames = (path: Vec3[], up: Vec3, closed = false): [Vec3, Vec3, Vec3][] => {
-  const n = path.length;
-  let side = up;
-  return path.map((_, i) => {
-    const a = path[closed ? (i + n - 1) % n : Math.max(i - 1, 0)];
-    const b = path[closed ? (i + 1) % n : Math.min(i + 1, n - 1)];
-    const t = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
-    const d = side[0] * t[0] + side[1] * t[1] + side[2] * t[2];
-    side = unit([side[0] - t[0] * d, side[1] - t[1] * d, side[2] - t[2] * d]);
-    return [t, side, cross(t, side)];
-  });
-};
-
-/**
- * A tube along `path`, `sides` round: its half-widths along the frame's two axes at the point i
- * are `sec(i)` (the first along `up`), its colour `paint(p, i, a)` with `a` the turn round it.
- * Closed, the path's end joins its start (a link, a ring).
- */
-export const tube = (
-  o: number[],
-  path: Vec3[],
-  sec: (i: number) => number[],
-  sides: number,
-  paint: (p: Vec3, i: number, a: number) => number[],
-  up: Vec3 = [0, 1, 0],
-  closed = false,
-  layer = -1,
-) => {
-  const fr = frames(path, up, closed);
-  const n = path.length;
-  grid(
-    o,
-    closed ? n : n - 1,
-    sides,
-    (i, j) => {
-      const k = i % n;
-      const [, u, v] = fr[k];
-      const [ra, rb = ra] = sec(k);
-      const a = (j % sides) / sides;
-      const [c, s] = [Math.cos(a * TAU), Math.sin(a * TAU)];
-      const p = along(along(path[k], u, ra * c), v, rb * s);
-      const m = unit(along(along([0, 0, 0], u, c / (ra || 1)), v, s / (rb || 1)));
-      return [p, m, paint(p, k, a)];
-    },
-    layer,
-  );
 };
 
 /** An ellipsoid round `c`, half-widths `r` along `axes` (the world's by default), `n` rings from pole to pole (along the second axis) and twice as many round; only the rings from `from` to `to`. */

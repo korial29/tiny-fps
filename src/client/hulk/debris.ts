@@ -15,9 +15,7 @@ import {
   PLATE,
   SOOT,
   IRON,
-  STRIPE,
   DOWN,
-  sm,
   sub,
   unit,
   mid,
@@ -31,7 +29,9 @@ import {
   prism,
   stand,
 } from './common';
-import { coat, BELL, SET_BACK } from './hull';
+import { ease } from '../shape/ease';
+import { SET_BACK, STRIPE } from './data';
+import { coat, BELL } from './hull';
 import { tent } from './tent';
 import { CAMPSITE } from './camp';
 import { engine } from './engine';
@@ -87,8 +87,8 @@ export const POD = coat(
   p =>
     Math.hypot(p[0], p[1]) < 1.7 && p[2] < -16
       ? 0.05
-      : (0.12 + 0.88 * sm((-p[2] - 5 - 3 * noise(p[0], p[1] * 2 - p[2] / 2, 61)) / 5)) *
-        (0.55 + 0.45 * sm((p[1] + 2.2) / 1.6)),
+      : (0.12 + 0.88 * ease((-p[2] - 5 - 3 * noise(p[0], p[1] * 2 - p[2] / 2, 61)) / 5)) *
+        (0.55 + 0.45 * ease((p[1] + 2.2) / 1.6)),
 );
 
 /** Each kind of piece, drawn on its box: `t` its tint in the map, `s` 1 in red's half and -1 in blue's. */

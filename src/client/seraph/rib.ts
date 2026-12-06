@@ -5,10 +5,15 @@ import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { MID, type Piece } from '../../shared/seraph/constants';
 import { BONE, ICHOR, MARROW, OLD, PLUME_EDGE, ROUND } from './constants';
-import { ball, blend, grid, noise, sm, TAU, tone, tube } from './mesh';
+import { ball, blend, noise, tone } from './mesh';
+import { grid } from '../shape/grid';
+import { ease } from '../shape/ease';
+import { TAU } from '../../shared/physics';
+import { tube } from '../shape/sweep';
 import { plate } from './plate';
 import { bead, slab } from './slab';
 import type { Style, Vert } from './types';
+import { ARCHES, LINTEL_HEAD as HEAD, NECK, RIB_WORN as WORN } from './data';
 
 /** Bone at `p`: mottled, darker in its hollows. */
 export const bony = (p: Vec3, k = 1) =>
@@ -81,19 +86,6 @@ export const bone = (o: number[], p: Piece) => {
   }
 };
 
-/** The lintel's stations past each end of its box, as a share of HEAD: how wide and how deep the bone is there, as a share of the box's. */
-const NECK = [
-  [0.15, 0.9, 0.95],
-  [0.35, 0.98, 1.2],
-  [0.55, 1.16, 1.5],
-  [0.72, 1.22, 1.6],
-  [0.85, 1.08, 1.42],
-  [0.94, 0.78, 1],
-  [1, 0, 0],
-];
-/** Metres the lintel's bone runs on past each end of its box to the tip of its head: short at the far end, a feather's flank is there. */
-const HEAD = [4.5, 3.8];
-
 /**
  * A ring round a rounded rectangle `a` high and `b` deep, its corners `rho` round: three steps a
  * corner, `q` spans down the front and back, two over the top and the bottom. With each point the
@@ -158,7 +150,7 @@ export const lintel = (o: number[], p: Piece) => {
     const [x, f] = st[i];
     const [u, v, nu, nv] = rings[i][j % w];
     // The S: one head bends down and out, the other up and in.
-    const s = sm(Math.abs(f) * 1.6);
+    const s = ease(Math.abs(f) * 1.6);
     // Never over the box's top: a head is stood on as far as its fill (shared/seraph/fill.ts).
     const y = Math.min(hi[1], cy + u + (f < 0 ? -0.9 : 0.7) * s);
     const z = cz + v + (f < 0 ? 0.6 : -0.6) * s;
@@ -183,17 +175,14 @@ export const lintel = (o: number[], p: Piece) => {
   }
 };
 
-/** Bone worn pale where hands and feet go. */
-const WORN = [0.86, 0.8, 0.68];
-
 const RIB: Style = {
   paint: (u, f, k) => {
     const p: Vec3 = [u * 14, f * 5, k * 0.3];
     // Growth lines along the run, a band a station; worn patches over them, a few metres each.
     const line = 1 + 0.07 * Math.cos(f * 3 * Math.PI);
-    const worn = 0.55 * sm((noise([u * 3, f * 1.6, 7]) - 0.55) * 4);
+    const worn = 0.55 * ease((noise([u * 3, f * 1.6, 7]) - 0.55) * 4);
     const bone = blend(bony(p, (0.95 + 0.05 * Math.cos(f * 3)) * line), WORN, worn);
-    return blend(bone, PLUME_EDGE, sm(Math.abs(f) * 2.5 - 1.7));
+    return blend(bone, PLUME_EDGE, ease(Math.abs(f) * 2.5 - 1.7));
   },
   groove: 0,
   band: 2,
@@ -211,15 +200,6 @@ const RIB: Style = {
 
 /** A rib a runner goes along: a broad blade of bone. */
 export const rib = (o: number[], p: Piece) => plate(o, p, RIB, 1);
-
-/** The planes across the spine the arches stand in (x), and where each ends: z off the centre line and y. */
-const ARCHES: number[][] = [
-  [30.5, 5, 10.5],
-  [47.2, 4.5, 11.4],
-  [50.3, 7.3, 9.4],
-  [53.1, 7.3, 9.4],
-  [55.9, 7.3, 9.4],
-];
 
 /**
  * Red's arches, drawn only: each leaves the back's edge (`half` off the centre line `mid`, at

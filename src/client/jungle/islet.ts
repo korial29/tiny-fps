@@ -6,19 +6,10 @@ import { noise } from '../../shared/maths/noise';
 import type { Vec3 } from '../mesh';
 import { STRIDE } from '../mesh';
 import { stone } from '../stone';
-import { sm } from './constants';
+import { ease } from '../shape/ease';
 import type { Ground } from './constants';
 import { facet, rock } from './rocks';
-
-/**
- * Where the foot starts to swell, over the water: a little above it, so the swell reads from a
- * runner's eye. Under the water it is drawn only, as the flare was (the swimmer goes through it).
- */
-const FOOT = 0.5;
-/** How far down the foot swells to its full width (m). */
-const SWELL = 1.6;
-/** The foot's rings, by their height over the water. */
-const FALL = [0.2, -0.2, -0.8, -1.7, -3];
+import { FALL, FOOT, SWELL } from './data';
 
 /**
  * An islet as rings round its outline, from the middle of its top down to under the bed: the top's
@@ -70,17 +61,17 @@ const rings = (l: number[], n: number): Vec3[][] => {
         const k = lump(ux * r, uz * r, 1.6 * y0);
         if (y0 >= w0) {
           // A band of softer stone every metre and a half, weathered in.
-          const band = sm(1 - Math.abs(((y0 - mid) / 1.5) % 1) * 4);
+          const band = ease(1 - Math.abs(((y0 - mid) / 1.5) % 1) * 4);
           // The walls lean out a little toward the water, a hand at most over the boxes.
-          const lean = (0.12 / R) * sm((mid - y0) / (mid - water));
-          const d = r * (1 + lean - (0.09 * k + 0.05 * band) * sm((mid - y0) / 0.6));
+          const lean = (0.12 / R) * ease((mid - y0) / (mid - water));
+          const d = r * (1 + lean - (0.09 * k + 0.05 * band) * ease((mid - y0) / 0.6));
           return [x + ux * d, y0, z + uz * d];
         }
         const y = y0 == bed ? bed : y0 + 0.35 * (lump(ux * r + 3, uz * r, 0) - 0.5);
         // Over the water the foot swells by a hand at most (the boxes stop at the walls); under
         // it, to its full width within SWELL.
         const f =
-          y > water ? 0.1 * sm((w0 - y) / (w0 - water)) : 0.1 + 0.9 * sm((water - y) / SWELL);
+          y > water ? 0.1 * ease((w0 - y) / (w0 - water)) : 0.1 + 0.9 * ease((water - y) / SWELL);
         const d = r * (1 + f * (wide * (0.6 + 0.8 * k) + 0.25)) + 0.3 * f * (k - 0.5);
         return [x + ux * d, y, z + uz * d];
       }),
@@ -114,7 +105,7 @@ const islet = (o: number[], gy: Ground, l: number[], n: number, fallen = false) 
   stone(o, tris, ([k, j]) => rs[k][j], g, top, s, 0.72 + 0.14 * hash(s, 5, 41), gy);
   for (let i = from; i < o.length; i += STRIDE) {
     const wet = FRAME.water + 0.15 + 0.3 * noise(0.6 * o[i], 0.6 * o[i + 2], 9);
-    o[i + 9] *= 0.45 + 0.55 * sm((o[i + 1] - wet) / 0.4);
+    o[i + 9] *= 0.45 + 0.55 * ease((o[i + 1] - wet) / 0.4);
   }
   facet(o, from);
   if (fallen) {

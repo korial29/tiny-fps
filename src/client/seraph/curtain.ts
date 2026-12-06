@@ -9,18 +9,12 @@ import type { Piece } from '../../shared/seraph/constants';
 import { LEVEL } from '../../shared/seraph/frame';
 import { IRON, RUST } from './constants';
 import { chain } from './chain';
-import { blend, clamp, noise, rbox, rnd, tone, tube } from './mesh';
+import { blend, noise, rbox, rnd, tone } from './mesh';
+import { clamp } from '../../shared/maths/clamp';
+import { tube } from '../shape/sweep';
+import { BAR, LINK, PITCH, SET } from './data';
 
 const iron = (p: Vec3, k = 1) => tone(blend(IRON, RUST, 0.6 * noise(p, 0.6) ** 2), k);
-
-/** How far in the sheet is set from the box's faces, metres. */
-const SET = 0.1;
-/** The rolled bar of the frame: its radius, a hair over the box's half-thickness. */
-const BAR = 0.55;
-/** A relief link: its length, its width, its bar across the wall and along it, metres. */
-const LINK = [6.6, 4.3, 0.11, 0.26];
-/** How far down one link's top stands from the last's: they interlock by the rest of their length. */
-const PITCH = 5.2;
 
 /** A link laid flat on a flank at `x`, centred on `c` (y, z), long along y: a stadium of a flat bar. */
 const flat = (o: number[], x: number, y: number, z: number, out: number) => {

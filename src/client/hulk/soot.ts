@@ -3,17 +3,15 @@
 // (scorch.ts's), makes the hole read as torn and burnt through: black at the edge, then a ring
 // of singed paint, browner, out to the rim.
 import { HULL as SHAPE, SHIP } from '../../shared/beach';
+import { clamp } from '../../shared/maths/clamp';
 import type { V } from './types';
 import { MID, face, ink } from './common';
 import { bites } from './scorch';
 import { ends, shell } from './hull';
+import { SOOT_LIFT as LIFT, SOOT_REACH as REACH } from './data';
 
 /** The burnt paint, singed brown at the rim, lit down to black at the opening's edge. */
 const SINGE = ink([0.2, 0.15, 0.11]);
-/** How far off the skin it lies, along its normal. */
-const LIFT = 0.025;
-/** How far it reaches past the edge for one metre of scorch.ts's bites. */
-const REACH = 1.2;
 
 /** A point of section n's flank on the side sg at (x, h), `e` off the skin, outward. */
 const on = (n: number, sg: number, x: number, h: number, e: number): V => {
@@ -64,8 +62,8 @@ export const soot = (n: number) => {
         const d = Math.hypot(dx, dh);
         const e = REACH * reach(s[i]);
         const [ox, oh] = [
-          Math.min(Math.max(x + (dx / d) * e, x0 + 0.05), x1 - 0.05),
-          Math.min(Math.max(h + (dh / d) * e, -6), 6.9),
+          clamp(x + (dx / d) * e, x0 + 0.05, x1 - 0.05),
+          clamp(h + (dh / d) * e, -6, 6.9),
         ];
         return [on(n, sg, x, h, LIFT), on(n, sg, ox, oh, LIFT)];
       });

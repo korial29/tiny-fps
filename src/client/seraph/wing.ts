@@ -12,13 +12,8 @@ import { limb } from './limb';
 import { ball, lerp, rnd } from './mesh';
 import { old } from './rib';
 import { smooth, vane } from './underwing';
+import { SHOULDER } from './data';
 
-/**
- * Where the arm leaves the body, under its first boxes: the arm before the head hangs from it too.
- * Its ball stays under the arm's top by more than a lip (reach.test.ts): the drop from the arm's
- * root to the basin's rim goes over it.
- */
-export const SHOULDER: Vec3 = [62.4, 11, 110.2];
 /** Where the primaries leave from: under the perch's rim. */
 const QUILLS = PERCH.x[0] - 1;
 
@@ -149,4 +144,3 @@ export const RINGS: Vec3[] = [167, 138].map(z => {
   const [x, top] = along2(ARM, z);
   return [x, top - 2.5, z];
 });
-export const HOLD: Vec3 = [30.5, 19.5, WING.root + 7.5];

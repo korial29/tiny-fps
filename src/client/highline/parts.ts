@@ -2,15 +2,23 @@
 // layer, the light): plain boxes, I-beams and bars between two points. Drawn only.
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
-import { STRIDE } from '../mesh';
+import { STRIDE, cross, sub, unit } from '../mesh';
 import { drum as drumOf } from '../render/prims/drum';
+import {
+  BASE_PLATE,
+  CAP_PLATE,
+  COLUMN_FLANGE,
+  COLUMN_FLANGE_LEAST,
+  COLUMN_PLATE,
+  COLUMN_WEB,
+  DARK,
+  FLANGE,
+  FLANGE_LEAST,
+  WEB,
+  ZED,
+} from './data';
 
 export type Out = number[];
-
-/** The light of structural steel: palette index 0 (white), dimmed to a dark grey steel. */
-export const DARK = 0.5;
-/** The light of a bright galvanised fitting. */
-export const BRIGHT = 0.85;
 
 /** Pushes the axis box min..max, six faces with level()'s world-metre texture coordinates. */
 export const cube = (out: Out, min: Vec3, max: Vec3, light = DARK, tex: number = TEX.STEEL) => {
@@ -51,14 +59,14 @@ export const ibeam = (
   h: number,
   light = DARK,
 ) => {
-  const f = Math.max(0.03, h * 0.12);
+  const f = Math.max(FLANGE_LEAST, h * FLANGE);
   const box = (lo: number, hi: number, y0: number, y1: number) => {
     const min: Vec3 = along == 0 ? [s0, y0, at + lo] : [at + lo, y0, s0];
     const max: Vec3 = along == 0 ? [s1, y1, at + hi] : [at + hi, y1, s1];
     cube(out, min, max, light);
   };
   box(-w / 2, w / 2, y - f, y);
-  box(-w * 0.12, w * 0.12, y - h + f, y - f);
+  box(-w * WEB, w * WEB, y - h + f, y - f);
   box(-w / 2, w / 2, y - h, y - h + f);
 };
 
@@ -75,14 +83,20 @@ export const column = (
   w: number,
   light = DARK,
 ) => {
-  const [h, f, t] = [w / 2, Math.max(0.025, w * 0.1), 0.03];
+  const [h, f, t] = [w / 2, Math.max(COLUMN_FLANGE_LEAST, w * COLUMN_FLANGE), COLUMN_PLATE];
   for (const s of [-1, 1]) {
     const [a, b] = [x + s * h, x + s * (h - f)];
     cube(out, [Math.min(a, b), y0 + t, z - h], [Math.max(a, b), y1 - t, z + h], light);
   }
-  cube(out, [x - h + f, y0 + t, z - w * 0.06], [x + h - f, y1 - t, z + w * 0.06], light);
-  cube(out, [x - h - 0.1, y0, z - h - 0.1], [x + h + 0.1, y0 + t, z + h + 0.1], light);
-  cube(out, [x - h - 0.05, y1 - t, z - h - 0.05], [x + h + 0.05, y1, z + h + 0.05], light);
+  cube(
+    out,
+    [x - h + f, y0 + t, z - w * COLUMN_WEB],
+    [x + h - f, y1 - t, z + w * COLUMN_WEB],
+    light,
+  );
+  const [b, c] = [BASE_PLATE, CAP_PLATE];
+  cube(out, [x - h - b, y0, z - h - b], [x + h + b, y0 + t, z + h + b], light);
+  cube(out, [x - h - c, y1 - t, z - h - c], [x + h + c, y1, z + h + c], light);
 };
 
 /**
@@ -103,21 +117,12 @@ export const bar = (
     return;
   }
   const t = d.map(v => v / l) as Vec3;
-  const cross = (p: Vec3, q: Vec3): Vec3 => [
-    p[1] * q[2] - p[2] * q[1],
-    p[2] * q[0] - p[0] * q[2],
-    p[0] * q[1] - p[1] * q[0],
-  ];
-  const norm = (v: Vec3): Vec3 => {
-    const m = Math.hypot(...v) || 1;
-    return v.map(x => x / m) as Vec3;
-  };
   let s = cross(t, side);
   if (Math.hypot(...s) < 1e-3) {
     s = cross(t, [1, 0, 0]);
   }
-  s = norm(s);
-  const r = norm(cross(s, t));
+  s = unit(s);
+  const r = unit(cross(s, t));
   const h = k / 2;
   const at = (p: Vec3, i: number, j: number): Vec3 =>
     [0, 1, 2].map(c => p[c] + s[c] * i * h + r[c] * j * h) as Vec3;
@@ -130,7 +135,7 @@ export const bar = (
   for (let e = 0; e < 4; e++) {
     const [i0, j0] = ring[e];
     const [i1, j1] = ring[(e + 1) % 4];
-    const n = norm([0, 1, 2].map(c => s[c] * (i0 + i1) + r[c] * (j0 + j1)) as Vec3);
+    const n = unit([0, 1, 2].map(c => s[c] * (i0 + i1) + r[c] * (j0 + j1)) as Vec3);
     const q: [Vec3, number, number][] = [
       [at(a, i0, j0), 0, 0],
       [at(b, i0, j0), l, 0],
@@ -163,10 +168,8 @@ export const plate = (
   light = DARK,
   tex: number = TEX.STEEL,
 ) => {
-  const e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-  const f = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
-  const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
-  const l = Math.hypot(...n) || 1;
+  const [e, f] = [sub(b, a), sub(d, a)];
+  const n = unit(cross(e, f));
   const [le, lf] = [Math.hypot(...e), Math.hypot(...f)];
   const c4: [Vec3, number, number][] = [
     [a, 0, 0],
@@ -175,7 +178,7 @@ export const plate = (
     [d, 0, lf],
   ];
   for (const i of [0, 1, 2, 0, 2, 3]) {
-    out.push(...c4[i][0], ...n.map(v => v / l), c4[i][1], c4[i][2], tex, light);
+    out.push(...c4[i][0], ...n, c4[i][1], c4[i][2], tex, light);
   }
 };
 
@@ -203,9 +206,6 @@ export const drum = (
     sides,
   );
 };
-
-/** The map is 240 m long: a point at z has its twin at ZED - z (map.ts flip()). */
-export const ZED = 240;
 
 /** The twin of the vertices `v` across the centre line z = ZED / 2: z and the normal's z turned over. */
 export const mirror = (v: number[]): number[] => {

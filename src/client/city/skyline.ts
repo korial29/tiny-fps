@@ -6,32 +6,35 @@ import { TEX } from '../../shared/types';
 import type { Brush, WorldDef } from '../../shared/world';
 import { dress, place, segment, smooth } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { FAR, MARKS, ROAD, SCALE, STREET, grid, scale } from './street';
+import {
+  CAPS,
+  CLOSE,
+  FAR,
+  GRASS,
+  LAWN_WALK,
+  LEAVES,
+  LOT,
+  MARKS,
+  NEAR,
+  ROAD,
+  SCALE,
+  SEED,
+  STREET,
+  TREE_IN,
+  TREE_PITCH,
+  TREE_STRAY,
+  TURF,
+} from './data';
+import { grid, scale } from './street';
 import { hash } from '../../shared/maths/hash';
 
-const SEED = 8;
-/** The side of a tower's lot, metres: a block is cut into lots about this big. */
-const LOT = 40;
-/** Blocks nearer than NEAR to the play area, metres, are the low ones; nearer than CLOSE, lower than its lowest roof. */
-const NEAR = 130;
-const CLOSE = 60;
-/** Caps colours: warm orange, sky blue, signal red, green. They colour the daylight on a near white paint. */
-const CAPS = [
-  [1, 0.45, 0.12],
-  [0.2, 0.6, 1],
-  [0.9, 0.15, 0.2],
-  [0.25, 0.85, 0.55],
-];
-/** A lawn's green on the paint, and its height over the street: the lots with no tower, and some round one. */
-const GRASS = [0.22, 0.5, 0.14];
-const TURF = 0.3;
 /** A park's lawn: the same green, its own tint so that trees() finds it. Whole blocks, and the near lots with no tower. */
 const PARK = [...GRASS];
 
 /** A lawn over a lot or a block, a paved walk of 2 m round it to the road's crossings: a park's unless `tint` says. */
 const lawn = (x0: number, x1: number, z0: number, z1: number, tint = PARK): Brush => ({
-  min: [x0 + 2, STREET, z0 + 2],
-  max: [x1 - 2, STREET + TURF, z1 - 2],
+  min: [x0 + LAWN_WALK, STREET, z0 + LAWN_WALK],
+  max: [x1 - LAWN_WALK, STREET + TURF, z1 - LAWN_WALK],
   top: TEX.PAINT,
   side: TEX.PAINT,
   tint: tint as Brush['tint'],
@@ -109,21 +112,19 @@ const CROWN = dress(
   ),
   [1, 1, 1],
 );
-const LEAVES = [
-  [0.17, 0.38, 0.11],
-  [0.13, 0.3, 0.1],
-  [0.24, 0.45, 0.13],
-  [0.32, 0.43, 0.12],
-];
 /** The trees of the parks out to MARKS, every 11 m or so, of many sizes and greens: vertices, drawn once. */
 export const trees = (def: WorldDef): number[] => {
   const out: number[] = [];
   const k = scale(def);
   for (const { min, max, tint } of skyline(def)) {
-    for (let x = min[0] + 8; tint == PARK && x < max[0] - 6; x += 11) {
-      for (let z = min[2] + 8; z < max[2] - 6; z += 11) {
+    for (let x = min[0] + TREE_IN; tint == PARK && x < max[0] - 6; x += TREE_PITCH) {
+      for (let z = min[2] + TREE_IN; z < max[2] - 6; z += TREE_PITCH) {
         const r = (n: number) => hash(Math.round(x), Math.round(z), SEED + 40 + n);
-        const at: [number, number, number] = [x + r(0) * 4 - 2, STREET + TURF, z + r(1) * 4 - 2];
+        const at: [number, number, number] = [
+          x + r(0) * TREE_STRAY - TREE_STRAY / 2,
+          STREET + TURF,
+          z + r(1) * TREE_STRAY - TREE_STRAY / 2,
+        ];
         const [m, size] = [k(at[0], at[2]), 0.7 + r(2) * 0.6];
         const [c, n, green] = [
           Math.cos(r(5) * 7),

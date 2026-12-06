@@ -2,14 +2,9 @@
 // up. The storey's band (facade.ts, 0.4 m each side of the floor line) hides the spandrel glass.
 import { put, type Layer } from './concrete';
 import { HS } from './ids';
-import { clamp, fbm, lattice } from './noise';
-
-const M = 4;
-/** A mullion's half width, and the transoms' heights in the storey (under the band, the fanlight's foot, over it). */
-const HALF = 0.025;
-const TRANSOMS = [0.4, 3, 3.6];
-/** The pale aluminium of the frames. */
-const FRAME = [176, 182, 190];
+import { clamp } from '../../../shared/maths/clamp';
+import { fbm, lattice } from './noise';
+import { FRAME_RGB as FRAME, MULLION as HALF, TILE as M, TRANSOMS } from '../data';
 
 /**
  * Glass between pale aluminium frames: a mullion each metre, a rounded cap with a dark gasket each

@@ -8,7 +8,35 @@ import type { WorldDef } from '../../shared/world';
 import { glow, tri } from '../flag';
 import { place } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { FAR as CITY, MARKS, PITCH, ROAD, STREET, grid, scale } from './street';
+import { ease } from '../shape/ease';
+import {
+  CAR,
+  CARS,
+  CAR_GLASS,
+  CAR_GLOW,
+  CAR_LIFT,
+  CYCLE,
+  FAR as CITY,
+  FAR_CARS,
+  GAP,
+  GREEN,
+  HEAD_LAMP,
+  LAG,
+  LIT,
+  MARKS,
+  NEAR_CAR,
+  PAINT,
+  PAST_MARKS,
+  PIECE,
+  PITCH,
+  ROAD,
+  SIZE,
+  SLOTS,
+  STOP_BACK,
+  STREET,
+  TAIL_LAMP,
+} from './data';
+import { grid, scale } from './street';
 import { hash } from '../../shared/maths/hash';
 import type { Out } from '../verts';
 import { ORIGIN, mesh } from '../store';
@@ -16,38 +44,13 @@ import type { Pieces } from '../store';
 import type { Quat } from '../rig';
 import { quadTris } from '../render/prims/quad';
 
-/** How much bigger than a real car (4.4 m) the cars are drawn: they are seen from 100 m up. */
-const SIZE = 1.3;
-/** Cars on the roads round the play area, and on the rest of the grid out to MARKS, fewer to the kilometre. */
-export const CARS = 64;
-export const FAR_CARS = 160;
-/** Crossings a lane of the far grid is cut into: each piece has its own cars, carried back to its start. */
-const PIECE = 4;
-/** Seconds of a cycle, of one axis' green (the other's starts half a cycle later), and between the starts of two cars of a queue. */
-export const CYCLE = 16;
-const GREEN = 6.5;
-const LAG = 0.4;
-/** Cars in a queue at most. */
-const SLOTS = 3;
-/** Metres from a crossing's centre to the bumper of the first car waiting, between the cars of a queue, and a car's length. */
-export const STOP = ROAD / 2 + 4;
-export const GAP = 8;
-export const LENGTH = 4.4 * SIZE;
+/** Metres from a crossing's centre to the bumper of the first car waiting, and a car's length. */
+export const STOP = ROAD / 2 + STOP_BACK;
+export const LENGTH = CAR * SIZE;
 /** Metres from the middle of the road to the middle of a lane. */
 const LANE = ROAD / 4;
-/** Beyond this distance a car is not drawn (the haze has it), beyond LIT it has no lamps, beyond NEAR_CAR no cabin. */
-const FAR = MARKS + 60;
-const LIT = 260;
-const NEAR_CAR = 90;
-/** Taxi yellow, white, black, red, blue, grey. */
-const PAINT = [
-  [0.95, 0.62, 0.03],
-  [0.9, 0.9, 0.88],
-  [0.04, 0.04, 0.045],
-  [0.7, 0.05, 0.06],
-  [0.08, 0.22, 0.7],
-  [0.5, 0.52, 0.55],
-];
+/** Beyond this distance a car is not drawn (the haze has it). */
+const FAR = MARKS + PAST_MARKS;
 
 /** One car: its lane, and its place in the queue it starts in. */
 export interface Car {
@@ -133,11 +136,10 @@ export const carAt = (car: Car, t: number): [number, number, number] => {
   const { axis, at, d, stops, cell, slot } = car;
   const s = t - (axis * CYCLE) / 2;
   const n = Math.floor(s / CYCLE);
-  const k = Math.min(Math.max((s - n * CYCLE - slot * LAG) / (GREEN - (SLOTS - 1) * LAG), 0), 1);
+  const e = ease((s - n * CYCLE - slot * LAG) / (GREEN - (SLOTS - 1) * LAG));
   const m = (((cell + n) % stops.length) + stops.length) % stops.length;
   const wait = (i: number) => stops[i] - d * (STOP + LENGTH / 2 + slot * GAP);
   const from = wait(m);
-  const e = k * k * (3 - 2 * k);
   const along = from + ((m + 1 < stops.length ? wait(m + 1) : from + d * PITCH) - from) * e;
   const size = m + 1 == stops.length ? 1 - e : m ? 1 : e;
   return axis ? [along, at + d * LANE, size] : [at - d * LANE, along, size];
@@ -175,13 +177,12 @@ const hull = (
 /** The car in model space (x right, y up, the front toward -z), white where the paint goes: the body, the cabin, the lamps. */
 const [BODY, CABIN, LAMPS] = (() => {
   const [body, cabin, lamps] = [[], [], []] as number[][];
-  const glass = [0.1, 0.13, 0.17];
   hull(body, 0.25, 0.85, [-0.95, 0.95, -2.2, 2.2], [-0.9, 0.9, -2.05, 2.05], [1, 1, 1], [1, 1, 1]);
-  hull(cabin, 0.85, 1.4, [-0.82, 0.82, -0.6, 1.5], [-0.7, 0.7, -0.15, 1.05], glass, [1, 1, 1]);
+  hull(cabin, 0.85, 1.4, [-0.82, 0.82, -0.6, 1.5], [-0.7, 0.7, -0.15, 1.05], CAR_GLASS, [1, 1, 1]);
   // A lamp is two small squares: on the end of the car, and on the top of the bonnet, which the sky sees.
   for (const [z, rgb] of [
-    [-1, [1, 0.95, 0.75]],
-    [1, [1, 0.08, 0.05]],
+    [-1, HEAD_LAMP],
+    [1, TAIL_LAMP],
   ] as [number, number[]][]) {
     for (const x of [-0.6, 0.6]) {
       const from = lamps.length;
@@ -200,7 +201,7 @@ const [BODY, CABIN, LAMPS] = (() => {
         [x + 0.3, 0.86, f],
       ];
       quad(lamps, z < 0 ? top : top.reverse(), rgb);
-      glow(lamps, from, 2.5);
+      glow(lamps, from, CAR_GLOW);
     }
   }
   return [body, cabin, lamps];
@@ -240,7 +241,7 @@ export const traffic = (def: WorldDef) => {
         [fx, 0, fz],
       ];
       // On the asphalt, which is raised with the distance (street.ts).
-      const at: Vec3 = [x, STREET + 0.12 * k(x, z) ** 2, z];
+      const at: Vec3 = [x, STREET + CAR_LIFT * k(x, z) ** 2, z];
       // Its axes are a turn about up, facing (fx, fz): as a quaternion for the store.
       const half = Math.atan2(-fx, -fz) / 2;
       const q: Quat = [0, Math.sin(half), 0, Math.cos(half)];

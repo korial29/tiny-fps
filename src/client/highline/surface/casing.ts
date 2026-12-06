@@ -3,12 +3,10 @@
 import { hash } from '../../../shared/maths/hash';
 import { put, type Layer } from './concrete';
 import { HS } from './ids';
-import { clamp, fbm, lattice, len, smooth } from './noise';
-
-const M = 4;
-
-/** The casing's paint, a light warm grey (the roofs' plant boxes, roof.ts, are the same white under the tint). */
-const PAINT = [228, 229, 225];
+import { clamp } from '../../../shared/maths/clamp';
+import { ease } from '../../shape/ease';
+import { fbm, lattice, len } from './noise';
+import { CASING_PAINT as PAINT, TILE as M } from '../data';
 
 /**
  * The texel (i, j) of a sheet-metal surface of panels `pw` by `ph` metres: a dark seam round each
@@ -104,7 +102,7 @@ export const lid: Layer = (px, o) => {
           h = 0.9;
         }
       }
-      const w = smooth(0.55, 0.75, wear(u, v)) * (0.6 + 0.4 * scuff(u * 128, v * 128));
+      const w = ease((wear(u, v) - 0.55) / (0.75 - 0.55)) * (0.6 + 0.4 * scuff(u * 128, v * 128));
       k *= 1 - 0.2 * w;
       put(
         px,

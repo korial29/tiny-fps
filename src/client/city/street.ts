@@ -3,33 +3,32 @@
 // whose gaps are paved. Drawn only: the physics never sees it. skyline.ts stands towers in the other
 // blocks, traffic.ts drives cars on the roads.
 import type { Brush, WorldDef } from '../../shared/world';
+import { clamp } from '../../shared/maths/clamp';
 import { face } from '../vision';
+import {
+  ASPHALT,
+  ASPHALT_LIFT,
+  DASH,
+  DASH_FROM,
+  DASH_PITCH,
+  EDGE_LINE,
+  FAR,
+  MARKS,
+  PAINT_LIFT,
+  PAVE,
+  PITCH,
+  PLAZA,
+  REACH,
+  ROAD,
+  SCALE,
+  STREET,
+  WALK,
+  WALK_LIFT,
+  WHITE,
+  YELLOW,
+  ZEBRA,
+} from './data';
 
-/** The ground of the city, metres: about 100 m under the roofs. */
-export const STREET = -80;
-/** The asphalt's width, and the distance between two roads' centres. */
-export const ROAD = 16;
-export const PITCH = 72;
-/** The paving between the play area and its first road. */
-const PLAZA = 10;
-/** How far the near grid reaches past the circle round the play area, metres: its crossings have crosswalks of bars. */
-const REACH = 150;
-/**
- * How far from the centre the city goes on, metres, inside the far clip (900 m): the grid carried
- * on, its markings out to MARKS, and a tower to a block (skyline.ts).
- */
-export const FAR = 820;
-/** The crosswalks at a crossing: a stripe across the road, and its depth. */
-const ZEBRA = 3;
-/** The pavement round a building, metres. */
-const WALK = 3;
-
-const [PAVE, ASPHALT, WHITE, YELLOW] = [
-  [0.3, 0.3, 0.29],
-  [0.09, 0.09, 0.1],
-  [0.8, 0.8, 0.78],
-  [0.85, 0.62, 0.08],
-];
 /** A crosswalk seen from afar: its bars cover half the road, so half white, half asphalt. */
 const BAND = WHITE.map((v, i) => (v + ASPHALT[i]) / 2);
 
@@ -63,14 +62,6 @@ export const grid = (def: WorldDef, out = REACH) => {
 export const deepen = ({ brushes, floor }: WorldDef): Brush[] =>
   brushes.map(b => (b.min[1] <= floor ? { ...b, min: [b.min[0], STREET, b.min[2]] } : b));
 
-/** Past this distance from the centre the markings are drawn wider, longer and higher, metres: they keep a pixel, and their depth over the asphalt. */
-export const SCALE = 300;
-/**
- * How far from the centre the markings and the traffic go, metres: past it the haze leaves a
- * twentieth of them, so they fade into it instead of ending.
- */
-export const MARKS = 640;
-
 /**
  * How much the street's paint is scaled at (x, z): 1 to SCALE from the centre, then in proportion
  * to the distance, up to MARKS. Widths and lengths go as it, lifts over the street as its square:
@@ -79,8 +70,7 @@ export const MARKS = 640;
 export const scale = (def: WorldDef) => {
   const box = area(def);
   const [cx, cz] = [(box[0] + box[1]) / 2, (box[2] + box[3]) / 2];
-  return (x: number, z: number) =>
-    Math.min(Math.max(Math.hypot(x - cx, z - cz) / SCALE, 1), MARKS / SCALE);
+  return (x: number, z: number) => clamp(Math.hypot(x - cx, z - cz) / SCALE, 1, MARKS / SCALE);
 };
 
 /**
@@ -98,10 +88,10 @@ export const street = (def: WorldDef): number[] => {
   const [cx, cz] = [(box[0] + box[1]) / 2, (box[2] + box[3]) / 2];
   rect(cx - 1e3, cz - 1e3, cx + 1e3, cz + 1e3, 0, PAVE);
   // The play area is one block: asphalt in its gaps, paved a few metres round each building.
-  rect(box[0], box[2], box[1], box[3], 0.12, ASPHALT);
+  rect(box[0], box[2], box[1], box[3], ASPHALT_LIFT, ASPHALT);
   for (const { min, max } of def.brushes) {
     if (min[1] <= def.floor) {
-      rect(min[0] - WALK, min[2] - WALK, max[0] + WALK, max[2] + WALK, 0.3, PAVE);
+      rect(min[0] - WALK, min[2] - WALK, max[0] + WALK, max[2] + WALK, WALK_LIFT, PAVE);
     }
   }
   const h = ROAD / 2;
@@ -120,7 +110,7 @@ export const street = (def: WorldDef): number[] => {
       cross.forEach((s, i) => {
         // The crossing's square once, from the roads along z.
         if (!a) {
-          put(-h, h, s - h, s + h, 0.12 * at(s) ** 2, ASPHALT);
+          put(-h, h, s - h, s + h, ASPHALT_LIFT * at(s) ** 2, ASPHALT);
         }
         if (mark(...xz(s))) {
           for (const e of [-1, 1]) {
@@ -129,7 +119,7 @@ export const street = (def: WorldDef): number[] => {
             if (next === undefined) {
               continue;
             }
-            const lift = 0.24 * at((s + next) / 2) ** 2;
+            const lift = PAINT_LIFT * at((s + next) / 2) ** 2;
             if (mine.includes(c) && theirs.includes(s)) {
               for (let j = 0; j < h; j++) {
                 put(2 * j - h + 0.5, 2 * j - h + 1.5, s + e * h, s + e * (h + ZEBRA), lift, WHITE);
@@ -144,14 +134,14 @@ export const street = (def: WorldDef): number[] => {
         }
         const mid = (s + cross[i + 1]) / 2;
         const m = at(mid);
-        put(-h, h, s + h, cross[i + 1] - h, 0.12 * m ** 2, ASPHALT);
+        put(-h, h, s + h, cross[i + 1] - h, ASPHALT_LIFT * m ** 2, ASPHALT);
         const [from, to] = [s + h + ZEBRA, cross[i + 1] - h - ZEBRA];
         if (to > from && mark(...xz(mid))) {
-          const [w, lift] = [0.4 * m, 0.24 * m ** 2];
-          put(0.4 - h, 0.4 - h + w, from, to, lift, WHITE);
-          put(h - 0.4 - w, h - 0.4, from, to, lift, WHITE);
-          for (let p = from + 2 * m; p + 4 * m < to; p += 9 * m) {
-            put(-w / 2, w / 2, p, p + 4 * m, lift, YELLOW);
+          const [w, lift] = [EDGE_LINE * m, PAINT_LIFT * m ** 2];
+          put(EDGE_LINE - h, EDGE_LINE - h + w, from, to, lift, WHITE);
+          put(h - EDGE_LINE - w, h - EDGE_LINE, from, to, lift, WHITE);
+          for (let p = from + DASH_FROM * m; p + DASH * m < to; p += DASH_PITCH * m) {
+            put(-w / 2, w / 2, p, p + DASH * m, lift, YELLOW);
           }
         }
       });

@@ -4,24 +4,34 @@
 // running along the wall never passes through one; a wall lamp lights that stretch instead.
 import { TEX } from '../../shared/types';
 import type { Brush } from '../../shared/world';
-import type { Vec3 } from '../mesh';
 import { chamferOf } from './bevel';
+import {
+  ALONG,
+  BESIDE,
+  BRIGHT,
+  CLEAR,
+  FIN,
+  FIN_IN,
+  FIN_LEAST,
+  LAMP,
+  LAMP_ARM,
+  LAMP_ARM_K,
+  LAMP_GLOW,
+  LAMP_PLATE,
+  LAMP_PLATE_HIGH,
+  LAMP_RUN,
+  LAMP_SHADE,
+  LAMP_SHADE_OUT,
+  LAMP_UNDER,
+  LAMP_UP,
+  LOWEST,
+  PILASTER,
+  PILASTER_LIGHT,
+} from './data';
 import type { Face } from './facade';
-import { LOWEST, around, crownOf, facesOf, isTower, off } from './facade';
+import { around, crownOf, facesOf, isTower, off, point } from './facade';
 import type { Out } from './parts';
-import { BRIGHT, bar, cube } from './parts';
-
-/** How far from a face a top counts as standing beside it, and how far along, metres. */
-const BESIDE = 1.3;
-const ALONG = 1;
-/** How high over a top beside a face the fins stay away: over a runner's head and his jump. */
-export const CLEAR = 3.4;
-/** The fins' pitch on glass and their depth; the pilasters' on concrete. */
-const FIN: [pitch: number, wide: number, deep: number] = [2, 0.1, 0.32];
-const PILASTER: [pitch: number, wide: number, deep: number] = [4, 0.45, 0.16];
-/** A lamp's pitch along a lit stretch, and its height over the top it lights. */
-const LAMP = 9;
-const LAMP_UP = 2.9;
+import { bar, cube } from './parts';
 
 /** The spans [y0, y1] of face f of b at s along it that are hidden in a neighbour flush on it, or kept clear over a top beside it. */
 const gaps = (b: Brush, f: Face, others: Brush[], s: number): [number, number][] =>
@@ -75,19 +85,17 @@ const beside = (b: Brush, f: Face, others: Brush[]) =>
       x => [x.max[1], Math.max(x.min[f.o], b.min[f.o]), Math.min(x.max[f.o], b.max[f.o])] as const,
     );
 
-/** The point d off face f, at s along it and y high. */
-const point = (f: Face, s: number, y: number, d: number): Vec3 => {
-  const v: Vec3 = [0, y, 0];
-  v[f.a] = f.at + (f.hi ? d : -d);
-  v[f.o] = s;
-  return v;
-};
-
 /** A wall lamp at s along face f, y high: a plate, an arm and a pale shade. */
 const lamp = (out: Out, f: Face, s: number, y: number) => {
-  cube(out, ...off(f, s - 0.12, s + 0.12, y - 0.2, y + 0.2, 0.03));
-  bar(out, point(f, s, y + 0.1, 0.03), point(f, s, y + 0.1, 0.38), 0.05);
-  cube(out, ...off(f, s - 0.18, s + 0.18, y - 0.05, y + 0.08, 0.5, -0.2), BRIGHT * 1.4, TEX.PAINT);
+  const [p, h, k] = [LAMP_PLATE, LAMP_PLATE_HIGH, LAMP_SHADE];
+  cube(out, ...off(f, s - p, s + p, y - h, y + h, 0.03));
+  bar(out, point(f, s, y + 0.1, 0.03), point(f, s, y + 0.1, LAMP_ARM), LAMP_ARM_K);
+  cube(
+    out,
+    ...off(f, s - k, s + k, y - 0.05, y + 0.08, LAMP_SHADE_OUT, -0.2),
+    BRIGHT * LAMP_GLOW,
+    TEX.PAINT,
+  );
 };
 
 /** The fins and lamps of the towers among `brushes`, their neighbours among `all`. */
@@ -102,22 +110,22 @@ export const fins = (brushes: Brush[], all: Brush[], floor: number): number[] =>
     const c = chamferOf(b);
     const crown = crownOf(b);
     for (const f of facesOf(b)) {
-      const [s0, s1] = [b.min[f.o] + c + 0.6, b.max[f.o] - c - 0.6];
+      const [s0, s1] = [b.min[f.o] + c + FIN_IN, b.max[f.o] - c - FIN_IN];
       const n = Math.floor((s1 - s0) / pitch);
       for (let k = 0; k <= n; k++) {
         const s = (s0 + s1) / 2 + (k - n / 2) * pitch;
-        for (const [y0, y1] of keep(LOWEST, crown, gaps(b, f, others, s), 0.5)) {
+        for (const [y0, y1] of keep(LOWEST, crown, gaps(b, f, others, s), FIN_LEAST)) {
           cube(
             out,
             ...off(f, s - wide / 2, s + wide / 2, y0, y1, deep),
-            b.side == TEX.CONCRETE ? 0.9 : BRIGHT,
+            b.side == TEX.CONCRETE ? PILASTER_LIGHT : BRIGHT,
             b.side == TEX.CONCRETE ? TEX.CONCRETE : TEX.STEEL,
           );
         }
       }
       for (const [t, a0, a1] of beside(b, f, others)) {
         const m = Math.floor((a1 - a0 - 2) / LAMP);
-        if (a1 - a0 < 4 || t + LAMP_UP > crown - 0.5) {
+        if (a1 - a0 < LAMP_RUN || t + LAMP_UP > crown - LAMP_UNDER) {
           continue;
         }
         for (let k = 0; k <= m; k++) {

@@ -78,11 +78,5 @@ export const grain = (n: number, seed: number) => {
   return g;
 };
 
-export const clamp = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
-export const smooth = (a: number, b: number, x: number) => {
-  const t = clamp((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-
 /** The length of (x, y): Math.hypot is several times slower, in a loop over every texel. */
 export const len = (x: number, y: number) => Math.sqrt(x * x + y * y);

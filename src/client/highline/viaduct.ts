@@ -8,6 +8,15 @@ import type { Brush } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import type { Tiers } from '../render/detail/tiers';
 import { close } from '../render/detail/tiers';
+import {
+  FOOT_BAND,
+  GIRDER_PROUD as PROUD,
+  PITCH,
+  RIVET,
+  STRIPE,
+  TOP_BAND,
+  TOP_BAND_END,
+} from './data';
 import type { Out } from './parts';
 import { cube } from './parts';
 
@@ -25,14 +34,6 @@ export const isPlateWall = (b: Brush, floor: number) => {
     Math.max(w, d) >= 8
   );
 };
-
-/** The runner's stripe on a free-standing wall, over its foot (vision.ts HAND), and a margin round it. */
-const STRIPE: [number, number] = [1.05, 1.6];
-/** The stiffeners' pitch and how far they and the bands stand off the plate. */
-const PITCH = 2;
-const PROUD = 0.025;
-/** The rivets' pitch, size and height. */
-const RIVET: [pitch: number, size: number, high: number] = [0.25, 0.05, 0.022];
 
 /** A rivet: a small four-sided dome (a pyramid) on the face at p, its normal n along axis a. */
 const rivet = (out: Out, p: Vec3, a: number, dir: number, tex: number, w: number) => {
@@ -78,8 +79,8 @@ export const girders = (
     const o = a == 0 ? 2 : 0;
     const [foot, top] = [b.min[1], b.max[1]];
     const bands: [number, number][] = [
-      [foot, foot + 0.9],
-      [top - 1.1, top - 0.25],
+      [foot, foot + FOOT_BAND],
+      [top - TOP_BAND, top - TOP_BAND_END],
     ];
     for (const hi of [0, 1]) {
       const at = (hi ? b.max : b.min)[a];
@@ -110,8 +111,8 @@ export const girders = (
       for (let k = 1; k < n; k++) {
         const s = s0 + ((s1 - s0) * k) / n;
         for (const [y0, y1] of [
-          [foot + 0.9, foot + STRIPE[0]],
-          [foot + STRIPE[1], top - 1.1],
+          [foot + FOOT_BAND, foot + STRIPE[0]],
+          [foot + STRIPE[1], top - TOP_BAND],
         ]) {
           if (y1 - y0 > 0.1) {
             cube(out, ...box(s - 0.06, s + 0.06, y0, y1, PROUD), w(b, 0.75), TEX.PAINT);

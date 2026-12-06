@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { HIGHLINE, ROOFTOPS } from '../../shared/map';
 import { STRIDE } from '../mesh';
-import { LOWLINE_ROOF, MIDTOWN_X, PLAZA_X, RAISED, SIGN_COLUMNS, supports } from './supports';
-import { ZED, mirror } from './parts';
+import { supports } from './supports';
+import { LOWLINE_ROOF, MIDTOWN_X, PLAZA_X, RAISED, SIGN_COLUMNS, ZED } from './data';
+import { mirror } from './parts';
 
 const has = (min: number[], max: number[]) =>
   HIGHLINE.brushes.some(

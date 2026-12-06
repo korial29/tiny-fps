@@ -5,7 +5,8 @@ import type { WorldDef } from '../../shared/world';
 import { STRIDE } from '../mesh';
 import { city, level, scenery } from '../render';
 import { skyline } from './skyline';
-import { FAR, MARKS, PITCH, ROAD, STREET, area, deepen, grid, scale, street } from './street';
+import { FAR, MARKS, PITCH, ROAD, STREET } from './data';
+import { area, deepen, grid, scale, street } from './street';
 
 const MAPS: [string, WorldDef][] = [
   ['HIGHLINE', HIGHLINE],

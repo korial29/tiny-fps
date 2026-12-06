@@ -5,58 +5,9 @@
 import { HIGHLINE } from '../../shared/map';
 import type { WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
+import { BRIGHT, LOWLINE_ROOF, MIDTOWN_X, PLAZA_X, RAISED, SIGN_COLUMNS } from './data';
 import type { Out } from './parts';
-import { BRIGHT, bar, column, cube, ibeam, mirror } from './parts';
-
-/** The raised brushes of red's half and of the centre this file holds up, [min, max] as in map.ts; supports.test.ts finds each in HIGHLINE. */
-export const RAISED = {
-  /** The banners on the Spire's west and south faces. */
-  bannerWest: [
-    [11.6, 12, 222],
-    [12, 25.8, 232],
-  ],
-  bannerSouth: [
-    [28, 12, 211.4],
-    [31, 25.5, 212],
-  ],
-  /** The viaduct's wall over the catch roof's gap, against the catch building's west face. */
-  viaduct: [
-    [14, 18, 147],
-    [15, 32, 164],
-  ],
-  /** The first ledge of Midtown's ladder up the Spire, across the gap between the forecourt and the tower. */
-  midtown: [
-    [33, 19, 209],
-    [37, 21.2, 212],
-  ],
-  /** The first ledge off the plaza toward Midtown. */
-  plaza: [
-    [36, 15, 135],
-    [40, 17.2, 138],
-  ],
-  /** The Lowline's sign to slide under. */
-  sign: [
-    [80, 15.7, 158],
-    [96, 17.7, 162],
-  ],
-  /** The glass canopy over the dais (centre). */
-  canopy: [
-    [34.6, 21.5, 112.6],
-    [52.2, 21.9, 127.4],
-  ],
-  /** The Spine's beam over the plaza (centre). */
-  beam: [
-    [15.35, 25.5, 106],
-    [15.85, 26, 134],
-  ],
-} satisfies Record<string, [Vec3, Vec3]>;
-
-/** The x of Midtown's three ledges against the Spire (map.ts ladder(33, 209, 7, ...)) and of the plaza's two (ladder(36, 135, 18, ...)). */
-export const MIDTOWN_X = [33, 40, 47];
-export const PLAZA_X = [36, 54];
-/** The roof under the Lowline's sign (map.ts roof(76, 138, 100, 181, 14.5)), and the x of the sign's columns. */
-export const LOWLINE_ROOF = 14.5;
-export const SIGN_COLUMNS = [80.65, 95.35];
+import { bar, column, cube, ibeam, mirror } from './parts';
 
 /**
  * A banner hung flat on a wall: a clamp bar across its top and its bottom, each held off the wall

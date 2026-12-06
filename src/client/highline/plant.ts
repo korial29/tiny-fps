@@ -7,10 +7,31 @@
 import { TEX } from '../../shared/types';
 import type { Brush } from '../../shared/world';
 import type { Vec3 } from '../mesh';
-import { EPS, chamferOf } from './bevel';
+import { chamferOf } from './bevel';
 import type { Tiers } from '../render/detail/tiers';
 import { close } from '../render/detail/tiers';
-import { DARK, bar, cube, drum, plate } from './parts';
+import {
+  BACKING,
+  DARK,
+  EPS,
+  FAN,
+  FAN_RING,
+  FAR_SLATS,
+  FRAME,
+  LAGGING,
+  LEAN,
+  PANEL,
+  PIPE,
+  PLANT_SLAT as SLAT,
+  PLINTH,
+  PROUD,
+  REACH,
+  STACK,
+  TRIM,
+} from './data';
+import type { Face as Side } from './facade';
+import { facesOf as sidesOf, point as at } from './facade';
+import { bar, cube, drum, plate } from './parts';
 import { ARCH } from './surface/ids';
 
 /** A ledge dressed as plant: a box with a steel top over concrete sides, standing above the kill floor (not a tower). */
@@ -20,40 +41,6 @@ export const isPlant = (b: Brush, floor: number) =>
 /** The brushes with the plant's on its casing (ids.ts), the others as they are. */
 export const encase = (brushes: Brush[], floor: number): Brush[] =>
   brushes.map(b => (isPlant(b, floor) ? { ...b, top: ARCH.LID, side: ARCH.CASING } : b));
-
-/** A stacked unit's height, metres: a box taller than one and a half is drawn as several. */
-const STACK = 2.2;
-/** The louvre slats' pitch and how far each leans out at its foot, metres (as the roofs' units, roof.ts). */
-const SLAT = 0.12;
-const LEAN = 0.06;
-/** A louvre panel's widest, its frame's width and how far the frame stands off the face, metres. */
-const PANEL = 1.7;
-const FRAME = 0.05;
-const PROUD = 0.07;
-/** How far a wall may stand from a face for the pipes to cross to it, metres. */
-const REACH = 2.5;
-/** The light of the casing's own trim, the plinth's and the pipes' lagging. */
-const TRIM = 0.95;
-const PLINTH = 0.35;
-/** The light of a louvre's far stand-in against its slats': the backing shows between them. */
-const FAR_SLATS = 0.8;
-const LAGGING = 0.22;
-
-/** A side of a box: its normal axis `a`, 1 for the max side, its plane `at`, the axis `o` along it. */
-type Side = { a: 0 | 2; hi: number; at: number; o: 0 | 2 };
-
-const sidesOf = (b: Brush): Side[] =>
-  ([0, 2] as const).flatMap(a =>
-    [0, 1].map(hi => ({ a, hi, at: (hi ? b.max : b.min)[a], o: (a == 0 ? 2 : 0) as 0 | 2 })),
-  );
-
-/** The point d off side f, s along it, y high. */
-const at = (f: Side, s: number, y: number, d: number): Vec3 => {
-  const v: Vec3 = [0, y, 0];
-  v[f.a] = f.at + (f.hi ? d : -d);
-  v[f.o] = s;
-  return v;
-};
 
 /** The box standing from d0 to d1 off side f, s0 to s1 along it, y0 to y1 high. */
 const slab = (f: Side, s0: number, s1: number, y0: number, y1: number, d0: number, d1: number) => {
@@ -101,7 +88,7 @@ const louvre = (t: Tiers, f: Side, s0: number, s1: number, y0: number, y1: numbe
     at(f, a, y0, 0.005),
     at(f, a, y1, 0.005),
     at(f, b, y1, 0.005),
-    0.45,
+    BACKING,
   );
   let low = y1 - 0.02;
   for (let y = y1 - 0.02; y - SLAT >= y0 - 1e-6; y -= SLAT) {
@@ -148,10 +135,10 @@ const louvres = (t: Tiers, f: Side, s0: number, s1: number, y0: number, y1: numb
 
 /** A fan flush in the lid at (x, z), radius r: a dark ring, the grille, a hub; far off, a plain grille of eight sides. */
 const fan = (t: Tiers, x: number, z: number, r: number, top: number) => {
-  drum(t.near, x, z, r + 0.07, top, top + 0.02, 16, DARK, ARCH.CASING);
+  drum(t.near, x, z, r + FAN_RING, top, top + 0.02, 16, DARK, ARCH.CASING);
   drum(t.near, x, z, r, top, top + 0.03, 16, 1, TEX.GRATE);
   drum(t.near, x, z, 0.14, top, top + 0.045, 10, PLINTH);
-  drum(t.far, x, z, r + 0.07, top, top + 0.03, 8, 1, TEX.GRATE);
+  drum(t.far, x, z, r + FAN_RING, top, top + 0.03, 8, 1, TEX.GRATE);
 };
 
 /** One ledge as plant: `all` the brushes round it, as drawn. */
@@ -184,7 +171,7 @@ const unit = (t: Tiers, b: Brush, all: Brush[]) => {
     }
   }
   // One fan in the middle of the lid, its dark ring kept 0.18 m inside the chamfered edge.
-  const r = Math.min(0.75, Math.min(max[0] - min[0], max[2] - min[2]) / 2 - c - 0.25);
+  const r = Math.min(FAN, Math.min(max[0] - min[0], max[2] - min[2]) / 2 - c - 0.25);
   fan(t, (min[0] + max[0]) / 2, (min[2] + max[2]) / 2, r, top);
   // Refrigerant pipes, lagged black, into the nearest wall: across the gap from the side facing
   // it, or along a side beside it into the wall it stands against.
@@ -199,7 +186,7 @@ const unit = (t: Tiers, b: Brush, all: Brush[]) => {
       [min[f.o] + 0.3 * (max[f.o] - min[f.o]), 0],
       [min[f.o] + 0.3 * (max[f.o] - min[f.o]) + 0.18, -0.1],
     ]) {
-      bar(o, at(f, s, y + dy, -0.1), at(f, s, y + dy, wall + 0.1), 0.09, LAGGING);
+      bar(o, at(f, s, y + dy, -0.1), at(f, s, y + dy, wall + 0.1), PIPE, LAGGING);
     }
     return;
   }
@@ -217,8 +204,8 @@ const unit = (t: Tiers, b: Brush, all: Brush[]) => {
     const p0 = at(g.f, from, y + dy, -0.02);
     const p1 = at(g.f, from, y + dy, d);
     const p2 = at(g.f, end + (f.hi ? 0.15 : -0.15), y + dy, d);
-    bar(o, p0, p1, 0.09, LAGGING);
-    bar(o, p1, p2, 0.09, LAGGING);
+    bar(o, p0, p1, PIPE, LAGGING);
+    bar(o, p1, p2, PIPE, LAGGING);
   }
   // The condensate drain: a thin pale pipe down the same side, from the unit to the foot.
   const dx = f.hi ? end - 0.35 : end + 0.35;

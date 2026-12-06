@@ -5,7 +5,8 @@ import { build } from '../../shared/world';
 import { STRIDE } from '../mesh';
 import { city, palette } from '../render/level';
 import { brush, worldOf } from '../../../test/render';
-import { CHAMFER, bevel, chamferOf } from './bevel';
+import { bevel, chamferOf } from './bevel';
+import { CHAMFER } from './data';
 
 const points = (v: number[]) =>
   Array.from({ length: v.length / STRIDE }, (_, i) => v.slice(i * STRIDE, i * STRIDE + 3));

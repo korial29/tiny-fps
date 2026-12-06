@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HIGHLINE, ROOFTOPS } from '../../shared/map';
 import type { WorldDef } from '../../shared/world';
 import { HAZE, FOG_LAYER, FOG_RISE, fogDepth, fogOf, fogRef } from '../render';
-import { STREET } from '../city/street';
+import { STREET } from '../city/data';
 import { SKY, worldOf } from '../../../test/render';
 
 describe('the height fog', () => {

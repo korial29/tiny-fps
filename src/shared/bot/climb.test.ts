@@ -36,8 +36,10 @@ const scale = (key: string, e: Edge, secs = 20) => {
 describe('Bot: a xenomorph up a wall (movement.ts)', () => {
   for (const key of Object.keys(MAPS)) {
     it(`climbs each wall of its mesh on ${key}`, () => {
-      const climbs = navOf(build(MAPS[key]), true).out.flatMap(es =>
-        es.filter(e => e.legs?.[0].k === 'climb'),
+      // Not out of the water: Landfall's ways out of it are beach/swim.bot.test.ts's.
+      const nav = navOf(build(MAPS[key]), true);
+      const climbs = nav.out.flatMap((es, i) =>
+        nav.polys[i].wet ? [] : es.filter(e => e.legs?.[0].k === 'climb'),
       );
       const failed = climbs.filter(e => {
         const r = scale(key, e);

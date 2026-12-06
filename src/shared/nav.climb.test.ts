@@ -8,9 +8,15 @@ import type { Edge, Step, Vec3 } from './nav';
 import { build } from './world';
 import type { World } from './world';
 
+/** The links flown as a climb, but out of the water (nav/swim.ts, Landfall's: a man's too). */
+const dry = (w: World, climbs: boolean): Edge[] => {
+  const nav = navOf(w, climbs);
+  return nav.out.flatMap((es, i) =>
+    nav.polys[i].wet ? [] : es.filter(e => e.legs?.[0].k === 'climb'),
+  );
+};
 /** The xenomorph's climbs of a world: its mesh's links flown as a climb. */
-const climbsOf = (w: World): Edge[] =>
-  navOf(w, true).out.flatMap(es => es.filter(e => e.legs?.[0].k === 'climb'));
+const climbsOf = (w: World): Edge[] => dry(w, true);
 
 /** The metres of a way from `from`. */
 const length = (from: Vec3, steps: Step[]): number => {
@@ -41,11 +47,7 @@ describe("the xenomorph's climbs (nav.ts)", () => {
 
   it("are the xenomorph's alone: the other classes' mesh has none", () => {
     for (const def of Object.values(MAPS)) {
-      expect(
-        navOf(build(def))
-          .out.flat()
-          .some(e => e.legs?.[0].k === 'climb'),
-      ).toBe(false);
+      expect(dry(build(def), false)).toEqual([]);
     }
   });
 

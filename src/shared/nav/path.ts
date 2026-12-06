@@ -135,6 +135,8 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] 
       break;
     }
     const [x, z] = [at[2 * i], at[2 * i + 1]];
+    // Across deep water it swims, slower than it runs.
+    const pace = nav.polys[i].wet ? PACE / nav.swim : PACE;
     for (const e of nav.out[i]) {
       if (done[e.to]) {
         continue;
@@ -146,13 +148,13 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] 
         // Its own route's links cheaper, the others' dearer: the walks between are everyone's.
         const other = e.route! < 0 || prefer < 0 ? 1 : e.route === prefer ? 1 / OTHER : OTHER;
         c =
-          flat(x, z, fx, fz) / PACE +
+          flat(x, z, fx, fz) / pace +
           e.cost * other * (1 + (e.fails ?? 0)) +
           (e.toll && other > 1 ? AREA : 0);
         p = [e.end![0], e.end![2]];
       } else {
         p = nearest(e.a!, e.b!, x, z);
-        c = flat(x, z, p[0], p[1]) / PACE + (e.pass === PASS.HOP ? HOP_COST : e.pass ? DOWN : 0);
+        c = flat(x, z, p[0], p[1]) / pace + (e.pass === PASS.HOP ? HOP_COST : e.pass ? DOWN : 0);
       }
       c += nav.polys[e.to].low && !nav.polys[i].low ? DUCK_COST : 0;
       // Onto a crossing of another route than its own, by a portal or a link.

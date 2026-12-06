@@ -45,7 +45,7 @@ const crossing = (from: Vec3, steps: Step[]): number => {
 };
 
 describe('LANDFALL, the bots’ map', () => {
-  it('has no floor under deep water: every rectangle of the bed is waded, 0.3 m and more over the depth', () => {
+  it('wades the bed 0.3 m and more over the depth, and swims the deep water at the swimming level', () => {
     const wet = nav.polys.filter(p => p.r);
     expect(wet.length).toBeGreaterThan(400);
     for (const p of nav.polys) {
@@ -319,18 +319,18 @@ describe('LANDFALL, a bot alone with the real physics', () => {
     }
   });
 
-  it('stays out of the deep water: a flag out of its depth is waited for at the edge of the shallows', () => {
+  it('swims out to a flag dropped out of its depth (the user, 2026-12-06), never put back at a spawn', () => {
     // Dropped where nobody stands, 8 m past the last bed that is waded.
     const lost: FlagState = { state: FLAG.DROPPED, by: 0, x: 8, y: -2.2, z: 175, left: 600 };
     const f = flight(2, 0, 30, {
       from: [30, walked(30, 175), 175],
       sight: { flags: [home, lost] },
-      done: () => false,
+      done: p => Math.hypot(p.x - lost.x, p.z - lost.z) < 1,
     });
     expect(f.put).toBe(false);
     expect(f.low).toBeGreaterThan(DEPTH + 0.2);
-    expect(f.state.x).toBeLessThan(22);
-    expect(Math.abs(f.state.z - 175)).toBeLessThan(4);
+    expect(f.state.mode).toBe(MODE.SWIM);
+    expect(f.seconds).toBeLessThan(10);
   });
 
   it('swims out of the lagoon by the sand when it falls in by a float, not at the float’s side', () => {

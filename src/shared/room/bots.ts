@@ -29,8 +29,20 @@ export const thinking = {
       state: q.state,
       ...(q.bot ? { bot: true } : {}),
     }));
-    const { packs = [] } = this.world.def;
+    const {
+      packs = [],
+      ammo = [],
+      cells = [],
+      vests = [],
+      furies = [],
+      plates = [],
+    } = this.world.def;
     const health = packs.filter((_, k) => !this.gone[k]);
+    // The power-ups there now, by their place in `gone` (duel.ts heal()): the super armour only to
+    // a class that wears armour.
+    const first = packs.length + ammo.length + cells.length + vests.length;
+    const fury = furies.filter((_, k) => !this.gone[first + k]);
+    const plate = plates.filter((_, k) => !this.gone[first + furies.length + k]);
     const errands = this.errands(players);
     // Each team's roles, once a tick and before any bot moves: the same for all of them.
     // Nobody has a team in deathmatch.
@@ -66,6 +78,7 @@ export const thinking = {
           kit: this.kit(p),
           hunters,
           packs: health,
+          boons: this.kit(p).gear ? [...fury, ...plate] : fury,
           squad: squads[p.info.team],
           ...(survival ? { swarm: true } : {}),
           ...(solo ? { solo: true } : {}),

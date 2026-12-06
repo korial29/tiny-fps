@@ -10,6 +10,8 @@ export interface Poly {
   r?: boolean;
   /** Under something too low to stand: gone through crouched. */
   low?: boolean;
+  /** Deep water, swum at its level (`y`, the feet's): left onto a top by a climb out (portals()). */
+  wet?: boolean;
 }
 
 /** How a body goes through a portal: walks either way, drops down it, or jumps up onto a box. */
@@ -43,6 +45,8 @@ export interface Nav {
   route: Int8Array;
   /** How many routes the world has for its bots to spread over: ROUTES', or Landfall's five ways. */
   ways: number;
+  /** How many times longer a metre swum takes than one run, for the class the map is built for. */
+  swim: number;
 }
 
 /** A point a bot goes to: walking, or flying a leg there (`edge` the link of the leg). */

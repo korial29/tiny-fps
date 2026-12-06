@@ -36,6 +36,8 @@ export interface Sight {
   squad?: Squad;
   /** The health packs there now, not taken. */
   packs?: readonly Vec3[];
+  /** The power-ups there now that it would take (a double damage; a super armour for a class with armour). */
+  boons?: readonly Vec3[];
   /** The bots that shot to hit each enemy last tick, by the enemy's id (Bot.hunting): TOKENS of them hit, the others miss. */
   hunters?: ReadonlyMap<number, readonly number[]>;
   /** Survival: it hunts the nearest enemy up, wherever he is, and nothing else (room/waves.ts). */

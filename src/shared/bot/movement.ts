@@ -3,6 +3,7 @@ import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
 import { GRAB_MAX } from '../constants/movement';
 import { WADE, navOf, stoops } from '../nav';
 import { floorAt, forward, gravity, norm } from '../physics';
+import { surface } from '../physics/control';
 import { aim, air, airborne, hanging, hold } from '../routes/legs';
 import type { Leg } from '../routes/legs';
 import { MODE } from '../types';
@@ -30,6 +31,7 @@ import {
   SPRINT,
   STUCK_JUMP,
   STUCK_PLAN,
+  SWIM_TRY,
   TREAD,
   WIDE,
 } from './constants';
@@ -45,9 +47,9 @@ export class BotMove extends BotState {
   protected pilot(p: PlayerState): Move {
     const s = this.steps[this.step];
     const afloat = p.mode === MODE.SWIM;
-    // In the water no leg is flown (no jump): the link that put it there costs more, and a new way
-    // is planned from where it floats.
-    if (s?.leg && afloat) {
+    // In the water no leg is flown but a climb out (no jump): the link that put it there costs
+    // more, and a new way is planned from where it floats.
+    if (s?.leg && afloat && s.leg.k !== 'climb') {
       if (s.edge) {
         s.edge.fails = (s.edge.fails ?? 0) + 1;
       }
@@ -172,6 +174,8 @@ export class BotMove extends BotState {
     const [fx, fz] = forward(yaw);
     const hurts = (SAFE * FALL_SAFE ** 2) / (2 * gravity(w));
     const far = Math.max(ahead, AHEAD + BRAKE * Math.sqrt(p.vx ** 2 + p.vz ** 2));
+    const sea = w.def.water === undefined ? -Infinity : surface(w);
+    const swims = p.mode === MODE.SWIM || (this.steps[this.step]?.to[1] ?? Infinity) <= sea + 0.05;
     // A floor under any part of the body holds it, as the physics has it: along a beam's edge too.
     for (let t = 0.5; t <= far; t += 0.5) {
       const [x, z] = [p.x + fx * t, p.z + fz * t];
@@ -181,8 +185,10 @@ export class BotMove extends BotState {
         floorAt(w, x - fz * PLAYER_R, z + fx * PLAYER_R, y),
         floorAt(w, x + fz * PLAYER_R, z - fx * PLAYER_R, y),
       );
-      // A drop that hurts, or a bed too near the kill floor (Landfall's lagoon): no way.
-      if (under < Math.max(p.y - hurts, w.def.floor + WADE)) {
+      // A drop that hurts, or a bed too near the kill floor (Landfall's lagoon): no way. Deep water
+      // is one to a swimmer and to a bot whose way goes into it: it swims there, and no fall into
+      // it hurts.
+      if (!(swims && under < sea) && under < Math.max(p.y - hurts, w.def.floor + WADE)) {
         return false;
       }
     }
@@ -378,8 +384,10 @@ export class BotMove extends BotState {
       f.ran = true;
       return up;
     }
+    // Out of the water (portals(), nav/swim.ts): swum to, and pulled onto or climbed the same way.
+    const afloat = p.mode === MODE.SWIM;
     if (f.k < 0) {
-      const run = go(leg.at[0], leg.at[1], 0.2, FORWARD | SPRINT);
+      const run = go(leg.at[0], leg.at[1], afloat ? 0.6 : 0.2, FORWARD | SPRINT);
       if (run) {
         return run;
       }
@@ -388,7 +396,16 @@ export class BotMove extends BotState {
     if (p.ground && (f.ran || p.y > leg.y - 0.3 || ++f.k > CLIMB_TRY)) {
       return this.landed(p, leg);
     }
-    return p.ground ? up : { keys: 0, yaw: p.yaw, free: false, exact: true };
+    if (afloat && (f.ran || ++f.k > SWIM_TRY)) {
+      // Back in the water, or no way out where it swims: the link costs more, a new way.
+      const e = this.steps[this.step]?.edge;
+      if (e) {
+        e.fails = (e.fails ?? 0) + 1;
+      }
+      this.goal = undefined;
+      return { keys: 0, yaw: p.yaw, free: false, exact: true };
+    }
+    return p.ground || afloat ? up : { keys: 0, yaw: p.yaw, free: false, exact: true };
   }
 
   /**

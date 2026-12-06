@@ -1,6 +1,7 @@
 import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
 import { LOW_H } from '../constants/movement';
 import { ground } from '../relief';
+import { surface } from '../physics/control';
 import { near } from '../world';
 import type { World } from '../world';
 import type { Poly, Rect } from './types';
@@ -56,10 +57,14 @@ const merge = (rs: Rect[]): Rect[] => {
 export const heightAt = (w: World, p: Poly, x: number, z: number): number =>
   p.r ? ground(w, x, z) : p.y;
 
-/** The relief's ground as rectangles of whole squares, none over the hole, a pit, past the bound or in too deep. */
-const lowlands = (w: World): Rect[] => {
+/**
+ * The relief's ground as rectangles of whole squares, none over the hole, a pit or past the bound:
+ * the squares a body stands in (`dry`), or, with `wet`, the deep water's within the bound, where it
+ * swims (WorldDef.water; the user, 2026-12-06: the bots swim out to the islets and to a swimmer).
+ */
+const lowlands = (w: World, wet = false): Rect[] => {
   const r = w.relief;
-  if (!r) {
+  if (!r || (wet && w.def.water === undefined)) {
     return [];
   }
   const { x0, z0, cell, nx, nz, hole, pitted, bound } = r;
@@ -73,15 +78,19 @@ const lowlands = (w: World): Rect[] => {
     for (let i = 0; i < mx; i++) {
       const q: Rect = [x0 + i * cell, z0 + j * cell, x0 + (i + 1) * cell, z0 + (j + 1) * cell];
       let inside = true;
+      let shallow = true;
       for (const [x, z] of [
         [q[0], q[1]],
         [q[2], q[1]],
         [q[0], q[3]],
         [q[2], q[3]],
       ]) {
-        inside &&= ((x - cx) / ea) ** 2 + ((z - cz) / eb) ** 2 <= 1 && ground(w, x, z) >= dry;
+        inside &&= ((x - cx) / ea) ** 2 + ((z - cz) / eb) ** 2 <= 1;
+        shallow &&= ground(w, x, z) >= dry;
       }
-      free[i + j * mx] = +(inside && !over(q, hole) && !pitted[i + j * nx]?.some(p => over(q, p)));
+      // A square half in the deep water is the swimmers': the walkers' end where all of it is dry.
+      const ours = inside && (wet ? !shallow : shallow);
+      free[i + j * mx] = +(ours && !over(q, hole) && !pitted[i + j * nx]?.some(p => over(q, p)));
     }
   }
   const out: Rect[] = [];
@@ -123,7 +132,8 @@ const lowlands = (w: World): Rect[] => {
 export const floors = (w: World): Poly[] => {
   const { brushes, floor, fires } = w.def;
   const polys: Poly[] = [];
-  const add = (q: Rect, y: number, r: boolean, self: number) => {
+  // `wet`: a rectangle of deep water at the swimming level (Poly.wet).
+  const add = (q: Rect, y: number, r: boolean, self: number, wet = false) => {
     const s = Math.max(q[2] - q[0], q[3] - q[1]) / 2 + KEEP;
     let rs = [q];
     // The floor under what hangs low, and what stands on the floor, to take off it.
@@ -164,7 +174,7 @@ export const floors = (w: World): Poly[] => {
       const k = top - hi <= STEP_H ? 0 : KEEP;
       const h: Rect = [b.min[0] - k, b.min[2] - k, b.max[0] + k, b.max[2] + k];
       rs = rs.flatMap(c => cut(c, h));
-      if (!r && b.min[1] >= y + LOW_H + 0.1) {
+      if (!r && !wet && b.min[1] >= y + LOW_H + 0.1) {
         low.push([0, 1, 2, 3].map(n => (n < 2 ? Math.max : Math.min)(h[n], q[n])) as Rect);
       } else {
         solid.push(h);
@@ -192,8 +202,8 @@ export const floors = (w: World): Poly[] => {
     for (const c of merge(rs)) {
       const [x, z] = [(c[0] + c[2]) / 2, (c[1] + c[3]) / 2];
       // A slab the relief buries is no floor.
-      if (c[2] - c[0] > 0.1 && c[3] - c[1] > 0.1 && (r || ground(w, x, z) <= y + 0.05)) {
-        polys.push({ q: c, y, ...(r ? { r } : {}) });
+      if (c[2] - c[0] > 0.1 && c[3] - c[1] > 0.1 && (r || wet || ground(w, x, z) <= y + 0.05)) {
+        polys.push({ q: c, y, ...(r ? { r } : {}), ...(wet ? { wet } : {}) });
       }
     }
   };
@@ -205,6 +215,9 @@ export const floors = (w: World): Poly[] => {
   });
   for (const q of lowlands(w)) {
     add(q, 0, true, -1);
+  }
+  for (const q of lowlands(w, true)) {
+    add(q, surface(w), false, -1, true);
   }
   return polys;
 };

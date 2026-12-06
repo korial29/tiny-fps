@@ -18,7 +18,7 @@ import type { Out } from '../verts';
  * waist from the front (radians), the waist's half width and its depth on him and on her, how far
  * out of the waist they stand (on the sash), and their blade's and grip's lengths.
  */
-const KUNAI = {
+export const KUNAI = {
   a: [0.62, 0.84, 1.06],
   wide: 0.172,
   deep: [0.134, 0.126],

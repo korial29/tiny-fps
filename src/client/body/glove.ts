@@ -80,6 +80,8 @@ export const hand = (
   hook = 0,
   /** How far the little finger closes past the others toward a fist, 0 to 1, unhooked (an archer's draw). */
   little = 0,
+  /** The ninja's glove (Grip's `kote`): its steel plate's layer. */
+  kote?: number,
 ) => {
   // A hand is built in its own space, the same as long as nothing it is made of changes (a grip
   // held, the hand at rest): some ten thousand vertices that are then only carried to the wrist.
@@ -87,7 +89,7 @@ export const hand = (
   // to frame, and every frame built the hand again.
   [curl, point, push, cup, little] = [curl, point, push, cup, little].map(tidy);
   to &&= to.map(tidy) as Vec3;
-  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${grow} ${spread} ${hook} ${little}`;
+  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${grow} ${spread} ${hook} ${little} ${kote}`;
   let m = BUILT.get(key);
   if (!m) {
     if (BUILT.size >= KEPT) {
@@ -109,6 +111,7 @@ export const hand = (
         spread,
         hook,
         little,
+        kote,
       )),
     );
     // Grown about the wrist, the origin here: the claws' from the wrist's cuff on.
@@ -180,6 +183,7 @@ const shape = (
   spread = 1,
   hook = 0,
   little = 0,
+  kote?: number,
 ): number[] => {
   /** Finger i's phalanges (index to little): the index straightened by `point`, the little finger closed by `little`. */
   const bones = (i: number) =>
@@ -515,6 +519,7 @@ const shape = (
     CS,
     f => (paint = f),
     l => (layer = l),
+    kote,
   );
   return out;
 };

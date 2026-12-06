@@ -87,7 +87,8 @@ export const chestLow = (a: number) => {
 /**
  * The ninja's vest: the bottom of its chest piece at the sides, how far its chevron dips at the
  * middle (and the lames' under it), how far its neckline dips at the middle, its top over the chest
- * on him and on her, the lames' height and the gap between two pieces.
+ * on him and on her, the lames' height and the gap between two pieces; how far each lame reaches up
+ * under the piece over it across that gap, and how much nearer the skin each lame down is set.
  */
 export const VEST = {
   y: 1.278,
@@ -96,6 +97,8 @@ export const VEST = {
   top: [1.5, 1.462],
   lame: 0.06,
   gap: 0.012,
+  lap: 0.016,
+  step: 0.0022,
 };
 /** How far a piece of the vest dips at the angle a: a chevron, its point down the middle. */
 export const chevron = (a: number) => VEST.dip * Math.max(0, 1 - Math.abs(a) / 40);
@@ -146,5 +149,3 @@ export const FLANK = 88.5;
 export const SHIELD = [9, 34];
 /** The back piece's top at `b` degrees off the spine, before the shield's fall. */
 export const bladeTop = (b: number) => BACK.top + BACK.rise * smooth(0, 35, b);
-/** How far the ninja's bracers stand off the forearm: half a plate's thickness. */
-export const BRACER = 0.006;

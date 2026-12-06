@@ -57,9 +57,9 @@ export const VENTS = [0, 1].map(b =>
  * The ninja's details (the user, 2026-11-13: more detail on his armour), as DETAILS on his own
  * pieces: a seam down the chest piece, what its cut down the sternum leaves of it (NOTCH); a rivet
  * each side of each lame; a groove down each side of the back piece, a rivet each side of each back
- * lame, as the belly's; a band at each end of the bracers with three slits between them; a groove
- * down each shin guard, a rivet each side of its top. And by build, the vents (VENTS) and 忍 on the
- * left pec (SIGNS).
+ * lame, as the belly's; a groove down each shin guard, a rivet each side of its top. And by build,
+ * the vents (VENTS) and 忍 on the left pec (SIGNS). None on the bracers: the forearm guards cover
+ * them (ninja/kote.ts).
  */
 export const NINJA_DETAILS = [
   [PART.TRUNK, 0, 0, 1.38, 0, 0.1, 0.0012, 1],
@@ -73,8 +73,6 @@ export const NINJA_DETAILS = [
     }),
   ),
   [PART.TRUNK, 0, 160, 1.33, 0, 0.09, 0.0013, 0],
-  ...[1.005, 1.125].map(y => [PART.ARM, 0.222, 90, y, 90, 0.05, 0.0013, 0]),
-  ...[1.05, 1.065, 1.08].map(y => [PART.ARM, 0.222, 90, y, 90, 0.018, 0.0011, 0]),
   [PART.LEG, 0.1, 0, 0.3, 0, 0.2, 0.0013, 0],
   ...[-40, 40].map(a => [PART.LEG, 0.1, a, 0.415, 0, 0.007, 0.0035, 0]),
 ];

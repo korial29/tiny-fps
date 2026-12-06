@@ -119,6 +119,13 @@ export const TUBE = -1.19;
  */
 export const TWILL = -1.135;
 /**
+ * Forged steel, slightly blued (the ninja's shoulder pads, the user, 2026-12-06: a white patch
+ * under the sun, black splatter for scratches): fine light scratches and a faint brushing on its
+ * rest place, a small tight highlight and a blue sky sheen (STEEL_GLSL in ninja/steel.ts). Out of
+ * GLOSS's band and SHINE's (-1.15 down), so neither clear coat nor wear chips reach it.
+ */
+export const FORGED = -1.145;
+/**
  * Woven cloth (the ninja's hood, the user, 2026-11-17: a weave on it), on its rest place: a plain
  * weave of threads round the piece's upright axis and up it, each over one and under the next, a
  * bump and a tone, and a slow mottle. Lit like -1, whose band of the shader's SPEC row it is in.

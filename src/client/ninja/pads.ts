@@ -4,12 +4,14 @@
 // discreet, but over the shoulders) and turned down onto the arm at its end. A
 // piece of their own, built once for the right shoulder and mirrored: carried at the arm's joint,
 // turned as the collarbone is and a little as the arm (so it lifts when the arm does). And his collar,
-// on the chest at the neck's foot.
-import { GLOSS, STRIDE, TWILL } from '../mesh';
+// on the chest at the neck's foot (collar.ts).
+import { FORGED, GLOSS, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
+import { COLLAR_CLOTH, collar } from './collar';
+import { HOLE, LACE, LACE_DARK, LACE_SHADE, PUNCHED, lacing } from './lacing';
 import { ID, ORIGIN, mesh } from '../store';
 import type { Pieces } from '../store';
 import type { Out } from '../verts';
@@ -23,12 +25,6 @@ export const LAMES = [
   [-0.058, 0.06, 0.102, 0.063],
   [-0.066, 0.03, 0.089, 0.073],
 ];
-/**
- * His collar, standing round the back of the neck and open in front: how far round from the back it
- * goes each side (rad), its radius at its foot and how much wider at its top, its foot under the
- * neck's joint, and its height at the back and at its ends.
- */
-export const COLLAR = { a: 2.5, r: 0.085, flare: 0.035, foot: -0.035, back: 0.12, end: 0.05 };
 /** How far a lame rises to its point, how far its edges fall from its crease, its thickness, and the share of the arm's turn it takes. */
 // Its point no longer kicks up (the user, 2026-11-17: fold it down onto the arm): it turns down, RISE under 0.
 const [RISE, FALL, THICK, LIFT] = [-0.015, 0.075, 0.007, 0.55];
@@ -81,24 +77,55 @@ export const AFT = { wide: 1.2, fall: 1.3 };
  */
 export const CROWN = 2;
 
+/** A lame's half width at `v` along it, a share of its widest: straight, then a plain round end. */
+// A plain round end (the user, 2026-11-17: a simpler edge; it tapered straight to a point, three of
+// them a zigzag).
+const across = (v: number) =>
+  v < WIDE ? 0.85 + (0.15 * v) / WIDE : Math.sqrt(Math.max(1 - ((v - WIDE) / (1 - WIDE)) ** 2, 0));
+
+/**
+ * Each lame's rolled edge (the user, 2026-12-06: the lames merged into one flat face): within
+ * `width` of its outline (m) its top turns down, `drop` at the very edge, and is drawn `light` times
+ * the steel's colour (under 2, BAND's shade code), so each lame's edge catches the light over the one
+ * under it.
+ */
+export const BEVEL = { width: 0.006, drop: 0.0035, light: 1.9 };
+
+/** How far the point at `u`, `v` of lame `i` is from its outline (m), roughly: along its sides, then round its end. */
+const edge = (i: number, u: number, v: number) => {
+  const l = LAMES[i];
+  const az = l[2] * (u < 0 ? FORE : AFT).wide;
+  if (v <= WIDE) {
+    return (1 - Math.abs(u)) * across(v) * az;
+  }
+  // Round the end, an ellipse of these half axes: the share of the way out from its middle, times
+  // its radius that way.
+  const ax = (l[1] - l[0]) * (1 - WIDE);
+  const t = (v - WIDE) / (1 - WIDE);
+  const zz = Math.abs(u) * Math.sqrt(Math.max(1 - t * t, 0));
+  const r = Math.hypot(t, zz);
+  return ((1 - r) * Math.hypot(ax * t, az * zz)) / r;
+};
+
 /** The lame `i` at `u` across it (-1 its front edge, 1 its back) and `v` along it, `d` under its top. */
 const at = (i: number, u: number, v: number, d = 0): Vec3 => {
   const l = LAMES[i];
-  // A plain round end (the user, 2026-11-17: a simpler edge; it tapered straight to a point, three
-  // of them a zigzag).
-  const w = v < WIDE ? 0.85 + (0.15 * v) / WIDE : Math.sqrt(1 - ((v - WIDE) / (1 - WIDE)) ** 2);
+  const w = across(v);
   const fore = u < 0;
   const half = fore ? FORE : AFT;
   const [x, z] = [l[0] + (l[1] - l[0]) * v, 0.01 + u * w * l[2] * half.wide];
   const y = l[3] - SLOPE * v + RISE * v ** 3 - FALL * w * Math.abs(u) ** CROWN * half.fall;
   // Eased onto the shoulder rather than bent onto it at once: no kink where it starts to follow it.
   const [a, b] = [y, shoulder(x, z) + CLEAR + i * STACK];
-  return [x, (a + b + Math.sqrt((a - b) ** 2 + EASE * EASE)) / 2 - d, z];
+  const roll = BEVEL.drop * (1 - Math.min(edge(i, u, v) / BEVEL.width, 1)) ** 2;
+  return [x, (a + b + Math.sqrt((a - b) ** 2 + EASE * EASE)) / 2 - roll - d, z];
 };
 
 /** The lame's top's normal at `u`, `v`, off its slopes: shaded round, not in facets. */
 const atN = (i: number, u: number, v: number): Vec3 => {
   const e = 1e-3;
+  // At its tip its sides meet: the slopes just short of it.
+  v = Math.min(v, 0.995);
   const [p, q] = [at(i, Math.min(u + e, 1), v), at(i, Math.max(u - e, -1), v)];
   const [f, g] = [at(i, u, Math.min(v + e, 1)), at(i, u, Math.max(v - e, 0))];
   const [s, t] = [p.map((c, j) => c - q[j]), f.map((c, j) => c - g[j])];
@@ -107,12 +134,54 @@ const atN = (i: number, u: number, v: number): Vec3 => {
   return [n[0] / k, n[1] / k, n[2] / k];
 };
 
-/** The collar at `u` round it (-1 to 1) and `v` up it, `d` inside its outer face. */
-const ring = (u: number, v: number, d = 0): Vec3 => {
-  const { a, r, flare, foot, back, end } = COLLAR;
-  const h = v * (back - (back - end) * u * u);
-  const q = r + (flare * h) / back - d;
-  return [q * Math.sin(u * a), foot + h, 0.008 + q * Math.cos(u * a)];
+/**
+ * Where across lame `i` at `v`, fore (`side` -1) or aft (1), its outline is `e` metres away; round
+ * its end, where its sides close in, never past ROLL_SHARE of the way in per BEVEL.width (its
+ * columns kept apart there: drawn to a point they twisted into slivers).
+ */
+const inset = (i: number, v: number, e: number, side: number) => {
+  let [lo, hi] = [0, 1];
+  for (let k = 0; k < 30; k++) {
+    const m = (lo + hi) / 2;
+    [lo, hi] = edge(i, m * side, v) > e ? [m, hi] : [lo, m];
+  }
+  return side * Math.max((lo + hi) / 2, 1 - (ROLL_SHARE * e) / BEVEL.width);
+};
+/** The most of a lame's half width its rolled edge's columns take. */
+const ROLL_SHARE = 0.35;
+
+/**
+ * Lame `i`'s places across at `v`, front to back: at full detail its edge, the rolled edge's middle
+ * and its inner side, `mid` even steps over the rest, then the same behind; the far one's edge and
+ * the roll's inner side only.
+ */
+const columns = (i: number, v: number, mid: number, far: boolean) => {
+  const [f, a] = [inset(i, v, BEVEL.width, -1), inset(i, v, BEVEL.width, 1)];
+  const middle = Array.from({ length: mid + 1 }, (_, k) => {
+    const s = -1 + (2 * k) / mid;
+    return s < 0 ? -s * f : s * a;
+  });
+  return far
+    ? [-1, ...middle, 1]
+    : [-1, inset(i, v, BEVEL.width * 0.4, -1), ...middle, inset(i, v, BEVEL.width * 0.4, 1), 1];
+};
+
+/**
+ * Lame `i`'s places along, from its inner end: even steps to where its end's roll starts, then the
+ * roll's middle and its tip; the far one's even steps.
+ */
+const rows = (i: number, mid: number, far: boolean) => {
+  if (far) {
+    return Array.from({ length: mid + 1 }, (_, r) => r / mid);
+  }
+  const ax = (LAMES[i][1] - LAMES[i][0]) * (1 - WIDE);
+  const roll = (e: number) => WIDE + (1 - WIDE) * (1 - e / ax);
+  const start = roll(BEVEL.width);
+  return [
+    ...Array.from({ length: mid + 1 }, (_, r) => (start * r) / mid),
+    roll(BEVEL.width * 0.4),
+    1,
+  ];
 };
 
 /**
@@ -166,92 +235,112 @@ const bellN = (u: number, v: number): Vec3 => {
  */
 export const BAND = { rows: [8], shade: 2 };
 
-/** A lame's quads across and along it (its top shaded round, so ten across). */
-const [LAME_COLS, LAME_ROWS] = [10, 6];
-/** A lame's quads: its top and underside, its inner end, its front and back edges. */
-export const LAME_QUADS = LAME_COLS * LAME_ROWS * 2 + LAME_COLS + LAME_ROWS * 2;
+/** Where lame `i` ends at `z` (its outer x, at rest), or undefined where it is not as wide. */
+const end = (i: number, z: number) => {
+  const l = LAMES[i];
+  const w = Math.abs(z - 0.01) / (l[2] * (z < 0.01 ? FORE : AFT).wide);
+  return w < 1 ? l[0] + (l[1] - l[0]) * (WIDE + (1 - WIDE) * Math.sqrt(1 - w * w)) : undefined;
+};
 
-/** The ninja's collar (the user, 2026-11-13: vary the colours): brown cloth, matte. */
-export const COLLAR_CLOTH = [0.3, 0.18, 0.1];
+/** The pad's top at `x`, `z` (at rest): the highest of its lames there, or -Infinity off them. */
+const top = (x: number, z: number) => {
+  let y = -Infinity;
+  LAMES.forEach((l, i) => {
+    const v = (x - l[0]) / (l[1] - l[0]);
+    if (v < 0 || v > 1) {
+      return;
+    }
+    const u = (z - 0.01) / (Math.max(across(v), 1e-9) * l[2] * (z < 0.01 ? FORE : AFT).wide);
+    if (Math.abs(u) <= 1) {
+      y = Math.max(y, at(i, u, v)[1]);
+    }
+  });
+  return y;
+};
+
+/** A lame's even quads across and along it (its top shaded round), within its rolled edge. */
+const [LAME_COLS, LAME_ROWS] = [8, 5];
+/**
+ * A lame's quads: its top and underside, its inner end, its front and back edges; two columns each
+ * side and two rows at its end for the rolled edge.
+ */
+export const LAME_QUADS =
+  (LAME_COLS + 4) * (LAME_ROWS + 2) * 2 + LAME_COLS + 4 + (LAME_ROWS + 2) * 2;
+/** The shade of the lames' thickness: lit as their rolled edge's very edge. */
+export const RIM = BEVEL.light;
+/**
+ * A lame's top's shade at `u`, `v`: 1, lighter across its rolled edge up to RIM at the very edge.
+ * Shades from 1 up to under 2 are steel (2 is the bells' band, 3 up the lacing, LACE in lacing.ts).
+ */
+const gleam = (i: number, u: number, v: number) =>
+  1 + (RIM - 1) * Math.max(1 - edge(i, u, v) / BEVEL.width, 0) ** 0.65;
 
 /** Built once at each level: the full one, and the far one (`pads()`'s `far`). */
 const made: number[][][] = [];
 
 /**
- * A far runner's pieces: a lame's quads across and along it, the collar's round it, the bell's
+ * A far runner's pieces: a lame's quads across and along it, the bell's
  * round it and the heights down it where its rows meet (the band's row kept as it is).
  */
-const FAR = { cols: 4, rows: 3, collar: 8, bell: 10, down: [0, 0.2, 0.4, 0.55, 8 / 12, 9 / 12, 1] };
+const FAR = { cols: 4, rows: 3, bell: 10, down: [0, 0.2, 0.4, 0.55, 8 / 12, 9 / 12, 1] };
 
 /** The right pad at rest: triangles of [x, y, z, nx, ny, nz, shade], the shade 1 on top. Coarser `far`. */
 const make = (far: boolean) => {
   const [COLS, ROWS] = far ? [FAR.cols, FAR.rows] : [LAME_COLS, LAME_ROWS];
   let out: number[] = [];
   const quad = (p: Vec3[], shade: number) => {
-    // Its normal off its diagonals; its corners wound to face that way.
+    // Its normal off its diagonals; its corners wound to face that way. Where the lame's sides meet
+    // at its tip a quad can close to a point: up, then (it draws nothing).
     const [e, f] = [p[2].map((c, j) => c - p[0][j]), p[1].map((c, j) => c - p[3][j])];
     const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
-    const k = Math.hypot(...n) || 1;
-    [0, 2, 1, 0, 3, 2].forEach(i => out.push(...p[i], n[0] / k, n[1] / k, n[2] / k, shade));
+    const k = Math.hypot(...n);
+    const [nx, ny, nz] = k > 1e-12 ? [n[0] / k, n[1] / k, n[2] / k] : [0, 1, 0];
+    [0, 2, 1, 0, 3, 2].forEach(i => out.push(...p[i], nx, ny, nz, shade));
   };
   for (let l = 0; l < LAMES.length; l++) {
-    for (let c = 0; c < COLS; c++) {
-      const [u0, u1] = [(2 * c) / COLS - 1, (2 * (c + 1)) / COLS - 1];
-      for (let r = 0; r < ROWS; r++) {
-        const [v0, v1] = [r / ROWS, (r + 1) / ROWS];
+    const vs = rows(l, ROWS, far);
+    const us = vs.map(v => columns(l, v, COLS, far));
+    const cols = us[0].length - 1;
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r + 1 < vs.length; r++) {
         // Its top, wound to face up, each corner with the surface's own normal; its underside.
+        const uv: [number, number][] = [
+          [us[r][c], vs[r]],
+          [us[r + 1][c], vs[r + 1]],
+          [us[r + 1][c + 1], vs[r + 1]],
+          [us[r][c + 1], vs[r]],
+        ];
         const from = out.length;
-        quad([at(l, u0, v0), at(l, u0, v1), at(l, u1, v1), at(l, u1, v0)], 1);
-        [
-          [u0, v0],
-          [u1, v1],
-          [u0, v1],
-          [u0, v0],
-          [u1, v0],
-          [u1, v1],
-        ].forEach(([u, v], k) => {
+        quad(
+          uv.map(([u, v]) => at(l, u, v)),
+          1,
+        );
+        // Each corner its own normal, and lighter the nearer the edge.
+        [0, 2, 1, 0, 3, 2].forEach((i, k) => {
           const o = from + k * 7 + 3;
-          [out[o], out[o + 1], out[o + 2]] = atN(l, u, v);
+          [out[o], out[o + 1], out[o + 2]] = atN(l, uv[i][0], uv[i][1]);
+          out[o + 3] = gleam(l, uv[i][0], uv[i][1]);
         });
         quad(
-          [at(l, u0, v0, THICK), at(l, u1, v0, THICK), at(l, u1, v1, THICK), at(l, u0, v1, THICK)],
+          [uv[0], uv[3], uv[2], uv[1]].map(([u, v]) => at(l, u, v, THICK)),
           0.4,
         );
       }
       // Its inner end's edge.
+      const [u0, u1] = [us[0][c], us[0][c + 1]];
       quad([at(l, u0, 0), at(l, u1, 0), at(l, u1, 0, THICK), at(l, u0, 0, THICK)], 0.7);
     }
-    for (let r = 0; r < ROWS; r++) {
-      const [v0, v1] = [r / ROWS, (r + 1) / ROWS];
-      // Its front and back edges.
-      quad([at(l, -1, v1), at(l, -1, v0), at(l, -1, v0, THICK), at(l, -1, v1, THICK)], 0.7);
-      quad([at(l, 1, v0), at(l, 1, v1), at(l, 1, v1, THICK), at(l, 1, v0, THICK)], 0.7);
+    for (let r = 0; r + 1 < vs.length; r++) {
+      const [v0, v1] = [vs[r], vs[r + 1]];
+      // Its front and back edges, the thickness of its rolled edge, catching the light as it does.
+      quad([at(l, -1, v1), at(l, -1, v0), at(l, -1, v0, THICK), at(l, -1, v1, THICK)], RIM);
+      quad([at(l, 1, v0), at(l, 1, v1), at(l, 1, v1, THICK), at(l, 1, v0, THICK)], RIM);
     }
+  }
+  if (!far) {
+    lacing(top, end, quad);
   }
   const pad = out;
-  out = [];
-  const round = far ? FAR.collar : 16;
-  for (let c = 0; c < round; c++) {
-    const [u0, u1] = [c / (round / 2) - 1, (c + 1) / (round / 2) - 1];
-    for (const [v0, v1] of far
-      ? [[0, 1]]
-      : [
-          [0, 0.5],
-          [0.5, 1],
-        ]) {
-      quad([ring(u0, v0), ring(u0, v1), ring(u1, v1), ring(u1, v0)], 1);
-      quad(
-        [ring(u0, v0, THICK), ring(u1, v0, THICK), ring(u1, v1, THICK), ring(u0, v1, THICK)],
-        0.4,
-      );
-    }
-    quad([ring(u0, 1), ring(u0, 1, THICK), ring(u1, 1, THICK), ring(u1, 1)], 0.7);
-  }
-  for (const u of [-1, 1]) {
-    const p = [ring(u, 0), ring(u, 1), ring(u, 1, THICK), ring(u, 0, THICK)];
-    quad(u < 0 ? p.reverse() : p, 0.7);
-  }
-  const collar = out;
   out = [];
   const [BC, BR] = [far ? FAR.bell : 20, 12];
   const down = far ? FAR.down : Array.from({ length: BR + 1 }, (_, r) => r / BR);
@@ -285,7 +374,7 @@ const make = (far: boolean) => {
     }
     quad([bell(u0, 1), bell(u1, 1), bell(u1, 1, THICK), bell(u0, 1, THICK)], 0.7);
   }
-  return [pad, collar, out];
+  return [pad, out];
 };
 
 /**
@@ -307,8 +396,10 @@ export const pads = (
   list?: Pieces,
   /** Reuse the layered shoulder pieces without the ninja's collar. */
   shouldersOnly = false,
+  /** A close runner's: the collar stitched (collar.ts). */
+  fine = false,
 ) => {
-  const [lames, collar, shell] = (made[+far] ??= make(far));
+  const [lames, shell] = (made[+far] ??= make(far));
   const pad = marine ? shell : lames;
   // Hers smaller; her bells slimmer still (the user, 2026-11-13: over the shoulder, but finer).
   const k = build ? (marine ? BELL.fem : 0.9) : 1;
@@ -348,13 +439,16 @@ export const pads = (
         dst[w + 3] = nx + qw * sx + qy * sz - qz * sy;
         dst[w + 4] = ny + qw * sy + qz * sx - qx * sz;
         dst[w + 5] = nz + qw * sz + qx * sy - qy * sx;
-        const banded = m[j + 6] == BAND.shade;
-        const rgb = banded ? band : (cloth ?? color);
-        const shade = banded ? 1 : m[j + 6];
+        // The marine's band and the ninja's lacing in `band`, its holes dark; the lames' rolled edges lighter steel.
+        const code = m[j + 6];
+        const [banded, laced] = [code == BAND.shade, code == LACE || code == LACE_DARK];
+        const rgb = code == HOLE ? PUNCHED : banded || laced ? band : (cloth ?? color);
+        const shade = banded || code == HOLE ? 1 : laced ? LACE_SHADE[+(code == LACE_DARK)] : code;
+        const steel = !cloth && (banded || (code >= 1 && code < BAND.shade));
         dst[w + 6] = rgb[0] * shade;
         dst[w + 7] = rgb[1] * shade;
-        // The ninja's are brushed metal as his guard is (the user, 2026-11-17: the sash's grey; they were gold, GILT).
-        dst[w + 8] = shade != 1 || cloth ? -1 : marine ? GLOSS : TWILL;
+        // The ninja's are forged steel (the user, 2026-12-06; brushed TWILL as his guard before, gold GILT first).
+        dst[w + 8] = steel ? (marine ? GLOSS : FORGED) : -1;
         dst[w + 9] = rgb[2] * shade;
         w += STRIDE;
       }
@@ -382,6 +476,7 @@ export const pads = (
     lay('pad', pad, s.pos[arm], q.map(c => c / n) as Quat, side);
   }
   if (!marine && !shouldersOnly) {
-    lay('collar', collar, s.pos[J.NECK], s.rot[J.CHEST], 1, COLLAR_CLOTH);
+    const level = far ? 0 : fine ? 2 : 1;
+    lay(`collar${level}`, collar(level), s.pos[J.NECK], s.rot[J.CHEST], 1, COLLAR_CLOTH);
   }
 };

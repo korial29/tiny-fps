@@ -1,8 +1,20 @@
 export const BANDS = 22;
-/** Diamonds a metre of the quilting on the trunk of the ninja's armour, along each diagonal: 2.5 cm each. */
+/**
+ * Diamonds a metre of the quilting on the trunk of the ninja's armour, along each diagonal: 2.5 cm
+ * each. Laid on the plate's rest place on its shell (vert.ts), not on the skin's under it: there,
+ * at the trunk's split, thin triangles of the skin tilted every way, and the quilting, laid on the
+ * plane each faced, jumped in dark blades across the chest (the user, 2026-12-06: a crack).
+ */
 export const QUILT = 40;
 /** Folds a metre up the ninja's sash (the user, 2026-11-24: a big cloth belt with folds): 2.6 cm each, wavering round the waist. */
 export const PLEATS = 38;
+/**
+ * The stitching along the sash's rolls (the user, 2026-12-06): a row each side of every fold, `at`
+ * of a fold up from it, its half width (m), stitches a radian round the waist (some 195 round),
+ * stitches a metre (it fades out where they shrink to a few pixels each: no shimmer) and how much
+ * it darkens the cloth.
+ */
+export const SEAM = { at: 0.12, w: 0.0005, round: 31, per: 200, dark: 0.6 };
 /** Threads a metre of the woven cloth (WEAVE): 1.6 mm each, coarse enough to show on a runner a few metres off. */
 export const PITCH = 620;
 /** Metres a height of 1 in a texture's alpha stands for. */

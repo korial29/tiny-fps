@@ -43,6 +43,8 @@ const unit = (x: number, y: number, z: number) => {
  * user, 2026-11-12, climbing: "the legs go up").
  */
 const [CLEAR, FLOOR, CEIL, FACING] = [0.03, 0.004, 0.08, 0.5];
+/** The ninja's plates: facing out under the first, set off as unmoulded; over the second, wholly on the shell. */
+const BLEND = [0.3, 0.6];
 /** How far round from the front the shell is fitted (radians): past it its polynomial runs wild. */
 const FIT = 1.35;
 
@@ -257,7 +259,11 @@ export const moulding = (s: Skin, gi: number) => {
         ),
       ) as [number, number, number]),
     );
-    if (facing(x, z, o) < FACING || Math.abs(polar(z0, x, z)[0]) > FIT) {
+    // The ninja's plate eases from the skin onto the shell over BLEND rather than at FACING: the
+    // switch stepped his breastplate's surface and outline over her cups by the armholes (the
+    // user, 2026-12-06: a sawtooth his rim made worse).
+    const blend = REGIONS[gi].alone;
+    if (facing(x, z, o) < (blend ? BLEND[0] : FACING) || Math.abs(polar(z0, x, z)[0]) > FIT) {
       // Not facing out, or round past the fit (shellOf()): set off as an unmoulded plate, along
       // the skin, with its normal.
       const m = [OFF, 0, 0, 0, ...o];
@@ -323,9 +329,10 @@ export const moulding = (s: Skin, gi: number) => {
           (1 - smooth(0.005, 0.05, chestHigh(deg) - y)) *
           (1 - smooth(1.385, 1.405, y))
         : 0;
-    const keep = 1 - arm;
+    const keep = (1 - arm) * (blend ? smooth(BLEND[0], BLEND[1], f0) : 1);
     const m = [
-      1.5 * OFF + (d - 1.5 * OFF) * keep,
+      // Down to OFF at the ninja's blend's foot, as set off unmoulded there.
+      (blend ? OFF : 1.5 * OFF) + (d - (blend ? OFF : 1.5 * OFF)) * keep,
       (o[0] - out[0]) * keep,
       (o[1] - out[1]) * keep,
       (o[2] - out[2]) * keep,

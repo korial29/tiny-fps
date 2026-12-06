@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ASTRO_DETAILS, DETAILS, MARINE_DETAILS, NINJA_DETAILS } from './armor/details';
 import { BRIEFS, SEAT, THIGH } from './armor/regions/legs';
 import { armor } from './armor/wear';
-import { GLOSS, STRIDE } from './mesh';
+import { FORGED, GLOSS, STRIDE } from './mesh';
 import { rest, solve } from './rig';
 import { body, skin } from './skin/pose';
 import { palette } from './skin/head';
@@ -306,7 +306,8 @@ describe('the armour', () => {
         armor(out, 0, s, true, [0.9, 0.2, 0.1], true);
         const marks: number[][] = [];
         for (let i = n; i < out.length; i += STRIDE) {
-          if (out[i + 8] != GLOSS && out[i + 6] < 0.1) {
+          // Not the rims' steel round his plates (rim.ts), darker where it meets the plate.
+          if (out[i + 8] != GLOSS && out[i + 8] != FORGED && out[i + 6] < 0.1) {
             marks.push([out[i], out[i + 1], out[i + 2]]);
           }
         }

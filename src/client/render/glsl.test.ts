@@ -150,9 +150,9 @@ describe('what a pixel pays for', () => {
     // Seven 3D noises a pixel on every pixel of the city were 3.7 ms of GPU a frame.
     const skin = block(FRAG, 'if(kb>0.){');
     expect(skin).toContain('n3(Rp*1500.)');
-    // The ninja's bands and his cloth have noises on the rest place too, each under its own layer's
-    // guard: what main() runs for every pixel, outside any branch, calls none.
-    const guards = ['if(kb>0.){', 'if(lz>0.){', 'if(kw>0.){'];
+    // The ninja's bands, his cloth and his pads' forged steel have noises on the rest place too,
+    // each under its own layer's guard: what main() runs for every pixel, outside any branch, calls none.
+    const guards = ['if(kb>0.){', 'if(lz>0.){', 'if(kw>0.){', 'if(kfs>0.){'];
     expect(guards.reduce((s, g) => s.replace(block(s, g), ''), FRAG)).not.toContain('n3(Rp');
     // The colour's main(), after the depth passes' own.
     const main = block(FRAG.slice(FRAG.lastIndexOf('void main(){')), 'void main(){').slice(

@@ -26,6 +26,7 @@ import { pouch } from '../pouch';
 import { JOINT as J, axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { blades, drape } from '../ninja/sash';
+import { buckle } from '../ninja/buckle';
 import { REGION, beardOf, eyesOf, hairOf, palette, tressOf } from '../skin/head';
 import { beast, body, capOf, cut, skin, trunk } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
@@ -58,7 +59,7 @@ import type { Dress, Runner } from './types';
 import { armed } from './arms';
 import { gear } from './gear';
 import { face, ofLimb } from './maimed';
-import { gloves, ninjaHands, xenoHands } from './hands';
+import { gloves, ninjaHands, ninjaKote, xenoHands } from './hands';
 import { chitin, lostOf } from './xeno';
 
 /** The ninja's boots: black cloth, a shade lighter than his suit so they show on it. */
@@ -289,7 +290,15 @@ export const soldier = (
       rigid(`blades ${build}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
         blades(o, a, q, build),
       );
+      if (lod) {
+        // The sash's buckle, near and close (ninja/buckle.ts).
+        const fine = lod > 2;
+        rigid(`buckle ${build} ${fine}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
+          buckle(o, a, q, build, fine),
+        );
+      }
       drape(out, s, build, r.t, Math.hypot(p.vx, p.vz), PAD, lod);
+      ninjaKote(d, j => cuts.some(c => ofLimb(j, c.limb)));
     }
     for (const c of cuts) {
       if (!c.eaten) {
@@ -464,7 +473,15 @@ export const soldier = (
       rigid(`blades ${build}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
         blades(o, a, q, build),
       );
+      if (lod) {
+        // The sash's buckle, near and close (ninja/buckle.ts).
+        const fine = lod > 2;
+        rigid(`buckle ${build} ${fine}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
+          buckle(o, a, q, build, fine),
+        );
+      }
       drape(out, s, build, r.t, Math.hypot(p.vx, p.vz), PAD, lod);
+      ninjaKote(d);
     }
     if (xeno && lod) {
       xenoHands(d);

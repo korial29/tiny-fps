@@ -131,8 +131,9 @@ const shared = (c: number[], t: number[], list: Int32Array): Shared => {
         const slope = c.slice(ci + 5, ci + 8);
         const r = c.slice(ci + 8, ci + 11);
         const l = Math.sqrt(r[0] ** 2 + r[1] ** 2 + r[2] ** 2) || 1;
-        // A turned normal is level too (the world's level: a runner mostly stands).
-        g.push(...b, ...m, ...m.map(v => (v > 0 ? v : 0)), c[ci + 4], ...slope);
+        // A turned normal is level too (the world's level: a runner mostly stands). A weight under
+        // 0 that is not turned (a ninja's rim past its triangle's edge, rim.ts) counts as it is.
+        g.push(...b, ...m, ...b.map((v, e) => (turn & (TURN << e) ? 0 : v)), c[ci + 4], ...slope);
         g.push(...(slope.some(v => v) ? r.map(v => v / l) : [0, 0, 0]));
       }
       x[n * 3 + j] = k;

@@ -5,7 +5,7 @@ import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import { cross, section, skin, sweep } from '../flak/shape';
 import { COLLAR, DRUM, P } from './constants';
-import { amber, black, green, hollow, pale, steel, vent } from './paint';
+import { black, hollow, ink, pale, slate, steel, vent } from './paint';
 import { block, face, mark, patch, sheet, solid } from './shape';
 import type { Spot } from './shape';
 
@@ -73,35 +73,15 @@ const guard = (out: Out, lod: number, [deg, half]: number[]) => {
   );
   // Only the left one is in the player's sight.
   if (lod > 1 && deg < 270) {
-    // A yellow chevron and two bolts on its outside.
+    // Two dark bolt heads and a pale stripe on its outside.
     const a = (deg * Math.PI) / 180;
     const R: Vec3 = [Math.cos(a), Math.sin(a), 0];
     const r = 0.104 * Math.cos((half * Math.PI) / 180);
     const s = sheet(P(R[0] * r, 0.11, R[1] * r), [0, 0, -1], cross(R, [0, 0, -1]), 0.0012);
     const w = r * Math.sin((half * Math.PI) / 180) * 0.8;
-    for (const u of [0.035, 0.05]) {
-      mark(
-        out,
-        s,
-        [
-          [u, -w],
-          [u + 0.007, -w],
-          [u + 0.019, 0],
-          [u + 0.012, 0],
-        ],
-        amber,
-      );
-      mark(
-        out,
-        s,
-        [
-          [u + 0.012, 0],
-          [u + 0.019, 0],
-          [u + 0.007, w],
-          [u, w],
-        ],
-        amber,
-      );
+    patch(out, s, 0.03, -w * 0.25, 0.075, w * 0.25, pale);
+    for (const u of [-0.022, 0.086]) {
+      patch(out, s, u - 0.004, -0.004, u + 0.004, 0.004, ink);
     }
   }
 };
@@ -131,7 +111,7 @@ export const collar = (out: Out, lod: number) => {
   solid(
     out,
     lod ? ROWS : [ROWS[1], ROWS[3]].map(([a, o], i) => [i * a, o]),
-    green,
+    slate,
     lod > 1 ? 0.0025 : 0,
   );
   // The dark it shows between the barrels.
@@ -204,7 +184,7 @@ export const collar = (out: Out, lod: number) => {
   patch(out, SLOPE, -0.032, 0.041, 0.032, 0.0428, pale);
   if (lod > 1) {
     for (const x of [-0.004, 0.005]) {
-      patch(out, SLOPE, x - 0.003, 0.0375, x + 0.003, 0.0393, amber);
+      patch(out, SLOPE, x - 0.003, 0.0375, x + 0.003, 0.0393, pale);
     }
     patch(out, SLOPE, -0.028, 0.0455, 0.028, 0.0468, pale);
     for (const s of [-1, 1]) {

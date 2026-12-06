@@ -16,7 +16,7 @@ import type { Cycle } from './cycle';
 import { drum } from './drum';
 import { drumFull, launcher, launcherWhole } from './launcher';
 import { cutOf, rocket } from './rocket';
-import { counter } from './screen';
+import { lights } from './screen';
 
 const LODS = [0, 1, 2];
 const dist = (a: Vec3, b: Vec3) => Math.hypot(...a.map((v, i) => v - b[i]));
@@ -33,7 +33,7 @@ describe('the rocket launcher’s model', () => {
     for (const m of [
       ...LODS.flatMap(l => [launcher(l), drum(l), drumFull(l)]),
       ...[1, 2].flatMap(l => [rocket(l), rocket(l, 6)]),
-      counter(24),
+      lights(ROCKET_TUBES),
     ]) {
       expect(m.length % (STRIDE * 3)).toBe(0);
       expect(m.every(Number.isFinite)).toBe(true);
@@ -50,10 +50,13 @@ describe('the rocket launcher’s model', () => {
     }
   });
 
-  it('counts in three digits', () => {
-    expect(counter(1000)).toBe(counter(999));
-    // 111 has the fewest segments, 888 the most.
-    expect(counter(111).length).toBeLessThan(counter(888).length);
+  it('lights one light a rocket loaded, six at most, the same lights at any count', () => {
+    expect(lights(9)).toBe(lights(ROCKET_TUBES));
+    expect(lights(-1)).toBe(lights(0));
+    expect(lights(0).length).toBe(lights(ROCKET_TUBES).length);
+    // A lit light is bright, an empty one faint.
+    const bright = (n: number) => verts(lights(n)).filter(v => v.c[1] > 0.5).length;
+    expect([0, 1, 3, 6].map(bright)).toEqual([0, 1, 3, 6].map(n => (bright(6) / 6) * n));
   });
 
   it('never shows the tail of a rocket in its barrel behind the collar', () => {

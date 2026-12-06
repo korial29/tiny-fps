@@ -145,8 +145,13 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     `mound.ts` (a fern as a block for the far view), `rocks.ts` (headlands,
     islets, spires), `snag.ts` (trees the crash burnt), `constants.ts`,
   - the forest's paint layers for the shader (`foliage/`: `layers.ts`), its
-    small red flowers (`flower.ts`) and the undergrowth cut into tiles drawn
-    near the eye only (`tiles.ts`: `tiled()`),
+    small red flowers (`flower.ts`); its undergrowth is cut into tiles drawn
+    near the eye only by `render/detail/tiles.ts` (`tiled()`),
+  - a level's small scenery detail (`render/detail/`): `detail.ts`
+    (`layDetail()` lays out what a level hands, `createDetail()` draws it),
+    `tiles.ts` (`tiled()`, `createTiles()`, `createLevels()`: tiles drawn near
+    the eye, stand-ins past it), `flat.ts` (the simple program, built only for a
+    level that hands its detail), `tiers.ts` (base, near and far lists),
   - Landfall's palms by instance (`palms/`: `build.ts` `planter()` and
     `expand()`, `glsl.ts` the vertex and pixel code, `leaves.ts`, `types.ts`),
   - things drawn by instance (`instances/`: `types.ts` the copies and their two

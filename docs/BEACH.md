@@ -504,7 +504,7 @@ timer queries, alternated runs), the cost was neither the vertices nor the draws
 it was the pixels of the crowns stacked row behind row, each shaded in full. What is drawn:
 
 - **Undergrowth** (`Decor.grass`): the ferns, fronds and flowers, sorted into tiles of 16 m
-  (`foliage/tiles.ts`), drawn within 20 m of the eye only (`GRASS_REACH`) and in no shadow map.
+  (`render/detail/tiles.ts`), drawn within 20 m of the eye only (`GRASS_REACH`) and in no shadow map.
 - **Palms by instance** (`Decor.instances`, `src/client/palms/` on the generic
   `src/client/instances/`): four variants of each shape level (the first row's, the rows
   behind, the forest's back), each built near (fine) and far (8 fronds of 4 leaflets, 2 rings),

@@ -176,6 +176,7 @@
   "src/client/render/camera.test.ts": 0,
   "src/client/render/detail/detail.test.ts": 0,
   "src/client/render/detail/tiles.test.ts": 0.2,
+  "src/client/render/prims/prims.test.ts": 0,
   "src/client/render/scenery/generic.test.ts": 0,
   "src/client/render/filter.test.ts": 0,
   "src/client/render/fog.test.ts": 0,

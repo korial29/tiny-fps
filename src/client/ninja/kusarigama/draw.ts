@@ -6,7 +6,7 @@ import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import { JOINT as J } from '../../rig';
 import type { solve } from '../../rig';
-import type { Lod } from '../parts';
+import type { Lod } from '../../shape/cache';
 import { shaftOf, whirled } from './arms';
 import type { Beat } from './beat';
 import { chain } from './chain';

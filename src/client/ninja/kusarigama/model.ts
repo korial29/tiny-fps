@@ -4,8 +4,10 @@
 // Blender blockout. Built once per level of detail (0 far, 1 near, 2 in hand).
 import { GLOSS, SHINE, STRIDE, WEAVE, basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { NINJA_IRON, lathe, once, ring } from '../parts';
-import type { Lod } from '../parts';
+import { once } from '../../shape/cache';
+import { lathe, ring } from '../../shape/lathe';
+import { NINJA_IRON } from '../parts';
+import type { Lod } from '../../shape/cache';
 
 /** Metres: the shaft forward of the grip and behind it, and how far the ring hangs behind that. */
 export const SHAFT = { top: 0.28, butt: 0.17, ring: 0.02 };

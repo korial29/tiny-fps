@@ -4,8 +4,11 @@
 import { TAU } from '../../../shared/physics';
 import { GLOSS, STRIDE, WEAVE, basis, dress, place, smooth, solid } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { CORD, LACQUER, NINJA_IRON, lathe, layer, once, ring } from '../parts';
-import type { Lod } from '../parts';
+import { once } from '../../shape/cache';
+import { layer } from '../../shape/emit';
+import { lathe, ring } from '../../shape/lathe';
+import { CORD, LACQUER, NINJA_IRON } from '../parts';
+import type { Lod } from '../../shape/cache';
 
 /** The shells' radii (m), the explosive one 9 cm across. */
 const BOMB_R = 0.045;

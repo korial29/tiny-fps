@@ -1,6 +1,6 @@
 // Emitting the triangles of the procedural pieces: their grid's cells, the winding that faces a
 // normal, and a STRIDE vertex.
-import { add, cross, dot, sub } from '../mesh';
+import { STRIDE, add, cross, dot, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 /** A STRIDE vertex into `out`: position, normal, `rgb` and its layer (between green and blue). */
@@ -45,3 +45,10 @@ export const quad = (p: Vec3[], toward: (c: number[]) => Vec3, put: (i: number) 
 
 /** A triangle's facing for quad(): the sum of its corners' normals `n`. */
 export const mean = (n: Vec3[]) => (c: number[]) => add(add(n[c[0]], n[c[1]]), n[c[2]]);
+
+/** Sets the layer of the vertices of `v` from the float `from` on (place() keeps the source's). */
+export const layer = (v: number[], from: number, l: number) => {
+  for (let i = from + 8; i < v.length; i += STRIDE) {
+    v[i] = l;
+  }
+};

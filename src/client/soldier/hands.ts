@@ -10,7 +10,7 @@ import { thumbTo } from '../gun/reload';
 import { DISC_HOOK, DISC_SPREAD } from '../hunter/disc';
 import { kote } from '../ninja/kote';
 import { PADDED } from '../ninja/tekko';
-import type { Lod } from '../ninja/parts';
+import type { Lod } from '../shape/cache';
 import { placeRigid } from '../body/reach';
 
 import { CHITIN, FORGED, STRIDE, TWILL, WEAVE } from '../mesh';

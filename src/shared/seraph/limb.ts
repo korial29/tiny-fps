@@ -2,8 +2,8 @@
 // arm on the head's side of the lanes and the spar on the tail's. Each is walked along its top, over
 // short boxes a few centimetres apart in height: one smooth bone is drawn over them (client/seraph/limb.ts).
 import type { Brush } from '../world';
-import { mine, piece } from './boxes';
-import type { Vec3 } from './constants';
+import { brushOf, piece } from './boxes';
+import type { Piece, Vec3 } from './constants';
 import { PERCH, WING } from './frame';
 
 /** How far either side of a limb's middle its boxes go. */
@@ -45,12 +45,12 @@ export const swell = (joint: number, far: number, end: boolean) =>
  * nor 0.2 m up. Each is wider where the bone swells, and the first and last run on past the path's
  * ends where the bone does, by `ends`.
  */
-const limb = (path: Vec3[], cuts: number[], joint: number, ends: number[]): Brush[] =>
+const limb = (path: Vec3[], cuts: number[], joint: number, ends: number[]): Piece[] =>
   cuts.flatMap((n, k) => {
     const [a, b] = [path[k], path[k + 1]];
     const len = Math.hypot(b[0] - a[0], b[2] - a[2]);
     const last = k == cuts.length - 1;
-    return Array.from({ length: n }, (_, i): Brush => {
+    return Array.from({ length: n }, (_, i): Piece => {
       const at = (d: number, t: number) => a[d] + ((b[d] - a[d]) * t) / n;
       const [x, top] = [at(0, i + 0.5), at(1, i + 0.5)];
       // The widest the bone is over this box: at its end nearer a point of the path.
@@ -60,11 +60,7 @@ const limb = (path: Vec3[], cuts: number[], joint: number, ends: number[]): Brus
       const half = Math.min(LIMB_WIDE, LIMB_HALF + LIMB_FLANK * (swell(joint, far, end) - 1));
       const z0 = at(2, i) - (k == 0 && i == 0 ? ends[0] : 0);
       const z1 = at(2, i + 1) + (last && i == n - 1 ? ends[1] : 0);
-      // No chain holds on it: the ninja's would cross the lanes by it.
-      return {
-        ...piece(mine, 'limb', x - half, top - 1, z0, x + half, top, z1, 'z'),
-        slick: true,
-      };
+      return piece('limb', x - half, top - 1, z0, x + half, top, z1, 'z');
     });
   });
 
@@ -72,4 +68,6 @@ const limb = (path: Vec3[], cuts: number[], joint: number, ends: number[]): Brus
 export const ARM_BOXES = limb(ARM, [20, 5, 19], SWELL.arm, [LIMB_END, WING.tip - ARM[3][2]]);
 export const SPAR_BOXES = limb(SPAR, [10], SWELL.spar, [LIMB_END, LIMB_END]);
 
-export const limbs = (): Brush[] => [...ARM_BOXES, ...SPAR_BOXES];
+/** No chain holds on a limb: the ninja's would cross the lanes by it. */
+export const limbs = (): Brush[] =>
+  [...ARM_BOXES, ...SPAR_BOXES].map(p => ({ ...brushOf(p), slick: true }));

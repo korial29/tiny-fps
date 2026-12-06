@@ -3,8 +3,8 @@
 // The basin is dry: WorldDef.water makes every body under its level swim, wherever it is
 // (physics/modes.ts, wade), and the Chains route is 12 m under the basin. See the plan's "As built".
 import type { Brush } from '../world';
-import { line, piece } from './boxes';
-import { MID, type Vec3 } from './constants';
+import { brushOf, piece } from './boxes';
+import { MID, type Piece, type Vec3 } from './constants';
 import { LEVEL, TORSO } from './frame';
 import { flight } from './stairs';
 import { GUARD } from './sword';
@@ -26,13 +26,13 @@ const STEP = [SPINE.n, SPINE.rise, SPINE.tread];
 const GATE = 2;
 const TOP = LEVEL.low + (SPINE.n + 1) * SPINE.rise;
 const spine = [
-  piece(line, 'bone', GUARD.x[1], TOP - 1, MID - GATE, SPINE.x, TOP, MID + GATE),
+  piece('bone', GUARD.x[1], TOP - 1, MID - GATE, SPINE.x, TOP, MID + GATE),
   ...([1, -1] as const).flatMap(s => {
     const foot = MID + s * (GATE + SPINE.n * SPINE.tread);
     const [z0, z1] = s > 0 ? [foot, foot + SPINE.pad] : [foot - SPINE.pad, foot];
     return [
-      ...flight(line, 'vertebra', 'z', s, MID + s * GATE, SPINE.side, TOP, STEP),
-      piece(line, 'bone', SPINE.side[0], LEVEL.low - 1, z0, SPINE.side[1], LEVEL.low, z1),
+      ...flight('vertebra', 'z', s, MID + s * GATE, SPINE.side, TOP, STEP),
+      piece('bone', SPINE.side[0], LEVEL.low - 1, z0, SPINE.side[1], LEVEL.low, z1),
     ];
   }),
 ];
@@ -51,7 +51,6 @@ export const BASIN = {
 };
 const [BX0, BX1] = BASIN.x;
 export const BASIN_FLOOR = piece(
-  line,
   'heart',
   BX0,
   BASIN.floor - 1,
@@ -60,8 +59,8 @@ export const BASIN_FLOOR = piece(
   BASIN.floor,
   MID + BASIN.half,
 );
-const rim = (x0: number, z0: number, x1: number, z1: number): Brush =>
-  piece(line, 'heart', x0, BASIN.floor, z0, x1, BASIN.rim, z1);
+const rim = (x0: number, z0: number, x1: number, z1: number): Piece =>
+  piece('heart', x0, BASIN.floor, z0, x1, BASIN.rim, z1);
 export const RIM = [
   rim(BX0, MID - BASIN.half, BX1, MID - BASIN.half + 1),
   rim(BX0, MID + BASIN.half - 1, BX1, MID + BASIN.half),
@@ -76,10 +75,13 @@ const sinew = [1, -1].flatMap(s => {
   const wall = MID + s * (BASIN.half - 1);
   const side = s > 0 ? [wall - SINEW.wide, wall] : [wall, wall + SINEW.wide];
   const step = [SINEW.n, SINEW.rise, SINEW.tread];
-  return flight(line, 'sinew', 'x', 1, TORSO.sternum[1], side, LEVEL.mid, step);
+  return flight('sinew', 'x', 1, TORSO.sternum[1], side, LEVEL.mid, step);
 });
 
 /** The armour in the basin, on the line. */
 export const VEST: Vec3 = [(BX0 + BX1) / 2 + 1, BASIN.floor, MID];
 
-export const heart = (): Brush[] => [...spine, BASIN_FLOOR, ...RIM, ...sinew];
+/** The heart's pieces, in the order they are written. */
+export const HEART_PIECES = [...spine, BASIN_FLOOR, ...RIM, ...sinew];
+
+export const heart = (): Brush[] => HEART_PIECES.map(brushOf);

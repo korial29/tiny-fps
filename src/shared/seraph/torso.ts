@@ -1,8 +1,8 @@
 // Seraphfall's torso (docs/SERAPH.md): the back the Halo route crosses, the sternum the Ribs route
 // crosses, the ribs of the arcade (red's, passage 5) and the skull under the Halo.
 import type { Brush } from '../world';
-import { line, mine, piece } from './boxes';
-import { MID } from './constants';
+import { brushOf, piece } from './boxes';
+import { MID, type Piece } from './constants';
 import { FRAME, KICK, LANE, LEVEL, TORSO } from './frame';
 import { SHOULDER_Z } from './wing';
 
@@ -11,7 +11,6 @@ const [SX0, SX1] = TORSO.sternum;
 
 /** The back: one slab over the ribcage, from wing root to wing root. */
 export const BACK = piece(
-  line,
   'bone',
   BX0,
   LEVEL.high - 1,
@@ -24,7 +23,6 @@ export const BACK = piece(
 
 /** The sternum: the floor of the ribcage on the centre line, the arcades land on its two edges. */
 export const STERNUM = piece(
-  line,
   'bone',
   SX0,
   LEVEL.mid - 1,
@@ -54,10 +52,10 @@ export const RIBS = {
   first: [SHOULDER_Z[0] - 6, SHOULDER_Z[0]],
   second: [MID + TORSO.breast, MID + TORSO.breast + 6.5],
 };
-const rib = (s: number, [z0, z1]: number[]): Brush => {
+const rib = (s: number, [z0, z1]: number[]): Piece => {
   const face = RM + (s * KICK.ribs) / 2;
   const [a, b] = [face, face + s * RIBS.thick].sort((p, q) => p - q);
-  return piece(mine, 'rib', a, RIBS.y[0], z0, b, RIBS.y[1], z1, 'z');
+  return piece('rib', a, RIBS.y[0], z0, b, RIBS.y[1], z1, 'z');
 };
 /** Toward the tail (its face looks at +x), then toward the head. */
 export const RIB_BOXES = [rib(-1, RIBS.first), rib(1, RIBS.second)];
@@ -67,7 +65,6 @@ export const RIB_BOXES = [rib(-1, RIBS.first), rib(1, RIBS.second)];
 
 export const SKULL = { x: [FRAME.head, FRAME.head + 12], half: 6, top: LEVEL.high + 3 };
 export const SKULL_BOX = piece(
-  line,
   'bone',
   SKULL.x[0],
   SKULL.top - 10,
@@ -78,4 +75,7 @@ export const SKULL_BOX = piece(
   'x',
 );
 
-export const torso = (): Brush[] => [BACK, STERNUM, SKULL_BOX];
+/** The torso's pieces on the centre line (the ribs are red's, RIB_BOXES). */
+export const TORSO_PIECES = [BACK, STERNUM, SKULL_BOX];
+
+export const torso = (): Brush[] => TORSO_PIECES.map(brushOf);

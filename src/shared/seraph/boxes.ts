@@ -59,16 +59,11 @@ export const flip = (b: Brush): Brush => ({
 export const flipPoint = ([x, y, z]: Vec3): Vec3 => [x, y, ZED - z];
 export const both = (l: Vec3[], ...mid: Vec3[]): Vec3[] => [...l, ...l.map(flipPoint), ...mid];
 
-/** Red's pieces and the centre line's, in the order they are written: what LAYOUT lists. */
-export const mine: Piece[] = [];
-export const line: Piece[] = [];
-
 /**
- * A piece of the body: a box from (x0, y0, z0) to (x1, y1, z1), noted in `l` with its kind. While
- * the map is a grey box the brush is drawn, tinted by its kind; the sculptor turns it into a ghost.
+ * A piece of the body: a box from (x0, y0, z0) to (x1, y1, z1) and its kind, what the sculptor
+ * draws over (LAYOUT, level.ts). Its brush is brushOf()'s.
  */
 export const piece = (
-  l: Piece[],
   kind: Kind,
   x0: number,
   y0: number,
@@ -77,15 +72,19 @@ export const piece = (
   y1: number,
   z1: number,
   along?: 'x' | 'z',
-): Brush => {
+): Piece => ({ kind, min: [x0, y0, z0], max: [x1, y1, z1], ...(along ? { along } : {}) });
+
+/**
+ * The brush of a piece, a ghost: while the map is a grey box it is drawn, tinted by its kind; the
+ * sculptor draws its mesh instead.
+ */
+export const brushOf = ({ kind, min, max }: Piece): Brush => {
   const [tex, tint] = LOOK[kind];
-  const b = box(x0, y0, z0, x1, y1, z1, tex, tint);
-  l.push({ kind, min: b.min, max: b.max, ...(along ? { along } : {}) });
-  return ghost(b);
+  return ghost({ min, max, top: tex, side: tex, ...(tint ? { tint } : {}) });
 };
 
 /** The middle of a piece's top: where a pack or a rack stands on it. */
-export const on = (b: Brush): Vec3 => [
+export const on = (b: Pick<Brush, 'min' | 'max'>): Vec3 => [
   (b.min[0] + b.max[0]) / 2,
   b.max[1],
   (b.min[2] + b.max[2]) / 2,

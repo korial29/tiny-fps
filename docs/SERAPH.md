@@ -328,7 +328,7 @@ ribs' and the crest's tops are flush with their boxes.
 
 ### Sculpture
 
-The brushes of `LAYOUT` are ghosts (`piece()` in `src/shared/seraph/boxes.ts` returns `ghost(b)`);
+The brushes of `LAYOUT` are ghosts (`brushOf()` in `src/shared/seraph/boxes.ts` returns `ghost(b)` for each `piece()`; `level.ts` lists the brushes and the pieces in their fixed orders);
 the angel is drawn over them by the lazy chunk `src/client/seraphfall.ts`, built once at load into
 `Decor.land` by `src/client/seraph/` (`index.ts` assembles, `fit.ts` says which family draws a
 piece and which of its faces a runner touches). Every vertex carries a flat colour and the layer of

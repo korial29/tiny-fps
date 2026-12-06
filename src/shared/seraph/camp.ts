@@ -1,6 +1,6 @@
 // Seraphfall's camps (docs/SERAPH.md): the perch at a wing's tip, red's, with its spawns and racks.
 import type { Spawn } from '../world';
-import { mine, piece } from './boxes';
+import { piece } from './boxes';
 import type { Vec3 } from './constants';
 import { LEVEL, PERCH, WING } from './frame';
 
@@ -8,7 +8,7 @@ const [X0, X1] = PERCH.x;
 const [Z0, Z1] = PERCH.z;
 
 /** The platform: every route leaves it by its front edge (z = Z0), toward the body. */
-export const PERCH_BOX = piece(mine, 'perch', X0, LEVEL.perch - 2, Z0, X1, LEVEL.perch, Z1);
+export const PERCH_BOX = piece('perch', X0, LEVEL.perch - 2, Z0, X1, LEVEL.perch, Z1);
 
 /** The flag, on the perch's middle. */
 export const BASE: Vec3 = [WING.flag[0], LEVEL.perch, WING.flag[1]];

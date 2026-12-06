@@ -1,5 +1,5 @@
 import type { Brush } from '../world';
-import { box, flip, line, note, under } from './boxes';
+import { box, flip, part, pieceOf, under, type Part } from './boxes';
 import { GRATE, METAL, MID, ORANGE, STEEL, WOOD } from './constants';
 import { DECKS, FRAME, HULL, LINES, SHIP, section } from './frame';
 
@@ -21,8 +21,8 @@ const slab = (
   w: number,
   holes: number[][],
   inner = 0,
-): Brush[] => {
-  const out: Brush[] = [];
+): Part[] => {
+  const out: Part[] = [];
   let x = x0;
   const cut = (a: number, b: number, half: number) => {
     const [p, q] = [Math.max(a, x0), Math.min(b, x1)];
@@ -33,9 +33,7 @@ const slab = (
             [half, w],
           ]
         : [[-w, w]]) {
-        out.push(
-          note(line, kind, box(p, y0, MID + u, q, y1, MID + v, kind == 'deck' ? GRATE : METAL)),
-        );
+        out.push(part(kind, box(p, y0, MID + u, q, y1, MID + v, kind == 'deck' ? GRATE : METAL)));
       }
     }
   };
@@ -47,7 +45,7 @@ const slab = (
   return out;
 };
 /** The hull: each section's floor down to the keel, then a row from each line to the next (a floor under a deck's line, skin elsewhere), the fairings and the crates. */
-const hull = (): Brush[] =>
+const hull = (): Part[] =>
   SHIP.flatMap(({ cut, floor, holes, tears, fair, crates }, n) => {
     const c = HULL.axis[n];
     const lines = [floor, ...LINES.filter(h => h > floor + 0.5)];
@@ -105,8 +103,7 @@ const hull = (): Brush[] =>
       }),
       ...crates.map(([x, deck]) => {
         const y = c + (DECKS[deck] ?? floor);
-        return note(
-          line,
+        return part(
           'crate',
           box(x, y, MID - 0.75, x + 1.5, y + [1, 1.4, 2][deck + 1], MID + 0.75, WOOD),
         );
@@ -153,11 +150,15 @@ export const FRAMES = [36, 74].flatMap(x => {
 /** The raft of the tail's skin afloat off its end, on the line: the middle of the way round. */
 const RAFT = box(0.5, -0.3, MID - 4, 5, 0.4, MID + 4, METAL);
 
-export const centre: Brush[] = [
+/** The wreck on the centre line, written once: the hull, the heaps, the frames, the jams and the raft. */
+const CENTRE: Part[] = [
   ...hull(),
-  ...GAPS.map(g => note(line, 'heap', g.heap)),
-  ...FRAMES.map(b => note(line, 'frame', b)),
-  ...JAMS.map(b => note(line, 'jam', b)),
-  note(line, 'raft', RAFT),
+  ...GAPS.map(g => part('heap', g.heap)),
+  ...FRAMES.map(b => part('frame', b)),
+  ...JAMS.map(b => part('jam', b)),
+  part('raft', RAFT),
   // Behind the first palms the forest is solid but for its paths and glade (beach/forest.ts).
 ];
+export const centre: Brush[] = CENTRE.map(p => p.brush);
+/** The wreck's pieces, in the order of its brushes. */
+export const LINE = CENTRE.map(pieceOf);

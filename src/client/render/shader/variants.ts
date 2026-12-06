@@ -17,7 +17,7 @@ export const fragOf = (
 ) =>
   FRAG.replace(
     '\n',
-    `\n#define ${kind}\n${moonly(def) ? '#define MOON\n' : ''}${def.scenery === 'seraph' ? '#define SERAPH\n' : ''}${def.scenery === 'beach' && kind.startsWith('LAND') ? '#define BEACH\n' : ''}${printed(def) && kind.startsWith('LAND') ? '#define PRINTS\n' : ''}${kind.startsWith('LAND') && mirrors(def.brushes) ? '#define MIRROR\n' : ''}${rolesOf(def).includes(ROLE.NINJA) && kind != 'LAND' ? '#define NINJA\n' : ''}${sight ? '#define VISION\n' : ''}`,
+    `\n#define ${kind}\n${moonly(def) ? '#define MOON\n' : ''}${def.scenery === 'seraph' ? '#define SERAPH\n' : ''}${def.scenery === 'beach' && kind.startsWith('LAND') ? '#define BEACH\n' : ''}${printed(def) && kind.startsWith('LAND') ? '#define PRINTS\n' : ''}${kind.startsWith('LAND') && mirrors(def.brushes) ? '#define MIRROR\n' : ''}${rolesOf(def).includes(ROLE.NINJA) && kind != 'LAND' ? '#define NINJA\n' : ''}${sight ? '#define VISION\n' : ''}${townly(def) && kind.startsWith('LAND') ? '#define CITY\n' : ''}`,
   )
     .replace('//ROCK', rock && `if(abs(L-${TEX.ROCK}.)<.5)${rock}`)
     .replace('//GLAZE', kind.startsWith('LAND') ? glaze : '')
@@ -32,3 +32,7 @@ export const printed = (def: Pick<WorldDef, 'scenery' | 'relief'>) =>
 /** A map with the moon's sky: its globe, stars and craters. Not the beach, whose sand is a relief too. */
 export const moonly = (def: Pick<WorldDef, 'scenery' | 'seam' | 'relief'>) =>
   def.scenery === 'moon' || def.seam !== undefined || (!!def.relief && def.scenery !== 'beach');
+
+/** A map drawn as the city (scene.ts town()): Highline and the test course, whose shader reads Highline's surfaces (CITY). */
+export const townly = (def: Pick<WorldDef, 'scenery'>) =>
+  def.scenery === undefined || def.scenery === 'city';

@@ -1,5 +1,5 @@
 import type { World } from '../../shared/world';
-import { GAP, cells, seen } from '../cells';
+import { cells, seen } from '../cells';
 import { instanceDraw } from '../instances/draw';
 import { STRIDE } from '../mesh';
 import { lagoon } from '../landfall/shore';
@@ -7,7 +7,9 @@ import { plumes } from '../landfall/smoke';
 import type { Buffers } from './buffers';
 import type { Programs } from './programs';
 import { GRASS_FAR, GRASS_REACH, GRASS_TILE, GROVE_FAR, GROVE_NEAR } from './scene';
-import type { Decor } from './scene';
+import type { Decor, Scenery } from './scene';
+import { createDetail } from './detail/detail';
+import { createTiles } from './detail/tiles';
 
 /** What the level draws: its vertices cut into the runs each pass draws, and the draws that go with them. */
 export interface Ground {
@@ -41,15 +43,19 @@ export interface Ground {
   palms: (m: Float32Array, at: ArrayLike<number>, shadow?: boolean) => void;
   /** Draws the undergrowth's tiles in the frustum of `m` within GRASS_REACH of `eye`. */
   grass: (m: Float32Array, at: ArrayLike<number>) => void;
-  /** Draws the ground's opaque runs in the frustum of `m`, the matrix the pass draws with. */
-  map: (m: Float32Array) => void;
+  /**
+   * Draws the ground's opaque runs in the frustum of `m`, the matrix the pass draws with; then the
+   * map's small detail, if it hands one (render/detail/): its fine pieces within the switch distance
+   * of `at` and their stand-ins past it, but in a `shadow` pass, and its simple program's pieces.
+   */
+  map: (m: Float32Array, at: ArrayLike<number>, shadow?: boolean) => void;
 }
 
 export const createGround = (
   gl: WebGL2RenderingContext,
   world: World,
   d: Decor,
-  ground: number[],
+  { v: ground, detail: laid }: Scenery,
   P: Programs,
   B: Buffers,
 ): Ground => {
@@ -61,21 +67,18 @@ export const createGround = (
   const veilN = (world.def.scenery === 'seraph' ? (d.veil?.length ?? 0) : 0) / STRIDE;
   const opaque = ground.length / STRIDE - heavensN - grassN - glassN - smokeN - seaN - veilN;
   const after = opaque + grassN + veilN;
+  /** Where the map's small detail starts (render/detail/), the opaque vertices' last. */
+  const fine = opaque - (laid?.n ?? 0);
   /** Those cut into runs, each pass drawing those in its view (cells.ts), and the draws of the last one. */
-  const runs = cells(ground, opaque);
+  const runs = cells(ground, fine);
   const draws = new Int32Array(runs.n * 2);
+  const detail = laid && createDetail(gl, ground, fine, laid, P);
   const panes = cells(ground.slice(after * STRIDE, (after + glassN) * STRIDE), glassN, 1e9);
   /** The undergrowth's tiles, and the draws of the last pass. */
   const lowN = seaN && (d.grassFar ?? 0);
-  const tufts = cells(
-    ground.slice((opaque + lowN) * STRIDE, (opaque + grassN) * STRIDE),
-    grassN - lowN,
-    GRASS_TILE,
-  );
-  const tuftDraws = new Int32Array(tufts.n * 2);
+  const tufts = createTiles(gl, ground, opaque + lowN, grassN - lowN, GRASS_TILE);
   /** The plants' far shapes, the undergrowth's first vertices (Decor.grassFar): tiles of their own. */
-  const lows = cells(ground.slice(opaque * STRIDE, (opaque + lowN) * STRIDE), lowN, GRASS_TILE);
-  const lowDraws = new Int32Array(lows.n * 2);
+  const lows = createTiles(gl, ground, opaque, lowN, GRASS_TILE);
   const trees = seaN && d.instances ? instanceDraw(gl, d.instances) : undefined;
   const palms = (m: Float32Array, at: ArrayLike<number>, shadow = false) => {
     if (!trees) {
@@ -93,36 +96,33 @@ export const createGround = (
     }
   };
   const grass = (m: Float32Array, at: ArrayLike<number>) => {
-    const n = seen(tufts, m, tuftDraws, GAP, at, GRASS_REACH);
-    const far = lowN ? seen(lows, m, lowDraws, GAP, at, GRASS_FAR) : 0;
+    const n = tufts.pick(m, at, GRASS_REACH);
+    const far = lowN ? lows.pick(m, at, GRASS_FAR) : 0;
     // With the palms by instance, the undergrowth thins out by the pixel over its last 7 m (VERT's Gf).
     if (P.faded) {
       P.use(P.faded);
       P.uni('uniform2f', 'Gf', GRASS_REACH - 7, GRASS_REACH);
     }
     // The fine plants first, nearest the eye.
-    for (let i = 0; i < n; i++) {
-      gl.drawArrays(gl.TRIANGLES, opaque + lowN + tuftDraws[i * 2], tuftDraws[i * 2 + 1]);
-    }
+    tufts.draw(n);
     if (P.faded && far) {
       // They come in as the fine ones thin out, pixel for pixel, and go at GRASS_FAR.
       P.uni('uniform2f', 'Gf', GRASS_FAR - 12, GRASS_FAR);
       P.uni('uniform2f', 'Gn', GRASS_REACH - 7, GRASS_REACH);
     }
-    for (let i = 0; i < far; i++) {
-      gl.drawArrays(gl.TRIANGLES, opaque + lowDraws[i * 2], lowDraws[i * 2 + 1]);
-    }
+    lows.draw(far);
     if (P.faded) {
       P.uni('uniform2f', 'Gn', 0, 0);
       P.uni('uniform2f', 'Gf', 0, 0);
       P.use(P.land);
     }
   };
-  const map = (m: Float32Array) => {
+  const map = (m: Float32Array, at: ArrayLike<number>, shadow = false) => {
     const n = seen(runs, m, draws);
     for (let i = 0; i < n; i++) {
       gl.drawArrays(gl.TRIANGLES, draws[i * 2], draws[i * 2 + 1]);
     }
+    detail?.draw(m, at, shadow);
   };
   const veils = cells(ground.slice(opaque * STRIDE, (opaque + veilN) * STRIDE), veilN);
   const veilDraws = new Int32Array(veils.n * 2);

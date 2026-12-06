@@ -30,7 +30,7 @@ import {
   clamp01,
 } from './render/constants';
 import { cover, inView, lit, pack, project, sunAt, sunProj, viewProj } from './render/camera';
-import { BARE, scenery } from './render/scene';
+import { BARE, sceneryOf } from './render/scene';
 import type { Renderer } from './render/types';
 import { backing, outfit, through, warmSteps } from './render/shots';
 import { createBuffers } from './render/buffers';
@@ -66,11 +66,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const dressed = (build: number) => outfit(build).forEach(through);
   const size = () => backing(canvas.clientWidth, canvas.clientHeight, devicePixelRatio);
   // What is drawn is the world plus a city, a street and the runner's red; the physics knows only `world`.
-  const ground = scenery(world, d);
-  const P = createPrograms(gl, world, d);
+  const drawn = sceneryOf(world, d);
+  const ground = drawn.v;
+  const P = createPrograms(gl, world, d, drawn.detail?.material);
   const { uni, use, see, moving, still, sightOf } = P;
   const B = createBuffers(gl, ground);
-  const G = createGround(gl, world, d, ground, P, B);
+  const G = createGround(gl, world, d, drawn, P, B);
   const { heavensN, seaN, smokeN, glassN, grassN, after, panes, paned, trees, palms, grass, map } =
     G;
   const { veilN, veil } = G;
@@ -217,7 +218,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         const lm = i ? pk.m.subarray(i * 16 - 16, i * 16) : sunM;
         uni('uniformMatrix4fv', 'm', false, lm);
         gl.clear(gl.DEPTH_BUFFER_BIT);
-        map(lm);
+        map(lm, eye, true);
         // The near palms (palms/), fading out with their near mesh; then from after the undergrowth,
         // which casts nothing: the glass, the smoke, the sea, what moves.
         if (trees) {
@@ -324,7 +325,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       if (heavensN) {
         // The Earth goes with the eye, so it is as far as the stars, and never fades into the globe.
         const sky0 = first - heavensN;
-        map(vp);
+        map(vp, eye);
         const [x, y, z] = d.heavens ?? [0, 0, 0];
         uni('uniform4fv', 'R', [0, 0, 0, 1, eye[0] - x, eye[1] - y, eye[2] - z, 1]);
         uni('uniform4f', 'Ob', globe, fade, edge, 1);
@@ -332,7 +333,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         uni('uniform4fv', 'R', STILL);
         uni('uniform4f', 'Ob', globe, fade, edge, 0);
       } else {
-        map(vp);
+        map(vp, eye);
       }
       // What moves, with the code of its own materials and none of the map's (fragOf()).
       if (bodyAt || pieces.length) {

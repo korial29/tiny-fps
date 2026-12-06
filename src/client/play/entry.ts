@@ -8,6 +8,8 @@ import { buildOf } from '../../shared/kit';
 import { BARE, decor, warmSteps } from '../render';
 import type { Decor } from '../render';
 import { stepwise } from '../tasks';
+import { townly } from '../render/shader/variants';
+import { surfacing } from '../highline/surface';
 import { createLoader } from '../loading';
 import { createLobby } from '../lobby';
 import { createOverture } from '../overture/overture';
@@ -109,7 +111,11 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
       look = came;
     }
     stepwise(
-      warmSteps(buildOf(picked ?? {}, looked(mapOf(key)))),
+      [
+        ...warmSteps(buildOf(picked ?? {}, looked(mapOf(key)))),
+        // Highline's own surfaces, a layer a task: some 30 ms each, 250 ms in all.
+        ...(townly(looked(mapOf(key))) ? [surfacing] : []),
+      ],
       () => {
         warm = true;
         ready();

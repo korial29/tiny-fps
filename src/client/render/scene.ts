@@ -6,9 +6,18 @@ import type { Vec3 } from '../mesh';
 import { skyline, trees } from '../city/skyline';
 import { deepen, street } from '../city/street';
 import { drive } from '../tasks';
+import { bevel } from '../highline/bevel';
+import { detailed, dress, plain } from '../highline';
+import { encase } from '../highline/plant';
+import { HIGHLINE } from '../../shared/map';
+import { surface } from '../highline/surface';
 import { vision, zones } from '../vision';
 import type { Look } from '../rover/draw';
 import type { Instances } from '../instances/types';
+import { DETAIL_NEAR, DETAIL_TILE } from '../highline/lod';
+import { FLAT_CITY } from '../highline/surface/flat';
+import type { Detail, DetailLayout } from './detail/detail';
+import { layDetail } from './detail/detail';
 
 import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, HAZE, MAX_TINTS } from './constants';
 
@@ -32,14 +41,15 @@ export const CORNERS = [
  * across neighbouring brushes. A face another brush covers flush is not built, nor is the bottom
  * of a brush at or under the kill floor: nothing is seen from there. A brush's light is packed
  * with its palette index as 2 * index + 1: the light is 1 (the daylight is in the shader), and
- * the shader takes the index from floor(w / 2).
+ * the shader takes the index from floor(w / 2). The brushes before `from` are left out (drawn
+ * bevelled by highline/bevel.ts).
  */
-export const level = (world: World): number[] => {
+export const level = (world: World, from = 0): number[] => {
   const { brushes, floor } = world.def;
   const out: number[] = [];
   const keys = palette(world).map(String);
   brushes.forEach((b, bi) => {
-    if (b.ghost) {
+    if (b.ghost || bi < from) {
       return;
     }
     const light = 1 + 2 * Math.max(0, keys.indexOf(`${b.tint}`));
@@ -93,6 +103,71 @@ export const city = (world: World): World => ({
   ...world,
   def: { ...world.def, brushes: [...deepen(world.def), ...skyline(world.def)] },
 });
+
+/**
+ * The city's brushes as they are drawn: the map's own bevelled (highline/bevel.ts), the skyline's
+ * square, as level(); then Highline's detail: the steel under its raised pieces, its facades' bands
+ * and its rooftop plant (highline/), its ledges cased as air-conditioning plant. All of it on
+ * Highline's own surfaces (highline/surface/). `base` is drawn at every distance; `detail`, handed
+ * to the detail module (render/detail/), holds the fine pieces drawn near the eye only and their
+ * stand-ins (highline/lod.ts), and the small parts drawn with the simple program (FLAT_PARTS):
+ * none on a map without Highline's detail.
+ */
+export const townOf = (world: World): { base: number[]; detail: Detail | undefined } => {
+  const drawn = city(world);
+  const n = world.def.brushes.length;
+  // Highline's ledges are drawn cased as air-conditioning plant (highline/plant.ts).
+  const cased: World =
+    world.def.brushes === HIGHLINE.brushes
+      ? { ...drawn, def: { ...drawn.def, brushes: encase(drawn.def.brushes, world.def.floor) } }
+      : drawn;
+  const d = dress(world, drawn, n, palette(drawn), false);
+  const f = dress(world, drawn, n, palette(drawn), true);
+  // What the simple program cannot draw (a grate) goes back with the rest.
+  const [fb, fn, ff, fx] = [
+    plain(f.base, d.base),
+    plain(f.near, d.near),
+    plain(f.far, d.far),
+    plain(f.bare, d.bare),
+  ];
+  return {
+    base: [
+      ...surface([...bevel(cased, palette(drawn), n), ...level(drawn, n)], true),
+      ...surface(d.base, false),
+    ],
+    detail: detailed(world.def)
+      ? {
+          near: surface(d.near, false),
+          far: surface(d.far, false),
+          bare: surface(d.bare, false),
+          flat: {
+            base: surface(fb, false),
+            near: surface(fn, false),
+            far: surface(ff, false),
+            bare: surface(fx, false),
+          },
+          tile: DETAIL_TILE,
+          reach: DETAIL_NEAR,
+          material: FLAT_CITY,
+        }
+      : undefined,
+  };
+};
+
+/** The city as it is drawn up close (townOf()): what is drawn at every distance, then the fine detail. */
+export const town = (world: World): number[] => {
+  const { base, detail } = townOf(world);
+  return detail
+    ? [
+        ...base,
+        ...detail.near,
+        ...detail.bare,
+        ...detail.flat.base,
+        ...detail.flat.near,
+        ...detail.flat.bare,
+      ]
+    : base;
+};
 
 /**
  * A map's own scenery, loaded with its chunk before the renderer is made (decor()): its ground drawn
@@ -179,8 +254,45 @@ export const decor = (def: WorldDef): Decor | Promise<Decor> => {
   ).then(keep);
 };
 
-/** All the map's vertices, drawn once: the city (on the moon and the beach, `d` instead), the brushes, the street under them, the parks' trees, the runner's red and the team zones. */
-export const scenery = (world: World, d = BARE): number[] =>
+/**
+ * A map's vertices drawn once (scenery()), and where its small detail lies among them, the last of
+ * them (render/detail/): undefined on a map that hands none.
+ */
+export interface Scenery {
+  v: number[];
+  detail?: DetailLayout;
+}
+
+/**
+ * All the map's vertices, drawn once: the city (on the moon and the beach, `d` instead), the
+ * brushes, the street under them, the parks' trees, the runner's red and the team zones; last
+ * Highline's small detail (townOf()), laid out by the detail module, which draws it by distance.
+ */
+export const sceneryOf = (world: World, d = BARE): Scenery => {
+  const { scenery: kind } = world.def;
+  if (kind === 'moon' || kind === 'beach' || kind === 'seraph') {
+    return { v: land(world, d) };
+  }
+  const t = townOf(world);
+  const v = [
+    ...t.base,
+    ...street(world.def),
+    ...trees(world.def),
+    ...vision(world.def),
+    ...zones(world.def),
+  ];
+  if (!t.detail) {
+    return { v };
+  }
+  const laid = layDetail(t.detail);
+  return { v: v.concat(laid.v), detail: laid.at };
+};
+
+/** All the map's vertices, drawn once (sceneryOf()). */
+export const scenery = (world: World, d = BARE): number[] => sceneryOf(world, d).v;
+
+/** The vertices of a map with scenery of its own (`d`), drawn once: its brushes, `d`'s, the runner's red and the team zones. */
+const land = (world: World, d: Decor): number[] =>
   world.def.scenery === 'moon'
     ? [...level(world), ...d.land, ...vision(world.def), ...zones(world.def), ...d.sky]
     : world.def.scenery === 'beach'
@@ -195,16 +307,8 @@ export const scenery = (world: World, d = BARE): number[] =>
           ...plumes(world.def, d.blazes),
           ...lagoon(world.def),
         ]
-      : world.def.scenery === 'seraph'
-        ? // Seraphfall (docs/SERAPH.md): its brushes are ghosts, the angel drawn over them is its chunk's (seraph/).
-          [...level(world), ...d.land, ...vision(world.def), ...zones(world.def), ...(d.veil ?? [])]
-        : [
-            ...level(city(world)),
-            ...street(world.def),
-            ...trees(world.def),
-            ...vision(world.def),
-            ...zones(world.def),
-          ];
+      : // Seraphfall (docs/SERAPH.md): its brushes are ghosts, the angel drawn over them is its chunk's (seraph/).
+        [...level(world), ...d.land, ...vision(world.def), ...zones(world.def), ...(d.veil ?? [])];
 
 /** The height the fog layer is anchored at: the lowest top of the world, so that at a roof the layer is a few percent of the haze at most. */
 export const fogRef = ({ brushes }: WorldDef) => Math.min(...brushes.map(b => b.max[1]));

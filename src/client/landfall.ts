@@ -12,7 +12,7 @@ import { blazes } from './burnt/fire';
 import { hearths } from './hulk/camp';
 import { FOREST_GLSL } from './foliage/layers';
 import { tiled } from './render/detail/tiles';
-import { GRASS_TILE } from './render/scene';
+import { GRASS_TILE } from './landfall/constants';
 import { STRIDE } from './mesh';
 import { parts } from './jungle';
 import { seabed } from './seabed';

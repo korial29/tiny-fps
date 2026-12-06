@@ -1,4 +1,3 @@
-import { ORBIT } from '../../../shared/constants/core';
 import { TEX } from '../../../shared/types';
 import { BRUSH_GLSL, BRUSH_HL, BRUSH_MIRROR, WOOD_GLSL } from '../../gun/flak/glsl';
 import { SATIN_GLSL, WOOD_GLSL as RISER_WOOD_GLSL } from '../../ninja/glsl';
@@ -8,7 +7,6 @@ import {
   CHITIN,
   TUBE,
   GILT,
-  PANE,
   GLOSS,
   SHINE,
   HAND_GRAIN,
@@ -17,31 +15,12 @@ import {
   TWILL,
 } from '../../mesh';
 import { MAX_LIGHTS } from '../../lights';
-import { GRAIN, SAND, SKY, WATER, WET } from '../../landfall/shore';
 import { N as PRINT_TEXELS, SPAN } from '../../prints';
-import { FRAME } from '../../../shared/beach';
-import { PLUME, SMOKE } from '../../landfall/smoke';
 import { FADE_DEPTH, FADE_FRAG_HEAD, FADE_PIXEL } from '../../instances/glsl';
-import {
-  CANOPY,
-  CANOPY_GLSL,
-  DULL,
-  GLOSS as SHEEN,
-  HULL,
-  PANEL,
-  TARP,
-  TARP_GLSL,
-} from '../../hulk/paint';
+import { DULL } from '../../hulk/paint';
 import { LAYERS, PLATES, SIZE } from '../../textures';
-import {
-  ABYSS_LAYER,
-  SERAPH_HAZE,
-  SERAPH_HEAD,
-  SERAPH_SKY,
-  SERAPH_TONE,
-  SERAPH_UNDER,
-} from '../../seraph-sky/glsl';
-import { BOOT_LAYER, FOG_LAYER, FOG_RISE, MAX_TINTS, MOON_R, SHADOW, TILE } from '../constants';
+import { BOOT_LAYER, MAX_TINTS, SHADOW, TILE } from '../constants';
+import { fold, hook } from '../scenery/registry';
 import {
   EASE,
   FOG_AT,
@@ -59,17 +38,7 @@ import {
   GLOW,
   CLEAR_SKY,
 } from './pieces';
-import {
-  BANDS,
-  BRIGHT_GRATE,
-  BRIGHT_METAL,
-  DULL_METAL,
-  GRATE_RELIEF,
-  PITCH,
-  PLEATS,
-  QUILT,
-  RELIEF,
-} from './tuning';
+import { BANDS, PITCH, PLEATS, QUILT, RELIEF } from './tuning';
 
 // s: 1 on a texture, 0 on a flat colour. g: lava (which also drifts)
 // and layers -2 and -3, which glow: no light, no shade. Layer -3 is smoke: grey C.x (and C.w for
@@ -115,6 +84,8 @@ import {
 // what hides him: the view ray through the pixel, on past it, passes within his cylinder. One in
 // sight gets no through-wall glow. Gp pulses over the full geometry of a glory kill target; Fu tints a
 // runner with a double damage running a light red, glowing red at his edges: his team's colour still shows.
+// The map's own GLSL goes at the places named by hook() and fold() (render/scenery/types.ts
+// FragHook), each registered scenery's (maps/sceneries.ts) under its own define.
 // MATTER is defined by a map's own materials (Decor.matter), which mt() gives to the pixels of their layers;
 // it may make a pixel glow (g), as Seraphfall's lava and the cracks of its basalt.
 /** Metres from the eye where the mirrors begin to fade to the sky, and where they end. */
@@ -125,8 +96,6 @@ export const MIRROR_NEAR = [30, 55];
 // mw is what the reflection weighs on a pixel: the glass 30 to 100 %, the steel 20 to 70 %, more at a grazing
 // angle. mf keeps it near the eye, fading out by MIRROR_NEAR[1] m: the skyline's glass is far and flat, and would
 // trace a ray a pixel for nothing.
-/** Landfall's haze over a pixel `ds` metres from the eye, for what its own code draws (the sea, the smoke). */
-export const MIST = `1.-exp(-F.a*ds*(1.+${FOG_LAYER}*exp(${FOG_RISE}*(U-E.y))))`;
 export const FRAG = `#version 300 es
 ${HEAD}${FADE_FRAG_HEAD}#ifdef PRINTS
 uniform sampler2D Fp;uniform vec2 Fc;
@@ -154,71 +123,15 @@ float n3(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);
 return mix(mix(mix(hs(i).x,hs(i+vec3(1,0,0)).x,f.x),mix(hs(i+vec3(0,1,0)).x,hs(i+vec3(1,1,0)).x,f.x),f.y),mix(mix(hs(i+vec3(0,0,1)).x,hs(i+vec3(1,0,1)).x,f.x),mix(hs(i+vec3(0,1,1)).x,hs(i+vec3(1,1,1)).x,f.x),f.y),f.z);}
 float cp(float d){return 1.4*d*exp(-2.*d*d)-1.3*(d-1.)*exp(-8.*(d-1.)*(d-1.));}
 float ca(float d){return 1.-.18*exp(-2.*d*d)+.12*exp(-8.*(d-1.)*(d-1.));}
-#ifdef MOON
-vec3 ct(vec2 q,float s){q/=s;vec2 i=floor(q),b=i-step(q-i,vec2(.5));vec3 o=vec3(0,0,1);
-for(int j=0;j<4;j++){vec2 c=b+vec2(j&1,j>>1);vec3 h=hs(vec3(c,s));if(h.z>.55)continue;
-vec2 v=(q-c-.2-.6*h.xy)/(.1+.6*h.z);float d=length(v);if(d>1.6)continue;
-o.xy+=v/max(d,1e-3)*cp(d);o.z*=ca(d);}
-return o;}
-vec3 cs(vec2 q,float D){vec3 a=vec3(0,0,1);for(int i=0;i<3;i++){float s=6.*exp(1.28*float(i)),w=1.-smoothstep(s*12.,s*35.,D);if(w>0.){vec3 c=ct(q,s);a.xy+=c.xy*w/(1.+float(i));a.z*=mix(1.,c.z,w);}}return a;}
-vec4 cr(vec3 p,float s){vec3 q=p*s,i=floor(q),b=i-step(q-i,vec3(.5));vec4 o=vec4(0,0,0,1);
-for(int j=0;j<8;j++){vec3 c=b+vec3(j&1,(j>>1)&1,j>>2),h=hs(c+s);if(h.x>.5)continue;
-float r=.06+.37*h.y*h.y*h.y;vec3 v=(q-c-.2-.6*h)/r;float d=length(v);if(d>1.6)continue;
-o.xyz+=v/max(d,1e-3)*cp(d);o.w*=ca(d);
-if(h.z>.95)o.w*=1.+.3*exp(-1.2*max(d-1.,0.))*hs(floor(vec3(v*4.))).x;}
-return o;}
-bool gh(vec3 d,out vec3 p){vec3 o=vec3(0,1.+Ob.x,0);float b=dot(o,d),q=b*b-dot(o,o)+1.;p=normalize(o+d*(-b-sqrt(max(q,0.))));return q>0.&&b<0.;}
-vec3 mg(vec3 d,float px,out bool t){vec3 p;t=gh(d,p);if(!t)return vec3(0);
-float T=length(p-vec3(0,1.+Ob.x,0)),fp=px*T,ma=smoothstep(.42,.6,n3(p*3.)+.5*n3(p*9.)-.25);
-float al=mix(1.9,.9,ma)*(.8+.4*n3(p*60.))*(.85+.3*n3(p*4e3));vec3 g=vec3(0),G=g;
-for(int i=0;i<8;i++){float s=12.*exp(1.22*float(i));if(s*fp>.4)break;if(s*T<.05)continue;vec4 c=cr(p,s);float w=1.-smoothstep(.15,.4,s*fp);g+=c.xyz*w*(.3+.14*float(i));al*=mix(1.,c.w,w);}
-float m=T*${MOON_R}.;if(m<6e3){vec3 c=cs((E+d*m).xz,m);G=vec3(c.x,0,c.y);al*=c.z;}
-vec3 n=normalize(p-(g-p*dot(g,p))-G);
-return textureLod(S,vec3(.5,.5,${TEX.STONE}.),12.).rgb*al*(e(X*max(dot(n,O),0.))+.04)*smoothstep(-.05,.1,dot(p,O));}
-vec3 sk(vec3 d,float px){vec3 c=vec3(0);
-for(int l=0;l<2;l++){float s=l>0?150.:60.;vec3 i=floor(d*s),h=hs(i+s*.1);if(h.x>(l>0?.04:.09))continue;
-vec3 a=normalize(i+.2+.6*h);if(floor(a*s)!=i)continue;float b=l>0?.25+.4*h.y:.5+2.2*h.y*h.y*h.y,w=max(px,.0011);
-float r=length(d-a)/w;c+=b*exp(-r*r*1.4)*vec3(1.-.25*h.z,.9+.05*h.z,.75+.25*h.z);}
-return c;}
-#endif
-#ifdef BEACH
-float vn(vec2 p);
-float gn(vec2 p);
-#endif
-#ifdef SERAPH
-${SERAPH_HEAD}#define FY ${ABYSS_LAYER}.
-#else
-${FY_LAND}
-#endif
-vec3 K1(vec3 d,float px);
+${hook('head')}${fold('fy', `${FY_LAND}\n`)}vec3 K1(vec3 d,float px);
 vec3 K0(vec3 d,float px){
 vec3 s=K1(d,px);
-#ifdef SERAPH
-s+=dn();
-#endif
-#ifdef MOON
-if(Ob.x>0.){vec4 m=texture(Og,gl_FragCoord.xy*.5/vec2(textureSize(Og,0)));s=s*(1.-Ob.z*m.a)+Ob.z*m.rgb;}
-#endif
-#ifdef BEACH
-${SKY}
-#endif
-return s;}
+${hook('skyGlow')}${hook('sky')}return s;}
 vec3 K1(vec3 d,float px){
-#ifdef SERAPH
-${SERAPH_SKY}
-#else
-${CLEAR_SKY}#endif
-}
+${fold('clearSky', CLEAR_SKY)}}
 ${NOISE}
 //CITY_HEAD
-#ifdef BEACH
-// Gradient noise, about -0.7 to 0.7: unlike vn its slope is not zero at the lattice's nodes, so a
-// bump made of it lights no regular grid of glints under a sharp highlight (the wet sand's). The
-// quintic fade keeps the slope smooth across the cells' edges, which a bump would show as squares.
-vec2 gg(vec2 i){float a=6.2832*vh(i);return vec2(cos(a),sin(a));}
-float gn(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(dot(gg(i),f),dot(gg(i+vec2(1,0)),f-vec2(1,0)),u.x),mix(dot(gg(i+vec2(0,1)),f-vec2(0,1)),dot(gg(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y);}
-#endif
-void bqw(vec2 u,float n,out vec2 g0,out vec2 a,out vec2 b){vec2 p=u*n-.5,i=floor(p),f=p-i,f2=f*f,f3=f2*f,w0=(1.-3.*f+3.*f2-f3)/6.,w1=(4.-6.*f2+3.*f3)/6.,w2=(1.+3.*f+3.*f2-3.*f3)/6.;g0=w0+w1;a=(i-.5+w1/g0)/n;b=(i+1.5+(f3/6.)/(1.-g0))/n;}
+${hook('noise')}void bqw(vec2 u,float n,out vec2 g0,out vec2 a,out vec2 b){vec2 p=u*n-.5,i=floor(p),f=p-i,f2=f*f,f3=f2*f,w0=(1.-3.*f+3.*f2-f3)/6.,w1=(4.-6.*f2+3.*f3)/6.,w2=(1.+3.*f+3.*f2-3.*f3)/6.;g0=w0+w1;a=(i-.5+w1/g0)/n;b=(i+1.5+(f3/6.)/(1.-g0))/n;}
 vec4 bc(sampler2DArray s,vec2 u,float l,float n){vec2 g,a,b;bqw(u,n,g,a,b);return mix(mix(textureLod(s,vec3(b,l),0.),textureLod(s,vec3(a.x,b.y,l),0.),g.x),mix(textureLod(s,vec3(b.x,a.y,l),0.),textureLod(s,vec3(a,l),0.),g.x),g.y);}
 #ifdef PRINTS
 vec4 bp(vec2 u){vec2 g,a,b;bqw(u,${PRINT_TEXELS}.,g,a,b);return mix(mix(textureLod(Fp,b,0.),textureLod(Fp,vec2(a.x,b.y),0.),g.x),mix(textureLod(Fp,vec2(b.x,a.y),0.),textureLod(Fp,a,0.),g.x),g.y);}
@@ -226,14 +139,9 @@ vec4 bp(vec2 u){vec2 g,a,b;bqw(u,${PRINT_TEXELS}.,g,a,b);return mix(mix(textureL
 //MATTER
 void main(){
 ${FADE_PIXEL}#ifdef ORB
-vec3 d=normalize(P);bool t;o=vec4(mg(d,length(fwidth(d))*.5,t),t);
-#else
+${hook('orb')}#else
 vec3 kd=Y>.5?normalize(P):-normalize(E-P);float kp=length(fwidth(kd)),fa=Y;
-#ifdef MOON
-if(Y<.5){fa=Ob.w>.5?0.:max(Ob.y*smoothstep(120.,260.,length(P-E))*step(P.y,${ORBIT.SEAM}.),Ob.z*smoothstep(1.25,1.6,length((P.xz-Cb.xy)*Cb.zw)));
-if(Ob.w>.5&&Ob.x>0.){vec3 p;if(gh(normalize(P-E),p))discard;}}
-#endif
-vec3 gk=fa>.002?K0(kd,kp):vec3(0);
+${hook('skyFade')}vec3 gk=fa>.002?K0(kd,kp):vec3(0);
 if(Y>.5){o=vec4(gk,1);
 #ifdef VISION
 if(Vn>0)o.rgb=hv(o.rgb);
@@ -241,12 +149,7 @@ if(Vn>0)o.rgb=hv(o.rgb);
 return;}
 if(fa>=1.&&C.z>-1.3){o=vec4(gk,1);return;}
 float L=C.z,s=step(0.,L),I=floor(C.w*.5),g=step(abs(L-${TEX.LAVA}.),.5)+step(L,-1.5);
-#ifdef BEACH
-if(L<${CANOPY + 0.5})${CANOPY_GLSL(MIST)}
-if(L<${SMOKE + 0.5})${PLUME(MIST)}
-if(L<-4.5)${WATER(MIST)}
-#endif
-vec4 t=texture(S,vec3(C.xy/${TILE}.+vec2(g*T*.01,0),max(L,0.)));
+${hook('own')}vec4 t=texture(S,vec3(C.xy/${TILE}.+vec2(g*T*.01,0),max(L,0.)));
 //CITY_PIXEL
 #ifdef PRINTS
 vec2 pro=abs(P.xz-Fc.xy);float prw=1.-smoothstep(${SPAN / 2 - 3}.,${SPAN / 2 - 0.5},max(pro.x,pro.y)),prk=0.,prh=0.;
@@ -266,17 +169,8 @@ float fd=smoothstep(25.,140.,length(P-E)),n1=(vn(C.xy*.09)+.5*vn(C.xy*.23+7.)+.2
 t.rgb=mix(t.rgb,textureLod(S,vec3(0,0,L),9.).rgb,.2+.8*fd)*(1.+.42*n1+.5*n2);
 t.a=mix(t.a,.5,fd);
 t.rgb*=mix(.6,1.,smoothstep(.72,.97,normalize(N).y));
-#ifdef MOON
-if(Sn>0.){vec3 cq=cs(P.xz,length(P-E));float uw=smoothstep(.7,.95,normalize(N).y);t.rgb*=mix(1.,cq.z,uw);cg=-uw*vec3(cq.x,0,cq.y);}
-#ifdef PRINTS
-t.rgb*=1.-.3*prk;
-#endif
-#endif
-}
-#ifdef BEACH
-//ROCK
-#endif
-vec3 c=mix(vec3(C.xy,C.w),t.rgb,s);
+${hook('stone')}}
+${hook('rock')}vec3 c=mix(vec3(C.xy,C.w),t.rgb,s);
 vec3 n=normalize(normalize(N)+cg),dx=dFdx(P),dy=dFdy(P),a=cross(dy,n),b=cross(n,dx);
 float sc=step(-1.497,L)*step(L,-1.443)*step(-.49,Wa)*step(Wa,-.02),hz=sc*clamp((-Wa-.04)/.43,0.,1.),kb=FL(max(clamp(-(L+1.)/.06,0.,1.)*step(-1.08,L)*step(L,-.5),hz)),pw=max(length(dx),length(dy));
 float f1=kb*(1.-smoothstep(.35,1.,pw*1500.)),f2=kb*(1.-smoothstep(.35,1.,pw*600.)),f3=kb*(1.-smoothstep(.35,1.,pw*180.));
@@ -296,10 +190,7 @@ float k=hd*smoothstep(wd,wd*.3,d)*(1.-smoothstep(.85,1.,abs(t)))+hd*step(g2.y,.5
 sr=max(sr,k);}
 c=mix(c,c*vec3(.45,.33,.28),mo*.85);c=mix(c,c*vec3(1.05,.72,.7),bl*.6);c=mix(c,c*vec3(.74,.58,.48),fk*.75);c=mix(c,c*vec3(1.18,.98,.98)+.025,sr*.8);}
 float h=t.a*s*${RELIEF}+f1*-.00004*pore*(1.-sr)+f2*.00007*n6+f3*.0002*n18+.00012*sr,det=dot(dx,a);
-#if defined(PRINTS)&&defined(MOON)
-h+=ks*prh;
-#endif
-float Wq=step(3.5,Wa),Wb=Wa-4.*Wq;
+${hook('height')}float Wq=step(3.5,Wa),Wb=Wa-4.*Wq;
 ${BRUSH_GLSL}
 ${WOOD_GLSL}
 ${SATIN_GLSL}
@@ -364,17 +255,7 @@ ac*=max(1.-vh*(smoothstep(ln-.03,ln,al)+step(1.5,kd)*(1.-smoothstep(0.,.1,al))),
 c*=.8+.4*hq.z;st=hq.z;st2=hq.y;}
 float f=1.-smoothstep(.6,2.5,${SIZE / TILE}.*max(length(dFdx(C.xy)),length(dFdy(C.xy))));
 //CITY_RELIEF
-#ifdef BEACH
-float bw=0.,hk=0.,lc=0.;bool bs=abs(L-(${SAND}))<.005;if(bs)${GRAIN}
-if(abs(L-(${TARP}))<.001)${TARP_GLSL}
-//FOREST
-if(abs(L-${TEX.GRATE}.)<.5)h*=${GRATE_RELIEF}.;
-#ifdef PRINTS
-if(bs){float pr=smoothstep(.1,.45,P.y-${FRAME.water}.);h+=prh*pr;c*=1.-.38*prk*pr;}
-#endif
-if(abs(L-(${HULL}))<.005)${PANEL}
-#endif
-#ifdef MATTER
+${hook('surface')}#ifdef MATTER
 vec2 Rm=vec2(0),dL=vec2(dFdx(L),dFdy(L));if(L<-.5&&L>-.99||L<-1.1&&L>-1.5)mt(L,P,pw,dx,dy,dL,c,h,Rm,ah,g);
 #endif
 vec3 m=normalize(abs(det)*n-sign(det)*f*(dFdx(h)*a+dFdy(h)*b)+n*1e-9);
@@ -385,14 +266,7 @@ ${SPEC_OF}R=mix(R,SP[${LAYERS}],sc);if(kt>0.)R=vec2(.22*kg,40.);if(kr>0.)R=vec2(
 if(Rm.y>0.)R=Rm;
 #endif
 //CITY_SPEC
-#ifdef BEACH
-if(bs)R=mix(vec2(.03,10.),vec2(.16,60.),bw);
-if(hk>0.)R=vec2(.7*hk,260.);
-if(abs(L-${TEX.STEEL}.)<.5||abs(L-${TEX.METAL}.)<.5)R=vec2(${BRIGHT_METAL});
-if(abs(L-${TEX.GRATE}.)<.5)R=vec2(${BRIGHT_GRATE});
-if(dm>0.)R=vec2(${DULL_METAL});
-#endif
-vec3 y=mix(vec3(1),G[int(min(I,${MAX_TINTS - 1}.))]*(C.w-2.*I),s),V=normalize(E-P),w=nz(n+m);
+${hook('spec')}vec3 y=mix(vec3(1),G[int(min(I,${MAX_TINTS - 1}.))]*(C.w-2.*I),s),V=normalize(E-P),w=nz(n+m);
 ${SUN}
 sd=mix(sd,.5*sqrt(max(1.-dot(Tn,O)*dot(Tn,O),0.))*smoothstep(-.3,.4,dot(n,O)),kx*.6);
 vec3 wr=vec3(.38,.16,.1),sw=clamp((dot(m,O)+wr)/(1.+wr),0.,1.)*smoothstep(-.35,.1,dot(n,O));
@@ -402,10 +276,7 @@ vec3 Hh=nz(O+V),T1=nz(Tn+m*(-.1+.12*(st-.5))),T2=nz(Tn+m*(.15+.12*(st-.5)));floa
 vec3 hl=kx*(1.-.7*sc)*X*sv*smoothstep(-.15,.35,dot(n,O))*(.08*pow(max(1.-d1*d1,0.),80.)*(.5+st)+.06*c/(dot(c,vec3(.3,.5,.2))+.02)*pow(max(1.-d2*d2,0.),14.)*(.3+1.4*st2*st));
 ${BRUSH_HL}
 vec3 skp=kb*X*sv*sd*pow(max(dot(m,nz(O+V)),0.),90.)*(.07+.4*pow(clamp(1.-dot(n,V),0.,1.),5.))*(.6+.8*n9);
-#ifdef SERAPH
-${SERAPH_UNDER}
-#endif
-for(int i=0;i<${MAX_LIGHTS};i++){
+${hook('lit')}for(int i=0;i<${MAX_LIGHTS};i++){
 if(i>=Q||g>0.)break;
 vec3 d=A[i].xyz-P;float dd=dot(d,d),rr=A[i].w*A[i].w;
 if(dd>=rr)continue;
@@ -425,17 +296,7 @@ sp+=K[i].rgb*w*pow(max(dot(m,nz(d+V)),0.),R.y);}
 c=c*mix(e(l),vec3(1.4),g)+e(sp*R.x*(1.-kx)*(1.-.75*max(kb,sc))*(1.-.2*kbr)*(.4+.6*mix(1.,t.a,s))+hl+skp);
 vec3 r=reflect(-V,m),k=K1(r,0.);float fr=pow(clamp(1.-dot(m,V),0.,1.),4.);
 c+=kb*k*(.01+.08*fr)*(.4+.6*sv);
-#ifdef MOON
-if(abs(L-(${PANE}))<.05){c=mix(c,mix(k,(.25+.75*X)*.56,smoothstep(.02,-.2,r.y))+exp(-abs(r.y-.02)*30.),.3+.5*fr)+X*(.6*pow(max(dot(r,O),0.),60.)+3.*pow(max(dot(r,O),0.),900.));}
-//GLAZE
-#endif
-#ifdef BEACH
-${WET}
-${SHEEN}
-c+=(step(abs(L-${TEX.STEEL}.),.5)*(1.-.75*dm)+step(abs(L-${TEX.METAL}.),.5))*k*(.25+.6*fr)*(.15+.85*sv);
-c+=step(abs(L-${TEX.GRATE}.),.5)*step(.3,t.a)*k*(.15+.5*fr)*(.15+.85*sv);
-#endif
-#ifdef MIRROR
+${hook('reflect')}#ifdef MIRROR
 vec3 kk=k;
 float mw=step(abs(L-${TEX.GLASS}.),.5)*(.3+.7*fr)+step(abs(L-${TEX.STEEL}.),.5)*(1.-.75*dm)*(.2+.5*fr);
 float mf=(1.-smoothstep(${MIRROR_NEAR[0]}.,${MIRROR_NEAR[1]}.,length(P-E)))*smoothstep(.05,.15,mw);
@@ -451,18 +312,8 @@ c=mix(c,c*(.5+2.2*dot(k,vec3(.3,.4,.3)))*(.3+.7*smoothstep(-.1,.25,r.y)+1.5*exp(
 ${FOG_AT},z=step(L,-2.5),ht=0.;
 c.g=mix(c.g,c.r,z);
 float xr=0.;vec3 fc=F.rgb;
-#ifdef SERAPH
-${SERAPH_TONE}
-${SERAPH_HAZE}
-#endif
-${VISION_PIXEL}${GLOW}o=vec4(${HAZE},mix(1.,C.y*pow(abs(dot(n,V)),2.),z)*mix(1.,ac,kc)*ah);
-#ifdef SERAPH
-o.rgb+=dn();
-#endif
-#ifdef MOON
-if(fa>.002)o.rgb=mix(o.rgb,gk,fa);
-#endif
-#endif
+${hook('fog')}${VISION_PIXEL}${GLOW}o=vec4(${HAZE},mix(1.,C.y*pow(abs(dot(n,V)),2.),z)*mix(1.,ac,kc)*ah);
+${hook('glow')}${hook('over')}#endif
 }
 #endif`;
 

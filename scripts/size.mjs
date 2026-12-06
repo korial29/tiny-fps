@@ -193,7 +193,7 @@ const LAZY = {
   'cast-art': 8_192,
   // The ships' predictive targeting (play/match.ts).
   targeting: 1_792,
-  // Tranquility's and Landfall's scenery (render/scene.ts decor()), the rounded stones that both draw
+  // Tranquility's and Landfall's scenery (render/scenery/decor.ts decor()), the rounded stones that both draw
   // counted in each (the user, 2026-11-25: watch the chunks' budgets too).
   // 20,096 B: the base's bevelled kit and round lit buttons (moonbase/round.ts; the user, 2026-11-27).
   // 21,120 B: the reflections traced in the base's windows (moonbase/mirror.ts; the user, 2026-11-27).
@@ -226,7 +226,7 @@ const LAZY = {
   // 45,056 B: the bunker's dead man, the marine's body baked, his hair and jumpsuit (bunker/corpse.ts; the user, 2026-11-30).
   // 47,104 B: wide-footed rocks and the torn turbofan engine (the user, 2026-12-06).
   landfall: 47_104,
-  // Seraphfall's sculpture (seraph/, render/scene.ts decor()): the angel over the map's ghost brushes.
+  // Seraphfall's sculpture (seraph/, render/scenery/decor.ts decor()): the angel over the map's ghost brushes.
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built, 11,361 B
   // with the underwing, the curtain and the stair's collars (polish pass 2, 2026-12-01).
   // 13,444 B with round links, the collarbone, the heart and the sword (polish pass 3, 2026-12-01).
@@ -234,7 +234,7 @@ const LAZY = {
   // 16,937 B with the skull's face, the camps' relief, ruff and knuckles (polish pass 5, 2026-12-01).
   // 20,564 B with its materials, its stairs and its walked bones (the user, 2026-12-04: raise it as needed).
   seraphfall: 23_552,
-  // Highline's look (highline.ts, render/scene.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
+  // Highline's look (highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
   highline: 15_872,
 };

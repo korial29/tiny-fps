@@ -30,7 +30,8 @@ import {
   clamp01,
 } from './render/constants';
 import { cover, inView, lit, pack, project, sunAt, sunProj, viewProj } from './render/camera';
-import { BARE, sceneryOf } from './render/scene';
+import { BARE } from './render/scene';
+import { sceneryOf } from './render/scenery/decor';
 import type { Renderer } from './render/types';
 import { backing, outfit, through, warmSteps } from './render/shots';
 import { createBuffers } from './render/buffers';
@@ -49,6 +50,7 @@ export * from './render/shader';
 export * from './render/camera';
 export * from './render/level';
 export * from './render/scene';
+export * from './render/scenery/decor';
 export * from './render/types';
 export * from './render/shots';
 
@@ -72,7 +74,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const P = createPrograms(gl, world, d, drawn.detail?.material);
   const { uni, use, see, moving, still, sightOf } = P;
   const B = createBuffers(gl, ground);
-  const G = createGround(gl, world, d, drawn, P, B);
+  const G = createGround(gl, d, drawn, P, B);
   const { heavensN, seaN, smokeN, glassN, grassN, after, panes, paned, trees, palms, grass, map } =
     G;
   const { veilN, veil } = G;

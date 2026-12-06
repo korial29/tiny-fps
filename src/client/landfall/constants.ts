@@ -1,0 +1,14 @@
+// How far from the eye Landfall's undergrowth and palms are drawn (render/ground.ts reads them
+// from the scenery's layers, landfall/scenery.ts).
+
+/** Metres a tile of Decor.grass spans: the runs it is culled by. */
+export const GRASS_TILE = 16;
+/** Metres from the eye within which a tile of Decor.grass is drawn. */
+export const GRASS_REACH = 20;
+/** Metres from the eye within which a tile of its far shapes (Decor.grassFar) is drawn. */
+export const GRASS_FAR = 60;
+
+/** Metres from the eye within which a palm is drawn finely (and casts a shadow); cheaply past it (instances/cull.ts). */
+export const GROVE_NEAR = 20;
+/** Metres past which no palm is drawn: the far end of the beach, the hills behind standing for the forest there. */
+export const GROVE_FAR = 100;

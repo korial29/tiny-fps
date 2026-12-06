@@ -4,7 +4,7 @@ import { MAPS } from '../../shared/maps';
 import { TEX } from '../../shared/types';
 import { build } from '../../shared/world';
 import { STRIDE } from '../mesh';
-import { decor, sceneryOf } from '../render/scene';
+import { decor, sceneryOf } from '../render/scenery/decor';
 import { city, palette } from '../render/level';
 import { FLAT_PARTS, detailed, dress, parts } from './dress';
 import { flatFrag } from '../render/detail/flat';

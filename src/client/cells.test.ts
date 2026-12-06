@@ -6,7 +6,7 @@ import type { Vec3 } from './mesh';
 import { CELL, cells, seen } from './cells';
 import { STRIDE } from './mesh';
 import { sunAt, sunProj, viewProj } from './render';
-import { decor, sceneryOf } from './render/scene';
+import { decor, sceneryOf } from './render/scenery/decor';
 
 const def = MAPS.highline;
 const world = build(def);

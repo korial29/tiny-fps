@@ -5,6 +5,7 @@ import { FOLIAGE_SHADOW } from '../../foliage/layers';
 import { MAX_LIGHTS, MAX_SHADOWS } from '../../lights';
 import { LAYERS } from '../../textures';
 import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, MAX_TINTS, SHADOW } from '../constants';
+import { hook } from '../scenery/registry';
 import { SPEC } from './vert';
 
 /** The scene's fragment declarations: precisions, what VERT hands on, the scene's uniforms and the output. */
@@ -77,12 +78,9 @@ c=mix(hv(c),Hv==2?vec3(.15,2.,1.8)*(.7+.5*abs(dot(n,V))):Hv==1?hpal(hh):vec3(2.4
 export const GLOW = `c=mix(c,vec3(2.,.45,.03),Gp*(.55+.45*sin(T*14.)));c=mix(c,vec3(1.5,.22,.16)*(.3+dot(c,vec3(.3,.5,.2))),Fu*.22)+Fu*(.75+.25*sin(T*4.))*vec3(1.6,.12,.06)*pow(max(1.-abs(dot(n,V)),0.),2.);
 `;
 
-/** The sky's colour toward d (K1's body off Seraphfall), the moon's stars under MOON (sk, px). */
+/** The sky's colour toward d (K1's default body), with the stars of a scenery that shows them (hook('stars'), px). */
 export const CLEAR_SKY = `float h=d.y,k=max(dot(d,O),0.);
 vec3 c=mix(H[4],H[3],pow(clamp(h,0.,1.),.5));
 c=mix(c,H[4]*1.08,exp(-abs(h)*7.));
-#ifdef MOON
-if(px>0.)c+=Sn*sk(d,px);
-#endif
-return c+X*((.1+.9*clamp(H[4].g*1.2,0.,1.))*(.2*pow(k,24.)+.05*pow(k,4.))+2.*smoothstep(.9993,.9997,k));
+${hook('stars')}return c+X*((.1+.9*clamp(H[4].g*1.2,0.,1.))*(.2*pow(k,24.)+.05*pow(k,4.))+2.*smoothstep(.9993,.9997,k));
 `;

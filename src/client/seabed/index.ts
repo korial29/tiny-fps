@@ -5,15 +5,21 @@ import { FRAME, HULL, ZED } from '../../shared/beach';
 import { ground, raise } from '../../shared/relief';
 import { hash } from '../../shared/maths/hash';
 import type { World, WorldDef } from '../../shared/world';
-import { basis, dress, place, smooth } from '../mesh';
+import { basis, cross, dress, place, smooth, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
-
-/** How many of each on one half of the map: groups of pebbles, shells, clumps of kelp. */
-export const [PEBBLE_GROUPS, SHELLS, CLUMPS] = [45, 150, 30];
-/** The bed's x range searched, metres: from the deep out to just past the waterline (FRAME.shore). */
-const [X0, X1] = [-26, FRAME.shore + 3];
-/** Kelp grows where the bed is at least this deep, metres, and its tips stay this far under the surface. */
-const [KELP_DEPTH, KELP_CLEAR] = [1.2, 0.25];
+import {
+  CLUMPS,
+  KELP,
+  KELP_CLEAR,
+  KELP_DEPTH,
+  KELP_TIP,
+  PEBBLE_GROUPS,
+  SHELL_TINTS,
+  SHELLS,
+  STONES,
+  X0,
+  X1,
+} from './data';
 
 /** A rounded stone at the origin, 1 m across, to be squashed and tinted. */
 const STONE = dress(
@@ -52,9 +58,7 @@ const SCALLOP = (() => {
   };
   for (let k = 0; k < RIBS; k++) {
     const [p, q, s] = [at(k, false), at(k, true), at(k + 1, true)];
-    const u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
-    const v = [s[0] - p[0], s[1] - p[1], s[2] - p[2]];
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const n = cross(sub(q as Vec3, p as Vec3), sub(s as Vec3, p as Vec3));
     const h = Math.hypot(n[0], n[1], n[2]) * Math.sign(n[1] || 1);
     for (const c of [p, s, q]) {
       o.push(...c, n[0] / h, n[1] / h, n[2] / h);
@@ -62,26 +66,6 @@ const SCALLOP = (() => {
   }
   return dress(o, [1, 1, 1]);
 })();
-
-/** Stones: grey granite, a sandy brown, a pale quartz and a dark basalt from the volcano. */
-const STONES = [
-  [0.46, 0.45, 0.43],
-  [0.5, 0.42, 0.32],
-  [0.75, 0.73, 0.68],
-  [0.2, 0.2, 0.21],
-];
-/** Shells: cream, a sunset pink, an orange and a slate blue (a mussel's). */
-const SHELL_TINTS = [
-  [0.86, 0.8, 0.68],
-  [0.86, 0.6, 0.56],
-  [0.84, 0.56, 0.34],
-  [0.24, 0.26, 0.34],
-];
-/** Laminaria's olive brown, and its paler, yellower tips. */
-const [KELP, KELP_TIP] = [
-  [0.22, 0.18, 0.06],
-  [0.42, 0.36, 0.12],
-];
 
 /** The tail's section of the hull lies in the water: nothing goes under it. */
 const underHull = (x: number, z: number) =>

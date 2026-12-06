@@ -1,6 +1,7 @@
 // Landfall's palms by instance (types.ts, instances/): the variants built once, and each palm the
 // forest plants written as the few numbers the vertex shader draws it from (glsl.ts).
 import { TAU } from '../../shared/physics';
+import { clamp } from '../../shared/maths/clamp';
 import { hash } from '../../shared/maths/hash';
 import { DRY, burn } from '../jungle/constants';
 import { palm } from '../jungle/models';
@@ -98,7 +99,7 @@ export const expand = (t: Instances, far = false): number[] => {
         ? [v[0] * rr, v[1] * k, v[2] * rr]
         : [v[0] * crown, (v[1] - hv) * crown + H, v[2] * crown];
       const [qx, qz] = [cs * px - sn * pz, sn * px + cs * pz];
-      const w = trunk ? Math.min(Math.max(qy / H, 0), 1) ** 2 : 1;
+      const w = trunk ? clamp(qy / H) ** 2 : 1;
       const c = [v[6], v[7], v[9]];
       if (b > 0) {
         const [kk, f, g] = [Math.min(2 * b, 1), 1 - Math.max(2 * b - 1.2, 0), 4 * v[7]];

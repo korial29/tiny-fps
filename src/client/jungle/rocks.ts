@@ -5,7 +5,7 @@ import { hash } from '../../shared/maths/hash';
 import { noise } from '../../shared/maths/noise';
 import { STRIDE } from '../mesh';
 import { stone } from '../stone';
-import { sm } from './constants';
+import { ease } from '../shape/ease';
 import type { Ground } from './constants';
 
 /**
@@ -34,7 +34,7 @@ export const rock = (o: number[], gy: Ground, [x, z, R, H, s, lift = 0]: number[
   );
   for (let i = from; i < o.length; i += STRIDE) {
     const wet = FRAME.water + 0.4 + 1.2 * noise(0.4 * o[i], 0.4 * o[i + 2], 9);
-    o[i + 9] *= 0.4 + 0.6 * sm((o[i + 1] - wet) / 1.5);
+    o[i + 9] *= 0.4 + 0.6 * ease((o[i + 1] - wet) / 1.5);
   }
   facet(o, from);
 };

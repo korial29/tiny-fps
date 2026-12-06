@@ -3,14 +3,7 @@
 // the petals' normals lean up, lit from above on both faces as the fronds are.
 import { TAU } from '../../shared/physics';
 import { hash } from '../../shared/maths/hash';
-
-/** Petals a bloom. */
-const PETALS = 5;
-/** Red petals, a little apart from one clump to the next; and the heart. */
-const [RED, HEART] = [
-  [0.75, 0.04, 0.03],
-  [0.9, 0.6, 0.05],
-];
+import { HEART, PETALS, RED } from './data';
 
 /** One flat triangle, its normal `n`, its colour `c`. */
 const tri = (o: number[], a: number[], b: number[], d: number[], n: number[], c: number[]) => {

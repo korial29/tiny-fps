@@ -1,29 +1,10 @@
 // Landfall's volcano (docs/BEACH.md): a tall cone in the island's middle, behind the forest, drawn
 // only. Its foot is under the far canopy's hills; its crater stands some 400 m over the sea, where
 // the haze, which thins with height, leaves its upper slopes clear against the sky.
-import { ZED } from '../../shared/beach';
 import { TAU } from '../../shared/physics';
 import { noise } from '../../shared/maths/noise';
-
-/** Its crater's axis (x, z), its rim's mean height and radius, metres. */
-export const VOLCANO = { x: 700, z: ZED / 2, top: 400, rim: 75 };
-
-/**
- * The rings' radii: the crater's floor and wall, then the flanks, closer near the rim where the
- * slope turns. Past the rim they are stretched round the cone so that the last one is its foot
- * (footOf()), wherever that is.
- */
-const RADII = [
-  0, 20, 38, 52, 62, 70, 75, 81, 90, 102, 117, 134, 154, 176, 200, 226, 255, 286, 320, 356, 394,
-  434, 476, 520, 566, 614, 664, 716, 770,
-];
-/** Points round each ring. */
-const AROUND = 96;
-
-const sm = (t: number) => {
-  t = Math.min(Math.max(t, 0), 1);
-  return t * t * (3 - 2 * t);
-};
+import { ease } from '../shape/ease';
+import { AROUND, BREACH, RADII, SHORE, SHOULDER, VOLCANO } from './data';
 
 /** The ribs between the gullies, 0 in a gully's bed to 1 on a crest: ridged noise round the cone, stretched down its slope. */
 const ribs = (c: number, s: number, r: number) => {
@@ -38,19 +19,9 @@ const swell = (a: number, seed: number) =>
 /** How deep the crater's breach cuts at angle a, 0 to 1: one side of the cone fell away. */
 const breach = (a: number) =>
   Math.exp(-((Math.atan2(Math.sin(a - BREACH), Math.cos(a - BREACH)) / 0.38) ** 2));
-/** The breach's direction: toward the beach and +z, so it is seen from it. */
-const BREACH = 2.25;
-/** An older cone on the flank toward -z, worn lower: its foot's centre (x, z), its height and radius. */
-const SHOULDER = { x: VOLCANO.x - 170, z: VOLCANO.z - 300, top: 220, foot: 300 };
 
 /** Toward the older cone, from the crater. */
 const TOWARD = Math.atan2(SHOULDER.z - VOLCANO.z, SHOULDER.x - VOLCANO.x);
-/**
- * The foot comes no nearer the sea than this x, metres: under the canopy's hills (jungle/canopy.ts),
- * and past the bunker's rooms under the forest's glade (shared/beach/bunker.ts, x to 164), whose
- * ceiling it would cut.
- */
-const SHORE = 192;
 /**
  * How far out the foot is at angle a: 560 to 800 m, past the older cone toward it, but never
  * past SHORE on the beach's side.
@@ -77,20 +48,20 @@ const height = (r: number, a: number) => {
   let h: number;
   if (r <= rim) {
     // The crater: a floor under the lowest rim, a steep wall up to a sharp rim.
-    h = floor + (Math.max(crest, floor + 4) - floor) * sm((r - 30) / (rim - 30));
+    h = floor + (Math.max(crest, floor + 4) - floor) * ease((r - 30) / (rim - 30));
   } else {
     const u = Math.max((foot - r) / (foot - rim), 0);
     // The breach goes on down the flank as a broad valley, fading out half-way.
-    const fall = 95 * br * (1 - sm((r - rim) / 260));
+    const fall = 95 * br * (1 - ease((r - rim) / 260));
     const base = (crest + fall) * u ** expo - fall * u;
     // Gullies: radial ribs (the noise round the ring, stretched down the slope), deepest mid-flank.
     const rib = ribs(c, s, r);
     h =
-      base * (1 + 0.16 * (rib - 0.5) * sm((r - rim) / 40) * (1 - 0.6 * sm((r - 420) / 200))) +
+      base * (1 + 0.16 * (rib - 0.5) * ease((r - rim) / 40) * (1 - 0.6 * ease((r - 420) / 200))) +
       14 *
         (noise((VOLCANO.x + c * r) / 90, (VOLCANO.z + s * r) / 90, 33) - 0.5) *
-        sm(1 - u) *
-        sm(6 * u);
+        ease(1 - u) *
+        ease(6 * u);
   }
   // The older cone, blended in by a soft maximum.
   const [x, z] = [VOLCANO.x + c * r, VOLCANO.z + s * r];
@@ -114,10 +85,10 @@ const tint = (x: number, z: number, h: number, rib: number): number[] => {
   const ash = [0.075, 0.065, 0.06];
   const burnt = [0.06, 0.035, 0.03];
   const mix = (a: number[], b: number[], k: number) => a.map((v, i) => v + (b[i] - v) * k);
-  let c = mix(forest, scrub, sm((g - 0.28) / 0.14));
+  let c = mix(forest, scrub, ease((g - 0.28) / 0.14));
   // The green climbs the ribs higher than the gullies, down which the ash runs.
-  c = mix(c, ash, sm((g - 0.42 - 0.12 * rib) / 0.1));
-  c = mix(c, burnt, sm((g - 0.9) / 0.08));
+  c = mix(c, ash, ease((g - 0.42 - 0.12 * rib) / 0.1));
+  c = mix(c, burnt, ease((g - 0.9) / 0.08));
   // Darker in the gullies, paler on the ribs between them.
   const k = 0.45 + 0.9 * rib + 0.2 * (n - 0.5);
   return c.map(v => v * k);

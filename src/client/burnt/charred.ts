@@ -6,9 +6,8 @@ import { hash } from '../../shared/maths/hash';
 import { BARK, onLayer } from '../foliage/layers';
 import { aim, dress, segment, smooth, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { SIDES } from './data';
 
-/** Points round a ring. */
-const SIDES = 7;
 /** A spike, 1 long and 1 wide at its foot: a splinter at a break, or a bare branch. */
 export const SPIKE = onLayer(
   dress(
@@ -23,8 +22,6 @@ export const SPIKE = onLayer(
   ),
   BARK,
 );
-/** Ash, the grey a charred log goes where the fire has done with it. */
-export const ASH = [0.15, 0.145, 0.14];
 
 /** Two unit vectors square to the unit `f` and to each other. */
 export const across = (f: Vec3): [Vec3, Vec3] => {

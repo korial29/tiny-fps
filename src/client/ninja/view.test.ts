@@ -4,7 +4,7 @@ import type { PlayerState } from '../../shared/types';
 import { JOINT as J, rest, solve } from '../rig';
 import { STRIDE } from '../mesh';
 import { bowSight, rested, YUMI } from './arms';
-import { bowView, SIGHT, STRAIN, strain, VIEW } from './view';
+import { bowView, pulled, SIGHT, STRAIN, strain, VIEW } from './view';
 
 describe('the yumi in the own view', () => {
   it('puts the sight bead on the look at full draw', () => {
@@ -21,7 +21,7 @@ describe('the yumi in the own view', () => {
   });
 
   it('keeps the sight to a few hundred vertices at the nearest level of detail', () => {
-    const n = bowSight(2, SIGHT).length / STRIDE;
+    const n = bowSight(2, SIGHT, VIEW.size).length / STRIDE;
     expect(n).toBeGreaterThan(0);
     expect(n).toBeLessThan(1000);
   });
@@ -39,10 +39,19 @@ describe('the yumi in the own view', () => {
     expect(nock[0]).toBeCloseTo(VIEW.anchor[0], 2);
     expect(nock[1]).toBeCloseTo(VIEW.anchor[1], 2);
     expect(Math.abs(nock[2] - VIEW.anchor[2])).toBeLessThan(0.07);
-    // The nock is YUMI.nock above the grip along the bow's up, so the arrow clears the fist.
+    // The nock is YUMI.nock above the grip along the bow's up (the bow enlarged in this view), so the arrow clears the fist.
     const up = v.axes[1];
     const d = [0, 1, 2].map(i => nock[i] - v.at[i]);
-    expect(d[0] * up[0] + d[1] * up[1] + d[2] * up[2]).toBeCloseTo(YUMI.nock, 3);
+    expect(d[0] * up[0] + d[1] * up[1] + d[2] * up[2]).toBeCloseTo(YUMI.nock * VIEW.size, 3);
+  });
+
+  it('points the drawn arrow at the look', () => {
+    const v = view(full);
+    const [x, y, z] = v.tip;
+    // Its head is a few centimetres past the grip, toward the look, not out under it.
+    expect(z - v.at[2]).toBeGreaterThan(0.02);
+    expect(z - v.at[2]).toBeLessThan(0.15);
+    expect(Math.hypot(x, y) / z).toBeLessThan(0.4);
   });
 
   it('sways the bow with the stride, less when raised, and not at all without one', () => {
@@ -66,8 +75,8 @@ describe('the yumi in the own view', () => {
       const eye: [number, number, number] = [head[0], head[1] + 0.1, head[2]];
       bowView(q, { charge: c, mag: 1 } as PlayerState, eye, x => x, end, 1, 1, [0, 0]);
       const elbow = solve(q).pos[J.ARM_R + 1];
-      // Right of the eye to mid-draw (it went left there); it only comes to the eye's line at the anchor, the hand at the jaw.
-      expect(elbow[0] - eye[0]).toBeGreaterThan(c < CHARGE_TICKS * 0.6 ? 0 : -0.05);
+      // Right of the eye to mid-draw (it went left there); it only comes to the eye's line near the anchor, the hand at the jaw.
+      expect(elbow[0] - eye[0]).toBeGreaterThan(pulled(c) < 0.6 ? 0 : -0.05);
       expect(elbow[1] - eye[1]).toBeLessThan(0);
     }
   });

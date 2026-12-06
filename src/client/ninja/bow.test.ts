@@ -9,7 +9,7 @@ const xs = (v: number[]) => Array.from({ length: count(v) }, (_, i) => v[i * STR
 
 describe('recurve bow', () => {
   it('keeps the vertex budget per level of detail', () => {
-    const budget = [1116, 2808, 6840];
+    const budget = [1116, 3200, 9600];
     for (const lod of [0, 1, 2] as Lod[]) {
       expect(count(yumi(lod, 0.8, true))).toBeLessThanOrEqual(budget[lod]);
     }

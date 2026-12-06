@@ -88,10 +88,12 @@ export const ik = (
   l1: number,
   l2: number,
   near = 0.15,
+  /** The longest reach, as a share of the arm's full length. */
+  full = 0.99,
 ): [Vec3, Vec3] => {
   const d = sub(b, a);
   const n = unit(d);
-  const len = Math.max(Math.min(Math.hypot(...d), (l1 + l2) * 0.99), near);
+  const len = Math.max(Math.min(Math.hypot(...d), (l1 + l2) * full), near);
   const x = (l1 * l1 - l2 * l2 + len * len) / (2 * len);
   const h = Math.sqrt(Math.max(l1 * l1 - x * x, 0));
   const p = unit(sub(pole, mix([0, 0, 0], n, dot(pole, n))));

@@ -1,6 +1,7 @@
 import { ORBIT } from '../../../shared/constants/core';
 import { TEX } from '../../../shared/types';
 import { BRUSH_GLSL, BRUSH_HL, BRUSH_MIRROR, WOOD_GLSL } from '../../gun/flak/glsl';
+import { SATIN_GLSL, WOOD_GLSL as RISER_WOOD_GLSL } from '../../ninja/glsl';
 import {
   CARD_BASE,
   CARD_STEP,
@@ -303,6 +304,8 @@ h+=ks*prh;
 float Wq=step(3.5,Wa),Wb=Wa-4.*Wq;
 ${BRUSH_GLSL}
 ${WOOD_GLSL}
+${SATIN_GLSL}
+${RISER_WOOD_GLSL}
 #ifdef NINJA
 float nk=Wq*step(abs(L-(${GLOSS})),.02)*step(Wb,1.5),lz=nk*max(step(Rp.y,.6),step(.155,abs(Rp.x))*step(Rp.y,1.19)),qz=nk*(1.-lz)*smoothstep(1.,1.03,Rp.y);
 if(lz>0.){float t=fract(Rp.y*${BANDS}.),fl=lz*(1.-smoothstep(.2,.6,max(length(dFdx(Rp)),length(dFdy(Rp)))*${BANDS}.));
@@ -440,7 +443,7 @@ c+=kk*mw;
 #else
 c+=step(abs(L-${TEX.GLASS}.),.5)*k*(.1+.9*fr);
 #endif
-c=mix(c,k*(.4+c)*(.2+.8*smoothstep(-.1,.25,r.y)+1.6*exp(-abs(r.y-.12)*18.)),step(abs(L-(${SHINE})),.1)*(.35+.4*fr)*(1.-.85*kr)*(1.-${BRUSH_MIRROR.toFixed(2)}*kbr));
+c=mix(c,k*(.4+c)*(.2+.8*smoothstep(-.1,.25,r.y)+1.6*exp(-abs(r.y-.12)*18.)),step(abs(L-(${SHINE})),.1)*(.35+.4*fr)*(1.-.85*kr)*(1.-${BRUSH_MIRROR.toFixed(2)}*kbr)*(1.-kst)*(1.-kwd));
 c+=step(abs(L-(${GLOSS})),.02)*(.3*fr+.1*smoothstep(.2,.9,r.y))*(.3+.7*sv)*mix(1.,sm*(1.-ch),wa);
 c+=wa*ch*X*sv*sd*pow(max(dot(m,nz(O+V)),0.),60.)*.5;
 c=mix(c,c*(.5+2.2*dot(k,vec3(.3,.4,.3)))*(.3+.7*smoothstep(-.1,.25,r.y)+1.5*exp(-abs(r.y-.12)*18.)),step(abs(L-(${GILT})),.02)*(.45+.45*fr));

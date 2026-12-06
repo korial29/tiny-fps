@@ -35,6 +35,8 @@ export const wield = (
   far = false,
   /** How far the pole takes the elbow of a hand `held` off the line of the fingers: the wrist bends. */
   down = 0,
+  /** How straight the arm may get, as a share of its full length (a bow arm locks nearly straight). */
+  lock = 0.985,
 ) => {
   if (!held) {
     shrug(q, solved, j, at);
@@ -58,7 +60,7 @@ export const wield = (
   // `far`: out of reach the shoulder comes after the hand (the clavicle turns toward the wrist,
   // REACH at most) rather than the hand stop short: crouched, the shoulders are further back.
   const c = s.pos[j - 1];
-  const [R, D, L] = [dist(a, c), dist(wrist, c), (l1 + l2) * 0.985];
+  const [R, D, L] = [dist(a, c), dist(wrist, c), (l1 + l2) * lock];
   if (far && dist(a, wrist) > L) {
     const to = unit(sub(wrist, c));
     const now = Math.acos(clamp(dot(unit(sub(a, c)), to), -1, 1));
@@ -72,7 +74,15 @@ export const wield = (
   // The elbow where the forearm carries on the hand's axis: toward the pole too for a free hand,
   // exactly there for a held one; bent, on the line `held` gave it (clasp()'s square hold).
   const ideal = sub(along(wrist, bent && held ? unit(held) : fing, -l2), a);
-  const [e, f] = ik(a, wrist, add(ideal, held ? mix([0, 0, 0], pole, down) : pole), l1, l2);
+  const [e, f] = ik(
+    a,
+    wrist,
+    add(ideal, held ? mix([0, 0, 0], pole, down) : pole),
+    l1,
+    l2,
+    undefined,
+    Math.max(0.99, lock),
+  );
   const [u, v] = [unit(sub(e, a)), unit(sub(f, e))];
   const bend = cross(u, v);
   const h = unit(Math.hypot(...bend) > 1e-3 ? bend : cross(u, mix([0, 0, 0], pole, -1)));

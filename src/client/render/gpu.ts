@@ -7,11 +7,10 @@ import { LAYERS, PLATES, PLATE_TEXELS, SIZE, plates, textures } from '../texture
 import type { Buffers } from './buffers';
 import { MAX_TINTS, SHADOW, STILL } from './constants';
 import type { Programs } from './programs';
-import { city, daylight, fogOf, fogRef, palette } from './scene';
+import { daylight, fogOf, fogRef } from './scene';
+import { city, palette } from './level';
+import type { City } from './scene';
 import { MIRROR_STEP, mirrorBoxes, mirrors } from './shader';
-import { townly } from './shader/variants';
-import { HS, SURFACES } from '../highline/surface/ids';
-import { surfaces } from '../highline/surface';
 import type { Offscreen } from './targets';
 
 /** The GL state of the scene beside the programs, buffers and targets: its maps and textures. */
@@ -37,6 +36,7 @@ export const createGpu = (
   T: Offscreen,
   trees: { setup: (layout: () => void) => void } | undefined,
   grain: Uint8Array | undefined,
+  town?: City,
 ): Gpu => {
   const { uni, use } = P;
   const { sun, sky } = world.def;
@@ -161,35 +161,7 @@ export const createGpu = (
     if (aniso) {
       gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     }
-    if (townly(world.def)) {
-      // Unit 3: Highline's own surfaces (highline/surface/), finer than the shared layers. Seen
-      // down long roofs at a grazing angle, they take all the anisotropy the GPU has, up to 16.
-      uni('uniform1i', 'Ha', 3);
-      gl.activeTexture(gl.TEXTURE3);
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture());
-      gl.texImage3D(
-        gl.TEXTURE_2D_ARRAY,
-        0,
-        gl.RGBA8,
-        HS,
-        HS,
-        SURFACES.length,
-        0,
-        gl.RGBA,
-        gl.UNSIGNED_BYTE,
-        surfaces(),
-      );
-      gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
-      gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      if (aniso) {
-        gl.texParameterf(
-          gl.TEXTURE_2D_ARRAY,
-          aniso.TEXTURE_MAX_ANISOTROPY_EXT,
-          Math.min(16, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)),
-        );
-      }
-      gl.activeTexture(gl.TEXTURE0);
-    }
+    town?.upload(gl, uni, aniso);
     gl.enable(gl.DEPTH_TEST);
     // The sky sits at depth 1, the clear value.
     gl.depthFunc(gl.LEQUAL);

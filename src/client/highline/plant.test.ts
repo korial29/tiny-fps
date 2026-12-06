@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { HIGHLINE, ROOFTOPS } from '../../shared/map';
 import { build } from '../../shared/world';
 import { STRIDE } from '../mesh';
-import { city, town } from '../render/scene';
+import { decor, town } from '../render/scene';
+import { city } from '../render/level';
 import { isPlant, plant } from './plant';
 import { ZED } from './parts';
 import { ARCH } from './surface/ids';
+
+/** Highline's look, from its chunk. */
+const look = await decor(HIGHLINE);
 
 /** The ledges red's half writes with map.ts ladder() and under the viaduct, [min, max]; blue's are their twins. */
 const LEDGES = [
@@ -56,7 +60,7 @@ describe('plant', () => {
   });
 
   it('draws the ledges cased: the lid on top and the casing on the sides, no tread', () => {
-    const v = town(build(HIGHLINE));
+    const v = town(build(HIGHLINE), look);
     // Midtown's middle ledge against the Spire: x 40 to 44, z 209 to 212, top 23.4.
     const on = (i: number) => v[i] >= 40 && v[i] <= 44 && v[i + 2] >= 209 && v[i + 2] <= 212;
     const layers = new Set<number>();
@@ -98,7 +102,7 @@ describe('plant', () => {
   });
 
   it('cases nothing on another map', () => {
-    const v = town(build(ROOFTOPS));
+    const v = town(build(ROOFTOPS), look);
     const cased = v.filter((l, i) => i % STRIDE == 8 && (l == ARCH.CASING || l == ARCH.LID));
     expect(cased).toEqual([]);
   });

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDLE } from '../../test/teams';
 import { STUMBLE_TICKS } from '../shared/constants/movement';
 import { TEAM_COLOR } from '../shared/constants/core';
 import { STILL, spawn } from '../shared/physics';
 import { encodeSnapshot } from '../shared/protocol/encode';
 import type { ServerText } from '../shared/protocol/text';
-import { ROOFTOPS } from '../shared/map';
+import { HIGHLINE, ROOFTOPS } from '../shared/map';
 import { FLAG, TEAM } from '../shared/types';
 import type { FlagState, PlayerInfo, SnapPlayer, SocketLike } from '../shared/types';
 import { build } from '../shared/world';
@@ -14,6 +14,7 @@ import type * as effects from './effects';
 import { tinyFps } from './index';
 import type { TinyFps } from './index';
 import { SOUND } from './sfx/sounds';
+import { decor } from './render';
 import type * as Render from './render';
 
 // The renderer's builds (warmSteps()) are left out: the scene waits for none. Run for real, the
@@ -65,6 +66,8 @@ vi.mock('./effects', async importOriginal => {
 
 /** Bob (blue, id 1) carries the red flag and is tackled by Cy (red, id 2); Ann (red, id 0) watches, or is one of them. */
 describe('the tackle through the socket, from each side', () => {
+  // Highline's look loaded once (render.ts decor()): a scene on it then starts at once.
+  beforeAll(async () => void (await decor(HIGHLINE)));
   const world = build(ROOFTOPS);
   const roster: PlayerInfo[] = [
     { id: 0, name: 'Ann', team: TEAM.RED, color: TEAM_COLOR[0] },

@@ -3,9 +3,10 @@ import { MAPS } from '../../../shared/maps';
 import { build } from '../../../shared/world';
 import { STRIDE } from '../../mesh';
 import { createPrograms } from '../programs';
-import { BARE } from '../scene';
+import highline from '../../highline';
 import { createDetail, layDetail } from './detail';
 import { PLAIN, flatSource } from './flat';
+import { FLAT_PIECES } from '../shader/flat';
 
 /** A triangle of STRIDE floats a point, its first point at (x, 0, z). */
 const tri = (x: number, z = 5) => [0, 1, 2].flatMap(k => [x + k * 0.1, 0, z, 0, 1, 0, 0, 0, 0, 1]);
@@ -78,11 +79,11 @@ describe('the small detail module', () => {
     const def = MAPS.highline;
     for (const material of [undefined, PLAIN]) {
       const { gl, sources } = fake();
-      const P = createPrograms(gl, build(def), BARE, material);
+      const P = createPrograms(gl, build(def), highline(), material);
       P.build();
       expect(!!P.flat).toBe(!!material);
       // The simple program's source, with or without the sky mirrored.
-      const own = [false, true].map(mirror => flatSource(PLAIN, false, mirror));
+      const own = [false, true].map(mirror => flatSource(FLAT_PIECES, PLAIN, false, mirror));
       expect(sources.some(s => own.includes(s))).toBe(!!material);
     }
   });

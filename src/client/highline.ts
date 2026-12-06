@@ -1,0 +1,38 @@
+// Highline's look (docs/PLAN.md), loaded with its own chunk when a match starts on a map drawn as
+// the city (townly()): the bevelled brushes, the dressing of its facades, roofs and ledges
+// (highline/), its own surfaces made at load and their shader code (highline/surface/). Nothing
+// else imports them: the renderer reaches them through Decor.city.
+import type { Decor } from './render';
+import { createDetail, layDetail } from './render/detail/detail';
+import { flatSource } from './render/detail/flat';
+import { town } from './highline/town';
+import { surfacing } from './highline/surface';
+import { upload } from './highline/surface/upload';
+import {
+  CITY_HEAD,
+  CITY_NORMAL,
+  CITY_PIXEL,
+  CITY_RELIEF,
+  CITY_SPEC,
+} from './highline/surface/glsl';
+
+/** The city's look, with no brush or vertex of its own: it is drawn from each world (City.town). */
+export default (): Decor => ({
+  land: [],
+  sky: [],
+  city: {
+    town,
+    surfacing,
+    flat: flatSource,
+    lay: layDetail,
+    detail: createDetail,
+    upload,
+    glsl: {
+      head: CITY_HEAD,
+      pixel: CITY_PIXEL,
+      relief: CITY_RELIEF,
+      normal: CITY_NORMAL,
+      spec: CITY_SPEC,
+    },
+  },
+});

@@ -29,7 +29,7 @@ export const tiled = (v: number[], size: number): number[] => {
 };
 
 /** What draws: a WebGL2 context or a stand-in in a test. */
-type Drawer = Pick<WebGL2RenderingContext, 'drawArrays' | 'TRIANGLES'>;
+export type Drawer = Pick<WebGL2RenderingContext, 'drawArrays' | 'TRIANGLES'>;
 
 /** A stretch of the drawn vertices already tiled (tiled()), and the tiles the last pick chose. */
 export interface Tiles {
@@ -72,41 +72,6 @@ export const createTiles = (
       for (let i = 0; i < k; i++) {
         gl.drawArrays(gl.TRIANGLES, from + draws[i * 2], draws[i * 2 + 1]);
       }
-    },
-  };
-};
-
-/** Tiles of fine pieces and of their stand-ins: the first drawn within a distance, the others past it. */
-export interface Levels {
-  near: Tiles;
-  far: Tiles;
-  /** Draws the near tiles in the frustum of `m` within the switch distance of `eye`, the far ones past it. */
-  draw: (m: Float32Array, eye: ArrayLike<number>) => void;
-}
-
-/**
- * `near` vertices of fine pieces from the vertex `from` of `v`, then `far` of their stand-ins, each
- * tiled by `size` metres (tiled()): the fine tiles drawn within `reach` metres of the eye, the
- * stand-ins' past it.
- */
-export const createLevels = (
-  gl: Drawer,
-  v: number[],
-  from: number,
-  near: number,
-  far: number,
-  size: number,
-  reach: number,
-): Levels => {
-  const fine = createTiles(gl, v, from, near, size);
-  const stand = createTiles(gl, v, from + near, far, size);
-  return {
-    near: fine,
-    far: stand,
-    draw: (m, eye) => {
-      // No hidden tile drawn through (gap 0): a fine tile past `reach` would overlap its stand-ins.
-      fine.draw(fine.pick(m, eye, reach, false, 0));
-      stand.draw(stand.pick(m, eye, reach, true, 0));
     },
   };
 };

@@ -3,7 +3,8 @@ import { BEACH } from '../../../shared/beach';
 import { parts } from '../../jungle';
 import { STRIDE } from '../../mesh';
 import { GRASS_TILE } from '../scene';
-import { createLevels, createTiles, tiled } from './tiles';
+import { createLevels } from './detail';
+import { createTiles, tiled } from './tiles';
 
 const made = parts(BEACH);
 

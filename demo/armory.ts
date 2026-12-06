@@ -9,7 +9,7 @@
 //   pitch=20                                 degrees the camera looks down on it
 //   size=240                                 each picture's height in CSS pixels (4:3)
 //   draw=0.8                                 the yumi's draw
-import { createRenderer } from '../src/client/render';
+import { createRenderer, decor } from '../src/client/render';
 import { STRIDE, basis, place } from '../src/client/mesh';
 import type { Vec3 } from '../src/client/mesh';
 import { arrow, shuriken, yumi } from '../src/client/ninja/arms';
@@ -45,7 +45,7 @@ const [w, h] = [Math.round((size * 4) / 3) * 2, size * 2];
 canvas.width = w;
 canvas.height = h;
 const world = build(MAPS.highline);
-const rd = createRenderer(canvas, world);
+const rd = createRenderer(canvas, world, await decor(world.def));
 // High over the map: the sky behind it.
 const at: Vec3 = [0, 500, 0];
 

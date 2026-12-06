@@ -136,9 +136,14 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     values one stage hands to the next; `play/frame/` has the stages
     `simulate`, `scene` (`observe`, `ride`), `feel` (`feel`, `animate`),
     `camera`, `fight` and `draw` (`draw`, `overlay`)),
-  - the scenery of Tranquility and Landfall in chunks of their own loaded with
-    the map (`decor()` in `render.ts`: `tranquility.ts`, `landfall.ts`; each
-    lazy chunk has its budget in `scripts/size.mjs`),
+  - the scenery of Tranquility and Landfall, and Highline's look, in chunks of
+    their own loaded with the map (`decor()` in `render.ts`: `tranquility.ts`,
+    `landfall.ts`, `highline.ts`; each lazy chunk has its budget in
+    `scripts/size.mjs`). Highline's chunk brings `Decor.city`: the bevelled
+    brushes and dressing (`highline/`: `town.ts`, `dress.ts`, `bevel.ts`...), its
+    surfaces and their shader code (`highline/surface/`) and the detail
+    module's `layDetail()`, `createDetail()` and simple program; a city map
+    played without it draws its brushes plain (`render/level.ts`),
   - Landfall's forest along the beach and the headlands' rocks (`jungle/`):
     `index.ts` (`jungle()`), `canopy.ts` (the
     forest's mass behind the line), `models.ts` (palms, ferns, fronds),
@@ -148,9 +153,9 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     small red flowers (`flower.ts`); its undergrowth is cut into tiles drawn
     near the eye only by `render/detail/tiles.ts` (`tiled()`),
   - a level's small scenery detail (`render/detail/`): `detail.ts`
-    (`layDetail()` lays out what a level hands, `createDetail()` draws it),
-    `tiles.ts` (`tiled()`, `createTiles()`, `createLevels()`: tiles drawn near
-    the eye, stand-ins past it), `flat.ts` (the simple program, built only for a
+    (`layDetail()` lays out what a level hands, `createDetail()` draws it,
+    `createLevels()`: tiles drawn near the eye, stand-ins past it),
+    `tiles.ts` (`tiled()`, `createTiles()`), `flat.ts` (the simple program, built only for a
     level that hands its detail), `tiers.ts` (base, near and far lists),
   - Landfall's palms by instance (`palms/`: `build.ts` `planter()` and
     `expand()`, `glsl.ts` the vertex and pixel code, `leaves.ts`, `types.ts`),

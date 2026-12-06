@@ -234,6 +234,9 @@ const LAZY = {
   // 16,937 B with the skull's face, the camps' relief, ruff and knuckles (polish pass 5, 2026-12-01).
   // 20,564 B with its materials, its stairs and its walked bones (the user, 2026-12-04: raise it as needed).
   seraphfall: 23_552,
+  // Highline's look (highline.ts, render/scene.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
+  // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
+  highline: 15_872,
 };
 
 const imports = src => [

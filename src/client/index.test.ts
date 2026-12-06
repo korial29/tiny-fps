@@ -27,8 +27,8 @@ vi.mock('./render', async importOriginal => ({
 
 /** The game with no WebGL (jsdom has none): the sockets, the HUD and the events still run. */
 describe('tinyFps, the match through the socket', () => {
-  // The moon's scenery loaded once (render.ts decor()): a scene on it then starts at once.
-  beforeAll(async () => void (await decor(MOON)));
+  // The moon's scenery and Highline's look loaded once (render.ts decor()): a scene on them then starts at once.
+  beforeAll(async () => void (await Promise.all([decor(MOON), decor(HIGHLINE)])));
   const world = build(ROOFTOPS);
   let sent: (string | ArrayBuffer)[];
   let sock: SocketLike;

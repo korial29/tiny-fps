@@ -3,7 +3,7 @@ import { HIGHLINE } from '../../shared/map';
 import { TEX } from '../../shared/types';
 import { build } from '../../shared/world';
 import { STRIDE } from '../mesh';
-import { city, palette } from '../render/scene';
+import { city, palette } from '../render/level';
 import { brush, worldOf } from '../../../test/render';
 import { CHAMFER, bevel, chamferOf } from './bevel';
 

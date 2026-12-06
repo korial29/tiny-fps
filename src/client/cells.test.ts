@@ -6,11 +6,11 @@ import type { Vec3 } from './mesh';
 import { CELL, cells, seen } from './cells';
 import { STRIDE } from './mesh';
 import { sunAt, sunProj, viewProj } from './render';
-import { sceneryOf } from './render/scene';
+import { decor, sceneryOf } from './render/scene';
 
 const def = MAPS.highline;
 const world = build(def);
-const drawn = sceneryOf(world);
+const drawn = sceneryOf(world, await decor(def));
 const ground = drawn.v;
 /** The runs cover the map but for its small detail, drawn apart (render/detail/). */
 const end = ground.length / STRIDE - (drawn.detail?.n ?? 0);

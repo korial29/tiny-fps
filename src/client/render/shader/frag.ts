@@ -34,13 +34,6 @@ import {
 } from '../../hulk/paint';
 import { LAYERS, PLATES, SIZE } from '../../textures';
 import {
-  CITY_HEAD,
-  CITY_NORMAL,
-  CITY_PIXEL,
-  CITY_RELIEF,
-  CITY_SPEC,
-} from '../../highline/surface/glsl';
-import {
   ABYSS_LAYER,
   SERAPH_HAZE,
   SERAPH_HEAD,
@@ -216,7 +209,9 @@ ${SERAPH_SKY}
 #else
 ${CLEAR_SKY}#endif
 }
-${NOISE}${CITY_HEAD}#ifdef BEACH
+${NOISE}
+//CITY_HEAD
+#ifdef BEACH
 // Gradient noise, about -0.7 to 0.7: unlike vn its slope is not zero at the lattice's nodes, so a
 // bump made of it lights no regular grid of glints under a sharp highlight (the wet sand's). The
 // quintic fade keeps the slope smooth across the cells' edges, which a bump would show as squares.
@@ -252,7 +247,8 @@ if(L<${SMOKE + 0.5})${PLUME(MIST)}
 if(L<-4.5)${WATER(MIST)}
 #endif
 vec4 t=texture(S,vec3(C.xy/${TILE}.+vec2(g*T*.01,0),max(L,0.)));
-${CITY_PIXEL}#ifdef PRINTS
+//CITY_PIXEL
+#ifdef PRINTS
 vec2 pro=abs(P.xz-Fc.xy);float prw=1.-smoothstep(${SPAN / 2 - 3}.,${SPAN / 2 - 0.5},max(pro.x,pro.y)),prk=0.,prh=0.;
 if(prw>0.){vec4 prm=bp(P.xz/${SPAN}.);prk=(1.-prm.r)*prw;prh=((prm.r-1.)*.05+prm.a*.02*prm.r)*prw;}
 #endif
@@ -367,7 +363,8 @@ ac=clamp((wd-d)/fw+.5,0.,1.)*min(1.,max(wd/fw,kd>1.5?.45:0.))*(kd<.5?1.:step(.12
 ac*=max(1.-vh*(smoothstep(ln-.03,ln,al)+step(1.5,kd)*(1.-smoothstep(0.,.1,al))),0.);c*=mix(1.,.84+.16*sin(3.1416*uu),step(.5,kd));
 c*=.8+.4*hq.z;st=hq.z;st2=hq.y;}
 float f=1.-smoothstep(.6,2.5,${SIZE / TILE}.*max(length(dFdx(C.xy)),length(dFdy(C.xy))));
-${CITY_RELIEF}#ifdef BEACH
+//CITY_RELIEF
+#ifdef BEACH
 float bw=0.,hk=0.,lc=0.;bool bs=abs(L-(${SAND}))<.005;if(bs)${GRAIN}
 if(abs(L-(${TARP}))<.001)${TARP_GLSL}
 //FOREST
@@ -381,12 +378,14 @@ if(abs(L-(${HULL}))<.005)${PANEL}
 vec2 Rm=vec2(0),dL=vec2(dFdx(L),dFdy(L));if(L<-.5&&L>-.99||L<-1.1&&L>-1.5)mt(L,P,pw,dx,dy,dL,c,h,Rm,ah,g);
 #endif
 vec3 m=normalize(abs(det)*n-sign(det)*f*(dFdx(h)*a+dFdy(h)*b)+n*1e-9);
-${CITY_NORMAL}float dm=step(abs(L-${TEX.STEEL + DULL}),.01);
+//CITY_NORMAL
+float dm=step(abs(L-${TEX.STEEL + DULL}),.01);
 ${SPEC_OF}R=mix(R,SP[${LAYERS}],sc);if(kt>0.)R=vec2(.22*kg,40.);if(kr>0.)R=vec2(.5*(.3+.7*rr),36.);
 #ifdef MATTER
 if(Rm.y>0.)R=Rm;
 #endif
-${CITY_SPEC}#ifdef BEACH
+//CITY_SPEC
+#ifdef BEACH
 if(bs)R=mix(vec2(.03,10.),vec2(.16,60.),bw);
 if(hk>0.)R=vec2(.7*hk,260.);
 if(abs(L-${TEX.STEEL}.)<.5||abs(L-${TEX.METAL}.)<.5)R=vec2(${BRIGHT_METAL});

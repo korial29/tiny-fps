@@ -3,7 +3,7 @@ import { DEPTH_UNIFORMS, UNIFORMS, VERT, fragOf, mirrors, moonly } from './shade
 import type { Setter, Variant } from './shader';
 import type { Decor } from './scene';
 import { linkProgram } from './program';
-import { flatSource } from './detail/flat';
+import { FLAT_PIECES } from './shader/flat';
 import type { FlatMaterial } from './detail/flat';
 
 /** The scene's programs and the uniforms they share, set once and given to each as it is used. */
@@ -67,13 +67,23 @@ export const createPrograms = (
     const vert = has(VERT.replace('//INSTANCE', d.instanced ?? ''));
     const frag =
       kind == 'FLAT'
-        ? flatSource(flat!, sight, mirrors(world.def.brushes))
+        ? d.city!.flat(FLAT_PIECES, flat!, sight, mirrors(world.def.brushes))
         : kind == 'LEAVES'
           ? // The palms' own (Decor.leaves): the map's bark code at //FOREST, the vision's under VISION.
             d
               .leaves!.replace('//FOREST', d.forest ?? '')
               .replace('\n', sight ? '\n#define VISION\n' : '\n')
-          : fragOf(world.def, kind, d.rock, sight, d.glaze, d.forest, d.fade, d.matter);
+          : fragOf(
+              world.def,
+              kind,
+              d.rock,
+              sight,
+              d.glaze,
+              d.forest,
+              d.fade,
+              d.matter,
+              d.city?.glsl,
+            );
     const [p, l] = link(vert, has(frag), names);
     return { p, u: l, sent: new Map(), kind };
   };

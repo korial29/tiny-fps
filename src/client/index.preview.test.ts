@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDLE } from '../../test/teams';
 import { TEAM_COLOR } from '../shared/constants/core';
 import { spawn, STILL } from '../shared/physics';
@@ -7,6 +7,7 @@ import { encodeSnapshot } from '../shared/protocol/encode';
 import type { SnapPlayer, SocketLike } from '../shared/types';
 import { tinyFps } from './index';
 import type { TinyFps } from './index';
+import { decor } from './render';
 import type * as Render from './render';
 import { build } from '../shared/world';
 import { HIGHLINE } from '../shared/map';
@@ -32,6 +33,8 @@ vi.mock('./render', async importOriginal => ({
 }));
 
 describe('the character pictures of the menu', () => {
+  // Highline's look loaded once (render.ts decor()): a scene on it then starts at once.
+  beforeAll(async () => void (await decor(HIGHLINE)));
   const world = build(HIGHLINE);
   let game: TinyFps;
   let host: HTMLElement;

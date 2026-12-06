@@ -4,19 +4,23 @@ import { MAPS } from '../../shared/maps';
 import { TEX } from '../../shared/types';
 import { build } from '../../shared/world';
 import { STRIDE } from '../mesh';
-import { city, palette, sceneryOf } from '../render/scene';
-import { FLAT_PARTS, detailed, dress, parts } from '.';
+import { decor, sceneryOf } from '../render/scene';
+import { city, palette } from '../render/level';
+import { FLAT_PARTS, detailed, dress, parts } from './dress';
 import { flatFrag } from '../render/detail/flat';
+import { FLAT_PIECES } from '../render/shader/flat';
 import { FLAT_CITY } from './surface/flat';
 
 const world = build(HIGHLINE);
+/** Highline's look, from its chunk. */
+const look = await decor(HIGHLINE);
 const drawn = city(world);
 const n = HIGHLINE.brushes.length;
 const count = (t: { base: number[]; near: number[]; far: number[] }) =>
   (t.base.length + t.near.length + t.far.length) / STRIDE;
 
 describe('the detail drawn flat', () => {
-  const s = sceneryOf(world);
+  const s = sceneryOf(world, look);
   const { base: b, flatNear: k, flatFar: f } = s.detail!;
   const flat = s.v.slice(s.v.length - (b + k + f) * STRIDE);
 
@@ -42,13 +46,13 @@ describe('the detail drawn flat', () => {
         continue;
       }
       expect(detailed(def), def.tag).toBe(false);
-      expect(sceneryOf(build(def)).detail, def.tag).toBeUndefined();
+      expect(sceneryOf(build(def), look).detail, def.tag).toBeUndefined();
     }
     expect(detailed(HIGHLINE)).toBe(true);
   });
 
   it('reads no texture but a texel of its mipmap’s top, and computes no relief', () => {
-    const src = flatFrag(FLAT_CITY);
+    const src = flatFrag(FLAT_PIECES, FLAT_CITY);
     expect(src).not.toMatch(/texture\((?!D,)|textureGrad|dFdx|dFdy|fwidth/);
     expect(src.match(/textureLod\((Ha|S),/g)).toHaveLength(2);
   });

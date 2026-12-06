@@ -1,88 +1,21 @@
 import type { World, WorldDef } from '../../shared/world';
-import { tints } from '../../shared/world';
 import { lagoon, shore } from '../landfall/shore';
 import { plumes } from '../landfall/smoke';
 import type { Vec3 } from '../mesh';
-import { skyline, trees } from '../city/skyline';
-import { deepen, street } from '../city/street';
+import { trees } from '../city/skyline';
+import { street } from '../city/street';
+import { city, level } from './level';
 import { drive } from '../tasks';
-import { bevel } from '../highline/bevel';
-import { detailed, dress, plain } from '../highline';
-import { encase } from '../highline/plant';
-import { HIGHLINE } from '../../shared/map';
-import { surface } from '../highline/surface';
 import { vision, zones } from '../vision';
 import type { Look } from '../rover/draw';
 import type { Instances } from '../instances/types';
-import { DETAIL_NEAR, DETAIL_TILE } from '../highline/lod';
-import { FLAT_CITY } from '../highline/surface/flat';
-import type { Detail, DetailLayout } from './detail/detail';
-import { layDetail } from './detail/detail';
+import type { Detail, DetailLayout, DrawnDetail } from './detail/detail';
+import type { FlatMaterial } from './detail/flat';
+import type { FlatPieces } from './shader/flat';
+import type { Programs } from './programs';
+import type { CityGlsl } from './shader/variants';
 
-import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, HAZE, MAX_TINTS } from './constants';
-
-/** The tints of a world's textures (tints()): the shader's palette, MAX_TINTS at most. */
-export const palette = ({ def }: Pick<World, 'def'>): Vec3[] => tints(def).slice(0, MAX_TINTS);
-
-/** The corners of a face's two triangles, as [along p, along q] picks of its min or max. */
-export const CORNERS = [
-  [0, 0],
-  [1, 0],
-  [1, 1],
-  [0, 0],
-  [1, 1],
-  [0, 1],
-];
-
-/**
- * The faces of every brush as triangles in the vertex format of mesh.ts: the top gets the brush's
- * top texture, every other face its side texture. Texture coordinates are world metres on the face
- * (x, z on horizontal faces; z, y on faces facing x; x, y on faces facing z), so a texture runs on
- * across neighbouring brushes. A face another brush covers flush is not built, nor is the bottom
- * of a brush at or under the kill floor: nothing is seen from there. A brush's light is packed
- * with its palette index as 2 * index + 1: the light is 1 (the daylight is in the shader), and
- * the shader takes the index from floor(w / 2). The brushes before `from` are left out (drawn
- * bevelled by highline/bevel.ts).
- */
-export const level = (world: World, from = 0): number[] => {
-  const { brushes, floor } = world.def;
-  const out: number[] = [];
-  const keys = palette(world).map(String);
-  brushes.forEach((b, bi) => {
-    if (b.ghost || bi < from) {
-      return;
-    }
-    const light = 1 + 2 * Math.max(0, keys.indexOf(`${b.tint}`));
-    for (let a = 0; a < 3; a++) {
-      const [p, q] = [(a + 1) % 3, (a + 2) % 3];
-      const [du, dv] = a == 0 ? [2, 1] : a == 1 ? [0, 2] : [0, 1];
-      for (const up of [0, 1]) {
-        const at = up ? b.max[a] : b.min[a];
-        const covered = brushes.some(
-          (c, j) =>
-            j != bi &&
-            !c.ghost &&
-            (up ? c.min[a] : c.max[a]) == at &&
-            c.min[p] <= b.min[p] &&
-            c.max[p] >= b.max[p] &&
-            c.min[q] <= b.min[q] &&
-            c.max[q] >= b.max[q],
-        );
-        if (covered || (a == 1 && !up && b.min[1] <= floor)) {
-          continue;
-        }
-        const n: Vec3 = [0, 0, 0];
-        n[a] = up ? 1 : -1;
-        for (const [i, j] of CORNERS) {
-          const v: Vec3 = [0, 0, 0];
-          [v[a], v[p], v[q]] = [at, (i ? b.max : b.min)[p], (j ? b.max : b.min)[q]];
-          out.push(...v, ...n, v[du], v[dv], a == 1 && up ? b.top : b.side, light);
-        }
-      }
-    }
-  });
-  return out;
-};
+import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, HAZE } from './constants';
 
 /**
  * What the daylight of a world lights its surfaces with, linear RGB, as the shader's H uniform:
@@ -98,65 +31,21 @@ export const daylight = ({ sky: [zenith, horizon] }: WorldDef): Vec3[] => [
   horizon,
 ];
 
-/** The world as it is drawn: its buildings down to the street, and a city around them. The physics knows only `world`. */
-export const city = (world: World): World => ({
-  ...world,
-  def: { ...world.def, brushes: [...deepen(world.def), ...skyline(world.def)] },
-});
-
 /**
- * The city's brushes as they are drawn: the map's own bevelled (highline/bevel.ts), the skyline's
- * square, as level(); then Highline's detail: the steel under its raised pieces, its facades' bands
- * and its rooftop plant (highline/), its ledges cased as air-conditioning plant. All of it on
- * Highline's own surfaces (highline/surface/). `base` is drawn at every distance; `detail`, handed
- * to the detail module (render/detail/), holds the fine pieces drawn near the eye only and their
- * stand-ins (highline/lod.ts), and the small parts drawn with the simple program (FLAT_PARTS):
- * none on a map without Highline's detail.
+ * The city's brushes as they are drawn, `base` at every distance and `detail`, handed to the detail
+ * module (render/detail/), the fine pieces drawn near the eye only and the small parts drawn with
+ * the simple program: Highline's (highline/town.ts), which its chunk brings (Decor.city). Without
+ * it, the map's brushes and the skyline's, plain.
  */
-export const townOf = (world: World): { base: number[]; detail: Detail | undefined } => {
-  const drawn = city(world);
-  const n = world.def.brushes.length;
-  // Highline's ledges are drawn cased as air-conditioning plant (highline/plant.ts).
-  const cased: World =
-    world.def.brushes === HIGHLINE.brushes
-      ? { ...drawn, def: { ...drawn.def, brushes: encase(drawn.def.brushes, world.def.floor) } }
-      : drawn;
-  const d = dress(world, drawn, n, palette(drawn), false);
-  const f = dress(world, drawn, n, palette(drawn), true);
-  // What the simple program cannot draw (a grate) goes back with the rest.
-  const [fb, fn, ff, fx] = [
-    plain(f.base, d.base),
-    plain(f.near, d.near),
-    plain(f.far, d.far),
-    plain(f.bare, d.bare),
-  ];
-  return {
-    base: [
-      ...surface([...bevel(cased, palette(drawn), n), ...level(drawn, n)], true),
-      ...surface(d.base, false),
-    ],
-    detail: detailed(world.def)
-      ? {
-          near: surface(d.near, false),
-          far: surface(d.far, false),
-          bare: surface(d.bare, false),
-          flat: {
-            base: surface(fb, false),
-            near: surface(fn, false),
-            far: surface(ff, false),
-            bare: surface(fx, false),
-          },
-          tile: DETAIL_TILE,
-          reach: DETAIL_NEAR,
-          material: FLAT_CITY,
-        }
-      : undefined,
-  };
-};
+export const townOf = (
+  world: World,
+  d: Decor = BARE,
+): { base: number[]; detail: Detail | undefined } =>
+  d.city ? d.city.town(world) : { base: level(city(world)), detail: undefined };
 
 /** The city as it is drawn up close (townOf()): what is drawn at every distance, then the fine detail. */
-export const town = (world: World): number[] => {
-  const { base, detail } = townOf(world);
+export const town = (world: World, d = BARE): number[] => {
+  const { base, detail } = townOf(world, d);
   return detail
     ? [
         ...base,
@@ -223,24 +112,50 @@ export type Decor = {
   fade?: string;
   /** GLSL for the forest's own layers under BEACH, spliced in by fragOf(): Landfall's burnt earth, which its chunk brings. */
   forest?: string;
+  /** Highline's city (highline.ts), which its chunk brings: the map's look as it is drawn and its own surfaces. */
+  city?: City;
   /** Fires drawn only, with the map's (smoke.ts plumes()): Landfall's among its burnt trees, which its chunk brings. */
   blazes?: number[][];
 };
-/** The scenery of a map that has none of its own: the city's is drawn here. */
+/** What Highline's chunk brings to a map drawn as the city (townly()): see highline.ts. */
+export interface City {
+  /** The city's vertices as they are drawn, and the fine detail apart (townOf()). */
+  town: (world: World) => { base: number[]; detail: Detail | undefined };
+  /** Makes the next layer of the surfaces: true while there are more (a step of tasks.ts stepwise()). */
+  surfacing: () => boolean;
+  /** Uploads the surfaces to the texture unit 3 as an array (their uniform Ha), anisotropic as the GPU allows if `aniso`; unit 0 is active again after. */
+  upload: (
+    gl: WebGL2RenderingContext,
+    uni: Programs['uni'],
+    aniso: EXT_texture_filter_anisotropic | null,
+  ) => void;
+  /** The simple program's fragment source for the detail's material (render/detail/flat.ts flatSource()). */
+  flat: (p: FlatPieces, k: FlatMaterial, sight: boolean, mirror: boolean) => string;
+  /** The fine detail laid out to be drawn (render/detail/detail.ts layDetail()), and drawn (createDetail()). */
+  lay: (d: Detail) => { v: number[]; at: DetailLayout };
+  detail: (
+    gl: WebGL2RenderingContext,
+    v: number[],
+    from: number,
+    at: DetailLayout,
+    P: Pick<Programs, 'flat' | 'land' | 'use'>,
+  ) => DrawnDetail;
+  /** The shader's code for them (CITY). */
+  glsl: CityGlsl;
+}
+
+/** No scenery: a map drawn as the city (townly()) then has its brushes and the skyline's, plain, without Highline's look (City). */
 export const BARE: Decor = { land: [], sky: [] };
 
 /** The scenery of each map already loaded: it is the same each time the map is played. */
 export const decors = new Map<WorldDef, Decor>();
 
 /**
- * The scenery of the map `def`: none for a map that has no chunk of its own (Highline), and one
- * already loaded, at once; else a promise of it, from Tranquility's, Landfall's or Seraphfall's chunk.
+ * The scenery of the map `def`, a promise of it unless it was loaded before: from Tranquility's,
+ * Landfall's, Seraphfall's or, for a map drawn as the city (Highline), Highline's chunk.
  */
 export const decor = (def: WorldDef): Decor | Promise<Decor> => {
-  const had =
-    def.scenery === 'moon' || def.scenery === 'beach' || def.scenery === 'seraph'
-      ? decors.get(def)
-      : BARE;
+  const had = decors.get(def);
   if (had) {
     return had;
   }
@@ -250,7 +165,9 @@ export const decor = (def: WorldDef): Decor | Promise<Decor> => {
       ? import('../tranquility').then(m => drive(m.default(def)))
       : def.scenery === 'seraph'
         ? import('../seraphfall').then(m => drive(m.default()))
-        : import('../landfall').then(m => drive(m.default(def)))
+        : def.scenery === 'beach'
+          ? import('../landfall').then(m => drive(m.default(def)))
+          : import('../highline').then(m => m.default())
   ).then(keep);
 };
 
@@ -273,7 +190,7 @@ export const sceneryOf = (world: World, d = BARE): Scenery => {
   if (kind === 'moon' || kind === 'beach' || kind === 'seraph') {
     return { v: land(world, d) };
   }
-  const t = townOf(world);
+  const t = townOf(world, d);
   const v = [
     ...t.base,
     ...street(world.def),
@@ -284,7 +201,7 @@ export const sceneryOf = (world: World, d = BARE): Scenery => {
   if (!t.detail) {
     return { v };
   }
-  const laid = layDetail(t.detail);
+  const laid = d.city!.lay(t.detail);
   return { v: v.concat(laid.v), detail: laid.at };
 };
 

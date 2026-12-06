@@ -7,7 +7,8 @@ import { cells, seen } from '../../cells';
 import { STRIDE } from '../../mesh';
 import type { Programs } from '../programs';
 import type { FlatMaterial } from './flat';
-import { createLevels, tiled } from './tiles';
+import { createTiles, tiled } from './tiles';
+import type { Drawer, Tiles } from './tiles';
 import type { Tiers } from './tiers';
 
 /** What a level hands the module: its detail's vertices (STRIDE floats a point), in any order. */
@@ -78,6 +79,46 @@ export const layDetail = (d: Detail): { v: number[]; at: DetailLayout } => {
   };
 };
 
+/** Tiles of fine pieces and of their stand-ins: the first drawn within a distance, the others past it. */
+export interface Levels {
+  near: Tiles;
+  far: Tiles;
+  /** Draws the near tiles in the frustum of `m` within the switch distance of `eye`, the far ones past it. */
+  draw: (m: Float32Array, eye: ArrayLike<number>) => void;
+}
+
+/**
+ * `near` vertices of fine pieces from the vertex `from` of `v`, then `far` of their stand-ins, each
+ * tiled by `size` metres (tiled()): the fine tiles drawn within `reach` metres of the eye, the
+ * stand-ins' past it.
+ */
+export const createLevels = (
+  gl: Drawer,
+  v: number[],
+  from: number,
+  near: number,
+  far: number,
+  size: number,
+  reach: number,
+): Levels => {
+  const fine = createTiles(gl, v, from, near, size);
+  const stand = createTiles(gl, v, from + near, far, size);
+  return {
+    near: fine,
+    far: stand,
+    draw: (m, eye) => {
+      // No hidden tile drawn through (gap 0): a fine tile past `reach` would overlap its stand-ins.
+      fine.draw(fine.pick(m, eye, reach, false, 0));
+      stand.draw(stand.pick(m, eye, reach, true, 0));
+    },
+  };
+};
+
+/** The detail as drawn by createDetail(). */
+export interface DrawnDetail {
+  draw: (m: Float32Array, eye: ArrayLike<number>, shadow?: boolean) => void;
+}
+
 /**
  * Draws the detail laid as `at` from the vertex `from` of `v` (the vertex buffer's), with the
  * programs `P`: `draw(m, eye, shadow)` draws, in the frustum of `m`, the fine pieces within
@@ -93,7 +134,7 @@ export const createDetail = (
   from: number,
   at: DetailLayout,
   P: Pick<Programs, 'flat' | 'land' | 'use'>,
-) => {
+): DrawnDetail => {
   const land = createLevels(gl, v, from, at.near, at.far, at.tile, at.reach);
   /** Pieces drawn at every distance from vertex `first`, `n` of them, in runs as the rest of the level. */
   const runs = (first: number, n: number) => {

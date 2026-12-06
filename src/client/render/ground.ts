@@ -8,7 +8,6 @@ import type { Buffers } from './buffers';
 import type { Programs } from './programs';
 import { GRASS_FAR, GRASS_REACH, GRASS_TILE, GROVE_FAR, GROVE_NEAR } from './scene';
 import type { Decor, Scenery } from './scene';
-import { createDetail } from './detail/detail';
 import { createTiles } from './detail/tiles';
 
 /** What the level draws: its vertices cut into the runs each pass draws, and the draws that go with them. */
@@ -72,7 +71,7 @@ export const createGround = (
   /** Those cut into runs, each pass drawing those in its view (cells.ts), and the draws of the last one. */
   const runs = cells(ground, fine);
   const draws = new Int32Array(runs.n * 2);
-  const detail = laid && createDetail(gl, ground, fine, laid, P);
+  const detail = laid && d.city!.detail(gl, ground, fine, laid, P);
   const panes = cells(ground.slice(after * STRIDE, (after + glassN) * STRIDE), glassN, 1e9);
   /** The undergrowth's tiles, and the draws of the last pass. */
   const lowN = seaN && (d.grassFar ?? 0);

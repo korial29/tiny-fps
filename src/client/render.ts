@@ -47,6 +47,7 @@ import { createOffscreen } from './render/targets';
 export * from './render/constants';
 export * from './render/shader';
 export * from './render/camera';
+export * from './render/level';
 export * from './render/scene';
 export * from './render/types';
 export * from './render/shots';
@@ -80,7 +81,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const { v, pieces, bodyPieces, glowPieces, glowRanges } = F;
   const { sun } = world.def;
   const sunDir = sun.dir.map(v => v / Math.hypot(...sun.dir)) as Vec3;
-  const X = createGpu(gl, world, size, sunDir, P, B, T, trees, d.grain);
+  const X = createGpu(gl, world, size, sunDir, P, B, T, trees, d.grain, d.city);
   const puffs = createPuffPass(gl, world, sunDir);
   let vp = new Float32Array(16);
 

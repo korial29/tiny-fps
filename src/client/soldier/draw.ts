@@ -61,9 +61,7 @@ import { gear } from './gear';
 import { face, ofLimb } from './maimed';
 import { gloves, ninjaHands, ninjaKote, xenoHands } from './hands';
 import { chitin, lostOf } from './xeno';
-
-/** The ninja's boots: black cloth, a shade lighter than his suit so they show on it. */
-const BOOT = [0.06, 0.06, 0.066];
+import { BOOT } from './data/draw';
 
 /** Draws the runner and gives back its solved skeleton, or nothing once a bolt has burnt it away. */
 export const soldier = (

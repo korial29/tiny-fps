@@ -12,6 +12,7 @@ import type { solve } from '../rig';
 import { OWNER } from '../skin/gash';
 import type { Out } from '../verts';
 import { hunterPieces } from './hunter';
+import { POINTS } from './data/maimed';
 
 type Posed = ReturnType<typeof solve>;
 
@@ -52,9 +53,6 @@ export const face = (out: Out, limb: number, h: Posed, color: number[], off = fa
   place(out, ball, at, on, [0, 0, 0], f[2], color);
   return at;
 };
-
-/** How many points of a limb its fall goes by, at most: its floor is looked for among them each frame. */
-const POINTS = 150;
 
 /** The Hunter's own joints (hunterPose()) in the runner's pose `s`. */
 export const hunterOf = (s: Posed, p: PlayerState): Posed => ({

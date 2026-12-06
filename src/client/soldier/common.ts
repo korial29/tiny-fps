@@ -1,11 +1,7 @@
 import type { PlayerState } from '../../shared/types';
 import { basis } from '../mesh';
 import type { Vec3 } from '../mesh';
-
-/** How fast the dash streaks grow and fade, 1 / s. */
-export const DASH_RATE = 14;
-/** The neck a xenomorph bit the head off (LIMB.EATEN): raw, dark red where a katana's cut glows. */
-export const RAW = [0.32, 0.02, 0.02];
+export { DASH_RATE, RAW } from './data/common';
 
 /** A point 30 m along the look of `p`, for a runner that has not shot yet. */
 export const far = (p: PlayerState): Vec3 => {

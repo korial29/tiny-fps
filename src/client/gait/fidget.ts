@@ -1,15 +1,7 @@
 import type { PlayerState } from '../../shared/types';
 import { ease, rnd } from './maths';
-
-/** The gestures of one standing still: the weight onto one leg, a roll of the shoulders, a look at the weapon. */
-export const [SHIFT, SHRUG, CHECK] = [0, 1, 2];
-
-/**
- * When the gestures come (the user, 2026-11-29: an idle in the third person): the seconds standing
- * still before the first, the least and most seconds from one to the next (each player his own), and
- * how long one lasts.
- */
-export const FIDGET = { after: 2.5, every: [4.5, 7], last: 2.2 };
+import { SHIFT, FIDGET } from './data/fidget';
+export { SHIFT, SHRUG, CHECK, FIDGET } from './data/fidget';
 
 /** A gesture: which (SHIFT, SHRUG, CHECK), how far into it (0 to 1), its weight eased in and out (0 to 1), and its side (-1 left, 1 right). */
 export interface Fidget {

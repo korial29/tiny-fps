@@ -18,6 +18,8 @@ import type { Vec3 } from '../mesh';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import type { Runner } from './types';
+import { FRY } from './data/grasp';
+export { CLOSE, FRY } from './data/grasp';
 
 /** A dash trails three streaks: thin glowing (layer -2) spikes, a pair of crossed triangles each. */
 export const streaks = (out: Out, r: Runner, color: number[], at: (v: Vec3) => Vec3) => {
@@ -43,9 +45,6 @@ export const streaks = (out: Out, r: Runner, color: number[], at: (v: Vec3) => V
 
 /** Whether the runner is at a rover's wheel: unarmed, his weapons put away. */
 export const driving = (r: Pick<Runner, 'p' | 'seat'>) => r.p.mode == MODE.RIDE && r.seat?.s === 0;
-
-/** How fast a hand closes or opens, 1 / s. */
-export const CLOSE = 14;
 
 /**
  * How closed the hands of `p` are, left then right (hand() in body.ts: 0 flat, 0.9 round a grip, 1
@@ -92,9 +91,6 @@ export const grasp = (p: PlayerState, seat?: Seat, hunter = false): number[] => 
     (p.railed ? !stowed(p) : p.ammo >= 0 && !p.fists) ? 0.9 : free,
   ];
 };
-
-/** Seconds a runner the rail gun's bolt put down takes to come apart. */
-export const FRY = 0.9;
 
 /** How far a runner has come apart, 0 (whole, or not fried) to 1 (gone). */
 export const fried = (p: PlayerState): number =>

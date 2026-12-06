@@ -1,22 +1,20 @@
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 import { cross } from '../mesh';
+import { clamp } from '../../shared/maths/clamp';
+import { TAU } from '../../shared/physics';
+import { inv } from '../body/constants';
+import { THIGH, SHIN, SOLE } from './data/maths';
+export { THIGH, SHIN, SOLE, ARM_M, FORE_M, LEG } from './data/maths';
 
-export const TAU = Math.PI * 2;
 export const [X, Y, Z]: Vec3[] = [
   [1, 0, 0],
   [0, 1, 0],
   [0, 0, 1],
 ];
-/** Thigh and shin, and the ankle above the floor when the foot is flat. */
-export const [THIGH, SHIN, SOLE] = [0.44, 0.43, 0.06];
-/** Upper arm and forearm (the rest offsets of the elbow and the wrist). */
-export const [ARM_M, FORE_M] = [0.2915, 0.26];
-export const LEG = THIGH + SHIN;
-export const clamp = (v: number, lo = 0, hi = 1) => Math.min(Math.max(v, lo), hi);
+export { TAU, clamp, inv };
 export const ease = (v: number) => (v = clamp(v)) * v * (3 - 2 * v);
 export const arc = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
-export const inv = (q: Quat): Quat => [-q[0], -q[1], -q[2], q[3]];
 /** Per player and per number, in [0, 1). */
 export const rnd = (id: number, n: number) => {
   const x = Math.sin(id * 78.233 + n * 37.719) * 43758.5453;

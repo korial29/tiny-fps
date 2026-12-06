@@ -6,12 +6,10 @@
 import { JOINT as J, JOINTS, PARENT, REST } from '../rig';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
+import { FREE } from './data';
 
 /** [twist min, twist max, x min, x max, y min, y max, z min, z max]. */
 export type Limit = [number, number, number, number, number, number, number, number];
-
-/** No limit: the pelvis, the root, turns freely. */
-const FREE: Limit = [-9, 9, -9, 9, -9, 9, -9, 9];
 
 /** The middle and the left side; the right is the left mirrored (mirror()). */
 const MID: Partial<Record<number, Limit>> = {

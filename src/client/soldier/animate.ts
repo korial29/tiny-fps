@@ -44,9 +44,8 @@ import { bombIn, windOn } from '../ninja/wind';
 import { reelOn } from '../ninja/kusarigama/beat';
 import { CHAIN_CURL } from '../ninja/kusarigama/wrist';
 import type { Runner } from './types';
-
-/** A blow taken: seconds it lasts, and how far it throws the head and the chest back (radians). */
-export const FLINCH = [0.35, 0.45, 0.12];
+import { FLINCH } from './data/animate';
+export { FLINCH } from './data/animate';
 
 export const animate = (
   book: Map<number, Runner>,

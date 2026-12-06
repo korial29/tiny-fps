@@ -5,14 +5,8 @@ import { aimed, pointed } from '../gun/held';
 import { basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Runner } from './types';
-
-/**
- * A look at the gun in one hand standing still (CHECK, the user, 2026-11-29): the grip comes up
- * before the chest, right of the middle, from the eye in the body's level frame (right, up,
- * ahead, metres); the barrel turns to the left and up (the way it points, in the same frame), and
- * its top rolls to the right (radians), so that its right side faces the eye.
- */
-export const INSPECT = { at: [0.1, -0.34, 0.3], way: [-0.75, 0.35, 0.55], roll: 0.45 };
+import { INSPECT } from './data/check';
+export { INSPECT } from './data/check';
 
 /** How far into a look at his gun the runner is, 0 to 1: none while he aims. */
 export const checking = (r: Runner): number =>

@@ -14,6 +14,7 @@ import { trunk } from '../skin/pose';
 import { ID, ORIGIN, mesh } from '../store';
 import { room } from '../verts';
 import type { Out } from '../verts';
+export { HUNTER_GEAR } from './data/hunter';
 
 export type HunterLod = 0 | 1;
 export const hunterTrail = hunterWristEnds().map(p => sub(p, HUNTER_REST[J.FOREARM_R]));
@@ -48,12 +49,6 @@ export const cannonOf = (
   const look = mul(axis([0, 1, 0], p.yaw), axis([1, 0, 0], p.pitch));
   return [hinge, slerp(stowed, look, folded(k))];
 };
-/**
- * The Hunter with all he finds on the racks carried and nothing in hand (`fists`: he has none, so
- * no weapon is out): what his pictures on the menus show. In play his weapons are drawn on him
- * only once he has found them.
- */
-export const HUNTER_GEAR = { ammo: 12, mag: 1, rail: 0, cap: 15, rifle: 0, side: 60, fists: true };
 
 /** The Hunter's joints this frame (hunterPose()), reused. */
 export const hunterAt: Vec3[] = [];

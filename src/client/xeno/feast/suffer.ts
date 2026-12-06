@@ -3,12 +3,12 @@
 // breath catches; he is pushed by the hand on his head and pulled by the blade as it comes out.
 import { JOINT as J, axis, mul } from '../../rig';
 import type { Pose } from '../../rig';
+import { TAU } from '../../../shared/physics';
 import { EXEC } from '../../../shared/constants/health';
 import { EXECUTE } from './constants';
 import { drift, ring, swell, tremble } from './flex';
 import { clamp, ease, X } from './helpers';
 
-const TAU = 2 * Math.PI;
 /** The tick the blow lands on. */
 const HIT = EXECUTE.KNEEL[0];
 

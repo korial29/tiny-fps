@@ -2,9 +2,8 @@
 // small motions laid over their keys. Each is a function of the lock's ticks `e` and of the kill's
 // `v` (fateOf()), so everyone watching sees the same one at any frame rate, and each is exactly 0
 // outside its own ticks, so the blows still land where and when their keys put them.
+import { TAU } from '../../../shared/physics';
 import { clamp, ease } from './helpers';
-
-const TAU = 2 * Math.PI;
 
 /** The body after a knock on tick `from`: thrown its way at once, back past where it was, still after `over` ticks. */
 export const ring = (e: number, from: number, over: number, beats = 1): number => {

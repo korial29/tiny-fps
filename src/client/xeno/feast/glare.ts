@@ -9,12 +9,7 @@ import { BITE } from '../../body/motion';
 import { breathe, swell } from './flex';
 import { clamp, ease, num, wrap, X } from './helpers';
 import { IN, KILL } from './wrestle';
-
-/** The ticks its head takes to come back to the player's look. */
-const [FREE, END] = [KILL + 134, KILL + 204];
-/** The furthest down it looks, and how far aside of its body it can, then can no more (radians). */
-const LOW = -1;
-const SIDE = [1.3, 2.5];
+import { FREE, END, LOW, SIDE } from './data/glare';
 
 /** How far its head is on its prey on tick `e`, 0 to 1. */
 export const glaring = (e: number): number => swell(e, BITE[1] - 8, BITE[1] + 2, FREE, END);

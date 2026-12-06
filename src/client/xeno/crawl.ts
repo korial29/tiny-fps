@@ -9,9 +9,7 @@ import type { PlayerState } from '../../shared/types';
 import { basis, dot } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { damp } from '../spring';
-
-/** How fast the view turns over, onto a wall and off it: a critically damped spring's rate. */
-const TURN = 14;
+import { TURN } from './data/crawl';
 
 /**
  * The yaw, pitch and roll of the view `yaw`, `pitch`, `roll` turned by `a` (a quarter turn is the

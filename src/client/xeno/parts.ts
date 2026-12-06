@@ -20,6 +20,7 @@ import {
 import { hips, ribs, thigh } from './body';
 import { grow, jaw, skull } from './head';
 import { belly, hoses, teeth } from './mouth';
+export { PART } from './data/parts';
 
 /** A rigid piece made at the origin of its joint's frame, then only placed (store.ts). */
 export type Make = (o: Out, at: Vec3, q: Quat) => void;
@@ -33,24 +34,6 @@ export interface Part {
   make: Make;
   thin?: boolean;
 }
-/** Its pieces by the joint they go on (partsOf()), those on one joint merged: one draw each a pass. */
-export const PART = {
-  SHIN: 0,
-  FOOT: 1,
-  TOES: 2,
-  CHEST: 3,
-  SPINE: 4,
-  ELBOW: 5,
-  CUFF_L: 6,
-  CUFF_R: 7,
-  HEAD: 8,
-  FINE: 9,
-  THIGH_L: 10,
-  THIGH_R: 11,
-  HIPS: 12,
-  FOREARM_L: 13,
-  FOREARM_R: 14,
-};
 export const parts: Part[][] = [];
 /** The horns on joint `j` (HORNS). */
 export const hornsOn = (o: Out, at: Vec3, q: Quat, lod: number, j: number) => {

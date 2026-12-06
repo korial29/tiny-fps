@@ -6,26 +6,10 @@ import type { Vec3 } from '../../mesh';
 import { JOINT as J } from '../../rig';
 import type { Pose } from '../../rig';
 import { spine } from './back';
-import type { Spine } from './back';
 import { drift, ring, swell, tremble } from './flex';
 import { clamp, ease, off } from './helpers';
 import { IN, KILL, pull, shove } from './wrestle';
-
-/** His back: away from what leaps at him, folded by its weight, then arched back under it. */
-const BACK: Spine = [
-  [14, 0, 0],
-  [23, 0.3, 0],
-  [33, -0.5, 0.05],
-  [41, 0.15, -0.05],
-  [52, -0.3, 0.05],
-  [78, -0.4, -0.05],
-  [103, -0.15, 0],
-  [IN, -0.35, 0, true],
-  [KILL + 10, -0.4, 0],
-];
-
-/** The ticks his left foot goes back on to catch him, and how far (metres). */
-const [FROM, TO, STEP] = [34, 43, 0.2];
+import { BACK, FROM, TO, STEP } from './data/throes';
 
 /** The prey's `pose` (clutched()) `e` ticks into the kill, the share `w` of it. */
 export const throes = (pose: Pose, e: number, v: number, w: number): Pose => {

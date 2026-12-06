@@ -10,70 +10,39 @@ import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { inv } from '../body/constants';
 import { reach } from '../body/reach';
-import { frame } from '../gait/maths';
+import { arc, clamp, ease, frame } from '../gait/maths';
 import type { Floor } from '../gait/types';
 import { cross, dot, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, JOINTS, PARENT, RESTS, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
+import { neg } from '../shape/vec';
 import { damp } from '../spring';
 import { FOOT_TIP } from './limbs';
-
-/** How far the xenomorph's foot is tipped down from flat on its ball, radians: steep, the arch of its sole showing. */
-export const FOOT_UP = 1.0;
-
-/** Floor speeds, m/s: past the first it drops on all fours (a sprint: its run is 12), under the second it stands again. */
-export const [DROP, RISE] = [14.4, 12.4];
-
-/**
- * The gaits, per paw (hind left, hind right, fore left, fore right): where in the stride it touches
- * down and the share of the stride it stays down. GALLOP is a cheetah's rotary gallop: the hind
- * pair a beat apart and the fore pair the other way round, a flight between them with the back
- * stretched out and one after with it gathered, the fore paws down for less time. CRAWL is a
- * lizard's trot: the diagonal pairs together, the body bending side to side between them.
- */
-export const GALLOP = { at: [0, 0.1, 0.6, 0.5], duty: [0.3, 0.3, 0.22, 0.22] };
-export const CRAWL = { at: [0.5, 0, 0, 0.5], duty: [0.55, 0.55, 0.55, 0.55] };
-
-/**
- * Where each paw stands from the middle of the body, ahead and to the right (metres), on a floor
- * then on a wall, the hind legs stretched flat behind there (the user, 2026-11-16); the left ones mirrored.
- */
-const HOME = [
-  [
-    [-0.3, 0.13],
-    [0.22, 0.16],
-  ],
-  [
-    [-0.68, 0.15],
-    [0.22, 0.16],
-  ],
-];
-/** The pelvis's place behind the middle of the body: the shoulders end up as far ahead of it. */
-const HALF = 0.26;
-/** The pelvis's height off the surface. */
-const HIGH = 0.64;
-/** On a wall: the pelvis's distance from it, low so the hind legs lie flat behind, and how far the long foot is tipped off it. */
-const [FLAT, ARCH] = [0.4, 0.35];
-/** The trunk's tilt on a floor, its front down: the hind legs are the longer. */
-const TILT = 0.3;
-/** How high a swinging paw rises, on a floor and on a wall, metres. */
-const LIFT = [0.22, 0.1];
-/** The longest a stance is, metres: the arms reach no further. */
-const STANCE = 0.75;
-/** The middle of the body over the feet on a wall: the cylinder's. */
-const MID = 0.9;
-/** A paw that strays this far from its home is lifted. */
-const STRAY = 0.35;
+import {
+  FOOT_UP,
+  DROP,
+  RISE,
+  GALLOP,
+  CRAWL,
+  HOME,
+  HALF,
+  HIGH,
+  FLAT,
+  ARCH,
+  TILT,
+  LIFT,
+  STANCE,
+  MID,
+  STRAY,
+} from './data/fours';
+export { FOOT_UP, DROP, RISE, GALLOP, CRAWL } from './data/fours';
 
 const [X, Y, Z]: Vec3[] = [
   [1, 0, 0],
   [0, 1, 0],
   [0, 0, 1],
 ];
-const clamp = (v: number, lo = 0, hi = 1) => Math.min(Math.max(v, lo), hi);
-const ease = (v: number) => (v = clamp(v)) * v * (3 - 2 * v);
-const arc = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 /** a + p b + q c + r d. */
 const sum = (a: Vec3, b: Vec3, p: number, c: Vec3 = X, q = 0, d: Vec3 = X, r = 0): Vec3 => [
   a[0] + b[0] * p + c[0] * q + d[0] * r,
@@ -83,7 +52,6 @@ const sum = (a: Vec3, b: Vec3, p: number, c: Vec3 = X, q = 0, d: Vec3 = X, r = 0
 /** p a + q b + r c. */
 const of = (a: Vec3, p: number, b: Vec3 = X, q = 0, c: Vec3 = X, r = 0): Vec3 =>
   sum([0, 0, 0], a, p, b, q, c, r);
-const neg = (a: Vec3): Vec3 => [-a[0], -a[1], -a[2]];
 const ID: Quat = [0, 0, 0, 1];
 
 interface Paw {

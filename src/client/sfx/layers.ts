@@ -1,4 +1,3 @@
-import { REPEATER } from '../hunter/repeater/sound';
 import { BLOWS } from './layers/blows';
 import { CREATURES } from './layers/creatures';
 import { GAME } from './layers/game';
@@ -27,5 +26,4 @@ export const LAYERS: Voice[][] = [
   ...KUSARIGAMA,
   ...DUEL,
   ...ROCKET,
-  ...REPEATER,
 ];

@@ -176,7 +176,7 @@ const BUDGETS = [
   // 75,136 B: the xenomorph bots' climbs, ambush and flight up a wall (the user, 2026-12-02).
   // 75,776 B: the ninja's wind-up throws (PR #574).
   // 81,408 B: the bots' stairs, low openings and fewer falls (the user, 2026-12-04).
-  { file: 'dist/local.js', max: 82_432 }, // 81,408 B until the rocket launcher (the user, 2026-12-04)
+  { file: 'dist/local.js', max: 82_560 }, // 82,432 B until the wrist laser's rounds and rocket (the user, 2026-12-06)
 ];
 
 // The chunks loaded on demand (import()), by name (the file's, less its hash): each is measured

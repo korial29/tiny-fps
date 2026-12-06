@@ -211,7 +211,8 @@ const vitals = (s: CombatState, me: PlayerState) => {
     !!me.reload,
     me.rifle ?? -1,
     !!me.rifled,
-    me.nades ?? 0,
+    // The Hunter's wrist laser has its rockets in the grenades' place.
+    (own && me.flaked ? me.shells : me.nades) ?? 0,
     me.armor ?? 0,
     !!me.fists,
     side,

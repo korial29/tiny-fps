@@ -116,6 +116,8 @@ export interface BodyState {
   cannon: number;
   /** Seconds since the own player's last shot (`shots`): the ninja's loose of an arrow. */
   loosed: number;
+  /** Whether it was a rocket of the Hunter's wrist laser. */
+  rocketed: boolean;
   /** How far the left fingers fan out (hands()' `fan`): the ninja's open guard (ninja/guard.ts). */
   fan: number;
   /** The clock of the ninja's throws, from the click that winds one up (ninja/wind.ts). */
@@ -204,6 +206,7 @@ export const createState = (world?: World): BodyState => {
     raised: 0,
     wristMuzzle: undefined,
     loosed: Infinity,
+    rocketed: false,
     fan: 1,
     wind: newWind(),
     reel: newReel(),

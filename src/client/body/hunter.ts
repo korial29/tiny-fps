@@ -162,13 +162,43 @@ const fitBracer = (source: number[], build: number, joints: Solved, right: boole
       );
     }
   }
-  // The rim at the wrist; the elbow's end has sloped into the arm.
-  for (let i = 0; i < sides; i++) {
-    const face: Vec3 = [0, -1, 0];
-    quad(
-      [at(0, i, false), at(0, i + 1, false), at(0, i + 1, true), at(0, i, true)],
-      [face, face, face, face],
-    );
+  // The mouth at the wrist rolls in from the outer face and runs into the skin a little up the
+  // arm, so no dark ring shows round the wrist between the bracer and the hand; the elbow's end
+  // has sloped into the arm. A quadratic arc: off the skin and up the arm at `k` (0 to 1).
+  const [rim, deep] = [off(0, true), 0.01];
+  const lip = (k: number) => ({
+    g: (1 - k) * (1 - k) * rim - (1 - (1 - k) * (1 - k)) * BRACER_SINK,
+    y: k * k * deep,
+    dg: -2 * (1 - k) * (rim + BRACER_SINK),
+    dy: 2 * k * deep,
+  });
+  const mouth = (k: number, i: number): [Vec3, Vec3] => {
+    const { y, mid, half } = even[0];
+    const l = lip(k);
+    const a = (2 * Math.PI * i) / sides;
+    const n = unit([Math.cos(a) / half[0], 0, Math.sin(a) / half[1]]);
+    // Square to the arc: toward the hand at the rim, toward the skin where it ends.
+    const len = Math.hypot(l.dg, l.dy) || 1;
+    const [nr, ny] = [-l.dy / len, l.dg / len];
+    return [
+      [mid[0] + (half[0] + l.g) * Math.cos(a), y + l.y, mid[1] + (half[1] + l.g) * Math.sin(a)],
+      unit([n[0] * nr, ny, n[2] * nr]),
+    ];
+  };
+  const LIP = 4;
+  for (let k = 0; k < LIP; k++) {
+    for (let i = 0; i < sides; i++) {
+      const c = [
+        mouth(k / LIP, i),
+        mouth(k / LIP, i + 1),
+        mouth((k + 1) / LIP, i + 1),
+        mouth((k + 1) / LIP, i),
+      ];
+      quad(
+        c.map(([p]) => p),
+        c.map(([, n]) => n),
+      );
+    }
   }
   return out;
 };

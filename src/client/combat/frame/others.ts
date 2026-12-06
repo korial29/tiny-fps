@@ -7,6 +7,7 @@ import { powerOf } from '../../../shared/gun';
 import { reaping } from '../../../shared/ninja/hook';
 import { eyeHeight } from '../../../shared/physics';
 import { lobbed } from '../../../shared/plasma';
+import { rocketed } from '../../../shared/repeater/rounds';
 import type { PlayerState } from '../../../shared/types';
 import { db } from '../../audio';
 import { blowOf, blowing } from '../../gait/fists';
@@ -41,7 +42,11 @@ const shots = (
     audio.play(SOUND.FURY, at, -1.5);
   }
   if (was !== undefined && p.shots != was && p.flaked && hunter(p.id)) {
-    pulse(p, gun(p), at);
+    if (rocketed(p)) {
+      launched(tracer, audio, gun(p), basis(p.yaw, p.pitch)[2], rate(), at);
+    } else {
+      pulse(p, gun(p), now, at);
+    }
   } else if (was !== undefined && p.shots != was && p.flaked) {
     // His flak shotgun's shot: its balls come with the snapshots.
     const buck = bucked((p.shots - was) & 255);

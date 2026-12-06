@@ -150,11 +150,11 @@ const NINJA: readonly Arm[] = [
 const HUNTER: readonly Arm[] = [
   BLADES,
   {
-    // The wrist laser, in the flak shotgun's fields: a stream, down to its last round.
+    // The wrist laser, in the flak shotgun's fields: its salvos, down to the last round.
     keys: FLAK,
     near: 10,
     far: 30,
-    speed: 0,
+    speed: RIFLE_SPEED,
     has: p => (p.flak ?? -1) > 0,
     pull: hold,
   },

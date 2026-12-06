@@ -88,8 +88,8 @@ export type { Strike } from './gun/strike';
  * - The flak shotgun (KEY.RAIL with KEY.RIFLE, `flaked`; flak/), loaded at its rack on arrival
  *   for a class whose kit takes it: FIRE fires a barrel of shards (STRIKE.FLAK), SPECIAL both of
  *   pellets (STRIKE.BUCK), from its two `shells`, broken open as the others are swapped.
- *   The Hunter's wrist laser takes its fields, its rack and its keys (repeater/): FIRE held is a
- *   stream of shots (STRIKE.PULSE), from the rounds carried, never swapped.
+ *   The Hunter's wrist laser takes its fields, its rack and its keys (repeater/): FIRE held fires
+ *   salvos of shots (STRIKE.PULSE), from the rounds carried, never swapped.
  * - The rocket launcher (KEY.BLADE with KEY.RAIL, `rocketed`; rocket/): FIRE held loads rockets,
  *   SPECIAL grenades, let go launches them all (STRIKE.ROCKETS, STRIKE.BOUNCERS).
  * - The trigger: `cool` and `swing` run down, and at 0 a held FIRE charges the gun, with ammo, and
@@ -303,6 +303,10 @@ const act = (
               : +!!p.wield;
   if (hand != held) {
     p.reload = 0;
+    // And the salvo of the Hunter's wrist laser: his pistol would fire the rest of it.
+    if (held == 5) {
+      p.burst = 0;
+    }
     // And the ninja's wind-up, or his bow's draw (ninja/throw.ts).
     if (ninja) {
       dropThrow(p);
@@ -337,7 +341,7 @@ const act = (
   const bow = ninja && hand == 0;
   if (!armed) {
     [p.charge, p.reload] = [kit.xeno ? p.charge : 0, 0];
-    p.burst = ninja ? 0 : p.burst;
+    p.burst = ninja || p.flaked ? 0 : p.burst;
     return STRIKE.NONE;
   }
   // The battery, the capsule or the cell of the gun in hand: swapped when empty or on KEY.RELOAD,
@@ -404,6 +408,10 @@ const act = (
   ) {
     p.charge = 0;
   }
+  // The Hunter's wrist laser keeps its salvo in `burst`, which the pistol's burst below would clear.
+  if (p.flaked && kit.hunter) {
+    return pulse(p, i, busy);
+  }
   // G with the pistol in hand: a burst of BURST plain shots (the kit's `burst` if set), half its cooldown apart, then twice its
   // cooldown. A swap, a reload, busy hands, a charge or an empty battery end it.
   // The Hunter's harpoon has no burst: its special is the scope, the client's alone (input.ts).
@@ -420,9 +428,6 @@ const act = (
     return STRIKE.SHOT;
   }
   // The flak shotgun in hand: FIRE one barrel of shards, SPECIAL both barrels of pellets (pull()).
-  if (p.flaked && kit.hunter) {
-    return pulse(p, i, busy) ? STRIKE.PULSE : STRIKE.NONE;
-  }
   if (p.flaked) {
     const fired = pull(p, i, busy);
     return fired === FIRED.SHARDS

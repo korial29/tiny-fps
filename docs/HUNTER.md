@@ -90,24 +90,35 @@ user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026
 ## Wrist laser
 
 A rapid-fire laser on his right forearm, on key 6 (the user, 2026-12-04). It takes the flak
-shotgun's fields, so the wire is unchanged: `flak` its rounds, `flaked` in hand, `KEY.RAIL` with
-`KEY.RIFLE` its choice; `shells` stays 0. Its numbers are in `src/shared/repeater/constants.ts`.
+shotgun's fields, so the wire is unchanged: `flak` its rounds, `flaked` in hand, `shells` its
+rockets, `KEY.RAIL` with `KEY.RIFLE` its choice. Its numbers are in `src/shared/repeater/constants.ts`.
 
-- **Found on the rocket launcher's rack**, full (`REPEATER_ROUNDS`) on each arrival, lost on going
-  down. No reload, no recharge, no special. Every map has that rack.
-- **Fire.** Held, one instant shot each `REPEATER_COOL` ticks (`pulse()`), `REPEATER_HP` each, the
-  half points kept on the foe (`Room.shot()`).
-- **Lock.** The shoulder cannon's own (`guides()`, `Room.guided()`, `src/client/play/hunter.ts`),
-  kept through a switch from one to the other. The lock is not on the wire: the others see his beams
-  go down his look, as the cannon's.
+- **Found on the rocket launcher's rack**, full (`REPEATER_ROUNDS`, `REPEATER_ROCKETS`) on each
+  arrival, lost on going down. No reload, no recharge. Every map has that rack.
+- **Fire.** Salvos, as an assault rifle's (the user, 2026-12-05): a press fires `REPEATER_SALVO`
+  rounds, `REPEATER_COOL` ticks apart, and held the next salvo follows `REPEATER_REST` ticks after
+  (`pulse()`). What is left of a salvo is `burst`, as the pistol's. Each is the laser rifle's ball
+  (`round()`), with its damage, flight, flash and marks on the map.
+- **Rocket.** G launches one of the rocket launcher's, one each `REPEATER_RELOAD` ticks (`loading`).
+- **Recoil.** Each shot kicks the look and the view (`combat/step.ts`) and throws the arm back
+  (`KICKS`, `view.ts`), the rocket much harder.
+- **Lock.** The shoulder cannon's own (`guides()`, `Room.lockedFoe()`, `src/client/play/hunter.ts`),
+  kept through a switch from one to the other. Locked on, its rounds
+  leave for the foe, ahead of him by the way he goes while they fly (`Room.pulse()`).
 - **Client.** `src/client/hunter/repeater/`: its place on the arm (`frame.ts`), the meshes
-  (`model.ts`), its pieces and muzzle (`draw.ts`), the arm (`view.ts`), the beams and the sound. His
+  (`model.ts`), its pieces and muzzle (`draw.ts`) and the arm (`view.ts`). His
   hands hold nothing (`handsFree()`).
-- **Shape.** A slim pewter body on the thumb's side of the right bracer, a blade over three thin
-  barrels that turn by one a shot; the vents and the barrels glow with the heat. With another weapon
+- **Shape.** A pewter fairing runs from the body's flanks down onto the right bracer (`mount.ts`),
+  held by bronze straps that wrap round the bracer into bevelled lugs, with a sleeved conduit, vents
+  that follow the flank, a bevelled nose lip and a slot for the blade. A blade over three thin
+  barrels turns by one a shot; the vents and the barrels glow with the heat. With another weapon
   in use the blade and the barrels slide back into the body (`SLIDE`), clear of what the hand holds.
+  The Hunter's bracers have a rolled lip into the skin (`body/hunter.ts`).
 - **Arm.** The forearm lies on the shot exactly (`extend()`), so the barrels point where the beam
   goes. A runner keeps it nearly up between shots (`READY`): his first beam leaves from the muzzle.
+  In the own view the fist is turned palm-down, the back of the hand to the sky, closed fully while
+  aiming, the arm a little right and forward so the knuckles show past the bracer and the wrist
+  blades slide out over the fist; the runner's arm keeps its earlier pose.
 
 ## Blades, harpoon and slots (the user, 2026-11-23)
 

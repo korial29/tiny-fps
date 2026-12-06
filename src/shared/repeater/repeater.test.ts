@@ -1,8 +1,8 @@
-// The Hunter's wrist laser: its trigger, its rack, its guided shots and its lock through the room.
+// The Hunter's wrist laser: its triggers, its rack, its rounds, its rockets and its lock through the room.
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
 import { ROCKET_MAX } from '../rocket/constants';
-import { HUNTER_LASER_LOCK } from '../constants/guns';
+import { HUNTER_LASER_LOCK, RIFLE_HITS } from '../constants/guns';
 import { STRIKE, step } from '../gun';
 import { KITS, ROLE } from '../kit';
 import { STILL, spawn } from '../physics';
@@ -13,7 +13,15 @@ import { KEY, TEX } from '../types';
 import type { Conn, PlayerState } from '../types';
 import { build } from '../world';
 import type { WorldDef } from '../world';
-import { REPEATER_COOL, REPEATER_HP, REPEATER_ROUNDS } from './constants';
+import {
+  REPEATER_COOL,
+  REPEATER_HOLD,
+  REPEATER_RELOAD,
+  REPEATER_REST,
+  REPEATER_ROCKETS,
+  REPEATER_ROUNDS,
+  REPEATER_SALVO,
+} from './constants';
 
 const { FIRE, SPECIAL, RELOAD, RAIL, RIFLE, BLADE } = KEY;
 /** The keys that ask for it. */
@@ -49,8 +57,13 @@ describe('the Hunter’s wrist laser', () => {
     expect(p).toMatchObject({ flak: -1, flaked: false, wield: true });
     Object.assign(p, { x: -20, z: 52 });
     go(p, LASER);
-    expect(p).toMatchObject({ flak: REPEATER_ROUNDS, shells: 0, flaked: true, wield: false });
-    go(p, LASER | FIRE, 8);
+    expect(p).toMatchObject({
+      flak: REPEATER_ROUNDS,
+      shells: REPEATER_ROCKETS,
+      flaked: true,
+      wield: false,
+    });
+    go(p, LASER | FIRE, REPEATER_COOL + 1);
     expect(p.flak).toBe(REPEATER_ROUNDS - 2);
     p.x = -10;
     go(p, LASER);
@@ -59,11 +72,17 @@ describe('the Hunter’s wrist laser', () => {
     expect(p.flak).toBe(REPEATER_ROUNDS);
   });
 
-  it('fires once each REPEATER_COOL ticks while held to its last round, with no reload, recharge or special', () => {
+  it('fires salvos while held to its last round, with no reload, recharge or special', () => {
     const p = hunter({ flak: REPEATER_ROUNDS });
-    const strikes = go(p, LASER | FIRE, REPEATER_COOL * (REPEATER_ROUNDS + 5));
+    const period = (REPEATER_SALVO - 1) * REPEATER_COOL + REPEATER_REST;
+    const strikes = go(p, LASER | FIRE, (period * REPEATER_ROUNDS) / REPEATER_SALVO + 30);
     const at = strikes.flatMap((s, k) => (s === STRIKE.PULSE ? [k] : []));
-    expect(at).toEqual(Array.from({ length: REPEATER_ROUNDS }, (_, k) => k * REPEATER_COOL));
+    expect(at).toEqual(
+      Array.from(
+        { length: REPEATER_ROUNDS },
+        (_, k) => Math.floor(k / REPEATER_SALVO) * period + (k % REPEATER_SALVO) * REPEATER_COOL,
+      ),
+    );
     expect(new Set(strikes)).toEqual(new Set([STRIKE.PULSE, STRIKE.NONE]));
     expect(p).toMatchObject({ flak: 0, reload: 0, flaked: true });
     go(p, LASER | RELOAD, 200);
@@ -71,6 +90,17 @@ describe('the Hunter’s wrist laser', () => {
     const q = hunter({ flak: 50 });
     expect(new Set(go(q, LASER | SPECIAL | RELOAD, 100))).toEqual(new Set([STRIKE.NONE]));
     expect(q).toMatchObject({ flak: 50, reload: 0 });
+  });
+
+  it('fires a whole salvo on a tap, and drops the rest of it on a switch of weapon', () => {
+    const p = hunter({ flak: REPEATER_ROUNDS, side: 20, sideMag: 8 });
+    go(p, LASER | FIRE, 1);
+    const tap = go(p, LASER, 60).filter(s => s === STRIKE.PULSE);
+    expect([tap.length, p.flak]).toEqual([REPEATER_SALVO - 1, REPEATER_ROUNDS - REPEATER_SALVO]);
+    go(p, LASER | FIRE, 1);
+    const pistol = go(p, KEY.FISTS, 60);
+    expect(p.sided).toBe(true);
+    expect(new Set(pistol)).toEqual(new Set([STRIKE.NONE]));
   });
 
   it('leaves the marine his rocket launcher and the ninja nothing at that rack', () => {
@@ -111,16 +141,30 @@ describe('the wrist laser through the room', () => {
   /** 4° to the side at 12 m: in the lock's cone, out of the straight shot's line. */
   const ASIDE = 12 * Math.tan((4 * Math.PI) / 180);
 
-  it('hits down the look, the half points adding up on the foe, and its rounds go on the wire', () => {
+  it('throws the laser rifle’s balls down the look: every RIFLE_HITS of them take 1 hp', () => {
     const m = match();
     const hp = m.foe.hp;
     m.hold(1, LASER | FIRE);
-    expect([m.foe.hp, m.hunter.hits]).toEqual([hp, 1]);
-    m.hold(REPEATER_COOL, LASER | FIRE);
-    expect([m.foe.hp, m.hunter.hits]).toEqual([hp - 2 * REPEATER_HP, 2]);
-    m.hold(3, LASER);
+    m.hold(1 + REPEATER_COOL * (RIFLE_HITS - 1) + 2, LASER);
+    expect([m.foe.hp, m.hunter.hits]).toEqual([hp - 1, RIFLE_HITS]);
     const own = decodeSnapshot(m.sent.at(-1)!)!.players.find(p => p.id === m.hunter.id)!;
     expect(own).toMatchObject({ flak: REPEATER_ROUNDS - 2, flaked: true });
+  });
+
+  it('launches a rocket on SPECIAL that bursts on the foe, one each REPEATER_RELOAD ticks', () => {
+    const m = match();
+    const hp = m.foe.hp;
+    m.hunter.shells = REPEATER_ROCKETS;
+    m.hold(REPEATER_RELOAD, LASER | SPECIAL);
+    expect(m.hunter.shells).toBe(REPEATER_ROCKETS - 1);
+    expect(m.foe.hp).toBeLessThanOrEqual(hp - 4);
+    m.hold(1, LASER | SPECIAL);
+    expect(m.hunter.shells).toBe(REPEATER_ROCKETS - 2);
+    // No round leaves until REPEATER_HOLD ticks after it.
+    m.hold(REPEATER_HOLD - 1, LASER | FIRE);
+    expect(m.hunter.flak).toBe(REPEATER_ROUNDS);
+    m.hold(2, LASER | FIRE);
+    expect(m.hunter.flak).toBe(REPEATER_ROUNDS - 1);
   });
 
   it('misses a foe off the look until the 3 s lock, then its shots go at him', () => {
@@ -129,7 +173,7 @@ describe('the wrist laser through the room', () => {
     const hp = m.foe.hp;
     m.hold(HUNTER_LASER_LOCK - 2, LASER | FIRE);
     expect(m.foe.hp).toBe(hp);
-    m.hold(4 + 2 * REPEATER_COOL, LASER | FIRE);
+    m.hold(40, LASER | FIRE);
     expect(m.foe.hp).toBeLessThan(hp);
   });
 
@@ -142,7 +186,7 @@ describe('the wrist laser through the room', () => {
       m.foe.z = ASIDE;
       const hp = m.foe.hp;
       m.hold(HUNTER_LASER_LOCK, keys);
-      m.hold(4 * REPEATER_COOL, LASER | FIRE);
+      m.hold(20, LASER | FIRE);
       expect(m.foe.hp < hp).toBe(hit);
     }
   });
@@ -150,7 +194,7 @@ describe('the wrist laser through the room', () => {
   it('is lost on going down, and puts him down without tearing him apart', () => {
     const m = match();
     m.foe.hp = 1;
-    m.hold(2 * REPEATER_COOL, LASER | FIRE);
+    m.hold(12, LASER | FIRE);
     expect(m.foe.down).toBeGreaterThan(0);
     expect(m.foe).toMatchObject({ flak: -1, flaked: false });
     expect(m.foe.shred).toBeFalsy();

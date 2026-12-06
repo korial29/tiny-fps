@@ -493,8 +493,10 @@ export const poseOf =
           amp: st.w.amp * (1 + 0.5 * st.w.sprint),
           clock: st.clock,
           since: st.loosed,
+          rocket: st.rocketed,
         });
-        st.curls[1] += (0.9 - st.curls[1]) * aiming;
+        // A tight fist, as round the blades' grip.
+        st.curls[1] += (1 - st.curls[1]) * aiming;
       }
       wieldSword(st, {
         sd,

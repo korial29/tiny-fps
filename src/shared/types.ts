@@ -274,7 +274,7 @@ export interface PlayerState {
    * REPEATER_ROUNDS at most.
    */
   flak?: number;
-  /** Shells in the flak shotgun's barrels, of `flak`: 0 to FLAK_LOAD. Absent reads 0. */
+  /** Shells in the flak shotgun's barrels, of `flak`: 0 to FLAK_LOAD; the Hunter's wrist laser's rockets. Absent reads 0. */
   shells?: number;
   /** The flak shotgun, or the Hunter's wrist laser, is in hand (KEY.RAIL with KEY.RIFLE). Absent reads false. */
   flaked?: boolean;
@@ -296,7 +296,7 @@ export interface PlayerState {
   inRocket?: boolean;
   /** Ticks FIRE has been held with the gun, up to CHARGE_TICKS, 0 when not charging. Absent reads 0. */
   charge?: number;
-  /** Shots left in the pistol's burst (G), 0 to BURST - 1. Absent reads 0. */
+  /** Shots left in the pistol's burst (G), 0 to BURST - 1, or in the Hunter's wrist laser's salvo. Absent reads 0. */
   burst?: number;
   /** The strength of the last shot, 1 to CHARGE_MAX: the shots it spent and the health it takes; for the flak shotgun the shells it fired. Set by the step that fires; not on the wire. */
   power?: number;

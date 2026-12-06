@@ -42,6 +42,12 @@ export interface Region {
   legs?: boolean;
   /** No plate: the suit's dark ribbed cloth, a hair off the skin, with no wall (the gusset). */
   thin?: boolean;
+  /** The limits (indices: bottom, top, sides) along which the ninja's plate has a rolled steel rim (rim.ts). */
+  rim?: number[];
+  /** Rivets inside its rim, at its corners and along its top and bottom (rim.ts). */
+  rivets?: boolean;
+  /** A ridge down its middle at the spine (rim.ts): the ninja's back plate. */
+  spine?: boolean;
   /** No plate: the ninja's sash, cloth in its own grey (SASH) off the skin (beltOff()), with no wall. */
   belt?: boolean;
 }

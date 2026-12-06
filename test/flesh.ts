@@ -115,7 +115,9 @@ export const pose = (out: number[], d: Draw) => {
         dot([XZ[0][1][0], XZ[1][1][0], XZ[2][1][0]], m),
         dot(
           [XZ[0][1][1], XZ[1][1][1], XZ[2][1][1]],
-          m.map(x => Math.max(x, 0)),
+          // As vert.ts: a turned corner's weight counts none of the normal's y, any other its own
+          // weight, under 0 too (a ninja's rim past its triangle's edge, rim.ts).
+          w.slice(0, 3).map((x, e) => (K & (2 << e) ? 0 : x)),
         ),
         dot([XZ[0][1][2], XZ[1][1][2], XZ[2][1][2]], m),
       ];

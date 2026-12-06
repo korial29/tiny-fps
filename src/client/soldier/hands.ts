@@ -8,8 +8,12 @@ import { kindOf } from '../gun/kinds';
 import { PLASMA_FIST } from '../gun/plasma/constants';
 import { thumbTo } from '../gun/reload';
 import { DISC_HOOK, DISC_SPREAD } from '../hunter/disc';
+import { kote } from '../ninja/kote';
+import { PADDED } from '../ninja/tekko';
+import type { Lod } from '../ninja/parts';
+import { placeRigid } from '../body/reach';
 
-import { CHITIN, STRIDE, TWILL, WEAVE } from '../mesh';
+import { CHITIN, FORGED, STRIDE, TWILL, WEAVE } from '../mesh';
 import { JOINT as J } from '../rig';
 import type { solve } from '../rig';
 import { REGION } from '../skin/head';
@@ -157,7 +161,8 @@ export const ninjaHands = (d: Dress) => {
         [curl, curl],
         glove,
         glove,
-        { cup },
+        // His own glove (ninja/tekko.ts): its plate forged steel, as his forearm guards.
+        { cup, kote: FORGED },
         lod < 3,
         j == J.HAND_R ? J.HAND_L : J.HAND_R,
       );
@@ -167,7 +172,8 @@ export const ninjaHands = (d: Dress) => {
           continue;
         }
         const k = v[n + 6] / glove[0];
-        if (Math.abs(k - 1) < 1e-6) {
+        // The glove and its padded knuckle ridge woven as his suit.
+        if (Math.abs(k - 1) < 1e-6 || Math.abs(k - PADDED) < 1e-6) {
           v[n + 8] = WEAVE;
         } else if (Math.abs(k - 0.72) < 1e-6 || v[n + 6] == 0.09) {
           // The plate (0.72 of the glove's colour in hand()) and the shell (its SHELL).
@@ -176,4 +182,29 @@ export const ninjaHands = (d: Dress) => {
       }
     });
   }
+};
+
+/**
+ * The ninja's forearm guards (ninja/kote.ts), rigid on his forearms over the bracers, the cords in
+ * his team's colour: not on a forearm `gone` says a cut took off.
+ */
+export const ninjaKote = (d: Dress, gone: (j: number) => boolean = () => false) => {
+  const { s, lod, rigid, build, livery } = d;
+  const level = (lod > 2 ? 2 : lod ? 1 : 0) as Lod;
+  const pair = kote(level, build, livery.accent);
+  [
+    [J.HAND_R, J.FOREARM_R],
+    [J.HAND_L, J.FOREARM_L],
+  ].forEach(([hand, arm], i) => {
+    if (!gone(arm)) {
+      rigid(
+        `kote ${level} ${build} ${livery.accent} ${i}`,
+        s.pos[hand],
+        s.rot[arm],
+        (o, a, q) => placeRigid(o, '', pair[i], q, a),
+        1,
+        true,
+      );
+    }
+  });
 };

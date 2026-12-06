@@ -193,8 +193,10 @@ describe('the ninja', () => {
     const guard: number[] = [];
     mask(guard, [0, 0, 0], [0, 0, 0, 1]);
     // Fewer plates than the marine, but some: his vest, his bracers, his shin guards and his shoulder pads, in the team's colour.
+    // (His own pads, forearm guards and gloves outweigh the marine's whole body close by: count the plates' gloss.)
     expect(ninja.length).toBeGreaterThan(bare.length + guard.length);
-    expect(marine.length).toBeGreaterThan(ninja.length);
+    const gloss = (v: number[]) => v.filter((x, i) => i % STRIDE == 8 && x == GLOSS).length;
+    expect(gloss(marine)).toBeGreaterThan(gloss(ninja));
     // Heights from his feet.
     // In `c`: the team's colour, his in near black (PAD; the user, 2026-11-28).
     const plated = (v: number[], lo: number, hi: number, c = v == ninja ? PAD : team) => {

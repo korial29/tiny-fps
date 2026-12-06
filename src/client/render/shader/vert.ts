@@ -78,9 +78,9 @@ if(Sm==2){int b=Sb.y+gl_VertexID*${PLATE},j,K,t;vec4 h=g(b),G4=g(b+4),R4=g(b+5);
 vec3 X[3],Z[3],W3[3],M3[3],XR[3],RR[3];
 for(int i=0;i<3;i++){k(int(g(Sb.z+t+i).x),X[i],Z[i]);XR[i]=kr;}
 for(int i=0;i<3;i++){vec4 w=g(b+1+i);float m0=(K&2)!=0?-w.x:w.x,m1=(K&4)!=0?-w.y:w.y,m2=(K&8)!=0?-w.z:w.z;
-vec3 q=vec3(Z[0].x*m0+Z[1].x*m1+Z[2].x*m2,Z[0].y*max(m0,0.)+Z[1].y*max(m1,0.)+Z[2].y*max(m2,0.),Z[0].z*m0+Z[1].z*m1+Z[2].z*m2);
+vec3 q=vec3(Z[0].x*m0+Z[1].x*m1+Z[2].x*m2,Z[0].y*((K&2)!=0?0.:w.x)+Z[1].y*((K&4)!=0?0.:w.y)+Z[2].y*((K&8)!=0?0.:w.z),Z[0].z*m0+Z[1].z*m1+Z[2].z*m2);
 float l=length(q);q/=l>0.?l:1.;W3[i]=X[0]*w.x+X[1]*w.y+X[2]*w.z+q*w.w;M3[i]=q;RR[i]=XR[0]*w.x+XR[1]*w.y+XR[2]*w.z;}
-P=W3[j];Rp=RR[j];vec3 q=M3[j];
+P=W3[j];Rp=RR[j]+(Sb.w>3&&abs(h.w-(${GLOSS}))<.01?R4.xyz/max(length(R4.xyz),1e-6)*g(b+1+j).w:vec3(0));vec3 q=M3[j];
 if((K&1)!=0){vec3 f=cross(W3[1]-W3[0],W3[2]-W3[0]);float l=length(f);q=l<1e-12?vec3(0,1,0):f/l;}
 else if(G4.xyz!=vec3(0)){float l=length(R4.xyz);vec3 o=R4.xyz/(l>0.?l:1.),e=cross(o,q),s=G4.xyz;float sn=length(e);
 if(sn>1e-6){float cs=dot(o,q);vec3 u=e/sn;s=s*cs+cross(u,s)*sn+u*dot(u,s)*(1.-cs);}

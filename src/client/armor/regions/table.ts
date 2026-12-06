@@ -20,7 +20,6 @@ import {
   BACK,
   BELLY,
   BLADE,
-  BRACER,
   CHEST,
   COLLAR_GAP,
   FLANK,
@@ -36,6 +35,9 @@ import {
   pecs,
   vestTop,
 } from './chest';
+
+/** How far the plates stand off the skin: their thickness. */
+export const OFF = 0.012;
 
 export const REGIONS: Region[] = [
   // The chest plate, from under the ribs to the collar, cut round the neck; its bottom dips to the
@@ -187,6 +189,8 @@ export const REGIONS: Region[] = [
     swell: (x, y) => pecs(x, y) * FLAT,
     mould: true,
     alone: true,
+    rim: [0, 1, 2, 3],
+    rivets: true,
     fem: !!fem,
     man: !fem,
   })),
@@ -195,13 +199,16 @@ export const REGIONS: Region[] = [
     return {
       part: PART.TRUNK,
       cx: 0,
-      y: [top - VEST.lame - VEST.dip, top],
+      y: [top - VEST.lame - VEST.dip, top + VEST.lap],
       // Round to the flank (the user, 2026-11-17: the front and the back as one on the sides): they
       // stopped 46 degrees round, the back's too, with two plates of other heights between them.
       a: [-FLANK, FLANK],
-      high: a => top - chevron(a),
+      // Up under the piece over it (the user, 2026-12-06: proper overlapping steps), set in under it.
+      high: a => top + VEST.lap - chevron(a),
       low: a => top - VEST.lame - chevron(a),
+      off: OFF - (k + 1) * VEST.step,
       alone: true,
+      rim: [0],
     };
   }),
   // His back as his front (the user, 2026-11-17: it was plates by halves each side of a spine of
@@ -223,26 +230,27 @@ export const REGIONS: Region[] = [
     low: a => VEST.y - chevron(180 - Math.abs(a)),
     mould: true,
     alone: true,
+    rim: [0, 1, 2, 3],
+    rivets: true,
+    spine: true,
   },
   ...[0, 1, 2].map((k): Region => {
     const top = VEST.y - VEST.gap - k * (VEST.lame + VEST.gap);
     return {
       part: PART.TRUNK,
       cx: 0,
-      y: [top - VEST.lame - VEST.dip, top],
+      y: [top - VEST.lame - VEST.dip, top + VEST.lap],
       a: [-FLANK, FLANK],
       face: 180,
-      high: a => top - chevron(180 - Math.abs(a)),
+      high: a => top + VEST.lap - chevron(180 - Math.abs(a)),
       low: a => top - VEST.lame - chevron(180 - Math.abs(a)),
+      off: OFF - (k + 1) * VEST.step,
       alone: true,
+      rim: [0],
     };
   }),
-  // His bracers, thinner (the user, 2026-11-13).
-  { part: PART.ARM, cx: 0.222, y: [0.99, 1.14], a: [-181, 181], alone: true, off: BRACER },
+  // No bracers cut from his forearms: his forearm guards are pieces of their own (ninja/kote.ts).
 ];
-
-/** How far the plates stand off the skin: their thickness. */
-export const OFF = 0.012;
 
 /** The astronaut's white, a shade under full: in the moon's sun the plates burnt out to flat white (the user, 2026-11-13). */
 export const WHITE = [0.85, 0.86, 0.88];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARMHOLE, BACK, BRACER, FLANK, SHIELD, VEST } from './armor/regions/chest';
+import { ARMHOLE, BACK, FLANK, SHIELD, VEST } from './armor/regions/chest';
 import { BELT } from './armor/regions/legs';
 import { DOME } from './armor/shell';
 import { NOTCH } from './armor/fit';
@@ -112,10 +112,8 @@ describe('the armour', () => {
       expect(Math.max(...round)).toBeLessThan(r[2]);
     });
 
-    it("stands the ninja's bracers half as far off the forearm as a plate (the user, 2026-11-13)", () => {
-      const g = REGIONS.find(r => r.alone && r.off && r.part != REGIONS[0].part);
-      expect(g?.off).toBe(BRACER);
-      expect(BRACER).toBeLessThanOrEqual(0.006);
+    it("cuts no bracer out of the ninja's forearms: his forearm guards are their own pieces (ninja/kote.ts, 2026-12-06)", () => {
+      expect(REGIONS.find(r => r.alone && r.off && r.part != REGIONS[0].part)).toBeUndefined();
     });
 
     it("rounds the ninja's vest over her breasts, smaller, and cuts it under the shoulder's skin: no crack by the armpit (the user, 2026-11-13)", () => {
@@ -164,12 +162,16 @@ describe('the armour', () => {
       const back = own.filter(r => r.face == 180);
       // One piece and three lames: no half plates, no blocks down the spine, none on the flanks.
       expect(back.map(r => !!r.mould)).toEqual([true, false, false, false]);
-      expect(own.filter(r => r.off)).toEqual([]);
       expect(own.filter(r => !r.face && r.a[0] > 0)).toEqual([]);
       // The lames: the belly's own heights, each round to the flank, a seam between the two.
       const belly = own.filter(r => !r.face && !r.mould);
       expect(belly.length).toBe(3);
+      // Only the lames set nearer the skin, each under the one over it (the user, 2026-12-06:
+      // overlapping steps), the back's as the belly's.
+      expect(own.filter(r => r.off).length).toBe(6);
+      belly.slice(1).forEach((r, k) => expect(r.off!).toBeLessThan(belly[k].off!));
       back.slice(1).forEach((r, k) => {
+        expect(r.off).toBe(belly[k].off);
         expect(r.y).toEqual(belly[k].y);
         expect([r.a, belly[k].a]).toEqual([
           [-FLANK, FLANK],

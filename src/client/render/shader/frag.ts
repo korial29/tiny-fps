@@ -15,6 +15,7 @@ import {
   TWILL,
 } from '../../mesh';
 import { MAX_LIGHTS } from '../../lights';
+import { STEEL_GLSL, STEEL_SHEEN, STEEL_SPEC } from '../../ninja/steel';
 import { N as PRINT_TEXELS, SPAN } from '../../prints';
 import { FADE_DEPTH, FADE_FRAG_HEAD, FADE_PIXEL } from '../../instances/glsl';
 import { DULL } from '../../hulk/paint';
@@ -38,7 +39,7 @@ import {
   GLOW,
   CLEAR_SKY,
 } from './pieces';
-import { BANDS, PITCH, PLEATS, QUILT, RELIEF } from './tuning';
+import { BANDS, PITCH, PLEATS, QUILT, RELIEF, SEAM } from './tuning';
 
 // s: 1 on a texture, 0 on a flat colour. g: lava (which also drifts)
 // and layers -2 and -3, which glow: no light, no shade. Layer -3 is smoke: grey C.x (and C.w for
@@ -206,6 +207,7 @@ if(abs(L-(${TWILL}))<.004){vec3 q=Rp,q1=vec3(.8*q.x-.6*q.y,.6*q.x+.8*q.y,q.z),q2
 float pw=max(length(dFdx(q)),length(dFdy(q))),fa=1.-smoothstep(.3,1.,pw*1400.),fb=1.-smoothstep(.3,1.,pw*500.);
 float br=n3(q*vec3(45,1400,45))-.5,s1=smoothstep(.8,.86,n3(q1*vec3(18,520,18))),s2=smoothstep(.83,.88,n3(q2*vec3(520,16,16)+7.)),sc=max(s1,s2)*fb;
 c*=1.+fa*.45*br+.2*(n3(q*30.)-.5);c=mix(c,c*2.1+.06,sc*.75);h+=fa*.00004*br-.00012*sc;}
+${STEEL_GLSL}
 #endif
 float wa=FL(min(Wb,1.)*(step(abs(L-(${GLOSS})),.02)+step(abs(L-(${GILT})),.02))),ch=0.,gr=.5,sm=1.;
 if(wa>0.){vec3 q=Rp*(1.+.8*step(2.5,Wb));float pw=max(length(dx),length(dy)),lowy=smoothstep(1.1,.25,q.y);
@@ -230,8 +232,9 @@ c=vec3(.3,.305,.315)*mix(.8,.5+.75*rr,fr)*C.y;h+=fr*.0005*rr;rr=mix(.6,rr,fr);}
 float kw=clamp((L+1.)/(${WEAVE}+1.),0.,1.)*step(-1.,L)*step(L,-.5);
 if(kw>0.){vec3 gx=dFdx(Rp),gy=dFdy(Rp),w3=abs(cross(gx,gy));vec2 q=(w3.x>max(w3.y,w3.z)?Rp.zy:w3.y>w3.z?Rp.xz:Rp.xy)*${PITCH}.,i=floor(q),f=(q-i-.5)*3.1416;float fw=1.-smoothstep(.35,1.,max(length(gx),length(gy))*${PITCH}.),v=step(.5,mod(i.x+i.y,2.)),th=mix(cos(f.y)*(.55+.45*cos(f.x)),cos(f.x)*(.55+.45*cos(f.y)),v);
 c*=1.+kw*(fw*(.9*th-.35+.25*(v-.5))+.3*(n3(Rp*35.)-.5));h+=kw*fw*.00035*th;}
-if(Wq*step(abs(L-(${WEAVE})),.004)>0.){float an=atan(Rp.x,-Rp.z),y=Rp.y+.005*sin(an*3.+1.)+.003*sin(an*7.+2.)+.012*(n3(vec3(Rp.xz*9.,Rp.y*7.))-.5),t=fract(y*${PLEATS}.),fl=1.-smoothstep(.2,.6,max(length(dFdx(Rp)),length(dFdy(Rp)))*${PLEATS}.),r=sin(t*3.1416);
-c*=1.+fl*(.4*r-.22-.4*smoothstep(.14,0.,t));h+=fl*.004*r;}
+if(Wq*step(abs(L-(${WEAVE})),.004)>0.){float an=atan(Rp.x,-Rp.z),y=Rp.y+.005*sin(an*3.+1.)+.003*sin(an*7.+2.)+.012*(n3(vec3(Rp.xz*9.,Rp.y*7.))-.5),t=fract(y*${PLEATS}.),pq=max(length(dFdx(Rp)),length(dFdy(Rp))),fl=1.-smoothstep(.2,.6,pq*${PLEATS}.),r=sin(t*3.1416),
+st=fl*(1.-smoothstep(.25,.6,pq*${SEAM.per}.))*(1.-smoothstep(${SEAM.w},${SEAM.w}+pq,min(abs(t-${SEAM.at}),abs(t-${1 - SEAM.at}))/${PLEATS}.))*(1.-smoothstep(.26,.32,abs(fract(an*${SEAM.round.toFixed(1)})-.5)));
+c*=(1.+fl*(.4*r-.22-.4*smoothstep(.14,0.,t)))*(1.-${SEAM.dark}*st);h+=fl*.004*r-.0003*st;}
 float bz=step(${BOOT_LAYER - 0.025},L)*step(L,${BOOT_LAYER + 0.02});
 if(bz>0.){float y=Rp.y,an=atan(Rp.z,abs(Rp.x)-.1),wz=smoothstep(.085,.1,y)*(1.-smoothstep(.2,.215,y)),t=fract(y*34.+an*.3183),fb=1.-smoothstep(.3,.8,max(length(dFdx(Rp)),length(dFdy(Rp)))*34.);
 c*=1.+wz*fb*(.5*(1.-t)-.2-.6*smoothstep(.12,0.,t));h+=wz*fb*.0012*(1.-t);
@@ -262,6 +265,9 @@ vec3 m=normalize(abs(det)*n-sign(det)*f*(dFdx(h)*a+dFdy(h)*b)+n*1e-9);
 //CITY_NORMAL
 float dm=step(abs(L-${TEX.STEEL + DULL}),.01);
 ${SPEC_OF}R=mix(R,SP[${LAYERS}],sc);if(kt>0.)R=vec2(.22*kg,40.);if(kr>0.)R=vec2(.5*(.3+.7*rr),36.);
+#ifdef NINJA
+if(kfs>0.)R=vec2(${STEEL_SPEC.join(',')}.);
+#endif
 #ifdef MATTER
 if(Rm.y>0.)R=Rm;
 #endif
@@ -309,6 +315,9 @@ c=mix(c,k*(.4+c)*(.2+.8*smoothstep(-.1,.25,r.y)+1.6*exp(-abs(r.y-.12)*18.)),step
 c+=step(abs(L-(${GLOSS})),.02)*(.3*fr+.1*smoothstep(.2,.9,r.y))*(.3+.7*sv)*mix(1.,sm*(1.-ch),wa);
 c+=wa*ch*X*sv*sd*pow(max(dot(m,nz(O+V)),0.),60.)*.5;
 c=mix(c,c*(.5+2.2*dot(k,vec3(.3,.4,.3)))*(.3+.7*smoothstep(-.1,.25,r.y)+1.5*exp(-abs(r.y-.12)*18.)),step(abs(L-(${GILT})),.02)*(.45+.45*fr));
+#ifdef NINJA
+${STEEL_SHEEN}
+#endif
 ${FOG_AT},z=step(L,-2.5),ht=0.;
 c.g=mix(c.g,c.r,z);
 float xr=0.;vec3 fc=F.rgb;

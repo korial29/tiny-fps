@@ -77,6 +77,8 @@ export const gear = (d: Dress) => {
       livery.accent,
       !lod,
       gpu,
+      false,
+      lod > 2,
     );
     // And so are the bells and the pads.
     gpu?.forEach((d, i) => i >= n0 && (d.w = true));
@@ -89,14 +91,14 @@ export const gear = (d: Dress) => {
     if (gpu) {
       // Hers is his, smaller.
       rigid(
-        `mask ${livery.sign} ${!lod}`,
+        `mask ${livery.sign} ${!lod} ${lod > 2}`,
         s.pos[J.HEAD],
         s.rot[J.HEAD],
-        (o, a, q) => mask(o, a, q, 0, livery.sign, !lod, PAD),
+        (o, a, q) => mask(o, a, q, 0, livery.sign, !lod, PAD, lod > 2),
         build ? HEAD_SCALE : 1,
       );
     } else {
-      mask(out, s.pos[J.HEAD], s.rot[J.HEAD], build, livery.sign, !lod, PAD);
+      mask(out, s.pos[J.HEAD], s.rot[J.HEAD], build, livery.sign, !lod, PAD, lod > 2);
     }
     if (k > 0) {
       dissolve(out, from, k);

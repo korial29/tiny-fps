@@ -28,6 +28,8 @@ export interface Grip {
   little?: number;
   /** The right index straightened out of the fist as `point` the left (the Hunter's wrist computer). */
   poke?: number;
+  /** The ninja's gloves (ninja/tekko.ts): seams down the fingers, a padded ridge, a steel plate in this layer. */
+  kote?: number;
 }
 
 /**
@@ -55,6 +57,7 @@ export const hands = (
     hook = 0,
     poke = 0,
     little = 0,
+    kote,
   }: Grip = {},
   lite = false,
   skip = -1,
@@ -86,6 +89,7 @@ export const hands = (
       i ? spread : fan,
       i ? hook : 0,
       i ? little : 0,
+      kote,
     );
   });
 

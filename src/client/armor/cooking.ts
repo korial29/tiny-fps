@@ -11,6 +11,8 @@ import { angle, split, landed, clip, REACH, BITS, LIMITS, SPANS } from './clip';
 import { shaped, moulding, casting } from './shell';
 import { scratchesOn } from './scratches';
 import { BREAST, OWN } from './details';
+import { rimming } from './rim';
+import { inSplit, onSplit } from './seam';
 
 /** The ninja's plates' walls: its colour a shade down, as wear() shades the plates' walls. */
 const EDGE = PAD.map(c => c * 0.75);
@@ -74,6 +76,7 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
     const nl = Math.hypot(c[6], c[7], c[8]) || 1;
     return [0, 1, 2].map(j => c[j] + (c[6 + j] / nl) * d);
   };
+  const rims = rimming(s, fine, add);
   const moulds = REGIONS.map((g, i) =>
     g.mould ? moulding(s, i) : g.cast ? casting(s) : undefined,
   );
@@ -150,6 +153,12 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
       // Nor is one wholly far round from it: the middle of the back reads +180 or -180 by the sign
       // of a hair, and a moulded plate's corners set off there flipped across it, the clip taking
       // that jump for its edge and leaving slivers 8 cm out behind the back (the user, 2026-11-13).
+      // The strip at the trunk's split, no wider than a hair on the chest: its slivers, each set
+      // off on a shell fitted to so thin a triangle, stood out of the ninja's plate as dark blades
+      // (seam.ts). Left out; the curtains close the plate over it.
+      if (region.alone && inSplit(tri)) {
+        continue;
+      }
       if (region.a[1] - region.a[0] < 360) {
         const as = tri.map(c => angle(region, c[0], c[2]));
         if (
@@ -176,8 +185,14 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
         // A moulded plate is cut where it lies, on its shell, not where its skin is: set off some
         // centimetres along normals that fan out, the edges of two pieces of skin (the trunk's and
         // the shoulder's) did not meet, a triangle standing out by the armpit (the user, 2026-11-13).
+        // Her vest is cut where the skin is (the user, 2026-12-06: on the shell, the tops of her
+        // cups came out in a sawtooth, the landing jumping from one skin triangle to the next,
+        // which her rim, rim.ts, made worse): its top falls under the trunk's split before the
+        // shoulder's skin starts, so the two skins' edges have nothing to meet. His runs over the
+        // split, and cut there it left a hole at the near level.
+        const onShell = mould && !(region.alone && region.fem);
         const poly = LIMITS[g].reduce(
-          (p, f, i) => clip(p, mould ? c => f(landed(c, mould(c, k))) : f, 1 << i),
+          (p, f, i) => clip(p, onShell ? c => f(landed(c, mould(c, k))) : f, 1 << i),
           piece,
         );
         if (poly.length < 3) {
@@ -253,6 +268,47 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
           const [wall, kind] = region.alone ? [EDGE, 1 | own] : [WALL, 1];
           add([P, Q, Q], [off(P), off(Q), 0.0015], undefined, wall, -1, kind, k);
           add([P, Q, P], [off(P), 0.0015, 0.0015], undefined, wall, -1, kind, k);
+        }
+        // The ninja's plate hangs a curtain of itself under each edge along the trunk's split
+        // (seam.ts), lit as the plate and both ways round: the step to the plate beyond shows it,
+        // not the suit.
+        for (let i = 0; region.alone && i < poly.length; i++) {
+          const [p, q] = [poly[i], poly[(i + 1) % poly.length]];
+          if (p[BITS] & q[BITS] || !onSplit(tri, p, q)) {
+            continue;
+          }
+          const ms = mould && [p, q].map(c => mould(c, k));
+          const at = (c: Corner) => ms && ms[+(c == q)];
+          const [pt, qt] = [off(p), off(q)];
+          for (const [a, b] of [
+            [p, q],
+            [q, p],
+          ]) {
+            const [at0, bt] = a == p ? [pt, qt] : [qt, pt];
+            add(
+              [a, b, b],
+              [at0, bt, 0.0015],
+              region.swell,
+              PAD,
+              GLOSS,
+              own,
+              k,
+              ms && [at(a)!, at(b)!, at(b)!],
+            );
+            add(
+              [a, b, a],
+              [at0, 0.0015, 0.0015],
+              region.swell,
+              PAD,
+              GLOSS,
+              own,
+              k,
+              ms && [at(a)!, at(b)!, at(a)!],
+            );
+          }
+        }
+        if (region.rim || region.spine) {
+          rims(poly, region, g, k, off, mould, flat);
         }
       }
     }

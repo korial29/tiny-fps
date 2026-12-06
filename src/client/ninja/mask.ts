@@ -15,11 +15,12 @@ import { HEAD_SCALE } from '../hair/constants';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
-import { STRIDE, TWILL, WEAVE } from '../mesh';
+import { FORGED, STRIDE, TWILL, WEAVE } from '../mesh';
 import { REGION, TOP, scalp } from '../skin/head';
 import { bindOf } from '../skin/pose';
 import type { Skin } from '../skin/lofts';
 import { room } from '../verts';
+import { bezel } from './bezel';
 import type { Out } from '../verts';
 
 /** The suit's and the hood's black, a touch of blue in it; the guard's rim, a shade lighter; the disc's ink. */
@@ -30,6 +31,8 @@ const [GUARD, INK] = [
 ];
 /** Shades that are no shade: the team's colour, the meshes' ink, their wire, and the team's colour in a groove. */
 const [TEAM, BLACK, WIRE, GROOVE, SIGN] = [-1, -2, -3, -4, -5];
+/** Shades from LIT up: the close guard's steel edging (bezel.ts), the shell's colour times the shade less LIT, forged. */
+const LIT = 10;
 /** The face opening's bottom, the top of its arch over the brows, and how far round it goes either side of the front (radians). */
 const [SLIT_LO, SLIT_HI, SLIT] = [1.668, 1.73, 1.02];
 /** The opening's edge round the face at `a`: an arch over the brows, down to the guard at the cheeks. */
@@ -158,7 +161,7 @@ export const MOUTH = { a: [-0.1, 0, 0.1], y: [1.598, 1.624], w: 0.0026 };
 /** The middle of the head: the normals point away from it. */
 const MID: Vec3 = [0, 1.66, 0.03];
 
-/** Built once at each level: the full one and the far one (`mask()`'s `far`). */
+/** Built once at each level: the far one, the near one and the close one, edged (`mask()`'s `far` and `fine`). */
 const made: number[][] = [];
 /**
  * A far runner's guard: its quads across and down its face (its columns still on the hollows'
@@ -169,7 +172,7 @@ const FAR = { cols: 20, rows: 6, round: 16, down: 2, piece: 0.009 };
 let axis: number | undefined;
 
 /** The hood and the guard in the man's rest pose: triangles of [x, y, z, nx, ny, nz, shade]. Coarser `far`. */
-const make = (far: boolean): number[] => {
+const make = (far: boolean, fine = false): number[] => {
   const [COLS, ROWS, ROUND, DOWN, PIECE] = far
     ? [FAR.cols, FAR.rows, FAR.round, FAR.down, FAR.piece]
     : [40, 18, 48, 8, 0.003];
@@ -256,6 +259,9 @@ const make = (far: boolean): number[] => {
     for (let r = 0; r < DOWN; r++) {
       rim((w, t) => wall(t)(u, (r + w) / DOWN));
     }
+  }
+  if (fine) {
+    bezel(off => guard(OUT + off), MID, quad, COLS, ROWS, LIT);
   }
 
   // The hood's cloth: over the brows and the crown, round the sides and the back down to the neck,
@@ -521,8 +527,11 @@ export const mask = (
   far = false,
   /** The guard's shell, when not in `color` (the user, 2026-11-17: the sash's grey); the ideograms stay in `color`. */
   shell = color,
+  /** A close runner's: the shell edged in steel (bezel.ts). */
+  fine = false,
 ) => {
-  const m = (made[+far] ??= make(far));
+  const level = far ? 0 : fine ? 2 : 1;
+  const m = (made[level] ??= make(far, fine && !far));
   const o = bindOf(0)[J.HEAD];
   const k = build ? HEAD_SCALE : 1;
   let w = out.length;
@@ -551,21 +560,23 @@ export const mask = (
     dst[w + 5] = nz + qw * sz + qx * sy - qy * sx;
     const shade = m[i + 6];
     const rgb =
-      shade == TEAM
-        ? shell
-        : shade == SIGN
-          ? color
-          : shade == WIRE
-            ? wire
-            : shade == BLACK
-              ? INK
-              : shade == GROOVE
-                ? groove
-                : GUARD.map(c => (c * shade) / 0.9);
+      shade >= LIT
+        ? shell.map(c => c * (shade - LIT))
+        : shade == TEAM
+          ? shell
+          : shade == SIGN
+            ? color
+            : shade == WIRE
+              ? wire
+              : shade == BLACK
+                ? INK
+                : shade == GROOVE
+                  ? groove
+                  : GUARD.map(c => (c * shade) / 0.9);
     dst[w + 6] = rgb[0];
     dst[w + 7] = rgb[1];
     // The shell is brushed metal (the user, 2026-11-17), the hood's cloth woven; the rest is matte.
-    dst[w + 8] = shade == TEAM ? TWILL : shade == WOVEN ? WEAVE : -1;
+    dst[w + 8] = shade == TEAM ? TWILL : shade >= LIT ? FORGED : shade == WOVEN ? WEAVE : -1;
     dst[w + 9] = rgb[2];
   }
   out.length = w;

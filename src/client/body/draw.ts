@@ -33,6 +33,7 @@ import { BLADE_EXTEND, wristBlades, wristHousing, wristEnds } from '../katana/wr
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { heldNinja } from '../ninja/held';
+import { kote } from '../ninja/kote';
 import { drawHook } from '../ninja/kusarigama/draw';
 import { hookIn } from '../ninja/kusarigama/view';
 import { throwOf } from '../ninja/throw';
@@ -191,6 +192,18 @@ export const drawOf =
       }
       pouch(out, s.pos[J.PELVIS], s.rot[J.PELVIS]);
       if (st.ninja) {
+        // His forearm guards over the bracers, close (ninja/kote.ts).
+        kote(2, st.build, accent).forEach((v, i) => {
+          const [hand, arm] = i ? [J.HAND_L, J.FOREARM_L] : [J.HAND_R, J.FOREARM_R];
+          placeRigid(
+            out,
+            `kote own ${st.build} ${accent} ${i}`,
+            v,
+            s.rot[arm],
+            s.pos[hand],
+            pieces,
+          );
+        });
         blades(out, s.pos[J.PELVIS], s.rot[J.PELVIS], st.build);
         drape(out, s, st.build, st.clock, st.me ? Math.hypot(st.me.vx, st.me.vz) : 0, color, 1);
       }
@@ -248,6 +261,8 @@ export const drawOf =
           little: st.bow ? DRAW.little * st.bow.tuck : 0,
           fan: st.fan,
           hook: st.bow ? st.bow.hook : st.hunter && st.me?.rifled && st.discIn() ? DISC_HOOK : 0,
+          // The ninja's glove (ninja/tekko.ts), its plate matte: frame vertices keep no rest place for the steel's scratches.
+          kote: st.ninja ? -1 : undefined,
         },
       );
       if (st.hold > 0.2) {

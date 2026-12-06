@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SASH } from '../armor/regions/colours';
-import { GLOSS, STRIDE, TWILL } from '../mesh';
-import { AFT, BAND, BELL, COLLAR_CLOTH, CROWN, FORE, LAME_QUADS, LAMES, pads } from './pads';
+import { FORGED, GLOSS, STRIDE } from '../mesh';
+import { AFT, BAND, BELL, CROWN, FORE, LAME_QUADS, LAMES, pads } from './pads';
+import { COLLAR_CLOTH } from './collar';
 import { JOINT as J, rest, solve } from '../rig';
 import { body, skin } from '../skin/pose';
 import { palette } from '../skin/head';
@@ -35,13 +36,14 @@ describe("pads, the ninja's shoulder pads and collar", () => {
     // It kicked up over the joint; it folds down onto the arm.
     const tip = pts.find(p => p[0] == Math.max(...xs))!;
     expect(tip[1]).toBeLessThan(arm[1] - 0.03);
-    // The longest lame, drawn first, a row before its end: a straight taper to a point was 0.3 of
-    // its widest there, a round end is 0.7.
+    // The longest lame, drawn first, at its row nearest 5/6 of the way along (its rows end closer
+    // round its rolled end): a straight taper to a point was 0.3 of its widest there, a round end is 0.7.
     const lame = pts.slice(0, LAME_QUADS * 6);
     const wide = (ps: number[][]) =>
       Math.max(...ps.map(p => p[2])) - Math.min(...ps.map(p => p[2]));
     const x = arm[0] + LAMES[0][0] + ((LAMES[0][1] - LAMES[0][0]) * 5) / 6;
-    expect(wide(lame.filter(p => Math.abs(p[0] - x) < 1e-3)) / wide(lame)).toBeGreaterThan(0.6);
+    const row = lame.reduce((b, p) => (Math.abs(p[0] - x) < Math.abs(b - x) ? p[0] : b), Infinity);
+    expect(wide(lame.filter(p => Math.abs(p[0] - row) < 1e-6)) / wide(lame)).toBeGreaterThan(0.6);
   });
 
   it('wraps the front of the shoulder and the back too, low on it (the user, 2026-11-13, then 2026-11-17)', () => {
@@ -72,8 +74,10 @@ describe("pads, the ninja's shoulder pads and collar", () => {
   it("makes the collar of brown cloth, matte, whatever the pads' colour (the user, 2026-11-13)", () => {
     const worn: number[] = [];
     pads(worn, pose, 0, SASH);
-    // The collar comes after both pads.
-    const from = 2 * LAMES.length * LAME_QUADS * 6 * STRIDE;
+    // The collar comes after both pads, their lames and their lacing.
+    const shoulders: number[] = [];
+    pads(shoulders, pose, 0, SASH, false, SASH, false, undefined, true);
+    const from = shoulders.length;
     expect(worn.length).toBeGreaterThan(from);
     for (let i = from; i < worn.length; i += STRIDE) {
       expect(worn[i + 8]).toBe(-1);
@@ -88,7 +92,7 @@ describe("pads, the ninja's shoulder pads and collar", () => {
         v.slice(i * STRIDE, i * STRIDE + STRIDE),
       ).filter(p => p[6] == SASH[0]);
     expect(tops(worn, from).length).toBeGreaterThan(0);
-    expect(tops(worn, from).every(p => p[8] == TWILL)).toBe(true);
+    expect(tops(worn, from).every(p => p[8] == FORGED)).toBe(true);
     const bells: number[] = [];
     pads(bells, pose, 0, SASH, true);
     expect(tops(bells, bells.length).length).toBeGreaterThan(0);

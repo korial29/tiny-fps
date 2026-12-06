@@ -19,8 +19,17 @@ describe('decor, the scenery loaded with its map', () => {
     expect(d.sky).toEqual([]);
   });
 
-  it('loads nothing for Highline, at once: its city is drawn by render.ts', () => {
-    expect(decor(mapOf('highline'))).toBe(BARE);
+  it('brings Highline its look from its chunk: the city’s vertices, surfaces and shader code', async () => {
+    const d = await decor(mapOf('highline'));
+    expect(d.land).toEqual([]);
+    expect(d.city?.glsl.pixel).toContain('textureGrad');
+    expect(d.city?.upload).toBeTypeOf('function');
+  });
+
+  it('draws a city map with no look but its brushes, plain', async () => {
+    const def = mapOf('highline');
+    const world = build(def);
+    expect(scenery(world, BARE).length).toBeLessThan(scenery(world, await decor(def)).length);
   });
 
   it('gives a map loaded before at once, the same scenery', async () => {

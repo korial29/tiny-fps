@@ -15,9 +15,9 @@ import { build } from '../shared/world';
 import type { WorldDef } from '../shared/world';
 import { TONES } from './features';
 import { CAST, HAIR_NAMES, swatch } from './hud/text';
-import { PORTRAIT, backing, createRenderer, warmSteps } from './render';
+import { BARE, PORTRAIT, backing, createRenderer, decor, warmSteps } from './render';
 import { stepwise } from './tasks';
-import type { Renderer, Shot } from './render';
+import type { Decor, Renderer, Shot } from './render';
 
 /** A whole choice: the body, the skin, the haircut and the class. */
 export type Cast = Choice & { body: number };
@@ -401,10 +401,22 @@ export const createLobby = (
           warmSteps(undefined, roles.includes(ROLE.HUNTER)),
           () => {
             fit();
-            try {
-              rd = createRenderer(gl, studio);
-            } catch {
-              loader.textContent = 'WebGL2 is not available';
+            // The studio is drawn as the city: with Highline's look, which comes in its chunk.
+            const made = (d: Decor) => {
+              if (gone) {
+                return;
+              }
+              try {
+                rd = createRenderer(gl, studio, d);
+              } catch {
+                loader.textContent = 'WebGL2 is not available';
+              }
+            };
+            const came = decor(studio.def);
+            if (came instanceof Promise) {
+              void came.then(made, () => made(BARE));
+            } else {
+              made(came);
             }
           },
           () => !gone,

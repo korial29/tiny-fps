@@ -72,3 +72,17 @@ if(e.w>0.||cw>.5)continue;float xs=max(dot(e.xz-E.xz,xd.xz)/xa,0.);vec3 xp=E+xd*
 c=mix(hv(c),Hv==2?vec3(.15,2.,1.8)*(.7+.5*abs(dot(n,V))):Hv==1?hpal(hh):vec3(2.4,1.,.3)*(.45+.55*abs(dot(n,V))),ht);c=mix(c,Hv==2?vec3(.1,1.8,2.):Hv==1?vec3(2.,.75,.06):vec3(2.,.75,.2),xr*(.6+.15*sin(T*7.)));c=mix(c,vec3(.03,.1,.55)*(.6+.4*abs(dot(n,V))),hc);fc=hv(fc);}
 #endif
 `;
+
+/** The power-up's and the fury's tints over the colour c, given n and V. */
+export const GLOW = `c=mix(c,vec3(2.,.45,.03),Gp*(.55+.45*sin(T*14.)));c=mix(c,vec3(1.5,.22,.16)*(.3+dot(c,vec3(.3,.5,.2))),Fu*.22)+Fu*(.75+.25*sin(T*4.))*vec3(1.6,.12,.06)*pow(max(1.-abs(dot(n,V)),0.),2.);
+`;
+
+/** The sky's colour toward d (K1's body off Seraphfall), the moon's stars under MOON (sk, px). */
+export const CLEAR_SKY = `float h=d.y,k=max(dot(d,O),0.);
+vec3 c=mix(H[4],H[3],pow(clamp(h,0.,1.),.5));
+c=mix(c,H[4]*1.08,exp(-abs(h)*7.));
+#ifdef MOON
+if(px>0.)c+=Sn*sk(d,px);
+#endif
+return c+X*((.1+.9*clamp(H[4].g*1.2,0.,1.))*(.2*pow(k,24.)+.05*pow(k,4.))+2.*smoothstep(.9993,.9997,k));
+`;

@@ -7,7 +7,9 @@ import { LAYERS, PLATES, PLATE_TEXELS, SIZE, plates, textures } from '../texture
 import type { Buffers } from './buffers';
 import { MAX_TINTS, SHADOW, STILL } from './constants';
 import type { Programs } from './programs';
-import { city, daylight, fogOf, fogRef, palette } from './scene';
+import { daylight, fogOf, fogRef } from './scene';
+import { city, palette } from './level';
+import type { City } from './scene';
 import { MIRROR_STEP, mirrorBoxes, mirrors } from './shader';
 import type { Offscreen } from './targets';
 
@@ -34,6 +36,7 @@ export const createGpu = (
   T: Offscreen,
   trees: { setup: (layout: () => void) => void } | undefined,
   grain: Uint8Array | undefined,
+  town?: City,
 ): Gpu => {
   const { uni, use } = P;
   const { sun, sky } = world.def;
@@ -158,6 +161,7 @@ export const createGpu = (
     if (aniso) {
       gl.texParameterf(gl.TEXTURE_2D_ARRAY, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     }
+    town?.upload(gl, uni, aniso);
     gl.enable(gl.DEPTH_TEST);
     // The sky sits at depth 1, the clear value.
     gl.depthFunc(gl.LEQUAL);

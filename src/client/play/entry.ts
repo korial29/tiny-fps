@@ -93,23 +93,32 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     /** The renderer's builds are done (warmSteps()), one task each: the tab answers meanwhile. */
     let warm = false;
     let asked: [number | undefined] | undefined;
+    /** Highline's own surfaces are made (City.surfacing()), a layer a task: some 30 ms each, 250 ms in all. */
+    let surfaced = false;
     const ready = () => {
-      if (asked && look && warm) {
+      if (asked && look && warm && surfaced) {
         start(...asked);
       }
     };
     const got = (d: Decor) => {
       look = d;
-      ready();
+      stepwise(
+        d.city ? [d.city.surfacing] : [],
+        () => {
+          surfaced = true;
+          ready();
+        },
+        () => !live,
+      );
     };
     const came = decor(looked(mapOf(key)));
     if (came instanceof Promise) {
       void came.then(got, () => got(BARE));
     } else {
-      look = came;
+      got(came);
     }
     stepwise(
-      warmSteps(buildOf(picked ?? {}, looked(mapOf(key)))),
+      [...warmSteps(buildOf(picked ?? {}, looked(mapOf(key))))],
       () => {
         warm = true;
         ready();
@@ -120,7 +129,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
       if (live) {
         return;
       }
-      if (!look || !warm) {
+      if (!look || !warm || !surfaced) {
         asked = [period ?? asked?.[0]];
         return;
       }

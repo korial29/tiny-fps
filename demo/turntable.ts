@@ -22,7 +22,7 @@
 //   holds=fists:1|wield:1|ammo:10         live: each one's fields, as `set` (the Hunter's four by default)
 //   period=4  speed=6  away=7             live: seconds standing and running, his speed (m/s), the
 //                                         camera's distance (m); views' first angle is the camera's
-import { createRenderer } from '../src/client/render';
+import { createRenderer, decor } from '../src/client/render';
 import { createRunner } from '../src/client/soldier/runner';
 import { soldier } from '../src/client/soldier/draw';
 import { warmHunter } from '../src/client/soldier/hunter';
@@ -77,7 +77,7 @@ canvas.height = h;
 canvas.style.width = `${w}px`;
 canvas.style.height = `${h}px`;
 const world = build(MAPS[mapKey]);
-const rd = createRenderer(canvas, world);
+const rd = createRenderer(canvas, world, await decor(world.def));
 if (role === ROLE.HUNTER) {
   warmHunter();
 }

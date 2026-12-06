@@ -532,6 +532,18 @@ cells in place of 27 saved only 0.4 ms: the rest was the loop's weight on the wh
 15. **Look at a frame with the runners up close, on every map.** A cost that only shows when a few
     of them fill the screen (a close fight) is missed by a frame of the map alone, and that is when
     the player feels it. Time the GPU at fixed views with three runners at 3 m, as below.
+16. **Small scenery runs the simple shader.** A pixel of a grille, a railing or a palm leaf costs
+    as much as a pixel of a wall when it runs the full material shader, near or far. Landfall's palms ran
+    the full ground shader and cost 4.8 ms of GPU (19.9 → 15.1 ms, 2026-12-02). Highline's
+    detail (fire escapes, louvres, rivets, rails) cost about 3 ms at the `centre` camera; a level of
+    detail that cut a third of its vertices beyond 50 m gained nothing, while drawing it with a flat
+    colour (the simple program, now `render/detail/flat.ts`) cut the slow frames (p90) from 15.3–15.8 to 12.4–13.1 ms and
+    left the median within noise (2026-12-06). Keep the full
+    material for large surfaces, give small parts a vertex colour, light, received shadows and fog,
+    and judge the cost by the pixels covered, not the vertex count. A level does so through
+    `src/client/render/detail/`: it hands `layDetail()` its detail (simple-program parts, fine
+    pieces and stand-ins, tile size, switch distance, its own GLSL hooks), and the renderer builds
+    the simple program and draws the tiles near the eye for that level only.
 
 ## Animations and one-off events
 

@@ -1,8 +1,10 @@
 import type { World } from '../../shared/world';
-import { DEPTH_UNIFORMS, UNIFORMS, VERT, fragOf, moonly } from './shader';
+import { DEPTH_UNIFORMS, UNIFORMS, VERT, fragOf, mirrors, moonly } from './shader';
 import type { Setter, Variant } from './shader';
 import type { Decor } from './scene';
 import { linkProgram } from './program';
+import { FLAT_PIECES } from './shader/flat';
+import type { FlatMaterial } from './detail/flat';
 
 /** The scene's programs and the uniforms they share, set once and given to each as it is used. */
 export interface Programs {
@@ -12,6 +14,8 @@ export interface Programs {
   faded: Variant | undefined;
   /** The palms' own program (Decor.leaves, palms/leaves.ts), where the map brings one: their paint lit by the sun and the sky, and no more of the land's work. */
   leaves: Variant | undefined;
+  /** The simple program of the map's small detail (render/detail/flat.ts), where it hands one: its tone, the light and the haze, and no more of the land's work. */
+  flat: Variant | undefined;
   bodies: Variant;
   globed: Variant | undefined;
   /** The shadow maps' program: depth only. */
@@ -38,7 +42,13 @@ export interface Programs {
   still: () => void;
 }
 
-export const createPrograms = (gl: WebGL2RenderingContext, world: World, d: Decor): Programs => {
+/** The scene's programs for `world` and its scenery `d`; `flat`: the level's code in the simple program of its small detail, if it has one (render/detail/). */
+export const createPrograms = (
+  gl: WebGL2RenderingContext,
+  world: World,
+  d: Decor,
+  flat?: FlatMaterial,
+): Programs => {
   /** The scene program in use, the values given to the scene's uniforms by name (setter, arguments). */
   let live: Variant | undefined;
   /**
@@ -56,12 +66,24 @@ export const createPrograms = (gl: WebGL2RenderingContext, world: World, d: Deco
     const has = (src: string) => (d.instances ? src.replace('\n', '\n#define INSTANCES\n') : src);
     const vert = has(VERT.replace('//INSTANCE', d.instanced ?? ''));
     const frag =
-      kind == 'LEAVES'
-        ? // The palms' own (Decor.leaves): the map's bark code at //FOREST, the vision's under VISION.
-          d
-            .leaves!.replace('//FOREST', d.forest ?? '')
-            .replace('\n', sight ? '\n#define VISION\n' : '\n')
-        : fragOf(world.def, kind, d.rock, sight, d.glaze, d.forest, d.fade, d.matter);
+      kind == 'FLAT'
+        ? d.city!.flat(FLAT_PIECES, flat!, sight, mirrors(world.def.brushes))
+        : kind == 'LEAVES'
+          ? // The palms' own (Decor.leaves): the map's bark code at //FOREST, the vision's under VISION.
+            d
+              .leaves!.replace('//FOREST', d.forest ?? '')
+              .replace('\n', sight ? '\n#define VISION\n' : '\n')
+          : fragOf(
+              world.def,
+              kind,
+              d.rock,
+              sight,
+              d.glaze,
+              d.forest,
+              d.fade,
+              d.matter,
+              d.city?.glsl,
+            );
     const [p, l] = link(vert, has(frag), names);
     return { p, u: l, sent: new Map(), kind };
   };
@@ -110,6 +132,7 @@ export const createPrograms = (gl: WebGL2RenderingContext, world: World, d: Deco
       ];
       P.faded = d.instances ? variant('LAND\n#define FADE') : undefined;
       P.leaves = d.instances && d.leaves ? variant('LEAVES') : undefined;
+      P.flat = flat ? variant('FLAT') : undefined;
       live = undefined;
     },
     fresh: () => {

@@ -15,6 +15,7 @@ import {
   palette,
   scenery,
   city,
+  town,
 } from '../render';
 import { trees } from '../city/skyline';
 import { street } from '../city/street';
@@ -236,7 +237,7 @@ describe('scenery', () => {
     expect(v.length % (3 * STRIDE)).toBe(0);
     const [brushes, tower, road, wood, vis, zone] = [
       level(w),
-      level(city(w)),
+      town(w),
       street(w.def),
       trees(w.def),
       vision(w.def),
@@ -250,7 +251,7 @@ describe('scenery', () => {
   });
 
   it('puts the map first and the red last, so the red is never hidden by the city', () => {
-    expect(v.slice(0, 20)).toEqual(level(city(w)).slice(0, 20));
+    expect(v.slice(0, 20)).toEqual(town(w).slice(0, 20));
     expect(v.slice(-STRIDE)).toEqual(zones(w.def).slice(-STRIDE));
   });
 

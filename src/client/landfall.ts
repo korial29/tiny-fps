@@ -11,7 +11,8 @@ import { hulk } from './hulk/parts';
 import { blazes } from './burnt/fire';
 import { hearths } from './hulk/camp';
 import { FOREST_GLSL } from './foliage/layers';
-import { tiled } from './foliage/tiles';
+import { tiled } from './render/detail/tiles';
+import { GRASS_TILE } from './render/scene';
 import { STRIDE } from './mesh';
 import { parts } from './jungle';
 import { seabed } from './seabed';
@@ -25,8 +26,8 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   const { brush, low, trees, ...rest } = parts(def);
   const land = ([] as number[]).concat(...Object.values(rest));
   // The plants' far shapes first, then their fine ones (Decor.grassFar).
-  const far = tiled(low);
-  const grass = far.concat(tiled(brush));
+  const far = tiled(low, GRASS_TILE);
+  const grass = far.concat(tiled(brush, GRASS_TILE));
   yield;
   // concat(), not push(...): a spread of a million numbers overflows the stack.
   return {

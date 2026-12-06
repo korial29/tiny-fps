@@ -145,7 +145,7 @@ const BUDGETS = [
   // 385,024 B: the ninja's grapple, approved by the user 2026-12-04.
   // 389,120 B: the blade duel's struggle and sounds, approved by the user 2026-12-04.
   // 393,728 B: Seraphfall's materials and see-through feathers (the user, 2026-12-04).
-  { file: 'dist/index.js', max: 420_352 }, // 418,048 B until the steel bow, its third-person renock, its satin steel shading, its sight and its eased draw (+2,304 B, the user, 2026-12-06); before: 417,024 B until the xeno swim animation and swim navigation (+1,024 B, the user, 2026-12-06); before: 413,696 B until Seraphfall's Hell and islets (+1,024 B, the user, 2026-12-06), then the plasma pistol detail pass and the wrist laser (the user, 2026-12-06)
+  { file: 'dist/index.js', max: 421_888 }, // 420,352 B until Highline's look plumbing: lazy decor chunk and shared-chunk split (+1,536 B, the user, 2026-12-06); before: 418,048 B until the steel bow, its third-person renock, its satin steel shading, its sight and its eased draw (+2,304 B, the user, 2026-12-06); before: 417,024 B until the xeno swim animation and swim navigation (+1,024 B, the user, 2026-12-06); before: 413,696 B until Seraphfall's Hell and islets (+1,024 B, the user, 2026-12-06), then the plasma pistol detail pass and the wrist laser (the user, 2026-12-06)
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).
@@ -234,6 +234,9 @@ const LAZY = {
   // 16,937 B with the skull's face, the camps' relief, ruff and knuckles (polish pass 5, 2026-12-01).
   // 20,564 B with its materials, its stairs and its walked bones (the user, 2026-12-04: raise it as needed).
   seraphfall: 23_552,
+  // Highline's look (highline.ts, render/scene.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
+  // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
+  highline: 15_872,
 };
 
 const imports = src => [

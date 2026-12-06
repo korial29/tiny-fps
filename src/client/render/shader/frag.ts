@@ -56,6 +56,8 @@ import {
   SUN,
   VISION_HEAD,
   VISION_PIXEL,
+  GLOW,
+  CLEAR_SKY,
 } from './pieces';
 import {
   BANDS,
@@ -205,16 +207,11 @@ vec3 K1(vec3 d,float px){
 #ifdef SERAPH
 ${SERAPH_SKY}
 #else
-float h=d.y,k=max(dot(d,O),0.);
-vec3 c=mix(H[4],H[3],pow(clamp(h,0.,1.),.5));
-c=mix(c,H[4]*1.08,exp(-abs(h)*7.));
-#ifdef MOON
-if(px>0.)c+=Sn*sk(d,px);
-#endif
-return c+X*((.1+.9*clamp(H[4].g*1.2,0.,1.))*(.2*pow(k,24.)+.05*pow(k,4.))+2.*smoothstep(.9993,.9997,k));
-#endif
+${CLEAR_SKY}#endif
 }
-${NOISE}#ifdef BEACH
+${NOISE}
+//CITY_HEAD
+#ifdef BEACH
 // Gradient noise, about -0.7 to 0.7: unlike vn its slope is not zero at the lattice's nodes, so a
 // bump made of it lights no regular grid of glints under a sharp highlight (the wet sand's). The
 // quintic fade keeps the slope smooth across the cells' edges, which a bump would show as squares.
@@ -250,6 +247,7 @@ if(L<${SMOKE + 0.5})${PLUME(MIST)}
 if(L<-4.5)${WATER(MIST)}
 #endif
 vec4 t=texture(S,vec3(C.xy/${TILE}.+vec2(g*T*.01,0),max(L,0.)));
+//CITY_PIXEL
 #ifdef PRINTS
 vec2 pro=abs(P.xz-Fc.xy);float prw=1.-smoothstep(${SPAN / 2 - 3}.,${SPAN / 2 - 0.5},max(pro.x,pro.y)),prk=0.,prh=0.;
 if(prw>0.){vec4 prm=bp(P.xz/${SPAN}.);prk=(1.-prm.r)*prw;prh=((prm.r-1.)*.05+prm.a*.02*prm.r)*prw;}
@@ -365,6 +363,7 @@ ac=clamp((wd-d)/fw+.5,0.,1.)*min(1.,max(wd/fw,kd>1.5?.45:0.))*(kd<.5?1.:step(.12
 ac*=max(1.-vh*(smoothstep(ln-.03,ln,al)+step(1.5,kd)*(1.-smoothstep(0.,.1,al))),0.);c*=mix(1.,.84+.16*sin(3.1416*uu),step(.5,kd));
 c*=.8+.4*hq.z;st=hq.z;st2=hq.y;}
 float f=1.-smoothstep(.6,2.5,${SIZE / TILE}.*max(length(dFdx(C.xy)),length(dFdy(C.xy))));
+//CITY_RELIEF
 #ifdef BEACH
 float bw=0.,hk=0.,lc=0.;bool bs=abs(L-(${SAND}))<.005;if(bs)${GRAIN}
 if(abs(L-(${TARP}))<.001)${TARP_GLSL}
@@ -379,11 +378,13 @@ if(abs(L-(${HULL}))<.005)${PANEL}
 vec2 Rm=vec2(0),dL=vec2(dFdx(L),dFdy(L));if(L<-.5&&L>-.99||L<-1.1&&L>-1.5)mt(L,P,pw,dx,dy,dL,c,h,Rm,ah,g);
 #endif
 vec3 m=normalize(abs(det)*n-sign(det)*f*(dFdx(h)*a+dFdy(h)*b)+n*1e-9);
+//CITY_NORMAL
 float dm=step(abs(L-${TEX.STEEL + DULL}),.01);
 ${SPEC_OF}R=mix(R,SP[${LAYERS}],sc);if(kt>0.)R=vec2(.22*kg,40.);if(kr>0.)R=vec2(.5*(.3+.7*rr),36.);
 #ifdef MATTER
 if(Rm.y>0.)R=Rm;
 #endif
+//CITY_SPEC
 #ifdef BEACH
 if(bs)R=mix(vec2(.03,10.),vec2(.16,60.),bw);
 if(hk>0.)R=vec2(.7*hk,260.);
@@ -454,8 +455,7 @@ float xr=0.;vec3 fc=F.rgb;
 ${SERAPH_TONE}
 ${SERAPH_HAZE}
 #endif
-${VISION_PIXEL}c=mix(c,vec3(2.,.45,.03),Gp*(.55+.45*sin(T*14.)));c=mix(c,vec3(1.5,.22,.16)*(.3+dot(c,vec3(.3,.5,.2))),Fu*.22)+Fu*(.75+.25*sin(T*4.))*vec3(1.6,.12,.06)*pow(max(1.-abs(dot(n,V)),0.),2.);
-o=vec4(${HAZE},mix(1.,C.y*pow(abs(dot(n,V)),2.),z)*mix(1.,ac,kc)*ah);
+${VISION_PIXEL}${GLOW}o=vec4(${HAZE},mix(1.,C.y*pow(abs(dot(n,V)),2.),z)*mix(1.,ac,kc)*ah);
 #ifdef SERAPH
 o.rgb+=dn();
 #endif

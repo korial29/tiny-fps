@@ -204,6 +204,17 @@ per-vertex allocations. Count vertices at each level of detail. Compare
 vertices exactly for a pure speed-up, and show each changed level of detail
 from the appropriate distance.
 
+Map scenery: keep the full material shader (fine textures, procedural
+surface work) for large surfaces (walls, floors, roofs, glass). Draw small
+details (grilles, railings, rivets, pipes, fine foliage) with the simple
+shader: vertex colour, light, received shadows and fog. Judge the GPU cost
+of scenery by the pixels it covers and the shader they run, not by its
+vertex count. Add a level of detail by distance only when a measurement
+shows it gains time. Both go through the module `src/client/render/detail/`:
+a level hands `layDetail()` its detail vertices (simple-program parts, fine
+pieces and stand-ins, tile size, switch distance), and only that level gets
+the simple program and the near-eye tiles. See [rule 16](docs/PERFORMANCE.md#rules-for-every-change).
+
 Before adding or changing an animation or a one-off event (a death, a cut, a
 weapon switch), read [animations and one-off events](docs/PERFORMANCE.md#animations-and-one-off-events)
 and time the event itself, with a varying time step.

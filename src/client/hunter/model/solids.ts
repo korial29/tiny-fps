@@ -1,4 +1,4 @@
-import { TWILL, sub, unit } from '../../mesh';
+import { TWILL, cross, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { silver } from '../constants';
 import { alloy, rim } from './constants';
@@ -36,11 +36,6 @@ export function block(m: Model, a: Vec3[], b: Vec3[], tint: Vec3) {
     face(a[i], a[(i + 1) % 4], b[i], b[(i + 1) % 4]);
   }
 }
-const cross = (p: Vec3, q: Vec3): Vec3 => [
-  p[1] * q[2] - p[2] * q[1],
-  p[2] * q[0] - p[0] * q[2],
-  p[0] * q[1] - p[1] * q[0],
-];
 /** Points from `a` (t = 0) to `b` (t = 1), offset to the side (along × `ref`) and up from it. */
 export const frame = (a: Vec3, b: Vec3, ref: Vec3): Frame => {
   const along = unit(sub(b, a));

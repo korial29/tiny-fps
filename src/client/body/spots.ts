@@ -1,7 +1,6 @@
-import { add, mix, unit } from '../mesh';
+import { add, cross, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
-import { cross } from './fingers';
 import type { Ring } from './fingers';
 
 /** A point of a hand's skin and the way it faces. */

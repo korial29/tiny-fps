@@ -1,8 +1,7 @@
 // Seraphfall's chains (docs/SERAPH.md): the plates of iron a runner walks under the wing (the
 // stair's links, the anchor, the deck), the links that hang them from the body, and the seven
 // chains that rise out of sight toward Heaven. A link nobody touches is a tube bent into a stadium.
-import { cross } from '../brick';
-import { unit } from '../mesh';
+import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Piece } from '../../shared/seraph/constants';
 import { IRON, RUST } from './constants';

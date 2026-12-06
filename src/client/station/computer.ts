@@ -5,6 +5,7 @@
 import { knob } from '../../shared/station';
 import type { StationDef } from '../../shared/station';
 import type { Vec3 } from '../mesh';
+import { drum as drumOf } from '../render/prims/drum';
 import { bar, slab, vert } from './kit';
 import type { Out } from './kit';
 
@@ -25,20 +26,8 @@ const LAMPS = [
 const SIDES = 24;
 
 /** A short upright cylinder of radius r from y0 to y1 round (x, z): its side and its top. */
-const drum = (o: Out, [x, , z]: Vec3, r: number, y0: number, y1: number, rgb: number[]) => {
-  for (let i = 0; i < SIDES; i++) {
-    const [a, b] = [(i * 2 * Math.PI) / SIDES, ((i + 1) * 2 * Math.PI) / SIDES];
-    const p = (t: number, y: number): Vec3 => [x + r * Math.cos(t), y, z + r * Math.sin(t)];
-    const m = (a + b) / 2;
-    const n: Vec3 = [Math.cos(m), 0, Math.sin(m)];
-    for (const q of [p(a, y0), p(a, y1), p(b, y1), p(a, y0), p(b, y1), p(b, y0)]) {
-      vert(o, q, n, rgb, -1);
-    }
-    for (const q of [[x, y1, z] as Vec3, p(b, y1), p(a, y1)]) {
-      vert(o, q, [0, 1, 0], rgb, -1);
-    }
-  }
-};
+const drum = (o: Out, [x, , z]: Vec3, r: number, y0: number, y1: number, rgb: number[]) =>
+  drumOf((p, n) => vert(o, p, n, rgb, -1), [x, z], r, y0, y1, SIDES, true);
 
 /** A small hash in [0, 1): which keys are lit, and in what colour. */
 const hash = (i: number, j: number) => {

@@ -3,7 +3,8 @@ import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { SHELL } from './constants';
 import type { Spot } from './maths';
-import { cross, inside, normal, pow, quad, shellAt, sub, uOf, unit } from './maths';
+import { inside, normal, pow, quad, shellAt, sub, uOf, unit } from './maths';
+import { cross } from '../mesh';
 
 /** How many scratches the close helmet has, and their colours: the shell's paint worn to its grey, or scuffed paler. */
 const SCRATCHES = 70;

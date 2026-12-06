@@ -1,10 +1,10 @@
 // The flak shotgun's flat steel: plates with hard edges and bevels, worn bright at the ends.
-import { sub, unit } from '../../mesh';
+import { cross, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import type { Paint } from '../loft';
 import { brushed, worn } from './paint';
-import { B, cross, quad } from './shape';
+import { B, quad } from './shape';
 
 const steel = brushed(0, 0.041);
 

@@ -4,11 +4,6 @@ import type { Vec3 } from '../mesh';
 /** Sum of vectors, each times a number. */
 export const sum = (...t: [Vec3, number][]): Vec3 =>
   [0, 1, 2].map(i => t.reduce((s, [v, k]) => s + v[i] * k, 0)) as Vec3;
-export const cross = ([a, b, c]: Vec3, [d, e, f]: Vec3): Vec3 => [
-  b * f - c * e,
-  c * d - a * f,
-  a * e - b * d,
-];
 export const sgn = (v: number, e: number) => Math.sign(v) * Math.abs(v) ** e;
 export const rnd = (n: number) => {
   const x = Math.sin(n * 78.233) * 43758.5453;

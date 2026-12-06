@@ -1,5 +1,6 @@
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
+import { cross } from '../mesh';
 
 export const TAU = Math.PI * 2;
 export const [X, Y, Z]: Vec3[] = [
@@ -21,11 +22,6 @@ export const rnd = (id: number, n: number) => {
   const x = Math.sin(id * 78.233 + n * 37.719) * 43758.5453;
   return x - Math.floor(x);
 };
-export const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
 /** p a + q b. */
 export const lin = (a: Vec3, p: number, b: Vec3, q = 0) =>
   a.map((v, i) => v * p + b[i] * q) as Vec3;

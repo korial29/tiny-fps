@@ -4,7 +4,7 @@
 import { CHARGE_TICKS } from '../../shared/constants/guns';
 import { inv } from '../body/constants';
 import { wield } from '../body/wield';
-import { add, basis, dot, sub, unit } from '../mesh';
+import { add, basis, cross, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, solve } from '../rig';
 import type { Pose } from '../rig';
@@ -50,11 +50,6 @@ export interface Nocking {
  */
 export const ARCHER = { turn: 1.1, reach: 0.77, back: 0.35, cant: 0.8 };
 
-const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
 const ease = (v: number) => (v = Math.min(Math.max(v, 0), 1)) * v * (3 - 2 * v);
 const mix = (a: Vec3, b: Vec3, k: number): Vec3 => a.map((v, i) => v + (b[i] - v) * k) as Vec3;
 const at = (o: Vec3, ...terms: [Vec3, number][]): Vec3 =>

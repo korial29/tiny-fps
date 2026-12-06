@@ -6,6 +6,7 @@ import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
+import { cross, dot, sub, unit } from '../mesh';
 
 /**
  * Seconds a mark glows, marks kept at most, their radius (m; the user, 2026-11-29: half again the
@@ -36,21 +37,10 @@ export interface Melt {
   rim: number[];
 }
 
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a: Vec3, b: Vec3, k = 1): Vec3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
-const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const norm = (a: Vec3): Vec3 => {
-  const l = Math.hypot(...a) || 1;
-  return [a[0] / l, a[1] / l, a[2] / l];
-};
 /** Two unit axes across `n`. */
 const across = (n: Vec3): [Vec3, Vec3] => {
-  const s = norm(cross(n, Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
+  const s = unit(cross(n, Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
   return [s, cross(n, s)];
 };
 
@@ -66,7 +56,7 @@ export const surface = (world: World, at: Vec3, way: Vec3): { p: Vec3; n: Vec3 }
   if (Math.hypot(...way) < 1e-3) {
     return undefined;
   }
-  const d = norm(way);
+  const d = unit(way);
   const o = add(at, d, -BACK);
   const hit = (from: Vec3) => {
     const t = ray(world, from, d, REACH);
@@ -79,7 +69,7 @@ export const surface = (world: World, at: Vec3, way: Vec3): { p: Vec3; n: Vec3 }
   const [s, u] = across(d);
   const a = hit(add(o, s, SIDE));
   const b = hit(add(o, u, SIDE));
-  let n = a && b ? norm(cross(sub(a, p), sub(b, p))) : ([-d[0], -d[1], -d[2]] as Vec3);
+  let n = a && b ? unit(cross(sub(a, p), sub(b, p))) : ([-d[0], -d[1], -d[2]] as Vec3);
   if (dot(n, d) > 0) {
     n = [-n[0], -n[1], -n[2]];
   }

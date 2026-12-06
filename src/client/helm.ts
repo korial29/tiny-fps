@@ -8,7 +8,7 @@
 import { TAU } from '../shared/physics';
 import { face, pow, sheet } from './helmet/maths';
 import type { Spot } from './helmet/maths';
-import { GLOSS, SHINE, place } from './mesh';
+import { GLOSS, SHINE, cross, place } from './mesh';
 import type { Vec3 } from './mesh';
 import { turn } from './rig';
 import type { Quat } from './rig';
@@ -86,11 +86,6 @@ export const dome = (a: number, y: number): Vec3 => {
 };
 
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
 const unit = (v: Vec3): Vec3 => {
   const l = Math.hypot(...v) || 1;
   return [v[0] / l, v[1] / l, v[2] / l];

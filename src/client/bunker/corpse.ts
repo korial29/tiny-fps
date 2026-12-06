@@ -14,7 +14,7 @@ import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { CH } from '../features';
 import { SHIN, SOLE, THIGH } from '../gait/maths';
-import { STRIDE } from '../mesh';
+import { STRIDE, cross } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, solve, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -61,11 +61,6 @@ const GLOW = -2;
 
 const add = (a: Vec3, b: Vec3, k = 1): Vec3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
 /** A small hash in [0, 1). */
 const hash = (i: number, j: number) => {
   const h = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;

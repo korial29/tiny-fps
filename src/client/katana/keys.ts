@@ -1,7 +1,8 @@
 import { CUTS } from '../../shared/constants/blade';
 import type { Vec3 } from '../mesh';
 import { GUARD } from './poses';
-import { clamp, cross, sum } from './maths';
+import { clamp, sum } from './maths';
+import { cross } from '../mesh';
 
 /** The share of cut `c`'s swing at which it strikes. */
 export const strikeAt = (c: number) => CUTS[c].strike / CUTS[c].ticks;

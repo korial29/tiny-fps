@@ -1,8 +1,8 @@
 // The rocket launcher's builders: solids of any outline along the gun, bevelled close up, and flat marks.
-import { sub, unit } from '../../mesh';
+import { cross, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
-import { cross, skin } from '../flak/shape';
+import { skin } from '../flak/shape';
 import type { Paint } from '../loft';
 import { P } from './constants';
 

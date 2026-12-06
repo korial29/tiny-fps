@@ -1,9 +1,11 @@
 // The helpers the moon base's meshes are built with (moonbase.ts, moonhull.ts) that the doors
 // share (doors.ts): kept apart so that the base's scenery loads with Tranquility's chunk alone.
 import { glow, tri } from './flag';
-import { STRIDE, dot, sub } from './mesh';
+import { STRIDE, cross, dot, sub } from './mesh';
 import type { Vec3 } from './mesh';
 import type { Out } from './verts';
+import { boxFaces } from './render/prims/box';
+import { quadTris } from './render/prims/quad';
 
 /** A model whose length runs up (y): the frame place() takes. */
 export const UP: Vec3[] = [
@@ -12,11 +14,6 @@ export const UP: Vec3[] = [
   [0, 1, 0],
 ];
 
-export const cross = (u: Vec3, v: Vec3): Vec3 => [
-  u[1] * v[2] - u[2] * v[1],
-  u[2] * v[0] - u[0] * v[2],
-  u[0] * v[1] - u[1] * v[0],
-];
 /** A convex polygon of one colour, wound so that it faces away from `away` when given. */
 export const face = (o: Out, p: Vec3[], rgb: number[], away?: Vec3) => {
   const n = cross(sub(p[1], p[0]), sub(p[2], p[0]));
@@ -26,24 +23,8 @@ export const face = (o: Out, p: Vec3[], rgb: number[], away?: Vec3) => {
   }
 };
 /** A box of one colour between two corners, its faces outward, less those whose bit is in `skip`: 1 and 2 its low and high z, 4 and 8 y, 16 and 32 x. */
-export const box = (o: Out, lo: Vec3, hi: Vec3, rgb: number[], skip = 0) => {
-  const mid = lo.map((v, i) => (v + hi[i]) / 2) as Vec3;
-  const p = (i: number): Vec3 => [
-    i & 1 ? hi[0] : lo[0],
-    i & 2 ? hi[1] : lo[1],
-    i & 4 ? hi[2] : lo[2],
-  ];
-  for (const f of [
-    [0, 1, 3, 2],
-    [4, 5, 7, 6],
-    [0, 1, 5, 4],
-    [2, 3, 7, 6],
-    [0, 2, 6, 4],
-    [1, 3, 7, 5],
-  ].filter((_, i) => !((skip >> i) & 1))) {
-    face(o, f.map(p), rgb, mid);
-  }
-};
+export const box = (o: Out, lo: Vec3, hi: Vec3, rgb: number[], skip = 0) =>
+  boxFaces(lo, hi, skip, q => quadTris(q, (a, b, c) => tri(o, a, b, c, rgb)));
 /** Carries a model's vertices to (x, y, z), turned by `yaw` about y. */
 export const put = (o: Out, v: number[], [x, y, z]: Vec3, yaw = 0) => {
   const [c, s] = [Math.cos(yaw), Math.sin(yaw)];

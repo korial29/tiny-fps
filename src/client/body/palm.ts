@@ -1,8 +1,6 @@
 import { TAU } from '../../shared/physics';
-import { sub, unit } from '../mesh';
+import { cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-
-import { cross } from './fingers';
 
 /** A ring of the palm: how far along the hand it is, its middle's height, its half width and its half height. */
 export type Row = number[];

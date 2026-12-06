@@ -58,7 +58,8 @@ import {
   STREAK,
 } from './constants';
 import type { Orb, Spark, Glow, Bolt } from './types';
-import { sub, norm, vert, far, ribbon, disc, crescent } from './geometry';
+import { sub, unit } from '../mesh';
+import { vert, far, ribbon, disc, crescent } from './geometry';
 
 /** What the tracer holds for a frame: read, never changed, here. */
 export interface Scene {
@@ -99,7 +100,7 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
     );
   }
   for (const { a, b, age } of lasers) {
-    const d = norm(sub(b, a));
+    const d = unit(sub(b, a));
     const len = Math.hypot(...sub(b, a));
     const flown = Math.min(age * PLASMA_SPEED, len);
     const p = a.map((v, i) => v + d[i] * flown) as Vec3;

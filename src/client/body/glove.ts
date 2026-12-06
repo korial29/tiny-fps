@@ -1,5 +1,5 @@
 import { TAU } from '../../shared/physics';
-import { STRIDE, add, mix, unit } from '../mesh';
+import { STRIDE, add, cross, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import { CUFF, CUFF_NEAR, CUFF_SIDES } from '../skin/lofts';
@@ -28,7 +28,6 @@ import {
   THUMB_WIDE,
   WRIST,
   clench,
-  cross,
   finger,
   phalanges,
   tube,

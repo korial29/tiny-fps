@@ -1,9 +1,9 @@
 // The flak shotgun's walnut stock with its rubber pad, and the action's steel tongues over it.
-import { unit } from '../../mesh';
+import { cross, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import { grained, polish, rubber } from './paint';
-import { B, at, cross, section, skin } from './shape';
+import { B, at, section, skin } from './shape';
 
 /** The stock's side, in Blender (y, z): its top line from the wrist back to the butt, its bottom line, and the butt pad's two edges. */
 const TOP = [

@@ -1,5 +1,5 @@
 import { TAU } from '../../shared/physics';
-import { add, mix, sub, unit } from '../mesh';
+import { add, cross, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import type { Ring } from './fingers';
@@ -13,11 +13,6 @@ export const WELD_SIDES = [3, 7];
 const VALLEY = [0.0025, 0.0035, 0.004, 0.003];
 
 type W = [Vec3, Vec3];
-const cross = ([a, b, c]: Vec3, [d, e, f]: Vec3): Vec3 => [
-  b * f - c * e,
-  c * d - a * f,
-  a * e - b * d,
-];
 /** Vertex `k` of a ring of `sides`. */
 const on = ([c, x, y]: Ring, k: number, sides: number): Vec3 => {
   const a = (k * TAU) / sides;

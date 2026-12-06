@@ -6,7 +6,7 @@
 // the aim and not the curve, is a rigid piece of the store.
 import { frame } from '../gait/maths';
 import type { Vec3 } from '../mesh';
-import { STRIDE, unit } from '../mesh';
+import { STRIDE, cross, unit } from '../mesh';
 import { Verts, room } from '../verts';
 import { mul, rest, solve, turn } from '../rig';
 import { ID, ORIGIN, mesh } from '../store';
@@ -33,12 +33,6 @@ export interface Straight {
   /** Its length. */
   total: number;
 }
-
-const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
 
 const straights: Straight[] = [];
 /**

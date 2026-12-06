@@ -1,5 +1,5 @@
 import { tri } from '../flag';
-import { STRIDE, TWILL, place } from '../mesh';
+import { STRIDE, TWILL, cross, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn } from '../rig';
 import type { Quat } from '../rig';
@@ -7,7 +7,7 @@ import type { Out } from '../verts';
 import { ORIGIN, mesh } from '../store';
 import type { Pieces } from '../store';
 import { loft } from './loft';
-import { clamp, cross, sum } from './maths';
+import { clamp, sum } from './maths';
 
 const wristBuilt: number[][] = [];
 /** Where the blades start in wristBlade(lod): the housing comes first. */

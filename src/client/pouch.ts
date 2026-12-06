@@ -3,7 +3,7 @@
 // its mouth. Drawn with the pelvis, on the own body and the others'.
 import { glow as lit } from './flag';
 import { AT_POUCH, BROUGHT, TAKEN, ease, span } from './gun/reload';
-import { add, dot, dress, mix, place, smooth, sub, unit } from './mesh';
+import { add, cross, dot, dress, mix, place, smooth, sub, unit } from './mesh';
 import type { Vec3 } from './mesh';
 import { JOINT as J, rest, solve, turn } from './rig';
 import type { Quat } from './rig';
@@ -39,11 +39,6 @@ lit(CAP, 0, 1);
 
 /** `o` moved `k` along `d`; the cross product. */
 const along = (o: Vec3, d: Vec3, k: number): Vec3 => add(o, d.map(v => v * k) as Vec3);
-const cross = ([a, b, c]: Vec3, [d, e, f]: Vec3): Vec3 => [
-  b * f - c * e,
-  c * d - a * f,
-  a * e - b * d,
-];
 
 /** The middle of the pouch's mouth in the rest pose, just under the jacket's hem on the left hip, from the pelvis. */
 const MOUTH = sub([-0.2, 0.975, 0.01], solve(rest()).pos[J.PELVIS]);

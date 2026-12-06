@@ -1,9 +1,9 @@
 import { TAU } from '../../shared/physics';
-import { add, dot, mix, sub, unit } from '../mesh';
+import { add, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import { dist } from './constants';
-import { FINGER_R, cross } from './fingers';
+import { FINGER_R } from './fingers';
 import type { Ring } from './fingers';
 import { PALM_END, rowAt } from './palm';
 import type { Row } from './palm';

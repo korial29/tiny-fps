@@ -5,17 +5,20 @@ import type { Brush } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { INDOORS, LAMP, TRIM, UV, WALL_COAT } from './constants';
+import { quadTris } from '../render/prims/quad';
 
 /** A quad indoors: textured, `l` its light (under 2), or glowing in an rgb. */
 export const quad = (o: Out, p: Vec3[], c: number | number[], l = 1, [u, v] = UV[1]) => {
-  for (const i of [0, 1, 2, 0, 2, 3]) {
-    o.push(...p[i], ...INDOORS);
-    if (typeof c == 'number') {
-      o.push(p[i][u], p[i][v], c, l);
-    } else {
-      o.push(c[0], c[1], -2, c[2]);
+  quadTris(p, (...t) => {
+    for (const q of t) {
+      o.push(...q, ...INDOORS);
+      if (typeof c == 'number') {
+        o.push(q[u], q[v], c, l);
+      } else {
+        o.push(c[0], c[1], -2, c[2]);
+      }
     }
-  }
+  });
 };
 /** quad() on the face of the box lo..hi that is flat on the axis k, moved to `at`. */
 export const panel = (

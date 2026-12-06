@@ -1,12 +1,11 @@
 import { frame } from '../gait/maths';
 import { C, S, BEHIND as BACK } from '../katana/constants';
-import { add, dot, mix, sub, unit } from '../mesh';
+import { add, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, REST, axis, mul, solve } from '../rig';
 import type { Pose } from '../rig';
 
 import { clamp, dist, inv } from './constants';
-import { cross } from './fingers';
 import { C0, FIST, KATANA_LEFT, REACH, S0, across, along, ik, lay, shrug, twist } from './reach';
 import type { Solved } from './types';
 

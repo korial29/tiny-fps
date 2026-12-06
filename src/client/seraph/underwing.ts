@@ -3,8 +3,7 @@
 // width and an underside under it, meeting at a thin edge, so that the face seen from under the
 // wing looks down and takes Hell's red under-light (seraph-sky/glsl.ts SERAPH_UNDER). Rows pack
 // toward the tip, where the outline turns round.
-import { cross } from '../brick';
-import { unit } from '../mesh';
+import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { ASH, CHAR, PLUME_EDGE, SHAFT } from './constants';
 import { across, cast, vaned } from './matter';

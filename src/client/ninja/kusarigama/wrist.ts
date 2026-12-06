@@ -4,9 +4,8 @@
 import { ik, lay } from '../../body/reach';
 import type { Solved } from '../../body/types';
 import { inv } from '../../body/constants';
-import { cross } from '../../body/fingers';
 import { frame } from '../../gait/maths';
-import { add, mix, sub, unit } from '../../mesh';
+import { add, cross, mix, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, PARENT, REST, axis, mul, turn as spin } from '../../rig';
 import type { Pose } from '../../rig';

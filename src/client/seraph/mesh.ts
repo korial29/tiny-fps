@@ -1,8 +1,7 @@
 // Seraphfall's sculpture (docs/SERAPH.md): the shapes every family is made of. All of them are
 // grids of vertices with smooth normals: a tube along a path, an ellipsoid, a box with round edges.
 // Built once at load into the map's static vertices (render/scene.ts Decor.land).
-import { cross } from '../brick';
-import { STRIDE, unit } from '../mesh';
+import { STRIDE, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { ROUND } from './constants';
 import { unturned } from './matter';

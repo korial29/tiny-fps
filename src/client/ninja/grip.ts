@@ -9,9 +9,8 @@
 // what it bends. The others see the ninja's throws as throw.ts MOTIONS have them; his own view
 // plays OWN, which start from this hold and end on the arm out ahead, the hand open.
 import { wield } from '../body/wield';
-import { cross } from '../body/fingers';
 import { FIST } from '../body/reach';
-import { add, aim, dot, mix, sub, unit } from '../mesh';
+import { add, aim, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, slerp, solve, turn as spin } from '../rig';
 import type { Pose, Quat } from '../rig';

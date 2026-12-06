@@ -1,10 +1,10 @@
 // The flak shotgun's scroll engraving: thin dark lines cut into the bosses behind the barrels, at the close level only.
-import { unit } from '../../mesh';
+import { cross, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import { BARREL_X, BARREL_Z, BOSS } from './constants';
 import { engrave } from './paint';
-import { B, at, cross, quad } from './shape';
+import { B, at, quad } from './shape';
 
 /** How wide a line is cut, and how far it stands off the steel so that it never flickers into it. */
 const [WIDE, LIFT] = [0.0005, 0.00018];

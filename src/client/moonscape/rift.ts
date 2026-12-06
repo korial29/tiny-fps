@@ -11,8 +11,8 @@ import { raise } from '../../shared/relief';
 import type { Relief } from '../../shared/relief';
 import { TEX } from '../../shared/types';
 import type { WorldDef } from '../../shared/world';
-import { cross, face } from '../brick';
-import { sub, unit } from '../mesh';
+import { face } from '../brick';
+import { cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { hash } from '../textures';
 

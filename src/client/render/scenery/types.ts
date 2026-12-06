@@ -33,8 +33,11 @@ export interface Layer {
   tiles?: GrassTiles;
 }
 
-/** What is drawn by instance (Decor.instances): finely within `near` metres of the eye, cheaply past it to `far`. */
-export interface Grove {
+/**
+ * What the map draws by instance (Decor.instances, render/instanced/): finely within `near` metres
+ * of the eye, cheaply past it to `far`, past which none is drawn.
+ */
+export interface InstancedLayer {
   near: number;
   far: number;
 }
@@ -48,7 +51,7 @@ export interface Scenery {
   v: number[];
   detail?: DetailLayout;
   layers?: Layer[];
-  grove?: Grove;
+  instanced?: InstancedLayer;
 }
 
 /** The fields of a map the shader's choices read. */

@@ -434,8 +434,8 @@ its material ("Materials" below): nothing is a 128 px tile.
   chains end 2.3 m over the crust. Few vertices: the plates, cracks and glow are the shader's.
 - One mesh: the scenery is static and culled by runs (`cells.ts`). `count.test.ts` holds
   it under 400 000 vertices and counts each family (`COUNT`). The instances' path
-  (`render/ground.ts`) is Landfall's own (palms, 20 m and 100 m); feathers and links are not drawn
-  by it.
+  (`render/instanced/`, the scenery's `instanced` layer) is used by Landfall only (palms, 20 m and
+  100 m); feathers and links are not drawn by it.
 
 ### Materials
 

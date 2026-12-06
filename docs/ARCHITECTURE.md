@@ -142,7 +142,9 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     chunk has its budget in `scripts/size.mjs`). Each kind of scenery registers
     itself in `maps/sceneries.ts` (`MapScenery`, `render/scenery/types.ts`): its
     chunk's `import()`, its vertices and draw layers (`heavens`, `veil`, `grass`,
-    `glass`, `smoke`, `sea`, which `render/ground.ts` counts by role), its shader
+    `glass`, `smoke`, `sea`, which `render/ground.ts` counts by role), its layer
+    drawn by instance (`instanced`: near and far distances, which
+    `render/instanced/instanced.ts` culls and fades `Decor.instances` by), its shader
     defines and capabilities (`orbed()`, `printed()`, `starry()`) and its GLSL at
     the named places of the scene's fragment shader (`hook()`, `fold()` in
     `render/scenery/registry.ts`). The generic renderer names no map: a new map

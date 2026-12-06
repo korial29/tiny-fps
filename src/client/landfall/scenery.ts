@@ -38,7 +38,8 @@ export const BEACH_SCENERY: MapScenery = {
         { role: 'sea', v: lagoon(world.def) },
       ],
     ),
-    grove: { near: GROVE_NEAR, far: GROVE_FAR },
+    // The palms, by instance (render/instanced/).
+    instanced: { near: GROVE_NEAR, far: GROVE_FAR },
   }),
   shader: {
     defines: (def, land) => (def.scenery === 'beach' && land ? '#define BEACH\n' : ''),

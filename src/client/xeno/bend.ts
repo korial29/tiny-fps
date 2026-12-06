@@ -19,11 +19,8 @@ import type { Solved } from './common';
 import { HOOKED, blade, firstOf, shapeOf, stingOf, sweep } from './tail';
 import type { Lash } from './tail';
 import type { Wave } from './swim/wave';
-
-/** The vertebrae from the root with a frame at each ring (bent()): there the curve turns hardest. */
-export const DENSE = 2;
-/** The most frames a tail is bent along (bent()): its first ring's, its first DENSE vertebrae's rings', its other vertebrae's ends; Sq's size in the shader. */
-export const FRAMES = 36;
+import { DENSE } from './data/bend';
+export { DENSE, FRAMES } from './data/bend';
 
 /** A tail's mesh straight along +z (store.ts), the length of a vertebra along it, and their count. */
 export interface Straight {

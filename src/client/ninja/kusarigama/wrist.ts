@@ -9,17 +9,9 @@ import { add, cross, mix, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, PARENT, REST, axis, mul, turn as spin } from '../../rig';
 import type { Pose } from '../../rig';
+import { HALF, HOLD, LIMIT, ROUNDS } from './data';
 
-/**
- * The hollow of a fist closed `curl` (hands()) on the sickle's shaft, measured on the fingers: how
- * far it is from the wrist along them and toward the palm (m), and how far it leans from the thumb
- * toward the fingertips, radians. Closed further, or held as the kunai (grip.ts), the shaft ran
- * beside the fingers and through them.
- */
-export const HOLD = { reach: 0.066, palm: 0.0265, lean: 0.14, curl: 0.69 };
-
-/** How closed the left fist is on the chain, thinner. */
-export const CHAIN_CURL = 0.88;
+export { CHAIN_CURL, HOLD, LIMIT } from './data';
 
 /**
  * What the wrist does, radians: the forearm's roll from thumb up (above 0 the palm goes down), the
@@ -27,16 +19,10 @@ export const CHAIN_CURL = 0.88;
  */
 export type Wrist = [roll: number, bend: number, side: number];
 
-/** As far as each goes either way. */
-export const LIMIT: Wrist = [1.4, 1.2, 0.5];
-
 const X: Vec3 = [1, 0, 0];
 const Y: Vec3 = [0, 1, 0];
 const Z: Vec3 = [0, 0, 1];
 const OUT: Vec3 = [0, 0, 0];
-
-/** The hand's place and the elbow's settle in this many rounds, each moving the other by a third as much. */
-const ROUNDS = 4;
 
 /** Turns arm `j` of `q` (`s` solved) so that its fist closes round `at`, the elbow toward `pole`, the wrist as `w`. */
 export const grasp = (q: Pose, s: Solved, j: number, at: Vec3, pole: Vec3, w: Wrist) => {
@@ -72,9 +58,6 @@ export const channel = (pos: Vec3, q: Pose['rot'][0], left: boolean): [Vec3, Vec
   const at = add(add(pos, mix(OUT, fing, HOLD.reach)), mix(OUT, back, -HOLD.palm));
   return [at, add(mix(OUT, th, Math.cos(HOLD.lean)), mix(OUT, fing, Math.sin(HOLD.lean)))];
 };
-
-/** From the middle of a fist to where what it holds comes out of it, on either side (m). */
-const HALF = 0.03;
 
 /** Where the chain comes out of a fist at `pos` turned by `q`: on the thumb's side, or the little finger's (`under`). */
 export const outlet = (pos: Vec3, q: Pose['rot'][0], left: boolean, under = false): Vec3 => {

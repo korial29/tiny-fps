@@ -3,9 +3,10 @@ import { basis, mix } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { slerp, solve } from '../../rig';
 import type { Pose } from '../../rig';
+import { clamp } from '../../../shared/maths/clamp';
+export { clamp };
 
 export const length = (v: Vec3) => Math.sqrt(v[0] ** 2 + v[1] ** 2 + v[2] ** 2);
-export const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
 export const ease = (u: number) => u * u * (3 - 2 * u);
 export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export const X: Vec3 = [1, 0, 0];

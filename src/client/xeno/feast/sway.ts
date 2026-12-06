@@ -6,16 +6,10 @@ import { EXEC } from '../../../shared/constants/health';
 import { PUMMEL } from './constants';
 import { drift, ring, swell, tremble } from './flex';
 import { along, num } from './helpers';
+import { c0, home, held, raised, poised, smash } from './data/sway';
+export { STRIDE } from './data/sway';
 
-const [, c0, home, held] = PUMMEL.GUT;
-const [, raised, poised, smash] = PUMMEL.SMASH;
 const { ON } = PUMMEL.LEAP;
-
-/** After the kill each foot steps back under him, the right one first, catching him: from a tick to another. */
-export const STRIDE = [
-  [106, 117],
-  [smash + 5, 103],
-];
 
 /** His hips across from the middle of his feet and ahead, metres: [tick, [across, ahead]]. */
 const WEIGHT: [number, number[]][] = [

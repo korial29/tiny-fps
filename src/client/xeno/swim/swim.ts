@@ -13,22 +13,8 @@ import type { Pose, Quat } from '../../rig';
 import { damp, sway } from '../../spring';
 import { FULL_RATE, IDLE_AMP, IDLE_RATE, STATION, TOP, heading } from './wave';
 import type { Wave } from './wave';
-
-/**
- * The trunk's tilt from upright, radians: swimming, near flat on the water (its head a little up),
- * and treading water, hung at a slant. The look's pitch tips it further: down into a dive.
- */
-export const [FLAT, SLANT, DIVE] = [1.45, 0.85, 0.7];
-/** The speed, m/s, from which it swims stretched out: under it, it hangs more upright, treading water. */
-const LAID = 2.5;
-/** How far the pelvis sits behind the player's place, swimming and treading water (metres): the chest over it. */
-const BACK = [0.38, 0.12];
-/** The pelvis' height off its rest, swimming and treading water: the back awash, the head out treading. */
-const HIGH = [0.02, -0.22];
-/** The tail's elevation over the level, swimming and treading water (radians): trailing flat, hanging. */
-const RISE = [0.04, -0.55];
-/** The face's pitch under the level (radians): it looks a little down ahead, the long skull leading. */
-const FACE = 0.35;
+import { FLAT, SLANT, DIVE, LAID, BACK, HIGH, RISE, FACE } from './data';
+export { FLAT, SLANT, DIVE } from './data';
 
 const [X, Y, Z]: [number, number, number][] = [
   [1, 0, 0],

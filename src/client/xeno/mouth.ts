@@ -28,13 +28,9 @@ import {
   ramusAt,
   round,
 } from './head';
+import { BELLY, INCISOR } from './data/mouth';
+export { BELLY } from './data/mouth';
 
-/**
- * The chitin under its carapace (the user, 2026-11-24: glossy black from the eyes' line up), on the
- * head joint: the underside of the dome, the arc of its sections under the carapace's edge (edgeAt()) set BELLY metres out of it, its two edges turned in under the
- * carapace. At the face's edge it is no further out than the face's rim, which covers it.
- */
-export const BELLY = 0.003;
 /** The angle of the carapace's edge round the dome's section `z` behind the face, from its top (EDGE). */
 export const edgeAt = (z: number) => {
   const v = (EDGE[1] - EY) / EB + (EDGE[2] - (EDGE[1] - EY) / EB) * ease(z / RISE);
@@ -110,15 +106,8 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
     const fore = unit(cross(across, way));
     const t = 0.0026;
     const n = lod > 2 ? 12 : 8;
-    // Down the tooth: how far along it, the half width (of w) and half thickness (of t) there.
-    const rows = [
-      [0, 0.36, 0.5],
-      [0.72, 0.5, 0.32],
-      [0.92, 0.46, 0.22],
-      [1, 0.3, 0.12],
-    ];
     const at3 = (v: Vec3) => on(at, q, v);
-    const ring = rows.map(([k, hw, ht]) =>
+    const ring = INCISOR.map(([k, hw, ht]) =>
       Array.from({ length: n }, (_, i): Spot => {
         const [c, s] = [Math.cos((TAU * i) / n), Math.sin((TAU * i) / n)];
         const [a, b] = [pow(c, 0.5) * hw * w, pow(s, 0.5) * ht * t];

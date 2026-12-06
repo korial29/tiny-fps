@@ -9,6 +9,8 @@ export const leather: Vec3 = [0.15, 0.12, 0.105];
 export const HIDE: Vec3 = [0.43, 0.36, 0.25];
 export const HIDE_LIGHT: Vec3 = [0.66, 0.6, 0.43];
 export const HIDE_SPOT: Vec3 = [0.08, 0.15, 0.08];
+/** The black leather of the yoke, the strips under the belt and the necklace's cord. */
+export const strap: Vec3 = [0.056, 0.051, 0.046];
 export const graphite: Vec3 = [0.18, 0.22, 0.23];
 export const silver: Vec3 = [0.57, 0.66, 0.66];
 export const bronze: Vec3 = [0.59, 0.37, 0.19];

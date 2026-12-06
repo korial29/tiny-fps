@@ -8,17 +8,8 @@ import { JOINT as J, mul, slerp, solve } from '../../rig';
 import { ID } from '../../store';
 import type { Pose } from '../../rig';
 import { inv } from '../../body/constants';
-
-/** The right wrist then (view space: right, up, forward), and where the back of the forearm faces. */
-const WRIST: Vec3 = [0.27, -0.2, 0.52];
-/** The fist turned over (the user, 2026-12-06): the back of the hand to the sky. */
-const BACK: Vec3 = [0, 1, 0];
-/** A runner's right wrist then: metres out from the shoulder along the shot, and under it. */
-const OUT = [0.41, 0.15];
-/** How far a runner's arm is up between two shots: it still swings a little with his stride. */
-export const READY = 0.93;
-/** Seconds the arm takes to come up, or go down. */
-const RAISE = 0.2;
+import { WRIST, BACK, OUT, RAISE, KICKS } from './data';
+export { READY } from './data';
 
 /** How far up the arm is, `k`, moved toward up (`out`) or down by `dt` seconds. */
 export const raise = (k: number, out: boolean, dt: number): number =>
@@ -52,15 +43,6 @@ const extend = (
     q.rot[j] = slerp(was[j], q.rot[j], w);
   }
 };
-
-/**
- * How a shot throws the own arm: seconds it lasts, metres the wrist goes back and up, and how far the
- * muzzle climbs (the slope of the forearm). A round's, then a rocket's.
- */
-const KICKS = [
-  { last: 0.13, back: 0.032, up: 0.006, climb: 0.035 },
-  { last: 0.5, back: 0.12, up: 0.035, climb: 0.22 },
-];
 
 /** What moves the own arm: the stride's phase (turns) and size, the clock, the seconds since the last shot and whether it was a rocket. */
 interface Life {

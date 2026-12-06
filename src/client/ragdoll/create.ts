@@ -9,7 +9,27 @@ import { JOINT as J, JOINTS, PARENT, RESTS, axis, mul, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { around, collide } from './collide';
 import { limit } from './limits';
-import { cross } from '../mesh';
+import { cross, dot, sub, unit } from '../mesh';
+import { inv } from '../body/constants';
+import {
+  G,
+  STEP,
+  PASSES,
+  AIR,
+  RUB,
+  LIMP,
+  REST_SPEED,
+  SLEEP,
+  SETTLE,
+  STIFF,
+  LONGEST,
+  LOW,
+  LEAN,
+  FASTEST,
+  MASS,
+  HEEL,
+  SEAT,
+} from './data';
 
 /** A limp body. */
 export interface Rag {
@@ -37,43 +57,6 @@ export interface Rag {
   total: number;
 }
 
-/** Gravity, m/s². */
-const G = 9.8;
-/** The longest step, s: a frame is cut into as many. */
-const STEP = 1 / 120;
-/** Passes of the bones and the world each step. */
-const PASSES = 8;
-/** The share of its speed a ball keeps each second in the air, and on the ground across it. */
-const AIR = 0.6;
-const RUB = 0.05;
-/** How fast, per second, the joints' speeds come together: a limp body's limbs flail less than its own weight would have them. */
-const LIMP = 2.5;
-/** Under this speed, m/s, a body lies still; it sleeps after SLEEP s of it. */
-const REST_SPEED = 0.15;
-const SLEEP = 0.4;
-/**
- * Seconds down before it stiffens: its speed dies out over the next STIFF seconds, and it sleeps
- * at the end whatever it does. The bones and the limits never quite agree, and a body left to them
- * crawls on the floor. Only a body down stiffens or sleeps, its trunk resting on something: counted
- * from when it went limp, a body thrown far slowed in the air and froze there, or on its head or
- * its feet before it had tipped over.
- */
-const SETTLE = 1;
-const STIFF = 2;
-/** Seconds limp after which it sleeps wherever it is: a body wedged upright that nothing tips over. */
-const LONGEST = 15;
-/** A body is down when its weight is no higher than this over what it rests on, metres. */
-const LOW = 0.35;
-/**
- * The least lean a body held up tips over with, as a share of its height: one stood dead upright
- * on its head or its feet goes over too.
- */
-const LEAN = 0.3;
-/** The fastest a joint is let go with, m/s: a body not drawn for a while has stale places. */
-const FASTEST = 12;
-
-/** How heavy each joint's share of the body is, kg: the trunk and the thighs carry most. */
-const MASS = [12, 8, 10, 2, 5, 1.5, 3, 2, 0.6, 1.5, 3, 2, 0.6, 8, 4, 1, 0.3, 8, 4, 1, 0.3];
 const W = MASS.map(m => 1 / m);
 const TOTAL = MASS.reduce((a, b) => a + b, 0);
 
@@ -101,13 +84,6 @@ const FLAT: number[][] = [
 /** The child that each joint's bone points at; -1 at the ends, which keep their local rotation. */
 const CHILD = Array.from({ length: JOINTS }, (_, j) => PARENT.indexOf(j));
 
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const unit = (a: Vec3): Vec3 => {
-  const n = Math.hypot(...a) || 1;
-  return [a[0] / n, a[1] / n, a[2] / n];
-};
-const inv = ([x, y, z, w]: Quat): Quat => [-x, -y, -z, w];
 /** The shortest turn taking the direction a onto b. */
 const arc = (a: Vec3, b: Vec3): Quat => {
   const [u, v] = [unit(a), unit(b)];
@@ -301,10 +277,6 @@ const tip = (r: Rag, lying: boolean[], radii: number[], h: number): boolean => {
 };
 
 const SOLES: number[] = [J.TOE_L, J.TOE_R];
-/** How far the heel reaches from the ankle, metres. */
-const HEEL = 0.1;
-/** How far the seat reaches from a hip: a body sat on the floor went 4 cm under on the hips' own balls. */
-const SEAT = 0.18;
 
 /** Moves the body `dt` seconds on: `floor`, the height under it when there is no world. */
 export const step = (r: Rag, dt: number, w: World | undefined, floor: number) => {

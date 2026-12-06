@@ -4,12 +4,36 @@
 import { CHARGE_TICKS } from '../../shared/constants/guns';
 import { inv } from '../body/constants';
 import { wield } from '../body/wield';
-import { add, basis, cross, dot, sub, unit } from '../mesh';
+import { add, basis, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, solve } from '../rig';
 import type { Pose } from '../rig';
 import { span } from '../gun/reload';
 import { YUMI, rested } from './arms';
+import { BRACE, NOCK_BEND } from './data/bow';
+import {
+  ARCHER,
+  BEFORE,
+  BEND,
+  BOW_ELBOW,
+  CHEEK,
+  DROP_RAISE,
+  FROM_CHEEK,
+  GRIP_DROP,
+  HEAD_UP,
+  LOCK,
+  LOW,
+  LOW_DOWN,
+  NOCKING,
+  OVERSHOOT,
+  POLE,
+  QUIVER,
+  RAISED,
+  REACH_DROP,
+  TURNED,
+} from './data/pose';
+
+export { ARCHER } from './data/pose';
 
 /** Where the bow is, and its axes [right, up, forward]. */
 export interface Hold {
@@ -32,7 +56,7 @@ export interface Hold {
 
 /** An ease out that runs a little past 1 and comes back to it, at `x` 0 to 1 (an ease-out-back). */
 export const settle = (x: number) => {
-  const c = 0.9;
+  const c = OVERSHOOT;
   const v = Math.min(Math.max(x, 0), 1) - 1;
   return 1 + (c + 1) * v ** 3 + c * v ** 2;
 };
@@ -43,15 +67,7 @@ export interface Nocking {
   since: number;
 }
 
-/**
- * How far the trunk turns side-on with the yumi raised (rad), the bow hand's reach (m), how much
- * further the trunk turns after the right hand reaching back to the quiver (rad), and how far the
- * bow cants over while he nocks (its up's lean to his right).
- */
-export const ARCHER = { turn: 1.1, reach: 0.77, back: 0.35, cant: 0.8 };
-
 const ease = (v: number) => (v = Math.min(Math.max(v, 0), 1)) * v * (3 - 2 * v);
-const mix = (a: Vec3, b: Vec3, k: number): Vec3 => a.map((v, i) => v + (b[i] - v) * k) as Vec3;
 const at = (o: Vec3, ...terms: [Vec3, number][]): Vec3 =>
   terms.reduce<Vec3>((p, [v, k]) => add(p, v.map(c => c * k) as Vec3), o);
 
@@ -65,8 +81,8 @@ export const frameOf = (fwd: Vec3, up: Vec3): [Vec3, Vec3, Vec3] => {
 /** The trunk of `pose` turned by `angle` about the vertical, the head kept where `s0` had it. */
 const turned = (pose: Pose, s0: ReturnType<typeof solve>, angle: number) => {
   for (const [j, k] of [
-    [J.SPINE, 0.4],
-    [J.CHEST, 0.6],
+    [J.SPINE, TURNED[0]],
+    [J.CHEST, TURNED[1]],
   ]) {
     const up = solve(pose).rot[PARENT[j]];
     pose.rot[j] = mul(inv(up), mul(axis([0, 1, 0], -k * angle), mul(up, pose.rot[j])));
@@ -94,19 +110,23 @@ export const archer = (
   const pose = { ...from, rot: from.rot.slice() };
   const t = nocked ? 1 : nk.t;
   // Dropped and canted while the hand fetches the arrow, back as it nocks it.
-  const dn = t < 1 ? ease(span(nk.since, 0.1, 0.3)) * (1 - ease(span(t, 0.5, 0.92))) : 0;
-  const fetch = ease(span(t, 0.04, 0.3));
-  const bring = ease(span(t, 0.32, 0.6));
-  const lay = settle(span(t, 0.6, 0.92));
+  const N = NOCKING;
+  const dn =
+    t < 1
+      ? ease(span(nk.since, N.drop[0], N.drop[1])) * (1 - ease(span(t, N.back[0], N.back[1])))
+      : 0;
+  const fetch = ease(span(t, N.fetch[0], N.fetch[1]));
+  const bring = ease(span(t, N.bring[0], N.bring[1]));
+  const lay = settle(span(t, N.lay[0], N.lay[1]));
   // How far back the right hand is reaching: the trunk turns and bends after it, the hips first.
   const reach = fetch * (1 - bring);
-  k = ease(k) * (1 - 0.4 * dn);
+  k = ease(k) * (1 - DROP_RAISE * dn);
   turned(pose, s0, ARCHER.turn * k + ARCHER.back * reach);
   if (reach > 0) {
     // A little bend forward of the back as the hand goes down to the hip.
     const up = solve(pose).rot[PARENT[J.CHEST]];
     const side = basis(yaw, 0)[0];
-    pose.rot[J.CHEST] = mul(inv(up), mul(axis(side, -0.18 * reach), mul(up, pose.rot[J.CHEST])));
+    pose.rot[J.CHEST] = mul(inv(up), mul(axis(side, -BEND * reach), mul(up, pose.rot[J.CHEST])));
     pose.rot[J.NECK] = mul(inv(solve(pose).rot[J.CHEST]), s0.rot[J.NECK]);
   }
   const s = solve(pose);
@@ -116,11 +136,11 @@ export const archer = (
   // Low: flat before his hips (the user, 2026-12-01), the top limb to his left, the arrow forward
   // and a little down. Raised: upright at arm's length from the cheek; canted over to his right
   // while he nocks.
-  const cheek = at(s.pos[J.HEAD], [u, 0.03], [x, 0.07]);
-  const low = at(s.pos[J.PELVIS], [x0, -0.08], [f0, 0.28], [W, 0.06]);
-  const grip = at(mix(low, at(cheek, [f, ARCHER.reach]), k), [W, -0.12 * dn]);
+  const cheek = at(s.pos[J.HEAD], [u, CHEEK[0]], [x, CHEEK[1]]);
+  const low = at(s.pos[J.PELVIS], [x0, LOW[0]], [f0, LOW[1]], [W, LOW[2]]);
+  const grip = at(mix(low, at(cheek, [f, ARCHER.reach]), k), [W, -GRIP_DROP * dn]);
   const [bx, bu, bf] = frameOf(
-    mix(at(f0, [W, -0.2]), f, k),
+    mix(at(f0, [W, -LOW_DOWN]), f, k),
     at(mix(x0.map(v => -v) as Vec3, u, k), [x, ARCHER.cant * dn]),
   );
   // Raised, the bow arm locks nearly straight toward the mark, the shoulder after it (the user, 2026-12-06).
@@ -132,47 +152,47 @@ export const archer = (
     J.ARM_L,
     grip,
     bu,
-    at([0, 0, 0], [x0, -0.4], [W, -1]),
+    at([0, 0, 0], [x0, BOW_ELBOW[0]], [W, BOW_ELBOW[1]]),
     undefined,
     undefined,
     [lean, Math.sqrt(1 - lean * lean)],
     false,
     k > 0.5,
     0,
-    0.985 + 0.012 * k,
+    LOCK[0] + LOCK[1] * k,
   );
   // The nock, as far behind the grip as the draw pulls it (arms.ts yumi()).
-  const back = YUMI.bend * (1 + 0.45 * draw) + YUMI.pull * draw + 0.01;
+  const back = YUMI.bend * (1 + NOCK_BEND * draw) + YUMI.pull * draw + BRACE;
   const nock = at(grip, [bf, -back], [bu, YUMI.nock]);
-  const pole = at([0, 0, 0], [x0, 0.4], [f0, -1], [W, -0.3 * k]);
+  const pole = at([0, 0, 0], [x0, POLE[0]], [f0, POLE[1]], [W, POLE[2] * k]);
   let arrow: Hold | undefined;
   if (nocked) {
     wield(pose, solve(pose), J.ARM_R, nock, bu, pole);
   } else if (t < 1) {
     // From the cheek where the loose left it, to the quiver at the right hip, up before the chest
     // with the arrow, onto the string; the arrow's head forward and up, then along the bow.
-    const hip = at(s.pos[J.PELVIS], [x0, 0.2], [f0, -0.1], [W, 0.08]);
-    const before = at(grip, [bf, -0.32], [W, -0.12]);
-    const hand = mix(mix(mix(at(cheek, [f0, -0.06]), hip, fetch), before, bring), nock, lay);
+    const hip = at(s.pos[J.PELVIS], [x0, QUIVER[0]], [f0, QUIVER[1]], [W, QUIVER[2]]);
+    const before = at(grip, [bf, BEFORE[0]], [W, BEFORE[1]]);
+    const hand = mix(mix(mix(at(cheek, [f0, FROM_CHEEK]), hip, fetch), before, bring), nock, lay);
     wield(
       pose,
       solve(pose),
       J.ARM_R,
       hand,
       mix(at([0, 0, 0], [W, -1]), bu, bring),
-      at(pole, [W, -0.6 * reach]),
+      at(pole, [W, -REACH_DROP * reach]),
     );
-    if (t > 0.3) {
+    if (t > N.shows) {
       const [rx, , rz] = rested(back);
       const laid = at([0, 0, 0], [bx, rx], [bf, -rz]);
-      arrow = { at: hand, axes: frameOf(mix(at(f0, [W, 0.5]), laid, bring), bu) };
+      arrow = { at: hand, axes: frameOf(mix(at(f0, [W, HEAD_UP]), laid, bring), bu) };
     }
   }
   return { pose, hold: { at: grip, axes: [bx, bu, bf], ...(arrow ? { arrow } : {}) } };
 };
 
 /** The bow's raise for a charge of `charge` ticks and `aim` (Runner.aim): up as soon as he draws. */
-export const raise = (aim: number, charge: number) => Math.max(aim, Math.min(1, charge / 8));
+export const raise = (aim: number, charge: number) => Math.max(aim, Math.min(1, charge / RAISED));
 
 /** The bow's draw for a charge of `charge` ticks. */
 export const drawn = (charge: number) => Math.min(1, charge / CHARGE_TICKS);

@@ -6,6 +6,7 @@ import { FALL } from '../../shared/types';
 import { JOINT as J, JOINTS } from '../rig';
 import type { Vec3 } from '../mesh';
 import type { Rag } from './create';
+import { WAIT } from './data';
 
 /**
  * A throw: m/s along the hit on the trunk and the head, on the pelvis, on the arms and on the
@@ -118,9 +119,6 @@ export const strike = (r: Rag, way: Vec3, b: Blow, k = 1) => {
 
 /** The frags told, by the id of the one put down: the throw, and when, ms. */
 const told = new Map<number, { b: Blow; at: number }>();
-
-/** How long a frag told waits for its body to go down, ms. */
-const WAIT = 1500;
 
 /** The host told that `who` was put down by `how` (FRAG); `rifle`, the killer held the laser rifle. */
 export const tell = (who: number, how: number, rifle: boolean) => {

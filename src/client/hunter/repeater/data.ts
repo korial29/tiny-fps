@@ -1,0 +1,85 @@
+// The Hunter's shoulder repeater as numbers (frame.ts, model.ts, mount.ts, view.ts and draw.ts build and play it).
+import { TICK_HZ } from '../../../shared/constants/core';
+import { REPEATER_COOL } from '../../../shared/repeater/constants';
+import type { Vec3 } from '../../mesh';
+
+/**
+ * All of it is in the right wrist's space, as the wrist blades are (katana/wrist.ts): the hand's
+ * joint is the origin, +x stands over the back of the forearm, -y runs along the fingers, -z is the
+ * thumb's side. The blades' housing takes x over 0.03 and |z| under 0.04: the laser lies beside it, on
+ * the thumb's side, its barrels over a runner's thumb (7.1 cm from the joint), so that neither the
+ * hand nor the blades are in its line.
+ */
+export const BORE: Vec3 = [0.012, 0, -0.086];
+/** The breech's and the muzzle's places along the forearm. */
+export const [BREECH, TIP] = [0.17, -0.112];
+export const MUZZLE: Vec3 = [BORE[0], TIP, BORE[2]];
+
+/**
+ * The body's sections near by, [t, half width, low, high, chamfer] from the bore's axis (hull()),
+ * from a drawn-out tail to a nose that closes round the barrels: model.ts lofts it through them,
+ * mount.ts sets it on the bracer.
+ */
+export const BODY = [
+  [-BREECH, 0.007, -0.022, -0.006, 0.003],
+  [-0.145, 0.013, -0.026, 0.008, 0.005],
+  [-0.07, 0.0155, -0.028, 0.0125, 0.006],
+  [-0.02, 0.0145, -0.026, 0.0125, 0.006],
+  [0.008, 0.0115, -0.014, 0.0115, 0.005],
+  [0.0125, 0.0095, -0.0115, 0.0095, 0.004],
+];
+
+/**
+ * How far the barrels and the blade over them slide back into the body while another weapon is in
+ * use: clear of what the hand holds, the wrist blades and the wrist computer.
+ */
+export const SLIDE = 0.107;
+
+/** Seconds between two shots: the barrels turn by one of the three. */
+export const BEAT = REPEATER_COOL / TICK_HZ;
+/** Barrels gone by in all from the last shot to the stop. */
+export const COAST = 5;
+
+/** How bright its light is then. */
+export const LIT = [0.3, 0.9, 1.7];
+export const VENT = [0.06, 0.45, 1.4];
+
+/** The slits' black. */
+export const SLOT: Vec3 = [0.05, 0.055, 0.055];
+/** Its light, the beams' red (the wrist computer's). */
+export const RED: Vec3 = [1, 0.1, 0.06];
+
+/** How far round the bracer (radians) the fillet's foot reaches beyond the flank's line. */
+export const FLARE = 0.3;
+/** How far the fillet's foot sinks into the own view's bracer. */
+export const FOOT = 0.0012;
+
+/** Where the fairing runs full along the bracer (y up from the wrist), and how far its ends slope down. */
+export const [FROM, TO, SLOPE] = [0.034, 0.15, 0.02];
+
+/** A strap's width, how far it stands off what it lies on, and its edges' slope. */
+export const [STRAP, PROUD, EDGE] = [0.0105, 0.0034, 0.0011];
+/** How much further it stands out halfway round, under the arm: a runner's bracer is thicker there. */
+export const FAR = 0.007;
+
+/** The right wrist then (view space: right, up, forward), and where the back of the forearm faces. */
+export const WRIST: Vec3 = [0.27, -0.2, 0.52];
+/** The fist turned over (the user, 2026-12-06): the back of the hand to the sky. */
+export const BACK: Vec3 = [0, 1, 0];
+/** A runner's right wrist then: metres out from the shoulder along the shot, and under it. */
+export const OUT = [0.41, 0.15];
+/** How far a runner's arm is up between two shots: it still swings a little with his stride. */
+export const READY = 0.93;
+/** Seconds the arm takes to come up, or go down. */
+export const RAISE = 0.2;
+
+/**
+ * How a shot throws the own arm: seconds it lasts, metres the wrist goes back and up, and how far the
+ * muzzle climbs (the slope of the forearm). A round's, then a rocket's.
+ */
+export const KICKS = [
+  { last: 0.13, back: 0.032, up: 0.006, climb: 0.035 },
+  { last: 0.5, back: 0.12, up: 0.035, climb: 0.22 },
+];
+
+export const HEATS = [0, 1, 2] as const;

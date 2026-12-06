@@ -1,8 +1,8 @@
 import { SHINE, STRIDE, TWILL, WEAVE, mix, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { STRIP, graphite, leather } from '../constants';
+import { STRIP, graphite, leather, strap } from '../constants';
 import { bell } from '../marine';
-import { alloy, rim } from './constants';
+import { FLARE, OVER_THIGH, alloy, rim } from './constants';
 import type { Model } from './types';
 import { limb, panel, part, plate } from './surface';
 
@@ -262,10 +262,6 @@ export function belt(m: Model) {
   }
   // A ring of folded black strips sits under the tassets, flaring over the thigh net.
   const strips = 16;
-  /** How far the front strips' ends stand out over the thighs, metres. */
-  const OVER_THIGH = 0.085;
-  /** How far the strips' ends flare out from the belt, to the sides and to the front and back, metres. */
-  const FLARE = [0.02, 0.022];
   for (let i = 0; i < strips; i++) {
     // Each a part of its own: it hangs from the belt on a hinge (stripSwing()).
     part(m, STRIP + i);
@@ -287,7 +283,7 @@ export function belt(m: Model) {
       },
       lod ? 4 : 2,
       3,
-      [0.056, 0.051, 0.046],
+      strap,
       true,
       WEAVE,
     );

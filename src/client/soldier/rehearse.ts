@@ -10,9 +10,7 @@ import { soldier } from './draw';
 import { gloves } from './hands';
 import { createRunner } from './runner';
 import type { Runner } from './types';
-
-/** The frames of a rehearsal, how long each is (short: the hands pass by every step of their curl) and how many a slice draws. */
-const [FRAMES, DT, SLICE] = [120, 1 / 240, 4];
+import { FRAMES, DT, SLICE } from './data/rehearse';
 
 /** The steps of the curl (notch() in hands.ts) a woman's hands go limp through: from a fist to a dead hand's 0.3. */
 const CURLS = Array.from({ length: 15 }, (_, i) => (20 - i) / 20);

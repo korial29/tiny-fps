@@ -11,20 +11,14 @@ import { sweep } from '../model/surface';
 import type { Model } from '../model/types';
 import { BODY, BORE, BREECH, TIP, at, section } from './frame';
 import { mount } from './mount';
+import { LIT, VENT, SLOT, RED } from './data';
 
 export type RepeaterLod = 0 | 1 | 2;
 /** How hot it is (heat()): 2 firing, 0 cold. */
 export type Heat = 0 | 1 | 2;
-/** How bright its light is then. */
-const LIT = [0.3, 0.9, 1.7];
-const VENT = [0.06, 0.45, 1.4];
 
 /** A hull()'s stations in metres ahead of the hand's joint. */
 const gun = frame([BORE[0], 0, BORE[2]], [BORE[0], -1, BORE[2]], [0, 0, -1]);
-/** The slits' black. */
-const SLOT: Vec3 = [0.05, 0.055, 0.055];
-/** Its light, the beams' red (the wrist computer's). */
-const RED: Vec3 = [1, 0.1, 0.06];
 
 /** A flat mark on the body's flank `s` (1 or -1), `off` out from it: its corners ahead and up. */
 const mark = (m: Model, s: number, off: number, corners: number[][], tint: Vec3) => {

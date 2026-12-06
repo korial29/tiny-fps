@@ -1,4 +1,4 @@
-import { TWILL, cross, sub, unit } from '../../mesh';
+import { TWILL, cross, mix as blend, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { silver } from '../constants';
 import { alloy, rim } from './constants';
@@ -23,8 +23,7 @@ export function facing(
     (dv[0] * du[1] - dv[1] * du[0]) * d[2];
   panel(m, surface, cols, rows, tint, side < 0, TWILL);
 }
-export const blend = (p: Vec3, q: Vec3, t: number): Vec3 =>
-  p.map((x, k) => x + (q[k] - x) * t) as Vec3;
+export { blend };
 /** A flat-sided block through two rectangles, each four corners in the same order around. */
 export function block(m: Model, a: Vec3[], b: Vec3[], tint: Vec3) {
   const core = [0, 1, 2].map(k => [...a, ...b].reduce((sum, p) => sum + p[k], 0) / 8) as Vec3;

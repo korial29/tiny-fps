@@ -10,6 +10,8 @@ import { COIL, HOOK, HOOKED, LAID, TAIL } from './tail';
 import type { Lash } from './tail';
 import { DRY, STATION, heading } from './swim/wave';
 import type { Wave } from './swim/wave';
+import { VERTEBRAE, BEAD, FIN } from './data/back';
+export { VERTEBRAE, BEAD, FIN, PIPE } from './data/back';
 
 /** The joints the back's points hang on, from the base of the skull to the coccyx (bonesOf()). */
 export const BACK = [J.HEAD, J.NECK, J.CHEST, J.CHEST, J.SPINE, J.PELVIS, J.PELVIS];
@@ -145,37 +147,6 @@ export const along = ({ dense, len }: Curve, l: number): [Bone, Vec3, number] =>
   ];
 };
 
-/**
- * Vertebrae down the whole column, far and nearer, and the rings of one (the user, 2026-11-17: a
- * spine, an alien's): a spool, a rim at each end and a waist between, pinched to a disc at its joints.
- */
-export const VERTEBRAE = [14, 34, 34, 34];
-export const BEAD = [
-  [0.8, 1],
-  [0.6, 1, 0.8, 1],
-  [0.6, 1, 0.8, 1],
-  [0.58, 0.97, 0.84, 0.78, 0.84, 0.97],
-];
-
-/**
- * The blade out of the top of each vertebra (the user's picture, 2026-11-17: a comb of thin curved
- * blades down the column): metres high at the skull, at the coccyx and at its highest on the tail,
- * how far along the tail that is and where the blades stop before the stinger; its lean toward the
- * tail's tip at its root and how much more at its point, radians; half its chord as a share of a
- * vertebra's length, half its thickness as a share of the column's radius; rings by level of detail.
- */
-export const FIN = {
-  skull: 0.012,
-  coccyx: 0.13,
-  high: 0.16,
-  at: 0.22,
-  end: 0.84,
-  lean: 0.05,
-  bend: 0.5,
-  chord: 0.4,
-  thick: 0.26,
-  steps: [0, 2, 3, 4],
-};
 /** A blade's height `u` of the way down the tail: up from the coccyx's, then down to a nub. */
 export const finH = (u: number) =>
   u < FIN.at
@@ -318,9 +289,6 @@ export interface Back {
   r: number;
 }
 export const backs: Back[] = [];
-
-/** The pipes' colour: a very dark grey, lighter than the chitin. */
-export const PIPE = [0.1, 0.1, 0.105];
 
 /**
  * The back's half of its spine, sunk in the skin, and the pipes up its neck, baked into the skin of

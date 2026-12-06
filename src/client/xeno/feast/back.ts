@@ -9,6 +9,7 @@ import type { Vec3 } from '../../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn } from '../../rig';
 import type { Pose, Quat } from '../../rig';
 import { clamp, ease, length, num, X } from './helpers';
+import { LEAD } from './data/back';
 
 const [Y, Z]: Vec3[] = [
   [0, 1, 0],
@@ -20,9 +21,6 @@ export type Spine = [tick: number, curl: number, side: number, hard?: boolean][]
 
 /** What both hands hold together, turned about the right hand and moved, in the world. */
 export type Grip = [Quat, Vec3];
-
-/** How many ticks before the chest the pelvis and the loins move, and after it the shoulders and the neck. */
-const LEAD = [4, 2, 0, -2, -3];
 
 /** What else a back goes through in a pose. */
 interface More {

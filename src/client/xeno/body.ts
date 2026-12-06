@@ -12,11 +12,9 @@ import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { CHITIN_X, SIDES, far, on, ring } from './common';
+import { CAGE, DIM, FLOATING, THIGH, WINDOWS } from './data/body';
+export { BONE, CLAW, THIGH, WINDOWS, DIM } from './data/body';
 
-/** Bone: its claws and teeth, nothing else. */
-export const BONE = [0.62, 0.6, 0.52];
-/** Its claws, hands and feet (the user, 2026-11-17: less white): a dull horn, darker than bone. */
-export const CLAW = [0.3, 0.28, 0.24];
 /** Its tendons and ribs: the chitin, a little lighter. */
 export const SINEW = CHITIN_X.map(v => v * 1.45);
 
@@ -128,8 +126,7 @@ export const tubed = (
   }
 };
 
-/** The thigh's length, hip to knee, and a point on its skin (a hair off it): `t` of the way down, `a` round from the front toward the outside, `off` proud of it. */
-export const THIGH = 0.44;
+/** A point on the thigh's skin (a hair off it): `t` of the way down, `a` round from the front toward the outside, `off` proud of it. */
 export const onThigh = (s: number, t: number, a: number, off: number): Vec3 => {
   const k = (1 - t) ** 2;
   return [
@@ -138,12 +135,6 @@ export const onThigh = (s: number, t: number, a: number, off: number): Vec3 => {
     -(0.086 + 0.034 * k + off) * Math.cos(a),
   ];
 };
-/**
- * The windows in a thigh (the user's picture, 2026-11-17): [round the thigh from its front, radians,
- * outward; from and to, as shares of its length; the ribbed tube's radius]. One, on the outside of
- * its front (the user, 2026-11-17: only the one on the side).
- */
-export const WINDOWS = [[0.85, 0.38, 0.92, 0.022]];
 /**
  * Windows in a limb (WINDOWS' rows), on its joint: in each a ribbed tube (tubed()) sunk in the limb,
  * swelling to its middle, framed by two bony cords that part round it and meet at its ends. `at(t,
@@ -193,8 +184,7 @@ export const windows = (
     }
   }
 };
-/** The legs' and hips' details, discreet (the user, 2026-11-17: darker): their tubes' shade and their cords' colour, hardly over the chitin's. */
-export const DIM = 0.45;
+/** The legs' and hips' cords' colour (the user, 2026-11-17: darker), hardly over the chitin's. */
 export const CORD = CHITIN_X.map(v => v * 1.15);
 /**
  * A thigh's open flesh, on the thigh joint of side `s` (-1 left): its window (WINDOWS).
@@ -266,22 +256,8 @@ export const hips = (out: Out, at: Vec3, q: Quat, lod: number) => {
 
 export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
   const n = SIDES[1][lod];
-  // On the spine joint, two more under the cage (the user, 2026-11-15), shorter, not reaching
-  // round to the front: the floating ribs.
-  // Many, close together (the user, 2026-11-16: tighter, more of them, higher up on the pecs):
-  // a row every 3 cm, the top ones over the pecs only across the front, clear of the armpits.
-  // [height at the back, half width, half depth, where it starts round from the back]
-  const CAGE = [
-    [0.2, 0.14, 0.108],
-    [0.165, 0.145, 0.116],
-    [0.135, 0.152, 0.126],
-    [0.09, 0.158, 0.141],
-    [0.04, 0.156, 0.137],
-    [-0.01, 0.153, 0.133],
-    [-0.06, 0.146, 0.127],
-    [-0.11, 0.136, 0.118],
-    [-0.15, 0.129, 0.112],
-  ];
+  // On the spine joint, two more under the cage (FLOATING), shorter, not reaching round to the
+  // front; many, close together (CAGE): a row every 3 cm.
   const size = (y: number) => {
     const k = Math.min(
       Math.max(
@@ -294,10 +270,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
     return [1, 2].map(j => CAGE[k - 1][j] + (CAGE[k][j] - CAGE[k - 1][j]) * t);
   };
   const rows = low
-    ? [
-        [0.035, 0.122, 0.108, Math.PI],
-        [0.005, 0.124, 0.106, Math.PI],
-      ]
+    ? FLOATING
     : Array.from({ length: 13 }, (_, i) => {
         const y = 0.23 - 0.03 * i;
         // Where it reaches the front, a few centimetres lower than at the back.

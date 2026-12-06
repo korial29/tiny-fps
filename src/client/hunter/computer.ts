@@ -10,9 +10,30 @@ import { HUNTER_CELLS } from '../../shared/constants/guns';
 import { glow, tri } from '../flag';
 import { SHINE, STRIDE, TWILL } from '../mesh';
 import type { Vec3 } from '../mesh';
-
-/** The cannon's shots each cell counts, from the elbow's to the wrist's: HUNTER_CELLS in all. */
-export const SHOTS = [4, 4, 4, 3];
+import {
+  SHOTS,
+  ACROSS,
+  METAL,
+  EDGE,
+  PALE,
+  DARK,
+  GLASS,
+  DIM,
+  RED,
+  Y0,
+  Y1,
+  HALF,
+  BACK,
+  OUT,
+  LID,
+  CELL,
+  BAR,
+  C1,
+  CZ,
+  SKIRT,
+  FIRE_KEY,
+} from './data/computer';
+export { SHOTS, FIRE_KEY } from './data/computer';
 
 /** A glyph's dash: where its middle is in its cell (to the right, up, 0 to 1) and its angle. */
 export type Dash = [number, number, number];
@@ -24,7 +45,6 @@ const round = (n: number, r: number, from: number, turn: (k: number) => number):
     return [0.5 + r * Math.cos(a), 0.5 + r * Math.sin(a), a + turn(k)];
   });
 
-const ACROSS = Math.PI / 2;
 /** The four glyphs, each its dashes in the order they are lit, two a shot: the last go out first. */
 export const GLYPHS: Dash[][] = [
   [...round(6, 0.31, 0, () => ACROSS), [0.42, 0.5, 1], [0.58, 0.5, -1]],
@@ -32,26 +52,6 @@ export const GLYPHS: Dash[][] = [
   [...round(4, 0.33, 0.79, () => ACROSS), ...round(4, 0.14, 0, () => 0)],
   round(6, 0.3, 0.26, k => (k % 2 ? 0 : ACROSS)),
 ];
-
-// Aged pewter, paler on what stands out of it, dark in its hollows; black glass, red light.
-const METAL = [0.26, 0.27, 0.29];
-const EDGE = [0.4, 0.41, 0.44];
-const PALE = [0.66, 0.67, 0.7];
-const DARK = [0.13, 0.13, 0.14];
-const GLASS = [0.07, 0.07, 0.075];
-const DIM = [0.012, 0.012, 0.014];
-const RED = [1, 0.1, 0.06];
-
-/** Where it lies on the bracer: from the wrist up the forearm, across it, out of its back. */
-const [Y0, Y1, HALF, BACK, OUT] = [0.03, 0.215, 0.034, 0.048, 0.068];
-/** How far the lid is open from shut over the deck, radians: past upright. */
-const LID = 1.95;
-/** The cells: their side, the bar between two, the elbow end of the first, their near edge. */
-const [CELL, BAR, C1, CZ] = [0.025, 0.004, 0.176, -0.006];
-/** The skirt's radius round the forearm's axis. */
-const SKIRT = 0.056;
-/** The fire key, in the forearm's frame (the right hand presses it). */
-export const FIRE_KEY: Vec3 = [-OUT - 0.003, 0.045, 0];
 
 const built = new Map<number, number[]>();
 

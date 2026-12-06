@@ -1,28 +1,14 @@
 import { TAU } from '../../shared/physics';
 import type { Spot } from '../helmet/maths';
-import { cross, unit } from '../mesh';
+import { add, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn } from '../rig';
 import type { Quat } from '../rig';
-
-/**
- * Its chitin: a near black with a cold sheen, one colour from the skull to the tail: a lighter head
- * drew a collar's line round the neck.
- */
-export const CHITIN_X = [0.06, 0.065, 0.078];
-
-/** Sides round a piece at each level of detail (far, near, the own body, close), by how fine it is. */
-export const SIDES = [
-  [3, 4, 5, 6],
-  [3, 5, 7, 9],
-  [4, 6, 9, 12],
-];
+export { CHITIN_X, SIDES } from './data/common';
+export { mix as mix3 } from '../mesh';
 
 /** A point of a piece in the frame (at, q) of its joint. */
-export const on = (at: Vec3, q: Quat, v: Vec3): Vec3 => {
-  const w = turn(q, v);
-  return [at[0] + w[0], at[1] + w[1], at[2] + w[2]];
-};
+export const on = (at: Vec3, q: Quat, v: Vec3): Vec3 => add(at, turn(q, v));
 
 /** A ring of `n` spots round `c` square to the unit `tan`, `side` steadying it, of radius `r`. */
 export const ring = (c: Vec3, tan: Vec3, side: Vec3, r: number, n: number): Spot[] => {
@@ -44,11 +30,6 @@ export interface Solved {
 /** A point of the column: where, out of the back (a unit vector), and how thick. */
 export type Bone = [p: Vec3, up: Vec3, r: number];
 
-export const mix3 = (a: Vec3, b: Vec3, k: number): Vec3 => [
-  a[0] + (b[0] - a[0]) * k,
-  a[1] + (b[1] - a[1]) * k,
-  a[2] + (b[2] - a[2]) * k,
-];
 export const far = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 /**
  * A smooth curve through `pts` (Catmull-Rom), three more points between each two; `mid(i, u)` is

@@ -1,7 +1,7 @@
 import { GLOSS, SHINE, STRIDE, TWILL, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { HELM_WIDTH, bronze, graphite, leather, light } from '../constants';
-import { alloy, rim } from './constants';
+import { DREADS, alloy, rim } from './constants';
 import type { Model, Surface } from './types';
 import { limb, panel, part, sweep } from './surface';
 
@@ -17,21 +17,7 @@ export function maskLining(m: Model) {
 
 export function dreads(m: Model) {
   const { lod } = m;
-  // The dreadlocks (the user, 2026-11-24, after a reference picture): separate locks rooted under
-  // the shell's rim from each temple round to the nape, each falling on its own, of its own
-  // length, with bronze rings. [degrees round the head from the side to the back, length, reach
-  // out of the head, rings along it, and for those that fall over the chest, how far from the
-  // middle they end].
-  const DREADS: [number, number, number, number[], number?][] = [
-    [-10, 0.44, 0.07, [0.4, 0.52], 0.16],
-    [5, 0.37, 0.08, [0.5], 0.125],
-    [20, 0.47, 0.085, [0.33, 0.45, 0.72], 0.2],
-    [34, 0.43, 0.09, [0.3, 0.42, 0.7]],
-    [48, 0.36, 0.085, [0.5]],
-    [60, 0.48, 0.07, [0.28, 0.4]],
-    [71, 0.39, 0.08, [0.55, 0.68]],
-    [81, 0.5, 0.06, [0.3]],
-  ];
+  // The dreadlocks (DREADS): separate locks, each falling on its own, with bronze rings.
   for (const s of [-1, 1]) {
     part(m, 'Dreads' + s);
     const steps = lod === 2 ? 7 : 4,

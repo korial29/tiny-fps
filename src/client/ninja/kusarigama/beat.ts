@@ -13,6 +13,26 @@ import { stowed } from '../../body/motion';
 import { arrived, far } from '../hooked';
 import { THROWN, throwHand } from '../wind';
 import type { Wind } from '../wind';
+import {
+  CUT,
+  DROP,
+  LATE,
+  LEAD,
+  LET_DOWN,
+  NEAR,
+  RAISE,
+  RISE,
+  TURNS,
+  TURN_POWER,
+  WAIT,
+  WHIP,
+  FOLLOW_RAISE,
+  FOLLOW_REAP,
+  FOLLOW_TAKE,
+  FOLLOW_HANG,
+  FOLLOW_OUT,
+  FOLLOW_PULL,
+} from './data';
 
 /** A player's chain as drawn: its flight's power (0 in hand), and how far it is out and pulling, eased. */
 export interface Reel {
@@ -54,12 +74,6 @@ export const newReel = (): Reel => ({
 /** The flight of a chain as drawn (Tracer.chain()). */
 export type Chain = Pick<Orb, 'power' | 'p' | 'hand' | 'late'>;
 
-/** Metres of chain left as the sickle goes up, its foe drawn late behind it. */
-const RAISE = 5.5;
-
-/** Metres of chain left as his fists draw in for the wall. */
-const NEAR = 2.6;
-
 /** Moves `r` on by `dt` seconds with the chain `c` out, if any, its ninja `p`. */
 export const reelOn = (r: Reel, c: Chain | undefined, dt: number, p: PlayerState) => {
   const power = c?.power ?? 0;
@@ -67,19 +81,21 @@ export const reelOn = (r: Reel, c: Chain | undefined, dt: number, p: PlayerState
   // The host strikes a foe it lets go of within reach: the chain turns empty there.
   const struck = r.power === HOOKED && power === HOOK_BACK && (c!.late || arrived(c!.p, c!.hand));
   r.cut = struck ? 0 : r.cut + dt;
-  r.raise += (+arriving - r.raise) * (1 - Math.exp(-dt * 22));
+  r.raise += (+arriving - r.raise) * (1 - Math.exp(-dt * FOLLOW_RAISE));
   // Within the tick the sweep is at, then free.
   const n = reaping(p);
   r.sweep = n ? Math.min(Math.max(r.sweep + dt, (n - 1) / TICK_HZ), n / TICK_HZ) : r.sweep + dt;
-  r.reap += (+!!n - r.reap) * (1 - Math.exp(-dt * (n ? 30 : 14)));
+  r.reap += (+!!n - r.reap) * (1 - Math.exp(-dt * (n ? FOLLOW_REAP[0] : FOLLOW_REAP[1])));
   r.home = power ? 0 : r.home + dt;
   r.power = power;
-  r.take += (+(throwHand(p) == THROWN.HOOK && !stowed(p)) - r.take) * (1 - Math.exp(-dt * 12));
+  r.take +=
+    (+(throwHand(p) == THROWN.HOOK && !stowed(p)) - r.take) * (1 - Math.exp(-dt * FOLLOW_TAKE));
   // Before he is there: an arm held out went into the wall, and its chain with it.
   const near = p.mode === MODE.TOW && power === HOOK_FAST && far(c!.p, c!.hand) < NEAR;
-  r.hang += (+(near || p.mode === MODE.DANGLE) - r.hang) * (1 - Math.exp(-dt * 16));
-  r.out += (+!!power - r.out) * (1 - Math.exp(-dt * (power ? 30 : 9)));
-  r.pull += (+(power === HOOKED || power === HOOK_FAST) - r.pull) * (1 - Math.exp(-dt * 16));
+  r.hang += (+(near || p.mode === MODE.DANGLE) - r.hang) * (1 - Math.exp(-dt * FOLLOW_HANG));
+  r.out += (+!!power - r.out) * (1 - Math.exp(-dt * (power ? FOLLOW_OUT[0] : FOLLOW_OUT[1])));
+  r.pull +=
+    (+(power === HOOKED || power === HOOK_FAST) - r.pull) * (1 - Math.exp(-dt * FOLLOW_PULL));
 };
 
 export interface Beat {
@@ -103,18 +119,6 @@ export interface Beat {
   down: number;
 }
 
-/** The sickle's strike, seconds from the blow: raised by `up` if it was not, swept out by `end`, back by `rest`. */
-const CUT = { up: 0.03, end: 0.14, hold: 0.22, rest: 0.5 };
-
-/** Seconds the left arm takes to come up for the whirl. */
-const RISE = 0.14;
-/** Seconds a whirl dropped before its release takes to die away. */
-const DROP = 0.2;
-/** Seconds from the release to the arm out ahead. */
-const WHIP = 0.05;
-/** How long the arm stays out after the release while the chain is not seen yet (s). */
-const WAIT = 0.2;
-
 /** The beat of a wind-up `w` and a chain `r`. */
 export const beatOf = (w: Wind, r: Reel): Beat => {
   const mine = w.kind == THROWN.HOOK;
@@ -127,9 +131,9 @@ export const beatOf = (w: Wind, r: Reel): Beat => {
   // Until the arm is wholly in the throw: dropped sooner, it fell toward its rest on the way.
   const turning = t < rel + WHIP;
   const whirl = turning ? ease(span(t, 0, RISE)) * fade : 0;
-  const thrown = t < Infinity && t >= rel - 0.04 && !dropped;
-  const wait = thrown ? ease(span(t, rel - 0.04, rel + WHIP)) : 0;
-  const late = 1 - ease(span(t, rel + WAIT - 0.05, rel + WAIT + 0.15));
+  const thrown = t < Infinity && t >= rel - LEAD && !dropped;
+  const wait = thrown ? ease(span(t, rel - LEAD, rel + WHIP)) : 0;
+  const late = 1 - ease(span(t, rel + WAIT + LATE[0], rel + WAIT + LATE[1]));
   return {
     whirl,
     cast: Math.max(wait * late, r.out),
@@ -142,8 +146,8 @@ export const beatOf = (w: Wind, r: Reel): Beat => {
     sweep: r.cut < CUT.rest ? ease(span(r.cut, 0, CUT.end)) : 0,
     reap: r.reap,
     round: (r.sweep * TICK_HZ * TAU) / REAP.turn,
-    spin: turning ? 1.5 * TAU * u ** 1.5 * fade : 0,
+    spin: turning ? TURNS * TAU * u ** TURN_POWER * fade : 0,
     held: !r.power && !(t >= rel && t < rel + WAIT),
-    down: ease(span(r.home, 0, 0.3)),
+    down: ease(span(r.home, 0, LET_DOWN)),
   };
 };

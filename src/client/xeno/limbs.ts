@@ -8,18 +8,19 @@ import type { Quat } from '../rig';
 import type { Out } from '../verts';
 import { CHITIN_X, SIDES, on, smooth } from './common';
 import { CLAW, CORD, DIM, SINEW, strand, tubed, windows } from './body';
-
-/** Where the metatarsal (the foot) ends, from the ankle, in the foot joint's frame: longer than the rig's foot. */
-export const FOOT_TIP: Vec3 = [0, -0.035, -0.25];
-
-/** The three front toes: how far out to the side each goes (in widths of TOE_W) and its length. */
-// Long and fine (the user, 2026-11-17: slimmer, more real feet).
-export const TOES = [
-  [-1, 0.125],
-  [0, 0.15],
-  [1, 0.125],
-];
-export const TOE_W = 0.027;
+import {
+  CUFF_DEEP,
+  CUFF_DOME,
+  CUFF_MID,
+  CUFF_RIM,
+  CUFF_SIDES,
+  CUFF_THICK,
+  CUFF_WIDE,
+  FOOT_TIP,
+  TOES,
+  TOE_W,
+} from './data/limbs';
+export { FOOT_TIP, TOES, TOE_W } from './data/limbs';
 
 /**
  * Its foot on a foot joint (the user, 2026-11-15: an arched sole, tendons and toes): a round ankle
@@ -450,7 +451,7 @@ export const cuff = (out: Out, at: Vec3, q: Quat, lod: number, s: number) => {
   if (!lod) {
     return;
   }
-  const n = [8, 20, 24, 36][lod];
+  const n = CUFF_SIDES[lod];
   // Set in the round of the shoulder at 45 degrees (the user, 2026-11-16): its plane through the
   // humerus' head, slanting from the armpit up over the point of the shoulder; `ax` square to it,
   // out and down, `e1` in it, out and up, `e2` front to back.
@@ -458,13 +459,11 @@ export const cuff = (out: Out, at: Vec3, q: Quat, lod: number, s: number) => {
   const e1: Vec3 = [s * Math.SQRT1_2, Math.SQRT1_2, 0];
   const e2: Vec3 = [0, 0, 1];
   // The shoulder's section in that plane: its middle, half width (along e1) and half depth.
-  const [c, rx, rz]: [Vec3, number, number] = [[s * -0.024, 0.0, 0.0], 0.054, 0.058];
-  // Across it, out along `ax`: [offset, scale of the section].
-  // A full disc (the user, 2026-11-16: the circle filled): a low dome closes each face.
-  // Thicker and wider (the user, 2026-11-16).
+  const [c, rx, rz]: [Vec3, number, number] = [[s * CUFF_MID, 0.0, 0.0], CUFF_WIDE, CUFF_DEEP];
+  // Across it, out along `ax`: [offset, scale of the section]: a full disc, a low dome closing each face.
   const PROFILE = Array.from({ length: 13 }, (_, i) => {
     const a = (Math.PI * i) / 12;
-    return [-0.027 * Math.cos(a), 1.41 * Math.sin(a) ** 0.55];
+    return [CUFF_THICK * Math.cos(a), CUFF_RIM * Math.sin(a) ** CUFF_DOME];
   });
 
   const R = (rx + rz) / 2;

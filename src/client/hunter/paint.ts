@@ -4,7 +4,9 @@
 import { STRIDE } from '../mesh';
 import { room } from '../verts';
 import type { Out } from '../verts';
-import { alloy } from './model/constants';
+
+import { SHADE } from './data/paint';
+export { SHADE } from './data/paint';
 
 /** The parts painted, one after the other in the model: a piece's painted vertices are one run. */
 export const PAINTED = new Set(['Shoulder plates', 'Rib guard']);
@@ -14,9 +16,6 @@ export type Run = [from: number, to: number];
 
 /** The run `run` with three more vertices, the ones from `at` on. */
 export const runTo = (run: Run | undefined, at: number): Run => [run?.[0] ?? at, at + 3];
-
-/** The paint's shade on a vertex whose colour's three parts make `sum`: whole on the plates' alloy, darker on their bevels and seams. */
-export const SHADE = 1 / (alloy[0] + alloy[1] + alloy[2]);
 
 /** Paints the vertices of the run `run` in `rgb`, counted from the float `start` of `out`. */
 export const repaint = (out: Out, start: number, [from, to]: Run, rgb: number[]): void => {

@@ -8,22 +8,34 @@ import { once } from '../../shape/cache';
 import { lathe, ring } from '../../shape/lathe';
 import { NINJA_IRON } from '../parts';
 import type { Lod } from '../../shape/cache';
+import {
+  BAND,
+  BEVEL,
+  BLADE,
+  BLADE_STEPS,
+  BODY,
+  BUTT_RING,
+  COLLAR_AT,
+  COLLAR_FAR,
+  COLLAR_NEAR,
+  COLLAR_R,
+  CORD_WRAP,
+  EDGE,
+  HOLLOW,
+  NARROW,
+  OVAL,
+  SHAFT,
+  SHAFT_R,
+  THIN,
+  WEIGHT,
+  WEIGHT_RINGS,
+  WEIGHT_SIDES,
+  WOOD,
+  WOOD_PROFILE,
+  WRAP,
+} from './data';
 
-/** Metres: the shaft forward of the grip and behind it, and how far the ring hangs behind that. */
-export const SHAFT = { top: 0.28, butt: 0.17, ring: 0.02 };
-
-/** The blade: how far it comes out, its width at the shaft, its thickness, how far under the shaft's top it sits, and how it rises then falls toward the hand. */
-const BLADE = { long: 0.25, wide: 0.05, thick: 0.005, under: 0.03, rise: 0.022, fall: 0.115 };
-
-/** How much the normals of the blade's sides turn over it. */
-const HOLLOW = 0.9;
-
-const WOOD = [0.16, 0.085, 0.045];
-const BAND = [0.46, 0.48, 0.52];
-const BODY = [0.15, 0.15, 0.165];
-const EDGE = [0.66, 0.68, 0.72];
-/** The wrap: a dark indigo cord, off the wood's brown. */
-const WRAP = [0.07, 0.075, 0.12];
+export { SHAFT, WEIGHT } from './data';
 
 /** A flat triangle's three vertices, its normal away from `from`. */
 const tri = (
@@ -54,14 +66,14 @@ const tri = (
 const section = (t: number) => {
   const x = BLADE.long * t;
   const spine = BLADE.under - SHAFT.top - BLADE.rise * t + BLADE.fall * t * t;
-  const wide = BLADE.wide * (1 - t * t) ** 0.75;
-  const half = (BLADE.thick / 2) * (1 - 0.8 * t);
-  return { x, spine, bevel: spine + wide * 0.55, edge: spine + wide, half };
+  const wide = BLADE.wide * (1 - t * t) ** NARROW;
+  const half = (BLADE.thick / 2) * (1 - THIN * t);
+  return { x, spine, bevel: spine + wide * BEVEL, edge: spine + wide, half };
 };
 
 /** The sickle's blade: flat iron sides, a bright ground bevel and the edge on its inner curve. */
 const blade = (out: number[], lod: Lod) => {
-  const steps = [4, 7, 14][lod];
+  const steps = BLADE_STEPS[lod];
   for (let i = 0; i < steps; i++) {
     const [s, e] = [section(i / steps), section((i + 1) / steps)];
     const core: Vec3 = [(s.x + e.x) / 2, 0, (s.spine + s.edge + e.spine + e.edge) / 4];
@@ -101,63 +113,39 @@ const blade = (out: number[], lod: Lod) => {
 export const sickle = (lod: Lod): number[] =>
   once(`sickle ${lod}`, () => {
     const out: number[] = [];
-    const R = 0.0125;
-    const oval: Vec3 = [1.12, 0.92, 1];
+    const [R, oval] = [SHAFT_R, OVAL];
     const { top, butt } = SHAFT;
+    const P = WOOD_PROFILE;
     // The shaft, a little thicker at both ends.
     const wood: [number, number][] = [
       [0, 0],
-      [R * 0.85, 0],
-      [R * 1.12, 0.006],
-      ...(lod
-        ? ([
-            [R, 0.07],
-            [R * 0.95, 0.3],
-          ] as [number, number][])
-        : []),
-      [R * 1.02, top + butt - 0.006],
-      [R * 0.8, top + butt],
+      ...P.butt.map(([r, z]): [number, number] => [R * r, z]),
+      ...(lod ? P.near.map(([r, z]): [number, number] => [R * r, z]) : []),
+      ...P.top.map(([r, z]): [number, number] => [R * r, top + butt + z]),
       [0, top + butt],
     ];
     lathe(out, wood, lod, [0, 0, butt], WOOD, GLOSS, basis(0, 0), oval, 0);
     // The cord, a turn every two centimetres in hand, over the grip.
-    const turns = [1, 4, 7][lod];
-    const [from, long] = [0.095, 0.17];
-    const wrap: [number, number][] = [[R * 1.02, 0]];
+    const turns = CORD_WRAP.turns[lod];
+    const { from, long, r } = CORD_WRAP;
+    const wrap: [number, number][] = [[R * r[0], 0]];
     for (let i = 0; i < turns; i++) {
-      wrap.push([R * 1.22, (long * (i + 0.5)) / turns], [R * 1.1, (long * (i + 1)) / turns]);
+      wrap.push([R * r[1], (long * (i + 0.5)) / turns], [R * r[2], (long * (i + 1)) / turns]);
     }
     lathe(out, wrap, lod, [0, 0, from], WRAP, WEAVE, basis(0, 0), oval, 0);
     // The collar that holds the blade's tang.
     // Its edges chamfered by half a millimetre, or plain from afar.
-    const [a, b] = [R * 1.38, R * 1.44];
-    const band: [number, number][] = lod
-      ? [
-          [R, 0],
-          [a, 0.0005],
-          [a, 0.001],
-          [b, 0.004],
-          [b, 0.0045],
-          [b, 0.0535],
-          [b, 0.054],
-          [a, 0.057],
-          [R, 0.058],
-        ]
-      : [
-          [R, 0],
-          [b, 0.003],
-          [b, 0.055],
-          [R, 0.058],
-        ];
-    lathe(out, band, lod, [0, 0, 0.074 - top], BAND, GLOSS, basis(0, 0), oval, 0);
+    const rs = [R, R * COLLAR_R[0], R * COLLAR_R[1]];
+    const band = (lod ? COLLAR_NEAR : COLLAR_FAR).map(([i, z]): [number, number] => [rs[i], z]);
+    lathe(out, band, lod, [0, 0, COLLAR_AT - top], BAND, GLOSS, basis(0, 0), oval, 0);
     blade(out, lod);
     // The ring at the butt, which the chain is tied to.
     ring(
       out,
-      0.015,
-      0.0035,
+      BUTT_RING[0],
+      BUTT_RING[1],
       lod ? ((lod - 1) as Lod) : 0,
-      [0, 0, butt + SHAFT.ring - 0.004],
+      [0, 0, butt + SHAFT.ring - BUTT_RING[2]],
       basis(Math.PI / 2, 0),
       NINJA_IRON,
       SHINE,
@@ -165,21 +153,13 @@ export const sickle = (lod: Lod): number[] =>
     return out;
   });
 
-/** The weight's half length and width (m). */
-export const WEIGHT = [0.036, 0.021];
-
 /** The chain's weight: a faceted steel plumb, cut flat, hanging forward (-z) from the origin. */
 export const weight = (lod: Lod): number[] =>
   once(`hook weight ${lod}`, () => {
     const out: number[] = [];
-    const sides = lod ? 6 : 4;
+    const sides = WEIGHT_SIDES[lod ? 0 : 1];
     const [h, w] = WEIGHT;
-    const rings = [
-      [0.35 * w, 0],
-      [w, 0.55 * h],
-      [w, 1.25 * h],
-      [0.3 * w, 2 * h],
-    ];
+    const rings = WEIGHT_RINGS.map(([r, z]) => [r * w, z * h]);
     const at = (k: number, i: number): Vec3 => {
       const a = (i * 2 * Math.PI) / sides;
       return [rings[k][0] * Math.cos(a), rings[k][0] * Math.sin(a), -rings[k][1]];

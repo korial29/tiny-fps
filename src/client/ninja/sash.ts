@@ -11,45 +11,45 @@ import { JOINT as J, rest, solve, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
+import {
+  CLOTH,
+  DIAMONDS,
+  EDGE,
+  EDGE_UP,
+  FAST,
+  GRIP_SIDES,
+  HIPS,
+  KUNAI,
+  LEAF,
+  LEAF_SIDES,
+  LEAF_STEEL,
+  LINING,
+  QUILT,
+  RING_SIDES,
+  RING_STEEL,
+  SASH_Y,
+  SKIRT,
+  TABARD,
+  WRAP,
+  TUCK_LEAN,
+  TUCK_UP,
+  TUCK_LEAF,
+  TUCK_GRIP,
+  TUCK_RING,
+} from './data/sash';
 
-/**
- * The throwing blades tucked in the sash on the right hip (the user, 2026-11-17): a leaf of
- * polished steel point down, a wrapped grip and a ring over the sash's top. Their places round the
- * waist from the front (radians), the waist's half width and its depth on him and on her, how far
- * out of the waist they stand (on the sash), and their blade's and grip's lengths.
- */
-export const KUNAI = {
-  a: [0.62, 0.84, 1.06],
-  wide: 0.172,
-  deep: [0.134, 0.126],
-  blade: 0.075,
-  grip: 0.04,
-  off: 0.031,
-};
+export { HIPS, KUNAI, SASH_Y, SKIRT, TABARD } from './data/sash';
+
 const steel = (v: number[]) => {
   for (let i = 0; i < v.length; i += STRIDE) {
     v[i + 8] = SHINE;
   }
   return v;
 };
-const LEAF = steel(
-  dress(
-    smooth(
-      [
-        [0, 0],
-        [1, 0.3],
-        [0, 1],
-      ],
-      4,
-    ),
-    [0.66, 0.68, 0.72],
-  ),
-);
-const GRIP = dress(capsule(1, [1, 1], 8, [0, 0]), [0.04, 0.04, 0.045]);
-const RING = steel(dress(capsule(0, [1], 10, [3, 3]), [0.6, 0.62, 0.66]));
+const BLADE = steel(dress(smooth(LEAF, LEAF_SIDES), LEAF_STEEL));
+const GRIP = dress(capsule(1, [1, 1], GRIP_SIDES, [0, 0]), WRAP);
+const RING = steel(dress(capsule(0, [1], RING_SIDES, [3, 3]), RING_STEEL));
 
-/** The height at rest of the sash's middle, where the blades are tucked in. */
-export const SASH_Y = 1.058;
 /** The pelvis' height at rest. */
 const PELVIS_Y = solve(rest()).pos[J.PELVIS][1];
 
@@ -60,92 +60,23 @@ export const blades = (out: Out, at: Vec3, q: Quat, b: number) => {
     const [sn, cs] = [Math.sin(a), Math.cos(a)];
     // Out of the waist there, down the body leaning a little back, and across.
     const n = unit([sn * deep, 0, -cs * KUNAI.wide]);
-    const down = turn(q, unit([0.12 * cs, -1, 0.12 * sn]));
+    const down = turn(q, unit([TUCK_LEAN * cs, -1, TUCK_LEAN * sn]));
     const outw = turn(q, n);
     const across = turn(q, [-n[2], 0, n[0]]);
     const k = turn(q, [
       KUNAI.wide * sn + n[0] * KUNAI.off,
-      SASH_Y - PELVIS_Y + 0.03,
+      SASH_Y - PELVIS_Y + TUCK_UP,
       -deep * cs + n[2] * KUNAI.off,
     ]);
     const c: Vec3 = [at[0] + k[0], at[1] + k[1], at[2] + k[2]];
     const f = [across, outw, down];
-    place(out, LEAF, c, f, [0, 0, 0], [0.013, 0.0028, KUNAI.blade]);
-    place(out, GRIP, c, f, [0, 0, -KUNAI.grip], [0.0045, 0.0045, KUNAI.grip]);
-    place(out, RING, c, f, [0, 0, -KUNAI.grip - 0.008], [0.009, 0.003, 0.009]);
+    const [lw, lt] = TUCK_LEAF;
+    const [rb, rw, rt] = TUCK_RING;
+    place(out, BLADE, c, f, [0, 0, 0], [lw, lt, KUNAI.blade]);
+    place(out, GRIP, c, f, [0, 0, -KUNAI.grip], [TUCK_GRIP, TUCK_GRIP, KUNAI.grip]);
+    place(out, RING, c, f, [0, 0, -KUNAI.grip - rb], [rw, rt, rw]);
   }
 };
-
-/**
- * The body the cloth is kept out of, in the pelvis' frame (x across, y up, -z the front), measured
- * on the skin at rest: the waist's half width, depth in front and behind, on him and on her, where
- * the cloth is hung (`y` from the pelvis, under the sash's bottom); the hips' the same, `drop` under
- * it, the body's ending `end` under it (the legs' capsules from there); the radii of a thigh and of
- * a shin at their two ends.
- */
-export const HIPS = {
-  y: 0.052,
-  waist: [
-    [0.182, 0.126, 0.096],
-    [0.186, 0.119, 0.091],
-  ],
-  hips: [
-    [0.197, 0.128, 0.156],
-    [0.21, 0.128, 0.16],
-  ],
-  drop: 0.11,
-  end: 0.24,
-  thigh: [0.125, 0.082],
-  shin: [0.07, 0.052],
-};
-/**
- * The tabard: its width, its length, the width of its black edge, the size of a diamond of its
- * quilting across and down and how far it puffs out; how far off the body it hangs, and how far
- * down its top is bent round the waist (under the sash); its pieces down
- * (close and near, far).
- */
-export const TABARD = {
-  w: 0.112,
-  len: 0.41,
-  edge: 0.009,
-  quilt: [0.0313, 0.046],
-  puff: 0.0045,
-  off: 0.008,
-  wrap: 0.09,
-  rows: [8, 3],
-};
-/**
- * The skirt: its panels' two ends round the waist from the front (degrees: one over each hip, one
- * round the back, split at the sides), its length, how far it flares in front and behind (not at
- * the sides: the hands hang there, their palms 23 cm from the middle), how far off the body it is
- * hung and is kept (more: a piece is straight, the body under it round), and how much less at the
- * very sides, where the thigh's capsule is wider than the thigh (the user, 2026-11-24: narrower,
- * clear of the hands); its columns a panel and its pieces down
- * (close, near, far).
- */
-export const SKIRT = {
-  panels: [
-    [-92, -50],
-    [50, 92],
-    [96, 264],
-  ],
-  len: 0.3,
-  flare: 0.05,
-  off: 0.006,
-  clear: 0.016,
-  side: 0.028,
-  cols: [
-    [6, 9],
-    [4, 6],
-    [2, 3],
-  ],
-  rows: [5, 4, 2],
-};
-/** The cloth's black, a shade over the suit's so it shows on it, and the tabard's edge and lining. */
-const CLOTH = [0.085, 0.085, 0.098];
-const EDGE = [0.06, 0.06, 0.07];
-/** The speed (m/s) at which the cloth trails in full. */
-const FAST = 7;
 
 /** The legs' four capsules in the pelvis' frame: two ends, two radii, eight numbers each. */
 const CAPS = new Float64Array(32);
@@ -293,7 +224,7 @@ const quilting = (flat: boolean, rows: number): Knot[] => {
     }
   };
   if (flat) {
-    band(-w, w, 0, len, 0, 0.85);
+    band(-w, w, 0, len, 0, QUILT.flat);
   } else {
     const [qu, qv] = [TABARD.quilt[0] / 2, TABARD.quilt[1] / 2];
     // Cut to the cloth: each side in turn (Sutherland-Hodgman).
@@ -312,17 +243,18 @@ const quilting = (flat: boolean, rows: number): Knot[] => {
       return res;
     };
     for (let r = 0; r * qv < len + qv; r++) {
-      for (let c = -3; c <= 3; c++) {
+      for (let c = -DIAMONDS; c <= DIAMONDS; c++) {
         const u = (c * 2 + (r % 2)) * qu;
         const v = r * qv;
         // Seams darker and leaning away from the diamond's middle: a pillow. Flat under the sash,
         // where it is hung.
-        const mid = [u, v, TABARD.puff * sm(0.015, 0.05, v), 0, 0, 0.92];
+        const { lean, seam } = QUILT;
+        const mid = [u, v, TABARD.puff * sm(QUILT.puff[0], QUILT.puff[1], v), 0, 0, QUILT.mid];
         const tips = [
-          [u - qu, v, 0, -0.8, 0, 0.5],
-          [u, v + qv, 0, 0, 0.8, 0.5],
-          [u + qu, v, 0, 0.8, 0, 0.5],
-          [u, v - qv, 0, 0, -0.8, 0.5],
+          [u - qu, v, 0, -lean, 0, seam],
+          [u, v + qv, 0, 0, lean, seam],
+          [u + qu, v, 0, lean, 0, seam],
+          [u, v - qv, 0, 0, -lean, seam],
         ];
         tips.forEach((p, i) => {
           const poly = cut(
@@ -339,10 +271,10 @@ const quilting = (flat: boolean, rows: number): Knot[] => {
     }
   }
   // The edge down each side and along the bottom (shade 0: drawn black), and the lining, a hair behind.
-  band(-e, -w, 0, len, 0.002, 0);
-  band(w, e, 0, len, 0.002, 0);
-  band(-e, e, len, TABARD.len, 0.002, 0);
-  band(-e, e, 0, TABARD.len, -0.003, 0);
+  band(-e, -w, 0, len, EDGE_UP, 0);
+  band(w, e, 0, len, EDGE_UP, 0);
+  band(-e, e, len, TABARD.len, EDGE_UP, 0);
+  band(-e, e, 0, TABARD.len, LINING, 0);
   return out;
 };
 /** The tabard's knots as numbers, six a corner: close and near, then far. */

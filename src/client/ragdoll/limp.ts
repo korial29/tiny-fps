@@ -18,11 +18,9 @@ import { BLOW, fallOf, strike, take, wayOf } from './blows';
 import type { Blow } from './blows';
 import { around, collide } from './collide';
 import { detach, ragdoll, step } from './create';
+import { HOLD, LATE, PIECE_R, BOUNCE } from './data';
+export { HOLD } from './data';
 
-/** Seconds down before the body goes limp. */
-export const HOLD = 0;
-/** Seconds limp in which a frag told late still throws the body as its weapon does. */
-const LATE = 0.3;
 /** The joint each LIMB comes off at: the head's (eaten or burst too), a shoulder's, a hip's. */
 const ROOT: Record<number, number> = {
   [LIMB.HEAD]: J.HEAD,
@@ -33,9 +31,6 @@ const ROOT: Record<number, number> = {
   [LIMB.EATEN]: J.HEAD,
   [LIMB.BURST]: J.HEAD,
 };
-/** How far round its middle a piece stands off a wall, metres; how much of its speed into the wall it keeps, back. */
-const PIECE_R = 0.1;
-const BOUNCE = 0.3;
 
 /** Whether this death is the ragdoll's to play. */
 const limpable = (r: Runner, p: PlayerState) =>

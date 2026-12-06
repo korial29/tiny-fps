@@ -16,53 +16,34 @@ import { ownBalance } from './bomb/trunk';
 import { FLOAT, LIFE } from './grip';
 import type { Throw } from './throw';
 import { swayOf } from './view';
+import {
+  FLEX,
+  FLEXING,
+  FLOAT_LEFT,
+  GUARDED,
+  LOOSE,
+  LOOSE_FOLLOW,
+  OFF_WRIST,
+  PACE,
+  START,
+  UNTAKEN,
+} from './data/guard';
+
+export { FLEX } from './data/guard';
 import type { Stride } from './view';
 
 /** The guard in camera space (right, up, forward from the eye, m). */
-export const GUARD = {
-  /** The left wrist away from the right one (through a throw, as it draws back from it). */
-  wrist: [0.1, -0.205, 0.26] as Vec3,
-  /**
-   * Where the left palm rests on the right wrist: metres from the right wrist toward the eye
-   * (across its back), along its fingers (toward the fist) and to its right, and where the palm is
-   * from the left wrist, along its fingers and toward its back.
-   */
-  rest: { out: 0.03, along: -0.035, right: 0.045 },
-  palm: [0.055, -0.012],
-  /** The fingers' way from the wrist: up and to the right, a little forward. */
-  fing: unit([0.85, 0.42, 0.25]),
-  /** Where the elbow bends: down and a little left, under the view. */
-  pole: [-0.1, -1, -0.1] as Vec3,
-  /** How bent the fingers are (hands()' curl), and how far they fan (its left spread). */
-  curl: 0,
-  spread: 2.3,
-  /** How the guard drops and draws back toward the chest through a throw (m, camera space). */
-  back: [-0.14, -0.02, 0] as Vec3,
-  /** How it comes up into the guard as it is taken: bowed down and in at its middle. */
-  bow: [-0.03, -0.05, -0.02] as Vec3,
-};
-
-/**
- * With a bomb in the right hand, whose wrist is turned up: loose on the left, balancing the throws
- * (bomb/trunk.ts ownBalance()).
- */
-const LOOSE = {
-  wrist: [-0.2, -0.27, 0.32] as Vec3,
-  fing: unit([0.42, 0.5, 0.76]),
-};
+export const GUARD = { ...GUARDED, fing: unit(GUARDED.fing) };
+const LOOSE_FING = unit(LOOSE.fing);
 
 /** LOOSE through the throw `th`: the fingers follow the hand's way. */
 export const looseOf = (th?: Throw) => {
   const by = th ? ownBalance(th) : ([0, 0, 0] as Vec3);
-  return { wrist: add(LOOSE.wrist, by), fing: unit(add(LOOSE.fing, mix([0, 0, 0], by, 2.2))) };
+  return {
+    wrist: add(LOOSE.wrist, by),
+    fing: unit(add(LOOSE_FING, mix([0, 0, 0], by, LOOSE_FOLLOW))),
+  };
 };
-
-/** How far the left fingers flex now and then: their curl from GUARD's up to this, and their fan about it. */
-export const FLEX = { curl: 0.1, spread: 0.15 };
-
-/** The left float's own pace against the right's, and its own start: they never line up. */
-const PACE = 0.83;
-const START = 11.3;
 
 /**
  * Puts the left arm of `q`, `take` of the way, in the guard, for an eye at `eye` whose camera space
@@ -81,11 +62,11 @@ export const guardLeft = (
   /** What it does instead of resting there (LOOSE). */
   free?: { wrist: Vec3; fing: Vec3 },
 ): [number, number] => {
-  if (take < 0.002) {
+  if (take < UNTAKEN) {
     return [0, 1];
   }
   const own = { ...stride, clock: stride.clock * PACE + START };
-  const { off, spin } = swayOf({ ...own, amp: own.amp * LIFE.stride }, 0, FLOAT * 0.8);
+  const { off, spin } = swayOf({ ...own, amp: own.amp * LIFE.stride }, 0, FLOAT * FLOAT_LEFT);
   const bow = Math.sin(Math.PI * take);
   const fing = unit(turn(spin((free ?? GUARD).fing)));
   const away = add(
@@ -98,7 +79,7 @@ export const guardLeft = (
     const look = sub(eye, at);
     return unit(sub(look, mix([0, 0, 0], fing, dot(look, fing))));
   };
-  if (on && !free && counter < 0.998) {
+  if (on && !free && counter < OFF_WRIST) {
     // On the right wrist, which carries it as the right hand floats: the palm across the back of
     // the right wrist, its own float (`off`) on top, so that the two never part nor sink into each
     // other; a throw takes it off toward `away`.
@@ -133,7 +114,9 @@ export const guardLeft = (
   }
   // The fingers flexing a little now and then, at rates of their own.
   const c = stride.clock;
-  const flex = 0.5 + 0.35 * Math.sin(TAU * 0.11 * c + 0.5) + 0.15 * Math.sin(TAU * 0.27 * c + 1.9);
-  const fan = Math.sin(TAU * 0.07 * c + 2.2) + 0.4 * Math.sin(TAU * 0.19 * c);
+  const [mean, [a1, f1, p1], [a2, f2, p2]] = FLEXING.curl;
+  const flex = mean + a1 * Math.sin(TAU * f1 * c + p1) + a2 * Math.sin(TAU * f2 * c + p2);
+  const [[, g1, q1], [b2, g2]] = FLEXING.fan;
+  const fan = Math.sin(TAU * g1 * c + q1) + b2 * Math.sin(TAU * g2 * c);
   return [GUARD.curl + FLEX.curl * flex, GUARD.spread + FLEX.spread * fan];
 };

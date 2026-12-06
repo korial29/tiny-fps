@@ -7,11 +7,11 @@ import type { Quat } from '../../rig';
 import { BORE, MUZZLE, SLIDE, heat, spin } from './frame';
 import { repeaterBarrels, repeaterBody, repeaterFore } from './model';
 import type { Heat, RepeaterLod } from './model';
+import { HEATS } from './data';
 
 /** A rigid piece: its key in the store, its vertices, where it lies and its turn. */
 type Piece = [key: string, vertices: number[], at: Vec3, q: Quat];
 
-const HEATS = [0, 1, 2] as const;
 const [bodyKeys, barrelKeys] = ['', ' barrels'].map(name =>
   HEATS.map(lod => HEATS.map(hot => `wrist laser${name} ${lod} ${hot}`)),
 );

@@ -13,30 +13,31 @@ import { ray } from '../../../shared/world';
 import type { World } from '../../../shared/world';
 import { PAST, chain } from './chain';
 import { SHAFT, sickle } from './model';
+import {
+  AHEAD,
+  ARC,
+  BEHIND,
+  CLOSE,
+  HIGH,
+  LEAST_ROOM,
+  OFF,
+  OUT_FULL,
+  PLAIN,
+  RADIUS,
+  ROUND,
+  SEEN_LINKS,
+  SIZE,
+  STEP,
+  STRIPS,
+  TAPER,
+  TILT,
+  TIP,
+  THROWN_OUT,
+  WALLED,
+  WHIRL_SAG,
+} from './data';
 
-/** The turns' radius (m to the blade), and as shares of the ninja's height: theirs, and how far they tilt up one side and down the other. */
-const [RADIUS, HIGH, TILT] = [REAP.reach, 0.68, 0.58];
-/** The sickle's size in flight, as the other blades thrown: it reads from afar. */
-const SIZE = 1.9;
-/** Under this many metres from the hand it is its true size, then larger with the distance. */
-const CLOSE = 0.6;
-/** The arc it leaves: turns long, its pieces, its height (m), and the light of its two strips: bright against a dark wall, dark against a pale roof. */
-const ARC = { long: 0.36, parts: 14, wide: 0.11 };
-const STRIPS = [
-  [0.72, 0.77, 0.84],
-  [0.16, 0.18, 0.22],
-];
-/** How far the blade's flat is tipped up, so that it is seen from his eye and not edge on. */
-const TIP = 0.9;
-/** Under this much of the way out it is in the hand (draw.ts). */
-export const THROWN_OUT = 0.06;
-/** Past these metres from the eye the plain sickle. */
-const PLAIN = 14;
-
-/** How rounded the turns' corner behind his back is. */
-const ROUND = 0.35;
-/** Metres the sickle keeps from a wall, the ticks looked at ahead of it, and how much of the way out it goes or comes in a tick. */
-const [OFF, AHEAD, STEP] = [0.45, 5, 0.16];
+export { THROWN_OUT } from './data';
 
 /** Scratch vectors: these run for every piece of the arc, each frame. */
 const [AT, WAS, HUB, WAY]: Vec3[] = [
@@ -86,7 +87,7 @@ const look = (r: Reel, p: PlayerState, world: World) => {
       WAY[i] = (to[i] - o[i]) / far;
     }
     const free = (ray(world, o, WAY, far + OFF) - OFF) / far;
-    room[k % n] = Math.min(Math.max(free, 0.1), 1, room[(k + n - 1) % n] + STEP);
+    room[k % n] = Math.min(Math.max(free, LEAST_ROOM), 1, room[(k + n - 1) % n] + STEP);
     for (let i = 1; i < AHEAD; i++) {
       const [a, b] = [(k + n - i) % n, (k + n - i + 1) % n];
       room[a] = Math.min(room[a], room[b] + STEP);
@@ -139,8 +140,8 @@ export const whirling = (
   place(out, sickle(near ? 1 : 0), at, axes, [0, 0, 0], size);
   const ring = add(at, mix([0, 0, 0], away, -(SHAFT.butt + SHAFT.ring) * size));
   // Behind him it runs back past his eye.
-  const ahead = -Math.sin(p.yaw) * away[0] - Math.cos(p.yaw) * away[2] > 0.85;
-  chain(out, hand, ring, 0.03, eye, own ? (ahead ? undefined : PAST) : [0, 25]);
+  const ahead = -Math.sin(p.yaw) * away[0] - Math.cos(p.yaw) * away[2] > BEHIND;
+  chain(out, hand, ring, WHIRL_SAG, eye, own ? (ahead ? undefined : PAST) : SEEN_LINKS);
 };
 
 /** Appends the arc its blade leaves: glowing, so after what casts a shadow. */
@@ -152,14 +153,14 @@ export const streak = (out: Out, p: PlayerState, r: Reel) => {
   const step = (ARC.long * REAP.turn) / ARC.parts;
   const n = r.room.length;
   // Not from before the click: a sweep that follows another has its whole arc.
-  const parts = r.reap > 0.99 ? ARC.parts : Math.min(ARC.parts, Math.floor(now / step));
+  const parts = r.reap > OUT_FULL ? ARC.parts : Math.min(ARC.parts, Math.floor(now / step));
   const edge = (i: number): [Vec3, number] => [
     orbit(p, r, now - i * step),
     // None where a wall keeps it in: the arc bends there.
     ARC.wide *
-      Math.min(i / 3, 1 - i / ARC.parts) *
+      Math.min(i / TAPER, 1 - i / ARC.parts) *
       r.reap *
-      Math.max(0, 10 * r.room[Math.floor(now - i * step + n) % n] - 9),
+      Math.max(0, WALLED[0] * r.room[Math.floor(now - i * step + n) % n] - WALLED[1]),
   ];
   let [a, w] = edge(0);
   for (let i = 1; i <= parts; i++) {

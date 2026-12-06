@@ -16,70 +16,40 @@ import { SWAY, bent, poised } from '../katana/progress';
 import { add, basis, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { swing } from '../hunter/motion';
+import { ease } from '../gait/maths';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose } from '../rig';
 import { lifted } from './animate';
 import { checking } from './check';
 import { far } from './common';
 import type { Runner } from './types';
+import {
+  POCKET,
+  HIP,
+  HIP_SWAY,
+  HIP_KICK,
+  HIP_OPEN,
+  ROCKET_HIP,
+  FLAK_PAD,
+  TIPPED,
+  BLADED,
+  LEAN,
+  BENT,
+  HIP_REACH,
+  LOW,
+  RESTED,
+  CARRY,
+  OFF_HAND,
+  HUNT,
+  HUNCH,
+  GUARD_DRIFT,
+  LEFT,
+  PUMP_TWIST,
+  STEP,
+} from './data/carry';
+export { POCKET, HIP_OPEN } from './data/carry';
 
-/**
- * A long gun's butt plate in the hollow of the right shoulder: from the shoulder joint, in the
- * chest's frame (to its right, up, back). The gun goes from there along the look, so it is
- * shouldered whatever the pitch (the user, 2026-11-10: it hung across the belly).
- */
-export const POCKET: Vec3 = [-0.025, -0.01, -0.13];
-/**
- * Where the flak shotgun's stock pad sits at the hip, from the pelvis: to the right, up, ahead
- * (metres, the body's frame on its heading), so that the right forearm lies over the stock.
- */
-const HIP: Vec3 = [0.2, 0.14, 0.16];
-/**
- * How far it swings at a run's stride (metres to the right, up and ahead), and how far its barrels
- * sway across (radians); a walk swings it in proportion, and it dips a little at speed.
- */
-const HIP_SWAY = [0.025, 0.025, 0.06, 0.09];
-/**
- * A shot's recoil at the hip (the user, 2026-12-01: much more): the seconds it lasts, how far it
- * throws the gun back and up (metres) and its muzzle up (the tangent, about 25 degrees).
- */
-const HIP_KICK = [0.28, 0.12, 0.05, 0.47];
-/**
- * The flak shotgun broken open to reload, as in the own view (body/aim.ts FLAK_OPENED): its pad
- * brought in toward the belly and up (metres to the right, up, ahead), its muzzles up a little and to the
- * right (tangents; the barrels drop off it), so that the left hand lies flat on its breech; and its flick shut at the end,
- * the muzzles thrown up (the tangent at the peak).
- */
-export const HIP_OPEN = { at: [-0.08, 0.14, 0.02], down: -0.05, right: 0.4, flick: 0.5 };
-/**
- * Where the rocket launcher's grip is at the hip, from the pelvis, as HIP: the forearm level under
- * its body, the elbow behind it.
- */
-const ROCKET_HIP: Vec3 = [0.22, 0.18, 0.29];
-/** The flak shotgun's stock pad in its own space (flak/fixed.ts BOTTOM and TOP's last points). */
-const FLAK_PAD: Vec3 = [0, -0.048, 0.067];
-/** How much further ahead the butt is when the gun points straight up or down the chest: its plate, on end, clear of it. */
-const TIPPED = 0.05;
-/**
- * How far the chest turns to the right behind a shouldered gun, the left shoulder toward its front
- * grip, at least and at most: a rifleman's bladed stance, radians.
- */
-const BLADED = [0.5, 1.25];
-/** The share of the barrel's pitch the trunk leans with. */
-const LEAN = 0.6;
-/**
- * How far the left wrist is from its shoulder at most, which the trunk turns for: the elbow bent
- * under 120 degrees under the gun, the shoulder left where it is (the user, 2026-11-10: the arm
- * stretched and pulled the shoulder out to reach the grip).
- */
-const BENT = 0.47;
-/** The same at the hip, the flak shotgun's: the left arm out further, under a squarer trunk. */
-const HIP_REACH = 0.6;
-/** The low ready of a sprint: the barrel this far under the horizon and to the left of the look, the butt still in the shoulder. */
-const LOW = [0.6, 0.35];
-export const ease = (v: number) => (v = Math.min(Math.max(v, 0), 1)) * v * (3 - 2 * v);
-/** How far down a long gun goes to rest it a moment standing still (CHECK), of the low ready. */
-const RESTED = 0.75;
+export { ease };
 /**
  * How far a runner has his long gun down to the low ready, 0 to 1: in a sprint, or a moment
  * standing still, when he is not firing.
@@ -237,44 +207,6 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   return h.q;
 };
 
-/**
- * The katana in a swordsman's middle guard (the user, 2026-11-10: stand like a samurai): both
- * hands on the grip a fist before the navel, on the body's middle, the blade rising ahead toward a
- * foe's throat. The guard's numbers (see katana.ts) from the eye.
- */
-const CARRY = [-0.02, -0.5, 0.26, 0, 0.45, 0.89];
-/** How far left of the right hand the Hunter's left one is in his guard (brandish()), metres. */
-const OFF_HAND = 0.26;
-/**
- * The Hunter's guard, as CARRY: the claw higher and further ahead than a katana's grip, a
- * predator's (the user, 2026-11-24: more aggressive), its blades rising toward a foe.
- */
-const HUNT = [0, -0.36, 0.42, 0, 0.6, 0.8];
-/** How far the Hunter's trunk bends forward over his guard, radians (none through a cut). */
-const HUNCH = 0.2;
-/**
- * The Hunter's guard alive (the user, 2026-11-30: too stiff): each fist drifts on slow waves of
- * its own, to the side, up and ahead (hertz, metres), and the left one waits LEFT lower and nearer
- * than the right, not its mirror.
- */
-const GUARD_DRIFT = [
-  [0.13, 0.035],
-  [0.3, 0.03],
-  [0.1, 0.05],
-];
-const LEFT = [0.04, 0.06];
-/**
- * Running, his guard gives way to a man's arm swing (swing() in hunter/motion.ts: the user,
- * 2026-11-30, the left arm hung straight from fists placed for the runner's shorter arms), and the
- * chest turns PUMP_TWIST after the fist that goes ahead (radians).
- */
-const PUMP_TWIST = 0.1;
-/**
- * Walking, his guard goes with his steps (the user, 2026-11-30: a slight movement at a slow
- * walk): each fist STEP[0] ahead and STEP[1] up as its leg goes back, and as far the other way
- * (metres), and STEP[2] of the run's turn of the chest.
- */
-const STEP = [0.07, 0.03, 0.6];
 /** How much of the run's pump the Hunter's guard gives way to at `speed`, 0 walking to 1 running. */
 export const pumping = (speed: number) => ease((speed - 1.5) / (RUN_SPEED - 2.5));
 

@@ -9,25 +9,33 @@ import { layer } from '../../shape/emit';
 import { lathe, ring } from '../../shape/lathe';
 import { CORD, LACQUER, NINJA_IRON } from '../parts';
 import type { Lod } from '../../shape/cache';
+import {
+  BAND,
+  BOMB_R,
+  BURNT,
+  CLAY,
+  COLLAR,
+  DETAIL,
+  FUSE,
+  FUSE_CORD,
+  FUSE_LEAN,
+  HEMP,
+  KNOT,
+  ROPE,
+  SMOKE_BOMB_R,
+  SMOKE_SHELL,
+  STRAND,
+  SUNK,
+  TURNS,
+  TURN_LEAN,
+  KILN_MOUTH,
+  KILN_SPOTS,
+  SMOKE_FUSE_LONG,
+  SMOKE_FUSE_RADII,
+  SMOKE_FUSE_LEAN,
+} from './data';
 
-/** The shells' radii (m), the explosive one 9 cm across. */
-const BOMB_R = 0.045;
-const SMOKE_BOMB_R = 0.04;
-/** The end of the explosive one's fuse, which burns. */
-export const FUSE: Vec3 = [0.005, 0.073, 0];
-
-/** Fired clay, and the hemp cord round it. */
-const CLAY = [0.36, 0.18, 0.1];
-const HEMP = [0.66, 0.52, 0.3];
-
-/** By level of detail: the shell's sides and rows, a cord's sides and the steps over its back. */
-const DETAIL = [
-  [9, 5, 8, 2],
-  [12, 7, 14, 2],
-  [22, 11, 18, 2],
-];
-/** How far a cord stands out of the shell, and half its width (m). */
-const ROPE = [0.0038, 0.0042];
+export { FUSE } from './data';
 
 /** Upright axes: what is lathed along them stands up. */
 const UP = basis(0, Math.PI / 2);
@@ -47,11 +55,11 @@ const cord = (out: number[], lod: Lod, axes: [Vec3, Vec3, Vec3]) => {
   const [, , sides, steps] = DETAIL[lod];
   const back = Array.from({ length: steps + 1 }, (_, i): [number, number] => {
     const a = Math.PI * (i / steps - 0.5);
-    return [BOMB_R - 0.0006 + ROPE[0] * Math.cos(a), ROPE[1] * Math.sin(a)];
+    return [BOMB_R - SUNK + ROPE[0] * Math.cos(a), ROPE[1] * Math.sin(a)];
   });
   const v = dress(smooth(back, sides), HEMP);
   // Its strands: light and dark in turn along it.
-  shade(v, 0, (x, y) => (Math.round((Math.atan2(y, x) / TAU) * sides) & 1 ? 0.5 : 1));
+  shade(v, 0, (x, y) => (Math.round((Math.atan2(y, x) / TAU) * sides) & 1 ? STRAND : 1));
   place(out, v, [0, 0, 0], axes, [0, 0, 0], 1);
 };
 
@@ -71,31 +79,23 @@ export const bomb = (lod: Lod): number[] =>
       0,
       (x, y, z) =>
         1 -
-        0.4 * Math.max(0, y / BOMB_R - 0.55) -
-        0.1 * Math.sin(x * 90 + 1) * Math.sin(z * 70 + y * 60),
+        KILN_MOUTH[0] * Math.max(0, y / BOMB_R - KILN_MOUTH[1]) -
+        KILN_SPOTS[0] *
+          Math.sin(x * KILN_SPOTS[1] + KILN_SPOTS[2]) *
+          Math.sin(z * KILN_SPOTS[3] + y * KILN_SPOTS[4]),
     );
     // Three turns of the cord, leaning round the shell; far, one less: what shows there is the shell.
-    for (let i = 0; i < (lod ? 3 : 2); i++) {
-      cord(out, lod, basis((i * TAU) / 3, 0.62));
+    for (let i = 0; i < (lod ? TURNS : TURNS - 1); i++) {
+      cord(out, lod, basis((i * TAU) / TURNS, TURN_LEAN));
     }
     // The knot over the mouth, where the cords cross, and the fuse out of it, leaning a little.
     const high = BOMB_R + ROPE[0];
-    const knot: [number, number][] = [
-      [0.01, -0.005],
-      [0.0085, 0.003],
-      [0, 0.0055],
-    ];
     if (lod) {
-      lathe(out, knot, lod, [0, high, 0], HEMP, -1, UP, 1, -1);
+      lathe(out, KNOT, lod, [0, high, 0], HEMP, -1, UP, 1, -1);
     }
-    const fuse: [number, number][] = [
-      [0.0034, -0.004],
-      [0.0028, 0.024],
-      [0, 0.0255],
-    ];
     const from = out.length;
-    lathe(out, fuse, lod, [0, high, 0], CORD, -1, basis(-Math.PI / 2, 1.36), 1, -1);
-    shade(out, from, (_x, y) => (y > FUSE[1] - 0.006 ? 0.4 : 1.6));
+    lathe(out, FUSE_CORD, lod, [0, high, 0], CORD, -1, basis(-Math.PI / 2, FUSE_LEAN), 1, -1);
+    shade(out, from, (_x, y) => (y > FUSE[1] - BURNT[0] ? BURNT[1] : BURNT[2]));
     return out;
   });
 
@@ -105,22 +105,23 @@ export const smokeBomb = (lod: Lod): number[] =>
     const out: number[] = [];
     // The shell: a sphere lathed about its upright axis, a little flattened, finer than the
     // level's own sides (the user: round, not faceted).
-    const n = 4 + 3 * lod;
+    const { rows, half, more } = SMOKE_SHELL;
+    const n = 4 + rows * lod;
     const shell = Array.from({ length: n + 1 }, (_, i): [number, number] => {
       const a = (i * Math.PI) / n;
-      return [SMOKE_BOMB_R * Math.sin(a), 0.037 * (1 - Math.cos(a))];
+      return [SMOKE_BOMB_R * Math.sin(a), half * (1 - Math.cos(a))];
     });
-    lathe(out, shell, lod, [0, -0.037, 0], NINJA_IRON, -1, UP, 1, 2 + 3 * lod);
+    lathe(out, shell, lod, [0, -half, 0], NINJA_IRON, -1, UP, 1, more[0] + more[1] * lod);
     // A lacquered band round its middle, and a collar where the fuse goes in.
-    ring(out, 0.0395, 0.004, lod, [0, 0, 0], UP, LACQUER, GLOSS);
-    ring(out, 0.008, 0.004, lod, [0, 0.036, 0], UP, LACQUER, GLOSS);
+    ring(out, BAND[0], BAND[1], lod, [0, BAND[2], 0], UP, LACQUER, GLOSS);
+    ring(out, COLLAR[0], COLLAR[1], lod, [0, COLLAR[2], 0], UP, LACQUER, GLOSS);
     // The fuse: a short cord, rounded at its end, leaning a little.
     const from = out.length;
     place(
       out,
-      solid(lod, 0.028, [0.0035, 0.003], [0, 1]),
-      [0, 0.036, 0],
-      basis(0, 1.35),
+      solid(lod, SMOKE_FUSE_LONG, SMOKE_FUSE_RADII, [0, 1]),
+      [0, COLLAR[2], 0],
+      basis(0, SMOKE_FUSE_LEAN),
       [0, 0, 0],
       1,
       CORD,

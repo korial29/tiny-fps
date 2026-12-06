@@ -17,33 +17,36 @@ import { JOINT as J, slerp, solve } from '../rig';
 import type { Pose } from '../rig';
 import { flow } from './bomb/flow';
 import { BALL, SEEN } from './bomb/motions';
-import { AT, PACE, releaseOf } from './motion';
+import { PACE, releaseOf } from './motion';
 import type { Motion } from './motion';
 import { THROWN, throwHand } from './wind';
 import type { Wind } from './wind';
+import {
+  AHEAD,
+  BENT,
+  COUNTER,
+  DROP,
+  FREE,
+  FREE_ELBOW,
+  GONE,
+  GRIP,
+  HOMING,
+  LAG,
+  SEEN_SHURIKEN,
+  UNTAKEN,
+  PACED_IN,
+  PACED_OUT,
+  COUNTERING_START,
+  COUNTERING_BACK,
+} from './data/throw';
 
 export { THROWN } from './wind';
+export { AHEAD } from './data/throw';
 
 // The others' view of the throws, from the eye along the look: bigger than the own, as they read at
 // a distance.
 const MOTIONS: Record<number, Motion> = {
-  // Drawn in before the left of the chest, the back of the hand forward, held there a moment;
-  // flicked out to the right.
-  [THROWN.SHURIKEN]: {
-    keys: [
-      [0, [0.16, -0.32, 0.3], [0.6, -1, 0]],
-      [0.055, [0.03, -0.26, 0.3], [0.6, -1, 0], undefined, PACE.IN],
-      [0.11, [-0.1, -0.2, 0.28], [0.6, -1, 0], undefined, PACE.OUT],
-      [0.135, [-0.11, -0.19, 0.27], [0.6, -1, 0]],
-      [AT.SHURIKEN, [0.12, -0.16, 0.46], [1, -0.6, 0], undefined, PACE.IN],
-      [0.25, [0.3, -0.2, 0.4], [1, -0.6, -0.3], undefined, PACE.OUT],
-      [0.32, [0.31, -0.23, 0.37], [1, -0.6, -0.3]],
-    ],
-    in: 0.03,
-    out: [0.32, 0.68],
-    release: AT.SHURIKEN,
-    fade: 0.03,
-  },
+  [THROWN.SHURIKEN]: SEEN_SHURIKEN,
   [THROWN.BOMB]: SEEN.BOMB,
   [THROWN.SMOKE]: SEEN.SMOKE,
 };
@@ -73,14 +76,6 @@ export interface Throw {
   motion: Motion;
 }
 
-/** How far the elbow keeps to its pole under a hand round a ball. */
-const BENT = 0.5;
-/** How far ahead of the head's joint the others' eye is taken to be (m). */
-export const AHEAD = 0.08;
-
-/** The handle's way when a key leaves it out (camera space). */
-const GRIP: Vec3 = [0, Math.SQRT1_2, Math.SQRT1_2];
-
 /** A Catmull-Rom curve through b and c, `e` of the way from b, a before and d after them. */
 const spline = (a: Vec3, b: Vec3, c: Vec3, d: Vec3, e: number): Vec3 =>
   [0, 1, 2].map(i => {
@@ -96,16 +91,17 @@ const spline = (a: Vec3, b: Vec3, c: Vec3, d: Vec3, e: number): Vec3 =>
 
 /** How a leg runs (PACE): `x` of its time to the share of its way. */
 const paced = (pace: number | undefined, x: number) =>
-  pace == PACE.IN ? x * x * (0.6 + 0.4 * x) : pace == PACE.OUT ? 1 - (1 - x) ** 2.4 : ease(x);
+  pace == PACE.IN
+    ? x * x * (PACED_IN[0] + PACED_IN[1] * x)
+    : pace == PACE.OUT
+      ? 1 - (1 - x) ** PACED_OUT
+      : ease(x);
 
 /**
  * The way back to the hold: out of the pause a little quicker than it lands, so it settles in
  * rather than stops (an ease whose end is longer than its start).
  */
-export const homing = (x: number) => ease(Math.min(1, Math.max(0, x)) ** 0.8);
-
-/** How far the wrist trails the hand, seconds. */
-const LAG = 0.012;
+export const homing = (x: number) => ease(Math.min(1, Math.max(0, x)) ** HOMING);
 
 /** The keys of a motion that runs as one curve, as flow() reads them. */
 const curves = new WeakMap<Motion, number[][]>();
@@ -139,9 +135,6 @@ const at = (m: Motion, t: number): [Vec3, Vec3, number, Vec3, Vec3?] => {
   const fing = k[0][5] && way(n => key(n)[5]!);
   return [on(1), on(2), w, way(n => key(n)[3] ?? GRIP), fing];
 };
-
-/** Seconds a wind-up dropped before its release takes to go back to the hold. */
-const DROP = 0.2;
 
 /**
  * The time in the motion `m` of `t` seconds from the click of `w`'s throw: a wind-up shorter than
@@ -210,7 +203,7 @@ export const throwOf = (
     hand,
     pole,
     before: since < m.release,
-    gone: since >= m.release && since < (m.grab ?? m.out[0] + 0.04),
+    gone: since >= m.release && since < (m.grab ?? m.out[0] + GONE),
     axis,
     fing,
     since,
@@ -230,12 +223,9 @@ export const letGo = (p: PlayerState, head: Vec3, kind: number): Vec3 => {
  * moment after the right begins, held through the release and the pause, back with the right hand.
  */
 export const counterOf = (m: Motion, t: number): number =>
-  ease(span(t, 0.02, m.release + 0.02)) * (1 - homing(span(t, m.out[0] - 0.03, m.out[1] + 0.05)));
+  ease(span(t, COUNTERING_START, m.release + COUNTERING_START)) *
+  (1 - homing(span(t, m.out[0] + COUNTERING_BACK[0], m.out[1] + COUNTERING_BACK[1])));
 
-/** The left hand while a throwing weapon is in the right: hanging loose before the belly (right, up, forward from the eye). */
-const FREE: Vec3 = [-0.08, -0.62, 0.2];
-/** How it draws back and out to the left through a throw, the shoulders turning with the right arm. */
-const COUNTER: Vec3 = [-0.12, 0.08, -0.1];
 /**
  * Puts the left arm of `q`, `take` of the way, loose before the belly while the right hand has a
  * weapon to throw, drawn back `counter` of the way: from `eye` in the body's level frame `[x, u, f]`
@@ -249,7 +239,7 @@ export const freeLeft = (
   counter = 0,
   by?: Vec3,
 ) => {
-  if (take < 0.002) {
+  if (take < UNTAKEN) {
     return;
   }
   const to = (v: Vec3): Vec3 => [0, 1, 2].map(i => x[i] * v[0] + u[i] * v[1] + f[i] * v[2]) as Vec3;
@@ -257,7 +247,7 @@ export const freeLeft = (
   // The hand's axis across the body, the elbow down and out.
   const off = by ?? mix([0, 0, 0], COUNTER, counter);
   const hand = add(FREE, off);
-  wield(held, solve(held), J.ARM_L, add(eye, to(hand)), unit(add(x, f)), to([-0.6, -1, -0.2]));
+  wield(held, solve(held), J.ARM_L, add(eye, to(hand)), unit(add(x, f)), to(FREE_ELBOW));
   for (const j of [J.ARM_L - 1, J.ARM_L, J.ARM_L + 1, J.ARM_L + 2]) {
     q.rot[j] = slerp(q.rot[j], held.rot[j], take);
   }
@@ -269,7 +259,7 @@ export const freeLeft = (
  */
 export const throwArm = (q: Pose, th: Throw, eye: Vec3, [x, u, f]: Vec3[], take: number) => {
   const w = th.w * take;
-  if (w < 0.002) {
+  if (w < UNTAKEN) {
     return;
   }
   const to = (v: Vec3): Vec3 => [0, 1, 2].map(i => x[i] * v[0] + u[i] * v[1] + f[i] * v[2]) as Vec3;

@@ -10,6 +10,14 @@ import type { Lod } from '../shape/cache';
 import { layer } from '../shape/emit';
 import { ring } from '../shape/lathe';
 import { NINJA_IRON, NINJA_STEEL } from './parts';
+import {
+  SHURIKEN_RING,
+  POINT_LONG,
+  POINT_RADII,
+  POINT_OUT,
+  POINT_SWEEP,
+  POINT_FLAT,
+} from './data/arms';
 
 export { BAMBOO, CORD, FEATHER, LACQUER, NINJA_IRON, NINJA_STEEL } from './parts';
 export * from './bow';
@@ -22,18 +30,27 @@ export const shuriken = (lod: Lod): number[] =>
   once(`shuriken ${lod}`, () => {
     const out: number[] = [];
     // The ring: its axis up.
-    ring(out, 0.016, 0.006, lod, [0, 0, 0], basis(0, Math.PI / 2), NINJA_IRON, SHINE);
+    ring(
+      out,
+      SHURIKEN_RING[0],
+      SHURIKEN_RING[1],
+      lod,
+      [0, 0, 0],
+      basis(0, Math.PI / 2),
+      NINJA_IRON,
+      SHINE,
+    );
     for (let k = 0; k < 4; k++) {
       // Each point a flattened cone out from the ring, swept 12° off the radius.
       const yaw = (k * TAU) / 4;
       const from = out.length;
       place(
         out,
-        solid(lod, 0.05, [0.017, 0.013, 0.006, 0], [1, 0]),
-        [Math.sin(yaw) * -0.014, 0, Math.cos(yaw) * -0.014],
-        basis(yaw + 0.21, 0),
+        solid(lod, POINT_LONG, POINT_RADII, [1, 0]),
+        [Math.sin(yaw) * POINT_OUT, 0, Math.cos(yaw) * POINT_OUT],
+        basis(yaw + POINT_SWEEP, 0),
         [0, 0, 0],
-        [1, 0.16, 1],
+        [1, POINT_FLAT, 1],
         NINJA_STEEL,
       );
       layer(out, from, SHINE);

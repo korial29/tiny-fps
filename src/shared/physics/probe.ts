@@ -48,14 +48,20 @@ const faceDist = (b: Brush, p: Pos, side: number, reach: number, wide = 0): numb
 
 /**
  * The gap between the cylinder and a wall on `side` that covers the body from the knees to the
- * head and is within WALL_REACH (the nearest one), or undefined when there is none.
+ * head and is within WALL_REACH (the nearest one), or undefined when there is none. With `grip`,
+ * only a wall the xenomorph can hold: never a `slick` one (a map's bound, Landfall's forest).
  */
-export const wallGap = (p: Pos, w: World, side: number): number | undefined => {
+export const wallGap = (p: Pos, w: World, side: number, grip = false): number | undefined => {
   let best: number | undefined;
   for (const i of near(w, p.x, p.z, PLAYER_R + WALL_REACH)) {
     const b = w.def.brushes[i];
     const d = faceDist(b, p, side, WALL_REACH);
-    if (d !== undefined && b.min[1] < p.y + STEP_H && b.max[1] > p.y + PLAYER_H) {
+    if (
+      d !== undefined &&
+      !(grip && b.slick) &&
+      b.min[1] < p.y + STEP_H &&
+      b.max[1] > p.y + PLAYER_H
+    ) {
       best = Math.min(best ?? Infinity, Math.max(0, d - PLAYER_R));
     }
   }
@@ -146,7 +152,8 @@ interface Hold {
 
 /**
  * The wall on `side` the xenomorph can hold: faces within WALL_REACH that rise CLING_HOLD over its
- * feet and start under its head; undefined when there is none.
+ * feet and start under its head, none `slick` (the user, 2026-12-06: on Landfall it climbed the
+ * forest's 40 m solid and walked over the trees); undefined when there is none.
  */
 export const holdAt = (p: Pos, w: World, side: number): Hold | undefined => {
   const { a, sign } = along(p, side);
@@ -154,7 +161,7 @@ export const holdAt = (p: Pos, w: World, side: number): Hold | undefined => {
   for (const i of near(w, p.x, p.z, PLAYER_R + WALL_REACH)) {
     const b = w.def.brushes[i];
     const d = faceDist(b, p, side, WALL_REACH);
-    if (d !== undefined && b.max[1] > p.y + CLING_HOLD && b.min[1] < p.y + PLAYER_H) {
+    if (d !== undefined && !b.slick && b.max[1] > p.y + CLING_HOLD && b.min[1] < p.y + PLAYER_H) {
       const gap = Math.max(0, d - PLAYER_R);
       best = {
         gap: Math.min(best?.gap ?? Infinity, gap),

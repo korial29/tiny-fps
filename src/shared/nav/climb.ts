@@ -32,7 +32,7 @@ export const holds = (
   lo: number,
   hi: number,
 ): boolean => {
-  const start = wallGap({ x, y: lo, z }, w, side);
+  const start = wallGap({ x, y: lo, z }, w, side, true);
   if (start === undefined) {
     return false;
   }

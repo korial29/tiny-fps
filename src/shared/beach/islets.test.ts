@@ -7,6 +7,7 @@ import { BEACH, FRAME, HULL, ISLETS, SPIRES, STEPS, ZED, isletOf, walked } from 
 import { DOUBLE_JUMP_SPEED, GRAB_MAX, GRAB_MIN } from '../constants/movement';
 import { GRAVITY, JUMP_SPEED, SWIM_DEPTH } from '../constants/core';
 import { KEY, MODE } from '../types';
+import { KITS, ROLE } from '../kit';
 import { build } from '../world';
 
 const world = build(BEACH);
@@ -80,6 +81,27 @@ describe('Landfall islets', () => {
     }
   });
 
+  it('lets the xenomorph climb out onto a low one with forward, and up any islet, column or spire square on with the sprint (the user, 2026-12-06)', () => {
+    for (const l of [...ISLETS, ...STEPS, ...SPIRES]) {
+      const { top } = isletOf(l);
+      for (const [k, [ux, uz]] of BEARINGS.entries()) {
+        // A high one is held by a face it is square to: from between two, the hands slide off a
+        // column's corner.
+        if (!low(top) && k % 2) {
+          continue;
+        }
+        const s = afloat(l, ux, uz);
+        s.kit = KITS[ROLE.XENO];
+        const yaw = toward(s.p.x, s.p.z, l[0], l[1]);
+        const keys = low(top) ? KEY.FORWARD : KEY.FORWARD | KEY.SPRINT;
+        s.until(p => p.ground && p.mode === MODE.GROUND, keys, yaw, 300);
+        const at = `islet ${l[0].toFixed(1)}, ${l[1].toFixed(1)} from ${ux.toFixed(1)}, ${uz.toFixed(1)}`;
+        expect(s.modes.has(low(top) ? MODE.CLIMB : MODE.CLING), at).toBe(true);
+        expect(s.p.y, at).toBeCloseTo(top, 4);
+      }
+    }
+  });
+
   it('lets a swimmer climb onto a float in the lagoon', () => {
     // The first float, 0.35 m over the water: swum at from the west.
     const s = new Sim(structuredClone(Sim.at(world).p), world).put(13.5, FEET - 0.4, 142.5);
@@ -90,7 +112,7 @@ describe('Landfall islets', () => {
     expect(s.p.y).toBeCloseTo(0.35, 4);
   });
 
-  it('stands the power-ups high, out of reach from the water and from the islets round them', () => {
+  it('stands the power-ups high, out of a man’s reach from the water and from the islets round them', () => {
     expect(isletOf(SPIRES[0]).top).toBeGreaterThan(5.5);
     expect(isletOf(SPIRES[1]).top).toBeGreaterThan(isletOf(SPIRES[0]).top);
     for (const l of [...STEPS, ...SPIRES]) {

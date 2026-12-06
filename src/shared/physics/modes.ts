@@ -7,7 +7,7 @@ import {
   SLIDE_MIN_SPEED,
   WALLRUN_GRAVITY,
 } from '../constants/movement';
-import { SWIM_ACCEL, SWIM_RISE, SWIM_SPEED } from '../constants/core';
+import { SWIM_RISE } from '../constants/core';
 
 import { EV, KEY, MODE, SIDE } from '../types';
 import type { PlayerState } from '../types';
@@ -25,8 +25,8 @@ import { grab } from './ledge';
 import { onGround, air } from './ground';
 
 /**
- * A body that sank (walked out along the bed, or fell in) more than the margin under the swimming
- * level starts to swim, put back on the level at once. The margin is above the one fly() takes
+ * A body that sank (walked out along the bed, fell in, or the xenomorph climbed down a wall into
+ * it) more than the margin under the swimming level starts to swim, put back on the level at once. The margin is above the one fly() takes
  * for a floor, so a swimmer over a bed that rises to the level lands and does not turn back.
  */
 export const wade = (p: PlayerState, w: World): void => {
@@ -38,7 +38,8 @@ export const wade = (p: PlayerState, w: World): void => {
       p.mode === MODE.AIR ||
       p.mode === MODE.CROUCH ||
       p.mode === MODE.SLIDE ||
-      p.mode === MODE.WALLRUN
+      p.mode === MODE.WALLRUN ||
+      p.mode === MODE.CLING
     )
   ) {
     return;
@@ -54,17 +55,19 @@ export const wade = (p: PlayerState, w: World): void => {
  * Afloat: slowly toward the wished direction, no jump, no dash, no gravity. With FORWARD or BACK
  * he swims where he looks, down when he looks down (a dive) and back up when he looks up, never
  * over the surface; with neither he drifts up to it. On the bed he rests, and where the bed
- * rises to the surface he is put on his feet.
+ * rises to the surface he is put on his feet. The class sets the pace (kit.swim, kit.stroke).
  */
 export const swim = (p: PlayerState, w: World, c: Ctl): void => {
-  const k = Math.min(1, SWIM_ACCEL * DT);
+  const k = Math.min(1, c.kit.stroke * DT);
+  const pace = c.kit.swim;
   const top = surface(w);
   const f = (c.keys & KEY.FORWARD ? 1 : 0) - (c.keys & KEY.BACK ? 1 : 0);
   // Diving takes the pace sideways too; looking up at the surface does not slow him.
   const flat = f !== 0 && (p.pitch < 0 || p.y < top - SKIN) ? Math.cos(p.pitch) : 1;
-  p.vx += (c.wx * SWIM_SPEED * flat - p.vx) * k;
-  p.vz += (c.wz * SWIM_SPEED * flat - p.vz) * k;
-  p.vy += ((f !== 0 ? f * Math.sin(p.pitch) * SWIM_SPEED : SWIM_RISE) - p.vy) * k;
+  p.vx += (c.wx * pace * flat - p.vx) * k;
+  p.vz += (c.wz * pace * flat - p.vz) * k;
+  p.vy += ((f !== 0 ? f * Math.sin(p.pitch) * pace : SWIM_RISE) - p.vy) * k;
+  const speed: [number, number, number] = [len(p.vx, p.vz), p.vx, p.vz];
   fly(p, w, heightOf(p), 0, false, c.bodies);
   // Near the surface, swimming forward against a top low enough (GRAB_MIN to GRAB_MAX over the
   // feet): he takes hold of it and pulls himself straight up onto it, from where he is (the user,
@@ -75,6 +78,12 @@ export const swim = (p: PlayerState, w: World, c: Ctl): void => {
     grab(p, ledge, c.kit.dashes);
     [p.x, p.z] = [x, z];
     enter(p, MODE.CLIMB);
+    return;
+  }
+  // The xenomorph takes hold of a wall too high to pull itself onto, as it does from a floor
+  // (clingTo: forward and the sprint held), and climbs out up it (the user, 2026-12-06: the rocks
+  // of the power-ups were out of its reach from the water).
+  if (p.y >= top - 0.3 && clingTo(p, w, c, speed)) {
     return;
   }
   // Where the floor under him is at the surface's level or over it, he stands on it.

@@ -12,6 +12,7 @@ import type { World } from '../../shared/world';
 import { createFace, dashing } from '../expression';
 import { CH } from '../features';
 import { createFours } from '../xeno/fours';
+import { createSwim } from '../xeno/swim/swim';
 import { createGait } from '../gait/create';
 import type { Floor, Seat } from '../gait/types';
 import { basis } from '../mesh';
@@ -88,11 +89,14 @@ export const createRunner = (
   gait.update(p, 0, undefined, seat);
   const fours = look?.role === ROLE.XENO ? createFours() : undefined;
   fours?.update(p, 0);
+  const swim = look?.role === ROLE.XENO ? createSwim() : undefined;
+  swim?.update(p, 0);
   return {
     seat,
     p: { ...p },
     gait,
     fours,
+    swim,
     dash: +dashing(p),
     since: 1e3,
     wind: newWind(),

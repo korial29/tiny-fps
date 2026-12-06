@@ -242,6 +242,8 @@ export const stance = (r: Runner) => {
       pose = { ...pose, rot: pose.rot.map((q, j) => slerp(q, m.rot[j], k)) };
     }
     pose = r.fours?.apply(pose) ?? pose;
+    // In the water it swims as an eel does (swim/swim.ts), whatever the gait under it.
+    pose = r.swim?.apply(pose) ?? pose;
     if (mate) {
       // After the kill it hops back off him on an arc (FEAST.HOP), its head still at his.
       // It pushes off: slow at first.

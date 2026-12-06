@@ -8,6 +8,7 @@ import type { Livery } from '../deathmatch/livery';
 import type { Face } from '../expression';
 import type { Prey } from '../xeno/feast/pummel';
 import type { Fours } from '../xeno/fours';
+import type { Swim } from '../xeno/swim/swim';
 import type { Gait, Seat } from '../gait/types';
 import type { Ease } from '../hunter/motion';
 import type { Piece } from '../limbs';
@@ -32,6 +33,8 @@ export interface Runner {
   gait: Gait;
   /** The xenomorph's gait on all fours (fours.ts): none for the others. */
   fours?: Fours;
+  /** The xenomorph swimming (xeno/swim/swim.ts): none for the others. */
+  swim?: Swim;
   /** Posed to threaten, the xenomorph of the menu's picture (menace()). */
   menace?: boolean;
   /** How much of a dash it is in, eased from 0 to 1: the length of the streaks. */

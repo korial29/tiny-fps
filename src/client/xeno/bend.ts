@@ -18,6 +18,7 @@ import { SIDES } from './common';
 import type { Solved } from './common';
 import { HOOKED, blade, firstOf, shapeOf, stingOf, sweep } from './tail';
 import type { Lash } from './tail';
+import type { Wave } from './swim/wave';
 
 /** The vertebrae from the root with a frame at each ring (bent()): there the curve turns hardest. */
 export const DENSE = 2;
@@ -111,8 +112,9 @@ export const bent = (
   lod: number,
   fours = 0,
   look?: Pick<PlayerState, 'yaw' | 'pitch'>,
+  swim?: Wave,
 ) => {
-  const shaped = shapeOf(s, t, run, lash, fours, look);
+  const shaped = shapeOf(s, t, run, lash, fours, look, swim);
   const { curve } = shaped;
   const { m, z, n, total } = straightOf(lod);
   // Frame 0 the first ring's, on the pelvis; then one at each ring of the first DENSE vertebrae,

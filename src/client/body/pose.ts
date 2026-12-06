@@ -40,6 +40,7 @@ import {
   counter,
 } from './fingers';
 import { CURLS, ROLLS, devour, loop, strokeHand } from './motion';
+import { swimHand } from '../xeno/swim/hand';
 import { HANDS, across, along, outOf, reach, shrug, trunkOf, upright } from './reach';
 import type { Trunk } from './reach';
 import type { Body } from './types';
@@ -283,7 +284,11 @@ export const poseOf =
       const toWall = st.w.wall * clamp(st.side * sd) * (st.me?.railed ? 1 - st.w.gun : 1);
       h = mix(h, [0.42, -0.16, 0.42], toWall);
       h = mix(h, sd > 0 ? [0.36, -0.26, 0.38] : [0.28, -0.1, 0.42], st.w.slide);
-      h = mix(h, strokeHand(st.swimPh, sd, strokeShare(st.me ? speedOf(st.me) : 0)), st.w.swim);
+      // The xenomorph swims as an eel, its arms back along its flanks (xeno/swim/hand.ts).
+      const swum = st.xeno
+        ? swimHand(st.swim, sd)
+        : strokeHand(st.swimPh, sd, strokeShare(st.me ? speedOf(st.me) : 0));
+      h = mix(h, swum, st.w.swim);
       // Reeling from a tackle: the hands thrown out and up, flailing against each other.
       const flail = Math.sin(st.clock * 12 + (sd > 0 ? Math.PI : 0));
       // A punch (no weapon at all, FIRE) drives the striking fist of its blow (SIDE) up to the

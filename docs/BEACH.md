@@ -75,6 +75,11 @@ building.
 
 Target: 300,000 vertices at most (Tranquility: 436,467), match-frame JavaScript under 8 ms.
 
+Racks (`shared/beach/camp.ts`): the gun and katana racks under the shelters, the rail by the water
+(38, 156), the rifle by the trees (84, 185), the rocket launcher on the sand by the wing (52, 180) and
+the flak super shotgun on the open strand (60, 199), all on the sand as walked and mirrored for blue
+(the user, 2026-12-06). Every map of `MAPS` gives each team all six (`shared/maps.test.ts`).
+
 ## As built (2026-11-25)
 
 - The solid east edge is a ghost wall at x = 95 (`EDGE.east`), just behind the first trunks; the

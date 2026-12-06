@@ -122,8 +122,10 @@ Bot-only matches, headless, 16 minutes each, 8 bots (`npm run botmatch`: `BOTMAT
 taken, the deaths, the falls, the blocks (5 s without moving), the time stopped on the way and the
 abrupt turns of the look, the bots' shots, hits and frags. The bench also records the total time
 both flags are carried and the longest uninterrupted exchange in each match. One match is noise:
-the same code can give twice the captures from one match to the next, so a change is judged on 24
-matches or more, against master.
+the same code can give twice the captures from one match to the next, so a change is judged on 12
+matches of 8 minutes (`BOTMATCH_MINUTES=8`) on the affected map, against master, and on 24 only
+when the gap is within the noise and the decision depends on it (the user, 2026-12-06: the 24
+matches of 16 minutes took too long).
 
 Sources: [UT2004 bot internal variables](<https://wiki.beyondunreal.com/UE2:Bot_internal_variables_(UT2004)>),
 [UT2003 AI for level designers](https://www.zx.net.nz/mirror/unreal.epicgames.com/ut2ai.htm),

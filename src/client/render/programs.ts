@@ -1,5 +1,6 @@
 import type { World } from '../../shared/world';
-import { DEPTH_UNIFORMS, UNIFORMS, VERT, fragOf, mirrors, moonly } from './shader';
+import { orbed } from './scenery/registry';
+import { DEPTH_UNIFORMS, UNIFORMS, VERT, fragOf, mirrors } from './shader';
 import type { Setter, Variant } from './shader';
 import type { Decor } from './scene';
 import { linkProgram } from './program';
@@ -126,7 +127,7 @@ export const createPrograms = (
       [P.land, P.bodies, P.globed, P.shade] = [
         variant('LAND'),
         variant('FLESH'),
-        moonly(world.def) ? variant('ORB') : undefined,
+        orbed(world.def) ? variant('ORB') : undefined,
         // The vertex shader's uniforms alone: the depth's fragment shader reads none.
         variant('DEPTH', DEPTH_UNIFORMS),
       ];

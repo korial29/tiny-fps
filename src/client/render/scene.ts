@@ -1,12 +1,6 @@
 import type { World, WorldDef } from '../../shared/world';
-import { lagoon, shore } from '../landfall/shore';
-import { plumes } from '../landfall/smoke';
 import type { Vec3 } from '../mesh';
-import { trees } from '../city/skyline';
-import { street } from '../city/street';
 import { city, level } from './level';
-import { drive } from '../tasks';
-import { vision, zones } from '../vision';
 import type { Look } from '../rover/draw';
 import type { Instances } from '../instances/types';
 import type { Detail, DetailLayout, DrawnDetail } from './detail/detail';
@@ -59,22 +53,9 @@ export const town = (world: World, d = BARE): number[] => {
 };
 
 /**
- * A map's own scenery, loaded with its chunk before the renderer is made (decor()): its ground drawn
- * once, and on the moon the Earth (`sky`, the ground's last vertices) and where it stands.
+ * A map's own scenery, loaded with its chunk before the renderer is made (decor()): its land, its
+ * sky, the Earth's place, glass drawn blended after the rest (Landfall's canopy), and its GLSL.
  */
-/** A map's own scenery: its land, its sky, the Earth's place, glass drawn blended after the rest (Landfall's canopy), and its rocks' GLSL. */
-/** Metres a tile of Decor.grass spans: the runs it is culled by. */
-export const GRASS_TILE = 16;
-/** Metres from the eye within which a tile of Decor.grass is drawn. */
-export const GRASS_REACH = 20;
-/** Metres from the eye within which a tile of its far shapes (Decor.grassFar) is drawn. */
-export const GRASS_FAR = 60;
-
-/** Metres from the eye within which a palm is drawn finely (and casts a shadow); cheaply past it (instances/cull.ts). */
-export const GROVE_NEAR = 20;
-/** Metres past which no palm is drawn: the far end of the beach, the hills behind standing for the forest there. */
-export const GROVE_FAR = 100;
-
 export type Decor = {
   land: number[];
   sky: number[];
@@ -94,12 +75,12 @@ export type Decor = {
   car?: Look;
   /**
    * Fine detail drawn only near the eye and casting no shadow (Landfall's ferns, fronds and
-   * flowers), its triangles in tiles of GRASS_TILE metres so that a run of them is a tile.
+   * flowers), its triangles in tiles of the grass layer's tile size (landfall/constants.ts GRASS_TILE) so that a run of them is a tile.
    */
   grass?: number[];
   /**
    * How many of Decor.grass's first vertices are the plants' far shapes, a few triangles each, in
-   * tiles of their own: drawn from where the fine ones thin out (GRASS_REACH) to GRASS_FAR, so the undergrowth does not end at 20 m.
+   * tiles of their own: drawn from where the fine ones thin out (GRASS_REACH) to GRASS_FAR (landfall/constants.ts), so the undergrowth does not end at 20 m.
    */
   grassFar?: number;
   /** What is drawn by instance (instances/): Landfall's palms, a few variants drawn finely near the eye and cheaply far from it. */
@@ -146,86 +127,6 @@ export interface City {
 
 /** No scenery: a map drawn as the city (townly()) then has its brushes and the skyline's, plain, without Highline's look (City). */
 export const BARE: Decor = { land: [], sky: [] };
-
-/** The scenery of each map already loaded: it is the same each time the map is played. */
-export const decors = new Map<WorldDef, Decor>();
-
-/**
- * The scenery of the map `def`, a promise of it unless it was loaded before: from Tranquility's,
- * Landfall's, Seraphfall's or, for a map drawn as the city (Highline), Highline's chunk.
- */
-export const decor = (def: WorldDef): Decor | Promise<Decor> => {
-  const had = decors.get(def);
-  if (had) {
-    return had;
-  }
-  const keep = (d: Decor) => (decors.set(def, d), d);
-  return (
-    def.scenery === 'moon'
-      ? import('../tranquility').then(m => drive(m.default(def)))
-      : def.scenery === 'seraph'
-        ? import('../seraphfall').then(m => drive(m.default()))
-        : def.scenery === 'beach'
-          ? import('../landfall').then(m => drive(m.default(def)))
-          : import('../highline').then(m => m.default())
-  ).then(keep);
-};
-
-/**
- * A map's vertices drawn once (scenery()), and where its small detail lies among them, the last of
- * them (render/detail/): undefined on a map that hands none.
- */
-export interface Scenery {
-  v: number[];
-  detail?: DetailLayout;
-}
-
-/**
- * All the map's vertices, drawn once: the city (on the moon and the beach, `d` instead), the
- * brushes, the street under them, the parks' trees, the runner's red and the team zones; last
- * Highline's small detail (townOf()), laid out by the detail module, which draws it by distance.
- */
-export const sceneryOf = (world: World, d = BARE): Scenery => {
-  const { scenery: kind } = world.def;
-  if (kind === 'moon' || kind === 'beach' || kind === 'seraph') {
-    return { v: land(world, d) };
-  }
-  const t = townOf(world, d);
-  const v = [
-    ...t.base,
-    ...street(world.def),
-    ...trees(world.def),
-    ...vision(world.def),
-    ...zones(world.def),
-  ];
-  if (!t.detail) {
-    return { v };
-  }
-  const laid = d.city!.lay(t.detail);
-  return { v: v.concat(laid.v), detail: laid.at };
-};
-
-/** All the map's vertices, drawn once (sceneryOf()). */
-export const scenery = (world: World, d = BARE): number[] => sceneryOf(world, d).v;
-
-/** The vertices of a map with scenery of its own (`d`), drawn once: its brushes, `d`'s, the runner's red and the team zones. */
-const land = (world: World, d: Decor): number[] =>
-  world.def.scenery === 'moon'
-    ? [...level(world), ...d.land, ...vision(world.def), ...zones(world.def), ...d.sky]
-    : world.def.scenery === 'beach'
-      ? [
-          ...level(world),
-          ...shore(world.def),
-          ...d.land,
-          ...vision(world.def),
-          ...zones(world.def),
-          ...(d.grass ?? []),
-          ...(d.glass ?? []),
-          ...plumes(world.def, d.blazes),
-          ...lagoon(world.def),
-        ]
-      : // Seraphfall (docs/SERAPH.md): its brushes are ghosts, the angel drawn over them is its chunk's (seraph/).
-        [...level(world), ...d.land, ...vision(world.def), ...zones(world.def), ...(d.veil ?? [])];
 
 /** The height the fog layer is anchored at: the lowest top of the world, so that at a roof the layer is a few percent of the haze at most. */
 export const fogRef = ({ brushes }: WorldDef) => Math.min(...brushes.map(b => b.max[1]));

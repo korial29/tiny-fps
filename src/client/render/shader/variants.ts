@@ -3,6 +3,7 @@ import { ROLE, rolesOf } from '../../../shared/kit';
 import type { WorldDef } from '../../../shared/world';
 import { FRAG } from './frag';
 import { mirrors } from './mirrors';
+import { definesOf, printed } from '../scenery/registry';
 
 /**
  * GLSL of the city's own surfaces (CITY), which Highline's chunk brings (Decor.city): each piece
@@ -17,6 +18,11 @@ export interface CityGlsl {
   spec: string;
 }
 
+/**
+ * The scene's fragment shader for a program of `kind` on the map `def`: the registered sceneries'
+ * defines (render/scenery/registry.ts) around the program's own, and the map's chunk's GLSL
+ * (Decor) at its places.
+ */
 export const fragOf = (
   def: Pick<WorldDef, 'scenery' | 'seam' | 'relief' | 'helmets'> &
     Partial<Pick<WorldDef, 'brushes'>>,
@@ -28,28 +34,19 @@ export const fragOf = (
   fade = '',
   matter = '',
   city?: CityGlsl,
-) =>
-  FRAG.replace(
+) => {
+  /** The map's own program (LAND and its variants), not what moves on it. */
+  const land = kind.startsWith('LAND');
+  return FRAG.replace(
     '\n',
-    `\n#define ${kind}\n${moonly(def) ? '#define MOON\n' : ''}${def.scenery === 'seraph' ? '#define SERAPH\n' : ''}${def.scenery === 'beach' && kind.startsWith('LAND') ? '#define BEACH\n' : ''}${printed(def) && kind.startsWith('LAND') ? '#define PRINTS\n' : ''}${kind.startsWith('LAND') && mirrors(def.brushes) ? '#define MIRROR\n' : ''}${rolesOf(def).includes(ROLE.NINJA) && kind != 'LAND' ? '#define NINJA\n' : ''}${sight ? '#define VISION\n' : ''}${townly(def) && kind.startsWith('LAND') ? '#define CITY\n' : ''}`,
+    `\n#define ${kind}\n${definesOf(def, land)}${printed(def) && land ? '#define PRINTS\n' : ''}${land && mirrors(def.brushes) ? '#define MIRROR\n' : ''}${rolesOf(def).includes(ROLE.NINJA) && kind != 'LAND' ? '#define NINJA\n' : ''}${sight ? '#define VISION\n' : ''}${definesOf(def, land, true)}`,
   )
     .replace('//ROCK', rock && `if(abs(L-${TEX.ROCK}.)<.5)${rock}`)
-    .replace('//GLAZE', kind.startsWith('LAND') ? glaze : '')
-    .replace('//FOREST', kind.startsWith('LAND') ? forest : '')
-    .replace('//MATTER', kind.startsWith('LAND') ? matter : '')
+    .replace('//GLAZE', land ? glaze : '')
+    .replace('//FOREST', land ? forest : '')
+    .replace('//MATTER', land ? matter : '')
     .replace('//FADE', fade)
     .replace(/\/\/CITY_(\w+)/g, (_, k: string) =>
-      kind.startsWith('LAND') ? (city?.[k.toLowerCase() as keyof CityGlsl] ?? '') : '',
+      land ? (city?.[k.toLowerCase() as keyof CityGlsl] ?? '') : '',
     );
-
-/** A map whose ground takes footprints (createPrints): Landfall's sand, the moon's regolith. */
-export const printed = (def: Pick<WorldDef, 'scenery' | 'relief'>) =>
-  !!def.relief && (def.scenery === 'beach' || def.scenery === 'moon');
-
-/** A map with the moon's sky: its globe, stars and craters. Not the beach, whose sand is a relief too. */
-export const moonly = (def: Pick<WorldDef, 'scenery' | 'seam' | 'relief'>) =>
-  def.scenery === 'moon' || def.seam !== undefined || (!!def.relief && def.scenery !== 'beach');
-
-/** A map drawn as the city (scene.ts town()): Highline and the test course, whose shader reads Highline's surfaces (CITY). */
-export const townly = (def: Pick<WorldDef, 'scenery'>) =>
-  def.scenery === undefined || def.scenery === 'city';
+};

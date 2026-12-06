@@ -137,9 +137,17 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     `simulate`, `scene` (`observe`, `ride`), `feel` (`feel`, `animate`),
     `camera`, `fight` and `draw` (`draw`, `overlay`)),
   - the scenery of Tranquility and Landfall, and Highline's look, in chunks of
-    their own loaded with the map (`decor()` in `render.ts`: `tranquility.ts`,
-    `landfall.ts`, `highline.ts`; each lazy chunk has its budget in
-    `scripts/size.mjs`). Highline's chunk brings `Decor.city`: the bevelled
+    their own loaded with the map (`decor()` in `render/scenery/decor.ts`:
+    `tranquility.ts`, `landfall.ts`, `seraphfall.ts`, `highline.ts`; each lazy
+    chunk has its budget in `scripts/size.mjs`). Each kind of scenery registers
+    itself in `maps/sceneries.ts` (`MapScenery`, `render/scenery/types.ts`): its
+    chunk's `import()`, its vertices and draw layers (`heavens`, `veil`, `grass`,
+    `glass`, `smoke`, `sea`, which `render/ground.ts` counts by role), its shader
+    defines and capabilities (`orbed()`, `printed()`, `starry()`) and its GLSL at
+    the named places of the scene's fragment shader (`hook()`, `fold()` in
+    `render/scenery/registry.ts`). The generic renderer names no map: a new map
+    adds its entry there (`moonscape/scenery.ts`, `landfall/scenery.ts`,
+    `seraph-sky/scenery.ts`, `city/scenery.ts`). Highline's chunk brings `Decor.city`: the bevelled
     brushes and dressing (`highline/`: `town.ts`, `dress.ts`, `bevel.ts`...), its
     surfaces and their shader code (`highline/surface/`) and the detail
     module's `layDetail()`, `createDetail()` and simple program; a city map
@@ -404,7 +412,7 @@ the room plays `MAPS[rules.map]`, or the `WorldDef` given to its constructor.
 unknown key is Highline):
 
 Key / `WorldDef` / Entry file (its pieces) / Client scenery (`WorldDef.scenery`,
-`decor()` in `render/scene.ts`) / Air and song (`AIRS`, `SONGS`) / Doc
+`decor()` in `render/scenery/decor.ts`, entry in `maps/sceneries.ts`) / Air and song (`AIRS`, `SONGS`) / Doc
 
 - `highline` / `HIGHLINE` / `src/shared/map.ts` / none of its own: the city, the
   street and the skyline / no air, `sky()`: `PLAN.md`

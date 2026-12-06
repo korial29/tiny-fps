@@ -1,6 +1,7 @@
 import type { World } from '../../shared/world';
 import { SAMPLES } from './constants';
-import { POST_FRAG, POST_VERT, moonly } from './shader';
+import { orbed } from './scenery/registry';
+import { POST_FRAG, POST_VERT } from './shader';
 import { linkProgram } from './program';
 import type { Target, Targets } from './types';
 
@@ -84,7 +85,7 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World): Offsc
       T.made = [w, h];
       T.hdr = target(w, h);
       // The globe keeps its alpha: the crater fades into it by that share (Og in FRAG).
-      T.orb = !moonly(world.def) ? undefined : target((w + 1) >> 1, (h + 1) >> 1, wide);
+      T.orb = !orbed(world.def) ? undefined : target((w + 1) >> 1, (h + 1) >> 1, wide);
       // The blurs keep 16-bit floats: at 11 and 10 bits their sums moved the halos by up to 15 levels.
       T.bloom = [1, 2, 3].map(i =>
         [0, 1].map(() => target(w >> i || 1, h >> i || 1, wide)),

@@ -12,6 +12,6 @@ export {
   QUILT,
   RELIEF,
 } from './shader/tuning';
-export { FRAG, MIRROR_NEAR, MIST } from './shader/frag';
+export { FRAG, MIRROR_NEAR } from './shader/frag';
 export { MIRROR_BOXES, MIRROR_REACH, MIRROR_STEP, mirrorBoxes, mirrors } from './shader/mirrors';
-export { fragOf, moonly, printed } from './shader/variants';
+export { fragOf } from './shader/variants';

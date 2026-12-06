@@ -5,12 +5,9 @@
 import { BUNKER, STEP, ZED } from '../../shared/beach';
 import { slab } from '../station/kit';
 import type { Out } from '../station/kit';
+import { DOWN_NOSE, NOSE, SEAM, TREAD, WALL } from './data/drawn';
 
 const MID = ZED / 2;
-const WALL = [0.4, 0.4, 0.38];
-const SEAM = [0.25, 0.25, 0.24];
-const TREAD = [0.44, 0.44, 0.42];
-const NOSE = [0.22, 0.22, 0.21];
 
 export const shaft = (o: Out) => {
   const { HATCH, STAIR, FLOOR, LOW, W, ROOF, STEPS, ROOM, DOWN } = BUNKER;
@@ -41,11 +38,6 @@ export const shaft = (o: Out) => {
     const [x0, x1] = [ROOM[0] + (run / n) * k, ROOM[0] + (run / n) * (k + 1)];
     const y = FLOOR - ((FLOOR - LOW) / n) * (k + 1);
     slab(o, [x0, LOW, MID - W + 0.002], [x1, y, MID + W - 0.002], TREAD);
-    slab(
-      o,
-      [x1 - 0.05, y, MID - W + 0.002],
-      [x1 + 0.001, y + 0.006, MID + W - 0.002],
-      [0.85, 0.65, 0.1],
-    );
+    slab(o, [x1 - 0.05, y, MID - W + 0.002], [x1 + 0.001, y + 0.006, MID + W - 0.002], DOWN_NOSE);
   }
 };

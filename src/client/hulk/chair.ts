@@ -1,5 +1,7 @@
 import type { V, Mat } from './types';
+import { clamp } from '../../shared/maths/clamp';
 import { off, loft } from './common';
+import { ACROSS, CHAIR_RINGS as RINGS } from './data';
 
 // The pilots' seats' backs (the user, 2026-11-27: rounder seats): one shell from the cushion to
 // over the head, hollowed in front between two bolsters and round behind, narrowing at the
@@ -7,16 +9,11 @@ import { off, loft } from './common';
 
 /** The back's half width at the height h over its foot, in metres: the shoulders, the neck, the headrest's round top. */
 const half = (h: number) => {
-  const neck = Math.min(Math.max((h - 0.6) / 0.18, 0), 1);
+  const neck = clamp((h - 0.6) / 0.18);
   const w = 0.26 - 0.09 * neck * neck * (3 - 2 * neck);
   const top = Math.max(h - 0.96, 0) / 0.16;
   return w * Math.sqrt(Math.max(1 - top * top, 0));
 };
-
-/** Heights of the shell's rings, closer together where the top rounds off. */
-const RINGS = [0, 0.2, 0.4, 0.55, 0.66, 0.78, 0.9, 0.98, 1.04, 1.08, 1.11, 1.12];
-/** Points across each face of a ring, -1 to 1. */
-const ACROSS = [-1, -0.75, -0.4, 0, 0.4, 0.75, 1];
 
 /**
  * The back at its foot `p`, its axes `bk` (ax[0] ahead, ax[1] up it, ax[2] across): the front in

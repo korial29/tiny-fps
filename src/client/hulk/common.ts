@@ -2,6 +2,8 @@ import { BEACH, CABIN, ZED } from '../../shared/beach';
 import { tints } from '../../shared/world';
 import type { Piece } from '../../shared/beach';
 import { hash } from '../../shared/maths/hash';
+import { ease } from '../shape/ease';
+import { along } from '../shape/vec';
 import { noise } from '../../shared/maths/noise';
 import { TEX } from '../../shared/types';
 import { SHINE, cross as meshCross, place, sub as meshSub, unit as meshUnit } from '../mesh';
@@ -9,6 +11,7 @@ import type { Vec3 } from '../mesh';
 import { CANOPY, HULL } from './paint';
 import { SAND } from '../landfall/shore';
 import type { V, Mat } from './types';
+import { DRIFT_ARC as ARC, DRIFT_REACH as REACH, DRIFT_RINGS as RINGS } from './data';
 
 export const tex = (l: number, k = 1, s = 1, r?: boolean): Mat => ({ l, c: [k], s, r });
 /** The palette's slots of Landfall's tints: first after white, whatever brushes the renderer adds. */
@@ -27,7 +30,6 @@ export const GIRDER = tex(TEX.STEEL, 0.45);
 export const PLATE = tex(TEX.METAL, 0.7);
 export const SOOT = ink([0.03, 0.03, 0.035]);
 export const IRON = ink([0.13, 0.135, 0.15]);
-export const STRIPE = [0.8, 0.3, 0.04];
 export const BELT = ink([1, 0.36, 0.05], 1, HULL);
 export const GLASS = ink([0.03, 0.06, 0.09], 1, SHINE);
 /** The canopy's glass: the shader's own layer, drawn blended (paint.ts); no colour of its own here. */
@@ -51,17 +53,13 @@ export const TRIM = ink([0.42, 0.43, 0.45]);
 export const CARPET = tinted(TEX.FABRIC, CABIN.carpet, 1, 2);
 export const DOWN = [0, -99, 0];
 
-export const sm = (t: number) => {
-  t = Math.min(Math.max(t, 0), 1);
-  return t * t * (3 - 2 * t);
-};
 // The mesh.ts vector maths over V (a number[] of 3), whose results are the same floats.
 export const sub = (a: V, b: V): V => meshSub(a as Vec3, b as Vec3);
 export const cross = (a: V, b: V): V => meshCross(a as Vec3, b as Vec3);
 export const unit = (a: V): V => meshUnit(a as Vec3);
 export const mid = (a: V, b: V) => a.map((v, i) => (v + b[i]) / 2);
-/** `a` moved by k times `d`. */
-export const off = (a: V, d: V, k = 1) => a.map((v, i) => v + d[i] * k);
+/** `a` moved by k times `d`: the kit's along() (shape/vec.ts) over V. */
+export const off = (a: V, d: V, k = 1): V => along(a as Vec3, d as Vec3, k);
 /** A rectangle across two axes: corner `i` of 4 picks a or b on each. */
 export const QUAD = [0, 1, 3, 2];
 
@@ -283,9 +281,6 @@ export const prism = (a: V, b: V, cut: number, m: Mat, top?: Mat, grow = 0, k = 
   }
 };
 
-/** How far a drift runs out from its box's foot, metres; and its rings across that, its points round each corner. */
-const [REACH, RINGS, ARC] = [1.3, 3, 3];
-
 /**
  * Sand blown against the foot of a box that stands in the dry beach: a soft bank all round it,
  * its height over the sand set by the distance to the box's footprint (so it rounds the corners)
@@ -306,7 +301,7 @@ export const drift = ({ min: a, max: b }: Piece) => {
   const y = (x: number, z: number) => {
     const d = Math.hypot(Math.max(a[0] - x, 0, x - b[0]), Math.max(a[2] - z, 0, z - b[2]));
     // A touch under the sand at its rim, which hides the seam.
-    return gy(x, z) + (crest(x, z) + 0.05) * (1 - sm(d / REACH)) - 0.05;
+    return gy(x, z) + (crest(x, z) + 0.05) * (1 - ease(d / REACH)) - 0.05;
   };
   const normal = (x: number, z: number) =>
     unit([y(x - 0.05, z) - y(x + 0.05, z), 0.1, y(x, z - 0.05) - y(x, z + 0.05)]);

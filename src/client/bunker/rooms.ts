@@ -6,35 +6,24 @@ import { BUNKER, CEIL, ZED } from '../../shared/beach';
 import { rounded as slab } from './round';
 import type { Out } from '../station/kit';
 import { bar } from '../station/kit';
+import {
+  BLANKETS,
+  CRATE,
+  CREAM,
+  GUN,
+  HOUSING,
+  LINE,
+  LOCKERS,
+  MATTRESS,
+  OLIVE,
+  PIPE,
+  STEEL,
+  STOCK,
+  TUBE,
+  WOOD,
+} from './data/drawn';
 
 const MID = ZED / 2;
-const OLIVE = [0.27, 0.33, 0.24];
-const CREAM = [0.66, 0.62, 0.5];
-const LINE = [0.75, 0.58, 0.12];
-const TUBE = [1.8, 1.8, 1.55];
-const HOUSING = [0.55, 0.55, 0.52];
-const STEEL = [0.32, 0.33, 0.33];
-const PIPE = [0.38, 0.22, 0.12];
-const MATTRESS = [0.58, 0.55, 0.45];
-/** The blankets, a colour a bunk: orange, teal, mustard, brown, brick and avocado. */
-const BLANKETS = [
-  [0.62, 0.25, 0.07],
-  [0.08, 0.32, 0.33],
-  [0.62, 0.48, 0.1],
-  [0.3, 0.18, 0.09],
-  [0.5, 0.14, 0.08],
-  [0.33, 0.38, 0.12],
-];
-const LOCKERS = [
-  [0.2, 0.32, 0.45],
-  [0.52, 0.18, 0.1],
-  [0.25, 0.36, 0.2],
-  [0.6, 0.45, 0.12],
-];
-const WOOD = [0.36, 0.24, 0.13];
-const GUN = [0.08, 0.08, 0.09];
-const STOCK = [0.3, 0.17, 0.08];
-const CRATE = [0.25, 0.29, 0.16];
 
 /** Paint on a wall facing +z (s = 1) or -z at z, x0 to x1, from the floor y: olive, the line, cream. */
 const paintZ = (o: Out, x0: number, x1: number, z: number, s: number, y: number) => {

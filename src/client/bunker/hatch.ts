@@ -7,35 +7,31 @@
 // leaf. Rounded everywhere (bunker/round.ts). Drawn only: the stair's brushes are the way down.
 import { BUNKER, ZED } from '../../shared/beach';
 import { noise } from '../../shared/maths/noise';
+import { mix } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { ease as sm } from '../shape/ease';
 import type { Out } from '../station/kit';
 import { vert } from '../station/kit';
 import { COLLAR } from './clear';
 import { GLYPH } from './font';
 import { rbox, rounded } from './round';
+import {
+  CELL,
+  CONCRETE,
+  HATCH_OLIVE as OLIVE,
+  HATCH_STEEL as STEEL,
+  IRON,
+  NUMBERS,
+  OPEN,
+  RIBS,
+  RIB,
+  RUST,
+  STENCIL,
+  STENCIL_DOT,
+  WHEEL_R,
+} from './data/drawn';
 
 const MID = ZED / 2;
-
-const CONCRETE = [0.3, 0.3, 0.28];
-const OLIVE = [0.26, 0.29, 0.19];
-const RIB = [0.3, 0.33, 0.23];
-const RUST = [0.26, 0.13, 0.06];
-const STEEL = [0.27, 0.27, 0.26];
-const IRON = [0.14, 0.14, 0.15];
-const STENCIL = [0.44, 0.43, 0.37];
-
-/** The numbers, small and faded on the east leaf. */
-const NUMBERS = '4 8 15 16 23 42';
-/** How far past upright the leaves fell open, radians. */
-const OPEN = 0.35;
-/** The worn paint's grid on each face, metres. */
-const CELL = 0.1;
-
-const sm = (t: number) => {
-  const u = Math.min(Math.max(t, 0), 1);
-  return u * u * (3 - 2 * u);
-};
-const mix = (a: number[], b: number[], t: number) => a.map((v, k) => v + (b[k] - v) * t);
 
 /**
  * The paint at (u, v) on a leaf, u across it and v up it from the hinge (metres), `k` the leaf and
@@ -44,13 +40,17 @@ const mix = (a: number[], b: number[], t: number) => a.map((v, k) => v + (b[k] -
  */
 const worn = (u: number, v: number, top: number, k: number) => {
   const shade = 0.85 + 0.3 * noise(u * 1.7, v * 1.7, 30 + k);
-  let c = OLIVE.map(x => x * shade);
+  let c = OLIVE.map(x => x * shade) as Vec3;
   const edge = Math.min(v, top - v, u < 0 ? u + 99 : 99);
   const chip = noise(u * 9, v * 9, 40 + k) + 0.35 * (1 - sm(edge / 0.25));
-  c = mix(c, STEEL, sm((chip - 0.84) / 0.05));
+  c = mix(c, STEEL as Vec3, sm((chip - 0.84) / 0.05));
   const patch = noise(u * 1.1, v * 1.1, 50 + k) * 0.7 + noise(u * 5, v * 5, 60 + k) * 0.3;
   const streak = noise(u * 7, v * 0.35, 70 + k) * sm((v - top * 0.35) / (top * 0.6));
-  c = mix(c, RUST, Math.max(0.8 * sm((patch - 0.66) / 0.12), 0.7 * sm((streak - 0.6) / 0.15)));
+  c = mix(
+    c,
+    RUST as Vec3,
+    Math.max(0.8 * sm((patch - 0.66) / 0.12), 0.7 * sm((streak - 0.6) / 0.15)),
+  );
   return c;
 };
 
@@ -105,7 +105,7 @@ export const hatch = (o: Out) => {
       }
     }
     // Ribs across the outer face, worn too, and the rust along the leaf's free edge.
-    for (const k of [0.35, 0.95, 1.55]) {
+    for (const k of RIBS) {
       rbox(o, at(k, 0.1), axes, [across - 0.08, 0.04, 0.022], RIB, -1, 0.018);
     }
     rbox(o, at(top - 0.03, 0.04), axes, [across, 0.035, 0.045], RUST, -1, 0.025);
@@ -116,17 +116,16 @@ export const hatch = (o: Out) => {
     if (s < 0) {
       // A hand wheel on the inner face of one leaf: a hub and four spokes, a rim of bars.
       rbox(o, at(half, -0.06), axes, [0.05, 0.05, 0.05], IRON, -1, 0.04);
-      const R = 0.24;
       for (let a = 0; a < 12; a++) {
         const [t0, t1] = [(a / 12) * Math.PI * 2, ((a + 1) / 12) * Math.PI * 2];
         const mid = (t0 + t1) / 2;
-        const L = R * Math.sin(Math.PI / 12);
+        const L = WHEEL_R * Math.sin(Math.PI / 12);
         const seg: [Vec3, Vec3, Vec3] = [
           [0, 0, 1].map((_, q) => -Math.sin(mid) * Zx[q] + Math.cos(mid) * up[q]) as Vec3,
           [0, 0, 1].map((_, q) => Math.cos(mid) * Zx[q] + Math.sin(mid) * up[q]) as Vec3,
           n,
         ];
-        const ctr = at(half + R * Math.sin(mid), -0.08, R * Math.cos(mid));
+        const ctr = at(half + WHEEL_R * Math.sin(mid), -0.08, WHEEL_R * Math.cos(mid));
         rbox(o, ctr, seg, [L + 0.01, 0.018, 0.018], IRON, -1, 0.015);
       }
       for (const a of [0, Math.PI / 2]) {
@@ -135,11 +134,11 @@ export const hatch = (o: Out) => {
           [0, 0, 1].map((_, q) => -Math.sin(a) * Zx[q] + Math.cos(a) * up[q]) as Vec3,
           n,
         ];
-        rbox(o, at(half, -0.08), seg, [R, 0.015, 0.015], IRON, -1, 0.012);
+        rbox(o, at(half, -0.08), seg, [WHEEL_R, 0.015, 0.015], IRON, -1, 0.012);
       }
     } else {
       // The numbers, a stencil's small faded dots low on the outer face, by the hinge.
-      const dot = 0.022;
+      const dot = STENCIL_DOT;
       const wide = (6 * NUMBERS.length - 1) * dot;
       [...NUMBERS].forEach((ch, k) => {
         for (const [i, j] of GLYPH[ch] ?? []) {

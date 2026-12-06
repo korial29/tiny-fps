@@ -5,6 +5,7 @@
 // shader mirrors the sky in, compiled only into Landfall's program), textures inside, a few glows.
 
 import { DECKS, HULL as SHAPE, LINES, SHIP, section } from '../../shared/beach';
+import { clamp } from '../../shared/maths/clamp';
 import { hash } from '../../shared/maths/hash';
 import { noise } from '../../shared/maths/noise';
 import { dress, smooth } from '../mesh';
@@ -18,7 +19,6 @@ import {
   IRON,
   BELT,
   PANE,
-  sm,
   sub,
   cross,
   mid,
@@ -32,8 +32,25 @@ import {
   stand,
   RAW,
 } from './common';
+import { ease } from '../shape/ease';
 import { setO } from './common';
-import { BELL, FIN, NUMBER, SEG, SNAPPED } from './marks';
+import { BELL } from './marks';
+import {
+  AHEAD,
+  ARCH,
+  BACK,
+  BURNT,
+  DROOP,
+  FIN,
+  FOOT,
+  NUMBER,
+  ROWS,
+  SEG,
+  SET_BACK,
+  SHATTER,
+  SNAPPED,
+  TIP,
+} from './data';
 
 export * from './marks';
 
@@ -47,8 +64,7 @@ export const sheet = (
   k: (p: V) => number = () => 1,
   inv = false,
 ) => {
-  const at = (i: number, j: number) =>
-    g[Math.min(Math.max(i, 0), g.length - 1)][Math.min(Math.max(j, 0), g[0].length - 1)];
+  const at = (i: number, j: number) => g[clamp(i, 0, g.length - 1)][clamp(j, 0, g[0].length - 1)];
   const nrm = g.map((row, i) =>
     row.map((_, j) => {
       const n = cross(sub(at(i + 1, j), at(i - 1, j)), sub(at(i, j + 1), at(i, j - 1)));
@@ -81,17 +97,6 @@ export const coat = (v: number[], m: Mat, k: (p: V) => number = () => 1) => {
   return made;
 };
 
-/** The heights over the axis the loft's rows run at, up a flank; then the edge of the back, the edge of a hole in it and its middle: half width, height. */
-export const ROWS = [
-  -7, -6.6, -6, -5, -4, -3, -2.05, -1.75, -0.9, 0, 1, 1.95, 2.25, 2.9, 3.6, 4.3, 5, 5.5, 6, 6.5,
-];
-export const BACK = [
-  [2.75, 6.72],
-  [2.5, 6.93],
-  [2.3, 7],
-  [0, 7],
-  [0, 7],
-];
 export const HALF = ROWS.length + BACK.length;
 /** The loft's squares round the hull: twice a flank's. */
 export const ROUND = 2 * HALF - 2;
@@ -100,8 +105,6 @@ export const up = (q: number) => (q < HALF - 1 ? q : ROUND - 1 - q);
 /** The height a flank's point `j` is at. */
 export const high = (j: number) => ROWS[j] ?? BACK[j - ROWS.length][1];
 
-/** The nose, x: where its canopy's rear arch stands, where the windscreen's foot is, its sensor's tip; and how far the tip droops. */
-export const [ARCH, FOOT, TIP, DROOP] = [92, 104, 114, 2.4];
 /** The canopy's sill over the axis: the upper deck's line. */
 export const SILL = DECKS[1];
 
@@ -114,10 +117,10 @@ export const form = (n: number, x: number) => {
   const c = SHIP[n].cut;
   let s = c[0][2];
   for (let i = 1; i < c.length; i++) {
-    s += (c[i][2] - c[i - 1][2]) * sm((x - c[i][0] + 1) / 2);
+    s += (c[i][2] - c[i - 1][2]) * ease((x - c[i][0] + 1) / 2);
   }
   const t = n > 1 ? Math.max(x - 99, 0) / (TIP - 99) : 0;
-  return [s, n > 1 ? sm((x - 94) / 5) : 0, 1 - 0.85 * t, DROOP * t];
+  return [s, n > 1 ? ease((x - 94) / 5) : 0, 1 - 0.85 * t, DROOP * t];
 };
 /** The nose's chined section after Tranquility's ship: a flat top, a slope to the shoulder, another to the chine at the belt, a V keel. */
 export const chine = (h: number) =>
@@ -150,7 +153,7 @@ export const ring = (n: number, x: number): V[] => {
   const rake = n > 1 && x > ARCH ? (x < FOOT ? (5 * (x - ARCH)) / 12 : (5 * (TIP - x)) / 10) : 0;
   const half = Array.from({ length: HALF }, (_, j) => {
     const h = high(j);
-    const xr = x - rake * Math.min(Math.max((h - SILL) / (7 - SILL), 0), 1);
+    const xr = x - rake * clamp((h - SILL) / (7 - SILL));
     const [s, k, q] = form(n, xr);
     const b = BACK[j - ROWS.length];
     // The back's edge, then the edge of a hole in it: as far in as the map leaves a rim.
@@ -194,17 +197,6 @@ export const stations = (n: number, x0: number, x1: number) => {
   });
   return out;
 };
-/** The nose's stations past the arch: narrow ones are the canopy's frame. */
-export const AHEAD = [93.5, 95, 95.3, 98, 98.3, 101, 101.3, FOOT, 106.5, 109, 111.5, 113, TIP];
-/**
- * The canopy's panes the crash broke, past the wall in the trees where nobody reaches: x0, x1
- * (stations of AHEAD), the heights over the axis (rows of ROWS) and the flank. The flight deck
- * shows through them.
- */
-export const SHATTER = [
-  [98.3, 101, 2.9, 5, 1],
-  [98.3, 101, 3.6, 5.5, -1],
-];
 export const shattered = (xa: number, xb: number, ha: number, hb: number, sg: number) =>
   SHATTER.some(
     ([p, q, a, b, s]) =>
@@ -250,13 +242,6 @@ export const ends = (n: number) => [
 /** Whether x is one of section n's broken ends. */
 export const broken = (n: number, x: number) => ends(n).some(([e]) => Math.abs(e - x) < 0.01);
 /**
- * How far a fairing's cap at a broken end stands back into its section: in the end's plane it
- * lay on the ring of the skin's thickness, and the two fought for the depth (2026-11-27).
- */
-export const SET_BACK = 0.03;
-/** The light left on burnt skin: dark, yet its panels' lines still read (at 0.1 it was a flat black void). */
-const BURNT = 0.22;
-/**
  * How much of its paint a point of section n's skin has left: burnt black at a broken end and
  * round a hole in the back, stained along the belly, clean elsewhere. Round a tear, soot.ts's
  * bitten rim burns it instead: a smooth fade there hid it (the user, 2026-11-29).
@@ -275,8 +260,8 @@ export const paint = (n: number) => {
       }
     }
     return (
-      (BURNT + (1 - BURNT) * sm((d - f) / 1.1)) *
-      (0.5 + 0.5 * sm((h + 6.3 + 0.5 * f) / 2.4)) *
+      (BURNT + (1 - BURNT) * ease((d - f) / 1.1)) *
+      (0.5 + 0.5 * ease((h + 6.3 + 0.5 * f) / 2.4)) *
       (0.93 + 0.07 * noise(x / 5, (p[1] + p[2]) / 4, 4 + n))
     );
   };
@@ -432,7 +417,7 @@ export const tail = () => {
           10,
         ),
         SKIN,
-        p => 0.25 + 0.75 * sm((-p[2] - 2) / 5) * sm(1.6 - sg * p[0]),
+        p => 0.25 + 0.75 * ease((-p[2] - 2) / 5) * ease(1.6 - sg * p[0]),
       ),
       at,
       [1, 0, 0],

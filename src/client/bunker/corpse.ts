@@ -14,7 +14,9 @@ import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { CH } from '../features';
 import { SHIN, SOLE, THIGH } from '../gait/maths';
-import { STRIDE, cross } from '../mesh';
+import { STRIDE, cross, dot } from '../mesh';
+import { along as add } from '../shape/vec';
+import { clamp } from '../../shared/maths/clamp';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, solve, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -27,45 +29,34 @@ import { Verts } from '../verts';
 import type { Out } from '../station/kit';
 import { vert } from '../station/kit';
 import { GLYPH } from './font';
+import { hash } from './props/constants';
 import { LOGO } from './screen';
+import {
+  BELT,
+  CHAIR_BACK as BACK,
+  CHAIR_HALF as HALF,
+  CHAIR_TOP as TOP,
+  CUSHION,
+  DOT,
+  FINE,
+  GLOW,
+  HAIR,
+  INK,
+  LIE,
+  LOD,
+  NAME,
+  SEAT,
+  SKIN,
+  STAIN,
+  SUIT,
+  TAG,
+  ZIP,
+} from './data/drawn';
 
-/** His jumpsuit, white gone grey with the years; its legs and belt the same cloth. */
-const SUIT = [0.78, 0.77, 0.7];
-/** His skin: pale, not white (the user, 2026-11-30). */
-const SKIN = [0.72, 0.6, 0.52];
-/** His hair, grey gone white, and the thin of it on his scalp: half the skin showing through. */
-const HAIR = [0.6, 0.61, 0.63];
+/** The thin of his hair on his scalp: half the skin showing through. */
 const SCALP = SKIN.map((v, i) => (v + HAIR[i]) / 2);
-const INK = [0.05, 0.06, 0.07];
-const TAG = [0.85, 0.82, 0.7];
-/** The jumpsuit's trimmings: its stitching, its zip's steel, its webbing belt, an old stain. */
+/** The jumpsuit's stitching: its cloth, darker. */
 const STITCH = SUIT.map(v => v * 0.66);
-const ZIP = [0.42, 0.42, 0.4];
-const BELT = [0.3, 0.27, 0.2];
-const STAIN = [0.56, 0.5, 0.36];
-
-/** The name on his tag. */
-export const NAME = 'DESMOND';
-/** Where the chair stands in the plan, x from the computer room's far wall and z from the centre line, and its seat's height. */
-export const SEAT = [-3.0, 1.4, 0.55];
-/** The chair's back: how far behind the seat's middle its front is, its half width and its top over the floor. */
-const [BACK, HALF, TOP] = [0.22, 0.26, 1.07];
-/** How far over the seat point the rider's pose sits on its cushion (gait/rover.test.ts' CUSHION). */
-const CUSHION = 0.13;
-/** The skin's level of detail: the near one, as the wreck's captain. */
-const LOD = 1;
-/** The prints' dot on his chest, metres: the emblem's and the tag's. */
-const [DOT, FINE] = [0.003, 0.0017];
-/** The layer of an unlit glow: the light in his eyes, dropped. */
-const GLOW = -2;
-
-const add = (a: Vec3, b: Vec3, k = 1): Vec3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-/** A small hash in [0, 1). */
-const hash = (i: number, j: number) => {
-  const h = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
-  return h - Math.floor(h);
-};
 
 /** A flat square round `c`, `a` and `b` its half sides, facing along `n`. */
 const square = (o: Out, c: Vec3, a: Vec3, b: Vec3, n: Vec3, rgb: number[]) => {
@@ -149,7 +140,7 @@ const seated = (o: number[], at: Vec3, floor: number, lying = false) => {
     ]) {
       const hip = solve({ ...pose, rot }).pos[t][1];
       const reach = Math.cos(slide) * SHIN + SOLE;
-      const th = Math.acos(Math.min(Math.max((hip - floor - reach) / THIGH, -1), 1));
+      const th = Math.acos(clamp((hip - floor - reach) / THIGH, -1, 1));
       world(t, axis([1, 0, 0], th));
       world(t + 1, axis([1, 0, 0], slide));
       world(t + 2, axis([1, 0, 0], 0));
@@ -194,8 +185,8 @@ const seated = (o: number[], at: Vec3, floor: number, lying = false) => {
     }
     const [x, y, z] = [o[i], o[i + 1], o[i + 2]];
     const weave = 0.84 + 0.2 * noise(x * 14 + z * 9, y * 14 - z * 5, 3);
-    const grime = 0.8 + 0.2 * Math.min(Math.max((y - floor - 0.1) / 0.5, 0), 1);
-    const stain = Math.min(Math.max((noise(x * 5 - z * 3, y * 5 + z * 4, 11) - 0.6) * 3, 0), 0.75);
+    const grime = 0.8 + 0.2 * clamp((y - floor - 0.1) / 0.5, 0, 1);
+    const stain = clamp((noise(x * 5 - z * 3, y * 5 + z * 4, 11) - 0.6) * 3, 0, 0.75);
     [6, 7, 9].forEach((q, c) => {
       o[i + q] = (SUIT[c] + (STAIN[c] - SUIT[c]) * stain) * weave * grime;
     });
@@ -228,13 +219,6 @@ const seated = (o: number[], at: Vec3, floor: number, lying = false) => {
   }
   return { pos: s.pos.map(([x, y, z]): Vec3 => [x + slip, y, z]), rot: s.rot };
 };
-
-/**
- * Where he lies (the user, 2026-11-30: on the floor by his chair, not in it), in the plan: on his
- * back, his feet this far west of the chair's middle, his hips this far along z from it. Clear of
- * the console east of the chair, where a runner presses the button.
- */
-export const LIE = [0.4, 0.35];
 
 export const corpse = (o: number[]) => {
   const { ROOM, LOW } = BUNKER;

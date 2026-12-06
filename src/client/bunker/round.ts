@@ -6,11 +6,7 @@
 import type { Vec3 } from '../mesh';
 import { slab, vert } from '../station/kit';
 import type { Out } from '../station/kit';
-
-/** Under this thickness, metres, a box stays square. */
-const MIN = 0.025;
-/** The largest fillet, metres. */
-const MAX = 0.08;
+import { MAX, MIN } from './data/drawn';
 
 const X: Vec3 = [1, 0, 0];
 const Y: Vec3 = [0, 1, 0];

@@ -3,7 +3,9 @@
 // balls that never move, and the shader makes them smoke (PLUME below, compiled only into
 // Landfall's program): a noise that climbs through them by the time alone. No DOM.
 import { FIRES } from '../../shared/beach';
+import { clamp } from '../../shared/maths/clamp';
 import type { WorldDef } from '../../shared/world';
+import { BANDS, FLAMES, GAP, LEAN, SLICES } from './data';
 
 export { FIRES };
 
@@ -13,11 +15,6 @@ export { FIRES };
  * column's own, c.w 1 on a flame.
  */
 export const SMOKE = -6;
-
-/** A ball's bands and slices: its outline fades to nothing in the shader, so few are enough. */
-export const [BANDS, SLICES] = [4, 5];
-/** Metres the top of a column has drifted inland for each metre it rose: the sea breeze. */
-const LEAN = 0.45;
 
 /** A ball of radii `rx`, `ry` round `c`, as SMOKE: `at` gives c.x from a vertex's height, `id` is c.y, `w` c.w. */
 const ball = (
@@ -72,14 +69,14 @@ export const plumes = (def: WorldDef, blazes: number[][] = []): number[] => {
           [x + LEAN * tall * t ** 1.6 + 0.2 * r * dx, y + h, z + 0.2 * r * dz],
           r,
           r,
-          v => Math.min(Math.max((v - y) / tall, 0), 1),
+          v => clamp((v - y) / tall),
           id,
           0,
         );
         // A ball every 0.7 m at least: a thin column needs no more to look round.
-        h += Math.max(0.8 * r, 0.7);
+        h += Math.max(0.8 * r, GAP);
       }
-      for (let j = 0; j < 3; j++) {
+      for (let j = 0; j < FLAMES; j++) {
         const [a, tip] = [id + j * 2.1, (1.6 + 0.5 * j) * k];
         ball(
           o!,

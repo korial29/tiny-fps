@@ -4,10 +4,26 @@
 // the rest (SKY, WATER, GRAIN, WET below, compiled only into Landfall's program). No DOM.
 import { FRAME, HULL, ZED } from '../../shared/beach';
 import { ground, raise } from '../../shared/relief';
+import { clamp } from '../../shared/maths/clamp';
 import { hash } from '../../shared/maths/hash';
 import { noise } from '../../shared/maths/noise';
 import type { World, WorldDef } from '../../shared/world';
 import { basis, dress, place, smooth, unit } from '../mesh';
+import {
+  DEEP,
+  FALL,
+  ISLE,
+  ISLE_HIGH,
+  ISLE_LEAN,
+  ISLE_OFF,
+  ISLE_STEPS,
+  ISLE_WIDE,
+  LITTER,
+  LUMPS,
+  PALE,
+  RINGS,
+  STREWN,
+} from './data';
 
 /** The sand's layer: lit paint (its colour in c.x, c.y, c.w) that the shader grains, ripples and wets. No other material's band holds it. */
 export const SAND = -1.09;
@@ -20,29 +36,15 @@ export const SEA = -5;
  */
 export const LIFT = 0.05;
 
-/** Past the lattice on each side, metres: lines ever further apart, out to the far clip. */
-const RINGS = [16, 48, 120, 280, 600, 1100];
-/** The seabed past the lattice falls this much a metre toward the open sea, down to DEEP. */
-const [FALL, DEEP] = [0.08, -40];
-/** Dry sand, and the litter it turns to under the trees. */
-const [PALE, LITTER] = [
-  [0.64, 0.59, 0.48],
-  [0.3, 0.25, 0.15],
-];
-/** The far island's haze-green. */
-const ISLE = [0.1, 0.2, 0.12];
-
-const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
-
 /** An island far out to sea, a ridge the haze turns blue: one sheet from the water up to its crest, facing the beach. */
 const isle = (o: number[]) => {
-  const [n, x, z, w] = [28, FRAME.sea - 840, ZED / 2, 560];
+  const [n, x, z, w] = [ISLE_STEPS, FRAME.sea - ISLE_OFF, ZED / 2, ISLE_WIDE];
   const top = (k: number) => {
     const u = k / n;
-    return 70 * (4 * u * (1 - u)) ** 0.7 * (0.45 + 0.75 * noise(u * 5, 3, 9));
+    return ISLE_HIGH * (4 * u * (1 - u)) ** 0.7 * (0.45 + 0.75 * noise(u * 5, 3, 9));
   };
   const at = (m: number, up: number) => [
-    x - 60 * up,
+    x - ISLE_LEAN * up,
     up ? top(m) : FRAME.water - 1,
     z + (m / n - 0.5) * w,
     0.6,
@@ -77,8 +79,6 @@ const LUMP = dress(
   ),
   [1, 1, 1],
 );
-/** How many lumps, and how far from the centre line the furthest lie, metres. */
-export const [LUMPS, STREWN] = [72, 17];
 /**
  * The lumps on the ground `gy`: from the waterline to the nose's end, most of them near the line,
  * none under a section of the hull.

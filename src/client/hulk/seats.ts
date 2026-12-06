@@ -3,10 +3,10 @@ import { TEX } from '../../shared/types';
 import { hash } from '../../shared/maths/hash';
 import type { V } from './types';
 import { ink, tex, tinted, MID, TRIM, SOOT, off } from './common';
-import { ARCH } from './hull';
 import { reach } from './inside';
 import { cube, plate, rod, slab, turn } from './shapes';
 import { STOREYS, wall, torn, gone } from './trim';
+import { AISLE, ARCH, GALLEY } from './data';
 
 // ---------------------------------------------------------------------------------------------
 // The passengers' seats (the user, 2026-11-27: an airliner's cabin), facing the nose (+x): rows
@@ -30,8 +30,6 @@ export const INOX = tex(TEX.STEEL, 0.6, 2);
 const F = [1, 0, 0];
 const U = [0, 1, 0];
 const S = [0, 0, 1];
-/** The aisle's half width: nothing drawn only is nearer the line. */
-const AISLE = 2.9;
 
 /**
  * One seat's back, its foot at o (on the floor, the seat's middle across), `wd` wide, leaning aft,
@@ -128,9 +126,6 @@ const block = (
     }
   }
 };
-
-/** Where the rows stop: the galleys at the stern's bulkhead and before the nose's. */
-const GALLEY = 1.7;
 
 /** The seats of section n: economy on its main deck, business on its upper one, a row every pitch. */
 export const seats = (n: number) => {

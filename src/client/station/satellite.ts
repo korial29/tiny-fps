@@ -4,26 +4,35 @@
 // panels on a boom over each mouth, and under it the laser cannon: a black aperture barrel pointed down at
 // the moon, a sunshade beside it, its lens glowing red. Drawn once with the scenery; the cylinder's
 // volume is the station's ghost brushes. Symmetric across the station's z, as the map is. No DOM.
+import { TAU } from '../../shared/physics';
 import { SORTIE } from '../../shared/sortie';
 import { HULL, PARTS } from '../../shared/station';
 import type { StationDef } from '../../shared/station';
 import { GILT, SHINE, aim, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { command, cut } from './command';
-import { PLATE, foiled, plating } from './hull';
+import { foiled, plating } from './hull';
 import { bar, lathed, slab, vert } from './kit';
+import { sinHash } from '../shape/sinhash';
+import {
+  SILVER,
+  GOLD,
+  DARK,
+  WHITE,
+  CELLS,
+  COPPER,
+  LENS,
+  PIPE,
+  VALVE,
+  PAINT,
+  EXIT,
+  AMBER,
+  LAMP,
+  PLATE,
+} from './data';
 
 type Out = number[];
 
-const SILVER = [0.78, 0.8, 0.84];
-const GOLD = [0.95, 0.68, 0.22];
-const DARK = [0.06, 0.06, 0.07];
-const WHITE = [0.9, 0.9, 0.88];
-const CELLS = [0.14, 0.24, 0.55];
-const COPPER = [0.75, 0.42, 0.2];
-/** The lens: bright and unlit, so the bloom makes it glow. */
-const LENS = [3.2, 0.35, 0.15];
-const TAU = 2 * Math.PI;
 /** A revolved profile ([radius, length] from back to front) along `to` from `at`. */
 const lathe = (
   o: Out,
@@ -44,10 +53,8 @@ const lathe = (
   );
 
 /** A small hash in [-1, 1): the foil's crinkles, the same on every screen. */
-const crinkle = (i: number, j: number, k: number) => {
-  const h = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453;
-  return 2 * (h - Math.floor(h)) - 1;
-};
+const crinkle = (i: number, j: number, k: number) =>
+  2 * sinHash(i * 127.1 + j * 311.7 + k * 74.7) - 1;
 
 /** The grey plating's panels, 4 columns by 3 rows of the wall each, a shade apart, mirrored across z. */
 const tone = (t: number, y: number) => {
@@ -236,13 +243,6 @@ const decal = (o: Out, q: [number, number][], y: number, rgb: number[], layer = 
     vert(o, [q[i][0], y, q[i][1]], [0, 1, 0], rgb, layer);
   }
 };
-
-const PIPE = [0.55, 0.57, 0.6];
-const VALVE = [0.9, 0.45, 0.08];
-const PAINT = [0.95, 0.75, 0.1];
-const EXIT = [0.4, 2.6, 1.6];
-const AMBER = [2.6, 1.3, 0.25];
-const LAMP = [2.2, 2.3, 2.6];
 
 /**
  * The station's inside (the user, 2026-11-14): pipes along the hangar's walls and ducts under its

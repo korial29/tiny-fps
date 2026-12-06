@@ -10,14 +10,11 @@ import type { Out } from '../verts';
 import { INK, IRON, RED, TRIM } from './constants';
 import { inside } from './kit';
 import { ring } from './round';
+import { BAY, THICK, IN, CUT, SLOT, DUSK } from './data';
 
-/** A bay's length, the frames' thickness along the tube, how far they stand in, their cut corner. */
-const [BAY, THICK, IN, CUT] = [3.5, 0.3, 0.18, 0.7];
 const FRAME = TRIM;
 const RIM = TRIM.map(v => v * 0.8);
 const PIPE = dress(capsule(1, [1, 1], 8, [0, 0]), [1, 1, 1]);
-const SLOT = [1, 1, 1];
-const DUSK = [0.035, 0.037, 0.045];
 
 export const corridors = (o: Out) =>
   TUBES.forEach(({ min, max }, n) => {

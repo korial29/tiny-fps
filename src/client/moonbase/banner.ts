@@ -20,16 +20,10 @@ import {
   horn,
   hornR,
 } from './ram';
+import { GILT, BANNER_IRON as IRON, EYES, ASIDE, OFF, K, FOOT } from './data';
 
 const ROD = dress(capsule(1, [1, 1], 6, [0, 0]), [1, 1, 1]);
 const KNOB = dress(capsule(0, [1, 1], 6, [1, 1]), [1, 1, 1]);
-const GILT = [0.72, 0.56, 0.22];
-const IRON = [0.16, 0.16, 0.18];
-const EYES = [1, 0.12, 0.08];
-/** How far along the drum from the door's middle each banner hangs, and how far off the drum. */
-const [ASIDE, OFF] = [5.5, 0.25];
-/** The emblem's scale on the cloth, and the height of its foot. */
-const [K, FOOT] = [0.85, 2.4];
 
 /**
  * Draws the two banners of a team before red's door (the drum's south side; blue's is red's

@@ -8,9 +8,8 @@ import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { HULL, INK, UV, WHITE } from './constants';
 import { quad } from './kit';
+import { DAIS_SIDES as N } from './data';
 
-/** Sides round a circle. */
-const N = 32;
 /** N points round the circle of radius r at height y round (x, z). */
 const circle = (x: number, z: number, r: number, y: number): Vec3[] =>
   Array.from({ length: N }, (_, k) => {

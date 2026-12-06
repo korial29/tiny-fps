@@ -1,18 +1,8 @@
 import { STRIDE } from '../mesh';
-import { hash } from '../../shared/maths/hash';
+import { noise } from '../../shared/maths/noise';
 import { Z } from './constants';
 
-export const sm = (t: number) => {
-  t = Math.min(Math.max(t, 0), 1);
-  return t * t * (3 - 2 * t);
-};
-/** Smooth value noise on a lattice, and three octaves of it (in 0..1). */
-export const noise = (x: number, y: number, s: number) => {
-  const [i, j] = [Math.floor(x), Math.floor(y)];
-  const [u, v] = [x - i, y - j].map(t => t * t * (3 - 2 * t));
-  const h = (a: number, b: number) => hash(i + a, j + b, s);
-  return (h(0, 0) * (1 - u) + h(1, 0) * u) * (1 - v) + (h(0, 1) * (1 - u) + h(1, 1) * u) * v;
-};
+/** Three octaves of the kit's value noise (in 0..1), weighted 0.55, 0.3 and 0.15. */
 export const fbm = (x: number, y: number, s: number) =>
   noise(x, y, s) * 0.55 + noise(x * 2, y * 2, s + 1) * 0.3 + noise(x * 4, y * 4, s + 2) * 0.15;
 

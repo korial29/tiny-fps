@@ -8,15 +8,7 @@ import { box, face, lit } from '../brick';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { SCREEN, createScreen } from '../bunker/screen';
-
-/** Beyond this from the eye the button and the beacons are not drawn, metres. */
-const FAR = 160;
-const SIDES = 20;
-const RED = [1, 0.08, 0.05];
-const DIM = [0.45, 0.03, 0.02];
-const BASE = [0.1, 0.1, 0.12];
-/** The cap's radius, its height up and pressed (m), and the seconds it takes to go down or up. */
-const CAP = { R: 0.2, UP: 0.13, DOWN: 0.04, MOVE: 0.15 };
+import { BUTTON_FAR as FAR, BUTTON_SIDES as SIDES, RED, DIM, BASE, CAP } from './data';
 
 /**
  * The cap's profile from its foot to its middle, [radius, height] at `h` high: straight sides,

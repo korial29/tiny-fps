@@ -1,3 +1,4 @@
+import { clamp } from '../../shared/maths/clamp';
 import { LAYOUT, PYLONS } from '../../shared/moon';
 import { TAU } from '../../shared/physics';
 import { ground, raise } from '../../shared/relief';
@@ -7,19 +8,12 @@ import { box, face, lit } from '../brick';
 import { cross, place, unit } from '../mesh';
 import { hash } from '../../shared/maths/hash';
 import { C, EARTH, OUT, W, Z } from './constants';
-import { noise, sm } from './noise';
+import { noise } from '../../shared/maths/noise';
+import { ease } from '../shape/ease';
 import { DISH, SHIP, mast } from './props';
 import { rifted } from './rift';
 import { boulder, pillar, rock } from './rocks';
-
-/** Profile of a small crater, radius 1 across: [radius, height, light] from the bowl's middle to where it meets the floor. */
-const BOWL = [
-  [0, 0.02, 0.6],
-  [0.55, 0.04, 0.72],
-  [0.88, 0.2, 1.05],
-  [1, 0.24, 1.12],
-  [1.4, 0.015, 1],
-];
+import { BOWL } from './data';
 
 /** Whether the arena's floor at y 0, with nothing standing on it, runs under the whole circle, half a metre in from its edge. */
 const bare = ({ brushes }: WorldDef, x: number, z: number, r: number) =>
@@ -131,7 +125,7 @@ export const terrain = (o: number[], def: WorldDef) => {
       const q = d / br;
       const ray = noise(5 * ((x - bx) / d) + bx, 5 * ((z - bz) / d) + bz, 19);
       return q > 1.05 && q < 2.4
-        ? t + 0.22 * sm((ray - 0.55) * 5) * sm((2.4 - q) / 0.9) * sm((q - 1.05) * 6)
+        ? t + 0.22 * ease((ray - 0.55) * 5) * ease((2.4 - q) / 0.9) * ease((q - 1.05) * 6)
         : t;
     }, 0);
   const seen = new Map<number, number[]>();
@@ -147,7 +141,7 @@ export const terrain = (o: number[], def: WorldDef) => {
       const level = h === 0 && slopes[0] === 0 && slopes[1] === 0;
       const lean = (k: number) => (level ? 0 : 1.4 * (hash(x, z, 131 + k) - 0.5));
       const n = unit([slopes[0] + lean(0), 8, slopes[1] + lean(1)]);
-      v = [x, h, z, ...n, x, z, TEX.STONE, Math.min(Math.max(1 + h / 60, 0.78), 1.2) + rays(x, z)];
+      v = [x, h, z, ...n, x, z, TEX.STONE, clamp(1 + h / 60, 0.78, 1.2) + rays(x, z)];
       seen.set(k, v);
     }
     return v;

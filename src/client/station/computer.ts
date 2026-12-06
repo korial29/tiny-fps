@@ -8,32 +8,25 @@ import type { Vec3 } from '../mesh';
 import { drum as drumOf } from '../render/prims/drum';
 import { bar, slab, vert } from './kit';
 import type { Out } from './kit';
-
-const CASE = [0.2, 0.22, 0.26];
-const TOP = [0.42, 0.45, 0.5];
-const DARK = [0.05, 0.05, 0.06];
-const KEY = [0.3, 0.32, 0.36];
-const YELLOW = [0.95, 0.72, 0.08];
-/** Bright and unlit: the bloom makes them glow. */
-const SCREEN = [0.08, 0.35, 0.8];
-const TRACE = [0.35, 0.9, 1.4];
-const LAMPS = [
-  [1.6, 0.12, 0.08],
-  [0.15, 1.4, 0.35],
-  [1.5, 0.8, 0.12],
-  [0.3, 0.6, 1.6],
-];
-const SIDES = 24;
+import { sinHash } from '../shape/sinhash';
+import {
+  CASE,
+  COMPUTER_TOP as TOP,
+  KEY_DARK as DARK,
+  KEY,
+  YELLOW,
+  SCREEN,
+  TRACE,
+  LAMPS,
+  COMPUTER_SIDES as SIDES,
+} from './data';
 
 /** A short upright cylinder of radius r from y0 to y1 round (x, z): its side and its top. */
 const drum = (o: Out, [x, , z]: Vec3, r: number, y0: number, y1: number, rgb: number[]) =>
   drumOf((p, n) => vert(o, p, n, rgb, -1), [x, z], r, y0, y1, SIDES, true);
 
 /** A small hash in [0, 1): which keys are lit, and in what colour. */
-const hash = (i: number, j: number) => {
-  const h = Math.sin(i * 91.7 + j * 47.3) * 43758.5453;
-  return h - Math.floor(h);
-};
+const hash = (i: number, j: number) => sinHash(i * 91.7 + j * 47.3);
 
 /** The computer round the console's box, onto o. */
 export const computer = (o: Out, def: StationDef) => {

@@ -5,7 +5,7 @@
 // (layer -1) or glow (layer -2: windows, lamps, stars, the Earth), but the relief and the small
 // craters on the floor, in the floor's own stone, and the boulders, in basalt (TEX.ROCK).
 export { HEAVENS, SKY } from './moonscape/constants';
-export { PEBBLES, strewn } from './moonscape/pebbles';
-export { RANGES, RANGE_COLS } from './moonscape/ranges';
+export { strewn } from './moonscape/pebbles';
+export { PEBBLES, RANGES, RANGE_COLS } from './moonscape/data';
 export { heavens } from './moonscape/sky';
 export { moonscape, moonscaping } from './moonscape/scene';

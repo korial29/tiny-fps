@@ -1,7 +1,7 @@
 // The outside of the moon base (docs/MOON.md), red's half: seams, portholes, antennas and lights on
 // the dome, the tubes and the modules that moonbase.ts draws. moonscape.ts mirrors it for blue as
 // it is, so nothing here is in a team's colour. Drawn only: thin, or out of a player's way.
-import { DOME, HEAD, MODULES, MOUTHS, TUBES, WALL } from '../../shared/moonbase';
+import { HEAD, MODULES, MOUTHS, TUBES, WALL } from '../../shared/moonbase';
 import { TAU } from '../../shared/physics';
 import { glow } from '../flag';
 import { STRIDE, dress, place, segment, smooth, unit } from '../mesh';
@@ -9,25 +9,23 @@ import type { Vec3 } from '../mesh';
 import { UP, box, face, lit } from '../brick';
 import { glaze } from '../glass/glaze';
 import { GAPS, INDOORS, LINTELS } from '../moonbase';
+import { CX, CZ, R } from './constants';
+import {
+  BULGE,
+  HULL_AMBER as AMBER,
+  COOL,
+  HULL_GREEN as GREEN,
+  HULL_IRON as IRON,
+  HULL_RED as RED,
+  SEAM,
+  SPINE,
+  STEEL,
+  TIP,
+  WARM,
+} from './data';
 
-const [CX, CZ] = DOME;
-const R = 22.4;
-/** How high the beacon of the dome's aerial is. */
-export const TIP = 25.4;
 /** The angle of a side of the drawn dome. */
 const STEP = TAU / 48;
-/** Seams and ribs, dark fittings, bare metal, then the glows. */
-const SEAM = [0.4, 0.42, 0.46];
-const SPINE = [0.27, 0.29, 0.33];
-const [IRON, STEEL, WARM, COOL, AMBER, RED, GREEN] = [
-  [0.16, 0.17, 0.2],
-  [0.6, 0.62, 0.66],
-  [1, 0.8, 0.45],
-  [0.7, 0.9, 1],
-  [1, 0.6, 0.2],
-  [1, 0.12, 0.08],
-  [0.35, 1, 0.5],
-];
 const SIDE: Vec3 = [0.6, 0.64, 0.48];
 const ROD = dress(
   smooth(
@@ -150,8 +148,6 @@ const disc = (o: number[], [x, y, z, nx, nz]: number[], r: number, e: number, rg
     rgb,
     [x - nx, y, z - nz],
   );
-/** How far a pane's normal leans out toward its rim: the glass looks domed, and the mirror in it moves. */
-const BULGE = 0.8;
 /**
  * A porthole's lit glass, e out from its middle: a fan of 12 about its centre, the normals leaning
  * out by BULGE at the rim, on the PANE layer (docs/MOON.md).

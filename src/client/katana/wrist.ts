@@ -6,37 +6,43 @@ import type { Quat } from '../rig';
 import type { Out } from '../verts';
 import { ORIGIN, mesh } from '../store';
 import type { Pieces } from '../store';
-import { loft } from './loft';
-import { clamp, sum } from './maths';
+import { facets } from '../shape/sweep';
+import { clamp } from '../../shared/maths/clamp';
+import { ease } from '../shape/ease';
+import { sum } from './maths';
+import {
+  BLADE_DROP,
+  BLADE_LENGTH,
+  BOXY,
+  DORSAL_LIFT,
+  HOUSING,
+  HOUSING_BED,
+  HOUSING_CROWN,
+  HOUSING_END,
+  HOUSING_FALL,
+  HOUSING_FAR,
+  HOUSING_HALF,
+  HOUSING_NARROW,
+  HOUSING_NEAR,
+  HOUSING_RUN,
+  HOUSING_YS,
+  RAIL,
+  RAIL_CREST,
+  RAIL_PLAIN,
+  RAIL_RIDGES,
+  RAIL_TROUGH,
+  SLOT,
+  WRIST_EDGE,
+  WRIST_GAP,
+  WRIST_PROFILE,
+  WRIST_SINK,
+  WRIST_SPLAY,
+  WRIST_STEEL,
+} from './data';
 
 const wristBuilt: number[][] = [];
 /** Where the blades start in wristBlade(lod): the housing comes first. */
 const wristSplit: number[] = [];
-// Pale blue steel (the user's model, 2026-11-24).
-const wristSteel = [0.5, 0.62, 0.8];
-const wristEdge = [0.82, 0.89, 1];
-/** How far the blades and their housing stand over the back of the hand. */
-const dorsalLift = 0.026;
-/** How far each blade stands off the hand's middle, across it. */
-const WRIST_GAP = 0.024;
-/** How much farther apart their points are, each side. */
-const WRIST_SPLAY = 0.012;
-/**
- * Metres the wrist blades sit lower than the outline: their heels inside the lowered housing, under
- * its crown (the user, 2026-11-23: the blade always in its box).
- */
-const WRIST_SINK = 0.024;
-/** How far the blades sit down into their housing, below where they were drawn first. */
-const BLADE_DROP = 0.028;
-/** The blades' length to their first design's: short enough to fold back into their housing. */
-const BLADE_LENGTH = 0.8;
-/** The housing's brushed silver, the bracer's (silver in hunter.ts). */
-const HOUSING = [0.57, 0.66, 0.66];
-/** Its rails, a little paler, and what is cut in it. */
-const RAIL = [0.66, 0.74, 0.74];
-const SLOT = [0.07, 0.08, 0.09];
-/** The exponent of its section's superellipse: the lower, the squarer. */
-const BOXY = 0.22;
 const wristTip: Vec3 = [0.05 - BLADE_DROP, -0.343 * BLADE_LENGTH, 0];
 
 /** Right wrist space: +x over the knuckles, -y along the fingers, z across the hand. */
@@ -55,13 +61,11 @@ export const wristBlade = (lod: number): number[] => {
   // Low (the user, 2026-11-23: a lower block under the blades).
   // Lower still (the user, 2026-11-24): its crown 4 mm over the blades' spines, and the blades no
   // deeper than it at any station, so that they stay within it folded and clear of the hand out.
-  const [bed, crown, end] = [0.03, 0.06, 0.036];
-  const height = (y: number) => {
-    const t = Math.min(1, Math.max(0, (y - 0.05) / 0.125));
-    return crown - (crown - end) * t * t * (3 - 2 * t);
-  };
+  const [bed, crown, end] = [HOUSING_BED, HOUSING_CROWN, HOUSING_END];
+  const height = (y: number) => crown - (crown - end) * ease((y - HOUSING_FALL) / HOUSING_RUN);
   // Wide enough to hold both blades' heels (WRIST_GAP) under its flat top.
-  const halfWidth = (y: number) => 0.031 - 0.006 * Math.min(1, Math.max(0, (y - 0.05) / 0.125));
+  const halfWidth = (y: number) =>
+    HOUSING_HALF - HOUSING_NARROW * clamp((y - HOUSING_FALL) / HOUSING_RUN);
   const nose = (y: number) =>
     Math.max(0, 1 - ((-0.012 - Math.min(y, -0.012)) / 0.014) ** 16) ** 0.0625;
   const dome = (angle: number, y: number): Vec3 => {
@@ -87,12 +91,9 @@ export const wristBlade = (lod: number): number[] => {
     const l = Math.hypot(...n) || 1;
     return [p, [n[0] / l, n[1] / l, n[2] / l]];
   };
-  const steps = lod ? 14 : 8;
+  const steps = lod ? HOUSING_NEAR : HOUSING_FAR;
   const angles = Array.from({ length: steps + 1 }, (_, i) => (Math.PI * i) / steps);
-  const ys = [
-    -0.026, -0.0255, -0.024, -0.018, -0.012, 0, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.175,
-  ];
-  const grid = ys.map(y => angles.map(a => spot(a, y)));
+  const grid = HOUSING_YS.map(y => angles.map(a => spot(a, y)));
   const vertex = ([p, n]: [Vec3, Vec3]) =>
     out.push(...p, ...n, HOUSING[0], HOUSING[1], TWILL, HOUSING[2]);
   for (let j = 1; j < grid.length; j++) {
@@ -126,7 +127,7 @@ export const wristBlade = (lod: number): number[] => {
   // A ribbed rail along each shoulder: ridges up to a crest and down again, seen close; a plain
   // rail from afar.
   const rails = out.length;
-  const ridges = lod ? 20 : 1;
+  const ridges = lod ? RAIL_RIDGES : 1;
   for (const side of [-1, 1]) {
     const ring = (y: number, r: number): Vec3[] =>
       [-0.3, 0.8, 1.9].map(a => [
@@ -136,7 +137,11 @@ export const wristBlade = (lod: number): number[] => {
       ]);
     for (let i = 0; i < 2 * ridges; i++) {
       const [y0, y1] = [i, i + 1].map(k => 0.002 + (0.148 * k) / (2 * ridges));
-      const [r0, r1] = lod ? (i % 2 ? [0.0058, 0.0036] : [0.0036, 0.0058]) : [0.0047, 0.0047];
+      const [r0, r1] = lod
+        ? i % 2
+          ? [RAIL_CREST, RAIL_TROUGH]
+          : [RAIL_TROUGH, RAIL_CREST]
+        : [RAIL_PLAIN, RAIL_PLAIN];
       const [a, b] = [ring(y0, r0), ring(y1, r1)];
       for (let k = 0; k < 2; k++) {
         face([a[k], a[k + 1], b[k + 1], b[k]], inside, RAIL);
@@ -161,34 +166,15 @@ export const wristBlade = (lod: number): number[] => {
     );
   }
   wristSplit[lod] = out.length;
-  // The blades (the user's model, 2026-11-24), seen edge-on to the wrist: a long straight shank,
-  // a flare, a round notch cut in behind it, two barbs swept back, each cut in under the next, and
-  // a long point. Each station is the distance along the hand and the depth from spine to edge.
-  const profile = [
-    [-0.012, 0.012],
-    [0.166, 0.012],
-    [0.178, 0.0225],
-    [0.181, 0.014],
-    [0.185, 0.0095],
-    [0.19, 0.0075],
-    [0.195, 0.0095],
-    [0.199, 0.014],
-    [0.202, 0.025],
-    [0.216, 0.0165],
-    [0.227, 0.0125],
-    [0.231, 0.026],
-    [0.27, 0.018],
-    [0.312, 0.0095],
-    [0.343, 0],
-  ];
+  // The blades (data.ts WRIST_PROFILE).
   for (const side of [-1, 1]) {
-    const rings = profile.map(([along, depth]): Vec3[] => {
+    const rings = WRIST_PROFILE.map(([along, depth]): Vec3[] => {
       // The two splay a little toward their points: each reads apart from the other in the own view.
       const z = side * (WRIST_GAP + WRIST_SPLAY * Math.max(0, along / 0.343));
       // The spine runs straight from under the housing's crown (the user's model, 2026-11-24:
       // straight blades; a talon's hook before) and drops a little to the point.
       const spine =
-        dorsalLift + 0.082 - BLADE_DROP - WRIST_SINK - 0.008 * clamp((along - 0.26) / 0.083) ** 2;
+        DORSAL_LIFT + 0.082 - BLADE_DROP - WRIST_SINK - 0.008 * clamp((along - 0.26) / 0.083) ** 2;
       const y = -along * BLADE_LENGTH;
       if (!depth) {
         return [[spine, y, z]];
@@ -201,8 +187,8 @@ export const wristBlade = (lod: number): number[] => {
         [ridge, y, z - 0.003],
       ];
     });
-    loft(out, rings, (_, facet) => {
-      return facet === 0 || facet === 3 ? wristEdge : wristSteel;
+    facets(out, rings, (_, facet) => {
+      return facet === 0 || facet === 3 ? WRIST_EDGE : WRIST_STEEL;
     });
   }
   return (wristBuilt[lod] = out);
@@ -249,5 +235,5 @@ export const wristBlades = (
 
 export const wristEnds = (pos: Vec3, q: Quat): Vec3[] =>
   [[0.071 - BLADE_DROP, -0.015, 0] as Vec3, wristTip].map(p =>
-    sum([pos, 1], [turn(q, [p[0] + dorsalLift, p[1], p[2]]), 1]),
+    sum([pos, 1], [turn(q, [p[0] + DORSAL_LIFT, p[1], p[2]]), 1]),
   );

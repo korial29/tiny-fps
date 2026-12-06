@@ -1,4 +1,5 @@
 // The puffs' texture: two fields of billows that repeat, a byte each. Made once, at the map's load.
+import { ease } from '../shape/ease';
 
 /** Texels a side. */
 export const TEXELS = 128;
@@ -13,7 +14,7 @@ const value = (u: number, v: number, n: number, s: number) => {
   const [x, y] = [u * n, v * n];
   const [i, j] = [Math.floor(x), Math.floor(y)];
   const [f, g] = [x - i, y - j];
-  const [a, b] = [f * f * (3 - 2 * f), g * g * (3 - 2 * g)];
+  const [a, b] = [ease(f), ease(g)];
   const at = (p: number, q: number) => hash((i + p) % n, (j + q) % n, s);
   const top = at(0, 0) + (at(1, 0) - at(0, 0)) * a;
   const low = at(0, 1) + (at(1, 1) - at(0, 1)) * a;

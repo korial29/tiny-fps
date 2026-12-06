@@ -5,8 +5,9 @@ import { CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { stroke, strikeAt } from './keys';
 import { GUARD } from './poses';
-import { clamp } from './maths';
+import { clamp } from '../../shared/maths/clamp';
 import { trunk } from './trunk';
+import { ease } from '../shape/ease';
 
 /** The share of the trunk's twist the view turns with in the first person, and the runner's whole body. */
 export const SWAY = 0.2;
@@ -51,9 +52,8 @@ const BROAD_EASE = [0.15, 0.3];
 /** How much wider cut `c` swings than its keys at `prog`: up to `k` for the wide cuts, else none. */
 const broad = (c: number, prog: number, k: number) =>
   c == CUT.LEFT || c == CUT.RIGHT || c == CUT.SLASH
-    ? 1 + (k - 1) * smooth(clamp(prog / BROAD_EASE[0])) * smooth(clamp((1 - prog) / BROAD_EASE[1]))
+    ? 1 + (k - 1) * ease(prog / BROAD_EASE[0]) * ease((1 - prog) / BROAD_EASE[1])
     : 1;
-const smooth = (x: number) => x * x * (3 - 2 * x);
 
 /**
  * The grip and the blade (see stroke()) of the cut `p` swings at `prog`, as drawn: a heavy

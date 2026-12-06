@@ -55,6 +55,7 @@ import {
 import type { Orb } from '../beams';
 import { arrived, far } from '../ninja/hooked';
 import { along, extend } from './rocket';
+import { dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 /** Metres of slack round a body for onBody(): the wire keeps a ball's place to 1/32 m. */
@@ -179,12 +180,6 @@ const at = (b: { x: number; y: number; z: number }): Vec3 => [b.x, b.y, b.z];
  */
 export const keyOf = (b: Ball): number =>
   ((b.by << 8) | b.id) + (b.power === BOLT || b.missile ? 1 << 16 : 0);
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const unit = (v: Vec3): Vec3 => {
-  const l = Math.hypot(...v) || 1;
-  return [v[0] / l, v[1] / l, v[2] / l];
-};
 
 export const createBalls = (world: World): Balls => {
   const live = new Map<number, Flight>();

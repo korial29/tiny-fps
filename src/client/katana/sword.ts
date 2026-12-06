@@ -10,34 +10,48 @@ import type { Pieces } from '../store';
 import { katana } from './blade';
 import { BASE, BEHIND, C, S, TALL, TIP } from './constants';
 import { bend, rnd, sum } from './maths';
+import {
+  ARCS_FAR,
+  ARCS_NEAR,
+  ARC_CLEAR,
+  ARC_FROM,
+  ARC_GLOW,
+  ARC_HALF,
+  ARC_JITTER,
+  ARC_LIFT,
+  ARC_MORE,
+  ARC_RATE,
+  ARC_SHORT,
+  ARC_SKIP,
+} from './data';
 
-/** Appends arcs of lightning flickering along the blade at the clock `t` (s): a few zigzags of thin crossed ribbons, each new every 70 ms. */
+/** Appends arcs of lightning flickering along the blade at the clock `t` (s): a few zigzags of thin crossed ribbons, each new every 1 / ARC_RATE s (data.ts). */
 export const arcs = (out: Out, at: Vec3, [r, u, f]: Vec3[], t: number, lod: number, k = 1) => {
-  const step = Math.floor(t * 14);
+  const step = Math.floor(t * ARC_RATE);
   const from = out.length;
-  for (let a = 0; a < (lod ? 4 : 2); a++) {
+  for (let a = 0; a < (lod ? ARCS_NEAR : ARCS_FAR); a++) {
     const h = (j: number) => rnd(step * 31 + a * 7 + j);
-    if (h(0) < 0.3) {
+    if (h(0) < ARC_SKIP) {
       continue;
     }
-    const len = 0.12 + 0.2 * h(2);
-    const f0 = 0.12 + (TIP - 0.17 - len) * h(1);
+    const len = ARC_SHORT + ARC_MORE * h(2);
+    const f0 = ARC_FROM + (TIP - ARC_CLEAR - len) * h(1);
     const P = Array.from({ length: 5 }, (_, j) => {
       const d = f0 + (len * j) / 4;
-      const [x, y] = j ? [(h(3 + j) - 0.5) * 0.04, (h(8 + j) - 0.5) * 0.04] : [0, 0];
-      return sum([at, 1], [r, x * k], [u, (y + bend(d) + 0.004) * k], [f, d * k]);
+      const [x, y] = j ? [(h(3 + j) - 0.5) * ARC_JITTER, (h(8 + j) - 0.5) * ARC_JITTER] : [0, 0];
+      return sum([at, 1], [r, x * k], [u, (y + bend(d) + ARC_LIFT) * k], [f, d * k]);
     });
     for (let j = 1; j < 5; j++) {
       for (const d of [r, u]) {
-        const w = 0.0035 * k;
+        const w = ARC_HALF * k;
         const [p, q, s, v] = [
           sum([P[j - 1], 1], [d, -w]),
           sum([P[j - 1], 1], [d, w]),
           sum([P[j], 1], [d, w]),
           sum([P[j], 1], [d, -w]),
         ];
-        tri(out, p, q, s, [0.7, 1.9, 2.4]);
-        tri(out, p, s, v, [0.7, 1.9, 2.4]);
+        tri(out, p, q, s, ARC_GLOW);
+        tri(out, p, s, v, ARC_GLOW);
       }
     }
   }

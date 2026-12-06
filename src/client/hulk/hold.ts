@@ -1,6 +1,6 @@
 import { CABIN, HULL as SHAPE, SHIP } from '../../shared/beach';
 import { TEX } from '../../shared/types';
-import { hash } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 import { ink, tex, tinted, MID, face } from './common';
 import { slab, turn } from './shapes';
 import { wall, torn } from './trim';

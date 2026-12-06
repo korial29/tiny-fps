@@ -6,7 +6,7 @@
 // the same corners: a cell is open when its four corners are, so the outline the scenery draws
 // through them never leaves a brush's edge undrawn by more than a chamfer.
 import { box } from '../moonbase';
-import { noise } from '../relief';
+import { noise } from '../maths/noise';
 import { TEX } from '../types';
 import type { Brush } from '../world';
 

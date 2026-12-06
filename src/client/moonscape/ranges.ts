@@ -1,7 +1,7 @@
 import { TAU } from '../../shared/physics';
 import { dot, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { hash } from '../textures';
+import { hash } from '../../shared/maths/hash';
 import { C } from './constants';
 import { noise, sm } from './noise';
 

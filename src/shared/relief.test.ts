@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Sim, EAST, WEST } from '../../test/pilot';
 import { duo } from '../../test/teams';
 import { move, spawn } from './physics';
-import { hash as textureHash } from '../client/textures';
-import { bound, ground, hash, noise, raise, trace } from './relief';
+import { bound, ground, raise, trace } from './relief';
 import type { ReliefDef } from './relief';
 import { KEY, MODE, TEX } from './types';
 import { build, hidden, ray } from './world';
@@ -29,32 +28,6 @@ const world = (relief?: ReliefDef): World =>
     relief,
   });
 const hills = world(SLOPE);
-
-describe('hash and noise', () => {
-  it("hashes as the textures' hash does, on integers alone", () => {
-    for (const [x, y, s] of [
-      [0, 0, 0],
-      [1, 2, 3],
-      [-7, 40, 9],
-      [123456, -654321, 77],
-    ]) {
-      expect(hash(x, y, s)).toBe(textureHash(x, y, s));
-      expect(hash(x, y, s)).toBeGreaterThanOrEqual(0);
-      expect(hash(x, y, s)).toBeLessThan(1);
-    }
-    // Pinned: any engine gives these bits.
-    expect(hash(1, 2, 3)).toBe(0.4897682995069772);
-  });
-
-  it('is the hash on the lattice points, smooth between them and flat across a lattice line', () => {
-    expect(noise(3, -2, 5)).toBe(hash(3, -2, 5));
-    const [a, b] = [hash(3, 4, 1), hash(4, 4, 1)];
-    expect(noise(3.5, 4, 1)).toBeCloseTo((a + b) / 2, 12);
-    // No crease where a map is folded along a lattice line: the same just before and after it.
-    expect(noise(3.3, 4 - 1e-4, 1)).toBeCloseTo(noise(3.3, 4 + 1e-4, 1), 6);
-    expect(Math.abs(noise(3.3, 4.4, 1) - noise(3.3, 4.4002, 1))).toBeGreaterThan(1e-6);
-  });
-});
 
 describe('raise', () => {
   it('builds the lattice of a definition once', () => {

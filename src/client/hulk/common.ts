@@ -1,7 +1,8 @@
 import { BEACH, CABIN, ZED } from '../../shared/beach';
 import { tints } from '../../shared/world';
 import type { Piece } from '../../shared/beach';
-import { hash, noise } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
+import { noise } from '../../shared/maths/noise';
 import { TEX } from '../../shared/types';
 import { SHINE, cross as meshCross, place, sub as meshSub, unit as meshUnit } from '../mesh';
 import type { Vec3 } from '../mesh';

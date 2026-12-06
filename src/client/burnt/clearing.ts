@@ -2,7 +2,7 @@
 // by the snags (jungle.ts) and the fires that still burn among them (burnt/fire.ts), so a fire
 // stands on its stump. All of it past the ghost wall behind the first palms: nobody gets there.
 import { FRAME, HULL, ZED } from '../../shared/beach';
-import { hash } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 import type { Vec3 } from '../mesh';
 
 /** The broken trees in the clearing the nose made, on each side of it: x, z and seed. */

@@ -2,7 +2,7 @@
 // petals round a yellow heart, held up a little on its own and tilted its own way. Lit paint;
 // the petals' normals lean up, lit from above on both faces as the fronds are.
 import { TAU } from '../../shared/physics';
-import { hash } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 
 /** Petals a bloom. */
 const PETALS = 5;

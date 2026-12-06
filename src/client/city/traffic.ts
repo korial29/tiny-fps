@@ -9,7 +9,7 @@ import { glow, tri } from '../flag';
 import { place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { FAR as CITY, MARKS, PITCH, ROAD, STREET, grid, scale } from './street';
-import { hash } from '../textures';
+import { hash } from '../../shared/maths/hash';
 import type { Out } from '../verts';
 import { ORIGIN, mesh } from '../store';
 import type { Pieces } from '../store';

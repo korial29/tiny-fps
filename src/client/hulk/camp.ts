@@ -2,7 +2,8 @@
 // stones, logs to sit on round it, a pile of firewood, woven mats on the sand, dirty and torn, and a rack of fish
 // drying, all askew: nothing square to the map (the user, 2026-11-27). The map lays them out (shared/beach.ts prop()); all are drawn only and walked through.
 import { CABIN, LAYOUT } from '../../shared/beach';
-import { hash, noise } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
+import { noise } from '../../shared/maths/noise';
 import { TEX } from '../../shared/types';
 import type { Piece } from '../../shared/beach';
 import type { Mat, V } from './types';

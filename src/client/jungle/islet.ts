@@ -1,7 +1,8 @@
 // Landfall's islets, columns and spires (docs/BEACH.md): granite drawn as a stack of rings round
 // isletOf()'s outline, so a tall column keeps its walls straight down to a wide, rough foot.
 import { FRAME, ISLETS, SPIRES, STEPS, isletOf } from '../../shared/beach';
-import { hash, noise } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
+import { noise } from '../../shared/maths/noise';
 import type { Vec3 } from '../mesh';
 import { STRIDE } from '../mesh';
 import { stone } from '../stone';

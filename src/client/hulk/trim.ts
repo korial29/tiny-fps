@@ -1,5 +1,5 @@
 import { DECKS, HULL as SHAPE, LINES, SHIP } from '../../shared/beach';
-import { hash } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 import type { V, Mat } from './types';
 import { ink, MID, CEIL, FLAT, TRIM, WALL, SOOT, off, face, loft } from './common';
 import { ARCH, SILL, lines, lining, stations } from './hull';

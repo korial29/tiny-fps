@@ -14,7 +14,7 @@ import type { WorldDef } from '../../shared/world';
 import { face } from '../brick';
 import { cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { hash } from '../textures';
+import { hash } from '../../shared/maths/hash';
 
 /** The lattice's own height at (x, z), pits or none: what ground() reads, as the scenery draws it. */
 const lattice = (r: Relief, x: number, z: number) => {

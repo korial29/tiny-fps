@@ -1,6 +1,6 @@
 // The moon's sites: the craters, ridges, mounds, flats and what stands in them (the data the ground and the layout read).
 
-import { hash } from '../relief';
+import { hash } from '../maths/hash';
 import { c1 } from './rift';
 import { ZED } from './constants';
 

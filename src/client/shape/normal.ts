@@ -1,7 +1,7 @@
 // Smooth normals of parametric surfaces and of point grids, shared by the procedural pieces.
 import { cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { clamp } from './vec';
+import { clamp } from '../../shared/maths/clamp';
 
 /**
  * The cross of the surface `f`'s slopes at (u, v), from `e` either way along u then v, each

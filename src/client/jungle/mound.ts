@@ -2,7 +2,7 @@
 // sand far off, where a block reads as a mass of leaves and hides it with one layer of pixels.
 // Drawn with the plants' far shapes only (Decor.grassFar): near the eye the fronds are the cover,
 // and a block there showed as a block.
-import { hash } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 import { LEAF, MASS } from '../foliage/layers';
 import { FROND } from './models';
 

@@ -1,6 +1,6 @@
 // Fast noise for the surfaces' generators: value noise on a lattice worked out once, which wraps
 // round its period so every surface tiles, and its sum over octaves.
-import { hash } from '../../textures';
+import { hash } from '../../../shared/maths/hash';
 import { HS } from './ids';
 
 /** Smooth value noise that wraps every `period` cells, x and y in cells: in [0, 1). */

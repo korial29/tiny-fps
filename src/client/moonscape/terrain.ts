@@ -5,7 +5,7 @@ import { TEX } from '../../shared/types';
 import type { World, WorldDef } from '../../shared/world';
 import { box, face, lit } from '../brick';
 import { cross, place, unit } from '../mesh';
-import { hash } from '../textures';
+import { hash } from '../../shared/maths/hash';
 import { C, EARTH, OUT, W, Z } from './constants';
 import { noise, sm } from './noise';
 import { DISH, SHIP, mast } from './props';

@@ -1,36 +1,17 @@
 // Procedural textures, one RGBA layer each in TEX order: colour in RGB, height in alpha (0 low, 255 high).
 // Every one tiles over 1 UV unit.
+import { clamp } from '../shared/maths/clamp';
+import { hash } from '../shared/maths/hash';
+import { fbm, noise } from '../shared/maths/noise';
+import { LEHMER, lehmer } from '../shared/maths/rng';
 import { TEX } from '../shared/types';
 
 export const SIZE = 128;
 export const LAYERS = Object.keys(TEX).length;
 
-/** Integer hash of a lattice point to [0, 1). */
-export const hash = (x: number, y: number, s: number) => {
-  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 144665)) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-};
-
-/** Smooth value noise that repeats every p cells, and its sum over o octaves (in [0, 1)). */
-const noise = (x: number, y: number, p: number, s: number) => {
-  const [i, j] = [Math.floor(x), Math.floor(y)];
-  const [u, v] = [x - i, y - j].map(t => t * t * (3 - 2 * t));
-  const h = (a: number, b: number) => hash((i + a) % p, (j + b) % p, s);
-  return (h(0, 0) * (1 - u) + h(1, 0) * u) * (1 - v) + (h(0, 1) * (1 - u) + h(1, 1) * u) * v;
-};
-const fbm = (x: number, y: number, p: number, o: number, s: number) => {
-  let [sum, w] = [0, 0.5];
-  for (let k = 0; k < o; k++, w /= 2) {
-    sum += w * noise(x * (1 << k), y * (1 << k), p << k, s + k);
-  }
-  return sum / (1 - w * 2);
-};
-
 type Rgb = [number, number, number];
 const mix = (a: Rgb, b: Rgb, t: number) => a.map((v, i) => v + (b[i] - v) * t) as Rgb;
 const scale = (c: Rgb, k: number) => c.map(v => v * k) as Rgb;
-const clamp = (x: number) => Math.min(Math.max(x, 0), 1);
 const TAU = Math.PI * 2;
 
 /** u, v in [0, 1) to a colour in 0..255 and a height in 0..1. */
@@ -41,7 +22,7 @@ GEN[TEX.BRICK] = (u, v) => {
   const r = Math.floor(v * 8);
   const bx = u * 4 + (r & 1) * 0.5;
   const [c, fu, fv] = [Math.floor(bx) % 4, bx % 1, (v * 8) % 1];
-  const n = noise(u * 16, v * 16, 16, 5);
+  const n = noise(u * 16, v * 16, 5, 16);
   const grain = 0.8 + 0.4 * n;
   return fu < 0.05 || fv < 0.1
     ? [scale([165, 160, 150], 0.7 + 0.3 * grain), 0.1 + 0.1 * n]
@@ -55,7 +36,7 @@ GEN[TEX.BRICK] = (u, v) => {
 GEN[TEX.TILE] = (u, v) => {
   const [a, b] = [Math.floor(u * 4), Math.floor(v * 4)];
   const [fu, fv] = [(u * 4) % 1, (v * 4) % 1];
-  const n = noise(u * 16, v * 16, 16, 7);
+  const n = noise(u * 16, v * 16, 7, 16);
   const grain = 0.9 + 0.2 * n;
   return fu < 0.05 || fv < 0.05
     ? [scale([85, 85, 80], grain), 0.1]
@@ -67,13 +48,13 @@ GEN[TEX.TILE] = (u, v) => {
 
 // Dark crust over bright cracks (where the noise crosses 0.5), scrolled by the shader.
 GEN[TEX.LAVA] = (u, v) => {
-  const n = fbm(u * 4, v * 4, 4, 4, 11);
+  const n = fbm(u * 4, v * 4, 11, 4, 4);
   const heat = Math.max(0, 1 - Math.abs(n - 0.5) * 7) ** 2;
   return [mix(mix([55, 8, 4], [230, 70, 8], n), [255, 215, 90], heat), 0.5];
 };
 
 GEN[TEX.STONE] = (u, v) => {
-  const f = fbm(u * 8, v * 8, 8, 4, 3);
+  const f = fbm(u * 8, v * 8, 3, 4, 8);
   const n = f * 1.3 + 0.1 * hash(Math.floor(u * SIZE), Math.floor(v * SIZE), 4);
   return [scale([128, 124, 120], 0.45 + 0.7 * n), clamp(f * 1.4 - 0.2)];
 };
@@ -84,7 +65,7 @@ GEN[TEX.STONE] = (u, v) => {
 GEN[TEX.METAL] = (u, v) => {
   const [a, b, fu, fv] = [Math.floor(u * 2), Math.floor(v * 2), (u * 2) % 1, (v * 2) % 1];
   const seam = Math.min(fu, fv, 1 - fu, 1 - fv) - 0.008;
-  const n = 0.6 * fbm(u * 4, v * 4, 4, 3, 13) + 0.4 * noise(u * 64, v * 64, 64, 9);
+  const n = 0.6 * fbm(u * 4, v * 4, 13, 3, 4) + 0.4 * noise(u * 64, v * 64, 9, 64);
   return seam < 0
     ? [[44, 48, 56], 0.15]
     : [
@@ -99,7 +80,7 @@ GEN[TEX.WOOD] = (u, v) => {
   const x = u * 2 + hash(r, 0, 8) * 2;
   const [seg, fu, fv] = [Math.floor(x) % 2, x % 1, (v * 8) % 1];
   const tone = hash(r, seg, 3);
-  const ring = 0.5 + 0.5 * Math.sin(TAU * (v * 40 + 2.5 * noise(u * 4, v * 4, 4, 21) + tone * 7));
+  const ring = 0.5 + 0.5 * Math.sin(TAU * (v * 40 + 2.5 * noise(u * 4, v * 4, 21, 4) + tone * 7));
   return fv < 0.08 || fu < 0.015
     ? [[28, 18, 10], 0.05]
     : [
@@ -115,11 +96,11 @@ GEN[TEX.MOSS] = (u, v) => {
   const [c, fu, fv] = [Math.floor(bx) % 2, bx % 1, (v * 4) % 1];
   const d = Math.min(fu, 1 - fu, (fv < 0.5 ? fv : 1 - fv) * 0.5);
   const joint = fu < 0.04 || fv < 0.06;
-  const moss = clamp((0.3 * fbm(u * 12, v * 12, 12, 3, 17) - 0.03 - d) * 12);
-  const fuzz = noise(u * 64, v * 64, 64, 19);
+  const moss = clamp((0.3 * fbm(u * 12, v * 12, 17, 3, 12) - 0.03 - d) * 12);
+  const fuzz = noise(u * 64, v * 64, 19, 64);
   const stone = scale(
     [128, 126, 118],
-    (0.7 + 0.4 * hash(c, r, 5)) * (0.7 + 0.5 * noise(u * 16, v * 16, 16, 15)),
+    (0.7 + 0.4 * hash(c, r, 5)) * (0.7 + 0.5 * noise(u * 16, v * 16, 15, 16)),
   );
   return [
     mix(joint ? scale(stone, 0.45) : stone, mix([52, 100, 34], [96, 148, 56], fuzz), moss),
@@ -132,7 +113,7 @@ GEN[TEX.GRATE] = (u, v) => {
   const [fu, fv] = [(u * 8) % 1, (v * 8) % 1];
   const e = Math.max(Math.abs(fu - 0.5), Math.abs(fv - 0.5));
   const weld = Math.min(Math.abs(fu - 0.5), Math.abs(fv - 0.5)) > 0.43;
-  const wear = noise(u * 16, v * 16, 16, 23);
+  const wear = noise(u * 16, v * 16, 23, 16);
   return e < 0.36
     ? [[9, 9, 12], 0]
     : [
@@ -147,7 +128,7 @@ GEN[TEX.GRATE] = (u, v) => {
 // 1 m panels with a seam, tie holes at the quarter points of each, pores and a slow stain.
 GEN[TEX.CONCRETE] = (u, v) => {
   const [fu, fv] = [(u * 2) % 1, (v * 2) % 1];
-  const n = fbm(u * 4, v * 4, 4, 3, 41);
+  const n = fbm(u * 4, v * 4, 41, 3, 4);
   const pore = hash(Math.floor(u * SIZE), Math.floor(v * SIZE), 43) > 0.992;
   const tie = Math.hypot((fu % 0.5) - 0.25, (fv % 0.5) - 0.25) < 0.02;
   const tone =
@@ -171,7 +152,7 @@ GEN[TEX.GLASS] = (u, v) => {
 // Brushed along u: each pixel row has its own tone and drift. Standing seams every 50 cm.
 GEN[TEX.STEEL] = (u, v) => {
   const row = Math.floor(v * SIZE);
-  const streak = 0.5 * hash(row, 3, 31) + 0.5 * noise(u * 8, 0, 8, row + 7);
+  const streak = 0.5 * hash(row, 3, 31) + 0.5 * noise(u * 8, 0, row + 7, 8);
   const seam = (u * 4) % 1;
   return seam < 0.03
     ? [[60, 66, 76], 0.1]
@@ -191,9 +172,9 @@ GEN[TEX.PAINT] = (u, v) => {
 // grid, hairline cracks where a ridged noise crosses its middle, only over a third of the tile;
 // pits and cracks lie low.
 GEN[TEX.ROCK] = (u, v) => {
-  const f = fbm(u * 4, v * 4, 4, 4, 21);
-  const where = clamp((noise(u * 2, v * 2, 2, 24) - 0.55) * 8);
-  const crack = where * Math.max(0, 1 - Math.abs(fbm(u * 2, v * 2, 2, 3, 23) - 0.5) * 110);
+  const f = fbm(u * 4, v * 4, 21, 4, 4);
+  const where = clamp((noise(u * 2, v * 2, 24, 2) - 0.55) * 8);
+  const crack = where * Math.max(0, 1 - Math.abs(fbm(u * 2, v * 2, 23, 3, 2) - 0.5) * 110);
   const [a, b] = [Math.floor(u * 64), Math.floor(v * 64)];
   const [cu, cv] = [((u * 64) % 1) - 0.5, ((v * 64) % 1) - 0.5];
   const r = hash(a, b, 25);
@@ -229,7 +210,7 @@ GEN[TEX.HIDE] = (u, v) => {
   const [x, y] = [Math.floor(u * SIZE), Math.floor(v * SIZE)];
   const pebble = hash(x >> 2, y >> 2, 53);
   const edge = (x & 3) == 0 || (y & 3) == 0 ? 1 : 0;
-  const crease = fbm(u * 4, v * 4, 4, 3, 55);
+  const crease = fbm(u * 4, v * 4, 55, 3, 4);
   const [sx, sy] = [x % 64, y % 64];
   const seam = sx < 2 || sy < 2;
   const stitch = (sx == 4 && (y & 3) < 2) || (sy == 4 && (x & 3) < 2);
@@ -248,7 +229,7 @@ GEN[TEX.HIDE] = (u, v) => {
 GEN[TEX.HULL] = (u, v) => {
   const fu = (u * 2) % 1;
   const seam = Math.min(fu, v, 1 - fu, 1 - v) - 0.008;
-  const n = 0.6 * fbm(u * 4, v * 4, 4, 3, 51) + 0.4 * noise(u * 64, v * 64, 64, 53);
+  const n = 0.6 * fbm(u * 4, v * 4, 51, 3, 4) + 0.4 * noise(u * 64, v * 64, 53, 64);
   return seam < 0
     ? [[70, 74, 82], 0.15]
     : [
@@ -263,7 +244,7 @@ GEN[TEX.HULL] = (u, v) => {
 // The moon base's walls inside (the user, 2026-11-27: uniform, slightly shiny, dark grey trim on
 // them): one off-white satin coat, no seam, the faintest slow mottle so a big wall is not dead flat.
 GEN[TEX.WALL] = (u, v) => {
-  const n = fbm(u * 2, v * 2, 2, 3, 57);
+  const n = fbm(u * 2, v * 2, 57, 3, 2);
   return [scale([214, 217, 222], 0.99 + 0.025 * n), clamp(0.5 + 1.4 * (n - 0.5))];
 };
 
@@ -318,11 +299,8 @@ export const plating = (): boolean => {
 function* make(): Generator<undefined, Uint8Array, undefined> {
   const P = PLATES;
   const n = P * PLATE_TEXELS;
-  let seed = 3;
-  const pts = Float64Array.from(
-    { length: P * P * P * 3 },
-    () => 0.1 + (0.8 * (seed = (seed * 16807) % 2147483647)) / 2147483647,
-  );
+  const next = lehmer(3);
+  const pts = Float64Array.from({ length: P * P * P * 3 }, () => 0.1 + (0.8 * next()) / LEHMER);
   const out = new Uint8Array(n * n * n);
   // Scalars only, as in a loop over vertices: millions of distances.
   for (let k = 0; k < n; k++) {

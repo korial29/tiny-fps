@@ -1,0 +1,20 @@
+// Seeded random sequences: the same numbers at every build and on every engine (integer
+// arithmetic only).
+
+/** A sequence in [0, 1) from `seed`: mulberry32. */
+export const rng = (seed: number) => (): number => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+/** The modulus of lehmer(): its integers lie in [1, LEHMER). */
+export const LEHMER = 2147483647;
+
+/**
+ * The integers of the Park–Miller minimal standard generator from `seed` (in [1, LEHMER)): each
+ * the last times 16807, modulo LEHMER. Integers, not fractions, so a caller that scales before it
+ * divides keeps its rounding.
+ */
+export const lehmer = (seed: number) => (): number => (seed = (seed * 16807) % LEHMER);

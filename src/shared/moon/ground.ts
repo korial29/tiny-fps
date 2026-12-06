@@ -1,6 +1,6 @@
 // The moon's ground height at a point: craters, ramps, hills and the flats.
 
-import { noise } from '../relief';
+import { noise } from '../maths/noise';
 import { HOLLOW, KICKER_RECTS, LIP, c1, ramped } from './rift';
 import { ZED } from './constants';
 import { sm, far, BOWLS, RAMPS, RIDGE, HILL, MOUNDS, MOUND, RISE, FLATS } from './sites';

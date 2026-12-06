@@ -3,7 +3,9 @@
 // is a level sheet over it whose vertices know how deep the bed is under them, and the shader does
 // the rest (SKY, WATER, GRAIN, WET below, compiled only into Landfall's program). No DOM.
 import { FRAME, HULL, ZED } from '../../shared/beach';
-import { ground, hash, noise, raise } from '../../shared/relief';
+import { ground, raise } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
+import { noise } from '../../shared/maths/noise';
 import type { World, WorldDef } from '../../shared/world';
 import { basis, dress, place, smooth, unit } from '../mesh';
 

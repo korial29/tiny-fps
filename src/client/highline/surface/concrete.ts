@@ -2,7 +2,7 @@
 // writes one HS x HS layer of RGBA (colour, height in alpha) at byte `o` of `px`; texel (i, j) is
 // u = (i + 0.5) / HS across, v = (j + 0.5) / HS up, and the tile spans 4 m both ways (ids.ts), so
 // x and y below are metres from its corner, y up.
-import { hash } from '../../textures';
+import { hash } from '../../../shared/maths/hash';
 import { HS } from './ids';
 import { clamp, fbm, grain, lattice, len, smooth } from './noise';
 

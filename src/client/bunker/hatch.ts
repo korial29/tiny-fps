@@ -6,7 +6,7 @@
 // run down from the top; ribs and a hand wheel; the numbers stencilled small and faded on one
 // leaf. Rounded everywhere (bunker/round.ts). Drawn only: the stair's brushes are the way down.
 import { BUNKER, ZED } from '../../shared/beach';
-import { noise } from '../../shared/relief';
+import { noise } from '../../shared/maths/noise';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../station/kit';
 import { vert } from '../station/kit';

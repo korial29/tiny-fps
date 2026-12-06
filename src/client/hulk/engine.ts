@@ -1,4 +1,5 @@
-import { hash, noise } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
+import { noise } from '../../shared/maths/noise';
 import { smooth } from '../mesh';
 import type { V, Mat } from './types';
 import { ink, IRON, SKIN, SOOT, sm, sub, unit, mid, face, teeth, stand, RAW } from './common';

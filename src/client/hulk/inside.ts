@@ -1,5 +1,5 @@
 import { DECKS, EDGE, HULL as SHAPE, LAYOUT, SHIP, section } from '../../shared/beach';
-import { hash } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 import { TEX } from '../../shared/types';
 import {
   tex,

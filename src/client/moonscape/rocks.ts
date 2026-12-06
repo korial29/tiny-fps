@@ -5,7 +5,7 @@ import { TEX } from '../../shared/types';
 import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { stone } from '../stone';
-import { hash } from '../textures';
+import { hash } from '../../shared/maths/hash';
 import { noise } from './noise';
 
 /** A convex polyhedron's faces with the part over the plane n . p = h cut off and capped. */

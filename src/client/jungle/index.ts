@@ -4,7 +4,8 @@
 // rocks past the headland's line and out in the sea, the trees and the undergrowth past EDGE.
 // Lit paint (layer -1) but the rocks: TEX.ROCK, which Landfall's shader paints as granite (granite.ts GRANITE).
 import { BUNKER, TRUNKS, WALKED, ZED } from '../../shared/beach';
-import { ground, hash, raise } from '../../shared/relief';
+import { ground, raise } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 import type { World, WorldDef } from '../../shared/world';
 import { CLEARING } from '../burnt/clearing';
 import { cleared } from '../bunker/clear';

@@ -1,5 +1,5 @@
 import { DECKS, HULL as SHAPE, SHIP } from '../../shared/beach';
-import { hash } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 import type { V } from './types';
 import {
   ink,

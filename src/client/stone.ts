@@ -3,11 +3,7 @@
 import { TEX } from '../shared/types';
 import { cross, sub, unit } from './mesh';
 import type { Vec3 } from './mesh';
-
-const sm = (t: number) => {
-  t = Math.min(Math.max(t, 0), 1);
-  return t * t * (3 - 2 * t);
-};
+import { ease } from './shape/ease';
 
 /** A unit sphere as triangles of one size and shape: an icosahedron with each edge cut in f (20 * f * f triangles). No pole, no sliver. */
 const ico = (f: number): Vec3[][] => {
@@ -116,7 +112,7 @@ export const stone = (
         ...m,
         ...(flat ? [p[0], p[2]] : side ? [p[2] + 3 * s, p[1]] : [p[0] + 3 * s, p[1]]),
         TEX.ROCK,
-        0.85 * shade * (0.55 + 0.45 * sm((p[1] - g) / (0.3 * (top - g)))),
+        0.85 * shade * (0.55 + 0.45 * ease((p[1] - g) / (0.3 * (top - g)))),
       );
     }
   }

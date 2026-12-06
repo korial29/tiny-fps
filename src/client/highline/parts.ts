@@ -3,6 +3,7 @@
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { STRIDE, cross, sub, unit } from '../mesh';
+import { CORNERS } from '../render/level';
 import { drum as drumOf } from '../render/prims/drum';
 import {
   BASE_PLATE,
@@ -28,14 +29,7 @@ export const cube = (out: Out, min: Vec3, max: Vec3, light = DARK, tex: number =
     for (const up of [0, 1]) {
       const n: Vec3 = [0, 0, 0];
       n[a] = up ? 1 : -1;
-      for (const [i, j] of [
-        [0, 0],
-        [1, 0],
-        [1, 1],
-        [0, 0],
-        [1, 1],
-        [0, 1],
-      ]) {
+      for (const [i, j] of CORNERS) {
         const v: Vec3 = [0, 0, 0];
         [v[a], v[p], v[q]] = [(up ? max : min)[a], (i ? max : min)[p], (j ? max : min)[q]];
         out.push(...v, ...n, v[du], v[dv], tex, light);

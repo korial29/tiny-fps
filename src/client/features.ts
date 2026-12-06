@@ -2,6 +2,8 @@
 // channels a face is bent by, each a field of small shifts of the rest head: the expressions
 // (lids, gaze, brows, jaw, mouth) and the traits that make one runner's face his own (lookOf()).
 // skin.ts bakes each field into the vertices it moves; skin() adds them up, weighted, before posing.
+import { clamp } from '../shared/maths/clamp';
+import { ease } from './shape/ease';
 
 /** What a vertex of the skin is part of: the fields move each kind its own way. */
 export const KIND = {
@@ -78,12 +80,9 @@ export const [TRAITS, CHANNELS] = [20, 32];
 /** The trait channels came after 15 expressions: their draws keep those numbers, so every face stays his own. */
 const SALT = 15 - TRAITS;
 
-const clamp = (v: number, lo = 0, hi = 1) => Math.min(Math.max(v, lo), hi);
 const bell = (a: number, s: number) => Math.exp(-((a / s) ** 2));
-const step = (a: number, b: number, v: number) => {
-  const t = clamp((v - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
+/** The smoothstep of v from a to b. */
+const step = (a: number, b: number, v: number) => ease((v - a) / (b - a));
 
 /** The middle of the right eye (x, y); the left is its mirror. */
 export const EYE = [0.032, 1.6895];

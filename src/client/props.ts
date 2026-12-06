@@ -156,6 +156,22 @@ export const rackWeapon = (kind: number, set: RackSet = 'gear') =>
     out.length = v.length;
   });
 
+/** A rack's stand: its post's shade of the stand's colour, height and thickness, the dish's height. */
+const STAND_DARK = 0.45;
+const POST_HIGH = 0.72;
+const POST_K = 0.06;
+const DISH_Y = 0.74;
+/** Its ring on the roof: its height and width, its glow and how fast that pulses (radians a second). */
+const RING_Y = 0.045;
+const RING_W = 0.07;
+const RING_GLOW = 1.2;
+const PULSE = 2.5;
+/** The weapon over it: how high it floats, how far and fast it bobs, how fast it turns (radians a second). */
+const HOVER = 1.05;
+const BOB = 0.04;
+const BOB_RATE = 2;
+const SPIN = 0.8;
+
 /**
  * A rack at `at` (a point on a top): a post and a dish, a ring on the roof of the radius that gives
  * the weapon, and the weapon over it: the gun, or by `kind` the katana (1), crackling, the rail
@@ -171,24 +187,32 @@ export const rack = (
   pieces?: Pieces,
   set: RackSet = 'gear',
 ) => {
-  const dark = rgb.map(c => c * 0.45);
+  const dark = rgb.map(c => c * STAND_DARK);
   segment(
     out,
     solid(1, 1, [1, 1], [0, 0]),
     at,
-    [at[0], at[1] + 0.72, at[2]],
+    [at[0], at[1] + POST_HIGH, at[2]],
     [1, 0, 0],
     1,
-    0.06,
+    POST_K,
     dark,
   );
   const [x, y, z] = at;
-  place(out, solid(1, 0, [1, 1]), [x, y + 0.74, z], basis(0, 0), [0, 0, 0], [0.3, 0.035, 0.3], rgb);
+  place(
+    out,
+    solid(1, 0, [1, 1]),
+    [x, y + DISH_Y, z],
+    basis(0, 0),
+    [0, 0, 0],
+    [0.3, 0.035, 0.3],
+    rgb,
+  );
   const from = out.length;
-  ring(out, [x, y + 0.045, z], RACK_R - 0.07, RACK_R, rgb);
-  glow(out, from, 1.2 * GLOW * (0.7 + 0.3 * Math.sin(t * 2.5)));
-  const over: Vec3 = [x, y + 1.05 + 0.04 * Math.sin(t * 2), z];
-  const ax = basis(t * 0.8, 0);
+  ring(out, [x, y + RING_Y, z], RACK_R - RING_W, RACK_R, rgb);
+  glow(out, from, RING_GLOW * GLOW * (0.7 + 0.3 * Math.sin(t * PULSE)));
+  const over: Vec3 = [x, y + HOVER + BOB * Math.sin(t * BOB_RATE), z];
+  const ax = basis(t * SPIN, 0);
   if (kind == 1 && set == 'gear') {
     // Lying level, turning about its middle, 42 cm ahead of the grip.
     sword(out, over.map((v, i) => v - ax[2][i] * 0.42) as Vec3, ax, 0, t);

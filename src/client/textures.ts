@@ -4,15 +4,15 @@ import { clamp } from '../shared/maths/clamp';
 import { hash } from '../shared/maths/hash';
 import { fbm, noise } from '../shared/maths/noise';
 import { LEHMER, lehmer } from '../shared/maths/rng';
+import { TAU } from '../shared/physics';
 import { TEX } from '../shared/types';
+import { mix } from './mesh';
 
 export const SIZE = 128;
 export const LAYERS = Object.keys(TEX).length;
 
 type Rgb = [number, number, number];
-const mix = (a: Rgb, b: Rgb, t: number) => a.map((v, i) => v + (b[i] - v) * t) as Rgb;
 const scale = (c: Rgb, k: number) => c.map(v => v * k) as Rgb;
-const TAU = Math.PI * 2;
 
 /** u, v in [0, 1) to a colour in 0..255 and a height in 0..1. */
 const GEN: ((u: number, v: number) => [Rgb, number])[] = [];

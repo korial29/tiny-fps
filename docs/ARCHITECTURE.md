@@ -13,9 +13,10 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
 - `src/shared/types.ts`: PlayerState, Input, KEY, TEX, TEAM, FLAG, Snapshot
   (with the match: score, clock, flags), Rules, SocketLike, Conn
 - `src/shared/map.ts`: Maps as data. `HIGHLINE`, the CTF map the room and the
-  client play: red's half is written (z 120 to 240, with `roof`, `box`, `pad`,
-  `stairs` and `ladder` helpers) and flipped across z = 120 (`flip`), what
-  stands on the centre line is written symmetric by hand, 212 brushes; its
+  client play: red's `half` is written (z 120 to 240) in
+  `src/shared/highline/layout.ts` with the generators of
+  `highline/brushes.ts` (`roof`, `box`, `pad`, `stairs`, `ladder`) and flipped
+  across z = 120 (`flip`), the `centre` is written symmetric by hand, 212 brushes; its
   geometry is pinned by `src/shared/highline.test.ts`. `ROOFTOPS`, the parkour
   test course in white concrete, glass and steel with a few colour accents,
   flown by the tests of the moves (its geometry is pinned by a test: change the

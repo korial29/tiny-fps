@@ -82,7 +82,7 @@ The architecture refactor ([plan](docs/REFACTOR.md)) adds six rules:
   [Architecture reference](docs/ARCHITECTURE.md) has the module map and
   implementation notes. Code and tests define the current wire format and
   behaviour.
-- **Maps.** Highline mirrors red's `half` and has a symmetric `centre`. Edit
+- **Maps.** Highline mirrors red's `half` and has a symmetric `centre` (`src/shared/highline/layout.ts`). Edit
   those two lists. Keep ROOFTOPS test-course geometry fixed. Check
   `src/shared/highline.test.ts` for symmetry, clearance, routes and captures.
   The route legs in `src/shared/routes/` are used by tests and bots. Before

@@ -1,13 +1,12 @@
-// The rocket launcher's body behind the collar: the trough, the yellow warning plate, the green rail,
-// the black tube along the right, and the two grips.
-import { GLOSS } from '../../mesh';
+// The rocket launcher's body behind the collar: the trough, the grey plate, the orange rail, the
+// black tube along the right, and the two grips.
 import type { Vec3 } from '../../mesh';
 
 import type { Out } from '../../verts';
 import { section, skin, sweep, through } from '../flak/shape';
 import { segments, DIGITS } from '../display';
 import { BACK, P, ROCKET_FORE } from './constants';
-import { amber, black, gunmetal, hollow, ink, pale, rail, steel, tube, yellow } from './paint';
+import { black, gunmetal, hollow, ink, orange, pale, plate, steel, tube } from './paint';
 import { bar, block, mark, patch, sheet, solid } from './shape';
 import type { Sheet } from './shape';
 
@@ -40,87 +39,34 @@ const s2 = (s: Sheet): Vec3 => {
 };
 
 /** `text` (digits and dashes) stencilled on `s` from (u, v), `h` high. */
-const stencil = (out: Out, s: Sheet, text: string, u: number, v: number, h: number) => {
+const stencil = (
+  out: Out,
+  s: Sheet,
+  text: string,
+  u: number,
+  v: number,
+  h: number,
+  paint = pale,
+) => {
   const w = h * 0.6;
   const seg = segments(w, h, h * 0.18);
   [...text].forEach((ch, i) => {
     for (const k of ch == '-' ? 'g' : DIGITS[+ch]) {
       const [a, b, c, d] = seg[k];
-      patch(out, s, u + i * w * 1.35 + a, v + b, u + i * w * 1.35 + c, v + d, pale);
+      patch(out, s, u + i * w * 1.35 + a, v + b, u + i * w * 1.35 + c, v + d, paint);
     }
   });
 };
 
-/** The warning plate's top, its yellow browned in patches and toward its edges: a grid of cells, each corner its own shade. */
-const stained = (out: Out, s: Sheet, w: number) => {
-  const [n, m] = [5, 12];
-  const [u0, v0, v1] = [0.003, PA1 - 0.003, PA0 + 0.003];
-  const spot = (i: number, j: number): [Vec3, number] => {
-    const h = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
-    const edge = i % n && j % m ? 0 : 0.3;
-    const p = s(u0 + ((w - 2 * u0) * i) / n, v0 + ((v1 - v0) * j) / m);
-    return [p, 1 - 0.45 * (h - Math.floor(h)) ** 2 - edge];
-  };
-  const up = s2(s);
-  for (let i = 0; i < n; i++) {
-    for (let j = 0; j < m; j++) {
-      const q = [spot(i, j), spot(i + 1, j), spot(i + 1, j + 1), spot(i, j + 1)];
-      for (const k of [0, 2, 1, 0, 3, 2]) {
-        const [p, t] = q[k];
-        // Browner as it darkens, not only darker.
-        out.push(...p, ...up, 0.64 * t, 0.38 * t ** 1.35, GLOSS, 0.07 * t);
-      }
-    }
-  }
-};
-
-/** The warning plate's print: a triangle with a burst in it over a line, and the five slots. */
+/** The plate's print: a short stencilled number, the five slots through it and two panel lines. */
 const printed = (out: Out, flat: Sheet) => {
-  // Off the stains.
+  // Off the plate's top.
   const s: Sheet = (u, v) => flat(u, v).map((c, i) => c + 0.0005 * s2(flat)[i]) as Vec3;
   const w = PX1 - PX0;
-  const line = (p: number[], q: number[], t: number) => {
-    const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
-    const [x, y] = [(-(q[1] - p[1]) / l) * t, ((q[0] - p[0]) / l) * t];
-    mark(
-      out,
-      s,
-      [
-        [p[0] + x, p[1] + y],
-        [p[0] - x, p[1] - y],
-        [q[0] - x, q[1] - y],
-        [q[0] + x, q[1] + y],
-      ],
-      ink,
-    );
-  };
-  // The triangle points to the player, its burst of three rays inside.
-  const f = -0.03;
-  const [a, b, c] = [
-    [w * 0.24, f],
-    [w * 0.76, f],
-    [w * 0.5, f - 0.04],
-  ];
-  line(a, b, 0.0011);
-  line(b, c, 0.0011);
-  line(c, a, 0.0011);
-  for (const x of [0.36, 0.45, 0.55, 0.64]) {
-    mark(
-      out,
-      s,
-      [
-        [w * 0.5, f - 0.03],
-        [w * x + 0.002, f - 0.004],
-        [w * x - 0.002, f - 0.004],
-      ],
-      ink,
-    );
-  }
-  // A row of blocks where a word would be.
-  for (let i = 0; i < 7; i++) {
-    const u = w * 0.25 + i * w * 0.074;
-    patch(out, s, u, f + 0.005, u + w * (i % 3 ? 0.055 : 0.035), f + 0.012, ink);
-  }
+  const line = (u0: number, u1: number, v: number, t: number) =>
+    patch(out, s, u0, v - t, u1, v + t, ink);
+  // Read by the player, near the collar.
+  stencil(out, s, '3-07', w * 0.3, -0.048, 0.0085, ink);
   // Five slots through the plate, slanted.
   for (let i = 0; i < 5; i++) {
     const u = w * 0.2 + i * w * 0.14;
@@ -136,9 +82,8 @@ const printed = (out: Out, flat: Sheet) => {
       hollow,
     );
   }
-  // A panel line round the back half.
-  line([w * 0.06, -0.155], [w * 0.94, -0.155], 0.0008);
-  line([w * 0.06, -0.088], [w * 0.7, -0.088], 0.0007);
+  line(w * 0.06, w * 0.94, -0.155, 0.0008);
+  line(w * 0.06, w * 0.7, -0.088, 0.0007);
 };
 
 /** The trough's floor and wall, the box under the plate, and the plate. */
@@ -146,7 +91,7 @@ const tray = (out: Out, lod: number) => {
   if (!lod) {
     // Far: one box under the plate.
     bar(out, block(-0.074, -0.09, 0.09, -0.012), BACK - 0.012, 0.004, black);
-    bar(out, block(PX0, PZ - 0.012, PX1, PZ, RISE), PA0, PA1, yellow);
+    bar(out, block(PX0, PZ - 0.012, PX1, PZ, RISE), PA0, PA1, plate);
     return;
   }
   bar(out, block(-0.07, -0.088, 0.09, -0.07), BACK, 0.01, black);
@@ -162,11 +107,10 @@ const tray = (out: Out, lod: number) => {
     steel,
     lod > 1 ? 0.002 : 0,
   );
-  bar(out, block(PX0, PZ - 0.009, PX1, PZ, RISE), PA0, PA1, yellow, lod > 1 ? 0.0022 : 0);
+  bar(out, block(PX0, PZ - 0.009, PX1, PZ, RISE), PA0, PA1, plate, lod > 1 ? 0.0022 : 0);
   if (lod > 1) {
     const l = Math.hypot(PX1 - PX0, RISE);
     const s = sheet(P(PX0, 0, PZ), [(PX1 - PX0) / l, RISE / l, 0], [0, 0, -1], 0.0005);
-    stained(out, s, l);
     printed(out, s);
     for (const u of [0.1, 0.9]) {
       for (const v of [PA1 - 0.009, -0.172]) {
@@ -178,7 +122,7 @@ const tray = (out: Out, lod: number) => {
   bar(out, block(-0.078, -0.092, 0.104, 0.012, 0.02), BACK - 0.012, BACK + 0.016, gunmetal);
 };
 
-/** The green rail between the plate and the tube, its number stencilled on it. */
+/** The orange rail between the plate and the tube, its number stencilled on it. */
 const side = (out: Out, lod: number) => {
   const o = [
     [0.077, -0.028],
@@ -187,9 +131,9 @@ const side = (out: Out, lod: number) => {
     [0.094, 0.042],
     [0.077, 0.024],
   ] as [number, number][];
-  bar(out, o, BACK, 0.02, rail, lod > 1 ? 0.0022 : 0);
+  bar(out, o, BACK, 0.02, orange, lod > 1 ? 0.0022 : 0);
   if (lod) {
-    // Under it, the body's dark side, two amber bars on it for the others to see.
+    // Under it, the body's dark side, two pale bars on it for the others to see.
     bar(out, block(0.07, -0.08, 0.098, -0.026), BACK + 0.016, 0.01, black);
     const low = sheet(P(0.098, 0, -0.066), [0, 0, -1], [0, 1, 0], 0.001);
     for (const u of [-0.05, -0.034]) {
@@ -202,7 +146,7 @@ const side = (out: Out, lod: number) => {
           [u + 0.02, 0.028],
           [u + 0.012, 0.028],
         ],
-        amber,
+        pale,
       );
     }
   }
@@ -211,7 +155,7 @@ const side = (out: Out, lod: number) => {
     const top = sheet(P(0.077, 0, 0.024), [0.017 / l, 0.018 / l, 0], [0, 0, -1], 0.0007);
     // Read by the player, from the collar back toward him.
     const along: Sheet = (u, v) => top(0.005 + v, -0.09 - u);
-    stencil(out, along, '06-24', 0, 0, 0.0125);
+    stencil(out, along, '06-24', 0, 0, 0.0125, ink);
   }
 };
 
@@ -276,7 +220,7 @@ const pipe = (out: Out, lod: number) => {
     const r = R * Math.cos(Math.PI / n);
     const on = sheet(P(x + r * c, 0, z + r * s), [s, -c, 0], [0, 0, -1], 0.0012);
     for (const [u0, v0, u1, v1] of [[-0.0035, -0.16, 0.0035, -0.142]]) {
-      patch(out, on, u0, v0, u1, v1, amber);
+      patch(out, on, u0, v0, u1, v1, pale);
     }
     mark(
       out,
@@ -286,7 +230,7 @@ const pipe = (out: Out, lod: number) => {
         [0.0055, -0.142],
         [0, -0.128],
       ],
-      amber,
+      pale,
     );
     for (let i = 0; i < 6; i++) {
       patch(out, on, -0.003, -0.072 + i * 0.008, 0.003, -0.067 + i * 0.008, pale);

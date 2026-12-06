@@ -1,9 +1,9 @@
-// A rocket as the launcher holds it: a white body with a band of warning colours and a red nose.
+// A rocket as the launcher holds it and as it flies: a matte grey body, a dark nose and one orange band.
 import type { Vec3 } from '../../mesh';
 import { section, skin } from '../flak/shape';
 import type { Paint } from '../loft';
 import { NOSE, ROCKET_LEN, ROCKET_W } from './constants';
-import { gunmetal, red, white } from './paint';
+import { band, gunmetal, matte, nose } from './paint';
 
 /** Radius by the distance back from the nose's tip. */
 const BODY: [number, number] = [NOSE, ROCKET_W];
@@ -13,11 +13,8 @@ const TIP: [number, number][] = [
   [0.006, ROCKET_W * 0.86],
   [NOSE, ROCKET_W * 0.9],
 ];
-/** The band: from, to (back from the tip), and its colour. */
-const BANDS: [number, number, number[]][] = [
-  [0.036, 0.04, [0.45, 0.06, 0.03]],
-  [0.05, 0.066, [0.42, 0.31, 0.12]],
-];
+/** The band: from and to, back from the tip. */
+const BAND: [number, number] = [0.04, 0.054];
 
 const X: Vec3 = [1, 0, 0];
 const Y: Vec3 = [0, 1, 0];
@@ -49,8 +46,8 @@ export const rocket = (lod: number, cut = 0): number[] => {
   const len = CUTS[cut];
   const out: number[] = [];
   const n = lod > 1 ? 9 : 6;
-  turned(out, [BODY, [len, ROCKET_W]], n, white);
-  turned(out, lod > 1 ? TIP : [TIP[0], TIP[1], TIP[3]], n, red);
+  turned(out, [BODY, [len, ROCKET_W]], n, matte);
+  turned(out, lod > 1 ? TIP : [TIP[0], TIP[1], TIP[3]], n, nose);
   if (lod > 1) {
     // Its tail, seen as it slides up the trough: a dark nozzle in a flat end.
     turned(
@@ -64,15 +61,15 @@ export const rocket = (lod: number, cut = 0): number[] => {
       gunmetal,
     );
     const w = ROCKET_W + 0.0003;
-    for (const [a, b, [r, g, bl]] of BANDS.filter(([, end]) => end < len)) {
+    if (BAND[1] < len) {
       turned(
         out,
         [
-          [a, w],
-          [b, w],
+          [BAND[0], w],
+          [BAND[1], w],
         ],
         n,
-        () => [r, g, -1, bl],
+        band,
       );
     }
   }

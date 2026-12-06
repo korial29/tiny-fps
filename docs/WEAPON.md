@@ -1225,7 +1225,8 @@ right, so that its left side faces the eye, holds, and goes back in half a secon
 
 ## The rocket launcher (the user, 2026-12-04)
 
-After Unreal Tournament's: six barrels in a drum, loaded while a button is held and launched together.
+Six barrels in a drum, loaded while a button is held and launched together, as Unreal Tournament's;
+its finish is its own (2026-12-06).
 The marine's and the astronaut's seventh weapon. Its numbers live in `src/shared/rocket/constants.ts`,
 its rules in `src/shared/rocket/`.
 
@@ -1249,7 +1250,11 @@ its rules in `src/shared/rocket/`.
 - Wire: Two bytes more a player, 76: `rockets` + 1 and `tubes`; `loading` and `volley`; `rocketed`,
   `inRocket` and `tight` in the flak shotgun's byte. `Ball.power` is `ROCKET` (22) or `BOUNCER` (23).
 - Bots: They may pick it up, and never ask for it.
-- Looks: `src/client/rocket/`, after Unreal Tournament's. Flames, smoke and fireballs are soft sprites
+- Model: `src/client/gun/rocket/`. Blue steel greys worn on `GLOSS`, one orange part (the rail on the
+  right), a plain grey plate with stencilled numbers, fins cut square at the front. The collar's screen
+  shows six lights, one lit a rocket loaded for the volley (`screen.ts`). The rockets are matte grey
+  with a dark nose and one orange band, in the drum and in flight.
+- Looks: `src/client/rocket/`. Flames, smoke and fireballs are soft sprites
   (puffs) in one instanced draw (`pass.ts`, `glsl.ts`): `fx.ts` gives each its birth, speed and life, and the
   GPU ages it. A trail thins seen end on, so that a volley does not blind who fires it. The rockets and grenades
   are solid (`shells.ts`), drawn larger in flight than in the drum. At most five lights (`fx.ts`, `lights()`).

@@ -1,4 +1,5 @@
-// Where the rocket launcher's parts are (the user, 2026-12-04, after Unreal Tournament's), in metres.
+// Where the rocket launcher's parts are (the user, 2026-12-04; restyled 2026-12-06 away from
+// Unreal Tournament's), in metres.
 // The builders work from the drum's axis: x right, `a` ahead of the collar's back face, z up. P()
 // puts a point in the gun's space (x right, y up, forward -z; its origin the right hand's grip).
 import { TAU } from '../../../shared/physics';
@@ -16,7 +17,7 @@ export const DRUM = { ring: 0.064, tip: 0.295, feed: (232 * Math.PI) / 180 };
 /** The turn from a barrel to the next. */
 export const SIXTH = TAU / ROCKET_TUBES;
 
-/** A rocket's radius and length, its red nose counted, and how long the nose is. */
+/** A rocket's radius and length, its nose counted, and how long the nose is. */
 export const [ROCKET_W, ROCKET_LEN, NOSE] = [0.0195, 0.18, 0.026];
 /**
  * Where a rocket's nose is, ahead of the collar's back face: the next one in the trough; one in its

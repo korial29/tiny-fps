@@ -4,18 +4,21 @@ import type { Vec3 } from '../../mesh';
 import { STRIDE } from '../../mesh';
 import { section, skin } from '../flak/shape';
 import { AXIS_AHEAD, AXIS_UP, DRUM, NOSE, P, REACH, SIXTH } from './constants';
-import { gunmetal, hollow, red, steel, white } from './paint';
+import { gunmetal, hollow, matte, nose, steel } from './paint';
 import { solid } from './shape';
 import type { Spot } from './shape';
 
 const HUB = 0.0435;
 /** How much of a fin's outer edges is cut off close up. */
 const EDGE = 0.0016;
-/** A fin's outline by how far ahead it is: from and to (out of the axis), and half its width at both. */
+/**
+ * A fin's outline by how far ahead it is: from and to (out of the axis), and half its width at both.
+ * Its front is cut square and thick, a chisel rather than a swept blade.
+ */
 const FIN: [number, number[]][] = [
   [0.06, [0.034, 0.089, 0.0025, 0.0085]],
   [0.24, [0.034, 0.089, 0.0025, 0.0085]],
-  [DRUM.tip, [0.075, 0.083, 0.0015, 0.003]],
+  [DRUM.tip, [0.058, 0.087, 0.0022, 0.006]],
 ];
 const made: number[][] = [];
 /** The drum, built about its own axis (the origin at the collar's back face, -z forward). `lod` 0 far, 1 near, 2 close. Made once a level. */
@@ -68,14 +71,14 @@ export const drum = (lod: number): number[] => {
       gunmetal,
     );
   } else {
-    // Far: the six rockets as one white drum with a red front.
+    // Far: the six rockets as one grey drum with a dark front.
     skin(
       out,
       tube([
         [0.06, 0.074],
         [REACH.seated - NOSE, 0.074],
       ]),
-      white,
+      matte,
     );
     skin(
       out,
@@ -83,7 +86,7 @@ export const drum = (lod: number): number[] => {
         [REACH.seated - NOSE, 0.074],
         [REACH.seated, 0],
       ]),
-      red,
+      nose,
     );
   }
   const o: Vec3 = P(0, 0, 0);

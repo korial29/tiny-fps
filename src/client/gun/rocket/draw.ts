@@ -6,20 +6,20 @@ import type { Quat } from '../../rig';
 import { ID, ORIGIN, mesh } from '../../store';
 import type { Pieces } from '../../store';
 import type { Out } from '../../verts';
-import { SIXTH } from './constants';
+import { REACH, SIXTH } from './constants';
 import { REST, rocketAt } from './cycle';
 import type { Cycle } from './cycle';
 import { DRUM_AT, drum } from './drum';
 import { drumFull, launcher } from './launcher';
 import { cutOf, rocket } from './rocket';
-import { counter } from './screen';
+import { lights } from './screen';
 
 /** The gun's axes [right, up, forward] in the hand's own space, as reload.ts's axes() gives them. */
 type Axes = Vec3[];
 
 /**
  * Appends the launcher whose grip is at `at` with axes `ax`, `k` times its size, its drum as `c`
- * has it, and `ammo` on its screen if given. With `list` its parts come from the store, turned by
+ * has it, and its screen's lights if `ammo` is given: one lit a rocket loaded for the volley. With `list` its parts come from the store, turned by
  * the hand's `q`, `ax0` the gun's axes in the hand's space.
  */
 export const drawLauncher = (
@@ -79,6 +79,6 @@ export const drawLauncher = (
     }
   }
   if (ammo !== undefined) {
-    place(out, counter(ammo), at, ax, [0, 0, 0], k);
+    place(out, lights(c.reach.filter(f => f === REACH.loaded).length), at, ax, [0, 0, 0], k);
   }
 };

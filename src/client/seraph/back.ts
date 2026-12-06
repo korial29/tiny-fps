@@ -2,8 +2,7 @@
 // The small of the back swells from under the walked slab's tail end to the pelvis, the vertebrae's
 // spines standing through it as a ridge, and the slab's long edges roll down into the flanks
 // either side of the lanes (never over a floor, never across the Ribs' arcade or the Halo's run).
-import { cross } from '../brick';
-import { unit } from '../mesh';
+import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { grid, sm } from './mesh';
 import { old } from './rib';

@@ -1,8 +1,7 @@
 // Seraphfall's halo (docs/SERAPH.md): the crest on the skull and the three arcs a runner reaches
 // from it, in gold; and over them, nobody's, the great ring itself, tilted and broken, a piece of
 // it falling.
-import { cross } from '../brick';
-import { GILT, unit } from '../mesh';
+import { GILT, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Piece } from '../../shared/seraph/constants';
 import { GOLD, PALE_GOLD } from './constants';

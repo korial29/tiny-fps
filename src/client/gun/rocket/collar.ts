@@ -1,9 +1,9 @@
 // The rocket launcher's collar: the eight-sided housing round the drum, its vents, the screen's
 // panel facing the player, the sight block on top and the fixed steel guards beside the barrels.
-import { unit, sub } from '../../mesh';
+import { cross, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
-import { cross, section, skin, sweep } from '../flak/shape';
+import { section, skin, sweep } from '../flak/shape';
 import { COLLAR, DRUM, P } from './constants';
 import { black, hollow, ink, pale, slate, steel, vent } from './paint';
 import { block, face, mark, patch, sheet, solid } from './shape';

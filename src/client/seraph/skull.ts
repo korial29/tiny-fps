@@ -4,8 +4,7 @@
 // cheekbones and their arches back to the ear, the nose's hollow, a row of upper teeth and the
 // jaw hanging a little open under them. Where a runner touches it (the top, the face toward the
 // back) the cranium is pressed onto the box: a round plateau, the nape flat only over the back.
-import { cross } from '../brick';
-import { unit } from '../mesh';
+import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Piece } from '../../shared/seraph/constants';
 import { PLUME_EDGE } from './constants';

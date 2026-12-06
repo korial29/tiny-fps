@@ -48,7 +48,8 @@ import {
   FLARE_RANGE,
 } from './constants';
 import type { Orb, Spark, Glow, Bolt, Tracer } from './types';
-import { sub, spun } from './geometry';
+import { sub } from '../mesh';
+import { spun } from './geometry';
 import { ninjaKind } from '../../shared/ninja/constants';
 import { tumbling } from '../ninja/bomb/fuse';
 import { flying, reeling } from '../ninja/flight';

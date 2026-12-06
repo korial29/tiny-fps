@@ -12,6 +12,8 @@ import type { RackSet } from './props';
 import { axis, turn } from './rig';
 import type { Quat } from './rig';
 import { room } from './verts';
+import { quadTris } from './render/prims/quad';
+import { ringQuads } from './render/prims/ring';
 import type { Out } from './verts';
 
 /** One flag to draw. */
@@ -145,16 +147,12 @@ export const tri = (out: Out, a: Vec3, b: Vec3, c: Vec3, [r, g, bl]: number[]) =
 
 /** A ring between the radii r0 and r1 on the horizontal at `at`, facing up: SIDES quads. */
 export const ring = (out: Out, at: Vec3, r0: number, r1: number, rgb: number[]) => {
-  for (let i = 0; i < SIDES; i++) {
-    const [a, b] = [i, i + 1].map(k => (k * 2 * Math.PI) / SIDES);
-    const p = (r: number, t: number): Vec3 => [
-      at[0] + r * Math.cos(t),
-      at[1],
-      at[2] + r * Math.sin(t),
-    ];
-    tri(out, p(r0, a), p(r1, b), p(r1, a), rgb);
-    tri(out, p(r0, a), p(r0, b), p(r1, b), rgb);
-  }
+  const round = (r: number) =>
+    Array.from({ length: SIDES + 1 }, (_, i): Vec3 => {
+      const t = (i * 2 * Math.PI) / SIDES;
+      return [at[0] + r * Math.cos(t), at[1], at[2] + r * Math.sin(t)];
+    });
+  ringQuads(round(r0), round(r1), q => quadTris(q, (a, b, c) => tri(out, a, b, c, rgb)));
 };
 
 /** A disc, a fan of SIDES triangles. */

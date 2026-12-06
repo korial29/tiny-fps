@@ -1,8 +1,8 @@
 import { TAU } from '../../shared/physics';
 import { ease } from '../gun/reload';
-import { cross, face, pow } from '../helmet/maths';
+import { face, pow } from '../helmet/maths';
 import type { Spot } from '../helmet/maths';
-import { unit } from '../mesh';
+import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';

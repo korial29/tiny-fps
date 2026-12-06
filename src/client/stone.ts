@@ -1,8 +1,7 @@
 // The rounded stones of Tranquility's rocks and pebbles (moonscape.ts) and of Landfall's headlands
 // (jungle.ts): apart, so that Landfall's chunk does not carry the moon's scenery.
 import { TEX } from '../shared/types';
-import { cross } from './brick';
-import { sub, unit } from './mesh';
+import { cross, sub, unit } from './mesh';
 import type { Vec3 } from './mesh';
 
 const sm = (t: number) => {

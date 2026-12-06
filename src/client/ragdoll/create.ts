@@ -9,6 +9,7 @@ import { JOINT as J, JOINTS, PARENT, RESTS, axis, mul, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { around, collide } from './collide';
 import { limit } from './limits';
+import { cross } from '../mesh';
 
 /** A limp body. */
 export interface Rag {
@@ -102,11 +103,6 @@ const CHILD = Array.from({ length: JOINTS }, (_, j) => PARENT.indexOf(j));
 
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
 const unit = (a: Vec3): Vec3 => {
   const n = Math.hypot(...a) || 1;
   return [a[0] / n, a[1] / n, a[2] / n];

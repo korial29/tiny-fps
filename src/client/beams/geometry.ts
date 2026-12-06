@@ -1,21 +1,11 @@
 // The camera-facing shapes the tracer is drawn with: ribbons, discs, the arc's crescent, the spun disc.
 import { CUT } from '../../shared/types';
 import { discVertices } from '../hunter/disc';
-import { STRIDE } from '../mesh';
+import { STRIDE, cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { DISC_BANK } from './constants';
 
-export const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-export const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
-export const norm = (a: Vec3): Vec3 => {
-  const l = Math.hypot(...a) || 1;
-  return [a[0] / l, a[1] / l, a[2] / l];
-};
 export const vert = (out: Out, p: Vec3, [r, g, b]: number[]) =>
   out.push(...p, 0, 1, 0, r, g, -2, b);
 /**
@@ -23,11 +13,11 @@ export const vert = (out: Out, p: Vec3, [r, g, b]: number[]) =>
  * its right, turned `spin` radians about its face. Lit like the bodies: it is metal, not light.
  */
 export const spun = (out: Out, p: Vec3, d: Vec3, spin: number) => {
-  const flat = norm([d[0], 0, d[2]]);
-  const side = norm(cross(flat, [0, 1, 0]));
+  const flat = unit([d[0], 0, d[2]]);
+  const side = unit(cross(flat, [0, 1, 0]));
   const [cb, sb] = [Math.cos(DISC_BANK), Math.sin(DISC_BANK)];
   const n: Vec3 = [side[0] * sb, cb, side[2] * sb];
-  const e = norm(cross(n, side));
+  const e = unit(cross(n, side));
   // e, f, n right-handed as the disc's own frame, or its faces would turn inside out.
   const f = cross(n, e);
   const [c, s] = [Math.cos(spin), Math.sin(spin)];
@@ -72,14 +62,14 @@ export const ribbon = (
   if (Math.hypot(...s) < 1e-6 * Math.hypot(...d)) {
     s = cross(d, [0, 1, 0]);
   }
-  s = norm(s);
+  s = unit(s);
   const [p, q, r, t] = [
     [a, w],
     [a, -w],
     [b, -wb],
     [b, wb],
   ].map(([c, k]) => {
-    const to = norm(sub(eye, c as Vec3));
+    const to = unit(sub(eye, c as Vec3));
     const wide = (k as number) * far(eye, c as Vec3, lo);
     return (c as Vec3).map((v, i) => v + s[i] * wide + to[i] * lift) as Vec3;
   });
@@ -100,10 +90,10 @@ export const disc = (
   lo = 0.1,
 ) => {
   const to = sub(c, eye);
-  const s = norm(cross(to, [0, 1, 0]));
-  const u = norm(cross(s, to));
+  const s = unit(cross(to, [0, 1, 0]));
+  const u = unit(cross(s, to));
   const k = r * far(eye, c, lo);
-  const l = norm(to).map((v, i) => c[i] - v * lift) as Vec3;
+  const l = unit(to).map((v, i) => c[i] - v * lift) as Vec3;
   const rim = (i: number): Vec3 => {
     const [x, y] = [Math.cos((i * 2 * Math.PI) / n) * k, Math.sin((i * 2 * Math.PI) / n) * k];
     return [0, 1, 2].map(j => l[j] + s[j] * x + u[j] * y) as Vec3;
@@ -128,7 +118,7 @@ export const WAVE: [number, number[]][] = [
  * went and its tips bent back, thick in the middle, with a fainter one trailing.
  */
 export const crescent = (out: Out, c: Vec3, d: Vec3, cut: number, eye: Vec3) => {
-  const r = norm(cross(d, [0, 1, 0]));
+  const r = unit(cross(d, [0, 1, 0]));
   const u = cross(r, d);
   const t = cut == CUT.ARC_L ? -TILT : TILT;
   const ax = r.map((v, i) => v * Math.cos(t) + u[i] * Math.sin(t)) as Vec3;

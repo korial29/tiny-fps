@@ -1,6 +1,6 @@
 // The Tesla gun's bolt, from the muzzle to the first enemy or wall: a new shape each frame.
 import { KINK, ZAP, ZAP_FAR, ZAP_GRIP } from '../beams/constants';
-import { sub } from '../beams/geometry';
+import { sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { strand } from './strand';

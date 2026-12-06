@@ -5,6 +5,7 @@
 import { TEX } from '../../shared/types';
 import type { Brush, World } from '../../shared/world';
 import type { Vec3 } from '../mesh';
+import { quadTris } from '../render/prims/quad';
 
 /** The largest chamfer, metres: a building's corner. */
 export const CHAMFER = 0.5;
@@ -117,8 +118,7 @@ const quad = (
 ) => {
   const n = normalOf(...q, inside);
   const p = q.map((v, i): [Vec3, number, number] => [v, ...uv[i]]);
-  tri(out, [p[0], p[1], p[2]], n, tex, w);
-  tri(out, [p[0], p[2], p[3]], n, tex, w);
+  quadTris(p, (a, b, c) => tri(out, [a, b, c], n, tex, w));
 };
 
 /** Pushes a flat outline at height y, facing up or down, its texture coordinates x and z. */

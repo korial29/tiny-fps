@@ -2,7 +2,7 @@ import { CUTS } from '../../shared/constants/blade';
 import { TAU } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { ease, span } from '../gun/reload';
-import { add, mix, sub, unit } from '../mesh';
+import { add, cross, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, rest, solve } from '../rig';
 
@@ -55,12 +55,6 @@ export const WRIST = solve(rest()).pos[J.HAND_R];
 
 /** A ring of a tube: its centre and its two half axes. */
 export type Ring = [c: Vec3, x: Vec3, y: Vec3];
-
-export const cross = ([a, b, c]: Vec3, [d, e, f]: Vec3): Vec3 => [
-  b * f - c * e,
-  c * d - a * f,
-  a * e - b * d,
-];
 
 /**
  * Appends, through `put(position, normal)`, the tube through `rings`: `sides` around, the normals

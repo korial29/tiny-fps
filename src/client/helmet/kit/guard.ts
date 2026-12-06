@@ -1,6 +1,7 @@
 import type { Vec3 } from '../../mesh';
 import { GUARD, GUARD_E, PALE, VENT } from '../constants';
-import { cross, guard, guardAt, guardOf, loft, quad, sub, unit, wide } from '../maths';
+import { guard, guardAt, guardOf, loft, quad, sub, unit, wide } from '../maths';
+import { cross } from '../../mesh';
 
 /** Builds the guard over the mouth, `n` points round, into `out`. */
 export const guardPart = (n: number, out: number[]) => {

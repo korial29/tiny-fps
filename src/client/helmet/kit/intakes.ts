@@ -1,8 +1,9 @@
 import { TAU } from '../../../shared/physics';
 import type { Vec3 } from '../../mesh';
 import { CORNER, FOOT, GREY, PALE, VENT } from '../constants';
-import { cross, loft, onShell, pow, quad, sheet, sub, unit } from '../maths';
+import { loft, onShell, pow, quad, sheet, sub, unit } from '../maths';
 import type { Spot } from '../maths';
+import { cross } from '../../mesh';
 
 /**
  * Builds one intake of INTAKES (its frame, dark inside and slats), `plate` points round, into

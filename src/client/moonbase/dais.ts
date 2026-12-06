@@ -3,6 +3,7 @@
 // the flag, and bands of the team's colour inlaid in the floor round it, as on a command deck.
 import { DAIS, DAIS_STEP } from '../../shared/moon';
 import { lit } from '../brick';
+import { ringQuads } from '../render/prims/ring';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { HULL, INK, UV, WHITE } from './constants';
@@ -18,12 +19,8 @@ const circle = (x: number, z: number, r: number, y: number): Vec3[] =>
   });
 
 /** A flat ring between two circles at the same height, `rgb` a colour or a texture. */
-const ring = (o: Out, a: Vec3[], b: Vec3[], c: number | number[], l = 1.85) => {
-  for (let i = 0; i < N; i++) {
-    const j = (i + 1) % N;
-    quad(o, [a[i], a[j], b[j], b[i]], c, l, UV[1]);
-  }
-};
+const ring = (o: Out, a: Vec3[], b: Vec3[], c: number | number[], l = 1.85) =>
+  ringQuads([...a, a[0]], [...b, b[0]], q => quad(o, q, c, l, UV[1]));
 
 /** A band between the circles of radii r0 and r1 at height y. */
 const band = (

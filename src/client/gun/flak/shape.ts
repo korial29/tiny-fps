@@ -1,6 +1,6 @@
 // The flak shotgun's builders: the Blender blockout's axes, a skin over rings, sections and sweeps.
 import { TAU } from '../../../shared/physics';
-import { unit } from '../../mesh';
+import { cross, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import type { Paint } from '../loft';
@@ -37,11 +37,6 @@ export const grow = (out: number[]) => {
   }
 };
 
-export const cross = (u: Vec3, v: Vec3): Vec3 => [
-  u[1] * v[2] - u[2] * v[1],
-  u[2] * v[0] - u[0] * v[2],
-  u[0] * v[1] - u[1] * v[0],
-];
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** `c` plus `k` times each of the vectors after it. */

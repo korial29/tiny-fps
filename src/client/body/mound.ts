@@ -1,8 +1,8 @@
 import { TAU } from '../../shared/physics';
-import { add, mix, sub, unit } from '../mesh';
+import { add, cross, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
-import { MOUND_RINGS, cross } from './fingers';
+import { MOUND_RINGS } from './fingers';
 import type { Ring } from './fingers';
 import { palmAt, palmNormal } from './palm';
 import type { Back, Row } from './palm';

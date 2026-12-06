@@ -1,8 +1,7 @@
 // Seraphfall's feathers (docs/SERAPH.md). Three shapes: the slab a runner walks on (a feather seen
 // from over it, its barbs as chevrons of light), the feather on edge a runner goes along (plate.ts)
 // and the great plumes nobody touches, which make the wings' outline.
-import { cross } from '../brick';
-import { unit } from '../mesh';
+import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { MID, type Piece } from '../../shared/seraph/constants';
 import { PINION } from '../../shared/seraph/wing';

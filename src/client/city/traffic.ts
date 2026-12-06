@@ -14,6 +14,7 @@ import type { Out } from '../verts';
 import { ORIGIN, mesh } from '../store';
 import type { Pieces } from '../store';
 import type { Quat } from '../rig';
+import { quadTris } from '../render/prims/quad';
 
 /** How much bigger than a real car (4.4 m) the cars are drawn: they are seen from 100 m up. */
 const SIZE = 1.3;
@@ -144,8 +145,7 @@ export const carAt = (car: Car, t: number): [number, number, number] => {
 
 /** A flat polygon of 4 corners, wound as given. */
 const quad = (out: Out, [a, b, c, d]: Vec3[], rgb: number[]) => {
-  tri(out, a, b, c, rgb);
-  tri(out, a, c, d, rgb);
+  quadTris([a, b, c, d], (p, q, r) => tri(out, p, q, r, rgb));
 };
 
 /** A box tapering from the footprint `b` at y0 to `t` at y1 ([x0, x1, z0, z1] each): four sides and the top, wound outward. */

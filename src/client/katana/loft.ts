@@ -1,7 +1,8 @@
 import { tri } from '../flag';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { cross, sgn, sum } from './maths';
+import { sgn, sum } from './maths';
+import { cross } from '../mesh';
 
 /** A ring of `n` points about (x, y) at `f` ahead, a superellipse of exponent e. */
 export const circ = (

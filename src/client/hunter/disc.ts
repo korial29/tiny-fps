@@ -1,4 +1,4 @@
-import { STRIDE, unit } from '../mesh';
+import { STRIDE, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import { room } from '../verts';
@@ -8,12 +8,6 @@ import { DISC_BLADE, hunter } from './model';
 
 /** The thrown disc and the disc in hand, times the hip's (the user, 2026-11-23: bigger). */
 export const DISC_SCALE = 1.5;
-/** The throwing disc in its own frame, per level of detail: discVertices(). */
-export const cross = (u: Vec3, v: Vec3): Vec3 => [
-  u[1] * v[2] - u[2] * v[1],
-  u[2] * v[0] - u[0] * v[2],
-  u[0] * v[1] - u[1] * v[0],
-];
 export const discBuilt: Partial<Record<0 | 1 | 2, number[]>> = {};
 /** Triangles of one blade, and of the bronze collar the model puts after it (model.ts panel()). */
 const bladeTriangles = (lod: 0 | 1 | 2) => 6 * DISC_BLADE.steps[lod];

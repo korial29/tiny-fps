@@ -3,7 +3,7 @@ import { tints } from '../../shared/world';
 import type { Piece } from '../../shared/beach';
 import { hash, noise } from '../../shared/relief';
 import { TEX } from '../../shared/types';
-import { SHINE, place } from '../mesh';
+import { SHINE, cross as meshCross, place, sub as meshSub, unit as meshUnit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { CANOPY, HULL } from './paint';
 import { SAND } from '../landfall/shore';
@@ -54,16 +54,10 @@ export const sm = (t: number) => {
   t = Math.min(Math.max(t, 0), 1);
   return t * t * (3 - 2 * t);
 };
-export const sub = (a: V, b: V) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-export const cross = (a: V, b: V) => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
-export const unit = (a: V) => {
-  const l = Math.hypot(a[0], a[1], a[2]) || 1;
-  return [a[0] / l, a[1] / l, a[2] / l];
-};
+// The mesh.ts vector maths over V (a number[] of 3), whose results are the same floats.
+export const sub = (a: V, b: V): V => meshSub(a as Vec3, b as Vec3);
+export const cross = (a: V, b: V): V => meshCross(a as Vec3, b as Vec3);
+export const unit = (a: V): V => meshUnit(a as Vec3);
 export const mid = (a: V, b: V) => a.map((v, i) => (v + b[i]) / 2);
 /** `a` moved by k times `d`. */
 export const off = (a: V, d: V, k = 1) => a.map((v, i) => v + d[i] * k);

@@ -2,10 +2,11 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Quat } from '../rig';
 import { grips } from '../rover/draw';
-import { SOLE, TAU, X, Y, Z, clamp, cross, ease, frame, inv, limb, lin, perp, unit } from './maths';
+import { SOLE, TAU, X, Y, Z, clamp, ease, frame, inv, limb, lin, perp, unit } from './maths';
 import { MOVE, SIT, tipped } from './moves';
 import { UP, W } from './constants';
 import type { State } from './state';
+import { cross } from '../mesh';
 
 /**
  * Places the hands and feet that touch the world, by two-bone IK over the pose built so far, as

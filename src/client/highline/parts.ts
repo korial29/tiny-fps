@@ -3,6 +3,7 @@
 import { TEX } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { STRIDE } from '../mesh';
+import { drum as drumOf } from '../render/prims/drum';
 
 export type Out = number[];
 
@@ -193,32 +194,14 @@ export const drum = (
   light = DARK,
   tex: number = TEX.STEEL,
 ) => {
-  const at = (k: number): [number, number] => [
-    x + r * Math.cos((2 * Math.PI * k) / sides),
-    z + r * Math.sin((2 * Math.PI * k) / sides),
-  ];
-  const edge = 2 * r * Math.sin(Math.PI / sides);
-  for (let k = 0; k < sides; k++) {
-    const [p, q] = [at(k), at(k + 1)];
-    const m = (2 * Math.PI * (k + 0.5)) / sides;
-    const n: Vec3 = [Math.cos(m), 0, Math.sin(m)];
-    const c: [Vec3, number, number][] = [
-      [[p[0], y0, p[1]], k * edge, y0],
-      [[q[0], y0, q[1]], (k + 1) * edge, y0],
-      [[q[0], y1, q[1]], (k + 1) * edge, y1],
-      [[p[0], y1, p[1]], k * edge, y1],
-    ];
-    for (const i of [0, 1, 2, 0, 2, 3]) {
-      out.push(...c[i][0], ...n, c[i][1], c[i][2], tex, light);
-    }
-    for (const [v, w] of [
-      [x, z],
-      [p[0], p[1]],
-      [q[0], q[1]],
-    ]) {
-      out.push(v, y1, w, 0, 1, 0, v, w, tex, light);
-    }
-  }
+  drumOf(
+    (p, n, u, v, lid) => out.push(...p, ...n, lid ? p[0] : u, lid ? p[2] : v, tex, light),
+    [x, z],
+    r,
+    y0,
+    y1,
+    sides,
+  );
 };
 
 /** The map is 240 m long: a point at z has its twin at ZED - z (map.ts flip()). */

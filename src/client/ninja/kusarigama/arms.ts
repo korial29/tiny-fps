@@ -2,8 +2,7 @@
 // him: the sickle in the right fist, the chain in the left. The left arm does the chain's work (the
 // whirl, the throw); the right one keeps the sickle up and ready, and only joins it to haul. The two
 // arms are posed apart, so that a cut of the sickle can take the right one alone.
-import { cross } from '../../body/fingers';
-import { add, mix } from '../../mesh';
+import { add, cross, mix } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, slerp, solve, turn as spin } from '../../rig';
 import type { Pose, Quat } from '../../rig';

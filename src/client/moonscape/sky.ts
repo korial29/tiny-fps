@@ -1,7 +1,7 @@
 import { TAU } from '../../shared/physics';
-import { cross, face } from '../brick';
+import { face } from '../brick';
 import { glow } from '../flag';
-import { mix, unit } from '../mesh';
+import { cross, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { C, EARTH, SKY } from './constants';
 import { fbm, sm } from './noise';

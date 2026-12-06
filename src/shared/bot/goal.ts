@@ -1,7 +1,7 @@
 import { FLAK_MAX } from '../flak/constants';
 import { STEP_H } from '../constants/core';
 import { touches } from '../ctf';
-import { ashore, navOf, path } from '../nav';
+import { ashore, locate, navOf, path } from '../nav';
 import type { Vec3 } from '../nav';
 import { unseen } from '../ninja/clouds';
 import { eyeHeight, floorAt, norm } from '../physics';
@@ -12,6 +12,7 @@ import type { TeamDef, World } from '../world';
 import { BotCombat } from './combat';
 import {
   ARM,
+  BOON,
   FLAG_WAIT,
   FLAK_FLAG,
   FLAK_OFF,
@@ -145,6 +146,10 @@ export class BotGoal extends BotCombat {
     if (pack) {
       return pack;
     }
+    const boon = this.boon(s);
+    if (boon) {
+      return boon;
+    }
     const h = role === 'escort' ? holder(theirs) : undefined;
     if (h) {
       this.why = 'escort';
@@ -195,7 +200,7 @@ export class BotGoal extends BotCombat {
       this.why = 'gun rack';
       return rack;
     }
-    const detour = this.detour(s, teams);
+    const detour = this.detour(s, teams) ?? this.boon(s);
     if (detour) {
       return detour;
     }
@@ -219,6 +224,26 @@ export class BotGoal extends BotCombat {
       this.why = 'health';
     }
     return pack;
+  }
+
+  /**
+   * The nearest power-up there now within BOON metres, for the xenomorph: its mesh climbs out of
+   * the water up the spires' rock (nav/swim.ts), a man's has no way up the columns.
+   */
+  protected boon(s: Sight): Vec3 | undefined {
+    const p = s.me.state;
+    let best: Vec3 | undefined;
+    let nearest = BOON;
+    for (const q of this.climbs ? (s.boons ?? []) : []) {
+      const d = flat(p.x, p.z, q[0], q[2]);
+      if (d < nearest) {
+        [best, nearest] = [q, d];
+      }
+    }
+    if (best) {
+      this.why = 'boon';
+    }
+    return best;
   }
 
   /** Whether it has no shot left and its class takes a gun from the racks, away from one. */
@@ -416,9 +441,12 @@ export class BotGoal extends BotCombat {
     const nav = navOf(w, this.climbs);
     // The route it prefers, one of the world's: the bots of a team spread over them.
     const prefer = direct ? -1 : this.id % nav.ways;
-    // A swimmer first makes for the nearest sand he can wade out on: from where he floats, the
-    // nearest floor may be a float's top he cannot climb.
-    const out = p.mode === MODE.SWIM && !this.rackSteps ? ashore(nav, w, at(p)) : undefined;
+    // A swimmer swims on the mesh's deep water (Poly.wet); off it (out at sea, a world with no
+    // relief) he first makes for the nearest sand he can wade out on.
+    const out =
+      p.mode === MODE.SWIM && !this.rackSteps && locate(nav, w, at(p))[0] < 0
+        ? ashore(nav, w, at(p))
+        : undefined;
     this.steps =
       this.rackSteps ??
       (out ? [{ to: out }, ...path(nav, w, out, goal, prefer)] : path(nav, w, at(p), goal, prefer));

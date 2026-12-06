@@ -139,6 +139,9 @@ export const createFours = (): Fours => {
     [last, known, at, look, pitch] = [[p.x, p.y, p.z], true, [p.x, p.y, p.z], p.yaw, p.pitch];
     const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH;
     const air = p.mode == MODE.AIR;
+    // Into the water off a gallop (swim/swim.ts takes over): its paws let go of the ground they were
+    // planted on and stretch out as in a leap, rather than reach back to it as it swims away.
+    const wet = p.mode == MODE.SWIM;
     const cling = p.mode == MODE.CLING && p.wall > 0;
     const speed = Math.hypot(p.vx, p.vz);
     // A leap keeps it on all fours, off a gallop or off a wall.
@@ -147,10 +150,10 @@ export const createFours = (): Fours => {
     const claws = !!p.swing && (p.cut == BLOW.CLAW_L || p.cut == BLOW.CLAW_R);
     const want = (cling || fast) && !p.down && !p.stun && !claws;
     if (fresh) {
-      [sp[0], sp[1], sp[2], sp[3]] = [+want, 0, +air, 0];
+      [sp[0], sp[1], sp[2], sp[3]] = [+want, 0, +(air || wet), 0];
     } else {
       damp(sp, 0, +want, 9, dt);
-      damp(sp, 2, +air, 10, dt);
+      damp(sp, 2, +(air || wet), 10, dt);
     }
     const reset = !live || fresh || cling != wall;
     live = want || sp[0] > 0.002;
@@ -234,7 +237,7 @@ export const createFours = (): Fours => {
       if (reset) {
         [w.on, w.from, w.dl] = [false, [f0, s * r0, 0.05], u];
       }
-      if (air) {
+      if (air || wet) {
         // In a leap the body stretches out: the fore paws reach ahead, the hind ones trail.
         const pos = w.on ? rel(w.at) : swing();
         [w.on, w.from, w.dl] = [false, pos, u];

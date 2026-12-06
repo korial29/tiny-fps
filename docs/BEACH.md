@@ -732,3 +732,37 @@ a platforming climb to them." This replaces the piece of wing of the section abo
   `valet.test.ts` checks that each team's bot crosses the centre line in the gallery;
   `beach/islets.test.ts` flies each way up the columns in both halves, with and without the
   double jump, and checks the rises and the spires' reach.
+
+## The xenomorph in the water, and the bots that swim (the user, 2026-12-06)
+
+"Xenos should swim better than that, and it looks like they have a limit that prevents them from
+going onto the rocks where the bonuses are." In survival a man far out in the lagoon was safe: the
+xenomorph bots stayed on the sand.
+
+- **The limit**: from the water a swimmer only pulls himself onto a top GRAB_MIN to GRAB_MAX over
+  his feet (0.1 to 1.3 m over the water); the xenomorph's hold on a wall (`clingTo()`) was not
+  asked for afloat. The columns, the spires and the islets 1.8 to 2.6 m high stood out of its
+  reach. Its body is a man's (PLAYER_R, PLAYER_H): it climbs out onto every low top as he does.
+- **Physics** (`swim()` in `physics/modes.ts`): the pace is the kit's (`Kit.swim`, `Kit.stroke`),
+  a man's SWIM_SPEED 4 m/s and SWIM_ACCEL 6/s, the xenomorph's XENO_SWIM 7 m/s and XENO_STROKE
+  10/s (`constants/health.ts`). Afloat with forward and the sprint held, the xenomorph takes hold
+  of a wall too high to pull itself onto and climbs it (MODE.CLING); climbed back down under the
+  surface it swims (`wade()`). Its hands are free in the water: it claws and stings afloat
+  (`gun.ts`), a man's are not.
+- **The bots' map** (`nav/geometry.ts`, `nav/portals.ts`, `nav/swim.ts`): the deep water within
+  the relief's bound is floor at the swimming level (`Poly.wet`). Any top is jumped into it from;
+  a way out of it onto a box's top is a `climb` leg, flown first with the real physics for the
+  class (a man's pull up, the xenomorph's hold for a high top). A metre swum costs PACE / kit.swim
+  times a metre run (`Nav.swim`). Survival's lairs are never in the water.
+- **The bots**: a climb leg is flown from the water (`scale()`); a walk goes into deep water when
+  its point is there or the bot swims; the xenomorph fights afloat. Within BOON (45 m) of a power-up
+  there now it takes it (`boon()`, `Sight.boons`): the double damage, and the super armour for a
+  class that wears armour; only the xenomorph's mesh climbs the spires.
+- **Tests**: `swim.test.ts` (the pace, the hold, the room against the predictor);
+  `beach/islets.test.ts` (out onto every islet, column and spire); `beach/swim.bot.test.ts` (each
+  way out of the water piloted, a xenomorph from the shore to the double damage, survival's
+  xenomorphs swimming out to kill a man in the lagoon).
+- **Cost**: Landfall's two maps take about 95 ms together to build at load (best of six, warm),
+  48 ms before: 1,045 rectangles of water and the climbs out flown. A way out is flown once per
+  start 2 m apart on a top (`EXIT_GAP`); a low top once for both maps, a man's way (`pulls`); the
+  xenomorph's hold is checked as the mesh's climbs are (`holds()`) once it has it.

@@ -164,4 +164,10 @@ export const EXEC = {
 } as const;
 /** How much faster than a man the xenomorph runs (the user, 2026-11-16: a little, not twice). */
 export const XENO_PACE = 1.25;
+/**
+ * The xenomorph in the water (the user, 2026-12-06: "xenos should swim better than that"): its top
+ * speed (m/s) and the rate (1/s) its speed follows the wished one, against a man's SWIM_SPEED and
+ * SWIM_ACCEL. A little slower than its run, quicker off the mark.
+ */
+export const [XENO_SWIM, XENO_STROKE] = [7, 10];
 export const ACID_HP = 1;

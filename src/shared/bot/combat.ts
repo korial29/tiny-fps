@@ -6,7 +6,7 @@ import type { Vec3 } from '../nav';
 import { unseen } from '../ninja/clouds';
 import { eyeHeight, floorAt, forward, gravity, norm } from '../physics';
 import { stepOf } from '../plasma';
-import { CUT, FLAG } from '../types';
+import { CUT, FLAG, MODE } from '../types';
 import type { PlayerState } from '../types';
 import type { World } from '../world';
 import {
@@ -180,8 +180,9 @@ export class BotCombat extends BotMove {
     // A route leg and a carrier heading home keep their movement keys instead of fighting.
     const side = sideOf(me.team);
     const theirs = flags[1 - side];
+    // The xenomorph fights afloat too (gun.ts: its hands are free in the water).
     if (
-      !p.ground ||
+      !(p.ground || (s.kit?.xeno && p.mode === MODE.SWIM)) ||
       !free ||
       (theirs.state === FLAG.CARRIED && theirs.by === me.id && this.why !== 'chase carrier')
     ) {

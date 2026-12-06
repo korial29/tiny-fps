@@ -1,6 +1,7 @@
 import { BEACH, HULL, ZED } from '../beach';
 import { HIGHLINE } from '../map';
 import { MOON, hops } from '../moon';
+import { KITS, ROLE } from '../kit';
 import { ground } from '../relief';
 import { CROWN, ISLETS, WAYS, twin } from '../routes/seraph';
 import { LAGOON } from '../routes/lagoon';
@@ -78,6 +79,8 @@ const build = (w: World, climbs: boolean): Nav => {
     grid,
     route,
     ways: ROUTES.length,
+    // A metre swum, against one run at PACE: the class's swim (kit.ts).
+    swim: Math.max(1, PACE / KITS[climbs ? ROLE.XENO : ROLE.MARINE].swim),
   };
   if (w.def === HIGHLINE) {
     const [red] = w.def.teams;

@@ -94,6 +94,7 @@ export const animate = (
       const floor = world && floorOf(world, p.y);
       r.gait.update(p, dt, floor, seat);
       r.fours?.update(p, dt, floor);
+      r.swim?.update(p, dt);
       r.dash += (+dashing(p) - r.dash) * (1 - Math.exp(-dt * DASH_RATE));
       r.since = p.shots == r.p.shots && !p.zapping ? r.since + dt : 0;
       if (look?.role === ROLE.NINJA) {

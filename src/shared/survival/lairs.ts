@@ -40,7 +40,9 @@ export const lairsOf = (w: World): Vec3[] => {
     const p = nav.polys[i];
     const [x0, z0, x1, z1] = p.q;
     const [x, z] = [(x0 + x1) / 2, (z0 + z1) / 2];
+    // Not in the deep water (Poly.wet): it comes in on a floor.
     if (
+      !p.wet &&
       x1 - x0 >= ROOM &&
       z1 - z0 >= ROOM &&
       bases.every(b => Math.hypot(b[0] - x, b[2] - z) >= BASE_CLEAR)

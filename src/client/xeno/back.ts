@@ -9,6 +9,8 @@ import { SIDES, far, mix3, on, ring, smooth } from './common';
 import type { Bone, Solved } from './common';
 import { COIL, HOOK, HOOKED, LAID, TAIL } from './tail';
 import type { Lash } from './tail';
+import { DRY, STATION, heading } from './swim/wave';
+import type { Wave } from './swim/wave';
 
 /** The joints the back's points hang on, from the base of the skull to the coccyx (bonesOf()). */
 export const BACK = [J.HEAD, J.NECK, J.CHEST, J.CHEST, J.SPINE, J.PELVIS, J.PELVIS];
@@ -21,7 +23,9 @@ export const BACK = [J.HEAD, J.NECK, J.CHEST, J.CHEST, J.SPINE, J.PELVIS, J.PELV
  * 0) and more with the speed `run` (0 to 1), and takes the pose `lash` (Lash): the arch, the turn
  * most of all toward the tip, the lean toward the tip so it curls back in as it comes down.
  * `fours` (0 to 1) is how far the body is on all fours, its pelvis level: the tail trails behind,
- * as much as it keeps its hook (a strike lifts it out of that).
+ * as much as it keeps its hook (a strike lifts it out of that). `swim` (wave.ts) is how far it
+ * swims: the tail trails behind the pelvis laid flat, straightened out of its hook, bent along it
+ * by the wave that runs down the body, ever larger toward the tip.
  */
 export const bonesOf = (
   s: Solved,
@@ -30,6 +34,7 @@ export const bonesOf = (
   lash: Lash = HOOKED,
   sway = 1,
   fours = 0,
+  swim: Wave = DRY,
 ): Bone[] => {
   const [sting, side, lean, reach, hook, rise, coil = 0] = lash;
   const laid = fours * hook;
@@ -54,6 +59,8 @@ export const bonesOf = (
   // The tail in the pelvis' frame: its angle in the pelvis' plane (0 back, up from there) along it.
   const steps = 12;
   const len = (TAIL.len * (1 + reach)) / steps;
+  // A strike takes the tail out of the swim, as it does out of its hook.
+  const sw = swim.w * (1 - sting);
   let p: Vec3 = [0, -0.15, 0.16];
   for (let k = 1; k <= steps; k++) {
     const u = k / steps;
@@ -78,13 +85,22 @@ export const bonesOf = (
     const [sx, sy, sz] = [Math.sin(swing), Math.sin(a), Math.cos(a) * Math.cos(swing)];
     const wx = sx * lc + sy * ls;
     const way: Vec3 = [wx * c + sz * n, sy * lc - sx * ls, sz * c - wx * n];
-    p = [0, 1, 2].map(i => p[i] + way[i] * len) as Vec3;
     const nx = Math.cos(a) * ls;
-    bones.push([
-      on(P, q, p),
-      turn(q, [nx * c - Math.sin(a) * n, Math.cos(a) * lc, -Math.sin(a) * c - nx * n]),
-      TAIL.tip + (TAIL.root - TAIL.tip) * (1 - u) ** 1.3,
-    ]);
+    const up: Vec3 = [nx * c - Math.sin(a) * n, Math.cos(a) * lc, -Math.sin(a) * c - nx * n];
+    if (sw > 0) {
+      // Swimming: back from the pelvis along its plane (its -y, the pelvis lying down), raised by
+      // the swim's rise, turned on the wave against the pelvis' own heading; its back up (+z).
+      const h = heading(STATION.tail + (1 - STATION.tail) * u, swim.ph, swim.amp) - swim.pelvis;
+      const [ec, es] = [Math.cos(swim.rise), Math.sin(swim.rise)];
+      const wet: Vec3 = [Math.sin(h), -Math.cos(h) * ec, Math.cos(h) * es];
+      const top: Vec3 = [0, es, ec];
+      for (let i = 0; i < 3; i++) {
+        way[i] += (wet[i] - way[i]) * sw;
+        up[i] += (top[i] - up[i]) * sw;
+      }
+    }
+    p = [0, 1, 2].map(i => p[i] + way[i] * len) as Vec3;
+    bones.push([on(P, q, p), turn(q, up), TAIL.tip + (TAIL.root - TAIL.tip) * (1 - u) ** 1.3]);
   }
   return bones;
 };

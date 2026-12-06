@@ -17,8 +17,8 @@ import { DOUBLE_JUMP_SPEED, SPRINT_SPEED, WALLRUN_TICKS, DASH_SPEED } from './co
 import { FLAK_MAX } from './flak/constants';
 import { REPEATER_ROUNDS } from './repeater/constants';
 import { ROCKET_MAX } from './rocket/constants';
-import { HP_MAX, XENO_DASH, XENO_HP, XENO_PACE } from './constants/health';
-import { JUMP_SPEED, RUN_SPEED } from './constants/core';
+import { HP_MAX, XENO_DASH, XENO_HP, XENO_PACE, XENO_STROKE, XENO_SWIM } from './constants/health';
+import { JUMP_SPEED, RUN_SPEED, SWIM_ACCEL, SWIM_SPEED } from './constants/core';
 import { PARRY } from './constants/blade';
 import { ARROWS, BOMBS, BOMB_HAND, HOOK_COOL, SHURIKEN_FAN } from './ninja/constants';
 import type { WorldDef } from './world';
@@ -67,6 +67,9 @@ export interface Kit {
   slow: number;
   /** The ground's accelerations (ACCEL, SPRINT_ACCEL), as a share of the marine's. */
   accel: number;
+  /** In the water: the top speed (m/s) and the rate (1/s) the speed follows the wished one (swim()). */
+  swim: number;
+  stroke: number;
   /** The chance his katana in hand strikes back a ball that comes at him from in front (room.ts). */
   parry: number;
   /** Health at a spawn, and what the packs heal up to. */
@@ -115,6 +118,8 @@ const MARINE: Kit = {
   damage: 1,
   slow: 1,
   accel: 1,
+  swim: SWIM_SPEED,
+  stroke: SWIM_ACCEL,
   parry: 0,
   hp: HP_MAX,
   gear: true,
@@ -150,6 +155,8 @@ const NINJA: Kit = {
   burst: SHURIKEN_FAN,
   slow: 0.55,
   accel: 1,
+  swim: SWIM_SPEED,
+  stroke: SWIM_ACCEL,
   parry: PARRY,
   katana: true,
   ninja: true,
@@ -163,7 +170,7 @@ const NINJA: Kit = {
  * XENO_PACE as fast as a man on the ground, a little only, or no one could fight it (the user,
  * 2026-11-16), getting there as quickly, and its jumps twice as high: a jump's height goes as the
  * square of its speed. It dashes as a man does, further (XENO_DASH) and three in a row (the user,
- * 2026-11-16, in place of the charged pounce).
+ * 2026-11-16, in place of the charged pounce). It swims nearly as fast as it runs (XENO_SWIM).
  */
 const XENO: Kit = {
   ...MARINE,
@@ -174,6 +181,8 @@ const XENO: Kit = {
   dashes: 3,
   dash: DASH_SPEED * XENO_DASH,
   accel: XENO_PACE,
+  swim: XENO_SWIM,
+  stroke: XENO_STROKE,
   ammo: 0,
   rail: 0,
   rifle: 0,

@@ -4,6 +4,7 @@ import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
 import { createGait } from '../gait/create';
 import { createFours } from '../xeno/fours';
+import { createSwim } from '../xeno/swim/swim';
 import { firsts, pressAt } from '../gun/reload';
 import type { Vec3 } from '../mesh';
 import { createTrail } from '../trail';
@@ -39,6 +40,8 @@ export interface BodyState {
    * looks, so the body turns with the mouse (the user, 2026-11-16); and until that has blended out.
    */
   readonly fours: ReturnType<typeof createFours>;
+  /** The xenomorph swimming (xeno/swim/swim.ts): its own hands pinned back, not a man's stroke. */
+  readonly swim: ReturnType<typeof createSwim>;
   clung: boolean;
   readonly w: {
     amp: number;
@@ -154,6 +157,7 @@ export const createState = (world?: World): BodyState => {
     hunter: false,
     me: undefined,
     fours: createFours(),
+    swim: createSwim(),
     clung: false,
     w: {
       amp: 0,

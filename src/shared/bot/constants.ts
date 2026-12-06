@@ -44,6 +44,8 @@ export const DUCK_GAP = 60;
 export const STUCK_JUMP = 45;
 /** Ticks a xenomorph pushes into a wall at its foot for a hold before the climb has failed. */
 export const CLIMB_TRY = 30;
+/** Ticks a swimmer swims at a top it climbs out onto (nav/swim.ts: the climb out takes fewer) before it has failed. */
+export const SWIM_TRY = 240;
 export const STUCK_PLAN = 180;
 /**
  * Ticks a straight run to a goal is kept before a way is looked for again, and the metres the goal
@@ -114,6 +116,11 @@ export const LOW = 3;
 export const NEAR = 12;
 /** Metres a bot goes out of its way to a health pack when it is in trouble, or to help a teammate. */
 export const MEND = 30;
+/**
+ * Metres a xenomorph goes out of its way to a power-up there now (Landfall's spires; the user,
+ * 2026-12-06): it swims to the rock and climbs it, where a man has the columns' jumps to make.
+ */
+export const BOON = 45;
 export const HELP = 40;
 
 /** Metres round its flag a guard walks, the points of its round, and the ticks it stands at one. */

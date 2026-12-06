@@ -12,6 +12,7 @@ import type { Floats, Out } from '../verts';
 import { CHITIN_X, SIDES, far, mix3, on } from './common';
 import type { Solved } from './common';
 import type { Curve } from './back';
+import type { Wave } from './swim/wave';
 import {
   BACK,
   BEAD,
@@ -296,8 +297,9 @@ export const shapeOf = (
   lash: Lash,
   fours = 0,
   look?: Pick<PlayerState, 'yaw' | 'pitch'>,
+  swim?: Wave,
 ): Shaped => {
-  const bones = bonesOf(s, t, run, lash, 1, fours);
+  const bones = bonesOf(s, t, run, lash, 1, fours, swim);
   const pull = look ? (lash[8] ?? 0) : 0;
   if (pull > 0 && look) {
     // The strike lands ahead of the eyes, a little under the crosshair, further the more the tail
@@ -463,8 +465,9 @@ export const tail = (
   lod: number,
   fours = 0,
   look?: Pick<PlayerState, 'yaw' | 'pitch'>,
+  swim?: Wave,
 ) => {
-  const shaped = shapeOf(s, t, run, lash, fours, look);
+  const shaped = shapeOf(s, t, run, lash, fours, look, swim);
   sweep(out, shaped.curve, firstOf(s, lod), lod);
   const sides = SIDES[2][lod];
   blade(out, ...stingOf(shaped), color, sides, lod);

@@ -199,8 +199,13 @@ const act = (
   const sideMag = ninja ? SHURIKEN_HAND : GUN_MAG;
   p.cool = Math.max(0, p.cool - 1);
   p.lob = Math.max(0, (p.lob ?? 0) - 1);
+  // The xenomorph fights in the water as on a wall (the user, 2026-12-06: it swims out to a swimmer
+  // and kills him); a man swimming has his hands full.
   const busy =
-    p.mode === MODE.HANG || p.mode === MODE.CLIMB || p.mode === MODE.SWIM || onChain(p.mode);
+    p.mode === MODE.HANG ||
+    p.mode === MODE.CLIMB ||
+    (p.mode === MODE.SWIM && !kit.xeno) ||
+    onChain(p.mode);
   // The katana's swing runs down, but stays at the top of a cut's wind-up while FIRE is held there:
   // a charge. Let go after HEAVY_TAP, the rest of the cut is the heavy release, its own timer; busy
   // hands or the end of the match drop the charge and the cut goes on.

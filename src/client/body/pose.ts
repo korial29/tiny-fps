@@ -23,7 +23,6 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { DISC_CURL } from '../hunter/disc';
-import { repeaterMuzzle } from '../hunter/repeater/draw';
 import { aimArm } from '../hunter/repeater/view';
 import { ID } from '../store';
 import { AWAY, SURFACED, BEHIND, DROP, POLE, X, Y, Z, clamp, dist, inv } from './constants';
@@ -41,18 +40,15 @@ import {
   counter,
 } from './fingers';
 import { CURLS, ROLLS, devour, loop, strokeHand } from './motion';
+import { swimHand } from '../xeno/swim/hand';
 import { HANDS, across, along, outOf, reach, shrug, trunkOf, upright } from './reach';
 import type { Trunk } from './reach';
 import type { Body } from './types';
 import { clasp } from './wield';
 import type { BodyState } from './state';
 import { holster, blade } from './aim';
-import { cradled, leftHand, wieldSword, slapped } from './weapons';
-import { bowIn, bowView } from '../ninja/view';
-import { hookIn, hookView } from '../ninja/kusarigama/view';
-import { THROWN, counterOf, throwArm, throwOf, thrownOf } from '../ninja/throw';
-import { looseOf, guardLeft } from '../ninja/guard';
-import { OPEN_CURL, OWN, gripArm, openOf } from '../ninja/grip';
+import { finishPose } from './pose-finish';
+import { leftHand, wieldSword } from './weapons';
 
 export const poseOf =
   (st: BodyState): Body['pose'] =>
@@ -288,7 +284,11 @@ export const poseOf =
       const toWall = st.w.wall * clamp(st.side * sd) * (st.me?.railed ? 1 - st.w.gun : 1);
       h = mix(h, [0.42, -0.16, 0.42], toWall);
       h = mix(h, sd > 0 ? [0.36, -0.26, 0.38] : [0.28, -0.1, 0.42], st.w.slide);
-      h = mix(h, strokeHand(st.swimPh, sd, strokeShare(st.me ? speedOf(st.me) : 0)), st.w.swim);
+      // The xenomorph swims as an eel, its arms back along its flanks (xeno/swim/hand.ts).
+      const swum = st.xeno
+        ? swimHand(st.swim, sd)
+        : strokeHand(st.swimPh, sd, strokeShare(st.me ? speedOf(st.me) : 0));
+      h = mix(h, swum, st.w.swim);
       // Reeling from a tackle: the hands thrown out and up, flailing against each other.
       const flail = Math.sin(st.clock * 12 + (sd > 0 ? Math.PI : 0));
       // A punch (no weapon at all, FIRE) drives the striking fist of its blow (SIDE) up to the
@@ -523,88 +523,5 @@ export const poseOf =
         q.rot[k] = slerp(q.rot[k], pawed[k], wf);
       }
     }
-    cradled(st, q, turn);
-    slapped(st, q, turn, pat);
-    // The ninja's yumi takes both hands (ninja/view.ts): nocking is no battery swap.
-    st.bow =
-      st.ninja && st.me && bowIn(st.me)
-        ? bowView(q, st.me, eye, turn, st.target, st.hold, st.loosed, st.curls, {
-            phase: st.gait.phase,
-            amp: st.w.amp * (1 + 0.5 * st.w.sprint),
-            clock: st.clock,
-          })
-        : undefined;
-    if (st.bow) {
-      [st.carried, st.pointing] = [undefined, 0];
-    }
-    // His kusarigama takes both hands, put away from there too.
-    const hooked =
-      st.ninja &&
-      st.me &&
-      (hookIn(st.me) || (st.gunKind == 2 && st.hold > 0.02 && (st.me.wield || st.me.fists)));
-    st.hook = hooked
-      ? hookView(
-          q,
-          st.wind,
-          st.reel,
-          eye,
-          turn,
-          st.hold,
-          {
-            phase: st.gait.phase,
-            amp: st.w.amp * (1 + 0.5 * st.w.sprint),
-            clock: st.clock,
-          },
-          st.curls,
-        )
-      : undefined;
-    // His weapon to throw low in the right fist (ninja/grip.ts), then his throws take the right arm
-    // (ninja/throw.ts), from that hold and back to it, the hand open once the weapon has left it.
-    const grip = st.ninja && st.me && !hooked ? thrownOf(st.me, st.wind) : -1;
-    if (grip >= 0) {
-      const curl = gripArm(
-        q,
-        grip,
-        eye,
-        turn,
-        st.hold,
-        {
-          phase: st.gait.phase,
-          amp: st.w.amp * (1 + 0.5 * st.w.sprint),
-          clock: st.clock,
-        },
-        // The throw's time as its motion counts it (the release on the motion's own).
-        st.wind.t - st.wind.release + (OWN[grip]?.release ?? 0),
-      );
-      st.curls[1] += (curl - st.curls[1]) * st.hold;
-    }
-    const th = st.ninja && st.me ? throwOf(st.me, st.wind, OWN) : undefined;
-    if (th) {
-      throwArm(q, th, eye, [r, u, f], st.hold);
-      st.curls[1] += (OPEN_CURL - st.curls[1]) * openOf(th.motion, th.since) * th.w * st.hold;
-    }
-    st.fan = 1;
-    if (grip >= 0) {
-      // The left hand open in a guard before the right wrist (ninja/guard.ts), drawn back through a
-      // throw.
-      const [curl, fan] = guardLeft(
-        q,
-        eye,
-        turn,
-        st.hold,
-        { phase: st.gait.phase, amp: st.w.amp * (1 + 0.5 * st.w.sprint), clock: st.clock },
-        th ? counterOf(th.motion, th.since) : 0,
-        ((sr: ReturnType<typeof solve>): [Vec3, Quat] => [sr.pos[J.HAND_R], sr.rot[J.HAND_R]])(
-          solve(q),
-        ),
-        grip == THROWN.SHURIKEN ? undefined : looseOf(th),
-      );
-      st.curls[0] += (curl - st.curls[0]) * st.hold;
-      st.fan = 1 + (fan - 1) * st.hold;
-    }
-    const posed = solve(q);
-    st.wristMuzzle = st.repeating
-      ? view(sub(repeaterMuzzle(posed.pos[J.HAND_R], posed.rot[J.FOREARM_R], st.raised), eye))
-      : undefined;
-    return posed;
+    return finishPose(st, q, eye, turn, view, [r, u, f], pat);
   };

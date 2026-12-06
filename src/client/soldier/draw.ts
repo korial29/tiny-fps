@@ -447,9 +447,9 @@ export const soldier = (
       const hang = lashOf(p, r.t);
       const lash = r.maul === undefined || p.swing ? hang : trailing(hang, r.maul, r.fate ?? 0);
       if (gpu) {
-        bent(gpu, s, r.t, run, lash, color, lod, r.fours?.weight, p);
+        bent(gpu, s, r.t, run, lash, color, lod, r.fours?.weight, p, r.swim?.wave);
       } else {
-        tail(out, s, r.t, run, lash, color, lod, r.fours?.weight, p);
+        tail(out, s, r.t, run, lash, color, lod, r.fours?.weight, p, r.swim?.wave);
       }
       chitin(
         s,

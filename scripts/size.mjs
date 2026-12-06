@@ -145,7 +145,7 @@ const BUDGETS = [
   // 385,024 B: the ninja's grapple, approved by the user 2026-12-04.
   // 389,120 B: the blade duel's struggle and sounds, approved by the user 2026-12-04.
   // 393,728 B: Seraphfall's materials and see-through feathers (the user, 2026-12-04).
-  { file: 'dist/index.js', max: 417_024 }, // 413,696 B until Seraphfall's Hell and islets (+1,024 B, the user, 2026-12-06), then the plasma pistol detail pass and the wrist laser (the user, 2026-12-06)
+  { file: 'dist/index.js', max: 418_048 }, // 417,024 B until the xeno swim animation and swim navigation (+1,024 B, the user, 2026-12-06); before: 413,696 B until Seraphfall's Hell and islets (+1,024 B, the user, 2026-12-06), then the plasma pistol detail pass and the wrist laser (the user, 2026-12-06)
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).
@@ -176,7 +176,7 @@ const BUDGETS = [
   // 75,136 B: the xenomorph bots' climbs, ambush and flight up a wall (the user, 2026-12-02).
   // 75,776 B: the ninja's wind-up throws (PR #574).
   // 81,408 B: the bots' stairs, low openings and fewer falls (the user, 2026-12-04).
-  { file: 'dist/local.js', max: 83_456 }, // 82,432 B until the wrist laser's rounds and rocket (the user, 2026-12-06)
+  { file: 'dist/local.js', max: 84_480 }, // 83,456 B until the xeno swim animation and swim navigation (+1,024 B, the user, 2026-12-06); before: 82,432 B until the wrist laser's rounds and rocket (the user, 2026-12-06)
 ];
 
 // The chunks loaded on demand (import()), by name (the file's, less its hash): each is measured

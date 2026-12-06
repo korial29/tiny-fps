@@ -7,8 +7,9 @@ import { dress, parts } from './dress';
 import { close, tiers } from '../render/detail/tiers';
 import { facade, isTower } from './facade';
 import { isCrate, rooftops } from './roof';
-import { CLEAR, fins } from './fins';
-import { UNDER, escapes } from './escape';
+import { fins } from './fins';
+import { escapes } from './escape';
+import { CLEAR, UNDER } from './data';
 import { isPlateWall } from './viaduct';
 
 const world = build(HIGHLINE);

@@ -1,9 +1,9 @@
 // The reflections in the base's windows seen from inside (the user, 2026-11-27: "ray tracing on the
 // windows"), a fragment of the map's shader that comes with Tranquility's chunk (Decor.glaze), which
 // render.ts splices into the map's program (fragOf()) after the light: not in the main bundle.
-import { DOME, HALL, MODULES, ROOM, WALL } from '../../shared/moonbase';
+import { HALL, MODULES, ROOM, WALL } from '../../shared/moonbase';
 import { ZED } from '../../shared/moon';
-import { HALL_GLASS, ROOM_GLASS, TOP } from './constants';
+import { CX, CZ, HALL_GLASS, ROOM_GLASS, TOP } from './constants';
 
 const f = (n: number) => (Number.isInteger(n) ? `${n}.` : `${n}`);
 const v3 = (a: number[]) => `vec3(${a.map(f)})`;
@@ -13,7 +13,6 @@ const room = ({ min, max }: { min: number[]; max: number[] }) => [
   [max[0] - WALL, ROOM, max[2] - WALL],
 ];
 const [[l0, h0], [l1, h1]] = MODULES.map(room);
-const [CX, CZ] = DOME;
 /** The hall's plan from its centre: its rectangles and the same turned a quarter (shared/moonbase.ts). */
 const RECTS = [...HALL, ...HALL.map(([a, b]) => [b, a])];
 

@@ -4,28 +4,27 @@
 // chair facing the window, galleries each side under walls of ribs and glowing screens, beams and
 // two hanging lamps under the ceiling. The brushes (shared/station.ts) are the floor, the walls,
 // the steps, the dais and the galleries; this is their dressing. No DOM.
+import { TAU } from '../../shared/physics';
 import { COMMAND, HULL } from '../../shared/station';
 import type { StationDef } from '../../shared/station';
 import type { Vec3 } from '../mesh';
 import { computer } from './computer';
 import { bar, slab, vert } from './kit';
 import type { Out } from './kit';
-
-const WALL = [0.2, 0.22, 0.26];
-const FRAME = [0.5, 0.53, 0.58];
-const RIB = [0.13, 0.14, 0.17];
-const RAIL = [0.62, 0.65, 0.7];
-const COLLARED = [0.42, 0.44, 0.48];
-const DARK = [0.06, 0.06, 0.07];
-const SEAT = [0.1, 0.1, 0.12];
-/** Bright and unlit: the bloom makes them glow. */
-const GLOW = [0.3, 0.45, 0.9];
-const PANEL = [0.55, 0.7, 1.1];
-const SCREEN = [0.08, 0.35, 0.8];
-const LAMP = [2.2, 2.3, 2.6];
-const TAU = 2 * Math.PI;
-/** Segments round the window. */
-const N = 48;
+import {
+  WALL,
+  FRAME,
+  RIB,
+  RAIL,
+  COLLARED,
+  SEAT,
+  GLOW,
+  PANEL,
+  COMMAND_SIDES as N,
+  DARK,
+  SCREEN,
+  LAMP,
+} from './data';
 
 /** A flat quad a b c d, its normal from its winding (right hand), two triangles. */
 const quad = (o: Out, a: Vec3, b: Vec3, c: Vec3, d: Vec3, rgb: number[], layer = -1) => {

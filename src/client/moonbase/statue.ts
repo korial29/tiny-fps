@@ -12,11 +12,11 @@ import { C, CYAN, INK, SNOW, TOP, TRIM } from './constants';
 import { inside, panel } from './kit';
 import { walls } from './hall';
 import { bevel } from './round';
+import { STEEL } from './data';
 import { desk } from './desk';
 import { gangway } from './gangway';
 
 const ROD = dress(capsule(1, [1, 1], 6, [0, 0]), [1, 1, 1]);
-const STEEL = [0.6, 0.62, 0.66];
 
 /** A box between two corners in any order. */
 const cube = (o: Out, p: Vec3, q: Vec3, rgb: number[], e: number) =>

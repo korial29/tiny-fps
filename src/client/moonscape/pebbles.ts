@@ -6,7 +6,8 @@ import type { Vec3 } from '../mesh';
 import { stone } from '../stone';
 import { hash } from '../../shared/maths/hash';
 import { Z } from './constants';
-import { noise } from './noise';
+import { noise } from '../../shared/maths/noise';
+import { PEBBLES } from './data';
 
 /**
  * A cap of a sphere as triangles of unit vectors: its top, rings of n points at the elevations
@@ -31,8 +32,6 @@ const cap = (n: number, rings: number[]): Vec3[][] => {
 };
 /** The pebbles' meshes by size: 6, 15 and 45 triangles. */
 const CAPS = [cap(6, [-0.35]), cap(5, [0.45, -0.35]), cap(9, [0.62, 0.1, -0.35])];
-/** The pebbles' three sizes, metres across: the largest is under a step's height, a body walks through any of them. */
-export const PEBBLES = [0.08, 0.2, 0.45];
 /**
  * Where the pebbles lie, red's half then blue's, its mirror: x, the ground's height, z, the
  * size (an index into PEBBLES) and a seed. No rock stands on the moon's floor any more: where the

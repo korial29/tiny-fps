@@ -11,13 +11,9 @@ import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { INK, IRON, TRIM } from './constants';
 import { quad } from './kit';
+import { STEEL, TREAD, LED, SIDE, OVER, UNDER, HAND, MID } from './data';
 
 const ROD = dress(capsule(1, [1, 1], 6, [0, 0]), [1, 1, 1]);
-const [STEEL, TREAD, LED] = [
-  [0.6, 0.62, 0.66],
-  [0.44, 0.46, 0.5],
-  [0.75, 0.85, 1],
-];
 
 /** The flight's ends and sides, from its ghosts: z0 at the floor, z1 at the mezzanine. */
 const [X0, X1] = [FLIGHT[0].min[0], FLIGHT[0].max[0]];
@@ -25,8 +21,6 @@ const [Z0, Z1, TOP] = [FLIGHT[0].min[2], FLIGHT.at(-1)!.max[2], FLIGHT.at(-1)!.m
 const [RUN, RISE] = [(Z1 - Z0) / FLIGHT.length, TOP / FLIGHT.length];
 /** The line through the treads' back edges, from the floor at z0 to the mezzanine at z1. */
 const pitch = (z: number) => ((z - Z0) * TOP) / (Z1 - Z0);
-/** How thick a stringer is, how far it stands over the line and under it, the rails over the nosings. */
-const [SIDE, OVER, UNDER, HAND, MID] = [0.08, 0.55, 0.32, 1.06, 0.56];
 
 /** A plate along x from x0 to x1 whose side is the convex polygon `p` in (z, y): two sides and its edges. */
 const plate = (o: Out, p: number[][], x0: number, x1: number, rgb: number[]) => {

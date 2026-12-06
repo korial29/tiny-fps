@@ -27,12 +27,13 @@ import { station } from './console';
 import { samples } from './samples';
 import { suit } from './suit';
 import { corridors } from './corridor';
+import { DUSK } from './data';
 import { desks } from './desk';
 import { statues } from './statue';
+import { PANELS } from './data';
 
 /** What a halo fades to at its rim: about the dark face it lies on, as drawn indoors. */
 const UP_Y: Vec3 = [0, 1, 0];
-const DUSK = [0.035, 0.037, 0.045];
 /** A lit cap's middle: its colour times k, a third of the way to white. */
 const hot = (rgb: number[], k: number) => rgb.map(v => (v + (1 - v) / 3) * k);
 
@@ -273,17 +274,6 @@ export const piece = (o: Out, [kind, x0, z0, x1, z1, y0, y1, f]: number[]) => {
     }
   });
 };
-/** Panels on the hall's short walls, where no window is: both sides of each alcove, the door's way in, behind the console. */
-const PANELS = [
-  [-1, 96.2, 242.65, 98.6, 242.7, 1, 2.3, 3],
-  [-1, 96.2, 229.3, 98.6, 229.35, 1, 2.3, 1],
-  [-1, 61.4, 242.65, 63.8, 242.7, 1, 2.3, 3],
-  [-1, 61.4, 229.3, 63.8, 229.35, 1, 2.3, 1],
-  [-1, 73.3, 252.4, 73.35, 255.4, 4.3, 5.5, 0],
-  [-1, 86.65, 252.4, 86.7, 255.4, 4.3, 5.5, 2],
-  [-1, 73.3, 216.6, 73.35, 219.6, 1, 2.3, 0],
-  [-1, 86.65, 216.6, 86.7, 219.6, 1, 2.3, 2],
-];
 
 /**
  * The dressing of the base, red's half: the lab kit on its ghosts, panels on the walls, a sign over

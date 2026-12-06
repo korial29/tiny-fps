@@ -6,9 +6,7 @@ import { bunkerLamps } from '../bunker/lamps';
 import { LIGHT } from '../lights';
 import type { Light } from '../lights';
 import type { Vec3 } from '../mesh';
-
-/** Metres from the station within which its lamps light anything. */
-const NEAR = 160;
+import { LAMP_NEAR as NEAR } from './data';
 
 /**
  * The station's lamps as lights, while the eye is near it: three under the hangar's roof and one high in

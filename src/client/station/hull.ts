@@ -3,31 +3,20 @@
 // blocks on the wall and rows of lit windows, on the grey bands under and over the gold foil
 // (satellite.ts). Everything is placed at an angle and its mirror across the station's z, as the map
 // is, and kept off the hangar's mouths and the wings' booms. Drawn only: the ghost cylinder stops ships.
+import { TAU } from '../../shared/physics';
 import { COMMAND, HULL, PARTS } from '../../shared/station';
 import type { StationDef } from '../../shared/station';
 import { face } from '../brick';
 import { glow } from '../flag';
 import type { Vec3 } from '../mesh';
 import { hole } from './command';
+import { sinHash } from '../shape/sinhash';
+import { PLATE, LIGHT, BLOCK, FLOOR, WINDOW, COLS } from './data';
 
 type Out = number[];
 
-const TAU = 2 * Math.PI;
-/** The plated hull's greys: the wall's panels, lighter plates, darker blocks, the trenches' floor. */
-export const PLATE = [0.5, 0.51, 0.53];
-const LIGHT = [0.62, 0.63, 0.64];
-const BLOCK = [0.36, 0.37, 0.4];
-const FLOOR = [0.16, 0.17, 0.19];
-/** The windows' light: warm white, unlit and over 1 so the bloom takes it. */
-const WINDOW = [1.5, 1.4, 1.05];
-/** Columns round the body, as the wall's (satellite.ts). */
-const COLS = 72;
-
 /** A hash in [0, 1): the same layout on every screen. */
-const hash = (i: number, k: number) => {
-  const h = Math.sin(i * 91.7 + k * 47.3 + 3.1) * 43758.5453;
-  return h - Math.floor(h);
-};
+const hash = (i: number, k: number) => sinHash(i * 91.7 + k * 47.3 + 3.1);
 
 /** The grey bands of the wall: where the gold foil is not (the hangar's floor to its top, then the cap). */
 export const foiled = (y: number, deck: number, y1: number) => y >= deck + 44 && y < y1 - 36;

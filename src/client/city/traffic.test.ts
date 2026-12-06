@@ -3,20 +3,9 @@ import { HIGHLINE, ROOFTOPS } from '../../shared/map';
 import type { WorldDef } from '../../shared/world';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { FAR as CITY, MARKS, PITCH, ROAD, STREET, grid } from './street';
-import {
-  CARS,
-  CYCLE,
-  FAR_CARS,
-  GAP,
-  LENGTH,
-  MODEL,
-  STOP,
-  carAt,
-  cars,
-  facing,
-  traffic,
-} from './traffic';
+import { CARS, CYCLE, FAR as CITY, FAR_CARS, GAP, MARKS, PITCH, ROAD, STREET } from './data';
+import { grid } from './street';
+import { LENGTH, MODEL, STOP, carAt, cars, facing, traffic } from './traffic';
 
 const MAPS: [string, WorldDef][] = [
   ['HIGHLINE', HIGHLINE],

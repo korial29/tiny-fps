@@ -7,29 +7,18 @@ import { put } from '../brick';
 import type { Out } from '../verts';
 import { inside } from './kit';
 import { bevel, ring } from './round';
+import {
+  SHELL,
+  PLINTH,
+  SEAT,
+  CONSOLE_SCREEN as SCREEN,
+  INKED,
+  PODS,
+  STEP,
+  LEAN,
+  CIRCUIT,
+} from './data';
 
-const [SHELL, PLINTH, SEAT] = [
-  [0.13, 0.135, 0.15],
-  [0.2, 0.205, 0.22],
-  [0.05, 0.05, 0.06],
-];
-const SCREEN = [0.62, 0.6, 1.05];
-const INKED = [0.04, 0.04, 0.09];
-/** Pods in the ring, the angle between two, and how far the slab leans toward the middle. */
-const [PODS, STEP, LEAN] = [7, (38 * Math.PI) / 180, (32 * Math.PI) / 180];
-/** The circuit on a screen: dark strips (u0, v0, u1, v1) on its 0.5 x 0.56 m, from its middle. */
-const CIRCUIT = [
-  [-0.2, -0.22, 0.2, -0.2],
-  [-0.2, 0.2, 0.2, 0.22],
-  [-0.2, -0.22, -0.18, 0.22],
-  [0.18, -0.22, 0.2, 0.22],
-  [-0.12, -0.1, -0.1, 0.1],
-  [0.1, -0.1, 0.12, 0.1],
-  [-0.12, -0.01, 0.12, 0.01],
-  [-0.02, 0.12, 0.02, 0.16],
-  [-0.02, -0.16, 0.02, -0.12],
-  [0.22, -0.05, 0.25, 0.05],
-];
 /** A glowing rectangle on the slab's top at height y, from (u0, v0) to (u1, v1), u across and v along the slab. */
 const glow = (o: number[], y: number, [u0, v0, u1, v1]: number[], [r, g, b]: number[]) => {
   for (const [u, v] of [

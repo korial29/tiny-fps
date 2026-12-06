@@ -4,7 +4,8 @@ import { glow } from '../flag';
 import { cross, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { C, EARTH, SKY } from './constants';
-import { fbm, sm } from './noise';
+import { ease } from '../shape/ease';
+import { fbm } from './noise';
 
 /** The Earth: a disc of 60 m about 40 degrees up, toward blue's side, its cells coloured from noise on a globe: oceans, green and brown land, white clouds and ice. */
 export const earth = (o: number[]) => {
@@ -29,7 +30,7 @@ export const earth = (o: number[]) => {
         fbm(u, v, 11) > 0.5
           ? mix([0.13, 0.32, 0.09], [0.4, 0.3, 0.15], fbm(u * 2, v * 2, 13))
           : [0.03, 0.16, 0.5];
-      const cloud = Math.abs(y) > 0.93 ? 1 : sm((fbm(u * 1.5 + 4, v * 3, 17) - 0.5) * 4);
+      const cloud = Math.abs(y) > 0.93 ? 1 : ease((fbm(u * 1.5 + 4, v * 3, 17) - 0.5) * 4);
       rgb = mix(rgb as Vec3, [0.95, 0.97, 1], cloud).map(
         c => c * (0.55 + 0.45 * Math.max(0, 0.3 * x + 0.25 * y + 0.9 * z)) * (0.6 + 0.4 * z),
       );

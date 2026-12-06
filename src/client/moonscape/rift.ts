@@ -6,6 +6,7 @@
 // corner, cut along the diagonal (the chamfer that keeps an edge from reading as steps); with four,
 // not at all. A cell collides when it has two open corners or fewer (gap()... with three it is
 // open): the ground drawn covers every brush, and is past one at most by a chamfer's triangle.
+import { clamp } from '../../shared/maths/clamp';
 import { NX, NZ, S, KICKERS, corner, gap, mask } from '../../shared/moon/rift';
 import { raise } from '../../shared/relief';
 import type { Relief } from '../../shared/relief';
@@ -15,6 +16,7 @@ import { face } from '../brick';
 import { cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { hash } from '../../shared/maths/hash';
+import { COURSES } from './data';
 
 /** The lattice's own height at (x, z), pits or none: what ground() reads, as the scenery draws it. */
 const lattice = (r: Relief, x: number, z: number) => {
@@ -74,13 +76,6 @@ export const rifted = (x: number, z: number) => {
   return x >= 0 && x < NX * S && zc < NZ * S && RIFTED.has((x / 4) * 64 + zc / 4);
 };
 
-/** The walls' courses: depth and tone. The top is the ground's edge. */
-const COURSES = [
-  [0, 1],
-  [-4, 0.7],
-  [-30, 0.12],
-];
-
 export const rift = (o: number[], def: WorldDef) => {
   const r = raise(def.relief!);
   for (const side of [1, -1]) {
@@ -96,7 +91,7 @@ export const rift = (o: number[], def: WorldDef) => {
         2,
         lattice(r, p[0], p[2] - 1) - lattice(r, p[0], p[2] + 1),
       ]);
-      return [...p, ...n, p[0], p[2], TEX.STONE, Math.min(Math.max(1 + p[1] / 60, 0.78), 1.2)];
+      return [...p, ...n, p[0], p[2], TEX.STONE, clamp(1 + p[1] / 60, 0.78, 1.2)];
     };
     // Up, whichever side: blue's rows run the other way round.
     const tri = (a: number[], b: number[], c: number[]) =>

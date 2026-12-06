@@ -5,7 +5,8 @@ import { build } from '../../shared/world';
 import { MAX_TINTS, city, palette } from '../render';
 import { STRIDE } from '../mesh';
 import { skyline, trees } from './skyline';
-import { MARKS, ROAD, STREET, grid } from './street';
+import { MARKS, ROAD, STREET } from './data';
+import { grid } from './street';
 
 const city_ = skyline(ROOFTOPS);
 /** The lawns are the flat ones, half a metre at most. */

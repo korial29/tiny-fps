@@ -6,7 +6,7 @@ import { town } from '../render/scene';
 import { decor } from '../render/scenery/decor';
 import { city } from '../render/level';
 import { isPlant, plant } from './plant';
-import { ZED } from './parts';
+import { ZED } from './data';
 import { ARCH } from './surface/ids';
 
 /** Highline's look, from its chunk. */

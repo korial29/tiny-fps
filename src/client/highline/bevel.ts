@@ -5,16 +5,10 @@
 import { TEX } from '../../shared/types';
 import type { Brush, World } from '../../shared/world';
 import type { Vec3 } from '../mesh';
+import { cross, sub, unit } from '../mesh';
 import { quadTris } from '../render/prims/quad';
-
-/** The largest chamfer, metres: a building's corner. */
-export const CHAMFER = 0.5;
-/** The chamfer as a share of a brush's smallest size: a crate's or a ledge's is smaller. */
-const SHARE = 0.1;
-/** Below this the chamfer is not drawn, metres: a sub-pixel strip is triangles for nothing (paint pads). */
-const LEAST = 0.04;
-/** How close two faces must be to count as touching, metres. */
-export const EPS = 1e-3;
+import { neg } from '../shape/vec';
+import { CHAMFER, EPS, LEAST, SHARE } from './data';
 
 /** The chamfer of a brush: CHAMFER, or SHARE of its smallest size; 0 under LEAST. */
 export const chamferOf = ({ min, max }: Pick<Brush, 'min' | 'max'>) => {
@@ -83,10 +77,7 @@ type Out = number[];
 /** Pushes the triangle a, b, c (each [position, u, v]) with the normal n, unless it has no area. */
 const tri = (out: Out, ps: [Vec3, number, number][], n: Vec3, tex: number, w: number) => {
   const [[a], [b], [c]] = ps;
-  const e: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-  const f: Vec3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-  const x = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
-  if (Math.hypot(...x) < 1e-7) {
+  if (Math.hypot(...cross(sub(b, a), sub(c, a))) < 1e-7) {
     return;
   }
   for (const [p, u, v] of ps) {
@@ -96,15 +87,9 @@ const tri = (out: Out, ps: [Vec3, number, number][], n: Vec3, tex: number, w: nu
 
 /** The unit normal of the quad a b c d facing away from `inside`. */
 const normalOf = (a: Vec3, b: Vec3, c: Vec3, d: Vec3, inside: Vec3): Vec3 => {
-  const [e, f] = [
-    [c[0] - a[0], c[1] - a[1], c[2] - a[2]],
-    [d[0] - b[0], d[1] - b[1], d[2] - b[2]],
-  ];
-  let n: Vec3 = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
-  const l = Math.hypot(...n) || 1;
-  n = n.map(v => v / l) as Vec3;
+  const n = unit(cross(sub(c, a), sub(d, b)));
   const m = [0, 1, 2].map(i => (a[i] + b[i] + c[i] + d[i]) / 4 - inside[i]);
-  return n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < 0 ? (n.map(v => -v) as Vec3) : n;
+  return n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < 0 ? neg(n) : n;
 };
 
 /** Pushes the quad a b c d (in order round it), its texture coordinates `uv`. */

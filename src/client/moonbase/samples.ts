@@ -5,6 +5,8 @@ import { box, lit } from '../brick';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { AMBER, CYAN, GREEN, INK, IRON, LAMP, MAUVE, PINK } from './constants';
+import { sinHash } from '../shape/sinhash';
+import { STONES, SAMPLE_GLASS as GLASS } from './data';
 
 /** Maps (u along the shelf, y up from its foot, w out from its back) to the world. */
 type Frame = (u: number, y: number, w: number) => Vec3;
@@ -15,22 +17,11 @@ const CRYSTAL = dress(capsule(1, [1, 0.9, 0], 5, [0, 0]), [1, 1, 1]);
 const ROCK = dress(capsule(1, [0.75, 1, 0.8], 5, [1, 1]), [1, 1, 1]);
 const TUBE = dress(capsule(1, [1, 1], 4, [0, 0]), [1, 1, 1]);
 
-/** Rock tones: basalt, regolith, anorthosite, a rusty breccia. */
-const STONES = [
-  [0.2, 0.2, 0.22],
-  [0.48, 0.47, 0.46],
-  [0.78, 0.77, 0.74],
-  [0.42, 0.3, 0.22],
-];
 /** The liquids and the crystals' glow. */
 const LIQUIDS = [GREEN, MAUVE, CYAN, AMBER, PINK, [1, 0.3, 0.2]];
-const GLASS = [0.62, 0.7, 0.74];
 
 /** A hash in [0, 1) of an integer. */
-const hash = (n: number) => {
-  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
+const hash = (n: number) => sinHash(n * 127.1 + 311.7);
 
 /**
  * Fills the shelves of a rack L long and D deep whose boards' tops are at `ys`, in its frame P, and

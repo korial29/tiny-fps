@@ -4,15 +4,26 @@
 import { TEX } from '../../shared/types';
 import type { Brush } from '../../shared/world';
 import type { Vec3 } from '../mesh';
-import { STREET, area } from '../city/street';
+import { STREET } from '../city/data';
+import { area } from '../city/street';
 import type { WorldDef } from '../../shared/world';
 import type { Tiers } from '../render/detail/tiers';
 import { close } from '../render/detail/tiers';
+import {
+  BRIGHT,
+  DARK,
+  LEAN,
+  PLANT_REACH,
+  RAIL_HIGH,
+  RAIL_IN,
+  RAIL_PITCH,
+  SLAT,
+  TANK,
+  TANK_LEGS,
+  TANK_TOP,
+} from './data';
 import type { Out } from './parts';
-import { BRIGHT, DARK, bar, cube, drum, plate } from './parts';
-
-/** How far from the map's centre the city's roofs get their plant, metres. */
-export const PLANT_REACH = 250;
+import { bar, cube, drum, plate } from './parts';
 
 /** A crate of the map: a steel box 0.8 to 2.2 m high and 2.5 m or more across, standing on a roof. */
 export const isCrate = (b: Brush, floor: number) =>
@@ -24,10 +35,6 @@ export const isCrate = (b: Brush, floor: number) =>
   b.max[1] - b.min[1] >= 0.8 &&
   b.max[1] - b.min[1] <= 2.2 &&
   Math.min(b.max[0] - b.min[0], b.max[2] - b.min[2]) >= 2.5;
-
-/** The pitch of an air-conditioning unit's louvre slats, and how far each slat leans out, metres. */
-const SLAT = 0.1;
-const LEAN = 0.06;
 
 /**
  * A crate as an air-conditioning unit: on each long side a louvre, pale painted slats leaning out over
@@ -141,9 +148,9 @@ const plant = (t: Tiers, b: Brush, all: Brush[], k: number) => {
       [1, 1],
       [-1, 1],
     ]) {
-      bar(o, [tx + dx, top, tz + dz], [tx + dx, top + 1.6, tz + dz], 0.15);
+      bar(o, [tx + dx, top, tz + dz], [tx + dx, top + TANK_LEGS, tz + dz], 0.15);
     }
-    drum(o, tx, tz, 1.5, top + 1.6, top + 4.2, 8, 0.75, TEX.PAINT);
+    drum(o, tx, tz, TANK, top + TANK_LEGS, top + TANK_TOP, 8, 0.75, TEX.PAINT);
   }
   const [hx, hz] = corner(-1, -1, 2.5);
   if (!meets(all, b, [hx - 1.6, top + 0.01, hz - 1.1], [hx + 1.6, top + 2, hz + 1.1])) {
@@ -151,7 +158,7 @@ const plant = (t: Tiers, b: Brush, all: Brush[], k: number) => {
     drum(t.bare, hx, hz, 0.6, top + 1.4, top + 1.45, 8, 1, TEX.GRATE);
   }
   // A guardrail round the roof, set in from its edge: nobody comes up here.
-  const [x0, x1, z0, z1] = [min[0] + 0.4, max[0] - 0.4, min[2] + 0.4, max[2] - 0.4];
+  const [x0, x1, z0, z1] = [min[0] + RAIL_IN, max[0] - RAIL_IN, min[2] + RAIL_IN, max[2] - RAIL_IN];
   const ring: [number, number][] = [
     [x0, z0],
     [x1, z0],
@@ -160,14 +167,14 @@ const plant = (t: Tiers, b: Brush, all: Brush[], k: number) => {
   ];
   ring.forEach(([ax, az], i) => {
     const [bx, bz] = ring[(i + 1) % 4];
-    bar(t.near, [ax, top + 1.05, az], [bx, top + 1.05, bz], 0.06, BRIGHT);
-    const m = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 3));
+    bar(t.near, [ax, top + RAIL_HIGH, az], [bx, top + RAIL_HIGH, bz], 0.06, BRIGHT);
+    const m = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / RAIL_PITCH));
     for (let j = 0; j < m; j++) {
       const u = j / m;
       bar(
         t.near,
         [ax + (bx - ax) * u, top, az + (bz - az) * u],
-        [ax + (bx - ax) * u, top + 1.05, az + (bz - az) * u],
+        [ax + (bx - ax) * u, top + RAIL_HIGH, az + (bz - az) * u],
         0.05,
         BRIGHT,
       );

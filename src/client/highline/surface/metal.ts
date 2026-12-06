@@ -2,9 +2,10 @@
 import { hash } from '../../../shared/maths/hash';
 import { put, type Layer } from './concrete';
 import { HS } from './ids';
-import { clamp, fbm, grain, lattice, smooth } from './noise';
-
-const M = 4;
+import { clamp } from '../../../shared/maths/clamp';
+import { ease } from '../../shape/ease';
+import { fbm, grain, lattice } from './noise';
+import { TILE as M } from '../data';
 
 /**
  * Scratches: `n` short straight strokes drawn once into a tile's worth of weights (0 to 1), each
@@ -40,7 +41,7 @@ export const steel: Layer = (px, o) => {
       const v = (j + 0.5) / HS;
       const p = peel(u * 256, v * 256);
       const m = cloud(u, v);
-      const r = smooth(0.74, 0.86, rust(u, v)) * 0.5;
+      const r = ease((rust(u, v) - 0.74) / (0.86 - 0.74)) * 0.5;
       const s = sc[j * HS + i];
       const k = (0.93 + 0.1 * m) * (0.97 + 0.05 * p) * (1 + 0.25 * s);
       put(
@@ -76,7 +77,7 @@ export const tread: Layer = (px, o) => {
     const s = (ca + cb) & 1 ? 1 : -1;
     const qx = (lx + s * ly) * Math.SQRT1_2;
     const qy = (lx - s * ly) * Math.SQRT1_2;
-    return smooth(1.5, 0.6, Math.sqrt((qx / 0.4) ** 2 + (qy / 0.13) ** 2));
+    return ease((Math.sqrt((qx / 0.4) ** 2 + (qy / 0.13) ** 2) - 1.5) / (0.6 - 1.5));
   };
   for (let j = 0; j < HS; j++) {
     for (let i = 0; i < HS; i++) {
@@ -101,7 +102,7 @@ export const tread: Layer = (px, o) => {
         put(px, o, j * HS + i, 128 * kk, 130 * kk, 132 * kk, t > 0.8 ? 0.4 : 0.6);
       } else {
         const valley = (1 - l) * (0.55 + 0.45 * gr);
-        const rust = smooth(0.02, 0.005, edge) * 0.35;
+        const rust = ease((edge - 0.02) / (0.005 - 0.02)) * 0.35;
         const c = 108 + 26 * l - 16 * valley;
         put(
           px,
@@ -143,7 +144,7 @@ export const paint: Layer = (px, o) => {
       const st = (0.6 * streak(x * 6, 0) + 0.4 * streak(x * 17 + 31, 0)) ** 3 * fall;
       const ch = seam < 0.03 && chip(u * 256, v * 256) > 0.93 - 0.04 * (1 - seam / 0.03) ? 1 : 0;
       // The butt weld between plates: a soft shadow line, a little proud.
-      const weld = smooth(0.009, 0.002, seam);
+      const weld = ease((seam - 0.009) / (0.002 - 0.009));
       const k = (0.95 + 0.06 * m) * (0.985 + 0.03 * p) * (1 - 0.18 * st) * (1 - 0.2 * weld);
       if (ch) {
         put(px, o, j * HS + i, 176 * k, 174 * k, 170 * k, 0.7);
@@ -164,7 +165,7 @@ export const deck: Layer = (px, o) => {
     for (let i = 0; i < HS; i++) {
       const u = (i + 0.5) / HS;
       const v = (j + 0.5) / HS;
-      const w = smooth(0.6, 0.72, wear(u, v));
+      const w = ease((wear(u, v) - 0.6) / (0.72 - 0.6));
       const s = sand(u * 256, v * 256);
       const sk = sc[j * HS + i];
       const k = (0.96 + 0.05 * s + 0.02 * (g[j * HS + i] - 0.5)) * (1 - 0.15 * sk);

@@ -4,10 +4,10 @@
 // x and y below are metres from its corner, y up.
 import { hash } from '../../../shared/maths/hash';
 import { HS } from './ids';
-import { clamp, fbm, grain, lattice, len, smooth } from './noise';
-
-/** Metres a tile spans: every surface of this file. */
-const M = 4;
+import { clamp } from '../../../shared/maths/clamp';
+import { ease } from '../../shape/ease';
+import { fbm, grain, lattice, len } from './noise';
+import { GRANITE, TILE as M } from '../data';
 
 export type Layer = (px: Uint8ClampedArray, o: number) => void;
 
@@ -64,7 +64,7 @@ export const wall: Layer = (px, o) => {
       const bb = Math.floor(y * 50);
       const bh = hash(ba, bb, 111);
       const pit =
-        bh < 0.004 + 0.01 * smooth(0.6, 0.95, py0)
+        bh < 0.004 + 0.01 * ease((py0 - 0.6) / (0.95 - 0.6))
           ? clamp(1 - len(x * 50 - ba - 0.5, y * 50 - bb - 0.5) / (0.25 + 20 * bh))
           : 0;
       const m = cloud(u, v);
@@ -86,8 +86,8 @@ export const wall: Layer = (px, o) => {
         h = 0.7 - 0.55 * d;
       }
       // The joint between form panels: a soft dark line with a faint lip of grout beside it.
-      const joint = smooth(0.0075, 0.002, edge);
-      k *= (1 - 0.28 * joint) * (1 + 0.03 * smooth(0.016, 0.009, edge) * (1 - joint));
+      const joint = ease((edge - 0.0075) / (0.002 - 0.0075));
+      k *= (1 - 0.28 * joint) * (1 + 0.03 * ease((edge - 0.016) / (0.009 - 0.016)) * (1 - joint));
       h -= 0.08 * joint;
       put(px, o, j * HS + i, 212 * k, 212 * k, 208 * k, clamp(h));
     }
@@ -125,9 +125,9 @@ export const roof: Layer = (px, o) => {
       const m = cloud(u, v);
       const pb = pebble(u * 160, v * 160);
       const du = dust(u, v);
-      const wet = smooth(0.55, 0.78, m) * 0.1;
-      const joint = smooth(0.04, 0.0, edge) * (0.4 + 0.8 * du);
-      const moss = joint * smooth(0.6, 0.78, dust(u + 0.37, v + 0.21)) * hash(a, b, 137);
+      const wet = ease((m - 0.55) / (0.78 - 0.55)) * 0.1;
+      const joint = ease((edge - 0.04) / (0.0 - 0.04)) * (0.4 + 0.8 * du);
+      const moss = joint * ease((dust(u + 0.37, v + 0.21) - 0.6) / (0.78 - 0.6)) * hash(a, b, 137);
       let k = tone * stone * (0.96 + 0.07 * pb) * (1 - wet) * (1 - 0.14 * joint);
       let h = 0.72 + 0.12 * tilt + 0.04 * (stone - 1) + 0.03 * pb;
       if (edge < 0.01) {
@@ -137,7 +137,7 @@ export const roof: Layer = (px, o) => {
         k *= 0.86 + 0.14 * r;
       }
       // The open joint, soft over a texel and a half so no stretch of it drops between texels.
-      const gap = smooth(0.0065, 0.0015, edge);
+      const gap = ease((edge - 0.0065) / (0.0015 - 0.0065));
       k *= 1 - 0.55 * gap;
       h -= 0.1 * gap;
       const r0 = 214 * (1 + warm);
@@ -155,9 +155,6 @@ export const roof: Layer = (px, o) => {
     }
   }
 };
-
-/** The granite's grains: black mica, white quartz, pink feldspar, grey. */
-const GRANITE = [58, 58, 60, 214, 210, 204, 176, 150, 142, 138, 136, 134];
 
 /** Honed granite in slabs of 1.33 m by 0.67 m: salt and pepper grains, a tone a slab, faint veins, 4 mm joints. */
 export const podium: Layer = (px, o) => {

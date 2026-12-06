@@ -111,6 +111,7 @@
   "src/client/input.test.ts": 0,
   "src/client/instances/instances.test.ts": 0,
   "src/client/jungle.test.ts": 12.5,
+  "src/client/jungle/islet.test.ts": 0.3,
   "src/client/jungle/mound.test.ts": 2.5,
   "src/client/katana/blade.test.ts": 0.1,
   "src/client/katana/keys.test.ts": 0,

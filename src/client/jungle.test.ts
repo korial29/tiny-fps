@@ -59,8 +59,8 @@ describe('jungle', () => {
 
   it('keeps each part within its share of the level', () => {
     expect(count(made.rocks)).toBeLessThan(45_500);
-    // The islets behind the tail: 68 at level 3, 540 vertices each; the 14 columns up to the spires at level 2.
-    expect(count(made.islets)).toBeLessThan(39_500);
+    // The islets behind the tail, the columns and the spires as rings round their outline (2026-12-06): 59,556.
+    expect(count(made.islets)).toBeLessThan(60_500);
     // The palms' variants (palms/): every palm drawn from them by instance. The undergrowth near
     // only (Decor.grass): what a frame draws of it is bounded by the distance, not this. Denser
     // along the forest's paths and round its glade, ferns and flowers on their edges (the bunker).

@@ -2,7 +2,7 @@
 // down from both its flanks onto the bracer in a smooth fillet and slopes into it at both ends,
 // two bronze straps right round the bracer and up the fillets into lugs on the body's flanks, and
 // a conduit from the body's tail down into the bracer. In the right wrist's space (frame.ts). No DOM.
-import { SHINE } from '../../mesh';
+import { SHINE, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { bronze, graphite } from '../constants';
 import { alloy } from '../model/constants';
@@ -10,6 +10,7 @@ import { blend, block, facing } from '../model/solids';
 import { sweep } from '../model/surface';
 import type { Model } from '../model/types';
 import { BORE, at, section } from './frame';
+import { FLARE, FOOT, FROM, TO, SLOPE, STRAP, PROUD, EDGE, FAR } from './data';
 
 /**
  * The own view's bracer (body/hunter.ts, measured) `y` up from the wrist, `a` radians round the
@@ -26,11 +27,6 @@ const onCuff = (y: number, a: number, lift: number): Vec3 => {
   const r = cuff(y, a) + lift;
   return [r * Math.cos(a), y, r * Math.sin(a)];
 };
-
-/** How far round the bracer (radians) the fillet's foot reaches beyond the flank's line. */
-const FLARE = 0.3;
-/** How far the fillet's foot sinks into the own view's bracer. */
-const FOOT = 0.0012;
 
 /**
  * The fillet on the body's flank `s` (1 toward the back of the hand, -1 toward the palm) at `y`:
@@ -54,13 +50,12 @@ const fillet = (y: number, s: number, v: number, lift = 0): Vec3 => {
     return point;
   }
   // Outward: square to the arc in the section, away from the fairing's inside.
-  const d = blend(sub2(corner, foot), sub2(top, corner), v);
+  const d = blend(sub(corner, foot), sub(top, corner), v);
   const n = [d[2], 0, -d[0]];
   const inside = [BORE[0] - point[0], 0, -0.03 - point[2]];
   const k = (n[0] * inside[0] + n[2] * inside[2] > 0 ? -lift : lift) / Math.hypot(n[0], n[2]);
   return [point[0] + n[0] * k, y, point[2] + n[2] * k];
 };
-const sub2 = (p: Vec3, q: Vec3): Vec3 => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
 
 /**
  * Its whole section at `y`, `u` 0 to 1: up the palm's fillet from its foot, across inside the
@@ -74,9 +69,6 @@ const across = (y: number, u: number, n: number): Vec3 => {
       ? blend(fillet(y, -1, 1), fillet(y, 1, 1), i - n)
       : fillet(y, 1, (2 * n + 1 - i) / n);
 };
-
-/** Where the fairing runs full along the bracer (y up from the wrist), and how far its ends slope down. */
-const [FROM, TO, SLOPE] = [0.034, 0.15, 0.02];
 
 /** The fairing, `n` segments to a fillet. */
 const fairing = (m: Model, n: number) => {
@@ -110,11 +102,6 @@ const fairing = (m: Model, n: number) => {
     );
   }
 };
-
-/** A strap's width, how far it stands off what it lies on, and its edges' slope. */
-const [STRAP, PROUD, EDGE] = [0.0105, 0.0034, 0.0011];
-/** How much further it stands out halfway round, under the arm: a runner's bracer is thicker there. */
-const FAR = 0.007;
 
 /**
  * A bronze strap from `y` to `y` + STRAP: up the palm's fillet from the lug, right round the bracer

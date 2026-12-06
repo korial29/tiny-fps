@@ -1,4 +1,4 @@
-import { STRIDE, sub, unit } from '../mesh';
+import { STRIDE, add, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { guides } from '../../shared/gun/aim';
 import type { PlayerState } from '../../shared/types';
@@ -12,6 +12,8 @@ import { hunter } from './model';
 import { PAINTED, runTo } from './paint';
 import type { Run } from './paint';
 import { HUNTER_REST } from './rest';
+import { STRIP_CLEAR, STRIP_STEP, STRIP_MOST } from './data/animation';
+export { STRIP_CLEAR, STRIP_STEP, STRIP_MOST } from './data/animation';
 
 /** The shoulder cannon's fold `k`, moved toward out (`out`) or stowed by `dt` seconds. */
 export const unfold = (k: number, out: boolean, dt: number): number =>
@@ -126,7 +128,6 @@ export interface HunterPiece {
   vertices: number[];
 }
 
-export const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 /**
  * A strip under the belt, hung on a hinge at the middle of its top edge: its number, the hinge
  * from the pelvis at rest, the hinge's axis (about which a positive turn swings the strip out of
@@ -160,8 +161,6 @@ export const hingeOf = (i: number, v: number[]): HunterStrip => {
     end: [0, foot - top, 0],
   };
 };
-/** How far a strip's line keeps from a thigh's bone, metres, and the step and the most it swings out, radians. */
-export const [STRIP_CLEAR, STRIP_STEP, STRIP_MOST] = [0.115, 0.2, 1.8];
 /**
  * Where a strip under the belt hangs on a posed Hunter (the user, 2026-11-25: strips that follow
  * the thighs): its hinge and its turn, the pelvis at `pelvis` turned by `q` and his joints at

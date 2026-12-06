@@ -1,7 +1,7 @@
 import { GLOSS, SHINE, STRIDE, WEAVE, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J } from '../../rig';
-import { NET_SLEEVE, bronze, stature } from '../constants';
+import { NET_SLEEVE, bronze, stature, strap } from '../constants';
 import { net, spots, yoke, yokeLine } from '../marine';
 import { HUNTER_REST } from '../rest';
 import type { Model } from './types';
@@ -58,7 +58,7 @@ export function chestDetails(
     cord,
     cord.map(() => 0.0035),
     lod === 2 ? 6 : 4,
-    [0.056, 0.051, 0.046],
+    strap,
     WEAVE,
   );
   const bone: Vec3 = [0.74, 0.69, 0.56],

@@ -1,4 +1,7 @@
-import { STRIDE, WEAVE, mix, sub, unit } from '../mesh';
+import { STRIDE, WEAVE, cross, mix, sub, unit } from '../mesh';
+import { clamp } from '../../shared/maths/clamp';
+import { rng } from '../../shared/maths/rng';
+import { ease as fade } from '../gait/maths';
 import type { Vec3 } from '../mesh';
 
 import { body } from '../skin/pose';
@@ -19,7 +22,24 @@ import {
   graphite,
   hide,
   stature,
+  strap,
 } from './constants';
+import {
+  ABS,
+  BICEP,
+  BICEP_H,
+  BICEP_Y,
+  FOREARM,
+  FOREARM_H,
+  FOREARM_Y,
+  LEFT_OPEN,
+  SPOT_GROW,
+  SPOT_R,
+  SPOT_SEED,
+  YOKE_DIP,
+  YOKE_LINE,
+  YOKE_SPAN,
+} from './data/marine';
 
 export const bell = (x: number) => Math.exp(-x * x);
 export const built: Partial<Record<0 | 1 | 2, Record<string, number[]>>> = {};
@@ -97,16 +117,16 @@ export function marineBuild(
       }
     }
   }
-  const fadeIn = (v: number) => Math.min(1, Math.max(0, v));
   function shape([x, y, z]: Vec3, armWeight: number, legWeight: number): Vec3 {
     // Fade into the shared shoulder ring before the sleeve joins the trunk.
-    armWeight *= Math.min(1, Math.max(0, (1.41 - y) / 0.105));
+    armWeight *= clamp((1.41 - y) / 0.105);
     const ax = Math.abs(x),
       sign = Math.sign(x),
       torso = 1 - armWeight - legWeight;
     const chest = bell((y - 1.405) / 0.15);
-    // The upper arm's swell (the user, 2026-11-24: leaner, a man's proportions) and the forearm's.
-    const armMass = 0.2 * bell((y - 1.319) / 0.084) + 0.36 * bell((y - 1.098) / 0.073);
+    // The upper arm's swell and the forearm's.
+    const armMass =
+      BICEP * bell((y - BICEP_Y) / BICEP_H) + FOREARM * bell((y - FOREARM_Y) / FOREARM_H);
     const legMass = 0.26 * bell((y - 0.745) / 0.15) + 0.22 * bell((y - 0.35) / 0.095);
     const shoulder = 0.036 + 0.17 * Math.max(0, 1.45 - y) - 0.024 * bell((y - 1.37) / 0.14);
     const armX = 0.205;
@@ -124,17 +144,17 @@ export function marineBuild(
         (ax - armX) *
           (1.18 +
             armMass -
-            (ax < armX ? (1.18 + armMass - PIT_ARM) * fadeIn((y - 1.2) / 0.1) : 0))) *
+            (ax < armX ? (1.18 + armMass - PIT_ARM) * clamp((y - 1.2) / 0.1) : 0))) *
         armWeight +
       (0.125 + (ax - 0.1) * (1.1 + legMass)) * legWeight;
     let depth = z * (1.18 - CHEST_THIN * chest * torso + armMass * armWeight + legMass * legWeight);
     depth += z * 0.1 * deltoid;
-    const front = Math.min(1, Math.max(0, -z / 0.074));
+    const front = clamp(-z / 0.074);
     // Broad paired pecs narrowing into the sternum, then three shorter abdominal pairs.
     const pec = 0.067 * bell(((ax - 0.09) / 0.086) ** 2) * bell((y - 1.371 - 0.12 * ax) / 0.096);
     // The oblique slips fan up from the central abdominal tendon.
     let abs = 0;
-    for (const height of [1.065, 1.125, 1.187, 1.25]) {
+    for (const height of ABS) {
       const rise = 0.56 * ax + 1.9 * ax * ax;
       abs += 0.023 * bell((y - height - rise) / 0.031) * bell((ax - 0.073) / 0.075);
     }
@@ -154,16 +174,12 @@ export function marineBuild(
             0.028 * bell((ax - 0.067) / 0.029) * bell((y - 0.59) / 0.065)));
     const reach = Math.max(0, 1.46 - y) * armWeight;
     depth += armWeight * Math.max(0, z / 0.07) * 0.036 * bell((y - 1.336) / 0.098);
-    const stance = 0.042 * Math.min(1, Math.max(0, (0.955 - y) / 0.51)) * legWeight;
+    const stance = 0.042 * clamp((0.955 - y) / 0.51) * legWeight;
     return [sign * (wide + stance + 0.073 * reach), y - 0.115 * reach + 0.009 * deltoid, depth];
   }
   const vertices = points.map((p, i) => shape(p, arm[i], leg[i]));
   // Both Marine rings at the armpit share a height. Fit the front of their
   // junction to the same chest surface, with a rounded belly and a shallow sternum.
-  const fade = (v: number) => {
-    const t = Math.min(1, Math.max(0, v));
-    return t * t * (3 - 2 * t);
-  };
   const pecSurface = (x: number, y: number) => {
     const ax = Math.sqrt(x * x + 0.0004);
     const ribs = (0.172 - 0.2 * CHEST_THIN) * Math.sqrt(Math.max(0.02, 1 - (x / 0.365) ** 2));
@@ -187,7 +203,7 @@ export function marineBuild(
   for (const [a, b, c] of faces) {
     const u = sub(vertices[b], vertices[a]),
       v = sub(vertices[c], vertices[a]);
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const n = cross(u, v);
     for (const k of [a, b, c]) {
       for (let d = 0; d < 3; d++) {
         normals[k][d] += n[d];
@@ -315,7 +331,7 @@ export function marineBuild(
       skeleton,
       0,
       // The left hand half open, the right one a fist round the claw's grip (the user, 2026-11-24).
-      [0.55, HUNTER_FIST],
+      [LEFT_OPEN, HUNTER_FIST],
       HUNTER_HAND,
       HUNTER_HAND,
       { claws: 'short' },
@@ -430,7 +446,8 @@ export function net(
 }
 
 /** The yoke's lower edge at `x` across the shoulders, in the runner's metres. */
-export const yokeLine = (x: number) => 1.455 + 0.04 * Math.min(1, Math.abs(x) / 0.3) ** 2;
+export const yokeLine = (x: number) =>
+  YOKE_LINE + YOKE_DIP * Math.min(1, Math.abs(x) / YOKE_SPAN) ** 2;
 // The yoke (the user, 2026-11-24): black leather as the belt's strips, over the base of the neck
 // and the collarbones from one shoulder plate to the other. It is the skin's own triangles above
 // yokeLine(), lifted off it, the lift easing to nothing at the edge.
@@ -463,10 +480,10 @@ export function yoke(skin: number[], faces: number[]): number[] {
         mesh.push(
           ...v.p.map((c, axis) => c + lift * v.n[axis]),
           ...v.n,
-          0.056,
-          0.051,
+          strap[0],
+          strap[1],
           WEAVE,
-          0.046,
+          strap[2],
         );
       }
     }
@@ -481,14 +498,8 @@ export function yoke(skin: number[], faces: number[]): number[] {
 // spotted (0 to 1).
 export function spots(skin: number[], faces: [number, number][]): number[] {
   const mesh: number[] = [];
-  // A fixed sequence (mulberry32): the same spots at every build.
-  let seed = 0x2f6e2b1;
-  const random = () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  // A fixed sequence: the same spots at every build.
+  const random = rng(SPOT_SEED);
   for (const [start, thick] of faces) {
     const [a, b, c] = [0, 1, 2].map(
       k => skin.slice(start + k * STRIDE, start + k * STRIDE + 6) as number[],
@@ -498,12 +509,7 @@ export function spots(skin: number[], faces: [number, number][]): number[] {
     }
     const ab = sub(b as never, a as never),
       ac = sub(c as never, a as never);
-    const area =
-      Math.hypot(
-        ab[1] * ac[2] - ab[2] * ac[1],
-        ab[2] * ac[0] - ab[0] * ac[2],
-        ab[0] * ac[1] - ab[1] * ac[0],
-      ) / 2;
+    const area = Math.hypot(...cross(ab, ac)) / 2;
     for (let n = Math.floor(SPOTS * thick * area + random()); n > 0; n--) {
       let u = random(),
         v = random();
@@ -515,12 +521,8 @@ export function spots(skin: number[], faces: [number, number][]): number[] {
       const side = unit(
         Math.abs(normal[1]) < 0.9 ? [normal[2], 0, -normal[0]] : [0, normal[2], -normal[1]],
       );
-      const up: Vec3 = [
-        normal[1] * side[2] - normal[2] * side[1],
-        normal[2] * side[0] - normal[0] * side[2],
-        normal[0] * side[1] - normal[1] * side[0],
-      ];
-      const radius = 0.0035 + 0.0065 * random() ** 2;
+      const up = cross(normal, side);
+      const radius = SPOT_R + SPOT_GROW * random() ** 2;
       const corner = (i: number): Vec3 => {
         const turn = (Math.PI * i) / 3,
           x = radius * Math.cos(turn),

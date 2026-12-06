@@ -1,4 +1,4 @@
-import { sub, unit } from '../../mesh';
+import { cross, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 
 /**
@@ -14,7 +14,7 @@ export const lathe = (
   prof: [number, number, Vec3?][],
   n: number,
 ) => {
-  const f: Vec3 = [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]];
+  const f = cross(d, e);
   const point = (a: number, s: number, r: number): Vec3 => {
     const [c, w] = [Math.cos(a) * r, Math.sin(a) * r];
     return [0, 1, 2].map(k => at[k] + d[k] * s + e[k] * c + f[k] * w) as Vec3;
@@ -39,7 +39,7 @@ export const lathe = (
       ]) {
         const [p, q, r] = [corners[x], corners[y], corners[z]];
         const [u, v] = [sub(q[0], p[0]), sub(r[0], p[0])];
-        const g = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        const g = cross(u, v);
         const m = p[1];
         for (const [c, nm] of g[0] * m[0] + g[1] * m[1] + g[2] * m[2] < 0 ? [p, r, q] : [p, q, r]) {
           out.push(...c, ...nm, rgb[0], rgb[1], -1, rgb[2]);
@@ -59,7 +59,7 @@ export const disc = (
   n: number,
   rgb: Vec3,
 ) => {
-  const f: Vec3 = [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]];
+  const f = cross(d, e);
   const rim = (a: number) =>
     [0, 1, 2].map(k => at[k] + (e[k] * Math.cos(a) + f[k] * Math.sin(a)) * r) as Vec3;
   for (let i = 0; i < n; i++) {

@@ -7,7 +7,11 @@ import type { Vec3 } from '../mesh';
 import type { Piece } from '../../shared/seraph/constants';
 import { ROUND } from './constants';
 import { unit } from '../mesh';
-import { blend, clamp, grid, lerp, noise, rbox, rnd, sm, tone } from './mesh';
+import { blend, lerp, noise, rbox, rnd, tone } from './mesh';
+import { clamp } from '../../shared/maths/clamp';
+import { grid } from '../shape/grid';
+import { ease } from '../shape/ease';
+import { LEDGE, SCALLOP } from './data';
 
 export type SlabLook = {
   /** The face's colour, the worn edge's and the underside's. */
@@ -29,11 +33,6 @@ export type SlabLook = {
   /** Metres between an iron plate's seams along the slab; a seam also runs down its middle. */
   seam?: number;
 };
-
-/** How far under its top a slab is the box's: the ledge a hand takes. */
-export const LEDGE = 0.45;
-/** Metres a scallop spans along the rim. */
-const SCALLOP = 2.4;
 
 /**
  * A bead laid on a top at the height `y`, along `path` (`closed`, a loop): `w` wide, its feet
@@ -98,7 +97,7 @@ export const slab = (o: number[], p: Piece, look: SlabLook) => {
   const worn = (q: Vec3) => {
     const fa = (q[a] - mid[a]) / half[a];
     const fb = (q[b] - mid[b]) / half[b];
-    return wear * sm((1 - fa * fa) * 1.6) * sm((1 - fb * fb) * 1.4);
+    return wear * ease((1 - fa * fa) * 1.6) * ease((1 - fb * fb) * 1.4);
   };
   const mottled = (q: Vec3) =>
     (1 - mottle + mottle * (noise(q, grain) + noise(q, grain * 3.1))) *
@@ -125,7 +124,7 @@ export const slab = (o: number[], p: Piece, look: SlabLook) => {
         // Scallops round the rim: in by at most `scallop` on the ledge, four times that beneath.
         const [e, k] = rim(q);
         const s = 0.5 + 0.5 * Math.cos((Math.PI * 2 * (q[2 - k] - lo[2 - k])) / SCALLOP);
-        const inset = scallop * s * (1 - sm(e / 0.6)) * (1 + 3 * v);
+        const inset = scallop * s * (1 - ease(e / 0.6)) * (1 + 3 * v);
         out[k] -= Math.sign(q[k] - mid[k]) * inset;
       }
       if (!v) {

@@ -4,7 +4,8 @@
 // either side of the lanes (never over a floor, never across the Ribs' arcade or the Halo's run).
 import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { grid, sm } from './mesh';
+import { grid } from '../shape/grid';
+import { ease } from '../shape/ease';
 import { old } from './rib';
 
 /** A surface `at(u, v)` over [0, 1] squared, its normals from the surface, turned to face `out(p)`. */
@@ -45,7 +46,7 @@ export const lumbar = (o: number[], mid: number, x0: number, x1: number, high: n
     (u, v) => {
       const x = x1 + (x0 - x1) * u;
       // Its section: a half ellipse, wide at the ribs, narrow at the waist, flaring a little at the hips.
-      const w = 10.5 - 5.5 * sm(u * 1.4) + 1.5 * sm((u - 0.75) / 0.25);
+      const w = 10.5 - 5.5 * ease(u * 1.4) + 1.5 * ease((u - 0.75) / 0.25);
       const h = 4.5 - 1.5 * u;
       const top = high - 0.8 - 3.5 * u * u;
       const th = (v - 0.5) * Math.PI * 1.05;

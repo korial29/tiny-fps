@@ -4,20 +4,19 @@ import type { WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { STRIDE } from '../mesh';
 import { Verts } from '../verts';
+import { createMotes, thick } from './motes';
 import {
   EMBERS,
   FADE,
   FEATHERS,
   FIRE_FADE,
   GLOW,
-  HEAT,
   HALF,
+  HEAT,
   MOTE_VERTS,
   PIXEL,
   SPARKS,
-  createMotes,
-  thick,
-} from './motes';
+} from './data';
 
 const DEF = MAPS.seraphfall;
 const FIRES = DEF.fires!;

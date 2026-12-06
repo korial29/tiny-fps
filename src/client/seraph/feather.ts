@@ -7,22 +7,24 @@ import { MID, type Piece } from '../../shared/seraph/constants';
 import { PINION } from '../../shared/seraph/wing';
 import { ASH, CHAR, PLUME, PLUME_EDGE, ROUND, SHAFT } from './constants';
 import { across, cast, HORNY, vaned } from './matter';
-import { along, blend, clamp, grid, lerp, put, rbox, rnd, sm, TAU, tone, tube } from './mesh';
+import { blend, lerp, put, rbox, rnd, tone } from './mesh';
+import { along } from '../shape/vec';
+import { clamp } from '../../shared/maths/clamp';
+import { grid } from '../shape/grid';
+import { ease } from '../shape/ease';
+import { TAU } from '../../shared/physics';
+import { tube } from '../shape/sweep';
 import { plate } from './plate';
 import { bead } from './slab';
 import type { Style, Vert } from './types';
-
-/** The radius the corners of a feather walked on are rounded at, seen from over it. */
-const CORNER = 0.85;
-/** Metres a barb's band spans on a feather a runner touches. */
-const BARB = 0.5;
+import { BARB, FEATHER_CORNER as CORNER } from './data';
 
 /** The feather on edge: pale bands leaning to the tip, a shaft along the middle of each flank. */
 export const VANE: Style = {
   paint: (u, f, k) => {
     const a = Math.abs(f);
-    const c = blend(blend(PLUME, SHAFT, sm(1 - a * 6) * 0.6), PLUME_EDGE, sm(a * 2.5 - 1.6));
-    return tone(c, (k % 2 ? 1 : 0.9) * (0.92 + 0.08 * rnd(k)) * (0.85 + 0.15 * sm(u * 8)));
+    const c = blend(blend(PLUME, SHAFT, ease(1 - a * 6) * 0.6), PLUME_EDGE, ease(a * 2.5 - 1.6));
+    return tone(c, (k % 2 ? 1 : 0.9) * (0.92 + 0.08 * rnd(k)) * (0.85 + 0.15 * ease(u * 8)));
   },
   groove: 0.15,
   band: 2.4,
@@ -89,7 +91,7 @@ export const step = (o: number[], p: Piece) => {
     paint: (q, edge, d) => {
       const a = Math.abs(q[0] - cx) / hw;
       const k = band(q[2]);
-      const c = blend(blend(PLUME, SHAFT, sm(1 - a * 5) * 0.7), PLUME_EDGE, edge * 0.8);
+      const c = blend(blend(PLUME, SHAFT, ease(1 - a * 5) * 0.7), PLUME_EDGE, edge * 0.8);
       return tone(c, d[1] < 0 ? 0.6 : (k % 2 ? 1 : 0.8) * (0.9 + 0.1 * rnd(k, lo[2])));
     },
     warp: p => {
@@ -184,7 +186,7 @@ export const step = (o: number[], p: Piece) => {
 
 /** The outline of a plume: its half-width at `t` along it (0 the root, 1 the tip), for a full width of 1. */
 const outline = (t: number) =>
-  t < 0.3 ? sm((t - 0.06) / 0.24) : (1 - ((t - 0.3) / 0.7) ** 2.6) ** 0.55;
+  t < 0.3 ? ease((t - 0.06) / 0.24) : (1 - ((t - 0.3) / 0.7) ** 2.6) ** 0.55;
 
 /**
  * A great plume nobody touches, from `root` along `dir`, `len` long and `wide` at its widest half:
@@ -230,7 +232,7 @@ export const plume = (
     const q = along(along(s, x, c * w), up, -0.14 * w * a * a);
     // Smooth across the vane and along it: the barbs lean to the tip a little, all alike.
     const m = unit(along(along(up, d, 0.08), x, c * 0.3));
-    const col = blend(blend(ASH, SHAFT, c == 0 ? 0.45 : 0), CHAR, sm(t * 1.7 - 0.8) * 0.85);
+    const col = blend(blend(ASH, SHAFT, c == 0 ? 0.45 : 0), CHAR, ease(t * 1.7 - 0.8) * 0.85);
     return [q, m, tone(col, pale * (i % 2 ? 1 : 0.93) * (1 - 0.2 * a))];
   });
   if (fine) {

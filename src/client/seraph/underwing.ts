@@ -7,16 +7,15 @@ import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { ASH, CHAR, PLUME_EDGE, SHAFT } from './constants';
 import { across, cast, vaned } from './matter';
-import { along, blend, grid, lerp, rnd, sm, soften, tone } from './mesh';
-
-/** Across a vane's underside, from its trailing edge (-1) to its leading edge (1): close round the shaft. */
-const ACROSS = [-1, -0.58, -0.18, 0, 0.18, 0.58, 1];
-/** Across its top, seen only from the routes over the wing: coarser. */
-const OVER = [-1, -0.4, 0.4, 1];
+import { blend, lerp, rnd, soften, tone } from './mesh';
+import { along } from '../shape/vec';
+import { grid } from '../shape/grid';
+import { ease } from '../shape/ease';
+import { ACROSS, OVER } from './data';
 
 /** A vane's half-width at `t` along it (0 the root, 1 the tip), for a full width of 1: a narrow root, a round tip. */
 const outline = (t: number) =>
-  t < 0.3 ? 0.3 + 0.7 * sm((t - 0.02) / 0.28) : Math.max(0, 1 - ((t - 0.3) / 0.7) ** 2.2) ** 0.5;
+  t < 0.3 ? 0.3 + 0.7 * ease((t - 0.02) / 0.28) : Math.max(0, 1 - ((t - 0.3) / 0.7) ** 2.2) ** 0.5;
 
 /**
  * Vanes, each from `root` along `dir`, `len` long and `wide` at its widest half: arched across by
@@ -75,7 +74,7 @@ export const vane = (
       const col = blend(
         blend(blend(ASH, SHAFT, shaft), PLUME_EDGE, a == 1 ? 0.45 : 0),
         CHAR,
-        sm(tt * 1.7 - 0.85) * 0.7,
+        ease(tt * 1.7 - 0.85) * 0.7,
       );
       // The trailing half in the shadow of the next vane, the leading edge and the shaft catching the light.
       const lit = shaft ? 1.2 : c < 0 ? 0.72 + 0.2 * (1 + c) : 0.95 + 0.12 * c;

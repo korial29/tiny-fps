@@ -7,35 +7,27 @@ import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Piece } from '../../shared/seraph/constants';
 import { LAYOUT } from '../../shared/seraph/level';
-import { blend, grid, noise, rnd, sm, soften, tone, tube } from './mesh';
+import { blend, noise, rnd, soften, tone } from './mesh';
+import { grid } from '../shape/grid';
+import { ease } from '../shape/ease';
+import { tube } from '../shape/sweep';
 import type { Style, Vert } from './types';
-
-/** The rows past each end of the box, as a share of the way out to the outline (the outline is the last's: the others only carry the bend): three where the blade is long enough to bend, two on a short one. */
-const CAPS = [0.3, 0.62, 1];
-const SHORT = [0.55, 1];
-/** How long a blade past an end has its three rows, metres. */
-const LONG = 2.5;
-/** How far the outline stands off the box at its top and foot, and how far the rim bulges past it. */
-const OFF = 0.35;
-const RIM = 0.36;
-/**
- * Over a floor, from UNDER under its top (a lip seen as its edge, reach.test.ts) to HEAD over it (the
- * head of a runner at the top of a second jump), no blade stands past an end.
- */
-const UNDER = 1.3;
-const HEAD = 4.2;
-const EDGE_PAD = 1.5;
-/** Metres between two stations up a flank over the box: a flute every two. */
-const FLUTE = 1;
-/** How deep a flute's groove is sunk into the flank (under SKIN), and how far the normals lean up and down across it. */
-const SINK = 0.09;
-const LEAN = 0.34;
-/** Stations over the outline above the box and below it. */
-const EDGE = 5;
-/** The same below the box's foot, which a runner sees less. */
-const KEEL = 3;
-/** How far the blade past an end bends away from the lane: metres at a metre out, growing with the square. */
-const BEND = 0.12;
+import {
+  BEND,
+  CAPS,
+  EDGE_PAD,
+  FLUTE,
+  KEEL,
+  LEAN,
+  LONG,
+  OFF,
+  PLATE_EDGE as EDGE,
+  PLATE_HEAD as HEAD,
+  PLATE_UNDER as UNDER,
+  RIM,
+  SHORT,
+  SINK,
+} from './data';
 
 const flat = (b: Piece) => b.max[1] - b.min[1] <= 2;
 
@@ -215,7 +207,7 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
   const shade = (i: number, q: Vec3) => {
     const r = rows[i];
     const col = st.paint(r.u, Math.max(-1.2, Math.min(1.2, across(r.u, q[1]))), i);
-    const w = sm(1 - Math.abs(q[1] - hand) / 1.1) * (r.s ? 1 - r.g : 1);
+    const w = ease(1 - Math.abs(q[1] - hand) / 1.1) * (r.s ? 1 - r.g : 1);
     // The flutes are relief alone (their normals): no band of tone along them.
     const k = (0.88 + 0.24 * noise(q, 0.6)) * (0.9 + 0.2 * noise(q, 0.13)) * (1 + 0.28 * w);
     return tone(col, k);
@@ -227,7 +219,7 @@ export const plate = (o: number[], p: Piece, st: Style, tip: number, standing = 
       stations - 1,
       (i, j): Vert => {
         // The flutes fade out over the blade past each end, so they never fan out round it.
-        const g = groove(j) * (st.flute ?? 1) * (rows[i].s ? 1 - sm(rows[i].g / 0.65) : 1);
+        const g = groove(j) * (st.flute ?? 1) * (rows[i].s ? 1 - ease(rows[i].g / 0.65) : 1);
         const [q, slope] = point(i, j, s * (hw - SINK * Math.max(0, g)));
         if (st.taper) {
           const off = q[t] - ct;

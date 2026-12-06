@@ -7,17 +7,10 @@ import type { Piece } from '../../shared/seraph/constants';
 import { LAYOUT } from '../../shared/seraph/level';
 import { chain } from './chain';
 import { BONE, IRON, PLUME_EDGE, RUST, VESSEL } from './constants';
-import { ball, blend, grid, noise, put, tone } from './mesh';
+import { ball, blend, noise, put, tone } from './mesh';
+import { grid } from '../shape/grid';
 import { bony } from './rib';
-
-/** A step's outline, front to back: metres behind its front edge, metres under its top, and its normal (out of the front, up). */
-const FACE = [
-  [0.03, 0.46, -1, 0],
-  [0.03, 0.14, -1, 0],
-  [0, 0.08, -0.95, 0.3],
-  [0.03, 0.015, -0.55, 0.83],
-  [0.1, 0, 0, 1],
-];
+import { FACE } from './data';
 
 type Look = { rgb: number[]; edge: number[] };
 const LOOKS: Partial<Record<Piece['kind'], Look>> = {

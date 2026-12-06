@@ -2,7 +2,8 @@
 // toward the tail, the pelvis, the arms hanging before the head.
 import type { Vec3 } from '../mesh';
 import { plume } from './feather';
-import { ball, rnd, tube } from './mesh';
+import { ball, rnd } from './mesh';
+import { tube } from '../shape/sweep';
 import { bony, old } from './rib';
 
 /**

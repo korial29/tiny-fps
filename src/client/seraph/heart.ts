@@ -5,21 +5,15 @@
 import type { Vec3 } from '../mesh';
 import { MID, type Piece } from '../../shared/seraph/constants';
 import { ICHOR, VESSEL } from './constants';
-import { blend, grid, noise, rbox, soften, TAU, tone, tube } from './mesh';
-
-/** The layer that glows: no light, no shade (render/shader.ts). */
-const GLOW = -2;
-/** Muscle a shade paler, and the dark of its groove. */
-const RAW = [0.56, 0.2, 0.17];
-const SCAR = [0.16, 0.04, 0.06];
+import { blend, noise, rbox, soften, tone } from './mesh';
+import { grid } from '../shape/grid';
+import { TAU } from '../../shared/physics';
+import { tube } from '../shape/sweep';
+import { ARCH_END, ARCH_ENDS, HEART_GLOW as GLOW, RAW, SCAR } from './data';
 
 /** Muscle at `q`: mottled, `k` its tone. */
 const flesh = (q: Vec3, k = 1) =>
   tone(blend(VESSEL, RAW, 0.55 * noise(q, 0.45)), k * (0.8 + 0.2 * noise(q, 1.7)));
-
-/** The planes across the spine the ribs that end on the rim stand in (rib.ts ARCHES), and where they end: z off the line and y. */
-const ARCH_ENDS = [50.3, 53.1, 55.9];
-const ARCH_END = [7.3, 9.4];
 
 /** The rim: a low wall of muscle, fibres up it, its lip paler, a tide line of ichor on its foot. */
 export const rim = (o: number[], p: Piece) => {

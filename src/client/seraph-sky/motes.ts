@@ -6,30 +6,23 @@
 import type { WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { STRIDE } from '../mesh';
+import { clamp } from '../../shared/maths/clamp';
+import { ease } from '../shape/ease';
 import { room } from '../verts';
 import type { Out } from '../verts';
-
-/** Embers and feathers in the air's box, and embers over each fire. */
-export const EMBERS = 200;
-export const FEATHERS = 40;
-export const SPARKS = 18;
-/** Half the side of the box of air the motes wrap in, metres, and the distances from the eye a mote fades between: gone before it wraps. */
-export const HALF = 11;
-export const FADE = [5.5, 10.5];
-/** The distances a fire's sparks fade between. */
-export const FIRE_FADE = [45, 70];
-/**
- * The least a mote's radius is, as a share of its distance from the eye: about two and a half
- * pixels across at 1080p. A mote farther than where its own size is that is drawn that wide and as
- * much fainter, so it dims instead of flickering between the pixels.
- */
-export const PIXEL = 0.0026;
-/** What an ember's opacity is multiplied by. */
-export const GLOW = 1.4;
-/** An ember's grey: over 1, so it stays brighter than white for the bloom. */
-export const HEAT = 1.3;
-/** Vertices a mote takes: an icosahedron, whose smooth normals make it a soft round dot to the smoke's shader. */
-export const MOTE_VERTS = 60;
+import {
+  CLOSE,
+  EMBERS,
+  FADE,
+  FEATHERS,
+  FIRE_FADE,
+  GLOW,
+  HALF,
+  HEAT,
+  MOTE_VERTS,
+  PIXEL,
+  SPARKS,
+} from './data';
 
 /** The icosahedron's corners on the unit sphere, three numbers each, twenty outward triangles. */
 const DIRS = new Float32Array(MOTE_VERTS * 3);
@@ -57,11 +50,6 @@ const DIRS = new Float32Array(MOTE_VERTS * 3);
   F.forEach((v, i) => DIRS.set([P[v][0] * k, P[v][1] * k, P[v][2] * k], i * 3));
 }
 
-const smooth = (a: number, b: number, x: number) => {
-  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return t * t * (3 - 2 * t);
-};
-
 /** `x` wrapped into [-HALF, HALF). */
 const wrap = (x: number) => x - Math.floor((x + HALF) / (2 * HALF)) * 2 * HALF;
 
@@ -69,7 +57,7 @@ const wrap = (x: number) => x - Math.floor((x + HALF) / (2 * HALF)) * 2 * HALF;
  * The share of the air's embers alive at the height `y` over the lowest fire `low`: all of them at
  * the keel, one in six by the halo.
  */
-export const thick = (y: number, low: number) => Math.min(Math.max(1.05 - (y - low) / 44, 0.16), 1);
+export const thick = (y: number, low: number) => clamp(1.05 - (y - low) / 44, 0.16, 1);
 
 /** Appends the motes seen from `eye` looking along `fwd` at the time `now`, seconds. */
 export type Motes = (out: Out, eye: Vec3, fwd: Vec3, now: number) => void;
@@ -181,7 +169,7 @@ export const createMotes = (def: Pick<WorldDef, 'fires'>): Motes => {
         dz = wrap(M[o + 2] + sway * Math.cos(now * 0.23 + ph * 1.7) - ez);
         if (i < EMBERS) {
           // Fewer the higher: each has its own height to die at, and fades out over the last metres.
-          alpha = Math.min(Math.max((thick(ey + dy, low) - (i + 0.5) / EMBERS) * 6, 0), 1);
+          alpha = clamp((thick(ey + dy, low) - (i + 0.5) / EMBERS) * 6);
         }
       } else {
         // A fire's: up its column in a loop, spreading as it climbs, dying at the top.
@@ -200,7 +188,7 @@ export const createMotes = (def: Pick<WorldDef, 'fires'>): Motes => {
       if (alpha <= 0 || d >= far || dx * fwd[0] + dy * fwd[1] + dz * fwd[2] < 0.3 * d - 0.5) {
         continue;
       }
-      alpha *= (1 - smooth(near, far, d)) * smooth(0.3, 1.2, d);
+      alpha *= (1 - ease((d - near) / (far - near))) * ease((d - CLOSE[0]) / (CLOSE[1] - CLOSE[0]));
       const size = M[o + 6];
       const least = d * PIXEL;
       const x = ex + dx;

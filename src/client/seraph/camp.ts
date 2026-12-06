@@ -10,17 +10,11 @@ import type { Piece } from '../../shared/seraph/constants';
 import { SPAWNS } from '../../shared/seraph/camp';
 import { BONE, PLUME, PLUME_EDGE, SHAFT } from './constants';
 import { across, cast, vaned } from './matter';
-import { ball, blend, grid, noise, rnd, sm, tone } from './mesh';
+import { ball, blend, noise, rnd, tone } from './mesh';
+import { grid } from '../shape/grid';
+import { ease } from '../shape/ease';
 import { bony } from './rib';
-
-/** How far the top's relief stands over the box: never under its lowest, never over SKIN. */
-const LOW = 0.035;
-const HIGH = 0.13;
-/** The team's tips: red embers, blue frost (layer -2, faint). */
-const EMBER = [0.85, 0.26, 0.05];
-const FROST = [0.55, 0.72, 0.95];
-const SCORCH = [0.32, 0.1, 0.06];
-const RIME = [0.82, 0.88, 1];
+import { CAMP_EMBER as EMBER, CAMP_SCORCH as SCORCH, FROST, HIGH, LOW, RIME } from './data';
 
 /** The distance from `q` (x, z) to the segment `a`-`b`. */
 const seg = (x: number, z: number, a: number[], b: number[]) => {
@@ -53,7 +47,7 @@ export const relief = (o: number[], p: Piece, flag: number[], red: boolean) => {
   const worn = (x: number, z: number) => {
     let w = 0;
     for (const [a, b] of ways) {
-      w = Math.max(w, sm(1 - seg(x, z, a, b) / 1.7));
+      w = Math.max(w, ease(1 - seg(x, z, a, b) / 1.7));
     }
     return w * (0.75 + 0.25 * noise([x, 0, z], 0.4));
   };
@@ -62,14 +56,14 @@ export const relief = (o: number[], p: Piece, flag: number[], red: boolean) => {
     const d = Math.hypot(x - flag[0], z - flag[1]);
     const rim = Math.min(x - lo[0], hi[0] - x, z - lo[2], hi[2] - z);
     // The dish: lowest round the flag, rising toward the rim, falling back to it at the coverts.
-    let y = 0.06 * sm((d - 4) / 12);
+    let y = 0.06 * ease((d - 4) / 12);
     // Ridges radiating from the flag, like the barbs of the feathers under it.
     const a = Math.atan2(z - flag[1], x - flag[0]);
     const r = 0.5 + 0.5 * Math.cos(16 * a + 0.4 * Math.sin(3 * a));
-    y += 0.035 * r * r * sm((d - 6) / 3);
+    y += 0.035 * r * r * ease((d - 6) / 3);
     const w = worn(x, z);
     y *= 1 - 0.7 * w;
-    y *= sm((rim - 0.4) / 1.4);
+    y *= ease((rim - 0.4) / 1.4);
     return [LOW + Math.min(y, HIGH - LOW), w];
   };
   const inset = 0.35;
@@ -125,7 +119,7 @@ const ruffle = (
     const t = i / rows;
     const c = j - 1;
     const m = unit(along3(up, x, c * 0.35));
-    const tip = sm(t * 1.8 - 0.75);
+    const tip = ease(t * 1.8 - 0.75);
     const col = blend(
       blend(PLUME, SHAFT, c ? 0 : 0.5),
       red ? SCORCH : RIME,

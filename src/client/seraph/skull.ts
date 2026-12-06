@@ -4,16 +4,19 @@
 // cheekbones and their arches back to the ear, the nose's hollow, a row of upper teeth and the
 // jaw hanging a little open under them. Where a runner touches it (the top, the face toward the
 // back) the cranium is pressed onto the box: a round plateau, the nape flat only over the back.
-import { cross, unit } from '../mesh';
+import { cross, dot, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Piece } from '../../shared/seraph/constants';
 import { PLUME_EDGE } from './constants';
-import { ball, blend, clamp, grid, sm, TAU, tone, tube } from './mesh';
+import { ball, blend, tone } from './mesh';
+import { clamp } from '../../shared/maths/clamp';
+import { grid } from '../shape/grid';
+import { ease } from '../shape/ease';
+import { TAU } from '../../shared/physics';
+import { tube } from '../shape/sweep';
 import { bony } from './rib';
+import { HOLLOW, SKULL_EMBER as EMBER, TILT, TURN } from './data';
 
-/** How far each face looks up from level, and how far it turns from its wing toward the back (radians). */
-const TILT = (40 * Math.PI) / 180;
-const TURN = (20 * Math.PI) / 180;
 const [CT, ST, CP, SP] = [Math.cos(TILT), Math.sin(TILT), Math.cos(TURN), Math.sin(TURN)];
 /**
  * A face's axes, side `s` (1 red's wing, +z): its up (toward the brow), where it looks, and across
@@ -24,12 +27,7 @@ const axes = (s: number): Vec3[] => [
   [-CT * SP, ST, s * CT * CP],
   [CP, 0, s * SP],
 ];
-/** The embers' glow in the sockets (layer -2): faint, a coal rather than a lamp. */
-const EMBER = [0.95, 0.32, 0.07];
-/** A hollow's dark. */
-const HOLLOW = [0.16, 0.1, 0.08];
 
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** A point `u`, `f`, `l` metres along the axes of face `s` from `c`. */
 const local = (c: Vec3, s: number, u: number, f: number, l: number): Vec3 => {
   const [U, F, L] = axes(s);
@@ -62,19 +60,19 @@ export const skull = (o: number[], p: Piece) => {
     // The face's features, by where the egg's point is in the frame of the face on its side.
     const [U, F, L] = axes(d[2] < 0 ? -1 : 1);
     const [u, f, m] = [dot(d, U) * r, dot(d, F) * r, dot(d, L) * r];
-    const face = sm((f - 2) / 3);
+    const face = ease((f - 2) / 3);
     // The face narrows under the cheekbones toward the teeth.
     r *=
       1 -
       0.2 *
-        sm((f - 6.2) / 2) *
-        sm((-u + 0.5) / 5) *
-        sm((Math.abs(m) - 2) / 5) *
-        sm((10 - Math.abs(m)) / 2);
+        ease((f - 6.2) / 2) *
+        ease((-u + 0.5) / 5) *
+        ease((Math.abs(m) - 2) / 5) *
+        ease((10 - Math.abs(m)) / 2);
     let hollow = 0;
     let glow = 0;
     // The brow: a ridge over the two sockets, across the face.
-    r += 1.4 * face * Math.exp(-(((u - 4.4) / 1.3) ** 2)) * sm((8.5 - Math.abs(m)) / 2);
+    r += 1.4 * face * Math.exp(-(((u - 4.4) / 1.3) ** 2)) * ease((8.5 - Math.abs(m)) / 2);
     for (const k of [-1, 1]) {
       // A socket: a deep oval hollow, rounder at its rim.
       const b = bump(((u - 1.2) / 2.9) ** 2 + ((m - k * 4) / 3.1) ** 2) * face;
@@ -86,14 +84,14 @@ export const skull = (o: number[], p: Piece) => {
       r +=
         0.8 *
         bump(((u + 2) / 1.2) ** 2) *
-        sm((f + 3) / 2) *
+        ease((f + 3) / 2) *
         bump(((Math.abs(m) - 9) / 1.8) ** 2) *
         (k * m > 0 ? 1 : 0);
       // The temple's hollow over the arch.
       r -=
         0.7 *
         bump(((u - 1.5) / 3) ** 2 + ((f + 1) / 3) ** 2) *
-        (k * m > 0 ? sm(Math.abs(m) / 3) : 0);
+        (k * m > 0 ? ease(Math.abs(m) / 3) : 0);
     }
     // The nose's hollow: a pear down the middle of the face, wider toward the teeth.
     const nose = bump(((u + 2.8) / 2.4) ** 2 + (m / (1.3 + 0.3 * (-1.5 - u))) ** 2) * face;
@@ -101,7 +99,10 @@ export const skull = (o: number[], p: Piece) => {
     hollow = Math.max(hollow, nose * 0.9);
     // Under the teeth the face is gone: the mouth, where the jaw hangs.
     const mouth =
-      sm((-u - 4.4) / 1.2) * sm((u + 9.5) / 1.5) * sm((f - 6) / 2) * sm((4.4 - Math.abs(m)) / 1);
+      ease((-u - 4.4) / 1.2) *
+      ease((u + 9.5) / 1.5) *
+      ease((f - 6) / 2) *
+      ease((4.4 - Math.abs(m)) / 1);
     r -= 3.8 * mouth;
     hollow = Math.max(hollow, mouth * 0.8);
     return [r, hollow, glow];
@@ -118,9 +119,9 @@ export const skull = (o: number[], p: Piece) => {
     q[1] = smin(q[1], hi[1], 0.4);
     // The face toward the back a runner pulls up on: nothing past it over the back's slab, and
     // past the box's sides it stands off the slab's end, whose ledge is taken.
-    const side = sm((Math.abs(q[2] - (lo[2] + hi[2]) / 2) - (hi[2] - lo[2]) / 2 - 0.35) / 0.7);
+    const side = ease((Math.abs(q[2] - (lo[2] + hi[2]) / 2) - (hi[2] - lo[2]) / 2 - 0.35) / 0.7);
     // Under the box the back of the head rounds in toward the jaw, clear of the heart's rim.
-    const under = 2.2 * sm((lo[1] - 0.5 - q[1]) / 3);
+    const under = 2.2 * ease((lo[1] - 0.5 - q[1]) / 3);
     q[0] = -smin(-q[0], -lo[0] - 0.6 * side - under, 0.4);
     return [q, hollow, glow];
   };
@@ -145,7 +146,7 @@ export const skull = (o: number[], p: Piece) => {
       m = [-m[0], -m[1], -m[2]];
     }
     // Bone, worn pale where the box pressed it and on the brow and the cheeks, dark in the hollows.
-    const top = sm((q[1] - hi[1] + 0.6) / 0.5);
+    const top = ease((q[1] - hi[1] + 0.6) / 0.5);
     const col = blend(blend(bony(q), PLUME_EDGE, 0.25 * top), HOLLOW, 0.85 * hollow * hollow);
     return [q, m, tone(col, 1 - 0.25 * hollow)];
   });

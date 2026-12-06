@@ -3,22 +3,7 @@
 // this map, so the sky is a function of the whole sphere of view directions, and its two landmarks
 // stand in the world (landmarks.ts): they tell a runner which way is up and where the heart is. No DOM.
 import { GATE, MAW } from './landmarks';
-
-/**
- * What the haze's low layer weighs under SERAPH, in place of FOG_LAYER: the smoke that rises from
- * below is several times the haze at the keel, so the far pieces of the body sink into the abyss.
- */
-export const ABYSS_LAYER = 3;
-
-/**
- * The colours the shader paints besides the def's sky (the dusk gold round the Gate, the horizon's
- * amber): the bruise of the sky away from the Gate, the red the pit takes toward the Maw and the
- * horizon, the pit, and the calm sky seen through the Gate.
- */
-export const BRUISE = [0.25, 0.13, 0.36];
-export const EMBER = [0.24, 0.03, 0.02];
-export const PIT = [0.016, 0.004, 0.008];
-export const BEYOND = [0.15, 0.25, 0.5];
+import { BEYOND, BRUISE, EMBER, PIT } from './data';
 
 /**
  * Before main(): kn() is the shoulder every colour of the map goes through, linear up to 0.7 and

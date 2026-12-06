@@ -72,9 +72,13 @@ tests. Keep new code small and in folders.
   [Highline design](docs/PLAN.md) and [Tranquility](docs/MOON.md), [Landfall](docs/BEACH.md) (the beach)
   and [Seraphfall](docs/SERAPH.md) (the parkour level).
 - **Bots and combat.** See [bots](docs/BOTS.md) for decision-making and
-  benchmarks, including at least 24 bot-only matches against master when
-  judging a bot change. See [weapons](docs/WEAPON.md) for combat and
-  [Hunter](docs/HUNTER.md) for that class.
+  benchmarks. Judge a bot change on 12 bot-only matches of 8 minutes against
+  master, on the affected map only (`BOTMATCH=12 BOTMATCH_MINUTES=8`); go to
+  24 only when the gap is within the noise and the decision depends on it. See [weapons](docs/WEAPON.md) for combat and
+  [Hunter](docs/HUNTER.md) for that class. A new weapon gets its rack on
+  every map in `MAPS` (`src/shared/maps.ts`) in the same PR, for both
+  teams, mirrored as the map's other racks. The test over `MAPS` fails on a
+  map that misses a rack.
 - **Client.** `src/client/index.ts` owns the entry point, `hud/` the HUD and
   menus, and `render.ts` the WebGL renderer (its shaders, camera maths, world data, shots, programs, buffers, targets, ground draws, frame vertices and portraits live in `src/client/render/`). See [characters](docs/CHARACTERS.md)
   and [graphics](docs/GRAPHICS.md) for their specific work,
@@ -208,8 +212,11 @@ Run every browser measurement on mains power and under `caffeinate -dimsu`:
 battery and the Mac's sleep clock the GPU down and made the runs disagree by
 4 ms. Under both, a warm-up run and two alternated rounds are enough (see [measuring](docs/PERFORMANCE.md#keep-the-mac-awake-and-how-many-rounds)).
 
-For any 3D rendering change, measure before and after on Highline and
-Tranquility with the affected classes. Report match-frame CPU time, first
+Keep measurements short (the user, 2026-12-06): run only the checks the
+change needs, in the shortest time, and say which were skipped and why. For
+a 3D rendering change, measure before and after on the affected map, from
+its two worst cameras (one warm-up, two alternated rounds of 10 s); add
+Highline and Tranquility only when the change reaches code they run. Report match-frame CPU time, first
 draw and vertex counts for far, near and close in the PR. Recover regressions
 in the same change and consult the user about any remaining increase.
 

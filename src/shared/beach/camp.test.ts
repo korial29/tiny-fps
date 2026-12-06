@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { problems } from '../../../test/pickups';
+import { problems, takes } from '../../../test/pickups';
 import { BEACH, CAMP, FRAME, HOLD, HULL, LAYOUT, PROPS, HEARTH, ZED } from '../beach';
+import { FLAK_MAX } from '../flak/constants';
+import { RACK_R } from '../constants/guns';
 import { FLAG_H, FLAG_REACH, PLAYER_H, STEP_H } from '../constants/core';
 import { TEAM_TINT } from '../map';
 import { move, spawn } from '../physics';
@@ -144,6 +146,20 @@ describe('LANDFALL, camps, racks and packs', () => {
     for (const r of [rifle!, rail!]) {
       expect(r[2] - MID).toBeGreaterThan(25);
       expect(HEARTH[1] - r[2]).toBeGreaterThan(20);
+    }
+  });
+
+  it('has a flak rack a side on the open strand, mirrored, where a marine dropped on it stands and takes it', () => {
+    const [red, blue] = teams;
+    const [x, y, z] = red.flak!;
+    expect(blue.flak).toEqual([x, y, ZED - z]);
+    expect(y).toBe(ground(world, x, z));
+    expect(takes(BEACH, red.flak!)).toBe(FLAK_MAX);
+    expect(takes(BEACH, blue.flak!)).toBe(FLAK_MAX);
+    // Clear of the flag base and of every other rack's circle (problems() checks the latter too).
+    expect(Math.hypot(x - red.base[0], z - red.base[2])).toBeGreaterThan(FLAG_REACH + RACK_R);
+    for (const other of [red.rack, red.blade, red.rifle, red.rail, red.rocket]) {
+      expect(Math.hypot(x - other![0], z - other![2])).toBeGreaterThan(2 * RACK_R);
     }
   });
 });

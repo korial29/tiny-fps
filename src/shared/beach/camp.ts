@@ -141,6 +141,11 @@ export const [GUNS, BLADES] = [sand(49, 221), sand(71, 221)];
 export const [RIFLES, RAILS] = [sand(84, 185), sand(38, 156)];
 /** The rocket launcher's, on the open sand between the camp and the wreck's wing. */
 export const ROCKETS = sand(52, 180);
+/**
+ * The flak super shotgun's (the user, 2026-12-06), on the open strand between the camp and the
+ * rifle's trees: clear of the crates, plates and covers, off any line of the other racks.
+ */
+export const FLAKS = sand(60, 199);
 
 /** The debris between the camp and the wing, a line to run: a panel, a container, the landing gear, a second container, the wing. */
 // The panel and the first container are lower than they were on the camp's level sand: the dunes

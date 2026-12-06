@@ -35,7 +35,7 @@ export const createGpu = (
   P: Programs,
   B: Buffers,
   T: Offscreen,
-  trees: { setup: (layout: () => void) => void } | undefined,
+  copies: { setup: (layout: () => void) => void } | undefined,
   grain: Uint8Array | undefined,
   town?: City,
 ): Gpu => {
@@ -123,7 +123,7 @@ export const createGpu = (
     // The moon's stars and craters, drawn by the shader.
     uni('uniform1f', 'Sn', +starry(world.def));
     uni('uniform1i', 'Sg', 4);
-    B.setup(trees);
+    B.setup(copies);
     // Unit 1: the sun's depth layer, then one per shadowed light, compared in the shader (linear: a 2x2 PCF per tap).
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, (X.shadows = gl.createTexture()));

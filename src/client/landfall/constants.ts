@@ -1,5 +1,5 @@
-// How far from the eye Landfall's undergrowth and palms are drawn (render/ground.ts reads them
-// from the scenery's layers, landfall/scenery.ts).
+// How far from the eye Landfall's undergrowth and palms are drawn (render/ground.ts and
+// render/instanced/ read them from the scenery's layers, landfall/scenery.ts).
 
 /** Metres a tile of Decor.grass spans: the runs it is culled by. */
 export const GRASS_TILE = 16;

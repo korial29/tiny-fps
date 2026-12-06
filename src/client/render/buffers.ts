@@ -25,7 +25,7 @@ export interface Buffers {
   frameBuf: WebGLBuffer;
   none: WebGLVertexArrayObject;
   /** Makes the buffers and arrays again: on creation, and on a restored context. */
-  setup: (trees?: { setup: (layout: () => void) => void }) => void;
+  setup: (copies?: { setup: (layout: () => void) => void }) => void;
   /** Moves to the next of the frame's buffers, binds it, and sends the frame's vertices `v` to it, then the pieces and the data made since the last frame. */
   upload: (v: Verts) => void;
 }
@@ -47,7 +47,7 @@ export const createBuffers = (gl: WebGL2RenderingContext, ground: number[]): Buf
   const B = {
     // Zeros before setup(), as the closures' lets were.
     ...({ main: {}, kept: {}, frameBuf: {}, none: {} } as Buffers),
-    setup: trees => {
+    setup: copies => {
       // The store's data, read by texel: sent again whole on a new context.
       gl.activeTexture(gl.TEXTURE4);
       gl.bindTexture(gl.TEXTURE_2D, (flesh = gl.createTexture()));
@@ -67,8 +67,8 @@ export const createBuffers = (gl: WebGL2RenderingContext, ground: number[]): Buf
       gl.bindBuffer(gl.ARRAY_BUFFER, (held = gl.createBuffer()));
       layout();
       [sent, roomy] = [0, 0];
-      // The palms' variants for good, and the buffer of their instances.
-      trees?.setup(layout);
+      // The meshes drawn by instance for good (render/instanced/), and the buffer of their copies.
+      copies?.setup(layout);
       ring = Array.from({ length: RING }, () => {
         const s = { vao: gl.createVertexArray(), buf: gl.createBuffer(), cap: tail + TAIL };
         gl.bindVertexArray(s.vao);

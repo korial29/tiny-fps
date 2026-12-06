@@ -6,6 +6,7 @@
 // colour writes off. The scene goes into an offscreen target, then a second, small program (POST)
 // turns it into the picture on the canvas. No DOM beyond the canvas.
 import { placePieces } from './render/pieces';
+import { createInstanced } from './render/instanced/instanced';
 import { ROLE } from '../shared/kit';
 import { heightOf } from '../shared/physics';
 import { altitude } from '../shared/ship/pilot';
@@ -74,16 +75,20 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const P = createPrograms(gl, world, d, drawn.detail?.material);
   const { uni, use, see, moving, still, sightOf } = P;
   const B = createBuffers(gl, ground);
-  const G = createGround(gl, d, drawn, P, B);
-  const { heavensN, seaN, smokeN, glassN, grassN, after, panes, paned, trees, palms, grass, map } =
-    G;
+  const G = createGround(gl, d, drawn, P);
+  const { heavensN, seaN, smokeN, glassN, grassN, after, panes, paned, grass, map } = G;
+  /** What the map draws by instance, at the distances its scenery declares (render/instanced/). */
+  const copies =
+    drawn.instanced && d.instances
+      ? createInstanced(gl, d.instances, drawn.instanced, P, B)
+      : undefined;
   const { veilN, veil } = G;
   const T = createOffscreen(gl, world);
   const F = createFill(world, d, S, P);
   const { v, pieces, bodyPieces, glowPieces, glowRanges } = F;
   const { sun } = world.def;
   const sunDir = sun.dir.map(v => v / Math.hypot(...sun.dir)) as Vec3;
-  const X = createGpu(gl, world, size, sunDir, P, B, T, trees, d.grain, d.city);
+  const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city);
   const puffs = createPuffPass(gl, world, sunDir);
   let vp = new Float32Array(16);
 
@@ -222,11 +227,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         uni('uniformMatrix4fv', 'm', false, lm);
         gl.clear(gl.DEPTH_BUFFER_BIT);
         map(lm, eye, true);
-        // The near palms (palms/), fading out with their near mesh; then from after the undergrowth,
-        // which casts nothing: the glass, the smoke, the sea, what moves.
-        if (trees) {
-          palms(lm, eye, true);
-        }
+        // The near copies drawn by instance (Landfall's palms), fading out with their near mesh;
+        // then from after the undergrowth, which casts nothing: the glass, the smoke, the sea, what moves.
+        copies?.draw(lm, eye, true);
         gl.drawArrays(gl.TRIANGLES, after, first - after + beamAt / STRIDE);
         place(true);
       }
@@ -317,14 +320,13 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         gl.activeTexture(gl.TEXTURE0);
       }
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      // Landfall's undergrowth and palms first: they stand in front of the forest's mass and the
-      // hills, so the depth test throws out what they hide before it is shaded (overdraw).
+      // The undergrowth and the copies by instance first (Landfall's palms): they stand in front
+      // of the forest's mass and the hills, so the depth test throws out what they hide before it
+      // is shaded (overdraw).
       if (grassN) {
         grass(vp, eye);
       }
-      if (trees) {
-        palms(vp, eye);
-      }
+      copies?.draw(vp, eye);
       if (heavensN) {
         // The Earth goes with the eye, so it is as far as the stars, and never fades into the globe.
         const sky0 = first - heavensN;

@@ -4,62 +4,58 @@
 
 // The alien sidearm: its model, its marks and the circuit traced on its bulb.
 import { TAU } from '../../shared/physics';
-import { SHINE, STRIDE, sub, unit } from '../mesh';
+import { STRIDE, cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { mix, ring, sgn, tube } from './loft';
-import type { Paint, Station } from './loft';
+import type { Paint } from './loft';
 import { glow, metal, shade } from './paint';
 import { details } from './plasma/details';
 import { HULL_FAR, HULL_NEAR, satin } from './plasma/hull';
 import { strip } from './plasma/strips';
 import { grip, trigger } from './plasma/grip';
 import { flat } from './rifle';
+import {
+  BACK,
+  BULB,
+  BULB_NEAR,
+  CIRCUIT,
+  FACE,
+  FACE_LIFT,
+  FACE_SIDES,
+  GLOSS,
+  HULL_SIDES_NEAR,
+  MUZZLE,
+  PAD,
+  TRACE_LIFT,
+  TRACE_PIECE,
+  TRACE_W,
+  BULB_AT,
+  BULB_FROM,
+  BULB_THIN,
+  BULB_TO,
+  BULB_WIDE,
+  HULL_AT,
+  HULL_FROM,
+  HULL_TAPER,
+  HULL_THIN,
+  HULL_TO,
+  HULL_WIDE,
+  SIDES_FAR,
+  SIDES_NEAR,
+  SMALL_FAR,
+  SMALL_NEAR,
+  STEP_FAR,
+  STEP_NEAR,
+} from './data/sidearm';
 
-/**
- * The back of the body and the muzzle, the tip of the nose, in model space (the tail and the front of
- * the emitter): the line through them is the gun's long axis, the way it points and the way the
- * beam leaves. The grip's tilt: its lower end goes back by TILT[0] for each TILT[1] down.
- */
-export const REAR: Vec3 = [0, 0.095, 0.06];
-export const MUZZLE: Vec3 = [0, 0.075, -0.21];
-/**
- * The Hunter's pistol's muzzle (pistol.ts): its barrel raised level with the screen on its back
- * (the user, 2026-11-28), as far forward. Its shots are seen to leave there.
- */
-export const HUNTER_MUZZLE: Vec3 = [0, 0.105, -0.21];
-export const TILT = [Math.sin(0.4), Math.cos(0.4)];
+// The names other folders import from here.
+export { BACK, BULB, CIRCUIT, FACE, HUNTER_MUZZLE, MUZZLE, REAR, TILT } from './data/sidearm';
 
-// The side view, forward then up, in metres from the middle of the grip. The hand sits in the gap
-// between the upper body and the lower shell, round the grip that joins them (plasma/grip.ts).
-// The upper body: a smooth bulb widest at the back and top, tapering to the muzzle. Its top climbs
-// all the way back to the counter, the highest of the gun (the user, 2026-11-09: no dip before it).
-export const BULB: Station[] = [
-  [-0.063, 0.1, 0, 0],
-  [-0.062, 0.098, 0.026, 0.016],
-  [-0.055, 0.1, 0.04, 0.02],
-  [-0.035, 0.103, 0.046, 0.038],
-  [-0.005, 0.10175, 0.048, 0.03775],
-  [0.035, 0.09775, 0.044, 0.03575],
-  [0.08, 0.093, 0.036, 0.033],
-  [0.12, 0.088, 0.028, 0.028],
-  [0.16, 0.082, 0.021, 0.021],
-  [0.19, 0.078, 0.015, 0.015],
-  [0.205, 0.076, 0.01, 0.01],
-  [0.208, 0.0755, 0, 0],
-];
-export const built: number[][] = [];
-/**
- * The pistol's back (the user, 2026-11-09: like the rifle's counter, the top of the gun in one
- * piece, cut by a straight leaning face): the face through BACK, facing BACK_N, back and up toward
- * the player. The counter's support, a glossy black rounded trapezoid, sits on it (readout()).
- */
-export const BACK: Vec3 = [0, 0.125, 0.04];
+/** The normal of the pistol's cut back (data/sidearm.ts BACK). */
 export const BACK_N = unit([0, 0.469, 0.883]);
-/** Glossy black, the cut face and the screen's support on it: [r, g, layer, b]. */
-const GLOSS = [0.012, 0.012, SHINE, 0.018];
-/** The smooth outline over the cut: its middle up the face from BACK, its half width and half height, holding the cut's polygon. */
-export const FACE = [-0.0145, 0.044, 0.0334];
+
+export const built: number[][] = [];
 /**
  * Cuts `out` (triangles) by the back face: what lies in front stays, what lies behind is laid on the
  * face, glossy black facing out of it (the user, 2026-11-09). A triangle across it is split along it, so the edge is clean.
@@ -118,26 +114,28 @@ export const gun = (lod: number): number[] => {
     return built[lod];
   }
   // The body and the hull have the most rings round, the top is a smooth curve.
-  const [n, m] = lod ? [12, 8] : [8, 5];
+  const [n, m] = lod ? [SIDES_NEAR, SMALL_NEAR] : [SIDES_FAR, SMALL_FAR];
   const out: number[] = [];
   // Near, the body in more sides round, so the cut of its back has a round edge.
-  tube(out, BULB, lod ? 16 : n, metal());
+  tube(out, BULB, lod ? BULB_NEAR : n, metal());
   // The hull in fewer sides round than the body but more rings along its curve (plasma/hull.ts).
-  const hn = lod ? 10 : n;
+  const hn = lod ? HULL_SIDES_NEAR : n;
   tube(out, lod ? HULL_NEAR : HULL_FAR, hn, satin);
   // The grip, sunk in the shell and the body, and the trigger in front of it.
   grip(out, lod);
   trigger(out, lod);
   // A strip of light along each side of the bulb, from in front of the flat back (which would
   // smear its end over it), and of the hull.
-  const step = lod ? 0.025 : 0.045;
-  strip(out, BULB, lod ? 16 : n, -0.052, 0.155, -0.06, step, !!lod, { wide: 0.0078, thin: 0.003 });
-  // The hull's along its curve, narrowing to its tips with it: the line shows, the slim dark
-  // crescent stays discreet (the user, 2026-12-06).
-  strip(out, lod ? HULL_NEAR : HULL_FAR, hn, -0.044, 0.205, 0.2, step, !!lod, {
-    wide: 0.0052,
-    thin: 0.0022,
-    taper: 0.008,
+  const step = lod ? STEP_NEAR : STEP_FAR;
+  strip(out, BULB, lod ? BULB_NEAR : n, BULB_FROM, BULB_TO, BULB_AT, step, !!lod, {
+    wide: BULB_WIDE,
+    thin: BULB_THIN,
+  });
+  // The hull's along its curve (data/sidearm.ts HULL_STRIP).
+  strip(out, lod ? HULL_NEAR : HULL_FAR, hn, HULL_FROM, HULL_TO, HULL_AT, step, !!lod, {
+    wide: HULL_WIDE,
+    thin: HULL_THIN,
+    taper: HULL_TAPER,
     satin: true,
   });
   // The emitter: a glowing cap on the tip of the nose.
@@ -160,14 +158,14 @@ export const gun = (lod: number): number[] => {
   // (the user, 2026-11-09): a superellipse round [0, FACE[0]] up the face, FACE[1] and FACE[2] its half axes.
   const up: Vec3 = [0, BACK_N[2], -BACK_N[1]];
   const on = (a: number, b: number): Vec3 =>
-    [a, ...[1, 2].map(k => BACK[k] + up[k] * b + BACK_N[k] * 0.0002)] as Vec3;
-  for (let k = 0; k < 32; k++) {
+    [a, ...[1, 2].map(k => BACK[k] + up[k] * b + BACK_N[k] * FACE_LIFT)] as Vec3;
+  for (let k = 0; k < FACE_SIDES; k++) {
     for (const p of [
       on(0, FACE[0]),
       ...[k, k + 1].map(j =>
         on(
-          FACE[1] * sgn(Math.cos((j * TAU) / 32)),
-          FACE[0] + FACE[2] * sgn(Math.sin((j * TAU) / 32)),
+          FACE[1] * sgn(Math.cos((j * TAU) / FACE_SIDES)),
+          FACE[0] + FACE[2] * sgn(Math.sin((j * TAU) / FACE_SIDES)),
         ),
       ),
     ]) {
@@ -183,82 +181,20 @@ export const gun = (lod: number): number[] => {
 /** Dark violet copper, lit by its normal, for the pistol's printed circuit (the user, 2026-11-09). */
 const trace: Paint = (p, n) => shade([0.09, 0.025, 0.2], [0.24, 0.07, 0.48])(p, n);
 /**
- * The pistol's printed circuit on each flank of its body, mirrored: runs of [forward, up round from
- * the side's middle] points (metres along the surface), a pad at each end. Above and under the
- * light strip, clear of the cut back.
- */
-export const CIRCUIT = [
-  [
-    [0.0, 0.012],
-    [0.05, 0.012],
-    [0.058, 0.02],
-    [0.11, 0.02],
-  ],
-  [
-    [0.0, 0.02],
-    [0.03, 0.02],
-    [0.04, 0.03],
-    [0.085, 0.03],
-  ],
-  [
-    [0.0, 0.03],
-    [0.02, 0.03],
-    [0.03, 0.04],
-    [0.06, 0.04],
-  ],
-  [
-    [0.065, 0.011],
-    [0.12, 0.011],
-    [0.128, 0.017],
-    [0.155, 0.017],
-  ],
-  [
-    [0.095, 0.027],
-    [0.125, 0.027],
-  ],
-  [
-    [0.01, -0.012],
-    [0.07, -0.012],
-    [0.078, -0.02],
-    [0.12, -0.02],
-  ],
-  [
-    [0.03, -0.024],
-    [0.062, -0.024],
-  ],
-  // Over the top, toward the middle line (which is some 6 cm round at the widest).
-  [
-    [0.0, 0.048],
-    [0.035, 0.048],
-    [0.042, 0.04],
-    [0.075, 0.04],
-  ],
-  [
-    [0.005, 0.057],
-    [0.05, 0.057],
-  ],
-  [
-    [0.06, 0.05],
-    [0.09, 0.05],
-    [0.095, 0.044],
-  ],
-];
-
-/**
  * The body's surface `f` forward and `s` up round its side `x` (1 right, -1 left), `d` out of it:
  * between BULB's rings, at the angle round of `s` over the ring's mean half axis; and its normal.
  */
-const onBulb = (f: number, s: number, x: number, d = 0.0004): Vec3[] => {
+const onBulb = (f: number, s: number, x: number, d = TRACE_LIFT): Vec3[] => {
   const i = BULB.findIndex(r => r[0] > f) - 1;
   const t = (f - BULB[i][0]) / (BULB[i + 1][0] - BULB[i][0]);
   const R = (BULB[i][2] + BULB[i][3] + BULB[i + 1][2] + BULB[i + 1][3]) / 4;
-  const k = (((x > 0 ? 0 : Math.PI) + (x * s) / R) * 16) / TAU;
+  const k = (((x > 0 ? 0 : Math.PI) + (x * s) / R) * BULB_NEAR) / TAU;
   const p = (j: number, g: number) =>
-    mix(ring(BULB, i, g, 16), ring(BULB, i + 1, g, 16), j) as Vec3;
+    mix(ring(BULB, i, g, BULB_NEAR), ring(BULB, i + 1, g, BULB_NEAR), j) as Vec3;
   const c = p(t, k);
   const e = sub(p(t + 0.01, k), c);
   const w = sub(p(t, k + 0.01 * x), c);
-  const n = unit([e[1] * w[2] - e[2] * w[1], e[2] * w[0] - e[0] * w[2], e[0] * w[1] - e[1] * w[0]]);
+  const n = unit(cross(e, w));
   // Outward, away from the body's middle.
   const o = n[0] * x > 0 ? n : (n.map(v => -v) as Vec3);
   return [c.map((v, j) => v + o[j] * d) as Vec3, o];
@@ -267,11 +203,11 @@ const onBulb = (f: number, s: number, x: number, d = 0.0004): Vec3[] => {
 /** The printed circuit (CIRCUIT) on both flanks of the pistol's body. */
 const circuits = (out: Out) => {
   for (const x of [-1, 1]) {
-    /** A strip from `a` to `b` (forward, up round) `w` wide, in pieces of 3 cm at most. */
+    /** A strip from `a` to `b` (forward, up round) `w` wide, in pieces of TRACE_PIECE at most. */
     const run = (a: number[], b: number[], w: number) => {
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       const [ux, uy] = [((b[0] - a[0]) / l) * w, ((b[1] - a[1]) / l) * w];
-      const k = Math.ceil(l / 0.03);
+      const k = Math.ceil(l / TRACE_PIECE);
       for (let i = 0; i < k; i++) {
         const [p, q] = [i / k, (i + 1) / k].map(t => [
           a[0] + (b[0] - a[0]) * t,
@@ -289,9 +225,9 @@ const circuits = (out: Out) => {
       }
     };
     for (const t of CIRCUIT) {
-      t.slice(1).forEach((q, i) => run(t[i], q, 0.0007));
+      t.slice(1).forEach((q, i) => run(t[i], q, TRACE_W));
       for (const e of [t[0], t[t.length - 1]]) {
-        run([e[0] - 0.0014, e[1]], [e[0] + 0.0014, e[1]], 0.0014);
+        run([e[0] - PAD, e[1]], [e[0] + PAD, e[1]], PAD);
       }
     }
   }

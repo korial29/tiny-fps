@@ -4,29 +4,50 @@
 // marks: the grip round the origin, the muzzle at HUNTER_MUZZLE (raised level with the screen), the screen on the back face through BACK
 // facing BACK_N, where readout() draws its count. x is to the right, y up, -z forward.
 import { glow, tri } from '../flag';
-import { GLOSS, STRIDE } from '../mesh';
+import { GLOSS, STRIDE, cross } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { BACK, BACK_N, HUNTER_MUZZLE as MUZZLE } from './sidearm';
+import {
+  BEZEL_H,
+  BEZEL_W,
+  BONE,
+  BRONZE,
+  CHEVRON_FIRST,
+  CHEVRON_INSET,
+  CHEVRON_STEP,
+  CORNER_FAR,
+  CORNER_NEAR,
+  EMBER,
+  EMBER_GLOW,
+  FH,
+  FL,
+  GLASS,
+  GLASS_LIFT,
+  GRAPHITE,
+  GRIP_CORNER,
+  GROOVE,
+  GROOVE_LIFT,
+  LEATHER,
+  LIP,
+  PAINT_LIFT,
+  RIB_LIFT,
+  RIM,
+  SERRATION_BACK,
+  SERRATION_FRONT,
+  SERRATION_INSET,
+  SERRATION_STEP,
+  SERRATION_W,
+  SH,
+  SL,
+  SMALL_CORNER,
+  SW,
+  WINDOW,
+} from './data/pistol';
 
-/** Worn bronze, its darker rims, the barrel's graphite, bone paint, the screen's black glass. */
-const BRONZE: Vec3 = [0.34, 0.25, 0.15];
-const RIM: Vec3 = [0.21, 0.155, 0.1];
-const GRAPHITE: Vec3 = [0.12, 0.115, 0.1];
-const BONE: Vec3 = [0.68, 0.6, 0.44];
-/** Dark leather, the strips wound round the grip. */
-const LEATHER: Vec3 = [0.13, 0.085, 0.05];
-const GLASS: Vec3 = [0.02, 0.016, 0.014];
-/** A groove's shadowed floor, and the lit lip under it. */
-const GROOVE: Vec3 = [0.07, 0.05, 0.03];
-const LIP: Vec3 = [0.46, 0.35, 0.22];
-/** The glow: an ember, as his cannon's and his wrist computer's lights. */
-const EMBER: Vec3 = [1, 0.22, 0.06];
+export { WINDOW } from './data/pistol';
 
 /** A point of the gun from how far forward it is (`f`, -z), across (`x`) and up (`y`). */
 const P = (f: number, x: number, y: number): Vec3 => [x, y, -f];
-
-/** Half the screen's window across and up the back face, and its middle up the face from BACK. */
-export const WINDOW = [0.036, 0.017, -0.021];
 
 const built: number[][] = [];
 
@@ -40,16 +61,16 @@ export const hunterPistol = (lod: number): number[] => {
     return built[lod];
   }
   const out: number[] = [];
-  const steps = lod ? 3 : 2;
-  /** The facets of a corner of radius `c`: a small one (under 8 mm) is round enough in half. */
-  const facets = (c: number) => (c >= 0.008 ? steps : Math.max(1, Math.floor(steps / 2)));
+  const steps = lod ? CORNER_NEAR : CORNER_FAR;
+  /** The facets of a corner of radius `c`: a small one (under SMALL_CORNER) is round enough in half. */
+  const facets = (c: number) => (c >= SMALL_CORNER ? steps : Math.max(1, Math.floor(steps / 2)));
   /** A quad p q r s (round its edge in that order), turned to face away from `core`. */
   const quad = (p: Vec3, q: Vec3, r: Vec3, s: Vec3, core: Vec3, tint: Vec3) => {
     const mid = [0, 1, 2].map(k => (p[k] + q[k] + r[k] + s[k]) / 4) as Vec3;
     const u = [0, 1, 2].map(k => q[k] - p[k]);
     // A triangle (s is p) takes its normal from its third corner.
     const v = [0, 1, 2].map(k => (s === p ? r : s)[k] - p[k]);
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const n = cross(u as Vec3, v as Vec3);
     const out_ = n[0] * (mid[0] - core[0]) + n[1] * (mid[1] - core[1]) + n[2] * (mid[2] - core[2]);
     const c = tint;
     // A quad whose last corner is its first is a triangle: a fan's.
@@ -114,11 +135,7 @@ export const hunterPistol = (lod: number): number[] => {
           const [p, q, r] = [a[i], a[k], b[k]];
           const u = [0, 1, 2].map(x => q[x] - p[x]);
           const v = [0, 1, 2].map(x => r[x] - p[x]);
-          const n = [
-            u[1] * v[2] - u[2] * v[1],
-            u[2] * v[0] - u[0] * v[2],
-            u[0] * v[1] - u[1] * v[0],
-          ];
+          const n = cross(u as Vec3, v as Vec3);
           const away = [0, 1, 2].reduce((d, x) => d + n[x] * (p[x] - local[x]), 0) >= 0;
           for (const [jj, ii] of [
             [j - 1, i],
@@ -201,7 +218,6 @@ export const hunterPistol = (lod: number): number[] => {
     loft(rings, tint, ends);
   };
   // The slide, the bore on its axis (MUZZLE's height), from the back face to the muzzle.
-  const [SL, SH, SW] = [MUZZLE[1] - 0.023, MUZZLE[1] + 0.027, 0.026];
   backed(
     [
       [-0.09, SW, SL, SH, 0.006],
@@ -236,9 +252,8 @@ export const hunterPistol = (lod: number): number[] => {
     ],
     EMBER,
   );
-  glow(out, from, 1.3);
+  glow(out, from, EMBER_GLOW);
   // The frame under the slide, from its tang over the hand to a dust cover under the muzzle.
-  const [FL, FH] = [0.056, SL + 0.002];
   backed(
     [
       [-0.07, 0.021, FH - 0.012, FH, 0.004],
@@ -281,7 +296,7 @@ export const hunterPistol = (lod: number): number[] => {
         fore,
         [0.017, 0.02, 0.021, 0.02, 0.017][i],
         [0.019, 0.023, 0.024, 0.023, 0.019][i],
-        0.007,
+        GRIP_CORNER,
       ),
     ),
     RIM,
@@ -290,10 +305,10 @@ export const hunterPistol = (lod: number): number[] => {
   // muzzle, each two arms from the flank's top and foot to a point at its middle.
   const MID = (SL + SH) / 2;
   for (const s of [-1, 1]) {
-    const at = (f: number, y: number) => P(f, s * (SW + 0.0005), y);
+    const at = (f: number, y: number) => P(f, s * (SW + PAINT_LIFT), y);
     for (let i = 0; i < 3; i++) {
-      const f = 0.058 + i * 0.022;
-      for (const y0 of [SL + 0.008, SH - 0.008]) {
+      const f = CHEVRON_FIRST + i * CHEVRON_STEP;
+      for (const y0 of [SL + CHEVRON_INSET, SH - CHEVRON_INSET]) {
         quad(
           at(f, y0),
           at(f + 0.01, MID),
@@ -310,7 +325,7 @@ export const hunterPistol = (lod: number): number[] => {
     // which reads as a cut. Serrations at the back and the front of the slide's flanks, slots in
     // its top along a rib, a port on its right, a rail's slots under the dust cover.
     for (const s of [-1, 1]) {
-      const at = (f: number, y: number) => P(f, s * (SW + 0.0006), y);
+      const at = (f: number, y: number) => P(f, s * (SW + GROOVE_LIFT), y);
       /** A slot at `f` up the flank from y0 to y1, `w` wide, its lit lip in front. */
       const slot = (f: number, y0: number, y1: number, w: number) => {
         const core = P(f, 0, (y0 + y1) / 2);
@@ -318,10 +333,20 @@ export const hunterPistol = (lod: number): number[] => {
         quad(at(f + w, y0), at(f + w * 1.7, y0), at(f + w * 1.7, y1), at(f + w, y1), core, LIP);
       };
       for (let i = 0; i < 6; i++) {
-        slot(0.016 + i * 0.0055, SL + 0.007, SH - 0.007, 0.0022);
+        slot(
+          SERRATION_BACK + i * SERRATION_STEP,
+          SL + SERRATION_INSET,
+          SH - SERRATION_INSET,
+          SERRATION_W,
+        );
       }
       for (let i = 0; i < 4; i++) {
-        slot(0.152 + i * 0.0055, SL + 0.007, SH - 0.007, 0.0022);
+        slot(
+          SERRATION_FRONT + i * SERRATION_STEP,
+          SL + SERRATION_INSET,
+          SH - SERRATION_INSET,
+          SERRATION_W,
+        );
       }
       // Tally marks on the optic block's flanks, under the screen's sides.
       const blk = (f: number, y: number) => P(f, s * 0.0426, y);
@@ -345,7 +370,7 @@ export const hunterPistol = (lod: number): number[] => {
         quad(a, low(f + 0.011, y0), low(f + 0.0055, y1), a, P(f, 0, -0.05), BONE);
       }
       // Grooves along the slide's top, each side of the rib.
-      const top = (f: number, x: number) => P(f, s * x, SH + 0.0006);
+      const top = (f: number, x: number) => P(f, s * x, SH + GROOVE_LIFT);
       quad(
         top(0.02, 0.012),
         top(0.19, 0.012),
@@ -356,7 +381,7 @@ export const hunterPistol = (lod: number): number[] => {
       );
     }
     // Bone diamonds down the rib, the ejection port on the right of the top.
-    const top = (f: number, x: number) => P(f, x, SH + 0.0007);
+    const top = (f: number, x: number) => P(f, x, SH + RIB_LIFT);
     for (let i = 0; i < 4; i++) {
       const f = 0.09 + i * 0.022;
       quad(
@@ -387,7 +412,7 @@ export const hunterPistol = (lod: number): number[] => {
     // The rail's slots under the dust cover.
     for (let i = 0; i < 5; i++) {
       const f = 0.11 + i * 0.013;
-      const bot = (df: number, x: number) => P(f + df, x, FL - 0.0006);
+      const bot = (df: number, x: number) => P(f + df, x, FL - GROOVE_LIFT);
       quad(
         bot(0, -0.017),
         bot(0, 0.017),
@@ -430,7 +455,7 @@ export const hunterPistol = (lod: number): number[] => {
     for (const t of [-0.05, -0.012, 0.026]) {
       loft(
         [t - 0.005, t + 0.005].map(u =>
-          ring(along.map(k => k * u) as Vec3, X, fore, 0.0215, 0.0245, 0.007),
+          ring(along.map(k => k * u) as Vec3, X, fore, 0.0215, 0.0245, GRIP_CORNER),
         ),
         LEATHER,
       );
@@ -446,14 +471,14 @@ export const hunterPistol = (lod: number): number[] => {
   const [W, H] = [WINDOW[0], WINDOW[1]];
   const inside = onFace(0, 0, -0.02);
   quad(
-    onFace(-W, -H, 0.0004),
-    onFace(W, -H, 0.0004),
-    onFace(W, H, 0.0004),
-    onFace(-W, H, 0.0004),
+    onFace(-W, -H, GLASS_LIFT),
+    onFace(W, -H, GLASS_LIFT),
+    onFace(W, H, GLASS_LIFT),
+    onFace(-W, H, GLASS_LIFT),
     inside,
     GLASS,
   );
-  const [B, T] = [0.004, 0.0035];
+  const [B, T] = [BEZEL_W, BEZEL_H];
   for (const [a0, b0, a1, b1] of [
     [-W - B, -H - B, W + B, -H],
     [-W - B, H, W + B, H + B],

@@ -2,7 +2,7 @@
 import { cross, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
-import { skin } from '../flak/shape';
+import { skin } from '../../shape/sweep';
 import type { Paint } from '../loft';
 import { P } from './constants';
 

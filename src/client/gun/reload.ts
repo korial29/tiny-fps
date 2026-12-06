@@ -9,7 +9,9 @@ import { axis, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
 import { holdOf, kindOf, tiltOf } from './kinds';
-import { clamp, tube } from './loft';
+import { clamp } from '../../shared/maths/clamp';
+import { tube } from './loft';
+import { ease, span } from '../shape/ease';
 import type { Station } from './loft';
 import { flakFore, shellFrame } from './flak/hold';
 import { opening } from './flak/steps';
@@ -17,20 +19,36 @@ import { arcing } from './paint';
 import { FOREGRIP, RAIL_MUZZLE, SLOTS, SPREAD } from './railgun';
 import { RIFLE_GRIP, RIFLE_RISE } from './rifle';
 import { ROCKET_FORE } from './rocket/constants';
+import {
+  BROUGHT,
+  KNUCKLE,
+  PRESS,
+  RELEASE,
+  SEAT,
+  STROKE,
+  TAP,
+  TC,
+  TS,
+  UP_GRIP,
+  UP_WELL,
+  WELL,
+} from './data/reload';
 
-/** Where the battery's foot sits seated, forward and up of the grip, and the way it goes up the grip (unit, forward and up). */
-const SEAT = [-0.0434, -0.0868];
-const UP_GRIP = [0.447, 0.894];
-/** The rifle's cell: its foot under the body behind the grip, and the way it goes up into it. */
-const WELL = [-0.13, -0.075];
-const UP_WELL = [-0.1, 0.995];
+// The names importers take from here.
+export {
+  AT_POUCH,
+  BROUGHT,
+  CUES,
+  GUN_ON,
+  PRESS,
+  RAIL_RELEASE,
+  RELEASE,
+  TAKEN,
+  TAP,
+} from './data/reload';
 
-export const ease = (t: number) => {
-  const u = clamp(t);
-  return u * u * (3 - 2 * u);
-};
-/** `t` from `a` to `b` as 0 to 1. */
-export const span = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
+/** The hands' easing (shape/ease.ts): body, ninja, xeno and soldier take it from here. */
+export { ease, span };
 
 /** How far through the swap of the gun in hand `p` is, 0 to 1; -1 when it is not swapping. */
 export const swapOf = (
@@ -48,16 +66,6 @@ export const swapOf = (
 export const power = (t: number, end = 0.6): number =>
   t >= end ? 1 : clamp((t - end / 4) / (end * 0.75)) * (0.65 + 0.35 * Math.sin(t * 95) ** 2);
 
-/** The gun's boot `t` seconds after its button is pressed (PRESS): its light up by `lit`, its counter fading in from `from` to `up`, with the BOOT sound's whine, full at its beep (the user, 2026-11-09); the rifle's digits show at `digits`. */
-export const GUN_ON = { lit: 0.95, from: 0.05, up: 0.45, digits: 1.05 };
-
-/**
- * Seconds after a weapon comes to hand, or a swap puts its new battery in, that its button is
- * pressed, by the left index on a gun's left flank, by the right thumb on the katana's grip: it
- * powers on then, light and sound (the user, 2026-11-09). The rail gun's boot plays 1.4 times as
- * fast (combat.ts), so its press comes sooner.
- */
-export const PRESS = 0.45;
 export const pressAt = (kind: number) => (kind == 2 ? PRESS / 1.4 : PRESS);
 /**
  * The selected weapon slot, or -1 when bare-handed or down: 0 the gun, which is also the Hunter's
@@ -151,9 +159,6 @@ export const BUTTONS: [Vec3, Vec3, number][] = [
   // Nor has the rocket launcher: the side of its grip, where the thumb rests.
   [[-0.013, 0.03, -0.01], [-1, 0, 0], 0.002],
 ];
-/** The right thumb's middle joint in a weapon's model space, the hand round its grip. */
-const KNUCKLE: Vec3 = [-0.0148, 0.0463, -0.0198];
-const [TS, TC] = [Math.sin(0.55), Math.cos(0.55)];
 /** The way, in the hand (x toward the thumb, y its back, z the fingers), from the right thumb's middle joint to weapon `kind`'s button: the katana's. */
 export const thumbTo = (kind: number): Vec3 => {
   const [foot, n, len] = BUTTONS[kind];
@@ -195,15 +200,6 @@ export const button = (out: Out, kind: number, push: number, light: number, rgb:
   lit(out, from, 1);
 };
 
-/** When, in the swap of the gun or the rifle, the palm slaps the new battery home: it clicks then. */
-export const TAP = 0.76;
-/**
- * The swap's moments (the user, 2026-11-09: let the battery fall to the floor, take a new one out
- * of a pouch on the belt and put it in): the old battery or cell let go and thrown out (the rail
- * gun's capsule, off its socket); the left hand at the pouch, holding the new one, and with it
- * under the grip, where it goes in.
- */
-export const [RELEASE, RAIL_RELEASE, AT_POUCH, TAKEN, BROUGHT] = [0.18, 0.28, 0.28, 0.34, 0.5];
 /** What each player's gun was last drawn at in its swap: the drop is thrown as it passes RELEASE. */
 export const swaps = new Map<number, number>();
 
@@ -243,9 +239,6 @@ export const swapped = (s: number, kind: boolean | number): number[] => {
     : [0.09 * (1 - ease(span(s, 0.42, 0.58))) + 0.03 * (1 - span(s, 0.58, 0.88)), screwed(s)[0], 0];
 };
 
-/** The sixth of a turn of each of the three turns of the wrist that screw the capsule in. */
-const STROKE = Math.PI / 3;
-
 /**
  * The screwing of a new capsule at `s` of a swap: how far round it still is (radians, to 0 when it
  * is in), and how far the wrist has turned from where it took hold: with it through each stroke,
@@ -258,12 +251,6 @@ export const screwed = (s: number): number[] => {
   const turn = ease(f / 0.6);
   return [STROKE * (3 - k - turn), -STROKE * (f < 0.6 ? turn : 1 - ease((f - 0.6) / 0.4))];
 };
-
-/** The moments of a swap that sound, as shares of it: the battery let go and clicked home; the capsule jumping off and each turn of the screw. */
-export const CUES = [
-  [0.1, TAP],
-  [0.28, 0.58, 0.68, 0.78],
-];
 
 /**
  * The frame of the battery (the capsule when `rail`) of a gun whose grip is at `at` and whose axes

@@ -1,14 +1,12 @@
 // The colours and materials the gun models are painted with.
 import { SHINE } from '../mesh';
-import { clamp, mix } from './loft';
+import { clamp } from '../../shared/maths/clamp';
+import { mix } from './loft';
 import type { Paint } from './loft';
+import { ARC, DEEP, GLOW, SHEEN, TEAL, VIOLET } from './data/paint';
 
-const VIOLET = [0.34, 0.12, 0.62];
-const SHEEN = [0.72, 0.46, 1];
-const TEAL = [0.1, 0.38, 0.72];
-const DEEP = [0.16, 0.06, 0.34];
-/** Cyan that blooms: unlit (layer -2) and brighter than 1. */
-export const GLOW = [0.5, 1.9, 2.3];
+// The names importers take from here.
+export { ARC, CERAMIC, DARK, EMBER, GLOW } from './data/paint';
 
 /**
  * Violet metal that is lit by its normal: light where it faces up, dark where it faces down, and
@@ -29,11 +27,8 @@ export const metal =
     );
     return [r, g, SHINE, b];
   };
-export const DARK = [0.035, 0.025, 0.08];
 export const glow: Paint = () => [GLOW[0], GLOW[1], -2, GLOW[2]];
 
-/** The violet white of a Tesla arc, which blooms. */
-export const ARC = [1.1, 0.85, 2.6];
 export const arcing: Paint = () => [ARC[0], ARC[1], -2, ARC[2]];
 export const dim: Paint = () => [ARC[0] * 0.3, ARC[1] * 0.3, -2, ARC[2] * 0.3];
 /** The capsule's core of lightning: violet, less than a spark. */
@@ -54,9 +49,3 @@ export const copper = shade([0.3, 0.12, 0.05], [1, 0.58, 0.32]);
 export const drab = shade([0.1, 0.1, 0.05], [0.5, 0.48, 0.26]);
 export const wood = shade([0.15, 0.07, 0.03], [0.55, 0.32, 0.15]);
 export const cable = shade([0.18, 0.02, 0.02], [0.75, 0.12, 0.08]);
-export const CERAMIC = [
-  [0.16, 0.19, 0.17],
-  [0.62, 0.68, 0.62],
-];
-/** The glowing orange red of a hot insulator. */
-export const EMBER = [1.2, 0.32, 0.06];

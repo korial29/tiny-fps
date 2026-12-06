@@ -2,23 +2,15 @@
 import { ROCKET_LOAD, ROCKET_MAX, ROCKET_TUBES } from '../../../shared/rocket/constants';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
-import { clamp } from '../loft';
+import { clamp } from '../../../shared/maths/clamp';
+import { ease, span } from '../../shape/ease';
 import { DRUM, P, REACH, SIXTH } from './constants';
+import { LOAD_STEPS, OVER } from './data';
 
-const ease = (t: number) => {
-  const u = clamp(t);
-  return u * u * (3 - 2 * u);
-};
-const span = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
+// The names importers take from here.
+export { LOAD_STEPS } from './data';
+
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-
-/**
- * The steps of a load, as shares of it: the drum turns a sixth, then the trough's rocket slides into
- * the barrel that came round, ramming home at `home`, and the one behind it comes up the trough.
- */
-export const LOAD_STEPS = { turn: [0.04, 0.46], slide: [0.4, 0.8], home: 0.8, follow: [0.62, 1] };
-/** How far past its stop the drum goes before it settles, as a share of a turn. */
-const OVER = 0.07;
 
 /** What the drum shows. */
 export interface Cycle {

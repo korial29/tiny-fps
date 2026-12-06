@@ -7,6 +7,7 @@ import { tube } from './loft';
 import type { Paint, Station } from './loft';
 import { DARK, copper, core, glow, metal, shade, steel } from './paint';
 import { olive, red } from './rifle';
+import { BRONZE, BRONZE_RIM } from './data/ammo';
 
 /** The rifle's power cell, built once: a box of olive metal along its own forward from its foot, a red band near the foot. */
 export const cell = (lod: number): number[] =>
@@ -102,8 +103,6 @@ export const cells: number[][] = [];
  * violet): its worn bronze, the band an ember as the pistol's lights (pistol.ts).
  */
 const bronzes: number[][] = [];
-const BRONZE = [0.34, 0.25, 0.15];
-const BRONZE_RIM = [0.21, 0.155, 0.1];
 /** On GLOSS as the pistol: polished metal's layer would reflect the sky and turn it violet again. */
 const worn: Paint = (p, n) => {
   const [r, g, , b] = shade(BRONZE_RIM, BRONZE)(p, n);

@@ -5,6 +5,10 @@
 // with them, thrown out with them at the next eject. No DOM.
 import type { Vec3 } from '../../mesh';
 import { BARREL_X } from './constants';
+import { CLIP_Z, DARK, ROUND } from './data';
+
+// The names importers take from here.
+export { CLIP_Z } from './data';
 
 /**
  * The strip's outline across the heads' faces (the blockout's metres, the shells' space: x right,
@@ -22,20 +26,6 @@ const OUTLINE: [number, number][] = [
   [-0.0405, -0.0075],
   [-0.035, -0.0085],
 ];
-/**
- * How deep the strip is, back and front: 1.2 mm under the rims' faces to 1.6 mm, their thickness,
- * so that it lies in the groove before them as a real clip does and the rims show where it crosses
- * them. It never stands out of the heads: chambered, it lies in the breech face's rim recess, clear
- * of the action's face as the gun shuts over it.
- */
-export const CLIP_Z: [number, number] = [-0.0012, -0.0016];
-/** Dark blued steel, lit plainly (layer -1): not to catch the eye beside the brass. */
-const DARK = [0.07, 0.075, 0.085];
-/**
- * How far the long edges' normals lean toward the faces: lit as if the strip's edges were
- * rounded off, at no cost in vertices.
- */
-const ROUND = 0.6;
 
 /**
  * The clip's vertices (STRIDE 10, the blockout's metres; shells() grows them with the shells):

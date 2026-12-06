@@ -1,11 +1,13 @@
 // The launcher's grenade: a stubby steel can with rounded ends, two grooves and a lit red band.
-import { section, skin } from '../flak/shape';
+import { section, skin } from '../../shape/sweep';
 import type { Vec3 } from '../../mesh';
 import type { Paint } from '../loft';
 import { gunmetal, steel } from './paint';
+import { GRENADE } from './data';
 
-/** Its radius and its length. */
-export const GRENADE = { r: 0.0235, long: 0.066 };
+// The names importers take from here.
+export { GRENADE } from './data';
+
 const { r: R, long } = GRENADE;
 const H = long / 2;
 const lamp: Paint = () => [2.2, 0.16, -2, 0.06];

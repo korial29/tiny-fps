@@ -7,9 +7,11 @@ import type { Out } from '../../verts';
 import { mix, ring } from '../loft';
 import type { Paint, Station } from '../loft';
 import { GLOW, shade } from '../paint';
+import { STRIP_GLOW } from './data';
 
-/** The strips' cyan: dimmer than the emitter's, still over 1 so it blooms a little. */
-export const STRIP_GLOW = 0.7;
+// The names importers take from here.
+export { STRIP_GLOW } from './data';
+
 /** The cyan of a line `k` as bright as STRIP_GLOW's. */
 const lineOf =
   (k: number): Paint =>

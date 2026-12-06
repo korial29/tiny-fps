@@ -2,23 +2,11 @@
 // along its curve and tapered to rounded tips (the user, 2026-12-06). Model space as sidearm.ts.
 import { mix } from '../loft';
 import type { Paint, Station } from '../loft';
+import { HULL } from './data';
 
-/**
- * The hull's stations, forward, up, half width, half height (loft.ts): round the grip's foot and
- * the battery's mouth as wide as the grip needs; ahead of it a slim blade (the user, 2026-12-06:
- * the crescent under the gun finer and more discreet), half as thick.
- */
-export const HULL: Station[] = [
-  [-0.05, -0.02, 0, 0],
-  [-0.045, -0.025, 0.018, 0.012],
-  [-0.025, -0.052, 0.032, 0.018],
-  [0.01, -0.066, 0.025, 0.0145],
-  [0.06, -0.06, 0.019, 0.012],
-  [0.11, -0.04, 0.015, 0.0105],
-  [0.16, 0, 0.011, 0.0085],
-  [0.2, 0.04, 0.0068, 0.006],
-  [0.222, 0.065, 0, 0],
-];
+// The names importers take from here.
+export { HULL } from './data';
+
 /** Its satin finish: dark violet, lit by its normal but without the polished metal's highlight. */
 export const satin: Paint = (_, n) => {
   const [r, g, b] = mix([0.05, 0.02, 0.11], [0.2, 0.08, 0.36], Math.max(n[1], 0) ** 1.5 * 0.8);

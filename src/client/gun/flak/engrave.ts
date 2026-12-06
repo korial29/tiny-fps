@@ -5,11 +5,7 @@ import type { Out } from '../../verts';
 import { BARREL_X, BARREL_Z, BOSS } from './constants';
 import { engrave } from './paint';
 import { B, at, quad } from './shape';
-
-/** How wide a line is cut, and how far it stands off the steel so that it never flickers into it. */
-const [WIDE, LIFT] = [0.0005, 0.00018];
-/** A piece of line longer than this is a quad; a shorter one, a single triangle (see lines()). */
-const LONG = 0.003;
+import { LIFT, LONG, WIDE } from './data';
 
 /** A surface the lines are cut in: its point at (Blender y, `v` up it from its middle) and its normal there. */
 interface Surface {

@@ -4,19 +4,15 @@ import type { Out } from '../../verts';
 import { tube } from '../loft';
 import type { Paint } from '../loft';
 import { metal, shade } from '../paint';
+import { FOOT, LIP } from './data';
+
+// The names importers take from here.
+export { LIP } from './data';
 
 /** The dark violet of a seam between two panels of the body. */
 const seam: Paint = shade([0.03, 0.01, 0.07], [0.09, 0.03, 0.18]);
 
-/** The battery's foot seated, forward and up (reload.ts's SEAT), and its way up the grip. */
-const FOOT = [-0.0434, -0.0868];
 const UP = [0.447, 0.894];
-/** The lip round the mouth of the battery's seat: how far up from the battery's foot, and its radius. */
-export const LIP = [
-  [0.017, 0.0168],
-  [0.0195, 0.0198],
-  [0.031, 0.0202],
-];
 
 /** Appends the details (near only): round the body's nose and round the battery's mouth. */
 export const details = (out: Out) => {

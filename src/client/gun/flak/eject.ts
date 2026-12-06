@@ -6,19 +6,10 @@ import { flakClip } from './clip';
 import { BARREL_X } from './constants';
 import { FLAK_SCALE, grow } from './shape';
 import { shell } from './shells';
-import { FLAK_STEPS } from './steps';
+import { CLIP, THROWN } from './data';
 
-/**
- * How each spent shell is thrown, the left then the right: its speed (m/s) up, to the gun's right
- * and back toward the eye; and its spin about the gun's right and about the way ahead (radians a
- * second). They fly up past the right of the view, the right one first (the user's reference video,
- * 2026-12-04).
- */
-const THROWN = [
-  { up: 3.7, right: 0.5, back: 1.3, spin: [-9, 3] },
-  { up: 4.1, right: 1.6, back: 1.6, spin: [14, -2] },
-];
-const CLIP = { up: 1.2, right: -0.6, back: 0.2, spin: [14, 5] };
+// The names importers take from here.
+export { SMOKING } from './data';
 
 let strip: number[] | undefined;
 const clip = () => {
@@ -63,5 +54,3 @@ export interface Vent {
 }
 /** The breeches open this frame, by player: where the smoke comes out (Tracer.flak reads and empties it). */
 export const vents = new Map<number, Vent>();
-/** When the chambers smoke, as shares of a reload. */
-export const SMOKING = [FLAK_STEPS.eject + 0.01, FLAK_STEPS.brought - 0.08];

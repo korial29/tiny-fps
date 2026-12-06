@@ -2,14 +2,10 @@
 // drawn with the gun, which is drawn over the sprites of the rest of it (beams/flak.ts). No DOM.
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
+import { BLAZE, EDGE, HEART } from './data';
 
-/** Seconds it lasts, its radius (metres) for one barrel and for both, its points. */
-export const BLAZE = { life: 0.09, r: [0.05, 0.085], points: 11 };
-/** Its colours, the edge and the heart: over 1, so that the bloom softens it. */
-const [EDGE, HEART] = [
-  [2.6, 1.25, 0.25],
-  [6, 5, 3],
-];
+// The names importers take from here.
+export { BLAZE } from './data';
 
 /**
  * Appends it over the muzzles at `m`, turned to the eye by the view's axes [right, up, forward],

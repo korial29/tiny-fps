@@ -2,7 +2,11 @@
 // the back of the neck, open in front. The user, 2026-12-06: it read as a flat brown card; now its
 // top edge is rolled into a thick round bead, its faces shade smoothly round the neck, and close up a
 // row of short dark stitches runs under the bead and down each end.
+import { cross, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { cells, quad as wound } from '../shape/emit';
+import { slopes } from '../shape/normal';
+import { neg } from '../shape/vec';
 
 /**
  * His collar, standing round the back of the neck and open in front: how far round from the back it
@@ -68,18 +72,6 @@ const section = (round: number, rows: number): [number, number, number][] => {
   ];
 };
 
-const sub = (p: Vec3, q: Vec3): Vec3 => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
-const cross = (p: Vec3, q: Vec3): Vec3 => [
-  p[1] * q[2] - p[2] * q[1],
-  p[2] * q[0] - p[0] * q[2],
-  p[0] * q[1] - p[1] * q[0],
-];
-const dot = (p: Vec3, q: Vec3) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
-const unit = (p: Vec3): Vec3 => {
-  const k = Math.hypot(...p) || 1;
-  return [p[0] / k, p[1] / k, p[2] / k];
-};
-
 /** Its pieces: columns round it, bead steps, face rows, and whether it is stitched. */
 const LEVELS = [
   { cols: 8, round: 2, rows: 0, stitched: false },
@@ -97,14 +89,13 @@ export const collar = (level: number) => (made[level] ??= make(level));
 const make = (level: number) => {
   const { cols, round, rows, stitched } = LEVELS[level];
   const out: number[] = [];
-  const tri = (p: Vec3[], n: Vec3[], shade: number[]) => {
-    const flip = dot(cross(sub(p[1], p[0]), sub(p[2], p[0])), n[0]) < 0;
-    (flip ? [0, 2, 1] : [0, 1, 2]).forEach(i => out.push(...p[i], ...n[i], shade[i]));
-  };
-  const quad = (p: Vec3[], n: Vec3[], shade: number[]) => {
-    tri([p[0], p[1], p[2]], [n[0], n[1], n[2]], [shade[0], shade[1], shade[2]]);
-    tri([p[0], p[2], p[3]], [n[0], n[2], n[3]], [shade[0], shade[2], shade[3]]);
-  };
+  /** Two triangles, each wound to face its first corner's normal. */
+  const quad = (p: Vec3[], n: Vec3[], shade: number[]) =>
+    wound(
+      p,
+      c => n[c[0]],
+      i => out.push(...p[i], ...n[i], shade[i]),
+    );
   const sec = section(round, rows);
   const low = 3 * LEATHER.bead;
   const at = (u: number, k: number, d = 0): Vec3 => {
@@ -123,16 +114,14 @@ const make = (level: number) => {
     const s = dot(unit(cross(along, sub(at(u, 1), at(u, 0)))), out0) < 0 ? -1 : 1;
     return [n[0] * s, n[1] * s, n[2] * s];
   };
-  for (let c = 0; c < cols; c++) {
-    const [u0, u1] = [(2 * c) / cols - 1, (2 * (c + 1)) / cols - 1];
-    for (let k = 0; k + 1 < sec.length; k++) {
-      quad(
-        [at(u0, k), at(u0, k + 1), at(u1, k + 1), at(u1, k)],
-        [normal(u0, k), normal(u0, k + 1), normal(u1, k + 1), normal(u1, k)],
-        [sec[k][2], sec[k + 1][2], sec[k + 1][2], sec[k][2]],
-      );
-    }
-  }
+  cells(cols, sec.length - 1, q => {
+    const uk = q.map(([c, k]): [number, number] => [(2 * c) / cols - 1, k]);
+    quad(
+      uk.map(([u, k]) => at(u, k)),
+      uk.map(([u, k]) => normal(u, k)),
+      uk.map(([, k]) => sec[k][2]),
+    );
+  });
   // Its two ends, closed across the section: each point to the one facing it.
   for (const u of [-1, 1]) {
     const e = 1e-3;
@@ -151,14 +140,9 @@ const make = (level: number) => {
     /** A stitch from (u0, dh0) to (u1, dh1) on the outer face, `proud` out of it. */
     const stitch = (u0: number, dh0: number, u1: number, dh1: number) => {
       const [p, q] = [ring(u0, dh0, -proud), ring(u1, dh1, -proud)];
-      const e = 1e-3;
-      const n = unit(
-        cross(sub(ring(u0 + e, dh0), ring(u0 - e, dh0)), sub(ring(u0, dh0 - e), ring(u0, dh0 + e))),
-      );
-      const nn =
-        dot(n, [Math.sin(u0 * COLLAR.a), 0, Math.cos(u0 * COLLAR.a)]) < 0
-          ? (n.map(x => -x) as Vec3)
-          : n;
+      const n = unit(slopes(ring, u0, dh0, 1e-3));
+      // Out of the neck.
+      const nn = dot(n, [Math.sin(u0 * COLLAR.a), 0, Math.cos(u0 * COLLAR.a)]) > 0 ? n : neg(n);
       const side = unit(cross(nn, sub(q, p)));
       const h = w / 2;
       quad(

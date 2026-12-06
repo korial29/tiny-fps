@@ -12,8 +12,10 @@
 // one mirrored. Rigid on the forearm: the sleeve under it moves under it by under 4 mm at its elbow
 // end in a full bend, and the guard stands 5 mm or more off it.
 import { TAU } from '../../shared/physics';
-import { FORGED, STRIDE } from '../mesh';
+import { FORGED, STRIDE, cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { cells, mean, quad as wound, vertex } from '../shape/emit';
+import { gridNormals } from '../shape/normal';
 import { HOLE, LACE_DARK, LACE_SHADE, PUNCHED, lacing } from './lacing';
 import { RIM } from './pads';
 import { once, rod } from './parts';
@@ -182,22 +184,6 @@ export const faceAt = (y: number) => {
   return best;
 };
 
-/** A vertex into `out`: position, normal, `rgb` and its layer. */
-const vertex = (out: number[], p: Vec3, n: Vec3, rgb: number[], layer: number) =>
-  out.push(p[0], p[1], p[2], n[0], n[1], n[2], rgb[0], rgb[1], layer, rgb[2]);
-
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a: Vec3, b: Vec3): Vec3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
-const unit = (v: Vec3): Vec3 => {
-  const k = Math.hypot(...v) || 1;
-  return [v[0] / k, v[1] / k, v[2] / k];
-};
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-
 /** A point `y` up the forearm, `r` from its axis, `a` round from its back. */
 const at = (y: number, r: number, a: number): Vec3 => [r * Math.cos(a), y, r * Math.sin(a)];
 
@@ -215,39 +201,18 @@ const sweep = (
 ) => {
   const g = as.map((a, j) => prof(a, j).map(([y, dr]) => at(y, bracer(y, a) + dr, a)));
   const shades = as.map((a, j) => prof(a, j).map(p => p[2]));
-  const [J, K] = [as.length, g[0].length];
-  const pick = (j: number, k: number) =>
-    g[closed ? (j + J) % J : Math.min(Math.max(j, 0), J - 1)][Math.min(Math.max(k, 0), K - 1)];
-  const normal = (j: number, k: number) =>
-    unit(cross(sub(pick(j, k + 1), pick(j, k - 1)), sub(pick(j + 1, k), pick(j - 1, k))));
-  const n = g.map((row, j) => row.map((_, k) => normal(j, k)));
-  const corner = (j: number, k: number) => {
-    const jj = closed ? j % J : j;
-    const [rgb, l] = tone(shades[jj][k]);
-    return { p: g[jj][k], n: n[jj][k], rgb, l };
-  };
-  for (let j = 0; j < (closed ? J : J - 1); j++) {
-    for (let k = 0; k + 1 < K; k++) {
-      const [a, b, c, d] = [corner(j, k), corner(j, k + 1), corner(j + 1, k + 1), corner(j + 1, k)];
-      for (const [u, v, w] of [
-        [a, b, c],
-        [a, c, d],
-      ]) {
-        // Wound to face its normals' way.
-        const f = cross(sub(v.p, u.p), sub(w.p, u.p));
-        const s = add3(u.n, v.n, w.n);
-        for (const q of dot(f, s) < 0 ? [u, w, v] : [u, v, w]) {
-          vertex(out, q.p, q.n, q.rgb, q.l);
-        }
-      }
-    }
-  }
+  const J = as.length;
+  const n = gridNormals(g, closed);
+  cells(closed ? J : J - 1, g[0].length - 1, q => {
+    const jk = q.map(([j, k]) => [closed ? j % J : j, k]);
+    const [p, m] = [jk.map(([j, k]) => g[j][k]), jk.map(([j, k]) => n[j][k])];
+    // Each triangle wound to face its normals' way.
+    wound(p, mean(m), i => {
+      const [j, k] = jk[i];
+      vertex(out, p[i], m[i], ...tone(shades[j][k]));
+    });
+  });
 };
-const add3 = (a: Vec3, b: Vec3, c: Vec3): Vec3 => [
-  a[0] + b[0] + c[0],
-  a[1] + b[1] + c[1],
-  a[2] + b[2] + c[2],
-];
 
 /** Steel by its shade: under 1 matte (its hidden walls), from 1 up forged and lighter. */
 const steel = (shade: number): [number[], number] => [

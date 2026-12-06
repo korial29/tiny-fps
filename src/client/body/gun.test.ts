@@ -70,7 +70,8 @@ describe('the gun in the right hand', () => {
     expect(g.length).toBeGreaterThan(50);
     // The gun is in the lower right: nearly all of it on the screen, none left of the middle; the
     // band round the battery's foot, under the grip, is below the view.
-    expect(g.filter(seen).length).toBeGreaterThan(g.length * 0.65);
+    // (The hull's strip, low on the gun, has held most of the glow since 2026-12-06.)
+    expect(g.filter(seen).length).toBeGreaterThan(g.length * 0.55);
     for (const l of g) {
       expect(l[0]).toBeGreaterThan(0);
     }

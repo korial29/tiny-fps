@@ -10,16 +10,27 @@ const far = verts(gun(0));
 describe('the gun model', () => {
   it('stays within the budget: a gun near is a few hundred triangles, one far about half of that', () => {
     expect(near.length).toBeGreaterThan(400);
-    // 2600 until the printed circuit on its flanks (the user, 2026-11-09).
-    expect(near.length).toBeLessThan(3400);
+    // 2600 until the printed circuit on its flanks (the user, 2026-11-09); 3400 until the shaped
+    // grip, its trigger, the details round the nose, the smooth hull and the grooved strips, the
+    // hull's own line (the user, 2026-12-06).
+    expect(near.length).toBeLessThan(5100);
     expect(near.length % 3).toBe(0);
     expect(far.length).toBeGreaterThan(300);
     expect(far.length).toBeLessThan(near.length * 0.75);
   });
 
   it('prints a dark violet circuit on both flanks and the top near, none far', () => {
+    // On the body, over the grip: the grip's grooves and the nose's seam are as dark (plasma/).
     const traced = (v: Vertex[]) =>
-      v.filter(x => x.c[2] > x.c[0] * 2 && x.c[2] < 0.5 && x.c[1] < 0.08 && x.layer == SHINE);
+      v.filter(
+        x =>
+          x.c[2] > x.c[0] * 2 &&
+          x.c[2] < 0.5 &&
+          x.c[1] < 0.08 &&
+          x.layer == SHINE &&
+          x.p[1] > 0.06 &&
+          x.p[2] > -0.16,
+      );
     const t = traced(near);
     expect(t.length).toBeGreaterThan(400);
     // Far, only a few corners of the body's darkest metal are as dark.
@@ -60,14 +71,16 @@ describe('the gun model', () => {
 
   it('is violet metal with cyan glow: unlit parts above 1 for the bloom, lit parts below it', () => {
     const glow = near.filter(v => v.layer == -2);
-    const metal = near.filter(v => v.layer == SHINE);
+    // Polished, or satin (the slim hull under the gun and its groove, the user, 2026-12-06).
+    const metal = near.filter(v => v.layer == SHINE || v.layer == -1);
     expect(glow.length).toBeGreaterThan(60);
     expect(metal.length + glow.length).toBe(near.length);
     for (const v of glow) {
-      // Cyan: green and blue over red.
-      expect(v.c[1]).toBeGreaterThan(1);
+      // Cyan: green and blue over red; the hull's thin line dimmer, under the bloom (2026-12-06).
+      expect(v.c[1]).toBeGreaterThan(0.8);
       expect(v.c[2]).toBeGreaterThan(v.c[0] * 2);
     }
+    expect(glow.filter(v => v.c[1] > 1).length).toBeGreaterThan(glow.length / 2);
     for (const v of metal) {
       expect(Math.max(...v.c)).toBeLessThanOrEqual(1);
     }

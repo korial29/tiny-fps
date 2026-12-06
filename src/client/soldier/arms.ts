@@ -115,6 +115,7 @@ export const armed = (d: Dress) => {
           drum: lod && p.rocketed ? cycleOf(p) : undefined,
           list: gpu,
           skin: isHunter && !!p.sided,
+          shots: p.mag,
         },
       );
     }

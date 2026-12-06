@@ -25,6 +25,7 @@ import { cycleOf } from '../gun/rocket/cycle';
 import { held, cellsOf, tip } from '../gun/held';
 import { BLAZE, blaze } from '../gun/flak/blaze';
 import { FLAK_FIST, FLAK_MUZZLES } from '../gun/flak/constants';
+import { PLASMA_FIST } from '../gun/plasma/constants';
 import { cutting } from '../katana/progress';
 import { ends, held as sword } from '../katana/sword';
 import { PARRY_IN } from '../katana/poses';
@@ -207,6 +208,9 @@ export const drawOf =
               ((tk == 1 && st.grasp > 0.2) || (tk == 0 && st.hold > 0.2))
             ? poke(st.since, st.pressOf(tk))
             : 0;
+      // The plasma pistol in the hand (not the Hunter's, the ninja's or a xenomorph's): the index
+      // on its trigger, the thumb laid along its left flank toward the button it presses.
+      const plasma = tk == 0 && !st.hunter && !st.ninja && !st.xeno ? st.hold : 0;
       const thrown = st.ninja && st.me ? throwOf(st.me, st.wind, OWN) : undefined;
       const opened = thrown ? openOf(thrown.motion, thrown.since) * thrown.w * st.hold : 0;
       const ball = st.ninja && !!st.me && bombIn(st.me);
@@ -221,10 +225,16 @@ export const drawOf =
         st.hunter ? HUNTER_HAND : suit ? colors[7] : colors[3],
         {
           point: st.pointing,
-          poke: tk == 4 ? FLAK_FIST.point * st.hold : st.poking,
+          // The flak shotgun's and the plasma pistol's index on their triggers.
+          poke:
+            tk == 4 ? FLAK_FIST.point * st.hold : Math.max(st.poking, PLASMA_FIST.point * plasma),
           // On the yumi's string, the thumb relaxed toward the palm (ninja/view.ts DRAW).
           // Round a ninja's bomb, the thumb closed on it (ninja/bomb/motions.ts).
-          push: st.bow ? st.bow.tuck : ball ? BALL.push * (1 - opened) * st.hold : push,
+          push: st.bow
+            ? st.bow.tuck
+            : ball
+              ? BALL.push * (1 - opened) * st.hold
+              : Math.max(push, PLASMA_FIST.thumb * plasma),
           to: st.bow ? DRAW.thumb : ball ? BALL.thumb : thumbTo(Math.max(tk, 0)),
           cup: st.cupping,
           lights: suit && !helmets,

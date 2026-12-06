@@ -105,6 +105,11 @@ export const TRACKS = [
  * strength the shot would have; all orange at the full charge. Not `shown`: the block and the dark
  * screen only, the gun still booting.
  */
+/** The shots left at which the gun's counter turns red, and its light lines with it (plasma/low.ts). */
+export const LOW_SHOTS = 4;
+/** The counter's red. */
+export const LOW_RED = [1, 0.18, 0.12];
+
 export const readout = (ammo: number, level = 0, shown = true, glyphs = false): number[] => {
   const n = Math.min(Math.max(Math.floor(ammo), 0), 99);
   const key = ((n * 8 + Math.min(Math.max(level, 0), CHARGE_MAX)) * 2 + +shown) * 2 + +glyphs;
@@ -120,7 +125,7 @@ export const readout = (ammo: number, level = 0, shown = true, glyphs = false): 
       BACK[2] + slope[2] * b + N[2] * k,
     ];
     // The Hunter's signs glow his ember, as his wrist computer's.
-    const rgb = glyphs ? [1, 0.22, 0.06] : n > 4 ? [0.25, 0.9, 1] : [1, 0.18, 0.12];
+    const rgb = glyphs ? [1, 0.22, 0.06] : n > LOW_SHOTS ? [0.25, 0.9, 1] : LOW_RED;
     /** The gauge's cells, the lit ones or the dim ones, while it charges. */
     const gauge = (on: boolean) => {
       const w = ((2 * DW + DGAP) * DK - (CHARGE_MAX - 1) * GGAP) / CHARGE_MAX;

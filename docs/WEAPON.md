@@ -622,6 +622,40 @@ Rule / Detail
 - Budget: The client budget goes to 68 KB gzip (the user's choice): the change
   took it 203 B past 64 KB.
 
+## The plasma pistol's grip and details (the user, 2026-12-06)
+
+The same design, its details finer, the grip first.
+
+- Grip (`gun/plasma/grip.ts`): a loft of rounded rings up the battery's line
+  (`GRIP`, `GRIP_FAR`), leaning as before, from inside the lower shell (its
+  foot closed round the battery's mouth) to inside the body: no gap. Finger
+  grooves on its front, a palm swell on its back, a beavertail flaring into
+  the body over the web of the hand, dark grooves across both flanks (near).
+  It holds the battery: 1.6 cm round wherever the battery goes.
+- Trigger: a blade curving down from under the body ahead of the grip, inside
+  the loop of the hull (`TRIGGER`). The right index lies on it, straightened
+  `PLASMA_FIST.point` out of the fist, the thumb along the left flank toward the
+  button (`PLASMA_FIST.thumb` of the press), the hand closed to
+  `PLASMA_FIST.curl` (0.8) so all four fingers lie side by side on the grip,
+  which the battery keeps thick; for the own body and the runners, not the
+  Hunter's pistol.
+- Hull (`gun/plasma/hull.ts`): a slim blade, half as thick ahead of the grip
+  (the user: finer and more discreet), in a dark satin violet without the
+  polished highlight; a smooth curve through its stations (Catmull-Rom, two
+  rings a span near), both tips rounded off. The battery's mouth is measured
+  on it again (`PLASMA_WELL` in ammo.ts; the Hunter's pistol keeps
+  `WELL_HOLE`).
+- Strips of light (`gun/plasma/strips.ts`): a crisp cyan line in a dark groove
+  with lit lips, along most of each flank of the bulb, and along each side of
+  the slim hull, following its curve and narrowing to its tips; near and far.
+- Low battery: at `LOW_SHOTS` (4) or fewer, when the counter turns red, the
+  lines and the emitter turn its red (`LOW_RED`) too: a red twin of the body
+  built once (`lowGun()`, plasma/low.ts) and picked by the shots, for the own
+  gun by its counter and for a runner's by `mag` (`Lit.shots`).
+- Details near (`gun/plasma/details.ts`): a collar round the emitter, a seam
+  round the nose, a rounded lip round the battery's mouth.
+- Vertices: near 3222 to 5010 (+55 %), far 1536 to 1806 (+18 %).
+
 ## Reload sounds, the gun's boot, the capsule screwed by hand (the user, 2026-11-08)
 
 Change / Detail

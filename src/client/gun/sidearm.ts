@@ -10,6 +10,10 @@ import type { Out } from '../verts';
 import { mix, ring, sgn, tube } from './loft';
 import type { Paint, Station } from './loft';
 import { glow, metal, shade } from './paint';
+import { details } from './plasma/details';
+import { HULL_FAR, HULL_NEAR, satin } from './plasma/hull';
+import { strip } from './plasma/strips';
+import { grip, trigger } from './plasma/grip';
 import { flat } from './rifle';
 
 /**
@@ -27,10 +31,10 @@ export const HUNTER_MUZZLE: Vec3 = [0, 0.105, -0.21];
 export const TILT = [Math.sin(0.4), Math.cos(0.4)];
 
 // The side view, forward then up, in metres from the middle of the grip. The hand sits in the gap
-// between the upper body and the lower shell, round the short grip that joins them.
+// between the upper body and the lower shell, round the grip that joins them (plasma/grip.ts).
 // The upper body: a smooth bulb widest at the back and top, tapering to the muzzle. Its top climbs
 // all the way back to the counter, the highest of the gun (the user, 2026-11-09: no dip before it).
-const BULB: Station[] = [
+export const BULB: Station[] = [
   [-0.063, 0.1, 0, 0],
   [-0.062, 0.098, 0.026, 0.016],
   [-0.055, 0.1, 0.04, 0.02],
@@ -43,18 +47,6 @@ const BULB: Station[] = [
   [0.19, 0.078, 0.015, 0.015],
   [0.205, 0.076, 0.01, 0.01],
   [0.208, 0.0755, 0, 0],
-];
-/** The lower shell, a hull that runs from under the nose back under the hand. */
-const HULL: Station[] = [
-  [-0.05, -0.02, 0, 0],
-  [-0.045, -0.025, 0.018, 0.012],
-  [-0.025, -0.052, 0.032, 0.018],
-  [0.01, -0.066, 0.036, 0.02],
-  [0.06, -0.06, 0.034, 0.02],
-  [0.11, -0.04, 0.028, 0.018],
-  [0.16, 0, 0.02, 0.014],
-  [0.2, 0.04, 0.012, 0.01],
-  [0.222, 0.065, 0, 0],
 ];
 export const built: number[][] = [];
 /**
@@ -118,8 +110,8 @@ const cutBack = (out: number[]) => {
 /**
  * The gun at a level of detail (0 far, 1 near), built once, in the vertex format of mesh.ts, after
  * the Halo plasma pistol: a smooth bulbous upper body tapering to a glowing emitter on its nose, a
- * chunky lower shell under the hand, a short thick grip between them, and cyan strips along the
- * sides.
+ * chunky lower shell under the hand, a shaped grip and its trigger between them (plasma/), and
+ * cyan strips along the sides.
  */
 export const gun = (lod: number): number[] => {
   if (built[lod]) {
@@ -130,48 +122,24 @@ export const gun = (lod: number): number[] => {
   const out: number[] = [];
   // Near, the body in more sides round, so the cut of its back has a round edge.
   tube(out, BULB, lod ? 16 : n, metal());
-  tube(out, HULL, n, metal(0.25));
-  // The grip.
-  tube(
-    out,
-    [
-      [0.03, 0.06, 0, 0],
-      [0.02, 0.046, 0.021, 0.022],
-      [0, 0, 0.021, 0.023],
-      [-0.02, -0.046, 0.021, 0.022],
-      [-0.03, -0.06, 0, 0],
-    ],
-    m,
-    metal(0.1),
-  );
-  for (const s of [-1, 1]) {
-    // A strip of light along each side of the bulb and of the hull.
-    tube(
-      out,
-      // From in front of the flat back, which would smear their ends over it.
-      BULB.slice(2, 6).map(([f, y, a, b]): Station => [
-        f,
-        y - 0.1 * b,
-        0.0035,
-        0.006,
-        s * a * 0.93,
-      ]),
-      lod ? 5 : 3,
-      glow,
-    );
-    tube(
-      out,
-      HULL.slice(1, 7).map(([f, y, a, b]): Station => [
-        f,
-        y + 0.3 * b,
-        0.0035,
-        0.005,
-        s * a * 0.92,
-      ]),
-      lod ? 5 : 3,
-      glow,
-    );
-  }
+  // The hull in fewer sides round than the body but more rings along its curve (plasma/hull.ts).
+  const hn = lod ? 10 : n;
+  tube(out, lod ? HULL_NEAR : HULL_FAR, hn, satin);
+  // The grip, sunk in the shell and the body, and the trigger in front of it.
+  grip(out, lod);
+  trigger(out, lod);
+  // A strip of light along each side of the bulb, from in front of the flat back (which would
+  // smear its end over it), and of the hull.
+  const step = lod ? 0.025 : 0.045;
+  strip(out, BULB, lod ? 16 : n, -0.052, 0.155, -0.06, step, !!lod, { wide: 0.0078, thin: 0.003 });
+  // The hull's along its curve, narrowing to its tips with it: the line shows, the slim dark
+  // crescent stays discreet (the user, 2026-12-06).
+  strip(out, lod ? HULL_NEAR : HULL_FAR, hn, -0.044, 0.205, 0.2, step, !!lod, {
+    wide: 0.0052,
+    thin: 0.0022,
+    taper: 0.008,
+    satin: true,
+  });
   // The emitter: a glowing cap on the tip of the nose.
   tube(
     out,
@@ -184,6 +152,9 @@ export const gun = (lod: number): number[] => {
     m,
     glow,
   );
+  if (lod) {
+    details(out);
+  }
   cutBack(out);
   // Over the cut a smooth glossy black outline, a hair out of it, so its polygon's corners don't show
   // (the user, 2026-11-09): a superellipse round [0, FACE[0]] up the face, FACE[1] and FACE[2] its half axes.

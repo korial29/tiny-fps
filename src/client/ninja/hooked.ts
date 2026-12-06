@@ -5,9 +5,7 @@ import { heightOf } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import type { Orb } from '../beams';
 import type { Vec3 } from '../mesh';
-
-/** How far (m) the hooked body may be drawn from the hook's own place: the two are drawn at different times. */
-const APART = 5;
+import { APART } from './data/flight';
 
 /** `orbs` with the hook of each chain that pulls someone on the chest of the nearest who stumbles of `players`. */
 export const onHook = (orbs: Orb[], players: PlayerState[]): Orb[] => {

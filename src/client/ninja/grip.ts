@@ -15,13 +15,36 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, slerp, solve, turn as spin } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { BALL, FUSE_OUT, HOLD, OWN as BOMBS } from './bomb/motions';
-import { AT, PACE } from './motion';
-import type { Motion } from './motion';
+import { AT } from './motion';
+import type { Key, Motion } from './motion';
 import { THROWN } from './wind';
 import { BREATH_HZ } from '../body/idle';
 import { TAU } from '../../shared/physics';
 import { swayOf } from './view';
 import type { Stride } from './view';
+import {
+  CLOSING,
+  ELBOW,
+  FING_WAY,
+  FLICK,
+  FLOAT,
+  HEFT,
+  IN_FIST,
+  LEAN,
+  LIFE,
+  OPENING,
+  PINCH,
+  PINCHED,
+  SETTLE,
+  SETTLE_FROM,
+  SETTLE_SPAN,
+  TAKE,
+  UNTAKEN,
+  WALK_STILL,
+  WAVES,
+} from './data/grip';
+
+export { FLOAT, LEAN, LIFE, OPEN_CURL, OPEN_SPREAD, SETTLE, TAKE } from './data/grip';
 
 /** A hold in camera space (right, up, forward from the eye, m): where the fist closes, the fingers' way from the wrist and the handle's way out of the fist. */
 export interface Hold {
@@ -36,27 +59,14 @@ export interface Hold {
   ball?: [number, number];
 }
 
-/** The fingers up, left and forward, the back of the hand turned to the eye. */
-const FING = unit([-0.45, 0.63, 0.63]);
-
-/**
- * How far the handle leans across the fist toward the fingertips, radians: further than a gun's
- * grip (0.55, wield()), so that the forearm runs out to the right under the blade's line rather
- * than back toward the eye, and the right wrist stays in view for the left palm to rest on.
- */
-export const LEAN = 0.8;
 const [SL, CL] = [Math.sin(LEAN), Math.cos(LEAN)];
+const FING = unit(FING_WAY);
 
 /** The holds, by the weapon thrown. */
 export const HOLDS: Record<number, Hold> = {
   [THROWN.BOMB]: { ...HOLD, curl: BALL.curl, ball: BALL.at },
   // The shuriken pinched: the hand a little more open.
-  [THROWN.SHURIKEN]: {
-    at: [-0.01, -0.175, 0.38],
-    fing: FING,
-    g: unit([-0.98, -0.06, 0.12]),
-    curl: 0.7,
-  },
+  [THROWN.SHURIKEN]: { at: PINCHED.at, fing: FING, g: unit(PINCHED.g), curl: PINCHED.curl },
 };
 HOLDS[THROWN.SMOKE] = HOLDS[THROWN.BOMB];
 
@@ -77,7 +87,7 @@ export const gripOf = (kind: number, pos: Vec3, q: Quat): [Vec3, Axes] => {
     return [c, [r, u, mix([0, 0, 0], b, -1)]];
   }
   // In the fist: 7.8 cm along the fingers from the wrist and 2.2 cm toward the palm (FIST).
-  let at = add(add(pos, mix([0, 0, 0], fing, 0.078)), mix([0, 0, 0], back, -0.022));
+  let at = add(add(pos, mix([0, 0, 0], fing, IN_FIST[0])), mix([0, 0, 0], back, IN_FIST[1]));
   // Out of the thumb's side, leaning toward the fingertips.
   const f = unit(add(mix([0, 0, 0], th, CL), mix([0, 0, 0], fing, SL)));
   // The flat of the blade (and the shuriken's face) to the back of the hand.
@@ -85,52 +95,30 @@ export const gripOf = (kind: number, pos: Vec3, q: Quat): [Vec3, Axes] => {
   if (kind == THROWN.SHURIKEN) {
     // Pinched on the thumb's side, half of it behind the fist: heldNinja() lifts it 3 cm off the
     // back of the hand and 5 cm toward the thumb, as in the gun's grip.
-    at = add(add(at, mix([0, 0, 0], f, -0.01)), mix([0, 0, 0], back, -0.045));
+    at = add(add(at, mix([0, 0, 0], f, PINCH[0])), mix([0, 0, 0], back, PINCH[1]));
   }
   return [at, [cross(f, up), up, f]];
 };
 
-/**
- * How the fist floats in its hold (the user, 2026-12-03: human, never still): the breath and drift
- * of idle() and the stride's sway (swayOf()), with a faint tremor of the strain of holding it
- * (strain() at this effort): a millimetre or two, a quarter of a degree.
- */
-export const FLOAT = 0.3;
-
-/**
- * The hands' life at rest (the user, 2026-12-03: more human), on top of swayOf()'s: a breath every
- * four seconds (BREATH_HZ) lifting the fists 3.5 mm either way and rolling them forward with it; a
- * slow drift side to side, 5 mm either way at 0.1 Hz; a shift of the weight now and then (a sine
- * cubed, so it dwells and then goes); the wrist turning the blade a few degrees out of step with
- * them. Rates that share no common beat, so the eye catches no loop. `still` fades it as he walks.
- */
-export const LIFE = {
-  breath: 0.0035,
-  nod: 0.03,
-  drift: 0.005,
-  shift: [0.004, -0.002] as [number, number],
-  yaw: 0.045,
-  roll: 0.035,
-  /** The stride's sway on the hands, against the yumi's (SWAY). */
-  stride: 1.25,
-};
-
-/** How much further a bomb's weight sways the hand. */
-const HEFT = 1.9;
-
 /** The fists' life at `clock` (s), `still` 0 walking to 1 standing: an offset in camera space and a turn of the hand's directions. */
 export const lifeOf = (clock: number, still: number) => {
   const breath = Math.sin(TAU * BREATH_HZ * clock);
-  const drift = Math.sin(TAU * 0.1 * clock + 0.9) + 0.35 * Math.sin(TAU * 0.157 * clock + 2.3);
-  const shift = Math.sin(TAU * 0.037 * clock + 0.4) ** 3;
+  const [d1, d2, sh] = [WAVES.drift, WAVES.drift2, WAVES.shift];
+  const drift =
+    Math.sin(TAU * d1[0] * clock + d1[1]) + d2[0] * Math.sin(TAU * d2[1] * clock + d2[2]);
+  const shift = Math.sin(TAU * sh[0] * clock + sh[1]) ** 3;
   const off: Vec3 = [
     (LIFE.drift * drift + LIFE.shift[0] * shift) * still,
     (LIFE.breath * breath + LIFE.shift[1] * Math.abs(shift)) * still,
-    0.4 * LIFE.breath * breath * still,
+    WAVES.forward * LIFE.breath * breath * still,
   ];
+  const [y1, y2, r1] = [WAVES.yaw, WAVES.yaw2, WAVES.roll];
   const yaw =
-    LIFE.yaw * (Math.sin(TAU * 0.13 * clock + 1.1) + 0.4 * Math.sin(TAU * 0.29 * clock)) * still;
-  const roll = LIFE.roll * (Math.sin(TAU * 0.083 * clock + 2.7) + 0.5 * breath) * still;
+    LIFE.yaw *
+    (Math.sin(TAU * y1[0] * clock + y1[1]) + y2[0] * Math.sin(TAU * y2[1] * clock)) *
+    still;
+  const roll =
+    LIFE.roll * (Math.sin(TAU * r1[0] * clock + r1[1]) + WAVES.rollBreath * breath) * still;
   const nod = LIFE.nod * breath * still;
   const [cy, sy, cr, sr, cn, sn] = [yaw, roll, nod].flatMap(a => [Math.cos(a), Math.sin(a)]);
   /** A camera-space direction turned by the yaw (about up), the roll (about the look), the nod. */
@@ -143,26 +131,13 @@ export const lifeOf = (clock: number, still: number) => {
 };
 
 /**
- * The way the hand comes up into its hold as it is taken (`take` 0 to 1): bowed out to the right,
- * down and back at its middle, so it swings in rather than slides; the wrist trails, the fingers
- * down, and catches up at the end.
- */
-export const TAKE = { bow: [0.05, -0.04, -0.03] as Vec3, wrist: [0, -0.5, -0.3] as Vec3 };
-
-/**
- * The settle of the hand back in its hold after a throw: a dip that overshoots the hold and dies
- * away (metres in camera space at its start, its rate in radians a second and its decay a second).
- */
-export const SETTLE = { by: [0.006, -0.014, 0.008] as Vec3, rate: 13, decay: 6 };
-
-/**
  * The settle's offset `since` seconds after the click of a throw of `kind` (0 once it has died
  * away): from two thirds of the way back, as the hand lands on its hold.
  */
 export const settleOf = (kind: number, since: number): Vec3 => {
   const m = OWN[kind];
-  const t = m ? since - (m.out[0] + (2 / 3) * (m.out[1] - m.out[0])) : -1;
-  if (t <= 0 || t > 1.5) {
+  const t = m ? since - (m.out[0] + SETTLE_FROM * (m.out[1] - m.out[0])) : -1;
+  if (t <= 0 || t > SETTLE_SPAN) {
     return [0, 0, 0];
   }
   return mix([0, 0, 0], SETTLE.by, Math.exp(-SETTLE.decay * t) * Math.sin(SETTLE.rate * t));
@@ -183,11 +158,11 @@ export const gripArm = (
   since = Infinity,
 ): number => {
   const h = HOLDS[kind];
-  if (!h || take < 0.002) {
+  if (!h || take < UNTAKEN) {
     return 0;
   }
   const { off: o0, spin: s0 } = swayOf({ ...stride, amp: stride.amp * LIFE.stride }, 0, FLOAT);
-  const life = lifeOf(stride.clock, 1 - Math.min(1, stride.amp * 4));
+  const life = lifeOf(stride.clock, 1 - Math.min(1, stride.amp * WALK_STILL));
   // A bomb weighs on the hand: it sways further.
   const off = add(o0, mix([0, 0, 0], life.off, h.ball ? HEFT : 1));
   const sway = (v: Vec3) => life.spin(s0(v));
@@ -205,7 +180,7 @@ export const gripArm = (
     J.ARM_R,
     at,
     turn(sway(h.g)),
-    turn([0.6, -1, -0.3]),
+    turn(ELBOW),
     turn(sway(fing)),
     h.ball ?? FIST,
     h.ball ? [0, 1] : [SL, CL],
@@ -216,15 +191,7 @@ export const gripArm = (
   return h.curl;
 };
 
-/** How far out the fingers fan as the hand opens at the end of a throw (hands()' spread). */
-export const OPEN_SPREAD = 2.2;
-/** How closed the open hand is. */
-export const OPEN_CURL = 0.08;
-
 const R = HOLDS[THROWN.SHURIKEN];
-/** The handle's way as a throw goes: up and forward as a gun's grip (throwArm()'s). */
-const UP: Vec3 = unit([0, 1, 1]);
-
 /**
  * The own view's throws (the user, 2026-12-03: natural and human), from the click: each starts on
  * its hold, draws back out of the view or across it (the anticipation, easing in), whips through
@@ -237,18 +204,13 @@ export const OWN: Record<number, Motion> = {
   // held a moment, then flicked out ahead and to the right.
   [THROWN.SHURIKEN]: {
     keys: [
-      [0, R.at, [0.6, -1, -0.3], R.g],
-      [0.06, [-0.06, -0.165, 0.35], [0.6, -1, -0.1], unit([-0.8, -0.3, 0.2]), PACE.IN],
-      [0.11, [-0.13, -0.15, 0.3], [0.6, -1, 0], unit([-0.6, -0.5, -0.4]), PACE.OUT],
-      [0.135, [-0.135, -0.147, 0.295], [0.6, -1, 0], unit([-0.58, -0.5, -0.45])],
-      [AT.SHURIKEN, [0.05, -0.14, 0.46], [1, -0.6, 0], unit([0.2, 0.3, 1]), PACE.IN],
-      [0.25, [0.19, -0.14, 0.55], [1, -0.6, -0.3], UP, PACE.OUT],
-      [0.32, [0.2, -0.16, 0.52], [1, -0.6, -0.3], UP],
+      [0, R.at, ELBOW, R.g],
+      ...FLICK.keys.map(([t, at, pole, g, ...pace]): Key => [t, at, pole, unit(g), ...pace]),
     ],
-    in: 0.001,
-    out: [0.32, 0.74],
+    in: FLICK.in,
+    out: FLICK.out,
     release: AT.SHURIKEN,
-    fade: 0.03,
+    fade: FLICK.fade,
   },
   [THROWN.BOMB]: BOMBS.BOMB,
   [THROWN.SMOKE]: BOMBS.SMOKE,
@@ -259,6 +221,6 @@ export const openOf = (m: Motion, t: number): number => {
   const e = (x: number) => x * x * (3 - 2 * x);
   const c = (x: number) => Math.min(1, Math.max(0, x));
   // Closed on the next one as it takes it, or on its way back.
-  const [from, to] = m.grab ? [m.grab - 0.08, m.grab] : m.out;
-  return e(c((t - m.release) / 0.04)) * (1 - e(c((t - from) / (to - from))));
+  const [from, to] = m.grab ? [m.grab - CLOSING, m.grab] : m.out;
+  return e(c((t - m.release) / OPENING)) * (1 - e(c((t - from) / (to - from))));
 };

@@ -8,6 +8,7 @@ import { TICK_HZ } from '../../shared/constants/core';
 import { reaping } from '../../shared/ninja/hook';
 import { HAND, SMOKE_MARK, windOf } from '../../shared/ninja/throw';
 import type { PlayerState } from '../../shared/types';
+import { LATE } from './data/throw';
 
 /** The weapons thrown: as gun.ts names the hand's slots (2 the rail gun's: the kusarigama's chain, 3 the rifle's, 4 the pistol's), 5 the smoke bomb. */
 export const THROWN = { HOOK: 2, BOMB: 3, SHURIKEN: 4, SMOKE: 5 } as const;
@@ -58,9 +59,6 @@ export const newWind = (): Wind => ({
 
 /** One tick, in seconds. */
 const TICK = 1 / TICK_HZ;
-
-/** A released throw whose wind-up was never seen (a late snapshot) is drawn from its release. */
-const LATE = 0.25;
 
 /** Moves the clock of `w` on by `dt` seconds for the state `p`. */
 export const windOn = (w: Wind, p: PlayerState, dt: number) => {

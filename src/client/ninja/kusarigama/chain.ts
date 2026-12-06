@@ -7,34 +7,31 @@ import type { Vec3 } from '../../mesh';
 import { room } from '../../verts';
 import type { Out } from '../../verts';
 import type { Lod } from '../../shape/cache';
+import {
+  ASIDE,
+  BAR,
+  BARS,
+  DULL,
+  GROW,
+  HAND,
+  HANGS,
+  HELD_LINE,
+  LINE,
+  LINK,
+  LINK_SIDES,
+  MOST,
+  PIECES,
+  RINGS,
+  SHORTEST,
+  STEEL,
+} from './data';
 
-/** Metres a link takes along the chain, its own length, its width and its wire's radius. */
-const LINK = { pitch: 0.027, long: 0.037, wide: 0.0215, wire: 0.0034 };
-/** Within these metres of the eye a link is whole, then a flat bar, then the line takes over. */
-const [RINGS, BARS] = [0.95, 3.6];
-/** The whole links and the bars a chain in flight has at most: past them the cheaper kind takes over. */
-const MOST = [9, 24];
-/** The same for one that goes past the eye: the whole ones where it does. */
-export const PAST = [18, 0];
-/** The whole links of a chain in hand at most. */
-const HAND = 20;
+export { PAST } from './data';
+
 /** From a link's middle to what its end hangs on. */
 const END = LINK.long / 2 - LINK.wire;
-/**
- * In flight the links are larger the further they are from the eye, from `from` metres on, `per` a
- * metre, up to `most` times: at their true size the own chain, nearly end on, was lost against the roof.
- */
-const GROW = { from: 0.6, per: 0.9, most: 2.6 };
-/** Another's chain, seen from the side, grows no more than this: as wide as the line it runs into. */
-const ASIDE = 1.3;
-/** The line: a segment's length (m), and its radius: this much a metre of distance, never under the wire. */
-const LINE = { long: 0.6, per: 0.0028, least: 0.0055 };
-/** A link's steel, and the line's: darker, as the light between the links is lost in it. */
-const STEEL = [0.5, 0.52, 0.56];
-const DULL = [0.32, 0.33, 0.36];
 
-/** The pieces its curve is measured in, and the scratch for their lengths. */
-const PIECES = 12;
+/** The scratch for the lengths of its curve's pieces. */
 const upTo = new Float64Array(PIECES + 1);
 
 /** Scratch: a bar's steel `d` metres away, from the links' to the line's. */
@@ -50,7 +47,7 @@ const darker = (d: number) => {
 /** A shape's corners: position (across, up, along) and normal, six numbers each. */
 const ringLink = (() => {
   const v: number[] = [];
-  const [round, sides] = [6, 3];
+  const [round, sides] = LINK_SIDES;
   const { long, wide, wire } = LINK;
   const at = (i: number, j: number) => {
     const a = (i * 2 * Math.PI) / round;
@@ -86,7 +83,7 @@ const ringLink = (() => {
 /** A bar near as wide and as thick as a link, thickest at its middle: each a quarter turn from the last, they read as links. */
 const barLink = (() => {
   const v: number[] = [];
-  const [x, y, z] = [LINK.wide * 0.38, LINK.wire * 1.5, LINK.long / 2 - LINK.wire];
+  const [x, y, z] = [LINK.wide * BAR[0], LINK.wire * BAR[1], LINK.long / 2 - LINK.wire];
   const l = Math.hypot(1 / x, 1 / y);
   for (let k = 0; k < 4; k++) {
     const [a, b] = [k & 1 ? 1 : -1, k & 2 ? 1 : -1];
@@ -183,7 +180,7 @@ const prism = (out: Out, a: Vec3, b: Vec3, ra: number, rb: number, s: Vec3, n: V
 export const chain = (out: Out, a: Vec3, b: Vec3, sag: number, eye: Vec3 | Lod, most = MOST) => {
   const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   const l = Math.hypot(dx, dy, dz);
-  if (l < 0.01) {
+  if (l < SHORTEST) {
     return;
   }
   // The curve's length up to each of its pieces: the links are as far apart on its steep ends.
@@ -226,7 +223,7 @@ export const chain = (out: Out, a: Vec3, b: Vec3, sag: number, eye: Vec3 | Lod, 
     t[1] /= n;
     t[2] /= n;
     // Square to it: across the vertical, or across x for a chain that hangs.
-    const flat = Math.abs(t[1]) < 0.95;
+    const flat = Math.abs(t[1]) < HANGS;
     side[0] = flat ? -t[2] : 0;
     side[1] = flat ? 0 : t[2];
     side[2] = flat ? t[0] : -t[1];
@@ -276,7 +273,7 @@ export const chain = (out: Out, a: Vec3, b: Vec3, sag: number, eye: Vec3 | Lod, 
     const next = Math.min(s + LINE.long, long);
     const q = point(next);
     const far = Math.hypot(q[0] - e[0], q[1] - e[1], q[2] - e[2]);
-    const r = (x: number) => Math.max(LINE.least, lod < 0 ? x * LINE.per : LINE.least * 1.6);
+    const r = (x: number) => Math.max(LINE.least, lod < 0 ? x * LINE.per : LINE.least * HELD_LINE);
     prism(out, tied ? point(s - tied) : p, q, r(d), r(far), side, up);
     tied = 0;
     s = next;

@@ -8,9 +8,9 @@ import type { Out } from '../verts';
 import { arrow, shuriken } from './arms';
 import { TIED, plumb } from './kusarigama/draw';
 import { chain } from './kusarigama/chain';
+import { ARROW_BACK, FLYING_SHURIKEN, SAG, SHORT, SPIN } from './data/flight';
 
-/** Turns a second: a shuriken's spin. */
-export const SPIN = { shuriken: 4.5 };
+export { SPIN } from './data/flight';
 
 /** Appends the flying projectile of `power` at `p` going along the unit `d`, at `clock` seconds. */
 export const flying = (out: Out, p: Vec3, d: Vec3, power: number, clock: number) => {
@@ -23,10 +23,10 @@ export const flying = (out: Out, p: Vec3, d: Vec3, power: number, clock: number)
     const [c, s] = [Math.cos(a), Math.sin(a)];
     const rs = r.map((v, i) => v * c - f[i] * s) as Vec3;
     const fs = f.map((v, i) => v * c + r[i] * s) as Vec3;
-    place(out, shuriken(1), p, [rs, u, fs], [0, 0, 0], 1.25);
+    place(out, shuriken(1), p, [rs, u, fs], [0, 0, 0], FLYING_SHURIKEN);
   } else if (power >= ARROW && power <= ARROW_FULL) {
     // Its head at the ball: the shaft behind it.
-    place(out, arrow(1), p, [r, u, f], [0, 0, -0.81], 1);
+    place(out, arrow(1), p, [r, u, f], [0, 0, ARROW_BACK], 1);
   }
 };
 
@@ -37,11 +37,12 @@ export const flying = (out: Out, p: Vec3, d: Vec3, power: number, clock: number)
 export const reeling = (out: Out, hand: Vec3, p: Vec3, power: number, eye: Vec3) => {
   const to = sub(p, hand);
   const l = Math.hypot(...to);
-  if (l < 0.05) {
+  if (l < SHORT) {
     return;
   }
   const d = unit(to);
-  const sag = power === HOOKED || power === HOOK_FAST ? 0 : l * (power === HOOK ? 0.025 : 0.045);
+  const sag =
+    power === HOOKED || power === HOOK_FAST ? 0 : l * (power === HOOK ? SAG.out : SAG.back);
   // The weight's point at the ball, its tail on the chain.
   const tail = add(p, mix([0, 0, 0], d, -Math.min(TIED, l)));
   chain(out, hand, tail, sag, eye);

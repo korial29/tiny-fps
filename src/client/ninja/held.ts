@@ -15,14 +15,7 @@ import { chargeOf } from './eased';
 import type { Hold } from './pose';
 import { THROWN } from './throw';
 import type { Throw } from './throw';
-
-/**
- * How much larger the shuriken is in the own hand than in another's (the user, 2026-12-03): seen
- * from the eye at arm's length its true size read as a toy; the thrown ones keep theirs.
- */
-const OWN_SIZE = 1.4;
-/** How much larger the bomb is in the hand of a runner seen from afar. */
-const FAR_SIZE = 1.35;
+import { FAR_SIZE, LEVEL, OWN_SIZE, PINCHED_AT } from './data/held';
 
 /**
  * The yumi's frame in a hand along `axes`: a bow is held upright whatever the hand's roll (the gun
@@ -30,7 +23,7 @@ const FAR_SIZE = 1.35;
  * points at the ground.
  */
 const upright = ([, u, f]: [Vec3, Vec3, Vec3]): [Vec3, Vec3, Vec3] => {
-  const level = Math.hypot(f[0], f[2]) > 0.3 ? f : u;
+  const level = Math.hypot(f[0], f[2]) > LEVEL ? f : u;
   const n = Math.hypot(level[0], level[2]) || 1;
   const h: Vec3 = [level[0] / n, 0, level[2] / n];
   return [[-h[2], 0, h[0]], [0, 1, 0], h];
@@ -87,6 +80,6 @@ export const heldNinja = (
     }
   } else if (kind == 4 && (p?.sideMag ?? 1) > 0 && !gone) {
     // Between the thumb and the fingers, its face toward the look.
-    place(out, shuriken(lod), at, axes, [0, 0.03, 0.05], lod == 2 ? OWN_SIZE : 1);
+    place(out, shuriken(lod), at, axes, PINCHED_AT, lod == 2 ? OWN_SIZE : 1);
   }
 };

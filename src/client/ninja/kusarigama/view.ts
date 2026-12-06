@@ -16,6 +16,17 @@ import { OWN_HOLDS, SEEN_HOLDS, hookArms } from './arms';
 import { beatOf } from './beat';
 import type { Beat, Reel } from './beat';
 import { CHAIN_CURL, HOLD, outlet } from './wrist';
+import {
+  APART,
+  BREATH,
+  FULL_STRIDE,
+  LOW,
+  OWN_SWAY,
+  SEEN_EYE,
+  STEP_SWAY,
+  SWINGS,
+  WALK_STILL,
+} from './data';
 
 /** The kusarigama in hand as last posed. */
 export interface Held {
@@ -30,20 +41,18 @@ export interface Held {
   swing: Vec3;
 }
 
-/** How far under its hold it goes to be put away (m): tall, it stood in front of the katana drawn. */
-const LOW = 0.9;
-
 /** Whether `p` holds it. */
 export const hookIn = (p: PlayerState) => throwHand(p) == THROWN.HOOK;
 
 /** How the weight swings: its own slow circle, and the stride's. */
 const leanOf = ({ clock, phase, amp }: Stride): [number, number] => [
-  0.09 * Math.sin(clock * 2.3) + 0.4 * amp * Math.sin(TAU * phase),
-  0.07 * Math.sin(clock * 1.7 + 1) + 0.3 * amp * Math.cos(TAU * phase),
+  SWINGS.x[0] * Math.sin(clock * SWINGS.x[1]) + SWINGS.stride[0] * amp * Math.sin(TAU * phase),
+  SWINGS.z[0] * Math.sin(clock * SWINGS.z[1] + SWINGS.z[2]) +
+    SWINGS.stride[1] * amp * Math.cos(TAU * phase),
 ];
 
 /** The left fist's sway is the right one's at its own pace and start (guard.ts): they never move as one. */
-const apart = (s: Stride): Stride => ({ ...s, clock: s.clock * 0.83 + 11.3 });
+const apart = (s: Stride): Stride => ({ ...s, clock: s.clock * APART.pace + APART.start });
 
 /** Poses both arms of `q` on it in his own view, `take` of the way, and closes his hands in `curls`. */
 export const hookView = (
@@ -57,11 +66,11 @@ export const hookView = (
   curls: number[],
 ): Held => {
   const beat = beatOf(w, reel);
-  const still = 1 - Math.min(1, stride.amp * 4);
+  const still = 1 - Math.min(1, stride.amp * WALK_STILL);
   // Off its hold it comes up from under the view.
   const low: Vec3 = [0, -LOW * (1 - take), 0];
   const float = (s: Stride): Vec3 =>
-    add(add(swayOf(s, 0, 0.3).off, lifeOf(s.clock, still).off), low);
+    add(add(swayOf(s, 0, OWN_SWAY).off, lifeOf(s.clock, still).off), low);
   hookArms(q, OWN_HOLDS, beat, eye, turn, take, stride.clock, [
     float(apart(stride)),
     float(stride),
@@ -98,10 +107,10 @@ export const hookRunner = (
     : basis(p.yaw, p.pitch * aim);
   const turn = (v: Vec3): Vec3 =>
     [0, 1, 2].map(i => r[i] * v[0] + u[i] * v[1] + f[i] * v[2]) as Vec3;
-  const eye = add(head, turn([0, 0, 0.08]));
-  const stride = { clock, phase, amp: Math.min(1, Math.hypot(p.vx, p.vz) / 9) };
-  const step = 0.05 * stride.amp * Math.sin(TAU * phase);
-  const breath = 0.006 * Math.sin(clock * 1.6);
+  const eye = add(head, turn([0, 0, SEEN_EYE]));
+  const stride = { clock, phase, amp: Math.min(1, Math.hypot(p.vx, p.vz) / FULL_STRIDE) };
+  const step = STEP_SWAY * stride.amp * Math.sin(TAU * phase);
+  const breath = BREATH[0] * Math.sin(clock * BREATH[1]);
   hookArms(pose, SEEN_HOLDS, beat, eye, turn, reel.take, clock, [
     [0, breath, step],
     [0, breath, -step],

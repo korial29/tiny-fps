@@ -1,21 +1,16 @@
 // The ninja's smoke bombs burst into a cloud (the user, 2026-11-30): soft grey balls of smoke that
 // swell out to SMOKE_R in a second, hang thick, then thin out over the last of SMOKE_TICKS. Drawn
 // as smoke (layer -3: see-through, its opacity in green; it casts nothing). No DOM.
-import { SMOKE_R, SMOKE_TICKS } from '../../shared/ninja/constants';
-import { TICK_HZ } from '../../shared/constants/core';
+import { SMOKE_R } from '../../shared/ninja/constants';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
+import { BALLS, CLOUD, DOME, GROW, MOST, OPACITY, SEED, SPHERE_CUT } from './data/smoke';
 
-/** Seconds a cloud lasts, takes to swell and takes to thin out at its end. */
-export const CLOUD = { life: SMOKE_TICKS / TICK_HZ, swell: 1, fade: 2.5 };
-/** Balls in a cloud: enough to hide a man, few enough to draw cheaply. */
-const BALLS = 14;
-/** Clouds at once at most: the oldest goes. */
-const MOST = 6;
+export { CLOUD } from './data/smoke';
 
 /** A ball of radius 1 in a few bands and slices, smooth, to be scaled and moved. */
 const SPHERE: number[] = (() => {
-  const [bands, slices] = [4, 6];
+  const [bands, slices] = SPHERE_CUT;
   const v: number[] = [];
   const at = (i: number, j: number) => {
     const [a, b] = [(Math.PI * i) / bands, (2 * Math.PI * j) / slices];
@@ -51,7 +46,7 @@ export interface Clouds {
 
 export const createClouds = (): Clouds => {
   let clouds: Cloud[] = [];
-  let seed = 7;
+  let seed = SEED;
   const rnd = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
@@ -65,9 +60,9 @@ export const createClouds = (): Clouds => {
         const [a, h, r] = [rnd() * 6.283, rnd(), Math.sqrt(rnd())];
         // A dome on the roof: wider than tall, most of it low.
         return [
-          [Math.cos(a) * r * 0.75, h * h * 0.7, Math.sin(a) * r * 0.75],
-          0.35 + 0.25 * rnd(),
-          0.5 + 0.2 * rnd(),
+          [Math.cos(a) * r * DOME.wide, h * h * DOME.high, Math.sin(a) * r * DOME.wide],
+          DOME.size[0] + DOME.size[1] * rnd(),
+          DOME.grey[0] + DOME.grey[1] * rnd(),
         ];
       });
       clouds = [...clouds, { at: [at[0], at[1], at[2]] as Vec3, age: 0, balls }].slice(-MOST);
@@ -82,13 +77,25 @@ export const createClouds = (): Clouds => {
       for (const c of clouds) {
         const k = density(c.age);
         // It swells fast and goes on spreading a little while it hangs.
-        const grow = SMOKE_R * (0.4 + 0.6 * Math.min(1, c.age / CLOUD.swell) + 0.04 * c.age);
+        const grow =
+          SMOKE_R * (GROW[0] + GROW[1] * Math.min(1, c.age / CLOUD.swell) + GROW[2] * c.age);
         for (const [o, size, grey] of c.balls) {
           const s = size * grow;
           const m = [0, 1, 2].map(i => c.at[i] + o[i] * grow);
           for (let i = 0; i < SPHERE.length; i += 3) {
             const [x, y, z] = [SPHERE[i], SPHERE[i + 1], SPHERE[i + 2]];
-            out.push(m[0] + x * s, m[1] + y * s, m[2] + z * s, x, y, z, grey, 0.8 * k, -3, grey);
+            out.push(
+              m[0] + x * s,
+              m[1] + y * s,
+              m[2] + z * s,
+              x,
+              y,
+              z,
+              grey,
+              OPACITY * k,
+              -3,
+              grey,
+            );
           }
         }
       }

@@ -5,11 +5,12 @@
 // piece of their own, built once for the right shoulder and mirrored: carried at the arm's joint,
 // turned as the collarbone is and a little as the arm (so it lifts when the arm does). And his collar,
 // on the chest at the neck's foot (collar.ts).
-import { FORGED, GLOSS, STRIDE } from '../mesh';
+import { FORGED, GLOSS, STRIDE, cross, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
+import { slopes } from '../shape/normal';
 import { COLLAR_CLOTH, collar } from './collar';
 import { HOLE, LACE, LACE_DARK, LACE_SHADE, PUNCHED, lacing } from './lacing';
 import { ID, ORIGIN, mesh } from '../store';
@@ -123,13 +124,8 @@ const at = (i: number, u: number, v: number, d = 0): Vec3 => {
 
 /** The lame's top's normal at `u`, `v`, off its slopes: shaded round, not in facets. */
 const atN = (i: number, u: number, v: number): Vec3 => {
-  const e = 1e-3;
   // At its tip its sides meet: the slopes just short of it.
-  v = Math.min(v, 0.995);
-  const [p, q] = [at(i, Math.min(u + e, 1), v), at(i, Math.max(u - e, -1), v)];
-  const [f, g] = [at(i, u, Math.min(v + e, 1)), at(i, u, Math.max(v - e, 0))];
-  const [s, t] = [p.map((c, j) => c - q[j]), f.map((c, j) => c - g[j])];
-  const n = [s[1] * t[2] - s[2] * t[1], s[2] * t[0] - s[0] * t[2], s[0] * t[1] - s[1] * t[0]];
+  const n = slopes((a, b) => at(i, a, b), u, Math.min(v, 0.995), 1e-3, [-1, 0], [1, 1]);
   const k = (Math.hypot(...n) || 1) * (n[1] < 0 ? -1 : 1);
   return [n[0] / k, n[1] / k, n[2] / k];
 };
@@ -219,11 +215,7 @@ const bell = (u: number, v: number, d = 0): Vec3 => {
 };
 /** Its outer face's normal there, off its slopes: smooth shading, no facets. */
 const bellN = (u: number, v: number): Vec3 => {
-  const e = 1e-3;
-  const [p, q] = [bell(u + e, v), bell(u - e, v)];
-  const [f, g] = [bell(u, Math.min(v + e, 1)), bell(u, Math.max(v - e, 1e-4))];
-  const [s, t] = [p.map((c, i) => c - q[i]), f.map((c, i) => c - g[i])];
-  const n = [s[1] * t[2] - s[2] * t[1], s[2] * t[0] - s[0] * t[2], s[0] * t[1] - s[1] * t[0]];
+  const n = slopes(bell, u, v, 1e-3, [-Infinity, 1e-4], [Infinity, 1]);
   const k = Math.hypot(...n);
   // At its top the slopes round it are nil: up.
   return k < 1e-12 ? [0, 1, 0] : [n[0] / k, n[1] / k, n[2] / k];
@@ -291,8 +283,7 @@ const make = (far: boolean) => {
   const quad = (p: Vec3[], shade: number) => {
     // Its normal off its diagonals; its corners wound to face that way. Where the lame's sides meet
     // at its tip a quad can close to a point: up, then (it draws nothing).
-    const [e, f] = [p[2].map((c, j) => c - p[0][j]), p[1].map((c, j) => c - p[3][j])];
-    const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+    const n = cross(sub(p[2], p[0]), sub(p[1], p[3]));
     const k = Math.hypot(...n);
     const [nx, ny, nz] = k > 1e-12 ? [n[0] / k, n[1] / k, n[2] / k] : [0, 1, 0];
     [0, 2, 1, 0, 3, 2].forEach(i => out.push(...p[i], nx, ny, nz, shade));

@@ -57,6 +57,24 @@ tests. Keep new code small and in folders.
   their own file (`constants.ts`, `types.ts`) that the others import.
 - Update the paths in `docs/` and `scripts/size.mjs` when a file moves.
 
+The architecture refactor ([plan](docs/REFACTOR.md)) adds six rules:
+
+- **Data apart from methods.** A tuned number (radius, exponent, colour, row
+  count) lives in the feature's `data.ts` with its comment; builders read it
+  and call the kit.
+- **One copy of each helper.** Use `mesh.ts`, `src/client/shape/` and
+  `src/shared/maths/` (see [Kit](docs/ARCHITECTURE.md#kit)). Ask the main
+  session for a missing primitive instead of writing a local one.
+- **Keep the hubs' names.** `mesh.ts`, `rig.ts`, `verts.ts`,
+  `shared/types.ts`, `shared/world.ts`, `shared/beach.ts` and `shared/moon.ts`
+  keep every exported name: add, never rename or move out.
+- **Per-frame code keeps its speed.** Benchmark anything built or placed each
+  frame before and after; revert a slowdown.
+- **Move flat files into folders only in PR 8**, so the lots that port them
+  do not conflict.
+- **Keep the dated comments** that record the user's decisions; move them
+  with the numbers they explain.
+
 ## Working on a subsystem
 
 - **Simulation and networking.** Start in `src/shared/room.ts`,

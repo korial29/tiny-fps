@@ -1,7 +1,8 @@
 // Landfall's headlands (docs/BEACH.md): the rocks of ROCKS and those drawn only past them, in granite.
 import { FRAME, ROCKS, ZED, blockOf } from '../../shared/beach';
 import { rockMid } from '../../shared/moon';
-import { hash, noise } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
+import { noise } from '../../shared/maths/noise';
 import { STRIDE } from '../mesh';
 import { stone } from '../stone';
 import { sm } from './constants';

@@ -7,8 +7,11 @@ import { tube } from '../gun/loft';
 import type { Paint, Station } from '../gun/loft';
 import { SATIN, SATIN_ALONG, WOOD, WOOD_ALONG } from './glsl';
 import type { Vec3 } from '../mesh';
-import { FEATHER, NINJA_IRON, NINJA_STEEL, lathe, layer, once, ring, rod, scale } from './parts';
-import type { Lod } from './parts';
+import { once } from '../shape/cache';
+import type { Lod } from '../shape/cache';
+import { layer } from '../shape/emit';
+import { lathe, ring, rod } from '../shape/lathe';
+import { FEATHER, NINJA_IRON, NINJA_STEEL, scale } from './parts';
 
 /**
  * The bow (the user, 2026-12-02: a modern take-down recurve, not a yumi; the name stays): a riser

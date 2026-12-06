@@ -8,7 +8,7 @@
 // baked, drawn only, in the plan's frame (bunker/index.ts turns it): he sits clear of where a
 // runner presses the button.
 import { BUNKER, ZED } from '../../shared/beach';
-import { noise } from '../../shared/relief';
+import { noise } from '../../shared/maths/noise';
 import { STILL } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';

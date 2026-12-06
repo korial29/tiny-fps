@@ -7,7 +7,7 @@ import { place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { arrow, bowSight, shuriken, yumi } from './arms';
-import type { Lod } from './arms';
+import type { Lod } from '../shape/cache';
 import { burning, fuseOf } from './bomb/fuse';
 import { bomb, smokeBomb } from './bomb/model';
 import { SWITCH } from './bomb/motions';

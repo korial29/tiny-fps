@@ -3,8 +3,8 @@
 import { aim, basis, dress, place, smooth, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
-import { layer } from '../parts';
-import type { Lod } from '../parts';
+import { layer } from '../../shape/emit';
+import type { Lod } from '../../shape/cache';
 import { FUSE, bomb, smokeBomb } from './model';
 
 /** A grain of light, 1 m in radius, to place at its size. */

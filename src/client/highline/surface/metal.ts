@@ -1,5 +1,5 @@
 // Highline's steel and paint: x and y metres from a 4 m tile's corner, y up (concrete.ts).
-import { hash } from '../../textures';
+import { hash } from '../../../shared/maths/hash';
 import { put, type Layer } from './concrete';
 import { HS } from './ids';
 import { clamp, fbm, grain, lattice, smooth } from './noise';

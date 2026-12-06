@@ -1,5 +1,6 @@
 // Landfall's islets (docs/BEACH.md): granite behind the tail, their form and the boxes they collide with.
-import { hash, noise } from '../relief';
+import { hash } from '../maths/hash';
+import { noise } from '../maths/noise';
 import { MID, type V3 } from './constants';
 import { FRAME } from './frame';
 import { sm, walked } from './ground';

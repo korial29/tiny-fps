@@ -2,7 +2,8 @@
 
 import { PLAYER_H, STEP_H } from '../constants/core';
 import { box } from '../moonbase';
-import { hash, noise } from '../relief';
+import { hash } from '../maths/hash';
+import { noise } from '../maths/noise';
 import { c1 } from './rift';
 import type { Brush } from '../world';
 import { STONE } from './constants';

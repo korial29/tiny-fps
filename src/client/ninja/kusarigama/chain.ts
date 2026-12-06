@@ -6,7 +6,7 @@ import { SHINE, STRIDE } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { room } from '../../verts';
 import type { Out } from '../../verts';
-import type { Lod } from '../parts';
+import type { Lod } from '../../shape/cache';
 
 /** Metres a link takes along the chain, its own length, its width and its wire's radius. */
 const LINK = { pitch: 0.027, long: 0.037, wide: 0.0215, wire: 0.0034 };

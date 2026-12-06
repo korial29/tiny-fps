@@ -2,7 +2,7 @@
 // nose. Faceted on purpose: each ring's points stand in or out at random and every triangle keeps
 // its own normal and shade, so the light breaks on it as on charcoal's cracked blocks. Lit paint.
 import { TAU } from '../../shared/physics';
-import { hash } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 import { BARK, onLayer } from '../foliage/layers';
 import { aim, dress, segment, smooth, unit } from '../mesh';
 import type { Vec3 } from '../mesh';

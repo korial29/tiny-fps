@@ -2,7 +2,7 @@
 // it, and the shared shapes and colours of its parts.
 import { FRAME, HULL, ZED } from '../../shared/beach';
 import { TAU } from '../../shared/physics';
-import { noise } from '../../shared/relief';
+import { noise } from '../../shared/maths/noise';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 

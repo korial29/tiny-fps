@@ -5,11 +5,13 @@
 // level of detail (0 far, 1 near, 2 in hand).
 import { TAU } from '../../shared/physics';
 import { SHINE, basis, place, solid } from '../mesh';
-import { NINJA_IRON, NINJA_STEEL, layer, once, ring } from './parts';
-import type { Lod } from './parts';
+import { once } from '../shape/cache';
+import type { Lod } from '../shape/cache';
+import { layer } from '../shape/emit';
+import { ring } from '../shape/lathe';
+import { NINJA_IRON, NINJA_STEEL } from './parts';
 
 export { BAMBOO, CORD, FEATHER, LACQUER, NINJA_IRON, NINJA_STEEL } from './parts';
-export type { Lod } from './parts';
 export * from './bow';
 
 /**

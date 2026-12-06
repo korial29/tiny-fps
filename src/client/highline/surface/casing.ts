@@ -1,6 +1,6 @@
 // The casing of Highline's air-conditioning plant (highline/plant.ts): off-white painted sheet
 // metal, its sides and its lid. x and y metres from a 4 m tile's corner, y up (concrete.ts).
-import { hash } from '../../textures';
+import { hash } from '../../../shared/maths/hash';
 import { put, type Layer } from './concrete';
 import { HS } from './ids';
 import { clamp, fbm, lattice, len, smooth } from './noise';

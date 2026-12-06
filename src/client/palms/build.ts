@@ -1,7 +1,7 @@
 // Landfall's palms by instance (types.ts, instances/): the variants built once, and each palm the
 // forest plants written as the few numbers the vertex shader draws it from (glsl.ts).
 import { TAU } from '../../shared/physics';
-import { hash } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 import { DRY, burn } from '../jungle/constants';
 import { palm } from '../jungle/models';
 import { BARK as WOOD } from '../foliage/layers';

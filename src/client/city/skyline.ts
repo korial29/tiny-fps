@@ -7,7 +7,7 @@ import type { Brush, WorldDef } from '../../shared/world';
 import { dress, place, segment, smooth } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { FAR, MARKS, ROAD, SCALE, STREET, grid, scale } from './street';
-import { hash } from '../textures';
+import { hash } from '../../shared/maths/hash';
 
 const SEED = 8;
 /** The side of a tower's lot, metres: a block is cut into lots about this big. */

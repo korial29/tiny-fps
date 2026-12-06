@@ -2,7 +2,8 @@
 // lagoon, drawn once with the land. Each is placed on the relief's ground and mirrored about the
 // centre line, so both halves look alike. No DOM.
 import { FRAME, HULL, ZED } from '../../shared/beach';
-import { ground, hash, raise } from '../../shared/relief';
+import { ground, raise } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 import type { World, WorldDef } from '../../shared/world';
 import { basis, dress, place, smooth } from '../mesh';
 import type { Vec3 } from '../mesh';

@@ -4,7 +4,10 @@
 // and a domed rivet at each temple point. Built on the guard's surface handed in, so it follows
 // whatever shape mask.ts gives the shell.
 import { RIVET, ROWS } from '../armor/lip';
+import { cross, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { slopes } from '../shape/normal';
+import { along, neg } from '../shape/vec';
 import { RIM } from './pads';
 
 /** The bead: how far in from the shell's edge it reaches and how high it stands (m): the breastplate's lip, smaller. */
@@ -13,19 +16,6 @@ export const BEAD = { w: 0.0042, h: 0.0011 };
 export const STUD = { x: 0.9, v: 0.06, k: 0.75 };
 /** Shades of the edging, as shares of the shell's colour: the bead's crest, its inner band, the rivets' rim and crown. */
 export const EDGING = [RIM * 0.92, 0.7, RIM * 1.05, RIM * 1.2];
-
-const sub = (p: Vec3, q: Vec3): Vec3 => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
-const add = (p: Vec3, q: Vec3, k = 1): Vec3 => [p[0] + q[0] * k, p[1] + q[1] * k, p[2] + q[2] * k];
-const unit = (m: Vec3): Vec3 => {
-  const l = Math.hypot(...m) || 1;
-  return [m[0] / l, m[1] / l, m[2] / l];
-};
-const cross = (u: Vec3, v: Vec3): Vec3 => [
-  u[1] * v[2] - u[2] * v[1],
-  u[2] * v[0] - u[0] * v[2],
-  u[0] * v[1] - u[1] * v[0],
-];
-const dot = (u: Vec3, v: Vec3) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
 
 /**
  * Lays the edging on the guard: `shell(off)(u, v)` its outer face `off` further out (u across 0 to
@@ -45,8 +35,8 @@ export const bezel = (
   const e = 1e-4;
   /** The face's normal at (u, v), out of the head. */
   const normal = (u: number, v: number): Vec3 => {
-    const n = unit(cross(sub(f(u + e, v), f(u - e, v)), sub(f(u, v + e), f(u, v - e))));
-    return dot(n, sub(f(u, v), mid)) < 0 ? [-n[0], -n[1], -n[2]] : n;
+    const n = unit(slopes(f, u, v, e));
+    return dot(n, sub(f(u, v), mid)) < 0 ? neg(n) : n;
   };
   /**
    * Each edge: its point at `s` along it and `w` (param units) in from it, and its param length
@@ -70,7 +60,7 @@ export const bezel = (
         return ROWS.map(([share, h, tan]): [Vec3, Vec3] => {
           const [a, b] = at(s, share * BEAD.w * step);
           const nf = normal(a, b);
-          return [shell(h * BEAD.h)(a, b), unit(add(nf, inw, -tan))];
+          return [shell(h * BEAD.h)(a, b), unit(along(nf, inw, -tan))];
         });
       });
       for (let k = 0; k + 1 < ROWS.length; k++) {
@@ -93,8 +83,8 @@ export const bezel = (
     const ring = (rr: number, hh: number, tilt: number) =>
       Array.from({ length: RIVET.sides + 1 }, (_, j): [Vec3, Vec3] => {
         const a = (j / RIVET.sides) * Math.PI * 2;
-        const d = add(ax.map(q => q * Math.cos(a)) as Vec3, ay, Math.sin(a));
-        return [add(add(c, d, rr), n, hh - 0.0003), unit(add(n, d, tilt))];
+        const d = along(ax.map(q => q * Math.cos(a)) as Vec3, ay, Math.sin(a));
+        return [along(along(c, d, rr), n, hh - 0.0003), unit(along(n, d, tilt))];
       });
     const rings = [ring(r, 0, 1.3), ring(r * 0.6, h * 0.78, 0.7), ring(0, h, 0)];
     for (let k = 0; k + 1 < rings.length; k++) {

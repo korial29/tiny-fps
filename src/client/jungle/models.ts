@@ -1,6 +1,6 @@
 // Landfall's forest (docs/BEACH.md): its plants, each built from a seed: fronds, palms, ferns.
 import { TAU } from '../../shared/physics';
-import { hash } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 import { STRIDE, dress, place, segment, smooth } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { BARK as WOOD, LEAF, onLayer } from '../foliage/layers';

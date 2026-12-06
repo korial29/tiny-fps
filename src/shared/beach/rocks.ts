@@ -1,7 +1,8 @@
 // Landfall's headland and palms (docs/BEACH.md): the rocks, their form and the boxes they collide
 // with, and the first row of trunks.
 import { rockMid } from '../moon';
-import { hash, noise } from '../relief';
+import { hash } from '../maths/hash';
+import { noise } from '../maths/noise';
 import { under } from './boxes';
 import { MID, ZED, type V3 } from './constants';
 import { EDGE, FOREST, FRAME } from './frame';

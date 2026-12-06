@@ -1,5 +1,6 @@
 // Landfall's forest (docs/BEACH.md): the mass of it behind the line, one lumpy sheet, and what grows on it.
-import { hash, noise } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
+import { noise } from '../../shared/maths/noise';
 import { collared, off } from '../bunker/clear';
 import { EARTH, LEAF } from '../foliage/layers';
 import { flowers } from '../foliage/flower';

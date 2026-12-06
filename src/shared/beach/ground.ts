@@ -1,4 +1,4 @@
-import { noise } from '../relief';
+import { noise } from '../maths/noise';
 import { MID } from './constants';
 import { CAMP, FRAME, HOLD } from './frame';
 

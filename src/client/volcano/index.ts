@@ -3,7 +3,7 @@
 // the haze, which thins with height, leaves its upper slopes clear against the sky.
 import { ZED } from '../../shared/beach';
 import { TAU } from '../../shared/physics';
-import { noise } from '../../shared/relief';
+import { noise } from '../../shared/maths/noise';
 
 /** Its crater's axis (x, z), its rim's mean height and radius, metres. */
 export const VOLCANO = { x: 700, z: ZED / 2, top: 400, rim: 75 };

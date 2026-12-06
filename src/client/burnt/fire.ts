@@ -2,7 +2,8 @@
 // on a low stump's break or at a tall one's foot, each under a thin column of smoke. Drawn only,
 // by smoke.ts with the wreck's fires: they stand past the ghost wall, where nobody goes, so they
 // are not the map's (WorldDef.fires) and burn nobody.
-import { ground, hash, raise } from '../../shared/relief';
+import { ground, raise } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 import type { World, WorldDef } from '../../shared/world';
 import { cleared } from '../bunker/clear';
 import { CLEARING, broken } from './clearing';

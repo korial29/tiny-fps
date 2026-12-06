@@ -1,6 +1,6 @@
 // Landfall's forest (docs/BEACH.md): the trees the crash broke and the fire burnt round the nose.
 import { TAU } from '../../shared/physics';
-import { hash } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
 import { segment, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { ASH, SPIKE, charred, splinters } from '../burnt/charred';

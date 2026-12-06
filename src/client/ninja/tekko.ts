@@ -4,11 +4,14 @@
 // pad of the glove's cloth over each knuckle in place of the others' hard shell. No stitching: a
 // seam fell under a pixel even in the own view at 800 x 500 and cost 1,200 vertices a hand. In the
 // hand's own space (glove.ts): x toward the thumb, y out of the back, z toward the fingers.
-import { cross, unit } from '../mesh';
+import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { tube } from '../body/fingers';
 import type { Ring } from '../body/fingers';
 import { RIM } from './pads';
+import { against, cells, mean, quad } from '../shape/emit';
+import { gridNormals } from '../shape/normal';
+import { neg } from '../shape/vec';
 
 /** Its steel: the guard's and the pads' near black (PAD), forged on a runner. */
 const STEEL = [0.14, 0.14, 0.15];
@@ -43,14 +46,9 @@ const KNUCKLES = [0, 1, 2, 3].map(i => 0.034 - 0.0225 * i);
 
 type Put = (p: Vec3, n: Vec3) => void;
 
-/** A triangle through `put`, wound to face its normals' way, each corner with its own normal (and its own `before` it is put). */
-const tri = (put: Put, ps: Vec3[], ns: Vec3[], before?: (i: number) => void) => {
-  const [a, b, c] = ps;
-  const f = cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]);
-  const s = [0, 1, 2].map(d => ns[0][d] + ns[1][d] + ns[2][d]);
-  const order = f[0] * s[0] + f[1] * s[1] + f[2] * s[2] < 0 ? [0, 2, 1] : [0, 1, 2];
-  for (const i of order) {
-    before?.(i);
+/** A triangle through `put`, wound to face its normals' way, each corner with its own normal. */
+const tri = (put: Put, ps: Vec3[], ns: Vec3[]) => {
+  for (const i of against(ps[0], ps[1], ps[2], mean(ns)([0, 1, 2])) ? [0, 2, 1] : [0, 1, 2]) {
     put(ps[i], ns[i]);
   }
 };
@@ -99,39 +97,24 @@ const plate = (
   const U = near(us, -1, 1, (2 * rw) / (p.w[0] + p.w[1]));
   const V = near(vs, 0, 1, rw / (Z1 - Z0));
   const P = V.map(v => U.map(u => at(u, v)));
-  const N = P.map((row, j) =>
-    row.map((_, i) => {
-      const [a, b] = [row[Math.max(i - 1, 0)][0], row[Math.min(i + 1, row.length - 1)][0]];
-      const [c, d] = [P[Math.max(j - 1, 0)][i][0], P[Math.min(j + 1, P.length - 1)][i][0]];
-      const n = unit(
-        cross([d[0] - c[0], d[1] - c[1], d[2] - c[2]], [b[0] - a[0], b[1] - a[1], b[2] - a[2]]),
-      );
-      return (n[1] < 0 ? n.map(q => -q) : n) as Vec3;
-    }),
+  // Up out of the plate.
+  const N = gridNormals(P.map(row => row.map(q => q[0]))).map(row =>
+    row.map(n => (n[1] > 0 ? n : neg(n))),
   );
   /** The shade by how far in from the edge: lighter over the roll (RIM), dark in the line inside it. */
   const shade = (inside: number) => {
     const t = inside / rw;
     return t < 1 ? 1 + (RIM - 1) * (1 - t) ** 0.6 : t < 1.3 ? 0.55 : 1;
   };
-  for (let j = 0; j + 1 < P.length; j++) {
-    for (let i = 0; i + 1 < U.length; i++) {
-      const q = [P[j][i], P[j][i + 1], P[j + 1][i + 1], P[j + 1][i]];
-      const n = [N[j][i], N[j][i + 1], N[j + 1][i + 1], N[j + 1][i]];
-      for (const c of [
-        [0, 1, 2],
-        [0, 2, 3],
-      ]) {
-        const rgb = c.map(k => steel.map(v => v * shade(q[k][1])));
-        tri(
-          put,
-          c.map(k => q[k][0]),
-          c.map(k => n[k]),
-          k => ink(() => rgb[k]),
-        );
-      }
-    }
-  }
+  cells(P.length - 1, U.length - 1, q => {
+    const n = q.map(([j, i]) => N[j][i]);
+    const p = q.map(([j, i]) => P[j][i][0]);
+    const rgb = q.map(([j, i]) => steel.map(v => v * shade(P[j][i][1])));
+    quad(p, mean(n), k => {
+      ink(() => rgb[k]);
+      put(p[k], n[k]);
+    });
+  });
   // Its edge's wall, all round: from the rim down into the glove, outward.
   const ring: [number, number][] = [
     ...U.map((u): [number, number] => [u, 0]),

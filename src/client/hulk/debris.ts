@@ -1,5 +1,6 @@
 import { ENGINES, HULL as SHAPE } from '../../shared/beach';
-import { hash, noise } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
+import { noise } from '../../shared/maths/noise';
 import { TEX } from '../../shared/types';
 import { dress, smooth } from '../mesh';
 import { DULL, HULL } from './paint';

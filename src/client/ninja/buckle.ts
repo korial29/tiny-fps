@@ -3,7 +3,8 @@
 // as a rolled rim, in the shoulder pads' forged steel and lighter at its crest as their lames.
 // Bent round the waist as the sash is, carried by the pelvis as the throwing blades are (sash.ts).
 import { PAD } from '../armor/regions/colours';
-import { FORGED, place } from '../mesh';
+import { FORGED, place, unit } from '../mesh';
+import { cells, quad, vertex } from '../shape/emit';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, rest, solve, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -55,12 +56,10 @@ const made: number[][] = [];
 const make = (b: number, fine: boolean) => {
   const out: number[] = [];
   const sec = section(fine ? 6 : 3);
-  const push = (p: Vec3, n: Vec3, s: number) =>
-    out.push(...p, ...n, PAD[0] * s, PAD[1] * s, FORGED, PAD[2] * s);
   /** A bar along the 2D path `pts` (x, y each, with the way across it out), `w` wide. */
   const bar = (pts: [number, number, number, number][], w: number, closed: boolean) => {
     const ring = pts.map(([x, y, ox, oy]) =>
-      sec.map(([c, h]): [Vec3, Vec3, number] => {
+      sec.map(([c, h]): [Vec3, Vec3, number[]] => {
         const [p, o] = onSash(
           b,
           x + ox * c * (w / 2),
@@ -70,24 +69,20 @@ const make = (b: number, fine: boolean) => {
         // Round across: its normal off the half circle's, the way across and out.
         const [nc, nh] = [c / (w / 2), h / BUCKLE.high];
         const across: Vec3 = [ox, oy, 0];
-        const n = [0, 1, 2].map(i => across[i] * nc + o[i] * nh) as Vec3;
-        const k = Math.hypot(...n) || 1;
-        return [p, [n[0] / k, n[1] / k, n[2] / k], FOOT + (CREST - FOOT) * h];
+        const n = unit([0, 1, 2].map(i => across[i] * nc + o[i] * nh) as Vec3);
+        return [p, n, PAD.map(c => c * (FOOT + (CREST - FOOT) * h))];
       }),
     );
-    for (let i = 0; i + 1 < ring.length + (closed ? 1 : 0); i++) {
-      const [r0, r1] = [ring[i], ring[(i + 1) % ring.length]];
-      for (let k = 0; k + 1 < sec.length; k++) {
-        const q = [r0[k], r1[k], r1[k + 1], r0[k + 1]];
-        // Wound to face its normals.
-        const [a, c, d] = [q[0][0], q[1][0], q[2][0]];
-        const e = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-        const f = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
-        const m = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
-        const flip = m[0] * q[0][1][0] + m[1] * q[0][1][1] + m[2] * q[0][1][2] < 0;
-        (flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]).forEach(j => push(...q[j]));
-      }
-    }
+    cells(ring.length - (closed ? 0 : 1), sec.length - 1, cell => {
+      const q = cell.map(([i, k]) => ring[i % ring.length][k]);
+      const p = [q[0], q[3], q[2], q[1]];
+      // Wound to face its first corner's normal.
+      quad(
+        p.map(c => c[0]),
+        () => p[0][1],
+        j => vertex(out, ...p[j], FORGED),
+      );
+    });
   };
   // The frame: round its rounded rectangle, the way across pointing out of it.
   const { w, h, round, bar: bw, mid } = BUCKLE;

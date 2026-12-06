@@ -15,7 +15,7 @@ import type { Vec3 } from '../src/client/mesh';
 import { arrow, shuriken, yumi } from '../src/client/ninja/arms';
 import { bomb, smokeBomb } from '../src/client/ninja/bomb/model';
 import { sickle, weight } from '../src/client/ninja/kusarigama/model';
-import type { Lod } from '../src/client/ninja/arms';
+import type { Lod } from '../src/client/shape/cache';
 import { MAPS } from '../src/shared/maps';
 import { build } from '../src/shared/world';
 

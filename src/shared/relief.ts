@@ -46,21 +46,6 @@ export interface Relief {
   top: number;
 }
 
-/** Integer hash of a lattice point to [0, 1): the same on every engine. */
-export const hash = (x: number, y: number, s: number): number => {
-  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 144665)) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-};
-
-/** Smooth value noise on the integer lattice, in [0, 1): flat across every lattice line, so a fold along one leaves no crease. */
-export const noise = (x: number, y: number, s: number): number => {
-  const [i, j] = [Math.floor(x), Math.floor(y)];
-  const [u, v] = [x - i, y - j].map(t => t * t * (3 - 2 * t));
-  const h = (a: number, b: number) => hash(i + a, j + b, s);
-  return (h(0, 0) * (1 - u) + h(1, 0) * u) * (1 - v) + (h(0, 1) * (1 - u) + h(1, 1) * u) * v;
-};
-
 const made = new WeakMap<ReliefDef, Relief>();
 
 /** Builds the lattice over the box of the bound, once per definition. */

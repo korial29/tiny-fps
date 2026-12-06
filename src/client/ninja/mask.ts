@@ -15,7 +15,11 @@ import { HEAD_SCALE } from '../hair/constants';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
-import { FORGED, STRIDE, TWILL, WEAVE } from '../mesh';
+import { FORGED, STRIDE, TWILL, WEAVE, cross, dot, sub, unit } from '../mesh';
+import { against, cells } from '../shape/emit';
+import { slopes } from '../shape/normal';
+import { clamp } from '../../shared/maths/clamp';
+import { along } from '../shape/vec';
 import { REGION, TOP, scalp } from '../skin/head';
 import { bindOf } from '../skin/pose';
 import type { Skin } from '../skin/lofts';
@@ -53,17 +57,6 @@ export const KANJI = [
   [0.5, 0.38, 0.56, 0.26],
   [0.8, 0.36, 0.9, 0.24],
 ];
-
-const sub = (p: Vec3, q: Vec3): Vec3 => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
-const add = (p: Vec3, q: Vec3, k = 1): Vec3 => [p[0] + q[0] * k, p[1] + q[1] * k, p[2] + q[2] * k];
-const unit = (m: Vec3): Vec3 => {
-  const l = Math.hypot(...m) || 1;
-  return [m[0] / l, m[1] / l, m[2] / l];
-};
-const cross = (u: Vec3, v: Vec3): Vec3 =>
-  unit([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]);
-const dot = (u: Vec3, v: Vec3) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
-const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
 
 /** The skull at `a` round it and the height `y`, `off` out of it; under the jaw, the skull's base straight down. */
 const skull = (a: number, y: number, off: number): Vec3 => {
@@ -181,17 +174,14 @@ const make = (far: boolean, fine = false): number[] => {
   const out: number[] = [];
   /** A quad of corners `p` and their normals `n`, turned to face the way they point. */
   const quad = (p: Vec3[], n: Vec3[], shade: number) => {
-    const o =
-      dot(cross(sub(p[1], p[0]), sub(p[2], p[0])), n[0]) < 0
-        ? [0, 3, 2, 0, 2, 1]
-        : [0, 1, 2, 0, 2, 3];
+    const o = against(p[0], p[1], p[2], n[0]) ? [0, 3, 2, 0, 2, 1] : [0, 1, 2, 0, 2, 3];
     o.forEach(i => out.push(...p[i], ...n[i], shade));
   };
   const e = 1e-3;
   /** The normal of the surface f at (u, v), out of the head, or into it with `side` -1. */
   const normal = (f: (u: number, v: number) => Vec3, u: number, v: number, side = 1): Vec3 => {
     const p = f(u, v);
-    let n = cross(sub(f(u + e, v), f(u - e, v)), sub(f(u, v + e), f(u, v - e)));
+    let n = unit(slopes(f, u, v, e));
     n = Math.hypot(...n) > 0.5 ? n : unit(sub(p, MID));
     return n.map(c => c * side * Math.sign(dot(n, sub(p, MID)) || 1)) as Vec3;
   };
@@ -203,21 +193,14 @@ const make = (far: boolean, fine = false): number[] => {
     shade: number,
     side = 1,
   ) => {
-    for (let c = 0; c < cols; c++) {
-      for (let r = 0; r < rows; r++) {
-        const uv = [
-          [c / cols, r / rows],
-          [c / cols, (r + 1) / rows],
-          [(c + 1) / cols, (r + 1) / rows],
-          [(c + 1) / cols, r / rows],
-        ];
-        quad(
-          uv.map(([u, v]) => f(u, v)),
-          uv.map(([u, v]) => normal(f, u, v, side)),
-          shade,
-        );
-      }
-    }
+    cells(cols, rows, q => {
+      const uv = q.map(([c, r]) => [c / cols, r / rows]);
+      quad(
+        uv.map(([u, v]) => f(u, v)),
+        uv.map(([u, v]) => normal(f, u, v, side)),
+        shade,
+      );
+    });
   };
   const round = (u: number, from: number, to: number) => from + (to - from) * u;
 
@@ -320,9 +303,9 @@ const make = (far: boolean, fine = false): number[] => {
         const [[p, np], [q, nq]] = [k / n, (k + 1) / n].map(t =>
           face(a0 + (a1 - a0) * t, y0 + (y1 - y0) * t, 0.0008, on),
         );
-        const [sp, sq] = [cross(sub(q, p), np), cross(sub(q, p), nq)];
+        const [sp, sq] = [unit(cross(sub(q, p), np)), unit(cross(sub(q, p), nq))];
         quad(
-          [add(p, sp, -w / 2), add(p, sp, w / 2), add(q, sq, w / 2), add(q, sq, -w / 2)],
+          [along(p, sp, -w / 2), along(p, sp, w / 2), along(q, sq, w / 2), along(q, sq, -w / 2)],
           [np, np, nq, nq],
           shade,
         );

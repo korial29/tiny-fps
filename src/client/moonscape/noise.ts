@@ -1,5 +1,5 @@
 import { STRIDE } from '../mesh';
-import { hash } from '../textures';
+import { hash } from '../../shared/maths/hash';
 import { Z } from './constants';
 
 export const sm = (t: number) => {

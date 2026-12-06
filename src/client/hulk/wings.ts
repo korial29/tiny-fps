@@ -1,6 +1,6 @@
 import { HULL as SHAPE, LAYOUT, SHIP, WING, edge, thick } from '../../shared/beach';
 import type { Piece } from '../../shared/beach';
-import { noise } from '../../shared/relief';
+import { noise } from '../../shared/maths/noise';
 import type { V } from './types';
 import { MID, SKIN, GIRDER, SOOT, sm, off, loft, bar } from './common';
 import { sheet, ragged } from './hull';

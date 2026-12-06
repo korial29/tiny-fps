@@ -5,7 +5,8 @@
 // shader mirrors the sky in, compiled only into Landfall's program), textures inside, a few glows.
 
 import { DECKS, HULL as SHAPE, LINES, SHIP, section } from '../../shared/beach';
-import { hash, noise } from '../../shared/relief';
+import { hash } from '../../shared/maths/hash';
+import { noise } from '../../shared/maths/noise';
 import { dress, smooth } from '../mesh';
 import { HULL } from './paint';
 import type { V, Mat } from './types';

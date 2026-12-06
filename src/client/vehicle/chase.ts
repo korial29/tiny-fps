@@ -1,6 +1,7 @@
 // The chase camera of a rover: behind and above it along the driver's look, trailing it on a
 // spring, never under the ground nor through a brush. Pure, no DOM, unit-tested.
 import { ground } from '../../shared/relief';
+import { clamp } from '../../shared/maths/clamp';
 import { ROVER } from '../../shared/rover/constants';
 import { SHIP } from '../../shared/ship/constants';
 import type { Rover } from '../../shared/types';
@@ -8,6 +9,7 @@ import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { damp } from '../spring';
+import { ease } from '../shape/ease';
 
 export const CHASE = {
   /**
@@ -69,8 +71,6 @@ export interface Chase {
 
 /** A rover that moved this far (m) in a frame was put somewhere else. */
 const LEAP = 10;
-
-const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
 /** The look's pitch as the chase camera takes it, behind a rover or a ship (`r`). */
 export const chasePitch = (pitch: number, r?: Pick<Rover, 'ship'>): number =>
@@ -149,7 +149,7 @@ export const createChase = (world: World): Chase => {
         CHASE.FOV_W,
         dt,
       );
-      const e = k * k * (3 - 2 * k);
+      const e = ease(k);
       return {
         at: at.map((v, i) => eye[i] + (v - eye[i]) * e) as Vec3,
         pitch: p + (tilt - p) * (1 - e),

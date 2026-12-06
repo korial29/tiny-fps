@@ -4,6 +4,7 @@
 // Everything is read off the vehicles' health and wreck time as the snapshots give them: nothing
 // else comes over the wire. No DOM, no GL.
 import { TICK_HZ, VEHICLE } from '../../shared/constants/core';
+import { clamp } from '../../shared/maths/clamp';
 import { gravity } from '../../shared/physics';
 import type { Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
@@ -80,7 +81,6 @@ const MAX_PUFFS = 160;
 /** Metres from an explosion at which the camera no longer shakes. */
 const QUAKE = 40;
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 /** In [0, 1), from an integer: the same on every client. */
 const hash = (n: number): number => {
   let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b);

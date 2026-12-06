@@ -265,6 +265,7 @@
   "src/shared/beach/bunker.walk.test.ts": 0,
   "src/shared/beach/camp.test.ts": 0,
   "src/shared/beach/edges.test.ts": 0.4,
+  "src/shared/beach/forest.xeno.test.ts": 0.2,
   "src/shared/beach/ground.test.ts": 0.2,
   "src/shared/beach/islets.test.ts": 0.3,
   "src/shared/beach/layout.test.ts": 1,

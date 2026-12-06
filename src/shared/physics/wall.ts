@@ -120,7 +120,7 @@ export const clingTo = (
   const reach = p.mode === MODE.AIR ? WALL_REACH : 0.05;
   for (let side = 1; side <= 4; side++) {
     const [nx, nz] = TOWARD[side];
-    const gap = wallGap(p, w, side);
+    const gap = wallGap(p, w, side, true);
     if (
       side !== p.wall &&
       c.fx * nx + c.fz * nz >= CLING_FACING &&

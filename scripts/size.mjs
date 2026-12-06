@@ -224,8 +224,9 @@ const LAZY = {
   // 31,488 B: the two tall islets with the power-ups on the centre line (the user, 2026-11-28).
   // 32,000 B: soot round the hull's tears, fires on the gaps' frames (the user, 2026-11-29).
   // 45,056 B: the bunker's dead man, the marine's body baked, his hair and jumpsuit (bunker/corpse.ts; the user, 2026-11-30).
-  landfall: 45_568,
+  landfall: 47_104,
   // Seraphfall's sculpture (seraph/, render/scene.ts decor()): the angel over the map's ghost brushes.
+  // 47,104 B: wide-footed rocks and the torn turbofan engine (the user, 2026-12-06).
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built, 11,361 B
   // with the underwing, the curtain and the stair's collars (polish pass 2, 2026-12-01).
   // 13,444 B with round links, the collarbone, the heart and the sword (polish pass 3, 2026-12-01).

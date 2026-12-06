@@ -34,7 +34,9 @@ import { FLAK_FETCH, FLAK_STEPS } from '../gun/flak';
 import { aimed } from '../gun/held';
 import { kindOf } from '../gun/kinds';
 import { SLASH_TOP } from '../katana/keys';
+import { NOCK_TICKS } from '../../shared/ninja/constants';
 import { archer, drawn, raise } from '../ninja/pose';
+import { chargeOf, reloadOf } from '../ninja/eased';
 import { hookIn, hookRunner } from '../ninja/kusarigama/view';
 import { balance, effort, throwBody, weigh } from '../ninja/bomb/trunk';
 import { AHEAD, THROWN, counterOf, freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
@@ -321,15 +323,17 @@ export const stance = (r: Runner) => {
     p.ammo >= 0
   ) {
     // The ninja's yumi in both hands (ninja/pose.ts), where the bow is drawn too.
-    const raised = raise(r.aim, p.charge ?? 0);
+    // The charge and the nock eased between snapshots (ninja/eased.ts), the string drawn smoothly.
+    const raised = raise(r.aim, chargeOf(p));
     const { pose: held, hold } = archer(
       pose,
       s,
       p.yaw,
       p.pitch,
       raised,
-      drawn(p.charge ?? 0),
+      drawn(chargeOf(p)),
       !!p.mag,
+      { t: p.reload ? 1 - reloadOf(p) / NOCK_TICKS : 1, since: r.since },
     );
     pose = held;
     r.hold = hold;

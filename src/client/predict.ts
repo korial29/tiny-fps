@@ -20,6 +20,7 @@ import { skid, solid } from '../shared/rover/geometry';
 import { EV, MODE, NOBODY } from '../shared/types';
 import type { Input, PlayerState, Rover, SnapPlayer, Snapshot } from '../shared/types';
 import type { World } from '../shared/world';
+import { easeBow } from './ninja/eased';
 
 export interface Predictor {
   /**
@@ -107,10 +108,14 @@ const turn = (a: number, b: number, t: number): number =>
 /** Whether the host's ack covers seq, on the u16 circle: seq is at most half a turn behind it. */
 const acked = (seq: number, ack: number): boolean => ((ack - seq) & 0xffff) < 0x8000;
 
-/** a to b by t, positions and pitch linearly, yaw along the shortest arc. */
+/**
+ * a to b by t, positions and pitch linearly, yaw along the shortest arc; the bow's draw and nock
+ * eased for display (easeBow()).
+ */
 const lerp = (a: PlayerState, b: PlayerState, t: number): PlayerState => ({
   ...b,
   ...mid(a, b, t),
+  ...easeBow(a, b, t),
   yaw: turn(a.yaw, b.yaw, t),
   pitch: a.pitch + (b.pitch - a.pitch) * t,
 });
@@ -392,7 +397,7 @@ export const createPredictor = (world: World): Predictor => {
         return state(own);
       }
       const t = Math.max(0, Math.min(1, alpha));
-      return { ...own, ...mid(own, future, t) };
+      return { ...own, ...mid(own, future, t), ...easeBow(own, future, t) };
     },
 
     others,

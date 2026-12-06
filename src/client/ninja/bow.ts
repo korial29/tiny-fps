@@ -2,20 +2,12 @@
 // own frame as place() takes it (x right, y up, -z forward), its grip at the origin, once per
 // level of detail (0 far, 1 near, 2 in hand). Moved out of arms.ts, which re-exports it.
 import { TAU } from '../../shared/physics';
-import { GLOSS, SHINE, WEAVE, add, aim, basis, place, solid, sub, unit } from '../mesh';
+import { GLOSS, SHINE, add, aim, basis, place, solid, sub, unit } from '../mesh';
+import { tube } from '../gun/loft';
+import type { Paint, Station } from '../gun/loft';
+import { SATIN, SATIN_ALONG, WOOD, WOOD_ALONG } from './glsl';
 import type { Vec3 } from '../mesh';
-import {
-  BAMBOO,
-  FEATHER,
-  NINJA_IRON,
-  NINJA_STEEL,
-  lathe,
-  layer,
-  once,
-  ring,
-  rod,
-  scale,
-} from './parts';
+import { FEATHER, NINJA_IRON, NINJA_STEEL, lathe, layer, once, ring, rod, scale } from './parts';
 import type { Lod } from './parts';
 
 /**
@@ -26,7 +18,7 @@ import type { Lod } from './parts';
  * the riser's window, not through it (the user, 2026-12-02). The string sits `bend` + 0.01 behind
  * the grip at rest (its brace) and comes `pull` further back drawn (view.ts, pose.ts).
  */
-export const YUMI = { riser: 0.3, limb: 0.43, bend: 0.13, pull: 0.5, nock: 0.065, side: 0.02 };
+export const YUMI = { riser: 0.3, limb: 0.5, bend: 0.13, pull: 0.56, nock: 0.065, side: 0.02 };
 
 /** The nocked arrow's heading in the bow's frame (x right, -z forward) for a nock `back` behind the grip: past the limb on its right. */
 export const rested = (back: number): Vec3 => {
@@ -34,16 +26,26 @@ export const rested = (back: number): Vec3 => {
   return [YUMI.side / l, 0, -back / l];
 };
 
-/** The riser's laminated woods, the limbs' dark glass, the grip's leather, the string and its serving, the brass nocking point. */
-export const WOOD_LIGHT = [0.74, 0.52, 0.3];
-export const WOOD_DARK = [0.3, 0.16, 0.08];
-export const LIMB_GLASS = [0.06, 0.05, 0.045];
-export const LIMB_TIP = [0.2, 0.19, 0.18];
-export const LEATHER = [0.12, 0.075, 0.05];
-export const STRING = [0.88, 0.86, 0.8];
-export const SERVING = [0.08, 0.08, 0.09];
+/**
+ * The colours (the user, 2026-12-06, after The Finals' recurve, its decals left out; in steel and
+ * titanium, to stand out against the black gloves): satin light grey limbs, matte enough not to
+ * glint like chrome, bolted to a walnut riser whose wood is the grip too, a red band round the
+ * upper limb, a thin dark string and its black serving, the brass nocking point, a carbon shaft.
+ */
+export const LIMB_STEEL = [0.9, 0.91, 0.93];
+export const LIMB_RED = [0.55, 0.06, 0.06];
+export const LIMB_TIP = [0.3, 0.31, 0.33];
+/** How much lighter the bare metal of worn edges is. */
+const WORN = 0.1;
+/** The riser's wood: its tone as the vertex carries it (the shader's colour is its own, WOOD_GLSL). */
+const WOOD_TONE = 0.4;
+export const STRING = [0.16, 0.16, 0.17];
+export const SERVING = [0.05, 0.05, 0.055];
 export const BRASS = [0.78, 0.6, 0.25];
 export const NOCK = [0.85, 0.2, 0.08];
+export const CARBON = [0.09, 0.09, 0.1];
+/** Where the red band runs along the upper limb (0 at the riser, 1 at the tip). */
+const BAND = [0.18, 0.3];
 
 /** Where along a limb (0 at the riser, 1 at the tip) it stops bending back and starts its recurve, and where the recurve ends in the straight tip. */
 const [WORK, CURL] = [0.76, 0.92];
@@ -52,8 +54,8 @@ const [LEAVE, LEAN] = [0.24, -0.14];
 /** How far forward of the grip the riser's ends hold the limbs. */
 const POCKET = -0.024;
 
-/** A limb's width (across, x) and thickness at `u` along it: wide and flat, narrowing to the tip. */
-const limbWidth = (u: number) => 0.033 - 0.021 * u ** 1.3;
+/** A limb's half width (across, x) and thickness at `u` along it: wide and flat, narrowing to the tip. */
+const limbWidth = (u: number) => 0.036 - 0.021 * u ** 1.2;
 const limbThick = (u: number) => 0.0085 - 0.0035 * u;
 
 /**
@@ -123,66 +125,156 @@ const pill = (out: number[], lod: Lod, a: Vec3, b: Vec3, r: number, rgb: number[
   layer(out, from, l);
 };
 
-/** Riser stations up from the lower pocket: [y, x, z, half width, half depth]. */
+/**
+ * The riser up from the lower pocket to the upper: [y, x, z, half width, half depth], smoothly
+ * interpolated between (smooth()): wide and thin at the pockets as the limbs it holds, slim at
+ * the grip, a fist's hold seen in the own view enlarged (the user, 2026-12-06: the grip was too thick), narrower still, and off to the left, at the window over it.
+ */
 const RISER: number[][] = [
-  [-YUMI.riser - 0.01, 0, POCKET, 0.015, 0.011],
-  [-0.2, 0, -0.014, 0.016, 0.017],
-  [-0.08, 0, -0.01, 0.016, 0.022],
-  [0.045, 0.002, -0.01, 0.017, 0.023],
-  [0.057, -0.006, -0.01, 0.011, 0.023],
-  [0.17, -0.006, -0.012, 0.011, 0.02],
-  [0.205, 0, -0.013, 0.015, 0.018],
-  [YUMI.riser + 0.01, 0, POCKET, 0.015, 0.011],
+  [-YUMI.riser, 0, POCKET, 0.036, 0.0095],
+  [-0.24, 0, -0.019, 0.03, 0.014],
+  [-0.17, 0, -0.012, 0.02, 0.016],
+  [-0.11, 0, -0.006, 0.011, 0.0135],
+  [-0.06, 0, -0.003, 0.0095, 0.0125],
+  [0, 0, -0.002, 0.009, 0.012],
+  [0.035, 0.001, -0.003, 0.0095, 0.0125],
+  [0.085, -0.006, -0.009, 0.012, 0.018],
+  [0.16, -0.006, -0.012, 0.012, 0.019],
+  [0.22, 0, -0.016, 0.022, 0.015],
+  [YUMI.riser, 0, POCKET, 0.036, 0.0095],
 ];
-/** The stations each level keeps: far, the shelf's step is not seen. */
-const STATIONS = [
-  [0, 2, 4, 5, 7],
-  [0, 1, 2, 3, 4, 5, 6, 7],
-  [0, 1, 2, 3, 4, 5, 6, 7],
-];
-/** The pieces (from the station) striped with the darker wood: in hand alone, not the shelf's step. */
-const STRIPED = [0, 1, 2, 4, 5, 6];
 /** Small parts (a peg, a bead, a cap) at a level: one coarser than the bow's own. */
 const small = (lod: Lod) => Math.max(0, lod - 1) as Lod;
-
-/** Where each level cuts a limb, more through the recurve. */
-const CUTS = [
-  [0, 0.45, WORK, 1],
-  [0, 0.3, 0.6, WORK, 0.86, 1],
-  [0, 0.2, 0.4, 0.6, WORK - 0.06, WORK, 0.83, 0.88, CURL, 1],
+/** Each level's sides round the riser and limbs, rings up the riser, and rings along a limb. */
+const LOFT = [
+  [6, 8, 5],
+  [10, 14, 9],
+  [18, 30, 20],
 ];
 
 /**
- * The bow upright, its grip at the origin, drawn by `draw` (0 to 1): a riser of laminated light and
- * dark woods with a sculpted leather grip and a window cut over it for the arrow, flat dark limbs
- * bolted to its ends, tapering to recurved tips, the string served in the middle and at the ends,
+ * A smooth curve through the points (xs, vs), xs increasing: monotone cubic (Fritsch and
+ * Carlson), so that it never overshoots the stations into a bulge.
+ */
+const smooth = (xs: number[], vs: number[]) => {
+  const n = xs.length;
+  const d = xs.slice(1).map((x, i) => (vs[i + 1] - vs[i]) / (x - xs[i]));
+  const m = xs.map((_, i) =>
+    i == 0 ? d[0] : i == n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2,
+  );
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] == 0) {
+      m[i] = m[i + 1] = 0;
+    } else {
+      const [a, b] = [m[i] / d[i], m[i + 1] / d[i]];
+      const h = a * a + b * b;
+      if (h > 9) {
+        m[i] = (3 * a * d[i]) / Math.sqrt(h);
+        m[i + 1] = (3 * b * d[i]) / Math.sqrt(h);
+      }
+    }
+  }
+  return (x: number) => {
+    const k = xs.findIndex(v => v > x);
+    const i = Math.min(Math.max((k < 0 ? n : k) - 1, 0), n - 2);
+    const hh = xs[i + 1] - xs[i];
+    const t = (x - xs[i]) / hh;
+    const [t2, t3] = [t * t, t * t * t];
+    return (
+      (2 * t3 - 3 * t2 + 1) * vs[i] +
+      (t3 - 2 * t2 + t) * hh * m[i] +
+      (-2 * t3 + 3 * t2) * vs[i + 1] +
+      (t3 - t2) * hh * m[i + 1]
+    );
+  };
+};
+
+/** The riser's columns (x, z, half width, half depth) as smooth curves of y. */
+const RISER_AT = [1, 2, 3, 4].map(c =>
+  smooth(
+    RISER.map(r => r[0]),
+    RISER.map(r => r[c]),
+  ),
+);
+
+/** Paints the riser's hardwood (WOOD, glsl.ts): its tone, and where it lies across and along. Defined after RISER_AT. */
+const woodPaint: Paint = p => [
+  WOOD_TONE,
+  // Across from the riser's own middle, so that the plies keep to it where the window moves it aside.
+  WOOD_TONE + p[0] - RISER_AT[0](p[1]),
+  WOOD,
+  WOOD_TONE - WOOD_ALONG * p[1],
+];
+
+/** Paints a limb's satin steel (SATIN, glsl.ts): lighter where it turns at its edges, worn there. */
+const steelPaint: Paint = (p, n) => {
+  const edge = Math.min(Math.max((Math.abs(n[0]) - 0.35) / 0.5, 0), 1);
+  const tone = LIMB_STEEL[0] + WORN * edge;
+  return [tone, tone + p[0], SATIN, tone - SATIN_ALONG * Math.abs(p[1])];
+};
+const redPaint: Paint = () => [LIMB_RED[0], LIMB_RED[1], -1, LIMB_RED[2]];
+
+/** A limb's station `u` along it (0 the riser's end, 1 the tip) for a draw, as tube() takes it. */
+const limbStation = (u: number, draw: number, sign: number): Station => {
+  const [[, y, z]] = limb(u, draw, sign);
+  return [-z, y, limbWidth(u), limbThick(u)];
+};
+
+/**
+ * The bow's body as one smooth loft (the user, 2026-12-06: no bulges): the lower limb from its tip,
+ * the riser, the upper limb to its tip, each piece a tube of its own where its finish changes
+ * (wood, steel, the red band), the ends of each the same ring as the next's start.
+ */
+const body = (out: number[], lod: Lod, draw: number) => {
+  const [sides, rings, along] = LOFT[lod];
+  const us = Array.from({ length: along + 1 }, (_, i) => i / along);
+  const limbUs = (from: number, to: number) => [
+    from,
+    ...us.filter(u => u > from + 1e-3 && u < to - 1e-3),
+    to,
+  ];
+  // The lower limb, tip first, closed past the tip.
+  const lower = limbUs(0, 1)
+    .reverse()
+    .map(u => limbStation(u, draw, -1));
+  tube(out, [[lower[0][0], lower[0][1] - 0.004, 0, 0], ...lower], sides, steelPaint);
+  // The riser.
+  const riser: Station[] = Array.from({ length: rings + 1 }, (_, i) => {
+    const y = -YUMI.riser + (2 * YUMI.riser * i) / rings;
+    const [x, z, a, b] = RISER_AT.map(f => f(y));
+    return [-z, y, a, b, x];
+  });
+  tube(out, riser, sides, woodPaint);
+  // The upper limb: steel, the red band, steel, closed past the tip.
+  const parts: [number, number, Paint][] = lod
+    ? [
+        [0, BAND[0], steelPaint],
+        [BAND[0], BAND[1], redPaint],
+        [BAND[1], 1, steelPaint],
+      ]
+    : [[0, 1, steelPaint]];
+  for (const [from, to, paint] of parts) {
+    const st = limbUs(from, to).map(u => limbStation(u, draw, 1));
+    if (to == 1) {
+      const last = st[st.length - 1];
+      st.push([last[0], last[1] + 0.004, 0, 0]);
+    }
+    tube(out, st, sides, paint);
+  }
+};
+
+/**
+ * The bow upright, its grip at the origin, drawn by `draw` (0 to 1): a laminated hardwood riser
+ * with a sculpted grip and a window cut over it for the arrow, wide flat steel limbs bolted to its ends,
+ * the upper one banded red, tapering to recurved tips, the string served in the middle and at the ends,
  * a brass nocking point, and an arrow nocked when `nocked`.
  */
 export const yumi = (lod: Lod, draw = 0, nocked = false): number[] => {
   const make = () => {
     const out: number[] = [];
     const side: Vec3 = [1, 0, 0];
-    // The riser: light wood, a dark lamination either side of its middle showing on its sides.
-    const kept = STATIONS[lod];
-    for (let j = 0; j + 1 < kept.length; j++) {
-      const i = kept[j];
-      const [[y0, x0, z0, w0, d0], [y1, x1, z1, w1, d1]] = [RISER[i], RISER[kept[j + 1]]];
-      const [a, b]: Vec3[] = [
-        [x0, y0, z0],
-        [x1, y1, z1],
-      ];
-      rod(out, lod, a, b, side, [w0, d0], WOOD_LIGHT, -1, [1, w1 / w0]);
-      if (lod > 1 && STRIPED.includes(i)) {
-        // Each dark ply a thin flat rod a little proud of the sides, off the middle.
-        for (const k of [-0.42, 0.42]) {
-          const [sa, sb]: Vec3[] = [
-            [x0, y0, z0 + k * d0],
-            [x1, y1, z1 + k * d1],
-          ];
-          rod(out, 1, sa, sb, side, [w0 * 0.95, d0 * 0.26], WOOD_DARK, -1, [1, w1 / w0]);
-        }
-      }
-    }
+    // The riser and the limbs, one smooth body.
+    body(out, lod, draw);
     // The arrow rest: a short round peg off the window's wall, under the arrow.
     if (lod) {
       pill(
@@ -195,36 +287,11 @@ export const yumi = (lod: Lod, draw = 0, nocked = false): number[] => {
         SHINE,
       );
     }
-    // The grip: sculpted leather behind the riser, its throat narrowest, ending under the arrow
-    // (YUMI.nock) so that it passes over it, not through it (the user, 2026-12-02).
-    const top = YUMI.nock - 0.024;
-    rod(
-      out,
-      lod,
-      [0, -0.075, 0.004],
-      [0, top, 0.006],
-      side,
-      [0.017, 0.021],
-      LEATHER,
-      WEAVE,
-      lod > 1 ? [0.85, 1, 1.03, 0.95, 0.8] : [0.85, 1, 0.8],
-    );
-    // The limbs: flat, wide side to the archer, in pockets at the riser's ends, a bolt behind each.
+    // The limbs' tips: a rounded cap past each end, the string's nock cut in it.
     for (const sign of [1, -1]) {
-      const cut = CUTS[lod];
-      for (let i = 0; i + 1 < cut.length; i++) {
-        const [u0, u1] = [cut[i], cut[i + 1]];
-        const [[p0, f0], [p1, f1]] = [limb(u0, draw, sign), limb(u1, draw, sign)];
-        // A millimetre past each cut: the flat ends of two pieces meet at an angle round a bend.
-        const a = add(p0, scale(f0, u0 ? -0.002 : -0.012));
-        const b = add(p1, scale(f1, u1 < 1 ? 0.002 : -0.004));
-        const [w, t] = [limbWidth(u0), limbThick(u0)];
-        rod(out, lod, a, b, side, [w, t], LIMB_GLASS, GLOSS, [1, limbWidth(u1) / w]);
-      }
       if (!lod) {
         continue;
       }
-      // The tip: a rounded cap past the limb's end, the string's nock cut in it.
       const [tip, f] = limb(1, draw, sign);
       const from = out.length;
       place(
@@ -237,37 +304,6 @@ export const yumi = (lod: Lod, draw = 0, nocked = false): number[] => {
         LIMB_TIP,
       );
       layer(out, from, GLOSS);
-      // The pocket: a dark collar where the limb goes into the riser, its bolt behind.
-      const [base, fb] = limb(0, draw, sign);
-      rod(
-        out,
-        small(lod),
-        add(base, scale(fb, -0.02)),
-        add(base, scale(fb, 0.012)),
-        side,
-        [0.019, 0.0125],
-        NINJA_IRON,
-        SHINE,
-      );
-      if (lod > 1) {
-        lathe(
-          out,
-          [
-            [0, 0],
-            [0.008, 0.001],
-            [0.008, 0.004],
-            [0.005, 0.006],
-            [0, 0.006],
-          ],
-          lod,
-          [0, sign * (YUMI.riser - 0.02), POCKET + 0.008],
-          NINJA_STEEL,
-          SHINE,
-          basis(Math.PI, 0),
-          1,
-          0,
-        );
-      }
     }
     // The string: tip to nock to tip, on the tips' bellies, the nock pulled straight back.
     const ends = [1, -1].map(sign => {
@@ -309,18 +345,25 @@ export const yumi = (lod: Lod, draw = 0, nocked = false): number[] => {
 export const BEAD = [1, 0.78, 0.12];
 
 /**
- * The yumi's sight (the user, 2026-12-01), in the bow's frame: a dark iron bar off the left of the
- * grip, ending in a bright bead at `bead` seen end on, a ring round it. Drawn only in the own
- * view, where the bead sits on the look with the bow raised (view.ts SIGHT).
+ * The yumi's sight (the user, 2026-12-01; kept on the new bow, 2026-12-06), in the bow's frame: a
+ * steel bar off the left of the riser, ending in a bright bead at `bead` seen end on, a ring round
+ * it. Drawn only in the own view, where the bead sits on the look with the bow raised (view.ts
+ * SIGHT), on the bow drawn `size` times its own (the bar starts at its riser's side).
  */
-export const bowSight = (lod: Lod, bead: Vec3): number[] =>
-  once(`sight ${lod} ${bead.join()}`, () => {
+export const bowSight = (lod: Lod, bead: Vec3, size = 1): number[] =>
+  once(`sight ${lod} ${bead.join()} ${size}`, () => {
     const out: number[] = [];
     const R = 0.014;
     const [x, y, z] = bead;
-    // The bar ends in the bead, seen end on from the eye; the ring guards it.
-    rod(out, lod, [-0.012, y, z], [x, y, z], [0, 1, 0], 0.004, NINJA_IRON);
-    ring(out, R, 0.0016, lod, bead, basis(0, 0), NINJA_IRON);
+    // From the riser's left side, a little inside it, to the bead seen end on; the ring guards it.
+    const at = y / size;
+    const from: Vec3 = [
+      (RISER_AT[0](at) - 0.7 * RISER_AT[2](at)) * size,
+      y,
+      RISER_AT[1](at) * size,
+    ];
+    rod(out, lod, from, [x, y, z], [0, 1, 0], 0.004, NINJA_STEEL, SHINE);
+    ring(out, R, 0.0016, lod, bead, basis(0, 0), NINJA_STEEL, SHINE);
     lathe(
       out,
       [
@@ -343,11 +386,11 @@ export const bowSight = (lod: Lod, bead: Vec3): number[] =>
 /** An arrow's length (m): its nock at the origin, its head forward. */
 export const ARROW_LONG = 0.85;
 
-/** An arrow: a thick bamboo shaft, a leaf head of steel, a bright nock, three feathers by it, one coloured. */
+/** An arrow: a thick carbon shaft, a leaf head of steel, a bright nock, three feathers by it, one coloured. */
 export const arrow = (lod: Lod): number[] =>
   once(`arrow ${lod}`, () => {
     const out: number[] = [];
-    rod(out, lod ? 1 : 0, [0, 0, -0.012], [0, 0, -ARROW_LONG + 0.04], [1, 0, 0], 0.007, BAMBOO);
+    rod(out, lod ? 1 : 0, [0, 0, -0.012], [0, 0, -ARROW_LONG + 0.04], [1, 0, 0], 0.007, CARBON);
     lathe(
       out,
       [

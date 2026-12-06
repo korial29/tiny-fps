@@ -139,6 +139,7 @@
   "src/client/moonscape.test.ts": 13.8,
   "src/client/ninja/bomb/bomb.test.ts": 0,
   "src/client/ninja/bow.test.ts": 0,
+  "src/client/ninja/eased.test.ts": 0.1,
   "src/client/ninja/grip.test.ts": 0,
   "src/client/ninja/hooked.test.ts": 0,
   "src/client/ninja/kusarigama/hands.test.ts": 0.7,

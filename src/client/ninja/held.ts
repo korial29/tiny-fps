@@ -11,6 +11,7 @@ import type { Lod } from './arms';
 import { burning, fuseOf } from './bomb/fuse';
 import { bomb, smokeBomb } from './bomb/model';
 import { SWITCH } from './bomb/motions';
+import { chargeOf } from './eased';
 import type { Hold } from './pose';
 import { THROWN } from './throw';
 import type { Throw } from './throw';
@@ -22,9 +23,6 @@ import type { Throw } from './throw';
 const OWN_SIZE = 1.4;
 /** How much larger the bomb is in the hand of a runner seen from afar. */
 const FAR_SIZE = 1.35;
-
-/** The own arrow's thickness in the first-person view, against its length. */
-const THIN: Vec3 = [0.5, 0.5, 1];
 
 /**
  * The yumi's frame in a hand along `axes`: a bow is held upright whatever the hand's roll (the gun
@@ -60,21 +58,23 @@ export const heldNinja = (
   const gone = !!th?.gone;
   if (kind == 0) {
     // Drawn with the charge, an arrow on the string while one is nocked.
-    const draw = Math.min(1, (p?.charge ?? 0) / CHARGE_TICKS);
+    const draw = hold?.draw ?? Math.min(1, (p ? chargeOf(p) : 0) / CHARGE_TICKS);
     place(
       out,
       yumi(lod, draw, !!p?.mag && hold?.arrow === undefined),
       hold?.at ?? at,
       hold?.axes ?? upright(axes),
       [0, 0, 0],
-      1,
+      hold?.size ?? 1,
     );
     if (hold?.arrow) {
       // Seen from the eye, its shaft thinner: near the cheek it would fill the view.
-      place(out, arrow(lod), hold.arrow.at, hold.arrow.axes, [0, 0, 0], THIN);
+      // Thinner and shorter in the own view (view.ts VIEW.thin, SHAFT): its head just past the riser.
+      const [wide, long] = [hold.arrow.width ?? 1, hold.arrow.size ?? 1];
+      place(out, arrow(lod), hold.arrow.at, hold.arrow.axes, [0, 0, 0], [wide, wide, long]);
     }
     if (hold?.sight) {
-      place(out, bowSight(lod, hold.sight), hold.at, hold.axes, [0, 0, 0], 1);
+      place(out, bowSight(lod, hold.sight, hold.size ?? 1), hold.at, hold.axes, [0, 0, 0], 1);
     }
   } else if (kind == 3 && !gone) {
     const size = lod ? 1 : FAR_SIZE;

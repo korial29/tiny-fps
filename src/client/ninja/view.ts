@@ -1,10 +1,11 @@
-// The ninja's yumi in his own first-person view (the user, 2026-12-01; held as Thief 3's bow, the
-// user, same day): in the left hand right of the middle and low, its upper limb canted to the
+// The ninja's yumi in his own first-person view (the user, 2026-12-01; held as The Finals' recurve
+// bow, the user, 2026-12-06): in the left hand low in the middle, its upper limb canted far to the
 // right, the arrow nocked and its head forward. As he draws, the bow comes up to arm's length and
-// the right hand pulls the string to the anchor under his jaw, the arrow running from the lower
-// right toward the middle of the view; a bead on a bar off the left of the grip (the sight) then
-// sits on the look. Let go, the string snaps, the right hand flies back and the bow tips forward;
-// then the hand fetches the next arrow from over the right shoulder and nocks it.
+// cants further, and the right hand pulls the string to the anchor under his jaw, the arrow running
+// from the lower right toward the middle of the view, the upper limb out past the top right corner.
+// Let go, the string snaps, the right hand flies back, the bow kicks forward and settles in its aim,
+// then drops to the lower right, canted further; the right hand fetches the next arrow from his hip, comes up into view from below,
+// pinches it onto the string by the grip as the bow comes back to the middle, and draws again.
 import { NOCK_TICKS } from '../../shared/ninja/constants';
 import { TAU } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
@@ -17,7 +18,8 @@ import { inv } from '../body/constants';
 import { JOINT as J, mul, slerp, solve, turn as rotate } from '../rig';
 import type { Pose } from '../rig';
 import { ARROW_LONG, YUMI, rested } from './arms';
-import { drawn, frameOf, raise } from './pose';
+import { drawn, frameOf, settle } from './pose';
+import { chargeOf, reloadOf } from './eased';
 import type { Hold } from './pose';
 
 /** The yumi in view: its hold in the world, and its arrow's head in the camera's space. */
@@ -45,30 +47,52 @@ export const DRAW = {
   below: 0.022,
   /** The little finger curled in off the string, and the thumb's tip toward the palm and the wrist, relaxed (hand space: x the thumb, y the back, z the fingers). */
   little: 0.85,
+  /** How far the fingers close while the hand brings the next arrow up to the string: open, reaching. */
+  open: 0.3,
   thumb: unit([-0.6, -0.6, -0.3]),
 };
 
 /** Camera space (right, up, forward), metres from the eye. */
 export const VIEW = {
-  /** The anchor, where the full draw brings the nock: under the jaw, a little right of the eye. */
+  /** The anchor, where the full draw brings the nock: under the jaw, right of the eye, out of the view. */
   anchor: [0.06, -0.12, -0.01] as Vec3,
-  /** How far the grip is from the anchor along the arrow, raised: the left arm's length. */
-  reach: 0.64,
-  /** At rest: the grip low on the right, the arrow forward and a little down, canted further. */
-  low: [0.13, -0.2, 0.5] as Vec3,
-  lowFwd: [0.02, -0.1, 1] as Vec3,
-  lowUp: [0.8, 1, 0] as Vec3,
-  /** Raised, the upper limb canted to the right. */
-  cant: [0.5, 1, 0] as Vec3,
-  /** Where the right hand flies after the loose (from the anchor), and the quiver over the shoulder. */
+  /**
+   * How far the grip is from the anchor along the arrow, raised, and how much larger than its own
+   * the bow is drawn in this view (the user, 2026-12-06: as big in view as The Finals' bow, whose
+   * limbs fill the screen diagonally). Closer than the left arm's length and enlarged: the draw seen
+   * is SEEN of the bow's own, which brings the nock to the anchor from there.
+   */
+  reach: 0.57,
+  size: 1.75,
+  /** At rest and nocking: the grip low in the middle, the arrow forward and a little down, the upper limb canted 45°. */
+  low: [0.04, -0.17, 0.42] as Vec3,
+  lowFwd: [0, -0.12, 1] as Vec3,
+  lowUp: [1, 1, 0] as Vec3,
+  /** After the loose, while the right hand fetches the next arrow: dropped to the lower right, canted over further. */
+  down: [0.05, -0.18, 0.42] as Vec3,
+  downFwd: [0.1, -0.25, 1] as Vec3,
+  downUp: [1.7, 1, 0] as Vec3,
+  /** Raised, the upper limb canted far to the right, out past the top right corner. */
+  cant: [1.8, 1, 0] as Vec3,
+  /**
+   * Where the left fist's middle goes from the grip's middle, in the bow's frame (right, up,
+   * forward): up the enlarged grip, so that the fist covers it and the arrow rests on its top (the
+   * user, 2026-12-06: the fist sat under the grip, off the riser).
+   */
+  fist: [0, 0.03, 0] as Vec3,
+  /** Ticks of draw (the gun's `charge`) that bring the bow up. */
+  rise: 14,
+  /** The own arrow's thickness against its own: near the cheek a true one would fill the view. */
+  thin: 0.5,
+  /** Where the right hand flies after the loose (from the anchor), and the quiver at the right hip. */
   fly: [0.1, 0.04, -0.08] as Vec3,
-  quiver: [0.2, 0.14, -0.3] as Vec3,
+  quiver: [0.24, -0.5, 0.05] as Vec3,
   /** How far the bow tips forward on the loose (rad), and how it drops (down and out to the right). */
-  tip: 0.6,
+  tip: 0.35,
   drop: [0.03, -0.05, 0] as Vec3,
-  /** Where the right hand brings the next arrow in, low on the right, and the arrow's heading there. */
-  bring: [0.2, -0.15, 0.34] as Vec3,
-  bringFwd: [-0.25, 0.12, 1] as Vec3,
+  /** Where the right hand brings the next arrow up into view from below, and the arrow's heading there. */
+  bring: [0.02, -0.17, 0.3] as Vec3,
+  bringFwd: [-0.1, 0.25, 1] as Vec3,
   /**
    * Where the right elbow goes (wield()'s `held`): out right with the bow low; down under the hand
    * as the draw folds the arm past the shoulder; down and back at the anchor. Out of the view all
@@ -76,12 +100,22 @@ export const VIEW = {
    */
   elbow: [
     [0.35, -0.34, 0.12],
-    [0.28, -0.42, 0.05],
-    [0.21, -0.46, -0.16],
+    [0.35, -0.45, 0.15],
+    [0.26, -0.48, -0.1],
   ] as Vec3[],
   /** How far ahead the look's end is when the sight is set (m): it sits on the look beyond that. */
   zero: 30,
 };
+
+/** The share of the bow's own draw seen in this view: what brings its nock from the grip to the anchor (bow.ts yumi()). */
+export const SEEN =
+  ((VIEW.reach + 0.03) / VIEW.size - YUMI.bend - 0.01) / (0.45 * YUMI.bend + YUMI.pull);
+
+/**
+ * The own arrow's length in this view, as a share of its own: at full draw its head sits a few
+ * centimetres past the grip, as a real arrow does, not under the look (the bow's draw seen is short).
+ */
+export const SHAFT = (VIEW.reach + 0.03 + 0.07) / ARROW_LONG;
 
 /** Where the holder is in his stride: its phase (0 to 1 a stride), its size and the body's clock. */
 export interface Stride {
@@ -149,6 +183,16 @@ export const swayOf = (stride: Stride, k: number, effort = 0) => {
   return { off, spin };
 };
 
+/**
+ * How far the string is drawn in the own view (0 to 1) after `charge` ticks: it comes back quickly
+ * and slows toward the anchor, which it reaches at full charge (the shot's power is the charge's).
+ */
+export const pulled = (charge: number) => 1 - (1 - drawn(charge)) ** 1.6;
+
+/** The loose's kick from `loosed` seconds on: 1 at the loose, swinging past 0 and settling by 0.45 s. */
+const kick = (loosed: number) =>
+  loosed > 0.45 ? 0 : Math.exp(-loosed / 0.09) * Math.cos(loosed * 11) * (1 - loosed / 0.45);
+
 /** Whether `p` holds the yumi: the ninja's gun slot, not his shuriken (`sided`). */
 export const bowIn = (p: PlayerState) =>
   !p.down && !p.fists && !p.wield && !p.rifled && !p.railed && !p.sided && p.ammo >= 0;
@@ -166,7 +210,7 @@ const at = (o: Vec3, v: Vec3, k: number): Vec3 => [
 export const SIGHT: Vec3 = (() => {
   const aim = unit(sub([0, 0, VIEW.zero], VIEW.anchor));
   const [x, u, f] = frameOf(aim, VIEW.cant);
-  const grip = at(at(VIEW.anchor, aim, VIEW.reach), u, -YUMI.nock);
+  const grip = at(at(VIEW.anchor, aim, VIEW.reach), u, -YUMI.nock * VIEW.size);
   const d = sub([0, 0, grip[2]], grip);
   return [dot(d, x), dot(d, u), -dot(d, f)];
 })();
@@ -188,37 +232,47 @@ export const bowView = (
   curls: number[],
   stride: Stride = { phase: 0, amp: 0, clock: 0 },
 ): BowView => {
-  const charge = me.charge ?? 0;
-  const draw = drawn(charge);
-  // Up as soon as he draws; after a loose it stays up a moment, then comes down.
-  const k = ease(Math.max(raise(0, charge), 1 - span(loosed, 0.2, 0.6)));
+  // Eased between ticks (eased.ts): drawn a whole tick at a time the string moved in steps.
+  const charge = chargeOf(me);
+  const draw = SEEN * pulled(charge);
+  // The nock's progress (0 to 1) while the next arrow comes; 1 with one on the string.
+  const t = me.reload ? 1 - reloadOf(me) / NOCK_TICKS : 1;
+  // Up as he draws, a little past its place and back (settle()); after a loose it comes down at once.
+  // After a loose it holds its aim a moment, the kick played out, then comes down.
+  const k = charge ? settle(span(charge, 0, VIEW.rise)) : ease(1 - span(loosed, 0.12, 0.4));
   const aim = unit(sub(target, VIEW.anchor));
   // The loose: the bow drops a little toward the middle and comes back.
   const drop = ease(span(loosed, 0, 0.06)) * (1 - ease(span(loosed, 0.25, 0.55)));
-  const [bx, u0, f0] = frameOf(mix(VIEW.lowFwd, aim, k), mix(VIEW.lowUp, VIEW.cant, k));
+  // Down to the lower right while the hand fetches the arrow, back to the middle as it nocks it.
+  const dn = me.reload ? ease(span(loosed, 0.12, 0.35)) * (1 - ease(span(t, 0.5, 0.92))) : 0;
+  const [low, lowFwd, lowUp] = [
+    mix(VIEW.low, VIEW.down, dn),
+    mix(VIEW.lowFwd, VIEW.downFwd, dn),
+    mix(VIEW.lowUp, VIEW.downUp, dn),
+  ];
+  const [bx, u0, f0] = frameOf(mix(lowFwd, aim, k), mix(lowUp, VIEW.cant, k));
   // Raised, the grip sits the nock's height below the arrow, so that the drawn nock is on the anchor.
-  const raised = at(at(VIEW.anchor, aim, VIEW.reach), u0, -YUMI.nock);
-  const grip = at(mix(VIEW.low, raised, k), VIEW.drop, drop);
+  const raised = at(at(VIEW.anchor, aim, VIEW.reach), u0, -YUMI.nock * VIEW.size);
+  const grip = at(mix(low, raised, k), VIEW.drop, drop);
   // The stride's sway: a camera-space point turned about the grip and moved; a direction turned.
   // Held drawn, the arms waver with the effort (strain()), the more the further it is drawn.
-  const { off, spin } = swayOf(stride, k, k * draw);
+  const { off, spin } = swayOf(stride, k, (k * draw) / SEEN);
   const P = (v: Vec3) => add(add(grip, spin(sub(v, grip))), off);
   const W = (v: Vec3) => add(eye, turn(P(v)));
   const T = (v: Vec3) => turn(spin(v));
-  // The loose: the upper limb tips forward about the grip and back.
-  const a = VIEW.tip * ease(span(loosed, 0, 0.04)) * (1 - ease(span(loosed, 0.05, 0.3)));
+  // The loose: the upper limb tips forward about the grip, swings back past upright and settles.
+  const a = VIEW.tip * ease(span(loosed, 0, 0.035)) * kick(loosed);
   const bu = add(at([0, 0, 0], u0, Math.cos(a)), at([0, 0, 0], f0, Math.sin(a)));
   const bf = sub(at([0, 0, 0], f0, Math.cos(a)), at([0, 0, 0], u0, Math.sin(a)));
-  // The nock, as far behind the grip as the draw pulls it (arms.ts yumi()).
+  // The nock, as far behind the grip as the draw pulls it (arms.ts yumi()), the bow enlarged.
   const back = YUMI.bend * (1 + 0.45 * draw) + YUMI.pull * draw + 0.01;
-  const nock = add(at(grip, bf, -back), at([0, 0, 0], bu, YUMI.nock));
+  const nock = add(at(grip, bf, -back * VIEW.size), at([0, 0, 0], bu, YUMI.nock * VIEW.size));
   // The right hand: on the string; thrown back off the anchor by the loose; over the shoulder for
-  // the next arrow, then in with it from the lower right, and it lays it on the string.
+  // the next arrow at the hip, then up into view with it from below, and it lays it on the string.
   const thrown = ease(span(loosed, 0, 0.04)) * (1 - ease(span(loosed, 0.25, 0.5)));
-  const t = me.reload ? 1 - me.reload / NOCK_TICKS : 1;
-  const fetch = ease(span(t, 0.1, 0.3));
-  const bring = ease(span(t, 0.38, 0.62));
-  const lay = ease(span(t, 0.68, 0.95));
+  const fetch = ease(span(t, 0.04, 0.3));
+  const bring = ease(span(t, 0.32, 0.6));
+  const lay = settle(span(t, 0.6, 0.92));
   // Just after the loose the hand starts from the anchor, where the full draw had it, not the string.
   const from = loosed < 0.6 ? VIEW.anchor : nock;
   const pinch = mix(
@@ -228,7 +282,7 @@ export const bowView = (
   );
   // On the string (nocked, or as it lays the next arrow there), the hook (DRAW), the hand's middle a
   // finger under the nock; off it, the pinch that carries the arrow.
-  const on = me.mag ? 1 : lay;
+  const on = me.mag ? 1 : Math.min(1, lay);
   const hand = at(pinch, bu, -DRAW.below * on);
   // The arrow: on the string once nocked, laid from the nock past the limb on its right (rested());
   // in the hand from the quiver until then.
@@ -246,19 +300,30 @@ export const bowView = (
   const right = take * Math.max(+!!me.mag, +!!me.reload, 1 - span(loosed, 0.3, 0.5));
   const held = { ...q, rot: q.rot.slice() };
   const up = T(bu);
-  // At arm's length the shoulder comes forward after the hand (wield()'s `far`).
+  // At arm's length the shoulder comes forward after the hand (wield()'s `far`). The fist leans
+  // along the grip as the arm does from the shoulder: the wrist straight in line with the forearm.
+  const fistAt = W(
+    add(
+      add(at(grip, bx, VIEW.fist[0]), at([0, 0, 0], bu, VIEW.fist[1])),
+      at([0, 0, 0], bf, VIEW.fist[2]),
+    ),
+  );
+  const bowArm = dot(unit(sub(fistAt, solve(held).pos[J.ARM_L])), up);
   wield(
     held,
     solve(held),
     J.ARM_L,
-    W(grip),
+    fistAt,
     up,
     T([-0.5, -1, -0.1 - 0.3 * k]),
     undefined,
     undefined,
-    undefined,
+    [bowArm, Math.sqrt(1 - bowArm * bowArm)],
     false,
     true,
+    0,
+    // Raised, the bow arm locks nearly straight toward the mark (the user, 2026-12-06).
+    0.985 + 0.012 * k,
   );
   // The right elbow on its way down and back as the hand comes to the jaw (VIEW.elbow); the forearm runs from it to the hand, the fingers on its line. Along the arrow the forearm ran back into the head as the draw brought the hand
   // in (the user, 2026-12-02: the arm twisted).
@@ -289,7 +354,9 @@ export const bowView = (
   }
   // The left fist round the grip, the right fingers hooked on the string (DRAW).
   curls[0] += (0.95 - curls[0]) * take;
-  curls[1] += (0.6 + (DRAW.curl - 0.6) * on - curls[1]) * right;
+  // Reaching up for the string the fingers open round the arrow they carry (DRAW.open).
+  curls[1] +=
+    ((me.mag ? 0.6 : DRAW.open) + (DRAW.curl - (me.mag ? 0.6 : DRAW.open)) * on - curls[1]) * right;
   // Taken out or put away (`take` short of 1), the yumi rides in the left hand where the arm has
   // got to (the user, 2026-12-02: it stood still in the air as the hands came to it): the hand's
   // move from its grip, and its turn, carried onto the bow and the arrow.
@@ -304,10 +371,12 @@ export const bowView = (
   return {
     at: place(W(grip)),
     axes: axes([T(bx), up, T(bf)]),
-    arrow: arrow && { at: place(arrow.at), axes: axes(arrow.axes) },
+    arrow: arrow && { at: place(arrow.at), axes: axes(arrow.axes), size: SHAFT, width: VIEW.thin },
     // The shot's start: the camera's own, the hands on the bow by the time it leaves.
-    tip: P(at(nock, laid, ARROW_LONG)),
+    tip: P(at(nock, laid, ARROW_LONG * SHAFT)),
     sight: SIGHT,
+    draw,
+    size: VIEW.size,
     hook: DRAW.hook * on * right,
     tuck: on * right,
   };

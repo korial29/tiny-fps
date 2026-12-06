@@ -14,6 +14,7 @@ import {
   FALLEN,
   FIRES,
   FLAME,
+  FLAKS,
   FLOATS,
   GEAR,
   GUNS,
@@ -111,6 +112,7 @@ const team = (red: boolean) => {
     blade: side(BLADES),
     rifle: side(RIFLES),
     rail: side(RAILS),
+    flak: side(FLAKS),
     rocket: side(ROCKETS),
   };
 };

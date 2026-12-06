@@ -190,7 +190,7 @@ describe('LANDFALL, a bot alone with the real physics', () => {
     } = {},
   ) => {
     // Armed: it has no rack to go by first.
-    const armed = { ammo: 10, mag: 5, blade: true, rifle: 10, rail: 10 };
+    const armed = { ammo: 10, mag: 5, blade: true, rifle: 10, rail: 10, flak: 6 };
     const state: PlayerState = { ...spawn(id, world, 0, team), ...armed };
     if (o.from) {
       [state.x, state.y, state.z] = o.from.map(Math.fround);

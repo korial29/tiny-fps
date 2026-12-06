@@ -108,11 +108,17 @@ rockets, `KEY.RAIL` with `KEY.RIFLE` its choice. Its numbers are in `src/shared/
 - **Client.** `src/client/hunter/repeater/`: its place on the arm (`frame.ts`), the meshes
   (`model.ts`), its pieces and muzzle (`draw.ts`) and the arm (`view.ts`). His
   hands hold nothing (`handsFree()`).
-- **Shape.** A slim pewter body on the thumb's side of the right bracer, a blade over three thin
-  barrels that turn by one a shot; the vents and the barrels glow with the heat. With another weapon
+- **Shape.** A pewter fairing runs from the body's flanks down onto the right bracer (`mount.ts`),
+  held by bronze straps that wrap round the bracer into bevelled lugs, with a sleeved conduit, vents
+  that follow the flank, a bevelled nose lip and a slot for the blade. A blade over three thin
+  barrels turns by one a shot; the vents and the barrels glow with the heat. With another weapon
   in use the blade and the barrels slide back into the body (`SLIDE`), clear of what the hand holds.
+  The Hunter's bracers have a rolled lip into the skin (`body/hunter.ts`).
 - **Arm.** The forearm lies on the shot exactly (`extend()`), so the barrels point where the beam
   goes. A runner keeps it nearly up between shots (`READY`): his first beam leaves from the muzzle.
+  In the own view the fist is turned palm-down, the back of the hand to the sky, closed fully while
+  aiming, the arm a little right and forward so the knuckles show past the bracer and the wrist
+  blades slide out over the fist; the runner's arm keeps its earlier pose.
 
 ## Blades, harpoon and slots (the user, 2026-11-23)
 

@@ -14,6 +14,39 @@ export const BORE: Vec3 = [0.012, 0, -0.086];
 /** The breech's and the muzzle's places along the forearm. */
 export const [BREECH, TIP] = [0.17, -0.112];
 export const MUZZLE: Vec3 = [BORE[0], TIP, BORE[2]];
+/** A point `t` metres ahead of the hand's joint along the forearm, `side` toward the back of the hand and `rise` off the arm, from the bore's axis. */
+export const at = (t: number, side: number, rise: number): Vec3 => [
+  BORE[0] + side,
+  -t,
+  BORE[2] - rise,
+];
+/**
+ * The body's sections near by, [t, half width, low, high, chamfer] from the bore's axis (hull()),
+ * from a drawn-out tail to a nose that closes round the barrels: model.ts lofts it through them,
+ * mount.ts sets it on the bracer.
+ */
+export const BODY = [
+  [-BREECH, 0.007, -0.022, -0.006, 0.003],
+  [-0.145, 0.013, -0.026, 0.008, 0.005],
+  [-0.07, 0.0155, -0.028, 0.0125, 0.006],
+  [-0.02, 0.0145, -0.026, 0.0125, 0.006],
+  [0.008, 0.0115, -0.014, 0.0115, 0.005],
+  [0.0125, 0.0095, -0.0115, 0.0095, 0.004],
+];
+/** The body's section (BODY, between its stations) at `y` up from the wrist. */
+export const section = (y: number): number[] => {
+  const i = Math.max(
+    1,
+    Math.min(
+      BODY.length - 1,
+      BODY.findIndex(s => s[0] >= -y),
+    ),
+  );
+  const [a, b] = [BODY[i - 1], BODY[i]];
+  const k = Math.min(1, Math.max(0, (-y - a[0]) / (b[0] - a[0])));
+  return a.map((v, j) => v + (b[j] - v) * k);
+};
+
 /**
  * How far the barrels and the blade over them slide back into the body while another weapon is in
  * use: clear of what the hand holds, the wrist blades and the wrist computer.

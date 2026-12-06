@@ -5,13 +5,14 @@ import { across, along, reach } from '../../body/reach';
 import { add, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, mul, slerp, solve } from '../../rig';
-import type { Pose } from '../../rig';
 import { ID } from '../../store';
+import type { Pose } from '../../rig';
 import { inv } from '../../body/constants';
 
 /** The right wrist then (view space: right, up, forward), and where the back of the forearm faces. */
-const WRIST: Vec3 = [0.2, -0.235, 0.44];
-const BACK: Vec3 = [1, -0.08, 0];
+const WRIST: Vec3 = [0.27, -0.2, 0.52];
+/** The fist turned over (the user, 2026-12-06): the back of the hand to the sky. */
+const BACK: Vec3 = [0, 1, 0];
 /** A runner's right wrist then: metres out from the shoulder along the shot, and under it. */
 const OUT = [0.41, 0.15];
 /** How far a runner's arm is up between two shots: it still swings a little with his stride. */
@@ -45,6 +46,7 @@ const extend = (
   const solved = solve(q);
   const fore = unit(sub(solved.pos[J.HAND_R], solved.pos[J.FOREARM_R]));
   q.rot[J.FOREARM_R] = mul(inv(solved.rot[J.ARM_R]), frame(unit(across(back, fore)), fore));
+  // The wrist straight: the blades come out over the back of the fist, clear of it.
   q.rot[J.HAND_R] = ID;
   for (const j of [J.ARM_R, J.FOREARM_R, J.HAND_R]) {
     q.rot[j] = slerp(was[j], q.rot[j], w);
@@ -115,6 +117,7 @@ export const aimRunner = (
   const from = s.pos[J.ARM_R];
   const ahead = unit(sub(target, from));
   const [x, y, z] = along(from, ahead, OUT[0]);
+  // His fist stays as it was, its back to his outer side (the user, 2026-12-06).
   extend(q, s, [x, y - OUT[1], z], ahead, [-ahead[2], 0, ahead[0]], w);
   return q;
 };

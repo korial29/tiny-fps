@@ -15,7 +15,8 @@ import type { Ground } from './constants';
 import { fern } from './models';
 import { mound } from './mound';
 import { expand, planter } from '../palms/build';
-import { cape, islets, mirror, spires } from './rocks';
+import { islets, spires } from './islet';
+import { cape, mirror } from './rocks';
 import { snag } from './snag';
 /**
  * Landfall's forest and headlands by part, each its vertices in the renderer's format: the

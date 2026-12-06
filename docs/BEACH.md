@@ -593,7 +593,7 @@ no collision, no rule.
   as long as the outline over the whole strip: the walls step by at most a metre and are met
   where they are drawn above the water. The flare under the water is drawn only. About 6 boxes an
   islet, 400 in all: the map's test caps its boxes at 1,300 (1,237).
-- **Drawn** (`islets()` in `client/jungle/rocks.ts`, the scenery's own part): `stone()` at level 3 on the form, granite,
+- **Drawn** (`islets()` in `client/jungle/islet.ts`, the scenery's own part, redrawn 2026-12-06 below): `stone()` on rings round the form's outline, granite,
   darker where the water wets it, with the headlands' facets.
 - **Climbing out** (`swim()` in `physics.ts`): a swimmer near the surface who swims forward
   against a top GRAB_MIN to GRAB_MAX over his feet (0.1 to 1.3 m over the water) pulls himself
@@ -725,7 +725,7 @@ a platforming climb to them." This replaces the piece of wing of the section abo
   double damage from the islet at (−15, 140): three columns west of the low islet at (−16, 132.5)
   and a jump east onto the spire. To the super armour from the islet at (−28.5, 133.4): four
   columns, east, back west, then south onto the spire. The two ways cross by a hop between their
-  second columns. Drawn as islets at level 2 (`islets()` in `client/jungle/rocks.ts`).
+  second columns. Drawn as islets at level 2 (`islets()` in `client/jungle/islet.ts`).
 - **Cost**: islets 36,720 → 38,994 vertices (the columns, 14 at level 2); the hulk 852 fewer (the
   pieces). Static geometry: match-frame JavaScript unchanged.
 - **Tests**: `beach.buggy.test.ts` drives up red's wing, in by the tear and out down blue's;
@@ -766,3 +766,25 @@ xenomorph bots stayed on the sand.
   48 ms before: 1,045 rectangles of water and the climbs out flown. A way out is flown once per
   start 2 m apart on a top (`EXIT_GAP`); a low top once for both maps, a man's way (`pulls`); the
   xenomorph's hold is checked as the mesh's climbs are (`holds()`) once it has it.
+
+## Rocks with a wide foot and a torn turbofan (the user, 2026-12-06)
+
+The tall rocks in the water tapered to a point under it: the deformed icosahedron had two or three
+rows over a 5 m wall. The lagoon engine was a bare cylinder.
+
+- **Islets** (`client/jungle/islet.ts`; `islet`, `islets`, `spires` left `jungle/rocks.ts`): rings
+  round `isletOf()`'s outline. The cap is exactly `isletOf()`'s, the walls straight and pitted
+  inward with a lean of at most 0.12 m over the boxes. The foot swells from 0.5 m over the water
+  (`FOOT`) to its full width about 1.6 m under it (`SWELL`), lumpy, drawn only. 3 or 4 fallen
+  blocks (`scree`, drawn only) lie round each column and spire. Collision (`shared/beach`) is
+  unchanged.
+- **Engine** (`client/hulk/engine.ts`, `KIND.engine` in `hulk/debris.ts`): a torn turbofan
+  nacelle. Its back is a superellipse flat within 0.1 m over the middle 3 m (the lagoon's runners
+  stand on it), with the intake lip, duct, spinner, 22 twisted blades (some bent or snapped), the
+  exhaust plug, torn petals, soot and the team band. `arch` left `debris.ts`.
+- **Cost**: islets (both halves and the spires) 38,994 → 59,556 vertices; the engine 474 → 4,572
+  each, so the debris is 45,930 (budget in `hulk.test.ts` 38,500 → 46,500, agreed by the user).
+  Static geometry: the frame time was not measured.
+- **Test**: `client/jungle/islet.test.ts` checks that no column or spire is pointed at its base
+  (as wide at the water as up its walls, wider still 1 m under it) and that no vertex over 0.5 m
+  sits more than 0.15 m outside the outline.

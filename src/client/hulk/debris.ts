@@ -33,6 +33,7 @@ import {
 import { coat, BELL, SET_BACK } from './hull';
 import { tent } from './tent';
 import { CAMPSITE } from './camp';
+import { engine } from './engine';
 
 // ---------------------------------------------------------------------------------------------
 // The debris and the camps.
@@ -88,10 +89,6 @@ export const POD = coat(
       : (0.12 + 0.88 * sm((-p[2] - 5 - 3 * noise(p[0], p[1] * 2 - p[2] / 2, 61)) / 5)) *
         (0.55 + 0.45 * sm((p[1] + 2.2) / 1.6)),
 );
-
-/** A line of points [across, up] carried to (x + across, y + up, z), then its mirror across x. */
-export const arch = (pts: number[][], x: number, y: number, z: number) =>
-  [...pts, ...pts.map(([h, v]) => [-h, v]).reverse()].map(([h, v]) => [x + h, y + v, z]);
 
 /** Each kind of piece, drawn on its box: `t` its tint in the map, `s` 1 in red's half and -1 in blue's. */
 export const KIND: Record<
@@ -244,55 +241,8 @@ export const KIND: Record<
       box([a[0], y, a[2]], [b[0], y + 0.07, b[2]], GIRDER, GIRDER, 0);
     }
   },
-  // The engine in the lagoon, awash: its housing, and at each end its fan.
-  engine: ({ min: a, max: b }, t = STRIPE) => {
-    const x = (a[0] + b[0]) / 2;
-    const shell = (z: number) =>
-      arch(
-        [
-          [2.5, -5],
-          [2.5, -0.4],
-          [2.1, 0],
-        ],
-        x,
-        b[1],
-        z,
-      );
-    const c = [x, b[1] - 2.5, (a[2] + b[2]) / 2];
-    const k = shell(0).map((_, j) => 0.45 + 0.4 * hash(j, 3, 62));
-    loft(shell(a[2]), shell(b[2]), j => (j == 2 ? ink(t, 0.6) : SKIN), c, k);
-    for (const [z, d] of [
-      [a[2], -1],
-      [b[2], 1],
-    ]) {
-      face(shell(z), SOOT, c);
-      const at = (r: number, w: number, out: number) => [
-        x + r * Math.cos(w),
-        c[1] + r * Math.sin(w),
-        z + d * out,
-      ];
-      const step = Math.PI / 7;
-      for (let i = 0; i < 14; i++) {
-        const w = i * step;
-        face(
-          [
-            at(0.5, w, 0.2),
-            at(2.25, w - 0.1, 0.22),
-            at(2.25, w + 0.22, 0.05),
-            at(0.5, w + 0.3, 0.08),
-          ],
-          ink([0.42, 0.43, 0.46]),
-          c,
-        );
-        face([at(0, 0, 0.3), at(0.55, w, 0.1), at(0.55, w + step, 0.1)], IRON, c);
-        face(
-          [at(2.3, w, 0.04), at(2.3, w + step, 0.04), at(2.48, w + step, 0.04), at(2.48, w, 0.04)],
-          PLATE,
-          c,
-        );
-      }
-    }
-  },
+  // The engine in the lagoon, awash: a turbofan's nacelle torn off its wing (engine.ts).
+  engine: ({ min: a, max: b }, t = STRIPE, s) => engine(a, b, t, s),
   // A heap of wreckage across a gap, broken end to broken end: plates of skin leaning on a dark
   // core on both faces, their tops torn, a deck plate on top; a broken end's lowest floor crushed
   // shut (`jam`, d = 0): the same plates across it, on the face toward the gap.

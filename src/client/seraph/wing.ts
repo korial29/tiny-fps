@@ -5,7 +5,7 @@
 // out from under the perch, past the map's edge.
 import type { Vec3 } from '../mesh';
 import { LANE, PERCH, WING } from '../../shared/seraph/frame';
-import { ARM, SPAR } from '../../shared/seraph/limb';
+import { ARM, SPAR, SWELL } from '../../shared/seraph/limb';
 import { chain } from './chain';
 import { plume } from './feather';
 import { limb } from './limb';
@@ -13,8 +13,12 @@ import { ball, lerp, rnd } from './mesh';
 import { old } from './rib';
 import { smooth, vane } from './underwing';
 
-/** Where the arm leaves the body, under its first boxes: the arm before the head hangs from it too. */
-export const SHOULDER: Vec3 = [62.4, 12.2, 110.2];
+/**
+ * Where the arm leaves the body, under its first boxes: the arm before the head hangs from it too.
+ * Its ball stays under the arm's top by more than a lip (reach.test.ts): the drop from the arm's
+ * root to the basin's rim goes over it.
+ */
+export const SHOULDER: Vec3 = [62.4, 11, 110.2];
 /** Where the primaries leave from: under the perch's rim. */
 const QUILLS = PERCH.x[0] - 1;
 
@@ -32,8 +36,8 @@ const along2 = (path: Vec3[], z: number): Vec3 => {
 /** Red's wing: its bones to `o`, its feathers to `veil`, which is drawn see-through. */
 export const wing = (o: number[], veil: number[]) => {
   ball(o, SHOULDER, [2.4, 2.4, 2.4], 9, q => old(q, 1.05));
-  limb(o, ARM, 2.2, 0.35);
-  limb(o, SPAR, 3.2, 0.2);
+  limb(o, ARM, 2.2, SWELL.arm);
+  limb(o, SPAR, 3.2, SWELL.spar);
   // The coverts: short feathers hanging off the arm's flank toward the lanes.
   let id = 0;
   for (let z = ARM[0][2] + 4; z < ARM[3][2] - 2; z += 3) {
@@ -99,30 +103,37 @@ export const wing = (o: number[], veil: number[]) => {
   }
 };
 
-/** Red's hangers, drawn only: the chains the low platforms hang by, from the spar and from under the bones over them. */
+/**
+ * Red's hangers, drawn only: chains from the spar and from under the bones over the low platforms,
+ * down past those platforms' edges and on under them, where they hang: clear of a runner's body over
+ * a floor, and of a floor's edge at its height (reach.test.ts), where a link would be walked through.
+ */
 export const hangers = (o: number[]) => {
   // Great links, few of them: each one round enough to pass close by.
   const size = [5.6, 2.6, 0.28];
   for (const [a, b] of [
+    // Past the anchor's and the walk round's edge at x 26, toward the tail.
     [
       [SPAR[0][0], 8.4, 144],
-      [25.3, -6.7, 141.5],
+      [23, -9, 140],
     ],
     [
       [SPAR[0][0], 8, 122],
-      [25.3, -6.7, 122],
+      [22.6, -9, 122],
+    ],
+    // Past the deck's edge at x 44, toward the head.
+    [
+      [44.6, 9.6, 149],
+      [47.6, -9, 150],
+    ],
+    // Either side of the tongue, past its edges at x 37 and x 43.
+    [
+      [44.4, 9.8, 127.5],
+      [45.4, -9, 128.5],
     ],
     [
-      [39, 9.6, 149],
-      [38.7, -6.2, 150],
-    ],
-    [
-      [43.6, 9.8, 127.5],
-      [43.7, -6.7, 128.5],
-    ],
-    [
-      [36.4, 9, 123],
-      [36.3, -6.7, 127.5],
+      [35.4, 9, 123],
+      [34.6, -9, 127.5],
     ],
   ] as Vec3[][]) {
     chain(o, a, b, size, undefined, 1, 0, [6, 5]);

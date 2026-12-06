@@ -9,7 +9,7 @@ import { move, spawn } from './physics';
 import { decodeSnapshot } from './protocol/decode';
 import { Room } from './room';
 import { WAYS } from './routes/seraph';
-import { KEY as MAP, MID, SERAPH } from './seraph';
+import { KEY as MAP, LEVEL, MID, SERAPH, ZED } from './seraph';
 import { EV, FLAG, MODE } from './types';
 import type { Conn, FlagState, PlayerState } from './types';
 import { build } from './world';
@@ -167,6 +167,40 @@ describe('SERAPHFALL, a bot alone with the real physics', () => {
         expect([team, id, f.put]).toEqual([team, id, false]);
         expect(f.hard).toBeLessThanOrEqual(FALL_SAFE);
         expect(f.seconds).toBeLessThan(33);
+      }
+    }
+  });
+});
+
+describe('SERAPHFALL, a bot fallen to Hell', () => {
+  it('climbs back up its side’s stair from the crust and runs on to the other flag, unhurt', () => {
+    const home: FlagState = { state: FLAG.HOME, by: 0, x: 0, y: 0, z: 0, left: 0 };
+    for (const team of [0, 1]) {
+      for (const [x, z] of [
+        [40, 150],
+        [70, 120],
+      ]) {
+        const zz = team ? ZED - z : z;
+        const armed = { ammo: 10, mag: 5, blade: true, rifle: 10, rail: 10 };
+        const state: PlayerState = { ...spawn(2, world, 0, team), ...armed };
+        [state.x, state.y, state.z] = [x, LEVEL.crust, zz].map(Math.fround);
+        const bot = new Bot(2);
+        const [bx, , bz] = SERAPH.teams[1 - team].base;
+        let [put, hard, k] = [false, 0, 0];
+        for (; k < 60 * 60 && (state.x - bx) ** 2 + (state.z - bz) ** 2 >= 4; k++) {
+          const i = bot.think({
+            me: { id: 2, team, state },
+            others: [],
+            flags: [home, home],
+            world,
+          });
+          move(state, { ...i, seq: k & 0xffff }, world, team);
+          put ||= !!(state.ev & EV.RESPAWN);
+          hard = state.ev & EV.LAND ? Math.max(hard, state.fall) : hard;
+        }
+        expect([team, x, z, put]).toEqual([team, x, z, false]);
+        expect(hard).toBeLessThanOrEqual(FALL_SAFE);
+        expect(k / 60).toBeLessThan(45);
       }
     }
   });

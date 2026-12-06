@@ -10,14 +10,15 @@ import { FRAME, LEVEL, TORSO } from '../../shared/seraph/frame';
 import { LAYOUT } from '../../shared/seraph/level';
 import { flank, lumbar } from './back';
 import { heaven } from './chain';
+import { river } from './hell';
 import { sculpt } from './fit';
 import { ring } from './halo';
 import { BONY, cast, FLESHY, IRONY } from './matter';
 import { mirrored } from './mesh';
 import { arches } from './rib';
-import { limbs, shroud, spine } from './spine';
+import { shroud, spine } from './spine';
 import { carriers } from './stair';
-import { hangers, HOLD, RINGS, SHOULDER, wing } from './wing';
+import { hangers, HOLD, RINGS, wing } from './wing';
 
 /** Where the seven chains lead: the Gate, the opening of light the sky draws far over the heart. */
 const GATE: Vec3 = [FRAME.chest, 400, MID];
@@ -63,7 +64,7 @@ export function* sculpture(): Generator<undefined, Sculpture, undefined> {
   yield;
   let from = half.length;
   arches(half, MID, TORSO.half, LEVEL.high);
-  limbs(half, MID, SHOULDER);
+  // No legs and no arm hanging before the head (the user, 2026-12-06): the body ends at the shroud.
   // The flanks under the back's edge: either side of the Ribs' arcade, short of the Halo's landing.
   flank(half, MID + TORSO.half, TORSO.back[0] + 0.5, 34.5, LEVEL.high);
   flank(half, MID + TORSO.half, 45.5, TORSO.back[1] - 0.5, LEVEL.high);
@@ -99,6 +100,9 @@ export function* sculpture(): Generator<undefined, Sculpture, undefined> {
   from = line.length;
   ring(line, [FRAME.head + 7, LEVEL.halo + 9.5, MID], 17, [-0.22, 1, 0.1], [2.5, 3.4]);
   COUNT.ring = (line.length - from) / STRIDE;
+  from = line.length;
+  river(line);
+  COUNT.crust += (line.length - from) / STRIDE;
   all = all.concat(line);
   const soft = trim.concat(veil, mirrored(veil, MID), tail);
   COUNT.veil = soft.length / STRIDE;

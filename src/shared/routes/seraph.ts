@@ -138,5 +138,28 @@ export const VAULT: { from: [number, number, number]; legs: Leg[] } = {
   legs: [hang([29.4, 159.5], [37.5, 159.5], -6.25), go(39, 148, -6.25), go(40, 136, -6)],
 };
 
+/**
+ * Hell's islets (seraph/hell.ts), red's: how each is reached and how it is left, a spur each,
+ * nobody's route. Every one starts standing at `from`, on the floor it leaves. Back from the
+ * crust is the mesh's: its stair up to the walk round.
+ */
+export const ISLETS: { from: [number, number, number]; legs: Leg[] }[] = [
+  // The ember, off the tongue, and back.
+  { from: [39, -6, 134], legs: [leap([42.7, 134], [48.5, 134], -5.5)] },
+  { from: [50, -5.5, 134], legs: [leap([46.8, 134], [40, 134], -6)] },
+  // The anvil, past the ember, and back.
+  { from: [47, -5.5, 135], legs: [leap([50.2, 135], [57.5, 136], -5)] },
+  { from: [61, -5, 135], legs: [leap([53.8, 135], [48.5, 135], -5.5)] },
+  // The cinder, off the walk round, and back.
+  { from: [29.5, -6, 116], legs: [leap([26.3, 116], [21, 116], -6.5)] },
+  { from: [19.5, -6.5, 116], legs: [leap([22.7, 116], [28, 116], -6)] },
+  // The forge, off the anchor with a second jump, and back the same way.
+  { from: [34, -6, 145], legs: [leap([26.3, 145], [17.5, 145.5], -6.5, { double: 20 })] },
+  { from: [14, -6.5, 145], legs: [leap([20.7, 145], [30, 145], -6, { double: 20 })] },
+  // The brand, off the crust by red's bank, and back.
+  { from: [54, -14, 121], legs: [leap([54, 115.3], [54, 111.5], -12.5, { double: 20 })] },
+  { from: [54, -12.5, 110], legs: [leap([54, 113.2], [54, 119], -14)] },
+];
+
 /** Seraphfall's routes: the Halo, the Ribs, the Chains. */
 export const WAYS = [HALO, RIBS, CHAINS];

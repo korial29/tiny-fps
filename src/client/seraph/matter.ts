@@ -11,6 +11,18 @@ export const IRONY = -0.96;
 export const FLESHY = -0.94;
 /** A feather's shaft, and the thick edge of one that stands. */
 export const HORNY = -0.93;
+/**
+ * Hell's rock (seraph/hell.ts): basalt in plates, the cracks between them glowing. A vertex says
+ * how hot it is, 0 to 1, within HEAT of the layer either way (`basalt()`): cool on the tops a
+ * runner walks, hot under the islets and by the lava.
+ */
+export const BASALT = -0.95;
+export const HEAT = 0.003;
+/** The river of lava and its falls: molten, a crust drifting on it, glowing whole. */
+export const MOLTEN = -0.97;
+
+/** The layer of basalt `heat` hot (0 to 1). */
+export const basalt = (heat: number) => BASALT + HEAT * (2 * Math.min(Math.max(heat, 0), 1) - 1);
 
 /**
  * A feather's layer also says which way its shaft runs (one of WAYS azimuths, toward the tip) and

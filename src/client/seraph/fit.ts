@@ -1,13 +1,14 @@
 // Seraphfall's sculpture (docs/SERAPH.md): which mesh family is drawn over each box of LAYOUT, and
 // which faces of the box a runner touches: there the drawn surface stays within SKIN of the box
 // (fit.test.ts). The rest of a piece is free: it bulges, tapers and hangs.
-import type { Piece } from '../../shared/seraph/constants';
+import { MID, type Piece } from '../../shared/seraph/constants';
 import { WING } from '../../shared/seraph/frame';
 import { plate as iron } from './chain';
 import { curtain } from './curtain';
 import { quill, step } from './feather';
 import { arc, crest } from './halo';
 import { basin, rim } from './heart';
+import { crag, crust, islet } from './hell';
 import { perch } from './perch';
 import { bone, lintel, rib } from './rib';
 import { skull } from './skull';
@@ -67,6 +68,15 @@ export const touched = (p: Piece): Face[] => {
       return flat(p) ? FLOOR : p.max[1] > 0 ? flanks(0) : [];
     case 'heart':
       return flat(p) ? FLOOR : ALL.filter(f => f.a != 1 || f.s > 0);
+    case 'crust':
+      // Its top, and the ledge along the river; the walls of the map stand along its other sides.
+      return [
+        { a: 1, s: 1 },
+        { a: 2, s: p.min[2] + p.max[2] > 2 * MID ? -1 : 1, band: LEDGE },
+      ];
+    case 'crag':
+      // A block of rock down to the crust: its tread and its two flanks, which a runner on the crust walks along.
+      return [{ a: 1, s: 1 }, ...flanks(p.along == 'x' ? 2 : 0)];
     default:
       return tall(p) ? WALL : FLOOR;
   }
@@ -96,6 +106,12 @@ export const sculpt = (o: number[], p: Piece, veil = o) => {
       return flat(p) ? basin(o, p) : rim(o, p);
     case 'perch':
       return perch(o, p, WING.flag, veil);
+    case 'crust':
+      return crust(o, p);
+    case 'crag':
+      return crag(o, p);
+    case 'islet':
+      return islet(o, p);
     case 'link':
       if (tall(p)) {
         return curtain(o, p);

@@ -22,8 +22,10 @@ Numbers live in `src/shared/seraph/frame.ts` and `constants.ts`; this section sa
   written once and flipped across z = 100 for blue. The torso, the heart, the halo and the sword are
   on the line and written once.
 - Each camp is the perch at a wing tip (y 16): the flag, 8 spawns, the racks.
-- Gravity is normal (no `gravity`). Hell is the kill floor at y -30. `fires` are geysers of embers
-  on the low route. The heart's basin is dry for now: `WorldDef.water` makes every body under its
+- Gravity is normal (no `gravity`). Hell's crust (y -14, `hell.ts`) catches every fall but into
+  the river of lava along the centre line, whose kill floor is a metre under its surface (y -16.5;
+  the walls and the blade still end at `LEVEL.hell`, -30). `fires` are geysers of embers on the low
+  route. The heart's basin is dry for now: `WorldDef.water` makes every body under its
   level swim wherever it is (`wade()` in `src/shared/physics/modes.ts` tests the height alone), and
   the Chains route runs 12 m under the basin. See "As built".
 - Everything collided with is an axis-aligned box. Feathers, ribs, links and the halo are ghost
@@ -96,7 +98,8 @@ bot alone runs each route; a carrier comes home; a match of bots scores a captur
 ## Visuals
 
 Light falls gold from above; embers and a red glow rise from below; feathers drift down. Budget:
-at most 400 000 vertices for the map's own scenery (raised from 300 000 by the user, 2026-12-01), match-frame JavaScript under 8 ms
+at most 400 000 vertices for the map's own scenery (raised from 300 000 by the user, 2026-12-01;
+415 000 proposed with Hell, 2026-12-06), match-frame JavaScript under 8 ms
 (docs/PERFORMANCE.md). The scenery is one lazy chunk with its own budget in `scripts/size.mjs`
 (the user agreed to a new budget of about 45 KB gzip and a small rise of `local.js`, 2026-11-30).
 
@@ -189,6 +192,42 @@ what each proves. Coordinates are red's half and the centre line; blue's is the 
   lintel crouched, not sliding (the leg lands by the hands on the bone's end). The seven chains to
   Heaven are not drawn (the sculptor's).
 
+### Hell (the user, 2026-12-06)
+
+Players fell often and died of it. Now a crust of basalt lies under each wing, 8 m under the Chains
+(`LEVEL.crust`, -14): a walk, a sprint or a jump off the Chains route lands on it unhurt (17.7 to
+19 m/s, `FALL_SAFE` is 20). The user asked for about -20; at -16 a walk off the route lands at
+20 m/s, on the limit, and a jump off it costs a point. Falls from higher still hurt by the same
+rule, unchanged (`bruise()`, measured in `hell.test.ts`): off the guard's end (y -4) walked 20 m/s,
+none, jumped 21.3 m/s, 1 point; dropped from rest from the Ribs' height (12) 32.3 m/s, 7 of 8; from
+the perch (16) 34.7 m/s, 8; the back (22) 38 m/s, 10; the ring (31) 42.7 m/s, 12: all of a runner
+without armour. A second jump or a dash late in a fall still breaks it.
+
+- **The river of lava** (`RIVER`, 15 m either side of the centre line) is the one gap in the crust,
+  and the one death left: the kill floor is under its surface. It keeps Hell from being a fourth
+  way between the camps, under the gates: 30 m from bank to bank, 19 m between the two islets over
+  it, more than a sprint jump, a dash and a second jump carry (tested). Falls off the back, the
+  sternum, the skull, the guard's flanks and the ring land in it, as they landed in Hell before.
+- **Back up**: on each side a stair of 19 steps (`CRAGS`, `flight()` with a `foot`: each step a
+  block of rock down to the crust), run at a sprint with forward held, from the crust at x 16.5 to
+  the walk round's flank at x 26, z 133 to 137 (between its two hangers, 2 m clear of the embers).
+  The bots' mesh walks it by itself: a bot anywhere on the crust has a way up to its route (tested
+  both sides), and no drop of more than 6.4 m is in the mesh, so no bot jumps down on purpose.
+- **The islets** (`ISLETS`): small ones carry health or ammo, large ones armour or a gun, each off
+  every route. Their legs (`ISLETS` in `routes/seraph.ts`) are flown both ways and both sides in
+  `hell.test.ts` and linked in the bots' mesh as nobody's route, as the spur to the ring is.
+
+| Islet  | Size, top    | Where (red)     | Pickup           | Reached by                                                       |
+| ------ | ------------ | --------------- | ---------------- | ---------------------------------------------------------------- |
+| ember  | 4 m, y -5.5  | x 48.5, z 134   | health           | a sprint jump off the tongue, 3.5 m, 0.5 m up; back the same     |
+| anvil  | 8 m, y -5    | x 57.5, z 136.5 | armour           | a sprint jump off the ember, 3 m, 0.5 m up; back the same        |
+| cinder | 4 m, y -6.5  | x 21, z 116     | ammo             | a sprint jump off the walk round, 3 m, 0.5 m down; back the same |
+| forge  | 8 m, y -6.5  | x 17, z 146     | the flak shotgun | a sprint jump and a second jump off the anchor, 5 m; back so     |
+| brand  | 4 m, y -12.5 | x 54, z 111.5   | health           | a jump and a second jump off the crust, 1.5 m up; over the lava  |
+
+The flak shotgun had no rack on this map: the forge's is each team's (`TeamDef.flak`), and serves
+both. 38 pickups of 48.
+
 ### Routes and bots
 
 Flown by `fly()` from the route's spawn to the other flag and home (`seraph.routes.test.ts`); blue's
@@ -241,7 +280,7 @@ are 8 different ones played three times.
 | shoulder (`SHOULDER`)                  | bone           | 36, 11, 124                                                          | 44, 12, 130.5                          |
 | ribs (`RIB_BOXES`)                     | rib            | 35.5, 10, 118 / 42.5, 10, 104                                        | 37.5, 21, 124 / 44.5, 21, 110.5        |
 | stair (`flights`), landing (`LANDING`) | stair, link    | steps 0.4 m down and 0.5 m on, from z 176 and from z 158; 26, 3, 158 | 30, 4, 161.5                           |
-| arm (`ARM_BOXES`), spar (`SPAR_BOXES`) | limb           | along `ARM` and `SPAR`, 1.6 m wide                                   |                                        |
+| arm (`ARM_BOXES`), spar (`SPAR_BOXES`) | limb           | along `ARM` and `SPAR`, 1.6 m wide, up to 2.1 m at a joint (`SWELL`); the spar's ends and the arm's root run on 0.75 m, its hand to the wing tip | |
 | anchor (`ANCHOR`)                      | link           | 26, -7, 137                                                          | 44, -6, 146                            |
 | tongue (`TONGUE`)                      | link           | 37, -7, 126                                                          | 43, -6, 137                            |
 | deck (`DECK_BOX`)                      | link           | 36, -7.25, 146                                                       | 44, -6.25, 164                         |
@@ -258,11 +297,34 @@ are 8 different ones played three times.
 | heart's stair (`sinew`)                | sinew          | x 48 to 56.25, z 95 to 97.5 and 102.5 to 105                         |                                        |
 | basin floor (`BASIN_FLOOR`)            | heart          | 48.5, 5, 94                                                          | 60, 6, 106                             |
 | basin rim (`RIM`), top 9.2             | heart          | 1 m thick round the floor                                            | open toward the vertebrae, z 98 to 102 |
+| Hell's crust (`CRUST`)                 | crust          | 0, -15, 115                                                          | 80, -14, 198                           |
+| its stair (`CRAGS`)                    | crag           | steps 0.4 m down and 0.5 m on from x 26, z 133 to 137, down to -14   | to x 16.5                              |
+| islets (`ISLETS`)                      | islet          | a metre thick, see "Hell"                                            |                                        |
+| skull's top (`LINE_FILLS`), no piece   | fill           | 72, 24, 91 / 60, 24, 91 / 60, 24, 106                                | 80, 25, 109 / 72, 25, 94 / 72, 25, 109 |
+| back's tail, spine's ridge (slick)     | fill           | 22, 19.9, 96 / 6, 21, 98                                             | 28, 20.9, 104 / 28, 22.2, 102          |
+| lintel's heads (`fills`)               | fill           | 28.5, 13.2, 142 / 47, 13.2, 140.5                                    | 33, 20, 146.5 / 50.8, 20, 145          |
+| back's flank lip                       | fill           | 28.9, 20.2, 111 / 45.5, 20.2, 111                                    | 34.5, 21.2, 113.4 / 57, 21.2, 113.4    |
+| perch's rim, back and sides            | fill           | 19.5, 14, 192 / 19.5, 14, 176 / 62, 14, 176                          | 64.5, 15.9, 194.5 / 22, 15.9, 192 / 64.5, 15.9, 192 |
 
 Flag (40, 16, 184), spawns z 187.5 and 190, racks at (31, 181), (49, 181), (24.5, 184), (59.5, 184).
 Double damage (75, 31, 100) on the crown arc, super armour (37.5, -4, 100) on the guard, armour in
-the basin (55.25, 6, 100). Embers at (26.5, -6, 131) and (29.5, -6, 122), radius 0.6. Ghost walls
-at x -2 to 0, x 80 to 82, z 0 to 2 and z 198 to 200. 30 pickups of 48.
+the basin (55.25, 6, 100) and on the anvil, the flak shotgun on the forge. Embers at (26.5, -6, 131)
+and (29.5, -6, 122), radius 0.6. Ghost walls at x -2 to 0, x 80 to 82, z 0 to 2 and z 198 to 200.
+38 pickups of 48. 408 brushes: 385 pieces of `LAYOUT`, 19 fills and the 4 ghost walls.
+
+A fill (`src/shared/seraph/fill.ts`) is a box no mesh of its own is drawn over, untinted and out of
+`LAYOUT`: it sits under a neighbour's mesh that reaches past that neighbour's box where a runner
+can stand on it or walk into it. `src/client/seraph/reach.test.ts` checks the whole sculpture:
+over a floor (a piece whose top `fit.ts` touches, and the ribs) up to 3.2 m, nothing drawn stands
+more than 0.3 m past every brush, nor more than 0.6 m round a floor's edge (1.5 m out, from 1.3 m
+under its top). Undersides (2 m under a box, over its footprint) and the see-through feathers are
+left out; its allowlist names what is left as it is (the great links round the arm, the heart's
+rim and the knuckles under the slabs, the feather steps' barbs, the perch's front lip, the round of
+the arm's bone, the shoulder's ball over which the drop to the basin's rim goes, the chains'
+stair's stringers, Hell's islets and the curtain's foot over the crust). The hangers end 2 m past
+the low platforms' edges, under them, rather than over a floor; a plate's blades (`plate.ts`
+`room()`) stay clear of a floor's edge by 1.5 m from 1.3 m under its top to 4.2 m over it, and the
+ribs' and the crest's tops are flush with their boxes.
 
 ### Sculpture
 
@@ -360,6 +422,16 @@ its material ("Materials" below): nothing is a 128 px tile.
   the halo's arcs (y 36 to 44), the chains under the stair, the hangers, and the seven chains toward
   the Gate (40, 400, 100), drawn up to y 120: past the wrist and past the elbow (each through a great link
   round the arm, which a runner goes through), the shoulder blade, and the base of the spine.
+- Hell (`hell.ts`): the crust's top is flat over its box and runs on past the walls (22 m toward
+  the tail and past the wing's edge, 5 m toward the head by the river, short of the hand that hangs
+  there, 18 m away from it), ridged there; its lip is ragged and under it hangs a cone of rock down
+  to y -64, its flat side the river's bank. The river is one sheet of lava along the whole crust and
+  pours off both ends in three streams. An islet's top is the box's square, its corners rounded
+  0.8 m (0.11 m off the box 0.4 m from a corner), its edge rounded and straight down the flank for
+  the ledge's 0.45 m; under that a lip and an inverted cone, lobed, twisting and leaning, with three
+  or five stalactites, 2.3 m clear of the crust (the brand's sinks into the lava). A step of the
+  stair is a tread with a worn nosing over a block whose flanks are the box's. The curtain's free
+  chains end 2.3 m over the crust. Few vertices: the plates, cracks and glow are the shader's.
 - One mesh: the scenery is static and culled by runs (`cells.ts`). `count.test.ts` holds
   it under 400 000 vertices and counts each family (`COUNT`). The instances' path
   (`render/ground.ts`) is Landfall's own (palms, 20 m and 100 m); feathers and links are not drawn
@@ -383,6 +455,12 @@ none yet. `seraph/glsl.ts` is the code, spliced into the LAND program alone (`De
   chitin's plates (`Pl`). The materials cost
   an M2 0.4 to 0.6 ms a frame at 1080p (5.1 to 5.7 ms on the camp, the Halo and the Ribs); with the noise
   worked out by hashes in the shader instead, they cost 1.2 to 2 ms.
+- Basalt (Hell's rock, `BASALT`): plates of two sizes (3.6 m and 0.9 m) from the chitin's plates,
+  their cracks glowing where the rock is hot. A vertex says how hot it is within `HEAT` of the layer
+  (`basalt()`): cool on the tops a runner walks, hotter toward the river and down an islet's cone to
+  its glowing tip; noise picks which cracks glow, and they flicker slowly. Lava (`MOLTEN`): a dark
+  crust in drifting plates over glowing lava, seams bright, flowing down the falls. Both set `g`
+  in `mt()`, the share of the pixel that glows unlit (frag.ts).
 - Each scale fades out before its cells are 3 pixels wide. The branches are per pixel, so no derivative
   is taken inside `mt()`.
 
@@ -421,4 +499,5 @@ simulated in the tab), two runs each:
 Kept in the session's scratchpad, not in the repo: `seraph-harness/run.sh` builds the page with
 esbuild, shoots the named cameras of `cameras.mjs` in headless Chromium and makes the composite.
 Cameras: `wide`, `camp-red`, `camp-blue`, `halo`, `halo-1` to `halo-3`, `ribs-1` to `ribs-3`,
-`chains-1` to `chains-3`.
+`chains-1` to `chains-3`. Hell's (2026-12-06): `wide`, `hell-red`, `hell-blue`, `islet-small`,
+`islet-large`, `chains-down`.

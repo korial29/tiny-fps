@@ -5,7 +5,20 @@
 import { GILT } from '../mesh';
 import { PLATES } from '../textures';
 import { GRAIN } from './grain';
-import { BONY, FLESHY, HORNY, IRONY, SLOT, SWAY, VANES, WAYS, WIDTHS } from './matter';
+import {
+  BASALT,
+  BONY,
+  FLESHY,
+  HEAT,
+  HORNY,
+  IRONY,
+  MOLTEN,
+  SLOT,
+  SWAY,
+  VANES,
+  WAYS,
+  WIDTHS,
+} from './matter';
 
 const is = (l: number) => `abs(L-(${l}))<.004`;
 
@@ -21,6 +34,10 @@ const is = (l: number) => `abs(L-(${l}))<.004`;
  * render/blend.ts gauze()): a shaft (horn) hides half, a vane lets most of what is behind it through, and
  * closes with the distance, so that the angel keeps its wings from afar.
  *
+ * Basalt and lava set gw, how much of the pixel glows (frag.ts's g: no light, no shade there): the
+ * cracks of basalt by how hot its vertex is (ht, matter.ts basalt()) and the lava between its
+ * drifting crust. T is the time in seconds.
+ *
  * All share a (4 m a cell) and b (60 cm, wound by a); all but the feathers g (18 cm), d (5 cm) and e
  * (2 cm) too, only as near as they show.
  * A feather reads its shaft from its layer (matter.ts vaned()): s metres off it, u along it, and v
@@ -35,7 +52,7 @@ float ml(float d,float w,float pw){float u=max(w,1.6*pw);return(1.-smoothstep(0.
 float ms(float d,float s,float pw){return ml(d*s,.055*s,pw);}
 #define FD(k)(1.-smoothstep(.15,.33,pw*(k)))
 #define PLATE(q)textureLod(Pl,(q)/${PLATES}.,0.).r
-void mt(float L,vec3 P,float pw,vec3 dx,vec3 dy,vec2 dL,inout vec3 c,inout float h,inout vec2 R,inout float ah){
+void mt(float L,vec3 P,float pw,vec3 dx,vec3 dy,vec2 dL,inout vec3 c,inout float h,inout vec2 R,inout float ah,inout float gw){
 pw=max(pw,1e-4);
 vec3 p=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*P,a=mn(p*.23),b=vec3(0),d=b,e=b,g=b;
 float fb=FD(1.7),fg=FD(5.5),fd=FD(19.),fe=FD(60.);
@@ -82,6 +99,21 @@ float f1=FD(6.)*mn(vec3(P.x*6.,P.yz*.5)+b).x,f2=FD(26.)*mn(vec3(P.x*26.,P.yz*1.3
 c*=1.+.4*a.z+.15*b.z+.7*f1+.5*f2+.2*d.x;
 c=mix(c,c*vec3(.62,.5,.4),.6*smoothstep(0.,.45,a.x+.3*b.x+.5*f1))*(1.-.4*cr);
 h+=.02*b.y+.03*f1+.008*f2-.004*cr;R=vec2(.35,34.);ah=.45;}
+else if(abs(L-(${BASALT}))<${HEAT + 0.001}){
+float ht=clamp((L-(${BASALT}))/${2 * HEAT}+.5,0.,1.),p1=PLATE(p*.28+a*.5),p2=PLATE(p*1.15+b*.7+5.),s1=p1*3.6,s2=p2*.87;
+float c1=ml(s1,.07+.12*ht,pw),c2=ml(s2,.02+.03*ht,pw)*FD(1.15),hot=smoothstep(.05,.5,ht+.45*a.x+.3*b.y-.1),cr=max(c1,.7*c2);
+float fl=hot*(.85+.15*sin(T*1.9+a.x*23.+b.z*9.)),gl=cr*fl,ha=fl*(1.-smoothstep(0.,.5+.6*ht,s1))*(.25+.35*ht);
+c*=1.+.35*a.z+.3*b.z+.3*g.z+.25*d.x+.2*e.x;
+c=mix(c,c*vec3(1.35,1.3,1.25),.6*smoothstep(.05,.45,a.y+.5*b.x-.3*ht));
+c=mix(c*(1.-.55*cr)+vec3(.5,.1,.02)*ha,vec3(1.15,.36,.07)*(.8+.5*ht),gl);
+gw=max(gw,min(1.,gl+.45*ha));
+h+=.035*min(p1,.35)+.012*min(p2,.3)*FD(1.15)-.035*c1-.01*c2+.008*g.y+.003*d.y;R=vec2(.1+.08*ht,16.);}
+else if(abs(L-(${MOLTEN}))<.004){
+vec3 q=P+vec3(-.35,1.8,0)*T;float k1=PLATE(q*.13+a*.5),k2=PLATE(q*.55+b*.6+3.),op=smoothstep(.1,.45,a.x+.6*b.y),cu=smoothstep(.05,.2,k1)*(1.-.75*op);
+float se=ml(k1*7.7,.35,pw),sp=smoothstep(.12,.0,k2)*FD(.55);
+vec3 hot=vec3(1.25,.42,.06)*(1.+.2*sin(T*2.1+a.x*15.)),cr=vec3(.16,.045,.025)*(1.+.6*b.z+.4*g.x);
+c*=mix(hot,cr,cu*(1.-.8*sp))+vec3(.35,.12,.02)*se;
+gw=max(gw,1.-.85*cu*(1.-.8*sp));h+=.04*cu*(1.-se);R=vec2(.25,24.);}
 else if(${is(GILT)}){
 float ta=smoothstep(0.,.3,a.x+.5*b.x+.5*g.x+.2*d.x),pl=PLATE(p*1.5+a);
 c*=1.+.2*b.z+.2*g.z+.2*d.x+.3*e.x+.26*(min(pl,.5)-.3);

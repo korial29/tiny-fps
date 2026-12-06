@@ -22,6 +22,11 @@ export type Style = {
   band: number;
   /** How far the top and the foot arch past the box at the middle, metres. */
   arch: [top: number, foot: number];
+  /**
+   * Its top is flush with its box's: the rim's round lies on it and no blade stands past an end near
+   * it. A rib's is landed on off the back; the crest's is passed over by its runners.
+   */
+  flush?: boolean;
   /** Metres the bands lean toward the tip at the edges. */
   slant: number;
   /** Metres the outline runs on past the root's end and past the tip's, where nothing is near (plate.ts room()). */

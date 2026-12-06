@@ -1,31 +1,9 @@
 // Seraphfall's far-off body (docs/SERAPH.md), which nobody touches: the spine under the back and on
-// toward the tail, the pelvis, the legs trailing behind, the arms hanging before the head.
+// toward the tail, the pelvis, the arms hanging before the head.
 import type { Vec3 } from '../mesh';
 import { plume } from './feather';
 import { ball, rnd, tube } from './mesh';
 import { bony, old } from './rib';
-
-/** A limb's bone from `a` to `b`: thick at both ends, a knuckle on each. */
-const limb = (o: number[], a: Vec3, b: Vec3, r: number, sag = 0, big = false) => {
-  // A leg's or a finger's bones stay coarse; an arm's, over the Chains, swells smoothly into its knuckles.
-  const n = big ? 8 : 6;
-  const path = Array.from({ length: n + 1 }, (_, i): Vec3 => {
-    const t = i / n;
-    return [
-      a[0] + (b[0] - a[0]) * t,
-      a[1] + (b[1] - a[1]) * t - sag * Math.sin(Math.PI * t),
-      a[2] + (b[2] - a[2]) * t,
-    ];
-  });
-  tube(
-    o,
-    path,
-    i => [r * (0.74 + 0.42 * Math.abs(1 - (2 * i) / n) ** 4)],
-    big ? 10 : 8,
-    q => old(q),
-  );
-  ball(o, b, [r * 1.3, r * 1.3, r * 1.3], big ? 6 : 4, q => old(q, 1.05));
-};
 
 /**
  * The body on the centre line, drawn only: the spine under the back (seen from the ribcage), then
@@ -64,7 +42,7 @@ export const spine = (o: number[], mid: number, [x0, x1]: number[], high: number
   }
 };
 
-/** The shroud, drawn only: long feathers off the hips, trailing past the tail over the legs. */
+/** The shroud, drawn only: long feathers off the hips, trailing past the tail. */
 export const shroud = (o: number[], mid: number, high: number) => {
   for (let i = -4; i <= 4; i++) {
     plume(
@@ -79,23 +57,5 @@ export const shroud = (o: number[], mid: number, high: number) => {
       true,
       500 + i,
     );
-  }
-};
-
-/** Red's leg and arm, drawn only: the leg trails past the tail and hangs, the arm hangs before the head. */
-export const limbs = (o: number[], mid: number, shoulder: Vec3) => {
-  const hip: Vec3 = [1, 15.5, mid + 6.5];
-  const knee: Vec3 = [-21, 8, mid + 9.5];
-  const ankle: Vec3 = [-33, -12, mid + 8];
-  ball(o, hip, [2, 2, 2], 4, q => old(q, 1.05));
-  limb(o, hip, knee, 1.5, 1);
-  limb(o, knee, ankle, 1.15);
-  limb(o, ankle, [-39, -16, mid + 8.5], 0.7);
-  const elbow: Vec3 = [70, -4, mid + 19];
-  const wrist: Vec3 = [88, -13, mid + 13];
-  limb(o, shoulder, elbow, 1.25, 0, true);
-  limb(o, elbow, wrist, 1, 0, true);
-  for (let f = -1; f <= 1; f++) {
-    limb(o, wrist, [91.5 + (f ? 0 : 0.6), -19.5, mid + 13 + f * 1.5], 0.36);
   }
 };

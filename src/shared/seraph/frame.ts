@@ -11,13 +11,17 @@
 export const FRAME = { wide: 80, tail: 12, chest: 40, head: 60, crown: 76 };
 
 /**
- * Heights, metres. Hell is the kill floor (WorldDef.floor); no top is lower than `keel`, the
- * sword's guard. `low`, `mid` and `high` are the heights the three routes cross the centre line at:
+ * Heights, metres. `hell` is where the walls and the blade end. `crust` is Hell's floor of rock
+ * (hell.ts), 8 m under the Chains: a jump off the route lands on it unhurt; `lava` is the river of
+ * fire across the centre line, the one gap in it, which kills a metre under its surface
+ * (WorldDef.floor). No top of the body is lower than `keel`, the sword's guard. `low`, `mid` and `high` are the heights the three routes cross the centre line at:
  * under the body on the chains, through the ribcage, over the back. `perch` is a camp's floor at a
  * wing tip, `halo` the top of the ring, `ichor` the surface of the heart's basin (WorldDef.water).
  */
 export const LEVEL = {
   hell: -30,
+  lava: -15.5,
+  crust: -14,
   keel: -8,
   low: -4,
   ichor: 8,

@@ -159,7 +159,8 @@ export const lintel = (o: number[], p: Piece) => {
     const [u, v, nu, nv] = rings[i][j % w];
     // The S: one head bends down and out, the other up and in.
     const s = sm(Math.abs(f) * 1.6);
-    const y = cy + u + (f < 0 ? -0.9 : 0.7) * s;
+    // Never over the box's top: a head is stood on as far as its fill (shared/seraph/fill.ts).
+    const y = Math.min(hi[1], cy + u + (f < 0 ? -0.9 : 0.7) * s);
     const z = cz + v + (f < 0 ? 0.6 : -0.6) * s;
     const q: Vec3 = [x, y, z];
     // Growth lines along the shaft, darker toward its round edges, paler where it is worn.
@@ -176,7 +177,7 @@ export const lintel = (o: number[], p: Piece) => {
     [-1, lo[0] - HEAD[0] * 0.66, HEAD[0]],
     [1, hi[0] + HEAD[1] * 0.66, HEAD[1]],
   ]) {
-    const y = cy + (s < 0 ? -0.9 : 0.7) * 0.85 + s * a * 0.45;
+    const y = Math.min(hi[1] - a * 0.6, cy + (s < 0 ? -0.9 : 0.7) * 0.85 + s * a * 0.45);
     const z = cz + (s < 0 ? 0.6 : -0.6) * 0.85;
     ball(o, [x, y, z], [h * 0.3, a * 0.6, b * 1.35], 5, q => bony(q, 0.95));
   }
@@ -199,6 +200,7 @@ const RIB: Style = {
   // No arch over its top: the back lies on it. Under the box it tapers to a rounded keel; past
   // each end it runs on as the blade of the rib, bending away from the lane.
   arch: [0, 2.4],
+  flush: true,
   slant: 0,
   end: [3.2, 3.2],
   ridge: 0.1,

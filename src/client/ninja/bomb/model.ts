@@ -20,16 +20,19 @@ import {
   FUSE_CORD,
   FUSE_LEAN,
   HEMP,
-  KILN,
   KNOT,
   ROPE,
   SMOKE_BOMB_R,
-  SMOKE_FUSE,
   SMOKE_SHELL,
   STRAND,
   SUNK,
   TURNS,
   TURN_LEAN,
+  KILN_MOUTH,
+  KILN_SPOTS,
+  SMOKE_FUSE_LONG,
+  SMOKE_FUSE_RADII,
+  SMOKE_FUSE_LEAN,
 } from './data';
 
 export { FUSE } from './data';
@@ -76,10 +79,10 @@ export const bomb = (lod: Lod): number[] =>
       0,
       (x, y, z) =>
         1 -
-        KILN.mouth[0] * Math.max(0, y / BOMB_R - KILN.mouth[1]) -
-        KILN.spots[0] *
-          Math.sin(x * KILN.spots[1] + KILN.spots[2]) *
-          Math.sin(z * KILN.spots[3] + y * KILN.spots[4]),
+        KILN_MOUTH[0] * Math.max(0, y / BOMB_R - KILN_MOUTH[1]) -
+        KILN_SPOTS[0] *
+          Math.sin(x * KILN_SPOTS[1] + KILN_SPOTS[2]) *
+          Math.sin(z * KILN_SPOTS[3] + y * KILN_SPOTS[4]),
     );
     // Three turns of the cord, leaning round the shell; far, one less: what shows there is the shell.
     for (let i = 0; i < (lod ? TURNS : TURNS - 1); i++) {
@@ -116,9 +119,9 @@ export const smokeBomb = (lod: Lod): number[] =>
     const from = out.length;
     place(
       out,
-      solid(lod, SMOKE_FUSE.long, SMOKE_FUSE.radii, [0, 1]),
+      solid(lod, SMOKE_FUSE_LONG, SMOKE_FUSE_RADII, [0, 1]),
       [0, COLLAR[2], 0],
-      basis(0, SMOKE_FUSE.lean),
+      basis(0, SMOKE_FUSE_LEAN),
       [0, 0, 0],
       1,
       CORD,

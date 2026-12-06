@@ -26,7 +26,6 @@ import {
   CLOSING,
   ELBOW,
   FING_WAY,
-  FLICK,
   FLOAT,
   HEFT,
   IN_FIST,
@@ -34,14 +33,27 @@ import {
   LIFE,
   OPENING,
   PINCH,
-  PINCHED,
   SETTLE,
   SETTLE_FROM,
   SETTLE_SPAN,
   TAKE,
   UNTAKEN,
   WALK_STILL,
-  WAVES,
+  PINCHED_AT,
+  PINCHED_G,
+  PINCHED_CURL,
+  WAVES_DRIFT,
+  WAVES_DRIFT2,
+  WAVES_SHIFT,
+  WAVES_YAW,
+  WAVES_YAW2,
+  WAVES_ROLL,
+  WAVES_FORWARD,
+  WAVES_ROLL_BREATH,
+  FLICK_IN,
+  FLICK_KEYS,
+  FLICK_OUT,
+  FLICK_FADE,
 } from './data/grip';
 
 export { FLOAT, LEAN, LIFE, OPEN_CURL, OPEN_SPREAD, SETTLE, TAKE } from './data/grip';
@@ -66,7 +78,7 @@ const FING = unit(FING_WAY);
 export const HOLDS: Record<number, Hold> = {
   [THROWN.BOMB]: { ...HOLD, curl: BALL.curl, ball: BALL.at },
   // The shuriken pinched: the hand a little more open.
-  [THROWN.SHURIKEN]: { at: PINCHED.at, fing: FING, g: unit(PINCHED.g), curl: PINCHED.curl },
+  [THROWN.SHURIKEN]: { at: PINCHED_AT, fing: FING, g: unit(PINCHED_G), curl: PINCHED_CURL },
 };
 HOLDS[THROWN.SMOKE] = HOLDS[THROWN.BOMB];
 
@@ -103,22 +115,22 @@ export const gripOf = (kind: number, pos: Vec3, q: Quat): [Vec3, Axes] => {
 /** The fists' life at `clock` (s), `still` 0 walking to 1 standing: an offset in camera space and a turn of the hand's directions. */
 export const lifeOf = (clock: number, still: number) => {
   const breath = Math.sin(TAU * BREATH_HZ * clock);
-  const [d1, d2, sh] = [WAVES.drift, WAVES.drift2, WAVES.shift];
+  const [d1, d2, sh] = [WAVES_DRIFT, WAVES_DRIFT2, WAVES_SHIFT];
   const drift =
     Math.sin(TAU * d1[0] * clock + d1[1]) + d2[0] * Math.sin(TAU * d2[1] * clock + d2[2]);
   const shift = Math.sin(TAU * sh[0] * clock + sh[1]) ** 3;
   const off: Vec3 = [
     (LIFE.drift * drift + LIFE.shift[0] * shift) * still,
     (LIFE.breath * breath + LIFE.shift[1] * Math.abs(shift)) * still,
-    WAVES.forward * LIFE.breath * breath * still,
+    WAVES_FORWARD * LIFE.breath * breath * still,
   ];
-  const [y1, y2, r1] = [WAVES.yaw, WAVES.yaw2, WAVES.roll];
+  const [y1, y2, r1] = [WAVES_YAW, WAVES_YAW2, WAVES_ROLL];
   const yaw =
     LIFE.yaw *
     (Math.sin(TAU * y1[0] * clock + y1[1]) + y2[0] * Math.sin(TAU * y2[1] * clock)) *
     still;
   const roll =
-    LIFE.roll * (Math.sin(TAU * r1[0] * clock + r1[1]) + WAVES.rollBreath * breath) * still;
+    LIFE.roll * (Math.sin(TAU * r1[0] * clock + r1[1]) + WAVES_ROLL_BREATH * breath) * still;
   const nod = LIFE.nod * breath * still;
   const [cy, sy, cr, sr, cn, sn] = [yaw, roll, nod].flatMap(a => [Math.cos(a), Math.sin(a)]);
   /** A camera-space direction turned by the yaw (about up), the roll (about the look), the nod. */
@@ -205,12 +217,12 @@ export const OWN: Record<number, Motion> = {
   [THROWN.SHURIKEN]: {
     keys: [
       [0, R.at, ELBOW, R.g],
-      ...FLICK.keys.map(([t, at, pole, g, ...pace]): Key => [t, at, pole, unit(g), ...pace]),
+      ...FLICK_KEYS.map(([t, at, pole, g, ...pace]): Key => [t, at, pole, unit(g), ...pace]),
     ],
-    in: FLICK.in,
-    out: FLICK.out,
+    in: FLICK_IN,
+    out: FLICK_OUT,
     release: AT.SHURIKEN,
-    fade: FLICK.fade,
+    fade: FLICK_FADE,
   },
   [THROWN.BOMB]: BOMBS.BOMB,
   [THROWN.SMOKE]: BOMBS.SMOKE,

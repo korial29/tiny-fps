@@ -25,7 +25,6 @@ import {
   AHEAD,
   BENT,
   COUNTER,
-  COUNTERING,
   DROP,
   FREE,
   FREE_ELBOW,
@@ -33,9 +32,12 @@ import {
   GRIP,
   HOMING,
   LAG,
-  PACED,
   SEEN_SHURIKEN,
   UNTAKEN,
+  PACED_IN,
+  PACED_OUT,
+  COUNTERING_START,
+  COUNTERING_BACK,
 } from './data/throw';
 
 export { THROWN } from './wind';
@@ -90,9 +92,9 @@ const spline = (a: Vec3, b: Vec3, c: Vec3, d: Vec3, e: number): Vec3 =>
 /** How a leg runs (PACE): `x` of its time to the share of its way. */
 const paced = (pace: number | undefined, x: number) =>
   pace == PACE.IN
-    ? x * x * (PACED.in[0] + PACED.in[1] * x)
+    ? x * x * (PACED_IN[0] + PACED_IN[1] * x)
     : pace == PACE.OUT
-      ? 1 - (1 - x) ** PACED.out
+      ? 1 - (1 - x) ** PACED_OUT
       : ease(x);
 
 /**
@@ -221,8 +223,8 @@ export const letGo = (p: PlayerState, head: Vec3, kind: number): Vec3 => {
  * moment after the right begins, held through the release and the pause, back with the right hand.
  */
 export const counterOf = (m: Motion, t: number): number =>
-  ease(span(t, COUNTERING.start, m.release + COUNTERING.start)) *
-  (1 - homing(span(t, m.out[0] + COUNTERING.back[0], m.out[1] + COUNTERING.back[1])));
+  ease(span(t, COUNTERING_START, m.release + COUNTERING_START)) *
+  (1 - homing(span(t, m.out[0] + COUNTERING_BACK[0], m.out[1] + COUNTERING_BACK[1])));
 
 /**
  * Puts the left arm of `q`, `take` of the way, loose before the belly while the right hand has a

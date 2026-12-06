@@ -99,20 +99,20 @@ export const STRAIN = { across: 0.004, down: 0.003, roll: 0.012, nod: 0.007, tre
  * tremor near 8 Hz (its phase); the rates (rad/s) of drift, drift, tremor for across, down, roll
  * and nod, unrelated so that it never repeats in a way the eye catches.
  */
-export const STRAINS = {
-  shares: [0.6, 0.4],
-  phases: [1.7, 0.4],
-  across: [2.1, 3.7, 47],
-  down: [1.6, 4.3, 53],
-  roll: [1.3, 2.9, 41],
-  nod: [1.9, 3.3, 59],
-};
+export const STRAINS_SHARES = [0.6, 0.4];
+export const STRAINS_PHASES = [1.7, 0.4];
+export const STRAINS_ACROSS = [2.1, 3.7, 47];
+export const STRAINS_DOWN = [1.6, 4.3, 53];
+export const STRAINS_ROLL = [1.3, 2.9, 41];
+export const STRAINS_NOD = [1.9, 3.3, 59];
 /** How fast standing still takes over from the stride (still = 1 - its amplitude times this). */
 export const WALK_STILL = 4;
 /** How the string comes back: fast, slowing toward the anchor (1 - (1 - drawn)^this). */
 export const PULL = 1.6;
 /** The loose's kick: over after `end` s, dying away over `decay` s, swinging `rate` rad/s. */
-export const KICK = { end: 0.45, decay: 0.09, rate: 11 };
+export const KICK_END = 0.45;
+export const KICK_DECAY = 0.09;
+export const KICK_RATE = 11;
 /**
  * How much further the arrow's head is from the anchor than the grip (m), how far past the grip it
  * sits at full draw.

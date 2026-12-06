@@ -9,7 +9,6 @@ import { bomb, smokeBomb } from './model';
 import {
   EMBER,
   FAR,
-  FLAME,
   FLYING,
   FUSE,
   GLOW,
@@ -18,9 +17,16 @@ import {
   GROWN,
   HOT,
   LIFE,
-  SPARK,
   SPARKS,
   TUMBLE,
+  FLAME_R,
+  FLAME_FLICKER,
+  FLAME_SPIN,
+  SPARK_UP,
+  SPARK_FALL,
+  SPARK_W,
+  SPARK_STREAK,
+  SPARK_SEEDS,
 } from './data';
 
 /** A grain of light, 1 m in radius, to place at its size. */
@@ -35,18 +41,18 @@ const hash = (n: number) => {
 
 /** Appends the burning end of a fuse at `at`, `k` times its size, at `clock` seconds. */
 export const burning = (out: Out, at: Vec3, clock: number, lod: Lod, k = 1) => {
-  const [a1, f1, a2, f2] = FLAME.flicker;
-  const r = FLAME.r * k * (1 + a1 * Math.sin(clock * f1) + a2 * Math.sin(clock * f2));
-  place(out, GRAIN, at, basis(clock * FLAME.spin, 0), [0, 0, 0], r, HOT);
+  const [a1, f1, a2, f2] = FLAME_FLICKER;
+  const r = FLAME_R * k * (1 + a1 * Math.sin(clock * f1) + a2 * Math.sin(clock * f2));
+  place(out, GRAIN, at, basis(clock * FLAME_SPIN, 0), [0, 0, 0], r, HOT);
   for (let i = 0; i < SPARKS[lod]; i++) {
     const t = clock / LIFE + i / SPARKS[lod];
-    const [s0, s1, s2] = SPARK.seeds;
+    const [s0, s1, s2] = SPARK_SEEDS;
     const [born, u] = [Math.floor(t) + s0 * i, t % 1];
-    const d = unit([hash(born), SPARK.up + hash(born + s1), hash(born + s2)]);
+    const d = unit([hash(born), SPARK_UP + hash(born + s1), hash(born + s2)]);
     const p = at.map((v, j) => v + d[j] * FAR * k * Math.sqrt(u)) as Vec3;
-    p[1] -= SPARK.fall * k * u * u;
-    const w = SPARK.w * k * (1 - u);
-    place(out, GRAIN, p, aim(d, [d[1], -d[0], 0.01]), [0, 0, 0], [w, w, SPARK.streak * w], EMBER);
+    p[1] -= SPARK_FALL * k * u * u;
+    const w = SPARK_W * k * (1 - u);
+    place(out, GRAIN, p, aim(d, [d[1], -d[0], 0.01]), [0, 0, 0], [w, w, SPARK_STREAK * w], EMBER);
   }
 };
 

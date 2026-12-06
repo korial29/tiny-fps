@@ -42,13 +42,15 @@ export const FREE: Vec3 = [-0.08, -0.62, 0.2];
 export const COUNTER: Vec3 = [-0.12, 0.08, -0.1];
 
 /** A leg paced IN: x² (a + b x); OUT: 1 - (1 - x)^e. */
-export const PACED = { in: [0.6, 0.4], out: 2.4 };
+export const PACED_IN = [0.6, 0.4];
+export const PACED_OUT = 2.4;
 /** The way back to the hold's power on its time: out of the pause a little quicker than it lands. */
 export const HOMING = 0.8;
 /** Seconds the weapon stays gone past the start back, when the hand takes no next one. */
 export const GONE = 0.04;
 /** The left hand's counter: its start after the click and past the release, and how much earlier and later than the right it comes back. */
-export const COUNTERING = { start: 0.02, back: [-0.03, 0.05] };
+export const COUNTERING_START = 0.02;
+export const COUNTERING_BACK = [-0.03, 0.05];
 /** Under this weight, an arm is not posed. */
 export const UNTAKEN = 0.002;
 /** The loose left elbow's way (right, up, forward). */

@@ -10,7 +10,14 @@ import type { Lod } from '../shape/cache';
 import { layer } from '../shape/emit';
 import { ring } from '../shape/lathe';
 import { NINJA_IRON, NINJA_STEEL } from './parts';
-import { POINT, SHURIKEN_RING } from './data/arms';
+import {
+  SHURIKEN_RING,
+  POINT_LONG,
+  POINT_RADII,
+  POINT_OUT,
+  POINT_SWEEP,
+  POINT_FLAT,
+} from './data/arms';
 
 export { BAMBOO, CORD, FEATHER, LACQUER, NINJA_IRON, NINJA_STEEL } from './parts';
 export * from './bow';
@@ -39,11 +46,11 @@ export const shuriken = (lod: Lod): number[] =>
       const from = out.length;
       place(
         out,
-        solid(lod, POINT.long, POINT.radii, [1, 0]),
-        [Math.sin(yaw) * POINT.out, 0, Math.cos(yaw) * POINT.out],
-        basis(yaw + POINT.sweep, 0),
+        solid(lod, POINT_LONG, POINT_RADII, [1, 0]),
+        [Math.sin(yaw) * POINT_OUT, 0, Math.cos(yaw) * POINT_OUT],
+        basis(yaw + POINT_SWEEP, 0),
         [0, 0, 0],
-        [1, POINT.flat, 1],
+        [1, POINT_FLAT, 1],
         NINJA_STEEL,
       );
       layer(out, from, SHINE);

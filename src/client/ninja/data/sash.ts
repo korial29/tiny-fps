@@ -109,13 +109,11 @@ export const [GRIP_SIDES, RING_SIDES] = [8, 10];
  * tucked; its leaf's width and thickness; its grip's radius; the ring past the grip, its size across
  * and through.
  */
-export const TUCK = {
-  lean: 0.12,
-  up: 0.03,
-  leaf: [0.013, 0.0028],
-  grip: 0.0045,
-  ring: [0.008, 0.009, 0.003],
-};
+export const TUCK_LEAN = 0.12;
+export const TUCK_UP = 0.03;
+export const TUCK_LEAF = [0.013, 0.0028];
+export const TUCK_GRIP = 0.0045;
+export const TUCK_RING = [0.008, 0.009, 0.003];
 /** The tabard's shade on its quilting: flat, a diamond's middle, its seams; where its puff starts and is full (down from its top). */
 export const QUILT = { flat: 0.85, mid: 0.92, seam: 0.5, lean: 0.8, puff: [0.015, 0.05] };
 /** Its diamonds either side of the middle. */

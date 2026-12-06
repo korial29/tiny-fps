@@ -16,7 +16,6 @@ import type { Wind } from '../wind';
 import {
   CUT,
   DROP,
-  FOLLOW,
   LATE,
   LEAD,
   LET_DOWN,
@@ -27,6 +26,12 @@ import {
   TURN_POWER,
   WAIT,
   WHIP,
+  FOLLOW_RAISE,
+  FOLLOW_REAP,
+  FOLLOW_TAKE,
+  FOLLOW_HANG,
+  FOLLOW_OUT,
+  FOLLOW_PULL,
 } from './data';
 
 /** A player's chain as drawn: its flight's power (0 in hand), and how far it is out and pulling, eased. */
@@ -76,21 +81,21 @@ export const reelOn = (r: Reel, c: Chain | undefined, dt: number, p: PlayerState
   // The host strikes a foe it lets go of within reach: the chain turns empty there.
   const struck = r.power === HOOKED && power === HOOK_BACK && (c!.late || arrived(c!.p, c!.hand));
   r.cut = struck ? 0 : r.cut + dt;
-  r.raise += (+arriving - r.raise) * (1 - Math.exp(-dt * FOLLOW.raise));
+  r.raise += (+arriving - r.raise) * (1 - Math.exp(-dt * FOLLOW_RAISE));
   // Within the tick the sweep is at, then free.
   const n = reaping(p);
   r.sweep = n ? Math.min(Math.max(r.sweep + dt, (n - 1) / TICK_HZ), n / TICK_HZ) : r.sweep + dt;
-  r.reap += (+!!n - r.reap) * (1 - Math.exp(-dt * (n ? FOLLOW.reap[0] : FOLLOW.reap[1])));
+  r.reap += (+!!n - r.reap) * (1 - Math.exp(-dt * (n ? FOLLOW_REAP[0] : FOLLOW_REAP[1])));
   r.home = power ? 0 : r.home + dt;
   r.power = power;
   r.take +=
-    (+(throwHand(p) == THROWN.HOOK && !stowed(p)) - r.take) * (1 - Math.exp(-dt * FOLLOW.take));
+    (+(throwHand(p) == THROWN.HOOK && !stowed(p)) - r.take) * (1 - Math.exp(-dt * FOLLOW_TAKE));
   // Before he is there: an arm held out went into the wall, and its chain with it.
   const near = p.mode === MODE.TOW && power === HOOK_FAST && far(c!.p, c!.hand) < NEAR;
-  r.hang += (+(near || p.mode === MODE.DANGLE) - r.hang) * (1 - Math.exp(-dt * FOLLOW.hang));
-  r.out += (+!!power - r.out) * (1 - Math.exp(-dt * (power ? FOLLOW.out[0] : FOLLOW.out[1])));
+  r.hang += (+(near || p.mode === MODE.DANGLE) - r.hang) * (1 - Math.exp(-dt * FOLLOW_HANG));
+  r.out += (+!!power - r.out) * (1 - Math.exp(-dt * (power ? FOLLOW_OUT[0] : FOLLOW_OUT[1])));
   r.pull +=
-    (+(power === HOOKED || power === HOOK_FAST) - r.pull) * (1 - Math.exp(-dt * FOLLOW.pull));
+    (+(power === HOOKED || power === HOOK_FAST) - r.pull) * (1 - Math.exp(-dt * FOLLOW_PULL));
 };
 
 export interface Beat {

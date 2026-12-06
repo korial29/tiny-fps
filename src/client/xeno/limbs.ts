@@ -8,7 +8,18 @@ import type { Quat } from '../rig';
 import type { Out } from '../verts';
 import { CHITIN_X, SIDES, on, smooth } from './common';
 import { CLAW, CORD, DIM, SINEW, strand, tubed, windows } from './body';
-import { CUFF, CUFF_SIDES, FOOT_TIP, TOES, TOE_W } from './data/limbs';
+import {
+  CUFF_DEEP,
+  CUFF_DOME,
+  CUFF_MID,
+  CUFF_RIM,
+  CUFF_SIDES,
+  CUFF_THICK,
+  CUFF_WIDE,
+  FOOT_TIP,
+  TOES,
+  TOE_W,
+} from './data/limbs';
 export { FOOT_TIP, TOES, TOE_W } from './data/limbs';
 
 /**
@@ -441,7 +452,6 @@ export const cuff = (out: Out, at: Vec3, q: Quat, lod: number, s: number) => {
     return;
   }
   const n = CUFF_SIDES[lod];
-  const [mid, wide, deep, thick, rim, dome] = CUFF;
   // Set in the round of the shoulder at 45 degrees (the user, 2026-11-16): its plane through the
   // humerus' head, slanting from the armpit up over the point of the shoulder; `ax` square to it,
   // out and down, `e1` in it, out and up, `e2` front to back.
@@ -449,11 +459,11 @@ export const cuff = (out: Out, at: Vec3, q: Quat, lod: number, s: number) => {
   const e1: Vec3 = [s * Math.SQRT1_2, Math.SQRT1_2, 0];
   const e2: Vec3 = [0, 0, 1];
   // The shoulder's section in that plane: its middle, half width (along e1) and half depth.
-  const [c, rx, rz]: [Vec3, number, number] = [[s * mid, 0.0, 0.0], wide, deep];
+  const [c, rx, rz]: [Vec3, number, number] = [[s * CUFF_MID, 0.0, 0.0], CUFF_WIDE, CUFF_DEEP];
   // Across it, out along `ax`: [offset, scale of the section]: a full disc, a low dome closing each face.
   const PROFILE = Array.from({ length: 13 }, (_, i) => {
     const a = (Math.PI * i) / 12;
-    return [thick * Math.cos(a), rim * Math.sin(a) ** dome];
+    return [CUFF_THICK * Math.cos(a), CUFF_RIM * Math.sin(a) ** CUFF_DOME];
   });
 
   const R = (rx + rz) / 2;

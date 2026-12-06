@@ -24,8 +24,10 @@ import {
   OWN_SWAY,
   SEEN_EYE,
   STEP_SWAY,
-  SWINGS,
   WALK_STILL,
+  SWINGS_X,
+  SWINGS_Z,
+  SWINGS_STRIDE,
 } from './data';
 
 /** The kusarigama in hand as last posed. */
@@ -46,9 +48,9 @@ export const hookIn = (p: PlayerState) => throwHand(p) == THROWN.HOOK;
 
 /** How the weight swings: its own slow circle, and the stride's. */
 const leanOf = ({ clock, phase, amp }: Stride): [number, number] => [
-  SWINGS.x[0] * Math.sin(clock * SWINGS.x[1]) + SWINGS.stride[0] * amp * Math.sin(TAU * phase),
-  SWINGS.z[0] * Math.sin(clock * SWINGS.z[1] + SWINGS.z[2]) +
-    SWINGS.stride[1] * amp * Math.cos(TAU * phase),
+  SWINGS_X[0] * Math.sin(clock * SWINGS_X[1]) + SWINGS_STRIDE[0] * amp * Math.sin(TAU * phase),
+  SWINGS_Z[0] * Math.sin(clock * SWINGS_Z[1] + SWINGS_Z[2]) +
+    SWINGS_STRIDE[1] * amp * Math.cos(TAU * phase),
 ];
 
 /** The left fist's sway is the right one's at its own pace and start (guard.ts): they never move as one. */

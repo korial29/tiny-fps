@@ -30,8 +30,12 @@ import {
   SASH_Y,
   SKIRT,
   TABARD,
-  TUCK,
   WRAP,
+  TUCK_LEAN,
+  TUCK_UP,
+  TUCK_LEAF,
+  TUCK_GRIP,
+  TUCK_RING,
 } from './data/sash';
 
 export { HIPS, KUNAI, SASH_Y, SKIRT, TABARD } from './data/sash';
@@ -56,20 +60,20 @@ export const blades = (out: Out, at: Vec3, q: Quat, b: number) => {
     const [sn, cs] = [Math.sin(a), Math.cos(a)];
     // Out of the waist there, down the body leaning a little back, and across.
     const n = unit([sn * deep, 0, -cs * KUNAI.wide]);
-    const down = turn(q, unit([TUCK.lean * cs, -1, TUCK.lean * sn]));
+    const down = turn(q, unit([TUCK_LEAN * cs, -1, TUCK_LEAN * sn]));
     const outw = turn(q, n);
     const across = turn(q, [-n[2], 0, n[0]]);
     const k = turn(q, [
       KUNAI.wide * sn + n[0] * KUNAI.off,
-      SASH_Y - PELVIS_Y + TUCK.up,
+      SASH_Y - PELVIS_Y + TUCK_UP,
       -deep * cs + n[2] * KUNAI.off,
     ]);
     const c: Vec3 = [at[0] + k[0], at[1] + k[1], at[2] + k[2]];
     const f = [across, outw, down];
-    const [lw, lt] = TUCK.leaf;
-    const [rb, rw, rt] = TUCK.ring;
+    const [lw, lt] = TUCK_LEAF;
+    const [rb, rw, rt] = TUCK_RING;
     place(out, BLADE, c, f, [0, 0, 0], [lw, lt, KUNAI.blade]);
-    place(out, GRIP, c, f, [0, 0, -KUNAI.grip], [TUCK.grip, TUCK.grip, KUNAI.grip]);
+    place(out, GRIP, c, f, [0, 0, -KUNAI.grip], [TUCK_GRIP, TUCK_GRIP, KUNAI.grip]);
     place(out, RING, c, f, [0, 0, -KUNAI.grip - rb], [rw, rt, rw]);
   }
 };

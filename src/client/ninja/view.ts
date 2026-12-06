@@ -29,17 +29,24 @@ import {
   FIST_CURL,
   HEAD_PAST,
   HOOK_DRAW,
-  KICK,
   KNEE,
   LOCK,
   NOCKED_CURL,
   NOCK_OFF,
   PULL,
   STRAIN,
-  STRAINS,
   SWAY,
   VIEW,
   WALK_STILL,
+  STRAINS_SHARES,
+  STRAINS_PHASES,
+  STRAINS_ACROSS,
+  STRAINS_DOWN,
+  STRAINS_ROLL,
+  STRAINS_NOD,
+  KICK_END,
+  KICK_DECAY,
+  KICK_RATE,
 } from './data/view';
 
 export { STRAIN, SWAY, VIEW } from './data/view';
@@ -77,16 +84,16 @@ export interface Stride {
  * drift under 1 Hz and a tremor near 8 Hz, so that it never repeats in a way the eye catches.
  */
 export const strain = (clock: number, effort: number) => {
-  const [[s0, s1], [p1, p2]] = [STRAINS.shares, STRAINS.phases];
+  const [[s0, s1], [p1, p2]] = [STRAINS_SHARES, STRAINS_PHASES];
   const w = ([a, b, c]: number[]) =>
     effort *
     (s0 * Math.sin(clock * a) +
       s1 * Math.sin(clock * b + p1) +
       STRAIN.tremor * Math.sin(clock * c + p2));
   return {
-    at: [STRAIN.across * w(STRAINS.across), -STRAIN.down * w(STRAINS.down)] as [number, number],
-    roll: STRAIN.roll * w(STRAINS.roll),
-    nod: STRAIN.nod * w(STRAINS.nod),
+    at: [STRAIN.across * w(STRAINS_ACROSS), -STRAIN.down * w(STRAINS_DOWN)] as [number, number],
+    roll: STRAIN.roll * w(STRAINS_ROLL),
+    nod: STRAIN.nod * w(STRAINS_NOD),
   };
 };
 
@@ -125,9 +132,9 @@ export const pulled = (charge: number) => 1 - (1 - drawn(charge)) ** PULL;
 
 /** The loose's kick from `loosed` seconds on: 1 at the loose, swinging past 0 and settling by 0.45 s. */
 const kick = (loosed: number) =>
-  loosed > KICK.end
+  loosed > KICK_END
     ? 0
-    : Math.exp(-loosed / KICK.decay) * Math.cos(loosed * KICK.rate) * (1 - loosed / KICK.end);
+    : Math.exp(-loosed / KICK_DECAY) * Math.cos(loosed * KICK_RATE) * (1 - loosed / KICK_END);
 
 /** Whether `p` holds the yumi: the ninja's gun slot, not his shuriken (`sided`). */
 export const bowIn = (p: PlayerState) =>

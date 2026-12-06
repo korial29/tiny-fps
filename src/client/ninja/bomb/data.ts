@@ -45,7 +45,8 @@ export const STRAND = 0.5;
  * The kiln's marks: darker round the mouth (by how much, from how high up the shell) and here and
  * there (by how much, at what rates across, along and up).
  */
-export const KILN = { mouth: [0.4, 0.55], spots: [0.1, 90, 1, 70, 60] };
+export const KILN_MOUTH = [0.4, 0.55];
+export const KILN_SPOTS = [0.1, 90, 1, 70, 60];
 /** The cord's turns round the shell (close and near; far, one less), and how far they lean (rad). */
 export const [TURNS, TURN_LEAN] = [3, 0.62];
 /** The knot over the mouth, and the fuse out of it (lathed profiles, [radius, length]), leaning (rad). */
@@ -70,7 +71,9 @@ export const BURNT = [0.006, 0.4, 1.6];
 export const SMOKE_SHELL = { rows: 3, half: 0.037, more: [2, 3] };
 export const BAND = [0.0395, 0.004, 0];
 export const COLLAR = [0.008, 0.004, 0.036];
-export const SMOKE_FUSE = { long: 0.028, radii: [0.0035, 0.003], lean: 1.35 };
+export const SMOKE_FUSE_LONG = 0.028;
+export const SMOKE_FUSE_RADII = [0.0035, 0.003];
+export const SMOKE_FUSE_LEAN = 1.35;
 
 /** A grain of light's lathed profile and sides round. */
 export const GRAIN_PROFILE: [number, number][] = [
@@ -84,8 +87,14 @@ export const GRAIN_SIDES = 4;
  * spread up (0.55 + a hash), its fall, its width, how long its streak is (of its width), and the
  * hash's seeds.
  */
-export const FLAME = { r: 0.0036, flicker: [0.25, 61, 0.15, 97], spin: 20 };
-export const SPARK = { up: 0.55, fall: 0.02, w: 0.0011, streak: 4, seeds: [31, 7, 13] };
+export const FLAME_R = 0.0036;
+export const FLAME_FLICKER = [0.25, 61, 0.15, 97];
+export const FLAME_SPIN = 20;
+export const SPARK_UP = 0.55;
+export const SPARK_FALL = 0.02;
+export const SPARK_W = 0.0011;
+export const SPARK_STREAK = 4;
+export const SPARK_SEEDS = [31, 7, 13];
 /** A bomb tumbling in flight: its rates about up and across (rad/s); its fuse's glow, of its size. */
 export const TUMBLE = [3, 11];
 export const GLOW = 2;

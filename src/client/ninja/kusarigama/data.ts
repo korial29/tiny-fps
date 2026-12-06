@@ -207,7 +207,8 @@ export const SEEN_HOLDS: Holds = [
 /** The pull, hand over hand: pulls a second and how far each fist goes along the chain (m). */
 export const TUG = { rate: 3.2, by: 0.07 };
 /** Hanging against a wall: both fists (left, right) up (m) and nearer to him by this share, the sickle's less: at his eye it would fill the view. */
-export const WALL = { up: [0.12, 0.04], near: [0.45, 0.15] };
+export const WALL_UP = [0.12, 0.04];
+export const WALL_NEAR = [0.45, 0.15];
 /** The left fist's own small circle as it whirls the weight (m). */
 export const STIR = 0.025;
 /** How far ahead of its shoulder his own left fist is at most (m), not throwing: crouched, the straight arm filled the view. */
@@ -293,7 +294,12 @@ export const ROUNDS = 4;
 export const HALF = 0.03;
 
 /** How fast each of the reel's shares follows its state (1/s): the raise, the reap (in, out), the take, the hang, the chain out (out, in), the pull. */
-export const FOLLOW = { raise: 22, reap: [30, 14], take: 12, hang: 16, out: [30, 9], pull: 16 };
+export const FOLLOW_RAISE = 22;
+export const FOLLOW_REAP = [30, 14];
+export const FOLLOW_TAKE = 12;
+export const FOLLOW_HANG = 16;
+export const FOLLOW_OUT = [30, 9];
+export const FOLLOW_PULL = 16;
 /**
  * The whirl's beats (s): the arm comes up for the throw `lead` before its release; it stays out
  * until `WAIT` after it, then comes back from `late[0]` past that over `late[1]`; the weight's turns
@@ -306,7 +312,9 @@ export const [TURNS, TURN_POWER, LET_DOWN] = [1.5, 1.5, 0.3];
  * How the weight swings in hand: its own slow circle ([size, rate (rad/s), phase] each way) and the
  * stride's (size each way).
  */
-export const SWINGS = { x: [0.09, 2.3], z: [0.07, 1.7, 1], stride: [0.4, 0.3] };
+export const SWINGS_X = [0.09, 2.3];
+export const SWINGS_Z = [0.07, 1.7, 1];
+export const SWINGS_STRIDE = [0.4, 0.3];
 /** The left fist's sway: the right one's at its own pace and start (guard.ts): they never move as one. */
 export const APART = { pace: 0.83, start: 11.3 };
 /** The own fists' sway with the stride and the strain (swayOf()'s effort). */

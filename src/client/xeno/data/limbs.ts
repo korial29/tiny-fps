@@ -21,4 +21,9 @@ export const CUFF_SIDES = [8, 20, 24, 36];
  * of the shoulder's section, and how round its faces' domes are (the user, 2026-11-16: the circle
  * filled, thicker and wider).
  */
-export const CUFF = [-0.024, 0.054, 0.058, -0.027, 1.41, 0.55];
+export const CUFF_MID = -0.024;
+export const CUFF_WIDE = 0.054;
+export const CUFF_DEEP = 0.058;
+export const CUFF_THICK = -0.027;
+export const CUFF_RIM = 1.41;
+export const CUFF_DOME = 0.55;

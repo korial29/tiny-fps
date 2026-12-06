@@ -20,7 +20,8 @@ import {
   TUG,
   UNBLENDED,
   UNTAKEN,
-  WALL,
+  WALL_UP,
+  WALL_NEAR,
 } from './data';
 import type { Cut, Hands, Hold, Holds } from './data';
 
@@ -96,8 +97,8 @@ export const hookArms = (
     const round = i ? b.round : b.spin;
     const at: Vec3 = [
       h.at[0] + sway[i][0] + stir * Math.sin(round) * ACROSS,
-      h.at[1] + sway[i][1] - stir * Math.cos(round) + b.hang * WALL.up[i],
-      h.at[2] * (1 - b.hang * WALL.near[i]) + sway[i][2] + tug - stir * Math.sin(round),
+      h.at[1] + sway[i][1] - stir * Math.cos(round) + b.hang * WALL_UP[i],
+      h.at[2] * (1 - b.hang * WALL_NEAR[i]) + sway[i][2] + tug - stir * Math.sin(round),
     ];
     if (!i && holds === OWN_HOLDS) {
       const [s, ahead] = [joints.pos[arm], turn([0, 0, 1])];

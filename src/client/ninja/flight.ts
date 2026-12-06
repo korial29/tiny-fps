@@ -8,7 +8,7 @@ import type { Out } from '../verts';
 import { arrow, shuriken } from './arms';
 import { TIED, plumb } from './kusarigama/draw';
 import { chain } from './kusarigama/chain';
-import { ARROW_BACK, FLYING_SHURIKEN, SAG, SHORT, SPIN } from './data/flight';
+import { ARROW_BACK, FLYING_SHURIKEN, SHORT, SPIN, SAG_OUT, SAG_BACK } from './data/flight';
 
 export { SPIN } from './data/flight';
 
@@ -42,7 +42,7 @@ export const reeling = (out: Out, hand: Vec3, p: Vec3, power: number, eye: Vec3)
   }
   const d = unit(to);
   const sag =
-    power === HOOKED || power === HOOK_FAST ? 0 : l * (power === HOOK ? SAG.out : SAG.back);
+    power === HOOKED || power === HOOK_FAST ? 0 : l * (power === HOOK ? SAG_OUT : SAG_BACK);
   // The weight's point at the ball, its tail on the chain.
   const tail = add(p, mix([0, 0, 0], d, -Math.min(TIED, l)));
   chain(out, hand, tail, sag, eye);

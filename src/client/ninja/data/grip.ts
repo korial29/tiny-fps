@@ -14,11 +14,9 @@ export const FING_WAY: Vec3 = [-0.45, 0.63, 0.63];
 export const LEAN = 0.8;
 
 /** The shuriken pinched: the hand a little more open; the handle's way made unit. */
-export const PINCHED = {
-  at: [-0.01, -0.175, 0.38] as Vec3,
-  g: [-0.98, -0.06, 0.12] as Vec3,
-  curl: 0.7,
-};
+export const PINCHED_AT = [-0.01, -0.175, 0.38] as Vec3;
+export const PINCHED_G = [-0.98, -0.06, 0.12] as Vec3;
+export const PINCHED_CURL = 0.7;
 
 /** In the fist: how far along the fingers from the wrist and toward the palm (FIST). */
 export const IN_FIST = [0.078, -0.022];
@@ -58,16 +56,14 @@ export const LIFE = {
  * second, the shift, the yaw and its second, the roll; how much of the breath goes forward, and
  * how much rolls the hand.
  */
-export const WAVES = {
-  drift: [0.1, 0.9],
-  drift2: [0.35, 0.157, 2.3],
-  shift: [0.037, 0.4],
-  yaw: [0.13, 1.1],
-  yaw2: [0.4, 0.29],
-  roll: [0.083, 2.7],
-  forward: 0.4,
-  rollBreath: 0.5,
-};
+export const WAVES_DRIFT = [0.1, 0.9];
+export const WAVES_DRIFT2 = [0.35, 0.157, 2.3];
+export const WAVES_SHIFT = [0.037, 0.4];
+export const WAVES_YAW = [0.13, 1.1];
+export const WAVES_YAW2 = [0.4, 0.29];
+export const WAVES_ROLL = [0.083, 2.7];
+export const WAVES_FORWARD = 0.4;
+export const WAVES_ROLL_BREATH = 0.5;
 /** How fast the life fades out as the stride grows (still = 1 - its amplitude times this). */
 export const WALK_STILL = 4;
 
@@ -111,16 +107,14 @@ export const UP_WAY: Vec3 = [0, 1, 1];
  * AT.SHURIKEN), the hand, the elbow's way, the handle's way (made unit; UP_WAY as it goes) and the
  * pace of the leg into it (motion.ts PACE).
  */
-export const FLICK = {
-  keys: [
-    [0.06, [-0.06, -0.165, 0.35], [0.6, -1, -0.1], [-0.8, -0.3, 0.2], PACE.IN],
-    [0.11, [-0.13, -0.15, 0.3], [0.6, -1, 0], [-0.6, -0.5, -0.4], PACE.OUT],
-    [0.135, [-0.135, -0.147, 0.295], [0.6, -1, 0], [-0.58, -0.5, -0.45]],
-    [AT.SHURIKEN, [0.05, -0.14, 0.46], [1, -0.6, 0], [0.2, 0.3, 1], PACE.IN],
-    [0.25, [0.19, -0.14, 0.55], [1, -0.6, -0.3], UP_WAY, PACE.OUT],
-    [0.32, [0.2, -0.16, 0.52], [1, -0.6, -0.3], UP_WAY],
-  ] as [number, Vec3, Vec3, Vec3, number?][],
-  in: 0.001,
-  out: [0.32, 0.74] as [number, number],
-  fade: 0.03,
-};
+export const FLICK_KEYS = [
+  [0.06, [-0.06, -0.165, 0.35], [0.6, -1, -0.1], [-0.8, -0.3, 0.2], PACE.IN],
+  [0.11, [-0.13, -0.15, 0.3], [0.6, -1, 0], [-0.6, -0.5, -0.4], PACE.OUT],
+  [0.135, [-0.135, -0.147, 0.295], [0.6, -1, 0], [-0.58, -0.5, -0.45]],
+  [AT.SHURIKEN, [0.05, -0.14, 0.46], [1, -0.6, 0], [0.2, 0.3, 1], PACE.IN],
+  [0.25, [0.19, -0.14, 0.55], [1, -0.6, -0.3], UP_WAY, PACE.OUT],
+  [0.32, [0.2, -0.16, 0.52], [1, -0.6, -0.3], UP_WAY],
+] as [number, Vec3, Vec3, Vec3, number?][];
+export const FLICK_IN = 0.001;
+export const FLICK_OUT = [0.32, 0.74] as [number, number];
+export const FLICK_FADE = 0.03;

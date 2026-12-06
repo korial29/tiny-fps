@@ -51,22 +51,37 @@ const extend = (
   }
 };
 
-/** What moves the own arm: the stride's phase (turns) and size, the clock and the seconds since the last shot. */
+/**
+ * How a shot throws the own arm: seconds it lasts, metres the wrist goes back and up, and how far the
+ * muzzle climbs (the slope of the forearm). A round's, then a rocket's.
+ */
+const KICKS = [
+  { last: 0.13, back: 0.032, up: 0.006, climb: 0.035 },
+  { last: 0.5, back: 0.12, up: 0.035, climb: 0.22 },
+];
+
+/** What moves the own arm: the stride's phase (turns) and size, the clock, the seconds since the last shot and whether it was a rocket. */
 interface Life {
   phase: number;
   amp: number;
   clock: number;
   since: number;
+  rocket: boolean;
 }
 
+/** What is left of the last shot's kick, 1 to 0. */
+const kicked = ({ since, rocket }: Life): number =>
+  Math.max(0, 1 - since / KICKS[+rocket].last) ** 2;
+
 /** The own wrist's place (view space): it breathes, bobs with the stride and is kicked back by each shot. */
-const held = ({ phase, amp, clock, since }: Life): Vec3 => {
+const held = (life: Life): Vec3 => {
+  const { phase, amp, clock, rocket } = life;
   const stride = 2 * Math.PI * phase;
-  const kick = Math.max(0, 1 - since / 0.07) ** 2;
+  const [kick, { back, up }] = [kicked(life), KICKS[+rocket]];
   return [
     WRIST[0] + 0.011 * amp * Math.sin(stride) + 0.0015 * Math.sin(clock * 1.1),
-    WRIST[1] + 0.008 * amp * Math.cos(2 * stride) + 0.003 * Math.sin(clock * 1.9) + 0.002 * kick,
-    WRIST[2] - 0.009 * kick,
+    WRIST[1] + 0.008 * amp * Math.cos(2 * stride) + 0.003 * Math.sin(clock * 1.9) + up * kick,
+    WRIST[2] - back * kick,
   ];
 };
 
@@ -84,7 +99,9 @@ export const aimArm = (
   life: Life,
 ) => {
   const wrist = held(life);
-  extend(q, s, add(eye, turn(wrist)), unit(turn(sub(target, wrist))), turn(BACK), w);
+  const [x, y, z] = unit(sub(target, wrist));
+  const ahead = unit([x, y + KICKS[+life.rocket].climb * kicked(life), z]);
+  extend(q, s, add(eye, turn(wrist)), turn(ahead), turn(BACK), w);
 };
 
 /** A runner's pose with his right arm `w` of the way to aiming the laser at `target`, out from the shoulder. */

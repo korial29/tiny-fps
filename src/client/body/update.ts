@@ -17,6 +17,7 @@ import { RATES, floorOf, stowed } from './motion';
 import type { Body } from './types';
 import type { BodyState } from './state';
 import { windOn } from '../ninja/wind';
+import { rocketed } from '../../shared/repeater/rounds';
 import { reelOn } from '../ninja/kusarigama/beat';
 
 export const updateOf =
@@ -36,6 +37,8 @@ export const updateOf =
     // So does the wrist laser, its arm up.
     st.repeating = st.hunter && !!p.flaked;
     st.raised = raise(st.raised, st.repeating && !p.down, dt);
+    // The last shot was its rocket, as long as its kick is seen (a round ends it).
+    const rocket = rocketed(p);
     if (st.railed || st.repeating) {
       p = handsFree(p);
     }
@@ -50,6 +53,7 @@ export const updateOf =
       st.hunter && p.rifled && st.me && p.shots !== st.me.shots ? 0 : st.discThrow + dt;
     if (st.me && p.shots !== st.me.shots) {
       st.loosed = 0;
+      st.rocketed = rocket;
     } else {
       st.loosed += dt;
     }

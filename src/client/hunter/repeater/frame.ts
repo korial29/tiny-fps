@@ -1,7 +1,7 @@
 // Where the Hunter's wrist laser lies on his right forearm, and its barrels' turn. No DOM.
 import type { Vec3 } from '../../mesh';
 import { TICK_HZ } from '../../../shared/constants/core';
-import { REPEATER_COOL } from '../../../shared/repeater/constants';
+import { REPEATER_COOL, REPEATER_REST } from '../../../shared/repeater/constants';
 
 /**
  * All of it is in the right wrist's space, as the wrist blades are (katana/wrist.ts): the hand's
@@ -24,10 +24,12 @@ export const SLIDE = 0.107;
 const BEAT = REPEATER_COOL / TICK_HZ;
 /** Barrels gone by in all from the last shot to the stop. */
 const COAST = 5;
+/** Beats they take to stop: one more barrel has gone by when the next salvo starts, so they do not jump. */
+const STOP = (REPEATER_REST / REPEATER_COOL - 1) / (1 - Math.sqrt(1 - 1 / (COAST - 1)));
 /** The barrels' turn (radians) `since` seconds after a shot: steady while firing, then run down to a stop. */
 export const spin = (since: number): number => {
   const x = since / BEAT;
-  const left = Math.max(0, 1 - (x - 1) / (2 * (COAST - 1)));
+  const left = Math.max(0, 1 - (x - 1) / STOP);
   return ((2 * Math.PI) / 3) * (x < 1 ? x : 1 + (COAST - 1) * (1 - left * left));
 };
 

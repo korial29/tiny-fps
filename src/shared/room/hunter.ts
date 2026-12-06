@@ -8,12 +8,14 @@ import {
   RING_KNOCK,
   RING_R,
   GUN_RANGE,
+  RIFLE_SPEED,
 } from '../constants/guns';
 import { PLAYER_H, PLAYER_R, TICK_HZ } from '../constants/core';
 import { SHOCK_TICKS } from '../constants/blade';
 import { GLORY_DASH, EXEC, GLORY_TICKS } from '../constants/health';
 import { onScreen } from '../gun';
-import { REPEATER_HP } from '../repeater/constants';
+import { PLASMA_LAG } from '../plasma';
+import { lookAt, round } from '../repeater/rounds';
 import { eyeHeight, stumble } from '../physics';
 import { FRAG } from '../protocol/text';
 import { beam } from '../rail';
@@ -80,33 +82,49 @@ export const hunting = {
     }
   },
 
-  /** A shot of the wrist laser (repeater/trigger.ts paces them), guided as the cannon's. */
-  pulse(this: Room, p: Player, view: number | undefined): void {
-    this.guided(p, view, REPEATER_HP);
+  /**
+   * A shot of the wrist laser (repeater/trigger.ts paces them): a round like the laser rifle's, down
+   * the look, or at the foe locked on, ahead of him by the way he goes while it flies.
+   */
+  pulse(this: Room, p: Player, view = 0): void {
+    const id = this.lockedFoe(p, view)?.id;
+    const foe = this.players().find(q => q.info.id === id)?.state;
+    let from = p.state;
+    if (foe) {
+      // The host flies it on by his lag at once (shoot()).
+      const lag = (this.ticks - view + 0x10000) % 0x10000;
+      const late = lag < 0x8000 ? Math.min(lag, PLASMA_LAG) / TICK_HZ : 0;
+      const t = Math.max(
+        0,
+        Math.hypot(foe.x - from.x, foe.y - from.y, foe.z - from.z) / RIFLE_SPEED - late,
+      );
+      const chest = foe.y + eyeHeight(foe) * 0.65;
+      const at = [foe.x + foe.vx * t, chest + foe.vy * t, foe.z + foe.vz * t];
+      from = { ...from, ...lookAt(from, at) };
+    }
+    this.shoot(p, view, round(from, p.info.team));
+  },
+
+  /** The foe `p` has been locked on for HUNTER_LASER_LOCK, as he saw him at `view`. */
+  lockedFoe(this: Room, p: Player, view: number | undefined): PlayerState | undefined {
+    const lock = this.hunterLocks.get(p.info.id);
+    return lock && this.ticks - lock.since >= HUNTER_LASER_LOCK
+      ? this.lockedOn(p, lock.target, view)
+      : undefined;
   },
 
   /**
-   * A guided shot of `p`: at the foe locked on for HUNTER_LASER_LOCK, else straight down the look.
-   * The first enemy in its line takes `hp`; returned when that puts him down.
+   * A guided shot of `p`: at the foe locked on, else straight down the look. The first enemy in its
+   * line takes `hp`; returned when that puts him down.
    */
   guided(this: Room, p: Player, view: number | undefined, hp: number): Player | undefined {
-    const lock = this.hunterLocks.get(p.info.id);
-    const target =
-      lock && this.ticks - lock.since >= HUNTER_LASER_LOCK
-        ? this.lockedOn(p, lock.target, view)
-        : undefined;
-    let aim = p.state;
-    if (target) {
-      const origin = [p.state.x, p.state.y + eyeHeight(p.state), p.state.z];
-      const point = [target.x, target.y + eyeHeight(target) * 0.65, target.z];
-      const delta = point.map((v, i) => v - origin[i]);
-      const distance = Math.hypot(...delta) || 1;
-      aim = {
-        ...p.state,
-        yaw: Math.atan2(-delta[0], -delta[2]),
-        pitch: Math.asin(delta[1] / distance),
-      };
-    }
+    const target = this.lockedFoe(p, view);
+    const aim = target
+      ? {
+          ...p.state,
+          ...lookAt(p.state, [target.x, target.y + eyeHeight(target) * 0.65, target.z]),
+        }
+      : p.state;
     const aimed = beam(this.world, aim, this.enemies(p, view));
     const foe = this.players().find(q => q.info.id === aimed.hit?.id);
     if (foe) {

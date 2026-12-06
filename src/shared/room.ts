@@ -493,6 +493,7 @@ export class Room {
   declare punch: (typeof striking)['punch'];
   declare rail: (typeof striking)['rail'];
   declare shoulderTarget: (typeof hunting)['shoulderTarget'];
+  declare lockedFoe: (typeof hunting)['lockedFoe'];
   declare lockedOn: (typeof hunting)['lockedOn'];
   declare shoulder: (typeof hunting)['shoulder'];
   declare pulse: (typeof hunting)['pulse'];

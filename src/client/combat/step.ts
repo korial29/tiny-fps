@@ -2,6 +2,7 @@
 import { MAX_PITCH } from '../../shared/constants/core';
 import { RECOIL } from '../../shared/constants/guns';
 import { lobbed } from '../../shared/plasma';
+import { rocketed } from '../../shared/repeater/rounds';
 import { ARROW, ARROW_FULL, SMOKE } from '../../shared/ninja/constants';
 import { SMOKE_MARK } from '../../shared/ninja/throw';
 import { CUT } from '../../shared/types';
@@ -15,8 +16,8 @@ import { ROCKET_KICK, ROCKET_SHAKE } from './rocket';
 import { fists } from './state';
 import type { CombatState } from './state';
 
-/** How far a shot of the Hunter's wrist laser kicks the look up, 15 a second. */
-const PULSE_KICK = 0.1 * RECOIL;
+/** How far a shot of the Hunter's wrist laser kicks the look up, four in a salvo, and shakes the view (Effects.fire()). */
+const [PULSE_KICK, PULSE_SHAKE] = [0.45 * RECOIL, 1.4];
 
 /** The step's shots: kept for the next frame, and the look kicked up and the view shaken by each. */
 const recoil = (s: CombatState, n: number, a?: PlayerState, b?: PlayerState) => {
@@ -26,9 +27,13 @@ const recoil = (s: CombatState, n: number, a?: PlayerState, b?: PlayerState) => 
     s.pending.push(b.rocketed ? { ...b, volley: a?.volley } : { ...b });
     s.thrown.push(n);
   }
-  // The Hunter's wrist laser barely moves the look, and shakes nothing.
+  // The Hunter's wrist laser: each shot of a salvo climbs, its rocket throws the look up.
   if (b?.flaked && hunter(b.id)) {
-    ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + PULSE_KICK * n);
+    if (n) {
+      const rocket = rocketed(b);
+      ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + (rocket ? ROCKET_KICK : PULSE_KICK * n));
+      fx.fire(rocket ? ROCKET_SHAKE : PULSE_SHAKE);
+    }
     return;
   }
   // The flak shotgun's shot throws its balls at once: one kick.

@@ -3,6 +3,7 @@
 // and the clock with the state of both flags, the markers toward the flags, the banner of the last
 // event and the end screen of a match.
 
+import { REPEATER_ROCKETS } from '../../shared/repeater/constants';
 import { GUN_MAG, RAIL_CAP, RAIL_MAX, NADE_MAX, RIFLE_CLIP } from '../../shared/constants/guns';
 import { HP_MAX } from '../../shared/constants/health';
 import { FLAK_LOAD } from '../../shared/flak/constants';
@@ -299,11 +300,13 @@ export const createHud = (
       const dots = rifled ? `  ${'●'.repeat(nades)}${'○'.repeat(Math.max(bombs - nades, 0))}` : '';
       set(
         spare,
-        cannon || pulses
+        cannon
           ? ''
-          : barrels
-            ? `${rest}\n${rocketed ? 'rockets' : 'shells'}`
-            : `${'▮'.repeat(rest / size)}${rest % size ? '▯' : ''}\n${rest}${dots}`,
+          : pulses
+            ? `${'●'.repeat(nades)}${'○'.repeat(Math.max(REPEATER_ROCKETS - nades, 0))}\nrockets`
+            : barrels
+              ? `${rest}\n${rocketed ? 'rockets' : 'shells'}`
+              : `${'▮'.repeat(rest / size)}${rest % size ? '▯' : ''}\n${rest}${dots}`,
       );
       const names = hunter
         ? ['1 blades', '2 pistol', '3 harpoon', '4 cannon', '5 disc', '6 laser', '']

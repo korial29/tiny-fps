@@ -493,6 +493,7 @@ export const poseOf =
           amp: st.w.amp * (1 + 0.5 * st.w.sprint),
           clock: st.clock,
           since: st.loosed,
+          rocket: st.rocketed,
         });
         st.curls[1] += (0.9 - st.curls[1]) * aiming;
       }

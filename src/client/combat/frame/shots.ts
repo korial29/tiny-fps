@@ -2,6 +2,7 @@
 import { throwHand } from '../../ninja/wind';
 import { CHARGE_TAP } from '../../../shared/constants/guns';
 import { lobbed } from '../../../shared/plasma';
+import { rocketed } from '../../../shared/repeater/rounds';
 import type { PlayerState } from '../../../shared/types';
 import { NADE_MUZZLE, RIFLE_MUZZLE } from '../../gun/rifle';
 import { basis } from '../../mesh';
@@ -28,7 +29,12 @@ export const ownShots = (s: CombatState, v: View, now: number): Vec3 => {
       audio.play(SOUND.FURY, undefined, -1.5);
     }
     if (p.flaked && hunter(p.id)) {
-      pulse(p, from, undefined, s.locked);
+      if (rocketed(p)) {
+        balls.volley?.(p, now);
+        launched(tracer, audio, from, f, rate());
+      } else {
+        pulse(p, from, now, undefined, s.locked);
+      }
       continue;
     }
     if (p.flaked) {

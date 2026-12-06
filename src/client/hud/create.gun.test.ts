@@ -236,16 +236,16 @@ describe('the gun on the HUD', () => {
       expect(ammo().querySelectorAll('svg.h path')).toHaveLength(5);
     });
 
-    it('counts the Hunter’s wrist laser in rounds, not in shells, under his key 6', () => {
+    it('counts the Hunter’s wrist laser in rounds and rockets, not in shells, under his key 6', () => {
       hud.wear(BODY.MALE, { role: ROLE.HUNTER });
       const laser = (left: number) =>
         hud.vitals(
-          ...([5, -1, true, false, -1, false, left, false, -1, false, 0, 0] as const),
+          ...([5, -1, true, false, -1, false, left, false, -1, false, 2, 0] as const),
           ...([false, false, -1, left, true] as const),
         );
       laser(87);
       expect(ammo().querySelector('data')!.textContent).toBe('87');
-      expect(ammo().querySelector('span')!.textContent).toBe('');
+      expect(ammo().querySelector('span')!.textContent).toBe('●●○\nrockets');
       expect(['h4', 's', 'e'].map(c => ammo().classList.contains(c))).toEqual([true, false, false]);
       expect(ammo().querySelector('kbd.a')!.textContent).toBe('6 laser');
       laser(0);

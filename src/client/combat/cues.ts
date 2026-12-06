@@ -4,6 +4,7 @@ import { TAIL_BLOW } from '../gait/fists';
 import type { PlayerState } from '../../shared/types';
 import { reaping } from '../../shared/ninja/hook';
 import { beam } from '../../shared/rail';
+import { asRifle, lookAt } from '../../shared/repeater/rounds';
 import { LINK_GRACE, hold, strength } from '../../shared/tesla/link';
 import type { Link } from '../../shared/tesla/link';
 import { TICK_HZ } from '../../shared/constants/core';
@@ -33,7 +34,7 @@ export const begun = (charge = 0, was = 0) => charge > 0 && (!was || charge < wa
 export const createCues = (
   world: World,
   audio: Pick<Audio, 'play'>,
-  tracer: Pick<Tracer, 'flash' | 'laser' | 'tesla'> & Partial<Pick<Tracer, 'pulse'>>,
+  tracer: Pick<Tracer, 'flash' | 'laser' | 'tesla'>,
   balls: Pick<Balls, 'fire'>,
   voice: (id: number) => number,
   bodyOf: (id: number) => number | undefined,
@@ -99,13 +100,6 @@ export const createCues = (
     const { o, d, t } = beam(world, p);
     return [0, 1, 2].map(i => o[i] + d[i] * t) as Vec3;
   };
-  /** The same, or the first enemy before it. */
-  const reached = (p: PlayerState): Vec3 => {
-    const side = team(p.id);
-    const foes = runners.filter(q => q.id !== p.id && !q.down && team(q.id) !== side);
-    const { o, d, t } = beam(world, p, foes);
-    return [0, 1, 2].map(i => o[i] + d[i] * t) as Vec3;
-  };
   /** A laser rifle's shot of `p` from `from`, heard at `at` (the own when not given): a red flash and its punch. Its ball is the snapshot's, or the own launched now. */
   const lase = (p: PlayerState, from: Vec3, now: number, at?: Vec3) => {
     if (!at) {
@@ -122,11 +116,15 @@ export const createCues = (
   };
   /**
    * A shot of the Hunter's wrist laser `p` from its muzzle `from`, heard at `at` (the own when not
-   * given): a thin red beam to the first enemy or wall down his look, or to `to`, the foe locked on.
+   * given): the laser rifle's, a little deeper. The own ball goes down his look, or to `to`, the foe
+   * locked on.
    */
-  const pulse = (p: PlayerState, from: Vec3, at?: Vec3, to?: Vec3) => {
-    tracer.pulse?.(from, to ?? reached(p));
-    audio.play(SOUND.HUNTER_PULSE, at, at ? -5 : -8, rate());
+  const pulse = (p: PlayerState, from: Vec3, now: number, at?: Vec3, to?: Vec3) => {
+    if (!at) {
+      balls.fire(asRifle(to ? { ...p, ...lookAt(p, to) } : p), now);
+    }
+    tracer.flash(from, !at, -1);
+    audio.play(SOUND.LASE, at, at ? -5 : -7, 0.85 * rate());
   };
   /** The rail gun's ring of `p`, heard at `at` (the own when not given): lightning all round him and a deep crack. */
   const discharge = (p: PlayerState, at?: Vec3) => {

@@ -1,9 +1,14 @@
 // The flak shotgun's builders: the Blender blockout's axes, a skin over rings, sections and sweeps.
 import { TAU } from '../../../shared/physics';
-import { cross, unit } from '../../mesh';
+import { cross, dot, sub, unit } from '../../mesh';
+import { section } from '../../shape/sweep';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import type { Paint } from '../loft';
+import { FLAK_SCALE } from './data';
+
+// The names importers take from here.
+export { FLAK_SCALE } from './data';
 
 /**
  * Model space from the Blender blockout's metres (x right, y forward, z up). The model's origin is
@@ -12,13 +17,6 @@ import type { Paint } from '../loft';
  */
 export const B = (x: number, y: number, z: number): Vec3 => [x, z - 0.025, -(y + 0.13)];
 
-/**
- * How much bigger the gun is drawn than the blockout's metres, about the right hand's grip (the
- * model's origin), along model x (across), y (up) and z (along): the user, 2026-12-01, "plus
- * large, plus imposant". The section grows more than the length. The builders work in the
- * blockout's metres; grow() scales what they made, grown() each place exported from them.
- */
-export const FLAK_SCALE: Vec3 = [1.4, 1.4, 1.3];
 /** A point of the blockout's model space (B()) where the drawn gun has it. */
 export const grown = (p: Vec3): Vec3 => [
   p[0] * FLAK_SCALE[0],
@@ -37,65 +35,9 @@ export const grow = (out: number[]) => {
   }
 };
 
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** `c` plus `k` times each of the vectors after it. */
 export const at = (c: Vec3, ...terms: [Vec3, number][]): Vec3 =>
   terms.reduce<Vec3>((p, [v, k]) => [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k], c);
-/** sign(v) |v|^e: e under 1 squares a section's corners off, 1 keeps it an ellipse. */
-const pow = (v: number, e: number) => Math.sign(v) * Math.abs(v) ** e;
-
-/**
- * Appends the surface through `rings` in order, quads between each ring and the next (a ring of
- * one point closes a fan), around and back to the first point when `closed`. Triangles with smooth
- * normals shared along each call, each vertex painted. Rings that march forward (-z), each going
- * round from its X toward its Y with X × Y = +z (x then up, as section() does), face outward;
- * `flip` turns every face over.
- */
-export const skin = (out: Out, rings: Vec3[][], paint: Paint, closed = true, flip = false) => {
-  const N = rings.map(r => r.map((): Vec3 => [0, 0, 0]));
-  const T: [number, number][] = [];
-  const P = ([i, k]: [number, number]) => rings[i][k];
-  for (let i = 1; i < rings.length; i++) {
-    const [a, b] = [rings[i - 1], rings[i]];
-    const n = Math.max(a.length, b.length);
-    const v = (j: number, r: Vec3[], k: number): [number, number] => [
-      j,
-      r.length == 1 ? 0 : k % r.length,
-    ];
-    for (let k = 0; k < (closed ? n : n - 1); k++) {
-      const [p, q, r, s] = [v(i - 1, a, k), v(i - 1, a, k + 1), v(i, b, k + 1), v(i, b, k)];
-      for (const t of [
-        [p, r, q],
-        [p, s, r],
-      ]) {
-        const same = (x: [number, number], y: [number, number]) => x[0] == y[0] && x[1] == y[1];
-        if (same(t[0], t[1]) || same(t[1], t[2]) || same(t[0], t[2])) {
-          continue;
-        }
-        const o = flip ? [t[0], t[2], t[1]] : t;
-        const f = cross(sub(P(o[1]), P(o[0])), sub(P(o[2]), P(o[0])));
-        for (const [j, k] of o) {
-          [0, 1, 2].forEach(d => (N[j][k][d] += f[d]));
-        }
-        T.push(...o);
-      }
-    }
-  }
-  for (const x of T) {
-    const p = P(x);
-    const n = unit(N[x[0]][x[1]]);
-    out.push(...p, ...n, ...paint(p, n));
-  }
-};
-
-/** A ring of `n` points round `c`: `a` along X, `b` along Y, a superellipse of exponent `e`. */
-export const section = (c: Vec3, X: Vec3, Y: Vec3, a: number, b: number, n: number, e = 1) =>
-  a || b
-    ? Array.from({ length: n }, (_, k) =>
-        at(c, [X, a * pow(Math.cos((k * TAU) / n), e)], [Y, b * pow(Math.sin((k * TAU) / n), e)]),
-      )
-    : [c];
 
 const RIGHT: Vec3 = [1, 0, 0];
 const UP: Vec3 = [0, 1, 0];

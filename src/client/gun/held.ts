@@ -26,7 +26,7 @@ import { ROCKET_MUZZLE } from './rocket/constants';
 import type { Cycle } from './rocket/cycle';
 import { drawLauncher } from './rocket/draw';
 import { hunterGun, kindOf } from './kinds';
-import { clamp } from './loft';
+import { clamp } from '../../shared/maths/clamp';
 import { EMBER } from './paint';
 import { RAIL_MUZZLE, SLOTS, axisY, insulators, railgun } from './railgun';
 import {

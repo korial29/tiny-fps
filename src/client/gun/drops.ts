@@ -4,11 +4,10 @@
 import { add, place, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
+import { GONE, HALF, LIFE, R } from './data/drops';
 
-/** Seconds a drop lies about, and the last of them it shrinks away in. */
-export const [LIFE, GONE] = [3, 0.3];
-/** A drop's half length and radius, metres: the battery's (the others are near it). */
-const [HALF, R] = [0.046, 0.018];
+// The names importers take from here.
+export { GONE, LIFE } from './data/drops';
 
 interface Drop {
   /** Its model, its middle and its axes (right, up, along it), its speed, its spin (radians a second about each world axis). */

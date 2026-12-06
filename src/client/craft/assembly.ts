@@ -34,6 +34,7 @@ import {
   STOWED,
   WHITE,
 } from './constants';
+import { ease } from '../shape/ease';
 
 const kits: [number[], number[]][] = [];
 
@@ -82,7 +83,7 @@ export const craft = (out: Out, state: Rover, rgb: number[], t: number, lod = 2,
   const g = whole ? legs(r) : 0;
   if (g > 0.02) {
     FEET.forEach((f, i) => {
-      const e = g * g * (3 - 2 * g);
+      const e = ease(g);
       const foot = mix(STOWED[i], f, e);
       const ankle: Vec3 = [foot[0], foot[1] + 0.09, foot[2]];
       rod(out, lod ? TUBE : LINK, to(HIPS[i]), to(ankle), 0.055, GREY);

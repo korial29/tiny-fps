@@ -1,34 +1,110 @@
 // The laser rifle: its housing and its model.
 import { TAU } from '../../shared/physics';
-import { add, sub, unit } from '../mesh';
+import { add, cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { clamp, tube } from './loft';
+import { clamp } from '../../shared/maths/clamp';
+import { tube } from './loft';
 import type { Paint, Station } from './loft';
 import { GLOW, chrome, shade, steel } from './paint';
+import {
+  BODY_SCREW_A,
+  BODY_SCREW_B,
+  BODY_SCREW_DROP,
+  BUTT_TIP,
+  CROSS_HALF,
+  CROSS_LIFT,
+  CROSS_WIDE,
+  DETAIL_LIFT,
+  END_TIP,
+  FLANK_LIFT,
+  FLANK_POW,
+  FLANK_ROOT,
+  GUARD,
+  GUARD_CAP,
+  GUARD_FLAT,
+  GUARD_HALF,
+  GUARD_ROUND,
+  HOUSING,
+  HOUSING_BACK,
+  HOUSING_FOOT,
+  HOUSING_ROUND,
+  HOUSING_SLOPE,
+  HOUSING_TURNS_FAR,
+  HOUSING_TURNS_NEAR,
+  LASER,
+  LED_FIRST,
+  LED_HALF,
+  LED_HIGH,
+  LED_LIFT,
+  LED_LOW,
+  LED_STEP,
+  PANEL_FROM,
+  PANEL_HIGH,
+  PANEL_LOW,
+  PANEL_TO,
+  PROFILE,
+  RECT_PIECE,
+  RIFLE_GRIP,
+  RIFLE_MUZZLE,
+  RIFLE_RISE,
+  SCREW_FACE,
+  SCREW_FACE_LIFT,
+  SCREW_RIM,
+  SCREW_RIM_LIFT,
+  SCREW_SIDES,
+  SIDES_FAR,
+  SIDES_NEAR,
+  SIDE_FROM,
+  SIDE_LIP,
+  SIDE_LIP_END,
+  SIDE_SCREW_A,
+  SIDE_SCREW_B,
+  SIDE_SCREW_DROP,
+  SIDE_SLOT,
+  SIDE_TILT,
+  SIDE_TO,
+  SMALL_FAR,
+  SMALL_NEAR,
+  STRIP_A,
+  STRIP_B,
+  STRIP_OUT,
+  STRIP_SIDES,
+  TOP_FROM,
+  TOP_GROOVE,
+  TOP_LIP,
+  TOP_SCREW_Y,
+  TOP_SCREW_Z,
+  TOP_SLOT,
+  TOP_TO,
+  VENTS,
+  VENT_FIRST,
+  VENT_HIGH,
+  VENT_LONG,
+  VENT_LOW,
+  VENT_STEP,
+} from './data/rifle';
 
-/**
- * The rifle's housing (the user, 2026-11-08): a block of one trapezoid section, wide at its foot in
- * the body, a little narrower at its top, the top corners rounded a little: forward, the height of
- * its top, half its width at the foot and at the top. Its foot is HOUSING_FOOT high, and its back
- * a flat face sloping up and forward from the foot by HOUSING_SLOPE (forward per up), which
- * carries the counter.
- */
-const HOUSING: number[][] = [
-  [-0.07, 0.135, 0.022, 0.016],
-  [0.05, 0.134, 0.022, 0.016],
-  [0.2, 0.128, 0.021, 0.015],
-  [0.33, 0.118, 0.019, 0.013],
-  [0.42, 0.108, 0.016, 0.011],
-  [0.47, 0.1, 0.013, 0.008],
-  [0.495, 0.093, 0.009, 0.005],
-];
-export const [HOUSING_FOOT, HOUSING_BACK, HOUSING_SLOPE] = [0.085, -0.115, 0.8];
+// The names other folders import from here.
+export {
+  GUARD,
+  HOUSING_BACK,
+  HOUSING_FOOT,
+  HOUSING_SLOPE,
+  LASER,
+  NADE_MUZZLE,
+  RIFLE_CURL,
+  RIFLE_GRIP,
+  RIFLE_HOLD,
+  RIFLE_MUZZLE,
+  RIFLE_RISE,
+  RIFLE_TILT,
+} from './data/rifle';
 
 /** Appends the housing: its sides, its top and its two ends, in polished grey metal, the normals smooth round the top corners. */
 export const housing = (out: Out, lod: number) => {
-  const r = 0.003;
-  const turns = lod ? 4 : 1;
+  const r = HOUSING_ROUND;
+  const turns = lod ? HOUSING_TURNS_NEAR : HOUSING_TURNS_FAR;
   /** One section at `f`: its outline from the right foot up, over the top, down to the left foot, in model space. */
   const ring = ([f, top, wb, wt]: number[], back: boolean): Vec3[] => {
     const pts: [number, number][] = [[wb, HOUSING_FOOT]];
@@ -54,11 +130,7 @@ export const housing = (out: Out, lod: number) => {
       [a, c, d],
     ]) {
       const [u, v] = [sub(q, p), sub(w, p)];
-      const n = unit([
-        u[1] * v[2] - u[2] * v[1],
-        u[2] * v[0] - u[0] * v[2],
-        u[0] * v[1] - u[1] * v[0],
-      ]);
+      const n = unit(cross(u, v));
       for (const x of [p, q, w]) {
         out.push(...x, ...n, ...chrome(x, n));
       }
@@ -81,39 +153,7 @@ export const housing = (out: Out, lod: number) => {
   }
 };
 
-/** The rifle's body from the butt to the end, as tube stations: forward, the middle's height, half its width and half its height. */
-const PROFILE: Station[] = [
-  [-0.336, 0.036, 0.024, 0.048],
-  [-0.326, 0.035, 0.031, 0.058],
-  [-0.2, 0.04, 0.033, 0.058],
-  [0, 0.048, 0.033, 0.05],
-  [0.2, 0.056, 0.03, 0.04],
-  [0.32, 0.063, 0.027, 0.032],
-  [0.39, 0.071, 0.024, 0.024],
-  [0.44, 0.077, 0.021, 0.018],
-  [0.48, 0.079, 0.02, 0.016],
-  [0.497, 0.079, 0.017, 0.013],
-];
-
-/** The laser rifle's muzzle, the lens at the end of its shroud, and the middle of its handguard, the block under its body that the left hand carries. */
-export const RIFLE_MUZZLE: Vec3 = [0, 0.079, -0.512];
-export const RIFLE_GRIP: Vec3 = [0, -0.008, -0.14];
-/** The handguard's half width and half height, and how much it rises forward, as the body's underside does. */
-export const GUARD: [number, number] = [0.03, 0.022];
-export const RIFLE_RISE = 0.096;
-/** The mouth of the grenade launcher, out of the front of the handguard: in the gun's space like RIFLE_MUZZLE. */
-export const NADE_MUZZLE: Vec3 = [0, RIFLE_GRIP[1] + RIFLE_RISE * 0.118, RIFLE_GRIP[2] - 0.118];
-/**
- * How the left hand carries the handguard (the user, 2026-11-10: the fist closed beside it): where
- * the block's middle is from the wrist, along the fingers and toward the palm (FIST's, in body.ts),
- * so that the block lies in the palm and the fingers stand up its right side; the fingers
- * square across it, as [sin, cos] of their lean; and how closed they are, a cup, not a fist.
- */
-export const RIFLE_HOLD = [0.065, 0.042];
-export const RIFLE_TILT = [0, 1];
-export const RIFLE_CURL = 0.45;
-/** The red of the laser, which blooms. */
-export const LASER = [2.6, 0.55, 0.22];
+/** The red of the laser (data/rifle.ts LASER), unlit. */
 export const red: Paint = () => [LASER[0], LASER[1], -2, LASER[2]];
 /** Dark olive gunmetal, lighter on its top faces. */
 export const olive = shade([0.05, 0.055, 0.05], [0.34, 0.36, 0.32]);
@@ -159,8 +199,8 @@ export const rect = (
   n: Vec3,
   paint: Paint,
 ) => {
-  // In pieces of 2 cm at most along it, so that it follows a curved surface.
-  const k = Math.ceil(Math.abs(u1 - u0) / 0.02);
+  // In pieces of RECT_PIECE at most along it, so that it follows a curved surface.
+  const k = Math.ceil(Math.abs(u1 - u0) / RECT_PIECE);
   for (let i = 0; i < k; i++) {
     const [a, b] = [u0 + ((u1 - u0) * i) / k, u0 + ((u1 - u0) * (i + 1)) / k];
     flat(out, [at(a, v0), at(b, v0), at(b, v1), at(a, v1)], n, paint);
@@ -170,11 +210,11 @@ export const rect = (
 export const screw = (out: Out, c: Vec3, e: Vec3, w: Vec3, n: Vec3, k = 1) => {
   const p = (a: number, b: number, d: number): Vec3 =>
     [0, 1, 2].map(i => c[i] + (e[i] * a + w[i] * b) * k + n[i] * d) as Vec3;
-  for (let k = 0; k < 10; k++) {
-    const [a, b] = [k, k + 1].map(j => (j * TAU) / 10);
+  for (let k = 0; k < SCREW_SIDES; k++) {
+    const [a, b] = [k, k + 1].map(j => (j * TAU) / SCREW_SIDES);
     for (const [r, d, paint] of [
-      [0.0034, 0.0003, slot],
-      [0.0026, 0.0006, steel],
+      [SCREW_RIM, SCREW_RIM_LIFT, slot],
+      [SCREW_FACE, SCREW_FACE_LIFT, steel],
     ] as const) {
       flat(
         out,
@@ -189,76 +229,62 @@ export const screw = (out: Out, c: Vec3, e: Vec3, w: Vec3, n: Vec3, k = 1) => {
       );
     }
   }
-  rect(out, (u, v) => p(u, v, 0.0008), -0.0019, 0.0019, -0.0003, 0.0003, n, slot);
-  rect(out, (u, v) => p(v, u, 0.0008), -0.0019, 0.0019, -0.0003, 0.0003, n, slot);
+  const [cl, cw] = [CROSS_HALF, CROSS_WIDE];
+  rect(out, (u, v) => p(u, v, CROSS_LIFT), -cl, cl, -cw, cw, n, slot);
+  rect(out, (u, v) => p(v, u, CROSS_LIFT), -cl, cl, -cw, cw, n, slot);
 };
 
+/** The rifle's small details on the near model (data/rifle.ts, the user, 2026-11-09). */
 export const details = (out: Out) => {
   /** The housing's side `s` at `f` and `y`, `d` out of it, and its normal. */
-  const side = (s: number, f: number, y: number, d = 0.0003): Vec3 => {
+  const side = (s: number, f: number, y: number, d = DETAIL_LIFT): Vec3 => {
     const [, top, wb, wt] = along(HOUSING, f);
     return [s * (wb + ((wt - wb) * (y - HOUSING_FOOT)) / (top - HOUSING_FOOT) + d), y, -f];
   };
-  const sideN = (s: number): Vec3 => unit([s, 0.12, 0]);
+  const sideN = (s: number): Vec3 => unit([s, SIDE_TILT, 0]);
   /** The body's side `s` at `f`, `h` up from its middle line, `d` out of it. */
-  const flank = (s: number, f: number, h: number, d = 0.0004): Vec3 => {
+  const flank = (s: number, f: number, h: number, d = FLANK_LIFT): Vec3 => {
     const [, y, a, b] = along(PROFILE as number[][], f);
-    return [s * (a * (1 - Math.abs(h / b) ** 2.5) ** 0.4 + d), y + h, -f];
+    return [s * (a * (1 - Math.abs(h / b) ** FLANK_POW) ** FLANK_ROOT + d), y + h, -f];
   };
   const up: Vec3 = [0, 1, 0];
-  for (const x of [-0.008, 0.008]) {
-    rect(
-      out,
-      (f, v) => [x + v, along(HOUSING, f)[1] + 0.0003, -f],
-      -0.05,
-      0.4,
-      -0.0006,
-      0.0006,
-      up,
-      slot,
-    );
-    rect(
-      out,
-      (f, v) => [x + v, along(HOUSING, f)[1] + 0.0003, -f],
-      -0.05,
-      0.4,
-      0.0006,
-      0.0011,
-      up,
-      lip,
-    );
+  for (const x of [-TOP_GROOVE, TOP_GROOVE]) {
+    const top = (f: number, v: number): Vec3 => [x + v, along(HOUSING, f)[1] + DETAIL_LIFT, -f];
+    rect(out, top, TOP_FROM, TOP_TO, -TOP_SLOT, TOP_SLOT, up, slot);
+    rect(out, top, TOP_FROM, TOP_TO, TOP_SLOT, TOP_LIP, up, lip);
   }
-  screw(out, [0, 0.1353, 0.045], [1, 0, 0], [0, 0, 1], up);
+  screw(out, [0, TOP_SCREW_Y, TOP_SCREW_Z], [1, 0, 0], [0, 0, 1], up);
   for (const s of [-1, 1]) {
     const n = sideN(s);
-    rect(out, (f, h) => side(s, f, along(HOUSING, f)[1] - h), 0.02, 0.36, 0.0085, 0.0097, n, slot);
-    rect(out, (f, h) => side(s, f, along(HOUSING, f)[1] - h), 0.02, 0.36, 0.0097, 0.0103, n, lip);
-    for (const f of [0.03, 0.3]) {
-      screw(out, side(s, f, along(HOUSING, f)[1] - 0.017), [0, 0, 1], [0, 1, 0], n);
+    const down = (f: number, h: number) => side(s, f, along(HOUSING, f)[1] - h);
+    rect(out, down, SIDE_FROM, SIDE_TO, SIDE_SLOT, SIDE_LIP, n, slot);
+    rect(out, down, SIDE_FROM, SIDE_TO, SIDE_LIP, SIDE_LIP_END, n, lip);
+    for (const f of [SIDE_SCREW_A, SIDE_SCREW_B]) {
+      screw(out, down(f, SIDE_SCREW_DROP), [0, 0, 1], [0, 1, 0], n);
     }
     // The LED panel at the back of the housing's side.
-    rect(out, (f, y) => side(s, f, y), -0.06, -0.025, 0.112, 0.124, n, slot);
+    rect(out, (f, y) => side(s, f, y), PANEL_FROM, PANEL_TO, PANEL_LOW, PANEL_HIGH, n, slot);
     LEDS.forEach((c, i) => {
-      const f = -0.053 + i * 0.011;
+      const f = LED_FIRST + i * LED_STEP;
       rect(
         out,
-        (f, y) => side(s, f, y, 0.0006),
-        f - 0.0018,
-        f + 0.0018,
-        0.1162,
-        0.1198,
+        (f, y) => side(s, f, y, LED_LIFT),
+        f - LED_HALF,
+        f + LED_HALF,
+        LED_LOW,
+        LED_HIGH,
         n,
         () => [c[0], c[1], -2, c[2]],
       );
     });
     // Screws on the body, under the red strip; a vent of slots on the butt.
     const fn: Vec3 = [s, 0, 0];
-    for (const f of [-0.27, 0.08]) {
-      screw(out, flank(s, f, -0.022), [0, 0, 1], [0, 1, 0], fn);
+    for (const f of [BODY_SCREW_A, BODY_SCREW_B]) {
+      screw(out, flank(s, f, BODY_SCREW_DROP), [0, 0, 1], [0, 1, 0], fn);
     }
-    for (let k = 0; k < 5; k++) {
-      const f = -0.29 + k * 0.012;
-      rect(out, (u, h) => flank(s, u, h), f, f + 0.005, 0.012, 0.03, fn, slot);
+    for (let k = 0; k < VENTS; k++) {
+      const f = VENT_FIRST + k * VENT_STEP;
+      rect(out, (u, h) => flank(s, u, h), f, f + VENT_LONG, VENT_LOW, VENT_HIGH, fn, slot);
     }
   }
 };
@@ -273,11 +299,11 @@ export const rifle = (lod: number): number[] => {
   if (rifled[lod]) {
     return rifled[lod];
   }
-  const [n, m] = lod ? [12, 6] : [6, 4];
+  const [n, m] = lod ? [SIDES_NEAR, SMALL_NEAR] : [SIDES_FAR, SMALL_FAR];
   const out: number[] = [];
   // The body in one piece, the butt to the lens, its edges rounded: a trapezoid seen from the
   // side, tall at the butt, its underside rising toward the front and curving up into the end.
-  tube(out, [[-0.34, PROFILE[0][1], 0, 0], ...PROFILE, [0.502, 0.079, 0, 0]], n, olive);
+  tube(out, [[BUTT_TIP, PROFILE[0][1], 0, 0], ...PROFILE, [END_TIP, 0.079, 0, 0]], n, olive);
   // The housing on top: one block of polished grey metal along the top to the end of the barrel,
   // its back a flat sloping face that carries the counter.
   housing(out, lod);
@@ -295,10 +321,8 @@ export const rifle = (lod: number): number[] => {
     m,
     red,
   );
-  // The handguard (the user, 2026-11-10: a solid block to grip the rifle by): a block of the
-  // body's olive as wide as the body, 4 cm deep under it along its underside, its edges rounded,
-  // the left hand under it; its middle is RIFLE_GRIP.
-  const [h0, h1] = [-0.08, 0.08].map(d => -RIFLE_GRIP[2] + d);
+  // The handguard (data/rifle.ts GUARD_HALF), the left hand under it.
+  const [h0, h1] = [-GUARD_HALF, GUARD_HALF].map(d => -RIFLE_GRIP[2] + d);
   const guard = (f: number, a: number, b: number): Station => [
     f,
     RIFLE_GRIP[1] + RIFLE_RISE * (f + RIFLE_GRIP[2]),
@@ -308,12 +332,12 @@ export const rifle = (lod: number): number[] => {
   tube(
     out,
     [
-      guard(h0 - 0.002, 0, 0),
-      guard(h0, GUARD[0] - 0.003, GUARD[1] - 0.003),
-      guard(h0 + 0.006, ...GUARD),
-      guard(h1 - 0.006, ...GUARD),
-      guard(h1, GUARD[0] - 0.003, GUARD[1] - 0.003),
-      guard(h1 + 0.002, 0, 0),
+      guard(h0 - GUARD_CAP, 0, 0),
+      guard(h0, GUARD[0] - GUARD_ROUND, GUARD[1] - GUARD_ROUND),
+      guard(h0 + GUARD_FLAT, ...GUARD),
+      guard(h1 - GUARD_FLAT, ...GUARD),
+      guard(h1, GUARD[0] - GUARD_ROUND, GUARD[1] - GUARD_ROUND),
+      guard(h1 + GUARD_CAP, 0, 0),
     ],
     n,
     olive,
@@ -362,8 +386,14 @@ export const rifle = (lod: number): number[] => {
   for (const s of [-1, 1]) {
     tube(
       out,
-      PROFILE.slice(2, 8).map(([f, y, a]): Station => [f, y, 0.002, 0.003, s * (a + 0.0012)]),
-      3,
+      PROFILE.slice(2, 8).map(([f, y, a]): Station => [
+        f,
+        y,
+        STRIP_A,
+        STRIP_B,
+        s * (a + STRIP_OUT),
+      ]),
+      STRIP_SIDES,
       red,
     );
   }

@@ -18,7 +18,9 @@ import {
 } from './constants';
 import { bore, brushed, dark, face, grained, worn } from './paint';
 import { plate } from './plate';
-import { B, grow, quad, rev, skin } from './shape';
+import { skin } from '../../shape/sweep';
+import { B, grow, quad, rev } from './shape';
+import { BORE_R } from './data';
 
 /** The radius of the breech's sleeve round each chamber, flush with the bosses behind it (fixed.ts). */
 export const SLEEVE_R = BOSS.r - 0.0003;
@@ -32,7 +34,6 @@ const barrelPaint = (cx: number): Paint => {
     return y > 0.38 && r < BORE_R + 0.0002 && y < BARREL_END - 0.0005 ? bore(p, n) : steel(p, n);
   };
 };
-const BORE_R = 0.0142;
 
 /**
  * One barrel at Blender x `cx`, `n` sides: the sleeve round its chamber with a raised ring before

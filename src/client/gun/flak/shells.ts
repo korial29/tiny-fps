@@ -3,34 +3,7 @@ import { SHINE, dress, smooth } from '../../mesh';
 import { flakClip } from './clip';
 import { BARREL_X } from './constants';
 import { grow } from './shape';
-
-/** The shell's profile from its brass head to its crimped nose ([radius, length], -z forward): as fat as the chambers (CHAMBER_R). */
-const BASE: [number, number][] = [
-  [0, 0],
-  [0.0156, 0],
-];
-/** The struck primer in its middle, a hair proud. */
-const PRIMER: [number, number][] = [
-  [0, -0.0003],
-  [0.0046, -0.0003],
-];
-const HEAD: [number, number][] = [
-  [0.0156, 0],
-  [0.0156, 0.0016],
-  [0.0143, 0.002],
-  [0.0143, 0.016],
-];
-const HULL: [number, number][] = [
-  [0.0142, 0.016],
-  [0.0139, 0.06],
-  [0.008, 0.066],
-  [0, 0.066],
-];
-/** The hull's red plastic and the head's polished brass. */
-const [RED, BRASS] = [
-  [0.8, 0.09, 0.05],
-  [0.85, 0.6, 0.22],
-];
+import { BASE, BRASS, HEAD, HULL, PRIMER, RED } from './data';
 
 const dim = (k: number) => BRASS.map(c => k * c);
 

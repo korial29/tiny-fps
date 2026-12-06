@@ -1,11 +1,12 @@
 // The flak shotgun's standing breech: the two round bosses behind the barrels, the receiver's crown between them, the latch over it, and the top lever.
-import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import { BARREL_X, BARREL_Z, BOSS, LATCH } from './constants';
 import { engraving } from './engrave';
 import { brushed, dark, polish } from './paint';
 import { plate } from './plate';
-import { B, quad, rev, section, skin, sweep } from './shape';
+import { section, skin } from '../../shape/sweep';
+import { B, quad, rev, sweep } from './shape';
+import { CROWN, PIVOT } from './data';
 
 /**
  * The bosses: each chamber carried back behind the breech face as a short drum, closed in a big
@@ -30,17 +31,6 @@ const bosses = (out: Out, n: number, m: number) => {
   }
 };
 
-/** The receiver's crown: a smooth hump between the bosses that runs down and back into the tang over the stock. */
-const CROWN = [
-  [0.001, 0.021, 0.0125, 0.081],
-  [-0.014, 0.0242, 0.0135, 0.0815],
-  [-0.03, 0.0225, 0.013, 0.0803],
-  [-0.045, 0.0172, 0.0125, 0.0768],
-  [-0.058, 0.012, 0.0115, 0.0735],
-  [-0.078, 0.01, 0.0095, 0.07],
-  [-0.112, 0.006, 0.005, 0.0655],
-];
-
 /** The top lever: its round pivot on the tang, a ring cut in it, and the tongue back from it to a thumb pad. */
 const lever = (out: Out, close: boolean) => {
   const tongue = [
@@ -63,8 +53,6 @@ const lever = (out: Out, close: boolean) => {
     skin(out, [ring(0.0076, 0.0007), [B(0, -0.0585, 0.0874)]], polish, true, true);
   }
 };
-/** The way the pivot's face runs back: down by 9 degrees. */
-const PIVOT: Vec3 = [0, 0.156, -0.988];
 
 /** The standing breech at `lod` 1 near or 2 close (with the bosses' engraving). */
 export const breech = (out: Out, lod: number) => {

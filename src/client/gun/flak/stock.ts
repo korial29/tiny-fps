@@ -3,36 +3,10 @@ import { cross, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import { grained, polish, rubber } from './paint';
-import { B, at, section, skin } from './shape';
+import { section, skin } from '../../shape/sweep';
+import { B, at } from './shape';
+import { BOTTOM, BUTT_R, FLARE, STOCK_E, STOCK_W, TONGUE, TOP } from './data';
 
-/** The stock's side, in Blender (y, z): its top line from the wrist back to the butt, its bottom line, and the butt pad's two edges. */
-const TOP = [
-  [-0.044, 0.079],
-  [-0.068, 0.0785],
-  [-0.09, 0.0745],
-  [-0.115, 0.068],
-  [-0.1429, 0.0497],
-  [-0.165, 0.0311],
-  [-0.1871, 0.0125],
-  [-0.203, -0.001],
-];
-const BOTTOM = [
-  [-0.076, 0.02],
-  [-0.1, 0.0185],
-  [-0.112, 0.0135],
-  [-0.125, 0.007],
-  [-0.1334, -0.0039],
-  [-0.1511, -0.0187],
-  [-0.1688, -0.0335],
-  [-0.183, -0.0452],
-  [-0.1903, -0.0444],
-];
-/** The stock's half width, and how square its section is (1 an ellipse): its edges well rounded. */
-const [STOCK_W, STOCK_E] = [0.019, 0.84];
-/** How much wider the stock is at its front, where it meets the bosses. */
-const FLARE = 0.011;
-/** The radius the butt pad's edge is rounded to, and so how thick the pad stands off the wood. */
-const BUTT_R = 0.007;
 /** The point a fraction `t` of the way along the polyline `pl` (by length). */
 const along = (pl: number[][], t: number): number[] => {
   const ls = pl.slice(1).map((p, i) => Math.hypot(p[0] - pl[i][0], p[1] - pl[i][1]));
@@ -97,14 +71,6 @@ export const stock = (out: Out, s: number, n: number, pad: number) => {
   skin(out, [body[body.length - 1], ...edge, [at(mid, [N, BUTT_R])]], rubber, true, true);
 };
 
-/**
- * The steel tongues of the action over the wood's front: on each side of the top a blade that lies
- * on the stock and runs back to a point (the user's reference video, 2026-12-04), rubbed bright at
- * its edge. `TONGUE`: the share of the stock it runs over, the angle of its middle round the section
- * (0 to the right, a quarter turn the top), half its width there at the front, and how far it stands
- * off the wood.
- */
-const TONGUE = { to: 0.26, mid: 1.12, half: 0.2, off: 0.0024 };
 export const tongues = (out: Out) => {
   const { to, mid, half, off } = TONGUE;
   const [rows, n] = [4, 2];

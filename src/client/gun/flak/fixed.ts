@@ -4,35 +4,10 @@ import { breech } from './breech';
 import { ACTION } from './constants';
 import type { Paint } from '../loft';
 import { brushed, dark, polish } from './paint';
-import { B, bezier, grow, rbox, rev, skin, sweep, through } from './shape';
+import { skin } from '../../shape/sweep';
+import { B, bezier, grow, rbox, rev, sweep, through } from './shape';
 import { stock, tongues } from './stock';
-
-/** The trigger guard's line, in Blender (y, z), from the action back to the stock. */
-const GUARD = [
-  [0, 0.0175],
-  [-0.02, 0.0165],
-  [-0.031, 0.004],
-  [-0.043, -0.017],
-  [-0.063, -0.027],
-  [-0.086, -0.023],
-  [-0.103, -0.009],
-  [-0.113, 0.004],
-  [-0.12, 0.009],
-];
-const TRIGGERS = [
-  [
-    [-0.046, 0.018],
-    [-0.049, 0.007],
-    [-0.047, -0.002],
-    [-0.042, -0.005],
-  ],
-  [
-    [-0.064, 0.018],
-    [-0.067, 0.006],
-    [-0.065, -0.004],
-    [-0.06, -0.007],
-  ],
-];
+import { GUARD, TRIGGERS } from './data';
 
 /**
  * The action, forged: a squircle section (exponent ACTION.e: flat sides, corners rounded all

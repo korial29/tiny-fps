@@ -2,24 +2,17 @@
 import { ROCKET_TUBES } from '../../../shared/rocket/constants';
 import type { Vec3 } from '../../mesh';
 import { STRIDE } from '../../mesh';
-import { section, skin } from '../flak/shape';
-import { AXIS_AHEAD, AXIS_UP, DRUM, NOSE, P, REACH, SIXTH } from './constants';
+import { section, skin } from '../../shape/sweep';
+import { DRUM, NOSE, P, REACH, SIXTH } from './constants';
 import { gunmetal, hollow, matte, nose, steel } from './paint';
 import { solid } from './shape';
 import type { Spot } from './shape';
+import { EDGE, HUB } from './data';
+import { FIN } from './data';
 
-const HUB = 0.0435;
-/** How much of a fin's outer edges is cut off close up. */
-const EDGE = 0.0016;
-/**
- * A fin's outline by how far ahead it is: from and to (out of the axis), and half its width at both.
- * Its front is cut square and thick, a chisel rather than a swept blade.
- */
-const FIN: [number, number[]][] = [
-  [0.06, [0.034, 0.089, 0.0025, 0.0085]],
-  [0.24, [0.034, 0.089, 0.0025, 0.0085]],
-  [DRUM.tip, [0.058, 0.087, 0.0022, 0.006]],
-];
+// The names importers take from here.
+export { DRUM_AT } from './data';
+
 const made: number[][] = [];
 /** The drum, built about its own axis (the origin at the collar's back face, -z forward). `lod` 0 far, 1 near, 2 close. Made once a level. */
 export const drum = (lod: number): number[] => {
@@ -97,5 +90,3 @@ export const drum = (lod: number): number[] => {
   }
   return (made[lod] = out);
 };
-/** Where the drum's origin is in the gun's space. */
-export const DRUM_AT: Vec3 = [0, AXIS_UP, -AXIS_AHEAD];

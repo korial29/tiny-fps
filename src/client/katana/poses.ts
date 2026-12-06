@@ -1,4 +1,4 @@
-import { clamp } from './maths';
+import { ease } from '../shape/ease';
 
 /**
  * The cuts. Each is keys of [share of the swing, grip x, y, z, blade direction x, y, z] in the
@@ -30,8 +30,7 @@ export const DEFLECT_LOW = [0.1, -0.6, 0.25, -0.65, 0.3, 0.7];
 export const [PARRY_IN, PARRY_OUT] = [0.06, 0.38];
 /** How far into DEFLECT a hold is `s` seconds after the blade met a ball (it peaks at PARRY_IN): 0 to 1 and back to 0. */
 export const parrying = (s: number) => {
-  const v = clamp(s < PARRY_IN ? s / PARRY_IN : (PARRY_OUT - s) / (PARRY_OUT - PARRY_IN));
-  return v * v * (3 - 2 * v);
+  return ease(s < PARRY_IN ? s / PARRY_IN : (PARRY_OUT - s) / (PARRY_OUT - PARRY_IN));
 };
 /** The grip and blade `k` (as stroke() gives them) taken `e` of the way to the parry `to`, the blade a unit again: a new array. */
 export const deflect = (k: number[], e: number, to = DEFLECT): number[] => {

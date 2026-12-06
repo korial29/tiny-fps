@@ -1,6 +1,7 @@
 // The rover's building blocks: panels, lofts and tubes in the body's frame.
 import { tri } from '../flag';
-import { STRIDE, add, dot, dress, mix, segment, smooth, sub } from '../mesh';
+import { add, dress, mix, segment, smooth, sub } from '../mesh';
+import { against, layer } from '../shape/emit';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 
@@ -9,16 +10,14 @@ export const P = (x: number, y: number, a: number): Vec3 => [x, y, -a];
 
 /** A flat polygon of three or four corners facing `to`; a fourth number of the colour is its layer. */
 export const panel = (o: number[], [a, b, c, d]: Vec3[], rgb: number[], to: Vec3) => {
-  const [u, v] = [sub(b, a), sub(c, a)];
-  const back =
-    dot([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], to) < 0;
+  const back = against(a, b, c, to);
   const from = o.length;
   tri(o, a, back ? c : b, back ? b : c, rgb);
   if (d) {
     tri(o, a, back ? d : c, back ? c : d, rgb);
   }
-  for (let i = from + 8; rgb[3] && i < o.length; i += STRIDE) {
-    o[i] = rgb[3];
+  if (rgb[3]) {
+    layer(o, from, rgb[3]);
   }
 };
 

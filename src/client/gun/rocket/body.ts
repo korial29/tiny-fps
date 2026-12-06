@@ -3,7 +3,8 @@
 import type { Vec3 } from '../../mesh';
 
 import type { Out } from '../../verts';
-import { section, skin, sweep, through } from '../flak/shape';
+import { section, skin } from '../../shape/sweep';
+import { sweep, through } from '../flak/shape';
 import { segments, DIGITS } from '../display';
 import { BACK, P, ROCKET_FORE } from './constants';
 import { black, gunmetal, hollow, ink, orange, pale, plate, steel, tube } from './paint';

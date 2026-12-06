@@ -1,6 +1,8 @@
 // Loft helpers shared by the gun models: the rings of a tube and how a vertex is painted.
 import { TAU } from '../../shared/physics';
+import { cross, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { SQUARE } from './data/loft';
 import type { Out } from '../verts';
 
 /** A ring of a loft: how far ahead, how high, half width, half height, and the offset to the side. */
@@ -8,14 +10,10 @@ export type Station = [f: number, y: number, a: number, b: number, x?: number];
 /** The colour of a vertex from its place and normal: [r, g, layer, b]. */
 export type Paint = (p: Vec3, n: Vec3) => number[];
 
-export const sgn = (v: number) => Math.sign(v) * Math.abs(v) ** 0.8;
+/** sign(v) |v|^SQUARE: the corners of a tube's superellipse squared off. */
+export const sgn = (v: number) => Math.sign(v) * Math.abs(v) ** SQUARE;
 export const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
-export const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
 
-/**
- * Appends the tube through `st`: a ring is `n` sides of a superellipse across the spine's side
- * view, a station with no width a point. Triangles with smooth normals, each vertex painted.
- */
 /** Vertex `k` of the `n` of station `i`'s ring in tube(). */
 export const ring = (st: Station[], i: number, k: number, n: number): Vec3 => {
   const [f, y, a, b, x = 0] = st[i];
@@ -27,6 +25,11 @@ export const ring = (st: Station[], i: number, k: number, n: number): Vec3 => {
   return [x + a * c, y + b * s * tf, -(f - b * s * ty)];
 };
 
+/**
+ * Appends the tube through `st`: a ring is `n` sides of a superellipse across the spine's side
+ * view, a station with no width a point. Triangles with smooth normals, each vertex painted. Its
+ * faces wind otherwise than shape/sweep.ts skin()'s, so the gun models keep their own.
+ */
 export const tube = (out: Out, st: Station[], n: number, paint: Paint) => {
   const P: Vec3[] = [];
   const N: Vec3[] = [];
@@ -59,8 +62,7 @@ export const tube = (out: Out, st: Station[], n: number, paint: Paint) => {
         if (new Set(t).size < 3) {
           continue;
         }
-        const [u, v] = [1, 2].map(j => [0, 1, 2].map(d => P[t[j]][d] - P[t[0]][d]));
-        const f = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        const f = cross(sub(P[t[1]], P[t[0]]), sub(P[t[2]], P[t[0]]));
         // Wound outward, away from the axis through the middle of the two rings.
         const flip = [0, 1, 2].reduce((d, j) => d + f[j] * (P[t[0]][j] * 2 - mid[j]), 0) < 0;
         T.push(...(flip ? [t[0], t[2], t[1]] : t));

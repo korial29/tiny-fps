@@ -3,11 +3,16 @@
 import { cross, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
-import { section, skin, sweep } from '../flak/shape';
+import { section, skin } from '../../shape/sweep';
+import { sweep } from '../flak/shape';
 import { COLLAR, DRUM, P } from './constants';
 import { black, hollow, ink, pale, slate, steel, vent } from './paint';
 import { block, face, mark, patch, sheet, solid } from './shape';
 import type { Spot } from './shape';
+import { GUARDS, SCREEN } from './data';
+
+// The names importers take from here.
+export { SCREEN } from './data';
 
 /** An eight-sided outline: its half width, the half height of its sides, its top and bottom, and their half widths. */
 const eight = (
@@ -41,15 +46,7 @@ const [foot, head]: Vec3[] = [P(0, 0, 0.03), P(0, 0.04, 0.079)];
 const UP = unit(sub(head, foot));
 /** The slope's sheet: u right, v up it from its foot. */
 export const SLOPE = sheet(foot, [1, 0, 0], UP);
-/** The screen on it: half its width at the foot and at the top, from and to up the slope. */
-export const SCREEN = [0.0535, 0.0435, 0.0045, 0.035];
 
-/** Two steel guards fixed to the collar outside the drum, and one under it: their middles' angle, their half angles. */
-const GUARDS = [
-  [196, 17],
-  [270, 22],
-  [344, 17],
-];
 const guard = (out: Out, lod: number, [deg, half]: number[]) => {
   const spot = (r: number, d: number): Spot => {
     const a = ((deg + d) * Math.PI) / 180;

@@ -4,6 +4,9 @@ import type { Vec3 } from '../../mesh';
 import { mix } from '../loft';
 import type { Paint } from '../loft';
 import { BRUSH_ALONG, BRUSH_BASE, WOOD_ALONG, WOOD_BASE } from './glsl';
+import { BORE } from './data';
+
+export { BORE } from './data';
 
 /** Bright polished steel, lighter facing up: the guard and the small parts. */
 export const polish: Paint = (_, n) => {
@@ -22,8 +25,6 @@ export const dark: Paint = (_, n) => {
   const [r, g, b] = mix([0.035, 0.035, 0.04], [0.11, 0.11, 0.12], (n[1] + 1) / 2);
   return [r, g, SHINE, b];
 };
-/** The bores, near black. */
-export const BORE = [0.008, 0.008, 0.01];
 /** The breech's two faces, matt: they turn up to the sky as it is broken open, and polished ones shone white. */
 export const face: Paint = () => [0.14, 0.145, -1, 0.155];
 /** The butt pad's black rubber. */

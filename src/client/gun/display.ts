@@ -12,22 +12,36 @@ import { DARK } from './paint';
 import { axisY } from './railgun';
 import { HOUSING_BACK, HOUSING_FOOT, HOUSING_SLOPE } from './rifle';
 import { BACK, BACK_N, FACE } from './sidearm';
+import {
+  DGAP,
+  DH,
+  DIGITS,
+  DT,
+  DW,
+  LCD,
+  LH,
+  LOW_RED,
+  LOW_SHOTS,
+  LW,
+  PIP,
+  PIP_AT,
+  PIP_GAP,
+  PIP_OFF,
+  PIP_ON,
+  RGAP,
+  RH,
+  RT,
+  RW,
+  S0,
+  S1,
+  SMOKE,
+  TRACKS,
+  WORLD,
+} from './data/display';
 
-/** The segments of the digits 0 to 9, a to g: top, top right, bottom right, bottom, bottom left, top left, middle. */
-export const DIGITS = [
-  'abcdef',
-  'bc',
-  'abdeg',
-  'abcdg',
-  'bcfg',
-  'acdfg',
-  'acdefg',
-  'abc',
-  'abcdefg',
-  'abcdfg',
-];
-/** A digit: width, height, thickness of a segment, gap between the two digits. */
-const [DW, DH, DT, DGAP] = [0.019, 0.0205, 0.005, 0.004];
+// The names importers take from here.
+export { DIGITS, LOW_RED, LOW_SHOTS, TRACKS } from './data/display';
+
 /** The rectangle of each segment in a digit `w` wide, `h` tall, its segments `t` thick: across and up from its bottom left corner. */
 export const segments = (
   w: number,
@@ -53,62 +67,6 @@ const [SM, SHH, DK] = [FACE[0], 0.0163, 1];
 const DY = SM - (DH * DK) / 2;
 const [GFROM, GTO, GGAP] = [SM - SHH + 0.0008, DY - 0.0004, 0.0012];
 const readouts = new Map<number, number[]>();
-/**
- * Printed circuit tracks round the digits, inside the frame (the user, 2026-11-09): the right
- * half's, mirrored to the left, each a run of [across, up from the middle] points ending in a pad.
- */
-export const TRACKS = [
-  [
-    [0.0225, 0.004],
-    [0.028, 0.004],
-    [0.033, 0.009],
-    [0.036, 0.009],
-  ],
-  [
-    [0.0225, -0.004],
-    [0.026, -0.004],
-    [0.031, -0.009],
-    [0.031, -0.016],
-  ],
-  [
-    [0.0225, 0],
-    [0.035, 0],
-  ],
-  [
-    [0.004, 0.0125],
-    [0.004, 0.017],
-    [0.009, 0.022],
-    [0.019, 0.022],
-  ],
-  [
-    [0.014, 0.0125],
-    [0.014, 0.016],
-    [0.024, 0.016],
-    [0.028, 0.02],
-  ],
-  [
-    [0.008, -0.017],
-    [0.008, -0.021],
-    [0.013, -0.026],
-  ],
-  [
-    [0.0185, -0.017],
-    [0.0185, -0.023],
-  ],
-];
-
-/**
- * The shots in the battery as two glowing seven-segment digits on a dark screen set in the back of
- * a small block on top of the body, in model space: cyan, red at 4 or fewer, thick segments that bloom only a
- * little, the screen framed in a line of their colour. The block is part of the readout, so only a gun that shows the ammo carries it. 99 at most.
- * While the gun charges, a gauge of CHARGE_MAX cells under the digits lights `level` of them, the
- * strength the shot would have; all orange at the full charge. Not `shown`: the block and the dark
- * screen only, the gun still booting.
- */
-/** The shots left at which the gun's counter turns red, and its light lines with it (plasma/low.ts). */
-export const LOW_SHOTS = 4;
-/** The counter's red. */
-export const LOW_RED = [1, 0.18, 0.12];
 
 export const readout = (ammo: number, level = 0, shown = true, glyphs = false): number[] => {
   const n = Math.min(Math.max(Math.floor(ammo), 0), 99);
@@ -259,13 +217,6 @@ export const readout = (ammo: number, level = 0, shown = true, glyphs = false): 
 };
 
 const lcds = new Map<number, number[]>();
-/**
- * The LCD on the rail gun: the middle of its screen, its half width and height, and the way it faces
- * (the user, 2026-11-08: square to the receiver's left flank, standing out of it like a camera's
- * screen opened out, facing back to the eye, a little up), with its right and up across that.
- */
-const LCD: Vec3 = [-0.054, 0.104, -0.012];
-const [LW, LH] = [0.019, 0.013];
 const LN = unit([0, 0.25, 1]);
 const LR = unit([LN[2], 0, -LN[0]]);
 const LU: Vec3 = [LN[1] * LR[2], LN[2] * LR[0] - LN[0] * LR[2], -LN[1] * LR[0]];
@@ -329,12 +280,6 @@ export const lcd = (ammo: number): number[] => {
 };
 
 const scopes = new Map<number, number[]>();
-/**
- * The counter's screen fills the housing's sloping back above the body (the user, 2026-11-09), but
- * for 1.3 mm of metal round it: its foot and top heights, its middle, its up, the way it faces; half
- * its height up the face, half its width at the foot and at the top (the face's, under its rounded top).
- */
-const [S0, S1] = [0.099, 0.1325];
 const SC: Vec3 = [
   0,
   (S0 + S1) / 2,
@@ -343,15 +288,7 @@ const SC: Vec3 = [
 const SU = unit([0, 1, -HOUSING_SLOPE]);
 const SN: Vec3 = [0, -SU[2], SU[1]];
 const [SH, SB, ST] = [(S1 - S0) / 2 / SU[1], 0.019, 0.0145];
-/** The digits on it: width, height, thickness of a segment, gap between the two; well inside the ring (the user, 2026-11-09). */
-const [RW, RH, RT, RGAP] = [0.0075, 0.0155, 0.0022, 0.0025];
 const RSEG = segments(RW, RH, RT);
-/** The grenade pips under the digits: their side, the step between two, their middle up the screen; orange when loaded, dim once spent. */
-const [PIP, PIP_GAP, PIP_AT] = [0.0034, 0.0062, -0.0128];
-const [PIP_ON, PIP_OFF] = [
-  [1.3, 0.55, 0.08],
-  [0.22, 0.09, 0.03],
-];
 
 /**
  * The laser rifle's counter (`n` rounds in its cell), in model space: a trapezoid screen, narrow at
@@ -439,18 +376,6 @@ tube(
   8,
   () => [0.3, 0.95, -3, 0.32],
 );
-/**
- * The smoke off the overheated rail gun (the user, 2026-11-09) at the time `t`, for the gun whose
- * grip is at `at`, turned by `ax` and `k` times its size: SMOKE puffs, each born small and thick on
- * the coils, rising 30 cm straight up and drifting aside as it swells and thins away over 1.4 s, one
- * after another.
- */
-const SMOKE = 12;
-const WORLD: Vec3[] = [
-  [1, 0, 0],
-  [0, 1, 0],
-  [0, 0, 1],
-];
 export const smoke = (out: Out, at: Vec3, [r, u, f]: Vec3[], k: number, t: number) => {
   for (let i = 0; i < SMOKE; i++) {
     const p = (t * 0.7 + i / SMOKE) % 1;

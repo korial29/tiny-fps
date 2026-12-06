@@ -362,6 +362,33 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   through a reload, the shells)
 - `demo/`: Demo page
 
+## Kit
+
+The shared methods every model and map reads its data with
+([refactor plan](REFACTOR.md)). Use them instead of a local copy; a missing
+primitive is added here, by the kit's owner, not beside the piece that needs it.
+Each function names the call site whose operation order it keeps, so that site
+ports with the same floats (`test/fingerprint.ts` proves it).
+
+- `src/shared/maths/` (deterministic, DOM-free, the same bits on every engine):
+  `hash.ts` `hash(x, y, s)` integer lattice hash to [0, 1); `noise.ts`
+  `noise(x, y, s, p?)` value noise (tiling every `p` cells when given) and
+  `fbm(x, y, s, o, p?)` its octaves; `rng.ts` `rng(seed)` (mulberry32) and
+  `lehmer(seed)`, `LEHMER` (Park–Miller integers); `clamp.ts` `clamp(v, lo, hi)`.
+- `src/client/shape/` (the geometry kit, STRIDE vertices of `mesh.ts`, whose
+  names stay where they are):
+  - `vec.ts`: `along`, `neg`.
+  - `emit.ts`: `vertex`, `against`, `cells`, `quad`, `mean`, `layer`.
+  - `normal.ts`: `slopes` (central differences), `gridNormals`.
+  - `grid.ts`: `grid` ((u, v) tessellation, seraph's corner order), `Vert`.
+  - `sweep.ts`: `frames` (twist-free, optional steer), `section`
+    (superellipse ring), `skin` (smooth), `facets` (flat), `tube`, `Paint`.
+  - `lathe.ts`: `lathe`, `ring` (torus), `rod` (capsule cut flat).
+  - `solid.ts`: `box`, `disc`.
+  - `cache.ts`: `once(key, make)`, `Lod`.
+- `test/fingerprint.ts`: `fingerprint(floats)`, the float count and a hash of
+  the Float32-rounded values (signed zeros equal), for parity harnesses.
+
 ## Implementation notes
 
 ### The host is authoritative

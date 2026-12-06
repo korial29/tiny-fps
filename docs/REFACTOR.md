@@ -225,7 +225,7 @@ physics green, one 8-minute bot match against master on the map
 
 | PR | Name | State |
 | --- | --- | --- |
-| 1 | kit | pilot done, rest todo |
+| 1 | kit | done on `feature/refactor-1-kit` (pilot, maths, kit, fingerprint, docs); not merged |
 | 2 | fighters | todo |
 | 3 | bodies | todo |
 | 4 | gear | todo |

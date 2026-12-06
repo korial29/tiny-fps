@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { nodes, off } from '../../../test/relief';
 import { FLATS, CRACKS, HOLLOW, PYLONS, SINKS, MOON, ZED } from '../moon';
-import { NX, NZ, S, gap, mask } from './rift';
+import { NX, NZ, S } from './cracks';
+import { gap, mask } from './rift';
 import { ground } from '../relief';
 import { TEX } from '../types';
 import { hidden } from '../world';

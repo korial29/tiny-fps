@@ -4,10 +4,25 @@
 // of 600 by 720 m: in the arena (x 0..160, z 0..280) it lies on the floor's slabs, never under
 // them, flat where a base, a pack or a route's jump needs it; only the rille and the notches of
 // its lips have none. Compact on purpose: the local bundle carries it (budget in scripts/size.mjs).
-import { ORBIT, STEP_H } from './constants/core';
+import { ORBIT } from './constants/core';
 import { TEAM_TINT } from './map';
 import { BASE, DOME, DOORS, MODULES, TUBES, box, bx } from './moonbase';
 import type { Bx, Vec3 } from './moonbase';
+import { ORANGE } from './moon/dome';
+import {
+  BACK,
+  CORNERS,
+  DAIS,
+  DAIS_STEP,
+  FRONT,
+  MASTS,
+  PADS,
+  RACKS,
+  ROW,
+  SILLS,
+  STATION_AT,
+  WEST_GAP,
+} from './moon/layout';
 import { floor, pylons, voids } from './moon/rift';
 import { station } from './station';
 import type { Brush, Spawn, WorldDef } from './world';
@@ -31,55 +46,18 @@ export { MOUNDS, MOUND, RISE, FLATS } from './moon/sites';
 export { STRIPS } from './moon/ground';
 export { rockMid, rockOf } from './moon/rocks';
 
-export { CRACKS, CROSSINGS, HOLLOW, LIP, PYLONS, SINKS, KICKERS, hops } from './moon/rift';
-const [RED, BLUE] = TEAM_TINT;
+export { CRACKS, CROSSINGS, HOLLOW, PYLONS, SINKS, KICKERS } from './moon/cracks';
+export { LIP, hops } from './moon/rift';
+export { DAIS, DAIS_STEP, WEST_GAP } from './moon/layout';
 
-/**
- * The west long jump: the rille is 16 m wide, the spurs of the lip leave this much open. At half
- * gravity (GRAVITY 20 becomes 10) a jump of 7 m/s rises 2.45 m and hangs 1.4 s: a run flies 8.4 m,
- * a sprint 12.6 m, a dash adds about 1.2 m and more. At full gravity those are 4.2 and 6.3 m.
- */
-export const WEST_GAP = 13.5;
+const [RED, BLUE] = TEAM_TINT;
 
 /** The twin of a box across the centre line. */
 const mirror = ({ min, max }: Bx): Bx =>
   bx(min[0], min[1], ZED - max[2], max[0], max[1], ZED - min[2]);
 
-/** The domes' centres, the landing pads (x, z, radius), the modules, the tubes and the masts (centres), red's then blue's: what the scenery draws on. */
-/** Two a base (the user, 2026-11-20: a second ship a team), the second west of the first. */
-const PADS = [
-  [40, 220, 13],
-  [13.5, 220, 13],
-];
-/** By the tubes. The four at the pad's corners went (the user, 2026-11-14): a ship hit them for nothing. */
-const MASTS = [
-  [106.2, 230.4],
-  [103.2, 212.4],
-];
-
 /** Red's flag: in the middle of the hall, at the dome's centre, on top of the command dais. */
 const FLAG = DOME[1];
-/**
- * The flag's dais (the user, 2026-11-27, round on 2026-11-28): four round tiers of a step each
- * (STEP_H), their radii bottom first, round the flag at 2 m: the top takes the flag's whole reach,
- * the bottom leaves 1.1 m before the mezzanine's stairs. Each tier collides as crossed boxes (see
- * `tier()`); client/moonbase/dais.ts draws the true circles.
- */
-export const DAIS = [4.3, 3.55, 2.8, 2.05];
-export const DAIS_STEP = STEP_H;
-/**
- * The crossed boxes of a tier, their half sides along x and z over its radius: corners every 10
- * degrees from 5 (45 among them, the box under the flag's reach), pushed out so the union is as
- * much out of the circle at a corner as it is in at the notch between two (4.7 % of the radius).
- * Written out, not computed: Math.cos is not the same on every engine and the room must agree.
- */
-const HALF = [
-  [1.043, 0.091],
-  [1.011, 0.271],
-  [0.949, 0.442],
-  [0.858, 0.6],
-];
-const CORNERS = [...HALF, [0.74, 0.74], ...HALF.map(([h, d]) => [d, h]).reverse()];
 /** A tier of the dais round (x, z) as boxes, ghosts: they overlap. */
 const tier = (x: number, z: number, i: number, tint: Vec3): Brush[] => {
   const [r, y0, y1] = [DAIS[i], i * DAIS_STEP, (i + 1) * DAIS_STEP];
@@ -137,8 +115,7 @@ const half: Brush[] = [
     // A sill under each mound's lip, half a metre thick and as high as the ground behind it: a body
     // flying in under the crest meets rock. Past it the ground would lift it for free.
     ...MOUNDS.flatMap(x =>
-      [-12, -10, -8, -6, -4, 4, 6, 8, 10]
-        .map(a => [a, a + (a === -4 ? 8 : 2)])
+      SILLS.map(a => [a, a + (a === -4 ? 8 : 2)])
         .map(([a, b]) => [
           x + a,
           x + b,
@@ -157,7 +134,7 @@ const half: Brush[] = [
   ...PADS.map(([x, z, r]) => box(x - r, 0, z - r, x + r, 0.25, z + r, METAL)),
   ...MASTS.map(([x, z]) => box(x - 0.2, 0, z - 0.2, x + 0.2, 10, z + 0.2, STEEL)),
   // The west long jump: a spur of the lip into the rille, orange.
-  box(12, -30, 148 - (16 - WEST_GAP) / 2, 24, 0, 148, PAINT, STONE, [1, 0.42, 0.08]),
+  box(12, -30, 148 - (16 - WEST_GAP) / 2, 24, 0, 148, PAINT, STONE, ORANGE),
   // The few boulders: each some forty boxes that follow its outline, drawn as one rock by the scenery.
   ...ghosts(CRAGS),
   ...DISHES.map(([x, z]) => lump(x, z, 0.4, 6)),
@@ -197,27 +174,25 @@ const centre: Brush[] = [
 
 /** Red's spawns behind the dome facing blue (yaw 0 looks toward -z): five in a row, three in front. */
 const SPAWNS: Spawn[] = [
-  ...[56, 68, 80, 92, 104].map((x): Spawn => [x, 0, 271, 0]),
-  ...[62, 80, 98].map((x): Spawn => [x, 0, 267, 0]),
+  ...FRONT.map((x): Spawn => [x, 0, ROW[0], 0]),
+  ...BACK.map((x): Spawn => [x, 0, ROW[1], 0]),
 ];
 const team = (z: number, s: Spawn[]) => {
   const side = (p: Vec3) => (z > ZED / 2 ? p : flipPoint(p));
   return {
     base: [80, DAIS.length * DAIS_STEP, z] as Vec3,
     spawns: s,
-    rack: side([66, 0, 262]),
-    blade: side([94, 0, 262]),
-    rifle: side([145, 0, 191]),
-    rail: side([43, 0, 158]),
-    // The flak shotgun's (the user, 2026-12-01) on the middle approach, before the bridge.
-    flak: side([80, 0, 156]),
-    // The rocket launcher's east of the bridge, across it from the rail gun's.
-    rocket: side([114, 0, 154]),
+    rack: side(RACKS.rack),
+    blade: side(RACKS.blade),
+    rifle: side(RACKS.rifle),
+    rail: side(RACKS.rail),
+    flak: side(RACKS.flak),
+    rocket: side(RACKS.rocket),
   };
 };
 
 /** The orbital station (station.ts): over the rille, between the edge of space and the ceiling. */
-const [STATION_BRUSHES, STATION_DEF, STATION_DOOR] = station(80, 600, ZED / 2);
+const [STATION_BRUSHES, STATION_DEF, STATION_DOOR] = station(STATION_AT[0], STATION_AT[1], ZED / 2);
 
 export const MOON: WorldDef = {
   name: 'Tranquility',

@@ -4,6 +4,7 @@
 // his whole team, who lie OUT ticks before they are back. Then the station recharges. The host's
 // rules, ticked at TICK_HZ like ctf.ts: no DOM, no Node API, nothing here moves a player.
 import { TICK_HZ } from './constants/core';
+import { box } from './moon/boxes';
 import { TEX } from './types';
 import type { PlayerState, StationState } from './types';
 import type { Brush, Door } from './world';
@@ -186,17 +187,6 @@ export class Station {
 }
 
 const { METAL, STEEL, PAINT, GLASS, GRATE } = TEX;
-const box = (
-  x0: number,
-  y0: number,
-  z0: number,
-  x1: number,
-  y1: number,
-  z1: number,
-  top: number,
-  side = top,
-  tint?: Vec3,
-): Brush => ({ min: [x0, y0, z0], max: [x1, y1, z1], top, side, tint });
 
 /**
  * The satellite's body: a cylinder standing round the hangar, its radius and its bottom and top over
@@ -222,6 +212,10 @@ export const PARTS = {
   MAST: 16,
 };
 
+/** The tints of the station's painted walls and of the lamps on the hangar's lintels. */
+const GREY: Vec3 = [0.78, 0.8, 0.84];
+const LIT: Vec3 = [0.95, 0.55, 0.15];
+
 /**
  * The station over the point (x, Y, z), symmetric across z: a satellite after the user's picture, a
  * cylinder standing on its axis (HULL) wrapped in foil, solar wings each side, and under it the laser
@@ -236,8 +230,7 @@ export const station = (x: number, Y: number, z: number): [Brush[], StationDef, 
   const { R, LOW, TOP } = HULL;
   // The hangar runs out to the body's wall, flush at its middle, out past the curve at its corners.
   const [w, e, s, n] = [x - 24, x + 24, z - R, z + R];
-  const grey: Vec3 = [0.78, 0.8, 0.84];
-  const lit: Vec3 = [0.95, 0.55, 0.15];
+  const [grey, lit] = [GREY, LIT];
   const { X0, X1, Z, H, STAIR0, STAIR1, STEPS, W, DAIS, GALLERY, SIDE } = COMMAND;
   const [rx0, rx1] = [x + X0, x + X1];
   const post: [Vec3, Vec3] = [

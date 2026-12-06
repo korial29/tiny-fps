@@ -1,12 +1,7 @@
 // The moon's sites: the craters, ridges, mounds, flats and what stands in them (the data the ground and the layout read).
 
 import { hash } from '../maths/hash';
-import { c1 } from './rift';
 import { ZED } from './constants';
-
-export const sm = (t: number) => c1(t) * c1(t) * (3 - 2 * c1(t));
-
-export const far = (a: number, b: number) => Math.sqrt(a * a + b * b);
 
 // The relief's pieces, x and the distance from the centre line (so blue's half is red's mirror).
 /**

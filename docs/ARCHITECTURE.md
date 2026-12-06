@@ -446,7 +446,9 @@ Key / `WorldDef` / Entry file (its pieces) / Client scenery (`WorldDef.scenery`,
 
 - `highline` / `HIGHLINE` / `src/shared/map.ts` / none of its own: the city, the
   street and the skyline / no air, `sky()`: `PLAN.md`
-- `tranquility` / `MOON` / `src/shared/moon.ts` (`moonbase.ts`) / `'moon'`: the
+- `tranquility` / `MOON` / `src/shared/moon.ts` (`moonbase.ts`; the tables in
+  `moon/layout.ts`, `moon/sites.ts`, `moon/cracks.ts` and `moon/dome.ts`, the
+  generators in `moon/rift.ts`, `moon/rocks.ts` and `moon/hall.ts`) / `'moon'`: the
   lazy chunk `src/client/tranquility.ts` / no air, `moon()`: `MOON.md`
 - `landfall` / `BEACH` / `src/shared/beach.ts` (re-exports `beach/`) /
   `'beach'`: the lazy chunk `src/client/landfall.ts` / `LANDFALL`, the default

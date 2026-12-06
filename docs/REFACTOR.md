@@ -226,7 +226,7 @@ physics green, one 8-minute bot match against master on the map
 | PR | Name | State |
 | --- | --- | --- |
 | 1 | kit | done on `feature/refactor-1-kit` (pilot, maths, kit, fingerprint, docs); not merged |
-| 2 | fighters | lot 1 (ninja) on `feature/refactor-2-fighters`, identical geometry and poses; stopped: `dist/index.js` 432100 B gzip, over its 431104 B budget (+2039 B for the lot) |
+| 2 | fighters | done on `feature/refactor-2-fighters` (ninja, xeno, hunter, soldier, gait, ragdoll: numbers in data files, kit helpers), identical geometry and poses; `dist/index.js` 431670 B gzip (+1609 B), its budget raised to 431872 B (the user, 2026-12-06); not merged |
 | 3 | bodies | todo |
 | 4 | gear | todo |
 | 5 | city-moon | todo |

@@ -12,6 +12,7 @@ import { createPuffs } from './puffs';
 import type { Puffs } from './puffs';
 import { drawGrenade, drawRocket, grown, tailOf, tumble } from './shells';
 import type { Tumble } from './shells';
+import { LEHMER, lehmer } from '../../shared/maths/rng';
 
 /** One in flight, kept from frame to frame by its Orb.key. */
 interface Shell extends Tumble {
@@ -73,9 +74,9 @@ export const createRocketFx = (): RocketFx => {
   let booms: { p: Vec3; age: number }[] = [];
   let bounces: [Vec3, number][] = [];
   let [clock, step] = [0, 1 / 60];
-  let seed = 11;
+  const next = lehmer(11);
   /** A number in [0, 1), the same ones each run. */
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const rnd = () => next() / LEHMER;
   const any = (k: number): Vec3 => [(2 * rnd() - 1) * k, (2 * rnd() - 1) * k, (2 * rnd() - 1) * k];
 
   /** The smoke the shell `s` leaves on its way to `to`, as many puffs as it takes whatever the frame's length. */

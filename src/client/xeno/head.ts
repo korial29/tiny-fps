@@ -12,7 +12,6 @@ import { room } from '../verts';
 import type { Out } from '../verts';
 import { SIDES, on } from './common';
 import { strand } from './body';
-import { edgeAt } from './mouth';
 import {
   DEPTH,
   THROAT,
@@ -28,6 +27,7 @@ import {
   EA,
   EB,
   EC,
+  RISE,
   TOP,
   CHIN,
   HINGE,
@@ -60,6 +60,12 @@ export {
   ARC,
   FLOOR,
 } from './data/head';
+
+/** The angle of the carapace's edge round the dome's section `z` behind the face, from its top (EDGE). */
+export const edgeAt = (z: number) => {
+  const v = (EDGE[1] - EY) / EB + (EDGE[2] - (EDGE[1] - EY) / EB) * ease(z / RISE);
+  return Math.acos(Math.sign(v) * Math.abs(v) ** (CREST_E / 2));
+};
 
 /** A value on a curve through [y, value] points, by y, highest first. */
 export const curve = (pts: number[][], y: number) => {

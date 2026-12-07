@@ -6,7 +6,7 @@ import { JOINT as J, rest, solve, turn } from '../rig';
 import { REGION } from '../skin/head';
 import { SIDES, far, mix3, on, ring, smooth } from './common';
 import type { Bone, Solved } from './common';
-import { COIL, HOOK, HOOKED, LAID, TAIL } from './tail';
+import { COIL, HOOK, HOOKED, LAID, TAIL } from './data/tail';
 import type { Lash } from './tail';
 import { DRY, STATION, heading } from './swim/wave';
 import type { Wave } from './swim/wave';

@@ -1,28 +1,24 @@
 import { TAU } from '../../shared/physics';
-import { ease } from '../gun/reload';
 import { face, pow } from '../helmet/maths';
 import type { Spot } from '../helmet/maths';
 import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
-import { CREST_E, CREST_LEN, domeAt } from '../skin/lofts';
+import { CREST_LEN, domeAt } from '../skin/lofts';
 import { bindOf } from '../skin/pose';
 import type { Out } from '../verts';
 import { SIDES, on } from './common';
 import { SINEW, strand, tubed } from './body';
 import {
   ARC,
-  EB,
-  EDGE,
-  EY,
   GUM,
   HEAD,
   HEAD_UP,
   JAW_UP,
-  RISE,
   TEETH,
   arcAt,
+  edgeAt,
   faceZ,
   jawH,
   ramusAt,
@@ -31,11 +27,6 @@ import {
 import { BELLY, INCISOR } from './data/mouth';
 export { BELLY } from './data/mouth';
 
-/** The angle of the carapace's edge round the dome's section `z` behind the face, from its top (EDGE). */
-export const edgeAt = (z: number) => {
-  const v = (EDGE[1] - EY) / EB + (EDGE[2] - (EDGE[1] - EY) / EB) * ease(z / RISE);
-  return Math.acos(Math.sign(v) * Math.abs(v) ** (CREST_E / 2));
-};
 export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const rest = bindOf(0)[J.HEAD];
   const [K, N] = [

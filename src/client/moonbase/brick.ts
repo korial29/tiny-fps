@@ -1,11 +1,11 @@
 // The helpers the moon base's meshes are built with (moonbase.ts, moonhull.ts) that the doors
 // share (doors.ts): kept apart so that the base's scenery loads with Tranquility's chunk alone.
-import { glow, tri } from './flag/flag';
-import { STRIDE, cross, dot, sub } from './mesh';
-import type { Vec3 } from './mesh';
-import type { Out } from './verts';
-import { boxFaces } from './render/prims/box';
-import { quadTris } from './render/prims/quad';
+import { glow, tri } from '../flag/flag';
+import { STRIDE, cross, dot, sub } from '../mesh';
+import type { Vec3 } from '../mesh';
+import type { Out } from '../verts';
+import { boxFaces } from '../render/prims/box';
+import { quadTris } from '../render/prims/quad';
 
 /** A model whose length runs up (y): the frame place() takes. */
 export const UP: Vec3[] = [

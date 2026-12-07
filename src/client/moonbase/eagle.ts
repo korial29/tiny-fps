@@ -8,7 +8,7 @@
 // blue's hall (furnishing()); over the plinth, not collided. banner.ts draws the same emblem flat.
 import { CRATES } from '../../shared/moonbase';
 import type { Brush } from '../../shared/world';
-import { lit } from '../brick';
+import { lit } from './brick';
 import type { Out } from '../verts';
 import { inside } from './kit';
 import { sculpt } from './sculpt';

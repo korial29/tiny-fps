@@ -4,7 +4,7 @@ import { TAU } from '../../shared/physics';
 import { ground, raise } from '../../shared/relief';
 import { TEX } from '../../shared/types';
 import type { World, WorldDef } from '../../shared/world';
-import { box, face, lit } from '../brick';
+import { box, face, lit } from '../moonbase/brick';
 import { cross, place, unit } from '../mesh';
 import { hash } from '../../shared/maths/hash';
 import { C, EARTH, OUT, W, Z } from './constants';

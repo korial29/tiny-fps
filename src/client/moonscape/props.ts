@@ -1,6 +1,6 @@
 import { LAYOUT } from '../../shared/moon';
 import { TAU } from '../../shared/physics';
-import { UP, face, lit } from '../brick';
+import { UP, face, lit } from '../moonbase/brick';
 import { GLOW, ring } from '../flag/flag';
 import { dress, place, smooth } from '../mesh';
 import type { Vec3 } from '../mesh';

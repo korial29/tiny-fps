@@ -2,7 +2,7 @@
 // are carved from, balls, rods, flat pieces seen from both sides and lofts through outlines.
 import type { Brush } from '../../shared/world';
 import { capsule, dress, place, segment } from '../mesh';
-import { face } from '../brick';
+import { face } from './brick';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 

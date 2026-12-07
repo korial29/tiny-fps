@@ -5,7 +5,7 @@
 import { ease } from '../shape/ease';
 import type { Door, World } from '../../shared/world';
 import type { Vec3 } from '../mesh';
-import { box, face, lit } from '../brick';
+import { box, face, lit } from '../moonbase/brick';
 import { SOUND } from '../sfx/sounds';
 import type { Out } from '../verts';
 

@@ -1,7 +1,7 @@
 // The control desks round the hall (docs/MOON.md), one under each window of the floor's row: a
 // dark grey cabinet against the wall, its top a dark sloped panel with a screen and rows of lit keys.
 // Drawn only, 0.32 m deep: a runner along the wall brushes through its front.
-import { box, face, lit } from '../brick';
+import { box, face, lit } from './brick';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { AMBER, C, CYAN, GREEN, INK, IRON, RED, TRIM } from './constants';

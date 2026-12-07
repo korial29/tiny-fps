@@ -4,7 +4,7 @@
 // down, red beacons on the room's side walls flash (lamps.ts sweeps red light round the room).
 import { COMMAND, PHASE, knob } from '../../shared/station';
 import type { StationDef } from '../../shared/station';
-import { box, face, lit } from '../brick';
+import { box, face, lit } from '../moonbase/brick';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { SCREEN, createScreen } from '../bunker/screen';

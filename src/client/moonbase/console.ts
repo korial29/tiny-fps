@@ -3,7 +3,7 @@
 // a pedestal under a slab that leans toward the middle with a lit lavender screen on it, a circuit
 // drawn dark on the screen and three lights along the slab's inner edge.
 import { segment, solid } from '../mesh';
-import { put } from '../brick';
+import { put } from './brick';
 import type { Out } from '../verts';
 import { inside } from './kit';
 import { bevel, ring } from './round';

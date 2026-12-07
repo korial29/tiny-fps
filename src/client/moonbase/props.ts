@@ -1,7 +1,7 @@
 // The moon base's furniture and fittings (docs/MOON.md), red's half: the kit's pieces and the hall's dressing.
 import { HEAD, KIND, KIT, MODULES, MOUTHS, TUBES } from '../../shared/moonbase';
 import { segment, solid } from '../mesh';
-import { box, face, lit } from '../brick';
+import { box, face, lit } from './brick';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import {

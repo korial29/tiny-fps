@@ -5,7 +5,7 @@
 // (shared/moonbase.ts FLIGHT) to collide with, solid down to the floor: what lies under the treads
 // and behind the bars is never reached.
 import { FLIGHT } from '../../shared/moonbase';
-import { box, face } from '../brick';
+import { box, face } from './brick';
 import { capsule, dress, segment } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';

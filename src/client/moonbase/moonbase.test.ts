@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { MOON, ZED } from '../shared/moon';
-import { TEAM_TINT } from '../shared/map';
-import { BASE, FLIGHT, HALL, HEAD, KIT, MODULES, MOUTHS, TUBES } from '../shared/moonbase';
-import { TEX } from '../shared/types';
-import { build } from '../shared/world';
-import { PANE, STRIDE } from './mesh';
-import { GAPS, INDOORS, LINTELS, furnishing, moonbase } from './moonbase';
-import { eagles } from './moonbase/eagle';
-import { C, HALL_GLASS } from './moonbase/constants';
-import { walls } from './moonbase/hall';
-import { rams } from './moonbase/ram';
-import { eagleBanners, ramBanners } from './moonbase/banner';
-import { TIP } from './moonbase/data';
-import { PORTHOLES, hull } from './moonbase/moonhull';
-import { moonscape } from './moonscape';
-import { decor, scenery } from './render';
-import { uses } from './vision';
+import { MOON, ZED } from '../../shared/moon';
+import { TEAM_TINT } from '../../shared/map';
+import { BASE, FLIGHT, HALL, HEAD, KIT, MODULES, MOUTHS, TUBES } from '../../shared/moonbase';
+import { TEX } from '../../shared/types';
+import { build } from '../../shared/world';
+import { PANE, STRIDE } from '../mesh';
+import { GAPS, INDOORS, LINTELS, furnishing, moonbase } from '.';
+import { eagles } from './eagle';
+import { C, HALL_GLASS } from './constants';
+import { walls } from './hall';
+import { rams } from './ram';
+import { eagleBanners, ramBanners } from './banner';
+import { TIP } from './data';
+import { PORTHOLES, hull } from './moonhull';
+import { moonscape } from '../moonscape';
+import { decor, scenery } from '../render';
+import { uses } from '../vision';
 
 const v = moonscape(MOON);
 const verts = Array.from({ length: v.length / STRIDE }, (_, i) =>

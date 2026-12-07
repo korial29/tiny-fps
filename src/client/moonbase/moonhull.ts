@@ -6,7 +6,7 @@ import { TAU } from '../../shared/physics';
 import { glow } from '../flag/flag';
 import { STRIDE, dress, place, segment, smooth, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { UP, box, face, lit } from '../brick';
+import { UP, box, face, lit } from './brick';
 import { glaze } from '../glass/glaze';
 import { GAPS, INDOORS, LINTELS } from '../moonbase';
 import { CX, CZ, R } from './constants';

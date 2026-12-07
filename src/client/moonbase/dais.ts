@@ -2,7 +2,7 @@
 // at 2 m (shared/moon.ts DAIS), a line of the team's light under each tier's lip, a lit ring round
 // the flag, and bands of the team's colour inlaid in the floor round it, as on a command deck.
 import { DAIS, DAIS_STEP } from '../../shared/moon';
-import { lit } from '../brick';
+import { lit } from './brick';
 import { ringQuads } from '../render/prims/ring';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';

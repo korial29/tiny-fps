@@ -6,7 +6,6 @@ import { createAnnouncer } from './announce';
 import { db } from '../sfx/audio';
 import type { createAudio } from '../sfx/audio';
 import { createBalls } from '../combat/balls';
-import { createTracer } from '../beams';
 import { createBody } from '../body/create';
 import { createChase } from '../vehicle/chase';
 import { createCombat, voiceOf } from '../combat';
@@ -58,7 +57,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle }: PartsDep
   const crawl = createCrawl();
   const chase = createChase(world);
   const killcam = createKillCam(world);
-  const tracer = createTracer();
+  const tracer = arms.createTracer();
   const balls = createBalls(world);
   const doors = createDoors(world);
   const button = world.def.station && createButton(world.def.station);

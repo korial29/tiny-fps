@@ -1,7 +1,7 @@
 // One frame of the combat (Combat.frame()): its stages, in order.
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
-import { victims } from '../../tesla/victims';
+import { arms } from '../../weapons/kit';
 import type { CombatState } from '../state';
 import type { View } from '../types';
 import { otherFrame } from './others';
@@ -43,7 +43,7 @@ export const frameCombat = (
   }
   s.tracer.charging(hot);
   s.tracer.lightning(zaps);
-  s.tracer.electrify(victims(me ? [me, ...others] : others, zaps));
+  s.tracer.electrify(arms.victims(me ? [me, ...others] : others, zaps));
   saberLocks(s, me, others, dt);
   forget(s, others);
   flight(s, me, others, from, now);

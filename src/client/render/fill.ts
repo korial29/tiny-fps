@@ -25,7 +25,6 @@ import { soldier } from '../soldier/draw';
 import type { Pieces } from './store';
 import { traffic } from '../city/traffic';
 import { FULL } from '../tesla/constants';
-import { electrocute } from '../tesla/shock';
 import { Verts } from '../verts';
 import type { Out } from '../verts';
 import { CLOSE, NEAR, ROVER_MID, ROVER_NEAR, SHIP_MID, SHIP_NEAR } from './constants';
@@ -34,6 +33,7 @@ import type { Session } from './state';
 import type { Programs } from './programs';
 import { createRgb } from './colour';
 import { kit as models } from '../classes/kit';
+import { arms } from '../weapons/kit';
 
 /** The frame's vertices and pieces, written each frame into what the last one left (verts.ts, store.ts). */
 export interface Fill {
@@ -252,7 +252,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         if (r?.shock) {
           const d = Math.hypot(p.x - eye[0], p.z - eye[2]);
           const lod = full-- > 0 ? (d < CLOSE ? 3 : +(d < NEAR)) : 0;
-          electrocute(v, eye, r, lod);
+          arms.electrocute(v, eye, r, lod);
         }
         r?.trail.draw(v);
         if (r?.hook && hookIn(p)) {

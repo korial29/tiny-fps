@@ -238,7 +238,9 @@ const LAZY = {
   // measured, the user, 2026-12-07).
   // 51,328 B: the stations' button, screen and lamps in too, in a chunk shared with Tranquility's
   // (station/draw.ts; 51,202 B measured, the user, 2026-12-07).
-  landfall: 51_328,
+  // 54,528 B: its map GLSL in too, the sea, sand, smoke, clouds and the wreck's surfaces
+  // (landfall/shader.ts, glsl.ts, water.ts; 54,479 B measured, the user, 2026-12-07).
+  landfall: 54_528,
   // Seraphfall's sculpture (seraph/, render/scenery/decor.ts decor()): the angel over the map's ghost brushes.
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built, 11,361 B
   // with the underwing, the curtain and the stair's collars (polish pass 2, 2026-12-01).

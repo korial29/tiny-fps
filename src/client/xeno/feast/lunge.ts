@@ -11,7 +11,6 @@ import { drift, ring, swell, tremble } from './flex';
 import { along, off, X } from './helpers';
 import { lerp } from '../../shape/vec';
 import { home, top, down, LUNGE, BACK, LEVEL, DRAWN, ASIDE } from './data/lunge';
-export { LUNGE } from './data/lunge';
 
 /** LUNGE as along() reads it, its two strikes hard. */
 const STEPS = LUNGE.map(([t, ...v], i) => [t, v, i == 3 || i == 10] as [number, number[], boolean]);

@@ -3,9 +3,10 @@ import { CHARGE_TICKS } from '../../shared/constants/guns';
 import type { PlayerState } from '../../shared/types';
 import { JOINT as J, rest, solve } from '../rig';
 import { STRIDE } from '../mesh';
-import { bowSight, rested, YUMI } from './arms';
 import { bowView, pulled, SIGHT, strain } from './view';
 import { STRAIN, VIEW } from './data/view';
+import { bowSight, rested } from './bow';
+import { YUMI } from './data/bow';
 
 describe('the yumi in the own view', () => {
   it('puts the sight bead on the look at full draw', () => {

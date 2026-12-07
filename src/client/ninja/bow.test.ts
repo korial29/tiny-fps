@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { STRIDE } from '../mesh';
-import { YUMI, arrow, yumi } from './bow';
+import { arrow, yumi } from './bow';
 import type { Lod } from '../shape/cache';
+import { YUMI } from './data/bow';
 
 const count = (v: number[]) => v.length / STRIDE;
 const zs = (v: number[]) => Array.from({ length: count(v) }, (_, i) => v[i * STRIDE + 2]);

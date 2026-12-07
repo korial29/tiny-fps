@@ -26,8 +26,6 @@ import {
   STEEL,
 } from './data';
 
-export { PAST } from './data';
-
 /** From a link's middle to what its end hangs on. */
 const END = LINK.long / 2 - LINK.wire;
 

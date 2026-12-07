@@ -10,7 +10,6 @@ import { ends as swordEnds, held as sword } from '../katana/sword';
 import { add } from '../mesh';
 import { gripOf } from '../ninja/grip';
 import { heldNinja } from '../ninja/held';
-import { drawHook } from '../ninja/kusarigama/draw';
 import { letGo, throwOf } from '../ninja/throw';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
@@ -46,7 +45,7 @@ export const armed = (d: Dress) => {
     // A swap shows: the battery or the capsule out and in, the glow off until it is.
     const sp = swapOf(p);
     if (r.hook) {
-      drawHook(out, s, r.hook.beat, Math.min(lod, 1) as 0 | 1, r.hook.turn, r.hook.lean);
+      kit.ninja.drawHook(out, s, r.hook.beat, Math.min(lod, 1) as 0 | 1, r.hook.turn, r.hook.lean);
     } else if (ninja && !p.railed) {
       // The ninja's own weapons (the user, 2026-11-30), in the gun's grip.
       const q = s.rot[J.HAND_R];

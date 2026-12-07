@@ -12,11 +12,12 @@ import type { Quat } from '../rig';
 import { room } from '../verts';
 import { slopes } from '../shape/normal';
 import { COLLAR_CLOTH, collar } from './collar';
-import { HOLE, LACE, LACE_DARK, LACE_SHADE, PUNCHED, lacing } from './lacing';
+import { lacing } from './lacing';
 import { BEVEL, RIM } from './data/pads';
 import { ID, ORIGIN, mesh } from '../render/store';
 import type { Pieces } from '../render/store';
 import type { Out } from '../verts';
+import { HOLE, LACE, LACE_DARK, LACE_SHADE, PUNCHED } from './data/lacing';
 
 /**
  * A lame, from the arm's joint at rest (metres, +x out): where it starts and ends across, its half

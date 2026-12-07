@@ -30,6 +30,8 @@ export const WRAP = [0.07, 0.075, 0.12];
 
 /** The weight's half length and width (m). */
 export const WEIGHT = [0.036, 0.021];
+/** Where the weight's chain is tied, behind its head in flight. */
+export const TIED = WEIGHT[0] * 2;
 
 /** How far the weight hangs from the fist, his own view's and the others' (m). */
 export const HANG = { own: 0.07, seen: 0.28 };

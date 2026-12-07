@@ -9,8 +9,8 @@ import { alloy } from '../model/constants';
 import { blend, block, facing } from '../model/solids';
 import { sweep } from '../model/surface';
 import type { Model } from '../model/types';
-import { BORE, at, section } from './frame';
-import { FLARE, FOOT, FROM, TO, SLOPE, STRAP, PROUD, EDGE, FAR } from './data';
+import { at, section } from './frame';
+import { FLARE, FOOT, FROM, TO, SLOPE, STRAP, PROUD, EDGE, FAR, BORE } from './data';
 
 /**
  * The own view's bracer (body/hunter.ts, measured) `y` up from the wrist, `a` radians round the

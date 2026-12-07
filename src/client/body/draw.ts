@@ -4,7 +4,6 @@ import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns'
 import { powerOf } from '../../shared/gun';
 import { ROLE } from '../../shared/kit';
 import { pouch } from '../soldier/pouch';
-import { blades, drape } from '../ninja/sash';
 import {
   GUN_ON,
   axes as gunAxes,
@@ -31,8 +30,6 @@ import { BLADE_EXTEND, wristBlades, wristHousing, wristEnds } from '../katana/wr
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { heldNinja } from '../ninja/held';
-import { kote } from '../ninja/kote';
-import { drawHook } from '../ninja/kusarigama/draw';
 import { hookIn } from '../ninja/kusarigama/view';
 import { throwOf } from '../ninja/throw';
 import { OWN, gripOf, openOf } from '../ninja/grip';
@@ -212,7 +209,7 @@ export const drawOf =
       pouch(out, s.pos[J.PELVIS], s.rot[J.PELVIS]);
       if (st.ninja) {
         // His forearm guards over the bracers, close (ninja/kote.ts).
-        kote(2, st.build, accent).forEach((v, i) => {
+        kit.ninja.kote(2, st.build, accent).forEach((v, i) => {
           const [hand, arm] = i ? [J.HAND_L, J.FOREARM_L] : [J.HAND_R, J.FOREARM_R];
           placeRigid(
             out,
@@ -223,8 +220,16 @@ export const drawOf =
             pieces,
           );
         });
-        blades(out, s.pos[J.PELVIS], s.rot[J.PELVIS], st.build);
-        drape(out, s, st.build, st.clock, st.me ? Math.hypot(st.me.vx, st.me.vz) : 0, color, 1);
+        kit.ninja.blades(out, s.pos[J.PELVIS], s.rot[J.PELVIS], st.build);
+        kit.ninja.drape(
+          out,
+          s,
+          st.build,
+          st.clock,
+          st.me ? Math.hypot(st.me.vx, st.me.vz) : 0,
+          color,
+          1,
+        );
       }
       // The right thumb presses the button of the katana or the plasma gun as it comes on.
       const tk = st.me?.wield ? 1 : st.me ? kindOf(st.me) : -1;
@@ -312,7 +317,15 @@ export const drawOf =
           if (nk == 2) {
             // Less in hand it is under the view, on its way to the katana's grip or back.
             if (st.hook && st.hold > HOOK_IN) {
-              drawHook(out, s, st.hook.beat, 2, st.hook.turn, st.hook.lean, hookIn(st.me!));
+              kit.ninja.drawHook(
+                out,
+                s,
+                st.hook.beat,
+                2,
+                st.hook.turn,
+                st.hook.lean,
+                hookIn(st.me!),
+              );
             }
           } else {
             heldNinja(out, at, ax, nk, st.me, 2, st.bow, thrown, st.clock);

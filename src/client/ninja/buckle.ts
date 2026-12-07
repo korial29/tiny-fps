@@ -9,8 +9,8 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, rest, solve, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
-import { KUNAI, SASH_Y } from './sash';
 import { RIM } from './data/pads';
+import { KUNAI, SASH_Y } from './data/sash';
 
 /**
  * The buckle: its half width and half height (m), its corners' radius, its bars' width and how high

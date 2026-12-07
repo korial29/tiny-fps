@@ -10,8 +10,7 @@ import { JOINT as J, PARENT, axis, mul, solve } from '../rig';
 import type { Pose } from '../rig';
 import { span } from '../gun/reload';
 import { ease } from '../shape/ease';
-import { YUMI, rested } from './arms';
-import { BRACE, NOCK_BEND } from './data/bow';
+import { BRACE, NOCK_BEND, YUMI } from './data/bow';
 import {
   ARCHER,
   BEFORE,
@@ -33,8 +32,7 @@ import {
   REACH_DROP,
   TURNED,
 } from './data/pose';
-
-export { ARCHER } from './data/pose';
+import { kit } from '../classes/kit';
 
 /** Where the bow is, and its axes [right, up, forward]. */
 export interface Hold {
@@ -183,7 +181,7 @@ export const archer = (
       at(pole, [W, -REACH_DROP * reach]),
     );
     if (t > N.shows) {
-      const [rx, , rz] = rested(back);
+      const [rx, , rz] = kit.ninja.rested(back);
       const laid = at([0, 0, 0], [bx, rx], [bf, -rz]);
       arrow = { at: hand, axes: frameOf(mix(at(f0, [W, HEAD_UP]), laid, bring), bu) };
     }

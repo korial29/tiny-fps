@@ -8,7 +8,6 @@ import { drift, ring, swell, tremble } from './flex';
 import { along } from './helpers';
 import { lerp } from '../../shape/vec';
 import { c0, home, held, raised, poised, smash } from './data/sway';
-export { STRIDE } from './data/sway';
 
 const { ON } = PUMMEL.LEAP;
 

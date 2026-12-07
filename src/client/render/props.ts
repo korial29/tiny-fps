@@ -10,11 +10,6 @@ import { hunterGun } from '../gun/kinds';
 import { railgun } from '../gun/railgun';
 import { rifle } from '../gun/rifle';
 import { sword } from '../katana/sword';
-import { shuriken, yumi } from '../ninja/arms';
-import { bomb } from '../ninja/bomb/model';
-import { chain } from '../ninja/kusarigama/chain';
-import { plumb } from '../ninja/kusarigama/draw';
-import { sickle } from '../ninja/kusarigama/model';
 import { GILT, GLOSS, STRIDE, basis, dim, place, segment, solid } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { room } from '../verts';
@@ -91,12 +86,12 @@ const hunterBuilt: number[][] = [];
 const ninjaWeapon = (kind: number): number[] =>
   (ninjaBuilt[kind] ??=
     kind == 0
-      ? fit(upright(shuriken(1)), 0.36)
+      ? fit(upright(models.ninja.shuriken(1)), 0.36)
       : kind == 1
-        ? fit(level(yumi(1)), 1.1)
+        ? fit(level(models.ninja.yumi(1)), 1.1)
         : kind == 2
           ? fit(hung(), 0.6)
-          : fit(bomb(2), 0.36));
+          : fit(models.ninja.bomb(2), 0.36));
 const ninjaBuilt: number[][] = [];
 
 /**
@@ -104,10 +99,10 @@ const ninjaBuilt: number[][] = [];
  * the head, off the blade's plane: seen edge on, as it turns, it is still no stick.
  */
 const hung = (): number[] => {
-  const out = fit(upright(sickle(1)), 0.5);
+  const out = fit(upright(models.ninja.sickle(1)), 0.5);
   const end: Vec3 = [-0.06, -0.06, 0.1];
-  chain(out, [-0.1, 0.22, 0.015], end, 0.02, 1);
-  plumb(out, end, [0, -1, 0], 1);
+  models.ninja.chain(out, [-0.1, 0.22, 0.015], end, 0.02, 1);
+  models.ninja.plumb(out, end, [0, -1, 0], 1);
   return turned(out, 2, 0);
 };
 

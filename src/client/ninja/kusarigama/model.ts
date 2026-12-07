@@ -35,8 +35,6 @@ import {
   WRAP,
 } from './data';
 
-export { SHAFT, WEIGHT } from './data';
-
 /** A flat triangle's three vertices, its normal away from `from`. */
 const tri = (
   out: number[],

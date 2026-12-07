@@ -8,10 +8,11 @@ import { far, mix3, on, ring, smooth } from './common';
 import type { Bone, Solved } from './common';
 import { COIL, HOOK, HOOKED, LAID, TAIL } from './data/tail';
 import type { Lash } from './tail';
-import { DRY, STATION, heading } from './swim/wave';
+import { heading } from './swim/wave';
 import type { Wave } from './swim/wave';
 import { VERTEBRAE, BEAD, FIN } from './data/back';
 import { SIDES } from './data/common';
+import { STATION, DRY } from './swim/data';
 
 /** The joints the back's points hang on, from the base of the skull to the coccyx (bonesOf()). */
 export const BACK = [J.HEAD, J.NECK, J.CHEST, J.CHEST, J.SPINE, J.PELVIS, J.PELVIS];

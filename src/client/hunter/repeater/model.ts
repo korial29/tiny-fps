@@ -9,9 +9,9 @@ import { alloy, rim } from '../model/constants';
 import { facing, frame, hull } from '../model/solids';
 import { sweep } from '../model/surface';
 import type { Model } from '../model/types';
-import { BODY, BORE, BREECH, TIP, at, section } from './frame';
+import { at, section } from './frame';
 import { mount } from './mount';
-import { LIT, VENT, SLOT, RED } from './data';
+import { LIT, VENT, SLOT, RED, BORE, BREECH, TIP, BODY } from './data';
 
 export type RepeaterLod = 0 | 1 | 2;
 /** How hot it is (heat()): 2 firing, 0 cold. */

@@ -5,12 +5,9 @@ import { ARROW, ARROW_FULL, HOOK, HOOKED, HOOK_FAST, SHURIKEN } from '../../shar
 import { add, aim, mix, place, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { arrow, shuriken } from './arms';
-import { TIED, plumb } from './kusarigama/draw';
-import { chain } from './kusarigama/chain';
 import { ARROW_BACK, FLYING_SHURIKEN, SHORT, SPIN, SAG_OUT, SAG_BACK } from './data/flight';
-
-export { SPIN } from './data/flight';
+import { TIED } from './kusarigama/data';
+import { kit } from '../classes/kit';
 
 /** Appends the flying projectile of `power` at `p` going along the unit `d`, at `clock` seconds. */
 export const flying = (out: Out, p: Vec3, d: Vec3, power: number, clock: number) => {
@@ -23,10 +20,10 @@ export const flying = (out: Out, p: Vec3, d: Vec3, power: number, clock: number)
     const [c, s] = [Math.cos(a), Math.sin(a)];
     const rs = r.map((v, i) => v * c - f[i] * s) as Vec3;
     const fs = f.map((v, i) => v * c + r[i] * s) as Vec3;
-    place(out, shuriken(1), p, [rs, u, fs], [0, 0, 0], FLYING_SHURIKEN);
+    place(out, kit.ninja.shuriken(1), p, [rs, u, fs], [0, 0, 0], FLYING_SHURIKEN);
   } else if (power >= ARROW && power <= ARROW_FULL) {
     // Its head at the ball: the shaft behind it.
-    place(out, arrow(1), p, [r, u, f], [0, 0, ARROW_BACK], 1);
+    place(out, kit.ninja.arrow(1), p, [r, u, f], [0, 0, ARROW_BACK], 1);
   }
 };
 
@@ -45,6 +42,6 @@ export const reeling = (out: Out, hand: Vec3, p: Vec3, power: number, eye: Vec3)
     power === HOOKED || power === HOOK_FAST ? 0 : l * (power === HOOK ? SAG_OUT : SAG_BACK);
   // The weight's point at the ball, its tail on the chain.
   const tail = add(p, mix([0, 0, 0], d, -Math.min(TIED, l)));
-  chain(out, hand, tail, sag, eye);
-  plumb(out, tail, d, 1);
+  kit.ninja.chain(out, hand, tail, sag, eye);
+  kit.ninja.plumb(out, tail, d, 1);
 };

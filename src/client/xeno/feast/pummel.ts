@@ -10,7 +10,7 @@ import { drift, swell } from './flex';
 import { along, clamp, ease, facing, length, limb, off, wrap, X } from './helpers';
 import { lerp } from '../../shape/vec';
 import { kneeling } from './prey';
-import { hands, nodding, STRIDE, weighing } from './sway';
+import { hands, nodding, weighing } from './sway';
 import {
   g0,
   c0,
@@ -26,6 +26,7 @@ import {
   BACK,
   PUNCH,
 } from './data/pummel';
+import { STRIDE } from './data/sway';
 
 /** A fists' execution's killer, in its lock: his blows are drawn (pummel()), no weapon in hand. */
 export const pummeling = (p: { exec?: number; lock?: number; wield?: boolean }): boolean =>

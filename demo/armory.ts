@@ -12,13 +12,11 @@
 import { createRenderer, decor } from '../src/client/render';
 import { STRIDE, basis, place } from '../src/client/mesh';
 import type { Vec3 } from '../src/client/mesh';
-import { arrow, shuriken, yumi } from '../src/client/ninja/arms';
-import { bomb, smokeBomb } from '../src/client/ninja/bomb/model';
-import { sickle, weight } from '../src/client/ninja/kusarigama/model';
 import type { Lod } from '../src/client/shape/cache';
 import { MAPS } from '../src/shared/maps';
 import { build } from '../src/shared/world';
 import { loadClasses } from '../src/client/classes/kit';
+import { kit } from '../src/client/classes/kit';
 
 // The classes' models come in their own chunk: the renderer draws them.
 await loadClasses();
@@ -31,13 +29,13 @@ Date.now = () => now;
 const lod = +(q.get('lod') ?? 2) as Lod;
 const draw = +(q.get('draw') ?? 0.8);
 const ARMS: Record<string, { v: () => number[]; size: number }> = {
-  shuriken: { v: () => shuriken(lod), size: 0.15 },
-  bomb: { v: () => bomb(lod), size: 0.12 },
-  sickle: { v: () => sickle(lod), size: 0.48 },
-  yumi: { v: () => yumi(lod, draw, true), size: 1.5 },
-  arrow: { v: () => arrow(lod), size: 0.9 },
-  weight: { v: () => weight(lod), size: 0.1 },
-  smoke: { v: () => smokeBomb(lod), size: 0.11 },
+  shuriken: { v: () => kit.ninja.shuriken(lod), size: 0.15 },
+  bomb: { v: () => kit.ninja.bomb(lod), size: 0.12 },
+  sickle: { v: () => kit.ninja.sickle(lod), size: 0.48 },
+  yumi: { v: () => kit.ninja.yumi(lod, draw, true), size: 1.5 },
+  arrow: { v: () => kit.ninja.arrow(lod), size: 0.9 },
+  weight: { v: () => kit.ninja.weight(lod), size: 0.1 },
+  smoke: { v: () => kit.ninja.smokeBomb(lod), size: 0.11 },
 };
 const rows = (q.get('arms') ?? 'shuriken,bomb,smoke,sickle,yumi').split(',').filter(k => ARMS[k]);
 const views = (q.get('views') ?? '0,60,120,200,290').split(',').map(Number);

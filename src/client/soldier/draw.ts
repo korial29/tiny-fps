@@ -17,15 +17,12 @@ import { repaint } from '../hunter/paint';
 import { PARRY_IN } from '../katana/poses';
 import { cutting } from '../katana/progress';
 import { piece, placed } from '../ragdoll/limbs';
-import { dress } from '../ninja/mask';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import { pouch } from './pouch';
 import { JOINT as J, axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
-import { blades, drape } from '../ninja/sash';
-import { buckle } from '../ninja/buckle';
 import { REGION, beardOf, eyesOf, hairOf, palette, tressOf } from '../skin/head';
 import { beast, body, capOf, cut, skin, trunk } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
@@ -228,7 +225,7 @@ export const soldier = (
       // The hood painted on the head, the face under the guard pressed in; its opening where the
       // shader's is (flesh.ts), worked out at rest, with a face.
       const bare = face ? hoodOf(sk, hood, face)[0] : undefined;
-      dress(out, from, sk, s.pos[J.HEAD], s.rot[J.HEAD], hood, bare);
+      kit.ninja.dress(out, from, sk, s.pos[J.HEAD], s.rot[J.HEAD], hood, bare);
     }
     // The armour, cut out of the skin just drawn.
     if (armour) {
@@ -287,16 +284,16 @@ export const soldier = (
     }
     if (ninja) {
       rigid(`blades ${build}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
-        blades(o, a, q, build),
+        kit.ninja.blades(o, a, q, build),
       );
       if (lod) {
         // The sash's buckle, near and close (ninja/buckle.ts).
         const fine = lod > 2;
         rigid(`buckle ${build} ${fine}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
-          buckle(o, a, q, build, fine),
+          kit.ninja.buckle(o, a, q, build, fine),
         );
       }
-      drape(out, s, build, r.t, Math.hypot(p.vx, p.vz), PAD, lod);
+      kit.ninja.drape(out, s, build, r.t, Math.hypot(p.vx, p.vz), PAD, lod);
       ninjaKote(d, j => cuts.some(c => ofLimb(j, c.limb)));
     }
     for (const c of cuts) {
@@ -470,16 +467,16 @@ export const soldier = (
     }
     if (ninja) {
       rigid(`blades ${build}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
-        blades(o, a, q, build),
+        kit.ninja.blades(o, a, q, build),
       );
       if (lod) {
         // The sash's buckle, near and close (ninja/buckle.ts).
         const fine = lod > 2;
         rigid(`buckle ${build} ${fine}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
-          buckle(o, a, q, build, fine),
+          kit.ninja.buckle(o, a, q, build, fine),
         );
       }
-      drape(out, s, build, r.t, Math.hypot(p.vx, p.vz), PAD, lod);
+      kit.ninja.drape(out, s, build, r.t, Math.hypot(p.vx, p.vz), PAD, lod);
       ninjaKote(d);
     }
     if (xeno && lod) {

@@ -28,7 +28,6 @@ import {
   UNTAKEN,
 } from './data/guard';
 
-export { FLEX } from './data/guard';
 import type { Stride } from './view';
 import { FLOAT, LIFE } from './data/grip';
 

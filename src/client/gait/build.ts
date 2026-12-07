@@ -2,7 +2,7 @@ import { FALL } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, turn } from '../rig';
 import type { Quat } from '../rig';
-import { damp } from '../spring';
+import { damp } from './spring';
 import { LEG, SOLE, TAU, X, Y, Z, arc, clamp, ease, inv, limb, low } from './maths';
 import { FALLS, FK, IDENT, MOVE, MOVES, SIT, SWIM_PITCH, fk, keyed, tipped } from './moves';
 import {

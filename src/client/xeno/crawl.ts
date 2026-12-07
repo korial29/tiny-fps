@@ -8,7 +8,7 @@ import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { basis, dot } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { damp } from '../spring';
+import { damp } from '../gait/spring';
 import { TURN } from './data/crawl';
 
 /**

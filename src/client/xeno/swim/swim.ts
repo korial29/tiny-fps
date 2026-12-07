@@ -10,7 +10,7 @@ import type { PlayerState } from '../../../shared/types';
 import { arc, clamp } from '../../gait/maths';
 import { JOINT as J, JOINTS, axis, mul, slerp } from '../../rig';
 import type { Pose, Quat } from '../../rig';
-import { damp, sway } from '../../spring';
+import { damp, sway } from '../../gait/spring';
 import { FULL_RATE, IDLE_AMP, IDLE_RATE, STATION, TOP, heading } from './wave';
 import type { Wave } from './wave';
 import { FLAT, SLANT, DIVE, LAID, BACK, HIGH, RISE, FACE } from './data';

@@ -1539,7 +1539,9 @@ cancel before the next. The state is two bytes after the doors in the snapshot
 (`Snapshot.station`); the client reads it for the HUD line, the marker, the
 banners, the sounds and the lasers (`hud/mission.ts`, `play/beats.ts`,
 `Tracer.strike()`). The satellite round it is `satellite.ts` (its inside,
-`hangar()`; its lamps are `lamps()` in `lamps.ts`, lit each frame), its volume
+`hangar()`; its lamps are `lamps()` in `lamps.ts`, lit each frame, and its
+button `button.ts`: both reach the match through `Decor.station`
+(`station/draw.ts`), loaded with Tranquility's and Landfall's chunks), its volume
 ghost brushes sized by `HULL` and `PARTS`. Bots fly the mission too
 (`sortie.ts`, `Room.errands()`: one pilot a team, the `errand` of `Sight`); a
 ship left in the empty station goes home after `STATION.RECALL`. On Landfall the

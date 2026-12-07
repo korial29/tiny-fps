@@ -10,6 +10,7 @@ import type { Programs } from './programs';
 import type { CityGlsl } from './shader/variants';
 import type { Out } from '../verts';
 import type { Pieces } from './store';
+import type { StationLook } from '../station/draw';
 
 import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, HAZE } from './constants';
 
@@ -111,6 +112,8 @@ export type Decor = {
    * cars in view at the time `t`, as pieces of the store with `pieces`.
    */
   traffic?: (def: WorldDef) => (out: Out, eye: Vec3, fwd: Vec3, t: number, pieces?: Pieces) => void;
+  /** The station's button and lamps drawn each frame (station/draw.ts), which the chunks of its maps bring: Tranquility's and Landfall's. */
+  station?: StationLook;
   motes?: (def: Pick<WorldDef, 'fires'>) => (out: Out, eye: Vec3, fwd: Vec3, now: number) => void;
 };
 /** What Highline's chunk brings to a map drawn as the city (townly()): see highline.ts. */

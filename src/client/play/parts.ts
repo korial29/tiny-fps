@@ -1,6 +1,6 @@
 import { ROLE, roleOf } from '../../shared/kit';
 import type { PlayerInfo } from '../../shared/types';
-import type { Renderer } from '../render';
+import type { Decor, Renderer } from '../render';
 import type { build } from '../../shared/world';
 import { createAnnouncer } from './announce';
 import { db } from '../sfx/audio';
@@ -15,7 +15,6 @@ import { createGloryFx } from '../sfx/gloryfx';
 import type { createHud } from '../hud/create';
 import type { Controls } from './input';
 import { createKillCam } from './killcam';
-import { createButton } from '../station/button';
 import { createTaunts, speakerOf } from './taunt';
 import { arms } from '../weapons/kit';
 import { createRadio } from './radio';
@@ -30,10 +29,12 @@ export interface PartsDeps {
   roster: () => PlayerInfo[];
   /** The renderer's muzzle flash of a player. */
   muzzle: (id: number) => ReturnType<NonNullable<Renderer['muzzle']>>;
+  /** The map's scenery (decor()): its station's button and lamps come with its chunk (Decor.station). */
+  look: Decor;
 }
 
 /** The match's effects, bodies, sounds and radio: made once, each reading the roster when asked. */
-export const createParts = ({ world, audio, hud, ctl, roster, muzzle }: PartsDeps) => {
+export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: PartsDeps) => {
   const fx = createEffects();
   const announcer = createAnnouncer();
   /** Whether a player of the roster is a xenomorph: its own sounds (foley, combat, taunts). */
@@ -58,7 +59,9 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle }: PartsDep
   const tracer = arms.createTracer();
   const balls = createBalls(world);
   const doors = createDoors(world);
-  const button = world.def.station && createButton(world.def.station);
+  const button = world.def.station && look.station?.button(world.def.station);
+  /** The station's lamps, lit each frame (station/lamps.ts). */
+  const lamps = look.station?.lamps;
   const combat = createCombat(
     world,
     audio,
@@ -107,6 +110,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle }: PartsDep
     balls,
     doors,
     button,
+    lamps,
     combat,
     melee,
     taunts,

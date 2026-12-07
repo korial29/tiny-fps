@@ -60,6 +60,7 @@ import { createFlakFx } from './flak';
 import { paint } from './paint';
 import { glows as shine } from '../tesla/victims';
 import type { Victim } from '../tesla/victims';
+import { LEHMER, lehmer } from '../../shared/maths/rng';
 
 export const createTracer = (): Tracer => {
   /** The ninja's smoke bombs' clouds. */
@@ -83,9 +84,9 @@ export const createTracer = (): Tracer => {
   let clock = 0;
   /** The eye of the last frame drawn: the balls nearest to it light the scene. */
   let seen: Vec3 = [0, 0, 0];
-  let seed = 7;
+  const next = lehmer(7);
   /** A number in [-1, 1) from a small generator: the same run draws the same sparks. */
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const rnd = () => (next() / LEHMER) * 2 - 1;
 
   /** A bolt of about `len` metres from `p`, any way. */
   const bolt = (p: Vec3, len: number) => {

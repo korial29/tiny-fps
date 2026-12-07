@@ -7,6 +7,7 @@ import type { Light } from '../render/lights';
 import type { Vec3 } from '../mesh';
 import { KIND } from '../rocket/constants';
 import type { Puffs } from '../rocket/puffs';
+import { LEHMER, lehmer } from '../../shared/maths/rng';
 
 /** Seconds the flash lasts, its length and half width (metres) for one barrel's shot, and how much bigger both barrels' is. */
 const FLASH = { life: 0.13, long: 0.34, wide: 0.17, both: 1.45 };
@@ -55,8 +56,8 @@ export const createFlakFx = (puffs: Puffs, time: () => number): FlakFx => {
   let flashes: Flash[] = [];
   /** The share of the reload at which each player's breech last let out a puff. */
   const puffed = new Map<number, number>();
-  let seed = 17;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const next = lehmer(17);
+  const rnd = () => next() / LEHMER;
   return {
     fire(p, off, d, own) {
       const k = off.length > 1 ? FLASH.both : 1;

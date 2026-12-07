@@ -145,16 +145,21 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     chunk's `import()`, its vertices and draw layers (`heavens`, `veil`, `grass`,
     `glass`, `smoke`, `sea`, which `render/ground.ts` counts by role), its layer
     drawn by instance (`instanced`: near and far distances, which
-    `render/instanced/instanced.ts` culls and fades `Decor.instances` by), its shader
-    defines and capabilities (`orbed()`, `printed()`, `starry()`) and its GLSL at
-    the named places of the scene's fragment shader (`hook()`, `fold()` in
-    `render/scenery/registry.ts`). The generic renderer names no map: a new map
+    `render/instanced/instanced.ts` culls and fades `Decor.instances` by). Its
+    chunk brings what it adds to the shaders (`Decor.shader`, a `SceneryShader`:
+    `moonscape/shader.ts`, `landfall/shader.ts`, `seraph-sky/shader.ts`,
+    `city/shader.ts`): its defines and capabilities (`orbed()`, `printed()`,
+    `starry()`) and its GLSL at the named places of the scene's fragment shader
+    (`hook()`, `fold()` in `render/scenery/registry.ts`, read by `frag(d)`), so
+    the entry holds no map's GLSL. The generic renderer names no map: a new map
     adds its entry there (`moonscape/scenery.ts`, `landfall/scenery.ts`,
     `seraph-sky/scenery.ts`, `city/scenery.ts`). Highline's chunk brings `Decor.city`: the bevelled
     brushes and dressing (`highline/`: `town.ts`, `dress.ts`, `bevel.ts`...), its
     surfaces and their shader code (`highline/surface/`) and the detail
-    module's `layDetail()`, `createDetail()` and simple program; a city map
-    played without it draws its brushes plain (`render/level.ts`),
+    module's `layDetail()`, `createDetail()` and simple program, with the
+    skyline, street, trees (`city/drawn.ts`, `Decor.city`) and the traffic
+    (`Decor.traffic`); a city map played without it draws its brushes plain
+    (`render/level.ts`),
   - Landfall's forest along the beach and the headlands' rocks (`jungle/`):
     `index.ts` (`jungle()`), `canopy.ts` (the
     forest's mass behind the line), `models.ts` (palms, ferns, fronds),
@@ -446,7 +451,16 @@ Code a player only needs later comes in a chunk of its own, loaded with
   Seraphfall's, counted in each.
 - The maps' scenery (`decor()` in `render/scenery/decor.ts`, see the layout
   above): `moonscape/tranquility.ts`, `landfall/landfall.ts`,
-  `seraph/seraphfall.ts`, `highline/highline.ts`.
+  `seraph/seraphfall.ts`, `highline/highline.ts`. Each brings what the
+  renderer draws only on its maps (the user, 2026-12-07): its shader code
+  (`Decor.shader`), Seraphfall's motes (`Decor.motes`), Highline's traffic,
+  skyline, street and trees (`Decor.traffic`, `Decor.city`), Landfall's sand,
+  sea and smoke (`Decor.sand`, `sea`, `smoke`), and the stations' button and
+  lamps (`Decor.station`, `station/draw.ts`, in a chunk Tranquility's and
+  Landfall's share; `play/match.ts` hands its decor to `createParts()`). Without
+  its chunk (a failed load: `BARE`) a map draws its brushes plain. What the
+  simulation reads stays in the entry (`shared/beach`, `shared/moon`,
+  `shared/seraph`, `shared/highline`), and so do the four registrations.
 - Smaller ones: `hud/cast-art.ts` (the classes' pixel-art tiles on the
   character screen), `vehicle/targeting.ts` (the vehicles' aim, on a map with
   rovers or ships) and the voice sprites (`voice/`, never in the main bundle).

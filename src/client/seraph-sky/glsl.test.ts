@@ -5,12 +5,15 @@ import { MID } from '../../shared/seraph/constants';
 import { FRAME } from '../../shared/seraph/frame';
 import { FOG_LAYER } from '../render/constants';
 import { daylight } from '../render/scene';
-import { FRAG, fragOf } from '../render/shader';
+import { frag } from '../render/shader';
 import { SERAPH_HAZE, SERAPH_HEAD, SERAPH_SKY } from './glsl';
 import { ABYSS_LAYER, BEYOND, BRUISE, EMBER, PIT } from './data';
 import { GATE, MAW } from './landmarks';
+import { fragAs, shaded } from '../../../test/shaders';
 
 const SERAPH = MAPS.seraphfall;
+/** The scene's fragment shader with Seraphfall's code (its chunk's, Decor.shader). */
+const FRAG = frag(shaded(SERAPH));
 /** `src` as a map without SERAPH compiles it: each of its blocks cut, up to its #else or #endif. */
 const plain = (src: string) => src.replace(/#ifdef SERAPH\n[\s\S]*?\n#(else|endif)/g, '');
 const luma = (c: number[]) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
@@ -18,13 +21,13 @@ const luma = (c: number[]) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
 describe("Seraphfall's sky, haze and light in the scene's shader", () => {
   it('is compiled only into Seraphfall, in every one of its programs', () => {
     for (const kind of ['LAND\n#define FLESH', 'LAND', 'FLESH']) {
-      expect(fragOf(SERAPH, kind)).toContain('\n#define SERAPH\n');
+      expect(fragAs(SERAPH, kind)).toContain('\n#define SERAPH\n');
     }
     for (const def of [HIGHLINE, MAPS.tranquility, MAPS.landfall]) {
-      expect(fragOf(def)).not.toContain('#define SERAPH');
+      expect(fragAs(def)).not.toContain('#define SERAPH');
     }
-    expect(fragOf(SERAPH)).not.toContain('#define MOON');
-    expect(fragOf(SERAPH)).not.toContain('#define BEACH');
+    expect(fragAs(SERAPH)).not.toContain('#define MOON');
+    expect(fragAs(SERAPH)).not.toContain('#define BEACH');
   });
 
   it('leaves nothing of itself in the other maps: no gradient, shafts, shoulder or dither', () => {

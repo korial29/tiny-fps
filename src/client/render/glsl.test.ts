@@ -5,7 +5,8 @@ import { MAPS } from '../../shared/maps';
 import { TEX } from '../../shared/types';
 import { TWILL } from '../mesh';
 import { VISION_PIXEL } from './shader/pieces';
-import { FOG_CLIMB, FOG_FAR, FOG_RISE, fogDepth, FRAG, fragOf, POST_FRAG } from '../render';
+import { FOG_CLIMB, FOG_FAR, FOG_RISE, fogDepth, frag, POST_FRAG } from '../render';
+import { fragAs, shaded } from '../../../test/shaders';
 
 describe('the regolith in the shader', () => {
   it('fetches the stone tile twice at offsets drawn from a value noise, and darkens it on slopes', () => {
@@ -31,6 +32,10 @@ describe('the regolith in the shader', () => {
   });
 });
 
+// The scene's fragment shader with Tranquility's code (the moon's chunk, Decor.shader): every
+// generic piece, and the moon's under MOON.
+const FRAG = frag(shaded(MAPS.tranquility));
+
 /** The source with its `#ifdef MOON` blocks and the globe's program taken out: what a map without the moon compiles. */
 const earthly = (src: string) =>
   src.replace(/#ifdef MOON\n[\s\S]*?#endif\n/g, '').replace(/#ifdef ORB\n[\s\S]*?#else\n/, '');
@@ -52,19 +57,19 @@ describe('what a pixel pays for', () => {
   it('mirrors the boxes in glass and steel only where the map has some', () => {
     // A ray a pixel against every box near the eye: the programs that draw runners, and the maps
     // without glass or steel, keep none of it (the same frame, 2.0 ms of GPU on Tranquility).
-    expect(fragOf(HIGHLINE, 'LAND')).toContain('\n#define MIRROR\n');
-    expect(fragOf(HIGHLINE, 'FLESH')).not.toContain('#define MIRROR');
-    expect(fragOf(HIGHLINE, 'DEPTH')).not.toContain('#define MIRROR');
+    expect(fragAs(HIGHLINE, 'LAND')).toContain('\n#define MIRROR\n');
+    expect(fragAs(HIGHLINE, 'FLESH')).not.toContain('#define MIRROR');
+    expect(fragAs(HIGHLINE, 'DEPTH')).not.toContain('#define MIRROR');
     const flat = {
       ...HIGHLINE,
       brushes: HIGHLINE.brushes.map(b => ({ ...b, top: TEX.CONCRETE, side: TEX.CONCRETE })),
     };
-    expect(fragOf(flat, 'LAND')).not.toContain('#define MIRROR');
+    expect(fragAs(flat, 'LAND')).not.toContain('#define MIRROR');
   });
 
   it('compiles the moon only into a map that has it', () => {
-    expect(fragOf(HIGHLINE)).not.toContain('#define MOON');
-    expect(fragOf(MAPS.tranquility)).toContain('\n#define MOON\n');
+    expect(fragAs(HIGHLINE)).not.toContain('#define MOON');
+    expect(fragAs(MAPS.tranquility)).toContain('\n#define MOON\n');
     // On Highline nothing of the globe, the stars, the craters or the orbit's fade is left.
     const src = earthly(FRAG);
     for (const call of ['mg(', 'sk(', 'cs(', 'cr(', 'gh(', 'Ob.y*smoothstep(', 'texture(Og']) {
@@ -74,10 +79,10 @@ describe('what a pixel pays for', () => {
   });
 
   it('compiles the footprints only into the map program of the sand and the regolith', () => {
-    expect(fragOf(HIGHLINE, 'LAND')).not.toContain('#define PRINTS');
-    expect(fragOf(MAPS.tranquility, 'LAND')).toContain('\n#define PRINTS\n');
-    expect(fragOf(MAPS.landfall, 'LAND')).toContain('\n#define PRINTS\n');
-    expect(fragOf(MAPS.tranquility, 'FLESH')).not.toContain('#define PRINTS');
+    expect(fragAs(HIGHLINE, 'LAND')).not.toContain('#define PRINTS');
+    expect(fragAs(MAPS.tranquility, 'LAND')).toContain('\n#define PRINTS\n');
+    expect(fragAs(MAPS.landfall, 'LAND')).toContain('\n#define PRINTS\n');
+    expect(fragAs(MAPS.tranquility, 'FLESH')).not.toContain('#define PRINTS');
   });
 
   it('sets every scene uniform through uni(), which every program gets', () => {
@@ -105,9 +110,9 @@ describe('what a pixel pays for', () => {
   it('compiles into each program only the code of what it draws', () => {
     // The map's has no skin, armour wear, hair or chitin; the bodies' no regolith: three ninjas at
     // 3 m on Highline took 1.1 to 1.9 ms of GPU less a frame, the same pixels to the byte.
-    expect(fragOf(HIGHLINE, 'LAND')).not.toContain('#define NINJA');
-    expect(fragOf(HIGHLINE, 'FLESH')).toContain('#define NINJA');
-    expect(fragOf(HIGHLINE)).toMatch(/^#version 300 es\n#define LAND\n#define FLESH\n/);
+    expect(fragAs(HIGHLINE, 'LAND')).not.toContain('#define NINJA');
+    expect(fragAs(HIGHLINE, 'FLESH')).toContain('#define NINJA');
+    expect(fragAs(HIGHLINE)).toMatch(/^#version 300 es\n#define LAND\n#define FLESH\n/);
     for (const code of [
       'kb=FL(',
       'float wa=FL(',
@@ -127,8 +132,8 @@ describe('what a pixel pays for', () => {
   it('compiles the ninja only into a map that offers him', () => {
     // On the moon his quilting, cloth, boots and brushed metal never run, yet they slowed every
     // pixel: three astronauts at 3 m took 17.3 ms of GPU a frame with them, 15.4 without.
-    expect(fragOf(HIGHLINE)).toContain('#define NINJA');
-    expect(fragOf(MAPS.tranquility)).not.toContain('#define NINJA');
+    expect(fragAs(HIGHLINE)).toContain('#define NINJA');
+    expect(fragAs(MAPS.tranquility)).not.toContain('#define NINJA');
     const plain = FRAG.replace(/#ifdef NINJA\n[\s\S]*?#endif\n/g, '');
     for (const code of ['if(lz>0.)', 'if(qz>0.)', 'if(kw>0.)', 'if(bz>0.)', `L-(${TWILL}))<.004`]) {
       expect(FRAG).toContain(code);
@@ -205,7 +210,7 @@ describe('no NaN out of the shaders', () => {
   });
 
   it('has no JavaScript keyword at the start of a line: the split once left an `export` in the GLSL', () => {
-    for (const src of [FRAG, fragOf(HIGHLINE), fragOf(MAPS.landfall, 'LAND', '', true)]) {
+    for (const src of [FRAG, fragAs(HIGHLINE), fragAs(MAPS.landfall, 'LAND', '', true)]) {
       expect(src).not.toMatch(/^(export|import) /m);
     }
   });

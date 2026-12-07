@@ -38,6 +38,7 @@ import { duo } from '../../test/teams';
 import { pose } from '../../test/flesh';
 import { record } from '../../test/draws';
 import { RING } from './render/buffers';
+import { shaded } from '../../test/shaders';
 
 type Call = [name: string, ...args: unknown[]];
 
@@ -191,7 +192,8 @@ describe('createRenderer', () => {
     });
 
     it('reflects the sky in the glass layer and in polished metal, and nowhere else', () => {
-      createRenderer(canvas, ROOM);
+      // With the moon's chunk's shader code (Decor.shader): its globe and craters.
+      createRenderer(canvas, ROOM, shaded(MOON));
       const frag = calls
         .filter(c => c[0] == 'shaderSource')
         .map(c => String(c[2]))
@@ -289,7 +291,7 @@ describe('createRenderer', () => {
     it('draws the moon’s stars in the sky, and its Earth wherever the eye is, at the same angle: they are infinitely far', async () => {
       const sn = (w: World) => {
         calls.length = 0;
-        createRenderer(canvas, w);
+        createRenderer(canvas, w, shaded(w.def));
         return calls.find(c => (c[1] as { u?: string } | undefined)?.u == 'Sn')?.[2];
       };
       expect(sn(build(MOON))).toBe(1);
@@ -331,7 +333,8 @@ describe('createRenderer', () => {
         .map(c => String(c[2]))
         .find(s => s.includes('sampler2DArray'))!;
       expect(frag).toContain('uniform float U;');
-      expect(frag).toContain(`${FOG_LAYER}*exp(${FOG_RISE}*(U-E.y))`);
+      expect(frag).toContain(`#define FY ${FOG_LAYER}\n`);
+      expect(frag).toContain(`FY*exp(${FOG_RISE}*(U-E.y))`);
       // The world pass and the rocket pass each set it.
       expect(set('U').map(c => c.slice(2))).toEqual([[fogRef(ROOM.def)], [fogRef(ROOM.def)]]);
     });

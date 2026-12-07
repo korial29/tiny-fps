@@ -1,21 +1,11 @@
 // Landfall's scenery as the renderer reads it (maps/sceneries.ts): its chunk, its vertices and
-// layers, and what it brings to the shaders.
+// layers. What it brings to the shaders comes with its chunk (shader.ts, Decor.shader).
 import type { WorldDef } from '../../shared/world';
 import { landOf } from '../render/scenery/land';
 import type { MapScenery } from '../render/scenery/types';
 import { drive } from '../render/tasks';
 import { loadWeapons } from '../weapons/kit';
 import { GRASS_FAR, GRASS_REACH, GRASS_TILE, GROVE_FAR, GROVE_NEAR } from './constants';
-import {
-  BEACH_HEAD,
-  BEACH_NOISE,
-  BEACH_OWN,
-  BEACH_REFLECT,
-  BEACH_ROCK,
-  BEACH_SKY,
-  BEACH_SPEC,
-  BEACH_SURFACE,
-} from './glsl';
 
 export const BEACH_SCENERY: MapScenery = {
   of: def => def.scenery === 'beach',
@@ -44,18 +34,4 @@ export const BEACH_SCENERY: MapScenery = {
     // The palms, by instance (render/instanced/).
     instanced: { near: GROVE_NEAR, far: GROVE_FAR },
   }),
-  shader: {
-    defines: (def, land) => (def.scenery === 'beach' && land ? '#define BEACH\n' : ''),
-    prints: def => !!def.relief && def.scenery === 'beach',
-    glsl: {
-      head: BEACH_HEAD,
-      sky: BEACH_SKY,
-      noise: BEACH_NOISE,
-      own: BEACH_OWN,
-      rock: BEACH_ROCK,
-      surface: BEACH_SURFACE,
-      spec: BEACH_SPEC,
-      reflect: BEACH_REFLECT,
-    },
-  },
 };

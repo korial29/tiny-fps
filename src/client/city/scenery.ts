@@ -5,7 +5,7 @@ import { townOf } from '../render/scene';
 import type { MapScenery, ShaderDef } from '../render/scenery/types';
 
 /** A map drawn as the city (render/scene.ts town()): Highline and the test course, whose shader reads Highline's surfaces (CITY). */
-const townly = (def: Pick<ShaderDef, 'scenery'>) =>
+export const townly = (def: Pick<ShaderDef, 'scenery'>) =>
   def.scenery === undefined || def.scenery === 'city';
 
 export const CITY_SCENERY: MapScenery = {
@@ -29,8 +29,5 @@ export const CITY_SCENERY: MapScenery = {
     }
     const laid = d.city!.lay(t.detail);
     return { v: v.concat(laid.v), detail: laid.at };
-  },
-  shader: {
-    late: (def, land) => (townly(def) && land ? '#define CITY\n' : ''),
   },
 };

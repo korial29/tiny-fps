@@ -1,9 +1,11 @@
 import { TEX } from '../../../shared/types';
 import { ROLE, rolesOf } from '../../../shared/kit';
 import type { WorldDef } from '../../../shared/world';
-import { FRAG } from './frag';
+import { frag } from './frag';
 import { mirrors } from './mirrors';
 import { definesOf, printed } from '../scenery/registry';
+import { BARE } from '../scene';
+import type { Decor } from '../scene';
 
 /**
  * GLSL of the city's own surfaces (CITY), which Highline's chunk brings (Decor.city): each piece
@@ -19,9 +21,9 @@ export interface CityGlsl {
 }
 
 /**
- * The scene's fragment shader for a program of `kind` on the map `def`: the registered sceneries'
- * defines (render/scenery/registry.ts) around the program's own, and the map's chunk's GLSL
- * (Decor) at its places.
+ * The scene's fragment shader for a program of `kind` on the map `def`: the defines of the map's
+ * chunk (Decor.shader of `d`, render/scenery/registry.ts) around the program's own, and the map's
+ * chunk's GLSL (Decor) at its places.
  */
 export const fragOf = (
   def: Pick<WorldDef, 'scenery' | 'seam' | 'relief' | 'helmets'> &
@@ -34,13 +36,15 @@ export const fragOf = (
   fade = '',
   matter = '',
   city?: CityGlsl,
+  d: Decor = BARE,
 ) => {
   /** The map's own program (LAND and its variants), not what moves on it. */
   const land = kind.startsWith('LAND');
-  return FRAG.replace(
-    '\n',
-    `\n#define ${kind}\n${definesOf(def, land)}${printed(def) && land ? '#define PRINTS\n' : ''}${land && mirrors(def.brushes) ? '#define MIRROR\n' : ''}${rolesOf(def).includes(ROLE.NINJA) && kind != 'LAND' ? '#define NINJA\n' : ''}${sight ? '#define VISION\n' : ''}${definesOf(def, land, true)}`,
-  )
+  return frag(d)
+    .replace(
+      '\n',
+      `\n#define ${kind}\n${definesOf(def, land, false, d)}${printed(def, d) && land ? '#define PRINTS\n' : ''}${land && mirrors(def.brushes) ? '#define MIRROR\n' : ''}${rolesOf(def).includes(ROLE.NINJA) && kind != 'LAND' ? '#define NINJA\n' : ''}${sight ? '#define VISION\n' : ''}${definesOf(def, land, true, d)}`,
+    )
     .replace('//ROCK', rock && `if(abs(L-${TEX.ROCK}.)<.5)${rock}`)
     .replace('//GLAZE', land ? glaze : '')
     .replace('//FOREST', land ? forest : '')

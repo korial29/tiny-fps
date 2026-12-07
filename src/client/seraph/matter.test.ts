@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
 import { MAPS } from '../../shared/maps';
-import { fragOf } from '../render/shader';
 import { STRIDE } from '../mesh';
 import { MATTER } from './glsl';
 import {
@@ -16,6 +15,7 @@ import {
   WAYS,
   WIDTHS,
 } from './matter';
+import { fragAs } from '../../../test/shaders';
 
 test('a feather stays in its slot whatever the offset, and its layers stay clear of the others', () => {
   for (const wide of WIDTHS) {
@@ -43,9 +43,9 @@ test('a material is given once: what has one keeps it', () => {
 });
 
 test("the materials are in the map's program alone", () => {
-  const of = (kind: string) => fragOf(MAPS.seraphfall, kind, '', false, '', '', '', MATTER);
+  const of = (kind: string) => fragAs(MAPS.seraphfall, kind, '', false, '', '', '', MATTER);
   expect(of('LAND')).toContain('#define MATTER');
   expect(of('FLESH')).not.toContain('#define MATTER');
   expect(of('DEPTH')).not.toContain('#define MATTER');
-  expect(fragOf(MAPS.highline, 'LAND')).not.toContain('#define MATTER');
+  expect(fragAs(MAPS.highline, 'LAND')).not.toContain('#define MATTER');
 });

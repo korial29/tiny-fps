@@ -3,12 +3,16 @@ import { BEACH, ENGINES, FRAME, HULL, ZED } from '../../shared/beach';
 import { HIGHLINE } from '../../shared/map';
 import { MAPS } from '../../shared/maps';
 import { STRIDE } from '../mesh';
-import { FRAG, fragOf } from '../render';
+import { frag } from '../render';
 import { SEA, SMOKE } from './data';
 import { BANDS, SLICES } from './data';
 import { FIRES, plumes } from './smoke';
 import { PLUME } from './water';
 import { blazes } from '../burnt/fire';
+import { fragAs, shaded } from '../../../test/shaders';
+
+/** The scene's fragment shader with Landfall's code (its chunk's, Decor.shader). */
+const FRAG = frag(shaded(BEACH));
 
 const BLAZES = blazes(BEACH);
 const v = plumes(BEACH, BLAZES);
@@ -136,11 +140,11 @@ describe('what the smoke costs a pixel', () => {
   it('is compiled into Landfall’s land only', () => {
     const code = PLUME('0.');
     expect(FRAG).toContain(code.slice(0, 40));
-    expect(fragOf(MAPS.landfall, 'LAND')).toContain('#define BEACH');
+    expect(fragAs(MAPS.landfall, 'LAND')).toContain('#define BEACH');
     for (const def of [HIGHLINE, MAPS.tranquility]) {
-      expect(fragOf(def, 'LAND')).not.toContain('#define BEACH');
+      expect(fragAs(def, 'LAND')).not.toContain('#define BEACH');
     }
-    expect(fragOf(MAPS.landfall, 'FLESH')).not.toContain('#define BEACH');
+    expect(fragAs(MAPS.landfall, 'FLESH')).not.toContain('#define BEACH');
     // Every line of it lies between the scene's `#ifdef BEACH` and its `#endif`.
     const at = FRAG.indexOf(code.slice(0, 40));
     const before = FRAG.slice(0, at);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MOON } from '../../shared/moon';
 import { N, SPAN } from './prints';
-import { fragOf } from './shader';
+import { fragAs } from '../../../test/shaders';
 
 // The weights of bqw() in FRAG, line for line: a cubic B-spline over four texels, read as two
 // bilinear taps a side (a: texels i - 1 and i, b: texels i + 1 and i + 2; g0 the share of a).
@@ -62,7 +62,7 @@ describe('the ground up close', () => {
   });
 
   it('samples the regolith and the footprints through it on the moon', () => {
-    const frag = fragOf(MOON);
+    const frag = fragAs(MOON);
     expect(frag).toContain('bc(S,ua,L,');
     expect(frag).toContain('vec4 prm=bp(');
   });

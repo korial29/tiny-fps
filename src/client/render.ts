@@ -90,12 +90,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       ? createInstanced(gl, d.instances, drawn.instanced, P, B)
       : undefined;
   const { veilN, veil } = G;
-  const T = createOffscreen(gl, world);
+  const T = createOffscreen(gl, world, d);
   const F = createFill(world, d, S, P);
   const { v, pieces, bodyPieces, glowPieces, glowRanges } = F;
   const { sun } = world.def;
   const sunDir = sun.dir.map(v => v / Math.hypot(...sun.dir)) as Vec3;
-  const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city);
+  const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city, d);
   const puffs = arms.createPuffPass(gl, world, sunDir);
   let vp = new Float32Array(16);
 

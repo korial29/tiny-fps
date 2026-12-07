@@ -22,6 +22,7 @@ import { volcano } from '../volcano';
 import { lagoon, shore } from './shore';
 import { plumes } from './smoke';
 import { STATION } from '../station/draw';
+import { BEACH_SHADER } from './shader';
 
 /** The beach's forest, then its wreck: a yield between the two (tasks.ts drive()). */
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
@@ -52,5 +53,6 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     sea: lagoon(def),
     smoke: plumes(def, fires),
     station: STATION,
+    shader: BEACH_SHADER,
   };
 }

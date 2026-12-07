@@ -10,7 +10,7 @@ import type { Programs } from './programs';
 import { daylight, fogOf, fogRef } from './scene';
 import { starry } from './scenery/registry';
 import { palette } from './level';
-import type { City } from './scene';
+import type { City, Decor } from './scene';
 import { MIRROR_STEP, mirrorBoxes, mirrors } from './shader';
 import type { Offscreen } from './targets';
 
@@ -37,7 +37,8 @@ export const createGpu = (
   T: Offscreen,
   copies: { setup: (layout: () => void) => void } | undefined,
   grain: Uint8Array | undefined,
-  town?: City,
+  town: City | undefined,
+  d: Decor,
 ): Gpu => {
   const { uni, use } = P;
   const { sun, sky } = world.def;
@@ -121,7 +122,7 @@ export const createGpu = (
     const b = world.relief?.bound ?? [0, 0, 1, 1];
     uni('uniform4f', 'Cb', b[0], b[1], 1 / b[2], 1 / b[3]);
     // The moon's stars and craters, drawn by the shader.
-    uni('uniform1f', 'Sn', +starry(world.def));
+    uni('uniform1f', 'Sn', +starry(world.def, d));
     uni('uniform1i', 'Sg', 4);
     B.setup(copies);
     // Unit 1: the sun's depth layer, then one per shadowed light, compared in the shader (linear: a 2x2 PCF per tap).

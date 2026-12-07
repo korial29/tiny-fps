@@ -9,11 +9,12 @@ import { build } from '../../shared/world';
 import type { WorldDef } from '../../shared/world';
 import { STRIDE } from '../mesh';
 import { GRANITE } from './granite';
-import { BARE, FRAG, decor, fragOf, scenery } from '../render';
+import { BARE, decor, frag, scenery } from '../render';
 import { LUMPS, STREWN } from './data';
 import { LIFT, SAND, SEA } from './data';
 import { lagoon, shore } from './shore';
 import { CHOP, GRAIN, WATER, WET } from './water';
+import { fragAs, shaded } from '../../../test/shaders';
 
 /** The beach of docs/BEACH.md as a relief: the bed 3 m down at the sea's edge, the sand 2.5 m up at the trees, a little rough. */
 const at = (x: number, z: number) =>
@@ -23,6 +24,9 @@ const at = (x: number, z: number) =>
       ? (3 * (x - FRAME.shore)) / FRAME.shore
       : (2.5 * Math.min(x - FRAME.shore, 60)) / 60) +
   (x > 34 ? 0.3 * (noise(x / 9, z / 9, 3) - 0.5) : 0);
+/** The scene's fragment shader with Landfall's code (its chunk's, Decor.shader). */
+const FRAG = frag(shaded(BEACH));
+
 const SLOPED: WorldDef = {
   ...BEACH,
   brushes: BEACH.brushes.filter(b => b.min[1] > -30),
@@ -160,26 +164,26 @@ describe('the shore', () => {
 
 describe("the beach's shader", () => {
   it('is compiled only into the land of the beach', () => {
-    expect(fragOf(BEACH, 'LAND')).toContain('\n#define BEACH\n');
-    expect(fragOf(BEACH, 'FLESH')).not.toContain('#define BEACH');
-    expect(fragOf(HIGHLINE, 'LAND')).not.toContain('#define BEACH');
-    expect(fragOf(MAPS.tranquility, 'LAND')).not.toContain('#define BEACH');
+    expect(fragAs(BEACH, 'LAND')).toContain('\n#define BEACH\n');
+    expect(fragAs(BEACH, 'FLESH')).not.toContain('#define BEACH');
+    expect(fragAs(HIGHLINE, 'LAND')).not.toContain('#define BEACH');
+    expect(fragAs(MAPS.tranquility, 'LAND')).not.toContain('#define BEACH');
   });
 
   it("paints the rocks in granite only once Landfall's chunk has brought it: not in the main bundle", async () => {
     const rock = `if(abs(L-${TEX.ROCK}.)<.5)`;
     expect(FRAG).not.toContain(rock);
-    expect(fragOf(BEACH, 'LAND')).not.toContain(rock);
+    expect(fragAs(BEACH, 'LAND')).not.toContain(rock);
     const d = await decor(BEACH);
     expect(d.rock).toBe(GRANITE);
-    expect(fragOf(BEACH, 'LAND', d.rock)).toContain(`\n#define BEACH\n`);
-    expect(fragOf(BEACH, 'LAND', d.rock)).toContain(rock + GRANITE);
+    expect(fragAs(BEACH, 'LAND', d.rock)).toContain(`\n#define BEACH\n`);
+    expect(fragAs(BEACH, 'LAND', d.rock)).toContain(rock + GRANITE);
   });
 
   it('has none of the moon, relief or not', () => {
-    expect(fragOf(BEACH)).not.toContain('#define MOON');
-    expect(fragOf(SLOPED)).not.toContain('#define MOON');
-    expect(fragOf(MAPS.tranquility)).toContain('#define MOON');
+    expect(fragAs(BEACH)).not.toContain('#define MOON');
+    expect(fragAs(SLOPED)).not.toContain('#define MOON');
+    expect(fragAs(MAPS.tranquility)).toContain('#define MOON');
   });
 
   it('keeps every line of it under BEACH', () => {
@@ -196,7 +200,7 @@ describe("the beach's shader", () => {
     expect(FRAG).toContain(`abs(q.x-${HULL.sections[2][1] - 2}.)`);
     // Its ash is another ground: plates between cracks, which take the sand's bump and mirror away.
     for (const word of ['h3(vec3(o,3))', 'h=cb*mix(h,', 'bw=mix(bw,gl,a)']) {
-      expect(fragOf(BEACH, 'LAND')).toContain(word);
+      expect(fragAs(BEACH, 'LAND')).toContain(word);
       expect(rest).not.toContain(word);
     }
   });
@@ -243,7 +247,7 @@ describe("the beach's shader", () => {
   it('keeps the caustics in the shader', () => {
     expect(WET).toContain('lc*sv*');
     // The beach program declares lc where it runs the grain, so Landfall's shader assembles.
-    expect(fragOf(BEACH)).toContain('lc=0.');
+    expect(fragAs(BEACH)).toContain('lc=0.');
   });
 });
 

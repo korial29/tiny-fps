@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { EXEC, GLORY_TICKS } from '../shared/constants/health';
-import { STILL } from '../shared/physics';
-import type { PlayerState } from '../shared/types';
+import { EXEC, GLORY_TICKS } from '../../shared/constants/health';
+import { STILL } from '../../shared/physics';
+import type { PlayerState } from '../../shared/types';
 import {
   EXEC_AFTER,
   EXEC_CUES,
@@ -12,8 +12,8 @@ import {
   createGloryFx,
 } from './gloryfx';
 import type { Cue } from './gloryfx';
-import type { Vec3 } from './mesh';
-import { SOUND } from './sfx/sounds';
+import type { Vec3 } from '../mesh';
+import { SOUND } from './sounds';
 
 const [K, V] = [1, 2];
 const state = (id: number, over: Partial<PlayerState>): PlayerState => ({

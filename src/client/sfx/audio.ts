@@ -1,18 +1,18 @@
 // Web Audio: the sounds of sfx.ts placed in 3D around the listener (HRTF, fainter with distance by
 // the inverse law), their levels in dB, the music loop and a map's ambience.
-import type { Vec3 } from './mesh';
-import { LAYERS } from './sfx/layers';
-import { LOOPED, render } from './sfx/render';
-import { MUSIC_RATE, music } from './sfx/music';
-import { RATE } from './sfx/synth';
-import { SOUND } from './sfx/sounds';
-import { anthem } from './sfx/anthem';
-import { limiter } from './sfx/limiter';
-import { seam } from './sfx/voices';
-import type { Air } from './sfx/air';
-import type { Voice } from './sfx/synth';
-import { CAST } from './voice/cast';
-import { CLIPS } from './voice/clips';
+import type { Vec3 } from '../mesh';
+import { LAYERS } from './layers';
+import { LOOPED, render } from './render';
+import { MUSIC_RATE, music } from './music';
+import { RATE } from './synth';
+import { SOUND } from './sounds';
+import { anthem } from './anthem';
+import { limiter } from './limiter';
+import { seam } from './voices';
+import type { Air } from './air';
+import type { Voice } from './synth';
+import { CAST } from '../voice/cast';
+import { CLIPS } from '../voice/clips';
 
 /** A sound that plays on and on, started on its first set. */
 export interface Loop {
@@ -185,13 +185,13 @@ export const MIMIC = { rate: 0.74, ring: 48, wet: 0.65, stutter: 0.13, times: 2 
  * then MP3 where the browser cannot decode the first (older Safari).
  */
 export const SPRITES: (() => Promise<string>)[] = [
-  () => import('./voice/opus').then(m => m.default),
-  () => import('./voice/mp3').then(m => m.default),
+  () => import('../voice/opus').then(m => m.default),
+  () => import('../voice/mp3').then(m => m.default),
 ];
 /** The players' voices (voice/cast.ts), loaded the same way after the announcer's. */
 export const VOICED: (() => Promise<string>)[] = [
-  () => import('./voice/cast-opus').then(m => m.default),
-  () => import('./voice/cast-mp3').then(m => m.default),
+  () => import('../voice/cast-opus').then(m => m.default),
+  () => import('../voice/cast-mp3').then(m => m.default),
 ];
 
 /** A silent Audio when the browser has no Web Audio. */

@@ -12,33 +12,33 @@ import {
   toggleMute,
 } from './audio';
 import type { Audio } from './audio';
-import { LAYERS as SOUNDS } from './sfx/layers';
-import { MUSIC_RATE } from './sfx/music';
-import { RATE } from './sfx/synth';
-import { SOUND as IDS } from './sfx/sounds';
-import { CAST } from './voice/cast';
-import { CLIPS, LINE } from './voice/clips';
-import type { Air } from './sfx/air';
-import type { Voice } from './sfx/synth';
+import { LAYERS as SOUNDS } from './layers';
+import { MUSIC_RATE } from './music';
+import { RATE } from './synth';
+import { SOUND as IDS } from './sounds';
+import { CAST } from '../voice/cast';
+import { CLIPS, LINE } from '../voice/clips';
+import type { Air } from './air';
+import type { Voice } from './synth';
 
 /** Two sounds, named here: the game has none yet. */
 const SOUND = { HIT: 0, HEART: 1 } as const;
 const LAYERS: Voice[][] = [[], []];
 
 // Each rendered buffer is as long as its sound id says: a played source names its sound.
-vi.mock('./sfx/render', async importOriginal => ({
+vi.mock('./render', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   render: (id: number) => new Float32Array(10 + id),
 }));
-vi.mock('./sfx/music', async importOriginal => ({
+vi.mock('./music', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   music: () => new Float32Array(5),
 }));
-vi.mock('./sfx/anthem', async importOriginal => ({
+vi.mock('./anthem', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   anthem: () => new Float32Array(6),
 }));
-vi.mock('./sfx/voices', async importOriginal => ({
+vi.mock('./voices', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   seam: (s: Float32Array) => new Float32Array(s.length - 5),
 }));

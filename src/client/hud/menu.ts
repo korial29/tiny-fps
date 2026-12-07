@@ -1,5 +1,5 @@
 import type { Choice } from '../../shared/types';
-import { LEVELS, mix } from '../audio';
+import { LEVELS, mix } from '../sfx/audio';
 import { ROLE } from '../../shared/kit';
 import { isFfa, isSurvival } from '../survival/look';
 import { DEATHMATCH_GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, SURVIVAL_GOAL } from './text';

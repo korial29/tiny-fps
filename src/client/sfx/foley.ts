@@ -2,16 +2,16 @@
 // events are not on the wire, so their landings are read off the motion they are drawn with. A
 // footstep sounds as a drawn foot is set down (Gait.steps), the own body's or a runner's, so the
 // sound goes with the legs. No DOM, unit-tested against a fake Audio.
-import { speedOf, sprinting } from '../shared/physics';
-import { ROVER } from '../shared/rover/constants';
-import { SHIP } from '../shared/ship/constants';
-import { EV, KEY, MODE } from '../shared/types';
-import type { PlayerState, Rover } from '../shared/types';
+import { speedOf, sprinting } from '../../shared/physics';
+import { ROVER } from '../../shared/rover/constants';
+import { SHIP } from '../../shared/ship/constants';
+import { EV, KEY, MODE } from '../../shared/types';
+import type { PlayerState, Rover } from '../../shared/types';
 import { db } from './audio';
 import type { Audio, Loop } from './audio';
-import type { Hit } from './effects';
-import type { Vec3 } from './mesh';
-import { SOUND } from './sfx/sounds';
+import type { Hit } from '../effects';
+import type { Vec3 } from '../mesh';
+import { SOUND } from './sounds';
 
 export interface Foley {
   /** The own player as drawn (undefined before the first snapshot), what its live steps did, and its body's footsteps so far. */

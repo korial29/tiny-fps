@@ -7,7 +7,7 @@ import { ROCKET_BLAST, ROCKET_LOAD, ROCKET_TUBES } from '../../shared/rocket/con
 import type { PlayerState } from '../../shared/types';
 import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
-import type { Audio } from '../audio';
+import type { Audio } from '../sfx/audio';
 import type { Tracer } from '../beams';
 import type { Effects } from '../effects';
 import { LOAD_STEPS } from '../gun/rocket/cycle';

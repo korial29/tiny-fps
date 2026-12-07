@@ -30,7 +30,7 @@ const spies = vi.hoisted(() => ({
   punch: vi.fn(),
 }));
 
-vi.mock('./audio', () => ({
+vi.mock('./sfx/audio', () => ({
   createAudio: () => ({
     unlock: () => {},
     listen: () => {},

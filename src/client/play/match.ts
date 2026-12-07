@@ -7,7 +7,7 @@ import type { Choice, SocketLike } from '../../shared/types';
 import { AIRS } from '../sfx/air';
 import { SONGS } from '../sfx/music';
 import { build } from '../../shared/world';
-import { createAudio, savedMute, toggleMute } from '../audio';
+import { createAudio, savedMute, toggleMute } from '../sfx/audio';
 import { createHud } from '../hud/create';
 import { createWatch } from '../watch';
 import { createInput, WEAPON } from '../input';

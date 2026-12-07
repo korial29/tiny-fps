@@ -2,7 +2,7 @@
 import { lobbed } from '../../shared/plasma';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
-import type { Audio, Loop } from '../audio';
+import type { Audio, Loop } from '../sfx/audio';
 import type { Balls } from './balls';
 import type { Tracer } from '../beams';
 import type { Effects } from '../effects';

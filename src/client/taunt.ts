@@ -4,7 +4,7 @@
 // his body's, by his id (a ninja's in Japanese), the same on every screen, and so are the lines he
 // picks.
 import { FRAG } from '../shared/protocol/text';
-import { type Audio, MIMIC } from './audio';
+import { type Audio, MIMIC } from './sfx/audio';
 import type { Vec3 } from './mesh';
 import { SOUND } from './sfx/sounds';
 import { secondsOf } from './sfx/render';

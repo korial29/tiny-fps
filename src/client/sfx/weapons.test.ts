@@ -4,7 +4,7 @@ import { RATE } from './synth';
 import { SOUND } from './sounds';
 import { render } from './render';
 import { seam } from './voices';
-import { LOUD } from '../audio';
+import { LOUD } from './audio';
 import { peak, rms, sound } from '../../../test/sfx';
 
 describe('the shoulder cannon’s tracking (the user, 2026-11-23: after the Predator’s)', () => {

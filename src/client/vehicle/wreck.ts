@@ -8,7 +8,7 @@ import { clamp } from '../../shared/maths/clamp';
 import { gravity } from '../../shared/physics';
 import type { Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
-import { db } from '../audio';
+import { db } from '../sfx/audio';
 import { STRIDE, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';

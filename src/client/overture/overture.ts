@@ -2,7 +2,7 @@
 // plays on over the character screen and the map's loading, and goes when the player is in the
 // game. The match's own sound (audio.ts) is made with the scene, after Start: too late for those
 // screens. One context of its own, closed once it has faded out.
-import { LEVELS, MUSIC, gain, savedMute } from '../audio';
+import { LEVELS, MUSIC, gain, savedMute } from '../sfx/audio';
 import { MUSIC_RATE } from '../sfx/music';
 import { anthem } from '../sfx/anthem';
 

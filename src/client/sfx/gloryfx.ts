@@ -5,10 +5,10 @@
 // knee, his panting, the hand on his head, the effort and the whoosh of the punch down. After the
 // kill, a few more on the clock: the fists' is the head bursting (SMASH). Sfx.ts's own sounds, at
 // other gains and rates. No DOM.
-import { EXEC, GLORY_TICKS } from '../shared/constants/health';
-import type { PlayerState } from '../shared/types';
-import type { Vec3 } from './mesh';
-import { SOUND } from './sfx/sounds';
+import { EXEC, GLORY_TICKS } from '../../shared/constants/health';
+import type { PlayerState } from '../../shared/types';
+import type { Vec3 } from '../mesh';
+import { SOUND } from './sounds';
 
 /**
  * A cue: the tick of the lock it plays on, the sound, on the killer (0) or the victim (1), its gain

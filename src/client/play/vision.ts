@@ -3,7 +3,7 @@ import { WEAPON } from '../input';
 import type { Controls } from '../input';
 import type { PlayerState } from '../../shared/types';
 import type { Renderer } from '../render';
-import type { createAudio } from '../audio';
+import type { createAudio } from '../sfx/audio';
 import type { createHud } from '../hud/create';
 import { SCOPE_IN } from './constants';
 

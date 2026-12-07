@@ -1,7 +1,7 @@
 import type { PlayerState, Rover, Snapshot, SocketLike } from '../../shared/types';
 import type { build } from '../../shared/world';
 import type { createRot } from '../survival/rot';
-import type { createAudio } from '../audio';
+import type { createAudio } from '../sfx/audio';
 import type { createHud } from '../hud/create';
 import type { Controls } from '../input';
 import type { createPredictor } from '../predict';

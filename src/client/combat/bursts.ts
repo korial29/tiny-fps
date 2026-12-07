@@ -5,7 +5,7 @@ import { ninjaKind } from '../../shared/ninja/constants';
 import { rocketOf } from '../../shared/rocket/shells';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
-import type { Audio } from '../audio';
+import type { Audio } from '../sfx/audio';
 import type { Burst } from './balls';
 import type { Tracer } from '../beams';
 import type { Effects } from '../effects';

@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { STILL } from '../shared/physics';
-import { EV, MODE, SIDE } from '../shared/types';
-import type { PlayerState, Rover } from '../shared/types';
-import { KEY, NOBODY } from '../shared/types';
-import { ROVER } from '../shared/rover/constants';
-import { drive } from '../shared/rover/drive';
-import { SHIP } from '../shared/ship/constants';
-import { dock } from '../shared/ship/bodies';
-import { land, rover as parked, run } from '../../test/slope';
+import { STILL } from '../../shared/physics';
+import { EV, MODE, SIDE } from '../../shared/types';
+import type { PlayerState, Rover } from '../../shared/types';
+import { KEY, NOBODY } from '../../shared/types';
+import { ROVER } from '../../shared/rover/constants';
+import { drive } from '../../shared/rover/drive';
+import { SHIP } from '../../shared/ship/constants';
+import { dock } from '../../shared/ship/bodies';
+import { land, rover as parked, run } from '../../../test/slope';
 import type { Audio } from './audio';
 import { BREATH, PAWS, SKID_FROM, createFoley } from './foley';
-import { createGait } from './gait/create';
-import type { Gait } from './gait/types';
-import { SOUND } from './sfx/sounds';
+import { createGait } from '../gait/create';
+import type { Gait } from '../gait/types';
+import { SOUND } from './sounds';
 
 const DT = 1 / 60;
 const player = (over: Partial<PlayerState> = {}): PlayerState => ({

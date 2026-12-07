@@ -1,5 +1,6 @@
 // Sound synthesis, jsfxr style: each sound is a handful of numbers rendered once into samples.
 // No DOM, no Web Audio: audio.ts turns the samples into buffers. Music is rendered the same way.
+import { rng } from '../../shared/maths/rng';
 
 /**
  * One oscillator: wave (0 square, 1 saw, 2 sine, 3 noise held for one period), hz, slide in octaves
@@ -24,12 +25,10 @@ export type Voice = [
 /** Sample rate of everything rendered here; audio.ts resamples through AudioBuffer if needed. */
 export const RATE = 44100;
 
-/** Noise in [-1, 1) from a seed: mulberry32. */
-export const mulberry = (seed: number) => () => {
-  seed = (seed + 0x6d2b79f5) | 0;
-  let z = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-  z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z;
-  return ((z ^ (z >>> 14)) >>> 0) / 2 ** 31 - 1;
+/** Noise in [-1, 1) from a seed: mulberry32, the kit's rng stretched (a power of two, so exactly). */
+export const mulberry = (seed: number) => {
+  const next = rng(seed);
+  return () => next() * 2 - 1;
 };
 
 export const synth = (

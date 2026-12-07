@@ -1,21 +1,21 @@
 import { describe, expect, it, vi } from 'vitest';
-import { duo } from '../../test/teams';
-import { forward, spawn } from '../shared/physics';
-import { GUNS, ROVER } from '../shared/rover/constants';
-import { seat } from '../shared/rover/seats';
-import { wheels } from '../shared/rover/geometry';
-import { NOBODY, TEX } from '../shared/types';
-import type { Rover } from '../shared/types';
-import { build } from '../shared/world';
-import type { Brush, World } from '../shared/world';
-import { GLOW } from './flag/flag';
-import { SHINE, STRIDE, basis } from './mesh';
-import type { Vec3 } from './mesh';
-import type * as Mesh from './mesh';
-import { SEATS, contacts, grips, headlights, rolled, rover, springs } from './rover/draw';
+import { duo } from '../../../test/teams';
+import { forward, spawn } from '../../shared/physics';
+import { GUNS, ROVER } from '../../shared/rover/constants';
+import { seat } from '../../shared/rover/seats';
+import { wheels } from '../../shared/rover/geometry';
+import { NOBODY, TEX } from '../../shared/types';
+import type { Rover } from '../../shared/types';
+import { build } from '../../shared/world';
+import type { Brush, World } from '../../shared/world';
+import { GLOW } from '../flag/flag';
+import { SHINE, STRIDE, basis } from '../mesh';
+import type { Vec3 } from '../mesh';
+import type * as Mesh from '../mesh';
+import { SEATS, contacts, grips, headlights, rolled, rover, springs } from './draw';
 
 // The shapes are counted: a level of detail builds its meshes once.
-vi.mock('./mesh', async original => {
+vi.mock('../mesh', async original => {
   const m = await original<typeof Mesh>();
   return { ...m, smooth: vi.fn(m.smooth) };
 });
@@ -134,8 +134,8 @@ describe('rover', () => {
     }
     // A fresh copy of the module, and of the shapes it counts.
     vi.resetModules();
-    const made = vi.mocked((await import('./mesh')).smooth).mock.calls;
-    const fresh = await import('./rover/draw');
+    const made = vi.mocked((await import('../mesh')).smooth).mock.calls;
+    const fresh = await import('./draw');
     const draw = (lod: number, o: Partial<Rover> = {}) => {
       const out: number[] = [];
       fresh.rover(out, state(o), kerb, 2, [0, 0, 1], lod);

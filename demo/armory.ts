@@ -18,6 +18,10 @@ import { sickle, weight } from '../src/client/ninja/kusarigama/model';
 import type { Lod } from '../src/client/shape/cache';
 import { MAPS } from '../src/shared/maps';
 import { build } from '../src/shared/world';
+import { loadClasses } from '../src/client/classes/kit';
+
+// The classes' models come in their own chunk: the renderer draws them.
+await loadClasses();
 
 const q = new URLSearchParams(location.search);
 let now = 50_000;

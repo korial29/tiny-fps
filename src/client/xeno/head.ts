@@ -12,6 +12,7 @@ import { room } from '../verts';
 import type { Out } from '../verts';
 import { SIDES, on } from './common';
 import { strand } from './body';
+import { pow } from '../shape/vec';
 import {
   DEPTH,
   THROAT,
@@ -64,7 +65,7 @@ export {
 /** The angle of the carapace's edge round the dome's section `z` behind the face, from its top (EDGE). */
 export const edgeAt = (z: number) => {
   const v = (EDGE[1] - EY) / EB + (EDGE[2] - (EDGE[1] - EY) / EB) * ease(z / RISE);
-  return Math.acos(Math.sign(v) * Math.abs(v) ** (CREST_E / 2));
+  return Math.acos(pow(v, CREST_E / 2));
 };
 
 /** A value on a curve through [y, value] points, by y, highest first. */
@@ -117,8 +118,8 @@ export const reach = (x: number, y: number) =>
   (Math.abs(x / EA) ** CREST_E + Math.abs((y - EY) / EB) ** CREST_E) ** (1 / CREST_E);
 /** The point at `a` radians from the top round a section of half width 1 and half height 1, and the way out of it there (to scale by the other half size each). */
 export const round = (a: number) => {
-  const p = [Math.sin(a), Math.cos(a)].map(v => Math.sign(v) * Math.abs(v) ** (2 / CREST_E));
-  return [...p, ...p.map(v => Math.sign(v) * Math.abs(v) ** (CREST_E - 1))];
+  const p = [Math.sin(a), Math.cos(a)].map(v => pow(v, 2 / CREST_E));
+  return [...p, ...p.map(v => pow(v, CREST_E - 1))];
 };
 /** How much of the forehead's sphere the face is at height y: none under the orbits, all over them. */
 export const brow = (y: number) => {
@@ -268,7 +269,7 @@ export const skull = (out: Out, head: Vec3, q: Quat, lod: number) => {
     // The dome's own normal on its front ring, with the slope of its first strip (RIM): straight
     // out of the ellipse, it was 4 degrees off the dome's on top, a reflection cut at the join.
     const [sn, cs] = [x / EA, (y - EY) / EB];
-    const [gs, gc] = [sn, cs].map(v => Math.sign(v) * Math.abs(v) ** (CREST_E - 1));
+    const [gs, gc] = [sn, cs].map(v => pow(v, CREST_E - 1));
     const rim = unit([
       EB * gs,
       EA * gc,

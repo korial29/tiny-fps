@@ -9,7 +9,7 @@ import { MAX_TINTS, SHADOW, STILL } from './constants';
 import type { Programs } from './programs';
 import { daylight, fogOf, fogRef } from './scene';
 import { starry } from './scenery/registry';
-import { city, palette } from './level';
+import { palette } from './level';
 import type { City } from './scene';
 import { MIRROR_STEP, mirrorBoxes, mirrors } from './shader';
 import type { Offscreen } from './targets';
@@ -175,7 +175,9 @@ export const createGpu = (
 
   /** The world's fog, daylight, sun and tint palette, and the clear colour (the horizon's), into the program. */
   const climate = () => {
-    const tints = palette(city(world));
+    // The city's (Decor.city) as it is drawn, skyline included; any other map's own: the drawn
+    // city's tints start with the map's, so a vertex of the map's brushes reads the same either way.
+    const tints = palette(town ? town.drawn(world) : world);
     uni('uniform4fv', 'F', fogOf(world.def));
     uni('uniform1f', 'U', fogRef(world.def));
     uni('uniform3fv', 'H', daylight(world.def).flat());

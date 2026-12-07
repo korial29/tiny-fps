@@ -7,6 +7,9 @@ import { createDetail, layDetail } from '../render/detail/detail';
 import { flatSource } from '../render/detail/flat';
 import { town } from './town';
 import { traffic } from '../city/traffic';
+import { city } from '../city/drawn';
+import { trees } from '../city/skyline';
+import { street } from '../city/street';
 import { surfacing } from './surface';
 import { upload } from './surface/upload';
 import { CITY_HEAD, CITY_NORMAL, CITY_PIXEL, CITY_RELIEF, CITY_SPEC } from './surface/glsl';
@@ -17,6 +20,9 @@ export default (): Decor => ({
   sky: [],
   city: {
     town,
+    drawn: city,
+    street,
+    trees,
     surfacing,
     flat: flatSource,
     lay: layDetail,

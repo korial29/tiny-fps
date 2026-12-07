@@ -68,7 +68,7 @@ const worldOf = (over: Partial<WorldDef> = {}) =>
     ...over,
   });
 const ROOM = worldOf();
-/** The brush, the distant city, the zones: everything the renderer draws of the map. */
+/** The brush and the zones: everything the renderer draws of the map without Highline's chunk (no skyline, street nor trees). */
 const FLOOR_VERTS = scenery(ROOM).length / STRIDE;
 
 describe('createRenderer', () => {

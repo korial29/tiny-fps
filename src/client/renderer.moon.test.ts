@@ -26,7 +26,6 @@ import {
   ROVER_NEAR,
   SHIP_MID,
   SHIP_NEAR,
-  city,
   createRenderer,
   decor,
   fogOf,
@@ -34,6 +33,7 @@ import {
   palette,
   scenery,
 } from './render';
+import { city } from './city/drawn';
 import { duo } from '../../test/teams';
 import { pose } from '../../test/flesh';
 import { record } from '../../test/draws';
@@ -90,7 +90,7 @@ const worldOf = (over: Partial<WorldDef> = {}) =>
     ...over,
   });
 const ROOM = worldOf();
-/** The brush, the distant city, the zones: everything the renderer draws of the map. */
+/** The brush and the zones: everything the renderer draws of the map without Highline's chunk (no skyline, street nor trees). */
 const FLOOR_VERTS = scenery(ROOM).length / STRIDE;
 
 describe('createRenderer', () => {
@@ -175,10 +175,11 @@ describe('createRenderer', () => {
       }
     });
 
-    it('uploads the tint palette, white first and padded with white', () => {
+    it('uploads the tint palette, white first and padded with white', async () => {
       const tint: [number, number, number] = [0.5, 0.25, 1];
       const w = worldOf({ brushes: [brush({ tint })] });
-      createRenderer(canvas, w);
+      // A map drawn as the city: Highline's chunk brings its skyline (Decor.city).
+      createRenderer(canvas, w, await decor(w.def));
       const pal = Array.from(set('G').at(-1)![2] as Float32Array);
       expect(pal).toHaveLength(MAX_TINTS * 3);
       expect(pal.slice(0, 6)).toEqual([1, 1, 1, ...tint]);

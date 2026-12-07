@@ -69,7 +69,7 @@ const worldOf = (over: Partial<WorldDef> = {}) =>
     ...over,
   });
 const ROOM = worldOf();
-/** The brush, the distant city, the zones: everything the renderer draws of the map. */
+/** The brush and the zones: everything the renderer draws of the map without Highline's chunk (no skyline, street nor trees). */
 const FLOOR_VERTS = scenery(ROOM).length / STRIDE;
 
 describe('createRenderer', () => {
@@ -664,13 +664,12 @@ describe('createRenderer', () => {
         rd.frame([1, 100, 1], 0, -Math.PI / 2, [], new Map(), createEffects(), []);
       };
       look();
-      expect(draws()[1][1]).toBe(FLOOR_VERTS);
+      const bare = draws();
+      expect(bare[1][1]).toBe(FLOOR_VERTS);
       expect(draws(true)).toEqual([]);
       look({ ...BARE, traffic });
       // Not in the frame's own vertices: each car is a piece (store.ts), in whole triangles.
-      const [depth, world] = draws();
-      expect(depth[1]).toBe(FLOOR_VERTS);
-      expect(world[1]).toBe(depth[1]);
+      expect(draws()).toEqual(bare);
       const pieces = draws(true);
       expect(pieces.length).toBeGreaterThan(0);
       expect(pieces.slice(0, pieces.length / 2)).toEqual(pieces.slice(pieces.length / 2));

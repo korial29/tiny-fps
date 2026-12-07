@@ -4,7 +4,7 @@ import { build } from '../../shared/world';
 import { STRIDE } from '../mesh';
 import { town } from '../render/scene';
 import { decor } from '../render/scenery/decor';
-import { city } from '../render/level';
+import { city } from '../city/drawn';
 import { isPlant, plant } from './plant';
 import { ZED } from './data';
 import { ARCH } from './surface/ids';

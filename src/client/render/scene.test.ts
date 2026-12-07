@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { ROOFTOPS } from '../../shared/map';
 import { TEX } from '../../shared/types';
 import { build } from '../../shared/world';
@@ -14,9 +14,11 @@ import {
   pack,
   palette,
   scenery,
-  city,
   town,
+  decor,
 } from '../render';
+import type { Decor } from '../render';
+import { city } from '../city/drawn';
 import { trees } from '../city/skyline';
 import { street } from '../city/street';
 import { LAYERS } from './textures';
@@ -231,13 +233,19 @@ describe('palette and tint packing', () => {
 
 describe('scenery', () => {
   const w = build(ROOFTOPS);
-  const v = scenery(w);
+  // Highline's chunk, which brings the city's look, its skyline, street and trees.
+  let d: Decor;
+  let v: number[];
+  beforeAll(async () => {
+    d = await decor(ROOFTOPS);
+    v = scenery(w, d);
+  });
 
   it('draws the brushes, a distant city, its trees, the runner red and the team zones, in whole triangles', () => {
     expect(v.length % (3 * STRIDE)).toBe(0);
     const [brushes, tower, road, wood, vis, zone] = [
       level(w),
-      town(w),
+      town(w, d),
       street(w.def),
       trees(w.def),
       vision(w.def),
@@ -251,7 +259,7 @@ describe('scenery', () => {
   });
 
   it('puts the map first and the red last, so the red is never hidden by the city', () => {
-    expect(v.slice(0, 20)).toEqual(town(w).slice(0, 20));
+    expect(v.slice(0, 20)).toEqual(town(w, d).slice(0, 20));
     expect(v.slice(-STRIDE)).toEqual(zones(w.def).slice(-STRIDE));
   });
 

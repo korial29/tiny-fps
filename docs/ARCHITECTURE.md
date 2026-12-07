@@ -1343,9 +1343,11 @@ square in the team colour under each base. **Street** (`street.ts`): the ground
 of the city is `STREET` = -80, about 100 m under the roofs. A grid of 16 m roads
 comes from the play area's bounds: two hug it at 10 m, the others follow every
 72 m out to 150 m past the circle round it. The play area is one block: asphalt
-in its gaps, paving 3 m round each building. `city()` in `render.ts` takes every
+in its gaps, paving 3 m round each building. `city()` in `drawn.ts` takes every
 brush that goes down to the floor on down to the street (`deepen()`) and adds
-the skyline, `scenery()` adds `street()`: flat lit quads for the paving, the
+the skyline, `scenery()` adds `street()`: all of it comes with Highline's chunk
+(`Decor.city`, with `traffic()` as `Decor.traffic`), so without it a city map
+is its brushes alone. `street()` draws flat lit quads for the paving, the
 asphalt, a dashed yellow centre line, white edge lines and crosswalks.
 **Skyline** (`skyline.ts`): seeded towers in the other blocks, one to a lot of
 about 40 m, glass, steel or concrete, some with a coloured cap; near the play

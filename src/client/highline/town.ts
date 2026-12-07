@@ -1,7 +1,8 @@
 import { HIGHLINE } from '../../shared/map';
 import type { World } from '../../shared/world';
 import type { Detail } from '../render/detail/detail';
-import { city, level, palette } from '../render/level';
+import { level, palette } from '../render/level';
+import { city } from '../city/drawn';
 import { bevel } from './bevel';
 import { detailed, dress, plain } from './dress';
 import { DETAIL_NEAR, DETAIL_TILE } from './lod';

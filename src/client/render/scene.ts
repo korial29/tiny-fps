@@ -1,6 +1,6 @@
 import type { World, WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
-import { city, level } from './level';
+import { level } from './level';
 import type { Look } from '../rover/draw';
 import type { Instances } from '../instances/types';
 import type { Detail, DetailLayout, DrawnDetail } from './detail/detail';
@@ -32,13 +32,13 @@ export const daylight = ({ sky: [zenith, horizon] }: WorldDef): Vec3[] => [
  * The city's brushes as they are drawn, `base` at every distance and `detail`, handed to the detail
  * module (render/detail/), the fine pieces drawn near the eye only and the small parts drawn with
  * the simple program: Highline's (highline/town.ts), which its chunk brings (Decor.city). Without
- * it, the map's brushes and the skyline's, plain.
+ * it, the map's brushes, plain.
  */
 export const townOf = (
   world: World,
   d: Decor = BARE,
 ): { base: number[]; detail: Detail | undefined } =>
-  d.city ? d.city.town(world) : { base: level(city(world)), detail: undefined };
+  d.city ? d.city.town(world) : { base: level(world), detail: undefined };
 
 /** The city as it is drawn up close (townOf()): what is drawn at every distance, then the fine detail. */
 export const town = (world: World, d = BARE): number[] => {
@@ -120,6 +120,12 @@ export type Decor = {
 export interface City {
   /** The city's vertices as they are drawn, and the fine detail apart (townOf()). */
   town: (world: World) => { base: number[]; detail: Detail | undefined };
+  /** The world as it is drawn: its buildings down to the street and the skyline round them (city/drawn.ts city()). */
+  drawn: (world: World) => World;
+  /** The street under the brushes (city/street.ts street()). */
+  street: (def: WorldDef) => number[];
+  /** The parks' trees (city/skyline.ts trees()). */
+  trees: (def: WorldDef) => number[];
   /** Makes the next layer of the surfaces: true while there are more (a step of tasks.ts stepwise()). */
   surfacing: () => boolean;
   /** Uploads the surfaces to the texture unit 3 as an array (their uniform Ha), anisotropic as the GPU allows if `aniso`; unit 0 is active again after. */
@@ -143,7 +149,7 @@ export interface City {
   glsl: CityGlsl;
 }
 
-/** No scenery: a map drawn as the city (townly()) then has its brushes and the skyline's, plain, without Highline's look (City). */
+/** No scenery: a map drawn as the city (townly()) then has its brushes, plain, without Highline's look and skyline (City). */
 export const BARE: Decor = { land: [], sky: [] };
 
 /** The height the fog layer is anchored at: the lowest top of the world, so that at a roof the layer is a few percent of the haze at most. */

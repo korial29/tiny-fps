@@ -7,6 +7,7 @@ import { KITS, ROLE } from '../kit';
 import { ROOFTOPS } from '../map';
 import { MAPS } from '../maps';
 import { eyeHeight } from '../physics';
+import { canStand } from '../physics/collision';
 import { decodeSnapshot } from '../protocol/decode';
 import { encodeInput } from '../protocol/input';
 import type { ServerText } from '../protocol/text';
@@ -16,6 +17,7 @@ import { EV, FLAG, KEY } from '../types';
 import type { Conn, Input, PlayerState, Rules } from '../types';
 import { hidden } from '../world';
 import { DEATHMATCH_TIME, FFA, FRAG_LIMIT, PLAYER_COLORS } from '.';
+import { havensOf } from './havens';
 
 const arena = (rules: Partial<Rules> = {}) => new Room({ mode: 'deathmatch', ...rules });
 const ends = (c: { texts: ServerText[] }) => c.texts.filter(m => m.t === 'end');
@@ -139,6 +141,14 @@ describe('deathmatch: the spawns', () => {
     }
     // Random among the few hidden spots: more than one place, not a fixed one.
     expect(places.size).toBeGreaterThan(1);
+  });
+
+  it.each(Object.keys(MAPS))('comes in only where a standing body fits on %s', map => {
+    // A haven under Seraphfall's collar lintels pushed the player out on his first step, in sight.
+    const { world } = arena({ map });
+    for (const [x, y, z] of havensOf(world)) {
+      expect(canStand({ x, y, z }, world), `${x} ${y} ${z}`).toBe(true);
+    }
   });
 
   it.each(Object.keys(MAPS))('never starts two players side by side on %s', map => {

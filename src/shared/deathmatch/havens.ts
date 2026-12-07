@@ -1,6 +1,7 @@
 // Where a deathmatch player comes in: away from his enemies and out of their sight, anywhere a body
 // can walk to the bases from (survival's lairs) or at either side's spawns.
 import { eyeHeight } from '../physics';
+import { canStand } from '../physics/collision';
 import { lairsOf } from '../survival/lairs';
 import type { PlayerState } from '../types';
 import { hidden } from '../world';
@@ -13,12 +14,15 @@ const CLEAR = [30, 20, 10];
 
 const cache = new WeakMap<World, Vec3[]>();
 
-/** The points of a world a player may come in at. */
+/**
+ * The points of a world a player may come in at: where a standing body fits. A floor's middle may lie
+ * under a low lintel (Seraphfall's collars): the step would push him out of it, into his foes' sight.
+ */
 export const havensOf = (w: World): Vec3[] => {
   let list = cache.get(w);
   if (!list) {
     const spawns = w.def.teams.flatMap(t => t.spawns.map(([x, y, z]): Vec3 => [x, y, z]));
-    list = [...spawns, ...lairsOf(w)];
+    list = [...spawns, ...lairsOf(w)].filter(([x, y, z]) => canStand({ x, y, z }, w));
     cache.set(w, list);
   }
   return list;

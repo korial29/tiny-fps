@@ -33,6 +33,7 @@ import {
   UP_WELL,
   WELL,
 } from './data/reload';
+import { LEHMER, lehmer } from '../../shared/maths/rng';
 
 // The names importers take from here.
 export {
@@ -303,8 +304,8 @@ export const loadFrame = (
  * through four jagged points, a new shape 30 times a second.
  */
 export const arc = (t: number): number[] => {
-  let seed = (Math.floor(t * 30) % 9973) + 1;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const next = lehmer((Math.floor(t * 30) % 9973) + 1);
+  const rnd = () => (next() / LEHMER) * 2 - 1;
   const f = -RAIL_MUZZLE[2];
   const out: number[] = [];
   const st = [-1, -0.5, 0, 0.5, 1].map((k, i): Station => {

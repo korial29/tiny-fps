@@ -1,24 +1,24 @@
 // Landfall's scenery (docs/BEACH.md), loaded with its own chunk when a match starts on the beach:
 // the forest, the headlands' rocks and their granite, the volcano behind, the crashed ship, the lagoon's seabed and the bunker. Nothing else imports
 // these meshes. Its buggies' look comes with it too.
-import type { WorldDef } from '../shared/world';
-import type { Decor } from './render';
-import { BUGGY } from './buggy';
-import { bunker } from './bunker';
-import { GRANITE } from './landfall/granite';
-import { canopy } from './hulk/cabin';
-import { hulk } from './hulk/parts';
-import { blazes } from './burnt/fire';
-import { hearths } from './hulk/camp';
-import { FOREST_GLSL } from './foliage/layers';
-import { tiled } from './render/detail/tiles';
-import { GRASS_TILE } from './landfall/constants';
-import { STRIDE } from './mesh';
-import { parts } from './jungle';
-import { seabed } from './seabed';
-import { BARK_PIXEL, FERN_BLADE, FERN_VEINS, PALM_INSTANCE } from './palms/glsl';
-import { LEAVES } from './palms/leaves';
-import { volcano } from './volcano';
+import type { WorldDef } from '../../shared/world';
+import type { Decor } from '../render';
+import { BUGGY } from '../buggy';
+import { bunker } from '../bunker';
+import { GRANITE } from './granite';
+import { canopy } from '../hulk/cabin';
+import { hulk } from '../hulk/parts';
+import { blazes } from '../burnt/fire';
+import { hearths } from '../hulk/camp';
+import { FOREST_GLSL } from '../foliage/layers';
+import { tiled } from '../render/detail/tiles';
+import { GRASS_TILE } from './constants';
+import { STRIDE } from '../mesh';
+import { parts } from '../jungle';
+import { seabed } from '../seabed';
+import { BARK_PIXEL, FERN_BLADE, FERN_VEINS, PALM_INSTANCE } from '../palms/glsl';
+import { LEAVES } from '../palms/leaves';
+import { volcano } from '../volcano';
 
 /** The beach's forest, then its wreck: a yield between the two (tasks.ts drive()). */
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {

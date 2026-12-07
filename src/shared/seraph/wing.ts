@@ -2,8 +2,8 @@
 // of the Halo route, the Collarbone of the Ribs route. Each is one box a runner touches; a wall
 // that is run along is one box, so that its face covers the whole run.
 import type { Brush } from '../world';
-import { mine, piece } from './boxes';
-import { MID } from './constants';
+import { brushOf, piece } from './boxes';
+import { MID, type Piece } from './constants';
 import { KICK, LANE, LEVEL, PERCH, REACH, TORSO } from './frame';
 
 const [HX0, HX1] = LANE.halo;
@@ -15,9 +15,9 @@ const EDGE = PERCH.z[0];
 
 /** A feather's length along z, and the gap between two tips: a plain sprint jump. */
 export const FEATHER = { long: 6, gap: 4 };
-const feather = (x0: number, x1: number, n: number, top: number): Brush => {
+const feather = (x0: number, x1: number, n: number, top: number): Piece => {
   const z1 = EDGE - n * (FEATHER.gap + FEATHER.long) + FEATHER.long;
-  return piece(mine, 'feather', x0, top - 1, z1 - FEATHER.long, x1, top, z1, 'z');
+  return piece('feather', x0, top - 1, z1 - FEATHER.long, x1, top, z1, 'z');
 };
 
 /** The Halo's two feathers: the second 2 m lower, under the Quill. */
@@ -44,7 +44,7 @@ const QM = (HX0 + HX1) / 2;
 export const QUILL_WALLS = [-1, 1].map(s => {
   const face = QM + (s * KICK.quill) / 2;
   const [a, b] = [face, face + s * QUILL.thick].sort((p, q) => p - q);
-  return piece(mine, 'feather', a, QUILL.y[0], QUILL.z[0], b, QUILL.y[1], QUILL.z[1], 'z');
+  return piece('feather', a, QUILL.y[0], QUILL.z[0], b, QUILL.y[1], QUILL.z[1], 'z');
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -59,7 +59,6 @@ export const PINION = {
   thick: 1.5,
 };
 export const QUILL_TOP = piece(
-  mine,
   'feather',
   HX0,
   LEVEL.high - 1,
@@ -71,7 +70,6 @@ export const QUILL_TOP = piece(
 );
 /** The feather whose flank (its face at x = HX1, looking at the lane) is run along, over the gap and a metre onto the ledge. */
 export const PINION_WALL = piece(
-  mine,
   'feather',
   HX1,
   PINION.y[0],
@@ -92,7 +90,6 @@ export const PINION_WALL = piece(
  */
 export const COLLAR = { z: [140, 152], lintel: [142, 145], over: 3, top: LEVEL.mid + 8, gap: 9.5 };
 export const BONE_BOX = piece(
-  mine,
   'bone',
   RX0,
   LEVEL.mid - 1,
@@ -103,7 +100,6 @@ export const BONE_BOX = piece(
   'z',
 );
 export const LINTEL = piece(
-  mine,
   'bone',
   RX0 - COLLAR.over,
   LEVEL.mid + REACH.slot,
@@ -116,7 +112,6 @@ export const LINTEL = piece(
 /** The shoulder: where the gap is landed on and the rib arcade is jumped from. */
 export const SHOULDER_Z = [COLLAR.z[0] - COLLAR.gap - 6.5, COLLAR.z[0] - COLLAR.gap];
 export const SHOULDER = piece(
-  mine,
   'bone',
   RX0,
   LEVEL.mid - 1,
@@ -127,7 +122,8 @@ export const SHOULDER = piece(
   'z',
 );
 
-export const wing = (): Brush[] => [
+/** The wing's pieces, in the order they are written. */
+export const WING_PIECES: Piece[] = [
   ...HALO_STEPS,
   ...RIBS_STEPS,
   ...QUILL_WALLS,
@@ -137,3 +133,5 @@ export const wing = (): Brush[] => [
   LINTEL,
   SHOULDER,
 ];
+
+export const wing = (): Brush[] => WING_PIECES.map(brushOf);

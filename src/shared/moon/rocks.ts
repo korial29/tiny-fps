@@ -1,13 +1,14 @@
 // The moon's boulders and crags, as brushes.
 
 import { PLAYER_H, STEP_H } from '../constants/core';
-import { box } from '../moonbase';
+import { box } from './boxes';
+import { clamp } from '../maths/clamp';
 import { hash } from '../maths/hash';
 import { noise } from '../maths/noise';
-import { c1 } from './rift';
 import type { Brush } from '../world';
 import { STONE } from './constants';
 import { at } from './ground';
+import { ROCKS } from './layout';
 
 type V3 = [number, number, number];
 
@@ -39,8 +40,8 @@ export const rockOf = (s: number, R: number, H: number) => {
       0.8 +
       0.28 * noise(1.1 * u[0] + s, 1.1 * u[2] + 0.9 * u[1], s) +
       0.1 * noise(2.3 * u[0] - s, 2.3 * u[2] + 1.7 * u[1], s + 1);
-    const hollow = c1((0.8 * (u[0] * hx + u[2] * hz) + 0.6 * u[1] - 0.55) / 0.45);
-    const side = c1((0.954 * (u[0] * fx + u[2] * fz) + 0.3 * u[1] - 0.4) / 0.6);
+    const hollow = clamp((0.8 * (u[0] * hx + u[2] * hz) + 0.6 * u[1] - 0.55) / 0.45);
+    const side = clamp((0.954 * (u[0] * fx + u[2] * fz) + 0.3 * u[1] - 0.4) / 0.6);
     return n * (1 - 0.14 * hollow * hollow) * (1 - 0.16 * side * side);
   };
   const cu = (H - rockMid(H)) / swell([0, 1, 0]);
@@ -285,23 +286,6 @@ const crag = (x: number, z: number, R: number, H: number, s: number) => {
     ),
   };
 };
-
-/**
- * The few boulders left, red's (x, z, radius, height, seed): four in the arena's field, cover
- * between the base and the rille (the third stands where a sprint aslant would clear the rille by
- * the bridge's east end); two where the boulder field was; one by the west lane, one by the east.
- * None under 1.8 m: a low one would be walked over, and the pebbles do that.
- */
-const ROCKS = [
-  [36, 156.5, 3.1, 3.45, 62],
-  [72, 159.5, 1.86, 1.84, 63],
-  [100, 167, 2.79, 2.99, 64],
-  [128, 177.5, 3.41, 3.68, 65],
-  [-50, 330, 3.6, 2.9, 100],
-  [-64, 336, 2.4, 1.9, 101],
-  [-14, 204, 2.4, 1.9, 110],
-  [176, 212, 2.8, 2.3, 111],
-];
 
 /** Red's boulders, each with the boxes it collides with; blue's are their mirrors. */
 export const CRAGS = ROCKS.map(([x, z, R, H, s]) => crag(x, z, R, H, s));

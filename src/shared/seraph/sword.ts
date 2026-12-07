@@ -1,8 +1,8 @@
 // Seraphfall's sword (docs/SERAPH.md, passage 9): the blade through the chest and its guard under
 // the body, the floor the Chains route crosses the centre line on. Written once, on the line.
 import type { Brush } from '../world';
-import { line, piece } from './boxes';
-import { MID, type Vec3 } from './constants';
+import { brushOf, piece } from './boxes';
+import { MID, type Piece, type Vec3 } from './constants';
 import { FRAME, LANE, LEVEL } from './frame';
 
 /**
@@ -13,7 +13,6 @@ import { FRAME, LANE, LEVEL } from './frame';
  */
 export const GUARD = { x: LANE.ribs, half: 16, blade: 1, gap: 10 };
 export const GUARD_BOX = piece(
-  line,
   'sword',
   GUARD.x[0],
   LEVEL.low - 1,
@@ -23,9 +22,8 @@ export const GUARD_BOX = piece(
   MID + GUARD.half,
   'z',
 );
-const blade = (y0: number, y1: number): Brush =>
+const blade = (y0: number, y1: number): Piece =>
   piece(
-    line,
     'sword',
     FRAME.chest - GUARD.blade,
     y0,
@@ -40,4 +38,4 @@ export const BLADE = [blade(LEVEL.hell + 1, LEVEL.low - 1), blade(LEVEL.low, LEV
 /** The super armour: on the guard, on the centre line, clear of the blade. */
 export const PLATE: Vec3 = [GUARD.x[0] + 1.5, LEVEL.low, MID];
 
-export const sword = (): Brush[] => [GUARD_BOX, ...BLADE];
+export const sword = (): Brush[] => [GUARD_BOX, ...BLADE].map(brushOf);

@@ -13,9 +13,10 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
 - `src/shared/types.ts`: PlayerState, Input, KEY, TEX, TEAM, FLAG, Snapshot
   (with the match: score, clock, flags), Rules, SocketLike, Conn
 - `src/shared/map.ts`: Maps as data. `HIGHLINE`, the CTF map the room and the
-  client play: red's half is written (z 120 to 240, with `roof`, `box`, `pad`,
-  `stairs` and `ladder` helpers) and flipped across z = 120 (`flip`), what
-  stands on the centre line is written symmetric by hand, 212 brushes; its
+  client play: red's `half` is written (z 120 to 240) in
+  `src/shared/highline/layout.ts` with the generators of
+  `highline/brushes.ts` (`roof`, `box`, `pad`, `stairs`, `ladder`) and flipped
+  across z = 120 (`flip`), the `centre` is written symmetric by hand, 212 brushes; its
   geometry is pinned by `src/shared/highline.test.ts`. `ROOFTOPS`, the parkour
   test course in white concrete, glass and steel with a few colour accents,
   flown by the tests of the moves (its geometry is pinned by a test: change the
@@ -445,7 +446,9 @@ Key / `WorldDef` / Entry file (its pieces) / Client scenery (`WorldDef.scenery`,
 
 - `highline` / `HIGHLINE` / `src/shared/map.ts` / none of its own: the city, the
   street and the skyline / no air, `sky()`: `PLAN.md`
-- `tranquility` / `MOON` / `src/shared/moon.ts` (`moonbase.ts`) / `'moon'`: the
+- `tranquility` / `MOON` / `src/shared/moon.ts` (`moonbase.ts`; the tables in
+  `moon/layout.ts`, `moon/sites.ts`, `moon/cracks.ts` and `moon/dome.ts`, the
+  generators in `moon/rift.ts`, `moon/rocks.ts` and `moon/hall.ts`) / `'moon'`: the
   lazy chunk `src/client/tranquility.ts` / no air, `moon()`: `MOON.md`
 - `landfall` / `BEACH` / `src/shared/beach.ts` (re-exports `beach/`) /
   `'beach'`: the lazy chunk `src/client/landfall.ts` / `LANDFALL`, the default

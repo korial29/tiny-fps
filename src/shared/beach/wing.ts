@@ -1,5 +1,4 @@
-import type { Brush } from '../world';
-import { box, mine, note } from './boxes';
+import { box, part, type Part } from './boxes';
 import { METAL, MID, STEEL } from './constants';
 import { HULL, SHIP, WING } from './frame';
 
@@ -21,7 +20,7 @@ export const edge = (l: number[][], v: number): number => {
  * outline there and as thin as the wing (thick()), free of the sand under it (the user, 2026-11-26). Then the two rails
  * across the break before it, level with the lower of its two lips.
  */
-export const wing = (): Brush[] =>
+export const wing = (): Part[] =>
   WING.pieces.flatMap(([v0, v1, push, y0, y1, shear], n) => {
     // From the lip of the fairing it lies against.
     const z = (v: number, out = push) => MID + HULL.r + SHIP[1].fair[1][2] + WING.span * v + out;
@@ -37,13 +36,12 @@ export const wing = (): Brush[] =>
         const [xa, xb] = [WING.trail, WING.lead].map(l => Math.round(8 * (edge(l, v) + dx)) / 8);
         const [za, zb] = [k, k + 1].map(i => z(v0 + ((v1 - v0) * i) / rows));
         const y = y0 + ((y1 - y0) * k) / (rows - 1);
-        return note(mine, 'wingpiece', box(xa, y - thick(v), za, xb, y, zb, METAL));
+        return part('wingpiece', box(xa, y - thick(v), za, xb, y, zb, METAL));
       }),
       ...(last
         ? WING.rails.map(x => {
             const y = Math.min(last[4], y0);
-            return note(
-              mine,
+            return part(
               'rail',
               box(x - 0.225, y - 0.45, z(last[1], last[2]), x + 0.225, y, z(v0), STEEL),
             );

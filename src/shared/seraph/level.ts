@@ -1,20 +1,20 @@
 // Seraphfall's assembly (docs/SERAPH.md): red's half, flipped for blue's, the centre line, the
-// spawns, the pickups and the WorldDef. Every piece notes its boxes into `mine` and `line` as it is
-// imported, before LAYOUT reads them.
+// spawns, the pickups and the WorldDef. Each part of the body writes its pieces; this file lists
+// their brushes and the pieces the sculptor draws (LAYOUT), each in its fixed order.
 import type { Brush, Spawn, WorldDef } from '../world';
-import { both, box, flip, flipPoint, ghost, line, mine, on } from './boxes';
+import { both, box, brushOf, flip, flipPoint, ghost, on } from './boxes';
 import { BASE, BLADES, GUNS, PERCH_BOX, RAILS, RIFLES, ROCKETS, SPAWNS } from './camp';
-import { ANCHOR, chains, DEEP, DECK_BOX, EMBERS } from './chains';
+import { ANCHOR, CHAIN_PIECES, chains, DEEP, DECK_BOX, EMBERS } from './chains';
 import { STONE, ZED, type Piece, type Vec3 } from './constants';
 import { fills, LINE_FILLS } from './fill';
 import { FRAME, LEVEL, WING } from './frame';
-import { FURY, halo } from './halo';
-import { heart, VEST } from './heart';
-import { hell, HELL } from './hell';
-import { limbs } from './limb';
-import { GUARD_BOX, PLATE, sword } from './sword';
-import { BACK, RIB_BOXES, SKULL_BOX, STERNUM, torso } from './torso';
-import { BONE_BOX, HALO_STEPS, QUILL_TOP, RIBS_STEPS, SHOULDER, wing } from './wing';
+import { CREST_BOX, FURY, halo, RING_BOXES } from './halo';
+import { heart, HEART_PIECES, VEST } from './heart';
+import { hell, HELL, HELL_PIECES } from './hell';
+import { ARM_BOXES, limbs, SPAR_BOXES } from './limb';
+import { BLADE, GUARD_BOX, PLATE, sword } from './sword';
+import { BACK, RIB_BOXES, SKULL_BOX, STERNUM, torso, TORSO_PIECES } from './torso';
+import { BONE_BOX, HALO_STEPS, QUILL_TOP, RIBS_STEPS, SHOULDER, wing, WING_PIECES } from './wing';
 
 /** How high the walls at the map's edges stand: nobody is over them. */
 const SKY = 60;
@@ -23,10 +23,10 @@ const SKY = 60;
 const slick = (b: Brush): Brush => ({ ...ghost(b), slick: true });
 
 const half: Brush[] = [
-  PERCH_BOX,
+  brushOf(PERCH_BOX),
   ...wing(),
   ...limbs(),
-  ...RIB_BOXES,
+  ...RIB_BOXES.map(brushOf),
   ...chains(),
   ...hell(),
   ...fills(),
@@ -49,10 +49,30 @@ const centre: Brush[] = [
  * Every box a runner touches, both halves, blue's mirrored, each with its kind: what the sculptor
  * draws a mesh over, within SKIN of the box's faces, once the brushes are ghosts.
  */
+/** The centre line's pieces: the torso's, the halo's, the sword's and the heart's. */
+const LINE: Piece[] = [
+  ...TORSO_PIECES,
+  CREST_BOX,
+  ...RING_BOXES,
+  GUARD_BOX,
+  ...BLADE,
+  ...HEART_PIECES,
+];
+/** Red's: the perch, the wing, the ribs, the chains, the limbs and Hell. */
+const MINE: Piece[] = [
+  PERCH_BOX,
+  ...WING_PIECES,
+  ...RIB_BOXES,
+  ...CHAIN_PIECES,
+  ...ARM_BOXES,
+  ...SPAR_BOXES,
+  ...HELL_PIECES,
+];
+
 export const LAYOUT: Piece[] = [
-  ...line,
-  ...mine,
-  ...mine.map((p): Piece => ({
+  ...LINE,
+  ...MINE,
+  ...MINE.map((p): Piece => ({
     ...p,
     min: [p.min[0], p.min[1], ZED - p.max[2]],
     max: [p.max[0], p.max[1], ZED - p.min[2]],
@@ -75,7 +95,7 @@ const team = (red: boolean) => {
 };
 
 /** A point on a piece's top, `dx` and `dz` from its middle. */
-const off = (b: Brush, dx: number, dz = 0): Vec3 => {
+const off = (b: Piece, dx: number, dz = 0): Vec3 => {
   const [x, y, z] = on(b);
   return [x + dx, y, z + dz];
 };

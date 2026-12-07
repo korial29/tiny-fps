@@ -1,8 +1,8 @@
 // Seraphfall's Halo (docs/SERAPH.md, passage 8): the broken ring over the head and the crest on the
 // skull it is reached from. On the centre line, written once: the arcs at either side are twins.
 import type { Brush } from '../world';
-import { line, piece } from './boxes';
-import { MID, type Vec3 } from './constants';
+import { brushOf, piece } from './boxes';
+import { MID, type Piece, type Vec3 } from './constants';
 import { FRAME, LEVEL } from './frame';
 import { SKULL } from './torso';
 
@@ -12,7 +12,6 @@ import { SKULL } from './torso';
  */
 export const CREST = { half: 0.5, top: LEVEL.halo + 3 };
 export const CREST_BOX = piece(
-  line,
   'halo',
   SKULL.x[0],
   SKULL.top,
@@ -28,15 +27,14 @@ export const CREST_BOX = piece(
  * faces stand from the centre line, `wide` an arc's width, `x` the side arcs' [tail end, crown].
  */
 export const RING = { off: 10, wide: 2, x: [FRAME.head + 2, FRAME.crown] };
-const side = (s: number): Brush => {
+const side = (s: number): Piece => {
   const [a, b] = [MID + s * RING.off, MID + s * (RING.off + RING.wide)].sort((p, q) => p - q);
-  return piece(line, 'halo', RING.x[0], LEVEL.halo - 1, a, RING.x[1], LEVEL.halo, b, 'x');
+  return piece('halo', RING.x[0], LEVEL.halo - 1, a, RING.x[1], LEVEL.halo, b, 'x');
 };
 export const RING_BOXES = [
   side(1),
   side(-1),
   piece(
-    line,
     'halo',
     RING.x[1] - RING.wide,
     LEVEL.halo - 1,
@@ -52,4 +50,7 @@ export const RING_BOXES = [
 export const FURY: Vec3 = [RING.x[1] - RING.wide / 2, LEVEL.halo, MID];
 
 /** The crest is slick: the ninja's chain would put him on its top. */
-export const halo = (): Brush[] => [{ ...CREST_BOX, slick: true }, ...RING_BOXES];
+export const halo = (): Brush[] => [
+  { ...brushOf(CREST_BOX), slick: true },
+  ...RING_BOXES.map(brushOf),
+];

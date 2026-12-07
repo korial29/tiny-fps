@@ -32,13 +32,17 @@ export interface Piece {
   min: Vec3;
   max: Vec3;
 }
-/** Red's pieces and the centre line's, as they are made: ghosts, collided with and drawn by the scenery (client/hulk/). */
-export const mine: Piece[] = [];
-export const line: Piece[] = [];
-export const note = (l: Piece[], kind: string, b: Brush): Brush => {
-  l.push({ kind, min: b.min, max: b.max });
-  return ghost(b);
-};
+/**
+ * A piece as a generator makes it: what the scenery draws (client/hulk/) and the ghost brush it
+ * draws it on, collided with. level.ts lists the brushes and the pieces in their fixed orders.
+ */
+export interface Part {
+  kind: string;
+  brush: Brush;
+}
+export const part = (kind: string, b: Brush): Part => ({ kind, brush: ghost(b) });
+/** The piece a part is drawn as: its kind and its brush's corners. */
+export const pieceOf = ({ kind, brush: { min, max } }: Part): Piece => ({ kind, min, max });
 
 /** The highest and the lowest ground under a rectangle. */
 export const under = (x0: number, z0: number, x1: number, z1: number): [number, number] => {
@@ -60,9 +64,9 @@ export const lay = (
   h: number,
   tex: number,
   tint?: Vec3,
-): Brush => {
+): Part => {
   const [hi, lo] = under(x0, z0, x1, z1);
-  return note(mine, kind, box(x0, lo - 0.5, z0, x1, Math.round((hi + h) * 32) / 32, z1, tex, tint));
+  return part(kind, box(x0, lo - 0.5, z0, x1, Math.round((hi + h) * 32) / 32, z1, tex, tint));
 };
 /** The middle of a piece's top: where a pack or a rack stands on it. */
 export const on = (b: Brush): Vec3 => [

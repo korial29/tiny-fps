@@ -78,7 +78,7 @@ Known limits: a player on a moving rover is not carried, it drives out from unde
 
 Each flag stands in its own dome's hall. Since 2026-11-27 it is in the hall's middle, at the dome's centre, 2 m up on the command dais (see below; red at (80, 2, 236), blue the mirror at z 44). The old outdoor pad is gone: the lit portal marks the door and the dais shows through it. The dais is ghosts with the team tint; `furnishing()` in `src/client/moonbase/index.ts`, drawn by `render.ts` beside the scenery, draws it (moonscape mirrors red's half colour for colour, so it cannot go through `moonbase()`). The racks stay where they were.
 
-`KIT` in `src/shared/moonbase.ts` is the lab kit, each piece a ghost box that `furnishing()` dresses: in the hall a lab bench with screens and a table of rock samples under the west deck, server racks with status lights up to the east deck, a telescope and a sample analyser on the north deck; in the first module two greenhouse racks; in the second lockers and a spacesuit on its stand. Drawn only, no collision: panels on the hall's short walls, a sign over the door, cables under the east deck, cable trays and status lights in the tubes, hazard stripes and a beacon over each airlock. Everything stays off the door's way to the dais, the stairs, the tubes' mouth, the doorways and the packs (tested), and away from the middle of a module's wall, where vision.ts would band a ledge.
+`KIT` in `src/shared/moon/dome.ts` (re-exported by `moonbase.ts`) is the lab kit, each piece a ghost box that `furnishing()` dresses: in the hall a lab bench with screens and a table of rock samples under the west deck, server racks with status lights up to the east deck, a telescope and a sample analyser on the north deck; in the first module two greenhouse racks; in the second lockers and a spacesuit on its stand. Drawn only, no collision: panels on the hall's short walls, a sign over the door, cables under the east deck, cable trays and status lights in the tubes, hazard stripes and a beacon over each airlock. Everything stays off the door's way to the dais, the stairs, the tubes' mouth, the doorways and the packs (tested), and away from the middle of a module's wall, where vision.ts would band a ledge.
 
 ### Modern panels and lit buttons (the user, 2026-11-27)
 
@@ -127,7 +127,7 @@ The portholes, the drum's 70 windows and the modules' windows mirror what is rou
 
 ## The dome's wall, in slices (2026-11-26)
 
-The ghost wall round each dome was 20 stepped boxes whose corners stood up to 26.4 m from the centre, 4 m outside the drum drawn at 22.4 m: a runner going round the dome hit air and stuck in the notches between the boxes. `SLICES` in `src/shared/moonbase.ts` now builds it in thin slices from the hall to the drum, each reaching the drum at its near end, so a far corner stands out by `SNUG` (0.3 m) at most, under the body's radius: a runner hugging the wall goes round at 5.6 to 5.9 m/s (5.9 in the open). The slices break at the hall's steps and the sides of the two mouths, and stop flush on the second tube's wall where it comes through the drum. The map has 1,709 brushes (cap raised to 1,800); the bots' nav takes 190 ms to build instead of 105 ms.
+The ghost wall round each dome was 20 stepped boxes whose corners stood up to 26.4 m from the centre, 4 m outside the drum drawn at 22.4 m: a runner going round the dome hit air and stuck in the notches between the boxes. `SLICES` in `src/shared/moon/hall.ts` now builds it in thin slices from the hall to the drum, each reaching the drum at its near end, so a far corner stands out by `SNUG` (0.3 m) at most, under the body's radius: a runner hugging the wall goes round at 5.6 to 5.9 m/s (5.9 in the open). The slices break at the hall's steps and the sides of the two mouths, and stop flush on the second tube's wall where it comes through the drum. The map has 1,709 brushes (cap raised to 1,800); the bots' nav takes 190 ms to build instead of 105 ms.
 
 ## Rough ground: the field, the mounds, the carved rille (2026-11-11)
 
@@ -231,7 +231,7 @@ run almost to the bases' doors and join at their sides, so that a player jumps f
 island; the pits were of no use and are gone (the Bowl and its twins are plain craters again, the
 wreck on the Bowl's floor).
 
-- **One grid** (`src/shared/moon/rift.ts`): half-metre cells over red's side out to 76 m from the
+- **One grid** (`src/shared/moon/rift.ts`, its tables in `moon/cracks.ts`): half-metre cells over red's side out to 76 m from the
   centre line, blue's the mirror. A cell is open in the rille or a notch of its lip (`LIP`, cell
   for cell), or where three of its corners or four lie in a crack or a sinkhole and it is in a
   square of four such cells (no slot under a metre). The cracks are lines of points with a half

@@ -1,9 +1,17 @@
 // The moon's ground height at a point: craters, ramps, hills and the flats.
 
 import { noise } from '../maths/noise';
-import { HOLLOW, KICKER_RECTS, LIP, c1, ramped } from './rift';
+import { clamp } from '../maths/clamp';
+import { HOLLOW } from './cracks';
+import { KICKER_RECTS, LIP, ramped } from './rift';
 import { ZED } from './constants';
-import { sm, far, BOWLS, RAMPS, RIDGE, HILL, MOUNDS, MOUND, RISE, FLATS } from './sites';
+import { BOWLS, RAMPS, RIDGE, HILL, MOUNDS, MOUND, RISE, FLATS } from './sites';
+
+/** The smoothstep of t clamped to [0, 1]. */
+export const sm = (t: number) => clamp(t) * clamp(t) * (3 - 2 * clamp(t));
+
+/** The length of (a, b). */
+export const far = (a: number, b: number) => Math.sqrt(a * a + b * b);
 
 /** What the craters dig and raise at (x, z from the centre line). */
 export const bowls = (x: number, z: number) => {
@@ -15,7 +23,7 @@ export const bowls = (x: number, z: number) => {
     const q = (d / r) * (0.9 + 0.2 * noise(2.5 * ux + 0.37 * cx, 2.5 * uz + 0.21 * cz, 9));
     const rim = 0.03 + 0.045 * noise(4 * ux - 0.1 * cz, 4 * uz + 0.1 * cx, 10);
     // The rim is flat for 4 m: a rover's belly clears it.
-    const s = 1 - c1((q - 1 - 4 / r) / 0.6);
+    const s = 1 - clamp((q - 1 - 4 / r) / 0.6);
     h += r * (q < 1 ? (k + rim) * q * q - k : rim * s * s);
   }
   return h;
@@ -27,7 +35,7 @@ export const bowls = (x: number, z: number) => {
  * between the lattice's lines, so the ground between two nodes is what at() says.
  */
 export const across = (cx: number, x: number) => {
-  const f = (u: number) => c1((12 - Math.abs(u - cx)) / 8) * c1((152 - u) / 4);
+  const f = (u: number) => clamp((12 - Math.abs(u - cx)) / 8) * clamp((152 - u) / 4);
   const x0 = 4 * Math.floor(x / 4);
   return f(x0) + ((f(x0 + 4) - f(x0)) * (x - x0)) / 4;
 };
@@ -157,7 +165,7 @@ export const at = (x: number, z: number): number => {
     const s = sm((10 - far(x - HOLLOW[0], z - (HOLLOW[1] - ZED / 2))) / 8);
     h = h * (1 - s) - HOLLOW[2] * s;
     for (const cx of MOUNDS) {
-      h += MOUND * c1((8 + RISE - z) / RISE) * across(cx, x);
+      h += MOUND * clamp((8 + RISE - z) / RISE) * across(cx, x);
     }
     // The rovers' ramps over the cracks (moon/rift.ts).
     h += ramped(x, z);
@@ -168,9 +176,10 @@ export const at = (x: number, z: number): number => {
   for (const [rx, rz, ax, az] of RAMPS) {
     const [p, q] = [x - rx, z - rz];
     const a = p * ax + q * az;
-    h += 5.6 * c1(Math.min(a / 16, (32 - a) / 12)) * c1((18 - Math.abs(p * az - q * ax)) / 12);
+    h +=
+      5.6 * clamp(Math.min(a / 16, (32 - a) / 12)) * clamp((18 - Math.abs(p * az - q * ax)) / 12);
   }
-  const d = c1(far(x - RIDGE[0], Math.max(z - RIDGE[1], 0)) / 36);
+  const d = clamp(far(x - RIDGE[0], Math.max(z - RIDGE[1], 0)) / 36);
   h += 12 * (1 - d * d) * (1 - d * d) + 8 * sm((36 - far(x - HILL[0], z - HILL[1])) / 24);
   let w = 10 * t * (1 + t);
   if (k > 1) {

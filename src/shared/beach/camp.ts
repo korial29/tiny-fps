@@ -1,7 +1,6 @@
 // Red's camp and debris (docs/BEACH.md): the fallen engine, the fires, the floats, the hearth's
 // dais and props, the tarpaulins, the racks' places and the scrap on the strand.
-import type { Brush } from '../world';
-import { box, lay, mine, note, on } from './boxes';
+import { box, lay, on, part, pieceOf, type Part, type Piece } from './boxes';
 import { METAL, MID, ORANGE, PAINT, RED, STEEL, WOOD, YELLOW, ZED, type Vec3 } from './constants';
 import { CAMP, ENGINES, HEARTH } from './frame';
 import { FRAMES } from './wreck';
@@ -34,7 +33,7 @@ export const FALLEN = Array.from({ length: 6 }, (_, k) => {
  * each one's foot out of its floors).
  */
 export const FIRES: number[][] = [
-  ...[on(FALLEN[3]), [ENGINES[1][0] - 1.5, 1.3, ENGINES[1][1] + 3.5]].map(([x, y, z]) => [
+  ...[on(FALLEN[3].brush), [ENGINES[1][0] - 1.5, 1.3, ENGINES[1][1] + 3.5]].map(([x, y, z]) => [
     x,
     y,
     z,
@@ -61,7 +60,7 @@ export const FLAME = [0.55, 2.3];
 /** The engine in the lagoon off the tail's end, awash: its back 1.4 m over the water. */
 export const ENGINE = (() => {
   const [x, z, r, l] = ENGINES[1];
-  return note(mine, 'engine', box(x - r, -5, z - l / 2, x + r, 1.4, z + l / 2, METAL, ORANGE));
+  return part('engine', box(x - r, -5, z - l / 2, x + r, 1.4, z + l / 2, METAL, ORANGE));
 })();
 /**
  * Skin afloat between the shallows and that engine: the first runs aground where the water is knee
@@ -69,15 +68,14 @@ export const ENGINE = (() => {
  * hands reach the deck from it and the hanging body clears it.
  */
 export const FLOATS = [
-  note(mine, 'float', box(16, -1.6, 141, 22, 0.35, 144, METAL)),
-  note(mine, 'float', box(10, -0.2, 138, 13, 0.5, 141, METAL)),
-  note(mine, 'float', box(23, -1.6, 132.6, 26, 0.2, 135, METAL)),
+  part('float', box(16, -1.6, 141, 22, 0.35, 144, METAL)),
+  part('float', box(10, -0.2, 138, 13, 0.5, 141, METAL)),
+  part('float', box(23, -1.6, 132.6, 26, 0.2, 135, METAL)),
 ];
 
 /** The camp: the flag's step before the hearth, a tarpaulin over the camp's racks. */
 const [HX, HZ] = HEARTH;
-export const DAIS = note(
-  mine,
+export const DAIS = part(
   'dais',
   // A hatch cover lying on the sand: a raised step read as a floor floating over it (the user, 2026-11-25).
   box(HX - 2, CAMP - 0.5, HZ - 10, HX + 2, CAMP + 0.05, HZ - 6, PAINT, RED),
@@ -90,18 +88,23 @@ export const DAIS = note(
  */
 /** The kinds drawn only: no brush under them. */
 export const PROPS = ['hearth', 'log', 'wood', 'mat', 'drying'];
-const prop = (kind: string, x0: number, z0: number, x1: number, z1: number, h: number) =>
-  mine.push({ kind, min: [HX + x0, CAMP, HZ + z0], max: [HX + x1, CAMP + h, HZ + z1] });
-prop('hearth', -0.9, -0.9, 0.9, 0.9, 0.6);
-// Off any line: each log, mat and the rack is turned askew as it is drawn too.
-prop('log', -2.8, -1.2, -2.4, 0.6, 0.42);
-prop('log', 2, -0.5, 2.4, 1.3, 0.42);
-prop('log', -1.6, 2, 0.6, 2.4, 0.42);
-prop('wood', 2.7, 2.2, 3.9, 3.2, 0.5);
-prop('mat', -5.6, 2.3, -3.4, 5.1, 0.03);
-prop('mat', 3.3, 3.5, 5.2, 6.1, 0.03);
-prop('mat', -1.1, 3.5, 1, 5.4, 0.03);
-prop('drying', -7.6, -4.7, -4.4, -3.9, 1.9);
+const prop = (kind: string, x0: number, z0: number, x1: number, z1: number, h: number): Piece => ({
+  kind,
+  min: [HX + x0, CAMP, HZ + z0],
+  max: [HX + x1, CAMP + h, HZ + z1],
+});
+const HEARTH_PROPS = [
+  prop('hearth', -0.9, -0.9, 0.9, 0.9, 0.6),
+  // Off any line: each log, mat and the rack is turned askew as it is drawn too.
+  prop('log', -2.8, -1.2, -2.4, 0.6, 0.42),
+  prop('log', 2, -0.5, 2.4, 1.3, 0.42),
+  prop('log', -1.6, 2, 0.6, 2.4, 0.42),
+  prop('wood', 2.7, 2.2, 3.9, 3.2, 0.5),
+  prop('mat', -5.6, 2.3, -3.4, 5.1, 0.03),
+  prop('mat', 3.3, 3.5, 5.2, 6.1, 0.03),
+  prop('mat', -1.1, 3.5, 1, 5.4, 0.03),
+  prop('drying', -7.6, -4.7, -4.4, -3.9, 1.9),
+];
 /**
  * A crate on the sand with a pack on it: its top 0.1 m over the highest sand under it, so a player
  * runs over it without a jump from its low side too (under STEP_H; the user, 2026-11-27).
@@ -113,7 +116,7 @@ const plate = (x0: number, z0: number, x1: number, z1: number) =>
 /** The top of the camps' tarpaulins: their hems hang from it (client paint.ts TARP_GLSL). */
 export const AWNING = CAMP + 3.75;
 /** A tarpaulin on four poles 3.6 m high (the user, 2026-11-26: taller), wider than deep: no pole on a diagonal of the crate under it, where it would hide the rack from a spawn. */
-export const shelter = (x: number, z: number): Brush[] =>
+export const shelter = (x: number, z: number): Part[] =>
   [
     box(x - 2.6, AWNING - 0.15, z - 2.1, x + 2.6, AWNING, z + 2.1, PAINT, RED),
     ...[-1, 1].flatMap(a =>
@@ -129,7 +132,7 @@ export const shelter = (x: number, z: number): Brush[] =>
         ),
       ),
     ),
-  ].map(b => note(mine, 'shelter', b));
+  ].map(b => part('shelter', b));
 /**
  * A rack standing on the sand as it is walked there: no crate under it, which a player running at
  * the rack had to jump onto (the user, 2026-11-27).
@@ -185,3 +188,13 @@ export const SCRAP = {
     lay('container', 76, 190, 82, 192.6, 2.6, METAL, ORANGE),
   ],
 };
+
+/**
+ * The camp's pieces in the order the scenery lists them (level.ts LAYOUT): the fallen engine, the
+ * one in the lagoon, the floats, the dais, what is round the hearth, the debris, then the scrap.
+ */
+export const CAMP_PIECES: Piece[] = [
+  ...[...FALLEN, ENGINE, ...FLOATS, DAIS].map(pieceOf),
+  ...HEARTH_PROPS,
+  ...[PANEL, CONTAINER, GEAR, LAST, BOGIE, ...Object.values(SCRAP).flat()].map(pieceOf),
+];

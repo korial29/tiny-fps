@@ -1,13 +1,14 @@
 // Landfall's assembly (docs/BEACH.md): red's half, flipped for blue's, the centre line, what the
-// scenery draws, the spawns and the WorldDef. Every piece that notes boxes into `mine` and `line`
-// is imported before LAYOUT reads them.
+// scenery draws, the spawns and the WorldDef. Each generator returns its parts (a brush and the
+// kind the scenery draws on it); this file lists the brushes and the pieces in their fixed orders.
 import type { Brush, Spawn, WorldDef } from '../world';
 import { FOOT, bunker } from './bunker';
 import { FOREST_SOLID } from './forest';
-import { box, both, flip, flipPoint, ghost, line, mine, on, type Piece } from './boxes';
+import { box, both, flip, flipPoint, ghost, on, pieceOf, type Part, type Piece } from './boxes';
 import {
   BOGIE,
   BLADES,
+  CAMP_PIECES,
   CONTAINER,
   DAIS,
   ENGINE,
@@ -32,24 +33,18 @@ import { at, CELL, NODE, walked } from './ground';
 import { ISLES, SPIRE_PARTS, SPIRES, isletOf } from './islets';
 import { CRAGS, TRUNKS } from './rocks';
 import { wing } from './wing';
-import { BACK, centre, GAPS } from './wreck';
+import { BACK, centre, GAPS, LINE } from './wreck';
 
 const [BUNKER_BRUSHES, BUNKER_DEF] = bunker();
 
+/** Red's wing, and the tarpaulins over the camp's racks. */
+const WING = wing();
+const SHELTERS = [...shelter(49, 221), ...shelter(71, 221)];
+const brushOf = (p: Part) => p.brush;
+
 const half: Brush[] = [
-  ...wing(),
-  ...FALLEN,
-  ENGINE,
-  ...FLOATS,
-  DAIS,
-  ...shelter(49, 221),
-  ...shelter(71, 221),
-  PANEL,
-  CONTAINER,
-  GEAR,
-  BOGIE,
-  LAST,
-  ...Object.values(SCRAP).flat(),
+  ...[...WING, ...FALLEN, ENGINE, ...FLOATS, DAIS, ...SHELTERS].map(brushOf),
+  ...[PANEL, CONTAINER, GEAR, BOGIE, LAST, ...Object.values(SCRAP).flat()].map(brushOf),
   // The first palms' trunks.
   ...TRUNKS.map(([x, z, r]) => {
     const y = walked(x, z);
@@ -67,6 +62,9 @@ const half: Brush[] = [
   },
 ];
 
+/** Red's pieces: the camp's (the order it lists them in), the wing's, then the tarpaulins'. */
+const MINE: Piece[] = [...CAMP_PIECES, ...WING.map(pieceOf), ...SHELTERS.map(pieceOf)];
+
 /**
  * What the scenery draws on the map's boxes, both halves, blue's mirrored: the hull's sections
  * (x0, x1, the axis' height), every piece of the wreck and of the camps by kind (skin, deck,
@@ -76,9 +74,9 @@ const half: Brush[] = [
 export const LAYOUT = {
   hull: HULL.sections.map(([x0, x1], n) => [x0, x1, HULL.axis[n]]),
   pieces: [
-    ...line,
-    ...mine,
-    ...mine.map(({ kind, min, max }): Piece => ({
+    ...LINE,
+    ...MINE,
+    ...MINE.map(({ kind, min, max }): Piece => ({
       kind,
       min: [min[0], min[1], ZED - max[2]],
       max: [max[0], max[1], ZED - min[2]],
@@ -106,7 +104,7 @@ const SPAWNS: Spawn[] = [46, 54, 62, 70].flatMap((x): Spawn[] => [
 const team = (red: boolean) => {
   const side = (p: Vec3) => (red ? p : flipPoint(p));
   return {
-    base: side(on(DAIS)),
+    base: side(on(DAIS.brush)),
     spawns: red ? SPAWNS : SPAWNS.map(([x, y, z]): Spawn => [x, y, ZED - z, Math.PI]),
     rack: side(GUNS),
     blade: side(BLADES),
@@ -174,32 +172,32 @@ export const BEACH: WorldDef = {
   teams: [team(true), team(false)],
   // Health: the camp, the strand's west, the hold's door, the first float, the trees; one in each gap.
   packs: both(
-    [on(SCRAP.camp[0]), on(SCRAP.west[2]), on(SCRAP.west[4]), on(FLOATS[0]), on(SCRAP.east[3])],
+    [SCRAP.camp[0], SCRAP.west[2], SCRAP.west[4], FLOATS[0], SCRAP.east[3]].map(p => on(p.brush)),
     ...GAPS.map(({ x, top }): Vec3 => [x, top, MID]),
   ),
   // Ammo: three on the line of debris, three west, three east; two in the hold.
   ammo: both(
     [
-      on(PANEL),
-      on(CONTAINER),
-      on(GEAR),
-      on(SCRAP.west[0]),
-      on(SCRAP.west[1]),
-      on(SCRAP.west[3]),
-      on(SCRAP.east[0]),
-      on(SCRAP.east[1]),
-      on(SCRAP.east[4]),
-    ],
+      PANEL,
+      CONTAINER,
+      GEAR,
+      SCRAP.west[0],
+      SCRAP.west[1],
+      SCRAP.west[3],
+      SCRAP.east[0],
+      SCRAP.east[1],
+      SCRAP.east[4],
+    ].map(p => on(p.brush)),
     [51, HOLD.floor, MID],
     [67, HOLD.floor, MID],
   ),
   // Cells: the camp, the second container, the second float, the trees, the gallery; one in the hold between the doors.
   cells: both(
-    [on(SCRAP.camp[1]), on(LAST), on(FLOATS[1]), on(SCRAP.east[2]), GALLERY],
+    [...[SCRAP.camp[1], LAST, FLOATS[1], SCRAP.east[2]].map(p => on(p.brush)), GALLERY],
     [59, HOLD.floor, MID],
   ),
   // Armour: on the engine in the lagoon, and on the hull's back over the wings.
-  vests: both([on(ENGINE)], [63, BACK[1], MID]),
+  vests: both([on(ENGINE.brush)], [63, BACK[1], MID]),
   // The power-ups (the user, 2026-11-28), seen from the whole beach on the two tall islets behind
   // the tail: the double damage on the nearer, the super armour on the further.
   furies: [[SPIRES[0][0], isletOf(SPIRES[0]).top, MID]],

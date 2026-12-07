@@ -7,7 +7,8 @@
 // not at all. A cell collides when it has two open corners or fewer (gap()... with three it is
 // open): the ground drawn covers every brush, and is past one at most by a chamfer's triangle.
 import { clamp } from '../../shared/maths/clamp';
-import { NX, NZ, S, KICKERS, corner, gap, mask } from '../../shared/moon/rift';
+import { NX, NZ, S, KICKERS } from '../../shared/moon/cracks';
+import { corner, gap, mask } from '../../shared/moon/rift';
 import { raise } from '../../shared/relief';
 import type { Relief } from '../../shared/relief';
 import { TEX } from '../../shared/types';

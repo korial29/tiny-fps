@@ -4,9 +4,9 @@
 // the centre line is the one gap in the crust, and whoever falls in it dies (WorldDef.floor): it
 // keeps Hell from being a fourth way between the camps.
 import type { Brush } from '../world';
-import { mine, on, piece } from './boxes';
+import { brushOf, on, piece } from './boxes';
 import { DEEP } from './chains';
-import { MID, type Vec3 } from './constants';
+import { MID, type Piece, type Vec3 } from './constants';
 import { FRAME, LANE, LEVEL, WING } from './frame';
 import { flight } from './stairs';
 
@@ -15,7 +15,6 @@ export const RIVER = 15;
 
 /** The crust under red's wing, from the river's bank to the wall past the perch. */
 export const CRUST = piece(
-  mine,
   'crust',
   0,
   LEVEL.crust - 1,
@@ -32,7 +31,6 @@ export const CRUST = piece(
  */
 export const CRAG = { z: [133, 137], rise: 0.4, tread: 0.5 };
 export const CRAGS = flight(
-  mine,
   'crag',
   'x',
   -1,
@@ -44,8 +42,8 @@ export const CRAGS = flight(
 );
 
 /** An islet's top: a square box `half` metres either side of (x, z), a metre thick. */
-const islet = (x: number, z: number, half: number, top: number): Brush =>
-  piece(mine, 'islet', x - half, top - 1, z - half, x + half, top, z + half);
+const islet = (x: number, z: number, half: number, top: number): Piece =>
+  piece('islet', x - half, top - 1, z - half, x + half, top, z + half);
 
 /**
  * The islets, red's: small ones (4 m) carry health or ammo, large ones (8 m) armour or a gun. How
@@ -72,4 +70,7 @@ export const HELL: { packs: Vec3[]; ammo: Vec3[]; vests: Vec3[]; flak: Vec3 } = 
   flak: on(ISLETS.forge),
 };
 
-export const hell = (): Brush[] => [CRUST, ...CRAGS, ...Object.values(ISLETS)];
+/** Hell's pieces, in the order they are written. */
+export const HELL_PIECES = [CRUST, ...CRAGS, ...Object.values(ISLETS)];
+
+export const hell = (): Brush[] => HELL_PIECES.map(brushOf);

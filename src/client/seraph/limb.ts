@@ -4,7 +4,8 @@
 import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { swell } from '../../shared/seraph/limb';
-import { lerp, soften } from './mesh';
+import { soften } from './mesh';
+import { lerp } from '../shape/vec';
 import { grid } from '../shape/grid';
 import { TAU } from '../../shared/physics';
 import { old } from './rib';

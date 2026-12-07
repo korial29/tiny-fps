@@ -8,12 +8,11 @@ import type { Vec3 } from '../mesh';
 import { ease } from '../shape/ease';
 import { grid } from '../shape/grid';
 import { sinHash } from '../shape/sinhash';
-import { along } from '../shape/vec';
+import { along, lerp } from '../shape/vec';
 import { ROUND } from './constants';
 import { unturned } from './matter';
 import type { Vert } from './types';
 
-export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const tone = (a: number[], k: number) => a.map(v => v * k);
 
 const hash = (x: number, y: number, z: number) => sinHash(x * 127.1 + y * 311.7 + z * 74.7);

@@ -275,6 +275,7 @@
   "src/room/room.test.ts": 0,
   "src/server/rooms.test.ts": 0.7,
   "src/server/server.test.ts": 0.2,
+  "src/shadowed-defaults.test.ts": 0,
   "src/shared/beach.bot.test.ts": 9.9,
   "src/shared/beach.buggy.test.ts": 0.1,
   "src/shared/beach/bunker.walk.test.ts": 0.1,

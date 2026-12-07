@@ -145,7 +145,7 @@ const BUDGETS = [
   // 385,024 B: the ninja's grapple, approved by the user 2026-12-04.
   // 389,120 B: the blade duel's struggle and sounds, approved by the user 2026-12-04.
   // 393,728 B: Seraphfall's materials and see-through feathers (the user, 2026-12-04).
-  { file: 'dist/index.js', max: 388_864 }, // 388,864 B: the classes' models out of the entry, in their lazy chunk (388,667 B measured, the user, 2026-12-07); before: 434,176 B; 433,152 B until the Landfall forest bound fix: sheer brushes and the canopy height shared (+1,024 B, the user, 2026-12-07); before: 433,408 B until the helper dedup took the copies of the kit's helpers out (−483 B gzip, 2026-12-07); before: 433,152 B until the refactor PR 3's data files (+256 B, the user, 2026-12-06); before: 432,640 B until the refactor PR 7's data files (+512 B, the user, 2026-12-06); before: 432,128 B until the refactor PR 6's data files (+512 B, the user, 2026-12-06); before: 431,616 B until the refactor PR 5's data files (+512 B, the user, 2026-12-06); before: 431,104 B until the refactor PR 2's data files (+512 B, the user, 2026-12-06); before: 421,888 B until the ninja armour detail pass (+9,216 B, the user, 2026-12-06); before: 420,352 B until Highline's look plumbing: lazy decor chunk and shared-chunk split (+1,536 B, the user, 2026-12-06); before: 418,048 B until the steel bow, its third-person renock, its satin steel shading, its sight and its eased draw (+2,304 B, the user, 2026-12-06); before: 417,024 B until the xeno swim animation and swim navigation (+1,024 B, the user, 2026-12-06); before: 413,696 B until Seraphfall's Hell and islets (+1,024 B, the user, 2026-12-06), then the plasma pistol detail pass and the wrist laser (the user, 2026-12-06)
+  { file: 'dist/index.js', max: 359_680 }, // 359,680 B: the classes' pose code out of the entry, in their lazy chunk too (359,577 B measured, 2026-12-07); before: 388,864 B: the classes' models out of the entry, in their lazy chunk (388,667 B measured, the user, 2026-12-07); before: 434,176 B; 433,152 B until the Landfall forest bound fix: sheer brushes and the canopy height shared (+1,024 B, the user, 2026-12-07); before: 433,408 B until the helper dedup took the copies of the kit's helpers out (−483 B gzip, 2026-12-07); before: 433,152 B until the refactor PR 3's data files (+256 B, the user, 2026-12-06); before: 432,640 B until the refactor PR 7's data files (+512 B, the user, 2026-12-06); before: 432,128 B until the refactor PR 6's data files (+512 B, the user, 2026-12-06); before: 431,616 B until the refactor PR 5's data files (+512 B, the user, 2026-12-06); before: 431,104 B until the refactor PR 2's data files (+512 B, the user, 2026-12-06); before: 421,888 B until the ninja armour detail pass (+9,216 B, the user, 2026-12-06); before: 420,352 B until Highline's look plumbing: lazy decor chunk and shared-chunk split (+1,536 B, the user, 2026-12-06); before: 418,048 B until the steel bow, its third-person renock, its satin steel shading, its sight and its eased draw (+2,304 B, the user, 2026-12-06); before: 417,024 B until the xeno swim animation and swim navigation (+1,024 B, the user, 2026-12-06); before: 413,696 B until Seraphfall's Hell and islets (+1,024 B, the user, 2026-12-06), then the plasma pistol detail pass and the wrist laser (the user, 2026-12-06)
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).
@@ -235,9 +235,11 @@ const LAZY = {
   // 20,564 B with its materials, its stairs and its walked bones (the user, 2026-12-04: raise it as needed).
   seraphfall: 23_552,
   // The classes' models (classes/classes.ts, loaded by classes/kit.ts right after the menu's first
-  // picture): the ninja's, the xenomorph's and the Hunter's pieces built once (the user, 2026-12-07).
-  // 52,608 B: 52,580 B as first built, their pose code still in the entry (the user, 2026-12-07).
-  classes: 52_608,
+  // picture): the ninja's, the xenomorph's and the Hunter's pieces built once, and the code that
+  // poses them each frame (the user, 2026-12-07).
+  // 81,664 B: their pose code in too (81,466 B measured, 2026-12-07); before: 52,608 B: 52,580 B as
+  // first built, their pose code still in the entry (the user, 2026-12-07).
+  classes: 81_664,
   // Highline's look (highline/highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
   highline: 15_872,

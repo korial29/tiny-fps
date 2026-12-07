@@ -17,7 +17,7 @@ import { glow } from '../flag/flag';
 import { basis, mix, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { LINK, TUBE, rod } from '../rover/mesh';
-import { char, pose } from '../vehicle/wreck';
+import { arms } from '../weapons/kit';
 import type { Out } from '../verts';
 import { build } from './build';
 import { BEAD, CONE } from './parts';
@@ -72,7 +72,7 @@ export const legs = (r: Rover): number =>
  */
 export const craft = (out: Out, state: Rover, rgb: number[], t: number, lod = 2, n = 0): void => {
   const start = out.length;
-  const r = pose(state);
+  const r = arms.pose(state);
   const whole = r === state;
   const kit = (kits[Math.min(lod, 2)] ??= build(Math.min(lod, 2)));
   const [to, axes] = frame(r);
@@ -136,5 +136,5 @@ export const craft = (out: Out, state: Rover, rgb: number[], t: number, lod = 2,
       glow(out, from, n);
     }
   });
-  char(out, start, state, n);
+  arms.char(out, start, state, n);
 };

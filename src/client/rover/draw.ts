@@ -18,7 +18,7 @@ import type { World } from '../../shared/world';
 import { STRIDE, add, aim, basis, dress, place, segment, smooth, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { char, pose } from '../vehicle/wreck';
+import { arms } from '../weapons/kit';
 import { AT, CARRIER, DAMPER, GEAR, LENS, STEEL, TOWER, YOKE } from './constants';
 import { body } from './body';
 import { LINK, TUBE } from './mesh';
@@ -190,7 +190,7 @@ export const rover = (
 ): void => {
   const k = kit(lod, look);
   const start = out.length;
-  const r = pose(state);
+  const r = arms.pose(state);
   // A wreck's wheels lean in at the top.
   const [cc, sc] = r === state ? [1, 0] : [Math.cos(SPLAY), Math.sin(SPLAY)];
   const [to, axes] = frame(r);
@@ -262,5 +262,5 @@ export const rover = (
     segment(out, TUBE, top, along(DAMPER), F, 1, 0.05, STEEL);
     segment(out, k.coil, along(DAMPER - 0.14), foot, F, 1, 0.075, rgb);
   });
-  char(out, start, state, n);
+  arms.char(out, start, state, n);
 };

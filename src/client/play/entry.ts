@@ -9,6 +9,7 @@ import { BARE, decor, warmSteps } from '../render';
 import type { Decor } from '../render';
 import { stepwise } from '../render/tasks';
 import { loadClasses, withClasses } from '../classes/kit';
+import { loadWeapons, withWeapons } from '../weapons/kit';
 import { createLoader } from '../hud/loading';
 import { createLobby } from '../hud/lobby';
 import { createOverture } from '../overture/overture';
@@ -41,6 +42,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   // The classes' models, in their own chunk (classes/kit.ts): on their way before the character
   // screen or the match asks for them, when the page has not asked already.
   void loadClasses();
+  // The weapons' and vehicles' drawing code too (weapons/kit.ts).
+  void loadWeapons();
   const tally = createTally();
   const emit = (ev: TinyFpsEvent) => listeners[ev].forEach(cb => cb());
   const ws = opts.socket ?? (new WebSocket(opts.url!) as unknown as SocketLike);
@@ -98,11 +101,13 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     let warm = false;
     /** The classes' models are in (classes/kit.ts loadClasses()). */
     let classed = false;
+    /** The weapons' and vehicles' drawing code is in (weapons/kit.ts loadWeapons()). */
+    let armed = false;
     let asked: [number | undefined] | undefined;
     /** Highline's own surfaces are made (City.surfacing()), a layer a task: some 30 ms each, 250 ms in all. */
     let surfaced = false;
     const ready = () => {
-      if (asked && look && warm && surfaced && classed) {
+      if (asked && look && warm && surfaced && classed && armed) {
         start(...asked);
       }
     };
@@ -123,24 +128,27 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     } else {
       got(came);
     }
-    // The classes' models (classes/kit.ts) before the builds, which draw them: on a cold load the
-    // chunk may still be on its way.
+    // The classes' models (classes/kit.ts) and the weapons' code (weapons/kit.ts) before the
+    // builds, which draw them: on a cold load their chunks may still be on their way.
     withClasses(() => {
       classed = true;
-      stepwise(
-        [...warmSteps(buildOf(picked ?? {}, looked(mapOf(key))))],
-        () => {
-          warm = true;
-          ready();
-        },
-        () => !live,
-      );
+      withWeapons(() => {
+        armed = true;
+        stepwise(
+          [...warmSteps(buildOf(picked ?? {}, looked(mapOf(key))))],
+          () => {
+            warm = true;
+            ready();
+          },
+          () => !live,
+        );
+      });
     });
     const start = (period?: number) => {
       if (live) {
         return;
       }
-      if (!look || !warm || !surfaced || !classed) {
+      if (!look || !warm || !surfaced || !classed || !armed) {
         asked = [period ?? asked?.[0]];
         return;
       }

@@ -35,9 +35,10 @@ import { KITS, ROLE } from '../src/shared/kit';
 import type { PlayerState } from '../src/shared/types';
 import type { Pieces } from '../src/client/render/store';
 import { loadClasses } from '../src/client/classes/kit';
+import { loadWeapons } from '../src/client/weapons/kit';
 
-// The classes' models come in their own chunk: the renderer draws them.
-await loadClasses();
+// The classes' models and the weapons' code come in their own chunks: the renderer draws them.
+await Promise.all([loadClasses(), loadWeapons()]);
 
 const q = new URLSearchParams(location.search);
 // A fake clock: every picture is the same from run to run, and headless Chrome is not rushed.

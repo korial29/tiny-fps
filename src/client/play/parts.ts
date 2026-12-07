@@ -18,10 +18,9 @@ import { createGloryFx } from '../sfx/gloryfx';
 import type { createHud } from '../hud/create';
 import type { Controls } from './input';
 import { createKillCam } from './killcam';
-import { createMelee } from '../melee';
 import { createButton } from '../station/button';
 import { createTaunts, speakerOf } from './taunt';
-import { createWrecks } from '../vehicle/wreck';
+import { arms } from '../weapons/kit';
 import { createRadio } from './radio';
 
 /** What the match's parts are made from. */
@@ -80,7 +79,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle }: PartsDep
     id => roster().find(p => p.id == id)?.team,
   );
   // A melee hit's scars, blood, sparks and sounds, and the own one's hit-stop, shake and zoom.
-  const melee = createMelee(world, audio, tracer, fx, beast);
+  const melee = arms.createMelee(world, audio, tracer, fx, beast);
   const taunts = createTaunts(
     audio,
     speaker,
@@ -95,7 +94,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle }: PartsDep
   );
   /** The radio's faces (radio.ts). */
   const radio = createRadio({ world, hud, taunts });
-  const wrecks = createWrecks(world, { tracer, audio, fx });
+  const wrecks = arms.createWrecks(world, { tracer, audio, fx });
   return {
     fx,
     announcer,

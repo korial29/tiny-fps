@@ -16,10 +16,11 @@ import type { Lod } from '../src/client/shape/cache';
 import { MAPS } from '../src/shared/maps';
 import { build } from '../src/shared/world';
 import { loadClasses } from '../src/client/classes/kit';
+import { loadWeapons } from '../src/client/weapons/kit';
 import { kit } from '../src/client/classes/kit';
 
-// The classes' models come in their own chunk: the renderer draws them.
-await loadClasses();
+// The classes' models and the weapons' code come in their own chunks: the renderer draws them.
+await Promise.all([loadClasses(), loadWeapons()]);
 
 const q = new URLSearchParams(location.search);
 let now = 50_000;

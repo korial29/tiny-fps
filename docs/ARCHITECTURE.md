@@ -410,6 +410,16 @@ Code a player only needs later comes in a chunk of its own, loaded with
   chunk is in before the match starts. What the simulation needs of a class
   (its `Kit` numbers, `xeno/feast/constants.ts`, `xeno/crawl.ts`) stays in the
   entry.
+- `weapons` (`src/client/weapons/weapons.ts`): the weapons' and vehicles'
+  drawing code, a melee hit's scars and blood (`melee/`) and the wrecks'
+  debris and smoke (`vehicle/wreck.ts`) (the user, 2026-12-07). The same
+  pattern as `classes`: `weapons/kit.ts` holds `arms`, typed from the chunk
+  with `import type`; `loadWeapons()` (exported by `index.ts`) loads it next
+  to `loadClasses()`, `play/entry.ts` and the lobby's portraits wait for both
+  chunks (`withWeapons()`), `createRenderer()` throws without it, and the
+  tests' setup fills `arms` at once (`test/weapons.ts`). What the simulation
+  uses (`shared/ship`, `shared/rover`) and the guns, the katana and the duel
+  stay in the entry.
 - The maps' scenery (`decor()` in `render/scenery/decor.ts`, see the layout
   above): `moonscape/tranquility.ts`, `landfall/landfall.ts`,
   `seraph/seraphfall.ts`, `highline/highline.ts`.

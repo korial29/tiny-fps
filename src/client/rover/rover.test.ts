@@ -135,6 +135,9 @@ describe('rover', () => {
     // A fresh copy of the module, and of the shapes it counts.
     vi.resetModules();
     const made = vi.mocked((await import('../mesh')).smooth).mock.calls;
+    // The fresh copy reaches the wrecks' code through a fresh registry (weapons/kit.ts): filled as
+    // the tests' setup does.
+    (await import('../weapons/kit')).fillWeapons((await import('../weapons/weapons')).weapons);
     const fresh = await import('./draw');
     const draw = (lod: number, o: Partial<Rover> = {}) => {
       const out: number[] = [];

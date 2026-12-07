@@ -12,24 +12,11 @@ import type { Light } from './render/lights';
 import { STRIDE } from './mesh';
 import { filled } from './render/store';
 import { LAYERS } from './render/textures';
-import { PORTRAIT, MAX_PIXELS, SHADOW, backing, createRenderer, scenery } from './render';
-import type * as Traffic from './city/traffic';
+import { BARE, PORTRAIT, MAX_PIXELS, SHADOW, backing, createRenderer, scenery } from './render';
+import { traffic } from './city/traffic';
 import { duo } from '../../test/teams';
 import { Verts } from './verts';
 import { record } from '../../test/draws';
-
-// The traffic is off unless a test turns it on: the draws below are counted to the vertex.
-const cars = vi.hoisted(() => ({ on: false }));
-vi.mock('./city/traffic', async importOriginal => {
-  const real = await importOriginal<typeof Traffic>();
-  return {
-    ...real,
-    traffic: (def: WorldDef) => {
-      const drive = real.traffic(def);
-      return (...args: Parameters<typeof drive>) => cars.on && drive(...args);
-    },
-  };
-});
 
 type Call = [name: string, ...args: unknown[]];
 
@@ -669,19 +656,17 @@ describe('createRenderer', () => {
   });
 
   describe('traffic', () => {
-    afterEach(() => {
-      cars.on = false;
-    });
-
-    it('draws the cars in view as pieces of the store, in the shadow and the scene alike, and none when it is off', () => {
-      const rd = createRenderer(canvas, ROOM);
-      frame(rd);
+    it("draws the cars in view as pieces of the store, in the shadow and the scene alike, and none without Highline's chunk", () => {
+      vi.spyOn(Date, 'now').mockReturnValue(161e3);
+      const look = (d = BARE) => {
+        const rd = createRenderer(canvas, ROOM, d);
+        calls.length = 0;
+        rd.frame([1, 100, 1], 0, -Math.PI / 2, [], new Map(), createEffects(), []);
+      };
+      look();
       expect(draws()[1][1]).toBe(FLOOR_VERTS);
       expect(draws(true)).toEqual([]);
-      calls.length = 0;
-      cars.on = true;
-      vi.spyOn(Date, 'now').mockReturnValue(161e3);
-      rd.frame([1, 100, 1], 0, -Math.PI / 2, [], new Map(), createEffects(), []);
+      look({ ...BARE, traffic });
       // Not in the frame's own vertices: each car is a piece (store.ts), in whole triangles.
       const [depth, world] = draws();
       expect(depth[1]).toBe(FLOOR_VERTS);

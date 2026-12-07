@@ -11,23 +11,9 @@ import { createEffects } from './play/effects';
 import type { Light } from './render/lights';
 import { STRIDE } from './mesh';
 import { SHADOW, createRenderer, daylight, scenery, sunAt, sunProj } from './render';
-import type * as Traffic from './city/traffic';
 import { duo } from '../../test/teams';
 import { Verts } from './verts';
 import { record } from '../../test/draws';
-
-// The traffic is off unless a test turns it on: the draws below are counted to the vertex.
-const cars = vi.hoisted(() => ({ on: false }));
-vi.mock('./city/traffic', async importOriginal => {
-  const real = await importOriginal<typeof Traffic>();
-  return {
-    ...real,
-    traffic: (def: WorldDef) => {
-      const drive = real.traffic(def);
-      return (...args: Parameters<typeof drive>) => cars.on && drive(...args);
-    },
-  };
-});
 
 type Call = [name: string, ...args: unknown[]];
 

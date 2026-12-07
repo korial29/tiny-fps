@@ -99,6 +99,12 @@ export type Decor = {
   city?: City;
   /** Fires drawn only, with the map's (smoke.ts plumes()): Landfall's among its burnt trees, which its chunk brings. */
   blazes?: number[][];
+  /** The sand and the far island (landfall/shore.ts shore()), drawn before Decor.land, which its chunk brings: Landfall's. */
+  sand?: number[];
+  /** The sea (landfall/shore.ts lagoon()), drawn last and blended, which its chunk brings: Landfall's lagoon. */
+  sea?: number[];
+  /** The smoke and fires, the map's and Decor.blazes (landfall/smoke.ts plumes()), drawn blended, which its chunk brings: Landfall's. */
+  smoke?: number[];
   /** Seraphfall's embers and feathers drawn each frame (seraph-sky/motes.ts createMotes()), which its chunk brings. */
   /**
    * The drawer of a city's traffic (city/traffic.ts traffic()), which Highline's chunk brings: the

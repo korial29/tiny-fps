@@ -9,7 +9,7 @@ import { build } from '../../shared/world';
 import type { WorldDef } from '../../shared/world';
 import { STRIDE } from '../mesh';
 import { GRANITE } from './granite';
-import { FRAG, decor, fragOf, scenery } from '../render';
+import { BARE, FRAG, decor, fragOf, scenery } from '../render';
 import { LUMPS, STREWN } from './data';
 import { LIFT, SAND, SEA } from './data';
 import { lagoon, shore } from './shore';
@@ -150,8 +150,8 @@ describe('the shore', () => {
   });
 
   it('ends the scenery with the sea, which the renderer draws apart', () => {
-    const v = scenery(build(SLOPED));
     const sea = lagoon(SLOPED);
+    const v = scenery(build(SLOPED), { ...BARE, sand: shore(SLOPED), sea });
     expect(v.slice(-sea.length)).toEqual(sea);
     // Nothing else on the sea's layer: only that range is blended.
     expect(v.slice(0, -sea.length).filter((_, i) => i % STRIDE === 8)).not.toContain(SEA);

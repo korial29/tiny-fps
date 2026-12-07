@@ -16,8 +16,6 @@ import {
   BEACH_SPEC,
   BEACH_SURFACE,
 } from './glsl';
-import { lagoon, shore } from './shore';
-import { plumes } from './smoke';
 
 export const BEACH_SCENERY: MapScenery = {
   of: def => def.scenery === 'beach',
@@ -31,7 +29,7 @@ export const BEACH_SCENERY: MapScenery = {
   scenery: (world, d) => ({
     ...landOf(
       world,
-      [shore(world.def), d.land],
+      [d.sand ?? [], d.land],
       [
         {
           role: 'grass',
@@ -39,8 +37,8 @@ export const BEACH_SCENERY: MapScenery = {
           tiles: { size: GRASS_TILE, reach: GRASS_REACH, low: d.grassFar ?? 0, far: GRASS_FAR },
         },
         { role: 'glass', v: d.glass ?? [] },
-        { role: 'smoke', v: plumes(world.def, d.blazes) },
-        { role: 'sea', v: lagoon(world.def) },
+        { role: 'smoke', v: d.smoke ?? [] },
+        { role: 'sea', v: d.sea ?? [] },
       ],
     ),
     // The palms, by instance (render/instanced/).

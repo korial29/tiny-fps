@@ -6,7 +6,8 @@ import type { Body } from '../physics';
 import type { PlayerState, Rover } from '../types';
 import type { World } from '../world';
 import type { Vec3 } from './constants';
-import { ROVER, clamp, min, max, abs, sqrt } from './constants';
+import { clamp } from '../maths/clamp';
+import { ROVER, min, max, abs, sqrt } from './constants';
 import { footprint, hulls } from './geometry';
 
 /**

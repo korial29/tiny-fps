@@ -4,7 +4,8 @@ import { shipBodies, shipHull } from '../ship/bodies';
 import type { Body } from '../physics';
 import type { PlayerState, Rover } from '../types';
 import type { World } from '../world';
-import { ROVER, AI, BI, DROP, f32, clamp, sin, cos } from './constants';
+import { clamp } from '../maths/clamp';
+import { ROVER, AI, BI, DROP, f32, sin, cos } from './constants';
 import type { Vec3 } from './constants';
 
 /**

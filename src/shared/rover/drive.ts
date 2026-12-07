@@ -16,7 +16,8 @@ import { pilot } from '../ship/pilot';
 import { KEY } from '../types';
 import type { Input, Rover } from '../types';
 import type { World } from '../world';
-import { ROVER, AI, BI, DROP, FLOATS, DT, f32, clamp, cos, min, max, abs, sqrt } from './constants';
+import { clamp } from '../maths/clamp';
+import { ROVER, AI, BI, DROP, FLOATS, DT, f32, cos, min, max, abs, sqrt } from './constants';
 import { at, corners, hulls } from './geometry';
 
 /**

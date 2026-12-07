@@ -3,13 +3,12 @@
 // four channels for one fetch: worked out in the shader by hashes instead, it made the
 // materials cost an M2 three times as much (docs/SERAPH.md "Materials").
 
+import { lehmer } from '../../shared/maths/rng';
+
 /** Texels along the cube's side: it repeats past them. */
 export const GRAIN = 32;
 
 export const grain = (): Uint8Array => {
-  let seed = 7;
-  return Uint8Array.from(
-    { length: GRAIN ** 3 * 4 },
-    () => (seed = (seed * 16807) % 2147483647) >> 16,
-  );
+  const next = lehmer(7);
+  return Uint8Array.from({ length: GRAIN ** 3 * 4 }, () => next() >> 16);
 };

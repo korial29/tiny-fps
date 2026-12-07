@@ -7,6 +7,7 @@ import { STRIDE, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { ease } from '../shape/ease';
 import { grid } from '../shape/grid';
+import { sinHash } from '../shape/sinhash';
 import { along } from '../shape/vec';
 import { ROUND } from './constants';
 import { unturned } from './matter';
@@ -16,10 +17,7 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const blend = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
 export const tone = (a: number[], k: number) => a.map(v => v * k);
 
-const hash = (x: number, y: number, z: number) => {
-  const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
-  return s - Math.floor(s);
-};
+const hash = (x: number, y: number, z: number) => sinHash(x * 127.1 + y * 311.7 + z * 74.7);
 /** A number in 0 to 1 that changes with `i`: what one feather, one link has of its own. */
 export const rnd = (i: number, k = 0) => hash(i, k, 7.3);
 /** Smooth noise in 0 to 1, a metre a cell: the mottle of bone and iron, read at the vertices. */

@@ -1,6 +1,6 @@
-import type { PlayerState, Rover } from '../shared/types';
-import type { World } from '../shared/world';
-import type { Renderer } from './render';
+import type { PlayerState, Rover } from '../../shared/types';
+import type { World } from '../../shared/world';
+import type { Renderer } from '../render';
 import type { targetingPhysics } from './targeting-physics';
 
 type Vec3 = [number, number, number];

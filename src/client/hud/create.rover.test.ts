@@ -10,8 +10,8 @@ import { HUD_CSS } from './css';
 import { GLORY_ACT } from './text';
 import { boarding, kmh } from './format';
 import { createHud } from './create';
-import { createTargeting } from '../targeting';
-import { targetingPhysics } from '../targeting-physics';
+import { createTargeting } from '../vehicle/targeting';
+import { targetingPhysics } from '../vehicle/targeting-physics';
 import type { Hud } from './types';
 
 describe('the rover on the HUD', () => {

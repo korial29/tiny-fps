@@ -8,7 +8,7 @@ import type { createPredictor } from './predict';
 import type { createPacing } from './pacing';
 import type { Lobby } from '../hud/lobby';
 import type { Overture } from '../overture/overture';
-import type { createTargeting } from '../targeting';
+import type { createTargeting } from '../vehicle/targeting';
 import type { Renderer } from '../render';
 import type { createWatch } from './watch';
 import type { createHunter } from './hunter';

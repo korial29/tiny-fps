@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { BOLT_SPEED } from '../shared/constants/guns';
-import { MOON } from '../shared/moon';
-import { spawn } from '../shared/physics';
-import { aimOf } from '../shared/rover/guns';
-import { SHIP } from '../shared/ship/constants';
-import { dock } from '../shared/ship/bodies';
-import { MODE, NOBODY } from '../shared/types';
-import { build } from '../shared/world';
-import { project, viewProj } from './render';
+import { BOLT_SPEED } from '../../shared/constants/guns';
+import { MOON } from '../../shared/moon';
+import { spawn } from '../../shared/physics';
+import { aimOf } from '../../shared/rover/guns';
+import { SHIP } from '../../shared/ship/constants';
+import { dock } from '../../shared/ship/bodies';
+import { MODE, NOBODY } from '../../shared/types';
+import { build } from '../../shared/world';
+import { project, viewProj } from '../render';
 import { intercept, shipTargeting } from './targeting';
 import { targetingPhysics } from './targeting-physics';
 

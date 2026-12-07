@@ -18,7 +18,7 @@ import { STEPS } from '../hud/loading';
 import { createLobby } from '../hud/lobby';
 import type { Overture } from '../overture/overture';
 import type { Renderer } from '../render';
-import { targetingPhysics } from '../targeting-physics';
+import { targetingPhysics } from '../vehicle/targeting-physics';
 import { SHELL } from './shell';
 import { createHunter } from './hunter';
 import { createMind } from './mind';
@@ -80,7 +80,7 @@ export const play = (
 
   const world = build(looked(mapOf(key)));
   if (world.def.rovers?.length || world.def.ships?.length) {
-    import('../targeting')
+    import('../vehicle/targeting')
       .then(
         ({ createTargeting }) => (s.targeting = createTargeting(screen, world, targetingPhysics)),
       )

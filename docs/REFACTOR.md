@@ -225,11 +225,11 @@ physics green, one 8-minute bot match against master on the map
 
 | PR | Name | State |
 | --- | --- | --- |
-| 1 | kit | done on `feature/refactor-1-kit` (pilot, maths, kit, fingerprint, docs); not merged |
-| 2 | fighters | done on `feature/refactor-2-fighters` (ninja, xeno, hunter, soldier, gait, ragdoll: numbers in data files, kit helpers), identical geometry and poses; `dist/index.js` 431670 B gzip (+1609 B), its budget raised to 431872 B (the user, 2026-12-06); not merged |
-| 3 | bodies | todo |
-| 4 | gear | todo |
-| 5 | city-moon | todo |
-| 6 | beach-seraph | todo |
-| 7 | maps | done on `feature/refactor-7-maps`, not merged: Highline's layout and generators in `shared/highline/`; the moon's tables in `moon/layout.ts`, `moon/cracks.ts`, `moon/dome.ts`, its base generators in `moon/hall.ts`, one `box` for moon and station; Landfall's and Seraphfall's pieces composed explicitly instead of noted into module lists (Seraphfall's `LAYOUT` order no longer depends on the first import); every brush, relief, nav, grid and exported table bit-identical (891 fingerprints equal), bot matches identical to master on the four maps; `dist/index.js` 432382 B gzip (+350 B, budget 432384 B), `dist/local.js` 84573 B (+213 B, budget 84736 B) |
-| 8 | layout | todo |
+| 1 | kit | merged (#651): pilot, maths, kit, fingerprint, docs |
+| 2 | fighters | merged (#653), done on `feature/refactor-2-fighters` (ninja, xeno, hunter, soldier, gait, ragdoll: numbers in data files, kit helpers), identical geometry and poses; `dist/index.js` 431670 B gzip (+1609 B), its budget raised to 431872 B (the user, 2026-12-06) |
+| 3 | bodies | merged (#657) |
+| 4 | gear | merged (#652) |
+| 5 | city-moon | merged (#654) |
+| 6 | beach-seraph | merged (#655) |
+| 7 | maps | merged (#656), done on `feature/refactor-7-maps`: Highline's layout and generators in `shared/highline/`; the moon's tables in `moon/layout.ts`, `moon/cracks.ts`, `moon/dome.ts`, its base generators in `moon/hall.ts`, one `box` for moon and station; Landfall's and Seraphfall's pieces composed explicitly instead of noted into module lists (Seraphfall's `LAYOUT` order no longer depends on the first import); every brush, relief, nav, grid and exported table bit-identical (891 fingerprints equal), bot matches identical to master on the four maps; `dist/index.js` 432382 B gzip (+350 B, budget 432384 B), `dist/local.js` 84573 B (+213 B, budget 84736 B) |
+| 8 | layout | this branch (`feature/refactor-8-layout`): flat `src/client` files moved into feature folders, run-time import cycles broken, cycle check in `npm run lint`, paths updated |

@@ -232,4 +232,4 @@ physics green, one 8-minute bot match against master on the map
 | 5 | city-moon | merged (#654) |
 | 6 | beach-seraph | merged (#655) |
 | 7 | maps | merged (#656), done on `feature/refactor-7-maps`: Highline's layout and generators in `shared/highline/`; the moon's tables in `moon/layout.ts`, `moon/cracks.ts`, `moon/dome.ts`, its base generators in `moon/hall.ts`, one `box` for moon and station; Landfall's and Seraphfall's pieces composed explicitly instead of noted into module lists (Seraphfall's `LAYOUT` order no longer depends on the first import); every brush, relief, nav, grid and exported table bit-identical (891 fingerprints equal), bot matches identical to master on the four maps; `dist/index.js` 432382 B gzip (+350 B, budget 432384 B), `dist/local.js` 84573 B (+213 B, budget 84736 B) |
-| 8 | layout | this branch (`feature/refactor-8-layout`): flat `src/client` files moved into feature folders, run-time import cycles broken, cycle check in `npm run lint`, paths updated |
+| 8 | layout | #658: flat `src/client` files moved into feature folders, run-time import cycles broken, cycle check in `npm run lint`, paths updated |

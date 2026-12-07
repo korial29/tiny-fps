@@ -4,7 +4,7 @@
 // The pack is built once per level of detail in the chest joint's frame (rest pose, metres, +z the
 // back); the hose is built each frame between the head and the chest, which move apart.
 import { TAU } from '../shared/physics';
-import { GLOW, glow } from './flag';
+import { GLOW, glow } from './flag/flag';
 import { loft, pow, quad, sheet, sub, unit } from './helmet/maths';
 import { shrunk } from './helmet/constants';
 import { GLOSS, STRIDE, aim, cross, place } from './mesh';

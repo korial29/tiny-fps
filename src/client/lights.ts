@@ -3,9 +3,9 @@
 // colour. The list, its caps and its shadow slots stay for effects to come. No DOM, no GL.
 import { NOBODY } from '../shared/types';
 import type { PlayerState, Rover } from '../shared/types';
-import { teamRgb } from './flag';
+import { teamRgb } from './flag/flag';
 import { isFfa } from './survival/look';
-import type { CtfScene } from './flag';
+import type { CtfScene } from './flag/flag';
 import { basis } from './mesh';
 import type { Vec3 } from './mesh';
 import { headlights } from './rover/draw';

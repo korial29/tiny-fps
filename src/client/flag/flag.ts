@@ -2,19 +2,19 @@
 // a cloth that waves), as triangles in the renderer's vertex format (mesh.ts). Pure functions of the
 // state and the clock, no state, no DOM, no GL. Everything is lit and casts a shadow, but the rings
 // and the pole tips (layer -2), which glow.
-import { FLAG_REACH } from '../shared/constants/core';
-import { teamColor } from './survival/look';
-import { FLAG } from '../shared/types';
-import type { FlagState, PlayerState } from '../shared/types';
-import { STRIDE, place, segment, solid } from './mesh';
-import type { Vec3 } from './mesh';
-import type { RackSet } from './props';
-import { axis, turn } from './rig';
-import type { Quat } from './rig';
-import { room } from './verts';
-import { quadTris } from './render/prims/quad';
-import { ringQuads } from './render/prims/ring';
-import type { Out } from './verts';
+import { FLAG_REACH } from '../../shared/constants/core';
+import { teamColor } from '../survival/look';
+import { FLAG } from '../../shared/types';
+import type { FlagState, PlayerState } from '../../shared/types';
+import { STRIDE, place, segment, solid } from '../mesh';
+import type { Vec3 } from '../mesh';
+import type { RackSet } from '../props';
+import { axis, turn } from '../rig';
+import type { Quat } from '../rig';
+import { room } from '../verts';
+import { quadTris } from '../render/prims/quad';
+import { ringQuads } from '../render/prims/ring';
+import type { Out } from '../verts';
 
 /** One flag to draw. */
 export interface FlagDraw {

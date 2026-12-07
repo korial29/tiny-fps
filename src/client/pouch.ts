@@ -1,7 +1,7 @@
 // The pouch the spare batteries come from (the user, 2026-11-09: a small pouch on the hip, under the
 // jacket; nothing on the chest): on the left hip at the belt, the top of a spare battery glowing at
 // its mouth. Drawn with the pelvis, on the own body and the others'.
-import { glow as lit } from './flag';
+import { glow as lit } from './flag/flag';
 import { AT_POUCH, BROUGHT, TAKEN, ease, span } from './gun/reload';
 import { add, cross, dot, dress, mix, place, smooth, sub, unit } from './mesh';
 import type { Vec3 } from './mesh';

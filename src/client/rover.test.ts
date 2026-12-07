@@ -8,7 +8,7 @@ import { NOBODY, TEX } from '../shared/types';
 import type { Rover } from '../shared/types';
 import { build } from '../shared/world';
 import type { Brush, World } from '../shared/world';
-import { GLOW } from './flag';
+import { GLOW } from './flag/flag';
 import { SHINE, STRIDE, basis } from './mesh';
 import type { Vec3 } from './mesh';
 import type * as Mesh from './mesh';

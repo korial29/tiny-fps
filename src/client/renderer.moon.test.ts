@@ -13,7 +13,7 @@ import type { Brush, World, WorldDef } from '../shared/world';
 import { craft } from './craft/assembly';
 import { createEffects } from './effects';
 import { HEAVENS } from './moonscape';
-import { teamRgb } from './flag';
+import { teamRgb } from './flag/flag';
 import { BEAM_RANGE } from './lights';
 import { SHINE, STRIDE } from './mesh';
 import { headlights, rover } from './rover/draw';

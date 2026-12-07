@@ -3,7 +3,7 @@
 // it is, so nothing here is in a team's colour. Drawn only: thin, or out of a player's way.
 import { HEAD, MODULES, MOUTHS, TUBES, WALL } from '../../shared/moonbase';
 import { TAU } from '../../shared/physics';
-import { glow } from '../flag';
+import { glow } from '../flag/flag';
 import { STRIDE, dress, place, segment, smooth, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { UP, box, face, lit } from '../brick';

@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { FLAG_REACH, TEAM_COLOR } from '../shared/constants/core';
-import { STILL } from '../shared/physics';
-import { FLAG, TEAM } from '../shared/types';
-import type { FlagState, PlayerState } from '../shared/types';
+import { FLAG_REACH, TEAM_COLOR } from '../../shared/constants/core';
+import { STILL } from '../../shared/physics';
+import { FLAG, TEAM } from '../../shared/types';
+import type { FlagState, PlayerState } from '../../shared/types';
 import { POLE, base, flag, flagDraws, teamRgb, tri } from './flag';
 import type { FlagDraw } from './flag';
-import { STRIDE } from './mesh';
-import type { Vec3 } from './mesh';
-import { axis } from './rig';
-import type { Quat } from './rig';
-import { Verts } from './verts';
+import { STRIDE } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { axis } from '../rig';
+import type { Quat } from '../rig';
+import { Verts } from '../verts';
 
 it('writes identical triangle vertices to the frame and a plain array', () => {
   const plain: number[] = [42];

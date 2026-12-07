@@ -5,7 +5,7 @@
 // their lane and their order; at the end of a road a car is carried back to its start, out in the
 // haze.
 import type { WorldDef } from '../../shared/world';
-import { glow, tri } from '../flag';
+import { glow, tri } from '../flag/flag';
 import { place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { ease } from '../shape/ease';

@@ -5,7 +5,7 @@
 import { GRAB_MAX } from '../shared/constants/movement';
 import { STEP_H } from '../shared/constants/core';
 import type { Brush, WorldDef } from '../shared/world';
-import { teamRgb } from './flag';
+import { teamRgb } from './flag/flag';
 import { isFfa } from './survival/look';
 import type { Vec3 } from './mesh';
 import type { Out } from './verts';

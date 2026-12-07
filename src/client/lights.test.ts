@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { STILL } from '../shared/physics';
 import { NOBODY } from '../shared/types';
 import type { PlayerState, Rover } from '../shared/types';
-import type { FlagDraw } from './flag';
+import type { FlagDraw } from './flag/flag';
 import { BEAM_DIP, BEAM_RANGE, LIGHT, MAX_LIGHTS, beams, gather } from './lights';
 import type { Scene } from './lights';
 import { basis } from './mesh';

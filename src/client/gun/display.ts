@@ -1,7 +1,7 @@
 // The gun displays: the digits, the counter, the LCD, the scope and the smoke.
 import { CHARGE_MAX, NADE_MAX } from '../../shared/constants/guns';
 import { TAU } from '../../shared/physics';
-import { glow as lit, tri } from '../flag';
+import { glow as lit, tri } from '../flag/flag';
 import { place, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';

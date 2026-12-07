@@ -1,7 +1,7 @@
 // The Hunter's wrist laser: a slim pewter body strapped on the thumb's side of his right bracer
 // (mount.ts), a hooked blade over three thin barrels that turn round a lit core. frame.ts has its
 // place on the arm. No DOM.
-import { glow } from '../../flag';
+import { glow } from '../../flag/flag';
 import { SHINE } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { bronze, graphite, silver } from '../constants';

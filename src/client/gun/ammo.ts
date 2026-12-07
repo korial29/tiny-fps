@@ -1,6 +1,6 @@
 // The ammunition models: the rifle cell, the rail gun battery and the capsule.
 import { TAU } from '../../shared/physics';
-import { tri } from '../flag';
+import { tri } from '../flag/flag';
 import { GLOSS } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { tube } from './loft';

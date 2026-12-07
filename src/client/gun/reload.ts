@@ -2,7 +2,7 @@
 import { FLAK_RELOAD } from '../../shared/flak/constants';
 import { GUN_RELOAD, RAIL_MAX, RAIL_RELOAD, RIFLE_RELOAD } from '../../shared/constants/guns';
 import type { PlayerState } from '../../shared/types';
-import { glow as lit } from '../flag';
+import { glow as lit } from '../flag/flag';
 import { add, aim, dress, place, smooth, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { axis, turn } from '../rig';

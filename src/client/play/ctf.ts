@@ -1,6 +1,6 @@
 import type { PlayerState, Snapshot } from '../../shared/types';
 import type { build } from '../../shared/world';
-import { flagDraws } from '../flag';
+import { flagDraws } from '../flag/flag';
 import { packsOf } from '../props';
 import type { RackSet } from '../props';
 

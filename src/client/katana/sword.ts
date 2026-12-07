@@ -1,4 +1,4 @@
-import { glow as lit, tri } from '../flag';
+import { glow as lit, tri } from '../flag/flag';
 import { button, grip } from '../gun/reload';
 import { dim, place } from '../mesh';
 import type { Vec3 } from '../mesh';

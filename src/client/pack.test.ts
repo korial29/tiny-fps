@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GLOW } from './flag';
+import { GLOW } from './flag/flag';
 import { GLOSS, STRIDE } from './mesh';
 import type { Vec3 } from './mesh';
 import { shrunk } from './helmet/constants';

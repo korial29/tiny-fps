@@ -2,7 +2,7 @@
 // built from rings, and the hands that cut with it: where the grip goes in each of the three cuts.
 // Model space has the right hand's grip at the origin, x right, y up, the point toward -z (like
 // gun.ts); place() carries it to the world. No DOM.
-import { glow as lit } from '../flag';
+import { glow as lit } from '../flag/flag';
 import type { Vec3 } from '../mesh';
 import { BASE, TALL, TIP } from './constants';
 import { facets as loft, section } from '../shape/sweep';

@@ -1,4 +1,4 @@
-import { tri } from '../flag';
+import { tri } from '../flag/flag';
 import { STRIDE, TWILL, cross, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn } from '../rig';

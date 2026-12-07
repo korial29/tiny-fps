@@ -2,7 +2,7 @@
 // it), the health packs (a white box with a glowing green cross, bobbing) and the armour. Pure functions of the
 // place and the clock, in the renderer's vertex format. Lit and shadowed, but the glow parts.
 import { RACK_R } from '../shared/constants/guns';
-import { GLOW, glow, ring, tri } from './flag';
+import { GLOW, glow, ring, tri } from './flag/flag';
 import { flakShut } from './gun/flak';
 import { launcherWhole } from './gun/rocket/launcher';
 import { gun } from './gun/sidearm';

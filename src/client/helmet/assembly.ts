@@ -7,7 +7,7 @@
 // blocks down the sides; a ring at the neck. A pure function of the head joint's place: no state,
 // no DOM. Built once per level of detail, in the head's own frame (the head joint's rest pose,
 // metres, -z the front) and appended where the head is.
-import { GLOW, glow } from '../flag';
+import { GLOW, glow } from '../flag/flag';
 import { aim, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn } from '../rig';

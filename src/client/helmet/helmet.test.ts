@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LIMB } from '../../shared/types';
-import { GLOW } from '../flag';
+import { GLOW } from '../flag/flag';
 import { SCALE, SHELL, WRAP, shrunk } from './constants';
 import { band, inside, uOf } from './maths';
 import { helmet } from './assembly';

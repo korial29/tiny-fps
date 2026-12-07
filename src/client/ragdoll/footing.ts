@@ -2,11 +2,11 @@
 // execution's kneel went through the roof): a hand or a foot under it is reached back up onto it,
 // the knee or the elbow kept on its side; whatever is still under it then lifts the whole body. The
 // skin is judged by its joints and how far it stands round each (RADII). Pure, no DOM.
-import { reach } from './body/reach';
-import { add, sub } from './mesh';
-import type { Vec3 } from './mesh';
-import { JOINT as J, JOINTS, solve, turn } from './rig';
-import type { Pose } from './rig';
+import { reach } from '../body/reach';
+import { add, sub } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { JOINT as J, JOINTS, solve, turn } from '../rig';
+import type { Pose } from '../rig';
 
 /** More round every joint but the soles' points: the armour stands off the skin. */
 export const MARGIN = 0.035;

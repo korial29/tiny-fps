@@ -7,26 +7,26 @@
 // piece either, a spray of its acid blood at the cut and drops out of the stump. A Hunter's kill
 // (PlayerState.shred) takes the head and all four limbs: thrown as pieces by the harpoon, burst in
 // blood (acid on a xenomorph) by his pistol or shoulder cannon. Changes no rule. No DOM.
-import { GRAVITY } from '../shared/constants/core';
-import { ROLE } from '../shared/kit';
-import { LIMB } from '../shared/types';
-import type { Choice, PlayerState } from '../shared/types';
-import { ray } from '../shared/world';
-import type { World } from '../shared/world';
-import type { Tracer } from './beams';
-import type { Gait } from './gait/types';
-import { STRIDE, add, sub, unit } from './mesh';
-import type { Vec3 } from './mesh';
-import { JOINT as J, axis, mul, solve, turn } from './rig';
-import type { Quat } from './rig';
-import { hands } from './body/hands';
-import { REGION, palette } from './skin/head';
-import { SHRED, capOf, cut, skin } from './skin/pose';
-import { gash } from './skin/gash';
-import type { Skin } from './skin/lofts';
-import { cutAt, hunterOf, limbPoints } from './soldier/maimed';
-import { Verts, room } from './verts';
-import type { Out } from './verts';
+import { GRAVITY } from '../../shared/constants/core';
+import { ROLE } from '../../shared/kit';
+import { LIMB } from '../../shared/types';
+import type { Choice, PlayerState } from '../../shared/types';
+import { ray } from '../../shared/world';
+import type { World } from '../../shared/world';
+import type { Tracer } from '../beams';
+import type { Gait } from '../gait/types';
+import { STRIDE, add, sub, unit } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { JOINT as J, axis, mul, solve, turn } from '../rig';
+import type { Quat } from '../rig';
+import { hands } from '../body/hands';
+import { REGION, palette } from '../skin/head';
+import { SHRED, capOf, cut, skin } from '../skin/pose';
+import { gash } from '../skin/gash';
+import type { Skin } from '../skin/lofts';
+import { cutAt, hunterOf, limbPoints } from '../soldier/maimed';
+import { Verts, room } from '../verts';
+import type { Out } from '../verts';
 
 /** How closed the hand of an arm cut off is (hand() in body.ts). */
 export const LIMP = 0.35;

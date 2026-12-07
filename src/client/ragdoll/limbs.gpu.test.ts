@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { MAPS } from '../shared/maps';
-import { spawn } from '../shared/physics';
-import { ROLE } from '../shared/kit';
-import { LIMB } from '../shared/types';
-import { build } from '../shared/world';
-import { STRIDE } from './mesh';
-import { animate } from './soldier/animate';
-import { soldier } from './soldier/draw';
-import type { Runner } from './soldier/types';
-import { cut } from './skin/pose';
-import { pose } from '../../test/flesh';
-import type { Pieces } from './store';
+import { MAPS } from '../../shared/maps';
+import { spawn } from '../../shared/physics';
+import { ROLE } from '../../shared/kit';
+import { LIMB } from '../../shared/types';
+import { build } from '../../shared/world';
+import { STRIDE } from '../mesh';
+import { animate } from '../soldier/animate';
+import { soldier } from '../soldier/draw';
+import type { Runner } from '../soldier/types';
+import { cut } from '../skin/pose';
+import { pose } from '../../../test/flesh';
+import type { Pieces } from '../store';
 
 const world = build(MAPS.highline);
 

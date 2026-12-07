@@ -11,7 +11,7 @@ import type { Fours } from '../xeno/fours';
 import type { Swim } from '../xeno/swim/swim';
 import type { Gait, Seat } from '../gait/types';
 import type { Ease } from '../hunter/motion';
-import type { Piece } from '../limbs';
+import type { Piece } from '../ragdoll/limbs';
 import type { Vec3 } from '../mesh';
 import type { solve } from '../rig';
 import type { Pose, Quat } from '../rig';

@@ -17,7 +17,7 @@ import { blendHunter, hunterPose, stripSwing } from '../hunter/animation';
 import { repaint } from '../hunter/paint';
 import { PARRY_IN } from '../katana/poses';
 import { cutting } from '../katana/progress';
-import { piece, placed } from '../limbs';
+import { piece, placed } from '../ragdoll/limbs';
 import { CLOTH, dress } from '../ninja/mask';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';

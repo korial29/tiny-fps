@@ -9,7 +9,7 @@ import { ROLE } from '../../shared/kit';
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
-import type { Piece } from '../limbs';
+import type { Piece } from './limbs';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 import { fried } from '../soldier/grasp';

@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { DOWN_TICKS } from '../shared/constants/guns';
-import { EXEC, GLORY_TICKS } from '../shared/constants/health';
-import { felled } from '../shared/gun';
-import { ROLE } from '../shared/kit';
-import { STILL } from '../shared/physics';
-import { FALL, LIMB } from '../shared/types';
-import type { PlayerState } from '../shared/types';
+import { DOWN_TICKS } from '../../shared/constants/guns';
+import { EXEC, GLORY_TICKS } from '../../shared/constants/health';
+import { felled } from '../../shared/gun';
+import { ROLE } from '../../shared/kit';
+import { STILL } from '../../shared/physics';
+import { FALL, LIMB } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
 import { MARGIN, RADII, footing } from './footing';
-import { STRIDE } from './mesh';
-import { JOINT as J, JOINTS, axis, rest, solve } from './rig';
-import { animate } from './soldier/animate';
-import { soldier } from './soldier/draw';
-import type { Runner } from './soldier/types';
+import { STRIDE } from '../mesh';
+import { JOINT as J, JOINTS, axis, rest, solve } from '../rig';
+import { animate } from '../soldier/animate';
+import { soldier } from '../soldier/draw';
+import type { Runner } from '../soldier/types';
 
 const state = (id: number, over: Partial<PlayerState>): PlayerState => ({
   id,

@@ -22,7 +22,7 @@ import { kneel, raised, topple } from '../xeno/feast/prey';
 import { breathing } from '../xeno/feast/suffer';
 import { follow, lunge } from '../xeno/feast/lunge';
 import { pummel } from '../xeno/feast/pummel';
-import { footing } from '../footing';
+import { footing } from '../ragdoll/footing';
 import { posed } from '../ragdoll/create';
 import { FOOT_UP } from '../xeno/fours';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';

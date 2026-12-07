@@ -69,7 +69,7 @@ const solid = (): Brush[] => {
       continue;
     }
     for (const [a, b, foot] of columns[from]) {
-      out.push({ ...ghost(box(xs[from], foot, a, xs[i], 40, b, STONE)), slick: true });
+      out.push({ ...ghost(box(xs[from], foot, a, xs[i], 40, b, STONE)), slick: true, sheer: true });
     }
     from = i;
   }

@@ -161,7 +161,8 @@ export const floors = (w: World): Poly[] => {
         ].map(([x, z]) => ground(w, x, z));
         [lo, hi] = [Math.min(...gs), Math.max(...gs)];
       }
-      const top = b.max[1];
+      // A bound no body gets over (Brush.sheer) stands to the sky beside every floor.
+      const top = b.sheer ? Infinity : b.max[1];
       // Under the floor, over a head, or a top no higher: on the relief a slab at its height (both
       // are floor there: a slab half under the ground would leave a hole), on a brush one of the
       // same height listed after this one (one rectangle is enough).
@@ -208,8 +209,9 @@ export const floors = (w: World): Poly[] => {
     }
   };
   brushes.forEach((b, i) => {
-    // A road's top (Brush.road) is the vehicles': no floor of a way on foot.
-    if (b.max[1] > floor && !b.road) {
+    // A road's top (Brush.road) is the vehicles': no floor of a way on foot. A bound's
+    // (Brush.sheer) is nobody's: no bot plans over it, no xenomorph or player comes in on it.
+    if (b.max[1] > floor && !b.road && !b.sheer) {
       add([b.min[0], b.min[2], b.max[0], b.max[2]], b.max[1], false, i);
     }
   });

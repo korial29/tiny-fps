@@ -25,6 +25,14 @@ export interface Brush {
    * a piece whose top is over the play space.
    */
   slick?: boolean;
+  /**
+   * A bound of the play area that no body gets over (the user, 2026-12-07: Landfall's forest and
+   * the walls in its headlands): to a body (a player of any class, a rover) it rises to the sky, so
+   * its top is no floor and nobody stands, lands or spawns on it; its sides give no hold (no ledge
+   * caught, no wall run or wall jump, no cling, no chain). To a shot, a sight line and the drawing it
+   * is its box (`max`): rockets and grenades fly over it. The bots' floors (nav) make none on it.
+   */
+  sheer?: boolean;
   /** A vehicles' way (Landfall's ramps): the bots on foot plan no way over its top (nav.ts), only round it. */
   road?: boolean;
 }

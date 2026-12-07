@@ -43,7 +43,7 @@ import { AHEAD, THROWN, counterOf, freeLeft, throwArm, throwOf, thrownOf } from 
 import { bombIn } from '../ninja/wind';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { fetched, pouchAt } from '../pouch';
+import { fetched, pouchAt } from './pouch';
 import { JOINT as J, REST, RESTS, axis, mul, rest, slerp, solve, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { FOOT_TIP } from '../xeno/limbs';

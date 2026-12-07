@@ -14,7 +14,7 @@ import { drawDrops, fall } from '../gun/drops';
 import type { Vec3 } from '../mesh';
 import { hookIn } from '../ninja/kusarigama/view';
 import { streak, whirling } from '../ninja/kusarigama/whirl';
-import { PACK } from '../pack';
+import { PACK } from '../soldier/pack';
 import { createMotes } from '../seraph-sky/motes';
 import type { Prints } from './prints';
 import { battery, cell, kit, racks, vest } from './props';

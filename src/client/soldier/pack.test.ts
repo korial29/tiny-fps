@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { GLOW } from './flag/flag';
-import { GLOSS, STRIDE } from './mesh';
-import type { Vec3 } from './mesh';
-import { shrunk } from './helmet/constants';
+import { GLOW } from '../flag/flag';
+import { GLOSS, STRIDE } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { shrunk } from '../helmet/constants';
 import { CUP_F, HOSE, PACK, crotch, hose, pack } from './pack';
-import { JOINT as J, axis, rest, solve, turn } from './rig';
-import type { Quat } from './rig';
+import { JOINT as J, axis, rest, solve, turn } from '../rig';
+import type { Quat } from '../rig';
 
 const S = solve(rest());
 const TEAM = [0.9, 0.2, 0.1];

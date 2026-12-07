@@ -3,16 +3,16 @@
 // back of the chest, and one ribbed hose from under the helmet's right ear plate, out over the shoulder, to the pack's top.
 // The pack is built once per level of detail in the chest joint's frame (rest pose, metres, +z the
 // back); the hose is built each frame between the head and the chest, which move apart.
-import { TAU } from '../shared/physics';
-import { GLOW, glow } from './flag/flag';
-import { loft, pow, quad, sheet, sub, unit } from './helmet/maths';
-import { shrunk } from './helmet/constants';
-import { GLOSS, STRIDE, aim, cross, place } from './mesh';
-import type { Spot } from './helmet/maths';
-import type { Vec3 } from './mesh';
-import { turn } from './rig';
-import type { Quat } from './rig';
-import type { Out } from './verts';
+import { TAU } from '../../shared/physics';
+import { GLOW, glow } from '../flag/flag';
+import { loft, pow, quad, sheet, sub, unit } from '../helmet/maths';
+import { shrunk } from '../helmet/constants';
+import { GLOSS, STRIDE, aim, cross, place } from '../mesh';
+import type { Spot } from '../helmet/maths';
+import type { Vec3 } from '../mesh';
+import { turn } from '../rig';
+import type { Quat } from '../rig';
+import type { Out } from '../verts';
 
 /**
  * The pack's body in the chest joint's frame (at 1.30 m; the back of the trunk is about 0.12

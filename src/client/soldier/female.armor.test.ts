@@ -2,22 +2,22 @@
 // every stance, her hands on the weapons, her face on the HUD.
 import { cigar } from './cigar';
 import { describe, expect, it } from 'vitest';
-import { STILL } from '../shared/physics';
-import { MODE, SIDE } from '../shared/types';
-import type { PlayerState } from '../shared/types';
-import { GLOSS, STRIDE } from './mesh';
-import { BUILD, JOINT as J, rest, solve } from './rig';
-import { BELL, pads } from './ninja/pads';
-import { bindOf, body } from './skin/pose';
-import { tressOf } from './skin/head';
-import { createRunner } from './soldier/runner';
-import { soldier } from './soldier/draw';
-import { hair, sway } from './hair/assemble';
-import { styleOf } from './hair/constants';
-import { REGIONS } from './armor/regions/table';
-import { armor } from './armor/wear';
-import { palette } from './skin/head';
-import { skin } from './skin/pose';
+import { STILL } from '../../shared/physics';
+import { MODE, SIDE } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
+import { GLOSS, STRIDE } from '../mesh';
+import { BUILD, JOINT as J, rest, solve } from '../rig';
+import { BELL, pads } from '../ninja/pads';
+import { bindOf, body } from '../skin/pose';
+import { tressOf } from '../skin/head';
+import { createRunner } from './runner';
+import { soldier } from './draw';
+import { hair, sway } from '../hair/assemble';
+import { styleOf } from '../hair/constants';
+import { REGIONS } from '../armor/regions/table';
+import { armor } from '../armor/wear';
+import { palette } from '../skin/head';
+import { skin } from '../skin/pose';
 
 const F = BUILD.FEMALE;
 const who = (o: Partial<PlayerState> = {}): PlayerState => ({

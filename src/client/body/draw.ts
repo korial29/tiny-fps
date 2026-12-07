@@ -4,7 +4,7 @@ import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns'
 import { powerOf } from '../../shared/gun';
 import { ROLE } from '../../shared/kit';
 import { wristComputer } from '../hunter/computer';
-import { pouch } from '../pouch';
+import { pouch } from '../soldier/pouch';
 import { blades, drape } from '../ninja/sash';
 import {
   GUN_ON,

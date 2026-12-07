@@ -2,7 +2,7 @@ import { ROLE } from '../../shared/kit';
 import { LIMB } from '../../shared/types';
 import { PAD } from '../armor/regions/colours';
 import { armor } from '../armor/wear';
-import { smokes } from '../cigar';
+import { smokes } from './cigar';
 import { inv } from '../body/constants';
 import { liveryOf } from '../deathmatch/livery';
 import { dashing, strain } from '../face/expression';
@@ -22,7 +22,7 @@ import { CLOTH, dress } from '../ninja/mask';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 
-import { pouch } from '../pouch';
+import { pouch } from './pouch';
 import { JOINT as J, axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { blades, drape } from '../ninja/sash';

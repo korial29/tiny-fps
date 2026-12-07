@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { ROLE } from '../shared/kit';
-import { MAPS } from '../shared/maps';
-import { STILL, spawn } from '../shared/physics';
-import { build } from '../shared/world';
-import type { PlayerState } from '../shared/types';
+import { ROLE } from '../../shared/kit';
+import { MAPS } from '../../shared/maps';
+import { STILL, spawn } from '../../shared/physics';
+import { build } from '../../shared/world';
+import type { PlayerState } from '../../shared/types';
 import { EMBER, HOLD_X, LEN, cigar } from './cigar';
-import { lipLine } from './face/features';
-import { STRIDE } from './mesh';
-import { JOINT as J } from './rig';
-import { bindOf } from './skin/pose';
-import { onHead } from './skin/head';
-import { animate } from './soldier/animate';
-import { soldier } from './soldier/draw';
-import type { Runner } from './soldier/types';
+import { lipLine } from '../face/features';
+import { STRIDE } from '../mesh';
+import { JOINT as J } from '../rig';
+import { bindOf } from '../skin/pose';
+import { onHead } from '../skin/head';
+import { animate } from './animate';
+import { soldier } from './draw';
+import type { Runner } from './types';
 
 /** The cigar on the head at rest, in the head's own space. */
 const rest = () => {

@@ -1,21 +1,21 @@
 // The woman (BODY.FEMALE): her skeleton and skin against the man's, her armour and her hair in
 // every stance, her hands on the weapons, her face on the HUD.
 import { describe, expect, it } from 'vitest';
-import { PLAYER_H, PLAYER_R } from '../shared/constants/core';
-import { STILL, eyeHeight } from '../shared/physics';
-import { MODE } from '../shared/types';
-import type { PlayerState } from '../shared/types';
-import type { Vec3 } from './mesh';
-import { BUILD, JOINT as J, RESTS, rest, solve } from './rig';
-import { BUST, bindOf, body } from './skin/pose';
-import { createRunner, femme } from './soldier/runner';
-import { stance } from './soldier/stance';
-import { HEAD_SCALE } from './hair/constants';
-import { CH, lookOf } from './face/features';
-import { FEMALE } from './skin/traits';
-import { FRAMES, PALETTE } from './face/constants';
-import { sprite } from './face/sprite';
-import { createBody } from './body/create';
+import { PLAYER_H, PLAYER_R } from '../../shared/constants/core';
+import { STILL, eyeHeight } from '../../shared/physics';
+import { MODE } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
+import type { Vec3 } from '../mesh';
+import { BUILD, JOINT as J, RESTS, rest, solve } from '../rig';
+import { BUST, bindOf, body } from '../skin/pose';
+import { createRunner, femme } from './runner';
+import { stance } from './stance';
+import { HEAD_SCALE } from '../hair/constants';
+import { CH, lookOf } from '../face/features';
+import { FEMALE } from '../skin/traits';
+import { FRAMES, PALETTE } from '../face/constants';
+import { sprite } from '../face/sprite';
+import { createBody } from '../body/create';
 
 const F = BUILD.FEMALE;
 const who = (o: Partial<PlayerState> = {}): PlayerState => ({

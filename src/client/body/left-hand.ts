@@ -1,7 +1,7 @@
 // The left hand's weapon work in first person, moved out of weapons.ts: the front grip, the
 // battery, the capsule, the button and the flak shotgun's shells. No DOM.
 import { frame } from '../gait/maths';
-import { fetched, pouchAt } from '../pouch';
+import { fetched, pouchAt } from '../soldier/pouch';
 import { RIFLE_CURL, RIFLE_HOLD, RIFLE_TILT } from '../gun/rifle';
 import { LONG_CURL, LONG_HOLD, kindOf } from '../gun/kinds';
 import { buttonAt, poke, tune, loadFrame, TAP, BROUGHT, screwed, swapOf } from '../gun/reload';

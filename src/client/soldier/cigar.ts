@@ -2,15 +2,15 @@
 // the corner of his mouth (CH.BITE opens the teeth and the lips round it), pointing out and a
 // little up, a band near the lips, grey ash and a glowing ember. Carried by the head joint like
 // the ninja's guard (mask.ts): made once on the man's head at rest.
-import { JOINT as J, turn } from './rig';
-import type { Quat } from './rig';
-import { STRIDE, aim, dress, place, smooth, unit } from './mesh';
-import type { Vec3 } from './mesh';
-import { BITE_R, BITE_X, lipLine } from './face/features';
-import { bindOf } from './skin/pose';
-import { onHead } from './skin/head';
-import { room } from './verts';
-import type { Out } from './verts';
+import { JOINT as J, turn } from '../rig';
+import type { Quat } from '../rig';
+import { STRIDE, aim, dress, place, smooth, unit } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { BITE_R, BITE_X, lipLine } from '../face/features';
+import { bindOf } from '../skin/pose';
+import { onHead } from '../skin/head';
+import { room } from '../verts';
+import type { Out } from '../verts';
 
 /** Where the teeth hold it, metres across from the mouth's middle (to his right), and the way it points: out, a little up with the bite. */
 export const HOLD_X = BITE_X;

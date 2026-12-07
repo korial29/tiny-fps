@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { CALM, createFace, expression, POSE } from '../face/expression';
 import { CH, EYE, MOUTH_X, lipLine } from '../face/features';
-import { smokes } from '../cigar';
+import { smokes } from '../soldier/cigar';
 import { HAIRLINE_F, HAIRLINE_M, browAt, female, hairline, onHead } from './head';
 import { lines } from './shape/lines';
 import { FEMALE, MALE, sex } from './traits';

@@ -1,6 +1,6 @@
-import { cigar } from '../cigar';
+import { cigar } from '../soldier/cigar';
 import { describe, expect, it, vi } from 'vitest';
-import { pouch } from '../pouch';
+import { pouch } from '../soldier/pouch';
 import { STILL } from '../../shared/physics';
 import { ROLE } from '../../shared/kit';
 import { LIMB, TEX } from '../../shared/types';

@@ -6,6 +6,7 @@ import { JOINT as J, PARENT, REST, axis, mul, solve } from '../rig';
 import type { Pose } from '../rig';
 
 import { clamp, dist, inv } from './constants';
+import { CLASP_TURN, LOCK, LOCK_IK, POLE_AWAY } from './data/reach';
 import { C0, FIST, KATANA_LEFT, REACH, S0, across, along, ik, lay, shrug, twist } from './reach';
 import type { Solved } from './types';
 
@@ -35,7 +36,7 @@ export const wield = (
   /** How far the pole takes the elbow of a hand `held` off the line of the fingers: the wrist bends. */
   down = 0,
   /** How straight the arm may get, as a share of its full length (a bow arm locks nearly straight). */
-  lock = 0.985,
+  lock = LOCK,
 ) => {
   if (!held) {
     shrug(q, solved, j, at);
@@ -48,7 +49,7 @@ export const wield = (
   // shrugged by the caller.
   const side = held
     ? unit(along(held, g, -dot(held, g)))
-    : unit(add(across(unit(sub(at, a)), g), along([0, 0, 0], unit(across(pole, g)), -0.3)));
+    : unit(add(across(unit(sub(at, a)), g), along([0, 0, 0], unit(across(pole, g)), -POLE_AWAY)));
   const th = add(along([0, 0, 0], g, C), along([0, 0, 0], side, -S));
   const fing = add(along([0, 0, 0], g, S), along([0, 0, 0], side, C));
   const x = cross(fing, th);
@@ -80,7 +81,7 @@ export const wield = (
     l1,
     l2,
     undefined,
-    Math.max(0.99, lock),
+    Math.max(LOCK_IK, lock),
   );
   const [u, v] = [unit(sub(e, a)), unit(sub(f, e))];
   const bend = cross(u, v);
@@ -123,7 +124,7 @@ export const clasp = (
   at: Vec3,
   g: Vec3,
   poles: [Vec3, Vec3],
-  turn = 0.1,
+  turn = CLASP_TURN,
 ): [Vec3, Vec3, Vec3, Vec3] => {
   const arms = [J.ARM_R, J.ARM_L];
   const len = arms.map(j => [dist(s.pos[j], s.pos[j + 1]), dist(s.pos[j + 1], s.pos[j + 2])]);
@@ -132,7 +133,7 @@ export const clasp = (
     unit(
       add(
         across(unit(sub(k ? along(at, g, -BACK) : at, s.pos[j])), g),
-        along([0, 0, 0], unit(across(poles[k], g)), -0.3),
+        along([0, 0, 0], unit(across(poles[k], g)), -POLE_AWAY),
       ),
     ),
   );

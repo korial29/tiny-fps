@@ -8,6 +8,20 @@ import { clamp } from './maths';
 import { STYLE, HEAD_SCALE } from './constants';
 import { LOCKS, SHELLS } from './shells';
 import { SHELL, cardsOf, make } from './strands';
+import {
+  CLOSE_IN,
+  HEM_LEAST,
+  MIDDLE,
+  RIDGE_RUN,
+  RIDGE_WAVE,
+  STRAND_SPAN,
+  SWING,
+  SWING_ROOT,
+  TIP_CUT,
+  TOP_IN,
+  UNDERCUT_SIDE,
+  UNDER_DARK,
+} from './data';
 
 /** The close hair of each style (closeOf()). */
 const close = new Map<number, Float32Array>();
@@ -23,32 +37,32 @@ export const closeOf = (style: number) => {
   if (!v) {
     const [m, c] = [make(style, true, true), cardsOf(style)];
     const { low } = SHELLS[style];
-    const top = TOP - 0.012;
+    const top = TOP - TOP_IN;
     // How far down to the hem; only a loose style's frays, a pulled one ends on the hairline.
     // Not a lock's (its vertices come after the shell's): it hangs past the hem, whole.
     const hem = (x: number, y: number, z: number, i: number) => {
       if (i >= (SHELL.get(style) ?? 0) * 8) {
         return 0;
       }
-      const a = Math.atan2(x, 0.005 - z);
-      const free = style == STYLE.BOB ? 1 : style == STYLE.UNDERCUT ? +(a > 0.3) : 0;
+      const a = Math.atan2(x, MIDDLE[2] - z);
+      const free = style == STYLE.BOB ? 1 : style == STYLE.UNDERCUT ? +(a > UNDERCUT_SIDE) : 0;
       // Down to the tips the shell cuts, not its line: the zigzag stays.
-      const tip = 0.016 * Math.sin(a * LOCKS + 1.3 * Math.sin(3.2 + style)) ** 2;
-      return free * clamp((top - y) / Math.max(top - low(a) + tip, 0.01));
+      const tip = TIP_CUT * Math.sin(a * LOCKS + RIDGE_WAVE * Math.sin(RIDGE_RUN + style)) ** 2;
+      return free * clamp((top - y) / Math.max(top - low(a) + tip, HEM_LEAST));
     };
     const o = bindOf(0)[J.HEAD];
     const out: number[] = [];
     for (let i = 0; i < m.length; i += 8) {
       out.push(
-        (m[i] * 0.985 - o[0]) * HEAD_SCALE,
-        (1.7 + (m[i + 1] - 1.7) * 0.985 - o[1]) * HEAD_SCALE,
-        (0.005 + (m[i + 2] - 0.005) * 0.985 - o[2]) * HEAD_SCALE,
+        (m[i] * CLOSE_IN - o[0]) * HEAD_SCALE,
+        (MIDDLE[1] + (m[i + 1] - MIDDLE[1]) * CLOSE_IN - o[1]) * HEAD_SCALE,
+        (MIDDLE[2] + (m[i + 2] - MIDDLE[2]) * CLOSE_IN - o[2]) * HEAD_SCALE,
         m[i + 3],
         m[i + 4],
         m[i + 5],
-        m[i + 6] * 0.6,
-        m[i + 7] ** 1.5 / 0.6,
-        HAIR_ROOT - HAIR_SPAN * clamp((TOP - m[i + 1]) / 0.3),
+        m[i + 6] * UNDER_DARK,
+        m[i + 7] ** SWING_ROOT / SWING,
+        HAIR_ROOT - HAIR_SPAN * clamp((TOP - m[i + 1]) / STRAND_SPAN),
         // Below -1: the underlayer, and how far down to its hem (the shader dissolves its edge).
         -1 - hem(m[i], m[i + 1], m[i + 2], i),
       );

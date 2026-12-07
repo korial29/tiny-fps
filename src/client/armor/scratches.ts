@@ -21,6 +21,17 @@ import {
   RIM,
   PIECE,
 } from './details';
+import {
+  OVER_PLATE,
+  RAISED,
+  RAISED_FOOT,
+  RAISED_SHADE,
+  SCRATCH_L,
+  SCRATCH_L_MORE,
+  SCRATCH_OVERLAP,
+  SCRATCH_W,
+  SCRATCH_W_MORE,
+} from './data/plates';
 
 export const scratchesOn = (
   s: Skin,
@@ -139,7 +150,8 @@ export const scratchesOn = (
     }
     const offs = cs.map(
       (c, i) =>
-        (ms ? ms[i][0] : (REGIONS[g].off ?? OFF) + (swell ? swell(c[0], c[1], c[2]) : 0)) + 0.0008,
+        (ms ? ms[i][0] : (REGIONS[g].off ?? OFF) + (swell ? swell(c[0], c[1], c[2]) : 0)) +
+        OVER_PLATE,
     );
     const pick = (...i: number[]) => ms && i.map(j => ms[j]);
     const top = offs.map(o => o + raise);
@@ -165,14 +177,14 @@ export const scratchesOn = (
       pick(0, 2, 3),
     );
     // Under a millimetre, a layer laid over another (忍's gold over its rim, RIM): no walls.
-    if (raise > 0.001) {
+    if (raise > RAISED) {
       // A box: walls from the plate up to its top, wound outward as the plates' (cooking()).
       const lift = (i: number, d: number) => {
         const c = cs[i];
         const nl = Math.hypot(c[6], c[7], c[8]) || 1;
         return [0, 1, 2].map(j => c[j] + (c[6 + j] / nl) * d);
       };
-      const side = col.map(q => q * 0.6);
+      const side = col.map(q => q * RAISED_SHADE);
       for (let i = 0; i < 4; i++) {
         const j = (i + 1) % 4;
         const [pt, qt, qb] = [lift(i, top[i]), lift(j, top[j]), lift(j, offs[j])];
@@ -190,7 +202,7 @@ export const scratchesOn = (
         const [P, Q] = [cs[p], cs[q]];
         add(
           [P, Q, Q],
-          [top[p], top[q], offs[q] - 0.001],
+          [top[p], top[q], offs[q] - RAISED_FOOT],
           undefined,
           side,
           -1,
@@ -200,7 +212,7 @@ export const scratchesOn = (
         );
         add(
           [P, Q, P],
-          [top[p], offs[q] - 0.001, offs[p] - 0.001],
+          [top[p], offs[q] - RAISED_FOOT, offs[p] - RAISED_FOOT],
           undefined,
           side,
           -1,
@@ -259,7 +271,7 @@ export const scratchesOn = (
     const [b1, b2] = u + w > 1 ? [1 - u, 1 - w] : [u, w];
     const at = [0, 1, 2].map(j => P[0][j] + (P[1][j] - P[0][j]) * b1 + (P[2][j] - P[0][j]) * b2);
     const a = rand() * Math.PI;
-    const [L, W] = [0.008 + rand() * 0.022, 0.0005 + rand() * 0.0006];
+    const [L, W] = [SCRATCH_L + rand() * SCRATCH_L_MORE, SCRATCH_W + rand() * SCRATCH_W_MORE];
     made += +stroke(k, at, a, L, W, WORN[Math.floor(rand() * WORN.length)]);
   }
   for (const [part, cx, ang, y, tilt, L, W, only, own, astro, lit, marine, raise, look, gold] of [
@@ -304,7 +316,7 @@ export const scratchesOn = (
               )
             : hit;
         if (at) {
-          const len = L / parts + (parts > 1 ? 0.0008 : 0);
+          const len = L / parts + (parts > 1 ? SCRATCH_OVERLAP : 0);
           stroke(
             at[0],
             at[1],

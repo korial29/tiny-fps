@@ -8,6 +8,7 @@ import { REGIONS } from './regions/table';
 import { SCRATCHED } from './clip';
 import { cooking } from './cooking';
 import { ASTRO, BREAST, MARINE, OWN } from './details';
+import { ACCENT, LIGHT_PLATE, WALL_SHADE } from './data/plates';
 
 const recipes = [new WeakMap<Skin, Recipe>(), new WeakMap<Skin, Recipe>()];
 
@@ -177,7 +178,7 @@ const paint = (
     // The plates and their walls in `plate` when given; the scratches in their own.
     let rgb = [t[i], t[i + 1], t[i + 2]];
     if (breast && plate && kind & BREAST) {
-      rgb = kind & 1 ? plate.map(v => v * 0.75) : plate;
+      rgb = kind & 1 ? plate.map(v => v * WALL_SHADE) : plate;
     } else if (!(kind & OWN)) {
       // The marine's details keep their own colours.
       if (rgb[0] < 0) {
@@ -185,10 +186,10 @@ const paint = (
       } else if (plate && t[i + 3] == GLOSS) {
         rgb = plate;
       } else if (plate && kind & 1) {
-        rgb = plate.map(v => v * 0.75);
+        rgb = plate.map(v => v * WALL_SHADE);
       } else if (plate && t[i + 5] < 0) {
         // On coloured plates the scratches are white (the user, 2026-11-10); on white ones, grey.
-        rgb = SCRATCHED[+(rgb[0] > 0.55)];
+        rgb = SCRATCHED[+(rgb[0] > LIGHT_PLATE)];
       }
     }
     tint[n * 4] = rgb[0];
@@ -268,7 +269,7 @@ export const armor = (
   fine = true,
   plate?: number[],
   ninja = false,
-  accent = [0.8, 0.8, 0.82],
+  accent = ACCENT,
   bare = false,
   view?: ArrayLike<number>,
   /** The astronaut's details, on plates in `plate` too. */

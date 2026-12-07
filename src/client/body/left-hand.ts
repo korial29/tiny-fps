@@ -4,18 +4,8 @@ import { frame } from '../gait/maths';
 import { fetched, pouchAt } from '../pouch';
 import { RIFLE_CURL, RIFLE_HOLD, RIFLE_TILT } from '../gun/rifle';
 import { LONG_CURL, LONG_HOLD, kindOf } from '../gun/kinds';
-import {
-  buttonAt,
-  poke,
-  tune,
-  ease,
-  loadFrame,
-  TAP,
-  BROUGHT,
-  screwed,
-  span,
-  swapOf,
-} from '../gun/reload';
+import { buttonAt, poke, tune, loadFrame, TAP, BROUGHT, screwed, swapOf } from '../gun/reload';
+import { ease, span } from '../shape/ease';
 import { FLAK_CRADLE, FLAK_FETCH, FLAK_STEPS } from '../gun/flak';
 import { C, S } from '../katana/constants';
 import { add, mix, unit } from '../mesh';
@@ -37,6 +27,37 @@ import {
 } from './reach';
 import { rotate, wield } from './wield';
 import type { BodyState } from './state';
+import {
+  BATTERY_CURL,
+  DROP,
+  FETCH,
+  FETCH_BACK,
+  FLAK_OFF,
+  FLAK_PUSH,
+  FLAT,
+  FLAT_OPEN,
+  HARPOON_CURL,
+  LEFT_POLE,
+  LET_GO,
+  OFF_FROM,
+  OFF_TO,
+  ON,
+  ONTO,
+  PRESS_BACK,
+  PRESS_SIDE,
+  RAIL_OFF,
+  RAIL_ON,
+  SEEN,
+  SEEN_RAIL,
+  SLAP,
+  SLAP_FROM,
+  SLAP_SHARP,
+  SLAP_TO,
+  UNDER,
+} from './data/left-hand';
+
+// The names importers take from here.
+export { FLAK_PUSH } from './data/left-hand';
 
 export type Solved = ReturnType<typeof solve>;
 export interface Pat {
@@ -62,31 +83,6 @@ interface HandCtx {
   /** How far the hand is off the flak shotgun's fore-end (handOff()). */
   hung: number;
 }
-
-/**
- * How the left hand carries the flak shotgun's two shells and pushes them home (the user,
- * 2026-12-02, after the reference video: flat on the gun): the fingers and the palm's normal in
- * the view (x right, y up, -z ahead), the fingers ahead and to the right, the palm down on the
- * breech; its grip point `d` from the middle of the shells' heads along the palm's normal and `a`
- * along the fingers; `hold` its reach and palm (wield()); how far the fingers close; how far the
- * hand draws back off the shells once they are home (left, down, back) and how far the shells
- * come round from the left on their way from the pouch (back, left, down), metres; and the way
- * the elbow goes, in the view. Others see it so (soldier/stance.ts); the own hand in first person
- * holds the shells instead (flakGrip(), the user, 2026-12-02), with this elbow.
- */
-export const FLAK_PUSH = {
-  view: [
-    [0.8, 0, -0.6],
-    [0, -1, 0],
-  ] as Vec3[],
-  d: 0.035,
-  a: -0.03,
-  hold: [0.08, 0.02],
-  curl: 0,
-  away: [0.15, 0.1, 0],
-  come: [0, 0.3, 0.2],
-  pole: [-1, 0.3, 0] as Vec3,
-};
 
 /**
  * The left hand on the flak shotgun's shells whose heads' middle is `foot`: its grip point, the
@@ -142,7 +138,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
       st.harpoonDraw)
       ? st.w.gun * free
       : 0;
-  if (two > 0.002) {
+  if (two > ON) {
     const held = { ...q, rot: q.rot.slice() };
     if (fu) {
       shrug(held, s, arm, add(eye, turn(fc)));
@@ -153,7 +149,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
       arm,
       add(eye, turn(fc)),
       unit(turn(fd)),
-      turn([-0.5, -1, -0.35]),
+      turn(LEFT_POLE),
       fu && turn(fu),
       // The Hunter's harpoon keeps the fist it had.
       fu ? RIFLE_HOLD : st.hunter ? FIST : LONG_HOLD,
@@ -167,7 +163,13 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
       q.rot[k] = slerp(q.rot[k], held.rot[k], two);
     }
     st.curls[0] +=
-      ((fu ? (st.me?.flaked ? FLAK_CRADLE.curl : RIFLE_CURL) : st.hunter ? 0.9 : LONG_CURL) -
+      ((fu
+        ? st.me?.flaked
+          ? FLAK_CRADLE.curl
+          : RIFLE_CURL
+        : st.hunter
+          ? HARPOON_CURL
+          : LONG_CURL) -
         st.curls[0]) *
       two;
   }
@@ -185,15 +187,15 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
       ? st.w.gun *
         free *
         (rail
-          ? ease(span(sp, 0.34, 0.46)) * (1 - ease(span(sp, 0.88, 0.96)))
+          ? ease(span(sp, RAIL_ON[0], RAIL_ON[1])) * (1 - ease(span(sp, RAIL_OFF[0], RAIL_OFF[1])))
           : // The flak shotgun's hand takes over from fetch's at BROUGHT itself, where the two
             // agree: before it fetch's shells are still off the chambers (FLAK_PINCH.come).
-            (fl ? +(sp >= FLAK_STEPS.brought) : ease(span(sp, BROUGHT - 0.03, BROUGHT))) *
+            (fl ? +(sp >= FLAK_STEPS.brought) : ease(span(sp, BROUGHT - ONTO, BROUGHT))) *
             (1 -
               ease(
                 fl
-                  ? span(sp, FLAK_STEPS.home + 0.015, FLAK_STEPS.flick)
-                  : span(sp, TAP + 0.03, 0.9),
+                  ? span(sp, FLAK_STEPS.home + FLAK_OFF, FLAK_STEPS.flick)
+                  : span(sp, TAP + OFF_FROM, OFF_TO),
               )))
       : 0;
   // The gun's or the rifle's new battery from the pouch on the left hip (the user, 2026-11-09):
@@ -205,19 +207,19 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
     sd < 0 && !st.ninja && !st.harpoonDraw && sp >= 0 && !rail
       ? st.w.gun *
         free *
-        ease(fl ? span(sp, FLAK_STEPS.drop, FLAK_STEPS.open) : span(sp, 0.12, 0.2)) *
-        (fl ? +(sp < FLAK_STEPS.brought) : 1 - ease(span(sp, BROUGHT - 0.03, BROUGHT)))
+        ease(fl ? span(sp, FLAK_STEPS.drop, FLAK_STEPS.open) : span(sp, FETCH[0], FETCH[1])) *
+        (fl ? +(sp < FLAK_STEPS.brought) : 1 - ease(span(sp, BROUGHT - ONTO, BROUGHT)))
       : 0;
   if (sd < 0) {
     st.carried = undefined;
   }
-  if (fetch > 0.002 && st.me) {
+  if (fetch > ON && st.me) {
     const [foot, ax] = loadFrame(gp, ga, kindOf(st.me), fl ? FLAK_STEPS.brought : BROUGHT);
     const f = fetched(
       sp,
       pouchAt(s.pos[J.PELVIS], s.rot[J.PELVIS]),
       [add(eye, turn(foot)), ax.map(turn)],
-      add(eye, turn(along(gp, ga[1], -0.12))),
+      add(eye, turn(along(gp, ga[1], -FETCH_BACK))),
       fl ? FLAK_FETCH : undefined,
     );
     // The flak shotgun's shells come in from the left of the view, over its open breech.
@@ -232,7 +234,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
     if (push) {
       holdShells(held, push, turn);
     } else {
-      wield(held, s, arm, f.at, f.g, turn([-0.5, -1, -0.35]));
+      wield(held, s, arm, f.at, f.g, turn(LEFT_POLE));
     }
     for (const k of [arm - 1, arm, arm + 1, arm + 2]) {
       q.rot[k] = slerp(q.rot[k], held.rot[k], fetch);
@@ -240,32 +242,33 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
     st.curls[0] += ((push ? push.curl : f.curl) - st.curls[0]) * fetch;
     st.cupping *= 1 - fetch;
   }
-  if (onLoad > 0.002) {
+  if (onLoad > ON) {
     // On the new battery or capsule, which comes with the hand. The capsule is held round its
     // side, the wrist turning about it as it screws it in.
     const [foot, [ra, su, up]] = loadFrame(
       gp,
       ga,
       st.me ? kindOf(st.me) : 0,
-      Math.max(sp, rail ? 0.42 : 0.4),
+      Math.max(sp, rail ? SEEN_RAIL : SEEN),
     );
-    // The battery in but for its last 12 mm, held there a moment; then the palm drops 12 cm off
-    // it and slaps it home at TAP, faster and faster (the user, 2026-11-09).
+    // The battery in but for its last 12 mm, then slapped home (SLAP).
     // The flak shotgun's shells are pushed in by the hand that holds them (flakGrip()): no slap.
     const tap = fl
       ? 0
-      : 0.12 *
-        (sp < TAP - 0.04 ? ease(span(sp, 0.64, TAP - 0.04)) : 1 - span(sp, TAP - 0.04, TAP) ** 3);
+      : SLAP *
+        (sp < TAP - SLAP_TO
+          ? ease(span(sp, SLAP_FROM, TAP - SLAP_TO))
+          : 1 - span(sp, TAP - SLAP_TO, TAP) ** SLAP_SHARP);
     const push = fl ? flakGrip(foot, [ra, su, up], sp) : undefined;
     // The shells home, the hand draws back off them, out to the gun's left, down and back
     // (FLAK_PINCH.away, metres), so that it goes round the barrels to the fore-end: out to the
     // left and back first, off the heads, and only then down, past the action's side.
-    const off = push ? ease(span(sp, FLAK_STEPS.home, FLAK_STEPS.home + 0.04)) : 0;
-    const drop = push ? ease(span(sp, FLAK_STEPS.home + 0.03, FLAK_STEPS.home + 0.09)) : 0;
+    const off = push ? ease(span(sp, FLAK_STEPS.home, FLAK_STEPS.home + LET_GO)) : 0;
+    const drop = push ? ease(span(sp, FLAK_STEPS.home + DROP[0], FLAK_STEPS.home + DROP[1])) : 0;
     const [left, down, back] = FLAK_PINCH.away;
     const mid = push
       ? along(along(along(push.at, ra, -left * off), su, -down * drop), up, -back * off)
-      : ([0, 1, 2].map(i => foot[i] + up[i] * (rail ? CAPSULE_UP : -0.01 - tap)) as Vec3);
+      : ([0, 1, 2].map(i => foot[i] + up[i] * (rail ? CAPSULE_UP : -UNDER - tap)) as Vec3);
     let fing: Vec3 | undefined;
     if (rail) {
       // From the capsule's axis out to its left, turned with the wrist.
@@ -285,7 +288,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
         arm,
         add(eye, turn(mid)),
         unit(turn(up)),
-        turn([-0.5, -1, -0.35]),
+        turn(LEFT_POLE),
         fing,
         rail ? CAPSULE_HOLD : FIST,
         undefined,
@@ -296,13 +299,14 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
     // The battery in, the hand lets go of it and opens flat, the palm up to its foot, the
     // fingers along the gun, to slap it home with the palm (the user, 2026-11-09).
     // The battery in, the hand lets go of it and opens flat to slap it home (below).
-    const flat = rail || fl ? 0 : ease(span(sp, 0.6, 0.64));
+    const flat = rail || fl ? 0 : ease(span(sp, FLAT[0], FLAT[1]));
     [pat.w, pat.tap] = [onLoad * flat, tap];
     for (const k of [arm - 1, arm, arm + 1, arm + 2]) {
       q.rot[k] = slerp(q.rot[k], held.rot[k], onLoad);
     }
     st.curls[0] +=
-      ((rail ? CAPSULE_CURL : push ? push.curl : 0.9) - 0.85 * flat - st.curls[0]) * onLoad;
+      ((rail ? CAPSULE_CURL : push ? push.curl : BATTERY_CURL) - FLAT_OPEN * flat - st.curls[0]) *
+      onLoad;
     st.cupping *= 1 - onLoad;
   }
   // Each weapon comes on its own way (the user, 2026-11-09): the left index presses the laser
@@ -315,7 +319,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
   // quarter of a turn with the wrist, as it screws a new one in, and back.
   const tw =
     sd < 0 && st.me && sp < 0 && pk == 2 ? poke(st.since, st.pressOf(2)) * st.w.gun * free : 0;
-  if (tw > 0.002) {
+  if (tw > ON) {
     const th = tune(st.since, st.pressOf(2));
     const [foot, [, , up]] = loadFrame(gp, ga, 2, -1, 1, 0, th);
     const mid = [0, 1, 2].map(i => foot[i] + up[i] * CAPSULE_UP) as Vec3;
@@ -328,7 +332,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
       arm,
       add(eye, turn(mid)),
       unit(turn(up)),
-      turn([-0.5, -1, -0.35]),
+      turn(LEFT_POLE),
       turn(mix([0, 0, 0], o, -1)),
       CAPSULE_HOLD,
       undefined,
@@ -344,7 +348,7 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
     st.pointing = pw;
     st.cupping *= 1 - pw;
   }
-  if (pw > 0.002) {
+  if (pw > ON) {
     // The gun's model frame in the world, from the holster.
     const [bat, bax]: [Vec3, Vec3[]] = [add(eye, turn(gp)), ga.map(turn)];
     const [b, n] = buttonAt(pk, bat, bax);
@@ -356,7 +360,15 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
     const fing = along(mix([0, 0, 0], g, S), sid, C);
     const th = along(mix([0, 0, 0], g, C), sid, -S);
     const held = { ...q, rot: q.rot.slice() };
-    wield(held, s, arm, along(along(b, fing, -0.1), th, -0.034), g, turn([-0.5, -1, -0.35]), into);
+    wield(
+      held,
+      s,
+      arm,
+      along(along(b, fing, -PRESS_BACK), th, -PRESS_SIDE),
+      g,
+      turn(LEFT_POLE),
+      into,
+    );
     for (const k of [arm - 1, arm, arm + 1, arm + 2]) {
       q.rot[k] = slerp(q.rot[k], held.rot[k], pw);
     }

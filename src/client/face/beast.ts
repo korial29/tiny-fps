@@ -14,6 +14,7 @@ import {
   MOUTH,
   TEETH,
 } from './constants';
+import { BEAST_DOME_H, BEAST_DOME_TO, BEAST_DOME_Y, BEAST_W, MID, SNOUT, SNOUT_LEN } from './data';
 
 /**
  * The xenomorph's head in the frame `n`, the frames as the runner's: its long skull seen from the
@@ -45,13 +46,13 @@ export const beast = (n: number): Uint8Array => {
   const [body, hi] = dead ? [GREY, GREY] : [CHIT, n == GLOW ? GOLD : CHIT_HI];
   // The half width of the head at row y: a dome down to row 12, then the jaw narrowing to a snout.
   const half = (y: number) =>
-    y <= 12
-      ? 8.6 * Math.sqrt(Math.max(0, 1 - ((y - 11.5) / 10.5) ** 2))
-      : 8.6 - (5.4 * (y - 12)) / 15;
+    y <= BEAST_DOME_TO
+      ? BEAST_W * Math.sqrt(Math.max(0, 1 - ((y - BEAST_DOME_Y) / BEAST_DOME_H) ** 2))
+      : BEAST_W - (SNOUT * (y - BEAST_DOME_TO)) / SNOUT_LEN;
   for (let y = 1; y < FH - 1; y++) {
     const w = half(y);
     for (let x = 0; x < FW; x++) {
-      const d = Math.abs(x - 11.5);
+      const d = Math.abs(x - MID);
       if (d < w) {
         put(x, y, d > w - 1 || y == FH - 2 ? LINE : body);
       }
@@ -61,7 +62,7 @@ export const beast = (n: number): Uint8Array => {
   box(11, 2, 2, 8, hi);
   box(10, 4, 1, 4, hi);
   for (let y = 6; y < 16; y++) {
-    put(Math.ceil(11.5 - half(y)) + 1, y, hi);
+    put(Math.ceil(MID - half(y)) + 1, y, hi);
   }
   // Its far cheek in shadow, turned.
   if (t && !dead) {

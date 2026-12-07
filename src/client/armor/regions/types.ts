@@ -1,4 +1,6 @@
 import type { Corner } from '../types';
+import { bell } from '../../shape/bell';
+import { ease, span } from '../../shape/ease';
 
 /** Why a plate applies to a triangle: the trunk, an arm or a leg (both sides). */
 export const PART = { TRUNK: 0, ARM: 1, LEG: 2 } as const;
@@ -52,11 +54,8 @@ export interface Region {
   belt?: boolean;
 }
 
-export const smooth = (a: number, b: number, x: number) => {
-  const t = Math.max(0, Math.min((x - a) / (b - a), 1));
-  return t * t * (3 - 2 * t);
-};
+/** 0 below a, 1 above b, eased between (the kit's ease() over span()). */
+export const smooth = (a: number, b: number, x: number) => ease(span(x, a, b));
 
 /** A bell either side of the middle line, `c` out, `w` wide: no crease down the middle, as |x| would make. */
-export const twin = (x: number, c: number, w: number) =>
-  Math.exp(-(((x - c) / w) ** 2)) + Math.exp(-(((x + c) / w) ** 2));
+export const twin = (x: number, c: number, w: number) => bell(x - c, w) + bell(x + c, w);

@@ -29,6 +29,7 @@ import {
 } from './constants';
 import { beast } from './beast';
 import { hunter } from './hunter';
+import { HEAD_DOWN, HEAD_RX, HEAD_UP, HEAD_Y, JAW_FROM, JAW_NARROW, MID, OUTLINE } from './data';
 
 const sprites: Uint8Array[] = [];
 
@@ -74,14 +75,14 @@ export const sprite = (n: number, fem = 0): Uint8Array => {
     for (let x = 0; x < FW; x++) {
       // Her jaw narrows to the chin.
       const [u, v] = [
-        ((x - 11.5) / 9.6) * (1 + 0.05 * fem * Math.max(y - 16, 0)),
-        (y - 15) / (y < 15 ? 13 : 12.6),
+        ((x - MID) / HEAD_RX) * (1 + JAW_NARROW * fem * Math.max(y - JAW_FROM, 0)),
+        (y - HEAD_Y) / (y < HEAD_Y ? HEAD_UP : HEAD_DOWN),
       ];
       const r = u * u + v * v;
       if (r < 1) {
         const top = fem ? y < 9 - Math.abs(u) * 1.5 - (x > 12 ? 1 : 0) : y < 8 - Math.abs(u) * 2;
         const hair = fem ? (y == 3 && x > 6 && x < 13 ? SHEEN : HAIR) : SCALP;
-        put(x, y, r > 0.84 ? LINE : top ? (dead && !fem ? GREY : hair) : skin);
+        put(x, y, r > OUTLINE ? LINE : top ? (dead && !fem ? GREY : hair) : skin);
       }
     }
   }

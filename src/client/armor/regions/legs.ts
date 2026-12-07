@@ -1,9 +1,10 @@
 import type { Corner } from '../types';
 import { smooth } from './types';
+import { INSIDE_RISE, KNEE, KNEE_H, KNEE_W, KNEE_X, KNEE_Y } from '../data/regions';
 
-/** The knee pad's dome: up to 5 mm out at the kneecap (8 until the knee under it got leaner, 2026-11-19: it stood out as a ball). */
+/** The knee pad's dome (KNEE). */
 export const knee = (x: number, y: number) =>
-  0.005 * Math.max(0, 1 - ((Math.abs(x) - 0.1) / 0.06) ** 2 - ((y - 0.512) / 0.048) ** 2);
+  KNEE * Math.max(0, 1 - ((Math.abs(x) - KNEE_X) / KNEE_W) ** 2 - ((y - KNEE_Y) / KNEE_H) ** 2);
 
 /**
  * The briefs (the user, 2026-11-10: round the hips under the belt, the leg's opening rising from the
@@ -62,7 +63,7 @@ export const inside = (a: number) => 1 - smooth(25, 60, Math.abs(((a + 630) % 36
  * plate standing by a wedge of suit at the back. Behind, the seat's arch does it (SEAT).
  */
 export const legOpening = (a: number, c: Corner) =>
-  round(c) > 90 ? opening(a, c) : opening(a, c) + (0.95 - opening(a, c)) * inside(a);
+  round(c) > 90 ? opening(a, c) : opening(a, c) + (INSIDE_RISE - opening(a, c)) * inside(a);
 
 /**
  * The thigh plates' top (the user, 2026-11-13, on a picture of a trooper's hips: a slant from the

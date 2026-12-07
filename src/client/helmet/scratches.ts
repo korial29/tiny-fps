@@ -5,39 +5,41 @@ import { SHELL } from './constants';
 import type { Spot } from './maths';
 import { inside, normal, pow, quad, shellAt, sub, uOf, unit } from './maths';
 import { cross } from '../mesh';
-
-/** How many scratches the close helmet has, and their colours: the shell's paint worn to its grey, or scuffed paler. */
-const SCRATCHES = 70;
-const WORN = [
-  [0.46, 0.47, 0.5],
-  [0.6, 0.61, 0.64],
-  [0.97, 0.97, 0.98],
-];
+import { rng } from '../../shared/maths/rng';
+import {
+  BEHIND_VISOR,
+  SCRATCHES,
+  SCRATCH_BEND,
+  SCRATCH_FROM,
+  SCRATCH_L,
+  SCRATCH_LIFT,
+  SCRATCH_L_MORE,
+  SCRATCH_OFF_VISOR,
+  SCRATCH_SEED,
+  SCRATCH_UP,
+  SCRATCH_W,
+  SCRATCH_W_MORE,
+  WORN,
+} from './data';
 
 /**
  * Thin scratches over the shell (the user, 2026-11-10), matte on the gloss: short strokes bent a
  * little, at random but the same every time, kept off the visor; a hair over the shell's surface.
  */
 export const scratches = (out: Out) => {
-  let seed = 0x5eed;
-  const rand = () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let z = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z;
-    return ((z ^ (z >>> 14)) >>> 0) / 2 ** 32;
-  };
-  const a0 = Math.asin(pow((SHELL.rim + 0.015 - SHELL.c[1]) / SHELL.r[1], SHELL.e[1] / 2));
+  const rand = rng(SCRATCH_SEED);
+  const a0 = Math.asin(pow((SHELL.rim + SCRATCH_FROM - SHELL.c[1]) / SHELL.r[1], SHELL.e[1] / 2));
   for (let n = 0; n < SCRATCHES;) {
-    const [lat, t] = [a0 + rand() * (1.35 - a0), rand()];
+    const [lat, t] = [a0 + rand() * (SCRATCH_UP - a0), rand()];
     const p = shellAt(lat, t);
-    const keep = !(p[2] < -0.02 && inside(uOf(p), p[1], 1.6));
+    const keep = !(p[2] < BEHIND_VISOR && inside(uOf(p), p[1], SCRATCH_OFF_VISOR));
     const [len, wide, turn, col] = [
-      0.01 + rand() * 0.03,
-      0.0006 + rand() * 0.0007,
+      SCRATCH_L + rand() * SCRATCH_L_MORE,
+      SCRATCH_W + rand() * SCRATCH_W_MORE,
       rand() * TAU,
-      WORN[Math.floor(rand() * 3)],
+      WORN[Math.floor(rand() * WORN.length)],
     ];
-    const bend = (rand() - 0.5) * 0.8;
+    const bend = (rand() - 0.5) * SCRATCH_BEND;
     if (!keep) {
       continue;
     }
@@ -63,7 +65,7 @@ export const scratches = (out: Out) => {
       const [[a, m], [b]] = [pts[i], pts[i + 1]];
       const along = unit(sub(b, a));
       const side = cross(m, along).map(v => v * wide) as Vec3;
-      const lift = m.map(v => v * 0.0007) as Vec3;
+      const lift = m.map(v => v * SCRATCH_LIFT) as Vec3;
       const c = (o: Vec3, sgn: number): Vec3 =>
         [0, 1, 2].map(k => o[k] + lift[k] + side[k] * sgn) as Vec3;
       quad(out, [c(a, -1), c(b, -1), c(b, 1), c(a, 1)], m, col);

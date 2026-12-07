@@ -1,4 +1,5 @@
 import { C, S } from '../katana/constants';
+import { along } from '../shape/vec';
 import { STRIDE, add, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, turn as spin } from '../rig';
@@ -10,6 +11,41 @@ import { mesh } from '../store';
 import type { Pieces } from '../store';
 import { Y, Z, clamp, dist, inv } from './constants';
 import type { Solved } from './types';
+import {
+  CHEST_AT,
+  FADE,
+  FORTH_FROM,
+  FORTH_MOST,
+  FORTH_RATE,
+  FULL,
+  HIPS_AHEAD,
+  HIPS_PITCH,
+  KATANA_LEAN,
+  LIFT_FROM,
+  LIFT_MOST,
+  LIFT_RATE,
+  NEAR,
+  NEAR_OFF,
+  NECK_AHEAD,
+  NECK_PITCH,
+  OVER_NECK,
+  SHOULDERS,
+  TRUNK_D,
+  TRUNK_W,
+  UNDER_HIPS,
+} from './data/reach';
+
+// The names importers take from here (along(): the kit's).
+export { along };
+export {
+  HANDS,
+  REACH,
+  FIST,
+  CAPSULE_HOLD,
+  CAPSULE_CURL,
+  CAPSULE_UP,
+  KATANA_LEFT,
+} from './data/reach';
 
 /** Draws `vertices` turned by `q` and moved to `at`: a store piece with `pieces`, else into `out`. */
 export const placeRigid = (
@@ -61,8 +97,6 @@ export const placeRigid = (
   }
   out.length = start + part.vertices.length;
 };
-/** The point `k` along the direction `d` from `o`. */
-export const along = (o: Vec3, d: Vec3, k: number): Vec3 => add(o, mix([0, 0, 0], d, k));
 
 /** The shortest rotation that turns the direction a into b. */
 export const arc = (a: Vec3, b: Vec3): Quat => {
@@ -87,9 +121,9 @@ export const ik = (
   pole: Vec3,
   l1: number,
   l2: number,
-  near = 0.15,
+  near = NEAR,
   /** The longest reach, as a share of the arm's full length. */
-  full = 0.99,
+  full = FULL,
 ): [Vec3, Vec3] => {
   const d = sub(b, a);
   const n = unit(d);
@@ -118,7 +152,7 @@ export const reach = (
   const [a, b, c] = [s.pos[j], s.pos[j + 1], s.pos[j + 2]];
   const [l1, l2] = [dist(a, b), dist(b, c)];
   const [e, f] = off
-    ? ik(a, add(ik(a, sub(to, off), pole, l1, l2)[1], off), pole, l1, l2, 0.1)
+    ? ik(a, add(ik(a, sub(to, off), pole, l1, l2)[1], off), pole, l1, l2, NEAR_OFF)
     : ik(a, to, pole, l1, l2);
   const r1 = mul(arc(sub(b, a), sub(e, a)), s.rot[j]);
   const r2 = mul(arc(sub(c, b), sub(f, e)), s.rot[j + 1]);
@@ -139,18 +173,13 @@ export const twist = (q: Quat, b: Vec3): number => {
 /** The rotation `r` turned the shortest way so that its bone of rest offset `rest` lies along `d`. */
 export const lay = (r: Quat, rest: Vec3, d: Vec3): Quat => mul(arc(spin(r, rest), d), r);
 
-/** The share of the trunk's twist the hands go round with in the first person, on top of the view's SWAY. */
-export const HANDS = 0.3;
-/** The trunk seen from above, with a fist round it: half its width and half its depth, metres. */
-const [TRUNK_W, TRUNK_D] = [0.22, 0.17];
-/** How far under the neck the chest stands out the most, and half the width it hides across, to the shoulders. */
-const [CHEST_AT, SHOULDERS] = [0.16, 0.3];
-/** Over how many metres past an edge of the trunk its push fades out: a weapon held on the edge does not jump. */
-const FADE = 0.08;
 const fade = (past: number) => clamp(1 - past / FADE);
 /** The trunk's line: from under the hips to the neck. */
 export type Trunk = [Vec3, Vec3];
-export const trunkOf = (s: Solved): Trunk => [add(s.pos[J.PELVIS], [0, -0.25, 0]), s.pos[J.NECK]];
+export const trunkOf = (s: Solved): Trunk => [
+  add(s.pos[J.PELVIS], [0, -UNDER_HIPS, 0]),
+  s.pos[J.NECK],
+];
 /**
  * The trunk of `s` as it stands still under `eye`, facing `yaw` and looking `pitch`: at its height,
  * without the lean of a stride, which swings the hips 20 cm to each side at a change of direction.
@@ -162,7 +191,10 @@ export const upright = (s: Solved, eye: Vec3, yaw: number, pitch: number): Trunk
     y,
     eye[2] - Math.cos(yaw) * ahead,
   ];
-  return [under(a[1], -0.09 + 0.11 * pitch), under(b[1], -0.08 + 0.025 * pitch)];
+  return [
+    under(a[1], HIPS_AHEAD + HIPS_PITCH * pitch),
+    under(b[1], NECK_AHEAD + NECK_PITCH * pitch),
+  ];
 };
 /**
  * How far forward (along the body's front, `yaw`) the point `p` must go to be in sight from `eye`
@@ -183,7 +215,7 @@ export const outOf = ([a, b]: Trunk, yaw: number, eye: Vec3, p: Vec3): number =>
     p[1] >= a[1]
       ? (TRUNK_D * Math.sqrt(Math.max(0, 1 - (off / TRUNK_W) ** 2)) - ahead) *
         fade(off - TRUNK_W) *
-        fade(p[1] - b[1] - 0.05)
+        fade(p[1] - b[1] - OVER_NECK)
       : 0;
   // The chest stands out as far all the way to the shoulders: the line from the eye over it.
   const top = b[1] - CHEST_AT;
@@ -202,35 +234,12 @@ export const shrug = (q: Pose, s: Solved, j: number, at: Vec3) => {
   const sd = j === J.ARM_L ? -1 : 1;
   const d = sub(at, s.pos[j]);
   const [up, out] = [
-    clamp((d[1] + 0.12) * 1.6, 0, 0.5),
-    clamp((Math.hypot(...d) - 0.4) * 2.5, 0, 0.45),
+    clamp((d[1] + LIFT_FROM) * LIFT_RATE, 0, LIFT_MOST),
+    clamp((Math.hypot(...d) - FORTH_FROM) * FORTH_RATE, 0, FORTH_MOST),
   ];
   q.rot[j - 1] = mul(q.rot[j - 1], mul(axis(Y, sd * out), axis(Z, sd * up)));
 };
 
-/** The most a clavicle turns for a held hand out of reach (wield()), radians. */
-export const REACH = 0.75;
-/** Where a fist holds a handle, from the wrist: along the fingers, and toward the palm. */
-export const FIST = [0.078, 0.022];
-/**
- * The left hand round the rail gun's capsule, 3.7 cm thick: its axis through the hollow of the
- * hand, further from the palm than a handle's, the fingers less closed (the user, 2026-11-10: the
- * fist closed beside it).
- */
-export const CAPSULE_HOLD = [0.07, 0.038];
-export const CAPSULE_CURL = 0.6;
-/** How far up the capsule from its foot the middle of the hand is. */
-export const CAPSULE_UP = 0.036;
-/**
- * The left fist on the katana's grip: 8 mm further along the fingers and 6 mm nearer the palm than
- * FIST, so the grip runs through its curled fingers (the user, 2026-11-09).
- */
-export const KATANA_LEFT = [0.086, 0.016];
-/**
- * How far the left fist's fingers lean toward the blade, as [sin, cos]: less than the right's [S, C]
- * (0.55 rad), so the grip runs along the curl of its fingers, through the fist (the user,
- * 2026-11-09: at 0.9 it left the fist). The arms are still solved for a hand held as the right
- * (clasp()); the left wrist bends slightly by the difference, a set angle.
- */
-export const KATANA_TILT = [Math.sin(0.25), Math.cos(0.25)];
+/** How far the left fist's fingers lean toward the blade (KATANA_LEAN), as [sin, cos]. */
+export const KATANA_TILT = [Math.sin(KATANA_LEAN), Math.cos(KATANA_LEAN)];
 export const [S0, C0] = [S, C];

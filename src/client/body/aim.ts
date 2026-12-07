@@ -1,7 +1,8 @@
 import { throwHand } from '../ninja/wind';
 import { CHARGE_TAP, CHARGE_TICKS, HEAT_MAX } from '../../shared/constants/guns';
 import { TAU } from '../../shared/physics';
-import { ease, TAP, span, swapOf } from '../gun/reload';
+import { TAP, swapOf } from '../gun/reload';
+import { ease, span } from '../shape/ease';
 import { cycleOf } from '../gun/rocket/cycle';
 import { pointed } from '../gun/held';
 import { deflect } from '../katana/poses';
@@ -14,45 +15,83 @@ import { FLAK_SWAY, drift, swayed } from './flak-hand';
 import { flakMove, flakTurned } from './flak-view';
 import { idle } from './idle';
 import type { BodyState } from './state';
-
-const RIFLE = [0.45, 0.14];
-/**
- * The flak shotgun in first person (the user, 2026-12-01): its grip this far right, up and out
- * (metres) of the rifle's, so that it reads whole in the lower right, both hands on it.
- */
-const FLAK_HOLD = [-0.017, -0.012, -0.15];
-/** What turns its bores along the look (tangents): pointed() works from the pistol's muzzle, not from them. */
-const FLAK_NOSE = [0.015, -0.026];
-
-/**
- * A shot's kick of the flak shotgun held close (the user, 2026-12-01: after a clip they showed):
- * metres it goes back and up and the tangent its nose goes up, a kick's unit each (a double
- * kicks 5.75; it counts up to 5).
- * Held 11 cm from the eye, the rifle's 5 cm a unit took its grip behind the eye.
- */
-const FLAK_RECOIL = { back: 0.018, nose: 0.1, lift: 0.006 };
-/**
- * The rocket launcher in first person (the user, 2026-12-04: Unreal Tournament's framing): its grip
- * this far right, up and out (metres) of the rail gun's, so that the gun is large in the lower right,
- * pointing up to the crosshair, the player looking down on its plate and its screen.
- */
-const ROCKET_HOLD = [0.082, -0.075, -0.055];
-/** Its nose turned this much left and up of the crosshair (tangents): more of the drum shows beside the collar. */
-const ROCKET_NOSE = [-0.07, 0.045];
-/** A volley's kick, as FLAK_RECOIL; a rocket rammed home pushes the gun ahead and down (metres), and the drum's turn rolls it (radians). */
-const ROCKET_RECOIL = { back: 0.02, nose: 0.045, lift: 0.006 };
-const ROCKET_LOADS = { ahead: 0.007, down: 0.003, roll: 0.022 };
+import {
+  BLADE_DROP,
+  BREATH_AT,
+  BREATH_ROLL,
+  CAUGHT_BACK,
+  CAUGHT_DOWN,
+  CAUGHT_FOR,
+  CHARGE_HZ,
+  CHARGE_KICK,
+  CHARGE_SHAKE,
+  CHARGE_SHAKE_FULL,
+  DISC_DIP,
+  DISC_EMPTY,
+  DRAW_OUT,
+  DRAW_ROLL,
+  FLAK_HOLD,
+  FLAK_KICKS,
+  FLAK_NOSE,
+  FLAK_RECOIL,
+  HOLD_X,
+  HOLD_X_MAX,
+  HOLD_Y,
+  HOLD_Z,
+  HOT_SHAKE,
+  JOLT_AT,
+  JOLT_BACK,
+  JOLT_NOSE,
+  JOLT_SPAN,
+  JOLT_UP,
+  KICKS,
+  KICK_BACK,
+  KICK_NOSE,
+  LOOK_IN,
+  LOOK_NOSE,
+  LOOK_ROLL,
+  LOOK_UP,
+  PULSE_SHARP,
+  RIFLE,
+  RIFLE_OUT,
+  ROCKET_HOLD,
+  ROCKET_LOADS,
+  ROCKET_NOSE,
+  ROCKET_RECOIL,
+  SHAKE_X,
+  SHAKE_Y,
+  SPRINT_SWAY,
+  STILLED,
+  SWAY_X,
+  SWAY_Y,
+  TAKE_DROP,
+  THROW_DIP,
+  TIP_AHEAD_RIFLE,
+  TIP_IN,
+  TIP_IN_PISTOL,
+  TIP_IN_RAIL,
+  TIP_IN_RIFLE,
+  TIP_NOSE,
+  TIP_OUT,
+  TIP_PISTOL,
+  TIP_RAIL,
+  TIP_RIFLE,
+  TIP_UP_PISTOL,
+  TIP_UP_RAIL,
+  TIP_UP_RIFLE,
+  ZAP_HZ,
+  ZAP_KICK,
+  ZAP_SHAKE,
+  ZAP_SHAKE_HOT,
+} from './data/aim';
 
 /**
  * The gun in camera space: where its grip is (lower right, rising from below as it is taken, kicked
  * back by a shot, swaying with the run, shaking with a charge) and its axes, pointing at `target`.
  */
 export const holster = (st: BodyState): [Vec3, Vec3[]] => {
-  const a = st.w.amp * (1 + 0.5 * st.w.sprint);
-  // A charge past a tap shakes the gun like the rail gun's bolt (the user, 2026-11-09): 1.5 mm
-  // at once, 6 mm at the full charge, and kicks it 8 times a second, harder as it grows.
-  // The rail gun's bolt kicks it at each pulse of the arc, 7 a second, and shakes it, harder as
-  // it heats; overheated it trembles (the user, 2026-11-08).
+  const a = st.w.amp * (1 + SPRINT_SWAY * st.w.sprint);
+  // A charge or the rail gun's bolt shakes and kicks the gun (ZAP_KICK, CHARGE_KICK).
   const zap = +!!st.me?.zapping;
   const heat = (st.me?.heat ?? 0) / HEAT_MAX;
   const held =
@@ -64,12 +103,14 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
       : -1;
   const kicked =
     st.kick +
-    0.6 * zap * Math.max(0, Math.sin(st.clock * TAU * 7)) ** 6 +
-    0.35 * Math.max(held, 0) * Math.max(0, Math.sin(st.clock * TAU * 8)) ** 6;
+    ZAP_KICK * zap * Math.max(0, Math.sin(st.clock * TAU * ZAP_HZ)) ** PULSE_SHARP +
+    CHARGE_KICK *
+      Math.max(held, 0) *
+      Math.max(0, Math.sin(st.clock * TAU * CHARGE_HZ)) ** PULSE_SHARP;
   const shake =
-    (held < 0 ? 0 : 0.0015 + 0.0045 * held) +
-    zap * (0.0012 + 0.004 * heat) +
-    (st.me?.hot ? 0.002 : 0);
+    (held < 0 ? 0 : CHARGE_SHAKE + CHARGE_SHAKE_FULL * held) +
+    zap * (ZAP_SHAKE + ZAP_SHAKE_HOT * heat) +
+    (st.me?.hot ? HOT_SHAKE : 0);
   const [s, c] = [Math.sin(TAU * st.gait.phase), Math.cos(TAU * st.gait.phase)];
   // The rail gun is held in both hands like a rifle: nearer the middle and the chest, so that
   // the left hand reaches its front grip.
@@ -86,42 +127,47 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   // Tipped over from the start, and back into aim after the slap (the user, 2026-11-09).
   // The flak shotgun has its own way through a reload (flakMove()).
   const move = fl && sp >= 0 ? flakMove(sp) : undefined;
-  const swap = sp < 0 ? 0 : ease(span(sp, 0, 0.12)) * (1 - ease(span(sp, 0.8, 1)));
+  const swap = sp < 0 ? 0 : ease(span(sp, 0, TIP_IN)) * (1 - ease(span(sp, TIP_OUT, 1)));
   const tipped = fl ? 0 : swap;
   const drawTilt = st.harpoonDraw ? 1 - ease(st.harpoonDraw) : 0;
   const disc = st.hunter && !!st.me?.rifled;
   // Standing still the gun breathes (idle()), stilled through a swap, which moves it on its own.
   // Held in both hands it does not roll: the left hand stays on its front grip.
-  const rest = idle(st.clock, (1 - clamp(st.w.amp * 4)) * (1 - swap));
+  const rest = idle(st.clock, (1 - clamp(st.w.amp * STILLED)) * (1 - swap));
   // The flak shotgun open floats a little in the hands, as a breath (FLAK_SWAY, the user,
   // 2026-12-02): the channels after the left hand's own (flakGrip()).
   const breath = fl ? swap * swayed(sp) : 0;
   const roll =
-    tipped * (rifle ? -1.1 : r ? 0.35 : -1.25) -
-    0.78 * drawTilt +
+    tipped * (rifle ? TIP_RIFLE : r ? TIP_RAIL : TIP_PISTOL) -
+    DRAW_ROLL * drawTilt +
     rest.roll * (1 - r) -
     ROCKET_LOADS.roll * (load?.twist ?? 0) +
-    (breath && FLAK_SWAY.roll * breath * drift(sp, 9));
+    (breath && FLAK_SWAY.roll * breath * drift(sp, BREATH_ROLL));
   const at: Vec3 = [
-    Math.min(0.22, 0.18 * st.wide) * (1 - RIFLE[0] * r) +
-      0.012 * a * s +
+    Math.min(HOLD_X_MAX, HOLD_X * st.wide) * (1 - RIFLE[0] * r) +
+      SWAY_X * a * s +
       st.lift[0] +
-      shake * Math.sin(st.clock * 53),
-    -0.25 + 0.018 * a * c - 0.3 * (1 - st.w.gun) + st.lift[1] + shake * Math.sin(st.clock * 61 + 1),
+      shake * Math.sin(st.clock * SHAKE_X),
+    HOLD_Y +
+      SWAY_Y * a * c -
+      TAKE_DROP * (1 - st.w.gun) +
+      st.lift[1] +
+      shake * Math.sin(st.clock * SHAKE_Y + 1),
     // Pushed back at most 15 cm (the flak shotgun FLAK_RECOIL's): past that a kick only throws
     // the nose up.
-    0.4 -
+    HOLD_Z -
       RIFLE[1] * r -
-      (fl ? FLAK_RECOIL.back : rk ? ROCKET_RECOIL.back : 0.05) * Math.min(kicked, fl ? 5 : 3) +
+      (fl ? FLAK_RECOIL.back : rk ? ROCKET_RECOIL.back : KICK_BACK) *
+        Math.min(kicked, fl ? FLAK_KICKS : KICKS) +
       st.lift[2],
   ];
   at[0] += rest.at[0];
   at[1] += rest.at[1];
   // The rifle sits further out and higher than the rail gun, its counter in the lower view.
   const rf = rifle || fl || st.harpoonDraw ? 1 : 0;
-  at[0] += 0.02 * rf + 0.085 * drawTilt;
-  at[1] += 0.045 * rf - 0.045 * drawTilt;
-  at[2] += 0.02 * rf;
+  at[0] += RIFLE_OUT[0] * rf + DRAW_OUT[0] * drawTilt;
+  at[1] += RIFLE_OUT[1] * rf + DRAW_OUT[1] * drawTilt;
+  at[2] += RIFLE_OUT[2] * rf;
   // The flak shotgun is short: nearer the eye and further right, so that it fills the lower right.
   if (fl) {
     at[0] += FLAK_HOLD[0];
@@ -132,14 +178,14 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     at[0] += ROCKET_HOLD[0];
     at[1] += ROCKET_HOLD[1] - ROCKET_LOADS.down * load.jolt;
     at[2] += ROCKET_HOLD[2] + ROCKET_LOADS.ahead * load.jolt;
-    at[1] += ROCKET_RECOIL.lift * Math.min(kicked, 3);
+    at[1] += ROCKET_RECOIL.lift * Math.min(kicked, KICKS);
   }
-  at[0] -= (rf ? 0.1 : r ? 0.04 : 0.12) * tipped;
-  at[1] += 0.03 * rf * tipped;
-  at[2] += 0.1 * rf * tipped;
-  at[1] += (r ? 0.03 : 0.17) * tipped;
+  at[0] -= (rf ? TIP_IN_RIFLE : r ? TIP_IN_RAIL : TIP_IN_PISTOL) * tipped;
+  at[1] += TIP_UP_RIFLE * rf * tipped;
+  at[2] += TIP_AHEAD_RIFLE * rf * tipped;
+  at[1] += (r ? TIP_UP_RAIL : TIP_UP_PISTOL) * tipped;
   for (let i = 0; breath && i < 3; i++) {
-    at[i] += FLAK_SWAY.gun[i] * breath * drift(sp, 6 + i);
+    at[i] += FLAK_SWAY.gun[i] * breath * drift(sp, BREATH_AT + i);
   }
   // The disc is held up into the lower right of the view, so that it shows whole.
   if (disc) {
@@ -147,20 +193,21 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     at[1] += DISC_RAISE[1];
     at[2] += DISC_RAISE[2];
   }
-  // The slap home jolts the gun or the rifle: up 1.5 cm and back 1 cm, the nose kicked up, and
-  // it settles (the user, 2026-11-09: a slight shock).
+  // The slap home jolts the gun or the rifle, and it settles (JOLT_UP).
   const jolt =
-    sp >= 0 && !st.me?.railed && !fl ? Math.max(0, 1 - Math.abs(sp - TAP - 0.02) / 0.04) : 0;
-  at[1] += 0.015 * jolt + (fl ? FLAK_RECOIL.lift * Math.min(kicked, 5) : 0);
-  at[2] += 0.01 * jolt;
+    sp >= 0 && !st.me?.railed && !fl
+      ? Math.max(0, 1 - Math.abs(sp - TAP - JOLT_AT) / JOLT_SPAN)
+      : 0;
+  at[1] += JOLT_UP * jolt + (fl ? FLAK_RECOIL.lift * Math.min(kicked, FLAK_KICKS) : 0);
+  at[2] += JOLT_BACK * jolt;
   // A shot kicks the nose up; a swap lifts it too, the rail gun's down.
   const l = Math.hypot(...st.target);
   const to: Vec3 = [
     st.target[0],
     st.target[1] +
-      ((fl ? FLAK_RECOIL.nose : rk ? ROCKET_RECOIL.nose : 0.1) * kicked +
-        (r ? 0 : 0.2) * tipped +
-        0.06 * jolt +
+      ((fl ? FLAK_RECOIL.nose : rk ? ROCKET_RECOIL.nose : KICK_NOSE) * kicked +
+        (r ? 0 : TIP_NOSE) * tipped +
+        JOLT_NOSE * jolt +
         rest.nose) *
         l,
     st.target[2],
@@ -175,12 +222,12 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     at[0] += DISC_HIP[0] * reach;
     at[1] += DISC_HIP[1] * reach;
     at[2] += DISC_HIP[2] * reach;
-    const hold = pointed(at, add(at, [0, 1 - 1.4 * reach, DISC_TILT]), [0, 0, -1], [-1, 0, 0]);
+    const hold = pointed(at, add(at, [0, 1 - DISC_DIP * reach, DISC_TILT]), [0, 0, -1], [-1, 0, 0]);
     // Empty, the hand sinks a little; the disc caught back knocks it back and down.
     const empty = st.discIn() ? 0 : 1;
-    const caught = Math.max(0, 1 - st.discBack / 0.25) ** 2;
-    at[1] -= 0.035 * empty + 0.03 * caught;
-    at[2] -= 0.05 * caught;
+    const caught = Math.max(0, 1 - st.discBack / CAUGHT_FOR) ** 2;
+    at[1] -= DISC_EMPTY * empty + CAUGHT_DOWN * caught;
+    at[2] -= CAUGHT_BACK * caught;
     const [k, phi] = throwOf(st.discThrow);
     if (k <= 0) {
       return [at, hold];
@@ -192,7 +239,7 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     const [side, up, fingers]: Vec3[] = [
       [0, 1, 0],
       [-c, 0, s],
-      [s, -0.15, c],
+      [s, THROW_DIP, c],
     ];
     const to: Vec3 = [
       THROW.centre[0] + THROW.radius * s,
@@ -208,9 +255,9 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   // A look at the side of a gun in one hand (idle()): it comes up toward the middle, its nose
   // turned left and its top rolled right, so that its left side faces the eye.
   const look = rest.look * (1 - r);
-  at[0] -= 0.03 * look;
-  at[1] += 0.025 * look;
-  to[0] -= 0.3 * look * l;
+  at[0] -= LOOK_IN * look;
+  at[1] += LOOK_UP * look;
+  to[0] -= LOOK_NOSE * look * l;
   if (fl) {
     to[0] += FLAK_NOSE[0] * l;
     to[1] += FLAK_NOSE[1] * l;
@@ -219,7 +266,7 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     to[0] += ROCKET_NOSE[0] * l;
     to[1] += ROCKET_NOSE[1] * l;
   }
-  const turned = roll - 0.35 * look;
+  const turned = roll - LOOK_ROLL * look;
   const [rc, rs] = [Math.cos(turned), Math.sin(turned)];
   // The rocket launcher lies along the look, its axis not dipped as a pistol's.
   const ax = pointed(at, to, [rc, rs, 0], [-rs, rc, 0], rk || fl ? 0 : undefined);
@@ -232,14 +279,14 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
 
    */
 export const blade = (st: BodyState) => {
-  const a = st.w.amp * (1 + 0.5 * st.w.sprint);
+  const a = st.w.amp * (1 + SPRINT_SWAY * st.w.sprint);
   const [s, c] = [Math.sin(TAU * st.gait.phase), Math.cos(TAU * st.gait.phase)];
   const k = deflect(poised(st.me ?? {}, Math.max(st.prog, 0), st.clock), st.braced);
   // The guard breathes standing still, but not through a cut.
-  const rest = idle(st.clock, (1 - clamp(st.w.amp * 4)) * +(st.prog < 0));
+  const rest = idle(st.clock, (1 - clamp(st.w.amp * STILLED)) * +(st.prog < 0));
   const at: Vec3 = [
-    k[0] + 0.012 * a * s + rest.at[0],
-    k[1] + 0.018 * a * c - 0.35 * (1 - st.w.blade) + rest.at[1],
+    k[0] + SWAY_X * a * s + rest.at[0],
+    k[1] + SWAY_Y * a * c - BLADE_DROP * (1 - st.w.blade) + rest.at[1],
     k[2],
   ];
   return { at, g: unit([k[3], k[4], k[5]]) };

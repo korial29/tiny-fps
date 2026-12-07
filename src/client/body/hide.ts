@@ -1,17 +1,9 @@
+import { clamp } from '../../shared/maths/clamp';
 import { HIDE_LIGHT } from '../hunter/constants';
+import { FINGERS, FINGERS_FADE, HAND_HIDE, MIDDLE_H, MIDDLE_Y, WRIST_FADE } from './data/hide';
 
-/**
- * The Hunter's hide on his hands (the user, 2026-11-26): how far its middle goes to his body's
- * light hide (HIDE_LIGHT), how much darker its edges are, how wide the light band is across the
- * hand (metres), and how strong the skin's grain is: its blotches, and its fine speckle.
- */
-export const HAND_HIDE = { light: 0.55, edge: 0.24, wide: 0.021, grain: [0.11, 0.08] };
-/**
- * The layer of the Hunter's hand's skin: part of the way from plain skin (-1) to the shader's skin
- * pass (SKIN_LAYER), which fades in between the two. All of it turned his olive hide to a man's
- * warm skin, lighter than his arm's beside it; this much keeps the pores and the grain.
- */
-export const HAND_SKIN = -1.048;
+// The names importers take from here.
+export { HAND_HIDE, HAND_SKIN, GRAIN_SCALE } from './data/hide';
 
 /**
  * How the Hunter's hand's skin is coloured at a point of the hand's own space (x to the thumb, y
@@ -24,9 +16,9 @@ export const HAND_SKIN = -1.048;
  * every build. Called once a vertex of a hand being built: plain numbers, nothing allocated.
  */
 export const hideAt = (into: number[], x: number, y: number, z: number) => {
-  const t0 = Math.min(Math.max(z / 0.03, 0), 1);
-  const t1 = Math.min(Math.max((z - 0.09) / 0.06, 0), 1);
-  const yk = (y + 0.004) / 0.032;
+  const t0 = clamp(z / WRIST_FADE);
+  const t1 = clamp((z - FINGERS) / FINGERS_FADE);
+  const yk = (y - MIDDLE_Y) / MIDDLE_H;
   const hand = t0 * t0 * (3 - 2 * t0) * (1 - t1 * t1 * (3 - 2 * t1)) * Math.exp(-0.5 * yk * yk);
   const xk = x / HAND_HIDE.wide;
   const middle = Math.exp(-0.5 * xk * xk);
@@ -41,10 +33,3 @@ export const hideAt = (into: number[], x: number, y: number, z: number) => {
 };
 /** His body's light hide, which the middle of his hand goes to (hideAt()). */
 export const HIDE_TO = HIDE_LIGHT;
-
-/**
- * The size of the hand's own space as the shader's skin pass sees it (palmsOf()): under 1, its
- * pores and grain are that much larger than a man's (the user, 2026-11-26: more grain), a coarse
- * hide that reads from the eye's distance where a man's fine pores did not.
- */
-export const GRAIN_SCALE = 0.6;

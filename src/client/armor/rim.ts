@@ -4,7 +4,7 @@
 // domed rivets inside it close up, and a low ridge down the back plate's spine. Laid on the plate's
 // pieces as cooking() cuts them, each corner a point of the piece's skin triangle set off as the
 // plate is, so they move with it.
-import { FORGED } from '../mesh';
+import { FORGED, cross as cross3, dot as dot3, sub as sub3, unit as unit3 } from '../mesh';
 import type { Skin } from '../skin/lofts';
 import { body } from '../skin/pose';
 import { TURN } from './types';
@@ -15,6 +15,18 @@ import { BITS, LIMITS, angle } from './clip';
 import { RIM } from '../ninja/pads';
 import { OWN } from './details';
 import { LIP, RIVET, ROWS } from './lip';
+import {
+  LIMITS_ALIKE,
+  LIMITS_APART,
+  RIDGE_FROM,
+  RIDGE_OVER,
+  RIVET_INNER,
+  RIVET_SHADE,
+  RIVET_SLOPE,
+  RIVET_TOP,
+  RIVET_TOP_SHADE,
+  RIVET_TOP_SLOPE,
+} from './data/plates';
 
 /** The ridge down the back plate's spine: its half width and height (m), lower toward the plate's edges, its shade. */
 export const SPINE = { w: 0.009, h: 0.003, shade: 1.45 };
@@ -39,17 +51,11 @@ type Add = (
   moulded?: Moulded[],
 ) => void;
 
-const sub = (p: number[], q: number[]) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
-const dot = (p: number[], q: number[]) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
-const cross = (p: number[], q: number[]) => [
-  p[1] * q[2] - p[2] * q[1],
-  p[2] * q[0] - p[0] * q[2],
-  p[0] * q[1] - p[1] * q[0],
-];
-const unit = (p: number[]) => {
-  const l = Math.hypot(p[0], p[1], p[2]) || 1;
-  return [p[0] / l, p[1] / l, p[2] / l];
-};
+// mesh.ts's vector maths, on the corners' plain arrays of three (typed as such, not as Vec3).
+type V = (p: number[], q: number[]) => number[];
+const [sub, cross] = [sub3, cross3] as unknown as V[];
+const dot = dot3 as unknown as (p: number[], q: number[]) => number;
+const unit = unit3 as unknown as (p: number[]) => number[];
 const shade = (s: number) => PAD.map(c => Math.min(c * s, 1));
 
 /**
@@ -196,7 +202,7 @@ export const rimming = (s: Skin, fine: boolean, add: Add) => {
       }
       const m = grad(other, c);
       const cs = dot(n, m);
-      if (cs > 0.97 || cs < -0.5) {
+      if (cs > LIMITS_ALIKE || cs < LIMITS_APART) {
         return n;
       }
       // d.n = d.m = 1: along their sum, its length so.
@@ -271,7 +277,7 @@ export const rimming = (s: Skin, fine: boolean, add: Add) => {
             const a = (j / RIVET.sides) * Math.PI * 2;
             return [0, 1, 2].map(x => (e[x] * Math.cos(a) + n[x] * Math.sin(a)) * r);
           });
-        const [outer, inner] = [ring(RIVET.r), ring(RIVET.r * 0.6)];
+        const [outer, inner] = [ring(RIVET.r), ring(RIVET.r * RIVET_INNER)];
         const dome = (ds: number[][], h: number, tan: number): Row => [
           ds.map(d => moved(mid, d)),
           h,
@@ -280,11 +286,11 @@ export const rimming = (s: Skin, fine: boolean, add: Add) => {
         const top = moved(mid, [0, 0, 0]);
         band(
           [
-            dome(outer, 0, 1.3),
-            dome(inner, RIVET.h * 0.78, 0.7),
+            dome(outer, 0, RIVET_SLOPE),
+            dome(inner, RIVET.h * RIVET_TOP, RIVET_TOP_SLOPE),
             [outer.map(() => top), RIVET.h, outer.map(() => [0, 0, 0])],
           ],
-          [shade(RIM * 1.05), shade(RIM * 1.2)],
+          [shade(RIM * RIVET_SHADE), shade(RIM * RIVET_TOP_SHADE)],
         );
       }
     }
@@ -304,7 +310,7 @@ export const rimming = (s: Skin, fine: boolean, add: Add) => {
         // Lower where it runs into the rim at the plate's top and bottom.
         const low = cut.map(c => {
           const room = Math.min(limits[0](c), limits[1](c));
-          return Math.min(Math.max((room - LIP.w * 0.5) / (LIP.w * 2.5), 0), 1);
+          return Math.min(Math.max((room - LIP.w * RIDGE_FROM) / (LIP.w * RIDGE_OVER), 0), 1);
         });
         band(
           RIDGE.map(([u, h, tan]) => [

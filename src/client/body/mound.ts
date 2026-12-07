@@ -1,16 +1,16 @@
 import { TAU } from '../../shared/physics';
+import { clamp } from '../../shared/maths/clamp';
 import { add, cross, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import { MOUND_RINGS } from './fingers';
+import { BALL, FOOT_SPREAD, MOUND_STEPS, THENAR, WEB_REACH } from './data/palm';
+
+// The names importers take from here.
+export { THENAR, WEB_REACH } from './data/palm';
 import type { Ring } from './fingers';
 import { palmAt, palmNormal } from './palm';
 import type { Back, Row } from './palm';
-
-/** The ring of the thumb its mound ends on (finger()): in the bend of its first joint, so the ball of the thumb and the skin to the palm cover its first bone. */
-export const THENAR = 6;
-/** How far the mound's foot is drawn out along the palm's edge toward the index, metres. */
-export const WEB_REACH = 0.022;
 
 /** What the thumb's mound is made from (mound()). */
 export interface Mound {
@@ -64,7 +64,7 @@ export const mound = (
       PALM.length - 2,
     );
     const [a, b] = [PALM[k - 1], PALM[k]];
-    const f = Math.min(Math.max((z - a[0]) / (b[0] - a[0]), 0), 1);
+    const f = clamp((z - a[0]) / (b[0] - a[0]));
     return [1, 2, 3].map(i => a[i] + (b[i] - a[i]) * f);
   };
   // A whole hand's mound is twice as fine round as its thumb, and in five steps: the ball of
@@ -80,7 +80,7 @@ export const mound = (
     const a = (k * TAU) / MS;
     // A spread thumb's foot is wider on the palm, for a gentler slope up to it.
     const q = [0, 1, 2].map(
-      d => tp[d] + SPREAD * (1 + 0.35 * wide) * (x1[d] * Math.cos(a) + y1[d] * Math.sin(a)),
+      d => tp[d] + SPREAD * (1 + FOOT_SPREAD * wide) * (x1[d] * Math.cos(a) + y1[d] * Math.sin(a)),
     ) as Vec3;
     // Its side toward the fingers drawn out along the palm's edge, toward the index's knuckle:
     // the skin between the thumb and the palm (the user, 2026-11-26: a more real hand).
@@ -127,7 +127,7 @@ export const mound = (
   // over MOUND_RINGS steps, its normals turning from the palm's to the thumb's, so no seam shows
   // where it meets either (the user, 2026-11-23).
   // Only a spread hand's (the disc's) takes the extra rings: the others keep the vertex budget.
-  const steps = lite ? (wide > 0 ? MOUND_RINGS : 2) : 5;
+  const steps = lite ? (wide > 0 ? MOUND_RINGS : 2) : MOUND_STEPS;
   const rings2 = Array.from({ length: steps + 1 }, (_, j) => {
     const t = j / steps;
     const e = t * t * (3 - 2 * t);
@@ -140,7 +140,7 @@ export const mound = (
               // The ball of the thumb swells; the skin to the palm is drawn tight.
               add(
                 mix(q, top[k][0], e),
-                n.map(c => c * MOUND * 1.3 * (1 - webbed[k]) * Math.sin(Math.PI * t) ** 2) as Vec3,
+                n.map(c => c * MOUND * BALL * (1 - webbed[k]) * Math.sin(Math.PI * t) ** 2) as Vec3,
               ),
               unit(mix(n, top[k][1], e)),
             ],

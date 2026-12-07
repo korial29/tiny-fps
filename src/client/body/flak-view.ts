@@ -3,34 +3,7 @@
 // how the gun turns about it. No DOM.
 import type { Vec3 } from '../mesh';
 import { keyed } from './keyed';
-
-/**
- * Its keys: the share of the reload; metres to the right, up and ahead; degrees its nose turns to
- * the right and up, and its top leans to the right.
- */
-const KEYS = [
-  // The recoil: thrown up and held there, the thumb on the top lever.
-  [0, 0, 0, 0, 0, 0, 0],
-  [0.09, 0.004, 0.012, -0.004, 1, 5, 1],
-  [0.2, 0.006, 0.018, -0.006, 2, 8, 2],
-  // Dropped and broken open, the barrels down to the left, the chambers turned up to the eye.
-  [0.265, 0.1, -0.045, 0.04, -24, -6, -8],
-  [0.3, 0.12, -0.04, -0.015, -27, -3, -3],
-  [0.335, 0.118, -0.01, -0.032, -25, 1, 1],
-  [0.4, 0.118, -0.016, -0.032, -25, 0, 0],
-  [0.55, 0.118, -0.017, -0.032, -25, 0, 0],
-  // The shells pushed home push it down and ahead; it dips to swing up.
-  [0.625, 0.12, -0.04, -0.01, -24, -5, 1],
-  [0.665, 0.14, -0.07, 0.0, -27, -6, 3],
-  // Flicked up to the right, its brass in sight, and snapped shut.
-  [0.718, 0.18, 0.05, 0.02, -15, 28, 8],
-  [0.768, 0.1, -0.022, 0, -20, -3, 6],
-  [0.795, 0.09, -0.026, 0.002, -18, -3, 5],
-  [0.84, 0.045, -0.014, 0.006, -10, -2, 2],
-  [0.9, 0.006, 0.004, -0.002, -2, 1.5, -1],
-  [0.95, -0.002, -0.001, 0, 1, -0.4, 0],
-  [1, 0, 0, 0, 0, 0, 0],
-];
+import { KEYS } from './data/flak';
 
 /** Where the gun is at `s` of a reload: KEYS' six channels, smoothly through them. */
 export const flakMove = (s: number): number[] => keyed(KEYS, s);

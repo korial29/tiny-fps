@@ -2,6 +2,17 @@ import { TAU } from '../../../shared/physics';
 import type { Vec3 } from '../../mesh';
 import { BLOCK, CORNER, PLATE } from '../constants';
 import { loft, pow, quad } from '../maths';
+import {
+  PLATE_BEVEL,
+  PLATE_BEVEL_K,
+  PLATE_CAP_IN,
+  PLATE_CAP_OUT,
+  PLATE_FRONT_K,
+  STRIP_FROM,
+  STRIP_H,
+  STRIP_OUT,
+  STRIP_TO,
+} from '../data';
 
 /**
  * Builds one side's ear plate (`side` -1 or 1), `plate` points round, into `plates`, and the light
@@ -12,8 +23,8 @@ export const platePart = (side: number, plate: number, plates: number[], strips:
   const [hy, hz] = PLATE.r;
   const [x0, x1] = PLATE.x;
   // Along x out of the shell: the plate's full face, a bevel, then its flat front.
-  const xs = [x0, x1 - 0.014, x1];
-  const scale = [1, 0.97, 0.7];
+  const xs = [x0, x1 - PLATE_BEVEL, x1];
+  const scale = [1, PLATE_BEVEL_K, PLATE_FRONT_K];
   loft(
     (t, s) => {
       const f = s * (xs.length - 1);
@@ -32,16 +43,16 @@ export const platePart = (side: number, plate: number, plates: number[], strips:
     plate,
     [0, 0.5, 1],
     [
-      [(x0 - 0.001) * side, cy, cz],
-      [(x1 + 0.0005) * side, cy, cz],
+      [(x0 - PLATE_CAP_IN) * side, cy, cz],
+      [(x1 + PLATE_CAP_OUT) * side, cy, cz],
     ],
     BLOCK,
     plates,
   );
   // A light strip up the plate's back edge, a hair out of its face.
-  const x = (x1 + 0.0012) * side;
-  const [za, zb] = [cz + hz * 0.45, cz + hz * 0.62];
-  const [ya, yb] = [cy - hy * 0.55, cy + hy * 0.55];
+  const x = (x1 + STRIP_OUT) * side;
+  const [za, zb] = [cz + hz * STRIP_FROM, cz + hz * STRIP_TO];
+  const [ya, yb] = [cy - hy * STRIP_H, cy + hy * STRIP_H];
   const m: Vec3 = [side, 0, 0];
   quad(
     strips,

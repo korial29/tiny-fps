@@ -1,4 +1,4 @@
-import { STRIDE, add, dot, sub, unit } from '../mesh';
+import { STRIDE, add, cross, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, rest, slerp, solve } from '../rig';
 import type { Quat } from '../rig';
@@ -16,30 +16,34 @@ import type { Out } from '../verts';
 import type { Pieces } from '../store';
 import { placeRigid } from './reach';
 import type { Solved } from './types';
+import {
+  ARM,
+  ARM_DOWN,
+  ARM_UP,
+  BRACER_BEVEL,
+  BRACER_CLEAR,
+  BRACER_GAP,
+  BRACER_GROOVES,
+  BRACER_SIDES,
+  BRACER_SINK,
+  BRACER_THICK,
+  BRACER_TOP,
+  GROOVE_DARK,
+  GROOVE_DEPTH,
+  GROOVE_W,
+  LEAN,
+  MOUTH_DEEP,
+  POST_THICK,
+  RUNNER_WRIST,
+  SHOULDER,
+  SLICE,
+  WRIST_FIT,
+} from './data/hunter';
 
 type HunterViewPart = { key: string; joint: number; orientation: number; vertices: number[] };
 const hunterViewParts = new Map<string, HunterViewPart[]>();
 
 /** The Hunter's equipment that can be seen from the eye: wrists, shoulder, chest and belt. */
-/**
- * A bracer on its first-person forearm at rest, a smooth thick tube (the runner's, cut from
- * his forearm's facets, is angular this close): from the wrist over the whole forearm (BRACER_TOP), each ring an ellipse round the skin's slice there, which holds all of the
- * slice, BRACER_GAP off it; the inner face, then BRACER_THICK out, the outer, and rims at both ends.
- * Its colour and layer are the runner's bracer's (`source`).
- */
-const BRACER_GAP = 0.008;
-/** The bracer's thickness, its outer face off its inner one. */
-const BRACER_THICK = 0.006;
-/** How far from the wrist toward the elbow the bracer reaches. */
-const BRACER_TOP = 0.8;
-/** The share of the bracer, at its elbow's end, over which it slopes down onto the arm. */
-const BRACER_BEVEL = 0.035;
-/** Where the grooves round the bracer's outer face lie, of the way from the wrist. */
-const BRACER_GROOVES = [0.2, 0.4, 0.6, 0.8];
-/** A groove's half width (of the bracer's length) and its depth, metres. */
-const [GROOVE_W, GROOVE_DEPTH] = [0.02, 0.0025];
-/** How far into the skin the sloped end sinks, so no gap shows round it. */
-const BRACER_SINK = 0.003;
 const fitBracer = (source: number[], build: number, joints: Solved, right: boolean): number[] => {
   const [hand, fore] = right ? [J.HAND_R, J.FOREARM_R] : [J.HAND_L, J.FOREARM_L];
   const skinOf = body(2, build);
@@ -71,15 +75,15 @@ const fitBracer = (source: number[], build: number, joints: Solved, right: boole
   // How deep the outer face is grooved at `f` of the way, 0 to 1.
   const groove = (f: number) =>
     Math.max(0, ...BRACER_GROOVES.map(g => 1 - (Math.abs(f - g) / GROOVE_W) ** 2));
-  const [rows, sides] = [fracs.length - 1, 28];
+  const [rows, sides] = [fracs.length - 1, BRACER_SIDES];
   // Each ring: its height, its centre (x, z) and its half axes across and through.
   const rings = Array.from({ length: rows + 1 }, (_, j) => {
     const y = wrist[1] + top * fracs[j] * length;
     // The skin a little above the wrist, clear of the hand's heel.
-    const at = wrist[1] + Math.max(0.1 * length, y - wrist[1]);
+    const at = wrist[1] + Math.max(BRACER_CLEAR * length, y - wrist[1]);
     // The skin's rings are some 2.5 cm apart: the nearest one or two of them.
     // Its own height too, so the wrist's skin at the bracer's mouth stays inside it.
-    const slice = arm.filter(q => Math.min(Math.abs(q[1] - at), Math.abs(q[1] - y)) < 0.026);
+    const slice = arm.filter(q => Math.min(Math.abs(q[1] - at), Math.abs(q[1] - y)) < SLICE);
     const lo = [0, 2].map(k => Math.min(...slice.map(q => q[k])));
     const hi = [0, 2].map(k => Math.max(...slice.map(q => q[k])));
     const mid = [0, 1].map(k => (lo[k] + hi[k]) / 2);
@@ -127,14 +131,10 @@ const fitBracer = (source: number[], build: number, joints: Solved, right: boole
   // A triangle wound to face its first corner's normal.
   const tri = (p: Vec3[], n: Vec3[], shade = [0, 0, 0]) => {
     const [u, w] = [sub(p[1], p[0]), sub(p[2], p[0])];
-    const c: Vec3 = [
-      u[1] * w[2] - u[2] * w[1],
-      u[2] * w[0] - u[0] * w[2],
-      u[0] * w[1] - u[1] * w[0],
-    ];
+    const c = cross(u, w);
     const order = dot(c, n[0]) < 0 ? [0, 2, 1] : [0, 1, 2];
     for (const k of order) {
-      const dark = 1 - 0.45 * shade[k];
+      const dark = 1 - GROOVE_DARK * shade[k];
       out.push(...p[k], ...n[k], r * dark, g * dark, layer, b * dark);
     }
   };
@@ -165,7 +165,7 @@ const fitBracer = (source: number[], build: number, joints: Solved, right: boole
   // The mouth at the wrist rolls in from the outer face and runs into the skin a little up the
   // arm, so no dark ring shows round the wrist between the bracer and the hand; the elbow's end
   // has sloped into the arm. A quadratic arc: off the skin and up the arm at `k` (0 to 1).
-  const [rim, deep] = [off(0, true), 0.01];
+  const [rim, deep] = [off(0, true), MOUTH_DEEP];
   const lip = (k: number) => ({
     g: (1 - k) * (1 - k) * rim - (1 - (1 - k) * (1 - k)) * BRACER_SINK,
     y: k * k * deep,
@@ -256,9 +256,9 @@ export const hunterView = (build: number): HunterViewPart[] => {
       const anchor: Vec3 = bracer
         ? joints.pos[joint]
         : wrist
-          ? [(joint === J.HAND_L ? -1 : 1) * 0.392 * 1.08, 0.884 * 1.2, -0.002 * 1.104]
+          ? [(joint === J.HAND_L ? -1 : 1) * RUNNER_WRIST[0], RUNNER_WRIST[1], RUNNER_WRIST[2]]
           : joints.pos[joint];
-      const fit = wrist && !bracer ? 0.78 : 1;
+      const fit = wrist && !bracer ? WRIST_FIT : 1;
       const rotation = joints.rot[orientation];
       const inverse: Quat = [-rotation[0], -rotation[1], -rotation[2], rotation[3]];
       const vertices = bracer
@@ -304,20 +304,6 @@ export const cannonVertices = (): number[] => {
   }
   return cannonBuilt;
 };
-/**
- * The cannon's post in the own view: it stands on the left shoulder, at SHOULDER in the camera's
- * space (right, up, forward), and is ARM metres long to the cannon's hinge. Stowed, it lies back
- * behind the shoulder, out of sight; out, it swings up and forward so the cannon rides over the
- * left of the view and the post comes in from the bottom left corner, fixed to the shoulder (the
- * user, 2026-11-23). Its turn about the camera's right, ARM_DOWN stowed and ARM_UP out.
- */
-const SHOULDER: Vec3 = [-0.39, -0.34, 0.13];
-/** How much stouter the post is in the own view than on the runner. */
-const POST_THICK = 1.1;
-const ARM = 0.4;
-const [ARM_DOWN, ARM_UP] = [1.6, -0.46];
-/** The post leans in towards the middle of the view as it rises (a turn about the forward axis). */
-const LEAN = -0.35;
 /** The post's turn in the model's axes when folded out by `f` (0 to 1): its +y to the hinge. */
 export const armTurn = (f: number): Quat =>
   mul(axis([1, 0, 0], ARM_DOWN + (ARM_UP - ARM_DOWN) * f), axis([0, 0, 1], LEAN));

@@ -8,6 +8,7 @@ import type { Ring } from './fingers';
 import { PALM_END, rowAt } from './palm';
 import type { Row } from './palm';
 import { WELD_SIDES, saddle } from './webs';
+import { ROOT_CLEAR, WEB_BACK, WEB_RISE } from './data/palm';
 
 /** A finger's root: its ring's middle and vertices, its back's direction and the way it leaves the palm. */
 export type Root = [Vec3, Vec3[], Vec3, Vec3];
@@ -59,7 +60,7 @@ export const weld = (
         return (
           webbed &&
           (top ? side : !side) &&
-          roots.every(([o], j) => j == i || dist(p, o) > FINGER_R * 1.1)
+          roots.every(([o], j) => j == i || dist(p, o) > FINGER_R * ROOT_CLEAR)
         );
       })
       .map(([p]): W => [p, unit(sub(p, c))]);
@@ -76,7 +77,7 @@ export const weld = (
     return [
       add(
         mix(c0, c1, 0.5),
-        add(up.map(c => c * s * 0.005) as Vec3, back.map(c => c * -0.003) as Vec3),
+        add(up.map(c => c * s * WEB_RISE) as Vec3, back.map(c => c * -WEB_BACK) as Vec3),
       ),
       [0, 0, 0],
     ];

@@ -4,6 +4,7 @@ import { COVER, SHELL, VISOR, WHITE } from '../constants';
 import { band, inside, normal, pow, sheet, shellAt, uOf } from '../maths';
 import type { Spot } from '../maths';
 import type { Detail } from './types';
+import { BEHIND_VISOR } from '../data';
 
 /** Builds the shell with the triangles under the visor left out. */
 export const shellPart = (D: Detail): number[] => {
@@ -31,7 +32,7 @@ export const shellPart = (D: Detail): number[] => {
       const u = uOf(whole.slice(i + j, i + j + 3) as Vec3);
       const m = band(u)[0];
       const near = (v: number, c: number) => v - Math.max(-COVER, Math.min(COVER, v - c));
-      return whole[i + j + 2] < -0.02 && inside(near(u, VISOR.c[0]), near(y, m), 1);
+      return whole[i + j + 2] < BEHIND_VISOR && inside(near(u, VISOR.c[0]), near(y, m), 1);
     });
     if (!hidden) {
       shell.push(...whole.slice(i, i + 30));

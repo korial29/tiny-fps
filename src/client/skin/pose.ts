@@ -25,38 +25,41 @@ import { SWING_R } from './lofts';
 import { sex } from './traits';
 import type { Skin } from './lofts';
 import { shape } from './shape';
+import {
+  ARMED,
+  BUST,
+  FACING,
+  BUST_OVER,
+  BUST_UNDER,
+  BUST_W,
+  BUST_X,
+  BUST_Y,
+  FLUSH,
+  HIPS,
+  HIPS_FACE,
+  HIPS_H,
+  HIPS_Y,
+  INFLATE,
+  INSIDE_LIPS,
+  MOUTH,
+  OPEN_BITE,
+  OPEN_GRIT,
+  OPEN_JAW,
+  RELAX_PASSES,
+  SCALE,
+  SEAT,
+  SEAT_H,
+  SEAT_W,
+  SEAT_X,
+  SEAT_Y,
+  SHRINK,
+  WAIST,
+  WAIST_H,
+  WAIST_Y,
+} from './data/pose';
 
-/**
- * Per joint how the woman's parts scale about it from the man's (across, along y, in depth), the
- * skin's two swing joints last: a narrower waist and ribs on hips a little wider, a slimmer neck,
- * a head 4 % smaller, slimmer and shorter arms, smaller hands, slimmer shins, smaller feet.
- */
-export const SCALE: number[][] = (() => {
-  const [arm, fore, hand] = [
-    [0.86, 0.275 / 0.29, 0.86],
-    [0.85, 0.25 / 0.26, 0.85],
-    [0.9, 0.92, 0.9],
-  ];
-  const [thigh, shin, foot] = [
-    [1, 1, 1],
-    [0.93, 1, 0.93],
-    [0.9, 1, 0.92],
-  ];
-  const chest = [0.89, 0.95, 0.9];
-  return [
-    [1.04, 1, 1],
-    [0.87, 0.115 / 0.12, 0.88],
-    chest,
-    [0.86, 0.955, 0.86],
-    [0.96, 0.96, 0.96],
-    ...[chest, arm, fore, hand],
-    ...[chest, arm, fore, hand],
-    ...[thigh, shin, foot, foot],
-    ...[thigh, shin, foot, foot],
-    arm,
-    arm,
-  ];
-})();
+// The names importers take from here.
+export { SCALE, BUST, BUST_Y, MOUTH } from './data/pose';
 
 /**
  * The woman's skin from the man's, vertex for vertex (the same triangles, weights and channels):
@@ -79,23 +82,23 @@ export const retarget = (s: Skin, build: number): Skin => {
     const p = [v[i * 6], v[i * 6 + 1], v[i * 6 + 2]];
     const [nx, , nz] = [v[i * 6 + 3], v[i * 6 + 4], v[i * 6 + 5]];
     const arm = +ARMS.includes(a) * (1 - w) + +ARMS.includes(b) * w;
-    if (s.g[i] == KIND.BODY && arm < 0.5) {
+    if (s.g[i] == KIND.BODY && arm < ARMED) {
       const [ax, y, sx] = [Math.abs(p[0]), p[1], Math.sign(p[0])];
       const k = 1 - arm * 2;
       // The bust: fullest at BUST_Y, a firm line under it, a slope above it to the collarbones.
       p[2] -=
         k *
         BUST *
-        clamp(-nz * 1.6) *
-        bell(ax - 0.066, 0.05) *
-        bell(y - BUST_Y, y < BUST_Y ? 0.042 : 0.065);
+        clamp(-nz * FACING) *
+        bell(ax - BUST_X, BUST_W) *
+        bell(y - BUST_Y, y < BUST_Y ? BUST_UNDER : BUST_OVER);
       // The buttocks, and the hips out at the sides; the waist in under the ribs.
-      p[2] += k * 0.012 * clamp(nz * 1.6) * bell(ax - 0.085, 0.07) * bell(y - 0.94, 0.075);
+      p[2] += k * SEAT * clamp(nz * FACING) * bell(ax - SEAT_X, SEAT_W) * bell(y - SEAT_Y, SEAT_H);
       p[0] +=
         k *
         sx *
-        clamp(Math.abs(nx) * 1.4) *
-        (0.009 * bell(y - 0.93, 0.075) - 0.006 * bell(y - 1.175, 0.05));
+        clamp(Math.abs(nx) * HIPS_FACE) *
+        (HIPS * bell(y - HIPS_Y, HIPS_H) - WAIST * bell(y - WAIST_Y, WAIST_H));
     }
     for (let r = 0; r < 3; r++) {
       v[i * 6 + r] =
@@ -138,11 +141,6 @@ export const retarget = (s: Skin, build: number): Skin => {
   });
   return { ...s, v, m, b: build, u: s.v };
 };
-
-/** How far out the woman's bust stands at its fullest, on the man's rest mesh, metres. */
-export const BUST = 0.028;
-/** Where it is fullest, metres up (the user, 2026-11-11: a little higher; it was 1.345). */
-export const BUST_Y = 1.37;
 
 export const generate = (lod: number, build: number, xeno = false): Skin => {
   female(+(build == BUILD.FEMALE));
@@ -290,8 +288,6 @@ export const swing = (rot: Quat[], j: number, build = 0): Quat => {
   const h = Math.hypot(...t) || 1;
   return mul(c, mul(l, [-t[0] / h, -t[1] / h, -t[2] / h, t[3] / h]));
 };
-/** The inside of an open mouth. */
-export const MOUTH = [0.09, 0.03, 0.03];
 
 /**
  * The posed vertices `r` lists (Q) relaxed: drawn toward the mean of their neighbours, the
@@ -305,8 +301,8 @@ export const relax = (s: Skin, r: NonNullable<Skin['r']>) => {
     MOVED = new Float32Array(nk * 3);
   }
   const P = MOVED;
-  for (let pass = 0; pass < 14; pass++) {
-    const f = pass % 2 ? -0.53 : 0.5;
+  for (let pass = 0; pass < RELAX_PASSES; pass++) {
+    const f = pass % 2 ? INFLATE : SHRINK;
     for (let i = 0; i < nk; i++) {
       const k = r.k[i];
       const e0 = r.no[i];
@@ -398,16 +394,20 @@ export const mouthed = (colors: number[][], face?: ArrayLike<number>) => {
   const pal = colors.slice();
   const flush = clamp(face?.[CH.FLUSH] ?? 0);
   if (flush) {
-    pal[BLUSH] = colors[BLUSH].map((c, i) => c * (1 + flush * [0.14, -0.12, -0.12][i]));
+    pal[BLUSH] = colors[BLUSH].map((c, i) => c * (1 + flush * FLUSH[i]));
   }
   // The cigar's bite parts the lips on one side, onto the teeth: the inside of the lips half as
   // dark, or it would hide them.
   const open = clamp(
-    Math.max((face?.[CH.JAW] ?? 0) * 4, (face?.[CH.GRIT] ?? 0) * 3, (face?.[CH.BITE] ?? 0) * 0.5),
+    Math.max(
+      (face?.[CH.JAW] ?? 0) * OPEN_JAW,
+      (face?.[CH.GRIT] ?? 0) * OPEN_GRIT,
+      (face?.[CH.BITE] ?? 0) * OPEN_BITE,
+    ),
   );
   if (open) {
     pal[LINE] = colors[LINE].map((c, i) => c + (MOUTH[i] - c) * open);
-    pal[INNER] = colors[INNER].map((c, i) => c + (MOUTH[i] * 1.5 - c) * open);
+    pal[INNER] = colors[INNER].map((c, i) => c + (MOUTH[i] * INSIDE_LIPS - c) * open);
   }
   return pal;
 };

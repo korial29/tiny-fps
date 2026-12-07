@@ -23,6 +23,7 @@ import {
   PIXEL,
   SPARKS,
 } from './data';
+import { lcg } from '../../shared/maths/rng';
 
 /** The icosahedron's corners on the unit sphere, three numbers each, twenty outward triangles. */
 const DIRS = new Float32Array(MOTE_VERTS * 3);
@@ -65,12 +66,8 @@ export type Motes = (out: Out, eye: Vec3, fwd: Vec3, now: number) => void;
 export const createMotes = (def: Pick<WorldDef, 'fires'>): Motes => {
   const fires = def.fires ?? [];
   const low = fires.length ? Math.min(...fires.map(f => f[1])) : 0;
-  let seed = 7;
   /** In [0, 1): the same run every time. */
-  const rnd = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
+  const rnd = lcg(7);
   // Seven numbers a mote, drawn once: where it starts in the box (3), its speed up or down, its
   // phase, how far it sways and its size.
   const air = EMBERS + FEATHERS;

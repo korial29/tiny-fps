@@ -33,9 +33,10 @@ describe('LANDFALL', () => {
     expect(BEACH.fog![3]).toBeLessThan(0.003);
   });
 
-  it('has brushes with min below max, known textures and tints, under 1,500 of them, six in ten the ghosts of rocks, islets and trunks', () => {
+  it('has brushes with min below max, known textures and tints, under 1,700 of them, six in ten the ghosts of rocks, islets and trunks', () => {
     expect(brushes.length).toBeGreaterThan(300);
-    expect(brushes.length).toBeLessThan(1500);
+    // Some 290 are the forest's solid, cut so that its tops follow the trees (the user, 2026-12-07).
+    expect(brushes.length).toBeLessThan(1700);
     expect(solid.length).toBeLessThan(600);
     expect(brushes.filter(b => b.ghost).length).toBeGreaterThan(0.55 * brushes.length);
     const tex: number[] = Object.values(TEX);

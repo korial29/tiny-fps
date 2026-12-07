@@ -3,7 +3,8 @@
 import { TAU } from '../../shared/physics';
 import { clamp } from '../../shared/maths/clamp';
 import { hash } from '../../shared/maths/hash';
-import { DRY, burn } from '../jungle/constants';
+import { burn } from '../../shared/beach/canopy';
+import { DRY } from '../jungle/constants';
 import { palm } from '../jungle/models';
 import { BARK as WOOD } from '../foliage/layers';
 import { STRIDE } from '../mesh';

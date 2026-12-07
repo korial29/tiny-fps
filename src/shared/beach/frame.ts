@@ -36,6 +36,15 @@ export const FOREST = {
 };
 
 /**
+ * The forest's solid (forest.ts) as tall as the trees (the user, 2026-12-07: it stood 40 m high):
+ * each box's top is the highest the drawn sheet gets over it or over its mirror twin (canopy.ts
+ * crown(), sampled on the relief's nodes, every `grid` metres (its CELL), over the box and `reach` past its
+ * sides, for the sheet's triangles that lean over it), plus `margin`, rounded up to a whole metre. Cut every `step`
+ * metres along x and along z (from the centre line), so that the tops follow the sheet.
+ */
+export const SOLID = { margin: 1, grid: 4, reach: 2, step: [5, 10] };
+
+/**
  * The wreck, a hull along x on the centre line, broken in three: each section's x0 and x1. The
  * tail is in the water, the middle on the sand, the nose in the trees; the two gaps are crossed on
  * foot. `r` is the hull's half width at the belt and `sunk` how deep its axis sits under r, so its

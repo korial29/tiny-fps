@@ -1,6 +1,19 @@
 // Landfall's sand, sea, far island, charred lumps and smoke in numbers (docs/BEACH.md), by the
-// file that reads them; the reaches its renderer draws to are constants.ts', its layers' codes
-// stay with their shaders. Metres unless said.
+// file that reads them; the reaches its renderer draws to are constants.ts'. Its layers' codes are
+// here, which both the geometry and the shader read. Metres unless said.
+
+// --- shore.ts, water.ts and glsl.ts ---
+
+/** The sand's layer: lit paint (its colour in c.x, c.y, c.w) that the shader grains, ripples and wets. No other material's band holds it. */
+export const SAND = -1.09;
+/** The sea's layer: under -2.5 it casts no shadow, and the shader draws all of it. c.x is the water's depth there, metres. */
+export const SEA = -5;
+/**
+ * How far over FRAME.water the sea's sheet is drawn, metres. The shader moves the waterline between
+ * that and as much under the level (SWASH), so the sea runs up the sand and back around the level
+ * the map knows.
+ */
+export const LIFT = 0.05;
 
 // --- shore.ts ---
 
@@ -23,6 +36,15 @@ export const ISLE_HIGH = 70;
 export const ISLE_LEAN = 60;
 /** How many lumps, and how far from the centre line the furthest lie, metres. */
 export const [LUMPS, STREWN] = [72, 17];
+
+// --- smoke.ts and glsl.ts ---
+
+/**
+ * The smoke's layer: under -2.5 it casts no shadow, and the shader draws all of it. c.x is how far
+ * up its column a point is (0 its foot, 1 its top; up its flame for a fire), c.y a number of its
+ * column's own, c.w 1 on a flame.
+ */
+export const SMOKE = -6;
 
 // --- smoke.ts ---
 

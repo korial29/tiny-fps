@@ -23,7 +23,7 @@ import { wall } from './trim';
 import { MAX_TINTS, city, palette } from '../render';
 import { CANOPY, DULL, HULL, TARP } from './paint';
 import { STRIDE } from '../mesh';
-import { SAND } from '../landfall/shore';
+import { SAND } from '../landfall/data';
 import type { Piece } from '../../shared/beach';
 import { TEX } from '../../shared/types';
 import { loadWeapons } from '../weapons/kit';

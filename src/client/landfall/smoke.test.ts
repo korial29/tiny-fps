@@ -4,9 +4,10 @@ import { HIGHLINE } from '../../shared/map';
 import { MAPS } from '../../shared/maps';
 import { STRIDE } from '../mesh';
 import { FRAG, fragOf } from '../render';
-import { SEA } from './shore';
+import { SEA, SMOKE } from './data';
 import { BANDS, SLICES } from './data';
-import { FIRES, PLUME, SMOKE, plumes } from './smoke';
+import { FIRES, plumes } from './smoke';
+import { PLUME } from './water';
 import { blazes } from '../burnt/fire';
 
 const BLAZES = blazes(BEACH);

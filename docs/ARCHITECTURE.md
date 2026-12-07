@@ -347,7 +347,8 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     `dust.ts` the wheels' dust, `wreck.ts` the damage arcs, the explosion and
     the wreck; `chase.ts`, `dust.ts` and `wreck.ts` re-export them),
   - Landfall's scenery (`landfall/`: `shore.ts` the sand, sea and horizon,
-    `smoke.ts` the smoke and fires over the wreck, `granite.ts` the granite
+    `smoke.ts` the smoke and fires over the wreck, `water.ts` their GLSL (the
+    sea, the sand's grain, the clouds, the smoke), `granite.ts` the granite
     fragment of the map's shader; `shore.ts`, `smoke.ts` and `granite.ts`
     re-export them; `src/client/landfall/landfall.ts` is the entry of the lazy chunk,
     not a re-export), and the wreck's paint in `hulk/paint.ts`,

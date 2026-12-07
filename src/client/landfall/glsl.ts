@@ -7,8 +7,8 @@ import { TEX } from '../../shared/types';
 import { CANOPY, CANOPY_GLSL, GLOSS as SHEEN, HULL, PANEL, TARP, TARP_GLSL } from '../hulk/paint';
 import { FOG_LAYER, FOG_RISE } from '../render/constants';
 import { BRIGHT_GRATE, BRIGHT_METAL, DULL_METAL, GRATE_RELIEF } from '../render/shader/tuning';
-import { GRAIN, SAND, SKY, WATER, WET } from './shore';
-import { PLUME, SMOKE } from './smoke';
+import { SAND, SMOKE } from './data';
+import { GRAIN, PLUME, SKY, WATER, WET } from './water';
 
 /** Landfall's haze over a pixel `ds` metres from the eye, for what its own code draws (the sea, the smoke). */
 export const MIST = `1.-exp(-F.a*ds*(1.+${FOG_LAYER}*exp(${FOG_RISE}*(U-E.y))))`;

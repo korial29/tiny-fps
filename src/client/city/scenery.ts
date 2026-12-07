@@ -12,7 +12,7 @@ const townly = (def: Pick<ShaderDef, 'scenery'>) =>
 
 export const CITY_SCENERY: MapScenery = {
   of: townly,
-  load: () => import('../highline').then(m => m.default()),
+  load: () => import('../highline/highline').then(m => m.default()),
   /**
    * The city (townOf()), the street under the brushes, the parks' trees, the runner's red and the
    * team zones; last Highline's small detail, laid out by the detail module, which draws it by distance.

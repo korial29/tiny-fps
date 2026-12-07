@@ -3,7 +3,7 @@ import { MAPS } from '../../../shared/maps';
 import { build } from '../../../shared/world';
 import { STRIDE } from '../../mesh';
 import { createPrograms } from '../programs';
-import highline from '../../highline';
+import highline from '../../highline/highline';
 import { createDetail, layDetail } from './detail';
 import { PLAIN, flatSource } from './flat';
 import { FLAT_PIECES } from '../shader/flat';

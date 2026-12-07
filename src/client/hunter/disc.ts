@@ -1,5 +1,6 @@
 import { STRIDE, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { ease } from '../shape/ease';
 
 import { room } from '../verts';
 import type { Out } from '../verts';
@@ -86,11 +87,9 @@ export const discVertices = (lod: 0 | 1 | 2): number[] => {
 
 /** How far down at the hip the hand is `t` seconds after the disc was chosen: 0 at the hold, 1 on the belt. */
 export const discReach = (t: number) => {
-  const smooth = (k: number) => k * k * (3 - 2 * k);
-  const clamp = (k: number) => Math.min(1, Math.max(0, k));
   return t < DISC_DRAW.grab
-    ? smooth(clamp(t / DISC_DRAW.grab))
-    : 1 - smooth(clamp((t - DISC_DRAW.grab) / (DISC_DRAW.up - DISC_DRAW.grab)));
+    ? ease(t / DISC_DRAW.grab)
+    : 1 - ease((t - DISC_DRAW.grab) / (DISC_DRAW.up - DISC_DRAW.grab));
 };
 /**
  * How far out the blades are `t` seconds after the disc came to hand: 0 folded, 1 open. They snap

@@ -2,7 +2,7 @@ import { buildOf } from '../../../shared/kit';
 import { PHASE } from '../../../shared/station';
 import { gather } from '../../lights';
 import { lamps } from '../../station/lamps';
-import { STEPS } from '../../loading';
+import { STEPS } from '../../hud/loading';
 import { hullHud, titleOf } from '../hudwire';
 import { matchHud } from '../mission';
 import type { Frame, Match } from '../state';

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { IDLE } from '../../test/teams';
-import { FLAG } from '../shared/types';
-import type { FlagState } from '../shared/types';
+import { IDLE } from '../../../test/teams';
+import { FLAG } from '../../shared/types';
+import type { FlagState } from '../../shared/types';
 import { bearing, edge, marks } from './marks';
 import type { MarkScene } from './marks';
-import type { Vec3 } from './mesh';
+import type { Vec3 } from '../mesh';
 
 describe('bearing', () => {
   // Yaw 0 looks toward -z, the right of it is +x.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ART, ART_KEYS } from './cast-art';
-import { ROLE } from '../shared/kit';
+import { ROLE } from '../../shared/kit';
 
 describe('cast-art', () => {
   it('has a 64 x 64 portrait for every class, each pixel transparent or in its palette', () => {

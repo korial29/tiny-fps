@@ -6,7 +6,7 @@ import type { createHud } from '../hud/create';
 import type { Controls } from '../input';
 import type { createPredictor } from '../predict';
 import type { createPacing } from '../pacing';
-import type { Lobby } from '../lobby';
+import type { Lobby } from '../hud/lobby';
 import type { Overture } from '../overture/overture';
 import type { createTargeting } from '../targeting';
 import type { Renderer } from '../render';

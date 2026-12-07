@@ -3,21 +3,21 @@
 // weaknesses under it, Start in the middle at the bottom. Nothing of the match loads and the room
 // is not joined before Start: the picture has a renderer of its own over an empty studio, one
 // brush under the map's sky, which goes when Start is pressed.
-import { PARRY } from '../shared/constants/blade';
-import { RIFLE_CLIP } from '../shared/constants/guns';
-import { XENO_HP } from '../shared/constants/health';
-import { offered, teamColor } from './survival/look';
-import { ROLE, buildOf } from '../shared/kit';
-import { HUNTER_GEAR } from './soldier/hunter';
-import { STILL, spawn } from '../shared/physics';
-import type { Choice, PlayerState } from '../shared/types';
-import { build } from '../shared/world';
-import type { WorldDef } from '../shared/world';
-import { TONES } from './face/features';
-import { CAST, HAIR_NAMES, swatch } from './hud/text';
-import { BARE, PORTRAIT, backing, createRenderer, decor, warmSteps } from './render';
-import { stepwise } from './tasks';
-import type { Decor, Renderer, Shot } from './render';
+import { PARRY } from '../../shared/constants/blade';
+import { RIFLE_CLIP } from '../../shared/constants/guns';
+import { XENO_HP } from '../../shared/constants/health';
+import { offered, teamColor } from '../survival/look';
+import { ROLE, buildOf } from '../../shared/kit';
+import { HUNTER_GEAR } from '../soldier/hunter';
+import { STILL, spawn } from '../../shared/physics';
+import type { Choice, PlayerState } from '../../shared/types';
+import { build } from '../../shared/world';
+import type { WorldDef } from '../../shared/world';
+import { TONES } from '../face/features';
+import { CAST, HAIR_NAMES, swatch } from './text';
+import { BARE, PORTRAIT, backing, createRenderer, decor, warmSteps } from '../render';
+import { stepwise } from '../tasks';
+import type { Decor, Renderer, Shot } from '../render';
 
 /** A whole choice: the body, the skin, the haircut and the class. */
 export type Cast = Choice & { body: number };

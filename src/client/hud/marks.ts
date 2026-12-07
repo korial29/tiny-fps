@@ -1,9 +1,9 @@
 // The HUD's markers toward the flags, and toward the own base while its flag is being carried
 // home: where on the screen each one goes. A target in view gets its mark over it; one off screen
 // or behind gets an arrow on the edge of the screen, pointing the way to turn. Pure, no DOM.
-import { FLAG } from '../shared/types';
-import type { FlagState } from '../shared/types';
-import type { Vec3 } from './mesh';
+import { FLAG } from '../../shared/types';
+import type { FlagState } from '../../shared/types';
+import type { Vec3 } from '../mesh';
 
 export interface Mark {
   /** The team whose flag or base it is: its colour; -1 for the station's, in amber. */

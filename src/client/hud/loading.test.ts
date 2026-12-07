@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { HIGHLINE } from '../shared/map';
+import { HIGHLINE } from '../../shared/map';
 import { STEPS, createLoader, fillAt, goal } from './loading';
 
 describe('loading', () => {

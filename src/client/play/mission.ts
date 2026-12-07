@@ -1,8 +1,8 @@
 import { inside } from '../../shared/station';
 import type { PlayerState, Snapshot } from '../../shared/types';
 import type { build } from '../../shared/world';
-import { brief, goal } from '../mission';
-import { marks } from '../marks';
+import { brief, goal } from '../hud/mission';
+import { marks } from '../hud/marks';
 import { isFfa, isNeutral } from '../survival/look';
 import type { createHud } from '../hud/create';
 import type { Summary } from '../hud/types';

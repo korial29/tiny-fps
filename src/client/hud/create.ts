@@ -18,7 +18,7 @@ import { ROLE } from '../../shared/kit';
 import { SHURIKEN_HAND, SMOKES } from '../../shared/ninja/constants';
 import { FH, FW, LOOK, PALETTE } from '../face/constants';
 import { sprite } from '../face/sprite';
-import { createSignal, scramble } from '../signal';
+import { createSignal, scramble } from './signal';
 import {
   BANNER_MS,
   COMM,

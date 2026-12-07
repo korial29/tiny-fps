@@ -8,7 +8,7 @@ import { HP_MAX } from '../../shared/constants/health';
 import { BANNER_MS, COMM, COMM_TAIL, FEED_MAX, FEED_MS, FRAG_MS, clock } from './format';
 import { createHud } from './create';
 import type { Hud, Summary } from './types';
-import type { Mark } from '../marks';
+import type { Mark } from './marks';
 
 describe('createHud', () => {
   let screen: HTMLElement;

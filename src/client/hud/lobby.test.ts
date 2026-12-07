@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HIGHLINE } from '../shared/map';
-import { MOON } from '../shared/moon';
-import { ROLE, rolesOf } from '../shared/kit';
-import type { SocketLike } from '../shared/types';
-import { tinyFps } from './index';
+import { HIGHLINE } from '../../shared/map';
+import { MOON } from '../../shared/moon';
+import { ROLE, rolesOf } from '../../shared/kit';
+import type { SocketLike } from '../../shared/types';
+import { tinyFps } from '..';
 import { TRAITS, createLobby } from './lobby';
 import type { Cast } from './lobby';
-import { decor } from './render';
-import type * as Render from './render';
+import { decor } from '../render';
+import type * as Render from '../render';
 
 // The renderer's builds (warmSteps()) are left out: the scene waits for none. Run for real, the
 // first test's hook spent them, over 10 s on a loaded runner.
-vi.mock('./render', async importOriginal => ({
+vi.mock('../render', async importOriginal => ({
   ...(await importOriginal<typeof Render>()),
   warmSteps: () => [],
 }));

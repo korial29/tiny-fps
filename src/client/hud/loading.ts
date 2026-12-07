@@ -1,4 +1,4 @@
-import type { WorldDef } from '../shared/world';
+import type { WorldDef } from '../../shared/world';
 
 /**
  * The steps of a map's loading, in order: its label, the share of the bar done at its end, and

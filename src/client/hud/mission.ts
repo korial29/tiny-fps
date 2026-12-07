@@ -1,10 +1,10 @@
 // The orbital station's mission as the HUD tells it (the user, 2026-11-14): a line under the score
 // and where its marker points. It shows to a pilot and to who is in the station, and to everyone
 // once a strike is armed. Landfall's bunker has its own lines. Pure, no DOM.
-import { PHASE } from '../shared/station';
-import type { StationDef } from '../shared/station';
-import type { StationState } from '../shared/types';
-import type { Vec3 } from './mesh';
+import { PHASE } from '../../shared/station';
+import type { StationDef } from '../../shared/station';
+import type { StationState } from '../../shared/types';
+import type { Vec3 } from '../mesh';
 
 /** The line, whether it is urgent, and what the marker points at: the station from outside, its console from inside. */
 export interface Brief {

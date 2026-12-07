@@ -34,8 +34,6 @@ export const f32 = Math.fround;
 
 export const sqrt = Math.sqrt;
 
-export const clamp = (v: number, lo: number, hi: number): number => Math.min(Math.max(v, lo), hi);
-
 /** The length of (x, z). */
 export const len = (x: number, z: number): number => sqrt(x * x + z * z);
 

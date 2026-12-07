@@ -1,4 +1,5 @@
 import { TAU } from '../../shared/physics';
+import { clamp } from '../../shared/maths/clamp';
 import { STRIDE, add, cross, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
@@ -42,6 +43,52 @@ import { HAND_SPOT, handSpots } from './spots';
 import { webs } from './webs';
 import { weld } from './weld';
 import type { Root } from './weld';
+import {
+  CLAW_DROP,
+  CLAW_FROM,
+  CLAW_RINGS,
+  CLAW_STRAIGHT,
+  CLAW_TURN,
+  CLAW_UP,
+  CLAW_UP_SHORT,
+  FLESH_X,
+  GROW_REACH,
+  KEPT,
+  KNUCKLES,
+  NAIL,
+  NAIL_AT,
+  NAIL_HAIR,
+  NAIL_LONG,
+  NAIL_MIX,
+  NAIL_PINK,
+  NAIL_RINGS,
+  NAIL_RISE,
+  NAIL_SIDES,
+  NAIL_TAPER,
+  NAIL_WIDE,
+  PALM_LEAN,
+  PALM_RINGS,
+  PALM_RINGS_X,
+  PALM_TIP,
+  ROOT_TILT,
+  ROOT_X,
+  ROOT_Y,
+  SHORT_CLAW,
+  SINEW_LIGHT,
+  TENDON,
+  TENDON_IN,
+  TENDON_SUNK,
+  TENDON_WRIST,
+  THUMB_CLAW,
+  THUMB_L,
+  THUMB_MAN,
+  THUMB_ROOT,
+  THUMB_X,
+  WIDE_MOUND,
+  WIDE_SHORT,
+  WIDE_SPREAD,
+  WIDE_THICK,
+} from './data/glove';
 
 /**
  * A gloved hand at the wrist `end`: the fingers along `f`, the back of the hand along `u`, the thumb
@@ -116,7 +163,7 @@ export const hand = (
     );
     // Grown about the wrist, the origin here: the claws' from the wrist's cuff on.
     for (let i = 0; grow != 1 && i < m.length; i += 10) {
-      const t = claws ? Math.min(Math.hypot(m[i], m[i + 1], m[i + 2]) / 0.04, 1) : 1;
+      const t = claws ? Math.min(Math.hypot(m[i], m[i + 1], m[i + 2]) / GROW_REACH, 1) : 1;
       const g = 1 + (grow - 1) * t * t * (3 - 2 * t);
       m[i] *= g;
       m[i + 1] *= g;
@@ -152,19 +199,13 @@ const tidy = (x: number) => Math.round(x * 1e9) / 1e9;
 
 /** The hands built in their own space, by what they are made of; forgotten all at once past KEPT (a grip closing makes a new one a frame). */
 const BUILT = new Map<string, number[]>();
-const KEPT = 128;
-/** The Hunter's nail: the share of the last phalanx its bed covers, how far it goes on past the fingertip (metres) and how much of that it curves toward the palm. */
-const NAIL = { bed: 0.62, free: 0.02, curve: 0.22, sides: 6 };
-/** Where the four fingers leave the palm, index to little: across the hand, and how far along it, metres. */
-const ROOT_X = [0, 1, 2, 3].map(i => 0.034 - 0.0225 * i);
-const KNUCKLES = 0.092;
-/** A tendon on the back of a bare hand: how far it stands out at the knuckles and its half width, metres. */
-const TENDON = [0.002, 0.0048];
 /** How far the tendon to the finger rooted at `at` across the hand stands out of its back at (x, z): a line from the middle of the wrist, fanning out to the knuckle and rising toward it. */
 const tendon = (x: number, z: number, at: number) => {
-  const u = Math.min(Math.max(z / KNUCKLES, 0), 1);
+  const u = clamp(z / KNUCKLES);
   return (
-    TENDON[0] * (0.2 + 0.8 * u) * Math.exp(-0.5 * ((x - at * (0.3 + 0.7 * u)) / TENDON[1]) ** 2)
+    TENDON[0] *
+    (TENDON_WRIST + (1 - TENDON_WRIST) * u) *
+    Math.exp(-0.5 * ((x - at * (TENDON_IN + (1 - TENDON_IN) * u)) / TENDON[1]) ** 2)
   );
 };
 
@@ -198,7 +239,7 @@ const shape = (
   // A fist's joints are pressed flat inside (finger()'s `crease`).
   const fold = spread > 1 ? 0 : clench(curl);
   /** How spread the hand is, 0 to 1 (fully by a spread of 5): its thumb, mound and index follow. */
-  const wide = Math.min(1, Math.max(0, (spread - 1) / 4));
+  const wide = Math.min(1, Math.max(0, (spread - 1) / WIDE_SPREAD));
   const out: number[] = [];
   const [FS, CS] = lite ? [4, CUFF_NEAR] : [FINGER_SIDES, CUFF_SIDES];
   let paint = (_: number) => tint;
@@ -243,22 +284,8 @@ const shape = (
   // The palm starts as the sleeve's cuff does, vertex for vertex, its normals leaning to the fingers.
   const PALM = [
     [WRIST[1] - CUFF[0], CUFF[1] - WRIST[0], CUFF[3], CUFF[4]],
-    // The heel of the hand narrower than the knuckles and thick, the palm thinner toward the fingers
-    // (the user, 2026-11-17: it was a mitt, as wide at the wrist as at the knuckles).
-    ...(claws
-      ? [
-          [0.025, 0, 0.043, 0.024],
-          [0.06, -0.002, 0.046, 0.019],
-        ]
-      : [
-          // The back of the hand runs down to the level of the fingers' backs at the knuckles (the
-          // user, 2026-11-26): a fist's back, knuckle and first phalanx make a square corner, with
-          // no step down from the hand to the finger. The palm's side is where it was.
-          [0.025, -0.00225, 0.038, 0.02125],
-          [0.06, -0.0049, 0.045, 0.0144],
-        ]),
-    claws ? [0.092, -0.004, 0.046, 0.0125] : [0.092, -0.00485, 0.046, 0.01165],
-    [0.104, -0.004, 0, 0],
+    ...(claws ? PALM_RINGS_X : PALM_RINGS),
+    PALM_TIP,
   ];
   const palm = ([z, y, a, b]: number[], k = 1): Ring => [
     [0, y, z],
@@ -268,7 +295,7 @@ const shape = (
   // The palm up to WELD; from there a skin welds it to the four fingers' roots (weld(), below).
   // A whole hand's palm has a man's flesh on it (palmSkin()), a near runner's is a plain tube.
   // The xenomorph's keeps half of it: a lean hand.
-  const FLESH_K = claws ? 0.5 : 1;
+  const FLESH_K = claws ? FLESH_X : 1;
   // The Hunter's bare hand shows its tendons on its back (TENDON), in a skin twice as fine round.
   const tendons = shortClaws
     ? (x: number, z: number) =>
@@ -278,19 +305,19 @@ const shape = (
           tendon(x, z, ROOT_X[2]),
           tendon(x, z, ROOT_X[3]),
         ) -
-        TENDON[0] * 0.35
+        TENDON[0] * TENDON_SUNK
     : undefined;
-  const skin = lite ? [] : palmSkin(PALM, CS, put, 0.75, FLESH_K, tendons);
+  const skin = lite ? [] : palmSkin(PALM, CS, put, PALM_LEAN, FLESH_K, tendons);
   if (lite) {
     tube(
       [PALM[0], PALM[2]].map(r => palm(r)),
       CS,
       put,
-      0.75,
+      PALM_LEAN,
     );
   }
   // A whole glove (`bare` the glove's own colour, a space suit's) has no nails showing.
-  const nail = bare === tint ? tint : mix(bare as Vec3, [0.98, 0.74, 0.7], 0.4);
+  const nail = bare === tint ? tint : mix(bare as Vec3, NAIL_PINK, NAIL_MIX);
   /** A finger's tube, its glove to ring BARE and bare beyond, and the nail on its tip. */
   const digit = (
     p: Vec3,
@@ -331,7 +358,8 @@ const shape = (
         const c = add(
           along(j2, d, l3 - bed + bed * Math.min(k, 1) + free * out),
           y.map(
-            v => v * (r * (0.5 - 0.1 * Math.min(k, 1)) - free * NAIL.curve * hook * out * out),
+            v =>
+              v * (r * (0.5 - NAIL_TAPER * Math.min(k, 1)) - free * NAIL.curve * hook * out * out),
           ) as Vec3,
         );
         const t = unit(add(d, y.map(v => -v * 2 * NAIL.curve * hook * out) as Vec3));
@@ -343,17 +371,7 @@ const shape = (
         ];
       };
       tube(
-        // Its first ring under the skin: no open rim behind the nail to see into.
-        [
-          ring(0, 0.3, 0.1),
-          ring(0.12, 0.52, 0.3),
-          ring(0.5, 0.58, 0.34),
-          ring(1, 0.52, 0.3),
-          ring(1.3, 0.42, 0.24),
-          ring(1.6, 0.27, 0.16),
-          ring(1.85, 0.12, 0.08),
-          ring(2, 0, 0),
-        ],
+        NAIL_RINGS.map(([k, w, t]) => ring(k, w, t)),
         // A thin plate: six sides are enough round it.
         lite ? 4 : NAIL.sides,
         (q, n) => put(q, n),
@@ -363,29 +381,27 @@ const shape = (
     if (clawStyle) {
       // A claw for the nail: from the back of the last phalanx, out past the tip and hooked down
       // toward the palm, tapering to a point.
-      const length = (shortClaws ? 0.022 : CLAW_L) * reach;
+      const length = (shortClaws ? SHORT_CLAW : CLAW_L) * reach;
       paint = () => (shortClaws ? HUNTER_CLAW : CLAW);
       const ring = (k: number, w: number): Ring => {
         const c = add(
           // On the finger's own axis, from just before its tip: one line from the finger into the claw.
-          along(j2, d, BONES[2] * l * 0.68 + length * k * (1 - 0.25 * (hook - 1) * k)),
-          y.map(v => v * (r * (shortClaws ? 0.38 : 0.04) - length * 0.45 * hook * k * k)) as Vec3,
+          along(
+            j2,
+            d,
+            BONES[2] * l * CLAW_FROM + length * k * (1 - CLAW_STRAIGHT * (hook - 1) * k),
+          ),
+          y.map(
+            v =>
+              v * (r * (shortClaws ? CLAW_UP_SHORT : CLAW_UP) - length * CLAW_DROP * hook * k * k),
+          ) as Vec3,
         );
-        const t = unit(add(d, y.map(v => -v * 0.9 * hook * k) as Vec3));
+        const t = unit(add(d, y.map(v => -v * CLAW_TURN * hook * k) as Vec3));
         const b = unit(cross(t, x));
         return [c, x.map(v => v * r * w * slim) as Vec3, b.map(v => v * r * w * slim) as Vec3];
       };
-      // Flush on the finger at its root, then swelling clear of the fingertip inside it.
       tube(
-        // Its first ring inside the finger: no open rim behind the claw to see into.
-        [
-          ring(0, 0.35),
-          ring(0.04, 0.66),
-          ring(0.16, 0.74),
-          ring(0.4, 0.56),
-          ring(0.7, 0.3),
-          ring(1, 0),
-        ],
+        CLAW_RINGS.map(([k, w]) => ring(k, w)),
         lite ? 4 : FS,
         (q, n) => put(q, n),
       );
@@ -396,16 +412,19 @@ const shape = (
     }
     paint = () => nail;
     // The nail: an oval on the back of the last phalanx, toward its tip, a hair out of it.
-    const c = add(along(j2, d, BONES[2] * l * 0.6), y.map(v => v * (r * 0.79 + 0.0003)) as Vec3);
+    const c = add(
+      along(j2, d, BONES[2] * l * NAIL_AT),
+      y.map(v => v * (r * NAIL_RISE + NAIL_HAIR)) as Vec3,
+    );
     const rim = (k: number): Vec3 =>
       add(
         c,
         add(
-          x.map(v => v * r * 0.42 * Math.cos((k * TAU) / 8)) as Vec3,
-          d.map(v => v * 0.005 * Math.sin((k * TAU) / 8)) as Vec3,
+          x.map(v => v * r * NAIL_WIDE * Math.cos((k * TAU) / NAIL_SIDES)) as Vec3,
+          d.map(v => v * NAIL_LONG * Math.sin((k * TAU) / NAIL_SIDES)) as Vec3,
         ),
       );
-    for (let k = 0; k < 8; k++) {
+    for (let k = 0; k < NAIL_SIDES; k++) {
       for (const q of [c, rim(k), rim(k + 1)]) {
         put(q, y);
       }
@@ -419,10 +438,10 @@ const shape = (
   for (let i = 0; i < 4; i++) {
     // `point` straightens the index out of the fist, to press a button.
     const ds = bones(i);
-    const at: Vec3 = [ROOT_X[i], -0.004, KNUCKLES];
+    const at: Vec3 = [ROOT_X[i], ROOT_Y, KNUCKLES];
     // A spread hand's lifted first bones leave the palm along it, not tilted with them: no dip
     // behind their root (the user, 2026-11-23).
-    const t = unit(add(ds[0], [0, 0, 1 + 3 * wide]));
+    const t = unit(add(ds[0], [0, 0, 1 + ROOT_TILT * wide]));
     // The xenomorph's long and lean (the user's picture, 2026-11-17: a skeleton's hand).
     const [fl, fr] = claws
       ? [0.04 * LENGTH_X[i] * LANK, FINGER_R * THICK_X[i]]
@@ -471,18 +490,16 @@ const shape = (
     const d = unit(mix(unit(mix(unit(mix(open, fist, curl)), CUP[k], cup)), THUMB_WIDE[k], wide));
     return k && to ? unit(mix(d, to, push)) : d;
   });
-  const tp: Vec3 = [0.032, -0.01, 0.025];
-  // The thumb's thickness, the spread of its foot on the palm and its mound's height: the
-  // xenomorph's as they were.
-  // A spread hand's thumb (the Hunter's on his disc, the user 2026-11-23) is shorter, thicker at
-  // its foot, on a fuller mound.
-  const [tr, SPREAD, ball] = claws ? [0.0124, 1.7, 0.003] : [0.0116, 2, 0.0065];
+  const tp = THUMB_ROOT;
+  // The thumb's thickness, the spread of its foot on the palm and its mound's height; a spread
+  // hand's (the user 2026-11-23) shorter, thicker at its foot, on a fuller mound.
+  const [tr, SPREAD, ball] = claws ? THUMB_X : THUMB_MAN;
   const [TL, TR, MOUND] = [
-    0.037 * (1 - 0.12 * wide),
-    tr * (1 + 0.1 * wide),
-    ball * (1 + 0.5 * wide),
+    THUMB_L * (1 - WIDE_SHORT * wide),
+    tr * (1 + WIDE_THICK * wide),
+    ball * (1 + WIDE_MOUND * wide),
   ];
-  digit(tp, [d1, d2, d2], TL, TR, d1, THENAR, [0.6, 2.2, 0.7]);
+  digit(tp, [d1, d2, d2], TL, TR, d1, THENAR, THUMB_CLAW as Vec3);
   // The thumb's mound (the user, 2026-11-09: the thumb shows the most, holding a gun): from a
   // footprint on the palm round its root, its ring there pushed out onto the palm's surface, a
   // skin swells into the thumb halfway along its first bone. One piece with the palm.
@@ -503,7 +520,7 @@ const shape = (
   // The xenomorph's tendons over the back of its hand: each from the wrist straight to its
   // finger's root and on along the finger's first bone (the user, 2026-11-17: in line with it).
   if (claws && !lite) {
-    paint = () => tint.map(c => c * 1.5);
+    paint = () => tint.map(c => c * SINEW_LIGHT);
     sinews(put, PALM, roots, (f: number) => bones(f)[0]);
   }
   // No glove's shell, plate or strap on a near hand, nor on the xenomorph's bare one.

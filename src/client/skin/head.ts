@@ -1,13 +1,41 @@
 import { sex } from './traits';
+import { clamp } from '../../shared/maths/clamp';
+import { bell } from '../shape/bell';
+import { ease, span } from '../shape/ease';
+import {
+  BLACK,
+  CROWN,
+  HAIRLINE_F,
+  HAIRLINE_M,
+  HAIRS,
+  IRISES,
+  OCCIPUT,
+  PHILTRUM,
+  SKULL,
+  SUIT,
+} from './data/head';
+
+// The names importers take from here.
+export {
+  SUIT,
+  BLACK,
+  HAIRS,
+  IRISES,
+  NECK_Y,
+  CROWN,
+  SKULL,
+  OCCIPUT,
+  NECK,
+  TOP,
+  HAIRLINE_M,
+  HAIRLINE_F,
+  PHILTRUM,
+} from './data/head';
 import type { Choice } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { MOUTH_X, MOUTH_Y, TONES, hash, toneFor, lipLine } from '../features';
 
 export const SKIN = TONES[1];
-
-/** The suit's near black under its armour (the user, 2026-11-10: white, then a mid grey so the plates stand out; 2026-11-13: dark, on a picture of a trooper's armour) and its black (gloves, boots, belt): see palette(). */
-export const SUIT = [0.075, 0.075, 0.085];
-export const BLACK = [0.05, 0.05, 0.055];
 
 /** The colour regions of a palette. */
 export const [
@@ -55,28 +83,6 @@ export const REGION = {
 };
 /** The palette's colours that glow, unlit (the eyes' specks, a cut's face), and its size. */
 export const [UNLIT, COLOURS] = [[GLINT, CAP], INNER + 1];
-
-/** Hair colours, one per runner (hairOf(), by his skin too): black, dark and mid brown, chestnut, red, dark and light blond, grey, and a shaved head, the skin's in its shadow. */
-export const HAIRS = [
-  [0.03, 0.03, 0.035],
-  [0.09, 0.07, 0.06],
-  [0.2, 0.12, 0.07],
-  [0.36, 0.18, 0.08],
-  [0.55, 0.16, 0.06],
-  [0.58, 0.43, 0.2],
-  [0.86, 0.72, 0.44],
-  [0.6, 0.6, 0.58],
-  [0.47, 0.33, 0.27],
-];
-
-/** Iris colours, one per runner (eyesOf()): dark and mid brown, hazel, grey-blue, pale blue. */
-export const IRISES = [
-  [0.12, 0.07, 0.04],
-  [0.25, 0.14, 0.06],
-  [0.3, 0.24, 0.1],
-  [0.3, 0.38, 0.45],
-  [0.38, 0.55, 0.75],
-];
 
 export const pick = (id: number, salt: number, n: number) =>
   (Math.imul(id + 1, 0x9e3779b1 + salt) >>> 0) % n;
@@ -164,7 +170,6 @@ export const palette = (
 // SKULL (half width, depth to the front and to the back), flatter at the front, then the face carved
 // into it along its normal (face()); under the jaw line (jaw()) it is the neck's. Near, its sides
 // crowd to the front and its rings to the face.
-export const [NECK_Y, CROWN] = [1.555, 1.803];
 /**
  * 1 while the woman's skin is generated: the head's functions below carve her face. A lower face
  * that tapers to a narrower chin, a lighter brow ridge and shallower sockets, higher cheekbones, no
@@ -175,27 +180,6 @@ export let fem = 0;
 export const female = (v: number) => {
   fem = v;
 };
-export const SKULL = [
-  [1.555, 0.068, 0.085, 0.069],
-  [1.575, 0.068, 0.088, 0.07],
-  [1.59, 0.069, 0.092, 0.072],
-  [1.605, 0.072, 0.092, 0.073],
-  [1.625, 0.075, 0.093, 0.0765],
-  [1.645, 0.078, 0.094, 0.0815],
-  [1.665, 0.08, 0.094, 0.091],
-  [1.69, 0.08, 0.093, 0.1025],
-  [1.715, 0.079, 0.092, 0.1033],
-  [1.74, 0.077, 0.089, 0.0979],
-];
-/**
- * The back of the skull above its fullest (the occiput, at the brow's height): one round curve up to
- * the crown, not the dome's, which stood straight up the back and turned at the top (the user,
- * 2026-11-14: too stiff behind). Below it SKULL bulges out over the nape.
- */
-export const OCCIPUT = [1.7, 0.104];
-/** The neck's section under the jaw (half width, front and back depth), the trunk's last ring's. */
-export const NECK = [0.068, 0.066, 0.066];
-
 /**
  * The jaw line by the angle from the front: under the chin, low along the jaw to its angle a little
  * in front of the ear, then straight up behind it to under the ear (the user, 2026-11-14: an angle
@@ -292,37 +276,6 @@ export const scalp = (a: number, y: number, off = 0): Vec3 => {
   const l = (Math.hypot(...n) || 1) * s;
   return [p[0] + (n[0] / l) * off, p[1] + (n[1] / l) * off, p[2] + (n[2] / l) * off];
 };
-/** The crown of the man's head at rest, metres. */
-export const TOP = 1.803;
-
-/**
- * Where the hair starts, by the angle from the front (0 to pi): the forehead, the temples, a
- * sideburn that tapers to a rounded point in front of the ear, over the ear, the nape.
- */
-export const HAIRLINE_M = [
-  // The forehead a third of the face, from the hairline to the brow (the user, 2026-11-14).
-  [0, 1.768],
-  [0.5, 1.762],
-  [0.8, 1.746],
-  [1.05, 1.725],
-  [1.22, 1.7],
-  [1.36, 1.67],
-  [1.48, 1.692],
-  [1.6, 1.712],
-  [1.95, 1.712],
-  [2.3, 1.645],
-  [Math.PI, 1.625],
-];
-/** The woman's: a higher, rounder forehead, no sideburn, clear of the ear, a higher nape. hair.ts lays her styles down to it. */
-export const HAIRLINE_F = [
-  [0, 1.766],
-  [0.55, 1.76],
-  [0.95, 1.738],
-  [1.25, 1.719],
-  [1.95, 1.719],
-  [2.35, 1.664],
-  [Math.PI, 1.65],
-];
 /**
  * The hairline's height at aq: a monotone cubic through the keys (Fritsch and Butland's slopes), so
  * it neither overshoots a key nor flattens at each one into steps, as a smoothstep between keys did.
@@ -351,16 +304,11 @@ export const hairline = (aq: number) => {
   );
 };
 
-export const bell = (a: number, s: number) => Math.exp(-((a / s) ** 2));
+// The kit's bell(), under the name the head's pieces take from here.
+export { bell };
 
 /** 0 below a, 1 above b, smooth between. */
-export const step = (a: number, b: number, v: number) => {
-  const t = clamp((v - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-
-/** The middle of the groove between the nose and the upper lip, metres up. */
-export const PHILTRUM = 1.641;
+export const step = (a: number, b: number, v: number) => ease(span(v, a, b));
 
 /** The brow ridge's crest at ax across: an arch over each eye, down to the nose and the temple. The brows follow it. */
 export const arcade = (ax: number) => 1.7105 + 0.004 * (1 - ((ax - 0.032) / 0.024) ** 2);
@@ -527,7 +475,8 @@ export const tint = (x: number, y: number, aq: number, fine: boolean): number[] 
 };
 
 export const sgn = (v: number, e: number) => Math.sign(v) * Math.abs(v) ** (2 / e);
-export const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
+// The kit's clamp(), under the name the head's pieces take from here.
+export { clamp };
 
 /** How far out the face is (its z) at x across, height y: the carved surface, found by halving. */
 export const onHead = (x: number, y: number) => {

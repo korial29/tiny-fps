@@ -12,7 +12,8 @@ import { FIRE_KEY } from '../hunter/computer';
 import { tiltOf, holdOf, curlOf, LONG_HOLD, kindOf } from '../gun/kinds';
 import { PLASMA_FIST } from '../gun/plasma/constants';
 import { REAR, TILT } from '../gun/sidearm';
-import { ease, fore, span, swapOf } from '../gun/reload';
+import { fore, swapOf } from '../gun/reload';
+import { ease, span } from '../shape/ease';
 import { flakCradle, handOff } from '../gun/flak';
 import { FLAK_STOCK } from '../gun/flak/constants';
 import { BASE, BEHIND as BACK } from '../katana/constants';
@@ -49,6 +50,90 @@ import type { BodyState } from './state';
 import { holster, blade } from './aim';
 import { finishPose } from './pose-finish';
 import { leftHand, wieldSword } from './weapons';
+import {
+  AIR,
+  BITE_X,
+  BITE_Y,
+  BITE_Z,
+  BRACED,
+  BRACER_DOWN,
+  CHEST_SHARE,
+  CLUTCH,
+  COUNTER,
+  CURL,
+  CURL_SPRINT,
+  DASH,
+  DISC_OFF,
+  DRAWN,
+  DRAW_FORE,
+  DRAW_UP,
+  FEAST_X,
+  FEAST_Y,
+  FEAST_Z,
+  FISTS_APART,
+  FLAIL_HZ,
+  GRIP_CURL,
+  GUARD_BOB,
+  GUARD_IN,
+  HANG_IN,
+  HANG_SHARP,
+  HANG_SWING,
+  HANG_UP,
+  HANG_X,
+  HANG_Y,
+  HANG_Z,
+  HOOK_SWING,
+  HOOK_X,
+  HOOK_Y,
+  HOOK_Z,
+  HOVER,
+  INDEX,
+  JAB,
+  KEY_CURL,
+  LEDGE_LOW,
+  LEDGE_NEAR,
+  LIP_APART,
+  LIP_OVER,
+  LIP_SHORT,
+  LOCK_BEND,
+  LOCK_CHEST,
+  LOOK_BOW,
+  LOOK_MOST,
+  LUNGE,
+  NOSE,
+  OPEN_AIR,
+  OPEN_DASH,
+  OPEN_FEAST,
+  OPEN_FLAT,
+  OPEN_REEL,
+  PALM_FLAT,
+  PALM_RAKE,
+  PRESS_COOL,
+  PRESS_IN,
+  PRESS_OVER,
+  RAKE_CROSS,
+  RAKE_HOOK,
+  RAKE_RISE,
+  READ_CURL,
+  REEL_FLAIL_Y,
+  REEL_FLAIL_Z,
+  REEL_X,
+  REEL_Y,
+  REEL_Z,
+  RISE,
+  SLIDE_L,
+  SLIDE_R,
+  SPINE_SHARE,
+  STOCK_FROM,
+  STOCK_OVER,
+  SWING_PACE,
+  SWING_SPRINT,
+  SWORD_POLES,
+  TUCK_CURL,
+  WALL,
+} from './data/pose';
+import { ON } from './data/left-hand';
+import { SPRINT_SWAY } from './data/aim';
 
 export const poseOf =
   (st: BodyState): Body['pose'] =>
@@ -91,7 +176,7 @@ export const poseOf =
         !st.ninja &&
         !!(st.me?.flaked || st.me?.rifled || st.me?.railed || st.me?.rocketed)
       );
-    if (square > 0.002) {
+    if (square > ON) {
       const below = mul(axis(Y, q.yaw), mul(q.rot[J.PELVIS], q.rot[J.SPINE]));
       const ahead = spin(mul(below, q.rot[J.CHEST]), [0, 0, -1]);
       const off = Math.atan2(-ahead[0], -ahead[2]) - yaw;
@@ -108,12 +193,12 @@ export const poseOf =
     const view = (v: Vec3): Vec3 => [dot(v, r), dot(v, u), dot(v, f)];
     // The trunk follows the look a little, and moves through the katana's cut (trunk()): it
     // twists, bends and leans, the chest more than the waist, so the shoulders carry the arms.
-    let sw: Hold | undefined = st.w.blade > 0.002 ? blade(st) : undefined;
+    let sw: Hold | undefined = st.w.blade > ON ? blade(st) : undefined;
     const lock = smooth(st.clinch.w);
     // Locked, the trunk leans into the foe, or back from him.
     const [tw, bd, ln] =
       sw && lock
-        ? [LEFT_IN * lock, (0.14 + 0.12 * st.clinch.chest[0]) * lock, 0]
+        ? [LEFT_IN * lock, (LOCK_BEND + LOCK_CHEST * st.clinch.chest[0]) * lock, 0]
         : sw && st.prog >= 0
           ? bent(st.me, st.prog).map(v => v * st.w.blade)
           : [0, 0, 0];
@@ -132,13 +217,13 @@ export const poseOf =
       kr[2] * a + ku[2] * b + kf[2] * c,
     ];
     for (const [j, k] of [
-      [J.SPINE, 0.4],
-      [J.CHEST, 0.6],
+      [J.SPINE, SPINE_SHARE],
+      [J.CHEST, CHEST_SHARE],
     ]) {
       q.rot[j] = mul(
         q.rot[j],
         mul(
-          mul(axis(Y, tw * k), axis(X, 0.12 * clamp(pitch, -1.3, 1.3) - bd * k)),
+          mul(axis(Y, tw * k), axis(X, LOOK_BOW * clamp(pitch, -LOOK_MOST, LOOK_MOST) - bd * k)),
           axis(Z, ln * k),
         ),
       );
@@ -146,7 +231,7 @@ export const poseOf =
     // The head goes to the camera, the planted feet stay where they are.
     const s0 = solve(q);
     const ahead: Vec3 = [-Math.sin(yaw), 0, -Math.cos(yaw)];
-    const nose = add(s0.pos[J.HEAD], spin(s0.rot[J.HEAD], [0, 0.02, -0.08]));
+    const nose = add(s0.pos[J.HEAD], spin(s0.rot[J.HEAD], NOSE));
     const shift = sub(
       eye,
       along(nose, [-ahead[0] * BEHIND, -DROP, -ahead[2] * BEHIND], st.w.plant),
@@ -181,10 +266,12 @@ export const poseOf =
     // The flak shotgun has neither, and is held close: level, only its grip is kept out; looking
     // down its stock too, which would sink into the chest.
     const flaked = !!st.me?.flaked && !st.hunter;
-    const rear = flaked ? [FLAK_STOCK] : [REAR, [0, 0.146, 0.038] as Vec3];
+    const rear = flaked ? [FLAK_STOCK] : [REAR, COUNTER];
     const off = out([g0, ...rear.map(on)], still, yaw);
     st.lift = view(
-      flaked ? mix(out([g0], still, yaw), off, smooth(clamp((-pitch - 0.6) / 0.5))) : off,
+      flaked
+        ? mix(out([g0], still, yaw), off, smooth(clamp((-pitch - STOCK_FROM) / STOCK_OVER)))
+        : off,
     );
     const clear = sw
       ? out([sw.at, along(sw.at, sw.g, -BACK), along(sw.at, sw.g, BASE)], [a0, b0], q.yaw, keep)
@@ -208,7 +295,7 @@ export const poseOf =
     // Cup the fixed lower shell with the thumb along the tube as the sleeve extends.
     // The flak shotgun's fore-end lies across the palm's lower left (flakCradle()).
     const [fc, fd, fu] = st.harpoonDraw
-      ? [along(along(gp, ga[2], 0.19), ga[1], 0.091), ga[2], ga[0]]
+      ? [along(along(gp, ga[2], DRAW_FORE), ga[1], DRAW_UP), ga[2], ga[0]]
       : st.me?.flaked && !st.hunter
         ? flakCradle(gp, ga, swapOf(st.me))
         : fore(gp, ga, st.me ? kindOf(st.me) : 2, st.me ? swapOf(st.me) : -1);
@@ -219,8 +306,7 @@ export const poseOf =
     const kq = { ...q, rot: q.rot.slice() };
     let [grip0, blade0, fingR, fingL]: [Vec3, Vec3, Vec3?, Vec3?] = [eye, Y];
     if (sw && !st.hunter) {
-      // In the guard 6 cm toward the middle of the body and 5 cm up, back in a cut: the left arm
-      // crosses less before the chest, the right fist stays in sight (the user, 2026-11-09).
+      // In the guard toward the middle of the body and up, back in a cut (GUARD_IN).
       const [at, g] = [
         add(
           add(
@@ -230,7 +316,7 @@ export const poseOf =
                 sw.at,
                 mix(
                   [0, 0, 0],
-                  [-0.05, 0.05, 0],
+                  GUARD_IN,
                   (st.prog < 0 ? 1 : (1 - Math.sin(Math.PI * clamp(st.prog))) ** 2) * (1 - lock),
                 ),
               ),
@@ -248,8 +334,8 @@ export const poseOf =
             solve(kq),
             at,
             g,
-            [keep([0.5, -1, -0.35]), keep([-0.5, -1, -0.35])],
-            0.1 * (1 - 0.98 * st.braced),
+            [keep(SWORD_POLES[0]), keep(SWORD_POLES[1])],
+            FISTS_APART * (1 - BRACED * st.braced),
           );
     }
     /** The left hand's slap of the gun's battery: its weight and how far off the battery it is. */
@@ -263,7 +349,7 @@ export const poseOf =
     const level = st.w.swim * clamp(1 - sink / SURFACED);
     const [sr, su, sf] = basis(yaw, pitch * (1 - level), roll);
     const stroke = (v: Vec3): Vec3 =>
-      level < 0.002
+      level < ON
         ? turn(v)
         : mix(
             turn(v),
@@ -275,22 +361,26 @@ export const poseOf =
       // The numbers are for the right hand, mirrored below. The arms hang along the body, out of
       // view; in a stride each swings like a pendulum, up into the lower view ahead and out of it
       // behind, more with speed and highest in a sprint.
-      const g = clamp(st.w.amp * 1.8) + 0.2 * st.w.sprint;
-      let h: Vec3 = [0.24 - 0.05 * g, -0.66 + 0.46 * g * ((k + 1) / 2) ** 1.2, 0.1 + 0.26 * g * k];
-      h = mix(h, [0.38, -0.2, 0.34], st.w.air);
-      h = mix(h, [0.3, 0.02, 0.45], st.w.rise);
-      h = mix(h, [0.14, -0.1, 0.5], st.w.dash);
+      const g = clamp(st.w.amp * SWING_PACE) + SWING_SPRINT * st.w.sprint;
+      let h: Vec3 = [
+        HANG_X - HANG_IN * g,
+        HANG_Y + HANG_UP * g * ((k + 1) / 2) ** HANG_SHARP,
+        HANG_Z + HANG_SWING * g * k,
+      ];
+      h = mix(h, AIR, st.w.air);
+      h = mix(h, RISE, st.w.rise);
+      h = mix(h, DASH, st.w.dash);
       // Firing the rail gun on a wall takes both hands off it.
       const toWall = st.w.wall * clamp(st.side * sd) * (st.me?.railed ? 1 - st.w.gun : 1);
-      h = mix(h, [0.42, -0.16, 0.42], toWall);
-      h = mix(h, sd > 0 ? [0.36, -0.26, 0.38] : [0.28, -0.1, 0.42], st.w.slide);
+      h = mix(h, WALL, toWall);
+      h = mix(h, sd > 0 ? SLIDE_R : SLIDE_L, st.w.slide);
       // The xenomorph swims as an eel, its arms back along its flanks (xeno/swim/hand.ts).
       const swum = st.xeno
         ? swimHand(st.swim, sd)
         : strokeHand(st.swimPh, sd, strokeShare(st.me ? speedOf(st.me) : 0));
       h = mix(h, swum, st.w.swim);
       // Reeling from a tackle: the hands thrown out and up, flailing against each other.
-      const flail = Math.sin(st.clock * 12 + (sd > 0 ? Math.PI : 0));
+      const flail = Math.sin(st.clock * FLAIL_HZ + (sd > 0 ? Math.PI : 0));
       // A punch (no weapon at all, FIRE) drives the striking fist of its blow (SIDE) up to the
       // middle of the view and brings the other into its lower corner, drawn back. A hook comes
       // round from the side, a lunge goes further out.
@@ -299,10 +389,10 @@ export const poseOf =
       const strikes = sd == SIDE[blow];
       const fist: Vec3 =
         blow == BLOW.HOOK
-          ? [0.04 + 0.5 * Math.sin(Math.PI * jab), -0.06, 0.52]
+          ? [HOOK_X + HOOK_SWING * Math.sin(Math.PI * jab), HOOK_Y, HOOK_Z]
           : blow == BLOW.LUNGE
-            ? [0.02, -0.12, 0.78]
-            : [0.02, -0.13, 0.66];
+            ? LUNGE
+            : JAB;
       // The xenomorph's claws rake (the user, 2026-11-23: a richer swipe than a punch): the
       // striking hand flies up and out on its side, claws spread, slashes down and across the view
       // through the strike, then comes back; the other is drawn back as a punch's. `rake`: the
@@ -311,20 +401,28 @@ export const poseOf =
         st.me?.swing && strikes && (blow == BLOW.CLAW_L || blow == BLOW.CLAW_R)
           ? 1 - st.me.swing / PUNCHES[blow].ticks
           : -1;
-      const clutch = rake < 0 ? 0 : Math.min(1, 2.5 * (1 - rake));
+      const clutch = rake < 0 ? 0 : Math.min(1, CLUTCH * (1 - rake));
       h = mix(
         h,
         rake < 0
           ? strikes
             ? fist
-            : [0.26, -0.36, 0.26]
-          : mix(mix(h, RAKE_UP, ease(span(rake, 0, 0.2))), RAKE_DOWN, ease(span(rake, 0.2, 0.4))),
+            : DRAWN
+          : mix(
+              mix(h, RAKE_UP, ease(span(rake, 0, RAKE_RISE))),
+              RAKE_DOWN,
+              ease(span(rake, RAKE_RISE, RAKE_CROSS)),
+            ),
         rake < 0 ? jab : clutch,
       );
-      h = mix(h, [0.46, 0.05 + 0.2 * flail, 0.4 + 0.1 * flail], st.w.stun);
+      h = mix(h, [REEL_X, REEL_Y + REEL_FLAIL_Y * flail, REEL_Z + REEL_FLAIL_Z * flail], st.w.stun);
       // A glory kill: both claws up in the view holding the prey, torn apart as the bite goes in.
       const bite = st.me?.lock ? Math.max(devour(st.me.lock), 0) : 0;
-      h = mix(h, [0.17 + 0.16 * bite, -0.02 - 0.1 * bite, 0.46 - 0.06 * bite], st.w.feast);
+      h = mix(
+        h,
+        [FEAST_X + BITE_X * bite, FEAST_Y - BITE_Y * bite, FEAST_Z - BITE_Z * bite],
+        st.w.feast,
+      );
       if (st.grip) {
         // On the ledge's lip, a hand-width apart along the wall, the right hand on the right.
         let [tx, tz] = [-st.grip.dz, st.grip.dx];
@@ -332,15 +430,15 @@ export const poseOf =
           [tx, tz] = [-tx, -tz];
         }
         // The wrist a hand's length short of the lip, the fingers over it.
-        const lip = PLAYER_R + GRAB_GAP - 0.08;
+        const lip = PLAYER_R + GRAB_GAP - LIP_SHORT;
         const at: Vec3 = [
-          st.grip.x + st.grip.dx * lip + tx * 0.12 * sd,
-          st.grip.y + 0.03,
-          st.grip.z + st.grip.dz * lip + tz * 0.12 * sd,
+          st.grip.x + st.grip.dx * lip + tx * LIP_APART * sd,
+          st.grip.y + LIP_OVER,
+          st.grip.z + st.grip.dz * lip + tz * LIP_APART * sd,
         ];
         // Rising past it the hands push down on it and stay in the lower view.
         const [px, py, pz] = view(sub(at, eye));
-        h = mix(h, [px * sd, Math.max(py, -0.28), Math.max(pz, 0.4)], st.w.plant);
+        h = mix(h, [px * sd, Math.max(py, LEDGE_LOW), Math.max(pz, LEDGE_NEAR)], st.w.plant);
       }
       // The weapons take the hand unless it is on a ledge or a wall or reeling. The katana takes
       // both hands.
@@ -353,7 +451,7 @@ export const poseOf =
       // the swing's momentum, then snaps back in tight to the belly on the strike, and returns.
       const [reached, tucked] = guard > 0 && st.me ? counter(st.me, st.prog) : [0, 0];
       h = mix(h, mix(mix(GUARD, LUNGE_L, reached), TUCK, tucked), guard);
-      h[1] += 0.012 * k * guard * (1 - reached - tucked);
+      h[1] += GUARD_BOB * k * guard * (1 - reached - tucked);
       // In a saber lock it pushes behind the right wrist.
       if (guard > 0 && sw?.meet) {
         h = mix(h, [-sw.meet[0] + PUSH[0], sw.meet[1] + PUSH[1], sw.meet[2] + PUSH[2]], lock);
@@ -370,23 +468,23 @@ export const poseOf =
         taken = Math.max(st.hold, st.grasp);
       }
       // A loose fist, tighter as the pace goes up; open to catch the air, flat on a ledge, a wall or the floor.
-      let curl = 0.75 + 0.25 * st.w.sprint;
+      let curl = CURL + CURL_SPRINT * st.w.sprint;
       for (const [open, t] of [
-        [0.25, st.w.air],
-        [0.1, st.w.rise],
-        [1, st.w.dash],
-        [0.1, toWall],
-        [0.1, st.w.slide],
+        [OPEN_AIR, st.w.air],
+        [OPEN_FLAT, st.w.rise],
+        [OPEN_DASH, st.w.dash],
+        [OPEN_FLAT, toWall],
+        [OPEN_FLAT, st.w.slide],
         [loop(CURLS, st.swimPh), st.w.swim],
-        [0.1, st.w.plant],
-        [0.2, st.w.stun],
-        [0.5, st.w.feast],
+        [OPEN_FLAT, st.w.plant],
+        [OPEN_REEL, st.w.stun],
+        [OPEN_FEAST, st.w.feast],
       ]) {
         curl += (open - curl) * t;
       }
       // Raking, the striking hand's claws spread wide up to the strike, then hook in as it tears
       // through.
-      curl += (0.45 * +(rake > 0.4) - curl) * clutch;
+      curl += (RAKE_HOOK * +(rake > RAKE_CROSS) - curl) * clutch;
       // The Hunter's blades come out of the bracer over a clenched fist (the user, 2026-11-23).
       st.curls[(sd + 1) / 2] =
         curl +
@@ -395,16 +493,16 @@ export const poseOf =
           : st.hunter && st.me?.rifled && sd > 0
             ? st.discIn()
               ? DISC_CURL
-              : 0.3
+              : DISC_OFF
             : !st.hunter && pk >= 2 && sd > 0
               ? curlOf(pk)
               : !st.hunter && !st.ninja && !st.xeno && pk == 0 && sd > 0
                 ? PLASMA_FIST.curl
-                : 0.9) -
+                : GRIP_CURL) -
           curl) *
           taken +
-        (GUARD_CURL + 0.5 * tucked - curl) * guard +
-        (0.55 - curl) * reading;
+        (GUARD_CURL + TUCK_CURL * tucked - curl) * guard +
+        (READ_CURL - curl) * reading;
       let to = add(eye, stroke([h[0] * sd, h[1], h[2]]));
       // The right hand over the wrist computer, its fingers on the fire key: pressed in the first
       // 4 ticks of the cannon's 15 between shots (`cool`), let go over the next 6, else hovering
@@ -415,21 +513,21 @@ export const poseOf =
       if (sd > 0) {
         st.poking = typing;
         // The other fingers loosely bent under the index.
-        st.curls[1] += (0.45 - st.curls[1]) * typing;
+        st.curls[1] += (KEY_CURL - st.curls[1]) * typing;
       }
-      if (typing > 0.002) {
-        const press = ease(clamp(((st.me?.cool ?? 0) - 5) / 6));
-        const off = add(key, along([0, 0, 0], unit(sub(eye, key)), 0.03 * (1 - press) + 0.004));
+      if (typing > ON) {
+        const press = ease(clamp(((st.me?.cool ?? 0) - PRESS_COOL) / PRESS_OVER));
+        const off = add(key, along([0, 0, 0], unit(sub(eye, key)), HOVER * (1 - press) + PRESS_IN));
         // The forearm comes into the view from its lower right corner, running ahead, the hand on
         // its line (the user's reference, 2026-11-23): the wrist the index's length back from its
         // tip on the key, along POKE.
         tip = off;
-        to = mix(to, along(off, unit(turn(POKE)), -0.165), typing);
+        to = mix(to, along(off, unit(turn(POKE)), -INDEX), typing);
       }
       const arm = sd < 0 ? J.ARM_L : J.ARM_R;
       const pole = mix(POLE, COMPUTER_POLE, reading);
       let bend = stroke([pole[0] * sd, pole[1], pole[2]]);
-      if (typing > 0.002) {
+      if (typing > ON) {
         // The elbow where the forearm runs along POKE into the wrist: the arm bends toward it.
         const fore = dist(s.pos[J.FOREARM_R], s.pos[J.HAND_R]);
         const elbow = along(to, unit(turn(POKE)), -fore);
@@ -437,14 +535,14 @@ export const poseOf =
       }
       const off = sd > 0 && slip ? along([0, 0, 0], turn(slip), st.hold) : undefined;
       reach(q, s, arm, to, bend, false, off);
-      if (typing > 0.002) {
+      if (typing > ON) {
         // The index lies on the forearm's line, which the shoulder's place bends off POKE as he
         // runs: its tip went past the key and into the computer (the user, 2026-11-25). The wrist
         // set again the index's length back along the forearm as it is solved, twice.
         for (let n = 0; n < 2; n++) {
           const solved = solve(q);
           const fore = unit(sub(solved.pos[J.HAND_R], solved.pos[J.FOREARM_R]));
-          reach(q, s, arm, mix(to, along(tip, fore, -0.165), typing), bend);
+          reach(q, s, arm, mix(to, along(tip, fore, -INDEX), typing), bend);
         }
       }
       // The palm turns down, the back of the hand to the view, flat on a ledge or the floor;
@@ -452,9 +550,12 @@ export const poseOf =
       q.rot[arm + 2] = axis(
         Y,
         sd *
-          (1 + 0.5 * (st.w.plant + st.w.slide) + 0.9 * clutch + st.w.swim * loop(ROLLS, st.swimPh)),
+          (1 +
+            PALM_FLAT * (st.w.plant + st.w.slide) +
+            PALM_RAKE * clutch +
+            st.w.swim * loop(ROLLS, st.swimPh)),
       );
-      if (typing > 0.002) {
+      if (typing > ON) {
         // The back of the right wrist up (its forearm's local +x, as with the blades), the hand
         // straight on the forearm's line (the user, 2026-11-24).
         const held = { ...q, rot: q.rot.slice() };
@@ -466,19 +567,19 @@ export const poseOf =
           q.rot[k] = slerp(q.rot[k], held.rot[k], typing);
         }
       }
-      if (sd > 0 && st.hold > 0.002) {
+      if (sd > 0 && st.hold > ON) {
         // The back of the hand along the gun's right, the fingers around the grip.
         const rot = frame(turn(ga[0]), turn(fh));
         q.rot[arm + 2] = slerp(q.rot[arm + 2], mul(inv(solve(q).rot[J.FOREARM_R]), rot), st.hold);
       }
-      if (reading > 0.002) {
+      if (reading > ON) {
         // The forearm rolled so that the bracer's back, its local -x, faces up and toward the eye,
         // halfway (the user, 2026-11-23: less turned to the view); the hand straight on it.
         const held = { ...q, rot: q.rot.slice() };
         const solved = solve(held);
         const forearm = unit(sub(solved.pos[J.HAND_L], solved.pos[J.FOREARM_L]));
         const look = unit(sub(solved.pos[J.HAND_L], eye));
-        const x = unit(across(add(look, [0, -2, 0]), forearm));
+        const x = unit(across(add(look, [0, BRACER_DOWN, 0]), forearm));
         held.rot[J.FOREARM_L] = mul(inv(solved.rot[J.ARM_L]), frame(x, forearm));
         held.rot[J.HAND_L] = ID;
         for (const k of [arm + 1, arm + 2]) {
@@ -490,10 +591,10 @@ export const poseOf =
         keyW = reading;
       }
       const aiming = sd > 0 ? ease(st.raised) * free : 0;
-      if (aiming > 0.002) {
+      if (aiming > ON) {
         aimArm(q, s, eye, turn, st.target, aiming, {
           phase: st.gait.phase,
-          amp: st.w.amp * (1 + 0.5 * st.w.sprint),
+          amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint),
           clock: st.clock,
           since: st.loosed,
           rocket: st.rocketed,

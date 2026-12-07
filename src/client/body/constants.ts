@@ -1,4 +1,5 @@
-import { ease, span } from '../gun/reload';
+import { clamp } from '../../shared/maths/clamp';
+import { ease, span } from '../shape/ease';
 import { sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
@@ -31,7 +32,8 @@ export const [X, Y, Z]: Vec3[] = [
   [0, 0, 1],
 ];
 export const POLE: Vec3 = [0.7, -1, -0.5];
-export const clamp = (v: number, lo = 0, hi = 1) => Math.min(Math.max(v, lo), hi);
+// The kit's clamp(), under the name importers take from here.
+export { clamp };
 
 /**
  * The own Hunter's disc throw, seconds from the click: the hand winds back across the chest until

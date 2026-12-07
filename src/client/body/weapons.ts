@@ -19,6 +19,19 @@ import { FIST, KATANA_LEFT, KATANA_TILT, across, along, reach, shrug } from './r
 import { wield } from './wield';
 import type { BodyState } from './state';
 import type { Pat, Solved } from './left-hand';
+import { LEFT_POLE, ON, SEEN } from './data/left-hand';
+import {
+  BLADES_LEAD,
+  BLADES_MEET,
+  BLADES_POLE,
+  SLAP_BEND,
+  SLAP_PALM,
+  SLAP_PASSES,
+  SLAP_SKIN,
+  SWORD_POLE_X,
+  SWORD_POLE_Y,
+  SWORD_POLE_Z,
+} from './data/weapons';
 
 // The left hand's weapon work (leftHand(), FLAK_PUSH, flakPush(), pushWith()) lives in left-hand.ts.
 export * from './left-hand';
@@ -44,12 +57,12 @@ interface SwordCtx {
 /** Both hands on the katana, or the Hunter's right arm on its wrist blades. */
 export const wieldSword = (st: BodyState, c: SwordCtx) => {
   const { sd, arm, eye, q, s, sw, onSword, keep, clear, kq, grip0, blade0, fingR, fingL } = c;
-  if (st.hunter && sw && onSword > 0.002) {
+  if (st.hunter && sw && onSword > ON) {
     // Lead with the wrist. The elbow stays wide so the two blades cross into view.
-    const at = add(eye, add(keep(add(sw.at, [0.1, 0.12, -0.14])), clear));
+    const at = add(eye, add(keep(add(sw.at, BLADES_LEAD)), clear));
     const held = { ...q, rot: q.rot.slice() };
     const hold = (to: Vec3) => {
-      reach(held, s, arm, to, keep([1, -0.8, 0.25]));
+      reach(held, s, arm, to, keep(BLADES_POLE));
       const solved = solve(held);
       const forearm = unit(sub(solved.pos[J.HAND_R], solved.pos[J.FOREARM_R]));
       // The back of the wrist rolled well over to the right: the blades lean on their side (the
@@ -66,14 +79,14 @@ export const wieldSword = (st: BodyState, c: SwordCtx) => {
       for (let n = 0; n < 2; n++) {
         const now = solve(held);
         const [root, point] = wristEnds(now.pos[J.HAND_R], now.rot[J.FOREARM_R]);
-        to = mix(to, add(to, sub(cross, mix(root, point, 0.6))), smooth(st.clinch.w));
+        to = mix(to, add(to, sub(cross, mix(root, point, BLADES_MEET))), smooth(st.clinch.w));
         hold(to);
       }
     }
     for (const k of [arm, arm + 1, arm + 2]) {
       q.rot[k] = slerp(q.rot[k], held.rot[k], onSword);
     }
-  } else if (sw && onSword > 0.002) {
+  } else if (sw && onSword > ON) {
     // Both hands round the grip, the left one BACK behind the right, the wrists straight.
     const at = along(grip0, blade0, sd > 0 ? 0 : -BACK);
     const held = { ...q, rot: q.rot.slice() };
@@ -84,7 +97,7 @@ export const wieldSword = (st: BodyState, c: SwordCtx) => {
       arm,
       at,
       blade0,
-      keep([0.5 * sd, -1, -0.35]),
+      keep([SWORD_POLE_X * sd, SWORD_POLE_Y, SWORD_POLE_Z]),
       sd > 0 ? fingR : fingL,
       sd > 0 ? FIST : KATANA_LEFT,
       sd > 0 ? [S, C] : KATANA_TILT,
@@ -104,7 +117,7 @@ export const wieldSword = (st: BodyState, c: SwordCtx) => {
  * (flak.reload.test.ts). Weighed as the hand cups the fore-end (`cupping`).
  */
 export const cradled = (st: BodyState, q: Pose, turn: (v: Vec3) => Vec3) => {
-  if (!st.me?.flaked || st.hunter || st.harpoonDraw || st.cupping < 0.002) {
+  if (!st.me?.flaked || st.hunter || st.harpoonDraw || st.cupping < ON) {
     return;
   }
   const r = solve(q);
@@ -121,7 +134,7 @@ export const cradled = (st: BodyState, q: Pose, turn: (v: Vec3) => Vec3) => {
     J.ARM_L,
     at,
     unit(d),
-    turn([-0.5, -1, -0.35]),
+    turn(LEFT_POLE),
     u,
     RIFLE_HOLD,
     FLAK_CRADLE.tilt,
@@ -139,37 +152,37 @@ export const slapped = (st: BodyState, q: Pose, turn: (v: Vec3) => Vec3, pat: Pa
   // The slap, once the right hand has the gun (the user, 2026-11-09: the hand flat, the palm
   // striking the battery): on the battery as drawn, the palm's middle 5 cm along the fingers from
   // the wrist and its skin on the foot at TAP; the left hand's x, its palm side, up the battery.
-  if (pat.w > 0.002 && st.me) {
+  if (pat.w > ON && st.me) {
     const r = solve(q);
     const ax = gunAxes(r.rot[J.HAND_R], st.hunter ? 0 : kindOf(st.me));
     const [foot, [, , up]] = loadFrame(
       gunGrip(r.pos[J.HAND_R], r.rot[J.HAND_R], st.hunter ? 0 : kindOf(st.me)),
       ax,
       kindOf(st.me),
-      Math.max(swapOf(st.me), 0.4),
+      Math.max(swapOf(st.me), SEEN),
     );
     // The hand straight on the forearm (the user, 2026-11-09): the fingers carry on its line, the
     // palm turned up the battery as far as that allows; the wrist set again from the forearm.
     const slap = { ...q, rot: q.rot.slice() };
     let d = unit(across(ax[0], up));
     let x = up;
-    for (let k = 0; k < 3; k++) {
-      const palm = along(along(foot, up, -pat.tap), d, -0.05);
-      reach(slap, r, J.ARM_L, along(palm, x, -0.012), turn([-0.5, -1, -0.35]));
+    for (let k = 0; k < SLAP_PASSES; k++) {
+      const palm = along(along(foot, up, -pat.tap), d, -SLAP_PALM);
+      reach(slap, r, J.ARM_L, along(palm, x, -SLAP_SKIN), turn(LEFT_POLE));
       const t = solve(slap);
       d = unit(sub(t.pos[J.HAND_L], t.pos[J.FOREARM_L]));
       x = unit(across(up, d));
     }
     // The wrist bent a little, half the way to the fingers square to the battery, so that the
     // palm meets it flat and the hand still reads along the arm (the user, 2026-11-09).
-    const f = unit(mix(d, unit(across(d, up)), 0.5));
+    const f = unit(mix(d, unit(across(d, up)), SLAP_BEND));
     const xf = unit(across(up, f));
     reach(
       slap,
       r,
       J.ARM_L,
-      along(along(along(foot, up, -pat.tap), f, -0.05), xf, -0.012),
-      turn([-0.5, -1, -0.35]),
+      along(along(along(foot, up, -pat.tap), f, -SLAP_PALM), xf, -SLAP_SKIN),
+      turn(LEFT_POLE),
     );
     slap.rot[J.HAND_L] = mul(inv(solve(slap).rot[J.FOREARM_L]), frame(xf, f));
     for (const k of [J.ARM_L - 1, J.ARM_L, J.FOREARM_L, J.HAND_L]) {

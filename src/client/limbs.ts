@@ -44,6 +44,17 @@ const [BURST_DROPS, BURST_SPRAY] = [40, 3];
 const [SHRED_DROPS, SHRED_SPRAY] = [30, 4];
 /** How much harder than a katana's the harpoon throws the pieces of a shred. */
 const FLING = 1.8;
+/** The floor is looked for from this far over a piece's middle, down to this far under it, metres. */
+const [PROBE, PROBE_DEPTH] = [0.2, 99];
+/** A cut-off piece flies out from the hips, this far ahead of them as he faces. */
+const AHEAD = 0.3;
+/** Its speed out and up, m/s, and its spin about the axis across its flight and about up, rad/s. */
+const [OUT, UP] = [1.5, 3];
+const [TUMBLE, SPIN] = [7, 1.5];
+/** On the floor: past this speed down it bounces back this much of it; it rubs to a stop this fast (1 / s), and topples this fast. */
+const [BOUNCE_FROM, BOUNCE] = [-2, 0.3];
+const RUB = 6;
+const TOPPLE = 40;
 
 /** The height of the floor under (x, z) for something whose middle is at height y. */
 export type Ground = (x: number, y: number, z: number) => number;
@@ -55,8 +66,8 @@ export const ground =
     if (!world) {
       return y0;
     }
-    const d = ray(world, [x, y + 0.2, z], [0, -1, 0], 99);
-    return d < 99 ? y + 0.2 - d : -Infinity;
+    const d = ray(world, [x, y + PROBE, z], [0, -1, 0], PROBE_DEPTH);
+    return d < PROBE_DEPTH ? y + PROBE - d : -Infinity;
   };
 
 export interface Piece {
@@ -140,9 +151,9 @@ const thrown = (
 ): Piece => {
   const hip = s.pos[J.PELVIS];
   const out = unit([
-    at[0] - hip[0] + 0.3 * Math.sin(p.yaw),
+    at[0] - hip[0] + AHEAD * Math.sin(p.yaw),
     0,
-    at[2] - hip[2] + 0.3 * Math.cos(p.yaw),
+    at[2] - hip[2] + AHEAD * Math.cos(p.yaw),
   ]);
   return {
     limb,
@@ -151,9 +162,9 @@ const thrown = (
     pts,
     long: unit([c[0] - at[0], c[1] - at[1], c[2] - at[2]]),
     p: [...c],
-    v: [p.vx + out[0] * 1.5, Math.max(p.vy, 0) + 3, p.vz + out[2] * 1.5],
+    v: [p.vx + out[0] * OUT, Math.max(p.vy, 0) + UP, p.vz + out[2] * OUT],
     q: [0, 0, 0, 1],
-    w: [out[2] * 7, 1.5, -out[0] * 7],
+    w: [out[2] * TUMBLE, SPIN, -out[0] * TUMBLE],
     at,
     age: 0,
     b: build,
@@ -203,11 +214,11 @@ export const fall = (c: Piece, dt: number, floor: Ground) => {
   const d = floor(c.p[0], c.p[1], c.p[2]) - c.p[1] - low;
   if (d > 0) {
     c.p[1] += d;
-    c.v[1] = c.v[1] < -2 ? -0.3 * c.v[1] : Math.max(c.v[1], 0);
-    const k = Math.exp(-6 * dt);
+    c.v[1] = c.v[1] < BOUNCE_FROM ? -BOUNCE * c.v[1] : Math.max(c.v[1], 0);
+    const k = Math.exp(-RUB * dt);
     const [x, y, z] = turn(c.q, c.long);
     // A turn about up x long lowers the long axis' high end.
-    c.w = [c.w[0] * k + 40 * z * y * dt, c.w[1] * k, c.w[2] * k - 40 * x * y * dt];
+    c.w = [c.w[0] * k + TOPPLE * z * y * dt, c.w[1] * k, c.w[2] * k - TOPPLE * x * y * dt];
     c.v[0] *= k;
     c.v[2] *= k;
   }

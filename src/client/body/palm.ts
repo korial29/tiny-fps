@@ -1,14 +1,23 @@
 import { TAU } from '../../shared/physics';
+import { clamp } from '../../shared/maths/clamp';
 import { cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import {
+  EDGE_PAD,
+  HOLLOW,
+  KNUCKLE_PADS,
+  PALM_END,
+  PALM_RINGS,
+  RELIEF_IN,
+  RELIEF_OUT,
+  RIDGE_IN,
+} from './data/palm';
+
+// The names importers take from here.
+export { PALM_RINGS, PALM_END } from './data/palm';
 
 /** A ring of the palm: how far along the hand it is, its middle's height, its half width and its half height. */
 export type Row = number[];
-
-/** The rings a whole hand's palm is drawn in, from the cuff to where the weld to the fingers starts. */
-export const PALM_RINGS = 8;
-/** Where a whole hand's palm ends and its weld starts, metres along the hand: 14 mm short of the knuckles. */
-export const PALM_END = 0.078;
 
 const bell = (x: number, at: number, wide: number) => Math.exp(-0.5 * ((x - at) / wide) ** 2);
 /** An angle's distance to another, radians, the short way round. */
@@ -22,14 +31,12 @@ const turn = (a: number, b: number) => Math.abs(((a - b + Math.PI * 3) % TAU) - 
  * none on the back, where the glove's plate lies.
  */
 export const relief = (a: number, u: number) => {
-  const edge = Math.min(1, u / 0.2) * Math.min(1, (1 - u) / 0.12);
+  const edge = Math.min(1, u / RELIEF_IN) * Math.min(1, (1 - u) / RELIEF_OUT);
   const ease = edge * edge * (3 - 2 * edge);
-  return (
-    ease *
-    (0.004 * bell(turn(a, 3.75), 0, 0.55) * bell(u, 0.4, 0.3) -
-      0.003 * bell(turn(a, 4.6), 0, 0.4) * bell(u, 0.62, 0.22) +
-      0.0016 * bell(turn(a, 4.5), 0, 0.9) * bell(u, 0.95, 0.12))
-  );
+  /** The relief `p` ([height, angle, its width, along, its length]) at `a` and `u`. */
+  const pad = ([h, at, wide, along, long]: number[]) =>
+    h * bell(turn(a, at), 0, wide) * bell(u, along, long);
+  return ease * (pad(EDGE_PAD) - pad(HOLLOW) + pad(KNUCKLE_PADS));
 };
 
 /** The row of the piecewise palm `keys` at `z` along the hand. */
@@ -40,7 +47,7 @@ export const rowAt = (keys: Row[], z: number): Row => {
   }
   const a = keys[k - 1];
   const b = keys[k];
-  const f = Math.min(Math.max((z - a[0]) / (b[0] - a[0]), 0), 1);
+  const f = clamp((z - a[0]) / (b[0] - a[0]));
   return [
     a[0] + (b[0] - a[0]) * f,
     a[1] + (b[1] - a[1]) * f,
@@ -67,10 +74,10 @@ export type Back = (x: number, z: number) => number;
  */
 export const palmAt = (keys: Row[], a: number, z: number, flesh = 1, back?: Back): Vec3 => {
   const z0 = keys[0][0];
-  const u = Math.min(Math.max((z - z0) / (PALM_END - z0), 0), 1);
+  const u = clamp((z - z0) / (PALM_END - z0));
   const row = rowAt(keys, z);
   const ridge = back
-    ? Math.max(0, Math.sin(a)) * Math.min(1, u / 0.25) * back(onPalm(row, a, 0)[0], z)
+    ? Math.max(0, Math.sin(a)) * Math.min(1, u / RIDGE_IN) * back(onPalm(row, a, 0)[0], z)
     : 0;
   return onPalm(row, a, flesh * relief(a, u) + ridge);
 };

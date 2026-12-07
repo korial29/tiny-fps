@@ -3,14 +3,20 @@ import { add, cross, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import type { Ring } from './fingers';
+import {
+  EDGE_MID,
+  EDGE_OVER,
+  EDGE_SIDE,
+  EDGE_UNDER,
+  SPAN,
+  VALLEY,
+  WEB_TURN,
+  WEB_TURN_SPAN,
+  WELD_SIDES,
+} from './data/palm';
 
-/** The rings of a finger the web runs along: its root, its knuckle's two and where its first bone leaves the palm's skin. */
-const SPAN = [1, 2, 3, 4];
-/** The sides of a finger's root the weld leaves to the web, of ten: those toward its neighbour past these, over the back and under the palm. */
-export const WELD_SIDES = [3, 7];
-
-/** How far the skin between two fingers lies under the line from one to the other at each ring of SPAN, metres: the valley between two knuckles, deeper toward the web. */
-const VALLEY = [0.0025, 0.0035, 0.004, 0.003];
+// The names importers take from here.
+export { WELD_SIDES } from './data/palm';
 
 type W = [Vec3, Vec3];
 /** Vertex `k` of a ring of `sides`. */
@@ -88,15 +94,21 @@ export const webs = (fingers: Ring[][], sides: number, put: (p: Vec3, n: Vec3) =
       cross(sub(over[last][0][0], over[0][0][0]), sub(over[0][2][0], over[0][0][0])),
     );
     for (let j = 1; j <= last; j++) {
-      strip(over[j - 1], over[j], slope, 0.2 + (0.6 * (j - 1)) / last, 0.2 + (0.6 * j) / last);
+      strip(
+        over[j - 1],
+        over[j],
+        slope,
+        WEB_TURN + (WEB_TURN_SPAN * (j - 1)) / last,
+        WEB_TURN + (WEB_TURN_SPAN * j) / last,
+      );
     }
     const below = [SPAN[0], SPAN[last]].map(r => row(A, B, r, under, sides));
     strip(below[0], below[1], [0, 0, 0], 0, 0, true);
     // The web's edge: rounded, from the slope over to the palm's side.
     const end = SPAN[last];
     const out = unit(add(sub(A[end][0], A[end - 1][0]), sub(B[end][0], B[end - 1][0])));
-    const mid = row(A, B, end, Math.round(5.5 * q), sides);
-    strip(over[last], mid, out, 0.8, 1.2, false, true);
-    strip(mid, below[1], out, 1.2, 0.6, false, true);
+    const mid = row(A, B, end, Math.round(EDGE_SIDE * q), sides);
+    strip(over[last], mid, out, EDGE_OVER, EDGE_MID, false, true);
+    strip(mid, below[1], out, EDGE_MID, EDGE_UNDER, false, true);
   }
 };

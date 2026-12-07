@@ -1,15 +1,22 @@
 import { TAU } from '../../shared/physics';
-import { ease, span } from '../gun/reload';
+import { ease, span } from '../shape/ease';
 import type { Vec3 } from '../mesh';
+import {
+  BREATH_HZ,
+  DRIFT_HZ,
+  DRIFT_PHASE,
+  IDLE_ACROSS,
+  IDLE_NOSE,
+  IDLE_ROLL,
+  IDLE_UP,
+  LOOK_EVERY,
+  LOOK_FOR,
+  LOOK_TURN,
+  ROLL_PHASE,
+} from './data/motion';
 
-/** Breaths a second standing still: one every four seconds. */
-export const BREATH_HZ = 0.25;
-/** The drift's figure eight runs at half the breath across, so the hands trace a lying eight. */
-const DRIFT_HZ = BREATH_HZ / 2;
-
-/** Seconds between two looks at the gun's side standing still, and how long one lasts. */
-export const LOOK_EVERY = 7;
-const LOOK_FOR = 1.8;
+// The names importers take from here.
+export { BREATH_HZ, LOOK_EVERY } from './data/motion';
 
 /**
  * What the weapon in the view does standing still: metres off its hold in camera space, a roll and
@@ -25,11 +32,11 @@ export type Idle = { at: Vec3; roll: number; nose: number; look: number };
  */
 export const idle = (clock: number, still: number): Idle => {
   const breath = Math.sin(TAU * BREATH_HZ * clock);
-  const drift = Math.sin(TAU * DRIFT_HZ * clock + 0.6);
+  const drift = Math.sin(TAU * DRIFT_HZ * clock + DRIFT_PHASE);
   return {
-    at: [0.003 * drift * still, 0.004 * breath * still, 0],
-    roll: 0.014 * Math.sin(TAU * DRIFT_HZ * clock + 2.1) * still,
-    nose: 0.01 * breath * still,
+    at: [IDLE_ACROSS * drift * still, IDLE_UP * breath * still, 0],
+    roll: IDLE_ROLL * Math.sin(TAU * DRIFT_HZ * clock + ROLL_PHASE) * still,
+    nose: IDLE_NOSE * breath * still,
     look: lookOf(clock) * still,
   };
 };
@@ -41,5 +48,5 @@ export const idle = (clock: number, still: number): Idle => {
 export const lookOf = (clock: number): number => {
   // At the end of each period, so none comes as the holder appears.
   const t = (clock % LOOK_EVERY) - (LOOK_EVERY - LOOK_FOR);
-  return ease(span(t, 0, 0.5)) * (1 - ease(span(t, LOOK_FOR - 0.5, LOOK_FOR)));
+  return ease(span(t, 0, LOOK_TURN)) * (1 - ease(span(t, LOOK_FOR - LOOK_TURN, LOOK_FOR)));
 };

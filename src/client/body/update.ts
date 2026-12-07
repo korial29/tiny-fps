@@ -12,6 +12,8 @@ import { HARPOON_DRAW } from '../hunter/harpoon/constants';
 import { handsFree, unfold } from '../hunter/animation';
 import { raise } from '../hunter/repeater/view';
 import { clamp } from './constants';
+import { ON } from './data/left-hand';
+import { FRESH_KICK, RISING, WIDE } from './data/motion';
 import { TOWARD } from './fingers';
 import { RATES, floorOf, stowed } from './motion';
 import type { Body } from './types';
@@ -22,9 +24,9 @@ import { reelOn } from '../ninja/kusarigama/beat';
 
 export const updateOf =
   (st: BodyState): Body['update'] =>
-  (p, dt, k = 0, aspect = 1.6, foe, size) => {
+  (p, dt, k = 0, aspect = WIDE, foe, size) => {
     // A fresh kick is the harpoon's shot: its bolt leaves the tube; the reload feeds the next.
-    st.harpoonShot = k > st.kick + 0.5 ? 0 : st.harpoonShot + dt;
+    st.harpoonShot = k > st.kick + FRESH_KICK ? 0 : st.harpoonShot + dt;
     st.kick = k;
     st.wide = aspect;
     if (!p) {
@@ -47,7 +49,7 @@ export const updateOf =
     if (st.xeno) {
       st.fours.update(p, dt, floor);
       st.swim.update(p, dt);
-      st.clung = p.mode == MODE.CLING || (st.clung && st.fours.weight > 0.002);
+      st.clung = p.mode == MODE.CLING || (st.clung && st.fours.weight > ON);
     }
     // A new shot with the disc in hand is a throw (gun.ts STRIKE.DISK): the arm sweeps it out.
     st.discThrow =
@@ -94,7 +96,7 @@ export const updateOf =
       amp: walks ? clamp(speedOf(p) / 9) : 0,
       sprint: +sprinting(p),
       air: +air,
-      rise: +(air && p.vy > 0.5),
+      rise: +(air && p.vy > RISING),
       dash: +dash,
       plant: +(p.mode == MODE.HANG || p.mode == MODE.CLIMB),
       wall: +(p.mode == MODE.WALLRUN),

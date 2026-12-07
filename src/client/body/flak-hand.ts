@@ -3,58 +3,31 @@
 // them from the pouch to the breech, lines them up with the chambers with the wrist, rolls onto
 // their heads to push them home and lets go; and a slight float of the hand and the open gun
 // through the reload. No DOM.
-import { ease, span } from '../gun/reload';
+import { ease, span } from '../shape/ease';
 import { FLAK_STEPS, shellsOut } from '../gun/flak';
 import { add, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { keyed } from './keyed';
 import { across, along } from './reach';
 import { rotate } from './wield';
+import {
+  COME,
+  DRIFT,
+  FLAK_HIP,
+  FLAK_PINCH,
+  FLAK_SWAY,
+  HANG_DROP,
+  LIFT_OFF,
+  LINE_UP,
+  LOCK_IN,
+  LOCK_OUT,
+  SWAY_IN,
+  SWAY_OUT,
+  TURN_OFF,
+} from './data/flak';
 
-/**
- * How the left hand carries the two shells in their clip and pushes them home (the user,
- * 2026-12-04, after the reference video), in the shells' own frame [right, up, forward into the
- * chambers]: the hand comes over them from the left, the palm on their heads (`n`, toward the
- * chambers), the fingers to the right across them (`f`) and down round the right one (`curl`), the
- * noses out under the hand; its grip point `at` from the middle of the heads (metres; wield()'s,
- * near the knuckles), the heads `deep` in the hand until then. The fingers open flat (`open`) as they come `push[1]` to `push[0]` metres out
- * of the chambers, the palm driving them home.
- *
- * On their way in they come `tilt` radians off the
- * chambers' line (noses up about their right, rolled about their axis), the wrist turning them in
- * line just before BROUGHT along (1 - u)² (1 - `over` u), which swings some 9 % past the line and
- * back; and pushing them home the wrist bends `flex` radians about their up, about the tab. Off
- * them, the hand goes `away` to the left, down and back (the drop last, past the action's side).
- * The elbow goes toward `pole` in the view, out and ahead: the forearm crosses close to the eye.
- */
-export const FLAK_PINCH = {
-  push: [0.045, 0.075] as [number, number],
-  n: [0.1, 0, 1] as Vec3,
-  f: [1, 0, 0] as Vec3,
-  at: [0.025, 0.012, -0.004] as Vec3,
-  deep: 0.009,
-  lift: [0, 0, -0.032] as Vec3,
-  curl: 0.52,
-  open: 0.2,
-  away: [0.17, 0.05, 0.12] as Vec3,
-  tilt: [-0.92, -0.1] as [number, number],
-  over: 2.6,
-  flex: 0.1,
-  pole: [-0.8, 0, 0.6] as Vec3,
-};
-
-/**
- * The float of a human hand through the flak shotgun's reload (the user, 2026-12-02): how far the
- * left hand drifts in the view (x right, y up, z ahead), metres, and how far it turns about those
- * axes, radians; how far the open gun drifts and rolls, lighter, as a breath. Locked to the shells
- * while they go home, faded in and out at the reload's ends so that its start and end are as before.
- */
-export const FLAK_SWAY = {
-  hand: [0.005, 0.004, 0.004] as Vec3,
-  turn: [0.035, 0.025, 0.045] as Vec3,
-  gun: [0.003, 0.0025, 0.002] as Vec3,
-  roll: 0.025,
-};
+// The names importers take from here.
+export { FLAK_PINCH, FLAK_SWAY, FLAK_HIP } from './data/flak';
 
 /**
  * A smooth drift in [-1, 1] at `sp` of a reload, its channel `i` its own: three sines of the share
@@ -63,16 +36,19 @@ export const FLAK_SWAY = {
  */
 export const drift = (sp: number, i: number): number => {
   const t = 2 * Math.PI * sp;
+  const [a, b, c] = DRIFT;
   return (
-    0.5 * Math.sin(1.7 * t + 1.3 * i) +
-    0.3 * Math.sin(2.9 * t + 2.1 * i + 0.7) +
-    0.2 * Math.sin(4.6 * t + 0.9 * i + 2.3)
+    a[0] * Math.sin(a[1] * t + a[2] * i) +
+    b[0] * Math.sin(b[1] * t + b[2] * i + b[3]) +
+    c[0] * Math.sin(c[1] * t + c[2] * i + c[3])
   );
 };
 
 /** How much of the float is on at `sp` of a reload (-1 none): none at its very start and end. */
 export const swayed = (sp: number): number =>
-  sp < 0 ? 0 : ease(span(sp, 0.02, 0.16)) * (1 - ease(span(sp, 0.84, 0.98)));
+  sp < 0
+    ? 0
+    : ease(span(sp, SWAY_IN[0], SWAY_IN[1])) * (1 - ease(span(sp, SWAY_OUT[0], SWAY_OUT[1])));
 
 /**
  * The shells' turn off the chambers' line at `sp` (before BROUGHT), radians [about their right,
@@ -84,27 +60,14 @@ const tilted = (sp: number): [number, number] => {
   if (sp < TAKEN || sp >= BROUGHT) {
     return [0, 0];
   }
-  const u = span(sp, BROUGHT - 0.08, BROUGHT);
-  const k = ease(span(sp, TAKEN, TAKEN + 0.06)) * (1 - u) ** 2 * (1 - FLAK_PINCH.over * u);
+  const u = span(sp, BROUGHT - LINE_UP, BROUGHT);
+  const k = ease(span(sp, TAKEN, TAKEN + TURN_OFF)) * (1 - u) ** 2 * (1 - FLAK_PINCH.over * u);
   return [FLAK_PINCH.tilt[0] * k, FLAK_PINCH.tilt[1] * k];
 };
 
-/** Where the left hand hangs through a reload when it is at nothing, in the view: under its lower left. */
-export const FLAK_HIP: Vec3 = [-0.24, -0.5, 0.16];
 /** Its way between the fore-end at `fore` and there, `k` of it gone: straight down off the wood, then away. */
 export const flakHung = (fore: Vec3, k: number): Vec3 =>
-  [k ** 2.5, k, k ** 2.5].map((w, i) => fore[i] + (FLAK_HIP[i] - fore[i]) * w) as Vec3;
-/**
- * The way the new shells come to the breech, from the pouch: the share of the reload, then metres to
- * the right, up and ahead of the chambers in the view. In from the left and over the open breech, as
- * in the reference video (the user, 2026-12-04), then down to it.
- */
-const COME = [
-  [0.425, -0.27, -0.04, -0.04],
-  [0.465, -0.17, -0.01, -0.04],
-  [0.51, -0.06, 0.01, -0.03],
-];
-
+  [k ** HANG_DROP, k, k ** HANG_DROP].map((w, i) => fore[i] + (FLAK_HIP[i] - fore[i]) * w) as Vec3;
 /** Where the middle of the shells' heads is at `sp` on its way from `pouch` to `seat`, the chambers (world; `view` turns the view's vectors into it). */
 export const flakCarry = (sp: number, pouch: Vec3, seat: Vec3, view: (v: Vec3) => Vec3): Vec3 => {
   const { taken, brought } = FLAK_STEPS;
@@ -136,7 +99,8 @@ export const flakGrip = (
   const { home, brought: BROUGHT } = FLAK_STEPS;
   // Locked to the shells while they are pushed home: the float only before and after.
   const lock =
-    ease(span(sp, BROUGHT - 0.1, BROUGHT)) * (1 - ease(span(sp, home + 0.08, home + 0.18)));
+    ease(span(sp, BROUGHT - LOCK_IN, BROUGHT)) *
+    (1 - ease(span(sp, home + LOCK_OUT[0], home + LOCK_OUT[1])));
   const k = swayed(sp) * (1 - lock);
   const { hand, turn: spin } = FLAK_SWAY;
   // The wrist's turn: the tilt off the chambers' line (the shells with it), then the float.
@@ -155,7 +119,7 @@ export const flakGrip = (
   const n = wrist(unit(inFrame(n0, sax)));
   const f = unit(across(wrist(inFrame(f0, sax)), n));
   // The shells home, it comes up off the heads, not into the breech's face.
-  const off = ease(span(sp, home - 0.055, home - 0.02));
+  const off = ease(span(sp, home - LIFT_OFF[0], home - LIFT_OFF[1]));
   const at = add(
     head,
     wrist(inFrame(add(a0, [off * lift[0], off * lift[1], off * lift[2] - deep * (1 - on)]), sax)),

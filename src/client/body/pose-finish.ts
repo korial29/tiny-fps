@@ -11,6 +11,8 @@ import { repeaterMuzzle } from '../hunter/repeater/draw';
 import { cradled, slapped } from './weapons';
 import type { BodyState } from './state';
 import type { Pose } from '../rig';
+import { SPRINT_SWAY } from './data/aim';
+import { HELD } from './data/motion';
 
 /**
  * The end of the first-person pose, once both arms are placed: the held pieces that take the hands
@@ -32,7 +34,7 @@ export const finishPose = (
     st.ninja && st.me && bowIn(st.me)
       ? bowView(q, st.me, eye, turn, st.target, st.hold, st.loosed, st.curls, {
           phase: st.gait.phase,
-          amp: st.w.amp * (1 + 0.5 * st.w.sprint),
+          amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint),
           clock: st.clock,
         })
       : undefined;
@@ -43,7 +45,7 @@ export const finishPose = (
   const hooked =
     st.ninja &&
     st.me &&
-    (hookIn(st.me) || (st.gunKind == 2 && st.hold > 0.02 && (st.me.wield || st.me.fists)));
+    (hookIn(st.me) || (st.gunKind == 2 && st.hold > HELD && (st.me.wield || st.me.fists)));
   st.hook = hooked
     ? hookView(
         q,
@@ -54,7 +56,7 @@ export const finishPose = (
         st.hold,
         {
           phase: st.gait.phase,
-          amp: st.w.amp * (1 + 0.5 * st.w.sprint),
+          amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint),
           clock: st.clock,
         },
         st.curls,
@@ -72,7 +74,7 @@ export const finishPose = (
       st.hold,
       {
         phase: st.gait.phase,
-        amp: st.w.amp * (1 + 0.5 * st.w.sprint),
+        amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint),
         clock: st.clock,
       },
       // The throw's time as its motion counts it (the release on the motion's own).
@@ -94,7 +96,7 @@ export const finishPose = (
       eye,
       turn,
       st.hold,
-      { phase: st.gait.phase, amp: st.w.amp * (1 + 0.5 * st.w.sprint), clock: st.clock },
+      { phase: st.gait.phase, amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint), clock: st.clock },
       th ? counterOf(th.motion, th.since) : 0,
       ((sr: ReturnType<typeof solve>): [Vec3, Quat] => [sr.pos[J.HAND_R], sr.rot[J.HAND_R]])(
         solve(q),

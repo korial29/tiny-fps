@@ -1,25 +1,28 @@
+import { rng } from '../../shared/maths/rng';
 import { add, cross, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import type { Ring } from './fingers';
+import {
+  BACK_FROM,
+  BACK_SHRINK,
+  BACK_SPREAD,
+  BACK_START,
+  BACK_UP,
+  EDGE_CROWD,
+  FINGER_FROM,
+  FINGER_RING,
+  FINGER_RINGS,
+  FINGER_ROUND,
+  HAND_SPOTS,
+  SPOT_SEED,
+} from './data/hide';
+
+// The names importers take from here.
+export { HAND_SPOT, HAND_SPOTS } from './data/hide';
 
 /** A point of a hand's skin and the way it faces. */
 type On = [Vec3, Vec3];
-
-/**
- * The Hunter's hand's spots (the user, 2026-11-26: small spots, symmetric, along the hand's edges):
- * how many pairs on the back of the hand and on each finger, their radius (the least, and what the
- * largest adds, metres) there and there, and how far they lie over the skin.
- */
-/** Their green: his body's spots' (HIDE_SPOT), lighter (the user, 2026-11-27), on the hand's lighter skin. */
-export const HAND_SPOT: number[] = [0.17, 0.3, 0.15];
-export const HAND_SPOTS = {
-  back: 26,
-  finger: 5,
-  size: [0.0011, 0.0019],
-  small: [0.0007, 0.0009],
-  over: 0.00025,
-};
 
 /**
  * The Hunter's hide goes on over his hands: dark spots as his body's (spots() in hunter/marine.ts),
@@ -36,13 +39,7 @@ export const handSpots = (
   put: (p: Vec3, n: Vec3) => void,
 ) => {
   // mulberry32, as the body's spots.
-  let seed = 0x51f0a7d;
-  const random = () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  const random = rng(SPOT_SEED);
   /** A hexagon of `radius` on the skin at `at`, turned `spin`: four triangles from one corner. */
   const spot = ([at, n]: On, radius: number, spin: number) => {
     const side = unit(Math.abs(n[2]) < 0.9 ? cross(n, [0, 0, 1]) : cross(n, [1, 0, 0]));
@@ -61,11 +58,11 @@ export const handSpots = (
   const [least, more] = HAND_SPOTS.size;
   for (let i = 0; i < HAND_SPOTS.back; i++) {
     // From the hand's edge up onto its back, most of them near the edge; larger there too.
-    const t = random() ** 1.7;
-    const a = 0.3 + 1.05 * t;
+    const t = random() ** EDGE_CROWD;
+    const a = BACK_FROM + BACK_UP * t;
     // One to each slice of the hand's length, so they spread from the wrist to the knuckles.
-    const z = z0 + (z1 - z0) * (0.14 + (0.84 * (i + random())) / HAND_SPOTS.back);
-    const radius = least + more * random() ** 2 * (1 - 0.6 * t);
+    const z = z0 + (z1 - z0) * (BACK_START + (BACK_SPREAD * (i + random())) / HAND_SPOTS.back);
+    const radius = least + more * random() ** 2 * (1 - BACK_SHRINK * t);
     const spin = random() * Math.PI;
     spot(palm(a, z), radius, spin);
     spot(palm(Math.PI - a, z), radius, -spin);
@@ -84,8 +81,8 @@ export const handSpots = (
     for (let i = 0; i < HAND_SPOTS.finger; i++) {
       // Along its first two phalanges (finger(): the rings past the web, short of the last joint),
       // on the two sides of its back.
-      const r = 4 + Math.floor(random() * 7);
-      const a = 0.35 + 0.6 * random();
+      const r = FINGER_RING + Math.floor(random() * FINGER_RINGS);
+      const a = FINGER_FROM + FINGER_ROUND * random();
       const [f, radius, spin] = [random(), fine + grow * random(), random() * Math.PI];
       spot(onFinger(F, r, f, a), radius, spin);
       spot(onFinger(F, r, f, Math.PI - a), radius, -spin);

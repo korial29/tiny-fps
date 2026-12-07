@@ -15,11 +15,10 @@ import {
   thumbTo,
   tune,
   charge,
-  ease,
   power,
-  span,
   swapOf,
 } from '../gun/reload';
+import { ease, span } from '../shape/ease';
 import { kindOf } from '../gun/kinds';
 import { cycleOf } from '../gun/rocket/cycle';
 import { held, cellsOf, tip } from '../gun/held';
@@ -69,10 +68,29 @@ import { repeaterPieces } from '../hunter/repeater/draw';
 import { placeRigid } from './reach';
 import type { Body } from './types';
 import type { BodyState } from './state';
+import {
+  BLADES_OUT,
+  BLADE_LIGHT,
+  DARK_FROM,
+  DARK_TO,
+  GREY,
+  GROW,
+  GROW_LATE,
+  HARPOON_VIEW,
+  HOOK_IN,
+  HUNTER_BELT,
+  HUNTER_CLOTH,
+  HUNTER_TONE,
+  HUNTER_UPPER,
+  IN_HAND,
+  LEVER,
+  PRESSED,
+  STREAK,
+} from './data/draw';
 
 export const drawOf =
   (st: BodyState, pose: Body['pose']): Body['draw'] =>
-  (out, eye, yaw, pitch, roll = 0, color = [0.7, 0.7, 0.7], pieces, view) => {
+  (out, eye, yaw, pitch, roll = 0, color = GREY, pieces, view) => {
     const s = pose(eye, yaw, pitch, roll);
     if (s) {
       palmsOf(s, st.palms);
@@ -83,17 +101,17 @@ export const drawOf =
       const role = st.ninja ? ROLE.NINJA : st.hunter ? ROLE.HUNTER : undefined;
       const { plate, accent, breast } = liveryOf(color, role, helmets);
       const colors = palette(
-        st.hunter ? [0.34, 0.25, 0.17] : st.ninja || st.xeno ? CLOTH : color,
+        st.hunter ? HUNTER_CLOTH : st.ninja || st.xeno ? CLOTH : color,
         undefined,
         undefined,
         suit,
-        st.hunter ? [0.42, 0.29, 0.19] : st.tone,
+        st.hunter ? HUNTER_TONE : st.tone,
       );
       if (st.hunter) {
         colors[REGION.PANTS] = HUNTER_HAND;
-        colors[REGION.UPPER] = [0.38, 0.27, 0.17];
+        colors[REGION.UPPER] = HUNTER_UPPER;
         colors[REGION.GLOVE] = HUNTER_HAND;
-        colors[REGION.BELT] = [0.19, 0.15, 0.11];
+        colors[REGION.BELT] = HUNTER_BELT;
       }
       if (st.ninja || st.xeno) {
         const { PANTS, UPPER, GLOVE, BELT } = REGION;
@@ -214,11 +232,11 @@ export const drawOf =
       const lever = tk == 4 && st.me ? swapOf(st.me) : -1;
       const push =
         lever >= 0
-          ? +(lever > 0 && lever < 0.09)
+          ? +(lever > 0 && lever < LEVER)
           : st.me &&
               !st.harpoonDraw &&
               swapOf(st.me) < 0 &&
-              ((tk == 1 && st.grasp > 0.2) || (tk == 0 && st.hold > 0.2))
+              ((tk == 1 && st.grasp > IN_HAND) || (tk == 0 && st.hold > IN_HAND))
             ? poke(st.since, st.pressOf(tk))
             : 0;
       // The plasma pistol in the hand (not the Hunter's, the ninja's or a xenomorph's): the index
@@ -265,7 +283,7 @@ export const drawOf =
           kote: st.ninja ? -1 : undefined,
         },
       );
-      if (st.hold > 0.2) {
+      if (st.hold > IN_HAND) {
         // The gauge lights once a press is more than a tap: the strength the shot would have.
         // The Hunter's pistol keeps its battery apart from his harpoon's (`sideMag`).
         // Put away, the hand still holds the last gun in it, not the harpoon (gunKind).
@@ -292,7 +310,7 @@ export const drawOf =
                 ];
           if (nk == 2) {
             // Less in hand it is under the view, on its way to the katana's grip or back.
-            if (st.hook && st.hold > 0.5) {
+            if (st.hook && st.hold > HOOK_IN) {
               drawHook(out, s, st.hook.beat, 2, st.hook.turn, st.hook.lean, hookIn(st.me!));
             }
           } else {
@@ -305,7 +323,7 @@ export const drawOf =
             2,
             gunGrip(s.pos[J.HAND_R], s.rot[J.HAND_R]),
             gunAxes(s.rot[J.HAND_R]),
-            0.82,
+            HARPOON_VIEW,
             ease(st.harpoonDraw),
             !!st.me?.mag || sp >= 0,
             harpoonFeed(sp),
@@ -333,7 +351,7 @@ export const drawOf =
             s.pos[J.HAND_R],
             s.rot[J.HAND_R],
             fk ? 2 : 1,
-            clamp(st.hold * 1.5 - 0.5),
+            clamp(st.hold * GROW - GROW_LATE),
             kind == 5
               ? (st.me!.rockets ?? 0)
               : kind == 3
@@ -352,13 +370,14 @@ export const drawOf =
                 ? 1
                 : sp < 0
                   ? power(on, kind ? undefined : GUN_ON.lit)
-                  : 1 - ease(span(sp, 0.1, 0.2)),
+                  : 1 - ease(span(sp, DARK_FROM, DARK_TO)),
               swap: sp,
               empty: !fk && !(kind == 3 ? st.me?.clip : rail ? st.me?.cap : mag),
-              screen: sp < 0 ? span(on, GUN_ON.from, GUN_ON.up) : 1 - ease(span(sp, 0.1, 0.2)),
+              screen:
+                sp < 0 ? span(on, GUN_ON.from, GUN_ON.up) : 1 - ease(span(sp, DARK_FROM, DARK_TO)),
               digits: sp < 0 && on >= GUN_ON.digits,
               press:
-                sp < 0 && kind != 2 && !fk ? span(poke(st.since, st.pressOf(kind)), 0.8, 1) : 0,
+                sp < 0 && kind != 2 && !fk ? span(poke(st.since, st.pressOf(kind)), PRESSED, 1) : 0,
               tune: rail && sp < 0 ? tune(st.since, st.pressOf(2)) : 0,
               nades: kind == 3 ? (st.me?.nades ?? 0) : undefined,
               id: st.me?.id,
@@ -404,12 +423,12 @@ export const drawOf =
         }
         const extended = st.me?.wield
           ? ease(clamp((st.since - pressAt(1)) / BLADE_EXTEND))
-          : clamp(st.grasp * 1.5 - 0.5);
-        if (extended > 0.01) {
+          : clamp(st.grasp * GROW - GROW_LATE);
+        if (extended > BLADES_OUT) {
           wristBlades(out, s.pos[J.HAND_R], s.rot[J.FOREARM_R], 1, extended, pieces);
         }
       }
-      if (st.grasp > 0.2) {
+      if (st.grasp > IN_HAND) {
         if (!st.hunter) {
           sword(
             out,
@@ -417,11 +436,11 @@ export const drawOf =
             s.rot[J.HAND_R],
             1,
             st.clock,
-            clamp(st.grasp * 1.5 - 0.5),
+            clamp(st.grasp * GROW - GROW_LATE),
             // The thumb presses the button on the hilt and the blade lights up, all of it: it is no
             // light saber (the user, 2026-11-09).
-            power(st.since - Math.max(st.pressOf(1), 0), 0.3),
-            span(poke(st.since, st.pressOf(1)), 0.8, 1),
+            power(st.since - Math.max(st.pressOf(1), 0), BLADE_LIGHT),
+            span(poke(st.since, st.pressOf(1)), PRESSED, 1),
           );
         }
       }
@@ -429,7 +448,11 @@ export const drawOf =
         ? wristEnds(s.pos[J.HAND_R], s.rot[J.FOREARM_R])
         : ends(s.pos[J.HAND_R], s.rot[J.HAND_R]);
       // The parry's sweep leaves a streak like a cut's.
-      st.trail.mark(base, point, st.grasp > 0.5 && (cutting(st.prog) || st.parry < 2 * PARRY_IN));
+      st.trail.mark(
+        base,
+        point,
+        st.grasp > STREAK && (cutting(st.prog) || st.parry < 2 * PARRY_IN),
+      );
       st.trail.draw(out);
     }
   };

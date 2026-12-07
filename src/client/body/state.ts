@@ -15,6 +15,7 @@ import { newReel } from '../ninja/kusarigama/beat';
 import type { Chain, Reel } from '../ninja/kusarigama/beat';
 import type { Held } from '../ninja/kusarigama/view';
 import { THROW } from './constants';
+import { WIDE } from './data/motion';
 
 /**
  * What a body remembers between frames: createBody() makes one, and update(), pose(), draw() and the
@@ -177,7 +178,7 @@ export const createState = (world?: World): BodyState => {
     kick: 0,
     hold: 0,
     grasp: 0,
-    wide: 1.6,
+    wide: WIDE,
     prog: -1,
     clinch: newClinch(),
     trail: createTrail(),

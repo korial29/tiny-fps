@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { HUNTER_CELLS } from '../../shared/constants/guns';
-import { SHOTS, wristComputer } from './computer';
+import { wristComputer } from './computer';
 import { STRIDE, TWILL } from '../mesh';
+import { SHOTS } from './data/computer';
 
 /** The lit dashes (glowing red at 1.6) in each of the four cells, by `y`: the elbow's first. */
 const lit = (shots: number): number[] => {

@@ -8,7 +8,6 @@ import { FINGER_R, SHELL, STRAP, THICK, WRIST_LIGHTS, tube } from './fingers';
 import type { Ring } from './fingers';
 import type { Row } from './palm';
 import { along } from './reach';
-import { tekko } from '../ninja/tekko';
 import type { Root } from './weld';
 import {
   BLOCK_BEVEL,
@@ -62,6 +61,7 @@ import {
   STRAP_ROUND,
   STRAP_SHADE,
 } from './data/gear';
+import { kit } from '../classes/kit';
 
 /**
  * The xenomorph's tendons over the back of its hand, through `put`: each from the wrist straight
@@ -205,7 +205,7 @@ export const gear = (
   if (kote === undefined) {
     shellAndPad();
   } else {
-    tekko(put, back, tint, kote, ink, lay);
+    kit.ninja.tekko(put, back, tint, kote, ink, lay);
   }
   ink(() => tint.map(v => v * STRAP_SHADE));
   const strap = (z: number, k: number) => {

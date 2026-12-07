@@ -4,7 +4,6 @@
 // shape, shared by the body's pose (swim.ts) and the tail's curve (bonesOf() in back.ts). No DOM.
 import { TAU } from '../../../shared/physics';
 import { LENGTH, NOSE, GROW } from './data';
-export { STATION, LENGTH, NOSE, GROW, TOP, IDLE_RATE, FULL_RATE, IDLE_AMP, DRY } from './data';
 
 /**
  * The swim as the tail takes it (bonesOf()): `w` how far it is in (0 out of the water, 1 all in),

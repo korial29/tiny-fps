@@ -1,10 +1,10 @@
 // The camera-facing shapes the tracer is drawn with: ribbons, discs, the arc's crescent, the spun disc.
 import { CUT } from '../../shared/types';
-import { discVertices } from '../hunter/disc';
 import { STRIDE, cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { DISC_BANK } from './constants';
+import { kit } from '../classes/kit';
 
 export const vert = (out: Out, p: Vec3, [r, g, b]: number[]) =>
   out.push(...p, 0, 1, 0, r, g, -2, b);
@@ -23,7 +23,7 @@ export const spun = (out: Out, p: Vec3, d: Vec3, spin: number) => {
   const [c, s] = [Math.cos(spin), Math.sin(spin)];
   const x: Vec3 = [0, 1, 2].map(k => e[k] * c + f[k] * s) as Vec3;
   const y: Vec3 = [0, 1, 2].map(k => f[k] * c - e[k] * s) as Vec3;
-  const v = discVertices(1);
+  const v = kit.hunter.discVertices(1);
   for (let i = 0; i < v.length; i += STRIDE) {
     for (const [o, w] of [
       [i, 1],

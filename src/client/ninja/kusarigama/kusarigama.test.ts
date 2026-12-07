@@ -8,7 +8,6 @@ import type { PlayerState } from '../../../shared/types';
 import { build } from '../../../shared/world';
 import { STRIDE } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { yumi } from '../arms';
 import type { Lod } from '../../shape/cache';
 import { newWind } from '../wind';
 import { THROWN } from '../wind';
@@ -17,6 +16,7 @@ import type { Chain } from './beat';
 import { chain } from './chain';
 import { sickle, weight } from './model';
 import { streak, whirling } from './whirl';
+import { yumi } from '../bow';
 
 const me = { railed: true } as PlayerState;
 const count = (v: number[]) => v.length / STRIDE;

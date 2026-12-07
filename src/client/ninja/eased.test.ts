@@ -4,7 +4,8 @@ import { NOCK_TICKS } from '../../shared/ninja/constants';
 import type { PlayerState } from '../../shared/types';
 import { rest } from '../rig';
 import { chargeOf, easeBow, reloadOf } from './eased';
-import { bowView, VIEW } from './view';
+import { bowView } from './view';
+import { VIEW } from './data/view';
 
 const end: [number, number, number] = [0, 0, VIEW.zero];
 /** The frames drawn between each two ticks, as a 120 Hz display (or faster) draws them. */

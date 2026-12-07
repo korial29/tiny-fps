@@ -3,7 +3,6 @@ import type { Vec3 } from '../../mesh';
 import { blend } from '../../shape/vec';
 import { REPEATER_COOL, REPEATER_REST } from '../../../shared/repeater/constants';
 import { BORE, BODY, BEAT, COAST } from './data';
-export { BORE, BREECH, TIP, MUZZLE, BODY, SLIDE } from './data';
 
 /** A point `t` metres ahead of the hand's joint along the forearm, `side` toward the back of the hand and `rise` off the arm, from the bore's axis. */
 export const at = (t: number, side: number, rise: number): Vec3 => [

@@ -4,7 +4,6 @@ import { JOINT as J } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
-import { CHITIN_X } from './common';
 import {
   HORNS,
   clavicles,
@@ -20,7 +19,7 @@ import {
 import { hips, ribs, thigh } from './body';
 import { grow, jaw, skull } from './head';
 import { belly, hoses, teeth } from './mouth';
-export { PART } from './data/parts';
+import { CHITIN_X } from './data/common';
 
 /** A rigid piece made at the origin of its joint's frame, then only placed (store.ts). */
 export type Make = (o: Out, at: Vec3, q: Quat) => void;

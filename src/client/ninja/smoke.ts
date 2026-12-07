@@ -7,8 +7,6 @@ import type { Out } from '../verts';
 import { BALLS, CLOUD, DOME, GROW, MOST, OPACITY, SEED, SPHERE_CUT } from './data/smoke';
 import { lcg } from '../../shared/maths/rng';
 
-export { CLOUD } from './data/smoke';
-
 /** A ball of radius 1 in a few bands and slices, smooth, to be scaled and moved. */
 const SPHERE: number[] = (() => {
   const [bands, slices] = SPHERE_CUT;

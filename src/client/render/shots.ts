@@ -5,14 +5,13 @@ import { hunterSteps } from '../soldier/hunter';
 import { rehearse } from '../soldier/rehearse';
 import { beast, body, cut } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
-import { straightOf } from '../xeno/bend';
 import { preparing } from '../armor/wear';
 import { skinOf } from './flesh';
 import { STYLES } from '../hair/constants';
 import { closeMesh } from '../hair/close';
 import { ID, ORIGIN, mesh } from './store';
-import { partsOf } from '../xeno/parts';
 import { plating, textures } from './textures';
+import { kit } from '../classes/kit';
 
 /** Pixels high a picture is drawn at least, for a small card's to be smooth. */
 export const PICTURE_MIN = 320;
@@ -96,10 +95,11 @@ export const warmSteps = (own?: number, hunter = false): Step[] => [
     }
     husk(lod);
     // Its tail, straight, which the shader bends (bend.ts).
-    straightOf(lod);
+    kit.xeno.straightOf(lod);
   }),
   ...[0, 1, 3].map(
-    lod => () => partsOf(lod).forEach(({ key, make }) => mesh(key, o => make(o, ORIGIN, ID))),
+    lod => () =>
+      kit.xeno.partsOf(lod).forEach(({ key, make }) => mesh(key, o => make(o, ORIGIN, ID))),
   ),
   () => {
     [0, 2, 3].forEach(kind => rackWeapon(kind));

@@ -12,21 +12,17 @@ import { handOf } from '../gun/reload';
 import { STYLE, styleOf } from '../hair/constants';
 
 import { CANNON_MUZZLE } from '../hunter/constants';
-import { DISC_DRAW } from '../hunter/disc';
 import { blendHunter, hunterPose, stripSwing } from '../hunter/animation';
 import { repaint } from '../hunter/paint';
 import { PARRY_IN } from '../katana/poses';
 import { cutting } from '../katana/progress';
 import { piece, placed } from '../ragdoll/limbs';
-import { CLOTH, dress } from '../ninja/mask';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import { pouch } from './pouch';
 import { JOINT as J, axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
-import { blades, drape } from '../ninja/sash';
-import { buckle } from '../ninja/buckle';
 import { REGION, beardOf, eyesOf, hairOf, palette, tressOf } from '../skin/head';
 import { beast, body, capOf, cut, skin, trunk } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
@@ -34,12 +30,7 @@ import type { Skin } from '../skin/lofts';
 import { ID, ORIGIN, mesh } from '../render/store';
 import type { Pieces } from '../render/store';
 import type { Out } from '../verts';
-import { CHITIN_X } from '../xeno/common';
-import { HEAD, SHELL } from '../xeno/head';
-import { PIPE } from '../xeno/back';
 import { trailing } from '../xeno/feast/maul';
-import { lashOf, tail } from '../xeno/tail';
-import { bent } from '../xeno/bend';
 import { RAW } from './common';
 import { dissolve, driving, fried, streaks } from './grasp';
 import {
@@ -51,7 +42,6 @@ import {
   placeHunterPart,
 } from './hunter';
 import type { HunterLod } from './hunter';
-import { repeaterMuzzle, repeaterPieces } from '../hunter/repeater/draw';
 import { HURT, MAD, WATCH } from './runner';
 import { stance } from './stance';
 import { pool } from '../survival/acid';
@@ -62,6 +52,12 @@ import { face, ofLimb } from './maimed';
 import { gloves, ninjaHands, ninjaKote, xenoHands } from './hands';
 import { chitin, lostOf } from './xeno';
 import { BOOT } from './data/draw';
+import { CLOTH } from '../ninja/data/mask';
+import { PIPE } from '../xeno/data/back';
+import { SHELL, HEAD } from '../xeno/data/head';
+import { DISC_DRAW } from '../hunter/data/disc';
+import { CHITIN_X } from '../xeno/data/common';
+import { kit } from '../classes/kit';
 
 /** Draws the runner and gives back its solved skeleton, or nothing once a bolt has burnt it away. */
 export const soldier = (
@@ -227,7 +223,7 @@ export const soldier = (
       // The hood painted on the head, the face under the guard pressed in; its opening where the
       // shader's is (flesh.ts), worked out at rest, with a face.
       const bare = face ? hoodOf(sk, hood, face)[0] : undefined;
-      dress(out, from, sk, s.pos[J.HEAD], s.rot[J.HEAD], hood, bare);
+      kit.ninja.dress(out, from, sk, s.pos[J.HEAD], s.rot[J.HEAD], hood, bare);
     }
     // The armour, cut out of the skin just drawn.
     if (armour) {
@@ -286,16 +282,16 @@ export const soldier = (
     }
     if (ninja) {
       rigid(`blades ${build}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
-        blades(o, a, q, build),
+        kit.ninja.blades(o, a, q, build),
       );
       if (lod) {
         // The sash's buckle, near and close (ninja/buckle.ts).
         const fine = lod > 2;
         rigid(`buckle ${build} ${fine}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
-          buckle(o, a, q, build, fine),
+          kit.ninja.buckle(o, a, q, build, fine),
         );
       }
-      drape(out, s, build, r.t, Math.hypot(p.vx, p.vz), PAD, lod);
+      kit.ninja.drape(out, s, build, r.t, Math.hypot(p.vx, p.vz), PAD, lod);
       ninjaKote(d, j => cuts.some(c => ofLimb(j, c.limb)));
     }
     for (const c of cuts) {
@@ -391,7 +387,7 @@ export const soldier = (
       // His wrist laser on the right forearm, once found on a rack.
       if ((p.flak ?? -1) >= 0 && !cuts?.some(c => ofLimb(J.FOREARM_R, c.limb))) {
         const [hand, q] = [joints[J.HAND_R], s.rot[J.FOREARM_R]];
-        for (const [key, vertices, at, turned] of repeaterPieces(
+        for (const [key, vertices, at, turned] of kit.hunter.repeaterPieces(
           hand,
           q,
           lod > 2 ? 2 : detail,
@@ -408,7 +404,7 @@ export const soldier = (
           );
         }
         if (r.repeating) {
-          const m = repeaterMuzzle(hand, q, r.laser);
+          const m = kit.hunter.repeaterMuzzle(hand, q, r.laser);
           r.tip = [m[0] - p.x, m[1] - p.y, m[2] - p.z];
         }
       }
@@ -451,12 +447,12 @@ export const soldier = (
     if (xeno) {
       // Bent by the shader into the store's list (bend.ts), else swept on the CPU.
       const run = Math.min(Math.hypot(p.vx, p.vz) / 18, 1);
-      const hang = lashOf(p, r.t);
+      const hang = kit.xeno.lashOf(p, r.t);
       const lash = r.maul === undefined || p.swing ? hang : trailing(hang, r.maul, r.fate ?? 0);
       if (gpu) {
-        bent(gpu, s, r.t, run, lash, color, lod, r.fours?.weight, p, r.swim?.wave);
+        kit.xeno.bent(gpu, s, r.t, run, lash, color, lod, r.fours?.weight, p, r.swim?.wave);
       } else {
-        tail(out, s, r.t, run, lash, color, lod, r.fours?.weight, p, r.swim?.wave);
+        kit.xeno.tail(out, s, r.t, run, lash, color, lod, r.fours?.weight, p, r.swim?.wave);
       }
       chitin(
         s,
@@ -469,16 +465,16 @@ export const soldier = (
     }
     if (ninja) {
       rigid(`blades ${build}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
-        blades(o, a, q, build),
+        kit.ninja.blades(o, a, q, build),
       );
       if (lod) {
         // The sash's buckle, near and close (ninja/buckle.ts).
         const fine = lod > 2;
         rigid(`buckle ${build} ${fine}`, s.pos[J.PELVIS], s.rot[J.PELVIS], (o, a, q) =>
-          buckle(o, a, q, build, fine),
+          kit.ninja.buckle(o, a, q, build, fine),
         );
       }
-      drape(out, s, build, r.t, Math.hypot(p.vx, p.vz), PAD, lod);
+      kit.ninja.drape(out, s, build, r.t, Math.hypot(p.vx, p.vz), PAD, lod);
       ninjaKote(d);
     }
     if (xeno && lod) {

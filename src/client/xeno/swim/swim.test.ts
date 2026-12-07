@@ -5,9 +5,10 @@ import type { PlayerState } from '../../../shared/types';
 import { JOINT as J, rest, solve } from '../../rig';
 import { BACK, bonesOf } from '../back';
 import { createFours } from '../fours';
-import { HOOKED } from '../tail';
 import { createSwim } from './swim';
-import { STATION, TOP, heading } from './wave';
+import { heading } from './wave';
+import { HOOKED } from '../data/tail';
+import { STATION, TOP } from './data';
 
 const DT = 1 / 60;
 

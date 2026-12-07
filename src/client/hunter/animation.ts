@@ -8,12 +8,11 @@ import { room } from '../verts';
 import type { Out } from '../verts';
 import type { Quat } from '../rig';
 import { CANNON_HINGE, CANNON_SWING, STRIP, stature } from './constants';
-import { hunter } from './model';
 import { PAINTED, runTo } from './paint';
 import type { Run } from './paint';
 import { HUNTER_REST } from './rest';
 import { STRIP_CLEAR, STRIP_STEP, STRIP_MOST } from './data/animation';
-export { STRIP_CLEAR, STRIP_STEP, STRIP_MOST } from './data/animation';
+import { kit } from '../classes/kit';
 
 /** The shoulder cannon's fold `k`, moved toward out (`out`) or stowed by `dt` seconds. */
 export const unfold = (k: number, out: boolean, dt: number): number =>
@@ -309,7 +308,7 @@ export const hunterRig = (
     w: [] as number[],
     painted: undefined as Run | undefined,
   }));
-  for (const [name, v] of Object.entries(hunter(lod))) {
+  for (const [name, v] of Object.entries(kit.hunter.hunter(lod))) {
     if (skip(name)) {
       continue;
     }

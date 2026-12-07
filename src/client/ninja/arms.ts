@@ -19,9 +19,6 @@ import {
   POINT_FLAT,
 } from './data/arms';
 
-export { BAMBOO, CORD, FEATHER, LACQUER, NINJA_IRON, NINJA_STEEL } from './parts';
-export * from './bow';
-
 /**
  * A shuriken lying flat (its face up, +y), 13 cm across: four leaf-shaped points swept a little
  * round a ring with a hole, in polished steel, the ring in dark iron.

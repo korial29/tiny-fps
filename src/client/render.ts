@@ -45,6 +45,7 @@ import { createPrograms } from './render/programs';
 import { createSession } from './render/state';
 import { createGpu } from './render/gpu';
 import { createOffscreen } from './render/targets';
+import { classesReady } from './classes/kit';
 
 export * from './render/constants';
 export * from './render/shader';
@@ -61,6 +62,10 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false });
   if (!gl) {
     throw new Error('WebGL2 is not available');
+  }
+  // The classes' models are drawn from here on: their chunk must be in (classes/kit.ts loadClasses()).
+  if (!classesReady()) {
+    throw new Error('createRenderer: the classes are not loaded, await loadClasses() first');
   }
   const S = createSession();
   // The runners' skins, armour, cuts, hair and the xenomorph, built now (warmSteps()): a frame of

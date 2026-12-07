@@ -8,9 +8,9 @@ import { BOOT_LAYER, SUIT } from '../src/client/render';
 import { BARE_REGIONS } from '../src/client/skin/pose';
 import { REGION, UNLIT } from '../src/client/skin/head';
 import { SKIN_LAYER } from '../src/client/mesh';
-import { CLOTH } from '../src/client/ninja/mask';
 import { data } from '../src/client/render/store';
 import type { Draw } from '../src/client/render/store';
+import { CLOTH } from '../src/client/ninja/data/mask';
 
 type V3 = [number, number, number];
 const cross = (a: V3, b: V3): V3 => [

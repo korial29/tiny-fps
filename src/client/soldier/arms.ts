@@ -4,16 +4,13 @@ import { axes, grip, handOf, span, swapOf } from '../gun/reload';
 import { cellsOf, held, tip } from '../gun/held';
 import { kindOf } from '../gun/kinds';
 import { cycleOf } from '../gun/rocket/cycle';
-import { DISC_DRAW, DISC_HOLD, discOpen, drawDisc } from '../hunter/disc';
-import { drawHarpoon, harpoonFeed } from '../hunter/harpoon/draw';
 import { PARRY_IN } from '../katana/poses';
 import { cutting } from '../katana/progress';
 import { ends as swordEnds, held as sword } from '../katana/sword';
 import { add } from '../mesh';
 import { gripOf } from '../ninja/grip';
 import { heldNinja } from '../ninja/held';
-import { drawHook } from '../ninja/kusarigama/draw';
-import { THROWN, letGo, throwOf } from '../ninja/throw';
+import { letGo, throwOf } from '../ninja/throw';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 
@@ -22,6 +19,9 @@ import { driving } from './grasp';
 import { hunterAt } from './hunter';
 import type { HunterLod } from './hunter';
 import type { Dress } from './types';
+import { THROWN } from '../ninja/wind';
+import { DISC_DRAW, DISC_HOLD } from '../hunter/data/disc';
+import { kit } from '../classes/kit';
 
 /** The katana or the gun in his right hand, and where its shots leave from (r.tip). */
 export const armed = (d: Dress) => {
@@ -45,7 +45,7 @@ export const armed = (d: Dress) => {
     // A swap shows: the battery or the capsule out and in, the glow off until it is.
     const sp = swapOf(p);
     if (r.hook) {
-      drawHook(out, s, r.hook.beat, Math.min(lod, 1) as 0 | 1, r.hook.turn, r.hook.lean);
+      kit.ninja.drawHook(out, s, r.hook.beat, Math.min(lod, 1) as 0 | 1, r.hook.turn, r.hook.lean);
     } else if (ninja && !p.railed) {
       // The ninja's own weapons (the user, 2026-11-30), in the gun's grip.
       const q = s.rot[J.HAND_R];
@@ -74,11 +74,11 @@ export const armed = (d: Dress) => {
       const [ax, up, fwd] = axes(q);
       const at = grip(s.pos[J.HAND_R], q);
       const hold = [0, 1, 2].map(i => fwd[i] * DISC_HOLD[0] - ax[i] * DISC_HOLD[1]) as Vec3;
-      drawDisc(out, add(at, hold), fwd, up, ax, 1, discOpen(r.disc));
+      kit.hunter.drawDisc(out, add(at, hold), fwd, up, ax, 1, kit.hunter.discOpen(r.disc));
     } else if (isHunter && handOf(p) === 0 && !p.sided) {
       // In his own hand (hunterPose()), which is not where the runner's smaller arm ends.
       const q = s.rot[J.HAND_R];
-      drawHarpoon(
+      kit.hunter.drawHarpoon(
         out,
         Math.min(lod, 1) as HunterLod,
         grip(hunterAt[J.HAND_R] ?? s.pos[J.HAND_R], q),
@@ -86,7 +86,7 @@ export const armed = (d: Dress) => {
         0.82,
         1,
         !!p.mag || sp >= 0,
-        harpoonFeed(sp),
+        kit.hunter.harpoonFeed(sp),
         gpu,
       );
     } else {

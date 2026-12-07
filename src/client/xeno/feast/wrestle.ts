@@ -3,7 +3,6 @@
 import { clamp, ease } from './helpers';
 import { swell } from './flex';
 import { PULLS, SHOVES, IN, KILL } from './data/wrestle';
-export { IN, KILL } from './data/wrestle';
 
 /** In [-1, 1], one for each `i` of a kill. */
 const dice = (v: number, i: number) => Math.sin(6.28 * (v * 5.3 + i * 0.618));

@@ -35,8 +35,6 @@ import {
   SMOKE_FUSE_LEAN,
 } from './data';
 
-export { FUSE } from './data';
-
 /** Upright axes: what is lathed along them stands up. */
 const UP = basis(0, Math.PI / 2);
 

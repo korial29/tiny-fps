@@ -17,11 +17,10 @@ import type { Vec3 } from '../mesh';
 import { inv } from '../body/constants';
 import { JOINT as J, mul, slerp, solve, turn as rotate } from '../rig';
 import type { Pose } from '../rig';
-import { ARROW_LONG, YUMI, rested } from './arms';
 import { drawn, frameOf, settle } from './pose';
 import { chargeOf, reloadOf } from './eased';
 import type { Hold } from './pose';
-import { BRACE, NOCK_BEND } from './data/bow';
+import { BRACE, NOCK_BEND, YUMI, ARROW_LONG } from './data/bow';
 import {
   BEATS,
   BOW_ELBOW,
@@ -48,8 +47,7 @@ import {
   KICK_DECAY,
   KICK_RATE,
 } from './data/view';
-
-export { STRAIN, SWAY, VIEW } from './data/view';
+import { kit } from '../classes/kit';
 
 /** The yumi in view: its hold in the world, and its arrow's head in the camera's space. */
 export interface BowView extends Hold {
@@ -236,7 +234,7 @@ export const bowView = (
   // The arrow: on the string once nocked, laid from the nock past the limb on its right (rested());
   // in the hand from the quiver until then.
   const carried = me.reload && t > B.shows;
-  const [rx, , rz] = rested(back);
+  const [rx, , rz] = kit.ninja.rested(back);
   const laid = add(at([0, 0, 0], bx, rx), at([0, 0, 0], bf, -rz));
   const arrow =
     me.mag || carried

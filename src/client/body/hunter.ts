@@ -8,7 +8,6 @@ import {
   CANNON_HINGE,
   CANNON_POST as POST_BASE,
 } from '../hunter/constants';
-import { hunter as hunterModel } from '../hunter/model';
 import { folded } from '../hunter/animation';
 
 import { body } from '../skin/pose';
@@ -39,6 +38,7 @@ import {
   SLICE,
   WRIST_FIT,
 } from './data/hunter';
+import { kit } from '../classes/kit';
 
 type HunterViewPart = { key: string; joint: number; orientation: number; vertices: number[] };
 const hunterViewParts = new Map<string, HunterViewPart[]>();
@@ -233,7 +233,7 @@ export const hunterView = (build: number): HunterViewPart[] => {
     'Belt',
     'Flying disc',
   ]);
-  const whole = hunterModel(1);
+  const whole = kit.hunter.hunter(1);
   // The strips and the tassets under the belt are parts of their own (hunter.ts, stripSwing());
   // in the own view they hang with the belt, one piece.
   const model: typeof whole = {
@@ -295,7 +295,7 @@ export const hunterView = (build: number): HunterViewPart[] => {
 let cannonBuilt: number[] | undefined;
 export const cannonVertices = (): number[] => {
   if (!cannonBuilt) {
-    cannonBuilt = hunterModel(1)['Shoulder laser'].slice();
+    cannonBuilt = kit.hunter.hunter(1)['Shoulder laser'].slice();
     for (let i = 0; i < cannonBuilt.length; i += STRIDE) {
       for (let k = 0; k < 3; k++) {
         cannonBuilt[i + k] -= CANNON_HINGE[k];
@@ -321,7 +321,7 @@ const hingeAt = (f: number): Vec3 => {
 let postBuilt: number[] | undefined;
 export const postVertices = (): number[] => {
   if (!postBuilt) {
-    const parts = hunterModel(1);
+    const parts = kit.hunter.hunter(1);
     const u = unit(sub(CANNON_HINGE, POST_BASE));
     const long = Math.hypot(...sub(CANNON_HINGE, POST_BASE));
     const e1 = unit([u[1], -u[0], 0]);

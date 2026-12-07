@@ -9,8 +9,8 @@ import { BITE } from '../../body/motion';
 import { breathe, swell } from './flex';
 import { clamp, ease, wrap, X } from './helpers';
 import { lerp } from '../../shape/vec';
-import { IN, KILL } from './wrestle';
 import { FREE, END, LOW, SIDE } from './data/glare';
+import { IN, KILL } from './data/wrestle';
 
 /** How far its head is on its prey on tick `e`, 0 to 1. */
 export const glaring = (e: number): number => swell(e, BITE[1] - 8, BITE[1] + 2, FREE, END);

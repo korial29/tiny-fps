@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
 import { render } from '../sfx/render';
-import { DISC_DRAW, DISC_OPEN } from '../hunter/disc';
 import { LAYERS } from '../sfx/layers';
 import { SOUND } from '../sfx/sounds';
 import { RATE } from '../sfx/synth';
 import { player, setup } from './testing';
+import { DISC_DRAW, DISC_OPEN } from '../hunter/data/disc';
 
 const harpoon = () => player({ ammo: 3, mag: 1, rifle: 0 });
 const disc = (clip = 0) => player({ ammo: 3, mag: 1, rifle: 0, rifled: true, clip });

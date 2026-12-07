@@ -11,8 +11,7 @@ import { shaftOf, whirled } from './arms';
 import type { Beat } from './beat';
 import { chain } from './chain';
 import { sickle, weight } from './model';
-import { BELLY, HANG, HUNG, INTO, LET, RING_PAST, SHAFT, WEIGHT } from './data';
-import { THROWN_OUT } from './whirl';
+import { BELLY, HANG, HUNG, INTO, LET, RING_PAST, SHAFT, THROWN_OUT } from './data';
 import { channel, outlet } from './wrist';
 
 /** The weight `at` the chain's end, pointing along `d`. */
@@ -76,6 +75,3 @@ export const drawHook = (
   chain(out, fist, add(end, mix([0, 0, 0], d, INTO)), 0, links);
   plumb(out, end, d, lod);
 };
-
-/** Where the weight's chain is tied, behind its head in flight. */
-export const TIED = WEIGHT[0] * 2;

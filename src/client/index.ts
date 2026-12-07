@@ -9,3 +9,6 @@ export type {
 export { tinyFps } from './play/entry';
 export { CLASSES, MAP_KEYS, MAP_LIST, MODES, classesFor } from './catalog';
 export type { ClassKey } from './catalog';
+// The classes' models come in a chunk of their own: a page asks for it once its menu is painted,
+// and tinyFps() asks for it anyway (package.json has no side effects: importing this does not).
+export { loadClasses } from './classes/kit';

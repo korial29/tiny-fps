@@ -4,7 +4,6 @@ import { STRIDE, add, cross, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import { CUFF, CUFF_NEAR, CUFF_SIDES } from '../skin/lofts';
-import { CLAW } from '../xeno/body';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { X } from './constants';
@@ -89,6 +88,7 @@ import {
   WIDE_SPREAD,
   WIDE_THICK,
 } from './data/glove';
+import { CLAW } from '../xeno/data/body';
 
 /**
  * A gloved hand at the wrist `end`: the fingers along `f`, the back of the hand along `u`, the thumb

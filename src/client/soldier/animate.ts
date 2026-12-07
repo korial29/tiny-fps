@@ -18,7 +18,6 @@ import { frame } from '../gait/maths';
 import { focus } from '../gun/held';
 import { handOf } from '../gun/reload';
 import { holdOf, tiltOf } from '../gun/kinds';
-import { DISC_DRAW } from '../hunter/disc';
 import { handsFree, unfold } from '../hunter/animation';
 import { settle } from '../hunter/motion';
 import { raise } from '../hunter/repeater/view';
@@ -42,9 +41,10 @@ import { openOf } from '../ninja/grip';
 import { throwOf } from '../ninja/throw';
 import { bombIn, windOn } from '../ninja/wind';
 import { reelOn } from '../ninja/kusarigama/beat';
-import { CHAIN_CURL } from '../ninja/kusarigama/wrist';
 import type { Runner } from './types';
 import { FLINCH } from './data/animate';
+import { CHAIN_CURL } from '../ninja/kusarigama/data';
+import { DISC_DRAW } from '../hunter/data/disc';
 export { FLINCH } from './data/animate';
 
 export const animate = (

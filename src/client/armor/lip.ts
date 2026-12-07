@@ -1,7 +1,7 @@
+import { RIM } from '../ninja/data/pads';
 // The profile of the steel rims and the size of the rivets on the ninja's armour: the breastplate's
 // and back plate's (rim.ts) and, smaller, the face guard's (ninja/bezel.ts). Constants alone, so the
 // guard takes them without the plates' code (which reads the guard's ideogram: an import cycle).
-import { RIM } from '../ninja/pads';
 
 /**
  * The rim: how far in from the plate's edge it reaches and how high it stands over the plate (m).

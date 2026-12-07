@@ -7,7 +7,6 @@ import { CORNER, TRI } from '../armor/types';
 import { wornOf } from '../armor/wear';
 import { COLOURS } from '../skin/head';
 import { duals, mouthed, skin } from '../skin/pose';
-import { dress, dressedOf } from '../ninja/mask';
 import { JOINT as J, rest, solve } from '../rig';
 import { STRIDE } from '../mesh';
 import { Verts } from '../verts';
@@ -17,6 +16,7 @@ import { ORIGIN, ID, texels } from './store';
 import type { Pieces } from './store';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
+import { kit } from '../classes/kit';
 
 /** Texels a skin vertex takes (then its face's records, two each), a corner, an armour vertex. */
 export const [VERT, CORN, PLATE] = [4, 1, 7];
@@ -115,8 +115,8 @@ export const hoodOf = (s: Skin, build: number, face: ArrayLike<number>): Hood =>
       Array.from({ length: COLOURS }, () => [1, 1, 1]),
       shaped,
     );
-    dress(v, 0, s, at.pos[J.HEAD], at.rot[J.HEAD], build);
-    const [bare, press] = dressedOf(n);
+    kit.ninja.dress(v, 0, s, at.pos[J.HEAD], at.rot[J.HEAD], build);
+    const [bare, press] = kit.ninja.dressedOf(n);
     const rested = Float32Array.from(s.v);
     for (let t = s.t.length - 1; t >= 0; t--) {
       rested.set(v.a.subarray(t * STRIDE, t * STRIDE + 6), s.t[t] * 6);

@@ -25,9 +25,6 @@ import {
 } from './data';
 import type { Cut, Hands, Hold, Holds } from './data';
 
-export { OWN_HOLDS, SEEN_HOLDS } from './data';
-export type { Holds } from './data';
-
 const NONE: Vec3 = [0, 0, 0];
 
 /** The holds `hs` by how much of each. */

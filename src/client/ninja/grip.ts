@@ -56,8 +56,6 @@ import {
   FLICK_FADE,
 } from './data/grip';
 
-export { FLOAT, LEAN, LIFE, OPEN_CURL, OPEN_SPREAD, SETTLE, TAKE } from './data/grip';
-
 /** A hold in camera space (right, up, forward from the eye, m): where the fist closes, the fingers' way from the wrist and the handle's way out of the fist. */
 export interface Hold {
   at: Vec3;

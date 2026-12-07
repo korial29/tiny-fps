@@ -71,20 +71,6 @@ import {
   limbWidth,
 } from './data/bow';
 
-export {
-  ARROW_LONG,
-  BEAD,
-  BRASS,
-  CARBON,
-  LIMB_RED,
-  LIMB_STEEL,
-  LIMB_TIP,
-  NOCK,
-  SERVING,
-  STRING,
-  YUMI,
-} from './data/bow';
-
 /** The nocked arrow's heading in the bow's frame (x right, -z forward) for a nock `back` behind the grip: past the limb on its right. */
 export const rested = (back: number): Vec3 => {
   const l = Math.hypot(YUMI.side, back);

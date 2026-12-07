@@ -9,8 +9,9 @@ import { spine } from './back';
 import { breathe, drift, ring, swell } from './flex';
 import { X, clamp, ease, off } from './helpers';
 import type { Lash } from '../tail';
-import { IN, KILL, pull, shove } from './wrestle';
+import { pull, shove } from './wrestle';
 import { LAND, END, BACK } from './data/maul';
+import { IN, KILL } from './data/wrestle';
 
 /** The ticks each limb lets go on, and takes hold again a little on: its feet climb, its claws dig in. */
 const GRIPS: [number, number][] = [

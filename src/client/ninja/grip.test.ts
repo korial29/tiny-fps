@@ -3,9 +3,10 @@ import { BOMB_RELOAD, BOMB_WIND } from '../../shared/ninja/constants';
 import { TICK_HZ } from '../../shared/constants/core';
 import { JOINT as J, rest, solve, turn } from '../rig';
 import { AT } from './motion';
-import { LIFE, OWN, gripArm, lifeOf, settleOf } from './grip';
+import { OWN, gripArm, lifeOf, settleOf } from './grip';
 import { GUARD, guardLeft } from './guard';
 import { THROWN } from './wind';
+import { LIFE } from './data/grip';
 
 const eye: [number, number, number] = [0, 1.62, 0];
 const same = ([x, y, z]: [number, number, number]): [number, number, number] => [x, y, -z];

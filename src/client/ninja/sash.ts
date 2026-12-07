@@ -38,8 +38,6 @@ import {
   TUCK_RING,
 } from './data/sash';
 
-export { HIPS, KUNAI, SASH_Y, SKIRT, TABARD } from './data/sash';
-
 const steel = (v: number[]) => {
   for (let i = 0; i < v.length; i += STRIDE) {
     v[i + 8] = SHINE;

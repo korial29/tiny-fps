@@ -4,9 +4,10 @@ import { BROWN } from '../armor/regions/colours';
 import { armor } from '../armor/wear';
 import { SHINE, STRIDE } from '../mesh';
 import { JOINT as J, axis, mul, rest, solve } from '../rig';
-import { HIPS, SASH_Y, SKIRT, TABARD, blades, drape } from './sash';
+import { blades, drape } from './sash';
 import { body, skin } from '../skin/pose';
 import { palette } from '../skin/head';
+import { HIPS, SASH_Y, SKIRT, TABARD } from './data/sash';
 
 const RED = [0.9, 0.2, 0.1];
 const rows = (v: number[]) =>

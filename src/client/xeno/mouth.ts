@@ -8,24 +8,12 @@ import type { Quat } from '../rig';
 import { CREST_LEN, domeAt } from '../skin/lofts';
 import { bindOf } from '../skin/pose';
 import type { Out } from '../verts';
-import { SIDES, on } from './common';
+import { on } from './common';
 import { SINEW, strand, tubed } from './body';
-import {
-  ARC,
-  GUM,
-  HEAD,
-  HEAD_UP,
-  JAW_UP,
-  TEETH,
-  arcAt,
-  edgeAt,
-  faceZ,
-  jawH,
-  ramusAt,
-  round,
-} from './head';
+import { JAW_UP, arcAt, edgeAt, faceZ, jawH, ramusAt, round } from './head';
 import { BELLY, INCISOR } from './data/mouth';
-export { BELLY } from './data/mouth';
+import { GUM, HEAD, TEETH, HEAD_UP, ARC } from './data/head';
+import { SIDES } from './data/common';
 
 export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const rest = bindOf(0)[J.HEAD];

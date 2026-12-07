@@ -1,7 +1,7 @@
-import { KANJI } from '../ninja/mask';
 import { GLOSS } from '../mesh';
 import { PART } from './regions/types';
 import { VEST, chevron } from './regions/chest';
+import { KANJI } from '../ninja/data/mask';
 
 export const DETAILS = [
   // A row of slits on the right of the chest, under the collar; a small V at the collar's middle.

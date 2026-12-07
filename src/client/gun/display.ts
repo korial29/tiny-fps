@@ -5,7 +5,6 @@ import { glow as lit, tri } from '../flag/flag';
 import { place, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { GLYPHS, SHOTS } from '../hunter/computer';
 import { WINDOW } from './pistol';
 import { sgn, tube } from './loft';
 import { DARK } from './paint';
@@ -38,6 +37,7 @@ import {
   TRACKS,
   WORLD,
 } from './data/display';
+import { SHOTS, GLYPHS } from '../hunter/data/computer';
 
 // The names importers take from here.
 export { DIGITS, LOW_RED, LOW_SHOTS, TRACKS } from './data/display';

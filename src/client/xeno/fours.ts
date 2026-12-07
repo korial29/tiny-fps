@@ -18,7 +18,6 @@ import { JOINT as J, JOINTS, PARENT, RESTS, axis, mul, slerp, solve, turn } from
 import type { Pose, Quat } from '../rig';
 import { neg } from '../shape/vec';
 import { damp } from '../gait/spring';
-import { FOOT_TIP } from './limbs';
 import {
   FOOT_UP,
   DROP,
@@ -36,7 +35,7 @@ import {
   MID,
   STRAY,
 } from './data/fours';
-export { FOOT_UP, DROP, RISE, GALLOP, CRAWL } from './data/fours';
+import { FOOT_TIP } from './data/limbs';
 
 const [X, Y, Z]: Vec3[] = [
   [1, 0, 0],

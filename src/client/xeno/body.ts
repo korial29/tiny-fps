@@ -11,9 +11,9 @@ import { turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
-import { CHITIN_X, SIDES, far, on, ring } from './common';
+import { far, on, ring } from './common';
 import { CAGE, DIM, FLOATING, THIGH, WINDOWS } from './data/body';
-export { BONE, CLAW, THIGH, WINDOWS, DIM } from './data/body';
+import { CHITIN_X, SIDES } from './data/common';
 
 /** Its tendons and ribs: the chitin, a little lighter. */
 export const SINEW = CHITIN_X.map(v => v * 1.45);

@@ -13,7 +13,6 @@ import { JOINT as J, REST, axis, mul, slerp, solve, turn as rotate } from '../ri
 import type { Pose, Quat } from '../rig';
 import { TAU } from '../../shared/physics';
 import { ownBalance } from './bomb/trunk';
-import { FLOAT, LIFE } from './grip';
 import type { Throw } from './throw';
 import { swayOf } from './view';
 import {
@@ -29,8 +28,8 @@ import {
   UNTAKEN,
 } from './data/guard';
 
-export { FLEX } from './data/guard';
 import type { Stride } from './view';
+import { FLOAT, LIFE } from './data/grip';
 
 /** The guard in camera space (right, up, forward from the eye, m). */
 export const GUARD = { ...GUARDED, fing: unit(GUARDED.fing) };

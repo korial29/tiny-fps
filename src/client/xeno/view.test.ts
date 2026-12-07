@@ -11,7 +11,8 @@ import type { Body } from '../body/types';
 import { STRIDE, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
-import { HOOKED, lashOf } from './tail';
+import { lashOf } from './tail';
+import { HOOKED } from './data/tail';
 
 // The xenomorph's own first-person body (the user, 2026-11-16): on a wall it heads where it looks,
 // and its tail answers a click at once, coiled in an S on its side while it charges.

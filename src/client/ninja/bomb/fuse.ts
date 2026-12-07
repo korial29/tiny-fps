@@ -6,7 +6,6 @@ import type { Out } from '../../verts';
 import { layer } from '../../shape/emit';
 import { sinHash } from '../../shape/sinhash';
 import type { Lod } from '../../shape/cache';
-import { bomb, smokeBomb } from './model';
 import {
   EMBER,
   FAR,
@@ -29,6 +28,7 @@ import {
   SPARK_STREAK,
   SPARK_SEEDS,
 } from './data';
+import { kit } from '../../classes/kit';
 
 /** A grain of light, 1 m in radius, to place at its size. */
 const GRAIN = dress(smooth(GRAIN_PROFILE, GRAIN_SIDES), [1, 1, 1]);
@@ -62,7 +62,7 @@ export const fuseOf = (at: Vec3, [r, u, f]: Vec3[], k = 1): Vec3 =>
 export const tumbling = (out: Out, p: Vec3, smoke: boolean, clock: number, tail: number) => {
   const k = 1 + (FLYING - 1) * Math.min(1, tail / GROWN);
   const axes = basis(clock * TUMBLE[0], clock * TUMBLE[1]);
-  place(out, smoke ? smokeBomb(1) : bomb(1), p, axes, [0, 0, 0], k);
+  place(out, smoke ? kit.ninja.smokeBomb(1) : kit.ninja.bomb(1), p, axes, [0, 0, 0], k);
   if (!smoke) {
     burning(out, fuseOf(p, axes, k), clock, 1, GLOW * k);
   }

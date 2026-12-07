@@ -9,23 +9,11 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import { room } from '../verts';
 import type { Floats, Out } from '../verts';
-import { CHITIN_X, SIDES, far, mix3, on } from './common';
+import { far, mix3, on } from './common';
 import type { Solved } from './common';
 import type { Curve } from './back';
 import type { Wave } from './swim/wave';
-import {
-  BACK,
-  BEAD,
-  FIN,
-  FINS,
-  VERTEBRAE,
-  along,
-  backOf,
-  bonesOf,
-  curveOf,
-  fin,
-  finH,
-} from './back';
+import { BACK, FINS, along, backOf, bonesOf, curveOf, fin, finH } from './back';
 import {
   TAIL,
   CHARGE_LEAN,
@@ -39,24 +27,8 @@ import {
   STING_STEEL,
   LASH,
 } from './data/tail';
-export {
-  COIL,
-  LAID,
-  TAIL,
-  HOOK,
-  CHARGE_LEAN,
-  HOOKED,
-  THRUST,
-  DOWN,
-  FAR,
-  AIM_AT,
-  HIT_AT,
-  CLEAR,
-  AIM_LIFT,
-  BEND,
-  STING_STEEL,
-  LASH,
-} from './data/tail';
+import { VERTEBRAE, BEAD, FIN } from './data/back';
+import { CHITIN_X, SIDES } from './data/common';
 
 /**
  * A pose of the tail, as bonesOf() takes it: its arch over the back (0 behind, 1 over the head and

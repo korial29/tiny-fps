@@ -12,10 +12,12 @@ import type { Quat } from '../rig';
 import { room } from '../verts';
 import { slopes } from '../shape/normal';
 import { COLLAR_CLOTH, collar } from './collar';
-import { HOLE, LACE, LACE_DARK, LACE_SHADE, PUNCHED, lacing } from './lacing';
+import { lacing } from './lacing';
+import { BEVEL, RIM } from './data/pads';
 import { ID, ORIGIN, mesh } from '../render/store';
 import type { Pieces } from '../render/store';
 import type { Out } from '../verts';
+import { HOLE, LACE, LACE_DARK, LACE_SHADE, PUNCHED } from './data/lacing';
 
 /**
  * A lame, from the arm's joint at rest (metres, +x out): where it starts and ends across, its half
@@ -83,14 +85,6 @@ export const CROWN = 2;
 // them a zigzag).
 const across = (v: number) =>
   v < WIDE ? 0.85 + (0.15 * v) / WIDE : Math.sqrt(Math.max(1 - ((v - WIDE) / (1 - WIDE)) ** 2, 0));
-
-/**
- * Each lame's rolled edge (the user, 2026-12-06: the lames merged into one flat face): within
- * `width` of its outline (m) its top turns down, `drop` at the very edge, and is drawn `light` times
- * the steel's colour (under 2, BAND's shade code), so each lame's edge catches the light over the one
- * under it.
- */
-export const BEVEL = { width: 0.006, drop: 0.0035, light: 1.9 };
 
 /** How far the point at `u`, `v` of lame `i` is from its outline (m), roughly: along its sides, then round its end. */
 const edge = (i: number, u: number, v: number) => {
@@ -258,8 +252,6 @@ const [LAME_COLS, LAME_ROWS] = [8, 5];
  */
 export const LAME_QUADS =
   (LAME_COLS + 4) * (LAME_ROWS + 2) * 2 + LAME_COLS + 4 + (LAME_ROWS + 2) * 2;
-/** The shade of the lames' thickness: lit as their rolled edge's very edge. */
-export const RIM = BEVEL.light;
 /**
  * A lame's top's shade at `u`, `v`: 1, lighter across its rolled edge up to RIM at the very edge.
  * Shades from 1 up to under 2 are steel (2 is the bells' band, 3 up the lacing, LACE in lacing.ts).

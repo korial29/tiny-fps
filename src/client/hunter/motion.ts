@@ -6,7 +6,6 @@ import type { PlayerState } from '../../shared/types';
 import { JOINT as J, axis, mul, slerp } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { HANG, LOW_READY, TRAILED, HELD, DRIFT, SWING, WHIP, PACE, SETTLE } from './data/motion';
-export { HANG, LOW_READY, TRAILED, HELD, DRIFT, SWING, WHIP, PACE, SETTLE } from './data/motion';
 
 // The Hunter's own way of carrying his arms, laid over the runner's gait (the user, 2026-11-30:
 // too stiff standing and moving, the arms most of all). Standing, they hang loose and bent, each

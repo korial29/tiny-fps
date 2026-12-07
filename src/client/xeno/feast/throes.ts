@@ -8,8 +8,9 @@ import type { Pose } from '../../rig';
 import { spine } from './back';
 import { drift, ring, swell, tremble } from './flex';
 import { clamp, ease, off } from './helpers';
-import { IN, KILL, pull, shove } from './wrestle';
+import { pull, shove } from './wrestle';
 import { BACK, FROM, TO, STEP } from './data/throes';
+import { IN, KILL } from './data/wrestle';
 
 /** The prey's `pose` (clutched()) `e` ticks into the kill, the share `w` of it. */
 export const throes = (pose: Pose, e: number, v: number, w: number): Pose => {

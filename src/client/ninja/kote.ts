@@ -16,11 +16,12 @@ import { FORGED, STRIDE, cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { cells, mean, quad as wound, vertex } from '../shape/emit';
 import { gridNormals } from '../shape/normal';
-import { HOLE, LACE_DARK, LACE_SHADE, PUNCHED, lacing } from './lacing';
-import { RIM } from './pads';
+import { lacing } from './lacing';
 import { once } from '../shape/cache';
 import type { Lod } from '../shape/cache';
 import { rod } from '../shape/lathe';
+import { RIM } from './data/pads';
+import { HOLE, LACE_DARK, LACE_SHADE, PUNCHED } from './data/lacing';
 
 /**
  * The guard, metres. The old bracer's outer face round the forearm, measured on the man's: `r0` at

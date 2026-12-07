@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { rest, solve } from '../rig';
-import { BEAD } from './back';
-import { DENSE, FRAMES, bent, straightOf } from './bend';
-import { DOWN, HOOKED, firstOf, shapeOf, sweep } from './tail';
+import { bent, straightOf } from './bend';
+import { firstOf, shapeOf, sweep } from './tail';
 import type { Lash } from './tail';
 import { stored } from '../render/store';
 import type { Pieces } from '../render/store';
 import { Verts } from '../verts';
+import { DENSE, FRAMES } from './data/bend';
+import { BEAD } from './data/back';
+import { HOOKED, DOWN } from './data/tail';
 
 type Vec = number[];
 const cr = (a: Vec, b: Vec) => [

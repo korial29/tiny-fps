@@ -10,7 +10,7 @@ import { CREST_E, CREST_LEN, HEAD_K, HEAD_X, RIM, domeAt } from '../skin/lofts';
 import { bindOf } from '../skin/pose';
 import { room } from '../verts';
 import type { Out } from '../verts';
-import { SIDES, on } from './common';
+import { on } from './common';
 import { strand } from './body';
 import { pow } from '../shape/vec';
 import {
@@ -37,30 +37,7 @@ import {
   FLOOR,
   JAW_STEPS,
 } from './data/head';
-export {
-  DEPTH,
-  THROAT,
-  SHELL,
-  LIP,
-  EDGE,
-  RISE,
-  ROLL,
-  GUM,
-  HEAD,
-  DARK,
-  TEETH,
-  HEAD_UP,
-  EY,
-  EA,
-  EB,
-  EC,
-  TOP,
-  CHIN,
-  HINGE,
-  GAPE,
-  ARC,
-  FLOOR,
-} from './data/head';
+import { SIDES } from './data/common';
 
 /** The angle of the carapace's edge round the dome's section `z` behind the face, from its top (EDGE). */
 export const edgeAt = (z: number) => {

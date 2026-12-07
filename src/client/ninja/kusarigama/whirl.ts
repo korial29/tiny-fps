@@ -11,8 +11,6 @@ import type { Out } from '../../verts';
 import type { Reel } from './beat';
 import { ray } from '../../../shared/world';
 import type { World } from '../../../shared/world';
-import { PAST, chain } from './chain';
-import { SHAFT, sickle } from './model';
 import {
   AHEAD,
   ARC,
@@ -35,9 +33,10 @@ import {
   THROWN_OUT,
   WALLED,
   WHIRL_SAG,
+  SHAFT,
+  PAST,
 } from './data';
-
-export { THROWN_OUT } from './data';
+import { kit } from '../../classes/kit';
 
 /** Scratch vectors: these run for every piece of the arc, each frame. */
 const [AT, WAS, HUB, WAY]: Vec3[] = [
@@ -137,11 +136,11 @@ export const whirling = (
   const way = unit(sub(open(p, k + 0.5, AT), open(p, k - 0.5, WAS)));
   const axes = aim(away, [way[0], way[1] + TIP, way[2]]);
   const near = Math.hypot(...sub(tip, eye)) < PLAIN;
-  place(out, sickle(near ? 1 : 0), at, axes, [0, 0, 0], size);
+  place(out, kit.ninja.sickle(near ? 1 : 0), at, axes, [0, 0, 0], size);
   const ring = add(at, mix([0, 0, 0], away, -(SHAFT.butt + SHAFT.ring) * size));
   // Behind him it runs back past his eye.
   const ahead = -Math.sin(p.yaw) * away[0] - Math.cos(p.yaw) * away[2] > BEHIND;
-  chain(out, hand, ring, WHIRL_SAG, eye, own ? (ahead ? undefined : PAST) : SEEN_LINKS);
+  kit.ninja.chain(out, hand, ring, WHIRL_SAG, eye, own ? (ahead ? undefined : PAST) : SEEN_LINKS);
 };
 
 /** Appends the arc its blade leaves: glowing, so after what casts a shadow. */

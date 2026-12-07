@@ -6,16 +6,15 @@ import type { PlayerState } from '../../shared/types';
 import { place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { arrow, bowSight, shuriken, yumi } from './arms';
 import type { Lod } from '../shape/cache';
 import { burning, fuseOf } from './bomb/fuse';
-import { bomb, smokeBomb } from './bomb/model';
 import { SWITCH } from './bomb/motions';
 import { chargeOf } from './eased';
 import type { Hold } from './pose';
-import { THROWN } from './throw';
 import type { Throw } from './throw';
 import { FAR_SIZE, LEVEL, OWN_SIZE, PINCHED_AT } from './data/held';
+import { THROWN } from './wind';
+import { kit } from '../classes/kit';
 
 /**
  * The yumi's frame in a hand along `axes`: a bow is held upright whatever the hand's roll (the gun
@@ -54,7 +53,7 @@ export const heldNinja = (
     const draw = hold?.draw ?? Math.min(1, (p ? chargeOf(p) : 0) / CHARGE_TICKS);
     place(
       out,
-      yumi(lod, draw, !!p?.mag && hold?.arrow === undefined),
+      kit.ninja.yumi(lod, draw, !!p?.mag && hold?.arrow === undefined),
       hold?.at ?? at,
       hold?.axes ?? upright(axes),
       [0, 0, 0],
@@ -64,22 +63,36 @@ export const heldNinja = (
       // Seen from the eye, its shaft thinner: near the cheek it would fill the view.
       // Thinner and shorter in the own view (view.ts VIEW.thin, SHAFT): its head just past the riser.
       const [wide, long] = [hold.arrow.width ?? 1, hold.arrow.size ?? 1];
-      place(out, arrow(lod), hold.arrow.at, hold.arrow.axes, [0, 0, 0], [wide, wide, long]);
+      place(
+        out,
+        kit.ninja.arrow(lod),
+        hold.arrow.at,
+        hold.arrow.axes,
+        [0, 0, 0],
+        [wide, wide, long],
+      );
     }
     if (hold?.sight) {
-      place(out, bowSight(lod, hold.sight, hold.size ?? 1), hold.at, hold.axes, [0, 0, 0], 1);
+      place(
+        out,
+        kit.ninja.bowSight(lod, hold.sight, hold.size ?? 1),
+        hold.at,
+        hold.axes,
+        [0, 0, 0],
+        1,
+      );
     }
   } else if (kind == 3 && !gone) {
     const size = lod ? 1 : FAR_SIZE;
     if (th?.kind == THROWN.SMOKE && th.before && th.since > SWITCH) {
-      place(out, smokeBomb(lod), at, axes, [0, 0, 0], size);
+      place(out, kit.ninja.smokeBomb(lod), at, axes, [0, 0, 0], size);
     } else if (!p || p.clip || p.reload) {
       // With none left the hand comes up empty.
-      place(out, bomb(lod), at, axes, [0, 0, 0], size);
+      place(out, kit.ninja.bomb(lod), at, axes, [0, 0, 0], size);
       burning(out, fuseOf(at, axes, size), clock, lod, size);
     }
   } else if (kind == 4 && (p?.sideMag ?? 1) > 0 && !gone) {
     // Between the thumb and the fingers, its face toward the look.
-    place(out, shuriken(lod), at, axes, PINCHED_AT, lod == 2 ? OWN_SIZE : 1);
+    place(out, kit.ninja.shuriken(lod), at, axes, PINCHED_AT, lod == 2 ? OWN_SIZE : 1);
   }
 };

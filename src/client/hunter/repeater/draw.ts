@@ -4,10 +4,10 @@ import { STRIDE, add } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { axis, mul, turn } from '../../rig';
 import type { Quat } from '../../rig';
-import { BORE, MUZZLE, SLIDE, heat, spin } from './frame';
+import { heat, spin } from './frame';
 import { repeaterBarrels, repeaterBody, repeaterFore } from './model';
 import type { Heat, RepeaterLod } from './model';
-import { HEATS } from './data';
+import { HEATS, BORE, MUZZLE, SLIDE } from './data';
 
 /** A rigid piece: its key in the store, its vertices, where it lies and its turn. */
 type Piece = [key: string, vertices: number[], at: Vec3, q: Quat];

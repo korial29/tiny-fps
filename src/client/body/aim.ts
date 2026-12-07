@@ -9,7 +9,6 @@ import { deflect } from '../katana/poses';
 import { poised } from '../katana/progress';
 import { add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { DISC_HIP, DISC_RAISE, DISC_TILT, discReach } from '../hunter/disc';
 import { THROW, clamp, throwOf } from './constants';
 import { FLAK_SWAY, drift, swayed } from './flak-hand';
 import { flakMove, flakTurned } from './flak-view';
@@ -84,6 +83,8 @@ import {
   ZAP_SHAKE,
   ZAP_SHAKE_HOT,
 } from './data/aim';
+import { DISC_HIP, DISC_RAISE, DISC_TILT } from '../hunter/data/disc';
+import { kit } from '../classes/kit';
 
 /**
  * The gun in camera space: where its grip is (lower right, rising from below as it is taken, kicked
@@ -218,7 +219,7 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     // behind it, the fingers over its face between the blades.
     // Taken at his hip first (DISC_DRAW): the hand goes down to the belt, the fingers tipped
     // ahead, and comes up with the disc.
-    const reach = discReach(st.discHeld);
+    const reach = kit.hunter.discReach(st.discHeld);
     at[0] += DISC_HIP[0] * reach;
     at[1] += DISC_HIP[1] * reach;
     at[2] += DISC_HIP[2] * reach;

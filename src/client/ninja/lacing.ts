@@ -5,8 +5,6 @@
 import type { Vec3 } from '../mesh';
 import { EDGE_STEP, HOLE, LACE, LACES, LACE_DARK } from './data/lacing';
 
-export { HOLE, LACE, LACES, LACE_DARK, LACE_SHADE, PUNCHED } from './data/lacing';
-
 /**
  * Lays the cords with `quad` (the pads' own: corners wound to face their normal), on the pad whose
  * top at x, z is `top`, lame `i` ending at `end(i, z)` along x (the top lame the last): over the

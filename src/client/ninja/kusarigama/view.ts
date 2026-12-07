@@ -12,10 +12,10 @@ import { THROWN, throwHand } from '../wind';
 import type { Wind } from '../wind';
 import { swayOf } from '../view';
 import type { Stride } from '../view';
-import { OWN_HOLDS, SEEN_HOLDS, hookArms } from './arms';
+import { hookArms } from './arms';
 import { beatOf } from './beat';
 import type { Beat, Reel } from './beat';
-import { CHAIN_CURL, HOLD, outlet } from './wrist';
+import { outlet } from './wrist';
 import {
   APART,
   BREATH,
@@ -28,6 +28,10 @@ import {
   SWINGS_X,
   SWINGS_Z,
   SWINGS_STRIDE,
+  CHAIN_CURL,
+  HOLD,
+  OWN_HOLDS,
+  SEEN_HOLDS,
 } from './data';
 
 /** The kusarigama in hand as last posed. */

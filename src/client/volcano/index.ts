@@ -4,6 +4,7 @@
 import { TAU } from '../../shared/physics';
 import { noise } from '../../shared/maths/noise';
 import { ease } from '../shape/ease';
+import { blend } from '../shape/vec';
 import { AROUND, BREACH, RADII, SHORE, SHOULDER, VOLCANO } from './data';
 
 /** The ribs between the gullies, 0 in a gully's bed to 1 on a crest: ridged noise round the cone, stretched down its slope. */
@@ -84,11 +85,10 @@ const tint = (x: number, z: number, h: number, rib: number): number[] => {
   const scrub = [0.09, 0.1, 0.05];
   const ash = [0.075, 0.065, 0.06];
   const burnt = [0.06, 0.035, 0.03];
-  const mix = (a: number[], b: number[], k: number) => a.map((v, i) => v + (b[i] - v) * k);
-  let c = mix(forest, scrub, ease((g - 0.28) / 0.14));
+  let c = blend(forest, scrub, ease((g - 0.28) / 0.14));
   // The green climbs the ribs higher than the gullies, down which the ash runs.
-  c = mix(c, ash, ease((g - 0.42 - 0.12 * rib) / 0.1));
-  c = mix(c, burnt, ease((g - 0.9) / 0.08));
+  c = blend(c, ash, ease((g - 0.42 - 0.12 * rib) / 0.1));
+  c = blend(c, burnt, ease((g - 0.9) / 0.08));
   // Darker in the gullies, paler on the ribs between them.
   const k = 0.45 + 0.9 * rib + 0.2 * (n - 0.5);
   return c.map(v => v * k);

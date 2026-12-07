@@ -33,6 +33,7 @@ import { CURLS, ROLLS, devour, loop, strokeHand } from './motion';
 import { across, along, reach } from './reach';
 import type { BodyState } from './state';
 import { leftHand, wieldSword } from './weapons';
+import { leapHand } from './leap';
 import {
   AIR,
   BITE_X,
@@ -159,6 +160,9 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   ];
   h = mix(h, AIR, st.w.air);
   h = mix(h, RISE, st.w.rise);
+  // A jump's own swing of the arms covers the air's (body/leap.ts).
+  const lp = leapHand(st.gait.leap, sd, Math.max(st.w.gun, st.w.blade));
+  h = mix(h, [lp[0], lp[1], lp[2]], lp[4]);
   h = mix(h, DASH, st.w.dash);
   // Firing the rail gun on a wall takes both hands off it.
   const toWall = st.w.wall * clamp(st.side * sd) * (st.me?.railed ? 1 - st.w.gun : 1);
@@ -262,6 +266,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   for (const [open, t] of [
     [OPEN_AIR, st.w.air],
     [OPEN_FLAT, st.w.rise],
+    [lp[3], lp[4]],
     [OPEN_DASH, st.w.dash],
     [OPEN_FLAT, toWall],
     [OPEN_FLAT, st.w.slide],

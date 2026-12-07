@@ -245,6 +245,26 @@ describe('eye', () => {
     }
   });
 
+  it('looks up a touch with the push, turns and rolls to alternate sides, and settles', () => {
+    const fx = run(createEffects(), me(), 0.2);
+    const look = () => {
+      fx.update(me({ mode: MODE.AIR, vy: 7 }), 0, DT, { ev: EV.JUMP, fall: 0 });
+      let [up, yaw, roll] = [0, 0, 0];
+      for (let t = 0; t < 0.15; t += DT) {
+        fx.update(me({ mode: MODE.AIR, vy: 7 - 20 * t }), 0, DT);
+        [up, yaw, roll] = [Math.max(up, fx.pitch), yaw + fx.yaw, roll + fx.roll];
+      }
+      return { up, yaw, roll };
+    };
+    const [a, b] = [look(), look()];
+    expect(a.up).toBeGreaterThan(0.02);
+    expect(a.up).toBeLessThan(0.05);
+    expect(Math.sign(a.yaw)).toBe(-Math.sign(b.yaw));
+    expect(Math.sign(a.roll)).toBe(-Math.sign(b.roll));
+    run(fx, me(), 1);
+    expect(Math.abs(fx.pitch) + Math.abs(fx.yaw) + Math.abs(fx.roll)).toBeLessThan(1e-3);
+  });
+
   it('eases down to the eye height of a slide or a crouch, and back up', () => {
     const fx = run(createEffects(), me(), 0.2);
     expect(fx.dy).toBe(0);
@@ -506,6 +526,7 @@ describe('shape', () => {
       'stride',
       'update',
       'wound',
+      'yaw',
     ]);
   });
 });

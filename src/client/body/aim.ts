@@ -13,6 +13,7 @@ import { THROW, clamp, throwOf } from './constants';
 import { FLAK_SWAY, drift, swayed } from './flak-hand';
 import { flakMove, flakTurned } from './flak-view';
 import { idle } from './idle';
+import { leapGun } from './leap';
 import type { BodyState } from './state';
 import {
   BLADE_DROP,
@@ -85,6 +86,9 @@ import {
 } from './data/aim';
 import { DISC_HIP, DISC_RAISE, DISC_TILT } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
+
+/** The gun's lag through a jump, rewritten each frame (leapGun()). */
+const JOLT: Vec3 = [0, 0, 0];
 
 /**
  * The gun in camera space: where its grip is (lower right, rising from below as it is taken, kicked
@@ -164,6 +168,11 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   ];
   at[0] += rest.at[0];
   at[1] += rest.at[1];
+  // A jump: the gun lags the push and settles (body/leap.ts).
+  const lag = leapGun(st.gait.leap, JOLT);
+  at[0] += lag[0];
+  at[1] += lag[1];
+  at[2] += lag[2];
   // The rifle sits further out and higher than the rail gun, its counter in the lower view.
   const rf = rifle || fl || st.harpoonDraw ? 1 : 0;
   at[0] += RIFLE_OUT[0] * rf + DRAW_OUT[0] * drawTilt;

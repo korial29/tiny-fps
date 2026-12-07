@@ -67,7 +67,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   // On a wall the xenomorph's view turns over onto it, its floor (crawl.ts).
   crawl.update(me, dt);
   const [turned, tilted, roll] = crawl.view(
-    ctl.yaw + body.spun() * (1 - k),
+    ctl.yaw + (body.spun() + fx.yaw) * (1 - k),
     shot.pitch,
     fx.roll * (1 - k),
   );

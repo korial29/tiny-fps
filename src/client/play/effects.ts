@@ -13,6 +13,10 @@ import { clamp } from '../../shared/maths/clamp';
 import { eyeHeight, floored, speedOf } from '../../shared/physics';
 import { CUT, EV, KEY, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
+import { cue, fire, sample, tick } from '../clip/clip';
+import { EYE_LEAP, EYE_REACH, REACH } from '../clip/data';
+import { flight, fly } from '../clip/flight';
+import { ease as smooth } from '../shape/ease';
 
 /** What happened in the live steps since the last frame: predictor.events(). */
 export interface Hit {
@@ -27,6 +31,8 @@ export interface Effects {
   pitch: number;
   /** Radians, positive leans right. */
   roll: number;
+  /** Radians added to the look's yaw (positive turns left): a jump's push. */
+  yaw: number;
   /** Degrees added to the vertical field of view. */
   fov: number;
   /** 0 to 1: the speed lines, and the touch of vignette that goes with them. */
@@ -228,11 +234,22 @@ export const createEffects = (): Effects => {
   const r: Spring = [0, 0];
   /** How fast the gun's kick dies away, a second: the hand cannon's slower. */
   let settle = 22;
+  /**
+   * A jump's eye (EYE_LEAP): its clip, sampled into `eye`, the side it rolls to (`heel`, the other at
+   * the next jump), the flight since the take-off and how far the look down before the floor has come.
+   */
+  const leap = cue();
+  const eye = [0, 0, 0, 0];
+  const air = flight();
+  let heel = 1;
+  let jumped = false;
+  let reach = 0;
 
   const fx: Effects = {
     dy: 0,
     pitch: 0,
     roll: 0,
+    yaw: 0,
     fov: 0,
     lines: 0,
     stride: 0,
@@ -362,6 +379,21 @@ export const createEffects = (): Effects => {
       if (hit.ev & EV.GRAB) {
         p[1] -= SETTLE;
       }
+      // A jump off a floor, a wall or a ledge plays the eye's clip; the double jump keeps its lift.
+      if (fire(leap, hit.ev, EV.JUMP)) {
+        [heel, jumped] = [-heel, true];
+      } else {
+        tick(leap, dt);
+      }
+      sample(EYE_LEAP, leap.t, eye);
+      // Before the floor the look goes down a touch, timed on the flight; out of the air the springs
+      // take over from where it is, with no jump.
+      const flying = me?.mode === MODE.AIR;
+      jumped &&= flying;
+      const left = fly(air, flying, me?.y ?? 0, me?.vy ?? 0, dt);
+      const was = reach;
+      reach = jumped ? smooth(1 - left / REACH) : 0;
+      p[0] += EYE_REACH[0] * (was - reach) * +!jumped;
       // The rail gun's bolt jolts the view at each pulse of the arc, harder as the gun heats.
       zap = me?.zapping ? zap + dt : 1;
       if (zap > 1 / 7) {
@@ -399,7 +431,9 @@ export const createEffects = (): Effects => {
       arc +=
         ((me?.mode === MODE.CLIMB ? ARC * Math.sin(Math.PI * clamp(me.t / ARC_TICKS)) : 0) - arc) *
         ease(10);
-      fx.pitch = p[0] + arc + Math.sin(reel * 0.8) * REEL[1] * stun;
+      fx.pitch = p[0] + arc + Math.sin(reel * 0.8) * REEL[1] * stun + eye[0] + EYE_REACH[0] * reach;
+      fx.yaw = heel * eye[2];
+      fx.dy += eye[3];
 
       // Toward the wall: its side against the player's right, (cos yaw, -sin yaw) on x, z.
       const wall = me?.mode === MODE.WALLRUN ? WALL[me.wall] : [0, 0];
@@ -412,7 +446,8 @@ export const createEffects = (): Effects => {
         Math.sin(fx.stride * Math.PI) * SWAY * amt +
         r[0] +
         Math.sin(reel) * REEL[0] * stun +
-        lie * LIE[0];
+        lie * LIE[0] +
+        heel * eye[1];
 
       // The dash is a burst of its first ticks; the speed part saturates at the sprint's.
       const burst = !!me && me.dash > DASH_COOLDOWN - DASH_TICKS;

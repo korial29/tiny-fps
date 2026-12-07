@@ -10,6 +10,8 @@ import { fidget } from './fidget';
 import type { Fidget } from './fidget';
 import type { Plant } from '../render/prints';
 import type { Pose } from '../rig';
+import { createLeap } from './leap';
+import type { Leap } from './leap';
 
 /** What createGait keeps between frames, in one object made once: update, reach and build take it as `me` (the closure they were cut from). */
 export interface State {
@@ -72,6 +74,8 @@ export interface State {
   far: number;
   y0: number;
   y1: number;
+  /** The jump under way, if any: its clip and its flight (leap.ts). */
+  leap: Leap;
 }
 
 export const createState = (bow: number, kind: number, fidgets: boolean): State => {
@@ -208,5 +212,6 @@ export const createState = (bow: number, kind: number, fidgets: boolean): State 
     far,
     y0,
     y1,
+    leap: createLeap(),
   };
 };

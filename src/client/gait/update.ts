@@ -30,6 +30,7 @@ import {
   YAW,
 } from './constants';
 import { checks, fidget } from './fidget';
+import { leapOn } from './leap';
 import type { State } from './state';
 
 export const update = (me: State, p: PlayerState, dt: number, floor?: Floor, seat?: Seat) => {
@@ -90,6 +91,8 @@ export const update = (me: State, p: PlayerState, dt: number, floor?: Floor, sea
   }
   me.time += dt;
   me.kick *= Math.exp(-dt * 7);
+  // A jump's take-off and flight, read before the feet leave their stance.
+  leapOn(me, p, me.q, air, dt, floor);
 
   // The moves other than the stride.
   const dir = TOWARD[p.wall];

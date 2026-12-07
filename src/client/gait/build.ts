@@ -27,6 +27,7 @@ import {
 import { SHIFT, SHRUG } from './fidget';
 import type { State } from './state';
 import { reach } from './reach';
+import { leapPose, leapRow } from './leap';
 
 export const build = (me: State) => {
   const { rot } = me.out;
@@ -194,10 +195,11 @@ export const build = (me: State) => {
     rot[j + 3] = axis(X, f.th < 0 ? -f.th * f.tw : 0);
   });
 
-  // The other moves, laid over the stride.
+  // The other moves, laid over the stride. A jump's own move, once whole, covers the air's.
+  const leapt = leapRow(me);
   MOVES.forEach((row, k) => {
     const c = k == MOVE.SWIM ? me.swimRow : row;
-    const w = sw(k);
+    const w = leapt && (k == MOVE.AIR || k == MOVE.RISE) ? 0 : sw(k);
     if (w > 0.002) {
       // Along a wall the body leans well out (the user, 2026-11-09), less with the rail gun's bolt
       // going out, so that both hands keep it.
@@ -208,6 +210,10 @@ export const build = (me: State) => {
       if (!arms) {
         [c[13], c[0], c[12]].forEach((v, i) => (me.out.hips[i] += (v - me.out.hips[i]) * w));
       }
+    }
+    // A jump's own move goes over the air's, under the flip and what comes after.
+    if (k == MOVE.RISE) {
+      leapPose(me);
     }
   });
   const swimming = clamp(sw(MOVE.SWIM));

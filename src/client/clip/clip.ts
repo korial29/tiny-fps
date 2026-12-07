@@ -15,7 +15,7 @@ export const EASE = {
   OUT: 2,
   /** Slow away, fast into the key (a fall onto it). */
   IN: 3,
-  /** Fast away, past the key by about a tenth of the way and back onto it: an overshoot that settles. */
+  /** Away with no speed, past the key by about a tenth of the way and back onto it: an overshoot that settles. */
   BACK: 4,
 } as const;
 

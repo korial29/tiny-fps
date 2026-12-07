@@ -33,5 +33,6 @@ export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0): Gait => {
       return me.fid;
     },
     plant: me.plant,
+    leap: me.leap,
   };
 };

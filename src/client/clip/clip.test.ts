@@ -23,15 +23,16 @@ describe('eased', () => {
     }
   });
 
-  it('overshoots by about a tenth with BACK and settles onto the key with no speed', () => {
+  it('overshoots by about a tenth with BACK, leaving and settling onto the key with no speed', () => {
     let top = 0;
     for (let u = 0; u <= 1; u += 0.01) {
       top = Math.max(top, eased(EASE.BACK, u));
     }
     expect(top).toBeGreaterThan(1.08);
     expect(top).toBeLessThan(1.12);
-    // The slope at the end is nil: the limb comes to rest on the pose.
+    // The slope at either end is nil: the limb sets off and comes to rest on the pose, no frame jumps.
     expect((eased(EASE.BACK, 1) - eased(EASE.BACK, 0.999)) / 0.001).toBeCloseTo(0, 1);
+    expect(eased(EASE.BACK, 0.001) / 0.001).toBeCloseTo(0, 1);
   });
 
   it('is fast away with OUT and fast in with IN', () => {

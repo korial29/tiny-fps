@@ -8,6 +8,6 @@
 // adds the zap, and a runner shocked by it crackles. A grenade of the rifle's launcher thumps out
 // of it, and its burst is a fireball that shakes the view of who stands near. A player who loses
 // health, to a weapon or a fall, cries out in his own voice, and cries out longer as he goes down. No DOM.
-export type { Combat, View } from './combat/types';
-export { dreadful, fired, sight, struck, swung, voiceOf } from './combat/events';
-export * from './combat/create';
+export type { Combat, View } from './types';
+export { dreadful, fired, sight, struck, swung, voiceOf } from './events';
+export * from './create';

@@ -3,7 +3,7 @@ import { AMMO_PACK } from '../../shared/constants/guns';
 import { SUPER_ARMOR } from '../../shared/constants/health';
 import { BODY, KEY, LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { createCombat, dreadful, voiceOf } from '../combat';
+import { createCombat, dreadful, voiceOf } from '.';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
 import { VIEW, WORLD, player, setup } from './testing';

@@ -14,7 +14,6 @@ import { unturned } from './matter';
 import type { Vert } from './types';
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-export const blend = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
 export const tone = (a: number[], k: number) => a.map(v => v * k);
 
 const hash = (x: number, y: number, z: number) => sinHash(x * 127.1 + y * 311.7 + z * 74.7);

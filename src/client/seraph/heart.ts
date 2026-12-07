@@ -5,7 +5,8 @@
 import type { Vec3 } from '../mesh';
 import { MID, type Piece } from '../../shared/seraph/constants';
 import { ICHOR, VESSEL } from './constants';
-import { blend, noise, rbox, soften, tone } from './mesh';
+import { noise, rbox, soften, tone } from './mesh';
+import { blend } from '../shape/vec';
 import { grid } from '../shape/grid';
 import { TAU } from '../../shared/physics';
 import { tube } from '../shape/sweep';

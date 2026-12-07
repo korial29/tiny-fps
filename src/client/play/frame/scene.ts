@@ -3,7 +3,7 @@ import { PHASE, inside } from '../../../shared/station';
 import { XENOS } from '../../../shared/survival';
 import { EV } from '../../../shared/types';
 import { isSurvival } from '../../survival/look';
-import { chasePitch } from '../../vehicle/chase';
+import { arms } from '../../weapons/kit';
 import { SOUND } from '../../sfx/sounds';
 import { STEP } from '../constants';
 import { ctfOf } from '../ctf';
@@ -84,7 +84,7 @@ export const ride = (s: Match, fr: Frame, now: number) => {
   s.seated = !!seat;
   if (driving) {
     s.wheel = seat.rover;
-    ctl.pitch = chasePitch(ctl.pitch, rovers[s.wheel]);
+    ctl.pitch = arms.chasePitch(ctl.pitch, rovers[s.wheel]);
   }
   audio.listen(eye, ctl.yaw);
   // An ally's taunt, and the one of the enemy who fragged the own player, come over the radio,

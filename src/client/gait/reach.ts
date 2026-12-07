@@ -1,7 +1,7 @@
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Quat } from '../rig';
-import { grips } from '../rover/draw';
+import { arms } from '../weapons/kit';
 import { SOLE, TAU, X, Y, Z, clamp, ease, frame, inv, limb, lin, perp, unit } from './maths';
 import { MOVE, SIT, tipped } from './moves';
 import { UP, W } from './constants';
@@ -157,9 +157,17 @@ export const reach = (me: State) => {
     );
     const grip = frame(V(1, 0, 0), V(0, 0.35, 0.94));
     if (!me.sat.s) {
-      grips(me.sat.steer).forEach(([x, y, a], i) =>
-        goals.push([hand(i ? 1 : -1), ride, S(x, y, a - 0.075), V(i ? 0.7 : -0.7, -1, -0.2), grip]),
-      );
+      arms
+        .grips(me.sat.steer)
+        .forEach(([x, y, a], i) =>
+          goals.push([
+            hand(i ? 1 : -1),
+            ride,
+            S(x, y, a - 0.075),
+            V(i ? 0.7 : -0.7, -1, -0.2),
+            grip,
+          ]),
+        );
     } else {
       // A rider's left hand lies on his thigh; the right one too with a weapon in it, its barrel
       // ahead, and holds the rail beside him without.

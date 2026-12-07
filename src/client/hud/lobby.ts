@@ -18,6 +18,7 @@ import { CAST, HAIR_NAMES, swatch } from './text';
 import { BARE, PORTRAIT, backing, createRenderer, decor, warmSteps } from '../render';
 import { stepwise } from '../render/tasks';
 import { withClasses } from '../classes/kit';
+import { withWeapons } from '../weapons/kit';
 import type { Decor, Renderer, Shot } from '../render';
 
 /** A whole choice: the body, the skin, the haircut and the class. */
@@ -398,31 +399,34 @@ export const createLobby = (
     again ||
     setTimeout(
       () =>
-        // The classes' models first (classes/kit.ts): the portraits draw them.
+        // The classes' models and the weapons' code first (classes/kit.ts, weapons/kit.ts): the
+        // portraits draw them.
         withClasses(() =>
-          stepwise(
-            warmSteps(undefined, roles.includes(ROLE.HUNTER)),
-            () => {
-              fit();
-              // The studio is drawn as the city: with Highline's look, which comes in its chunk.
-              const made = (d: Decor) => {
-                if (gone) {
-                  return;
+          withWeapons(() =>
+            stepwise(
+              warmSteps(undefined, roles.includes(ROLE.HUNTER)),
+              () => {
+                fit();
+                // The studio is drawn as the city: with Highline's look, which comes in its chunk.
+                const made = (d: Decor) => {
+                  if (gone) {
+                    return;
+                  }
+                  try {
+                    rd = createRenderer(gl, studio, d);
+                  } catch {
+                    loader.textContent = 'WebGL2 is not available';
+                  }
+                };
+                const came = decor(studio.def);
+                if (came instanceof Promise) {
+                  void came.then(made, () => made(BARE));
+                } else {
+                  made(came);
                 }
-                try {
-                  rd = createRenderer(gl, studio, d);
-                } catch {
-                  loader.textContent = 'WebGL2 is not available';
-                }
-              };
-              const came = decor(studio.def);
-              if (came instanceof Promise) {
-                void came.then(made, () => made(BARE));
-              } else {
-                made(came);
-              }
-            },
-            () => !gone,
+              },
+              () => !gone,
+            ),
           ),
         ),
       50,

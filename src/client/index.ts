@@ -12,3 +12,5 @@ export type { ClassKey } from './catalog';
 // The classes' models come in a chunk of their own: a page asks for it once its menu is painted,
 // and tinyFps() asks for it anyway (package.json has no side effects: importing this does not).
 export { loadClasses } from './classes/kit';
+// So does the weapons' and vehicles' drawing code, the same way.
+export { loadWeapons } from './weapons/kit';

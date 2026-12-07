@@ -40,12 +40,12 @@ import { createFill } from './render/fill';
 import { createGround } from './render/ground';
 import { gauze, glass, sea, smoke } from './render/blend';
 import { createPortrait } from './render/portrait';
-import { createPuffPass } from './rocket/pass';
 import { createPrograms } from './render/programs';
 import { createSession } from './render/state';
 import { createGpu } from './render/gpu';
 import { createOffscreen } from './render/targets';
 import { classesReady } from './classes/kit';
+import { arms, weaponsReady } from './weapons/kit';
 
 export * from './render/constants';
 export * from './render/shader';
@@ -66,6 +66,10 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   // The classes' models are drawn from here on: their chunk must be in (classes/kit.ts loadClasses()).
   if (!classesReady()) {
     throw new Error('createRenderer: the classes are not loaded, await loadClasses() first');
+  }
+  // So are the weapons' and vehicles' (weapons/kit.ts loadWeapons()).
+  if (!weaponsReady()) {
+    throw new Error('createRenderer: the weapons are not loaded, await loadWeapons() first');
   }
   const S = createSession();
   // The runners' skins, armour, cuts, hair and the xenomorph, built now (warmSteps()): a frame of
@@ -94,7 +98,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const { sun } = world.def;
   const sunDir = sun.dir.map(v => v / Math.hypot(...sun.dir)) as Vec3;
   const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city);
-  const puffs = createPuffPass(gl, world, sunDir);
+  const puffs = arms.createPuffPass(gl, world, sunDir);
   let vp = new Float32Array(16);
 
   const place = (depth = false) =>

@@ -1,4 +1,4 @@
-import { loadClasses, tinyFps } from '../src/client';
+import { loadClasses, loadWeapons, tinyFps } from '../src/client';
 import type { TinyFps } from '../src/client';
 import { localSocket } from '../src/local';
 import { MAPS } from '../src/shared/maps';
@@ -310,6 +310,11 @@ if (q.has('name')) {
   join();
 }
 
-// The classes' models come in a chunk of their own: asked for once the menu has its first picture,
-// so they are in by the time the character screen shows.
-requestAnimationFrame(() => setTimeout(() => void loadClasses()));
+// The classes' models and the weapons' code come in chunks of their own: asked for once the menu
+// has its first picture, so they are in by the time the character screen shows.
+requestAnimationFrame(() =>
+  setTimeout(() => {
+    void loadClasses();
+    void loadWeapons();
+  }),
+);

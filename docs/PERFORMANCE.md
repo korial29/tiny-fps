@@ -474,11 +474,14 @@ cells in place of 27 saved only 0.4 ms: the rest was the loop's weight on the wh
 The menu paints once the entry (`dist/index.js`) is fetched and run, so its gzip size is a first
 paint cost, not only a download. Measured on master with `npm run build && npm run size`:
 
-| Step (PR)                                              | Entry gzip  | `classes` chunk |
-| ------------------------------------------------------ | ----------- | --------------- |
-| Before (2026-12-07)                                    | 433,759 B   | none            |
-| The classes' models built once, in a lazy chunk (#663) | 388,653 B   | 52,580 B        |
-| Their per-frame pose code too (#664)                   | 359,577 B   | 81,466 B        |
+| Step (PR)                                                | Entry gzip | `classes` chunk | `weapons` chunk |
+| -------------------------------------------------------- | ---------- | --------------- | --------------- |
+| Before (2026-12-07)                                      | 433,759 B  | none            | none            |
+| The classes' models built once, in a lazy chunk (#663)   | 388,653 B  | 52,580 B        | none            |
+| Their per-frame pose code too (#664)                     | 359,577 B  | 81,466 B        | none            |
+| The melee hits and the wrecks, in a weapons chunk (#666) | 355,914 B  | 81,756 B        | 4,561 B         |
+| The tracer: beams, rockets, tesla, ninja's flight (#666) | 344,418 B  | 82,883 B        | 17,900 B        |
+| The vehicles: rovers, ships, dust, chase camera (#666)   | 336,482 B  | 83,227 B        | 26,634 B        |
 
 The entry lost 74 KB (17 %); the chunk loads in the background after the menu's first picture and
 a match waits for it (`loadClasses()`, see [lazy chunks](ARCHITECTURE.md#lazy-chunks)). Moving the

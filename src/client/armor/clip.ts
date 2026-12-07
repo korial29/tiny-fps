@@ -1,3 +1,4 @@
+import { blend } from '../shape/vec';
 import type { Corner } from './types';
 import { PART } from './regions/types';
 import { REGIONS } from './regions/table';
@@ -30,12 +31,10 @@ const limits = (g: Region) => {
   ];
 };
 
-const mix = (p: Corner, q: Corner, t: number) => p.map((v, i) => v + (q[i] - v) * t);
-
 /** Each triangle in four, by its edges' middles. */
 export const split = (tris: Corner[][]) =>
   tris.flatMap(([a, b, c]) => {
-    const [ab, bc, ca] = [mix(a, b, 0.5), mix(b, c, 0.5), mix(c, a, 0.5)];
+    const [ab, bc, ca] = [blend(a, b, 0.5), blend(b, c, 0.5), blend(c, a, 0.5)];
     return [
       [a, ab, ca],
       [ab, b, bc],
@@ -76,13 +75,13 @@ export const clip = (poly: Corner[], f: (c: Corner) => number, bit: number) => {
       let [lo, hi] = [0, 1];
       for (let i = 0; i < 7; i++) {
         const mid = (lo + hi) / 2;
-        if (f(mix(p, q, mid)) >= 0 == fp >= 0) {
+        if (f(blend(p, q, mid)) >= 0 == fp >= 0) {
           lo = mid;
         } else {
           hi = mid;
         }
       }
-      const c = mix(p, q, (lo + hi) / 2);
+      const c = blend(p, q, (lo + hi) / 2);
       c[BITS] = (p[BITS] & q[BITS]) | bit;
       out.push(c);
     }

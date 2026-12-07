@@ -3,6 +3,8 @@
 // katana's beheaded foe flies back, then comes back to the eye. Pure, no DOM, unit-tested.
 import { GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
+import { clamp } from '../../shared/maths/clamp';
+import { ease } from '../shape/ease';
 import { ground } from '../../shared/relief';
 import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
@@ -49,9 +51,6 @@ export interface KillCam {
    */
   frame(pair: [Vec3, Vec3] | undefined, yaw: number, eye: Vec3, dt: number): Kill;
 }
-
-const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
-const ease = (u: number) => u * u * (3 - 2 * u);
 
 export const createKillCam = (world: World): KillCam => {
   let k = 0;

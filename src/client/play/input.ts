@@ -1,10 +1,10 @@
 import { MAX_PITCH } from '../../shared/constants/core';
+import { TAU } from '../../shared/physics';
 import { EV, KEY } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 
 /** Radians per pixel of mouse movement. */
 const SENS = 0.0025;
-const TAU = Math.PI * 2;
 
 const BITS: Record<string, number> = {
   KeyW: KEY.FORWARD,

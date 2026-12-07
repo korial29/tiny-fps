@@ -5,7 +5,7 @@ import { across, along, reach } from '../../body/reach';
 import { add, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, mul, slerp, solve } from '../../rig';
-import { ID } from '../../store';
+import { ID } from '../../render/store';
 import type { Pose } from '../../rig';
 import { inv } from '../../body/constants';
 import { WRIST, BACK, OUT, RAISE, KICKS } from './data';

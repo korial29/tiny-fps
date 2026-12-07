@@ -11,7 +11,7 @@ import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
 import { hunterPieces } from '../soldier/hunter';
 import type { Runner } from '../soldier/types';
-import type { Pieces } from '../store';
+import type { Pieces } from '../render/store';
 import { setLook } from '../survival/look';
 
 const world = build(MAPS.highline);

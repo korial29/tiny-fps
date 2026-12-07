@@ -3,7 +3,7 @@
 import type { WorldDef } from '../../shared/world';
 import { landOf } from '../render/scenery/land';
 import type { MapScenery, ShaderDef } from '../render/scenery/types';
-import { drive } from '../tasks';
+import { drive } from '../render/tasks';
 import {
   MOON_HEAD,
   MOON_HEIGHT,
@@ -22,7 +22,7 @@ const moonly = (def: ShaderDef) =>
 
 export const MOON_SCENERY: MapScenery = {
   of: def => def.scenery === 'moon',
-  load: (def: WorldDef) => import('../tranquility').then(m => drive(m.default(def))),
+  load: (def: WorldDef) => import('./tranquility').then(m => drive(m.default(def))),
   // The Earth (Decor.sky) goes with the eye: the ground's last vertices.
   scenery: (world, d) => landOf(world, [d.land], [{ role: 'heavens', v: d.sky }]),
   shader: {

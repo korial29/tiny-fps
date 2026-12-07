@@ -8,7 +8,7 @@ import type { Rover } from '../../shared/types';
 import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
 import type { Vec3 } from '../mesh';
-import { damp } from '../spring';
+import { damp } from '../gait/spring';
 import { ease } from '../shape/ease';
 
 export const CHASE = {

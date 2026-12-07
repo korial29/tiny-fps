@@ -121,9 +121,9 @@ time once PR 1 is merged; the others run alone.
 | --- | --- | --- | --- |
 | 1 | `kit` | the pilot; `shared/maths`; the full kit; `test/fingerprint.ts`; this plan and the AGENTS.md rules | 1, opus |
 | 2 | `fighters` | ninja (rest); xeno; hunter; soldier, gait, ragdoll | 2, opus |
-| 3 | `bodies` | body, skin, flesh.ts, limbs.ts; armor, helmet, helm.ts, hair, face | 2, opus |
+| 3 | `bodies` | body, skin, render/flesh.ts, ragdoll/limbs.ts; armor, helmet, helmet/helm.ts, hair, face | 2, opus |
 | 4 | `gear` | gun; katana, melee, combat, beams, rocket, tesla; vehicle, rover, buggy, craft | 2, opus |
-| 5 | `city-moon` | highline, city; moonbase, moonscape, station; render surfaces, textures.ts, brick.ts, stone.ts, props.ts, doors.ts, features.ts | 2, opus |
+| 5 | `city-moon` | highline, city; moonbase, moonscape, station; render surfaces, render/textures.ts, moonbase/brick.ts, shape/stone.ts, render/props.ts, doors/doors.ts, face/features.ts | 2, opus |
 | 6 | `beach-seraph` | hulk, bunker, landfall; seraph, seraph-sky; jungle, palms, foliage, seabed, volcano, burnt | 2, opus |
 | 7 | `maps` | shared Highline; Moon; Landfall; Seraph (bit-exact) | 1, opus |
 | 8 | `layout` | flat files into folders; cycles broken; cycle check in lint; docs and size.mjs paths | 1, sonnet |
@@ -140,7 +140,7 @@ Everything else depends on it.
    `src/client/shape/{vec,normal,emit}.ts`; ninja `pads`, `collar`, `kote`,
    `tekko`, `bezel`, `buckle`, `mask` ported with identical geometry.
 2. `src/shared/maths/`: one bit-exact `hash`, seeded `rng`, `clamp`, value
-   noise and `fbm`. Port `shared/relief.ts` and `client/textures.ts` onto
+   noise and `fbm`. Port `shared/relief.ts` and `client/render/textures.ts` onto
    them with identical output (relief lattices and texture layers equal).
    Leave the other copies to their lots.
 3. `src/client/shape/`: add `grid`, `sweep`, `lathe` (moved from
@@ -162,7 +162,7 @@ and keeps their exported names.
 - ninja: sash is cloth simulation, port its geometry only.
 - xeno, hunter, soldier are posed on the CPU each frame: benchmark.
   `hunter/marine.ts` has no named data yet.
-- body and skin: GPU skinning, `limbs.gpu.test.ts` must stay equal.
+- body and skin: GPU skinning, `ragdoll/limbs.gpu.test.ts` must stay equal.
 - gun: hand-wound quads in rifle, pistol and flak.
 
 ### PRs 5 and 6: scenery, client
@@ -225,11 +225,11 @@ physics green, one 8-minute bot match against master on the map
 
 | PR | Name | State |
 | --- | --- | --- |
-| 1 | kit | done on `feature/refactor-1-kit` (pilot, maths, kit, fingerprint, docs); not merged |
-| 2 | fighters | done on `feature/refactor-2-fighters` (ninja, xeno, hunter, soldier, gait, ragdoll: numbers in data files, kit helpers), identical geometry and poses; `dist/index.js` 431670 B gzip (+1609 B), its budget raised to 431872 B (the user, 2026-12-06); not merged |
-| 3 | bodies | todo |
-| 4 | gear | todo |
-| 5 | city-moon | todo |
-| 6 | beach-seraph | todo |
-| 7 | maps | done on `feature/refactor-7-maps`, not merged: Highline's layout and generators in `shared/highline/`; the moon's tables in `moon/layout.ts`, `moon/cracks.ts`, `moon/dome.ts`, its base generators in `moon/hall.ts`, one `box` for moon and station; Landfall's and Seraphfall's pieces composed explicitly instead of noted into module lists (Seraphfall's `LAYOUT` order no longer depends on the first import); every brush, relief, nav, grid and exported table bit-identical (891 fingerprints equal), bot matches identical to master on the four maps; `dist/index.js` 432382 B gzip (+350 B, budget 432384 B), `dist/local.js` 84573 B (+213 B, budget 84736 B) |
-| 8 | layout | todo |
+| 1 | kit | merged (#651): pilot, maths, kit, fingerprint, docs |
+| 2 | fighters | merged (#653), done on `feature/refactor-2-fighters` (ninja, xeno, hunter, soldier, gait, ragdoll: numbers in data files, kit helpers), identical geometry and poses; `dist/index.js` 431670 B gzip (+1609 B), its budget raised to 431872 B (the user, 2026-12-06) |
+| 3 | bodies | merged (#657) |
+| 4 | gear | merged (#652) |
+| 5 | city-moon | merged (#654) |
+| 6 | beach-seraph | merged (#655) |
+| 7 | maps | merged (#656), done on `feature/refactor-7-maps`: Highline's layout and generators in `shared/highline/`; the moon's tables in `moon/layout.ts`, `moon/cracks.ts`, `moon/dome.ts`, its base generators in `moon/hall.ts`, one `box` for moon and station; Landfall's and Seraphfall's pieces composed explicitly instead of noted into module lists (Seraphfall's `LAYOUT` order no longer depends on the first import); every brush, relief, nav, grid and exported table bit-identical (891 fingerprints equal), bot matches identical to master on the four maps; `dist/index.js` 432382 B gzip (+350 B, budget 432384 B), `dist/local.js` 84573 B (+213 B, budget 84736 B) |
+| 8 | layout | #658: flat `src/client` files moved into feature folders, run-time import cycles broken, cycle check in `npm run lint`, paths updated |

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CHARGE_TAP, HARPOON } from '../../shared/constants/guns';
 import { INTERP_DELAY } from '../../shared/constants/core';
 import type { PlayerState } from '../../shared/types';
-import { createCombat } from '../combat';
+import { createCombat } from '.';
 import { aimed, focus, tip } from '../gun/held';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';

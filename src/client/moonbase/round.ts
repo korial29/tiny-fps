@@ -1,6 +1,6 @@
 // Softer shapes for the moon base's kit (the user, 2026-11-27: less square, lit buttons): a box with
 // bevelled edges, glowing discs whose light falls from the middle to the rim, and halos round them.
-import { face } from '../brick';
+import { face } from './brick';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { INDOORS } from './constants';

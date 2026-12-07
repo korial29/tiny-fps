@@ -5,7 +5,7 @@ import { floored } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { stowed } from '../body/motion';
-import { dashing } from '../expression';
+import { dashing } from '../face/expression';
 import { PUMMEL } from '../xeno/feast/constants';
 import { pummeling } from '../xeno/feast/pummel';
 import type { Seat } from '../gait/types';

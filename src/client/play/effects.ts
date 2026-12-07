@@ -1,0 +1,431 @@
+// Camera feel, fed each frame: field of view, eye height, roll and speed lines. No DOM, times in
+// seconds, unit-tested. It only moves what is drawn: the inputs sent keep the real eye and angles.
+import { BLOW } from '../../shared/constants/health';
+import {
+  DASH_COOLDOWN,
+  DASH_TICKS,
+  SPRINT_SPEED,
+  STUMBLE_TICKS,
+} from '../../shared/constants/movement';
+import { RUN_SPEED, STEP_H } from '../../shared/constants/core';
+import { HEAT_MAX } from '../../shared/constants/guns';
+import { eyeHeight, floored, speedOf } from '../../shared/physics';
+import { CUT, EV, KEY, MODE } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
+
+/** What happened in the live steps since the last frame: predictor.events(). */
+export interface Hit {
+  ev: number;
+  fall: number;
+}
+
+export interface Effects {
+  /** Vertical eye offset from the physics eye, metres: the eye height eased, the bob, the landing dip, the jump lift. */
+  dy: number;
+  /** Radians added to the look pitch (positive looks up): the grab settle and the climb arc. */
+  pitch: number;
+  /** Radians, positive leans right. */
+  roll: number;
+  /** Degrees added to the vertical field of view. */
+  fov: number;
+  /** 0 to 1: the speed lines, and the touch of vignette that goes with them. */
+  lines: number;
+  /** Steps walked on a floor or a wall: each whole number is a footfall. */
+  stride: number;
+  /** 0 to 1: the red halo round the view of a hit, of any weapon, or a tackle: full at the hit and gone in under a second. */
+  hurt: number;
+  /**
+   * The kick of the gun in the hand, 1 at a shot (up to 3 for a charged one) and gone in a tenth of
+   * a second; the Hunter's pistol's 2 (up to 5), gone in a fifth.
+   */
+  kick: number;
+  /** 0 to 1: how far the view has gone down to the floor, while the own player is down. */
+  lie: number;
+  /** 0 to 1: the white light of the orbital station's lasers on the own player (glareAt()). */
+  glare: number;
+  /**
+   * The own player fired a shot of `power` (1 to CHARGE_MAX): a shake of the eye, the look and the
+   * roll, and the kick of the gun, much stronger for a charged one. `heavy`: the Hunter's pistol, a
+   * hand cannon that kicks twice as hard and settles slower (the user, 2026-11-28: a Desert Eagle).
+   */
+  fire(power?: number, heavy?: boolean): void;
+  /** The own player was hit: the red vignette and a small knock. */
+  wound(): void;
+  /** The own player was tackled: a hard jolt of the eye, the look and the roll, and the vignette. */
+  jolt(): void;
+  /**
+   * The orbital station's lasers came down on the own player: the light that blinds him starts.
+   * `flash`: the bunker's flash, white at once (FLASH).
+   */
+  blind(flash?: boolean): void;
+  /** A grenade burst near the own player, `k` 0 to 1 as it is nearer: the view is shaken as hard as a tackle at 1. */
+  quake(k: number): void;
+  /** The own player tackled someone: a small punch of the look and the field of view. */
+  punch(): void;
+  /** The own katana's cut struck: a thrust punches the field of view, a slash dips the look, a cut across rolls toward the side it ends on. */
+  cut(c: number): void;
+  /**
+   * A blow of the fists (BLOW) struck: the own (the look kicked toward the fist's side, rolled hard
+   * by a hook, a lunge punching the field of view), or, `taken`, one the own player took: the eye
+   * dipped and the look knocked up.
+   */
+  blow(b: number, taken?: boolean): void;
+  /**
+   * A throw of the whole body, `k` its strength: called each step of its wind-up (the eye sinks and
+   * leans back with the weight), then once as it goes (`gone`: it dips the other way). The look's
+   * direction stays.
+   */
+  heave(k: number, gone?: boolean): void;
+  /**
+   * The own melee blow landed (the user, 2026-11-28: the most feedback): a short shake of the eye
+   * and the look, rolled toward `side` (-1 left, 1 right, 0 none), and the view zoomed in a few
+   * degrees and back; `k` 1 for a hit, more for a heavy one or a kill.
+   */
+  smite(side: number, k: number): void;
+  /**
+   * Advances dt seconds: the own player (eased, undefined before the first snapshot), the held keys,
+   * the events, and the stride phase of its drawn legs (Gait.phase): with it the bob dips as a foot
+   * lands, without it the stride counts the distance.
+   */
+  update(me: PlayerState | undefined, keys: number, dt: number, hit?: Hit, phase?: number): void;
+}
+
+/** Metres from one footfall to the next at speed v: longer strides at a sprint. */
+export const stepLength = (v: number): number => 0.6 + 0.2 * v;
+
+/** On a floor (a step bobs the head). */
+const walks = (s?: PlayerState) => s?.mode === MODE.GROUND || s?.mode === MODE.CROUCH;
+
+/** Taking steps: on a floor, or along a wall. */
+export const stepping = (s?: PlayerState): boolean => walks(s) || s?.mode === MODE.WALLRUN;
+
+/**
+ * How fast the drawn eye catches up with a step the feet took at once, per second. Over a row of
+ * low steps (the wrecked wing on Landfall, 0.15 m each) the eye then rises as on a slope. It is
+ * the rate of a critically damped spring: the eye picks up speed and slows down, where a plain
+ * decay set off at 5 m/s on each 0.46 m stair.
+ */
+export const STEP_EASE = 18;
+/** The least height change in a frame taken for a step rather than a slope, metres. */
+const STEP_MIN = 0.05;
+
+/** The unit vector toward a wall on each SIDE, as in physics. */
+const WALL = [
+  [0, 0],
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+];
+/** Bob amplitude at speed v, metres, and the sway it rolls the head by, radians. */
+const bob = (v: number) => 0.02 + 0.0025 * v;
+const SWAY = 0.006;
+/** The roll of a strafe, a wall-run (toward the wall) and a slide, radians. */
+const STRAFE = 0.03;
+const LEAN = 0.14;
+const TILT = 0.05;
+/** Degrees of field of view added at a sprint, and by the punch of a dash. */
+const SPRINT_FOV = 5;
+const DASH_FOV = 9;
+/** Speed from which the lines show, and the share of them a sprint reaches (a dash adds the rest). */
+const LINES_FROM = RUN_SPEED + 0.5;
+const SPRINT_LINES = 0.25;
+/** Metres per second of eye speed a landing takes per m/s of fall (at most 20), and a jump gives. */
+const DIP = 0.22;
+const LIFT = 0.9;
+/** Standing up on a ledge dips the eye like a landing at this speed. */
+const CLIMB_FALL = 4;
+/** The look-down of a grab, radians per second of pitch speed; the climb arc's peak and length in ticks. */
+const SETTLE = 1;
+const ARC = 0.12;
+const ARC_TICKS = 24;
+/** The landing spring: 2.5 Hz, damping ratio 0.45 (about a fifth of overshoot). */
+const W = 15.7;
+const Z = 0.45;
+/** A tackle: the eye's and the look's speed it is hit with (m/s, rad/s), the roll's, and how fast the vignette fades (1 / s). */
+const JOLT = [-8, 4, 5];
+const FADE = 3;
+/** The tackler's punch: the same, smaller, and the degrees of field of view it adds. */
+const PUNCH = [-1, 1.2];
+const PUNCH_FOV = 4;
+/**
+ * The orbital strike's light on the own player: seconds it grows to white (while the lasers burn,
+ * RAY in beams.ts), stays white, and clears off the DISINTEGRATED screen.
+ */
+export const BLIND = [1.2, 0.5, 1.8];
+/** The bunker's flash (the user, 2026-11-29): white at once, held, then a long clearing. */
+export const FLASH = [0.06, 1.2, 3];
+
+/** The strike's light `t` seconds after it came down: ever faster up to 1, held, then eased away. */
+export const glareAt = (t: number, [up, hold, out] = BLIND): number => {
+  if (t < 0) {
+    return 0;
+  }
+  if (t < up) {
+    return (t / up) ** 2;
+  }
+  const k = Math.min(1, Math.max(0, (t - up - hold) / out));
+  return 1 - k * k * (3 - 2 * k);
+};
+/** A shot: the eye's, the look's and the roll's speed it is kicked with, and how much the roll's goes either way. */
+const SHOT = [-0.25, 0.4, 0.5];
+/** A cut's strike: the eye's speed, then the look's (a slash) and the roll's (across). */
+const STRIKE = [-0.5, 1.5, 1.2];
+/** A blow of the fists: the eye's speed, the look's and the roll's; then the same for one taken. */
+const FIST = [-0.3, 0.3, 0.7];
+const KNOCKED = [-1.4, 1.8, 1.6];
+/** A throw: the eye's speed and the roll's, of each step of the wind-up and as it goes. */
+const HEAVE = [
+  [-0.07, 0.11],
+  [-0.7, -1.2],
+];
+/** A hit: the same, and a floor at which the view lies, tilted (radians) and lowered to a hand's width. */
+const WOUND = [-1.5, 0.8, 1.5];
+const LIE = [0.9, 0.3];
+/** A landed melee blow: the eye's and the look's speed, the roll's toward the blow's side, and the degrees the view zooms in. */
+const SMITE = [-0.6, 0.9, 1.4, 5];
+
+/** While stumbling the view tilts: the roll and pitch swing (radians) and their rate (rad/s). */
+const REEL = [0.1, 0.05, 11];
+
+const clamp = (v: number, lo = 0, hi = 1) => Math.min(Math.max(v, lo), hi);
+
+/** A damped spring, [position, speed], pulled to 0. */
+type Spring = [number, number];
+const spring = (s: Spring, dt: number) => {
+  const n = Math.ceil(dt * 120);
+  for (let i = 0; i < n; i++) {
+    s[1] += (-W * W * s[0] - 2 * Z * W * s[1]) * (dt / n);
+    s[0] += s[1] * (dt / n);
+  }
+};
+
+export const createEffects = (): Effects => {
+  let amt = 0;
+  let lean = 0;
+  let punch = 0;
+  let sprint = 0;
+  let arc = 0;
+  let thump = 0;
+  /** The zoom of a landed melee blow, 1 at the hit (times its strength), eased off. */
+  let slam = 0;
+  let reel = 0;
+  let fall = 0;
+  let shots = 0;
+  let zap = 1;
+  /** Seconds since the strike's lasers came down on the own player. */
+  let blinded = Infinity;
+  /** How that light comes and goes: the lasers' (BLIND) or the bunker's flash (FLASH). */
+  let light = BLIND;
+  /** The eye height as drawn; undefined until the first state, which it starts at. */
+  let h: number | undefined;
+  let last: PlayerState | undefined;
+  /** The feet's height last frame, and the drawn eye's lag behind a step taken since (metres) and its speed. */
+  let feet = 0;
+  let lag = 0;
+  let catchUp = 0;
+  const y: Spring = [0, 0];
+  const p: Spring = [0, 0];
+  const r: Spring = [0, 0];
+  /** How fast the gun's kick dies away, a second: the hand cannon's slower. */
+  let settle = 22;
+
+  const fx: Effects = {
+    dy: 0,
+    pitch: 0,
+    roll: 0,
+    fov: 0,
+    lines: 0,
+    stride: 0,
+    hurt: 0,
+    kick: 0,
+    lie: 0,
+    glare: 0,
+
+    fire(power = 1, heavy = false) {
+      // The roll's kick alternates sides; a full charge kicks 3.4 times as hard, the hand cannon's
+      // 1.6 times as hard plain and 9 times charged.
+      const k = heavy ? 1.6 * (1 + 0.9 * (power - 1)) : 1 + 0.6 * (power - 1);
+      shots++;
+      y[1] += SHOT[0] * k;
+      p[1] += SHOT[1] * k;
+      r[1] += SHOT[2] * k * Math.sin(shots * 2.4);
+      fx.kick = heavy ? 2 * (1 + 0.375 * (power - 1)) : 1 + 0.5 * (power - 1);
+      settle = heavy ? 10 : 22;
+    },
+
+    wound() {
+      y[1] += WOUND[0];
+      p[1] += WOUND[1];
+      r[1] += WOUND[2] * Math.sin(shots++);
+      fx.hurt = 1;
+    },
+
+    jolt() {
+      y[1] += JOLT[0];
+      p[1] += JOLT[1];
+      r[1] += JOLT[2];
+      fx.hurt = 1;
+    },
+
+    blind(flash) {
+      blinded = 0;
+      light = flash ? FLASH : BLIND;
+    },
+
+    quake(k) {
+      y[1] += JOLT[0] * k;
+      p[1] += JOLT[1] * k;
+      r[1] += JOLT[2] * k * (shots++ % 2 ? -1 : 1);
+    },
+
+    punch() {
+      y[1] += PUNCH[0];
+      p[1] += PUNCH[1];
+      thump = 1;
+    },
+
+    cut(c) {
+      // The arc's cut comes down across, as hard as a thrust.
+      const arc = c == CUT.ARC_L || c == CUT.ARC_R;
+      y[1] += STRIKE[0];
+      p[1] -= c == CUT.SLASH || arc ? STRIKE[1] : 0;
+      r[1] +=
+        (c == CUT.LEFT || c == CUT.ARC_L ? 1 : c == CUT.RIGHT || c == CUT.ARC_R ? -1 : 0) *
+        STRIKE[2];
+      thump = c == CUT.THRUST || arc ? 1 : thump;
+    },
+
+    heave(k, gone) {
+      const [eye, roll] = HEAVE[+!!gone];
+      y[1] += eye * k;
+      r[1] += roll * k;
+    },
+
+    smite(side, k) {
+      y[1] += SMITE[0] * k;
+      p[1] += SMITE[1] * k * (shots++ % 2 ? -1 : 1) * 0.5;
+      r[1] += SMITE[2] * k * (side || (shots % 2 ? -1 : 1));
+      slam = Math.max(slam, k);
+    },
+
+    blow(b, taken) {
+      const [e, l, roll] = taken ? KNOCKED : FIST;
+      const sd = b == BLOW.CROSS || b == BLOW.LUNGE ? 1 : -1;
+      y[1] += e;
+      p[1] += taken ? l : b == BLOW.LUNGE ? -l : 0;
+      r[1] += (taken ? 1 : sd) * roll * (b == BLOW.HOOK ? 2.5 : 1);
+      thump = !taken && b == BLOW.LUNGE ? 1 : thump;
+      // A blow taken reddens the view like any hit, though the host may keep its point for the next.
+      fx.hurt = taken ? 1 : fx.hurt;
+    },
+
+    update(me, keys, dt, hit = { ev: 0, fall: 0 }, phase) {
+      const ease = (rate: number) => Math.min(1, dt * rate);
+      const v = me ? speedOf(me) : 0;
+
+      // Distance on the floor or a wall, a respawn (a jump of metres) excepted.
+      const d =
+        me && last && stepping(me) && stepping(last) ? Math.hypot(me.x - last.x, me.z - last.z) : 0;
+      if (phase !== undefined) {
+        // A foot lands at each half of the legs' stride: the bob's whole steps.
+        fx.stride = 2 * phase;
+      } else if (d < 1) {
+        fx.stride += d / stepLength(v);
+      }
+      amt += ((walks(me) && d > 0.5 * dt && d < 1 ? 1 : 0) - amt) * ease(10);
+      // A step up or down taken on a floor (physics snaps the feet by it at once): the drawn eye
+      // follows. Above STEP_H it was no step (a respawn); under STEP_MIN a slope of the relief.
+      const rise = me?.ground && last?.ground ? me.y - feet : 0;
+      const a = Math.abs(rise);
+      if (a > STEP_H) {
+        [lag, catchUp] = [0, 0];
+      } else {
+        // Solved exactly, so that it is the same at any frame rate.
+        lag -= a > STEP_MIN ? rise : 0;
+        const j = (catchUp + STEP_EASE * lag) * dt;
+        const e = Math.exp(-dt * STEP_EASE);
+        [lag, catchUp] = [(lag + j) * e, (catchUp - STEP_EASE * j) * e];
+      }
+      feet = me?.y ?? 0;
+      last = me;
+
+      // Hits are impulses on the springs: a landing pushes the eye down, a jump up, a grab the look down.
+      if (hit.ev & EV.LAND) {
+        y[1] -= DIP * Math.min(hit.fall, 20);
+      }
+      if (hit.ev & EV.CLIMB) {
+        y[1] -= DIP * CLIMB_FALL;
+      }
+      if (hit.ev & (EV.JUMP | EV.DOUBLE)) {
+        y[1] += LIFT;
+      }
+      if (hit.ev & EV.GRAB) {
+        p[1] -= SETTLE;
+      }
+      // The rail gun's bolt jolts the view at each pulse of the arc, harder as the gun heats.
+      zap = me?.zapping ? zap + dt : 1;
+      if (zap > 1 / 7) {
+        zap = me?.zapping ? 0 : 1;
+        const k = me?.zapping ? 1 + (me.heat ?? 0) / HEAT_MAX : 0;
+        y[1] -= 0.05 * k;
+        p[1] += 0.15 * k;
+        r[1] += 0.12 * k * Math.sin(shots++ * 2.4);
+      }
+      spring(y, dt);
+      spring(p, dt);
+      spring(r, dt);
+      fx.hurt *= Math.exp(-dt * FADE);
+      blinded += dt;
+      fx.glare = glareAt(blinded, light);
+      thump *= Math.exp(-dt * 10);
+      slam *= Math.exp(-dt * 9);
+      fx.kick *= Math.exp(-dt * settle);
+      fx.lie += (+!!me?.down - fx.lie) * ease(5);
+      // Floored by an arc: down on the roof as fast as he fell, then up again.
+      fall += (+(!!me && floored(me)) - fall) * ease(8);
+      const lie = Math.max(fx.lie, fall);
+      // Stumbling: the view reels, in and out of balance as long as the timer runs.
+      reel += dt * REEL[2];
+      const stun = me ? Math.min(1, me.stun / STUMBLE_TICKS) : 0;
+      const want = me ? eyeHeight(me) : 0;
+      h = me ? (h === undefined ? want : h + (want - h) * ease(14)) : undefined;
+      fx.dy =
+        (h ?? 0) -
+        want +
+        lag +
+        y[0] -
+        Math.cos(fx.stride * 2 * Math.PI) * bob(v) * amt -
+        lie * (want - LIE[1]);
+      arc +=
+        ((me?.mode === MODE.CLIMB ? ARC * Math.sin(Math.PI * clamp(me.t / ARC_TICKS)) : 0) - arc) *
+        ease(10);
+      fx.pitch = p[0] + arc + Math.sin(reel * 0.8) * REEL[1] * stun;
+
+      // Toward the wall: its side against the player's right, (cos yaw, -sin yaw) on x, z.
+      const wall = me?.mode === MODE.WALLRUN ? WALL[me.wall] : [0, 0];
+      const side = me ? wall[0] * Math.cos(me.yaw) - wall[1] * Math.sin(me.yaw) : 0;
+      const strafe = +!!(keys & KEY.RIGHT) - +!!(keys & KEY.LEFT);
+      lean +=
+        (strafe * STRAFE + side * LEAN + (me?.mode === MODE.SLIDE ? TILT : 0) - lean) * ease(8);
+      fx.roll =
+        lean +
+        Math.sin(fx.stride * Math.PI) * SWAY * amt +
+        r[0] +
+        Math.sin(reel) * REEL[0] * stun +
+        lie * LIE[0];
+
+      // The dash is a burst of its first ticks; the speed part saturates at the sprint's.
+      const burst = !!me && me.dash > DASH_COOLDOWN - DASH_TICKS;
+      punch += (+burst - punch) * ease(burst ? 40 : 6);
+      sprint += (clamp((v - RUN_SPEED) / (SPRINT_SPEED - RUN_SPEED)) - sprint) * ease(4);
+      fx.fov = sprint * SPRINT_FOV + punch * DASH_FOV + thump * PUNCH_FOV - slam * SMITE[3];
+      fx.lines +=
+        (clamp((v - LINES_FROM) / (SPRINT_SPEED - LINES_FROM)) * SPRINT_LINES +
+          punch * (1 - SPRINT_LINES) -
+          fx.lines) *
+        ease(8);
+    },
+  };
+  return fx;
+};

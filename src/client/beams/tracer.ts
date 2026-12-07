@@ -13,8 +13,8 @@ import {
 import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
 import { MELT, MELTS, melt } from '../melt';
 import type { Melt } from '../melt';
-import { LIGHT } from '../lights';
-import type { Light } from '../lights';
+import { LIGHT } from '../render/lights';
+import type { Light } from '../render/lights';
 import type { Vec3 } from '../mesh';
 import {
   FLASH,

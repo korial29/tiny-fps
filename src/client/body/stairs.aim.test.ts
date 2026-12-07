@@ -7,7 +7,7 @@ import { KEY } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { build } from '../../shared/world';
 import { sight } from '../combat';
-import { createEffects } from '../effects';
+import { createEffects } from '../play/effects';
 import { createBody } from './create';
 
 const world = build(MAPS.highline);

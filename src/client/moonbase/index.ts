@@ -76,3 +76,6 @@ export const furnishing = ({ teams }: WorldDef): number[] => {
   mirror(eagle, o);
   return o;
 };
+
+export { GAPS } from './shell';
+export { INDOORS, LINTELS } from './constants';

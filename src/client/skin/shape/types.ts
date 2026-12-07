@@ -1,4 +1,4 @@
-import type { Uv } from '../../features';
+import type { Uv } from '../../face/features';
 
 /**
  * One shape() call's mesh under construction, made once by context() and passed to every stage:

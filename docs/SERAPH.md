@@ -329,7 +329,7 @@ ribs' and the crest's tops are flush with their boxes.
 ### Sculpture
 
 The brushes of `LAYOUT` are ghosts (`brushOf()` in `src/shared/seraph/boxes.ts` returns `ghost(b)` for each `piece()`; `level.ts` lists the brushes and the pieces in their fixed orders);
-the angel is drawn over them by the lazy chunk `src/client/seraphfall.ts`, built once at load into
+the angel is drawn over them by the lazy chunk `src/client/seraph/seraphfall.ts`, built once at load into
 `Decor.land` by `src/client/seraph/` (`index.ts` assembles, `fit.ts` says which family draws a
 piece and which of its faces a runner touches). Every vertex carries a flat colour and the layer of
 its material ("Materials" below): nothing is a 128 px tile.
@@ -432,7 +432,7 @@ its material ("Materials" below): nothing is a 128 px tile.
   or five stalactites, 2.3 m clear of the crust (the brand's sinks into the lava). A step of the
   stair is a tread with a worn nosing over a block whose flanks are the box's. The curtain's free
   chains end 2.3 m over the crust. Few vertices: the plates, cracks and glow are the shader's.
-- One mesh: the scenery is static and culled by runs (`cells.ts`). `count.test.ts` holds
+- One mesh: the scenery is static and culled by runs (`render/cells.ts`). `count.test.ts` holds
   it under 400 000 vertices and counts each family (`COUNT`). The instances' path
   (`render/instanced/`, the scenery's `instanced` layer) is used by Landfall only (palms, 20 m and
   100 m); feathers and links are not drawn by it.

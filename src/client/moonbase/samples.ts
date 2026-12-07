@@ -1,7 +1,7 @@
 // The sample shelves in the first module (docs/MOON.md): rock samples, crystal clusters, jars of
 // coloured liquid and racks of test tubes on three shelves, under cool white strip lights.
 import { capsule, dress, segment } from '../mesh';
-import { box, lit } from '../brick';
+import { box, lit } from './brick';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { AMBER, CYAN, GREEN, INK, IRON, LAMP, MAUVE, PINK } from './constants';

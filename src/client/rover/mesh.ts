@@ -1,5 +1,5 @@
 // The rover's building blocks: panels, lofts and tubes in the body's frame.
-import { tri } from '../flag';
+import { tri } from '../flag/flag';
 import { add, dress, mix, segment, smooth, sub } from '../mesh';
 import { against, layer } from '../shape/emit';
 import type { Vec3 } from '../mesh';

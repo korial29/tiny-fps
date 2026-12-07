@@ -1,6 +1,6 @@
 // Test helper: the lines of ROOFTOPS, each flown with the real physics by a small pilot. A line
 // starts where the one before it ends (or anywhere on its roof) and ends standing on its target.
-import { dashKeys } from '../src/client/input';
+import { dashKeys } from '../src/client/play/input';
 import { KEY } from '../src/shared/types';
 import { EAST, NORTH, SOUTH } from './pilot';
 import type { Sim } from './pilot';

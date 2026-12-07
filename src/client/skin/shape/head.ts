@@ -1,4 +1,4 @@
-import { KIND, EYE as EYE_AT, MOUTH_X, MOUTH_Y, ball, lipLine, socket } from '../../features';
+import { KIND, EYE as EYE_AT, MOUTH_X, MOUTH_Y, ball, lipLine, socket } from '../../face/features';
 import {
   FLESH,
   HAIR,

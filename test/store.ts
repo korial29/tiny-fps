@@ -8,8 +8,8 @@ import { BOOT_LAYER } from '../src/client/render';
 import { animate } from '../src/client/soldier/animate';
 import { soldier } from '../src/client/soldier/draw';
 import type { Runner } from '../src/client/soldier/types';
-import { expand } from '../src/client/store';
-import type { Pieces } from '../src/client/store';
+import { expand } from '../src/client/render/store';
+import type { Pieces } from '../src/client/render/store';
 import { pose } from './flesh';
 
 /**

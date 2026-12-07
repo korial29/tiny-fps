@@ -2,7 +2,7 @@
 // barrel that fired (both for a double), its blast, and its shards and pellets landing. No DOM.
 import { FLAK_PELLET, FLAK_SHARD, FLAK_SHARDS } from '../../shared/flak/constants';
 import { RECOIL } from '../../shared/constants/guns';
-import type { Audio } from '../audio';
+import type { Audio } from '../sfx/audio';
 import type { Burst } from './balls';
 import type { Tracer } from '../beams';
 import { FLAK_MUZZLES } from '../gun/flak/constants';

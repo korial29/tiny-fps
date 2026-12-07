@@ -1,5 +1,5 @@
 import { LIMB } from '../../../shared/types';
-import { KIND } from '../../features';
+import { KIND } from '../../face/features';
 import { backOf } from '../../xeno/back';
 import type { Skin } from '../lofts';
 import { channels } from './channels';

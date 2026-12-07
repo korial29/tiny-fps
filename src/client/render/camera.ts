@@ -1,6 +1,6 @@
 import { basis } from '../mesh';
-import { LIGHT, MAX_LIGHTS, MAX_SHADOWS } from '../lights';
-import type { Light } from '../lights';
+import { LIGHT, MAX_LIGHTS, MAX_SHADOWS } from './lights';
+import type { Light } from './lights';
 import type { Vec3 } from '../mesh';
 
 import { FAR, FOV, SHADOW, SUN_AHEAD, SUN_AREA, SUN_DEPTH } from './constants';

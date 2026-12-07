@@ -3,7 +3,7 @@
 // world (collide.ts), then read back as a pose whose joints stay inside their limits (limits.ts)
 // and laid again on the balls. Client side only: the host never sees it. Pure, no DOM.
 import type { World } from '../../shared/world';
-import { MARGIN, RADII } from '../footing';
+import { MARGIN, RADII } from './footing';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, JOINTS, PARENT, RESTS, axis, mul, turn } from '../rig';
 import type { Pose, Quat } from '../rig';

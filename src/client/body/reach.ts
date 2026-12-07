@@ -7,8 +7,8 @@ import type { Pose, Quat } from '../rig';
 
 import { room } from '../verts';
 import type { Out } from '../verts';
-import { mesh } from '../store';
-import type { Pieces } from '../store';
+import { mesh } from '../render/store';
+import type { Pieces } from '../render/store';
 import { Y, Z, clamp, dist, inv } from './constants';
 import type { Solved } from './types';
 import {

@@ -1,4 +1,4 @@
-import { KIND } from '../../features';
+import { KIND } from '../../face/features';
 import type { Shape } from './types';
 
 /** A new, empty mesh for one shape() call: nothing is shared between calls. */

@@ -2,7 +2,7 @@ import { FOV_DEG } from './constants';
 import { MODE } from '../../shared/types';
 import { ROLE } from '../../shared/kit';
 import type { Choice, PlayerState } from '../../shared/types';
-import type { Effects } from '../effects';
+import type { Effects } from '../play/effects';
 import type { Vec3 } from '../mesh';
 import { GRIN, createRunner } from '../soldier/runner';
 import { HUNTER_GEAR, warmHunter } from '../soldier/hunter';

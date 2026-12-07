@@ -1,6 +1,6 @@
 import type { World } from '../../../shared/world';
 import { STRIDE } from '../../mesh';
-import { vision, zones } from '../../vision';
+import { vision, zones } from '../vision';
 import { level } from '../level';
 import type { Layer, Scenery } from './types';
 

@@ -4,7 +4,7 @@ import type { Vec3 } from '../mesh';
 import { JOINT, axis, rest, solve } from '../rig';
 import { body, cut, skin } from './pose';
 import { eyesOf, hairOf, palette } from './head';
-import { POSE, expression } from '../expression';
+import { POSE, expression } from '../face/expression';
 import { LIMB } from '../../shared/types';
 import { JACKET, FLESH, draw, at, bend, dist, piece, CAP_ } from '../../../test/skin';
 

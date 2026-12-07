@@ -3,14 +3,14 @@
 import { GLOSS, WEAVE } from '../src/client/mesh';
 import { BREAST, OWN } from '../src/client/armor/details';
 import { SCRATCHED } from '../src/client/armor/clip';
-import { PLATE, VERT } from '../src/client/flesh';
+import { PLATE, VERT } from '../src/client/render/flesh';
 import { BOOT_LAYER, SUIT } from '../src/client/render';
 import { BARE_REGIONS } from '../src/client/skin/pose';
 import { REGION, UNLIT } from '../src/client/skin/head';
 import { SKIN_LAYER } from '../src/client/mesh';
 import { CLOTH } from '../src/client/ninja/mask';
-import { data } from '../src/client/store';
-import type { Draw } from '../src/client/store';
+import { data } from '../src/client/render/store';
+import type { Draw } from '../src/client/render/store';
 
 type V3 = [number, number, number];
 const cross = (a: V3, b: V3): V3 => [

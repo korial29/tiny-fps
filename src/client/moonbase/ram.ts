@@ -5,7 +5,7 @@
 import { CRATES } from '../../shared/moonbase';
 import type { Brush } from '../../shared/world';
 import { capsule, dress } from '../mesh';
-import { lit } from '../brick';
+import { lit } from './brick';
 import type { Out } from '../verts';
 import { INK, RED } from './constants';
 import { inside } from './kit';

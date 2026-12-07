@@ -1,6 +1,6 @@
 // Test helpers for the renderer's tests: the small worlds and lights the scene, light and fog tests build.
-import type { Light } from '../src/client/lights';
-import { LIGHT } from '../src/client/lights';
+import type { Light } from '../src/client/render/lights';
+import { LIGHT } from '../src/client/render/lights';
 import { TEX } from '../src/shared/types';
 import { build } from '../src/shared/world';
 import type { Brush, WorldDef } from '../src/shared/world';

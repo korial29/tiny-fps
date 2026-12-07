@@ -13,7 +13,7 @@
 import { NOBODY } from '../../shared/types';
 import type { Rover } from '../../shared/types';
 import { PODS, SHIP } from '../../shared/ship/constants';
-import { glow } from '../flag';
+import { glow } from '../flag/flag';
 import { basis, mix, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { LINK, TUBE, rod } from '../rover/mesh';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createPredictor } from '../client/predict';
+import { createPredictor } from '../client/play/predict';
 import { SWIM_DEPTH, SWIM_SPEED } from './constants/core';
 import { XENO_SWIM } from './constants/health';
 import { STRIKE, step } from './gun';

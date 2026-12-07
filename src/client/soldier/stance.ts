@@ -22,7 +22,7 @@ import { kneel, raised, topple } from '../xeno/feast/prey';
 import { breathing } from '../xeno/feast/suffer';
 import { follow, lunge } from '../xeno/feast/lunge';
 import { pummel } from '../xeno/feast/pummel';
-import { footing } from '../footing';
+import { footing } from '../ragdoll/footing';
 import { posed } from '../ragdoll/create';
 import { FOOT_UP } from '../xeno/fours';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';
@@ -43,7 +43,7 @@ import { AHEAD, THROWN, counterOf, freeLeft, throwArm, throwOf, thrownOf } from 
 import { bombIn } from '../ninja/wind';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { fetched, pouchAt } from '../pouch';
+import { fetched, pouchAt } from './pouch';
 import { JOINT as J, REST, RESTS, axis, mul, rest, slerp, solve, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { FOOT_TIP } from '../xeno/limbs';

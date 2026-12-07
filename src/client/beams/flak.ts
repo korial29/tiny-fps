@@ -2,8 +2,8 @@
 // at the muzzles that lights the steel, and the smoke that curls out of the open breech. Soft
 // sprites of the rocket launcher's store (rocket/puffs.ts). No DOM, no GL.
 import { SMOKING, vents } from '../gun/flak/eject';
-import { LIGHT } from '../lights';
-import type { Light } from '../lights';
+import { LIGHT } from '../render/lights';
+import type { Light } from '../render/lights';
 import type { Vec3 } from '../mesh';
 import { KIND } from '../rocket/constants';
 import type { Puffs } from '../rocket/puffs';

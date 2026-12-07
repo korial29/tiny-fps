@@ -183,13 +183,13 @@ const BUDGETS = [
 // with the chunks it imports statically that its entry has not loaded already. A chunk with no
 // budget fails, and so does a budget whose chunk is no longer built.
 const LAZY = {
-  // The announcer's sprite, Ogg Opus then MP3 (audio.ts).
+  // The announcer's sprite, Ogg Opus then MP3 (sfx/audio.ts).
   opus: 41_216,
   mp3: 98_560,
   // The players' voices, the same two ways.
   'cast-opus': 148_992,
   'cast-mp3': 365_824,
-  // The character screen's tiles, hand-drawn pixel art (lobby.ts; the user, 2026-11-26).
+  // The character screen's tiles, hand-drawn pixel art (hud/lobby.ts; the user, 2026-11-26).
   'cast-art': 8_192,
   // The ships' predictive targeting (play/match.ts).
   targeting: 1_792,
@@ -234,7 +234,7 @@ const LAZY = {
   // 16,937 B with the skull's face, the camps' relief, ruff and knuckles (polish pass 5, 2026-12-01).
   // 20,564 B with its materials, its stairs and its walked bones (the user, 2026-12-04: raise it as needed).
   seraphfall: 23_552,
-  // Highline's look (highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
+  // Highline's look (highline/highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
   highline: 15_872,
 };

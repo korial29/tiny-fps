@@ -2,7 +2,7 @@ import { LIMB } from '../../shared/types';
 import { BUILD, JOINT as J, JOINTS, RESTS, mul, rest, solve, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
-import { CH, CHANNELS, eyes, KIND } from '../features';
+import { CH, CHANNELS, eyes, KIND } from '../face/features';
 import { room } from '../verts';
 import type { Out } from '../verts';
 

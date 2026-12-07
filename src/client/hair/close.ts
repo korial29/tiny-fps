@@ -3,7 +3,7 @@ import { HAIR_ROOT, HAIR_SPAN } from '../mesh';
 import { TOP } from '../skin/head';
 import { bindOf } from '../skin/pose';
 import { room } from '../verts';
-import { mesh } from '../store';
+import { mesh } from '../render/store';
 import { clamp } from './maths';
 import { STYLE, HEAD_SCALE } from './constants';
 import { LOCKS, SHELLS } from './shells';

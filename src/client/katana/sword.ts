@@ -1,12 +1,12 @@
-import { glow as lit, tri } from '../flag';
+import { glow as lit, tri } from '../flag/flag';
 import { button, grip } from '../gun/reload';
 import { dim, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
-import { ID, ORIGIN, mesh } from '../store';
-import type { Pieces } from '../store';
+import { ID, ORIGIN, mesh } from '../render/store';
+import type { Pieces } from '../render/store';
 import { katana } from './blade';
 import { BASE, BEHIND, C, S, TALL, TIP } from './constants';
 import { bend, rnd, sum } from './maths';

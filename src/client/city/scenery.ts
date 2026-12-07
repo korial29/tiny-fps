@@ -1,6 +1,6 @@
 // The city's scenery as the renderer reads it (maps/sceneries.ts): Highline's and the test
 // course's, whose chunk brings Highline's look (Decor.city).
-import { vision, zones } from '../vision';
+import { vision, zones } from '../render/vision';
 import { townOf } from '../render/scene';
 import type { MapScenery, ShaderDef } from '../render/scenery/types';
 import { trees } from './skyline';
@@ -12,7 +12,7 @@ const townly = (def: Pick<ShaderDef, 'scenery'>) =>
 
 export const CITY_SCENERY: MapScenery = {
   of: townly,
-  load: () => import('../highline').then(m => m.default()),
+  load: () => import('../highline/highline').then(m => m.default()),
   /**
    * The city (townOf()), the street under the brushes, the parks' trees, the runner's red and the
    * team zones; last Highline's small detail, laid out by the detail module, which draws it by distance.

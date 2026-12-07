@@ -4,7 +4,7 @@ import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns'
 import { powerOf } from '../../shared/gun';
 import { ROLE } from '../../shared/kit';
 import { wristComputer } from '../hunter/computer';
-import { pouch } from '../pouch';
+import { pouch } from '../soldier/pouch';
 import { blades, drape } from '../ninja/sash';
 import {
   GUN_ON,
@@ -52,7 +52,7 @@ import { FOOT_TIP } from '../xeno/limbs';
 import { HOOKED, lashOf, tail } from '../xeno/tail';
 import { PART, partsOf } from '../xeno/parts';
 import { CLOTH } from '../ninja/mask';
-import { expand, mesh } from '../store';
+import { expand, mesh } from '../render/store';
 import { FEET, clamp, made } from './constants';
 import { HUNTER_HAND, RAKE } from './fingers';
 import { hands, palmsOf } from './hands';

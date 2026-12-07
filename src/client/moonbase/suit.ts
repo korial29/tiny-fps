@@ -2,7 +2,7 @@
 // joint rings, a hard upper torso with its chest unit, the life support pack, gloves, boots and a
 // helmet with a gold visor, on a round lit stand.
 import { capsule, dress, place, segment } from '../mesh';
-import { lit } from '../brick';
+import { lit } from './brick';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { bevel } from './round';

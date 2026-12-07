@@ -64,7 +64,7 @@ What it would not change:
 
 - **The cost of the pixels.** At equal shaders the GPU does the same work: lighting, fog, water,
   caustics, MSAA and shadow maps.
-- **Simulation, prediction and networking.** They run in `src/shared` and `predict.ts`, and the
+- **Simulation, prediction and networking.** They run in `src/shared` and `play/predict.ts`, and the
   API does not reach them.
 - **Loading.** Shaders still compile and geometry is still built at load.
 

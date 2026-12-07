@@ -3,7 +3,7 @@ import { STYLE, STYLES } from './constants';
 import { cardsOf } from './strands';
 import { closeOf } from './close';
 import { CARD_BASE, CARD_STEP, GILT, GLOSS, HAIR_ROOT, HAIR_SPAN, SHINE } from '../mesh';
-import { swayOf } from '../store';
+import { swayOf } from '../render/store';
 
 /** A layer the shader would read as something other than hair: the body, a shine, a glow. */
 const other = (l: number) =>

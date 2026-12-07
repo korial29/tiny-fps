@@ -7,7 +7,7 @@
 // the elbow's. Built in the left forearm's frame (body.ts): y up the forearm from the wrist, the
 // bracer's back toward -x.
 import { HUNTER_CELLS } from '../../shared/constants/guns';
-import { glow, tri } from '../flag';
+import { glow, tri } from '../flag/flag';
 import { SHINE, STRIDE, TWILL } from '../mesh';
 import type { Vec3 } from '../mesh';
 import {

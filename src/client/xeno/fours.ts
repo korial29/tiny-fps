@@ -17,7 +17,7 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, JOINTS, PARENT, RESTS, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { neg } from '../shape/vec';
-import { damp } from '../spring';
+import { damp } from '../gait/spring';
 import { FOOT_TIP } from './limbs';
 import {
   FOOT_UP,

@@ -1,8 +1,8 @@
 // Who the Tesla gun shocks this frame, and how hard: those its bolts hold and those its ring drains.
 import type { PlayerState } from '../../shared/types';
 import { heightOf } from '../../shared/physics';
-import { LIGHT } from '../lights';
-import type { Light } from '../lights';
+import { LIGHT } from '../render/lights';
+import type { Light } from '../render/lights';
 import type { Vec3 } from '../mesh';
 import { DRAINED, GLOW, GLOWS, GLOW_RANGE, GLOW_RGB, HOLD } from './constants';
 

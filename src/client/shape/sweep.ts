@@ -5,7 +5,7 @@
 // body/fingers.ts tube() and rover/mesh.ts loft(); each function keeps the operation order of the
 // call site named on it, so that site ports with the same floats.
 import { TAU } from '../../shared/physics';
-import { tri } from '../flag';
+import { tri } from '../flag/flag';
 import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';

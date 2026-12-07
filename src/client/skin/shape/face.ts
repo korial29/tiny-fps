@@ -9,7 +9,7 @@ import {
   lidEdge,
   lipLine,
   white,
-} from '../../features';
+} from '../../face/features';
 import {
   FLESH,
   WHITE,

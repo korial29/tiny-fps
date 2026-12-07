@@ -1,8 +1,8 @@
 import { place } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
-import { mesh } from '../../store';
-import type { Pieces } from '../../store';
+import { mesh } from '../../render/store';
+import type { Pieces } from '../../render/store';
 import type { Quat } from '../../rig';
 import { harpoonParts } from './parts';
 import { HARPOON_BACK, HARPOON_GONE, HARPOON_RACK } from './constants';

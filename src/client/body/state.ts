@@ -7,7 +7,7 @@ import { createFours } from '../xeno/fours';
 import { createSwim } from '../xeno/swim/swim';
 import { firsts, pressAt } from '../gun/reload';
 import type { Vec3 } from '../mesh';
-import { createTrail } from '../trail';
+import { createTrail } from '../katana/trail';
 import type { BowView } from '../ninja/view';
 import { newWind } from '../ninja/wind';
 import type { Wind } from '../ninja/wind';

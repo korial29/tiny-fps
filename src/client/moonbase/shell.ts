@@ -2,7 +2,7 @@
 import { HEAD, MODULES, MOUTHS, ROOM, TUBES, WALL } from '../../shared/moonbase';
 import { TAU } from '../../shared/physics';
 import { STRIDE, dress, place, segment, smooth } from '../mesh';
-import { UP, box, face, lit } from '../brick';
+import { UP, box, face, lit } from './brick';
 import { glaze } from '../glass/glaze';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';

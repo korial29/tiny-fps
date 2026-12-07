@@ -6,7 +6,7 @@ import { reaping } from '../../../shared/ninja/hook';
 import { KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { SURVIVAL_DOWN } from '../../../shared/survival';
-import { db } from '../../audio';
+import { db } from '../../sfx/audio';
 import { blowOf } from '../../gait/fists';
 import { charge, handOf } from '../../gun/reload';
 import { hookIn } from '../../ninja/kusarigama/view';

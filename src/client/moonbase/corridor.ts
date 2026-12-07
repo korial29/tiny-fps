@@ -4,7 +4,7 @@
 // two pipes along the ceiling's edge. Drawn only: the frames stand 0.2 m proud of the walls.
 import { TUBES, HEAD, WALL } from '../../shared/moonbase';
 import { capsule, dress, segment } from '../mesh';
-import { face, lit } from '../brick';
+import { face, lit } from './brick';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { INK, IRON, RED, TRIM } from './constants';

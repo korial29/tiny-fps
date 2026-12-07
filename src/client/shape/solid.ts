@@ -3,7 +3,7 @@
 // render/prims/box.ts boxFaces()), and from the discs of hunter/harpoon/lathe.ts, flag.ts,
 // beams/geometry.ts and moonbase/moonhull.ts. The capsule is mesh.ts capsule(), the drum
 // render/prims/drum.ts; the rod and the ring are in shape/lathe.ts.
-import { tri } from '../flag';
+import { tri } from '../flag/flag';
 import type { Vec3 } from '../mesh';
 import { boxFaces } from '../render/prims/box';
 import { quadTris } from '../render/prims/quad';

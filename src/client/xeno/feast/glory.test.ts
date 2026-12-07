@@ -5,7 +5,7 @@ import { LIMB } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { inv } from '../../body/constants';
 import { FEAST } from './constants';
-import { KILLCAM } from '../../killcam';
+import { KILLCAM } from '../../play/killcam';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, mul, turn } from '../../rig';
 import type { solve } from '../../rig';

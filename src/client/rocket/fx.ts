@@ -3,8 +3,8 @@
 import { BOUNCER } from '../../shared/rocket/constants';
 import { rocketOf } from '../../shared/rocket/shells';
 import type { Orb } from '../beams';
-import { LIGHT } from '../lights';
-import type { Light } from '../lights';
+import { LIGHT } from '../render/lights';
+import type { Light } from '../render/lights';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { BALL, CAN, FLAME, FLASH, KIND, TRAIL, WISP } from './constants';

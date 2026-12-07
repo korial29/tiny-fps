@@ -1,6 +1,6 @@
 import { TAU } from '../../shared/physics';
-import { face } from '../brick';
-import { glow } from '../flag';
+import { face } from '../moonbase/brick';
+import { glow } from '../flag/flag';
 import { cross, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { C, EARTH, SKY } from './constants';

@@ -5,7 +5,7 @@ import { onChain } from '../../shared/ninja/grapple';
 import { TOWARD, floored } from '../../shared/physics';
 import { FALL, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { damp, sway } from '../spring';
+import { damp, sway } from './spring';
 import type { Floor, Seat } from './types';
 import { SOLE, arc, clamp, ease, rnd, roll } from './maths';
 import type { Key } from './moves';

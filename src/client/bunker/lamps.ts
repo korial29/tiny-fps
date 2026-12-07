@@ -2,8 +2,8 @@
 // draws them), the nearest few to the eye, cold white; red and pulsing while a strike counts down,
 // with a red beam sweeping round the computer room. In the main bundle: no mesh here.
 import { BUNKER, CEIL, ZED, turn, veer } from '../../shared/beach';
-import { LIGHT } from '../lights';
-import type { Light } from '../lights';
+import { LIGHT } from '../render/lights';
+import type { Light } from '../render/lights';
 import type { Vec3 } from '../mesh';
 import {
   ALARM,

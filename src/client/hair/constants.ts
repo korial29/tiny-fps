@@ -1,4 +1,4 @@
-import { hash } from '../features';
+import { hash } from '../face/features';
 
 export const STYLE = { PONYTAIL: 0, BOB: 1, BUN: 2, BRAID: 3, UNDERCUT: 4 } as const;
 export const STYLES = Object.keys(STYLE).length;

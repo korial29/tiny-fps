@@ -7,7 +7,7 @@
 // plates in the team's colour darkened, the rest black iron. x right, y up, -z the nose, the
 // origin at the body's centre.
 import { GUNS } from '../../shared/rover/constants';
-import { GLOW, glow } from '../flag';
+import { GLOW, glow } from '../flag/flag';
 import { STRIDE, add, dress, smooth } from '../mesh';
 import { LENS } from '../rover/constants';
 import { LINK, P, TUBE, loft, panel, rod } from '../rover/mesh';

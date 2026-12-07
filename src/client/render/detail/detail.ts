@@ -3,7 +3,7 @@
 // renderer then draws it with createDetail() (render/ground.ts) and builds the simple program
 // (flat.ts, Programs.flat) for that level only. Fine pieces are drawn in tiles near the eye only,
 // their stand-ins past it (tiles.ts). See docs/PERFORMANCE.md rule 16.
-import { cells, seen } from '../../cells';
+import { cells, seen } from '../cells';
 import { STRIDE } from '../../mesh';
 import type { Programs } from '../programs';
 import type { FlatMaterial } from './flat';

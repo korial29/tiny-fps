@@ -3,7 +3,7 @@ import { ROOFTOPS } from '../../shared/map';
 import { TEX } from '../../shared/types';
 import { build } from '../../shared/world';
 import { STRIDE } from '../mesh';
-import { LIGHT, MAX_LIGHTS, MAX_SHADOWS } from '../lights';
+import { LIGHT, MAX_LIGHTS, MAX_SHADOWS } from './lights';
 import {
   MAX_PIXELS,
   MAX_TINTS,
@@ -19,8 +19,8 @@ import {
 } from '../render';
 import { trees } from '../city/skyline';
 import { street } from '../city/street';
-import { LAYERS } from '../textures';
-import { vision, zones } from '../vision';
+import { LAYERS } from './textures';
+import { vision, zones } from './vision';
 import { brush, worldOf, spot } from '../../../test/render';
 
 describe('SPEC', () => {

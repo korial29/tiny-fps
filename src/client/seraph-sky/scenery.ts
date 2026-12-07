@@ -2,13 +2,13 @@
 // layers, and what it brings to the shaders (docs/SERAPH.md).
 import { landOf } from '../render/scenery/land';
 import type { MapScenery } from '../render/scenery/types';
-import { drive } from '../tasks';
+import { drive } from '../render/tasks';
 import { SERAPH_HAZE, SERAPH_HEAD, SERAPH_SKY, SERAPH_TONE, SERAPH_UNDER } from './glsl';
 import { ABYSS_LAYER } from './data';
 
 export const SERAPH_SCENERY: MapScenery = {
   of: def => def.scenery === 'seraph',
-  load: () => import('../seraphfall').then(m => drive(m.default())),
+  load: () => import('../seraph/seraphfall').then(m => drive(m.default())),
   // Its brushes are ghosts, the angel drawn over them is its chunk's (seraph/); last the feathers
   // nobody stands on, drawn see-through.
   scenery: (world, d) => landOf(world, [d.land], [{ role: 'veil', v: d.veil ?? [] }]),

@@ -15,8 +15,8 @@ import { grow } from '../gun/flak/shape';
 import { BROUGHT, RELEASE } from '../gun/reload';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { mesh } from '../store';
-import type { Pieces } from '../store';
+import { mesh } from '../render/store';
+import type { Pieces } from '../render/store';
 import type * as Hands from './hands';
 
 /** The hands' vertices of the last draw, as hands() appended them. */

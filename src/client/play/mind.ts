@@ -1,6 +1,6 @@
 import { KEY } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { dashing, felled, strain } from '../expression';
+import { dashing, felled, strain } from '../face/expression';
 import { mood } from '../face/mood';
 import type { createHud } from '../hud/create';
 import { FELL } from './constants';

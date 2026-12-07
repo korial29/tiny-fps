@@ -4,8 +4,8 @@ import { BEAD } from './back';
 import { DENSE, FRAMES, bent, straightOf } from './bend';
 import { DOWN, HOOKED, firstOf, shapeOf, sweep } from './tail';
 import type { Lash } from './tail';
-import { stored } from '../store';
-import type { Pieces } from '../store';
+import { stored } from '../render/store';
+import type { Pieces } from '../render/store';
 import { Verts } from '../verts';
 
 type Vec = number[];

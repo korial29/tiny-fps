@@ -3,7 +3,7 @@ import { MAX_PITCH } from '../../shared/constants/core';
 import { PLASMA_R, PLASMA_SPEED, RECOIL, NADE, NADE_COOL } from '../../shared/constants/guns';
 import type { PlayerState } from '../../shared/types';
 import { CATCH, TRAIL } from './balls';
-import { createCombat } from '../combat';
+import { createCombat } from '.';
 import { aimed, focus, tip } from '../gun/held';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';

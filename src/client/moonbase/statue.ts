@@ -5,7 +5,7 @@
 import { CONSOLE_BOX, CRATES, PARAPETS } from '../../shared/moonbase';
 import type { Brush } from '../../shared/world';
 import { capsule, dress, segment } from '../mesh';
-import { face, lit } from '../brick';
+import { face, lit } from './brick';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { C, CYAN, INK, SNOW, TOP, TRIM } from './constants';

@@ -1,11 +1,11 @@
-import { tri } from '../flag';
+import { tri } from '../flag/flag';
 import { STRIDE, TWILL, cross, place } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
-import { ORIGIN, mesh } from '../store';
-import type { Pieces } from '../store';
+import { ORIGIN, mesh } from '../render/store';
+import type { Pieces } from '../render/store';
 import { facets } from '../shape/sweep';
 import { clamp } from '../../shared/maths/clamp';
 import { ease } from '../shape/ease';

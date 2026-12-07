@@ -1,5 +1,5 @@
 import { JOINT as J } from '../../rig';
-import { KIND } from '../../features';
+import { KIND } from '../../face/features';
 import { FLESH, SHADE, section, nape, step, clamp } from '../head';
 import { put } from './context';
 import { tri } from './patch';

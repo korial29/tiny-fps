@@ -3,7 +3,7 @@
 import type { WorldDef } from '../../shared/world';
 import { landOf } from '../render/scenery/land';
 import type { MapScenery } from '../render/scenery/types';
-import { drive } from '../tasks';
+import { drive } from '../render/tasks';
 import { GRASS_FAR, GRASS_REACH, GRASS_TILE, GROVE_FAR, GROVE_NEAR } from './constants';
 import {
   BEACH_HEAD,
@@ -20,7 +20,7 @@ import { plumes } from './smoke';
 
 export const BEACH_SCENERY: MapScenery = {
   of: def => def.scenery === 'beach',
-  load: (def: WorldDef) => import('../landfall').then(m => drive(m.default(def))),
+  load: (def: WorldDef) => import('./landfall').then(m => drive(m.default(def))),
   // The sand and the wreck, then the layers drawn apart: the undergrowth, the canopy's glass, the
   // smoke and fires, and the sea last, after what stands in it.
   scenery: (world, d) => ({

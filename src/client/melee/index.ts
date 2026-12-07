@@ -5,9 +5,9 @@
 import { heightOf } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
-import type { Audio } from '../audio';
+import type { Audio } from '../sfx/audio';
 import type { Tracer } from '../beams';
-import type { Effects } from '../effects';
+import type { Effects } from '../play/effects';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
 import type { Out } from '../verts';

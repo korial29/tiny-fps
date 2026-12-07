@@ -16,8 +16,8 @@ import {
   lookIn,
   lookOf,
   toneOf,
-} from '../features';
-import { POSE, expression } from '../expression';
+} from '../face/features';
+import { POSE, expression } from '../face/expression';
 import { JACKET, dist, FLESH_, LIP_ } from '../../../test/skin';
 
 describe('skin', () => {

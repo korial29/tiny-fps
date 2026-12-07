@@ -1,5 +1,5 @@
 import { LIMB } from '../../../shared/types';
-import { CHANNELS, shift } from '../../features';
+import { CHANNELS, shift } from '../../face/features';
 import { onHead } from '../head';
 import type { Skin } from '../lofts';
 import type { Shape } from './types';

@@ -375,7 +375,7 @@ at x 80 the sand rises toward the node at x 84 and a wheel there sat 8 cm high.
   lasers, 10 HP, wreck and respawn, under Landfall's full gravity. No gameplay rule changed.
 - **The look is its own** (`src/client/buggy/`, built in `rover()`'s `look`, `Look` in
   `src/client/rover/draw.ts`): an armoured buggy (see below, 2026-11-28). Landfall's chunk brings
-  it (`Decor.car`, `landfall.ts`): nothing in the main bundle.
+  it (`Decor.car`, `landfall/landfall.ts`): nothing in the main bundle.
 - **The client's rover model** moved to `src/client/rover/` (`constants`, `mesh`, `parts`,
   `body`, `draw`), `src/client/rover/`; the moon's rover draws as before
   (`MOON_LOOK`, the default).
@@ -563,7 +563,7 @@ no collision, no rule.
 ## The seabed and the swimmer's arms (the user, 2026-11-27)
 
 - **The seabed** (`src/client/seabed/`): pebbles, shells and laminaria in the lagoon, built once
-  with the land (`landfall.ts`) and mirrored about the centre line. Pebbles lie in tight groups
+  with the land (`landfall/landfall.ts`) and mirrored about the centre line. Pebbles lie in tight groups
   over the shallows and the wet sand (grey granite, sandy brown, pale quartz, the volcano's dark
   basalt); shells, scallops with ribs and pointed whelks, mostly near the waterline where the swash
   leaves them; laminaria in clumps of 6 to 11 blades wherever the bed is at least 1.2 m deep, each
@@ -635,7 +635,7 @@ design in the spirit of a TV mystery bunker; the logo on its screen is our own e
   `StationDef.front` (toward -z).
 - **The mission**: the station's rules (`Station` in `station.ts`, READY, ARMED, STRUCK, COOL;
   60 s, 15 s, 90 s). Pressing shows the DARMA PROJECT logo and the countdown on the terminal;
-  at 0 a blinding flash (`fx.blind(true)`, `FLASH` in `effects.ts`) kills the enemy, who respawns
+  at 0 a blinding flash (`fx.blind(true)`, `FLASH` in `play/effects.ts`) kills the enemy, who respawns
   after the hold ("BURNT BY THE FLASH").
 - **Bots** (`room/bunker.ts`, `bunkerErrands()`, from `SORTIE_AFTER`): one bot a team, the nearest
   to the console, walks in (`walkIn()` in `sortie.ts`, no car: `ride()` refuses for the station).
@@ -783,7 +783,7 @@ rows over a 5 m wall. The lagoon engine was a bare cylinder.
   stand on it), with the intake lip, duct, spinner, 22 twisted blades (some bent or snapped), the
   exhaust plug, torn petals, soot and the team band. `arch` left `debris.ts`.
 - **Cost**: islets (both halves and the spires) 38,994 → 59,556 vertices; the engine 474 → 4,572
-  each, so the debris is 45,930 (budget in `hulk.test.ts` 38,500 → 46,500, agreed by the user).
+  each, so the debris is 45,930 (budget in `hulk/hulk.test.ts` 38,500 → 46,500, agreed by the user).
   Static geometry: the frame time was not measured.
 - **Test**: `client/jungle/islet.test.ts` checks that no column or spire is pointed at its base
   (as wide at the water as up its walls, wider still 1 m under it) and that no vertex over 0.5 m

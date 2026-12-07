@@ -8,7 +8,7 @@ import { spawn } from '../../shared/physics';
 import { CUT, KEY } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { build } from '../../shared/world';
-import { createCombat } from '../combat';
+import { createCombat } from '.';
 import { pressAt } from '../gun/reload';
 import { SOUND } from '../sfx/sounds';
 import { VIEW, WORLD, cutting, player, setup } from './testing';

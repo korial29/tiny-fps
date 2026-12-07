@@ -6,8 +6,8 @@
 import { TAU } from '../../shared/physics';
 import { COMMAND, HULL, PARTS } from '../../shared/station';
 import type { StationDef } from '../../shared/station';
-import { face } from '../brick';
-import { glow } from '../flag';
+import { face } from '../moonbase/brick';
+import { glow } from '../flag/flag';
 import type { Vec3 } from '../mesh';
 import { hole } from './command';
 import { sinHash } from '../shape/sinhash';

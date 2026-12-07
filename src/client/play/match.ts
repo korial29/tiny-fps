@@ -7,18 +7,18 @@ import type { Choice, SocketLike } from '../../shared/types';
 import { AIRS } from '../sfx/air';
 import { SONGS } from '../sfx/music';
 import { build } from '../../shared/world';
-import { createAudio, savedMute, toggleMute } from '../audio';
+import { createAudio, savedMute, toggleMute } from '../sfx/audio';
 import { createHud } from '../hud/create';
-import { createWatch } from '../watch';
-import { createInput, WEAPON } from '../input';
-import { createPredictor } from '../predict';
-import { createPacing } from '../pacing';
+import { createWatch } from './watch';
+import { createInput, WEAPON } from './input';
+import { createPredictor } from './predict';
+import { createPacing } from './pacing';
 import { BARE, createRenderer } from '../render';
-import { STEPS } from '../loading';
-import { createLobby } from '../lobby';
+import { STEPS } from '../hud/loading';
+import { createLobby } from '../hud/lobby';
 import type { Overture } from '../overture/overture';
 import type { Renderer } from '../render';
-import { targetingPhysics } from '../targeting-physics';
+import { targetingPhysics } from '../vehicle/targeting-physics';
 import { SHELL } from './shell';
 import { createHunter } from './hunter';
 import { createMind } from './mind';
@@ -80,7 +80,7 @@ export const play = (
 
   const world = build(looked(mapOf(key)));
   if (world.def.rovers?.length || world.def.ships?.length) {
-    import('../targeting')
+    import('../vehicle/targeting')
       .then(
         ({ createTargeting }) => (s.targeting = createTargeting(screen, world, targetingPhysics)),
       )

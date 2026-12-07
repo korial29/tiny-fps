@@ -1,5 +1,5 @@
 import { STRIDE } from '../mesh';
-import { data, filled, stored, used } from '../store';
+import { data, filled, stored, used } from './store';
 import type { Verts } from '../verts';
 import { TAIL, TEXELS } from './constants';
 

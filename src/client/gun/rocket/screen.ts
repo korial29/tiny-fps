@@ -1,7 +1,7 @@
 // The rocket launcher's screen: six small lights on the collar's black glass, one a barrel, lit
 // for each rocket loaded for the volley.
 import { ROCKET_TUBES } from '../../../shared/rocket/constants';
-import { glow as lit, tri } from '../../flag';
+import { glow as lit, tri } from '../../flag/flag';
 import type { Vec3 } from '../../mesh';
 import { SLOPE } from './collar';
 import { LIFT, OFF, ON, R, STEP, V } from './data';

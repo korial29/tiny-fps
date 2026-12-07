@@ -2,8 +2,8 @@
 // the palms' own (palms/leaves.ts), so the two cannot drift apart.
 
 import { FOLIAGE_SHADOW } from '../../foliage/layers';
-import { MAX_LIGHTS, MAX_SHADOWS } from '../../lights';
-import { LAYERS } from '../../textures';
+import { MAX_LIGHTS, MAX_SHADOWS } from '../lights';
+import { LAYERS } from '../textures';
 import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, MAX_TINTS, SHADOW } from '../constants';
 import { hook } from '../scenery/registry';
 import { SPEC } from './vert';

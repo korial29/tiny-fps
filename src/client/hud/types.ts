@@ -1,7 +1,7 @@
 import type { Row } from '../deathmatch/ranking';
 import type { Result } from '../../shared/protocol/text';
 import type { Choice, Snapshot } from '../../shared/types';
-import type { Mark } from '../marks';
+import type { Mark } from './marks';
 
 /** What the end screen shows: the final captures and what each player did. */
 export interface Summary {

@@ -14,7 +14,7 @@ import { Room } from '../src/shared/room';
 import { EV, KEY, MODE } from '../src/shared/types';
 import { build } from '../src/shared/world';
 import { Sim } from './pilot';
-import { createPredictor } from '../src/client/predict';
+import { createPredictor } from '../src/client/play/predict';
 import type { Conn, Input, PlayerState } from '../src/shared/types';
 import type { WorldDef } from '../src/shared/world';
 import * as lines from './lines';

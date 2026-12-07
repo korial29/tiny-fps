@@ -7,7 +7,7 @@ import type { Vec3 } from '../mesh';
 import { body } from '../skin/pose';
 import { hands } from '../body/hands';
 import { HUNTER_HAND } from '../body/fingers';
-import { KIND } from '../features';
+import { KIND } from '../face/features';
 import { JOINT as J, JOINTS, rest, solve } from '../rig';
 import { Verts } from '../verts';
 import {

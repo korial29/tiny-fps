@@ -2,10 +2,10 @@
 import { lobbed } from '../../shared/plasma';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
-import type { Audio, Loop } from '../audio';
+import type { Audio, Loop } from '../sfx/audio';
 import type { Balls } from './balls';
 import type { Tracer } from '../beams';
-import type { Effects } from '../effects';
+import type { Effects } from '../play/effects';
 import type { Duel, DuelOut } from '../duel/cues';
 import { aimed, focus, tip } from '../gun/held';
 import { firsts, handOf } from '../gun/reload';

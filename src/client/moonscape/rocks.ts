@@ -4,7 +4,7 @@ import { TAU } from '../../shared/physics';
 import { TEX } from '../../shared/types';
 import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { stone } from '../stone';
+import { stone } from '../shape/stone';
 import { hash } from '../../shared/maths/hash';
 import { noise } from '../../shared/maths/noise';
 

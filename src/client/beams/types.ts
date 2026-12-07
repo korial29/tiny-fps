@@ -1,6 +1,6 @@
 // What the tracer draws and its interface.
 import type { FlakFx } from './flak';
-import type { Light } from '../lights';
+import type { Light } from '../render/lights';
 import type { Vec3 } from '../mesh';
 import type { RocketFx } from '../rocket/fx';
 import type { Victim } from '../tesla/victims';

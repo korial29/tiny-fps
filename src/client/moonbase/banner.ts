@@ -3,7 +3,7 @@
 // with a gilt edge and a pointed foot, the team's emblem on them flat (red's ram, blue's eagle),
 // each turned toward the door. Outdoors, with their true normals; drawn only, 0.25 m off the wall.
 import { capsule, dress, place, segment } from '../mesh';
-import { face, lit } from '../brick';
+import { face, lit } from './brick';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { CX, CZ, R } from './constants';

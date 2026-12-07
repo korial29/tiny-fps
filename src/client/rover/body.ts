@@ -1,6 +1,6 @@
 // The rover's body: the nose, the tub, the power unit, the hoops, the seats, the dish and the guns.
 import { GUNS } from '../../shared/rover/constants';
-import { GLOW, glow } from '../flag';
+import { GLOW, glow } from '../flag/flag';
 import { STRIDE, add, aim, dress, place, smooth } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { A, ALU, DARK, GOLD, LAMP, LENS, SCREEN, STEEL, TAIL, TOWER, WHITE } from './constants';

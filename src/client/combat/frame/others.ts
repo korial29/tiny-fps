@@ -9,7 +9,7 @@ import { eyeHeight } from '../../../shared/physics';
 import { lobbed } from '../../../shared/plasma';
 import { rocketed } from '../../../shared/repeater/rounds';
 import type { PlayerState } from '../../../shared/types';
-import { db } from '../../audio';
+import { db } from '../../sfx/audio';
 import { blowOf, blowing } from '../../gait/fists';
 import { handOf } from '../../gun/reload';
 import { basis } from '../../mesh';

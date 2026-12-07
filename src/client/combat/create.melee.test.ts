@@ -5,7 +5,7 @@ import { HEAVY_MAX } from '../../shared/constants/blade';
 import { swingOf } from '../../shared/blade';
 import { CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { createCombat } from '../combat';
+import { createCombat } from '.';
 import { SOUND } from '../sfx/sounds';
 import { VIEW, WORLD, cutting, player, setup } from './testing';
 

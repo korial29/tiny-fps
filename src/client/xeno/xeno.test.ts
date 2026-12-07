@@ -1,28 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { ROLE } from '../shared/kit';
-import { STILL } from '../shared/physics';
-import { MODE } from '../shared/types';
-import type { PlayerState } from '../shared/types';
-import { MOVE, MOVES } from './gait/moves';
-import { createGait } from './gait/create';
-import { JOINT as J, JOINTS, rest, solve, turn } from './rig';
-import { KIND } from './face/features';
-import { REGION } from './skin/head';
-import { beast, body, skin } from './skin/pose';
-import { animate } from './soldier/animate';
-import { createRunner } from './soldier/runner';
-import { stance } from './soldier/stance';
-import { FIN, backOf } from './xeno/back';
-import { FOOT_TIP, elbow, heel, metatarsal, sinews, toes } from './xeno/limbs';
-import { HEAD, skull } from './xeno/head';
-import { HOOKED, lashOf, tail } from './xeno/tail';
-import { ribs } from './xeno/body';
-import { teeth } from './xeno/mouth';
-import type { Lash } from './xeno/tail';
-import { STING, TAILS } from '../shared/constants/health';
-import { SHINE, STRIDE } from './mesh';
-import type { Vec3 } from './mesh';
-import type { Quat } from './rig';
+import { ROLE } from '../../shared/kit';
+import { STILL } from '../../shared/physics';
+import { MODE } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
+import { MOVE, MOVES } from '../gait/moves';
+import { createGait } from '../gait/create';
+import { JOINT as J, JOINTS, rest, solve, turn } from '../rig';
+import { KIND } from '../face/features';
+import { REGION } from '../skin/head';
+import { beast, body, skin } from '../skin/pose';
+import { animate } from '../soldier/animate';
+import { createRunner } from '../soldier/runner';
+import { stance } from '../soldier/stance';
+import { FIN, backOf } from './back';
+import { FOOT_TIP, elbow, heel, metatarsal, sinews, toes } from './limbs';
+import { HEAD, skull } from './head';
+import { HOOKED, lashOf, tail } from './tail';
+import { ribs } from './body';
+import { teeth } from './mouth';
+import type { Lash } from './tail';
+import { STING, TAILS } from '../../shared/constants/health';
+import { SHINE, STRIDE } from '../mesh';
+import type { Vec3 } from '../mesh';
+import type { Quat } from '../rig';
 
 const ID: Quat = [0, 0, 0, 1];
 const O: Vec3 = [0, 0, 0];
@@ -300,8 +300,8 @@ describe('its pose', () => {
 
 describe('its blows on the arms', () => {
   it('swipes the left claws with the left arm and the right with the right, the tail with neither', async () => {
-    const { BLOW, STING } = await import('../shared/constants/health');
-    const { SIDE, TAIL_BLOW, blowOf, thrown } = await import('./gait/fists');
+    const { BLOW, STING } = await import('../../shared/constants/health');
+    const { SIDE, TAIL_BLOW, blowOf, thrown } = await import('../gait/fists');
     expect([SIDE[BLOW.CLAW_L], SIDE[BLOW.CLAW_R], SIDE[TAIL_BLOW]]).toEqual([-1, 1, 0]);
     // A tail's strike shares its cut with a fist's blow: the xenomorph's is the tail's.
     const p = { ...at({}), ammo: -1, swing: 12, cut: STING.STAB };
@@ -313,7 +313,7 @@ describe('its blows on the arms', () => {
 
 describe('its claws', () => {
   it('ends each finger and the thumb in a claw reaching past the bare hand’s fingertips, with no glove’s parts', async () => {
-    const { hand } = await import('./body/glove');
+    const { hand } = await import('../body/glove');
     const draw = (claws: boolean) => {
       const v: number[] = [];
       // At the origin, fingers along -y, half open.
@@ -345,8 +345,8 @@ describe('its claws', () => {
 
 describe('its face on the HUD', () => {
   it('has a head of its own in every frame, no eyes, and acid for its worst wounds', async () => {
-    const { FRAMES, LOOK, PALETTE, frame } = await import('./face/constants');
-    const { sprite } = await import('./face/sprite');
+    const { FRAMES, LOOK, PALETTE, frame } = await import('../face/constants');
+    const { sprite } = await import('../face/sprite');
     const has = (n: number, c: number) => sprite(n, LOOK.XENO).includes(PALETTE.indexOf(c));
     const [EYE, ACID] = [0xff3246ff, 0xff28e696];
     for (let n = 0; n < FRAMES; n++) {

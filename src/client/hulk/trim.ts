@@ -1,5 +1,6 @@
 import { DECKS, HULL as SHAPE, LINES, SHIP } from '../../shared/beach';
 import { hash } from '../../shared/maths/hash';
+import { blend } from '../shape/vec';
 import type { V, Mat } from './types';
 import { ink, MID, CEIL, FLAT, TRIM, WALL, SOOT, off, face, loft } from './common';
 import { SILL, lines, lining, stations } from './hull';
@@ -34,7 +35,7 @@ export const wall = (n: number, x: number, h: number, sg: number): V => {
   const i = Math.max(0, Math.min(l.findIndex(e => e > h) - 1, l.length - 2));
   const t = (h - l[i]) / (l[i + 1] - l[i]);
   const [a, b] = [lining(n, x, i, sg), lining(n, x, i + 1, sg)];
-  return a.map((v, k) => v + (b[k] - v) * t);
+  return blend(a, b, t);
 };
 
 /** Whether a flank of section n is torn anywhere from xa to xb between the heights a and b over the axis. */

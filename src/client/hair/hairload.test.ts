@@ -1,19 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MAPS } from '../shared/maps';
-import { spawn } from '../shared/physics';
-import { ROLE } from '../shared/kit';
-import { MODE } from '../shared/types';
-import { build } from '../shared/world';
-import { STYLES } from './hair/constants';
-import { STRIDE } from './mesh';
-import { createRenderer } from './render';
-import { animate } from './soldier/animate';
-import { soldier } from './soldier/draw';
-import type { Runner } from './soldier/types';
-import * as store from './store';
-import type { Pieces } from './store';
-import { Verts } from './verts';
+import { MAPS } from '../../shared/maps';
+import { spawn } from '../../shared/physics';
+import { ROLE } from '../../shared/kit';
+import { MODE } from '../../shared/types';
+import { build } from '../../shared/world';
+import { STYLES } from './constants';
+import { STRIDE } from '../mesh';
+import { createRenderer } from '../render';
+import { animate } from '../soldier/animate';
+import { soldier } from '../soldier/draw';
+import type { Runner } from '../soldier/types';
+import * as store from '../store';
+import type { Pieces } from '../store';
+import { Verts } from '../verts';
 
 // A GL that answers every call with an object and every constant with a number.
 const fakeGl = () =>

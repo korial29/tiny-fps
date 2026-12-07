@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { empty, reach } from '../../test/relief';
-import { STEP_H } from '../shared/constants/core';
-import { LAYOUT, MOON, PYLONS, rockMid, rockOf } from '../shared/moon';
-import { KICKERS, NX, NZ, S } from '../shared/moon/cracks';
-import { gap, mask } from '../shared/moon/rift';
-import { ground } from '../shared/relief';
-import { TEX } from '../shared/types';
-import { build } from '../shared/world';
-import { STRIDE } from './mesh';
-import { PEBBLES, RANGES, RANGE_COLS, SKY, heavens, moonscape, strewn } from './moonscape';
-import { rifted } from './moonscape/rift';
-import { FAR } from './render';
+import { empty, reach } from '../../../test/relief';
+import { STEP_H } from '../../shared/constants/core';
+import { LAYOUT, MOON, PYLONS, rockMid, rockOf } from '../../shared/moon';
+import { KICKERS, NX, NZ, S } from '../../shared/moon/cracks';
+import { gap, mask } from '../../shared/moon/rift';
+import { ground } from '../../shared/relief';
+import { TEX } from '../../shared/types';
+import { build } from '../../shared/world';
+import { STRIDE } from '../mesh';
+import { PEBBLES, RANGES, RANGE_COLS, SKY, heavens, moonscape, strewn } from '.';
+import { rifted } from './rift';
+import { FAR } from '../render';
 
 // The scenery as render.ts draws it: the stars and the Earth last.
 const v = moonscape(MOON).concat(heavens());

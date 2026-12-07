@@ -1,11 +1,11 @@
 // Tranquility's scenery (docs/MOON.md), loaded with its own chunk when a match starts on the moon:
 // the crater and its base, the station in orbit and the Earth. Nothing else imports these meshes.
-import type { WorldDef } from '../shared/world';
-import type { Decor } from './render';
-import { furnishing } from './moonbase';
-import { GLAZE } from './moonbase/mirror';
-import { HEAVENS, heavens, moonscaping } from './moonscape';
-import { hangar, satellite } from './station/satellite';
+import type { WorldDef } from '../../shared/world';
+import type { Decor } from '../render';
+import { furnishing } from '../moonbase';
+import { GLAZE } from '../moonbase/mirror';
+import { HEAVENS, heavens, moonscaping } from '.';
+import { hangar, satellite } from '../station/satellite';
 
 /**
  * The moon's ground drawn once, its runners' colours by key (render.ts palette), and its Earth

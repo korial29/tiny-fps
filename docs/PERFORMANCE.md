@@ -474,19 +474,27 @@ cells in place of 27 saved only 0.4 ms: the rest was the loop's weight on the wh
 The menu paints once the entry (`dist/index.js`) is fetched and run, so its gzip size is a first
 paint cost, not only a download. Measured on master with `npm run build && npm run size`:
 
-| Step (PR)                                                | Entry gzip | `classes` chunk | `weapons` chunk |
-| -------------------------------------------------------- | ---------- | --------------- | --------------- |
-| Before (2026-12-07)                                      | 433,759 B  | none            | none            |
-| The classes' models built once, in a lazy chunk (#663)   | 388,653 B  | 52,580 B        | none            |
-| Their per-frame pose code too (#664)                     | 359,577 B  | 81,466 B        | none            |
-| The melee hits and the wrecks, in a weapons chunk (#666) | 355,914 B  | 81,756 B        | 4,561 B         |
-| The tracer: beams, rockets, tesla, ninja's flight (#666) | 344,418 B  | 82,883 B        | 17,900 B        |
-| The vehicles: rovers, ships, dust, chase camera (#666)   | 336,482 B  | 83,227 B        | 26,634 B        |
+| Step (PR)                                                       | Entry gzip | `classes` chunk | `weapons` chunk |
+| --------------------------------------------------------------- | ---------- | --------------- | --------------- |
+| Before (2026-12-07)                                             | 433,759 B  | none            | none            |
+| The classes' models built once, in a lazy chunk (#663)          | 388,653 B  | 52,580 B        | none            |
+| Their per-frame pose code too (#664)                            | 359,577 B  | 81,466 B        | none            |
+| The melee hits and the wrecks, in a weapons chunk (#666)        | 355,914 B  | 81,756 B        | 4,561 B         |
+| The tracer: beams, rockets, tesla, ninja's flight (#666)        | 344,418 B  | 82,883 B        | 17,900 B        |
+| The vehicles: rovers, ships, dust, chase camera (#666)          | 336,482 B  | 83,227 B        | 26,634 B        |
+| The own body in first person (`body/`) (#667)                   | 322,605 B  | 83,589 B        | 40,623 B        |
+| The runners in third person (`soldier/`, `katana/`, ...) (#667) | 264,359 B  | 98,097 B        | 98,324 B        |
+| The guns (`gun/`, the racks and combat's reads) (#667)          | 228,954 B  | 117,720 B       | 132,543 B       |
 
-The entry lost 74 KB (17 %); the chunk loads in the background after the menu's first picture and
+The entry lost 205 KB (47 %). The two chunks share the runners' and the guns' common code in
+shared chunks, counted in each, so their sum overstates what is fetched; Landfall's and Seraphfall's
+chunks also count the kit's shape helpers the guns took out of the entry (`shape/emit.ts`,
+`grid.ts`, `sweep.ts`: +111 B and +806 B). The classes' chunk loads in the background after the menu's first picture and
 a match waits for it (`loadClasses()`, see [lazy chunks](ARCHITECTURE.md#lazy-chunks)). Moving the
 pose code behind `kit` costs one property lookup per call: the match frame's median stayed at
-~9.37 ms on the bench, before and after (2026-12-07).
+~9.37 ms on the bench, before and after (2026-12-07); so did moving the bodies and runners behind
+`arms` (13 runners and 3 own bodies: ~9.3 to 9.7 ms on master and the branch alike, the vertices
+bit-identical, 2026-12-07).
 
 Rules:
 
@@ -499,9 +507,7 @@ Rules:
 - Never degrade the look to save bytes (the user, 2026-12-07): the turntable sheets stay
   pixel-identical across a move.
 
-Next (agreed 2026-12-07): the weapons and vehicles (beams, craft, katana, rocket, vehicle, rover,
-tesla, ship, ~25 to 35 KB, with the ninja's flight, smoke and bomb fuse), then each map's decor into
-its map's chunk. Creating the room asynchronously, to take the maps' shared simulation out too, is
+Next (agreed 2026-12-07): each map's decor into its map's chunk. Creating the room asynchronously, to take the maps' shared simulation out too, is
 deferred.
 
 ## Rules for every change

@@ -3,6 +3,11 @@ import { BEACH, BUNKER, ZED } from '../../shared/beach';
 import { STRIDE } from '../mesh';
 import { corpse } from './corpse';
 import { SEAT } from './data/drawn';
+import { loadWeapons } from '../weapons/kit';
+
+// The dead man is a runner built through `arms` (weapons/kit.ts): its chunk in before he is,
+// at the file's collection rather than in the setup's beforeAll (test/weapons.ts).
+await loadWeapons();
 
 describe('the dead man at the console', () => {
   const o: number[] = [];

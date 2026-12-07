@@ -3,10 +3,35 @@
 // whatever it reaches only through here stays out of the entry. What the simulation, the
 // prediction or combat/ use stays in the entry.
 import { createTracer } from '../beams';
+import { createBody } from '../body/create';
 import { craft } from '../craft/assembly';
+import { ahead } from '../duel/clinch';
+import { cues } from '../duel/cues';
+import { sizeOf } from '../duel/near';
+import { drawDrops, fall } from '../gun/drops';
+import { FLAK_CUES, flakShut } from '../gun/flak';
+import { FLAK_MUZZLES } from '../gun/flak/constants';
+import { aimed, focus, tip } from '../gun/held';
+import { hunterGun, kindOf } from '../gun/kinds';
+import { railgun } from '../gun/railgun';
+import { CUES, charge, firsts, handOf, pressAt, swapOf } from '../gun/reload';
+import { NADE_MUZZLE, RIFLE_MUZZLE, rifle } from '../gun/rifle';
+import { LOAD_STEPS } from '../gun/rocket/cycle';
+import { launcherWhole } from '../gun/rocket/launcher';
+import { gun } from '../gun/sidearm';
+import { PARRY_IN } from '../katana/poses';
+import { sword } from '../katana/sword';
 import { createMelee } from '../melee';
 import { createPuffPass } from '../rocket/pass';
 import { grips, headlights, rolled, rover } from '../rover/draw';
+import { animate } from '../soldier/animate';
+import { soldier } from '../soldier/draw';
+import { hunterSteps, warmHunter } from '../soldier/hunter';
+import { PACK } from '../soldier/pack';
+import { rehearse } from '../soldier/rehearse';
+import { gloves } from '../soldier/hands';
+import { createRunner } from '../soldier/runner';
+import { stance } from '../soldier/stance';
 import { electrocute } from '../tesla/shock';
 import { victims } from '../tesla/victims';
 import { chasePitch, createChase } from '../vehicle/chase';
@@ -14,6 +39,61 @@ import { createDust } from '../vehicle/dust';
 import { createWrecks } from '../vehicle/wreck';
 
 export const weapons = {
+  // The own player's body in first person: its gait, arms, hands and what they hold (body/)
+  // (play/parts.ts).
+  createBody,
+  // The runners in third person (soldier/, katana/, duel/, ...): each one's state made and animated
+  // each frame and its body drawn (render/fill.ts), with the backpack's size (soldier/pack.ts) the
+  // helmets' map lays its lamp by; a portrait's runner (render/portrait.ts); the Hunter's pieces and
+  // the runners' poses built at the renderer's warm-up (render.ts, render/shots.ts); how long a
+  // blade takes to its block on a parry (katana/poses.ts, render.ts). Their numbers the entry reads
+  // stay in data files there (soldier/data/runner.ts GRIN, soldier/data/hunter.ts HUNTER_GEAR).
+  animate,
+  createRunner,
+  hunterSteps,
+  PACK,
+  PARRY_IN,
+  rehearse,
+  soldier,
+  warmHunter,
+  // Landfall's dead: the bunker's man, skinned and gloved on his solved skeleton
+  // (bunker/corpse.ts), and the airliner's pilot (hulk/pilot.ts, createRunner and soldier above);
+  // Landfall's chunk loads with this one (landfall/scenery.ts).
+  gloves,
+  stance,
+  // The guns (gun/, katana/sword.ts): each rack's turning weapon (render/props.ts); the cases and
+  // shells they drop (gun/drops.ts, render/fill.ts); what combat/ reads of the gun in a hand, its
+  // tip and aim, its reload's and swap's cues, a rail gun's charge, the muzzles, the rocket drum's
+  // steps (combat/state.ts, cues.ts, flak.ts, rocket.ts, frame/); the saber locks' cues and the
+  // feel of a clinch (duel/, combat/frame/world.ts, play/frame/feel.ts). The gun's colours the
+  // shaders read stay in the entry (gun/data/paint.ts, gun/flak/glsl.ts).
+  aimed,
+  ahead,
+  charge,
+  CUES,
+  cues,
+  drawDrops,
+  fall,
+  firsts,
+  FLAK_CUES,
+  FLAK_MUZZLES,
+  flakShut,
+  focus,
+  gun,
+  handOf,
+  hunterGun,
+  kindOf,
+  launcherWhole,
+  LOAD_STEPS,
+  NADE_MUZZLE,
+  pressAt,
+  railgun,
+  rifle,
+  RIFLE_MUZZLE,
+  sizeOf,
+  swapOf,
+  sword,
+  tip,
   // The tracer (beams/): the shots' beams, sparks and blasts, the rockets' flight and smoke
   // (rocket/), the tesla's bolts and rings (tesla/), the ninja's shuriken, bombs and smoke in
   // flight (ninja/flight.ts, smoke.ts, bomb/fuse.ts) (play/parts.ts).

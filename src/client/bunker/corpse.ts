@@ -22,9 +22,7 @@ import { JOINT as J, PARENT, axis, mul, solve, turn } from '../rig';
 import type { Quat } from '../rig';
 import { REGION, eyesOf, palette } from '../skin/head';
 import { body, skin } from '../skin/pose';
-import { createRunner } from '../soldier/runner';
-import { stance } from '../soldier/stance';
-import { gloves } from '../soldier/hands';
+import { arms } from '../weapons/kit';
 import { Verts } from '../verts';
 import type { Out } from '../station/kit';
 import { vert } from '../station/kit';
@@ -94,7 +92,7 @@ const seated = (o: number[], at: Vec3, floor: number, lying = false) => {
   };
   // The man, his hair short and thin on the skull: the few locks hang from it.
   const look = { role: 0, body: 0, hair: 1 };
-  const r = createRunner(p, undefined, 0, look, true);
+  const r = arms.createRunner(p, undefined, 0, look, true);
   for (let i = 0; i < 60; i++) {
     r.gait.update(p, 1 / 60);
   }
@@ -160,7 +158,7 @@ const seated = (o: number[], at: Vec3, floor: number, lying = false) => {
   r.face.w[CH.BLINK] = 1;
   r.face.w[CH.BLINK_MID] = 0;
   r.face.w[CH.JAW] = 0.4;
-  const { s } = stance(r);
+  const { s } = arms.stance(r);
   const colors = palette(SUIT, SCALP, eyesOf(p.id, look), false, SKIN, 0);
   for (const k of [REGION.PANTS, REGION.STRIPE, REGION.STRIPE_LOW, REGION.BELT]) {
     colors[k] = SUIT;
@@ -173,7 +171,7 @@ const seated = (o: number[], at: Vec3, floor: number, lying = false) => {
   // times longer to copy in every frame of the match (hulk/pilot.ts).
   const v = new Verts();
   skin(v, body(LOD, 0), s, colors, r.face.w);
-  gloves(v, r, s, colors, LOD, false);
+  arms.gloves(v, r, s, colors, LOD, false);
   for (let i = 0; i < v.length; i++) {
     o.push(v.a[i]);
   }

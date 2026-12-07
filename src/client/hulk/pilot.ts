@@ -4,8 +4,7 @@ import type { PlayerState } from '../../shared/types';
 import { JOINT as J, PARENT, axis, mul, solve } from '../rig';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { createRunner } from '../soldier/runner';
-import { soldier } from '../soldier/draw';
+import { arms } from '../weapons/kit';
 import { Verts } from '../verts';
 import { ink, o, off } from './common';
 import { ball, slab, turn } from './shapes';
@@ -42,7 +41,7 @@ export const captain = (x: number, y: number, z: number) => {
     ammo: 0,
     fists: true,
   };
-  const r = createRunner(p, undefined, 0, undefined, true);
+  const r = arms.createRunner(p, undefined, 0, undefined, true);
   for (let i = 0; i < 60; i++) {
     r.gait.update(p, DT);
   }
@@ -72,7 +71,7 @@ export const captain = (x: number, y: number, z: number) => {
   // array once through soldier() leaves its hot loops (hand(), skin()) polymorphic in V8, and the
   // own hands then took 30 times longer to copy in every frame of the match.
   const v = new Verts();
-  soldier(v, r, SHIRT, 1, false, false);
+  arms.soldier(v, r, SHIRT, 1, false, false);
   // Without the glow of the spare battery in his pouch (pouch.ts): the dead show no light.
   const a = v.a;
   for (let i = 0; i < v.length; i += 3 * STRIDE) {

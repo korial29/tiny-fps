@@ -4,6 +4,7 @@ import type { WorldDef } from '../../shared/world';
 import { landOf } from '../render/scenery/land';
 import type { MapScenery } from '../render/scenery/types';
 import { drive } from '../render/tasks';
+import { loadWeapons } from '../weapons/kit';
 import { GRASS_FAR, GRASS_REACH, GRASS_TILE, GROVE_FAR, GROVE_NEAR } from './constants';
 import {
   BEACH_HEAD,
@@ -20,7 +21,11 @@ import { plumes } from './smoke';
 
 export const BEACH_SCENERY: MapScenery = {
   of: def => def.scenery === 'beach',
-  load: (def: WorldDef) => import('./landfall').then(m => drive(m.default(def))),
+  // With the weapons' chunk (weapons/kit.ts): the bunker's dead man and the airliner's dead pilot
+  // are runners built through `arms` (bunker/corpse.ts, hulk/pilot.ts), so they share its code
+  // rather than pull the runners' code into this chunk too.
+  load: (def: WorldDef) =>
+    Promise.all([import('./landfall'), loadWeapons()]).then(([m]) => drive(m.default(def))),
   // The sand and the wreck, then the layers drawn apart: the undergrowth, the canopy's glass, the
   // smoke and fires, and the sea last, after what stands in it.
   scenery: (world, d) => ({

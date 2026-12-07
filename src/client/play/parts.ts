@@ -6,7 +6,6 @@ import { createAnnouncer } from './announce';
 import { db } from '../sfx/audio';
 import type { createAudio } from '../sfx/audio';
 import { createBalls } from '../combat/balls';
-import { createBody } from '../body/create';
 import { createCombat, voiceOf } from '../combat';
 import { createCrawl } from '../xeno/crawl';
 import { createDoors } from '../doors/doors';
@@ -52,7 +51,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle }: PartsDep
     const p = roster().find(q => q.id == id);
     return speakerOf(id, p?.body, roleOf(p?.role, world.def) == ROLE.NINJA);
   };
-  const body = createBody(world);
+  const body = arms.createBody(world);
   const crawl = createCrawl();
   const chase = arms.createChase(world);
   const killcam = createKillCam(world);

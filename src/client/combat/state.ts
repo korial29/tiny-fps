@@ -7,14 +7,13 @@ import type { Balls } from './balls';
 import type { Tracer } from '../beams';
 import type { Effects } from '../play/effects';
 import type { Duel, DuelOut } from '../duel/cues';
-import { aimed, focus, tip } from '../gun/held';
-import { firsts, handOf } from '../gun/reload';
-import { kindOf } from '../gun/kinds';
 import type { Hud } from '../hud/types';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
 import { createCues } from './cues';
 import type { Blade } from './types';
+import type { firsts } from '../gun/reload';
+import { arms } from '../weapons/kit';
 
 export type CombatAudio = Pick<Audio, 'play'> & Partial<Pick<Audio, 'loop'>>;
 export type CombatHud = Pick<Hud, 'vitals' | 'hit' | 'down' | 'banner'>;
@@ -102,7 +101,7 @@ export interface CombatState {
 
 /** The weapon in the hand of `p`: 0 the gun, 1 the katana, 2 the rail gun, -1 none. */
 /** Whether a player's swing is a blow of his fists: no weapon at all. */
-export const fists = (p?: Blade) => !!p && (!p.blade || !!p.fists) && handOf(p) < 0;
+export const fists = (p?: Blade) => !!p && (!p.blade || !!p.fists) && arms.handOf(p) < 0;
 
 /** The combat's state at its start, around its dependencies (createCombat's arguments). */
 export const createState = (
@@ -145,7 +144,11 @@ export const createState = (
     const d = p.railed || p.rifled || p.flaked || p.rocketed ? drawn?.(p.id) : undefined;
     return d
       ? [p.x + d[0], p.y + d[1], p.z + d[2]]
-      : tip(...aimed(p, focus(p, world)[0]), kindOf(p), hunter(p.id) && !!p.sided);
+      : arms.tip(
+          ...arms.aimed(p, arms.focus(p, world)[0]),
+          arms.kindOf(p),
+          hunter(p.id) && !!p.sided,
+        );
   };
   return {
     world,
@@ -161,7 +164,7 @@ export const createState = (
     cues,
     throwCue,
     gun,
-    fresh: firsts(),
+    fresh: arms.firsts(),
     pending: [],
     thrown: [],
     pinged: { ping: -Infinity, n: 0 },

@@ -6,6 +6,11 @@ import { battery, cell, kit, packsOf, rack, rackSetOf, racks, vest } from './pro
 import type { RackSet } from './props';
 import { KITS, ROLE } from '../../shared/kit';
 import { apart, unfolded } from '../../../test/store';
+import { loadWeapons } from '../weapons/kit';
+
+// The racks' weapons are built through `arms` (weapons/kit.ts), some while this file is collected:
+// their chunk in first, rather than in the setup's beforeAll (test/weapons.ts).
+await loadWeapons();
 
 const PACKS: Vec3[] = [
   [1, 0, 0],

@@ -9,7 +9,7 @@ import {
   SKIN_LAYER,
   WEAVE,
 } from '../../mesh';
-import { ARC } from '../../gun/paint';
+import { ARC } from '../../gun/data/paint';
 import { DIST_FADE_VERT, INST_VERT, INST_VERT_HEAD, INST_VERT_INIT } from '../../instances/glsl';
 import { JOINTS } from '../../rig';
 import { BARE_REGIONS } from '../../skin/pose';

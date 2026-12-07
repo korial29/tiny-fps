@@ -13,14 +13,13 @@ import { db } from '../sfx/audio';
 import type { Audio } from '../sfx/audio';
 import type { Balls } from './balls';
 import type { Tracer } from '../beams';
-import { CUES, pressAt, swapOf, handOf } from '../gun/reload';
-import { FLAK_CUES } from '../gun/flak';
 import type { Vec3 } from '../mesh';
 import { HARPOON_RACK } from '../hunter/harpoon/constants';
 import { SOUND } from '../sfx/sounds';
 import { RELOADS, CRACKLE, WAIL, HEAVY_CUE, FIST_CUE, WHOOSH, RAKE, SWISH } from './constants';
 import { voiceOf } from './events';
 import type { Blade } from './types';
+import { arms } from '../weapons/kit';
 
 /** How charged a shot of `power` is, 0 to 1. */
 export const heat = (power = 1) => (power - 1) / (CHARGE_MAX - 1);
@@ -240,10 +239,10 @@ export const createCues = (
   const boot = (id: number, at: Vec3 | undefined, g: number, r: number, first: number) =>
     first < 0
       ? audio.play(id, at, db(g), r)
-      : later.push([clock + 1000 * pressAt(first), id, at, g, r]);
+      : later.push([clock + 1000 * arms.pressAt(first), id, at, g, r]);
   /** The sounds of a swap as it passes its cues (CUES), the boot of a gun that comes to hand or whose swap is done, and the hiss of an overheating, at `at`. */
   const reloads = (was: Blade, now: Blade, at?: Vec3, first = -1, harpoon = false) => {
-    const [a, b, r] = [swapOf(was), swapOf(now), +!!now.railed];
+    const [a, b, r] = [arms.swapOf(was), arms.swapOf(now), +!!now.railed];
     if (harpoon) {
       // The Hunter's harpoon racks its next bolt in from behind (harpoonFeed(), from HARPOON_RACK);
       // his shoulder cannon reloads in silence (the user, 2026-11-24).
@@ -252,7 +251,7 @@ export const createCues = (
       }
     } else if (now.flaked) {
       // The flak shotgun broken open, its shells pushed home, snapped shut (FLAK_CUES).
-      FLAK_CUES.forEach(
+      arms.FLAK_CUES.forEach(
         (c, i) =>
           a < c &&
           b >= c &&
@@ -260,32 +259,32 @@ export const createCues = (
       );
     } else {
       // The click of the slap home loud (the user, 2026-11-09).
-      CUES[r].forEach(
+      arms.CUES[r].forEach(
         (c, i) => a < c && b >= c && audio.play(RELOADS[r][i], at, !r && i ? 0 : -3.1),
       );
     }
-    const h = handOf(now);
+    const h = arms.handOf(now);
     if (harpoon && h == 3) {
       // The Hunter's disc snaps its blades out as it comes to hand (DISC_OPEN): no button to
       // boot. Not while it is thrown: the hand comes up empty.
-      if (handOf(was) != h && !now.clip) {
+      if (arms.handOf(was) != h && !now.clip) {
         audio.play(SOUND.HUNTER_DISC_OPEN, at, 0, rate());
       }
     } else if (harpoon && h == 0) {
       // The Hunter's harpoon unfolds as it comes to hand (HARPOON_DRAW): no button to boot.
-      if (handOf(was) != h) {
+      if (arms.handOf(was) != h) {
         audio.play(SOUND.HARPOON_OPEN, at, -2);
       }
     } else if (h == 4 && !harpoon) {
       // The flak shotgun has nothing to boot: it comes to hand with a check of its action, shut.
-      if (handOf(was) != h) {
+      if (arms.handOf(was) != h) {
         audio.play(SOUND.FLAK_SNAP, at, -7);
       }
     } else if (
       h != 1 &&
       h >= 0 &&
       // The shoulder cannon's reload ends in silence too: it boots only as it comes to hand.
-      (handOf(was) != h || (a >= 0 && b < 0 && !(harpoon && r)))
+      (arms.handOf(was) != h || (a >= 0 && b < 0 && !(harpoon && r)))
     ) {
       boot(SOUND.BOOT, at, 0.5, r ? 1.4 : 1, first);
     }

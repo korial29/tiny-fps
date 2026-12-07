@@ -17,9 +17,7 @@ import { STRIDE, basis } from './mesh';
 import { beams } from './render/lights';
 import { mouths, rooms, vista } from '../shared/station';
 import type { Vec3 } from './mesh';
-import { GRIN } from './soldier/runner';
-import { warmHunter } from './soldier/hunter';
-import { PARRY_IN } from './katana/poses';
+import { GRIN } from './soldier/data/runner';
 import { seen } from './render/cells';
 import {
   FOV_DEG,
@@ -455,7 +453,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       }
       for (const look of l.values()) {
         if (look.role === ROLE.HUNTER) {
-          warmHunter();
+          arms.warmHunter();
           break;
         }
       }
@@ -471,7 +469,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       const r = S.runners.get(id);
       if (r) {
         // At its block as the ball meets the blade where he is drawn, `late` s behind.
-        r.parry = PARRY_IN - late;
+        r.parry = arms.PARRY_IN - late;
       }
     },
     cheer: ids =>

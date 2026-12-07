@@ -3,13 +3,6 @@
 // place and the clock, in the renderer's vertex format. Lit and shadowed, but the glow parts.
 import { RACK_R } from '../../shared/constants/guns';
 import { GLOW, glow, ring, tri } from '../flag/flag';
-import { flakShut } from '../gun/flak';
-import { launcherWhole } from '../gun/rocket/launcher';
-import { gun } from '../gun/sidearm';
-import { hunterGun } from '../gun/kinds';
-import { railgun } from '../gun/railgun';
-import { rifle } from '../gun/rifle';
-import { sword } from '../katana/sword';
 import { GILT, GLOSS, STRIDE, basis, dim, place, segment, solid } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { room } from '../verts';
@@ -17,6 +10,7 @@ import type { Out } from '../verts';
 import { mesh } from './store';
 import type { Pieces } from './store';
 import { kit as models } from '../classes/kit';
+import { arms } from '../weapons/kit';
 
 /**
  * The packs of `all` whose bit is set in `mask`, if any: the ones that are there to take. The bits
@@ -69,7 +63,7 @@ const fit = (v: readonly number[], length: number): number[] => {
 const hunterWeapon = (kind: number): number[] =>
   (hunterBuilt[kind] ??=
     kind == 0
-      ? fit(hunterGun(1), 0.42)
+      ? fit(arms.hunterGun(1), 0.42)
       : kind == 1
         ? fit(models.hunter.hunterHarpoon(0), 0.8)
         : kind == 2
@@ -122,7 +116,7 @@ const turned = (v: readonly number[], a: number, b: number): number[] => {
 };
 
 /** The rocket launcher over its rack, centred, at its size there. */
-const rocketRack = () => (rocketBuilt ??= fit(launcherWhole(1), 0.9));
+const rocketRack = () => (rocketBuilt ??= fit(arms.launcherWhole(1), 0.9));
 let rocketBuilt: number[] | undefined;
 
 /** The vertices over a rack of `kind` in `set`. */
@@ -131,7 +125,7 @@ const weaponOf = (kind: number, set: RackSet): number[] =>
     ? hunterWeapon(kind)
     : set == 'ninja'
       ? ninjaWeapon(kind)
-      : [gun, gun, railgun, rifle, flakShut, rocketRack][kind](0);
+      : [arms.gun, arms.gun, arms.railgun, arms.rifle, arms.flakShut, rocketRack][kind](0);
 
 /** The scale a rack's weapon is drawn at: the Hunter's and the ninja's come fitted. */
 const scaleOf = (kind: number, set: RackSet) =>
@@ -207,7 +201,7 @@ export const rack = (
   const ax = basis(t * SPIN, 0);
   if (kind == 1 && set == 'gear') {
     // Lying level, turning about its middle, 42 cm ahead of the grip.
-    sword(out, over.map((v, i) => v - ax[2][i] * 0.42) as Vec3, ax, 0, t);
+    arms.sword(out, over.map((v, i) => v - ax[2][i] * 0.42) as Vec3, ax, 0, t);
   } else if (pieces) {
     const half = t * 0.4;
     pieces.push({

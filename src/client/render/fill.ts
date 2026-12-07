@@ -8,17 +8,13 @@ import type { Effects } from '../play/effects';
 import { base, flag, teamRgb } from '../flag/flag';
 import { isFfa, isNeutral } from '../survival/look';
 import type { CtfScene } from '../flag/flag';
-import { drawDrops, fall } from '../gun/drops';
 import type { Vec3 } from '../mesh';
 import { hookIn } from '../ninja/wind';
-import { PACK } from '../soldier/pack';
 import { createMotes } from '../seraph-sky/motes';
 import type { Prints } from './prints';
 import { battery, cell, kit, racks, vest } from './props';
 import { JOINT, turn } from '../rig';
 import type { Quat } from '../rig';
-import { animate } from '../soldier/animate';
-import { soldier } from '../soldier/draw';
 import type { Pieces } from './store';
 import { traffic } from '../city/traffic';
 import { FULL } from '../tesla/constants';
@@ -122,7 +118,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       F.crowd = crowd;
       // A picture's runner moves on by its own time (poseDt); the scene's drops and dust wait.
       const step = S.posing ? S.poseDt : dt;
-      animate(runners, crowd, step, world, tracer, rovers, S.builds, S.looks, body?.me);
+      arms.animate(runners, crowd, step, world, tracer, rovers, S.builds, S.looks, body?.me);
       // Each footfall since the last frame, of the others and of the own body, into the soil.
       if (prints && !S.posing) {
         for (const r of runners.values()) {
@@ -134,8 +130,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       }
       drive(v, eye, fwd, Date.now() / 1000, pieces);
       // The spent batteries and capsules falling to the floor.
-      fall(dt);
-      drawDrops(v);
+      arms.fall(dt);
+      arms.drawDrops(v);
       // A deathmatch has no flag base either.
       (isFfa() ? [] : (ctf?.bases ?? [])).forEach((at, team) => base(v, at, teamRgb(team), now));
       racks(
@@ -203,7 +199,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         const start = v.length;
         const firstPiece = pieces.length;
         const d = Math.hypot(p.x - eye[0], p.z - eye[2]);
-        const s = soldier(
+        const s = arms.soldier(
           v,
           runners.get(p.id)!,
           rgb(colors.get(p.id) ?? '#888'),
@@ -224,7 +220,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         if (s) {
           // A space suit's pack is on the back: the flag is strapped on the pack, further back.
           const [c, q] = [s.pos[JOINT.CHEST], s.rot[JOINT.CHEST]];
-          const back = world.def.helmets ? turn(q, [0, 0, PACK.r[2] * 2]) : [0, 0, 0];
+          const back = world.def.helmets ? turn(q, [0, 0, arms.PACK.r[2] * 2]) : [0, 0, 0];
           chests.set(p.id, [[c[0] + back[0], c[1] + back[1], c[2] + back[2]], q]);
         }
       }

@@ -5,7 +5,7 @@ import { hash } from '../../shared/maths/hash';
 import { noise } from '../../shared/maths/noise';
 import type { Vec3 } from '../mesh';
 import { STRIDE } from '../mesh';
-import { stone } from '../stone';
+import { stone } from '../shape/stone';
 import { ease } from '../shape/ease';
 import type { Ground } from './constants';
 import { facet, rock } from './rocks';

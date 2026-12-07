@@ -3,7 +3,7 @@ import { TAU } from '../../shared/physics';
 import { raise } from '../../shared/relief';
 import type { WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
-import { stone } from '../stone';
+import { stone } from '../shape/stone';
 import { hash } from '../../shared/maths/hash';
 import { Z } from './constants';
 import { noise } from '../../shared/maths/noise';

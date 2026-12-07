@@ -1,9 +1,9 @@
 // The rounded stones of Tranquility's rocks and pebbles (moonscape.ts) and of Landfall's headlands
 // (jungle.ts): apart, so that Landfall's chunk does not carry the moon's scenery.
-import { TEX } from '../shared/types';
-import { cross, sub, unit } from './mesh';
-import type { Vec3 } from './mesh';
-import { ease } from './shape/ease';
+import { TEX } from '../../shared/types';
+import { cross, sub, unit } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { ease } from './ease';
 
 /** A unit sphere as triangles of one size and shape: an icosahedron with each edge cut in f (20 * f * f triangles). No pole, no sliver. */
 const ico = (f: number): Vec3[][] => {

@@ -14,6 +14,7 @@ import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
 import { room } from '../verts';
 import type { Out } from '../verts';
+import { lcg } from '../../shared/maths/rng';
 
 /**
  * Where a hull arcs, right of the vehicle's centre, above it and ahead of it, each on the model: a
@@ -300,12 +301,8 @@ export const createWrecks = (world: World, { tracer, audio, fx }: Stage): Wrecks
   /** Fireballs still to come: seconds left, where, how big. */
   let fuses: [left: number, at: Vec3, size: number][] = [];
   let clock = 0;
-  let seed = 11;
   /** In [0, 1): the same run every time. */
-  const rnd = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
+  const rnd = lcg(11);
   const along = (r: Rover, a: number): Vec3 => {
     const F = basis(r.yaw, r.pitch, r.roll)[2];
     return [r.x + F[0] * a, r.y + F[1] * a, r.z + F[2] * a];

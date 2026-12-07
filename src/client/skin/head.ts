@@ -130,14 +130,14 @@ export const palette = (
   beard = 1,
   fem = false,
 ): number[][] => {
-  const SKIN = tone;
+  const skin = tone;
   const lipTint = sex(+fem).lipTint;
   const [coat, legs] = suit ? [SUIT, SUIT.map(v => v * 0.94)] : [jacket, jacket.map(v => v * 0.62)];
   return [
     coat,
     coat.map(v => v * 0.5),
     legs,
-    SKIN,
+    skin,
     hair,
     suit ? BLACK : [0.2, 0.19, 0.14],
     suit ? [0.03, 0.03, 0.035] : [0.09, 0.085, 0.07],
@@ -146,12 +146,12 @@ export const palette = (
     [0.62, 0.58, 0.55],
     eyes,
     // Her lips are red on any skin (the user, 2026-11-12), his a shade of his own.
-    SKIN.map((v, i) => v * lipTint[0][i] + lipTint[1][i]),
-    SKIN.map(v => v * 0.55),
-    hair.map((v, i) => v * 0.4 + SKIN[i] * 0.3),
-    SKIN.map((v, i) => v * (1 - 0.34 * beard) + (hair[i] * 0.1 + [0, 0.01, 0.03][i]) * beard),
-    SKIN.map((v, i) => v * 0.81 + hair[i] * 0.05 + [0, 0.005, 0.015][i]),
-    SKIN.map(v => v * 0.55),
+    skin.map((v, i) => v * lipTint[0][i] + lipTint[1][i]),
+    skin.map(v => v * 0.55),
+    hair.map((v, i) => v * 0.4 + skin[i] * 0.3),
+    skin.map((v, i) => v * (1 - 0.34 * beard) + (hair[i] * 0.1 + [0, 0.01, 0.03][i]) * beard),
+    skin.map((v, i) => v * 0.81 + hair[i] * 0.05 + [0, 0.005, 0.015][i]),
+    skin.map(v => v * 0.55),
     suit ? jacket : coat,
     suit ? jacket : legs,
     suit ? BLACK : coat,
@@ -159,11 +159,11 @@ export const palette = (
     [2.8, 0.5, 0.12],
     [0.015, 0.012, 0.012],
     // The lash line: dark whatever the hair, hers darker still.
-    fem ? [0.02, 0.017, 0.017] : hair.map((v, i) => v * 0.15 + SKIN[i] * 0.05 + 0.012),
-    SKIN.map((v, i) => v * [1.02, 0.86, 0.84][i]),
+    fem ? [0.02, 0.017, 0.017] : hair.map((v, i) => v * 0.15 + skin[i] * 0.05 + 0.012),
+    skin.map((v, i) => v * [1.02, 0.86, 0.84][i]),
     [0.86, 0.81, 0.7],
     // The lips' inner edges: the lips' colour, gone dark as the mouth opens (mouthed()).
-    SKIN.map((v, i) => v * lipTint[0][i] + lipTint[1][i]),
+    skin.map((v, i) => v * lipTint[0][i] + lipTint[1][i]),
   ];
 };
 

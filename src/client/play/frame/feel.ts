@@ -3,11 +3,10 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import { SMOKE_R } from '../../../shared/ninja/constants';
 import { sabering } from '../../../shared/gun';
 import { FLAG } from '../../../shared/types';
-import { ahead } from '../../duel/clinch';
-import { sizeOf } from '../../duel/near';
 import { sub } from '../../mesh';
 import { rideHud } from '../hudwire';
 import type { Frame, Match } from '../state';
+import { arms } from '../../weapons/kit';
 
 /** The foe the own player is in a saber lock with. */
 const rival = ({ me, who }: Frame) =>
@@ -75,7 +74,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   // Not a glory kill's: nobody pushes there.
   const foe = rival(fr);
   hud.duel(
-    foe ? ahead(me!.pushes, foe.pushes) / LOCK_LEAD : undefined,
+    foe ? arms.ahead(me!.pushes, foe.pushes) / LOCK_LEAD : undefined,
     Math.max((me?.lock ?? 0) - 1, 0) / TICK_HZ,
   );
   fr.car = car;
@@ -91,7 +90,7 @@ export const animate = (s: Match, fr: Frame) => {
   } = s;
   const { me, dt, width, height, hit, others, seat, rovers, driving } = fr;
   const foe = rival(fr);
-  const size = foe && me && sizeOf(me, hunter);
+  const size = foe && me && arms.sizeOf(me, hunter);
   body.update(me, dt, fx.kick, width / (height || 1), foe, size);
   // The steps sound as the drawn feet land: the own body's now, the others' as last drawn.
   foley.me(me, hit, body.steps);

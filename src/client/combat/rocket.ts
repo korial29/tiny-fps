@@ -10,9 +10,9 @@ import type { World } from '../../shared/world';
 import type { Audio } from '../sfx/audio';
 import type { Tracer } from '../beams';
 import type { Effects } from '../play/effects';
-import { LOAD_STEPS } from '../gun/rocket/cycle';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
+import { arms } from '../weapons/kit';
 
 /** The pitch a volley throws the look up by (radians), and the own view's shake (Effects.fire()). */
 export const ROCKET_KICK = 2 * RECOIL;
@@ -79,7 +79,7 @@ export const loads = (audio: Pick<Audio, 'play'>, was: Drum, now: Drum, at?: Vec
   if (b >= 0 && (a < 0 || b < a)) {
     audio.play(SOUND.ROCKET_TURN, at, at ? -8 : -9);
   }
-  const { home } = LOAD_STEPS;
+  const { home } = arms.LOAD_STEPS;
   if ((b >= home && a < home) || (tubes === 1 && !was.tubes)) {
     // Each a little higher than the last: the drum filling is heard.
     audio.play(SOUND.ROCKET_LOAD, at, at ? -4 : -5, 0.94 + 0.025 * tubes);

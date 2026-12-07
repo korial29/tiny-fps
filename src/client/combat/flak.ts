@@ -5,12 +5,9 @@ import { RECOIL } from '../../shared/constants/guns';
 import type { Audio } from '../sfx/audio';
 import type { Burst } from './balls';
 import type { Tracer } from '../beams';
-import { FLAK_MUZZLES } from '../gun/flak/constants';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
-
-/** The right barrel's offset along the gun's right, as it is drawn (metres). */
-const BARREL_X = FLAK_MUZZLES[1][0];
+import { arms } from '../weapons/kit';
 
 /** Whether a shot of the flak shotgun that put `n` balls in the air was both barrels' pellets (STRIKE.BUCK), not one barrel's shards. */
 export const bucked = (n: number): boolean => n !== FLAK_SHARDS;
@@ -27,8 +24,11 @@ export const kickOf = (buck: boolean): number => RECOIL * FLAK_KICK[+buck];
  * the right barrel first (front trigger), then the left, so the one that fired is told by the
  * shells left in the barrels after it.
  */
-export const barrelsOf = (buck: boolean, shells: number): number[] =>
-  buck ? [-BARREL_X, BARREL_X] : [shells ? BARREL_X : -BARREL_X];
+export const barrelsOf = (buck: boolean, shells: number): number[] => {
+  /** The right barrel's offset along the gun's right, as it is drawn (metres): read here, as the gun's numbers come in `arms`. */
+  const BARREL_X = arms.FLAK_MUZZLES[1][0];
+  return buck ? [-BARREL_X, BARREL_X] : [shells ? BARREL_X : -BARREL_X];
+};
 
 /**
  * A shot of the flak shotgun: a hot flash at the muzzle of each barrel that fired, `at` the middle

@@ -8,7 +8,6 @@ import type { Effects } from '../play/effects';
 import { base, flag, teamRgb } from '../flag/flag';
 import { isFfa, isNeutral } from '../survival/look';
 import type { CtfScene } from '../flag/flag';
-import { drawDrops, fall } from '../gun/drops';
 import type { Vec3 } from '../mesh';
 import { hookIn } from '../ninja/wind';
 import { createMotes } from '../seraph-sky/motes';
@@ -131,8 +130,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       }
       drive(v, eye, fwd, Date.now() / 1000, pieces);
       // The spent batteries and capsules falling to the floor.
-      fall(dt);
-      drawDrops(v);
+      arms.fall(dt);
+      arms.drawDrops(v);
       // A deathmatch has no flag base either.
       (isFfa() ? [] : (ctf?.bases ?? [])).forEach((at, team) => base(v, at, teamRgb(team), now));
       racks(

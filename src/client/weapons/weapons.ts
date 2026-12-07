@@ -5,7 +5,22 @@
 import { createTracer } from '../beams';
 import { createBody } from '../body/create';
 import { craft } from '../craft/assembly';
+import { ahead } from '../duel/clinch';
+import { cues } from '../duel/cues';
+import { sizeOf } from '../duel/near';
+import { drawDrops, fall } from '../gun/drops';
+import { FLAK_CUES, flakShut } from '../gun/flak';
+import { FLAK_MUZZLES } from '../gun/flak/constants';
+import { aimed, focus, tip } from '../gun/held';
+import { hunterGun, kindOf } from '../gun/kinds';
+import { railgun } from '../gun/railgun';
+import { CUES, charge, firsts, handOf, pressAt, swapOf } from '../gun/reload';
+import { NADE_MUZZLE, RIFLE_MUZZLE, rifle } from '../gun/rifle';
+import { LOAD_STEPS } from '../gun/rocket/cycle';
+import { launcherWhole } from '../gun/rocket/launcher';
+import { gun } from '../gun/sidearm';
 import { PARRY_IN } from '../katana/poses';
+import { sword } from '../katana/sword';
 import { createMelee } from '../melee';
 import { createPuffPass } from '../rocket/pass';
 import { grips, headlights, rolled, rover } from '../rover/draw';
@@ -46,6 +61,39 @@ export const weapons = {
   // Landfall's chunk loads with this one (landfall/scenery.ts).
   gloves,
   stance,
+  // The guns (gun/, katana/sword.ts): each rack's turning weapon (render/props.ts); the cases and
+  // shells they drop (gun/drops.ts, render/fill.ts); what combat/ reads of the gun in a hand, its
+  // tip and aim, its reload's and swap's cues, a rail gun's charge, the muzzles, the rocket drum's
+  // steps (combat/state.ts, cues.ts, flak.ts, rocket.ts, frame/); the saber locks' cues and the
+  // feel of a clinch (duel/, combat/frame/world.ts, play/frame/feel.ts). The gun's colours the
+  // shaders read stay in the entry (gun/data/paint.ts, gun/flak/glsl.ts).
+  aimed,
+  ahead,
+  charge,
+  CUES,
+  cues,
+  drawDrops,
+  fall,
+  firsts,
+  FLAK_CUES,
+  FLAK_MUZZLES,
+  flakShut,
+  focus,
+  gun,
+  handOf,
+  hunterGun,
+  kindOf,
+  launcherWhole,
+  LOAD_STEPS,
+  NADE_MUZZLE,
+  pressAt,
+  railgun,
+  rifle,
+  RIFLE_MUZZLE,
+  sizeOf,
+  swapOf,
+  sword,
+  tip,
   // The tracer (beams/): the shots' beams, sparks and blasts, the rockets' flight and smoke
   // (rocket/), the tesla's bolts and rings (tesla/), the ninja's shuriken, bombs and smoke in
   // flight (ninja/flight.ts, smoke.ts, bomb/fuse.ts) (play/parts.ts).

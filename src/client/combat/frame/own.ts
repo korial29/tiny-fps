@@ -8,7 +8,6 @@ import type { PlayerState } from '../../../shared/types';
 import { SURVIVAL_DOWN } from '../../../shared/survival';
 import { db } from '../../sfx/audio';
 import { blowOf } from '../../gait/fists';
-import { charge, handOf } from '../../gun/reload';
 import { bombIn, hookIn } from '../../ninja/wind';
 import { SOUND } from '../../sfx/sounds';
 import { isSurvival } from '../../survival/look';
@@ -18,6 +17,7 @@ import { life, dreadful } from '../events';
 import { loads } from '../rocket';
 import { fists } from '../state';
 import type { CombatState } from '../state';
+import { arms } from '../../weapons/kit';
 
 /** The own hits that landed, the xenomorph's hiss, and the weapon drawn or reloaded. */
 const hitsAndHands = (s: CombatState, me: PlayerState, was: PlayerState | undefined) => {
@@ -45,7 +45,7 @@ const hitsAndHands = (s: CombatState, me: PlayerState, was: PlayerState | undefi
   if (was && beast(me.id) && !(was.charge ?? 0) && (me.charge ?? 0) > 0 && !me.down) {
     audio.play(SOUND.XENO_HISS, undefined, -5.2, rate());
   }
-  const f = s.fresh(me) ? handOf(me) : -1;
+  const f = s.fresh(me) ? arms.handOf(me) : -1;
   if (was) {
     loads(audio, was, me);
     // The Hunter's pistol (`sided`) sounds as the marine's gun.
@@ -189,7 +189,7 @@ const vitals = (s: CombatState, me: PlayerState) => {
     side ? (me.side ?? -1) : me.ammo,
     !!me.blade,
     !!me.wield,
-    rail < 0 ? -1 : recharges ? 0 : charge(rail),
+    rail < 0 ? -1 : recharges ? 0 : arms.charge(rail),
     !!me.railed,
     me.rocketed
       ? (me.tubes ?? 0)
@@ -203,7 +203,7 @@ const vitals = (s: CombatState, me: PlayerState) => {
           : me.railed
             ? recharges
               ? (me.cap ?? 0)
-              : charge(me.cap ?? 0)
+              : arms.charge(me.cap ?? 0)
             : side
               ? (me.sideMag ?? 0)
               : (me.mag ?? 0),

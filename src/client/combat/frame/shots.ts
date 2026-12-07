@@ -4,7 +4,6 @@ import { CHARGE_TAP } from '../../../shared/constants/guns';
 import { lobbed } from '../../../shared/plasma';
 import { rocketed } from '../../../shared/repeater/rounds';
 import type { PlayerState } from '../../../shared/types';
-import { NADE_MUZZLE, RIFLE_MUZZLE } from '../../gun/rifle';
 import { basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { SOUND } from '../../sfx/sounds';
@@ -14,6 +13,7 @@ import { blast, bucked } from '../flak';
 import { launched } from '../rocket';
 import type { CombatState } from '../state';
 import type { View } from '../types';
+import { arms } from '../../weapons/kit';
 
 /** The own shots since the last frame, from the own muzzle in view `v`, which it returns. */
 export const ownShots = (s: CombatState, v: View, now: number): Vec3 => {
@@ -63,7 +63,10 @@ export const ownShots = (s: CombatState, v: View, now: number): Vec3 => {
     }
     if (lobbed(p)) {
       // The launcher's mouth, under and behind the rifle's.
-      const [dy, dz] = [NADE_MUZZLE[1] - RIFLE_MUZZLE[1], RIFLE_MUZZLE[2] - NADE_MUZZLE[2]];
+      const [dy, dz] = [
+        arms.NADE_MUZZLE[1] - arms.RIFLE_MUZZLE[1],
+        arms.RIFLE_MUZZLE[2] - arms.NADE_MUZZLE[2],
+      ];
       thump(p, from.map((c, i) => c + u[i] * dy + f[i] * dz) as Vec3, now);
       continue;
     }

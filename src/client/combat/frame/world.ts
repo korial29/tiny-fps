@@ -4,7 +4,6 @@ import { grappling } from '../../../shared/ninja/grapple';
 import { MODE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
-import { cues } from '../../duel/cues';
 import { onHook } from '../../ninja/hooked';
 import { SOUND } from '../../sfx/sounds';
 import type { ReturnCue } from '../balls';
@@ -12,6 +11,7 @@ import { burstAll } from '../bursts';
 import { landed } from '../flak';
 import { ticked } from '../rocket';
 import type { CombatState } from '../state';
+import { arms } from '../../weapons/kit';
 
 /** The saber locks: the sparks where the blades cross and their sounds (duel/cues.ts). */
 export const saberLocks = (
@@ -22,7 +22,7 @@ export const saberLocks = (
 ) => {
   const all = me ? [me, ...others] : others;
   if (s.duels.length || all.some(sabering)) {
-    cues(s.duels, all, me, dt, s.sparring);
+    arms.cues(s.duels, all, me, dt, s.sparring);
   }
 };
 

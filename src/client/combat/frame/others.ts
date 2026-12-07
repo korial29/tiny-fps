@@ -10,7 +10,6 @@ import { rocketed } from '../../../shared/repeater/rounds';
 import type { PlayerState } from '../../../shared/types';
 import { db } from '../../sfx/audio';
 import { blowOf, blowing } from '../../gait/fists';
-import { handOf } from '../../gun/reload';
 import { basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { SOUND } from '../../sfx/sounds';
@@ -21,6 +20,7 @@ import { blast, bucked } from '../flak';
 import { launched, loads } from '../rocket';
 import { fists } from '../state';
 import type { CombatState } from '../state';
+import { arms } from '../../weapons/kit';
 
 /** His rail gun's bolt, and the shot he fired since the last frame (his `shots` went on), heard at `at`. */
 const shots = (
@@ -131,7 +131,7 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
   if (old && p.hits != old.hits && s.ninja(p.id) && reaping(p)) {
     s.cues.bite(at);
   }
-  const f = s.fresh(p) ? handOf(p) : -1;
+  const f = s.fresh(p) ? arms.handOf(p) : -1;
   if (old) {
     loads(s.audio, old, p, at);
     shing(old, p, at, f, hunter(p.id));

@@ -3,11 +3,15 @@
 // whatever it reaches only through here stays out of the entry. What the simulation, the
 // prediction or combat/ use stays in the entry.
 import { createTracer } from '../beams';
+import { craft } from '../craft/assembly';
 import { createMelee } from '../melee';
 import { createPuffPass } from '../rocket/pass';
+import { grips, headlights, rolled, rover } from '../rover/draw';
 import { electrocute } from '../tesla/shock';
 import { victims } from '../tesla/victims';
-import { char, createWrecks, pose } from '../vehicle/wreck';
+import { chasePitch, createChase } from '../vehicle/chase';
+import { createDust } from '../vehicle/dust';
+import { createWrecks } from '../vehicle/wreck';
 
 export const weapons = {
   // The tracer (beams/): the shots' beams, sparks and blasts, the rockets' flight and smoke
@@ -22,11 +26,20 @@ export const weapons = {
   victims,
   // A melee hit's scars, blood, sparks and sounds (play/parts.ts).
   createMelee,
-  // The vehicles' damage: arcs, explosions, wrecks and their debris (play/parts.ts), and a wreck's
-  // char and slump on the models.
-  char,
+  // The vehicles' damage: arcs, explosions, wrecks and their debris (play/parts.ts).
   createWrecks,
-  pose,
+  // The vehicles (rover/, craft/, vehicle/): a rover and its wheels' roll, a ship, the dust off
+  // the wheels (render/fill.ts), the headlights (render/lights.ts), the driver's hands on the wheel
+  // (gait/reach.ts), the camera chasing a vehicle (play/parts.ts) and its pitch at the wheel
+  // (play/frame/scene.ts). The vehicles' aim (vehicle/targeting.ts) keeps its own chunk.
+  chasePitch,
+  craft,
+  createChase,
+  createDust,
+  grips,
+  headlights,
+  rolled,
+  rover,
 };
 
 export type Weapons = typeof weapons;

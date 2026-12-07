@@ -4,8 +4,6 @@ import type { PlayerState, Rover } from '../../shared/types';
 import type { World } from '../../shared/world';
 import type { Body } from '../body/types';
 import type { Tracer } from '../beams';
-import { craft } from '../craft/assembly';
-import { createDust } from '../vehicle/dust';
 import type { Effects } from '../play/effects';
 import { base, flag, teamRgb } from '../flag/flag';
 import { isFfa, isNeutral } from '../survival/look';
@@ -19,7 +17,6 @@ import type { Prints } from './prints';
 import { battery, cell, kit, racks, vest } from './props';
 import { JOINT, turn } from '../rig';
 import type { Quat } from '../rig';
-import { rolled, rover } from '../rover/draw';
 import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
 import type { Pieces } from './store';
@@ -83,7 +80,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   /** Each rover's wheels: the angle they have rolled to, and where the rover was last frame. */
   const spins: number[] = [];
   const was: [number, number][] = [];
-  const dust = createDust();
+  const dust = arms.createDust();
   // Seraphfall's embers and feathers (seraph-sky/motes.ts).
   const motes = world.def.scenery === 'seraph' ? createMotes(world.def) : undefined;
   const rgb = createRgb();
@@ -165,10 +162,10 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       const cars = rovers.filter(r => !r.ship);
       const ships = rovers.filter(r => r.ship);
       cars.forEach((r, i) => {
-        spins[i] = (spins[i] ?? 0) + (was[i] ? rolled(...was[i], r) : 0);
+        spins[i] = (spins[i] ?? 0) + (was[i] ? arms.rolled(...was[i], r) : 0);
         was[i] = [r.x, r.z];
         const d = Math.hypot(r.x - eye[0], r.y - eye[1], r.z - eye[2]);
-        rover(
+        arms.rover(
           v,
           r,
           world,
@@ -181,7 +178,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       });
       ships.forEach((r, i) => {
         const d = Math.hypot(r.x - eye[0], r.y - eye[1], r.z - eye[2]);
-        craft(
+        arms.craft(
           v,
           r,
           teamRgb(+(i >= ships.length / 2)),

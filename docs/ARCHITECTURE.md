@@ -413,8 +413,9 @@ Code a player only needs later comes in a chunk of its own, loaded with
 - `weapons` (`src/client/weapons/weapons.ts`): the weapons' and vehicles'
   drawing code: a melee hit's scars and blood (`melee/`), the wrecks' debris
   and smoke (`vehicle/wreck.ts`), the tracer (`beams/`, with `rocket/`, the
-  tesla's draw side in `tesla/`, the ninja's flight, smoke and bomb fuse) (the
-  user, 2026-12-07). The numbers the entry reads stay there
+  tesla's draw side in `tesla/`, the ninja's flight, smoke and bomb fuse) and
+  the vehicles (`rover/`, `craft/`, `vehicle/` but `targeting-physics.ts`)
+  (the user, 2026-12-07). The numbers the entry reads stay there
   (`tesla/constants.ts`, `tesla/convulse.ts`). The same
   pattern as `classes`: `weapons/kit.ts` holds `arms`, typed from the chunk
   with `import type`; `loadWeapons()` (exported by `index.ts`) loads it next

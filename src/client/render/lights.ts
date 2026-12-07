@@ -8,7 +8,7 @@ import { isFfa } from '../survival/look';
 import type { CtfScene } from '../flag/flag';
 import { basis } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { headlights } from '../rover/draw';
+import { arms } from '../weapons/kit';
 
 export const LIGHT = {
   /** A cone from p along d. */
@@ -70,7 +70,7 @@ export const beams = (rovers: Rover[] = []): Light[] =>
   rovers
     .filter(r => r.driver != NOBODY)
     .map(r => {
-      const [a, b] = headlights(r);
+      const [a, b] = arms.headlights(r);
       const [, u, f] = basis(r.yaw, r.pitch, r.roll);
       const [c, s] = [Math.cos(BEAM_DIP), Math.sin(BEAM_DIP)];
       return {

@@ -145,7 +145,7 @@ const BUDGETS = [
   // 385,024 B: the ninja's grapple, approved by the user 2026-12-04.
   // 389,120 B: the blade duel's struggle and sounds, approved by the user 2026-12-04.
   // 393,728 B: Seraphfall's materials and see-through feathers (the user, 2026-12-04).
-  { file: 'dist/index.js', max: 344_448 }, // 344,448 B: the tracer's drawing code (beams, rockets, tesla, the ninja's flight, smoke and bomb fuse) out of the entry, in the lazy weapons chunk (344,418 B measured, the user, 2026-12-07); before: 355,968 B: the melee hits' and the wrecks' drawing code out of the entry, in the lazy weapons chunk (355,914 B measured, the user, 2026-12-07); before: 359,680 B: the classes' pose code out of the entry, in their lazy chunk too (359,577 B measured, 2026-12-07); before: 388,864 B: the classes' models out of the entry, in their lazy chunk (388,667 B measured, the user, 2026-12-07); before: 434,176 B; 433,152 B until the Landfall forest bound fix: sheer brushes and the canopy height shared (+1,024 B, the user, 2026-12-07); before: 433,408 B until the helper dedup took the copies of the kit's helpers out (−483 B gzip, 2026-12-07); before: 433,152 B until the refactor PR 3's data files (+256 B, the user, 2026-12-06); before: 432,640 B until the refactor PR 7's data files (+512 B, the user, 2026-12-06); before: 432,128 B until the refactor PR 6's data files (+512 B, the user, 2026-12-06); before: 431,616 B until the refactor PR 5's data files (+512 B, the user, 2026-12-06); before: 431,104 B until the refactor PR 2's data files (+512 B, the user, 2026-12-06); before: 421,888 B until the ninja armour detail pass (+9,216 B, the user, 2026-12-06); before: 420,352 B until Highline's look plumbing: lazy decor chunk and shared-chunk split (+1,536 B, the user, 2026-12-06); before: 418,048 B until the steel bow, its third-person renock, its satin steel shading, its sight and its eased draw (+2,304 B, the user, 2026-12-06); before: 417,024 B until the xeno swim animation and swim navigation (+1,024 B, the user, 2026-12-06); before: 413,696 B until Seraphfall's Hell and islets (+1,024 B, the user, 2026-12-06), then the plasma pistol detail pass and the wrist laser (the user, 2026-12-06)
+  { file: 'dist/index.js', max: 336_512 }, // 336,512 B: the vehicles' drawing code (rover/, craft/, vehicle/ but its aim's physics) out of the entry, in the lazy weapons chunk (336,482 B measured, the user, 2026-12-07); before: 344,448 B: the tracer's drawing code (beams, rockets, tesla, the ninja's flight, smoke and bomb fuse) out of the entry, in the lazy weapons chunk (344,418 B measured, the user, 2026-12-07); before: 355,968 B: the melee hits' and the wrecks' drawing code out of the entry, in the lazy weapons chunk (355,914 B measured, the user, 2026-12-07); before: 359,680 B: the classes' pose code out of the entry, in their lazy chunk too (359,577 B measured, 2026-12-07); before: 388,864 B: the classes' models out of the entry, in their lazy chunk (388,667 B measured, the user, 2026-12-07); before: 434,176 B; 433,152 B until the Landfall forest bound fix: sheer brushes and the canopy height shared (+1,024 B, the user, 2026-12-07); before: 433,408 B until the helper dedup took the copies of the kit's helpers out (−483 B gzip, 2026-12-07); before: 433,152 B until the refactor PR 3's data files (+256 B, the user, 2026-12-06); before: 432,640 B until the refactor PR 7's data files (+512 B, the user, 2026-12-06); before: 432,128 B until the refactor PR 6's data files (+512 B, the user, 2026-12-06); before: 431,616 B until the refactor PR 5's data files (+512 B, the user, 2026-12-06); before: 431,104 B until the refactor PR 2's data files (+512 B, the user, 2026-12-06); before: 421,888 B until the ninja armour detail pass (+9,216 B, the user, 2026-12-06); before: 420,352 B until Highline's look plumbing: lazy decor chunk and shared-chunk split (+1,536 B, the user, 2026-12-06); before: 418,048 B until the steel bow, its third-person renock, its satin steel shading, its sight and its eased draw (+2,304 B, the user, 2026-12-06); before: 417,024 B until the xeno swim animation and swim navigation (+1,024 B, the user, 2026-12-06); before: 413,696 B until Seraphfall's Hell and islets (+1,024 B, the user, 2026-12-06), then the plasma pistol detail pass and the wrist laser (the user, 2026-12-06)
   // 40 KB until the bots after UT2004's (the user, 2026-11-13).
   // 44 KB until the bots that fly the orbital station's mission (the user, 2026-11-15).
   // 46 KB until the ninja's parry (the user, 2026-11-16).
@@ -239,16 +239,19 @@ const LAZY = {
   // poses them each frame (the user, 2026-12-07).
   // 81,664 B: their pose code in too (81,466 B measured, 2026-12-07); before: 52,608 B: 52,580 B as
   // first built, their pose code still in the entry (the user, 2026-12-07).
-  // 82,944 B: 82,883 B measured with the bomb's fuse (ninja/bomb/fuse.ts, 1,555 B), in a chunk it
-  // shares with the weapons chunk and counted in each (2026-12-07); before: 81,792 B: 81,756 B
-  // measured once the weapons chunk is split off, the shared chunks' names shuffled (2026-12-07).
-  classes: 82_944,
+  // 83,328 B: 83,227 B measured with the rovers' kit of shapes too (rover/mesh.ts, 449 B), shared
+  // with the weapons chunk and Landfall's, counted in each (2026-12-07); before: 82,944 B: 82,883 B
+  // measured with the bomb's fuse (ninja/bomb/fuse.ts, 1,555 B), in a chunk it shares with the
+  // weapons chunk and counted in each (2026-12-07); before: 81,792 B: 81,756 B measured once the
+  // weapons chunk is split off, the shared chunks' names shuffled (2026-12-07).
+  classes: 83_328,
   // The weapons' and vehicles' drawing code (weapons/weapons.ts, loaded by weapons/kit.ts next to
   // the classes' chunk) (the user, 2026-12-07).
-  // 17,920 B: the tracer in too, its beams, rockets, tesla and the ninja's flight, smoke and bomb
-  // fuse (17,900 B measured, 2026-12-07); before: 4,608 B: 4,561 B as first built, the melee hits
-  // and the wrecks (the user, 2026-12-07).
-  weapons: 17_920,
+  // 26,752 B: the vehicles in too, the rovers, the ships, their dust, headlights and chase camera
+  // (26,634 B measured, 2026-12-07); before: 17,920 B: the tracer in too, its beams, rockets,
+  // tesla and the ninja's flight, smoke and bomb fuse (17,900 B measured, 2026-12-07); before:
+  // 4,608 B: 4,561 B as first built, the melee hits and the wrecks (the user, 2026-12-07).
+  weapons: 26_752,
   // Highline's look (highline/highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
   highline: 15_872,

@@ -7,7 +7,6 @@ import { db } from '../sfx/audio';
 import type { createAudio } from '../sfx/audio';
 import { createBalls } from '../combat/balls';
 import { createBody } from '../body/create';
-import { createChase } from '../vehicle/chase';
 import { createCombat, voiceOf } from '../combat';
 import { createCrawl } from '../xeno/crawl';
 import { createDoors } from '../doors/doors';
@@ -55,7 +54,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle }: PartsDep
   };
   const body = createBody(world);
   const crawl = createCrawl();
-  const chase = createChase(world);
+  const chase = arms.createChase(world);
   const killcam = createKillCam(world);
   const tracer = arms.createTracer();
   const balls = createBalls(world);

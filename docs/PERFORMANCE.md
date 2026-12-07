@@ -481,6 +481,7 @@ paint cost, not only a download. Measured on master with `npm run build && npm r
 | Their per-frame pose code too (#664)                   | 359,577 B  | 81,466 B        | none            |
 | The melee hits and the wrecks, in a weapons chunk      | 355,914 B  | 81,756 B        | 4,561 B         |
 | The tracer: beams, rockets, tesla, ninja's flight      | 344,418 B  | 82,883 B        | 17,900 B        |
+| The vehicles: rovers, ships, dust, chase camera        | 336,482 B  | 83,227 B        | 26,634 B        |
 
 The entry lost 74 KB (17 %); the chunk loads in the background after the menu's first picture and
 a match waits for it (`loadClasses()`, see [lazy chunks](ARCHITECTURE.md#lazy-chunks)). Moving the

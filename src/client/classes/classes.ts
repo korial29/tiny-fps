@@ -23,6 +23,10 @@ import {
   repeaterPieces,
   repeaterWhole,
 } from '../hunter/repeater/draw';
+import { backOf } from '../xeno/back';
+import { bent, straightOf } from '../xeno/bend';
+import { partsOf } from '../xeno/parts';
+import { lashOf, tail } from '../xeno/tail';
 
 export const classes = {
   ninja: {
@@ -48,7 +52,14 @@ export const classes = {
     weight,
     yumi,
   },
-  xeno: {},
+  xeno: {
+    backOf,
+    bent,
+    lashOf,
+    partsOf,
+    straightOf,
+    tail,
+  },
   hunter: {
     discOpen,
     discReach,

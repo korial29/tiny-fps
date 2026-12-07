@@ -6,10 +6,10 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat, solve } from '../rig';
 import { swing } from '../skin/pose';
-import { partsOf } from '../xeno/parts';
 import type { Part } from '../xeno/parts';
 import { FOOT_TIP } from '../xeno/data/limbs';
 import { PART } from '../xeno/data/parts';
+import { kit } from '../classes/kit';
 
 /** Its legs and arms (partsOf()): the shin, foot, toe and upper arm joints, left then right. */
 const LIMBS_X = [
@@ -38,7 +38,7 @@ export const chitin = (
   put: (part: Part, at: Vec3, q: Quat) => void,
   lost = 0,
 ) => {
-  const part = partsOf(lod);
+  const part = kit.xeno.partsOf(lod);
   for (const [side, [shin, foot, toe, arm]] of LIMBS_X.entries()) {
     if (!off(lost, LIMB.LEG_L + side)) {
       put(part[PART.SHIN], s.pos[shin], s.rot[shin]);

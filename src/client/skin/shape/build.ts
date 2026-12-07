@@ -1,6 +1,5 @@
 import { LIMB } from '../../../shared/types';
 import { KIND } from '../../face/features';
-import { backOf } from '../../xeno/back';
 import type { Skin } from '../lofts';
 import { channels } from './channels';
 import { context } from './context';
@@ -8,6 +7,7 @@ import { head } from './head';
 import { lofts } from './lofts';
 import { armpits, shoulders } from './relax';
 import { shade as occlusion } from './shade';
+import { kit } from '../../classes/kit';
 
 /**
  * The skin's mesh at a level of detail, the xenomorph's or the runner's: each stage pushes into
@@ -29,7 +29,7 @@ export const shape = (lod: number, xeno = false): Skin => {
   // so the shader poses them with the rest of it. In the open: no shade.
   let shade = o;
   if (xeno && lod != 2) {
-    const x = backOf(lod).baked;
+    const x = kit.xeno.backOf(lod).baked;
     const at = w.length;
     shade = new Float32Array(at + x.w.length).fill(1);
     shade.set(o);

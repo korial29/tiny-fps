@@ -41,8 +41,6 @@ import { HARPOON_GONE, HARPOON_OUT } from '../hunter/harpoon/constants';
 import { folded } from '../hunter/animation';
 import { REGION, palette } from '../skin/head';
 import { beast, body, skin } from '../skin/pose';
-import { lashOf, tail } from '../xeno/tail';
-import { partsOf } from '../xeno/parts';
 import { expand, mesh } from '../render/store';
 import { FEET, clamp, made } from './constants';
 import { HUNTER_HAND, RAKE } from './fingers';
@@ -127,7 +125,7 @@ export const drawOf =
       if (st.xeno) {
         // Its feet, the skin's legs ending at the ankles (soldier.ts draws them on the others).
         // The runners' close ones (partsOf()), made once, carried here.
-        const [foot, toes] = [partsOf(3)[PART.FOOT], partsOf(3)[PART.TOES]];
+        const [foot, toes] = [kit.xeno.partsOf(3)[PART.FOOT], kit.xeno.partsOf(3)[PART.TOES]];
         for (const [f, t] of FEET) {
           expand(out, { m: mesh(foot.key, made(foot)), q: s.rot[f], t: s.pos[f], k: 1 });
           const at = add(s.pos[f], spin(s.rot[f], FOOT_TIP));
@@ -135,9 +133,9 @@ export const drawOf =
         }
         // Its tail (the user, 2026-11-16: seen in the own view as the katana is), only while it
         // strikes: round the hip or over the shoulder, into the view.
-        const lash = st.me ? lashOf(st.me, st.clock) : HOOKED;
+        const lash = st.me ? kit.xeno.lashOf(st.me, st.clock) : HOOKED;
         if (lash != HOOKED) {
-          tail(out, s, st.clock, 0, lash, color, 2, 0, st.me);
+          kit.xeno.tail(out, s, st.clock, 0, lash, color, 2, 0, st.me);
         }
       }
       // The ninja's own plates in his team's colour (soldier.ts).

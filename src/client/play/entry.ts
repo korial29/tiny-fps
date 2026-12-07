@@ -8,7 +8,7 @@ import { buildOf } from '../../shared/kit';
 import { BARE, decor, warmSteps } from '../render';
 import type { Decor } from '../render';
 import { stepwise } from '../render/tasks';
-import { withClasses } from '../classes/kit';
+import { loadClasses, withClasses } from '../classes/kit';
 import { createLoader } from '../hud/loading';
 import { createLobby } from '../hud/lobby';
 import { createOverture } from '../overture/overture';
@@ -38,6 +38,9 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     frag: [],
     end: [],
   };
+  // The classes' models, in their own chunk (classes/kit.ts): on their way before the character
+  // screen or the match asks for them, when the page has not asked already.
+  void loadClasses();
   const tally = createTally();
   const emit = (ev: TinyFpsEvent) => listeners[ev].forEach(cb => cb());
   const ws = opts.socket ?? (new WebSocket(opts.url!) as unknown as SocketLike);

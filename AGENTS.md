@@ -165,7 +165,9 @@ Use Node 24 (`.nvmrc`). Run `npm start` for the Vite demo and
   and check exact agreement. Pass `ROOFTOPS` explicitly to the test room.
 - Run `npm run lint` for formatting (oxfmt), linting (oxlint), TypeScript checks
   and import cycles (`scripts/cycles.mjs`: any run-time cycle in `src` fails;
-  type-only imports are erased and skipped).
+  type-only imports are erased and skipped) and lazy chunks (`scripts/lazy.mjs`:
+  an entry that reaches a chunk's code at run time fails; see
+  [lazy chunks](docs/ARCHITECTURE.md#lazy-chunks)).
 - Mute every browser launched for a test, a measurement or a screenshot
   (`--mute-audio` for Chrome), headless or not. Otherwise the game's sound plays
   on the user's speakers.

@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BELLY, CHEST, GAP } from './armor/regions/chest';
-import { BICEPS, CAST } from './armor/regions/arm';
-import { REGIONS } from './armor/regions/table';
-import { armor } from './armor/wear';
-import { GLOSS, STRIDE } from './mesh';
-import { viewProj } from './render';
-import { JOINT as J, rest, solve } from './rig';
-import { body, skin } from './skin/pose';
-import { palette } from './skin/head';
+import { BELLY, CHEST, GAP } from './regions/chest';
+import { BICEPS, CAST } from './regions/arm';
+import { REGIONS } from './regions/table';
+import { armor } from './wear';
+import { GLOSS, STRIDE } from '../mesh';
+import { viewProj } from '../render';
+import { JOINT as J, rest, solve } from '../rig';
+import { body, skin } from '../skin/pose';
+import { palette } from '../skin/head';
 
 /** The skin at rest drawn, then the armour cut out of it: [the skin's floats, the armour's]. */
 const draw = (lod: number, build = 0) => {

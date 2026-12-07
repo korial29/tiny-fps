@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ASTRO_DETAILS, DETAILS, MARINE_DETAILS, NINJA_DETAILS } from './armor/details';
-import { BRIEFS, SEAT, THIGH } from './armor/regions/legs';
-import { armor } from './armor/wear';
-import { FORGED, GLOSS, STRIDE } from './mesh';
-import { rest, solve } from './rig';
-import { body, skin } from './skin/pose';
-import { palette } from './skin/head';
+import { ASTRO_DETAILS, DETAILS, MARINE_DETAILS, NINJA_DETAILS } from './details';
+import { BRIEFS, SEAT, THIGH } from './regions/legs';
+import { armor } from './wear';
+import { FORGED, GLOSS, STRIDE } from '../mesh';
+import { rest, solve } from '../rig';
+import { body, skin } from '../skin/pose';
+import { palette } from '../skin/head';
 
 /** The skin at rest drawn, then the armour cut out of it: [the skin's floats, the armour's]. */
 const draw = (lod: number, build = 0) => {

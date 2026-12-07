@@ -38,7 +38,7 @@ Tooling, CI and transport follow `korial29/air-hockey` (`~/dev/air-hockey`).
 
 ## Code layout
 
-`src/client` still holds about 150 flat files (sources and tests),
+`src/client` keeps only its entry and hubs flat (`index.ts`, `mesh.ts`, `rig.ts`, `verts.ts`, `render.ts` and their tests),
 but no source file passes 2 000 lines; `wc -l` lists the long ones, mostly
 tests. Keep new code small and in folders.
 
@@ -55,6 +55,7 @@ tests. Keep new code small and in folders.
   with `tsc`, oxlint, oxfmt and the narrow tests of that module.
 - Avoid import cycles between the pieces: shared constants and types go in
   their own file (`constants.ts`, `types.ts`) that the others import.
+  `npm run lint` fails on a run-time cycle.
 - Update the paths in `docs/` and `scripts/size.mjs` when a file moves.
 
 The architecture refactor ([plan](docs/REFACTOR.md)) adds six rules:
@@ -78,7 +79,7 @@ The architecture refactor ([plan](docs/REFACTOR.md)) adds six rules:
 ## Working on a subsystem
 
 - **Simulation and networking.** Start in `src/shared/room.ts`,
-  `src/client/predict.ts` and `src/shared/protocol/` as relevant.
+  `src/client/play/predict.ts` and `src/shared/protocol/` as relevant.
   [Architecture reference](docs/ARCHITECTURE.md) has the module map and
   implementation notes. Code and tests define the current wire format and
   behaviour.
@@ -109,7 +110,7 @@ The architecture refactor ([plan](docs/REFACTOR.md)) adds six rules:
   briefing subagents on 3D work, name the pieces worth a blockout. One agent
   at a time drives the live Blender: sketch before fanning out, and hand the
   agreed numbers to the agents. For audio start
-  with `audio.ts`, `voice/cast.ts`, `voice/clips.ts` (paths under
+  with `sfx/audio.ts`, `voice/cast.ts`, `voice/clips.ts` (paths under
   `src/client/`) and the generators in `scripts/cast.py` and `scripts/voice.py`.
   Exclude `src/client/voice/{mp3,opus,cast-mp3,cast-opus}.ts` from general
   searches. They contain generated Base64 payloads.
@@ -162,7 +163,9 @@ Use Node 24 (`.nvmrc`). Run `npm start` for the Vite demo and
   or less per test file locally. Split slow files by `describe` block.
 - For prediction changes, run the same inputs through the room and predictor
   and check exact agreement. Pass `ROOFTOPS` explicitly to the test room.
-- Run `npm run lint` for formatting (oxfmt), linting (oxlint) and TypeScript checks.
+- Run `npm run lint` for formatting (oxfmt), linting (oxlint), TypeScript checks
+  and import cycles (`scripts/cycles.mjs`: any run-time cycle in `src` fails;
+  type-only imports are erased and skipped).
 - Mute every browser launched for a test, a measurement or a screenshot
   (`--mute-audio` for Chrome), headless or not. Otherwise the game's sound plays
   on the user's speakers.

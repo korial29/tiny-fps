@@ -242,7 +242,7 @@ halos changed by up to 15 levels.
 ### The map drawn by the runs in view (2026-11-25)
 
 Every pass drew the whole map: the sun's shadow window, about 90 m a side, got all of Highline's
-216 000 vertices and Tranquility's 529 000. `cells()` (`cells.ts`) cuts the map's opaque vertices at
+216 000 vertices and Tranquility's 529 000. `cells()` (`render/cells.ts`) cuts the map's opaque vertices at
 load (20 to 27 ms) into runs of neighbouring triangles, 48 m at most unless one triangle is bigger,
 each with its bounds; `seen()` keeps the runs whose bounds reach into a pass's frustum and draws
 through short gaps between them (25 to 130 µs a pass). The runs keep the triangles' order, so the
@@ -259,7 +259,7 @@ GPU (median, base then after):
 | Tranquility, three xenomorphs at 3 m   | 14.7 to 15.1 | 14.3 to 14.4 |
 
 The renderer's tests read a pass's run draws as one draw of the whole map (`test/draws.ts`);
-`cells.test.ts` checks the cut on Highline itself.
+`render/cells.test.ts` checks the cut on Highline itself.
 
 ### The vision's code, only in its frames (2026-11-26)
 
@@ -289,7 +289,7 @@ GPU: the passes overlap and the sums are above the frame.
 The plan agreed on 2026-11-14 (the user), one step and one PR at a time, the size budget raised by
 what each step costs:
 
-1. **Rigid pieces through the store** (done): `store.ts` keeps a piece built once at the origin
+1. **Rigid pieces through the store** (done): `render/store.ts` keeps a piece built once at the origin
    (`mesh()`); a frame lists where each one stands (`Pieces`: a turn, a place, a scale) and the scene's
    vertex shader places it (`R` in `VERT`), in the shadow passes and the scene alike. The runners'
    pads, collar, guard, helmets, pack, crotch panel, pouch and the ninja's blades go there (`soldier()`'s `list`,
@@ -306,10 +306,10 @@ what each step costs:
    billionth. Measured in Node: Highline 8.9 to 8.0 ms, Tranquility 8.2 to 6.4 ms (medians), its
    spikes of 120 ms gone.
 3. **The runners' skin and armour, in the vertex shader** (done for the marine and the astronaut):
-   they go together, since `armor()` reads the skinned skin back. `flesh.ts` puts a skin's vertices
+   they go together, since `armor()` reads the skinned skin back. `render/flesh.ts` puts a skin's vertices
    (place, normal, joints, weight, shade, and the face's channels as records), its corners and the
    armour's vertices (their skin triangle, each corner's weights and distance, the swell's slope) in
-   `store.ts`'s `data`, a float texture read by `texelFetch` with no vertex array; a frame sends a
+   `render/store.ts`'s `data`, a float texture read by `texelFetch` with no vertex array; a frame sends a
    runner's 25 dual quaternions, his palette and his face's weights. `VERT`'s modes 1 and 2 are
    `skin()` and `armor()` for one vertex; `test/flesh.ts` is their twin in JavaScript, and
    the `store.highline*` and `store.moon*` tests check it draws what the CPU draws: places within a tenth of a millimetre,
@@ -320,7 +320,7 @@ what each step costs:
    for a shader, so `skinOf()` bakes it for each skin and each face's traits (a player's, constant):
    the skin at rest shaped by the traits, `dress()` on it, its pressed places taken as the rest's and
    its bare share kept per vertex (`hb` in `VERT`). The shader then adds only the expressions, none
-   under the guard. `store.face.test.ts` holds every expression at its full, alone, within 0.1 mm of the
+   under the guard. `render/store.face.test.ts` holds every expression at its full, alone, within 0.1 mm of the
    CPU's (0.08 mm at most: the jaw stays behind the guard), and the hood's colour within a fraction of
    a level of 255. Measured in Node: Highline 6.2 to 4.0 ms a frame. The first build of it went
    through `skin()` with a plain array and slowed every `skin()` after it (the own body's too) by
@@ -366,7 +366,7 @@ store's list, as in the game), one runner a frame, and the first frame of one in
   orbits, a third fewer vertices.
 - **Its far level kept most of the near one**: every rib row, every toe's knuckle and pad, the pipes.
   Far, every third row of ribs, the toes' digits and claws, no pipes; near, the veins' trunks alone.
-  `soldier.kit.test.ts` holds the far one under 11 000 vertices and a quarter of the near one.
+  `soldier/kit.test.ts` holds the far one under 11 000 vertices and a quarter of the near one.
 - **Hair-thin pieces cast no shadow**: a `Draw` with `s` (the veins, the teeth, the eyes' glow) is
   left out of the depth passes.
 - **Its claws grew every hand vertex every frame**, about the wrist; `hand()` now grows its cached
@@ -377,7 +377,7 @@ store's list, as in the game), one runner a frame, and the first frame of one in
 Survival stuttered from wave 4 (twelve xenomorphs from wave 2 with four humans), facing about ten
 of them in melee. The simulation took under 1 ms a tick, so the cost was drawing.
 
-- **Each kill stalled 20 to 55 ms.** `track()` in `limbs.ts` skinned a human limb with `sever()`
+- **Each kill stalled 20 to 55 ms.** `track()` in `ragdoll/limbs.ts` skinned a human limb with `sever()`
   and dropped it with `fall()` every frame (every point of the piece each step; 240 steps at once on
   `LIMB.BURST`), though a xenomorph's piece is never drawn: `soldier()` draws only the stump,
   `gash()`. `stump()` now builds just the place of the cut, where the acid sprays, and a xenomorph's
@@ -414,11 +414,11 @@ The frame a katana took a limb off a marine in armour stalled by about half a se
 
 - **The armour of the cut body was cooked anew on its first draw.** A severed part was a body of
   its own, so its armour was built and sent to the GPU from scratch. `Skin.of` (`skin/lofts.ts`,
-  set by `sever()` in `skin/pose.ts`) now ties a part to its whole body, and `flesh.ts` draws runs
+  set by `sever()` in `skin/pose.ts`) now ties a part to its whole body, and `render/flesh.ts` draws runs
   of the whole body's armour, already on the GPU (`wear.ts` lists its triangles limb by limb).
   `partial()` in `wear.ts` filters the recipe for the CPU path.
 - **A human head burst by the fists or eaten by a xenomorph was skinned and dropped 240 steps at
-  once**, though never drawn. `limbs.ts` now uses `stump()`, as for xenomorphs.
+  once**, though never drawn. `ragdoll/limbs.ts` now uses `stump()`, as for xenomorphs.
 
 Kill frame, CPU in Node (Highline, close level, animate and draw), not browser timings:
 
@@ -464,7 +464,7 @@ two nearest of 27 jittered points. Timed on Tranquility at fixed views (an M-ser
 | Eight from 3 to 30 m   | 13.7 ms | 15.3 ms          | 14.4–14.9  |
 
 Three at 3 m went past a frame at 60 Hz. The plates are now read from a 3D texture made at load
-(`plates()` in `textures.ts`, unit 5): six cells a side that repeat, 16 texels a cell (at 8 the
+(`plates()` in `render/textures.ts`, unit 5): six cells a side that repeat, 16 texels a cell (at 8 the
 V of the edge distance filled in between texels and the grooves lost their crisp line), read
 along a turned axis so the repeat does not run along the body's. 175 ms at load. Searching 8
 cells in place of 27 saved only 0.4 ms: the rest was the loop's weight on the whole program.
@@ -475,7 +475,7 @@ cells in place of 27 saved only 0.4 ms: the rest was the loop's weight on the wh
    (`CLOSE`), lod 1 within 10 m (`NEAR`), lod 0 beyond (`render/constants.ts`, drawn by `render/fill.ts`); most runners in a match are
    lod 0. Any new piece on a runner takes the level (or a `far` flag) and its far version has about
    a quarter of the vertices or fewer. Say the counts in the PR. A test pins the far ninja under
-   12 000 vertices (`soldier.test.ts`); keep it passing, lower it when you can.
+   12 000 vertices (`soldier/soldier.test.ts`); keep it passing, lower it when you can.
 2. **Build once, carry every frame.** A piece whose shape does not depend on the pose (pads, guard,
    hair, helmet, a gun) is built once at rest in its joint's space and only turned and moved per
    frame. A piece that depends on a few numbers (a hand on its curl) is cached by those numbers, rounded: an eased number wanders in its last bits and a key made of it misses every frame (the own hands did).
@@ -556,7 +556,7 @@ second while match frames measured fine. Besides the rules above (2 and 5 most o
 3. **Time the first time, then the second**, for each build, role and level of detail, in armour
    (every map has it). The first shows what is built late, the second what is never kept.
 4. **Draw a part out of the whole.** A body cut up wears runs of the whole one's armour (`Skin.of`,
-   `runsOf()` in `flesh.ts`): build nothing anew for a piece of what is already there.
+   `runsOf()` in `render/flesh.ts`): build nothing anew for a piece of what is already there.
 5. **Do not simulate what is never drawn.** A head that bursts has no piece to drop.
 6. **Rehearse a rare, dear event at load**, a slice at a time, as `soldier/rehearse.ts` does.
 

@@ -34,7 +34,7 @@ Rule / Value
   a sprint when not firing. The shoulder plates stay on the shoulders
   (`capped()` in `skin.ts`: a share of the upper arm's swing, none of its turn
   about itself). Its shots are seen to leave from the muzzle as drawn
-  (`Runner.tip`, `Renderer.muzzle()`, `combat.ts`). Before this, the front grip
+  (`Runner.tip`, `Renderer.muzzle()`, `combat/index.ts`). Before this, the front grip
   was 13 cm out of the left arm's reach. `stance()` in `soldier.ts` poses a
   runner, and tests check that the left palm sits within 1.5 cm of the front
   grip.
@@ -148,8 +148,8 @@ jumping up, as in the Hunger Games: `PICK_H` keeps the roof under them out of
 reach. ROOFTOPS keeps its racks on the spawn roof.
 
 Step 4 is done: `katana.ts` (the model, its hold and the cut keys in camera
-space), `trail.ts`, the cuts in `body.ts` and `soldier.ts`, the rack in
-`props.ts`. The weapon choice is in `input.ts`, the shock beat in `beats.ts`,
+space), `katana/trail.ts`, the cuts in `body.ts` and `soldier.ts`, the rack in
+`render/props.ts`. The weapon choice is in `play/input.ts`, the shock beat in `play/beats.ts`,
 the sparks and crackle in `beams/tracer.ts`. With empty hands the own arms hang
 out of view and swing with the stride (the user, 2026-11-06).
 
@@ -204,7 +204,7 @@ foe's throat (`CARRY` in `soldier.ts`), the right foot forward, the left heel
 up, the knees soft and the back straight (`KAMAE` in `gait/constants.ts`);
 running, the legs stride and the hands stay in the guard. The cuts start from it
 and come back to it. The skin is split along the rings where each limb's loft
-meets the trunk (`cut()` in `skin.ts`), and `limbs.ts` throws and lands the
+meets the trunk (`cut()` in `skin.ts`), and `ragdoll/limbs.ts` throws and lands the
 piece.
 
 ## The hold, like Jedi Knight 2 (the user, 2026-11-07)
@@ -296,7 +296,7 @@ the blade's curve the right way round.
   follow and the keys go further: the cut across travels 64 cm, and the slash
   rises higher.
 - G or the right button (the user, 2026-11-20) sends one step with `KEY.SPECIAL`
-  alone (`input.ts`): with the katana in hand and no swing running, it cuts the
+  alone (`play/input.ts`): with the katana in hand and no swing running, it cuts the
   energy arc, `ARC_L` with LEFT alone held, else `ARC_R`, whatever else is held.
   A double left click (`DOUBLE_CLICK_MS`, 300 ms) sends one step with FIRE and
   `KEY.SPECIAL` with the katana in hand alone (the user, 2026-12-03; with any
@@ -439,7 +439,7 @@ ball after the flags (a count byte, only when any flies), a burst sent once more
 since every snapshot reaches every peer. The client (`balls.ts`) flies its own
 balls from the predicted shot along the host's line and to the same wall, takes
 the host's copy only for a burst short of the wall, and draws the others'
-INTERP_DELAY late, eased out of the muzzle in 0.12 s. `beams.ts` draws them, the
+INTERP_DELAY late, eased out of the muzzle in 0.12 s. `beams/index.ts` draws them, the
 blue flash and the splash with sparks and lights; the laser beam is gone. The
 burst plays `SOUND.ZAP` until `SOUND.SPLASH` and the deep shot land in `sfx.ts`.
 
@@ -471,7 +471,7 @@ Rule / Value
   with the rail gun and less than `RAIL_MAX` takes `RAIL_CELL` (80 ticks, a
   third of a load). The cell is back after `PACK_BACK`. Its bit in
   `Snapshot.packs` follows the ammo packs' bits. A cell is a gunmetal box with a
-  violet-white bolt on each side (`battery()` in `props.ts`).
+  violet-white bolt on each side (`battery()` in `render/props.ts`).
 - Fire: Each step with FIRE held and lightning left sets `zapping` and returns
   `STRIKE.RAIL`; one in `RAIL_SPEND` (2) spends a tick, `cool` counting the
   steps between (the user, 2026-11-08: it ran out too fast). `shots` does not
@@ -578,7 +578,7 @@ Rule / Detail
   (0.18) and thrown down and ahead to fall, spin, bounce and lie on the floor
   for 3 s (drops.ts; the rail gun's capsule thrown up off its socket at 0.28);
   the left hand at the pouch on the left hip by `AT_POUCH` (0.28), the new one
-  out by `TAKEN` (0.34) and brought under the grip by `BROUGHT` (0.5) (pouch.ts;
+  out by `TAKEN` (0.34) and brought under the grip by `BROUGHT` (0.5) (soldier/pouch.ts;
   the user, 2026-11-09: let it fall, take a new one from a belt pouch); placed
   by 0.54 of the swap and held there to 0.6, slapped at `TAP` (0.76), the gun
   back in aim from 0.8 (the user, 2026-11-09: slower, 1.3 s) at `TAP` (0.82 of
@@ -596,7 +596,7 @@ Rule / Detail
   off its front grip, flat, its back up (`poke()`, `buttonAt()`), and the left
   hand turns the rail gun's capsule a quarter of a turn (`tune()`, which it then
   keeps). From the press the weapon lights up (`power()`, 0.6 s; the gun's 0.95
-  s; the katana's 0.3 s, its whole blade: it is no light saber) and combat.ts
+  s; the katana's 0.3 s, its whole blade: it is no light saber) and combat/index.ts
   plays `BOOT`, or the katana's `IGNITE` (a click, crackles and a rising buzz).
   Drawn again, or after a swap, it lights up at once. The spark and the crackle
   only at full.
@@ -752,7 +752,7 @@ Rule / Detail
 
 - Stock: `NADE_MAX` (3) grenades, loaded by the rifle's rack with the rounds, on
   arrival only. No ammo pack refills them. Gone when he goes down (`nades`).
-- Launch: G (`KEY.SPECIAL` alone, one step: `input.ts`; a double click until the
+- Launch: G (`KEY.SPECIAL` alone, one step: `play/input.ts`; a double click until the
   user moved it on 2026-11-10) with the rifle in hand, a grenade left and `lob`
   at 0: `STRIKE.NADE`, not a round. `lob` then runs `NADE_COOL` (60 ticks, 1 s)
   and the rifle holds its fire `NADE_HOLD` (7) ticks. It fires during a swap of
@@ -925,7 +925,7 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   sudden change to another fall). Both are `step()`'s cuts, so predicted, and
   strike no one; the keys do nothing meanwhile. If either goes down first, it is
   off. A frag of `FRAG.GLORY`, with a shing and a zap; the swordsman watches it
-  from outside (`killcam.ts`). His legs go with his blade (`lunge()`, `LUNGE`;
+  from outside (`play/killcam.ts`). His legs go with his blade (`lunge()`, `LUNGE`;
   the user, 2026-11-19: he stood fixed to the floor): a lunge onto the right
   foot behind the thrust, back as he draws the blade out, up as he raises it, a
   step in and a sink under the cut down; drawn, nothing of it on the host. Drawn
@@ -965,7 +965,7 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   They follow the lock's ticks and the kill's own seed (`fateOf()`): the same for
   everyone, at any frame rate, another from kill to kill.
 - The killer watches a glory kill in third person (the user, 2026-11-16;
-  `killcam.ts`): the camera leaves the head in a quarter second for the side of
+  `play/killcam.ts`): the camera leaves the head in a quarter second for the side of
   the two, the one with more room, a little behind the killer, looking at the
   middle of them, and turns slowly round toward their profile; it stays through
   the xenomorph's lock and 1.1 s after the kill (`KILLCAM.HOLD`), the katana's
@@ -975,7 +975,7 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   in their own colours, no glow. The client's alone: nothing on the wire, the
   victim sees it in first person.
 - Acid: an enemy's katana or fists that hit it cost him 1 hp, never another xenomorph's.
-- The glory kills' sounds (the user, 2026-11-17; `gloryfx.ts`): cued on the
+- The glory kills' sounds (the user, 2026-11-17; `sfx/gloryfx.ts`): cued on the
   ticks of the lock as the killer counts them, `sfx.ts`'s sounds. The
   xenomorph's: an impact as it lands on him, his cries in his own voice every
   0.35 s, its claws in his thighs, its hiss as it draws its head back, a shriek,
@@ -1119,7 +1119,7 @@ Rule / Value
   a second for 3 s, slowed), then, still up and in no lock, shocked:
   `SHOCK_TICKS` thrown `RING_KNOCK` (about 1.5 m) outwards, `zap`. One hit for the
   shooter.
-- Feel: `tesla()` in `beams.ts`: a jagged loop of the bolt's lightning just off
+- Feel: `tesla()` in `beams/index.ts`: a jagged loop of the bolt's lightning just off
   the floor, out to `RING_R` in a third of its 0.5 s, with five bolts from the
   chest out to it, a new shape each frame, and a faint light (a strong one
   washed the white roofs out). A deep zap and a crack under it; the view shakes
@@ -1181,7 +1181,7 @@ What / How
   double damage runs is bit 6 of `mag` (the ticks stay on the host).
 - Drawn: `src/client/boons/`: the double damage two red crystals turning each
   its own way over a white-hot core, glowing and beating; the super armour the
-  armour's cuirass (`armour()` in `props.ts`) recoloured gold, 1.3 times as big,
+  armour's cuirass (`armour()` in `render/props.ts`) recoloured gold, 1.3 times as big,
   its shield white-blue.
 - Its holder: Tinted a light red with a red glow at his edges (`Fu` in the scene
   shader: his team's colour still shows), in third person (`glowRanges`,
@@ -1238,7 +1238,7 @@ its rules in `src/shared/rocket/`.
 - Choosing it: Key 7, or the wheel: `KEY.BLADE` with `KEY.RAIL`, `KEY.RIFLE` clear. In hand: `rocketed`.
 - Loading: `feed()` (`rocket/trigger.ts`). A press of FIRE puts a rocket in a barrel at once, held one
   more each `ROCKET_LOAD` ticks; the release or the sixth launches them (`STRIKE.ROCKETS`). SPECIAL
-  (G or the right button, held: `input.ts`) does the same with grenades (`STRIKE.BOUNCERS`). `loading`
+  (G or the right button, held: `play/input.ts`) does the same with grenades (`STRIKE.BOUNCERS`). `loading`
   runs the wait to the next rocket, and to the next press after a launch. A switch of weapon, busy
   hands or a vehicle's wheel drop what is loaded, unspent.
 - Flight: `rocket/shells.ts` makes the volley, `soar()` (`rocket/flight.ts`) flies each a tick at a time

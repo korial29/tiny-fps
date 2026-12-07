@@ -121,9 +121,9 @@ time once PR 1 is merged; the others run alone.
 | --- | --- | --- | --- |
 | 1 | `kit` | the pilot; `shared/maths`; the full kit; `test/fingerprint.ts`; this plan and the AGENTS.md rules | 1, opus |
 | 2 | `fighters` | ninja (rest); xeno; hunter; soldier, gait, ragdoll | 2, opus |
-| 3 | `bodies` | body, skin, flesh.ts, limbs.ts; armor, helmet, helm.ts, hair, face | 2, opus |
+| 3 | `bodies` | body, skin, render/flesh.ts, ragdoll/limbs.ts; armor, helmet, helmet/helm.ts, hair, face | 2, opus |
 | 4 | `gear` | gun; katana, melee, combat, beams, rocket, tesla; vehicle, rover, buggy, craft | 2, opus |
-| 5 | `city-moon` | highline, city; moonbase, moonscape, station; render surfaces, textures.ts, brick.ts, stone.ts, props.ts, doors.ts, features.ts | 2, opus |
+| 5 | `city-moon` | highline, city; moonbase, moonscape, station; render surfaces, render/textures.ts, moonbase/brick.ts, shape/stone.ts, render/props.ts, doors/doors.ts, face/features.ts | 2, opus |
 | 6 | `beach-seraph` | hulk, bunker, landfall; seraph, seraph-sky; jungle, palms, foliage, seabed, volcano, burnt | 2, opus |
 | 7 | `maps` | shared Highline; Moon; Landfall; Seraph (bit-exact) | 1, opus |
 | 8 | `layout` | flat files into folders; cycles broken; cycle check in lint; docs and size.mjs paths | 1, sonnet |
@@ -140,7 +140,7 @@ Everything else depends on it.
    `src/client/shape/{vec,normal,emit}.ts`; ninja `pads`, `collar`, `kote`,
    `tekko`, `bezel`, `buckle`, `mask` ported with identical geometry.
 2. `src/shared/maths/`: one bit-exact `hash`, seeded `rng`, `clamp`, value
-   noise and `fbm`. Port `shared/relief.ts` and `client/textures.ts` onto
+   noise and `fbm`. Port `shared/relief.ts` and `client/render/textures.ts` onto
    them with identical output (relief lattices and texture layers equal).
    Leave the other copies to their lots.
 3. `src/client/shape/`: add `grid`, `sweep`, `lathe` (moved from
@@ -162,7 +162,7 @@ and keeps their exported names.
 - ninja: sash is cloth simulation, port its geometry only.
 - xeno, hunter, soldier are posed on the CPU each frame: benchmark.
   `hunter/marine.ts` has no named data yet.
-- body and skin: GPU skinning, `limbs.gpu.test.ts` must stay equal.
+- body and skin: GPU skinning, `ragdoll/limbs.gpu.test.ts` must stay equal.
 - gun: hand-wound quads in rifle, pistol and flak.
 
 ### PRs 5 and 6: scenery, client

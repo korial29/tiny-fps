@@ -43,7 +43,7 @@ user, 2026-11-26): see [Radio, racks and HUD](#radio-racks-and-hud-the-user-2026
   fire empty. Each `HUNTER_CELL_TICKS` (1.5 s) without firing brings one back, counted down in
   `rail` (both u8 on the wire). A shot starts the count over. He gets a full battery at the spawn
   and when he takes the class after it (with his harpoon, `ammo` -1). What is left of a marine's
-  rail gun is cut to the battery's. The HUD shows the shots left (`combat.ts`).
+  rail gun is cut to the battery's. The HUD shows the shots left (`combat/index.ts`).
 - **Fire and lock.** Each click fires, then one shot each `HUNTER_LASER_COOL` ticks while held
   (`p.cool`, predicted in `gun.ts`). A shot goes down the look and the first enemy in its line takes
   `HUNTER_LASER_HP` (3) (`Room.shoulder()`). The lock starts on the enemy most in line with the
@@ -125,7 +125,7 @@ rockets, `KEY.RAIL` with `KEY.RIFLE` its choice. Its numbers are in `src/shared/
 - **Slots.** The wrist blades are on 1, his pistol on 2, the harpoon on 3, the cannon on 4 and the
   disc on 5 (the user, 2026-11-26). He spawns with the blades alone, in hand, and finds the other
   four on the racks; a slot he has not filled leaves the blades in hand, and the HUD shows only the slots he has filled.
-  The client's key and wheel order is `HUNTER_SLOTS` (`slotted()`, `src/client/input.ts`). On the
+  The client's key and wheel order is `HUNTER_SLOTS` (`slotted()`, `src/client/play/input.ts`). On the
   wire the harpoon is the gun (no weapon key), the cannon `KEY.RAIL`, the disc `KEY.RIFLE`, and the
   pistol `KEY.FISTS`: he has no fists, so the bit is free for it (`WEAPON.SIDE` on the client).
 - **Pistol (the user, 2026-11-26, rebuilt 2026-11-28).** A model of its own (`hunterPistol()`,
@@ -145,13 +145,13 @@ rockets, `KEY.RAIL` with `KEY.RIFLE` its choice. Its numbers are in `src/shared/
   flag (`side`, `sideMag`, `sided`, two bytes more per player on the wire) apart from the
   harpoon's `ammo` and `mag`. While it is in hand, `step()` swaps them into the gun's fields and
   fires, charges, bursts (G) and reloads it with the gun's own code, then swaps them back
-  (`sideSwap()`): it shoots plasma as the marine's, step for step (`hunter.test.ts`), but for:
+  (`sideSwap()`): it shoots plasma as the marine's, step for step (`hunter/hunter.test.ts`), but for:
   - **Damage.** Half again the marine's, plain or charged (`Kit.pistol` 1.5, `room.ts`): two
     plain shots take 3 health.
   - **Burst.** Two shots on G, not `BURST` (`Kit.burst`).
   - **Recoil.** A Desert Eagle's (the user, 2026-11-28): the look climbs 2.5 times `RECOIL`
     plain and up to 17.5 times charged (`combat/step.ts`); the gun in view kicks twice as hard,
-    up to 5 charged, and settles in a fifth of a second (`fire(power, heavy)`, `effects.ts`). It
+    up to 5 charged, and settles in a fifth of a second (`fire(power, heavy)`, `play/effects.ts`). It
     is pushed back at most 15 cm; past that it only throws its nose up. Third person has no kick,
     as for every gun.
   - **Colour.** Its balls, flash, splash and their lights are yellow (`YELLOW`,
@@ -221,7 +221,7 @@ rockets, `KEY.RAIL` with `KEY.RIFLE` its choice. Its numbers are in `src/shared/
   the pistol and the cannon burst them in blood, acid on a xenomorph (`lost` BURST). A shot a
   ninja's katana sent back, his disc and his blades do not shred. The client draws the trunk
   alone, every stump closed (`trunk()` and the xenomorph's `husk()`, `src/client/skin/`), the five
-  pieces in `track()` (`src/client/limbs.ts`), the hands limp on the arms.
+  pieces in `track()` (`src/client/ragdoll/limbs.ts`), the hands limp on the arms.
 - **Thermal.** Shows the humans (marines, ninjas, astronauts) warm: the world is blue; a body goes
   green to yellow, orange and red from cold to hot: a red core and belly, an orange chest, the top
   of the head yellow, the arms yellow above and green at the hands, the legs yellow to green
@@ -289,7 +289,7 @@ All in `src/client/hunter/`; nothing here is on the wire.
 ## Radio, racks and HUD (the user, 2026-11-24)
 
 - **Racks.** Every rack serves both teams (`step()`, `src/shared/gun.ts`) and stands yellow
-  (`RACK_RGB`, `src/client/props.ts`). Each class sees the racks its own way (`rackSetOf()`): the
+  (`RACK_RGB`, `src/client/render/props.ts`). Each class sees the racks its own way (`rackSetOf()`): the
   xenomorph none, since it takes nothing from them, and the Hunter his own weapons.
 - **The Hunter's arsenal (the user, 2026-11-26).** He spawns with his wrist blades alone, and loses
   the rest when he dies. A weapon he has not found is not drawn on him either: no harpoon on his
@@ -298,14 +298,14 @@ All in `src/client/hunter/`; nothing here is on the wire.
   katana rack gives the harpoon and refills its bolts, the rail gun rack the shoulder cannon with a
   full battery, the rifle rack the disc (one: no second while the first is out). The gun rack gives
   him his pistol, with the marine's shots and battery. A weapon he has not found reads -1 in its field (`ammo`, `rail`, `rifle`); one
-  just found comes to hand (`chosen()`, `src/client/input.ts`). Ammo packs fill his harpoon only,
+  just found comes to hand (`chosen()`, `src/client/play/input.ts`). Ammo packs fill his harpoon only,
   and rail cells are not his (`Room.heal()`). Bots go to his racks as to the others
   (`harpoon rack`, `cannon rack`, `disc rack` in `src/shared/bot/goal.ts`).
-- **Radio.** After each frag the Hunter answers in turn (`HUNTER_CALLS`, `src/client/taunt.ts`):
+- **Radio.** After each frag the Hunter answers in turn (`HUNTER_CALLS`, `src/client/play/taunt.ts`):
   his victim's own voice mimicked, `SOUND.HUNTER_CLICKS` (a trill of throat clicks over a gurgle),
   `SOUND.HUNTER_TAUNT`, a mimicry again, `SOUND.HUNTER_GROWL`. The mimicry is one of the victim's
   taunts said back, as the Predator does: slower and deeper, half ring-modulated at 48 Hz, its
-  first 0.13 s stuttered twice (`MIMIC`, `speak()` in `src/client/audio.ts`). A victim with no
+  first 0.13 s stuttered twice (`MIMIC`, `speak()` in `src/client/sfx/audio.ts`). A victim with no
   voice (a xenomorph, a Hunter) gets the next call instead.
 - **HUD.** His own glyphs over the counter, one for the weapon in hand (`dl.h0` to `dl.h3`):
   the blades in steel blue, the harpoon in bronze, the cannon in plasma red, the disc in silver.

@@ -118,7 +118,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   (the hangar, the command room and its console, the satellite's cylinder as
   ghost brushes, `HULL`), `StationDef`, the mission's rules (`Station`: READY,
   ARMED, STRUCK, COOL), `reaches()` and `inside()`; drawn by
-  `src/client/station/satellite.ts`, told by `src/client/mission.ts`;
+  `src/client/station/satellite.ts`, told by `src/client/hud/mission.ts`;
   `src/shared/sortie.ts` is a bot's errand there
 - `src/server/`: Node `ws` adapter (`@korial29/tiny-fps/server`) and its CLI,
   copied from air-hockey
@@ -126,10 +126,10 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   (`@korial29/tiny-fps/local`), copied from air-hockey
 - `src/client/`:
   - `tinyFps()` API (`index.ts`),
-  - the character screen before a match (`lobby.ts`, `cast: true`),
+  - the character screen before a match (`hud/lobby.ts`, `cast: true`),
   - the loading screen over it while a map is built and first drawn
-    (`loading.ts`: a bar by steps, moved on the compositor),
-  - prediction (`predict.ts`),
+    (`hud/loading.ts`: a bar by steps, moved on the compositor),
+  - prediction (`play/predict.ts`),
   - WebGL drawing (`render.ts`, the frame; its programs, buffers, targets,
     ground, vertices and portraits in `render/`),
   - the client's match (`play/match.ts`: `play()` wires the scene and runs
@@ -139,7 +139,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     `camera`, `fight` and `draw` (`draw`, `overlay`)),
   - the scenery of Tranquility and Landfall, and Highline's look, in chunks of
     their own loaded with the map (`decor()` in `render/scenery/decor.ts`:
-    `tranquility.ts`, `landfall.ts`, `seraphfall.ts`, `highline.ts`; each lazy
+    `moonscape/tranquility.ts`, `landfall/landfall.ts`, `seraph/seraphfall.ts`, `highline/highline.ts`; each lazy
     chunk has its budget in `scripts/size.mjs`). Each kind of scenery registers
     itself in `maps/sceneries.ts` (`MapScenery`, `render/scenery/types.ts`): its
     chunk's `import()`, its vertices and draw layers (`heavens`, `veil`, `grass`,
@@ -186,7 +186,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - Landfall's armoured buggy (`buggy/`: `BUGGY`, a `Look` on the rover's
     chassis; `body.ts` over `hull.ts`, `cabin.ts`, `front.ts`, `wheel.ts` for
     the sand tyres, `constants.ts`),
-  - the moon's scenery, drawn only (`moonscape/`, `moonscape.ts` re-exports
+  - the moon's scenery, drawn only (`moonscape/`, `moonscape/index.ts` re-exports
     it): `scene.ts` (`moonscape()`, `moonscaping()`), `terrain.ts` (the bowl,
     craters, relief, ravine, rims, sites), `rocks.ts` (blocks, boulders, crags,
     pillars), `pebbles.ts` (`strewn()`, `PEBBLES`), `props.ts` (pads, masts,
@@ -197,9 +197,9 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - Seraphfall's sky (`seraph-sky/`: `glsl.ts` the sky, haze and light spliced
     into the scene's fragment shader, `landmarks.ts` the Gate overhead and the
     Maw underneath, `motes.ts` embers and feathers as a function of time),
-  - the procedural textures (`textures.ts`: brick, tile, lava, stone, metal,
+  - the procedural textures (`render/textures.ts`: brick, tile, lava, stone, metal,
     wood, moss, grate, then the look of step 8: concrete, glass, steel, paint),
-  - runner vision (`vision.ts`),
+  - runner vision (`render/vision.ts`),
   - the city round and under the roofs (`city/`: `street.ts` the road grid, the
     paving and the markings, `traffic.ts` its cars, `skyline.ts` the towers in
     the blocks round it; `street.ts`, `traffic.ts` and `skyline.ts` re-export
@@ -234,7 +234,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     frame, plus the dash streaks; near and close his hands are the own body's
     `hands()`, lighter near, closed as `grasp()` says, the skin's sleeves ending
     at the wrist; far, mittens),
-  - the limb a finishing katana cut takes off (`limbs.ts`: the piece thrown from
+  - the limb a finishing katana cut takes off (`ragdoll/limbs.ts`: the piece thrown from
     the pose of the cut, falling and bouncing on the roof, the glowing caps and
     the stump's sparks; the split is `cut()` in `skin.ts`),
   - the limp body of a runner put down (`ragdoll/`: `create.ts` `ragdoll()`,
@@ -248,17 +248,17 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     profiles weighted to the bones, the arms and legs sharing vertices with the
     trunk at the armpits and the crotch and the shoe being the leg's last rings,
     deformed on the CPU by dual quaternion skinning),
-  - the face's moving parts (`features.ts`: the eyes' balls, irises and lids,
+  - the face's moving parts (`face/features.ts`: the eyes' balls, irises and lids,
     pieces of their own on the head, and the channels `CH` that bend the rest
     head, each a field of small shifts baked per vertex and added by `skin()`
     before the pose: lids, gaze, brows, jaw and mouth, then the traits
     `lookOf(id)` draws for each player, with a skin tone `toneOf(id)`) and its
-    life (`expression.ts`: a `Mood` read off what the player does, eased into
+    life (`face/expression.ts`: a `Mood` read off what the player does, eased into
     the channels' weights, with blinks, a gaze on the aim and glances, seeded by
     the id),
   - the natural animation (`gait.ts`: walk, run and sprint cycles with planted
     feet, the other moves as springed poses, the double jump, landing and
-    respawn read off the state changes) and its springs (`spring.ts`: `damp()`,
+    respawn read off the state changes) and its springs (`gait/spring.ts`: `damp()`,
     critically damped, and `sway()`, which passes its mark and settles: the lean
     into an acceleration in any direction; standing, the hips trail a turn of
     the look and the feet step round, a foot on the floor never spins or slides;
@@ -275,17 +275,17 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     three cuts as keys of the grip and blade in the camera's space and
     `stroke()`, `progress.ts` `progress()`, which the own hands and the
     runners' arm share, `trunk.ts`, with `constants.ts`, `maths.ts` and
-    `loft.ts`; the tests sit beside them) and its swing trail (`trail.ts`: a ribbon
+    `loft.ts`; the tests sit beside them) and its swing trail (`katana/trail.ts`: a ribbon
     fading in 0.15 s),
   - vertex helpers (`mesh.ts`),
-  - camera feel (`effects.ts`: field of view, eye height, roll, speed lines),
+  - camera feel (`play/effects.ts`: field of view, eye height, roll, speed lines),
   - the camera out of the head that watches the own glory kill from the side
-    (`killcam.ts`),
-  - a body down kept over the floor (`footing.ts`: a hand or a foot under it
+    (`play/killcam.ts`),
+  - a body down kept over the floor (`ragdoll/footing.ts`: a hand or a foot under it
     reached back onto it, then the whole body lifted, judged by joints and their
     radii, the heel and the shoe's tip; the user, 2026-11-17, the kneeling death
     went through the roof),
-  - the glory kills' sounds (`gloryfx.ts`: cues on the ticks of the lock as the
+  - the glory kills' sounds (`sfx/gloryfx.ts`: cues on the ticks of the lock as the
     killer counts them, a few after the kill on the clock, sfx.ts's sounds at
     other gains and rates, a victim's cries in his voice; the fists' with
     `SOUND.SMASH`, a head bursting),
@@ -296,10 +296,10 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     xenomorph's and its prey's, `pummel.ts` and `sway.ts` the fists', `lunge.ts` the
     katana's, `prey.ts` and `suffer.ts` their victim's, `back.ts` the killers' backs
     and `flex.ts` the small motions over them all,
-  - the flags and bases as meshes (`flag.ts`),
+  - the flags and bases as meshes (`flag/flag.ts`),
   - the HUD (`hud.ts`: score, clock, flag states, markers, banner, end screen)
-    with the markers' places (`marks.ts`) and the events read off snapshot
-    differences (`beats.ts`: flags, captures and tackles),
+    with the markers' places (`hud/marks.ts`) and the events read off snapshot
+    differences (`play/beats.ts`: flags, captures and tackles),
   - the deathmatch client (`deathmatch/`: `ranking.ts` the frags by player and
     the HUD's top five, `board.ts` the HUD lines, `result.ts` the winner or
     draw of the end screen and the announcer's line, `tally.ts` what
@@ -314,28 +314,28 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     and `surface()`, fading from yellow through orange to red),
   - the two power-ups on the maps (`boons/`: `fury()` the double damage's
     crystal and `plate()` the super armour's gold cuirass),
-  - the lights of each frame (`lights.ts`: the glow of the bases),
+  - the lights of each frame (`render/lights.ts`: the glow of the bases),
   - the synth,
   - the movement sounds and music (`sfx.ts`),
-  - Web Audio with loops (`audio.ts`, the user 2026-11-20: levels in dB, a bus
+  - Web Audio with loops (`sfx/audio.ts`, the user 2026-11-20: levels in dB, a bus
     per group of sounds, `LEVELS` and `GROUP`, set by ear in the menu's Audio
     panel (`MIXES` in `hud.ts`, each player's own kept in the browser by
     `mix()`, Reset back to `LEVELS`), a sound's own over it in `LOUD`, the dB of
     each call added; a placed sound through an HRTF panner, 6 dB less each
     doubling of the distance past `NEAR` 2 m, not played past `RANGE` 80 m; the sum goes through a safety-net limiter, `sfx/limiter.ts`: a compressor from -3 dB then a soft clip),
-  - the players' spoken taunts (`taunt.ts`, the sprite in `voice/cast*.ts`),
+  - the players' spoken taunts (`play/taunt.ts`, the sprite in `voice/cast*.ts`),
   - the menus' theme before the match (`overture/overture.ts`:
     `createOverture()`, on its own audio context, closed once faded out),
   - the maps, modes and classes by key for an embedding page's menus
     (`catalog/`: `MAP_LIST`, `MAP_KEYS`, `MODES`, `roleNumber()`, `roleKey()`; a
     plain table, so the main bundle does not pull every map's geometry),
-  - the movement sounds fed from events and strides (`foley.ts`),
+  - the movement sounds fed from events and strides (`sfx/foley.ts`),
   - the frame's vertices in a typed buffer kept from frame to frame
     (`verts.ts`),
   - the rigid pieces kept on the GPU and placed by the vertex shader
-    (`store.ts`),
+    (`render/store.ts`),
   - a runner's skin and armour posed by the vertex shader from a data texture
-    (`flesh.ts`, its twin for the tests in `test/flesh.ts`),
+    (`render/flesh.ts`, its twin for the tests in `test/flesh.ts`),
   - the xenomorph's spine and tail,
   - ribs,
   - spurs,
@@ -349,7 +349,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - Landfall's scenery (`landfall/`: `shore.ts` the sand, sea and horizon,
     `smoke.ts` the smoke and fires over the wreck, `granite.ts` the granite
     fragment of the map's shader; `shore.ts`, `smoke.ts` and `granite.ts`
-    re-export them; `src/client/landfall.ts` is the entry of the lazy chunk,
+    re-export them; `src/client/landfall/landfall.ts` is the entry of the lazy chunk,
     not a re-export), and the wreck's paint in `hulk/paint.ts`,
 - `src/client/gun/flak.ts` (re-exports `src/client/gun/flak/`): The flak
   shotgun's model and hold (the user, 2026-12-01): `fixed.ts` (action, fences,
@@ -449,9 +449,9 @@ Key / `WorldDef` / Entry file (its pieces) / Client scenery (`WorldDef.scenery`,
 - `tranquility` / `MOON` / `src/shared/moon.ts` (`moonbase.ts`; the tables in
   `moon/layout.ts`, `moon/sites.ts`, `moon/cracks.ts` and `moon/dome.ts`, the
   generators in `moon/rift.ts`, `moon/rocks.ts` and `moon/hall.ts`) / `'moon'`: the
-  lazy chunk `src/client/tranquility.ts` / no air, `moon()`: `MOON.md`
+  lazy chunk `src/client/moonscape/tranquility.ts` / no air, `moon()`: `MOON.md`
 - `landfall` / `BEACH` / `src/shared/beach.ts` (re-exports `beach/`) /
-  `'beach'`: the lazy chunk `src/client/landfall.ts` / `LANDFALL`, the default
+  `'beach'`: the lazy chunk `src/client/landfall/landfall.ts` / `LANDFALL`, the default
   `music()`: `BEACH.md`
 - `seraphfall` / `SERAPH` / `src/shared/seraph.ts` (re-exports `seraph/`) /
   `'seraph'`: a grey box so far, its brushes alone under the sky, no chunk /
@@ -518,7 +518,7 @@ its look a little each tick (a leg of a route and the carrier turn at once), and
 stands rather than step into the void. A change to them is judged on 24 bot-only
 matches or more against master (`npm run botmatch`, `BOTMATCH_MAP=tranquility`
 for the moon): one match is noise. To debug one, B in the game looks through its
-eyes (`watch.ts`): the client sends `{ t: 'watch', id }` and the room answers
+eyes (`play/watch.ts`): the client sends `{ t: 'watch', id }` and the room answers
 ten times a second with its `view()` (`{ t: 'bot' }`: why it goes where it goes,
 its way as points, the point it goes to, what it is doing, the enemy it fights,
 the keys it pressed); the view is drawn from its eye, the own player as one of
@@ -554,13 +554,13 @@ shorter arms. Her skin is the man's vertex for vertex (`retarget()` in
 bind), kept as `Skin.u` so `armor.ts` cuts the same plates on her. Her face is
 carved by the same functions with `fem` on; her hair is `hair/` (five styles
 by id, on the head joint, nothing under a helmet); the man has a half-smoked
-cigarillo in the corner of his mouth (`cigar.ts`, the user 2026-11-14: on the
+cigarillo in the corner of his mouth (`soldier/cigar.ts`, the user 2026-11-14: on the
 head joint, 8 mm wide and 5 cm out of the mouth, a band, ash and a glowing
 ember, layer -2; 4 sides near, 10 close, none far; not on her, under the ninja's
 guard or a helmet, nor once he is down). `Renderer.wear()`, `Body.wear()` and
 `Hud.wear()` take the roster's choice; a function that takes a build as a second
 optional argument must not be passed to `map` (the index would be the build). On
-the moon she wears her own helmet (`helm.ts`: a smooth dome, a dark T visor
+the moon she wears her own helmet (`helmet/helm.ts`: a smooth dome, a dark T visor
 framed in the team's colour, a V carved in each cheek, its top edge rising to
 the back under the ear (`CUT`), a crest in the team's colour, ear caps and a
 stalk on the right one; no hose), and her chest plate has a round dome each side
@@ -619,7 +619,7 @@ layered as in recent games over its shell, drawn in a little and dark
 thin flyaways that all do, and cards wound round each lock (tail, bun, braid,
 face strands, Catmull-Rom along their paths). It is kept on the GPU, the store's
 mode 3: the vertex shader colours it, swings it with the run and flutters each
-strand on its own phase; `swayOf()` (`store.ts`) is the same sums for the CPU (a
+strand on its own phase; `swayOf()` (`render/store.ts`) is the same sums for the CPU (a
 runner coming apart) and the tests. The fragment shader cuts each card into
 strands with alpha to coverage, read off its layer (`CARD_BASE`, `CARD_STEP`:
 the card's id and where across it), and the depth passes leave the cards out.
@@ -648,7 +648,7 @@ at -1, plain.
 dimmed view, with a menu on the left (`TABS`: Game, Controls, Audio: a slider in
 dB per bus of sounds), the Game panel (the character, the mode in `GOAL`'s
 lines, the map's `name`, `tag` and `lore` from its `WorldDef`) and the Controls
-panel built from `CONTROLS`, whose codes must cover `CODES` of `input.ts` (a
+panel built from `CONTROLS`, whose codes must cover `CODES` of `play/input.ts` (a
 test says so: a new key goes in both). The panel takes its own clicks; its
 orange button (`createHud`'s `play`) and the view round it start the game. The
 character (the user, 2026-11-12): one live picture of the own player
@@ -671,11 +671,11 @@ Controls, Character, Audio, Quit): Controls and Character show only that part of
 the panel with a Back button, Quit emits `quit` from `tinyFps()` (the demo goes
 back to its join page).
 
-The character screen (`lobby.ts`, the user, 2026-11-24) comes before all that
+The character screen (`hud/lobby.ts`, the user, 2026-11-24) comes before all that
 when `tinyFps()` gets `cast: true` (the demo always, but with `?cast=0`): the
 whole page, a tile per class the map offers on the left (a few words, `TRAITS`,
 and a hand-drawn pixel-art portrait of each, the user, 2026-11-26: 64 × 64,
-head, shoulders and chest in a fighting pose, `cast-art.ts` loaded on demand and
+head, shoulders and chest in a fighting pose, `hud/cast-art.ts` loaded on demand and
 drawn pixelated; drawn in `scripts/art/`, whose `export.py` writes it), the
 body, skin and haircut under them, the class's name over a large live picture of
 the whole runner on the right, plain lists of its strengths and weaknesses under
@@ -688,7 +688,7 @@ destroyed on Start. Start sends the join with the whole `Choice`, emits `start`
 and mounts the scene behind the loading screen; the title screen then opens on
 the pause menu, READY over Play, since the pointer lock still needs a click. In
 the match, the pause menu's Character opens the same screen again over the game
-(the user, 2026-11-25; `Again` in `lobby.ts`, `recast` in `createHud()`), on
+(the user, 2026-11-25; `Again` in `hud/lobby.ts`, `recast` in `createHud()`), on
 what the player wears, with Apply for Start (it sends `body` with the whole
 `Choice`) and Back or Escape to change nothing. It then makes no renderer, the
 game's staying the only one: each frame of the game offers it (`Lobby.paint()`),
@@ -989,7 +989,7 @@ back gathering and stretching, two flights), on a wall a lizard's trot (`CRAWL`,
 the trunk swaying), heading up, along or head first down it as the look heads on
 it, posed as on a floor but lower, the hind legs stretched flat behind it
 (`FLAT`, `ARCH`); the tail trails behind (`column()`'s `fours`). No helmet on
-the moon, no limb cut (`limbs.ts`), no face channels. Its face on the HUD is its
+the moon, no limb cut (`ragdoll/limbs.ts`), no face channels. Its face on the HUD is its
 own head (`LOOK.XENO`, `beast()` in `face/beast.ts`: a black dome, glowing slits,
 fangs, acid for wounds), the same 57 frames as the runner's. The own
 first-person body is `beast(2)` with the claws, the feet and the toes; on a wall
@@ -1021,8 +1021,8 @@ round one in sight; 100 m on `|Ve.w|` is one the katana could glory kill, who
 flashes orange (`gl`); none in its vision. Its sounds are its own (the user,
 2026-11-16; `SOUND.XENO_HISS` to `ROAR` in `sfx.ts`, told by the roster's role,
 `beast` in `play/parts.ts`): a hiss as its tail charges and a shriek as it
-dashes (`combat.ts` for the others, off their `charge` and a `dash` timer gone
-up; `foley.ts` on the own `EV.DASH`), its claws' swipe and its tail's whip in
+dashes (`combat/index.ts` for the others, off their `charge` and a `dash` timer gone
+up; `sfx/foley.ts` on the own `EV.DASH`), its claws' swipe and its tail's whip in
 place of the fists' whoosh (`swish()`), a screech when hurt and a big roar going
 down, its acid sizzling with them and never a runner's voice (`cry()`), a claw's
 light tick for each step, at under half a boot's gain: it moves stealthily
@@ -1063,7 +1063,7 @@ runs to `rules.scoreLimit` (3) captures or `rules.timeLimit` (480 s), the most
 captures winning and a level score a draw. Then the end screen runs `END_SCREEN`
 (10 s), the scores and flags reset and everyone is put back at a spawn of his
 team. An empty room starts from scratch. The client reads takes, drops, returns,
-captures and new matches off two snapshots in a row (`beats.ts`) for the banners
+captures and new matches off two snapshots in a row (`play/beats.ts`) for the banners
 and the sounds.
 
 ### Movement
@@ -1087,7 +1087,7 @@ not used, so host and client agree to the bit. The animation reads
 predictor's `events()` hands the live ones out once. Keys: WASD, Shift, Space,
 C, Q (the dash, held like the jump: toward the keys held, forward without one);
 a dash is also a move key pressed twice within `DOUBLE_TAP_MS` (250 ms,
-`input.ts`): the step after the second press carries the DASH bit and only the
+`play/input.ts`): the step after the second press carries the DASH bit and only the
 tapped direction (`Controls.take()`), so the burst goes that way whatever else
 is held, with no wire change.
 
@@ -1126,7 +1126,7 @@ a climb and a wall-run end. Only enemy carriers, and the tackler waits
 `TACKLE_COOLDOWN` (30 ticks). The stumble is in the snapshot, so the tackled
 client predicts it exactly once the snapshot with it arrives (a tackle cannot be
 predicted before). Only the host calls `stumble()`. The client reads a tackle as
-a stumble timer that went up between two snapshots (`beats.ts`, `tackle` beat):
+a stumble timer that went up between two snapshots (`play/beats.ts`, `tackle` beat):
 the tackler gets a banner, a punch (`effects.punch()`) and an impact; the one
 tackled a jolt (`effects.jolt()`), the red vignette (`hud.hurt()`), an impact
 and a grunt; everyone else an impact at the spot; the runner staggers
@@ -1168,7 +1168,7 @@ packs, rail cells, armours, `PACK_BITS` at most). **Armour** (the user,
 2026-11-14: `HP_MAX` went from 5 to 8 with it): `PlayerState.armor`, 0 to
 `ARMOR_MAX` (3), the host's alone like `hp`, spent before the health in
 `Room.harm()` (1 a point; `Infinity` kills through it), lost on going down, 0 at
-a spawn. An armour pickup (`WorldDef.vests`, drawn by `vest()` in `props.ts`: a
+a spawn. An armour pickup (`WorldDef.vests`, drawn by `vest()` in `render/props.ts`: a
 polished green cuirass with shoulder plates and a glowing shield on the chest,
 turning over its place, the user 2026-11-14 after Quake 3's green armour) fills
 it to `ARMOR_MAX` for a player short of it and is gone `ARMOR_BACK` (10 s).
@@ -1260,7 +1260,7 @@ last byte of the player record, bits 0-2.
 function, along the reflected view with a Fresnel term, over the strongest
 specular row), brushed `STEEL`, near white `PAINT` that takes the brush tint as
 its colour; brick and wood stay for variety and ROOFTOPS uses one brick facade.
-**Runner vision** (`vision.ts`, pure, from the brushes alone): red geometry 1 cm
+**Runner vision** (`render/vision.ts`, pure, from the brushes alone): red geometry 1 cm
 proud of the surface, appended to the map's vertices: a band along the top edges
 of boxes a runner can grab or climb (ground beside the edge more than `STEP_H`
 and at most 2.4 m below, edge at least 1.5 m), pipes and beams (the two smaller
@@ -1298,7 +1298,7 @@ density of 0 an infinite climb was NaN, bloomed into a grey rectangle.
 
 ### Faces
 
-(`features.ts`, `expression.ts`, the head in `skin.ts`): the head is a carved
+(`face/features.ts`, `face/expression.ts`, the head in `skin.ts`): the head is a carved
 surface with soft colour edges (each corner blends two palette colours:
 hairline, brows, beard, lips); the eyes are a ball, an iris that slides on it
 and two lids, sheets of their own. A face is 31 weights (`CH`): 19 of
@@ -1318,8 +1318,8 @@ in), `FROWN`, `FLUSH` (moves nothing: `mouthed()` reddens the palette's `BLUSH`,
 the cheeks and the nose); `POSE.RAGE` bares the teeth, unused by a mood yet;
 `SHOUT` borrows the glare and the snarl. An expression channel must not move
 what the ninja's guard presses in (the nose, the foot of it over the lips): the
-shader leaves the expressions out of the pressed vertices (`flesh.ts`), the CPU
-presses after them, and `store.face.test.ts` compares the two. `HOLD.pose` makes
+shader leaves the expressions out of the pressed vertices (`render/flesh.ts`), the CPU
+presses after them, and `render/store.face.test.ts` compares the two. `HOLD.pose` makes
 every face hold a pose at once, for the local shot page. **The open mouth** (the
 user, 2026-11-15): the lower lip goes down whole with the jaw (half of it on the
 jaw stretched it into a slab), the row of the line between the lips stays on the
@@ -1364,7 +1364,7 @@ tackle beat. A weapon coming to hand ends a punch. Drawn: bare-handed runners
 stand in a karate guard and breathe (`FISTS`, `LOW_GUARD`, `BREATH` in
 `gait/constants.ts`); each blow's striking arm is `SIDE` (`JAB`, `HOOK`,
 `LUNGE`, `thrown()`), in the own view too (`body.ts`). The feel is the fists'
-own (`combat.ts`, `effects.blow()`): a short whoosh, a small kick of the view
+own (`combat/index.ts`, `effects.blow()`): a short whoosh, a small kick of the view
 toward the striking fist (a hook rolls it, a lunge punches the field of view), a
 thud when the host counts a hit (`hits`), and the one the blow reaches, the
 nearest in its arc as drawn, flinches (`Runner.flinch` in `soldier.ts`), the own
@@ -1383,7 +1383,7 @@ client hears it as any loss of health.
 
 ### Frags
 
-(`Room.harm()`, `Ctf.frag()`, `announce.ts`, the user 2026-11-13): `harm()`
+(`Room.harm()`, `Ctf.frag()`, `play/announce.ts`, the user 2026-11-13): `harm()`
 takes who struck and how (`FRAG`); a player who puts an enemy down scores a
 frag, counted per match in the tally (the end screen ranks by captures, then
 frags, then returns), and the host sends everyone a text message
@@ -1399,7 +1399,7 @@ Kokoro's (`scripts/voice.py`, which also writes the awards' words, `SAID`).
 
 ### Pain
 
-(`combat.ts`, `SOUND.PAIN`, `SOUND.DEATH`): a player who loses health cries out,
+(`combat/index.ts`, `SOUND.PAIN`, `SOUND.DEATH`): a player who loses health cries out,
 one who goes down cries out or groans; the own one centred over the hurt or down
 thud, the others where they stand, read off their `hp` and `down` between two
 frames. Each in his voice, `voiceOf(id, body)`: a little off by id, the woman
@@ -1408,7 +1408,7 @@ at no foe. Going down is the synth's, never a spoken clip (the user, 2026-11-17:
 the spoken screams were long and loud): `scream()` in `sfx.ts` renders a `Cry`,
 the flow through the vocal folds (a Rosenberg pulse, not a saw, which buzzed
 like a synth) through four vowel formants, breath on each opening, no two
-periods alike. A dreadful death (`dreadful()` in `combat.ts`: a limb cut off, a
+periods alike. A dreadful death (`dreadful()` in `combat/index.ts`: a limb cut off, a
 fall past 0.9 `FALL_SAFE`, a hit of 3 or more) gets a brief cry of pain, `DEATH`
 his (330 Hz) and `HER_DEATH` hers (560 Hz), 0.4 s and quieter than the rest; any
 other a groan cut off in the throat, `GROAN` and `HER_GROAN` (`createCombat()`'s
@@ -1431,7 +1431,7 @@ heard only near it (`RANGE` 80 m); a xenomorph's roar goes the same ways
 (`Hud.comm()`, a `<label>` under the own frags) for its length (`secondsOf()`
 for a roar) and `COMM_TAIL`: his face, grinning (`Renderer.portrait()` with
 `FACE`, drawn once per player and look and kept), his name and a level meter in
-his team's colour. The face comes scrambled, with bad reception (`signal.ts`,
+his team's colour. The face comes scrambled, with bad reception (`hud/signal.ts`,
 redrawn each frame while the screen is open): bands torn sideways, in the
 cipher's blocks or lost to static, the red off, grain and scanlines, as bad as
 the signal (`createSignal()`: it locks on from static, wavers, drops out now and
@@ -1447,7 +1447,7 @@ whole centiseconds, place them in the sprite.
 ### Lighting
 
 (`render.ts`): the sector light is a dim ambient; up to `MAX_LIGHTS` spots and
-points from `gather()` (`lights.ts`: the flashlights, the lava) add up in the
+points from `gather()` (`render/lights.ts`: the flashlights, the lava) add up in the
 scene's shader (compiled per map by `fragOf()`: the moon's code under
 `#ifdef MOON` only where there is a moon, `PERFORMANCE.md` rule 14), and the
 first `MAX_SHADOWS` shadowed spots get a depth pass into a shadow-map array (the
@@ -1465,7 +1465,7 @@ presser's team (60 s, for everyone on the HUD); an enemy's press cancels it; at
 0 the other team is put down and held 15 s; then 90 s from the strike or the
 cancel before the next. The state is two bytes after the doors in the snapshot
 (`Snapshot.station`); the client reads it for the HUD line, the marker, the
-banners, the sounds and the lasers (`mission.ts`, `beats.ts`,
+banners, the sounds and the lasers (`hud/mission.ts`, `play/beats.ts`,
 `Tracer.strike()`). The satellite round it is `satellite.ts` (its inside,
 `hangar()`; its lamps are `lamps()` in `lamps.ts`, lit each frame), its volume
 ghost brushes sized by `HULL` and `PARTS`. Bots fly the mission too
@@ -1512,7 +1512,7 @@ after the world: the globe is the costliest pixel of a frame.
 ### Footprints
 
 On Landfall's sand and the moon's regolith a foot set down leaves a print
-(`prints.ts`, the user 2026-11-26). The ground stays flat: a deformation map
+(`render/prints.ts`, the user 2026-11-26). The ground stays flat: a deformation map
 bends its bump and darkens it. The map is an RGBA8 texture of 2048² texels over
 24 m round the eye (1.2 cm a texel, 16 MB: at 1024² the texels showed as steps
 in a print up close), addressed toroidally so a move of the eye only clears the

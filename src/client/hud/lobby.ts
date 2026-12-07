@@ -8,7 +8,7 @@ import { RIFLE_CLIP } from '../../shared/constants/guns';
 import { XENO_HP } from '../../shared/constants/health';
 import { offered, teamColor } from '../survival/look';
 import { ROLE, buildOf } from '../../shared/kit';
-import { HUNTER_GEAR } from '../soldier/hunter';
+import { HUNTER_GEAR } from '../soldier/data/hunter';
 import { STILL, spawn } from '../../shared/physics';
 import type { Choice, PlayerState } from '../../shared/types';
 import { build } from '../../shared/world';

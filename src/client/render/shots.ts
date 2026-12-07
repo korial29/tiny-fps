@@ -1,8 +1,6 @@
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { rackWeapon, vestMesh } from './props';
-import { hunterSteps } from '../soldier/hunter';
-import { rehearse } from '../soldier/rehearse';
 import { beast, body, cut } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
 import { preparing } from '../armor/wear';
@@ -12,6 +10,7 @@ import { closeMesh } from '../hair/close';
 import { ID, ORIGIN, mesh } from './store';
 import { plating, textures } from './textures';
 import { kit } from '../classes/kit';
+import { arms } from '../weapons/kit';
 
 /** Pixels high a picture is drawn at least, for a small card's to be smooth. */
 export const PICTURE_MIN = 320;
@@ -79,11 +78,11 @@ export const outfit = (build: number): Step[] => [
 ];
 
 export const warmSteps = (own?: number, hunter = false): Step[] => [
-  ...(hunter ? hunterSteps() : []),
+  ...(hunter ? arms.hunterSteps() : []),
   () => void textures(),
   plating,
   ...outfit(0),
-  rehearse,
+  arms.rehearse,
   ...(own === undefined ? [] : [() => preparing(body(2, own), true)]),
   ...Array.from({ length: STYLES }, (_, s) => () => void closeMesh(s)),
   () => [0, 1, 2, 3].forEach(lod => beast(lod)),

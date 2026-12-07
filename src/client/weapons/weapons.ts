@@ -5,9 +5,18 @@
 import { createTracer } from '../beams';
 import { createBody } from '../body/create';
 import { craft } from '../craft/assembly';
+import { PARRY_IN } from '../katana/poses';
 import { createMelee } from '../melee';
 import { createPuffPass } from '../rocket/pass';
 import { grips, headlights, rolled, rover } from '../rover/draw';
+import { animate } from '../soldier/animate';
+import { soldier } from '../soldier/draw';
+import { hunterSteps, warmHunter } from '../soldier/hunter';
+import { PACK } from '../soldier/pack';
+import { rehearse } from '../soldier/rehearse';
+import { gloves } from '../soldier/hands';
+import { createRunner } from '../soldier/runner';
+import { stance } from '../soldier/stance';
 import { electrocute } from '../tesla/shock';
 import { victims } from '../tesla/victims';
 import { chasePitch, createChase } from '../vehicle/chase';
@@ -18,6 +27,25 @@ export const weapons = {
   // The own player's body in first person: its gait, arms, hands and what they hold (body/)
   // (play/parts.ts).
   createBody,
+  // The runners in third person (soldier/, katana/, duel/, ...): each one's state made and animated
+  // each frame and its body drawn (render/fill.ts), with the backpack's size (soldier/pack.ts) the
+  // helmets' map lays its lamp by; a portrait's runner (render/portrait.ts); the Hunter's pieces and
+  // the runners' poses built at the renderer's warm-up (render.ts, render/shots.ts); how long a
+  // blade takes to its block on a parry (katana/poses.ts, render.ts). Their numbers the entry reads
+  // stay in data files there (soldier/data/runner.ts GRIN, soldier/data/hunter.ts HUNTER_GEAR).
+  animate,
+  createRunner,
+  hunterSteps,
+  PACK,
+  PARRY_IN,
+  rehearse,
+  soldier,
+  warmHunter,
+  // Landfall's dead: the bunker's man, skinned and gloved on his solved skeleton
+  // (bunker/corpse.ts), and the airliner's pilot (hulk/pilot.ts, createRunner and soldier above);
+  // Landfall's chunk loads with this one (landfall/scenery.ts).
+  gloves,
+  stance,
   // The tracer (beams/): the shots' beams, sparks and blasts, the rockets' flight and smoke
   // (rocket/), the tesla's bolts and rings (tesla/), the ninja's shuriken, bombs and smoke in
   // flight (ninja/flight.ts, smoke.ts, bomb/fuse.ts) (play/parts.ts).

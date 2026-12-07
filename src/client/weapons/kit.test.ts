@@ -8,6 +8,16 @@ describe('weapons kit', () => {
     expect(arms.createMelee).toBeDefined();
     expect(arms.createWrecks).toBeDefined();
     expect(arms.createBody).toBeDefined();
+    expect(arms.animate).toBeDefined();
+    expect(arms.createRunner).toBeDefined();
+    expect(arms.soldier).toBeDefined();
+    expect(arms.warmHunter).toBeDefined();
+    expect(arms.hunterSteps).toBeDefined();
+    expect(arms.rehearse).toBeDefined();
+    expect(arms.PACK).toBeDefined();
+    expect(arms.PARRY_IN).toBeDefined();
+    expect(arms.stance).toBeDefined();
+    expect(arms.gloves).toBeDefined();
   });
 
   it('loads once: every call gets the same promise', () => {

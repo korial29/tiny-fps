@@ -26,8 +26,12 @@ import { STRIDE } from '../mesh';
 import { SAND } from '../landfall/shore';
 import type { Piece } from '../../shared/beach';
 import { TEX } from '../../shared/types';
+import { loadWeapons } from '../weapons/kit';
 
 const MID = ZED / 2;
+// The dead pilot is a runner built through `arms` (weapons/kit.ts): its chunk in before the
+// parts are, at the file's collection rather than in the setup's beforeAll (test/weapons.ts).
+await loadWeapons();
 const made = parts(BEACH);
 const count = (v: number[]) => v.length / STRIDE;
 /** A part's vertices, one array each. */

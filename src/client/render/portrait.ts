@@ -4,14 +4,15 @@ import { ROLE } from '../../shared/kit';
 import type { Choice, PlayerState } from '../../shared/types';
 import type { Effects } from '../play/effects';
 import type { Vec3 } from '../mesh';
-import { GRIN, createRunner } from '../soldier/runner';
-import { HUNTER_GEAR, warmHunter } from '../soldier/hunter';
+import { GRIN } from '../soldier/data/runner';
+import { HUNTER_GEAR } from '../soldier/data/hunter';
 import type { Runner } from '../soldier/types';
 import type { Offscreen } from './targets';
 import type { Session } from './state';
 import { PICTURE_MIN, PORTRAIT } from './shots';
 import type { Shot } from './shots';
 import type { Renderer } from './types';
+import { arms } from '../weapons/kit';
 
 /** What portrait() takes from createRenderer: the canvas and its size, the session, the targets and the frame. */
 export interface PortraitEnv {
@@ -46,7 +47,7 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
       return false;
     }
     if (look?.role === ROLE.HUNTER) {
-      warmHunter();
+      arms.warmHunter();
     }
     // The complete Hunter model is taller than a standard runner, so keep its mask and boots in
     // the portrait frame together.
@@ -91,7 +92,7 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
           ...shot.hold,
         };
     // At ease, the arms down: no fighter's guard. The xenomorph is never at ease: it threatens.
-    const r = again ? kept.r : createRunner(model, undefined, build, look ?? {}, true);
+    const r = again ? kept.r : arms.createRunner(model, undefined, build, look ?? {}, true);
     posed.set(into, { key, r, model, at });
     if (!again) {
       r.menace = look?.role === ROLE.XENO;

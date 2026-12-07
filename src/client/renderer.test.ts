@@ -6,7 +6,7 @@ import { TEX } from '../shared/types';
 import type { PlayerState } from '../shared/types';
 import { build } from '../shared/world';
 import type { Brush, WorldDef } from '../shared/world';
-import { createEffects } from './effects';
+import { createEffects } from './play/effects';
 import { LIGHT } from './lights';
 import type { Light } from './lights';
 import { STRIDE } from './mesh';

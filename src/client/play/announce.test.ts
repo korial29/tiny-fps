@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { IDLE } from '../../test/teams';
-import { STILL } from '../shared/physics';
-import { FLAG, TEAM } from '../shared/types';
-import type { SnapPlayer, Snapshot } from '../shared/types';
-import { FRAG } from '../shared/protocol/text';
-import type { ServerText } from '../shared/protocol/text';
+import { IDLE } from '../../../test/teams';
+import { STILL } from '../../shared/physics';
+import { FLAG, TEAM } from '../../shared/types';
+import type { SnapPlayer, Snapshot } from '../../shared/types';
+import { FRAG } from '../../shared/protocol/text';
+import type { ServerText } from '../../shared/protocol/text';
 import { AIM_SHOTS, MULTI, RUNS, SPREE, createAnnouncer } from './announce';
 import { beats } from './beats';
-import { LINE } from './voice/clips';
+import { LINE } from '../voice/clips';
 
 const ME = { id: 1, team: TEAM.RED };
 const runner = (id: number, over: Partial<SnapPlayer> = {}): SnapPlayer => ({

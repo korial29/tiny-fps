@@ -2,7 +2,7 @@
 // its limits, and the host and the predicting client in step through all of it.
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
-import { createPredictor } from '../../client/predict';
+import { createPredictor } from '../../client/play/predict';
 import { step } from '../gun';
 import { KITS, ROLE } from '../kit';
 import { MAPS } from '../maps';

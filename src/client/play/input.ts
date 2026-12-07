@@ -1,6 +1,6 @@
-import { MAX_PITCH } from '../shared/constants/core';
-import { EV, KEY } from '../shared/types';
-import type { PlayerState } from '../shared/types';
+import { MAX_PITCH } from '../../shared/constants/core';
+import { EV, KEY } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
 
 /** Radians per pixel of mouse movement. */
 const SENS = 0.0025;

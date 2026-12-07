@@ -4,7 +4,7 @@ import type { PlayerState } from '../../shared/types';
 import { hidden } from '../../shared/world';
 import type { build } from '../../shared/world';
 import { SOUND } from '../sfx/sounds';
-import type { Controls } from '../input';
+import type { Controls } from './input';
 import type { Renderer } from '../render';
 import type { createAudio } from '../sfx/audio';
 import type { createCombat } from '../combat';

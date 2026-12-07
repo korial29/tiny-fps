@@ -4,7 +4,7 @@ import { IDLE } from '../../../test/teams';
 import { MOON } from '../../shared/moon';
 import { PHASE } from '../../shared/station';
 import type { Snapshot, StationState } from '../../shared/types';
-import { beats, cues, say } from '../beats';
+import { beats, cues, say } from '../play/beats';
 import { createHud } from './create';
 import { marks } from './marks';
 import { brief, goal } from './mission';

@@ -10,7 +10,7 @@ import type { build } from '../../shared/world';
 import { GLORY_ACT, OUT_HINT } from '../hud/text';
 import { boarding, kmh } from '../hud/format';
 import type { createHud } from '../hud/create';
-import type { Controls } from '../input';
+import type { Controls } from './input';
 import type { Renderer } from '../render';
 import { NEAR_HULL } from './constants';
 

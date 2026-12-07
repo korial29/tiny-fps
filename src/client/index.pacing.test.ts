@@ -18,7 +18,7 @@ const { paint, draw } = vi.hoisted(() => ({
   paint: vi.fn<Render.Renderer['frame']>(() => true),
   draw: vi.fn(() => true),
 }));
-vi.mock('./pacing', () => ({ createPacing: () => ({ draw }) }));
+vi.mock('./play/pacing', () => ({ createPacing: () => ({ draw }) }));
 vi.mock('./render', async importOriginal => ({
   ...(await importOriginal<typeof Render>()),
   // The map's scenery is not drawn here: no wait for its chunk.

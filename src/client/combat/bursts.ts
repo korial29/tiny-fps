@@ -8,7 +8,7 @@ import type { World } from '../../shared/world';
 import type { Audio } from '../sfx/audio';
 import type { Burst } from './balls';
 import type { Tracer } from '../beams';
-import type { Effects } from '../effects';
+import type { Effects } from '../play/effects';
 import { exploded } from './rocket';
 import { surface } from '../melt';
 import { SOUND } from '../sfx/sounds';

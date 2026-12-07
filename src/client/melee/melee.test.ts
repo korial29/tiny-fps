@@ -3,7 +3,7 @@ import { EAST, WEST, at, yard } from '../../../test/yard';
 import { BLOW } from '../../shared/constants/health';
 import { CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { createEffects } from '../effects';
+import { createEffects } from '../play/effects';
 import { SOUND } from '../sfx/sounds';
 import { HEAT, SCAR_LIFE, STOP, createHits, createMelee, createScars, heat, strokeOf } from '.';
 

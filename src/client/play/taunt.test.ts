@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { FRAG } from '../shared/protocol/text';
-import type { Vec3 } from './mesh';
-import { SOUND } from './sfx/sounds';
-import { secondsOf } from './sfx/render';
+import { FRAG } from '../../shared/protocol/text';
+import type { Vec3 } from '../mesh';
+import { SOUND } from '../sfx/sounds';
+import { secondsOf } from '../sfx/render';
 import {
   HUNTER_CALLS,
   TAUNT_DELAY,
@@ -13,7 +13,7 @@ import {
   speakerOf,
   tauntOf,
 } from './taunt';
-import { CAST, KIND, LINES, NINJA, VOICES } from './voice/cast';
+import { CAST, KIND, LINES, NINJA, VOICES } from '../voice/cast';
 
 /** The kind of line a clip is, and whose voice says it. */
 const kindOf = (clip: number) =>

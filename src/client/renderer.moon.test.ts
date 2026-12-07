@@ -11,7 +11,7 @@ import type { PlayerState, Rover } from '../shared/types';
 import { build } from '../shared/world';
 import type { Brush, World, WorldDef } from '../shared/world';
 import { craft } from './craft/assembly';
-import { createEffects } from './effects';
+import { createEffects } from './play/effects';
 import { HEAVENS } from './moonscape';
 import { teamRgb } from './flag/flag';
 import { BEAM_RANGE } from './lights';

@@ -1,17 +1,17 @@
 // Camera feel, fed each frame: field of view, eye height, roll and speed lines. No DOM, times in
 // seconds, unit-tested. It only moves what is drawn: the inputs sent keep the real eye and angles.
-import { BLOW } from '../shared/constants/health';
+import { BLOW } from '../../shared/constants/health';
 import {
   DASH_COOLDOWN,
   DASH_TICKS,
   SPRINT_SPEED,
   STUMBLE_TICKS,
-} from '../shared/constants/movement';
-import { RUN_SPEED, STEP_H } from '../shared/constants/core';
-import { HEAT_MAX } from '../shared/constants/guns';
-import { eyeHeight, floored, speedOf } from '../shared/physics';
-import { CUT, EV, KEY, MODE } from '../shared/types';
-import type { PlayerState } from '../shared/types';
+} from '../../shared/constants/movement';
+import { RUN_SPEED, STEP_H } from '../../shared/constants/core';
+import { HEAT_MAX } from '../../shared/constants/guns';
+import { eyeHeight, floored, speedOf } from '../../shared/physics';
+import { CUT, EV, KEY, MODE } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
 
 /** What happened in the live steps since the last frame: predictor.events(). */
 export interface Hit {

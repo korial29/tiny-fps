@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { slotted, WEAPON } from '../input';
+import { slotted, WEAPON } from '../play/input';
 import { CONTROLS } from './text';
 
 const NAMES: Record<number, string> = {

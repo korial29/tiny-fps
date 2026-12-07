@@ -1,7 +1,7 @@
 import { roleOf, ROLE } from '../../shared/kit';
 import type { Choice, PlayerState } from '../../shared/types';
 import type { build } from '../../shared/world';
-import type { Controls } from '../input';
+import type { Controls } from './input';
 import { HEAD, PORTRAIT } from '../render';
 import type { Renderer } from '../render';
 import type { createHud } from '../hud/create';

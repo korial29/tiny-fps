@@ -7,7 +7,7 @@ import { COMM } from '../hud/format';
 import type { createHud } from '../hud/create';
 import { FACE } from '../render';
 import type { Renderer } from '../render';
-import type { createTaunts } from '../taunt';
+import type { createTaunts } from './taunt';
 
 /** What the radio needs: the match's parts it reads and drives. */
 export interface RadioDeps {

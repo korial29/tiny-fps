@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { box, land } from '../../test/slope';
+import { box, land } from '../../../test/slope';
 import { KILLCAM, createKillCam, sees } from './killcam';
 import type { Kill, KillCam } from './killcam';
-import type { Vec3 } from './mesh';
+import type { Vec3 } from '../mesh';
 
 const DT = 1 / 60;
 const EYE: Vec3 = [0, 1.6, 0];

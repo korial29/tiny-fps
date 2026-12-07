@@ -1,12 +1,12 @@
 // The camera of a glory kill (the user, 2026-11-16): out of the killer's head, it watches the two
 // from the side, turning slowly round them, while the xenomorph holds and eats its prey or the
 // katana's beheaded foe flies back, then comes back to the eye. Pure, no DOM, unit-tested.
-import { GLORY_TICKS } from '../shared/constants/health';
-import { TICK_HZ } from '../shared/constants/core';
-import { ground } from '../shared/relief';
-import { ray } from '../shared/world';
-import type { World } from '../shared/world';
-import type { Vec3 } from './mesh';
+import { GLORY_TICKS } from '../../shared/constants/health';
+import { TICK_HZ } from '../../shared/constants/core';
+import { ground } from '../../shared/relief';
+import { ray } from '../../shared/world';
+import type { World } from '../../shared/world';
+import type { Vec3 } from '../mesh';
 
 export const KILLCAM = {
   /** The pivot over the two's feet, the camera back from it on the floor plane and up over it: metres. */

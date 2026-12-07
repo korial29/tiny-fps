@@ -1,25 +1,25 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IDLE } from '../../test/teams';
-import { STUMBLE_TICKS } from '../shared/constants/movement';
-import { TEAM_COLOR } from '../shared/constants/core';
-import { STILL, spawn } from '../shared/physics';
-import { encodeSnapshot } from '../shared/protocol/encode';
-import type { ServerText } from '../shared/protocol/text';
-import { HIGHLINE, ROOFTOPS } from '../shared/map';
-import { FLAG, TEAM } from '../shared/types';
-import type { FlagState, PlayerInfo, SnapPlayer, SocketLike } from '../shared/types';
-import { build } from '../shared/world';
+import { IDLE } from '../../../test/teams';
+import { STUMBLE_TICKS } from '../../shared/constants/movement';
+import { TEAM_COLOR } from '../../shared/constants/core';
+import { STILL, spawn } from '../../shared/physics';
+import { encodeSnapshot } from '../../shared/protocol/encode';
+import type { ServerText } from '../../shared/protocol/text';
+import { HIGHLINE, ROOFTOPS } from '../../shared/map';
+import { FLAG, TEAM } from '../../shared/types';
+import type { FlagState, PlayerInfo, SnapPlayer, SocketLike } from '../../shared/types';
+import { build } from '../../shared/world';
 import type * as effects from './effects';
-import { tinyFps } from './index';
-import type { TinyFps } from './index';
-import { SOUND } from './sfx/sounds';
-import { decor } from './render';
-import type * as Render from './render';
+import { tinyFps } from '..';
+import type { TinyFps } from '..';
+import { SOUND } from '../sfx/sounds';
+import { decor } from '../render';
+import type * as Render from '../render';
 
 // The renderer's builds (warmSteps()) are left out: the scene waits for none. Run for real, the
 // first test's hook spent them, over 10 s on a loaded runner.
-vi.mock('./render', async importOriginal => ({
+vi.mock('../render', async importOriginal => ({
   ...(await importOriginal<typeof Render>()),
   warmSteps: () => [],
 }));
@@ -30,7 +30,7 @@ const spies = vi.hoisted(() => ({
   punch: vi.fn(),
 }));
 
-vi.mock('./sfx/audio', () => ({
+vi.mock('../sfx/audio', () => ({
   createAudio: () => ({
     unlock: () => {},
     listen: () => {},

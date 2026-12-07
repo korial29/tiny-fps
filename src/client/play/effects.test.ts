@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BLOW } from '../shared/constants/health';
-import { DASH_COOLDOWN, DASH_TICKS } from '../shared/constants/movement';
-import { STILL } from '../shared/physics';
-import { CUT, EV, KEY, MODE, SIDE } from '../shared/types';
-import type { PlayerState } from '../shared/types';
+import { BLOW } from '../../shared/constants/health';
+import { DASH_COOLDOWN, DASH_TICKS } from '../../shared/constants/movement';
+import { STILL } from '../../shared/physics';
+import { CUT, EV, KEY, MODE, SIDE } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
 import { BLIND, createEffects, glareAt, stepLength, stepping } from './effects';
 import type { Effects } from './effects';
 

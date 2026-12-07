@@ -6,7 +6,7 @@ import type { Body } from '../body/types';
 import type { Tracer } from '../beams';
 import { craft } from '../craft/assembly';
 import { createDust } from '../vehicle/dust';
-import type { Effects } from '../effects';
+import type { Effects } from '../play/effects';
 import { base, flag, teamRgb } from '../flag/flag';
 import { isFfa, isNeutral } from '../survival/look';
 import type { CtfScene } from '../flag/flag';

@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { HP_MAX } from '../shared/constants/health';
-import { INTERP_DELAY, RUN_SPEED } from '../shared/constants/core';
-import { STILL } from '../shared/physics';
-import { decodeSnapshot } from '../shared/protocol/decode';
-import { encodeInput } from '../shared/protocol/input';
-import { Room } from '../shared/room';
-import { ROVER } from '../shared/rover/constants';
-import { park } from '../shared/rover/park';
-import { seat } from '../shared/rover/seats';
-import { KEY, MODE, NOBODY } from '../shared/types';
-import type { Conn, PlayerState, Rover, SnapPlayer, Snapshot } from '../shared/types';
-import { build } from '../shared/world';
-import { loaded } from '../../test/loaded';
-import * as ride from '../../test/ride';
-import { land, ramp } from '../../test/slope';
+import { HP_MAX } from '../../shared/constants/health';
+import { INTERP_DELAY, RUN_SPEED } from '../../shared/constants/core';
+import { STILL } from '../../shared/physics';
+import { decodeSnapshot } from '../../shared/protocol/decode';
+import { encodeInput } from '../../shared/protocol/input';
+import { Room } from '../../shared/room';
+import { ROVER } from '../../shared/rover/constants';
+import { park } from '../../shared/rover/park';
+import { seat } from '../../shared/rover/seats';
+import { KEY, MODE, NOBODY } from '../../shared/types';
+import type { Conn, PlayerState, Rover, SnapPlayer, Snapshot } from '../../shared/types';
+import { build } from '../../shared/world';
+import { loaded } from '../../../test/loaded';
+import * as ride from '../../../test/ride';
+import { land, ramp } from '../../../test/slope';
 import { ROVER_BLEND, createPredictor } from './predict';
-import { IDLE, duo } from '../../test/teams';
+import { IDLE, duo } from '../../../test/teams';
 
 /** A player on the start roof, running north at RUN_SPEED: a forward step is 0.1 m. */
 const snapPlayer = (id: number, over: Partial<SnapPlayer> = {}): SnapPlayer => ({

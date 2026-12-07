@@ -2,13 +2,13 @@
 // The weapon keys, end to end: a key pressed, the keys of the step it gives, the weapon the host
 // puts in hand for the class, and the slot the HUD lights.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { loaded } from '../../test/loaded';
-import { at, yard } from '../../test/yard';
-import { step } from '../shared/gun';
-import { KITS, ROLE } from '../shared/kit';
-import type { PlayerState } from '../shared/types';
-import { createHud } from './hud/create';
-import type { Hud } from './hud/types';
+import { loaded } from '../../../test/loaded';
+import { at, yard } from '../../../test/yard';
+import { step } from '../../shared/gun';
+import { KITS, ROLE } from '../../shared/kit';
+import type { PlayerState } from '../../shared/types';
+import { createHud } from '../hud/create';
+import type { Hud } from '../hud/types';
 import { createInput, slotOf, slotted, SLOTS, WEAPON } from './input';
 import type { Controls } from './input';
 

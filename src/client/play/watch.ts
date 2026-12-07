@@ -3,8 +3,8 @@
 // yellow, its goal red) and a panel says what it is up to (the room's 'bot' text, bot.ts's view()).
 // The eye is the bot as the others are drawn, INTERP_DELAY in the past; the way and the panel are the
 // room's live tick, about 6 frames ahead of it.
-import type { BotView } from '../shared/bot';
-import { KEY } from '../shared/types';
+import type { BotView } from '../../shared/bot';
+import { KEY } from '../../shared/types';
 
 /** The keys a bot pressed, as a panel shows them. */
 const KEYS: [bit: number, name: string][] = [

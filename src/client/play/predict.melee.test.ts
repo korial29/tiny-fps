@@ -1,16 +1,16 @@
 // The prediction against the room in melee: fists, the xenomorph, the Hunter, the katana and a
 // course with fire held. The harness is test/arms.ts.
 import { describe, expect, it } from 'vitest';
-import { DOWN_TICKS } from '../shared/constants/guns';
-import { BLOW, STING } from '../shared/constants/health';
-import { STRIKE, step } from '../shared/gun';
-import { ROOFTOPS } from '../shared/map';
-import { spawn } from '../shared/physics';
-import { onWire } from '../shared/protocol/input';
-import { ROLE, kitOf } from '../shared/kit';
-import { EV, KEY, MODE } from '../shared/types';
-import type { Input } from '../shared/types';
-import { world, LAGS, race, COURSE, MOMENTS, fence } from '../../test/arms';
+import { DOWN_TICKS } from '../../shared/constants/guns';
+import { BLOW, STING } from '../../shared/constants/health';
+import { STRIKE, step } from '../../shared/gun';
+import { ROOFTOPS } from '../../shared/map';
+import { spawn } from '../../shared/physics';
+import { onWire } from '../../shared/protocol/input';
+import { ROLE, kitOf } from '../../shared/kit';
+import { EV, KEY, MODE } from '../../shared/types';
+import type { Input } from '../../shared/types';
+import { world, LAGS, race, COURSE, MOMENTS, fence } from '../../../test/arms';
 
 describe('prediction against the room', () => {
   it('agrees with the host exactly on a brawl with bare fists: chains, hooks and lunges, marine and ninja, under every lag', () => {

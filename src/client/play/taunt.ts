@@ -3,12 +3,12 @@
 // Not the cry of one going down: that is the synth's (sfx.ts, scream()). Each player has a voice of
 // his body's, by his id (a ninja's in Japanese), the same on every screen, and so are the lines he
 // picks.
-import { FRAG } from '../shared/protocol/text';
-import { type Audio, MIMIC } from './sfx/audio';
-import type { Vec3 } from './mesh';
-import { SOUND } from './sfx/sounds';
-import { secondsOf } from './sfx/render';
-import { CAST, KIND, LINES, NINJA, VOICES } from './voice/cast';
+import { FRAG } from '../../shared/protocol/text';
+import { type Audio, MIMIC } from '../sfx/audio';
+import type { Vec3 } from '../mesh';
+import { SOUND } from '../sfx/sounds';
+import { secondsOf } from '../sfx/render';
+import { CAST, KIND, LINES, NINJA, VOICES } from '../voice/cast';
 
 /** Seconds from a frag to its taunt: the victim's cry first. */
 export const TAUNT_DELAY = 0.6;

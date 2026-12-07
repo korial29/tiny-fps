@@ -1,7 +1,7 @@
 // The kusarigama (hook.ts, room/hook.ts): its trigger, and through the room what its chain does.
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
-import { createPredictor } from '../../client/predict';
+import { createPredictor } from '../../client/play/predict';
 import { CUTS } from '../constants/blade';
 import { STRIKE, step } from '../gun';
 import { KITS, ROLE } from '../kit';

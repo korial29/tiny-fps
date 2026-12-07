@@ -1,13 +1,13 @@
-import { HOOKED } from '../shared/ninja/constants';
+import { HOOKED } from '../../shared/ninja/constants';
 import { describe, expect, it } from 'vitest';
-import { IDLE } from '../../test/teams';
-import { TEAM_NAME } from '../shared/constants/core';
-import { FLAG, TEAM } from '../shared/types';
-import type { FlagState, SnapPlayer, Snapshot } from '../shared/types';
-import { STILL } from '../shared/physics';
+import { IDLE } from '../../../test/teams';
+import { TEAM_NAME } from '../../shared/constants/core';
+import { FLAG, TEAM } from '../../shared/types';
+import type { FlagState, SnapPlayer, Snapshot } from '../../shared/types';
+import { STILL } from '../../shared/physics';
 import { beats, cues, say } from './beats';
 import type { Beat } from './beats';
-import { SOUND } from './sfx/sounds';
+import { SOUND } from '../sfx/sounds';
 
 const flag = (over: Partial<FlagState> = {}): FlagState => ({ ...IDLE.flags[0], ...over });
 const snap = (over: Partial<Snapshot> = {}): Snapshot => ({

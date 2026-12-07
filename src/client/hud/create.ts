@@ -13,7 +13,7 @@ import { SHIP } from '../../shared/ship/constants';
 import { createBoard } from '../deathmatch/board';
 import { isFfa, isNeutral, teamColor, waveOf } from '../survival/look';
 import { FLAG } from '../../shared/types';
-import { slotted, WEAPON } from '../input';
+import { slotted, WEAPON } from '../play/input';
 import { ROLE } from '../../shared/kit';
 import { SHURIKEN_HAND, SMOKES } from '../../shared/ninja/constants';
 import { FH, FW, LOOK, PALETTE } from '../face/constants';

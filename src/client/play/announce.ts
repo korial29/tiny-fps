@@ -2,11 +2,11 @@
 // starting and its last minute, the flags and the captures told from the own team's side, and a run
 // of shots that mostly hit; and off the host's frag messages, the own frags in quick succession and
 // in a row, the first blood and a kill with the fists. No DOM, no sound.
-import { FRAG } from '../shared/protocol/text';
-import type { ServerText } from '../shared/protocol/text';
-import type { Snapshot } from '../shared/types';
+import { FRAG } from '../../shared/protocol/text';
+import type { ServerText } from '../../shared/protocol/text';
+import type { Snapshot } from '../../shared/types';
 import type { Beat } from './beats';
-import { LINE } from './voice/clips';
+import { LINE } from '../voice/clips';
 
 /** Seconds between two frags for them to count as a double kill, a multi kill and on. */
 export const MULTI = 4;

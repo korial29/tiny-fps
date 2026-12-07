@@ -6,27 +6,27 @@ import {
   CHARGE_TICKS,
   DOWN_TICKS,
   GUN_COOLDOWN,
-} from '../shared/constants/guns';
-import { DASH_COOLDOWN, DASH_TICKS } from '../shared/constants/movement';
-import { HP_MAX } from '../shared/constants/health';
-import { INTERP_DELAY, RUN_SPEED, TICK_HZ } from '../shared/constants/core';
-import { STRIKE, step } from '../shared/gun';
-import { ROOFTOPS } from '../shared/map';
-import { STILL, move, spawn, stumble } from '../shared/physics';
-import { decodeInput, encodeInput, onWire } from '../shared/protocol/input';
-import { decodeSnapshot } from '../shared/protocol/decode';
-import { ROLE, kitOf } from '../shared/kit';
-import { Room } from '../shared/room';
-import { EV, KEY, MODE } from '../shared/types';
-import type { Conn, Input, PlayerState, SnapPlayer, Snapshot } from '../shared/types';
-import { build } from '../shared/world';
-import type { WorldDef } from '../shared/world';
-import * as lines from '../../test/lines';
-import { loaded } from '../../test/loaded';
-import { Sim } from '../../test/pilot';
-import { yard } from '../../test/yard';
+} from '../../shared/constants/guns';
+import { DASH_COOLDOWN, DASH_TICKS } from '../../shared/constants/movement';
+import { HP_MAX } from '../../shared/constants/health';
+import { INTERP_DELAY, RUN_SPEED, TICK_HZ } from '../../shared/constants/core';
+import { STRIKE, step } from '../../shared/gun';
+import { ROOFTOPS } from '../../shared/map';
+import { STILL, move, spawn, stumble } from '../../shared/physics';
+import { decodeInput, encodeInput, onWire } from '../../shared/protocol/input';
+import { decodeSnapshot } from '../../shared/protocol/decode';
+import { ROLE, kitOf } from '../../shared/kit';
+import { Room } from '../../shared/room';
+import { EV, KEY, MODE } from '../../shared/types';
+import type { Conn, Input, PlayerState, SnapPlayer, Snapshot } from '../../shared/types';
+import { build } from '../../shared/world';
+import type { WorldDef } from '../../shared/world';
+import * as lines from '../../../test/lines';
+import { loaded } from '../../../test/loaded';
+import { Sim } from '../../../test/pilot';
+import { yard } from '../../../test/yard';
 import { createPredictor } from './predict';
-import { IDLE } from '../../test/teams';
+import { IDLE } from '../../../test/teams';
 
 const STEP = 1000 / TICK_HZ;
 const world = build(ROOFTOPS);

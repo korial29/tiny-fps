@@ -9,7 +9,7 @@ import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
 import type { Audio } from '../sfx/audio';
 import type { Tracer } from '../beams';
-import type { Effects } from '../effects';
+import type { Effects } from '../play/effects';
 import { LOAD_STEPS } from '../gun/rocket/cycle';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';

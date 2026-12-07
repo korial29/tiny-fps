@@ -10,7 +10,7 @@ import { HUD_CSS } from './css';
 import { CAST, CONTROLS, GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, ROLES, SHOT, TABS } from './text';
 import { createHud } from './create';
 import { LEVELS } from '../sfx/audio';
-import { CODES } from '../input';
+import { CODES } from '../play/input';
 import type { Hud } from './types';
 
 describe('createHud', () => {

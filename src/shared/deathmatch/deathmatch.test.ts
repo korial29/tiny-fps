@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { join, roster, ticks } from '../../../test/bot';
-import { createPredictor } from '../../client/predict';
+import { createPredictor } from '../../client/play/predict';
 import { END_SCREEN, MAX_PLAYERS, TICK_HZ } from '../constants/core';
 import { DOWN_TICKS } from '../constants/guns';
 import { KITS, ROLE } from '../kit';

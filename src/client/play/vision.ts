@@ -1,6 +1,6 @@
 import { SOUND } from '../sfx/sounds';
-import { WEAPON } from '../input';
-import type { Controls } from '../input';
+import { WEAPON } from './input';
+import type { Controls } from './input';
 import type { PlayerState } from '../../shared/types';
 import type { Renderer } from '../render';
 import type { createAudio } from '../sfx/audio';

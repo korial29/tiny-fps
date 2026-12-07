@@ -1,5 +1,5 @@
 // Test helper: flies the legs of src/shared/routes/ with a small pilot on test/pilot.ts.
-import { dashKeys } from '../src/client/input';
+import { dashKeys } from '../src/client/play/input';
 import { aim, air, airborne, hanging, hold } from '../src/shared/routes/legs';
 import type { Leg } from '../src/shared/routes/legs';
 import { EV, KEY } from '../src/shared/types';

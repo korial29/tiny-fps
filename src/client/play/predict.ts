@@ -7,20 +7,20 @@
 // other rovers are interpolated like the other players, and a rider is drawn on the seat of his.
 // The rovers his steps meet (the bodies he walks into, the fleet the predicted ones stop on) are
 // the latest snapshot's, with the predicted ones in their place: exact while they stand still.
-import { INTERP_DELAY, TICK_HZ } from '../shared/constants/core';
-import { FFA } from '../shared/deathmatch';
-import { step } from '../shared/gun';
-import { kitOf } from '../shared/kit';
-import { TAU, norm, respawn } from '../shared/physics';
-import { onWire } from '../shared/protocol/input';
-import { drive } from '../shared/rover/drive';
-import { park } from '../shared/rover/park';
-import { ride, seat } from '../shared/rover/seats';
-import { skid, solid } from '../shared/rover/geometry';
-import { EV, MODE, NOBODY } from '../shared/types';
-import type { Input, PlayerState, Rover, SnapPlayer, Snapshot } from '../shared/types';
-import type { World } from '../shared/world';
-import { easeBow } from './ninja/eased';
+import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
+import { FFA } from '../../shared/deathmatch';
+import { step } from '../../shared/gun';
+import { kitOf } from '../../shared/kit';
+import { TAU, norm, respawn } from '../../shared/physics';
+import { onWire } from '../../shared/protocol/input';
+import { drive } from '../../shared/rover/drive';
+import { park } from '../../shared/rover/park';
+import { ride, seat } from '../../shared/rover/seats';
+import { skid, solid } from '../../shared/rover/geometry';
+import { EV, MODE, NOBODY } from '../../shared/types';
+import type { Input, PlayerState, Rover, SnapPlayer, Snapshot } from '../../shared/types';
+import type { World } from '../../shared/world';
+import { easeBow } from '../ninja/eased';
 
 export interface Predictor {
   /**

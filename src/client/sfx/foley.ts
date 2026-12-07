@@ -9,7 +9,7 @@ import { EV, KEY, MODE } from '../../shared/types';
 import type { PlayerState, Rover } from '../../shared/types';
 import { db } from './audio';
 import type { Audio, Loop } from './audio';
-import type { Hit } from '../effects';
+import type { Hit } from '../play/effects';
 import type { Vec3 } from '../mesh';
 import { SOUND } from './sounds';
 

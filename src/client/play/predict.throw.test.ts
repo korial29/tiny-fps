@@ -4,8 +4,8 @@
 // through a release, a wind-up dropped by a swap and a held stream of shuriken. The harness is
 // test/arms.ts, on ROOFTOPS.
 import { describe, expect, it } from 'vitest';
-import { ROLE } from '../shared/kit';
-import { ROOFTOPS } from '../shared/map';
+import { ROLE } from '../../shared/kit';
+import { ROOFTOPS } from '../../shared/map';
 import {
   ARROWS,
   BOMBS,
@@ -14,10 +14,10 @@ import {
   SHURIKEN_HAND,
   SHURIKEN_MAX,
   SMOKES,
-} from '../shared/ninja/constants';
-import { KEY } from '../shared/types';
-import type { PlayerState } from '../shared/types';
-import { LAGS, race } from '../../test/arms';
+} from '../../shared/ninja/constants';
+import { KEY } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
+import { LAGS, race } from '../../../test/arms';
 
 const { FIRE, SPECIAL, RAIL, RIFLE, FISTS } = KEY;
 

@@ -1,11 +1,11 @@
 // The prediction against the room with the guns: fire, the racks and their reloads, the packs,
 // going down and back. The harness is test/arms.ts.
 import { describe, expect, it } from 'vitest';
-import { AMMO_MAX, GUN_MAG, DOWN_TICKS, NADE_MAX } from '../shared/constants/guns';
-import { ROLE } from '../shared/kit';
-import { ROOFTOPS } from '../shared/map';
-import { KEY } from '../shared/types';
-import { LAGS, race, play } from '../../test/arms';
+import { AMMO_MAX, GUN_MAG, DOWN_TICKS, NADE_MAX } from '../../shared/constants/guns';
+import { ROLE } from '../../shared/kit';
+import { ROOFTOPS } from '../../shared/map';
+import { KEY } from '../../shared/types';
+import { LAGS, race, play } from '../../../test/arms';
 
 /**
  * The course without the rocket launcher's racks: at random, a player who has nothing else fires it at

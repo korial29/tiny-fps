@@ -1,6 +1,6 @@
 import { EXEC } from '../../../shared/constants/health';
 import { eyeHeight } from '../../../shared/physics';
-import { sees } from '../../killcam';
+import { sees } from '../killcam';
 import { SCOPE_FOV } from '../constants';
 import type { Frame, Match } from '../state';
 

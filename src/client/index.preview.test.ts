@@ -14,7 +14,7 @@ import { HIGHLINE } from '../shared/map';
 
 /** What the renderer drew into the game's canvas, in order: the view (F) or a menu picture (P). */
 const { drawn } = vi.hoisted(() => ({ drawn: [] as string[] }));
-vi.mock('./pacing', () => ({ createPacing: () => ({ draw: () => true }) }));
+vi.mock('./play/pacing', () => ({ createPacing: () => ({ draw: () => true }) }));
 vi.mock('./render', async importOriginal => ({
   ...(await importOriginal<typeof Render>()),
   // No builds for the scene to wait for: run for real, they took over 10 s on a loaded runner.

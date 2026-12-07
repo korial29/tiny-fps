@@ -7,7 +7,8 @@ import type { Pose } from '../../rig';
 import { spine } from './back';
 import { EXECUTE, PUMMEL } from './constants';
 import { drift, swell } from './flex';
-import { along, clamp, ease, facing, length, limb, num, off, wrap, X } from './helpers';
+import { along, clamp, ease, facing, length, limb, off, wrap, X } from './helpers';
+import { lerp } from '../../shape/vec';
 import { kneeling } from './prey';
 import { hands, nodding, STRIDE, weighing } from './sway';
 import {
@@ -57,9 +58,9 @@ const keyed = (a: number, b: number, e: number) =>
       [end + back, 0],
     ],
     e,
-    num,
+    lerp,
   );
-const lean = (k: [number, number][], e: number) => along(k, e, num);
+const lean = (k: [number, number][], e: number) => along(k, e, lerp);
 const paired = (k: readonly (readonly number[])[]) => k.map(([t, v]) => [t, v] as [number, number]);
 const [LEAN, HIPS] = [paired(PUMMEL.LEAN), paired(PUMMEL.HIPS)];
 /** The feet's keys: ahead and up, by tick. */
@@ -124,7 +125,7 @@ export const pummel = (pose: Pose, e: number, prey: Prey, v = 0): Pose => {
   q.hips = q.hips.map((h, i) => h * (1 - w) + hips[i] * w - (i == 1 ? sink : 0)) as Vec3;
   const s = solve(q);
   for (const [side, thigh, keys] of LEGS) {
-    const [ahead, up] = along(keys, e, (a, b, x) => [num(a[0], b[0], x), num(a[1], b[1], x)]);
+    const [ahead, up] = along(keys, e, (a, b, x) => [lerp(a[0], b[0], x), lerp(a[1], b[1], x)]);
     // After the kill each foot steps back under him in its turn: none slides.
     const [t0, t1] = STRIDE[side > 0 ? 1 : 0];
     const gone = ease(clamp((e - t0) / (t1 - t0)));
@@ -196,7 +197,7 @@ export const pummel = (pose: Pose, e: number, prey: Prey, v = 0): Pose => {
       [end, 0],
     ],
     e,
-    num,
+    lerp,
   );
   const [offR, offL] = hands(e, v);
   // The elbow gives as the fist stops.

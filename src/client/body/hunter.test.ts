@@ -1,15 +1,15 @@
 import { expect, it } from 'vitest';
-import { STILL } from '../shared/physics';
-import type { PlayerState } from '../shared/types';
-import { counter, HUNTER_HAND } from './body/fingers';
-import { createBody } from './body/create';
-import { hands } from './body/hands';
-import { JOINT, rest, solve, turn } from './rig';
-import { SHINE, STRIDE } from './mesh';
-import { mesh } from './store';
-import { FIRE_KEY, wristComputer } from './hunter/computer';
-import { HUNTER_CELLS } from '../shared/constants/guns';
-import type { Pieces } from './store';
+import { STILL } from '../../shared/physics';
+import type { PlayerState } from '../../shared/types';
+import { counter, HUNTER_HAND } from './fingers';
+import { createBody } from './create';
+import { hands } from './hands';
+import { JOINT, rest, solve, turn } from '../rig';
+import { SHINE, STRIDE } from '../mesh';
+import { mesh } from '../store';
+import { FIRE_KEY, wristComputer } from '../hunter/computer';
+import { HUNTER_CELLS } from '../../shared/constants/guns';
+import type { Pieces } from '../store';
 
 const player: PlayerState = {
   id: 1,

@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { DASH_COOLDOWN, LOW_EYE } from '../shared/constants/movement';
-import { EYE } from '../shared/constants/core';
-import { STILL } from '../shared/physics';
-import { MODE, SIDE } from '../shared/types';
-import type { PlayerState } from '../shared/types';
-import { createBody } from './body/create';
-import type { Body } from './body/types';
-import { STRIDE, basis } from './mesh';
-import type { Vec3 } from './mesh';
-import { JOINT as J } from './rig';
-import { palette } from './skin/head';
+import { DASH_COOLDOWN, LOW_EYE } from '../../shared/constants/movement';
+import { EYE } from '../../shared/constants/core';
+import { STILL } from '../../shared/physics';
+import { MODE, SIDE } from '../../shared/types';
+import type { PlayerState } from '../../shared/types';
+import { createBody } from './create';
+import type { Body } from './types';
+import { STRIDE, basis } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { JOINT as J } from '../rig';
+import { palette } from '../skin/head';
 
 const DT = 1 / 60;
 const TEAM = [0.1, 0.8, 0.2];

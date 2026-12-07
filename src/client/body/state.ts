@@ -3,19 +3,18 @@ import type { Clinch } from '../duel/clinch';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
 import { createGait } from '../gait/create';
-import { createFours } from '../xeno/fours';
-import { createSwim } from '../xeno/swim/swim';
 import { firsts, pressAt } from '../gun/reload';
 import type { Vec3 } from '../mesh';
 import { createTrail } from '../katana/trail';
 import type { BowView } from '../ninja/view';
-import { newWind } from '../ninja/wind';
-import type { Wind } from '../ninja/wind';
-import { newReel } from '../ninja/kusarigama/beat';
+import type { Wind } from '../ninja/clock';
 import type { Chain, Reel } from '../ninja/kusarigama/beat';
 import type { Held } from '../ninja/kusarigama/view';
 import { THROW } from './constants';
 import { WIDE } from './data/motion';
+import { kit } from '../classes/kit';
+import type { Fours } from '../xeno/fours';
+import type { Swim } from '../xeno/swim/swim';
 
 /**
  * What a body remembers between frames: createBody() makes one, and update(), pose(), draw() and the
@@ -40,9 +39,9 @@ export interface BodyState {
    * The xenomorph on a wall: on all fours over it as the others see it (fours.ts), heading where it
    * looks, so the body turns with the mouse (the user, 2026-11-16); and until that has blended out.
    */
-  readonly fours: ReturnType<typeof createFours>;
+  readonly fours: Fours;
   /** The xenomorph swimming (xeno/swim/swim.ts): its own hands pinned back, not a man's stroke. */
-  readonly swim: ReturnType<typeof createSwim>;
+  readonly swim: Swim;
   clung: boolean;
   readonly w: {
     amp: number;
@@ -157,8 +156,8 @@ export const createState = (world?: World): BodyState => {
     xeno: false,
     hunter: false,
     me: undefined,
-    fours: createFours(),
-    swim: createSwim(),
+    fours: kit.xeno.createFours(),
+    swim: kit.xeno.createSwim(),
     clung: false,
     w: {
       amp: 0,
@@ -213,8 +212,8 @@ export const createState = (world?: World): BodyState => {
     loosed: Infinity,
     rocketed: false,
     fan: 1,
-    wind: newWind(),
-    reel: newReel(),
+    wind: kit.ninja.newWind(),
+    reel: kit.ninja.newReel(),
     chained: undefined,
     hook: undefined,
     bow: undefined,

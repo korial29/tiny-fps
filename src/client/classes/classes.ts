@@ -1,7 +1,24 @@
 // The classes' models, the chunk loaded on demand (kit.ts loadClasses()): each class's pieces
-// built once, gathered from the files that declare them. Nothing in the entry imports this file
-// but as a type: whatever it reaches only through here stays out of the entry.
+// built once, and the code that poses them each frame, gathered from the files that declare them.
+// Nothing in the entry imports this file but as a type: whatever it reaches only through here
+// stays out of the entry. What the simulation, the prediction or combat/ use stays in the entry.
 import { shuriken } from '../ninja/arms';
+import { newWind, windOn } from '../ninja/clock';
+import { BALL } from '../ninja/bomb/motions';
+import { balance, effort, throwBody, weigh } from '../ninja/bomb/trunk';
+import { AHEAD } from '../ninja/data/throw';
+import { OPEN_CURL, OPEN_SPREAD } from '../ninja/data/grip';
+import { OWN, gripArm, gripOf, openOf } from '../ninja/grip';
+import { CHAIN_CURL, TIED } from '../ninja/kusarigama/data';
+import { guardLeft, looseOf } from '../ninja/guard';
+import { heldNinja } from '../ninja/held';
+import { newReel, reelOn } from '../ninja/kusarigama/beat';
+import { hookRunner, hookView } from '../ninja/kusarigama/view';
+import { streak, whirling } from '../ninja/kusarigama/whirl';
+import { releaseOf } from '../ninja/motion';
+import { archer, drawn, raise } from '../ninja/pose';
+import { counterOf, freeLeft, letGo, throwArm, throwOf, thrownOf } from '../ninja/throw';
+import { DRAW, bowIn, bowView } from '../ninja/view';
 import { bomb, smokeBomb } from '../ninja/bomb/model';
 import { arrow, bowSight, rested, yumi } from '../ninja/bow';
 import { buckle } from '../ninja/buckle';
@@ -13,19 +30,53 @@ import { dress, dressedOf, mask } from '../ninja/mask';
 import { pads } from '../ninja/pads';
 import { blades, drape } from '../ninja/sash';
 import { tekko } from '../ninja/tekko';
+import {
+  blendHunter,
+  folded,
+  handsFree,
+  hunterPose,
+  hunterRig,
+  stripSwing,
+  unfold,
+} from '../hunter/animation';
 import { wristComputer } from '../hunter/computer';
 import { discOpen, discReach, discVertices, drawDisc } from '../hunter/disc';
 import { drawHarpoon, harpoonFeed, hunterHarpoon } from '../hunter/harpoon/draw';
 import { hunter } from '../hunter/model';
+import { settle, supple, swing } from '../hunter/motion';
 import {
   repeaterAll,
   repeaterMuzzle,
   repeaterPieces,
   repeaterWhole,
 } from '../hunter/repeater/draw';
+import { READY } from '../hunter/repeater/data';
+import { aimArm, aimRunner, raise as raiseLaser } from '../hunter/repeater/view';
 import { backOf } from '../xeno/back';
 import { bent, straightOf } from '../xeno/bend';
+import { fateOf, swell } from '../xeno/feast/flex';
+import { glare, glaring, shaking } from '../xeno/feast/glare';
+import { follow, lunge } from '../xeno/feast/lunge';
+import { maul, trailing } from '../xeno/feast/maul';
+import { kneel, raised, topple } from '../xeno/feast/prey';
+import { pummel, pummeling } from '../xeno/feast/pummel';
+import { breathing } from '../xeno/feast/suffer';
+import { throes } from '../xeno/feast/throes';
+import { strength } from '../xeno/feast/wrestle';
+import {
+  chew,
+  clutched,
+  crouch,
+  eating,
+  intent,
+  mounted,
+  seize,
+  swaying,
+} from '../xeno/feast/xeno';
+import { createFours } from '../xeno/fours';
 import { partsOf } from '../xeno/parts';
+import { swimHand } from '../xeno/swim/hand';
+import { createSwim } from '../xeno/swim/swim';
 import { lashOf, tail } from '../xeno/tail';
 
 export const classes = {
@@ -51,6 +102,47 @@ export const classes = {
     tekko,
     weight,
     yumi,
+    // Posed each frame: his throws and their clock, his grips and guard, the bow drawn, the
+    // kusarigama's beat and whirl, the bomb's trunk; the few numbers of theirs that the entry reads
+    // come with them, as their data files would otherwise stay in the entry whole.
+    AHEAD,
+    BALL,
+    CHAIN_CURL,
+    DRAW,
+    OPEN_CURL,
+    OPEN_SPREAD,
+    OWN,
+    TIED,
+    archer,
+    balance,
+    bowIn,
+    bowView,
+    counterOf,
+    drawn,
+    effort,
+    freeLeft,
+    gripArm,
+    gripOf,
+    guardLeft,
+    heldNinja,
+    hookRunner,
+    hookView,
+    letGo,
+    looseOf,
+    newReel,
+    newWind,
+    openOf,
+    raise,
+    reelOn,
+    releaseOf,
+    streak,
+    throwArm,
+    throwBody,
+    throwOf,
+    thrownOf,
+    weigh,
+    whirling,
+    windOn,
   },
   xeno: {
     backOf,
@@ -59,6 +151,36 @@ export const classes = {
     partsOf,
     straightOf,
     tail,
+    // Posed each frame: the xenomorph's gallop and swim, and its glory kill (feast/). Its view on a
+    // wall (crawl.ts) is play/'s, and stays in the entry.
+    breathing,
+    chew,
+    clutched,
+    createFours,
+    createSwim,
+    crouch,
+    eating,
+    fateOf,
+    follow,
+    glare,
+    glaring,
+    intent,
+    kneel,
+    lunge,
+    maul,
+    mounted,
+    pummel,
+    pummeling,
+    raised,
+    seize,
+    shaking,
+    strength,
+    swaying,
+    swell,
+    swimHand,
+    throes,
+    topple,
+    trailing,
   },
   hunter: {
     discOpen,
@@ -74,6 +196,22 @@ export const classes = {
     repeaterPieces,
     repeaterWhole,
     wristComputer,
+    // Posed each frame: his rig and its guard, the cannon folded and unfolded, the repeater raised
+    // (and its READY, which the entry reads, so that its data file leaves the entry).
+    READY,
+    aimArm,
+    aimRunner,
+    blendHunter,
+    folded,
+    handsFree,
+    hunterPose,
+    hunterRig,
+    raise: raiseLaser,
+    settle,
+    stripSwing,
+    supple,
+    swing,
+    unfold,
   },
 };
 

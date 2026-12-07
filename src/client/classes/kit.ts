@@ -1,6 +1,7 @@
-// The classes' models (the ninja's, the xenomorph's and the Hunter's pieces built once) come in a
-// chunk of their own (classes.ts), loaded on demand right after the menu's first picture: the
-// page's first paint does without them (the user, 2026-12-07). The code in the entry reaches them
+// The classes' models (the ninja's, the xenomorph's and the Hunter's pieces built once, and the
+// code that poses them each frame) come in a chunk of their own (classes.ts), loaded on demand
+// right after the menu's first picture: the page's first paint does without them (the user,
+// 2026-12-07). The code in the entry reaches them
 // through `kit`, filled when the chunk is in: a match or a portrait waits for loadClasses() first.
 import type { Classes } from './classes';
 

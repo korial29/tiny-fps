@@ -9,18 +9,11 @@ import { inv } from '../body/constants';
 import { reach } from '../body/reach';
 import { dashing, felled } from '../face/expression';
 import { EXECUTE, FEAST, PUMMEL } from '../xeno/feast/constants';
-import { eating, mounted } from '../xeno/feast/xeno';
-import { glaring } from '../xeno/feast/glare';
-import { fateOf } from '../xeno/feast/flex';
-import { pummeling } from '../xeno/feast/pummel';
 import { bare, blowOf, blowing, thrown } from '../gait/fists';
 import { frame } from '../gait/maths';
 import { focus } from '../gun/held';
 import { handOf } from '../gun/reload';
 import { holdOf, tiltOf } from '../gun/kinds';
-import { handsFree, unfold } from '../hunter/animation';
-import { settle } from '../hunter/motion';
-import { raise } from '../hunter/repeater/view';
 import { progress } from '../katana/progress';
 import { ground, track } from '../ragdoll/limbs';
 import { mix } from '../mesh';
@@ -36,15 +29,11 @@ import { limp } from '../ragdoll/limp';
 import { POOL_GROW, SPLASH_AT, SPLASH_DROPS, SPLASH_SPEED } from '../survival/acid';
 import { isSurvival } from '../survival/look';
 import { FADE } from '../tesla/constants';
-import { BALL } from '../ninja/bomb/motions';
-import { openOf } from '../ninja/grip';
-import { throwOf } from '../ninja/throw';
-import { bombIn, windOn } from '../ninja/wind';
-import { reelOn } from '../ninja/kusarigama/beat';
+import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
 import { FLINCH } from './data/animate';
-import { CHAIN_CURL } from '../ninja/kusarigama/data';
 import { DISC_DRAW } from '../hunter/data/disc';
+import { kit } from '../classes/kit';
 export { FLINCH } from './data/animate';
 
 export const animate = (
@@ -67,7 +56,7 @@ export const animate = (
   }
   for (const shown of others) {
     // The Hunter's shoulder cannon leaves his hands free: his arms move as with no weapon.
-    const free = looks?.get(shown.id)?.role === ROLE.HUNTER ? handsFree(shown) : shown;
+    const free = looks?.get(shown.id)?.role === ROLE.HUNTER ? kit.hunter.handsFree(shown) : shown;
     const seen = book.get(free.id);
     // In a saber lock he is drawn closed in on his foe.
     const p = seen ? locking(seen, free, others, own, dt, looks) : free;
@@ -78,7 +67,7 @@ export const animate = (
       const struck = p.exec && p.lock && EXEC.TICKS - p.lock >= EXECUTE.KNEEL[0];
       const head = p.exec === EXEC.KILLER ? book.get(p.foe ?? -1)?.s?.pos[J.HEAD] : undefined;
       // The xenomorph's on its prey (feast/glare.ts), at no one else.
-      const eating = seen.eyed && glaring(seen.maul ?? 0);
+      const eating = seen.eyed && kit.xeno.glaring(seen.maul ?? 0);
       seen.watch = struck ? head : eating ? undefined : w?.at;
       seen.watching = w?.id;
     }
@@ -97,8 +86,8 @@ export const animate = (
       r.dash += (+dashing(p) - r.dash) * (1 - Math.exp(-dt * DASH_RATE));
       r.since = p.shots == r.p.shots && !p.zapping ? r.since + dt : 0;
       if (look?.role === ROLE.NINJA) {
-        windOn(r.wind, p, dt);
-        reelOn(r.reel, tracer?.chain?.(p.id), dt, p);
+        kit.ninja.windOn(r.wind, p, dt);
+        kit.ninja.reelOn(r.reel, tracer?.chain?.(p.id), dt, p);
       }
       // A shot raises the gun at once, so that it points at the shot when the beam is drawn.
       r.aim = r.since == 0 ? 1 : r.aim + (+(r.since < AIMING) - r.aim) * (1 - Math.exp(-dt * 12));
@@ -106,9 +95,9 @@ export const animate = (
       r.prog = Math.max(progress(r.prog, p, dt), r.clinch ? breaking(r.clinch) : -1);
       r.parry += dt;
       r.pulled = tracer?.pulled?.(p.id) ? 0 : (r.pulled ?? Infinity) + dt;
-      r.cannon = unfold(r.cannon, !!shown.railed && !p.down, dt);
+      r.cannon = kit.hunter.unfold(r.cannon, !!shown.railed && !p.down, dt);
       r.repeating = look?.role === ROLE.HUNTER && !!shown.flaked;
-      r.laser = raise(r.laser, r.repeating && !p.down, dt);
+      r.laser = kit.hunter.raise(r.laser, r.repeating && !p.down, dt);
       const taken = r.disc;
       r.disc = handOf(p) === 3 ? r.disc + dt : 0;
       // The Hunter's hand hangs by the disc on his belt: once it has it (DISC_DRAW.grab) the arm
@@ -129,7 +118,7 @@ export const animate = (
       }
       if (look?.role === ROLE.HUNTER) {
         // First drawn, his arms are as he is: standing at ease or not, with no ease into it.
-        r.ease = settle(r.ease ?? settle([0, 0], p, Infinity), p, dt);
+        r.ease = kit.hunter.settle(r.ease ?? kit.hunter.settle([0, 0], p, Infinity), p, dt);
       }
       r.trail.update(dt);
       r.t += dt;
@@ -141,14 +130,14 @@ export const animate = (
       r.jab += (thrown(p, xeno) - r.jab) * (1 - Math.exp(-dt * 45));
       const g = grasp(p, r.seat, r.look?.role === ROLE.HUNTER);
       if (r.hook) {
-        g[0] = CHAIN_CURL;
-        g[1] += (CHAIN_CURL - g[1]) * r.reel.reap;
+        g[0] = kit.ninja.CHAIN_CURL;
+        g[1] += (kit.ninja.CHAIN_CURL - g[1]) * r.reel.reap;
       }
       if (look?.role === ROLE.NINJA && bombIn(p) && !p.down) {
         // Round a bomb, open once it has gone, round the next from the sash.
-        const th = throwOf(p, r.wind);
-        g[1] = BALL.curl * (1 - (th ? openOf(th.motion, th.since) : 0));
-        g[0] = BALL.curl;
+        const th = kit.ninja.throwOf(p, r.wind);
+        g[1] = kit.ninja.BALL.curl * (1 - (th ? kit.ninja.openOf(th.motion, th.since) : 0));
+        g[0] = kit.ninja.BALL.curl;
       }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
       r.shock = p.down ? 0 : Math.max(tracer?.shocked?.(p.id) ?? 0, (r.shock ?? 0) - dt / FADE);
@@ -164,10 +153,10 @@ export const animate = (
         const was = r.maul ?? -Infinity;
         if (!r.p.lock || r.fate === undefined) {
           const [k, o] = xeno ? [p, foe] : [foe, p];
-          r.fate = fateOf(k.id, o.id, k.hits);
+          r.fate = kit.xeno.fateOf(k.id, o.id, k.hits);
         }
         r.maul = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
-        [r.mate, r.mount] = [foe.id, mounted(GLORY_TICKS - r.maul)];
+        [r.mate, r.mount] = [foe.id, kit.xeno.mounted(GLORY_TICKS - r.maul)];
         r.size = KITS[book.get(foe.id)?.look?.role ?? ROLE.MARINE].size;
       } else {
         r.mount = Math.max((r.mount ?? 0) - dt / FEAST.DROP, 0);
@@ -239,7 +228,7 @@ export const animate = (
       if (p.exec && p.lock && foe) {
         if (!r.p.exec || r.fate === undefined) {
           const [k, o] = p.exec === EXEC.KILLER ? [p, foe] : [foe, p];
-          r.fate = fateOf(k.id, o.id, k.hits);
+          r.fate = kit.xeno.fateOf(k.id, o.id, k.hits);
         }
       }
       if (victim(p)) {
@@ -260,7 +249,7 @@ export const animate = (
       }
       // The fists' execution's killer: his ticks into it, smoothed, his victim's belly and head as
       // last drawn; after the kill they run on for the follow-through, kept where they were.
-      if (pummeling(p) && foe && !p.down) {
+      if (kit.xeno.pummeling(p) && foe && !p.down) {
         const e = EXEC.TICKS - p.lock!;
         const was = r.pum ?? -Infinity;
         r.pum = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
@@ -285,7 +274,7 @@ export const animate = (
         if (r.p.lock && !p.lock) {
           tracer?.gore?.(head, FEAST.GORE[1], 3.5);
         }
-        r.gore = (r.gore ?? 0) + eating(p.lock ?? 0, r.mount) * FEAST.GORE[0] * dt;
+        r.gore = (r.gore ?? 0) + kit.xeno.eating(p.lock ?? 0, r.mount) * FEAST.GORE[0] * dt;
         tracer?.gore?.(head, Math.floor(r.gore), 2.5);
         r.gore %= 1;
         // And from his thighs, where its feet grip them, a leg at a time, dripping down.

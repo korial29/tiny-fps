@@ -9,8 +9,6 @@ import { handOf } from '../gun/reload';
 import { parrying } from '../katana/poses';
 import { progress } from '../katana/progress';
 import { HARPOON_DRAW } from '../hunter/harpoon/constants';
-import { handsFree, unfold } from '../hunter/animation';
-import { raise } from '../hunter/repeater/view';
 import { clamp } from './constants';
 import { ON } from './data/left-hand';
 import { FRESH_KICK, RISING, WIDE } from './data/motion';
@@ -18,9 +16,8 @@ import { TOWARD } from './fingers';
 import { RATES, floorOf, stowed } from './motion';
 import type { Body } from './types';
 import type { BodyState } from './state';
-import { windOn } from '../ninja/wind';
 import { rocketed } from '../../shared/repeater/rounds';
-import { reelOn } from '../ninja/kusarigama/beat';
+import { kit } from '../classes/kit';
 
 export const updateOf =
   (st: BodyState): Body['update'] =>
@@ -33,16 +30,16 @@ export const updateOf =
       st.me = undefined;
       return;
     }
-    st.cannon = st.hunter ? unfold(st.cannon, !!p.railed && !p.down, dt) : 0;
+    st.cannon = st.hunter ? kit.hunter.unfold(st.cannon, !!p.railed && !p.down, dt) : 0;
     // The shoulder cannon leaves his hands free: they move as with no weapon (handsFree()).
     st.railed = st.hunter && !!p.railed;
     // So does the wrist laser, its arm up.
     st.repeating = st.hunter && !!p.flaked;
-    st.raised = raise(st.raised, st.repeating && !p.down, dt);
+    st.raised = kit.hunter.raise(st.raised, st.repeating && !p.down, dt);
     // The last shot was its rocket, as long as its kick is seen (a round ends it).
     const rocket = rocketed(p);
     if (st.railed || st.repeating) {
-      p = handsFree(p);
+      p = kit.hunter.handsFree(p);
     }
     const floor = st.world && floorOf(st.world, p.y);
     st.gait.update(p, dt, floor);
@@ -61,8 +58,8 @@ export const updateOf =
       st.loosed += dt;
     }
     if (st.ninja) {
-      windOn(st.wind, p, dt);
-      reelOn(st.reel, st.chained, dt, p);
+      kit.ninja.windOn(st.wind, p, dt);
+      kit.ninja.reelOn(st.reel, st.chained, dt, p);
     }
     const out = st.hunter && !!p.clip;
     st.discBack = st.discOut && !out ? 0 : st.discBack + dt;

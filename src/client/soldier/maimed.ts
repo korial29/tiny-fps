@@ -3,7 +3,6 @@
 // the small faces that close the cuts are written each frame. No DOM.
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { hunterPose } from '../hunter/animation';
 import { HUNTER_REST } from '../hunter/rest';
 import { STRIDE, add, capsule, dress, place, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -13,6 +12,7 @@ import { OWNER } from '../skin/gash';
 import type { Out } from '../verts';
 import { hunterPieces } from './hunter';
 import { POINTS } from './data/maimed';
+import { kit } from '../classes/kit';
 
 type Posed = ReturnType<typeof solve>;
 
@@ -57,7 +57,7 @@ export const face = (out: Out, limb: number, h: Posed, color: number[], off = fa
 /** The Hunter's own joints (hunterPose()) in the runner's pose `s`. */
 export const hunterOf = (s: Posed, p: PlayerState): Posed => ({
   ...s,
-  pos: hunterPose(s.pos, s.rot, [p.x, p.y, p.z], p.yaw),
+  pos: kit.hunter.hunterPose(s.pos, s.rot, [p.x, p.y, p.z], p.yaw),
 });
 
 /** The middle of the cut of `limb` on a Hunter posed `h`. */

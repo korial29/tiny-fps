@@ -15,7 +15,6 @@ import { BOW, DEFLECT_LOW, deflect, parrying } from '../katana/poses';
 import { SWAY, bent, poised } from '../katana/progress';
 import { add, basis, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { swing } from '../hunter/motion';
 import { ease } from '../gait/maths';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose } from '../rig';
@@ -47,6 +46,7 @@ import {
   PUMP_TWIST,
   STEP,
 } from './data/carry';
+import { kit } from '../classes/kit';
 export { POCKET, HIP_OPEN } from './data/carry';
 
 export { ease };
@@ -308,7 +308,9 @@ export const brandish = (
         [J.ARM_L, -1],
       ]) {
         rot[a - 1] = slerp(rot[a - 1], from.rot[a - 1], run);
-        swing(side, ph, speed).forEach((to, i) => (rot[a + i] = slerp(rot[a + i], to, run)));
+        kit.hunter
+          .swing(side, ph, speed)
+          .forEach((to, i) => (rot[a + i] = slerp(rot[a + i], to, run)));
       }
     }
     return q;

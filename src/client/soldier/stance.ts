@@ -1,4 +1,3 @@
-import { aimRunner } from '../hunter/repeater/view';
 import { BLOW, EXEC, GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
@@ -12,20 +11,9 @@ import { along } from '../body/reach';
 import { FLAK_PUSH, flakPush, pushWith } from '../body/weapons';
 import { wrestle } from '../duel/wrestle';
 import { FEAST } from '../xeno/feast/constants';
-import { swell } from '../xeno/feast/flex';
-import { glare, shaking } from '../xeno/feast/glare';
-import { maul } from '../xeno/feast/maul';
-import { throes } from '../xeno/feast/throes';
-import { strength } from '../xeno/feast/wrestle';
-import { chew, clutched, crouch, eating, intent, seize, swaying } from '../xeno/feast/xeno';
-import { kneel, raised, topple } from '../xeno/feast/prey';
-import { breathing } from '../xeno/feast/suffer';
-import { follow, lunge } from '../xeno/feast/lunge';
-import { pummel } from '../xeno/feast/pummel';
 import { footing } from '../ragdoll/footing';
 import { posed } from '../ragdoll/create';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';
-import { settle, supple } from '../hunter/motion';
 import { shafted } from './harpoon';
 import { BROUGHT, axes, grip, handOf, loadFrame, span, swapOf } from '../gun/reload';
 import { FLAK_FETCH, FLAK_STEPS } from '../gun/flak';
@@ -33,12 +21,8 @@ import { aimed } from '../gun/held';
 import { kindOf } from '../gun/kinds';
 import { SLASH_TOP } from '../katana/keys';
 import { NOCK_TICKS } from '../../shared/ninja/constants';
-import { archer, drawn, raise } from '../ninja/pose';
 import { chargeOf, reloadOf } from '../ninja/eased';
-import { hookIn, hookRunner } from '../ninja/kusarigama/view';
-import { balance, effort, throwBody, weigh } from '../ninja/bomb/trunk';
-import { counterOf, freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
-import { bombIn, THROWN } from '../ninja/wind';
+import { bombIn, THROWN, hookIn } from '../ninja/wind';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { fetched, pouchAt } from './pouch';
@@ -51,11 +35,10 @@ import { checking, inspected } from './check';
 import { driving } from './grasp';
 import { SEATED } from './runner';
 import type { Runner } from './types';
-import { AHEAD } from '../ninja/data/throw';
 import { FOOT_TIP } from '../xeno/data/limbs';
 import { FOOT_UP } from '../xeno/data/fours';
 import { DISC_DRAW } from '../hunter/data/disc';
-import { READY } from '../hunter/repeater/data';
+import { kit } from '../classes/kit';
 
 /**
  * Appends a runner at level of detail `lod` (see body(): 0 far, 1 near, 3 close; its weapon is near
@@ -153,7 +136,11 @@ const BARE: Pose = Object.freeze({ ...rest(), rot: Object.freeze(rest().rot) as 
 /** How far the xenomorph and its prey rock together (swaying()), still as its teeth go in. */
 const rocking = (r: Runner): number => {
   const e = r.maul ?? 0;
-  return 0.7 * swaying(GLORY_TICKS - e, r.mount!) * (1 - swell(e, BITE[1], BITE[2], 999, 1000));
+  return (
+    0.7 *
+    kit.xeno.swaying(GLORY_TICKS - e, r.mount!) *
+    (1 - kit.xeno.swell(e, BITE[1], BITE[2], 999, 1000))
+  );
 };
 
 export const stance = (r: Runner) => {
@@ -184,8 +171,8 @@ export const stance = (r: Runner) => {
     const hand = handOf(p);
     // The pistol as the disc: low before him standing, trailed on the run, not pumped up to his head.
     const held = (hand === 3 && !p.clip && r.disc >= DISC_DRAW.grab) || (hand === 0 && !!p.sided);
-    const ease = r.ease ?? settle([0, 0], p, Infinity);
-    pose = supple(pose, ease, r.t, r.gait.phase, Math.hypot(p.vx, p.vz), held);
+    const ease = r.ease ?? kit.hunter.settle([0, 0], p, Infinity);
+    pose = kit.hunter.supple(pose, ease, r.t, r.gait.phase, Math.hypot(p.vx, p.vz), held);
   }
   // Gone limp: the ragdoll's pose, wherever the body has fallen to.
   const rag = p.down ? r.limp?.rag : undefined;
@@ -232,7 +219,7 @@ export const stance = (r: Runner) => {
     const fed = ease((r.feed ?? 0) / FEAST.FEED[1]);
     const prey = mate ?? (fed ? r.fedOn : undefined);
     if (prey) {
-      pose = intent(pose, prey, Math.max(r.mount ?? 0, fed));
+      pose = kit.xeno.intent(pose, prey, Math.max(r.mount ?? 0, fed));
     }
     // Lifting, it keeps its head low (FEAST.LOW), then lets it come up slowly: not too high at once.
     const [held, slow] = FEAST.LOW;
@@ -253,35 +240,54 @@ export const stance = (r: Runner) => {
       // It pushes off: slow at first.
       const m = p.lock ? r.mount! : 1 - (1 - r.mount!) ** 1.5;
       const hop = p.lock ? 0 : Math.sin(Math.PI * (1 - m));
-      pose = seize(pose, mate, m, p.lock ? rocking(r) : 0, hop, r.size);
+      pose = kit.xeno.seize(pose, mate, m, p.lock ? rocking(r) : 0, hop, r.size);
     }
     // Standing as it eats; down in a low hunting crouch only at the end, as its head comes up
     // (FEAST.CROUCH, the user 2026-11-17), then back to its prowl slowly.
-    pose = crouch(pose, r.feed ? 1 - fed : ease((r.low ?? 0) / slow));
+    pose = kit.xeno.crouch(pose, r.feed ? 1 - fed : ease((r.low ?? 0) / slow));
     if (r.maul !== undefined) {
       const done = p.lock || r.maul >= GLORY_TICKS - 3;
       const w = (done ? 1 : r.mount!) * (1 - (r.fours?.weight ?? 0));
-      pose = maul(pose, r.maul, r.fate ?? 0, w, r.held);
-      pose = r.eyed ? glare(pose, r.eyed, r.maul, r.fate ?? 0, w) : pose;
+      pose = kit.xeno.maul(pose, r.maul, r.fate ?? 0, w, r.held);
+      pose = r.eyed ? kit.xeno.glare(pose, r.eyed, r.maul, r.fate ?? 0, w) : pose;
     }
     // It shakes what it bites, then only chews (glare()).
-    pose = chew(pose, (p.lock ? eating(p.lock, r.mount ?? 0) : fed) * shaking(r.maul ?? 0), r.t);
+    pose = kit.xeno.chew(
+      pose,
+      (p.lock ? kit.xeno.eating(p.lock, r.mount ?? 0) : fed) * kit.xeno.shaking(r.maul ?? 0),
+      r.t,
+    );
   } else if (mate && !lying) {
     const [e, v] = [r.maul ?? 0, r.fate ?? 0];
     const sway = p.lock ? rocking(r) : 0;
-    pose = clutched(pose, mate, r.mount!, e / TICK_HZ + 9 * v, r.bust, sway, strength(e));
-    pose = r.knelt = throes(pose, e, v, p.lock ? 1 : r.mount!);
+    pose = kit.xeno.clutched(
+      pose,
+      mate,
+      r.mount!,
+      e / TICK_HZ + 9 * v,
+      r.bust,
+      sway,
+      kit.xeno.strength(e),
+    );
+    pose = r.knelt = kit.xeno.throes(pose, e, v, p.lock ? 1 : r.mount!);
   } else if (p.exec === EXEC.VICTIM && p.lock && r.with && !lying) {
     const e = r.doom ?? EXEC.TICKS - p.lock;
-    pose = r.knelt = kneel(pose, r.with, EXEC.TICKS - e, breathing(e), r.fate, r.fist);
+    pose = r.knelt = kit.xeno.kneel(
+      pose,
+      r.with,
+      EXEC.TICKS - e,
+      kit.xeno.breathing(e),
+      r.fate,
+      r.fist,
+    );
   }
   // The fists' execution's blows, and their follow-through after the kill.
   if (r.pum !== undefined && r.prey && !lying) {
-    pose = pummel(pose, r.pum, r.prey, r.fate);
+    pose = kit.xeno.pummel(pose, r.pum, r.prey, r.fate);
   }
   // Beheaded on his knee: the same kneel, tipping over, not another fall.
   if (r.slain && p.down && r.knelt) {
-    pose = topple({ ...r.knelt, at: [p.x, p.y - sink, p.z] }, r.slain.t, r.slain.pivot);
+    pose = kit.xeno.topple({ ...r.knelt, at: [p.x, p.y - sink, p.z] }, r.slain.t, r.slain.pivot);
   }
   // Down, kneeling or held by the xenomorph, nothing goes through the floor (it still sinks into
   // it at the end).
@@ -294,10 +300,10 @@ export const stance = (r: Runner) => {
     // The execution's last cut: the blade raised back over the head, held, then down on his neck.
     const up =
       p.exec === EXEC.KILLER && p.lock
-        ? raised(EXEC.TICKS - (r.exe ?? EXEC.TICKS - p.lock), r.prog, SLASH_TOP)
+        ? kit.xeno.raised(EXEC.TICKS - (r.exe ?? EXEC.TICKS - p.lock), r.prog, SLASH_TOP)
         : -1;
     // His legs go with his blade.
-    pose = r.exe === undefined ? pose : lunge(pose, r.exe, r.fate);
+    pose = r.exe === undefined ? pose : kit.xeno.lunge(pose, r.exe, r.fate);
     pose = brandish(
       pose,
       up < 0 ? p : { ...p, cut: CUT.SLASH },
@@ -313,7 +319,7 @@ export const stance = (r: Runner) => {
       pose = wrestle(pose, r.clinch, at, p.yaw, r.look?.role === ROLE.HUNTER);
     }
     // His trunk follows through, the blade with it.
-    pose = r.exe === undefined ? pose : follow(pose, r.exe, r.fate);
+    pose = r.exe === undefined ? pose : kit.xeno.follow(pose, r.exe, r.fate);
     s = solve(pose);
   } else if (
     r.look?.role === ROLE.NINJA &&
@@ -326,14 +332,14 @@ export const stance = (r: Runner) => {
   ) {
     // The ninja's yumi in both hands (ninja/pose.ts), where the bow is drawn too.
     // The charge and the nock eased between snapshots (ninja/eased.ts), the string drawn smoothly.
-    const raised = raise(r.aim, chargeOf(p));
-    const { pose: held, hold } = archer(
+    const raised = kit.ninja.raise(r.aim, chargeOf(p));
+    const { pose: held, hold } = kit.ninja.archer(
       pose,
       s,
       p.yaw,
       p.pitch,
       raised,
-      drawn(chargeOf(p)),
+      kit.ninja.drawn(chargeOf(p)),
       !!p.mag,
       { t: p.reload ? 1 - reloadOf(p) / NOCK_TICKS : 1, since: r.since },
     );
@@ -385,21 +391,22 @@ export const stance = (r: Runner) => {
   if (r.laser > 0.01 && !busy) {
     // The Hunter's wrist laser: his arm out at what he fires at, and nearly so between two shots, so
     // that the first beam leaves from the muzzle too. On a wall or swimming it is out to fire only.
-    const out = ease(r.laser) * Math.max(r.aim, stowed(p) ? 0 : READY);
-    pose = aimRunner(pose, s, r.focus, out);
+    const out = ease(r.laser) * Math.max(r.aim, stowed(p) ? 0 : kit.hunter.READY);
+    pose = kit.hunter.aimRunner(pose, s, r.focus, out);
     s = solve(pose);
   }
   // The ninja's throws take his right arm (ninja/throw.ts), from his eye along his look.
-  const th = r.look?.role === ROLE.NINJA && !busy ? throwOf(p, r.wind) : undefined;
+  const th = r.look?.role === ROLE.NINJA && !busy ? kit.ninja.throwOf(p, r.wind) : undefined;
   // His left hand off any grip, loose before his belly, while a weapon to throw is in his right.
   const free = r.look?.role === ROLE.NINJA && !busy;
   const hooked = free && !stowed(p) && hookIn(p);
-  const loose = r.look?.role === ROLE.NINJA && !busy && !hooked && thrownOf(p, r.wind) >= 0;
+  const loose =
+    r.look?.role === ROLE.NINJA && !busy && !hooked && kit.ninja.thrownOf(p, r.wind) >= 0;
   r.hook = undefined;
   if (hooked || (free && r.reel.take > 0.02)) {
     // The kusarigama takes both his arms, and lets go of them once put away.
     pose = { ...pose, rot: pose.rot.slice() };
-    const held = hookRunner(pose, p, r.wind, r.reel, s.pos[J.HEAD], r.t, r.gait.phase);
+    const held = kit.ninja.hookRunner(pose, p, r.wind, r.reel, s.pos[J.HEAD], r.t, r.gait.phase);
     r.hook = hooked ? held : undefined;
     s = solve(pose);
   }
@@ -407,20 +414,27 @@ export const stance = (r: Runner) => {
     // A copy: the gait's pose is kept from call to call, and the slerps would pile up in it.
     pose = { ...pose, rot: pose.rot.slice() };
     if (th && (th.kind == THROWN.BOMB || th.kind == THROWN.SMOKE)) {
-      pose = throwBody(pose, th, effort(th), Math.hypot(p.vx, p.vy, p.vz));
+      pose = kit.ninja.throwBody(pose, th, kit.ninja.effort(th), Math.hypot(p.vx, p.vy, p.vz));
       s = solve(pose);
     }
     if (bombIn(p)) {
-      weigh(pose, r.t, 1 - (th?.w ?? 0));
+      kit.ninja.weigh(pose, r.t, 1 - (th?.w ?? 0));
     }
     const look = basis(p.yaw, p.pitch);
-    const eye = add(s.pos[J.HEAD], look[2].map(v => v * AHEAD) as Vec3);
+    const eye = add(s.pos[J.HEAD], look[2].map(v => v * kit.ninja.AHEAD) as Vec3);
     if (th) {
-      throwArm(pose, th, eye, look, 1);
+      kit.ninja.throwArm(pose, th, eye, look, 1);
     }
     if (loose) {
-      const counter = th ? counterOf(th.motion, th.since) : 0;
-      freeLeft(pose, eye, basis(p.yaw, 0), 1, counter, bombIn(p) ? balance(th, r.t) : undefined);
+      const counter = th ? kit.ninja.counterOf(th.motion, th.since) : 0;
+      kit.ninja.freeLeft(
+        pose,
+        eye,
+        basis(p.yaw, 0),
+        1,
+        counter,
+        bombIn(p) ? kit.ninja.balance(th, r.t) : undefined,
+      );
     }
     s = solve(pose);
   }

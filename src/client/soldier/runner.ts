@@ -11,22 +11,19 @@ import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
 import { createFace, dashing } from '../face/expression';
 import { CH } from '../face/features';
-import { createFours } from '../xeno/fours';
-import { createSwim } from '../xeno/swim/swim';
 import { createGait } from '../gait/create';
 import type { Floor, Seat } from '../gait/types';
 import { basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { shaved } from '../skin/head';
 import { createTrail } from '../katana/trail';
-import { newWind } from '../ninja/wind';
-import { newReel } from '../ninja/kusarigama/beat';
-import { hookIn } from '../ninja/kusarigama/view';
+import { hookIn } from '../ninja/wind';
 import { far } from './common';
 import { fried, grasp } from './grasp';
 import type { Runner } from './types';
 import { FEMALE } from '../skin/traits';
 import { LENGTHS, WATCH } from './data/runner';
+import { kit } from '../classes/kit';
 export { LENGTHS, SEATED, AIMING, HURT, GRIN, MAD, WATCH } from './data/runner';
 
 /** Whether two looks draw the same runner. */
@@ -76,9 +73,9 @@ export const createRunner = (
     femme(face.w);
   }
   gait.update(p, 0, undefined, seat);
-  const fours = look?.role === ROLE.XENO ? createFours() : undefined;
+  const fours = look?.role === ROLE.XENO ? kit.xeno.createFours() : undefined;
   fours?.update(p, 0);
-  const swim = look?.role === ROLE.XENO ? createSwim() : undefined;
+  const swim = look?.role === ROLE.XENO ? kit.xeno.createSwim() : undefined;
   swim?.update(p, 0);
   return {
     seat,
@@ -88,8 +85,8 @@ export const createRunner = (
     swim,
     dash: +dashing(p),
     since: 1e3,
-    wind: newWind(),
-    reel: { ...newReel(), take: +(hookIn(p) && look?.role === ROLE.NINJA) },
+    wind: kit.ninja.newWind(),
+    reel: { ...kit.ninja.newReel(), take: +(hookIn(p) && look?.role === ROLE.NINJA) },
     aim: 0,
     focus: far(p),
     prog: -1,

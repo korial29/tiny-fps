@@ -20,7 +20,7 @@ import { BALL, SEEN } from './bomb/motions';
 import { PACE, releaseOf } from './motion';
 import type { Motion } from './motion';
 import { THROWN, throwHand } from './wind';
-import type { Wind } from './wind';
+import type { Wind } from './clock';
 import {
   AHEAD,
   BENT,

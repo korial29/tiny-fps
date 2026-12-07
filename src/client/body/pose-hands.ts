@@ -15,7 +15,6 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
 import type { Solved } from './left-hand';
 import type { Pose, Quat } from '../rig';
-import { aimArm } from '../hunter/repeater/view';
 import { ID } from '../render/store';
 import { POLE, Y, clamp, dist, inv } from './constants';
 import {
@@ -31,7 +30,6 @@ import {
   counter,
 } from './fingers';
 import { CURLS, ROLLS, devour, loop, strokeHand } from './motion';
-import { swimHand } from '../xeno/swim/hand';
 import { across, along, reach } from './reach';
 import type { BodyState } from './state';
 import { leftHand, wieldSword } from './weapons';
@@ -105,6 +103,7 @@ import { ON } from './data/left-hand';
 import { SPRINT_SWAY } from './data/aim';
 import { FIRE_KEY } from '../hunter/data/computer';
 import { DISC_CURL } from '../hunter/data/disc';
+import { kit } from '../classes/kit';
 
 /** What the arms' loop reads of the pose's trunk part, and the right hand's computer key it passes on. */
 export interface HandCtx {
@@ -167,7 +166,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   h = mix(h, sd > 0 ? SLIDE_R : SLIDE_L, st.w.slide);
   // The xenomorph swims as an eel, its arms back along its flanks (xeno/swim/hand.ts).
   const swum = st.xeno
-    ? swimHand(st.swim, sd)
+    ? kit.xeno.swimHand(st.swim, sd)
     : strokeHand(st.swimPh, sd, strokeShare(st.me ? speedOf(st.me) : 0));
   h = mix(h, swum, st.w.swim);
   // Reeling from a tackle: the hands thrown out and up, flailing against each other.
@@ -383,7 +382,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   }
   const aiming = sd > 0 ? ease(st.raised) * free : 0;
   if (aiming > ON) {
-    aimArm(q, s, eye, turn, st.target, aiming, {
+    kit.hunter.aimArm(q, s, eye, turn, st.target, aiming, {
       phase: st.gait.phase,
       amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint),
       clock: st.clock,

@@ -6,7 +6,6 @@ import { add, aim, mix, place, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { ARROW_BACK, FLYING_SHURIKEN, SHORT, SPIN, SAG_OUT, SAG_BACK } from './data/flight';
-import { TIED } from './kusarigama/data';
 import { kit } from '../classes/kit';
 
 /** Appends the flying projectile of `power` at `p` going along the unit `d`, at `clock` seconds. */
@@ -41,7 +40,7 @@ export const reeling = (out: Out, hand: Vec3, p: Vec3, power: number, eye: Vec3)
   const sag =
     power === HOOKED || power === HOOK_FAST ? 0 : l * (power === HOOK ? SAG_OUT : SAG_BACK);
   // The weight's point at the ball, its tail on the chain.
-  const tail = add(p, mix([0, 0, 0], d, -Math.min(TIED, l)));
+  const tail = add(p, mix([0, 0, 0], d, -Math.min(kit.ninja.TIED, l)));
   kit.ninja.chain(out, hand, tail, sag, eye);
   kit.ninja.plumb(out, tail, d, 1);
 };

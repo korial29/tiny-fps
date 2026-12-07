@@ -9,7 +9,7 @@ import { build } from '../../../shared/world';
 import { STRIDE } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Lod } from '../../shape/cache';
-import { newWind } from '../wind';
+import { newWind } from '../clock';
 import { THROWN } from '../wind';
 import { beatOf, newReel, reelOn } from './beat';
 import type { Chain } from './beat';

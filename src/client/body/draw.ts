@@ -1,5 +1,4 @@
-import { BALL } from '../ninja/bomb/motions';
-import { bombIn, throwHand } from '../ninja/wind';
+import { bombIn, throwHand, hookIn } from '../ninja/wind';
 import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns';
 import { powerOf } from '../../shared/gun';
 import { ROLE } from '../../shared/kit';
@@ -29,16 +28,10 @@ import { PARRY_IN } from '../katana/poses';
 import { BLADE_EXTEND, wristBlades, wristHousing, wristEnds } from '../katana/wrist';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { heldNinja } from '../ninja/held';
-import { hookIn } from '../ninja/kusarigama/view';
-import { throwOf } from '../ninja/throw';
-import { OWN, gripOf, openOf } from '../ninja/grip';
-import { DRAW } from '../ninja/view';
 import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor/wear';
 import { liveryOf } from '../deathmatch/livery';
 import { HARPOON_GONE, HARPOON_OUT } from '../hunter/harpoon/constants';
-import { folded } from '../hunter/animation';
 import { REGION, palette } from '../skin/head';
 import { beast, body, skin } from '../skin/pose';
 import { expand, mesh } from '../render/store';
@@ -76,7 +69,6 @@ import {
   STREAK,
 } from './data/draw';
 import { CLOTH } from '../ninja/data/mask';
-import { OPEN_SPREAD } from '../ninja/data/grip';
 import { FOOT_TIP } from '../xeno/data/limbs';
 import { PART } from '../xeno/data/parts';
 import { HOOKED } from '../xeno/data/tail';
@@ -198,7 +190,7 @@ export const drawOf =
             out,
             'hunter view post',
             postVertices(),
-            mul(view, armTurn(folded(st.cannon))),
+            mul(view, armTurn(kit.hunter.folded(st.cannon))),
             at,
             pieces,
           );
@@ -246,8 +238,11 @@ export const drawOf =
       // The plasma pistol in the hand (not the Hunter's, the ninja's or a xenomorph's): the index
       // on its trigger, the thumb laid along its left flank toward the button it presses.
       const plasma = tk == 0 && !st.hunter && !st.ninja && !st.xeno ? st.hold : 0;
-      const thrown = st.ninja && st.me ? throwOf(st.me, st.wind, OWN) : undefined;
-      const opened = thrown ? openOf(thrown.motion, thrown.since) * thrown.w * st.hold : 0;
+      const thrown =
+        st.ninja && st.me ? kit.ninja.throwOf(st.me, st.wind, kit.ninja.OWN) : undefined;
+      const opened = thrown
+        ? kit.ninja.openOf(thrown.motion, thrown.since) * thrown.w * st.hold
+        : 0;
       const ball = st.ninja && !!st.me && bombIn(st.me);
       // Her hand: the same one, smaller about the wrist, so it closes on the same grips.
       // The xenomorph's hands stay half open, its claws out: it rakes, it does not punch.
@@ -268,9 +263,13 @@ export const drawOf =
           push: st.bow
             ? st.bow.tuck
             : ball
-              ? BALL.push * (1 - opened) * st.hold
+              ? kit.ninja.BALL.push * (1 - opened) * st.hold
               : Math.max(push, PLASMA_FIST.thumb * plasma),
-          to: st.bow ? DRAW.thumb : ball ? BALL.thumb : thumbTo(Math.max(tk, 0)),
+          to: st.bow
+            ? kit.ninja.DRAW.thumb
+            : ball
+              ? kit.ninja.BALL.thumb
+              : thumbTo(Math.max(tk, 0)),
           cup: st.cupping,
           lights: suit && !helmets,
           claws: st.hunter ? 'short' : st.xeno,
@@ -279,8 +278,8 @@ export const drawOf =
           spread:
             st.hunter && st.me?.rifled && st.discIn()
               ? DISC_SPREAD
-              : 1 + (OPEN_SPREAD - 1) * opened,
-          little: st.bow ? DRAW.little * st.bow.tuck : 0,
+              : 1 + (kit.ninja.OPEN_SPREAD - 1) * opened,
+          little: st.bow ? kit.ninja.DRAW.little * st.bow.tuck : 0,
           fan: st.fan,
           hook: st.bow ? st.bow.hook : st.hunter && st.me?.rifled && st.discIn() ? DISC_HOOK : 0,
           // The ninja's glove (ninja/tekko.ts), its plate matte: frame vertices keep no rest place for the steel's scratches.
@@ -307,7 +306,7 @@ export const drawOf =
           const nk = sided ? 4 : kind;
           const [at, ax] =
             nk >= 2
-              ? gripOf(nk, s.pos[J.HAND_R], s.rot[J.HAND_R])
+              ? kit.ninja.gripOf(nk, s.pos[J.HAND_R], s.rot[J.HAND_R])
               : [
                   gunGrip(s.pos[J.HAND_R], s.rot[J.HAND_R]),
                   gunAxes(s.rot[J.HAND_R]) as [Vec3, Vec3, Vec3],
@@ -326,7 +325,7 @@ export const drawOf =
               );
             }
           } else {
-            heldNinja(out, at, ax, nk, st.me, 2, st.bow, thrown, st.clock);
+            kit.ninja.heldNinja(out, at, ax, nk, st.me, 2, st.bow, thrown, st.clock);
           }
         } else if (st.hunter && kind === 0 && !sided) {
           // In close detail (lod 2): the round scope and the lit buttons (harpoonFine()).

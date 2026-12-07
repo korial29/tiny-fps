@@ -1,6 +1,5 @@
 // Each other player's frame: his shots, cries, charge and dash, cuts, blows and weapons, from what he was.
-import { hookIn } from '../../ninja/kusarigama/view';
-import { bombIn, throwHand } from '../../ninja/wind';
+import { bombIn, throwHand, hookIn } from '../../ninja/wind';
 import { CHARGE_MAX, CHARGE_TAP } from '../../../shared/constants/guns';
 import { strike } from '../../../shared/blade';
 import { powerOf } from '../../../shared/gun';

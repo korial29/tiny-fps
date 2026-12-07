@@ -8,8 +8,7 @@ import type { Vec3 } from '../../mesh';
 import { JOINT as J, solve } from '../../rig';
 import type { Pose } from '../../rig';
 import { lifeOf } from '../grip';
-import { THROWN, throwHand } from '../wind';
-import type { Wind } from '../wind';
+import type { Wind } from '../clock';
 import { swayOf } from '../view';
 import type { Stride } from '../view';
 import { hookArms } from './arms';
@@ -46,9 +45,6 @@ export interface Held {
   /** The right one, which swings the sickle, as `tip`. */
   swing: Vec3;
 }
-
-/** Whether `p` holds it. */
-export const hookIn = (p: PlayerState) => throwHand(p) == THROWN.HOOK;
 
 /** How the weight swings: its own slow circle, and the stride's. */
 const leanOf = ({ clock, phase, amp }: Stride): [number, number] => [

@@ -12,7 +12,7 @@ import type { Orb } from '../../beams';
 import { stowed } from '../../body/motion';
 import { arrived, far } from '../hooked';
 import { THROWN, throwHand } from '../wind';
-import type { Wind } from '../wind';
+import type { Wind } from '../clock';
 import {
   CUT,
   DROP,

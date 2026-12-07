@@ -1,7 +1,6 @@
 // The lightning that crawls over a body the Tesla gun shocks: strands along his trunk and limbs as
 // drawn, on the side the eye sees, and arcs that leap to the ground. A new shape each frame.
 import { ROLE } from '../../shared/kit';
-import { hunterPose } from '../hunter/animation';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 import type { Runner } from '../soldier/types';
@@ -10,6 +9,7 @@ import { DETAIL, GIRTH, SEEN, SKIN, SKIN_FAR } from './constants';
 import { strand } from './strand';
 import { cross, sub, unit } from '../mesh';
 import { LEHMER, lehmer } from '../../shared/maths/rng';
+import { kit } from '../classes/kit';
 
 /** The joints a strand runs along, and the body's radius at each, its armour on. */
 const LIMBS: [joint: number, r: number][][] = [
@@ -61,7 +61,7 @@ export const electrocute = (out: Out, eye: Vec3, r: Runner, lod: number) => {
   }
   // The Hunter's body has bones of its own, and stands out further from them.
   const hunter = r.look?.role === ROLE.HUNTER;
-  const pos = hunter ? hunterPose(s.pos, s.rot, [p.x, p.y, p.z], p.yaw) : s.pos;
+  const pos = hunter ? kit.hunter.hunterPose(s.pos, s.rot, [p.x, p.y, p.z], p.yaw) : s.pos;
   const girth = hunter ? GIRTH : 1;
   const floor = p.ground ? p.y : undefined;
   const [kinks, rounds, leaps] = DETAIL[lod];

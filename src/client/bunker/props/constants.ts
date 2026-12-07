@@ -1,6 +1,7 @@
 import { ZED } from '../../../shared/beach';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../station/kit';
+import { sinHash } from '../../shape/sinhash';
 import { rounded } from '../round';
 
 export const MID = ZED / 2;
@@ -26,7 +27,4 @@ export const TEAL = [0.1, 0.36, 0.38];
 export const SPINES = [RED, TEAL, YELLOW, GREEN, ORANGE, BROWN, CREAM, [0.2, 0.22, 0.45]];
 
 /** A small hash in [0, 1). */
-export const hash = (i: number, j: number) => {
-  const h = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453;
-  return h - Math.floor(h);
-};
+export const hash = (i: number, j: number) => sinHash(i * 12.9898 + j * 78.233);

@@ -14,9 +14,6 @@ import { frame } from '../gait/maths';
 import { focus } from '../gun/held';
 import { handOf } from '../gun/reload';
 import { holdOf, tiltOf } from '../gun/kinds';
-import { handsFree, unfold } from '../hunter/animation';
-import { settle } from '../hunter/motion';
-import { raise } from '../hunter/repeater/view';
 import { progress } from '../katana/progress';
 import { ground, track } from '../ragdoll/limbs';
 import { mix } from '../mesh';
@@ -59,7 +56,7 @@ export const animate = (
   }
   for (const shown of others) {
     // The Hunter's shoulder cannon leaves his hands free: his arms move as with no weapon.
-    const free = looks?.get(shown.id)?.role === ROLE.HUNTER ? handsFree(shown) : shown;
+    const free = looks?.get(shown.id)?.role === ROLE.HUNTER ? kit.hunter.handsFree(shown) : shown;
     const seen = book.get(free.id);
     // In a saber lock he is drawn closed in on his foe.
     const p = seen ? locking(seen, free, others, own, dt, looks) : free;
@@ -98,9 +95,9 @@ export const animate = (
       r.prog = Math.max(progress(r.prog, p, dt), r.clinch ? breaking(r.clinch) : -1);
       r.parry += dt;
       r.pulled = tracer?.pulled?.(p.id) ? 0 : (r.pulled ?? Infinity) + dt;
-      r.cannon = unfold(r.cannon, !!shown.railed && !p.down, dt);
+      r.cannon = kit.hunter.unfold(r.cannon, !!shown.railed && !p.down, dt);
       r.repeating = look?.role === ROLE.HUNTER && !!shown.flaked;
-      r.laser = raise(r.laser, r.repeating && !p.down, dt);
+      r.laser = kit.hunter.raise(r.laser, r.repeating && !p.down, dt);
       const taken = r.disc;
       r.disc = handOf(p) === 3 ? r.disc + dt : 0;
       // The Hunter's hand hangs by the disc on his belt: once it has it (DISC_DRAW.grab) the arm
@@ -121,7 +118,7 @@ export const animate = (
       }
       if (look?.role === ROLE.HUNTER) {
         // First drawn, his arms are as he is: standing at ease or not, with no ease into it.
-        r.ease = settle(r.ease ?? settle([0, 0], p, Infinity), p, dt);
+        r.ease = kit.hunter.settle(r.ease ?? kit.hunter.settle([0, 0], p, Infinity), p, dt);
       }
       r.trail.update(dt);
       r.t += dt;

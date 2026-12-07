@@ -1,7 +1,6 @@
 import type { PlayerState } from '../../shared/types';
 import { CANNON_FOLD, CANNON_HINGE } from '../hunter/constants';
 import { HUNTER_REST, hunterWristEnds } from '../hunter/rest';
-import { folded, hunterRig } from '../hunter/animation';
 import type { HunterPiece } from '../hunter/animation';
 import { STRIDE, add, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -19,7 +18,10 @@ export type HunterLod = 0 | 1;
 export const hunterTrail = hunterWristEnds().map(p => sub(p, HUNTER_REST[J.FOREARM_R]));
 /** The far level leaves out the dreadlocks and the visor grille. */
 export const hunterPieces = (lod: HunterLod) =>
-  hunterRig(lod, name => lod === 0 && (name.startsWith('Dreads') || name === 'Visor grille'));
+  kit.hunter.hunterRig(
+    lod,
+    name => lod === 0 && (name.startsWith('Dreads') || name === 'Visor grille'),
+  );
 /** Each piece's key in the store, made once: a Hunter has some forty pieces a frame. */
 const hunterKeys = new WeakMap<HunterPiece, string>();
 export const hunterKey = (lod: HunterLod, piece: HunterPiece) => {
@@ -46,7 +48,7 @@ export const cannonOf = (
   const hinge = add(chest, turn(q, sub(CANNON_HINGE, HUNTER_REST[J.CHEST])));
   const stowed = mul(q, axis([1, 0, 0], CANNON_FOLD));
   const look = mul(axis([0, 1, 0], p.yaw), axis([1, 0, 0], p.pitch));
-  return [hinge, slerp(stowed, look, folded(k))];
+  return [hinge, slerp(stowed, look, kit.hunter.folded(k))];
 };
 
 /** The Hunter's joints this frame (hunterPose()), reused. */

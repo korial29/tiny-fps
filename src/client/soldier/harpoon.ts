@@ -3,7 +3,6 @@ import { TAU, eyeHeight } from '../../shared/physics';
 import { inv } from '../body/constants';
 import { reach } from '../body/reach';
 import { frame } from '../gait/maths';
-import { hunterPose } from '../hunter/animation';
 import { add, basis, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, solve } from '../rig';
@@ -12,6 +11,7 @@ import { lifted } from './animate';
 import { ease } from './carry';
 import type { Runner } from './types';
 import { PORT, LEVEL, FORE, BLADED, SWAY } from './data/harpoon';
+import { kit } from '../classes/kit';
 export { PORT, LEVEL, FORE, BLADED, SWAY } from './data/harpoon';
 
 /** `v` in the frame `[right, up, ahead]`. */
@@ -44,7 +44,7 @@ export const shafted = (from: Pose, r: Runner): Pose => {
   /** His own joints under the runner's turns. */
   const own = (pose: Pose) => {
     const s = solve(pose);
-    return { rot: s.rot, pos: hunterPose(s.pos, s.rot, pose.at, pose.yaw) };
+    return { rot: s.rot, pos: kit.hunter.hunterPose(s.pos, s.rot, pose.at, pose.yaw) };
   };
   let s = own(q);
   // At the ready: from the chest, so that it rides the trunk's bob and breath.

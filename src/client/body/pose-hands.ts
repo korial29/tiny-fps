@@ -15,7 +15,6 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
 import type { Solved } from './left-hand';
 import type { Pose, Quat } from '../rig';
-import { aimArm } from '../hunter/repeater/view';
 import { ID } from '../render/store';
 import { POLE, Y, clamp, dist, inv } from './constants';
 import {
@@ -383,7 +382,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   }
   const aiming = sd > 0 ? ease(st.raised) * free : 0;
   if (aiming > ON) {
-    aimArm(q, s, eye, turn, st.target, aiming, {
+    kit.hunter.aimArm(q, s, eye, turn, st.target, aiming, {
       phase: st.gait.phase,
       amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint),
       clock: st.clock,

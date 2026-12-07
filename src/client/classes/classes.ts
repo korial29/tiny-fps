@@ -30,16 +30,28 @@ import { dress, dressedOf, mask } from '../ninja/mask';
 import { pads } from '../ninja/pads';
 import { blades, drape } from '../ninja/sash';
 import { tekko } from '../ninja/tekko';
+import {
+  blendHunter,
+  folded,
+  handsFree,
+  hunterPose,
+  hunterRig,
+  stripSwing,
+  unfold,
+} from '../hunter/animation';
 import { wristComputer } from '../hunter/computer';
 import { discOpen, discReach, discVertices, drawDisc } from '../hunter/disc';
 import { drawHarpoon, harpoonFeed, hunterHarpoon } from '../hunter/harpoon/draw';
 import { hunter } from '../hunter/model';
+import { settle, supple, swing } from '../hunter/motion';
 import {
   repeaterAll,
   repeaterMuzzle,
   repeaterPieces,
   repeaterWhole,
 } from '../hunter/repeater/draw';
+import { READY } from '../hunter/repeater/data';
+import { aimArm, aimRunner, raise as raiseLaser } from '../hunter/repeater/view';
 import { backOf } from '../xeno/back';
 import { bent, straightOf } from '../xeno/bend';
 import { fateOf, swell } from '../xeno/feast/flex';
@@ -184,6 +196,22 @@ export const classes = {
     repeaterPieces,
     repeaterWhole,
     wristComputer,
+    // Posed each frame: his rig and its guard, the cannon folded and unfolded, the repeater raised
+    // (and its READY, which the entry reads, so that its data file leaves the entry).
+    READY,
+    aimArm,
+    aimRunner,
+    blendHunter,
+    folded,
+    handsFree,
+    hunterPose,
+    hunterRig,
+    raise: raiseLaser,
+    settle,
+    stripSwing,
+    supple,
+    swing,
+    unfold,
   },
 };
 

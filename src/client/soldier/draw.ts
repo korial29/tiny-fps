@@ -12,7 +12,6 @@ import { handOf } from '../gun/reload';
 import { STYLE, styleOf } from '../hair/constants';
 
 import { CANNON_MUZZLE } from '../hunter/constants';
-import { blendHunter, hunterPose, stripSwing } from '../hunter/animation';
 import { repaint } from '../hunter/paint';
 import { PARRY_IN } from '../katana/poses';
 import { cutting } from '../katana/progress';
@@ -317,7 +316,7 @@ export const soldier = (
       // His own bones carried by the runner's animated skeleton (hunterPose()), one rigid piece
       // on each: the gait, the blade's cuts and the falls move him as they move the marine.
       const detail = Math.min(lod, 1) as HunterLod;
-      const joints = hunterPose(s.pos, s.rot, [p.x, p.y, p.z], yaw, hunterAt);
+      const joints = kit.hunter.hunterPose(s.pos, s.rot, [p.x, p.y, p.z], yaw, hunterAt);
       const rig = hunterPieces(detail);
       /** His pieces and bands on the joints that `has` takes, in the pose `at`. */
       const put = (at: Pick<typeof s, 'pos' | 'rot'>, has: (joint: number) => boolean) => {
@@ -326,7 +325,7 @@ export const soldier = (
             continue;
           }
           const start = out.length;
-          blendHunter(out, band, at.pos, at.rot);
+          kit.hunter.blendHunter(out, band, at.pos, at.rot);
           if (livery.hunter && band.painted) {
             repaint(out, start, band.painted, livery.hunter);
           }
@@ -362,7 +361,7 @@ export const soldier = (
           }
           // A strip under the belt hangs on its hinge, swung out of a thigh's way (stripSwing()).
           const [on, q] = piece.strip
-            ? stripSwing(piece.strip, at.pos[J.PELVIS], at.rot[J.PELVIS], at.pos)
+            ? kit.hunter.stripSwing(piece.strip, at.pos[J.PELVIS], at.rot[J.PELVIS], at.pos)
             : [at.pos[piece.joint], at.rot[piece.joint]];
           const start = out.length;
           rigid(

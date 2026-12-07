@@ -1,4 +1,3 @@
-import { aimRunner } from '../hunter/repeater/view';
 import { BLOW, EXEC, GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
@@ -15,7 +14,6 @@ import { FEAST } from '../xeno/feast/constants';
 import { footing } from '../ragdoll/footing';
 import { posed } from '../ragdoll/create';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';
-import { settle, supple } from '../hunter/motion';
 import { shafted } from './harpoon';
 import { BROUGHT, axes, grip, handOf, loadFrame, span, swapOf } from '../gun/reload';
 import { FLAK_FETCH, FLAK_STEPS } from '../gun/flak';
@@ -40,7 +38,6 @@ import type { Runner } from './types';
 import { FOOT_TIP } from '../xeno/data/limbs';
 import { FOOT_UP } from '../xeno/data/fours';
 import { DISC_DRAW } from '../hunter/data/disc';
-import { READY } from '../hunter/repeater/data';
 import { kit } from '../classes/kit';
 
 /**
@@ -174,8 +171,8 @@ export const stance = (r: Runner) => {
     const hand = handOf(p);
     // The pistol as the disc: low before him standing, trailed on the run, not pumped up to his head.
     const held = (hand === 3 && !p.clip && r.disc >= DISC_DRAW.grab) || (hand === 0 && !!p.sided);
-    const ease = r.ease ?? settle([0, 0], p, Infinity);
-    pose = supple(pose, ease, r.t, r.gait.phase, Math.hypot(p.vx, p.vz), held);
+    const ease = r.ease ?? kit.hunter.settle([0, 0], p, Infinity);
+    pose = kit.hunter.supple(pose, ease, r.t, r.gait.phase, Math.hypot(p.vx, p.vz), held);
   }
   // Gone limp: the ragdoll's pose, wherever the body has fallen to.
   const rag = p.down ? r.limp?.rag : undefined;
@@ -394,8 +391,8 @@ export const stance = (r: Runner) => {
   if (r.laser > 0.01 && !busy) {
     // The Hunter's wrist laser: his arm out at what he fires at, and nearly so between two shots, so
     // that the first beam leaves from the muzzle too. On a wall or swimming it is out to fire only.
-    const out = ease(r.laser) * Math.max(r.aim, stowed(p) ? 0 : READY);
-    pose = aimRunner(pose, s, r.focus, out);
+    const out = ease(r.laser) * Math.max(r.aim, stowed(p) ? 0 : kit.hunter.READY);
+    pose = kit.hunter.aimRunner(pose, s, r.focus, out);
     s = solve(pose);
   }
   // The ninja's throws take his right arm (ninja/throw.ts), from his eye along his look.

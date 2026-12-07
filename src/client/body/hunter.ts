@@ -8,7 +8,6 @@ import {
   CANNON_HINGE,
   CANNON_POST as POST_BASE,
 } from '../hunter/constants';
-import { folded } from '../hunter/animation';
 
 import { body } from '../skin/pose';
 import type { Out } from '../verts';
@@ -364,7 +363,7 @@ export const model = ([a, b, c]: Vec3): Vec3 => [a, b, -c];
  * the camera's frame. Out, it points from its hinge at what the look meets (`target`).
  */
 export const cannonInView = (k: number, target: Vec3): [Vec3, Quat] => {
-  const f = folded(k);
+  const f = kit.hunter.folded(k);
   const hinge = hingeAt(f);
   const [dx, dy, dz] = model(unit(sub(target, hinge)));
   const look = mul(axis([0, 1, 0], Math.atan2(-dx, -dz)), axis([1, 0, 0], Math.asin(dy)));

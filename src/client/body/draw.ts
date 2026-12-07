@@ -32,7 +32,6 @@ import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor/wear';
 import { liveryOf } from '../deathmatch/livery';
 import { HARPOON_GONE, HARPOON_OUT } from '../hunter/harpoon/constants';
-import { folded } from '../hunter/animation';
 import { REGION, palette } from '../skin/head';
 import { beast, body, skin } from '../skin/pose';
 import { expand, mesh } from '../render/store';
@@ -191,7 +190,7 @@ export const drawOf =
             out,
             'hunter view post',
             postVertices(),
-            mul(view, armTurn(folded(st.cannon))),
+            mul(view, armTurn(kit.hunter.folded(st.cannon))),
             at,
             pieces,
           );

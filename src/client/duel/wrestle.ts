@@ -3,7 +3,6 @@
 // clicks faster leans over the other, who bends backward. Pure.
 import { along, reach, shrug, KATANA_LEFT, KATANA_TILT } from '../body/reach';
 import { wield } from '../body/wield';
-import { hunterPose } from '../hunter/animation';
 import { stature } from '../hunter/constants';
 import { BEHIND } from '../katana/constants';
 import { ends } from '../katana/sword';
@@ -15,6 +14,7 @@ import { hunterTrail } from '../soldier/hunter';
 import { crossing, smooth } from './clinch';
 import type { Clinch } from './clinch';
 import { brace } from './feet';
+import { kit } from '../classes/kit';
 
 const [X, Y, Z]: Vec3[] = [
   [1, 0, 0],
@@ -89,7 +89,7 @@ const edge = (q: Pose, p: Vec3, hunter: boolean): Vec3[] => {
   if (!hunter) {
     return ends(s.pos[J.HAND_R], s.rot[J.HAND_R]);
   }
-  const o = hunterPose(s.pos, s.rot, p, q.yaw)[J.FOREARM_R];
+  const o = kit.hunter.hunterPose(s.pos, s.rot, p, q.yaw)[J.FOREARM_R];
   return hunterTrail.map(v => add(o, turn(s.rot[J.FOREARM_R], v)));
 };
 

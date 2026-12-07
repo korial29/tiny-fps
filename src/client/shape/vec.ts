@@ -14,3 +14,6 @@ export const neg = (v: Vec3): Vec3 => [-v[0], -v[1], -v[2]];
 /** The numbers of `a` moved the share `t` of the way to those of `b`, `a + (b - a) t` each. */
 export const blend = (a: number[], b: number[], t: number): number[] =>
   a.map((v, i) => v + (b[i] - v) * t);
+
+/** sign(v) |v|^e: e under 1 squares a section's corners off, 1 keeps it an ellipse. */
+export const pow = (v: number, e: number): number => Math.sign(v) * Math.abs(v) ** e;

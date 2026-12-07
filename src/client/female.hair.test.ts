@@ -6,7 +6,7 @@ import { MODE, SIDE } from '../shared/types';
 import type { PlayerState } from '../shared/types';
 import { GLOSS, STRIDE } from './mesh';
 import { BUILD, JOINT as J, rest, solve } from './rig';
-import { helm } from './helm';
+import { helm } from './helmet/helm';
 import { helmet } from './helmet/assembly';
 import { hose } from './pack';
 import { body } from './skin/pose';

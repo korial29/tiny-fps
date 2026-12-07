@@ -5,14 +5,14 @@
 // crest in the team's colour over the top; a round cap on each ear, and a
 // thin stalk with a sight on the right one, up past the dome. A pure function of the head joint's
 // place, built once per level of detail in the head's own frame (metres, -z the front).
-import { TAU } from '../shared/physics';
-import { face, pow, sheet } from './helmet/maths';
-import type { Spot } from './helmet/maths';
-import { GLOSS, SHINE, cross, place, sub, unit } from './mesh';
-import type { Vec3 } from './mesh';
-import { turn } from './rig';
-import type { Quat } from './rig';
-import type { Out } from './verts';
+import { TAU } from '../../shared/physics';
+import { face, pow, sheet } from './maths';
+import type { Spot } from './maths';
+import { GLOSS, SHINE, cross, place, sub, unit } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { turn } from '../rig';
+import type { Quat } from '../rig';
+import type { Out } from '../verts';
 
 /**
  * The dome: its middle (the widest ring, level with the brow), its half width, height over the

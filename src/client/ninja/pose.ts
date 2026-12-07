@@ -9,6 +9,7 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, solve } from '../rig';
 import type { Pose } from '../rig';
 import { span } from '../gun/reload';
+import { ease } from '../shape/ease';
 import { YUMI, rested } from './arms';
 import { BRACE, NOCK_BEND } from './data/bow';
 import {
@@ -67,7 +68,6 @@ export interface Nocking {
   since: number;
 }
 
-const ease = (v: number) => (v = Math.min(Math.max(v, 0), 1)) * v * (3 - 2 * v);
 const at = (o: Vec3, ...terms: [Vec3, number][]): Vec3 =>
   terms.reduce<Vec3>((p, [v, k]) => add(p, v.map(c => c * k) as Vec3), o);
 

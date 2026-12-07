@@ -1,10 +1,11 @@
 // The plasma pistol's strips of light (the user, 2026-12-06): each a narrow cyan line set in a dark
 // groove along the metal, its lips lit, so the cyan reads and the bloom doesn't smear it.
+import { blend } from '../../shape/vec';
 import { TAU } from '../../../shared/physics';
 import { sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
-import { mix, ring } from '../loft';
+import { ring } from '../loft';
 import type { Paint, Station } from '../loft';
 import { GLOW, shade } from '../paint';
 import { STRIP_GLOW } from './data';
@@ -48,7 +49,7 @@ export const onTube = (
   );
   const t = (f - st[i][0]) / (st[i + 1][0] - st[i][0]);
   const k = (((x > 0 ? 0 : Math.PI) + x * angle) * n) / TAU;
-  const p = (j: number, g: number) => mix(ring(st, i, g, n), ring(st, i + 1, g, n), j) as Vec3;
+  const p = (j: number, g: number) => blend(ring(st, i, g, n), ring(st, i + 1, g, n), j) as Vec3;
   const c = p(t, k);
   const e = sub(p(t + 0.01, k), c);
   const w = sub(p(t, k + 0.01 * x), c);

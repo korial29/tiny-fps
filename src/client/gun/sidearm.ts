@@ -3,11 +3,12 @@
 // muzzle toward -z (like mesh.ts); place() carries it to the world. No DOM.
 
 // The alien sidearm: its model, its marks and the circuit traced on its bulb.
+import { blend } from '../shape/vec';
 import { TAU } from '../../shared/physics';
 import { STRIDE, cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { mix, ring, sgn, tube } from './loft';
+import { ring, sgn, tube } from './loft';
 import type { Paint } from './loft';
 import { glow, metal, shade } from './paint';
 import { details } from './plasma/details';
@@ -190,7 +191,7 @@ const onBulb = (f: number, s: number, x: number, d = TRACE_LIFT): Vec3[] => {
   const R = (BULB[i][2] + BULB[i][3] + BULB[i + 1][2] + BULB[i + 1][3]) / 4;
   const k = (((x > 0 ? 0 : Math.PI) + (x * s) / R) * BULB_NEAR) / TAU;
   const p = (j: number, g: number) =>
-    mix(ring(BULB, i, g, BULB_NEAR), ring(BULB, i + 1, g, BULB_NEAR), j) as Vec3;
+    blend(ring(BULB, i, g, BULB_NEAR), ring(BULB, i + 1, g, BULB_NEAR), j) as Vec3;
   const c = p(t, k);
   const e = sub(p(t + 0.01, k), c);
   const w = sub(p(t, k + 0.01 * x), c);

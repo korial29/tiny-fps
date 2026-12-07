@@ -1,7 +1,7 @@
 // The flak shotgun's finishes: polished brushed steel, walnut with its grain and rubber.
+import { blend } from '../../shape/vec';
 import { BRUSHED, SHINE, WALNUT } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { mix } from '../loft';
 import type { Paint } from '../loft';
 import { BRUSH_ALONG, BRUSH_BASE, WOOD_ALONG, WOOD_BASE } from './glsl';
 import { BORE } from './data';
@@ -10,19 +10,19 @@ export { BORE } from './data';
 
 /** Bright polished steel, lighter facing up: the guard and the small parts. */
 export const polish: Paint = (_, n) => {
-  const [r, g, b] = mix([0.3, 0.31, 0.33], [0.55, 0.56, 0.59], (n[1] + 1) / 2);
+  const [r, g, b] = blend([0.3, 0.31, 0.33], [0.55, 0.56, 0.59], (n[1] + 1) / 2);
   return [r, g, SHINE, b];
 };
 /** The edges of the plates, rubbed bright. */
 export const worn: Paint = () => [0.62, 0.63, SHINE, 0.66];
 /** Steel lines cut into it: the scroll engraving. */
 export const engrave: Paint = (_, n) => {
-  const [r, g, b] = mix([0.03, 0.03, 0.035], [0.07, 0.07, 0.08], (n[1] + 1) / 2);
+  const [r, g, b] = blend([0.03, 0.03, 0.035], [0.07, 0.07, 0.08], (n[1] + 1) / 2);
   return [r, g, -1, b];
 };
 /** The dark steel of the triggers and of the grooves between the plates. */
 export const dark: Paint = (_, n) => {
-  const [r, g, b] = mix([0.035, 0.035, 0.04], [0.11, 0.11, 0.12], (n[1] + 1) / 2);
+  const [r, g, b] = blend([0.035, 0.035, 0.04], [0.11, 0.11, 0.12], (n[1] + 1) / 2);
   return [r, g, SHINE, b];
 };
 /** The breech's two faces, matt: they turn up to the sky as it is broken open, and polished ones shone white. */

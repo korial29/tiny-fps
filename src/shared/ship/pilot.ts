@@ -18,6 +18,7 @@ import { KEY } from '../types';
 import type { Input, Rover } from '../types';
 import { near } from '../world';
 import type { World } from '../world';
+import { clamp } from '../maths/clamp';
 import { point } from './axes';
 import {
   COLLISION_REACH,
@@ -28,7 +29,6 @@ import {
   TOUCH,
   WING_H,
   abs,
-  clamp,
   cos,
   f32,
   max,

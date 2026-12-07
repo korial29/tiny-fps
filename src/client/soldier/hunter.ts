@@ -1,9 +1,7 @@
 import type { PlayerState } from '../../shared/types';
 import { CANNON_FOLD, CANNON_HINGE } from '../hunter/constants';
-import { HUNTER_REST } from '../hunter/rest';
+import { HUNTER_REST, hunterWristEnds } from '../hunter/rest';
 import { folded, hunterRig } from '../hunter/animation';
-import { hunterWristEnds } from '../hunter/model';
-import { repeaterAll } from '../hunter/repeater/draw';
 import type { HunterPiece } from '../hunter/animation';
 import { STRIDE, add, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -14,6 +12,7 @@ import { trunk } from '../skin/pose';
 import { ID, ORIGIN, mesh } from '../render/store';
 import { room } from '../verts';
 import type { Out } from '../verts';
+import { kit } from '../classes/kit';
 export { HUNTER_GEAR } from './data/hunter';
 
 export type HunterLod = 0 | 1;
@@ -69,7 +68,7 @@ export const hunterSteps = (): (() => void)[] =>
           }
         }),
         () => {
-          for (const [key, vertices] of repeaterAll()) {
+          for (const [key, vertices] of kit.hunter.repeaterAll()) {
             mesh(key, o => placeHunterPart(o, vertices, ORIGIN, ID));
           }
         },

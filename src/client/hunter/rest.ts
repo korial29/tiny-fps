@@ -1,7 +1,8 @@
 import type { Vec3 } from '../mesh';
 
 import { JOINT as J, rest, solve } from '../rig';
-import { stature } from './constants';
+import { WRIST_LIFT, WRIST_UP, stature } from './constants';
+import { wristEnds } from '../katana/wrist';
 
 /**
  * The Hunter's own rest skeleton in model space: the rig's joints on his 1.2 m stature, the arms
@@ -29,3 +30,14 @@ export const HUNTER_REST: Vec3[] = (() => {
   at[J.HEAD] = [0, 1.8, 0];
   return at;
 })();
+
+/** Model-space cut trail on the same scaled mount as the baked blades. */
+export const hunterWristEnds = () =>
+  wristEnds([0, 0, 0], [0, 0, 0, 1]).map(
+    ([x, y, z]) =>
+      [
+        (0.392 + WRIST_LIFT + x * 0.86) * stature * 0.9,
+        (0.884 + WRIST_UP + y * 0.86) * stature,
+        z * 0.86 * stature * 0.92,
+      ] as Vec3,
+  );

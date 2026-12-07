@@ -9,10 +9,6 @@ import { gun } from '../gun/sidearm';
 import { hunterGun } from '../gun/kinds';
 import { railgun } from '../gun/railgun';
 import { rifle } from '../gun/rifle';
-import { repeaterWhole } from '../hunter/repeater/draw';
-import { discVertices } from '../hunter/disc';
-import { hunter as hunterModel } from '../hunter/model';
-import { hunterHarpoon } from '../hunter/harpoon/draw';
 import { sword } from '../katana/sword';
 import { shuriken, yumi } from '../ninja/arms';
 import { bomb } from '../ninja/bomb/model';
@@ -25,6 +21,7 @@ import { room } from '../verts';
 import type { Out } from '../verts';
 import { mesh } from './store';
 import type { Pieces } from './store';
+import { kit as models } from '../classes/kit';
 
 /**
  * The packs of `all` whose bit is set in `mask`, if any: the ones that are there to take. The bits
@@ -79,12 +76,12 @@ const hunterWeapon = (kind: number): number[] =>
     kind == 0
       ? fit(hunterGun(1), 0.42)
       : kind == 1
-        ? fit(hunterHarpoon(0), 0.8)
+        ? fit(models.hunter.hunterHarpoon(0), 0.8)
         : kind == 2
-          ? fit(hunterModel(0)['Shoulder laser'], 0.6)
+          ? fit(models.hunter.hunter(0)['Shoulder laser'], 0.6)
           : kind == 3
-            ? fit(discVertices(0), 0.45)
-            : fit(upright(repeaterWhole(1)), 0.5));
+            ? fit(models.hunter.discVertices(0), 0.45)
+            : fit(upright(models.hunter.repeaterWhole(1)), 0.5));
 const hunterBuilt: number[][] = [];
 
 /**

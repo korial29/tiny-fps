@@ -3,7 +3,6 @@ import { bombIn, throwHand } from '../ninja/wind';
 import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns';
 import { powerOf } from '../../shared/gun';
 import { ROLE } from '../../shared/kit';
-import { wristComputer } from '../hunter/computer';
 import { pouch } from '../soldier/pouch';
 import { blades, drape } from '../ninja/sash';
 import {
@@ -41,8 +40,6 @@ import { DRAW } from '../ninja/view';
 import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor/wear';
 import { liveryOf } from '../deathmatch/livery';
-import { discOpen, drawDisc } from '../hunter/disc';
-import { drawHarpoon, harpoonFeed } from '../hunter/harpoon/draw';
 import { HARPOON_GONE, HARPOON_OUT } from '../hunter/harpoon/constants';
 import { folded } from '../hunter/animation';
 import { REGION, palette } from '../skin/head';
@@ -61,7 +58,6 @@ import {
   hunterView,
   postVertices,
 } from './hunter';
-import { repeaterPieces } from '../hunter/repeater/draw';
 import { placeRigid } from './reach';
 import type { Body } from './types';
 import type { BodyState } from './state';
@@ -91,6 +87,7 @@ import { PART } from '../xeno/data/parts';
 import { HOOKED } from '../xeno/data/tail';
 import { DISC_DRAW, DISC_HOLD, DISC_SPREAD, DISC_HOOK } from '../hunter/data/disc';
 import { CHITIN_X } from '../xeno/data/common';
+import { kit } from '../classes/kit';
 
 export const drawOf =
   (st: BodyState, pose: Body['pose']): Body['draw'] =>
@@ -183,7 +180,7 @@ export const drawOf =
           placeRigid(
             out,
             `wrist computer ${shots}`,
-            wristComputer(shots),
+            kit.hunter.wristComputer(shots),
             s.rot[J.FOREARM_L],
             s.pos[J.HAND_L],
             pieces,
@@ -322,7 +319,7 @@ export const drawOf =
           }
         } else if (st.hunter && kind === 0 && !sided) {
           // In close detail (lod 2): the round scope and the lit buttons (harpoonFine()).
-          drawHarpoon(
+          kit.hunter.drawHarpoon(
             out,
             2,
             gunGrip(s.pos[J.HAND_R], s.rot[J.HAND_R]),
@@ -330,7 +327,7 @@ export const drawOf =
             HARPOON_VIEW,
             ease(st.harpoonDraw),
             !!st.me?.mag || sp >= 0,
-            harpoonFeed(sp),
+            kit.hunter.harpoonFeed(sp),
             pieces,
             (HARPOON_GONE * st.harpoonShot) / HARPOON_OUT,
           );
@@ -345,7 +342,7 @@ export const drawOf =
           const at = gunGrip(s.pos[J.HAND_R], q).map(
             (c, i) => c + fwd[i] * DISC_HOLD[0] - ax[i] * DISC_HOLD[1],
           ) as Vec3;
-          drawDisc(out, at, fwd, up, ax, 1, discOpen(st.discHeld));
+          kit.hunter.drawDisc(out, at, fwd, up, ax, 1, kit.hunter.discOpen(st.discHeld));
         } else if (!(st.hunter && rail)) {
           // The flak shotgun and the rocket launcher in their close detail (lod 2), from the store;
           // they have no light to boot.
@@ -415,7 +412,7 @@ export const drawOf =
         wristHousing(out, s.pos[J.HAND_R], s.rot[J.FOREARM_R], 1, pieces);
         // The wrist laser beside it, once found on a rack.
         if ((st.me?.flak ?? -1) >= 0) {
-          for (const [key, vertices, at, q] of repeaterPieces(
+          for (const [key, vertices, at, q] of kit.hunter.repeaterPieces(
             s.pos[J.HAND_R],
             s.rot[J.FOREARM_R],
             2,

@@ -7,7 +7,6 @@ import { looseOf, guardLeft } from '../ninja/guard';
 import { OWN, gripArm, openOf } from '../ninja/grip';
 import { bowIn, bowView } from '../ninja/view';
 import { hookIn, hookView } from '../ninja/kusarigama/view';
-import { repeaterMuzzle } from '../hunter/repeater/draw';
 import { cradled, slapped } from './weapons';
 import type { BodyState } from './state';
 import type { Pose } from '../rig';
@@ -15,6 +14,7 @@ import { SPRINT_SWAY } from './data/aim';
 import { HELD } from './data/motion';
 import { OPEN_CURL } from '../ninja/data/grip';
 import { THROWN } from '../ninja/wind';
+import { kit } from '../classes/kit';
 
 /**
  * The end of the first-person pose, once both arms are placed: the held pieces that take the hands
@@ -110,7 +110,9 @@ export const finishPose = (
   }
   const posed = solve(q);
   st.wristMuzzle = st.repeating
-    ? view(sub(repeaterMuzzle(posed.pos[J.HAND_R], posed.rot[J.FOREARM_R], st.raised), eye))
+    ? view(
+        sub(kit.hunter.repeaterMuzzle(posed.pos[J.HAND_R], posed.rot[J.FOREARM_R], st.raised), eye),
+      )
     : undefined;
   return posed;
 };

@@ -47,7 +47,6 @@ import {
   placeHunterPart,
 } from './hunter';
 import type { HunterLod } from './hunter';
-import { repeaterMuzzle, repeaterPieces } from '../hunter/repeater/draw';
 import { HURT, MAD, WATCH } from './runner';
 import { stance } from './stance';
 import { pool } from '../survival/acid';
@@ -63,6 +62,7 @@ import { PIPE } from '../xeno/data/back';
 import { SHELL, HEAD } from '../xeno/data/head';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { CHITIN_X } from '../xeno/data/common';
+import { kit } from '../classes/kit';
 
 /** Draws the runner and gives back its solved skeleton, or nothing once a bolt has burnt it away. */
 export const soldier = (
@@ -392,7 +392,7 @@ export const soldier = (
       // His wrist laser on the right forearm, once found on a rack.
       if ((p.flak ?? -1) >= 0 && !cuts?.some(c => ofLimb(J.FOREARM_R, c.limb))) {
         const [hand, q] = [joints[J.HAND_R], s.rot[J.FOREARM_R]];
-        for (const [key, vertices, at, turned] of repeaterPieces(
+        for (const [key, vertices, at, turned] of kit.hunter.repeaterPieces(
           hand,
           q,
           lod > 2 ? 2 : detail,
@@ -409,7 +409,7 @@ export const soldier = (
           );
         }
         if (r.repeating) {
-          const m = repeaterMuzzle(hand, q, r.laser);
+          const m = kit.hunter.repeaterMuzzle(hand, q, r.laser);
           r.tip = [m[0] - p.x, m[1] - p.y, m[2] - p.z];
         }
       }

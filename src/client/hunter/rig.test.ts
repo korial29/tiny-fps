@@ -1,13 +1,13 @@
 import { expect, it } from 'vitest';
-import { STILL } from '../shared/physics';
-import type { PlayerState } from '../shared/types';
-import { STRIDE } from './mesh';
-import { animate } from './soldier/animate';
-import { stance } from './soldier/stance';
-import type { Runner } from './soldier/types';
-import { turn } from './rig';
-import { HUNTER_REST } from './hunter/rest';
-import { blendHunter, hunterPose, hunterRig } from './hunter/animation';
+import { STILL } from '../../shared/physics';
+import type { PlayerState } from '../../shared/types';
+import { STRIDE } from '../mesh';
+import { animate } from '../soldier/animate';
+import { stance } from '../soldier/stance';
+import type { Runner } from '../soldier/types';
+import { turn } from '../rig';
+import { HUNTER_REST } from './rest';
+import { blendHunter, hunterPose, hunterRig } from './animation';
 
 /** The widest a triangle edge shared at rest opens once the running Hunter is posed. */
 const widestSeam = (frames: number) => {

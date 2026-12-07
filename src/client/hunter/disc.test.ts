@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { DISC_BLADE } from './hunter/model';
+import { DISC_BLADE } from './model';
 import {
   DISC_DRAW,
   discReach,
@@ -10,10 +10,10 @@ import {
   discOpen,
   discVertices,
   drawDisc,
-} from './hunter/disc';
-import { STRIDE } from './mesh';
-import type { Vec3 } from './mesh';
-import { Verts } from './verts';
+} from './disc';
+import { STRIDE } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { Verts } from '../verts';
 
 const [X, Y, Z]: Vec3[] = [
   [1, 0, 0],

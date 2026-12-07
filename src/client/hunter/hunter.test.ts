@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
-import { HARPOON_GONE, HARPOON_RACK } from './hunter/harpoon/constants';
-import { HUNTER_REST } from './hunter/rest';
-import { drawHarpoon, harpoonFeed, hunterHarpoon } from './hunter/harpoon/draw';
-import { hunter } from './hunter/model';
-import { hunterPose, hunterRig, stripSwing, followed, BENDY } from './hunter/animation';
-import { JOINT, axis, mul, rest, solve, turn } from './rig';
-import { GILT, SHINE, STRIDE, TWILL, WEAVE } from './mesh';
+import { HARPOON_GONE, HARPOON_RACK } from './harpoon/constants';
+import { HUNTER_REST } from './rest';
+import { drawHarpoon, harpoonFeed, hunterHarpoon } from './harpoon/draw';
+import { hunter } from './model';
+import { hunterPose, hunterRig, stripSwing, followed, BENDY } from './animation';
+import { JOINT, axis, mul, rest, solve, turn } from '../rig';
+import { GILT, SHINE, STRIDE, TWILL, WEAVE } from '../mesh';
 
 it('keeps the front of the pectorals smooth across the Marine shoulder ring', () => {
   const mesh = hunter(2)['Marine anatomy'];

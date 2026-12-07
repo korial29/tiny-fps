@@ -4,7 +4,7 @@ import { STILL } from '../../shared/physics';
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { Verts } from '../verts';
-import type { Pieces } from '../store';
+import type { Pieces } from '../render/store';
 import { animate } from './animate';
 import { soldier } from './draw';
 import type { Runner } from './types';

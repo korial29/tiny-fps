@@ -6,10 +6,10 @@ import { createBody } from './create';
 import { hands } from './hands';
 import { JOINT, rest, solve, turn } from '../rig';
 import { SHINE, STRIDE } from '../mesh';
-import { mesh } from '../store';
+import { mesh } from '../render/store';
 import { FIRE_KEY, wristComputer } from '../hunter/computer';
 import { HUNTER_CELLS } from '../../shared/constants/guns';
-import type { Pieces } from '../store';
+import type { Pieces } from '../render/store';
 
 const player: PlayerState = {
   id: 1,

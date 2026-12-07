@@ -1,8 +1,8 @@
 import type { PlayerState, Snapshot } from '../../shared/types';
 import type { build } from '../../shared/world';
 import { flagDraws } from '../flag/flag';
-import { packsOf } from '../props';
-import type { RackSet } from '../props';
+import { packsOf } from '../render/props';
+import type { RackSet } from '../render/props';
 
 /** What each team has by its base: the same lists in the order of the map's teams. */
 export interface TeamLists {

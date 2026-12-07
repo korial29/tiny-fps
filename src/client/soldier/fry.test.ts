@@ -5,7 +5,7 @@ import { MAPS } from '../../shared/maps';
 import { spawn } from '../../shared/physics';
 import { build } from '../../shared/world';
 import { DEPTH_UNIFORMS, UNIFORMS, VERT } from '../render/shader';
-import type { Pieces } from '../store';
+import type { Pieces } from '../render/store';
 import { animate } from './animate';
 import { fried } from './grasp';
 import { soldier } from './draw';

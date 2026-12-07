@@ -4,7 +4,7 @@
 // blocks, traffic.ts drives cars on the roads.
 import type { Brush, WorldDef } from '../../shared/world';
 import { clamp } from '../../shared/maths/clamp';
-import { face } from '../vision';
+import { face } from '../render/vision';
 import {
   ASPHALT,
   ASPHALT_LIFT,

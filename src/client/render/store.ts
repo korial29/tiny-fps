@@ -1,11 +1,11 @@
 // Pieces kept on the GPU (docs/PERFORMANCE.md): a rigid piece (a shoulder pad, a guard, a helmet)
 // is built once at the origin, its vertices go to the GPU once, and a frame only says where each
 // one stands: a turn, a place and a scale, applied by the scene's vertex shader as turn() does.
-import { CARD_BASE, CARD_STEP, STRIDE } from './mesh';
-import type { Vec3 } from './mesh';
-import type { Quat } from './rig';
-import { Verts, room } from './verts';
-import type { Out } from './verts';
+import { CARD_BASE, CARD_STEP, STRIDE } from '../mesh';
+import type { Vec3 } from '../mesh';
+import type { Quat } from '../rig';
+import { Verts, room } from '../verts';
+import type { Out } from '../verts';
 
 /** A piece built once: where its vertices start in the store and how many there are. */
 export interface Mesh {

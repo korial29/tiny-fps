@@ -39,8 +39,8 @@ import {
 import { grid, scale } from './street';
 import { hash } from '../../shared/maths/hash';
 import type { Out } from '../verts';
-import { ORIGIN, mesh } from '../store';
-import type { Pieces } from '../store';
+import { ORIGIN, mesh } from '../render/store';
+import type { Pieces } from '../render/store';
 import type { Quat } from '../rig';
 import { quadTris } from '../render/prims/quad';
 

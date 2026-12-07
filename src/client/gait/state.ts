@@ -8,7 +8,7 @@ import { MOVE, MOVES } from './moves';
 import { W } from './constants';
 import { fidget } from './fidget';
 import type { Fidget } from './fidget';
-import type { Plant } from '../prints';
+import type { Plant } from '../render/prints';
 import type { Pose } from '../rig';
 
 /** What createGait keeps between frames, in one object made once: update, reach and build take it as `me` (the closure they were cut from). */

@@ -33,7 +33,7 @@ import { build } from '../src/shared/world';
 import { spawn, STILL } from '../src/shared/physics';
 import { KITS, ROLE } from '../src/shared/kit';
 import type { PlayerState } from '../src/shared/types';
-import type { Pieces } from '../src/client/store';
+import type { Pieces } from '../src/client/render/store';
 
 const q = new URLSearchParams(location.search);
 // A fake clock: every picture is the same from run to run, and headless Chrome is not rushed.

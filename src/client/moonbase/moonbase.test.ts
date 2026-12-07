@@ -15,7 +15,7 @@ import { TIP } from './data';
 import { PORTHOLES, hull } from './moonhull';
 import { moonscape } from '../moonscape';
 import { decor, scenery } from '../render';
-import { uses } from '../vision';
+import { uses } from '../render/vision';
 
 const v = moonscape(MOON);
 const verts = Array.from({ length: v.length / STRIDE }, (_, i) =>

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { MAPS } from '../shared/maps';
-import { spawn } from '../shared/physics';
-import { ROLE } from '../shared/kit';
-import { build } from '../shared/world';
-import { GILT, GLOSS, SHINE, SKIN_LAYER } from './mesh';
-import { animate } from './soldier/animate';
-import { soldier } from './soldier/draw';
-import type { Runner } from './soldier/types';
+import { MAPS } from '../../shared/maps';
+import { spawn } from '../../shared/physics';
+import { ROLE } from '../../shared/kit';
+import { build } from '../../shared/world';
+import { GILT, GLOSS, SHINE, SKIN_LAYER } from '../mesh';
+import { animate } from '../soldier/animate';
+import { soldier } from '../soldier/draw';
+import type { Runner } from '../soldier/types';
 import type { Pieces } from './store';
-import { pose } from '../../test/flesh';
+import { pose } from '../../../test/flesh';
 
 /** The skin a runner of `role` with the id `id` sends the GPU close up, and its vertices' layers as the shader poses them. */
 const skinOf = (role: number, id = 1) => {

@@ -8,7 +8,7 @@ import { FLAG } from '../../shared/types';
 import type { FlagState, PlayerState } from '../../shared/types';
 import { STRIDE, place, segment, solid } from '../mesh';
 import type { Vec3 } from '../mesh';
-import type { RackSet } from '../props';
+import type { RackSet } from '../render/props';
 import { axis, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';

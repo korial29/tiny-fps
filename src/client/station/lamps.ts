@@ -3,8 +3,8 @@
 import { inside } from '../../shared/station';
 import type { StationDef } from '../../shared/station';
 import { bunkerLamps } from '../bunker/lamps';
-import { LIGHT } from '../lights';
-import type { Light } from '../lights';
+import { LIGHT } from '../render/lights';
+import type { Light } from '../render/lights';
 import type { Vec3 } from '../mesh';
 import { LAMP_NEAR as NEAR } from './data';
 

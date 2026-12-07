@@ -1,18 +1,18 @@
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { rackWeapon, vestMesh } from '../props';
+import { rackWeapon, vestMesh } from './props';
 import { hunterSteps } from '../soldier/hunter';
 import { rehearse } from '../soldier/rehearse';
 import { beast, body, cut } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
 import { straightOf } from '../xeno/bend';
 import { preparing } from '../armor/wear';
-import { skinOf } from '../flesh';
+import { skinOf } from './flesh';
 import { STYLES } from '../hair/constants';
 import { closeMesh } from '../hair/close';
-import { ID, ORIGIN, mesh } from '../store';
+import { ID, ORIGIN, mesh } from './store';
 import { partsOf } from '../xeno/parts';
-import { plating, textures } from '../textures';
+import { plating, textures } from './textures';
 
 /** Pixels high a picture is drawn at least, for a small card's to be smooth. */
 export const PICTURE_MIN = 320;

@@ -52,7 +52,7 @@ import { FOOT_TIP } from '../xeno/limbs';
 import { HOOKED, lashOf, tail } from '../xeno/tail';
 import { PART, partsOf } from '../xeno/parts';
 import { CLOTH } from '../ninja/mask';
-import { expand, mesh } from '../store';
+import { expand, mesh } from '../render/store';
 import { FEET, clamp, made } from './constants';
 import { HUNTER_HAND, RAKE } from './fingers';
 import { hands, palmsOf } from './hands';

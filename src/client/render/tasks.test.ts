@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { drive, stepwise } from './tasks';
-import { body } from './skin/pose';
-import { prepare, preparing } from './armor/wear';
+import { body } from '../skin/pose';
+import { prepare, preparing } from '../armor/wear';
 import { plates, plating } from './textures';
-import { warmSteps } from './render';
+import { warmSteps } from '../render';
 
 describe('stepwise, long work a task at a time', () => {
   /** The page's clock, ms: a step moves it on by what it takes. */

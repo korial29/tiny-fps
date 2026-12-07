@@ -2,13 +2,13 @@
 // geometry a centimetre proud of the surface. A ledge or box edge he can grab or climb gets a band
 // along its lip, a pipe or a beam is red all over, a long free-standing wall gets a stripe at hand
 // height. No DOM, no GL.
-import { GRAB_MAX } from '../shared/constants/movement';
-import { STEP_H } from '../shared/constants/core';
-import type { Brush, WorldDef } from '../shared/world';
-import { teamRgb } from './flag/flag';
-import { isFfa } from './survival/look';
-import type { Vec3 } from './mesh';
-import type { Out } from './verts';
+import { GRAB_MAX } from '../../shared/constants/movement';
+import { STEP_H } from '../../shared/constants/core';
+import type { Brush, WorldDef } from '../../shared/world';
+import { teamRgb } from '../flag/flag';
+import { isFfa } from '../survival/look';
+import type { Vec3 } from '../mesh';
+import type { Out } from '../verts';
 
 /** A lip stands out when the top is more than a step above what lies beside it, and at most within a grab. */
 const LIP_MIN = STEP_H;

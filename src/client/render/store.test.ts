@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { MAPS } from '../shared/maps';
-import { STRIDE } from './mesh';
+import { MAPS } from '../../shared/maps';
+import { STRIDE } from '../mesh';
 import { mesh, stored } from './store';
-import { traffic } from './city/traffic';
-import { apart, unfolded } from '../../test/store';
+import { traffic } from '../city/traffic';
+import { apart, unfolded } from '../../../test/store';
 
 describe('the store (store.ts): pieces built once on the GPU', () => {
   it('makes a piece once, whatever asks for it again', () => {

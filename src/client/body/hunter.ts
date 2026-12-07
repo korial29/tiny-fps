@@ -13,7 +13,7 @@ import { folded } from '../hunter/animation';
 
 import { body } from '../skin/pose';
 import type { Out } from '../verts';
-import type { Pieces } from '../store';
+import type { Pieces } from '../render/store';
 import { placeRigid } from './reach';
 import type { Solved } from './types';
 import {

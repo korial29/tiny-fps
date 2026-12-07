@@ -1,12 +1,12 @@
 // Procedural textures, one RGBA layer each in TEX order: colour in RGB, height in alpha (0 low, 255 high).
 // Every one tiles over 1 UV unit.
-import { clamp } from '../shared/maths/clamp';
-import { hash } from '../shared/maths/hash';
-import { fbm, noise } from '../shared/maths/noise';
-import { LEHMER, lehmer } from '../shared/maths/rng';
-import { TAU } from '../shared/physics';
-import { TEX } from '../shared/types';
-import { mix } from './mesh';
+import { clamp } from '../../shared/maths/clamp';
+import { hash } from '../../shared/maths/hash';
+import { fbm, noise } from '../../shared/maths/noise';
+import { LEHMER, lehmer } from '../../shared/maths/rng';
+import { TAU } from '../../shared/physics';
+import { TEX } from '../../shared/types';
+import { mix } from '../mesh';
 
 export const SIZE = 128;
 export const LAYERS = Object.keys(TEX).length;

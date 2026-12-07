@@ -1,5 +1,5 @@
 import type { PlayerState } from '../../shared/types';
-import type { Plant } from '../prints';
+import type { Plant } from '../render/prints';
 import type { Pose } from '../rig';
 import type { Fidget } from './fidget';
 

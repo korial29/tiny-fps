@@ -2,7 +2,7 @@
 // detail, detail.ts): their triangles sorted by the square of `size` metres their first point is
 // in, so that cells() cuts them into one run a tile, and each pass draws the tiles in its view
 // within (or past) a distance of the eye. The order inside a tile is kept.
-import { GAP, cells, seen } from '../../cells';
+import { GAP, cells, seen } from '../cells';
 import { STRIDE } from '../../mesh';
 
 /** The triangles of `v` (STRIDE floats a point), tile by tile, tiles of `size` metres. */

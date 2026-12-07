@@ -7,7 +7,7 @@ import { inv } from '../body/constants';
 import { liveryOf } from '../deathmatch/livery';
 import { dashing, strain } from '../face/expression';
 import { toneFor } from '../face/features';
-import { flesh, hoodOf } from '../flesh';
+import { flesh, hoodOf } from '../render/flesh';
 import { handOf } from '../gun/reload';
 import { STYLE, styleOf } from '../hair/constants';
 
@@ -31,8 +31,8 @@ import { REGION, beardOf, eyesOf, hairOf, palette, tressOf } from '../skin/head'
 import { beast, body, capOf, cut, skin, trunk } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
 import type { Skin } from '../skin/lofts';
-import { ID, ORIGIN, mesh } from '../store';
-import type { Pieces } from '../store';
+import { ID, ORIGIN, mesh } from '../render/store';
+import type { Pieces } from '../render/store';
 import type { Out } from '../verts';
 import { CHITIN_X } from '../xeno/common';
 import { HEAD, SHELL } from '../xeno/head';

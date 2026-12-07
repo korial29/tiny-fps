@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { MAPS } from '../shared/maps';
-import { spawn } from '../shared/physics';
-import { ROLE } from '../shared/kit';
-import { build } from '../shared/world';
-import { STRIDE } from './mesh';
-import { animate } from './soldier/animate';
-import { soldier } from './soldier/draw';
-import type { Runner } from './soldier/types';
-import { TRAITS } from './face/features';
-import { pose } from '../../test/flesh';
+import { MAPS } from '../../shared/maps';
+import { spawn } from '../../shared/physics';
+import { ROLE } from '../../shared/kit';
+import { build } from '../../shared/world';
+import { STRIDE } from '../mesh';
+import { animate } from '../soldier/animate';
+import { soldier } from '../soldier/draw';
+import type { Runner } from '../soldier/types';
+import { TRAITS } from '../face/features';
+import { pose } from '../../../test/flesh';
 import type { Pieces } from './store';
 
 describe('the store (store.ts): pieces built once on the GPU', () => {

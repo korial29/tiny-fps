@@ -1,7 +1,7 @@
 import { STILL } from './constants';
 import { DENSE } from '../xeno/bend';
 import type { Setter } from './shader';
-import type { Pieces } from '../store';
+import type { Pieces } from './store';
 
 /** The frame's pieces, drawn after the frame's own vertices in every pass; in a `depth` pass, not the thin ones. */
 export const placePieces = (

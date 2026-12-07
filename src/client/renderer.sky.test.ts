@@ -8,7 +8,7 @@ import type { Brush, WorldDef } from '../shared/world';
 import { createRocketFx } from './rocket/fx';
 import { createFlakFx } from './beams/flak';
 import { createEffects } from './play/effects';
-import type { Light } from './lights';
+import type { Light } from './render/lights';
 import { STRIDE } from './mesh';
 import { SHADOW, createRenderer, daylight, scenery, sunAt, sunProj } from './render';
 import type * as Traffic from './city/traffic';

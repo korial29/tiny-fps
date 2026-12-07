@@ -1,6 +1,6 @@
 // The city's scenery as the renderer reads it (maps/sceneries.ts): Highline's and the test
 // course's, whose chunk brings Highline's look (Decor.city).
-import { vision, zones } from '../vision';
+import { vision, zones } from '../render/vision';
 import { townOf } from '../render/scene';
 import type { MapScenery, ShaderDef } from '../render/scenery/types';
 import { trees } from './skyline';

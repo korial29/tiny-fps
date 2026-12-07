@@ -1,4 +1,4 @@
-import { cells, seen } from '../cells';
+import { cells, seen } from './cells';
 import { STRIDE } from '../mesh';
 import type { Programs } from './programs';
 import type { Decor } from './scene';

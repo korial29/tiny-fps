@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { PACK_BITS, RACK_R } from '../shared/constants/guns';
-import { GILT, STRIDE } from './mesh';
-import type { Vec3 } from './mesh';
+import { PACK_BITS, RACK_R } from '../../shared/constants/guns';
+import { GILT, STRIDE } from '../mesh';
+import type { Vec3 } from '../mesh';
 import { battery, cell, kit, packsOf, rack, rackSetOf, racks, vest } from './props';
 import type { RackSet } from './props';
-import { KITS, ROLE } from '../shared/kit';
-import { apart, unfolded } from '../../test/store';
+import { KITS, ROLE } from '../../shared/kit';
+import { apart, unfolded } from '../../../test/store';
 
 const PACKS: Vec3[] = [
   [1, 0, 0],

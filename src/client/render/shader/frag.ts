@@ -14,12 +14,12 @@ import {
   WEAVE,
   TWILL,
 } from '../../mesh';
-import { MAX_LIGHTS } from '../../lights';
+import { MAX_LIGHTS } from '../lights';
 import { STEEL_GLSL, STEEL_SHEEN, STEEL_SPEC } from '../../ninja/steel';
-import { N as PRINT_TEXELS, SPAN } from '../../prints';
+import { N as PRINT_TEXELS, SPAN } from '../prints';
 import { FADE_DEPTH, FADE_FRAG_HEAD, FADE_PIXEL } from '../../instances/glsl';
 import { DULL } from '../../hulk/paint';
-import { LAYERS, PLATES, SIZE } from '../../textures';
+import { LAYERS, PLATES, SIZE } from '../textures';
 import { BOOT_LAYER, MAX_TINTS, SHADOW, TILE } from '../constants';
 import { fold, hook } from '../scenery/registry';
 import {

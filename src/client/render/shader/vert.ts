@@ -18,7 +18,7 @@ import { BARE_REGIONS } from '../../skin/pose';
 import { COLOURS, REGION, TOP, UNLIT } from '../../skin/head';
 import { CLOTH } from '../../ninja/mask';
 import { CHANNELS } from '../../face/features';
-import { PLATE, VERT as VERT_TEXELS } from '../../flesh';
+import { PLATE, VERT as VERT_TEXELS } from '../flesh';
 import { BREAST, OWN } from '../../armor/details';
 import { SHADE } from '../../hunter/paint';
 import { SCRATCHED } from '../../armor/clip';

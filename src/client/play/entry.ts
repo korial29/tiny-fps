@@ -7,7 +7,7 @@ import type { Choice, PlayerInfo, SocketLike } from '../../shared/types';
 import { buildOf } from '../../shared/kit';
 import { BARE, decor, warmSteps } from '../render';
 import type { Decor } from '../render';
-import { stepwise } from '../tasks';
+import { stepwise } from '../render/tasks';
 import { createLoader } from '../hud/loading';
 import { createLobby } from '../hud/lobby';
 import { createOverture } from '../overture/overture';

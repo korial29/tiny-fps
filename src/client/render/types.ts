@@ -3,7 +3,7 @@ import type { Body } from '../body/types';
 import type { Tracer } from '../beams';
 import type { Effects } from '../play/effects';
 import type { CtfScene } from '../flag/flag';
-import type { Light } from '../lights';
+import type { Light } from './lights';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 

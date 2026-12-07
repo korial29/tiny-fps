@@ -2,7 +2,7 @@
 // layers, and what it brings to the shaders (docs/SERAPH.md).
 import { landOf } from '../render/scenery/land';
 import type { MapScenery } from '../render/scenery/types';
-import { drive } from '../tasks';
+import { drive } from '../render/tasks';
 import { SERAPH_HAZE, SERAPH_HEAD, SERAPH_SKY, SERAPH_TONE, SERAPH_UNDER } from './glsl';
 import { ABYSS_LAYER } from './data';
 

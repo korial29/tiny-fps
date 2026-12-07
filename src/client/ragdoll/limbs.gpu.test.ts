@@ -10,7 +10,7 @@ import { soldier } from '../soldier/draw';
 import type { Runner } from '../soldier/types';
 import { cut } from '../skin/pose';
 import { pose } from '../../../test/flesh';
-import type { Pieces } from '../store';
+import type { Pieces } from '../render/store';
 
 const world = build(MAPS.highline);
 

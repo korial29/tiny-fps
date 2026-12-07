@@ -1,14 +1,14 @@
 // The extra lights of a frame, besides the sun and the sky (render.ts): daylight needs no
 // flashlight, so only the glow of the bases and of a flag lying on the ground, in their team's
 // colour. The list, its caps and its shadow slots stay for effects to come. No DOM, no GL.
-import { NOBODY } from '../shared/types';
-import type { PlayerState, Rover } from '../shared/types';
-import { teamRgb } from './flag/flag';
-import { isFfa } from './survival/look';
-import type { CtfScene } from './flag/flag';
-import { basis } from './mesh';
-import type { Vec3 } from './mesh';
-import { headlights } from './rover/draw';
+import { NOBODY } from '../../shared/types';
+import type { PlayerState, Rover } from '../../shared/types';
+import { teamRgb } from '../flag/flag';
+import { isFfa } from '../survival/look';
+import type { CtfScene } from '../flag/flag';
+import { basis } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { headlights } from '../rover/draw';
 
 export const LIGHT = {
   /** A cone from p along d. */

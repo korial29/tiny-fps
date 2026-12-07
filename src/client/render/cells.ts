@@ -2,7 +2,7 @@
 // reach into its frustum. The runs keep the triangles' order, so the depth ties between coplanar
 // faces resolve as before, and a triangle outside a frustum gives no pixel there: what is drawn is
 // the same to the byte.
-import { STRIDE } from './mesh';
+import { STRIDE } from '../mesh';
 
 /** Metres a run spans at most, unless one of its triangles is bigger. */
 export const CELL = 48;

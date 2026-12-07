@@ -3,7 +3,7 @@
 // (Gr, grain.ts) in the world's metres, at scales far apart that wind each other: no repeat shows,
 // and no seam between two meshes.
 import { GILT } from '../mesh';
-import { PLATES } from '../textures';
+import { PLATES } from '../render/textures';
 import { GRAIN } from './grain';
 import {
   BASALT,

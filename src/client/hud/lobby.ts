@@ -16,7 +16,7 @@ import type { WorldDef } from '../../shared/world';
 import { TONES } from '../face/features';
 import { CAST, HAIR_NAMES, swatch } from './text';
 import { BARE, PORTRAIT, backing, createRenderer, decor, warmSteps } from '../render';
-import { stepwise } from '../tasks';
+import { stepwise } from '../render/tasks';
 import type { Decor, Renderer, Shot } from '../render';
 
 /** A whole choice: the body, the skin, the haircut and the class. */

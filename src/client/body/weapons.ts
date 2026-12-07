@@ -12,7 +12,7 @@ import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, mul, slerp, solve } from '../rig';
 import type { Pose } from '../rig';
-import { ID } from '../store';
+import { ID } from '../render/store';
 import { inv } from './constants';
 import { CLAW_ROLL } from './fingers';
 import { FIST, KATANA_LEFT, KATANA_TILT, across, along, reach, shrug } from './reach';

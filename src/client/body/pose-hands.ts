@@ -18,7 +18,7 @@ import type { Solved } from './left-hand';
 import type { Pose, Quat } from '../rig';
 import { DISC_CURL } from '../hunter/disc';
 import { aimArm } from '../hunter/repeater/view';
-import { ID } from '../store';
+import { ID } from '../render/store';
 import { POLE, Y, clamp, dist, inv } from './constants';
 import {
   COMPUTER,

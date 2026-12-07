@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TEX } from '../shared/types';
+import { TEX } from '../../shared/types';
 import { LAYERS, PLATES, PLATE_TEXELS, SIZE, plates, textures } from './textures';
 
 const pix = textures();

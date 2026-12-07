@@ -16,7 +16,7 @@ import { add, basis, dot, mix, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
 import type { Pose, Quat } from '../rig';
-import { ID } from '../store';
+import { ID } from '../render/store';
 import { AWAY, SURFACED, BEHIND, DROP, X, Y, Z, clamp, dist, inv } from './constants';
 import { CANNON_STEADY } from './fingers';
 import { HANDS, along, outOf, reach, shrug, trunkOf, upright } from './reach';

@@ -1,5 +1,5 @@
-import { ground } from '../shared/relief';
-import type { World } from '../shared/world';
+import { ground } from '../../shared/relief';
+import type { World } from '../../shared/world';
 
 /**
  * Footprints in soft ground (Landfall's sand, the moon's regolith): a deformation map around the

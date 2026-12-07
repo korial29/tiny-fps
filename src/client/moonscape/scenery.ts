@@ -3,7 +3,7 @@
 import type { WorldDef } from '../../shared/world';
 import { landOf } from '../render/scenery/land';
 import type { MapScenery, ShaderDef } from '../render/scenery/types';
-import { drive } from '../tasks';
+import { drive } from '../render/tasks';
 import {
   MOON_HEAD,
   MOON_HEIGHT,

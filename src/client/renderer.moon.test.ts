@@ -14,7 +14,7 @@ import { craft } from './craft/assembly';
 import { createEffects } from './play/effects';
 import { HEAVENS } from './moonscape';
 import { teamRgb } from './flag/flag';
-import { BEAM_RANGE } from './lights';
+import { BEAM_RANGE } from './render/lights';
 import { SHINE, STRIDE } from './mesh';
 import { headlights, rover } from './rover/draw';
 import {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { HIGHLINE } from '../shared/map';
-import { MAPS } from '../shared/maps';
-import { ground } from '../shared/relief';
-import { build } from '../shared/world';
+import { HIGHLINE } from '../../shared/map';
+import { MAPS } from '../../shared/maps';
+import { ground } from '../../shared/relief';
+import { build } from '../../shared/world';
 import { createPrints } from './prints';
 
 /** A GL that does nothing and keeps the calls by name, enough for createPrints(). */

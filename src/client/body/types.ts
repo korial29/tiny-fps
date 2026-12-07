@@ -1,11 +1,11 @@
 import type { PlayerState } from '../../shared/types';
-import type { Plant } from '../prints';
+import type { Plant } from '../render/prints';
 import type { Vec3 } from '../mesh';
 import type { Chain } from '../ninja/kusarigama/beat';
 import type { solve } from '../rig';
 
 import type { Out } from '../verts';
-import type { Pieces } from '../store';
+import type { Pieces } from '../render/store';
 
 export type Solved = ReturnType<typeof solve>;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MOON } from '../../shared/moon';
-import { N, SPAN } from '../prints';
+import { N, SPAN } from './prints';
 import { fragOf } from './shader';
 
 // The weights of bqw() in FRAG, line for line: a cubic B-spline over four texels, read as two

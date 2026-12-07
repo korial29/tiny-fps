@@ -1,6 +1,6 @@
 import { buildOf } from '../../../shared/kit';
 import { PHASE } from '../../../shared/station';
-import { gather } from '../../lights';
+import { gather } from '../../render/lights';
 import { lamps } from '../../station/lamps';
 import { STEPS } from '../../hud/loading';
 import { hullHud, titleOf } from '../hudwire';

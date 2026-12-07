@@ -1,9 +1,9 @@
 import type { World } from '../../shared/world';
 import type { Vec3 } from '../mesh';
-import { createPrints } from '../prints';
-import type { Prints } from '../prints';
-import { MAX_SHADOWS } from '../lights';
-import { LAYERS, PLATES, PLATE_TEXELS, SIZE, plates, textures } from '../textures';
+import { createPrints } from './prints';
+import type { Prints } from './prints';
+import { MAX_SHADOWS } from './lights';
+import { LAYERS, PLATES, PLATE_TEXELS, SIZE, plates, textures } from './textures';
 import type { Buffers } from './buffers';
 import { MAX_TINTS, SHADOW, STILL } from './constants';
 import type { Programs } from './programs';

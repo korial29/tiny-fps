@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MAPS } from '../shared/maps';
-import { build } from '../shared/world';
-import { spawn } from '../shared/physics';
-import type { Vec3 } from './mesh';
+import { MAPS } from '../../shared/maps';
+import { build } from '../../shared/world';
+import { spawn } from '../../shared/physics';
+import type { Vec3 } from '../mesh';
 import { CELL, cells, seen } from './cells';
-import { STRIDE } from './mesh';
-import { sunAt, sunProj, viewProj } from './render';
-import { decor, sceneryOf } from './render/scenery/decor';
+import { STRIDE } from '../mesh';
+import { sunAt, sunProj, viewProj } from '../render';
+import { decor, sceneryOf } from './scenery/decor';
 
 const def = MAPS.highline;
 const world = build(def);

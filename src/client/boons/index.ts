@@ -3,9 +3,9 @@
 import { tri } from '../flag/flag';
 import { basis, dim, place, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { armour } from '../props';
-import { mesh } from '../store';
-import type { Pieces } from '../store';
+import { armour } from '../render/props';
+import { mesh } from '../render/store';
+import type { Pieces } from '../render/store';
 import { room } from '../verts';
 import type { Out } from '../verts';
 

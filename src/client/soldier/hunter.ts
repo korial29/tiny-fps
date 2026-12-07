@@ -11,7 +11,7 @@ import { JOINT as J, axis, mul, slerp, turn } from '../rig';
 import type { Quat } from '../rig';
 import { husk } from '../skin/gash';
 import { trunk } from '../skin/pose';
-import { ID, ORIGIN, mesh } from '../store';
+import { ID, ORIGIN, mesh } from '../render/store';
 import { room } from '../verts';
 import type { Out } from '../verts';
 export { HUNTER_GEAR } from './data/hunter';

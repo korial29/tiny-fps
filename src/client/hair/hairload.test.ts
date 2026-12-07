@@ -11,8 +11,8 @@ import { createRenderer } from '../render';
 import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
 import type { Runner } from '../soldier/types';
-import * as store from '../store';
-import type { Pieces } from '../store';
+import * as store from '../render/store';
+import type { Pieces } from '../render/store';
 import { Verts } from '../verts';
 
 // A GL that answers every call with an object and every constant with a number.

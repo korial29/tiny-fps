@@ -13,13 +13,13 @@ import { altitude } from '../shared/ship/pilot';
 import { hidden } from '../shared/world';
 import type { World } from '../shared/world';
 import { STRIDE, basis } from './mesh';
-import { beams } from './lights';
+import { beams } from './render/lights';
 import { mouths, rooms, vista } from '../shared/station';
 import type { Vec3 } from './mesh';
 import { GRIN } from './soldier/runner';
 import { warmHunter } from './soldier/hunter';
 import { PARRY_IN } from './katana/poses';
-import { seen } from './cells';
+import { seen } from './render/cells';
 import {
   FOV_DEG,
   GLOBE_FROM,

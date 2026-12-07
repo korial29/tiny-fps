@@ -3,13 +3,12 @@ import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { CORNER, GUARD, GUARD_E, SHELL, VISOR, WRAP } from './constants';
 import { cross, sub, unit } from '../mesh';
+import { pow } from '../shape/vec';
 
 export type Spot = [Vec3, Vec3];
 
-// mesh.ts's, under the names the helmet's pieces take from here.
-export { sub, unit };
-/** A signed power: the superellipse's |t|^p keeping t's sign. */
-export const pow = (t: number, p: number) => Math.sign(t) * Math.abs(t) ** p;
+// mesh.ts's and the kit's pow (shape/vec.ts), under the names the helmet's pieces take from here.
+export { pow, sub, unit };
 
 /** A triangle over `p`, wound as its first normal faces, in `col` on `layer`; none if it has no area. */
 export const face = (out: Out, col: number[], layer: number, p: Spot[]) => {

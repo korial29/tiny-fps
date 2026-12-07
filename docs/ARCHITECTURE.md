@@ -390,6 +390,44 @@ ports with the same floats (`test/fingerprint.ts` proves it).
 - `test/fingerprint.ts`: `fingerprint(floats)`, the float count and a hash of
   the Float32-rounded values (signed zeros equal), for parity harnesses.
 
+## Lazy chunks
+
+The entry (`dist/index.js`, from `src/client/index.ts`) holds what the menu's
+first picture needs and what the simulation, the prediction and combat use.
+Code a player only needs later comes in a chunk of its own, loaded with
+`import()`; each chunk has its gzip budget in `LAZY` of `scripts/size.mjs`.
+
+- `classes` (`src/client/classes/classes.ts`): the ninja's, the xenomorph's
+  and the Hunter's pieces built once and the code that poses them each frame
+  (the user, 2026-12-07). `classes/kit.ts` holds `kit`, an object typed from
+  the chunk with `import type` and filled when it is in: the entry calls
+  `kit.ninja.…`, `kit.hunter.…` and never imports the class files at run time.
+  `loadClasses()` (exported by `index.ts`, memoised) starts the load after the
+  menu's first paint; `play/entry.ts` awaits it before a match, the lobby's
+  portraits wait with `withClasses()`, `createRenderer()` throws without it,
+  and the tests' setup fills `kit` at once (`test/classes.ts`). A class can be
+  switched mid-match and the renderer draws it synchronously, so the whole
+  chunk is in before the match starts. What the simulation needs of a class
+  (its `Kit` numbers, `xeno/feast/constants.ts`, `xeno/crawl.ts`) stays in the
+  entry.
+- The maps' scenery (`decor()` in `render/scenery/decor.ts`, see the layout
+  above): `moonscape/tranquility.ts`, `landfall/landfall.ts`,
+  `seraph/seraphfall.ts`, `highline/highline.ts`.
+- Smaller ones: `hud/cast-art.ts` (the classes' pixel-art tiles on the
+  character screen), `vehicle/targeting.ts` (the vehicles' aim, on a map with
+  rovers or ships) and the voice sprites (`voice/`, never in the main bundle).
+
+`npm run lint:lazy` (`scripts/lazy.mjs`, in `npm run lint`) keeps them apart
+before a build does: it fails when an entry (`client/index.ts`,
+`local/index.ts`) reaches a chunk's root, or a file that root imports, through
+run-time imports, and prints the chain of imports to undo. A file a root shares
+with the entry on purpose (a hub, a constant the renderer reads first) is listed
+in its `SHARED` with the reason. To move code out of the entry: import it from
+the chunk's root, reach it from the entry through the chunk's registry only
+(`kit`, a scenery's `load`), keep the import that types the registry `import
+type`, then lower the entry's budget and set the chunk's (see
+[performance](PERFORMANCE.md#the-entrys-weight)).
+
 ## Implementation notes
 
 ### The host is authoritative

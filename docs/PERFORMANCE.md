@@ -469,6 +469,38 @@ V of the edge distance filled in between texels and the grooves lost their crisp
 along a turned axis so the repeat does not run along the body's. 175 ms at load. Searching 8
 cells in place of 27 saved only 0.4 ms: the rest was the loop's weight on the whole program.
 
+## The entry's weight
+
+The menu paints once the entry (`dist/index.js`) is fetched and run, so its gzip size is a first
+paint cost, not only a download. Measured on master with `npm run build && npm run size`:
+
+| Step (PR)                                              | Entry gzip  | `classes` chunk |
+| ------------------------------------------------------ | ----------- | --------------- |
+| Before (2026-12-07)                                    | 433,759 B   | none            |
+| The classes' models built once, in a lazy chunk (#663) | 388,653 B   | 52,580 B        |
+| Their per-frame pose code too (#664)                   | 359,577 B   | 81,466 B        |
+
+The entry lost 74 KB (17 %); the chunk loads in the background after the menu's first picture and
+a match waits for it (`loadClasses()`, see [lazy chunks](ARCHITECTURE.md#lazy-chunks)). Moving the
+pose code behind `kit` costs one property lookup per call: the match frame's median stayed at
+~9.37 ms on the bench, before and after (2026-12-07).
+
+Rules:
+
+- Code only a match or a map needs goes in a chunk, not the entry; what the simulation, the
+  prediction or combat use stays in the entry (the room and the predictor must not wait).
+- A chunk is reached from the entry through a registry only (`kit`, a scenery's `load`).
+  `npm run lint:lazy` fails on a run-time import that would pull a chunk's code back in.
+- Moving code out lowers the entry's budget in `scripts/size.mjs` in the same PR, to just above the
+  measured size, and sets the chunk's `LAZY` budget the same way.
+- Never degrade the look to save bytes (the user, 2026-12-07): the turntable sheets stay
+  pixel-identical across a move.
+
+Next (agreed 2026-12-07): the weapons and vehicles (beams, craft, katana, rocket, vehicle, rover,
+tesla, ship, ~25 to 35 KB, with the ninja's flight, smoke and bomb fuse), then each map's decor into
+its map's chunk. Creating the room asynchronously, to take the maps' shared simulation out too, is
+deferred.
+
 ## Rules for every change
 
 1. **Count the vertices of what you add, at every level.** A runner is drawn at lod 3 within 4 m

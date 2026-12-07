@@ -1,0 +1,89 @@
+// Fails when code meant for a lazy chunk is pulled back into an entry. A chunk's root is a file
+// some `import()` loads on demand (classes/classes.ts, the maps' scenery, ...). Two rules:
+// - no entry reaches the root through a run-time import (an `import type` is fine: kit.ts types
+//   `kit` from classes.ts that way);
+// - no entry reaches a file the root imports at run time: that file would leave the chunk for the
+//   entry, and the code under it with it. A file the root shares with the entry on purpose (a hub,
+//   a constant the simulation uses too) is listed in SHARED with its reason.
+// The size budgets (size.mjs) catch the bytes after a build; this names the import to undo, before.
+import { join, relative } from 'node:path';
+import { SRC, readGraph } from './graph.mjs';
+
+// What the browser libraries start from (vite.config.ts): the client and the same-browser host.
+const ENTRIES = ['client/index.ts', 'local/index.ts'];
+
+// The run-time imports a chunk's root shares with the entry on purpose, by root (paths from src/).
+const SHARED = {
+  'client/landfall/landfall.ts': [
+    // The kit's hub, and the detail tiles the ground's shader (render/ground.ts) draws on every map.
+    'client/mesh.ts',
+    'client/render/detail/tiles.ts',
+    // The foliage's draw layers, which the renderer's shader pieces (render/shader/pieces.ts) read,
+    // and Landfall's numbers, which its registration (landfall/scenery.ts) reads before the chunk.
+    'client/foliage/layers.ts',
+    'client/landfall/constants.ts',
+  ],
+};
+
+const { graph, lazy } = readGraph();
+const path = file => relative(SRC, file);
+
+// The files each entry reaches at run time, each with the file that first imported it.
+const from = new Map();
+const queue = ENTRIES.map(e => join(SRC, e));
+for (const e of queue) {
+  from.set(e, undefined);
+}
+for (const file of queue) {
+  for (const dep of graph.get(file)) {
+    if (!from.has(dep)) {
+      from.set(dep, file);
+      queue.push(dep);
+    }
+  }
+}
+const chain = file => {
+  const links = [];
+  for (let f = file; f; f = from.get(f)) {
+    links.unshift(path(f));
+  }
+  return links.join('\n    -> ');
+};
+
+const fails = [];
+for (const [root, loaders] of lazy) {
+  const name = path(root);
+  const shared = new Set(SHARED[name] ?? []);
+  if (from.has(root)) {
+    fails.push(
+      `${name}, loaded by import() in ${loaders.map(path).join(', ')}, is in the entry:\n    ${chain(root)}`,
+    );
+    continue;
+  }
+  for (const dep of graph.get(root)) {
+    if (from.has(dep) && !shared.has(path(dep))) {
+      fails.push(`${path(dep)}, imported by the lazy ${name}, is in the entry:\n    ${chain(dep)}`);
+    }
+  }
+  for (const s of shared) {
+    const dep = join(SRC, s);
+    if (!graph.get(root).has(dep) || !from.has(dep)) {
+      fails.push(
+        `SHARED lists ${s} for ${name}, which no longer shares it with the entry: drop it`,
+      );
+    }
+  }
+}
+for (const name of Object.keys(SHARED)) {
+  if (![...lazy.keys()].some(root => path(root) === name)) {
+    fails.push(`SHARED lists ${name}, which no import() loads: drop it`);
+  }
+}
+
+for (const fail of fails) {
+  console.log(`FAIL ${fail}`);
+}
+if (fails.length) {
+  process.exit(1);
+}
+console.log(`ok: ${lazy.size} lazy chunks stay out of the entries`);

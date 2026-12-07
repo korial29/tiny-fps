@@ -11,7 +11,7 @@ import { createBody } from '../body/create';
 import { createChase } from '../vehicle/chase';
 import { createCombat, voiceOf } from '../combat';
 import { createCrawl } from '../xeno/crawl';
-import { createDoors } from '../doors';
+import { createDoors } from '../doors/doors';
 import { createEffects } from '../effects';
 import { createFoley } from '../sfx/foley';
 import { createGloryFx } from '../sfx/gloryfx';

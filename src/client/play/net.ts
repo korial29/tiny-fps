@@ -33,7 +33,7 @@ import type { createAnnouncer } from '../announce';
 import type { createAudio } from '../sfx/audio';
 import type { createBalls } from '../combat/balls';
 import type { createBody } from '../body/create';
-import type { createDoors } from '../doors';
+import type { createDoors } from '../doors/doors';
 import type { createEffects } from '../effects';
 import type { createHud } from '../hud/create';
 import type { Controls } from '../input';

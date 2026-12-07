@@ -2,12 +2,12 @@
 // panels in a blast door's frame, slid apart into the wall by how far the snapshot says the door is
 // open, a strip of light on each, red when shut and green otherwise; a hiss when one starts to open
 // or to shut. No GL.
-import { ease } from './shape/ease';
-import type { Door, World } from '../shared/world';
-import type { Vec3 } from './mesh';
-import { box, face, lit } from './brick';
-import { SOUND } from './sfx/sounds';
-import type { Out } from './verts';
+import { ease } from '../shape/ease';
+import type { Door, World } from '../../shared/world';
+import type { Vec3 } from '../mesh';
+import { box, face, lit } from '../brick';
+import { SOUND } from '../sfx/sounds';
+import type { Out } from '../verts';
 
 const FRAME = [0.16, 0.17, 0.2];
 const PANEL = [0.44, 0.46, 0.5];

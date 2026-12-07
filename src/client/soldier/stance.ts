@@ -12,16 +12,6 @@ import { along } from '../body/reach';
 import { FLAK_PUSH, flakPush, pushWith } from '../body/weapons';
 import { wrestle } from '../duel/wrestle';
 import { FEAST } from '../xeno/feast/constants';
-import { swell } from '../xeno/feast/flex';
-import { glare, shaking } from '../xeno/feast/glare';
-import { maul } from '../xeno/feast/maul';
-import { throes } from '../xeno/feast/throes';
-import { strength } from '../xeno/feast/wrestle';
-import { chew, clutched, crouch, eating, intent, seize, swaying } from '../xeno/feast/xeno';
-import { kneel, raised, topple } from '../xeno/feast/prey';
-import { breathing } from '../xeno/feast/suffer';
-import { follow, lunge } from '../xeno/feast/lunge';
-import { pummel } from '../xeno/feast/pummel';
 import { footing } from '../ragdoll/footing';
 import { posed } from '../ragdoll/create';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';
@@ -56,6 +46,7 @@ import { FOOT_TIP } from '../xeno/data/limbs';
 import { FOOT_UP } from '../xeno/data/fours';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { READY } from '../hunter/repeater/data';
+import { kit } from '../classes/kit';
 
 /**
  * Appends a runner at level of detail `lod` (see body(): 0 far, 1 near, 3 close; its weapon is near
@@ -153,7 +144,11 @@ const BARE: Pose = Object.freeze({ ...rest(), rot: Object.freeze(rest().rot) as 
 /** How far the xenomorph and its prey rock together (swaying()), still as its teeth go in. */
 const rocking = (r: Runner): number => {
   const e = r.maul ?? 0;
-  return 0.7 * swaying(GLORY_TICKS - e, r.mount!) * (1 - swell(e, BITE[1], BITE[2], 999, 1000));
+  return (
+    0.7 *
+    kit.xeno.swaying(GLORY_TICKS - e, r.mount!) *
+    (1 - kit.xeno.swell(e, BITE[1], BITE[2], 999, 1000))
+  );
 };
 
 export const stance = (r: Runner) => {
@@ -232,7 +227,7 @@ export const stance = (r: Runner) => {
     const fed = ease((r.feed ?? 0) / FEAST.FEED[1]);
     const prey = mate ?? (fed ? r.fedOn : undefined);
     if (prey) {
-      pose = intent(pose, prey, Math.max(r.mount ?? 0, fed));
+      pose = kit.xeno.intent(pose, prey, Math.max(r.mount ?? 0, fed));
     }
     // Lifting, it keeps its head low (FEAST.LOW), then lets it come up slowly: not too high at once.
     const [held, slow] = FEAST.LOW;
@@ -253,35 +248,54 @@ export const stance = (r: Runner) => {
       // It pushes off: slow at first.
       const m = p.lock ? r.mount! : 1 - (1 - r.mount!) ** 1.5;
       const hop = p.lock ? 0 : Math.sin(Math.PI * (1 - m));
-      pose = seize(pose, mate, m, p.lock ? rocking(r) : 0, hop, r.size);
+      pose = kit.xeno.seize(pose, mate, m, p.lock ? rocking(r) : 0, hop, r.size);
     }
     // Standing as it eats; down in a low hunting crouch only at the end, as its head comes up
     // (FEAST.CROUCH, the user 2026-11-17), then back to its prowl slowly.
-    pose = crouch(pose, r.feed ? 1 - fed : ease((r.low ?? 0) / slow));
+    pose = kit.xeno.crouch(pose, r.feed ? 1 - fed : ease((r.low ?? 0) / slow));
     if (r.maul !== undefined) {
       const done = p.lock || r.maul >= GLORY_TICKS - 3;
       const w = (done ? 1 : r.mount!) * (1 - (r.fours?.weight ?? 0));
-      pose = maul(pose, r.maul, r.fate ?? 0, w, r.held);
-      pose = r.eyed ? glare(pose, r.eyed, r.maul, r.fate ?? 0, w) : pose;
+      pose = kit.xeno.maul(pose, r.maul, r.fate ?? 0, w, r.held);
+      pose = r.eyed ? kit.xeno.glare(pose, r.eyed, r.maul, r.fate ?? 0, w) : pose;
     }
     // It shakes what it bites, then only chews (glare()).
-    pose = chew(pose, (p.lock ? eating(p.lock, r.mount ?? 0) : fed) * shaking(r.maul ?? 0), r.t);
+    pose = kit.xeno.chew(
+      pose,
+      (p.lock ? kit.xeno.eating(p.lock, r.mount ?? 0) : fed) * kit.xeno.shaking(r.maul ?? 0),
+      r.t,
+    );
   } else if (mate && !lying) {
     const [e, v] = [r.maul ?? 0, r.fate ?? 0];
     const sway = p.lock ? rocking(r) : 0;
-    pose = clutched(pose, mate, r.mount!, e / TICK_HZ + 9 * v, r.bust, sway, strength(e));
-    pose = r.knelt = throes(pose, e, v, p.lock ? 1 : r.mount!);
+    pose = kit.xeno.clutched(
+      pose,
+      mate,
+      r.mount!,
+      e / TICK_HZ + 9 * v,
+      r.bust,
+      sway,
+      kit.xeno.strength(e),
+    );
+    pose = r.knelt = kit.xeno.throes(pose, e, v, p.lock ? 1 : r.mount!);
   } else if (p.exec === EXEC.VICTIM && p.lock && r.with && !lying) {
     const e = r.doom ?? EXEC.TICKS - p.lock;
-    pose = r.knelt = kneel(pose, r.with, EXEC.TICKS - e, breathing(e), r.fate, r.fist);
+    pose = r.knelt = kit.xeno.kneel(
+      pose,
+      r.with,
+      EXEC.TICKS - e,
+      kit.xeno.breathing(e),
+      r.fate,
+      r.fist,
+    );
   }
   // The fists' execution's blows, and their follow-through after the kill.
   if (r.pum !== undefined && r.prey && !lying) {
-    pose = pummel(pose, r.pum, r.prey, r.fate);
+    pose = kit.xeno.pummel(pose, r.pum, r.prey, r.fate);
   }
   // Beheaded on his knee: the same kneel, tipping over, not another fall.
   if (r.slain && p.down && r.knelt) {
-    pose = topple({ ...r.knelt, at: [p.x, p.y - sink, p.z] }, r.slain.t, r.slain.pivot);
+    pose = kit.xeno.topple({ ...r.knelt, at: [p.x, p.y - sink, p.z] }, r.slain.t, r.slain.pivot);
   }
   // Down, kneeling or held by the xenomorph, nothing goes through the floor (it still sinks into
   // it at the end).
@@ -294,10 +308,10 @@ export const stance = (r: Runner) => {
     // The execution's last cut: the blade raised back over the head, held, then down on his neck.
     const up =
       p.exec === EXEC.KILLER && p.lock
-        ? raised(EXEC.TICKS - (r.exe ?? EXEC.TICKS - p.lock), r.prog, SLASH_TOP)
+        ? kit.xeno.raised(EXEC.TICKS - (r.exe ?? EXEC.TICKS - p.lock), r.prog, SLASH_TOP)
         : -1;
     // His legs go with his blade.
-    pose = r.exe === undefined ? pose : lunge(pose, r.exe, r.fate);
+    pose = r.exe === undefined ? pose : kit.xeno.lunge(pose, r.exe, r.fate);
     pose = brandish(
       pose,
       up < 0 ? p : { ...p, cut: CUT.SLASH },
@@ -313,7 +327,7 @@ export const stance = (r: Runner) => {
       pose = wrestle(pose, r.clinch, at, p.yaw, r.look?.role === ROLE.HUNTER);
     }
     // His trunk follows through, the blade with it.
-    pose = r.exe === undefined ? pose : follow(pose, r.exe, r.fate);
+    pose = r.exe === undefined ? pose : kit.xeno.follow(pose, r.exe, r.fate);
     s = solve(pose);
   } else if (
     r.look?.role === ROLE.NINJA &&

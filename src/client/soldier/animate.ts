@@ -9,10 +9,6 @@ import { inv } from '../body/constants';
 import { reach } from '../body/reach';
 import { dashing, felled } from '../face/expression';
 import { EXECUTE, FEAST, PUMMEL } from '../xeno/feast/constants';
-import { eating, mounted } from '../xeno/feast/xeno';
-import { glaring } from '../xeno/feast/glare';
-import { fateOf } from '../xeno/feast/flex';
-import { pummeling } from '../xeno/feast/pummel';
 import { bare, blowOf, blowing, thrown } from '../gait/fists';
 import { frame } from '../gait/maths';
 import { focus } from '../gun/held';
@@ -45,6 +41,7 @@ import type { Runner } from './types';
 import { FLINCH } from './data/animate';
 import { CHAIN_CURL } from '../ninja/kusarigama/data';
 import { DISC_DRAW } from '../hunter/data/disc';
+import { kit } from '../classes/kit';
 export { FLINCH } from './data/animate';
 
 export const animate = (
@@ -78,7 +75,7 @@ export const animate = (
       const struck = p.exec && p.lock && EXEC.TICKS - p.lock >= EXECUTE.KNEEL[0];
       const head = p.exec === EXEC.KILLER ? book.get(p.foe ?? -1)?.s?.pos[J.HEAD] : undefined;
       // The xenomorph's on its prey (feast/glare.ts), at no one else.
-      const eating = seen.eyed && glaring(seen.maul ?? 0);
+      const eating = seen.eyed && kit.xeno.glaring(seen.maul ?? 0);
       seen.watch = struck ? head : eating ? undefined : w?.at;
       seen.watching = w?.id;
     }
@@ -164,10 +161,10 @@ export const animate = (
         const was = r.maul ?? -Infinity;
         if (!r.p.lock || r.fate === undefined) {
           const [k, o] = xeno ? [p, foe] : [foe, p];
-          r.fate = fateOf(k.id, o.id, k.hits);
+          r.fate = kit.xeno.fateOf(k.id, o.id, k.hits);
         }
         r.maul = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
-        [r.mate, r.mount] = [foe.id, mounted(GLORY_TICKS - r.maul)];
+        [r.mate, r.mount] = [foe.id, kit.xeno.mounted(GLORY_TICKS - r.maul)];
         r.size = KITS[book.get(foe.id)?.look?.role ?? ROLE.MARINE].size;
       } else {
         r.mount = Math.max((r.mount ?? 0) - dt / FEAST.DROP, 0);
@@ -239,7 +236,7 @@ export const animate = (
       if (p.exec && p.lock && foe) {
         if (!r.p.exec || r.fate === undefined) {
           const [k, o] = p.exec === EXEC.KILLER ? [p, foe] : [foe, p];
-          r.fate = fateOf(k.id, o.id, k.hits);
+          r.fate = kit.xeno.fateOf(k.id, o.id, k.hits);
         }
       }
       if (victim(p)) {
@@ -260,7 +257,7 @@ export const animate = (
       }
       // The fists' execution's killer: his ticks into it, smoothed, his victim's belly and head as
       // last drawn; after the kill they run on for the follow-through, kept where they were.
-      if (pummeling(p) && foe && !p.down) {
+      if (kit.xeno.pummeling(p) && foe && !p.down) {
         const e = EXEC.TICKS - p.lock!;
         const was = r.pum ?? -Infinity;
         r.pum = Math.abs(was - e) > 6 ? e : Math.min(Math.max(was + dt * TICK_HZ, e - 1), e + 1);
@@ -285,7 +282,7 @@ export const animate = (
         if (r.p.lock && !p.lock) {
           tracer?.gore?.(head, FEAST.GORE[1], 3.5);
         }
-        r.gore = (r.gore ?? 0) + eating(p.lock ?? 0, r.mount) * FEAST.GORE[0] * dt;
+        r.gore = (r.gore ?? 0) + kit.xeno.eating(p.lock ?? 0, r.mount) * FEAST.GORE[0] * dt;
         tracer?.gore?.(head, Math.floor(r.gore), 2.5);
         r.gore %= 1;
         // And from his thighs, where its feet grip them, a leg at a time, dripping down.

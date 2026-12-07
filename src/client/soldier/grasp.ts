@@ -7,7 +7,6 @@ import type { PlayerState } from '../../shared/types';
 import { stowed } from '../body/motion';
 import { dashing } from '../face/expression';
 import { PUMMEL } from '../xeno/feast/constants';
-import { pummeling } from '../xeno/feast/pummel';
 import type { Seat } from '../gait/types';
 import { ARC } from '../gun/paint';
 import { curlOf, kindOf } from '../gun/kinds';
@@ -19,6 +18,7 @@ import { room } from '../verts';
 import type { Out } from '../verts';
 import type { Runner } from './types';
 import { FRY } from './data/grasp';
+import { kit } from '../classes/kit';
 export { CLOSE, FRY } from './data/grasp';
 
 /** A dash trails three streaks: thin glowing (layer -2) spikes, a pair of crossed triangles each. */
@@ -60,7 +60,7 @@ export const grasp = (p: PlayerState, seat?: Seat, hunter = false): number[] => 
     return [0.9, 0.9];
   }
   // The fists' execution: both fists, the left hand opening on his head (feast.ts PUMMEL.GRAB).
-  if (pummeling(p)) {
+  if (kit.xeno.pummeling(p)) {
     return [EXEC.TICKS - p.lock! > PUMMEL.GRAB[0] ? 0.45 : 1, 1];
   }
   const armed = handOf(p) >= 0;

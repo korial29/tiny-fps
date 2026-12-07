@@ -11,8 +11,6 @@ import { ray } from '../../shared/world';
 import type { World } from '../../shared/world';
 import { createFace, dashing } from '../face/expression';
 import { CH } from '../face/features';
-import { createFours } from '../xeno/fours';
-import { createSwim } from '../xeno/swim/swim';
 import { createGait } from '../gait/create';
 import type { Floor, Seat } from '../gait/types';
 import { basis } from '../mesh';
@@ -27,6 +25,7 @@ import { fried, grasp } from './grasp';
 import type { Runner } from './types';
 import { FEMALE } from '../skin/traits';
 import { LENGTHS, WATCH } from './data/runner';
+import { kit } from '../classes/kit';
 export { LENGTHS, SEATED, AIMING, HURT, GRIN, MAD, WATCH } from './data/runner';
 
 /** Whether two looks draw the same runner. */
@@ -76,9 +75,9 @@ export const createRunner = (
     femme(face.w);
   }
   gait.update(p, 0, undefined, seat);
-  const fours = look?.role === ROLE.XENO ? createFours() : undefined;
+  const fours = look?.role === ROLE.XENO ? kit.xeno.createFours() : undefined;
   fours?.update(p, 0);
-  const swim = look?.role === ROLE.XENO ? createSwim() : undefined;
+  const swim = look?.role === ROLE.XENO ? kit.xeno.createSwim() : undefined;
   swim?.update(p, 0);
   return {
     seat,

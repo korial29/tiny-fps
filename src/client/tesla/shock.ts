@@ -9,6 +9,7 @@ import type { Out } from '../verts';
 import { DETAIL, GIRTH, SEEN, SKIN, SKIN_FAR } from './constants';
 import { strand } from './strand';
 import { cross, sub, unit } from '../mesh';
+import { LEHMER, lehmer } from '../../shared/maths/rng';
 
 /** The joints a strand runs along, and the body's radius at each, its armour on. */
 const LIMBS: [joint: number, r: number][][] = [
@@ -48,9 +49,9 @@ const TRUNK: [joint: number, r: number][] = [
 /** Where the arcs to the ground leave from. */
 const LEAPS = [J.SHIN_L, J.SHIN_R, J.HAND_L, J.HAND_R];
 
-let seed = 11;
+const next = lehmer(11);
 /** A number in [-1, 1), from a generator of its own. */
-const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+const rnd = () => (next() / LEHMER) * 2 - 1;
 
 /** Appends the lightning on the runner `r` as last drawn, shocked `r.shock` hard, at the level `lod`. */
 export const electrocute = (out: Out, eye: Vec3, r: Runner, lod: number) => {

@@ -1,8 +1,8 @@
 // The swing trail: a ribbon of cyan light left behind a cutting blade, from its point to a third of
 // the way down it, fading in LIFE seconds. One per sword, the samples taken as it is drawn. Nothing
 // is blended, so a ribbon fades by narrowing toward the point's path and dimming. No DOM, no GL.
-import type { Vec3 } from './mesh';
-import type { Out } from './verts';
+import type { Vec3 } from '../mesh';
+import type { Out } from '../verts';
 
 /** Seconds a sample of the trail lasts. */
 export const LIFE = 0.15;

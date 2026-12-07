@@ -18,7 +18,7 @@ import type { Floor, Seat } from '../gait/types';
 import { basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { shaved } from '../skin/head';
-import { createTrail } from '../trail';
+import { createTrail } from '../katana/trail';
 import { newWind } from '../ninja/wind';
 import { newReel } from '../ninja/kusarigama/beat';
 import { hookIn } from '../ninja/kusarigama/view';

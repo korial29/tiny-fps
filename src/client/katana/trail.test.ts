@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { STRIDE } from './mesh';
-import type { Vec3 } from './mesh';
+import { STRIDE } from '../mesh';
+import type { Vec3 } from '../mesh';
 import { LIFE, createTrail } from './trail';
 
 const drawn = (t: ReturnType<typeof createTrail>) => {

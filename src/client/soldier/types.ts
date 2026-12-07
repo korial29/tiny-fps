@@ -18,7 +18,7 @@ import type { Pose, Quat } from '../rig';
 import type { Blow } from '../ragdoll/blows';
 import type { Rag } from '../ragdoll/create';
 import type { Pieces } from '../render/store';
-import type { Trail } from '../trail';
+import type { Trail } from '../katana/trail';
 import type { Out } from '../verts';
 import type { stance } from './stance';
 

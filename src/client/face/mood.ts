@@ -1,4 +1,5 @@
 import { DEAD, EXPR, GLOW, frame } from './constants';
+import { AHEAD, GLANCE, GLANCE_MORE, GRIN_HOLD, HIT_HOLD } from './data';
 
 /** What the face reacts to, each frame. */
 export interface Feel {
@@ -43,14 +44,14 @@ export const mood = (rand = Math.random) => {
       held =
         f.lost >= 2
           ? EXPR.OUCH
-          : f.from === undefined || Math.abs(side) < 0.5
+          : f.from === undefined || Math.abs(side) < AHEAD
             ? EXPR.RAGE
             : side < 0
               ? EXPR.TURN_L
               : EXPR.TURN_R;
-      hold = 1;
+      hold = HIT_HOLD;
     } else if (f.got || f.grin) {
-      [held, hold] = [EXPR.GRIN, 1.5];
+      [held, hold] = [EXPR.GRIN, GRIN_HOLD];
     }
     if (hold > 0) {
       return level * 8 + held;
@@ -71,7 +72,7 @@ export const mood = (rand = Math.random) => {
       return frame(level, EXPR.EFFORT);
     }
     if ((glance -= dt) <= 0) {
-      glance = 0.5 + rand() * 0.6;
+      glance = GLANCE + rand() * GLANCE_MORE;
       eyes = [EXPR.AHEAD, EXPR.LEFT, EXPR.RIGHT][Math.floor(rand() * 3)];
     }
     return level * 8 + eyes;

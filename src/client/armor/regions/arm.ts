@@ -1,4 +1,5 @@
 import { smooth } from './types';
+import { FLARE, RIDGE_EDGE, RIDGE_END, RIDGE_RISE } from '../data/regions';
 
 /**
  * The forearm's plate (the user, 2026-11-13: its shape worked, after a trooper's armour, and down
@@ -44,11 +45,11 @@ export const castLow = (a: number) =>
 
 export const cuff = (a: number) => CUFF.y + CUFF.rise * smooth(CUFF.a[0], CUFF.a[1], Math.abs(a));
 export const vambrace = (x: number, y: number) =>
-  CUFF.flare * smooth(1.09, 1.15, y) +
+  CUFF.flare * smooth(FLARE[0], FLARE[1], y) +
   CUFF.ridge *
-    smooth(CUFF.x, CUFF.x + 0.008, Math.abs(x)) *
-    smooth(0.985, 0.998, y) *
-    (1 - smooth(1.12, 1.135, y));
+    smooth(CUFF.x, CUFF.x + RIDGE_EDGE, Math.abs(x)) *
+    smooth(RIDGE_RISE[0], RIDGE_RISE[1], y) *
+    (1 - smooth(RIDGE_END[0], RIDGE_END[1], y));
 
 /**
  * The biceps' plate (the user, 2026-11-13: worked too, and thinner; 2026-11-14: thinner again): the

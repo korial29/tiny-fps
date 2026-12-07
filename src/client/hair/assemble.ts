@@ -18,6 +18,16 @@ import { clamp } from './maths';
 import { HEAD_SCALE } from './constants';
 import { closeMesh, closeOf } from './close';
 import { make } from './strands';
+import {
+  STRAND_SPAN,
+  SWAY_BACK,
+  SWAY_BREATH,
+  SWAY_BREATH_HZ,
+  SWAY_SIDE,
+  SWAY_SPEED,
+  SWAY_UP,
+  SWING_ROOT,
+} from './data';
 
 const made = new Map<number, Float32Array>();
 /** The style's rest mesh (make()), built once per style and fineness. */
@@ -36,11 +46,11 @@ export const tress = (style: number, fine: boolean) => {
  * a breath when she stands (`t` seconds).
  */
 export const sway = (phase: number, speed: number, t: number): Vec3 => {
-  const k = clamp(speed / 7);
+  const k = clamp(speed / SWAY_SPEED);
   return [
-    0.022 * k * Math.sin(2 * Math.PI * phase) + 0.002 * Math.sin(t * 1.3),
-    0.012 * k * Math.abs(Math.cos(2 * Math.PI * phase)),
-    0.02 * k,
+    SWAY_SIDE * k * Math.sin(2 * Math.PI * phase) + SWAY_BREATH * Math.sin(t * SWAY_BREATH_HZ),
+    SWAY_UP * k * Math.abs(Math.cos(2 * Math.PI * phase)),
+    SWAY_BACK * k,
   ];
 };
 
@@ -92,7 +102,7 @@ export const hair = (
   let w = out.length;
   const dst = room(out, (m.length / 8) * 10);
   for (let i = 0; i < m.length; i += 8, w += 10) {
-    const s = m[i + 7] ** 1.5;
+    const s = m[i + 7] ** SWING_ROOT;
     const p = turn(q, [
       (m[i] - o[0]) * HEAD_SCALE + swing[0] * s,
       (m[i + 1] - o[1]) * HEAD_SCALE + swing[1] * s,
@@ -109,7 +119,7 @@ export const hair = (
     dst[w + 6] = rgb[0] * k;
     dst[w + 7] = rgb[1] * k;
     // Where along its strand: the shader takes the strand's way from it (HAIR_ROOT).
-    dst[w + 8] = HAIR_ROOT - HAIR_SPAN * clamp((TOP - m[i + 1]) / 0.3);
+    dst[w + 8] = HAIR_ROOT - HAIR_SPAN * clamp((TOP - m[i + 1]) / STRAND_SPAN);
     dst[w + 9] = rgb[2] * k;
   }
   out.length = w;

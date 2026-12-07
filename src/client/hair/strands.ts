@@ -6,6 +6,89 @@ import { clamp } from './maths';
 import { STYLE, LOWEST } from './constants';
 import { sheet } from './sheet';
 import type { V } from './sheet';
+import {
+  BRAID_AT,
+  BRAID_BEND,
+  BRAID_BOW,
+  BRAID_DROP,
+  BRAID_IN,
+  BRAID_KNOTS,
+  BRAID_KNOTS_FAR,
+  BRAID_LIGHT,
+  BRAID_OUT,
+  BRAID_PLAIT,
+  BRAID_R,
+  BRAID_THIN,
+  BRAID_WIDE,
+  BUN_ARC,
+  BUN_AT,
+  BUN_BACK,
+  BUN_FROM,
+  BUN_LIFT,
+  BUN_LIGHT,
+  BUN_R,
+  BUN_SWING,
+  BUN_WIDE,
+  CROWN_AHEAD,
+  CROWN_IN,
+  CROWN_LIGHT,
+  CROWN_UP,
+  DENSE_COLS,
+  DENSE_ROWS,
+  FALL,
+  FAR_COLS,
+  FAR_ROWS,
+  FINE_COLS,
+  FINE_ROWS,
+  LOCK_SIDES,
+  LOCK_SIDES_FAR,
+  LOWEST_CLEAR,
+  MIDDLE,
+  PONYTAIL,
+  PONYTAIL_AT,
+  PONYTAIL_LIGHT,
+  PONYTAIL_WIDE,
+  RELIEF,
+  RELIEF_GROW,
+  RELIEF_ROOT,
+  RIDGE_MEAN,
+  RIDGE_RUN,
+  RIDGE_SHARP,
+  RIDGE_WAVE,
+  SHEEN,
+  SHEEN_AT,
+  SHEEN_FALL,
+  SHEEN_RIDGE,
+  SHEEN_RIDGE_K,
+  SHEEN_TOP,
+  SHEEN_W,
+  STRANDS,
+  STRAND_CURL,
+  STRAND_IN,
+  STRAND_LIGHT,
+  STRAND_OFF,
+  STRAND_POINTS,
+  STRAND_POINTS_FAR,
+  STRAND_ROOT,
+  STRAND_SIDES,
+  STRAND_SIDES_FAR,
+  STRAND_TIP,
+  STRAND_WAVE,
+  STRAND_WAVER,
+  STRAND_WAVES,
+  STRAND_WIDE,
+  SWING,
+  SWING_FROM,
+  SWING_OVER,
+  SWING_ROOT,
+  SWING_SHARP,
+  TIP_CUT,
+  TOP_IN,
+  TUCK_DROP,
+  TUCK_LIGHT,
+  TUCK_OFF,
+  UNDERCUT_SIDE,
+} from './data';
 
 /**
  * A lock of hair along `path` ([x, y, z, radius]), `wide` times wider across than deep, its ends
@@ -105,11 +188,16 @@ const lock = (
 export const make = (style: number, fine: boolean, dense = false): Float32Array => {
   const out: V[] = [];
   // Dense: the close hair's underlayer, whose outline the strands fray.
-  const [cols, rows] = dense ? [88, 16] : fine ? [44, 9] : [12, 5];
+  const [cols, rows] = dense
+    ? [DENSE_COLS, DENSE_ROWS]
+    : fine
+      ? [FINE_COLS, FINE_ROWS]
+      : [FAR_COLS, FAR_ROWS];
   // Loose ends are cut in tips, lock by lock: the bob's all round, the swept top's on its long side.
-  const loose = (a: number) => (style == STYLE.BOB ? 1 : style == STYLE.UNDERCUT ? +(a > 0.3) : 0);
+  const loose = (a: number) =>
+    style == STYLE.BOB ? 1 : style == STYLE.UNDERCUT ? +(a > UNDERCUT_SIDE) : 0;
   const { low, off } = SHELLS[style];
-  const top = TOP - 0.012;
+  const top = TOP - TOP_IN;
   const grid: V[][] = [];
   for (let r = 0; r <= rows + 1; r++) {
     // The last row tucks the shell's edge in to the scalp, a little lower: it has a thickness.
@@ -120,114 +208,112 @@ export const make = (style: number, fine: boolean, dense = false): Float32Array 
         const a = -Math.PI + (2 * Math.PI * (i + 0.5)) / cols;
         // The locks (the user, 2026-11-12): ridges that run down the shell, wavering, a groove
         // between two of them; fuller to the ends.
-        const ridge = fine ? Math.abs(Math.sin(a * LOCKS + 1.3 * Math.sin(t * 3.2 + style))) : 0.6;
-        const tip = fine ? 0.016 * ridge ** 2 * loose(a) : 0;
+        const ridge = fine
+          ? Math.abs(Math.sin(a * LOCKS + RIDGE_WAVE * Math.sin(t * RIDGE_RUN + style)))
+          : RIDGE_MEAN;
+        const tip = fine ? TIP_CUT * ridge ** 2 * loose(a) : 0;
         const y = Math.max(
-          top + (low(a) - tip - top) * t ** 0.85 - (tuck ? 0.004 : 0),
-          LOWEST + 0.007,
+          top + (low(a) - tip - top) * t ** FALL - (tuck ? TUCK_DROP : 0),
+          LOWEST + LOWEST_CLEAR,
         );
         const p = scalp(
           a,
           y,
-          tuck ? 0.0015 : off(a, t) + 0.0065 * (ridge ** 0.7 - 0.6) * (0.25 + 0.75 * t),
+          tuck
+            ? TUCK_OFF
+            : off(a, t) +
+                RELIEF * (ridge ** RIDGE_SHARP - RIDGE_MEAN) * (RELIEF_ROOT + RELIEF_GROW * t),
         );
         // Lighter where the light catches the top's turn, darker to the ends; strands round it.
         const light =
-          (0.78 + 0.34 * Math.exp(-(((t - 0.3) / 0.22) ** 2)) - 0.12 * t) * (0.58 + 0.5 * ridge);
+          (SHEEN + SHEEN_TOP * Math.exp(-(((t - SHEEN_AT) / SHEEN_W) ** 2)) - SHEEN_FALL * t) *
+          (SHEEN_RIDGE + SHEEN_RIDGE_K * ridge);
         // A loose style's lower part swings with the run, as its cards do.
-        const free = loose(a) * clamp((t - 0.45) / 0.75) ** 1.6 * 0.6;
-        return [...p, 0, 0, 0, tuck ? 0.6 : light, free ** (1 / 1.5)];
+        const free = loose(a) * clamp((t - SWING_FROM) / SWING_OVER) ** SWING_SHARP * SWING;
+        return [...p, 0, 0, 0, tuck ? TUCK_LIGHT : light, free ** (1 / SWING_ROOT)];
       }),
     );
   }
   // The crown: a ring just round the top closes the shell.
-  const cap = scalp(0, TOP - 0.002, off(0, 0));
-  grid.unshift(grid[0].map(() => [0, cap[1] + 0.001, 0.012, 0, 0, 0, 0.95, 0]));
-  sheet(out, grid, true, [0, 1.7, 0.005]);
+  const cap = scalp(0, TOP - CROWN_IN, off(0, 0));
+  grid.unshift(grid[0].map(() => [0, cap[1] + CROWN_UP, CROWN_AHEAD, 0, 0, 0, CROWN_LIGHT, 0]));
+  sheet(out, grid, true, MIDDLE);
   if (dense) {
     SHELL.set(style, out.length);
   }
   const back = (y: number, o: number) => scalp(Math.PI, y, o);
-  const sides = fine ? 10 : 6;
+  const sides = fine ? LOCK_SIDES : LOCK_SIDES_FAR;
   if (style == STYLE.PONYTAIL) {
-    const [, y, z] = back(1.742, 0.01);
+    const [, y, z] = back(PONYTAIL_AT[0], PONYTAIL_AT[1]);
     lock(
       out,
-      [
-        [0, y, z - 0.004, 0.012],
-        [0, y + 0.012, z + 0.026, 0.019],
-        [0, y - 0.012, z + 0.05, 0.021],
-        [0, y - 0.05, z + 0.054, 0.019],
-        [0, y - 0.08, z + 0.046, 0.014],
-        [0, y - 0.1, z + 0.038, 0.005],
-      ],
+      PONYTAIL.map(([dy, dz, r]) => [0, y + dy, z + dz, r]),
       sides,
-      1.15,
-      0.95,
+      PONYTAIL_WIDE,
+      PONYTAIL_LIGHT,
     );
   } else if (style == STYLE.BUN) {
-    const [, y, z] = back(1.752, 0.012);
-    const R = 0.034;
+    const [, y, z] = back(BUN_AT[0], BUN_AT[1]);
+    const R = BUN_R;
     lock(
       out,
       [0, 0.25, 0.5, 0.75, 1].map(k => {
-        const th = Math.PI * (0.08 + 0.84 * k);
+        const th = Math.PI * (BUN_FROM + BUN_ARC * k);
         // A ball leaning back and up off the head.
-        return [0, y + 0.012 + 0.012 * k, z - 0.012 + R * (1 - Math.cos(th)), R * Math.sin(th)];
+        return [
+          0,
+          y + BUN_LIFT + BUN_LIFT * k,
+          z - BUN_BACK + R * (1 - Math.cos(th)),
+          R * Math.sin(th),
+        ];
       }),
       sides,
-      1.1,
-      0.92,
+      BUN_WIDE,
+      BUN_LIGHT,
     );
-    out.forEach(v => (v[7] *= 0.15));
+    out.forEach(v => (v[7] *= BUN_SWING));
   } else if (style == STYLE.BRAID) {
-    const [, y, z] = back(1.726, 0.008);
-    const n = fine ? 9 : 5;
+    const [, y, z] = back(BRAID_AT[0], BRAID_AT[1]);
+    const n = fine ? BRAID_KNOTS : BRAID_KNOTS_FAR;
     lock(
       out,
       Array.from({ length: n }, (_, k) => {
         const t = k / (n - 1);
         return [
           0,
-          y - 0.062 * t,
-          z + 0.012 + 0.014 * Math.sin(t * Math.PI * 0.6) - 0.016 * t,
-          0.017 - 0.007 * t ** 2,
+          y - BRAID_DROP * t,
+          z + BRAID_OUT + BRAID_BOW * Math.sin(t * Math.PI * BRAID_BEND) - BRAID_IN * t,
+          BRAID_R - BRAID_THIN * t ** 2,
         ];
       }),
       sides,
-      1.2,
-      0.92,
-      0.22,
+      BRAID_WIDE,
+      BRAID_LIGHT,
+      BRAID_PLAIT,
     );
   }
   // Loose strands that frame the face: off the temple, down in front of the ear to the jaw,
   // curling out at their ends. They sway with the run. The bob's sides are its own.
   const strand = (side: number, a0: number, len: number, r: number) => {
-    const n = fine ? 6 : 3;
+    const n = fine ? STRAND_POINTS : STRAND_POINTS_FAR;
     lock(
       out,
       Array.from({ length: n }, (_, k) => {
         const t = k / (n - 1);
         const [x, y, z] = scalp(
-          side * (a0 - 0.1 * t + 0.07 * Math.sin(t * 5.5)),
-          1.742 - len * t,
-          0.007 + 0.007 * Math.sin(t * 3) + 0.012 * t ** 3,
+          side * (a0 - STRAND_IN * t + STRAND_WAVER * Math.sin(t * STRAND_WAVES)),
+          STRAND_ROOT - len * t,
+          STRAND_OFF + STRAND_WAVE * Math.sin(t * 3) + STRAND_CURL * t ** 3,
         );
-        return [x, y, z, r * (1 - 0.75 * t ** 2)];
+        return [x, y, z, r * (1 - STRAND_TIP * t ** 2)];
       }),
-      fine ? 6 : 4,
-      1.5,
-      0.9,
+      fine ? STRAND_SIDES : STRAND_SIDES_FAR,
+      STRAND_WIDE,
+      STRAND_LIGHT,
     );
   };
-  if (style == STYLE.PONYTAIL || style == STYLE.BRAID) {
-    strand(1, 1.02, 0.115, 0.0052);
-    strand(-1, 1.02, 0.105, 0.0052);
-  } else if (style == STYLE.BUN) {
-    strand(1, 0.98, 0.095, 0.004);
-    strand(-1, 0.98, 0.12, 0.004);
-  } else if (style == STYLE.UNDERCUT) {
-    strand(1, 0.62, 0.1, 0.006);
+  for (const [side, a0, len, r] of STRANDS[style]) {
+    strand(side, a0, len, r);
   }
   return new Float32Array(out.flat());
 };
@@ -246,7 +332,7 @@ const makeCards = (style: number) => {
   const locks = LAID;
   LAID = undefined;
   const { low, off } = SHELLS[style];
-  const top = TOP - 0.012;
+  const top = TOP - TOP_IN;
   let seed = 0x9e3779b9 ^ (style * 7919);
   const rnd = () => {
     seed = Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d);
@@ -284,7 +370,11 @@ const makeCards = (style: number) => {
     }
   };
   const loose =
-    style == STYLE.BOB ? () => 1 : style == STYLE.UNDERCUT ? (a: number) => +(a > 0.3) : () => 0;
+    style == STYLE.BOB
+      ? () => 1
+      : style == STYLE.UNDERCUT
+        ? (a: number) => +(a > UNDERCUT_SIDE)
+        : () => 0;
   const SEG = 8;
   // [cards, depth in the shell's offset, lift (m), half width (m), how light, id base, moving share, fray]
   // Thin bands in successive layers, the deepest dark and still, each one out lighter and freer.
@@ -316,13 +406,15 @@ const makeCards = (style: number) => {
         const t = t0 + (1 + past - t0) * u;
         const tt = Math.min(t, 1);
         const a = a0 + drift * u + 0.02 * Math.sin(u * 5 + c);
-        const ridge = Math.abs(Math.sin(a * LOCKS + 1.3 * Math.sin(tt * 3.2 + style)));
+        const ridge = Math.abs(Math.sin(a * LOCKS + RIDGE_WAVE * Math.sin(tt * RIDGE_RUN + style)));
         // The loose ends' tips, as the shell cuts them: a lock's ridge reaches lower.
-        const tip = 0.016 * ridge ** 2 * loose(a);
-        const y = Math.max(top + (low(a) - tip - top) * tt ** 0.85, LOWEST + 0.007);
+        const tip = TIP_CUT * ridge ** 2 * loose(a);
+        const y = Math.max(top + (low(a) - tip - top) * tt ** FALL, LOWEST + LOWEST_CLEAR);
         // A clump's root starts under the base and rises out of it: no row of cut ends on the crown.
         const o =
-          (off(a, tt) + 0.0065 * (ridge ** 0.7 - 0.6) * (0.25 + 0.75 * tt)) * depth +
+          (off(a, tt) +
+            RELIEF * (ridge ** RIDGE_SHARP - RIDGE_MEAN) * (RELIEF_ROOT + RELIEF_GROW * tt)) *
+            depth +
           up * (base ? Math.min(1, u * 5) : 1) +
           // A flyaway arches off the head toward its tip.
           (base == 200 ? 0.008 * u * u : base == 100 && moving > 0.3 ? 0.002 * u * u : 0) -

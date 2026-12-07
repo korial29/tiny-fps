@@ -1,4 +1,5 @@
-import { GLOSS, WEAVE } from '../mesh';
+import { GLOSS, WEAVE, cross } from '../mesh';
+import type { Vec3 } from '../mesh';
 import type { Skin } from '../skin/lofts';
 import { TURN } from './types';
 import type { Corner, Recipe, Moulded } from './types';
@@ -13,9 +14,10 @@ import { scratchesOn } from './scratches';
 import { BREAST, OWN } from './details';
 import { rimming } from './rim';
 import { inSplit, onSplit } from './seam';
+import { FACES_OUT, WALL_FOOT, WALL_SHADE } from './data/plates';
 
 /** The ninja's plates' walls: its colour a shade down, as wear() shades the plates' walls. */
-const EDGE = PAD.map(c => c * 0.75);
+const EDGE = PAD.map(c => c * WALL_SHADE);
 
 /** Skin triangles cooking() goes through between two of its pauses: some 40 ms on an M2. */
 const SLICE = 250;
@@ -125,12 +127,12 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
       if (part == PART.TRUNK) {
         const [p, q, w] = tri;
         const [e, f] = [q.map((x, j) => x - p[j]), w.map((x, j) => x - p[j])];
-        const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+        const n = cross(e as Vec3, f as Vec3);
         // Its face, the way out of the trunk; one that faces up or down has no rim to tell.
         const out =
           (n[0] * p[0] + n[2] * p[2]) / ((Math.hypot(...n) || 1) * Math.hypot(p[0], p[2]));
         const sign = out < 0 ? -1 : 1;
-        if (Math.abs(out) > 0.3) {
+        if (Math.abs(out) > FACES_OUT) {
           tri.forEach((c, i) => {
             if ((n[0] * c[6] + n[1] * c[7] + n[2] * c[8]) * sign < 0) {
               flat |= TURN << i;
@@ -256,7 +258,7 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
           if (!(p[BITS] & q[BITS])) {
             continue;
           }
-          const [pt, qt, qb] = [lift(p, off(p)), lift(q, off(q)), lift(q, 0.0015)];
+          const [pt, qt, qb] = [lift(p, off(p)), lift(q, off(q)), lift(q, WALL_FOOT)];
           const f = [
             (qt[1] - pt[1]) * (qb[2] - pt[2]) - (qt[2] - pt[2]) * (qb[1] - pt[1]),
             (qt[2] - pt[2]) * (qb[0] - pt[0]) - (qt[0] - pt[0]) * (qb[2] - pt[2]),
@@ -266,8 +268,8 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
             f[0] * (p[0] - mid[0]) + f[1] * (p[1] - mid[1]) + f[2] * (p[2] - mid[2]) >= 0;
           const [P, Q] = outward ? [p, q] : [q, p];
           const [wall, kind] = region.alone ? [EDGE, 1 | own] : [WALL, 1];
-          add([P, Q, Q], [off(P), off(Q), 0.0015], undefined, wall, -1, kind, k);
-          add([P, Q, P], [off(P), 0.0015, 0.0015], undefined, wall, -1, kind, k);
+          add([P, Q, Q], [off(P), off(Q), WALL_FOOT], undefined, wall, -1, kind, k);
+          add([P, Q, P], [off(P), WALL_FOOT, WALL_FOOT], undefined, wall, -1, kind, k);
         }
         // The ninja's plate hangs a curtain of itself under each edge along the trunk's split
         // (seam.ts), lit as the plate and both ways round: the step to the plate beyond shows it,
@@ -287,7 +289,7 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
             const [at0, bt] = a == p ? [pt, qt] : [qt, pt];
             add(
               [a, b, b],
-              [at0, bt, 0.0015],
+              [at0, bt, WALL_FOOT],
               region.swell,
               PAD,
               GLOSS,
@@ -297,7 +299,7 @@ export function* cooking(s: Skin, fine: boolean): Generator<undefined, Recipe, u
             );
             add(
               [a, b, a],
-              [at0, 0.0015, 0.0015],
+              [at0, WALL_FOOT, WALL_FOOT],
               region.swell,
               PAD,
               GLOSS,

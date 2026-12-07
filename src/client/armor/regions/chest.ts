@@ -1,4 +1,21 @@
 import { smooth, twin } from './types';
+import {
+  ARMHOLE_DROP,
+  BELLY_H,
+  BELLY_W,
+  BELLY_Y,
+  CHEST_TOP,
+  CUP_OVER,
+  CUP_UNDER,
+  CUP_W,
+  CUP_X,
+  NECK_TURN,
+  NECK_V,
+  PEC_FADE,
+  PEC_RISE,
+  PEC_W,
+  PEC_X,
+} from '../data/regions';
 
 /**
  * The chest plate's pecs (the user, 2026-11-10: fuller toward the bottom, then the round part too
@@ -8,9 +25,9 @@ import { smooth, twin } from './types';
 export const PEC = 0.011;
 export const pecs = (x: number, y: number) =>
   PEC *
-  Math.exp(-(((Math.abs(x) - 0.072) / 0.06) ** 2)) *
-  smooth(1.3, 1.36, y) *
-  (1 - smooth(1.41, 1.48, y));
+  Math.exp(-(((Math.abs(x) - PEC_X) / PEC_W) ** 2)) *
+  smooth(PEC_RISE[0], PEC_RISE[1], y) *
+  (1 - smooth(PEC_FADE[0], PEC_FADE[1], y));
 
 /**
  * The woman's chest plate (the user, 2026-11-11: a more feminine armour, with the chest; until then
@@ -21,10 +38,13 @@ export const CUP = 0.014;
 /** The cups' fullest height, 3 mm under the bust's (BUST_Y, skin.ts). */
 export const CUP_Y = 1.367;
 export const bust = (x: number, y: number) =>
-  CUP * twin(x, 0.068, 0.038) * Math.exp(-(((y - CUP_Y) / (y < CUP_Y ? 0.036 : 0.06)) ** 2));
+  CUP *
+  twin(x, CUP_X, CUP_W) *
+  Math.exp(-(((y - CUP_Y) / (y < CUP_Y ? CUP_UNDER : CUP_OVER)) ** 2));
 
 /** The chest plate's top at angle a round the trunk (degrees, 0 the front): the neck's V. */
-export const chestTop = (a: number) => 1.5 - 0.045 * Math.cos((a * Math.PI * 1.4) / 180) ** 2;
+export const chestTop = (a: number) =>
+  CHEST_TOP - NECK_V * Math.cos((a * Math.PI * NECK_TURN) / 180) ** 2;
 
 /**
  * The chest plate's armholes (the user, 2026-11-12: a triangle came through the plate under the
@@ -44,7 +64,7 @@ export const chestHigh = (a: number) => {
   const t = Math.min(Math.max((q - r0) / (r1 - r0), 0), 1);
   return (
     top -
-    (top - ARMPIT.low) * smooth(ARMPIT.a[0], ARMPIT.a[1], q) ** 0.7 -
+    (top - ARMPIT.low) * smooth(ARMPIT.a[0], ARMPIT.a[1], q) ** ARMHOLE_DROP -
     ARMPIT.r * (1 - Math.sqrt(1 - t * t))
   );
 };
@@ -66,7 +86,7 @@ export const GAP = 0.02;
  */
 export const BELLY = { y: 1.035, a: 60, round: 0.075, dome: 0.007 };
 export const belly = (x: number, y: number) =>
-  BELLY.dome * Math.max(0, 1 - (x / 0.15) ** 2 - ((y - 1.085) / 0.1) ** 2);
+  BELLY.dome * Math.max(0, 1 - (x / BELLY_W) ** 2 - ((y - BELLY_Y) / BELLY_H) ** 2);
 
 /**
  * The chest plate's bottom (the user, 2026-11-13: dipped at the middle; 2026-11-14: the belly's

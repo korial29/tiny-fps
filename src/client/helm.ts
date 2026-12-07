@@ -8,7 +8,7 @@
 import { TAU } from '../shared/physics';
 import { face, pow, sheet } from './helmet/maths';
 import type { Spot } from './helmet/maths';
-import { GLOSS, SHINE, cross, place } from './mesh';
+import { GLOSS, SHINE, cross, place, sub, unit } from './mesh';
 import type { Vec3 } from './mesh';
 import { turn } from './rig';
 import type { Quat } from './rig';
@@ -62,6 +62,37 @@ const PALE = [0.74, 0.76, 0.8];
 const GLASS = [0.02, 0.025, 0.035];
 /** Tinted with the team's colour when drawn. */
 const TEAM = [1, 1, 1];
+/** The slit widens from the nose to its ends this sharply (an exponent). */
+const SLIT_SHARP = 1.5;
+/** A band across the dome (strip()) in rows at these shares of its height, -1 to 1. */
+const ACROSS = [-1, -0.5, 0, 0.5, 1];
+/** The slot and the cheeks start this far over the dome's lip; the cheek plates down to this far over it. */
+const OVER_LIP = 0.004;
+const CHEEK_LIP = 0.002;
+/** The cheek's top falls to the back up to this far round (of its outline's u). */
+const CHEEK_BACK = 1.1;
+/** The V's hollow: its three faces' shades of the white, the left, the right and the top. */
+const PIT_SHADES = [0.62, 0.8, 0.7];
+/** The crest runs over the top this far under the dome's crown. */
+const CREST_UNDER = 0.004;
+/**
+ * The ear cap: its rim sunk this far in the dome, its lens this far out and this share of its
+ * radius; the stalk this far back of its middle (a share of the radius), this half thick; the sight
+ * on it this half wide, its top under and over the stalk's, this far ahead.
+ */
+const EAR_SINK = 0.01;
+const LENS_OUT = 0.003;
+const LENS = 0.55;
+const STALK_BACK = 0.45;
+const STALK_HALF = 0.004;
+const SIGHT_HALF = 0.006;
+const SIGHT_LOW = 0.012;
+const SIGHT_HIGH = 0.006;
+const SIGHT_AHEAD = 0.03;
+/** The glass hides what lies this far behind it. */
+const UNDER_GLASS = -0.002;
+/** The dark ring under the lip in to the neck: this share of the lip's size. */
+const NECK_IN = 0.62;
 
 /** How far out the dome is at height y, as a share of its half width and depth. */
 const girth = (y: number) => {
@@ -83,12 +114,6 @@ export const dome = (a: number, y: number): Vec3 => {
     y,
     DOME.c[2] - DOME.r[2] * h * pow(Math.cos(a), 2 / p),
   ];
-};
-
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const unit = (v: Vec3): Vec3 => {
-  const l = Math.hypot(...v) || 1;
-  return [v[0] / l, v[1] / l, v[2] / l];
 };
 
 /** The dome's top: under it the surface is taken by height, at it by its one point. */
@@ -122,7 +147,7 @@ const strip = (rows: Spot[][], col: number[], layer: number, out: number[]) => {
 /** The slit's half height at the turn `a`: tall at the nose, thin at its ends. */
 export const slit = (a: number) => {
   const t = Math.min(Math.abs(a) / TEE.round, 1);
-  return TEE.h[0] + (TEE.h[1] - TEE.h[0]) * t ** 1.5;
+  return TEE.h[0] + (TEE.h[1] - TEE.h[0]) * t ** SLIT_SHARP;
 };
 
 /** The turn at which the slot's edge is at height y: the dome's front is not a circle. */
@@ -147,18 +172,18 @@ const tee = (grow: number, off: number, n: number, col: number[], layer: number)
   const round = TEE.round + grow / DOME.r[2];
   const turns = Array.from({ length: n + 1 }, (_, i) => -round + (2 * round * i) / n);
   strip(
-    [-1, -0.5, 0, 0.5, 1].map(k => turns.map(a => onDome(a, TEE.y + k * (slit(a) + grow), off))),
+    ACROSS.map(k => turns.map(a => onDome(a, TEE.y + k * (slit(a) + grow), off))),
     col,
     layer,
     out,
   );
   const rows = Math.max(3, n >> 2);
-  const [low, high] = [DOME.rim + 0.004 - grow, TEE.y];
+  const [low, high] = [DOME.rim + OVER_LIP - grow, TEE.y];
   strip(
     Array.from({ length: rows + 1 }, (_, r) => {
       const y = low + ((high - low) * r) / rows;
       const a = slotTurn(y, TEE.slot + grow);
-      return [-1, -0.5, 0, 0.5, 1].map(k => onDome(a * k, y, off));
+      return ACROSS.map(k => onDome(a * k, y, off));
     }),
     col,
     layer,
@@ -169,8 +194,8 @@ const tee = (grow: number, off: number, n: number, col: number[], layer: number)
 
 /** The cheek's outline at (u, v): u 0 at the slot's frame to 1 round toward the ear, v 0 at the lip to 1 under the slit, its top falling to the back. */
 const outline = (u: number, v: number): [a: number, y: number] => {
-  const low = DOME.rim + 0.004;
-  const y0 = TEE.y - slit(0) - TEE.frame - CHEEK.gap - CHEEK.fall * Math.min(u, 1.1) ** 2;
+  const low = DOME.rim + OVER_LIP;
+  const y0 = TEE.y - slit(0) - TEE.frame - CHEEK.gap - CHEEK.fall * Math.min(u, CHEEK_BACK) ** 2;
   const y = low + (y0 - low) * v;
   const a0 = slotTurn(y, TEE.slot + TEE.frame + CHEEK.gap);
   return [a0 + (CHEEK.round - a0) * u, y];
@@ -245,9 +270,9 @@ const cheek = (sx: number, out: number[]) => {
   ];
   const K: [number, number, number] = [PIT.at[0], PIT.at[1], PIT.depth];
   const faces: [[number, number, number][], number[]][] = [
-    [[corners[0], corners[1], K], WHITE.map(c => c * 0.62)],
-    [[corners[0], K, corners[2]], WHITE.map(c => c * 0.8)],
-    [[corners[1], corners[2], K], WHITE.map(c => c * 0.7)],
+    [[corners[0], corners[1], K], WHITE.map(c => c * PIT_SHADES[0])],
+    [[corners[0], K, corners[2]], WHITE.map(c => c * PIT_SHADES[1])],
+    [[corners[1], corners[2], K], WHITE.map(c => c * PIT_SHADES[2])],
   ];
   for (const [[A, B, C], col] of faces) {
     const P = (i: number, j: number): Vec3 => {
@@ -314,7 +339,7 @@ const cheek = (sx: number, out: number[]) => {
       const k = r / RINGS;
       const [u, v] = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
       const [ang, y] = outline(u, v);
-      return onDome(sx * ang, Math.max(y, DOME.rim + 0.002), FLUSH);
+      return onDome(sx * ang, Math.max(y, DOME.rim + CHEEK_LIP), FLUSH);
     }),
   );
   strip(rings, WHITE, GLOSS, out);
@@ -322,14 +347,14 @@ const cheek = (sx: number, out: number[]) => {
 
 /** The crest: up the front from over the slit, over the top and down the back to the dome's middle. */
 const crest = (n: number) => {
-  const high = TOP - 0.004;
+  const high = TOP - CREST_UNDER;
   const ys = Array.from({ length: n + 1 }, (_, i) => i / n);
   const rows = [
     ...ys.map(t => [CREST.from + (high - CREST.from) * t, 0] as const),
     ...ys.map(t => [high + (DOME.c[1] - high) * t, 1] as const),
   ].map(([y, back]) => {
     const a = slotTurn(y, CREST.w);
-    return [-1, -0.5, 0, 0.5, 1].map(k => onDome(back ? Math.PI - a * k : a * k, y, CREST.off));
+    return ACROSS.map(k => onDome(back ? Math.PI - a * k : a * k, y, CREST.off));
   });
   return strip(rows, TEAM, GLOSS, []);
 };
@@ -337,7 +362,7 @@ const crest = (n: number) => {
 /** A round cap on the ear at side `sx` (1 the right), and on the right one the stalk and its sight. */
 const ear = (sx: number, n: number, out: number[]) => {
   const [c] = onDome((sx * TAU) / 4, EAR.y);
-  const x0 = c[0] - sx * 0.01;
+  const x0 = c[0] - sx * EAR_SINK;
   const x1 = c[0] + sx * EAR.t;
   const ring = (x: number, r: number, m: (t: number) => Vec3): Spot[] =>
     Array.from({ length: n }, (_, i) => {
@@ -347,9 +372,9 @@ const ear = (sx: number, n: number, out: number[]) => {
   const side = (t: number): Vec3 => [0, Math.sin(t), Math.cos(t)];
   const flat = (): Vec3 => [sx, 0, 0];
   sheet([ring(x0, EAR.r, side), ring(x1, EAR.r, side)], WHITE, GLOSS, out);
-  sheet([ring(x1, EAR.r, flat), ring(x1 + sx * 0.003, EAR.r * 0.55, flat)], PALE, GLOSS, out);
+  sheet([ring(x1, EAR.r, flat), ring(x1 + sx * LENS_OUT, EAR.r * LENS, flat)], PALE, GLOSS, out);
   sheet(
-    [ring(x1 + sx * 0.003, EAR.r * 0.55, flat), [[[x1 + sx * 0.003, c[1], c[2]], flat()]]],
+    [ring(x1 + sx * LENS_OUT, EAR.r * LENS, flat), [[[x1 + sx * LENS_OUT, c[1], c[2]], flat()]]],
     IRON,
     -1,
     out,
@@ -379,11 +404,11 @@ const ear = (sx: number, n: number, out: number[]) => {
         q(k, -1, [lo[u], hi[u]], [lo[v], hi[v]]);
       }
     };
-    const z = c[2] + EAR.r * 0.45;
-    box([x1 - 0.004, c[1], z - EAR.w], [x1 + 0.004, c[1] + EAR.stalk, z + EAR.w]);
+    const z = c[2] + EAR.r * STALK_BACK;
+    box([x1 - STALK_HALF, c[1], z - EAR.w], [x1 + STALK_HALF, c[1] + EAR.stalk, z + EAR.w]);
     box(
-      [x1 - 0.006, c[1] + EAR.stalk - 0.012, z - 0.03],
-      [x1 + 0.006, c[1] + EAR.stalk + 0.006, z + EAR.w],
+      [x1 - SIGHT_HALF, c[1] + EAR.stalk - SIGHT_LOW, z - SIGHT_AHEAD],
+      [x1 + SIGHT_HALF, c[1] + EAR.stalk + SIGHT_HIGH, z + EAR.w],
     );
   }
 };
@@ -431,7 +456,7 @@ const kit = (lod: number): Kit => {
   for (let i = 0; i < whole.length; i += 30) {
     const hidden = [0, 10, 20].every(j => {
       const [x, y, z] = whole.slice(i + j, i + j + 3);
-      return glazed(Math.atan2(x - DOME.c[0], DOME.c[2] - z), y, -0.002);
+      return glazed(Math.atan2(x - DOME.c[0], DOME.c[2] - z), y, UNDER_GLASS);
     });
     // In the V's hollows, where they are drawn, the dome is theirs: the triangles with a corner in one (their skirts cover the rest).
     // Under the patches round the V's, where they are drawn, the dome is theirs.
@@ -449,7 +474,7 @@ const kit = (lod: number): Kit => {
   const neck = ring(DOME.rim).map(
     ([p]) =>
       [
-        [p[0] * 0.62, DOME.rim + 0.004, DOME.c[2] + (p[2] - DOME.c[2]) * 0.62],
+        [p[0] * NECK_IN, DOME.rim + OVER_LIP, DOME.c[2] + (p[2] - DOME.c[2]) * NECK_IN],
         [0, -1, 0],
       ] as Spot,
   );

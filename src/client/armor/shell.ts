@@ -7,6 +7,44 @@
 // white, with a wall down to the skin round the plate's edge as its thickness. So a plate has the
 // body's own shape and bends with it.
 
+import { cross, unit } from '../mesh';
+import type { Vec3 } from '../mesh';
+import { bell } from '../shape/bell';
+import { rng } from '../../shared/maths/rng';
+import { BUST_OVER, BUST_UNDER, BUST_W, BUST_X, FACING as BUST_FACING } from '../skin/data/pose';
+import {
+  ARMHOLE_FROM,
+  ARMHOLE_TO,
+  BLEND,
+  BUST_ROUND,
+  CAST_OVER,
+  CEIL,
+  CLEAR,
+  DEPTH_HIGH,
+  DEPTH_LOW,
+  DOME,
+  FACING,
+  FIT,
+  FIT_H,
+  FIT_Y,
+  FLOOR,
+  HALVINGS,
+  SAMPLE_HIGH,
+  SAMPLE_LOW,
+  SLIM,
+  SPLIT_FROM,
+  SPLIT_TO,
+  SWELL,
+  SWELL_TOP,
+  TILT_FROM,
+  TILT_TO,
+  UNDER_TOP,
+  UNDER_TOP_TO,
+  UNMOULDED,
+} from './data/shell';
+
+// The names importers take from here.
+export { DOME, SLIM, SWELL } from './data/shell';
 import { BUST, BUST_Y, body } from '../skin/pose';
 import type { Skin } from '../skin/lofts';
 import { TURN } from './types';
@@ -18,42 +56,22 @@ import { REGIONS, OFF, partOf } from './regions/table';
 import type { Region } from './regions/types';
 import { LIMITS } from './clip';
 
-export const seeded = (seed: number) => () => {
-  seed = (seed + 0x6d2b79f5) | 0;
-  let z = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-  z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z;
-  return ((z ^ (z >>> 14)) >>> 0) / 2 ** 32;
-};
+/** The kit's rng() (mulberry32), under the name the scratches take from here. */
+export const seeded = rng;
 
 /** The region as the skin's build wears it: the woman's chest plate has her own swell. */
 export const shaped = (g: Region, s: Skin): Region =>
   s.b && g.swell === pecs ? { ...g, swell: bust } : g;
 
-export const bell = (a: number, w: number) => Math.exp(-((a / w) ** 2));
-const unit = (x: number, y: number, z: number) => {
-  const n = Math.hypot(x, y, z) || 1;
-  return [x / n, y / n, z / n];
-};
-
-/**
- * The share of the skin a moulded plate may come closer to than OFF, how close it comes to any and
- * how far it stands off at most, and the least the skin must face out from the trunk's axis (the
- * cosine) to be moulded: the eye's skin (body(2)) closes the trunk with a cap over the shoulders
- * whose normals point up, and set off to the shell along them the plate rose over the head (the
- * user, 2026-11-12, climbing: "the legs go up").
- */
-const [CLEAR, FLOOR, CEIL, FACING] = [0.03, 0.004, 0.08, 0.5];
-/** The ninja's plates: facing out under the first, set off as unmoulded; over the second, wholly on the shell. */
-const BLEND = [0.3, 0.6];
-/** How far round from the front the shell is fitted (radians): past it its polynomial runs wild. */
-const FIT = 1.35;
+// The kit's bell(), under the name the armour's pieces take from here.
+export { bell };
 
 const shells = new Map<number, Shell>();
 
 /** The fit's terms: even powers of the angle round the axis by powers of the height. */
 const [POW_A, POW_Y] = [4, 5];
 const fitAt = (w: number[], a: number, y: number) => {
-  const [a2, h] = [a * a, (y - 1.35) / 0.2];
+  const [a2, h] = [a * a, (y - FIT_Y) / FIT_H];
   let [sum, pa] = [0, 1];
   for (let i = 0, p = 0; i < POW_A; i++, pa *= a2) {
     let py = pa;
@@ -68,9 +86,9 @@ const fitAt = (w: number[], a: number, y: number) => {
 const sag = (b: number, x: number, y: number, ahead: number) =>
   b
     ? BUST *
-      Math.min(Math.max(ahead * 1.6, 0), 1) *
-      bell(Math.abs(x) - 0.066, 0.05) *
-      bell(y - BUST_Y, y < BUST_Y ? 0.042 : 0.065)
+      Math.min(Math.max(ahead * BUST_FACING, 0), 1) *
+      bell(Math.abs(x) - BUST_X, BUST_W) *
+      bell(y - BUST_Y, y < BUST_Y ? BUST_UNDER : BUST_OVER)
     : 0;
 
 /**
@@ -80,26 +98,17 @@ const sag = (b: number, x: number, y: number, ahead: number) =>
 const bustR = (b: number, a: number, r: number, y: number) =>
   b
     ? BUST *
-      smooth(0, 0.625, Math.cos(a)) *
-      twin(r * Math.sin(a), 0.066, 0.05) *
-      bell(y - BUST_Y, y < BUST_Y ? 0.042 : 0.065) *
+      smooth(0, BUST_ROUND, Math.cos(a)) *
+      twin(r * Math.sin(a), BUST_X, BUST_W) *
+      bell(y - BUST_Y, y < BUST_Y ? BUST_UNDER : BUST_OVER) *
       Math.cos(a)
     : 0;
 
-/**
- * Her breasts on the shell (the user, 2026-11-12: a uniform dome each, a little bigger): a round
- * dome each side, `h` out at its middle (x, y) and falling to nothing `r` away, smooth at its rim;
- * it stands in for the skin's bust and bust()'s cups.
- */
-export const DOME = { x: 0.07, y: 1.362, r: 0.078, h: 0.05 };
 export const dome = (x: number, y: number) =>
   [x - DOME.x, x + DOME.x].reduce((sum, dx) => {
     const q = 1 - (dx * dx + (y - DOME.y) ** 2) / DOME.r ** 2;
     return sum + DOME.h * Math.max(0, q) ** 2;
   }, 0);
-/** The ninja's vest has them a little smaller (the user, 2026-11-13): this much of their height. */
-export const SLIM = 0.65;
-
 const polar = (z0: number, x: number, z: number) => [Math.atan2(x, z0 - z), Math.hypot(x, z - z0)];
 
 /** The skin's radius at a point of the man's rest skin, its normal's z given: hers has the bust on. */
@@ -107,15 +116,6 @@ const skinR = (b: number, z0: number, x: number, y: number, z: number, nz: numbe
   const [a, r] = polar(z0, x, z);
   return r + sag(b, x, y, -nz) * Math.cos(a);
 };
-
-/**
- * The marine's chest shell swells toward the shoulders (the user, 2026-11-13: the plate on over the
- * top of the pecs, near the shoulders): there the shoulder's skin stands out of the trunk's, and a
- * plate held off it stood a step over the plate under the split. `out` more, from the first angle
- * `a` (degrees) to the second and the first height `y` to the second, so the two are one surface;
- * less again up to the collar piece (`top`), which it would cover.
- */
-export const SWELL = { out: 0.008, a: [32, 52], y: [1.33, 1.41], top: [1.44, 1.5] };
 
 /** The shell's radius at angle a and height y, its clearance left out. */
 const rawR = (b: number, gi: number, w: number[], a: number, y: number) => {
@@ -127,7 +127,7 @@ const rawR = (b: number, gi: number, w: number[], a: number, y: number) => {
     : SWELL.out *
       smooth(SWELL.a[0], SWELL.a[1], (Math.abs(a) * 180) / Math.PI) *
       smooth(SWELL.y[0], SWELL.y[1], y) *
-      (1 - 0.6 * smooth(SWELL.top[0], SWELL.top[1], y));
+      (1 - SWELL_TOP * smooth(SWELL.top[0], SWELL.top[1], y));
   return f + out + (swell ? swell(f * Math.sin(a), y, 0) : 0) * (b && REGIONS[gi].alone ? SLIM : 1);
 };
 
@@ -160,7 +160,7 @@ const shellOf = (b: number, gi: number): Shell => {
         const p = [0, 1, 2, 5].map(j =>
           [0, 1, 2].reduce((sum, q) => sum + v[t[k * 3 + q] * 6 + j] * c[q], 0),
         );
-        if (p[1] > 1.15 && p[1] < 1.55) {
+        if (p[1] > SAMPLE_LOW && p[1] < SAMPLE_HIGH) {
           pts.push(p);
         }
       }
@@ -168,7 +168,7 @@ const shellOf = (b: number, gi: number): Shell => {
   }
   let [front, back] = [Infinity, -Infinity];
   for (const p of pts) {
-    if (p[1] > 1.2 && p[1] < 1.5) {
+    if (p[1] > DEPTH_LOW && p[1] < DEPTH_HIGH) {
       front = Math.min(front, p[2]);
       back = Math.max(back, p[2]);
     }
@@ -251,13 +251,13 @@ export const moulding = (s: Skin, gi: number) => {
     // The rest normal of the skin as drawn, the build's own: the plate is set off along it. A
     // corner on the rim of a hole has its own the other way (`turned`, cooking()).
     const o = unit(
-      ...([0, 1, 2].map(j =>
+      [0, 1, 2].map(j =>
         [0, 1, 2].reduce(
           (sum, q) =>
             sum + s.v[t[k * 3 + q] * 6 + 3 + j] * c[3 + q] * (turned & (TURN << q) ? -(j != 1) : 1),
           0,
         ),
-      ) as [number, number, number]),
+      ) as Vec3,
     );
     // The ninja's plate eases from the skin onto the shell over BLEND rather than at FACING: the
     // switch stepped his breastplate's surface and outline over her cups by the armholes (the
@@ -271,7 +271,7 @@ export const moulding = (s: Skin, gi: number) => {
       return m;
     }
     // Her bust is on the skin as drawn (retarget(), by the man's normal): the plate starts from it.
-    const base = [x, y, z - sag(b, x, y, -unit(c[6], c[7], c[8])[2])];
+    const base = [x, y, z - sag(b, x, y, -unit([c[6], c[7], c[8]])[2])];
     // Onto the shell where the normal meets it, not where it leaves the skin: on her bust the
     // normals fan out, and the plate set off by the gap at its foot was uneven (the user, 2026-11-13).
     /** How far the shell is past the point `d` along the normal, and the shell there. */
@@ -288,8 +288,8 @@ export const moulding = (s: Skin, gi: number) => {
     // shoulder's skin turns its normal off the trunk's, and his plate set off by it stood 3 to 5 mm
     // over the plate under the split, a line across it (the user, 2026-11-17): there, halving.
     const f0 = facing(x, z, o);
-    const tilt = b ? 1 : smooth(0.97, 0.9, f0);
-    for (let i = 0; tilt > 0 && i < 12; i++) {
+    const tilt = b ? 1 : smooth(TILT_FROM, TILT_TO, f0);
+    for (let i = 0; tilt > 0 && i < HALVINGS; i++) {
       const m = (lo + hi) / 2;
       [g, a, R, py] = gap(m);
       if (g > 0) {
@@ -310,11 +310,7 @@ export const moulding = (s: Skin, gi: number) => {
     // The shell's normal: its slope round the axis crossed with its slope up it.
     const Pa = [Ra * sa + R * ca, 0, -Ra * ca + R * sa];
     const Py = [Ry * sa, 1, -Ry * ca];
-    const N = unit(
-      Pa[1] * Py[2] - Pa[2] * Py[1],
-      Pa[2] * Py[0] - Pa[0] * Py[2],
-      Pa[0] * Py[1] - Pa[1] * Py[0],
-    );
+    const N = unit(cross(Pa as Vec3, Py as Vec3));
     const out = N[0] * sa - N[2] * ca >= 0 ? N : N.map(q => -q);
     // By the armhole, back down onto the skin over the last centimetres under the plate's edge
     // (the user, 2026-11-17): there the skin hollows under the arm, centimetres under the shell,
@@ -325,14 +321,14 @@ export const moulding = (s: Skin, gi: number) => {
     const deg = (a * 180) / Math.PI;
     const arm =
       REGIONS[gi].high === chestHigh
-        ? smooth(30, 50, Math.abs(deg)) *
-          (1 - smooth(0.005, 0.05, chestHigh(deg) - y)) *
-          (1 - smooth(1.385, 1.405, y))
+        ? smooth(ARMHOLE_FROM, ARMHOLE_TO, Math.abs(deg)) *
+          (1 - smooth(UNDER_TOP, UNDER_TOP_TO, chestHigh(deg) - y)) *
+          (1 - smooth(SPLIT_FROM, SPLIT_TO, y))
         : 0;
     const keep = (1 - arm) * (blend ? smooth(BLEND[0], BLEND[1], f0) : 1);
     const m = [
       // Down to OFF at the ninja's blend's foot, as set off unmoulded there.
-      (blend ? OFF : 1.5 * OFF) + (d - (blend ? OFF : 1.5 * OFF)) * keep,
+      (blend ? OFF : UNMOULDED * OFF) + (d - (blend ? OFF : UNMOULDED * OFF)) * keep,
       (o[0] - out[0]) * keep,
       (o[1] - out[1]) * keep,
       (o[2] - out[2]) * keep,
@@ -348,7 +344,7 @@ export const moulding = (s: Skin, gi: number) => {
 const castR = (t: number, y: number, side: number) => {
   const [y0, y1, y2] = CAST.y;
   const k = y < y1 ? 0 : 1;
-  const f = Math.min(Math.max((y - (k ? y1 : y0)) / (k ? y2 - y1 : y1 - y0), 0), k ? 1.2 : 1);
+  const f = Math.min(Math.max((y - (k ? y1 : y0)) / (k ? y2 - y1 : y1 - y0), 0), k ? CAST_OVER : 1);
   const [ax, az] = [CAST.x, CAST.z].map(v => v[k] + (v[k + 1] - v[k]) * f);
   const [c, s] = [Math.cos(t), Math.sin(t)];
   const r = (Math.abs(c / ax) ** CAST.n + Math.abs(s / az) ** CAST.n) ** (-1 / CAST.n);
@@ -365,13 +361,13 @@ export const casting = (s: Skin) => {
     const [x, y, z] = c;
     const side = Math.sign(x) || 1;
     const o = unit(
-      ...([0, 1, 2].map(j =>
+      [0, 1, 2].map(j =>
         [0, 1, 2].reduce(
           (sum, q) =>
             sum + s.v[t[k * 3 + q] * 6 + 3 + j] * c[3 + q] * (turned & (TURN << q) ? -(j != 1) : 1),
           0,
         ),
-      ) as [number, number, number]),
+      ) as Vec3,
     );
     const dx = x * side - CAST.cx;
     const a = Math.atan2(z, dx);
@@ -385,11 +381,7 @@ export const casting = (s: Skin) => {
     const [p0, p1, h0, h1] = [at(a - e, y), at(a + e, y), at(a, y - e), at(a, y + e)];
     const ta = p1.map((v, j) => v - p0[j]);
     const ty = h1.map((v, j) => v - h0[j]);
-    let N = unit(
-      ta[1] * ty[2] - ta[2] * ty[1],
-      ta[2] * ty[0] - ta[0] * ty[2],
-      ta[0] * ty[1] - ta[1] * ty[0],
-    );
+    let N: number[] = unit(cross(ta as Vec3, ty as Vec3));
     if (N[0] * side * Math.cos(a) + N[2] * Math.sin(a) < 0) {
       N = N.map(v => -v);
     }

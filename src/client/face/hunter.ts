@@ -23,6 +23,7 @@ import {
   PUPIL,
   WHITE,
 } from './constants';
+import { CHIN_NARROW, HUNTER_DOME_H, HUNTER_DOME_Y, HUNTER_W, MANDIBLES, MID } from './data';
 
 // The Hunter's pixel art, left halves mirrored: k outline, a and b a spike's shade and light, s and
 // l his hide and its light, w a tusk, g his gums, r his throat.
@@ -119,18 +120,18 @@ export const hunter = (n: number): Uint8Array => {
   // The head: a dome, cheeks, the mandibles (flared wide when open) and the chin.
   const hw = (y: number) =>
     y < 13
-      ? 6.5 * Math.sqrt(Math.max(0, 1 - ((y - 12) / 9) ** 2))
+      ? HUNTER_W * Math.sqrt(Math.max(0, 1 - ((y - HUNTER_DOME_Y) / HUNTER_DOME_H) ** 2))
       : y < 17
-        ? 6.5
+        ? HUNTER_W
         : y < 24
           ? open
-            ? 8.5
-            : 6.5
-          : 30 - y - 0.5 - (y - 24) * 0.5;
+            ? MANDIBLES
+            : HUNTER_W
+          : 30 - y - 0.5 - (y - 24) * CHIN_NARROW;
   for (let y = 3; y < 27; y++) {
     const w = hw(y);
     for (let x = 0; x < FW; x++) {
-      const d = Math.abs(x - 11.5);
+      const d = Math.abs(x - MID);
       if (d < w) {
         put(x, y, d > w - 1 || y == 26 ? LINE : skin);
       }
@@ -192,7 +193,7 @@ export const hunter = (n: number): Uint8Array => {
   put(10 + t, 15, LINE);
   put(13 + t, 15, LINE);
   // The mandibles and the mouth between them.
-  const m = 11.5 + t;
+  const m = MID + t;
   const at = (dx: number, y: number, c: number) => {
     put(Math.floor(m - dx), y, c);
     put(Math.ceil(m + dx), y, c);

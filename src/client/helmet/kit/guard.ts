@@ -2,6 +2,7 @@ import type { Vec3 } from '../../mesh';
 import { GUARD, GUARD_E, PALE, VENT } from '../constants';
 import { guard, guardAt, guardOf, loft, quad, sub, unit, wide } from '../maths';
 import { cross } from '../../mesh';
+import { GUARD_CAP, VENTS, VENT_H, VENT_OUT } from '../data';
 
 /** Builds the guard over the mouth, `n` points round, into `out`. */
 export const guardPart = (n: number, out: number[]) => {
@@ -17,8 +18,8 @@ export const guardPart = (n: number, out: number[]) => {
     n,
     steps,
     [
-      [0, top[0] + 0.003, (top[3] + top[4]) / 2],
-      [0, low[0] - 0.003, (low[3] + low[4]) / 2],
+      [0, top[0] + GUARD_CAP, (top[3] + top[4]) / 2],
+      [0, low[0] - GUARD_CAP, (low[3] + low[4]) / 2],
     ],
     PALE,
     out,
@@ -34,18 +35,12 @@ export const ventsPart = (out: number[]) => {
     const [, , , front, back] = g;
     const [zc, d] = [(front + back) / 2, (back - front) / 2];
     const x = k * wide(g, front);
-    return [x, y, zc - d * Math.max(1 - Math.abs(k) ** GUARD_E, 0) ** (1 / GUARD_E) - 0.0025];
+    return [x, y, zc - d * Math.max(1 - Math.abs(k) ** GUARD_E, 0) ** (1 / GUARD_E) - VENT_OUT];
   };
   const PIECES = 6;
   // And a short one over them, at the box's top.
-  for (const [y, span] of [
-    [0.028, 0.38],
-    [-0.012, 0.72],
-    [-0.03, 0.72],
-    [-0.048, 0.72],
-    [-0.066, 0.72],
-  ]) {
-    const [y0, y1] = [y - 0.0032, y + 0.0032];
+  for (const [y, span] of VENTS) {
+    const [y0, y1] = [y - VENT_H, y + VENT_H];
     for (let i = 0; i < PIECES; i++) {
       const [k0, k1] = [-span + (2 * span * i) / PIECES, -span + (2 * span * (i + 1)) / PIECES];
       const q = [on(k0, y0), on(k1, y0), on(k1, y1), on(k0, y1)];

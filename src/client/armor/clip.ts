@@ -2,6 +2,7 @@ import type { Corner } from './types';
 import { PART } from './regions/types';
 import { REGIONS } from './regions/table';
 import type { Region } from './regions/types';
+import { SPAN_PAD } from './data/plates';
 
 /** The angle of the rest point (x, z) round the region's middle line, degrees: + outward on a limb, toward +x on the trunk; from the region's face. */
 export const angle = (g: Region, x: number, z: number) => {
@@ -97,7 +98,7 @@ export const BITS = 9;
 
 export const LIMITS = REGIONS.map(g => limits(g));
 /** Each region's heights, to pass over the triangles out of all reach at once. */
-export const SPANS = REGIONS.map(g => [g.y[0] - 0.003, g.y[1] + 0.003]);
+export const SPANS = REGIONS.map(g => [g.y[0] - SPAN_PAD, g.y[1] + SPAN_PAD]);
 
 /** How many scratches the plates have close up, and their colours: worn to the grey, or paler. */
 export const SCRATCHES = 110;

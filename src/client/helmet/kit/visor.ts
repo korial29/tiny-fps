@@ -2,6 +2,7 @@ import { SHINE } from '../../mesh';
 import { GREY, LIFT, RIM, TINT, VISOR } from '../constants';
 import { band, edge, onShell, sheet } from '../maths';
 import type { Spot } from '../maths';
+import { RIM_FOOT, RIM_IN, RIM_LIP, VISOR_ROWS } from '../data';
 
 /** Builds the visor's tinted plate, `n` points round. */
 export const visorPart = (n: number): number[] => {
@@ -15,7 +16,12 @@ export const visorPart = (n: number): number[] => {
       return onShell(v, mv + ((y - m) / h) * hv * s, LIFT);
     });
   return sheet(
-    [[onShell(VISOR.c[0], VISOR.c[1], LIFT)], scaled(0.35), scaled(0.7), scaled(1)],
+    [
+      [onShell(VISOR.c[0], VISOR.c[1], LIFT)],
+      scaled(VISOR_ROWS[0]),
+      scaled(VISOR_ROWS[1]),
+      scaled(1),
+    ],
     TINT,
     SHINE,
   );
@@ -35,10 +41,10 @@ export const rimPart = (n: number, level: number): number[] => {
   return level > 0
     ? sheet(
         [
-          ring(RW + RB * 0.6, () => 0),
-          ring(0.004, height),
+          ring(RW + RB * RIM_FOOT, () => 0),
+          ring(RIM_LIP, height),
           ring(0, height),
-          ring(-0.0005, () => LIFT),
+          ring(RIM_IN, () => LIFT),
         ],
         GREY,
         -1,

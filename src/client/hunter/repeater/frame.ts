@@ -1,5 +1,6 @@
 // Where the Hunter's wrist laser lies on his right forearm, and its barrels' turn. No DOM.
 import type { Vec3 } from '../../mesh';
+import { blend } from '../../shape/vec';
 import { REPEATER_COOL, REPEATER_REST } from '../../../shared/repeater/constants';
 import { BORE, BODY, BEAT, COAST } from './data';
 export { BORE, BREECH, TIP, MUZZLE, BODY, SLIDE } from './data';
@@ -21,7 +22,7 @@ export const section = (y: number): number[] => {
   );
   const [a, b] = [BODY[i - 1], BODY[i]];
   const k = Math.min(1, Math.max(0, (-y - a[0]) / (b[0] - a[0])));
-  return a.map((v, j) => v + (b[j] - v) * k);
+  return blend(a, b, k);
 };
 
 /** Beats they take to stop: one more barrel has gone by when the next salvo starts, so they do not jump. */

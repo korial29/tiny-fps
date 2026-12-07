@@ -1,14 +1,14 @@
 // The rocket launcher's finishes: blue steel greys and one orange part. The painted parts are on
 // GLOSS: drawn worn (Draw.w), the shader scuffs them with grime, chips and scratches, as the Hunter's pistol.
+import { blend } from '../../shape/vec';
 import { GLOSS } from '../../mesh';
-import { mix } from '../loft';
 import type { Paint } from '../loft';
 
 /** A flat colour, darker where it faces down, on `layer`. */
 const coat =
   (rgb: number[], layer: number = GLOSS): Paint =>
   (_, n) => {
-    const [r, g, b] = mix(
+    const [r, g, b] = blend(
       rgb.map(c => c * 0.55),
       rgb,
       Math.min(1, n[1] * 0.6 + 0.7),

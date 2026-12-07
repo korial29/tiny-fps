@@ -8,7 +8,8 @@ import { spine } from './back';
 import type { Grip } from './back';
 import { axes } from '../../katana/sword';
 import { drift, ring, swell, tremble } from './flex';
-import { along, num, off, X } from './helpers';
+import { along, off, X } from './helpers';
+import { lerp } from '../../shape/vec';
 import { home, top, down, LUNGE, BACK, LEVEL, DRAWN, ASIDE } from './data/lunge';
 export { LUNGE } from './data/lunge';
 
@@ -28,7 +29,7 @@ const weight = (e: number, v: number): number =>
 
 /** The swordsman's `pose` `e` ticks into the katana's execution (past EXEC.TICKS after the kill): his hips and his right foot on LUNGE, the left where it stands. */
 export const lunge = (pose: Pose, e: number, v = 0): Pose => {
-  const [fwd, sink, step, up] = along(STEPS, e, (a, b, u) => a.map((v, j) => num(v, b[j], u)));
+  const [fwd, sink, step, up] = along(STEPS, e, (a, b, u) => a.map((v, j) => lerp(v, b[j], u)));
   const side = weight(e, v);
   // The hips go ahead as he leans back under the raised blade, and on down after the cut.
   const ahead = 0.06 * swell(e, top - 12, top - 1, top + 4, down - 8);

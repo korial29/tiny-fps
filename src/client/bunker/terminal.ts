@@ -5,6 +5,7 @@
 import { BUNKER, CEIL, ZED } from '../../shared/beach';
 import { knob } from '../../shared/station';
 import type { StationDef } from '../../shared/station';
+import { sinHash } from '../shape/sinhash';
 import { rounded as slab } from './round';
 import type { Out } from '../station/kit';
 import { SCREEN } from './screen';
@@ -13,10 +14,7 @@ import { BEIGE, CABINET, DARK, DESK, GLASS, KEY, LAMPS, REEL, TOP, YELLOW } from
 const MID = ZED / 2;
 
 /** A small hash in [0, 1): which lamps of the cabinets are lit. */
-const hash = (i: number, j: number) => {
-  const h = Math.sin(i * 91.7 + j * 47.3) * 43758.5453;
-  return h - Math.floor(h);
-};
+const hash = (i: number, j: number) => sinHash(i * 91.7 + j * 47.3);
 
 /** A cabinet of tape reels against the east wall, z0 to z1, facing -x. */
 const cabinet = (o: Out, x: number, z0: number, z1: number, y: number) => {

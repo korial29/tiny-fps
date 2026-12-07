@@ -1,5 +1,6 @@
 import { STRIDE, TWILL, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
+import { ease } from '../../shape/ease';
 import { ELBOW, HINGE, POST, graphite, silver } from '../constants';
 import { X, alloy, rim } from './constants';
 import type { Model } from './types';
@@ -33,10 +34,6 @@ export function laserMount(m: Model) {
     return weight ? sum / weight : POST[1] - 0.03;
   };
   part(m, 'Laser saddle');
-  const ease = (t: number) => {
-    const c = Math.min(1, Math.max(0, t));
-    return c * c * (3 - 2 * c);
-  };
   /** The boss at `r` (0 its middle, 1 its rim) round `angle`, `lift` above the plate at its skirt. */
   const boss = (r: number, angle: number, lift: number, top = POST[1] - 0.004): Vec3 => {
     const x = POST[0] + 0.052 * r * Math.cos(angle);

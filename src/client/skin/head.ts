@@ -2,6 +2,7 @@ import { sex } from './traits';
 import { clamp } from '../../shared/maths/clamp';
 import { bell } from '../shape/bell';
 import { ease, span } from '../shape/ease';
+import { pow } from '../shape/vec';
 import {
   BLACK,
   CROWN,
@@ -474,7 +475,7 @@ export const tint = (x: number, y: number, aq: number, fine: boolean): number[] 
   return groove > 0.08 ? [FLESH, SHADE, groove] : [FLESH, BLUSH, aq < 1.6 ? Math.min(f, 0.7) : 0];
 };
 
-export const sgn = (v: number, e: number) => Math.sign(v) * Math.abs(v) ** (2 / e);
+export const sgn = (v: number, e: number) => pow(v, 2 / e);
 // The kit's clamp(), under the name the head's pieces take from here.
 export { clamp };
 

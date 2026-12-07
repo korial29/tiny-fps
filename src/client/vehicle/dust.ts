@@ -9,6 +9,7 @@ import { dress, place, smooth } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { contacts, springs } from '../rover/draw';
 import type { Out } from '../verts';
+import { lcg } from '../../shared/maths/rng';
 
 /** Metres a second along the ground from which the wheels raise dust, and across the nose (a slide) from which they do at any speed. */
 export const DUST_SPEED = 6;
@@ -79,14 +80,10 @@ export const createDust = (): Dust => {
   const puffs: Puff[] = [];
   /** What each wheel of each rover owes: a puff when it passes 1. */
   const owed: number[] = [];
-  let seed = 1;
   /** The grey's and the blue's factors: the world's ground, from the last update. */
   let [grey, blue] = [1, 1];
   /** In [0, 1): the same run every time. */
-  const rnd = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
+  const rnd = lcg(1);
   return {
     update(rovers, world, dt, eye) {
       const g = gravity(world);

@@ -3,7 +3,8 @@ import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
 import { ground } from '../relief';
 import { atPoint, near } from '../world';
 import type { Brush, World } from '../world';
-import { EPS, SKIN, sqrt, clamp, len } from './maths';
+import { clamp } from '../maths/clamp';
+import { EPS, SKIN, sqrt, len } from './maths';
 import type { Pos } from './maths';
 
 /** Whether the brush stops a body of height h whose feet are at y when it walks sideways into it. */

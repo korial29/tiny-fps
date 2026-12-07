@@ -11,7 +11,8 @@ import type { World } from '../world';
 import type { Ctl } from './control';
 import { fly } from './fly';
 import { grab } from './ledge';
-import { DT, clamp, f32, len } from './maths';
+import { clamp } from '../maths/clamp';
+import { DT, f32, len } from './maths';
 import { ledgeAt } from './probe';
 import { enter } from './state';
 

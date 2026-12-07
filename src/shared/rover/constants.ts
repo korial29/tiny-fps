@@ -105,4 +105,3 @@ export type Vec3 = [x: number, y: number, z: number];
 export const DT = 1 / TICK_HZ;
 export const f32 = Math.fround;
 export const { sin, cos, min, max, abs, sqrt } = Math;
-export const clamp = (v: number, lo: number, hi: number): number => min(max(v, lo), hi);

@@ -3,6 +3,8 @@
 // about a little. Seeded by the player's id: the same face for everyone who sees him.
 import { DASH_COOLDOWN, DASH_TICKS, SPRINT_SPEED } from '../../shared/constants/movement';
 import { RUN_SPEED } from '../../shared/constants/core';
+import { clamp } from '../../shared/maths/clamp';
+import { rng } from '../../shared/maths/rng';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { CH, CHANNELS, TRAITS, lookIn, lookOf } from './features';
@@ -180,21 +182,13 @@ export interface Face {
   update(dt: number, mood: Mood): void;
 }
 
-const clamp = (v: number, lo = 0, hi = 1) => Math.min(Math.max(v, lo), hi);
-
 export const createFace = (id: number): Face => {
   // Born at rest, not blank: a picture drawn on his first frame shows the face he wears.
   const w = expression(POSE.NEUTRAL, id);
   const k = LAYERS.map(() => 0);
   const goal = new Float32Array(TRAITS);
   // A small generator of its own: the blinks and the glances of a face are its own, and the same on every screen.
-  let seed = (Math.imul(id + 1, 0x9e3779b1) ^ 0x5bd1e995) >>> 0;
-  const rand = () => {
-    seed = (seed + 0x6d2b79f5) >>> 0;
-    let r = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
-    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-  };
+  const rand = rng((Math.imul(id + 1, 0x9e3779b1) ^ 0x5bd1e995) >>> 0);
   // Seconds to the next blink and into the running one; to the next glance, and the glance.
   let [wait, age, dart, sx, sy] = [0.5 + 3 * rand(), 1, 0.4 + 2 * rand(), 0, 0];
   let [lx, ly, t, lids] = [0, 0, 0, 0];

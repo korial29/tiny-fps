@@ -1,7 +1,7 @@
 // The colours and materials the gun models are painted with.
+import { blend } from '../shape/vec';
 import { SHINE } from '../mesh';
 import { clamp } from '../../shared/maths/clamp';
-import { mix } from './loft';
 import type { Paint } from './loft';
 import { ARC, DEEP, GLOW, SHEEN, TEAL, VIOLET } from './data/paint';
 
@@ -15,12 +15,12 @@ export { ARC, CERAMIC, DARK, EMBER, GLOW } from './data/paint';
 export const metal =
   (dark = 0): Paint =>
   (p, n) => {
-    const c = mix(
-      mix(VIOLET, TEAL, clamp(-p[2] * 5 - 0.3) * 0.8),
+    const c = blend(
+      blend(VIOLET, TEAL, clamp(-p[2] * 5 - 0.3) * 0.8),
       SHEEN,
       Math.max(n[1], 0) ** 1.5 * 0.7,
     );
-    const [r, g, , b] = mix(
+    const [r, g, , b] = blend(
       [...c.slice(0, 2), 0, c[2]],
       [...DEEP.slice(0, 2), 0, DEEP[2]],
       clamp(-n[1] * 0.5 + dark),
@@ -37,7 +37,7 @@ export const core: Paint = () => [ARC[0] * 0.45, ARC[1] * 0.3, -2, ARC[2] * 0.6]
 export const shade =
   (lo: number[], hi: number[]): Paint =>
   (_, n) => {
-    const [r, g, b] = mix(lo, hi, Math.max(n[1], 0) ** 1.5 * 0.8);
+    const [r, g, b] = blend(lo, hi, Math.max(n[1], 0) ** 1.5 * 0.8);
     return [r, g, SHINE, b];
   };
 /** Polished grey metal, for the rifle's housing. */

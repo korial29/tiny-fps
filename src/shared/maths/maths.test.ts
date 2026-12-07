@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { clamp } from './clamp';
 import { hash } from './hash';
 import { fbm, noise } from './noise';
-import { LEHMER, lehmer, rng } from './rng';
+import { LEHMER, lcg, lehmer, rng } from './rng';
 
 describe('hash', () => {
   it('maps integers to [0, 1), the same bits on every engine', () => {
@@ -70,6 +70,19 @@ describe('rng', () => {
     const next = lehmer(1);
     expect([next(), next()]).toEqual([16807, 282475249]);
     expect(next()).toBeLessThan(LEHMER);
+  });
+
+  it('lcg repeats its sequence from a seed, in [0, 1)', () => {
+    const next = lcg(1);
+    // Pinned: (1 × 1664525 + 1013904223) mod 2³² over 2³².
+    expect(next()).toBe(1015568748 / 4294967296);
+    const [a, b] = [lcg(7), lcg(7)];
+    for (let k = 0; k < 100; k++) {
+      const v = a();
+      expect(v).toBe(b());
+      expect(v).toBeGreaterThanOrEqual(0);
+      expect(v).toBeLessThan(1);
+    }
   });
 });
 

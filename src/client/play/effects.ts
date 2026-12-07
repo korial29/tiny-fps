@@ -9,6 +9,7 @@ import {
 } from '../../shared/constants/movement';
 import { RUN_SPEED, STEP_H } from '../../shared/constants/core';
 import { HEAT_MAX } from '../../shared/constants/guns';
+import { clamp } from '../../shared/maths/clamp';
 import { eyeHeight, floored, speedOf } from '../../shared/physics';
 import { CUT, EV, KEY, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
@@ -187,8 +188,6 @@ const SMITE = [-0.6, 0.9, 1.4, 5];
 
 /** While stumbling the view tilts: the roll and pitch swing (radians) and their rate (rad/s). */
 const REEL = [0.1, 0.05, 11];
-
-const clamp = (v: number, lo = 0, hi = 1) => Math.min(Math.max(v, lo), hi);
 
 /** A damped spring, [position, speed], pulled to 0. */
 type Spring = [number, number];

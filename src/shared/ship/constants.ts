@@ -152,7 +152,6 @@ export type Vec3 = [x: number, y: number, z: number];
 export const DT = 1 / TICK_HZ;
 export const f32 = Math.fround;
 export const { sin, cos, min, max, abs, sqrt } = Math;
-export const clamp = (v: number, lo: number, hi: number): number => min(max(v, lo), hi);
 export const FLOATS = 'x y z vx vy vz yaw pitch roll wy wp wr steer'.split(' ') as Exclude<
   keyof Rover,
   'driver' | 'rider' | 'ship' | 'hp' | 'wreck' | 'nades'

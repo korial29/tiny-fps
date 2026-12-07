@@ -4,6 +4,8 @@ import { cross } from '../mesh';
 import { clamp } from '../../shared/maths/clamp';
 import { TAU } from '../../shared/physics';
 import { inv } from '../body/constants';
+import { ease } from '../shape/ease';
+import { sinHash } from '../shape/sinhash';
 import { THIGH, SHIN, SOLE } from './data/maths';
 export { THIGH, SHIN, SOLE, ARM_M, FORE_M, LEG } from './data/maths';
 
@@ -12,14 +14,10 @@ export const [X, Y, Z]: Vec3[] = [
   [0, 1, 0],
   [0, 0, 1],
 ];
-export { TAU, clamp, inv };
-export const ease = (v: number) => (v = clamp(v)) * v * (3 - 2 * v);
+export { TAU, clamp, ease, inv };
 export const arc = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 /** Per player and per number, in [0, 1). */
-export const rnd = (id: number, n: number) => {
-  const x = Math.sin(id * 78.233 + n * 37.719) * 43758.5453;
-  return x - Math.floor(x);
-};
+export const rnd = (id: number, n: number) => sinHash(id * 78.233 + n * 37.719);
 /** p a + q b. */
 export const lin = (a: Vec3, p: number, b: Vec3, q = 0) =>
   a.map((v, i) => v * p + b[i] * q) as Vec3;

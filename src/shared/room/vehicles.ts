@@ -2,6 +2,7 @@ import { NADE_HP, NADE_R } from '../constants/guns';
 import { PLAYER_R, VEHICLE } from '../constants/core';
 import { felled } from '../gun';
 import { floorAt, heightOf, respawn, stumble } from '../physics';
+import { len } from '../physics/maths';
 import { blast, cylinder } from '../plasma';
 import type { Flying } from '../plasma';
 import { FRAG } from '../protocol/text';
@@ -16,7 +17,7 @@ import { SHIP } from '../ship/constants';
 import { FALL, KEY, MODE, NOBODY } from '../types';
 import type { Input, Rover } from '../types';
 import { hidden, ray } from '../world';
-import { SPLAT_COOLDOWN, SEATS, len, NEW } from './shared';
+import { SPLAT_COOLDOWN, SEATS, NEW } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
 

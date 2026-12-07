@@ -24,7 +24,8 @@ import { CLING_FACING, CLING_HOLD, CLING_LEAP, CLING_WALK } from '../constants/h
 import { EV, KEY, MODE, SIDE } from '../types';
 import type { PlayerState } from '../types';
 import type { World } from '../world';
-import { DT, EPS, SKIN, f32, clamp, len, TOWARD } from './maths';
+import { clamp } from '../maths/clamp';
+import { DT, EPS, SKIN, f32, len, TOWARD } from './maths';
 import { clear } from './collision';
 import { along, wallGap, holdAt } from './probe';
 import { leap } from './control';

@@ -4,6 +4,7 @@ import { aim, basis, dress, place, smooth, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import { layer } from '../../shape/emit';
+import { sinHash } from '../../shape/sinhash';
 import type { Lod } from '../../shape/cache';
 import { bomb, smokeBomb } from './model';
 import {
@@ -34,10 +35,7 @@ const GRAIN = dress(smooth(GRAIN_PROFILE, GRAIN_SIDES), [1, 1, 1]);
 layer(GRAIN, 0, -2);
 
 /** A number in [-1, 1] of `n`: the same each time. */
-const hash = (n: number) => {
-  const s = Math.sin(n * 127.1) * 43758.5453;
-  return 2 * (s - Math.floor(s)) - 1;
-};
+const hash = (n: number) => 2 * sinHash(n * 127.1) - 1;
 
 /** Appends the burning end of a fuse at `at`, `k` times its size, at `clock` seconds. */
 export const burning = (out: Out, at: Vec3, clock: number, lod: Lod, k = 1) => {

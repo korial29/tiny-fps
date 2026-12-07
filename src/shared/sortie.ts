@@ -3,6 +3,7 @@
 // post and press its button; stand guard there while its team's strike counts down; then fly the
 // ship home and get out on the pad. The room picks the bot (Room.errands()); bot.ts asks errand()
 // each tick. Pure, no DOM, no Node API.
+import { clamp } from './maths/clamp';
 import { forward, norm } from './physics';
 import { SHIP } from './ship/constants';
 import { nearby } from './rover/seats';
@@ -61,7 +62,6 @@ const flat = (ax: number, az: number, bx: number, bz: number) =>
   Math.sqrt((bx - ax) ** 2 + (bz - az) ** 2);
 const toward = (x0: number, z0: number, x1: number, z1: number) =>
   norm(Math.atan2(-(x1 - x0), -(z1 - z0)));
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /** A team's way into the station: in front of its mouth (red's is the +z one), then down on the deck inside. */
 export const approach = ({ hull: [cx, , cz], deck }: StationDef, team: number): [Vec3, Vec3] => {

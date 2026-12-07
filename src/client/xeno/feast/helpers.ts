@@ -65,5 +65,3 @@ export const along = <T>(
   const u = clamp((e - t0) / (t1 - t0));
   return blend(a, b, hard ? u * u : ease(u));
 };
-
-export const num = (a: number, b: number, u: number) => a + (b - a) * u;

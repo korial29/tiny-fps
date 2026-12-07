@@ -18,3 +18,12 @@ export const LEHMER = 2147483647;
  * divides keeps its rounding.
  */
 export const lehmer = (seed: number) => (): number => (seed = (seed * 16807) % LEHMER);
+
+/**
+ * A sequence in [0, 1) from `seed`: the linear congruential generator of Numerical Recipes (times
+ * 1664525, plus 1013904223, modulo 2³²), for the particles whose runs only need to repeat.
+ */
+export const lcg = (seed: number) => (): number => {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  return seed / 4294967296;
+};

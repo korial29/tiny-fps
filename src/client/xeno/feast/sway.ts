@@ -5,7 +5,8 @@ import type { Vec3 } from '../../mesh';
 import { EXEC } from '../../../shared/constants/health';
 import { PUMMEL } from './constants';
 import { drift, ring, swell, tremble } from './flex';
-import { along, num } from './helpers';
+import { along } from './helpers';
+import { lerp } from '../../shape/vec';
 import { c0, home, held, raised, poised, smash } from './data/sway';
 export { STRIDE } from './data/sway';
 
@@ -32,7 +33,7 @@ const WEIGHT: [number, number[]][] = [
 export const weighing = (e: number, v: number) => {
   const still = swell(e, held, 52, smash - 8, smash - 1);
   // The hips are under way before the blow.
-  const [side, on] = along(WEIGHT, e + 2, (a, b, u) => [num(a[0], b[0], u), num(a[1], b[1], u)]);
+  const [side, on] = along(WEIGHT, e + 2, (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]);
   return {
     side: side + 0.012 * still * drift(e, v, 1),
     on,

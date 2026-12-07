@@ -1,6 +1,6 @@
 // The plasma pistol's lower shell: a crescent from under the nose back under the hand, smooth
 // along its curve and tapered to rounded tips (the user, 2026-12-06). Model space as sidearm.ts.
-import { mix } from '../loft';
+import { blend } from '../../shape/vec';
 import type { Paint, Station } from '../loft';
 import { HULL } from './data';
 
@@ -9,7 +9,7 @@ export { HULL } from './data';
 
 /** Its satin finish: dark violet, lit by its normal but without the polished metal's highlight. */
 export const satin: Paint = (_, n) => {
-  const [r, g, b] = mix([0.05, 0.02, 0.11], [0.2, 0.08, 0.36], Math.max(n[1], 0) ** 1.5 * 0.8);
+  const [r, g, b] = blend([0.05, 0.02, 0.11], [0.2, 0.08, 0.36], Math.max(n[1], 0) ** 1.5 * 0.8);
   return [r, g, -1, b];
 };
 /** Station `t` of the way from `i` to `i + 1` on a Catmull-Rom curve through `st`. */
@@ -32,7 +32,7 @@ const between = (st: Station[], i: number, t: number): Station => {
 const cap = (last: Station, tip: Station): Station[] =>
   [0.7].map(u => {
     const w = Math.sqrt(1 - u);
-    const [f, y] = mix(last as number[], tip as number[], u);
+    const [f, y] = blend(last as number[], tip as number[], u);
     return [f, y, last[2] * w, last[3] * w];
   });
 

@@ -10,7 +10,7 @@ import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { grid } from './grid';
-import { along } from './vec';
+import { along, pow } from './vec';
 
 /** The colour of a vertex from its place and normal: [r, g, layer, b] (gun/loft.ts Paint). */
 export type Paint = (p: Vec3, n: Vec3) => number[];
@@ -42,9 +42,6 @@ export const frames = (
     return [t, side, cross(t, side)];
   });
 };
-
-/** sign(v) |v|^e: e under 1 squares a section's corners off, 1 keeps it an ellipse. */
-const pow = (v: number, e: number) => Math.sign(v) * Math.abs(v) ** e;
 
 /**
  * A ring of `n` points round `c`, `a` along X and `b` along Y, a superellipse of exponent `e`,

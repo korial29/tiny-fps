@@ -131,8 +131,6 @@ export const unique = (name: string, taken: string[]): string => {
   return out;
 };
 
-export const len = (x: number, z: number): number => Math.sqrt(x * x + z * z);
-
 export const setEvery: Every = (cb, ms) => {
   const id = setInterval(cb, ms);
   return () => clearInterval(id);

@@ -2,6 +2,7 @@
 import { TAU } from '../../shared/physics';
 import { cross, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
+import { pow } from '../shape/vec';
 import { SQUARE } from './data/loft';
 import type { Out } from '../verts';
 
@@ -11,8 +12,7 @@ export type Station = [f: number, y: number, a: number, b: number, x?: number];
 export type Paint = (p: Vec3, n: Vec3) => number[];
 
 /** sign(v) |v|^SQUARE: the corners of a tube's superellipse squared off. */
-export const sgn = (v: number) => Math.sign(v) * Math.abs(v) ** SQUARE;
-export const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
+export const sgn = (v: number) => pow(v, SQUARE);
 
 /** Vertex `k` of the `n` of station `i`'s ring in tube(). */
 export const ring = (st: Station[], i: number, k: number, n: number): Vec3 => {

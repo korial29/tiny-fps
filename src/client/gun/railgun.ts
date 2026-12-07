@@ -1,9 +1,10 @@
 // The rail gun: its model, its insulators and the Tesla details.
+import { blend } from '../shape/vec';
 import { clamp } from '../../shared/maths/clamp';
 import { SHINE, cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
-import { mix, ring, tube } from './loft';
+import { ring, tube } from './loft';
 import type { Paint, Station } from './loft';
 import { CERAMIC, EMBER, arcing, cable, copper, dim, drab, steel, wood } from './paint';
 import { lip, rect, screw, slot } from './rifle';
@@ -66,13 +67,13 @@ const teslaDetails = (out: Out) => {
   /** The receiver's surface at `f` forward, `k` round (of its 10 vertices, between them on a flat face), `d` out of it, and the face's normal. */
   const at = (f: number, k: number, d = RAIL_LIFT): Vec3[] => {
     const t = (f + 0.1) / 0.23;
-    const v = (j: number) => mix(ring(RECEIVER, 2, j, 10), ring(RECEIVER, 3, j, 10), t) as Vec3;
+    const v = (j: number) => blend(ring(RECEIVER, 2, j, 10), ring(RECEIVER, 3, j, 10), t) as Vec3;
     const [a, b] = [v(Math.floor(k)), v(Math.floor(k) + 1)];
     const e = unit(sub(ring(RECEIVER, 3, 0, 10), ring(RECEIVER, 2, 0, 10)));
     const w = unit(sub(b, a));
     // Outward: the cross of the way along and the way round.
     const n = unit(cross(e, w));
-    const p = mix(a, b, k % 1);
+    const p = blend(a, b, k % 1);
     return [p.map((c, i) => c + n[i] * d) as Vec3, n, e, w];
   };
   const band = (f0: number, f1: number, k0: number, k1: number, paint: Paint, d = RAIL_LIFT) =>
@@ -304,8 +305,8 @@ export const insulators = (lod: number, heat = 0): number[] => {
   return (posts[lod * (HEAT_STEPS + 1) + h] ??= ((out: number[]) => {
     const glows = h > 2;
     const paint: Paint = (_, n) => {
-      const lit = mix(CERAMIC[0], CERAMIC[1], Math.max(n[1], 0) ** 1.5 * 0.8);
-      const [r, g, b] = mix(glows ? EMBER.map(c => c * 0.5) : lit, EMBER, h / HEAT_STEPS);
+      const lit = blend(CERAMIC[0], CERAMIC[1], Math.max(n[1], 0) ** 1.5 * 0.8);
+      const [r, g, b] = blend(glows ? EMBER.map(c => c * 0.5) : lit, EMBER, h / HEAT_STEPS);
       return [r, g, glows ? -2 : SHINE, b];
     };
     for (const [f, y] of POSTS) {

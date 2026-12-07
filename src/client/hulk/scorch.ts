@@ -1,3 +1,4 @@
+import { clamp } from '../../shared/maths/clamp';
 import { hash } from '../../shared/maths/hash';
 import { noise } from '../../shared/maths/noise';
 import type { V } from './types';
@@ -90,7 +91,6 @@ export const scorch = (
     });
     loops.push([...ring, ring[0]]);
   }
-  const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
   // Red's and blue's twins burn alike: the seed is the hole's, not its side's.
   const seed = Math.round(p * 10 + q * 3);
   loops.forEach((pts, l) => {

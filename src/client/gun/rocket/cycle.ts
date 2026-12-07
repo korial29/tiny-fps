@@ -4,13 +4,12 @@ import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
 import { clamp } from '../../../shared/maths/clamp';
 import { ease, span } from '../../shape/ease';
+import { lerp } from '../../shape/vec';
 import { DRUM, P, REACH, SIXTH } from './constants';
 import { LOAD_STEPS, OVER } from './data';
 
 // The names importers take from here.
 export { LOAD_STEPS } from './data';
-
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** What the drum shows. */
 export interface Cycle {

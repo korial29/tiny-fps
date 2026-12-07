@@ -5,6 +5,7 @@ import { SMOKE_R } from '../../shared/ninja/constants';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { BALLS, CLOUD, DOME, GROW, MOST, OPACITY, SEED, SPHERE_CUT } from './data/smoke';
+import { lcg } from '../../shared/maths/rng';
 
 export { CLOUD } from './data/smoke';
 
@@ -46,11 +47,7 @@ export interface Clouds {
 
 export const createClouds = (): Clouds => {
   let clouds: Cloud[] = [];
-  let seed = SEED;
-  const rnd = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
+  const rnd = lcg(SEED);
   /** How thick a cloud of `age` is: swelling, then full, then thinning to nothing. */
   const density = (age: number) =>
     Math.min(1, age / CLOUD.swell) * Math.min(1, (CLOUD.life - age) / CLOUD.fade);

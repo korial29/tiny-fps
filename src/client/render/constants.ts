@@ -54,7 +54,6 @@ export const ORBIT_FADE = 250;
 /** The height from which the globe shows past the relief's edge, and the climb over which it comes in. */
 export const GLOBE_FROM = 20;
 export const GLOBE_IN = 60;
-export const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1);
 
 /**
  * The layer of the ninja's boots' uppers, in WEAVE's band (woven as it is): the shader adds their

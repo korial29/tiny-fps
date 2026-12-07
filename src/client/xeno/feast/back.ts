@@ -8,7 +8,8 @@ import { add, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn } from '../../rig';
 import type { Pose, Quat } from '../../rig';
-import { clamp, ease, length, num, X } from './helpers';
+import { clamp, ease, length, X } from './helpers';
+import { lerp } from '../../shape/vec';
 import { LEAD } from './data/back';
 
 const [Y, Z]: Vec3[] = [
@@ -53,7 +54,7 @@ const bowed = (keys: Spine, e: number): [number, number] => {
   const [a, b] = [keys[i], keys[i + 1] ?? keys[i]];
   const x = clamp((e - a[0]) / (b[0] - a[0] || 1));
   const u = b[3] ? x * x : ease(x);
-  return [num(a[1], b[1], u), num(a[2], b[2], u)];
+  return [lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
 };
 
 /** A limb's root, and the way its middle joint points when it is straight. */

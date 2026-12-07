@@ -2,6 +2,7 @@
 // events are not on the wire, so their landings are read off the motion they are drawn with. A
 // footstep sounds as a drawn foot is set down (Gait.steps), the own body's or a runner's, so the
 // sound goes with the legs. No DOM, unit-tested against a fake Audio.
+import { clamp } from '../../shared/maths/clamp';
 import { speedOf, sprinting } from '../../shared/physics';
 import { ROVER } from '../../shared/rover/constants';
 import { SHIP } from '../../shared/ship/constants';
@@ -59,8 +60,6 @@ const FALL = 2;
 const AIR = 0.3;
 const STOP = 8;
 const SOFT_THUD = 2;
-
-const clamp = (v: number, lo = 0, hi = 1) => Math.min(Math.max(v, lo), hi);
 
 export const createFoley = (
   a: Audio,

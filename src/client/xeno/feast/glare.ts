@@ -7,7 +7,8 @@ import { JOINT as J, axis, mul, slerp, solve, turn } from '../../rig';
 import type { Pose, Quat } from '../../rig';
 import { BITE } from '../../body/motion';
 import { breathe, swell } from './flex';
-import { clamp, ease, num, wrap, X } from './helpers';
+import { clamp, ease, wrap, X } from './helpers';
+import { lerp } from '../../shape/vec';
 import { IN, KILL } from './wrestle';
 import { FREE, END, LOW, SIDE } from './data/glare';
 
@@ -40,7 +41,7 @@ export const glare = (pose: Pose, at: Vec3, e: number, v: number, w: number): Po
   const down = Math.max(Math.atan2(dy, far), LOW) + chew;
   const own = mul(inv(aimed(yaw, pitch)), s.rot[J.HEAD]);
   const to = mul(
-    aimed(yaw + wrap(pose.yaw + aside - yaw) * k, num(pitch, down, k)),
+    aimed(yaw + wrap(pose.yaw + aside - yaw) * k, lerp(pitch, down, k)),
     slerp(own, axis([0, 0, 1], 0.07 * breathe(e, v)), k),
   );
   const rot = pose.rot.slice();

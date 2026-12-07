@@ -8,6 +8,7 @@
 import { placePieces } from './render/pieces';
 import { createInstanced } from './render/instanced/instanced';
 import { ROLE } from '../shared/kit';
+import { clamp } from '../shared/maths/clamp';
 import { heightOf } from '../shared/physics';
 import { altitude } from '../shared/ship/pilot';
 import { hidden } from '../shared/world';
@@ -28,7 +29,6 @@ import {
   ORBIT_FADE,
   SHADOW,
   STILL,
-  clamp01,
 } from './render/constants';
 import { cover, inView, lit, pack, project, sunAt, sunProj, viewProj } from './render/camera';
 import { BARE } from './render/scene';
@@ -282,9 +282,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       // Over the edge of space the crater fades into the moon's globe, drawn with the sky.
       const high = S.posing || world.def.seam === undefined ? 0 : eye[1] - world.def.seam;
       // From a little height the globe is the ground past the relief's edge, where that edge fades.
-      const low = S.posing || !world.relief ? 0 : clamp01((eye[1] - GLOBE_FROM) / GLOBE_IN);
+      const low = S.posing || !world.relief ? 0 : clamp((eye[1] - GLOBE_FROM) / GLOBE_IN);
       const globe = low > 0 || high > 0 ? Math.max(altitude(eye[1]), 1) / MOON_R : 0;
-      const fade = clamp01(high / ORBIT_FADE);
+      const fade = clamp(high / ORBIT_FADE);
       const edge = high > 0 ? 1 : low;
       uni('uniform4f', 'Ob', globe, fade, edge, 0);
       // The view ray of each pixel from the camera's axes, for the sky and the globe.

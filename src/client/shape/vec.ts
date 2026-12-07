@@ -10,3 +10,7 @@ export const along = (p: Vec3, d: Vec3, k = 1): Vec3 => [
 
 /** `v` turned the other way. */
 export const neg = (v: Vec3): Vec3 => [-v[0], -v[1], -v[2]];
+
+/** The numbers of `a` moved the share `t` of the way to those of `b`, `a + (b - a) t` each. */
+export const blend = (a: number[], b: number[], t: number): number[] =>
+  a.map((v, i) => v + (b[i] - v) * t);

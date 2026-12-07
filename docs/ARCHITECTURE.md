@@ -408,22 +408,41 @@ Code a player only needs later comes in a chunk of its own, loaded with
   and the tests' setup fills `kit` at once (`test/classes.ts`). A class can be
   switched mid-match and the renderer draws it synchronously, so the whole
   chunk is in before the match starts. What the simulation needs of a class
-  (its `Kit` numbers, `xeno/feast/constants.ts`, `xeno/crawl.ts`) stays in the
-  entry.
+  (its `Kit` numbers, `xeno/crawl.ts`) stays in the entry.
 - `weapons` (`src/client/weapons/weapons.ts`): the weapons' and vehicles'
   drawing code: a melee hit's scars and blood (`melee/`), the wrecks' debris
   and smoke (`vehicle/wreck.ts`), the tracer (`beams/`, with `rocket/`, the
   tesla's draw side in `tesla/`, the ninja's flight, smoke and bomb fuse) and
   the vehicles (`rover/`, `craft/`, `vehicle/` but `targeting-physics.ts`)
-  (the user, 2026-12-07). The numbers the entry reads stay there
-  (`tesla/constants.ts`, `tesla/convulse.ts`). The same
+  (the user, 2026-12-07), then the runners and the guns (the user,
+  2026-12-07): the own body in first person (`body/`), the runners in third
+  person (`soldier/`, `katana/`, `duel/`, `gait/`, `ragdoll/`, `helmet/`,
+  with `tesla/convulse.ts` and `xeno/feast/constants.ts` that only they read),
+  and the guns (`gun/`): the racks' weapons (`render/props.ts`) and what
+  `combat/` reads of the gun in a hand, its aim, cues and muzzles, all through
+  `arms`, read inside functions (a module-level read would run before the
+  chunk is in). The numbers the entry reads stay there, in data files:
+  `tesla/constants.ts`, `soldier/data/runner.ts` (`GRIN`),
+  `soldier/data/hunter.ts` (`HUNTER_GEAR`, the lobby), `gun/data/paint.ts`
+  (`ARC`, the vertex shader), `gun/flak/glsl.ts`, `body/constants.ts` and
+  `gait/maths.ts`, with the few small files combat, the HUD and the netcode
+  call (`gait/fists.ts`, `gait/spring.ts`, `helmet/constants.ts`,
+  `ragdoll/blows.ts`). Landfall's dead, the bunker's man
+  (`bunker/corpse.ts`) and the airliner's pilot (`hulk/pilot.ts`), are
+  runners built through `arms` too, so Landfall's loader
+  (`landfall/scenery.ts`) awaits `loadWeapons()` with its own chunk rather
+  than pull a copy of the runners' code into it. The same
   pattern as `classes`: `weapons/kit.ts` holds `arms`, typed from the chunk
   with `import type`; `loadWeapons()` (exported by `index.ts`) loads it next
   to `loadClasses()`, `play/entry.ts` and the lobby's portraits wait for both
   chunks (`withWeapons()`), `createRenderer()` throws without it, and the
-  tests' setup fills `arms` at once (`test/weapons.ts`). What the simulation
-  uses (`shared/ship`, `shared/rover`) and the guns, the katana and the duel
-  stay in the entry.
+  tests' setup fills `arms` in a `beforeAll` (`test/weapons.ts`; a test that
+  builds through `arms` while its file is collected awaits `loadWeapons()`
+  first). What the simulation uses (`shared/ship`, `shared/rover`,
+  `src/shared`, `play/predict.ts`) stays in the entry. The kit's shape helpers
+  that only the guns used in the entry (`shape/emit.ts`, `grid.ts`,
+  `sweep.ts`) now come in a chunk the weapons share with Landfall's and
+  Seraphfall's, counted in each.
 - The maps' scenery (`decor()` in `render/scenery/decor.ts`, see the layout
   above): `moonscape/tranquility.ts`, `landfall/landfall.ts`,
   `seraph/seraphfall.ts`, `highline/highline.ts`.

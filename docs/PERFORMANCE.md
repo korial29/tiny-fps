@@ -499,15 +499,15 @@ bit-identical, 2026-12-07).
 Then what each map alone draws went into its own decor chunk (`decor()`, the user, 2026-12-07);
 the map chunks count the station's chunk, which Tranquility and Landfall share:
 
-| Step                                                     | Entry gzip | `highline` | `landfall` | `tranquility` | `seraphfall` |
-| -------------------------------------------------------- | ---------- | ---------- | ---------- | ------------- | ------------ |
-| Before                                                   | 228,954 B  | 14,834 B   | 47,215 B   | 31,203 B      | 24,358 B     |
-| Seraphfall's motes (`Decor.motes`)                       | 227,829 B  | 14,834 B   | 47,234 B   | 31,203 B      | 25,498 B     |
-| Highline's traffic (`Decor.traffic`)                     | 226,562 B  | 16,063 B   | 47,229 B   | 31,203 B      | 25,498 B     |
-| Landfall's sand, sea and smoke (`Decor.sand`, ...)       | 225,086 B  | 16,063 B   | 48,693 B   | 31,203 B      | 25,498 B     |
-| The stations' button and lamps (`Decor.station`)         | 222,466 B  | 16,063 B   | 51,202 B   | 33,697 B      | 25,498 B     |
-| The skyline, street and trees (`Decor.city`)             | 220,205 B  | 18,195 B   | 51,203 B   | 33,697 B      | 25,498 B     |
-| The maps' GLSL and shader capabilities (`Decor.shader`)  | 214,430 B  | 18,215 B   | 54,479 B   | 35,351 B      | 26,653 B     |
+| Step                                                           | Entry gzip | `highline` | `landfall` | `tranquility` | `seraphfall` |
+| -------------------------------------------------------------- | ---------- | ---------- | ---------- | ------------- | ------------ |
+| Before                                                         | 228,954 B  | 14,834 B   | 47,215 B   | 31,203 B      | 24,358 B     |
+| Seraphfall's motes (`Decor.motes`) (#668)                      | 227,829 B  | 14,834 B   | 47,234 B   | 31,203 B      | 25,498 B     |
+| Highline's traffic (`Decor.traffic`) (#668)                    | 226,562 B  | 16,063 B   | 47,229 B   | 31,203 B      | 25,498 B     |
+| Landfall's sand, sea and smoke (`Decor.sand`, ...) (#668)      | 225,086 B  | 16,063 B   | 48,693 B   | 31,203 B      | 25,498 B     |
+| The stations' button and lamps (`Decor.station`) (#668)        | 222,466 B  | 16,063 B   | 51,202 B   | 33,697 B      | 25,498 B     |
+| The skyline, street and trees (`Decor.city`) (#668)            | 220,205 B  | 18,195 B   | 51,203 B   | 33,697 B      | 25,498 B     |
+| The maps' GLSL and shader capabilities (`Decor.shader`) (#668) | 214,430 B  | 18,215 B   | 54,479 B   | 35,351 B      | 26,653 B     |
 
 Rules:
 

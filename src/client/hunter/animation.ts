@@ -13,7 +13,6 @@ import { PAINTED, runTo } from './paint';
 import type { Run } from './paint';
 import { HUNTER_REST } from './rest';
 import { STRIP_CLEAR, STRIP_STEP, STRIP_MOST } from './data/animation';
-export { STRIP_CLEAR, STRIP_STEP, STRIP_MOST } from './data/animation';
 
 /** The shoulder cannon's fold `k`, moved toward out (`out`) or stowed by `dt` seconds. */
 export const unfold = (k: number, out: boolean, dt: number): number =>

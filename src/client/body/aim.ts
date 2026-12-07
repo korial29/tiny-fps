@@ -9,7 +9,7 @@ import { deflect } from '../katana/poses';
 import { poised } from '../katana/progress';
 import { add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { DISC_HIP, DISC_RAISE, DISC_TILT, discReach } from '../hunter/disc';
+import { discReach } from '../hunter/disc';
 import { THROW, clamp, throwOf } from './constants';
 import { FLAK_SWAY, drift, swayed } from './flak-hand';
 import { flakMove, flakTurned } from './flak-view';
@@ -84,6 +84,7 @@ import {
   ZAP_SHAKE,
   ZAP_SHAKE_HOT,
 } from './data/aim';
+import { DISC_HIP, DISC_RAISE, DISC_TILT } from '../hunter/data/disc';
 
 /**
  * The gun in camera space: where its grip is (lower right, rising from below as it is taken, kicked

@@ -12,7 +12,6 @@ import type { Corner, Moulded } from './types';
 import { PAD } from './regions/colours';
 import type { Region } from './regions/types';
 import { BITS, LIMITS, angle } from './clip';
-import { RIM } from '../ninja/pads';
 import { OWN } from './details';
 import { LIP, RIVET, ROWS } from './lip';
 import {
@@ -27,6 +26,7 @@ import {
   RIVET_TOP_SHADE,
   RIVET_TOP_SLOPE,
 } from './data/plates';
+import { RIM } from '../ninja/data/pads';
 
 /** The ridge down the back plate's spine: its half width and height (m), lower toward the plate's edges, its shade. */
 export const SPINE = { w: 0.009, h: 0.003, shade: 1.45 };

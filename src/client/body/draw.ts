@@ -36,22 +36,19 @@ import { kote } from '../ninja/kote';
 import { drawHook } from '../ninja/kusarigama/draw';
 import { hookIn } from '../ninja/kusarigama/view';
 import { throwOf } from '../ninja/throw';
-import { OPEN_SPREAD, OWN, gripOf, openOf } from '../ninja/grip';
+import { OWN, gripOf, openOf } from '../ninja/grip';
 import { DRAW } from '../ninja/view';
 import { JOINT as J, axis, mul, turn as spin } from '../rig';
 import { armor } from '../armor/wear';
 import { liveryOf } from '../deathmatch/livery';
-import { DISC_HOLD, DISC_HOOK, DISC_SPREAD, DISC_DRAW, discOpen, drawDisc } from '../hunter/disc';
+import { discOpen, drawDisc } from '../hunter/disc';
 import { drawHarpoon, harpoonFeed } from '../hunter/harpoon/draw';
 import { HARPOON_GONE, HARPOON_OUT } from '../hunter/harpoon/constants';
 import { folded } from '../hunter/animation';
 import { REGION, palette } from '../skin/head';
 import { beast, body, skin } from '../skin/pose';
-import { CHITIN_X } from '../xeno/common';
-import { FOOT_TIP } from '../xeno/limbs';
-import { HOOKED, lashOf, tail } from '../xeno/tail';
-import { PART, partsOf } from '../xeno/parts';
-import { CLOTH } from '../ninja/mask';
+import { lashOf, tail } from '../xeno/tail';
+import { partsOf } from '../xeno/parts';
 import { expand, mesh } from '../render/store';
 import { FEET, clamp, made } from './constants';
 import { HUNTER_HAND, RAKE } from './fingers';
@@ -87,6 +84,13 @@ import {
   PRESSED,
   STREAK,
 } from './data/draw';
+import { CLOTH } from '../ninja/data/mask';
+import { OPEN_SPREAD } from '../ninja/data/grip';
+import { FOOT_TIP } from '../xeno/data/limbs';
+import { PART } from '../xeno/data/parts';
+import { HOOKED } from '../xeno/data/tail';
+import { DISC_DRAW, DISC_HOLD, DISC_SPREAD, DISC_HOOK } from '../hunter/data/disc';
+import { CHITIN_X } from '../xeno/data/common';
 
 export const drawOf =
   (st: BodyState, pose: Body['pose']): Body['draw'] =>

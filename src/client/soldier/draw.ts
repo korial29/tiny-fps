@@ -12,13 +12,12 @@ import { handOf } from '../gun/reload';
 import { STYLE, styleOf } from '../hair/constants';
 
 import { CANNON_MUZZLE } from '../hunter/constants';
-import { DISC_DRAW } from '../hunter/disc';
 import { blendHunter, hunterPose, stripSwing } from '../hunter/animation';
 import { repaint } from '../hunter/paint';
 import { PARRY_IN } from '../katana/poses';
 import { cutting } from '../katana/progress';
 import { piece, placed } from '../ragdoll/limbs';
-import { CLOTH, dress } from '../ninja/mask';
+import { dress } from '../ninja/mask';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 
@@ -34,9 +33,6 @@ import type { Skin } from '../skin/lofts';
 import { ID, ORIGIN, mesh } from '../render/store';
 import type { Pieces } from '../render/store';
 import type { Out } from '../verts';
-import { CHITIN_X } from '../xeno/common';
-import { HEAD, SHELL } from '../xeno/head';
-import { PIPE } from '../xeno/back';
 import { trailing } from '../xeno/feast/maul';
 import { lashOf, tail } from '../xeno/tail';
 import { bent } from '../xeno/bend';
@@ -62,6 +58,11 @@ import { face, ofLimb } from './maimed';
 import { gloves, ninjaHands, ninjaKote, xenoHands } from './hands';
 import { chitin, lostOf } from './xeno';
 import { BOOT } from './data/draw';
+import { CLOTH } from '../ninja/data/mask';
+import { PIPE } from '../xeno/data/back';
+import { SHELL, HEAD } from '../xeno/data/head';
+import { DISC_DRAW } from '../hunter/data/disc';
+import { CHITIN_X } from '../xeno/data/common';
 
 /** Draws the runner and gives back its solved skeleton, or nothing once a bolt has burnt it away. */
 export const soldier = (

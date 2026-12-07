@@ -12,7 +12,6 @@ import { SHINE, STRIDE, TWILL } from '../mesh';
 import type { Vec3 } from '../mesh';
 import {
   SHOTS,
-  ACROSS,
   METAL,
   EDGE,
   PALE,
@@ -32,26 +31,9 @@ import {
   CZ,
   SKIRT,
   FIRE_KEY,
+  GLYPHS,
 } from './data/computer';
-export { SHOTS, FIRE_KEY } from './data/computer';
-
-/** A glyph's dash: where its middle is in its cell (to the right, up, 0 to 1) and its angle. */
-export type Dash = [number, number, number];
-
-/** `n` dashes on a circle of radius `r` from the angle `from`, each turned `turn` off its radius. */
-const round = (n: number, r: number, from: number, turn: (k: number) => number): Dash[] =>
-  Array.from({ length: n }, (_, k) => {
-    const a = from + (k * 2 * Math.PI) / n;
-    return [0.5 + r * Math.cos(a), 0.5 + r * Math.sin(a), a + turn(k)];
-  });
-
-/** The four glyphs, each its dashes in the order they are lit, two a shot: the last go out first. */
-export const GLYPHS: Dash[][] = [
-  [...round(6, 0.31, 0, () => ACROSS), [0.42, 0.5, 1], [0.58, 0.5, -1]],
-  [...round(6, 0.31, 0.52, k => (k % 2 ? ACROSS : 0.5)), [0.5, 0.41, 0], [0.5, 0.59, 0]],
-  [...round(4, 0.33, 0.79, () => ACROSS), ...round(4, 0.14, 0, () => 0)],
-  round(6, 0.3, 0.26, k => (k % 2 ? 0 : ACROSS)),
-];
+import type { Dash } from './data/computer';
 
 const built = new Map<number, number[]>();
 

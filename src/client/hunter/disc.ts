@@ -5,20 +5,9 @@ import { ease } from '../shape/ease';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { sized } from './constants';
-import { DISC_BLADE, hunter } from './model';
+import { hunter } from './model';
 import { DISC_SCALE, COLLAR_TRIANGLES, DISC_DRAW, DISC_OPEN } from './data/disc';
-export {
-  DISC_SCALE,
-  DISC_DRAW,
-  DISC_HIP,
-  DISC_OPEN,
-  DISC_HOLD,
-  DISC_RAISE,
-  DISC_TILT,
-  DISC_SPREAD,
-  DISC_HOOK,
-  DISC_CURL,
-} from './data/disc';
+import { DISC_BLADE } from './model/constants';
 
 export const discBuilt: Partial<Record<0 | 1 | 2, number[]>> = {};
 /** Triangles of one blade, and of the bronze collar the model puts after it (model.ts panel()). */

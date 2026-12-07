@@ -7,9 +7,10 @@ import { hands } from './hands';
 import { JOINT, rest, solve, turn } from '../rig';
 import { SHINE, STRIDE } from '../mesh';
 import { mesh } from '../render/store';
-import { FIRE_KEY, wristComputer } from '../hunter/computer';
+import { wristComputer } from '../hunter/computer';
 import { HUNTER_CELLS } from '../../shared/constants/guns';
 import type { Pieces } from '../render/store';
+import { FIRE_KEY } from '../hunter/data/computer';
 
 const player: PlayerState = {
   id: 1,

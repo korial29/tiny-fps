@@ -11,8 +11,6 @@ import { JOINT as J, PARENT, REST, axis, mul, turn as spin } from '../../rig';
 import type { Pose } from '../../rig';
 import { HALF, HOLD, LIMIT, ROUNDS } from './data';
 
-export { CHAIN_CURL, HOLD, LIMIT } from './data';
-
 /**
  * What the wrist does, radians: the forearm's roll from thumb up (above 0 the palm goes down), the
  * hand's bend toward its back and toward its thumb.

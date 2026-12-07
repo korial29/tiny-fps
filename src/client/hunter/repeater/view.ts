@@ -9,7 +9,6 @@ import { ID } from '../../render/store';
 import type { Pose } from '../../rig';
 import { inv } from '../../body/constants';
 import { WRIST, BACK, OUT, RAISE, KICKS } from './data';
-export { READY } from './data';
 
 /** How far up the arm is, `k`, moved toward up (`out`) or down by `dt` seconds. */
 export const raise = (k: number, out: boolean, dt: number): number =>

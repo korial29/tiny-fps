@@ -12,17 +12,17 @@ import {
 import { ARC } from '../../gun/paint';
 import { DIST_FADE_VERT, INST_VERT, INST_VERT_HEAD, INST_VERT_INIT } from '../../instances/glsl';
 import { JOINTS } from '../../rig';
-import { CHITIN_X } from '../../xeno/common';
-import { FRAMES } from '../../xeno/bend';
 import { BARE_REGIONS } from '../../skin/pose';
 import { COLOURS, REGION, TOP, UNLIT } from '../../skin/head';
-import { CLOTH } from '../../ninja/mask';
 import { CHANNELS } from '../../face/features';
 import { PLATE, VERT as VERT_TEXELS } from '../flesh';
 import { BREAST, OWN } from '../../armor/details';
-import { SHADE } from '../../hunter/paint';
 import { SCRATCHED } from '../../armor/clip';
 import { BOOT_LAYER, SUIT } from '../constants';
+import { CLOTH } from '../../ninja/data/mask';
+import { FRAMES } from '../../xeno/data/bend';
+import { SHADE } from '../../hunter/data/paint';
+import { CHITIN_X } from '../../xeno/data/common';
 
 // Y > 0 is the sky: a fullscreen triangle from gl_VertexID at depth 1, whose varying P is the view
 // ray (J: the camera's right and up scaled by the field of view, then forward). R places a piece of

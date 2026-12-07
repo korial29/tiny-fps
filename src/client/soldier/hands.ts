@@ -7,9 +7,7 @@ import { hands } from '../body/hands';
 import { kindOf } from '../gun/kinds';
 import { PLASMA_FIST } from '../gun/plasma/constants';
 import { thumbTo } from '../gun/reload';
-import { DISC_HOOK, DISC_SPREAD } from '../hunter/disc';
 import { kote } from '../ninja/kote';
-import { PADDED } from '../ninja/tekko';
 import type { Lod } from '../shape/cache';
 import { placeRigid } from '../body/reach';
 
@@ -24,6 +22,8 @@ import { driving } from './grasp';
 import type { Runner } from './types';
 import { handless, lostOf } from './xeno';
 import type { Dress } from './types';
+import { PADDED } from '../ninja/data/tekko';
+import { DISC_SPREAD, DISC_HOOK } from '../hunter/data/disc';
 
 /**
  * The fingers' curl to a twentieth: a hand is built once a step and kept (hand() in glove.ts). Eased

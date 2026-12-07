@@ -49,8 +49,6 @@ import {
   KICK_RATE,
 } from './data/view';
 
-export { STRAIN, SWAY, VIEW } from './data/view';
-
 /** The yumi in view: its hold in the world, and its arrow's head in the camera's space. */
 export interface BowView extends Hold {
   tip: Vec3;

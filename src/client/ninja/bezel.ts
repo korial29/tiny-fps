@@ -8,7 +8,7 @@ import { cross, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { slopes } from '../shape/normal';
 import { along, neg } from '../shape/vec';
-import { RIM } from './pads';
+import { RIM } from './data/pads';
 
 /** The bead: how far in from the shell's edge it reaches and how high it stands (m): the breastplate's lip, smaller. */
 export const BEAD = { w: 0.0042, h: 0.0011 };

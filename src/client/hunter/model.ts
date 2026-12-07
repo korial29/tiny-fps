@@ -15,8 +15,6 @@ import { legKit } from './model/legs';
 import { belt, shoulderPlates } from './model/torso';
 import type { Model } from './model/types';
 
-export { DISC_BLADE } from './model/constants';
-
 export function hunter(lod: 0 | 1 | 2) {
   if (built[lod]) {
     return built[lod]!;

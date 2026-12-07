@@ -3,10 +3,11 @@ import { BLOW, STING } from '../../shared/constants/health';
 import { PLAYER_R } from '../../shared/constants/core';
 import { MODE, SIDE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { DROP, RISE, createFours } from './fours';
+import { createFours } from './fours';
 import { JOINT as J, rest, solve, turn } from '../rig';
-import { FOOT_TIP } from './limbs';
 import type { Vec3 } from '../mesh';
+import { FOOT_TIP } from './data/limbs';
+import { DROP, RISE } from './data/fours';
 
 const DT = 1 / 60;
 

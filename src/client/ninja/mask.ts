@@ -25,10 +25,10 @@ import { bindOf } from '../skin/pose';
 import type { Skin } from '../skin/lofts';
 import { room } from '../verts';
 import { bezel } from './bezel';
+import { CLOTH, KANJI } from './data/mask';
 import type { Out } from '../verts';
 
-/** The suit's and the hood's black, a touch of blue in it; the guard's rim, a shade lighter; the disc's ink. */
-export const CLOTH = [0.035, 0.036, 0.042];
+/** The guard's rim, a shade lighter than the cloth; the disc's ink. */
 const [GUARD, INK] = [
   [0.06, 0.062, 0.07],
   [0.012, 0.012, 0.014],
@@ -44,20 +44,6 @@ const arch = (a: number) =>
   SLIT_LO + (SLIT_HI - SLIT_LO) * Math.sqrt(Math.max(1 - (a / SLIT) ** 2, 0));
 /** How far out of the skull the ideograms stand, and the guard's inner and outer faces, metres. */
 const [HOOD, IN, OUT] = [0.003, 0.005, 0.009];
-/**
- * 忍, its strokes as lines in a unit square, y up: 刃 (the turn and hook, the sweep down to the
- * left, its dot), then 心 (the left dot, the hook along the bottom, the middle and the right dots).
- */
-export const KANJI = [
-  [0.12, 0.92, 0.84, 0.92, 0.78, 0.5, 0.68, 0.56],
-  [0.52, 0.98, 0.46, 0.72, 0.14, 0.48],
-  [0.26, 0.76, 0.34, 0.64],
-  [0.14, 0.32, 0.08, 0.14],
-  [0.3, 0.38, 0.34, 0.06, 0.82, 0.06, 0.88, 0.2],
-  [0.5, 0.38, 0.56, 0.26],
-  [0.8, 0.36, 0.9, 0.24],
-];
-
 /** The skull at `a` round it and the height `y`, `off` out of it; under the jaw, the skull's base straight down. */
 const skull = (a: number, y: number, off: number): Vec3 => {
   const p = scalp(a, Math.min(Math.max(y, 1.557), TOP - 0.002), off);

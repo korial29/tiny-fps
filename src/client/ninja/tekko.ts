@@ -8,10 +8,11 @@ import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { tube } from '../body/fingers';
 import type { Ring } from '../body/fingers';
-import { RIM } from './pads';
 import { against, cells, mean, quad } from '../shape/emit';
 import { gridNormals } from '../shape/normal';
 import { neg } from '../shape/vec';
+import { RIM } from './data/pads';
+import { PADDED } from './data/tekko';
 
 /** Its steel: the guard's and the pads' near black (PAD), forged on a runner. */
 const STEEL = [0.14, 0.14, 0.15];
@@ -20,8 +21,6 @@ const STEEL = [0.14, 0.14, 0.15];
  * lighter than STEEL, near the forged guard's tone beside it, so it reads on the black glove.
  */
 const MATTE = 2.6;
-/** The knuckles' pads, this much lighter than the glove (soldier/hands.ts weaves them as the glove). */
-export const PADDED = 1.25;
 /**
  * The plate: from `z` to `z` along the hand, its half width at each end, how far it stands off
  * the back of the hand and how far it domes across, the width of its rolled edge and how far that

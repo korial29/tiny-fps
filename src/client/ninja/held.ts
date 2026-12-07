@@ -13,9 +13,9 @@ import { bomb, smokeBomb } from './bomb/model';
 import { SWITCH } from './bomb/motions';
 import { chargeOf } from './eased';
 import type { Hold } from './pose';
-import { THROWN } from './throw';
 import type { Throw } from './throw';
 import { FAR_SIZE, LEVEL, OWN_SIZE, PINCHED_AT } from './data/held';
+import { THROWN } from './wind';
 
 /**
  * The yumi's frame in a hand along `axes`: a bow is held upright whatever the hand's roll (the gun

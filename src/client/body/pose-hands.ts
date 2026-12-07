@@ -7,7 +7,6 @@ import { PUSH } from '../duel/own';
 import type { Hold } from '../duel/own';
 import { SIDE, blowOf, thrown } from '../gait/fists';
 import { frame } from '../gait/maths';
-import { FIRE_KEY } from '../hunter/computer';
 import { curlOf } from '../gun/kinds';
 import { PLASMA_FIST } from '../gun/plasma/constants';
 import { ease, span } from '../shape/ease';
@@ -16,7 +15,6 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
 import type { Solved } from './left-hand';
 import type { Pose, Quat } from '../rig';
-import { DISC_CURL } from '../hunter/disc';
 import { aimArm } from '../hunter/repeater/view';
 import { ID } from '../render/store';
 import { POLE, Y, clamp, dist, inv } from './constants';
@@ -105,6 +103,8 @@ import {
 } from './data/pose';
 import { ON } from './data/left-hand';
 import { SPRINT_SWAY } from './data/aim';
+import { FIRE_KEY } from '../hunter/data/computer';
+import { DISC_CURL } from '../hunter/data/disc';
 
 /** What the arms' loop reads of the pose's trunk part, and the right hand's computer key it passes on. */
 export interface HandCtx {

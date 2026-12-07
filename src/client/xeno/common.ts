@@ -4,7 +4,6 @@ import { add, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn } from '../rig';
 import type { Quat } from '../rig';
-export { CHITIN_X, SIDES } from './data/common';
 export { mix as mix3 } from '../mesh';
 
 /** A point of a piece in the frame (at, q) of its joint. */

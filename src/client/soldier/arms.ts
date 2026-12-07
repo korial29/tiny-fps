@@ -4,7 +4,7 @@ import { axes, grip, handOf, span, swapOf } from '../gun/reload';
 import { cellsOf, held, tip } from '../gun/held';
 import { kindOf } from '../gun/kinds';
 import { cycleOf } from '../gun/rocket/cycle';
-import { DISC_DRAW, DISC_HOLD, discOpen, drawDisc } from '../hunter/disc';
+import { discOpen, drawDisc } from '../hunter/disc';
 import { drawHarpoon, harpoonFeed } from '../hunter/harpoon/draw';
 import { PARRY_IN } from '../katana/poses';
 import { cutting } from '../katana/progress';
@@ -13,7 +13,7 @@ import { add } from '../mesh';
 import { gripOf } from '../ninja/grip';
 import { heldNinja } from '../ninja/held';
 import { drawHook } from '../ninja/kusarigama/draw';
-import { THROWN, letGo, throwOf } from '../ninja/throw';
+import { letGo, throwOf } from '../ninja/throw';
 import type { Vec3 } from '../mesh';
 import { JOINT as J } from '../rig';
 
@@ -22,6 +22,8 @@ import { driving } from './grasp';
 import { hunterAt } from './hunter';
 import type { HunterLod } from './hunter';
 import type { Dress } from './types';
+import { THROWN } from '../ninja/wind';
+import { DISC_DRAW, DISC_HOLD } from '../hunter/data/disc';
 
 /** The katana or the gun in his right hand, and where its shots leave from (r.tip). */
 export const armed = (d: Dress) => {

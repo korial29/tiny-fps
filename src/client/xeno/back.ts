@@ -4,14 +4,14 @@ import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, rest, solve, turn } from '../rig';
 import { REGION } from '../skin/head';
-import { SIDES, far, mix3, on, ring, smooth } from './common';
+import { far, mix3, on, ring, smooth } from './common';
 import type { Bone, Solved } from './common';
 import { COIL, HOOK, HOOKED, LAID, TAIL } from './data/tail';
 import type { Lash } from './tail';
 import { DRY, STATION, heading } from './swim/wave';
 import type { Wave } from './swim/wave';
 import { VERTEBRAE, BEAD, FIN } from './data/back';
-export { VERTEBRAE, BEAD, FIN, PIPE } from './data/back';
+import { SIDES } from './data/common';
 
 /** The joints the back's points hang on, from the base of the skull to the coccyx (bonesOf()). */
 export const BACK = [J.HEAD, J.NECK, J.CHEST, J.CHEST, J.SPINE, J.PELVIS, J.PELVIS];

@@ -7,7 +7,6 @@
 // model. No DOM, pure but for the state it keeps.
 
 import { SWAY, bent } from '../katana/progress';
-import { CHITIN_X } from '../xeno/common';
 import { createGait } from '../gait/create';
 import { OWN } from '../ninja/grip';
 import { hookIn } from '../ninja/kusarigama/view';
@@ -29,6 +28,7 @@ import { poseOf } from './pose';
 import { createState } from './state';
 import type { Body } from './types';
 import { updateOf } from './update';
+import { CHITIN_X } from '../xeno/data/common';
 
 /** How fast the gun follows a change of the distance aimed at (a stair's edge, then the sky), per second. */
 const AIM_EASE = 8;

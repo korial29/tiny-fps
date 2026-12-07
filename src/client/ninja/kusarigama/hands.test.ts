@@ -28,7 +28,8 @@ import { stance } from '../../soldier/stance';
 import type { Runner } from '../../soldier/types';
 import { shaftOf } from './arms';
 import type { Chain } from './beat';
-import { HOLD, channel } from './wrist';
+import { channel } from './wrist';
+import { HOLD } from './data';
 
 const DT = 1 / 60;
 const DEG = Math.PI / 180;

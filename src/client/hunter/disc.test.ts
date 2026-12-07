@@ -1,19 +1,10 @@
 import { expect, it } from 'vitest';
-import { DISC_BLADE } from './model';
-import {
-  DISC_DRAW,
-  discReach,
-  DISC_OPEN,
-  DISC_SCALE,
-  discBladesAt,
-  discFold,
-  discOpen,
-  discVertices,
-  drawDisc,
-} from './disc';
+import { discReach, discBladesAt, discFold, discOpen, discVertices, drawDisc } from './disc';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { Verts } from '../verts';
+import { DISC_SCALE, DISC_DRAW, DISC_OPEN } from './data/disc';
+import { DISC_BLADE } from './model/constants';
 
 const [X, Y, Z]: Vec3[] = [
   [1, 0, 0],

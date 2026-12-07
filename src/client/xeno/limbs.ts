@@ -6,8 +6,8 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
-import { CHITIN_X, SIDES, on, smooth } from './common';
-import { CLAW, CORD, DIM, SINEW, strand, tubed, windows } from './body';
+import { on, smooth } from './common';
+import { CORD, SINEW, strand, tubed, windows } from './body';
 import {
   CUFF_DEEP,
   CUFF_DOME,
@@ -20,7 +20,8 @@ import {
   TOES,
   TOE_W,
 } from './data/limbs';
-export { FOOT_TIP, TOES, TOE_W } from './data/limbs';
+import { CLAW, DIM } from './data/body';
+import { CHITIN_X, SIDES } from './data/common';
 
 /**
  * Its foot on a foot joint (the user, 2026-11-15: an arched sole, tendons and toes): a round ankle

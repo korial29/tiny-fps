@@ -40,9 +40,6 @@ import {
   COUNTERING_BACK,
 } from './data/throw';
 
-export { THROWN } from './wind';
-export { AHEAD } from './data/throw';
-
 // The others' view of the throws, from the eye along the look: bigger than the own, as they read at
 // a distance.
 const MOTIONS: Record<number, Motion> = {

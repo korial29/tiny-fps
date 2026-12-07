@@ -12,15 +12,16 @@ import { mul, rest, solve, turn } from '../rig';
 import { ID, ORIGIN, mesh } from '../render/store';
 import type { Mesh, Pieces } from '../render/store';
 import type { PlayerState } from '../../shared/types';
-import { BACK, BEAD, VERTEBRAE, along, backOf, bonesOf, curveOf } from './back';
+import { BACK, along, backOf, bonesOf, curveOf } from './back';
 import type { Curve } from './back';
-import { SIDES } from './common';
 import type { Solved } from './common';
-import { HOOKED, blade, firstOf, shapeOf, stingOf, sweep } from './tail';
+import { blade, firstOf, shapeOf, stingOf, sweep } from './tail';
 import type { Lash } from './tail';
 import type { Wave } from './swim/wave';
 import { DENSE } from './data/bend';
-export { DENSE, FRAMES } from './data/bend';
+import { VERTEBRAE, BEAD } from './data/back';
+import { HOOKED } from './data/tail';
+import { SIDES } from './data/common';
 
 /** A tail's mesh straight along +z (store.ts), the length of a vertebra along it, and their count. */
 export interface Straight {

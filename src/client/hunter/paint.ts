@@ -6,7 +6,6 @@ import { room } from '../verts';
 import type { Out } from '../verts';
 
 import { SHADE } from './data/paint';
-export { SHADE } from './data/paint';
 
 /** The parts painted, one after the other in the model: a piece's painted vertices are one run. */
 export const PAINTED = new Set(['Shoulder plates', 'Rib guard']);

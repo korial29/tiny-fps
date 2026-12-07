@@ -1,4 +1,4 @@
-import { READY, aimRunner } from '../hunter/repeater/view';
+import { aimRunner } from '../hunter/repeater/view';
 import { BLOW, EXEC, GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
@@ -24,9 +24,7 @@ import { follow, lunge } from '../xeno/feast/lunge';
 import { pummel } from '../xeno/feast/pummel';
 import { footing } from '../ragdoll/footing';
 import { posed } from '../ragdoll/create';
-import { FOOT_UP } from '../xeno/fours';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';
-import { DISC_DRAW } from '../hunter/disc';
 import { settle, supple } from '../hunter/motion';
 import { shafted } from './harpoon';
 import { BROUGHT, axes, grip, handOf, loadFrame, span, swapOf } from '../gun/reload';
@@ -39,14 +37,13 @@ import { archer, drawn, raise } from '../ninja/pose';
 import { chargeOf, reloadOf } from '../ninja/eased';
 import { hookIn, hookRunner } from '../ninja/kusarigama/view';
 import { balance, effort, throwBody, weigh } from '../ninja/bomb/trunk';
-import { AHEAD, THROWN, counterOf, freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
-import { bombIn } from '../ninja/wind';
+import { counterOf, freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
+import { bombIn, THROWN } from '../ninja/wind';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { fetched, pouchAt } from './pouch';
 import { JOINT as J, REST, RESTS, axis, mul, rest, slerp, solve, turn } from '../rig';
 import type { Pose, Quat } from '../rig';
-import { FOOT_TIP } from '../xeno/limbs';
 import { FLINCH, lifted } from './animate';
 import { convulse } from '../tesla/convulse';
 import { brandish, carried, ease } from './carry';
@@ -54,6 +51,11 @@ import { checking, inspected } from './check';
 import { driving } from './grasp';
 import { SEATED } from './runner';
 import type { Runner } from './types';
+import { AHEAD } from '../ninja/data/throw';
+import { FOOT_TIP } from '../xeno/data/limbs';
+import { FOOT_UP } from '../xeno/data/fours';
+import { DISC_DRAW } from '../hunter/data/disc';
+import { READY } from '../hunter/repeater/data';
 
 /**
  * Appends a runner at level of detail `lod` (see body(): 0 far, 1 near, 3 close; its weapon is near

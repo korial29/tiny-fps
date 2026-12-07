@@ -378,7 +378,7 @@ ports with the same floats (`test/fingerprint.ts` proves it).
   `lehmer(seed)`, `LEHMER` (Park–Miller integers), `lcg(seed)` (Numerical Recipes, to [0, 1)); `clamp.ts` `clamp(v, lo, hi)`.
 - `src/client/shape/` (the geometry kit, STRIDE vertices of `mesh.ts`, whose
   names stay where they are):
-  - `vec.ts`: `along`, `neg`, `blend` (a number list moved part of the way to another), `pow` (a signed power, the superellipse's).
+  - `vec.ts`: `along`, `neg`, `blend` (a number list moved part of the way to another), `pow` (a signed power, the superellipse's), `lerp` (a number moved part of the way to another).
   - `emit.ts`: `vertex`, `against`, `cells`, `quad`, `mean`, `layer`.
   - `normal.ts`: `slopes` (central differences), `gridNormals`.
   - `grid.ts`: `grid` ((u, v) tessellation, seraph's corner order), `Vert`.

@@ -17,3 +17,6 @@ export const blend = (a: number[], b: number[], t: number): number[] =>
 
 /** sign(v) |v|^e: e under 1 squares a section's corners off, 1 keeps it an ellipse. */
 export const pow = (v: number, e: number): number => Math.sign(v) * Math.abs(v) ** e;
+
+/** `a` moved the share `t` of the way to `b`: `a + (b - a) t`. */
+export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;

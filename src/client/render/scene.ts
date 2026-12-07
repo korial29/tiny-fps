@@ -8,6 +8,7 @@ import type { FlatMaterial } from './detail/flat';
 import type { FlatPieces } from './shader/flat';
 import type { Programs } from './programs';
 import type { CityGlsl } from './shader/variants';
+import type { Out } from '../verts';
 
 import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, HAZE } from './constants';
 
@@ -97,6 +98,8 @@ export type Decor = {
   city?: City;
   /** Fires drawn only, with the map's (smoke.ts plumes()): Landfall's among its burnt trees, which its chunk brings. */
   blazes?: number[][];
+  /** Seraphfall's embers and feathers drawn each frame (seraph-sky/motes.ts createMotes()), which its chunk brings. */
+  motes?: (def: Pick<WorldDef, 'fires'>) => (out: Out, eye: Vec3, fwd: Vec3, now: number) => void;
 };
 /** What Highline's chunk brings to a map drawn as the city (townly()): see highline.ts. */
 export interface City {

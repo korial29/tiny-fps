@@ -37,6 +37,9 @@ export interface Brush {
   road?: boolean;
 }
 
+/** The height of a brush's top to a body: a bound's (Brush.sheer) is the sky, so no body is ever over it. */
+export const bodyTop = (b: Brush): number => (b.sheer ? Infinity : b.max[1]);
+
 /** Feet x, y, z (standing on a top) and the yaw to face. */
 export type Spawn = [x: number, y: number, z: number, yaw: number];
 

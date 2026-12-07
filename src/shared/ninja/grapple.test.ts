@@ -296,8 +296,8 @@ describe('the grapple’s limits', () => {
       const p = ninja(w, { ...at, pitch: 0 });
       anchor(p, w);
       expect(p.tow, `${map} ${JSON.stringify(at)}`).toBe(0);
-      // The same wall, not slick, would hold.
-      const brushes = MAPS[map].brushes.map(b => ({ ...b, slick: false }));
+      // The same wall, neither slick nor a bound (Brush.sheer), would hold.
+      const brushes = MAPS[map].brushes.map(b => ({ ...b, slick: false, sheer: false }));
       anchor(p, build({ ...MAPS[map], brushes }));
       expect(p.tow, `${map} ${JSON.stringify(at)}`).toBe(TOW_OUT);
     }

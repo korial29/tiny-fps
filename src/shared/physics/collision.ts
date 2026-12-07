@@ -1,15 +1,18 @@
 // The player cylinder against the boxes: push out, slide, jostle other bodies, floor and ceiling spans.
 import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
 import { ground } from '../relief';
-import { atPoint, near } from '../world';
+import { atPoint, bodyTop, near } from '../world';
 import type { Brush, World } from '../world';
 import { clamp } from '../maths/clamp';
 import { EPS, SKIN, sqrt, len } from './maths';
 import type { Pos } from './maths';
 
-/** Whether the brush stops a body of height h whose feet are at y when it walks sideways into it. */
+/**
+ * Whether the brush stops a body of height h whose feet are at y when it walks sideways into it: a
+ * bound (Brush.sheer) at any height over its foot, so nobody gets over it.
+ */
 export const blocks = (b: Brush, y: number, h: number): boolean =>
-  b.max[1] > y + STEP_H + SKIN && b.min[1] < y + h - SKIN;
+  bodyTop(b) > y + STEP_H + SKIN && b.min[1] < y + h - SKIN;
 
 /** The closest point of the brush footprint to (x, z), as the offset from it to (x, z). */
 export const gap = (b: Brush, x: number, z: number): [dx: number, dz: number] => [
@@ -172,7 +175,7 @@ export const span = (
     if (dx * dx + dz * dz >= reach) {
       continue;
     }
-    if (b.max[1] <= p.y + STEP_H + SKIN) {
+    if (bodyTop(b) <= p.y + STEP_H + SKIN) {
       floor = Math.max(floor, b.max[1]);
     } else if (b.min[1] >= p.y + h - SKIN) {
       ceil = Math.min(ceil, b.min[1]);
@@ -202,8 +205,9 @@ export const span = (
 export const floorAt = (w: World, x: number, z: number, y: number): number => {
   let floor = ground(w, x, z);
   for (const i of atPoint(w, x, z)) {
-    const { min, max } = w.def.brushes[i];
-    if (x >= min[0] && x <= max[0] && z >= min[2] && z <= max[2] && max[1] <= y) {
+    const b = w.def.brushes[i];
+    const { min, max } = b;
+    if (x >= min[0] && x <= max[0] && z >= min[2] && z <= max[2] && bodyTop(b) <= y) {
       floor = Math.max(floor, max[1]);
     }
   }
@@ -226,6 +230,6 @@ export const clear = (w: World, x: number, z: number, y0: number, y1: number): b
   return near(w, x, z, PLAYER_R).every(i => {
     const b = w.def.brushes[i];
     const [dx, dz] = gap(b, x, z);
-    return dx * dx + dz * dz >= reach || b.max[1] <= y0 || b.min[1] >= y1;
+    return dx * dx + dz * dz >= reach || bodyTop(b) <= y0 || b.min[1] >= y1;
   });
 };

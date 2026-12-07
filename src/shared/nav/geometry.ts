@@ -2,7 +2,7 @@ import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
 import { LOW_H } from '../constants/movement';
 import { ground } from '../relief';
 import { surface } from '../physics/control';
-import { near } from '../world';
+import { bodyTop, near } from '../world';
 import type { World } from '../world';
 import type { Poly, Rect } from './types';
 import { KEEP, MERGE, WADE } from './constants';
@@ -162,7 +162,7 @@ export const floors = (w: World): Poly[] => {
         [lo, hi] = [Math.min(...gs), Math.max(...gs)];
       }
       // A bound no body gets over (Brush.sheer) stands to the sky beside every floor.
-      const top = b.sheer ? Infinity : b.max[1];
+      const top = bodyTop(b);
       // Under the floor, over a head, or a top no higher: on the relief a slab at its height (both
       // are floor there: a slab half under the ground would leave a hole), on a brush one of the
       // same height listed after this one (one rectangle is enough).

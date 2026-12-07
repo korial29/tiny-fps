@@ -3,6 +3,7 @@
 // whatever it reaches only through here stays out of the entry. What the simulation, the
 // prediction or combat/ use stays in the entry.
 import { createTracer } from '../beams';
+import { createBody } from '../body/create';
 import { craft } from '../craft/assembly';
 import { createMelee } from '../melee';
 import { createPuffPass } from '../rocket/pass';
@@ -14,6 +15,9 @@ import { createDust } from '../vehicle/dust';
 import { createWrecks } from '../vehicle/wreck';
 
 export const weapons = {
+  // The own player's body in first person: its gait, arms, hands and what they hold (body/)
+  // (play/parts.ts).
+  createBody,
   // The tracer (beams/): the shots' beams, sparks and blasts, the rockets' flight and smoke
   // (rocket/), the tesla's bolts and rings (tesla/), the ninja's shuriken, bombs and smoke in
   // flight (ninja/flight.ts, smoke.ts, bomb/fuse.ts) (play/parts.ts).

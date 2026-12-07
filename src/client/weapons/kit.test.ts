@@ -7,6 +7,7 @@ describe('weapons kit', () => {
     expect(weaponsReady()).toBe(true);
     expect(arms.createMelee).toBeDefined();
     expect(arms.createWrecks).toBeDefined();
+    expect(arms.createBody).toBeDefined();
   });
 
   it('loads once: every call gets the same promise', () => {

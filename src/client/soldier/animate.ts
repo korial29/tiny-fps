@@ -32,14 +32,9 @@ import { limp } from '../ragdoll/limp';
 import { POOL_GROW, SPLASH_AT, SPLASH_DROPS, SPLASH_SPEED } from '../survival/acid';
 import { isSurvival } from '../survival/look';
 import { FADE } from '../tesla/constants';
-import { BALL } from '../ninja/bomb/motions';
-import { openOf } from '../ninja/grip';
-import { throwOf } from '../ninja/throw';
-import { bombIn, windOn } from '../ninja/wind';
-import { reelOn } from '../ninja/kusarigama/beat';
+import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
 import { FLINCH } from './data/animate';
-import { CHAIN_CURL } from '../ninja/kusarigama/data';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
 export { FLINCH } from './data/animate';
@@ -94,8 +89,8 @@ export const animate = (
       r.dash += (+dashing(p) - r.dash) * (1 - Math.exp(-dt * DASH_RATE));
       r.since = p.shots == r.p.shots && !p.zapping ? r.since + dt : 0;
       if (look?.role === ROLE.NINJA) {
-        windOn(r.wind, p, dt);
-        reelOn(r.reel, tracer?.chain?.(p.id), dt, p);
+        kit.ninja.windOn(r.wind, p, dt);
+        kit.ninja.reelOn(r.reel, tracer?.chain?.(p.id), dt, p);
       }
       // A shot raises the gun at once, so that it points at the shot when the beam is drawn.
       r.aim = r.since == 0 ? 1 : r.aim + (+(r.since < AIMING) - r.aim) * (1 - Math.exp(-dt * 12));
@@ -138,14 +133,14 @@ export const animate = (
       r.jab += (thrown(p, xeno) - r.jab) * (1 - Math.exp(-dt * 45));
       const g = grasp(p, r.seat, r.look?.role === ROLE.HUNTER);
       if (r.hook) {
-        g[0] = CHAIN_CURL;
-        g[1] += (CHAIN_CURL - g[1]) * r.reel.reap;
+        g[0] = kit.ninja.CHAIN_CURL;
+        g[1] += (kit.ninja.CHAIN_CURL - g[1]) * r.reel.reap;
       }
       if (look?.role === ROLE.NINJA && bombIn(p) && !p.down) {
         // Round a bomb, open once it has gone, round the next from the sash.
-        const th = throwOf(p, r.wind);
-        g[1] = BALL.curl * (1 - (th ? openOf(th.motion, th.since) : 0));
-        g[0] = BALL.curl;
+        const th = kit.ninja.throwOf(p, r.wind);
+        g[1] = kit.ninja.BALL.curl * (1 - (th ? kit.ninja.openOf(th.motion, th.since) : 0));
+        g[0] = kit.ninja.BALL.curl;
       }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
       r.shock = p.down ? 0 : Math.max(tracer?.shocked?.(p.id) ?? 0, (r.shock ?? 0) - dt / FADE);

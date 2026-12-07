@@ -17,9 +17,7 @@ import { basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { shaved } from '../skin/head';
 import { createTrail } from '../katana/trail';
-import { newWind } from '../ninja/wind';
-import { newReel } from '../ninja/kusarigama/beat';
-import { hookIn } from '../ninja/kusarigama/view';
+import { hookIn } from '../ninja/wind';
 import { far } from './common';
 import { fried, grasp } from './grasp';
 import type { Runner } from './types';
@@ -87,8 +85,8 @@ export const createRunner = (
     swim,
     dash: +dashing(p),
     since: 1e3,
-    wind: newWind(),
-    reel: { ...newReel(), take: +(hookIn(p) && look?.role === ROLE.NINJA) },
+    wind: kit.ninja.newWind(),
+    reel: { ...kit.ninja.newReel(), take: +(hookIn(p) && look?.role === ROLE.NINJA) },
     aim: 0,
     focus: far(p),
     prog: -1,

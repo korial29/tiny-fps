@@ -23,12 +23,8 @@ import { aimed } from '../gun/held';
 import { kindOf } from '../gun/kinds';
 import { SLASH_TOP } from '../katana/keys';
 import { NOCK_TICKS } from '../../shared/ninja/constants';
-import { archer, drawn, raise } from '../ninja/pose';
 import { chargeOf, reloadOf } from '../ninja/eased';
-import { hookIn, hookRunner } from '../ninja/kusarigama/view';
-import { balance, effort, throwBody, weigh } from '../ninja/bomb/trunk';
-import { counterOf, freeLeft, throwArm, throwOf, thrownOf } from '../ninja/throw';
-import { bombIn, THROWN } from '../ninja/wind';
+import { bombIn, THROWN, hookIn } from '../ninja/wind';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { fetched, pouchAt } from './pouch';
@@ -41,7 +37,6 @@ import { checking, inspected } from './check';
 import { driving } from './grasp';
 import { SEATED } from './runner';
 import type { Runner } from './types';
-import { AHEAD } from '../ninja/data/throw';
 import { FOOT_TIP } from '../xeno/data/limbs';
 import { FOOT_UP } from '../xeno/data/fours';
 import { DISC_DRAW } from '../hunter/data/disc';
@@ -340,14 +335,14 @@ export const stance = (r: Runner) => {
   ) {
     // The ninja's yumi in both hands (ninja/pose.ts), where the bow is drawn too.
     // The charge and the nock eased between snapshots (ninja/eased.ts), the string drawn smoothly.
-    const raised = raise(r.aim, chargeOf(p));
-    const { pose: held, hold } = archer(
+    const raised = kit.ninja.raise(r.aim, chargeOf(p));
+    const { pose: held, hold } = kit.ninja.archer(
       pose,
       s,
       p.yaw,
       p.pitch,
       raised,
-      drawn(chargeOf(p)),
+      kit.ninja.drawn(chargeOf(p)),
       !!p.mag,
       { t: p.reload ? 1 - reloadOf(p) / NOCK_TICKS : 1, since: r.since },
     );
@@ -404,16 +399,17 @@ export const stance = (r: Runner) => {
     s = solve(pose);
   }
   // The ninja's throws take his right arm (ninja/throw.ts), from his eye along his look.
-  const th = r.look?.role === ROLE.NINJA && !busy ? throwOf(p, r.wind) : undefined;
+  const th = r.look?.role === ROLE.NINJA && !busy ? kit.ninja.throwOf(p, r.wind) : undefined;
   // His left hand off any grip, loose before his belly, while a weapon to throw is in his right.
   const free = r.look?.role === ROLE.NINJA && !busy;
   const hooked = free && !stowed(p) && hookIn(p);
-  const loose = r.look?.role === ROLE.NINJA && !busy && !hooked && thrownOf(p, r.wind) >= 0;
+  const loose =
+    r.look?.role === ROLE.NINJA && !busy && !hooked && kit.ninja.thrownOf(p, r.wind) >= 0;
   r.hook = undefined;
   if (hooked || (free && r.reel.take > 0.02)) {
     // The kusarigama takes both his arms, and lets go of them once put away.
     pose = { ...pose, rot: pose.rot.slice() };
-    const held = hookRunner(pose, p, r.wind, r.reel, s.pos[J.HEAD], r.t, r.gait.phase);
+    const held = kit.ninja.hookRunner(pose, p, r.wind, r.reel, s.pos[J.HEAD], r.t, r.gait.phase);
     r.hook = hooked ? held : undefined;
     s = solve(pose);
   }
@@ -421,20 +417,27 @@ export const stance = (r: Runner) => {
     // A copy: the gait's pose is kept from call to call, and the slerps would pile up in it.
     pose = { ...pose, rot: pose.rot.slice() };
     if (th && (th.kind == THROWN.BOMB || th.kind == THROWN.SMOKE)) {
-      pose = throwBody(pose, th, effort(th), Math.hypot(p.vx, p.vy, p.vz));
+      pose = kit.ninja.throwBody(pose, th, kit.ninja.effort(th), Math.hypot(p.vx, p.vy, p.vz));
       s = solve(pose);
     }
     if (bombIn(p)) {
-      weigh(pose, r.t, 1 - (th?.w ?? 0));
+      kit.ninja.weigh(pose, r.t, 1 - (th?.w ?? 0));
     }
     const look = basis(p.yaw, p.pitch);
-    const eye = add(s.pos[J.HEAD], look[2].map(v => v * AHEAD) as Vec3);
+    const eye = add(s.pos[J.HEAD], look[2].map(v => v * kit.ninja.AHEAD) as Vec3);
     if (th) {
-      throwArm(pose, th, eye, look, 1);
+      kit.ninja.throwArm(pose, th, eye, look, 1);
     }
     if (loose) {
-      const counter = th ? counterOf(th.motion, th.since) : 0;
-      freeLeft(pose, eye, basis(p.yaw, 0), 1, counter, bombIn(p) ? balance(th, r.t) : undefined);
+      const counter = th ? kit.ninja.counterOf(th.motion, th.since) : 0;
+      kit.ninja.freeLeft(
+        pose,
+        eye,
+        basis(p.yaw, 0),
+        1,
+        counter,
+        bombIn(p) ? kit.ninja.balance(th, r.t) : undefined,
+      );
     }
     s = solve(pose);
   }

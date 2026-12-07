@@ -2,18 +2,12 @@ import { solve, JOINT as J } from '../rig';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
 import { sub } from '../mesh';
-import { counterOf, throwArm, throwOf, thrownOf } from '../ninja/throw';
-import { looseOf, guardLeft } from '../ninja/guard';
-import { OWN, gripArm, openOf } from '../ninja/grip';
-import { bowIn, bowView } from '../ninja/view';
-import { hookIn, hookView } from '../ninja/kusarigama/view';
 import { cradled, slapped } from './weapons';
 import type { BodyState } from './state';
 import type { Pose } from '../rig';
 import { SPRINT_SWAY } from './data/aim';
 import { HELD } from './data/motion';
-import { OPEN_CURL } from '../ninja/data/grip';
-import { THROWN } from '../ninja/wind';
+import { THROWN, hookIn } from '../ninja/wind';
 import { kit } from '../classes/kit';
 
 /**
@@ -33,8 +27,8 @@ export const finishPose = (
   slapped(st, q, turn, pat);
   // The ninja's yumi takes both hands (ninja/view.ts): nocking is no battery swap.
   st.bow =
-    st.ninja && st.me && bowIn(st.me)
-      ? bowView(q, st.me, eye, turn, st.target, st.hold, st.loosed, st.curls, {
+    st.ninja && st.me && kit.ninja.bowIn(st.me)
+      ? kit.ninja.bowView(q, st.me, eye, turn, st.target, st.hold, st.loosed, st.curls, {
           phase: st.gait.phase,
           amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint),
           clock: st.clock,
@@ -49,7 +43,7 @@ export const finishPose = (
     st.me &&
     (hookIn(st.me) || (st.gunKind == 2 && st.hold > HELD && (st.me.wield || st.me.fists)));
   st.hook = hooked
-    ? hookView(
+    ? kit.ninja.hookView(
         q,
         st.wind,
         st.reel,
@@ -66,9 +60,9 @@ export const finishPose = (
     : undefined;
   // His weapon to throw low in the right fist (ninja/grip.ts), then his throws take the right arm
   // (ninja/throw.ts), from that hold and back to it, the hand open once the weapon has left it.
-  const grip = st.ninja && st.me && !hooked ? thrownOf(st.me, st.wind) : -1;
+  const grip = st.ninja && st.me && !hooked ? kit.ninja.thrownOf(st.me, st.wind) : -1;
   if (grip >= 0) {
-    const curl = gripArm(
+    const curl = kit.ninja.gripArm(
       q,
       grip,
       eye,
@@ -80,30 +74,31 @@ export const finishPose = (
         clock: st.clock,
       },
       // The throw's time as its motion counts it (the release on the motion's own).
-      st.wind.t - st.wind.release + (OWN[grip]?.release ?? 0),
+      st.wind.t - st.wind.release + (kit.ninja.OWN[grip]?.release ?? 0),
     );
     st.curls[1] += (curl - st.curls[1]) * st.hold;
   }
-  const th = st.ninja && st.me ? throwOf(st.me, st.wind, OWN) : undefined;
+  const th = st.ninja && st.me ? kit.ninja.throwOf(st.me, st.wind, kit.ninja.OWN) : undefined;
   if (th) {
-    throwArm(q, th, eye, [r, u, f], st.hold);
-    st.curls[1] += (OPEN_CURL - st.curls[1]) * openOf(th.motion, th.since) * th.w * st.hold;
+    kit.ninja.throwArm(q, th, eye, [r, u, f], st.hold);
+    st.curls[1] +=
+      (kit.ninja.OPEN_CURL - st.curls[1]) * kit.ninja.openOf(th.motion, th.since) * th.w * st.hold;
   }
   st.fan = 1;
   if (grip >= 0) {
     // The left hand open in a guard before the right wrist (ninja/guard.ts), drawn back through a
     // throw.
-    const [curl, fan] = guardLeft(
+    const [curl, fan] = kit.ninja.guardLeft(
       q,
       eye,
       turn,
       st.hold,
       { phase: st.gait.phase, amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint), clock: st.clock },
-      th ? counterOf(th.motion, th.since) : 0,
+      th ? kit.ninja.counterOf(th.motion, th.since) : 0,
       ((sr: ReturnType<typeof solve>): [Vec3, Quat] => [sr.pos[J.HAND_R], sr.rot[J.HAND_R]])(
         solve(q),
       ),
-      grip == THROWN.SHURIKEN ? undefined : looseOf(th),
+      grip == THROWN.SHURIKEN ? undefined : kit.ninja.looseOf(th),
     );
     st.curls[0] += (curl - st.curls[0]) * st.hold;
     st.fan = 1 + (fan - 1) * st.hold;

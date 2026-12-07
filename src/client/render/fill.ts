@@ -12,8 +12,7 @@ import { isFfa, isNeutral } from '../survival/look';
 import type { CtfScene } from '../flag/flag';
 import { drawDrops, fall } from '../gun/drops';
 import type { Vec3 } from '../mesh';
-import { hookIn } from '../ninja/kusarigama/view';
-import { streak, whirling } from '../ninja/kusarigama/whirl';
+import { hookIn } from '../ninja/wind';
 import { PACK } from '../soldier/pack';
 import { createMotes } from '../seraph-sky/motes';
 import type { Prints } from './prints';
@@ -34,6 +33,7 @@ import type { Decor } from './scene';
 import type { Session } from './state';
 import type { Programs } from './programs';
 import { createRgb } from './colour';
+import { kit as models } from '../classes/kit';
 
 /** The frame's vertices and pieces, written each frame into what the last one left (verts.ts, store.ts). */
 export interface Fill {
@@ -240,7 +240,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       for (const p of crowd) {
         const { hook, reel } = runners.get(p.id)!;
         if (hook && hookIn(p)) {
-          whirling(v, p, reel, hook.swing, eye, false, world);
+          models.ninja.whirling(v, p, reel, hook.swing, eye, false, world);
         }
       }
       // What glows casts nothing: it comes after the last thing that casts a shadow.
@@ -256,7 +256,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         }
         r?.trail.draw(v);
         if (r?.hook && hookIn(p)) {
-          streak(v, p, r.reel);
+          models.ninja.streak(v, p, r.reel);
         }
       }
       body?.whirl(v, eye, yaw, pitch, true);

@@ -3,6 +3,22 @@
 // Nothing in the entry imports this file but as a type: whatever it reaches only through here
 // stays out of the entry. What the simulation, the prediction or combat/ use stays in the entry.
 import { shuriken } from '../ninja/arms';
+import { newWind, windOn } from '../ninja/clock';
+import { BALL } from '../ninja/bomb/motions';
+import { balance, effort, throwBody, weigh } from '../ninja/bomb/trunk';
+import { AHEAD } from '../ninja/data/throw';
+import { OPEN_CURL, OPEN_SPREAD } from '../ninja/data/grip';
+import { OWN, gripArm, gripOf, openOf } from '../ninja/grip';
+import { CHAIN_CURL, TIED } from '../ninja/kusarigama/data';
+import { guardLeft, looseOf } from '../ninja/guard';
+import { heldNinja } from '../ninja/held';
+import { newReel, reelOn } from '../ninja/kusarigama/beat';
+import { hookRunner, hookView } from '../ninja/kusarigama/view';
+import { streak, whirling } from '../ninja/kusarigama/whirl';
+import { releaseOf } from '../ninja/motion';
+import { archer, drawn, raise } from '../ninja/pose';
+import { counterOf, freeLeft, letGo, throwArm, throwOf, thrownOf } from '../ninja/throw';
+import { DRAW, bowIn, bowView } from '../ninja/view';
 import { bomb, smokeBomb } from '../ninja/bomb/model';
 import { arrow, bowSight, rested, yumi } from '../ninja/bow';
 import { buckle } from '../ninja/buckle';
@@ -74,6 +90,47 @@ export const classes = {
     tekko,
     weight,
     yumi,
+    // Posed each frame: his throws and their clock, his grips and guard, the bow drawn, the
+    // kusarigama's beat and whirl, the bomb's trunk; the few numbers of theirs that the entry reads
+    // come with them, as their data files would otherwise stay in the entry whole.
+    AHEAD,
+    BALL,
+    CHAIN_CURL,
+    DRAW,
+    OPEN_CURL,
+    OPEN_SPREAD,
+    OWN,
+    TIED,
+    archer,
+    balance,
+    bowIn,
+    bowView,
+    counterOf,
+    drawn,
+    effort,
+    freeLeft,
+    gripArm,
+    gripOf,
+    guardLeft,
+    heldNinja,
+    hookRunner,
+    hookView,
+    letGo,
+    looseOf,
+    newReel,
+    newWind,
+    openOf,
+    raise,
+    reelOn,
+    releaseOf,
+    streak,
+    throwArm,
+    throwBody,
+    throwOf,
+    thrownOf,
+    weigh,
+    whirling,
+    windOn,
   },
   xeno: {
     backOf,

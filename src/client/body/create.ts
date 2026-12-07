@@ -8,11 +8,7 @@
 
 import { SWAY, bent } from '../katana/progress';
 import { createGait } from '../gait/create';
-import { OWN } from '../ninja/grip';
-import { hookIn } from '../ninja/kusarigama/view';
-import { streak, whirling } from '../ninja/kusarigama/whirl';
-import { releaseOf } from '../ninja/motion';
-import { THROWN, bombIn } from '../ninja/wind';
+import { THROWN, bombIn, hookIn } from '../ninja/wind';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn as spin } from '../rig';
@@ -29,6 +25,7 @@ import { createState } from './state';
 import type { Body } from './types';
 import { updateOf } from './update';
 import { CHITIN_X } from '../xeno/data/common';
+import { kit } from '../classes/kit';
 
 /** How fast the gun follows a change of the distance aimed at (a stair's edge, then the sky), per second. */
 const AIM_EASE = 8;
@@ -84,7 +81,7 @@ export const createBody = (world?: World): Body => {
       }
       if (st.ninja && st.me && bombIn(st.me)) {
         // A bomb leaves from the hand that lets go of it.
-        return releaseOf(OWN[st.wind.kind] ?? OWN[THROWN.BOMB]);
+        return kit.ninja.releaseOf(kit.ninja.OWN[st.wind.kind] ?? kit.ninja.OWN[THROWN.BOMB]);
       }
       return tip(...holster(st), st.me ? kindOf(st.me) : 0, st.hunter && !!st.me?.sided);
     },
@@ -96,13 +93,13 @@ export const createBody = (world?: World): Body => {
         return;
       }
       if (arc) {
-        streak(out, st.me, st.reel);
+        kit.ninja.streak(out, st.me, st.reel);
         return;
       }
       const [r, u, f] = basis(yaw, pitch);
       const [a, b, c] = st.hook.swing;
       const hand = eye.map((v, i) => v + r[i] * a + u[i] * b + f[i] * c) as Vec3;
-      whirling(out, st.me, st.reel, hand, eye, true, world);
+      kit.ninja.whirling(out, st.me, st.reel, hand, eye, true, world);
     },
     palms: st.palms,
     get steps() {

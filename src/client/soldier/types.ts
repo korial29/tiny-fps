@@ -1,5 +1,5 @@
 import type { Hold } from '../ninja/pose';
-import type { Wind } from '../ninja/wind';
+import type { Wind } from '../ninja/clock';
 import type { Reel } from '../ninja/kusarigama/beat';
 import type { Held } from '../ninja/kusarigama/view';
 import type { Clinch } from '../duel/clinch';

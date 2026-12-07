@@ -7,9 +7,7 @@ import { firsts, pressAt } from '../gun/reload';
 import type { Vec3 } from '../mesh';
 import { createTrail } from '../katana/trail';
 import type { BowView } from '../ninja/view';
-import { newWind } from '../ninja/wind';
-import type { Wind } from '../ninja/wind';
-import { newReel } from '../ninja/kusarigama/beat';
+import type { Wind } from '../ninja/clock';
 import type { Chain, Reel } from '../ninja/kusarigama/beat';
 import type { Held } from '../ninja/kusarigama/view';
 import { THROW } from './constants';
@@ -214,8 +212,8 @@ export const createState = (world?: World): BodyState => {
     loosed: Infinity,
     rocketed: false,
     fan: 1,
-    wind: newWind(),
-    reel: newReel(),
+    wind: kit.ninja.newWind(),
+    reel: kit.ninja.newReel(),
     chained: undefined,
     hook: undefined,
     bow: undefined,

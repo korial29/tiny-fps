@@ -5,7 +5,7 @@ import type { Held } from '../ninja/kusarigama/view';
 import type { Clinch } from '../duel/clinch';
 import type { Choice, PlayerState } from '../../shared/types';
 import type { Livery } from '../deathmatch/livery';
-import type { Face } from '../expression';
+import type { Face } from '../face/expression';
 import type { Prey } from '../xeno/feast/pummel';
 import type { Fours } from '../xeno/fours';
 import type { Swim } from '../xeno/swim/swim';

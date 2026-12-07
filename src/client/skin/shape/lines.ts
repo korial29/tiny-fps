@@ -1,4 +1,4 @@
-import { EYE, MOUTH_X, lipLine, socket } from '../../features';
+import { EYE, MOUTH_X, lipLine, socket } from '../../face/features';
 import { browAt, fem, hairline, bell, clamp } from '../head';
 import { sex } from '../traits';
 

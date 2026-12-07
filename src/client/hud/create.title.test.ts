@@ -4,7 +4,7 @@ import { MAPS } from '../../shared/maps';
 import { HIGHLINE } from '../../shared/map';
 import { BODY, HAIRS_N, TONES_N } from '../../shared/types';
 import { ROLE } from '../../shared/kit';
-import { TONES } from '../features';
+import { TONES } from '../face/features';
 import { RULES } from '../../shared/constants/core';
 import { HUD_CSS } from './css';
 import { CAST, CONTROLS, GOAL, HAIR_NAMES, HEAD_PX, MIXES, PAUSE, ROLES, SHOT, TABS } from './text';

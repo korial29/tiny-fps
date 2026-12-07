@@ -11,7 +11,7 @@ import { BUST, bindOf, body } from './skin/pose';
 import { createRunner, femme } from './soldier/runner';
 import { stance } from './soldier/stance';
 import { HEAD_SCALE } from './hair/constants';
-import { CH, lookOf } from './features';
+import { CH, lookOf } from './face/features';
 import { FEMALE } from './skin/traits';
 import { FRAMES, PALETTE } from './face/constants';
 import { sprite } from './face/sprite';

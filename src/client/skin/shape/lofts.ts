@@ -1,6 +1,6 @@
 import { LIMB } from '../../../shared/types';
 import { JOINT as J } from '../../rig';
-import { KIND } from '../../features';
+import { KIND } from '../../face/features';
 import { JACKET, GLOVE, clamp, sgn } from '../head';
 import {
   SPLIT,

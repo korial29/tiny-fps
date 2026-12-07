@@ -27,8 +27,8 @@ import { soldier } from './soldier/draw';
 import { stance } from './soldier/stance';
 import type { Runner } from './soldier/types';
 import { palette, shaved } from './skin/head';
-import { CH, lookOf, toneOf } from './features';
-import { POSE } from './expression';
+import { CH, lookOf, toneOf } from './face/features';
+import { POSE } from './face/expression';
 import { EMBER } from './cigar';
 
 const DT = 1 / 60;

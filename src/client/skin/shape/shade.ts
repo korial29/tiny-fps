@@ -1,5 +1,5 @@
 import { JOINT as J } from '../../rig';
-import { KIND, EYE as EYE_AT, lipLine } from '../../features';
+import { KIND, EYE as EYE_AT, lipLine } from '../../face/features';
 import { NECK_Y, fem, jaw, bell, step, clamp } from '../head';
 import { lines } from './lines';
 import type { Shape } from './types';

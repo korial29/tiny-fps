@@ -7,7 +7,7 @@ import type { World } from '../../shared/world';
 import type { Tracer } from '../beams';
 import { inv } from '../body/constants';
 import { reach } from '../body/reach';
-import { dashing, felled } from '../expression';
+import { dashing, felled } from '../face/expression';
 import { EXECUTE, FEAST, PUMMEL } from '../xeno/feast/constants';
 import { eating, mounted } from '../xeno/feast/xeno';
 import { glaring } from '../xeno/feast/glare';

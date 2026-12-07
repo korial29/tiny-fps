@@ -2,8 +2,8 @@
 // channels a face is bent by, each a field of small shifts of the rest head: the expressions
 // (lids, gaze, brows, jaw, mouth) and the traits that make one runner's face his own (lookOf()).
 // skin.ts bakes each field into the vertices it moves; skin() adds them up, weighted, before posing.
-import { clamp } from '../shared/maths/clamp';
-import { ease } from './shape/ease';
+import { clamp } from '../../shared/maths/clamp';
+import { ease } from '../shape/ease';
 
 /** What a vertex of the skin is part of: the fields move each kind its own way. */
 export const KIND = {

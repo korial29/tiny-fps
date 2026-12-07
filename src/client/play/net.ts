@@ -12,7 +12,7 @@ import { endLine } from '../deathmatch/result';
 import { rank } from '../deathmatch/ranking';
 import { isFfa, offered } from '../survival/look';
 import type { build as buildWorld } from '../../shared/world';
-import { TONES, toneOf } from '../features';
+import { TONES, toneOf } from '../face/features';
 import { styleOf } from '../hair/constants';
 import { shaved } from '../skin/head';
 import { SOUND } from '../sfx/sounds';

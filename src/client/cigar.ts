@@ -6,7 +6,7 @@ import { JOINT as J, turn } from './rig';
 import type { Quat } from './rig';
 import { STRIDE, aim, dress, place, smooth, unit } from './mesh';
 import type { Vec3 } from './mesh';
-import { BITE_R, BITE_X, lipLine } from './features';
+import { BITE_R, BITE_X, lipLine } from './face/features';
 import { bindOf } from './skin/pose';
 import { onHead } from './skin/head';
 import { room } from './verts';

@@ -2,7 +2,7 @@
 // goes to the GPU once (store.ts's `data`), and a frame sends only the joints, the palette and the
 // face's weights. The same sums as skin() and armor(), which stay the CPU's way (the tests, the own
 // body, a runner coming apart).
-import { CHANNELS, TRAITS } from './features';
+import { CHANNELS, TRAITS } from './face/features';
 import { CORNER, TRI } from './armor/types';
 import { wornOf } from './armor/wear';
 import { COLOURS } from './skin/head';

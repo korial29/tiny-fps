@@ -5,7 +5,7 @@ import { STILL, spawn } from '../shared/physics';
 import { build } from '../shared/world';
 import type { PlayerState } from '../shared/types';
 import { EMBER, HOLD_X, LEN, cigar } from './cigar';
-import { lipLine } from './features';
+import { lipLine } from './face/features';
 import { STRIDE } from './mesh';
 import { JOINT as J } from './rig';
 import { bindOf } from './skin/pose';

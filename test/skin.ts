@@ -6,7 +6,7 @@ import { rest, solve } from '../src/client/rig';
 import type { Pose, Quat } from '../src/client/rig';
 import { body, skin } from '../src/client/skin/pose';
 import { palette } from '../src/client/skin/head';
-import { KIND } from '../src/client/features';
+import { KIND } from '../src/client/face/features';
 
 export const JACKET = [0.1, 0.8, 0.2];
 export const [, TRIM, PANTS, FLESH, HAIR, UPPER, SOLE, GLOVE] = palette(JACKET);

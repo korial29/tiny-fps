@@ -12,7 +12,7 @@ import { noise } from '../../shared/maths/noise';
 import { STILL } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { CH } from '../features';
+import { CH } from '../face/features';
 import { SHIN, SOLE, THIGH } from '../gait/maths';
 import { STRIDE, cross, dot } from '../mesh';
 import { along as add } from '../shape/vec';

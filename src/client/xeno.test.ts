@@ -6,7 +6,7 @@ import type { PlayerState } from '../shared/types';
 import { MOVE, MOVES } from './gait/moves';
 import { createGait } from './gait/create';
 import { JOINT as J, JOINTS, rest, solve, turn } from './rig';
-import { KIND } from './features';
+import { KIND } from './face/features';
 import { REGION } from './skin/head';
 import { beast, body, skin } from './skin/pose';
 import { animate } from './soldier/animate';

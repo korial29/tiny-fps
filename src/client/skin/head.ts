@@ -33,7 +33,7 @@ export {
 } from './data/head';
 import type { Choice } from '../../shared/types';
 import type { Vec3 } from '../mesh';
-import { MOUTH_X, MOUTH_Y, TONES, hash, toneFor, lipLine } from '../features';
+import { MOUTH_X, MOUTH_Y, TONES, hash, toneFor, lipLine } from '../face/features';
 
 export const SKIN = TONES[1];
 

@@ -13,7 +13,7 @@ import { STILL, spawn } from '../shared/physics';
 import type { Choice, PlayerState } from '../shared/types';
 import { build } from '../shared/world';
 import type { WorldDef } from '../shared/world';
-import { TONES } from './features';
+import { TONES } from './face/features';
 import { CAST, HAIR_NAMES, swatch } from './hud/text';
 import { BARE, PORTRAIT, backing, createRenderer, decor, warmSteps } from './render';
 import { stepwise } from './tasks';

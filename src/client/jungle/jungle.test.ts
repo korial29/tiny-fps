@@ -3,7 +3,7 @@ import { BEACH, EDGE, FRAME, HULL, ROCKS, TRUNKS, ZED, blockOf, walked } from '.
 import { rockMid } from '../../shared/moon';
 import { TEX } from '../../shared/types';
 import type { WorldDef } from '../../shared/world';
-import { off } from '../bunker/clear';
+import { off } from '../../shared/beach/forest';
 import { jungle, parts } from '.';
 import { STRIDE } from '../mesh';
 import { expand } from '../palms/build';

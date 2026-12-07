@@ -59,6 +59,7 @@ const half: Brush[] = [
   {
     ...ghost(box(-60, -10, ZED - EDGE.cape, EDGE.east + 2, 40, ZED - EDGE.cape + 2, STONE)),
     slick: true,
+    sheer: true,
   },
 ];
 

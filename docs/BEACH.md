@@ -56,7 +56,8 @@ building.
 ## Edges
 
 - East: the forest. Palms and undergrowth, the first row's trunks solid, the forest's ghost solid
-  behind (`FOREST_SOLID`) but for the paths to the bunker (see below).
+  behind (`FOREST_SOLID`) but for the paths to the bunker (see below), as tall as the trees and a
+  bound nobody gets over (see the forest below).
 - North and south: headlands of large rocks, Tranquility's forms (`rockOf`, `stone()`), in light
   granite, wet at the foot (see the longer beach below).
 - West: the sea, by its depth.
@@ -495,6 +496,21 @@ sand at the end of a narrow ramp, and the first break was 3.56 m long, longer th
   runner sees them: toward the beach, or toward the path it grows along. Its layer is `MASS`,
   leaves to the light but not cut to a blade. An idea kept for later: a speckle by the pixel on
   its facets.
+
+- **The forest's solid as tall as the trees, and nobody on it** (the user, 2026-12-07: he came
+  back 40 m over the forest; its box was 40 m high). Its boxes (`FOREST_SOLID`, `beach/forest.ts`)
+  are cut every 5 m across and 10 m along (`SOLID` in `beach/frame.ts`), each as tall as the drawn
+  sheet gets over it and over its mirror twin, a metre more, rounded up to a whole metre: 4 to 38 m,
+  1.6 to 11 m over the leaves (median 3.8). The sheet's height is shared, not copied: `rise()`, the
+  lumps, the burn and the sheet's formula (`mass()`) are in `shared/beach/canopy.ts`, read by the
+  client's `jungle/canopy.ts` (the same floats) and by the solid's `crown()`; `client/jungle/solid.test.ts`
+  checks the sheet stays under the boxes. Shots, rockets and grenades over the trees fly on.
+  These boxes and the walls in the headlands are `sheer` (`Brush.sheer`, `world.ts`): to a body (any
+  class, a buggy) they rise to the sky, so their tops are no floor, and their sides give no hold (no
+  ledge, no wall run or wall jump, no cling, no chain). The bots' floors make none on them, so no
+  xenomorph and no deathmatch player comes in there (`deathmatch/havens.test.ts`);
+  `beach/forest.bound.test.ts` throws every class at them from the beach, the paths and the high
+  tops nearby.
 
 ### What it costs, and how it is drawn
 

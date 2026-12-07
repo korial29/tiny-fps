@@ -1,19 +1,16 @@
 // Landfall's forest (docs/BEACH.md): the mass of it behind the line, one lumpy sheet, and what grows on it.
+import { burn, lump as lumpAt, lying, mass, nearness } from '../../shared/beach/canopy';
+import { off } from '../../shared/beach/forest';
 import { hash } from '../../shared/maths/hash';
-import { noise } from '../../shared/maths/noise';
-import { collared, off } from '../bunker/clear';
+import { collared } from '../bunker/clear';
 import { EARTH, LEAF } from '../foliage/layers';
 import { flowers } from '../foliage/flower';
-import { LEN, burn, spot } from './constants';
+import { LEN, spot } from './constants';
 import { ease } from '../shape/ease';
 import type { Ground } from './constants';
 import { fern } from './models';
 import { SPARSE } from './data';
 
-/** How high the forest's mass stands over the ground, d metres behind the line: a wall of leaves at once, then the crowns. */
-export const rise = (d: number) =>
-  // Low hills of ferns first (the user, 2026-11-27: no wall of green blocks), then the crowns.
-  2.5 * ease(d / 6) + 3 * ease((d - 4) / 10) + 8 * ease((d - 8) / 14) + 0.14 * Math.max(d - 18, 0);
 /**
  * Every 1.5 m over the forest's paths and glade (shared/beach/forest.ts, the user, 2026-11-29),
  * from 20 to 86 m behind the line, so that the mass lies down along them with banks a few metres
@@ -46,42 +43,33 @@ export const canopy = (o: number[], tufts: number[], gy: Ground, low?: number[])
     for (let j = 0; j < m; j++) {
       const d = ROWS[j];
       const [x, z, k] = spot(s, d);
-      // The small lumps only where the rows are close enough to draw them round (the user,
-      // 2026-11-27: rounder hills behind the ferns).
-      const lump =
-        noise(x / 6, z / 6, 3) -
-        0.5 +
-        0.5 * (noise(x / 2.3, z / 2.3, 4) - 0.5) * (1 - ease((d - 6) / 8));
+      // The small lumps (shared/beach/canopy.ts lump()).
+      const lump = lumpAt(x, z, d);
       const q = (i * m + j) * 4;
       p[q] = x + (hash(i, j, 61) - 0.5) * Math.min(d, 3) * (0.15 + 0.85 * ease((d - 40) / 20));
       p[q + 2] = z + (hash(i, j, 62) - 0.5) * Math.min(d, 3) * (0.15 + 0.85 * ease((d - 40) / 20));
       // Where it burnt the mass is down on its own ground, not on the line's: ash, under the stumps'
       // feet. On the forest's paths and glade too, under the sand's litter, banks either side.
       const o = off(x, z);
-      const b = Math.max(ease(2.5 * burn(x, z)), 1 - ease((o - 1) / 4));
+      const b = lying(x, z, o);
       // Near them the mass is the crowns' height, no hill under it, smooth: not a cliff of facets.
-      const near = 1 - ease((o - 4) / 16);
+      const near = nearness(o);
       walked[i * m + j] = near;
       burnt[i * m + j] = ease(3 * burn(x, z, 1.3));
-      p[q + 1] =
-        g +
-        (gy(x, z) - g) * b -
-        0.4 +
-        k *
-          (1 - b) *
-          // Lower near the forest's paths and glade: undergrowth the palms stand over.
-          (rise(d) * (1 - 0.55 * near) +
-            // Hills inland, over the trees' line from the sand.
-            40 * ease((d - 25) / 95) * (0.4 + 0.6 * noise(x / 70, z / 70, 5)) * (1 - 0.85 * near) +
-            // Lumps the size of a crown and a jitter a point, both fading on the far hills, whose points are far apart.
-            (lump * Math.min(0.5 + 0.13 * d, 4) +
-              (hash(i, j, 63) - 0.5) *
-                (1.4 + 0.05 * d) *
-                ease((d - 40) / 20) *
-                (1 - near) *
-                (1 - ease(4 * burn(x, z, 1.3)))) *
-              ease(d / 1.5) *
-              (1 - 0.8 * ease((d - 50) / 50)));
+      // The height, shared with the forest's solid (shared/beach/forest.ts crown()).
+      p[q + 1] = mass(
+        x,
+        z,
+        d,
+        k,
+        g,
+        gy(x, z),
+        b,
+        near,
+        lump,
+        hash(i, j, 63) - 0.5,
+        burn(x, z, 1.3),
+      );
       // Darker inland: hills of forest, not of grass.
       p[q + 3] =
         (0.4 * (lump / 1.5 + 0.5) + 0.6 * (0.5 + (hash(i, j, 64) - 0.5) * ease((d - 40) / 20))) *

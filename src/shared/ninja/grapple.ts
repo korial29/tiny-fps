@@ -3,7 +3,7 @@
 // (physics/tow.ts). What it catches is found as the chain leaves, by the host and the predicting
 // client alike; the pull starts when the chain has had the time to get there. A foe, a hull or a parry
 // on its way is the host's to tell (room/hook.ts), and ends it. Only the map's brushes hold it: no door, vehicle,
-// body or bare ground of the relief, nothing `slick` and nothing past the map's bound.
+// body or bare ground of the relief, nothing `slick` or `sheer` and nothing past the map's bound.
 //
 // `tow` is TOW_OUT while the chain flies to the point (`biteX`, `biteY`, `biteZ`), then counts the
 // ticks before the next. No DOM, no Node API.
@@ -57,7 +57,7 @@ const caught = (p: PlayerState, w: World, o: Vec3, d: Vec3): number | undefined 
     ({ min, max }) =>
       max[1] <= p.y + 0.01 && p.x > min[0] && p.x < max[0] && p.z > min[2] && p.z < max[2],
   );
-  return on.length && !under && !on.some(b => b.slick) ? t : undefined;
+  return on.length && !under && !on.some(b => b.slick || b.sheer) ? t : undefined;
 };
 
 /** The chain of `p` leaves his hand: the point it will catch, if any. None with a flag, seated, or too soon after the last. */

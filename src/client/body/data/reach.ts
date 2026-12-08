@@ -93,3 +93,10 @@ export const LOCK_IK = 0.99;
 export const POLE_AWAY = 0.3;
 /** What a radian of the katana weighs against a metre of the hands in clasp() (`turn`). */
 export const CLASP_TURN = 0.1;
+
+/**
+ * How far the own body sits back and down from the eye in a slide (metres): looking down, its
+ * chest filled the view under the lead knee (the user, 2026-12-08: the leg shows, as in Mirror's
+ * Edge).
+ */
+export const SLIDE_SEAT = [0.04, 0.06];

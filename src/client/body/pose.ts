@@ -20,7 +20,7 @@ import { ID } from '../render/store';
 import { AWAY, SURFACED, BEHIND, DROP, X, Y, Z, clamp, dist, inv } from './constants';
 import { CANNON_STEADY } from './fingers';
 import { HANDS, along, outOf, overLying, reach, shrug, trunkOf, upright } from './reach';
-import { FALL_STEP, LYING_FALL, LYING_RISE, LYING_TOP } from './data/reach';
+import { FALL_STEP, LYING_FALL, LYING_RISE, LYING_TOP, SLIDE_SEAT } from './data/reach';
 import type { Trunk } from './reach';
 import type { Body } from './types';
 import { clasp } from './wield';
@@ -157,12 +157,25 @@ export const poseOf =
       eye,
       along(nose, [-ahead[0] * BEHIND, -DROP, -ahead[2] * BEHIND], st.w.plant),
     );
-    q.at = add(q.at, shift);
+    // In a slide the body sits back and down from the eye (SLIDE_SEAT), so the chest drops out of
+    // the bottom of the view and the lead knee shows over it.
+    const seat = st.w.slide;
+    q.at = add(
+      shift,
+      add(q.at, [
+        ahead[0] * -SLIDE_SEAT[0] * seat,
+        -SLIDE_SEAT[1] * seat,
+        ahead[2] * -SLIDE_SEAT[0] * seat,
+      ]),
+    );
     const s = solve(q);
     const fwd: Vec3 = [-Math.sin(q.yaw), 0, -Math.cos(q.yaw)];
     for (const j of [J.THIGH_L, J.THIGH_R]) {
-      // On all fours the paws go with the body, which is laid out round its head.
-      reach(q, s, j, along(s0.pos[j + 2], shift, wf), fwd, true);
+      // On all fours the paws go with the body, which is laid out round its head. In a slide the
+      // knee keeps the gait's bend, the lead one up toward the eye (the user, 2026-12-08: the leg
+      // shows, as in Mirror's Edge), not ahead along the floor.
+      const knee = mix(fwd, sub(s0.pos[j + 1], s0.pos[j]), st.w.slide);
+      reach(q, s, j, along(s0.pos[j + 2], shift, wf), knee, true);
     }
     // The weapons stay out of the trunk and in sight: looking down, their grips would sink into the
     // chest or under it, so they go forward until they are clear. The katana's two grips and its

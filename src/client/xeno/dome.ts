@@ -41,7 +41,8 @@ const OUTLINE = Array.from({ length: 1024 }, (_, i): [number, number] => {
   // Its rear half a superellipse of exponent EGG_END: a blunt, fully rounded end.
   const e = 2 / (Math.cos(a) > 0 ? EGG_END : 2);
   const s = EGG.back + (Math.cos(a) > 0 ? EGG.aft : EGG.fore) * pow(Math.cos(a), e);
-  const y = EGG.up + EGG.half * pow(Math.sin(a), e);
+  const y =
+    EGG.up + EGG.half * (1 - EGG.taper * Math.max(Math.cos(a), 0) ** 2) * pow(Math.sin(a), e);
   const [c, n] = [Math.cos(TILT), Math.sin(TILT)];
   return [s * c + y * n, y * c - s * n];
 });

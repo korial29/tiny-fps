@@ -99,6 +99,12 @@ export const HEAD_UP = 0.065;
  * face forward and the teeth near upright in profile): the joint is carried face down.
  */
 export const LIFT = 0.45;
+/**
+ * How far its head's pieces are carried off the head joint, in its frame, metres: up and a little
+ * forward (2026-12-08, the user: the head sunk into the shoulders; a neck that shows between the
+ * dome's underside and the shoulders).
+ */
+export const NECK = [0, 0.07, -0.02];
 
 // A lower, flatter forehead (the user, 2026-11-15: too conical), the chin where it was.
 // Lower again (the user, 2026-11-24: an egg seen from the front): 1 cm off its top, and the

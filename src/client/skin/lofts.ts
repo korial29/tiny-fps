@@ -465,9 +465,10 @@ export const ARM_X = remake(ARM_0, r => {
 export const CREST_E = 2.5;
 /**
  * How much larger its head is than it was drawn (the user, 2026-11-16: a bigger head, 2026-11-24:
- * a little bigger still), about the head joint: the face's and the dome's pieces (grow() in xeno/head.ts).
+ * a little bigger still; 2026-12-08, 15% bigger: too small for the body), about the head joint: the
+ * face's and the dome's pieces (grow() in xeno/head.ts).
  */
-export const HEAD_K = 1.2;
+export const HEAD_K = 1.38;
 /** And how much narrower (the user, 2026-11-16: less round, the sides in), across it alone. */
 // Narrower again (the user, 2026-11-24: a narrower head, as the reference seen from the front).
 export const HEAD_X = 0.78;

@@ -59,11 +59,14 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const spy = botcam.id === undefined ? undefined : others.find(p => p.id == botcam.id);
   const third = k > 0 || !!spy;
   vision.scoping(hunterMode, me, third, driving, dt, hunt.tracking);
+  // In the own eyes the head tilts to look down (body/head.ts): the camera alone, the shots and the
+  // simulation keep the eye where it is. It fades with the share of a chase or kill camera.
+  const tilt = body.head().map(v => v * (1 - k));
   const pov: [number, number, number] = spy
     ? [spy.x, spy.y + eyeHeight(spy), spy.z]
     : watch.k
       ? watch.at
-      : shot.at;
+      : [shot.at[0] + tilt[0], shot.at[1] + tilt[1], shot.at[2] + tilt[2]];
   // On a wall the xenomorph's view turns over onto it, its floor (crawl.ts).
   crawl.update(me, dt);
   const [turned, tilted, roll] = crawl.view(

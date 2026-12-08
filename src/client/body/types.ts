@@ -33,6 +33,8 @@ export interface Body {
   muzzle(): Vec3;
   /** How far a share of the trunk's twist in a cut has turned the body as of the last update (radians, trunk()): the drawn view turns with it. */
   spun(): number;
+  /** Where the own head's tilt looking down carries the render camera from the simulation's eye, metres in the world (headOf()). */
+  head(): Vec3;
   /** The katana in hand just struck a ball back: it snaps into the parry (DEFLECT, katana.ts) and eases back. */
   parried(): void;
   /** The ninja's own kusarigama's chain this frame, if it is out (Tracer.chain()). */

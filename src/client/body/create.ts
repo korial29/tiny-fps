@@ -13,6 +13,7 @@ import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { turn as spin } from '../rig';
 import { cannonInView, model } from './hunter';
+import { headOf } from './head';
 import { CANNON_MUZZLE } from '../hunter/constants';
 import { floorOf } from './motion';
 import { kindOf } from '../gun/kinds';
@@ -85,6 +86,7 @@ export const createBody = (world?: World): Body => {
       }
       return tip(...holster(st), st.me ? kindOf(st.me) : 0, st.hunter && !!st.me?.sided);
     },
+    head: () => headOf(st),
     spun: () => (st.me && st.prog >= 0 ? SWAY * bent(st.me, st.prog)[0] * st.w.blade : 0),
     parried: () => (st.parry = 0),
     chain: out => (st.chained = out),

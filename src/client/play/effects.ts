@@ -14,7 +14,7 @@ import { eyeHeight, floored, speedOf } from '../../shared/physics';
 import { CUT, EV, KEY, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { cue, fire, sample, tick } from '../clip/clip';
-import { EYE_HARD, EYE_LEAP, EYE_REACH, EYE_ROLL, HARD_SHAKE, REACH } from '../clip/eye';
+import { EYE_HARD, EYE_KICK, EYE_LEAP, EYE_REACH, EYE_ROLL, HARD_SHAKE, REACH } from '../clip/eye';
 import { flight, fly } from '../clip/flight';
 import { ease as smooth } from '../shape/ease';
 
@@ -248,6 +248,10 @@ export const createEffects = (): Effects => {
   const landed = cue();
   const land = [0, 0, 0, 0];
   let rolled = false;
+  /** A wall jump's eye (EYE_KICK): its clip, sampled into `kick`, and the wall's side (1 right). */
+  const kicked = cue();
+  const kick = [0, 0, 0];
+  let kside = 0;
 
   const fx: Effects = {
     dy: 0,
@@ -390,6 +394,15 @@ export const createEffects = (): Effects => {
         tick(leap, dt);
       }
       sample(EYE_LEAP, leap.t, eye);
+      // A jump off a wall-run also unwinds its lean past level and turns the look the way it goes.
+      if (me && fire(kicked, hit.ev & EV.JUMP ? hit.ev : 0, EV.WALLRUN_END)) {
+        const [wx, wz] = WALL[me.wall];
+        kside = wx * Math.cos(me.yaw) - wz * Math.sin(me.yaw) < 0 ? -1 : 1;
+        heel = -kside;
+      } else {
+        tick(kicked, dt);
+      }
+      sample(EYE_KICK, kicked.t, kick);
       // Before the floor the look goes down a touch, timed on the flight; out of the air the springs
       // take over from where it is, with no jump.
       const flying = me?.mode === MODE.AIR;
@@ -462,8 +475,9 @@ export const createEffects = (): Effects => {
         Math.sin(reel * 0.8) * REEL[1] * stun +
         eye[0] +
         EYE_REACH[0] * reach +
-        land[0];
-      fx.yaw = heel * eye[2];
+        land[0] +
+        kick[0];
+      fx.yaw = heel * eye[2] + kside * kick[2];
       fx.dy += eye[3] + land[3];
 
       // Toward the wall: its side against the player's right, (cos yaw, -sin yaw) on x, z.
@@ -479,7 +493,8 @@ export const createEffects = (): Effects => {
         Math.sin(reel) * REEL[0] * stun +
         lie * LIE[0] +
         heel * eye[1] +
-        land[2];
+        land[2] -
+        kside * kick[1];
 
       // The dash is a burst of its first ticks; the speed part saturates at the sprint's.
       const burst = !!me && me.dash > DASH_COOLDOWN - DASH_TICKS;

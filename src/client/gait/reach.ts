@@ -1,3 +1,4 @@
+import { offWall } from './kick';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -96,7 +97,8 @@ export const reach = (me: State) => {
     });
   }
   [-1, 1].forEach(s => {
-    const w = sw(s < 0 ? MOVE.WALL_L : MOVE.WALL_R);
+    // A wall jump lets go of the wall at once: its own pose has the push (kick.ts).
+    const w = sw(s < 0 ? MOVE.WALL_L : MOVE.WALL_R) * (1 - offWall(me.leap));
     if (w > 0.002) {
       const [wx, wz] = me.wn;
       // Each foot on the wall in its stance, flat against it, and off it in the swing, the body

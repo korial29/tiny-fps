@@ -265,6 +265,27 @@ describe('eye', () => {
     expect(Math.abs(fx.pitch) + Math.abs(fx.yaw) + Math.abs(fx.roll)).toBeLessThan(1e-3);
   });
 
+  it('kicks off a wall on the right: the roll goes past level, the look turns left, both settle', () => {
+    // SIDE 1: the wall toward +x, on the right of a runner facing -z.
+    const run1 = me({ mode: MODE.WALLRUN, wall: 1, vz: -8 });
+    const fx = run(createEffects(), run1, 0.5);
+    expect(fx.roll).toBeGreaterThan(0.1);
+    fx.update(me({ mode: MODE.AIR, wall: 1, vy: 7, vx: -6 }), 0, DT, {
+      ev: EV.JUMP | EV.WALLRUN_END,
+      fall: 0,
+    });
+    let [least, yaw] = [Infinity, 0];
+    for (let t = 0; t < 0.4; t += DT) {
+      fx.update(me({ mode: MODE.AIR, wall: 1, vy: 7 - 20 * t, vx: -6 }), 0, DT);
+      [least, yaw] = [Math.min(least, fx.roll), Math.max(yaw, fx.yaw)];
+    }
+    expect(least).toBeLessThan(-0.005);
+    expect(least).toBeGreaterThan(-0.05);
+    expect(yaw).toBeGreaterThan(0.03);
+    run(fx, me(), 1);
+    expect(Math.abs(fx.pitch) + Math.abs(fx.yaw) + Math.abs(fx.roll)).toBeLessThan(1e-3);
+  });
+
   it('eases down to the eye height of a slide or a crouch, and back up', () => {
     const fx = run(createEffects(), me(), 0.2);
     expect(fx.dy).toBe(0);

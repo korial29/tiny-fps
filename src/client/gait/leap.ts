@@ -17,11 +17,14 @@ import {
   REACH_STAND,
 } from '../clip/data';
 import { REACH } from '../clip/eye';
+import { LEAP_WALL, TWIST } from '../clip/kick';
+import { PLAYER_R } from '../../shared/constants/core';
+import { TOWARD } from '../../shared/physics/maths';
 import { flight, fly } from '../clip/flight';
 import type { Flight } from '../clip/flight';
 import { onChain } from '../../shared/ninja/grapple';
-import { JOINT as J, slerp } from '../rig';
-import { clamp, ease } from './maths';
+import { JOINT as J, axis, mul, slerp } from '../rig';
+import { Y, clamp, ease } from './maths';
 import { FK, fk } from './moves';
 import type { Floor } from './types';
 import type { State } from './state';
@@ -50,6 +53,14 @@ export interface Leap {
   reach: number;
   /** The flight: its time left to the floor. */
   fl: Flight;
+  /**
+   * A kick off a wall-run (clip/kick.ts): the wall's side, 1 on the right, -1 on the left, 0 for a
+   * jump off a floor or a ledge; the way to the wall (x, z); and its face, as the distance along
+   * that way from the world's origin.
+   */
+  wall: number;
+  n: [number, number];
+  face: number;
 }
 
 export const createLeap = (): Leap => ({
@@ -62,7 +73,23 @@ export const createLeap = (): Leap => ({
   side: 1,
   reach: 0,
   fl: flight(),
+  wall: 0,
+  n: [0, 0],
+  face: 0,
 });
+
+/**
+ * A kick off the wall `prev` ran along: the leg and the hand on the wall's side push. Its side is
+ * the one the wall is on from the body's heading (yaw 0 faces -z, its right is +x); its face is
+ * PLAYER_R from the body, which a wall-run keeps against it.
+ */
+const kicked = (l: Leap, prev: PlayerState) => {
+  const [nx, nz] = TOWARD[prev.wall];
+  const right = nx * Math.cos(prev.yaw) - nz * Math.sin(prev.yaw);
+  l.wall = l.side = right < 0 ? -1 : 1;
+  l.n = [nx, nz];
+  l.face = (prev.x + nx * PLAYER_R) * nx + (prev.z + nz * PLAYER_R) * nz;
+};
 
 /** Rows the pose is sampled into, kept between frames. */
 const [a, b, row] = [0, 1, 2].map(() => new Array<number>(LEAP_W + 3).fill(0));
@@ -103,6 +130,10 @@ export const leapOn = (
     // The foot that pushes is the one further through its stance: the other is on its way forward.
     const [f0, f1] = me.feet;
     l.side = f0.on && (!f1.on || f0.x0 > f1.x0) ? -1 : 1;
+    l.wall = 0;
+    if (prev.mode == MODE.WALLRUN) {
+      kicked(l, prev);
+    }
   } else {
     tick(l.cue, dt);
   }
@@ -124,6 +155,8 @@ export const leapOn = (
 
 /** The weights of the legs, the trunk and the arms of the jump's pose, as leapRow() left them. */
 const weights = [0, 0, 0];
+/** The kick's turn away from the wall (TWIST): the pelvis's, the chest's over it. */
+const twist = [0, 0];
 
 /**
  * Samples the jump's pose for this frame (`row`) and its weights per part of the body: the legs
@@ -137,9 +170,13 @@ export const leapRow = (me: State): boolean => {
     weights.fill(0);
     return false;
   }
-  sample(LEAP_STAND, l.cue.t, a);
-  sample(LEAP_RUN, l.cue.t, b);
-  blend(a, b, l.run, row);
+  if (l.wall) {
+    sample(LEAP_WALL, l.cue.t, row);
+  } else {
+    sample(LEAP_STAND, l.cue.t, a);
+    sample(LEAP_RUN, l.cue.t, b);
+    blend(a, b, l.run, row);
+  }
   blend(REACH_STAND, REACH_RUN, l.run, a);
   blend(row, a, l.reach, row);
   // On a floor the legs fold from the reach to take the landing, as the pose lets go.
@@ -153,6 +190,11 @@ export const leapRow = (me: State): boolean => {
   // The weights pass no whole: an overshoot is the joints', not a pose beyond the clip's.
   for (let i = 0; i < 3; i++) {
     weights[i] = Math.min(row[LEAP_W + i], 1) * k;
+  }
+  if (l.wall) {
+    sample(TWIST, l.cue.t, twist);
+  } else {
+    twist.fill(0);
   }
   return weights[0] == 1 && weights[1] == 1 && weights[2] == 1;
 };
@@ -168,6 +210,12 @@ export const leapPose = (me: State) => {
   for (const j of FK) {
     const w = j == J.PELVIS || j >= J.THIGH_L ? legs : j == J.SPINE || j == J.CHEST ? trunk : arms;
     rot[j] = slerp(rot[j], to[j], w);
+  }
+  // A kick turns the hips away from the wall, then the chest past them.
+  if (twist[0] || twist[1]) {
+    const by = me.leap.wall;
+    rot[J.PELVIS] = mul(axis(Y, by * twist[0] * legs), rot[J.PELVIS]);
+    rot[J.CHEST] = mul(axis(Y, by * twist[1] * trunk), rot[J.CHEST]);
   }
   const h = me.out.hips;
   h[0] += (row[13] - h[0]) * legs;

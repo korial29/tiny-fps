@@ -18,6 +18,7 @@ import {
 } from './limbs';
 import { hips, ribs, thigh } from './body';
 import { grow, jaw, skull } from './head';
+import { dome, mottle } from './dome';
 import { belly, hoses, teeth } from './mouth';
 import { CHITIN_X } from './data/common';
 
@@ -87,6 +88,8 @@ export const partsOf = (lod: number): Part[] =>
         make: (o, a, q) => {
           const from = o.length;
           skull(o, a, q, lod);
+          dome(o, a, q, lod);
+          mottle(o, from, a, q);
           jaw(o, a, q, lod);
           belly(o, a, q, lod);
           grow(o, from, a, q);

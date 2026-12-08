@@ -52,7 +52,7 @@ import { chitin, lostOf } from './xeno';
 import { BOOT } from './data/draw';
 import { CLOTH } from '../ninja/data/mask';
 import { PIPE } from '../xeno/data/back';
-import { SHELL, HEAD } from '../xeno/data/head';
+import { HEAD } from '../xeno/data/head';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { CHITIN_X } from '../xeno/data/common';
 import { kit } from '../classes/kit';
@@ -115,9 +115,7 @@ export const soldier = (
     !!build,
   );
   if (xeno) {
-    const { PANTS, UPPER, GLOVE, JACKET, TRIM, SOLE, FLESH, CAP, STRIPE, BELT, HAIR } = REGION;
-    // HAIR: its carapace, the dome (CREST in skin.ts), glossy black.
-    colors[HAIR] = SHELL;
+    const { PANTS, UPPER, GLOVE, JACKET, TRIM, SOLE, FLESH, CAP, STRIPE, BELT } = REGION;
     // BELT: its spine up the back, the tail's smooth black (backOf() in xeno.ts).
     for (const k of [PANTS, UPPER, GLOVE, JACKET, SOLE, BELT]) {
       colors[k] = CHITIN_X;

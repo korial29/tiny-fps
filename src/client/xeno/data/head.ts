@@ -29,10 +29,12 @@ export const THROAT = [
 ];
 /**
  * Its carapace (the user, 2026-11-24: no eyes; the whole top of the head from their line up smooth,
- * black and glossy): its colour, the height on the face it ends at, and how far its edge stands
- * out of the face under it, metres.
+ * black and glossy. 2026-12-08, the user: head reshaped after a reference sculpt; a dark
+ * grey-olive mottled with lighter patches, still glossy, smooth and eyeless): its colour, which
+ * mottle() in dome.ts marbles (MOTTLE_DARK to MOTTLE_LIGHT), and how far its edge stands out of the
+ * face under it, metres.
  */
-export const SHELL = [0.012, 0.012, 0.016];
+export const SHELL = [0.09, 0.092, 0.07];
 export const LIP = 0.004;
 /**
  * The carapace's edge (the user, 2026-11-24: the top of the skull closes over the lower part along

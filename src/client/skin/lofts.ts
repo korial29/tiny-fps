@@ -1,18 +1,6 @@
 import { JOINT as J, JOINTS } from '../rig';
 
-import {
-  JACKET,
-  TRIM,
-  PANTS,
-  FLESH,
-  HAIR,
-  UPPER,
-  SOLE,
-  GLOVE,
-  STRIPE,
-  STRIPE_LOW,
-  BELT,
-} from './head';
+import { JACKET, TRIM, PANTS, FLESH, UPPER, SOLE, GLOVE, STRIPE, STRIPE_LOW, BELT } from './head';
 
 /**
  * A ring: where it is along the loft (y, or z), the centre of its ellipse across the loft (x, then
@@ -469,96 +457,20 @@ export const ARM_X = remake(ARM_0, r => {
   return [...r.slice(0, 6), r[0] < 0.98 ? GLOVE : JACKET];
 });
 /**
- * Its skull's dome, on the head joint, from the back to the middle of the head (rings along z):
- * long, swelling then tapering as it sweeps back over the crown and curves down toward the nape
- * (the user, 2026-11-15: more curves, the back bending down, not up). Its front ring is the edge of its face, xeno.ts's
- * skull(), a human skull's, which covers the front half: one smooth block, no seam.
+ * The exponent of the xenomorph's dome's sections (dome.ts) and of its face's (head.ts), 2 an
+ * ellipse: over it, a flatter top and fuller corners (the user, 2026-11-24: flatten the top a
+ * little, no egg). 2026-12-08, the user: head reshaped after a reference sculpt; the dome is a
+ * rigid piece of its own (dome() in xeno/dome.ts), no longer a loft of the skin.
  */
-/**
- * The xenomorph's dome's profile (the user, 2026-11-15: the back's curve carrying on the front's): its length
- * behind the face's edge, the height of the face's middle (xeno.ts: EY over the head joint), how far
- * the tip falls, and the face's half width and height (EA, EB). Its top runs on from the face's own
- * ellipse, level where they meet, and falls along one arc to the tip; its underside rises faster,
- * clear of the neck.
- */
-// A lower skull (the user, 2026-11-24: no egg seen from the front; 4 cm off was too much, then 2):
-// the face's section 1 cm less high, its chin where it was, and squarer (CREST_E).
-export const PROFILE = [0.42, 1.685, 0.21, 0.084, 0.095];
-/** The exponent of the dome's sections, 2 an ellipse: over it, a flatter top and fuller corners (the user, 2026-11-24: flatten the top a little, no egg). */
 export const CREST_E = 2.5;
 /**
  * How much larger its head is than it was drawn (the user, 2026-11-16: a bigger head, 2026-11-24:
- * a little bigger still), about the head joint: the dome here (CREST), the face's pieces in xeno.ts (grow()).
+ * a little bigger still), about the head joint: the face's and the dome's pieces (grow() in xeno/head.ts).
  */
 export const HEAD_K = 1.2;
 /** And how much narrower (the user, 2026-11-16: less round, the sides in), across it alone. */
 // Narrower again (the user, 2026-11-24: a narrower head, as the reference seen from the front).
 export const HEAD_X = 0.78;
-/** The dome's length behind the face's edge, metres, before the head is grown. */
-export const CREST_LEN = PROFILE[0];
-/** The radius of the round end of the dome, and the banana's thickness and half width behind the face. */
-export const TIP = 0.062;
-// Thinner with it: as thick, its underside came lower over the neck.
-export const BANANA = [0.16, 0.09];
-
-/**
- * The dome's section `z` behind the face's edge (0 to PROFILE[0]), in the rest pose: its centre's
- * height, half width and half height (a superellipse of exponent CREST_E). xeno.ts lays its hoses on it.
- */
-export const domeAt = (z: number): [number, number, number] => {
-  const k = Math.sqrt(Math.max(0, 1 - (z / PROFILE[0]) ** 2));
-  const c = PROFILE[1] - PROFILE[2] * (z / PROFILE[0]) ** 2;
-  // The top as it is (the user, 2026-11-15: perfect); the underside curves up toward the tip,
-  // thinning the back of the head into a blade clear of the neck and the back.
-  const top = c + PROFILE[4] * k;
-  // A banana (the user, 2026-11-15): from the face's full edge (no seam) down to a body of a
-  // nearly even thickness along the top's curve, tapering a little, and a round end.
-  // Out of the face's edge with no slope of its own (the user, 2026-11-15: no line between the
-  // banana and the face), eased over several rings.
-  const e = Math.min(Math.max(z / 0.16, 0), 1);
-  const f = e * e * (3 - 2 * e);
-  const along = Math.max(0, (z - 0.1) / (PROFILE[0] - 0.1));
-  const u = Math.max(0, (z - PROFILE[0] + TIP) / TIP);
-  const cap = Math.sqrt(Math.max(0, 1 - u * u));
-  // One even thickness from the face's edge to the round end (the user, 2026-11-15: a regular
-  // banana), thin enough there to clear the neck.
-  const th = (2 * PROFILE[4] * (1 - f) + f * BANANA[0]) * cap;
-  const w = (PROFILE[3] * (1 - f) + f * (BANANA[1] - (BANANA[1] - TIP) * along)) * cap;
-  return [top - th / 2, w, th / 2];
-};
-export const CREST: Loft = {
-  chain: [J.HEAD, J.HEAD],
-  n: [6, 16, 36],
-  e: CREST_E,
-  z: true,
-  far: [0, 4, 8, 12, 16],
-  rings: Array.from({ length: 12 }, (_, i) => {
-    // From the tip at the back (i = 0) to the face's edge (i = 11), closer together toward the tip.
-    const z = PROFILE[0] * Math.cos(((i / 11) * Math.PI) / 2);
-    const [c, w, h] = domeAt(z);
-    // Grown about the head joint at rest (0, 1.62, 0), as xeno.ts grows the face.
-    // HAIR: its carapace (the user, 2026-11-24: the top of the head smooth, black and glossy); the
-    // chitin under it is xeno.ts's (belly()).
-    return [z * HEAD_K, 0, 1.62 + (c - 1.62) * HEAD_K, w * HEAD_K * HEAD_X, h * HEAD_K, 0, HAIR];
-  }),
-};
-// A ring between each two: a smooth skull close up.
-CREST.rings = finer(CREST.rings, false);
-CREST.far = [0, 3, 6, 9, CREST.rings.length - 2, CREST.rings.length - 1];
-/**
- * How the dome's section changes a metre behind the face's edge, over its first strip, before the
- * head is grown: its centre's height, half width and half height. The face's rim takes its normal
- * from it (skull() in xeno.ts).
- */
-export const RIM = (() => {
-  const [b, a] = CREST.rings.slice(-2);
-  const d = (b[0] - a[0]) / HEAD_K;
-  return [
-    (b[2] - a[2]) / HEAD_K / d,
-    (b[3] - a[3]) / (HEAD_K * HEAD_X) / d,
-    (b[4] - a[4]) / HEAD_K / d,
-  ];
-})();
 
 /** How high the xenomorph's hip bones rise at their outer ends, metres. */
 export const WING = 0.05;

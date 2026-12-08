@@ -5,7 +5,7 @@ import { cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
-import { CREST_LEN, domeAt } from '../skin/lofts';
+import { CREST_LEN, domeAt } from './dome';
 import { bindOf } from '../skin/pose';
 import type { Out } from '../verts';
 import { on } from './common';

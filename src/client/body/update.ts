@@ -119,7 +119,8 @@ export const updateOf =
     st.side +=
       (clamp(tx * Math.cos(p.yaw) - tz * Math.sin(p.yaw), -1, 1) - st.side) *
       (1 - Math.exp(-dt * 10));
-    if (to.plant && p.edge) {
+    // Where the hands took the ledge, kept as the climb moves the body in over the top.
+    if (p.edge && (p.mode == MODE.HANG || (p.mode == MODE.CLIMB && p.y < p.edge))) {
       st.grip = { x: p.x, y: p.edge, z: p.z, dx: tx, dz: tz };
     }
   };

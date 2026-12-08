@@ -1,0 +1,188 @@
+// The ledge's grab, hang and climb (MODE.HANG, MODE.CLIMB; the user, 2026-12-08: Mirror's Edge's,
+// first person): both arms thrown up onto the top, the left hand a beat before the right, the legs
+// swung in under the body and the feet onto the wall, the weight taken with a dip that settles;
+// a hang that breathes, sways and shifts its feet; then the climb, a pull-up with the chest to the
+// edge, the elbows over, a press-out on straight arms with one knee onto the top, the other leg
+// stepping through, standing. The sim's timings stay (shared/physics/ledge.ts): the grab and the
+// hang are played on time, the climb on its way up (ledgeU()), compressed into its 0.3 s.
+// Visual only: nothing here feeds the simulation or the prediction.
+import { EASE } from './clip';
+import type { Clip } from './clip';
+
+const { SMOOTH, OUT, IN, BACK } = EASE;
+
+/**
+ * Third person, rows of the gait's MOVES (moves.ts data): drop of the pelvis, lean forward, lean
+ * to the left, hip and knee flexion of the left then the right leg, shoulder and elbow flexion of
+ * the left then the right arm, both arms out, the pelvis forward and to the right. The hands and
+ * the feet that touch the ledge or the wall are placed over it (gait/ledge.ts).
+ *
+ * The grab, seconds from it: the arms thrown up past the top, the legs trailing from the run, then
+ * swung in under the body (the feet meet the wall), past it as the weight comes on, settling into
+ * the hang: knees bent, the feet on the wall, the hips out from it.
+ */
+export const HANG_BODY: Clip = {
+  at: [0, 0.08, 0.18, 0.34, 0.55],
+  keys: [
+    [0, 0.05, 0, -0.15, 0.6, 0.15, 0.8, 2.9, 0.35, 2.7, 0.5, 0.25, -0.05, 0],
+    [0, 0.12, 0, 0.75, 1.25, 0.55, 1.05, 3.1, 0.2, 3.05, 0.25, 0.2, 0.05, 0],
+    [0, 0.2, 0.04, 1.0, 1.5, 0.85, 1.35, 3.1, 0.3, 3.1, 0.3, 0.2, 0.12, 0],
+    [0, 0.1, -0.02, 0.7, 1.15, 0.6, 1.05, 3.1, 0.2, 3.1, 0.2, 0.2, 0.08, 0],
+    [0, 0.14, 0, 0.8, 1.25, 0.7, 1.15, 3.1, 0.2, 3.1, 0.2, 0.2, 0.1, 0],
+  ],
+  ease: [0, OUT, SMOOTH, SMOOTH, SMOOTH],
+};
+
+/**
+ * The climb, on its way (ledgeU(): 0 hanging, CLIMB_U[1] the feet at the top's height, 1 the body
+ * over it, then U_AFTER a second): the pull-up, the chest to the edge (0.3); the elbows over it, the
+ * chest well forward over the top and the right knee driven up (0.6); the press-out, the right
+ * knee onto the top, the left leg hanging (0.85); then the left leg steps through and the body
+ * stands up, the trunk last.
+ */
+export const CLIMB_BODY: Clip = {
+  at: [0, 0.3, 0.6, 0.85, 1, 1.35, 1.75, 2.2],
+  keys: [
+    [0, 0.14, 0, 0.8, 1.25, 0.7, 1.15, 3.1, 0.2, 3.1, 0.2, 0.2, 0.1, 0],
+    [0, 0.35, 0, 1.15, 1.6, 0.85, 1.3, 2.4, 1.6, 2.4, 1.6, 0.35, 0.05, 0],
+    [0, 0.95, -0.06, 0.55, 1.0, 1.7, 2.2, 1.2, 1.9, 1.2, 1.9, 0.45, -0.05, 0],
+    [0, 0.85, -0.08, 0.3, 0.55, 1.75, 2.3, 0.5, 0.4, 0.5, 0.4, 0.3, -0.1, 0.03],
+    [0, 0.7, -0.05, 0.75, 1.3, 1.5, 2.0, 0.3, 0.5, 0.3, 0.5, 0.25, -0.12, 0.02],
+    [0, 0.5, 0, 1.25, 1.2, 0.8, 1.0, 0.1, 0.7, 0.2, 0.7, 0.2, -0.05, 0],
+    [0, 0.22, 0, 0.45, 0.5, 0.35, 0.45, 0.15, 0.5, 0.15, 0.5, 0.15, 0, 0],
+    [0, 0.12, 0, 0.2, 0.3, 0.2, 0.3, 0.2, 0.4, 0.2, 0.4, 0.12, 0, 0],
+  ],
+  ease: [0, SMOOTH, SMOOTH, SMOOTH, SMOOTH, SMOOTH, SMOOTH, SMOOTH],
+};
+
+/**
+ * Metres of the pelvis over the top, through the grab (seconds) and the climb (its way): hanging
+ * under it, dipped by the weight and back; the chest to the edge, the hips at the lip on the
+ * press-out, then over the top on a knee, crouched as the leg steps through, standing.
+ */
+export const HANG_HIP: Clip = {
+  at: [0, 0.18, 0.32, 0.5],
+  keys: [[-0.98], [-1.07], [-0.97], [-1.0]],
+  ease: [0, IN, SMOOTH, SMOOTH],
+};
+export const CLIMB_HIP: Clip = {
+  at: [0, 0.3, 0.6, 0.85, 1, 1.4, 1.9],
+  keys: [[-1.0], [-0.62], [-0.28], [0.08], [0.32], [0.62], [0.95]],
+  ease: [0, SMOOTH, SMOOTH, SMOOTH, SMOOTH, SMOOTH, SMOOTH],
+};
+
+/** The climb's way: the share of it the rise to the top takes (the rest is the move in). */
+export const CLIMB_U = 0.8;
+/** Clip units a second after the climb (1): the legs step through and the body stands. */
+export const U_AFTER = 3.2;
+/** The clip's end, units: the gait has it all back. */
+export const U_END = 2.2;
+
+/**
+ * Seconds from the grab the left then the right hand lands on the top (the left a beat first),
+ * and over which each comes onto it from the throw.
+ */
+export const HAND_ON = [0.05, 0.1];
+export const HAND_IN = 0.04;
+/** The climb's way over which the hands leave the top, the body up over them. */
+export const HAND_OFF = [1, 1.3];
+/** Metres in from the lip the hands go, at the least, and apart from the middle (a little wider than the shoulders). */
+export const HAND_IN_TOP = 0.42;
+export const HAND_APART = 0.23;
+
+/**
+ * The feet on the wall: seconds from the grab over which they come onto it, metres under the top
+ * the ankles are and how far from the middle; how far before the wall's face (the toes' length),
+ * and the foot's pitch toes up off flat (radians: the ball against the wall).
+ */
+export const FEET_ON = [0.06, 0.18];
+export const FOOT_DOWN = 1.62;
+export const FOOT_APART = 0.14;
+export const FOOT_OFF = 0.12;
+export const FOOT_PITCH = 1.15;
+/** The climb's way over which the feet walk up the wall and leave it, the right first. */
+export const FEET_OFF = [
+  [0.45, 0.7],
+  [0.3, 0.5],
+];
+/** How far up the wall the feet walk with the pull-up, metres under the pelvis at most. */
+export const FOOT_UNDER = 0.55;
+/**
+ * The right foot onto the top (the knee up on it): the way over which it comes and goes, and where,
+ * metres in from the lip; the left steps through after it to stand beside it.
+ */
+export const STEP_R = [0.8, 0.95, 1.6, 2.0];
+export const STEP_L = [1.15, 1.45, 1.75, 2.1];
+export const STEP_IN = [0.22, 0.38];
+
+/**
+ * The hang kept alive: the breath (cycles a second, radians of the chest), the sway about the hands
+ * (cycles a second, radians), and the feet shifting on the wall (cycles a second, metres up and down,
+ * one foot after the other).
+ */
+export const HANG_BREATH = [0.45, 0.035];
+export const HANG_SWAY = [0.32, 0.025];
+export const HANG_SHIFT = [0.6, 0.035];
+
+/**
+ * First person, the eye: metres it is drawn over the top while hanging (the top a thin strip; the
+ * sim's eye is under it), and how fast (1/s) it goes there from the air's.
+ */
+export const EYE_OVER = 0.1;
+export const EYE_HOLD = 22;
+/**
+ * The grab's look, seconds from it: up the wall as the arms go up, then down with the weight,
+ * past the hang and back (radians, positive up); the eye's dip with it (metres) and its roll
+ * (radians, positive right) toward the hand that lands first and back.
+ */
+export const EYE_GRAB: Clip = {
+  at: [0, 0.06, 0.17, 0.3, 0.46],
+  keys: [
+    [0, 0, 0],
+    [0.14, 0.02, -0.03],
+    [-0.11, -0.09, 0.025],
+    [0.03, 0.015, -0.01],
+    [0, 0, 0],
+  ],
+  ease: [0, OUT, IN, BACK, SMOOTH],
+};
+/**
+ * The climb's eye, on its way: metres over the top (its rise slower first, as the arms pull, then
+ * over the edge on the press-out) and the look down to the hands on the top and back up.
+ */
+export const EYE_CLIMB: Clip = {
+  at: [0, 0.3, 0.6, 0.85, 1, 1.4, 2],
+  keys: [
+    [EYE_OVER, 0],
+    [0.22, -0.06],
+    [0.5, -0.2],
+    [0.82, -0.26],
+    [1.02, -0.2],
+    [1.38, -0.07],
+    [1.6, 0],
+  ],
+  ease: [0, SMOOTH, SMOOTH, SMOOTH, SMOOTH, SMOOTH, SMOOTH],
+};
+
+/**
+ * First person, the hands' throw onto the top: from where they were up past the top, in the view
+ * (metres right, up, ahead, the right hand's), before they come down onto it.
+ */
+export const VIEW_THROW = [0.24, 0.16, 0.48];
+/**
+ * The fingers' curl (0 open, 1 a fist): open as they are thrown, curled over the edge on the hang,
+ * flat as the hands press on the top.
+ */
+export const CURL_THROW = 0;
+export const CURL_HANG = 0.18;
+export const CURL_PRESS = 0.12;
+/** The climb's way over which the fingers flatten for the press-out. */
+export const PRESS = [0.25, 0.55];
+/**
+ * The wrist on the top: its bend back at most (radians off the forearm's line; a wrist goes to
+ * about 70 degrees), the hand's pitch down over the edge (the fingers curled over it).
+ */
+export const WRIST_MAX = 1.15;
+/** How far the hand turns about the forearm's line (the forearm's roll, radians). */
+export const ROLL_MAX = 1.5;
+export const OVER_EDGE = 0;

@@ -33,6 +33,7 @@ import { leapPose, leapRow } from './leap';
 import { kickPush } from './kick';
 import { landPose } from './land';
 import { vaultPose } from './vault';
+import { ledgeHips, ledgeRow } from './ledge';
 
 export const build = (me: State) => {
   const { rot } = me.out;
@@ -204,7 +205,13 @@ export const build = (me: State) => {
   const leapt = leapRow(me);
   MOVES.forEach((row, k) => {
     const c =
-      k == MOVE.SWIM ? me.swimRow : k == MOVE.WALL_L || k == MOVE.WALL_R ? wallRow(me, k) : row;
+      k == MOVE.SWIM
+        ? me.swimRow
+        : k == MOVE.WALL_L || k == MOVE.WALL_R
+          ? wallRow(me, k)
+          : k == MOVE.HANG || k == MOVE.CLIMB
+            ? ledgeRow(me, k)
+            : row;
     const w = leapt && (k == MOVE.AIR || k == MOVE.RISE) ? 0 : sw(k);
     if (w > 0.002) {
       // Along a wall the body leans well out (the user, 2026-11-09), less with the rail gun's bolt
@@ -262,18 +269,8 @@ export const build = (me: State) => {
       [J.SPINE, J.CHEST].forEach(j => (rot[j] = mul(rot[j], axis(Y, t))));
     }
   }
-  const hang = sw(MOVE.HANG);
-  if (hang > 0.002) {
-    // A hang sways: the body swings about the hands, a metre above the pelvis, the legs a little more. The hands go back on the lip in `reach`.
-    const [a, b] = [
-      0.01 * Math.sin(TAU * (0.3 * me.time + me.who[5])),
-      0.006 * Math.sin(TAU * (0.2 * me.time + 3 * me.who[5])),
-    ].map(v => v * hang);
-    rot[J.PELVIS] = mul(mul(axis(Z, b), axis(X, a)), rot[J.PELVIS]);
-    [J.THIGH_L, J.THIGH_R].forEach(j => (rot[j] = mul(rot[j], axis(X, a))));
-    me.out.hips[0] += b;
-    me.out.hips[2] -= a;
-  }
+  // The ledge's pelvis under the top, and the hang kept alive (ledge.ts). The hands go on the top in `reach`.
+  ledgeHips(me, sw(MOVE.HANG), sw(MOVE.CLIMB));
   const stun = sw(MOVE.STUN);
   if (stun) {
     // Reeling: the trunk is thrown the way the knock goes. The arms flail against each other, the shoulders sway.

@@ -164,6 +164,12 @@ export const MODE = {
   ROLL: 12,
   /** A big drop taken on the feet: the speed cut (HARD_KEEP), a stagger at a walk, no jump or dash, for HARD_TICKS. */
   HARD: 13,
+  /**
+   * A vault over a low obstacle while running (the user, 2026-12-08: Mirror's Edge's, automatic):
+   * the hands on its top (`edge` its height, `wall` the SIDE it is on), the speed kept, then down
+   * beyond it, or onto it when it is deep (physics/vault.ts).
+   */
+  VAULT: 14,
 } as const;
 
 /**
@@ -193,6 +199,8 @@ export const EV = {
   ROLL: 2048,
   /** A landing from a big drop taken on the feet (MODE.HARD). */
   HARD: 4096,
+  /** A vault started (MODE.VAULT). */
+  VAULT: 8192,
 } as const;
 
 /** One client step: what the player held during 1 / TICK_HZ s, and where they looked. */

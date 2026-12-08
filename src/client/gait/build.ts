@@ -32,6 +32,7 @@ import { slideTwist } from './slide';
 import { leapPose, leapRow } from './leap';
 import { kickPush } from './kick';
 import { landPose } from './land';
+import { vaultPose } from './vault';
 
 export const build = (me: State) => {
   const { rot } = me.out;
@@ -335,6 +336,8 @@ export const build = (me: State) => {
   kickPush(me);
   // A big drop's roll or hard landing over all of it (land.ts).
   landPose(me);
+  // A vault over a low obstacle (vault.ts).
+  vaultPose(me);
   me.dirty = false;
   return me.out;
 };

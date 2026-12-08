@@ -24,6 +24,7 @@ import { hang, climb } from './ledge';
 import { cling } from './wall';
 import { free, wade, swim } from './modes';
 import { tow } from './tow';
+import { vault, vaultAt } from './vault';
 
 /**
  * Applies one input for 1 / TICK_HZ s, in place: yaw and pitch from the input (pitch clamped to
@@ -109,6 +110,8 @@ export const move = (
     swim(p, w, c);
   } else if (p.mode === MODE.CLIMB) {
     climb(p, w);
+  } else if (p.mode === MODE.VAULT || vaultAt(p, w, c)) {
+    vault(p, w, c);
   } else if (p.mode !== MODE.HANG && p.mode !== MODE.CLING && !riding) {
     free(p, w, c);
   }

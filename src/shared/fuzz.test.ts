@@ -5,13 +5,22 @@ import { MAX_PITCH } from './constants/core';
 import { ROOFTOPS } from './map';
 import { decodeSnapshot } from './protocol/decode';
 import { encodeSnapshot } from './protocol/encode';
-import { EV, MODE } from './types';
+import { EV, MODE, TEX } from './types';
 import type { PlayerState, SnapPlayer } from './types';
 import { build } from './world';
 import { onFloor } from './physics/state';
 import { IDLE } from '../../test/teams';
 
-const world = build(ROOFTOPS);
+// ROOFTOPS and, on the start roof the spawns run north from, a hurdle 1 m high and a box 1 m high
+// and 3 m deep: obstacles to vault over and onto (MODE.VAULT).
+const world = build({
+  ...ROOFTOPS,
+  brushes: [
+    ...ROOFTOPS.brushes,
+    { min: [4, 10, 62], max: [11, 11, 62.3], top: TEX.TILE, side: TEX.BRICK },
+    { min: [13, 10, 59], max: [22, 11, 62], top: TEX.TILE, side: TEX.BRICK },
+  ],
+});
 
 const inside = (p: PlayerState) =>
   world.def.brushes.some(
@@ -24,7 +33,7 @@ const inside = (p: PlayerState) =>
       p.y < b.max[1] - 1e-3,
   );
 
-describe('random play on ROOFTOPS', () => {
+describe('random play on ROOFTOPS, with obstacles to vault', () => {
   it('keeps the state valid and on the wire after every step, whatever is pressed', () => {
     // Every key bit at random, held for a few steps, a yaw that wanders and now and then turns hard.
     const seen = new Set<number>();
@@ -76,8 +85,10 @@ describe('random play on ROOFTOPS', () => {
         expect(p.coyote, label).toBeLessThanOrEqual(7);
         expect(p.buffer, label).toBeLessThanOrEqual(7);
         expect(p.tuck ?? 0, label).toBeLessThanOrEqual(255);
-        // Hanging and climbing have a ledge; nothing else does.
-        expect(p.edge > 0, label).toBe(p.mode === MODE.HANG || p.mode === MODE.CLIMB);
+        // Hanging, climbing and vaulting have a ledge (all of them over the floor here); nothing else does.
+        expect(p.edge > 0, label).toBe(
+          p.mode === MODE.HANG || p.mode === MODE.CLIMB || p.mode === MODE.VAULT,
+        );
         // What the snapshot carries is the state, exactly: a host and a client that start from
         // it carry on the same.
         if (k % 7 === 0) {

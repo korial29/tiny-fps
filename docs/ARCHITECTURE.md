@@ -1181,6 +1181,13 @@ the sprint's (at least `ROLL_MIN_SPEED` along the look), no shot, a jump out of
 it after `ROLL_LOCK` (8 ticks). Without the crouch it lands hard: `MODE.HARD` (13),
 the speed cut to `HARD_KEEP` (0.2), `HARD_TICKS` (0.45 s) of a walk at
 `HARD_SPEED` with no jump. No fall damage. `EV.ROLL` and `EV.HARD` mark them (the clips below fire on them);
+The vault (`MODE.VAULT` (14), `EV.VAULT`, `physics/vault.ts`, the user, 2026-12-08) is
+automatic: on the ground, forward held, at `VAULT_MIN_SPEED` (4.5 m/s) or more, facing a box
+(`VAULT_FACING`) whose top is above a step and at most `VAULT_HIGH` (1.2 m) over the feet, no stairs. An
+obstacle up to `VAULT_DEPTH` (1 m) deep needs a floor at most `VAULT_DROP` (1.5 m) below behind
+it and is cleared; a deeper one ends standing on top. The speed is kept and the weapon stowed
+(`gun/stow.ts`). The speed vault (right hand planted, legs together to the left) is
+`gait/vault.ts` and `clip/vault.ts`; `VAULT_MAX_TICKS` ends a stuck vault as a fall.
 bots press crouch where the floor holds the roll (`rollSoon()`,
 `physics/probe.ts`). The state is float32 and `Math.hypot` is
 not used, so host and client agree to the bit. The animation reads

@@ -163,3 +163,37 @@ export const HARD_TICKS = 27;
 export const HARD_KEEP = 0.2;
 /** The walk of a hard landing's stagger (m/s). */
 export const HARD_SPEED = 2;
+
+/**
+ * The vault over a low obstacle (MODE.VAULT), as in Mirror's Edge: automatic while running (the
+ * user, 2026-12-08). Running on the ground with forward held at VAULT_MIN_SPEED or more (a run is
+ * 6 m/s; a crouch walk, a stumble or a hard landing's stagger never vault) toward a box whose top
+ * is more than a step (STEP_H) and at most VAULT_HIGH over the feet, the body goes over it with
+ * its speed kept. Under VAULT_HIGH a top is out of a ledge grab's reach (GRAB_MIN): the two never
+ * meet.
+ */
+export const VAULT_MIN_SPEED = 4.5;
+export const VAULT_HIGH = 1.2;
+/** The cosine of the most the look and the run may be off the obstacle's face (45 degrees). */
+export const VAULT_FACING = 0.7;
+/**
+ * An obstacle up to VAULT_DEPTH m deep along the run is vaulted over, the body landing beyond it;
+ * a deeper one is vaulted onto, ending on its top CLIMB_INSET in from the edge (the user,
+ * 2026-12-08).
+ */
+export const VAULT_DEPTH = 1;
+/**
+ * Over an obstacle the floor beyond is at most VAULT_DROP m under the take-off's: a parapet at a
+ * roof's edge stops the runner as before, it never throws him off the roof (the user, 2026-12-08).
+ */
+export const VAULT_DROP = 1.5;
+/**
+ * Ticks (0.13 s) before the body would meet the face at its speed when the vault starts, and
+ * ticks (0.1 s) the feet take to rise to VAULT_CLEAR m over the top, eased out: always before
+ * the cylinder reaches the face (the user, 2026-12-08).
+ */
+export const VAULT_LEAD = 8;
+export const VAULT_RISE = 6;
+export const VAULT_CLEAR = 0.05;
+/** Safety: a vault that has not landed after this many ticks (1 s) goes on as a fall. */
+export const VAULT_MAX_TICKS = 60;

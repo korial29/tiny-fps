@@ -18,14 +18,15 @@ export const PUSH_TICKS = 11;
 
 /**
  * The moves that put the weapon away: a wall-run, a hang and a climb, a big drop's roll and its
- * hard landing. A wall jump is a wall-run's end; its push holds it away (stowOn()).
+ * hard landing, a vault (the user, 2026-12-08). A wall jump is a wall-run's end; its push holds it away (stowOn()).
  */
 export const stowing = (p: Pick<PlayerState, 'mode'>): boolean =>
   p.mode === MODE.WALLRUN ||
   p.mode === MODE.HANG ||
   p.mode === MODE.CLIMB ||
   p.mode === MODE.ROLL ||
-  p.mode === MODE.HARD;
+  p.mode === MODE.HARD ||
+  p.mode === MODE.VAULT;
 
 /**
  * One step on, after the move: in a move that puts it away the draw waits its whole length; a

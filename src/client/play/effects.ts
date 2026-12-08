@@ -17,6 +17,8 @@ import { cue, fire, sample, tick } from '../clip/clip';
 import { EYE_HARD, EYE_KICK, EYE_LEAP, EYE_REACH, EYE_ROLL, HARD_SHAKE, REACH } from '../clip/eye';
 import { flight, fly } from '../clip/flight';
 import { ease as smooth } from '../shape/ease';
+import { sink, sinkOn } from '../clip/sink';
+import { EYE_DIP, EYE_DROP, EYE_LEAN, EYE_RATE, EYE_TICKS } from '../clip/vault';
 
 /** What happened in the live steps since the last frame: predictor.events(). */
 export interface Hit {
@@ -223,6 +225,9 @@ export const createEffects = (): Effects => {
   let punch = 0;
   let sprint = 0;
   let arc = 0;
+  // A vault: the eye sunk under the feet as the own body's hips (clip/sink.ts), the look dipped.
+  const sunk = sink();
+  let dip = 0;
   let thump = 0;
   /** The zoom of a landed melee blow, 1 at the hit (times its strength), eased off. */
   let slam = 0;
@@ -491,7 +496,9 @@ export const createEffects = (): Effects => {
         land[0] +
         kick[0];
       fx.yaw = heel * eye[2] + kside * kick[2];
-      fx.dy += eye[3] + land[3];
+      dip += (+(me?.mode === MODE.VAULT && me.t < EYE_TICKS) - dip) * ease(EYE_RATE);
+      fx.pitch -= EYE_DIP * dip;
+      fx.dy += eye[3] + land[3] - sinkOn(sunk, me, dt) - EYE_DROP * dip;
 
       // Toward the wall: its side against the player's right, (cos yaw, -sin yaw) on x, z.
       const wall = me?.mode === MODE.WALLRUN ? WALL[me.wall] : [0, 0];
@@ -513,7 +520,8 @@ export const createEffects = (): Effects => {
         lie * LIE[0] +
         heel * eye[1] +
         land[2] +
-        kside * kick[1];
+        kside * kick[1] +
+        EYE_LEAN * dip;
 
       // The dash is a burst of its first ticks; the speed part saturates at the sprint's.
       const burst = !!me && me.dash > DASH_COOLDOWN - DASH_TICKS;

@@ -9,7 +9,7 @@ import { decodeSnapshot } from '../../shared/protocol/decode';
 import { encodeInput, onWire } from '../../shared/protocol/input';
 import { kitOf } from '../../shared/kit';
 import { Room } from '../../shared/room';
-import { EV, KEY, MODE } from '../../shared/types';
+import { EV, KEY, MODE, TEX } from '../../shared/types';
 import type { Conn, Input, PlayerState } from '../../shared/types';
 import { build } from '../../shared/world';
 import type { WorldDef } from '../../shared/world';
@@ -436,6 +436,37 @@ describe('prediction against the room', () => {
           [],
         ]);
       }
+    }
+  }, 60_000);
+
+  it('agrees with the host exactly over a vault and a vault onto a box, under every lag', () => {
+    // ROOFTOPS and, on the start roof (y 10), a hurdle 1 m high and 0.3 m deep across the run north
+    // from the first spawn, and a box 1 m high and 3 m deep beside it to come back south onto.
+    const def: WorldDef = {
+      ...ROOFTOPS,
+      brushes: [
+        ...ROOFTOPS.brushes,
+        { min: [4, 10, 62], max: [9, 11, 62.3], top: TEX.TILE, side: TEX.BRICK },
+        { min: [10, 10, 60], max: [13, 11, 63], top: TEX.TILE, side: TEX.BRICK },
+      ],
+    };
+    const s = Sim.at(build(def), 0);
+    s.goTo(6, 59, { sprint: true });
+    // A guard: over the hurdle, then onto the box (on its top, running) and off its far end.
+    expect(s.modes.has(MODE.VAULT)).toBe(true);
+    s.modes.clear();
+    s.goTo(11.5, 58);
+    s.until(p => p.z > 61.5, KEY.FORWARD | KEY.SPRINT, Math.PI, 120);
+    expect(s.modes.has(MODE.VAULT)).toBe(true);
+    expect(s.p).toMatchObject({ mode: MODE.GROUND, y: 11 });
+    s.goTo(11.5, 66, { sprint: true });
+    s.settle();
+    expect(s.p.y).toBe(10);
+    for (const [name, lag] of LAGS) {
+      const r = race(lag, s.inputs, 0, [], [], false, { def });
+      expect(r.worst, `${name} lag`).toBe(0);
+      expect(r.end, `${name} lag`).toBe(0);
+      expect(r.final, `${name} lag`).toBe(0);
     }
   }, 60_000);
 

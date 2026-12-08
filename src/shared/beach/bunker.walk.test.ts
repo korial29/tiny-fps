@@ -39,7 +39,10 @@ describe('the forest and the bunker, walked (the user, 2026-11-29)', () => {
       // Round to the top of the stair, on the centre line between the hatch's leaves, and down it
       // toward red's side to the console.
       expect(Math.abs(leg(s, E, 'x', BUNKER.AXIS) - BUNKER.AXIS)).toBeLessThan(0.5);
-      leg(s, N, 'z', BEACH.station!.post[0][2]);
+      // Stops at the console's foot: run into, it is vaulted onto (2026-12-08).
+      for (let k = 0; k < 900 && !reaches(BEACH.station!, s.p); k++) {
+        s.step(KEY.FORWARD, N);
+      }
       expect(s.p.y).toBeLessThan(BUNKER.FLOOR);
       expect(reaches(BEACH.station!, s.p)).toBe(true);
     });

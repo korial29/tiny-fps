@@ -129,8 +129,9 @@ export const CHIN = EY - EB;
 export const HINGE: Vec3 = [0.05, -0.07, -0.02];
 // Shut (the user, 2026-11-24: its mouth closed), it was 0.42, 0.8 before, gaping. Parted
 // (2026-12-08, the user: head reshaped after a reference sculpt; lips drawn back, teeth bared):
-// the lower fangs' tips reach up to the upper ones'.
-export const GAPE = 0.45;
+// the lower fangs' tips reach up to the upper ones'. Near shut (2026-12-08, the user: the mouth
+// opened as the reference's): the rows' tips a few millimetres apart, the lips still drawn back.
+export const GAPE = 0.06;
 // A narrow mouth (the user, 2026-11-24), then a large one (2026-12-08, the user: head reshaped
 // after a reference sculpt): the arc as wide as the upper row of teeth. Its front flush with the
 // face over it.

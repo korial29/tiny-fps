@@ -1,6 +1,6 @@
 import { face } from '../helmet/maths';
 import type { Spot } from '../helmet/maths';
-import { SHINE, unit } from '../mesh';
+import { SHINE, TUBE_BLUE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -8,6 +8,7 @@ import { CREST_LEN, domeAt } from './dome';
 import { bindOf } from '../skin/pose';
 import type { Out } from '../verts';
 import { on } from './common';
+import { ease } from '../shape/ease';
 import { SINEW, strand, tubed } from './body';
 import { JAW_UP, arcAt, edgeAt, faceZ, jawH, ramusAt, round } from './head';
 import {
@@ -182,7 +183,7 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
  * under the carapace's edge down to its underside, half sunk in it and sinking wholly at both ends.
  */
 export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
-  const { count, steps, r: r0, from, to, low, shade } = HOSES;
+  const { count, steps, r: r0, from, to, low, shade, fan } = HOSES;
   const [m, K] = [count[lod], steps[lod]];
   if (!m) {
     return;
@@ -199,21 +200,24 @@ export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
       for (let i = 0; i <= K; i++) {
         const t = i / K;
         const z = z0 + (z1 - z0) * t;
+        // Fanned out from the cheek: packed round the band's middle at the front, spread over it
+        // behind.
         const top = edgeAt(z) + HOSES.under;
-        const a = s * (top + ((low - top) * (j + 0.5)) / m);
+        const spread = fan + (1 - fan) * ease(t * 2);
+        const a = s * ((top + low) / 2 + (low - top) * ((j + 0.5) / m - 0.5) * spread);
         const [c, w, h] = domeAt(z);
         const [sn, cs, gs, gc] = round(a);
         const nm = unit([gs / w, gc / h, 0]);
         // Out of the skin over its middle, under it at its ends: grown out of the head. Each a
         // little thicker or thinner than the next, as a bundle of hoses is.
         const e = Math.sin(Math.PI * t) ** 0.4;
-        const r = r0 * (0.85 + 0.3 * ((j * 0.37) % 1)) * (0.5 + 0.5 * e);
+        const r = r0 * (0.75 + 0.5 * ((j * 0.37) % 1)) * (0.5 + 0.5 * e) * (0.75 + 0.25 * spread);
         const off = r * (0.55 * e - 1.1 * (1 - e));
         pts.push([w * sn + nm[0] * off, c + h * cs + nm[1] * off - rest[1], z]);
         radii.push(r);
         ns.push(nm);
       }
-      tubed(out, head, q, pts, radii, n, ns, shade);
+      tubed(out, head, q, pts, radii, n, ns, shade, TUBE_BLUE);
     }
   }
 };

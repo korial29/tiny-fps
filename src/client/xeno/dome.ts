@@ -17,6 +17,7 @@ import type { Out } from '../verts';
 import { on } from './common';
 import {
   BLEND,
+  DUSK,
   DOME_STEPS,
   EGG,
   EGG_W,
@@ -134,15 +135,21 @@ export const mottle = (o: Out, from: number, at: Vec3, q: Quat) => {
     if (Math.abs(a[i + 8] - GLOSS) > 1e-4 || Math.abs(a[i + 6] - SHELL[0]) > 1e-5) {
       continue;
     }
-    const [x, y, z] = turn(back, [a[i] - at[0], a[i + 1] - at[1], a[i + 2] - at[2]]).map(
-      v => v * MOTTLE_K,
-    );
+    const p = turn(back, [a[i] - at[0], a[i + 1] - at[1], a[i + 2] - at[2]]);
+    const [x, y, z] = p.map(v => v * MOTTLE_K);
+    // Darker toward its rear and its lower edges.
+    const dusk =
+      1 -
+      DUSK.rear * ease((p[2] - DUSK.z) / DUSK.span) -
+      DUSK.low * ease((DUSK.y - p[1]) / (DUSK.span / 2));
     // Two projections, so no side of the head is a stretched streak, and veins where they meet.
     const n =
       0.6 * fbm(z + 9, y + 9, MOTTLE_SEED, 4) + 0.4 * fbm(x + 9, z * 1.3 + 9, MOTTLE_SEED + 7, 3);
     const vein = 1 - Math.abs(Math.sin((z + 2.5 * n) * 2.1));
     const t = Math.min(1, ease((n - 0.38) / 0.24) * 0.9 + 0.3 * vein ** 6);
-    const [r, g, b] = [0, 1, 2].map(j => MOTTLE_DARK[j] + (MOTTLE_LIGHT[j] - MOTTLE_DARK[j]) * t);
+    const [r, g, b] = [0, 1, 2].map(
+      j => (MOTTLE_DARK[j] + (MOTTLE_LIGHT[j] - MOTTLE_DARK[j]) * t) * Math.max(dusk, 0.3),
+    );
     [a[i + 6], a[i + 7], a[i + 8], a[i + 9]] = [r, g, MOTTLED, b];
   }
 };

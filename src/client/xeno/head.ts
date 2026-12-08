@@ -30,6 +30,7 @@ import {
   EB,
   EC,
   RISE,
+  FALL,
   TOP,
   CHIN,
   HINGE,
@@ -44,7 +45,10 @@ import { SIDES } from './data/common';
 
 /** The angle of the carapace's edge round the dome's section `z` behind the face, from its top (EDGE). */
 export const edgeAt = (z: number) => {
-  const v = (EDGE[1] - EY) / EB + (EDGE[2] - (EDGE[1] - EY) / EB) * ease(z / RISE);
+  const v =
+    (EDGE[1] - EY) / EB +
+    (EDGE[2] - (EDGE[1] - EY) / EB) * ease(z / RISE) -
+    (EDGE[2] - EDGE[3]) * ease((z / CREST_LEN - FALL) / (1 - FALL));
   return Math.acos(pow(v, CREST_E / 2));
 };
 

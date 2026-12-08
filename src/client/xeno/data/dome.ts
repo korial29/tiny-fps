@@ -9,8 +9,8 @@
  * behind the face's middle and height over it, its half length ahead of the centre and behind it,
  * and its half height.
  */
-export const EGG = { back: 0.1, up: 0.02, fore: 0.2, aft: 0.23, half: 0.12 };
-export const TILT = 0.55;
+export const EGG = { back: 0.12, up: 0.0, fore: 0.2, aft: 0.33, half: 0.105 };
+export const TILT = 0.32;
 /** How wide the egg is for its height (before HEAD_X narrows the head), and its widest half width. */
 export const [EGG_W, EGG_WMAX] = [1.05, 0.108];
 /** Over how many metres behind the face's edge the dome turns from the face's rim into the egg. */
@@ -19,13 +19,16 @@ export const BLEND = 0.15;
 /**
  * Its colour (2026-12-08, the user: head reshaped after a reference sculpt; a dark grey-olive,
  * mottled and marbled with lighter patches, glossy; it was black): the dark ground, the lighter
- * patches, and the noise's scale (cells a metre) and its seed.
+ * patches, and the noise's scale (cells a metre) and its seed. Darker and greyer, a green-blue
+ * cast, darker still toward its rear and its lower edges (DUSK: how much darker at most there,
+ * from how far behind the head joint and how far under it, over what span, metres).
  */
 export const [MOTTLE_DARK, MOTTLE_LIGHT] = [
-  [0.1, 0.105, 0.088],
-  [0.5, 0.51, 0.44],
+  [0.065, 0.075, 0.072],
+  [0.28, 0.315, 0.305],
 ];
 export const [MOTTLE_K, MOTTLE_SEED] = [11, 41];
+export const DUSK = { rear: 0.35, low: 0.35, z: 0.12, y: 0.03, span: 0.25 };
 
 /** The dome's rings along it and points round each, at each level of detail (far, near, own, close). */
 export const DOME_STEPS = [

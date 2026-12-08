@@ -117,6 +117,13 @@ export const CHITIN = -1.17;
  * of SHINE's sheen, whose band it is in.
  */
 export const TUBE = -1.19;
+/**
+ * The xenomorph's ribbed tubes under its dome (2026-12-08, the user: head reshaped after a
+ * reference sculpt; a dark blue-grey metallic): TUBE's grooves within its band, painted TUBE_TINT
+ * instead of its grey.
+ */
+export const TUBE_BLUE = -1.193;
+export const TUBE_TINT = [0.16, 0.19, 0.26];
 
 /**
  * Brushed, scratched metal (the ninja's guard and shoulder pads, the user, 2026-11-17: a metallic

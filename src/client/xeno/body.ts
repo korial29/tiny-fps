@@ -89,6 +89,8 @@ export const tubed = (
   axis: Vec3 | Vec3[] = [1, 0, 0],
   /** How bright the shader paints it: its green, 1 its usual grey. */
   shade = 1,
+  /** Its layer: TUBE, or TUBE_BLUE for the head's tinted ones. */
+  layer = TUBE,
 ) => {
   const from = out.length;
   strand(out, at, q, pts, radii, n, SINEW, -1, true, axis);
@@ -122,7 +124,7 @@ export const tubed = (
     }
     a[i + 6] = along;
     a[i + 7] = shade;
-    a[i + 8] = TUBE;
+    a[i + 8] = layer;
   }
 };
 

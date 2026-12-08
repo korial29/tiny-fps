@@ -16,8 +16,8 @@ export const BELLY = 0.003;
  */
 export const TEETH_ROW = { upper: 12, lower: 12, half: 0.047, arc: 1.4, front: 0.022 };
 /** A fang's length at the corners and how much longer at the front, then its root's radius the same way. */
-export const UPPER_FANG = [0.012, 0.026, 0.0028, 0.0024];
-export const LOWER_FANG = [0.009, 0.017, 0.0026, 0.0016];
+export const UPPER_FANG = [0.013, 0.029, 0.0028, 0.0026];
+export const LOWER_FANG = [0.01, 0.019, 0.0026, 0.0018];
 /** A fang down its length: how far along, and its radius as a share of its root's. */
 export const FANG = [
   [0, 1],
@@ -45,16 +45,18 @@ export const STRANDS = [
  * each at each level of detail (far, near, own, close), their radius, where they start behind the
  * face's edge (metres) and end (a share of the dome's length), how far round the dome's section the
  * lowest one lies (radians from its top) and the highest one under the carapace's edge, and how
- * bright the shader paints them.
+ * bright the shader paints them; at the cheek they are packed in `fan` of the band they spread
+ * over behind, and they end where the dome's rear tucks down over them.
  */
 export const HOSES = {
   count: [0, 4, 4, 6],
   steps: [0, 12, 12, 28],
   r: 0.0135,
   from: 0.005,
-  to: 0.92,
+  to: 0.7,
   low: 2.85,
   under: 0.04,
+  fan: 0.4,
   shade: 1.25,
 };
 

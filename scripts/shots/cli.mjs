@@ -28,7 +28,9 @@ const main = async () => {
     console.log(`sheet: ${buildSheet(dir, root, { width: +(o['sheet-width'] ?? 800) })}`);
     return;
   }
-  const target = TARGETS[o.target];
+  const base = TARGETS[o.target];
+  // A played move (demo/shots.ts `move`): the runner in the pose-report yard, the physics running.
+  const target = base && o.move ? { ...base, page: { ...base.page, move: o.move } } : base;
   if (!target) {
     throw new Error(`unknown target ${o.target}; known: ${Object.keys(TARGETS).join(', ')}`);
   }

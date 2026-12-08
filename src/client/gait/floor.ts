@@ -4,8 +4,11 @@
 // legs by their own keys, not by where the floor is, so a pelvis they take low or a foot they
 // leave pointed down sank the sole. Each foot whose sole is under the top under it is brought onto
 // it: the foot turned up toward flat first (a foot that comes down on its ball rolls onto its
-// heel), then the leg folded to lift the ankle, the knee kept on its side, then the toes turned up.
-// Visual only: nothing here feeds the simulation.
+// heel), then its toes, then the leg folded to lift the ankle, the knee kept on its side; the
+// ankle, the toes and the hip within a man's range, and what the hip cannot fold lifts the body.
+// The top is looked for in the world under each foot, so a foot nearing it in the air or past a
+// vault's far face is held too, with no jump as the mode changes. Visual only: nothing here feeds
+// the simulation.
 import { MODE } from '../../shared/types';
 import { ray } from '../../shared/world';
 import { reach } from '../body/reach';
@@ -13,14 +16,14 @@ import { add, cross, dot, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, solveOnly, turn } from '../rig';
 import type { Quat } from '../rig';
-
-type Solved = ReturnType<typeof solveOnly>;
 import { span } from '../shape/ease';
 import { ANKLE_UP, BALL, DEEP, HEEL, HIP_UP, PROBE, ROUNDS, TIP, TOE_UP } from './data/floor';
 import { ease, inv } from './maths';
 import { W } from './constants';
 import { MOVES } from './moves';
 import type { State } from './state';
+
+type Solved = ReturnType<typeof solveOnly>;
 
 /** Where a hand or a foot holds a wall, the body hangs or swims or sits: no floor under the feet. */
 const OFF: number[] = [

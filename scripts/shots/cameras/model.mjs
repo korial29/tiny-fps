@@ -20,6 +20,12 @@ export const modelCams = (view = {}) => {
     front: orbit(DISTANCES.near, 0),
     side: orbit(DISTANCES.near, 90),
     back: orbit(DISTANCES.near, 180),
+    // His own eyes, looking down to his thighs and knees (a slide, a landing): the first person.
+    fpdown: { fp: { pitch: -0.6, fov: 70 } },
+    // A played move (--move) from his left, level with its start, the floor in the picture: low
+    // for a vault, a slide or a jump; over the 2 m ledge's top for a climb onto it.
+    yard: { orbit: { away: 7, fov: 24, deg: 90, eye: 1, at: 0.85, level: true } },
+    yardtop: { orbit: { away: 7, fov: 30, deg: 90, eye: 3.2, at: 1.9, level: true } },
   };
 };
 

@@ -2,15 +2,19 @@
 // `window.shots` to place a camera and read the picture back. Built from the game's own renderer.
 //
 // Parameters:
-//   cfg={...}   JSON: { map, role, body, color, set, w, h }. `role` puts one runner high over the map
+//   cfg={...}   JSON: { map, role, body, color, set, w, h, move }. `role` puts one runner high over the map
 //               (as turntable.html); without it the map is drawn empty. `set` is PlayerState fields.
+//               `move` plays a pose-report move (src/client/pose/report/moves.ts) with the real
+//               physics in its yard, which is then the map drawn: a vault, a slide, a climb.
 //
 // window.shots:
 //   reset(set?, speed?)       the runner back at his place; `speed` m/s makes him run on (0: on the spot)
 //   fps(n)                    the fake clock's step, 1/n s (60 by default)
 //   render(cam, steps)        `steps` frames of the clock's step on the fake clock, then the picture as a PNG data URL
-//   cam is { orbit: { away, fov, deg, eye, at, zoom } } round the runner (as the turntable's views),
-//   or { eye: [x, y, z], at: [x, y, z], fov } anywhere in the map; fov in degrees.
+//   cam is { orbit: { away, fov, deg, eye, at, zoom, level } } round the runner (as the turntable's
+//   views; `level` keeps the height of a played move's start),
+//   or { eye: [x, y, z], at: [x, y, z], fov } anywhere in the map; fov in degrees;
+//   or { fp: { pitch, fov } }: his own eyes, his own body drawn as in a match (pitch in radians).
 // A fake clock (performance.now, Date.now) is advanced 1/60 s a frame by hand: every picture is the
 // same from run to run, gaits never reset, and headless Chrome is not rushed by requestAnimationFrame.
 import { createRenderer, decor } from '../src/client/render';
@@ -21,14 +25,28 @@ import { spawn, STILL } from '../src/shared/physics';
 import { KITS, ROLE } from '../src/shared/kit';
 import type { PlayerState } from '../src/shared/types';
 import { loadClasses } from '../src/client/classes/kit';
-import { loadWeapons } from '../src/client/weapons/kit';
+import { arms, loadWeapons } from '../src/client/weapons/kit';
+import { MOVES } from '../src/client/pose/report/moves';
+import { yard } from '../src/client/pose/report/yard';
+import { TICK_HZ } from '../src/shared/constants/core';
+import { eyeHeight, move as physics } from '../src/shared/physics';
+import { onWire } from '../src/shared/protocol/input';
 
 type Vec3 = [number, number, number];
 type Cam =
   | {
-      orbit: { away: number; fov: number; deg: number; eye?: number; at?: number; zoom?: number };
+      orbit: {
+        away: number;
+        fov: number;
+        deg: number;
+        eye?: number;
+        at?: number;
+        zoom?: number;
+        level?: boolean;
+      };
     }
-  | { eye: Vec3; at: Vec3; fov: number };
+  | { eye: Vec3; at: Vec3; fov: number }
+  | { fp: { pitch: number; fov: number } };
 type Config = {
   map?: string;
   role?: string;
@@ -37,6 +55,7 @@ type Config = {
   set?: Record<string, number | boolean>;
   w?: number;
   h?: number;
+  move?: string;
 };
 
 await Promise.all([loadClasses(), loadWeapons()]);
@@ -65,7 +84,11 @@ canvas.width = w;
 canvas.height = h;
 canvas.style.width = `${w}px`;
 canvas.style.height = `${h}px`;
-const world = build(MAPS[mapKey]);
+const played = cfg.move === undefined ? undefined : MOVES[cfg.move];
+if (cfg.move !== undefined && !played) {
+  throw new Error(`unknown move ${cfg.move}`);
+}
+const world = played ? yard : build(MAPS[mapKey]);
 const rd = createRenderer(canvas, world, await decor(world.def));
 if (role === ROLE.HUNTER) {
   warmHunter();
@@ -73,6 +96,10 @@ if (role === ROLE.HUNTER) {
 
 const id = 2;
 let me: PlayerState | undefined;
+/** The physics' ticks a played move has run, and the frames drawn of it. */
+let [tick, frames] = [0, 0];
+/** His own body, for a first-person camera, made at the first. */
+let own: ReturnType<typeof arms.createBody> | undefined;
 const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   if (role === undefined) {
     return;
@@ -89,11 +116,39 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
     ...(speed ? { ground: true } : {}),
     ...set,
   } as PlayerState;
+  if (played) {
+    // At the move's start in the yard, at its own speed along its way.
+    const [x, y, z] = played.at;
+    Object.assign(me, { x, y, z, yaw: played.yaw, ground: true, vy: 0 });
+    me.vx = Math.fround(-Math.sin(played.yaw) * played.speed);
+    me.vz = Math.fround(-Math.cos(played.yaw) * played.speed);
+    [tick, frames] = [0, 0];
+  }
   rd.wear(new Map([[id, body]]), new Map([[id, { role, body }]]));
 };
 reset(cfg.set);
 
 const colors = new Map([[id, color]]);
+/** The runner a frame on: a played move by the physics' ticks up to the frame's time, else straight on. */
+const advance = () => {
+  if (!me) {
+    return;
+  }
+  if (!played) {
+    me.x += me.vx * dt;
+    me.z += me.vz * dt;
+    return;
+  }
+  frames++;
+  let ev = 0;
+  for (; tick < frames * TICK_HZ * dt - 1e-9; tick++) {
+    const keys = played.keys(tick);
+    physics(me, onWire({ keys, yaw: played.yaw, pitch: 0, seq: 0 }), world, 0, [], KITS[role!]);
+    ev |= me.ev;
+  }
+  me.ev = ev;
+};
+
 const step = (cam: Cam) => {
   now += 1000 * dt;
   let eye: Vec3;
@@ -104,15 +159,27 @@ const step = (cam: Cam) => {
     if (!me) {
       throw new Error('an orbit camera needs a role');
     }
-    me.x += me.vx * dt;
-    me.z += me.vz * dt;
-    const { away, deg, eye: up = 1, at = 1, zoom = 1 } = cam.orbit;
+    advance();
+    const { away, deg, eye: up = 1, at = 1, zoom = 1, level } = cam.orbit;
     const a = me.yaw + (deg * Math.PI) / 180;
-    eye = [me.x - Math.sin(a) * away, me.y + up, me.z - Math.cos(a) * away];
+    // `level`: at the played move's start height, not his feet's (which a vault lifts at once).
+    const y = level && played ? played.at[1] : me.y;
+    eye = [me.x - Math.sin(a) * away, y + up, me.z - Math.cos(a) * away];
     look = a + Math.PI;
     // The camera at `eye` metres looks up or down to `at` metres over his feet.
     pitch = Math.atan2(at - up, away);
     fov = cam.orbit.fov / zoom;
+  } else if ('fp' in cam) {
+    if (!me) {
+      throw new Error('a first-person camera needs a role');
+    }
+    advance();
+    own ??= arms.createBody(world);
+    own.update(me, dt, 0, w / h);
+    eye = [me.x, me.y + eyeHeight(me), me.z];
+    look = me.yaw;
+    pitch = cam.fp.pitch;
+    fov = cam.fp.fov;
   } else {
     eye = cam.eye;
     const [dx, dy, dz] = [cam.at[0] - eye[0], cam.at[1] - eye[1], cam.at[2] - eye[2]];
@@ -120,15 +187,16 @@ const step = (cam: Cam) => {
     pitch = Math.atan2(dy, Math.hypot(dx, dz));
     fov = cam.fov;
   }
+  const first = 'fp' in cam;
   rd.frame(
     eye,
     look,
     pitch,
-    me ? [me] : [],
+    me && !first ? [me] : [],
     colors,
     { fov: fov - 70, roll: 0, lines: 0 } as never,
     [],
-    undefined,
+    first ? own : undefined,
     undefined,
     undefined,
     undefined,

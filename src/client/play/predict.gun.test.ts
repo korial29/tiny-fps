@@ -12,7 +12,7 @@ import { EV, KEY } from '../../shared/types';
 import type { Conn, Input, PlayerState, SnapPlayer, Snapshot } from '../../shared/types';
 import { loaded } from '../../../test/loaded';
 import { createPredictor } from './predict';
-import { STEP, world, snapPlayer, snapshot } from '../../../test/predict';
+import { world, snapPlayer, snapshot } from '../../../test/predict';
 
 describe('the gun, predicted', () => {
   const FIRE = { keys: KEY.FIRE, yaw: 0, pitch: 0 };

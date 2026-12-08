@@ -14,7 +14,7 @@ import type { WorldDef } from '../../shared/world';
 import * as lines from '../../../test/lines';
 import { Sim } from '../../../test/pilot';
 import { createPredictor } from './predict';
-import { STEP, world, snapshot, grant, fell, TACKLE_WAY } from '../../../test/predict';
+import { STEP, world, grant, fell, TACKLE_WAY } from '../../../test/predict';
 
 describe('prediction against the room', () => {
   /**

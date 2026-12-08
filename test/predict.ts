@@ -1,6 +1,5 @@
 import { AMMO_MAX, AMMO_PACK, DOWN_TICKS } from '../src/shared/constants/guns';
 import { RUN_SPEED, TICK_HZ } from '../src/shared/constants/core';
-import { step } from '../src/shared/gun';
 import { ROOFTOPS } from '../src/shared/map';
 import { STILL } from '../src/shared/physics';
 import { KEY } from '../src/shared/types';

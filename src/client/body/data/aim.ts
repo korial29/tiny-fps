@@ -102,6 +102,30 @@ export const JOLT_BACK = 0.01;
 export const JOLT_NOSE = 0.06;
 /** A swap lifts the pistol's nose. */
 export const TIP_NOSE = 0.2;
+/**
+ * How far a one-handed gun's nose tips down, radians a metre of a slide's raise (overLying()):
+ * raised to the eye's height, the pistol's black screen faced the bright horizon and went white
+ * (the user, 2026-12-08: the weapon stays in hand, clear of the chest, through a slide). A long
+ * gun keeps its line: tipped, its stock came up at the eye.
+ */
+export const RAISED_NOSE = 2.2;
+/**
+ * And how far it tips down in a slide, whatever the raise (radians): side-on, the eye low behind
+ * the gun, its screen faced the sky and stayed white through the slide (2026-12-08).
+ */
+export const SLIDE_NOSE = 0.5;
+/**
+ * Where a one-handed gun goes in a slide, from its usual hold (metres right, up, ahead in the
+ * view): down to the lower right by the lead knee, as the reference's right hand (the user,
+ * 2026-12-08, Mirror's Edge's slide).
+ */
+export const SLIDE_HOLD = [0.02, -0.04, 0.02];
+/**
+ * The slide's weight over which that tip goes in and out, start and width: in a few frames. Eased
+ * with the weight, the screen passed the glare's angle on the way and went white for a fifth of a
+ * second on the way out (2026-12-08).
+ */
+export const NOSE_SNAP = [0.1, 0.05];
 /** The disc's hold: how far its fingers tip ahead going to the hip, how far the hand sinks empty, and how long and how far the disc caught back knocks it. */
 export const DISC_DIP = 1.4;
 export const DISC_EMPTY = 0.035;

@@ -240,7 +240,9 @@ const LAZY = {
   // (station/draw.ts; 51,202 B measured, the user, 2026-12-07).
   // 54,528 B: its map GLSL in too, the sea, sand, smoke, clouds and the wreck's surfaces
   // (landfall/shader.ts, glsl.ts, water.ts; 54,479 B measured, the user, 2026-12-07).
-  landfall: 54_528,
+  // 54,656 B: +128 B over 54,528 B; 54,529 B measured, +1 B is a compression side effect of the code
+  // it shares with the slide pose (the user's agreement, 2026-12-08).
+  landfall: 54_656,
   // Seraphfall's sculpture (seraph/, render/scenery/decor.ts decor()): the angel over the map's ghost brushes.
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built, 11,361 B
   // with the underwing, the curtain and the stair's collars (polish pass 2, 2026-12-01).
@@ -296,7 +298,9 @@ const LAZY = {
   // 2026-12-08); before: 132,608 B: the guns in too (see above).
   // 138,368 B: plus the parkour animations (the jump's body and hands, the roll, the wall-run; 137,643 B
   // measured, +5,632 B over master's 132,736 B, the user's agreement, 2026-12-08).
-  weapons: 138_368,
+  // 138,496 B: +128 B for the slide pose and the weapon hold in the slide (body/, gait/slide.ts;
+  // 138,413 B measured, the user's agreement, 2026-12-08).
+  weapons: 138_496,
   // Highline's look (highline/highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
   // 16,128 B: its traffic in too, the cars drawn each frame (city/traffic.ts; 16,063 B measured,

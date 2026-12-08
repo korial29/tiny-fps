@@ -4,6 +4,7 @@ import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { MOVE, MOVES } from './moves';
 import { createGait } from './create';
+import { SLIDE_TURN } from './data/slide';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, JOINTS, solve, turn } from '../rig';
 import {
@@ -121,7 +122,8 @@ describe('gait: the other moves', () => {
     // A wall to the east (+x): the runner turns to face it, a quarter turn to the right.
     const east = sim(h, state({ mode: MODE.HANG, wall: 1, edge: 2 }), 2, () => undefined).pop()!;
     expect(yawOf(east.rot[J.PELVIS])).toBeCloseTo(-Math.PI / 2, 1);
-    // Sliding forward while looking to the side: the body follows the velocity.
+    // Sliding forward while looking to the side: the body follows the velocity, the hips turned
+    // side-on toward the folded leg (SLIDE_TURN) and the chest turned back to face the slide.
     const s = createGait();
     const side = sim(
       s,
@@ -129,7 +131,14 @@ describe('gait: the other moves', () => {
       2,
       q => (q.x -= 8 * DT),
     ).pop()!;
-    expect(yawOf(side.rot[J.PELVIS])).toBeCloseTo(Math.PI / 2, 1);
+    // Tipped well back (a rounded back, 2026-12-08), the pelvis's forward points mostly up: its
+    // heading is read off the line of its hips.
+    const hips = turn(side.rot[J.PELVIS], [1, 0, 0]);
+    const heading = Math.atan2(-hips[2], hips[0]);
+    // The roll onto the hip goes into that reading too: the turn is there, about its size.
+    const turned = (heading - Math.PI / 2) / SLIDE_TURN;
+    expect(turned).toBeGreaterThan(0.6);
+    expect(turned).toBeLessThan(1.4);
   });
 
   it('tucks on a double jump without a somersault (the user, 2026-11-08): the body stays upright', () => {

@@ -22,6 +22,9 @@ import {
   HIPS_PITCH,
   KATANA_LEAN,
   LIFT_FROM,
+  LYING_CLEAR,
+  LYING_D,
+  LYING_UP_LEAST,
   LIFT_MOST,
   LIFT_RATE,
   NEAR,
@@ -227,6 +230,44 @@ export const outOf = ([a, b]: Trunk, yaw: number, eye: Vec3, p: Vec3): number =>
         fade(p[1] - top)
       : 0;
   return Math.max(0, round, over);
+};
+
+/**
+ * How far along `up` (a world direction) the point `p` must go to be in sight from `eye` over a
+ * chest that lies back under it, as in a slide: past LYING_CLEAR over the line from the eye across
+ * the chest's front, CHEST_AT under the neck and LYING_D off the line from the chest joint to the
+ * neck (the upper chest, flatter than the whole trunk). Forward is no way out there (outOf()): the
+ * belly and the legs go on ahead. 0 when it is clear, or beside the chest.
+ */
+export const overLying = (
+  chest: Vec3,
+  neck: Vec3,
+  yaw: number,
+  eye: Vec3,
+  p: Vec3,
+  up: Vec3,
+): number => {
+  const [sn, cs] = [Math.sin(yaw), Math.cos(yaw)];
+  /** On the body's front and right. */
+  const front = (v: Vec3) => -v[0] * sn - v[2] * cs;
+  const side = (v: Vec3) => v[0] * cs - v[2] * sn;
+  // The chest's line up to the neck, and its front across it, in the body's upright plane.
+  const [b, t] = [neck, sub(neck, chest)];
+  const l = Math.hypot(front(t), t[1]) || 1;
+  const [df, dy] = [front(t) / l, t[1] / l];
+  const n = sub(b, eye);
+  const ef = front(n) - df * CHEST_AT + dy * LYING_D;
+  const ey = n[1] - dy * CHEST_AT - df * LYING_D;
+  // Off the line from the eye over the chest, away from the body.
+  const m = Math.hypot(ef, ey) || 1;
+  const [mf, my] = [-ey / m, ef / m];
+  const d = sub(p, eye);
+  const short = LYING_CLEAR - (front(d) * mf + d[1] * my);
+  if (short <= 0) {
+    return 0;
+  }
+  const k = Math.max(front(up) * mf + up[1] * my, LYING_UP_LEAST);
+  return (short / k) * fade(Math.abs(side(sub(p, b))) - SHOULDERS);
 };
 
 /** The shoulder of arm `j` of `q` (`s` solved) goes with the hand at `at`: up as it rises over it, forward as it reaches out. */

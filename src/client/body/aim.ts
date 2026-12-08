@@ -48,6 +48,10 @@ import {
   KICKS,
   KICK_BACK,
   KICK_NOSE,
+  RAISED_NOSE,
+  NOSE_SNAP,
+  SLIDE_HOLD,
+  SLIDE_NOSE,
   LOOK_IN,
   LOOK_NOSE,
   LOOK_ROLL,
@@ -203,6 +207,10 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   for (let i = 0; breath && i < 3; i++) {
     at[i] += FLAK_SWAY.gun[i] * breath * drift(sp, BREATH_AT + i);
   }
+  // A one-handed gun comes down to the lower right in a slide, by the lead knee (SLIDE_HOLD).
+  for (let i = 0; i < 3; i++) {
+    at[i] += SLIDE_HOLD[i] * st.w.slide * (1 - r);
+  }
   // The disc is held up into the lower right of the view, so that it shows whole.
   if (disc) {
     at[0] += DISC_RAISE[0];
@@ -223,7 +231,11 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     st.target[1] +
       ((fl ? FLAK_RECOIL.nose : rk ? ROCKET_RECOIL.nose : KICK_NOSE) * kicked +
         (r ? 0 : TIP_NOSE) * tipped +
-        JOLT_NOSE * jolt +
+        JOLT_NOSE * jolt -
+        (r
+          ? 0
+          : RAISED_NOSE * st.overChest +
+            SLIDE_NOSE * clamp((st.w.slide - NOSE_SNAP[0]) / NOSE_SNAP[1])) +
         rest.nose) *
         l,
     st.target[2],

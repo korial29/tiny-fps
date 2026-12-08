@@ -14,29 +14,31 @@
  * after a profile drawing: a banana whose rear hooks down toward the neck, its thick round end
  * about level with the mouth, its underside arched over the neck; then, the curl too weak: its
  * tip's underside about 0.3 of its length under the crest, the crest some 40% back), its end
- * curled `curl` metres forward, its upper half `flat` and its lower `under` as high.
+ * curled `curl` metres forward, its upper half `flat` and its lower `under` as high. Then (the
+ * user, 2026-12-08: a loaf, flat then dropping): bent from its middle on, near evenly, its end
+ * blunt and thinner, its top one convex arch from the brow to the tip.
  */
 export const EGG = {
   back: 0.12,
   up: 0.0,
-  fore: 0.2,
+  fore: 0.17,
   aft: 0.31,
   half: 0.105,
-  taper: 0.05,
-  bend: 0.07,
-  drop: 4,
-  curl: 0.035,
-  flat: 0.88,
+  taper: 0.25,
+  bend: 0.05,
+  drop: 0.8,
+  curl: 0.03,
+  flat: 1.05,
   under: 0.8,
 };
 /**
  * The exponent of its rear half, 2 an ellipse (2026-12-08, the user: head reshaped after a
  * reference sculpt; a blunt, fully rounded egg end, it tapered to a point), its rear 5 cm shorter.
  */
-export const EGG_END = 2.3;
+export const EGG_END = 3.2;
 // Less (2026-12-08, the user: after a profile drawing): its top near level, the rear bent down
 // (EGG.bend) instead.
-export const TILT = 0.04;
+export const TILT = 0.08;
 /** How wide the egg is for its height (before HEAD_X narrows the head), and its widest half width. */
 export const [EGG_W, EGG_WMAX] = [1.05, 0.108];
 /** Over how many metres behind the face's edge the dome turns from the face's rim into the egg. */

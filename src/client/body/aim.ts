@@ -48,6 +48,7 @@ import {
   KICKS,
   KICK_BACK,
   KICK_NOSE,
+  RAISED_NOSE,
   LOOK_IN,
   LOOK_NOSE,
   LOOK_ROLL,
@@ -223,7 +224,8 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     st.target[1] +
       ((fl ? FLAK_RECOIL.nose : rk ? ROCKET_RECOIL.nose : KICK_NOSE) * kicked +
         (r ? 0 : TIP_NOSE) * tipped +
-        JOLT_NOSE * jolt +
+        JOLT_NOSE * jolt -
+        (r ? 0 : RAISED_NOSE) * st.overChest +
         rest.nose) *
         l,
     st.target[2],

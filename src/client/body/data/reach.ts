@@ -1,4 +1,5 @@
 // How the own arms reach as numbers (reach.ts solves them): metres and radians.
+import type { Vec3 } from '../../mesh';
 
 /** The nearest an arm's end may come to its root (ik()), and its longest reach, as a share of its full length. */
 export const NEAR = 0.15;
@@ -22,6 +23,32 @@ export const HIPS_AHEAD = -0.09;
 export const HIPS_PITCH = 0.11;
 export const NECK_AHEAD = -0.08;
 export const NECK_PITCH = 0.025;
+/**
+ * A slide (the user, 2026-12-08: the weapon stays in hand but must not sink into the chest in the
+ * first person): the chest lies back under the eye, so the weapon goes up in the view until it is
+ * LYING_CLEAR (metres) over the line from the eye across the chest's front, LYING_D off the line
+ * from the chest joint to the neck (the jacket's top seen from the eye, measured on the skin: 0.21
+ * to 0.26 under the view's middle at 0.15). LYING_UP_LEAST: the least share of a metre up that
+ * moves a point off that line, so that looking far down does not throw the weapon out of the view.
+ */
+export const LYING_D = 0.15;
+export const LYING_CLEAR = 0.05;
+/**
+ * The way the weapon goes in the view (right, up, ahead) as it is raised: ahead too, so that a
+ * short gun's stock and the hand on it do not come up at the eye (the flak shotgun's glove filled
+ * the view's right). The highest the hand that shows goes, as the tangent over the view's
+ * middle: looking down, the chest bowed with the look fills the view up to 0.58, and the weapon
+ * left it.
+ */
+export const LYING_RISE: Vec3 = [0, 1, 0.5];
+export const LYING_TOP = 0.15;
+/**
+ * How fast the raised weapon comes down, metres a second along LYING_RISE (0.2 m in 8 frames, not
+ * the 4 the body takes to stand up), and the longest step of time read between two poses.
+ */
+export const LYING_FALL = 1.5;
+export const FALL_STEP = 0.1;
+export const LYING_UP_LEAST = 0.4;
 /** How far over the neck the trunk's round still pushes a weapon out. */
 export const OVER_NECK = 0.05;
 /**

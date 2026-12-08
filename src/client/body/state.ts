@@ -72,6 +72,10 @@ export interface BodyState {
   target: Vec3;
   /** How far the gun is pushed out of the trunk, in the camera's space, as of the last pose(). */
   lift: Vec3;
+  /** How far a slide raises the weapon over the chest, metres, as of the last pose() (overLying()). */
+  overChest: number;
+  /** st.clock at the last pose(), for the fall of overChest (LYING_FALL). */
+  overAt: number;
   /** Seconds, for the flailing of a stumble; and since the last parry. */
   clock: number;
   parry: number;
@@ -183,6 +187,8 @@ export const createState = (world?: World): BodyState => {
     trail: createTrail(),
     target: [0, 0, 8],
     lift: [0, 0, 0],
+    overChest: 0,
+    overAt: 0,
     clock: 0,
     parry: Infinity,
     swimPh: 0,

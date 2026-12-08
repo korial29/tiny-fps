@@ -100,17 +100,21 @@ foot.L   ball    44-54   28.0cm  ≤ 1.5cm      +26.5cm
 
 Options: `--role` and `--move` take a comma list or `all` (`--help` lists them), `--weapon`
 (`kit`, the class's own, or `pistol`, `rail`, `rifle`, `flak`, `rocket`, `katana`, `fists`,
-`none`), `--build female`, `--frames`, `--fps`, `--json`. It exits 1 when anything is out.
+`none`), `--build female`, `--frames`, `--fps`, `--json`, `--twist`. It exits 1 when anything is
+out.
 
 What it checks (`src/client/pose/report/`): each joint's angle against a man's active range
 (`data.ts`, `HUMAN`; the xenomorph has its own table, `XENO`) as `angles.ts` reads it (trunk,
-neck, collarbone, shoulder, elbow, forearm turn, wrist, hip, knee, ankle, toes), and the contacts
+neck, collarbone, shoulder, elbow, forearm turn, wrist, hip, knee, ankle, toes), reported only past
+the range by more than `MARGIN` (5 degrees), and the contacts
 (`contacts.ts`): the support hand's palm on a long gun's fore-end, knock-knees (a knee inside its
 hip-ankle line, or the knees narrower than both the hips and the ankles), heels, balls of the feet
-and joints under the floor, forearms, hands and shins sunk into the trunk, the legs through each
-other and a held gun's barrel through the body. The `plane` of an elbow or a knee is how far its
-bend leaves the plane the parent bone's frame gives it: the skin's crease follows the frame, so
-past 30 degrees the joint reads wrung; fix the arm's twist (its pole), not the hand.
+and joints sunk into the floor the body stands on (only over the top under its feet, and not while
+a hand or a foot is on a wall: hang, climb, wall-run, vault), forearms, hands and shins sunk into
+the trunk, the legs through each other and a held gun's barrel through the body. `--twist` adds
+the `plane` of each elbow and knee, how far its bend leaves the plane the parent bone's frame
+gives it: the rig's twist, not anatomy, but the skin's crease follows the frame, so past 30
+degrees the joint reads wrung (fix the arm's pole, not the hand). It is off by default.
 
 How an agent uses it: run it on the move before the change and after, fix what the change adds
 or worsens, then render. `report.test.ts` runs every class through every move (and the marine

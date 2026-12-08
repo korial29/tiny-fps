@@ -4,140 +4,117 @@
 // Fix them, then regenerate.
 
 export const KNOWN: Record<string, string> = {
-  'marine walk kit': 'hip.R flex 5; hip.L flex 2; ankle.R dorsi 1',
-  'marine run kit': 'hip.R flex 3; hip.L flex 3; ankle.R dorsi 2',
   'marine sprint kit': 'knee.L knock 0.1',
   'marine back kit': 'ankle.R dorsi 46; ankle.L dorsi 45',
   'marine strafe kit':
-    'ankle.R invert 32; hip.R abduct 17; knee.R knock 11.3; thighs cross 8.3; shin.R in thigh.L 6.4; shin.L in thigh.R 4.8; ankle.L invert 4; shins cross 2.8; knee.L knock 0.4',
+    'ankle.R invert 32; hip.R abduct 17; knee.R knock 11.3; thighs cross 8.3; shin.R in thigh.L 6.4; shin.L in thigh.R 4.8; shins cross 2.8; knee.L knock 0.4',
   'marine crouch kit': 'ankle.L dorsi 20',
   'marine crawl kit': 'ankle.R dorsi 46; ankle.L dorsi 15',
   'marine slide kit':
-    'ankle.R invert 29; wrist.L ulnar 25; foot.R ball 17.2; toe_r under 17; foot.L heel 11.7; foot.R heel 9.1; hip.L abduct 9; wrist.L extend 8; foot.L ball 7.7; toe_l under 7.2; hip.L rotate 5; foot_l under 3.5; knee.L knock 0.1',
-  'marine jump kit':
-    'toe_r under 11.5; foot.R ball 11.3; foot.L ball 3.7; ankle.R dorsi 2; hip.L flex 1; toe_l under 0.1',
+    'ankle.R invert 29; wrist.L ulnar 25; foot.R ball 17.2; toe_r under 17; foot.L heel 11.7; foot.R heel 9.1; hip.L abduct 9; wrist.L extend 8; foot.L ball 7.7; toe_l under 7.2; foot_l under 3.5; knee.L knock 0.1',
+  'marine jump kit': 'toe_r under 11.5; foot.R ball 11.3; foot.L ball 3.7; toe_l under 0.1',
   'marine vault kit':
-    'wrist.R ulnar 96; elbow.R plane 42; wrist.R extend 42; foot.L ball 26.6; toe_l under 26.3; foot.R ball 19.6; foot.L heel 17.8; foot.R heel 3.2; knee.L knock 0.1',
+    'wrist.R ulnar 96; wrist.R extend 42; foot.L ball 26.6; toe_l under 26.3; foot.R ball 19.6; foot.L heel 17.8; foot.R heel 3.2; knee.L knock 0.1',
   'marine roll kit':
-    'ankle.R dorsi 36; hip.L flex 31; ankle.L dorsi 11; foot.R ball 4.1; toe_r under 3.7; shin.L in chest 3.6; knee.L flex 4; foot.L ball 2.9; knee.L knock 0.8; foot.R heel 0.2',
+    'ankle.R dorsi 36; hip.L flex 31; ankle.L dorsi 11; foot.R ball 4.1; toe_r under 3.7; shin.L in chest 3.6; foot.L ball 2.9; knee.L knock 0.8; foot.R heel 0.2',
   'marine land kit':
-    'wrist.R ulnar 25; hip.R flex 12; wrist.R extend 8; ankle.R dorsi 2; hip.L flex 2; foot.R ball 1.6; foot.L ball 1.5; toe_r under 1.2',
+    'wrist.R ulnar 25; hip.R flex 12; wrist.R extend 8; foot.R ball 1.6; foot.L ball 1.5; toe_r under 1.2',
   'marine wallrun kit':
     'wrist.R ulnar 137; forearm.R pronate 72; wrist.R extend 54; ankle.L dorsi 39; ankle.R dorsi 34; knee.R knock 25.2; hip.L flex 20; ankle.R invert 19; hip.R flex 18; hip.R abduct 16; shoulder.R rotate 15; ankle.L invert 14; knees narrow 13.4; thighs cross 10.1; shin.R in thigh.L 8.9; hip.R rotate 9; forearm.R in chest 3.6; shin.L in thigh.R 1.6; knee.L knock 0.1',
   'marine climb kit':
-    'foot.L ball 67.8; toe_l under 67.8; toe_r under 59.2; foot.R ball 51.6; foot.L heel 31.9; shin_r under 31.8; foot.R heel 13.9; hip.R flex 14; wrist.L extend 13; wrist.R extend 13; hip.L flex 7; hip.L abduct 5',
+    'foot.L ball 15.2; toe_l under 14.7; hip.R flex 14; wrist.L extend 13; wrist.R extend 13; foot.L heel 12.2; hip.L flex 7; foot.R ball 6.8; toe_r under 6.7; foot.R heel 4.8',
   'ninja walk kit': 'hip.R flex 7',
-  'ninja run kit': 'ankle.R dorsi 3; hip.R flex 1',
-  'ninja sprint kit':
-    'ankle.R dorsi 3; forearm.L in chest 1.2; ankle.L dorsi 1; knee.L knock 0.1; knee.R knock 0.1',
+  'ninja sprint kit': 'forearm.L in chest 1.2; knee.L knock 0.1; knee.R knock 0.1',
   'ninja back kit':
     'ankle.L dorsi 47; ankle.R dorsi 33; forearm.L in chest 5.5; forearm.L in belly 4.4; hand.L in chest 3; hand.L in belly 2; knee.R knock 0.1; knee.L knock 0.1',
   'ninja strafe kit':
-    'ankle.R invert 31; forearm.R pronate 23; hip.R abduct 17; knee.R knock 11.3; thighs cross 10.9; shoulder.R rotate 9; shin.R in thigh.L 6.4; shin.L in thigh.R 4.4; ankle.L invert 4; shins cross 2.4; forearm.L in chest 0.9; knees narrow 0.5',
+    'ankle.R invert 31; forearm.R pronate 23; hip.R abduct 17; knee.R knock 11.3; thighs cross 10.9; shoulder.R rotate 9; shin.R in thigh.L 6.4; shin.L in thigh.R 4.4; shins cross 2.4; forearm.L in chest 0.9; knees narrow 0.5',
   'ninja crawl kit': 'ankle.R dorsi 46; ankle.L dorsi 15',
   'ninja slide kit':
-    'ankle.R invert 29; foot.R ball 17.3; toe_r under 17; foot.L heel 14; forearm.L in chest 11.9; forearm.L in belly 11.5; foot.L ball 9.6; foot.R heel 9.1; toe_l under 9.1; hand.L in belly 8.5; hip.L abduct 9; foot_l under 7.4; hand.L in chest 5.5; forearm.R pronate 5; hip.L rotate 5; knee.L knock 0.1',
+    'ankle.R invert 29; foot.R ball 17.3; toe_r under 17; foot.L heel 14; forearm.L in chest 11.9; forearm.L in belly 11.5; foot.L ball 9.6; foot.R heel 9.1; toe_l under 9.1; hand.L in belly 8.5; hip.L abduct 9; foot_l under 7.4; hand.L in chest 5.5; knee.L knock 0.1',
   'ninja jump kit':
-    'toe_r under 10.6; foot.R ball 10.2; foot.L ball 3.3; ankle.R dorsi 3; toe_l under 1.2; knee.R knock 0.5',
+    'toe_r under 10.6; foot.R ball 10.2; foot.L ball 3.3; toe_l under 1.2; knee.R knock 0.5',
   'ninja vault kit':
     'forearm.R pronate 43; shoulder.L across 40; foot.L ball 31.4; toe_l under 31.2; foot.R ball 25.2; foot.L heel 22.2; foot.R heel 9.8; forearm.L in chest 1; knee.L knock 0.3',
   'ninja roll kit':
-    'ankle.R dorsi 75; hip.R rotate 71; knee.R knock 15.1; ankle.L dorsi 11; hip.L flex 7; foot.L ball 6.3; toe_l under 6.2; knees narrow 5.5; foot.R ball 4.5; knee.L flex 4; hip.R flex 4; ankle.R invert 3; foot.L heel 2; knee.L knock 0.8',
+    'ankle.R dorsi 75; hip.R rotate 71; knee.R knock 15.1; ankle.L dorsi 11; hip.L flex 7; foot.L ball 6.3; toe_l under 6.2; knees narrow 5.5; foot.R ball 4.5; foot.L heel 2; knee.L knock 0.8',
   'ninja land kit':
-    'foot.R ball 8.1; toe_r under 7.7; foot.L ball 5.7; toe_l under 5.5; ankle.R dorsi 3; knee.L knock 0.6; foot.R heel 0.5; hip.R flex 1',
+    'foot.R ball 8.1; toe_r under 7.7; foot.L ball 5.7; toe_l under 5.5; knee.L knock 0.6; foot.R heel 0.5',
   'ninja wallrun kit':
     'ankle.L dorsi 39; shoulder.R across 36; ankle.R dorsi 34; knee.R knock 25.2; hip.L flex 21; forearm.L pronate 20; ankle.R invert 19; hip.R flex 18; hip.R abduct 16; ankle.L invert 14; knees narrow 13.4; forearm.R in chest 12.1; thighs cross 10.1; shin.R in thigh.L 8.9; hip.R rotate 9; shoulder.L back 8; shin.L in thigh.R 1.6; knee.L knock 0.1',
-  'ninja climb kit':
-    'foot.R ball 7.8; toe_r under 7.7; foot.L ball 5.4; toe_l under 5.2; hip.R flex 1',
-  'astronaut walk kit': 'hip.R flex 5; hip.L flex 2; ankle.R dorsi 1',
-  'astronaut run kit': 'hip.R flex 3; hip.L flex 3; ankle.R dorsi 2',
+  'ninja climb kit': 'foot.R ball 7.8; toe_r under 7.7; foot.L ball 5.4; toe_l under 5.2',
   'astronaut sprint kit': 'knee.L knock 0.1',
   'astronaut back kit': 'ankle.R dorsi 46; ankle.L dorsi 45',
   'astronaut strafe kit':
-    'ankle.R invert 32; hip.R abduct 17; knee.R knock 11.3; thighs cross 8.3; shin.R in thigh.L 6.4; shin.L in thigh.R 4.8; ankle.L invert 4; shins cross 2.8; knee.L knock 0.4',
+    'ankle.R invert 32; hip.R abduct 17; knee.R knock 11.3; thighs cross 8.3; shin.R in thigh.L 6.4; shin.L in thigh.R 4.8; shins cross 2.8; knee.L knock 0.4',
   'astronaut crouch kit': 'ankle.L dorsi 20',
   'astronaut crawl kit': 'ankle.R dorsi 46; ankle.L dorsi 15',
   'astronaut slide kit':
-    'ankle.R invert 29; wrist.L ulnar 25; foot.R ball 17.2; toe_r under 17; foot.L heel 11.7; foot.R heel 9.1; hip.L abduct 9; wrist.L extend 8; foot.L ball 7.7; toe_l under 7.2; hip.L rotate 5; foot_l under 3.5; knee.L knock 0.1',
-  'astronaut jump kit':
-    'toe_r under 11.5; foot.R ball 11.3; foot.L ball 3.7; ankle.R dorsi 2; hip.L flex 1; toe_l under 0.1',
+    'ankle.R invert 29; wrist.L ulnar 25; foot.R ball 17.2; toe_r under 17; foot.L heel 11.7; foot.R heel 9.1; hip.L abduct 9; wrist.L extend 8; foot.L ball 7.7; toe_l under 7.2; foot_l under 3.5; knee.L knock 0.1',
+  'astronaut jump kit': 'toe_r under 11.5; foot.R ball 11.3; foot.L ball 3.7; toe_l under 0.1',
   'astronaut vault kit':
-    'wrist.R ulnar 96; elbow.R plane 42; wrist.R extend 42; foot.L ball 26.6; toe_l under 26.3; foot.R ball 19.6; foot.L heel 17.8; foot.R heel 3.2; knee.L knock 0.1',
+    'wrist.R ulnar 96; wrist.R extend 42; foot.L ball 26.6; toe_l under 26.3; foot.R ball 19.6; foot.L heel 17.8; foot.R heel 3.2; knee.L knock 0.1',
   'astronaut roll kit':
-    'ankle.R dorsi 36; hip.L flex 31; ankle.L dorsi 11; foot.R ball 4.1; toe_r under 3.7; shin.L in chest 3.6; knee.L flex 4; foot.L ball 2.9; knee.L knock 0.8; foot.R heel 0.2',
+    'ankle.R dorsi 36; hip.L flex 31; ankle.L dorsi 11; foot.R ball 4.1; toe_r under 3.7; shin.L in chest 3.6; foot.L ball 2.9; knee.L knock 0.8; foot.R heel 0.2',
   'astronaut land kit':
-    'wrist.R ulnar 25; hip.R flex 12; wrist.R extend 8; ankle.R dorsi 2; hip.L flex 2; foot.R ball 1.6; foot.L ball 1.5; toe_r under 1.2',
+    'wrist.R ulnar 25; hip.R flex 12; wrist.R extend 8; foot.R ball 1.6; foot.L ball 1.5; toe_r under 1.2',
   'astronaut wallrun kit':
     'wrist.R ulnar 137; forearm.R pronate 72; wrist.R extend 54; ankle.L dorsi 39; ankle.R dorsi 34; knee.R knock 25.2; hip.L flex 20; ankle.R invert 19; hip.R flex 18; hip.R abduct 16; shoulder.R rotate 15; ankle.L invert 14; knees narrow 13.4; thighs cross 10.1; shin.R in thigh.L 8.9; hip.R rotate 9; forearm.R in chest 3.6; shin.L in thigh.R 1.6; knee.L knock 0.1',
   'astronaut climb kit':
-    'foot.L ball 67.8; toe_l under 67.8; toe_r under 59.2; foot.R ball 51.6; foot.L heel 31.9; shin_r under 31.8; foot.R heel 13.9; hip.R flex 14; wrist.L extend 13; wrist.R extend 13; hip.L flex 7; hip.L abduct 5',
+    'foot.L ball 15.2; toe_l under 14.7; hip.R flex 14; wrist.L extend 13; wrist.R extend 13; foot.L heel 12.2; hip.L flex 7; foot.R ball 6.8; toe_r under 6.7; foot.R heel 4.8',
   'xeno walk kit': 'hip.R flex 8; knee.R knock 0.9; knee.L knock 0.8',
   'xeno run kit': 'hip.R flex 8; hip.L flex 8; knee.L knock 2; knee.R knock 0.8',
-  'xeno sprint kit': 'knee.L knock 2.7; knee.R knock 2.1; hip.R flex 2',
+  'xeno sprint kit': 'knee.L knock 2.7; knee.R knock 2.1',
   'xeno back kit': 'ankle.L dorsi 21; ankle.R dorsi 15; knee.R knock 3.3; knee.L knock 3.3',
   'xeno strafe kit':
-    'hip.R abduct 20; ankle.R invert 13; knee.R knock 11.2; knee.L knock 2.4; shin.L in thigh.R 2.3; hip.L abduct 2; shins cross 1.3; thighs cross 1.3',
+    'hip.R abduct 20; ankle.R invert 13; knee.R knock 11.2; knee.L knock 2.4; shin.L in thigh.R 2.3; shins cross 1.3; thighs cross 1.3',
   'xeno crouch kit': 'knee.R knock 4',
   'xeno crawl kit': 'ankle.R dorsi 11; knee.R knock 1.3; knees narrow 0.4',
   'xeno slide kit':
-    'knee.R flex 135; ankle.R dorsi 72; knee.L plane 63; ankle.L dorsi 48; hip.L rotate 29; knees narrow 27; wrist.L ulnar 25; knee.L knock 19.9; ankle.L invert 19; ankle.R invert 19; knee.R knock 17.4; foot.R ball 17.3; toe_r under 17; foot.R heel 9.1; hip.L abduct 9; wrist.L extend 8; shin_r under 7.2; hip.R rotate 7; shin.R in thigh.L 6.1; hip.R abduct 4; knee.R plane 1',
-  'xeno jump kit':
-    'ankle.R dorsi 5; toe_r under 3.8; foot.R ball 3.4; knee.R knock 2.1; knee.L knock 2',
-  'xeno vault kit':
-    'toe_r under 84.1; foot.R ball 83.4; shin_r under 18.3; knee.L knock 2.7; knee.R knock 1.6',
+    'knee.R flex 135; ankle.R dorsi 72; ankle.L dorsi 48; hip.L rotate 29; knees narrow 27; wrist.L ulnar 25; knee.L knock 19.9; ankle.L invert 19; ankle.R invert 19; knee.R knock 17.4; foot.R ball 17.3; toe_r under 17; foot.R heel 9.1; hip.L abduct 9; wrist.L extend 8; shin_r under 7.2; hip.R rotate 7; shin.R in thigh.L 6.1',
+  'xeno jump kit': 'toe_r under 3.8; foot.R ball 3.4; knee.R knock 2.1; knee.L knock 2',
+  'xeno vault kit': 'knee.L knock 2.7; knee.R knock 1.6',
   'xeno roll kit':
     'hip.R rotate 27; hip.L flex 17; knee.R knock 14.8; hip.R flex 15; knee.L flex 11; ankle.R dorsi 9; knee.L knock 6.5; knees narrow 6.2; shin.L in chest 2.6; shin.R in chest 1.9',
   'xeno land kit': 'hip.L flex 8; knee.L knock 2.1; knee.R knock 0.8',
   'xeno wallrun kit':
-    'wrist.R ulnar 137; forearm.R pronate 72; wrist.R extend 54; ankle.L dorsi 44; ankle.R dorsi 39; knee.R knock 25.2; hip.L flex 20; hip.R flex 18; hip.R abduct 16; knees narrow 13.4; thighs cross 10.1; shin.R in thigh.L 8.9; hip.R rotate 9; ankle.R invert 9; ankle.L invert 4; knee.L knock 2.6; shin.L in thigh.R 1.6',
-  'xeno climb kit':
-    'knee.L knock 2.3; hip.R flex 2; toe_r under 0.8; foot.R ball 0.5; knee.R knock 0.2',
-  'hunter walk kit': 'hip.R flex 5; hip.L flex 2; elbow.R plane 1; ankle.R dorsi 1',
-  'hunter run kit': 'hip.R flex 3; hip.L flex 3; ankle.R dorsi 2',
+    'wrist.R ulnar 137; forearm.R pronate 72; wrist.R extend 54; ankle.L dorsi 44; ankle.R dorsi 39; knee.R knock 25.2; hip.L flex 20; hip.R flex 18; hip.R abduct 16; knees narrow 13.4; thighs cross 10.1; shin.R in thigh.L 8.9; hip.R rotate 9; ankle.R invert 9; knee.L knock 2.6; shin.L in thigh.R 1.6',
+  'xeno climb kit': 'knee.L knock 2.3; toe_r under 0.8; foot.R ball 0.5; knee.R knock 0.2',
   'hunter sprint kit': 'knee.L knock 0.1',
-  'hunter back kit': 'ankle.R dorsi 46; ankle.L dorsi 45; elbow.R plane 1',
+  'hunter back kit': 'ankle.R dorsi 46; ankle.L dorsi 45',
   'hunter strafe kit':
-    'ankle.R invert 32; hip.R abduct 17; knee.R knock 11.3; thighs cross 8.3; shin.R in thigh.L 6.4; shin.L in thigh.R 4.8; ankle.L invert 4; shins cross 2.8; elbow.R plane 1; knee.L knock 0.4',
+    'ankle.R invert 32; hip.R abduct 17; knee.R knock 11.3; thighs cross 8.3; shin.R in thigh.L 6.4; shin.L in thigh.R 4.8; shins cross 2.8; knee.L knock 0.4',
   'hunter crawl kit': 'ankle.R dorsi 46; ankle.L dorsi 15',
   'hunter slide kit':
-    'ankle.R invert 29; foot.R ball 17.2; toe_r under 17; foot.L heel 11.7; foot.R heel 9.1; hip.L abduct 9; foot.L ball 7.7; toe_l under 7.2; hip.L rotate 5; foot_l under 3.5; knee.L knock 0.1',
-  'hunter jump kit':
-    'toe_r under 11.5; foot.R ball 11.3; foot.L ball 3.7; ankle.R dorsi 2; hip.L flex 1; toe_l under 0.1',
+    'ankle.R invert 29; foot.R ball 17.2; toe_r under 17; foot.L heel 11.7; foot.R heel 9.1; hip.L abduct 9; foot.L ball 7.7; toe_l under 7.2; foot_l under 3.5; knee.L knock 0.1',
+  'hunter jump kit': 'toe_r under 11.5; foot.R ball 11.3; foot.L ball 3.7; toe_l under 0.1',
   'hunter vault kit':
     'foot.L ball 26.6; toe_l under 26.3; foot.R ball 19.6; foot.L heel 17.8; foot.R heel 3.2; knee.L knock 0.1',
   'hunter roll kit':
-    'ankle.R dorsi 36; hip.L flex 31; ankle.L dorsi 11; forearm_r under 5.8; foot.R ball 4.1; toe_r under 3.7; shin.L in chest 3.5; knee.L flex 4; foot.L ball 2.9; knee.L knock 0.8; foot.R heel 0.2',
+    'ankle.R dorsi 36; hip.L flex 31; ankle.L dorsi 11; forearm_r under 5.8; foot.R ball 4.1; toe_r under 3.7; shin.L in chest 3.5; foot.L ball 2.9; knee.L knock 0.8; foot.R heel 0.2',
   'hunter land kit':
-    'elbow.L plane 16; wrist.R ulnar 13; hip.R flex 12; wrist.R extend 5; shin.R in chest 3.3; ankle.R dorsi 2; hip.L flex 2; foot.R ball 1.6; foot.L ball 1.5; toe_r under 1.2',
+    'wrist.R ulnar 13; hip.R flex 12; shin.R in chest 3.3; foot.R ball 1.6; foot.L ball 1.5; toe_r under 1.2',
   'hunter wallrun kit':
     'ankle.L dorsi 39; ankle.R dorsi 34; knee.R knock 25.2; hip.L flex 20; ankle.R invert 19; hip.R flex 18; hip.R abduct 16; ankle.L invert 14; knees narrow 13.4; thighs cross 10.1; shin.R in thigh.L 8.9; hip.R rotate 9; shin.L in thigh.R 1.6; knee.L knock 0.1',
   'hunter climb kit':
-    'foot.L ball 66.9; toe_l under 66.9; foot.R ball 46.2; toe_r under 46; shin_r under 33.1; foot.L heel 30.3; elbow.L plane 27; foot.R heel 14.3; hip.R flex 14; wrist.L extend 13; wrist.R extend 13; hip.L flex 7; elbow.R plane 6; hip.L abduct 5',
-  'marine idle rail': 'elbow.R plane 31; wrist.L ulnar 6; trunk twist 1',
-  'marine run rail':
-    'elbow.R plane 28; trunk twist 6; hip.R flex 3; hip.L flex 3; ankle.R dorsi 2; wrist.L ulnar 2',
+    'foot.L ball 15.4; toe_l under 14.9; hip.R flex 14; wrist.L extend 13; wrist.R extend 13; foot.L heel 12.1; hip.L flex 7; foot.R ball 6.8; toe_r under 6.7; foot.R heel 4.9',
+  'marine idle rail': 'wrist.L ulnar 6',
+  'marine run rail': 'trunk twist 6',
   'marine jump rail':
-    'elbow.R plane 27; toe_r under 11.5; foot.R ball 11.3; trunk twist 6; wrist.L ulnar 6; foot.L ball 3.7; ankle.R dorsi 2; hip.L flex 1; toe_l under 0.1',
-  'marine idle rifle': 'elbow.L plane 33; forearm.L pronate 27; elbow.R plane 16; wrist.L ulnar 12',
-  'marine run rifle':
-    'elbow.L plane 34; forearm.L pronate 28; wrist.L ulnar 12; elbow.R plane 7; hip.R flex 3; hip.L flex 3; ankle.R dorsi 2',
+    'toe_r under 11.5; foot.R ball 11.3; trunk twist 6; wrist.L ulnar 6; foot.L ball 3.7; toe_l under 0.1',
+  'marine idle rifle': 'forearm.L pronate 27; wrist.L ulnar 12',
+  'marine run rifle': 'forearm.L pronate 28; wrist.L ulnar 12',
   'marine jump rifle':
-    'elbow.L plane 33; forearm.L pronate 28; toe_r under 11.5; foot.R ball 11.3; wrist.L ulnar 12; elbow.R plane 7; foot.L ball 3.7; ankle.R dorsi 2; hip.L flex 1; toe_l under 0.1',
-  'marine idle flak':
-    'forearm.L pronate 39; elbow.R plane 21; wrist.L ulnar 17; wrist.R ulnar 16; grip.L gap 3.4',
+    'forearm.L pronate 28; toe_r under 11.5; foot.R ball 11.3; wrist.L ulnar 12; foot.L ball 3.7; toe_l under 0.1',
+  'marine idle flak': 'forearm.L pronate 39; wrist.L ulnar 17; wrist.R ulnar 16; grip.L gap 3.4',
   'marine run flak':
-    'forearm.L pronate 42; elbow.R plane 39; wrist.L ulnar 27; wrist.R ulnar 24; trunk twist 17; grip.L gap 3.6; hip.R flex 3; hip.L flex 3; ankle.R dorsi 2',
+    'forearm.L pronate 42; wrist.L ulnar 27; wrist.R ulnar 24; trunk twist 17; grip.L gap 3.6',
   'marine jump flak':
-    'elbow.R flex 126; forearm.R pronate 97; elbow.R plane 59; forearm.L pronate 42; wrist.L ulnar 25; wrist.R ulnar 22; toe_r under 11.5; foot.R ball 11.3; trunk twist 10; foot.L ball 3.7; grip.L gap 3.6; ankle.R dorsi 2; hip.L flex 1; toe_l under 0.1',
-  'marine idle rocket': 'elbow.R plane 56; wrist.L ulnar 45; trunk twist 22; wrist.R ulnar 9',
-  'marine run rocket':
-    'elbow.R plane 58; wrist.L ulnar 52; elbow.R flex 37; trunk twist 35; wrist.R ulnar 14; hip.R flex 3; hip.L flex 3; ankle.R dorsi 2; shoulder.R rotate 1',
+    'elbow.R flex 126; forearm.R pronate 97; forearm.L pronate 42; wrist.L ulnar 25; wrist.R ulnar 22; toe_r under 11.5; foot.R ball 11.3; trunk twist 10; foot.L ball 3.7; grip.L gap 3.6; toe_l under 0.1',
+  'marine idle rocket': 'wrist.L ulnar 45; trunk twist 22; wrist.R ulnar 9',
+  'marine run rocket': 'wrist.L ulnar 52; elbow.R flex 37; trunk twist 35; wrist.R ulnar 14',
   'marine jump rocket':
-    'elbow.R plane 56; wrist.L ulnar 51; trunk twist 35; elbow.R flex 30; wrist.R ulnar 14; toe_r under 11.5; foot.R ball 11.3; foot.L ball 3.7; shoulder.R rotate 3; ankle.R dorsi 2; hip.L flex 1; toe_l under 0.1',
-  'marine run katana': 'hip.R flex 3; hip.L flex 3; ankle.R dorsi 2',
-  'marine jump katana':
-    'toe_r under 11.5; foot.R ball 11.3; foot.L ball 3.7; ankle.R dorsi 2; hip.L flex 1; toe_l under 0.1',
-  'marine run kit female': 'hip.R flex 3; hip.L flex 3; ankle.R dorsi 2',
-  'marine jump kit female':
-    'toe_r under 11.5; foot.R ball 11.3; foot.L ball 3.7; ankle.R dorsi 2; hip.L flex 1; toe_l under 0.1',
+    'wrist.L ulnar 51; trunk twist 35; elbow.R flex 30; wrist.R ulnar 14; toe_r under 11.5; foot.R ball 11.3; foot.L ball 3.7; toe_l under 0.1',
+  'marine jump katana': 'toe_r under 11.5; foot.R ball 11.3; foot.L ball 3.7; toe_l under 0.1',
+  'marine jump kit female': 'toe_r under 11.5; foot.R ball 11.3; foot.L ball 3.7; toe_l under 0.1',
 };

@@ -110,7 +110,7 @@ export const reach = (me: State) => {
     const y = me.at[1];
     goals.push(
       [J.FOOT_L, slide, R(-0.25, y + SOLE + 0.03, -0.65, pel), D(-0.1, 1, 0), flat],
-      [J.FOOT_R, slide, R(0.08, y + SOLE, -0.32, pel), D(0.5, 0.5, -0.7), flat],
+      [J.FOOT_R, slide, R(0.1, y + SOLE, -0.28, pel), D(0.45, 0.15, -0.7), flat],
       [
         J.HAND_L,
         slide,

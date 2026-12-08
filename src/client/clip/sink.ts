@@ -8,7 +8,7 @@ import type { PlayerState } from '../../shared/types';
 /** The share of the feet's rise over the take-off's floor that the body does not follow. */
 export const SINK = 0.6;
 /** How fast (1/s) what is left of the sink goes once the vault is over (onto a deep top). */
-export const SINK_BACK = 12;
+export const SINK_BACK = 6;
 
 export interface Sink {
   /** The feet's height before the vault (NaN before any frame), and in it the take-off's. */

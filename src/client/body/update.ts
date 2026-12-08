@@ -95,8 +95,8 @@ export const updateOf =
       air: +air,
       rise: +(air && p.vy > RISING),
       dash: +dash,
-      // On a ledge, or the hands on a vault's top as long as the gait's clip has them there.
-      plant: Math.max(+(p.mode == MODE.HANG || p.mode == MODE.CLIMB), st.gait.vault.grip),
+      // On a ledge, or the right hand on a vault's top as long as the first person shows it there.
+      plant: Math.max(+(p.mode == MODE.HANG || p.mode == MODE.CLIMB), st.gait.vault.view),
       wall: +(p.mode == MODE.WALLRUN),
       slide: +(p.mode == MODE.SLIDE),
       stun: +(p.stun > 0),

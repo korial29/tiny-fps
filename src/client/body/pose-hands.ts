@@ -238,18 +238,14 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     st.w.feast,
   );
   const vault = st.gait.vault;
-  if (vault.on) {
-    // On a vault's top, where the gait plants them (gait/vault.ts): drawn on the line from the
-    // eye to that place, VIEW_NEAR ahead, so that they lie on the top in the view; as the eye
-    // goes over it and its top leaves the view, they go down out of it. Shoulder-wide apart.
-    const [px, py, pz] = view(sub(vault.hands[sd > 0 ? 1 : 0], eye));
+  if (vault.on && sd > 0) {
+    // The right hand on a vault's top, where the gait plants it (gait/vault.ts): drawn on the
+    // line from the eye to that place, VIEW_NEAR ahead, so that it lies on the top in the view;
+    // as the eye goes over it and its top leaves the view, it goes down out of it.
+    const [px, py, pz] = view(sub(vault.hand, eye));
     const s = VIEW_NEAR / Math.max(pz, VIEW_NEAR);
-    h = mix(
-      h,
-      [Math.max(px * s * sd, VIEW_APART), Math.max(py * s, VIEW_LOW), VIEW_NEAR],
-      vault.grip,
-    );
-  } else if (st.grip) {
+    h = mix(h, [Math.max(px * s, VIEW_APART), Math.max(py * s, VIEW_LOW), VIEW_NEAR], vault.view);
+  } else if (st.grip && !vault.on) {
     // On the ledge's lip, a hand-width apart along the wall, the right hand on the right.
     let [tx, tz] = [-st.grip.dz, st.grip.dx];
     if (dot([tx, 0, tz], r) < 0) {

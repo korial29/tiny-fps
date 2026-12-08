@@ -19,15 +19,19 @@ export const ANKLE_R = 0.075;
  * lower shin all round the bend, fuller behind round the heel, then sinking into the metatarsal's
  * bone and its cord under it (metatarsal() in limbs.ts), which come out of it.
  */
+// A calf down the upright segment's back on the fifteenth pass (the user, 2026-12-08: "more
+// muscle at the top of the shin", the segment under the heel's spike): swelling behind just under
+// the bend and tapering out by the bone's middle (0.04, 0.032, 0.026 and 0.022 behind, 0.03, 0.026,
+// 0.023 and 0.021 across at 1 to 2.5 before; 0.019 behind and across at 3).
 export const ANKLE_SECTIONS = [
   [0.25, 0.029, 0.034, 0.042],
   [0.5, 0.031, 0.031, 0.046],
   [0.75, 0.031, 0.032, 0.044],
-  [1, 0.03, 0.034, 0.04],
-  [1.5, 0.026, 0.03, 0.032],
-  [2, 0.023, 0.026, 0.026],
-  [2.5, 0.021, 0.022, 0.022],
-  [3, 0.019, 0.02, 0.019],
+  [1, 0.033, 0.034, 0.052],
+  [1.5, 0.032, 0.03, 0.062],
+  [2, 0.028, 0.026, 0.052],
+  [2.5, 0.024, 0.022, 0.036],
+  [3, 0.02, 0.02, 0.025],
 ];
 /** The sections kept far and near, the shin's ring 0 (close keeps all, with one more between each two). */
 export const ANKLE_LODS = [
@@ -47,4 +51,7 @@ export const ANKLE_LOBES = [
   [0.6, 0.9, Math.PI, 0.32, 0.1],
   [0.5, 1.2, 0.7, 0.25, 0.07],
   [0.5, 1.2, -0.7, 0.25, 0.07],
+  // The calf's heads, swelling its sides behind (the fifteenth pass).
+  [1.6, 0.5, 2.4, 0.5, 0.18],
+  [1.6, 0.5, -2.4, 0.5, 0.15],
 ];

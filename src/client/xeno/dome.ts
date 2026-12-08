@@ -44,14 +44,15 @@ const OUTLINE = Array.from({ length: 1024 }, (_, i): [number, number] => {
   // How far back along its rear half, 0 to 1: bent down there (EGG.bend) and curled forward.
   const f = pow(u, e);
   const s = EGG.back + (u ? EGG.aft * f - EGG.curl * f ** 4 : EGG.fore * pow(Math.cos(a), e));
-  // Its top flatter and its underside higher.
+  // Its top flatter and its underside higher, hooked down under its end (EGG.hook).
   const y =
     EGG.up +
     EGG.half *
       (Math.sin(a) > 0 ? EGG.flat : EGG.under) *
       (1 - EGG.taper * u * u) *
       pow(Math.sin(a), e) -
-    EGG.bend * f ** EGG.drop;
+    EGG.bend * f ** EGG.drop -
+    (Math.sin(a) < 0 ? EGG.hook * f ** 6 : 0);
   const [c, n] = [Math.cos(TILT), Math.sin(TILT)];
   return [s * c + y * n, y * c - s * n];
 });

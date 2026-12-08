@@ -16,20 +16,23 @@
  * tip's underside about 0.3 of its length under the crest, the crest some 40% back), its end
  * curled `curl` metres forward, its upper half `flat` and its lower `under` as high. Then (the
  * user, 2026-12-08: a loaf, flat then dropping): bent from its middle on, near evenly, its end
- * blunt and thinner, its top one convex arch from the brow to the tip.
+ * blunt and thinner, its top one convex arch from the brow to the tip. Then (the user, 2026-12-08:
+ * a fat loaf, the drawing's shell slender): its underside raised, `under` of its upper half's
+ * height, 4 cm longer behind, and the underside of its end hooked `hook` metres down under it.
  */
 export const EGG = {
   back: 0.12,
   up: 0.0,
   fore: 0.17,
-  aft: 0.31,
+  aft: 0.35,
   half: 0.105,
-  taper: 0.25,
+  taper: 0.35,
   bend: 0.05,
   drop: 0.8,
   curl: 0.03,
   flat: 1.05,
-  under: 0.8,
+  under: 0.35,
+  hook: 0.07,
 };
 /**
  * The exponent of its rear half, 2 an ellipse (2026-12-08, the user: head reshaped after a

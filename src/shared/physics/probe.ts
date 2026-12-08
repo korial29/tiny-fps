@@ -40,7 +40,13 @@ export const along = (p: Pos, side: number) => {
  * `side`, when the centre is beside that face (not past its end) and the face is within reach of
  * the cylinder; else undefined. `wide` lets the centre be that far past the face's ends.
  */
-const faceDist = (b: Brush, p: Pos, side: number, reach: number, wide = 0): number | undefined => {
+export const faceDist = (
+  b: Brush,
+  p: Pos,
+  side: number,
+  reach: number,
+  wide = 0,
+): number | undefined => {
   const { a, o, sign, c, co } = along(p, side);
   const dist = ((sign > 0 ? b.min[a] : b.max[a]) - c) * sign;
   return dist >= PLAYER_R - TOUCH &&

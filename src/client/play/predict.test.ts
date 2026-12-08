@@ -437,14 +437,25 @@ describe('prediction against the room', () => {
   it('flies a course that uses every move: a guard, so the run below is not a trivial one', () => {
     // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xenomorph's, SWIM
     // Landfall's sea, TOW and DANGLE the kusarigama's; a big drop rolls here, and lands hard in the
-    // run of its own below.
-    const off: number[] = [MODE.RIDE, MODE.CLING, MODE.SWIM, MODE.TOW, MODE.DANGLE, MODE.HARD];
+    // run of its own below. ROOFTOPS has no low obstacle: the vault has its run in
+    // predict.seeds.test.ts, over a hurdle added to it.
+    const off: number[] = [
+      MODE.RIDE,
+      MODE.CLING,
+      MODE.SWIM,
+      MODE.TOW,
+      MODE.DANGLE,
+      MODE.HARD,
+      MODE.VAULT,
+    ];
     expect([...COURSE.modes].sort()).toEqual(
       Object.values(MODE)
         .filter(m => !off.includes(m))
         .sort(),
     );
-    expect(COURSE.ev).toBe(Object.values(EV).reduce((a, b) => a | b, 0) & ~(EV.RESPAWN | EV.HARD));
+    expect(COURSE.ev).toBe(
+      Object.values(EV).reduce((a, b) => a | b, 0) & ~(EV.RESPAWN | EV.HARD | EV.VAULT),
+    );
     expect(COURSE.low).toBeGreaterThan(7.9);
     expect(COURSE.inputs.length).toBeGreaterThan(2000);
   });

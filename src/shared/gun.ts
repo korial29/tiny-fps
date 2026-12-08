@@ -206,6 +206,7 @@ const act = (
     p.mode === MODE.HANG ||
     p.mode === MODE.CLIMB ||
     p.mode === MODE.ROLL ||
+    p.mode === MODE.VAULT ||
     (p.mode === MODE.SWIM && !kit.xeno) ||
     onChain(p.mode);
   // The user, 2026-12-08: no shot while the weapon is stowed for a parkour move (a wall-run, a

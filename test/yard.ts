@@ -46,6 +46,24 @@ export const yard = world([
 ]);
 export const KILL = world([box([150, -5, -5], [160, 5, 5])], -30);
 
+/**
+ * The vault's lanes (MODE.VAULT), each along +x at its own z, the obstacle's near face at x 10: a
+ * hurdle 1 m high and 0.3 m deep (z 0), one 1.4 m high (z 10), a box 1 m high and 3 m deep (z 20),
+ * a parapet 1 m over a roof 4 m up at the roof's edge (z 30), a kerb 0.4 m high (z 40) and a
+ * hurdle with a wall 0.5 m past it (z 50).
+ */
+export const hurdles = world([
+  box([-100, -5, -100], [300, 0, 100]),
+  box([10, 0, -2], [10.3, 1, 2]),
+  box([10, 0, 8], [10.3, 1.4, 12]),
+  box([10, 0, 18], [13, 1, 22]),
+  box([-100, 0, 26], [10.3, 4, 34]),
+  box([10, 4, 26], [10.3, 5, 34]),
+  box([10, 0, 38], [10.3, 0.4, 42]),
+  box([10, 0, 48], [10.3, 1, 52]),
+  box([10.8, 0, 48], [11.3, 3, 52]),
+]);
+
 /** A sim of the yard with the player standing at (x, z), on the ground (or y). */
 export const at = (x: number, z: number, yaw = NORTH, y = 0, w: World = yard): Sim =>
   new Sim(Sim.at(w).p, w).put(x, y, z, yaw);

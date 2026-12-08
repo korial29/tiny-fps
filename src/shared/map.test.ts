@@ -604,15 +604,26 @@ describe('ROOFTOPS, the lines the course is laid out for', () => {
     expect(s.low).toBeGreaterThan(7.9);
     // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xenomorph's, SWIM
     // Landfall's sea, TOW and DANGLE the ninja's chain; the lines press no crouch before the big
-    // drop off the beam, which they take on the feet (HARD), so none rolls.
-    const off: number[] = [MODE.RIDE, MODE.CLING, MODE.SWIM, MODE.TOW, MODE.DANGLE, MODE.ROLL];
+    // drop off the beam, which they take on the feet (HARD), so none rolls; ROOFTOPS has no low
+    // obstacle to vault (physics/vault.test.ts has its own).
+    const off: number[] = [
+      MODE.RIDE,
+      MODE.CLING,
+      MODE.SWIM,
+      MODE.TOW,
+      MODE.DANGLE,
+      MODE.ROLL,
+      MODE.VAULT,
+    ];
     expect([...s.modes].sort()).toEqual(
       Object.values(MODE)
         .filter(m => !off.includes(m))
         .sort(),
     );
-    // Every event but the respawn (nothing was rescued) and the roll (no crouch before the drop).
-    expect(s.ev).toBe(Object.values(EV).reduce((a, b) => a | b, 0) & ~(EV.RESPAWN | EV.ROLL));
+    // Every event but the respawn (nothing was rescued), the roll (no crouch before the drop) and the vault.
+    expect(s.ev).toBe(
+      Object.values(EV).reduce((a, b) => a | b, 0) & ~(EV.RESPAWN | EV.ROLL | EV.VAULT),
+    );
   });
 });
 

@@ -349,7 +349,8 @@ describe('move: heights', () => {
     expect(p).toMatchObject({ y: 0, ground: true });
     expect(p.x).toBeGreaterThan(24 + PLAYER_R);
 
-    const q = at(25, 0);
+    // At a walk the higher top stops him (at a run he vaults onto it: physics/vault.test.ts).
+    const q = { ...at(25, 0), slow: 255 };
     run(q, FORWARD, 80, EAST);
     expect(q.x).toBeCloseTo(30 - PLAYER_R);
     expect(q.y).toBe(0);

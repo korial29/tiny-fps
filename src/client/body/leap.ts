@@ -37,9 +37,10 @@ export const leapHand = (l: Readonly<Leap>, sd: number, armed: number): readonly
 
 /** The gun's lag through a jump, in the view's frame (right, up, ahead), into `out`. */
 export const leapGun = (l: Readonly<Leap>, out: Vec3): Vec3 => {
-  const k = l.cue.t == Infinity ? 0 : l.w;
+  const k = l.cue.t == Infinity || l.w < 0.002 ? 0 : l.w;
   for (let j = 0; j < 3; j++) {
-    out[j] = k * (channel(GUN_LEAP, j, l.cue.t) + GUN_REACH[j] * l.reach);
+    // No jump: nothing read off the flight, which a chain's pull leaves unset.
+    out[j] = k && k * (channel(GUN_LEAP, j, l.cue.t) + GUN_REACH[j] * l.reach);
   }
   return out;
 };

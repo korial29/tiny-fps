@@ -241,9 +241,10 @@ describe('gait: the contacts', () => {
     const floor = at.y;
     expect(f.pos[J.PELVIS][1] - floor).toBeLessThan(0.35);
     expect(f.pos[J.HEAD][1] - floor).toBeLessThan(0.95);
-    // One hand rests on the floor behind the hip.
+    // One hand rests on the floor behind the hip. Side-on, the trunk sits up more (2026-12-08), so
+    // the wrist comes down to the floor at the arm's full reach.
     const [low, high] = [J.HAND_L, J.HAND_R].map(j => f.pos[j]).sort((a, b) => a[1] - b[1]);
-    expect(low[1] - floor).toBeLessThan(0.06);
+    expect(low[1] - floor).toBeLessThan(0.08);
     expect(low[1] - floor).toBeGreaterThan(0);
     expect(low[2]).toBeGreaterThan(f.pos[J.PELVIS][2]);
     expect(high[1]).toBeGreaterThan(low[1] + 0.2);

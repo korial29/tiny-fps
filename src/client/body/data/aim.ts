@@ -109,6 +109,17 @@ export const TIP_NOSE = 0.2;
  * gun keeps its line: tipped, its stock came up at the eye.
  */
 export const RAISED_NOSE = 2.2;
+/**
+ * And how far it tips down in a slide, whatever the raise (radians): side-on, the eye low behind
+ * the gun, its screen faced the sky and stayed white through the slide (2026-12-08).
+ */
+export const SLIDE_NOSE = 0.5;
+/**
+ * The slide's weight over which that tip goes in and out, start and width: in a few frames. Eased
+ * with the weight, the screen passed the glare's angle on the way and went white for a fifth of a
+ * second on the way out (2026-12-08).
+ */
+export const NOSE_SNAP = [0.1, 0.05];
 /** The disc's hold: how far its fingers tip ahead going to the hip, how far the hand sinks empty, and how long and how far the disc caught back knocks it. */
 export const DISC_DIP = 1.4;
 export const DISC_EMPTY = 0.035;

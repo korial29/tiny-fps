@@ -28,6 +28,7 @@ import { SHIFT, SHRUG } from './fidget';
 import type { State } from './state';
 import { reach } from './reach';
 import { wallRow, wallTwist } from './wallrun';
+import { slideTwist } from './slide';
 import { leapPose, leapRow } from './leap';
 import { kickPush } from './kick';
 import { landPose } from './land';
@@ -228,6 +229,9 @@ export const build = (me: State) => {
     if (sw(k) > 0.002) {
       wallTwist(me, sw(k), sd);
     }
+  }
+  if (sw(MOVE.SLIDE) > 0.002) {
+    slideTwist(me, sw(MOVE.SLIDE));
   }
   const swimming = clamp(sw(MOVE.SWIM));
   if (swimming > 0.002) {

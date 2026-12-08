@@ -3,7 +3,7 @@
 // pose is fixed from text before a render is spent on it. See docs/CHARACTERS.md#pose-report.
 //
 //   npm run pose-report -- --role hunter --move run [--weapon rifle] [--build female]
-//                          [--frames 60] [--fps 60] [--json]
+//                          [--frames 60] [--fps 60] [--json] [--twist]
 //
 // --role and --move take a comma list or `all`. Exits 1 when something is out of range.
 // --known prints known.ts afresh from the test's runs (matrix.ts), for when a fix or an accepted
@@ -24,6 +24,7 @@ const { values: o } = parseArgs({
     fps: { type: 'string', default: '60' },
     json: { type: 'boolean', default: false },
     known: { type: 'boolean', default: false },
+    twist: { type: 'boolean', default: false },
     help: { type: 'boolean', short: 'h', default: false },
   },
 });
@@ -43,7 +44,8 @@ if (o.help || unknown.length) {
     [
       ...unknown.map(u => `unknown ${u}`),
       'usage: npm run pose-report -- --role <r> --move <m> [--weapon <w>] [--build male|female]',
-      '                              [--frames n] [--fps n] [--json]',
+      '                              [--frames n] [--fps n] [--json] [--twist]',
+      "--twist: also the elbows' and knees' bend off their parent bone's frame (the rig's twist)",
       `roles: ${Object.keys(ROLES).join(', ')}, all`,
       `moves: ${Object.keys(MOVES).join(', ')}, all`,
       `weapons: ${Object.keys(WEAPONS).join(', ')} (kit: the class's own)`,
@@ -83,7 +85,7 @@ let bad = false;
 const out: string[] = [];
 for (const role of roles) {
   for (const move of moves) {
-    const checked = play({ role, move, frames, fps, build, weapon: o.weapon });
+    const checked = play({ role, move, frames, fps, build, weapon: o.weapon, twist: o.twist });
     bad ||= checked.some(f => f.out.length);
     const meta = { role, move, weapon: o.weapon, build: o.build, fps };
     out.push(

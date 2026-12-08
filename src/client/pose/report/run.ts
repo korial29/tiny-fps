@@ -59,6 +59,8 @@ export interface Options {
   /** 0 the man, 1 the woman (BUILD). */
   build?: number;
   weapon?: string;
+  /** Also the elbows' and the knees' bend off their parent's frame (measure()'s `twist`). */
+  twist?: boolean;
 }
 
 /** A frame checked: its index, the mode the physics had it in, and what is out of range. */
@@ -100,6 +102,7 @@ export const play = ({
   fps = 60,
   build = 0,
   weapon = 'kit',
+  twist = false,
 }: Options): Checked[] => {
   const role = ROLES[name];
   const m = MOVES[which];
@@ -137,7 +140,11 @@ export const play = ({
     animate(book, [p], dt, yard, undefined, undefined, builds, looks);
     const r = book.get(1)!;
     const { s } = stance(r);
-    out.push({ i, mode: p.mode, out: [...anatomy(s, table), ...contacts(s, holding(p, r, role))] });
+    out.push({
+      i,
+      mode: p.mode,
+      out: [...anatomy(s, table, twist), ...contacts(s, holding(p, r, role))],
+    });
   }
   return out;
 };

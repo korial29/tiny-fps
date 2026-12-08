@@ -77,8 +77,13 @@ const hinge = (u: Vec3, f: Vec3, hinge: Vec3): [number, number] => {
   return Math.abs(off) <= 90 ? [bend, off] : [-bend, off > 0 ? off - 180 : off + 180];
 };
 
-/** Every joint angle of the pose. Sides: L then R; `side` is -1 on the left, 1 on the right. */
-export const measure = (s: Solved): Reading[] => {
+/**
+ * Every joint angle of the pose. Sides: L then R; `side` is -1 on the left, 1 on the right.
+ * `planes`: also the elbows' and the knees' `plane`, how far their bend leaves the parent bone's
+ * frame. That is the rig's twist, which wrings the skin's crease, not an anatomy's limit: left out
+ * unless asked for (the user, 2026-12-08: the report lists real defects only).
+ */
+export const measure = (s: Solved, planes = false): Reading[] => {
   const out: Reading[] = [];
   const put = (joint: string, dof: string, deg: number) => out.push({ joint, dof, deg });
 
@@ -128,7 +133,7 @@ export const measure = (s: Solved): Reading[] => {
     const fa = unit(sub(s.pos[hand], s.pos[fore]));
     const [ef, ep] = hinge(ua, fa, xa);
     put(`elbow.${k}`, 'flex', ef);
-    if (Math.abs(ef) > 20) {
+    if (planes && Math.abs(ef) > 20) {
       put(`elbow.${k}`, 'plane', ep);
     }
     if (ef > 25 && h[1] < 0.85) {
@@ -169,7 +174,7 @@ export const measure = (s: Solved): Reading[] => {
     const us = unit(sub(s.pos[foot], s.pos[shin]));
     const [kf, kp] = hinge(ut, us, xt);
     put(`knee.${k}`, 'flex', kf);
-    if (Math.abs(kf) > 20) {
+    if (planes && Math.abs(kf) > 20) {
       put(`knee.${k}`, 'plane', kp);
     }
     if (kf > 25 && t[1] < 0.85) {

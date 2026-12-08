@@ -41,5 +41,6 @@ export const judge = (readings: Reading[], table: Limits): Violation[] => {
   return out;
 };
 
-/** The joint angles of a solved pose out of the ranges of `table`. */
-export const anatomy = (s: Solved, table: Limits): Violation[] => judge(measure(s), table);
+/** The joint angles of a solved pose out of the ranges of `table`; `twist`: the planes too (measure()). */
+export const anatomy = (s: Solved, table: Limits, twist = false): Violation[] =>
+  judge(measure(s, twist), table);

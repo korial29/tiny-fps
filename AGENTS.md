@@ -206,6 +206,10 @@ the fact.
   that dims or sleeps mid-run clocks the GPU down: renders stall, frames lock
   at 30 fps and screenshots or timings come out wrong.
 
+For 3D modelling and animation work, brief the `sculptor` agent
+(`.claude/agents/sculptor.md`): it holds these two sections' rules and the
+loop with `npm run pose-report` and `npm run shots`.
+
 ## Character animation
 
 Character movement follows the human anatomy and skeleton, and looks fluid,

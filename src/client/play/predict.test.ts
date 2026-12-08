@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { INTERP_DELAY, RUN_SPEED } from '../../shared/constants/core';
-import { step } from '../../shared/gun';
 import { decodeInput, encodeInput } from '../../shared/protocol/input';
 import { EV, KEY } from '../../shared/types';
 import type { PlayerState, SnapPlayer } from '../../shared/types';

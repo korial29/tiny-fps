@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { AMMO_MAX, CHARGE_MAX, CHARGE_TICKS, GUN_COOLDOWN } from '../../shared/constants/guns';
 import { HP_MAX } from '../../shared/constants/health';
 import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
-import { step } from '../../shared/gun';
 import { ROOFTOPS } from '../../shared/map';
 import { move, spawn } from '../../shared/physics';
 import { decodeInput, encodeInput } from '../../shared/protocol/input';

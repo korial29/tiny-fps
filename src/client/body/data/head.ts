@@ -16,3 +16,12 @@ export const TILT_EASE = 0.25;
  * drops the eye onto the chest without carrying it forward, nearer the plate (the user, 2026-12-08).
  */
 export const NECK_SHARE = 1;
+
+/**
+ * On a ledge the camera sits behind the head and over it (BEHIND, DROP: the arms reach the top);
+ * looking down from there it was inside the neck and saw into the shoulders and the chest (the
+ * user, 2026-12-08). Over this look down (radians below level) it comes onto the nose, as on the
+ * ground, and the head tilts on from there: the chest seen from outside, the arms going up out of
+ * the view's top to the hands. Level, the hang keeps the framing of its hands.
+ */
+export const LEDGE_LOOK = [0.1, 0.6];

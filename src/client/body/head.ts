@@ -1,7 +1,10 @@
 import { JOINT as J, REST } from '../rig';
 import type { Vec3 } from '../mesh';
 import { NOSE } from './data/pose';
-import { NECK_SHARE, TILT_EASE, TILT_MOST } from './data/head';
+import { BEHIND, DROP } from './constants';
+import { LEDGE_LOOK, NECK_SHARE, TILT_EASE, TILT_MOST } from './data/head';
+import { ease, span } from '../shape/ease';
+import { ledgeShare } from './ledge';
 import type { BodyState } from './state';
 
 /**
@@ -26,8 +29,9 @@ const bow = ([f, u]: number[], t: number) => [
  * head looking down tilts, the neck bending at its foot and the head nodding at the skull's base,
  * so the eye comes forward and down over the chest and sees it whole (the user, 2026-12-08). By
  * the player's own look (its yaw and pitch, not the view's shakes): the camera and the body read
- * the same tilt between two updates. Nothing in a ledge hang or a climb, a slide, a swim, on all
- * fours or down, which keep the eye where it is.
+ * the same tilt between two updates. On a ledge (its hands on the top) the eye first comes from
+ * behind the head onto the nose (LEDGE_LOOK), then tilts as on the ground. Nothing on a vault's
+ * top, in a slide, a swim, on all fours or down, which keep the eye where it is.
  */
 export const headOf = (st: BodyState): Vec3 => {
   const p = st.me;
@@ -35,16 +39,22 @@ export const headOf = (st: BodyState): Vec3 => {
     return [0, 0, 0];
   }
   const fours = st.xeno && st.clung ? st.fours.weight : 0;
-  const k = (1 - st.w.plant) * (1 - st.w.slide) * (1 - st.w.swim) * (1 - fours);
+  const ledge = st.gait.vault.on ? 0 : ledgeShare(st);
+  const k = ((1 - st.w.plant) * (1 - fours) + ledge) * (1 - st.w.slide) * (1 - st.w.swim);
   const t = tiltOf(-p.pitch) * k;
   if (!t) {
     return [0, 0, 0];
   }
+  // On a ledge pose.ts puts the nose BEHIND ahead of the eye and DROP over it: back onto it.
+  const on = ledge * ease(span(-p.pitch, LEDGE_LOOK[0], LEDGE_LOOK[1]));
   // The eye from the neck's foot, (forward, up): up the neck to the skull's base, then the nose.
   const neck = REST[J.HEAD][1];
   const nose = [-NOSE[2], NOSE[1]];
   const head = bow([0, neck], NECK_SHARE * t);
   const eye = bow(nose, t);
-  const [f, u] = [head[0] + eye[0] - nose[0], head[1] + eye[1] - neck - nose[1]];
+  const [f, u] = [
+    head[0] + eye[0] - nose[0] + BEHIND * on,
+    head[1] + eye[1] - neck - nose[1] + DROP * on,
+  ];
   return [-Math.sin(p.yaw) * f, u, -Math.cos(p.yaw) * f];
 };

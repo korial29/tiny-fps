@@ -174,15 +174,24 @@ export const VIEW_THROW = [0.24, 0.16, 0.48];
  * flat as the hands press on the top.
  */
 export const CURL_THROW = 0;
-export const CURL_HANG = 0.18;
+export const CURL_HANG = 0.25;
 export const CURL_PRESS = 0.12;
 /** The climb's way over which the fingers flatten for the press-out. */
 export const PRESS = [0.25, 0.55];
-/**
- * The wrist on the top: its bend back at most (radians off the forearm's line; a wrist goes to
- * about 70 degrees), the hand's pitch down over the edge (the fingers curled over it).
- */
+/** The wrist on the top: its bend at most (radians off the forearm's line; a wrist goes to about 70 degrees). */
 export const WRIST_MAX = 1.15;
+/**
+ * First person, the fingers' way on the top: from the wall's way (0) to the line from the body's
+ * middle out to the hand (1). The eye is just behind that middle and a few centimetres over the
+ * hands: fingers along the wall's way ran in toward the view's middle, almost level (the user,
+ * 2026-12-08: they must point straight ahead); along that line they read straight up the view.
+ */
+export const SPLAY = 0.75;
 /** How far the hand turns about the forearm's line (the forearm's roll, radians). */
 export const ROLL_MAX = 1.5;
-export const OVER_EDGE = 0;
+/**
+ * The hand's pitch on the top, radians down (negative: up): its heel on the lip, the knuckles a
+ * little up and the fingers curled down onto the top (CURL_HANG), as a hand grips an edge. The eye
+ * is a few centimetres over the hands: a hand lying flat showed only its edge, the fingers end-on.
+ */
+export const OVER_EDGE = -0.2;

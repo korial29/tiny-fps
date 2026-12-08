@@ -17,6 +17,7 @@ import {
   HAND_ON,
   OVER_EDGE,
   PRESS,
+  SPLAY,
   VIEW_THROW,
   ROLL_MAX,
   WRIST_MAX,
@@ -97,21 +98,32 @@ const limit = (q: Quat, max: number): Quat => {
 };
 
 /**
- * The hand of the arm `arm` (posed in `q`) flat on the top, the fingers into it and curled over
- * its edge, `k` of the way; its bend off the forearm kept within WRIST_MAX.
+ * The hand of the arm `arm` (posed in `q`, side `sd`) flat on the top, the back of the hand up
+ * and the fingers straight into it, `k` of the way (the user, 2026-12-08: the fingers forward,
+ * the palms flat, not turned in). The hand's turn about the forearm's line goes to the forearm,
+ * as the radius rolls over the ulna, rather than to the wrist; the wrist keeps only its bend off
+ * the forearm, within WRIST_MAX.
  */
-export const ledgeWrist = (st: BodyState, q: Pose, arm: number, r: Vec3, k: number) => {
+export const ledgeWrist = (st: BodyState, q: Pose, arm: number, sd: number, r: Vec3, k: number) => {
   const [t, n] = axes(st, r);
-  const fingers = unit([n[0], -OVER_EDGE, n[2]]);
+  // Along the line from the body's middle out to the hand (SPLAY of the way from the wall's way):
+  // seen from the eye just behind that middle, a line into the top from the hand reads as
+  // straight ahead, where the wall's own way ran in toward the view's middle.
+  const out = SPLAY * HAND_APART * sd;
+  const lip = PLAYER_R + GRAB_GAP - LIP_SHORT;
+  const way = unit([n[0] * lip + t[0] * out, 0, n[2] * lip + t[2] * out]);
+  const [c, d] = [Math.cos(OVER_EDGE), -Math.sin(OVER_EDGE)];
+  const fingers: Vec3 = [way[0] * c, d, way[2] * c];
   const fore = solve(q).rot[arm + 1];
-  // frame(across the palm, the fingers' line): across along the wall (the view's right for either
-  // hand, the left's frame mirrored already), so that the palm lies on the top.
-  const rel: Quat = mul(inv(fore), frame(t, fingers));
-  // Its turn about the forearm's line (the forearm's own roll) apart from its bend off that line:
-  // each kept within what the joints allow.
+  // frame(the back of the hand's side, the fingers' line): the back of the right hand is its +x,
+  // the left's its -x (the frames are mirrored), so [0, sd, 0] puts both backs up.
+  const rel: Quat = mul(inv(fore), frame([0, sd, 0], fingers));
+  // Its turn about the forearm's line (local y) apart from its bend off that line.
   const tw = Math.hypot(rel[1], rel[3]);
   const twist: Quat = tw > 1e-6 ? [0, rel[1] / tw, 0, rel[3] / tw] : ID;
-  const swing = mul(rel, inv(twist));
-  const held = mul(limit(swing, WRIST_MAX), limit(twist, ROLL_MAX));
-  q.rot[arm + 2] = slerp(q.rot[arm + 2], held, k);
+  const turned = limit(twist, ROLL_MAX);
+  const roll = slerp(ID, turned, k);
+  q.rot[arm + 1] = mul(q.rot[arm + 1], roll);
+  const bend = limit(mul(inv(turned), rel), WRIST_MAX);
+  q.rot[arm + 2] = slerp(mul(inv(roll), q.rot[arm + 2]), bend, k);
 };

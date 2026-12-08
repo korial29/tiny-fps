@@ -1,6 +1,23 @@
 // The woman's body and the posed skin as numbers (pose.ts retargets, relaxes and colours it):
 // metres on the man's rest mesh, scales against the man's.
 import type { Vec3 } from '../../mesh';
+import { XENO_ARM, XENO_FORE, XENO_SHIN } from '../../rig';
+
+/**
+ * Per joint how the xenomorph's parts scale about it from the man's, as SCALE below (the user,
+ * 2026-12-08: its own skeleton, longer arms; XENO_ARM in rig.ts): its upper arms and forearms
+ * stretched along their bones, its shins shortened (XENO_SHIN), nothing else scaled.
+ */
+export const SCALE_X: number[][] = (() => {
+  const one = [1, 1, 1];
+  const [arm, fore] = [
+    [1, XENO_ARM, 1],
+    [1, XENO_FORE, 1],
+  ];
+  const side = [one, arm, fore, one];
+  const leg = [one, [1, XENO_SHIN, 1], one, one];
+  return [one, one, one, one, one, ...side, ...side, ...leg, ...leg, arm, arm];
+})();
 
 /**
  * Per joint how the woman's parts scale about it from the man's (across, along y, in depth), the
@@ -80,3 +97,65 @@ export const FLUSH: Vec3 = [0.14, -0.12, -0.12];
 export const RELAX_PASSES = 14;
 export const SHRINK = 0.5;
 export const INFLATE = -0.53;
+
+/**
+ * The xenomorph's leg as sections (LEG_X in lofts.ts), from the hip down to the ankle: [height on
+ * the man's rest leg, metres (the shin's shortened about the knee by XENO_SHIN when posed); the
+ * section's middle out from the body's middle; its middle ahead of the bone (negative: behind it); its half width across; its half depth;
+ * its place along the chain, 1 the thigh, 2 the shin, between them blended]. Each an ellipse: one
+ * continuous limb, no flat faces.
+ */
+// Blocked out in Blender on the eighth pass (the user, 2026-12-08: "iterate until it looks like
+// the model", the legs read as boxy robot parts) against the reference sculpt, at the standing
+// pose's angles: thigh 6 degrees ahead of vertical, shin 71 behind, the knee at 0.53 of the hip's
+// height and the ankle at 0.43. A thick thigh wide at the hip, the two nearly touching at the top
+// seen from the front (earlier passes: muscled thighs, 2026-11-15 and 17; thick at the hip
+// tapering to the knee, the fifth pass), deep at its bottom over a bony knee (not a ball stuck
+// on, the seventh), its back flowing into a calf behind the shin's top (the reference's side view,
+// the third), the shin lean down a thick heel tendon to a high, knobbed ankle. On the ninth (the
+// user, 2026-12-08: "it must be fixed"): the thigh's top the pelvis' outline, no ledge, the two
+// nearly touching inside; a leaner mid-shin (0.125 of the hip's height, as the reference's). On
+// the tenth (the user, 2026-12-08: "the ankles are raw blocks"): the shin narrowing down its
+// Achilles tendon into a waist at the ankle.
+export const LEG_SECTIONS: number[][] = [
+  [0.9, 0.074, 0.004, 0.068, 0.1, 0.3],
+  [0.85, 0.079, 0.004, 0.076, 0.104, 0.6],
+  [0.79, 0.083, 0.012, 0.08, 0.104, 0.785],
+  [0.73, 0.086, 0.016, 0.077, 0.098, 1],
+  [0.67, 0.09, 0.01, 0.066, 0.088, 1],
+  [0.61, 0.094, 0, 0.057, 0.082, 1],
+  [0.56, 0.097, -0.01, 0.05, 0.09, 1],
+  [0.525, 0.1, -0.016, 0.047, 0.104, 1.29],
+  [0.495, 0.1, -0.028, 0.046, 0.108, 1.54],
+  [0.465, 0.1, -0.04, 0.045, 0.108, 1.79],
+  [0.43, 0.1, -0.046, 0.045, 0.098, 2],
+  [0.38, 0.1, -0.04, 0.046, 0.082, 2],
+  [0.32, 0.1, -0.024, 0.04, 0.058, 2],
+  [0.26, 0.1, -0.018, 0.036, 0.054, 2],
+  [0.2, 0.1, -0.018, 0.036, 0.056, 2],
+  // The last: the ankle's arch takes the leg on from it, round into the metatarsal (the user,
+  // 2026-12-08, eleventh pass: not two rods at a corner; xeno/ankle.ts). The rings at 0.115 and
+  // 0.085 went down straight to a dome before.
+  [0.15, 0.1, -0.016, 0.035, 0.053, 2],
+];
+/**
+ * The muscles over the leg's sections (LEG_X's bulge): [height, its half spread; angle round from
+ * the front, radians, outward positive, its half spread; how much the section's radius grows
+ * there]. Not ellipses (the user, 2026-12-08, ninth pass: a cylinder, not a thigh): the
+ * quadriceps' mass swelling in front above the knee and its teardrop inside, the hamstrings
+ * behind, the outside flattened under the hip's flap, a groove between the front's and the back's
+ * muscles each side and the shin's bony crest (the ankle's knobs moved to the metatarsal's top,
+ * metatarsal() in xeno/limbs.ts, on the tenth pass).
+ */
+export const LEG_LOBES = [
+  [0.64, 0.09, 0, 0.9, 0.13],
+  [0.8, 0.08, -0.3, 0.8, 0.06],
+  [0.6, 0.05, -0.7, 0.45, 0.09],
+  [0.72, 0.12, Math.PI, 0.9, 0.08],
+  [0.82, 0.08, Math.PI / 2, 0.5, -0.1],
+  [0.7, 0.16, 1.95, 0.2, -0.07],
+  [0.7, 0.16, -1.95, 0.2, -0.06],
+  [0.3, 0.12, 0, 0.35, 0.04],
+];
+/** Its rings kept far: the hip's, every third down the leg, the arch's first, the ring past it and the dome's point. */
+export const LEG_FAR = [0, 2, 5, 9, 12, 16, 17, 18];

@@ -17,4 +17,6 @@ export const PART = {
   HIPS: 12,
   FOREARM_L: 13,
   FOREARM_R: 14,
+  HOOD_L: 15,
+  HOOD_R: 16,
 };

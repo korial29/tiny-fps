@@ -3,8 +3,6 @@ import { TICK_HZ } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
 import { floored } from '../../shared/physics';
 import { CUT, MODE } from '../../shared/types';
-import type { PlayerState } from '../../shared/types';
-import { arc, reach } from '../body/reach';
 import { BITE, devour, stowed } from '../body/motion';
 import { wield } from '../body/wield';
 import { along } from '../body/reach';
@@ -26,7 +24,7 @@ import { bombIn, THROWN, hookIn } from '../ninja/wind';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { fetched, pouchAt } from './pouch';
-import { JOINT as J, REST, RESTS, axis, mul, rest, slerp, solve, turn } from '../rig';
+import { JOINT as J, RESTS, axis, mul, rest, skeletonOf, slerp, solve } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { FLINCH, lifted } from './animate';
 import { convulse } from '../tesla/convulse';
@@ -35,114 +33,17 @@ import { checking, inspected } from './check';
 import { driving } from './grasp';
 import { SEATED } from './runner';
 import type { Runner } from './types';
-import { FOOT_TIP } from '../xeno/data/limbs';
-import { FOOT_UP } from '../xeno/data/fours';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
+import { menace, prowl, stood } from './prowl';
 
 /**
  * Appends a runner at level of detail `lod` (see body(): 0 far, 1 near, 3 close; its weapon is near
  * when the runner is close): the jacket in `color` (r, g, b), dark
  * trousers, skin, hair in his own colour (hairOf()) and light shoes, posed by its gait. A dash trails a few glowing streaks.
  */
-/**
- * The xenomorph's crouch over the gait's pose: the back bent forward and the head held up level, and
- * on a floor the hips lower with the heels lifted off it, the balls of the feet where they were:
- * the legs read as an animal's: the hips a little higher, the foot's long bone near upright over its
- * ball, the bones straight (the user, 2026-11-15: a deeper crouch bowed the legs into an arc).
- */
-/** Where the ankle stands over the ball once the foot is tipped FOOT_UP: up, and behind it. */
 /** Over this the weapon is all put away (Runner.stow), under one less it is all in hand. */
 const STOWED = 0.99;
-
-const ANKLE = [
-  -(FOOT_TIP[1] * Math.cos(FOOT_UP) + FOOT_TIP[2] * Math.sin(FOOT_UP)),
-  FOOT_TIP[1] * Math.sin(FOOT_UP) - FOOT_TIP[2] * Math.cos(FOOT_UP),
-];
-
-const prowl = (pose: Pose, s: ReturnType<typeof solve>, p: PlayerState, slid = 0): Pose => {
-  const rot = pose.rot.slice();
-  const X: Vec3 = [1, 0, 0];
-  // Bent, but not squat (the user, 2026-11-15): the neck clear. The head a little lower than the
-  // look, the face tipped down at the foe (the user, 2026-11-25: held too high, it lacked menace).
-  rot[J.SPINE] = mul(rot[J.SPINE], axis(X, -0.2));
-  rot[J.CHEST] = mul(rot[J.CHEST], axis(X, -0.16));
-  rot[J.NECK] = mul(rot[J.NECK], axis(X, 0.06));
-  rot[J.HEAD] = mul(rot[J.HEAD], axis(X, -0.16));
-  // Out of a blow, the upper arms hang lower than the runner's guard, the elbows still bent so the
-  // claws point ahead: raised forward, the shoulder's skin pinched into a fold (the user, 2026-11-15).
-  // A swing of the bone the shortest way toward hanging, its twist about itself kept: a blend of the
-  // whole turn toward rest undid the twist too, and wrung the arm at the shoulder.
-  if (!p.swing) {
-    for (const a of [J.ARM_L, J.ARM_R]) {
-      const bone = REST[a + 1];
-      const now = turn(rot[a], bone);
-      const k = 0.45;
-      const want: Vec3 = [0, 1, 2].map(i => now[i] * (1 - k) + bone[i] * k) as Vec3;
-      rot[a] = mul(arc(now, want), rot[a]);
-    }
-  }
-  const q: Pose = { ...pose, rot };
-  if (p.mode != MODE.GROUND && p.mode != MODE.CROUCH) {
-    return q;
-  }
-  // Out of a slide the crouch comes in as the slide's legs go (Gait.slid): its legs, still
-  // folded under, are not reached onto their balls at once.
-  const k = 1 - slid;
-  if (k < 0.002) {
-    return q;
-  }
-  const was = q.rot.slice();
-  q.hips = [pose.hips[0], pose.hips[1] + 0.06 * k, pose.hips[2]];
-  const t = solve(q);
-  const [fx, , fz] = basis(pose.yaw, 0)[2];
-  for (const [thigh, foot, toe] of [
-    [J.THIGH_L, J.FOOT_L, J.TOE_L],
-    [J.THIGH_R, J.FOOT_R, J.TOE_R],
-  ]) {
-    // The long bone of the foot near upright over the ball, which stays where the gait put it: a third
-    // segment to the leg (the user, 2026-11-15: longer legs); the toes flat on the floor ahead.
-    const b = s.pos[toe];
-    reach(
-      q,
-      t,
-      thigh,
-      [b[0] - fx * ANKLE[1], b[1] + ANKLE[0], b[2] - fz * ANKLE[1]],
-      [fx, 0, fz],
-      true,
-    );
-    q.rot[foot] = mul(q.rot[foot], axis(X, -FOOT_UP));
-    q.rot[toe] = mul(q.rot[toe], axis(X, FOOT_UP));
-  }
-  if (k < 1) {
-    for (let j = J.THIGH_L; j <= J.TOE_R; j++) {
-      q.rot[j] = slerp(was[j], q.rot[j], k);
-    }
-  }
-  return q;
-};
-
-/**
- * The xenomorph threatening, for the menu's picture (the user, 2026-11-16: an offensive posture):
- * bent lower over the prowl, the head pushed forward at the camera, the arms raised forward, the
- * elbows bent so the claws open ahead of the chest.
- */
-const menace = (pose: Pose, bite = 0): Pose => {
-  const X: Vec3 = [1, 0, 0];
-  const rot = pose.rot.slice();
-  // The spine, the chest, the neck and the head, joints in a row; a glory kill's bite (devour())
-  // draws the neck and the head back, then drives them down into the prey.
-  [-0.12, -0.1 - 0.3 * Math.abs(bite), 0.18 + bite, 0.08 + 0.6 * bite].forEach(
-    (v, i) => (rot[J.SPINE + i] = mul(rot[J.SPINE + i], axis(X, v))),
-  );
-  // About x alone, in the parent's frame: the two arms' frames are mirrored, so a turn about
-  // another axis sent one out and the other in.
-  for (const a of [J.ARM_L, J.ARM_R]) {
-    rot[a] = mul(axis(X, 0.68), rot[a]);
-    rot[a + 1] = mul(rot[a + 1], axis(X, 1.05));
-  }
-  return { ...pose, rot };
-};
 
 /** The runner's pose this frame, solved: the gait, the fall and sink of one down, and the weapon's hold; and the way the body faces. */
 /** A pose with nothing in it, for one wholly laid over: shared, so frozen. */
@@ -169,7 +70,12 @@ export const stance = (r: Runner) => {
   // All on fours (fours.ts) the gait's pose is wholly laid over: it is not built.
   const fours = !lying && (r.fours?.weight ?? 0) > 0.998;
   let pose = fours
-    ? { ...BARE, at: [p.x, p.y, p.z] as Vec3, yaw: p.yaw, rest: RESTS[r.build ?? 0] }
+    ? {
+        ...BARE,
+        at: [p.x, p.y, p.z] as Vec3,
+        yaw: p.yaw,
+        rest: RESTS[skeletonOf(r.build ?? 0, r.look?.role === ROLE.XENO)],
+      }
     : r.gait.pose();
   // Lying down, it sinks into the roof for the last half second.
   const sink = p.down ? 0.5 * Math.min(Math.max(1 - p.down / 30, 0), 1) : 0;
@@ -227,7 +133,7 @@ export const stance = (r: Runner) => {
   if (r.look?.role === ROLE.XENO && !lying) {
     // On all fours in a sprint and on a wall, which leaves nothing of the prowl once it is all in.
     if (!fours) {
-      pose = prowl(pose, solve(pose), p, r.gait.slid);
+      pose = prowl(pose, solve(pose), p, r.t, stood(r), r.gait.slid);
     }
     // Its head still down at his a while after the kill (FEAST.FEED), lifted slowly at the end;
     // turned to him all along, whatever the player looks at.

@@ -98,13 +98,17 @@ export const HEAD_UP = 0.065;
  * about the head joint, radians (2026-12-08, the user: head reshaped after a reference sculpt; the
  * face forward and the teeth near upright in profile): the joint is carried face down.
  */
-export const LIFT = 0.45;
+// Less on 2026-12-08's fifth pass (the user: the head's proportions as the reference's, its dome's
+// back higher over the shoulders, the snout down; 0.45 before).
+export const LIFT = 0.2;
 /**
  * How far its head's pieces are carried off the head joint, in its frame, metres: up and a little
  * forward (2026-12-08, the user: the head sunk into the shoulders; a neck that shows between the
  * dome's underside and the shoulders).
  */
-export const NECK = [0, 0.07, -0.02];
+// Longer on 2026-12-08's fifth pass (the user: the head's proportions to the body as the
+// reference's, its top higher over the shoulders; [0, 0.07, -0.02] before).
+export const NECK = [0, 0.13, -0.03];
 
 // A lower, flatter forehead (the user, 2026-11-15: too conical), the chin where it was.
 // Lower again (the user, 2026-11-24: an egg seen from the front): 1 cm off its top, and the

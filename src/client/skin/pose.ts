@@ -1,5 +1,16 @@
 import { LIMB } from '../../shared/types';
-import { BUILD, JOINT as J, JOINTS, RESTS, mul, rest, solve, turn } from '../rig';
+import {
+  BUILD,
+  JOINT as J,
+  JOINTS,
+  RESTS,
+  SKELETON,
+  mul,
+  rest,
+  skeletonOf,
+  solve,
+  turn,
+} from '../rig';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
 import { CH, CHANNELS, eyes, KIND } from '../face/features';
@@ -47,6 +58,7 @@ import {
   OPEN_JAW,
   RELAX_PASSES,
   SCALE,
+  SCALE_X,
   SEAT,
   SEAT_H,
   SEAT_W,
@@ -71,18 +83,21 @@ export const retarget = (s: Skin, build: number): Skin => {
   const n = s.w.length;
   const v = s.v.slice();
   const [from, to] = [BINDS[0], BINDS[build]];
+  // The xenomorph's (SKELETON.XENO) only stretched onto its longer arms: no bust, no hips.
+  const xeno = build == SKELETON.XENO;
+  const scale = xeno ? SCALE_X : SCALE;
   const ARMS: number[] = [J.ARM_L, J.FOREARM_L, J.HAND_L, J.ARM_R, J.FOREARM_R, J.HAND_R];
   /** The mix of the two joints' scales at vertex i. */
   const scaleAt = (i: number) => {
     const [a, b, w] = [s.j[2 * i], s.j[2 * i + 1], s.w[i]];
-    return [0, 1, 2].map(r => SCALE[a][r] * (1 - w) + SCALE[b][r] * w);
+    return [0, 1, 2].map(r => scale[a][r] * (1 - w) + scale[b][r] * w);
   };
   for (let i = 0; i < n; i++) {
     const [a, b, w] = [s.j[2 * i], s.j[2 * i + 1], s.w[i]];
     const p = [v[i * 6], v[i * 6 + 1], v[i * 6 + 2]];
     const [nx, , nz] = [v[i * 6 + 3], v[i * 6 + 4], v[i * 6 + 5]];
     const arm = +ARMS.includes(a) * (1 - w) + +ARMS.includes(b) * w;
-    if (s.g[i] == KIND.BODY && arm < ARMED) {
+    if (!xeno && s.g[i] == KIND.BODY && arm < ARMED) {
       const [ax, y, sx] = [Math.abs(p[0]), p[1], Math.sign(p[0])];
       const k = 1 - arm * 2;
       // The bust: fullest at BUST_Y, a firm line under it, a slope above it to the collarbones.
@@ -102,8 +117,8 @@ export const retarget = (s: Skin, build: number): Skin => {
     }
     for (let r = 0; r < 3; r++) {
       v[i * 6 + r] =
-        (1 - w) * (to[a][r] + SCALE[a][r] * (p[r] - from[a][r])) +
-        w * (to[b][r] + SCALE[b][r] * (p[r] - from[b][r]));
+        (1 - w) * (to[a][r] + scale[a][r] * (p[r] - from[a][r])) +
+        w * (to[b][r] + scale[b][r] * (p[r] - from[b][r]));
     }
   }
   // Her normals: the area-weighted mean of the triangles round each vertex, as the man's are made.
@@ -147,7 +162,9 @@ export const generate = (lod: number, build: number, xeno = false): Skin => {
   eyes(sex(fem).eyes);
   try {
     const s = shape(lod, xeno);
-    return build ? retarget(s, build) : s;
+    // On its skeleton (skeletonOf()): the xenomorph's its own, whatever its build.
+    const k = skeletonOf(build, xeno);
+    return k ? retarget(s, k) : s;
   } finally {
     female(0);
     eyes();
@@ -161,7 +178,10 @@ export const skins: Skin[] = [];
  * Only the far one has hands, mittens: the others end at the wrists, where hands() goes. Built once.
  */
 export const body = (lod: number, build = 0) => (skins[lod + 4 * build] ??= generate(lod, build));
-/** The xenomorph's skin at a level of detail, as body()'s: on the man's joints and binds, no face. */
+/**
+ * The xenomorph's skin at a level of detail, as body()'s: shaped on the man's rest mesh, carried onto
+ * its own skeleton (SKELETON.XENO, retarget()), no face.
+ */
 export const beast = (lod: number) => (skins[lod + 8] ??= generate(lod, 0, true));
 
 /** Per LIMB the joint the centre of its cut face hangs on. */
@@ -266,22 +286,22 @@ const trunks: Skin[] = [];
 export const trunk = (lod: number, build = 0) =>
   (trunks[lod + 4 * build] ??= SHRED.reduce((s, limb) => sever(s, limb)[0], body(lod, build)));
 
-/** Per BUILD the joints' places at rest, the skin's two swing joints (the shoulders') last. */
-export const BINDS = RESTS.map((_, build) => {
-  const b = solve(rest([0, 0, 0], 0, build)).pos;
+/** Per SKELETON the joints' places at rest, the skin's two swing joints (the shoulders') last. */
+export const BINDS = RESTS.map((_, skeleton) => {
+  const b = solve(rest([0, 0, 0], 0, skeleton)).pos;
   return [...b, b[J.ARM_R], b[J.ARM_L]];
 });
-/** A build's joints at rest (solve() of its rest pose), for what is placed on its body. */
-export const bindOf = (build = 0) => BINDS[build];
+/** A skeleton's joints at rest (solve() of its rest pose), for what is placed on its body. */
+export const bindOf = (skeleton = 0) => BINDS[skeleton];
 
 /**
  * The upper arm of shoulder joint `j` in the world without its turn about itself: the swing of
  * its rotation from the collarbone's, about the bone's rest axis, on the collarbone's.
  */
-export const swing = (rot: Quat[], j: number, build = 0): Quat => {
+export const swing = (rot: Quat[], j: number, skeleton = 0): Quat => {
   const c = rot[j - 1];
   const l = mul([-c[0], -c[1], -c[2], c[3]], rot[j]);
-  const b = RESTS[build][j + 1];
+  const b = RESTS[skeleton][j + 1];
   const n = Math.hypot(...b);
   const p = (l[0] * b[0] + l[1] * b[1] + l[2] * b[2]) / (n * n);
   const t = [b[0] * p, b[1] * p, b[2] * p, l[3]];

@@ -190,8 +190,9 @@ export const lofts = (s: Shape): Trunk => {
                     clamp((at - SPLIT + 0.12) / 0.12) *
                     clamp((Math.abs(Math.cos(q)) - 0.83) / 0.03)
                 : 1;
-            const x = cx + rx * sgn(Math.sin(q), e) * flare;
-            const o = co + ro * sgn(Math.cos(q), e);
+            const k = L.bulge?.(at, q) ?? 1;
+            const x = cx + rx * k * sgn(Math.sin(q), e) * flare;
+            const o = co + ro * k * sgn(Math.cos(q), e);
             row.push(
               L.x
                 ? vertex(m * at, x, o, u)

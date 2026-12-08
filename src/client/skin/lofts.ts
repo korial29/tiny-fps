@@ -1,4 +1,6 @@
 import { JOINT as J, JOINTS } from '../rig';
+import { TAU } from '../../shared/physics';
+import { LEG_FAR, LEG_LOBES, LEG_SECTIONS } from './data/pose';
 
 import { JACKET, TRIM, PANTS, FLESH, UPPER, SOLE, GLOVE, STRIPE, STRIPE_LOW, BELT } from './head';
 
@@ -26,6 +28,8 @@ export interface Loft {
   x?: boolean;
   /** Built twice, the second time mirrored for the left side. */
   m?: boolean;
+  /** How much a ring's radius grows at its height `at`, `q` radians round from its first side. */
+  bulge?: (at: number, q: number) => number;
 }
 
 /** The rest mesh: per vertex a position and a normal, two joints and the weight of the second. */
@@ -45,7 +49,7 @@ export interface Skin {
   cm: Float32Array;
   /** Per vertex the KIND of part it is (features.ts). */
   g: Uint8Array;
-  /** The BUILD it is (rig.ts), the man's when absent; and, for another, the man's rest mesh it was made from, as `v`: the armour's regions are written on him. */
+  /** The SKELETON it is on (rig.ts), the man's when absent; and, for another, the man's rest mesh it was made from, as `v`: the armour's regions are written on him. */
   b?: number;
   u?: Float32Array;
   /** A part of a body cut up (sever()): the whole body, and per triangle its index there, -1 for a cut face's. */
@@ -345,16 +349,23 @@ export const TRUNK_X = remake(
     // Wide hips and a full rear under the starved waist (the user, 2026-11-15): wider and deeper
     // round the pelvis, the depth thrown back.
     const hip = Math.exp(-(((at - 0.95) / 0.09) ** 2));
-    // Its shoulders narrower, the arm's start with them (the user, 2026-11-16: skeletal).
+    // Its shoulders narrower, the arm's start with them (the user, 2026-11-16: skeletal); narrower
+    // again on the coordinator's third pass (2026-12-08: about 1.3 times the chest; 0.1 before).
     const sh = Math.exp(-(((at - 1.36) / 0.07) ** 2));
     // A bony girdle round the top of the pelvis (the user, 2026-11-17: a shape that carries the
     // hips' tubes, hips() in xeno.ts, clear of the thighs): a ledge over the top of the legs.
     // Its crests flare out at the sides at a sharp angle (the user, 2026-11-17: aggressive, angled
     // upward): widening slowly up from the legs to their point, cut in sharply over it.
     const girdle = Math.exp(-(((at - 1.03) / (at < 1.03 ? 0.07 : 0.02)) ** 2));
-    r[3] *= 0.72 + 0.2 * up - 0.2 * neck + 0.4 * hip - 0.1 * sh + 0.16 * girdle ** 2.2;
-    r[4] *= 0.8 + 0.18 * up - 0.15 * neck + 0.3 * hip + 0.14 * girdle;
-    r[2] -= 0.018 * hip;
+    // Gaunt after a reference sculpt (the user, 2026-12-08: everything thin and bony, no bulk): a
+    // narrower chest, the hips' fullness mostly gone, and the waist starved between the cage and
+    // the pelvis, its belly sunk back toward the spine (narrower again on 2026-12-08's fourth pass:
+    // the chest tapering into it, no square; 0.14 before).
+    const waist = Math.exp(-(((at - 1.15) / 0.07) ** 2));
+    r[3] *=
+      0.68 + 0.2 * up - 0.18 * neck + 0.12 * hip - 0.15 * sh + 0.12 * girdle ** 2.2 - 0.18 * waist;
+    r[4] *= 0.8 + 0.18 * up - 0.15 * neck + 0.1 * hip + 0.1 * girdle - 0.2 * waist;
+    r[2] += 0.012 * waist - 0.008 * hip;
     // One chitin up to the skull: a lighter neck drew a collar's line round it, and the ribs are
     // xeno.ts's (painted strips under them read as a belt).
     return [...r.slice(0, 6), JACKET];
@@ -373,64 +384,28 @@ TRUNK_X.rings.push(
   [1.745, 0, 0.014, 0, 0, 3, TRIM],
 );
 // The leg ends at the ankle, closed: its foot is xeno.ts's metatarsal(), longer than the rig's.
-export const LEG_X = remake(
-  // Its end a dome into the ankle's ball (metatarsal()): a flat cap drew a boot's sole there.
-  {
-    ...LEG_0,
-    rings: [
-      ...LEG_0.rings.filter(r => r[0] > 0.1),
-      [0.088, 0.1, 0, 0.04, 0.042, 3, UPPER],
-      [0.072, 0.1, 0, 0, 0, 3, UPPER],
-    ],
-  },
-  r => {
-    const [at] = r;
-    // The thighs set wider at the top, under the wide hips.
-    r[1] *= 1 + 0.3 * Math.min(Math.max((at - 0.6) / 0.33, 0), 1) ** 1.5;
-    // Muscled (the user, 2026-11-15): a full thigh swelling in front, a lean knee, a calf bulging
-    // behind the shin under it, the shin lean again down to the ankle.
-    const g = (c: number, w: number) => Math.exp(-(((at - c) / w) ** 2));
-    // One smooth profile down the leg, no steps: the thigh's share fading out over the knee.
-    const e = (a: number, b: number) => {
-      const t = Math.min(Math.max((at - a) / (b - a), 0), 1);
-      return t * t * (3 - 2 * t);
-    };
-    const thigh = e(0.44, 0.6);
-    // Its skeleton showing through (the user, 2026-11-16: as a human skeleton's): full at the
-    // hip, a lean thigh down to the knee's knobs and its kneecap in front, a lean shin with a little
-    // calf behind, and the ankle's knobs.
-    const hip = e(0.72, 0.88);
-    r[3] *=
-      0.58 +
-      // Muscled thighs (the user, 2026-11-17): fuller all round, the quadriceps bulging in front.
-      0.24 * thigh +
-      0.12 * g(0.72, 0.11) +
-      // Lean under the pelvis' girdle (the user, 2026-11-17): the leg's top tucks in under it.
-      0.07 * hip +
-      0.16 * g(0.495, 0.03) +
-      // Muscled calves (the user, 2026-11-17): wider, and bulging behind the shin.
-      0.17 * g(0.34, 0.08) +
-      0.14 * g(0.095, 0.02);
-    r[4] *=
-      0.64 +
-      0.26 * thigh +
-      0.2 * g(0.72, 0.11) +
-      0.07 * hip +
-      0.1 * g(0.495, 0.03) +
-      0.36 * g(0.34, 0.08) +
-      0.08 * g(0.095, 0.02);
-    r[2] += 0.006 * g(0.5, 0.025) - 0.019 * g(0.34, 0.08) - 0.012 * g(0.72, 0.11);
-    // A knee that bends in one place (the user, 2026-11-15: an angle, not a curve): the man's rings
-    // blend the thigh and the shin over 40 cm round it; here only the 8 cm across it do, and the
-    // shin hangs on its own bone down to the ankle.
-    const u = r[5];
-    // The shin's end hangs on the shin alone: the foot under it turns far (prowl()), and a share of
-    // it bent the ankle into a kink.
-    r[5] = u < 1 ? u : at >= 0.53 ? 1 : at > 0.45 ? 1 + (0.53 - at) / 0.08 : 2;
-    return [...r.slice(0, 6), at > 0.11 ? PANTS : UPPER];
-  },
-  { far: [0, 3, 8, 11, 15, 18], n: [6, 12, 22] },
-);
+export const LEG_X: Loft = {
+  ...LEG_0,
+  rings: [
+    [0.93, 0.112, 0, 0, 0, 0, PANTS],
+    // Its sections (LEG_SECTIONS). Its knee bends over the 12 cm the sections blend the thigh into
+    // the shin (8 cm until the eighth pass: a hard crease, the knee a block).
+    ...LEG_SECTIONS.map(r => [...r, PANTS]),
+    // Its end hidden in the ankle's arch (ankleOf() in xeno/ankle.ts), which goes on from its last
+    // section: a ring on as straight, so the last section's normals are the leg's, not a dome's,
+    // and no line shows where the arch takes over, then a dome.
+    [0.143, 0.1, -0.016, 0.034, 0.051, 2, PANTS],
+    [0.125, 0.1, -0.016, 0, 0, 2, PANTS],
+  ],
+  far: LEG_FAR,
+  // More sides near and close for its muscles' lobes and grooves (12 and 22 before the ninth pass).
+  n: [6, 16, 32],
+  bulge: (at, q) =>
+    LEG_LOBES.reduce((k, [h, hw, a, aw, m]) => {
+      const d = ((((q - a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
+      return k + m * Math.exp(-(((at - h) / hw) ** 2) - (d / aw) ** 2);
+    }, 1),
+};
 // Real shoulders (the user, 2026-11-15: no angle there): the deltoid's cap near the man's, round
 // over the joint, then the arm thinning under it down to the wrist.
 export const ARM_X = remake(ARM_0, r => {
@@ -447,13 +422,16 @@ export const ARM_X = remake(ARM_0, r => {
   // shoulder's side evenly.
   // A lean biceps and forearm under it (the user, 2026-11-16: too thin, out of balance), each
   // swelling a little in its middle, the joints' knobs between.
-  const meat = 0.16 * g(1.245, 0.05) * (1 - top) + 0.14 * g(1.06, 0.055);
+  // Leaner again after a reference sculpt (the user, 2026-12-08: long thin arms): half the swell.
+  const meat = 0.08 * g(1.245, 0.05) * (1 - top) + 0.07 * g(1.06, 0.055);
   r[3] *= 0.58 + 0.28 * top + meat + 0.18 * g(1.175, 0.028) + 0.1 * g(0.965, 0.02);
   r[4] *= 0.6 + 0.28 * top + meat + 0.13 * g(1.17, 0.028) + 0.06 * g(0.965, 0.02);
   r[2] -= 0.005 * g(1.165, 0.025);
   // Its top drawn in with the narrower shoulder (TRUNK_X): out where it was, it stood past the
   // shoulder's side, an edge down it.
-  r[1] -= 0.02 * g(1.36, 0.09);
+  // In further (the coordinator's third pass, 2026-12-08: the shoulders about 1.3 times the
+  // chest's width; 0.02 before).
+  r[1] -= 0.032 * g(1.36, 0.09);
   return [...r.slice(0, 6), r[0] < 0.98 ? GLOVE : JACKET];
 });
 /**

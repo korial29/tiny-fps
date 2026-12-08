@@ -15,7 +15,14 @@ import {
   TWILL,
 } from '../../mesh';
 import { MAX_LIGHTS } from '../lights';
-import { TUBE_BLUE, TUBE_CREST, TUBE_TINT } from '../../xeno/data/common';
+import {
+  CHITIN_GREY,
+  CHITIN_SHINE,
+  CHITIN_SPEC,
+  TUBE_BLUE,
+  TUBE_CREST,
+  TUBE_TINT,
+} from '../../xeno/data/common';
 import { STEEL_GLSL, STEEL_SHEEN, STEEL_SPEC } from '../../ninja/steel';
 import { N as PRINT_TEXELS, SPAN } from '../prints';
 import { FADE_DEPTH, FADE_FRAG_HEAD, FADE_PIXEL } from '../../instances/glsl';
@@ -266,7 +273,7 @@ vec2 Rm=vec2(0),dL=vec2(dFdx(L),dFdy(L));if(L<-.5&&L>-.99||L<-1.1&&L>-1.5)mt(L,P
 vec3 m=normalize(abs(det)*n-sign(det)*f*(dFdx(h)*a+dFdy(h)*b)+n*1e-9);
 //CITY_NORMAL
 float dm=step(abs(L-${TEX.STEEL + DULL}),.01);
-${SPEC_OF}R=mix(R,SP[${LAYERS}],sc);if(kt>0.)R=vec2(.22*kg,40.);if(kr>0.)R=vec2(.5*(.3+.7*rr),36.);
+${SPEC_OF}R=mix(R,SP[${LAYERS}],sc);if(kt>0.)R=vec2(${CHITIN_SPEC.toFixed(3)}*kg,${CHITIN_SHINE.toFixed(1)});if(kr>0.)R=vec2(.5*(.3+.7*rr),36.);
 #ifdef NINJA
 if(kfs>0.)R=vec2(${STEEL_SPEC.join(',')}.);
 #endif
@@ -302,6 +309,7 @@ w*=v/4.;}
 l+=K[i].rgb*w;
 sp+=K[i].rgb*w*pow(max(dot(m,nz(d+V)),0.),R.y);}
 c=c*mix(e(l),vec3(1.4),g)+e(sp*R.x*(1.-kx)*(1.-.75*max(kb,sc))*(1.-.2*kbr)*(.4+.6*mix(1.,t.a,s))+hl+skp);
+if(kt>0.)c=mix(c,vec3(dot(c,vec3(.3,.5,.2))),${CHITIN_GREY.toFixed(3)});
 vec3 r=reflect(-V,m),k=K1(r,0.);float fr=pow(clamp(1.-dot(m,V),0.,1.),4.);
 c+=kb*k*(.01+.08*fr)*(.4+.6*sv);
 ${hook('reflect', d)}#ifdef MIRROR

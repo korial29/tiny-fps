@@ -26,6 +26,8 @@ export interface BodyState {
   /** Where the two hands were at the last draw() (Body.palms). */
   readonly palms: Float32Array;
   build: number;
+  /** The skeleton its gait stands on (skeletonOf() in rig.ts): its build's, or the xenomorph's. */
+  skeleton: number;
   tone: number[] | undefined;
   /** The ninja's black suit, with no armour (soldier.ts). */
   ninja: boolean;
@@ -155,6 +157,7 @@ export const createState = (world?: World): BodyState => {
     gait: createGait(0, 0, false, true),
     palms: new Float32Array(32),
     build: 0,
+    skeleton: 0,
     tone: undefined,
     ninja: false,
     xeno: false,

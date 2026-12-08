@@ -12,8 +12,11 @@ import { beast, body, skin } from '../skin/pose';
 import { animate } from '../soldier/animate';
 import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
+import { ankleOf } from './ankle';
 import { backOf } from './back';
-import { elbow, heel, metatarsal, sinews, toes } from './limbs';
+import { elbow, heel } from './limbs';
+import { metatarsal, toes } from './foot';
+import { sinews } from './shin';
 import { skull } from './head';
 import { dome } from './dome';
 import { lashOf, tail } from './tail';
@@ -59,8 +62,9 @@ describe('the xenomorph’s skin', () => {
       expect(s.t.length % 3).toBe(0);
     }
     // Detailed close up (the user, 2026-11-15: more polygons), still under the man.
-    // Its own surface, not the spine and pipes baked in with it.
-    expect(beast(3).v.length - backOf(3).baked.v.length).toBeLessThan(body(3).v.length * 0.75);
+    // Its own surface, not the spine and pipes nor the ankles' arches baked in with it.
+    const baked = [backOf(3).baked, ...ankleOf(3)].reduce((n, b) => n + b.v.length, 0);
+    expect(beast(3).v.length - baked).toBeLessThan(body(3).v.length * 0.75);
   });
 
   it('carries a long curved dome past the back of the head, and none on the own first-person body', () => {
@@ -387,5 +391,34 @@ describe('its picture in the menu', () => {
       expect(mean[h][2]).toBeLessThan(mean[J.CHEST][2]);
     }
     expect(mean[J.HEAD][2]).toBeLessThan(calm[J.HEAD][2]);
+  });
+});
+
+describe('its standing pose at rest', () => {
+  const stood = () => {
+    const r = createRunner(at(), undefined, 0, { role: ROLE.XENO }, true);
+    r.stand = [1, r.t];
+    return stance(r).s;
+  };
+  /** Where toes() stands: at the foot's end (FOOT_TIP), as chitin() in soldier/xeno.ts puts it. */
+  const toe = (s: ReturnType<typeof stood>, foot: number) => {
+    const t = turn(s.rot[foot], FOOT_TIP);
+    return s.pos[foot].map((v, i) => v + t[i]);
+  };
+
+  it('puts its toes on the ground', () => {
+    const s = stood();
+    for (const j of [J.FOOT_L, J.FOOT_R]) {
+      expect(Math.abs(toe(s, j)[1])).toBeLessThan(0.05);
+    }
+  });
+
+  it('keeps its knees no closer together than its hips, the legs parallel (no knock-knees)', () => {
+    const s = stood();
+    const gap = (a: number, b: number) => Math.abs(s.pos[a][0] - s.pos[b][0]);
+    const knees = gap(J.SHIN_L, J.SHIN_R);
+    expect(knees).toBeGreaterThanOrEqual(gap(J.THIGH_L, J.THIGH_R));
+    // And the feet no nearer than the knees: the legs run straight down or a little out, never in.
+    expect(gap(J.FOOT_L, J.FOOT_R)).toBeGreaterThanOrEqual(knees);
   });
 });

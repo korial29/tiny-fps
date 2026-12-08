@@ -4,19 +4,11 @@ import { JOINT as J, axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
-import {
-  HORNS,
-  clavicles,
-  cuff,
-  elbow,
-  forearm,
-  heel,
-  horns,
-  metatarsal,
-  sinews,
-  toes,
-} from './limbs';
+import { HORNS, clavicles, cuff, elbow, forearm, heel, horns } from './limbs';
+import { metatarsal, toes } from './foot';
+import { sinews } from './shin';
 import { hips, ribs, thigh } from './body';
+import { blade, hood, loin, thighPlates } from './plates';
 import { grow, jaw, skull } from './head';
 import { dome, mottle } from './dome';
 import { folds } from './cheek';
@@ -86,7 +78,13 @@ export const partsOf = (lod: number): Part[] =>
           hornsOn(o, a, q, lod, J.SPINE);
         },
       },
-      { key: `xeno elbow ${lod}`, make: (o, a, q) => elbow(o, a, q, lod) },
+      {
+        key: `xeno elbow ${lod}`,
+        make: (o, a, q) => {
+          elbow(o, a, q, lod);
+          blade(o, a, q, lod);
+        },
+      },
       { key: `xeno cuff ${lod} -1`, make: (o, a, q) => cuff(o, a, q, lod, -1) },
       { key: `xeno cuff ${lod} 1`, make: (o, a, q) => cuff(o, a, q, lod, 1) },
       {
@@ -118,11 +116,24 @@ export const partsOf = (lod: number): Part[] =>
         },
         thin: true,
       },
-      { key: `xeno thigh ${lod} -1`, make: (o, a, q) => thigh(o, a, q, lod, -1) },
-      { key: `xeno thigh ${lod} 1`, make: (o, a, q) => thigh(o, a, q, lod, 1) },
-      { key: `xeno hips ${lod}`, make: (o, a, q) => hips(o, a, q, lod) },
+      ...[-1, 1].map(s => ({
+        key: `xeno thigh ${lod} ${s}`,
+        make: (o: Out, a: Vec3, q: Quat) => {
+          thigh(o, a, q, lod, s);
+          thighPlates(o, a, q, lod, s);
+        },
+      })),
+      {
+        key: `xeno hips ${lod}`,
+        make: (o, a, q) => {
+          hips(o, a, q, lod);
+          loin(o, a, q, lod);
+        },
+      },
       { key: `xeno forearm ${lod} -1`, make: (o, a, q) => forearm(o, a, q, lod, -1) },
       { key: `xeno forearm ${lod} 1`, make: (o, a, q) => forearm(o, a, q, lod, 1) },
+      { key: `xeno hood ${lod} -1`, make: (o, a, q) => hood(o, a, q, lod, -1) },
+      { key: `xeno hood ${lod} 1`, make: (o, a, q) => hood(o, a, q, lod, 1) },
     ] as Part[]
   ).map(({ make, ...rest }) => ({
     ...rest,

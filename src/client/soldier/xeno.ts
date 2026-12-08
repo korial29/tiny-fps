@@ -60,6 +60,10 @@ export const chitin = (
       }
     }
   }
+  // The shoulders' hoods on the collarbones, at every level: they hold to the shoulder as the arm
+  // swings under them, and stay when the arm is lost.
+  put(part[PART.HOOD_L], s.pos[J.CLAVICLE_L], s.rot[J.CLAVICLE_L]);
+  put(part[PART.HOOD_R], s.pos[J.CLAVICLE_R], s.rot[J.CLAVICLE_R]);
   put(part[PART.CHEST], s.pos[J.CHEST], s.rot[J.CHEST]);
   put(part[PART.SPINE], s.pos[J.SPINE], s.rot[J.SPINE]);
   if (lod) {

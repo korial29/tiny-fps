@@ -15,6 +15,7 @@ import { CH } from '../face/features';
 import { createGait } from '../gait/create';
 import type { Floor, Seat } from '../gait/types';
 import { basis } from '../mesh';
+import { skeletonOf } from '../rig';
 import type { Vec3 } from '../mesh';
 import { shaved } from '../skin/head';
 import { createTrail } from '../katana/trail';
@@ -66,7 +67,9 @@ export const createRunner = (
   calm = false,
 ): Runner => {
   // The gestures standing still are a man's: the xenomorph on all fours makes none (nor as it eats).
-  const gait = createGait(calm ? 0 : undefined, build, look?.role !== ROLE.XENO);
+  // On its skeleton (skeletonOf()): the xenomorph's its own, longer armed (the user, 2026-12-08).
+  const xeno = look?.role === ROLE.XENO;
+  const gait = createGait(calm ? 0 : undefined, skeletonOf(build, xeno), !xeno);
   const face = createFace(p.id);
   face.w[CH.HAIR] =
     !build && look?.hair !== undefined ? LENGTHS[look.hair] : face.w[CH.HAIR] * +!shaved(p.id);

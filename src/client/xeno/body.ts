@@ -12,7 +12,7 @@ import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { far, on, ring } from './common';
-import { CAGE, DIM, FLOATING, THIGH, WINDOWS } from './data/body';
+import { CAGE, DIM, FLOATING, HIPS_IN, RIB_R, THIGH, THIGH_SKIN, WINDOWS } from './data/body';
 import { CHITIN_X, SIDES } from './data/common';
 
 /** Its tendons and ribs: the chitin, a little lighter. */
@@ -149,11 +149,11 @@ export const tubed = (
 
 /** A point on the thigh's skin (a hair off it): `t` of the way down, `a` round from the front toward the outside, `off` proud of it. */
 export const onThigh = (s: number, t: number, a: number, off: number): Vec3 => {
-  const k = (1 - t) ** 2;
+  const k = 1 - t;
   return [
-    s * (0.067 + 0.028 * k + off) * Math.sin(a),
+    s * (THIGH_SKIN[0] + THIGH_SKIN[1] * k + off) * Math.sin(a),
     -THIGH * t,
-    -(0.086 + 0.034 * k + off) * Math.cos(a),
+    -(THIGH_SKIN[2] + THIGH_SKIN[3] * k + off) * Math.cos(a),
   ];
 };
 /**
@@ -224,17 +224,19 @@ export const hips = (out: Out, at: Vec3, q: Quat, lod: number) => {
     return;
   }
   const n = SIDES[1][lod];
+  // Drawn in with the narrower pelvis (HIPS_IN).
+  const k = (pts: Vec3[]) => pts.map(p => p.map((v, i) => v * HIPS_IN[i]) as Vec3);
   for (const s of [-1, 1]) {
     tubed(
       out,
       at,
       q,
-      [
+      k([
         [s * 0.141, 0.035, -0.075],
         [s * 0.108, 0.0, -0.096],
         [s * 0.07, -0.03, -0.11],
         [s * 0.03, -0.055, -0.112],
-      ],
+      ]),
       [0.008, 0.016, 0.015, 0.007],
       n,
       [0, 0, 1],
@@ -244,12 +246,12 @@ export const hips = (out: Out, at: Vec3, q: Quat, lod: number) => {
       out,
       at,
       q,
-      [
+      k([
         [s * 0.16, 0.03, -0.066],
         [s * 0.125, -0.012, -0.098],
         [s * 0.08, -0.045, -0.112],
         [s * 0.035, -0.072, -0.112],
-      ],
+      ]),
       [0.005, 0.007, 0.007, 0.004],
       SIDES[0][lod],
       CORD,
@@ -261,12 +263,12 @@ export const hips = (out: Out, at: Vec3, q: Quat, lod: number) => {
       out,
       at,
       q,
-      [
+      k([
         [s * 0.132, 0.005, -0.09],
         [s * 0.155, -0.005, -0.04],
         [s * 0.162, -0.01, 0.03],
         [s * 0.136, -0.01, 0.09],
-      ],
+      ]),
       [0.007, 0.014, 0.014, 0.007],
       n,
       [0, 1, 0],
@@ -336,7 +338,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
         at,
         q,
         pts,
-        pts.map((_, k) => 0.0025 + 0.0075 * Math.sin((Math.PI * k) / K) ** 0.7),
+        pts.map((_, k) => RIB_R[0] + RIB_R[1] * Math.sin((Math.PI * k) / K) ** 0.7),
         n,
         SINEW,
         -1,

@@ -37,6 +37,11 @@ export interface Runner {
   swim?: Swim;
   /** Posed to threaten, the xenomorph of the menu's picture (menace()). */
   menace?: boolean;
+  /**
+   * How much the xenomorph stands upright (prowl() in prowl.ts), eased toward its speed's share,
+   * and the clock (r.t) it was last eased at: its run is off the mark in a frame or two.
+   */
+  stand?: [w: number, at: number];
   /** How much of a dash it is in, eased from 0 to 1: the length of the streaks. */
   dash: number;
   /** Seconds since its last shot, and how far its gun arm is raised to aim, eased from 0 to 1. */

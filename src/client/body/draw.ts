@@ -69,6 +69,7 @@ import {
   STREAK,
 } from './data/draw';
 import { CLOTH } from '../ninja/data/mask';
+import { WHITE } from '../armor/regions/table';
 import { FOOT_TIP } from '../xeno/data/limbs';
 import { PART } from '../xeno/data/parts';
 import { HOOKED } from '../xeno/data/tail';
@@ -145,6 +146,14 @@ export const drawOf =
           helmets && !st.ninja,
           breast,
         );
+      }
+      // The shoulder bells of the plated suit, as the others wear them (soldier/gear.ts): its
+      // plates leave the shoulders and the top of the chest bare under them, and without them the
+      // own view showed the suit through gaps beside the chest plate (the user, 2026-12-08). Not
+      // the ninja's pads: they stand up beside the neck, a few centimetres from the eye, and the
+      // near plane cut them looking down.
+      if (suit) {
+        kit.ninja.pads(out, s, st.build, plate ?? WHITE, true, accent, false, pieces, true, true);
       }
       if (st.hunter) {
         for (const part of hunterView(st.build)) {

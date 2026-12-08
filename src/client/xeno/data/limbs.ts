@@ -18,12 +18,12 @@ export const META_R = 1.8;
  */
 // The malleoli, the ankle's bend and the heel's pad (the tenth pass) are the ankle's arch's on the
 // eleventh (data/ankle.ts).
-export const META_CORD = [0.026, 0.02, 0.012];
+export const META_CORD = [0.017, 0.013, 0.01];
 /**
  * How far apart its tendons run over the metatarsal, metres (0.011 before the sixth pass, 0.017
  * before the eighth's narrower bone).
  */
-export const META_SPREAD = 0.012;
+export const META_SPREAD = 0.006;
 
 /** The three front toes: how far out to the side each goes (in widths of TOE_W) and its length. */
 // Long and fine (the user, 2026-11-17: slimmer, more real feet); longer after a reference sculpt

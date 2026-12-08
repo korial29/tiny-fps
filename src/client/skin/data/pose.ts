@@ -116,7 +116,10 @@ export const INFLATE = -0.53;
 // user, 2026-12-08: "it must be fixed"): the thigh's top the pelvis' outline, no ledge, the two
 // nearly touching inside; a leaner mid-shin (0.125 of the hip's height, as the reference's). On
 // the tenth (the user, 2026-12-08: "the ankles are raw blocks"): the shin narrowing down its
-// Achilles tendon into a waist at the ankle.
+// Achilles tendon into a waist at the ankle. On the fourteenth (the user, 2026-12-08: "refine the
+// calves and ankle, down there it is a rather big cylinder"): the calf swelling high under the
+// knee, then tapering fast into a lean tendon-like lower shin (0.082, 0.058, 0.054, 0.056 and 0.053
+// deep below the calf before).
 export const LEG_SECTIONS: number[][] = [
   [0.9, 0.074, 0.004, 0.068, 0.1, 0.3],
   [0.85, 0.079, 0.004, 0.076, 0.104, 0.6],
@@ -129,14 +132,14 @@ export const LEG_SECTIONS: number[][] = [
   [0.495, 0.1, -0.028, 0.046, 0.108, 1.54],
   [0.465, 0.1, -0.04, 0.045, 0.108, 1.79],
   [0.43, 0.1, -0.046, 0.045, 0.098, 2],
-  [0.38, 0.1, -0.04, 0.046, 0.082, 2],
-  [0.32, 0.1, -0.024, 0.04, 0.058, 2],
-  [0.26, 0.1, -0.018, 0.036, 0.054, 2],
-  [0.2, 0.1, -0.018, 0.036, 0.056, 2],
+  [0.38, 0.1, -0.036, 0.04, 0.064, 2],
+  [0.32, 0.1, -0.02, 0.031, 0.042, 2],
+  [0.26, 0.1, -0.015, 0.026, 0.034, 2],
+  [0.2, 0.1, -0.015, 0.025, 0.032, 2],
   // The last: the ankle's arch takes the leg on from it, round into the metatarsal (the user,
   // 2026-12-08, eleventh pass: not two rods at a corner; xeno/ankle.ts). The rings at 0.115 and
   // 0.085 went down straight to a dome before.
-  [0.15, 0.1, -0.016, 0.035, 0.053, 2],
+  [0.15, 0.1, -0.015, 0.025, 0.032, 2],
 ];
 /**
  * The muscles over the leg's sections (LEG_X's bulge): [height, its half spread; angle round from

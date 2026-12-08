@@ -15,7 +15,10 @@ import {
   KNUCKLE_R,
   KNUCKLE_RADII,
   KNUCKLE_UP,
+  META_BOW,
   META_DOWN,
+  META_RIDGES,
+  RIDGE_AT,
   STOOD,
   TOE_AT,
   TOE_FAR,
@@ -43,7 +46,9 @@ export const metatarsal = (out: Out, at: Vec3, q: Quat, lod: number) => {
   const along = (k: number, up = 0, side = 0): Vec3 => [
     x * k + side,
     // A plantar arch (the user, 2026-11-17): the bone bows well up between the heel and the ball.
-    y * k + 0.042 * Math.max(Math.sin(Math.PI * k), 0) ** 0.8 + up,
+    // Half as much on the fourteenth pass (0.042 before), so the slimmer bone runs on along the
+    // ankle's arch's end (ankle.ts) instead of leaving it behind as a step.
+    y * k + META_BOW * Math.max(Math.sin(Math.PI * k), 0) ** 0.8 + up,
     z * k,
   ];
   const [s, c] = [Math.sin(STOOD), Math.cos(STOOD)];
@@ -68,8 +73,9 @@ export const metatarsal = (out: Out, at: Vec3, q: Quat, lod: number) => {
     q,
     [
       [0, -0.034, 0.004],
-      [x * 0.5, y * 0.5 - 0.004 * META_R, z * 0.5],
-      [x * 0.85, y * 0.85 - 0.01 * META_R, z * 0.85],
+      // Along the bone's back, its bow followed (the fourteenth pass: off the slimmer bone it hung).
+      along(0.5, -0.75 * META_DOWN[2] * META_R),
+      along(0.85, -0.7 * META_DOWN[3] * META_R),
     ],
     META_CORD,
     SIDES[1][lod],
@@ -88,16 +94,34 @@ export const metatarsal = (out: Out, at: Vec3, q: Quat, lod: number) => {
       q,
       [
         // Out of the ankle's arch's front (ankle.ts), lying on it, not bridging its corner.
-        along(0.13, lie(0.021 * META_R, w * 0.5 * META_R) - 0.004, w * 0.5 * META_R),
+        along(0.13, lie(META_DOWN[1] * META_R, w * 0.5 * META_R) - 0.004, w * 0.5 * META_R),
         // On the bone's round, not over its corner: a tendon out at the side lies lower.
-        along(0.35, lie(0.021 * META_R, w * 0.8 * META_R), w * 0.8 * META_R),
-        along(0.7, lie(0.019 * META_R, w * 1.4 * META_R), w * 1.4 * META_R),
+        along(0.35, lie(META_DOWN[1] * META_R, w * 0.8 * META_R), w * 0.8 * META_R),
+        along(0.7, lie(META_DOWN[2] * META_R, w * 1.4 * META_R), w * 1.4 * META_R),
         // Sinking into the knuckle's front (the thirteenth pass: it crossed the joint in the air).
-        along(0.86, lie(0.019 * META_R, w * 1.6 * META_R) - 0.004, w * 1.6 * META_R),
+        along(0.86, lie(META_DOWN[3] * META_R, w * 1.6 * META_R) - 0.004, w * 1.6 * META_R),
       ],
       [0.004, 0.005, 0.005, 0.004],
       SIDES[0][lod],
       SINEW,
+    );
+  }
+  // Its bony crests down its back's sides (META_RIDGES, the fourteenth pass: a worked bone, not a
+  // round tube), half sunk in it, winding a little round it.
+  const thick = [META_DOWN[1], META_DOWN[1], META_DOWN[2], META_DOWN[3]];
+  for (const [a, turn, r] of META_RIDGES) {
+    soft(
+      out,
+      at,
+      q,
+      RIDGE_AT.map((k, i) => {
+        const b = a + turn * i / (RIDGE_AT.length - 1);
+        const o = thick[i] * META_R;
+        return along(k, o * Math.cos(b), o * Math.sin(b));
+      }),
+      RIDGE_AT.map((_, i) => r * (i && i < RIDGE_AT.length - 1 ? 1 : 0.6)),
+      SIDES[0][lod],
+      CHITIN_X,
     );
   }
 };

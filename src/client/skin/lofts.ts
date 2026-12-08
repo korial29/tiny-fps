@@ -394,8 +394,8 @@ export const LEG_X: Loft = {
     // Its end hidden in the ankle's arch (ankleOf() in xeno/ankle.ts), which goes on from its last
     // section: a ring on as straight, so the last section's normals are the leg's, not a dome's,
     // and no line shows where the arch takes over, then a dome.
-    [0.143, 0.1, -0.016, 0.034, 0.051, 2, PANTS],
-    [0.125, 0.1, -0.016, 0, 0, 2, PANTS],
+    [0.143, 0.1, -0.015, 0.024, 0.031, 2, PANTS],
+    [0.125, 0.1, -0.015, 0, 0, 2, PANTS],
   ],
   far: LEG_FAR,
   // More sides near and close for its muscles' lobes and grooves (12 and 22 before the ninth pass).

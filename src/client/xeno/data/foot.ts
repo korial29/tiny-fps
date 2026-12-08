@@ -18,7 +18,24 @@
  */
 // Its top narrower on the tenth pass (the user, 2026-12-08: "the ankles are raw blocks"; 0.022,
 // 0.031 before), then from inside the ankle's arch on the eleventh (its ball, 0.017, gone).
-export const META_DOWN = [0.021, 0.022, 0.019, 0.019];
+// Slim on the fourteenth pass (the user, 2026-12-08: "a rather big cylinder down there", the
+// reference's bone lean and worked from the ankle down; 0.021, 0.022, 0.019 and 0.019 before):
+// thickest under the ankle's arch, tapering to the knuckle, which flares out of it.
+export const META_DOWN = [0.014, 0.0135, 0.0118, 0.0115];
+/**
+ * Its bony crests: [angle round from its instep (+y on the foot joint) toward its outside (+x),
+ * how far each winds round it down its length, radians, and its thickness], each along the bone
+ * at RIDGE_AT's fractions of its length, its centre on the bone's skin.
+ */
+export const META_RIDGES = [
+  [2.3, -0.5, 0.006],
+  [-2.3, 0.5, 0.006],
+  [1.45, 0.35, 0.0045],
+  [-1.45, -0.35, 0.0045],
+];
+export const RIDGE_AT = [0.22, 0.45, 0.68, 0.86];
+/** How far the bone bows toward its instep at its middle (the plantar arch), metres. */
+export const META_BOW = 0.022;
 /**
  * How far the standing toe joint is tipped against the foot's (radians): the metatarsal, -z on its
  * joint, comes down onto the ball this much off the vertical of the level toes (prowl() in
@@ -37,7 +54,7 @@ export const KNUCKLE = [
   [0.024, 0.058],
   [0.01, 0.092],
 ];
-export const KNUCKLE_RADII = [0.034, 0.03, 0.024, 0.015];
+export const KNUCKLE_RADII = [0.027, 0.03, 0.024, 0.015];
 
 /**
  * The toes, in the toe joint's frame (level standing, -z ahead, the floor 0.014 under its origin):

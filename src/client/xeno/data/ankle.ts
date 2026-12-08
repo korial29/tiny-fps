@@ -20,14 +20,14 @@ export const ANKLE_R = 0.075;
  * bone and its cord under it (metatarsal() in limbs.ts), which come out of it.
  */
 export const ANKLE_SECTIONS = [
-  [0.25, 0.037, 0.046, 0.056],
-  [0.5, 0.039, 0.039, 0.06],
-  [0.75, 0.04, 0.041, 0.058],
-  [1, 0.039, 0.046, 0.054],
-  [1.5, 0.035, 0.042, 0.045],
-  [2, 0.03, 0.036, 0.036],
-  [2.5, 0.025, 0.03, 0.028],
-  [3, 0.02, 0.024, 0.022],
+  [0.25, 0.029, 0.034, 0.042],
+  [0.5, 0.031, 0.031, 0.046],
+  [0.75, 0.031, 0.032, 0.044],
+  [1, 0.03, 0.034, 0.04],
+  [1.5, 0.026, 0.03, 0.032],
+  [2, 0.023, 0.026, 0.026],
+  [2.5, 0.021, 0.022, 0.022],
+  [3, 0.019, 0.02, 0.019],
 ];
 /** The sections kept far and near, the shin's ring 0 (close keeps all, with one more between each two). */
 export const ANKLE_LODS = [

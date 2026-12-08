@@ -8,7 +8,9 @@ import { channel, cue, length, sample, tick } from '../clip/clip';
 import type { Cue } from '../clip/clip';
 import { LEAP_W } from '../clip/data';
 import { EYE_ROLL } from '../clip/eye';
-import { CHIN, CHIN_TUCK, HARD_BODY, ROLL_BODY, SKIN, TUMBLE } from '../clip/land';
+import { CHIN, CHIN_TUCK, HARD_BODY, PLANT, PLANT_AT, ROLL_BODY, SKIN, TUMBLE } from '../clip/land';
+import { inv } from '../body/constants';
+import { reach } from '../body/reach';
 import { JOINT as J, JOINTS, axis, mul, slerp, solve, turn } from '../rig';
 import type { Vec3 } from '../mesh';
 import { span } from '../shape/ease';
@@ -77,8 +79,10 @@ export const landPose = (me: State) => {
     mirror(row);
   }
   // The eye's own body keeps its trunk and arms to the view (body/pose.ts) and its head at the
-  // eye: only its legs fold, and it is not drawn through the tumble (body/land.ts).
-  const [legs, trunk, arms] = [0, 1, 2].map(i => Math.min(row[LEAP_W + i], 1) * +(!me.own || !i));
+  // eye: only its legs fold on a hard landing, and none of it in a roll, whose tucked knees would
+  // come up between the planted hands (it is not drawn through the tumble, body/land.ts).
+  const mine = (i: number) => !me.own || (!i && l.kind == LANDING.HARD);
+  const [legs, trunk, arms] = [0, 1, 2].map(i => Math.min(row[LEAP_W + i], 1) * +mine(i));
   if (legs + trunk + arms < 0.006) {
     return;
   }
@@ -95,15 +99,18 @@ export const landPose = (me: State) => {
   if (me.own) {
     return;
   }
-  // The chin down to the chest through the roll, a little on a hard landing.
+  // The chin down to the chest through the roll; on a hard landing the head up instead, the eyes
+  // ahead over the leaning chest.
   const t = l.cue.t;
   const chin =
-    (l.kind == LANDING.ROLL ? 1 : 0.4) *
+    (l.kind == LANDING.ROLL ? 1 : HARD_LOOK) *
     ease(span(t, CHIN[0], CHIN[1])) *
     (1 - ease(span(t, CHIN[1], CHIN[2])));
-  rot[J.NECK] = mul(rot[J.NECK], axis(X, -CHIN_TUCK[0] * chin));
+  // The head kept level over the chest's lean to the side (moves.ts fk: a whole turn of row[2]).
+  const level = axis(Z, -0.5 * row[2] * trunk);
+  rot[J.NECK] = mul(mul(rot[J.NECK], level), axis(X, -CHIN_TUCK[0] * chin));
   const away = l.kind == LANDING.ROLL ? CHIN_TUCK[2] * l.side * chin : 0;
-  rot[J.HEAD] = mul(rot[J.HEAD], mul(axis(Y, away), axis(X, -CHIN_TUCK[1] * chin)));
+  rot[J.HEAD] = mul(mul(rot[J.HEAD], level), mul(axis(Y, away), axis(X, -CHIN_TUCK[1] * chin)));
   const spin = spinOf(l);
   if (spin > 0) {
     // About an axis across the body turned toward the shoulder it goes over, the top going
@@ -136,4 +143,50 @@ export const landPose = (me: State) => {
     );
   }
   h[1] += (me.at[1] - low) * legs;
+  if (l.kind == LANDING.HARD) {
+    plant(me, l, arms);
+  }
+};
+
+/** The hard landing's head, as a share of the roll's chin tuck: up, not down. */
+const HARD_LOOK = -1.1;
+
+/**
+ * The hard landing's hand on the floor: the arm of its side (the right, or the left with a weapon)
+ * reaches beside the front foot, the palm flat, fingers ahead; `w` the arms' weight.
+ */
+const plant = (me: State, l: Land, w: number) => {
+  const t = l.cue.t;
+  const k = w * ease(span(t, PLANT[0], PLANT[1])) * (1 - ease(span(t, PLANT[2], PLANT[3])));
+  if (k < 0.002) {
+    return;
+  }
+  const q = me.out;
+  const s = solve(q);
+  const yaw = axis(Y, q.yaw);
+  const [r, f] = [turn(yaw, [l.side, 0, 0]), turn(yaw, [0, 0, -1])];
+  const [arm, foot] = l.side > 0 ? [J.ARM_R, J.FOOT_R] : [J.ARM_L, J.FOOT_L];
+  const a = s.pos[foot];
+  const to: Vec3 = [
+    a[0] + r[0] * PLANT_AT[0] + f[0] * PLANT_AT[1],
+    me.at[1] + PLANT_AT[2],
+    a[2] + r[2] * PLANT_AT[0] + f[2] * PLANT_AT[1],
+  ];
+  const hand = s.pos[arm + 2];
+  const own = [q.rot[arm], q.rot[arm + 1], q.rot[arm + 2]];
+  reach(
+    q,
+    s,
+    arm,
+    [
+      hand[0] + (to[0] - hand[0]) * k,
+      hand[1] + (to[1] - hand[1]) * k,
+      hand[2] + (to[2] - hand[2]) * k,
+    ],
+    [r[0] - f[0], 0, r[2] - f[2]],
+  );
+  // The palm down, the fingers ahead: the hand's turn in the world, under its forearm's.
+  const flat = mul(yaw, mul(axis(Z, (l.side * Math.PI) / 2), axis(X, Math.PI / 2)));
+  const fore = solve(q).rot[arm + 1];
+  q.rot[arm + 2] = slerp(own[2], mul(inv(fore), flat), k);
 };

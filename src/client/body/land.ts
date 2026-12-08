@@ -9,18 +9,18 @@ import type { Land } from '../gait/land';
 import type { Vec3 } from '../mesh';
 
 /** The row handed out, kept between frames. */
-const row = [0, 0, 0, 0, 0];
+const row = [0, 0, 0, 0, 0, 0];
 
 /**
  * The hand `sd` (-1 the left, 1 the right) of a landing: where it goes in the view (right, up,
- * ahead, the right hand's), its fingers' curl and its weight. `armed`: a weapon is in the right
+ * ahead, the right hand's), its fingers' curl, its weight and how flat the palm lies on the floor. `armed`: a weapon is in the right
  * hand, which stays on it (the roll drops both together, landGun()).
  */
 export const landHand = (l: Readonly<Land>, sd: number, armed: boolean): readonly number[] => {
   const roll = l.kind == LANDING.ROLL;
   // A hard landing puts one hand down: the free one, gait/land.ts's side.
   if (!l.kind || (armed && sd > 0) || (!roll && sd != l.side)) {
-    row[4] = 0;
+    row[4] = row[5] = 0;
     return row;
   }
   sample(roll ? HAND_ROLL : HAND_SLAP, l.cue.t, row);

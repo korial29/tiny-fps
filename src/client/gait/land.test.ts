@@ -5,7 +5,7 @@ import type { PlayerState } from '../../shared/types';
 import { DT, sim, state } from '../../../test/gait';
 import type { Frame } from '../../../test/gait';
 import { landGun, landHand, unseen } from '../body/land';
-import { JOINT as J } from '../rig';
+import { JOINT as J, turn } from '../rig';
 import { createGait } from './create';
 import { LANDING } from './land';
 import type { Land } from './land';
@@ -80,6 +80,25 @@ describe('the landing of a big drop, in third person', () => {
     const { lands, down } = land(MODE.HARD, HARD_TICKS, { ammo: 5 });
     expect(lands[down].side).toBe(-1);
   });
+
+  it('squats on a hard landing, the head up and one hand flat on the floor', () => {
+    for (const [ammo, hand] of [
+      [-1, J.HAND_R],
+      [5, J.HAND_L],
+    ]) {
+      const { frames, down } = land(MODE.HARD, HARD_TICKS, { ammo });
+      // The deepest of it, 0.1 s to 0.25 s in.
+      for (const f of frames.slice(down + 6, down + 15)) {
+        expect(f.pos[J.HEAD][1] - f.at[1]).toBeGreaterThan(0.7);
+        expect(f.pos[J.PELVIS][1] - f.at[1]).toBeLessThan(0.55);
+        // The wrist over the floor by the palm's thickness, the fingers along it.
+        expect(f.pos[hand][1] - f.at[1]).toBeGreaterThan(0.02);
+        expect(f.pos[hand][1] - f.at[1]).toBeLessThan(0.1);
+        const fingers = turn(f.rot[hand], [0, -1, 0]);
+        expect(Math.abs(fingers[1])).toBeLessThan(0.2);
+      }
+    }
+  });
 });
 
 describe('the landing of a big drop, in first person', () => {
@@ -104,5 +123,8 @@ describe('the landing of a big drop, in first person', () => {
     expect(landHand(plant, 1, false)[4]).toBeGreaterThan(0.5);
     expect(landHand(plant, -1, true)[4]).toBeGreaterThan(0.5);
     expect(landHand(plant, 1, true)[4]).toBe(0);
+    // Flat on the floor at the plant, not on the way up out of the roll.
+    expect(landHand(plant, 1, false)[5]).toBeGreaterThan(0.5);
+    expect(landHand(lands[down + 32], 1, false)[5]).toBeLessThan(0.1);
   });
 });

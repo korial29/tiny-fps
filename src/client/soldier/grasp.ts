@@ -67,7 +67,13 @@ export const grasp = (p: PlayerState, seat?: Seat, hunter = false): number[] => 
   const pace = Math.min(Math.max((Math.hypot(p.vx, p.vz) - RUN_SPEED) / 3, 0), 1);
   const free = dashing(p)
     ? 1
-    : p.mode == MODE.HANG || p.mode == MODE.CLIMB || p.mode == MODE.WALLRUN || p.mode == MODE.SLIDE
+    : p.mode == MODE.HANG ||
+        p.mode == MODE.CLIMB ||
+        p.mode == MODE.WALLRUN ||
+        p.mode == MODE.SLIDE ||
+        // The landings of a big drop: open, flat on the floor (gait/land.ts).
+        p.mode == MODE.ROLL ||
+        p.mode == MODE.HARD
       ? 0.1
       : p.stun > 0
         ? 0.25

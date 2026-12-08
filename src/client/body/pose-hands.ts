@@ -355,6 +355,13 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
         PALM_RAKE * clutch +
         st.w.swim * loop(ROLLS, st.swimPh)),
   );
+  const flat = ld[4] * ld[5];
+  if (flat > ON) {
+    // A landing's hand flat on the floor: the palm down, the fingers along the view's way ahead.
+    const ahead = unit(across(turn([0, 0, 1]), [0, 1, 0]));
+    const down = mul(inv(solve(q).rot[arm + 1]), frame([0, sd, 0], ahead));
+    q.rot[arm + 2] = slerp(q.rot[arm + 2], down, flat);
+  }
   if (typing > ON) {
     // The back of the right wrist up (its forearm's local +x, as with the blades), the hand
     // straight on the forearm's line (the user, 2026-11-24).

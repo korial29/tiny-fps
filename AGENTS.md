@@ -179,11 +179,11 @@ Use Node 24 (`.nvmrc`). Run `npm start` for the Vite demo and
 Judge a visual change on a fixed camera harness, not on a view picked after
 the fact.
 
-- Before the first change, write the harness: a script that renders the built
-  client from a named list of cameras (for a map: a few along each route, the
-  camps, the landmarks, one wide view; for a model: far, near and close). Keep
-  it in the scratchpad and reuse it on every pass. Never move a camera to
-  flatter a result.
+- The harness lives in `scripts/shots/` (`npm run shots`, see
+  [design tools](docs/CHARACTERS.md#design-tools)): fixed named cameras per
+  target in `scripts/shots/cameras/`, master against the branch, stamped
+  contact sheets, pixel diff and GIFs. Reuse it; add a camera under a new name
+  for a new target or view. Never move a camera to flatter a result.
 - Each pass fixes the worst spot the harness shows, then renders the same
   cameras again. Show before and after from the same camera in one picture.
 - Check every pass against the same list: no bare box seen from where a

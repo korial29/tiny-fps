@@ -1,0 +1,68 @@
+// The two ways the harness serves the shots page: Vite's dev server on the worktree (fast, HMR on a
+// data.ts edit) and a plain static server over a built folder (the cached reference build).
+import { spawn } from 'node:child_process';
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join, normalize } from 'node:path';
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+};
+
+const ready = async url => {
+  for (let i = 0; i < 300; i++) {
+    try {
+      if ((await fetch(url)).ok) {
+        return;
+      }
+    } catch {
+      // not listening yet
+    }
+    await sleep(200);
+  }
+  throw new Error(`${url} never answered`);
+};
+
+/** Starts `vite demo` in `root` on `port`; resolves to { url, stop }. */
+export const startVite = async (root, port) => {
+  const proc = spawn(
+    join(root, 'node_modules/.bin/vite'),
+    [
+      'demo',
+      '--config',
+      'vite.config.ts',
+      '--port',
+      String(port),
+      '--strictPort',
+      '--host',
+      '127.0.0.1',
+    ],
+    { cwd: root, stdio: 'ignore' },
+  );
+  const url = `http://127.0.0.1:${port}`;
+  await ready(`${url}/shots.html`);
+  return { url, stop: () => proc.kill('SIGKILL') };
+};
+
+/** Serves the built folder `dir` on `port`; resolves to { url, stop }. */
+export const serveStatic = async (dir, port) => {
+  const server = createServer((req, res) => {
+    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    const file = join(dir, path.endsWith('/') ? `${path}index.html` : path);
+    if (!file.startsWith(dir) || !existsSync(file) || !statSync(file).isFile()) {
+      res.writeHead(404).end();
+      return;
+    }
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+    createReadStream(file).pipe(res);
+  });
+  await new Promise(resolve => server.listen(port, '127.0.0.1', resolve));
+  return { url: `http://127.0.0.1:${port}`, stop: () => server.close() };
+};

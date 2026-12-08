@@ -63,7 +63,7 @@ export default defineConfig({
   build: isBuildingDemo ? demoBuild : isBuildingServer ? serverBuild : libBuild,
   test: {
     root,
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'],
     environment: 'node',
     // The classes' models and the weapons' code in their registries before every file (test/classes.ts,
     // test/weapons.ts): the game loads them on demand.

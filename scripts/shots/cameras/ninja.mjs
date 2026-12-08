@@ -1,0 +1,9 @@
+// The ninja model's fixed cameras (see model.mjs): never moved to flatter a result.
+import { MODEL_DEFAULTS, modelCams } from './model.mjs';
+
+export default {
+  kind: 'model',
+  page: { role: 'ninja', body: 0 },
+  cams: modelCams(),
+  defaults: MODEL_DEFAULTS,
+};

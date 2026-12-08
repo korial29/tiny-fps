@@ -143,7 +143,9 @@ describe('LANDFALL, the ways across, flown with the real physics', () => {
 
   it('climbs into the hold: up onto the sill of the red door under the wing, out by the blue one', () => {
     const s = red();
-    const f = fly(s, across(WAYS.hold));
+    // Out by the blue door the run vaults the sill (2026-12-08): a run leg, not a leap.
+    const out = blue(WAYS.hold.slice(0, -1).reverse());
+    const f = fly(s, [...WAYS.hold, go(59, 118.4, ground(world, 59, 118.4)), ...out.slice(1)]);
     expect(f.failed).toBeUndefined();
     expect(s.p.z).toBeLessThan(30);
     expect(s.ev & EV.RESPAWN).toBe(0);

@@ -31,8 +31,9 @@ import { SIDES, TUBE_BLUE } from './data/common';
 
 export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const rest = bindOf(0)[J.HEAD];
+  // Fewer far, where the tubes' mass covers it (2026-12-08: the far xenomorph under 11 000).
   const [K, N] = [
-    [8, 8],
+    [6, 6],
     [12, 10],
     [12, 10],
     [24, 18],
@@ -198,8 +199,8 @@ export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
     // Far (2026-12-08, the user: an empty hollow under the dome over a thin neck): one dark mass
     // each side for the tubes, laid along the band they fill, and a neck as thick as the near one.
     for (const s of [-1, 1]) {
-      const pts = Array.from({ length: 7 }, (_, i): Vec3 => {
-        const z = from + ((CREST_LEN * to - from) * i) / 6;
+      const pts = Array.from({ length: 4 }, (_, i): Vec3 => {
+        const z = from + ((CREST_LEN * to - from) * i) / 3;
         const [c, w, h] = domeAt(z);
         const [sn, cs] = round((s * (edgeAt(z) + HOSES.under + low)) / 2);
         return [w * sn, c + h * cs - rest[1], z];
@@ -209,12 +210,14 @@ export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
         head,
         q,
         pts,
-        [0.5, 1, 1, 1, 1, 0.8, 0.5].map(k => k * FAR[0]),
+        [0.6, 1, 1, 0.6].map(k => k * FAR[0]),
         n,
         BELLY_X,
+        -1,
+        false,
       );
     }
-    strand(out, head, q, FAR[1], [FAR[2], FAR[2]], n, BELLY_X);
+    strand(out, head, q, FAR[1], [FAR[2], FAR[2]], n, BELLY_X, -1, false);
     return;
   }
   for (const s of [-1, 1]) {

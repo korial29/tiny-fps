@@ -40,16 +40,18 @@ const OUTLINE = Array.from({ length: 1024 }, (_, i): [number, number] => {
   const a = (i / 1024) * 2 * Math.PI;
   // Its rear half a superellipse of exponent EGG_END: a blunt, fully rounded end.
   const e = 2 / (Math.cos(a) > 0 ? EGG_END : 2);
-  const s = EGG.back + (Math.cos(a) > 0 ? EGG.aft : EGG.fore) * pow(Math.cos(a), e);
   const u = Math.max(Math.cos(a), 0);
-  // Bent down toward its rear (EGG.bend), its top flatter and its underside higher.
+  // How far back along its rear half, 0 to 1: bent down there (EGG.bend) and curled forward.
+  const f = pow(u, e);
+  const s = EGG.back + (u ? EGG.aft * f - EGG.curl * f ** 4 : EGG.fore * pow(Math.cos(a), e));
+  // Its top flatter and its underside higher.
   const y =
     EGG.up +
     EGG.half *
       (Math.sin(a) > 0 ? EGG.flat : EGG.under) *
       (1 - EGG.taper * u * u) *
       pow(Math.sin(a), e) -
-    EGG.bend * pow(u, 2 * e);
+    EGG.bend * f ** EGG.drop;
   const [c, n] = [Math.cos(TILT), Math.sin(TILT)];
   return [s * c + y * n, y * c - s * n];
 });

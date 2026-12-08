@@ -10,6 +10,8 @@ import { fidget } from './fidget';
 import type { Fidget } from './fidget';
 import type { Plant } from '../render/prints';
 import type { Pose } from '../rig';
+import { cue } from '../clip/clip';
+import type { Cue } from '../clip/clip';
 import { createLeap } from './leap';
 import type { Leap } from './leap';
 import { createLand } from './land';
@@ -82,6 +84,8 @@ export interface State {
   leap: Leap;
   /** The landing of a big drop under way, if any: a roll or a hard one (land.ts). */
   land: Land;
+  /** The wall-run's entry under way (clip/wallrun.ts ENTRY): its play head from the first foot on the wall. */
+  wallIn: Cue;
 }
 
 export const createState = (bow: number, kind: number, fidgets: boolean, own = false): State => {
@@ -221,5 +225,6 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
     y1,
     leap: createLeap(),
     land: createLand(),
+    wallIn: cue(),
   };
 };

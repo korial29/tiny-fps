@@ -1,13 +1,12 @@
-import { offWall } from './push';
+import { wallGoals } from './wallrun';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Quat } from '../rig';
 import { arms } from '../weapons/kit';
-import { SOLE, TAU, X, Y, Z, clamp, ease, frame, inv, limb, lin, perp, unit } from './maths';
+import { SOLE, TAU, X, Y, Z, clamp, frame, inv, limb, lin, perp, unit } from './maths';
 import { MOVE, SIT, tipped } from './moves';
 import { UP, W } from './constants';
 import type { State } from './state';
-import { cross } from '../mesh';
 
 /**
  * Places the hands and feet that touch the world, by two-bone IK over the pose built so far, as
@@ -97,36 +96,10 @@ export const reach = (me: State) => {
     });
   }
   [-1, 1].forEach(s => {
-    // A wall jump lets go of the wall at once: its own pose has the push (kick.ts).
-    const w = sw(s < 0 ? MOVE.WALL_L : MOVE.WALL_R) * (1 - offWall(me.leap));
+    // A wall jump lets go of the wall (wallGoals()): its own pose has the push (kick.ts).
+    const w = sw(s < 0 ? MOVE.WALL_L : MOVE.WALL_R);
     if (w > 0.002) {
-      const [wx, wz] = me.wn;
-      // Each foot on the wall in its stance, flat against it, and off it in the swing, the body
-      // leaning out over them (the user, 2026-11-09); the far hand free.
-      [s, -s].forEach((k, i) => {
-        const u = (me.ph + 0.5 * i) % 1;
-        const down = u < 0.55;
-        const t = down ? u / 0.55 : (u - 0.55) / 0.45;
-        const lift = down ? 0 : Math.sin(Math.PI * t);
-        const z = (down ? 2 * t - 1 : 1 - 2 * ease(t)) * (i ? 0.4 : 0.3);
-        goals.push([
-          foot(k),
-          w,
-          R(s * (0.34 - 0.2 * lift), pel[1] - (i ? 0.62 : 0.52) + 0.3 * lift, z),
-          D(-s * 0.7, 1, -1),
-          slerp(flat, frame(cross([wx, 0, wz], D(0, 0, -1)), [wx, 0, wz]), 1 - lift),
-        ]);
-        const v = Math.cos(TAU * (me.ph + 0.5 * (1 - i)));
-        goals.push([
-          hand(k),
-          w,
-          i
-            ? R(-s * 0.5, pel[1] + 0.3 + 0.12 * v, 0.2 * v)
-            : R(s * 0.37, pel[1] + 0.3 + 0.05 * v, 0.1 * v),
-          D(i ? -s * 0.7 : 0, i ? 0 : -0.5, 0.7),
-          i ? frame([0, k, 0], D(0, 0, -1)) : frame([-k * wx, 0, -k * wz], D(0, 0, -1)),
-        ]);
-      });
+      wallGoals(me, s, w, pel, goals);
     }
   });
   const slide = sw(MOVE.SLIDE);

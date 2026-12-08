@@ -184,7 +184,7 @@ describe('gait: the contacts', () => {
     ['west', 2, 0, -7],
     ['east, running the other way', 1, Math.PI, 7],
   ])(
-    'runs the %s wall with the near sole and hand on it, the legs cycling along it',
+    'runs the %s wall with the near sole on it each stride and the hand brushing it, the legs cycling along it',
     (_n, wall, yaw, vz) => {
       const g = createGait();
       const p = state({ id: 6, ...at, mode: MODE.WALLRUN, ground: false, wall, vz, yaw });
@@ -194,15 +194,27 @@ describe('gait: the contacts', () => {
       const [foot, hand] = right ? ['R', J.HAND_R] : ['L', J.HAND_L];
       const x = (q: Vec3) => (q[0] - p.x) * TO[wall][0];
       const near = frames.map(f => Math.min(...sole(f, foot as 'L' | 'R').map(q => 0.4 - x(q))));
-      // In the stance the whole sole lies on the wall plane (a few mm), in the swing it comes off it.
-      const planted = near.filter(d => Math.abs(d) < 0.03).length;
-      expect(planted).toBeGreaterThan(frames.length * 0.4);
+      // In the stance (a sprinter's short one, gait/wallrun.ts stanceOf()) the sole lies on the
+      // wall plane, still in the world while the body passes over it; in the swing it comes off.
+      const planted = near.map(d => Math.abs(d) < 0.03);
+      expect(planted.filter(Boolean).length).toBeGreaterThan(frames.length * 0.15);
       expect(Math.max(...near)).toBeGreaterThan(0.1);
       expect(Math.min(...near)).toBeGreaterThan(-0.03);
-      for (const f of frames) {
-        expect(0.4 - x(f.pos[hand])).toBeLessThan(0.1);
-        expect(0.4 - x(f.pos[hand])).toBeGreaterThan(0.01);
+      const ankle = right ? J.FOOT_R : J.FOOT_L;
+      // Pressed on it (a few mm), it does not slide: the landing's last frames claw back.
+      for (let i = 1; i < frames.length; i++) {
+        if (Math.abs(near[i]) < 0.01 && Math.abs(near[i - 1]) < 0.01) {
+          expect(Math.abs(frames[i].pos[ankle][2] - frames[i - 1].pos[ankle][2])).toBeLessThan(
+            0.03,
+          );
+        }
       }
+      // The hand on the wall's side brushes it once a stride and comes off it between, never
+      // through it.
+      const palm = frames.map(f => 0.4 - x(f.pos[hand]));
+      expect(Math.min(...palm)).toBeLessThan(0.06);
+      expect(Math.max(...palm)).toBeGreaterThan(0.1);
+      expect(Math.min(...palm)).toBeGreaterThan(0.01);
       // The sole faces the wall in the stance: the ball and the heel at the same distance.
       const flat = frames.filter((_, i) => Math.abs(near[i]) < 0.01);
       expect(flat.length).toBeGreaterThan(10);

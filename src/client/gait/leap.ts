@@ -68,7 +68,7 @@ export const createLeap = (): Leap => ({
 const [a, b, row] = [0, 1, 2].map(() => new Array<number>(LEAP_W + 3).fill(0));
 
 /** The row for a push off the left foot: the legs, the arms and the sideways channels mirrored. */
-const mirror = (r: number[]) => {
+export const mirror = (r: number[]) => {
   [r[3], r[5]] = [r[5], r[3]];
   [r[4], r[6]] = [r[6], r[4]];
   [r[7], r[9]] = [r[9], r[7]];

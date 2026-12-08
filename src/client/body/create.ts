@@ -47,7 +47,7 @@ export const createBody = (world?: World): Body => {
       st.hunter = h;
       if (b != st.build) {
         // Her own skeleton: a gait of its own, in the pose of the player at once.
-        [st.build, st.gait] = [b, createGait(0, b)];
+        [st.build, st.gait] = [b, createGait(0, b, false, true)];
         if (st.me) {
           st.gait.update(st.me, 0, world && floorOf(world, st.me.y));
         }

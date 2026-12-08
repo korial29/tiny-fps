@@ -13,13 +13,14 @@ import { update } from './update';
 /**
  * `bow` is the guard's lean forward: none for the eye's own body, whose arms hold to the view and
  * which stands in no sword guard. `fidgets`: the gestures of one standing still (fidget.ts), which
- * the eye's own body does not make.
+ * the eye's own body does not make. `own`: it is the eye's own body, whose trunk and arms a big
+ * drop's landing leaves to the view (land.ts).
  *
  * What it keeps is one State (state.ts), made here once; update.ts moves it a frame on, reach.ts
  * and build.ts lay the pose over it.
  */
-export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0): Gait => {
-  const me = createState(bow, kind, fidgets);
+export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0, own = false): Gait => {
+  const me = createState(bow, kind, fidgets, own);
   return {
     update: (p, dt, floor, seat) => update(me, p, dt, floor, seat),
     pose: () => (me.dirty ? build(me) : me.out),
@@ -34,5 +35,6 @@ export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0): Gait => {
     },
     plant: me.plant,
     leap: me.leap,
+    land: me.land,
   };
 };

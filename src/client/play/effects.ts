@@ -14,7 +14,7 @@ import { eyeHeight, floored, speedOf } from '../../shared/physics';
 import { CUT, EV, KEY, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { cue, fire, sample, tick } from '../clip/clip';
-import { EYE_LEAP, EYE_REACH, REACH } from '../clip/eye';
+import { EYE_HARD, EYE_LEAP, EYE_REACH, EYE_ROLL, HARD_SHAKE, REACH } from '../clip/eye';
 import { flight, fly } from '../clip/flight';
 import { ease as smooth } from '../shape/ease';
 
@@ -244,6 +244,10 @@ export const createEffects = (): Effects => {
   let heel = 1;
   let jumped = false;
   let reach = 0;
+  /** A big drop's landing (EYE_ROLL, EYE_HARD): its clip, sampled into `land`, and which. */
+  const landed = cue();
+  const land = [0, 0, 0, 0];
+  let rolled = false;
 
   const fx: Effects = {
     dy: 0,
@@ -394,6 +398,27 @@ export const createEffects = (): Effects => {
       const was = reach;
       reach = jumped ? smooth(1 - left / REACH) : 0;
       p[0] += EYE_REACH[0] * (was - reach) * +!jumped;
+      // A big drop's roll turns the look over once, forward; a hard landing throws it down and shakes it.
+      if (fire(landed, hit.ev, EV.ROLL | EV.HARD)) {
+        rolled = !!(hit.ev & EV.ROLL);
+      } else {
+        tick(landed, dt);
+      }
+      if (rolled) {
+        sample(EYE_ROLL, landed.t, land);
+        land[0] = -2 * Math.PI * (land[0] % 1) + land[1];
+      } else {
+        const t = landed.t;
+        const shake =
+          t < 1 ? Math.sin(2 * Math.PI * HARD_SHAKE[2] * t) * Math.exp(-HARD_SHAKE[3] * t) : 0;
+        sample(EYE_HARD, t, land);
+        [land[3], land[2], land[1], land[0]] = [
+          land[2],
+          land[1] + HARD_SHAKE[1] * shake,
+          0,
+          land[0] + HARD_SHAKE[0] * shake,
+        ];
+      }
       // The rail gun's bolt jolts the view at each pulse of the arc, harder as the gun heats.
       zap = me?.zapping ? zap + dt : 1;
       if (zap > 1 / 7) {
@@ -431,9 +456,15 @@ export const createEffects = (): Effects => {
       arc +=
         ((me?.mode === MODE.CLIMB ? ARC * Math.sin(Math.PI * clamp(me.t / ARC_TICKS)) : 0) - arc) *
         ease(10);
-      fx.pitch = p[0] + arc + Math.sin(reel * 0.8) * REEL[1] * stun + eye[0] + EYE_REACH[0] * reach;
+      fx.pitch =
+        p[0] +
+        arc +
+        Math.sin(reel * 0.8) * REEL[1] * stun +
+        eye[0] +
+        EYE_REACH[0] * reach +
+        land[0];
       fx.yaw = heel * eye[2];
-      fx.dy += eye[3];
+      fx.dy += eye[3] + land[3];
 
       // Toward the wall: its side against the player's right, (cos yaw, -sin yaw) on x, z.
       const wall = me?.mode === MODE.WALLRUN ? WALL[me.wall] : [0, 0];
@@ -447,7 +478,8 @@ export const createEffects = (): Effects => {
         r[0] +
         Math.sin(reel) * REEL[0] * stun +
         lie * LIE[0] +
-        heel * eye[1];
+        heel * eye[1] +
+        land[2];
 
       // The dash is a burst of its first ticks; the speed part saturates at the sprint's.
       const burst = !!me && me.dash > DASH_COOLDOWN - DASH_TICKS;

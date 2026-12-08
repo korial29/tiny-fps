@@ -31,6 +31,7 @@ import {
 } from './constants';
 import { checks, fidget } from './fidget';
 import { leapOn } from './leap';
+import { landOn } from './land';
 import type { State } from './state';
 
 export const update = (me: State, p: PlayerState, dt: number, floor?: Floor, seat?: Seat) => {
@@ -140,6 +141,8 @@ export const update = (me: State, p: PlayerState, dt: number, floor?: Floor, sea
   me.armed =
     !p.fists &&
     (p.ammo >= 0 || !!p.railed || !!p.rifled || !!p.flaked || !!p.rocketed || !!p.wield);
+  // A roll or a hard landing, once it knows what is in the hands.
+  landOn(me, p, dt);
   set(me.KEN, +(!!p.wield && me.bow > 0), 10);
   set(me.BARE, +(!me.armed && me.bow > 0 && !p.down), 8);
   set(LOW, +(p.mode == MODE.CROUCH), 12);

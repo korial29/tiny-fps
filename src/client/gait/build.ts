@@ -28,6 +28,7 @@ import { SHIFT, SHRUG } from './fidget';
 import type { State } from './state';
 import { reach } from './reach';
 import { leapPose, leapRow } from './leap';
+import { landPose } from './land';
 
 export const build = (me: State) => {
   const { rot } = me.out;
@@ -314,6 +315,8 @@ export const build = (me: State) => {
   );
   rot[J.NECK] = slerp([0, 0, 0, 1], rel, 0.4);
   rot[J.HEAD] = mul(inv(rot[J.NECK]), rel);
+  // A big drop's roll or hard landing over all of it (land.ts).
+  landPose(me);
   me.dirty = false;
   return me.out;
 };

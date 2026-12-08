@@ -176,7 +176,7 @@ const BUDGETS = [
   // 75,136 B: the xenomorph bots' climbs, ambush and flight up a wall (the user, 2026-12-02).
   // 75,776 B: the ninja's wind-up throws (PR #574).
   // 81,408 B: the bots' stairs, low openings and fewer falls (the user, 2026-12-04).
-  { file: 'dist/local.js', max: 85_504 }, // 84,736 B until the Landfall forest bound fix: sheer brushes and the canopy height shared (+768 B, the user, 2026-12-07); before: 84,480 B until the refactor PR 7's data files (+256 B, the user, 2026-12-06); before: 83,456 B until the xeno swim animation and swim navigation (+1,024 B, the user, 2026-12-06); before: 82,432 B until the wrist laser's rounds and rocket (the user, 2026-12-06)
+  { file: 'dist/local.js', max: 86_016 }, // 86,016 B: raised 2026-12-08 for the roll out of a big drop, the host's physics and the bots' (85,815 B measured, the user's agreement); before: 85,504 B; 84,736 B until the Landfall forest bound fix: sheer brushes and the canopy height shared (+768 B, the user, 2026-12-07); before: 84,480 B until the refactor PR 7's data files (+256 B, the user, 2026-12-06); before: 83,456 B until the xeno swim animation and swim navigation (+1,024 B, the user, 2026-12-06); before: 82,432 B until the wrist laser's rounds and rocket (the user, 2026-12-06)
 ];
 
 // The chunks loaded on demand (import()), by name (the file's, less its hash): each is measured
@@ -278,8 +278,10 @@ const LAZY = {
   classes: 119_296,
   // The weapons' and vehicles' drawing code (weapons/weapons.ts, loaded by weapons/kit.ts next to
   // the classes' chunk) (the user, 2026-12-07).
-  // 134,144 B: raised 2026-12-08 for the parkour animation clips (the jump's body and hands, 133,905
-  // B measured, the user's agreement); before: 132,608 B: the guns in too (gun/, katana/sword.ts, duel/), their racks and what combat/ reads of
+  // 135,680 B: raised 2026-12-08 for the landings of a big drop (the roll and the hard landing's
+  // body and hands, 135,307 B measured, the user's agreement); before: 134,144 B: raised 2026-12-08
+  // for the parkour animation clips (the jump's body and hands, 133,905 B measured, the user's
+  // agreement); before: 132,608 B: the guns in too (gun/, katana/sword.ts, duel/), their racks and what combat/ reads of
   // them (132,543 B measured, the user, 2026-12-07); before: 98,432 B: the runners in third person
   // in too (soldier/, katana/, duel/, ..., 98,324 B measured, the user, 2026-12-07); before: 40,704
   // B: the own body in first person in too (body/, 40,623 B measured, the user, 2026-12-07); before:
@@ -289,9 +291,9 @@ const LAZY = {
   // 4,561 B as first built, the melee hits and the wrecks (the user, 2026-12-07).
   // 132,736 B: 132,599 B measured with the head's shared scale and tint layer (the user,
   // 2026-12-08); before: 132,608 B: the guns in too (see above).
-  // 134,272 B: plus the parkour animation clips (the jump's body and hands, +1,536 B over master's
+  // 135,808 B: plus the parkour animation clips (the jump's body and hands, +1,536 B over master's
   // 132,736 B, the user's agreement, 2026-12-08).
-  weapons: 134_272,
+  weapons: 135_808,
   // Highline's look (highline/highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
   // 16,128 B: its traffic in too, the cars drawn each frame (city/traffic.ts; 16,063 B measured,

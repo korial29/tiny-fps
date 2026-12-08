@@ -3,6 +3,7 @@ import type { Plant } from '../render/prints';
 import type { Pose } from '../rig';
 import type { Fidget } from './fidget';
 import type { Leap } from './leap';
+import type { Land } from './land';
 
 /** The height of the ground at (x, z), for feet that stand on stairs and slopes. */
 export type Floor = (x: number, z: number) => number;
@@ -34,6 +35,8 @@ export interface Gait {
   readonly plant: Plant;
   /** The jump under way, if any (leap.ts): one object, rewritten each frame. */
   readonly leap: Readonly<Leap>;
+  /** The landing of a big drop under way, if any (land.ts): one object, rewritten each frame. */
+  readonly land: Readonly<Land>;
 }
 export interface Foot {
   /** The ankle now. */

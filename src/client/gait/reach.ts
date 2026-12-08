@@ -104,15 +104,17 @@ export const reach = (me: State) => {
   });
   const slide = sw(MOVE.SLIDE);
   if (slide > 0.002) {
-    // On the back hip: the right leg out ahead, the left foot flat by the hip, the left hand down behind.
+    // Side-on (the user, 2026-12-08, after Mirror's Edge): the left leg out ahead and across, its
+    // knee bent up toward the eye; the right folded under, its knee out to the right; the left
+    // hand down on the floor by the hip.
     const y = me.at[1];
     goals.push(
-      [J.FOOT_R, slide, R(-0.4, y + SOLE + 0.03, -0.6, pel), D(-0.3, 1, 0), flat],
-      [J.FOOT_L, slide, R(-0.2, y + SOLE, -0.3, pel), D(-1, 0.1, 0.2), flat],
+      [J.FOOT_L, slide, R(0.05, y + SOLE + 0.03, -0.52, pel), D(0.2, 1, 0), flat],
+      [J.FOOT_R, slide, R(0.28, y + SOLE, -0.12, pel), D(0.7, 0.5, -0.5), flat],
       [
         J.HAND_L,
         slide,
-        R(-0.38, y + 0.03, 0.2, pel),
+        R(-0.3, y + 0.03, 0.15, pel),
         D(-0.7, 0, 0.7),
         frame([0, -1, 0], D(-1, 0, 0)),
       ],

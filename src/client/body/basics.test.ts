@@ -100,8 +100,8 @@ describe('body', () => {
       ];
       // Forward is -z: one foot is well ahead of its hip, and both are low. The lead knee is bent
       // up toward the eye, so the leg shows in the view (2026-12-08): above its hip.
-      expect(Math.max(...legs.map(([h, f]) => ahead(h, f)))).toBeGreaterThan(0.3);
-      expect(s.pos[J.THIGH_R + 1][1]).toBeGreaterThan(s.pos[J.THIGH_R][1] + 0.15);
+      expect(Math.max(...legs.map(([h, f]) => ahead(h, f)))).toBeGreaterThan(0.2);
+      expect(s.pos[J.THIGH_L + 1][1]).toBeGreaterThan(s.pos[J.THIGH_L][1] + 0.15);
       for (const [, foot] of legs) {
         expect(s.pos[foot][1] - slide.y).toBeLessThan(0.5);
       }

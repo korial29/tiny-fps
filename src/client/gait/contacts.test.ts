@@ -248,9 +248,11 @@ describe('gait: the contacts', () => {
     expect(low[1] - floor).toBeGreaterThan(0);
     expect(low[2]).toBeGreaterThan(f.pos[J.PELVIS][2]);
     expect(high[1]).toBeGreaterThan(low[1] + 0.2);
-    // The lead leg goes out ahead, low, and nothing sinks into the floor.
-    const lead = f.pos[J.FOOT_R];
-    expect(f.pos[J.PELVIS][2] - lead[2]).toBeGreaterThan(0.6);
+    // The lead leg (the left, 2026-12-08) goes out ahead, low, and nothing sinks into the floor.
+    // Its knee is bent up toward the eye as in Mirror's Edge's slide, so that the first person
+    // sees it: the heel lands 0.45 m ahead of the pelvis at least, not a straight leg's 0.6.
+    const lead = f.pos[J.FOOT_L];
+    expect(f.pos[J.PELVIS][2] - lead[2]).toBeGreaterThan(0.45);
     expect(lead[1] - floor).toBeLessThan(0.3);
     for (let j = 0; j < JOINTS; j++) {
       expect(f.pos[j][1] - floor).toBeGreaterThan(-0.03);

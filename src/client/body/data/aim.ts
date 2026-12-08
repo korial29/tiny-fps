@@ -115,6 +115,12 @@ export const RAISED_NOSE = 2.2;
  */
 export const SLIDE_NOSE = 0.5;
 /**
+ * Where a one-handed gun goes in a slide, from its usual hold (metres right, up, ahead in the
+ * view): down to the lower right by the lead knee, as the reference's right hand (the user,
+ * 2026-12-08, Mirror's Edge's slide).
+ */
+export const SLIDE_HOLD = [0.02, -0.04, 0.02];
+/**
  * The slide's weight over which that tip goes in and out, start and width: in a few frames. Eased
  * with the weight, the screen passed the glare's angle on the way and went white for a fifth of a
  * second on the way out (2026-12-08).

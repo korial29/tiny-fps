@@ -244,9 +244,10 @@ describe('body', () => {
     });
 
     it('trail one hand low and wide in a slide', () => {
+      // The left hand goes down to the floor by the hip (2026-12-08, after Mirror's Edge).
       const [l, r] = hands(slide, watch(slide, 40));
-      expect(r[1]).toBeLessThan(l[1]);
-      expect(r[0]).toBeGreaterThan(0.3);
+      expect(l[1]).toBeLessThan(r[1]);
+      expect(l[0]).toBeLessThan(-0.3);
     });
   });
 });

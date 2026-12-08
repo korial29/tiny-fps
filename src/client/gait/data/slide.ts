@@ -2,12 +2,14 @@
 
 /**
  * A baseball slide (the user, 2026-12-08: "with the legs on the side", after Mirror's Edge): the
- * pelvis turns this far toward the folded left leg, so that the right leg reaches ahead and a
- * little across, and rolls this far onto the left hip. The spine and the chest turn back the
+ * pelvis turns this far toward the folded right leg (negative: to the right), so that the left
+ * leg reaches ahead and a little across, and rolls this far onto the right hip. The lead was the
+ * right leg; Mirror's Edge's frames show the lead thigh in the lower left and the other knee to
+ * its right (the user, 2026-12-08). The spine and the chest turn back the
  * shares of it given, so the shoulders still face the way he slides and looks.
  */
-export const SLIDE_TURN = 0.6;
-export const SLIDE_ROLL = 0.25;
+export const SLIDE_TURN = -0.6;
+export const SLIDE_ROLL = -0.25;
 export const SLIDE_BACK = [0.45, 0.45];
 /**
  * The hips lead: the pelvis takes the spring's speed times this on top of its weight, so it turns

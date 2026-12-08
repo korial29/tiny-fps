@@ -1,6 +1,6 @@
 import { CHITIN, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINT as J } from '../rig';
+import { JOINT as J, axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
@@ -18,8 +18,11 @@ import {
 } from './limbs';
 import { hips, ribs, thigh } from './body';
 import { grow, jaw, skull } from './head';
+import { dome, mottle } from './dome';
+import { folds } from './cheek';
 import { belly, hoses, teeth } from './mouth';
 import { CHITIN_X } from './data/common';
+import { LIFT, NECK } from './data/head';
 
 /** A rigid piece made at the origin of its joint's frame, then only placed (store.ts). */
 export type Make = (o: Out, at: Vec3, q: Quat) => void;
@@ -51,6 +54,10 @@ export const shell = (o: Out, from: number) => {
     }
   }
 };
+/** The head joint's turn `q` with the head's pieces tilted LIFT radians face up about it. */
+const lifted = (q: Quat) => mul(q, axis([1, 0, 0], LIFT));
+/** The head joint at `a` turned `q`, moved NECK along its frame: where the head's pieces hang from. */
+const raised = (a: Vec3, q: Quat) => turn(q, NECK as Vec3).map((v, i) => a[i] + v) as Vec3;
 /** The xenomorph's rigid pieces at `lod`, in PART's order; render.ts makes them all at the map's load. */
 export const partsOf = (lod: number): Part[] =>
   (parts[lod] ??= (
@@ -84,18 +91,27 @@ export const partsOf = (lod: number): Part[] =>
       { key: `xeno cuff ${lod} 1`, make: (o, a, q) => cuff(o, a, q, lod, 1) },
       {
         key: `xeno head ${lod}`,
-        make: (o, a, q) => {
-          const from = o.length;
+        make: (o, j, h) => {
+          const [from, a] = [o.length, raised(j, h)];
+          const q = lifted(h);
           skull(o, a, q, lod);
+          dome(o, a, q, lod);
+          mottle(o, from, a, q);
           jaw(o, a, q, lod);
+          folds(o, a, q, lod);
           belly(o, a, q, lod);
+          // Far, where the fine piece is not drawn, its tubes' mass and its neck (hoses()).
+          if (!lod) {
+            hoses(o, a, q, lod);
+          }
           grow(o, from, a, q);
         },
       },
       {
         key: `xeno fine ${lod}`,
-        make: (o, a, q) => {
-          const from = o.length;
+        make: (o, j, h) => {
+          const [from, a] = [o.length, raised(j, h)];
+          const q = lifted(h);
           teeth(o, a, q, lod);
           hoses(o, a, q, lod);
           grow(o, from, a, q);

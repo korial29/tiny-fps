@@ -10,9 +10,10 @@ describe('the xenomorph less a burst limb', () => {
     const all = beast(lod).t.length / 3;
     for (const limb of [LIMB.HEAD, LIMB.ARM_L, LIMB.ARM_R, LIMB.LEG_L, LIMB.LEG_R]) {
       const [rest, off] = tris(lod, limb);
-      // Its head is the trunk's loft run into the dome: it has a piece to lose too.
+      // Its head is the trunk's loft run up the neck: it has a piece to lose too. The dome is a
+      // rigid piece (xeno/dome.ts, 2026-12-08), so far the skin keeps nothing past the neck.
       expect(off, `limb ${limb}`).toBeGreaterThan(0);
-      expect(rest).toBeLessThan(all);
+      expect(rest).toBeLessThanOrEqual(limb == LIMB.HEAD && !lod ? all : all - 1);
       // The two sides of the cut each closed by their own fan.
       expect(rest + off).toBeGreaterThan(all);
     }

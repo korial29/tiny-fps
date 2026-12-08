@@ -271,9 +271,11 @@ const LAZY = {
   // user, 2026-12-07).
   // 98,176 B: 98,097 B measured once the runners' code (soldier/) leaves the entry too, in the
   // chunks the classes share with the weapons chunk (the user, 2026-12-07).
+  // 119,296 B: 119,113 B measured once the xenomorph's head is reshaped after a reference sculpt and
+  // a drawing (dome, side tubes, near-human teeth, cheek folds; the user, 2026-12-08); before:
   // 117,760 B: 117,720 B measured once the guns leave the entry too, in the same shared chunks (the
   // user, 2026-12-07).
-  classes: 117_760,
+  classes: 119_296,
   // The weapons' and vehicles' drawing code (weapons/weapons.ts, loaded by weapons/kit.ts next to
   // the classes' chunk) (the user, 2026-12-07).
   // 132,608 B: the guns in too (gun/, katana/sword.ts, duel/), their racks and what combat/ reads of
@@ -284,7 +286,9 @@ const LAZY = {
   // (26,634 B measured, 2026-12-07); before: 17,920 B: the tracer in too, its beams, rockets, tesla
   // and the ninja's flight, smoke and bomb fuse (17,900 B measured, 2026-12-07); before: 4,608 B:
   // 4,561 B as first built, the melee hits and the wrecks (the user, 2026-12-07).
-  weapons: 132_608,
+  // 132,736 B: 132,599 B measured with the head's shared scale and tint layer (the user,
+  // 2026-12-08); before: 132,608 B: the guns in too (see above).
+  weapons: 132_736,
   // Highline's look (highline/highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
   // 16,128 B: its traffic in too, the cars drawn each frame (city/traffic.ts; 16,063 B measured,

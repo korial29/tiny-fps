@@ -15,6 +15,7 @@ import { stance } from '../soldier/stance';
 import { backOf } from './back';
 import { elbow, heel, metatarsal, sinews, toes } from './limbs';
 import { skull } from './head';
+import { dome } from './dome';
 import { lashOf, tail } from './tail';
 import { ribs } from './body';
 import { teeth } from './mouth';
@@ -25,7 +26,8 @@ import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 import { FIN } from './data/back';
 import { FOOT_TIP } from './data/limbs';
-import { HEAD } from './data/head';
+import { LIPS } from './data/mouth';
+import { FACE_X, SHELL, TEETH } from './data/head';
 import { HOOKED } from './data/tail';
 
 const ID: Quat = [0, 0, 0, 1];
@@ -66,10 +68,14 @@ describe('the xenomorph’s skin', () => {
       const s = beast(lod);
       return Array.from({ length: s.v.length / 6 }, (_, i) => s.v.slice(i * 6, i * 6 + 3));
     };
-    const head = zs(3).filter(([, y]) => y > 1.58);
+    // The dome is a rigid piece on the head joint (dome.ts, 2026-12-08, the user: head reshaped
+    // after a reference sculpt), no longer the skin's: it reaches past the back of the head and
+    // stops at the face's edge, the face in front being skull()'s.
+    const d: number[] = [];
+    dome(d, [0, 1.62, 0], ID, 3);
+    const head = points(d);
     expect(Math.max(...head.map(p => p[2]))).toBeGreaterThan(0.3);
-    // Its dome stops at the brow: the face in front is skull()'s.
-    expect(Math.min(...head.map(p => p[2]))).toBeLessThan(-0.05);
+    expect(Math.min(...head.map(p => p[2]))).toBeGreaterThan(-1e-6);
     expect(Math.max(...zs(2).map(p => p[1]))).toBeLessThan(1.5);
   });
 });
@@ -233,8 +239,8 @@ describe('its pieces', () => {
     expect(Math.max(...r.map(p => Math.abs(p[0])))).toBeGreaterThan(0.15);
     expect(Math.max(...out(o => elbow(o, O, ID, 1)).map(p => p[2]))).toBeGreaterThan(0.1);
     expect(Math.max(...out(o => heel(o, O, ID, 1)).map(p => p[2]))).toBeGreaterThan(0.1);
-    // Its face in front: the carapace's black over the chitin, the mouth dark between steel teeth,
-    // tendons in a lighter chitin beside it.
+    // Its face in front: the carapace over the face's grey-blue chitin, the mouth dark between
+    // silver teeth, silvery lips and cords beside it.
     const sk: number[] = [];
     skull(sk, O, ID, 3);
     teeth(sk, O, ID, 3);
@@ -242,7 +248,9 @@ describe('its pieces', () => {
     // No muzzle: the front of the carapace is the furthest forward.
     expect(Math.min(...f.map(p => p[2]))).toBeLessThan(-0.1);
     const reds = new Set(Array.from({ length: sk.length / 10 }, (_, i) => sk[i * 10 + 6]));
-    expect([...reds].sort((a, b) => a - b)).toEqual([0.012, 0.02, HEAD[0], HEAD[0] * 1.45, 0.66]);
+    expect([...reds].sort((a, b) => a - b)).toEqual(
+      [0.02, LIPS[0], SHELL[0], FACE_X[0], TEETH[0]].sort((a, b) => a - b),
+    );
     // No eyes: nothing on the head glows.
     expect(sk.some((l, i) => i % 10 == 8 && l == -2)).toBe(false);
   });

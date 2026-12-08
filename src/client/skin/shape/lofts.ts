@@ -15,7 +15,6 @@ import {
   TRUNK_X,
   LEG_X,
   ARM_X,
-  CREST,
   WING,
   BOWL,
 } from '../lofts';
@@ -37,7 +36,7 @@ export const lofts = (s: Shape): Trunk => {
   let T: number[][] = [];
   let S = 0;
   const crotch: number[] = [];
-  for (const L of xeno ? [TR, LG, AR, CREST] : LOFTS) {
+  for (const L of xeno ? [TR, LG, AR] : LOFTS) {
     s.kind = KIND.BODY;
     // The eye's own arms have their rings doubled too (the user, 2026-11-09: smoother arms).
     const arm = lod == 2 && L === AR;

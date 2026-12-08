@@ -2,11 +2,12 @@ import { TAU } from '../../shared/physics';
 import { ease } from '../gun/reload';
 import { face, sheet } from '../helmet/maths';
 import type { Spot } from '../helmet/maths';
-import { GLOSS, STRIDE, cross, unit } from '../mesh';
+import { CHITIN, GLOSS, MOTTLED, STRIDE, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
-import { CREST_E, CREST_LEN, HEAD_K, HEAD_X, RIM, domeAt } from '../skin/lofts';
+import { CREST_E, HEAD_K, HEAD_X } from '../skin/lofts';
+import { CREST_LEN, RIM, domeAt } from './dome';
 import { bindOf } from '../skin/pose';
 import { room } from '../verts';
 import type { Out } from '../verts';
@@ -21,7 +22,9 @@ import {
   EDGE,
   ROLL,
   GUM,
-  HEAD,
+  FACE_X,
+  JAW_X,
+  FACE_FAR,
   DARK,
   HEAD_UP,
   EY,
@@ -29,6 +32,7 @@ import {
   EB,
   EC,
   RISE,
+  FALL,
   TOP,
   CHIN,
   HINGE,
@@ -36,12 +40,18 @@ import {
   ARC,
   FLOOR,
   JAW_STEPS,
+  JAW_H,
+  JAW_W,
+  MOUTH_W,
 } from './data/head';
 import { SIDES } from './data/common';
 
 /** The angle of the carapace's edge round the dome's section `z` behind the face, from its top (EDGE). */
 export const edgeAt = (z: number) => {
-  const v = (EDGE[1] - EY) / EB + (EDGE[2] - (EDGE[1] - EY) / EB) * ease(z / RISE);
+  const v =
+    (EDGE[1] - EY) / EB +
+    (EDGE[2] - (EDGE[1] - EY) / EB) * ease(z / RISE) -
+    (EDGE[2] - EDGE[3]) * ease((z / CREST_LEN - FALL) / (1 - FALL));
   return Math.acos(pow(v, CREST_E / 2));
 };
 
@@ -153,14 +163,15 @@ export const faceZ = (x: number, y: number) => {
   const u = Math.min(Math.abs(x) / Math.max(widthOf(y), 1e-6), 1);
   // The mouth: between the cheeks, under the upper jaw's edge, the face falls back to the throat.
   const mouth =
-    (1 - ease((Math.abs(x) - 0.036) / 0.012)) *
+    (1 - ease((Math.abs(x) - MOUTH_W) / 0.012)) *
     ease((GUM - y) / 0.007) *
     (1 - ease((-0.1 - y) / 0.01));
   const d = curve(DEPTH, y);
   // The cheeks beside the mouth cut back under the carapace (the user, 2026-11-24: smaller
-  // cheeks): past the mouth's corners the face falls back toward the dome's edge, the jaws a
-  // narrow block under the wider dome.
-  const cheek = 1 - 0.75 * ease((Math.abs(x) - 0.038) / 0.02) * ease((-0.012 - y) / 0.012);
+  // cheeks; 2026-12-08, the user: head reshaped after a reference sculpt; lips drawn back off the
+  // teeth): past the mouth's corners the face falls back toward the dome's edge.
+  const cheek =
+    1 - 0.75 * ease((Math.abs(x) - MOUTH_W - 0.002) / 0.02) * ease((-0.012 - y) / 0.012);
   const low = -(d + (curve(THROAT, y) - d) * mouth) * Math.sqrt(1 - u * u) * cheek;
   const dome = -EC * Math.sqrt(Math.max(0, 1 - reach(x, y) ** 2));
   return (
@@ -195,7 +206,7 @@ export const arcAt = (a: number): Vec3 => {
   return [ARC[0] * Math.sin(a), jawY(z), z];
 };
 /** The mandible's half height where it is `x` out from the middle: deepest at the chin. */
-export const jawH = (x: number) => 0.011 + 0.008 * Math.exp(-((x / 0.027) ** 2));
+export const jawH = (x: number) => JAW_H[0] + JAW_H[1] * Math.exp(-((x / JAW_H[2]) ** 2));
 
 /**
  * Its face, eyeless: over EDGE the front of its glossy carapace, one smooth ellipsoid with the
@@ -283,8 +294,13 @@ export const skull = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const tri = (p: [number, number][], s: Spot[]) => {
     const [u, v] = [0, 1].map(k => (p[0][k] + p[1][k] + p[2][k]) / 3);
     const [x, y] = xy(u, v);
-    const deep = y < GUM - 0.008 && Math.abs(x) < 0.039;
-    face(out, v < je / ny ? SHELL : deep ? DARK : HEAD, v < je / ny ? GLOSS : -1, s);
+    const deep = y < GUM - 0.008 && Math.abs(x) < MOUTH_W + 0.003;
+    face(
+      out,
+      v < je / ny ? SHELL : deep ? DARK : lod ? FACE_X : FACE_FAR,
+      v < je / ny ? GLOSS : deep || !lod ? -1 : CHITIN,
+      s,
+    );
   };
   for (let j = 0; j < ny; j++) {
     for (let i = 0; i < nx; i++) {
@@ -372,7 +388,7 @@ export const jaw = (out: Out, head: Vec3, q: Quat, lod: number) => {
     const [a, b] = [pts[Math.max(i - 1, 0)], pts[Math.min(i + 1, last)]];
     const t = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
     const side = unit(cross(t, JAW_UP));
-    const [w, h] = [0.008 + 0.005 * Math.exp(-((p[0] / 0.03) ** 2)), jawH(p[0])];
+    const [w, h] = [JAW_W[0] + JAW_W[1] * Math.exp(-((p[0] / JAW_W[2]) ** 2)), jawH(p[0])];
     // Its underside does not climb to the hinge with the jaw's own slope (the user, 2026-11-24:
     // fuller, filling the space toward the head): each section reaches down to a line nearly
     // level from under the chin to the jaw's angle, under the cheek.
@@ -390,5 +406,10 @@ export const jaw = (out: Out, head: Vec3, q: Quat, lod: number) => {
     });
   });
   const back = turn(q, [0, 0, 1]);
-  sheet([[[on(at, q, pts[0]), back]], ...rings, [[on(at, q, pts[last]), back]]], HEAD, -1, out);
+  sheet(
+    [[[on(at, q, pts[0]), back]], ...rings, [[on(at, q, pts[last]), back]]],
+    lod ? JAW_X : FACE_FAR,
+    lod ? MOTTLED : -1,
+    out,
+  );
 };

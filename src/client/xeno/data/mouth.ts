@@ -1,4 +1,5 @@
 // The xenomorph's mouth and belly as numbers (mouth.ts builds them): metres in the head's frame unless said.
+import type { Vec3 } from '../../mesh';
 
 /**
  * The chitin under its carapace (the user, 2026-11-24: glossy black from the eyes' line up), on the
@@ -6,11 +7,109 @@
  * carapace. At the face's edge it is no further out than the face's rim, which covers it.
  */
 export const BELLY = 0.003;
+/**
+ * Its colour, plain (2026-12-08, the user: head reshaped after a reference sculpt; no scaly band
+ * between the dome's rim and the tubes): the tubes' dark blue-grey; it was the chitin's (HEAD).
+ */
+export const BELLY_X = [0.075, 0.088, 0.11];
 
-/** An incisor down the tooth (the user, 2026-11-25): how far along it, the half width (of its width `w`) and half thickness (of `t`) there. */
-export const INCISOR = [
-  [0, 0.36, 0.5],
-  [0.72, 0.5, 0.32],
-  [0.92, 0.46, 0.22],
-  [1, 0.3, 0.12],
+/**
+ * Its teeth (2026-12-08, the user: near-human teeth, short incisors; supersedes the fangs of the
+ * reference sculpt, as the human incisors of 2026-11-25): lips drawn back, two rows bared, how many
+ * above and below, the upper row's half width at the gum and the lower row's half angle round the
+ * mandible's arc (radians).
+ */
+export const TEETH_ROW = { upper: 12, lower: 12, half: 0.047, arc: 1.4 };
+/**
+ * A tooth of each kind, short and blunt as a man's scaled to the head: an incisor, flat edged; a
+ * canine, a little longer, its tip rounded; a premolar or molar, short and broad, flat. Its length
+ * and its radius (metres), and whether its tip is rounded.
+ */
+export const TOOTH: [number, number, boolean][] = [
+  [0.011, 0.0042, false],
+  [0.0135, 0.0038, true],
+  [0.0075, 0.0046, false],
+];
+/** The kind of each tooth from the middle of a row out: two incisors, a canine, then the molars. */
+export const KINDS = [0, 0, 1, 2, 2, 2];
+/** How high the lower gum, bared, rises over the mandible's top to the teeth's roots (2026-12-08). */
+export const GUM_RISE = 0.008;
+/** The lower teeth's size, a share of the upper's. */
+export const LOWER = 0.85;
+/**
+ * The strands across each cheek, from the upper lip and the cheek down to the lower jaw: the upper
+ * end's distance out from the middle and height on the face, the share of the ramus the lower end
+ * is on from the hinge, and the radius at the ends.
+ */
+export const STRANDS = [
+  [0.044, -0.026, 0.85, 0.0019],
+  [0.05, -0.02, 0.62, 0.0018],
+  [0.056, -0.014, 0.4, 0.0017],
+];
+/** How far the strands sag at their middles, metres. */
+export const SAG = 0.008;
+/**
+ * The lips' and the gums' colour, glossy on MOTTLED, a neutral silvery grey (2026-12-08, the user: head reshaped after a reference
+ * sculpt; a silvery grey sheen, they were the near black sinew), and the cheeks' folds' (lighter,
+ * silvery highlighted).
+ */
+export const [LIPS, BONE_X] = [
+  [0.3, 0.3, 0.31],
+  [0.26, 0.26, 0.27],
+];
+
+/**
+ * The ribbed tubes under its dome (hoses(), 2026-12-08, the user: head reshaped after a reference
+ * sculpt; a deep mass of ribbed tubes from cheek to nape): how many each side and the steps along
+ * each at each level of detail (far, near, own, close), their radius, where they start behind the
+ * face's edge (metres) and end (a share of the dome's length), how far round the dome's section the
+ * lowest one lies (radians from its top) and the highest one under the carapace's edge, and how
+ * bright the shader paints them; at the cheek they are packed in `fan` of the band they spread
+ * over behind, and they end where the dome's rear tucks down over them, far back, under its bent
+ * rear (2026-12-08).
+ */
+export const HOSES = {
+  count: [0, 4, 4, 6],
+  steps: [0, 12, 12, 28],
+  r: 0.0135,
+  from: 0.005,
+  to: 0.8,
+  low: 2.55,
+  under: -0.05,
+  fan: 0.6,
+  shade: 1.35,
+};
+
+/**
+ * Far, its tubes' mass each side (hoses()): its radius, then its neck, from under the dome down
+ * (metres in the head's frame), and its radius (2026-12-08, the user: no hollow over a thin neck).
+ */
+export const FAR: [number, Vec3[], number] = [
+  0.03,
+  [
+    [0, -0.03, 0.04],
+    [0, -0.17, 0.06],
+  ],
+  0.035,
+];
+
+/**
+ * The bony folds on each cheek (folds() in cheek.ts, 2026-12-08, the user: head reshaped after a
+ * reference sculpt; bony folds on the cheek between the mouth and the ribbed tubes): each a ridge
+ * laid on the face from its upper end, beside the mouth's corner under the carapace's edge, down
+ * and out toward the jaw's angle, bowed out of the face: [x, y] of its upper end and of its lower
+ * one (the face's frame), how far it bows out (metres) and its radius at the middle.
+ */
+export const FOLDS: [number[], number[], number, number][] = [
+  [[0.048, -0.02], [0.054, -0.088], 0.006, 0.0075],
+  [[0.057, -0.014], [0.064, -0.08], 0.008, 0.009],
+  [[0.066, -0.01], [0.072, -0.068], 0.008, 0.0095],
+  [[0.074, -0.01], [0.078, -0.052], 0.006, 0.008],
+];
+/** The steps along each fold and round it, at each level of detail (far, near, own, close). */
+export const FOLD_STEPS = [
+  [0, 0],
+  [6, 5],
+  [6, 5],
+  [12, 8],
 ];

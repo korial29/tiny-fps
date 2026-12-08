@@ -54,6 +54,13 @@ export const WALNUT = -0.45;
  */
 export const GLOSS = -1.12;
 /**
+ * A glossy shell in colours of its own (the xenomorph's mottled dome, its lips and cheek folds, 2026-12-08, the user: head
+ * reshaped after a reference sculpt): within GLOSS's band of the fragment shader, so it keeps the
+ * clear coat and the sharp highlight, but out of the vertex shader's narrower one, where a player's
+ * GLOSS pieces all take the livery's one colour.
+ */
+export const MOTTLED = -1.106;
+/**
  * The layer of gold (the ninja's shoulder pads, the user, 2026-11-13: it must shine): polished
  * metal's sharp highlight, and the sky reflected in it tinted by its own colour (SHINE's, barely
  * tinted, turned yellow olive under a blue sky).

@@ -70,6 +70,25 @@ export const strand = (
 };
 
 /**
+ * A round-ended strand along the curve `p` (t from 0 to 1, in the frame of `at` and `q`), `r(t)`
+ * thick, over `k` steps and `n` sides: the cheeks' folds and the cords across them.
+ */
+export const traced = (
+  out: Out,
+  at: Vec3,
+  q: Quat,
+  k: number,
+  p: (t: number) => Vec3,
+  r: (t: number) => number,
+  n: number,
+  col: number[],
+  layer = -1,
+) => {
+  const ts = Array.from({ length: k + 1 }, (_, i) => i / k);
+  strand(out, at, q, ts.map(p), ts.map(r), n, col, layer, true, [0, 0, 1]);
+};
+
+/**
  * Its rib cage on the chest joint, standing out of a starved trunk in a lighter chitin: five pairs of ribs from the
  * spine round to the breastbone, each sloping down toward the front, the lower ones shorter, and
  * the keel of the breastbone down the middle. Each row: the height at the spine, the half width and
@@ -89,6 +108,8 @@ export const tubed = (
   axis: Vec3 | Vec3[] = [1, 0, 0],
   /** How bright the shader paints it: its green, 1 its usual grey. */
   shade = 1,
+  /** Its layer: TUBE, or TUBE_BLUE for the head's tinted ones. */
+  layer = TUBE,
 ) => {
   const from = out.length;
   strand(out, at, q, pts, radii, n, SINEW, -1, true, axis);
@@ -122,7 +143,7 @@ export const tubed = (
     }
     a[i + 6] = along;
     a[i + 7] = shade;
-    a[i + 8] = TUBE;
+    a[i + 8] = layer;
   }
 };
 

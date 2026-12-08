@@ -204,6 +204,7 @@ const act = (
   const busy =
     p.mode === MODE.HANG ||
     p.mode === MODE.CLIMB ||
+    p.mode === MODE.ROLL ||
     (p.mode === MODE.SWIM && !kit.xeno) ||
     onChain(p.mode);
   // The katana's swing runs down, but stays at the top of a cut's wind-up while FIRE is held there:

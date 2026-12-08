@@ -205,8 +205,9 @@ describe('collisions', () => {
     }
     expect(on).toBe(true);
     expect(BODY_H).toBeGreaterThan(STEP_H);
-    // And off the far side, down to the ground.
-    walk(q, 120, KEY.FORWARD, 0, [body]);
+    // And off the far side, down to the ground: the jump still buffered takes him 4 m over it, a
+    // big drop he lands hard from (ROLL_DROP), and is up again HARD_TICKS later.
+    walk(q, 150, KEY.FORWARD, 0, [body]);
     expect(q.z).toBeLessThan(-RB - PLAYER_R);
     expect(q.y).toBe(0);
     expect(q.mode).toBe(MODE.GROUND);

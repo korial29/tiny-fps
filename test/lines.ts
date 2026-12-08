@@ -1,7 +1,7 @@
 // Test helper: the lines of ROOFTOPS, each flown with the real physics by a small pilot. A line
 // starts where the one before it ends (or anywhere on its roof) and ends standing on its target.
 import { dashKeys } from '../src/client/play/input';
-import { KEY } from '../src/shared/types';
+import { KEY, MODE } from '../src/shared/types';
 import { EAST, NORTH, SOUTH } from './pilot';
 import type { Sim } from './pilot';
 
@@ -70,12 +70,16 @@ export const chasm = (
   );
 };
 
-/** C to E: a jump east across the 3 m alley, to the roof 4.4 m down. */
-export const alleyCE = (s: Sim): void => {
+/**
+ * C to E: a jump east across the 3 m alley, to the roof 4.4 m down: a big drop, which lands hard,
+ * or rolls with `roll` (crouch held through the fall), then runs on until standing.
+ */
+export const alleyCE = (s: Sim, roll = false): void => {
   s.goTo(16, 24.5);
   s.goTo(23.6, 24.5);
   s.step(FORWARD | JUMP, EAST);
-  s.until(p => p.ground, FORWARD, EAST, 200);
+  s.until(p => p.ground, FORWARD | (roll ? CROUCH : 0), EAST, 200);
+  s.until(p => p.mode === MODE.GROUND, FORWARD, EAST, 60);
 };
 
 /** E: the 2.0 m ledge box, from its north face, caught and climbed. */

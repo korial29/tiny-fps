@@ -157,6 +157,13 @@ export const MODE = {
   /** The ninja pulled to the wall his kusarigama's chain caught (ninja/grapple.ts), and hanging there by it. */
   TOW: 10,
   DANGLE: 11,
+  /**
+   * The roll out of a big drop (ROLL_DROP), crouch pressed before the touchdown (ROLL_WINDOW): low,
+   * the speed kept (up to the sprint's), no jump, dash or shot for ROLL_TICKS, then running.
+   */
+  ROLL: 12,
+  /** A big drop taken on the feet: the speed cut (HARD_KEEP), a stagger at a walk, no jump or dash, for HARD_TICKS. */
+  HARD: 13,
 } as const;
 
 /**
@@ -182,6 +189,10 @@ export const EV = {
   SLIDE_END: 512,
   /** Fell under the kill floor and was put back at a spawn: the host drops a carried flag. */
   RESPAWN: 1024,
+  /** A landing from a big drop rolled out (MODE.ROLL). */
+  ROLL: 2048,
+  /** A landing from a big drop taken on the feet (MODE.HARD). */
+  HARD: 4096,
 } as const;
 
 /** One client step: what the player held during 1 / TICK_HZ s, and where they looked. */
@@ -238,6 +249,11 @@ export interface PlayerState {
   /** Ticks left in which a jump still works after walking off an edge, and in which a press is kept. */
   coyote: number;
   buffer: number;
+  /**
+   * Ticks left in which a landing from a big drop rolls (ROLL_WINDOW): set while crouch is held in
+   * the air, counting down once it is let go. Absent reads 0.
+   */
+  tuck?: number;
   /** KEY.JUMP, KEY.DASH and KEY.USE as held in the last step, to tell a press from a hold. */
   held: number;
   /** Health, 0 to HP_MAX. */

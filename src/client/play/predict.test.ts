@@ -426,7 +426,7 @@ describe('prediction against the room', () => {
     lines.ledgeBC(s);
     lines.chasm(s, 'F');
     lines.chasm(s, 'C', { sprint: true, double: 40 });
-    lines.alleyCE(s);
+    lines.alleyCE(s, true);
     lines.ledgeE(s);
     lines.wallrunE(s);
     lines.slideE(s);
@@ -435,13 +435,16 @@ describe('prediction against the room', () => {
   })();
 
   it('flies a course that uses every move: a guard, so the run below is not a trivial one', () => {
-    // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xenomorph's, SWIM Landfall's sea.
+    // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xenomorph's, SWIM
+    // Landfall's sea, TOW and DANGLE the kusarigama's; a big drop rolls here, and lands hard in the
+    // run of its own below.
+    const off: number[] = [MODE.RIDE, MODE.CLING, MODE.SWIM, MODE.TOW, MODE.DANGLE, MODE.HARD];
     expect([...COURSE.modes].sort()).toEqual(
       Object.values(MODE)
-        .filter(m => m !== MODE.RIDE && m !== MODE.CLING && m !== MODE.SWIM && m < MODE.TOW)
+        .filter(m => !off.includes(m))
         .sort(),
     );
-    expect(COURSE.ev).toBe(Object.values(EV).reduce((a, b) => a | b, 0) & ~EV.RESPAWN);
+    expect(COURSE.ev).toBe(Object.values(EV).reduce((a, b) => a | b, 0) & ~(EV.RESPAWN | EV.HARD));
     expect(COURSE.low).toBeGreaterThan(7.9);
     expect(COURSE.inputs.length).toBeGreaterThan(2000);
   });
@@ -456,6 +459,24 @@ describe('prediction against the room', () => {
       expect(r.differing, `${name} lag`).toEqual([]);
       // With a lag the replay had work to do: the host state was behind the predicted one.
       expect(r.behind, `${name} lag`).toBeGreaterThanOrEqual(name === 'none' ? 0 : 0.1);
+    }
+  }, 60_000);
+
+  it('agrees with the host exactly on a big drop landed hard, under every lag', () => {
+    const s = Sim.at(world, 0);
+    lines.gapAB(s);
+    lines.ledgeBC(s);
+    lines.alleyCE(s);
+    // A guard: the drop landed hard, and the run went on after it.
+    expect(s.modes.has(MODE.HARD)).toBe(true);
+    expect(s.ev & EV.HARD).toBe(EV.HARD);
+    expect(s.p.mode).toBe(MODE.GROUND);
+    for (const [name, lag] of LAGS) {
+      const r = race(lag, s.inputs);
+      expect(r.worst, `${name} lag`).toBe(0);
+      expect(r.end, `${name} lag`).toBe(0);
+      expect(r.final, `${name} lag`).toBe(0);
+      expect(r.differing, `${name} lag`).toEqual([]);
     }
   }, 60_000);
 

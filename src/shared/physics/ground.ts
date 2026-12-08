@@ -3,7 +3,11 @@ import {
   AIR_ACCEL,
   AIR_SPEED,
   CROUCH_SPEED,
+  HARD_SPEED,
+  HARD_TICKS,
   LOW_H,
+  ROLL_LOCK,
+  ROLL_TICKS,
   SLIDE_DECEL,
   SLIDE_END_SPEED,
   SLIDE_MIN_SPEED,
@@ -25,6 +29,10 @@ import type { Ctl } from './control';
 /** On the floor: jump, crouch, slide, stand up, and the speed. */
 export const onGround = (p: PlayerState, w: World, c: Ctl, burst: boolean): void => {
   const low = (c.keys & KEY.CROUCH) !== 0;
+  if (p.mode === MODE.ROLL || p.mode === MODE.HARD) {
+    land(p, w, c, low);
+    return;
+  }
   if (p.buffer > 0 && (p.mode === MODE.GROUND || canStand(p, w))) {
     p.ev |= p.mode === MODE.SLIDE ? EV.SLIDE_END : 0;
     enter(p, MODE.AIR);
@@ -91,4 +99,24 @@ export const air = (p: PlayerState, w: World, c: Ctl, burst: boolean): void => {
   p.vx += c.wx * AIR_ACCEL * DT;
   p.vz += c.wz * AIR_ACCEL * DT;
   cap(p, Math.max(before, AIR_SPEED));
+};
+
+/**
+ * A big drop's landing (modes.ts big()): the roll carries its speed straight on, and is jumped out
+ * of from ROLL_LOCK ticks on; the hard landing staggers at HARD_SPEED, with no jump. Neither dashes.
+ * Then up, running, or low if crouch is held or there is no room to stand.
+ */
+const land = (p: PlayerState, w: World, c: Ctl, low: boolean): void => {
+  const roll = p.mode === MODE.ROLL;
+  if (roll && p.t >= ROLL_LOCK && p.buffer > 0 && canStand(p, w)) {
+    enter(p, MODE.AIR);
+    leap(p, c.kit.jump);
+    return;
+  }
+  if (!roll) {
+    steer(p, unwalled(p, w, c, PLAYER_H), HARD_SPEED);
+  }
+  if (p.t + 1 >= (roll ? ROLL_TICKS : HARD_TICKS)) {
+    enter(p, !low && canStand(p, w) ? MODE.GROUND : MODE.CROUCH);
+  }
 };

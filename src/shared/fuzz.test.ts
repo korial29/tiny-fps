@@ -8,6 +8,7 @@ import { encodeSnapshot } from './protocol/encode';
 import { EV, MODE } from './types';
 import type { PlayerState, SnapPlayer } from './types';
 import { build } from './world';
+import { onFloor } from './physics/state';
 import { IDLE } from '../../test/teams';
 
 const world = build(ROOFTOPS);
@@ -63,9 +64,7 @@ describe('random play on ROOFTOPS', () => {
         expect(p.y, label).toBeGreaterThan(ROOFTOPS.floor - 3);
         // The ranges the wire gives each field.
         expect(Object.values(MODE), label).toContain(p.mode);
-        expect(p.ground, label).toBe(
-          p.mode === MODE.GROUND || p.mode === MODE.SLIDE || p.mode === MODE.CROUCH,
-        );
+        expect(p.ground, label).toBe(onFloor(p.mode));
         expect(p.t, label).toBeLessThanOrEqual(255);
         expect(p.wall, label).toBeLessThanOrEqual(4);
         expect(
@@ -76,6 +75,7 @@ describe('random play on ROOFTOPS', () => {
         expect(p.dash, label).toBeLessThanOrEqual(DASH_COOLDOWN);
         expect(p.coyote, label).toBeLessThanOrEqual(7);
         expect(p.buffer, label).toBeLessThanOrEqual(7);
+        expect(p.tuck ?? 0, label).toBeLessThanOrEqual(255);
         // Hanging and climbing have a ledge; nothing else does.
         expect(p.edge > 0, label).toBe(p.mode === MODE.HANG || p.mode === MODE.CLIMB);
         // What the snapshot carries is the state, exactly: a host and a client that start from
@@ -97,10 +97,12 @@ describe('random play on ROOFTOPS', () => {
       }
     }
     // The run went through every mode and every event, or it proves little.
-    // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xenomorph's, SWIM Landfall's sea.
+    // Every mode a runner gets into on foot: RIDE is a rover's seat, CLING the xenomorph's, SWIM
+    // Landfall's sea, TOW and DANGLE the ninja's chain.
+    const off: number[] = [MODE.RIDE, MODE.CLING, MODE.SWIM, MODE.TOW, MODE.DANGLE];
     expect([...seen].sort()).toEqual(
       Object.values(MODE)
-        .filter(m => m !== MODE.RIDE && m !== MODE.CLING && m !== MODE.SWIM && m < MODE.TOW)
+        .filter(m => !off.includes(m))
         .sort(),
     );
     expect(events).toBe(Object.values(EV).reduce((a, b) => a | b, 0));

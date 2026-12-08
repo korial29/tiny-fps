@@ -4,6 +4,7 @@ import {
   DASH_EXIT_SPEED,
   DASH_TICKS,
   JUMP_BUFFER_TICKS,
+  ROLL_WINDOW,
   SPRINT_SPEED,
 } from '../constants/movement';
 import { MAX_PITCH } from '../constants/core';
@@ -81,6 +82,10 @@ export const move = (
     // The press tick uses one: a press stays good for JUMP_BUFFER_TICKS steps after it.
     p.buffer = JUMP_BUFFER_TICKS + 1;
   }
+  // Crouch held in the air keeps a big drop's roll ready; let go, it stays so ROLL_WINDOW ticks.
+  if (p.mode === MODE.AIR && i.keys & KEY.CROUCH) {
+    p.tuck = ROLL_WINDOW + 1;
+  }
   if (stumbling) {
     p.stun--;
   }
@@ -129,6 +134,7 @@ export const move = (
   }
   p.t = p.mode === before ? Math.min(255, p.t + 1) : p.t;
   p.buffer = Math.max(0, p.buffer - 1);
+  p.tuck = Math.max(0, (p.tuck ?? 0) - 1);
   if (p.mode === MODE.AIR && before === MODE.AIR) {
     p.coyote = Math.max(0, p.coyote - 1);
   }

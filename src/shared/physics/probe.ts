@@ -8,17 +8,22 @@ import {
   GRAB_REACH,
   HANG_H,
   JUMP_BUFFER_TICKS,
+  ROLL_MIN_SPEED,
+  ROLL_TICKS,
+  ROLL_WINDOW,
+  SPRINT_SPEED,
   WALL_REACH,
 } from '../constants/movement';
 import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
 import { CLING_HOLD } from '../constants/health';
+import { MODE } from '../types';
 import type { PlayerState } from '../types';
 import { near } from '../world';
 import type { Brush, World } from '../world';
 import { DT, SKIN, TOUCH, forward, f32, TOWARD } from './maths';
 import type { Pos } from './maths';
-import { span, clear } from './collision';
-import { gravity } from './state';
+import { span, clear, floorAt } from './collision';
+import { big, gravity } from './state';
 
 /**
  * The axis of a side (0 for x, 2 for z, the index into a brush corner) and the sign toward it,
@@ -134,6 +139,41 @@ export const over = (p: PlayerState, w: World): boolean => {
     const depth = sign > 0 ? c - b.min[a] : b.max[a] - c;
     return f32(b.max[1]) === p.edge && co >= b.min[o] && co <= b.max[o] && depth >= CLIMB_INSET;
   });
+};
+
+/**
+ * Whether the player falls onto the floor under him within ROLL_WINDOW / 2 ticks, from a big drop
+ * (big()) for a class jumping at `jump`, with that floor running on along his way for `room` ticks
+ * of the roll at his speed (up to the sprint's): the moment to press crouch and roll (MODE.ROLL),
+ * as the bots do. The whole roll by default; ROLL_LOCK when a jump will take him out of it; false
+ * for any floor. On a floor too short for it the roll would carry him off: he lands hard instead.
+ */
+export const rollSoon = (
+  p: PlayerState,
+  w: World,
+  jump: number,
+  room: number | false = ROLL_TICKS,
+): boolean => {
+  if (p.mode !== MODE.AIR || p.vy >= 0) {
+    return false;
+  }
+  const [floor] = span(p, w, PLAYER_H);
+  const [h, g, t] = [p.y - floor, gravity(w), (ROLL_WINDOW / 2) * DT];
+  if (h > -p.vy * t + 0.5 * g * t * t || !big(Math.sqrt(p.vy * p.vy + 2 * g * h), w, jump)) {
+    return false;
+  }
+  if (room === false) {
+    return true;
+  }
+  const v = Math.hypot(p.vx, p.vz);
+  const run = Math.max(ROLL_MIN_SPEED, Math.min(v, SPRINT_SPEED)) * room * DT;
+  const [dx, dz] = v > 0.1 ? [p.vx / v, p.vz / v] : forward(p.yaw);
+  for (let d = 0.5; d <= run + PLAYER_R; d += 0.5) {
+    if (Math.abs(floorAt(w, p.x + dx * d, p.z + dz * d, floor + STEP_H) - floor) > STEP_H) {
+      return false;
+    }
+  }
+  return true;
 };
 
 /** Whether the player will be back on a floor within the jump buffer: a press now is kept for it. */

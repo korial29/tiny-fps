@@ -53,7 +53,12 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
       yaw: fromTurn(v.getUint16(o + 29)),
       pitch: fromPitch(v.getInt16(o + 31)),
       ack: v.getUint16(o + 33),
-      ground: m === MODE.GROUND || m === MODE.SLIDE || m === MODE.CROUCH,
+      ground:
+        m === MODE.GROUND ||
+        m === MODE.SLIDE ||
+        m === MODE.CROUCH ||
+        m === MODE.ROLL ||
+        m === MODE.HARD,
       mode: m,
       wall: (mode >> 3) & 7,
       jumps: (mode >> 6) & 1,
@@ -135,6 +140,7 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
       tubes: v.getUint8(o + 74) >> 5,
       loading: v.getUint8(o + 75) & 63,
       volley: v.getUint8(o + 75) >> 6,
+      tuck: v.getUint8(o + 76),
     });
   }
   const rovers: Rover[] = [];

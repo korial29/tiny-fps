@@ -7,7 +7,8 @@
 //
 // window.shots:
 //   reset(set?, speed?)       the runner back at his place; `speed` m/s makes him run on (0: on the spot)
-//   render(cam, steps)        `steps` frames of 1/60 s on the fake clock, then the picture as a PNG data URL
+//   fps(n)                    the fake clock's step, 1/n s (60 by default)
+//   render(cam, steps)        `steps` frames of the clock's step on the fake clock, then the picture as a PNG data URL
 //   cam is { orbit: { away, fov, deg, eye, at, zoom } } round the runner (as the turntable's views),
 //   or { eye: [x, y, z], at: [x, y, z], fov } anywhere in the map; fov in degrees.
 // A fake clock (performance.now, Date.now) is advanced 1/60 s a frame by hand: every picture is the
@@ -57,7 +58,7 @@ const mapKey = cfg.map ?? (role === ROLE.ASTRONAUT ? 'tranquility' : 'highline')
 const body = cfg.body ?? 0;
 const color = cfg.color ?? '#e23b3b';
 const [w, h] = [cfg.w ?? 800, cfg.h ?? 450];
-const dt = 1 / 60;
+let dt = 1 / 60;
 
 const canvas = document.getElementById('gl') as HTMLCanvasElement;
 canvas.width = w;
@@ -139,6 +140,9 @@ const step = (cam: Cam) => {
 
 const shots = {
   reset,
+  fps: (n: number) => {
+    dt = 1 / n;
+  },
   render: (cam: Cam, steps = 30) => {
     for (let i = 0; i < steps; i++) {
       step(cam);

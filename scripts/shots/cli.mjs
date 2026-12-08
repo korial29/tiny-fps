@@ -11,6 +11,7 @@ import { isDirty, shortSha } from './git.mjs';
 import { ensureRef } from './ref.mjs';
 import { diffDirs } from './diff.mjs';
 import { buildSheet } from './sheet.mjs';
+import { composeMotion, renderFrames } from './motion.mjs';
 import { parseSet, renderStills } from './run.mjs';
 import { serveStatic, startVite } from './server.mjs';
 
@@ -61,6 +62,55 @@ const main = async () => {
       : await startVite(root, port);
     stops.push(server.stop);
     const t0 = Date.now();
+    if (o.frames) {
+      const opts = {
+        count: +o.frames,
+        fps: +(o.fps ?? 60),
+        speed: +(o.speed ?? 7),
+        warmup: +(o.warmup ?? 60),
+        size,
+        set,
+      };
+      const info = { sha: shortSha(root), dirty: isDirty(root) };
+      let refSide;
+      if (o.ref) {
+        const ref = ensureRef(root, cache, o.ref);
+        console.log(
+          `ref ${o.ref} ${ref.sha.slice(0, 7)}: ${ref.cached ? 'cached' : `built in ${ref.ms} ms`}`,
+        );
+        refSide = {
+          server: await serveStatic(ref.dir, port + 1),
+          info: { name: o.ref, sha: ref.sha },
+        };
+        stops.push(refSide.server.stop);
+      }
+      for (const name of names) {
+        const dir = join(runDir, 'motion', name);
+        const sides = [];
+        if (refSide) {
+          const r = await renderFrames(browser, refSide.server.url, target, name, {
+            ...opts,
+            dir: join(dir, 'ref'),
+          });
+          sides.push({ kind: 'ref', info: refSide.info, files: r.files });
+          console.log(`${name} (ref): ${opts.count} frames in ${r.ms} ms`);
+        }
+        const b = await renderFrames(browser, server.url, target, name, {
+          ...opts,
+          dir: join(dir, 'branch'),
+        });
+        sides.push({ kind: 'branch', info, files: b.files });
+        console.log(`${name}: ${opts.count} frames in ${b.ms} ms`);
+        for (const p of composeMotion(sides, join(runDir, name), {
+          fps: opts.fps,
+          width: +(o['sheet-width'] ?? 800),
+        })) {
+          console.log(p);
+        }
+      }
+      console.log(`${Date.now() - t0} ms in all; run ${runDir}`);
+      return;
+    }
     const shots = await renderStills(
       browser,
       server.url,

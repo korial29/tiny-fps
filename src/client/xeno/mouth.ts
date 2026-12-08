@@ -1,6 +1,6 @@
 import { face } from '../helmet/maths';
 import type { Spot } from '../helmet/maths';
-import { SHINE, unit } from '../mesh';
+import { MOTTLED, SHINE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -13,6 +13,7 @@ import { strand, traced, tubed } from './body';
 import { JAW_UP, arcAt, edgeAt, faceZ, jawH, ramusAt, round } from './head';
 import {
   BELLY,
+  BELLY_X,
   FANG,
   FANG_HOOK,
   HOSES,
@@ -23,7 +24,7 @@ import {
   LIPS,
   SAG,
 } from './data/mouth';
-import { GUM, HEAD, TEETH, HEAD_UP, ARC } from './data/head';
+import { GUM, TEETH, HEAD_UP, ARC } from './data/head';
 import { SIDES, TUBE_BLUE } from './data/common';
 
 export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
@@ -56,8 +57,8 @@ export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
   for (let k = 0; k < K; k++) {
     for (let i = 0; i < N + 2; i++) {
       const [a, b, c, d] = [rows[k][i], rows[k][i + 1], rows[k + 1][i + 1], rows[k + 1][i]];
-      face(out, HEAD, -1, [a, b, c]);
-      face(out, HEAD, -1, [a, c, d]);
+      face(out, BELLY_X, -1, [a, b, c]);
+      face(out, BELLY_X, -1, [a, c, d]);
     }
   }
 };
@@ -129,7 +130,7 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
     band.map(x => 0.0034 - 0.0016 * (x / (half + 0.004)) ** 2),
     SIDES[0][lod],
     LIPS,
-    SHINE,
+    MOTTLED,
     true,
     [0, 0, 1],
   );
@@ -147,7 +148,7 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
     lip.map(p => 0.003 - 0.001 * (p[0] / ARC[0]) ** 2),
     SIDES[0][lod],
     LIPS,
-    SHINE,
+    MOTTLED,
     true,
     [0, 1, 0],
   );
@@ -175,7 +176,7 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
         k => r0 * (1 - 0.5 * Math.sin(Math.PI * k)),
         SIDES[0][lod],
         LIPS,
-        SHINE,
+        MOTTLED,
       );
     }
   }

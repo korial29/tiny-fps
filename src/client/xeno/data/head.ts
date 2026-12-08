@@ -66,6 +66,13 @@ export const HEAD = CHITIN_X;
  * the tubes and folds under the dome hiding where it meets the neck's.
  */
 export const FACE_X = [0.11, 0.125, 0.155];
+/**
+ * Far, its face's and its jaw's, plain (no chitin's sky sheen): a dark grey as they read close
+ * (2026-12-08: a saturated blue blob at a distance).
+ */
+export const FACE_FAR = [0.1, 0.104, 0.112];
+/** Its lower jaw's, lighter: lit from above, its underside read as a dark wedge (2026-12-08). */
+export const JAW_X = [0.17, 0.19, 0.22];
 export const [DARK, TEETH] = [
   [0.02, 0.02, 0.025],
   // Steel bright (the user, 2026-11-16: metal teeth); silver-white, polished (2026-12-08, the
@@ -121,7 +128,8 @@ export const GAPE = 0.45;
 // Its lower row inside the upper one, which overlaps it in front (2026-12-08).
 export const ARC = [0.04, 0.04, -0.072];
 /** The height of the mandible's underside, under the chin and at the hinges: a strong jaw (2026-12-08). */
-export const FLOOR = [-0.152, -0.118];
+// Rounder and tapering back to the neck (2026-12-08): higher at the hinges.
+export const FLOOR = [-0.142, -0.096];
 /** The mandible's half height (jawH()): at its ends, how much deeper at the chin, and over what half width. */
 export const JAW_H = [0.016, 0.013, 0.034];
 /** And its half width at the ends and how much wider at the chin: a large, long jaw (2026-12-08). */
@@ -129,7 +137,7 @@ export const JAW_W = [0.01, 0.006, 0.03];
 
 /** The jaw's steps at each level of detail: along each ramus, round its arc, and round its section. */
 export const JAW_STEPS = [
-  [1, 4, 4],
+  [2, 6, 5],
   [2, 8, 6],
   [2, 8, 6],
   [4, 16, 10],

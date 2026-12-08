@@ -23,6 +23,8 @@ import {
   ROLL,
   GUM,
   FACE_X,
+  JAW_X,
+  FACE_FAR,
   DARK,
   HEAD_UP,
   EY,
@@ -295,8 +297,8 @@ export const skull = (out: Out, head: Vec3, q: Quat, lod: number) => {
     const deep = y < GUM - 0.008 && Math.abs(x) < MOUTH_W + 0.003;
     face(
       out,
-      v < je / ny ? SHELL : deep ? DARK : FACE_X,
-      v < je / ny ? GLOSS : deep ? -1 : CHITIN,
+      v < je / ny ? SHELL : deep ? DARK : lod ? FACE_X : FACE_FAR,
+      v < je / ny ? GLOSS : deep || !lod ? -1 : CHITIN,
       s,
     );
   };
@@ -406,8 +408,8 @@ export const jaw = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const back = turn(q, [0, 0, 1]);
   sheet(
     [[[on(at, q, pts[0]), back]], ...rings, [[on(at, q, pts[last]), back]]],
-    FACE_X,
-    CHITIN,
+    lod ? JAW_X : FACE_FAR,
+    lod ? CHITIN : -1,
     out,
   );
 };

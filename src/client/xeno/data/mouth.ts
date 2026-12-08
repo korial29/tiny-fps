@@ -6,6 +6,11 @@
  * carapace. At the face's edge it is no further out than the face's rim, which covers it.
  */
 export const BELLY = 0.003;
+/**
+ * Its colour, plain (2026-12-08, the user: head reshaped after a reference sculpt; no scaly band
+ * between the dome's rim and the tubes): the tubes' dark blue-grey; it was the chitin's (HEAD).
+ */
+export const BELLY_X = [0.075, 0.088, 0.11];
 
 /**
  * Its teeth (2026-12-08, the user: head reshaped after a reference sculpt; lips drawn back, teeth
@@ -40,13 +45,13 @@ export const STRANDS = [
 /** How far the strands sag at their middles, metres. */
 export const SAG = 0.008;
 /**
- * The lips' and the gums' colour, on SHINE (2026-12-08, the user: head reshaped after a reference
+ * The lips' and the gums' colour, glossy on MOTTLED, a neutral silvery grey (2026-12-08, the user: head reshaped after a reference
  * sculpt; a silvery grey sheen, they were the near black sinew), and the cheeks' folds' (lighter,
  * silvery highlighted).
  */
 export const [LIPS, BONE_X] = [
-  [0.3, 0.32, 0.36],
-  [0.24, 0.26, 0.3],
+  [0.3, 0.3, 0.31],
+  [0.26, 0.26, 0.27],
 ];
 
 /**
@@ -65,7 +70,7 @@ export const HOSES = {
   from: 0.005,
   to: 0.7,
   low: 2.55,
-  under: -0.01,
+  under: -0.05,
   fan: 0.6,
   shade: 1.35,
 };

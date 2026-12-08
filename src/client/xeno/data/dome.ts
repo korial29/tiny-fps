@@ -9,7 +9,12 @@
  * behind the face's middle and height over it, its half length ahead of the centre and behind it,
  * and its half height.
  */
-export const EGG = { back: 0.12, up: 0.0, fore: 0.2, aft: 0.33, half: 0.105 };
+export const EGG = { back: 0.12, up: 0.0, fore: 0.2, aft: 0.28, half: 0.105 };
+/**
+ * The exponent of its rear half, 2 an ellipse (2026-12-08, the user: head reshaped after a
+ * reference sculpt; a blunt, fully rounded egg end, it tapered to a point), its rear 5 cm shorter.
+ */
+export const EGG_END = 2.8;
 export const TILT = 0.32;
 /** How wide the egg is for its height (before HEAD_X narrows the head), and its widest half width. */
 export const [EGG_W, EGG_WMAX] = [1.05, 0.108];

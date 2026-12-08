@@ -1,6 +1,6 @@
 // The bony folds on the xenomorph's cheeks, between its mouth and the ribbed tubes under its dome
 // (2026-12-08, the user: head reshaped after a reference sculpt).
-import { SHINE } from '../mesh';
+import { MOTTLED } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
@@ -35,7 +35,7 @@ export const folds = (out: Out, head: Vec3, q: Quat, lod: number) => {
         t => r * (0.35 + 0.65 * Math.sin(Math.PI * t) ** 0.6),
         n,
         BONE_X,
-        SHINE,
+        MOTTLED,
       );
     }
   }

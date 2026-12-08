@@ -21,6 +21,7 @@ import {
   DUSK,
   DOME_STEPS,
   EGG,
+  EGG_END,
   EGG_W,
   EGG_WMAX,
   MOTTLE_DARK,
@@ -37,8 +38,10 @@ const FACE_Y = 1.62 + HEAD_UP + EY;
 /** The egg's outline in the head's frame: (z, y) points round it, from its level layout turned by TILT. */
 const OUTLINE = Array.from({ length: 1024 }, (_, i): [number, number] => {
   const a = (i / 1024) * 2 * Math.PI;
-  const s = EGG.back + (Math.cos(a) > 0 ? EGG.aft : EGG.fore) * Math.cos(a);
-  const y = EGG.up + EGG.half * Math.sin(a);
+  // Its rear half a superellipse of exponent EGG_END: a blunt, fully rounded end.
+  const e = 2 / (Math.cos(a) > 0 ? EGG_END : 2);
+  const s = EGG.back + (Math.cos(a) > 0 ? EGG.aft : EGG.fore) * pow(Math.cos(a), e);
+  const y = EGG.up + EGG.half * pow(Math.sin(a), e);
   const [c, n] = [Math.cos(TILT), Math.sin(TILT)];
   return [s * c + y * n, y * c - s * n];
 });

@@ -278,7 +278,8 @@ const LAZY = {
   classes: 119_296,
   // The weapons' and vehicles' drawing code (weapons/weapons.ts, loaded by weapons/kit.ts next to
   // the classes' chunk) (the user, 2026-12-07).
-  // 136,192 B: raised 2026-12-08 for the landings pass 2 (open palms, the hard landing's squat,
+  // 137,216 B: raised 2026-12-08 for the wall jump (its push-off legs, hand and camera kick,
+  // 136,763 B measured, the user's agreement); before: 136,192 B: raised 2026-12-08 for the landings pass 2 (open palms, the hard landing's squat,
   // 135,698 B measured, the user's agreement); before: 135,680 B: raised 2026-12-08 for the landings of a big drop (the roll and the hard landing's
   // body and hands, 135,307 B measured, the user's agreement); before: 134,144 B: raised 2026-12-08
   // for the parkour animation clips (the jump's body and hands, 133,905 B measured, the user's
@@ -292,9 +293,9 @@ const LAZY = {
   // 4,561 B as first built, the melee hits and the wrecks (the user, 2026-12-07).
   // 132,736 B: 132,599 B measured with the head's shared scale and tint layer (the user,
   // 2026-12-08); before: 132,608 B: the guns in too (see above).
-  // 136,320 B: plus the parkour animation clips (the jump's body and hands, +1,536 B over master's
+  // 137,344 B: plus the parkour animation clips (the jump's body and hands, +1,536 B over master's
   // 132,736 B, the user's agreement, 2026-12-08).
-  weapons: 136_320,
+  weapons: 137_344,
   // Highline's look (highline/highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
   // 16,128 B: its traffic in too, the cars drawn each frame (city/traffic.ts; 16,063 B measured,

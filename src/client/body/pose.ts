@@ -17,7 +17,9 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { ID } from '../render/store';
-import { AWAY, SURFACED, BEHIND, DROP, X, Y, Z, clamp, dist, inv } from './constants';
+import { AWAY, POLE, SURFACED, BEHIND, DROP, X, Y, Z, clamp, dist, inv } from './constants';
+import { keepWrist } from './wrist';
+import { WRIST_FROM } from './data/wrist';
 import { CANNON_STEADY } from './fingers';
 import { HANDS, along, outOf, overLying, reach, shrug, trunkOf, upright } from './reach';
 import { FALL_STEP, LYING_FALL, LYING_RISE, LYING_TOP, SLIDE_SEAT } from './data/reach';
@@ -27,6 +29,7 @@ import { clasp } from './wield';
 import type { BodyState } from './state';
 import { holster, blade } from './aim';
 import { unseen } from './land';
+import { headOf } from './head';
 import { finishPose } from './pose-finish';
 import { poseHand } from './pose-hands';
 import type { HandCtx } from './pose-hands';
@@ -152,9 +155,18 @@ export const poseOf =
     // The head goes to the camera, the planted feet stay where they are.
     const s0 = solve(q);
     const ahead: Vec3 = [-Math.sin(yaw), 0, -Math.cos(yaw)];
-    const nose = add(s0.pos[J.HEAD], spin(s0.rot[J.HEAD], NOSE));
+    // The camera goes on the nose of the head held level: turned about the vertical as the head
+    // is (the twist of its rotation about y), not bowed. A head bowing to look down drops the eyes,
+    // but the camera keeps the eye's height (shared/physics), so the bowed nose put on it lifted
+    // the whole body: 10 cm at the lowest look, the feet off the floor, the shoulders and the cut
+    // neck at the camera's height and cut by the near plane (the user, 2026-12-08: looking down,
+    // the view went through the body, the Hunter's most).
+    const [, hy, , hw] = s0.rot[J.HEAD];
+    const nose = add(s0.pos[J.HEAD], spin(axis(Y, 2 * Math.atan2(hy, hw)), NOSE));
+    // On the simulation's eye: the camera's own head tilt (headOf()) leaves the body standing; the
+    // hands and what they hold stay with the camera, as a gun held before the eyes does.
     const shift = sub(
-      eye,
+      sub(eye, headOf(st)),
       along(nose, [-ahead[0] * BEHIND, -DROP, -ahead[2] * BEHIND], st.w.plant),
     );
     // In a slide the body sits back and down from the eye (SLIDE_SEAT), so the chest drops out of
@@ -234,15 +246,46 @@ export const poseOf =
     // The katana by its hands too, its pommel left low against the chest.
     const clear = held && away ? along(away, keep(LYING_RISE), over(held[0], keep, away)) : st.lift;
     // The gun hand's wrist: the grip is 8 cm along the fingers from it and 2 cm toward the palm.
-    const [gp, ga] = holster(st);
     /** The weapon in hand by kind, for its button: the gun, the katana, the rail gun, the rifle. */
     const pk = st.me?.wield ? 1 : st.me ? kindOf(st.me) : 0;
     // The grip's tilt in the hand: a long gun's is its own (tiltOf()), but not the Hunter's, whose
     // cannon and disc only borrow the rail gun's and the rifle's flags.
     const tilt = st.hunter ? TILT : tiltOf(pk);
-    const fh = [0, 1, 2].map(i => tilt[1] * ga[2][i] - tilt[0] * ga[1][i]) as Vec3;
     const [far, palm] = holdOf(st.hunter ? 0 : pk);
-    const wrist = [0, 1, 2].map(i => gp[i] - far * fh[i] + palm * ga[0][i]) as Vec3;
+    const grip = (): [Vec3, Vec3[], Vec3, Vec3] => {
+      const [gp, ga] = holster(st);
+      const fh = [0, 1, 2].map(i => tilt[1] * ga[2][i] - tilt[0] * ga[1][i]) as Vec3;
+      return [gp, ga, fh, [0, 1, 2].map(i => gp[i] - far * fh[i] + palm * ga[0][i]) as Vec3];
+    };
+    let [gp, ga, fh, wrist] = grip();
+    // Aiming low the gun goes where the arm can take it with the wrist within a man's bend
+    // (keepWrist()): down and out ahead of the chest, the elbow opening, rather than the hand
+    // bent back on the forearm (the user, 2026-12-08). Not the Hunter's cannon, disc or wrist
+    // laser, nor the ninja's or the xenomorph's throws, which are not held in that grip; the ninja's
+    // bow is. Nor the flak shotgun, whose arm folds on purpose short of its grip (`slip` below):
+    // its wrist needs that fold redone.
+    const kept =
+      st.w.gun > ON &&
+      !sw &&
+      !st.xeno &&
+      !flaked &&
+      !(st.ninja && (st.me?.rifled || st.me?.railed || st.me?.sided)) &&
+      !(st.hunter && (st.me?.railed || st.me?.flaked || st.me?.rifled))
+        ? keepWrist(
+            s.pos[J.ARM_R],
+            add(eye, turn(wrist)),
+            turn(ga[0]),
+            turn(fh),
+            turn(POLE),
+            dist(s.pos[J.ARM_R], s.pos[J.FOREARM_R]),
+            dist(s.pos[J.FOREARM_R], s.pos[J.HAND_R]),
+            smooth(clamp(-pitch / WRIST_FROM)),
+          )
+        : undefined;
+    if (kept) {
+      st.lift = add(st.lift, view(mix([0, 0, 0], kept[0], st.w.gun)));
+      [gp, ga, fh, wrist] = grip();
+    }
     // The flak shotgun's hand is further out on its thick stock than on a long gun's grip: the arm
     // folds as if it were not, so that the gun kicks and opens where it does.
     const slip =
@@ -335,6 +378,7 @@ export const poseOf =
       ga,
       fh,
       wrist,
+      elbow: kept && st.w.gun > ON ? kept[1] : undefined,
       slip,
       fu,
       fc,

@@ -300,7 +300,9 @@ const LAZY = {
   // measured, +5,632 B over master's 132,736 B, the user's agreement, 2026-12-08).
   // 138,496 B: +128 B for the slide pose and the weapon hold in the slide (body/, gait/slide.ts;
   // 138,413 B measured, the user's agreement, 2026-12-08).
-  weapons: 138_496,
+  // 139,136 B: +640 B for the first-person head pivot and wrist limits (body/head.ts, wrist.ts; 139,039 B
+  // measured, the user, 2026-12-08: first-person head pivot and wrist limits).
+  weapons: 139_136,
   // Highline's look (highline/highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
   // 16,128 B: its traffic in too, the cars drawn each frame (city/traffic.ts; 16,063 B measured,

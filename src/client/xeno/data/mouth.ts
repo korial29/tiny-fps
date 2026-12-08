@@ -17,7 +17,7 @@ export const BELLY = 0.003;
 export const TEETH_ROW = { upper: 12, lower: 12, half: 0.047, arc: 1.4, front: 0.022 };
 /** A fang's length at the corners and how much longer at the front, then its root's radius the same way. */
 export const UPPER_FANG = [0.013, 0.029, 0.0028, 0.0026];
-export const LOWER_FANG = [0.01, 0.019, 0.0026, 0.0018];
+export const LOWER_FANG = [0.012, 0.022, 0.0026, 0.0019];
 /** A fang down its length: how far along, and its radius as a share of its root's. */
 export const FANG = [
   [0, 1],
@@ -33,10 +33,20 @@ export const FANG_HOOK = 0.28;
  * is on from the hinge, and the radius at the ends.
  */
 export const STRANDS = [
-  [0.04, -0.022, 0.92, 0.0022],
-  [0.046, -0.016, 0.72, 0.002],
-  [0.052, -0.01, 0.5, 0.0019],
-  [0.057, -0.004, 0.3, 0.0017],
+  [0.044, -0.026, 0.85, 0.0019],
+  [0.05, -0.02, 0.62, 0.0018],
+  [0.056, -0.014, 0.4, 0.0017],
+];
+/** How far the strands sag at their middles, metres. */
+export const SAG = 0.008;
+/**
+ * The lips' and the gums' colour, on SHINE (2026-12-08, the user: head reshaped after a reference
+ * sculpt; a silvery grey sheen, they were the near black sinew), and the cheeks' folds' (lighter,
+ * silvery highlighted).
+ */
+export const [LIPS, BONE_X] = [
+  [0.3, 0.32, 0.36],
+  [0.24, 0.26, 0.3],
 ];
 
 /**
@@ -54,10 +64,10 @@ export const HOSES = {
   r: 0.0135,
   from: 0.005,
   to: 0.7,
-  low: 2.85,
-  under: 0.04,
-  fan: 0.4,
-  shade: 1.25,
+  low: 2.55,
+  under: -0.01,
+  fan: 0.6,
+  shade: 1.35,
 };
 
 /**

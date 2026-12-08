@@ -48,7 +48,9 @@ export const LIP = 0.004;
  * dome's length on it sinks to EDGE[3] at its end, the dome's rear tucked down over the tubes.
  */
 export const EDGE = [-0.021, -0.004, 0.22, -0.7];
-export const [RISE, ROLL, FALL] = [0.13, 0.0048, 0.45];
+// The rolled rim thinner (2026-12-08, the user: head reshaped after a reference sculpt; the dome
+// flowing into the ribbed tubes, no separate lip): it was 0.0048.
+export const [RISE, ROLL, FALL] = [0.13, 0.0028, 0.45];
 /** The height of the upper jaw's edge on the face, the throat under it (its jaws, further down). */
 export const GUM = -0.026;
 /**
@@ -108,7 +110,7 @@ export const CHIN = EY - EB;
  * the hinges.
  */
 // Lower (2026-12-08): the jaw hangs low at the front with little gape, its teeth near upright.
-export const HINGE: Vec3 = [0.05, -0.05, -0.02];
+export const HINGE: Vec3 = [0.05, -0.07, -0.02];
 // Shut (the user, 2026-11-24: its mouth closed), it was 0.42, 0.8 before, gaping. Parted
 // (2026-12-08, the user: head reshaped after a reference sculpt; lips drawn back, teeth bared):
 // the lower fangs' tips reach up to the upper ones'.
@@ -116,11 +118,14 @@ export const GAPE = 0.45;
 // A narrow mouth (the user, 2026-11-24), then a large one (2026-12-08, the user: head reshaped
 // after a reference sculpt): the arc as wide as the upper row of teeth. Its front flush with the
 // face over it.
-export const ARC = [0.044, 0.04, -0.08];
+// Its lower row inside the upper one, which overlaps it in front (2026-12-08).
+export const ARC = [0.04, 0.04, -0.072];
 /** The height of the mandible's underside, under the chin and at the hinges: a strong jaw (2026-12-08). */
-export const FLOOR = [-0.13, -0.1];
+export const FLOOR = [-0.152, -0.118];
 /** The mandible's half height (jawH()): at its ends, how much deeper at the chin, and over what half width. */
-export const JAW_H = [0.013, 0.01, 0.03];
+export const JAW_H = [0.016, 0.013, 0.034];
+/** And its half width at the ends and how much wider at the chin: a large, long jaw (2026-12-08). */
+export const JAW_W = [0.01, 0.006, 0.03];
 
 /** The jaw's steps at each level of detail: along each ramus, round its arc, and round its section. */
 export const JAW_STEPS = [

@@ -20,3 +20,5 @@ export const SIDES = [
  */
 export const TUBE_BLUE = -1.193;
 export const TUBE_TINT = [0.16, 0.19, 0.26];
+/** The silvery light added on their crests (2026-12-08: bright edges). */
+export const TUBE_CREST = [0.24, 0.26, 0.3];

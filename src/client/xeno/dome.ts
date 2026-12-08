@@ -17,6 +17,7 @@ import type { Out } from '../verts';
 import { on } from './common';
 import {
   BLEND,
+  CROWN,
   DUSK,
   DOME_STEPS,
   EGG,
@@ -146,7 +147,9 @@ export const mottle = (o: Out, from: number, at: Vec3, q: Quat) => {
     const n =
       0.6 * fbm(z + 9, y + 9, MOTTLE_SEED, 4) + 0.4 * fbm(x + 9, z * 1.3 + 9, MOTTLE_SEED + 7, 3);
     const vein = 1 - Math.abs(Math.sin((z + 2.5 * n) * 2.1));
-    const t = Math.min(1, ease((n - 0.38) / 0.24) * 0.9 + 0.3 * vein ** 6);
+    // Larger and lighter patches over the upper half and the front (CROWN).
+    const up = CROWN[0] * ease((p[1] - CROWN[1]) / CROWN[2]);
+    const t = Math.min(1, ease((n - 0.42 - up) / 0.12) + 0.3 * vein ** 6);
     const [r, g, b] = [0, 1, 2].map(
       j => (MOTTLE_DARK[j] + (MOTTLE_LIGHT[j] - MOTTLE_DARK[j]) * t) * Math.max(dusk, 0.3),
     );

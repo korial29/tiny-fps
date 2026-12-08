@@ -15,7 +15,7 @@ import {
   TWILL,
 } from '../../mesh';
 import { MAX_LIGHTS } from '../lights';
-import { TUBE_BLUE, TUBE_TINT } from '../../xeno/data/common';
+import { TUBE_BLUE, TUBE_CREST, TUBE_TINT } from '../../xeno/data/common';
 import { STEEL_GLSL, STEEL_SHEEN, STEEL_SPEC } from '../../ninja/steel';
 import { N as PRINT_TEXELS, SPAN } from '../prints';
 import { FADE_DEPTH, FADE_FRAG_HEAD, FADE_PIXEL } from '../../instances/glsl';
@@ -229,7 +229,7 @@ h+=fa*.00022*smoothstep(0.,.45,ed)+fb*.00005*gn;
 kg=(1.-.5*gv)*(.5+mo);}
 float kr=FL(step(abs(L-(${TUBE})),.005)),rr=0.;
 if(kr>0.){float u=C.x*200.,fr=1.-smoothstep(.15,.4,fwidth(u));rr=smoothstep(.15,.6,abs(fract(u)-.5)*2.);
-c=mix(vec3(.3,.305,.315),vec3(${TUBE_TINT.join(',')}),step(L,${TUBE_BLUE + 0.0015}))*mix(.8,.5+.75*rr,fr)*C.y;h+=fr*.0005*rr;rr=mix(.6,rr,fr);}
+float tb=step(L,${TUBE_BLUE + 0.0015});c=mix(vec3(.3,.305,.315),vec3(${TUBE_TINT.join(',')}),tb)*mix(.8,.5+.75*rr,fr)*C.y+tb*fr*rr*rr*rr*vec3(${TUBE_CREST.join(',')});h+=fr*.0005*rr;rr=mix(.6,rr,fr);}
 #ifdef NINJA
 float kw=clamp((L+1.)/(${WEAVE}+1.),0.,1.)*step(-1.,L)*step(L,-.5);
 if(kw>0.){vec3 gx=dFdx(Rp),gy=dFdy(Rp),w3=abs(cross(gx,gy));vec2 q=(w3.x>max(w3.y,w3.z)?Rp.zy:w3.y>w3.z?Rp.xz:Rp.xy)*${PITCH}.,i=floor(q),f=(q-i-.5)*3.1416;float fw=1.-smoothstep(.35,1.,max(length(gx),length(gy))*${PITCH}.),v=step(.5,mod(i.x+i.y,2.)),th=mix(cos(f.y)*(.55+.45*cos(f.x)),cos(f.x)*(.55+.45*cos(f.y)),v);

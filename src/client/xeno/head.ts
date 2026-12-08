@@ -39,6 +39,7 @@ import {
   FLOOR,
   JAW_STEPS,
   JAW_H,
+  JAW_W,
   MOUTH_W,
 } from './data/head';
 import { SIDES } from './data/common';
@@ -385,7 +386,7 @@ export const jaw = (out: Out, head: Vec3, q: Quat, lod: number) => {
     const [a, b] = [pts[Math.max(i - 1, 0)], pts[Math.min(i + 1, last)]];
     const t = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
     const side = unit(cross(t, JAW_UP));
-    const [w, h] = [0.008 + 0.005 * Math.exp(-((p[0] / 0.03) ** 2)), jawH(p[0])];
+    const [w, h] = [JAW_W[0] + JAW_W[1] * Math.exp(-((p[0] / JAW_W[2]) ** 2)), jawH(p[0])];
     // Its underside does not climb to the hinge with the jaw's own slope (the user, 2026-11-24:
     // fuller, filling the space toward the head): each section reaches down to a line nearly
     // level from under the chin to the jaw's angle, under the cheek.

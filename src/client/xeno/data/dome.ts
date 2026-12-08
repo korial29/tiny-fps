@@ -24,10 +24,12 @@ export const BLEND = 0.15;
  * from how far behind the head joint and how far under it, over what span, metres).
  */
 export const [MOTTLE_DARK, MOTTLE_LIGHT] = [
-  [0.065, 0.075, 0.072],
-  [0.28, 0.315, 0.305],
+  [0.06, 0.072, 0.066],
+  [0.58, 0.63, 0.56],
 ];
-export const [MOTTLE_K, MOTTLE_SEED] = [11, 41];
+export const [MOTTLE_K, MOTTLE_SEED] = [9, 41];
+/** How much lighter the marbling is on the dome's upper half and front: its share, from what height over the head joint, over what span (metres). */
+export const CROWN = [0.4, 0.05, 0.1];
 export const DUSK = { rear: 0.35, low: 0.35, z: 0.12, y: 0.03, span: 0.25 };
 
 /** The dome's rings along it and points round each, at each level of detail (far, near, own, close). */

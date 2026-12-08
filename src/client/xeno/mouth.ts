@@ -9,7 +9,7 @@ import { bindOf } from '../skin/pose';
 import type { Out } from '../verts';
 import { on } from './common';
 import { ease } from '../shape/ease';
-import { SINEW, strand, traced, tubed } from './body';
+import { strand, traced, tubed } from './body';
 import { JAW_UP, arcAt, edgeAt, faceZ, jawH, ramusAt, round } from './head';
 import {
   BELLY,
@@ -20,6 +20,8 @@ import {
   STRANDS,
   TEETH_ROW,
   UPPER_FANG,
+  LIPS,
+  SAG,
 } from './data/mouth';
 import { GUM, HEAD, TEETH, HEAD_UP, ARC } from './data/head';
 import { SIDES, TUBE_BLUE } from './data/common';
@@ -126,8 +128,8 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
     band.map(x => gum(x, 0.0016)),
     band.map(x => 0.0034 - 0.0016 * (x / (half + 0.004)) ** 2),
     SIDES[0][lod],
-    SINEW,
-    -1,
+    LIPS,
+    SHINE,
     true,
     [0, 0, 1],
   );
@@ -144,8 +146,8 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
     }),
     lip.map(p => 0.003 - 0.001 * (p[0] / ARC[0]) ** 2),
     SIDES[0][lod],
-    SINEW,
-    -1,
+    LIPS,
+    SHINE,
     true,
     [0, 1, 0],
   );
@@ -167,12 +169,13 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
         k => {
           const bow = Math.sin(Math.PI * k);
           return [0, 1, 2].map(
-            j => a[j] + (b[j] - a[j]) * k + [s * 0.003, -0.004, 0][j] * bow,
+            j => a[j] + (b[j] - a[j]) * k + [s * 0.003, -SAG, 0][j] * bow,
           ) as Vec3;
         },
         k => r0 * (1 - 0.5 * Math.sin(Math.PI * k)),
         SIDES[0][lod],
-        SINEW,
+        LIPS,
+        SHINE,
       );
     }
   }

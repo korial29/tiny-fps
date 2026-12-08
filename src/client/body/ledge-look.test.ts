@@ -116,7 +116,7 @@ describe('looking down from a ledge hang in first person', () => {
 });
 
 describe('the first-person hands on a ledge', () => {
-  it('lie on the top palm down, the fingers ahead, within a wrist and a forearm', () => {
+  it('grip the top, the fingers ahead, within a wrist and a forearm', () => {
     for (const pitch of [0, -0.8, -1.55]) {
       let n = 0;
       hang(ROLE.MARINE, 0, pitch, (_eye, _out, _p, s) => {
@@ -125,12 +125,15 @@ describe('the first-person hands on a ledge', () => {
           [J.HAND_L, -1],
           [J.HAND_R, 1],
         ]) {
-          // The back of the hand (its x, mirrored on the left) up; the fingers (its -y) into the top,
-          // toward the wall (the run is along -x) and splayed a little out, not in.
+          // The back of the hand (its x, mirrored on the left) up and toward the eye; the fingers
+          // (its -y) into the top, toward the wall (the run is along -x), tipped up off it, not into
+          // it, and splayed a little out, not in.
           const back = turn(s.rot[hand], [sd, 0, 0]);
           const fingers = turn(s.rot[hand], [0, -1, 0]);
-          expect(back[1]).toBeGreaterThan(0.9);
-          expect(-fingers[0]).toBeGreaterThan(0.85);
+          expect(back[1]).toBeGreaterThan(0.6);
+          expect(back[0]).toBeGreaterThan(0.3);
+          expect(-fingers[0]).toBeGreaterThan(0.6);
+          expect(fingers[1]).toBeGreaterThan(0.3);
           // The view's right is -z here: a hand on the right points its fingers right of ahead.
           expect(-fingers[2] * sd).toBeGreaterThan(0);
         }

@@ -1,6 +1,7 @@
 // The first person's hands on a ledge (clip/ledge.ts): thrown up past the top and onto it, the left
-// a beat before the right, open; on the hang flat on the top at the lip, the fingers curled over
-// it, the wrists bent back and the forearms coming up from the view's lower corners; pressed flat
+// a beat before the right, open; on the hang the heels of the palms on the lip, the backs of the
+// hands to the eye and the fingers straight ahead, the forearms coming up from the view's lower
+// corners; pressed flat
 // through the climb, held where they are on the top as the eye rises over them, so that they go
 // down the view and out of it. They are held in the world, not the view: looking down, the hands
 // stay on the top, the arm follows (its elbow down and out), and the wrist bends no further than
@@ -25,6 +26,7 @@ import {
 import { frame } from '../gait/maths';
 import { ease, span } from '../shape/ease';
 import { mix, sub, unit } from '../mesh';
+import { across } from './reach';
 import type { Vec3 } from '../mesh';
 import { mul, slerp, solve } from '../rig';
 import type { Pose, Quat } from '../rig';
@@ -98,9 +100,9 @@ const limit = (q: Quat, max: number): Quat => {
 };
 
 /**
- * The hand of the arm `arm` (posed in `q`, side `sd`) flat on the top, the back of the hand up
- * and the fingers straight into it, `k` of the way (the user, 2026-12-08: the fingers forward,
- * the palms flat, not turned in). The hand's turn about the forearm's line goes to the forearm,
+ * The hand of the arm `arm` (posed in `q`, side `sd`) on the top, the back of the hand up and
+ * toward the eye and the fingers straight ahead into it, tipped up OVER_EDGE, `k` of the way (the
+ * user, 2026-12-08: the fingers forward, the palms flat, not turned in). The hand's turn about the forearm's line goes to the forearm,
  * as the radius rolls over the ulna, rather than to the wrist; the wrist keeps only its bend off
  * the forearm, within WRIST_MAX.
  */
@@ -112,12 +114,14 @@ export const ledgeWrist = (st: BodyState, q: Pose, arm: number, sd: number, r: V
   const out = SPLAY * HAND_APART * sd;
   const lip = PLAYER_R + GRAB_GAP - LIP_SHORT;
   const way = unit([n[0] * lip + t[0] * out, 0, n[2] * lip + t[2] * out]);
-  const [c, d] = [Math.cos(OVER_EDGE), -Math.sin(OVER_EDGE)];
+  // Laid flat for the press-out, the eye rising over the hands.
+  const tip = OVER_EDGE * (1 - ease(span(st.gait.ledge.u, PRESS[0], PRESS[1])));
+  const [c, d] = [Math.cos(tip), -Math.sin(tip)];
   const fingers: Vec3 = [way[0] * c, d, way[2] * c];
   const fore = solve(q).rot[arm + 1];
   // frame(the back of the hand's side, the fingers' line): the back of the right hand is its +x,
-  // the left's its -x (the frames are mirrored), so [0, sd, 0] puts both backs up.
-  const rel: Quat = mul(inv(fore), frame([0, sd, 0], fingers));
+  // the left's its -x (the frames are mirrored), so up (square to the fingers) puts both backs up.
+  const rel: Quat = mul(inv(fore), frame(unit(across([0, sd, 0], fingers)), fingers));
   // Its turn about the forearm's line (local y) apart from its bend off that line.
   const tw = Math.hypot(rel[1], rel[3]);
   const twist: Quat = tw > 1e-6 ? [0, rel[1] / tw, 0, rel[3] / tw] : ID;

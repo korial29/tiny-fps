@@ -170,11 +170,11 @@ export const EYE_CLIMB: Clip = {
  */
 export const VIEW_THROW = [0.24, 0.16, 0.48];
 /**
- * The fingers' curl (0 open, 1 a fist): open as they are thrown, curled over the edge on the hang,
- * flat as the hands press on the top.
+ * The fingers' curl (0 open, 1 a fist): open as they are thrown, nearly open on the hang (the hand
+ * tipped up on its heel, OVER_EDGE), flat as the hands press on the top.
  */
 export const CURL_THROW = 0;
-export const CURL_HANG = 0.25;
+export const CURL_HANG = 0.08;
 export const CURL_PRESS = 0.12;
 /** The climb's way over which the fingers flatten for the press-out. */
 export const PRESS = [0.25, 0.55];
@@ -190,8 +190,10 @@ export const SPLAY = 0.75;
 /** How far the hand turns about the forearm's line (the forearm's roll, radians). */
 export const ROLL_MAX = 1.5;
 /**
- * The hand's pitch on the top, radians down (negative: up): its heel on the lip, the knuckles a
- * little up and the fingers curled down onto the top (CURL_HANG), as a hand grips an edge. The eye
- * is a few centimetres over the hands: a hand lying flat showed only its edge, the fingers end-on.
+ * First person, the hand's pitch on the top, radians down (negative: up): the heel of the palm on
+ * the lip, the hand tipped up on it, its back to the eye and the fingers pointing ahead up the
+ * view, as Mirror's Edge draws its hands on a ledge (the user, 2026-12-08). The eye is a few
+ * centimetres over the hands: a hand lying flat on the top showed only its knuckles, the fingers
+ * end-on, and they show from about 35 degrees up.
  */
-export const OVER_EDGE = -0.2;
+export const OVER_EDGE = -0.75;

@@ -64,6 +64,31 @@ describe('a jump of the body', () => {
     expect(p[2] - q[2]).toBeGreaterThan(0.2);
   });
 
+  it('keeps the push-off leg straight just after the take-off', () => {
+    const { frames, leaps, at } = jump(9);
+    const [hip, knee, ankle] =
+      leaps[at(0)].side > 0 ? [J.THIGH_R, J.SHIN_R, J.FOOT_R] : [J.THIGH_L, J.SHIN_L, J.FOOT_L];
+    const len = (f: Frame, a: number, b: number) => Math.hypot(...sub(f.pos[a], f.pos[b]));
+    for (const s of [0.07, 0.1, 0.13]) {
+      const f = frames[at(s)];
+      expect(len(f, hip, ankle)).toBeGreaterThan(0.97 * (len(f, hip, knee) + len(f, knee, ankle)));
+    }
+  });
+
+  it('reaches the lead foot ahead and takes the landing in the legs, the feet on the floor', () => {
+    const { frames, leaps, at } = jump(9);
+    const lead = leaps[at(0)].side > 0 ? J.FOOT_L : J.FOOT_R;
+    const f = frames[at(FLIGHT) - 1];
+    // Yaw 0 faces -z: the foot ahead of the pelvis.
+    expect(f.pos[J.PELVIS][2] - f.pos[lead][2]).toBeGreaterThan(0.25);
+    for (let i = at(FLIGHT) - 1; i < at(FLIGHT) + 5; i++) {
+      for (const j of [J.FOOT_L, J.FOOT_R]) {
+        expect(local(frames[i], j)[1]).toBeLessThan(0.13);
+        expect(local(frames[i], j)[1]).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it('reaches for the floor as it nears, and lets go after the landing with no jump', () => {
     const { frames, leaps, at } = jump(9);
     expect(leaps[at(FLIGHT / 2)].reach).toBe(0);
@@ -102,12 +127,23 @@ describe('a jump in first person', () => {
     expect(leapHand(s, 1, 0)[1]).toBeCloseTo(leapHand(s, -1, 0)[1], 9);
   });
 
-  it('keeps the free hand out of the aim with a weapon, and lowers both before the floor', () => {
+  it('keeps the free hand out of the aim with a weapon, and lowers it partly before the floor', () => {
     const l = leaps[at(0.2)];
     const [free, armed] = [leapHand(l, -l.side, 0).slice(), leapHand(l, -l.side, 1).slice()];
-    expect(armed[0]).toBeGreaterThan(free[0] + 0.05);
+    expect(armed[0]).toBeGreaterThan(free[0] + 0.04);
     expect(armed[1]).toBeLessThan(free[1]);
-    expect(leapHand(leaps[at(FLIGHT) - 1], -l.side, 0)[1]).toBeLessThan(free[1] - 0.15);
+    // Before the floor it comes down, but stays in the lower view: forward of the eye, not under it.
+    const low = leapHand(leaps[at(FLIGHT) - 1], -l.side, 0);
+    expect(low[1]).toBeLessThan(free[1] - 0.04);
+    expect(low[1] / low[2]).toBeGreaterThan(-0.75);
+    // Through the flight both hands keep in the lower view, spread out to the sides.
+    for (let s = 0.14; s < FLIGHT; s += 0.05) {
+      for (const sd of [-1, 1]) {
+        const h = leapHand(leaps[at(s)], sd, 0);
+        expect(h[0] / h[2]).toBeLessThan(0.9);
+        expect(h[0]).toBeGreaterThan(0.2);
+      }
+    }
   });
 
   it('lets the gun lag the push by a couple of centimetres and settle', () => {

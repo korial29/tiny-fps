@@ -6,7 +6,17 @@ import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { blend, cue, sample, tick } from '../clip/clip';
 import type { Cue } from '../clip/clip';
-import { LEAP_RUN, LEAP_STAND, LEAP_W, REACH, REACH_RUN, REACH_STAND } from '../clip/data';
+import {
+  ABSORB,
+  ABSORB_RUN,
+  ABSORB_STAND,
+  LEAP_RUN,
+  LEAP_STAND,
+  LEAP_W,
+  REACH_RUN,
+  REACH_STAND,
+} from '../clip/data';
+import { REACH } from '../clip/eye';
 import { flight, fly } from '../clip/flight';
 import type { Flight } from '../clip/flight';
 import { onChain } from '../../shared/ninja/grapple';
@@ -30,6 +40,8 @@ export interface Leap {
   /** Seconds out of the air (0 in it), and the weight it left the air with: the let-go's start. */
   off: number;
   lift: number;
+  /** 1 when it came down onto a floor (the legs take the landing, ABSORB), 0 onto a wall or a ledge. */
+  down: number;
   /** 0 standing to 1 at a sprint: the speed it was taken at. */
   run: number;
   /** The push-off leg: 1 the right, -1 the left. */
@@ -45,6 +57,7 @@ export const createLeap = (): Leap => ({
   w: 0,
   off: 0,
   lift: 0,
+  down: 0,
   run: 0,
   side: 1,
   reach: 0,
@@ -97,7 +110,9 @@ export const leapOn = (
   if (air) {
     l.off = 0;
   } else {
-    l.lift = l.off == 0 ? l.w : l.lift;
+    if (l.off == 0) {
+      [l.lift, l.down] = [l.w, +p.ground];
+    }
     l.off += dt;
     l.w = l.lift * (1 - ease(l.off / LET_GO));
   }
@@ -127,6 +142,11 @@ export const leapRow = (me: State): boolean => {
   blend(a, b, l.run, row);
   blend(REACH_STAND, REACH_RUN, l.run, a);
   blend(row, a, l.reach, row);
+  // On a floor the legs fold from the reach to take the landing, as the pose lets go.
+  if (l.off > 0 && l.down) {
+    blend(ABSORB_STAND, ABSORB_RUN, l.run, b);
+    blend(row, b, ease(l.off / ABSORB), row);
+  }
   if (l.side < 0) {
     mirror(row);
   }

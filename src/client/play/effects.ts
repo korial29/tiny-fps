@@ -14,7 +14,7 @@ import { eyeHeight, floored, speedOf } from '../../shared/physics';
 import { CUT, EV, KEY, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { cue, fire, sample, tick } from '../clip/clip';
-import { EYE_LEAP, EYE_REACH, REACH } from '../clip/data';
+import { EYE_LEAP, EYE_REACH, REACH } from '../clip/eye';
 import { flight, fly } from '../clip/flight';
 import { ease as smooth } from '../shape/ease';
 

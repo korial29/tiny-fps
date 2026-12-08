@@ -9,9 +9,6 @@ import type { Clip } from './clip';
 
 const { SMOOTH, OUT, BACK } = EASE;
 
-/** Seconds before the floor the landing's reach starts, eased in to full as the feet get there. */
-export const REACH = 0.28;
-
 /**
  * Third person, rows of the gait's MOVES (moves.ts data): drop of the pelvis, lean forward, lean to
  * the left, hip and knee flexion of the left then the right leg, shoulder and elbow flexion of the
@@ -30,10 +27,10 @@ export const LEAP_RUN: Clip = {
   at: [0, 0.05, 0.14, 0.34, 0.55],
   keys: [
     [-0.02, 0.6, 0, 1.25, 1.6, -0.4, 0.12, -0.55, 0.6, 1.15, 1.2, 0.18, 0, 0, 0, 0, 0],
-    [-0.02, 0.6, 0, 1.4, 1.7, -0.38, 0.15, -0.6, 0.6, 1.35, 1.05, 0.2, 0, 0, 0.35, 0.15, 0.05],
-    [-0.03, 0.45, 0, 1.55, 1.65, -0.2, 0.45, -0.25, 0.75, 1.5, 0.8, 0.3, 0, 0, 1, 0.8, 0.45],
-    [-0.04, 0.45, 0, 1.15, 1.5, 0.55, 1.35, 0.45, 0.85, 0.65, 0.85, 0.55, 0, 0, 1, 1, 1],
-    [-0.04, 0.32, 0, 0.95, 1.25, 0.8, 1.25, 0.45, 0.8, 0.5, 0.8, 0.6, 0, 0, 1, 1, 1],
+    [-0.02, 0.6, 0, 1.4, 1.7, -0.42, 0.08, -0.6, 0.6, 1.35, 1.05, 0.2, 0, 0, 0.65, 0.15, 0.05],
+    [-0.03, 0.45, 0, 1.55, 1.65, -0.42, 0.12, -0.25, 0.75, 1.5, 0.8, 0.3, 0, 0, 1, 0.8, 0.45],
+    [-0.04, 0.45, 0, 1.15, 1.5, 0.55, 1.35, 0.7, 1.05, 0.8, 1.05, 0.7, 0, 0, 1, 1, 1],
+    [-0.04, 0.32, 0, 0.95, 1.25, 0.8, 1.25, 0.65, 1.0, 0.7, 1.0, 0.75, 0, 0, 1, 1, 1],
   ],
   ease: [0, SMOOTH, BACK, SMOOTH, SMOOTH],
   // The trunk a beat after the hips, the arms another after it.
@@ -50,23 +47,37 @@ export const LEAP_STAND: Clip = {
     [0, 0.45, 0, 0.2, 0.25, 0.2, 0.25, 1.3, 0.45, 1.3, 0.45, 0.2, 0, 0, 0, 0, 0],
     [0, 0.42, 0, 0.3, 0.4, 0.3, 0.4, 1.6, 0.5, 1.6, 0.5, 0.2, 0, 0, 0.35, 0.15, 0.05],
     [-0.02, 0.3, 0, 0.75, 1.15, 0.7, 1.1, 1.9, 0.6, 1.9, 0.6, 0.3, 0, 0, 1, 0.8, 0.45],
-    [-0.04, 0.34, 0, 1.05, 1.5, 1, 1.45, 0.65, 0.9, 0.65, 0.9, 0.6, 0, 0, 1, 1, 1],
-    [-0.04, 0.24, 0, 0.85, 1.2, 0.85, 1.2, 0.5, 0.85, 0.5, 0.85, 0.6, 0, 0, 1, 1, 1],
+    [-0.04, 0.34, 0, 1.05, 1.5, 1, 1.45, 0.8, 1.05, 0.8, 1.05, 0.7, 0, 0, 1, 1, 1],
+    [-0.04, 0.24, 0, 0.85, 1.2, 0.85, 1.2, 0.7, 1.0, 0.7, 1.0, 0.75, 0, 0, 1, 1, 1],
   ],
   ease: [0, SMOOTH, BACK, SMOOTH, SMOOTH],
   lag: [0, 0.03, 0.03, 0, 0, 0, 0, 0.06, 0.07, 0.06, 0.07, 0.06, 0, 0, 0, 0, 0],
 };
 
 /**
- * The landing's reach, over the clips' pose as the floor nears (REACH): the legs come down and
- * reach for it, the lead one (the left, after a push off the right) a little ahead, the knees soft;
- * the arms lowered and out, the chest up. The same row's weights stay whole.
+ * The landing's reach, over the clips' pose as the floor nears (REACH): the lead leg (the left,
+ * after a push off the right) reaches well ahead, the other folds under, the pelvis sinks so that
+ * the feet meet the floor as it comes; the arms sweep down and back, the chest up. The same row's
+ * weights stay whole.
  */
 export const REACH_RUN = [
-  -0.02, 0.22, 0, 0.45, 0.25, 0.3, 0.5, 0.15, 0.5, 0.3, 0.5, 0.35, 0, 0, 1, 1, 1,
+  -0.22, 0.22, 0, 0.85, 0.15, 0.6, 1.45, -0.3, 0.45, -0.2, 0.45, 0.4, 0, 0, 1, 1, 1,
 ];
 export const REACH_STAND = [
-  -0.02, 0.22, 0, 0.35, 0.4, 0.35, 0.4, 0.25, 0.5, 0.25, 0.5, 0.35, 0, 0, 1, 1, 1,
+  -0.09, 0.22, 0, 0.55, 0.3, 0.55, 0.3, -0.25, 0.45, -0.25, 0.45, 0.4, 0, 0, 1, 1, 1,
+];
+
+/**
+ * Seconds the legs take to fold from the reach onto a floor after the landing, as the pose lets
+ * go: the pelvis drops, the hips and the knees bend, so that the reaching foot meets the floor
+ * with no frame snapping it down, and the chest comes over it. Rows as REACH_*.
+ */
+export const ABSORB = 0.1;
+export const ABSORB_RUN = [
+  -0.2, 0.45, 0, 1.15, 1.35, 0.6, 1.25, -0.15, 0.6, 0, 0.6, 0.4, 0, 0, 1, 1, 1,
+];
+export const ABSORB_STAND = [
+  -0.22, 0.4, 0, 1.0, 1.45, 1.0, 1.45, -0.1, 0.6, -0.1, 0.6, 0.4, 0, 0, 1, 1, 1,
 ];
 
 /**
@@ -74,15 +85,16 @@ export const REACH_STAND = [
  * mirrored for the left) and the fingers' curl (0 open, 1 a fist), as AIR in body/data/pose.ts.
  * Then the weight over the stride's swing, which eases in as they leave it. The lead hand (the
  * one opposite the push-off leg, and both standing) swings up into the lower view, past it and
- * back, then out to the side for balance at the top.
+ * back, then spread for balance, elbows bent: both forearms stay in the lower third of the view
+ * through the flight, as a free runner's (the user, 2026-12-08).
  */
 export const HAND_LEAD: Clip = {
   at: [0, 0.14, 0.26, 0.42],
   keys: [
     [0.28, -0.42, 0.26, 0.6, 0],
-    [0.27, -0.19, 0.35, 0.25, 1],
-    [0.33, -0.18, 0.33, 0.2, 1],
-    [0.46, -0.13, 0.3, 0.15, 1],
+    [0.25, -0.19, 0.4, 0.25, 1],
+    [0.27, -0.17, 0.4, 0.2, 1],
+    [0.31, -0.17, 0.38, 0.15, 1],
   ],
   ease: [0, BACK, SMOOTH, SMOOTH],
 };
@@ -91,16 +103,16 @@ export const HAND_TRAIL: Clip = {
   at: [0, 0.15, 0.3, 0.48],
   keys: [
     [0.3, -0.55, 0.12, 0.7, 0],
-    [0.34, -0.3, 0.28, 0.5, 1],
-    [0.4, -0.22, 0.31, 0.35, 1],
-    [0.47, -0.15, 0.29, 0.2, 1],
+    [0.28, -0.27, 0.34, 0.5, 1],
+    [0.3, -0.21, 0.38, 0.35, 1],
+    [0.32, -0.18, 0.37, 0.2, 1],
   ],
   ease: [0, BACK, SMOOTH, SMOOTH],
 };
-/** Both hands before the floor (REACH): lowered, going out of the lower view, half closed. */
-export const HAND_REACH = [0.36, -0.4, 0.28, 0.45];
+/** Both hands before the floor (REACH): partly lowered, still in the lower view, half closed. */
+export const HAND_REACH = [0.3, -0.25, 0.37, 0.4];
 /** With a weapon in the other hand the free one keeps out of the aim: this much further out, lower and nearer. */
-export const HAND_ARMED = [0.1, -0.07, -0.04];
+export const HAND_ARMED = [0.06, -0.05, -0.02];
 
 /**
  * A gun in the hand: it lags the push (down and back, metres in the view's frame), swings up past
@@ -118,21 +130,3 @@ export const GUN_LEAP: Clip = {
   ease: [0, OUT, BACK, SMOOTH],
 };
 export const GUN_REACH = [0, -0.012, 0];
-
-/**
- * The eye of a jump, over the camera's springs (effects.ts): the look's pitch (up positive), its
- * roll (right positive, to the side of the push, alternating from jump to jump), its yaw and the
- * eye's height (metres). A small look up with the push, past it and back down.
- */
-export const EYE_LEAP: Clip = {
-  at: [0, 0.08, 0.22, 0.42],
-  keys: [
-    [0, 0, 0, 0],
-    [0.03, 0.012, 0.006, 0.012],
-    [-0.006, -0.003, -0.002, 0],
-    [0, 0, 0, 0],
-  ],
-  ease: [0, OUT, BACK, SMOOTH],
-};
-/** The eye before the floor (REACH): looking down a touch at where the feet go. */
-export const EYE_REACH = [-0.035, 0, 0, 0];

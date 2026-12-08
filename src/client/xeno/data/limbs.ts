@@ -91,6 +91,8 @@ export const HEEL_SPUR_WAY: [number, number, number] = [0, -0.7, 0.7];
 export const KNEE_SPUR = [0.11, 0.017];
 export const KNEE_SPUR_AT: [number, number, number] = [0, -0.42, -0.08];
 export const KNEE_SPUR_WAY: [number, number, number] = [0, -1, -0.3];
+/** How far the knee's spur curves down to its point (spur()'s hook), metres. */
+export const KNEE_HOOK = 0.006;
 export const TOE_CLAW = 1.45;
 export const TENDON = 1.35;
 

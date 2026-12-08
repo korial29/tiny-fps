@@ -1,3 +1,4 @@
+import { footKeels, kneeKeel } from './keel';
 import { CHITIN, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, turn } from '../rig';
@@ -61,7 +62,13 @@ export const partsOf = (lod: number): Part[] =>
           heel(o, a, q, lod);
         },
       },
-      { key: `xeno foot ${lod}`, make: (o, a, q) => metatarsal(o, a, q, lod) },
+      {
+        key: `xeno foot ${lod}`,
+        make: (o, a, q) => {
+          metatarsal(o, a, q, lod);
+          footKeels(o, a, q, lod);
+        },
+      },
       { key: `xeno toes ${lod}`, make: (o, a, q) => toes(o, a, q, lod) },
       {
         key: `xeno chest ${lod}`,
@@ -121,6 +128,7 @@ export const partsOf = (lod: number): Part[] =>
         make: (o: Out, a: Vec3, q: Quat) => {
           thigh(o, a, q, lod, s);
           thighPlates(o, a, q, lod, s);
+          kneeKeel(o, a, q, lod);
         },
       })),
       {

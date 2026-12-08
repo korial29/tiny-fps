@@ -38,6 +38,41 @@ const ease = (t: number) => {
 
 const ankles: Baked[][] = [];
 
+/** The shin's ring at ANKLE_FROM on the leg's loft: [out, behind, half width, half depth]. */
+const ROW = LEG_SECTIONS.find(r => r[0] == ANKLE_FROM)!;
+/** Its middle from the ankle on its joint: its height on the shortened shin, behind the bone. */
+const [Y0, X0, Z0] = [
+  (ANKLE_FROM - KNEE_Y - REST[J.FOOT_R][1]) * XENO_SHIN,
+  ROW[1] - REST[J.THIGH_R][0] - REST[J.SHIN_R][0] - REST[J.FOOT_R][0],
+  -ROW[2],
+];
+/** The arch's middle at `t` along it, [y, z] on the foot joint, and its way out toward the heel. */
+const middle = (t: number, last: number) => {
+  const a = (Math.min(t, 1) * Math.PI) / 2;
+  const z = Z0 - ANKLE_R + ANKLE_R * Math.cos(a) - Math.max(t - 1, 0) * ANKLE_R;
+  const y =
+    Y0 - ANKLE_R * Math.sin(a) + (ANKLE_RISE * Math.max(t - 1, 0)) / (last - 1) + shankBow(z);
+  return [
+    [y, z],
+    [-Math.sin(a), Math.cos(a)],
+  ];
+};
+/**
+ * The arch's skin straight behind its middle at `t` (1 or more: past the bend, all on the foot), on
+ * the foot joint, with its lobes: where a keel down the segment's back sits (keel.ts).
+ */
+export const archBack = (t: number): Vec3 => {
+  const last = ANKLE_SECTIONS[ANKLE_SECTIONS.length - 1][0];
+  const [[y, z], [oy, oz]] = middle(t, last);
+  const i = Math.max(
+    ANKLE_SECTIONS.findIndex(r => r[0] >= t),
+    1,
+  );
+  const [a, b] = [ANKLE_SECTIONS[i - 1], ANKLE_SECTIONS[i]];
+  const rb = (a[3] + ((b[3] - a[3]) * (t - a[0])) / (b[0] - a[0])) * (1 + lobes(t, Math.PI));
+  return [X0, y + rb * oy, z + rb * oz];
+};
+
 /**
  * Both ankles at a level of detail, the right's first: the shin's ring at ANKLE_FROM, exactly as
  * the leg's loft makes it, swept round a quarter circle of ANKLE_R (its front the corner's side,
@@ -52,25 +87,14 @@ const sweep = (lod: number, m: number): Baked => {
   const [shin, foot] = m > 0 ? [J.SHIN_R, J.FOOT_R] : [J.SHIN_L, J.FOOT_L];
   const ankle = xeno[foot];
   const n = LEG_X.n[TIER[lod]];
-  const row = LEG_SECTIONS.find(r => r[0] == ANKLE_FROM)!;
-  const [cx, co, rx0, ro0] = row.slice(1, 5);
-  // The shin's ring's middle from the ankle: its height on the shortened shin, back of the bone.
-  const y0 = (ANKLE_FROM - KNEE_Y - REST[J.FOOT_R][1]) * XENO_SHIN;
-  const [x0, z0] = [cx - REST[J.THIGH_R][0] - REST[J.SHIN_R][0] - REST[J.FOOT_R][0], -co];
+  const [rx0, ro0] = ROW.slice(3, 5);
   const all = [[0, rx0, ro0, ro0], ...ANKLE_SECTIONS];
   const last = all[all.length - 1][0];
   const kept = lod < 2 ? ANKLE_LODS[lod].map(i => all[i]) : fine(all);
   const out = new Bake();
   const rows = kept.map(([t, rx, ri, rb]) => {
     // The ring's middle and its outward way (toward the heel) in the side's plane, as [y, z].
-    const a = (Math.min(t, 1) * Math.PI) / 2;
-    const ahead = Math.max(t - 1, 0) * ANKLE_R;
-    const z = z0 - ANKLE_R + ANKLE_R * Math.cos(a) - ahead;
-    const mid = [
-      y0 - ANKLE_R * Math.sin(a) + (ANKLE_RISE * Math.max(t - 1, 0)) / (last - 1) + shankBow(z),
-      z,
-    ];
-    const out_ = [-Math.sin(a), Math.cos(a)];
+    const [mid, out_] = middle(t, last);
     const w = ease(t);
     const spots = Array.from({ length: n }, (_, i) => {
       const q = (i * 2 * Math.PI) / n;
@@ -79,7 +103,7 @@ const sweep = (lod: number, m: number): Baked => {
       const k = 1 + ((LEG_X.bulge?.(ANKLE_FROM, q) ?? 1) - 1) * (1 - ease(t * 2)) + lobes(t, q);
       const d = -(c > 0 ? ri : rb) * k * c;
       const p: Vec3 = [
-        ankle[0] + m * (x0 + rx * k * s),
+        ankle[0] + m * (X0 + rx * k * s),
         ankle[1] + mid[0] + d * out_[0],
         ankle[2] + mid[1] + d * out_[1],
       ];
@@ -90,10 +114,10 @@ const sweep = (lod: number, m: number): Baked => {
   });
   // The end closed inside the metatarsal's bone.
   const [t] = kept[kept.length - 1];
-  const tz = z0 - ANKLE_R - (t - 1) * ANKLE_R - 0.01;
+  const tz = Z0 - ANKLE_R - (t - 1) * ANKLE_R - 0.01;
   const tip: Vec3 = [
-    ankle[0] + m * x0,
-    ankle[1] + y0 - ANKLE_R + ANKLE_RISE + shankBow(tz),
+    ankle[0] + m * X0,
+    ankle[1] + Y0 - ANKLE_R + ANKLE_RISE + shankBow(tz),
     ankle[2] + tz,
   ];
   rows.push(out.row([[back(tip, man, xeno, shin, foot, 1), [0, 0, -1]]], shin, foot, 1));

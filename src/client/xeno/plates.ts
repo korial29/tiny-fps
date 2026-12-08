@@ -10,7 +10,7 @@ import type { Quat } from '../rig';
 import type { Out } from '../verts';
 import { SINEW, onThigh, strand } from './body';
 import { CHITIN_X, SIDES } from './data/common';
-import { KNEE_SPUR, KNEE_SPUR_AT, KNEE_SPUR_WAY } from './data/limbs';
+import { KNEE_HOOK, KNEE_SPUR, KNEE_SPUR_AT, KNEE_SPUR_WAY } from './data/limbs';
 import { spur } from './limbs';
 import { THIGH } from './data/body';
 import { LEG_X } from '../skin/lofts';
@@ -140,7 +140,17 @@ export const thighPlates = (out: Out, at: Vec3, q: Quat, lod: number, s: number)
     );
   }
   // The knee's spur, down out of its front (KNEE_SPUR).
-  spur(out, at, q, KNEE_SPUR_AT, KNEE_SPUR_WAY, KNEE_SPUR[0], KNEE_SPUR[1], SIDES[1][lod], 0.006);
+  spur(
+    out,
+    at,
+    q,
+    KNEE_SPUR_AT,
+    KNEE_SPUR_WAY,
+    KNEE_SPUR[0],
+    KNEE_SPUR[1],
+    SIDES[1][lod],
+    KNEE_HOOK,
+  );
   if (!lod) {
     return;
   }

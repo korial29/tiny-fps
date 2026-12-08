@@ -31,6 +31,15 @@ import { FOOT_TIP, META_CORD, META_R, META_SPREAD, TOES, TOE_CLAW } from './data
 import { rounded } from './limbs';
 import { shankBow } from './shank';
 
+const [x, y, z] = FOOT_TIP;
+/** A point along the foot on its joint, k from the ankle (0) to the ball (1), bowed as the segment. */
+export const along = (k: number, up = 0, side = 0): Vec3 => [
+  x * k + side,
+  // Bowed back as the ankle's arch is (shankBow()), so the two run on as one line.
+  y * k + shankBow(z * k) + up,
+  z * k,
+];
+
 /**
  * Its foot on a foot joint (the user, 2026-11-15: an arched sole, tendons and toes): the bone out
  * of the ankle's arch (ankle.ts), bowing up along its top into an arch, then straight down into the
@@ -41,14 +50,6 @@ import { shankBow } from './shank';
 export const metatarsal = (out: Out, at: Vec3, q: Quat, lod: number) => {
   const soft = rounded(lod);
   const n = SIDES[2][lod];
-  const [x, y, z] = FOOT_TIP;
-  /** A point along the foot, k from the ankle (0) to the ball (1), lifted by the arch. */
-  const along = (k: number, up = 0, side = 0): Vec3 => [
-    x * k + side,
-    // Bowed back as the ankle's arch is (shankBow()), so the two run on as one line.
-    y * k + shankBow(z * k) + up,
-    z * k,
-  ];
   const [s, c] = [Math.sin(STOOD), Math.cos(STOOD)];
   /** A point [up, ahead] of the ball as the standing toes see it (STOOD), on the foot joint. */
   const stood = ([u, f]: number[]): Vec3 => [x, y + u * s + f * c, z + u * c - f * s];

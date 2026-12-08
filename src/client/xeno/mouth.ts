@@ -1,6 +1,6 @@
 import { face } from '../helmet/maths';
 import type { Spot } from '../helmet/maths';
-import { SHINE, TUBE_BLUE, unit } from '../mesh';
+import { SHINE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -9,7 +9,7 @@ import { bindOf } from '../skin/pose';
 import type { Out } from '../verts';
 import { on } from './common';
 import { ease } from '../shape/ease';
-import { SINEW, strand, tubed } from './body';
+import { SINEW, strand, traced, tubed } from './body';
 import { JAW_UP, arcAt, edgeAt, faceZ, jawH, ramusAt, round } from './head';
 import {
   BELLY,
@@ -22,7 +22,7 @@ import {
   UPPER_FANG,
 } from './data/mouth';
 import { GUM, HEAD, TEETH, HEAD_UP, ARC } from './data/head';
-import { SIDES } from './data/common';
+import { SIDES, TUBE_BLUE } from './data/common';
 
 export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const rest = bindOf(0)[J.HEAD];
@@ -159,18 +159,21 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
       const a: Vec3 = [s * x, y, faceZ(x, y) + r0 + 0.0015];
       const m = ramusAt(t, s);
       const b = m.map((v, j) => v + JAW_UP[j] * (jawH(m[0]) - 0.003)) as Vec3;
-      const [pts, radii]: [Vec3[], number[]] = [[], []];
-      for (let j = 0; j <= 8; j++) {
-        const k = j / 8;
-        const bow = Math.sin(Math.PI * k);
-        pts.push([
-          a[0] + (b[0] - a[0]) * k + s * 0.003 * bow,
-          a[1] + (b[1] - a[1]) * k - 0.004 * bow,
-          a[2] + (b[2] - a[2]) * k,
-        ]);
-        radii.push(r0 * (1 - 0.5 * bow));
-      }
-      strand(out, at, q, pts, radii, SIDES[0][lod], SINEW, -1, true, [0, 0, 1]);
+      traced(
+        out,
+        at,
+        q,
+        8,
+        k => {
+          const bow = Math.sin(Math.PI * k);
+          return [0, 1, 2].map(
+            j => a[j] + (b[j] - a[j]) * k + [s * 0.003, -0.004, 0][j] * bow,
+          ) as Vec3;
+        },
+        k => r0 * (1 - 0.5 * Math.sin(Math.PI * k)),
+        SIDES[0][lod],
+        SINEW,
+      );
     }
   }
 };

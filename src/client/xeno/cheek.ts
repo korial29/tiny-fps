@@ -4,7 +4,7 @@ import { CHITIN } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
-import { strand } from './body';
+import { traced } from './body';
 import { on } from './common';
 import { faceZ } from './head';
 import { FACE_X, HEAD_UP } from './data/head';
@@ -22,17 +22,21 @@ export const folds = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const at = on(head, q, [0, HEAD_UP, 0]);
   for (const s of [-1, 1]) {
     for (const [a, b, bow, r] of FOLDS) {
-      const pts: Vec3[] = [];
-      const radii: number[] = [];
-      for (let i = 0; i <= K; i++) {
-        const t = i / K;
-        const k = Math.sin(Math.PI * t);
-        const [x, y] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-        // On the face (faceZ() is its depth ahead, negative), bowed out of it.
-        pts.push([s * x, y, faceZ(x, y) - r * 0.35 - bow * k]);
-        radii.push(r * (0.35 + 0.65 * k ** 0.6));
-      }
-      strand(out, at, q, pts, radii, n, FACE_X, CHITIN, true, [0, 0, 1]);
+      // On the face (faceZ() is its depth ahead, negative), bowed out of it.
+      traced(
+        out,
+        at,
+        q,
+        K,
+        t => {
+          const [x, y] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+          return [s * x, y, faceZ(x, y) - r * 0.35 - bow * Math.sin(Math.PI * t)];
+        },
+        t => r * (0.35 + 0.65 * Math.sin(Math.PI * t) ** 0.6),
+        n,
+        FACE_X,
+        CHITIN,
+      );
     }
   }
 };

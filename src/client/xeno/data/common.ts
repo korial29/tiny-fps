@@ -12,3 +12,11 @@ export const SIDES = [
   [3, 5, 7, 9],
   [4, 6, 9, 12],
 ];
+
+/**
+ * The xenomorph's ribbed tubes under its dome (2026-12-08, the user: head reshaped after a
+ * reference sculpt; a dark blue-grey metallic): TUBE's grooves (mesh.ts) within its band, painted TUBE_TINT
+ * instead of its grey.
+ */
+export const TUBE_BLUE = -1.193;
+export const TUBE_TINT = [0.16, 0.19, 0.26];

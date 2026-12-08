@@ -70,6 +70,25 @@ export const strand = (
 };
 
 /**
+ * A round-ended strand along the curve `p` (t from 0 to 1, in the frame of `at` and `q`), `r(t)`
+ * thick, over `k` steps and `n` sides: the cheeks' folds and the cords across them.
+ */
+export const traced = (
+  out: Out,
+  at: Vec3,
+  q: Quat,
+  k: number,
+  p: (t: number) => Vec3,
+  r: (t: number) => number,
+  n: number,
+  col: number[],
+  layer = -1,
+) => {
+  const ts = Array.from({ length: k + 1 }, (_, i) => i / k);
+  strand(out, at, q, ts.map(p), ts.map(r), n, col, layer, true, [0, 0, 1]);
+};
+
+/**
  * Its rib cage on the chest joint, standing out of a starved trunk in a lighter chitin: five pairs of ribs from the
  * spine round to the breastbone, each sloping down toward the front, the lower ones shorter, and
  * the keel of the breastbone down the middle. Each row: the height at the spine, the half width and

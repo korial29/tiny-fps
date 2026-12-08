@@ -6,8 +6,6 @@ import {
   CARD_STEP,
   CHITIN,
   TUBE,
-  TUBE_BLUE,
-  TUBE_TINT,
   GILT,
   GLOSS,
   SHINE,
@@ -17,6 +15,7 @@ import {
   TWILL,
 } from '../../mesh';
 import { MAX_LIGHTS } from '../lights';
+import { TUBE_BLUE, TUBE_TINT } from '../../xeno/data/common';
 import { STEEL_GLSL, STEEL_SHEEN, STEEL_SPEC } from '../../ninja/steel';
 import { N as PRINT_TEXELS, SPAN } from '../prints';
 import { FADE_DEPTH, FADE_FRAG_HEAD, FADE_PIXEL } from '../../instances/glsl';

@@ -137,6 +137,8 @@ export interface HandCtx {
   ga: Vec3[];
   fh: Vec3;
   wrist: Vec3;
+  /** Where keepWrist() puts the gun hand's elbow, in the world, when it moved the gun. */
+  elbow?: Vec3;
   slip: Vec3 | false;
   fu: Vec3 | undefined;
   fc: Vec3;
@@ -151,7 +153,8 @@ export interface HandCtx {
 /** One arm of the first-person pose: sd is -1 for the left, 1 for the right. */
 export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   const { eye, r, q, s, pawed, wf, turn, view, stroke, sw, lock, keep, clear, kq } = c;
-  const { grip0, blade0, fingR, fingL, pk, gp, ga, fh, wrist, slip, fu, fc, fd, hung, pat } = c;
+  const { grip0, blade0, fingR, fingL, pk, gp, ga, fh, wrist, elbow, slip, fu, fc, fd, hung, pat } =
+    c;
   let { key, keyW } = c;
 
   const k = Math.cos(TAU * st.gait.phase) * sd;
@@ -371,6 +374,10 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     const fore = dist(s.pos[J.FOREARM_R], s.pos[J.HAND_R]);
     const elbow = along(to, unit(turn(POKE)), -fore);
     bend = mix(bend, unit(sub(elbow, mix(s.pos[J.ARM_R], to, 0.5))), typing);
+  }
+  if (sd > 0 && elbow) {
+    // The elbow where keepWrist() found it, so that the forearm keeps the wrist within its bend.
+    bend = mix(bend, unit(sub(elbow, mix(s.pos[J.ARM_R], to, 0.5))), st.hold);
   }
   const off = sd > 0 && slip ? along([0, 0, 0], turn(slip), st.hold) : undefined;
   reach(q, s, arm, to, bend, false, off);

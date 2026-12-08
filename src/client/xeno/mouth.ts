@@ -199,7 +199,7 @@ export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
       for (let i = 0; i <= K; i++) {
         const t = i / K;
         const z = z0 + (z1 - z0) * t;
-        const top = edgeAt(z) + 0.12;
+        const top = edgeAt(z) + HOSES.under;
         const a = s * (top + ((low - top) * (j + 0.5)) / m);
         const [c, w, h] = domeAt(z);
         const [sn, cs, gs, gc] = round(a);

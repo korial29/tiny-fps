@@ -9,7 +9,7 @@
  * behind the face's middle and height over it, its half length ahead of the centre and behind it,
  * and its half height.
  */
-export const EGG = { back: 0.1, up: 0.02, fore: 0.2, aft: 0.26, half: 0.12 };
+export const EGG = { back: 0.1, up: 0.02, fore: 0.2, aft: 0.23, half: 0.12 };
 export const TILT = 0.55;
 /** How wide the egg is for its height (before HEAD_X narrows the head), and its widest half width. */
 export const [EGG_W, EGG_WMAX] = [1.05, 0.108];

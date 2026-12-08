@@ -44,15 +44,17 @@ export const STRANDS = [
  * sculpt; a deep mass of ribbed tubes from cheek to nape): how many each side and the steps along
  * each at each level of detail (far, near, own, close), their radius, where they start behind the
  * face's edge (metres) and end (a share of the dome's length), how far round the dome's section the
- * lowest one lies (radians from its top), and how bright the shader paints them.
+ * lowest one lies (radians from its top) and the highest one under the carapace's edge, and how
+ * bright the shader paints them.
  */
 export const HOSES = {
   count: [0, 4, 4, 6],
   steps: [0, 12, 12, 28],
-  r: 0.0125,
+  r: 0.0135,
   from: 0.005,
   to: 0.92,
-  low: 2.75,
+  low: 2.85,
+  under: 0.04,
   shade: 1.25,
 };
 

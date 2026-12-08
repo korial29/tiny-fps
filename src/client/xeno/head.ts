@@ -2,7 +2,7 @@ import { TAU } from '../../shared/physics';
 import { ease } from '../gun/reload';
 import { face, sheet } from '../helmet/maths';
 import type { Spot } from '../helmet/maths';
-import { CHITIN, GLOSS, STRIDE, cross, unit } from '../mesh';
+import { CHITIN, GLOSS, MOTTLED, STRIDE, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -409,7 +409,7 @@ export const jaw = (out: Out, head: Vec3, q: Quat, lod: number) => {
   sheet(
     [[[on(at, q, pts[0]), back]], ...rings, [[on(at, q, pts[last]), back]]],
     lod ? JAW_X : FACE_FAR,
-    lod ? CHITIN : -1,
+    lod ? MOTTLED : -1,
     out,
   );
 };

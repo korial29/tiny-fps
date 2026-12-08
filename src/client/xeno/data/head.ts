@@ -71,8 +71,11 @@ export const FACE_X = [0.11, 0.125, 0.155];
  * (2026-12-08: a saturated blue blob at a distance).
  */
 export const FACE_FAR = [0.1, 0.104, 0.112];
-/** Its lower jaw's, lighter: lit from above, its underside read as a dark wedge (2026-12-08). */
-export const JAW_X = [0.17, 0.19, 0.22];
+/**
+ * Its lower jaw's, lighter: lit from above, its underside read as a dark wedge (2026-12-08). A
+ * neutral silvery grey, glossy on MOTTLED as the lips: on CHITIN it took the sky's blue sheen.
+ */
+export const JAW_X = [0.22, 0.22, 0.23];
 export const [DARK, TEETH] = [
   [0.02, 0.02, 0.025],
   // Steel bright (the user, 2026-11-16: metal teeth); silver-white, polished (2026-12-08, the

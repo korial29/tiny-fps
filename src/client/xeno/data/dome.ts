@@ -29,7 +29,7 @@ export const [MOTTLE_K, MOTTLE_SEED] = [11, 41];
 
 /** The dome's rings along it and points round each, at each level of detail (far, near, own, close). */
 export const DOME_STEPS = [
-  [7, 10],
+  [7, 12],
   [16, 22],
   [16, 22],
   [30, 44],

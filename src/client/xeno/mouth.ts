@@ -26,7 +26,7 @@ import { SIDES } from './data/common';
 export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const rest = bindOf(0)[J.HEAD];
   const [K, N] = [
-    [6, 5],
+    [8, 8],
     [12, 10],
     [12, 10],
     [24, 18],

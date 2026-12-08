@@ -1,4 +1,5 @@
 // The own player's frame: his hits and wounds, his pickups, his weapons' loops and the HUD.
+import { holstered } from '../../../shared/gun/stow';
 import { ARMOR_MAX, BLOW } from '../../../shared/constants/health';
 import { CHARGE_TAP } from '../../../shared/constants/guns';
 import { TICK_HZ } from '../../../shared/constants/core';
@@ -123,6 +124,8 @@ const loops = (s: CombatState, me: PlayerState, keys: number, now: number) => {
     !s.held &&
     (me.rocketed ? me.rockets : me.flaked ? me.flak : me.railed ? me.rail : me.ammo) == 0 &&
     !me.down &&
+    // No click while the gun is put away for a parkour move (shared/gun/stow.ts).
+    !holstered(me) &&
     // The kusarigama never runs dry: its `rail` is 0 when it is ready.
     !(me.railed && ninja(me.id))
   ) {

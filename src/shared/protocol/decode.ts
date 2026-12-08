@@ -141,6 +141,7 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
       loading: v.getUint8(o + 75) & 63,
       volley: v.getUint8(o + 75) >> 6,
       tuck: v.getUint8(o + 76),
+      draw: v.getUint8(o + 77),
     });
   }
   const rovers: Rover[] = [];

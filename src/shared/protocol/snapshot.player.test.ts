@@ -1,3 +1,4 @@
+import { DRAW_TICKS, PUSH_TICKS } from '../gun/stow';
 import { describe, expect, it } from 'vitest';
 import { MAX_ROVERS, SNAP_HEAD } from './constants';
 import { decodeSnapshot } from './decode';
@@ -160,6 +161,7 @@ describe('snapshot frame', () => {
           buffer: (n * 3) % (JUMP_BUFFER_TICKS + 1),
           held: [0, KEY.JUMP, KEY.DASH, KEY.JUMP | KEY.DASH][n & 3],
           tuck: n % (ROLL_WINDOW + 2),
+          draw: n % (PUSH_TICKS + DRAW_TICKS + 1),
           x: f(n * 1.1),
           vx: f(-n * 0.7),
           vz: f(n * 0.3),
@@ -185,6 +187,7 @@ describe('snapshot frame', () => {
           buffer: p.buffer,
           held: p.held,
           tuck: p.tuck,
+          draw: p.draw,
           x: p.x,
           vx: p.vx,
           vz: p.vz,

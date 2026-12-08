@@ -57,6 +57,7 @@ import { FIRED, pull } from './flak/trigger';
 import { pulse } from './repeater/trigger';
 import { feed, unload, wait } from './rocket/trigger';
 import { restock } from './gun/racks';
+import { holstered, stowOn } from './gun/stow';
 
 export { drawOf, felled, powerOf, within } from './gun/maths';
 
@@ -207,6 +208,14 @@ const act = (
     p.mode === MODE.ROLL ||
     (p.mode === MODE.SWIM && !kit.xeno) ||
     onChain(p.mode);
+  // The user, 2026-12-08: no shot while the weapon is stowed for a parkour move (a wall-run, a
+  // hang, a climb, a roll, a hard landing, a wall jump's push), nor before it is drawn back
+  // (gun/stow.ts). The guns, the grenades and the ninja's throws wait; no reload starts, one under
+  // way goes on; a charge is dropped, and FIRE held fires once the draw is over. The katana and
+  // the fists are not put away: `busy` alone holds them. The kusarigama's grapple is movement,
+  // thrown as before; the xenomorph has no weapon to put away (beast()).
+  stowOn(p);
+  const away = busy || holstered(p);
   // The katana's swing runs down, but stays at the top of a cut's wind-up while FIRE is held there:
   // a charge. Let go after HEAVY_TAP, the rest of the cut is the heavy release, its own timer; busy
   // hands or the end of the match drop the charge and the cut goes on.
@@ -332,8 +341,8 @@ const act = (
     hand == 5,
     hand == 6,
   ];
-  // A volley is dropped, unspent, by a switch of weapon, busy hands or the end of the match.
-  if (hand != 6 || busy || !armed) {
+  // A volley is dropped, unspent, by a switch of weapon, the launcher put away or the end of the match.
+  if (hand != 6 || away || !armed) {
     unload(p);
   }
   // From here the Hunter's pistol in hand is the gun (sideSwap()); his harpoon is the gun otherwise.
@@ -377,7 +386,7 @@ const act = (
     hand != 6 &&
     !(own && hand == 2) &&
     !(kit.hunter && hand == 5) &&
-    !busy &&
+    !away &&
     load < full &&
     (!load || i.keys & KEY.RELOAD)
   ) {
@@ -397,7 +406,7 @@ const act = (
   }
   // The ninja's shuriken, kusarigama, bombs and smoke bombs are wound up, then thrown.
   if (ninja && hand >= HAND.HOOK && hand <= HAND.SHURIKEN) {
-    return throwing(p, i, hand, kit, busy, w);
+    return throwing(p, i, hand, kit, hand == HAND.HOOK ? busy : away, w);
   }
   // The gun's charge goes with the katana in hand and not charging, the rail gun, the hands busy,
   // or no shot left.
@@ -408,7 +417,7 @@ const act = (
     p.rifled ||
     p.flaked ||
     p.rocketed ||
-    busy ||
+    (p.wield ? busy : away) ||
     p.reload ||
     (!p.wield && !p.mag)
   ) {
@@ -416,12 +425,12 @@ const act = (
   }
   // The Hunter's wrist laser keeps its salvo in `burst`, which the pistol's burst below would clear.
   if (p.flaked && kit.hunter) {
-    return pulse(p, i, busy);
+    return pulse(p, i, away);
   }
   // G with the pistol in hand: a burst of BURST plain shots (the kit's `burst` if set), half its cooldown apart, then twice its
   // cooldown. A swap, a reload, busy hands, a charge or an empty battery end it.
   // The Hunter's harpoon has no burst: its special is the scope, the client's alone (input.ts).
-  const pistol = (hand == 0 || hand == 4) && !harpoon && !busy && !p.reload && !p.charge && !!p.mag;
+  const pistol = (hand == 0 || hand == 4) && !harpoon && !away && !p.reload && !p.charge && !!p.mag;
   p.burst = pistol ? (p.burst ?? 0) : 0;
   // The ninja's bow has none either (his shuriken throw a fan: ninja/throw.ts).
   if (pistol && !bow && !p.cool && (p.burst || i.keys & KEY.SPECIAL)) {
@@ -435,7 +444,7 @@ const act = (
   }
   // The flak shotgun in hand: FIRE one barrel of shards, SPECIAL both barrels of pellets (pull()).
   if (p.flaked) {
-    const fired = pull(p, i, busy);
+    const fired = pull(p, i, away);
     return fired === FIRED.SHARDS
       ? STRIKE.FLAK
       : fired === FIRED.PELLETS
@@ -443,7 +452,7 @@ const act = (
         : STRIKE.NONE;
   }
   if (p.rocketed) {
-    return busy ? STRIKE.NONE : feed(p, i.keys);
+    return away ? STRIKE.NONE : feed(p, i.keys);
   }
   // G with the rail gun in hand: a discharge all round him (the host's ring()), RING_COST of the
   // capsule, which overheats the gun: it cools 2 s before it fires again.
@@ -451,7 +460,7 @@ const act = (
     p.railed &&
     !own &&
     i.keys & KEY.SPECIAL &&
-    !busy &&
+    !away &&
     !p.reload &&
     !p.hot &&
     p.cap! >= RING_COST
@@ -463,7 +472,7 @@ const act = (
     return STRIKE.RING;
   }
   // G with the rifle in hand (SPECIAL, with or without FIRE): a grenade from its launcher.
-  if (p.rifled && i.keys & KEY.SPECIAL && !busy && p.nades && !p.lob) {
+  if (p.rifled && i.keys & KEY.SPECIAL && !away && p.nades && !p.lob) {
     p.nades--;
     [p.lob, p.cool] = [NADE_COOL, NADE_HOLD];
     p.shots = (p.shots + 1) & 255;
@@ -483,7 +492,7 @@ const act = (
     launch(p);
     return STRIKE.NONE;
   }
-  if (i.keys & KEY.FIRE && !busy) {
+  if (i.keys & KEY.FIRE && (bare || p.wield ? !busy : !away)) {
     if (bare) {
       // A punch, and the next when it is over while FIRE is held: a jab, or a lunge on the run. A
       // fresh press after the strike chains the next blow (BLOW).

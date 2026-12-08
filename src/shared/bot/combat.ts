@@ -1,3 +1,4 @@
+import { holstered } from '../gun/stow';
 import { CUTS } from '../constants/blade';
 import { sideOf } from '../deathmatch';
 import { JUMP_SPEED, RUN_SPEED, STEP_H, TICK_HZ } from '../constants/core';
@@ -291,6 +292,12 @@ export class BotCombat extends BotMove {
     if (blade) {
       const inReach = d < CUTS[CUT.SLASH].reach && Math.abs(q.y - p.y) < HUNT_Y;
       return { keys: ready && inReach && !p.swing ? (this.rnd() < 0.25 ? SPECIAL : FIRE) : 0 };
+    }
+    // Its gun put away for a parkour move or not yet drawn back (gun/stow.ts): it keeps its aim
+    // on him but pulls no trigger and holds no token, so the shot comes as the draw ends.
+    if (holstered(p)) {
+      this.pulled = false;
+      return { keys: 0 };
     }
     const near = (o: Seen) =>
       o.team !== me.team && !o.state.down && flat(p.x, p.z, o.state.x, o.state.z) < RING_R;

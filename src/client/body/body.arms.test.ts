@@ -645,23 +645,6 @@ describe('the rail gun in both hands', () => {
       }
     }
   });
-
-  it('takes it back in both hands on a wall while its bolt goes out, the wall on either side', () => {
-    for (const side of [SIDE.EAST, SIDE.WEST]) {
-      const p = { ...wall, wall: side, rail: 100, railed: true, zapping: true };
-      const body = watch(p, 90);
-      expect(metal(body, p)).toBeGreaterThan(100);
-      const s = pose(body, p);
-      const [at] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R]);
-      const q = s.rot[J.HAND_L];
-      const palm = add(
-        add(s.pos[J.HAND_L], turn(q, [0, -1, 0]).map(v => v * LONG_HOLD[0]) as Vec3),
-        turn(q, [1, 0, 0]).map(v => v * LONG_HOLD[1]) as Vec3,
-      );
-      // 15.4 mm with the grip held further into the hand (LONG_HOLD).
-      expect(away(palm, at)).toBeLessThan(0.016);
-    }
-  });
 });
 
 describe('the parry', () => {

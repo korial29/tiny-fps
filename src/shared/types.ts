@@ -280,6 +280,11 @@ export interface PlayerState {
   nades?: number;
   /** Ticks before the launcher fires again (NADE_COOL after a grenade). Absent reads 0. */
   lob?: number;
+  /**
+   * Ticks before the weapon put away for a parkour move is drawn back and fires again (gun/stow.ts
+   * DRAW_TICKS, more after a wall jump's push). Absent reads 0.
+   */
+  draw?: number;
   /** The laser rifle is in hand (see KEY.RIFLE). Absent reads false. */
   rifled?: boolean;
   /** Standing inside the circle of the team's rifle rack as of the last step. Absent reads false. */

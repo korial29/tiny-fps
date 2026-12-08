@@ -61,6 +61,14 @@ export const XENO: Limits = {
   toe: { extend: [-40, 120] },
 };
 
+/**
+ * How far past a joint's range an angle may go before it is reported, degrees, on either bound
+ * (the user, 2026-12-08: the report lists real defects only). The ranges are a population's wide
+ * end and the angles are read on the skeleton's segments, not the skin: 2 or 3 degrees over is
+ * within that error, not a pose a player would see as wrong.
+ */
+export const MARGIN = 5;
+
 /** The contact checks' thresholds, metres. */
 export const CONTACT = {
   /** How far the support hand's palm may be off a long gun's fore-end (fore() in gun/reload.ts). */

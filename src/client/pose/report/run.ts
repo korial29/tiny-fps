@@ -1,0 +1,143 @@
+// Plays a move (moves.ts) for a class in the yard (yard.ts) and checks each frame: the real
+// physics (move()) at its tick, the real runner (animate() and stance(), as another player is
+// drawn) at the frame's fixed dt, then the joint limits (limits.ts) and the contacts (contacts.ts)
+// of the pose drawn. Needs the classes' and the weapons' chunks in (load() below).
+import { TICK_HZ } from '../../../shared/constants/core';
+import { FLAK_MAX } from '../../../shared/flak/constants';
+import { RAIL_MAX, RIFLE_CLIP, RIFLE_MAX } from '../../../shared/constants/guns';
+import { KITS, ROLE } from '../../../shared/kit';
+import { move as step, spawn } from '../../../shared/physics';
+import { floored } from '../../../shared/physics/state';
+import { onWire } from '../../../shared/protocol/input';
+import { ROCKET_MAX, ROCKET_TUBES } from '../../../shared/rocket/constants';
+import { MODE } from '../../../shared/types';
+import type { Choice, PlayerState } from '../../../shared/types';
+import { ray } from '../../../shared/world';
+import { loadClasses } from '../../classes/kit';
+import { kindOf } from '../../gun/kinds';
+import { swapOf } from '../../gun/reload';
+import { animate } from '../../soldier/animate';
+import { stance } from '../../soldier/stance';
+import type { Runner } from '../../soldier/types';
+import { loadWeapons } from '../../weapons/kit';
+import { contacts } from './contacts';
+import type { Context } from './contacts';
+import { HUMAN, XENO } from './data';
+import { anatomy } from './limits';
+import type { Violation } from './limits';
+import { MOVES } from './moves';
+import { yard } from './yard';
+
+/** The classes by the names the command line takes. */
+export const ROLES: Record<string, number> = {
+  marine: ROLE.MARINE,
+  ninja: ROLE.NINJA,
+  astronaut: ROLE.ASTRONAUT,
+  xeno: ROLE.XENO,
+  hunter: ROLE.HUNTER,
+};
+
+/** The weapons a run can hold, as the state's flags put them in hand; `kit` keeps the class's own. */
+export const WEAPONS: Record<string, Partial<PlayerState>> = {
+  kit: {},
+  none: { ammo: -1, blade: false, wield: false },
+  fists: { ammo: -1, blade: false, wield: false, fists: true },
+  pistol: { ammo: 30, mag: 15, wield: false },
+  katana: { blade: true, wield: true },
+  rail: { railed: true, rail: RAIL_MAX, cap: 60, wield: false },
+  rifle: { rifled: true, rifle: RIFLE_MAX, clip: RIFLE_CLIP, wield: false },
+  flak: { flaked: true, flak: FLAK_MAX, shells: 2, wield: false },
+  rocket: { rocketed: true, rockets: ROCKET_MAX, tubes: ROCKET_TUBES, wield: false },
+};
+
+export interface Options {
+  role: string;
+  move: string;
+  /** Frames to check; the move's own length when absent. */
+  frames?: number;
+  fps?: number;
+  /** 0 the man, 1 the woman (BUILD). */
+  build?: number;
+  weapon?: string;
+}
+
+/** A frame checked: its index, the mode the physics had it in, and what is out of range. */
+export interface Checked {
+  i: number;
+  mode: number;
+  out: Violation[];
+}
+
+/** Puts the classes' and the weapons' code in (lazy chunks in the game), once. */
+export const load = async () => {
+  await loadClasses();
+  await loadWeapons();
+};
+
+/** The floor under (x, z) for feet about at `y`: the first top within a metre above or two below. */
+const floor = (x: number, z: number, y: number): number => {
+  const d = ray(yard, [x, y + 1, z], [0, -1, 0], 3);
+  return d > 0 && d < 3 ? y + 1 - d : -Infinity;
+};
+
+/** What the runner holds that the contacts check: the long gun on its fore-end (stance.ts's carried()). */
+const holding = (p: PlayerState, r: Runner, role: number): Context => {
+  const long =
+    (p.railed && role !== ROLE.NINJA) ||
+    p.flaked ||
+    p.rocketed ||
+    (p.rifled && role !== ROLE.HUNTER && role !== ROLE.NINJA);
+  const busy = !!p.down || floored(p) || p.mode == MODE.RIDE || !!p.wield;
+  const held = long && !busy && r.stow < 0.01 && swapOf(p) < 0;
+  return held ? { floor, fore: kindOf(p), gun: kindOf(p) } : { floor };
+};
+
+/** Plays the move and checks every frame. load() must have run. */
+export const play = ({
+  role: name,
+  move: which,
+  frames,
+  fps = 60,
+  build = 0,
+  weapon = 'kit',
+}: Options): Checked[] => {
+  const role = ROLES[name];
+  const m = MOVES[which];
+  const gear = WEAPONS[weapon];
+  if (role === undefined || !m || !gear) {
+    throw new Error(`unknown ${role === undefined ? 'role' : m ? 'weapon' : 'move'}`);
+  }
+  const kit = KITS[role];
+  const p = spawn(1, yard, 0, 0, kit);
+  const [x, y, z] = m.at;
+  Object.assign(p, gear, {
+    x,
+    y,
+    z,
+    yaw: m.yaw,
+    vx: Math.fround(-Math.sin(m.yaw) * m.speed),
+    vz: Math.fround(-Math.cos(m.yaw) * m.speed),
+  });
+  const table = role === ROLE.XENO ? XENO : HUMAN;
+  const book = new Map<number, Runner>();
+  const looks = new Map<number, Choice>([[1, { role, body: build, tone: 0, hair: 0 }]]);
+  const builds = new Map([[1, build]]);
+  const n = frames ?? Math.round(m.secs * fps);
+  const dt = 1 / fps;
+  const out: Checked[] = [];
+  let tick = 0;
+  for (let i = 0; i < n; i++) {
+    // The physics' ticks up to the frame's time; the events of all of them seen by the frame.
+    let ev = 0;
+    for (; tick < ((i + 1) * TICK_HZ) / fps - 1e-9; tick++) {
+      step(p, onWire({ keys: m.keys(tick), yaw: m.yaw, pitch: 0, seq: 0 }), yard, 0, [], kit);
+      ev |= p.ev;
+    }
+    p.ev = ev;
+    animate(book, [p], dt, yard, undefined, undefined, builds, looks);
+    const r = book.get(1)!;
+    const { s } = stance(r);
+    out.push({ i, mode: p.mode, out: [...anatomy(s, table), ...contacts(s, holding(p, r, role))] });
+  }
+  return out;
+};

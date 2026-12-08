@@ -137,10 +137,12 @@ export const measure = (s: Solved): Reading[] => {
     }
 
     // The forearm's turn (pronation positive): the thumb about the forearm, from its neutral
-    // square to the elbow's hinge (the upper arm's x), thumb forward with the arm at rest.
+    // square to the elbow's hinge, thumb forward with the arm at rest. The hinge is the one the
+    // elbow bends about once it bends, whatever the upper arm's frame says (a turn of that frame
+    // is the shoulder's rotation, or the plane above); the frame's x while the arm is straight.
     const hq = s.rot[hand];
     const thumb = turn(hq, [0, 0, -1]);
-    const hingeAx = unit(flat(xa, fa));
+    const hingeAx = ef > 20 ? unit(cross(ua, fa)) : unit(flat(xa, fa));
     const neutral = cross(hingeAx, fa);
     put(`forearm.${k}`, 'pronate', -side * about(neutral, thumb, fa));
 

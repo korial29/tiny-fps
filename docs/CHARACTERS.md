@@ -39,6 +39,28 @@ spot (which reads as a jump). `live=1` plays a real-time loop instead of the she
 hold side by side, standing then running, to judge his motion (`holds`, `period`, `speed`, `away`).
 It needs a GPU: in headless Chrome, `--use-angle=metal`, not swiftshader.
 
+**The shots harness** (`scripts/shots/`, dev tooling outside the game bundle, Node built-ins only).
+One headless Chrome on the GPU, one page (`demo/shots.html`, a fake clock stepped 1/60 s by hand),
+Vite's dev server on the worktree. Targets and their fixed cameras are in `scripts/shots/cameras/`
+(`ninja`, `marine`, `hunter`, `xeno`: far, near, close at 14, 7 and 3.2 m, plus front, side and
+back; `highline`: wide, both camps, Spine, Midtown, plaza). Never move a camera to flatter a result:
+add one under a new name.
+
+```
+npm run shots -- --target hunter --cams far,near,close --ref master      # sheet.png, master | branch
+npm run shots -- --target hunter --cams near --frames 60 --ref master    # GIFs (1x, 0.25x) + strip
+npm run shots -- --target highline --diff <earlier run dir>              # % of pixels changed per camera
+npm run shots -- --sheet-only <run dir>                                  # rebuild a sheet (stale renders refused)
+```
+
+Output goes to `--out`, else `$SHOTS_OUT`, else `node_modules/.cache/shots/<target>/<stamp>/`
+(`branch/`, `ref/`, `run.json`, `sheet.png`). `--ref` builds the ref once per commit into
+`node_modules/.cache/shots/ref/<sha>/` from a temporary worktree, and reuses it. Tiles are stamped
+with label, git short sha (and DIRTY) and render time. Cameras at 0 % in `--diff` read "unchanged,
+skip". GIFs run at 50 fps at real speed (GIF delays are whole centiseconds). Only one Chrome and
+one Vite at a time; the CLI runs under `caffeinate` and closes both when done. `npm run shots --
+--help` lists every option.
+
 **Blender, as a sketchbook** (the user, 2026-11-24). Blender and the
 [blender-mcp](https://github.com/ahujasid/blender-mcp) server let an agent block out a shape in
 Blender (volumes, proportions, sections, seen from any side) before it is written as code. Nothing

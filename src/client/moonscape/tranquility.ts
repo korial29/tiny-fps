@@ -6,6 +6,8 @@ import { furnishing } from '../moonbase';
 import { GLAZE } from '../moonbase/mirror';
 import { HEAVENS, heavens, moonscaping } from '.';
 import { hangar, satellite } from '../station/satellite';
+import { STATION } from '../station/draw';
+import { MOON_SHADER } from './shader';
 
 /**
  * The moon's ground drawn once, its runners' colours by key (render.ts palette), and its Earth
@@ -21,5 +23,12 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     land = land.concat(satellite(def.station), hangar(def.station));
   }
   yield;
-  return { land, sky: heavens(), heavens: HEAVENS, glaze: GLAZE };
+  return {
+    land,
+    sky: heavens(),
+    heavens: HEAVENS,
+    glaze: GLAZE,
+    station: STATION,
+    shader: MOON_SHADER,
+  };
 }

@@ -10,13 +10,11 @@ import { isFfa, isNeutral } from '../survival/look';
 import type { CtfScene } from '../flag/flag';
 import type { Vec3 } from '../mesh';
 import { hookIn } from '../ninja/wind';
-import { createMotes } from '../seraph-sky/motes';
 import type { Prints } from './prints';
 import { battery, cell, kit, racks, vest } from './props';
 import { JOINT, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Pieces } from './store';
-import { traffic } from '../city/traffic';
 import { FULL } from '../tesla/constants';
 import { Verts } from '../verts';
 import type { Out } from '../verts';
@@ -77,11 +75,11 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const spins: number[] = [];
   const was: [number, number][] = [];
   const dust = arms.createDust();
-  // Seraphfall's embers and feathers (seraph-sky/motes.ts).
-  const motes = world.def.scenery === 'seraph' ? createMotes(world.def) : undefined;
+  // Seraphfall's embers and feathers (seraph-sky/motes.ts), which its chunk brings.
+  const motes = d.motes?.(world.def);
   const rgb = createRgb();
-  // Only the city has traffic.
-  const drive = world.def.scenery ? () => {} : traffic(world.def);
+  // Only the city has traffic (city/traffic.ts), which Highline's chunk brings.
+  const drive = (world.def.scenery ? undefined : d.traffic?.(world.def)) ?? (() => {});
   const F: Fill = {
     v: new Verts(),
     pieces: [],

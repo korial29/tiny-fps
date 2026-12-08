@@ -9,8 +9,8 @@ import { MAX_TINTS, SHADOW, STILL } from './constants';
 import type { Programs } from './programs';
 import { daylight, fogOf, fogRef } from './scene';
 import { starry } from './scenery/registry';
-import { city, palette } from './level';
-import type { City } from './scene';
+import { palette } from './level';
+import type { City, Decor } from './scene';
 import { MIRROR_STEP, mirrorBoxes, mirrors } from './shader';
 import type { Offscreen } from './targets';
 
@@ -37,7 +37,8 @@ export const createGpu = (
   T: Offscreen,
   copies: { setup: (layout: () => void) => void } | undefined,
   grain: Uint8Array | undefined,
-  town?: City,
+  town: City | undefined,
+  d: Decor,
 ): Gpu => {
   const { uni, use } = P;
   const { sun, sky } = world.def;
@@ -121,7 +122,7 @@ export const createGpu = (
     const b = world.relief?.bound ?? [0, 0, 1, 1];
     uni('uniform4f', 'Cb', b[0], b[1], 1 / b[2], 1 / b[3]);
     // The moon's stars and craters, drawn by the shader.
-    uni('uniform1f', 'Sn', +starry(world.def));
+    uni('uniform1f', 'Sn', +starry(world.def, d));
     uni('uniform1i', 'Sg', 4);
     B.setup(copies);
     // Unit 1: the sun's depth layer, then one per shadowed light, compared in the shader (linear: a 2x2 PCF per tap).
@@ -175,7 +176,9 @@ export const createGpu = (
 
   /** The world's fog, daylight, sun and tint palette, and the clear colour (the horizon's), into the program. */
   const climate = () => {
-    const tints = palette(city(world));
+    // The city's (Decor.city) as it is drawn, skyline included; any other map's own: the drawn
+    // city's tints start with the map's, so a vertex of the map's brushes reads the same either way.
+    const tints = palette(town ? town.drawn(world) : world);
     uni('uniform4fv', 'F', fogOf(world.def));
     uni('uniform1f', 'U', fogRef(world.def));
     uni('uniform3fv', 'H', daylight(world.def).flat());

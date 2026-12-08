@@ -84,6 +84,7 @@ export const createPrograms = (
               d.fade,
               d.matter,
               d.city?.glsl,
+              d,
             );
     const [p, l] = link(vert, has(frag), names);
     return { p, u: l, sent: new Map(), kind };
@@ -127,7 +128,7 @@ export const createPrograms = (
       [P.land, P.bodies, P.globed, P.shade] = [
         variant('LAND'),
         variant('FLESH'),
-        orbed(world.def) ? variant('ORB') : undefined,
+        orbed(world.def, d) ? variant('ORB') : undefined,
         // The vertex shader's uniforms alone: the depth's fragment shader reads none.
         variant('DEPTH', DEPTH_UNIFORMS),
       ];

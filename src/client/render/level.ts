@@ -1,10 +1,8 @@
-// The map's brushes as they are drawn, in the vertex format of mesh.ts: the palette of their tints,
-// their faces and the city round them. Shared by the renderer (scene.ts) and by Highline's chunk
-// (highline.ts), which imports no more of the renderer than this.
+// The map's brushes as they are drawn, in the vertex format of mesh.ts: the palette of their tints
+// and their faces. Shared by the renderer (scene.ts) and by Highline's chunk (highline.ts), which
+// imports no more of the renderer than this; the city round them is city/drawn.ts'.
 import type { World } from '../../shared/world';
 import { tints } from '../../shared/world';
-import { skyline } from '../city/skyline';
-import { deepen } from '../city/street';
 import type { Vec3 } from '../mesh';
 import { MAX_TINTS } from './constants';
 
@@ -70,9 +68,3 @@ export const level = (world: World, from = 0): number[] => {
   });
   return out;
 };
-
-/** The world as it is drawn: its buildings down to the street, and a city around them. The physics knows only `world`. */
-export const city = (world: World): World => ({
-  ...world,
-  def: { ...world.def, brushes: [...deepen(world.def), ...skyline(world.def)] },
-});

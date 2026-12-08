@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FRAG } from '../render/shader';
+import { MAPS } from '../../shared/maps';
+import { frag } from '../render/shader';
 import {
   EASE,
   FOG_AT,
@@ -13,6 +14,10 @@ import {
   VISION_PIXEL,
 } from '../render/shader/pieces';
 import { LEAVES } from './leaves';
+import { shaded } from '../../../test/shaders';
+
+/** The scene's fragment shader with Landfall's code (its chunk's, Decor.shader). */
+const FRAG = frag(shaded(MAPS.landfall));
 
 /** `src` without its `#ifdef VISION` blocks (none of them nests another `#if`). */
 const unseen = (src: string) => src.replace(/#ifdef VISION\n[\s\S]*?#endif\n/g, '');

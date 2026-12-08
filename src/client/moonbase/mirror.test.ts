@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { MOON } from '../../shared/moon';
 import { DOME, MODULES } from '../../shared/moonbase';
 import { STRIDE } from '../mesh';
-import { fragOf } from '../render';
 import { HALL_GLASS, ROOM_GLASS } from './constants';
 import { moonbase } from './index';
 import { GLAZE } from './mirror';
+import { fragAs } from '../../../test/shaders';
 
 const o: number[] = [];
 moonbase(o);
@@ -37,11 +37,11 @@ describe("the reflections traced in the base's windows", () => {
   });
 
   it("splices its code into the map's program only, under MOON", () => {
-    const land = fragOf(MOON, 'LAND', '', false, GLAZE);
+    const land = fragAs(MOON, 'LAND', '', false, GLAZE);
     expect(land).toContain(GLAZE);
     expect(land.indexOf(GLAZE)).toBeGreaterThan(land.indexOf('#ifdef MOON'));
-    expect(fragOf(MOON, 'FLESH', '', false, GLAZE)).not.toContain(GLAZE);
-    expect(fragOf(MOON, 'LAND')).not.toContain('//GLAZE');
+    expect(fragAs(MOON, 'FLESH', '', false, GLAZE)).not.toContain(GLAZE);
+    expect(fragAs(MOON, 'LAND')).not.toContain('//GLAZE');
   });
 
   it("tells its two layers apart from the portholes' PANE and keeps them glows", () => {

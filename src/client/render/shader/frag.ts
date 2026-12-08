@@ -22,6 +22,7 @@ import { DULL } from '../../hulk/paint';
 import { LAYERS, PLATES, SIZE } from '../textures';
 import { BOOT_LAYER, MAX_TINTS, SHADOW, TILE } from '../constants';
 import { fold, hook } from '../scenery/registry';
+import type { Decor } from '../scene';
 import {
   EASE,
   FOG_AT,
@@ -37,7 +38,7 @@ import {
   VISION_HEAD,
   VISION_PIXEL,
   GLOW,
-  CLEAR_SKY,
+  clearSky,
 } from './pieces';
 import { BANDS, PITCH, PLEATS, QUILT, RELIEF, SEAM } from './tuning';
 
@@ -86,7 +87,7 @@ import { BANDS, PITCH, PLEATS, QUILT, RELIEF, SEAM } from './tuning';
 // sight gets no through-wall glow. Gp pulses over the full geometry of a glory kill target; Fu tints a
 // runner with a double damage running a light red, glowing red at his edges: his team's colour still shows.
 // The map's own GLSL goes at the places named by hook() and fold() (render/scenery/types.ts
-// FragHook), each registered scenery's (maps/sceneries.ts) under its own define.
+// FragHook), what its chunk brings (Decor.shader) under its own define: frag(d) for the map's Decor d.
 // MATTER is defined by a map's own materials (Decor.matter), which mt() gives to the pixels of their layers;
 // it may make a pixel glow (g), as Seraphfall's lava and the cracks of its basalt.
 /** Metres from the eye where the mirrors begin to fade to the sky, and where they end. */
@@ -97,7 +98,7 @@ export const MIRROR_NEAR = [30, 55];
 // mw is what the reflection weighs on a pixel: the glass 30 to 100 %, the steel 20 to 70 %, more at a grazing
 // angle. mf keeps it near the eye, fading out by MIRROR_NEAR[1] m: the skyline's glass is far and flat, and would
 // trace a ray a pixel for nothing.
-export const FRAG = `#version 300 es
+export const frag = (d: Decor) => `#version 300 es
 ${HEAD}${FADE_FRAG_HEAD}#ifdef PRINTS
 uniform sampler2D Fp;uniform vec2 Fc;
 #endif
@@ -124,15 +125,15 @@ float n3(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);
 return mix(mix(mix(hs(i).x,hs(i+vec3(1,0,0)).x,f.x),mix(hs(i+vec3(0,1,0)).x,hs(i+vec3(1,1,0)).x,f.x),f.y),mix(mix(hs(i+vec3(0,0,1)).x,hs(i+vec3(1,0,1)).x,f.x),mix(hs(i+vec3(0,1,1)).x,hs(i+vec3(1,1,1)).x,f.x),f.y),f.z);}
 float cp(float d){return 1.4*d*exp(-2.*d*d)-1.3*(d-1.)*exp(-8.*(d-1.)*(d-1.));}
 float ca(float d){return 1.-.18*exp(-2.*d*d)+.12*exp(-8.*(d-1.)*(d-1.));}
-${hook('head')}${fold('fy', `${FY_LAND}\n`)}vec3 K1(vec3 d,float px);
+${hook('head', d)}${fold('fy', `${FY_LAND}\n`, d)}vec3 K1(vec3 d,float px);
 vec3 K0(vec3 d,float px){
 vec3 s=K1(d,px);
-${hook('skyGlow')}${hook('sky')}return s;}
+${hook('skyGlow', d)}${hook('sky', d)}return s;}
 vec3 K1(vec3 d,float px){
-${fold('clearSky', CLEAR_SKY)}}
+${fold('clearSky', clearSky(hook('stars', d)), d)}}
 ${NOISE}
 //CITY_HEAD
-${hook('noise')}void bqw(vec2 u,float n,out vec2 g0,out vec2 a,out vec2 b){vec2 p=u*n-.5,i=floor(p),f=p-i,f2=f*f,f3=f2*f,w0=(1.-3.*f+3.*f2-f3)/6.,w1=(4.-6.*f2+3.*f3)/6.,w2=(1.+3.*f+3.*f2-3.*f3)/6.;g0=w0+w1;a=(i-.5+w1/g0)/n;b=(i+1.5+(f3/6.)/(1.-g0))/n;}
+${hook('noise', d)}void bqw(vec2 u,float n,out vec2 g0,out vec2 a,out vec2 b){vec2 p=u*n-.5,i=floor(p),f=p-i,f2=f*f,f3=f2*f,w0=(1.-3.*f+3.*f2-f3)/6.,w1=(4.-6.*f2+3.*f3)/6.,w2=(1.+3.*f+3.*f2-3.*f3)/6.;g0=w0+w1;a=(i-.5+w1/g0)/n;b=(i+1.5+(f3/6.)/(1.-g0))/n;}
 vec4 bc(sampler2DArray s,vec2 u,float l,float n){vec2 g,a,b;bqw(u,n,g,a,b);return mix(mix(textureLod(s,vec3(b,l),0.),textureLod(s,vec3(a.x,b.y,l),0.),g.x),mix(textureLod(s,vec3(b.x,a.y,l),0.),textureLod(s,vec3(a,l),0.),g.x),g.y);}
 #ifdef PRINTS
 vec4 bp(vec2 u){vec2 g,a,b;bqw(u,${PRINT_TEXELS}.,g,a,b);return mix(mix(textureLod(Fp,b,0.),textureLod(Fp,vec2(a.x,b.y),0.),g.x),mix(textureLod(Fp,vec2(b.x,a.y),0.),textureLod(Fp,a,0.),g.x),g.y);}
@@ -140,9 +141,9 @@ vec4 bp(vec2 u){vec2 g,a,b;bqw(u,${PRINT_TEXELS}.,g,a,b);return mix(mix(textureL
 //MATTER
 void main(){
 ${FADE_PIXEL}#ifdef ORB
-${hook('orb')}#else
+${hook('orb', d)}#else
 vec3 kd=Y>.5?normalize(P):-normalize(E-P);float kp=length(fwidth(kd)),fa=Y;
-${hook('skyFade')}vec3 gk=fa>.002?K0(kd,kp):vec3(0);
+${hook('skyFade', d)}vec3 gk=fa>.002?K0(kd,kp):vec3(0);
 if(Y>.5){o=vec4(gk,1);
 #ifdef VISION
 if(Vn>0)o.rgb=hv(o.rgb);
@@ -150,7 +151,7 @@ if(Vn>0)o.rgb=hv(o.rgb);
 return;}
 if(fa>=1.&&C.z>-1.3){o=vec4(gk,1);return;}
 float L=C.z,s=step(0.,L),I=floor(C.w*.5),g=step(abs(L-${TEX.LAVA}.),.5)+step(L,-1.5);
-${hook('own')}vec4 t=texture(S,vec3(C.xy/${TILE}.+vec2(g*T*.01,0),max(L,0.)));
+${hook('own', d)}vec4 t=texture(S,vec3(C.xy/${TILE}.+vec2(g*T*.01,0),max(L,0.)));
 //CITY_PIXEL
 #ifdef PRINTS
 vec2 pro=abs(P.xz-Fc.xy);float prw=1.-smoothstep(${SPAN / 2 - 3}.,${SPAN / 2 - 0.5},max(pro.x,pro.y)),prk=0.,prh=0.;
@@ -170,8 +171,8 @@ float fd=smoothstep(25.,140.,length(P-E)),n1=(vn(C.xy*.09)+.5*vn(C.xy*.23+7.)+.2
 t.rgb=mix(t.rgb,textureLod(S,vec3(0,0,L),9.).rgb,.2+.8*fd)*(1.+.42*n1+.5*n2);
 t.a=mix(t.a,.5,fd);
 t.rgb*=mix(.6,1.,smoothstep(.72,.97,normalize(N).y));
-${hook('stone')}}
-${hook('rock')}vec3 c=mix(vec3(C.xy,C.w),t.rgb,s);
+${hook('stone', d)}}
+${hook('rock', d)}vec3 c=mix(vec3(C.xy,C.w),t.rgb,s);
 vec3 n=normalize(normalize(N)+cg),dx=dFdx(P),dy=dFdy(P),a=cross(dy,n),b=cross(n,dx);
 float sc=step(-1.497,L)*step(L,-1.443)*step(-.49,Wa)*step(Wa,-.02),hz=sc*clamp((-Wa-.04)/.43,0.,1.),kb=FL(max(clamp(-(L+1.)/.06,0.,1.)*step(-1.08,L)*step(L,-.5),hz)),pw=max(length(dx),length(dy));
 float f1=kb*(1.-smoothstep(.35,1.,pw*1500.)),f2=kb*(1.-smoothstep(.35,1.,pw*600.)),f3=kb*(1.-smoothstep(.35,1.,pw*180.));
@@ -191,7 +192,7 @@ float k=hd*smoothstep(wd,wd*.3,d)*(1.-smoothstep(.85,1.,abs(t)))+hd*step(g2.y,.5
 sr=max(sr,k);}
 c=mix(c,c*vec3(.45,.33,.28),mo*.85);c=mix(c,c*vec3(1.05,.72,.7),bl*.6);c=mix(c,c*vec3(.74,.58,.48),fk*.75);c=mix(c,c*vec3(1.18,.98,.98)+.025,sr*.8);}
 float h=t.a*s*${RELIEF}+f1*-.00004*pore*(1.-sr)+f2*.00007*n6+f3*.0002*n18+.00012*sr,det=dot(dx,a);
-${hook('height')}float Wq=step(3.5,Wa),Wb=Wa-4.*Wq;
+${hook('height', d)}float Wq=step(3.5,Wa),Wb=Wa-4.*Wq;
 ${BRUSH_GLSL}
 ${WOOD_GLSL}
 ${SATIN_GLSL}
@@ -258,7 +259,7 @@ ac*=max(1.-vh*(smoothstep(ln-.03,ln,al)+step(1.5,kd)*(1.-smoothstep(0.,.1,al))),
 c*=.8+.4*hq.z;st=hq.z;st2=hq.y;}
 float f=1.-smoothstep(.6,2.5,${SIZE / TILE}.*max(length(dFdx(C.xy)),length(dFdy(C.xy))));
 //CITY_RELIEF
-${hook('surface')}#ifdef MATTER
+${hook('surface', d)}#ifdef MATTER
 vec2 Rm=vec2(0),dL=vec2(dFdx(L),dFdy(L));if(L<-.5&&L>-.99||L<-1.1&&L>-1.5)mt(L,P,pw,dx,dy,dL,c,h,Rm,ah,g);
 #endif
 vec3 m=normalize(abs(det)*n-sign(det)*f*(dFdx(h)*a+dFdy(h)*b)+n*1e-9);
@@ -272,7 +273,7 @@ if(kfs>0.)R=vec2(${STEEL_SPEC.join(',')}.);
 if(Rm.y>0.)R=Rm;
 #endif
 //CITY_SPEC
-${hook('spec')}vec3 y=mix(vec3(1),G[int(min(I,${MAX_TINTS - 1}.))]*(C.w-2.*I),s),V=normalize(E-P),w=nz(n+m);
+${hook('spec', d)}vec3 y=mix(vec3(1),G[int(min(I,${MAX_TINTS - 1}.))]*(C.w-2.*I),s),V=normalize(E-P),w=nz(n+m);
 ${SUN}
 sd=mix(sd,.5*sqrt(max(1.-dot(Tn,O)*dot(Tn,O),0.))*smoothstep(-.3,.4,dot(n,O)),kx*.6);
 vec3 wr=vec3(.38,.16,.1),sw=clamp((dot(m,O)+wr)/(1.+wr),0.,1.)*smoothstep(-.35,.1,dot(n,O));
@@ -282,7 +283,7 @@ vec3 Hh=nz(O+V),T1=nz(Tn+m*(-.1+.12*(st-.5))),T2=nz(Tn+m*(.15+.12*(st-.5)));floa
 vec3 hl=kx*(1.-.7*sc)*X*sv*smoothstep(-.15,.35,dot(n,O))*(.08*pow(max(1.-d1*d1,0.),80.)*(.5+st)+.06*c/(dot(c,vec3(.3,.5,.2))+.02)*pow(max(1.-d2*d2,0.),14.)*(.3+1.4*st2*st));
 ${BRUSH_HL}
 vec3 skp=kb*X*sv*sd*pow(max(dot(m,nz(O+V)),0.),90.)*(.07+.4*pow(clamp(1.-dot(n,V),0.,1.),5.))*(.6+.8*n9);
-${hook('lit')}for(int i=0;i<${MAX_LIGHTS};i++){
+${hook('lit', d)}for(int i=0;i<${MAX_LIGHTS};i++){
 if(i>=Q||g>0.)break;
 vec3 d=A[i].xyz-P;float dd=dot(d,d),rr=A[i].w*A[i].w;
 if(dd>=rr)continue;
@@ -302,7 +303,7 @@ sp+=K[i].rgb*w*pow(max(dot(m,nz(d+V)),0.),R.y);}
 c=c*mix(e(l),vec3(1.4),g)+e(sp*R.x*(1.-kx)*(1.-.75*max(kb,sc))*(1.-.2*kbr)*(.4+.6*mix(1.,t.a,s))+hl+skp);
 vec3 r=reflect(-V,m),k=K1(r,0.);float fr=pow(clamp(1.-dot(m,V),0.,1.),4.);
 c+=kb*k*(.01+.08*fr)*(.4+.6*sv);
-${hook('reflect')}#ifdef MIRROR
+${hook('reflect', d)}#ifdef MIRROR
 vec3 kk=k;
 float mw=step(abs(L-${TEX.GLASS}.),.5)*(.3+.7*fr)+step(abs(L-${TEX.STEEL}.),.5)*(1.-.75*dm)*(.2+.5*fr);
 float mf=(1.-smoothstep(${MIRROR_NEAR[0]}.,${MIRROR_NEAR[1]}.,length(P-E)))*smoothstep(.05,.15,mw);
@@ -321,8 +322,8 @@ ${STEEL_SHEEN}
 ${FOG_AT},z=step(L,-2.5),ht=0.;
 c.g=mix(c.g,c.r,z);
 float xr=0.;vec3 fc=F.rgb;
-${hook('fog')}${VISION_PIXEL}${GLOW}o=vec4(${HAZE},mix(1.,C.y*pow(abs(dot(n,V)),2.),z)*mix(1.,ac,kc)*ah);
-${hook('glow')}${hook('over')}#endif
+${hook('fog', d)}${VISION_PIXEL}${GLOW}o=vec4(${HAZE},mix(1.,C.y*pow(abs(dot(n,V)),2.),z)*mix(1.,ac,kc)*ah);
+${hook('glow', d)}${hook('over', d)}#endif
 }
 #endif`;
 

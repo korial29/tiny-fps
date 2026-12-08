@@ -1,20 +1,13 @@
 // Landfall's smoke and fire (docs/BEACH.md): a column of dark smoke over each torn engine and each
 // broken end of the hull, small fires at their feet. Built once: every column is a stack of soft
-// balls that never move, and the shader makes them smoke (PLUME below, compiled only into
+// balls that never move, and the shader makes them smoke (water.ts PLUME, compiled only into
 // Landfall's program): a noise that climbs through them by the time alone. No DOM.
 import { FIRES } from '../../shared/beach';
 import { clamp } from '../../shared/maths/clamp';
 import type { WorldDef } from '../../shared/world';
-import { BANDS, FLAMES, GAP, LEAN, SLICES } from './data';
+import { BANDS, FLAMES, GAP, LEAN, SLICES, SMOKE } from './data';
 
 export { FIRES };
-
-/**
- * The smoke's layer: under -2.5 it casts no shadow, and the shader draws all of it. c.x is how far
- * up its column a point is (0 its foot, 1 its top; up its flame for a fire), c.y a number of its
- * column's own, c.w 1 on a flame.
- */
-export const SMOKE = -6;
 
 /** A ball of radii `rx`, `ry` round `c`, as SMOKE: `at` gives c.x from a vertex's height, `id` is c.y, `w` c.w. */
 const ball = (
@@ -92,25 +85,3 @@ export const plumes = (def: WorldDef, blazes: number[][] = []): number[] => {
   }
   return o;
 };
-
-/**
- * The smoke's and the flames' pixel, in main(), given `fog` as the sea's: the share of haze over
- * it, an expression of `ds`. Blended with its colour times its alpha: a flame has none and only
- * adds its light. A ball is see-through at its outline (`a`), so no edge of it shows; what shows
- * is a noise in the world, the same through every ball, that climbs and drifts with the wind. The
- * smoke thins as it rises, is lit on the sun's side and from under by its fire, and fades out
- * within three metres of the eye. A flame is the same noise, faster, cut ever narrower up its
- * height (C.x), white-yellow at its heart and bright enough to bloom. C.x is clamped to [0, 1]:
- * where a small ball's face only grazes a pixel's samples it is extrapolated far out, and
- * exp(-h * 22) overflowed to infinity; the NaN it made came out as white squares in the bloom
- * (the user, 2026-11-25), as the fog's did on Tranquility (render.ts).
- */
-export const PLUME = (fog: string) => `{vec3 V=E-P,n=normalize(N),q=P*.27-T*vec3(.2,.45,0);
-float ds=max(length(V),1e-3),a=abs(dot(n,V/ds)),h=clamp(C.x,0.,1.),l=.5+.5*dot(n,O),f;
-if(C.w>.5){q=P*vec3(1.6,.7,1.6)-vec3(0,T*2.6,0);f=a*a*smoothstep(h,h+.5,vn3(q+C.y)+.5*vn3(q*2.1)-.1);
-o=vec4(mix(vec3(2.4,.4,.04),vec3(3.4,2.2,.7),f*(1.-h))*f*(1.-(${fog})),0);return;}
-f=vn3(q+C.y)+.5*vn3(q*2.4+7.);
-a*=a*smoothstep(.3-.3*exp(-h*9.),.95,f)*(1.-h)*smoothstep(.5,3.,ds);
-vec3 c=mix(vec3(.012,.011,.01),vec3(.09,.085,.08)+.2*h,l*l*(.5+.5*f))*(H[0]+X)
-+vec3(1.6,.45,.05)*exp(-h*22.)*f;
-c=mix(c,F.rgb,${fog});if(Vn>0)c=hv(c);o=vec4(c*a,a);return;}`;

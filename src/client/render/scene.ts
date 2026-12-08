@@ -1,6 +1,6 @@
 import type { World, WorldDef } from '../../shared/world';
 import type { Vec3 } from '../mesh';
-import { city, level } from './level';
+import { level } from './level';
 import type { Look } from '../rover/draw';
 import type { Instances } from '../instances/types';
 import type { Detail, DetailLayout, DrawnDetail } from './detail/detail';
@@ -8,6 +8,10 @@ import type { FlatMaterial } from './detail/flat';
 import type { FlatPieces } from './shader/flat';
 import type { Programs } from './programs';
 import type { CityGlsl } from './shader/variants';
+import type { Out } from '../verts';
+import type { Pieces } from './store';
+import type { StationLook } from '../station/draw';
+import type { SceneryShader } from './scenery/types';
 
 import { FOG_CLIMB, FOG_FAR, FOG_LAYER, FOG_RISE, HAZE } from './constants';
 
@@ -29,13 +33,13 @@ export const daylight = ({ sky: [zenith, horizon] }: WorldDef): Vec3[] => [
  * The city's brushes as they are drawn, `base` at every distance and `detail`, handed to the detail
  * module (render/detail/), the fine pieces drawn near the eye only and the small parts drawn with
  * the simple program: Highline's (highline/town.ts), which its chunk brings (Decor.city). Without
- * it, the map's brushes and the skyline's, plain.
+ * it, the map's brushes, plain.
  */
 export const townOf = (
   world: World,
   d: Decor = BARE,
 ): { base: number[]; detail: Detail | undefined } =>
-  d.city ? d.city.town(world) : { base: level(city(world)), detail: undefined };
+  d.city ? d.city.town(world) : { base: level(world), detail: undefined };
 
 /** The city as it is drawn up close (townOf()): what is drawn at every distance, then the fine detail. */
 export const town = (world: World, d = BARE): number[] => {
@@ -97,11 +101,38 @@ export type Decor = {
   city?: City;
   /** Fires drawn only, with the map's (smoke.ts plumes()): Landfall's among its burnt trees, which its chunk brings. */
   blazes?: number[][];
+  /** The sand and the far island (landfall/shore.ts shore()), drawn before Decor.land, which its chunk brings: Landfall's. */
+  sand?: number[];
+  /** The sea (landfall/shore.ts lagoon()), drawn last and blended, which its chunk brings: Landfall's lagoon. */
+  sea?: number[];
+  /** The smoke and fires, the map's and Decor.blazes (landfall/smoke.ts plumes()), drawn blended, which its chunk brings: Landfall's. */
+  smoke?: number[];
+  /** Seraphfall's embers and feathers drawn each frame (seraph-sky/motes.ts createMotes()), which its chunk brings. */
+  /**
+   * The drawer of a city's traffic (city/traffic.ts traffic()), which Highline's chunk brings: the
+   * cars in view at the time `t`, as pieces of the store with `pieces`.
+   */
+  traffic?: (def: WorldDef) => (out: Out, eye: Vec3, fwd: Vec3, t: number, pieces?: Pieces) => void;
+  /**
+   * What the map brings to the scene's shaders (render/scenery/types.ts SceneryShader), which its
+   * chunk brings: its defines, its GLSL at each place of frag.ts and its capabilities (a globe,
+   * footprints, stars).
+   */
+  shader?: SceneryShader;
+  /** The station's button and lamps drawn each frame (station/draw.ts), which the chunks of its maps bring: Tranquility's and Landfall's. */
+  station?: StationLook;
+  motes?: (def: Pick<WorldDef, 'fires'>) => (out: Out, eye: Vec3, fwd: Vec3, now: number) => void;
 };
 /** What Highline's chunk brings to a map drawn as the city (townly()): see highline.ts. */
 export interface City {
   /** The city's vertices as they are drawn, and the fine detail apart (townOf()). */
   town: (world: World) => { base: number[]; detail: Detail | undefined };
+  /** The world as it is drawn: its buildings down to the street and the skyline round them (city/drawn.ts city()). */
+  drawn: (world: World) => World;
+  /** The street under the brushes (city/street.ts street()). */
+  street: (def: WorldDef) => number[];
+  /** The parks' trees (city/skyline.ts trees()). */
+  trees: (def: WorldDef) => number[];
   /** Makes the next layer of the surfaces: true while there are more (a step of tasks.ts stepwise()). */
   surfacing: () => boolean;
   /** Uploads the surfaces to the texture unit 3 as an array (their uniform Ha), anisotropic as the GPU allows if `aniso`; unit 0 is active again after. */
@@ -125,7 +156,7 @@ export interface City {
   glsl: CityGlsl;
 }
 
-/** No scenery: a map drawn as the city (townly()) then has its brushes and the skyline's, plain, without Highline's look (City). */
+/** No scenery: a map drawn as the city (townly()) then has its brushes, plain, without Highline's look and skyline (City). */
 export const BARE: Decor = { land: [], sky: [] };
 
 /** The height the fog layer is anchored at: the lowest top of the world, so that at a roof the layer is a few percent of the haze at most. */

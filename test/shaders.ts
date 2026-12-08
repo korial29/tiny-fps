@@ -1,0 +1,36 @@
+// The shader code each map's chunk brings (Decor.shader), for the tests that read a map's fragment
+// shader without loading its whole chunk: what the map's decor() hands the renderer.
+import type { WorldDef } from '../src/shared/world';
+import { CITY_SHADER } from '../src/client/city/shader';
+import { BEACH_SHADER } from '../src/client/landfall/shader';
+import { MOON_SHADER } from '../src/client/moonscape/shader';
+import { SERAPH_SHADER } from '../src/client/seraph-sky/shader';
+import { BARE, fragOf } from '../src/client/render';
+import type { Decor } from '../src/client/render';
+import type { CityGlsl } from '../src/client/render/shader/variants';
+
+const SHADERS = {
+  moon: MOON_SHADER,
+  beach: BEACH_SHADER,
+  seraph: SERAPH_SHADER,
+  city: CITY_SHADER,
+};
+
+/** No scenery but the shader code of the chunk that draws the map `def` (render/scenery/decor.ts). */
+export const shaded = (def: Pick<WorldDef, 'scenery'>): Decor => ({
+  ...BARE,
+  shader: SHADERS[def.scenery ?? 'city'],
+});
+
+/** fragOf() for the map `def` with its chunk's shader code (shaded()). */
+export const fragAs = (
+  def: Parameters<typeof fragOf>[0],
+  kind?: string,
+  rock?: string,
+  sight?: boolean,
+  glaze?: string,
+  forest?: string,
+  fade?: string,
+  matter?: string,
+  city?: CityGlsl,
+) => fragOf(def, kind, rock, sight, glaze, forest, fade, matter, city, shaded(def));

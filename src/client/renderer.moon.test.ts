@@ -26,7 +26,6 @@ import {
   ROVER_NEAR,
   SHIP_MID,
   SHIP_NEAR,
-  city,
   createRenderer,
   decor,
   fogOf,
@@ -34,24 +33,12 @@ import {
   palette,
   scenery,
 } from './render';
-import type * as Traffic from './city/traffic';
+import { city } from './city/drawn';
 import { duo } from '../../test/teams';
 import { pose } from '../../test/flesh';
 import { record } from '../../test/draws';
 import { RING } from './render/buffers';
-
-// The traffic is off unless a test turns it on: the draws below are counted to the vertex.
-const cars = vi.hoisted(() => ({ on: false }));
-vi.mock('./city/traffic', async importOriginal => {
-  const real = await importOriginal<typeof Traffic>();
-  return {
-    ...real,
-    traffic: (def: WorldDef) => {
-      const drive = real.traffic(def);
-      return (...args: Parameters<typeof drive>) => cars.on && drive(...args);
-    },
-  };
-});
+import { shaded } from '../../test/shaders';
 
 type Call = [name: string, ...args: unknown[]];
 
@@ -104,7 +91,7 @@ const worldOf = (over: Partial<WorldDef> = {}) =>
     ...over,
   });
 const ROOM = worldOf();
-/** The brush, the distant city, the zones: everything the renderer draws of the map. */
+/** The brush and the zones: everything the renderer draws of the map without Highline's chunk (no skyline, street nor trees). */
 const FLOOR_VERTS = scenery(ROOM).length / STRIDE;
 
 describe('createRenderer', () => {
@@ -189,10 +176,11 @@ describe('createRenderer', () => {
       }
     });
 
-    it('uploads the tint palette, white first and padded with white', () => {
+    it('uploads the tint palette, white first and padded with white', async () => {
       const tint: [number, number, number] = [0.5, 0.25, 1];
       const w = worldOf({ brushes: [brush({ tint })] });
-      createRenderer(canvas, w);
+      // A map drawn as the city: Highline's chunk brings its skyline (Decor.city).
+      createRenderer(canvas, w, await decor(w.def));
       const pal = Array.from(set('G').at(-1)![2] as Float32Array);
       expect(pal).toHaveLength(MAX_TINTS * 3);
       expect(pal.slice(0, 6)).toEqual([1, 1, 1, ...tint]);
@@ -204,7 +192,8 @@ describe('createRenderer', () => {
     });
 
     it('reflects the sky in the glass layer and in polished metal, and nowhere else', () => {
-      createRenderer(canvas, ROOM);
+      // With the moon's chunk's shader code (Decor.shader): its globe and craters.
+      createRenderer(canvas, ROOM, shaded(MOON));
       const frag = calls
         .filter(c => c[0] == 'shaderSource')
         .map(c => String(c[2]))
@@ -302,7 +291,7 @@ describe('createRenderer', () => {
     it('draws the moon’s stars in the sky, and its Earth wherever the eye is, at the same angle: they are infinitely far', async () => {
       const sn = (w: World) => {
         calls.length = 0;
-        createRenderer(canvas, w);
+        createRenderer(canvas, w, shaded(w.def));
         return calls.find(c => (c[1] as { u?: string } | undefined)?.u == 'Sn')?.[2];
       };
       expect(sn(build(MOON))).toBe(1);
@@ -344,7 +333,8 @@ describe('createRenderer', () => {
         .map(c => String(c[2]))
         .find(s => s.includes('sampler2DArray'))!;
       expect(frag).toContain('uniform float U;');
-      expect(frag).toContain(`${FOG_LAYER}*exp(${FOG_RISE}*(U-E.y))`);
+      expect(frag).toContain(`#define FY ${FOG_LAYER}\n`);
+      expect(frag).toContain(`FY*exp(${FOG_RISE}*(U-E.y))`);
       // The world pass and the rocket pass each set it.
       expect(set('U').map(c => c.slice(2))).toEqual([[fogRef(ROOM.def)], [fogRef(ROOM.def)]]);
     });

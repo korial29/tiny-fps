@@ -123,6 +123,7 @@ export const play = (
     ctl,
     roster: () => s.roster,
     muzzle: id => rd?.muzzle(id),
+    look,
   });
   const { fx, announcer, beast, body, balls, doors, tracer, taunts } = parts;
   /** The killers of executions seen under way, and whether with the fists (no katana in hand): its kill is heard so. */

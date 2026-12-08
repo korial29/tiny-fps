@@ -19,6 +19,10 @@ import { seabed } from '../seabed';
 import { BARK_PIXEL, FERN_BLADE, FERN_VEINS, PALM_INSTANCE } from '../palms/glsl';
 import { LEAVES } from '../palms/leaves';
 import { volcano } from '../volcano';
+import { lagoon, shore } from './shore';
+import { plumes } from './smoke';
+import { STATION } from '../station/draw';
+import { BEACH_SHADER } from './shader';
 
 /** The beach's forest, then its wreck: a yield between the two (tasks.ts drive()). */
 export default function* (def: WorldDef): Generator<undefined, Decor, undefined> {
@@ -29,6 +33,7 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
   const far = tiled(low, GRASS_TILE);
   const grass = far.concat(tiled(brush, GRASS_TILE));
   yield;
+  const fires = [...blazes(def), ...hearths()];
   // concat(), not push(...): a spread of a million numbers overflows the stack.
   return {
     land: land.concat(hulk(def), volcano(), seabed(def), bunker(def)),
@@ -43,6 +48,11 @@ export default function* (def: WorldDef): Generator<undefined, Decor, undefined>
     fade: FERN_BLADE,
     leaves: LEAVES,
     forest: FOREST_GLSL + BARK_PIXEL + FERN_VEINS,
-    blazes: [...blazes(def), ...hearths()],
+    blazes: fires,
+    sand: shore(def),
+    sea: lagoon(def),
+    smoke: plumes(def, fires),
+    station: STATION,
+    shader: BEACH_SHADER,
   };
 }

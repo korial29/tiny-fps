@@ -9,7 +9,7 @@ import { TEX } from '../../shared/types';
 import { SHINE, cross as meshCross, place, sub as meshSub, unit as meshUnit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { CANOPY, HULL } from './paint';
-import { SAND } from '../landfall/shore';
+import { SAND } from '../landfall/data';
 import type { V, Mat } from './types';
 import { DRIFT_ARC as ARC, DRIFT_REACH as REACH, DRIFT_RINGS as RINGS } from './data';
 

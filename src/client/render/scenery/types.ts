@@ -58,9 +58,8 @@ export interface Scenery {
 export type ShaderDef = Pick<WorldDef, 'scenery' | 'seam' | 'relief'>;
 
 /**
- * The places in the scene's fragment shader (frag.ts) where a scenery's GLSL goes, each
- * the concatenation of every registered scenery's chunk in the registry's order, each chunk under
- * its own `#ifdef`: after the craters' helpers (`head`); in the sky toward a direction, a glow
+ * The places in the scene's fragment shader (frag.ts) where a scenery's GLSL goes, what the map's
+ * chunk brings (Decor.shader), under its own `#ifdef`: after the craters' helpers (`head`); in the sky toward a direction, a glow
  * added (`skyGlow`) then what is laid over it (`sky`); the stars of the clear sky (`stars`); after
  * the noises (`noise`); the body of the ORB program (`orb`); how much of a pixel the sky takes
  * (`skyFade`); the layers its own code shades before the texture (`own`); the stone's tone
@@ -94,7 +93,7 @@ export type FragHook =
  */
 export type FragFold = 'fy' | 'clearSky';
 
-/** What a scenery brings to the scene's shaders. */
+/** What a scenery's chunk brings to the scene's shaders (Decor.shader). */
 export interface SceneryShader {
   /** Its defines for a program of the map `def` (`land`: the map's own program), before the program's others. */
   defines?: (def: ShaderDef, land: boolean) => string;
@@ -120,6 +119,4 @@ export interface MapScenery {
   load: (def: WorldDef) => Promise<Decor>;
   /** All the map's vertices, drawn once, with `d` its Decor (BARE when it is not loaded). */
   scenery: (world: World, d: Decor) => Scenery;
-  /** What it brings to the shaders, for every map (a capability may hold beyond its own maps). */
-  shader?: SceneryShader;
 }

@@ -145,16 +145,21 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     chunk's `import()`, its vertices and draw layers (`heavens`, `veil`, `grass`,
     `glass`, `smoke`, `sea`, which `render/ground.ts` counts by role), its layer
     drawn by instance (`instanced`: near and far distances, which
-    `render/instanced/instanced.ts` culls and fades `Decor.instances` by), its shader
-    defines and capabilities (`orbed()`, `printed()`, `starry()`) and its GLSL at
-    the named places of the scene's fragment shader (`hook()`, `fold()` in
-    `render/scenery/registry.ts`). The generic renderer names no map: a new map
+    `render/instanced/instanced.ts` culls and fades `Decor.instances` by). Its
+    chunk brings what it adds to the shaders (`Decor.shader`, a `SceneryShader`:
+    `moonscape/shader.ts`, `landfall/shader.ts`, `seraph-sky/shader.ts`,
+    `city/shader.ts`): its defines and capabilities (`orbed()`, `printed()`,
+    `starry()`) and its GLSL at the named places of the scene's fragment shader
+    (`hook()`, `fold()` in `render/scenery/registry.ts`, read by `frag(d)`), so
+    the entry holds no map's GLSL. The generic renderer names no map: a new map
     adds its entry there (`moonscape/scenery.ts`, `landfall/scenery.ts`,
     `seraph-sky/scenery.ts`, `city/scenery.ts`). Highline's chunk brings `Decor.city`: the bevelled
     brushes and dressing (`highline/`: `town.ts`, `dress.ts`, `bevel.ts`...), its
     surfaces and their shader code (`highline/surface/`) and the detail
-    module's `layDetail()`, `createDetail()` and simple program; a city map
-    played without it draws its brushes plain (`render/level.ts`),
+    module's `layDetail()`, `createDetail()` and simple program, with the
+    skyline, street, trees (`city/drawn.ts`, `Decor.city`) and the traffic
+    (`Decor.traffic`); a city map played without it draws its brushes plain
+    (`render/level.ts`),
   - Landfall's forest along the beach and the headlands' rocks (`jungle/`):
     `index.ts` (`jungle()`), `canopy.ts` (the
     forest's mass behind the line), `models.ts` (palms, ferns, fronds),
@@ -347,7 +352,8 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     `dust.ts` the wheels' dust, `wreck.ts` the damage arcs, the explosion and
     the wreck; `chase.ts`, `dust.ts` and `wreck.ts` re-export them),
   - Landfall's scenery (`landfall/`: `shore.ts` the sand, sea and horizon,
-    `smoke.ts` the smoke and fires over the wreck, `granite.ts` the granite
+    `smoke.ts` the smoke and fires over the wreck, `water.ts` their GLSL (the
+    sea, the sand's grain, the clouds, the smoke), `granite.ts` the granite
     fragment of the map's shader; `shore.ts`, `smoke.ts` and `granite.ts`
     re-export them; `src/client/landfall/landfall.ts` is the entry of the lazy chunk,
     not a re-export), and the wreck's paint in `hulk/paint.ts`,
@@ -445,7 +451,16 @@ Code a player only needs later comes in a chunk of its own, loaded with
   Seraphfall's, counted in each.
 - The maps' scenery (`decor()` in `render/scenery/decor.ts`, see the layout
   above): `moonscape/tranquility.ts`, `landfall/landfall.ts`,
-  `seraph/seraphfall.ts`, `highline/highline.ts`.
+  `seraph/seraphfall.ts`, `highline/highline.ts`. Each brings what the
+  renderer draws only on its maps (the user, 2026-12-07): its shader code
+  (`Decor.shader`), Seraphfall's motes (`Decor.motes`), Highline's traffic,
+  skyline, street and trees (`Decor.traffic`, `Decor.city`), Landfall's sand,
+  sea and smoke (`Decor.sand`, `sea`, `smoke`), and the stations' button and
+  lamps (`Decor.station`, `station/draw.ts`, in a chunk Tranquility's and
+  Landfall's share; `play/match.ts` hands its decor to `createParts()`). Without
+  its chunk (a failed load: `BARE`) a map draws its brushes plain. What the
+  simulation reads stays in the entry (`shared/beach`, `shared/moon`,
+  `shared/seraph`, `shared/highline`), and so do the four registrations.
 - Smaller ones: `hud/cast-art.ts` (the classes' pixel-art tiles on the
   character screen), `vehicle/targeting.ts` (the vehicles' aim, on a map with
   rovers or ships) and the voice sprites (`voice/`, never in the main bundle).
@@ -1342,9 +1357,11 @@ square in the team colour under each base. **Street** (`street.ts`): the ground
 of the city is `STREET` = -80, about 100 m under the roofs. A grid of 16 m roads
 comes from the play area's bounds: two hug it at 10 m, the others follow every
 72 m out to 150 m past the circle round it. The play area is one block: asphalt
-in its gaps, paving 3 m round each building. `city()` in `render.ts` takes every
+in its gaps, paving 3 m round each building. `city()` in `drawn.ts` takes every
 brush that goes down to the floor on down to the street (`deepen()`) and adds
-the skyline, `scenery()` adds `street()`: flat lit quads for the paving, the
+the skyline, `scenery()` adds `street()`: all of it comes with Highline's chunk
+(`Decor.city`, with `traffic()` as `Decor.traffic`), so without it a city map
+is its brushes alone. `street()` draws flat lit quads for the paving, the
 asphalt, a dashed yellow centre line, white edge lines and crosswalks.
 **Skyline** (`skyline.ts`): seeded towers in the other blocks, one to a lot of
 about 40 m, glass, steel or concrete, some with a coloured cap; near the play
@@ -1538,7 +1555,9 @@ cancel before the next. The state is two bytes after the doors in the snapshot
 (`Snapshot.station`); the client reads it for the HUD line, the marker, the
 banners, the sounds and the lasers (`hud/mission.ts`, `play/beats.ts`,
 `Tracer.strike()`). The satellite round it is `satellite.ts` (its inside,
-`hangar()`; its lamps are `lamps()` in `lamps.ts`, lit each frame), its volume
+`hangar()`; its lamps are `lamps()` in `lamps.ts`, lit each frame, and its
+button `button.ts`: both reach the match through `Decor.station`
+(`station/draw.ts`), loaded with Tranquility's and Landfall's chunks), its volume
 ghost brushes sized by `HULL` and `PARTS`. Bots fly the mission too
 (`sortie.ts`, `Room.errands()`: one pilot a team, the `errand` of `Sight`); a
 ship left in the empty station goes home after `STATION.RECALL`. On Landfall the

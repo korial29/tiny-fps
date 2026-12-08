@@ -1,7 +1,6 @@
 import { buildOf } from '../../../shared/kit';
 import { PHASE } from '../../../shared/station';
 import { gather } from '../../render/lights';
-import { lamps } from '../../station/lamps';
 import { STEPS } from '../../hud/loading';
 import { hullHud, titleOf } from '../hudwire';
 import { matchHud } from '../mission';
@@ -25,7 +24,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
     hunt,
     botcam,
     team,
-    parts: { tracer, body, doors, melee, button, wrecks },
+    parts: { tracer, body, doors, melee, button, lamps, wrecks },
   } = s;
   const { me, pov, view, pitch, spy, visible, lens, ctf, third, shown, k, dt, st } = fr;
   const { width, height, car, rovers, others, driving } = fr;
@@ -60,7 +59,7 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
       lens,
       [
         ...gather({ eye: pov, yaw: view, pitch, others: visible, t: now / 1000, ctf }),
-        ...(world.def.station
+        ...(world.def.station && lamps
           ? lamps(world.def.station, pov, st?.phase === PHASE.ARMED, now / 1000)
           : []),
         ...tracer.lights(),

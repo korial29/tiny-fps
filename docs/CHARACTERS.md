@@ -111,7 +111,8 @@ the range by more than `MARGIN` (5 degrees), and the contacts
 hip-ankle line, or the knees narrower than both the hips and the ankles), heels, balls of the feet
 and joints sunk into the floor the body stands on (only over the top under its feet, and not while
 a hand or a foot is on a wall: hang, climb, wall-run, vault), forearms, hands and shins sunk into
-the trunk, the legs through each other and a held gun's barrel through the body. `--twist` adds
+the trunk, the legs through each other and a held gun's barrel through the body, each reported only
+past its bound by more than `CONTACT_MARGIN` (1 cm). `--twist` adds
 the `plane` of each elbow and knee, how far its bend leaves the plane the parent bone's frame
 gives it: the rig's twist, not anatomy, but the skin's crease follows the frame, so past 30
 degrees the joint reads wrung (fix the arm's pole, not the hand). It is off by default.

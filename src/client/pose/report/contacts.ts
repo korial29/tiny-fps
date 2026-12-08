@@ -9,7 +9,7 @@ import { add, dot, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, turn } from '../../rig';
 import type { Solved } from './angles';
-import { BARREL, CONTACT, FINGERS, RADII, SOLE } from './data';
+import { BARREL, CONTACT, CONTACT_MARGIN, FINGERS, RADII, SOLE } from './data';
 import { outOf } from './limits';
 import type { Violation } from './limits';
 
@@ -75,7 +75,8 @@ type Capsule = [Vec3, Vec3, number];
 /** Every contact of the pose `s` out of its bound. */
 export const contacts = (s: Solved, c: Context = {}): Violation[] => {
   const out: Violation[] = [];
-  const add1 = (v?: Violation) => v && out.push(v);
+  // Past its bound by more than CONTACT_MARGIN only.
+  const add1 = (v?: Violation) => v && v.over > CONTACT_MARGIN && out.push(v);
   const P = s.pos;
   const off = (j: number, v: Vec3): Vec3 => add(P[j], turn(s.rot[j], v));
 

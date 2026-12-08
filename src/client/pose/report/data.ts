@@ -69,6 +69,12 @@ export const XENO: Limits = {
  */
 export const MARGIN = 5;
 
+/**
+ * How far past a contact's bound a distance may go before it is reported, metres (the user,
+ * 2026-12-08: sub-centimetre excesses on a frame or two are noise, not a defect a player sees).
+ */
+export const CONTACT_MARGIN = 0.01;
+
 /** The contact checks' thresholds, metres. */
 export const CONTACT = {
   /** How far the support hand's palm may be off a long gun's fore-end (fore() in gun/reload.ts). */

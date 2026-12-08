@@ -17,6 +17,8 @@ import type { Out } from '../verts';
 import { on } from './common';
 import {
   BLEND,
+  CAP,
+  CAP_RINGS,
   CROWN,
   DUSK,
   DOME_STEPS,
@@ -112,30 +114,44 @@ const slope = (z: number) => {
 /**
  * The dome on the head joint (`head`, `q`): rings of its superellipse sections from the face's edge
  * back to the egg's round end, closer together toward it, the end a point. Its normals from the
- * surface's own equation, so its gloss runs smooth into the face's rim.
+ * surface's own equation, so its gloss runs smooth into the face's rim. Its last stretch a round
+ * cap (2026-12-08, the user: a knob, a curled finger's end, not a blade): from CAP of its length
+ * on, the section there closed by a half ellipsoid along its curve, CAP_RINGS rings.
  */
 export const dome = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const rest = bindOf(0)[J.HEAD];
   const [K, N] = DOME_STEPS[lod];
   const E = CREST_E;
-  const rows = Array.from({ length: K }, (_, k): Spot[] => {
-    const z = CREST_LEN * Math.sin(((k / K) * Math.PI) / 2);
+  const Z = CREST_LEN * CAP;
+  const R = CAP_RINGS[lod];
+  /** The ring at z, `t` of the way round the cap past Z (0 its rim, 1 its end). */
+  const ring = (z: number, t = 0): Spot[] => {
     const [c, w, h] = domeAt(z);
-    const [dc, dw, dh] = slope(z);
+    const [dc, dw, dh] = t ? [0, 0, 0] : slope(z);
+    // The cap's axis: from its rim's centre to the egg's end, down as it hooks.
+    const D = [0, domeAt(CREST_LEN)[0] - domeAt(Z)[0], CREST_LEN - Z];
+    const d = unit(D as Vec3);
+    const [k, l] = [Math.cos((t * Math.PI) / 2), Math.sin((t * Math.PI) / 2)];
     return Array.from({ length: N }, (_, i): Spot => {
       const a = (i / N) * 2 * Math.PI;
       const [sn, cs] = [Math.sin(a), Math.cos(a)].map(v => pow(v, 2 / E));
       const [A, B] = [sn, cs].map(v => pow(v, E - 1));
       // The gradient of |x / w|^E + |(y - c) / h|^E, times w h: finite as the sections shrink.
       const m = unit([A * h, B * w, -(Math.abs(sn) ** E * dw * h + B * (dc + cs * dh) * w)]);
-      return [on(head, q, [w * sn, c + h * cs - rest[1], z]), turn(q, m)];
+      const n = unit([
+        m[0] * k + d[0] * (1 - k),
+        m[1] * k + d[1] * (1 - k),
+        m[2] * k + d[2] * (1 - k),
+      ]);
+      const p: Vec3 = [w * sn * k, c + h * cs * k + D[1] * l - rest[1], z + D[2] * l];
+      return [on(head, q, p), turn(q, n)];
     });
-  });
-  const [c] = domeAt(CREST_LEN);
-  const end: Spot = [
-    on(head, q, [0, c - rest[1], CREST_LEN]),
-    turn(q, [0, -Math.sin(TILT), Math.cos(TILT)]),
+  };
+  const rows = [
+    ...Array.from({ length: K }, (_, k) => ring(Z * Math.sin(((k / K) * Math.PI) / 2))),
+    ...Array.from({ length: R }, (_, k) => ring(Z, k / R)),
   ];
+  const end = ring(Z, 1)[0];
   sheet([...rows, [end]], SHELL, GLOSS, out);
 };
 

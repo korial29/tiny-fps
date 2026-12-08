@@ -100,6 +100,10 @@ export const partsOf = (lod: number): Part[] =>
           jaw(o, a, q, lod);
           folds(o, a, q, lod);
           belly(o, a, q, lod);
+          // Far, where the fine piece is not drawn, its tubes' mass and its neck (hoses()).
+          if (!lod) {
+            hoses(o, a, q, lod);
+          }
           grow(o, from, a, q);
         },
       },

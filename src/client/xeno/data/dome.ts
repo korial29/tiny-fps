@@ -34,7 +34,7 @@ export const EGG = {
   curl: 0.03,
   flat: 1.05,
   under: 0.35,
-  hook: 0.1,
+  hook: 0.16,
   knob: 0.9,
 };
 /**
@@ -66,6 +66,12 @@ export const [MOTTLE_K, MOTTLE_SEED] = [9, 41];
 export const CROWN = [0.4, 0.05, 0.1];
 export const DUSK = { rear: 0.35, low: 0.35, z: 0.12, y: 0.03, span: 0.25 };
 
+/**
+ * Where its round end cap starts, a share of its length, and its rings at each level of detail
+ * (2026-12-08, the user: a knob, a curled finger's end).
+ */
+export const CAP = 0.82;
+export const CAP_RINGS = [2, 3, 3, 6];
 /** The dome's rings along it and points round each, at each level of detail (far, near, own, close). */
 export const DOME_STEPS = [
   [7, 12],

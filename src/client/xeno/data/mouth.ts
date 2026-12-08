@@ -1,4 +1,5 @@
 // The xenomorph's mouth and belly as numbers (mouth.ts builds them): metres in the head's frame unless said.
+import type { Vec3 } from '../../mesh';
 
 /**
  * The chitin under its carapace (the user, 2026-11-24: glossy black from the eyes' line up), on the
@@ -72,12 +73,25 @@ export const HOSES = {
   steps: [0, 12, 12, 28],
   r: 0.0135,
   from: 0.005,
-  to: 0.85,
+  to: 0.8,
   low: 2.55,
   under: -0.05,
   fan: 0.6,
   shade: 1.35,
 };
+
+/**
+ * Far, its tubes' mass each side (hoses()): its radius, then its neck, from under the dome down
+ * (metres in the head's frame), and its radius (2026-12-08, the user: no hollow over a thin neck).
+ */
+export const FAR: [number, Vec3[], number] = [
+  0.03,
+  [
+    [0, -0.03, 0.04],
+    [0, -0.17, 0.06],
+  ],
+  0.035,
+];
 
 /**
  * The bony folds on each cheek (folds() in cheek.ts, 2026-12-08, the user: head reshaped after a

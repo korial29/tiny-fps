@@ -5,6 +5,7 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
 import { CREST_LEN, domeAt } from './dome';
+import { CAP } from './data/dome';
 import { bindOf } from '../skin/pose';
 import type { Out } from '../verts';
 import { on } from './common';
@@ -14,6 +15,7 @@ import { JAW_UP, arcAt, edgeAt, faceZ, jawH, ramusAt, round } from './head';
 import {
   BELLY,
   BELLY_X,
+  FAR,
   HOSES,
   GUM_RISE,
   KINDS,
@@ -38,7 +40,8 @@ export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
   /** The angle of the carapace's edge round a section, from its top. */
   const rows = Array.from({ length: K + 1 }, (_, k) => {
     // Closer together toward the tip, as the dome's own rings.
-    const z = CREST_LEN * Math.sin(((k / K) * Math.PI) / 2);
+    // To the dome's end cap (CAP): past it, it showed under the cap's end.
+    const z = CREST_LEN * CAP * Math.sin(((k / K) * Math.PI) / 2);
     const [c, w, h] = domeAt(z);
     const a0 = edgeAt(z);
     const e = Math.min(z / 0.04, 1);
@@ -189,11 +192,31 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
 export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const { count, steps, r: r0, from, to, low, shade, fan } = HOSES;
   const [m, K] = [count[lod], steps[lod]];
-  if (!m) {
-    return;
-  }
   const rest = bindOf(0)[J.HEAD];
   const n = SIDES[1][lod];
+  if (!m) {
+    // Far (2026-12-08, the user: an empty hollow under the dome over a thin neck): one dark mass
+    // each side for the tubes, laid along the band they fill, and a neck as thick as the near one.
+    for (const s of [-1, 1]) {
+      const pts = Array.from({ length: 7 }, (_, i): Vec3 => {
+        const z = from + ((CREST_LEN * to - from) * i) / 6;
+        const [c, w, h] = domeAt(z);
+        const [sn, cs] = round((s * (edgeAt(z) + HOSES.under + low)) / 2);
+        return [w * sn, c + h * cs - rest[1], z];
+      });
+      strand(
+        out,
+        head,
+        q,
+        pts,
+        [0.5, 1, 1, 1, 1, 0.8, 0.5].map(k => k * FAR[0]),
+        n,
+        BELLY_X,
+      );
+    }
+    strand(out, head, q, FAR[1], [FAR[2], FAR[2]], n, BELLY_X);
+    return;
+  }
   for (const s of [-1, 1]) {
     for (let j = 0; j < m; j++) {
       // The upper ones start further forward, on the cheek, and the lower ones end further back.

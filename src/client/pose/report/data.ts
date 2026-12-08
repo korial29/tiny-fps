@@ -37,9 +37,10 @@ export const HUMAN: Limits = {
   // The knee: 0 to 150, 5 of hyperextension, and its bend within 15 of the thigh's frame: a knee
   // does not bend sideways (the knock-knees the user rejected show here and in contacts.ts).
   knee: { flex: [-5, 150], plane: [-15, 15] },
-  // The ankle: 50 of plantar flexion, 30 of dorsiflexion (35 or more only with the knee deep in a
-  // squat), 35 of inversion, 20 of eversion.
-  ankle: { dorsi: [-50, 35], invert: [-20, 35] },
+  // The ankle: 50 of plantar flexion, dorsiflexion 20 free but 45 with the body's weight on it
+  // and the knee forward (the lunge test's upper normal; a fighter's guard reaches 40), 35 of
+  // inversion, 20 of eversion.
+  ankle: { dorsi: [-50, 45], invert: [-20, 35] },
   // The toes: 40 down, 90 up (the ball of the foot pushing off).
   toe: { extend: [-40, 90] },
 };
@@ -66,7 +67,7 @@ export const CONTACT = {
   grip: 0.02,
   /** How far a knee may sit inside the line from its hip to its ankle (knock-knee). */
   knock: 0.02,
-  /** How much narrower the knees may be than the ankles, both on the pelvis's line across. */
+  /** How much narrower the knees may be than the ankles and the hips, on the pelvis's line across. */
   gap: 0.03,
   /** How far under the floor a heel or a ball of the foot may go. */
   sole: 0.015,

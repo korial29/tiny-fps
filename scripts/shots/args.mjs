@@ -1,0 +1,34 @@
+// Command line of `npm run shots`.
+export const USAGE = `usage: npm run shots -- --target <name> [options]
+  --target <name>       ninja | marine | hunter | xeno | highline
+  --cams a,b,c          cameras (default: the target's own list); see scripts/shots/cameras/
+  --ref <git ref>       also render this ref (built once per commit, cached) and put the two side by side
+  --out <dir>           output folder (default $SHOTS_OUT, else node_modules/.cache/shots)
+  --size 800x450        picture size
+  --sheet-width 800     contact sheet width
+  --diff <runDir>       per camera, the % of pixels changed against an earlier run (unchanged ones: skip)
+  --threshold 8         channel difference (0-255) that counts as changed
+  --frames N --fps 60   motion: N consecutive frames per camera, as GIFs and a frame strip
+  --speed 7             motion: the runner's speed in m/s (0: on the spot)
+  --set a:1,b:2         PlayerState fields for the runner (over the target's own)
+  --sheet-only <runDir> rebuild the sheet from a run's renders (refused when stale)
+  --static <dir>        serve this built folder instead of Vite's dev server
+  --port <n>            port of the server (default 5199)`;
+
+const FLAGS = new Set(['help']);
+
+export const parseArgs = argv => {
+  const o = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (!a.startsWith('--')) {
+      throw new Error(`unexpected argument ${a}`);
+    }
+    const key = a.slice(2);
+    o[key] = FLAGS.has(key) ? true : argv[++i];
+    if (o[key] === undefined) {
+      throw new Error(`--${key} needs a value`);
+    }
+  }
+  return o;
+};

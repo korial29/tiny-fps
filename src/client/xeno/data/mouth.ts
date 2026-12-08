@@ -13,25 +13,26 @@ export const BELLY = 0.003;
 export const BELLY_X = [0.075, 0.088, 0.11];
 
 /**
- * Its teeth (2026-12-08, the user: head reshaped after a reference sculpt; lips drawn back, teeth
- * bared, an upper row of long curved silver-white fangs, bigger at the front, and a lower row; the
- * four human incisors of 2026-11-25 gave way to the front fangs): how many above and below, the
- * upper row's half width at the gum, the lower row's half angle round the mandible's arc (radians),
- * and how far from the middle a tooth keeps most of the front's size (metres, a Gaussian's width).
+ * Its teeth (2026-12-08, the user: near-human teeth, short incisors; supersedes the fangs of the
+ * reference sculpt, as the human incisors of 2026-11-25): lips drawn back, two rows bared, how many
+ * above and below, the upper row's half width at the gum and the lower row's half angle round the
+ * mandible's arc (radians).
  */
-export const TEETH_ROW = { upper: 12, lower: 12, half: 0.047, arc: 1.4, front: 0.022 };
-/** A fang's length at the corners and how much longer at the front, then its root's radius the same way. */
-export const UPPER_FANG = [0.013, 0.029, 0.0028, 0.0026];
-export const LOWER_FANG = [0.012, 0.022, 0.0026, 0.0019];
-/** A fang down its length: how far along, and its radius as a share of its root's. */
-export const FANG = [
-  [0, 1],
-  [0.35, 0.86],
-  [0.7, 0.55],
-  [1, 0.08],
+export const TEETH_ROW = { upper: 12, lower: 12, half: 0.047, arc: 1.4 };
+/**
+ * A tooth of each kind, short and blunt as a man's scaled to the head: an incisor, flat edged; a
+ * canine, a little longer, its tip rounded; a premolar or molar, short and broad, flat. Its length
+ * and its radius (metres), and whether its tip is rounded.
+ */
+export const TOOTH: [number, number, boolean][] = [
+  [0.011, 0.0042, false],
+  [0.0135, 0.0038, true],
+  [0.0075, 0.0046, false],
 ];
-/** How far its tip curls back, a share of its length. */
-export const FANG_HOOK = 0.28;
+/** The kind of each tooth from the middle of a row out: two incisors, a canine, then the molars. */
+export const KINDS = [0, 0, 1, 2, 2, 2];
+/** The lower teeth's size, a share of the upper's. */
+export const LOWER = 0.85;
 /**
  * The strands across each cheek, from the upper lip and the cheek down to the lower jaw: the upper
  * end's distance out from the middle and height on the face, the share of the ramus the lower end

@@ -14,13 +14,12 @@ import { JAW_UP, arcAt, edgeAt, faceZ, jawH, ramusAt, round } from './head';
 import {
   BELLY,
   BELLY_X,
-  FANG,
-  FANG_HOOK,
   HOSES,
-  LOWER_FANG,
+  KINDS,
+  LOWER,
   STRANDS,
   TEETH_ROW,
-  UPPER_FANG,
+  TOOTH,
   LIPS,
   SAG,
 } from './data/mouth';
@@ -74,50 +73,41 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const at = on(head, q, [0, HEAD_UP, 0]);
   const sides = SIDES[1][lod];
   /**
-   * A fang (2026-12-08, the user: head reshaped after a reference sculpt; long curved silver-white
-   * fangs, bigger at the front; they were cones and, in the middle, four human incisors, the user
-   * 2026-11-25): a cone from `root` along `way`, `len` long and `r` thick at its root, its tip
-   * curled `hook` of its length toward `curl`.
+   * A tooth (2026-12-08, the user: near-human teeth, short incisors; they were long curved fangs):
+   * the `i`th of a row of `n`, a short blunt cylinder from `root` along `way`, its crown a little
+   * fuller than its neck, its edge flat or, a canine's, rounded; `k` scales it.
    */
-  const fang = (root: Vec3, way: Vec3, curl: Vec3, len: number, r: number) =>
+  const tooth = (i: number, n: number, k: number, root: (r: number) => Vec3, way: Vec3) => {
+    const [len, r, tip] = TOOTH[KINDS[Math.floor(Math.abs(i - (n - 1) / 2))]];
+    const p = root(r * k * 0.6);
     strand(
       out,
       at,
       q,
-      FANG.map(
-        ([t]) =>
-          root.map((v, i) => v + way[i] * len * t + curl[i] * len * FANG_HOOK * t * t) as Vec3,
-      ),
-      FANG.map(([, k]) => r * k),
+      [0, 0.55, 1].map(t => p.map((v, j) => v + way[j] * len * k * t) as Vec3),
+      [0.85, 1, 0.92].map(s => s * r * k),
       sides,
       TEETH,
       SHINE,
-      false,
+      tip,
     );
-  /** How much of a front tooth's size the tooth `x` out from the middle has: 1 at the front. */
-  const front = (x: number) => Math.exp(-((x / TEETH_ROW.front) ** 2));
+  };
   /** The upper jaw's edge at x, a hair inside the face. */
   const gum = (x: number, r: number): Vec3 => [x, GUM + 0.003, faceZ(x, GUM + 0.004) + r];
-  // The upper row, hung from the upper jaw's edge, each against the next, the lips drawn back off
-  // them: long at the front, short at the corners, their tips curled back into the mouth.
+  // The upper row, hung from the upper jaw's edge, each against the next, the lips drawn back off them.
   const [n, half] = [TEETH_ROW.upper, TEETH_ROW.half];
   for (let i = 0; i < n; i++) {
     const x = -half + (2 * half * (i + 0.5)) / n;
-    const f = front(x);
-    const [len, r] = [UPPER_FANG[0] + UPPER_FANG[1] * f, UPPER_FANG[2] + UPPER_FANG[3] * f];
-    fang(gum(x, r * 0.6), unit([x * 0.6, -1, -0.12]), [0, 0, 1], len, r);
+    tooth(i, n, 1, r => gum(x, r), unit([x * 0.6, -1, -0.12]));
   }
-  // The lower row, up out of the mandible round its arc, as long at the front, curled back too.
+  // The lower row, up out of the mandible round its arc.
   for (let i = 0; i < TEETH_ROW.lower; i++) {
     const a = -TEETH_ROW.arc + (2 * TEETH_ROW.arc * (i + 0.5)) / TEETH_ROW.lower;
     const p = arcAt(a);
-    const f = front(p[0]);
     const h = jawH(p[0]) - 0.002;
-    const base = p.map((v, j) => v + JAW_UP[j] * h) as Vec3;
     // Less forward than the jaw hangs: square to it, they pointed out of the mouth.
     const way = unit([p[0] * 0.5, JAW_UP[1] + 0.7, JAW_UP[2]]);
-    const [len, r] = [LOWER_FANG[0] + LOWER_FANG[1] * f, LOWER_FANG[2] + LOWER_FANG[3] * f];
-    fang(base, way, [0, 0, 1], len, r);
+    tooth(i, TEETH_ROW.lower, LOWER, () => p.map((v, j) => v + JAW_UP[j] * h) as Vec3, way);
   }
   // Its upper gum, a band of sinew along the jaw's edge over the roots of the teeth.
   const band = Array.from({ length: 17 }, (_, i) => -(half + 0.004) + ((half + 0.004) * i) / 8);

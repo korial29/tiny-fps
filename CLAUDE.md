@@ -47,6 +47,9 @@ on the top model that fans out pays the top price on every branch.
   for hard work (3D sculpting, shaders, bot steering, physics). Never let a
   subagent run on the session's own model when that is the top tier, unless
   the user asks.
+- 3D sculpting and character animation go to the `sculptor` agent
+  (`.claude/agents/sculptor.md`, opus). Rendering, GIFs, measurements and
+  montages that need no judgment go to sonnet.
 - The main session orchestrates: it plans, briefs, judges results and decides.
   It hands the heavy reading and writing to subagents instead of doing them
   itself.

@@ -79,6 +79,10 @@ content telemetry and its asset and generator integrations (Poly Haven, Sketchfa
 Tripo…) stay off. Each session: in Blender's 3D view, `N`, the BlenderMCP tab, "Connect to Claude".
 The server runs any Python inside Blender: keep it to that sketching.
 
+**Durable references** (the user, 2026-12-08). Reference pictures and Blender blockout scripts of a
+feature live in `~/dev/tiny-fps-refs/<feature>/`, outside the repo, so they survive a reboot. Never
+commit them. The scratchpad holds renders only, which a cleanup may clear.
+
 ### Blender for agents: keeping the tokens down
 
 Every picture costs about a thousand tokens and every script is sent in full, so:

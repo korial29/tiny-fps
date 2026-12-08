@@ -31,6 +31,8 @@ export const TOOTH: [number, number, boolean][] = [
 ];
 /** The kind of each tooth from the middle of a row out: two incisors, a canine, then the molars. */
 export const KINDS = [0, 0, 1, 2, 2, 2];
+/** How high the lower gum, bared, rises over the mandible's top to the teeth's roots (2026-12-08). */
+export const GUM_RISE = 0.008;
 /** The lower teeth's size, a share of the upper's. */
 export const LOWER = 0.85;
 /**

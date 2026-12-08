@@ -135,15 +135,20 @@ export const GAPE = 0.06;
 // A narrow mouth (the user, 2026-11-24), then a large one (2026-12-08, the user: head reshaped
 // after a reference sculpt): the arc as wide as the upper row of teeth. Its front flush with the
 // face over it.
-// Its lower row inside the upper one, which overlaps it in front (2026-12-08).
-export const ARC = [0.04, 0.04, -0.072];
+// Its lower row inside the upper one, which overlaps it in front (2026-12-08); narrower (2026-12-08).
+export const ARC = [0.035, 0.04, -0.072];
 /** The height of the mandible's underside, under the chin and at the hinges: a strong jaw (2026-12-08). */
-// Rounder and tapering back to the neck (2026-12-08): higher at the hinges.
-export const FLOOR = [-0.142, -0.096];
-/** The mandible's half height (jawH()): at its ends, how much deeper at the chin, and over what half width. */
-export const JAW_H = [0.016, 0.013, 0.034];
-/** And its half width at the ends and how much wider at the chin: a large, long jaw (2026-12-08). */
-export const JAW_W = [0.01, 0.006, 0.03];
+// Rounder and tapering back to the neck (2026-12-08): higher at the hinges. Shallower, a bony
+// chin tapering into the throat (2026-12-08, the user: a narrower, shorter jaw, no wide muzzle).
+export const FLOOR = [-0.106, -0.086];
+/**
+ * The mandible's half height (jawH()): at its ends, how much deeper at the chin, and over what half
+ * width. Its top 6 to 10 mm lower (2026-12-08, the user: the lower lip pulled down as far as the
+ * upper one is up): the lower teeth stand on a bared gum (GUM_RISE) over it.
+ */
+export const JAW_H = [0.01, 0.009, 0.034];
+/** And its half width at the ends and how much wider at the chin: narrow, about the row's (2026-12-08). */
+export const JAW_W = [0.007, 0.003, 0.03];
 
 /** The jaw's steps at each level of detail: along each ramus, round its arc, and round its section. */
 export const JAW_STEPS = [

@@ -15,6 +15,7 @@ import {
   BELLY,
   BELLY_X,
   HOSES,
+  GUM_RISE,
   KINDS,
   LOWER,
   STRANDS,
@@ -104,7 +105,7 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
   for (let i = 0; i < TEETH_ROW.lower; i++) {
     const a = -TEETH_ROW.arc + (2 * TEETH_ROW.arc * (i + 0.5)) / TEETH_ROW.lower;
     const p = arcAt(a);
-    const h = jawH(p[0]) - 0.002;
+    const h = jawH(p[0]) + GUM_RISE - 0.002;
     // Less forward than the jaw hangs: square to it, they pointed out of the mouth.
     const way = unit([p[0] * 0.5, JAW_UP[1] + 0.7, JAW_UP[2]]);
     tooth(i, TEETH_ROW.lower, LOWER, () => p.map((v, j) => v + JAW_UP[j] * h) as Vec3, way);
@@ -124,24 +125,30 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
     true,
     [0, 0, 1],
   );
-  // Its lower lip, thin, round the mandible's upper outer edge.
+  // Its lower lip, thin, round the mandible's upper outer edge, drawn down off the teeth, then its
+  // lower gum, bared, from the mandible's top up to the teeth's roots.
   const lip = Array.from({ length: 17 }, (_, i) => arcAt(-1.45 + (2.9 * i) / 16));
-  strand(
-    out,
-    at,
-    q,
-    lip.map(p => {
-      const o = unit([p[0], 0, (p[2] - ARC[2]) * (ARC[0] / ARC[1]) ** 2]);
-      const h = jawH(p[0]) - 0.0015;
-      return p.map((v, j) => v + JAW_UP[j] * h + o[j] * 0.004) as Vec3;
-    }),
-    lip.map(p => 0.003 - 0.001 * (p[0] / ARC[0]) ** 2),
-    SIDES[0][lod],
-    LIPS,
-    MOTTLED,
-    true,
-    [0, 1, 0],
-  );
+  for (const [up, out_, r] of [
+    [-0.0015, 0.004, 0.003],
+    [GUM_RISE / 2, 0, GUM_RISE / 2 + 0.001],
+  ]) {
+    strand(
+      out,
+      at,
+      q,
+      lip.map(p => {
+        const o = unit([p[0], 0, (p[2] - ARC[2]) * (ARC[0] / ARC[1]) ** 2]);
+        const h = jawH(p[0]) + up;
+        return p.map((v, j) => v + JAW_UP[j] * h + o[j] * out_) as Vec3;
+      }),
+      lip.map(p => r - 0.001 * (p[0] / ARC[0]) ** 2),
+      SIDES[0][lod],
+      LIPS,
+      MOTTLED,
+      true,
+      [0, 1, 0],
+    );
+  }
   // Strands across the open cheek (the user, 2026-11-16: a head with more biomechanical detail;
   // 2026-11-24: stretched from the upper jaw to the lower one, the gap showing between them;
   // 2026-12-08, the user: head reshaped after a reference sculpt; thin strands from the upper lip

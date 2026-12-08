@@ -407,7 +407,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     q.rot[arm + 2] = slerp(q.rot[arm + 2], down, flat);
   }
   if (ledge > ON) {
-    ledgeWrist(st, q, arm, sd, r, ledge);
+    ledgeWrist(st, q, arm, r, ledge);
   }
   if (palm) {
     // The wall jump's palm flat on the wall, the fingers ahead and up along it.

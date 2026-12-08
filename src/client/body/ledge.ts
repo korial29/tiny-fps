@@ -100,11 +100,13 @@ const limit = (q: Quat, max: number): Quat => {
  * The hand of the arm `arm` (posed in `q`) flat on the top, the fingers into it and curled over
  * its edge, `k` of the way; its bend off the forearm kept within WRIST_MAX.
  */
-export const ledgeWrist = (st: BodyState, q: Pose, arm: number, sd: number, r: Vec3, k: number) => {
-  const [, n] = axes(st, r);
+export const ledgeWrist = (st: BodyState, q: Pose, arm: number, r: Vec3, k: number) => {
+  const [t, n] = axes(st, r);
   const fingers = unit([n[0], -OVER_EDGE, n[2]]);
   const fore = solve(q).rot[arm + 1];
-  const rel: Quat = mul(inv(fore), frame([0, sd, 0], fingers));
+  // frame(across the palm, the fingers' line): across along the wall (the view's right for either
+  // hand, the left's frame mirrored already), so that the palm lies on the top.
+  const rel: Quat = mul(inv(fore), frame(t, fingers));
   // Its turn about the forearm's line (the forearm's own roll) apart from its bend off that line:
   // each kept within what the joints allow.
   const tw = Math.hypot(rel[1], rel[3]);

@@ -294,8 +294,8 @@ const LAZY = {
   // 4,561 B as first built, the melee hits and the wrecks (the user, 2026-12-07).
   // 132,736 B: 132,599 B measured with the head's shared scale and tint layer (the user,
   // 2026-12-08); before: 132,608 B: the guns in too (see above).
-  // 138,368 B: plus the parkour animation clips (the jump's body and hands, +1,536 B over master's
-  // 132,736 B, the user's agreement, 2026-12-08).
+  // 138,368 B: plus the parkour animations (the jump's body and hands, the roll, the wall-run; 137,643 B
+  // measured, +5,632 B over master's 132,736 B, the user's agreement, 2026-12-08).
   weapons: 138_368,
   // Highline's look (highline/highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).

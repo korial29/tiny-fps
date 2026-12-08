@@ -127,10 +127,19 @@ const WALL = [
 /** Bob amplitude at speed v, metres, and the sway it rolls the head by, radians. */
 const bob = (v: number) => 0.02 + 0.0025 * v;
 const SWAY = 0.006;
-/** The roll of a strafe, a wall-run (toward the wall) and a slide, radians. */
+/** The roll of a strafe and a slide, radians. */
 const STRAFE = 0.03;
-const LEAN = 0.14;
 const TILT = 0.05;
+/**
+ * A wall-run's roll, radians: away from the wall, the head leaning out with the body as the third
+ * person's does (gait/wallrun.ts, the user, 2026-12-08: Mirror's Edge's). It settles on a spring
+ * (rad/s, damping) that overshoots a little on the entry. Then per step on the wall the eye's dip
+ * (metres) and the roll's pulse toward the foot that lands.
+ */
+const LEAN = 0.14;
+const LEAN_SPRING = [13, 0.45];
+const WALL_BOB = 0.025;
+const WALL_SWAY = 0.012;
 /** Degrees of field of view added at a sprint, and by the punch of a dash. */
 const SPRINT_FOV = 5;
 const DASH_FOV = 9;
@@ -208,6 +217,9 @@ const spring = (s: Spring, dt: number) => {
 export const createEffects = (): Effects => {
   let amt = 0;
   let lean = 0;
+  /** The wall-run's roll and its speed (LEAN_SPRING), and how much the steps on a wall bob. */
+  const wl = [0, 0];
+  let onWall = 0;
   let punch = 0;
   let sprint = 0;
   let arc = 0;
@@ -358,6 +370,7 @@ export const createEffects = (): Effects => {
         fx.stride += d / stepLength(v);
       }
       amt += ((walks(me) && d > 0.5 * dt && d < 1 ? 1 : 0) - amt) * ease(10);
+      onWall += (+(me?.mode === MODE.WALLRUN) - onWall) * ease(10);
       // A step up or down taken on a floor (physics snaps the feet by it at once): the drawn eye
       // follows. Above STEP_H it was no step (a respawn); under STEP_MIN a slope of the relief.
       const rise = me?.ground && last?.ground ? me.y - feet : 0;
@@ -394,7 +407,7 @@ export const createEffects = (): Effects => {
         tick(leap, dt);
       }
       sample(EYE_LEAP, leap.t, eye);
-      // A jump off a wall-run also unwinds its lean past level and turns the look the way it goes.
+      // A jump off a wall-run rights its lean out past level and turns the look the way it goes.
       if (me && fire(kicked, hit.ev & EV.JUMP ? hit.ev : 0, EV.WALLRUN_END)) {
         const [wx, wz] = WALL[me.wall];
         kside = wx * Math.cos(me.yaw) - wz * Math.sin(me.yaw) < 0 ? -1 : 1;
@@ -464,7 +477,7 @@ export const createEffects = (): Effects => {
         want +
         lag +
         y[0] -
-        Math.cos(fx.stride * 2 * Math.PI) * bob(v) * amt -
+        Math.cos(fx.stride * 2 * Math.PI) * (bob(v) * amt + WALL_BOB * onWall) -
         lie * (want - LIE[1]);
       arc +=
         ((me?.mode === MODE.CLIMB ? ARC * Math.sin(Math.PI * clamp(me.t / ARC_TICKS)) : 0) - arc) *
@@ -484,16 +497,22 @@ export const createEffects = (): Effects => {
       const wall = me?.mode === MODE.WALLRUN ? WALL[me.wall] : [0, 0];
       const side = me ? wall[0] * Math.cos(me.yaw) - wall[1] * Math.sin(me.yaw) : 0;
       const strafe = +!!(keys & KEY.RIGHT) - +!!(keys & KEY.LEFT);
-      lean +=
-        (strafe * STRAFE + side * LEAN + (me?.mode === MODE.SLIDE ? TILT : 0) - lean) * ease(8);
+      lean += (strafe * STRAFE + (me?.mode === MODE.SLIDE ? TILT : 0) - lean) * ease(8);
+      const [w, z] = LEAN_SPRING;
+      const n = Math.ceil(dt * 120);
+      for (let i = 0; i < n; i++) {
+        wl[1] += (w * w * (-side * LEAN - wl[0]) - 2 * z * w * wl[1]) * (dt / n);
+        wl[0] += wl[1] * (dt / n);
+      }
       fx.roll =
         lean +
-        Math.sin(fx.stride * Math.PI) * SWAY * amt +
+        wl[0] +
+        Math.sin(fx.stride * Math.PI) * (SWAY * amt + WALL_SWAY * onWall) +
         r[0] +
         Math.sin(reel) * REEL[0] * stun +
         lie * LIE[0] +
         heel * eye[1] +
-        land[2] -
+        land[2] +
         kside * kick[1];
 
       // The dash is a burst of its first ticks; the speed part saturates at the sprint's.

@@ -118,7 +118,24 @@ describe('bob', () => {
     fx.update(me({ mode: MODE.WALLRUN, wall: SIDE.EAST }), 0, DT);
     fx.update(me({ mode: MODE.WALLRUN, wall: SIDE.EAST, z: -0.5, vz: -8 }), 0, DT);
     expect(fx.stride).toBeCloseTo(0.5 / stepLength(8));
-    expect(fx.dy).toBe(0);
+    // The steps on a wall bob the eye only as the wall-run's bob eases in.
+    expect(Math.abs(fx.dy)).toBeLessThan(0.01);
+  });
+
+  it('dips the eye and pulses the roll at each step on a wall', () => {
+    const fx = createEffects();
+    const run1 = me({ mode: MODE.WALLRUN, wall: SIDE.EAST, vz: -9 });
+    const [dy, roll]: number[][] = [[], []];
+    for (let i = 0; i < 120; i++) {
+      fx.update(run1, 0, DT, undefined, (i * DT * 2) % 1);
+      [dy[i], roll[i]] = [fx.dy, fx.roll];
+    }
+    // Settled (the last second): a foot lands at phase 0 and 0.5, the eye lowest there.
+    const at = (ph: number) => 60 + Math.round(((ph - ((60 * DT * 2) % 1) + 1) % 1) / (DT * 2));
+    expect(dy[at(0)]).toBeLessThan(dy[at(0.25)] - 0.04);
+    expect(dy[at(0.5)]).toBeLessThan(dy[at(0.75)] - 0.04);
+    // The roll pulses either way of its lean, one step then the other.
+    expect(Math.abs(roll[at(0.25)] - roll[at(0.75)])).toBeGreaterThan(0.015);
   });
 });
 
@@ -139,14 +156,25 @@ describe('roll', () => {
     expect(fx.roll).toBeCloseTo(0);
   });
 
-  it('leans toward the wall of a wall-run, whichever way the player looks', () => {
+  it('leans away from the wall of a wall-run, whichever way the player looks', () => {
     const run8 = (wall: number, yaw: number) =>
       run(createEffects(), me({ mode: MODE.WALLRUN, wall, yaw, vx: 8 }), 1).roll;
     // At yaw 0 the right hand is east; at a quarter turn left (yaw π/2) it is north.
-    expect(run8(SIDE.EAST, 0)).toBeGreaterThan(0.1);
-    expect(run8(SIDE.WEST, 0)).toBeLessThan(-0.1);
-    expect(run8(SIDE.NORTH, Math.PI / 2)).toBeGreaterThan(0.1);
-    expect(run8(SIDE.SOUTH, Math.PI / 2)).toBeLessThan(-0.1);
+    expect(run8(SIDE.EAST, 0)).toBeLessThan(-0.1);
+    expect(run8(SIDE.WEST, 0)).toBeGreaterThan(0.1);
+    expect(run8(SIDE.NORTH, Math.PI / 2)).toBeLessThan(-0.1);
+    expect(run8(SIDE.SOUTH, Math.PI / 2)).toBeGreaterThan(0.1);
+  });
+
+  it('overshoots the wall-run lean a little on the entry, then settles', () => {
+    const fx = createEffects();
+    let most = 0;
+    for (let t = 0; t < 1; t += DT) {
+      fx.update(me({ mode: MODE.WALLRUN, wall: SIDE.WEST, vz: -8 }), 0, DT);
+      most = Math.max(most, fx.roll);
+    }
+    expect(most).toBeGreaterThan(fx.roll * 1.08);
+    expect(most).toBeLessThan(fx.roll * 1.4);
   });
 
   it('tilts on a slide, and comes back', () => {
@@ -269,18 +297,19 @@ describe('eye', () => {
     // SIDE 1: the wall toward +x, on the right of a runner facing -z.
     const run1 = me({ mode: MODE.WALLRUN, wall: 1, vz: -8 });
     const fx = run(createEffects(), run1, 0.5);
-    expect(fx.roll).toBeGreaterThan(0.1);
+    expect(fx.roll).toBeLessThan(-0.1);
     fx.update(me({ mode: MODE.AIR, wall: 1, vy: 7, vx: -6 }), 0, DT, {
       ev: EV.JUMP | EV.WALLRUN_END,
       fall: 0,
     });
-    let [least, yaw] = [Infinity, 0];
+    let [most, yaw] = [-Infinity, 0];
     for (let t = 0; t < 0.4; t += DT) {
       fx.update(me({ mode: MODE.AIR, wall: 1, vy: 7 - 20 * t, vx: -6 }), 0, DT);
-      [least, yaw] = [Math.min(least, fx.roll), Math.max(yaw, fx.yaw)];
+      [most, yaw] = [Math.max(most, fx.roll), Math.max(yaw, fx.yaw)];
     }
-    expect(least).toBeLessThan(-0.005);
-    expect(least).toBeGreaterThan(-0.05);
+    // The lean out rights itself past level, toward the wall it left.
+    expect(most).toBeGreaterThan(0.005);
+    expect(most).toBeLessThan(0.08);
     expect(yaw).toBeGreaterThan(0.03);
     run(fx, me(), 1);
     expect(Math.abs(fx.pitch) + Math.abs(fx.yaw) + Math.abs(fx.roll)).toBeLessThan(1e-3);

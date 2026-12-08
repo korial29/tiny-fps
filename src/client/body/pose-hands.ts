@@ -103,7 +103,9 @@ import {
   SWING_SPRINT,
   TUCK_CURL,
   WALL,
+  WALL_OFF,
 } from './data/pose';
+import { brushOf } from '../gait/wallrun';
 import { ON } from './data/left-hand';
 import { SPRINT_SWAY } from './data/aim';
 import { FIRE_KEY } from '../hunter/data/computer';
@@ -168,12 +170,19 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   const lp = leapHand(st.gait.leap, sd, Math.max(st.w.gun, st.w.blade));
   h = mix(h, [lp[0], lp[1], lp[2]], lp[4]);
   // A big drop's roll or hard landing: the hands to the floor (body/land.ts).
-  const ld = landHand(st.gait.land, sd, st.w.gun > ON);
+  const ld = landHand(st.gait.land, sd, st.w.gun);
   h = mix(h, [ld[0], ld[1], ld[2]], ld[4]);
   h = mix(h, DASH, st.w.dash);
   // Firing the rail gun on a wall takes both hands off it.
   const toWall = st.w.wall * clamp(st.side * sd) * (st.me?.railed ? 1 - st.w.gun : 1);
-  h = mix(h, WALL, toWall);
+  // On it once a stride as the third person's (gait/wallrun.ts), sliding back along it.
+  const [onIt, slid] = brushOf(st.gait.phase);
+  const brush: Vec3 = [
+    WALL[0] - WALL_OFF[0] * (1 - onIt),
+    WALL[1] - WALL_OFF[1] * (1 - onIt),
+    WALL[2] + WALL_OFF[2] * slid,
+  ];
+  h = mix(h, brush, toWall);
   h = mix(h, sd > 0 ? SLIDE_R : SLIDE_L, st.w.slide);
   // The xenomorph swims as an eel, its arms back along its flanks (xeno/swim/hand.ts).
   const swum = st.xeno

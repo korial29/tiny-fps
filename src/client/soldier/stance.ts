@@ -52,6 +52,9 @@ import { kit } from '../classes/kit';
  * ball, the bones straight (the user, 2026-11-15: a deeper crouch bowed the legs into an arc).
  */
 /** Where the ankle stands over the ball once the foot is tipped FOOT_UP: up, and behind it. */
+/** Over this the weapon is all put away (Runner.stow), under one less it is all in hand. */
+const STOWED = 0.99;
+
 const ANKLE = [
   -(FOOT_TIP[1] * Math.cos(FOOT_UP) + FOOT_TIP[2] * Math.sin(FOOT_UP)),
   FOOT_TIP[1] * Math.sin(FOOT_UP) - FOOT_TIP[2] * Math.cos(FOOT_UP),
@@ -354,12 +357,19 @@ export const stance = (r: Runner) => {
     !busy
   ) {
     // The rail gun or the rifle in both hands, at the ready when not firing: the left on its front grip, the
-    // elbow down and out. On a wall it is put away, unless its bolt is going out (stowed()).
-    if (p.railed && stowed(p)) {
+    // elbow down and out. Through a parkour move it is put away, unless its bolt is going out
+    // (stowed()): the arms ease off it to the move's, and back onto it after.
+    if (p.railed && r.stow > STOWED) {
       return { s, sink, yaw: pose.yaw };
     }
-    pose = carried(pose, s, r);
-    s = solve(pose);
+    if (r.stow <= STOWED) {
+      const held = carried(pose, s, r);
+      pose =
+        r.stow > 1 - STOWED
+          ? { ...held, rot: held.rot.map((q, j) => slerp(pose.rot[j], q, 1 - r.stow)) }
+          : held;
+      s = solve(pose);
+    }
   } else if (!r.repeating && r.look?.role === ROLE.HUNTER && handOf(p) === 0 && !p.sided && !busy) {
     pose = shafted(pose, r);
     s = solve(pose);
@@ -381,7 +391,7 @@ export const stance = (r: Runner) => {
       k > 0
         ? inspected(p, r.focus, k / (k + r.aim))
         : aimed(p.mode == MODE.RIDE ? { ...p, y: p.y - SEATED } : p, r.focus),
-      Math.max(r.aim, k),
+      Math.max(r.aim, k) * (1 - r.stow),
       r.look?.role === ROLE.HUNTER || (r.look?.role === ROLE.NINJA && (p.railed || p.rifled))
         ? 0
         : kindOf(p),

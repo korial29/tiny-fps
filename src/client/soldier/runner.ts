@@ -3,6 +3,7 @@
 // toward it; the dash streaks are the only thing drawn here that the gait does not pose. A
 // player's (x, y, z) is the bottom of the feet. No DOM.
 
+import { stowed } from '../body/motion';
 import { EYE, STEP_H } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
 import { MODE } from '../../shared/types';
@@ -88,6 +89,7 @@ export const createRunner = (
     wind: kit.ninja.newWind(),
     reel: { ...kit.ninja.newReel(), take: +(hookIn(p) && look?.role === ROLE.NINJA) },
     aim: 0,
+    stow: +stowed(p),
     focus: far(p),
     prog: -1,
     parry: Infinity,

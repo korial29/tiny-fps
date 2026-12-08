@@ -42,6 +42,8 @@ export interface Runner {
   /** Seconds since its last shot, and how far its gun arm is raised to aim, eased from 0 to 1. */
   since: number;
   aim: number;
+  /** How far its weapon is put away (stowed()), eased from 0 to 1 at the first person's rate. */
+  stow: number;
   /** The clock of a ninja's throws, from the click that winds one up (ninja/wind.ts). */
   wind: Wind;
   /** His kusarigama's chain (kusarigama/beat.ts), and the weapon as his hands hold it. */

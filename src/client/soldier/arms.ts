@@ -1,5 +1,6 @@
 import { HEAT_MAX } from '../../shared/constants/guns';
-import { stowed } from '../body/motion';
+import { GROW, GROW_LATE } from '../body/data/draw';
+import { clamp } from '../../shared/maths/clamp';
 import { axes, grip, handOf, span, swapOf } from '../gun/reload';
 import { cellsOf, held, tip } from '../gun/held';
 import { kindOf } from '../gun/kinds';
@@ -20,6 +21,9 @@ import { THROWN } from '../ninja/wind';
 import { DISC_DRAW, DISC_HOLD } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
 
+/** The gun's size in the hand as it is put away (`stow` 0 to 1): whole until half way, then none. */
+const grown = (stow: number) => clamp((1 - stow) * GROW - GROW_LATE);
+
 /** The katana or the gun in his right hand, and where its shots leave from (r.tip). */
 export const armed = (d: Dress) => {
   const { out, r, s, lod, gpu, isHunter, ninja, blade, carry } = d;
@@ -32,9 +36,10 @@ export const armed = (d: Dress) => {
     }
   } else if (
     !p.fists &&
-    (p.railed
-      ? !stowed(p)
-      : p.ammo >= 0 || p.rifled || p.flaked || p.rocketed || (ninja && !!p.sided)) &&
+    (p.railed || p.ammo >= 0 || p.rifled || p.flaked || p.rocketed || (ninja && !!p.sided)) &&
+    // Put away through a parkour move (stowed()): it shrinks into the hand as the first
+    // person's does (body/draw.ts), and grows back out of it.
+    grown(r.stow) > 0 &&
     !p.down &&
     !driving(r) &&
     r.pum === undefined
@@ -92,7 +97,7 @@ export const armed = (d: Dress) => {
         s.pos[J.HAND_R],
         s.rot[J.HAND_R],
         Math.min(lod, 1),
-        1,
+        grown(r.stow),
         undefined,
         0,
         kindOf(p),

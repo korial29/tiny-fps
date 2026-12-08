@@ -38,8 +38,9 @@ export const createLand = (): Land => ({ cue: cue(), kind: LANDING.NONE, side: 1
 const clipOf = (kind: number) => (kind == LANDING.ROLL ? ROLL_BODY : HARD_BODY);
 
 /**
- * One frame on: going into a roll or a hard landing starts its clip, which then plays out. A
- * weapon in the right hand puts the left down on a hard landing.
+ * One frame on: going into a roll or a hard landing starts its clip, which then plays out. The
+ * weapon is put away through both (body/motion.ts stowed(), the user, 2026-12-08), so the right
+ * hand goes down on a hard landing, armed or not.
  */
 export const landOn = (me: State, p: PlayerState, dt: number) => {
   const l = me.land;
@@ -48,7 +49,7 @@ export const landOn = (me: State, p: PlayerState, dt: number) => {
     p.mode == MODE.ROLL ? LANDING.ROLL : p.mode == MODE.HARD ? LANDING.HARD : LANDING.NONE;
   if (kind && p.mode != was) {
     [l.cue.t, l.kind] = [0, kind];
-    l.side = kind == LANDING.HARD && me.armed ? -1 : 1;
+    l.side = 1;
   } else if (l.kind) {
     tick(l.cue, dt);
     if (l.cue.t >= length(clipOf(l.kind))) {
@@ -152,7 +153,7 @@ export const landPose = (me: State) => {
 const HARD_LOOK = -1.1;
 
 /**
- * The hard landing's hand on the floor: the arm of its side (the right, or the left with a weapon)
+ * The hard landing's hand on the floor: the arm of its side (the right: the weapon is put away)
  * reaches beside the front foot, the palm flat, fingers ahead; `w` the arms' weight.
  */
 const plant = (me: State, l: Land, w: number) => {

@@ -32,9 +32,20 @@ export const floorOf =
     return d > 0 && d < 2 * STEP_H ? y + STEP_H - d : y;
   };
 
-/** On a wall run the rail gun is put away, unless its bolt is going out; a swimmer's hands are free. */
+/**
+ * The weapon is put away through every parkour move (the user, 2026-12-08: a wall-run, a hang
+ * and a climb, a big drop's roll and its hard landing; a wall jump is a wall-run's end), unless
+ * the rail gun's bolt is going out; a swimmer's hands are free. In the first person and the
+ * third, eased out of the hand and back (body/update.ts, soldier/animate.ts).
+ */
 export const stowed = (p: PlayerState): boolean =>
-  (p.mode == MODE.WALLRUN && !p.zapping) || p.mode == MODE.SWIM;
+  ((p.mode == MODE.WALLRUN ||
+    p.mode == MODE.HANG ||
+    p.mode == MODE.CLIMB ||
+    p.mode == MODE.ROLL ||
+    p.mode == MODE.HARD) &&
+    !p.zapping) ||
+  p.mode == MODE.SWIM;
 
 /** A closed Catmull-Rom curve through `keys` at phase `u`: it never stops at a key. */
 export const loop = (keys: number[], u: number): number => {

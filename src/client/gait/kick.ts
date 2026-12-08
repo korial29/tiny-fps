@@ -59,11 +59,14 @@ export const pushAt = (
   return [wrist, [-l.wall * nx, 0, -l.wall * nz], unit([tx, FINGERS_UP, tz])];
 };
 
-/** Lays the wall-side hand's push on the third-person pose. A gun in the right hand keeps it. */
+/**
+ * Lays the wall-side hand's push on the third-person pose. A gun is put away through it, as
+ * through the wall-run (body/motion.ts stowed(), soldier/animate.ts).
+ */
 export const kickPush = (me: State) => {
   const l = me.leap;
   const k = pushOf(l);
-  if (k < 0.002 || (me.armed && l.wall > 0)) {
+  if (k < 0.002) {
     return;
   }
   const q = me.out;

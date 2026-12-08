@@ -75,16 +75,16 @@ describe('the landing of a big drop, in third person', () => {
     expect(end.pos[J.HEAD][1]).toBeGreaterThan(end.pos[J.PELVIS][1] + 0.4);
   });
 
-  it('puts the left hand down on a hard landing with a weapon in the right', () => {
+  it('puts the right hand down on a hard landing, a weapon in it or not (it is put away)', () => {
     expect(land(MODE.HARD, HARD_TICKS).lands.at(-20)?.side).toBe(1);
     const { lands, down } = land(MODE.HARD, HARD_TICKS, { ammo: 5 });
-    expect(lands[down].side).toBe(-1);
+    expect(lands[down].side).toBe(1);
   });
 
   it('squats on a hard landing, the head up and one hand flat on the floor', () => {
     for (const [ammo, hand] of [
       [-1, J.HAND_R],
-      [5, J.HAND_L],
+      [5, J.HAND_R],
     ]) {
       const { frames, down } = land(MODE.HARD, HARD_TICKS, { ammo });
       // The deepest of it, 0.1 s to 0.25 s in.
@@ -115,16 +115,17 @@ describe('the landing of a big drop, in first person', () => {
     expect(lands.some(unseen)).toBe(true);
     expect(unseen(lands.at(-1) as Land)).toBe(false);
     const none = lands[down - 1];
-    expect(landHand(none, 1, false)[4]).toBe(0);
-    expect(landHand(none, -1, false)[4]).toBe(0);
+    expect(landHand(none, 1, 0)[4]).toBe(0);
+    expect(landHand(none, -1, 0)[4]).toBe(0);
     expect(landGun(none, [1, 1, 1])).toEqual([0, 0, 0]);
-    // Both hands plant in a roll, the right one kept on a weapon.
+    // Both hands plant in a roll; the right as the weapon in it is put away, not before.
     const plant = lands[down + 6];
-    expect(landHand(plant, 1, false)[4]).toBeGreaterThan(0.5);
-    expect(landHand(plant, -1, true)[4]).toBeGreaterThan(0.5);
-    expect(landHand(plant, 1, true)[4]).toBe(0);
+    expect(landHand(plant, 1, 0)[4]).toBeGreaterThan(0.5);
+    expect(landHand(plant, -1, 1)[4]).toBeGreaterThan(0.5);
+    expect(landHand(plant, 1, 1)[4]).toBe(0);
+    expect(landHand(plant, 1, 0.5)[4]).toBeCloseTo(landHand(plant, 1, 0)[4] / 2);
     // Flat on the floor at the plant, not on the way up out of the roll.
-    expect(landHand(plant, 1, false)[5]).toBeGreaterThan(0.5);
-    expect(landHand(lands[down + 32], 1, false)[5]).toBeLessThan(0.1);
+    expect(landHand(plant, 1, 0)[5]).toBeGreaterThan(0.5);
+    expect(landHand(lands[down + 32], 1, 0)[5]).toBeLessThan(0.1);
   });
 });

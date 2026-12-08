@@ -13,18 +13,19 @@ const row = [0, 0, 0, 0, 0, 0];
 
 /**
  * The hand `sd` (-1 the left, 1 the right) of a landing: where it goes in the view (right, up,
- * ahead, the right hand's), its fingers' curl, its weight and how flat the palm lies on the floor. `armed`: a weapon is in the right
- * hand, which stays on it (the roll drops both together, landGun()).
+ * ahead, the right hand's), its fingers' curl, its weight and how flat the palm lies on the floor. `gun`: how
+ * much a weapon is still in the right hand (it is put away through a landing, stowed()), which
+ * holds the hand back from the floor until it is.
  */
-export const landHand = (l: Readonly<Land>, sd: number, armed: boolean): readonly number[] => {
+export const landHand = (l: Readonly<Land>, sd: number, gun: number): readonly number[] => {
   const roll = l.kind == LANDING.ROLL;
   // A hard landing puts one hand down: the free one, gait/land.ts's side.
-  if (!l.kind || (armed && sd > 0) || (!roll && sd != l.side)) {
+  if (!l.kind || (!roll && sd != l.side)) {
     row[4] = row[5] = 0;
     return row;
   }
   sample(roll ? HAND_ROLL : HAND_SLAP, l.cue.t, row);
-  row[4] = Math.min(row[4], 1);
+  row[4] = Math.min(row[4], 1) * (sd > 0 ? 1 - gun : 1);
   return row;
 };
 

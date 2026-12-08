@@ -89,14 +89,18 @@ describe('the wall jump, in third person', () => {
         }
       }
     }
-    // The legs leave the wall over the push (OFF_WALL), not in a frame; the free arm swings
-    // fast, as a sprint's, but no joint pops (a sprinting foot moves 20 cm in a frame at most).
-    expect(low).toBeLessThan(0.1);
+    // The legs leave the wall over the push (LET_GO), not in a frame: no faster than the run's
+    // own stride moves them (a foot standing on the wall passes the hip at 8 m/s, 13 cm a
+    // frame); the free arm swings fast, as a sprint's, but no joint pops (a sprinting foot
+    // moves 20 cm in a frame at most).
+    expect(low).toBeLessThan(0.16);
     expect(worst).toBeLessThan(0.2);
   });
 
-  it('keeps a gun in the right hand off a wall on the right', () => {
+  it('pushes with the right hand off a wall on the right with a gun too: it is put away', () => {
     const { frames, at } = kick(1, { armed: true });
-    expect(PLAYER_R - frames[at].pos[J.HAND_R][0]).toBeGreaterThan(0.06);
+    const off = PLAYER_R - frames[at].pos[J.HAND_R][0];
+    expect(off).toBeGreaterThan(0);
+    expect(off).toBeLessThan(0.1);
   });
 });

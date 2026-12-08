@@ -217,19 +217,29 @@ describe('body', () => {
       expect(heights.every((h, i) => !i || h <= heights[i - 1] + 1e-6)).toBe(true);
     });
 
-    it('brush the wall with the hand on its side in a wall-run', () => {
+    it('brush the wall with the hand on its side in a wall-run, once a stride', () => {
       for (const [side, yaw, toward] of [
         [SIDE.WEST, 0, -1],
         [SIDE.EAST, 0, 1],
         [SIDE.EAST, Math.PI, -1],
       ]) {
         const p = { ...wall, wall: side, yaw, vz: -8 * Math.cos(yaw) };
-        const [l, r] = hands(p, watch(p, 60));
-        const [near, far] = toward < 0 ? [l, r] : [r, l];
-        expect(Math.abs(near[0])).toBeGreaterThan(0.36);
-        expect(Math.sign(near[0])).toBe(toward);
-        expect(Math.abs(near[0])).toBeGreaterThan(Math.abs(far[0]));
-        expect(seen(near)).toBe(true);
+        // Over a stride (some 0.6 s at 8 m/s): out at the wall once, in view as it touches it,
+        // in from it between.
+        const out: number[] = [];
+        let shown = false;
+        for (let n = 60; n < 96; n += 6) {
+          const [l, r] = hands(p, watch(p, n));
+          const [near, far] = toward < 0 ? [l, r] : [r, l];
+          expect(Math.sign(near[0])).toBe(toward);
+          expect(Math.abs(near[0])).toBeGreaterThan(Math.abs(far[0]));
+          shown ||= seen(near) && Math.abs(near[0]) > 0.38;
+          out.push(Math.abs(near[0]));
+        }
+        expect(Math.max(...out)).toBeGreaterThan(0.38);
+        expect(Math.min(...out)).toBeLessThan(0.36);
+        expect(Math.min(...out)).toBeGreaterThan(0.28);
+        expect(shown).toBe(true);
       }
     });
 

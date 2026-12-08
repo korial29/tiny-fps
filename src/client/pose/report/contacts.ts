@@ -15,8 +15,11 @@ import type { Violation } from './limits';
 
 /** What the pose is checked with. */
 export interface Context {
-  /** The floor's height under (x, z), for a body whose feet are about at `y`. Absent: no floor check. */
-  floor?: (x: number, z: number, y: number) => number;
+  /**
+   * The height of the floor the body stands on, under (x, z): -Infinity where (x, z) is not over
+   * it (a wall, a ledge, a hurdle the limb touches from the side). Absent: no floor check.
+   */
+  floor?: (x: number, z: number) => number;
   /** The kind (kindOf()) of the long gun in the right hand whose fore-end the left hand holds. */
   fore?: number;
   /** The reload's progress (swapOf()) of that gun: the flak shotgun's fore-end tips with it. */
@@ -105,10 +108,9 @@ export const contacts = (s: Solved, c: Context = {}): Violation[] => {
   // A wide stance has the knees inside the feet, but not inside the hips too.
   add1(outOf('knees', 'narrow', Math.min(hips, ankles) - knees, [-Infinity, CONTACT.gap], 'm'));
 
-  // Over the floor: the heels and the balls of the feet, and every joint.
+  // Over the floor it stands on: the heels and the balls of the feet, and every joint.
   if (c.floor) {
-    const y = Math.min(P[J.FOOT_L][1], P[J.FOOT_R][1]);
-    const under = (q: Vec3) => c.floor!(q[0], q[2], y) - q[1];
+    const under = (q: Vec3) => c.floor!(q[0], q[2]) - q[1];
     for (const [k, foot] of [
       ['L', J.FOOT_L],
       ['R', J.FOOT_R],

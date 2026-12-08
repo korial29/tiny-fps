@@ -76,10 +76,34 @@ export const load = async () => {
   await loadWeapons();
 };
 
-/** The floor under (x, z) for feet about at `y`: the first top within a metre above or two below. */
-const floor = (x: number, z: number, y: number): number => {
-  const d = ray(yard, [x, y + 1, z], [0, -1, 0], 3);
-  return d > 0 && d < 3 ? y + 1 - d : -Infinity;
+/** The modes whose hands or feet are on a wall or a ledge: no floor is checked under them. */
+const WALLED: number[] = [
+  MODE.HANG,
+  MODE.CLIMB,
+  MODE.WALLRUN,
+  MODE.VAULT,
+  MODE.CLING,
+  MODE.TOW,
+  MODE.DANGLE,
+];
+
+/** The first top under (x, from, z) within `far`, or -Infinity. */
+const top = (x: number, from: number, z: number, far: number): number => {
+  const d = ray(yard, [x, from, z], [0, -1, 0], far);
+  return d > 0 && d < far ? from - d : -Infinity;
+};
+
+/**
+ * The floor the player stands on (contacts.ts's Context.floor): the top under his feet, and only
+ * where a point is over that same top, so a limb on a wall, a ledge or a hurdle beside him is not
+ * read as sunk into a floor. None while a hand or a foot is on a wall (WALLED).
+ */
+const support = (p: PlayerState): Context['floor'] => {
+  if (WALLED.includes(p.mode)) {
+    return undefined;
+  }
+  const h = top(p.x, p.y + 0.3, p.z, 3);
+  return (x, z) => (Math.abs(top(x, h + 0.3, z, 0.6) - h) < 0.05 ? h : -Infinity);
 };
 
 /** What the runner holds that the contacts check: the long gun on its fore-end (stance.ts's carried()). */
@@ -91,6 +115,7 @@ const holding = (p: PlayerState, r: Runner, role: number): Context => {
     (p.rifled && role !== ROLE.HUNTER && role !== ROLE.NINJA);
   const busy = !!p.down || floored(p) || p.mode == MODE.RIDE || !!p.wield;
   const held = long && !busy && r.stow < 0.01 && swapOf(p) < 0;
+  const floor = support(p);
   return held ? { floor, fore: kindOf(p), gun: kindOf(p) } : { floor };
 };
 

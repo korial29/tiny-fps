@@ -47,12 +47,24 @@ export const EDGE = [-0.021, -0.004, 0.1];
 export const [RISE, ROLL] = [0.16, 0.0048];
 /** The height of the upper jaw's edge on the face, the throat under it (its jaws, further down). */
 export const GUM = -0.026;
+/**
+ * The mouth's half width, where the face falls back into the throat (it was 0.036; 2026-12-08, the
+ * user: head reshaped after a reference sculpt; a large mouth, as wide as its upper teeth).
+ */
+export const MOUTH_W = 0.046;
 /** Its head's chitin: the dome's (the skin's TRIM, soldier.ts) and its face's, the body's own. */
 export const HEAD = CHITIN_X;
+/**
+ * Its face's, its jaw's and its cheeks' chitin, on CHITIN (2026-12-08, the user: head reshaped
+ * after a reference sculpt; face and ribs a metallic grey-blue): lighter and bluer than the body's,
+ * the tubes and folds under the dome hiding where it meets the neck's.
+ */
+export const FACE_X = [0.11, 0.125, 0.155];
 export const [DARK, TEETH] = [
   [0.02, 0.02, 0.025],
-  // Steel bright (the user, 2026-11-16: metal teeth).
-  [0.66, 0.68, 0.72],
+  // Steel bright (the user, 2026-11-16: metal teeth); silver-white, polished (2026-12-08, the
+  // user: head reshaped after a reference sculpt).
+  [0.78, 0.79, 0.82],
 ];
 /**
  * The head's front (the user, 2026-11-15: one smooth block with the back): an ellipsoid round the
@@ -84,14 +96,18 @@ export const CHIN = EY - EB;
  * the hinges.
  */
 export const HINGE: Vec3 = [0.05, -0.036, -0.02];
-// Shut (the user, 2026-11-24: its mouth closed): the mandible's lip a tooth's length under the
-// upper jaw's edge, the teeth clenched between them. It was 0.8, gaping, FLOOR 3 cm lower with it.
-export const GAPE = 0.42;
-// A narrow mouth (the user, 2026-11-24). Its front flush with the face over it: 1 cm further back,
-// as it hung open, the shut mandible sat behind the upper jaw (the user, 2026-11-24).
-export const ARC = [0.034, 0.034, -0.055];
-/** The height of the mandible's underside, under the chin and at the hinges. */
-export const FLOOR = [-0.091, -0.081];
+// Shut (the user, 2026-11-24: its mouth closed), it was 0.42, 0.8 before, gaping. Parted
+// (2026-12-08, the user: head reshaped after a reference sculpt; lips drawn back, teeth bared):
+// the lower fangs' tips reach up to the upper ones'.
+export const GAPE = 0.62;
+// A narrow mouth (the user, 2026-11-24), then a large one (2026-12-08, the user: head reshaped
+// after a reference sculpt): the arc as wide as the upper row of teeth. Its front flush with the
+// face over it.
+export const ARC = [0.044, 0.04, -0.06];
+/** The height of the mandible's underside, under the chin and at the hinges: a strong jaw (2026-12-08). */
+export const FLOOR = [-0.13, -0.1];
+/** The mandible's half height (jawH()): at its ends, how much deeper at the chin, and over what half width. */
+export const JAW_H = [0.013, 0.01, 0.03];
 
 /** The jaw's steps at each level of detail: along each ramus, round its arc, and round its section. */
 export const JAW_STEPS = [

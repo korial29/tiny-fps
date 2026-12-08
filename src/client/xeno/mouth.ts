@@ -1,7 +1,6 @@
-import { TAU } from '../../shared/physics';
-import { face, pow } from '../helmet/maths';
+import { face } from '../helmet/maths';
 import type { Spot } from '../helmet/maths';
-import { cross, unit } from '../mesh';
+import { SHINE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -11,7 +10,16 @@ import type { Out } from '../verts';
 import { on } from './common';
 import { SINEW, strand, tubed } from './body';
 import { JAW_UP, arcAt, edgeAt, faceZ, jawH, ramusAt, round } from './head';
-import { BELLY, INCISOR } from './data/mouth';
+import {
+  BELLY,
+  FANG,
+  FANG_HOOK,
+  HOSES,
+  LOWER_FANG,
+  STRANDS,
+  TEETH_ROW,
+  UPPER_FANG,
+} from './data/mouth';
 import { GUM, HEAD, TEETH, HEAD_UP, ARC } from './data/head';
 import { SIDES } from './data/common';
 
@@ -61,122 +69,61 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
   }
   const at = on(head, q, [0, HEAD_UP, 0]);
   const sides = SIDES[1][lod];
-  const fang = (x: number) => Math.exp(-(((Math.abs(x) - 0.021) / 0.005) ** 2));
-  const tooth = (root: Vec3, way: Vec3, len: number, r: number) =>
+  /**
+   * A fang (2026-12-08, the user: head reshaped after a reference sculpt; long curved silver-white
+   * fangs, bigger at the front; they were cones and, in the middle, four human incisors, the user
+   * 2026-11-25): a cone from `root` along `way`, `len` long and `r` thick at its root, its tip
+   * curled `hook` of its length toward `curl`.
+   */
+  const fang = (root: Vec3, way: Vec3, curl: Vec3, len: number, r: number) =>
     strand(
       out,
       at,
       q,
-      [0, 0.5, 1].map(t => root.map((v, i) => v + way[i] * len * t) as Vec3),
-      [r, r * 0.72, 0.0003],
+      FANG.map(
+        ([t]) =>
+          root.map((v, i) => v + way[i] * len * t + curl[i] * len * FANG_HOOK * t * t) as Vec3,
+      ),
+      FANG.map(([, k]) => r * k),
       sides,
       TEETH,
-      -1,
+      SHINE,
       false,
     );
-  /**
-   * A human incisor (the user, 2026-11-25), in steel like the rest: a blade from `root` along `way`,
-   * `len` long, `w` wide along `across` near its cutting edge and narrower at its root, thin front
-   * to back and thinner still at the edge, a chisel. Its section a rounded rectangle (a
-   * superellipse) and its edge's corners rounded off, so it reads as a tooth, not a box (the user,
-   * 2026-11-25: less square). Its root's end unseen.
-   */
-  const incisor = (root: Vec3, way: Vec3, across: Vec3, len: number, w: number) => {
-    const fore = unit(cross(across, way));
-    const t = 0.0026;
-    const n = lod > 2 ? 12 : 8;
-    const at3 = (v: Vec3) => on(at, q, v);
-    const ring = INCISOR.map(([k, hw, ht]) =>
-      Array.from({ length: n }, (_, i): Spot => {
-        const [c, s] = [Math.cos((TAU * i) / n), Math.sin((TAU * i) / n)];
-        const [a, b] = [pow(c, 0.5) * hw * w, pow(s, 0.5) * ht * t];
-        const m = unit(
-          [0, 1, 2].map(
-            j => (across[j] * pow(c, 1.5)) / hw / w + (fore[j] * pow(s, 1.5)) / ht / t,
-          ) as Vec3,
-        );
-        return [
-          at3([0, 1, 2].map(j => root[j] + way[j] * len * k + across[j] * a + fore[j] * b) as Vec3),
-          turn(q, m),
-        ];
-      }),
-    );
-    for (let r = 0; r + 1 < ring.length; r++) {
-      for (let i = 0; i < n; i++) {
-        const [a, b, c, d] = [
-          ring[r][i],
-          ring[r][(i + 1) % n],
-          ring[r + 1][(i + 1) % n],
-          ring[r + 1][i],
-        ];
-        face(out, TEETH, -1, [a, b, c]);
-        face(out, TEETH, -1, [a, c, d]);
-      }
-    }
-    // The cutting edge, a fan over the last ring.
-    const tip: Spot = [
-      at3([0, 1, 2].map(j => root[j] + way[j] * len * 1.01) as Vec3),
-      turn(q, way),
-    ];
-    const last = ring[ring.length - 1];
-    for (let i = 0; i < n; i++) {
-      face(out, TEETH, -1, [tip, last[(i + 1) % n], last[i]]);
-    }
-  };
+  /** How much of a front tooth's size the tooth `x` out from the middle has: 1 at the front. */
+  const front = (x: number) => Math.exp(-((x / TEETH_ROW.front) ** 2));
   /** The upper jaw's edge at x, a hair inside the face. */
   const gum = (x: number, r: number): Vec3 => [x, GUM + 0.003, faceZ(x, GUM + 0.004) + r];
-  // The upper teeth, steel (the user, 2026-11-16), long cones hung from the upper jaw's edge round
-  // its arc, the fangs longest, a little forward at their tips.
-  // Close together (the user, 2026-11-24): each against the next. The middle three gave way to four
-  // human incisors (the user, 2026-11-25), the two central ones widest, either side of the middle.
-  for (let i = 0; i < 11; i++) {
-    const x = -0.036 + (0.072 * i) / 10;
-    if (Math.abs(x) < 0.012) {
-      continue;
-    }
-    const r = 0.0036 + 0.0006 * fang(x);
-    tooth(gum(x, r), [0, -1, -0.12], (0.015 + 0.005 * fang(x)) * (1 - 40 * x * x), r);
+  // The upper row, hung from the upper jaw's edge, each against the next, the lips drawn back off
+  // them: long at the front, short at the corners, their tips curled back into the mouth.
+  const [n, half] = [TEETH_ROW.upper, TEETH_ROW.half];
+  for (let i = 0; i < n; i++) {
+    const x = -half + (2 * half * (i + 0.5)) / n;
+    const f = front(x);
+    const [len, r] = [UPPER_FANG[0] + UPPER_FANG[1] * f, UPPER_FANG[2] + UPPER_FANG[3] * f];
+    fang(gum(x, r * 0.6), unit([x * 0.6, -1, -0.12]), [0, 0, 1], len, r);
   }
-  for (const [x, w, len] of [
-    [0.0036, 0.0068, 0.0125],
-    [0.0104, 0.0056, 0.0112],
-  ]) {
-    for (const s of [-1, 1]) {
-      const e = 0.002;
-      const across = unit([
-        1,
-        0,
-        (s * (faceZ(s * x + e, GUM + 0.004) - faceZ(s * x - e, GUM + 0.004))) / (2 * e),
-      ]);
-      incisor(gum(s * x, 0.0018), unit([0, -1, -0.08]), across, len, w);
-    }
-  }
-  // The lower ones, up out of the mandible round its arc; the front four human incisors, narrower
-  // than the upper ones (the user, 2026-11-25).
-  for (let i = 0; i < 12; i++) {
-    const a = -1.3 + (2.6 * i) / 11;
+  // The lower row, up out of the mandible round its arc, as long at the front, curled back too.
+  for (let i = 0; i < TEETH_ROW.lower; i++) {
+    const a = -TEETH_ROW.arc + (2 * TEETH_ROW.arc * (i + 0.5)) / TEETH_ROW.lower;
     const p = arcAt(a);
+    const f = front(p[0]);
     const h = jawH(p[0]) - 0.002;
     const base = p.map((v, j) => v + JAW_UP[j] * h) as Vec3;
     // Less forward than the jaw hangs: square to it, they pointed out of the mouth.
-    const way = unit([0, JAW_UP[1] + 0.7, JAW_UP[2]]);
-    if (Math.abs(a) < 0.4) {
-      const across = unit([ARC[0] * Math.cos(a), 0, ARC[1] * Math.sin(a)]);
-      incisor(base, way, across, 0.0138, Math.abs(a) < 0.2 ? 0.0068 : 0.0066);
-      continue;
-    }
-    const r = 0.0034 + 0.0006 * fang(p[0]);
-    tooth(base, way, (0.0165 + 0.004 * fang(p[0])) * (1 - 36 * p[0] * p[0]), r);
+    const way = unit([p[0] * 0.5, JAW_UP[1] + 0.7, JAW_UP[2]]);
+    const [len, r] = [LOWER_FANG[0] + LOWER_FANG[1] * f, LOWER_FANG[2] + LOWER_FANG[3] * f];
+    fang(base, way, [0, 0, 1], len, r);
   }
   // Its upper gum, a band of sinew along the jaw's edge over the roots of the teeth.
-  const band = Array.from({ length: 17 }, (_, i) => -0.046 + (0.092 * i) / 16);
+  const band = Array.from({ length: 17 }, (_, i) => -(half + 0.004) + ((half + 0.004) * i) / 8);
   strand(
     out,
     at,
     q,
     // Half sunk in the face: proud of it, it read as a rod laid along the jaw.
     band.map(x => gum(x, 0.0016)),
-    band.map(x => 0.0034 - 0.0016 * (x / 0.046) ** 2),
+    band.map(x => 0.0034 - 0.0016 * (x / (half + 0.004)) ** 2),
     SIDES[0][lod],
     SINEW,
     -1,
@@ -201,16 +148,14 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
     true,
     [0, 1, 0],
   );
-  // Tendons across the open cheek (the user, 2026-11-16: a head with more biomechanical detail;
-  // 2026-11-24: stretched from the upper jaw to the lower one, the gap showing between them):
-  // each side two, thick at their ends, bowed out a little.
+  // Strands across the open cheek (the user, 2026-11-16: a head with more biomechanical detail;
+  // 2026-11-24: stretched from the upper jaw to the lower one, the gap showing between them;
+  // 2026-12-08, the user: head reshaped after a reference sculpt; thin strands from the upper lip
+  // and cheek down to the lower jaw at the sides): STRANDS each side, sagging a little.
   for (const s of [-1, 1]) {
-    for (const [x, t, r0] of [
-      [0.042, 0.85, 0.004],
-      [0.05, 0.5, 0.0034],
-    ]) {
-      // Its upper end buried in the jaw: on the face, its round end was a knob there.
-      const a: Vec3 = [s * x, GUM + 0.006, faceZ(x, GUM + 0.006) + r0 + 0.002];
+    for (const [x, y, t, r0] of STRANDS) {
+      // Its upper end buried in the cheek: on the face, its round end was a knob there.
+      const a: Vec3 = [s * x, y, faceZ(x, y) + r0 + 0.0015];
       const m = ramusAt(t, s);
       const b = m.map((v, j) => v + JAW_UP[j] * (jawH(m[0]) - 0.003)) as Vec3;
       const [pts, radii]: [Vec3[], number[]] = [[], []];
@@ -218,11 +163,11 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
         const k = j / 8;
         const bow = Math.sin(Math.PI * k);
         pts.push([
-          a[0] + (b[0] - a[0]) * k + s * 0.004 * bow,
-          a[1] + (b[1] - a[1]) * k,
+          a[0] + (b[0] - a[0]) * k + s * 0.003 * bow,
+          a[1] + (b[1] - a[1]) * k - 0.004 * bow,
           a[2] + (b[2] - a[2]) * k,
         ]);
-        radii.push(r0 * (1 - 0.45 * bow));
+        radii.push(r0 * (1 - 0.5 * bow));
       }
       strand(out, at, q, pts, radii, SIDES[0][lod], SINEW, -1, true, [0, 0, 1]);
     }
@@ -230,41 +175,45 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
 };
 
 /**
- * Striated tubes blended into the sides of its dome (the user, 2026-11-16), on the head joint: two
- * each side running back from behind the face along the banana's lower flank, half sunk in it and
- * sinking wholly at both ends.
+ * The ribbed tubes under its dome (the user, 2026-11-16: striated tubes on the dome's sides;
+ * 2026-12-08, the user: head reshaped after a reference sculpt; a deep mass of lengthwise ribbed
+ * tubes, stacked like hoses, from the cheek to the nape under the dome's lower edge, filling the gap
+ * down to the neck), on the head joint: HOSES each side, stacked round the dome's section from just
+ * under the carapace's edge down to its underside, half sunk in it and sinking wholly at both ends.
  */
 export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
-  if (!lod) {
+  const { count, steps, r: r0, from, to, low, shade } = HOSES;
+  const [m, K] = [count[lod], steps[lod]];
+  if (!m) {
     return;
   }
   const rest = bindOf(0)[J.HEAD];
-  const n = SIDES[0][lod];
+  const n = SIDES[1][lod];
   for (const s of [-1, 1]) {
-    for (const [a0, a1, z0, z1, r0] of [
-      [2.0, 1.85, 0.03, 0.3, 0.0095],
-      [2.3, 2.2, 0.05, 0.26, 0.008],
-    ]) {
-      const K = lod > 2 ? 40 : 16;
+    for (let j = 0; j < m; j++) {
+      // The upper ones start further forward, on the cheek, and the lower ones end further back.
+      const [z0, z1] = [from + 0.02 * j, CREST_LEN * (to - 0.03 * (m - 1 - j))];
       const pts: Vec3[] = [];
       const radii: number[] = [];
       const ns: Vec3[] = [];
       for (let i = 0; i <= K; i++) {
         const t = i / K;
         const z = z0 + (z1 - z0) * t;
-        const a = s * (a0 + (a1 - a0) * t);
+        const top = edgeAt(z) + 0.12;
+        const a = s * (top + ((low - top) * (j + 0.5)) / m);
         const [c, w, h] = domeAt(z);
         const [sn, cs, gs, gc] = round(a);
-        const m = unit([gs / w, gc / h, 0]);
-        // Out of the skin over its middle, under it at its ends: grown out of the head.
-        const e = Math.sin(Math.PI * t) ** 0.5;
-        const r = r0 * (0.5 + 0.5 * e);
-        const off = r * (0.6 * e - 1.1 * (1 - e));
-        pts.push([w * sn + m[0] * off, c + h * cs + m[1] * off - rest[1], z]);
+        const nm = unit([gs / w, gc / h, 0]);
+        // Out of the skin over its middle, under it at its ends: grown out of the head. Each a
+        // little thicker or thinner than the next, as a bundle of hoses is.
+        const e = Math.sin(Math.PI * t) ** 0.4;
+        const r = r0 * (0.85 + 0.3 * ((j * 0.37) % 1)) * (0.5 + 0.5 * e);
+        const off = r * (0.55 * e - 1.1 * (1 - e));
+        pts.push([w * sn + nm[0] * off, c + h * cs + nm[1] * off - rest[1], z]);
         radii.push(r);
-        ns.push(m);
+        ns.push(nm);
       }
-      tubed(out, head, q, pts, radii, n, ns);
+      tubed(out, head, q, pts, radii, n, ns, shade);
     }
   }
 };

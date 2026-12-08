@@ -26,7 +26,7 @@ import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 import { FIN } from './data/back';
 import { FOOT_TIP } from './data/limbs';
-import { HEAD, SHELL } from './data/head';
+import { FACE_X, HEAD, SHELL, TEETH } from './data/head';
 import { HOOKED } from './data/tail';
 
 const ID: Quat = [0, 0, 0, 1];
@@ -238,8 +238,8 @@ describe('its pieces', () => {
     expect(Math.max(...r.map(p => Math.abs(p[0])))).toBeGreaterThan(0.15);
     expect(Math.max(...out(o => elbow(o, O, ID, 1)).map(p => p[2]))).toBeGreaterThan(0.1);
     expect(Math.max(...out(o => heel(o, O, ID, 1)).map(p => p[2]))).toBeGreaterThan(0.1);
-    // Its face in front: the carapace's black over the chitin, the mouth dark between steel teeth,
-    // tendons in a lighter chitin beside it.
+    // Its face in front: the carapace over the face's grey-blue chitin, the mouth dark between
+    // silver teeth, tendons in a lighter chitin beside it.
     const sk: number[] = [];
     skull(sk, O, ID, 3);
     teeth(sk, O, ID, 3);
@@ -248,7 +248,7 @@ describe('its pieces', () => {
     expect(Math.min(...f.map(p => p[2]))).toBeLessThan(-0.1);
     const reds = new Set(Array.from({ length: sk.length / 10 }, (_, i) => sk[i * 10 + 6]));
     expect([...reds].sort((a, b) => a - b)).toEqual(
-      [0.02, HEAD[0], HEAD[0] * 1.45, SHELL[0], 0.66].sort((a, b) => a - b),
+      [0.02, HEAD[0] * 1.45, SHELL[0], FACE_X[0], TEETH[0]].sort((a, b) => a - b),
     );
     // No eyes: nothing on the head glows.
     expect(sk.some((l, i) => i % 10 == 8 && l == -2)).toBe(false);

@@ -9,7 +9,7 @@
  * behind the face's middle and height over it, its half length ahead of the centre and behind it,
  * and its half height.
  */
-export const EGG = { back: 0.1, up: 0.02, fore: 0.2, aft: 0.3, half: 0.12 };
+export const EGG = { back: 0.1, up: 0.02, fore: 0.2, aft: 0.26, half: 0.12 };
 export const TILT = 0.55;
 /** How wide the egg is for its height (before HEAD_X narrows the head), and its widest half width. */
 export const [EGG_W, EGG_WMAX] = [1.05, 0.108];
@@ -22,8 +22,8 @@ export const BLEND = 0.15;
  * patches, and the noise's scale (cells a metre) and its seed.
  */
 export const [MOTTLE_DARK, MOTTLE_LIGHT] = [
-  [0.085, 0.09, 0.068],
-  [0.5, 0.51, 0.4],
+  [0.1, 0.105, 0.088],
+  [0.5, 0.51, 0.44],
 ];
 export const [MOTTLE_K, MOTTLE_SEED] = [11, 41];
 

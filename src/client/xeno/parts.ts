@@ -19,6 +19,7 @@ import {
 import { hips, ribs, thigh } from './body';
 import { grow, jaw, skull } from './head';
 import { dome, mottle } from './dome';
+import { folds } from './cheek';
 import { belly, hoses, teeth } from './mouth';
 import { CHITIN_X } from './data/common';
 
@@ -91,6 +92,7 @@ export const partsOf = (lod: number): Part[] =>
           dome(o, a, q, lod);
           mottle(o, from, a, q);
           jaw(o, a, q, lod);
+          folds(o, a, q, lod);
           belly(o, a, q, lod);
           grow(o, from, a, q);
         },

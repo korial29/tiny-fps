@@ -6,11 +6,12 @@ import {
   DASH_TICKS,
   LOW_EYE,
   LOW_H,
+  ROLL_DROP,
   STUMBLE_KNOCK,
   STUMBLE_TICKS,
 } from '../constants/movement';
 import { sideOf, sidearm } from '../deathmatch';
-import { EYE, SWIM_EYE, GRAVITY, PLAYER_H, RUN_SPEED } from '../constants/core';
+import { EYE, SWIM_EYE, GRAVITY, JUMP_SPEED, PLAYER_H, RUN_SPEED } from '../constants/core';
 import { HP_MAX, FALL_HP, FALL_SAFE } from '../constants/health';
 import { SHOCK_TICKS } from '../constants/blade';
 
@@ -35,6 +36,7 @@ export const STILL = {
   stun: 0,
   coyote: COYOTE_TICKS,
   buffer: 0,
+  tuck: 0,
   held: 0,
   hp: HP_MAX,
   armor: 0,
@@ -125,17 +127,19 @@ export const respawn = (p: PlayerState, w: World, team: number, kit: Kit = KITS[
   Object.assign(p, spawn(id, w, id, team, kit), { yaw, pitch, shots, hits, ev: p.ev | EV.RESPAWN });
 };
 
-/** The modes with the feet on a floor: ground, slide and crouch. */
+/** The modes with the feet on a floor: ground, slide, crouch, and a big drop's roll or hard landing. */
 export const onFloor = (m: number): boolean =>
-  m === MODE.GROUND || m === MODE.SLIDE || m === MODE.CROUCH;
+  m === MODE.GROUND || m === MODE.SLIDE || m === MODE.CROUCH || m === MODE.ROLL || m === MODE.HARD;
+
+/** The low modes: the slide, the crouch and the roll. */
+const low = (m: number): boolean => m === MODE.SLIDE || m === MODE.CROUCH || m === MODE.ROLL;
 
 /** The height of the cylinder in this mode. */
-export const heightOf = (p: Pick<PlayerState, 'mode'>): number =>
-  p.mode === MODE.SLIDE || p.mode === MODE.CROUCH ? LOW_H : PLAYER_H;
+export const heightOf = (p: Pick<PlayerState, 'mode'>): number => (low(p.mode) ? LOW_H : PLAYER_H);
 
 /** The camera height above the feet in this mode. */
 export const eyeHeight = (p: Pick<PlayerState, 'mode'>): number =>
-  p.mode === MODE.SWIM ? SWIM_EYE : p.mode === MODE.SLIDE || p.mode === MODE.CROUCH ? LOW_EYE : EYE;
+  p.mode === MODE.SWIM ? SWIM_EYE : low(p.mode) ? LOW_EYE : EYE;
 
 /** Horizontal speed, m/s. */
 export const speedOf = (p: Pick<PlayerState, 'vx' | 'vz'>): number => len(p.vx, p.vz);
@@ -150,6 +154,16 @@ export const bruise = (fall: number): number =>
 
 /** The world's gravity: GRAVITY times the map's share (the moon's half gravity, the user, 2026-11-09). */
 export const gravity = (w: World): number => GRAVITY * (w.def.gravity ?? 1);
+
+/**
+ * Whether a landing at `hit` m/s ends a big drop: from ROLL_DROP m or higher, the height scaled by
+ * the square of the class's `jump` speed (a higher jumper's own jumps never reach it), under the
+ * map's pull.
+ */
+export const big = (hit: number, w: World, jump: number): boolean => {
+  const k = jump / JUMP_SPEED;
+  return hit * hit > 2 * gravity(w) * ROLL_DROP * k * k;
+};
 
 /** Whether an arc of energy floored `p` (FLOOR_TICKS): he lies down for the stun's ticks over SHOCK_TICKS, and does not move. */
 export const floored = (p: Pick<PlayerState, 'zap' | 'stun'>): boolean =>

@@ -1,9 +1,10 @@
 import { FALL_SAFE } from '../constants/health';
 import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
-import { GRAB_MAX } from '../constants/movement';
+import { GRAB_MAX, ROLL_LOCK, ROLL_TICKS, SPRINT_SPEED } from '../constants/movement';
 import { WADE, navOf, stoops } from '../nav';
 import { floorAt, forward, gravity, norm } from '../physics';
 import { surface } from '../physics/control';
+import { DT } from '../physics/maths';
 import { aim, air, airborne, hanging, hold } from '../routes/legs';
 import type { Leg } from '../routes/legs';
 import { MODE } from '../types';
@@ -330,6 +331,10 @@ export class BotMove extends BotState {
       if (run) {
         return run;
       }
+      // Still in a big drop's hard landing, or a roll's first ticks, which allow no jump: it waits.
+      if (p.mode === MODE.HARD || (p.mode === MODE.ROLL && p.t < ROLL_LOCK)) {
+        return { keys: 0, yaw, free: false, exact: true };
+      }
       f.k = 0;
       return { keys: keys | JUMP, yaw, free: false, exact: true };
     }
@@ -433,6 +438,25 @@ export class BotMove extends BotState {
       !(p.held & JUMP) &&
       floorAt(w, p.x, p.z, p.y) < p.y - FALL_SAFE ** 2 / (2 * gravity(w))
     );
+  }
+
+  /**
+   * The ticks of a roll the floor must hold for the bot to roll out of a big drop (rollSoon()): the
+   * roll's first (ROLL_LOCK) when the take-off of one of the next two legs, a jump, lies straight
+   * ahead along its way, as the roll jumps on from there; the whole roll otherwise.
+   */
+  protected rollRoom(p: PlayerState): number {
+    const v = Math.hypot(p.vx, p.vz);
+    const ahead = [1, 2].some(k => {
+      const l = this.steps[this.step + k]?.leg;
+      if (l?.k !== 'leap' || v < 0.1) {
+        return false;
+      }
+      const [dx, dz] = [l.at[0] - p.x, l.at[1] - p.z];
+      const d = Math.hypot(dx, dz);
+      return d < SPRINT_SPEED * ROLL_TICKS * DT && (dx * p.vx + dz * p.vz) / (d * v) > 0.9;
+    });
+    return ahead ? ROLL_LOCK : ROLL_TICKS;
   }
 
   /** Whether the edge after this one is a jump that wants the run-up of this one. */

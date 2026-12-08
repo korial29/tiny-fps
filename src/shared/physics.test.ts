@@ -722,7 +722,7 @@ describe('time in the mode', () => {
 
   it('knows the height of the body and of the eye in each mode', () => {
     for (const mode of Object.values(MODE)) {
-      const low = mode === MODE.SLIDE || mode === MODE.CROUCH;
+      const low = mode === MODE.SLIDE || mode === MODE.CROUCH || mode === MODE.ROLL;
       expect([heightOf({ mode }), eyeHeight({ mode })]).toEqual(
         low ? [LOW_H, LOW_EYE] : [PLAYER_H, mode === MODE.SWIM ? SWIM_EYE : EYE],
       );

@@ -1,3 +1,4 @@
+import { DRAW_TICKS, PUSH_TICKS } from '../gun/stow';
 import { describe, expect, it } from 'vitest';
 import { MAX_ROVERS, SNAP_HEAD } from './constants';
 import { decodeSnapshot } from './decode';
@@ -6,7 +7,10 @@ import {
   AIR_JUMPS,
   COYOTE_TICKS,
   DASH_COOLDOWN,
+  HARD_TICKS,
   JUMP_BUFFER_TICKS,
+  ROLL_TICKS,
+  ROLL_WINDOW,
   SLIDE_TICKS,
   STUMBLE_TICKS,
 } from '../constants/movement';
@@ -31,6 +35,7 @@ import { FLAK_LOAD, FLAK_MAX } from '../flak/constants';
 import { MAX_PLAYERS } from '../constants/core';
 import { MAPS } from '../maps';
 import { CUT, FALL, KEY, LIMB, MODE, NOBODY, SIDE } from '../types';
+import { onFloor } from '../physics/state';
 import { felled } from '../gun';
 import { IDLE } from '../../../test/teams';
 import { bytes, player, rover } from '../../../test/snapshot';
@@ -133,7 +138,7 @@ describe('snapshot frame', () => {
         players: [player(1, { mode, ground: false })],
         ...IDLE,
       });
-      const stands = mode === MODE.GROUND || mode === MODE.SLIDE || mode === MODE.CROUCH;
+      const stands = onFloor(mode);
       expect([mode, decodeSnapshot(buf)!.players[0].ground]).toEqual([mode, stands]);
     }
   });
@@ -155,6 +160,8 @@ describe('snapshot frame', () => {
           coyote: n % (COYOTE_TICKS + 1),
           buffer: (n * 3) % (JUMP_BUFFER_TICKS + 1),
           held: [0, KEY.JUMP, KEY.DASH, KEY.JUMP | KEY.DASH][n & 3],
+          tuck: n % (ROLL_WINDOW + 2),
+          draw: n % (PUSH_TICKS + DRAW_TICKS + 1),
           x: f(n * 1.1),
           vx: f(-n * 0.7),
           vz: f(n * 0.3),
@@ -166,7 +173,7 @@ describe('snapshot frame', () => {
         const [b] = decodeSnapshot(encodeSnapshot({ tick: 0, players: [p], ...IDLE }))!.players;
         const { ev, fall, ground, ...rest } = b;
         expect([ev, fall]).toEqual([0, 0]);
-        expect(ground).toBe(mode === MODE.GROUND || mode === MODE.SLIDE || mode === MODE.CROUCH);
+        expect(ground).toBe(onFloor(mode));
         expect(rest).toMatchObject({
           mode,
           wall,
@@ -179,6 +186,8 @@ describe('snapshot frame', () => {
           coyote: p.coyote,
           buffer: p.buffer,
           held: p.held,
+          tuck: p.tuck,
+          draw: p.draw,
           x: p.x,
           vx: p.vx,
           vz: p.vz,
@@ -195,6 +204,9 @@ describe('snapshot frame', () => {
     expect(AIR_JUMPS).toBeLessThanOrEqual(1);
     expect(DASH_COOLDOWN).toBeLessThanOrEqual(63);
     expect(STUMBLE_TICKS).toBeLessThanOrEqual(63);
+    // A byte for the roll's window; the time in a roll or a hard landing is the mode's.
+    expect(ROLL_WINDOW + 1).toBeLessThanOrEqual(255);
+    expect(Math.max(ROLL_TICKS, HARD_TICKS)).toBeLessThanOrEqual(255);
     // The id of a tackler is 4 bits.
     expect(MAX_PLAYERS).toBeLessThanOrEqual(16);
     // A byte of players, one of rovers, and NOBODY is no player's id.
@@ -206,8 +218,8 @@ describe('snapshot frame', () => {
     expect(NOBODY).toBeGreaterThanOrEqual(MAX_PLAYERS);
     expect(NOBODY).toBeLessThanOrEqual(255);
     // The mode is 4 bits (3 and bit 6 of foe), DANGLE the last value.
-    expect(Math.max(...Object.values(MODE))).toBe(MODE.DANGLE);
-    expect(MODE.DANGLE).toBeLessThanOrEqual(15);
+    expect(Math.max(...Object.values(MODE))).toBe(MODE.HARD);
+    expect(MODE.HARD).toBeLessThanOrEqual(15);
     expect(Object.keys(SIDE).length).toBeLessThanOrEqual(8);
     // A slide, a wall-run and a climb end long before t saturates, and the key bits are fifteen.
     expect(SLIDE_TICKS).toBeLessThan(255);

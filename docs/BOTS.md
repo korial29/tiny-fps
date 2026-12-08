@@ -224,3 +224,14 @@ Every bot uses all the weapons it has found: hand to hand close by, what it thro
 - **The hook** is not thrown where a miss would catch a wall and pull the bot there (`walled()`).
 - **Blocks.** A marine who fights with his katana locks blades for 5 s, which the bench counts as a block: 44 a match on Highline (master 21).
 - **Measured** on 24 matches of Highline, before the bombs and the last katana distance: 6.1 captures a match with the new detours, 8.1 without (master 8.9). Whether the walk or the better armed defenders cost them was not settled: the user called off the comparison.
+
+## The roll out of a big drop (the user, 2026-12-08)
+
+A bot presses crouch within half of `ROLL_WINDOW` of the floor of a big drop
+(`rollSoon()` in `physics/probe.ts`, called from `Bot.think`), so that it rolls
+rather than lands hard, where the floor runs on along its way for the whole
+roll; toward a jump's take-off straight ahead, the roll's first `ROLL_LOCK`
+ticks are enough, as it jumps on out of the roll (`rollRoom()` in
+`movement.ts`). On a floor too short (a stone, a pillar) it lands hard and
+waits the stagger out before its next jump (`fly()`). Unit test:
+`bot/roll.test.ts`. Not yet judged on bot matches.

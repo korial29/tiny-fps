@@ -610,20 +610,39 @@ describe('the rail gun in both hands', () => {
     }
   });
 
-  it('takes it back in both hands on a wall while its bolt goes out, the wall on either side', () => {
-    for (const side of [SIDE.EAST, SIDE.WEST]) {
-      const p = { ...wall, wall: side, rail: 100, railed: true, zapping: true };
-      const body = watch(p, 90);
-      expect(metal(body, p)).toBeGreaterThan(100);
-      const s = pose(body, p);
-      const [at] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R]);
-      const q = s.rot[J.HAND_L];
-      const palm = add(
-        add(s.pos[J.HAND_L], turn(q, [0, -1, 0]).map(v => v * LONG_HOLD[0]) as Vec3),
-        turn(q, [1, 0, 0]).map(v => v * LONG_HOLD[1]) as Vec3,
-      );
-      // 15.4 mm with the grip held further into the hand (LONG_HOLD).
-      expect(away(palm, at)).toBeLessThan(0.016);
+  it('puts the pistol and the rifle away over a few frames through every parkour move, and draws them back', () => {
+    const guns: Partial<PlayerState>[] = [
+      { ammo: 12, fists: false },
+      { ammo: -1, rifle: 100, clip: 20, rifled: true },
+    ];
+    for (const gun of guns) {
+      const run = man({ ...gun, vz: -8 });
+      for (const mode of [MODE.WALLRUN, MODE.HANG, MODE.CLIMB, MODE.ROLL, MODE.HARD]) {
+        const move = {
+          ...(mode == MODE.WALLRUN ? wall : mode == MODE.HANG ? hang : run),
+          ...gun,
+          mode,
+        };
+        const body = watch(run, 60);
+        expect(metal(body, run)).toBeGreaterThan(100);
+        // Out of the hand over some frames, not in one.
+        let out = 0;
+        do {
+          body.update(move, DT);
+          out++;
+        } while (out < 60 && metal(body, move) > 0);
+        expect(out, `mode ${mode}`).toBeGreaterThan(2);
+        expect(out, `mode ${mode}`).toBeLessThan(40);
+        // And back after it (half a second on), over some frames too.
+        watch(move, 30, body);
+        let back = 0;
+        do {
+          body.update(run, DT);
+          back++;
+        } while (back < 60 && metal(body, run) == 0);
+        expect(back, `mode ${mode}`).toBeGreaterThan(1);
+        expect(back, `mode ${mode}`).toBeLessThan(40);
+      }
     }
   });
 });

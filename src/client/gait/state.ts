@@ -10,12 +10,20 @@ import { fidget } from './fidget';
 import type { Fidget } from './fidget';
 import type { Plant } from '../render/prints';
 import type { Pose } from '../rig';
+import { cue } from '../clip/clip';
+import type { Cue } from '../clip/clip';
+import { createLeap } from './leap';
+import type { Leap } from './leap';
+import { createLand } from './land';
+import type { Land } from './land';
 
 /** What createGait keeps between frames, in one object made once: update, reach and build take it as `me` (the closure they were cut from). */
 export interface State {
   bow: number;
   kind: number;
   fidgets: boolean;
+  /** The eye's own body (createGait()). */
+  own: boolean;
   out: Pose;
   REST: readonly Vec3[];
   ARM: number;
@@ -72,9 +80,15 @@ export interface State {
   far: number;
   y0: number;
   y1: number;
+  /** The jump under way, if any: its clip and its flight (leap.ts). */
+  leap: Leap;
+  /** The landing of a big drop under way, if any: a roll or a hard one (land.ts). */
+  land: Land;
+  /** The wall-run's entry under way (clip/wallrun.ts ENTRY): its play head from the first foot on the wall. */
+  wallIn: Cue;
 }
 
-export const createState = (bow: number, kind: number, fidgets: boolean): State => {
+export const createState = (bow: number, kind: number, fidgets: boolean, own = false): State => {
   const out = rest([0, 0, 0], 0, kind);
   /** The build's arm: the woman's is shorter (RESTS in rig.ts). */
   const REST = RESTS[kind];
@@ -152,6 +166,7 @@ export const createState = (bow: number, kind: number, fidgets: boolean): State 
     bow,
     kind,
     fidgets,
+    own,
     out,
     REST,
     ARM,
@@ -208,5 +223,8 @@ export const createState = (bow: number, kind: number, fidgets: boolean): State 
     far,
     y0,
     y1,
+    leap: createLeap(),
+    land: createLand(),
+    wallIn: cue(),
   };
 };

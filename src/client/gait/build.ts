@@ -27,6 +27,10 @@ import {
 import { SHIFT, SHRUG } from './fidget';
 import type { State } from './state';
 import { reach } from './reach';
+import { wallRow, wallTwist } from './wallrun';
+import { leapPose, leapRow } from './leap';
+import { kickPush } from './kick';
+import { landPose } from './land';
 
 export const build = (me: State) => {
   const { rot } = me.out;
@@ -194,10 +198,12 @@ export const build = (me: State) => {
     rot[j + 3] = axis(X, f.th < 0 ? -f.th * f.tw : 0);
   });
 
-  // The other moves, laid over the stride.
+  // The other moves, laid over the stride. A jump's own move, once whole, covers the air's.
+  const leapt = leapRow(me);
   MOVES.forEach((row, k) => {
-    const c = k == MOVE.SWIM ? me.swimRow : row;
-    const w = sw(k);
+    const c =
+      k == MOVE.SWIM ? me.swimRow : k == MOVE.WALL_L || k == MOVE.WALL_R ? wallRow(me, k) : row;
+    const w = leapt && (k == MOVE.AIR || k == MOVE.RISE) ? 0 : sw(k);
     if (w > 0.002) {
       // Along a wall the body leans well out (the user, 2026-11-09), less with the rail gun's bolt
       // going out, so that both hands keep it.
@@ -209,7 +215,20 @@ export const build = (me: State) => {
         [c[13], c[0], c[12]].forEach((v, i) => (me.out.hips[i] += (v - me.out.hips[i]) * w));
       }
     }
+    // A jump's own move goes over the air's, under the flip and what comes after.
+    if (k == MOVE.RISE) {
+      leapPose(me);
+    }
   });
+  // Along a wall the pelvis turns with each step and the chest against it (wallrun.ts).
+  for (const [k, sd] of [
+    [MOVE.WALL_L, -1],
+    [MOVE.WALL_R, 1],
+  ]) {
+    if (sw(k) > 0.002) {
+      wallTwist(me, sw(k), sd);
+    }
+  }
   const swimming = clamp(sw(MOVE.SWIM));
   if (swimming > 0.002) {
     // The body follows the look: more prone in a dive, more upright looking up.
@@ -308,6 +327,10 @@ export const build = (me: State) => {
   );
   rot[J.NECK] = slerp([0, 0, 0, 1], rel, 0.4);
   rot[J.HEAD] = mul(inv(rot[J.NECK]), rel);
+  // A wall jump's hand pushing off the wall (kick.ts).
+  kickPush(me);
+  // A big drop's roll or hard landing over all of it (land.ts).
+  landPose(me);
   me.dirty = false;
   return me.out;
 };

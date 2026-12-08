@@ -235,7 +235,8 @@ describe('LANDFALL, the ways across, flown with the real physics', () => {
       go(59.5, 127, 8.5, false),
       go(61, 127, 4.5, false),
       go(57, 127, 4.5, false),
-      go(55.5, 127, HOLD.floor, false),
+      // Past the lip: a point on it is left on a walk's step or the next (2026-12-08, the landings).
+      go(55.2, 127, HOLD.floor, false),
       go(59, MID, HOLD.floor),
     ]);
     expect(d.failed).toBeUndefined();

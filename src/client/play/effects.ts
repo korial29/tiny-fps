@@ -13,6 +13,10 @@ import { clamp } from '../../shared/maths/clamp';
 import { eyeHeight, floored, speedOf } from '../../shared/physics';
 import { CUT, EV, KEY, MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
+import { cue, fire, sample, tick } from '../clip/clip';
+import { EYE_HARD, EYE_KICK, EYE_LEAP, EYE_REACH, EYE_ROLL, HARD_SHAKE, REACH } from '../clip/eye';
+import { flight, fly } from '../clip/flight';
+import { ease as smooth } from '../shape/ease';
 
 /** What happened in the live steps since the last frame: predictor.events(). */
 export interface Hit {
@@ -27,6 +31,8 @@ export interface Effects {
   pitch: number;
   /** Radians, positive leans right. */
   roll: number;
+  /** Radians added to the look's yaw (positive turns left): a jump's push. */
+  yaw: number;
   /** Degrees added to the vertical field of view. */
   fov: number;
   /** 0 to 1: the speed lines, and the touch of vignette that goes with them. */
@@ -121,10 +127,19 @@ const WALL = [
 /** Bob amplitude at speed v, metres, and the sway it rolls the head by, radians. */
 const bob = (v: number) => 0.02 + 0.0025 * v;
 const SWAY = 0.006;
-/** The roll of a strafe, a wall-run (toward the wall) and a slide, radians. */
+/** The roll of a strafe and a slide, radians. */
 const STRAFE = 0.03;
-const LEAN = 0.14;
 const TILT = 0.05;
+/**
+ * A wall-run's roll, radians: away from the wall, the head leaning out with the body as the third
+ * person's does (gait/wallrun.ts, the user, 2026-12-08: Mirror's Edge's). It settles on a spring
+ * (rad/s, damping) that overshoots a little on the entry. Then per step on the wall the eye's dip
+ * (metres) and the roll's pulse toward the foot that lands.
+ */
+const LEAN = 0.14;
+const LEAN_SPRING = [13, 0.45];
+const WALL_BOB = 0.025;
+const WALL_SWAY = 0.012;
 /** Degrees of field of view added at a sprint, and by the punch of a dash. */
 const SPRINT_FOV = 5;
 const DASH_FOV = 9;
@@ -202,6 +217,9 @@ const spring = (s: Spring, dt: number) => {
 export const createEffects = (): Effects => {
   let amt = 0;
   let lean = 0;
+  /** The wall-run's roll and its speed (LEAN_SPRING), and how much the steps on a wall bob. */
+  const wl = [0, 0];
+  let onWall = 0;
   let punch = 0;
   let sprint = 0;
   let arc = 0;
@@ -228,11 +246,30 @@ export const createEffects = (): Effects => {
   const r: Spring = [0, 0];
   /** How fast the gun's kick dies away, a second: the hand cannon's slower. */
   let settle = 22;
+  /**
+   * A jump's eye (EYE_LEAP): its clip, sampled into `eye`, the side it rolls to (`heel`, the other at
+   * the next jump), the flight since the take-off and how far the look down before the floor has come.
+   */
+  const leap = cue();
+  const eye = [0, 0, 0, 0];
+  const air = flight();
+  let heel = 1;
+  let jumped = false;
+  let reach = 0;
+  /** A big drop's landing (EYE_ROLL, EYE_HARD): its clip, sampled into `land`, and which. */
+  const landed = cue();
+  const land = [0, 0, 0, 0];
+  let rolled = false;
+  /** A wall jump's eye (EYE_KICK): its clip, sampled into `kick`, and the wall's side (1 right). */
+  const kicked = cue();
+  const kick = [0, 0, 0];
+  let kside = 0;
 
   const fx: Effects = {
     dy: 0,
     pitch: 0,
     roll: 0,
+    yaw: 0,
     fov: 0,
     lines: 0,
     stride: 0,
@@ -333,6 +370,7 @@ export const createEffects = (): Effects => {
         fx.stride += d / stepLength(v);
       }
       amt += ((walks(me) && d > 0.5 * dt && d < 1 ? 1 : 0) - amt) * ease(10);
+      onWall += (+(me?.mode === MODE.WALLRUN) - onWall) * ease(10);
       // A step up or down taken on a floor (physics snaps the feet by it at once): the drawn eye
       // follows. Above STEP_H it was no step (a respawn); under STEP_MIN a slope of the relief.
       const rise = me?.ground && last?.ground ? me.y - feet : 0;
@@ -361,6 +399,51 @@ export const createEffects = (): Effects => {
       }
       if (hit.ev & EV.GRAB) {
         p[1] -= SETTLE;
+      }
+      // A jump off a floor, a wall or a ledge plays the eye's clip; the double jump keeps its lift.
+      if (fire(leap, hit.ev, EV.JUMP)) {
+        [heel, jumped] = [-heel, true];
+      } else {
+        tick(leap, dt);
+      }
+      sample(EYE_LEAP, leap.t, eye);
+      // A jump off a wall-run rights its lean out past level and turns the look the way it goes.
+      if (me && fire(kicked, hit.ev & EV.JUMP ? hit.ev : 0, EV.WALLRUN_END)) {
+        const [wx, wz] = WALL[me.wall];
+        kside = wx * Math.cos(me.yaw) - wz * Math.sin(me.yaw) < 0 ? -1 : 1;
+        heel = -kside;
+      } else {
+        tick(kicked, dt);
+      }
+      sample(EYE_KICK, kicked.t, kick);
+      // Before the floor the look goes down a touch, timed on the flight; out of the air the springs
+      // take over from where it is, with no jump.
+      const flying = me?.mode === MODE.AIR;
+      jumped &&= flying;
+      const left = fly(air, flying, me?.y ?? 0, me?.vy ?? 0, dt);
+      const was = reach;
+      reach = jumped ? smooth(1 - left / REACH) : 0;
+      p[0] += EYE_REACH[0] * (was - reach) * +!jumped;
+      // A big drop's roll turns the look over once, forward; a hard landing throws it down and shakes it.
+      if (fire(landed, hit.ev, EV.ROLL | EV.HARD)) {
+        rolled = !!(hit.ev & EV.ROLL);
+      } else {
+        tick(landed, dt);
+      }
+      if (rolled) {
+        sample(EYE_ROLL, landed.t, land);
+        land[0] = -2 * Math.PI * (land[0] % 1) + land[1];
+      } else {
+        const t = landed.t;
+        const shake =
+          t < 1 ? Math.sin(2 * Math.PI * HARD_SHAKE[2] * t) * Math.exp(-HARD_SHAKE[3] * t) : 0;
+        sample(EYE_HARD, t, land);
+        [land[3], land[2], land[1], land[0]] = [
+          land[2],
+          land[1] + HARD_SHAKE[1] * shake,
+          0,
+          land[0] + HARD_SHAKE[0] * shake,
+        ];
       }
       // The rail gun's bolt jolts the view at each pulse of the arc, harder as the gun heats.
       zap = me?.zapping ? zap + dt : 1;
@@ -394,25 +477,43 @@ export const createEffects = (): Effects => {
         want +
         lag +
         y[0] -
-        Math.cos(fx.stride * 2 * Math.PI) * bob(v) * amt -
+        Math.cos(fx.stride * 2 * Math.PI) * (bob(v) * amt + WALL_BOB * onWall) -
         lie * (want - LIE[1]);
       arc +=
         ((me?.mode === MODE.CLIMB ? ARC * Math.sin(Math.PI * clamp(me.t / ARC_TICKS)) : 0) - arc) *
         ease(10);
-      fx.pitch = p[0] + arc + Math.sin(reel * 0.8) * REEL[1] * stun;
+      fx.pitch =
+        p[0] +
+        arc +
+        Math.sin(reel * 0.8) * REEL[1] * stun +
+        eye[0] +
+        EYE_REACH[0] * reach +
+        land[0] +
+        kick[0];
+      fx.yaw = heel * eye[2] + kside * kick[2];
+      fx.dy += eye[3] + land[3];
 
       // Toward the wall: its side against the player's right, (cos yaw, -sin yaw) on x, z.
       const wall = me?.mode === MODE.WALLRUN ? WALL[me.wall] : [0, 0];
       const side = me ? wall[0] * Math.cos(me.yaw) - wall[1] * Math.sin(me.yaw) : 0;
       const strafe = +!!(keys & KEY.RIGHT) - +!!(keys & KEY.LEFT);
-      lean +=
-        (strafe * STRAFE + side * LEAN + (me?.mode === MODE.SLIDE ? TILT : 0) - lean) * ease(8);
+      lean += (strafe * STRAFE + (me?.mode === MODE.SLIDE ? TILT : 0) - lean) * ease(8);
+      const [w, z] = LEAN_SPRING;
+      const n = Math.ceil(dt * 120);
+      for (let i = 0; i < n; i++) {
+        wl[1] += (w * w * (-side * LEAN - wl[0]) - 2 * z * w * wl[1]) * (dt / n);
+        wl[0] += wl[1] * (dt / n);
+      }
       fx.roll =
         lean +
-        Math.sin(fx.stride * Math.PI) * SWAY * amt +
+        wl[0] +
+        Math.sin(fx.stride * Math.PI) * (SWAY * amt + WALL_SWAY * onWall) +
         r[0] +
         Math.sin(reel) * REEL[0] * stun +
-        lie * LIE[0];
+        lie * LIE[0] +
+        heel * eye[1] +
+        land[2] +
+        kside * kick[1];
 
       // The dash is a burst of its first ticks; the speed part saturates at the sprint's.
       const burst = !!me && me.dash > DASH_COOLDOWN - DASH_TICKS;

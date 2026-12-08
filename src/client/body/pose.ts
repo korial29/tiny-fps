@@ -25,6 +25,7 @@ import type { Body } from './types';
 import { clasp } from './wield';
 import type { BodyState } from './state';
 import { holster, blade } from './aim';
+import { unseen } from './land';
 import { finishPose } from './pose-finish';
 import { poseHand } from './pose-hands';
 import type { HandCtx } from './pose-hands';
@@ -51,7 +52,13 @@ import { ON } from './data/left-hand';
 export const poseOf =
   (st: BodyState): Body['pose'] =>
   (eye, yaw, pitch, roll = 0) => {
-    if (!st.me || st.me.down || dist(eye, [st.me.x, st.me.y + eyeHeight(st.me), st.me.z]) > AWAY) {
+    // Not while a roll has the view upside down either (body/land.ts): it would turn inside it.
+    if (
+      !st.me ||
+      st.me.down ||
+      dist(eye, [st.me.x, st.me.y + eyeHeight(st.me), st.me.z]) > AWAY ||
+      unseen(st.gait.land)
+    ) {
       return undefined;
     }
     const wf = st.xeno && st.clung ? st.fours.weight : 0;

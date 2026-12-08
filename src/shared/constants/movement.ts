@@ -135,3 +135,31 @@ export const STUMBLE_TICKS = 48;
 export const STUMBLE_SPEED = 2.5;
 export const STUMBLE_KNOCK = 6;
 export const STUMBLE_DRAG = 12;
+
+/**
+ * The landing of a big drop, as in Mirror's Edge (the user, 2026-12-08). A drop from ROLL_DROP m or
+ * more (for the base class: the height goes as the square of the class's jump, so that no class's
+ * jump and double jump on a flat floor ever reach it: 2.1 m at most for the base class, its own
+ * 3.6 m for the 1.3 times jump against 5.9 m, 4.25 m for the xenomorph's against 7 m; on any map's
+ * gravity, as the height is measured from the landing's speed and the map's own pull) ends in a
+ * roll when crouch was held or let go at most ROLL_WINDOW ticks before the touchdown, and in a
+ * hard landing otherwise. No damage: fall damage stays FALL_SAFE's.
+ */
+export const ROLL_DROP = 3.5;
+/** Ticks (0.3 s) before the touchdown in which a crouch press still rolls. */
+export const ROLL_WINDOW = 18;
+/** Ticks (0.65 s) of a roll: low, no dash or shot, the speed kept. */
+export const ROLL_TICKS = 39;
+/**
+ * Ticks (0.13 s, the hands planted and the shoulder down) before a roll can be jumped out of: a
+ * roll onto a short roof carries on into the next jump instead of off its edge.
+ */
+export const ROLL_LOCK = 8;
+/** The least speed of a roll (m/s), along the look: a drop straight down rolls forward too. */
+export const ROLL_MIN_SPEED = 3;
+/** Ticks (0.45 s) of a hard landing's stagger: no jump or dash, at a walk. */
+export const HARD_TICKS = 27;
+/** The share of the horizontal speed a hard landing keeps. */
+export const HARD_KEEP = 0.2;
+/** The walk of a hard landing's stagger (m/s). */
+export const HARD_SPEED = 2;

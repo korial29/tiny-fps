@@ -16,10 +16,13 @@ import { JUMP_SPEED } from '../constants/core';
 import { sabering } from '../gun';
 import type { Vec3 } from '../nav';
 import { norm } from '../physics';
+import { rollSoon } from '../physics/probe';
+import { KITS } from '../kit';
 import { EV, KEY, MODE } from '../types';
 import {
   BACK,
   BLADE,
+  CROUCH,
   DASH,
   DRIFT,
   FIRE,
@@ -58,6 +61,11 @@ export class Bot extends BotGoal {
       weapon = BLADE;
     }
     i.keys |= weapon;
+    // Falling onto a floor from a big drop, it presses crouch in time to roll out of it (MODE.ROLL)
+    // rather than land hard, where the floor holds the roll (rollRoom()).
+    if (rollSoon(p, s.world, (s.kit ?? KITS[0]).jump, this.rollRoom(p))) {
+      i.keys |= CROUCH;
+    }
     // Out of a fight, the flak shotgun's barrels are loaded before they are empty.
     if (weapon === FLAK && this.foe < 0) {
       i.keys |= KEY.RELOAD;

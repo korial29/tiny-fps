@@ -4,7 +4,10 @@ import {
   COYOTE_TICKS,
   DASH_COOLDOWN,
   DASH_TICKS,
+  HARD_KEEP,
+  ROLL_MIN_SPEED,
   SLIDE_MIN_SPEED,
+  SPRINT_SPEED,
   WALLRUN_GRAVITY,
 } from '../constants/movement';
 import { SWIM_RISE } from '../constants/core';
@@ -14,10 +17,10 @@ import type { PlayerState } from '../types';
 import { DASH_GAP } from '../kit';
 import type { World } from '../world';
 import { DT, SKIN, len } from './maths';
-import { onFloor, heightOf, enter } from './state';
+import { onFloor, heightOf, enter, big } from './state';
 import { span } from './collision';
 import { ledgeAt } from './probe';
-import { surface } from './control';
+import { cap, surface } from './control';
 import type { Ctl } from './control';
 import { fly } from './fly';
 import { run, startRun, clingTo } from './wall';
@@ -157,7 +160,24 @@ export const free = (p: PlayerState, w: World, c: Ctl): void => {
       p.jumps = AIR_JUMPS;
       p.dashes = c.kit.dashes;
       p.wall = SIDE.NONE;
-      if (c.keys & KEY.CROUCH) {
+      const tuck = (p.tuck ?? 0) > 0;
+      p.tuck = 0;
+      if (big(hit, w, c.kit.jump)) {
+        // A big drop: rolled out with crouch pressed in time, the speed kept up to the sprint's and
+        // at least ROLL_MIN_SPEED along the look; else taken on the feet, the speed cut.
+        if (tuck) {
+          cap(p, SPRINT_SPEED);
+          if (len(p.vx, p.vz) < ROLL_MIN_SPEED) {
+            [p.vx, p.vz] = [c.fx * ROLL_MIN_SPEED, c.fz * ROLL_MIN_SPEED];
+          }
+        } else {
+          p.vx *= HARD_KEEP;
+          p.vz *= HARD_KEEP;
+        }
+        enter(p, tuck ? MODE.ROLL : MODE.HARD);
+        p.ev |= tuck ? EV.ROLL : EV.HARD;
+        p.dash = Math.min(p.dash, DASH_COOLDOWN - DASH_TICKS);
+      } else if (c.keys & KEY.CROUCH) {
         const slide = len(p.vx, p.vz) >= SLIDE_MIN_SPEED;
         enter(p, slide ? MODE.SLIDE : MODE.CROUCH);
         p.ev |= slide ? EV.SLIDE_START : 0;

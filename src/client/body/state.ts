@@ -148,7 +148,7 @@ export interface BodyState {
 export const createState = (world?: World): BodyState => {
   const st: BodyState = {
     world,
-    gait: createGait(0),
+    gait: createGait(0, 0, false, true),
     palms: new Float32Array(32),
     build: 0,
     tone: undefined,

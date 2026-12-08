@@ -33,6 +33,11 @@ import { CURLS, ROLLS, devour, loop, strokeHand } from './motion';
 import { across, along, reach } from './reach';
 import type { BodyState } from './state';
 import { leftHand, wieldSword } from './weapons';
+import { leapHand } from './leap';
+import { landHand } from './land';
+import { pushAt } from '../gait/kick';
+import { pushOf } from '../gait/push';
+import { PALM_TRAIL_FP, PUSH_VIEW } from '../clip/kick';
 import {
   AIR,
   BITE_X,
@@ -98,7 +103,9 @@ import {
   SWING_SPRINT,
   TUCK_CURL,
   WALL,
+  WALL_OFF,
 } from './data/pose';
+import { brushOf } from '../gait/wallrun';
 import { ON } from './data/left-hand';
 import { SPRINT_SWAY } from './data/aim';
 import { FIRE_KEY } from '../hunter/data/computer';
@@ -159,10 +166,23 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   ];
   h = mix(h, AIR, st.w.air);
   h = mix(h, RISE, st.w.rise);
+  // A jump's own swing of the arms covers the air's (body/leap.ts).
+  const lp = leapHand(st.gait.leap, sd, Math.max(st.w.gun, st.w.blade));
+  h = mix(h, [lp[0], lp[1], lp[2]], lp[4]);
+  // A big drop's roll or hard landing: the hands to the floor (body/land.ts).
+  const ld = landHand(st.gait.land, sd, st.w.gun);
+  h = mix(h, [ld[0], ld[1], ld[2]], ld[4]);
   h = mix(h, DASH, st.w.dash);
   // Firing the rail gun on a wall takes both hands off it.
   const toWall = st.w.wall * clamp(st.side * sd) * (st.me?.railed ? 1 - st.w.gun : 1);
-  h = mix(h, WALL, toWall);
+  // On it once a stride as the third person's (gait/wallrun.ts), sliding back along it.
+  const [onIt, slid] = brushOf(st.gait.phase);
+  const brush: Vec3 = [
+    WALL[0] - WALL_OFF[0] * (1 - onIt),
+    WALL[1] - WALL_OFF[1] * (1 - onIt),
+    WALL[2] + WALL_OFF[2] * slid,
+  ];
+  h = mix(h, brush, toWall);
   h = mix(h, sd > 0 ? SLIDE_R : SLIDE_L, st.w.slide);
   // The xenomorph swims as an eel, its arms back along its flanks (xeno/swim/hand.ts).
   const swum = st.xeno
@@ -230,9 +250,35 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     const [px, py, pz] = view(sub(at, eye));
     h = mix(h, [px * sd, Math.max(py, LEDGE_LOW), Math.max(pz, LEDGE_NEAR)], st.w.plant);
   }
+  // A wall jump: the hand on the wall's side pushes off it, flat on it (gait/kick.ts); a gun in
+  // the right hand keeps it, the left pushes only off a wall on the left.
+  const lw = st.gait.leap;
+  const push = sd == lw.wall ? pushOf(lw) * (sd > 0 ? 1 - Math.max(st.w.gun, st.w.blade) : 1) : 0;
+  let palm: Vec3[] | undefined;
+  if (push > ON) {
+    const sh = s.pos[sd < 0 ? J.ARM_L : J.ARM_R];
+    const len =
+      dist(sh, s.pos[sd < 0 ? J.FOREARM_L : J.FOREARM_R]) +
+      dist(s.pos[sd < 0 ? J.FOREARM_L : J.FOREARM_R], s.pos[sd < 0 ? J.HAND_L : J.HAND_R]);
+    palm = pushAt(
+      lw,
+      sh,
+      len,
+      unit(across(turn([0, 0, 1]), [0, 1, 0])),
+      add(eye, stroke([WALL[0] * sd, WALL[1], WALL[2]])),
+      PALM_TRAIL_FP,
+    );
+    // Off the wall, the hand stays in the view's corner as the arm straightens toward it.
+    const [px, py, pz] = view(sub(palm[0], eye));
+    h = mix(
+      h,
+      [Math.min(px * sd, PUSH_VIEW[0]), Math.max(py, PUSH_VIEW[1]), Math.max(pz, PUSH_VIEW[2])],
+      push,
+    );
+  }
   // The weapons take the hand unless it is on a ledge or a wall or reeling. The katana takes
   // both hands.
-  const free = 1 - clamp(st.w.plant + toWall + st.w.stun);
+  const free = 1 - clamp(st.w.plant + toWall + st.w.stun + push);
   const onSword = sw ? st.w.blade * free * (st.hunter && sd < 0 ? 0 : 1) : 0;
   // With his wrist blades out the Hunter's left arm comes up into view in a guard, balanced
   // against the right, its hand open, ready to fight (the user, 2026-11-23).
@@ -262,8 +308,11 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   for (const [open, t] of [
     [OPEN_AIR, st.w.air],
     [OPEN_FLAT, st.w.rise],
+    [lp[3], lp[4]],
+    [ld[3], ld[4]],
     [OPEN_DASH, st.w.dash],
     [OPEN_FLAT, toWall],
+    [OPEN_FLAT, push],
     [OPEN_FLAT, st.w.slide],
     [loop(CURLS, st.swimPh), st.w.swim],
     [OPEN_FLAT, st.w.plant],
@@ -345,6 +394,18 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
         PALM_RAKE * clutch +
         st.w.swim * loop(ROLLS, st.swimPh)),
   );
+  const flat = ld[4] * ld[5];
+  if (flat > ON) {
+    // A landing's hand flat on the floor: the palm down, the fingers along the view's way ahead.
+    const ahead = unit(across(turn([0, 0, 1]), [0, 1, 0]));
+    const down = mul(inv(solve(q).rot[arm + 1]), frame([0, sd, 0], ahead));
+    q.rot[arm + 2] = slerp(q.rot[arm + 2], down, flat);
+  }
+  if (palm) {
+    // The wall jump's palm flat on the wall, the fingers ahead and up along it.
+    const on = mul(inv(solve(q).rot[arm + 1]), frame(palm[1], palm[2]));
+    q.rot[arm + 2] = slerp(q.rot[arm + 2], on, push);
+  }
   if (typing > ON) {
     // The back of the right wrist up (its forearm's local +x, as with the blades), the hand
     // straight on the forearm's line (the user, 2026-11-24).

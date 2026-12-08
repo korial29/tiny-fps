@@ -1,3 +1,5 @@
+import { pushOf } from '../gait/push';
+import { PUSH_CURL } from '../clip/kick';
 import { strike } from '../../shared/blade';
 import { EXEC, GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
@@ -7,6 +9,8 @@ import type { World } from '../../shared/world';
 import type { Tracer } from '../beams';
 import { inv } from '../body/constants';
 import { reach } from '../body/reach';
+import { stowed } from '../body/motion';
+import { RATES } from '../body/data/motion';
 import { dashing, felled } from '../face/expression';
 import { EXECUTE, FEAST, PUMMEL } from '../xeno/feast/constants';
 import { bare, blowOf, blowing, thrown } from '../gait/fists';
@@ -140,6 +144,15 @@ export const animate = (
         g[0] = kit.ninja.BALL.curl;
       }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
+      // A wall jump's pushing hand open flat on the wall at once, then back to the air's curl
+      // as the push lets go (gait/kick.ts); a gun stays put away until it has (r.stow).
+      const lw = r.gait.leap;
+      const push = pushOf(lw);
+      r.stow += (+(stowed(p) || push > 0) - r.stow) * (1 - Math.exp(-dt * RATES.gun));
+      if (push > 0) {
+        const i = lw.wall > 0 ? 1 : 0;
+        r.curls[i] += (PUSH_CURL - r.curls[i]) * push;
+      }
       r.shock = p.down ? 0 : Math.max(tracer?.shocked?.(p.id) ?? 0, (r.shock ?? 0) - dt / FADE);
       r.blow = thrown(p, xeno) > 0 ? blowOf(p, xeno) : r.blow;
       r.flinch = Math.max(r.flinch - dt / FLINCH[0], 0);

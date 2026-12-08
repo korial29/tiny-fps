@@ -52,6 +52,11 @@ export const AIR: Vec3 = [0.38, -0.2, 0.34];
 export const RISE: Vec3 = [0.3, 0.02, 0.45];
 export const DASH: Vec3 = [0.14, -0.1, 0.5];
 export const WALL: Vec3 = [0.42, -0.16, 0.42];
+/**
+ * The hand on a wall brushes it once a stride (gait/wallrun.ts brushOf()): off it between, in
+ * and down by these, and along it ahead and back by the last over its reach (BRUSH[1]).
+ */
+export const WALL_OFF: Vec3 = [0.1, 0.07, 0.4];
 export const SLIDE_R: Vec3 = [0.36, -0.26, 0.38];
 export const SLIDE_L: Vec3 = [0.28, -0.1, 0.42];
 /** Reeling from a tackle: how fast the hands flail (radians a second). */

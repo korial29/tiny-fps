@@ -1,3 +1,4 @@
+import { wallCadence, wallOn } from './wallrun';
 import { DASH_COOLDOWN, DASH_TICKS } from '../../shared/constants/movement';
 import { DOWN_TICKS } from '../../shared/constants/guns';
 import { TICK_HZ } from '../../shared/constants/core';
@@ -30,6 +31,8 @@ import {
   YAW,
 } from './constants';
 import { checks, fidget } from './fidget';
+import { leapOn } from './leap';
+import { landOn } from './land';
 import type { State } from './state';
 
 export const update = (me: State, p: PlayerState, dt: number, floor?: Floor, seat?: Seat) => {
@@ -90,11 +93,14 @@ export const update = (me: State, p: PlayerState, dt: number, floor?: Floor, sea
   }
   me.time += dt;
   me.kick *= Math.exp(-dt * 7);
+  // A jump's take-off and flight, read before the feet leave their stance.
+  leapOn(me, p, me.q, air, dt, floor);
 
   // The moves other than the stride.
   const dir = TOWARD[p.wall];
   const wr = p.mode == MODE.WALLRUN;
   const hold = p.mode == MODE.HANG || p.mode == MODE.CLIMB;
+  wallOn(me, wr, me.q.mode == MODE.WALLRUN, dt);
   if (wr) {
     [me.side, me.wn] = [dir[0] * Math.cos(way) - dir[1] * Math.sin(way) < 0 ? -1 : 1, dir];
   }
@@ -137,6 +143,8 @@ export const update = (me: State, p: PlayerState, dt: number, floor?: Floor, sea
   me.armed =
     !p.fists &&
     (p.ammo >= 0 || !!p.railed || !!p.rifled || !!p.flaked || !!p.rocketed || !!p.wield);
+  // A roll or a hard landing, once it knows what is in the hands.
+  landOn(me, p, dt);
   set(me.KEN, +(!!p.wield && me.bow > 0), 10);
   set(me.BARE, +(!me.armed && me.bow > 0 && !p.down), 8);
   set(LOW, +(p.mode == MODE.CROUCH), 12);
@@ -228,13 +236,15 @@ export const update = (me: State, p: PlayerState, dt: number, floor?: Floor, sea
   me.P.s *= 1 - 0.2 * me.odd;
   me.P.lift *= 1 - 0.2 * me.odd;
   me.P.aa *= 1 - 0.5 * me.odd;
-  // A stumble takes quick catching steps.
-  const cadence =
-    me.P.f *
-    me.who[0] *
-    (0.35 + 0.65 * clamp(me.v / 1.4)) *
-    (1 + 0.5 * sw(MOVE.STUN)) *
-    (1 + 0.3 * me.odd);
+  // A stumble takes quick catching steps; along a wall a sprinter's cadence, from the speed
+  // alone (wallrun.ts).
+  const cadence = wr
+    ? wallCadence(me.v)
+    : me.P.f *
+      me.who[0] *
+      (0.35 + 0.65 * clamp(me.v / 1.4)) *
+      (1 + 0.5 * sw(MOVE.STUN)) *
+      (1 + 0.3 * me.odd);
   me.duty = clamp((me.P.s * cadence) / Math.max(me.v, 0.1), 0.2, 0.62);
   const [rx, rz] = [Math.cos(me.yaw), -Math.sin(me.yaw)];
   const ground = (x: number, z: number) => {

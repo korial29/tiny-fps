@@ -16,6 +16,7 @@ import type { WorldDef } from '../../shared/world';
 import * as lines from '../../../test/lines';
 import { Sim } from '../../../test/pilot';
 import { createPredictor } from './predict';
+import { holstered } from '../../shared/gun/stow';
 
 const STEP = 1000 / TICK_HZ;
 const world = build(ROOFTOPS);
@@ -353,6 +354,57 @@ describe('prediction against the room', () => {
     }
     return out;
   })();
+
+  it('fires no shot while the gun is put away for a parkour move, host and prediction alike', () => {
+    // The course with a roll for the hard landing, and the plain one; FIRE tapped all along (two
+    // steps held, two let go: the pistol fires as it is let go).
+    const rolled = Sim.at(world, 0);
+    lines.gapAB(rolled);
+    lines.ledgeBC(rolled);
+    lines.alleyCE(rolled, true);
+    lines.ledgeE(rolled);
+    lines.wallrunE(rolled);
+    for (const course of [COURSE.inputs, rolled.inputs]) {
+      const tapped = course.map((i, k) => ({ ...i, keys: i.keys | (k % 4 < 2 ? KEY.FIRE : 0) }));
+      // The same inputs on the bare sim: where the gun is away, no shot; elsewhere it does fire.
+      const ref = { ...spawn(0, world, 0), hp: kitOf(undefined, ROOFTOPS).hp };
+      const seen = new Set<number>();
+      let [shots, away] = [0, 0];
+      tapped.forEach((i, k) => {
+        const fired = step(
+          ref,
+          onWire({ ...i, seq: k }),
+          world,
+          0,
+          true,
+          [],
+          kitOf(undefined, ROOFTOPS),
+        );
+        seen.add(ref.mode);
+        if (holstered(ref)) {
+          away++;
+          expect(fired, `step ${k}, mode ${ref.mode}`).toBe(STRIKE.NONE);
+          expect(ref.charge ?? 0, `step ${k}`).toBe(0);
+        }
+        shots += +(fired === STRIKE.SHOT);
+      });
+      expect(away).toBeGreaterThan(60);
+      expect(shots).toBeGreaterThan(5);
+      // The run went through every move that puts it away.
+      for (const m of [MODE.HANG, MODE.CLIMB, MODE.WALLRUN]) {
+        expect(seen.has(m), `mode ${m}`).toBe(true);
+      }
+      expect(seen.has(MODE.ROLL) || seen.has(MODE.HARD)).toBe(true);
+      // And the room and the predictor agree on it, step for step.
+      for (const [name, lag] of LAGS) {
+        const r = race(lag, tapped, 0, [], [], true);
+        expect(r.worst, `${name} lag`).toBe(0);
+        expect(r.final, `${name} lag`).toBe(0);
+        expect(r.differing, `${name} lag`).toEqual([]);
+        expect(r.shots, `${name} lag`).toBe(shots);
+      }
+    }
+  }, 60_000);
 
   it('agrees with the host exactly when a tackle lands, in every move, under every lag', () => {
     const free = race(LAGS[1][1], COURSE.inputs);

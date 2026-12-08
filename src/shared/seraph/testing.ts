@@ -46,14 +46,17 @@ export const press = (when: (p: PlayerState) => boolean, key: number = JUMP) => 
   };
 };
 
-/** Whether the runner stands on a top at `y`, within the box given, never put back at a spawn nor hurt by a landing. */
+/**
+ * Whether the runner stands on a top at `y`, within the box given, never put back at a spawn nor
+ * hurt by a landing. A big drop's hard landing or roll (ROLL_DROP) is on its feet too.
+ */
 export const landed = (
   s: Sim,
   y: number,
   [x0, z0, x1, z1]: [number, number, number, number],
 ): boolean =>
   s.p.ground &&
-  s.p.mode === MODE.GROUND &&
+  (s.p.mode === MODE.GROUND || s.p.mode === MODE.HARD || s.p.mode === MODE.ROLL) &&
   Math.abs(s.p.y - y) < 0.05 &&
   s.p.x >= x0 &&
   s.p.x <= x1 &&

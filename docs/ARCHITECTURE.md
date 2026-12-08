@@ -130,6 +130,10 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - the loading screen over it while a map is built and first drawn
     (`hud/loading.ts`: a bar by steps, moved on the compositor),
   - prediction (`play/predict.ts`),
+  - keyframe clips fired by the sim's events (`clip/`: the jump's take-off,
+    flight and landing reach, the roll, the hard landing, the wall jump and the
+    wall-run's lean, in first and third person; the keyframes in `clip/data.ts`,
+    the eye's in `clip/eye.ts`),
   - WebGL drawing (`render.ts`, the frame; its programs, buffers, targets,
     ground, vertices and portraits in `render/`),
   - the client's match (`play/match.ts`: `play()` wires the scene and runs
@@ -1167,10 +1171,25 @@ above the feet with room above it; a wall-run starts in the air with forward
 held, from `WALLRUN_MIN_SPEED` (a normal run is enough) toward or along a wall
 within `WALL_REACH`, at most `WALL_PARALLEL` of the speed into it: the velocity
 is turned along the wall (`WALL_TURN_KEEP` of the speed), lifted, and the body
-is drawn in to the wall (`WALL_PULL`). The state is float32 and `Math.hypot` is
+is drawn in to the wall (`WALL_PULL`). A big drop (the user, 2026-12-08: Mirror's
+Edge's landing; `big()` in `physics/state.ts`, a landing speed past a drop of
+`ROLL_DROP` 3.5 m scaled by the class's jump squared, so no jump or double jump
+on flat ground counts) rolls when crouch is held or was let go within
+`ROLL_WINDOW` (18 ticks) of the floor (`PlayerState.tuck`, byte 76 of the
+snapshot's player): `MODE.ROLL` (12), `ROLL_TICKS` (0.65 s) low, the speed kept up to
+the sprint's (at least `ROLL_MIN_SPEED` along the look), no shot, a jump out of
+it after `ROLL_LOCK` (8 ticks). Without the crouch it lands hard: `MODE.HARD` (13),
+the speed cut to `HARD_KEEP` (0.2), `HARD_TICKS` (0.45 s) of a walk at
+`HARD_SPEED` with no jump. No fall damage. `EV.ROLL` and `EV.HARD` mark them (the clips below fire on them);
+bots press crouch where the floor holds the roll (`rollSoon()`,
+`physics/probe.ts`). The state is float32 and `Math.hypot` is
 not used, so host and client agree to the bit. The animation reads
 `PlayerState.ev` (`EV` bits of the last step) and `fall`, not sent; the
-predictor's `events()` hands the live ones out once. Keys: WASD, Shift, Space,
+predictor's `events()` hands the live ones out once. The weapon is stowed through
+a wall-run, a hang, a climb, a roll and a hard landing, and through a wall jump's
+push (`stowing()` in `src/shared/gun/stow.ts`): no shot while stowed, then a
+`DRAW_TICKS` (12) draw. The snapshot grew from 76 to 78 bytes per player for the
+roll's `tuck` and its state. Keys: WASD, Shift, Space,
 C, Q (the dash, held like the jump: toward the keys held, forward without one);
 a dash is also a move key pressed twice within `DOUBLE_TAP_MS` (250 ms,
 `play/input.ts`): the step after the second press carries the DASH bit and only the

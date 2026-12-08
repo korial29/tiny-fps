@@ -28,14 +28,22 @@ export const META_DOWN = [0.014, 0.0135, 0.0118, 0.0115];
  * at RIDGE_AT's fractions of its length, its centre on the bone's skin.
  */
 export const META_RIDGES = [
-  [2.3, -0.5, 0.006],
-  [-2.3, 0.5, 0.006],
-  [1.45, 0.35, 0.0045],
-  [-1.45, -0.35, 0.0045],
+  [2.3, -0.5, 0.0065],
+  [-2.3, 0.5, 0.0065],
+  [1.45, 0.35, 0.005],
+  [-1.45, -0.35, 0.005],
 ];
 export const RIDGE_AT = [0.22, 0.45, 0.68, 0.86];
-/** How far the bone bows toward its instep at its middle (the plantar arch), metres. */
-export const META_BOW = 0.022;
+/**
+ * How far the upright segment (the ankle's arch and the metatarsal, standing) bows back toward the
+ * heel at its middle, metres, and the length down the foot joint's -z over which it bows: none at
+ * the ankle, none from the ball's knuckle on (shankBow() in xeno/shank.ts).
+ */
+// A "C" opening toward the toes on the sixteenth pass (the user, 2026-12-08, from the model's side
+// view: the front edge one long concave arc, the back one convex). It replaces the plantar arch,
+// META_BOW, which bowed the bone toward its instep instead (0.022, 0.042 before the fourteenth).
+export const SHANK_BOW = 0.04;
+export const SHANK_LEN = 0.34;
 /**
  * How far the standing toe joint is tipped against the foot's (radians): the metatarsal, -z on its
  * joint, comes down onto the ball this much off the vertical of the level toes (prowl() in

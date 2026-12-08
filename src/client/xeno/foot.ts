@@ -15,7 +15,6 @@ import {
   KNUCKLE_R,
   KNUCKLE_RADII,
   KNUCKLE_UP,
-  META_BOW,
   META_DOWN,
   META_RIDGES,
   RIDGE_AT,
@@ -30,6 +29,7 @@ import {
 } from './data/foot';
 import { FOOT_TIP, META_CORD, META_R, META_SPREAD, TOES, TOE_CLAW } from './data/limbs';
 import { rounded } from './limbs';
+import { shankBow } from './shank';
 
 /**
  * Its foot on a foot joint (the user, 2026-11-15: an arched sole, tendons and toes): the bone out
@@ -45,10 +45,8 @@ export const metatarsal = (out: Out, at: Vec3, q: Quat, lod: number) => {
   /** A point along the foot, k from the ankle (0) to the ball (1), lifted by the arch. */
   const along = (k: number, up = 0, side = 0): Vec3 => [
     x * k + side,
-    // A plantar arch (the user, 2026-11-17): the bone bows well up between the heel and the ball.
-    // Half as much on the fourteenth pass (0.042 before), so the slimmer bone runs on along the
-    // ankle's arch's end (ankle.ts) instead of leaving it behind as a step.
-    y * k + META_BOW * Math.max(Math.sin(Math.PI * k), 0) ** 0.8 + up,
+    // Bowed back as the ankle's arch is (shankBow()), so the two run on as one line.
+    y * k + shankBow(z * k) + up,
     z * k,
   ];
   const [s, c] = [Math.sin(STOOD), Math.cos(STOOD)];
@@ -58,7 +56,13 @@ export const metatarsal = (out: Out, at: Vec3, q: Quat, lod: number) => {
     out,
     at,
     q,
-    [[0, 0.006, -0.05], along(0.2), along(0.5), along(0.8), ...KNUCKLE.map(stood)],
+    [
+      [0, shankBow(-0.065) - 0.012, -0.065],
+      along(0.2),
+      along(0.5),
+      along(0.8),
+      ...KNUCKLE.map(stood),
+    ],
     // From inside the ankle's arch (ankleOf() in ankle.ts: the eleventh pass), lean (the user,
     // 2026-11-17), narrower across on the eighth pass, the cord behind giving its depth, then the
     // knuckle (the thirteenth pass).
@@ -115,8 +119,9 @@ export const metatarsal = (out: Out, at: Vec3, q: Quat, lod: number) => {
       at,
       q,
       RIDGE_AT.map((k, i) => {
-        const b = a + turn * i / (RIDGE_AT.length - 1);
-        const o = thick[i] * META_R;
+        const b = a + (turn * i) / (RIDGE_AT.length - 1);
+        // Sunk past their middle: crests standing out of it, not rods lying on it.
+        const o = thick[i] * META_R - r * 0.4;
         return along(k, o * Math.cos(b), o * Math.sin(b));
       }),
       RIDGE_AT.map((_, i) => r * (i && i < RIDGE_AT.length - 1 ? 1 : 0.6)),

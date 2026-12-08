@@ -15,6 +15,7 @@ import {
   ANKLE_RISE,
   ANKLE_SECTIONS,
 } from './data/ankle';
+import { shankBow } from './shank';
 
 /** The knee joint's rest height on the man's leg, where LEG_SECTIONS' heights hang from. */
 const KNEE_Y = REST[J.PELVIS][1] + REST[J.THIGH_R][1] + REST[J.SHIN_R][1];
@@ -64,9 +65,10 @@ const sweep = (lod: number, m: number): Baked => {
     // The ring's middle and its outward way (toward the heel) in the side's plane, as [y, z].
     const a = (Math.min(t, 1) * Math.PI) / 2;
     const ahead = Math.max(t - 1, 0) * ANKLE_R;
+    const z = z0 - ANKLE_R + ANKLE_R * Math.cos(a) - ahead;
     const mid = [
-      y0 - ANKLE_R * Math.sin(a) + (ANKLE_RISE * Math.max(t - 1, 0)) / (last - 1),
-      z0 - ANKLE_R + ANKLE_R * Math.cos(a) - ahead,
+      y0 - ANKLE_R * Math.sin(a) + (ANKLE_RISE * Math.max(t - 1, 0)) / (last - 1) + shankBow(z),
+      z,
     ];
     const out_ = [-Math.sin(a), Math.cos(a)];
     const w = ease(t);
@@ -88,10 +90,11 @@ const sweep = (lod: number, m: number): Baked => {
   });
   // The end closed inside the metatarsal's bone.
   const [t] = kept[kept.length - 1];
+  const tz = z0 - ANKLE_R - (t - 1) * ANKLE_R - 0.01;
   const tip: Vec3 = [
     ankle[0] + m * x0,
-    ankle[1] + y0 - ANKLE_R + ANKLE_RISE,
-    ankle[2] + z0 - ANKLE_R - (t - 1) * ANKLE_R - 0.01,
+    ankle[1] + y0 - ANKLE_R + ANKLE_RISE + shankBow(tz),
+    ankle[2] + tz,
   ];
   rows.push(out.row([[back(tip, man, xeno, shin, foot, 1), [0, 0, -1]]], shin, foot, 1));
   out.sheet(rows, REGION.PANTS);

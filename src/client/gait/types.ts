@@ -35,6 +35,8 @@ export interface Gait {
   readonly steps: number;
   /** The gesture standing still now (fidget()): its weight is 0 between two, and always for the eye's own body. */
   readonly fidget: Fidget;
+  /** How much of the slide is in the pose now, 0 to 1: it eases out over the crouch after it. */
+  readonly slid: number;
   /** The last foot set down flat (not along a wall): one object, rewritten at each footfall. */
   readonly plant: Plant;
   /** The jump under way, if any (leap.ts): one object, rewritten each frame. */

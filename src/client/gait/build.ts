@@ -34,6 +34,7 @@ import { kickPush } from './kick';
 import { landPose } from './land';
 import { vaultPose } from './vault';
 import { ledgeHips, ledgeRow } from './ledge';
+import { floorPose } from './floor';
 
 export const build = (me: State) => {
   const { rot } = me.out;
@@ -335,6 +336,8 @@ export const build = (me: State) => {
   landPose(me);
   // A vault over a low obstacle (vault.ts).
   vaultPose(me);
+  // The feet over the floor, whatever the clips did with the legs (floor.ts).
+  floorPose(me);
   me.dirty = false;
   return me.out;
 };

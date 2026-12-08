@@ -5,7 +5,9 @@
 // never pops. Everything is in the runner's frame: x right, y up, -z ahead. No DOM.
 
 import type { Gait } from './types';
-import { BOW } from './constants';
+import { BOW, W } from './constants';
+import { clamp } from './maths';
+import { MOVE } from './moves';
 import { build } from './build';
 import { createState } from './state';
 import { update } from './update';
@@ -32,6 +34,9 @@ export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0, own = false):
     },
     get fidget() {
       return me.fid;
+    },
+    get slid() {
+      return clamp(me.sp[W + 2 * MOVE.SLIDE]);
     },
     plant: me.plant,
     leap: me.leap,

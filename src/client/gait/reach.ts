@@ -6,7 +6,8 @@ import { arms } from '../weapons/kit';
 import { SOLE, TAU, X, Y, Z, clamp, frame, inv, limb, lin, perp, unit } from './maths';
 import { BALL, dorsiOver, wristIn } from './joints';
 import { MOVE, SIT, tipped } from './moves';
-import { W } from './constants';
+import { UP, W } from './constants';
+import { SLIDE_FOOT } from './data/slide';
 import { ledgeGoals } from './ledge';
 import type { State } from './state';
 
@@ -192,4 +193,9 @@ export const reach = (me: State) => {
       rot[j] = mul(inv(qb), wristIn(mul(qb, rot[j]), fore, j == J.HAND_L ? -1 : 1));
     }
   });
+  if (slide > 0.002) {
+    // The folded foot lies on its side under the thigh, pointed back along its shin (the ankle
+    // turned with it, not wrung flat on the floor); the floor keeps it out of it (floor.ts).
+    rot[J.FOOT_R] = slerp(rot[J.FOOT_R], axis(X, SLIDE_FOOT), slide * slide);
+  }
 };

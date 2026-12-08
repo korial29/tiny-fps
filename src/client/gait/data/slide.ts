@@ -23,3 +23,9 @@ export const SLIDE_LEAD = 0.06;
  * trunk keeps about its lean but in a C curve, the shoulders forward, not an arch.
  */
 export const SLIDE_CURL = [0.4, 0.3, 0.3];
+/**
+ * The folded right foot's turn on its shin, radians about its x (negative: pointed, the toes
+ * back): it lies on its side along the shin, not flat on the floor across it, which wrung the
+ * ankle 48 degrees outward (2026-12-08).
+ */
+export const SLIDE_FOOT = -0.4;

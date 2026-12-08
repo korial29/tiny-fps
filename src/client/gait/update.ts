@@ -423,6 +423,7 @@ export const update = (
     }
   });
   me.grounded = walks;
+  [me.world, me.floor] = [world, floor];
   me.dirty = true;
   Object.assign(me.q, p);
   me.known = true;

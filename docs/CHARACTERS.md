@@ -83,6 +83,52 @@ The server runs any Python inside Blender: keep it to that sketching.
 feature live in `~/dev/tiny-fps-refs/<feature>/`, outside the repo, so they survive a reboot. Never
 commit them. The scratchpad holds renders only, which a cleanup may clear.
 
+### pose-report
+
+A pose or a clip is checked in numbers before a render is spent on it (the user, 2026-12-08).
+`npm run pose-report -- --role hunter --move run` plays a move with the real physics (`move()`) in
+a small yard (a hurdle, a 5 m roof, a 2 m ledge, a long wall) and the real runner code
+(`animate()` and `stance()`, as another player is drawn) at a fixed dt, then prints only what is
+wrong, grouped by joint with the frame ranges, and a one-line summary:
+
+```
+marine vault (kit, male, 60 fps): 90 frames (ground,vault)
+joint    what    frames  worst   limit        over
+wrist.R  ulnar   23-27   130°    [-20°, 35°]  +95°
+foot.L   ball    44-54   28.0cm  ≤ 1.5cm      +26.5cm
+```
+
+Options: `--role` and `--move` take a comma list or `all` (`--help` lists them), `--weapon`
+(`kit`, the class's own, or `pistol`, `rail`, `rifle`, `flak`, `rocket`, `katana`, `fists`,
+`none`), `--build female`, `--frames`, `--fps`, `--json`, `--twist`. It exits 1 when anything is
+out.
+
+What it checks (`src/client/pose/report/`): each joint's angle against a man's active range
+(`data.ts`, `HUMAN`; the xenomorph has its own table, `XENO`) as `angles.ts` reads it (trunk,
+neck, collarbone, shoulder, elbow, forearm turn, wrist, hip, knee, ankle, toes), reported only past
+the range by more than `MARGIN` (5 degrees), and the contacts
+(`contacts.ts`): the support hand's palm on a long gun's fore-end, knock-knees (a knee inside its
+hip-ankle line, or the knees narrower than both the hips and the ankles), heels, balls of the feet
+and joints sunk into the floor the body stands on (only over the top under its feet, and not while
+a hand or a foot is on a wall: hang, climb, wall-run, vault), forearms, hands and shins sunk into
+the trunk, the legs through each other and a held gun's barrel through the body, each reported only
+past its bound by more than `CONTACT_MARGIN` (1 cm). `--twist` adds
+the `plane` of each elbow and knee, how far its bend leaves the plane the parent bone's frame
+gives it: the rig's twist, not anatomy, but the skin's crease follows the frame, so past 30
+degrees the joint reads wrung (fix the arm's pole, not the hand). It is off by default.
+
+How an agent uses it: run it on the move before the change and after, fix what the change adds
+or worsens, then render. `report.test.ts` runs every class through every move (and the marine
+with each long gun and the katana, and the woman) and fails on anything not in `known.ts`, or
+worse than there by a quarter plus 2 degrees or 2 cm. `known.ts` is master's state as the tool
+came in; once a fix clears an entry, regenerate it with
+`npm run -s pose-report -- --known > src/client/pose/report/known.ts`.
+
+The limits are judgment calls at the wide end of the clinical tables: a deep guard's ankle is
+allowed 45 degrees of dorsiflexion, the shoulder 95 of rotation. The angles are measured on the
+skeleton's segments, not on the skin, and the floor is the yard's. First-person poses are not
+checked yet: only the runner as others see him.
+
 ### Blender for agents: keeping the tokens down
 
 Every picture costs about a thousand tokens and every script is sent in full, so:

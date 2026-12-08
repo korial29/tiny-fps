@@ -221,6 +221,9 @@ flexible and natural. Stiff movements and stiff postures are not allowed.
   each move overshoot a little and settle.
 - Keep a held pose alive with breathing, weight shifts and small tremors.
 - Judge it in motion, at normal speed and slowed down, as well as on stills.
+- Before rendering a pose or a clip, run `npm run pose-report -- --role <r> --move <m>`
+  ([pose-report](docs/CHARACTERS.md#pose-report)) and fix the joints out of range and the
+  contacts off that the change adds.
 - Show a movement to the user as GIFs (the user, 2026-12-08): render every
   frame at 60 fps from the harness cameras, master on the left and the
   branch on the right, one GIF at real speed and one at a quarter speed, in

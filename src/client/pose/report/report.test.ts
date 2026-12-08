@@ -1,0 +1,37 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { KNOWN } from './known';
+import { MATRIX, SLACK, keyOf, worsts } from './matrix';
+import { load, play } from './run';
+
+/** A line of known.ts: 'joint what over' to over. */
+const parse = (line = ''): Record<string, number> =>
+  Object.fromEntries(
+    line
+      .split('; ')
+      .filter(Boolean)
+      .map(item => {
+        const cut = item.lastIndexOf(' ');
+        return [item.slice(0, cut), Number(item.slice(cut + 1))];
+      }),
+  );
+
+describe('pose-report on the poses and clips of every class', () => {
+  beforeAll(load);
+
+  // Master's poses as of the report's start (the user, 2026-12-08) are frozen in known.ts: a
+  // joint out of range or a contact off that is not there, or worse than there, fails.
+  it.each(MATRIX.map(c => [keyOf(c), c] as const))('%s: nothing new out of range', (key, c) => {
+    const now = worsts(play(c));
+    const known = parse(KNOWN[key]);
+    const [share, floor] = SLACK;
+    const worse = Object.entries(now)
+      .filter(([k, v]) => !(k in known) || v > known[k] * (1 + share) + floor)
+      .map(([k, v]) => `${k} ${v}${k in known ? ` (was ${known[k]})` : ' (new)'}`);
+    expect(worse, `run: npm run pose-report -- --role ${c.role} --move ${c.move}`).toEqual([]);
+  });
+
+  it('keeps known.ts to the runs it watches', () => {
+    const keys = new Set(MATRIX.map(keyOf));
+    expect(Object.keys(KNOWN).filter(k => !keys.has(k))).toEqual([]);
+  });
+});

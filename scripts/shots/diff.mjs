@@ -1,3 +1,7 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { decodePng } from './png.mjs';
+
 // Pixel difference between two renders: the share of pixels whose largest channel moved by more
 // than `threshold` (0-255). A size change counts as 100 %.
 
@@ -20,3 +24,19 @@ export const diffPercent = (a, b, threshold = 8) => {
   }
   return (changed / (a.w * a.h)) * 100;
 };
+
+/**
+ * Compares each camera's PNG in folder `a` with the one in folder `b`; returns the lines to print.
+ * A camera at 0 % reads "unchanged, skip" (nothing to look at there).
+ */
+export const diffDirs = (a, b, names, threshold = 8) =>
+  names.map(cam => {
+    const [fa, fb] = [join(a, `${cam}.png`), join(b, `${cam}.png`)];
+    if (!existsSync(fa) || !existsSync(fb)) {
+      return `${cam}: not in both runs`;
+    }
+    const pct = diffPercent(decodePng(readFileSync(fa)), decodePng(readFileSync(fb)), threshold);
+    return pct === 0
+      ? `${cam}: 0.00 % changed, unchanged, skip`
+      : `${cam}: ${pct.toFixed(2)} % changed (threshold ${threshold})`;
+  });

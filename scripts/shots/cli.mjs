@@ -1,12 +1,16 @@
 // `npm run shots`: renders a target's fixed cameras from the working tree (and from a ref), then
 // builds the contact sheet. See USAGE in args.mjs and docs/CHARACTERS.md#design-tools.
 import { spawn } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { USAGE, parseArgs } from './args.mjs';
 import { TARGETS } from './cameras/index.mjs';
 import { Browser } from './chrome.mjs';
+import { isDirty, shortSha } from './git.mjs';
+import { ensureRef } from './ref.mjs';
+import { diffDirs } from './diff.mjs';
+import { buildSheet } from './sheet.mjs';
 import { parseSet, renderStills } from './run.mjs';
 import { serveStatic, startVite } from './server.mjs';
 
@@ -14,8 +18,13 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 const main = async () => {
   const o = parseArgs(process.argv.slice(2));
-  if (o.help || !o.target) {
+  if (o.help || (!o.target && !o['sheet-only'])) {
     console.log(USAGE);
+    return;
+  }
+  if (o['sheet-only']) {
+    const dir = resolve(o['sheet-only']);
+    console.log(`sheet: ${buildSheet(dir, root, { width: +(o['sheet-width'] ?? 800) })}`);
     return;
   }
   const target = TARGETS[o.target];
@@ -63,6 +72,56 @@ const main = async () => {
     );
     for (const [name, { file, ms }] of Object.entries(shots)) {
       console.log(`${name}: ${file} (${ms} ms)`);
+    }
+    const ms = shots => Object.fromEntries(Object.entries(shots).map(([n, r]) => [n, r.ms]));
+    const run = {
+      target: o.target,
+      size,
+      renderedAt: Date.now(),
+      branch: { sha: shortSha(root), dirty: isDirty(root), ms: ms(shots) },
+    };
+    let ref;
+    if (o.ref) {
+      ref = ensureRef(root, cache, o.ref);
+      console.log(
+        `ref ${o.ref} ${ref.sha.slice(0, 7)}: ${ref.cached ? 'cached' : `built in ${ref.ms} ms`}`,
+      );
+      const refServer = await serveStatic(ref.dir, port + 1);
+      stops.push(refServer.stop);
+      const refShots = await renderStills(
+        browser,
+        refServer.url,
+        target,
+        names,
+        size,
+        set,
+        join(runDir, 'ref'),
+      );
+      for (const [name, { file, ms }] of Object.entries(refShots)) {
+        console.log(`${name} (ref): ${file} (${ms} ms)`);
+      }
+      run.ref = { name: o.ref, sha: ref.sha, ms: ms(refShots) };
+    }
+    if (ref) {
+      console.log('ref against branch:');
+      console.log(
+        diffDirs(join(runDir, 'ref'), join(runDir, 'branch'), names, +(o.threshold ?? 8)).join(
+          '\n',
+        ),
+      );
+    }
+    writeFileSync(join(runDir, 'run.json'), JSON.stringify(run, null, 2));
+    console.log(`sheet: ${buildSheet(runDir, root, { width: +(o['sheet-width'] ?? 800) })}`);
+    if (o.diff) {
+      console.log(`against ${o.diff}:`);
+      console.log(
+        diffDirs(
+          join(resolve(o.diff), 'branch'),
+          join(runDir, 'branch'),
+          names,
+          +(o.threshold ?? 8),
+        ).join('\n'),
+      );
     }
     console.log(`${Date.now() - t0} ms in all; run ${runDir}`);
   } finally {

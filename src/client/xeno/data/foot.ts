@@ -6,65 +6,69 @@
 // just over the ground, a knob each side, a heel resting behind it, and long thick toes lying flat,
 // knuckled, their claws hooking into the ground. Standing, the ball (FOOT_TIP, the toes' origin)
 // is 1.4 cm over the floor, the toe joint level and the metatarsal rising up and back from it.
+//
+// The thirteenth pass (the user, 2026-12-08, against the sculpt reference: the joint read as a
+// squared block, the toes as planks, the cords floated and the claws were too long): no condyles,
+// knobs nor wrapping cords; the bone itself rounds off into one knuckle over the ball, the toes
+// round, tapering and splayed out of it, their claws half as long, hooked down into the floor.
 
 /**
  * The metatarsal's radii down its points (times META_R, metatarsal()): from inside the ankle's arch
- * to 0.9 of the way to the ball, swelling into the joint at its foot (0.021, 0.022, 0.018, 0.016,
- * 0.02 to the ball before).
+ * to 0.8 of the way to the ball, then KNUCKLE's.
  */
 // Its top narrower on the tenth pass (the user, 2026-12-08: "the ankles are raw blocks"; 0.022,
 // 0.031 before), then from inside the ankle's arch on the eleventh (its ball, 0.017, gone).
-export const META_DOWN = [0.021, 0.022, 0.019, 0.019, 0.021];
+export const META_DOWN = [0.021, 0.022, 0.019, 0.019];
 /**
- * The joint's two condyles, side by side as the end of a bird's metatarsal, on the foot joint: each
- * from and to [across, ahead (the instep) of the bone's bowed middle, up the bone] from FOOT_TIP,
- * and its radii. Broader than
- * the bone over it, their bottom just over the floor standing.
+ * How far the standing toe joint is tipped against the foot's (radians): the metatarsal, -z on its
+ * joint, comes down onto the ball this much off the vertical of the level toes (prowl() in
+ * soldier.ts).
  */
-export const CONDYLES = [
-  [0.012, -0.004, 0.11],
-  [0.021, 0, 0.06],
-  [0.026, 0.008, 0.026],
+export const STOOD = 0.37;
+/**
+ * The bone's end curling forward through the knuckle over the ball into the toes' roots, on the
+ * foot joint but laid out as the standing toes see it: [up from the ball, ahead of it] and radii.
+ * Down the bone, then bending ahead along the floor, the bend's back the rounded heel resting over
+ * the floor, its front flowing into the toes' tops.
+ */
+export const KNUCKLE = [
+  [0.062, 0.012],
+  [0.04, 0.03],
+  [0.024, 0.058],
+  [0.01, 0.092],
 ];
-export const CONDYLE_R = [0.034, 0.045, 0.046];
-/** Its knobs, a malleolus each side over the condyles (the user's word), as CONDYLES, and their radii. */
-export const KNOBS = [
-  [0.066, -0.004, 0.062],
-  [0.07, -0.004, 0.044],
-];
-export const KNOB_R = [0.02, 0.019];
-/** A cord each side wrapping the joint, from the bone's side down its flare and round its knob to its front, as CONDYLES. */
-export const WRAP = [
-  [0.036, 0, 0.12],
-  [0.07, 0.008, 0.074],
-  [0.08, 0.024, 0.042],
-  [0.05, 0.046, 0.016],
-];
-export const WRAP_R = [0.005, 0.0065, 0.006, 0.0045];
+export const KNUCKLE_RADII = [0.034, 0.03, 0.024, 0.015];
 
 /**
  * The toes, in the toe joint's frame (level standing, -z ahead, the floor 0.014 under its origin):
- * each digit's points from its root in the joint to its end, as fractions of its length (TOES) ahead
- * of TOE_ROOT, then out per unit of its side (TOE_SPLAY) and up, and its radii: rising from inside
- * the joint down onto the floor, then three phalanges, thick, a few millimetres over it. The
- * knuckles stand over the points TOE_KNUCKLES; far keeps the points TOE_FAR.
+ * each digit's points from its root in the knuckle to its end, as fractions of its length (TOES)
+ * ahead of TOE_ROOT, then out per unit of its side (TOE_SPLAY) and up, and its radii: out of the
+ * knuckle down onto the floor, then three phalanges, round and tapering, arched a little over the
+ * knuckles TOE_KNUCKLES and resting on the floor toward the claw. Far keeps the points TOE_FAR.
  */
-export const TOE_ROOT = 0.02;
-export const TOE_AT = [-0.12, 0.05, 0.38, 0.7, 1];
-export const TOE_SPLAY = [0.01, 0.018, 0.026, 0.036, 0.044];
-export const TOE_UP = [0.03, 0.016, 0.012, 0.007, 0.002];
-export const TOE_R = [0.026, 0.023, 0.019, 0.015, 0.011];
+export const TOE_ROOT = 0;
+export const TOE_AT = [-0.1, 0.14, 0.42, 0.72, 1];
+// Splayed (the thirteenth pass): side by side the digits merged into a plank.
+export const TOE_SPLAY = [0.008, 0.026, 0.046, 0.064, 0.078];
+export const TOE_UP = [0.022, 0.024, 0.016, 0.004, -0.004];
+export const TOE_R = [0.025, 0.022, 0.018, 0.013, 0.009];
 export const TOE_KNUCKLES = [2, 3];
 export const TOE_FAR = [0, 2, 4];
 /** The knuckles over its two inner joints: how much higher than the digit, and their radii. */
-export const KNUCKLE_UP = 0.006;
-export const KNUCKLE_R = [0.02, 0.016];
+export const KNUCKLE_UP = 0.004;
+export const KNUCKLE_R = [0.017, 0.013];
 /** How low its claw's point hooks, under the toe's end: into the floor. */
-export const CLAW_DOWN = 0.014;
-/** The heel resting on the floor behind the joint, a short digit with its own claw: points and radii. */
+export const CLAW_DOWN = 0.024;
+/** The claws' length against TOE_CLAW's (the thirteenth pass: half as long). */
+export const CLAW_SHORT = 0.5;
+/**
+ * The heel behind the knuckle, on the toe joint: out of the bone's back, sloping down to a pad
+ * resting on the floor behind its bend, standing out behind it as the reference's, ending in a short
+ * claw: points and radii.
+ */
 export const HEEL_TOE = [
-  [0, 0.012, 0.022],
-  [0, 0.004, 0.052],
-  [0, -0.001, 0.074],
+  [0, 0.042, -0.004],
+  [0, 0.018, 0.026],
+  [0, 0.006, 0.048],
 ];
-export const HEEL_TOE_R = [0.026, 0.02, 0.013];
+export const HEEL_TOE_R = [0.028, 0.023, 0.013];

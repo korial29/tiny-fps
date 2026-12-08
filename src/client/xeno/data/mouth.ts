@@ -64,14 +64,15 @@ export const [LIPS, BONE_X] = [
  * face's edge (metres) and end (a share of the dome's length), how far round the dome's section the
  * lowest one lies (radians from its top) and the highest one under the carapace's edge, and how
  * bright the shader paints them; at the cheek they are packed in `fan` of the band they spread
- * over behind, and they end where the dome's rear tucks down over them.
+ * over behind, and they end where the dome's rear tucks down over them, far back, under its bent
+ * rear (2026-12-08).
  */
 export const HOSES = {
   count: [0, 4, 4, 6],
   steps: [0, 12, 12, 28],
   r: 0.0135,
   from: 0.005,
-  to: 0.7,
+  to: 0.85,
   low: 2.55,
   under: -0.05,
   fan: 0.6,

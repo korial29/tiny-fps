@@ -9,15 +9,30 @@
  * behind the face's middle and height over it, its half length ahead of the centre and behind it,
  * and its half height. Its rear half thins toward the end, `taper` of its height off at most
  * (2026-12-08, the user: the back too thick, the head squat; a longer, slimmer sweep back, its
- * end still rounded), 3 cm longer behind.
+ * end still rounded), 3 cm longer behind. Its rear half bent down `bend` metres at its end, as
+ * the square of how far back (2026-12-08, the user: the head curving inward at the bottom, after
+ * a profile drawing: a banana whose rear hooks down toward the neck, its thick round end about
+ * level with the neck's top, its underside arched over the neck), its upper half `flat` and its
+ * lower `under` as high (a flatter top, a higher underside).
  */
-export const EGG = { back: 0.12, up: 0.0, fore: 0.2, aft: 0.31, half: 0.105, taper: 0.35 };
+export const EGG = {
+  back: 0.12,
+  up: 0.0,
+  fore: 0.2,
+  aft: 0.31,
+  half: 0.105,
+  taper: 0.18,
+  bend: 0.09,
+  flat: 0.88,
+  under: 0.8,
+};
 /**
  * The exponent of its rear half, 2 an ellipse (2026-12-08, the user: head reshaped after a
  * reference sculpt; a blunt, fully rounded egg end, it tapered to a point), its rear 5 cm shorter.
  */
 export const EGG_END = 2.3;
-export const TILT = 0.32;
+// Less (2026-12-08, the user: after a profile drawing): its top near level, the rear bent down.
+export const TILT = 0.15;
 /** How wide the egg is for its height (before HEAD_X narrows the head), and its widest half width. */
 export const [EGG_W, EGG_WMAX] = [1.05, 0.108];
 /** Over how many metres behind the face's edge the dome turns from the face's rim into the egg. */

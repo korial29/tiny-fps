@@ -65,7 +65,8 @@ describe('gait: the contacts', () => {
     expect(Math.hypot(a[0] - b[0], a[2] - b[2])).toBeGreaterThan(0.3);
     // The body hangs below, against the wall, facing it.
     expect(f.pos[J.HEAD][1]).toBeLessThan(3);
-    expect(Math.min(...[J.FOOT_L, J.FOOT_R].map(j => f.pos[j][1]))).toBeLessThan(1.4);
+    // The feet on the wall, the knees bent: about 1.5 m under the top.
+    expect(Math.min(...[J.FOOT_L, J.FOOT_R].map(j => f.pos[j][1]))).toBeLessThan(1.6);
     expect(rel(f.pos[J.PELVIS], wall, 3)[0]).toBeGreaterThan(0.1);
     expect(rel(f.pos[J.PELVIS], wall, 3)[0]).toBeLessThan(0.3);
     const ahead = turn(f.rot[J.CHEST], [0, 0, -1]);
@@ -79,7 +80,8 @@ describe('gait: the contacts', () => {
         state({ id, ...at, mode: MODE.HANG, ground: false, wall: 4, edge: 3 }),
         8,
         () => undefined,
-      );
+        // After the grab, which swings the legs in.
+      ).slice(60);
     const [a, b] = [swing(3), swing(4)];
     for (const fs of [a, b]) {
       for (const j of [J.FOOT_L, J.FOOT_R]) {
@@ -101,7 +103,7 @@ describe('gait: the contacts', () => {
     }
     // Not in unison: the two feet of two players are not at the same place at the same time.
     expect(
-      Math.max(...a.map((f, i) => Math.abs(f.pos[J.FOOT_R][2] - b[i].pos[J.FOOT_R][2]))),
+      Math.max(...a.map((f, i) => Math.abs(f.pos[J.FOOT_R][1] - b[i].pos[J.FOOT_R][1]))),
     ).toBeGreaterThan(0.02);
   });
 
@@ -125,7 +127,8 @@ describe('gait: the contacts', () => {
     });
     const end = fs.findIndex(f => f.at[1] >= edge && f.at[2] < z0 - 0.62);
     expect(end).toBeGreaterThan(30);
-    for (const f of fs.slice(0, end)) {
+    // From the hands' landing on the top (the grab throws them up first, clip/ledge.ts HAND_ON).
+    for (const f of fs.slice(10, end)) {
       for (const [j, arm] of [
         [J.HAND_L, J.ARM_L],
         [J.HAND_R, J.ARM_R],

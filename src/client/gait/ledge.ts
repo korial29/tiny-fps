@@ -9,6 +9,7 @@ import { channel, sample } from '../clip/clip';
 import { FACE, ledgeU } from '../clip/ledge-eye';
 import {
   CLIMB_BODY,
+  CLIMB_U,
   CLIMB_HIP,
   FEET_OFF,
   FEET_ON,
@@ -72,7 +73,8 @@ export const ledgeOn = (me: State, p: PlayerState, dt: number) => {
     }
     l.t += dt;
     l.u = Math.max(l.u, Math.min(ledgeU(p, me.lip), 1));
-  } else if (was == MODE.CLIMB && p.mode == MODE.GROUND) {
+  } else if (was == MODE.CLIMB && p.mode == MODE.GROUND && l.u >= CLIMB_U) {
+    // Over the top (a climb cut short, by a snapshot or a test, plays nothing on).
     [l.after, l.u] = [0, 1];
   } else if (l.after >= 0) {
     l.after += dt;
@@ -110,8 +112,8 @@ export const ledgeHips = (me: State, hang: number, climb: number) => {
   const e = me.lip[4];
   const y = hang * channel(HANG_HIP, 0, l.t) + climb * channel(CLIMB_HIP, 0, l.u);
   const h = me.out.hips;
-  // Never more than 0.6 m off where the sim has the body (a ledge far from it is no ledge held).
-  const to = clamp(e + y / Math.max(k, 1e-3) - me.at[1] - me.REST[0][1], -0.6, 0.6);
+  // Never more than 0.4 m off where the sim has the body (a ledge far from it is no ledge held).
+  const to = clamp(e + y / Math.max(k, 1e-3) - me.at[1] - me.REST[0][1], -0.4, 0.4);
   h[1] += (to - h[1]) * k;
   const { rot } = me.out;
   const live = hang * (1 - climb);
@@ -167,7 +169,7 @@ export const ledgeGoals = (
       HANG_SHIFT[1] * Math.sin(TAU * HANG_SHIFT[0] * me.time + (i ? Math.PI : 0) + me.who[5] * 3);
     const [a, b] = FEET_OFF[i];
     const on = ease(span(l.t, FEET_ON[0], FEET_ON[1])) * (1 - ease(span(l.u, a, b)));
-    const y = Math.max(e - FOOT_DOWN + shift * (1 - climb), pel[1] - FOOT_UNDER - 0.1 * i);
+    const y = Math.max(e - FOOT_DOWN, pel[1] - FOOT_UNDER - 0.1 * i) + shift * (1 - climb);
     const [s0, s1, s2, s3] = s < 0 ? STEP_L : STEP_R;
     const up = climb * ease(span(l.u, s0, s1)) * (1 - ease(span(l.u, s2, s3)));
     // The wall's and the top's never overlap: the foot is off the wall before it goes up.

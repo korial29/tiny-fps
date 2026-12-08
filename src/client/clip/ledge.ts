@@ -24,11 +24,11 @@ const { SMOOTH, OUT, IN, BACK } = EASE;
 export const HANG_BODY: Clip = {
   at: [0, 0.08, 0.18, 0.34, 0.55],
   keys: [
-    [0, 0.05, 0, -0.15, 0.6, 0.15, 0.8, 2.9, 0.35, 2.7, 0.5, 0.25, -0.05, 0],
-    [0, 0.12, 0, 0.75, 1.25, 0.55, 1.05, 3.1, 0.2, 3.05, 0.25, 0.2, 0.05, 0],
-    [0, 0.2, 0.04, 1.0, 1.5, 0.85, 1.35, 3.1, 0.3, 3.1, 0.3, 0.2, 0.12, 0],
-    [0, 0.1, -0.02, 0.7, 1.15, 0.6, 1.05, 3.1, 0.2, 3.1, 0.2, 0.2, 0.08, 0],
-    [0, 0.14, 0, 0.8, 1.25, 0.7, 1.15, 3.1, 0.2, 3.1, 0.2, 0.2, 0.1, 0],
+    [0, 0.05, 0, -0.15, 0.6, 0.15, 0.8, 2.9, 0.35, 2.7, 0.5, 0.25, -0.1, 0],
+    [0, 0.12, 0, 0.75, 1.25, 0.55, 1.05, 3.1, 0.2, 3.05, 0.25, 0.2, -0.1, 0],
+    [0, 0.2, 0.04, 1.0, 1.5, 0.85, 1.35, 3.1, 0.3, 3.1, 0.3, 0.2, -0.04, 0],
+    [0, 0.1, -0.02, 0.7, 1.15, 0.6, 1.05, 3.1, 0.2, 3.1, 0.2, 0.2, -0.1, 0],
+    [0, 0.14, 0, 0.8, 1.25, 0.7, 1.15, 3.1, 0.2, 3.1, 0.2, 0.2, -0.13, 0],
   ],
   ease: [0, OUT, SMOOTH, SMOOTH, SMOOTH],
 };
@@ -43,8 +43,8 @@ export const HANG_BODY: Clip = {
 export const CLIMB_BODY: Clip = {
   at: [0, 0.3, 0.6, 0.85, 1, 1.35, 1.75, 2.2],
   keys: [
-    [0, 0.14, 0, 0.8, 1.25, 0.7, 1.15, 3.1, 0.2, 3.1, 0.2, 0.2, 0.1, 0],
-    [0, 0.35, 0, 1.15, 1.6, 0.85, 1.3, 2.4, 1.6, 2.4, 1.6, 0.35, 0.05, 0],
+    [0, 0.14, 0, 0.8, 1.25, 0.7, 1.15, 3.1, 0.2, 3.1, 0.2, 0.2, -0.13, 0],
+    [0, 0.35, 0, 1.15, 1.6, 0.85, 1.3, 2.4, 1.6, 2.4, 1.6, 0.35, -0.08, 0],
     [0, 0.95, -0.06, 0.55, 1.0, 1.7, 2.2, 1.2, 1.9, 1.2, 1.9, 0.45, -0.05, 0],
     [0, 0.85, -0.08, 0.3, 0.55, 1.75, 2.3, 0.5, 0.4, 0.5, 0.4, 0.3, -0.1, 0.03],
     [0, 0.7, -0.05, 0.75, 1.3, 1.5, 2.0, 0.3, 0.5, 0.3, 0.5, 0.25, -0.12, 0.02],
@@ -62,12 +62,12 @@ export const CLIMB_BODY: Clip = {
  */
 export const HANG_HIP: Clip = {
   at: [0, 0.18, 0.32, 0.5],
-  keys: [[-0.98], [-1.07], [-0.97], [-1.0]],
+  keys: [[-0.83], [-0.92], [-0.82], [-0.85]],
   ease: [0, IN, SMOOTH, SMOOTH],
 };
 export const CLIMB_HIP: Clip = {
   at: [0, 0.3, 0.6, 0.85, 1, 1.4, 1.9],
-  keys: [[-1.0], [-0.62], [-0.28], [0.08], [0.32], [0.62], [0.95]],
+  keys: [[-0.85], [-0.58], [-0.28], [0.08], [0.32], [0.62], [0.95]],
   ease: [0, SMOOTH, SMOOTH, SMOOTH, SMOOTH, SMOOTH, SMOOTH],
 };
 
@@ -82,8 +82,8 @@ export const U_END = 2.2;
  * Seconds from the grab the left then the right hand lands on the top (the left a beat first),
  * and over which each comes onto it from the throw.
  */
-export const HAND_ON = [0.05, 0.1];
-export const HAND_IN = 0.04;
+export const HAND_ON = [0.1, 0.15];
+export const HAND_IN = 0.05;
 /** The climb's way over which the hands leave the top, the body up over them. */
 export const HAND_OFF = [1, 1.3];
 /** Metres in from the lip the hands go, at the least, and apart from the middle (a little wider than the shoulders). */
@@ -96,7 +96,7 @@ export const HAND_APART = 0.23;
  * and the foot's pitch toes up off flat (radians: the ball against the wall).
  */
 export const FEET_ON = [0.06, 0.18];
-export const FOOT_DOWN = 1.62;
+export const FOOT_DOWN = 1.5;
 export const FOOT_APART = 0.14;
 export const FOOT_OFF = 0.12;
 export const FOOT_PITCH = 1.15;
@@ -111,7 +111,7 @@ export const FOOT_UNDER = 0.55;
  * The right foot onto the top (the knee up on it): the way over which it comes and goes, and where,
  * metres in from the lip; the left steps through after it to stand beside it.
  */
-export const STEP_R = [0.8, 0.95, 1.6, 2.0];
+export const STEP_R = [0.6, 0.75, 1.6, 2.0];
 export const STEP_L = [1.15, 1.45, 1.75, 2.1];
 export const STEP_IN = [0.22, 0.38];
 
@@ -122,7 +122,7 @@ export const STEP_IN = [0.22, 0.38];
  */
 export const HANG_BREATH = [0.45, 0.035];
 export const HANG_SWAY = [0.32, 0.025];
-export const HANG_SHIFT = [0.6, 0.035];
+export const HANG_SHIFT = [0.6, 0.04];
 
 /**
  * First person, the eye: metres it is drawn over the top while hanging (the top a thin strip; the

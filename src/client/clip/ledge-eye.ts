@@ -71,7 +71,7 @@ export const ledgeEyeOn = (l: LedgeEye, me: PlayerState | undefined, was: number
     }
     l.t += dt;
     l.u = Math.max(l.u, Math.min(ledgeU(me, l.lip), 1));
-  } else if (was == MODE.CLIMB && (mode == MODE.GROUND || mode == MODE.CROUCH)) {
+  } else if (was == MODE.CLIMB && (mode == MODE.GROUND || mode == MODE.CROUCH) && l.u >= CLIMB_U) {
     [l.after, l.u] = [0, 1];
   } else if (l.after >= 0) {
     l.after += dt;

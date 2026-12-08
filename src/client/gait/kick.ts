@@ -2,7 +2,7 @@
 // arm straightening as the body flies off and pointing at the wall once it no longer reaches, then
 // back to the flight's arms. Laid over the third-person jump (leap.ts) before the landings', and
 // read by the first-person arms (body/pose-hands.ts). Visual only.
-import { FINGERS_UP, KNUCKLE, OFF_WALL, PALM_REACH, PALM_TP, PALM_TRAIL, PUSH } from '../clip/kick';
+import { FINGERS_UP, HOLD, KNUCKLE, PALM_REACH, PALM_TP, PALM_TRAIL } from '../clip/kick';
 import { inv } from '../body/constants';
 import { reach } from '../body/reach';
 import { unit } from '../mesh';
@@ -10,22 +10,15 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, mul, slerp, solve } from '../rig';
 import { span } from '../shape/ease';
 import { ease, frame } from './maths';
+import { pushOf } from './push';
 import type { Leap } from './leap';
 import type { State } from './state';
-
-/** How much of the wall-run's holds on the wall (reach.ts) a kick has let go: 0 to 1. */
-export const offWall = (l: Readonly<Leap>) =>
-  l.wall && l.cue.t != Infinity ? l.w * ease(span(l.cue.t, 0, OFF_WALL)) : 0;
-
-/** The push's weight this frame: whole, then out over PUSH. 0 for no kick. */
-export const pushOf = (l: Readonly<Leap>) =>
-  l.wall && l.cue.t != Infinity ? l.w * (1 - ease(span(l.cue.t, PUSH[0], PUSH[1]))) : 0;
 
 /**
  * The pushing hand: its wrist's place and its turn, flat on the wall. `sh` the shoulder, `arm` the
  * arm's length, `ahead` the heading, `from` the hand's place before the push (put on the
  * wall's face), `trail` how it goes back and down as the wall gets further
- * (PALM_TRAIL). Out of reach, the arm straight toward it.
+ * (PALM_TRAIL), `pin` a point of the wall it holds to by `pinned`. Out of reach, the arm straight toward it.
  */
 export const pushAt = (
   l: Readonly<Leap>,
@@ -34,6 +27,8 @@ export const pushAt = (
   ahead: Vec3,
   from: Vec3,
   trail: readonly number[] = PALM_TRAIL,
+  pin?: Vec3,
+  pinned = 0,
 ): [Vec3, Vec3, Vec3] => {
   const [nx, nz] = l.n;
   // Along the wall the way the body heads.
@@ -48,6 +43,11 @@ export const pushAt = (
     from[1] - trail[1] * past,
     from[2] + nz * by - tz * trail[0] * past,
   ];
+  if (pin) {
+    for (let i = 0; i < 3; i++) {
+      to[i] += (pin[i] - to[i]) * pinned;
+    }
+  }
   const v: Vec3 = [to[0] - sh[0], to[1] - sh[1], to[2] - sh[2]];
   const d = Math.hypot(...v);
   const most = arm * PALM_REACH;
@@ -77,7 +77,15 @@ export const kickPush = (me: State) => {
     sh[1] - PALM_TP[1],
     sh[2] + ahead[2] * PALM_TP[0],
   ];
-  const [wrist, x, d] = pushAt(l, sh, len, ahead, from);
+  // The first frame pins the hand where it meets the wall, in the world: the arm straightens
+  // toward that point as the body flies off it, then lets go of it (HOLD).
+  if (!l.pinned) {
+    l.pin = pushAt(l, sh, Infinity, ahead, from)[0];
+    l.pinned = true;
+  }
+  const t = l.cue.t;
+  const pinned = 1 - ease(span(t, HOLD, 2 * HOLD));
+  const [wrist, x, d] = pushAt(l, sh, len, ahead, from, PALM_TRAIL, l.pin, pinned);
   const own = q.rot[arm + 2];
   const hand = s.pos[arm + 2];
   // The elbow out and back, away from the wall it presses on.

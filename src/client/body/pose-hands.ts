@@ -35,7 +35,8 @@ import type { BodyState } from './state';
 import { leftHand, wieldSword } from './weapons';
 import { leapHand } from './leap';
 import { landHand } from './land';
-import { pushAt, pushOf } from '../gait/kick';
+import { pushAt } from '../gait/kick';
+import { pushOf } from '../gait/push';
 import { PALM_TRAIL_FP, PUSH_VIEW } from '../clip/kick';
 import {
   AIR,

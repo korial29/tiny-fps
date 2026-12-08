@@ -1,4 +1,4 @@
-import { offWall } from './kick';
+import { offWall } from './push';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Quat } from '../rig';

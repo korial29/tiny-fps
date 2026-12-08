@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { MODE } from '../../shared/types';
 import { PLAYER_R } from '../../shared/constants/core';
-import { DT, sim, state } from '../../../test/gait';
+import { DT, sim, state, sub } from '../../../test/gait';
 import type { Frame } from '../../../test/gait';
-import { JOINT as J } from '../rig';
+import { JOINT as J, JOINTS } from '../rig';
 import { createGait } from './create';
-import { pushOf } from './kick';
+import { pushOf } from './push';
 import type { Leap } from './leap';
 
 /** Seconds of the wall-run before the kick. */
@@ -70,6 +70,29 @@ describe('the wall jump, in third person', () => {
     }
     // A quarter second on, it is well off it: the body flew away and the arm came back to it.
     expect(off(frames[at + 15])).toBeGreaterThan(0.5);
+  });
+
+  it.each([1, -1])('pushes off the wall on side %i with no pop in the legs and the trunk', side => {
+    const { frames, at } = kick(side);
+    // The pushing arm is left out: its hand holds the wall while the body flies off.
+    const arm: number[] =
+      side > 0 ? [J.ARM_R, J.FOREARM_R, J.HAND_R] : [J.ARM_L, J.FOREARM_L, J.HAND_L];
+    const legs: number[] = [J.PELVIS, J.THIGH_L, J.SHIN_L, J.FOOT_L, J.THIGH_R, J.SHIN_R, J.FOOT_R];
+    let [worst, low] = [0, 0];
+    for (let i = at - 3; i < at + 20; i++) {
+      for (let j = 0; j < JOINTS; j++) {
+        if (!arm.includes(j)) {
+          const [a, b] = [frames[i], frames[i - 1]];
+          const d = Math.hypot(...sub(sub(a.pos[j], a.at), sub(b.pos[j], b.at)));
+          worst = Math.max(worst, d);
+          low = legs.includes(j) ? Math.max(low, d) : low;
+        }
+      }
+    }
+    // The legs leave the wall over the push (OFF_WALL), not in a frame; the free arm swings
+    // fast, as a sprint's, but no joint pops (a sprinting foot moves 20 cm in a frame at most).
+    expect(low).toBeLessThan(0.1);
+    expect(worst).toBeLessThan(0.2);
   });
 
   it('keeps a gun in the right hand off a wall on the right', () => {

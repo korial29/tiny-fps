@@ -11,7 +11,7 @@ import type { Clip } from './clip';
 const { SMOOTH, OUT, BACK } = EASE;
 
 export const LEAP_WALL: Clip = {
-  at: [0, 0.06, 0.15, 0.34, 0.55],
+  at: [0, 0.08, 0.16, 0.34, 0.55],
   keys: [
     [-0.04, 0.35, -0.2, 1.3, 1.5, 0.95, 1.35, -0.2, 0.7, 0.5, 0.4, 0.3, 0, 0, 0.7, 0.4, 0.2],
     [-0.02, 0.5, 0.25, 1.65, 1.75, -0.2, 0.12, 0.6, 0.6, 0.2, 0.3, 0.55, 0, 0, 1, 0.8, 0.6],
@@ -67,6 +67,13 @@ export const PALM_REACH = 0.97;
 /** The pushing hand's fingers: up, for one ahead along the wall. */
 export const FINGERS_UP = 0.35;
 /** Seconds over which the kick takes the feet and the hands off the wall-run's holds on the wall. */
-export const OFF_WALL = 0.06;
+export const OFF_WALL = 0.12;
 /** Metres from a wall's face to the wrist of a hand flat on it. */
 export const KNUCKLE = 0.03;
+/**
+ * Seconds the pushing hand stays pinned where it met the wall, in the world, while the arm
+ * straightens toward it; then it lets go of that point over as long again for the trail's.
+ */
+export const HOLD = 0.04;
+/** The pushing hand's curl in third person: open, its palm flat (soldier/grasp.ts's 0 to 1). */
+export const PUSH_CURL = 0.02;

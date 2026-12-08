@@ -61,6 +61,9 @@ export interface Leap {
   wall: number;
   n: [number, number];
   face: number;
+  /** Where the pushing hand met the wall, in the world, once the push has posed it (kick.ts). */
+  pin: [number, number, number];
+  pinned: boolean;
 }
 
 export const createLeap = (): Leap => ({
@@ -76,6 +79,8 @@ export const createLeap = (): Leap => ({
   wall: 0,
   n: [0, 0],
   face: 0,
+  pin: [0, 0, 0],
+  pinned: false,
 });
 
 /**
@@ -88,6 +93,7 @@ const kicked = (l: Leap, prev: PlayerState) => {
   const right = nx * Math.cos(prev.yaw) - nz * Math.sin(prev.yaw);
   l.wall = l.side = right < 0 ? -1 : 1;
   l.n = [nx, nz];
+  l.pinned = false;
   l.face = (prev.x + nx * PLAYER_R) * nx + (prev.z + nz * PLAYER_R) * nz;
 };
 

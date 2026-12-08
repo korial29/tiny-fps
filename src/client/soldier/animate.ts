@@ -1,3 +1,5 @@
+import { pushOf } from '../gait/push';
+import { PUSH_CURL } from '../clip/kick';
 import { strike } from '../../shared/blade';
 import { EXEC, GLORY_TICKS } from '../../shared/constants/health';
 import { TICK_HZ } from '../../shared/constants/core';
@@ -140,6 +142,14 @@ export const animate = (
         g[0] = kit.ninja.BALL.curl;
       }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
+      // A wall jump's pushing hand open flat on the wall at once, then back to the air's curl
+      // as the push lets go (gait/kick.ts); a gun in the right hand keeps its grip.
+      const lw = r.gait.leap;
+      const push = pushOf(lw);
+      if (push > 0 && !(lw.wall > 0 && handOf(p) >= 0)) {
+        const i = lw.wall > 0 ? 1 : 0;
+        r.curls[i] += (PUSH_CURL - r.curls[i]) * push;
+      }
       r.shock = p.down ? 0 : Math.max(tracer?.shocked?.(p.id) ?? 0, (r.shock ?? 0) - dt / FADE);
       r.blow = thrown(p, xeno) > 0 ? blowOf(p, xeno) : r.blow;
       r.flinch = Math.max(r.flinch - dt / FLINCH[0], 0);

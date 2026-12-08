@@ -97,6 +97,7 @@ export const CLASP_TURN = 0.1;
 /**
  * How far the own body sits back and down from the eye in a slide (metres): looking down, its
  * chest filled the view under the lead knee (the user, 2026-12-08: the leg shows, as in Mirror's
- * Edge).
+ * Edge). Further back or down, the head leaves the camera and the collar comes within 10 cm of
+ * the eye looking up (view.test.ts).
  */
-export const SLIDE_SEAT = [0.04, 0.06];
+export const SLIDE_SEAT = [0.03, 0.07];

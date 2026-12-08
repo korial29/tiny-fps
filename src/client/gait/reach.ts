@@ -109,8 +109,8 @@ export const reach = (me: State) => {
     // hand down on the floor by the hip.
     const y = me.at[1];
     goals.push(
-      [J.FOOT_L, slide, R(0.05, y + SOLE + 0.03, -0.52, pel), D(0.2, 1, 0), flat],
-      [J.FOOT_R, slide, R(0.28, y + SOLE, -0.12, pel), D(0.7, 0.5, -0.5), flat],
+      [J.FOOT_L, slide, R(-0.25, y + SOLE + 0.03, -0.65, pel), D(-0.1, 1, 0), flat],
+      [J.FOOT_R, slide, R(0.08, y + SOLE, -0.32, pel), D(0.5, 0.5, -0.7), flat],
       [
         J.HAND_L,
         slide,

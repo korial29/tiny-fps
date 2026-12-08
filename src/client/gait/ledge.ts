@@ -3,11 +3,13 @@
 // hang's and the climb's MOVES (build()), its pelvis is held under the top as the arms let it, and
 // its hands and feet go onto the top and the wall (reach()). The first person reads its play heads
 // too (body/ledge.ts, play/effects.ts). Visual only.
+import { CLIMB_EXIT_SPEED } from '../../shared/constants/movement';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { channel, sample } from '../clip/clip';
 import { FACE, ledgeU } from '../clip/ledge-eye';
 import {
+  AFTER_RUN,
   CLIMB_BODY,
   CLIMB_U,
   CLIMB_HIP,
@@ -26,19 +28,20 @@ import {
   HAND_APART,
   HAND_IN,
   HAND_IN_TOP,
-  HAND_OFF,
+  HAND_UP,
   HAND_ON,
   STEP_IN,
+  STEP_LIFT,
   STEP_L,
   STEP_R,
   U_AFTER,
   U_END,
 } from '../clip/ledge';
 import type { Vec3 } from '../mesh';
-import { JOINT as J, axis, mul } from '../rig';
+import { JOINT as J, axis, mul, slerp } from '../rig';
 import type { Quat } from '../rig';
 import { span } from '../shape/ease';
-import { SOLE, TAU, X, Z, clamp, ease, frame } from './maths';
+import { SOLE, TAU, X, Z, clamp, ease, frame, lin } from './maths';
 import { MOVE, MOVES } from './moves';
 import type { State } from './state';
 
@@ -77,7 +80,9 @@ export const ledgeOn = (me: State, p: PlayerState, dt: number) => {
     // Over the top (a climb cut short, by a snapshot or a test, plays nothing on).
     [l.after, l.u] = [0, 1];
   } else if (l.after >= 0) {
-    l.after += dt;
+    // Run off the top, the body is up sooner and the stride has the legs (AFTER_RUN).
+    const fast = Math.max(0, Math.hypot(p.vx, p.vz) - CLIMB_EXIT_SPEED);
+    l.after += dt * (1 + AFTER_RUN * fast);
     l.u = 1 + l.after * U_AFTER;
     if (l.u >= U_END || !(p.mode == MODE.GROUND || p.mode == MODE.CROUCH)) {
       l.after = -1;
@@ -148,7 +153,7 @@ export const ledgeGoals = (
     gz + nz * a + nx * s,
   ];
   // The hands: each from its landing on the top, a beat apart, until the body is over them.
-  const off = 1 - ease(span(l.u, HAND_OFF[0], HAND_OFF[1]));
+  const off = 1 - ease(span(l.u, HAND_UP[0], HAND_UP[1]));
   const went = (pel[0] - gx) * nx + (pel[2] - gz) * nz;
   [-1, 1].forEach((s, i) => {
     const on = ease(span(l.t, HAND_ON[i] - HAND_IN, HAND_ON[i])) * off;
@@ -161,34 +166,31 @@ export const ledgeGoals = (
     ]);
   });
   // The feet: onto the wall as the legs swing in, shifting on it one after the other; up it with
-  // the pull-up, then off it, the right knee up onto the top and the left stepping through.
+  // the pull-up, then off it, the right knee up onto the top and the left stepping through,
+  // each from where it was up over the lip and in onto the top.
   const wall = mul(frame([-nz, 0, nx], [0, -1, 0]), axis(X, FOOT_PITCH));
   const flat = frame([-nz, 0, nx], [0, -1, 0]);
   [-1, 1].forEach((s, i) => {
     const shift =
       HANG_SHIFT[1] * Math.sin(TAU * HANG_SHIFT[0] * me.time + (i ? Math.PI : 0) + me.who[5] * 3);
     const [a, b] = FEET_OFF[i];
-    const on = ease(span(l.t, FEET_ON[0], FEET_ON[1])) * (1 - ease(span(l.u, a, b)));
-    const y = Math.max(e - FOOT_DOWN, pel[1] - FOOT_UNDER - 0.1 * i) + shift * (1 - climb);
     const [s0, s1, s2, s3] = s < 0 ? STEP_L : STEP_R;
-    const up = climb * ease(span(l.u, s0, s1)) * (1 - ease(span(l.u, s2, s3)));
-    // The wall's and the top's never overlap: the foot is off the wall before it goes up.
-    goals.push(
-      up > 0.002
-        ? [
-            s < 0 ? J.FOOT_L : J.FOOT_R,
-            up,
-            P(FACE + STEP_IN[i], s * FOOT_APART, e + SOLE),
-            D(s * 0.2, 0.5, -1),
-            flat,
-          ]
-        : [
-            s < 0 ? J.FOOT_L : J.FOOT_R,
-            k * on,
-            P(FACE - FOOT_OFF, s * FOOT_APART, y),
-            D(s * 0.55, 0.3, -0.8),
-            wall,
-          ],
-    );
+    const q = climb * span(l.u, s0, s1);
+    const held = Math.max(1 - ease(span(l.u, a, b)), climb * ease(q));
+    const on = ease(span(l.t, FEET_ON[0], FEET_ON[1])) * held * (1 - ease(span(l.u, s2, s3)));
+    const y = Math.max(e - FOOT_DOWN, pel[1] - FOOT_UNDER - 0.1 * i) + shift * (1 - climb);
+    // Up first, clear of the lip, then in over it and down onto the top.
+    const [up, inward] = [ease(span(q, 0, 0.6)), ease(span(q, 0.3, 1))];
+    goals.push([
+      s < 0 ? J.FOOT_L : J.FOOT_R,
+      k * on,
+      P(
+        FACE - FOOT_OFF + (FOOT_OFF + STEP_IN[i]) * inward,
+        s * FOOT_APART,
+        y + (e + SOLE - y) * up + STEP_LIFT * Math.sin(Math.PI * q),
+      ),
+      lin(D(s * 0.55, 0.3, -0.8), 1 - inward, D(s * 0.2, 0.5, -1), inward),
+      slerp(wall, flat, inward),
+    ]);
   });
 };

@@ -65,8 +65,9 @@ describe('gait: the contacts', () => {
     expect(Math.hypot(a[0] - b[0], a[2] - b[2])).toBeGreaterThan(0.3);
     // The body hangs below, against the wall, facing it.
     expect(f.pos[J.HEAD][1]).toBeLessThan(3);
-    // The feet on the wall, the knees bent: about 1.5 m under the top.
-    expect(Math.min(...[J.FOOT_L, J.FOOT_R].map(j => f.pos[j][1]))).toBeLessThan(1.6);
+    // The feet on the wall, the knees bent: about 1.4 m under the top (the ankles a little up off
+    // the goal's, the feet on their balls rather than fold the ankle past a man's: joints.ts).
+    expect(Math.min(...[J.FOOT_L, J.FOOT_R].map(j => f.pos[j][1]))).toBeLessThan(1.65);
     expect(rel(f.pos[J.PELVIS], wall, 3)[0]).toBeGreaterThan(0.1);
     expect(rel(f.pos[J.PELVIS], wall, 3)[0]).toBeLessThan(0.3);
     const ahead = turn(f.rot[J.CHEST], [0, 0, -1]);
@@ -107,7 +108,7 @@ describe('gait: the contacts', () => {
     ).toBeGreaterThan(0.02);
   });
 
-  it('keeps both hands planted on the ledge for the whole climb, sliding in under the shoulders as they pass over it', () => {
+  it('keeps both hands planted on the ledge through the climb, sliding in under the shoulders, until the hips go in over them', () => {
     // The physics of a 3 m ledge: 20 frames of hang, the rise at CLIMB_RISE, then the body goes in 0.63 m, then it is over.
     const edge = 3;
     const g = createGait();
@@ -127,8 +128,10 @@ describe('gait: the contacts', () => {
     });
     const end = fs.findIndex(f => f.at[1] >= edge && f.at[2] < z0 - 0.62);
     expect(end).toBeGreaterThan(30);
+    // The hands come off as the hips go in over them (clip/ledge.ts HAND_UP): a quarter of the way.
+    const over = fs.findIndex(f => f.at[1] >= edge && f.at[2] < z0 - 0.15);
     // From the hands' landing on the top (the grab throws them up first, clip/ledge.ts HAND_ON).
-    for (const f of fs.slice(10, end)) {
+    for (const f of fs.slice(10, over)) {
       for (const [j, arm] of [
         [J.HAND_L, J.ARM_L],
         [J.HAND_R, J.ARM_R],
@@ -142,8 +145,14 @@ describe('gait: the contacts', () => {
         expect(Math.hypot(...sub(f.pos[j], f.pos[arm]))).toBeLessThan(0.56);
       }
     }
-    // At the top the arms stand straight under the shoulders, pressing the ledge.
-    const top = fs[end - 1];
+    // Then off it, never through it.
+    for (const f of fs.slice(over, end)) {
+      for (const j of [J.HAND_L, J.HAND_R]) {
+        expect(rel(f.pos[j], 4, edge)[1]).toBeGreaterThan(-0.02);
+      }
+    }
+    // At the top the arms stand straight under the shoulders, pressing the ledge, and off it after.
+    const top = fs[over - 1];
     for (const [j, arm] of [
       [J.HAND_L, J.ARM_L],
       [J.HAND_R, J.ARM_R],

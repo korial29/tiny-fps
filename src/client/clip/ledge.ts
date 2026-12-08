@@ -75,6 +75,13 @@ export const CLIMB_HIP: Clip = {
 export const CLIMB_U = 0.8;
 /** Clip units a second after the climb (1): the legs step through and the body stands. */
 export const U_AFTER = 3.2;
+/**
+ * How much faster the climb's end plays for each m/s the body goes faster than the climb leaves
+ * it (CLIMB_EXIT_SPEED): run off the top, it stands up in a stride rather than crouched on feet
+ * left behind on the top, the hips bent back past a man's (the user, 2026-12-09: joints within
+ * human limits).
+ */
+export const AFTER_RUN = 1;
 /** The clip's end, units: the gait has it all back. */
 export const U_END = 2.2;
 
@@ -86,6 +93,12 @@ export const HAND_ON = [0.1, 0.15];
 export const HAND_IN = 0.05;
 /** The climb's way over which the hands leave the top, the body up over them. */
 export const HAND_OFF = [1, 1.3];
+/**
+ * Third person, the same: the hands come off as the hips go in over them. Held to the end, the
+ * straight arms kept the hips down at the lip, and the knee on the top folded past a man's hip
+ * (the user, 2026-12-09: joints within human limits).
+ */
+export const HAND_UP = [0.85, 1.05];
 /** Metres in from the lip the hands go, at the least, and apart from the middle (a little wider than the shoulders). */
 export const HAND_IN_TOP = 0.42;
 export const HAND_APART = 0.23;
@@ -100,20 +113,26 @@ export const FOOT_DOWN = 1.5;
 export const FOOT_APART = 0.14;
 export const FOOT_OFF = 0.12;
 export const FOOT_PITCH = 1.15;
-/** The climb's way over which the feet walk up the wall and leave it, the right first. */
+/**
+ * The climb's way over which the feet walk up the wall and leave it, the right first; the left
+ * goes from the wall straight into its step. Left to the gait until its step, it hung under hips
+ * held low at the lip, 70 cm into the top (the user, 2026-12-09: limbs within the world).
+ */
 export const FEET_OFF = [
-  [0.45, 0.7],
+  [0.72, 0.78],
   [0.3, 0.5],
 ];
 /** How far up the wall the feet walk with the pull-up, metres under the pelvis at most. */
 export const FOOT_UNDER = 0.55;
 /**
  * The right foot onto the top (the knee up on it): the way over which it comes and goes, and where,
- * metres in from the lip; the left steps through after it to stand beside it.
+ * metres in from the lip; the left steps up after it, as the hips go in, to stand beside it.
  */
 export const STEP_R = [0.6, 0.75, 1.6, 2.0];
-export const STEP_L = [1.15, 1.45, 1.75, 2.1];
+export const STEP_L = [0.72, 1.0, 1.75, 2.1];
 export const STEP_IN = [0.22, 0.38];
+/** Metres the foot rises over its way onto the top, at the most, past the straight line. */
+export const STEP_LIFT = 0.08;
 
 /**
  * The hang kept alive: the breath (cycles a second, radians of the chest), the sway about the hands

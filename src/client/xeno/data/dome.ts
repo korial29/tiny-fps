@@ -19,6 +19,8 @@
  * blunt and thinner, its top one convex arch from the brow to the tip. Then (the user, 2026-12-08:
  * a fat loaf, the drawing's shell slender): its underside raised, `under` of its upper half's
  * height, 4 cm longer behind, and the underside of its end hooked `hook` metres down under it.
+ * Its end swollen `knob` of its height again (2026-12-08, the user: a thick round knob, a finger's
+ * end curling down, not a blade's point).
  */
 export const EGG = {
   back: 0.12,
@@ -32,7 +34,8 @@ export const EGG = {
   curl: 0.03,
   flat: 1.05,
   under: 0.35,
-  hook: 0.07,
+  hook: 0.1,
+  knob: 0.9,
 };
 /**
  * The exponent of its rear half, 2 an ellipse (2026-12-08, the user: head reshaped after a

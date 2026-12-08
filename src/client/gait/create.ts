@@ -22,7 +22,7 @@ import { update } from './update';
 export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0, own = false): Gait => {
   const me = createState(bow, kind, fidgets, own);
   return {
-    update: (p, dt, floor, seat) => update(me, p, dt, floor, seat),
+    update: (p, dt, floor, seat, world) => update(me, p, dt, floor, seat, world),
     pose: () => (me.dirty ? build(me) : me.out),
     get phase() {
       return me.ph;
@@ -36,5 +36,6 @@ export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0, own = false):
     plant: me.plant,
     leap: me.leap,
     land: me.land,
+    vault: me.vault,
   };
 };

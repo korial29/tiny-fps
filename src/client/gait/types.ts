@@ -4,6 +4,8 @@ import type { Pose } from '../rig';
 import type { Fidget } from './fidget';
 import type { Leap } from './leap';
 import type { Land } from './land';
+import type { Vault } from './vault';
+import type { World } from '../../shared/world';
 
 /** The height of the ground at (x, z), for feet that stand on stairs and slopes. */
 export type Floor = (x: number, z: number) => number;
@@ -20,9 +22,10 @@ export interface Seat {
 export interface Gait {
   /**
    * Moves to the state `p` after dt seconds. Without `floor` the feet stand on y = p.y. `seat` is
-   * where a player who rides sits: without it he sits level, a rider, facing his look.
+   * where a player who rides sits: without it he sits level, a rider, facing his look. Without
+   * `world` a vault's obstacle is not known: its clip does not play (vault.ts).
    */
-  update(p: PlayerState, dt: number, floor?: Floor, seat?: Seat): void;
+  update(p: PlayerState, dt: number, floor?: Floor, seat?: Seat, world?: World): void;
   /** The pose now: one object, rewritten by each call. */
   pose(): Pose;
   /** Stride phase, in cycles: the left foot lands at 0 and the right one at a half. */
@@ -37,6 +40,8 @@ export interface Gait {
   readonly leap: Readonly<Leap>;
   /** The landing of a big drop under way, if any (land.ts): one object, rewritten each frame. */
   readonly land: Readonly<Land>;
+  /** The vault under way, if any (vault.ts): one object, rewritten each frame. */
+  readonly vault: Readonly<Vault>;
 }
 export interface Foot {
   /** The ankle now. */

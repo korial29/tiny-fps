@@ -84,7 +84,7 @@ export const animate = (
     if (r) {
       r.seat = seat;
       const floor = world && floorOf(world, p.y);
-      r.gait.update(p, dt, floor, seat);
+      r.gait.update(p, dt, floor, seat, world);
       r.fours?.update(p, dt, floor);
       r.swim?.update(p, dt);
       r.dash += (+dashing(p) - r.dash) * (1 - Math.exp(-dt * DASH_RATE));

@@ -42,7 +42,7 @@ export const updateOf =
       p = kit.hunter.handsFree(p);
     }
     const floor = st.world && floorOf(st.world, p.y);
-    st.gait.update(p, dt, floor);
+    st.gait.update(p, dt, floor, undefined, st.world);
     if (st.xeno) {
       st.fours.update(p, dt, floor);
       st.swim.update(p, dt);
@@ -95,7 +95,8 @@ export const updateOf =
       air: +air,
       rise: +(air && p.vy > RISING),
       dash: +dash,
-      plant: +(p.mode == MODE.HANG || p.mode == MODE.CLIMB),
+      // On a ledge, or the hands on a vault's top as long as the gait's clip has them there.
+      plant: Math.max(+(p.mode == MODE.HANG || p.mode == MODE.CLIMB), st.gait.vault.grip),
       wall: +(p.mode == MODE.WALLRUN),
       slide: +(p.mode == MODE.SLIDE),
       stun: +(p.stun > 0),

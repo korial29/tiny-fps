@@ -33,9 +33,18 @@ import {
 import { checks, fidget } from './fidget';
 import { leapOn } from './leap';
 import { landOn } from './land';
+import { vaultOn } from './vault';
+import type { World } from '../../shared/world';
 import type { State } from './state';
 
-export const update = (me: State, p: PlayerState, dt: number, floor?: Floor, seat?: Seat) => {
+export const update = (
+  me: State,
+  p: PlayerState,
+  dt: number,
+  floor?: Floor,
+  seat?: Seat,
+  world?: World,
+) => {
   dt = clamp(dt, 0, 0.1);
   me.fresh = !me.known || Math.hypot(p.x - me.q.x, p.y - me.q.y, p.z - me.q.z) > TELEPORT;
   const walks = p.mode == MODE.GROUND || p.mode == MODE.CROUCH;
@@ -145,6 +154,7 @@ export const update = (me: State, p: PlayerState, dt: number, floor?: Floor, sea
     (p.ammo >= 0 || !!p.railed || !!p.rifled || !!p.flaked || !!p.rocketed || !!p.wield);
   // A roll or a hard landing, once it knows what is in the hands.
   landOn(me, p, dt);
+  vaultOn(me, p, dt, world);
   set(me.KEN, +(!!p.wield && me.bow > 0), 10);
   set(me.BARE, +(!me.armed && me.bow > 0 && !p.down), 8);
   set(LOW, +(p.mode == MODE.CROUCH), 12);

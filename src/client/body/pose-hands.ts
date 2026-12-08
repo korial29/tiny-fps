@@ -1,3 +1,4 @@
+import { VIEW_APART, VIEW_LOW, VIEW_NEAR } from '../clip/vault';
 import { BLOW, PUNCHES } from '../../shared/constants/health';
 import { GRAB_GAP } from '../../shared/constants/movement';
 import { PLAYER_R } from '../../shared/constants/core';
@@ -236,7 +237,19 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     [FEAST_X + BITE_X * bite, FEAST_Y - BITE_Y * bite, FEAST_Z - BITE_Z * bite],
     st.w.feast,
   );
-  if (st.grip) {
+  const vault = st.gait.vault;
+  if (vault.on) {
+    // On a vault's top, where the gait plants them (gait/vault.ts): drawn on the line from the
+    // eye to that place, VIEW_NEAR ahead, so that they lie on the top in the view; as the eye
+    // goes over it and its top leaves the view, they go down out of it. Shoulder-wide apart.
+    const [px, py, pz] = view(sub(vault.hands[sd > 0 ? 1 : 0], eye));
+    const s = VIEW_NEAR / Math.max(pz, VIEW_NEAR);
+    h = mix(
+      h,
+      [Math.max(px * s * sd, VIEW_APART), Math.max(py * s, VIEW_LOW), VIEW_NEAR],
+      vault.grip,
+    );
+  } else if (st.grip) {
     // On the ledge's lip, a hand-width apart along the wall, the right hand on the right.
     let [tx, tz] = [-st.grip.dz, st.grip.dx];
     if (dot([tx, 0, tz], r) < 0) {

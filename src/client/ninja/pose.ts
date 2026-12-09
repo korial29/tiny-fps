@@ -26,6 +26,7 @@ import {
   LOW,
   LOW_DOWN,
   LOW_TILT,
+  LOW_ACROSS,
   NOCKING,
   OVERSHOOT,
   POLE,
@@ -34,7 +35,7 @@ import {
   REACH_DROP,
   TURNED,
 } from './data/pose';
-import { HOOK_DRAW } from './data/view';
+import { ALONG, HOOK_DRAW } from './data/view';
 import { kit } from '../classes/kit';
 
 /** Where the bow is, and its axes [right, up, forward]. */
@@ -142,7 +143,7 @@ export const archer = (
   const low = at(s.pos[J.PELVIS], [x0, LOW[0]], [f0, LOW[1]], [W, LOW[2]]);
   const grip = at(mix(low, at(cheek, [f, ARCHER.reach]), k), [W, -GRIP_DROP * dn]);
   const [bx, bu, bf] = frameOf(
-    mix(at(f0, [W, -LOW_DOWN]), f, k),
+    mix(at(f0, [W, -LOW_DOWN], [x0, -LOW_ACROSS]), f, k),
     at(mix(at(x0.map(v => -v) as Vec3, [W, LOW_TILT]), u, k), [x, ARCHER.cant * dn]),
   );
   // Raised, the bow arm locks nearly straight toward the mark, the shoulder after it (the user, 2026-12-06).
@@ -180,7 +181,8 @@ export const archer = (
       [f0, DRAW_ELBOW[2] * (1 - k)],
       [bf, -DRAW_ELBOW[3] * k],
     );
-    const fore = unit(sub(nock, elbow));
+    // ALONG of the way onto the arrow's line, as in the own view.
+    const fore = unit(mix(unit(sub(nock, elbow)), bf, ALONG));
     const lean = dot(fore, bu);
     wield(
       q,

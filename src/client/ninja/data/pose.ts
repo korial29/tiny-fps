@@ -36,6 +36,12 @@ export const BOW_ELBOW = [-0.4, -1];
  * left (1: 45 degrees). Flat (0) turned the bow hand palm up 140 degrees, past a man's 85.
  */
 export const LOW_TILT = 1;
+/**
+ * How far the arrow points across to his left at rest, as a share of forward (the user,
+ * 2026-12-09: the draw hand along the arrow): the right forearm comes along it from his right,
+ * clear of his belly.
+ */
+export const LOW_ACROSS = 0.5;
 /** How straight the bow arm locks: its least, and how much more raised. */
 export const LOCK = [0.985, 0.012];
 /** The draw elbow's way (right, forward, up: more down as he raises). */

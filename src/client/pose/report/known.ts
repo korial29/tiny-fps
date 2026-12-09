@@ -26,13 +26,17 @@ export const KNOWN: Record<string, string> = {
   'astronaut wallrun kit':
     'ankle.L dorsi 39; ankle.R dorsi 32; ankle.R invert 21; hip.L flex 20; hip.R flex 17; ankle.L invert 13; shin.R in thigh.L 6.6',
   'astronaut climb kit': 'hip.R flex 13',
-  'xeno walk kit': 'hip.R flex 8',
-  'xeno run kit': 'hip.R flex 8; hip.L flex 8',
-  'xeno slide kit': 'wrist.L ulnar 25; wrist.L extend 8',
-  'xeno roll kit': 'hip.L flex 17; hip.R flex 13; shin.L in chest 2.5; knee.L knock 2.4',
-  'xeno land kit': 'hip.L flex 8',
+  'xeno idle kit': 'clavicle.L elev 6; clavicle.R elev 6',
+  'xeno walk kit': 'hip.R flex 25; hip.L flex 22',
+  'xeno run kit': 'hip.R flex 25; hip.L flex 25; knee.L flex 6',
+  'xeno sprint kit': 'hip.R flex 26; hip.L flex 24; knee.L flex 10; knee.R flex 9',
+  'xeno crawl kit': 'hip.R flex 9',
+  'xeno jump kit': 'hip.L flex 27; knee.L flex 6',
+  'xeno vault kit': 'hip.R flex 26; knee.L flex 7',
+  'xeno land kit': 'hip.R flex 29; hip.L flex 25; knee.L flex 6',
   'xeno wallrun kit':
-    'ankle.L dorsi 44; ankle.R dorsi 37; hip.L flex 20; hip.R flex 17; ankle.R invert 11; shin.R in thigh.L 6.6',
+    'ankle.L dorsi 44; ankle.R dorsi 37; hip.L flex 20; hip.R flex 17; ankle.R invert 11; shin.R in thigh.L 3.9',
+  'xeno climb kit': 'hip.R flex 26; hip.L flex 19',
   'hunter roll kit': 'forearm_r under 5.8',
   'hunter land kit': 'wrist.R ulnar 8',
   'hunter wallrun kit':

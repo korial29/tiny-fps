@@ -47,6 +47,18 @@ describe('pose-report on the poses and clips of every class', () => {
     expect(left).toEqual([]);
   });
 
+  // The two-handed grips and the vault hand stay within the wrists' range.
+  it('has no wrist entry in the flak and rocket idle or in the vault', () => {
+    const left = Object.entries(KNOWN)
+      .filter(([key]) => /^marine idle (flak|rocket)$/.test(key) || key.split(' ')[1] === 'vault')
+      .flatMap(([key, line]) =>
+        Object.keys(parse(line))
+          .filter(k => /^wrist/.test(k))
+          .map(k => `${key}: ${k}`),
+      );
+    expect(left).toEqual([]);
+  });
+
   // The feet stay over the floor after the clips the gait lays over the stride (gait/floor.ts):
   // the only foot entry left in these moves is one xeno slide frame, 6.5 cm under.
   it('keeps the feet within 7 cm of the floor in the jump, landing, vault and slide', () => {

@@ -187,6 +187,25 @@ the legs could not say. They can now, and the bots fly them:
 Judged on 24 matches: Seraphfall 5.75 captures, 14.1 falls and 27.9 blocks a match; Highline equal
 to master match for match (7.13 captures, 6.58 falls, 26.54 blocks).
 
+With the route table by place (#712) the xenomorph, on the Chains for both teams, took no flag
+(#713). Two stalls, both its own:
+
+- **The Sword's run-up** lies at the edge of `BOON` under the Halo's double damage. It turned for
+  the power-up, its way there led back out of `BOON`, it turned back for the flag, and so again,
+  never leaping. A power-up whose way leads out of `BOON` is now given up for that life, until it is
+  taken and comes back (`boon()` in `bot/goal.ts`).
+- **The ring had no way down.** The drop off the crown's arc onto the skull (`CROWN.down`) had no
+  portal on the mesh; a bot that went up for the double damage stood on the ring until it died. The
+  drop is now a link (`links(…, drops)` in `nav/build.ts`).
+
+Judged on 16 matches of 8 minutes, each reseeded (a scratch copy of the bench): 0.69 captures and
+4.1 flags taken a match on master, 1.88 and 7.9 after (red 0.88, blue 1.0); blocks 24.6 and 26.6.
+The bench as it is, 6 matches: 1.0 captures and 28 blocks on master, 2.33 and 27.2 after. Highline
+equal to master match for match. Half the remaining blocks are saber locks on the back (the Hunters
+of both teams meet on the Halo); bots that held their cuts so as never to lock made no more
+captures and were dropped. The issue's 45 blocks a match were Highline's: `BOTMATCH_MAP=seraph` is
+no map's key, and the bench now fails on it.
+
 ## The flak shotgun (the user, 2026-12-01)
 
 The bots fetch the marine's flak shotgun and use it (`SHOTGUN` in `bot/arsenal.ts`, `goalOf()` in `bot/goal.ts`, tests in `bot/flak.test.ts`).

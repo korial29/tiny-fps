@@ -52,4 +52,17 @@ describe('pose-report on the poses and clips of every class', () => {
     );
     expect(feet).toEqual([]);
   });
+
+  // The knees bend across the pelvis (kneePole): no knock-knee and no thigh through the other
+  // thigh left in the strafe and the wall-run.
+  it('keeps the knees and thighs apart in the strafe and the wall-run', () => {
+    const crossed = Object.entries(KNOWN).flatMap(([key, line]) =>
+      ['strafe', 'wallrun'].includes(key.split(' ')[1])
+        ? Object.keys(parse(line))
+            .filter(k => /knock|^thigh\.[LR] in thigh/.test(k))
+            .map(k => `${key}: ${k}`)
+        : [],
+    );
+    expect(crossed).toEqual([]);
+  });
 });

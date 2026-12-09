@@ -257,7 +257,16 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       F.bodyAt = v.length;
       bodyPieces.length = 0;
       body?.chain(tracer?.chain(body.id));
-      body?.draw(v, eye, yaw + hy, pitch + hp, fx.roll + hr, rgb(colors.get(body.id) ?? '#888'), bodyPieces, vp);
+      body?.draw(
+        v,
+        eye,
+        yaw + hy,
+        pitch + hp,
+        fx.roll + hr,
+        rgb(colors.get(body.id) ?? '#888'),
+        bodyPieces,
+        vp,
+      );
       if (body) {
         // Where its hands are: their skin's grain is drawn on them (VERT's `Hh`).
         P.uni('uniformMatrix4fv', 'Hh', false, body.palms);

@@ -183,7 +183,17 @@ export const TRUNK_X = remake(
       0.18 * waist -
       pit +
       chest;
-    r[4] *= 0.8 + 0.18 * up - 0.15 * neck + 0.1 * hip + 0.1 * girdle - 0.2 * waist + 0.1 * barrel;
+    // The pectorals a little flatter (the user, 2026-12-09: "reduce the pectorals a little").
+    const pecs = Math.exp(-(((at - 1.36) / 0.06) ** 2));
+    r[4] *=
+      0.8 +
+      0.18 * up -
+      0.15 * neck +
+      0.1 * hip +
+      0.1 * girdle -
+      0.2 * waist +
+      0.1 * barrel -
+      0.07 * pecs;
     r[2] += 0.012 * waist - 0.008 * hip;
     // One chitin up to the skull: a lighter neck drew a collar's line round it, and the ribs are
     // xeno.ts's (painted strips under them read as a belt).

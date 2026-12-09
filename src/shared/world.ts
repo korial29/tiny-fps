@@ -33,6 +33,12 @@ export interface Brush {
    * is its box (`max`): rockets and grenades fly over it. The bots' floors (nav) make none on it.
    */
   sheer?: boolean;
+  /**
+   * A piece of furniture a player stands at to use (a station's console with its button): never
+   * vaulted over or onto (physics/vault.ts). The user, 2026-12-09: running at Landfall's console,
+   * the automatic vault put the player on or past the desk instead of at its button.
+   */
+  fixture?: boolean;
   /** A vehicles' way (Landfall's ramps): the bots on foot plan no way over its top (nav.ts), only round it. */
   road?: boolean;
 }

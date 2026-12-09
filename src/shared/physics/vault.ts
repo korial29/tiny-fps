@@ -95,7 +95,7 @@ const room = (p: Pos, w: World, side: number, top: number, from: number, to: num
  * true, or false when there is none to take. Forward held at VAULT_MIN_SPEED or more, the look and
  * the run within VAULT_FACING of a side; on it, within VAULT_LEAD ticks at the speed toward it, a
  * box that rises from the feet to a top over a step and at most VAULT_HIGH up (none taller in the
- * way), room for the body over it, and beyond a thin one a floor at most VAULT_DROP down.
+ * way, and no fixture), room for the body over it, and beyond a thin one a floor at most VAULT_DROP down.
  */
 export const vaultAt = (p: PlayerState, w: World, c: Ctl): boolean => {
   const speed = len(p.vx, p.vz);
@@ -132,7 +132,7 @@ export const vaultAt = (p: PlayerState, w: World, c: Ctl): boolean => {
       if (d < face - SKIN) {
         [top, face, tall] = [-Infinity, d, false];
       }
-      tall ||= b.sheer || b.min[1] > p.y + STEP_H || b.max[1] - p.y > VAULT_HIGH;
+      tall ||= b.sheer || b.fixture || b.min[1] > p.y + STEP_H || b.max[1] - p.y > VAULT_HIGH;
       top = Math.max(top, b.max[1]);
     }
     // Up a stair the step before that face is a floor between the feet and its top: no hurdle.

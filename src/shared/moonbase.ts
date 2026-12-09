@@ -32,7 +32,10 @@ const [[TX0, , TZ0], [TX1, TY, TZ1], [UX0, , UZ0], [UX1]] = TUBES.flatMap(t => [
 const [[C0, D0], [C1, D1]] = HALL;
 
 /** The console at the back of the mezzanine, drawn as a desk (client/moonbase/statue.ts). */
-export const CONSOLE_BOX = ghost([-3, 19, 3, C0], 3.5, 4.6, STEEL, HULL);
+export const CONSOLE_BOX: Brush = {
+  ...ghost([-3, 19, 3, C0], 3.5, 4.6, STEEL, HULL),
+  fixture: true,
+};
 /** The mezzanine's two parapets either side of the stairs' top, drawn as metal railings. */
 export const PARAPETS = [
   ghost([-9, 12, -2.5, 12.5], 3.5, 4.6, STEEL, PAINT),

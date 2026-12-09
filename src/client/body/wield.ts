@@ -37,6 +37,12 @@ export const wield = (
   down = 0,
   /** How straight the arm may get, as a share of its full length (a bow arm locks nearly straight). */
   lock = LOCK,
+  /**
+   * The forearm's line, when it is neither the fingers' nor `held`'s: the elbow goes back along it
+   * from the wrist and the wrist bends the hand off it (a draw hand along the arrow, the forearm
+   * from the elbow out to the side).
+   */
+  line?: Vec3,
 ) => {
   if (!held) {
     shrug(q, solved, j, at);
@@ -73,7 +79,7 @@ export const wield = (
   }
   // The elbow where the forearm carries on the hand's axis: toward the pole too for a free hand,
   // exactly there for a held one; bent, on the line `held` gave it (clasp()'s square hold).
-  const ideal = sub(along(wrist, bent && held ? unit(held) : fing, -l2), a);
+  const ideal = sub(along(wrist, line ? unit(line) : bent && held ? unit(held) : fing, -l2), a);
   const [e, f] = ik(
     a,
     wrist,

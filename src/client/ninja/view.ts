@@ -10,7 +10,7 @@ import { NOCK_TICKS } from '../../shared/ninja/constants';
 import { TAU } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { idle } from '../body/idle';
-import { wield } from '../body/wield';
+import { rotate as rotateBy, wield } from '../body/wield';
 import { ease, span } from '../gun/reload';
 import { add, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -33,6 +33,7 @@ import {
   NOCKED_CURL,
   NOCK_OFF,
   PULL,
+  REST_HAND,
   STRAIN,
   SWAY,
   VIEW,
@@ -284,19 +285,31 @@ export const bowView = (
   // The hand along the arrow, its back edge-on to the eye, the fingers hooking the string in the
   // bow's plane (the user, 2026-12-09: it was turned to the screen): ALONG of the way from the
   // forearm's line to the arrow's, the wrist taking the rest.
+  // At rest, low before him, the hand canted about the arrow past the bow's own cant and the elbow
+  // up and in (REST_HAND): on the bow's cant alone the forearm read turned past a man's range.
+  const rest = 1 - Math.min(1, Math.max(0, k));
+  const g = rotateBy(up, T(bf).map(v => v * REST_HAND.roll * rest) as Vec3);
   const fore = unit(mix(unit(sub(W(hand), W(elbow))), T(bf), ALONG));
-  const lean = dot(fore, up);
+  const lean = dot(fore, g);
+  const sh = solve(held);
+  const way = add(sh.pos[J.ARM_R], turn(REST_HAND.elbow.map(v => v * REST_HAND.upper) as Vec3));
+  const line = unit(mix(fore, unit(sub(W(hand), way)), rest));
   wield(
     held,
-    solve(held),
+    sh,
     J.ARM_R,
     W(hand),
-    up,
+    g,
     T([DRAW_POLE[0], DRAW_POLE[1] + DRAW_POLE[2] * k, DRAW_POLE[3]]),
     fore,
     DRAW.at,
     // The fingers' lean along the string (wield()'s [S, C]): on the forearm's line exactly.
     [lean, Math.sqrt(1 - lean * lean)],
+    false,
+    false,
+    0,
+    undefined,
+    line,
   );
   for (const [arm, w] of [
     [J.ARM_L, take],

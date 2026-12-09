@@ -5,7 +5,6 @@
 
 export const KNOWN: Record<string, string> = {
   'marine slide kit': 'wrist.L ulnar 25; wrist.L extend 8',
-  'marine vault kit': 'wrist.R ulnar 96; wrist.R extend 42',
   'marine land kit': 'wrist.R ulnar 20; wrist.R extend 6',
   'marine wallrun kit':
     'ankle.L dorsi 39; ankle.R dorsi 32; ankle.R invert 21; hip.L flex 20; hip.R flex 17; ankle.L invert 13; shin.R in thigh.L 6.6',
@@ -21,7 +20,6 @@ export const KNOWN: Record<string, string> = {
   'ninja wallrun kit':
     'ankle.L dorsi 39; shoulder.R across 36; ankle.R dorsi 32; hip.L flex 21; ankle.R invert 21; forearm.L pronate 20; hip.R flex 17; ankle.L invert 13; forearm.R in chest 12.1; shoulder.L back 8; shin.R in thigh.L 6.6',
   'astronaut slide kit': 'wrist.L ulnar 25; wrist.L extend 8',
-  'astronaut vault kit': 'wrist.R ulnar 96; wrist.R extend 42',
   'astronaut land kit': 'wrist.R ulnar 20; wrist.R extend 6',
   'astronaut wallrun kit':
     'ankle.L dorsi 39; ankle.R dorsi 32; ankle.R invert 21; hip.L flex 20; hip.R flex 17; ankle.L invert 13; shin.R in thigh.L 6.6',
@@ -45,15 +43,7 @@ export const KNOWN: Record<string, string> = {
   'marine idle rail': 'wrist.L ulnar 6',
   'marine run rail': 'trunk twist 6',
   'marine jump rail': 'trunk twist 6; wrist.L ulnar 6',
-  'marine idle rifle': 'forearm.L pronate 27; wrist.L ulnar 12',
-  'marine run rifle': 'forearm.L pronate 28; wrist.L ulnar 12',
-  'marine jump rifle': 'forearm.L pronate 28; wrist.L ulnar 12',
-  'marine idle flak': 'forearm.L pronate 39; wrist.L ulnar 17; wrist.R ulnar 16; grip.L gap 3.4',
-  'marine run flak':
-    'forearm.L pronate 42; wrist.L ulnar 27; wrist.R ulnar 24; trunk twist 17; grip.L gap 3.6',
-  'marine jump flak':
-    'elbow.R flex 126; forearm.R pronate 97; forearm.L pronate 42; wrist.L ulnar 25; wrist.R ulnar 22; trunk twist 10; grip.L gap 3.6',
-  'marine idle rocket': 'wrist.L ulnar 45; trunk twist 22; wrist.R ulnar 9',
-  'marine run rocket': 'wrist.L ulnar 52; elbow.R flex 37; trunk twist 35; wrist.R ulnar 14',
-  'marine jump rocket': 'wrist.L ulnar 51; trunk twist 35; elbow.R flex 30; wrist.R ulnar 14',
+  'marine jump flak': 'wrist.R ulnar 16',
+  'marine run rocket': 'wrist.R ulnar 7',
+  'marine jump rocket': 'wrist.R ulnar 9',
 };

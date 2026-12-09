@@ -23,6 +23,8 @@ import {
   HIP_OVER,
   LEG_AHEAD,
   LIFT_FALL,
+  PAD,
+  PLANT_ROUNDS,
   LEG_SKIN,
   DEEP_RUN,
   SINK_GO,
@@ -35,9 +37,12 @@ import {
   VIEW_GRIP,
 } from '../clip/vault';
 import { inv } from '../body/constants';
-import { reach } from '../body/reach';
+import { arc, ik, reach } from '../body/reach';
+import { EXTEND, FLEX as BACKHAND, RADIAL, ULNAR } from '../body/data/wrist';
+import { add, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn } from '../rig';
+import type { Quat } from '../rig';
 import { ease as smooth, span } from '../shape/ease';
 import { X, Y, Z, clamp, ease } from './maths';
 import { FK, fk } from './moves';
@@ -269,18 +274,54 @@ export const clearance = (v: Vault, pos: readonly Vec3[], up = 0): number => {
   return lift;
 };
 
+/**
+ * The planted hand's turn in the world (`flat`, its wrist at `at`) rolled forward onto its fingers
+ * as the body passes over it, so that the wrist bends no further than a man's (body/data/wrist.ts):
+ * with the palm flat under an arm leaning past it the wrist read 110 degrees back. The hand turns
+ * about the fingers' pads (PAD), which stay on the top; the heel and the wrist rise. Returns the
+ * wrist's place and the hand's turn.
+ */
+const planted = (shoulder: Vec3, at: Vec3, flat: Quat, pole: Vec3, l1: number, l2: number) => {
+  let [h, w] = [flat, at];
+  const fing = turn(flat, [0, -1, 0]);
+  const pad = [0, 1, 2].map(i => at[i] + fing[i] * PAD) as Vec3;
+  for (let n = 0; n < PLANT_ROUNDS; n++) {
+    const a = unit(sub(ik(shoulder, w, pole, l1, l2)[0], w));
+    // The forearm seen from the hand, as wrist.ts reads it: toward the back of the hand (`back`)
+    // and toward the little finger (`side`) from the line back along the fingers (`up`).
+    const [back, up] = [turn(h, [1, 0, 0]), turn(h, [0, 1, 0])];
+    const side = cross(back, up);
+    const [x, y, z] = [dot(a, back), dot(a, up), dot(a, side)];
+    const [bend, tw] = [Math.atan2(x, y), Math.atan2(z, y)];
+    const [b, t] = [clamp(bend, -BACKHAND, EXTEND), clamp(tw, -RADIAL, ULNAR)];
+    if (b === bend && t === tw) {
+      break;
+    }
+    const want = unit(
+      add(add(mix([0, 0, 0], back, Math.tan(b)), up), mix([0, 0, 0], side, Math.tan(t))),
+    );
+    h = mul(arc(want, a), h);
+    w = sub(pad, mix([0, 0, 0], turn(h, [0, -1, 0]), PAD));
+  }
+  return [w, h] as const;
+};
+
 /** The right hand onto its place on the top, `k` of the way, the palm flat on it. */
 const grip = (me: State, v: Vault, k: number) => {
   const sd = 1;
   const q = me.out;
   const s = solve(q);
   const arm = J.ARM_R;
-  const to = v.hand;
   const hand = s.pos[arm + 2];
   const own = q.rot[arm + 2];
   const yaw = axis(Y, q.yaw);
   // The elbows out and back.
   const [r, f] = [turn(yaw, [sd, 0, 0]), turn(yaw, [0, 0, -1])];
+  const pole: Vec3 = [r[0] - f[0], 0, r[2] - f[2]];
+  // The palm down, the fingers ahead, rolled onto the fingers as the arm leans past (planted()).
+  const flat = mul(yaw, mul(axis(Z, (sd * Math.PI) / 2), axis(X, Math.PI / 2)));
+  const bone = (j: number) => Math.hypot(...sub(s.pos[j + 1], s.pos[j]));
+  const [to, held] = planted(s.pos[arm], v.hand, flat, pole, bone(arm), bone(arm + 1));
   reach(
     q,
     s,
@@ -290,10 +331,9 @@ const grip = (me: State, v: Vault, k: number) => {
       hand[1] + (to[1] - hand[1]) * k,
       hand[2] + (to[2] - hand[2]) * k,
     ],
-    [r[0] - f[0], 0, r[2] - f[2]],
+    pole,
   );
-  // The palm down, the fingers ahead: the hand's turn in the world, under its forearm's.
-  const flat = mul(yaw, mul(axis(Z, (sd * Math.PI) / 2), axis(X, Math.PI / 2)));
+  // The hand's turn in the world, under its forearm's.
   const fore = solve(q).rot[arm + 1];
-  q.rot[arm + 2] = slerp(own, mul(inv(fore), flat), k);
+  q.rot[arm + 2] = slerp(own, mul(inv(fore), held), k);
 };

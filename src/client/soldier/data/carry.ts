@@ -53,6 +53,23 @@ export const LEAN = 0.6;
 export const BENT = 0.47;
 /** The same at the hip, the flak shotgun's: the left arm out further, under a squarer trunk. */
 export const HIP_REACH = 0.6;
+/**
+ * The same for the rocket launcher at the hip: the left arm out nearly straight to its upright
+ * grip, so the trunk turns about 30 degrees, not the 70 to 85 a bent arm asked (a man's 50).
+ */
+export const ROCKET_REACH = 0.54;
+/**
+ * How the left hand lies on a handguard (the rifle's, the flak shotgun's fore-end), as wield()'s
+ * tilt: the thumb 45 degrees off the handguard's line, so the fingers lead along the forearm and
+ * the handguard runs across the palm on a slant, as a real support hand holds it.
+ */
+export const FORE_TILT = [Math.sin(0.785), Math.cos(0.785)];
+/** How far the fingers roll down off the gun's right under it: the palm turned toward the gun, less palm-up. */
+export const FORE_ROLL = 0.4;
+/** How far the pole takes the left elbow down under a long gun, off the fingers' line (wield()'s `down`). */
+export const FORE_DOWN = 2;
+/** The left hand on the rocket launcher's upright grip, from over it: the thumb 22 degrees past the grip's line, so the fingers point a little down with the forearm. */
+export const ROCKET_TILT = [-Math.sin(0.384), Math.cos(0.384)];
 /** The low ready of a sprint: the barrel this far under the horizon and to the left of the look, the butt still in the shoulder. */
 export const LOW = [0.6, 0.35];
 

@@ -145,6 +145,13 @@ const arch = (h: number) =>
   h < SHIN_ARCH[1] && h > SHIN_ARCH[2]
     ? SHIN_ARCH[0] * Math.sin((Math.PI * (SHIN_ARCH[1] - h)) / (SHIN_ARCH[1] - SHIN_ARCH[2]))
     : 0;
+/**
+ * The thighs apart (the user, 2026-12-09, a reference of the thighs: "the thighs further apart",
+ * each its own limb and the pelvis drawn between them; they nearly touched inside before): their
+ * sections out by up to [metres] and narrower across by up to [share] at the top, both fading to
+ * none down at the height [on the man's rest leg] over the knee.
+ */
+export const THIGH_APART = [0.022, 0.14, 0.5];
 export const LEG_SECTIONS: number[][] = [
   [0.9, 0.074, 0.004, 0.068, 0.1, 0.3],
   [0.85, 0.079, 0.004, 0.076, 0.104, 0.6],
@@ -165,7 +172,10 @@ export const LEG_SECTIONS: number[][] = [
   // 2026-12-08, eleventh pass: not two rods at a corner; xeno/ankle.ts). The rings at 0.115 and
   // 0.085 went down straight to a dome before.
   [0.15, 0.1, -0.015, 0.025, 0.032, 2],
-].map(([h, x, z, ...r]) => [h, x, z - arch(h), ...r]);
+].map(([h, x, z, rx, ...r]) => {
+  const t = Math.min(Math.max((h - THIGH_APART[2]) / (0.9 - THIGH_APART[2]), 0), 1);
+  return [h, x + THIGH_APART[0] * t, z - arch(h), rx * (1 - THIGH_APART[1] * t), ...r];
+});
 /**
  * The muscles over the leg's sections (LEG_X's bulge): [height, its half spread; angle round from
  * the front, radians, outward positive, its half spread; how much the section's radius grows

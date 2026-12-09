@@ -79,4 +79,12 @@ export const KNEE_SPUR_AT: [number, number, number] = [0, -0.42, -0.08];
 export const KNEE_SPUR_WAY: [number, number, number] = [0, -1, -0.3];
 /** How far the knee's spur curves down to its point (spur()'s hook), metres. */
 export const KNEE_HOOK = 0.006;
+/**
+ * A spike out of each thigh's outer top (the user, 2026-12-09, a reference of the thighs: each one
+ * its own limb with a spike out at its side), on the thigh joint, its side's x times `s`: [root,
+ * way (up and out), length, thickness at the root].
+ */
+export const HIP_SPUR_AT: Vec3 = [0.06, -0.08, 0.01];
+export const HIP_SPUR_WAY: Vec3 = [0.45, 1, 0.15];
+export const HIP_SPUR = [0.13, 0.017];
 export const TENDON = 1.35;

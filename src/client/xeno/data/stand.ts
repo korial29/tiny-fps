@@ -61,7 +61,8 @@ export const STAND_PITCH = -0.08;
 // 0.05 ahead on 2026-12-09 (-0.15 before): its hips over its heels, as the reference's.
 // 0 later that day (the user's lower-leg reference: arched back as a C): the knee further ahead
 // of the arched shin (SHIN_ARCH).
-export const STAND_FEET = [0.12, 0];
+// 0.17 across (the user, 2026-12-09: the thighs further apart; 0.12 before), with THIGH_APART.
+export const STAND_FEET = [0.17, 0];
 /**
  * How far the knees turn in toward each other standing, against 1 ahead (the user, 2026-12-08,
  * after the reference's front view: the knees a little in, not straight rods).

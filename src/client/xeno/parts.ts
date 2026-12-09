@@ -5,7 +5,7 @@ import { XENO_THIGH, axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
-import { clavicles, elbow, forearm, heel } from './limbs';
+import { clavicles, elbow, forearm, heel, spur } from './limbs';
 import { tubes } from './tubes';
 import { metatarsal, toes } from './foot';
 import { sinews } from './shin';
@@ -20,7 +20,8 @@ import { CHITIN_X } from './data/common';
 import { LIFT, NECK } from './data/head';
 import { PEAK_ROOT } from './data/peak';
 import { lowered, squash } from './squash';
-import { KNEE_SPUR_AT } from './data/limbs';
+import { HIP_SPUR, HIP_SPUR_AT, HIP_SPUR_WAY, KNEE_SPUR_AT } from './data/limbs';
+import { SIDES } from './data/common';
 
 /** Halfway up the tubes' roots on the chest joint (TUBES' first points): where they are lowered from. */
 const TUBES_Y = 0.095;
@@ -138,6 +139,9 @@ export const partsOf = (lod: number): Part[] =>
           thighPlates(o, a, q, lod, s);
           squash(o, from, a, q, XENO_THIGH);
           kneeKeel(o, lowered(a, q, KNEE_SPUR_AT[1], XENO_THIGH), q, lod);
+          // The spike out of its outer top (HIP_SPUR).
+          const [[x, y, z], [wx, wy, wz]] = [HIP_SPUR_AT, HIP_SPUR_WAY];
+          spur(o, a, q, [s * x, y, z], [s * wx, wy, wz], HIP_SPUR[0], HIP_SPUR[1], SIDES[1][lod]);
         },
       })),
       {

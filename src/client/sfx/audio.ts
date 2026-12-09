@@ -131,7 +131,9 @@ export const GROUP =
   // A saber lock's, with the weapons.
   '22222' +
   // The rocket launcher's, with the weapons.
-  '22222';
+  '22222' +
+  // The footsteps on each surface and a big drop's layer, with the moves.
+  '1111111';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};
 /** Sets bus `i` to `db` live, and keeps the mix for the next visit; none, the mix as made. */

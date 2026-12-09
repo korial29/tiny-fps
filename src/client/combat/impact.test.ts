@@ -42,7 +42,7 @@ const run = (bursts: Burst[], times: number[] = [0]) => {
   }
   return audio.play.mock.calls as [number, Vec3, number, number][];
 };
-const ids = (calls: [number, ...unknown[]][]) => calls.map(c => c[0]);
+const ids = (calls: unknown[][]) => calls.map(c => c[0]);
 
 describe('a shot bursting on the world', () => {
   it('plays its material’s impact once under the plasma’s splash, at the face', () => {

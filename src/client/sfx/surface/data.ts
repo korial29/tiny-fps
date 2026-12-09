@@ -91,7 +91,8 @@ export const IMPACT = {
     [SOUND.IMPACT_STONE, 0, 1],
     [SOUND.IMPACT_METAL, -1, 1],
     [SOUND.IMPACT_WOOD, 0, 1],
-    [SOUND.IMPACT_GLASS, -1, 1],
+    // Glass the least loud of them (a thin tink): at full level.
+    [SOUND.IMPACT_GLASS, 0, 1],
     [SOUND.IMPACT_SOFT, -1, 1],
     [SOUND.IMPACT_SAND, -1, 1],
     // The moon's dust: sand's puff pitched up, finer and drier.

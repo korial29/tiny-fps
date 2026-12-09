@@ -306,7 +306,9 @@ const LAZY = {
   // the user's agreement, 2026-12-08).
   // 141,952 B: +1,664 B for the ledge animations (clip/ledge*.ts, gait/ledge.ts, gait/joints.ts,
   // body/ledge.ts; 141,866 B measured, the user's agreement, 2026-12-09).
-  weapons: 141_952,
+  // 143,232 B: +1,280 B for gait/floor.ts floorPose (143,096 B measured, raised 2026-12-09 with the
+  // user's agreement).
+  weapons: 143_232,
   // Highline's look (highline/highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
   // 16,128 B: its traffic in too, the cars drawn each frame (city/traffic.ts; 16,063 B measured,

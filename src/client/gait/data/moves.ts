@@ -161,3 +161,5 @@ export const THROW = 1.6;
  * one, metres. Without them the legs crossed and the knees knocked in.
  */
 export const [LATERAL, STRAFE_GAP, BULGE] = [1.3, 0.2, 0.1];
+/** The least a stepping foot lands out to its own side of the hips' middle, metres (update.ts). */
+export const KEEP_SIDE = 0.05;

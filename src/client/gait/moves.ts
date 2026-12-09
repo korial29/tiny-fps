@@ -93,10 +93,13 @@ export const FK = [
   J.FOOT_R,
   J.TOE_R,
 ];
+/** The share of a row's lean forward the pelvis takes (fk()); the spine and the chest the rest. */
+export const PELVIS_LEAN = 0.3;
+
 export const fk = (c: number[]): Quat[] => {
   const q: Quat[] = [];
   const [lean, roll_, abd] = [c[1], c[2], c[11]];
-  q[J.PELVIS] = mul(axis(Z, roll_ * 0.4), axis(X, -0.3 * lean));
+  q[J.PELVIS] = mul(axis(Z, roll_ * 0.4), axis(X, -PELVIS_LEAN * lean));
   q[J.SPINE] = mul(axis(Z, roll_ * 0.3), axis(X, -0.35 * lean));
   q[J.CHEST] = q[J.SPINE];
   q[J.ARM_L] = mul(axis(Z, -abd), axis(X, c[7]));
@@ -104,7 +107,7 @@ export const fk = (c: number[]): Quat[] => {
   q[J.ARM_R] = mul(axis(Z, abd), axis(X, c[9]));
   q[J.FOREARM_R] = axis(X, c[10]);
   [J.THIGH_L, J.THIGH_R].forEach((j, i) => {
-    q[j] = axis(X, c[3 + 2 * i] + 0.3 * lean);
+    q[j] = axis(X, c[3 + 2 * i] + PELVIS_LEAN * lean);
     q[j + 1] = axis(X, -c[4 + 2 * i]);
     q[j + 2] = axis(X, -0.35);
     q[j + 3] = IDENT;

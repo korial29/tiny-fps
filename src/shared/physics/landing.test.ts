@@ -6,9 +6,10 @@ import {
   ROLL_MIN_SPEED,
   ROLL_TICKS,
   ROLL_WINDOW,
+  SLIDE_MIN_SPEED,
   SPRINT_SPEED,
 } from '../constants/movement';
-import { KITS } from '../kit';
+import { KITS, ROLE } from '../kit';
 import { EV, KEY, MODE } from '../types';
 import { EAST } from '../../../test/pilot';
 import type { Sim } from '../../../test/pilot';
@@ -17,8 +18,14 @@ import { falling, running } from '../../../test/yard';
 const { FORWARD, SPRINT, JUMP, CROUCH } = KEY;
 
 /** A fall from `y` on the open yard, moving east at `speed`; `keys(k)` the keys of its k-th step. */
-const drop = (y: number, speed: number, keys: (k: number) => number = () => 0): Sim => {
+const drop = (
+  y: number,
+  speed: number,
+  keys: (k: number) => number = () => 0,
+  role: number = ROLE.MARINE,
+): Sim => {
   const s = falling(y, -200, -50, EAST);
+  s.kit = KITS[role];
   s.p.vx = Math.fround(speed);
   s.until(
     p => p.ground,
@@ -111,5 +118,47 @@ describe('the landing of a big drop', () => {
     expect(lift.length).toBe(1);
     expect(lift[0]).toBeGreaterThanOrEqual(ROLL_LOCK);
     expect(lift[0]).toBeLessThanOrEqual(ROLL_LOCK + 2);
+  });
+});
+
+describe('the xenomorph', () => {
+  const xeno = KITS[ROLE.XENO];
+  const ROLLED = EV.ROLL | EV.HARD | EV.SLIDE_START;
+
+  // Its big drop is twice the soldier's, for a jump √2 times his (big() in state.ts): 12 m passes it.
+  it('takes a big drop on its feet at once, the speed kept, crouch held or not', () => {
+    const s = drop(12, 6, () => 0, ROLE.XENO);
+    expect(s.p.mode).toBe(MODE.GROUND);
+    expect(s.p.ev & EV.LAND).toBe(EV.LAND);
+    expect(s.p.ev & ROLLED).toBe(0);
+    expect(Math.hypot(s.p.vx, s.p.vz)).toBeCloseTo(6, 5);
+    const low = drop(12, 6, () => CROUCH | FORWARD, ROLE.XENO);
+    expect(low.p.mode).toBe(MODE.CROUCH);
+    expect(low.ev & ROLLED).toBe(0);
+    expect(low.modes.has(MODE.ROLL) || low.modes.has(MODE.HARD) || low.modes.has(MODE.SLIDE)).toBe(
+      false,
+    );
+  });
+
+  it('crouches at a sprint instead of sliding, on the floor or landing with crouch held', () => {
+    expect(SPRINT_SPEED).toBeGreaterThan(SLIDE_MIN_SPEED);
+    const s = running(-200, -50, EAST, SPRINT_SPEED);
+    s.kit = xeno;
+    s.run(10, FORWARD | SPRINT | CROUCH, EAST);
+    expect(s.modes.has(MODE.SLIDE)).toBe(false);
+    expect(s.ev & ROLLED).toBe(0);
+    expect(s.p.mode).toBe(MODE.CROUCH);
+    const land = drop(1, SPRINT_SPEED, () => CROUCH, ROLE.XENO);
+    expect(land.p.mode).toBe(MODE.CROUCH);
+  });
+
+  it('leaves the soldier rolling, landing hard and sliding', () => {
+    expect(drop(6, 6, () => CROUCH, ROLE.MARINE).p.mode).toBe(MODE.ROLL);
+    expect(drop(6, 6, () => 0, ROLE.MARINE).p.mode).toBe(MODE.HARD);
+    expect(drop(1, SPRINT_SPEED, () => CROUCH, ROLE.MARINE).p.mode).toBe(MODE.SLIDE);
+    const s = running(-200, -50, EAST, SPRINT_SPEED);
+    s.run(3, FORWARD | SPRINT | CROUCH, EAST);
+    expect(s.modes.has(MODE.SLIDE)).toBe(true);
+    expect(s.ev & EV.SLIDE_START).toBe(EV.SLIDE_START);
   });
 });

@@ -401,6 +401,27 @@ describe('prediction against the room', () => {
     );
   }, 60_000);
 
+  it('agrees with the host exactly for a xenomorph, who crouches where the marine rolls and slides', () => {
+    // A guard: on the course's slide and drops the xenomorph lands and crouches, never rolls,
+    // slides or lands hard (kitOf: the same kit the room and the predictor move it with).
+    const s = Sim.at(world, 0);
+    s.kit = kitOf(ROLE.XENO, ROOFTOPS);
+    for (const i of COURSE.inputs) {
+      s.step(i.keys, i.yaw, i.pitch);
+    }
+    expect(s.modes.has(MODE.CROUCH)).toBe(true);
+    expect(s.ev & EV.LAND).toBe(EV.LAND);
+    expect([MODE.ROLL, MODE.SLIDE, MODE.HARD].filter(m => s.modes.has(m))).toEqual([]);
+    expect(s.ev & (EV.ROLL | EV.HARD | EV.SLIDE_START)).toBe(0);
+    for (const [name, lag] of LAGS) {
+      const r = race(lag, COURSE.inputs, 0, [], [], false, { role: ROLE.XENO });
+      expect(r.worst, `${name} lag`).toBe(0);
+      expect(r.end, `${name} lag`).toBe(0);
+      expect(r.final, `${name} lag`).toBe(0);
+      expect(r.differing, `${name} lag`).toEqual([]);
+    }
+  }, 60_000);
+
   it('agrees with the host exactly for a Hunter who folds his shoulder cannon out and fires it', () => {
     const { RAIL, FIRE, SPECIAL, FORWARD, SPRINT } = KEY;
     // Out of the blades onto the cannon, fired on the run, G with it (no ring), back to the blades.

@@ -296,4 +296,10 @@ export const SOUND = {
   CRAWLER_LEAP: 153,
   /** The plasma pistol cooling once a series of shots stops (layers/plasma.ts; the user, 2026-12-15). */
   PLASMA_TAIL: 154,
+  /**
+   * The own aimed shot that hit a foe's head (layers/head.ts; the user, 2026-12-09), over the HIT
+   * the snapshot plays: a hard click and a bright ping that jumps up a fifth, short and apart from
+   * HIT's single ping.
+   */
+  HEAD_HIT: 155,
 } as const;

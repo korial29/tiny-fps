@@ -5,7 +5,7 @@ import { ROLE } from '../../shared/kit';
 import { GUN_MAG, RIFLE_CLIP } from '../../shared/constants/guns';
 import { HP_MAX, SUPER_ARMOR, XENO_HP } from '../../shared/constants/health';
 import { HUD_CSS } from './css';
-import { HIT_MS, KILL_MS } from './format';
+import { HEAD_MS, HIT_MS, KILL_MS } from './format';
 import { createHud } from './create';
 import type { Hud } from './types';
 
@@ -371,6 +371,31 @@ describe('the gun on the HUD', () => {
     hud.hit();
     expect([marker.hidden, marker.classList.contains('k')]).toEqual([false, false]);
     vi.advanceTimersByTime(HIT_MS + 10);
+  });
+
+  it('shows a headshot’s amber marker over a plain hit, under a kill’s', () => {
+    const marker = screen.querySelector<HTMLElement>('s')!;
+    const shown = () => [
+      marker.hidden,
+      marker.classList.contains('h'),
+      marker.classList.contains('k'),
+    ];
+    hud.hit(false, true);
+    expect(shown()).toEqual([false, true, false]);
+    // The snapshot's plain hit after the head's text leaves it.
+    hud.hit();
+    expect(shown()).toEqual([false, true, false]);
+    vi.advanceTimersByTime(HEAD_MS - 10);
+    expect(marker.hidden).toBe(false);
+    vi.advanceTimersByTime(20);
+    expect(marker.hidden).toBe(true);
+    // A kill told after it shows the kill's, which a headshot then leaves.
+    hud.hit(false, true);
+    hud.hit(true);
+    hud.hit(false, true);
+    expect(shown()).toEqual([false, false, true]);
+    vi.advanceTimersByTime(KILL_MS + 10);
+    expect(HIT_MS < HEAD_MS && HEAD_MS < KILL_MS).toBe(true);
   });
 
   it('flashes a hit marker on the crosshair for a moment, and again on the next hit', () => {

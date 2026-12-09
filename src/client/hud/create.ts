@@ -28,6 +28,7 @@ import {
   FEED_MAX,
   FEED_MS,
   FRAG_MS,
+  HEAD_MS,
   HIT_MS,
   KILL_MS,
   height,
@@ -398,15 +399,19 @@ export const createHud = (
         pen.putImageData(img, 0, 0);
       }
     },
-    hit(kill = false) {
-      // A plain hit told while a kill's marker shows (the snapshot's hit after the frag) leaves it.
-      if (!kill && !marker.hidden && marker.classList.contains('k')) {
+    hit(kill = false, head = false) {
+      // A lesser mark told while a kill's or a headshot's shows (the snapshot's hit after the frag
+      // or the head's text) leaves it: kill over head over a plain hit.
+      const rank = kill ? 2 : +head;
+      const shows = marker.classList.contains('k') ? 2 : +marker.classList.contains('h');
+      if (!marker.hidden && rank < shows) {
         return;
       }
       marker.hidden = false;
       marker.classList.toggle('k', kill);
+      marker.classList.toggle('h', !kill && head);
       clearTimeout(ticker);
-      ticker = setTimeout(() => (marker.hidden = true), kill ? KILL_MS : HIT_MS);
+      ticker = setTimeout(() => (marker.hidden = true), kill ? KILL_MS : head ? HEAD_MS : HIT_MS);
     },
     duel(lead, left = 0) {
       rope.toggleAttribute('hidden', lead === undefined);

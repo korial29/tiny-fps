@@ -153,6 +153,8 @@ export const GROUP =
   // CRAWLER_LEAP: a crawler's leap cry, with the voices.
   '0' +
   // PLASMA_TAIL: the pistol cooling after a series, with the weapons.
+  '2' +
+  // HEAD_HIT: the own headshot, with the weapons.
   '2';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};

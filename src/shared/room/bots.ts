@@ -15,7 +15,7 @@ import { HUMANS, XENOS, isSurvival } from '../survival';
 import { lairsOf } from '../survival/lairs';
 import { NOBODY } from '../types';
 import type { Conn, Rover } from '../types';
-import { SORTIE_AFTER, WATCH, BOT_NAMES, BOT_ROLES } from './shared';
+import { SORTIE_AFTER, WATCH, BOT_NAMES, BOT_ROLES, evenRole, smallerTeam } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -283,7 +283,13 @@ export const thinking = {
     const names = players.map(p => p.info.name);
     const n = BOT_NAMES.findIndex(b => !names.includes(`${b} (bot)`));
     const name = side === XENOS ? 'Xeno' : n < 0 ? 'Bot' : `${BOT_NAMES[n]} (bot)`;
-    this.join(conn, name, { role: BOT_ROLES[Math.max(n, 0) % BOT_ROLES.length] }, true, side);
+    // Capture the flag's bots even out the classes of the team they join; the others take them in
+    // turn by their name.
+    const ctf = side === undefined && !isDeathmatch(this.rules) && !isSurvival(this.rules);
+    const role = ctf
+      ? evenRole(players, smallerTeam(players))
+      : BOT_ROLES[Math.max(n, 0) % BOT_ROLES.length];
+    this.join(conn, name, { role }, true, side);
   },
 
   /**

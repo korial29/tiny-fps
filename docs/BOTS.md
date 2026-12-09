@@ -144,7 +144,7 @@ Sources: [UT2004 bot internal variables](<https://wiki.beyondunreal.com/UE2:Bot_
 
 ## Classes (the user, 2026-11-16)
 
-The bots take the marine, the ninja and the xenomorph in turn by their name (`BOT_ROLES` in `room.ts`), so a room of eight has all three on each map; the moon offers no ninja and makes him an astronaut (`roleOf()`). The room hands each bot its `Kit` (`Sight.kit`):
+The bots take the marine, the ninja and the xenomorph in turn by their name (`BOT_ROLES` in `room.ts`), so a room of eight has all three on each map; the moon offers no ninja and makes him an astronaut (`roleOf()`). In capture the flag each team's bots even out their classes instead (`evenRole()` in `room/shared.ts`; the user, 2026-12-09): taken in turn by name, the classes alternated with the teams and gave red the ninjas and the Hunters, blue the marines and the xenomorphs, and one side won every bot match (12 to 0 on Seraphfall, #690). The room hands each bot its `Kit` (`Sight.kit`):
 
 - The Hunter and the ninja, who spawn with their blades alone, detour on attack to the racks that hold their own weapons (see [weapons by distance](#weapons-by-distance-the-user-2026-12-04)).
 - A class that takes no gun (`Kit.gear` false, the xenomorph) never walks to the rack, and runs at an enemy it sees within `HUNT` (15 m) and `HUNT_Y` (2 m) of its height: its claws reach an arm's length.

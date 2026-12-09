@@ -75,7 +75,6 @@ describe('the own player', () => {
     ['a dash', EV.DASH, SOUND.DASH],
     ['a grab', EV.GRAB, SOUND.GRAB],
     ['the end of a climb', EV.CLIMB, SOUND.SCUFF],
-    ['a landing', EV.LAND, SOUND.LAND],
   ])('plays the sound of %s once, centred', (_, ev, id) => {
     const { audio, played } = fake();
     const f = createFoley(audio);
@@ -91,24 +90,9 @@ describe('the own player', () => {
 
   it('plays what several events of a frame are, each once', () => {
     const { audio, ids } = fake();
-    createFoley(audio).me(player(), { ev: EV.LAND | EV.JUMP | EV.DASH, fall: 5 }, 0);
-    expect(ids().sort()).toEqual([SOUND.JUMP, SOUND.DASH, SOUND.LAND].sort());
-  });
-
-  it('makes a hard landing louder and lower than a soft one', () => {
-    const { audio, played } = fake();
-    const f = createFoley(audio);
-    for (const fall of [3, 8, 14, 30]) {
-      f.me(player(), { ev: EV.LAND, fall }, 0);
-    }
-    const [soft, mid, hard, huge] = played;
-    expect(soft.gain!).toBeLessThan(mid.gain!);
-    expect(mid.gain!).toBeLessThan(hard.gain!);
-    expect(hard.gain).toBe(huge.gain);
-    expect(soft.rate!).toBeGreaterThan(mid.rate!);
-    expect(mid.rate!).toBeGreaterThan(huge.rate!);
-    expect(huge.rate!).toBeGreaterThan(0.5);
-    expect(soft.gain!).toBeGreaterThan(-20);
+    createFoley(audio).me(player(), { ev: EV.LAND | EV.JUMP | EV.DASH, fall: 8 }, 0);
+    // The landing: the footstep under it and LAND.
+    expect(ids().sort()).toEqual([SOUND.STEP, SOUND.JUMP, SOUND.DASH, SOUND.LAND].sort());
   });
 
   describe('footsteps', () => {
@@ -343,24 +327,27 @@ describe('the others', () => {
     expect(played).toEqual([]);
   });
 
-  it('land with a thud where they come down, by the speed they fell at', () => {
+  it('land with a thud where they come down, by the height they fell from', () => {
     const { audio, played } = fake();
     const f = createFoley(audio);
     const air = (vy: number) => player({ id: 2, x: 4, y: 3, vy, mode: MODE.AIR, ground: false });
+    const lands = () => played.filter(p => p.id === SOUND.LAND);
     f.others([air(-2)], () => 0);
     f.others([air(-12)], () => 0);
     f.others([player({ id: 2, x: 4, y: 0 })], () => 0);
-    expect(played).toHaveLength(1);
-    expect(played[0]).toMatchObject({ id: SOUND.LAND, at: [4, 0.1, 0] });
-    const hard = played[0].gain!;
+    expect(lands()).toHaveLength(1);
+    expect(lands()[0]).toMatchObject({ at: [4, 0.1, 0] });
+    expect(played[0]).toMatchObject({ id: SOUND.STEP, at: [4, 0.1, 0] });
+    const hard = lands()[0].gain!;
     // A soft touchdown (stepping off a kerb) is not heard.
+    const heard = played.length;
     f.others([air(-2)], () => 0);
     f.others([player({ id: 2, x: 4, y: 0 })], () => 0);
-    expect(played).toHaveLength(1);
+    expect(played).toHaveLength(heard);
     f.others([air(-6)], () => 0);
     f.others([player({ id: 2, x: 4, y: 0 })], () => 0);
-    expect(played).toHaveLength(2);
-    expect(played[1].gain!).toBeLessThan(hard);
+    expect(lands()).toHaveLength(2);
+    expect(lands()[1].gain!).toBeLessThan(hard);
   });
 
   it('keep each its own steps, and forget those who left', () => {

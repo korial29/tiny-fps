@@ -3,16 +3,21 @@
 // footstep sounds as a drawn foot is set down (Gait.steps), the own body's or a runner's, so the
 // sound goes with the legs. No DOM, unit-tested against a fake Audio.
 import { clamp } from '../../shared/maths/clamp';
-import { speedOf, sprinting } from '../../shared/physics';
+import { GRAVITY } from '../../shared/constants/core';
+import { gravity, speedOf, sprinting } from '../../shared/physics';
 import { ROVER } from '../../shared/rover/constants';
 import { SHIP } from '../../shared/ship/constants';
 import { EV, KEY, MODE } from '../../shared/types';
 import type { PlayerState, Rover } from '../../shared/types';
+import type { World } from '../../shared/world';
 import { db } from './audio';
 import type { Audio, Loop } from './audio';
 import type { Hit } from '../play/effects';
 import type { Vec3 } from '../mesh';
 import { SOUND } from './sounds';
+import { STEP_OF, SURFACE } from './surface/data';
+import { surfaceAt } from './surface';
+import { dropOf, landing } from './surface/land';
 
 export interface Foley {
   /** The own player as drawn (undefined before the first snapshot), what its live steps did, and its body's footsteps so far. */
@@ -67,7 +72,15 @@ export const createFoley = (
   beast: (id: number) => boolean = () => false,
   /** The height of the water's surface on this map, if it has any (WorldDef.water): feet under it splash. */
   water?: number,
+  /** The map: the surface under the feet picks the footstep, its gravity turns a landing's speed into a height. Absent: stone, GRAVITY. */
+  world?: World,
 ): Foley => {
+  const g = world ? gravity(world) : GRAVITY;
+  /** The footstep of the surface under p. */
+  const stepOf = (p: PlayerState) =>
+    STEP_OF[world ? surfaceAt(world, p.x, p.y, p.z) : SURFACE.STONE];
+  /** Whether p's feet are in the water. */
+  const wet = (p: PlayerState) => water !== undefined && p.y < water - 0.05;
   const wind = a.loop(SOUND.WIND);
   const scrape = a.loop(SOUND.SCRAPE);
   const swim = a.loop(SOUND.SWIM);
@@ -91,7 +104,7 @@ export const createFoley = (
   const tap = (p: PlayerState, n: number, at?: Vec3) => {
     const run = sprinting(p);
     // A foot in the water splashes, harder at a sprint.
-    if (water !== undefined && p.y < water - 0.05) {
+    if (wet(p)) {
       a.play(SOUND.WADE, at, run ? 0 : -4, (run ? 0.95 : 1.05) * (n & 1 ? 1.08 : 0.92));
       return;
     }
@@ -101,20 +114,23 @@ export const createFoley = (
       return;
     }
     a.play(
-      p.mode === MODE.WALLRUN ? SOUND.WALLSTEP : SOUND.STEP,
+      p.mode === MODE.WALLRUN ? SOUND.WALLSTEP : stepOf(p),
       at,
       run || p.mode === MODE.WALLRUN ? 0 : p.mode === MODE.CROUCH ? -9.1 : -4.4,
       (run ? 0.92 : 1) * (n & 1 ? 1.06 : 0.94),
     );
   };
-  /** A landing of `id` at `fall` m/s: a harder one is louder and lower. */
-  const land = (id: number, fall: number, at?: Vec3) =>
-    a.play(
-      beast(id) ? SOUND.XENO_LAND : SOUND.LAND,
-      at,
-      db(clamp(fall / 14, 0.2)),
-      1.25 - 0.5 * clamp(fall / 20),
-    );
+  /**
+   * A landing of p at `fall` m/s: by the height it fell from, on the surface under it (a splash in
+   * the water). The xenomorph's is its own, by the speed.
+   */
+  const land = (p: PlayerState, fall: number, at?: Vec3) => {
+    if (beast(p.id)) {
+      a.play(SOUND.XENO_LAND, at, db(clamp(fall / 14, 0.2)), 1.25 - 0.5 * clamp(fall / 20));
+      return;
+    }
+    landing(a, wet(p) ? SOUND.WADE : stepOf(p), dropOf(fall, g), at);
+  };
 
   return {
     me(p, hit, steps) {
@@ -146,7 +162,7 @@ export const createFoley = (
         }
       }
       if (hit.ev & EV.LAND) {
-        land(p.id, hit.fall);
+        land(p, hit.fall);
       }
       // Wind from 4 m/s to 16: a run is nearly silent, a dash or a long fall roars.
       const u = clamp((Math.hypot(p.vx, p.vy, p.vz) - 4) / 12);
@@ -270,7 +286,7 @@ export const createFoley = (
             a.play(SOUND.WADE, at, 0, 0.7);
           }
           if (p.ground && !s.p.ground && s.p.vy < -SOFT) {
-            land(p.id, -s.p.vy, at);
+            land(p, -s.p.vy, at);
           }
         }
         seen.set(p.id, { p, steps: n });

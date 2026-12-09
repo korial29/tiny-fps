@@ -339,6 +339,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     (`catalog/`: `MAP_LIST`, `MAP_KEYS`, `MODES`, `roleNumber()`, `roleKey()`; a
     plain table, so the main bundle does not pull every map's geometry),
   - the movement sounds fed from events and strides (`sfx/foley.ts`),
+  - the footsteps by surface and the landings by the height fallen (`sfx/surface/`: `surfaceAt` reads the brush top or the relief ground; `data.ts` holds the table and thresholds; the sounds are in `sfx/layers/steps.ts`),
   - the frame's vertices in a typed buffer kept from frame to frame
     (`verts.ts`),
   - the rigid pieces kept on the GPU and placed by the vertex shader

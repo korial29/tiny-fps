@@ -257,4 +257,17 @@ export const SOUND = {
   ROCKET_LAUNCH: 132,
   ROCKET_BOUNCE: 133,
   ROCKET_BLAST: 134,
+  /**
+   * A footstep on each surface but stone, which keeps STEP (layers/steps.ts; the user, 2026-12-09):
+   * a plate's ringing clank, a plank's hollow knock, a pane's bright tick, cloth's muffled pat, a
+   * crunch in sand and one in the moon's dust; then LAND_HEAVY, the layer under LAND after a big
+   * drop: the body's thud, the kit's rattle and a grunt.
+   */
+  STEP_METAL: 135,
+  STEP_WOOD: 136,
+  STEP_GLASS: 137,
+  STEP_SOFT: 138,
+  STEP_SAND: 139,
+  STEP_DUST: 140,
+  LAND_HEAVY: 141,
 } as const;

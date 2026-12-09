@@ -96,9 +96,9 @@ export const retarget = (s: Skin, build: number): Skin => {
     const [a, b, w] = [s.j[2 * i], s.j[2 * i + 1], s.w[i]];
     return [0, 1, 2].map(r => scale[a][r] * (1 - w) + scale[b][r] * w);
   };
-  // Where joint `j` carries coordinate `r` of `p`. The xenomorph's neck is stretched up to its
-  // head joint only (XENO_NECK, 2026-12-09): the skin bound to the neck above it (the skull's base,
-  // up to 0.125 m higher) goes up as the head's own, or its longer neck pushed it out of the dome.
+  // Where joint `j` carries coordinate `r` of `p`. The xenomorph's skin bound to the neck above its
+  // head joint (the skull's base, up to 0.125 m higher) goes up as the head's own (HEAD_SHRINK,
+  // 2026-12-09), or it stood out of the smaller dome.
   const neckTop = from[J.HEAD][1] - from[J.NECK][1];
   const carry = (j: number, p: number[], r: number) => {
     const d = p[r] - from[j][r];

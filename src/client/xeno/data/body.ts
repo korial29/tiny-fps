@@ -48,15 +48,18 @@ export const DIM = 0.45;
 // Pass 20i (the user, 2026-12-09: "élargir la cage thoracique aussi", widen the rib cage too):
 // about 10% wider round its middle, less at the top rows by the armpits ([0.098, 0.104, 0.112,
 // 0.124, 0.132, 0.134, 0.114, 0.096, 0.085] wide before).
+// Wider again (the user, 2026-12-09: "the ribcage must be wider"; the reference's barrel chest
+// under its shoulders): 23% across round its middle and 9% deeper, less at the top rows by the
+// armpits and the bottom ones over the waist (the rows above before).
 export const CAGE = [
-  [0.2, 0.101, 0.11],
-  [0.165, 0.108, 0.119],
-  [0.135, 0.118, 0.129],
-  [0.09, 0.134, 0.145],
-  [0.04, 0.145, 0.141],
-  [-0.01, 0.148, 0.137],
-  [-0.06, 0.126, 0.129],
-  [-0.11, 0.105, 0.118],
+  [0.2, 0.106, 0.112],
+  [0.165, 0.12, 0.124],
+  [0.135, 0.138, 0.138],
+  [0.09, 0.165, 0.158],
+  [0.04, 0.18, 0.155],
+  [-0.01, 0.182, 0.15],
+  [-0.06, 0.152, 0.138],
+  [-0.11, 0.114, 0.121],
   [-0.15, 0.092, 0.111],
 ];
 /**

@@ -169,7 +169,10 @@ export const TRUNK_X = remake(
     const pit = TRUNK_PIT[2] * Math.exp(-(((at - TRUNK_PIT[0]) / TRUNK_PIT[1]) ** 2));
     // The chest wider round the cage's middle (pass 20i, the user 2026-12-09: "élargir la cage
     // thoracique aussi"), under the armpits' hollow.
-    const chest = 0.1 * Math.exp(-(((at - 1.23) / 0.07) ** 2));
+    // Nearly thrice that, a little higher and deeper (the user, 2026-12-09: "the ribcage must be wider";
+    // CAGE in xeno/data/body.ts; 0.1 about 1.23 over 0.07, no depth, before).
+    const barrel = Math.exp(-(((at - 1.24) / 0.08) ** 2));
+    const chest = 0.28 * barrel;
     r[3] *=
       0.68 +
       0.2 * up -
@@ -180,7 +183,7 @@ export const TRUNK_X = remake(
       0.18 * waist -
       pit +
       chest;
-    r[4] *= 0.8 + 0.18 * up - 0.15 * neck + 0.1 * hip + 0.1 * girdle - 0.2 * waist;
+    r[4] *= 0.8 + 0.18 * up - 0.15 * neck + 0.1 * hip + 0.1 * girdle - 0.2 * waist + 0.1 * barrel;
     r[2] += 0.012 * waist - 0.008 * hip;
     // One chitin up to the skull: a lighter neck drew a collar's line round it, and the ribs are
     // xeno.ts's (painted strips under them read as a belt).
@@ -279,8 +282,7 @@ export const CREST_E = 2.5;
  * face's and the dome's pieces (grow() in xeno/head.ts). 10% bigger again with the short neck
  * (2026-12-08, the user: the neck far too long; the reference stands about 2.3 dome lengths
  * tall, ours 2.6; 1.38 before). Smaller (the user, 2026-12-09: head 0.365 H to match
- * the reference proportions; 1.52 before, HEAD_SHRINK in data/pose.ts), on a longer neck
- * (XENO_NECK in rig.ts).
+ * the reference proportions; 1.52 before, HEAD_SHRINK in data/pose.ts).
  */
 export const HEAD_K = 1.52 * HEAD_SHRINK;
 /** And how much narrower (the user, 2026-11-16: less round, the sides in), across it alone. */

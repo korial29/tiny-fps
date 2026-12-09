@@ -1,14 +1,8 @@
 // The woman's body and the posed skin as numbers (pose.ts retargets, relaxes and colours it):
 // metres on the man's rest mesh, scales against the man's.
 import type { Vec3 } from '../../mesh';
-import { XENO_ARM, XENO_FORE, XENO_NECK, XENO_SHIN, XENO_THIGH, XENO_TRUNK } from '../../rig';
+import { XENO_ARM, XENO_FORE, XENO_SHIN, XENO_THIGH, XENO_TRUNK } from '../../rig';
 
-/**
- * Per joint how the xenomorph's parts scale about it from the man's, as SCALE below (the user,
- * 2026-12-08: its own skeleton, longer arms; XENO_ARM in rig.ts): its upper arms and forearms
- * stretched along their bones, its thighs lengthened (XENO_THIGH), its shins shortened (XENO_SHIN), its trunk shortened and its neck
- * lengthened (XENO_TRUNK, XENO_NECK), nothing else scaled.
- */
 /**
  * How much smaller its head is than before 2026-12-09 (the user, 2026-12-09: head 0.365 H to match
  * the reference proportions): HEAD_K in skin/xeno.ts, and the skin on the head joint (the neck's
@@ -18,6 +12,13 @@ import { XENO_ARM, XENO_FORE, XENO_NECK, XENO_SHIN, XENO_THIGH, XENO_TRUNK } fro
 export const HEAD_SHRINK = 0.85;
 /** How much lower again the neck's top runs into the smaller skull, against HEAD_SHRINK. */
 export const NECK_TOP = 0.55;
+/**
+ * Per joint how the xenomorph's parts scale about it from the man's, as SCALE below (the user,
+ * 2026-12-08: its own skeleton, longer arms; XENO_ARM in rig.ts): its upper arms and forearms
+ * stretched along their bones, its thighs lengthened (XENO_THIGH), its shins shortened
+ * (XENO_SHIN), its trunk shortened (XENO_TRUNK) and its head smaller (HEAD_SHRINK); its neck the
+ * man's.
+ */
 export const SCALE_X: number[][] = (() => {
   const one = [1, 1, 1];
   const [arm, fore] = [
@@ -26,14 +27,11 @@ export const SCALE_X: number[][] = (() => {
   ];
   const side = [one, arm, fore, one];
   const leg = [[1, XENO_THIGH, 1], [1, XENO_SHIN, 1], one, one];
-  // Its trunk shorter and its neck longer (XENO_TRUNK, XENO_NECK, 2026-12-09).
-  const [trunk, neck] = [
-    [1, XENO_TRUNK, 1],
-    [1, XENO_NECK, 1],
-  ];
+  // Its trunk shorter (XENO_TRUNK, 2026-12-09).
+  const trunk = [1, XENO_TRUNK, 1];
   // Its height more: shrunk about the head joint, not the skull's middle, its top came out of it.
   const head = [HEAD_SHRINK, HEAD_SHRINK * NECK_TOP, HEAD_SHRINK];
-  return [one, trunk, trunk, neck, head, ...side, ...side, ...leg, ...leg, arm, arm];
+  return [one, trunk, trunk, one, head, ...side, ...side, ...leg, ...leg, arm, arm];
 })();
 
 /**

@@ -120,11 +120,11 @@ export const XENO_SHOULDER = 0.02;
 /**
  * Its trunk against the man's, up the spine, the chest, the neck's root and the collarbones (a
  * reference picture's ratios, 2026-12-09: the shoulder joint about 0.19 of its standing height over
- * the hip's, the man's 0.27), and its neck bone against his, longer by what the trunk lost less
- * what its higher hips gave (STAND_LIFT in xeno/data/stand.ts), so the crown stands as high as
- * before (the hitbox's height).
+ * the hip's, the man's 0.27; 0.7 so its shoulders' tops stand 0.24 of its height under its crown,
+ * its bust 0.2 of it, on the man's neck). Its neck is the man's (the user, 2026-12-09: a 2.1 then 3 times
+ * longer neck was "far too long, keep master's size").
  */
-export const [XENO_TRUNK, XENO_NECK] = [0.58, 3];
+export const XENO_TRUNK = 0.7;
 /**
  * Its thighs against the man's (a reference picture's ratios, 2026-12-09: the hip joint 0.55 of
  * its standing height over straight legs, the thigh 0.3 of it), along the man's bone.
@@ -134,7 +134,6 @@ const REST_X: Vec3[] = REST.map(v => [...v] as Vec3);
 for (const j of [JOINT.SPINE, JOINT.CHEST, JOINT.NECK, JOINT.CLAVICLE_L, JOINT.CLAVICLE_R]) {
   REST_X[j] = [REST[j][0], REST[j][1] * XENO_TRUNK, REST[j][2]];
 }
-REST_X[JOINT.HEAD] = REST[JOINT.HEAD].map(v => v * XENO_NECK) as Vec3;
 REST_X[JOINT.ARM_R] = [REST[JOINT.ARM_R][0] + XENO_SHOULDER, 0, 0];
 REST_X[JOINT.ARM_L] = [REST[JOINT.ARM_L][0] - XENO_SHOULDER, 0, 0];
 for (const j of [JOINT.FOREARM_L, JOINT.FOREARM_R]) {

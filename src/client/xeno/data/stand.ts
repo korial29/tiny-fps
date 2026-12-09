@@ -20,19 +20,12 @@ export const STAND_LIFT = 0.175;
  */
 // More predatory on the fifth pass (the user, 2026-12-08: the chest hunched over, the neck rising
 // out of it, the snout down and the dome's back up as the reference's; [0.14, -0.18, -0.16, 0.3]
-// before). On its longer neck (XENO_NECK in rig.ts, 2026-12-09, a reference picture's side view):
-// the chest less hunched so the shoulders stand high (40 degrees, 53 before), the neck leaning 55
-// degrees forward out of it, the head on it as it comes (the dome lying back, the snout down);
-// [0.14, -0.27, -0.04, -0.02] before, [0.05, -0.27, 0.4, -0.45] tried (the neck a pole).
-// The neck and the head 0.4 further back and down than that since the prowl's own lean the
-// neck forward by as much (PROWL_NECK, 2026-12-09): standing, the pose as it was.
-export const STAND_BEND = [0.05, -0.05, 0, -0.4];
-/**
- * The prowl's neck and head bends about their x, under STAND_BEND: on its longer neck (XENO_NECK in
- * rig.ts, 2026-12-09) the neck leans forward out of the chest on the move, its head turned back up
- * to look ahead ([0.06, -0.16] on the shorter neck: a pole standing up out of its chest).
- */
-export const PROWL_NECK = [-0.34, 0.24];
+// before). After a reference picture's side view (the user, 2026-12-09: the skull lying back over
+// the shoulders, the man's short neck hidden under it): the chest less hunched so the shoulders
+// stand high (34 degrees, 53 before), the neck near upright out of it, the head tipped well down
+// so the dome reaches back over the shoulders and the tubes; [0.14, -0.27, -0.04, -0.02] before,
+// [0.05, -0.05, -0.4, 0] on a 3 times longer neck (the user: "far too long").
+export const STAND_BEND = [0.05, 0.05, 0.2, -0.75];
 /**
  * The upper arms' share of the way to hanging (the prowl's 0.45), how far forward they hang and
  * how far out, beside the thighs (against 1 down).
@@ -47,8 +40,8 @@ export const PROWL_NECK = [-0.34, 0.24];
 // elbow 0.1 m ahead of the shoulder; 0.06 before).
 export const STAND_HANG = [0.95, 0.45, 0.3];
 /** The elbows' bend, the forearms hanging nearly straight, the claws by the thighs. */
-// 0.08 on 2026-12-09 (the reference's fingertips 0.25 m ahead of the elbow; 0.06 before).
-export const STAND_ELBOW = 0.08;
+// 0.03 on 2026-12-09 (the reference's fingertips 0.15 m ahead of the elbow; 0.06 before).
+export const STAND_ELBOW = 0.03;
 /** Its breath: how far the chest lifts, radians, and its period, seconds. */
 export const STAND_BREATH = [0.03, 3.4];
 /** Its weight shifted from foot to foot: how far the hips go, metres, how far they roll, and the period. */

@@ -5,12 +5,12 @@ import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { MOVE, MOVES } from '../gait/moves';
 import { createGait } from '../gait/create';
-import { JOINT as J, JOINTS, rest, solve, turn } from '../rig';
+import { JOINT as J, JOINTS, SKELETON, rest, solve, turn } from '../rig';
 import { KIND } from '../face/features';
 import { REGION } from '../skin/head';
 import { ARM_0, ARM_X, TRUNK_X } from '../skin/xeno';
 import { ARM_BANDS } from '../skin/data/arm';
-import { beast, body, skin } from '../skin/pose';
+import { BINDS, beast, body, skin } from '../skin/pose';
 import { animate } from '../soldier/animate';
 import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
@@ -128,7 +128,9 @@ describe('its pieces', () => {
     // head joint; down the back, behind the chest.
     const s = beast(3);
     const back = Array.from({ length: s.v.length / 6 }, (_, i) => s.v.slice(i * 6, i * 6 + 3));
-    expect(back.some(([x, y, z]) => Math.abs(x) < 0.03 && y > 1.6 && z > 0.08)).toBe(true);
+    // (1.6 m up on the man's trunk; its own is shorter, XENO_TRUNK, 2026-12-09.)
+    const nape = BINDS[SKELETON.XENO][J.HEAD][1] - 0.02;
+    expect(back.some(([x, y, z]) => Math.abs(x) < 0.03 && y > nape && z > 0.08)).toBe(true);
     expect(back.some(([, y, z]) => Math.abs(y - S.pos[J.CHEST][1]) < 0.05 && z > 0.12)).toBe(true);
     // The stinger's point is the last vertex: behind at rest, hooked up; a lash brings it over the
     // head and down in front of it.

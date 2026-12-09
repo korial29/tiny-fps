@@ -35,6 +35,18 @@ describe('pose-report on the poses and clips of every class', () => {
     expect(Object.keys(KNOWN).filter(k => !keys.has(k))).toEqual([]);
   });
 
+  // The backpedal, the crouch-walk and the roll keep their ankles and hips in range.
+  it('has no ankle or hip entry in the backpedal, crouch-walk and roll', () => {
+    const left = Object.entries(KNOWN)
+      .filter(([key]) => ['back', 'crouch', 'roll'].includes(key.split(' ')[1]))
+      .flatMap(([key, line]) =>
+        Object.keys(parse(line))
+          .filter(k => /^(ankle|hip)\./.test(k))
+          .map(k => `${key}: ${k}`),
+      );
+    expect(left).toEqual([]);
+  });
+
   // The feet stay over the floor after the clips the gait lays over the stride (gait/floor.ts):
   // the only foot entry left in these moves is one xeno slide frame, 6.5 cm under.
   it('keeps the feet within 7 cm of the floor in the jump, landing, vault and slide', () => {

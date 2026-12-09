@@ -20,6 +20,7 @@ import {
   kneePole,
   limb,
   low,
+  roll,
 } from './maths';
 import { FALLS, FK, IDENT, MOVE, MOVES, SIT, SWIM_PITCH, fk, keyed, tipped } from './moves';
 import {
@@ -53,6 +54,7 @@ import { landPose } from './land';
 import { vaultPose } from './vault';
 import { ledgeHips, ledgeRow } from './ledge';
 import { floorPose } from './floor';
+import { ANKLE_UP } from './data/floor';
 
 /** The sines of the ankle's turn in and out: past them a leg's lean tips the foot (build()). */
 const [SIN_IN, SIN_OUT] = [Math.sin(ANKLE_IN), Math.sin(ANKLE_OUT)];
@@ -72,20 +74,43 @@ const leg = (me: State, f: Foot, n: number, hip: Vec3, pw: Quat, hinge: Vec3) =>
   const lz = f.z - hip[2];
   const short = Math.max(0, SHORT - Math.sqrt(lx * lx + ly * ly + lz * lz));
   const at: Vec3 = [f.x, f.y - short, f.z];
-  const [a, b] = limb(hip, at, kneePole(hinge, me.yaw, fy, n ? 1 : -1, hip, at));
+  const pole = kneePole(hinge, me.yaw, fy, n ? 1 : -1, hip, at);
+  let [a, b] = limb(hip, at, pole);
   const [j, side] = n ? [J.THIGH_R, 1] : [J.THIGH_L, -1];
-  rot[j] = mul(inv(pw), a);
-  rot[j + 1] = mul(inv(a), b);
   // In the air the foot's pitch is against the world, whatever the shin does: with the knee
   // folded and the shin thrown back it came up flat against the shin (the user, 2026-11-30:
   // an unnatural angle). An ankle bends no further than FLEX toward the shin: past it the foot
   // goes with the shin. Not a planted foot, which the floor holds.
-  const shin = turn(b, me.REST[j + 2]);
-  const back = Math.atan2(shin[0] * Math.sin(fy) + shin[2] * Math.cos(fy), -shin[1]);
+  let shin = turn(b, me.REST[j + 2]);
+  let back = Math.atan2(shin[0] * Math.sin(fy) + shin[2] * Math.cos(fy), -shin[1]);
+  let th = f.th;
+  // A planted foot under a shin that leans past the ankle's bend (a deep crouch's foot left
+  // behind) comes up onto its ball, the heel off the floor; the ankle rises as it rolls. So does
+  // one leaving the floor, for as long as its toes still push (tw), and then it lifts on its own.
+  const push = f.on ? 1 : f.tw;
+  if (push > 0 && th + back > ANKLE_UP[1]) {
+    for (let r = 0; r < 2; r++) {
+      const t = Math.min(f.th, ANKLE_UP[1] - back);
+      const [d0, y0] = roll(th);
+      const [d1, y1] = roll(t);
+      th = t;
+      at[0] -= Math.sin(fy) * (d1 - d0) * push;
+      at[1] += (y1 - y0) * push;
+      at[2] -= Math.cos(fy) * (d1 - d0) * push;
+      [a, b] = limb(hip, at, pole);
+      shin = turn(b, me.REST[j + 2]);
+      back = Math.atan2(shin[0] * Math.sin(fy) + shin[2] * Math.cos(fy), -shin[1]);
+    }
+  }
+  rot[j] = mul(inv(pw), a);
+  rot[j + 1] = mul(inv(a), b);
   // Not near the floor either, where the toes it turns down would go through it (a step
   // taken standing): the limit comes in over the first CLEAR metres the ankle rises.
   const up = ease((f.y - f.tg - SOLE) / CLEAR);
-  const th = f.on ? f.th : f.th + (Math.min(f.th, FLEX - back) - f.th) * (1 - f.tw) * up;
+  th = f.on ? th : th + (Math.min(th, FLEX - back) - th) * (1 - f.tw) * up;
+  // Nor ever past the ankle's bend, near the floor or not: the foot that left a deep crouch's
+  // floor on its ball goes on from there.
+  th = Math.min(th, ANKLE_UP[1] - back);
   // A leg that leans out or in further than the ankle turns tips the foot onto its edge.
   // The sole's across is (cos fy, 0, -sin fy) whatever its pitch; the shin's up is -shin.
   const sole = mul(axis(Y, fy), axis(X, th));
@@ -98,7 +123,7 @@ const leg = (me: State, f: Foot, n: number, hip: Vec3, pw: Quat, hinge: Vec3) =>
         (Math.asin(clamp(tip, -1, 1)) - clamp(Math.asin(clamp(tip, -1, 1)), -ANKLE_OUT, ANKLE_IN))
       : 0;
   rot[j + 2] = mul(inv(b), edge ? mul(sole, axis(Z, edge)) : sole);
-  rot[j + 3] = axis(X, f.th < 0 ? -f.th * f.tw : 0);
+  rot[j + 3] = axis(X, th < 0 ? -th * f.tw : 0);
 };
 
 export const build = (me: State) => {

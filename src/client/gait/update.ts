@@ -37,7 +37,7 @@ import { vaultOn } from './vault';
 import { ledgeOn, standing } from './ledge';
 import type { World } from '../../shared/world';
 import type { State } from './state';
-import { BULGE, KEEP_SIDE, LATERAL, STRAFE_GAP } from './data/moves';
+import { BACK_TD, BACK_TO, BULGE, KEEP_SIDE, LATERAL, STRAFE_GAP } from './data/moves';
 
 const WIDE_REACH = LATERAL * LATERAL - 1;
 /**
@@ -258,6 +258,10 @@ export const update = (
   me.P.s *= 1 - 0.2 * me.odd;
   me.P.lift *= 1 - 0.2 * me.odd;
   me.P.aa *= 1 - 0.5 * me.odd;
+  // Backward, the foot lands on its ball and leaves over its heel (BACK_TD, BACK_TO).
+  const rev = going * clamp(-ahead / Math.max(me.v, 1e-3));
+  me.P.td += (BACK_TD - me.P.td) * rev;
+  me.P.to += (BACK_TO - me.P.to) * rev;
   // A stumble takes quick catching steps; along a wall a sprinter's cadence, from the speed
   // alone (wallrun.ts).
   const cadence = wr

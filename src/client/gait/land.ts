@@ -8,14 +8,26 @@ import { channel, cue, length, sample, tick } from '../clip/clip';
 import type { Cue } from '../clip/clip';
 import { LEAP_W } from '../clip/data';
 import { EYE_ROLL } from '../clip/eye';
-import { CHIN, CHIN_TUCK, HARD_BODY, PLANT, PLANT_AT, ROLL_BODY, SKIN, TUMBLE } from '../clip/land';
+import {
+  CHIN,
+  CHIN_TUCK,
+  HARD_BODY,
+  PLANT,
+  PLANT_AT,
+  ROLL_BODY,
+  SKIN,
+  TUCK_TRUNK,
+  TUMBLE,
+} from '../clip/land';
 import { inv } from '../body/constants';
 import { reach } from '../body/reach';
 import { JOINT as J, JOINTS, axis, mul, slerp, solve, turn } from '../rig';
 import type { Vec3 } from '../mesh';
+import type { Quat } from '../rig';
 import { span } from '../shape/ease';
 import { X, Y, Z, ease } from './maths';
-import { FK, fk } from './moves';
+import { FK, PELVIS_LEAN, fk } from './moves';
+import { HIP_UP } from './data/floor';
 import { mirror } from './leap';
 import type { State } from './state';
 
@@ -89,6 +101,7 @@ export const landPose = (me: State) => {
   }
   const { rot } = me.out;
   const to = fk(row);
+  tuck(to, row);
   for (const j of FK) {
     const w = j == J.PELVIS || j >= J.THIGH_L ? legs : j == J.SPINE || j == J.CHEST ? trunk : arms;
     rot[j] = slerp(rot[j], to[j], w);
@@ -147,6 +160,25 @@ export const landPose = (me: State) => {
   if (l.kind == LANDING.HARD) {
     plant(me, l, arms);
   }
+};
+
+/**
+ * The hips folded no further than they go (HIP_UP): fk() puts a share of the lean in the pelvis,
+ * tipped forward, which took the tucked thigh 30 degrees past it. The pelvis tips back instead,
+ * the lower back rounding over it as far as the trunk bends (TUCK_TRUNK), the chest where it
+ * was; what is still past the hip comes off the thigh.
+ */
+const tuck = (to: Quat[], c: number[]) => {
+  const fold = c[1] * PELVIS_LEAN;
+  const over = Math.max(c[3], c[5]) + fold - HIP_UP;
+  if (over <= 0) {
+    return;
+  }
+  const d = Math.min(over, Math.max(0, TUCK_TRUNK - c[1] * (1 - PELVIS_LEAN)));
+  to[J.PELVIS] = mul(to[J.PELVIS], axis(X, d));
+  to[J.SPINE] = mul(to[J.SPINE], axis(X, -d));
+  to[J.THIGH_L] = axis(X, Math.min(c[3] + fold - d, HIP_UP));
+  to[J.THIGH_R] = axis(X, Math.min(c[5] + fold - d, HIP_UP));
 };
 
 /** The hard landing's head, as a share of the roll's chin tuck: up, not down. */

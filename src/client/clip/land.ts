@@ -48,6 +48,12 @@ export const CHIN_TUCK = [0.5, 0.35, 0.7];
  */
 export const TUMBLE = [0.6, 0.95];
 /**
+ * Radians the trunk (the spine and the chest on the pelvis) may bend forward when a landing's tuck
+ * tips the pelvis back to keep the hips in their range (gait/land.ts tuck()): 77 degrees, inside
+ * a man's 90 (pose/report/data.ts HUMAN).
+ */
+export const TUCK_TRUNK = 1.35;
+/**
  * Metres the skin stands off each joint (the floor stays under it, gait/land.ts): the trunk's, the
  * limbs', the toes', and the head's base, which the tucked head covers: it stays off the floor.
  */

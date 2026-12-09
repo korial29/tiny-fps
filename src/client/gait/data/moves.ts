@@ -163,3 +163,9 @@ export const THROW = 1.6;
 export const [LATERAL, STRAFE_GAP, BULGE] = [1.3, 0.2, 0.1];
 /** The least a stepping foot lands out to its own side of the hips' middle, metres (update.ts). */
 export const KEEP_SIDE = 0.05;
+/**
+ * The foot's pitch (radians, toes up positive) at touchdown and as it leaves the floor, walking
+ * backward: the forward stride played back, onto the ball first and off over the heel. With the
+ * forward stride's toe-off, the front foot pushed off pointed 95 degrees down its shin.
+ */
+export const [BACK_TD, BACK_TO] = [-0.3, 0.15];

@@ -41,6 +41,15 @@ export const modelCams = (view = {}) => {
     // A played move close from his right, level with its start: the right hand's plant on a vault.
     yardr: { orbit: { away: 3, fov: 32, deg: -90, eye: 1.2, at: 0.9, level: true } },
     yardtop: { orbit: { away: 7, fov: 30, deg: 90, eye: 3.2, at: 1.9, level: true } },
+    // A wall-run (the wall on his right) followed at his height: from his left, the lean out and
+    // the legs against the wall; and from behind on his left, the far foot and the hand on the wall.
+    wallside: { orbit: { away: 4.5, fov: 30, deg: 90, eye: 1.1, at: 0.9 } },
+    wallback: { orbit: { away: 3.5, fov: 34, deg: 150, eye: 1.4, at: 0.7 } },
+    // From ahead on his left, low: the wall-side foot's sole on the wall's face.
+    wallfront: { orbit: { away: 3, fov: 34, deg: 30, eye: 0.6, at: 0.6 } },
+    // A landing followed at his height, from ahead on his left: the crouch, the planted hand, the
+    // free arm against the face and the sky.
+    landside: { orbit: { away: 3.5, fov: 34, deg: 40, eye: 1.1, at: 0.7 } },
   };
 };
 

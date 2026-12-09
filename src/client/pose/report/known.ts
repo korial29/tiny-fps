@@ -6,8 +6,7 @@
 export const KNOWN: Record<string, string> = {
   'marine slide kit': 'wrist.L ulnar 25; wrist.L extend 8',
   'marine land kit': 'wrist.R ulnar 20; wrist.R extend 6',
-  'marine wallrun kit':
-    'ankle.L dorsi 39; ankle.R dorsi 32; ankle.R invert 21; hip.L flex 20; hip.R flex 17; ankle.L invert 13; shin.R in thigh.L 6.6',
+  'marine wallrun kit': 'hip.L flex 20; hip.R flex 17; shin.R in thigh.L 6.5',
   'marine climb kit': 'hip.R flex 13',
   'ninja walk kit': 'hip.R flex 7',
   'ninja sprint kit': 'forearm.L in chest 1.2',
@@ -18,11 +17,10 @@ export const KNOWN: Record<string, string> = {
     'forearm.L in chest 11.9; forearm.L in belly 11.5; hand.L in belly 8.5; hand.L in chest 5.5',
   'ninja vault kit': 'forearm.R pronate 43; shoulder.L across 40',
   'ninja wallrun kit':
-    'ankle.L dorsi 39; shoulder.R across 36; ankle.R dorsi 32; hip.L flex 21; ankle.R invert 21; forearm.L pronate 20; hip.R flex 17; ankle.L invert 13; forearm.R in chest 12.1; shoulder.L back 8; shin.R in thigh.L 6.6',
+    'shoulder.R across 36; hip.L flex 20; forearm.L pronate 20; hip.R flex 17; forearm.R in chest 12.1; shoulder.L back 8; shin.R in thigh.L 6.5',
   'astronaut slide kit': 'wrist.L ulnar 25; wrist.L extend 8',
   'astronaut land kit': 'wrist.R ulnar 20; wrist.R extend 6',
-  'astronaut wallrun kit':
-    'ankle.L dorsi 39; ankle.R dorsi 32; ankle.R invert 21; hip.L flex 20; hip.R flex 17; ankle.L invert 13; shin.R in thigh.L 6.6',
+  'astronaut wallrun kit': 'hip.L flex 20; hip.R flex 17; shin.R in thigh.L 6.5',
   'astronaut climb kit': 'hip.R flex 13',
   'xeno idle kit': 'clavicle.L elev 6; clavicle.R elev 6',
   'xeno walk kit': 'hip.R flex 25; hip.L flex 22',
@@ -33,17 +31,13 @@ export const KNOWN: Record<string, string> = {
   'xeno vault kit': 'hip.R flex 26; knee.L flex 7',
   'xeno land kit': 'hip.R flex 29; hip.L flex 25; knee.L flex 6',
   'xeno wallrun kit':
-    'ankle.L dorsi 44; ankle.R dorsi 37; hip.L flex 20; hip.R flex 17; ankle.R invert 11; shin.R in thigh.L 3.9',
+    'hip.L flex 20; hip.R flex 17; ankle.L dorsi 8; ankle.R dorsi 6; shin.R in thigh.L 3.9',
   'xeno climb kit': 'hip.R flex 26; hip.L flex 19',
   'hunter roll kit': 'forearm_r under 5.8',
   'hunter land kit': 'wrist.R ulnar 8',
-  'hunter wallrun kit':
-    'ankle.L dorsi 39; ankle.R dorsi 32; ankle.R invert 21; hip.L flex 20; hip.R flex 17; ankle.L invert 13; shin.R in thigh.L 6.6',
+  'hunter wallrun kit': 'hip.L flex 20; hip.R flex 17; shin.R in thigh.L 6.5',
   'hunter climb kit': 'hip.R flex 12',
   'marine idle rail': 'wrist.L ulnar 6',
   'marine run rail': 'trunk twist 6',
   'marine jump rail': 'trunk twist 6; wrist.L ulnar 6',
-  'marine jump flak': 'wrist.R ulnar 16',
-  'marine run rocket': 'wrist.R ulnar 7',
-  'marine jump rocket': 'wrist.R ulnar 9',
 };

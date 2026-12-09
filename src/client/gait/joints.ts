@@ -7,11 +7,15 @@ import { axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { inv } from '../body/constants';
 import { EXTEND, FLEX, RADIAL, ULNAR } from '../body/data/wrist';
-import { DORSI } from './data/joints';
+import { DORSI, SOLE_IN, SOLE_OUT } from './data/joints';
 import { clamp, unit } from './maths';
+
+const [SIN_IN, SIN_OUT] = [Math.sin(SOLE_IN), Math.sin(SOLE_OUT)];
 
 /** The ball of the foot from the ankle, in the foot's frame (the rig's toe joint, REST[TOE]). */
 export const BALL: Vec3 = [0, -0.04, -0.13];
+/** The foot's long line, heel to toes, in its frame. */
+const LONG: Vec3 = [0, 0, -1];
 
 /** The turn that takes the unit `a` onto the unit `b`. */
 const onto = (a: Vec3, b: Vec3): Quat => {
@@ -44,8 +48,50 @@ export const wristIn = (hand: Quat, fore: Vec3, sd: number): Quat => {
  * `shin`, radians (0 within): the toes' line (its -z, the rest's 17 degrees under it) up from the
  * shin's frame.
  */
-export const dorsiOver = (foot: Quat, shin: Quat): number => {
-  const d = turn(mul(inv(shin), foot), BALL);
+export const dorsiOver = (foot: Quat, shin: Quat): number => dorsiPast(mul(inv(shin), foot));
+
+/** dorsiOver() of the foot turned `L` on its shin. */
+export const dorsiPast = (L: Quat): number => {
+  const d = turn(L, BALL);
   const up = Math.atan2(d[1], -d[2]) - Math.atan2(BALL[1], -BALL[2]);
   return Math.max(0, up - DORSI);
+};
+
+/** The angle `v` within ±π. */
+const wrap = (v: number) => Math.atan2(Math.sin(v), Math.cos(v));
+
+/**
+ * The foot turned `L` on its shin (side `sd`, -1 the left) brought within the ankle's tilt
+ * (SOLE_IN, SOLE_OUT): the least roll of the foot about its own long line, so that the toes'
+ * line, and the ankle's flexion with it, stay as they were. The sole tips with the shin's lean.
+ */
+export const soleIn = (L: Quat, sd: number): Quat => {
+  const x = turn(L, [1, 0, 0]);
+  const a = sd * x[1];
+  const t = a > SIN_OUT ? SIN_OUT : a < -SIN_IN ? -SIN_IN : a;
+  if (t === a) {
+    return L;
+  }
+  // The foot's long line in the shin's frame, and its across turned a quarter about it.
+  const f = turn(L, LONG);
+  const b = sd * cross(f, x)[1];
+  const phi = Math.atan2(b, a);
+  const d = Math.acos(clamp(t / Math.hypot(a, b), -1, 1));
+  // Of the two rolls that put the tilt on its bound, the smaller.
+  const [g0, g1] = [wrap(phi + d), wrap(phi - d)];
+  return mul(axis(f, Math.abs(g0) < Math.abs(g1) ? g0 : g1), L);
+};
+
+/**
+ * The sole's rim in the foot's frame (the shoe's, about): its half width, its depth under the
+ * ankle, the heel's corners and its back, the ball's corners along the foot.
+ */
+const RIM = [0.045, -0.06, 0.07, 0.09, -0.15];
+
+/** How far the sole of the foot turned `foot` (world) reaches along `n` (unit) from the ankle. */
+export const reachOf = (foot: Quat, n: Vec3): number => {
+  // `n` in the foot's frame.
+  const [nx, ny, nz] = turn(inv(foot), n);
+  const side = RIM[0] * Math.abs(nx);
+  return RIM[1] * ny + Math.max(RIM[2] * nz + side, RIM[3] * nz, RIM[4] * nz + side);
 };

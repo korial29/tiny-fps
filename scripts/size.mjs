@@ -318,7 +318,9 @@ const LAZY = {
   // 144,781 B measured in CI, with room for CI noise; the user's agreement, 2026-12-09).
   // 145,664 B: +512 B for the hands' grips (soldier/carry.ts, body/wield.ts hinged(), the vault hand; 145,154 B
   // measured in CI, 2 B over 145,152 B; the user's agreement, 2026-12-09).
-  weapons: 145_664,
+  // 146,432 B: +768 B for the wall-run ankle, hard-landing arm and hip-fire wrist fixes (146,087 B
+  // measured in CI, with room for CI noise; the user's agreement, 2026-12-09).
+  weapons: 146_432,
   // Highline's look (highline/highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
   // 16,128 B: its traffic in too, the cars drawn each frame (city/traffic.ts; 16,063 B measured,

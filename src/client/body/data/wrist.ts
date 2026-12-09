@@ -17,3 +17,6 @@ export const ULNAR = (25 * Math.PI) / 180;
  * looking down, 2026-12-08), all of it from 45 degrees down.
  */
 export const WRIST_FROM = (45 * Math.PI) / 180;
+
+/** How far past RADIAL and ULNAR poleWithin() lets a wrist go before it turns the elbow. */
+export const SLACK = (5 * Math.PI) / 180;

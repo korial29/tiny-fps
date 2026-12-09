@@ -6,10 +6,12 @@ import type { Quat } from '../rig';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import { arms } from '../weapons/kit';
 import { SOLE, TAU, X, Y, Z, clamp, frame, inv, limb, lin, palmOn, perp, unit } from './maths';
-import { BALL, dorsiOver, wristIn } from './joints';
+import { BALL, dorsiOver, dorsiPast, reachOf, soleIn, wristIn } from './joints';
+import { PLAYER_R } from '../../shared/constants/core';
 import { MOVE, SIT, tipped } from './moves';
 import { W } from './constants';
 import { SLIDE_FOOT } from './data/slide';
+import { ON_WALL } from '../clip/wallrun';
 import { ledgeGoals } from './ledge';
 import type { State } from './state';
 
@@ -100,6 +102,8 @@ export const reach = (me: State) => {
       ]);
     });
   }
+  // The goals on a wall: their feet keep the ankle in its range (soleIn() below).
+  const walled = [goals.length, 0];
   [-1, 1].forEach(s => {
     // A wall jump lets go of the wall (wallGoals()): its own pose has the push (kick.ts).
     const w = sw(s < 0 ? MOVE.WALL_L : MOVE.WALL_R);
@@ -107,6 +111,9 @@ export const reach = (me: State) => {
       wallGoals(me, s, w, pel, goals);
     }
   });
+  walled[1] = goals.length;
+  /** The way to the wall run along. */
+  const way: Vec3 = [me.wn[0], 0, me.wn[1]];
   const slide = sw(MOVE.SLIDE);
   if (slide > 0.002) {
     // Side-on (the user, 2026-12-08, after Mirror's Edge): the left leg out ahead and across, its
@@ -190,6 +197,29 @@ export const reach = (me: State) => {
     const flat = back ? Math.hypot(...back) : 1;
     // A flat hand's fingers lead the way its goal's point.
     let end = mul(inv(qb), back ? palmOn(qb, back, turn(o, [0, -1, 0])) : o);
+    if (!arm && g >= walled[0] && g < walled[1]) {
+      // A sole on a wall tipped further than the ankle turns over the shin's lean rolls back
+      // within it (joints.ts); one on the wall's face stays on it: the ankle goes in toward the
+      // wall as far as the roll took the sole's rim off it.
+      const sd = j == J.FOOT_L ? -1 : 1;
+      const rolled = soleIn(end, sd);
+      if (rolled !== end) {
+        const r0 = reachOf(o, way);
+        o = mul(qb, rolled);
+        const at = t[0] - me.at[0];
+        if (at * way[0] + (t[2] - me.at[2]) * way[2] + r0 > PLAYER_R - ON_WALL) {
+          t = lin(t, 1, way, r0 - reachOf(o, way));
+          [qa, qb] = solveTo(t);
+        }
+        // The shin moved with the ankle: what is still past its tilt, without moving it again.
+        end = soleIn(mul(inv(qb), o), sd);
+      }
+      // Off it, swung through, the toes point down rather than fold past the ankle's bend.
+      const over = dorsiPast(end);
+      if (over > 0) {
+        end = mul(end, axis(X, -over));
+      }
+    }
     if (kept && !arm) {
       // A foot folded past the ankle's reach turns on its ball, toes down (or off the wall), the
       // ankle moved so that the ball stays where it was.

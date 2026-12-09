@@ -18,6 +18,7 @@ import { SOUND } from './sounds';
 import { STEP_OF, SURFACE } from './surface/data';
 import { surfaceAt } from './surface';
 import { dropOf, landing } from './surface/land';
+import { createWind } from './wind';
 
 export interface Foley {
   /** The own player as drawn (undefined before the first snapshot), what its live steps did, and its body's footsteps so far. */
@@ -81,7 +82,7 @@ export const createFoley = (
     STEP_OF[world ? surfaceAt(world, p.x, p.y, p.z) : SURFACE.STONE];
   /** Whether p's feet are in the water. */
   const wet = (p: PlayerState) => water !== undefined && p.y < water - 0.05;
-  const wind = a.loop(SOUND.WIND);
+  const wind = createWind(a);
   const scrape = a.loop(SOUND.SCRAPE);
   const swim = a.loop(SOUND.SWIM);
   /** Footfalls of the own player so far. */
@@ -164,9 +165,7 @@ export const createFoley = (
       if (hit.ev & EV.LAND) {
         land(p, hit.fall);
       }
-      // Wind from 4 m/s to 16: a run is nearly silent, a dash or a long fall roars.
-      const u = clamp((Math.hypot(p.vx, p.vy, p.vz) - 4) / 12);
-      wind.set(0.55 * u ** 1.5, 0.6 + 0.9 * u);
+      wind(p);
       const v = clamp(speedOf(p) / 9);
       scrape.set(p.mode === MODE.SLIDE ? 0.2 + 0.5 * v : 0, 0.8 + 0.4 * v);
     },

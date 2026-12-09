@@ -248,6 +248,7 @@
   "src/client/sfx/sounds.test.ts": 1.5,
   "src/client/sfx/vehicles.test.ts": 0.4,
   "src/client/sfx/weapons.test.ts": 0.4,
+  "src/client/sfx/wind/wind.test.ts": 0,
   "src/client/shape/fingerprint.test.ts": 0,
   "src/client/shape/mirror.test.ts": 0,
   "src/client/shape/sinhash.test.ts": 0,

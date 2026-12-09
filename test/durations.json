@@ -106,6 +106,7 @@
   "src/client/hud/create.rover.test.ts": 0.4,
   "src/client/hud/create.test.ts": 0.2,
   "src/client/hud/create.title.test.ts": 0.9,
+  "src/client/hud/hurtdir/css.test.ts": 0,
   "src/client/hud/hurtdir/logic.test.ts": 0,
   "src/client/hud/loading.test.ts": 0,
   "src/client/hud/lobby.test.ts": 1.3,

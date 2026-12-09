@@ -28,6 +28,8 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   // Seated, the move keys are the rover's: no strafe leans the view.
   fx.update(me, seat ? 0 : ctl.keys, dt, hit, body.phase, [ctl.yaw, ctl.pitch]);
   hud.hurt(fx.hurt);
+  // The damage arcs turn with the eased eye and the look; a down or absent player has none.
+  hud.hurtArcs(dt, eye[0], eye[2], ctl.yaw, !!me && !me.down);
   hud.fury(!!me?.fury);
   hud.glare(fx.glare);
   // A ninja's smoke greys the view of whoever is in it.

@@ -270,4 +270,16 @@ export const SOUND = {
   STEP_SAND: 139,
   STEP_DUST: 140,
   LAND_HEAVY: 141,
+  /**
+   * A shot bursting on the world, by what it struck (layers/impacts.ts; the user, 2026-12-09):
+   * stone's dry crack and grit, metal's bright ping and inharmonic ring, wood's hollow knock,
+   * glass's short high tink, cloth's muffled thud, and sand's soft hiss-puff (the moon's dust plays
+   * it pitched up).
+   */
+  IMPACT_STONE: 142,
+  IMPACT_METAL: 143,
+  IMPACT_WOOD: 144,
+  IMPACT_GLASS: 145,
+  IMPACT_SOFT: 146,
+  IMPACT_SAND: 147,
 } as const;

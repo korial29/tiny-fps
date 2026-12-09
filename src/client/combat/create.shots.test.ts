@@ -7,6 +7,7 @@ import { createCombat } from '.';
 import { aimed, focus, tip } from '../gun/held';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
+import { IMPACT } from '../sfx/surface/data';
 import { VIEW, WORLD, mk, player, setup } from './testing';
 
 describe('the recoil', () => {
@@ -54,13 +55,13 @@ describe('the recoil', () => {
     frame(player({ shots: 1 }), [him(1, 1)]);
     expect(ids().slice(-2)).toEqual([SOUND.FURY, SOUND.LASER]);
     // Without it, the shot alone.
-    // (His ball now bursts within three frames, so its splash may follow the shot's sound.)
+    // (His ball now bursts within three frames, so its splash and impact may follow the shot's sound.)
     const n = ids().length;
     frame(player({ shots: 1 }), [him(2, 0)]);
     expect(
       ids()
         .slice(n)
-        .filter(i => i !== SOUND.SPLASH),
+        .filter(i => i !== SOUND.SPLASH && i !== SOUND.IMPACT_STONE),
     ).toEqual([SOUND.LASER]);
     expect(ids().filter(i => i === SOUND.FURY)).toHaveLength(2);
   });
@@ -230,7 +231,14 @@ describe('the own shots', () => {
     }
     expect(orbs()).toEqual([]);
     expect(reds).toEqual([true]);
-    expect(audio.play).toHaveBeenLastCalledWith(SOUND.SPLASH, bursts[0], 2.3, 0.6);
+    // On the wall, a little lower: the stone's impact plays under it.
+    expect(audio.play).toHaveBeenCalledWith(
+      SOUND.SPLASH,
+      bursts[0],
+      2.3 + IMPACT.SPLASH_ON_FACE,
+      0.6,
+    );
+    expect(audio.play.mock.lastCall?.[0]).toBe(SOUND.IMPACT_STONE);
   });
 
   it('fly at PLASMA_SPEED onto the look line, and burst on the wall it meets, with the zap there', () => {
@@ -258,8 +266,8 @@ describe('the own shots', () => {
     expect(bursts).toHaveLength(1);
     expect(bursts[0][2]).toBeCloseTo(-20 + PLASMA_R, 6);
     expect(orbs()).toEqual([]);
-    expect(ids()).toEqual([SOUND.LASER, SOUND.SPLASH]);
-    expect(audio.play).toHaveBeenLastCalledWith(SOUND.SPLASH, bursts[0], 0, 1);
+    expect(ids()).toEqual([SOUND.LASER, SOUND.SPLASH, SOUND.IMPACT_STONE]);
+    expect(audio.play).toHaveBeenCalledWith(SOUND.SPLASH, bursts[0], IMPACT.SPLASH_ON_FACE, 1);
   });
 
   it('start at the muzzle in the camera, kicked and shaken with it', () => {

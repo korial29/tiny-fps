@@ -135,6 +135,16 @@ export const INFLATE = -0.53;
 // calves and ankle, down there it is a rather big cylinder"): the calf swelling high under the
 // knee, then tapering fast into a lean tendon-like lower shin (0.082, 0.058, 0.054, 0.056 and 0.053
 // deep below the calf before).
+/**
+ * The shin's arch back (the user, 2026-12-09, a reference of the lower leg: "the legs are no
+ * longer arched backward", a C from the knee down to the foot): its sections' middles moved back
+ * by up to [depth, metres] between the heights [from, to] on the man's rest leg, none at the ends.
+ */
+export const SHIN_ARCH = [0.055, 0.52, 0.15];
+const arch = (h: number) =>
+  h < SHIN_ARCH[1] && h > SHIN_ARCH[2]
+    ? SHIN_ARCH[0] * Math.sin((Math.PI * (SHIN_ARCH[1] - h)) / (SHIN_ARCH[1] - SHIN_ARCH[2]))
+    : 0;
 export const LEG_SECTIONS: number[][] = [
   [0.9, 0.074, 0.004, 0.068, 0.1, 0.3],
   [0.85, 0.079, 0.004, 0.076, 0.104, 0.6],
@@ -155,7 +165,7 @@ export const LEG_SECTIONS: number[][] = [
   // 2026-12-08, eleventh pass: not two rods at a corner; xeno/ankle.ts). The rings at 0.115 and
   // 0.085 went down straight to a dome before.
   [0.15, 0.1, -0.015, 0.025, 0.032, 2],
-];
+].map(([h, x, z, ...r]) => [h, x, z - arch(h), ...r]);
 /**
  * The muscles over the leg's sections (LEG_X's bulge): [height, its half spread; angle round from
  * the front, radians, outward positive, its half spread; how much the section's radius grows

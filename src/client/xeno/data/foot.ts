@@ -98,13 +98,16 @@ export const TOES_X = [
   [-0.034, 0.058, 0.024, 0.01],
 ];
 export const TOE_ARCH = 1;
-export const TOE_FAN = 0.12;
+// Side by side as a man's, barely fanned (0.12 before, 2026-12-09).
+export const TOE_FAN = 0.04;
 /**
  * Its nails (the user, 2026-12-09: short, tapered, a little hooked, dark tips): on each toe's top at
  * its end, [reach past the tip against the toe's radius, how far down the point hooks toward the
  * floor against it, root width against it], the last share of their length CLAW_TIP-dark.
  */
-export const TOE_NAIL = [1.9, 0.8, 0.7];
+// Lying on the toes' tops, a short point past each (the user, 2026-12-09, on [1.9, 0.8, 0.7]: the
+// toes "strangely arranged", a comb of nails sticking out ahead).
+export const TOE_NAIL = [0.9, 0.6, 0.75];
 export const NAIL_DARK = 0.45;
 /**
  * The heel behind the knuckle, on the toe joint: out of the bone's back, sloping down to a pad

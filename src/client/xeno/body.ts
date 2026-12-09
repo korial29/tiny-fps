@@ -278,6 +278,7 @@ export const hips = (out: Out, at: Vec3, q: Quat, lod: number) => {
 };
 
 export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
+  // In its chitin's colour, as the rest of it (the user, 2026-12-09; SINEW, lighter, before).
   const n = SIDES[1][lod];
   // On the spine joint, two more under the cage (FLOATING), shorter, not reaching round to the
   // front; many, close together (CAGE): a row every 3 cm.
@@ -340,7 +341,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
         pts,
         pts.map((_, k) => RIB_R[0] + RIB_R[1] * Math.sin((Math.PI * k) / K) ** 0.7),
         n,
-        SINEW,
+        CHITIN_X,
         -1,
         true,
         // They run across the back and the front: steadied by the up axis.
@@ -383,7 +384,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
             radii.push(0.006);
           }
         });
-        strand(out, at, q, pts, radii, n, SINEW, -1, true, [1, 0, 0]);
+        strand(out, at, q, pts, radii, n, CHITIN_X, -1, true, [1, 0, 0]);
       }
     }
   }
@@ -403,7 +404,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
       bone,
       [0.004, 0.009, 0.011, 0.012, 0.006],
       n,
-      SINEW,
+      CHITIN_X,
     );
   }
 };

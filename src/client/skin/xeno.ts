@@ -250,9 +250,15 @@ export const ARM_X = remake(
     // The upper arm's swell a third of that and the forearm's under the elbow (the user, 2026-12-09:
     // only the forearm muscular; 0.08 about 1.245 and 0.07 about 1.06 before).
     const meat = 0.03 * g(1.245, 0.05) * (1 - top) + 0.05 * g(1.12, 0.045);
-    r[3] *= 0.58 + 0.28 * top + meat + 0.18 * g(1.175, 0.028) + 0.1 * g(0.965, 0.02);
-    r[4] *= 0.6 + 0.28 * top + meat + 0.13 * g(1.17, 0.028) + 0.06 * g(0.965, 0.02);
+    // Thinner, the wrist fine (the user, 2026-12-09: "the arms thinner, refine the wrists"; 0.58
+    // and 0.6, the wrist's knobs 0.1 and 0.06 out, before).
+    r[3] *= 0.52 + 0.3 * top + meat + 0.18 * g(1.175, 0.028) - 0.06 * g(0.955, 0.03);
+    r[4] *= 0.54 + 0.3 * top + meat + 0.13 * g(1.17, 0.028) - 0.08 * g(0.955, 0.03);
     r[2] -= 0.005 * g(1.165, 0.025);
+    // The wrist slim into the hand, no cuff round it (the user, 2026-12-09: refine the wrists).
+    const wrist = 1 - 0.12 * g(0.95, 0.05);
+    r[3] *= wrist;
+    r[4] *= wrist;
     // Muscular (pass 20, the user 2026-12-08: "the model is muscular"): the deltoid, the upper arm
     // and the forearm thicker (ARM_MASS).
     const mass = ARM_MASS.reduce((k, [h, w, m]) => k + m * g(h, w), 1);

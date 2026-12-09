@@ -59,7 +59,9 @@ export const STAND_PITCH = -0.08;
 // 2026-12-08: "the knees are too close together: an awkward, ridiculous posture"; the
 // reference's legs stand parallel under the hips, the knees over the feet).
 // 0.05 ahead on 2026-12-09 (-0.15 before): its hips over its heels, as the reference's.
-export const STAND_FEET = [0.12, 0.05];
+// 0 later that day (the user's lower-leg reference: arched back as a C): the knee further ahead
+// of the arched shin (SHIN_ARCH).
+export const STAND_FEET = [0.12, 0];
 /**
  * How far the knees turn in toward each other standing, against 1 ahead (the user, 2026-12-08,
  * after the reference's front view: the knees a little in, not straight rods).
@@ -70,8 +72,8 @@ export const STAND_KNEE_IN = 0.04;
 /** How much less the foot is tipped up standing than FOOT_UP, radians: a slanting metatarsal. */
 // 0.47 on 2026-12-09 (-0.2 before): the knee back toward the heel as the reference's, within 3 % of
 // its height; more puts the heel further behind the ball than the reference's and lifts the toes.
-// 0.43 on the longer shin (XENO_SHIN 0.88, later that day): the toes on the floor.
-export const STAND_TIP = 0.43;
+// 0.4 on the longer shin (XENO_SHIN 0.88) and arched (SHIN_ARCH), later that day: the toes on the floor.
+export const STAND_TIP = 0.4;
 /** How far the collarbones drop at the shoulder, radians: slumped, the hands reaching lower. */
 // 0.28 before; 0.38 on the third pass (2026-12-08) for lower hands on the man's arms, 0.3 since
 // the xenomorph has its own longer ones (SKELETON.XENO in rig.ts). 0.1 on 2026-12-09: the

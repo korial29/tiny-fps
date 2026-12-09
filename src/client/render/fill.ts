@@ -227,7 +227,10 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         flag(v, f, teamRgb(f.team), now, f.by && chests.get(f.by.id)),
       );
       tracer?.solids(v);
-      body?.whirl(v, eye, yaw, pitch);
+      // The own hands trail the look (Effects.hand): the body is posed with it, the sickle too.
+      // The menus' and the demo pages' lenses carry no hands: they hold still.
+      const [hy, hp, hr] = fx.hand ?? [0, 0, 0];
+      body?.whirl(v, eye, yaw + hy, pitch + hp);
       for (const p of crowd) {
         const { hook, reel } = runners.get(p.id)!;
         if (hook && hookIn(p)) {
@@ -250,11 +253,20 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           models.ninja.streak(v, p, r.reel);
         }
       }
-      body?.whirl(v, eye, yaw, pitch, true);
+      body?.whirl(v, eye, yaw + hy, pitch + hp, true);
       F.bodyAt = v.length;
       bodyPieces.length = 0;
       body?.chain(tracer?.chain(body.id));
-      body?.draw(v, eye, yaw, pitch, fx.roll, rgb(colors.get(body.id) ?? '#888'), bodyPieces, vp);
+      body?.draw(
+        v,
+        eye,
+        yaw + hy,
+        pitch + hp,
+        fx.roll + hr,
+        rgb(colors.get(body.id) ?? '#888'),
+        bodyPieces,
+        vp,
+      );
       if (body) {
         // Where its hands are: their skin's grain is drawn on them (VERT's `Hh`).
         P.uni('uniformMatrix4fv', 'Hh', false, body.palms);

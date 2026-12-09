@@ -1,3 +1,4 @@
+import { lcgSigned } from '../../shared/maths/rng';
 import { RATE } from './synth';
 import { SOUND } from './sounds';
 
@@ -126,8 +127,7 @@ export const scream = (c: Cry = HIS): Float32Array => {
   let top = 0;
   // Each formant's two past inputs and outputs, a band-pass biquad of 0 dB at its peak.
   const z = c.F.map(() => [0, 0, 0, 0]);
-  let seed = c.seed;
-  const rand = () => ((seed = (Math.imul(seed, 1103515245) + 12345) | 0) >>> 0) / 2 ** 31 - 1;
+  const rand = lcgSigned(c.seed);
   let phase = 0;
   let last = 0;
   let odd = 1;
@@ -204,9 +204,8 @@ export const scream = (c: Cry = HIS): Float32Array => {
 export const radio = (): Float32Array => {
   const n = Math.round(6.1 * RATE);
   const out = new Float32Array(n);
-  let seed = 90;
   /** In [-1, 1). */
-  const rand = () => ((seed = (Math.imul(seed, 1103515245) + 12345) | 0) >>> 0) / 2 ** 31 - 1;
+  const rand = lcgSigned(90);
   const chance = (p: number) => rand() * 0.5 + 0.5 < p;
   // The hiss's band (two one-pole filters) and reception (its level, where it heads and the samples
   // before it heads elsewhere), the crackle's decaying burst, the whistle's phase; the growl's two

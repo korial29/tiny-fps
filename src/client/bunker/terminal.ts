@@ -5,16 +5,13 @@
 import { BUNKER, CEIL, ZED } from '../../shared/beach';
 import { knob } from '../../shared/station';
 import type { StationDef } from '../../shared/station';
-import { sinHash } from '../shape/sinhash';
+import { sinHash2 } from '../shape/sinhash';
 import { rounded as slab } from './round';
 import type { Out } from '../station/kit';
 import { SCREEN } from './screen';
 import { BEIGE, CABINET, DARK, DESK, GLASS, KEY, LAMPS, REEL, TOP, YELLOW } from './data/drawn';
 
 const MID = ZED / 2;
-
-/** A small hash in [0, 1): which lamps of the cabinets are lit. */
-const hash = (i: number, j: number) => sinHash(i * 91.7 + j * 47.3);
 
 /** A cabinet of tape reels against the east wall, z0 to z1, facing -x. */
 const cabinet = (o: Out, x: number, z0: number, z1: number, y: number) => {
@@ -29,7 +26,7 @@ const cabinet = (o: Out, x: number, z0: number, z1: number, y: number) => {
   }
   for (let k = 0; k < 6; k++) {
     const z = z0 + 0.12 + ((z1 - z0 - 0.24) * k) / 5;
-    const h = hash(x + z0, k);
+    const h = sinHash2(x + z0, k);
     const [rgb, layer] = h < 0.6 ? [LAMPS[Math.floor(h * 5) % 3], -2] : [DARK, -1];
     slab(o, [x - 0.72, y + 1.05, z - 0.03], [x - 0.7, y + 1.11, z + 0.03], rgb, layer);
     slab(o, [x - 0.72, y + 0.85, z - 0.02], [x - 0.7, y + 0.95, z + 0.02], DARK);

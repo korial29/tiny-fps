@@ -7,3 +7,6 @@ export const sinHash = (x: number) => {
   const h = Math.sin(x) * 43758.5453;
   return h - Math.floor(h);
 };
+
+/** The hash of the lattice point (i, j) of the stations' and bunkers' screens and panels. */
+export const sinHash2 = (i: number, j: number) => sinHash(i * 91.7 + j * 47.3);

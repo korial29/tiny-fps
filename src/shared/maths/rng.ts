@@ -27,3 +27,10 @@ export const lcg = (seed: number) => (): number => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 4294967296;
 };
+
+/**
+ * A sequence in [-1, 1) from `seed`: the linear congruential generator of the C library (times
+ * 1103515245, plus 12345, modulo 2³²), for the voices' and the hiss's noise.
+ */
+export const lcgSigned = (seed: number) => (): number =>
+  ((seed = (Math.imul(seed, 1103515245) + 12345) | 0) >>> 0) / 2 ** 31 - 1;

@@ -6,7 +6,7 @@ import { arms } from '../weapons/kit';
 import { SOLE, TAU, X, Y, Z, clamp, frame, inv, limb, lin, perp, unit } from './maths';
 import { BALL, dorsiOver, wristIn } from './joints';
 import { MOVE, SIT, tipped } from './moves';
-import { UP, W } from './constants';
+import { W } from './constants';
 import { SLIDE_FOOT } from './data/slide';
 import { ledgeGoals } from './ledge';
 import type { State } from './state';

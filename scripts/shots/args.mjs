@@ -11,6 +11,8 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
   --frames N --fps 60   motion: N consecutive frames per camera, as GIFs and a frame strip
   --speed 7             motion: the runner's speed in m/s (0: on the spot)
   --set a:1,b:2         PlayerState fields for the runner (over the target's own)
+  --move <name>         play a pose-report move (vault, slide, climb, jump...) in its yard, real physics
+  --warmup 60           motion: frames played before the first one kept (1 for a move from its start)
   --sheet-only <runDir> rebuild the sheet from a run's renders (refused when stale)
   --static <dir>        serve this built folder instead of Vite's dev server
   --port <n>            port of the server (default 5199)`;

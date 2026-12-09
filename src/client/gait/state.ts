@@ -1,7 +1,8 @@
 import type { PlayerState } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, RESTS, rest } from '../rig';
-import type { Foot, Seat } from './types';
+import type { Floor, Foot, Seat } from './types';
+import type { World } from '../../shared/world';
 import { ARM_M, FORE_M } from './maths';
 import type { Key } from './moves';
 import { MOVE, MOVES } from './moves';
@@ -94,6 +95,9 @@ export interface State {
   ledge: Ledge;
   /** The wall-run's entry under way (clip/wallrun.ts ENTRY): its play head from the first foot on the wall. */
   wallIn: Cue;
+  /** The last update's world and floor, which keep the feet over it after every clip (floor.ts). */
+  world: World | undefined;
+  floor: Floor | undefined;
 }
 
 export const createState = (bow: number, kind: number, fidgets: boolean, own = false): State => {
@@ -236,5 +240,7 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
     vault: createVault(),
     ledge: createLedge(),
     wallIn: cue(),
+    world: undefined,
+    floor: undefined,
   };
 };

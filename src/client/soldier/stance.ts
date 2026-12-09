@@ -60,7 +60,7 @@ const ANKLE = [
   FOOT_TIP[1] * Math.sin(FOOT_UP) - FOOT_TIP[2] * Math.cos(FOOT_UP),
 ];
 
-const prowl = (pose: Pose, s: ReturnType<typeof solve>, p: PlayerState): Pose => {
+const prowl = (pose: Pose, s: ReturnType<typeof solve>, p: PlayerState, slid = 0): Pose => {
   const rot = pose.rot.slice();
   const X: Vec3 = [1, 0, 0];
   // Bent, but not squat (the user, 2026-11-15): the neck clear. The head a little lower than the
@@ -86,7 +86,14 @@ const prowl = (pose: Pose, s: ReturnType<typeof solve>, p: PlayerState): Pose =>
   if (p.mode != MODE.GROUND && p.mode != MODE.CROUCH) {
     return q;
   }
-  q.hips = [pose.hips[0], pose.hips[1] + 0.06, pose.hips[2]];
+  // Out of a slide the crouch comes in as the slide's legs go (Gait.slid): its legs, still
+  // folded under, are not reached onto their balls at once.
+  const k = 1 - slid;
+  if (k < 0.002) {
+    return q;
+  }
+  const was = q.rot.slice();
+  q.hips = [pose.hips[0], pose.hips[1] + 0.06 * k, pose.hips[2]];
   const t = solve(q);
   const [fx, , fz] = basis(pose.yaw, 0)[2];
   for (const [thigh, foot, toe] of [
@@ -106,6 +113,11 @@ const prowl = (pose: Pose, s: ReturnType<typeof solve>, p: PlayerState): Pose =>
     );
     q.rot[foot] = mul(q.rot[foot], axis(X, -FOOT_UP));
     q.rot[toe] = mul(q.rot[toe], axis(X, FOOT_UP));
+  }
+  if (k < 1) {
+    for (let j = J.THIGH_L; j <= J.TOE_R; j++) {
+      q.rot[j] = slerp(was[j], q.rot[j], k);
+    }
   }
   return q;
 };
@@ -215,7 +227,7 @@ export const stance = (r: Runner) => {
   if (r.look?.role === ROLE.XENO && !lying) {
     // On all fours in a sprint and on a wall, which leaves nothing of the prowl once it is all in.
     if (!fours) {
-      pose = prowl(pose, solve(pose), p);
+      pose = prowl(pose, solve(pose), p, r.gait.slid);
     }
     // Its head still down at his a while after the kill (FEAST.FEED), lifted slowly at the end;
     // turned to him all along, whatever the player looks at.

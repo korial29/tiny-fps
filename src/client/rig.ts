@@ -170,3 +170,24 @@ export const solve = (p: Pose): { pos: Vec3[]; rot: Quat[] } => {
   }
   return { pos, rot };
 };
+
+/**
+ * solve() of the joints `js` alone, each after its parent, which is among them (the legs: the
+ * pelvis, then the thighs down): the world positions and rotations of those, the others left out.
+ */
+export const solveOnly = (p: Pose, js: readonly number[]): { pos: Vec3[]; rot: Quat[] } => {
+  const pos: Vec3[] = [];
+  const rot: Quat[] = [];
+  const root = axis([0, 1, 0], p.yaw);
+  const REST = p.rest ?? RESTS[0];
+  for (const j of js) {
+    const up = PARENT[j];
+    const base = up < 0 ? root : rot[up];
+    rot[j] = mul(base, p.rot[j]);
+    const off = j === 0 ? (REST[0].map((v, i) => v + p.hips[i]) as Vec3) : REST[j];
+    const o = turn(base, off);
+    const from = up < 0 ? p.at : pos[up];
+    pos[j] = [from[0] + o[0], from[1] + o[1], from[2] + o[2]];
+  }
+  return { pos, rot };
+};

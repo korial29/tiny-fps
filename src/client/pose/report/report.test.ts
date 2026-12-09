@@ -34,4 +34,22 @@ describe('pose-report on the poses and clips of every class', () => {
     const keys = new Set(MATRIX.map(keyOf));
     expect(Object.keys(KNOWN).filter(k => !keys.has(k))).toEqual([]);
   });
+
+  // The feet stay over the floor after the clips the gait lays over the stride (gait/floor.ts):
+  // the only foot entry left in these moves is one xeno slide frame, 6.5 cm under.
+  it('keeps the feet within 7 cm of the floor in the jump, landing, vault and slide', () => {
+    const feet = Object.entries(KNOWN).flatMap(([key, line]) =>
+      ['jump', 'land', 'vault', 'slide'].includes(key.split(' ')[1])
+        ? Object.entries(parse(line))
+            .filter(
+              ([k]) =>
+                /^(foot\.|toe_)/.test(k) &&
+                /(heel|ball|under)$/.test(k.split(' ').slice(0, -1).join(' ')),
+            )
+            .filter(([, v]) => v > 7)
+            .map(([k, v]) => `${key}: ${k} ${v}`)
+        : [],
+    );
+    expect(feet).toEqual([]);
+  });
 });

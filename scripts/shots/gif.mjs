@@ -21,8 +21,13 @@ const palette = frames => {
         return;
       }
       for (let c = 0; c < 3; c++) {
-        const vs = b.map(k => chan(k, c));
-        const score = (Math.max(...vs) - Math.min(...vs)) * b.reduce((n, k) => n + hist[k], 0);
+        // A loop, not a spread: a busy picture has more colours than a call takes arguments.
+        let [lo, hi] = [Infinity, -Infinity];
+        for (const k of b) {
+          const v = chan(k, c);
+          [lo, hi] = [Math.min(lo, v), Math.max(hi, v)];
+        }
+        const score = (hi - lo) * b.reduce((n, k) => n + hist[k], 0);
         if (score > bestScore) {
           [best, bestScore, bestC] = [i, score, c];
         }
@@ -151,7 +156,12 @@ export const encodeGif = (frames, delays) => {
     }
     const d = delays[n];
     out.push(0x21, 0xf9, 4, 4, d & 255, d >> 8, 0, 0);
-    out.push(0x2c, 0, 0, 0, 0, w & 255, w >> 8, h & 255, h >> 8, 0, 8, ...lzw(idx), 0);
+    out.push(0x2c, 0, 0, 0, 0, w & 255, w >> 8, h & 255, h >> 8, 0, 8);
+    // Pushed byte by byte: a busy frame's data is more than a call takes arguments.
+    for (const b of lzw(idx)) {
+      out.push(b);
+    }
+    out.push(0);
   });
   out.push(0x3b);
   return Buffer.from(out);

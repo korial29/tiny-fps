@@ -19,9 +19,18 @@ import { locate } from './locate';
 
 /**
  * Adds a route's legs from `start` as links: a jump with the run up to it, a slide; the runs
- * between are the mesh's. With `toll`, the first is a crossing's (see Edge.toll).
+ * between are the mesh's. With `toll`, the first is a crossing's (see Edge.toll). With `drops`, a
+ * run from one floor onto another is a link too: a drop the mesh has no portal for.
  */
-const links = (nav: Nav, w: World, start: Vec3, legs: Leg[], route = -1, toll = false): void => {
+const links = (
+  nav: Nav,
+  w: World,
+  start: Vec3,
+  legs: Leg[],
+  route = -1,
+  toll = false,
+  drops = false,
+): void => {
   let at = start;
   legs.forEach((l, k) => {
     const next = legs[k + 1];
@@ -31,10 +40,10 @@ const links = (nav: Nav, w: World, start: Vec3, legs: Leg[], route = -1, toll = 
     const run = legs[k - 1]?.k === 'go' && l.k === 'leap' && l.sprint;
     // A run-up's start: the run before the jump left `at` where it was.
     const from = at;
-    if (l.k !== 'go') {
+    if (l.k !== 'go' || drops) {
       const [i] = locate(nav, w, from);
       const [j] = locate(nav, w, end(l));
-      if (i >= 0 && j >= 0) {
+      if (i >= 0 && j >= 0 && (l.k !== 'go' || i !== j)) {
         const tricky =
           l.k === 'hang' ||
           (l.k === 'leap' &&
@@ -186,9 +195,12 @@ const build = (w: World, climbs: boolean): Nav => {
         links(nav, w, z([sx, sy, sz]), r.out.map(f), k);
         links(nav, w, z(r.mid), r.in.map(f), k);
       });
-      // The spur up to the ring and its double damage: nobody's route. So are Hell's islets and
-      // their pickups; the crust's stair back up is the mesh's own.
+      // The spur up to the ring and its double damage, and down from it: nobody's route. The drop
+      // off the crown's arc onto the skull has no portal (the arc does not touch it), and without
+      // it a bot on the ring had no way off (#713). So are Hell's islets and their pickups; the
+      // crust's stair back up is the mesh's own.
       links(nav, w, z(CROWN.from), CROWN.up.map(f));
+      links(nav, w, z(end(CROWN.up.at(-1)!)), CROWN.down.map(f), -1, false, true);
       for (const { from, legs } of ISLETS) {
         links(nav, w, z(from), legs.map(f));
       }

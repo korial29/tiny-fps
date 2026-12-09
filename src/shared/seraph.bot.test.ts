@@ -10,6 +10,7 @@ import { move, spawn } from './physics';
 import { decodeSnapshot } from './protocol/decode';
 import { Room } from './room';
 import { WAYS } from './routes/seraph';
+import { FURY } from './seraph/halo';
 import { KEY as MAP, LEVEL, MID, SERAPH, ZED } from './seraph';
 import { EV, FLAG, MODE } from './types';
 import type { Conn, FlagState, PlayerState } from './types';
@@ -180,6 +181,18 @@ describe('SERAPHFALL, a bot alone with the real physics', () => {
       }
     });
   }
+
+  it('comes down off the Halo’s ring, from the double damage or either end of its arcs (#713)', () => {
+    // The ring had no way down on the mesh: a bot that went up for the double damage stood there.
+    for (const team of [0, 1]) {
+      for (const from of [FURY, [63, LEVEL.halo, 111], [63, LEVEL.halo, 89]] as Vec3[]) {
+        const f = flight(0, team, 60, { from });
+        expect([team, ...from, f.put]).toEqual([team, ...from, false]);
+        expect(f.hard).toBeLessThanOrEqual(FALL_SAFE);
+        expect(f.seconds).toBeLessThan(40);
+      }
+    }
+  });
 
   it('carries the flag home from the other camp by the quickest way, unhurt, whatever its own route', () => {
     for (const team of [0, 1]) {

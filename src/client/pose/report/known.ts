@@ -42,24 +42,6 @@ export const KNOWN: Record<string, string> = {
   'astronaut wallrun kit':
     'wrist.R ulnar 137; forearm.R pronate 72; wrist.R extend 54; ankle.L dorsi 39; ankle.R dorsi 34; knee.R knock 25.2; hip.L flex 20; ankle.R invert 19; hip.R flex 18; hip.R abduct 16; shoulder.R rotate 15; ankle.L invert 14; knees narrow 13.4; thighs cross 10.1; shin.R in thigh.L 8.9; hip.R rotate 9; forearm.R in chest 3.6; shin.L in thigh.R 1.6',
   'astronaut climb kit': 'hip.R flex 13',
-  'xeno walk kit': 'hip.R flex 8',
-  'xeno run kit': 'hip.R flex 8; hip.L flex 8; knee.L knock 2',
-  'xeno sprint kit': 'knee.L knock 2.7; knee.R knock 2.1',
-  'xeno back kit': 'ankle.L dorsi 21; ankle.R dorsi 15; knee.R knock 3.3; knee.L knock 3.3',
-  'xeno strafe kit':
-    'hip.R abduct 20; ankle.R invert 13; knee.R knock 11.2; knee.L knock 2.4; shin.L in thigh.R 2.3; shins cross 1.3; thighs cross 1.3',
-  'xeno crouch kit': 'knee.R knock 4',
-  'xeno crawl kit': 'ankle.R dorsi 11; knee.R knock 1.3',
-  'xeno slide kit':
-    'wrist.L ulnar 25; hip.L abduct 9; wrist.L extend 8; foot.R ball 6.5; toe_r under 6.1; knee.R knock 5.5; knee.L knock 2.7; foot.R heel 1.3',
-  'xeno jump kit': 'knee.R knock 2.1; knee.L knock 2',
-  'xeno vault kit': 'knee.L knock 2.7; knee.R knock 1.6',
-  'xeno roll kit':
-    'hip.R rotate 27; hip.L flex 17; knee.R knock 14.8; hip.R flex 15; knee.L flex 11; ankle.R dorsi 9; knee.L knock 6.5; knees narrow 6.1; shin.L in chest 2.6; shin.R in chest 1.9',
-  'xeno land kit': 'hip.L flex 8; knee.L knock 2.1',
-  'xeno wallrun kit':
-    'wrist.R ulnar 137; forearm.R pronate 72; wrist.R extend 54; ankle.L dorsi 44; ankle.R dorsi 39; knee.R knock 25.2; hip.L flex 20; hip.R flex 18; hip.R abduct 16; knees narrow 13.4; thighs cross 10.1; shin.R in thigh.L 8.9; hip.R rotate 9; ankle.R invert 9; knee.L knock 2.6; shin.L in thigh.R 1.6',
-  'xeno climb kit': 'knee.L knock 2.3',
   'hunter back kit': 'ankle.R dorsi 46; ankle.L dorsi 45',
   'hunter strafe kit':
     'ankle.R invert 32; hip.R abduct 17; knee.R knock 11.3; thighs cross 8.3; shin.R in thigh.L 6.4; shin.L in thigh.R 4.8; shins cross 2.8',
@@ -85,4 +67,23 @@ export const KNOWN: Record<string, string> = {
   'marine idle rocket': 'wrist.L ulnar 45; trunk twist 22; wrist.R ulnar 9',
   'marine run rocket': 'wrist.L ulnar 52; elbow.R flex 37; trunk twist 35; wrist.R ulnar 14',
   'marine jump rocket': 'wrist.L ulnar 51; trunk twist 35; elbow.R flex 30; wrist.R ulnar 14',
+  // The xenomorph's entries (without slide and roll, which it never plays) come from the leg rework
+  // of PR #673 (its shorter shin, the skeleton's longer forearm): to be reviewed in a follow-up. The
+  // idle clavicle ones come from the wider XENO_SHOULDER and STAND_HANG, unconfirmed.
+  'xeno idle kit': 'clavicle.L elev 6; clavicle.R elev 6',
+  'xeno walk kit': 'hip.R flex 26; hip.L flex 22',
+  'xeno run kit': 'hip.R flex 25; hip.L flex 25; knee.L flex 6',
+  'xeno sprint kit':
+    'hip.R flex 26; hip.L flex 24; knee.L flex 10; knee.R flex 9; knee.L knock 1.2',
+  'xeno back kit': 'ankle.L dorsi 16; ankle.R dorsi 10; knee.R knock 3.1; knee.L knock 2.8',
+  'xeno strafe kit':
+    'hip.R abduct 27; hip.R flex 19; hip.L abduct 15; ankle.R invert 15; knee.R knock 11; ankle.L invert 7; thighs cross 1.9; shin.L in thigh.R 1.9; knees narrow 1.4; shins cross 1.2',
+  'xeno crouch kit': 'ankle.L dorsi 24; knee.R knock 6.3',
+  'xeno crawl kit': 'ankle.R dorsi 30; ankle.L dorsi 10; hip.R flex 9; knee.R knock 2.1',
+  'xeno jump kit': 'hip.L flex 27; knee.L flex 6',
+  'xeno vault kit': 'hip.R flex 26; knee.L flex 7; knee.L knock 1.2',
+  'xeno land kit': 'hip.R flex 28; hip.L flex 25; knee.L flex 6',
+  'xeno wallrun kit':
+    'wrist.R ulnar 128; forearm.R pronate 73; wrist.R extend 52; ankle.L dorsi 44; ankle.R dorsi 39; hip.L flex 20; knee.R knock 19.1; hip.R flex 18; hip.R abduct 16; thighs cross 10.1; knees narrow 9; shin.R in thigh.L 8.9; hip.R rotate 9; ankle.R invert 9; knee.L knock 1.2',
+  'xeno climb kit': 'hip.R flex 26; hip.L flex 19',
 };

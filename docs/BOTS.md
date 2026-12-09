@@ -203,8 +203,8 @@ Judged on 16 matches of 8 minutes, each reseeded (a scratch copy of the bench): 
 The bench as it is, 6 matches: 1.0 captures and 28 blocks on master, 2.33 and 27.2 after. Highline
 equal to master match for match. Half the remaining blocks are saber locks on the back (the Hunters
 of both teams meet on the Halo); bots that held their cuts so as never to lock made no more
-captures and were dropped. The issue's 45 blocks a match were Highline's: `BOTMATCH_MAP=seraph` is
-no map's key, and the bench now fails on it.
+captures and were dropped. The 45 blocks a match measured after #712 were most likely Highline's (37.5 there on the same
+bench): `BOTMATCH_MAP=seraph` is no map's key and played Highline; the bench now fails on it.
 
 ## The flak shotgun (the user, 2026-12-01)
 

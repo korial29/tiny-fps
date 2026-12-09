@@ -127,6 +127,15 @@ matches of 8 minutes (`BOTMATCH_MINUTES=8`) on the affected map, against master,
 when the gap is within the noise and the decision depends on it (the user, 2026-12-06: the 24
 matches of 16 minutes took too long).
 
+Start with 6 matches (`BOTMATCH=6`) and stop there when the result is clear: the gap in mean
+captures a match, branch against master or red against blue, is more than twice its noise (the
+standard error of the per-match difference), or one side wins every match. Go to 12 only
+otherwise. Judge on the captures, flags taken and falls a match, per team when a team bias is in
+question, not on the wins: a match gives several captures but a single winner, so the wins need
+far more matches to separate a lean from chance. The first 8 matches are distinct; match n+8
+replays match n, so 12 matches are 8 distinct ones (the user, 2026-12-09: fewer matches, stop
+early when the answer is clear).
+
 Sources: [UT2004 bot internal variables](<https://wiki.beyondunreal.com/UE2:Bot_internal_variables_(UT2004)>),
 [UT2003 AI for level designers](https://www.zx.net.nz/mirror/unreal.epicgames.com/ut2ai.htm),
 [CTFSquadAI](https://beyondunrealwiki.github.io/pages/ctfsquadai.html),

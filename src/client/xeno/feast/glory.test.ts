@@ -49,6 +49,14 @@ describe('a glory kill drawn', () => {
       bursts += +(n >= FEAST.GORE[1]);
     },
   };
+  /**
+   * Its runner in its prowl, standing upright held off (Runner.stand, the user 2026-12-08): the
+   * kill and the meal are played over the prowl, and come back to it, as before the upright stance.
+   */
+  const prowled = (r: Runner) => {
+    r.stand = [0, r.t];
+    return r;
+  };
   const frames = (book: Map<number, Runner>, ps: PlayerState[], n: number) => {
     for (let k = 0; k < n; k++) {
       animate(book, ps, 1 / 60, undefined, tracer, undefined, undefined, looks);
@@ -59,9 +67,9 @@ describe('a glory kill drawn', () => {
     const book = new Map();
     const free = [state(XENO, {}), state(PREY_ID, { z: -1, yaw: Math.PI })];
     frames(book, free, 2);
-    const low = stance(book.get(XENO)).s.pos[J.PELVIS][1];
+    const low = stance(prowled(book.get(XENO))).s.pos[J.PELVIS][1];
     // In its guard the hips sit a little behind the feet.
-    const back = stance(book.get(XENO)).s.pos[J.PELVIS][2];
+    const back = stance(prowled(book.get(XENO))).s.pos[J.PELVIS][2];
     const locked = [
       state(XENO, { lock: 30, foe: PREY_ID }),
       state(PREY_ID, { z: -1, yaw: Math.PI, lock: 30, foe: XENO }),
@@ -78,7 +86,7 @@ describe('a glory kill drawn', () => {
     thighs.forEach(t => expect([Math.abs(t[0]), t[2]]).toEqual([FEAST.GRIP[1], -1]));
     expect(book.get(XENO).mount).toBe(1);
     expect(book.get(PREY_ID).mount).toBe(1);
-    const on = stance(book.get(XENO)).s;
+    const on = stance(prowled(book.get(XENO))).s;
     // Up on him: its claws over his shoulders, its head over his.
     const [cx, ct, cy] = FEAST.CLAWS;
     expect(dist(on.pos[J.HAND_L], [-cx, cy, -1 + ct])).toBeLessThan(0.02);
@@ -101,8 +109,8 @@ describe('a glory kill drawn', () => {
     expect(book.get(XENO).mount).toBeLessThan(0.7);
     frames(book, after, Math.round((FEAST.DROP / 2) * 60) + 2);
     expect(book.get(XENO).mount).toBe(0);
-    expect(stance(book.get(XENO)).s.pos[J.PELVIS][1]).toBeCloseTo(low, 1);
-    expect(stance(book.get(XENO)).s.pos[J.PELVIS][2]).toBeCloseTo(back, 1);
+    expect(stance(prowled(book.get(XENO))).s.pos[J.PELVIS][1]).toBeCloseTo(low, 1);
+    expect(stance(prowled(book.get(XENO))).s.pos[J.PELVIS][2]).toBeCloseTo(back, 1);
   });
 
   it('keeps its head down at his after the kill, chewing, turned to him, and lifts it slowly once the camera is back in the eye', () => {
@@ -112,7 +120,7 @@ describe('a glory kill drawn', () => {
     const from = (a: number[], b: number[]) =>
       2 * Math.acos(Math.min(1, Math.abs(a.reduce((d, v, i) => d + v * b[i], 0))));
     const neck = () => {
-      const s = stance(book.get(XENO)!).s;
+      const s = stance(prowled(book.get(XENO)!)).s;
       return mul(inv(s.rot[J.CHEST]), s.rot[J.HEAD]);
     };
     frames(book, [state(XENO, {}), state(PREY_ID, { z: -1, yaw: Math.PI })], 2);
@@ -138,7 +146,7 @@ describe('a glory kill drawn', () => {
       frames(book, after, 1);
       heads.push(neck());
       bend.push(from(heads[k], up));
-      const s = stance(book.get(XENO)!).s;
+      const s = stance(prowled(book.get(XENO)!)).s;
       ahead.push(turn(s.rot[J.PELVIS], [0, 0, -1])[2]);
       hips.push(s.pos[J.PELVIS][1]);
     }
@@ -174,7 +182,7 @@ describe('a glory kill drawn', () => {
       state(PREY_ID, { z: -1, yaw: Math.PI, lock: 3, foe: XENO }),
     ];
     frames(book, locked, 2);
-    const on = stance(book.get(XENO)!).s.pos[J.PELVIS];
+    const on = stance(prowled(book.get(XENO)!)).s.pos[J.PELVIS];
     const held = stance(book.get(PREY_ID)!).s;
     const after = [
       state(XENO, {}),
@@ -184,7 +192,7 @@ describe('a glory kill drawn', () => {
     const his: ReturnType<typeof solve>[] = [];
     for (let k = 0; k < 60; k++) {
       frames(book, after, 1);
-      its.push(stance(book.get(XENO)!).s.pos[J.PELVIS]);
+      its.push(stance(prowled(book.get(XENO)!)).s.pos[J.PELVIS]);
       his.push(stance(book.get(PREY_ID)!).s);
     }
     // Its pelvis: up over where it was on him halfway through the hop, and back off him (+z).

@@ -85,8 +85,51 @@ REST_F[4] = [0, 0.095, 0];
   REST_F[13 + 4 * i] = [0.104 * s, -0.05, 0];
 });
 
-/** Each build's rest offsets (BUILD). */
-export const RESTS: Vec3[][] = [REST, REST_F];
+/**
+ * The skeletons, the indices of RESTS: the two builds' (BUILD, the same numbers) and the
+ * xenomorph's. A skeleton is only bone lengths: what reads a build as the woman (her hair, her
+ * head's scale, her face) keeps the build, the man's for the xenomorph (skeletonOf()).
+ */
+export const SKELETON = { MAN: BUILD.MALE, WOMAN: BUILD.FEMALE, XENO: 2 } as const;
+
+/**
+ * The xenomorph's own skeleton (the user, 2026-12-08: longer arms, the hands hanging at mid-thigh
+ * standing, after a reference sculpt): the man's, its upper arms XENO_ARM and its forearms
+ * XENO_FORE times as long, each along the man's bone, so every bone's way is the man's.
+ */
+export const [XENO_ARM, XENO_FORE] = [1.07, 1.3];
+/**
+ * Its shins against the man's (the user, 2026-12-08, sixth pass, after the reference's legs: a
+ * shorter shin slanting back to a high ankle, over a long metatarsal, FOOT_TIP in
+ * xeno/data/limbs.ts). The gait's leg maths keeps the man's lengths: the prowl (soldier/prowl.ts)
+ * reaches its legs again on any floor.
+ */
+export const XENO_SHIN = 0.72;
+/**
+ * How much further out its shoulder joints are than the man's, metres (the user, 2026-12-08: "I
+ * feel the arms should be shifted outward; in fact they are sunk too far into the body"): the
+ * upper arm starts outside the rib cage, hanging close by it, not splayed. 0.03 on pass 20g, less
+ * on 20h (the user, 2026-12-08: "un peu moins écartés", a little less spread).
+ */
+export const XENO_SHOULDER = 0.02;
+const REST_X: Vec3[] = REST.map(v => [...v] as Vec3);
+REST_X[JOINT.ARM_R] = [REST[JOINT.ARM_R][0] + XENO_SHOULDER, 0, 0];
+REST_X[JOINT.ARM_L] = [REST[JOINT.ARM_L][0] - XENO_SHOULDER, 0, 0];
+for (const j of [JOINT.FOREARM_L, JOINT.FOREARM_R]) {
+  REST_X[j] = REST[j].map(v => v * XENO_ARM) as Vec3;
+}
+for (const j of [JOINT.HAND_L, JOINT.HAND_R]) {
+  REST_X[j] = REST[j].map(v => v * XENO_FORE) as Vec3;
+}
+for (const j of [JOINT.FOOT_L, JOINT.FOOT_R]) {
+  REST_X[j] = REST[j].map(v => v * XENO_SHIN) as Vec3;
+}
+
+/** Each skeleton's rest offsets (SKELETON): the man's, the woman's, the xenomorph's. */
+export const RESTS: Vec3[][] = [REST, REST_F, REST_X];
+
+/** The skeleton of a runner of build `build` (BUILD), the xenomorph's whatever its build when `xeno`. */
+export const skeletonOf = (build: number, xeno = false): number => (xeno ? SKELETON.XENO : build);
 
 /** A pose: where the runner stands, how it faces, and each joint's rotation from its rest. */
 export interface Pose {
@@ -97,19 +140,19 @@ export interface Pose {
   hips: Vec3;
   /** Local rotation of each joint, relative to its rest, in its parent's frame. */
   rot: Quat[];
-  /** The rest offsets of its build (RESTS), the man's when absent. Copies of a pose keep it. */
+  /** The rest offsets of its skeleton (RESTS), the man's when absent. Copies of a pose keep it. */
   rest?: Vec3[];
 }
 
 export const IDENTITY: Quat = [0, 0, 0, 1];
 
-/** The rest pose at `at`, facing `yaw`. */
-export const rest = (at: Vec3 = [0, 0, 0], yaw = 0, build = 0): Pose => ({
+/** The rest pose at `at`, facing `yaw`, on the skeleton `skeleton` (SKELETON). */
+export const rest = (at: Vec3 = [0, 0, 0], yaw = 0, skeleton = 0): Pose => ({
   at,
   yaw,
   hips: [0, 0, 0],
   rot: Array.from({ length: JOINTS }, () => [...IDENTITY] as Quat),
-  ...(build ? { rest: RESTS[build] } : {}),
+  ...(skeleton ? { rest: RESTS[skeleton] } : {}),
 });
 
 /** a then b: the rotation b applied in a's frame. */

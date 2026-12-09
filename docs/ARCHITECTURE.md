@@ -1036,10 +1036,16 @@ floating ribs under it on the spine joint (`ribs()`, `low`), the breastbone sunk
 in the skin; collarbones sunk in it too, a ridge from the notch under the neck
 to each shoulder (`clavicles()`); six very dark grey pipes a side up the neck
 (`pipes()`, built each frame: each through points on the chest, the neck and the
-head, a smooth curve snaking round the neck, so it bends with it); three pairs
-of curved horns out of the back (`horns()`, `HORNS`: small low on the spine
-joint, larger up the chest's, rooted off the spine and turned out to the sides,
-clear of the head); spurs out of the elbows and the heels (`elbow()`, `heel()`);
+head, a smooth curve snaking round the neck, so it bends with it); two pairs
+of thick faceted tubes out of the upper back on the chest joint (`tubes()` in
+`xeno/tubes.ts`, `TUBES`: the upper pair longer, sweeping back and up to a blunt
+point, splayed wide, ridged near); no shell on the shoulders: they are the
+skin's own muscle (`ARM_X` and `TRUNK_X` in `skin/xeno.ts`, numbers in
+`skin/data/arm.ts`: a thick deltoid on the arm's loft and the trunk's
+shoulder, a trapezius up to the neck, long faceted bands grooved down the
+upper arm and the forearm on 16 and 32 sides near and close, a plain mass
+far), a short spur rising out of each shoulder's top-back on the chest joint
+(`peaks()` in `xeno/peak.ts`, so it stays up and back on all fours); spurs out of the elbows and the heels (`elbow()`, `heel()`);
 tendons down the shins (`sinews()`); ribbed windows (`windows()`, the user's
 pictures, 2026-11-17: a ribbed tube sunk in the limb between two bony cords,
 dark, `DIM` and `CORD`, the tubes' shade in their green for the shader), one on

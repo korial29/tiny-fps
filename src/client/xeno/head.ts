@@ -6,7 +6,7 @@ import { CHITIN, GLOSS, MOTTLED, STRIDE, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
-import { CREST_E, HEAD_K, HEAD_X } from '../skin/lofts';
+import { CREST_E, HEAD_K, HEAD_X } from '../skin/xeno';
 import { CREST_LEN, RIM, domeAt } from './dome';
 import { bindOf } from '../skin/pose';
 import { room } from '../verts';

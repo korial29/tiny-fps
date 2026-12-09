@@ -11,9 +11,18 @@ export type Case = Required<Pick<Options, 'role' | 'move' | 'weapon' | 'build'>>
 const WIELDED = ['rail', 'rifle', 'flak', 'rocket', 'katana'];
 const HELD_MOVES = ['idle', 'run', 'jump'];
 
+/**
+ * Moves a role never performs in the game, left out of its runs: the xenomorph neither slides nor
+ * rolls (the user, 2026-12-09: "the xeno never rolls or slides in the game; when crouching it goes
+ * down and walks on all fours", "it is too agile to need a roll").
+ */
+const NEVER: Record<string, string[]> = { xeno: ['slide', 'roll'] };
+
 export const MATRIX: Case[] = [
   ...Object.keys(ROLES).flatMap(role =>
-    Object.keys(MOVES).map(move => ({ role, move, weapon: 'kit', build: 0 })),
+    Object.keys(MOVES)
+      .filter(move => !NEVER[role]?.includes(move))
+      .map(move => ({ role, move, weapon: 'kit', build: 0 })),
   ),
   ...WIELDED.flatMap(weapon =>
     HELD_MOVES.map(move => ({ role: 'marine', move, weapon, build: 0 })),

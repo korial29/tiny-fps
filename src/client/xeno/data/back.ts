@@ -14,13 +14,13 @@ export const BEAD = [
 
 /**
  * The blade out of the top of each vertebra (the user's picture, 2026-11-17: a comb of thin curved
- * blades down the column): metres high at the skull, at the coccyx and at its highest on the tail,
+ * blades down the column; pass 18, 2026-12-08: down the tail only, the back smooth between its
+ * tubes and the tail, after the reference): metres high at the coccyx and at its highest on the tail,
  * how far along the tail that is and where the blades stop before the stinger; its lean toward the
  * tail's tip at its root and how much more at its point, radians; half its chord as a share of a
  * vertebra's length, half its thickness as a share of the column's radius; rings by level of detail.
  */
 export const FIN = {
-  skull: 0.012,
   coccyx: 0.13,
   high: 0.16,
   at: 0.22,
@@ -34,3 +34,9 @@ export const FIN = {
 
 /** The pipes' colour: a very dark grey, lighter than the chitin. */
 export const PIPE = [0.1, 0.1, 0.105];
+/**
+ * The neck pipes' radius at the chest, tapering 1.8 mm to the skull (pipes() in back.ts): thicker
+ * cords (2026-12-08, the user: the neck far too long; the reference's is short, thick and corded;
+ * 0.0056 before; 0.011 with the cords side by side, pass 19b: 0.0085 before).
+ */
+export const PIPE_R = 0.011;

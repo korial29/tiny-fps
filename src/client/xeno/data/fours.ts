@@ -46,3 +46,9 @@ export const STANCE = 0.75;
 export const MID = 0.9;
 /** A paw that strays this far from its home is lifted. */
 export const STRAY = 0.35;
+/**
+ * How far its neck is raised off the trunk on a floor, radians, the head still aimed at the look
+ * (2026-12-08, the user: the neck far too long; with the short neck the head sank between the
+ * shoulders on all fours, its dome's rear into the dorsal tubes).
+ */
+export const NECK_UP = 0.5;

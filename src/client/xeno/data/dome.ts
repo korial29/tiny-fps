@@ -1,5 +1,5 @@
 // The xenomorph's dome as numbers (dome.ts builds it): metres in the head's frame before the head is
-// grown (HEAD_K, HEAD_X in skin/lofts.ts), its origin the middle of the face (EY over HEAD_UP).
+// grown (HEAD_K, HEAD_X in skin/xeno.ts), its origin the middle of the face (EY over HEAD_UP).
 
 /**
  * The dome's egg (2026-12-08, the user: head reshaped after a reference sculpt; a fat, smooth,

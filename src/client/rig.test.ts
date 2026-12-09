@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { forward } from '../shared/physics';
-import { JOINT, JOINTS, PARENT, REST, axis, mul, rest, slerp, solve, turn } from './rig';
+import { BUILD } from './rig';
+import {
+  JOINT,
+  JOINTS,
+  PARENT,
+  REST,
+  SKELETON,
+  axis,
+  mul,
+  rest,
+  skeletonOf,
+  slerp,
+  solve,
+  turn,
+} from './rig';
 
 describe('rig', () => {
   it('lists parents before children', () => {
@@ -54,5 +68,19 @@ describe('rig', () => {
     turn(h, [1, 0, 0]).forEach((x, i) =>
       expect(x).toBeCloseTo(turn(axis([0, 1, 0], 0.5), [1, 0, 0])[i], 6),
     );
+  });
+
+  it('gives the xenomorph a longer forearm than the man, and leaves the man and the woman alone', () => {
+    const forearm = (skeleton: number) => {
+      const { pos } = solve(rest([0, 0, 0], 0, skeleton));
+      const [a, b] = [pos[JOINT.FOREARM_R], pos[JOINT.HAND_R]];
+      return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    };
+    expect(skeletonOf(BUILD.MALE, true)).toBe(SKELETON.XENO);
+    expect(skeletonOf(BUILD.FEMALE, true)).toBe(SKELETON.XENO);
+    expect(skeletonOf(BUILD.MALE)).toBe(SKELETON.MAN);
+    expect(skeletonOf(BUILD.FEMALE)).toBe(SKELETON.WOMAN);
+    expect(forearm(SKELETON.XENO)).toBeGreaterThan(forearm(SKELETON.MAN) * 1.1);
+    expect(rest().rest).toBeUndefined();
   });
 });

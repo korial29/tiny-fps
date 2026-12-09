@@ -1,0 +1,291 @@
+// The xenomorph's skin lofts (ROLE.XENO): the man's lofts as they were before his body was
+// reworked, and its own made from them (TRUNK_X, LEG_X, ARM_X), with its head's and pelvis' numbers.
+import { TAU } from '../../shared/physics';
+import { LEG_FAR, LEG_LOBES, LEG_SECTIONS } from './data/pose';
+import {
+  ARM_BANDS,
+  ARM_CREST,
+  ARM_GROOVES,
+  ARM_LOBES,
+  ARM_MASS,
+  SHOULDER_BANDS,
+  SHOULDER_GROOVE,
+  TRUNK_LOBES,
+  TRUNK_PIT,
+} from './data/arm';
+import { ARM, LEG, SIDE, SIDE_LOW, SPLIT, TRUNK, remake } from './lofts';
+import type { Loft } from './lofts';
+import { JACKET, TRIM, PANTS, FLESH, UPPER, SOLE, GLOVE, BELT } from './head';
+
+// The lofts the xenomorph was shaped on: the man's as they were before his body was reworked (the
+// user, 2026-11-17 and 18: muscled legs and arms, a waist). Its own shape is a scale of these
+// (TRUNK_X, LEG_X, ARM_X), tuned on them, so they stay as they were.
+export const TRUNK_0: Loft = {
+  ...TRUNK,
+  rings: [
+    [0.93, 0, 0.013, 0.178, 0.111, 0, PANTS],
+    [0.99, 0, 0.015, 0.176, 0.111, 0.25, BELT],
+    [1.03, 0, 0.011, 0.165, 0.12, 0.5, JACKET, ...SIDE],
+    [1.075, 0, 0.012, 0.159, 0.12, 0.75, JACKET, ...SIDE],
+    [1.12, 0, 0.012, 0.156, 0.121, 1, JACKET, ...SIDE],
+    [1.25, 0, 0.011, 0.158, 0.127, 1.73, JACKET, ...SIDE],
+    [1.3, 0, 0.014, 0.162, 0.131, 1.85, JACKET, ...SIDE],
+    [1.37, 0, 0.015, 0.166, 0.137, 1.97, JACKET, ...SIDE],
+    [1.41, 0, 0.007, 0.172, 0.138, 2, JACKET, ...SIDE],
+    [1.41, 0, 0.007, 0.249, 0.138, 2, JACKET],
+    [1.445, 0, -0.003, 0.238, 0.135, 2, JACKET],
+    [1.475, 0, -0.0085, 0.223, 0.1265, 2.03, JACKET],
+    [1.495, 0, -0.0115, 0.205, 0.1165, 2.07, JACKET],
+    [1.512, 0, -0.011, 0.173, 0.103, 2.1, JACKET],
+    [1.532, 0, -0.01, 0.12, 0.085, 2.25, TRIM],
+    [1.555, 0, 0, 0.068, 0.066, 2.6, FLESH],
+  ],
+};
+export const LEG_0: Loft = {
+  ...LEG,
+  far: [0, 3, 8, 11, 15, 18, 20, 22],
+  rings: [
+    [0.93, 0.1, 0, 0, 0, 0, PANTS, ...SIDE_LOW],
+    [0.85, 0.1, 0.006, 0.087, 0.103, 0.6, PANTS, ...SIDE_LOW],
+    [0.79, 0.1, 0.002, 0.079, 0.093, 0.785, PANTS, ...SIDE_LOW],
+    [0.72, 0.1, -0.002, 0.074, 0.084, 1, PANTS, ...SIDE_LOW],
+    [0.66, 0.1, -0.002, 0.072, 0.086, 1.088, PANTS, ...SIDE_LOW],
+    [0.6, 0.1, -0.003, 0.072, 0.088, 1.176, PANTS, ...SIDE_LOW],
+    [0.55, 0.1, -0.003, 0.081, 0.081, 1.25, PANTS, ...SIDE_LOW],
+    [0.52, 0.1, -0.004, 0.083, 0.082, 1.375, PANTS, ...SIDE_LOW],
+    [0.49, 0.1, -0.004, 0.083, 0.082, 1.5, PANTS, ...SIDE_LOW],
+    [0.455, 0.1, -0.001, 0.08, 0.079, 1.65, PANTS, ...SIDE_LOW],
+    [0.425, 0.1, 0.002, 0.082, 0.08, 1.779, UPPER],
+    [0.415, 0.1, 0.003, 0.079, 0.078, 1.811, UPPER],
+    [0.375, 0.1, 0.007, 0.064, 0.068, 1.9, UPPER],
+    [0.33, 0.1, 0.012, 0.057, 0.062, 2, UPPER],
+    [0.26, 0.1, 0.008, 0.05, 0.058, 2.025, UPPER],
+    [0.19, 0.1, 0.003, 0.054, 0.066, 2.05, UPPER],
+    [0.105, 0.1, 0, 0.048, 0.05, 2.3, UPPER],
+    [0.085, 0.1, 0.003, 0.048, 0.047, 2.5, UPPER],
+    [0.065, 0.1, 0.02, 0.054, 0.108, 3, UPPER],
+    [0.045, 0.1, 0.039, 0.057, 0.146, 3, UPPER],
+    [0.026, 0.1, 0.059, 0.057, 0.164, 3, SOLE],
+    [0.008, 0.1, 0.062, 0.037, 0.152, 3, SOLE],
+    [0, 0.1, 0.062, 0, 0, 3, SOLE],
+  ],
+};
+export const ARM_0: Loft = {
+  ...ARM,
+  far: [0, 2, 4, 7, 9, 10, 12, 14],
+  rings: [
+    [SPLIT, 0.195, 0, 0, 0, 0, JACKET],
+    [1.36, 0.2, 0.004, 0.054, 0.063, 0.38, JACKET, ...SIDE],
+    [1.31, 0.2, 0.006, 0.053, 0.061, 0.5, JACKET, ...SIDE],
+    [1.225, 0.208, -0.002, 0.055, 0.063, 1.12, JACKET, ...SIDE],
+    [1.18, 0.214, 0.003, 0.052, 0.062, 1.5, JACKET, ...SIDE],
+    [1.135, 0.222, -0.002, 0.049, 0.056, 1.9, JACKET, ...SIDE],
+    [1.09, 0.222, -0.001, 0.05, 0.058, 2, JACKET, ...SIDE],
+    [1.05, 0.222, -0.001, 0.044, 0.055, 2, JACKET, ...SIDE],
+    [1.01, 0.222, 0, 0.04, 0.049, 2, JACKET, ...SIDE],
+    [0.975, 0.222, 0, 0.043, 0.048, 2.05, GLOVE],
+    [0.935, 0.222, 0, 0.038, 0.04, 2.6, GLOVE],
+    [0.885, 0.222, -0.004, 0.032, 0.046, 3, GLOVE],
+    [0.84, 0.222, -0.008, 0.033, 0.05, 3, GLOVE],
+    [0.795, 0.222, -0.012, 0.029, 0.042, 3, GLOVE],
+    [0.772, 0.222, -0.014, 0, 0, 3, GLOVE],
+  ],
+};
+/**
+ * The growth of a loft's radius by muscles' `lobes` ([height, half spread; angle, half spread;
+ * growth] each, LEG_LOBES) at height `at`, `q` radians round; `both` sides of a trunk alike.
+ */
+export const lobed = (lobes: number[][], at: number, q: number, both = false): number =>
+  lobes.reduce((k, [h, hw, a, aw, m]) => {
+    const d = ((((q - a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
+    const e = both
+      ? Math.min(Math.abs(d), Math.abs(((((q + a + Math.PI) % TAU) + TAU) % TAU) - Math.PI))
+      : d;
+    return k + m * Math.exp(-(((at - h) / hw) ** 2) - (e / aw) ** 2);
+  }, 1);
+/**
+ * Muscle bands (pass 20, the user 2026-12-08: the reference's long muscle bands, angular): on a
+ * ring of `n` sides, `count` flat facets round it, a groove sunk at each one's edge and its crest
+ * raised by ARM_CREST of that, as deep as `grooves` ([height, half spread, depth]) say at `at`;
+ * none on a ring of too few sides (far).
+ */
+const banded = (count: number, grooves: number[][], at: number, q: number, n: number) =>
+  facet(
+    count,
+    q,
+    n,
+    grooves.reduce((t, [h, w, m]) => t + m * Math.exp(-(((at - h) / w) ** 2)), 0),
+  );
+/** The facets of banded() on a ring of `n` sides, their grooves `d` of its radius deep. */
+const facet = (count: number, q: number, n: number, d: number) => {
+  if (n < 2 * count) {
+    return 1;
+  }
+  const f = ((q * count) / TAU) % 1;
+  // Close, the two points between on the flat facets.
+  const off = Math.min(f, 1 - f);
+  return off < 1e-3 ? 1 - d : Math.abs(off - 0.5) < 1e-3 ? 1 + ARM_CREST * d : 1;
+};
+/** The shoulder's bands on the trunk (SHOULDER_BANDS), sunk over its cap alone. */
+const capped = (at: number, q: number, n: number) => {
+  const [h, w, a, aw, m] = SHOULDER_GROOVE;
+  const e = Math.abs(Math.abs(((((q + Math.PI) % TAU) + TAU) % TAU) - Math.PI) - a);
+  return facet(SHOULDER_BANDS, q, n, m * Math.exp(-(((at - h) / w) ** 2) - (e / aw) ** 2));
+};
+// The xenomorph (ROLE.XENO, the user 2026-11-15): the runner's lofts made gaunt, on the same joints,
+// so the gait and the skinning are the man's. A narrow waist under banded ribs, thin limbs with
+// straight shins (a curve down them read as a bowed leg) over a long narrow foot, the neck closed
+// under a skull of its own (CREST).
+export const TRUNK_X = remake(
+  TRUNK_0,
+  r => {
+    const at = r[0];
+    // One smooth scale by height (the user, 2026-11-15: harmonious shoulders): a starved waist
+    // widening to the chest and the shoulders, then in to the neck. The torso's ring and the
+    // shoulders' at the armpits' height take the same, and no ring under the neck is cut in alone:
+    // steps there drew a line across the chest and a crease down each shoulder.
+    const e = (a: number, b: number) => {
+      const t = Math.min(Math.max((at - a) / (b - a), 0), 1);
+      return t * t * (3 - 2 * t);
+    };
+    const [up, neck] = [e(1.1, 1.38), e(1.49, 1.56)];
+    // Wide hips and a full rear under the starved waist (the user, 2026-11-15): wider and deeper
+    // round the pelvis, the depth thrown back.
+    const hip = Math.exp(-(((at - 0.95) / 0.09) ** 2));
+    // Its shoulders narrower, the arm's start with them (the user, 2026-11-16: skeletal); narrower
+    // again on the coordinator's third pass (2026-12-08: about 1.3 times the chest; 0.1 before).
+    const sh = Math.exp(-(((at - 1.36) / 0.07) ** 2));
+    // A bony girdle round the top of the pelvis (the user, 2026-11-17: a shape that carries the
+    // hips' tubes, hips() in xeno.ts, clear of the thighs): a ledge over the top of the legs.
+    // Its crests flare out at the sides at a sharp angle (the user, 2026-11-17: aggressive, angled
+    // upward): widening slowly up from the legs to their point, cut in sharply over it.
+    const girdle = Math.exp(-(((at - 1.03) / (at < 1.03 ? 0.07 : 0.02)) ** 2));
+    // Gaunt after a reference sculpt (the user, 2026-12-08: everything thin and bony, no bulk): a
+    // narrower chest, the hips' fullness mostly gone, and the waist starved between the cage and
+    // the pelvis, its belly sunk back toward the spine (narrower again on 2026-12-08's fourth pass:
+    // the chest tapering into it, no square; 0.14 before).
+    const waist = Math.exp(-(((at - 1.15) / 0.07) ** 2));
+    // The armpits hollow, the arms clear of the ribs (pass 20c, data/arm.ts).
+    const pit = TRUNK_PIT[2] * Math.exp(-(((at - TRUNK_PIT[0]) / TRUNK_PIT[1]) ** 2));
+    // The chest wider round the cage's middle (pass 20i, the user 2026-12-09: "élargir la cage
+    // thoracique aussi"), under the armpits' hollow.
+    const chest = 0.1 * Math.exp(-(((at - 1.23) / 0.07) ** 2));
+    r[3] *=
+      0.68 +
+      0.2 * up -
+      0.18 * neck +
+      0.12 * hip -
+      0.15 * sh +
+      0.12 * girdle ** 2.2 -
+      0.18 * waist -
+      pit +
+      chest;
+    r[4] *= 0.8 + 0.18 * up - 0.15 * neck + 0.1 * hip + 0.1 * girdle - 0.2 * waist;
+    r[2] += 0.012 * waist - 0.008 * hip;
+    // One chitin up to the skull: a lighter neck drew a collar's line round it, and the ribs are
+    // xeno.ts's (painted strips under them read as a belt).
+    return [...r.slice(0, 6), JACKET];
+  },
+  // More sides near and close: the shoulders' outline round, not in facets (14 near and 28 close
+  // still drew their corners).
+  {
+    far: [...TRUNK_0.far, 16],
+    n: [8, 18, 36],
+    // The deltoid's cap and the trapezius (pass 20, 2026-12-08; data/arm.ts).
+    bulge: (at, q, n = 0) => lobed(TRUNK_LOBES, at, q, true) * capped(at, q, n),
+  },
+);
+// The neck runs on up into the skull, where its top is hidden: no flat ring under the jaw.
+// A long neck under the head carried high (xeno.ts: HEAD_UP), running up into it.
+TRUNK_X.rings.push(
+  // A muscled neck (the user, 2026-11-15). Thicker and its top forward into the throat, under
+  // the jaw carried ahead (2026-12-08, the user: the neck far too long; the reference's is short,
+  // thick and corded): 0.052, 0.049 and 0.044 wide, its middle 0.008, 0.012 and 0.014 back before.
+  [1.6, 0, 0.004, 0.064, 0.058, 2.75, TRIM],
+  [1.655, 0, -0.008, 0.062, 0.062, 2.9, TRIM],
+  [1.715, 0, -0.03, 0.056, 0.058, 3, TRIM],
+  [1.745, 0, -0.04, 0, 0, 3, TRIM],
+);
+// The leg ends at the ankle, closed: its foot is xeno.ts's metatarsal(), longer than the rig's.
+export const LEG_X: Loft = {
+  ...LEG_0,
+  rings: [
+    [0.93, 0.112, 0, 0, 0, 0, PANTS],
+    // Its sections (LEG_SECTIONS). Its knee bends over the 12 cm the sections blend the thigh into
+    // the shin (8 cm until the eighth pass: a hard crease, the knee a block).
+    ...LEG_SECTIONS.map(r => [...r, PANTS]),
+    // Its end hidden in the ankle's arch (ankleOf() in xeno/ankle.ts), which goes on from its last
+    // section: a ring on as straight, so the last section's normals are the leg's, not a dome's,
+    // and no line shows where the arch takes over, then a dome.
+    [0.143, 0.1, -0.015, 0.024, 0.031, 2, PANTS],
+    [0.125, 0.1, -0.015, 0, 0, 2, PANTS],
+  ],
+  far: LEG_FAR,
+  // More sides near and close for its muscles' lobes and grooves (12 and 22 before the ninth pass).
+  n: [6, 16, 32],
+  bulge: (at, q) => lobed(LEG_LOBES, at, q),
+};
+// Real shoulders (the user, 2026-11-15: no angle there): the deltoid's cap near the man's, round
+// over the joint, then the arm thinning under it down to the wrist.
+export const ARM_X = remake(
+  ARM_0,
+  r => {
+    const at = r[0];
+    const g = (c: number, w: number) => Math.exp(-(((at - c) / w) ** 2));
+    // Full where it meets the shoulder, easing down to a lean bone (the user, 2026-11-16: the top of
+    // the arm too thick, skeletal, an insect's; over 7 cm it left an edge down its side).
+    const t = Math.min(Math.max((at - 1.2) / 0.17, 0), 1);
+    const top = t * t * (3 - 2 * t);
+    // Its skeleton showing through (the user, 2026-11-16: as a human skeleton's, no pieces laid on
+    // it): the top as thick as the shoulder it hangs from (a thinner one left a slanting facet
+    // there), then a lean shaft down to the elbow's knobs, wide across with its point behind, a
+    // thin forearm and the wrist's knobs. The sides are the man's, so the first strip fans from the
+    // shoulder's side evenly.
+    // A lean biceps and forearm under it (the user, 2026-11-16: too thin, out of balance), each
+    // swelling a little in its middle, the joints' knobs between.
+    // Leaner again after a reference sculpt (the user, 2026-12-08: long thin arms): half the swell.
+    const meat = 0.08 * g(1.245, 0.05) * (1 - top) + 0.07 * g(1.06, 0.055);
+    r[3] *= 0.58 + 0.28 * top + meat + 0.18 * g(1.175, 0.028) + 0.1 * g(0.965, 0.02);
+    r[4] *= 0.6 + 0.28 * top + meat + 0.13 * g(1.17, 0.028) + 0.06 * g(0.965, 0.02);
+    r[2] -= 0.005 * g(1.165, 0.025);
+    // Muscular (pass 20, the user 2026-12-08: "the model is muscular"): the deltoid, the upper arm
+    // and the forearm thicker (ARM_MASS).
+    const mass = ARM_MASS.reduce((k, [h, w, m]) => k + m * g(h, w), 1);
+    r[3] *= mass;
+    r[4] *= mass;
+    // Its top drawn in with the narrower shoulder (TRUNK_X): out where it was, it stood past the
+    // shoulder's side, an edge down it.
+    // In further (the coordinator's third pass, 2026-12-08: the shoulders about 1.3 times the
+    // chest's width; 0.02 before).
+    r[1] -= 0.012 * g(1.36, 0.09);
+    return [...r.slice(0, 6), r[0] < 0.98 ? GLOVE : JACKET];
+  },
+  {
+    // Sides for its bands near and close (10 and 24 before pass 20).
+    n: [4, 16, 32],
+    bulge: (at, q, n = 0) => lobed(ARM_LOBES, at, q) * banded(ARM_BANDS, ARM_GROOVES, at, q, n),
+  },
+);
+/**
+ * The exponent of the xenomorph's dome's sections (dome.ts) and of its face's (head.ts), 2 an
+ * ellipse: over it, a flatter top and fuller corners (the user, 2026-11-24: flatten the top a
+ * little, no egg). 2026-12-08, the user: head reshaped after a reference sculpt; the dome is a
+ * rigid piece of its own (dome() in xeno/dome.ts), no longer a loft of the skin.
+ */
+export const CREST_E = 2.5;
+/**
+ * How much larger its head is than it was drawn (the user, 2026-11-16: a bigger head, 2026-11-24:
+ * a little bigger still; 2026-12-08, 15% bigger: too small for the body), about the head joint: the
+ * face's and the dome's pieces (grow() in xeno/head.ts). 10% bigger again with the short neck
+ * (2026-12-08, the user: the neck far too long; the reference stands about 2.3 dome lengths
+ * tall, ours 2.6; 1.38 before).
+ */
+export const HEAD_K = 1.52;
+/** And how much narrower (the user, 2026-11-16: less round, the sides in), across it alone. */
+// Narrower again (the user, 2026-11-24: a narrower head, as the reference seen from the front).
+export const HEAD_X = 0.78;
+
+/** How high the xenomorph's hip bones rise at their outer ends, metres. */
+export const WING = 0.05;
+/** How deep the front of its pelvis is sunk in at the middle, metres. */
+export const BOWL = 0.05;

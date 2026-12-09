@@ -8,12 +8,17 @@ import { createGait } from '../gait/create';
 import { JOINT as J, JOINTS, rest, solve, turn } from '../rig';
 import { KIND } from '../face/features';
 import { REGION } from '../skin/head';
+import { ARM_0, ARM_X, TRUNK_X } from '../skin/xeno';
+import { ARM_BANDS } from '../skin/data/arm';
 import { beast, body, skin } from '../skin/pose';
 import { animate } from '../soldier/animate';
 import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
+import { ankleOf } from './ankle';
 import { backOf } from './back';
-import { elbow, heel, metatarsal, sinews, toes } from './limbs';
+import { elbow, heel } from './limbs';
+import { metatarsal, toes } from './foot';
+import { sinews } from './shin';
 import { skull } from './head';
 import { dome } from './dome';
 import { lashOf, tail } from './tail';
@@ -59,8 +64,33 @@ describe('the xenomorph’s skin', () => {
       expect(s.t.length % 3).toBe(0);
     }
     // Detailed close up (the user, 2026-11-15: more polygons), still under the man.
-    // Its own surface, not the spine and pipes baked in with it.
-    expect(beast(3).v.length - backOf(3).baked.v.length).toBeLessThan(body(3).v.length * 0.75);
+    // Its own surface, not the spine and pipes nor the ankles' arches baked in with it.
+    const baked = [backOf(3).baked, ...ankleOf(3)].reduce((n, b) => n + b.v.length, 0);
+    // Its arms' bands on 32 sides (pass 20, 2026-12-08: the shoulder hood's shell gone, the whole
+    // body fewer vertices; 0.75 before).
+    expect(beast(3).v.length - baked).toBeLessThan(body(3).v.length * 0.8);
+  });
+
+  it('grooves its arms in long faceted bands near and close, a plain mass far, humped and swelling', () => {
+    const b = ARM_X.bulge!;
+    // Down the upper arm: a groove at a band's edge, its crest raised, round 32 sides.
+    const at = 1.29;
+    const [edge, crest] = [b(at, 0, 32), b(at, (Math.PI / ARM_BANDS) * 1, 32)];
+    expect(crest - edge).toBeGreaterThan(0.2);
+    // Far, on four sides: no bands, only the muscles' lobes.
+    expect(b(at, 0, 4)).toBeGreaterThan(edge);
+    // A thick hump high on the shoulder (the trunk's), then the arm tapering in one line to a
+    // thinner upper arm, with no second swelling under the hump, the forearm swelling again, then
+    // the wrist (the user, 2026-12-08: "the shoulder forms a thick, muscular hump; then the arm is
+    // thinner, and the forearm swells again"; "remove this bump").
+    expect(TRUNK_X.bulge!(1.47, Math.PI / 2)).toBeGreaterThan(1.2);
+    const rx = (at: number) => ARM_X.rings.find(r => r[0] == at)![3];
+    const man = (at: number) => ARM_0.rings.find(r => r[0] == at)![3];
+    expect(rx(1.36)).toBeGreaterThanOrEqual(rx(1.31));
+    expect(rx(1.31)).toBeGreaterThanOrEqual(rx(1.225));
+    expect(rx(1.225)).toBeLessThan(man(1.225));
+    expect(rx(1.135)).toBeGreaterThan(rx(1.225));
+    expect(rx(1.01)).toBeLessThan(0.8 * rx(1.135));
   });
 
   it('carries a long curved dome past the back of the head, and none on the own first-person body', () => {
@@ -153,7 +183,7 @@ describe('its pieces', () => {
     }
   });
 
-  it('stands a comb of blades on its vertebrae, up the back and down the tail, none far', () => {
+  it('stands a comb of blades on its vertebrae down the tail, none far, the back smooth', () => {
     /** How far the tail's points stand off its lowest, in the slab of it 0.7 to 0.74 m behind. */
     const high = (lod: number) => {
       const v: number[] = [];
@@ -167,12 +197,13 @@ describe('its pieces', () => {
     expect(high(3)).toBeGreaterThan(0.13);
     expect(high(1)).toBeGreaterThan(0.13);
     expect(high(0)).toBeLessThan(0.1);
-    // The back's are the skin's: off the column behind the pelvis by most of the coccyx's blade.
+    // None up the back (pass 18, 2026-12-08: smooth between its tubes and the tail): the column
+    // behind the pelvis as deep near as far.
     const z = (lod: number) => {
       const b = backOf(lod).baked.v;
       return Math.max(...b.filter((_, i) => i % 6 == 2 && b[i - 1] < S.pos[J.SPINE][1]));
     };
-    expect(z(3) - z(0)).toBeGreaterThan(FIN.coccyx * 0.5);
+    expect(Math.abs(z(3) - z(0))).toBeLessThan(FIN.coccyx * 0.1);
   });
 
   it('goes on from the skin’s spine into the tail with no crack, however the body bends', () => {
@@ -387,5 +418,34 @@ describe('its picture in the menu', () => {
       expect(mean[h][2]).toBeLessThan(mean[J.CHEST][2]);
     }
     expect(mean[J.HEAD][2]).toBeLessThan(calm[J.HEAD][2]);
+  });
+});
+
+describe('its standing pose at rest', () => {
+  const stood = () => {
+    const r = createRunner(at(), undefined, 0, { role: ROLE.XENO }, true);
+    r.stand = [1, r.t];
+    return stance(r).s;
+  };
+  /** Where toes() stands: at the foot's end (FOOT_TIP), as chitin() in soldier/xeno.ts puts it. */
+  const toe = (s: ReturnType<typeof stood>, foot: number) => {
+    const t = turn(s.rot[foot], FOOT_TIP);
+    return s.pos[foot].map((v, i) => v + t[i]);
+  };
+
+  it('puts its toes on the ground', () => {
+    const s = stood();
+    for (const j of [J.FOOT_L, J.FOOT_R]) {
+      expect(Math.abs(toe(s, j)[1])).toBeLessThan(0.05);
+    }
+  });
+
+  it('keeps its knees no closer together than its hips, the legs parallel (no knock-knees)', () => {
+    const s = stood();
+    const gap = (a: number, b: number) => Math.abs(s.pos[a][0] - s.pos[b][0]);
+    const knees = gap(J.SHIN_L, J.SHIN_R);
+    expect(knees).toBeGreaterThanOrEqual(gap(J.THIGH_L, J.THIGH_R));
+    // And the feet no nearer than the knees: the legs run straight down or a little out, never in.
+    expect(gap(J.FOOT_L, J.FOOT_R)).toBeGreaterThanOrEqual(knees);
   });
 });

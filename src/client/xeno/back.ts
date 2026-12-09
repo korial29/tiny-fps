@@ -10,7 +10,7 @@ import { COIL, HOOK, HOOKED, LAID, TAIL } from './data/tail';
 import type { Lash } from './tail';
 import { heading } from './swim/wave';
 import type { Wave } from './swim/wave';
-import { VERTEBRAE, BEAD, FIN } from './data/back';
+import { VERTEBRAE, BEAD, FIN, PIPE_R } from './data/back';
 import { SIDES } from './data/common';
 import { STATION, DRY } from './swim/data';
 
@@ -321,37 +321,6 @@ export const bake = (lod: number): Back => {
       const [b, tan, f] = along(curve, ((v + j / shape.length) / n) * L);
       rows.push(hang(ring(b[0], tan, side, b[2] * k, sides), f));
     });
-    if (lod) {
-      // Its blade, a nub under the skull, higher down the back to the tail's.
-      const u = (v + 0.5) / n;
-      const [b, tan, f] = along(curve, u * L);
-      const root = [0, 1, 2].map(i => b[0][i] + b[1][i] * b[2] * 0.5) as Vec3;
-      const h = FIN.skull + (FIN.coccyx - FIN.skull) * u;
-      const steps = FIN.steps[lod];
-      // The whole blade smaller toward the skull, not only lower: the tail's shape, reduced.
-      const k = h / FIN.coccyx;
-      // Swept down toward the tail as the tail's are toward its tip: there the column's up lags its curve.
-      fin(root, b[1], tan, side, h, (k * FIN.chord * L) / n, k * FIN.thick * b[2], steps, 0.6);
-      out.sheet(
-        FINS.slice(0, steps + 1).map((R, k) =>
-          hang(
-            Array.from({ length: k < steps ? 4 : 1 }, (_, i): Spot => [
-              [R[i * 6], R[i * 6 + 1], R[i * 6 + 2]],
-              [R[i * 6 + 3], R[i * 6 + 4], R[i * 6 + 5]],
-            ]),
-            f,
-          ),
-        ),
-        JACKET,
-      );
-      // The processes out of its sides, swept down toward the tail, as the tail's.
-      for (const k of lod > 1 ? [1, -1] : []) {
-        const d = unit(mix3([k, 0, 0], tan, 0.35));
-        const at = [0, 1, 2].map(i => b[0][i] + d[i] * b[2] * 0.7) as Vec3;
-        const top = [0, 1, 2].map(i => at[i] + d[i] * b[2] * 0.9) as Vec3;
-        out.sheet([hang(ring(at, d, b[1], b[2] * 0.35, 3), f), hang([[top, d]], f)], JACKET);
-      }
-    }
   }
   const [b, tan] = along(curve, L);
   const r = b[2] * shape[0];
@@ -372,29 +341,27 @@ export const bake = (lod: number): Back => {
  */
 export const pipes = (out: Bake, s: Solved, lod: number, region: number) => {
   // The joint, the height over it and the neck's radius there (on its muscles), its centre's z.
+  // Round the thicker neck, its top forward under the jaw (2026-12-08, the user: the neck far too
+  // long; the reference's is short, thick and corded): radii 0.062, 0.057, 0.055 and 0.05 and
+  // the top two 0.006 and 0.01 back before.
   const ctl: [number, number, number, number][] = [
     [J.CHEST, 0.15, 0.08, 0],
-    [J.NECK, 0.0, 0.062, 0.002],
-    [J.NECK, 0.06, 0.057, 0.004],
-    [J.HEAD, 0.0, 0.055, 0.006],
-    [J.HEAD, 0.05, 0.05, 0.01],
+    [J.NECK, 0.0, 0.072, 0.002],
+    [J.NECK, 0.06, 0.072, -0.004],
+    [J.HEAD, 0.0, 0.068, -0.025],
+    [J.HEAD, 0.05, 0.062, -0.04],
   ];
   const n = SIDES[0][lod];
   const side: Vec3 = [1, 0, 0];
   for (const k of [-1, 1]) {
-    [0.4, 0.75, 1.1, 1.45, 1.8, 2.15].forEach((a, i) => {
-      // Wound round the neck (the user, 2026-11-16: pipes that cross), every other one the other
-      // way, so each crosses its neighbours; where they cross the one wound forward rides over
-      // the other, and both lie on the neck between.
-      const wind = i % 2 ? 1 : -1;
+    [0.3, 0.68, 1.06, 1.44, 1.82, 2.2].forEach((a, i) => {
+      // Wound round the neck (the user, 2026-11-16: pipes that cross, every other one the other
+      // way). Side by side along it since (2026-12-08, pass 19b, the coordinator: the reference's
+      // short neck is a thick column wrapped in cords running from the jaw to the chest; crossing,
+      // they read as a lattice): each waves a little, never as far as its neighbour.
       const pts = ctl.map(([j, y, r, z], c): Vec3 => {
-        const b = a + 0.1 * Math.sin(c * 1.4 + i * 2.1) + wind * 0.55 * (c - 2);
-        const lift = wind > 0 ? 0.006 * Math.sin((Math.PI * c) / 4) : 0;
-        return on(s.pos[j], s.rot[j], [
-          k * (r + lift) * Math.sin(b),
-          y,
-          z - (r + lift) * Math.cos(b),
-        ]);
+        const b = a + 0.06 * Math.sin(c * 1.4 + i * 2.1);
+        return on(s.pos[j], s.rot[j], [k * r * Math.sin(b), y, z - r * Math.cos(b)]);
       });
       const w = smooth(pts, () => 0).map(([p]) => p);
       const last = w.length - 1;
@@ -409,7 +376,7 @@ export const pipes = (out: Bake, s: Solved, lod: number, region: number) => {
       out.sheet(
         [
           hang([[w[0], way(0).map(v => -v) as Vec3]], 0),
-          ...w.map((p, m) => hang(ring(p, way(m), side, 0.0056 - 0.0018 * (m / last), n), m)),
+          ...w.map((p, m) => hang(ring(p, way(m), side, PIPE_R - 0.0018 * (m / last), n), m)),
           hang([[w[last], way(last)]], last),
         ],
         region,

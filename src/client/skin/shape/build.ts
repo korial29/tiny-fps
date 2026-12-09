@@ -8,6 +8,7 @@ import { lofts } from './lofts';
 import { armpits, shoulders } from './relax';
 import { shade as occlusion } from './shade';
 import { kit } from '../../classes/kit';
+import type { Baked } from '../../xeno/back';
 
 /**
  * The skin's mesh at a level of detail, the xenomorph's or the runner's: each stage pushes into
@@ -25,23 +26,32 @@ export const shape = (lod: number, xeno = false): Skin => {
   const o = occlusion(s);
   const m = channels(s, near);
   const r = shoulders(s, near);
-  // The xenomorph's spine down its back and the pipes up its neck (backOf() in xeno.ts): baked in,
-  // so the shader poses them with the rest of it. In the open: no shade.
+  // The xenomorph's spine down its back and the pipes up its neck (backOf() in xeno.ts), and its
+  // ankles' arches (ankleOf() in xeno/ankle.ts), each on its leg: baked in, so the shader poses
+  // them with the rest of it. In the open: no shade.
   let shade = o;
-  if (xeno && lod != 2) {
-    const x = kit.xeno.backOf(lod).baked;
-    const at = w.length;
-    shade = new Float32Array(at + x.w.length).fill(1);
-    shade.set(o);
-    for (let i = 0; i < x.w.length; i++) {
-      v.push(...x.v.slice(i * 6, i * 6 + 6));
-      j.push(x.j[i * 2], x.j[i * 2 + 1]);
-      w.push(x.w[i]);
-      g.push(KIND.BODY);
+  if (xeno) {
+    const [right, left] = kit.xeno.ankleOf(lod);
+    const baked: [Baked, number][] = [
+      ...(lod != 2 ? [[kit.xeno.backOf(lod).baked, LIMB.NONE] as [Baked, number]] : []),
+      [right, LIMB.LEG_R],
+      [left, LIMB.LEG_L],
+    ];
+    const at0 = w.length;
+    for (const [x, limb] of baked) {
+      const at = w.length;
+      for (let i = 0; i < x.w.length; i++) {
+        v.push(...x.v.slice(i * 6, i * 6 + 6));
+        j.push(x.j[i * 2], x.j[i * 2 + 1]);
+        w.push(x.w[i]);
+        g.push(KIND.BODY);
+      }
+      x.t.forEach(k => t.push(k + at));
+      c.push(...x.c);
+      l.push(...Array<number>(x.t.length / 3).fill(limb));
     }
-    x.t.forEach(k => t.push(k + at));
-    c.push(...x.c);
-    l.push(...Array<number>(x.t.length / 3).fill(LIMB.NONE));
+    shade = new Float32Array(w.length).fill(1);
+    shade.set(o.subarray(0, at0));
   }
   return {
     v: new Float32Array(v),

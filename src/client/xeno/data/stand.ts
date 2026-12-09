@@ -1,0 +1,65 @@
+// The xenomorph standing (prowl() in soldier/prowl.ts), as numbers: radians, metres and seconds.
+// Upright and stooped after a reference sculpt (the user, 2026-12-08): the standing pose (idle,
+// turntable) straightens its legs and lets its arms hang, its back hunched so the head sits ahead
+// of the chest; on the move (run, fours, crawl, swim, feast) it is the prowl as before.
+
+/** The speed, m/s, by which the standing pose has given way wholly to the prowl. */
+export const STAND_SPEED = 1.6;
+/** How quickly the pose follows its speed between the two, seconds (a time constant). */
+export const STAND_EASE = 0.12;
+/** How much higher its hips stand, over the prowl's: the legs near straight. */
+// Higher on the third pass (2026-12-08: the knee read too far forward; 0.07 before); the knees a
+// little more flexed on the fifth (a predatory stance; 0.08 on the third).
+export const STAND_LIFT = 0.06;
+/**
+ * The back's bends forward, over the prowl's, about each joint's x: the spine, the chest (the
+ * hunch), the neck (the head ahead), then the head tipped back up to look ahead.
+ */
+// More predatory on the fifth pass (the user, 2026-12-08: the chest hunched over, the neck rising
+// out of it, the snout down and the dome's back up as the reference's; [0.14, -0.18, -0.16, 0.3]
+// before).
+export const STAND_BEND = [0.14, -0.27, -0.04, -0.02];
+/**
+ * The upper arms' share of the way to hanging (the prowl's 0.45), how far forward they hang and
+ * how far out, beside the thighs (against 1 down).
+ */
+// Closer in on the third pass (2026-12-08: a narrower front; 0.2 out before), 0.24 on the fourth:
+// the longer arms' claws clear of the thighs. Further out on pass 20c (the user, 2026-12-08: the
+// armpits "completely welded to the ribs. It needs air"; 0.24 before).
+// 0.46 on pass 20f to open the armpits, back to 0.34 on pass 20g (the user, 2026-12-08, chose the
+// real fix: the arms close to the body, the shoulders out, XENO_SHOULDER in rig.ts, and the skin's
+// web gone, ARM_ROOT in skin/data/arm.ts), 0.3 on 20h (the user, 2026-12-08: "un peu moins
+// écartés", a little less spread).
+export const STAND_HANG = [0.95, 0.06, 0.3];
+/** The elbows' bend, the forearms hanging nearly straight, the claws by the thighs. */
+export const STAND_ELBOW = 0.06;
+/** Its breath: how far the chest lifts, radians, and its period, seconds. */
+export const STAND_BREATH = [0.03, 3.4];
+/** Its weight shifted from foot to foot: how far the hips go, metres, how far they roll, and the period. */
+export const STAND_SHIFT = [0.018, 0.035, 7.5];
+/** The pelvis tipped forward, radians: the trunk over the feet, not leaning back over the tail. */
+export const STAND_PITCH = -0.08;
+/**
+ * Where each ball of the foot stands, from under the pelvis: out to its side, and ahead (metres).
+ * The ankle is a foot's tip behind the ball (ANKLE in stance.ts), so behind the hip.
+ */
+// The ball a little ahead on the third pass (2026-12-08, after the reference's side view: the
+// knee just ahead of the hip, the shin slanting back to the ankle, the metatarsal forward down to
+// the toes; -0.02 before).
+// Wider on the ninth pass for a knock-kneed X, back to hip width on the tenth (the user,
+// 2026-12-08: "the knees are too close together: an awkward, ridiculous posture"; the
+// reference's legs stand parallel under the hips, the knees over the feet).
+export const STAND_FEET = [0.12, -0.15];
+/**
+ * How far the knees turn in toward each other standing, against 1 ahead (the user, 2026-12-08,
+ * after the reference's front view: the knees a little in, not straight rods).
+ */
+// 0.28 on the ninth pass (the knees close), next to nothing on the tenth (the user, 2026-12-08:
+// the knees too close together; the reference's knees stand over its feet; 0.2 before the ninth).
+export const STAND_KNEE_IN = 0.04;
+/** How much less the foot is tipped up standing than FOOT_UP, radians: a slanting metatarsal. */
+export const STAND_TIP = -0.2;
+/** How far the collarbones drop at the shoulder, radians: slumped, the hands reaching lower. */
+// 0.28 before; 0.38 on the third pass (2026-12-08) for lower hands on the man's arms, 0.3 since
+// the xenomorph has its own longer ones (SKELETON.XENO in rig.ts).
+export const STAND_SLUMP = 0.3;

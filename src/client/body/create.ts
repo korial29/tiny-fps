@@ -11,7 +11,7 @@ import { createGait } from '../gait/create';
 import { THROWN, bombIn, hookIn } from '../ninja/wind';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { turn as spin } from '../rig';
+import { skeletonOf, turn as spin } from '../rig';
 import { cannonInView, model } from './hunter';
 import { headOf } from './head';
 import { CANNON_MUZZLE } from '../hunter/constants';
@@ -46,9 +46,11 @@ export const createBody = (world?: World): Body => {
     wear(b, t, n = false, x = false, h = false) {
       [st.tone, st.ninja, st.xeno] = [x ? CHITIN_X : t, n, x];
       st.hunter = h;
-      if (b != st.build) {
-        // Her own skeleton: a gait of its own, in the pose of the player at once.
-        [st.build, st.gait] = [b, createGait(0, b, false, true)];
+      // Its own skeleton (skeletonOf(): hers, or the xenomorph's longer arms, the user 2026-12-08):
+      // a gait of its own, in the pose of the player at once.
+      const k = skeletonOf(b, x);
+      if (b != st.build || k != st.skeleton) {
+        [st.build, st.skeleton, st.gait] = [b, k, createGait(0, k, false, true)];
         if (st.me) {
           st.gait.update(st.me, 0, world && floorOf(world, st.me.y));
         }

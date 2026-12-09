@@ -277,13 +277,17 @@ describe('the mirror loop in the shader', () => {
     let most = 0;
     for (const def of Object.values(MAPS)) {
       const brushes = def.brushes ?? [];
-      if (!mirrors(brushes)) continue;
+      if (!mirrors(brushes)) {
+        continue;
+      }
       const x0 = Math.min(...brushes.map(b => b.min[0])),
         x1 = Math.max(...brushes.map(b => b.max[0]));
       const z0 = Math.min(...brushes.map(b => b.min[2])),
         z1 = Math.max(...brushes.map(b => b.max[2]));
       for (let x = x0; x <= x1; x += 2) {
-        for (let z = z0; z <= z1; z += 2) most = Math.max(most, mirrorBoxes(brushes, x, z).length);
+        for (let z = z0; z <= z1; z += 2) {
+          most = Math.max(most, mirrorBoxes(brushes, x, z).length);
+        }
       }
     }
     // 142 on Highline (2026-12-09); the cut at MIRROR_BOXES in mirrorBoxes() never drops a box.

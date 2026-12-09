@@ -6,7 +6,7 @@ import { FALL } from '../../shared/types';
 import { JOINT as J, JOINTS } from '../rig';
 import type { Vec3 } from '../mesh';
 import type { Rag } from './create';
-import { WAIT } from './data';
+import { THROWN, WAIT } from './data';
 
 /**
  * A throw: m/s along the hit on the trunk and the head, on the pelvis, on the arms and on the
@@ -40,6 +40,11 @@ export const BLOW = {
   FLAK: blow(8.5, 5, 7.5, 2, 2.2, 4.5),
   /** The grenade's blast: up and away, tumbling. */
   NADE: blow(6, 6, 6, 6, 5, 6),
+  /**
+   * The rocket (2026-12-09: a gun kill throws as hard as the weapon hits, the rocket hardest):
+   * thrown farther along the shot than the flak, lifted less than by a grenade's blast.
+   */
+  ROCKET: blow(9.5, 8, 9, 6, 3.5, 4.5),
   /** The katana: the trunk goes with the cut, the legs swept from under him: he tips over. */
   BLADE: blow(3, 0.5, 2, -1.2, 0.4, 2.5),
   /** The fists: knocked back onto his back. */
@@ -63,17 +68,19 @@ export const blowOf = (how: number, rifle: boolean): Blow | undefined =>
       : BLOW.PISTOL
     : how == FRAG.FLAK
       ? BLOW.FLAK
-      : how == FRAG.NADE || how == FRAG.ROCKET
-        ? BLOW.NADE
-        : how == FRAG.BLADE
-          ? BLOW.BLADE
-          : how == FRAG.FIST
-            ? BLOW.FIST
-            : how == FRAG.VEHICLE
-              ? BLOW.VEHICLE
-              : how == FRAG.CLAW
-                ? BLOW.CLAW
-                : undefined;
+      : how == FRAG.ROCKET
+        ? BLOW.ROCKET
+        : how == FRAG.NADE
+          ? BLOW.NADE
+          : how == FRAG.BLADE
+            ? BLOW.BLADE
+            : how == FRAG.FIST
+              ? BLOW.FIST
+              : how == FRAG.VEHICLE
+                ? BLOW.VEHICLE
+                : how == FRAG.CLAW
+                  ? BLOW.CLAW
+                  : undefined;
 
 /** The throw of a down that no frag told of, by its fall (PlayerState.fell). */
 export const fallOf = (fell: number | undefined): Blow =>
@@ -112,6 +119,12 @@ export const strike = (r: Rag, way: Vec3, b: Blow, k = 1) => {
     ];
     for (let i = 0; i < 3; i++) {
       r.v[j][i] += k * (way[i] * along + (i == 1 ? b.up : 0) + spin[i] * b.spin);
+    }
+    // No joint thrown past THROWN: a runner's speed and the hardest throw together flung him
+    // across the map.
+    const n = Math.hypot(...r.v[j]);
+    if (n > THROWN) {
+      r.v[j] = r.v[j].map(t => (t * THROWN) / n) as Vec3;
     }
   }
   r.still = 0;

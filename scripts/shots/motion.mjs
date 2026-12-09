@@ -12,11 +12,12 @@ const pad = n => String(n).padStart(4, '0');
 /**
  * Renders `count` consecutive frames of `cam` at `fps` with the runner running at `speed` m/s,
  * after `warmup` frames so the gait is under way, into `dir/NNNN.png`. Returns the files and the ms.
+ * A map's free cameras stand still and film what moves on its own (Landfall's water).
  */
 export const renderFrames = async (browser, base, target, camName, opts) => {
   const { count, fps, speed, warmup, size, set, dir } = opts;
-  if (target.kind !== 'model') {
-    throw new Error('motion is for the character targets');
+  if (target.kind !== 'model' && target.kind !== 'map') {
+    throw new Error('motion is for the character and map targets');
   }
   const cam = JSON.stringify(target.cams[camName]);
   await browser.load(pageUrl(base, target, size, set));

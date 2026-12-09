@@ -1,6 +1,6 @@
 // Command line of `npm run shots`.
 export const USAGE = `usage: npm run shots -- --target <name> [options]
-  --target <name>       ninja | marine | hunter | xeno | highline
+  --target <name>       ninja | marine | hunter | xeno | highline | landfall
   --cams a,b,c          cameras (default: the target's own list); see scripts/shots/cameras/
   --ref <git ref>       also render this ref (built once per commit, cached) and put the two side by side
   --out <dir>           output folder (default $SHOTS_OUT, else node_modules/.cache/shots)

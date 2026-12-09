@@ -14,6 +14,16 @@ export const SEA = -5;
  * the map knows.
  */
 export const LIFT = 0.05;
+/**
+ * The seabed seen through the chop (GRAIN, #691): the bed's pattern and its caustics are looked up
+ * where the wave's slope bends the view, as refraction does. `BEND` is how far a slope of 1 moves
+ * the lookup per metre of water: six times the quarter of its surface's tilt water bends a ray by,
+ * as the drawn chop's slopes (about 0.1) are a calm sea's, too small to read at a quarter; the
+ * water counted is capped at `HOLD` metres, so the wobble is as strong over the whole visible
+ * shallows, and it fades out from `FADE[0]` to `FADE[1]` metres deep, where the bed is lost in the
+ * blue. Only the wobble, no light: the shine stays soft (#578).
+ */
+export const REFRACT = { BEND: 1.5, HOLD: 0.8, FADE: [1.5, 5] };
 
 // --- shore.ts ---
 

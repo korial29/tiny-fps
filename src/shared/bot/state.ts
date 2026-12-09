@@ -148,8 +148,16 @@ export class BotState {
   /** Its ambush from a wall, the xenomorph's (lurk.ts). */
   protected lurk = new Lurk();
 
-  public constructor(id: number, skill = SKILL) {
+  /**
+   * Its place among its team's bots when it joined (the room's count of them; its id when alone):
+   * what tells it from its teammates (the route it prefers, its dash gap, its guard's way round),
+   * so that both teams have the same spread whatever ids they got (#690: ids alternate red, blue).
+   */
+  protected readonly mate: number;
+
+  public constructor(id: number, skill = SKILL, mate = id) {
     this.id = id;
+    this.mate = mate;
     this.persona = personaOf(id, skill);
     this.seed = id * 2654435761 + 1;
   }

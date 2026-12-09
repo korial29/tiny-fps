@@ -248,6 +248,7 @@
   "src/client/sfx/seraph.test.ts": 1.1,
   "src/client/sfx/sounds.test.ts": 1.5,
   "src/client/sfx/surface/hit.test.ts": 0.2,
+  "src/client/sfx/surface/surface.test.ts": 1.1,
   "src/client/sfx/vehicles.test.ts": 0.4,
   "src/client/sfx/weapons.test.ts": 0.4,
   "src/client/sfx/wind/wind.test.ts": 0,

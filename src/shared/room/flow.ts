@@ -10,7 +10,7 @@ import type { ServerText } from '../protocol/text';
 import { HUMANS, NEUTRAL_COLOR, XENOS, XENO_COLOR, humanRole, isSurvival } from '../survival';
 import type { Conn, PlayerState } from '../types';
 import { haven } from './haven';
-import { SPAWN_CLEAR, SPLAT_COOLDOWN, chosen, cleanName, unique } from './shared';
+import { SPAWN_CLEAR, SPLAT_COOLDOWN, chosen, cleanName, smallerTeam, unique } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -102,7 +102,6 @@ export const flowing = {
     // The smaller team, red when they are equal. In survival the humans and their allied bots are
     // one team in white, the xenomorph bots the other in red. In deathmatch each is his own.
     const survival = isSurvival(this.rules);
-    const reds = players.filter(p => p.info.team === 0).length;
     const deathmatch = isDeathmatch(this.rules);
     const team = deathmatch
       ? freeTeam(players.map(p => p.info.team))
@@ -110,9 +109,7 @@ export const flowing = {
         ? bot
           ? side
           : HUMANS
-        : reds > players.length - reds
-          ? 1
-          : 0;
+        : smallerTeam(players);
     const choice = chosen(picked);
     if (survival) {
       choice.role = team === XENOS ? ROLE.XENO : humanRole(choice.role);
@@ -153,7 +150,16 @@ export const flowing = {
       by: 0,
       tackled: -TACKLE_COOLDOWN,
       run: -SPLAT_COOLDOWN,
-      ...(bot ? { bot: new Bot(id, this.rules.botSkill) } : {}),
+      // A bot's place among its team's bots (Bot.mate): both teams spread alike.
+      ...(bot
+        ? {
+            bot: new Bot(
+              id,
+              this.rules.botSkill,
+              players.filter(p => p.bot && p.info.team === team).length,
+            ),
+          }
+        : {}),
     };
     this.peers.set(conn, player);
     this.ctf.join(id, team, player.state);

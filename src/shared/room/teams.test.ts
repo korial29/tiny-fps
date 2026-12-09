@@ -4,6 +4,7 @@ import { HP_MAX } from '../constants/health';
 import { respawn } from '../physics';
 import { FRAG } from '../protocol/text';
 import { Room } from '../room';
+import { BOT_ROLES } from './shared';
 import { FLAG, KEY, TEAM, TEX } from '../types';
 import type { Snapshot } from '../types';
 import type { WorldDef } from '../world';
@@ -31,6 +32,22 @@ describe('Room: teams', () => {
     expect(roster(peers[0]).players.map(p => p.color)).toEqual(
       roster(peers[0]).players.map(p => TEAM_COLOR[p.team]),
     );
+  });
+
+  it('gives each team’s bots one of each class, whatever side the person takes', () => {
+    // The classes taken in turn by name gave red the ninjas and Hunters, blue the marines and
+    // xenomorphs: one side won every bot match (#690).
+    for (const people of [1, 2]) {
+      const room = new Room({ bots: 8 + people }, ARENA);
+      const peers = Array.from({ length: people }, (_, k) => join(room, `p${k}`));
+      room.tick();
+      const bots = roster(peers[0]).players.filter(p => p.name.endsWith('(bot)'));
+      expect(bots).toHaveLength(8);
+      for (const team of [0, 1]) {
+        const roles = bots.filter(p => p.team === team).map(p => p.role);
+        expect([...roles].sort(), `${people} people, team ${team}`).toEqual([...BOT_ROLES].sort());
+      }
+    }
   });
 
   it('fills the smaller team after players leave, and leaves the others where they are', () => {

@@ -360,7 +360,7 @@ export class BotGoal extends BotCombat {
     return undefined;
   }
 
-  /** The guard's point: round its flag, a stop at each point, one way or the other by its id. */
+  /** The guard's point: round its flag, a stop at each point, one way or the other by its place in its team. */
   protected patrol(w: World, p: PlayerState, base: Vec3, from: Vec3): Vec3 {
     if (this.base !== base) {
       [this.base, this.posts, this.post] = [base, round(w, base, from), 0];
@@ -375,7 +375,7 @@ export class BotGoal extends BotCombat {
       this.gaze = norm(look + SWEEP * Math.sin(this.ticks / 50 + this.id));
       this.stop ||= this.ticks + PAUSE + Math.floor(this.rnd() * PAUSE);
       if (this.ticks > this.stop) {
-        this.post = (this.post + (this.id & 1 ? 1 : n - 1)) % n;
+        this.post = (this.post + (this.mate & 1 ? 1 : n - 1)) % n;
         this.stop = 0;
       }
     }
@@ -440,7 +440,7 @@ export class BotGoal extends BotCombat {
     const direct = (this.urgent() && !this.steer) || this.why.endsWith(' rack');
     const nav = navOf(w, this.climbs);
     // The route it prefers, one of the world's: the bots of a team spread over them.
-    const prefer = direct ? -1 : this.id % nav.ways;
+    const prefer = direct ? -1 : this.mate % nav.ways;
     // A swimmer swims on the mesh's deep water (Poly.wet); off it (out at sea, a world with no
     // relief) he first makes for the nearest sand he can wade out on.
     const out =

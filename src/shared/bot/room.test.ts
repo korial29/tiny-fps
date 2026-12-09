@@ -146,14 +146,15 @@ describe('Room: bots', () => {
     expect(took).toBe(true);
   });
 
-  it('gives the bots the marine, the ninja and the xenomorph in turn, by name', () => {
+  it('gives each team’s bots the marine first, then the classes it lacks (the user, 2026-12-09)', () => {
     const room = new Room({ bots: 4 });
     const a = join(room);
     const bots = roster(a).players.filter(p => p.bot);
-    expect(bots.map(p => [p.name, p.role])).toEqual([
-      ['Ada (bot)', ROLE.MARINE],
-      ['Bix (bot)', ROLE.NINJA],
-      ['Cog (bot)', ROLE.XENO],
+    // Blue, red, blue: each team's first bot is a marine, blue's second a ninja.
+    expect(bots.map(p => [p.name, p.team, p.role])).toEqual([
+      ['Ada (bot)', 1, ROLE.MARINE],
+      ['Bix (bot)', 0, ROLE.MARINE],
+      ['Cog (bot)', 1, ROLE.NINJA],
     ]);
   });
 

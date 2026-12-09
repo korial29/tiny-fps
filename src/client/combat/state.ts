@@ -16,7 +16,7 @@ import type { firsts } from '../gun/reload';
 import { arms } from '../weapons/kit';
 
 export type CombatAudio = Pick<Audio, 'play'> & Partial<Pick<Audio, 'loop'>>;
-export type CombatHud = Pick<Hud, 'vitals' | 'hit' | 'down' | 'banner'>;
+export type CombatHud = Pick<Hud, 'vitals' | 'dry' | 'hit' | 'down' | 'banner'>;
 export type CombatFx = Pick<
   Effects,
   'fire' | 'cut' | 'wound' | 'lie' | 'quake' | 'blow' | 'heave' | 'punch'

@@ -8,6 +8,7 @@ import { KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
 import { SURVIVAL_DOWN } from '../../../shared/survival';
 import { db } from '../../sfx/audio';
+import { DRY_CUE } from '../../hud/low';
 import { blowOf } from '../../gait/fists';
 import { bombIn, hookIn } from '../../ninja/wind';
 import { SOUND } from '../../sfx/sounds';
@@ -233,6 +234,10 @@ export const ownFrame = (s: CombatState, me: PlayerState, keys: number, now: num
   lifeAndPickups(s, me, was);
   loops(s, me, keys, now);
   vitals(s, me);
+  if (s.hud.dry?.()) {
+    // The magazine is running out: a short dry click, higher and quieter than the reload's.
+    s.audio.play(SOUND.CLICK, undefined, DRY_CUE.db, DRY_CUE.rate);
+  }
   s.cuts.forEach(c => s.cues.swish(c, undefined, s.hunter(me.id) && c < FIST_CUE));
   // Survival holds the count at DOWN_TICKS until SURVIVAL_DOWN is nearly over (room/waves.ts):
   // the time left is counted here from the fall.

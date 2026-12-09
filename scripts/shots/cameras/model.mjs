@@ -28,6 +28,8 @@ export const modelCams = (view = {}) => {
     fpturnstill: { fp: { pitch: -0.05, fov: 70, turn: true, sway: false } },
     // His own eyes, level: the held gun as a player sees it.
     fplevel: { fp: { pitch: 0, fov: 70 } },
+    // The whole held gun in three quarters, from ahead on his left: a long gun side on, not end on.
+    threeq: { orbit: { away: 4, fov: 30, deg: 55, eye: 1.3, at: 1.1 } },
     // The hands on a held gun, close, from ahead on his left and on his right.
     gripl: { orbit: { away: 1.5, fov: 40, deg: 50, eye: 1.5, at: 1.1 } },
     // The same from straight on his left, level with the hips (a grip at the hip, side on).

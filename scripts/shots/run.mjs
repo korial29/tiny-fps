@@ -26,6 +26,12 @@ export const decodeDataUrl = url => Buffer.from(url.slice(url.indexOf(',') + 1),
  * Renders each camera name of `target` after 30 settling frames of the fake clock and writes
  * `<dir>/<cam>.png`. Returns { cam: { file, ms } } (ms: wall time of the render).
  */
+/**
+ * Frames settled before a still: a first-person view waits for the weapon's draw-in to end (about a
+ * second), or it shows the hands on their way up; a turn script is read from its start, so it keeps 30.
+ */
+export const settleOf = cam => (cam.fp && !cam.fp.turn ? 150 : 30);
+
 export const renderStills = async (browser, base, target, names, size, set, dir) => {
   await browser.load(pageUrl(base, target, size, set));
   mkdirSync(dir, { recursive: true });
@@ -33,7 +39,7 @@ export const renderStills = async (browser, base, target, names, size, set, dir)
   for (const name of names) {
     const t0 = Date.now();
     const url = await browser.eval(
-      `window.shots.reset(${JSON.stringify({ ...target.page.set, ...set })}, 0), window.shots.render(${JSON.stringify(target.cams[name])}, 30)`,
+      `window.shots.reset(${JSON.stringify({ ...target.page.set, ...set })}, 0), window.shots.render(${JSON.stringify(target.cams[name])}, ${settleOf(target.cams[name])})`,
     );
     const file = join(dir, `${name}.png`);
     writeFileSync(file, decodeDataUrl(url));

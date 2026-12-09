@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { sinHash2 } from './sinhash.ts';
+import { sinHash2 } from './sinhash';
 
 test("sinHash2 keeps its values on the screens' lattice", () => {
   expect(sinHash2(0, 0)).toBe(0);

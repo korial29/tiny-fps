@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { lcgSigned } from './rng.ts';
+import { lcgSigned } from './rng';
 
 test('lcgSigned(90) keeps its first values, in [-1, 1)', () => {
   const rand = lcgSigned(90);

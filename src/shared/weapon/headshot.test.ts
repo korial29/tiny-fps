@@ -1,4 +1,4 @@
-// Headshots (the user, 2026-12-09): an aimed hit at or over the shoulders takes HEADSHOT times
+// Headshots (the user, 2026-12-09): an aimed hit through the head (headOn()) takes HEADSHOT times
 // the damage, and the host tells the shooter alone.
 import { describe, expect, it } from 'vitest';
 import { RAILGUN, chest, match } from '../../../test/weapon';
@@ -7,12 +7,12 @@ import { CUTS } from '../constants/blade';
 import {
   BOLT,
   BOLT_HP,
-  CHARGE_MAX,
   DISK,
   DISK_HP,
   HARPOON,
   HEADSHOT,
   NADE,
+  PLASMA_HP,
   RIFLE_HITS,
 } from '../constants/guns';
 import { HP_MAX } from '../constants/health';
@@ -23,8 +23,8 @@ import { launch } from '../plasma';
 import type { Flying } from '../plasma';
 import { CUT, KEY } from '../types';
 
-/** Feet at y 1 on the slab, 1.8 m tall: the head band starts at 1 + 0.78 * 1.8 = 2.404. */
-const [BODY, HEAD] = [1.9, 2.5];
+/** Feet at y 1 on the slab, 1.8 m tall: the head starts at 1 + HEAD_FROM * 1.8 = 2.53; the eye is 2.6. */
+const [BODY, HEAD] = [1.9, 2.6];
 
 /** Bob, 10 m east of Cy, met by a flight of Cy's of `power` at the height `y`; the texts Cy is told. */
 const hit = (power: number, y: number, over: Partial<Flying> = {}) => {
@@ -33,7 +33,10 @@ const hit = (power: number, y: number, over: Partial<Flying> = {}) => {
   m.put(m.bob, 10, 0, { armor: 0 });
   const texts = told(m.cy);
   const b: Flying = { ...launch(m.state(m.cy), 0), power, y, left: 30, ...over };
-  m.room['fly'](b, 30);
+  // An arrow flies a tick at a time (loft()).
+  for (let k = 0; k < 40 && !b.burst; k++) {
+    m.room['fly'](b, 30);
+  }
   return { lost: HP_MAX - m.state(m.bob).hp, m, texts };
 };
 
@@ -49,18 +52,25 @@ const HEAD_TEXT = JSON.stringify({ t: 'head' });
 
 describe('a headshot', () => {
   it.each([
-    ['plain plasma', 1, 1],
-    ['charged plasma', CHARGE_MAX - 2, CHARGE_MAX - 2],
+    ['plain plasma', 1, PLASMA_HP],
+    ['charged plasma', 2, 2 * PLASMA_HP],
     ['the Hunter’s disc', DISK, DISK_HP],
     ['a vehicle’s bolt', BOLT, BOLT_HP],
     ['a shuriken', SHURIKEN, SHURIKEN_HP],
-    ['a tapped arrow', ARROW, ARROW_HP[0]],
   ])('takes HEADSHOT times the hp of %s, and tells the shooter alone', (_, power, hp) => {
     const body = hit(power, BODY);
     const head = hit(power, HEAD);
     expect([body.lost, head.lost]).toEqual([hp, hp * HEADSHOT]);
     expect(body.texts).not.toContain(HEAD_TEXT);
     expect(head.texts).toContain(HEAD_TEXT);
+  });
+
+  it('puts him down with a tapped arrow either way (Infinity), and tells the shooter of the head', () => {
+    expect(ARROW_HP[0]).toBe(Infinity);
+    // The arrow falls along its way (loft()): it flies a tick at a time, and leaves a little higher.
+    const [body, head] = [hit(ARROW, BODY + 0.3, { v: 55 }), hit(ARROW, HEAD + 0.3, { v: 55 })];
+    expect([body.lost, head.lost]).toEqual([HP_MAX, HP_MAX]);
+    expect([body.texts.includes(HEAD_TEXT), head.texts.includes(HEAD_TEXT)]).toEqual([false, true]);
   });
 
   it('puts him down with the harpoon either way, and tells the shooter of the head', () => {
@@ -95,6 +105,12 @@ describe('a headshot', () => {
 
   it('is no blast’s: a grenade bursting at his head tells nothing', () => {
     expect(hit(NADE, HEAD).texts).not.toContain(HEAD_TEXT);
+  });
+
+  it('is no headshot from a line 0.25 m beside his axis, at the head’s height', () => {
+    const side = hit(1, HEAD, { z: 0.25 });
+    expect(side.lost).toBe(PLASMA_HP);
+    expect(side.texts).not.toContain(HEAD_TEXT);
   });
 
   it('drains HEADSHOT times as fast with the rail gun held on the head, told to the shooter', () => {

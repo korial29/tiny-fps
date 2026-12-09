@@ -106,7 +106,14 @@ export const HARPOON_R = 0.08;
  */
 export const HARPOON_HP = Infinity;
 /**
- * What an aimed shot's hit on the head (survival/limbs.ts's headHit()) multiplies its damage by (the
+ * The head of a headshot (headshot/line.ts; the user, 2026-12-09: only the real head, not the whole
+ * top of the cylinder): the shot's line within HEAD_R metres of the body's axis, at HEAD_FROM of his
+ * height or over (the chin on a 1.80 m body; a crouch lowers it with heightOf()).
+ */
+export const HEAD_R = 0.15;
+export const HEAD_FROM = 0.85;
+/**
+ * What an aimed shot's hit on the head (headshot/line.ts's headOn()) multiplies its damage by (the
  * user, 2026-12-09): the pistols' plasma, the laser rifle's rounds (a head hit counts HEADSHOT toward
  * RIFLE_HITS), the rail gun's bolt, the Hunter's harpoon and disc, the vehicles' bolts and the
  * ninja's shuriken and arrows. Never a blast, a flak shard or pellet, a blade or an arc.

@@ -7,7 +7,7 @@ import {
   DAZE_TICKS,
 } from '../constants/blade';
 import { STUMBLE_KNOCK, STUMBLE_TICKS } from '../constants/movement';
-import { TICK_HZ } from '../constants/core';
+import { PLAYER_R, TICK_HZ } from '../constants/core';
 import { HEADSHOT } from '../constants/guns';
 import {
   GLORY_DASH,
@@ -29,7 +29,7 @@ import { CUT, FALL } from '../types';
 import { ray } from '../world';
 import { SEATS, FREE, pick } from './shared';
 import { reap } from './sickle';
-import { headHit } from '../survival/limbs';
+import { headOn } from '../headshot/line';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -214,7 +214,7 @@ export const striking = {
     if (foe && hit) {
       p.link = hold(p.link, foe.info.id, this.ticks);
       // Held on his head (as `p` drew him), it drains HEADSHOT times as fast (the user, 2026-12-09).
-      const head = headHit(hit, o[1] + d[1] * t);
+      const head = headOn(hit, o, d, PLAYER_R);
       const hp = drain(p.link, head ? HEADSHOT : 1);
       if (hp) {
         p.state.hits = (p.state.hits + 1) & 255;

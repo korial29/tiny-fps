@@ -8,7 +8,7 @@ import { Room } from '../room';
 import { LIMB, MODE } from '../types';
 import type { Conn, PlayerState } from '../types';
 import { HUMANS, SURVIVAL_XENO_HP, WAVE_BREAK, XENOS } from '.';
-import { HIPS, SHOULDERS, burstOf, headHit } from './limbs';
+import { HIPS, SHOULDERS, burstOf } from './limbs';
 
 /** A xenomorph standing at the origin, facing -z: its right is +x. */
 const xeno = { ...STILL, x: 0, y: 0, z: 0, yaw: 0, mode: MODE.GROUND } as PlayerState;
@@ -21,15 +21,6 @@ describe('survival: the limb a shot bursts', () => {
     expect(burstOf(xeno, -0.2, H * HIPS, -0.3)).toBe(LIMB.ARM_L);
     expect(burstOf(xeno, 0.2, H * (HIPS - 0.01), -0.3)).toBe(LIMB.LEG_R);
     expect(burstOf(xeno, -0.2, 0.1, -0.3)).toBe(LIMB.LEG_L);
-  });
-
-  it('is the head band of a headshot too: from SHOULDERS up (headHit())', () => {
-    expect(headHit(xeno, H * SHOULDERS)).toBe(true);
-    expect(headHit(xeno, H * (SHOULDERS - 0.01))).toBe(false);
-    expect(headHit(xeno, H)).toBe(true);
-    // Relative to his feet: one standing 3 m up.
-    expect(headHit({ ...xeno, y: 3 }, 3 + H * (SHOULDERS - 0.01))).toBe(false);
-    expect(headHit({ ...xeno, y: 3 }, 3 + H * 0.9)).toBe(true);
   });
 
   it('takes the sides as the victim’s own, whichever way he faces', () => {

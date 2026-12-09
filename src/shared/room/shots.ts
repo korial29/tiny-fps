@@ -5,6 +5,7 @@ import {
   DISK,
   DISK_RETURN,
   DISK_HP,
+  DISK_REACH,
   DISK_SPEED,
   NADE_HP,
   NADE_R,
@@ -20,7 +21,7 @@ import {
   BOLT_HP,
   HEADSHOT,
 } from '../constants/guns';
-import { TICK_HZ, VEHICLE } from '../constants/core';
+import { PLAYER_R, TICK_HZ, VEHICLE } from '../constants/core';
 import { FLAK_HP, FLAK_PELLET, FLAK_RANGE, FLAK_SHARD, PELLET_RANGE } from '../flak/constants';
 import { ricochet } from '../flak/bounce';
 import { flakOf } from '../flak/shells';
@@ -30,7 +31,7 @@ import { rocketOf } from '../rocket/shells';
 import { CHEST, fends, limbOf, roll } from '../blade';
 import { felled } from '../gun';
 import { eyeHeight, heightOf, stumble } from '../physics';
-import { PLASMA_LAG, fly, launch, loft, stepOf, toss } from '../plasma';
+import { PLASMA_LAG, fly, launch, loft, radiusOf, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
 import { FRAG, HEAD_TEXT } from '../protocol/text';
 import {
@@ -42,7 +43,8 @@ import {
   hpOf,
   ninjaKind,
 } from '../ninja/constants';
-import { burstOf, headHit, pieceOf, shred } from '../survival/limbs';
+import { burstOf, pieceOf, shred } from '../survival/limbs';
+import { headOn } from '../headshot/line';
 import { FALL, LIMB } from '../types';
 import { armOfBall } from './arm';
 import { flyOn, gripHp, reel, turnBack } from './hook';
@@ -250,7 +252,8 @@ export const shooting = {
     const arm = armOfBall(b, by && this.kit(by));
     // An aimed shot of his own (no ball sent back) on the head: HEADSHOT, its shooter told first,
     // so that a frag told after it shows the kill's marker (the user, 2026-12-09).
-    const head = !b.back && aimedKind(b) && headHit(foe.state, b.y);
+    const reach = PLAYER_R + (b.power === DISK ? DISK_REACH : radiusOf(b));
+    const head = !b.back && aimedKind(b) && headOn(foe.state, o, [b.dx, b.dy, b.dz], reach);
     if (head) {
       by?.conn.send(HEAD_TEXT);
     }

@@ -9,18 +9,12 @@ import { tallOf } from './crawler/body';
 /** Shares of the body's height: the shoulders' (over them the head) and the hips' (under them a leg). */
 export const [SHOULDERS, HIPS] = [0.78, 0.5];
 
-/**
- * Whether a shot that reached `f` at the height `y` hit his head: at or over his shoulders. The band
- * of a burst head (burstOf()) and of a headshot's double damage (HEADSHOT, the user 2026-12-09).
- */
-export const headHit = (f: PlayerState, y: number): boolean => (y - f.y) / tallOf(f) >= SHOULDERS;
-
 /** The LIMB a shot that reached `f` at (x, y, z) bursts. Yaw zero faces -z, so his right is (cos, -sin). */
 export const burstOf = (f: PlayerState, x: number, y: number, z: number): number => {
-  if (headHit(f, y)) {
+  const h = (y - f.y) / tallOf(f);
+  if (h >= SHOULDERS) {
     return LIMB.HEAD;
   }
-  const h = (y - f.y) / tallOf(f);
   const right = (x - f.x) * Math.cos(f.yaw) - (z - f.z) * Math.sin(f.yaw) >= 0;
   return h >= HIPS ? (right ? LIMB.ARM_R : LIMB.ARM_L) : right ? LIMB.LEG_R : LIMB.LEG_L;
 };

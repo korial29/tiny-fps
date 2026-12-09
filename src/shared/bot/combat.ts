@@ -3,12 +3,11 @@ import { CUTS } from '../constants/blade';
 import { sideOf } from '../deathmatch';
 import { ENGAGE } from '../escort/data';
 import { JUMP_SPEED, RUN_SPEED, STEP_H, TICK_HZ } from '../constants/core';
-import { GUN_COOLDOWN, RING_R } from '../constants/guns';
+import { GUN_COOLDOWN, HEAD_FROM, RING_R } from '../constants/guns';
 import type { Vec3 } from '../nav';
 import { unseen } from '../ninja/clouds';
 import { eyeHeight, floorAt, forward, gravity, norm } from '../physics';
 import { aimedAt, tallOf } from '../survival/crawler/body';
-import { SHOULDERS } from '../survival/limbs';
 import { stepOf } from '../plasma';
 import { CUT, FLAG, MODE } from '../types';
 import type { PlayerState } from '../types';
@@ -61,8 +60,8 @@ export const heads = (id: number, shots: number, head: number): boolean =>
   Math.imul(Math.imul(shots + 1, 0x27d4eb2f) ^ Math.imul(id + 1, 0x165667b1), 0x9e3779b1) >>> 24 <
   head * 256;
 
-/** The height a bot aims at on the head, as a share of the target's: the middle of the head band. */
-const HEAD_AIM = (1 + SHOULDERS) / 2;
+/** The height a bot aims at on the head, on his axis, as a share of the target's: the head's middle. */
+const HEAD_AIM = (1 + HEAD_FROM) / 2;
 
 export class BotCombat extends BotMove {
   /**

@@ -14,6 +14,7 @@ import type { Runner } from './types';
 import { FOOT_TIP } from '../xeno/data/limbs';
 import { FOOT_UP } from '../xeno/data/fours';
 import {
+  PROWL_NECK,
   STAND_BEND,
   STAND_BREATH,
   STAND_EASE,
@@ -92,8 +93,10 @@ export const prowl = (
   rot[J.SPINE] = mul(rot[J.SPINE], axis(X, -0.2 + sb * w));
   rot[J.SPINE] = mul(rot[J.SPINE], axis([0, 0, 1], -STAND_SHIFT[1] * shift * 0.7));
   rot[J.CHEST] = mul(rot[J.CHEST], axis(X, -0.16 + cb * w + breath));
-  rot[J.NECK] = mul(rot[J.NECK], axis(X, 0.06 + nb * w - lag * 0.6));
-  rot[J.HEAD] = mul(rot[J.HEAD], axis(X, -0.16 + hb * w - lag * 0.3));
+  // Its longer neck (XENO_NECK in rig.ts, 2026-12-09) leaning forward on the move, not a pole
+  // standing up out of its chest, the head turned back up by as much (0.06 and -0.16 before).
+  rot[J.NECK] = mul(rot[J.NECK], axis(X, PROWL_NECK[0] + nb * w - lag * 0.6));
+  rot[J.HEAD] = mul(rot[J.HEAD], axis(X, PROWL_NECK[1] + hb * w - lag * 0.3));
   // Out of a blow, the upper arms hang lower than the runner's guard, the elbows still bent so the
   // claws point ahead: raised forward, the shoulder's skin pinched into a fold (the user, 2026-11-15).
   // A swing of the bone the shortest way toward hanging, its twist about itself kept: a blend of the
@@ -212,9 +215,9 @@ export const menace = (pose: Pose, bite = 0): Pose => {
   // The spine, the chest, the neck and the head, joints in a row; a glory kill's bite (devour())
   // draws the neck and the head back, then drives them down into the prey. The neck raised less
   // and the head more on its longer neck (XENO_NECK in rig.ts, 2026-12-09; 0.18 and 0.08 before),
-  // the head still pushed forward and the face as it was. Then the neck leaning forward (-0.25,
-  // the head 0.5 to keep the face): its head pushed further out than standing (STAND_BEND).
-  [-0.12, -0.1 - 0.3 * Math.abs(bite), -0.25 + bite, 0.5 + 0.6 * bite].forEach(
+  // the head still pushed forward and the face as it was; the prowl's neck now leaning forward
+  // under it (PROWL_NECK), its head further out than standing (STAND_BEND).
+  [-0.12, -0.1 - 0.3 * Math.abs(bite), 0.08 + bite, 0.18 + 0.6 * bite].forEach(
     (v, i) => (rot[J.SPINE + i] = mul(rot[J.SPINE + i], axis(X, v))),
   );
   // About x alone, in the parent's frame: the two arms' frames are mirrored, so a turn about

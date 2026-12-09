@@ -24,7 +24,15 @@ export const STAND_LIFT = 0.175;
 // the chest less hunched so the shoulders stand high (40 degrees, 53 before), the neck leaning 55
 // degrees forward out of it, the head on it as it comes (the dome lying back, the snout down);
 // [0.14, -0.27, -0.04, -0.02] before, [0.05, -0.27, 0.4, -0.45] tried (the neck a pole).
-export const STAND_BEND = [0.05, -0.05, -0.4, 0];
+// The neck and the head 0.4 further back and down than that since the prowl's own lean the
+// neck forward by as much (PROWL_NECK, 2026-12-09): standing, the pose as it was.
+export const STAND_BEND = [0.05, -0.05, 0, -0.4];
+/**
+ * The prowl's neck and head bends about their x, under STAND_BEND: on its longer neck (XENO_NECK in
+ * rig.ts, 2026-12-09) the neck leans forward out of the chest on the move, its head turned back up
+ * to look ahead ([0.06, -0.16] on the shorter neck: a pole standing up out of its chest).
+ */
+export const PROWL_NECK = [-0.34, 0.24];
 /**
  * The upper arms' share of the way to hanging (the prowl's 0.45), how far forward they hang and
  * how far out, beside the thighs (against 1 down).

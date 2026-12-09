@@ -9,6 +9,7 @@ import {
   ENTRY,
   KNEE,
   LET_GO,
+  NEAR_LIFT,
   LEVEL,
   ELBOW,
   FINGERS,
@@ -17,6 +18,7 @@ import {
   SOLE,
   STANCE,
   STANCE_SHARE,
+  SWAY,
   SWING,
   TWIST,
   WALL_CADENCE,
@@ -74,6 +76,9 @@ export const wallOn = (me: State, wr: boolean, was: boolean, dt: number) => {
   }
 };
 
+/** The pelvis's sway out from the wall at the stride's phase `u`, the stance's share `d` (SWAY). */
+const swayOf = (u: number, d: number) => SWAY * Math.cos(Math.PI * (u - d / 2)) ** 2;
+
 const entry = [0, 0];
 const row = new Array<number>(14).fill(0);
 
@@ -88,6 +93,7 @@ export const wallRow = (me: State, k: number): number[] => {
     row[i] = WALL_ROW[i];
   }
   row[0] -= BOB * (bump(u, d) + bump((u + 0.5) % 1, d)) - BOB / 2;
+  row[13] -= swayOf(u, d);
   sample(ENTRY, me.wallIn.t, entry);
   row[13] += entry[0];
   row[2] += entry[1];
@@ -155,9 +161,11 @@ export const wallGoals = (me: State, s: number, m: number, pel: Vec3, goals: Goa
     const y0 = pel[1] - PLANT[1] - PLANT[2] * i;
     let at: Vec3;
     let off = 0;
+    // The wall-side foot higher on the wall while on it (NEAR_LIFT).
+    const lift = i ? 0 : NEAR_LIFT;
     if (u < d) {
       // Still on the wall: the body passes over it.
-      at = R(s * PLANT[0], y0, STANCE * (1 - (2 * u) / d));
+      at = R(s * PLANT[0], y0 + lift, STANCE * (1 - (2 * u) / d));
     } else {
       const t = (u - d) / (1 - d);
       // Up behind first, then through and ahead, highest at SWING[2] of the swing.
@@ -174,7 +182,9 @@ export const wallGoals = (me: State, s: number, m: number, pel: Vec3, goals: Goa
         STANCE * (-4 * t ** 3 + 6 * t * t - 1) +
         v0 * (t ** 3 - 2 * t * t + t) +
         CLAW * v0 * (t ** 3 - t * t);
-      at = R(s * (PLANT[0] - SWING[1] * off), y0 + SWING[0] * up ** 1.5, a);
+      // Off the wall it swings under the hip, which sways out with the other foot's push.
+      const out = SWING[1] + swayOf(me.ph, d);
+      at = R(s * (PLANT[0] - out * off), y0 + lift * (1 - off) + SWING[0] * up ** 1.5, a);
     }
     const floor = mul(axis(Y, me.yaw), axis(X, -0.4));
     const sole = slerp(slerp(floor, onWall, SOLE), floor, ease(clamp(off * 1.6)));

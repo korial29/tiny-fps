@@ -6,3 +6,8 @@
  * knee driven up onto a ledge's top, the user, 2026-12-09: joints within human limits).
  */
 export const DORSI = (45 * Math.PI) / 180;
+/**
+ * How far a sole pressed on a wall turns in (inversion) and out on its shin: a man's whole range,
+ * 35 and 20 degrees (the pose report's limits), the foot pushed to the end of it.
+ */
+export const [SOLE_IN, SOLE_OUT] = [(35 * Math.PI) / 180, (20 * Math.PI) / 180];

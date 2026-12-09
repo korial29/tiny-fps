@@ -29,6 +29,11 @@ export const STANCE_SHARE = [0.12, 0.4];
  */
 export const PLANT = [0.34, 0.8, -0.02];
 /**
+ * Metres the wall-side foot plants higher than PLANT through its stance, back down as it swings
+ * off: its leg, less stretched, reaches the wall flat from the swayed-out hip (SWAY).
+ */
+export const NEAR_LIFT = 0.06;
+/**
  * The swing: how high the foot rises over its plant (the heel up behind, then the knee driven
  * up), how far it comes off the wall, and the share of the swing at which it is highest.
  */
@@ -39,6 +44,12 @@ export const SWING = [0.42, 0.2, 0.5];
  * So the ball and the inner edge press the wall, the sole at some 55 degrees.
  */
 export const SOLE = 0.6;
+/**
+ * A foot whose shin leans less than that keeps its ankle in its range (gait/joints.ts soleIn()):
+ * the sole rolls back toward the floor's pose, and the ankle goes in toward the wall until the
+ * sole's rim is on it again, if it was within this of the wall's face, metres.
+ */
+export const ON_WALL = 0.03;
 /** The foot's speed back along the wall as it lands, a share of the stance's (a sprinter's claw). */
 export const CLAW = 0.5;
 /** Seconds over which a wall jump takes the feet off the wall (the hand lets go at once). */
@@ -52,6 +63,12 @@ export const KNEE = [-0.35, 0.2, 1];
  * (share of the stride): the hips lead, the chest follows.
  */
 export const BOB = 0.035;
+/**
+ * Metres the pelvis sways out from the wall as the wall-side foot pushes on it, most at the
+ * middle of its stance and none at the far foot's: that leg then leans out to the wall enough for
+ * its sole to lie on it within the ankle's turn (a man's eversion, 20 degrees).
+ */
+export const SWAY = 0.08;
 export const TWIST = [0.16, 0.22, 0.04];
 /**
  * The row of the move (data.ts LEAP_W's channels, but the weights): the pelvis's drop, the lean

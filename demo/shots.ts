@@ -143,6 +143,10 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
     [tick, frames] = [0, 0];
   }
   rd.wear(new Map([[id, body]]), new Map([[id, { role, body }]]));
+  // A fresh body per reset, worn as net.ts wears the player's own (his build, ninja, xeno, hunter):
+  // otherwise a first-person view draws the marine's hands and gun whatever the role and set ask.
+  own = arms.createBody(world);
+  own.wear(body, undefined, role === ROLE.NINJA, role === ROLE.XENO, role === ROLE.HUNTER);
 };
 reset(cfg.set);
 
@@ -193,7 +197,9 @@ const step = (cam: Cam) => {
       throw new Error('a first-person camera needs a role');
     }
     advance();
-    own ??= arms.createBody(world);
+    if (!own) {
+      throw new Error('reset() makes his body');
+    }
     own.update(me, dt, 0, w / h);
     eye = [me.x, me.y + eyeHeight(me), me.z];
     if (cam.fp.turn) {

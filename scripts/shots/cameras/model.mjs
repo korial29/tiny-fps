@@ -35,6 +35,11 @@ export const modelCams = (view = {}) => {
     // The same from straight on his left, level with the hips (a grip at the hip, side on).
     gripside: { orbit: { away: 1.5, fov: 40, deg: 90, eye: 1.1, at: 1.0 } },
     gripr: { orbit: { away: 1.5, fov: 40, deg: -50, eye: 1.5, at: 1.1 } },
+    // The draw hand at the cheek, close, from ahead on his right and level with the head: a bow's
+    // string and arrow in the fingers at full draw (the ninja's yumi, set charge to draw it).
+    drawr: { orbit: { away: 1.3, fov: 34, deg: -60, eye: 1.6, at: 1.5 } },
+    // The same from behind on his right: the back of the draw hand and the nock against the cheek.
+    drawback: { orbit: { away: 1.3, fov: 34, deg: -150, eye: 1.6, at: 1.5 } },
     // A played move (--move) from his left, level with its start, the floor in the picture: low
     // for a vault, a slide or a jump; over the 2 m ledge's top for a climb onto it.
     yard: { orbit: { away: 7, fov: 24, deg: 90, eye: 1, at: 0.85, level: true } },

@@ -83,8 +83,17 @@ export const VIEW = {
  * How the yumi moves with the stride (the user, 2026-12-01: it kept still walking and running), at
  * an amp of 1, low in the hand: metres across with each stride and down with each step, metres
  * forward, and a roll and a nod (rad). Raised, it keeps RAISED of that: the arms hold it steady.
+ * Cut to about 0.4 of the first numbers (the user, 2026-12-09: "too exaggerated, less motion"):
+ * the bow is drawn 1.75 times its size, so a 0.1 rad roll swept its upper limb 10 cm a stride.
  */
-export const SWAY = { across: 0.03, down: 0.025, ahead: 0.012, roll: 0.1, nod: 0.06, raised: 0.35 };
+export const SWAY = {
+  across: 0.012,
+  down: 0.01,
+  ahead: 0.005,
+  roll: 0.035,
+  nod: 0.022,
+  raised: 0.35,
+};
 
 /**
  * The strain of holding the draw (the user, 2026-12-02: small human wavers from the effort), at

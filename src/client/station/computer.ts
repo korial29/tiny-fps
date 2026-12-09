@@ -8,7 +8,7 @@ import type { Vec3 } from '../mesh';
 import { drum as drumOf } from '../render/prims/drum';
 import { bar, slab, vert } from './kit';
 import type { Out } from './kit';
-import { sinHash } from '../shape/sinhash';
+import { sinHash2 } from '../shape/sinhash';
 import {
   CASE,
   COMPUTER_TOP as TOP,
@@ -24,9 +24,6 @@ import {
 /** A short upright cylinder of radius r from y0 to y1 round (x, z): its side and its top. */
 const drum = (o: Out, [x, , z]: Vec3, r: number, y0: number, y1: number, rgb: number[]) =>
   drumOf((p, n) => vert(o, p, n, rgb, -1), [x, z], r, y0, y1, SIDES, true);
-
-/** A small hash in [0, 1): which keys are lit, and in what colour. */
-const hash = (i: number, j: number) => sinHash(i * 91.7 + j * 47.3);
 
 /** The computer round the console's box, onto o. */
 export const computer = (o: Out, def: StationDef) => {
@@ -53,7 +50,7 @@ export const computer = (o: Out, def: StationDef) => {
     for (let i = 0; i < 4; i++) {
       for (let j = 0; j < 6; j++) {
         const [x, z] = [lo[0] + 0.14 + 0.19 * i, cz + s * (0.5 + 0.15 * j)];
-        const h = hash(i + 4 * s, j);
+        const h = sinHash2(i + 4 * s, j);
         const [rgb, layer] = h < 0.3 ? [LAMPS[Math.floor(h * 13) % 4], -2] : [KEY, -1];
         slab(o, [x, hi[1], z - 0.055], [x + 0.13, hi[1] + 0.035, z + 0.055], rgb, layer);
       }

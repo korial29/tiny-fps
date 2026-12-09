@@ -119,7 +119,8 @@ export class Bot extends BotGoal {
     this.steer = !!s.kit && s.kit.jump !== JUMP_SPEED;
     this.climbs = !!s.kit?.xeno;
     if (p.down) {
-      this.goal = this.rackTarget = undefined;
+      this.goal = this.rackTarget = this.sought = undefined;
+      this.waived.clear();
       this.flagWait = 0;
       this.rackChecked = -REPLAN;
       this.foe = -1;

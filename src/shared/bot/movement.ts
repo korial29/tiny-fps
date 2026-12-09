@@ -144,7 +144,7 @@ export class BotMove extends BotState {
       p.ground &&
       d > DASH_FAR &&
       !(p.held & DASH) &&
-      this.ticks - this.dashed > DASH_GAP + (this.id % 4) * 15 &&
+      this.ticks - this.dashed > DASH_GAP + (this.mate % 4) * 15 &&
       this.open(w, p, yaw, DASH_RUN) === 'open' &&
       this.wide(w, p, yaw)
     ) {

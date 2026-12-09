@@ -19,8 +19,12 @@ export const round = (w: World, base: Vec3, from: Vec3): { at: Vec3; look: numbe
     return pts.reverse().find(q => flat(q[0], q[2], base[0], base[2]) > ENTRY) ?? from;
   });
   const out: { at: Vec3; look: number }[] = [];
+  // From the point that faces the enemy's base, first to the side of greater x: the maps' twin
+  // bases mirror across z, so both teams' rounds start and turn alike (#690).
+  const a0 = Math.atan2(from[0] - base[0], from[2] - base[2]);
+  const turns = Math.cos(a0) < 0 ? -1 : 1;
   for (let k = 0; k < POSTS; k++) {
-    const a = (k * 2 * Math.PI) / POSTS;
+    const a = a0 + (turns * k * 2 * Math.PI) / POSTS;
     const v: Vec3 = [base[0] + ROUND * Math.sin(a), base[1], base[2] + ROUND * Math.cos(a)];
     const [i, on] = locate(nav, w, v);
     if (i >= 0 && Math.abs(on[1] - base[1] + 1) < 1.6 && flat(on[0], on[2], v[0], v[2]) < 0.5) {

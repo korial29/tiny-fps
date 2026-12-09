@@ -150,7 +150,16 @@ export const flowing = {
       by: 0,
       tackled: -TACKLE_COOLDOWN,
       run: -SPLAT_COOLDOWN,
-      ...(bot ? { bot: new Bot(id, this.rules.botSkill) } : {}),
+      // A bot's place among its team's bots (Bot.mate): both teams spread alike.
+      ...(bot
+        ? {
+            bot: new Bot(
+              id,
+              this.rules.botSkill,
+              players.filter(p => p.bot && p.info.team === team).length,
+            ),
+          }
+        : {}),
     };
     this.peers.set(conn, player);
     this.ctf.join(id, team, player.state);

@@ -2,6 +2,7 @@
 // alone flies each of them with the real physics, kicks, vault and all, and a match of bots scores.
 import { describe, expect, it } from 'vitest';
 import { Bot } from './bot';
+import { round } from './bot/team';
 import { FALL_SAFE } from './constants/health';
 import { navOf, path } from './nav';
 import type { Step, Vec3 } from './nav';
@@ -23,6 +24,29 @@ const height = (steps: Step[]): number =>
   steps.filter(s => Math.abs(s.to[2] - MID) < 8).at(-1)?.to[1] ?? NaN;
 
 describe('SERAPHFALL, the bots’ map', () => {
+  it('gives both teams mirror guard rounds and the same spread of routes (#690)', () => {
+    // Red's round mirrored across z is blue's, post for post, in the same order.
+    const [r, b] = [round(world, red.base, blue.base), round(world, blue.base, red.base)];
+    expect(r.length).toBeGreaterThan(1);
+    expect(r.map(p => [p.at[0], p.at[1], 2 * MID - p.at[2]].map(v => v.toFixed(3)))).toEqual(
+      b.map(p => p.at.map(v => v.toFixed(3))),
+    );
+    // Ids alternate red, blue: each team's bots still take their places 0 to 3 (Bot.mate).
+    const room = new Room({ bots: 9, map: MAP });
+    const c: Conn = { send: () => undefined };
+    room.connect(c);
+    room.receive(c, JSON.stringify({ t: 'join', name: 'a' }));
+    const bots = (room as unknown as { players: () => { bot?: object; info: { team: number } }[] })
+      .players()
+      .filter(p => p.bot);
+    for (const team of [0, 1]) {
+      const mates = bots
+        .filter(p => p.info.team === team)
+        .map(p => (p.bot as unknown as { mate: number }).mate);
+      expect(mates.toSorted()).toEqual([0, 1, 2, 3]);
+    }
+  });
+
   it('joins the two camps by three routes at three heights, one for each a bot prefers, both ways', () => {
     expect(nav.ways).toBe(3);
     for (const [from, to] of [

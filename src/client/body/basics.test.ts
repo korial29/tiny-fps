@@ -156,6 +156,7 @@ describe('body', () => {
       hands(hang, watch(hang, 200)).flat(),
       hands(hang, watch(hang, 800)).flat(),
     ];
-    settled.forEach((v, i) => expect(again[i]).toBeCloseTo(v, 3));
+    // To the millimetre or so: the hang breathes and sways (gait/ledge.ts), it does not drift.
+    settled.forEach((v, i) => expect(Math.abs(again[i] - v)).toBeLessThan(0.01));
   });
 });

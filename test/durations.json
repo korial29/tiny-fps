@@ -18,6 +18,7 @@
   "src/client/body/head.test.ts": 11,
   "src/client/body/hunter.test.ts": 1.6,
   "src/client/body/idle.test.ts": 0,
+  "src/client/body/ledge-look.test.ts": 6.8,
   "src/client/body/slide.test.ts": 0.4,
   "src/client/body/stairs.aim.test.ts": 0.3,
   "src/client/body/swim.test.ts": 0.1,

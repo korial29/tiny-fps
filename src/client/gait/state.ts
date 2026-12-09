@@ -18,6 +18,8 @@ import { createLand } from './land';
 import type { Land } from './land';
 import { createVault } from './vault';
 import type { Vault } from './vault';
+import { createLedge } from './ledge';
+import type { Ledge } from './ledge';
 
 /** What createGait keeps between frames, in one object made once: update, reach and build take it as `me` (the closure they were cut from). */
 export interface State {
@@ -88,6 +90,8 @@ export interface State {
   land: Land;
   /** The vault over a low obstacle under way, if any (vault.ts). */
   vault: Vault;
+  /** The ledge's grab, hang and climb, if any (ledge.ts). */
+  ledge: Ledge;
   /** The wall-run's entry under way (clip/wallrun.ts ENTRY): its play head from the first foot on the wall. */
   wallIn: Cue;
 }
@@ -230,6 +234,7 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
     leap: createLeap(),
     land: createLand(),
     vault: createVault(),
+    ledge: createLedge(),
     wallIn: cue(),
   };
 };

@@ -4,8 +4,10 @@ import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Quat } from '../rig';
 import { arms } from '../weapons/kit';
 import { SOLE, TAU, X, Y, Z, clamp, frame, inv, limb, lin, perp, unit } from './maths';
+import { BALL, dorsiOver, wristIn } from './joints';
 import { MOVE, SIT, tipped } from './moves';
-import { UP, W } from './constants';
+import { W } from './constants';
+import { ledgeGoals } from './ledge';
 import type { State } from './state';
 
 /**
@@ -31,41 +33,28 @@ export const reach = (me: State) => {
   const hand = (s: number) => (s < 0 ? J.HAND_L : J.HAND_R);
   const foot = (s: number) => (s < 0 ? J.FOOT_L : J.FOOT_R);
   const flat = mul(axis(Y, me.yaw), axis(X, -0.2));
-  const hang = clamp(sw(MOVE.HANG) + sw(MOVE.CLIMB));
+  const [hung, climb] = [sw(MOVE.HANG), sw(MOVE.CLIMB)];
+  /** The goals of the ledge (ledge.ts), whose hands and feet are kept within a man's (joints.ts). */
+  let held = [0, 0];
+  const hang = clamp(hung + climb);
   if (hang > 0.002) {
-    const [gx, gz, nx, nz, e] = me.lip;
-    const d = 0.4 + 0.14 * me.sp[UP];
-    // The hands stay on the lip and, once the shoulders pass over it, slide in under them. The
-    // body rises no higher than the arms let it: it is held there, the arms straight, until the
-    // climb is over, then stands up fast.
-    const ends = [-1, 1].map(s => {
-      const a = pos[hand(s) - 2];
-      const k = Math.max(d, (a[0] - gx) * nx + (a[2] - gz) * nz);
-      const t: Vec3 = [gx + nx * k - nz * s * 0.21, e + 0.03, gz + nz * k + nx * s * 0.21];
-      const h = (a[0] - t[0]) ** 2 + (a[2] - t[2]) ** 2;
-      return [
-        t,
-        a[1] - t[1] - Math.sqrt(Math.max(((me.ARM + me.FORE) * 0.97) ** 2 - h, 0)),
-      ] as const;
-    });
-    const drop = hang ** 4 * clamp(Math.max(...ends.map(c => c[1]))); // a metre at most
+    // The hands on the top and the feet on the wall (ledge.ts). The body rises no higher than the
+    // arms let it: lowered so that each hand on the top is within their reach.
+    const from = goals.length;
+    ledgeGoals(me, hung, climb, pel, D, goals);
+    held = [from, goals.length];
+    let drop = 0;
+    for (const [j, w, t] of goals.slice(from)) {
+      if (j == J.HAND_L || j == J.HAND_R) {
+        const a = pos[j - 2];
+        const h = (a[0] - t[0]) ** 2 + (a[2] - t[2]) ** 2;
+        const over = a[1] - t[1] - Math.sqrt(Math.max(((me.ARM + me.FORE) * 0.97) ** 2 - h, 0));
+        drop = Math.max(drop, clamp(over) * w);
+      }
+    }
+    drop *= hang ** 4;
     me.out.at[1] -= drop;
     pos.forEach(q => (q[1] -= drop));
-    [-1, 1].forEach((s, i) =>
-      goals.push([hand(s), hang, ends[i][0], D(s * 0.8, 0, 0.6), frame([0, s, 0], [nx, 0, nz])]),
-    );
-    // The feet come up on the ledge, the left one when the hips are over its lip, and ahead of them as they go in.
-    const pa = (pel[0] - gx) * nx + (pel[2] - gz) * nz;
-    const f = Math.max(0.58, pa + 0.45);
-    [-1, 1].forEach(s =>
-      goals.push([
-        foot(s),
-        sw(MOVE.CLIMB) * (s < 0 ? clamp((pa - 0.25) * 4) : clamp(me.sp[UP] * 2 - 0.4)),
-        [gx + nx * f - nz * s * 0.1, e + SOLE, gz + nz * f + nx * s * 0.1],
-        [nx, 0.5, nz],
-        frame([-nz, 0, nx], [0, -1, 0]),
-      ]),
-    );
   }
   const cl = sw(MOVE.CLING);
   if (cl > 0.002) {
@@ -163,17 +152,44 @@ export const reach = (me: State) => {
       );
     }
   }
-  goals.forEach(([j, k, t, h, o]) => {
+  goals.forEach(([j, k, t, h, o], g) => {
     const [a, arm, w] = [j - 2, j < J.THIGH_L, k * k];
+    const kept = g >= held[0] && g < held[1];
     // The end and the bend of the limb as the pose built so far has them, moved toward the goal.
     const bend = lin(lin(pos[a + 1], 1, pos[a], -1), 1, turn(wr[a], [0, 0, arm ? 1 : -1]), 0.05);
-    const [e, u] = [lin(pos[j], 1 - w, t, w), (v: Vec3) => unit(lin(v, 1, pos[a], -1))];
-    const f = lin(unit(perp(bend, u(pos[j]))), 1 - w, unit(perp(h, u(t))), w);
-    const [qa, qb] = arm ? limb(pos[a], e, f, me.ARM, me.FORE, -1) : limb(pos[a], e, f);
+    const u = (v: Vec3) => unit(lin(v, 1, pos[a], -1));
+    const solveTo = (to: Vec3) => {
+      const e = lin(pos[j], 1 - w, to, w);
+      const f = lin(unit(perp(bend, u(pos[j]))), 1 - w, unit(perp(h, u(to))), w);
+      return arm ? limb(pos[a], e, f, me.ARM, me.FORE, -1) : limb(pos[a], e, f);
+    };
+    let [qa, qb] = solveTo(t);
+    let end = mul(inv(qb), o);
+    if (kept && !arm) {
+      // A foot folded past the ankle's reach turns on its ball, toes down (or off the wall), the
+      // ankle moved so that the ball stays where it was.
+      for (let n = 0; n < 2; n++) {
+        const over = dorsiOver(slerp(qb, mul(qb, end), w), qb);
+        if (over <= 0) {
+          break;
+        }
+        const turned = mul(qb, mul(axis(X, -over - 1e-4), mul(inv(qb), o)));
+        const [b0, b1] = [turn(o, BALL), turn(turned, BALL)];
+        t = lin(lin(t, 1, b0, 1), 1, b1, -1);
+        o = turned;
+        [qa, qb] = solveTo(t);
+        end = mul(inv(qb), o);
+      }
+    }
     // The upper arm's rest bone leans 0.1 rad off the vertical: turn it back before aiming.
     const ua = arm ? mul(qa, axis(Z, a == J.ARM_L ? 0.1 : -0.1)) : qa;
     rot[a] = mul(inv(wr[PARENT[a]]), ua);
     rot[a + 1] = mul(inv(ua), qb);
-    rot[j] = slerp(rot[j], mul(inv(qb), o), w);
+    rot[j] = slerp(rot[j], end, w);
+    if (kept && arm) {
+      // The hand pivots on the top rather than bend the wrist past a man's.
+      const fore = turn(qb, [0, 1, 0]);
+      rot[j] = mul(inv(qb), wristIn(mul(qb, rot[j]), fore, j == J.HAND_L ? -1 : 1));
+    }
   });
 };

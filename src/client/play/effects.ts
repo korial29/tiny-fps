@@ -18,6 +18,7 @@ import { EYE_HARD, EYE_KICK, EYE_LEAP, EYE_REACH, EYE_ROLL, HARD_SHAKE, REACH } 
 import { flight, fly } from '../clip/flight';
 import { ease as smooth } from '../shape/ease';
 import { sink, sinkOn } from '../clip/sink';
+import { ledgeEye, ledgeEyeOn } from '../clip/ledge-eye';
 import { EYE_DIP, EYE_DROP, EYE_LEAN, EYE_RATE, EYE_TICKS } from '../clip/vault';
 
 /** What happened in the live steps since the last frame: predictor.events(). */
@@ -151,12 +152,6 @@ const SPRINT_LINES = 0.25;
 /** Metres per second of eye speed a landing takes per m/s of fall (at most 20), and a jump gives. */
 const DIP = 0.22;
 const LIFT = 0.9;
-/** Standing up on a ledge dips the eye like a landing at this speed. */
-const CLIMB_FALL = 4;
-/** The look-down of a grab, radians per second of pitch speed; the climb arc's peak and length in ticks. */
-const SETTLE = 1;
-const ARC = 0.12;
-const ARC_TICKS = 24;
 /** The landing spring: 2.5 Hz, damping ratio 0.45 (about a fifth of overshoot). */
 const W = 15.7;
 const Z = 0.45;
@@ -224,7 +219,7 @@ export const createEffects = (): Effects => {
   let onWall = 0;
   let punch = 0;
   let sprint = 0;
-  let arc = 0;
+  const ledge = ledgeEye();
   // A vault: the eye sunk under the feet as the own body's hips (clip/sink.ts), the look dipped.
   const sunk = sink();
   let dip = 0;
@@ -390,20 +385,15 @@ export const createEffects = (): Effects => {
         [lag, catchUp] = [(lag + j) * e, (catchUp - STEP_EASE * j) * e];
       }
       feet = me?.y ?? 0;
+      const before = last?.mode ?? -1;
       last = me;
 
       // Hits are impulses on the springs: a landing pushes the eye down, a jump up, a grab the look down.
       if (hit.ev & EV.LAND) {
         y[1] -= DIP * Math.min(hit.fall, 20);
       }
-      if (hit.ev & EV.CLIMB) {
-        y[1] -= DIP * CLIMB_FALL;
-      }
       if (hit.ev & (EV.JUMP | EV.DOUBLE)) {
         y[1] += LIFT;
-      }
-      if (hit.ev & EV.GRAB) {
-        p[1] -= SETTLE;
       }
       // A jump off a floor, a wall or a ledge plays the eye's clip; the double jump keeps its lift.
       if (fire(leap, hit.ev, EV.JUMP)) {
@@ -484,12 +474,11 @@ export const createEffects = (): Effects => {
         y[0] -
         Math.cos(fx.stride * 2 * Math.PI) * (bob(v) * amt + WALL_BOB * onWall) -
         lie * (want - LIE[1]);
-      arc +=
-        ((me?.mode === MODE.CLIMB ? ARC * Math.sin(Math.PI * clamp(me.t / ARC_TICKS)) : 0) - arc) *
-        ease(10);
+      // On a ledge the eye is drawn over its top, and moves with the grab and the climb (ledge-eye.ts).
+      ledgeEyeOn(ledge, me, before, dt);
       fx.pitch =
         p[0] +
-        arc +
+        ledge.pitch +
         Math.sin(reel * 0.8) * REEL[1] * stun +
         eye[0] +
         EYE_REACH[0] * reach +
@@ -498,7 +487,7 @@ export const createEffects = (): Effects => {
       fx.yaw = heel * eye[2] + kside * kick[2];
       dip += (+(me?.mode === MODE.VAULT && me.t < EYE_TICKS) - dip) * ease(EYE_RATE);
       fx.pitch -= EYE_DIP * dip;
-      fx.dy += eye[3] + land[3] - sinkOn(sunk, me, dt) - EYE_DROP * dip;
+      fx.dy += eye[3] + land[3] - sinkOn(sunk, me, dt) - EYE_DROP * dip + ledge.dy;
 
       // Toward the wall: its side against the player's right, (cos yaw, -sin yaw) on x, z.
       const wall = me?.mode === MODE.WALLRUN ? WALL[me.wall] : [0, 0];
@@ -521,7 +510,8 @@ export const createEffects = (): Effects => {
         heel * eye[1] +
         land[2] +
         kside * kick[1] +
-        EYE_LEAN * dip;
+        EYE_LEAN * dip +
+        ledge.roll;
 
       // The dash is a burst of its first ticks; the speed part saturates at the sprint's.
       const burst = !!me && me.dash > DASH_COOLDOWN - DASH_TICKS;

@@ -1,7 +1,5 @@
 import { VIEW_APART, VIEW_LOW, VIEW_NEAR } from '../clip/vault';
 import { BLOW, PUNCHES } from '../../shared/constants/health';
-import { GRAB_GAP } from '../../shared/constants/movement';
-import { PLAYER_R } from '../../shared/constants/core';
 import { TAU, speedOf } from '../../shared/physics';
 import { strokeShare } from '../gait/moves';
 import { PUSH } from '../duel/own';
@@ -11,7 +9,7 @@ import { frame } from '../gait/maths';
 import { curlOf } from '../gun/kinds';
 import { PLASMA_FIST } from '../gun/plasma/constants';
 import { ease, span } from '../shape/ease';
-import { add, dot, mix, sub, unit } from '../mesh';
+import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
 import type { Solved } from './left-hand';
@@ -36,6 +34,7 @@ import type { BodyState } from './state';
 import { leftHand, wieldSword } from './weapons';
 import { leapHand } from './leap';
 import { landHand } from './land';
+import { ledgeBend, ledgeHand, ledgeShare, ledgeWrist } from './ledge';
 import { pushAt } from '../gait/kick';
 import { pushOf } from '../gait/push';
 import { PALM_TRAIL_FP, PUSH_VIEW } from '../clip/kick';
@@ -72,11 +71,6 @@ import {
   INDEX,
   JAB,
   KEY_CURL,
-  LEDGE_LOW,
-  LEDGE_NEAR,
-  LIP_APART,
-  LIP_OVER,
-  LIP_SHORT,
   LUNGE,
   OPEN_AIR,
   OPEN_DASH,
@@ -238,6 +232,9 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     st.w.feast,
   );
   const vault = st.gait.vault;
+  const ledge = vault.on ? 0 : ledgeShare(st);
+  /** The fingers flat on a vault's top, or as a ledge has them. */
+  let flatCurl = OPEN_FLAT;
   if (vault.on && sd > 0) {
     // The right hand on a vault's top, where the gait plants it (gait/vault.ts): drawn on the
     // line from the eye to that place, VIEW_NEAR ahead, so that it lies on the top in the view;
@@ -245,22 +242,11 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     const [px, py, pz] = view(sub(vault.hand, eye));
     const s = VIEW_NEAR / Math.max(pz, VIEW_NEAR);
     h = mix(h, [Math.max(px * s, VIEW_APART), Math.max(py * s, VIEW_LOW), VIEW_NEAR], vault.view);
-  } else if (st.grip && !vault.on) {
-    // On the ledge's lip, a hand-width apart along the wall, the right hand on the right.
-    let [tx, tz] = [-st.grip.dz, st.grip.dx];
-    if (dot([tx, 0, tz], r) < 0) {
-      [tx, tz] = [-tx, -tz];
-    }
-    // The wrist a hand's length short of the lip, the fingers over it.
-    const lip = PLAYER_R + GRAB_GAP - LIP_SHORT;
-    const at: Vec3 = [
-      st.grip.x + st.grip.dx * lip + tx * LIP_APART * sd,
-      st.grip.y + LIP_OVER,
-      st.grip.z + st.grip.dz * lip + tz * LIP_APART * sd,
-    ];
-    // Rising past it the hands push down on it and stay in the lower view.
-    const [px, py, pz] = view(sub(at, eye));
-    h = mix(h, [px * sd, Math.max(py, LEDGE_LOW), Math.max(pz, LEDGE_NEAR)], st.w.plant);
+  } else if (ledge > ON) {
+    // On a ledge's top (body/ledge.ts).
+    const [on, c] = ledgeHand(st, sd, eye, r, view, h);
+    h = mix(h, on, ledge);
+    flatCurl = c;
   }
   // A wall jump: the hand on the wall's side pushes off it, flat on it (gait/kick.ts); a gun in
   // the right hand keeps it, the left pushes only off a wall on the left.
@@ -327,7 +313,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     [OPEN_FLAT, push],
     [OPEN_FLAT, st.w.slide],
     [loop(CURLS, st.swimPh), st.w.swim],
-    [OPEN_FLAT, st.w.plant],
+    [flatCurl, st.w.plant],
     [OPEN_REEL, st.w.stun],
     [OPEN_FEAST, st.w.feast],
   ]) {
@@ -388,6 +374,9 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     // The elbow where keepWrist() found it, so that the forearm keeps the wrist within its bend.
     bend = mix(bend, unit(sub(elbow, mix(s.pos[J.ARM_R], to, 0.5))), st.hold);
   }
+  if (ledge > ON) {
+    bend = unit(mix(bend, ledgeBend(st, sd, r), ledge));
+  }
   const off = sd > 0 && slip ? along([0, 0, 0], turn(slip), st.hold) : undefined;
   reach(q, s, arm, to, bend, false, off);
   if (typing > ON) {
@@ -416,6 +405,9 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     const ahead = unit(across(turn([0, 0, 1]), [0, 1, 0]));
     const down = mul(inv(solve(q).rot[arm + 1]), frame([0, sd, 0], ahead));
     q.rot[arm + 2] = slerp(q.rot[arm + 2], down, flat);
+  }
+  if (ledge > ON) {
+    ledgeWrist(st, q, arm, sd, r, ledge);
   }
   if (palm) {
     // The wall jump's palm flat on the wall, the fingers ahead and up along it.

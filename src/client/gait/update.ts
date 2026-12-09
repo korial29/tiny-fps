@@ -34,6 +34,7 @@ import { checks, fidget } from './fidget';
 import { leapOn } from './leap';
 import { landOn } from './land';
 import { vaultOn } from './vault';
+import { ledgeOn, standing } from './ledge';
 import type { World } from '../../shared/world';
 import type { State } from './state';
 
@@ -121,6 +122,7 @@ export const update = (
     me.lip[4] = p.edge;
   }
   me.held = hold;
+  ledgeOn(me, p, dt);
   const cling = p.mode == MODE.CLING;
   if (cling && p.wall) {
     [me.wall, me.cn] = [Math.atan2(-dir[0], -dir[1]), dir];
@@ -137,7 +139,7 @@ export const update = (
     wr && me.side < 0,
     wr && me.side > 0,
     p.mode == MODE.HANG,
-    p.mode == MODE.CLIMB,
+    p.mode == MODE.CLIMB || (!me.own && standing(me.ledge)),
     p.mode == MODE.SLIDE,
     p.stun > 0,
     me.flip && Math.sqrt(Math.sin(Math.PI * me.flip)),

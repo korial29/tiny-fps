@@ -5,6 +5,7 @@ import type { Fidget } from './fidget';
 import type { Leap } from './leap';
 import type { Land } from './land';
 import type { Vault } from './vault';
+import type { Ledge } from './ledge';
 import type { World } from '../../shared/world';
 
 /** The height of the ground at (x, z), for feet that stand on stairs and slopes. */
@@ -42,6 +43,8 @@ export interface Gait {
   readonly land: Readonly<Land>;
   /** The vault under way, if any (vault.ts): one object, rewritten each frame. */
   readonly vault: Readonly<Vault>;
+  /** The ledge's grab, hang and climb (ledge.ts): one object, rewritten each frame. */
+  readonly ledge: Readonly<Ledge>;
 }
 export interface Foot {
   /** The ankle now. */

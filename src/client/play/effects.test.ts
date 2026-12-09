@@ -399,41 +399,47 @@ describe('eye', () => {
 });
 
 describe('hang and climb', () => {
-  it('settles the look down on a grab, then back', () => {
+  /** Hanging from the top 2.4 m up of a wall to the north: the sim's eye under the top. */
+  const hung = (over: Partial<PlayerState> = {}) =>
+    me({ mode: MODE.HANG, ground: false, y: 0.4, z: 5.43, wall: SIDE.NORTH, edge: 2.4, ...over });
+
+  it('looks up as the arms go up on a grab, then down with the weight, and back', () => {
     const fx = createEffects();
-    fx.update(me({ mode: MODE.HANG }), 0, DT, { ev: EV.GRAB, fall: 0 });
-    let low = 0;
+    fx.update(me(), 0, DT);
+    let [high, low] = [0, 0];
     for (let t = 0; t < 1.5; t += DT) {
-      fx.update(me({ mode: MODE.HANG }), 0, DT);
+      fx.update(hung(), 0, DT);
+      [high, low] = [Math.max(high, fx.pitch), Math.min(low, fx.pitch)];
+    }
+    expect(high).toBeGreaterThan(0.05);
+    expect(low).toBeLessThan(-0.05);
+    expect(low).toBeGreaterThan(-0.2);
+    expect(Math.abs(fx.pitch)).toBeLessThan(1e-3);
+  });
+
+  it('draws the eye just over the top while hanging (the top a thin strip)', () => {
+    const fx = createEffects();
+    fx.update(me(), 0, DT);
+    run(fx, hung(), 1);
+    const eye = 0.4 + 1.6 + fx.dy;
+    expect(eye).toBeGreaterThan(2.4);
+    expect(eye).toBeLessThan(2.6);
+  });
+
+  it('looks down at the hands while climbing over the top, and levels after', () => {
+    const fx = createEffects();
+    fx.update(me(), 0, DT);
+    run(fx, hung(), 0.5);
+    let low = 0;
+    for (let y = 0.4; y < 2.4; y += 8 * DT) {
+      fx.update(hung({ mode: MODE.CLIMB, y }), 0, DT);
       low = Math.min(low, fx.pitch);
     }
-    expect(low).toBeLessThan(-0.02);
-    expect(low).toBeGreaterThan(-0.1);
+    expect(low).toBeLessThan(-0.1);
+    expect(low).toBeGreaterThan(-0.4);
+    run(fx, me({ y: 2.4, z: 4.9, edge: 0 }), 1);
     expect(Math.abs(fx.pitch)).toBeLessThan(1e-3);
-  });
-
-  it('arcs the look up while climbing, and levels after', () => {
-    const fx = createEffects();
-    let peak = 0;
-    for (let t = 0; t < 24; t++) {
-      fx.update(me({ mode: MODE.CLIMB, t }), 0, DT);
-      peak = Math.max(peak, fx.pitch);
-    }
-    expect(peak).toBeGreaterThan(0.04);
-    expect(peak).toBeLessThan(0.15);
-    run(fx, me(), 1);
-    expect(Math.abs(fx.pitch)).toBeLessThan(1e-3);
-  });
-
-  it('dips a little on the top of a climb', () => {
-    const fx = createEffects();
-    fx.update(me(), 0, DT, { ev: EV.CLIMB, fall: 0 });
-    let low = 0;
-    for (let t = 0; t < 0.5; t += DT) {
-      fx.update(me(), 0, DT);
-      low = Math.min(low, fx.dy);
-    }
-    expect(low).toBeLessThan(-0.02);
+    expect(Math.abs(fx.dy)).toBeLessThan(1e-3);
   });
 });
 

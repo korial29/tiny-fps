@@ -87,12 +87,9 @@ export const FEAST_Z = 0.46;
 export const BITE_X = 0.16;
 export const BITE_Y = 0.1;
 export const BITE_Z = 0.06;
-/** On a ledge: the wrist a hand's length short of the lip, the hands a hand-width apart and over it; rising past it, as low and as near as they go. */
-export const LIP_SHORT = 0.08;
-export const LIP_APART = 0.12;
+/** On a ledge: the wrist this far short of the lip (the palm on the top), and over the top. */
+export const LIP_SHORT = -0.06;
 export const LIP_OVER = 0.03;
-export const LEDGE_LOW = -0.28;
-export const LEDGE_NEAR = 0.4;
 /** How much the Hunter's guard hand bobs with the stride. */
 export const GUARD_BOB = 0.012;
 /** A loose fist, tighter as the pace goes up; how open in the air, rising, in a dash, flat on a ledge, a wall or the floor, reeling, at a feast. */

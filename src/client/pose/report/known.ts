@@ -21,7 +21,7 @@ export const KNOWN: Record<string, string> = {
   'marine wallrun kit':
     'wrist.R ulnar 137; forearm.R pronate 72; wrist.R extend 54; ankle.L dorsi 39; ankle.R dorsi 34; knee.R knock 25.2; hip.L flex 20; ankle.R invert 19; hip.R flex 18; hip.R abduct 16; shoulder.R rotate 15; ankle.L invert 14; knees narrow 13.4; thighs cross 10.1; shin.R in thigh.L 8.9; hip.R rotate 9; forearm.R in chest 3.6; shin.L in thigh.R 1.6',
   'marine climb kit':
-    'foot.L ball 15.2; toe_l under 14.7; hip.R flex 14; wrist.L extend 13; wrist.R extend 13; foot.L heel 12.2; hip.L flex 7; foot.R ball 6.8; toe_r under 6.7; foot.R heel 4.8',
+    'hip.R flex 13; foot.R ball 8.2; foot.L ball 8.1; toe_r under 7.9; toe_l under 7.8',
   'ninja walk kit': 'hip.R flex 7',
   'ninja sprint kit': 'forearm.L in chest 1.2',
   'ninja back kit':
@@ -57,7 +57,7 @@ export const KNOWN: Record<string, string> = {
   'astronaut wallrun kit':
     'wrist.R ulnar 137; forearm.R pronate 72; wrist.R extend 54; ankle.L dorsi 39; ankle.R dorsi 34; knee.R knock 25.2; hip.L flex 20; ankle.R invert 19; hip.R flex 18; hip.R abduct 16; shoulder.R rotate 15; ankle.L invert 14; knees narrow 13.4; thighs cross 10.1; shin.R in thigh.L 8.9; hip.R rotate 9; forearm.R in chest 3.6; shin.L in thigh.R 1.6',
   'astronaut climb kit':
-    'foot.L ball 15.2; toe_l under 14.7; hip.R flex 14; wrist.L extend 13; wrist.R extend 13; foot.L heel 12.2; hip.L flex 7; foot.R ball 6.8; toe_r under 6.7; foot.R heel 4.8',
+    'hip.R flex 13; foot.R ball 8.2; foot.L ball 8.1; toe_r under 7.9; toe_l under 7.8',
   'xeno walk kit': 'hip.R flex 8',
   'xeno run kit': 'hip.R flex 8; hip.L flex 8; knee.L knock 2',
   'xeno sprint kit': 'knee.L knock 2.7; knee.R knock 2.1',
@@ -92,7 +92,7 @@ export const KNOWN: Record<string, string> = {
   'hunter wallrun kit':
     'ankle.L dorsi 39; ankle.R dorsi 34; knee.R knock 25.2; hip.L flex 20; ankle.R invert 19; hip.R flex 18; hip.R abduct 16; ankle.L invert 14; knees narrow 13.4; thighs cross 10.1; shin.R in thigh.L 8.9; hip.R rotate 9; shin.L in thigh.R 1.6',
   'hunter climb kit':
-    'foot.L ball 15.4; toe_l under 14.9; hip.R flex 14; wrist.L extend 13; wrist.R extend 13; foot.L heel 12.1; hip.L flex 7; foot.R ball 6.8; toe_r under 6.7; foot.R heel 4.9',
+    'hip.R flex 12; foot.R ball 8.2; foot.L ball 8; toe_r under 7.9; toe_l under 7.7',
   'marine idle rail': 'wrist.L ulnar 6',
   'marine run rail': 'trunk twist 6',
   'marine jump rail':

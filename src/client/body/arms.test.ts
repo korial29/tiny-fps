@@ -185,7 +185,7 @@ describe('body', () => {
       }
     });
 
-    it('reach for the ledge in a hang, wherever it is, a hand-width apart', () => {
+    it('reach for the ledge in a hang, wherever it is, a little wider than the shoulders', () => {
       for (const edge of [2.4, 3.1]) {
         const p = { ...hang, y: edge - 2, edge };
         const s = pose(watch(p, 40), p);
@@ -197,8 +197,8 @@ describe('body', () => {
           expect(p.z - w[2]).toBeGreaterThan(PLAYER_R + GRAB_GAP - 0.2);
           expect(p.z - w[2]).toBeLessThan(PLAYER_R + GRAB_GAP);
         }
-        expect(r[0] - l[0]).toBeGreaterThan(0.15);
-        expect(r[0] - l[0]).toBeLessThan(0.35);
+        expect(r[0] - l[0]).toBeGreaterThan(0.38);
+        expect(r[0] - l[0]).toBeLessThan(0.55);
       }
     });
 
@@ -210,10 +210,10 @@ describe('body', () => {
         watch(p, 8, body);
         heights.push(hands(p, body)[0][1]);
       }
-      // The hands start above the eye and end low in the view, never out of reach.
+      // The hands start above the eye and go down the view as it rises over them (and out of it,
+      // the body over the top: clip/ledge.ts HAND_OFF).
       expect(heights[0]).toBeGreaterThan(0);
       expect(heights.at(-1)).toBeLessThan(-0.15);
-      expect(heights.at(-1)).toBeGreaterThan(-0.45);
       expect(heights.every((h, i) => !i || h <= heights[i - 1] + 1e-6)).toBe(true);
     });
 

@@ -162,7 +162,9 @@ export const free = (p: PlayerState, w: World, c: Ctl): void => {
       p.wall = SIDE.NONE;
       const tuck = (p.tuck ?? 0) > 0;
       p.tuck = 0;
-      if (big(hit, w, c.kit.jump)) {
+      // The xenomorph never rolls nor slides and takes a big drop on its feet at once (the user,
+      // 2026-12-09): it lands as from a small one.
+      if (!c.kit.xeno && big(hit, w, c.kit.jump)) {
         // A big drop: rolled out with crouch pressed in time, the speed kept up to the sprint's and
         // at least ROLL_MIN_SPEED along the look; else taken on the feet, the speed cut.
         if (tuck) {
@@ -178,7 +180,7 @@ export const free = (p: PlayerState, w: World, c: Ctl): void => {
         p.ev |= tuck ? EV.ROLL : EV.HARD;
         p.dash = Math.min(p.dash, DASH_COOLDOWN - DASH_TICKS);
       } else if (c.keys & KEY.CROUCH) {
-        const slide = len(p.vx, p.vz) >= SLIDE_MIN_SPEED;
+        const slide = !c.kit.xeno && len(p.vx, p.vz) >= SLIDE_MIN_SPEED;
         enter(p, slide ? MODE.SLIDE : MODE.CROUCH);
         p.ev |= slide ? EV.SLIDE_START : 0;
       } else {

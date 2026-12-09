@@ -251,15 +251,19 @@ describe('its pieces', () => {
     }
   });
 
-  it('puts three clawed toes ahead of each foot, tendons and spurs, a rib cage round the chest and an eyeless head under a glossy carapace', () => {
+  it('puts a forefoot of five toes ahead of each foot, tendons and spurs, a rib cage round the chest and an eyeless head under a glossy carapace', () => {
     const out = (f: (o: number[]) => void) => {
       const v: number[] = [];
       f(v);
       return points(v);
     };
-    const t = out(o => toes(o, O, ID, 1));
-    expect(Math.min(...t.map(p => p[2]))).toBeLessThan(-0.18);
-    expect(t.every(p => p[1] > -0.04)).toBe(true);
+    // The right forefoot (2026-12-09): about 11 cm ahead of the ball, the big toe inside (-x), none
+    // under the floor.
+    const t = out(o => toes(o, O, ID, 1, 1));
+    expect(Math.min(...t.map(p => p[2]))).toBeLessThan(-0.1);
+    expect(t.every(p => p[1] > -0.016)).toBe(true);
+    const tip = t.reduce((a, p) => (p[2] < a[2] ? p : a));
+    expect(tip[0]).toBeLessThan(0);
     expect(out(o => sinews(o, O, ID, 1)).every(p => p[1] < -0.05)).toBe(true);
     // The foot's long bone reaches FOOT_TIP, past the rig's foot (0.137 m).
     expect(Math.min(...out(o => metatarsal(o, O, ID, 1)).map(p => p[2]))).toBeLessThan(

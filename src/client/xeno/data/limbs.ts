@@ -57,9 +57,8 @@ export const SHIN_TUBE = [0, 0.39, 0.25];
 
 /**
  * Sharper and more pronounced (the user, 2026-12-08: a more aggressive style): the elbows' and
- * the heels' spurs [length, thickness at the root] (0.12 by 0.016 and 0.13 by 0.015 before), the
- * toes' claws' length against what they were, and the forearms' and shins' tendons' thickness
- * against what it was.
+ * the heels' spurs [length, thickness at the root] (0.12 by 0.016 and 0.13 by 0.015 before) and the forearms' and shins' tendons' thickness
+ * against what it was (the toes' claws, TOE_CLAW, gone with the real feet on 2026-12-09).
  */
 export const ELBOW_SPUR = [0.19, 0.018];
 export const HEEL_SPUR = [0.19, 0.017];
@@ -80,5 +79,4 @@ export const KNEE_SPUR_AT: [number, number, number] = [0, -0.42, -0.08];
 export const KNEE_SPUR_WAY: [number, number, number] = [0, -1, -0.3];
 /** How far the knee's spur curves down to its point (spur()'s hook), metres. */
 export const KNEE_HOOK = 0.006;
-export const TOE_CLAW = 1.45;
 export const TENDON = 1.35;

@@ -43,7 +43,11 @@ export const chitin = (
       put(part[PART.SHIN], s.pos[shin], s.rot[shin]);
       put(part[PART.FOOT], s.pos[foot], s.rot[foot]);
       // The toes at the foot's end, turned as the toe joint: level on a floor (prowl()).
-      put(part[PART.TOES], add(s.pos[foot], turn(s.rot[foot], FOOT_TIP)), s.rot[toe]);
+      put(
+        part[side ? PART.TOES_R : PART.TOES],
+        add(s.pos[foot], turn(s.rot[foot], FOOT_TIP)),
+        s.rot[toe],
+      );
       if (lod) {
         // The windows in its thigh, on the joint over the shin's.
         put(part[side ? PART.THIGH_R : PART.THIGH_L], s.pos[shin - 1], s.rot[shin - 1]);

@@ -67,6 +67,8 @@ export const modelCams = (view = {}) => {
     // (2026-12-09: its forearm's muscles, its hands and nails).
     forearm: { orbit: { away: 1.3, fov: 30, deg: 60, eye: 1, at: 0.95, level: true } },
     hand: { orbit: { away: 0.8, fov: 30, deg: 50, eye: 0.78, at: 0.75, level: true } },
+    // Its left forefoot close, from its left a little ahead, a little over it (2026-12-09: real feet).
+    foot: { orbit: { away: 0.8, fov: 30, deg: 70, eye: 0.35, at: 0.1 } },
   };
 };
 

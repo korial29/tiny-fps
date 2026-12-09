@@ -15,4 +15,6 @@ export const PART = {
   HIPS: 10,
   FOREARM_L: 11,
   FOREARM_R: 12,
+  // The right forefoot, its big toe on the other side (TOES the left's, 2026-12-09).
+  TOES_R: 13,
 };

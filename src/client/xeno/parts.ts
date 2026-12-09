@@ -69,7 +69,8 @@ export const partsOf = (lod: number): Part[] =>
           footKeels(o, a, q, lod);
         },
       },
-      { key: `xeno toes ${lod}`, make: (o, a, q) => toes(o, a, q, lod) },
+      // The left forefoot (PART.TOES), the right one last (PART.TOES_R): the big toes inside.
+      { key: `xeno toes ${lod} -1`, make: (o, a, q) => toes(o, a, q, lod, -1) },
       {
         key: `xeno chest ${lod}`,
         make: (o, a, q) => {
@@ -148,6 +149,7 @@ export const partsOf = (lod: number): Part[] =>
       },
       { key: `xeno forearm ${lod} -1`, make: (o, a, q) => forearm(o, a, q, lod, -1) },
       { key: `xeno forearm ${lod} 1`, make: (o, a, q) => forearm(o, a, q, lod, 1) },
+      { key: `xeno toes ${lod} 1`, make: (o, a, q) => toes(o, a, q, lod, 1) },
     ] as Part[]
   ).map(({ make, ...rest }) => ({
     ...rest,

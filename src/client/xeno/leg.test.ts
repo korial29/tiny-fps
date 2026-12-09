@@ -52,15 +52,16 @@ describe('the xenomorph’s standing lower leg and foot', () => {
     ]) {
       const base = s.pos[foot].map((v, i) => v + turn(s.rot[foot], FOOT_TIP)[i]);
       const v: number[] = [];
-      toes(v, [0, 0, 0], [0, 0, 0, 1], 1);
+      toes(v, [0, 0, 0], [0, 0, 0, 1], 1, foot == J.FOOT_L ? -1 : 1);
       let low = Infinity;
       for (let i = 0; i < v.length; i += 10) {
         const p = turn(s.rot[toe], [v[i], v[i + 1], v[i + 2]]);
         low = Math.min(low, base[1] + p[1]);
       }
-      // The claws hook a little into the floor (CLAW_DOWN: "into the floor"), never hang above it.
+      // The forefoot rests on the floor, its toes and nails never through it (the real feet,
+      // 2026-12-09; the claws hooked into it before).
       expect(low).toBeLessThan(0.01);
-      expect(low).toBeGreaterThan(-0.03);
+      expect(low).toBeGreaterThan(-0.005);
     }
   });
 });

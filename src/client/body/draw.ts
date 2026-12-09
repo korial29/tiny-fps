@@ -118,8 +118,9 @@ export const drawOf =
       if (st.xeno) {
         // Its feet, the skin's legs ending at the ankles (soldier.ts draws them on the others).
         // The runners' close ones (partsOf()), made once, carried here.
-        const [foot, toes] = [kit.xeno.partsOf(3)[PART.FOOT], kit.xeno.partsOf(3)[PART.TOES]];
-        for (const [f, t] of FEET) {
+        const close = kit.xeno.partsOf(3);
+        for (const [side, [f, t]] of FEET.entries()) {
+          const [foot, toes] = [close[PART.FOOT], close[side ? PART.TOES_R : PART.TOES]];
           expand(out, { m: mesh(foot.key, made(foot)), q: s.rot[f], t: s.pos[f], k: 1 });
           const at = add(s.pos[f], spin(s.rot[f], FOOT_TIP));
           expand(out, { m: mesh(toes.key, made(toes)), q: s.rot[t], t: at, k: 1 });

@@ -181,7 +181,8 @@ export const reach = (me: State) => {
     let [qa, qb] = solveTo(t);
     // A hand's back's way: as much of the palm laid flat as it is long.
     const flat = back ? Math.hypot(...back) : 1;
-    let end = mul(inv(qb), back ? palmOn(qb, back) : o);
+    // A flat hand's fingers lead the way its goal's point.
+    let end = mul(inv(qb), back ? palmOn(qb, back, turn(o, [0, -1, 0])) : o);
     if (kept && !arm) {
       // A foot folded past the ankle's reach turns on its ball, toes down (or off the wall), the
       // ankle moved so that the ball stays where it was.

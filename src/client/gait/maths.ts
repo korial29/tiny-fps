@@ -127,12 +127,13 @@ export const limb = (h: Vec3, t: Vec3, f: Vec3, a_ = THIGH, b_ = SHIN, k = 1): [
 };
 
 /**
- * A hand laid flat, its back toward `back` (+x of the right hand, -x of the left), the fingers on
- * along the forearm (world rotation `fore`) as far as the flat lets them: no bend aside.
+ * A hand laid flat, its back toward `back` (+x of the right hand, -x of the left), the fingers
+ * between the forearm's line (world rotation `fore`) and `lead`, as far as the flat lets them: a
+ * forearm pointed into the flat alone left the fingers no sure way, and they turned up and back.
  */
-export const palmOn = (fore: Quat, back: Vec3): Quat => {
+export const palmOn = (fore: Quat, back: Vec3, lead: Vec3 = [0, 0, 0]): Quat => {
   const x = unit(back);
-  const d = unit(perp(turn(fore, [0, -1, 0]), x));
+  const d = unit(perp(lin(turn(fore, [0, -1, 0]), 1, lead, 1), x));
   return frame(x, d);
 };
 

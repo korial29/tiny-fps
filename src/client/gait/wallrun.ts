@@ -11,6 +11,7 @@ import {
   LET_GO,
   LEVEL,
   ELBOW,
+  FINGERS,
   PLANT,
   PUMP,
   SOLE,
@@ -28,7 +29,7 @@ import { JOINT as J, axis, mul, slerp } from '../rig';
 import type { Quat } from '../rig';
 import { span } from '../shape/ease';
 import { TAU, X, Y, Z, clamp, ease, frame } from './maths';
-import { IDENT, MOVE } from './moves';
+import { MOVE } from './moves';
 import type { State } from './state';
 import { offWall } from './push';
 
@@ -190,7 +191,7 @@ export const wallGoals = (me: State, s: number, m: number, pel: Vec3, goals: Goa
     w,
     hand,
     D(s * ELBOW[0], ELBOW[1], ELBOW[2]),
-    IDENT,
+    frame(n, D(0, FINGERS[0], FINGERS[1])),
     [-s * wx * on, 0, -s * wz * on],
   ]);
 };

@@ -90,3 +90,8 @@ export const ENTRY: Clip = {
   ease: [0, OUT, SMOOTH, SMOOTH],
   lag: [0, 0.04],
 };
+/**
+ * The way the wall hand's fingers lead (up, ahead), added to the forearm's line (palmOn()): level
+ * or lower, the wrist twisted past its range where the forearm points down into the wall.
+ */
+export const FINGERS = [0.25, 0.5];

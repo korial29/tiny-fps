@@ -107,8 +107,10 @@ export const LIFT = 0.2;
  * dome's underside and the shoulders).
  */
 // Longer on 2026-12-08's fifth pass (the user: the head's proportions to the body as the
-// reference's, its top higher over the shoulders; [0, 0.07, -0.02] before).
-export const NECK = [0, 0.13, -0.03];
+// reference's, its top higher over the shoulders; [0, 0.07, -0.02] before). Short again and
+// forward (2026-12-08, the user: the neck far too long; the reference's head sits low, its jaw at
+// the top of the shoulder hoods, carried ahead; [0, 0.13, -0.03] before).
+export const NECK = [0, 0.05, -0.07];
 
 // A lower, flatter forehead (the user, 2026-11-15: too conical), the chin where it was.
 // Lower again (the user, 2026-11-24: an egg seen from the front): 1 cm off its top, and the
@@ -161,3 +163,12 @@ export const JAW_STEPS = [
   [2, 8, 6],
   [4, 16, 10],
 ];
+
+/**
+ * Its head tipped snout down when the back of its head would lie along its back (nape() in nape.ts,
+ * 2026-12-08, pass 19b, the coordinator: with the short neck the dome's rear sank into the dorsal
+ * tubes' roots on all fours and in the feast): the least angle, radians, the back of the head
+ * points out of the chest's back, outside the feast and in it (1.5 standing, 0.8 crawling, under
+ * 0 on all fours and near 0 biting before).
+ */
+export const NAPE = [0.35, 0.75];

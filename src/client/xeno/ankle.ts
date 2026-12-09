@@ -3,7 +3,7 @@
 import type { Vec3 } from '../mesh';
 import { JOINT as J, REST, XENO_SHIN, rest, solve } from '../rig';
 import { LEG_SECTIONS, SCALE_X } from '../skin/data/pose';
-import { LEG_X } from '../skin/lofts';
+import { LEG_X } from '../skin/xeno';
 import { REGION } from '../skin/head';
 import { Bake } from './back';
 import type { Baked } from './back';

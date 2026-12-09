@@ -10,7 +10,7 @@ export const THIGH = 0.44;
 /**
  * The thigh's skin round its bone (onThigh()): its half width at the knee and how much more at the
  * hip, its half depth the same. Thinner after a reference sculpt (the user, 2026-12-08: thin bony
- * legs; [0.067, 0.028, 0.086, 0.034] before), as LEG_X in skin/lofts.ts.
+ * legs; [0.067, 0.028, 0.086, 0.034] before), as LEG_X in skin/xeno.ts.
  */
 // Thicker toward the hip on the fifth pass (2026-12-08: muscled thighs, LEG_X's `mass`); fitted
 // to LEG_X's rings on the seventh, growing evenly up the thigh (its square before), so the muscle's
@@ -42,16 +42,22 @@ export const DIM = 0.45;
  * pass, 2026-12-08: no flat rectangle; 0.158 to 0.129 wide down its lower half before; narrower
  * again on the fourth, its sides rounding in).
  */
+// Pass 20f (the user, 2026-12-08: "the armpit line must go higher: the arms look glued to the
+// ribs"): the upper cage narrower at its sides, clear of the arms (0.14, 0.15, 0.158, 0.16 and
+// 0.146 wide before).
+// Pass 20i (the user, 2026-12-09: "élargir la cage thoracique aussi", widen the rib cage too):
+// about 10% wider round its middle, less at the top rows by the armpits ([0.098, 0.104, 0.112,
+// 0.124, 0.132, 0.134, 0.114, 0.096, 0.085] wide before).
 export const CAGE = [
-  [0.2, 0.14, 0.108],
-  [0.165, 0.15, 0.116],
-  [0.135, 0.158, 0.126],
-  [0.09, 0.16, 0.141],
-  [0.04, 0.146, 0.137],
-  [-0.01, 0.134, 0.133],
-  [-0.06, 0.114, 0.125],
-  [-0.11, 0.096, 0.115],
-  [-0.15, 0.085, 0.108],
+  [0.2, 0.101, 0.11],
+  [0.165, 0.108, 0.119],
+  [0.135, 0.118, 0.129],
+  [0.09, 0.134, 0.145],
+  [0.04, 0.145, 0.141],
+  [-0.01, 0.148, 0.137],
+  [-0.06, 0.126, 0.129],
+  [-0.11, 0.105, 0.118],
+  [-0.15, 0.092, 0.111],
 ];
 /**
  * A rib's radius at its ends and how much more in its middle: thick folds stacked down the chest

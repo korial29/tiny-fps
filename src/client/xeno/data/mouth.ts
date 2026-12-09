@@ -113,3 +113,19 @@ export const FOLD_STEPS = [
   [6, 5],
   [12, 8],
 ];
+
+/**
+ * Near and close, its throat (belly() in mouth.ts): a column from under the jaw's back, down and
+ * back into the neck (not straight down: on all fours it hung under the chest), in the head's
+ * frame before grow() (metres), and its radius at each end, the neck's pipes wound over it
+ * (2026-12-08, the user: the neck far too long; the reference's is short, thick and corded; the
+ * sky showed through the pipes under the jaw).
+ */
+export const THROAT_COL: [Vec3[], number[]] = [
+  [
+    [0, -0.02, 0.045],
+    [0, -0.065, 0.085],
+    [0, -0.1, 0.14],
+  ],
+  [0.036, 0.04, 0.036],
+];

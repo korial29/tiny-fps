@@ -76,6 +76,7 @@ import {
 } from '../xeno/feast/xeno';
 import { createFours } from '../xeno/fours';
 import { partsOf } from '../xeno/parts';
+import { nape } from '../xeno/nape';
 import { swimHand } from '../xeno/swim/hand';
 import { createSwim } from '../xeno/swim/swim';
 import { lashOf, tail } from '../xeno/tail';
@@ -157,6 +158,7 @@ export const classes = {
     // wall (crawl.ts) is play/'s, and stays in the entry.
     breathing,
     chew,
+    nape,
     clutched,
     createFours,
     createSwim,

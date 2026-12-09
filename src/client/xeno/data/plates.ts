@@ -5,35 +5,6 @@
 import type { Vec3 } from '../../mesh';
 
 /**
- * A shoulder's hood, on the collarbone, from the shoulder's ball at the end of it (hood()): its middle line from
- * low over the front of the shoulder, over its top, rising behind it to a point up and back; its
- * half width and half thickness along it, and how far its edges wrap down round the shoulder.
- */
-export const HOOD: Vec3[] = [
-  [0.0, 0.0, -0.07],
-  [0.012, 0.04, -0.045],
-  [0.016, 0.055, -0.005],
-  [0.012, 0.056, 0.035],
-  [0.004, 0.054, 0.075],
-  [-0.006, 0.052, 0.12],
-  [-0.014, 0.056, 0.17],
-  [-0.022, 0.068, 0.24],
-];
-// Bulbous (the coordinator's second pass, 2026-12-08: a rounded shell over the shoulder, not a
-// spike): wide and thick over the ball, wrapping down round it, a short point behind.
-// Close over the shoulder (the coordinator's third pass, 2026-12-08: square pads standing out
-// like armour; the shoulders about 1.3 times the chest's width): narrower, hugging the ball and
-// curving back along the top of the shoulder blade ([0.085, 0.104, 0.1, 0.07, 0.03] wide and
-// out to 0.07 before).
-// A sharp point behind on the fifth pass (2026-12-08: a more aggressive style): one more row, out
-// to 0.24 m back, its width gone to nothing.
-export const HOOD_W = [0, 0.05, 0.062, 0.058, 0.042, 0.022, 0.008, 0];
-export const HOOD_H = [0.006, 0.014, 0.017, 0.016, 0.012, 0.008, 0.004, 0.002];
-export const HOOD_CUP = 0.9;
-/** The way across its face, out and down from its top (radians from level). */
-export const HOOD_TILT = 0.75;
-
-/**
  * A forearm's blade, on the forearm joint (the elbow at the origin, the wrist down y, its back +z):
  * a shell along the back of the forearm from the wrist to the elbow, wrapping round it, ending in a
  * spur up past the elbow.

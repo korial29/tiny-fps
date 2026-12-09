@@ -25,12 +25,17 @@ import {
   TOOTH,
   LIPS,
   SAG,
+  THROAT_COL,
 } from './data/mouth';
 import { GUM, TEETH, HEAD_UP, ARC } from './data/head';
 import { SIDES, TUBE_BLUE } from './data/common';
 
 export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const rest = bindOf(0)[J.HEAD];
+  // Near and close, its throat under the jaw (far, hoses() draws the neck's mass).
+  if (lod) {
+    strand(out, head, q, THROAT_COL[0], THROAT_COL[1], SIDES[1][lod], BELLY_X, -1, false);
+  }
   // Fewer far, where the tubes' mass covers it (2026-12-08: the far xenomorph under 11 000).
   const [K, N] = [
     [6, 6],

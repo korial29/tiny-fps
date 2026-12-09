@@ -2,22 +2,9 @@ import { LIMB } from '../../../shared/types';
 import { JOINT as J } from '../../rig';
 import { KIND } from '../../face/features';
 import { JACKET, GLOVE, clamp, sgn } from '../head';
-import {
-  SPLIT,
-  TRUNK,
-  LEG,
-  SWING_R,
-  SWING_L,
-  ARM,
-  CUFF,
-  finer,
-  LOFTS,
-  TRUNK_X,
-  LEG_X,
-  ARM_X,
-  WING,
-  BOWL,
-} from '../lofts';
+import { SPLIT, TRUNK, LEG, SWING_R, SWING_L, ARM, CUFF, finer, LOFTS } from '../lofts';
+import { TRUNK_X, LEG_X, ARM_X, WING, BOWL } from '../xeno';
+import { ARM_ROOT } from '../data/arm';
 import { put } from './context';
 import type { Shape, Trunk } from './types';
 
@@ -190,9 +177,23 @@ export const lofts = (s: Shape): Trunk => {
                     clamp((at - SPLIT + 0.12) / 0.12) *
                     clamp((Math.abs(Math.cos(q)) - 0.83) / 0.03)
                 : 1;
-            const k = L.bulge?.(at, q) ?? 1;
-            const x = cx + rx * k * sgn(Math.sin(q), e) * flare;
-            const o = co + ro * k * sgn(Math.cos(q), e);
+            const k = L.bulge?.(at, q, n) ?? 1;
+            // The xenomorph's torso at the split, whose sides are the inside of each arm's
+            // opening: the inner half of the arm's own section round its root (ARM_ROOT), not the
+            // trunk's whole side, or the arm's first strip webbed it to the chest (pass 20g).
+            // The shoulders' ring there makes the outside of the opening, its front and back
+            // included: the outer half of the arm's section.
+            const side = (i > 1 && i < A) || (i > N - A && i < N - 1);
+            const edge = (i > 0 && i <= A) || (i >= N - A && i < N);
+            const root = xeno && L === TR && ((side && r == S - 1) || (edge && r == S));
+            const out = r == S ? 1 : -1;
+            const x = root
+              ? Math.sign(Math.sin(q)) *
+                (ARM_ROOT[0] + out * ARM_ROOT[1] * Math.abs(sgn(Math.sin(q), e)))
+              : cx + rx * k * sgn(Math.sin(q), e) * flare;
+            const o = root
+              ? co + ARM_ROOT[2] * sgn(Math.cos(q), e)
+              : co + ro * k * sgn(Math.cos(q), e);
             row.push(
               L.x
                 ? vertex(m * at, x, o, u)

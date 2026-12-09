@@ -24,8 +24,13 @@ export const STAND_BEND = [0.14, -0.27, -0.04, -0.02];
  * how far out, beside the thighs (against 1 down).
  */
 // Closer in on the third pass (2026-12-08: a narrower front; 0.2 out before), 0.24 on the fourth:
-// the longer arms' claws clear of the thighs.
-export const STAND_HANG = [0.95, 0.06, 0.24];
+// the longer arms' claws clear of the thighs. Further out on pass 20c (the user, 2026-12-08: the
+// armpits "completely welded to the ribs. It needs air"; 0.24 before).
+// 0.46 on pass 20f to open the armpits, back to 0.34 on pass 20g (the user, 2026-12-08, chose the
+// real fix: the arms close to the body, the shoulders out, XENO_SHOULDER in rig.ts, and the skin's
+// web gone, ARM_ROOT in skin/data/arm.ts), 0.3 on 20h (the user, 2026-12-08: "un peu moins
+// écartés", a little less spread).
+export const STAND_HANG = [0.95, 0.06, 0.3];
 /** The elbows' bend, the forearms hanging nearly straight, the claws by the thighs. */
 export const STAND_ELBOW = 0.06;
 /** Its breath: how far the chest lifts, radians, and its period, seconds. */

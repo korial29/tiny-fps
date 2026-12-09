@@ -1,6 +1,5 @@
 // The xenomorph's plates of bone laid on its joints (the user, 2026-12-08, after a reference
-// sculpt): a hood over each shoulder rising to a point behind it, a blade down the back of each
-// forearm ending in a spur past the elbow, plates down the thighs and one over the front of the
+// sculpt): a blade down the back of each forearm ending in a spur past the elbow, plates down the thighs and one over the front of the
 // pelvis. Numbers in data/plates.ts.
 
 import { sub, unit } from '../mesh';
@@ -13,18 +12,13 @@ import { CHITIN_X, SIDES } from './data/common';
 import { KNEE_HOOK, KNEE_SPUR, KNEE_SPUR_AT, KNEE_SPUR_WAY } from './data/limbs';
 import { spur } from './limbs';
 import { THIGH } from './data/body';
-import { LEG_X } from '../skin/lofts';
+import { LEG_X } from '../skin/xeno';
 import { curve, eased, plate, square, tangent } from './plate';
 import {
   BLADE,
   BLADE_CUP,
   BLADE_H,
   BLADE_W,
-  HOOD,
-  HOOD_CUP,
-  HOOD_H,
-  HOOD_TILT,
-  HOOD_W,
   LOIN,
   LOIN_H,
   LOIN_W,
@@ -38,35 +32,9 @@ import {
 } from './data/plates';
 
 /** Rows along a plate and points round it at each level of detail (far, near, own body, close). */
-// Far, the hoods alone are drawn (soldier/xeno.ts; the blades are too thin to see), lean: the far
-// body stays under 11 000 vertices.
+// Far, the blades are not drawn (too thin to see): the far body stays under 11 000 vertices.
 const ROWS = [3, 12, 12, 18];
 const ROUND = [4, 8, 8, 12];
-
-/**
- * A shoulder's hood (HOOD) on the collarbone of side `s` (1 the right), round the shoulder's ball
- * at the end of it (the arm joint's rest place).
- */
-export const hood = (out: Out, at: Vec3, q: Quat, lod: number, s: number) => {
-  const ball = REST[J.ARM_R][0];
-  const pts = HOOD.map(([x, y, z]): Vec3 => [s * (x + ball), y, z]);
-  // Across its face out and down round the shoulder, the face looking out and up.
-  const across: Vec3 = [s * Math.cos(HOOD_TILT), -Math.sin(HOOD_TILT), 0];
-  const look: Vec3 = [s * Math.sin(HOOD_TILT), Math.cos(HOOD_TILT), 0];
-  plate(
-    out,
-    at,
-    q,
-    t => {
-      const way = tangent(pts, t);
-      const u = square(way, across, look);
-      const a = square(u, way, across);
-      return [curve(pts, t), a, u, eased(HOOD_W, t), eased(HOOD_H, t), HOOD_CUP];
-    },
-    ROWS[lod],
-    ROUND[lod] + (lod ? 4 : 1),
-  );
-};
 
 /** BLADE down its own longer forearm (XENO_FORE, the user 2026-12-08), the spur past the elbow as it was. */
 const LONG = BLADE.map(([x, y, z]): Vec3 => [x, y < 0 ? y * XENO_FORE : y, z]);

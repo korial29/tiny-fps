@@ -34,6 +34,7 @@ import {
   STANCE,
   MID,
   STRAY,
+  NECK_UP,
 } from './data/fours';
 import { FOOT_TIP } from './data/limbs';
 
@@ -319,7 +320,7 @@ export const createFours = (): Fours => {
       head = slerp(mul(axis(Y, heading), axis(X, 0.1)), aim, 0.7);
     }
     const rel = mul(inv(s0.rot[J.CHEST]), head);
-    rot[J.NECK] = slerp([0, 0, 0, 1], rel, 0.4);
+    rot[J.NECK] = mul(slerp([0, 0, 0, 1], rel, 0.4), axis(X, wall ? 0 : NECK_UP));
     rot[J.HEAD] = mul(inv(rot[J.NECK]), rel);
     // As far as it has blended in.
     if (w > 0.998) {

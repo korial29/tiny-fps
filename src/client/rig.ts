@@ -105,7 +105,16 @@ export const [XENO_ARM, XENO_FORE] = [1.07, 1.3];
  * reaches its legs again on any floor.
  */
 export const XENO_SHIN = 0.72;
+/**
+ * How much further out its shoulder joints are than the man's, metres (the user, 2026-12-08: "I
+ * feel the arms should be shifted outward; in fact they are sunk too far into the body"): the
+ * upper arm starts outside the rib cage, hanging close by it, not splayed. 0.03 on pass 20g, less
+ * on 20h (the user, 2026-12-08: "un peu moins écartés", a little less spread).
+ */
+export const XENO_SHOULDER = 0.02;
 const REST_X: Vec3[] = REST.map(v => [...v] as Vec3);
+REST_X[JOINT.ARM_R] = [REST[JOINT.ARM_R][0] + XENO_SHOULDER, 0, 0];
+REST_X[JOINT.ARM_L] = [REST[JOINT.ARM_L][0] - XENO_SHOULDER, 0, 0];
 for (const j of [JOINT.FOREARM_L, JOINT.FOREARM_R]) {
   REST_X[j] = REST[j].map(v => v * XENO_ARM) as Vec3;
 }

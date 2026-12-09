@@ -35,21 +35,6 @@ export const TOES = [
 ];
 export const TOE_W = 0.027;
 
-/** The shoulder's disc: its sides round at each level of detail (none far). */
-export const CUFF_SIDES = [8, 20, 24, 36];
-/**
- * The shoulder's disc: its middle across (outward), the shoulder's half width and half depth in
- * its plane, the disc's half thickness (negative: from the inner face), how far its rim stands out
- * of the shoulder's section, and how round its faces' domes are (the user, 2026-11-16: the circle
- * filled, thicker and wider).
- */
-export const CUFF_MID = -0.024;
-export const CUFF_WIDE = 0.054;
-export const CUFF_DEEP = 0.058;
-export const CUFF_THICK = -0.027;
-export const CUFF_RIM = 1.41;
-export const CUFF_DOME = 0.55;
-
 /**
  * The shin's lines (sinews() in shin.ts) on its skin: [round from its front, radians, outward; from
  * and to, heights on the man's rest leg as LEG_SECTIONS']. The heel's cord down its back, a tendon
@@ -95,12 +80,3 @@ export const KNEE_SPUR_WAY: [number, number, number] = [0, -1, -0.3];
 export const KNEE_HOOK = 0.006;
 export const TOE_CLAW = 1.45;
 export const TENDON = 1.35;
-
-/**
- * Its dorsal tubes (horns() in limbs.ts, the user 2026-12-08 after a reference sculpt): their way
- * against their length (out to the side, up, back, and how much they curve up toward the end),
- * how much they taper to the end, and how much thicker every other ring is near (the ribs).
- */
-export const TUBE_WAY = [0.12, -0.38, 1, 0.3];
-export const TUBE_TAPER = 0.6;
-export const TUBE_RIB = 1.18;

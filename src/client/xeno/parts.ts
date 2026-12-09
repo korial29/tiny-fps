@@ -1,15 +1,17 @@
 import { footKeels, kneeKeel } from './keel';
 import { CHITIN, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINT as J, axis, mul, turn } from '../rig';
+import { axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
-import { HORNS, clavicles, cuff, elbow, forearm, heel, horns } from './limbs';
+import { clavicles, elbow, forearm, heel } from './limbs';
+import { tubes } from './tubes';
 import { metatarsal, toes } from './foot';
 import { sinews } from './shin';
 import { hips, ribs, thigh } from './body';
-import { blade, hood, loin, thighPlates } from './plates';
+import { blade, loin, thighPlates } from './plates';
+import { peaks } from './peak';
 import { grow, jaw, skull } from './head';
 import { dome, mottle } from './dome';
 import { folds } from './cheek';
@@ -30,14 +32,6 @@ export interface Part {
   thin?: boolean;
 }
 export const parts: Part[][] = [];
-/** The horns on joint `j` (HORNS). */
-export const hornsOn = (o: Out, at: Vec3, q: Quat, lod: number, j: number) => {
-  for (const [k, base, len, w] of HORNS) {
-    if (k == j) {
-      horns(o, at, q, lod, base, len, w);
-    }
-  }
-};
 /** Its chitin's vertices written to `o` from `from` on (the body's colour at -1) put on CHITIN. */
 export const shell = (o: Out, from: number) => {
   const a = room(o, 0);
@@ -75,14 +69,14 @@ export const partsOf = (lod: number): Part[] =>
         make: (o, a, q) => {
           ribs(o, a, q, lod);
           clavicles(o, a, q, lod);
-          hornsOn(o, a, q, lod, J.CHEST);
+          tubes(o, a, q, lod);
+          peaks(o, a, q);
         },
       },
       {
         key: `xeno spine ${lod}`,
         make: (o, a, q) => {
           ribs(o, a, q, lod, true);
-          hornsOn(o, a, q, lod, J.SPINE);
         },
       },
       {
@@ -92,8 +86,6 @@ export const partsOf = (lod: number): Part[] =>
           blade(o, a, q, lod);
         },
       },
-      { key: `xeno cuff ${lod} -1`, make: (o, a, q) => cuff(o, a, q, lod, -1) },
-      { key: `xeno cuff ${lod} 1`, make: (o, a, q) => cuff(o, a, q, lod, 1) },
       {
         key: `xeno head ${lod}`,
         make: (o, j, h) => {
@@ -140,8 +132,6 @@ export const partsOf = (lod: number): Part[] =>
       },
       { key: `xeno forearm ${lod} -1`, make: (o, a, q) => forearm(o, a, q, lod, -1) },
       { key: `xeno forearm ${lod} 1`, make: (o, a, q) => forearm(o, a, q, lod, 1) },
-      { key: `xeno hood ${lod} -1`, make: (o, a, q) => hood(o, a, q, lod, -1) },
-      { key: `xeno hood ${lod} 1`, make: (o, a, q) => hood(o, a, q, lod, 1) },
     ] as Part[]
   ).map(({ make, ...rest }) => ({
     ...rest,

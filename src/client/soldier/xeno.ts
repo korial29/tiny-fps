@@ -5,7 +5,6 @@ import { add } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat, solve } from '../rig';
-import { swing } from '../skin/pose';
 import type { Part } from '../xeno/parts';
 import { FOOT_TIP } from '../xeno/data/limbs';
 import { PART } from '../xeno/data/parts';
@@ -53,17 +52,11 @@ export const chitin = (
     if (!off(lost, LIMB.ARM_L + side)) {
       put(part[PART.ELBOW], s.pos[arm + 1], s.rot[arm + 1]);
       if (lod) {
-        // The disc where the shoulder ends and the arm begins.
-        put(part[side ? PART.CUFF_R : PART.CUFF_L], s.pos[arm], swing(s.rot, arm));
         // The window down the outside of its forearm.
         put(part[side ? PART.FOREARM_R : PART.FOREARM_L], s.pos[arm + 1], s.rot[arm + 1]);
       }
     }
   }
-  // The shoulders' hoods on the collarbones, at every level: they hold to the shoulder as the arm
-  // swings under them, and stay when the arm is lost.
-  put(part[PART.HOOD_L], s.pos[J.CLAVICLE_L], s.rot[J.CLAVICLE_L]);
-  put(part[PART.HOOD_R], s.pos[J.CLAVICLE_R], s.rot[J.CLAVICLE_R]);
   put(part[PART.CHEST], s.pos[J.CHEST], s.rot[J.CHEST]);
   put(part[PART.SPINE], s.pos[J.SPINE], s.rot[J.SPINE]);
   if (lod) {

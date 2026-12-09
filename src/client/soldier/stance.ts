@@ -178,6 +178,9 @@ export const stance = (r: Runner) => {
       (p.lock ? kit.xeno.eating(p.lock, r.mount ?? 0) : fed) * kit.xeno.shaking(r.maul ?? 0),
       r.t,
     );
+    // Its dome's rear kept off its back whatever the pose (the coordinator, 2026-12-08), more so
+    // in the feast, bent over its prey.
+    pose = kit.xeno.nape(pose, Math.max(r.mount ?? 0, fed));
   } else if (mate && !lying) {
     const [e, v] = [r.maul ?? 0, r.fate ?? 0];
     const sway = p.lock ? rocking(r) : 0;

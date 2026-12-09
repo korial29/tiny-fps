@@ -4,7 +4,7 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, REST, XENO_SHIN } from '../rig';
 import type { Quat } from '../rig';
 import { LEG_SECTIONS } from '../skin/data/pose';
-import { LEG_X } from '../skin/lofts';
+import { LEG_X } from '../skin/xeno';
 import type { Out } from '../verts';
 import { SINEW, strand, tubed } from './body';
 import { SHIN_CORD, SHIN_TENDONS, SHIN_TUBE, TENDON } from './data/limbs';

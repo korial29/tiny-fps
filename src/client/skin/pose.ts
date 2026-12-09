@@ -10,6 +10,7 @@ import {
   skeletonOf,
   solve,
   turn,
+  XENO_SHOULDER,
 } from '../rig';
 import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
@@ -32,7 +33,9 @@ import {
   bell,
   clamp,
 } from './head';
-import { SWING_R } from './lofts';
+import { SWING_L, SWING_R } from './lofts';
+import { soft } from './shape/relax';
+import { SHOULDER_OUT } from './data/arm';
 import { sex } from './traits';
 import type { Skin } from './lofts';
 import { shape } from './shape';
@@ -87,6 +90,7 @@ export const retarget = (s: Skin, build: number): Skin => {
   const xeno = build == SKELETON.XENO;
   const scale = xeno ? SCALE_X : SCALE;
   const ARMS: number[] = [J.ARM_L, J.FOREARM_L, J.HAND_L, J.ARM_R, J.FOREARM_R, J.HAND_R];
+  const SWUNG: number[] = [...ARMS, SWING_R, SWING_L];
   /** The mix of the two joints' scales at vertex i. */
   const scaleAt = (i: number) => {
     const [a, b, w] = [s.j[2 * i], s.j[2 * i + 1], s.w[i]];
@@ -97,6 +101,19 @@ export const retarget = (s: Skin, build: number): Skin => {
     const p = [v[i * 6], v[i * 6 + 1], v[i * 6 + 2]];
     const [nx, , nz] = [v[i * 6 + 3], v[i * 6 + 4], v[i * 6 + 5]];
     const arm = +ARMS.includes(a) * (1 - w) + +ARMS.includes(b) * w;
+    if (xeno && s.g[i] == KIND.BODY) {
+      // Its shoulders out with its joints (XENO_SHOULDER): the arms' openings and the shoulders'
+      // tops over them, whose skin is the chest's, go with the arms, so no web stretches between.
+      const swung = +SWUNG.includes(a) * (1 - w) + +SWUNG.includes(b) * w;
+      const [ax, y] = [Math.abs(p[0]), p[1]];
+      const [x0, x1, y0] = SHOULDER_OUT;
+      p[0] +=
+        Math.sign(p[0]) *
+        XENO_SHOULDER *
+        (1 - swung) *
+        soft((ax - x0) / (x1 - x0)) *
+        soft((y - y0) / 0.01);
+    }
     if (!xeno && s.g[i] == KIND.BODY && arm < ARMED) {
       const [ax, y, sx] = [Math.abs(p[0]), p[1], Math.sign(p[0])];
       const k = 1 - arm * 2;

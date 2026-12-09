@@ -8,7 +8,7 @@ import { GLOSS, MOTTLED, STRIDE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
-import { CREST_E } from '../skin/lofts';
+import { CREST_E } from '../skin/xeno';
 import { bindOf } from '../skin/pose';
 import { ease } from '../shape/ease';
 import { pow } from '../shape/vec';

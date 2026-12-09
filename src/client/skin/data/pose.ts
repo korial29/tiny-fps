@@ -99,7 +99,7 @@ export const SHRINK = 0.5;
 export const INFLATE = -0.53;
 
 /**
- * The xenomorph's leg as sections (LEG_X in lofts.ts), from the hip down to the ankle: [height on
+ * The xenomorph's leg as sections (LEG_X in xeno.ts), from the hip down to the ankle: [height on
  * the man's rest leg, metres (the shin's shortened about the knee by XENO_SHIN when posed); the
  * section's middle out from the body's middle; its middle ahead of the bone (negative: behind it); its half width across; its half depth;
  * its place along the chain, 1 the thigh, 2 the shin, between them blended]. Each an ellipse: one

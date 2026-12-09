@@ -2,7 +2,7 @@
 // the hand pivots on the top rather than bend the wrist past a man's, the foot rises onto its ball
 // rather than fold the ankle past it. Read as the pose report reads them (pose/report/angles.ts).
 import type { Vec3 } from '../mesh';
-import { cross, dot } from '../mesh';
+import { cross } from '../mesh';
 import { axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { inv } from '../body/constants';
@@ -90,8 +90,8 @@ const RIM = [0.045, -0.06, 0.07, 0.09, -0.15];
 
 /** How far the sole of the foot turned `foot` (world) reaches along `n` (unit) from the ankle. */
 export const reachOf = (foot: Quat, n: Vec3): number => {
-  const [x, y, z] = [turn(foot, [1, 0, 0]), turn(foot, [0, 1, 0]), turn(foot, [0, 0, 1])];
-  const [nx, ny, nz] = [dot(x, n), dot(y, n), dot(z, n)];
+  // `n` in the foot's frame.
+  const [nx, ny, nz] = turn(inv(foot), n);
   const side = RIM[0] * Math.abs(nx);
   return RIM[1] * ny + Math.max(RIM[2] * nz + side, RIM[3] * nz, RIM[4] * nz + side);
 };

@@ -38,7 +38,7 @@ import {
   ROCKET_REACH,
   ROCKET_TILT,
   FORE_TILT,
-  FORE_ROLL,
+  FORE_POLE,
   FORE_DOWN,
   LOW,
   RESTED,
@@ -86,7 +86,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   // The rocket launcher at the hip goes with the trunk's lean, so that both hands stay on it.
   const hung = axis(x, kind == 5 ? bow : 0);
   const ahead = far(p);
-  const pole = [0, 1, 2].map(i => -0.4 * x[i] - u[i] - 0.2 * f[i]) as Vec3;
+  // The left elbow under the gun: under a handguard further back and less out (FORE_POLE).
+  const [px, pu, pf] = kind == 3 || kind == 4 ? FORE_POLE : [0.4, 1, 0.2];
+  const pole = [0, 1, 2].map(i => -px * x[i] - pu * u[i] - pf * f[i]) as Vec3;
   /** The trunk turned by `turned`, the gun shouldered in the right hand; the left hand's place on it, and how far its wrist is from its shoulder. */
   const hold = (turned: number) => {
     const pose = { ...from, rot: from.rot.slice() };
@@ -173,12 +175,11 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     const near = unit(sub(fore, sh));
     const over = unit(sub(pole, g.map(v => v * dot(pole, g)) as Vec3));
     // A handguard (the rifle's, the flak shotgun's fore-end) lies across the palm on a slant
-    // (FORE_TILT), the fingers rolled down off the gun's right (FORE_ROLL) and leading on the
-    // forearm's line, so the wrist stays straight and the forearm within its turn (the report had
-    // them 45 degrees toward the little finger and 40 past a palm-up turn). The rocket launcher's
-    // upright grip is taken from over it (ROCKET_TILT). The elbow goes down under the gun
-    // (FORE_DOWN) in wield() itself, so the arm's frames lie on its bend, not wrung.
-    const fingers = up && unit(up.map((v, i) => v - FORE_ROLL * u[i]) as Vec3);
+    // (FORE_TILT), the fingers leading on the forearm's line, so the wrist stays straight (the
+    // report had it 45 degrees toward the little finger). The rocket launcher's upright grip is
+    // taken from over it (ROCKET_TILT). The elbow goes down under the gun (FORE_DOWN) in wield()
+    // itself, so the arm's frames lie on its bend, not wrung.
+    const slant = FORE_TILT[kind];
     wield(
       q,
       s,
@@ -186,9 +187,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       fore,
       g,
       pole,
-      fingers || (near.map((v, i) => v - 0.3 * over[i]) as Vec3),
+      up ?? (near.map((v, i) => v - 0.3 * over[i]) as Vec3),
       [len, palm],
-      kind == 5 ? ROCKET_TILT : up ? FORE_TILT : undefined,
+      kind == 5 ? ROCKET_TILT : slant ? [Math.sin(slant), Math.cos(slant)] : undefined,
       false,
       // At the hip the fore-end is out at an arm's length: the shoulder comes forward to it.
       kind == 4,

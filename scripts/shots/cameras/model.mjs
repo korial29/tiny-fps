@@ -26,9 +26,16 @@ export const modelCams = (view = {}) => {
     // the weapon's inertia, and the same with none (the look before it, 2026-12-09).
     fpturn: { fp: { pitch: -0.05, fov: 70, turn: true } },
     fpturnstill: { fp: { pitch: -0.05, fov: 70, turn: true, sway: false } },
+    // His own eyes, level: the held gun as a player sees it.
+    fplevel: { fp: { pitch: 0, fov: 70 } },
+    // The hands on a held gun, close, from ahead on his left and on his right.
+    gripl: { orbit: { away: 1.5, fov: 40, deg: 50, eye: 1.5, at: 1.1 } },
+    gripr: { orbit: { away: 1.5, fov: 40, deg: -50, eye: 1.5, at: 1.1 } },
     // A played move (--move) from his left, level with its start, the floor in the picture: low
     // for a vault, a slide or a jump; over the 2 m ledge's top for a climb onto it.
     yard: { orbit: { away: 7, fov: 24, deg: 90, eye: 1, at: 0.85, level: true } },
+    // A played move close from his right, level with its start: the right hand's plant on a vault.
+    yardr: { orbit: { away: 3, fov: 32, deg: -90, eye: 1.2, at: 0.9, level: true } },
     yardtop: { orbit: { away: 7, fov: 30, deg: 90, eye: 3.2, at: 1.9, level: true } },
   };
 };

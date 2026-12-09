@@ -43,6 +43,7 @@ export const KNOWN: Record<string, string> = {
   'marine idle rail': 'wrist.L ulnar 6',
   'marine run rail': 'trunk twist 6',
   'marine jump rail': 'trunk twist 6; wrist.L ulnar 6',
+  'marine run flak': 'trunk twist 7',
   'marine jump flak': 'wrist.R ulnar 16',
   'marine run rocket': 'wrist.R ulnar 7',
   'marine jump rocket': 'wrist.R ulnar 9',

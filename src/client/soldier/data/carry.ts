@@ -59,13 +59,19 @@ export const HIP_REACH = 0.6;
  */
 export const ROCKET_REACH = 0.54;
 /**
- * How the left hand lies on a handguard (the rifle's, the flak shotgun's fore-end), as wield()'s
- * tilt: the thumb 45 degrees off the handguard's line, so the fingers lead along the forearm and
- * the handguard runs across the palm on a slant, as a real support hand holds it.
+ * How the left hand lies on a handguard, as wield()'s tilt, by the gun's kind (kindOf()): the
+ * thumb this far off the handguard's line (radians; the rifle's 45 degrees, the flak shotgun's
+ * fore-end 34), so the fingers lead along the forearm and the handguard runs across the palm on a
+ * slant, as a real support hand holds it (the report had the wrist 45 degrees toward the little
+ * finger).
  */
-export const FORE_TILT = [Math.sin(0.785), Math.cos(0.785)];
-/** How far the fingers roll down off the gun's right under it: the palm turned toward the gun, less palm-up. */
-export const FORE_ROLL = 0.4;
+export const FORE_TILT: Record<number, number> = { 3: 0.785, 4: 0.6 };
+/**
+ * Where the left elbow goes under a handguard (the rifle's, the flak shotgun's), as the pole's
+ * share of the body's left, down and back: down and back more than out, so the palm-up hand needs
+ * no more than a man's turn of the forearm (out to the side it read 40 degrees past it).
+ */
+export const FORE_POLE = [0.2, 1, 0.5];
 /** How far the pole takes the left elbow down under a long gun, off the fingers' line (wield()'s `down`). */
 export const FORE_DOWN = 2;
 /** The left hand on the rocket launcher's upright grip, from over it: the thumb 22 degrees past the grip's line, so the fingers point a little down with the forearm. */

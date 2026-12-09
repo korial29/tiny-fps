@@ -39,11 +39,11 @@ import {
 } from '../clip/ledge';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp } from '../rig';
-import type { Quat } from '../rig';
 import { span } from '../shape/ease';
 import { SOLE, TAU, X, Z, clamp, ease, frame, lin } from './maths';
 import { MOVE, MOVES } from './moves';
 import type { State } from './state';
+import type { Goal } from './wallrun';
 
 /** The ledge under way, as the body and the first person read it. */
 export interface Ledge {
@@ -127,9 +127,6 @@ export const ledgeHips = (me: State, hang: number, climb: number) => {
   rot[J.CHEST] = mul(rot[J.CHEST], axis(X, b));
   rot[J.PELVIS] = mul(axis(Z, s), rot[J.PELVIS]);
 };
-
-/** A goal of reach(): the joint, its weight, where it goes, the bend's way, its turn in the world. */
-type Goal = [number, number, Vec3, Vec3, Quat];
 
 /**
  * The hands on the top and the feet on the wall, then onto the top, into `goals`; `pel` is the

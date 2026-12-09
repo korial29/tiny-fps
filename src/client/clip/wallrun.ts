@@ -69,7 +69,9 @@ export const PUMP = [0.6, 0.25, 0.05];
  * run, how far it hangs off the wall between brushes, and the share of the stride it brushes
  * the wall for, from when the far foot lands.
  */
-export const BRUSH = [0.32, 0.25, 0.12, 0.32];
+export const BRUSH = [0.55, 0.25, 0.12, 0.32];
+/** The brushing arm's elbow's way, for a wall on the right: down, back and in (right, up, ahead). */
+export const ELBOW = [-0.4, -0.5, -1];
 /** The head kept level against the lean out: the share of the trunk's roll the neck takes back. */
 export const LEVEL = 0.75;
 
@@ -88,3 +90,8 @@ export const ENTRY: Clip = {
   ease: [0, OUT, SMOOTH, SMOOTH],
   lag: [0, 0.04],
 };
+/**
+ * The way the wall hand's fingers lead (up, ahead), added to the forearm's line (palmOn()): level
+ * or lower, the wrist twisted past its range where the forearm points down into the wall.
+ */
+export const FINGERS = [0.25, 0.5];

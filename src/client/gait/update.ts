@@ -37,7 +37,17 @@ import { vaultOn } from './vault';
 import { ledgeOn, standing } from './ledge';
 import type { World } from '../../shared/world';
 import type { State } from './state';
+import { BULGE, KEEP_SIDE, LATERAL, STRAFE_GAP } from './data/moves';
 
+const WIDE_REACH = LATERAL * LATERAL - 1;
+/**
+ * How far a foot is from under its hip (`dx`, `dz`), a step across (`rx`, `rz`) counting for
+ * more: a leg reaches less far out to the side than ahead or behind.
+ */
+const reach = (dx: number, dz: number, rx: number, rz: number) => {
+  const a = dx * rx + dz * rz;
+  return Math.sqrt(dx * dx + dz * dz + WIDE_REACH * a * a);
+};
 export const update = (
   me: State,
   p: PlayerState,
@@ -300,9 +310,14 @@ export const update = (
     hurry = off[step];
     step = hurry > 0.1 ? step : -1;
   } else if (both && me.still && me.gate < 0.2) {
-    // Setting off, the foot behind leaves at once.
+    // Setting off, the foot behind leaves at once; sideways, the foot on that side steps out
+    // first, so that the body does not go over the other and cross the legs.
     const back = me.feet.map(f => (f.px - p.x) * vx + (f.pz - p.z) * vz);
-    step = +(back[1] < back[0]);
+    // Across the look (the body's own yaw lags it).
+    const aside =
+      Math.abs(vx * Math.cos(p.yaw) - vz * Math.sin(p.yaw)) >
+      Math.abs(vx * Math.sin(p.yaw) + vz * Math.cos(p.yaw));
+    step = +(aside ? back[1] > back[0] : back[1] < back[0]);
   }
   if (step >= 0 && !idle) {
     me.ph = (1 + me.duty - step / 2) % 1;
@@ -341,7 +356,10 @@ export const update = (
       f.on &&
       (step == n ||
         (advance &&
-          (u >= me.duty || Math.hypot(f.x - hx, f.z - hz) > 0.56 + 0.12 * Math.abs(me.strafe))))
+          (u >= me.duty ||
+            reach(f.x - hx, f.z - hz, rx, rz) > 0.56 + 0.12 * Math.abs(me.strafe) ||
+            // ...or once the body has gone past it sideways, under the other hip.
+            s * ((f.x - p.x) * rx + (f.z - p.z) * rz) < -HIP)))
     ) {
       [f.on, f.lx, f.ly, f.lz, f.dl, f.la] = [false, f.x - p.x, f.y, f.z - p.z, u, f.fy];
       [f.k, f.lt] = [idle ? 0 : -1, f.th];
@@ -396,20 +414,27 @@ export const update = (
         (1 - u) / cadence + (me.P.k * me.duty) / cadence,
       ];
       // Sideways the legs pass one before the other, not through each other.
-      const gap = 0.12 * s * me.strafe;
-      const [tx, tz] = idle
+      const gap = STRAFE_GAP * s * me.strafe;
+      let [tx, tz] = idle
         ? [hx - p.x, hz - p.z]
         : [
             vx * ax + rx * s * me.P.lat + Math.sin(me.yaw) * gap,
             vz * ax + rz * s * me.P.lat + Math.cos(me.yaw) * gap,
           ];
+      // A foot lands on its own side of the hips, never across the other leg's line: running
+      // sideways, the trailing foot comes up to the leading one rather than past it.
+      const cross = Math.min(0, s * (tx * rx + tz * rz) - KEEP_SIDE);
+      tx -= s * rx * cross;
+      tz -= s * rz * cross;
       f.tg = idle
         ? ground(hx, hz)
         : ground(p.x + vx * az + rx * s * me.P.lat, p.z + vz * az + rz * s * me.P.lat);
       const [td, to] = [me.P.td * me.gate, me.P.to * me.gate];
       const e = ease((sw - 0.12) / 0.78);
-      f.x = p.x + f.lx + (tx - f.lx) * e;
-      f.z = p.z + f.lz + (tz - f.lz) * e;
+      // ...and further apart halfway, where they pass.
+      const by = BULGE * s * me.strafe * Math.sin(Math.PI * e);
+      f.x = p.x + f.lx + (tx - f.lx) * e + Math.sin(me.yaw) * by;
+      f.z = p.z + f.lz + (tz - f.lz) * e + Math.cos(me.yaw) * by;
       f.y =
         f.ly +
         (f.tg + SOLE + roll(td)[1] - f.ly) * ease(sw * 1.5) +

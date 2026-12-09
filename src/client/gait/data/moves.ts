@@ -154,3 +154,12 @@ export const FALLS = [
 ];
 /** The farthest a shot throws a body, metres: no further than the floor goes on at his height. */
 export const THROW = 1.6;
+/**
+ * A sideways step (strafe): how much further a foot counts across the hips than along them when
+ * judging when it lifts (a leg reaches less far to the side), the gap kept between the feet
+ * across, metres per unit of strafe, and how far the swinging foot bows out round the planted
+ * one, metres. Without them the legs crossed and the knees knocked in.
+ */
+export const [LATERAL, STRAFE_GAP, BULGE] = [1.3, 0.2, 0.1];
+/** The least a stepping foot lands out to its own side of the hips' middle, metres (update.ts). */
+export const KEEP_SIDE = 0.05;

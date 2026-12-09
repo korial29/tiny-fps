@@ -3,7 +3,24 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, turn } from '../rig';
 import type { Quat } from '../rig';
 import { damp } from './spring';
-import { LEG, SOLE, TAU, X, Y, Z, arc, clamp, ease, inv, limb, low } from './maths';
+import {
+  ANKLE_IN,
+  ANKLE_OUT,
+  LEG,
+  SHORT,
+  SOLE,
+  TAU,
+  X,
+  Y,
+  Z,
+  arc,
+  clamp,
+  ease,
+  inv,
+  kneePole,
+  limb,
+  low,
+} from './maths';
 import { FALLS, FK, IDENT, MOVE, MOVES, SIT, SWIM_PITCH, fk, keyed, tipped } from './moves';
 import {
   BANK,
@@ -26,6 +43,7 @@ import {
 } from './constants';
 import { SHIFT, SHRUG } from './fidget';
 import type { State } from './state';
+import type { Foot } from './types';
 import { reach } from './reach';
 import { wallRow, wallTwist } from './wallrun';
 import { slideTwist } from './slide';
@@ -35,6 +53,53 @@ import { landPose } from './land';
 import { vaultPose } from './vault';
 import { ledgeHips, ledgeRow } from './ledge';
 import { floorPose } from './floor';
+
+/** The sines of the ankle's turn in and out: past them a leg's lean tips the foot (build()). */
+const [SIN_IN, SIN_OUT] = [Math.sin(ANKLE_IN), Math.sin(ANKLE_OUT)];
+
+/**
+ * Lays the leg of foot `f` (`n`: 0 left, 1 right) from its hip `hip` under the pelvis (world
+ * rotation `pw`, its hinge across `hinge`) into the pose: thigh, shin, foot and toes.
+ */
+const leg = (me: State, f: Foot, n: number, hip: Vec3, pw: Quat, hinge: Vec3) => {
+  const { rot } = me.out;
+  const fy = f.fy;
+  // A hip sunk to its ankle (a crouch's row laid over the stride after) gives the leg no way to
+  // point: it turned about at random from a frame to the next, and the row carried the pop. It
+  // points down then.
+  const lx = f.x - hip[0];
+  const ly = f.y - hip[1];
+  const lz = f.z - hip[2];
+  const short = Math.max(0, SHORT - Math.sqrt(lx * lx + ly * ly + lz * lz));
+  const at: Vec3 = [f.x, f.y - short, f.z];
+  const [a, b] = limb(hip, at, kneePole(hinge, me.yaw, fy, n ? 1 : -1, hip, at));
+  const [j, side] = n ? [J.THIGH_R, 1] : [J.THIGH_L, -1];
+  rot[j] = mul(inv(pw), a);
+  rot[j + 1] = mul(inv(a), b);
+  // In the air the foot's pitch is against the world, whatever the shin does: with the knee
+  // folded and the shin thrown back it came up flat against the shin (the user, 2026-11-30:
+  // an unnatural angle). An ankle bends no further than FLEX toward the shin: past it the foot
+  // goes with the shin. Not a planted foot, which the floor holds.
+  const shin = turn(b, me.REST[j + 2]);
+  const back = Math.atan2(shin[0] * Math.sin(fy) + shin[2] * Math.cos(fy), -shin[1]);
+  // Not near the floor either, where the toes it turns down would go through it (a step
+  // taken standing): the limit comes in over the first CLEAR metres the ankle rises.
+  const up = ease((f.y - f.tg - SOLE) / CLEAR);
+  const th = f.on ? f.th : f.th + (Math.min(f.th, FLEX - back) - f.th) * (1 - f.tw) * up;
+  // A leg that leans out or in further than the ankle turns tips the foot onto its edge.
+  // The sole's across is (cos fy, 0, -sin fy) whatever its pitch; the shin's up is -shin.
+  const sole = mul(axis(Y, fy), axis(X, th));
+  const lean = (shin[2] * Math.sin(fy) - shin[0] * Math.cos(fy)) / -me.REST[j + 2][1];
+  // Only past the range is the angle read: asin is not cheap.
+  const tip = -side * lean;
+  const edge =
+    tip > SIN_IN || tip < -SIN_OUT
+      ? side *
+        (Math.asin(clamp(tip, -1, 1)) - clamp(Math.asin(clamp(tip, -1, 1)), -ANKLE_OUT, ANKLE_IN))
+      : 0;
+  rot[j + 2] = mul(inv(b), edge ? mul(sole, axis(Z, edge)) : sole);
+  rot[j + 3] = axis(X, f.th < 0 ? -f.th * f.tw : 0);
+};
 
 export const build = (me: State) => {
   const { rot } = me.out;
@@ -181,25 +246,10 @@ export const build = (me: State) => {
   me.out.hips = [hipX, base[1] - me.at[1] - me.REST[0][1], sit];
   base[0] += Math.sin(me.yaw) * sit;
   base[2] += Math.cos(me.yaw) * sit;
+  const hinge = turn(pw, X);
   me.feet.forEach((f, n) => {
     const hip: Vec3 = [base[0] + off[n][0], base[1] + off[n][1], base[2] + off[n][2]];
-    const fy = f.fy;
-    const [a, b] = limb(hip, [f.x, f.y, f.z], [-Math.sin(fy), 0, -Math.cos(fy)]);
-    const j = n ? J.THIGH_R : J.THIGH_L;
-    rot[j] = mul(inv(pw), a);
-    rot[j + 1] = mul(inv(a), b);
-    // In the air the foot's pitch is against the world, whatever the shin does: with the knee
-    // folded and the shin thrown back it came up flat against the shin (the user, 2026-11-30:
-    // an unnatural angle). An ankle bends no further than FLEX toward the shin: past it the foot
-    // goes with the shin. Not a planted foot, which the floor holds.
-    const shin = turn(b, me.REST[j + 2]);
-    const back = Math.atan2(shin[0] * Math.sin(fy) + shin[2] * Math.cos(fy), -shin[1]);
-    // Not near the floor either, where the toes it turns down would go through it (a step
-    // taken standing): the limit comes in over the first CLEAR metres the ankle rises.
-    const up = ease((f.y - f.tg - SOLE) / CLEAR);
-    const th = f.on ? f.th : f.th + (Math.min(f.th, FLEX - back) - f.th) * (1 - f.tw) * up;
-    rot[j + 2] = mul(inv(b), mul(axis(Y, fy), axis(X, th)));
-    rot[j + 3] = axis(X, f.th < 0 ? -f.th * f.tw : 0);
+    leg(me, f, n, hip, pw, hinge);
   });
 
   // The other moves, laid over the stride. A jump's own move, once whole, covers the air's.

@@ -3,7 +3,7 @@
 // shared/moonbase.ts. moonscape.ts calls moonbase() and mirrors it for blue.
 import { MODULES, TUBES } from '../../shared/moonbase';
 import { ZED } from '../../shared/moon';
-import { STRIDE } from '../mesh';
+import { mirrorZ } from '../shape/mirror';
 import type { WorldDef } from '../../shared/world';
 import type { Out } from '../verts';
 import { LINTELS, HULL } from './constants';
@@ -34,24 +34,6 @@ export const moonbase = (o: Out): void => {
   }
 };
 
-/** Pushes onto o the mirror of red's vertices for blue: z becomes ZED - z, the normals follow, the triangles keep their front. */
-const mirror = (red: number[], o: number[]) => {
-  for (let t = 0; t < red.length; t += 3 * STRIDE) {
-    for (const k of [0, 2, 1]) {
-      const i = t + k * STRIDE;
-      o.push(
-        red[i],
-        red[i + 1],
-        ZED - red[i + 2],
-        red[i + 3],
-        red[i + 4],
-        -red[i + 5],
-        ...red.slice(i + 6, i + 10),
-      );
-    }
-  }
-};
-
 /**
  * The base's furnishing, both halves, which render.ts draws beside the scenery: the flags' daises
  * (on the ghosts with a team tint, shared/moon.ts) with their team's lights, the dressing of red's
@@ -67,13 +49,17 @@ export const furnishing = ({ teams }: WorldDef): number[] => {
   for (const v of red) {
     o.push(v);
   }
-  mirror(red, o);
+  for (const x of mirrorZ(red, ZED)) {
+    o.push(x);
+  }
   rams(o);
   ramBanners(o);
   const eagle: number[] = [];
   eagles(eagle);
   eagleBanners(eagle);
-  mirror(eagle, o);
+  for (const x of mirrorZ(eagle, ZED)) {
+    o.push(x);
+  }
   return o;
 };
 

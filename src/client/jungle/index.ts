@@ -19,7 +19,8 @@ import { fern } from './models';
 import { mound } from './mound';
 import { expand, planter } from '../palms/build';
 import { islets, spires } from './islet';
-import { cape, mirror } from './rocks';
+import { cape } from './rocks';
+import { mirrorZ } from '../shape/mirror';
 import { snag } from './snag';
 /**
  * Landfall's forest and headlands by part, each its vertices in the renderer's format: the
@@ -35,10 +36,15 @@ export const parts = (def: WorldDef) => {
     // In the hole, the bunker's roof (shared/beach/bunker.ts), level with the ground round it.
     return g > -1e9 ? g : def.station?.kind === 'bunker' ? BUNKER.ROOF : 0;
   };
-  const rocks = cape(gy, 0, gy).concat(mirror(cape((x, z) => gy(x, ZED - z), 1, gy)));
+  const rocks = cape(gy, 0, gy).concat(
+    mirrorZ(
+      cape((x, z) => gy(x, ZED - z), 1, gy),
+      ZED,
+    ),
+  );
   // The islets behind the tail, red's and their mirror (the user, 2026-11-28).
   const isles = islets(gy);
-  const shoal = isles.concat(mirror(isles), spires(gy));
+  const shoal = isles.concat(mirrorZ(isles, ZED), spires(gy));
 
   // The palms by instance (palms/): a few numbers each, a few variants drawn by the vertex shader,
   // near or far by their distance from the eye (instances/cull.ts).

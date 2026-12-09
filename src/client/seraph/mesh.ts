@@ -212,7 +212,7 @@ export const rbox = (o: number[], lo: Vec3, hi: Vec3, look: BoxLook) => {
   }
 };
 
-/** A copy of the vertices `v` mirrored across z = `mid`: the other wing. */
+/** (Differs from mirrorZ: also unturns the tangent, keeps the winding.) A copy of the vertices `v` mirrored across z = `mid`: the other wing. */
 export const mirrored = (v: number[], mid: number): number[] => {
   const out = v.slice();
   for (let i = 0; i < out.length; i += STRIDE) {

@@ -30,12 +30,15 @@
 // swelling again under the trunk's raised hump: gone, the hump (TRUNK_LOBES) the shoulder's only one.
 // Pass 20i (the user, 2026-12-09: the shoulder set apart from the rest): a groove all round the
 // arm under the shoulder's cap.
+// 2026-12-09 (the user: the arms shorter and thinner, only the forearm muscular, "a muscle is not
+// a straight tube"): the upper arm leaner ([1.24, 0.04, -0.14] before), the forearm's mass just
+// under the elbow ([1.115, 0.04, 0.3] before) tapering into a slim wrist ([1.05, 0.04, 0.06]).
 export const ARM_MASS = [
   [1.335, 0.022, -0.16],
-  [1.24, 0.04, -0.14],
+  [1.24, 0.045, -0.26],
   [1.18, 0.02, -0.1],
-  [1.115, 0.04, 0.3],
-  [1.05, 0.04, 0.06],
+  [1.125, 0.035, 0.26],
+  [1.015, 0.035, -0.16],
 ];
 /**
  * The muscles' lobes over the arm's rings (as LEG_LOBES): [height, half spread; angle, half
@@ -56,12 +59,19 @@ export const ARM_MASS = [
 // Pass 20f (the user, 2026-12-08, on pass 20e: "better! but the armpit line must go higher: the
 // arms look glued to the ribs"): the upper arm's inside hollowed higher
 // and deeper ([1.27, 0.05, -1.57, 0.8, -0.18] on pass 20c).
+// 2026-12-09 (the user: the forearm well drawn, an anatomical profile): the brachioradialis and
+// the extensors bulging high on its outside and top under the elbow ([1.11, 0.05, 1.3, 0.7, 0.08]
+// before), the flexors lower on its inside front (an S down its side), its inside flatter, a
+// groove between the two masses, and the ulna's ridge behind finer (0.22 before).
 export const ARM_LOBES = [
   [1.32, 0.06, -1.57, 0.8, -0.25],
   [1.35, 0.04, 0.5, 0.6, 0.15],
   [1.25, 0.05, 2.7, 0.6, 0.02],
-  [1.11, 0.05, 1.3, 0.7, 0.08],
-  [1.07, 0.08, 2.3, 0.22, 0.22],
+  [1.125, 0.035, 1.0, 0.65, 0.3],
+  [1.07, 0.04, -0.6, 0.5, 0.12],
+  [1.07, 0.07, -1.9, 0.45, -0.14],
+  [1.085, 0.06, 0.2, 0.12, -0.1],
+  [1.07, 0.08, 2.3, 0.22, 0.12],
 ];
 /**
  * The bands along the arm (the user prefers angular, faceted shapes to round ones): how many round

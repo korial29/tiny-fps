@@ -99,8 +99,10 @@ export const SKELETON = { MAN: BUILD.MALE, WOMAN: BUILD.FEMALE, XENO: 2 } as con
  */
 // Matched to a reference picture's length ratios (2026-12-09: the upper arm about 0.15 of its
 // standing height, the forearm a little longer, 0.16, the fingertips near the knees; 1.07 and 1.3
-// before).
-export const [XENO_ARM, XENO_FORE] = [0.93, 1.12];
+// before). The forearm the man's (the user, 2026-12-09: shorter arms, normal hands; 1.12 before):
+// the wrist where the reference's hangs; its hand, the man's, ends 6 cm over the reference's long
+// one.
+export const [XENO_ARM, XENO_FORE] = [0.93, 1];
 /**
  * Its shins against the man's (the user, 2026-12-08, sixth pass, after the reference's legs: a
  * shorter shin slanting back to a high ankle, over a long metatarsal, FOOT_TIP in
@@ -108,8 +110,9 @@ export const [XENO_ARM, XENO_FORE] = [0.93, 1.12];
  * reaches its legs again on any floor.
  */
 // 0.8 on 2026-12-09 (a reference picture's ratios: the shin about 0.19 of its height over a
-// metatarsal of 0.12; 0.72 before).
-export const XENO_SHIN = 0.8;
+// metatarsal of 0.12; 0.72 before). 0.88 later that day (the user: "lengthen the shin below a
+// little"; 0.8 before): 0.38 m, 0.9 over-extended its trailing hip running.
+export const XENO_SHIN = 0.88;
 /**
  * How much further out its shoulder joints are than the man's, metres (the user, 2026-12-08: "I
  * feel the arms should be shifted outward; in fact they are sunk too far into the body"): the
@@ -129,7 +132,9 @@ export const XENO_TRUNK = 0.7;
  * Its thighs against the man's (a reference picture's ratios, 2026-12-09: the hip joint 0.55 of
  * its standing height over straight legs, the thigh 0.3 of it), along the man's bone.
  */
-export const XENO_THIGH = 1.25;
+// 1.16 later that day (the user: "shorten the thighs a little"; 1.25 before): 0.51 m; 1.12
+// over-extended its trailing hip running (pose-report run, 6°).
+export const XENO_THIGH = 1.16;
 const REST_X: Vec3[] = REST.map(v => [...v] as Vec3);
 for (const j of [JOINT.SPINE, JOINT.CHEST, JOINT.NECK, JOINT.CLAVICLE_L, JOINT.CLAVICLE_R]) {
   REST_X[j] = [REST[j][0], REST[j][1] * XENO_TRUNK, REST[j][2]];

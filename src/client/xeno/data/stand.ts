@@ -70,12 +70,14 @@ export const STAND_KNEE_IN = 0.04;
 /** How much less the foot is tipped up standing than FOOT_UP, radians: a slanting metatarsal. */
 // 0.47 on 2026-12-09 (-0.2 before): the knee back toward the heel as the reference's, within 3 % of
 // its height; more puts the heel further behind the ball than the reference's and lifts the toes.
-export const STAND_TIP = 0.47;
+// 0.43 on the longer shin (XENO_SHIN 0.88, later that day): the toes on the floor.
+export const STAND_TIP = 0.43;
 /** How far the collarbones drop at the shoulder, radians: slumped, the hands reaching lower. */
 // 0.28 before; 0.38 on the third pass (2026-12-08) for lower hands on the man's arms, 0.3 since
 // the xenomorph has its own longer ones (SKELETON.XENO in rig.ts). 0.1 on 2026-12-09: the
-// shoulders' tops higher, as the reference's, under the forward roll (STAND_PROTRACT).
-export const STAND_SLUMP = 0.1;
+// shoulders' tops higher, as the reference's, under the forward roll (STAND_PROTRACT). 0.25 with
+// its shorter arms (the user, 2026-12-09): the hands lower, inside the collarbone's range.
+export const STAND_SLUMP = 0.25;
 /**
  * How far the collarbones roll forward round the chest, radians: the shoulders ahead of the hips,
  * the arms hanging in front of the body's line (a reference picture's side view, 2026-12-09: its

@@ -45,6 +45,7 @@ import type { Root } from './weld';
 import {
   CLAW_DROP,
   CLAW_FROM,
+  CLAW_FROM_X,
   CLAW_RINGS,
   CLAW_STRAIGHT,
   CLAW_TURN,
@@ -88,7 +89,7 @@ import {
   WIDE_SPREAD,
   WIDE_THICK,
 } from './data/glove';
-import { CLAW } from '../xeno/data/body';
+import { CLAW, CLAW_DARK, CLAW_TIP } from '../xeno/data/body';
 
 /**
  * A gloved hand at the wrist `end`: the fingers along `f`, the back of the hand along `u`, the thumb
@@ -382,14 +383,19 @@ const shape = (
       // A claw for the nail: from the back of the last phalanx, out past the tip and hooked down
       // toward the palm, tapering to a point.
       const length = (shortClaws ? SHORT_CLAW : CLAW_L) * reach;
-      paint = () => (shortClaws ? HUNTER_CLAW : CLAW);
+      // Darkening to its point (CLAW_TIP), ring by ring.
+      paint = k =>
+        shortClaws
+          ? HUNTER_CLAW
+          : mix(CLAW as Vec3, CLAW_TIP as Vec3, (k / (CLAW_RINGS.length - 1)) ** CLAW_DARK);
       const ring = (k: number, w: number): Ring => {
         const c = add(
           // On the finger's own axis, from just before its tip: one line from the finger into the claw.
           along(
             j2,
             d,
-            BONES[2] * l * CLAW_FROM + length * k * (1 - CLAW_STRAIGHT * (hook - 1) * k),
+            BONES[2] * l * (shortClaws ? CLAW_FROM : CLAW_FROM_X) +
+              length * k * (1 - CLAW_STRAIGHT * (hook - 1) * k),
           ),
           y.map(
             v =>
@@ -403,7 +409,7 @@ const shape = (
       tube(
         CLAW_RINGS.map(([k, w]) => ring(k, w)),
         lite ? 4 : FS,
-        (q, n) => put(q, n),
+        (q, n, k) => put(q, n, k),
       );
       return;
     }

@@ -4,6 +4,12 @@
 export const BONE = [0.62, 0.6, 0.52];
 /** Its claws, hands and feet (the user, 2026-11-17: less white): a dull horn, darker than bone. */
 export const CLAW = [0.3, 0.28, 0.24];
+/**
+ * Its nails' points (the user, 2026-12-09: very sharp nails, chitin-dark at the tips): CLAW at
+ * the root darkening to this, by this power of the share along the nail.
+ */
+export const CLAW_TIP = [0.05, 0.05, 0.07];
+export const CLAW_DARK = 1.5;
 
 /** The thigh's length, hip to knee. */
 export const THIGH = 0.44;

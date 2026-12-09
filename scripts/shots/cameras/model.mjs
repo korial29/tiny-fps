@@ -63,6 +63,10 @@ export const modelCams = (view = {}) => {
     // The whole standing body from his left, level, head to feet with room: its proportions
     // measured against a reference's side view (the xenomorph's, 2026-12-09).
     sidefull: { orbit: { away: 9, fov: 15, deg: 90, eye: 1, at: 1, level: true } },
+    // The xenomorph's left forearm and hand close, from ahead on its left, level with them
+    // (2026-12-09: its forearm's muscles, its hands and nails).
+    forearm: { orbit: { away: 1.3, fov: 30, deg: 60, eye: 1, at: 0.95, level: true } },
+    hand: { orbit: { away: 0.8, fov: 30, deg: 50, eye: 0.78, at: 0.75, level: true } },
   };
 };
 

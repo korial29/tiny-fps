@@ -247,7 +247,9 @@ export const ARM_X = remake(
     // A lean biceps and forearm under it (the user, 2026-11-16: too thin, out of balance), each
     // swelling a little in its middle, the joints' knobs between.
     // Leaner again after a reference sculpt (the user, 2026-12-08: long thin arms): half the swell.
-    const meat = 0.08 * g(1.245, 0.05) * (1 - top) + 0.07 * g(1.06, 0.055);
+    // The upper arm's swell a third of that and the forearm's under the elbow (the user, 2026-12-09:
+    // only the forearm muscular; 0.08 about 1.245 and 0.07 about 1.06 before).
+    const meat = 0.03 * g(1.245, 0.05) * (1 - top) + 0.05 * g(1.12, 0.045);
     r[3] *= 0.58 + 0.28 * top + meat + 0.18 * g(1.175, 0.028) + 0.1 * g(0.965, 0.02);
     r[4] *= 0.6 + 0.28 * top + meat + 0.13 * g(1.17, 0.028) + 0.06 * g(0.965, 0.02);
     r[2] -= 0.005 * g(1.165, 0.025);

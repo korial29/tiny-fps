@@ -46,7 +46,8 @@ One headless Chrome on the GPU, one page (`demo/shots.html`, a fake clock steppe
 Vite's dev server on the worktree. Targets and their fixed cameras are in `scripts/shots/cameras/`
 (`ninja`, `marine`, `hunter`, `xeno`: far, near, close at 14, 7 and 3.2 m, plus front, side and
 back; `highline`: wide, both camps, Spine, Midtown, plaza). Never move a camera to flatter a result:
-add one under a new name.
+add one under a new name. The `marine` cameras `fpturn` and `fpturnstill` play a fixed mouse
+script in first person, with and without the weapon sway.
 
 ```
 npm run shots -- --target hunter --cams far,near,close --ref master      # sheet.png, master | branch

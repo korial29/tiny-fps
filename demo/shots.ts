@@ -14,7 +14,9 @@
 //   cam is { orbit: { away, fov, deg, eye, at, zoom, level } } round the runner (as the turntable's
 //   views; `level` keeps the height of a played move's start),
 //   or { eye: [x, y, z], at: [x, y, z], fov } anywhere in the map; fov in degrees;
-//   or { fp: { pitch, fov } }: his own eyes, his own body drawn as in a match (pitch in radians).
+//   or { fp: { pitch, fov, turn, sway } }: his own eyes, his own body drawn as in a match (pitch in
+//   radians). `turn` plays a fixed mouse script from the reset (TURNS: a flick left, one right, one
+//   up, one down, each followed by a stop); `sway: false` draws the hands with no inertia on it.
 // A fake clock (performance.now, Date.now) is advanced 1/60 s a frame by hand: every picture is the
 // same from run to run, gaits never reset, and headless Chrome is not rushed by requestAnimationFrame.
 import { createRenderer, decor } from '../src/client/render';
@@ -31,6 +33,7 @@ import { yard } from '../src/client/pose/report/yard';
 import { TICK_HZ } from '../src/shared/constants/core';
 import { eyeHeight, move as physics } from '../src/shared/physics';
 import { onWire } from '../src/shared/protocol/input';
+import { createSway } from '../src/client/play/sway/sway';
 
 type Vec3 = [number, number, number];
 type Cam =
@@ -46,7 +49,7 @@ type Cam =
       };
     }
   | { eye: Vec3; at: Vec3; fov: number }
-  | { fp: { pitch: number; fov: number } };
+  | { fp: { pitch: number; fov: number; turn?: boolean; sway?: boolean } };
 type Config = {
   map?: string;
   role?: string;
@@ -98,9 +101,24 @@ const id = 2;
 let me: PlayerState | undefined;
 /** The physics' ticks a played move has run, and the frames drawn of it. */
 let [tick, frames] = [0, 0];
+/**
+ * The fixed mouse script of a turning first-person camera: [from, to, yaw rad/s, pitch rad/s], in
+ * seconds from the reset, once the weapon is drawn. Still between the flicks, so the swing back past
+ * the look shows.
+ */
+const TURNS = [
+  [1.3, 1.65, 2.5, 0],
+  [2.1, 2.45, -2.5, 0],
+  [2.9, 3.15, 0, 1.2],
+  [3.6, 3.85, 0, -1.2],
+];
+/** The look turned by the script so far, the seconds since the reset, and the hands' inertia on it. */
+let [turnedYaw, turnedPitch, since] = [0, 0, 0];
+let sway = createSway();
 /** His own body, for a first-person camera, made at the first. */
 let own: ReturnType<typeof arms.createBody> | undefined;
 const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
+  [turnedYaw, turnedPitch, since, sway] = [0, 0, 0, createSway()];
   if (role === undefined) {
     return;
   }
@@ -155,6 +173,7 @@ const step = (cam: Cam) => {
   let look: number;
   let pitch: number;
   let fov: number;
+  let hand: [number, number, number] = [0, 0, 0];
   if ('orbit' in cam) {
     if (!me) {
       throw new Error('an orbit camera needs a role');
@@ -177,9 +196,22 @@ const step = (cam: Cam) => {
     own ??= arms.createBody(world);
     own.update(me, dt, 0, w / h);
     eye = [me.x, me.y + eyeHeight(me), me.z];
-    look = me.yaw;
-    pitch = cam.fp.pitch;
+    if (cam.fp.turn) {
+      since += dt;
+      for (const [a, b, yr, pr] of TURNS) {
+        const on = Math.max(0, Math.min(since, b) - Math.max(since - dt, a));
+        turnedYaw += yr * on;
+        turnedPitch += pr * on;
+      }
+    }
+    look = me.yaw + turnedYaw;
+    pitch = cam.fp.pitch + turnedPitch;
     fov = cam.fp.fov;
+    // The hands' inertia as a match draws it (Effects.hand), unless turned off for a still reference.
+    if (cam.fp.sway !== false) {
+      sway.update(dt, look, pitch);
+    }
+    hand = sway.hand;
   } else {
     eye = cam.eye;
     const [dx, dy, dz] = [cam.at[0] - eye[0], cam.at[1] - eye[1], cam.at[2] - eye[2]];
@@ -194,7 +226,7 @@ const step = (cam: Cam) => {
     pitch,
     me && !first ? [me] : [],
     colors,
-    { fov: fov - 70, roll: 0, lines: 0 } as never,
+    { fov: fov - 70, roll: 0, lines: 0, hand } as never,
     [],
     first ? own : undefined,
     undefined,

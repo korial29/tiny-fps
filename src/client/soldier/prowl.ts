@@ -23,6 +23,7 @@ import {
   STAND_LIFT,
   STAND_FEET,
   STAND_PITCH,
+  STAND_PROTRACT,
   STAND_SHIFT,
   STAND_SLUMP,
   STAND_SPEED,
@@ -115,6 +116,12 @@ export const prowl = (
     // The shoulders slumped under the hunch (STAND_SLUMP): the hands lower down the thighs.
     rot[J.CLAVICLE_L] = mul(rot[J.CLAVICLE_L], axis([0, 0, 1], STAND_SLUMP * w));
     rot[J.CLAVICLE_R] = mul(rot[J.CLAVICLE_R], axis([0, 0, 1], -STAND_SLUMP * w));
+    // And rolled forward round the chest (STAND_PROTRACT): the arms hang ahead of the body's line.
+    rot[J.CLAVICLE_L] = mul(rot[J.CLAVICLE_L], axis([0, 1, 0], -STAND_PROTRACT * w));
+    rot[J.CLAVICLE_R] = mul(rot[J.CLAVICLE_R], axis([0, 1, 0], STAND_PROTRACT * w));
+    // The arms not turned in with them: their elbows' blades still point back, not out.
+    rot[J.ARM_L] = mul(axis([0, 1, 0], STAND_PROTRACT * w), rot[J.ARM_L]);
+    rot[J.ARM_R] = mul(axis([0, 1, 0], -STAND_PROTRACT * w), rot[J.ARM_R]);
     const o = solve({ ...pose, rot });
     const [fx, , fz] = basis(pose.yaw, 0)[2];
     const f = STAND_HANG[1] + lag * 0.8;
@@ -166,7 +173,11 @@ export const prowl = (
     const kn = s.pos[foot - 1];
     const d = s.pos[foot].map((v, i) => v - kn[i]);
     const more = Math.hypot(...REST[foot]) / (Math.hypot(...d) || 1) - 1;
-    const g = s.pos[toe].map((v, i) => v + d[i] * more) as Vec3;
+    // And on its longer thigh (XENO_THIGH, 2026-12-09), where the man's thigh would have put it.
+    const hp = s.pos[thigh];
+    const e = kn.map((v, i) => v - hp[i]);
+    const over = Math.hypot(...REST[foot - 1]) / (Math.hypot(...e) || 1) - 1;
+    const g = s.pos[toe].map((v, i) => v + d[i] * more + e[i] * over) as Vec3;
     const h = t.pos[J.PELVIS];
     const [rx, , rz] = basis(pose.yaw, 0)[0];
     const [out, ahead] = [STAND_FEET[0] * (thigh == J.THIGH_L ? -1 : 1), STAND_FEET[1]];
@@ -201,8 +212,9 @@ export const menace = (pose: Pose, bite = 0): Pose => {
   // The spine, the chest, the neck and the head, joints in a row; a glory kill's bite (devour())
   // draws the neck and the head back, then drives them down into the prey. The neck raised less
   // and the head more on its longer neck (XENO_NECK in rig.ts, 2026-12-09; 0.18 and 0.08 before),
-  // the head still pushed forward and the face as it was.
-  [-0.12, -0.1 - 0.3 * Math.abs(bite), 0.08 + bite, 0.18 + 0.6 * bite].forEach(
+  // the head still pushed forward and the face as it was. Then the neck leaning forward (-0.25,
+  // the head 0.5 to keep the face): its head pushed further out than standing (STAND_BEND).
+  [-0.12, -0.1 - 0.3 * Math.abs(bite), -0.25 + bite, 0.5 + 0.6 * bite].forEach(
     (v, i) => (rot[J.SPINE + i] = mul(rot[J.SPINE + i], axis(X, v))),
   );
   // About x alone, in the parent's frame: the two arms' frames are mirrored, so a turn about

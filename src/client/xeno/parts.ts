@@ -1,7 +1,7 @@
 import { footKeels, kneeKeel } from './keel';
 import { CHITIN, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { axis, mul, turn } from '../rig';
+import { XENO_THIGH, axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
@@ -20,6 +20,7 @@ import { CHITIN_X } from './data/common';
 import { LIFT, NECK } from './data/head';
 import { PEAK_ROOT } from './data/peak';
 import { lowered, squash } from './squash';
+import { KNEE_SPUR_AT } from './data/limbs';
 
 /** Halfway up the tubes' roots on the chest joint (TUBES' first points): where they are lowered from. */
 const TUBES_Y = 0.095;
@@ -129,9 +130,13 @@ export const partsOf = (lod: number): Part[] =>
       ...[-1, 1].map(s => ({
         key: `xeno thigh ${lod} ${s}`,
         make: (o: Out, a: Vec3, q: Quat) => {
+          // Stretched down its longer thigh (XENO_THIGH, squash.ts); the knee's spur moved down
+          // to the knee, its shape kept.
+          const from = o.length;
           thigh(o, a, q, lod, s);
           thighPlates(o, a, q, lod, s);
-          kneeKeel(o, a, q, lod);
+          squash(o, from, a, q, XENO_THIGH);
+          kneeKeel(o, lowered(a, q, KNEE_SPUR_AT[1], XENO_THIGH), q, lod);
         },
       })),
       {

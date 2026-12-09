@@ -96,6 +96,17 @@ export const retarget = (s: Skin, build: number): Skin => {
     const [a, b, w] = [s.j[2 * i], s.j[2 * i + 1], s.w[i]];
     return [0, 1, 2].map(r => scale[a][r] * (1 - w) + scale[b][r] * w);
   };
+  // Where joint `j` carries coordinate `r` of `p`. The xenomorph's neck is stretched up to its
+  // head joint only (XENO_NECK, 2026-12-09): the skin bound to the neck above it (the skull's base,
+  // up to 0.125 m higher) goes up as the head's own, or its longer neck pushed it out of the dome.
+  const neckTop = from[J.HEAD][1] - from[J.NECK][1];
+  const carry = (j: number, p: number[], r: number) => {
+    const d = p[r] - from[j][r];
+    if (xeno && j == J.NECK && r == 1 && d > neckTop) {
+      return to[j][1] + scale[j][1] * neckTop + scale[J.HEAD][1] * (d - neckTop);
+    }
+    return to[j][r] + scale[j][r] * d;
+  };
   for (let i = 0; i < n; i++) {
     const [a, b, w] = [s.j[2 * i], s.j[2 * i + 1], s.w[i]];
     const p = [v[i * 6], v[i * 6 + 1], v[i * 6 + 2]];
@@ -133,9 +144,7 @@ export const retarget = (s: Skin, build: number): Skin => {
         (HIPS * bell(y - HIPS_Y, HIPS_H) - WAIST * bell(y - WAIST_Y, WAIST_H));
     }
     for (let r = 0; r < 3; r++) {
-      v[i * 6 + r] =
-        (1 - w) * (to[a][r] + scale[a][r] * (p[r] - from[a][r])) +
-        w * (to[b][r] + scale[b][r] * (p[r] - from[b][r]));
+      v[i * 6 + r] = (1 - w) * carry(a, p, r) + w * carry(b, p, r);
     }
   }
   // Her normals: the area-weighted mean of the triangles round each vertex, as the man's are made.

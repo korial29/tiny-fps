@@ -1,7 +1,7 @@
 // The xenomorph's skin lofts (ROLE.XENO): the man's lofts as they were before his body was
 // reworked, and its own made from them (TRUNK_X, LEG_X, ARM_X), with its head's and pelvis' numbers.
 import { TAU } from '../../shared/physics';
-import { LEG_FAR, LEG_LOBES, LEG_SECTIONS } from './data/pose';
+import { HEAD_SHRINK, LEG_FAR, LEG_LOBES, LEG_SECTIONS } from './data/pose';
 import {
   ARM_BANDS,
   ARM_CREST,
@@ -278,9 +278,11 @@ export const CREST_E = 2.5;
  * a little bigger still; 2026-12-08, 15% bigger: too small for the body), about the head joint: the
  * face's and the dome's pieces (grow() in xeno/head.ts). 10% bigger again with the short neck
  * (2026-12-08, the user: the neck far too long; the reference stands about 2.3 dome lengths
- * tall, ours 2.6; 1.38 before).
+ * tall, ours 2.6; 1.38 before). Smaller (the user, 2026-12-09: head 0.365 H to match
+ * the reference proportions; 1.52 before, HEAD_SHRINK in data/pose.ts), on a longer neck
+ * (XENO_NECK in rig.ts).
  */
-export const HEAD_K = 1.52;
+export const HEAD_K = 1.52 * HEAD_SHRINK;
 /** And how much narrower (the user, 2026-11-16: less round, the sides in), across it alone. */
 // Narrower again (the user, 2026-11-24: a narrower head, as the reference seen from the front).
 export const HEAD_X = 0.78;

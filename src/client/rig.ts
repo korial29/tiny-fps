@@ -124,7 +124,12 @@ export const XENO_SHOULDER = 0.02;
  * what its higher hips gave (STAND_LIFT in xeno/data/stand.ts), so the crown stands as high as
  * before (the hitbox's height).
  */
-export const [XENO_TRUNK, XENO_NECK] = [0.72, 2.1];
+export const [XENO_TRUNK, XENO_NECK] = [0.58, 3];
+/**
+ * Its thighs against the man's (a reference picture's ratios, 2026-12-09: the hip joint 0.55 of
+ * its standing height over straight legs, the thigh 0.3 of it), along the man's bone.
+ */
+export const XENO_THIGH = 1.25;
 const REST_X: Vec3[] = REST.map(v => [...v] as Vec3);
 for (const j of [JOINT.SPINE, JOINT.CHEST, JOINT.NECK, JOINT.CLAVICLE_L, JOINT.CLAVICLE_R]) {
   REST_X[j] = [REST[j][0], REST[j][1] * XENO_TRUNK, REST[j][2]];
@@ -140,6 +145,9 @@ for (const j of [JOINT.HAND_L, JOINT.HAND_R]) {
 }
 for (const j of [JOINT.FOOT_L, JOINT.FOOT_R]) {
   REST_X[j] = REST[j].map(v => v * XENO_SHIN) as Vec3;
+}
+for (const j of [JOINT.SHIN_L, JOINT.SHIN_R]) {
+  REST_X[j] = REST[j].map(v => v * XENO_THIGH) as Vec3;
 }
 
 /** Each skeleton's rest offsets (SKELETON): the man's, the woman's, the xenomorph's. */

@@ -312,8 +312,9 @@ describe('its pose', () => {
     const tip = turn(xs.rot[J.FOOT_R], FOOT_TIP).map((v, i) => v + x[J.FOOT_R][i]);
     // Forward is -z.
     expect(x[J.SHIN_R][2]).toBeLessThan(x[J.FOOT_R][2]);
-    // The foot's long bone near upright: the ankle a foot's length over the ball.
-    expect(x[J.FOOT_R][1] - tip[1]).toBeGreaterThan(0.18);
+    // The foot's long bone slanting up: the ankle well over the ball (0.15 m; 0.18 before a
+    // reference picture's side view, 2026-12-09, whose heel stands 0.135 m over the floor).
+    expect(x[J.FOOT_R][1] - tip[1]).toBeGreaterThan(0.15);
     expect(tip[1]).toBeLessThan(0.06);
     expect(tip[2]).toBeLessThan(x[J.FOOT_R][2]);
     // Longer legs: the hips no lower than the man's.
@@ -413,9 +414,11 @@ describe('its picture in the menu', () => {
     };
     const [calm, mean] = [pose(false), pose(true)];
     // Forward is -z.
+    // Standing, its arms already hang ahead of its body, as far as the threat's claws (STAND_HANG,
+    // a reference picture's side view, 2026-12-09; 0.15 m behind them before): threatening, the
+    // claws well ahead of the chest.
     for (const h of [J.HAND_L, J.HAND_R]) {
-      expect(mean[h][2]).toBeLessThan(calm[h][2] - 0.15);
-      expect(mean[h][2]).toBeLessThan(mean[J.CHEST][2]);
+      expect(mean[h][2]).toBeLessThan(mean[J.CHEST][2] - 0.15);
     }
     expect(mean[J.HEAD][2]).toBeLessThan(calm[J.HEAD][2]);
   });

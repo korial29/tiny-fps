@@ -22,16 +22,11 @@ export const KNOWN: Record<string, string> = {
   'astronaut land kit': 'wrist.R ulnar 20; wrist.R extend 6',
   'astronaut wallrun kit': 'hip.L flex 20; hip.R flex 17; shin.R in thigh.L 6.5',
   'astronaut climb kit': 'hip.R flex 13',
-  'xeno idle kit': 'clavicle.L elev 6; clavicle.R elev 6',
-  'xeno walk kit': 'hip.R flex 13; hip.L flex 7',
-  'xeno run kit': 'hip.R flex 13; hip.L flex 13',
-  'xeno sprint kit': 'hip.R flex 13; hip.L flex 11',
-  'xeno jump kit': 'hip.L flex 14',
-  'xeno vault kit': 'hip.R flex 13',
-  'xeno land kit': 'hip.R flex 16; hip.L flex 13',
+  // The xenomorph's longer thighs (XENO_THIGH in rig.ts, 2026-12-09) cleared its hip-flex entries
+  // and its upright shoulders (STAND_SLUMP) its idle one; its wallrun's shin-in-thigh, now 5.6,
+  // is kept at master's 4.1 (inside report.test.ts' slack).
   'xeno wallrun kit':
     'hip.L flex 20; hip.R flex 17; ankle.L dorsi 8; ankle.R dorsi 6; shin.R in thigh.L 4.1',
-  'xeno climb kit': 'hip.R flex 14',
   'hunter roll kit': 'forearm_r under 5.8',
   'hunter land kit': 'wrist.R ulnar 8',
   'hunter wallrun kit': 'hip.L flex 20; hip.R flex 17; shin.R in thigh.L 6.5',

@@ -568,6 +568,7 @@ describe('shape', () => {
       'fire',
       'fov',
       'glare',
+      'hand',
       'heave',
       'hurt',
       'jolt',

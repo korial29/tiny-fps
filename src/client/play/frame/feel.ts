@@ -26,7 +26,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   const { me, others, seat, dt, hit, eye, driving, rovers } = fr;
   // The bob goes with the legs as last drawn.
   // Seated, the move keys are the rover's: no strafe leans the view.
-  fx.update(me, seat ? 0 : ctl.keys, dt, hit, body.phase);
+  fx.update(me, seat ? 0 : ctl.keys, dt, hit, body.phase, [ctl.yaw, ctl.pitch]);
   hud.hurt(fx.hurt);
   hud.fury(!!me?.fury);
   hud.glare(fx.glare);

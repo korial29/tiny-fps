@@ -20,6 +20,7 @@ import { ease as smooth } from '../shape/ease';
 import { sink, sinkOn } from '../clip/sink';
 import { ledgeEye, ledgeEyeOn } from '../clip/ledge-eye';
 import { EYE_DIP, EYE_DROP, EYE_LEAN, EYE_RATE, EYE_TICKS } from '../clip/vault';
+import { createSway } from './sway/sway';
 
 /** What happened in the live steps since the last frame: predictor.events(). */
 export interface Hit {
@@ -53,6 +54,11 @@ export interface Effects {
   lie: number;
   /** 0 to 1: the white light of the orbital station's lasers on the own player (glareAt()). */
   glare: number;
+  /**
+   * The weapon's inertia on the mouse (sway/): radians added to the yaw, pitch and roll the own
+   * body is drawn with, so its hands trail a turn of the look. The camera keeps the real look.
+   */
+  hand: [number, number, number];
   /**
    * The own player fired a shot of `power` (1 to CHARGE_MAX): a shake of the eye, the look and the
    * roll, and the kick of the gun, much stronger for a charged one. `heavy`: the Hunter's pistol, a
@@ -95,9 +101,17 @@ export interface Effects {
   /**
    * Advances dt seconds: the own player (eased, undefined before the first snapshot), the held keys,
    * the events, and the stride phase of its drawn legs (Gait.phase): with it the bob dips as a foot
-   * lands, without it the stride counts the distance.
+   * lands, without it the stride counts the distance. `look`: the look's yaw and pitch as drawn
+   * this frame (the mouse's, not the last step's), which the hands trail.
    */
-  update(me: PlayerState | undefined, keys: number, dt: number, hit?: Hit, phase?: number): void;
+  update(
+    me: PlayerState | undefined,
+    keys: number,
+    dt: number,
+    hit?: Hit,
+    phase?: number,
+    look?: [number, number],
+  ): void;
 }
 
 /** Metres from one footfall to the next at speed v: longer strides at a sprint. */
@@ -271,6 +285,7 @@ export const createEffects = (): Effects => {
   const kicked = cue();
   const kick = [0, 0, 0];
   let kside = 0;
+  const sway = createSway();
 
   const fx: Effects = {
     dy: 0,
@@ -284,6 +299,7 @@ export const createEffects = (): Effects => {
     kick: 0,
     lie: 0,
     glare: 0,
+    hand: sway.hand,
 
     fire(power = 1, heavy = false) {
       // The roll's kick alternates sides; a full charge kicks 3.4 times as hard, the hand cannon's
@@ -364,7 +380,8 @@ export const createEffects = (): Effects => {
       fx.hurt = taken ? 1 : fx.hurt;
     },
 
-    update(me, keys, dt, hit = { ev: 0, fall: 0 }, phase) {
+    update(me, keys, dt, hit = { ev: 0, fall: 0 }, phase, look) {
+      sway.update(dt, me && look?.[0], me && look?.[1]);
       const ease = (rate: number) => Math.min(1, dt * rate);
       const v = me ? speedOf(me) : 0;
 

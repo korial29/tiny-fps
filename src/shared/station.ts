@@ -331,7 +331,7 @@ export const station = (x: number, Y: number, z: number): [Brush[], StationDef, 
       box(x + GALLERY, Y, z + SIDE, x + STAIR1, Y + DAIS, z + Z, METAL, PAINT, grey),
       // The console: a ghost with no tint (a tinted one is drawn as furniture on the moon, client/
       // moonbase/), drawn as a computer with its button (client/station/).
-      { ...box(...post[0], ...post[1], STEEL), ghost: true },
+      { ...box(...post[0], ...post[1], STEEL), ghost: true, fixture: true },
       ...body,
     ],
     {

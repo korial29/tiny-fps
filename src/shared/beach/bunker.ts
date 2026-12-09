@@ -183,7 +183,7 @@ export const bunker = (): [Brush[], StationDef] => {
       ),
     ),
     // The console: a ghost with no tint, drawn as the computer's desk (client/bunker/).
-    ghost({ min: POST[0], max: POST[1], top: STONE, side: STONE }),
+    ghost({ min: POST[0], max: POST[1], top: STONE, side: STONE, fixture: true }),
   ];
   const hatch = MOUTH;
   const post = turned({ min: POST[0], max: POST[1], top: STONE, side: STONE });

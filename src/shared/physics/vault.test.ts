@@ -3,9 +3,16 @@ import { PLAYER_R, RUN_SPEED } from '../constants/core';
 import { CLIMB_INSET, SPRINT_SPEED, VAULT_MIN_SPEED } from '../constants/movement';
 import { holstered } from '../gun/stow';
 import { EV, KEY, MODE } from '../types';
+import { build } from '../world';
 import { EAST } from '../../../test/pilot';
 import type { Sim } from '../../../test/pilot';
 import { at, hurdles, running } from '../../../test/yard';
+
+/** The yard with the 1 m hurdle (z 0) made a fixture, as a station's console is. */
+const desk = build({
+  ...hurdles.def,
+  brushes: hurdles.def.brushes.map((b, i) => (i === 1 ? { ...b, fixture: true } : b)),
+});
 
 const { FORWARD, SPRINT, RIGHT } = KEY;
 
@@ -102,5 +109,14 @@ describe('the vault over a low obstacle', () => {
     expect(roof.modes.has(MODE.VAULT)).toBe(false);
     expect(roof.p.y).toBe(4);
     expect(roof.p.x).toBeCloseTo(10 - PLAYER_R, 2);
+  });
+
+  it('never vaults a fixture: a sprint at a console stops at its desk', () => {
+    // The user, 2026-12-09: the vault carried the player over Landfall's console, off its button.
+    const s = running(6, 0, EAST, SPRINT_SPEED, desk);
+    s.until(p => p.x > 14, FORWARD | SPRINT, EAST, 120);
+    expect(s.modes.has(MODE.VAULT)).toBe(false);
+    expect(s.p.y).toBe(0);
+    expect(s.p.x).toBeCloseTo(10 - PLAYER_R, 2);
   });
 });

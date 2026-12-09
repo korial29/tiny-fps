@@ -809,3 +809,26 @@ describe('the orbital strike’s light', () => {
     expect(seen.at(-1)).toBe(0);
   });
 });
+
+describe('the zoom of a heavy shot', () => {
+  const zoom = (power: number, heavy = false) => {
+    const fx = createEffects();
+    fx.fire(power, heavy);
+    fx.update(me(), 0, DT);
+    return fx;
+  };
+  it('is nothing for a light shot and grows with the power of a heavy one', () => {
+    const light = zoom(1).fov;
+    const rocket = zoom(3).fov;
+    const flak = zoom(6, true).fov;
+    expect(light).toBeCloseTo(0);
+    expect(rocket).toBeGreaterThan(1);
+    expect(rocket).toBeLessThan(2.5);
+    expect(flak).toBeGreaterThan(rocket);
+    expect(flak).toBeLessThanOrEqual(3);
+    expect(zoom(1, true).fov).toBeGreaterThan(1);
+  });
+  it('returns to rest', () => {
+    expect(run(zoom(6, true), me(), 1).fov).toBeCloseTo(0, 2);
+  });
+});

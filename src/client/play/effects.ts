@@ -162,6 +162,12 @@ const FADE = 3;
 const PUNCH = [-1, 1.2];
 const PUNCH_FOV = 4;
 /**
+ * A heavy shot's zoom (the user's brief, 2026-12-09): degrees of field of view per unit of kick above
+ * the kicks of light weapons (FIRE_FOV[0]), at most FIRE_FOV[2] degrees, and how fast it fades (1 / s).
+ * Rocket and rail (kick 2) give 1.5 degrees, the hand cannon 1.5, the flak shotgun 3.
+ */
+const FIRE_FOV = [2, 1.25, 3, 12];
+/**
  * The orbital strike's light on the own player: seconds it grows to white (while the lasers burn,
  * RAY in beams.ts), stays white, and clears off the DISINTEGRATED screen.
  */
@@ -224,6 +230,7 @@ export const createEffects = (): Effects => {
   const sunk = sink();
   let dip = 0;
   let thump = 0;
+  let bang = 0;
   /** The zoom of a landed melee blow, 1 at the hit (times its strength), eased off. */
   let slam = 0;
   let reel = 0;
@@ -288,6 +295,7 @@ export const createEffects = (): Effects => {
       r[1] += SHOT[2] * k * Math.sin(shots * 2.4);
       fx.kick = heavy ? 2 * (1 + 0.375 * (power - 1)) : 1 + 0.5 * (power - 1);
       settle = heavy ? 10 : 22;
+      bang = Math.min(FIRE_FOV[2], Math.max(0, fx.kick - FIRE_FOV[1]) * FIRE_FOV[0]);
     },
 
     wound() {
@@ -456,6 +464,7 @@ export const createEffects = (): Effects => {
       blinded += dt;
       fx.glare = glareAt(blinded, light);
       thump *= Math.exp(-dt * 10);
+      bang *= Math.exp(-dt * FIRE_FOV[3]);
       slam *= Math.exp(-dt * 9);
       fx.kick *= Math.exp(-dt * settle);
       fx.lie += (+!!me?.down - fx.lie) * ease(5);
@@ -517,7 +526,7 @@ export const createEffects = (): Effects => {
       const burst = !!me && me.dash > DASH_COOLDOWN - DASH_TICKS;
       punch += (+burst - punch) * ease(burst ? 40 : 6);
       sprint += (clamp((v - RUN_SPEED) / (SPRINT_SPEED - RUN_SPEED)) - sprint) * ease(4);
-      fx.fov = sprint * SPRINT_FOV + punch * DASH_FOV + thump * PUNCH_FOV - slam * SMITE[3];
+      fx.fov = sprint * SPRINT_FOV + punch * DASH_FOV + thump * PUNCH_FOV + bang - slam * SMITE[3];
       fx.lines +=
         (clamp((v - LINES_FROM) / (SPRINT_SPEED - LINES_FROM)) * SPRINT_LINES +
           punch * (1 - SPRINT_LINES) -

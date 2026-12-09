@@ -27,14 +27,25 @@ export const NOCKING = {
 export const [DROP_RAISE, BEND] = [0.4, 0.18];
 /** The cheek from the head (up, right); the bow low before the hips (right, forward, up from the pelvis). */
 export const CHEEK = [0.03, 0.07];
-export const LOW = [-0.08, 0.28, 0.06];
+export const LOW = [-0.02, 0.4, 0.04];
 /** How far the bow drops as he nocks, how far down its way points low, and the bow elbow's way (right, up). */
 export const [GRIP_DROP, LOW_DOWN] = [0.12, 0.2];
 export const BOW_ELBOW = [-0.4, -1];
+/**
+ * How far the bow's upper limb rises toward his left shoulder at rest, as a share of its way to his
+ * left (1: 45 degrees). Flat (0) turned the bow hand palm up 140 degrees, past a man's 85.
+ */
+export const LOW_TILT = 1;
 /** How straight the bow arm locks: its least, and how much more raised. */
 export const LOCK = [0.985, 0.012];
 /** The draw elbow's way (right, forward, up: more down as he raises). */
 export const POLE = [0.4, -1, -0.3];
+/**
+ * Where the draw forearm comes from to the nock (m): at rest from his right, down and back (right,
+ * up, forward of the nock), so that it runs clear of his belly; raised, from behind the hand along
+ * the arrow, the forearm on the arrow's line as an archer's at full draw.
+ */
+export const DRAW_ELBOW = [0.25, 0.15, -0.2, 0.26];
 /** The quiver at the right hip (right, forward, up from the pelvis). */
 export const QUIVER = [0.2, -0.1, 0.08];
 /** The arrow before the chest on its way: back along the bow and down from the grip; the cheek's hand back along the look. */

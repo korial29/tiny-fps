@@ -40,6 +40,9 @@ export const modelCams = (view = {}) => {
     drawr: { orbit: { away: 1.3, fov: 34, deg: -60, eye: 1.6, at: 1.5 } },
     // The same from behind on his right: the back of the draw hand and the nock against the cheek.
     drawback: { orbit: { away: 1.3, fov: 34, deg: -150, eye: 1.6, at: 1.5 } },
+    // From ahead on his right, high, down onto the hands before the hips: a bow held low, the draw
+    // hand on the string at the nock.
+    nockr: { orbit: { away: 1.1, fov: 40, deg: -35, eye: 1.9, at: 0.95 } },
     // A played move (--move) from his left, level with its start, the floor in the picture: low
     // for a vault, a slide or a jump; over the 2 m ledge's top for a climb onto it.
     yard: { orbit: { away: 7, fov: 24, deg: 90, eye: 1, at: 0.85, level: true } },

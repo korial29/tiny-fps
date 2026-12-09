@@ -147,10 +147,16 @@ export const ninjaHands = (d: Dress) => {
   // plate on the back of the hand and the knuckles' shell in the guard's brushed metal.
   const glove = colors[REGION.GLOVE];
   const cup = +((!!p.rifled || !!p.flaked) && !p.down && !floored(p) && !driving(r));
+  // On the yumi's string with an arrow nocked (ninja/pose.ts), the right hand in the draw's hook as
+  // the own one (ninja/view.ts DRAW): the last joints round the string, the little finger in, the
+  // thumb relaxed toward the palm.
+  const draw = +(!!r.hold && !!p.mag && !p.reload);
+  const D = kit.ninja.DRAW;
   for (const j of [J.HAND_L, J.HAND_R]) {
     const i = +(j == J.HAND_R);
     const curl = notch(r.curls[i]);
-    rigid(`ninja hand ${lod < 3} ${i} ${curl} ${cup} ${build}`, s.pos[j], s.rot[j], (o, a, q) => {
+    const key = `ninja hand ${lod < 3} ${i} ${curl} ${cup} ${build} ${draw * i}`;
+    rigid(key, s.pos[j], s.rot[j], (o, a, q) => {
       const at: ReturnType<typeof solve> = { ...s, pos: [], rot: [] };
       [at.pos[j], at.rot[j]] = [a, q];
       const from = o.length;
@@ -162,7 +168,9 @@ export const ninjaHands = (d: Dress) => {
         glove,
         glove,
         // His own glove (ninja/tekko.ts): its plate forged steel, as his forearm guards.
-        { cup, kote: FORGED },
+        draw
+          ? { cup, kote: FORGED, hook: D.hook, little: D.little, push: 1, to: D.thumb }
+          : { cup, kote: FORGED },
         lod < 3,
         j == J.HAND_R ? J.HAND_L : J.HAND_R,
       );

@@ -17,6 +17,7 @@ import {
   BEND,
   BOW_ELBOW,
   CHEEK,
+  DRAW_ELBOW,
   DROP_RAISE,
   FROM_CHEEK,
   GRIP_DROP,
@@ -24,6 +25,7 @@ import {
   LOCK,
   LOW,
   LOW_DOWN,
+  LOW_TILT,
   NOCKING,
   OVERSHOOT,
   POLE,
@@ -32,6 +34,7 @@ import {
   REACH_DROP,
   TURNED,
 } from './data/pose';
+import { HOOK_DRAW } from './data/view';
 import { kit } from '../classes/kit';
 
 /** Where the bow is, and its axes [right, up, forward]. */
@@ -132,14 +135,15 @@ export const archer = (
   const [x0, , f0] = basis(yaw, 0);
   const W: Vec3 = [0, 1, 0];
   // Low: flat before his hips (the user, 2026-12-01), the top limb to his left, the arrow forward
-  // and a little down. Raised: upright at arm's length from the cheek; canted over to his right
-  // while he nocks.
+  // and a little down, raised LOW_TILT toward his left shoulder (2026-12-09: held flat, the
+  // bow hand was turned palm up past a man's range). Raised: upright at arm's length from the
+  // cheek; canted over to his right while he nocks.
   const cheek = at(s.pos[J.HEAD], [u, CHEEK[0]], [x, CHEEK[1]]);
   const low = at(s.pos[J.PELVIS], [x0, LOW[0]], [f0, LOW[1]], [W, LOW[2]]);
   const grip = at(mix(low, at(cheek, [f, ARCHER.reach]), k), [W, -GRIP_DROP * dn]);
   const [bx, bu, bf] = frameOf(
     mix(at(f0, [W, -LOW_DOWN]), f, k),
-    at(mix(x0.map(v => -v) as Vec3, u, k), [x, ARCHER.cant * dn]),
+    at(mix(at(x0.map(v => -v) as Vec3, [W, LOW_TILT]), u, k), [x, ARCHER.cant * dn]),
   );
   // Raised, the bow arm locks nearly straight toward the mark, the shoulder after it (the user, 2026-12-06).
   // The fist leans along the grip as the arm does from the shoulder: the wrist straight.
@@ -165,7 +169,30 @@ export const archer = (
   const pole = at([0, 0, 0], [x0, POLE[0]], [f0, POLE[1]], [W, POLE[2] * k]);
   let arrow: Hold | undefined;
   if (nocked) {
-    wield(pose, solve(pose), J.ARM_R, nock, bu, pole);
+    // The hook on the string, as in the own view (view.ts DRAW, the user, 2026-12-09: the hand
+    // gripped beside the arrow): the fingers on the forearm's line, the string across them in the
+    // last joints' crease, the nock between the index above and the middle finger below. The
+    // forearm comes from the elbow's way (DRAW_ELBOW), clear of his chest.
+    const elbow = at(
+      nock,
+      [x0, DRAW_ELBOW[0] * (1 - k)],
+      [W, DRAW_ELBOW[1] * (1 - k)],
+      [f0, DRAW_ELBOW[2] * (1 - k)],
+      [bf, -DRAW_ELBOW[3] * k],
+    );
+    const fore = unit(sub(nock, elbow));
+    const lean = dot(fore, bu);
+    wield(
+      pose,
+      solve(pose),
+      J.ARM_R,
+      at(nock, [bu, -HOOK_DRAW.below]),
+      bu,
+      pole,
+      fore,
+      HOOK_DRAW.at,
+      [lean, Math.sqrt(1 - lean * lean)],
+    );
   } else if (t < 1) {
     // From the cheek where the loose left it, to the quiver at the right hip, up before the chest
     // with the arrow, onto the string; the arrow's head forward and up, then along the bow.

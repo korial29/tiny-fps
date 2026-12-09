@@ -13,10 +13,10 @@ import type { Vec3 } from '../../mesh';
  * view.ts DRAW, the thumb's way made unit.
  */
 export const HOOK_DRAW = {
-  curl: 0.3,
-  hook: 1.3,
+  curl: 0.55,
+  hook: 1.1,
   at: [0.104, 0.043],
-  below: 0.022,
+  below: 0.0,
   /** The little finger curled in off the string, and the thumb's tip toward the palm and the wrist, relaxed (hand space: x the thumb, y the back, z the fingers). */
   little: 0.85,
   /** How far the fingers close while the hand brings the next arrow up to the string: open, reaching. */
@@ -71,9 +71,9 @@ export const VIEW = {
    * along (out to the side or up, the forearm crossed it).
    */
   elbow: [
-    [0.35, -0.34, 0.12],
-    [0.35, -0.45, 0.15],
-    [0.26, -0.48, -0.1],
+    [0.32, -0.34, 0.04],
+    [0.38, -0.45, 0.06],
+    [0.32, -0.48, -0.1],
   ] as Vec3[],
   /** How far ahead the look's end is when the sight is set (m): it sits on the look beyond that. */
   zero: 30,

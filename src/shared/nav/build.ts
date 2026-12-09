@@ -142,8 +142,8 @@ const build = (w: World, climbs: boolean): Nav => {
   if (w.def === BEACH) {
     // Landfall's five ways across the wreck's line, a route each: the high road (up a wing and
     // through the gallery, or any floor over the hold), the hold, the west gap with the tail's
-    // inside, the east gap with the nose's, and round the tail by the lagoon. Five, an odd number:
-    // ids alternate between the teams, and an even count would give each team half the ways.
+    // inside, the east gap with the nose's, and round the tail by the lagoon. A team's bots
+    // take them by their place in it (Bot.mate modulo the ways).
     const [[tail], [west, east]] = HULL.sections;
     nav.ways = 5;
     polys.forEach(({ q, y, r }, i) => {

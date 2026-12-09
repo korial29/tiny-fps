@@ -177,7 +177,11 @@ the legs could not say. They can now, and the bots fly them:
   the tests' pilot and to `BotMove.fly()` alike. A class that jumps unlike the marine does not steer
   a leap with kicks in the air: braking between two walls ends the wall-run.
 - **Three ways.** `nav.ts` links `HALO`, `RIBS` and `CHAINS` and their twins; a bot prefers the
-  route of its id modulo 3. A link a bot came down off costs more for the room's life, for every
+  route of its place among its team's bots modulo 3 (`Bot.mate`; the user, 2026-12-09): 0, 1, 2, 0
+  for the marine, the ninja, the xenomorph and the Hunter, the same table for both teams. By id the
+  ids, alternating between the teams, gave each team a different spread, part of red's lead on
+  Seraphfall (#690); a table with the marine and the Hunter apart (0, 1, 2, 1) stalled the bots
+  (0.5 captures a match against 1.4) and was dropped. A link a bot came down off costs more for the room's life, for every
   class: the ninja's failed kicks send the marines round too.
 
 Judged on 24 matches: Seraphfall 5.75 captures, 14.1 falls and 27.9 blocks a match; Highline equal

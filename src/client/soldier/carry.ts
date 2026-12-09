@@ -1,4 +1,5 @@
 import { RUN_SPEED } from '../../shared/constants/core';
+import { FLAK_HOLD } from './data/carry';
 import { TAU } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
@@ -7,7 +8,7 @@ import { clasp, wield } from '../body/wield';
 import { inv } from '../body/constants';
 import { FLAK_STEPS } from '../gun/flak';
 import { LONG_HOLD, kindOf } from '../gun/kinds';
-import { RIFLE_HOLD, RIFLE_TILT } from '../gun/rifle';
+import { RIFLE_HOLD } from '../gun/rifle';
 import { foregrip, span, swapOf } from '../gun/reload';
 import { shouldered } from '../gun/held';
 import { BEHIND } from '../katana/constants';
@@ -35,6 +36,11 @@ import {
   LEAN,
   BENT,
   HIP_REACH,
+  ROCKET_REACH,
+  ROCKET_TILT,
+  FORE_TILT,
+  FORE_POLE,
+  FORE_DOWN,
   LOW,
   RESTED,
   CARRY,
@@ -81,7 +87,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   // The rocket launcher at the hip goes with the trunk's lean, so that both hands stay on it.
   const hung = axis(x, kind == 5 ? bow : 0);
   const ahead = far(p);
-  const pole = [0, 1, 2].map(i => -0.4 * x[i] - u[i] - 0.2 * f[i]) as Vec3;
+  // The left elbow under the gun: under a handguard further back and less out (FORE_POLE).
+  const [px, pu, pf] = kind == 3 || kind == 4 ? FORE_POLE : [0.4, 1, 0.2];
+  const pole = [0, 1, 2].map(i => -px * x[i] - pu * u[i] - pf * f[i]) as Vec3;
   /** The trunk turned by `turned`, the gun shouldered in the right hand; the left hand's place on it, and how far its wrist is from its shoulder. */
   const hold = (turned: number) => {
     const pose = { ...from, rot: from.rot.slice() };
@@ -161,12 +169,18 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     // The flak shotgun's fore-end tips down with the barrels as it is broken open.
     const [fore, g, up] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R], kind, swapOf(p));
     // The rail gun's front grip, as thin as its rear one, in the same open hold.
-    const [len, palm] = up ? RIFLE_HOLD : LONG_HOLD;
+    const [len, palm] = kind == 4 ? FLAK_HOLD : up ? RIFLE_HOLD : LONG_HOLD;
     const sh = s.pos[J.ARM_L];
     // The rail gun's grip is taken from the shoulder's side and a little from over the elbow, as
     // a free hand takes a handle (wield()), the shoulder left where it is.
     const near = unit(sub(fore, sh));
     const over = unit(sub(pole, g.map(v => v * dot(pole, g)) as Vec3));
+    // A handguard (the rifle's, the flak shotgun's fore-end) lies across the palm on a slant
+    // (FORE_TILT), the fingers leading on the forearm's line, so the wrist stays straight (the
+    // report had it 45 degrees toward the little finger). The rocket launcher's upright grip is
+    // taken from over it (ROCKET_TILT). The elbow goes down under the gun (FORE_DOWN) in wield()
+    // itself, so the arm's frames lie on its bend, not wrung.
+    const slant = FORE_TILT[kind];
     wield(
       q,
       s,
@@ -176,13 +190,13 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       pole,
       up ?? (near.map((v, i) => v - 0.3 * over[i]) as Vec3),
       [len, palm],
-      up ? RIFLE_TILT : undefined,
+      kind == 5 ? ROCKET_TILT : slant ? [Math.sin(slant), Math.cos(slant)] : undefined,
+      false,
+      // At the hip the fore-end is out at an arm's length: the shoulder comes forward to it.
+      kind == 4,
+      FORE_DOWN,
     );
-    // The elbow down under the gun, the hand as it holds: not out along the fingers.
-    const held = solve(q);
-    const hand = held.rot[J.HAND_L];
-    reach(q, held, J.ARM_L, held.pos[J.HAND_L], pole);
-    q.rot[J.HAND_L] = mul(inv(solve(q).rot[J.FOREARM_L]), hand);
+    const hand = solve(q).rot[J.HAND_L];
     // Where the hand's turn puts the wrist, in reach or not, from the shoulder.
     const [fing, back] = [turn(hand, [0, -1, 0]), turn(hand, [1, 0, 0])];
     return {
@@ -197,7 +211,7 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   let [t0, h0] = [0, hold(least)];
   let [t, h] = [least, h0];
   // At the hip the left arm goes out nearly straight to the fore-end, the trunk square.
-  const bent = kind == 4 ? HIP_REACH : BENT;
+  const bent = kind == 4 ? HIP_REACH : kind == 5 ? ROCKET_REACH : BENT;
   for (let i = 0; i < 4 && (i ? Math.abs(h.far - bent) > 2e-3 : h.far > bent); i++) {
     const slope = i ? (h.far - h0.far) / (t - t0 || 1) : -0.3;
     [t0, h0] = [t, h];

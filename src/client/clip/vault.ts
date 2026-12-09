@@ -78,6 +78,12 @@ export const VAULT_SIDE: Clip = {
  */
 export const GRIP = [0.1, 1, 1.5, 1.9];
 export const GRIP_AT = [0.12, 0.16, 0.04];
+/**
+ * The planted hand rolls onto its fingers as the body passes over it (gait/vault.ts planted()):
+ * about the pads this far along the fingers from the wrist (metres), found in this many rounds.
+ */
+export const PAD = 0.13;
+export const PLANT_ROUNDS = 3;
 /** The first person's hand: the clip units over which it comes up into the view for the top. */
 export const VIEW_GRIP = [0.05, 0.4];
 

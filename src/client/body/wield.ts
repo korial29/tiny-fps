@@ -3,7 +3,7 @@ import { C, S, BEHIND as BACK } from '../katana/constants';
 import { add, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, PARENT, REST, axis, mul, solve } from '../rig';
-import type { Pose } from '../rig';
+import type { Pose, Quat } from '../rig';
 
 import { clamp, dist, inv } from './constants';
 import { CLASP_TURN, LOCK, LOCK_IK, POLE_AWAY } from './data/reach';
@@ -83,6 +83,16 @@ export const wield = (
     undefined,
     Math.max(LOCK_IK, lock),
   );
+  seat(q, s.rot[PARENT[j]], j, a, e, f, pole, hand);
+};
+
+/**
+ * Lays arm `j` of `q` (its parent turned `up` in the world) on the shoulder `a`, the elbow `e` and
+ * the wrist `f`, the hand turned `hand` in the world: the upper arm's and the forearm's x on the
+ * elbow's hinge (toward `pole`'s side when the arm is straight), the forearm's turn about itself
+ * half the forearm's and half the wrist's, as a forearm's twist is.
+ */
+const seat = (q: Pose, up: Quat, j: number, a: Vec3, e: Vec3, f: Vec3, pole: Vec3, hand: Quat) => {
   const [u, v] = [unit(sub(e, a)), unit(sub(f, e))];
   const bend = cross(u, v);
   const h = unit(Math.hypot(...bend) > 1e-3 ? bend : cross(u, mix([0, 0, 0], pole, -1)));
@@ -90,9 +100,20 @@ export const wield = (
   const r1 = lay(frame(h, u), upper, u);
   const r0 = lay(frame(h, v), fore, v);
   const r2 = mul(r0, axis(fore, twist(mul(inv(r0), hand), fore) / 2));
-  q.rot[j] = mul(inv(s.rot[PARENT[j]]), r1);
+  q.rot[j] = mul(inv(up), r1);
   q.rot[j + 1] = mul(inv(r1), r2);
   q.rot[j + 2] = mul(inv(r2), hand);
+};
+
+/**
+ * Arm `j` of `q` laid again on its own bend, as wield() lays it, the joints where they are and the
+ * hand turned as it is in the world: reach() turns each bone the least way onto its new line, which
+ * can leave the upper arm's frame across or against the elbow's hinge, and the skin wrung (the
+ * forearm read turned past a man's range). `pole` gives the side of a straight arm.
+ */
+export const hinged = (q: Pose, j: number, pole: Vec3) => {
+  const s = solve(q);
+  seat(q, s.rot[PARENT[j]], j, s.pos[j], s.pos[j + 1], s.pos[j + 2], pole, s.rot[j + 2]);
 };
 
 /** `v` turned by the rotation vector `w` (its length the angle, radians). */

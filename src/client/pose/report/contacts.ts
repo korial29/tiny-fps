@@ -2,6 +2,7 @@
 // (no knock-knees), the soles and joints over the floor, the forearms, the hands, the shins and a
 // held gun clear of the trunk, the legs clear of each other. Each check gives a violation when
 // out of its bound in data.ts; the caller says what the pose holds and where its floor is.
+import { FLAK_HOLD } from '../../soldier/data/carry';
 import { RIFLE_HOLD } from '../../gun/data/rifle';
 import { LONG_HOLD } from '../../gun/kinds';
 import { axes, foregrip, grip } from '../../gun/reload';
@@ -83,7 +84,7 @@ export const contacts = (s: Solved, c: Context = {}): Violation[] => {
   // The support hand round the fore-end: its palm where carry.ts puts it (fore() in gun/reload.ts).
   if (c.fore !== undefined) {
     const [fore, , up] = foregrip(P[J.HAND_R], s.rot[J.HAND_R], c.fore, c.swap ?? -1);
-    const [len, palm] = up ? RIFLE_HOLD : LONG_HOLD;
+    const [len, palm] = c.fore == 4 ? FLAK_HOLD : up ? RIFLE_HOLD : LONG_HOLD;
     const q = s.rot[J.HAND_L];
     const [fing, back] = [turn(q, [0, -1, 0]), turn(q, [1, 0, 0])];
     const hand = [0, 1, 2].map(i => P[J.HAND_L][i] + fing[i] * len + back[i] * palm) as Vec3;

@@ -53,6 +53,35 @@ export const LEAN = 0.6;
 export const BENT = 0.47;
 /** The same at the hip, the flak shotgun's: the left arm out further, under a squarer trunk. */
 export const HIP_REACH = 0.6;
+/**
+ * The same for the rocket launcher at the hip: the left arm out nearly straight to its upright
+ * grip, so the trunk turns about 30 degrees, not the 70 to 85 a bent arm asked (a man's 50).
+ */
+export const ROCKET_REACH = 0.54;
+/**
+ * How the left hand lies on a handguard, as wield()'s tilt, by the gun's kind (kindOf()): the
+ * thumb this far off the handguard's line (radians; the rifle's 45 degrees, the flak shotgun's
+ * fore-end 34), so the fingers lead along the forearm and the handguard runs across the palm on a
+ * slant, as a real support hand holds it (the report had the wrist 45 degrees toward the little
+ * finger).
+ */
+export const FORE_TILT: Record<number, number> = { 3: 0.785, 4: 0.6 };
+/**
+ * Where the left elbow goes under a handguard (the rifle's, the flak shotgun's), as the pole's
+ * share of the body's left, down and back: down and back more than out, so the palm-up hand needs
+ * no more than a man's turn of the forearm (out to the side it read 40 degrees past it).
+ */
+export const FORE_POLE = [0.2, 1, 0.5];
+/**
+ * Where the flak shotgun's fore-end is held from the left wrist (as RIFLE_HOLD: metres along the
+ * fingers and toward the palm). Its hold point is already under the walnut (FORE_CUP), so the palm
+ * lies on it: with the rifle's fist the hand hung 3 cm under it and the fingers did not reach its side.
+ */
+export const FLAK_HOLD = [0.065, 0.005];
+/** How far the pole takes the left elbow down under a long gun, off the fingers' line (wield()'s `down`). */
+export const FORE_DOWN = 2;
+/** The left hand on the rocket launcher's upright grip, from over it: the thumb 22 degrees past the grip's line, so the fingers point a little down with the forearm. */
+export const ROCKET_TILT = [-Math.sin(0.384), Math.cos(0.384)];
 /** The low ready of a sprint: the barrel this far under the horizon and to the left of the look, the butt still in the shoulder. */
 export const LOW = [0.6, 0.35];
 

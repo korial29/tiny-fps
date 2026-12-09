@@ -9,6 +9,7 @@ import type { World } from '../../shared/world';
 import type { Tracer } from '../beams';
 import { inv } from '../body/constants';
 import { reach } from '../body/reach';
+import { hinged } from '../body/wield';
 import { stowed } from '../body/motion';
 import { RATES } from '../body/data/motion';
 import { dashing, felled } from '../face/expression';
@@ -35,7 +36,7 @@ import { isSurvival } from '../survival/look';
 import { FADE } from '../tesla/constants';
 import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
-import { FLINCH } from './data/animate';
+import { FLINCH, HIP_POLE } from './data/animate';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
 export { FLINCH } from './data/animate';
@@ -354,7 +355,10 @@ export const lifted = (
   const [tilt, [far, palm]] = [tiltOf(kind), holdOf(kind)];
   const [uh, fh] = [ax[0], ax[2].map((v, i) => v * tilt[1] - ax[1][i] * tilt[0]) as Vec3];
   const wrist = grip.map((v, i) => v - far * fh[i] + palm * uh[i]) as Vec3;
-  const pole: Vec3 = [uh[0] * 0.7, -1, uh[2] * 0.7];
+  // The elbow out and down; at the hip (HIP_POLE) up and out over the flak shotgun's stock, and
+  // back behind the rocket launcher's grip, so the wrist stays within a man's bend.
+  const [back, down] = HIP_POLE[kind] ?? [0, 1];
+  const pole: Vec3 = [uh[0] * 0.7 - back * fh[0], -down, uh[2] * 0.7 - back * fh[2]];
   reach(
     q,
     s,
@@ -362,6 +366,8 @@ export const lifted = (
     wrist.map((v, i) => s.pos[J.HAND_R][i] + (v - s.pos[J.HAND_R][i]) * k) as Vec3,
     pole,
   );
+  // Laid on its bend: from an arm swung the other way (a jump's), reach() leaves it wrung.
+  hinged(q, J.ARM_R, pole);
   rot[J.HAND_R] = slerp(rot[J.HAND_R], mul(inv(solve(q).rot[J.FOREARM_R]), frame(uh, fh)), k);
   return q;
 };

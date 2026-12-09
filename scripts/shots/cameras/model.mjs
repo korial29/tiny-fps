@@ -30,6 +30,8 @@ export const modelCams = (view = {}) => {
     fplevel: { fp: { pitch: 0, fov: 70 } },
     // The hands on a held gun, close, from ahead on his left and on his right.
     gripl: { orbit: { away: 1.5, fov: 40, deg: 50, eye: 1.5, at: 1.1 } },
+    // The same from straight on his left, level with the hips (a grip at the hip, side on).
+    gripside: { orbit: { away: 1.5, fov: 40, deg: 90, eye: 1.1, at: 1.0 } },
     gripr: { orbit: { away: 1.5, fov: 40, deg: -50, eye: 1.5, at: 1.1 } },
     // A played move (--move) from his left, level with its start, the floor in the picture: low
     // for a vault, a slide or a jump; over the 2 m ledge's top for a climb onto it.

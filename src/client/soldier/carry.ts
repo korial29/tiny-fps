@@ -1,4 +1,5 @@
 import { RUN_SPEED } from '../../shared/constants/core';
+import { FLAK_HOLD } from './data/carry';
 import { TAU } from '../../shared/physics';
 import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
@@ -168,7 +169,7 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     // The flak shotgun's fore-end tips down with the barrels as it is broken open.
     const [fore, g, up] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R], kind, swapOf(p));
     // The rail gun's front grip, as thin as its rear one, in the same open hold.
-    const [len, palm] = up ? RIFLE_HOLD : LONG_HOLD;
+    const [len, palm] = kind == 4 ? FLAK_HOLD : up ? RIFLE_HOLD : LONG_HOLD;
     const sh = s.pos[J.ARM_L];
     // The rail gun's grip is taken from the shoulder's side and a little from over the elbow, as
     // a free hand takes a handle (wield()), the shoulder left where it is.

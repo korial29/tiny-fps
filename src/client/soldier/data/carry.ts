@@ -72,6 +72,12 @@ export const FORE_TILT: Record<number, number> = { 3: 0.785, 4: 0.6 };
  * no more than a man's turn of the forearm (out to the side it read 40 degrees past it).
  */
 export const FORE_POLE = [0.2, 1, 0.5];
+/**
+ * Where the flak shotgun's fore-end is held from the left wrist (as RIFLE_HOLD: metres along the
+ * fingers and toward the palm). Its hold point is already under the walnut (FORE_CUP), so the palm
+ * lies on it: with the rifle's fist the hand hung 3 cm under it and the fingers did not reach its side.
+ */
+export const FLAK_HOLD = [0.065, 0.005];
 /** How far the pole takes the left elbow down under a long gun, off the fingers' line (wield()'s `down`). */
 export const FORE_DOWN = 2;
 /** The left hand on the rocket launcher's upright grip, from over it: the thumb 22 degrees past the grip's line, so the fingers point a little down with the forearm. */

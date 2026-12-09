@@ -45,9 +45,7 @@ describe('Room: teams', () => {
       expect(bots).toHaveLength(8);
       for (const team of [0, 1]) {
         const roles = bots.filter(p => p.team === team).map(p => p.role);
-        expect(roles.toSorted(), `${people} people, team ${team}`).toEqual(
-          [...BOT_ROLES].toSorted(),
-        );
+        expect([...roles].sort(), `${people} people, team ${team}`).toEqual([...BOT_ROLES].sort());
       }
     }
   });

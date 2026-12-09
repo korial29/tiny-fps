@@ -43,7 +43,7 @@ describe('SERAPHFALL, the bots’ map', () => {
       const mates = bots
         .filter(p => p.info.team === team)
         .map(p => (p.bot as unknown as { mate: number }).mate);
-      expect(mates.toSorted()).toEqual([0, 1, 2, 3]);
+      expect([...mates].sort()).toEqual([0, 1, 2, 3]);
     }
   });
 

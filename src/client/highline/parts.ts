@@ -201,7 +201,7 @@ export const drum = (
   );
 };
 
-/** The twin of the vertices `v` across the centre line z = ZED / 2: z and the normal's z turned over. */
+/** (Differs from mirrorZ: the triangles keep their winding.) The twin of the vertices `v` across the centre line z = ZED / 2: z and the normal's z turned over. */
 export const mirror = (v: number[]): number[] => {
   const out = v.slice();
   for (let i = 0; i < out.length; i += STRIDE) {

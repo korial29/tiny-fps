@@ -1,8 +1,9 @@
 import { LAYOUT } from '../../shared/moon';
+import { Z } from './constants';
 import type { WorldDef } from '../../shared/world';
 import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { mirror } from './noise';
+import { mirrorZ } from '../shape/mirror';
 import { pebbles } from './pebbles';
 import { base } from './props';
 import { ranges } from './ranges';
@@ -30,7 +31,7 @@ export function* moonscaping(def: WorldDef): Generator<undefined, number[], unde
   // Red's boulders, after the rille (whose facets take their tone from where they fall in the list). shared/moon.ts collides with them.
   const at = def.relief?.at ?? (() => 0);
   LAYOUT.crags.forEach(c => crag(red, c, at));
-  const o = red.concat(mirror(red));
+  const o = red.concat(mirrorZ(red, Z));
   yield;
   if (def.relief) {
     pebbles(o, def);

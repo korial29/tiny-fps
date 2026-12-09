@@ -52,6 +52,8 @@ export const FEED_MAX = 5;
 export const COMM = 192;
 export const COMM_TAIL = 0.5;
 export const HIT_MS = 140;
+/** Milliseconds the own gun kill's marker stays: longer than a hit's, so it reads as more than one. */
+export const KILL_MS = 340;
 
 /** m:ss. */
 export const clock = (s: number): string => `${Math.floor(s / 60)}:${`${s % 60}`.padStart(2, '0')}`;

@@ -21,6 +21,7 @@ import { TAUNT_LATE } from './taunt';
 import { db } from '../sfx/audio';
 import { onBody } from '../combat/balls';
 import { tell } from '../ragdoll/blows';
+import { killFeedback } from '../combat/kill';
 import { beats, cues, say } from './beats';
 import { KILLCAM } from './killcam';
 import { WEAPON } from './input';
@@ -336,6 +337,8 @@ export const createNet = (
         hud.ranking(rank(st.roster, st.frags.map), st.you.id);
       }
       if (m.by == st.you.id) {
+        // A gun's kill: its own marker and sound, apart from a plain hit's.
+        killFeedback(hud, audio, m, st.you.id);
         hud.frags(m.n);
         const line = announcer.frag(m, st.you, performance.now() / 1000);
         hud.fragged(

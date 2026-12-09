@@ -117,8 +117,8 @@ export interface Hud {
   ): void;
   /** The health the own player's class has at most (Kit.hp): as many pips. */
   life(max: number): void;
-  /** A hit marker on the crosshair for a moment: a ball or a cut of the own player hit. */
-  hit(): void;
+  /** A hit marker on the crosshair for a moment: a ball or a cut of the own player hit; `kill`, his gun put the foe down (bigger, red, longer). */
+  hit(kill?: boolean): void;
   /** The face over the health, frame `n` of face.ts (-1 hides it). */
   face(n: number): void;
   /**

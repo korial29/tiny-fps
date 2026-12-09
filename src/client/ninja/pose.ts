@@ -6,7 +6,7 @@ import { inv } from '../body/constants';
 import { wield } from '../body/wield';
 import { add, basis, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINT as J, PARENT, axis, mul, solve } from '../rig';
+import { JOINT as J, PARENT, axis, mul, slerp, solve } from '../rig';
 import type { Pose } from '../rig';
 import { span } from '../gun/reload';
 import { ease } from '../shape/ease';
@@ -168,11 +168,11 @@ export const archer = (
   const nock = at(grip, [bf, -back], [bu, YUMI.nock]);
   const pole = at([0, 0, 0], [x0, POLE[0]], [f0, POLE[1]], [W, POLE[2] * k]);
   let arrow: Hold | undefined;
-  if (nocked) {
-    // The hook on the string, as in the own view (view.ts DRAW, the user, 2026-12-09: the hand
-    // gripped beside the arrow): the fingers on the forearm's line, the string across them in the
-    // last joints' crease, the nock between the index above and the middle finger below. The
-    // forearm comes from the elbow's way (DRAW_ELBOW), clear of his chest.
+  // The hook on the string, as in the own view (view.ts DRAW, the user, 2026-12-09: the hand
+  // gripped beside the arrow): the fingers on the forearm's line, the string across them in the
+  // last joints' crease, the nock between the index above and the middle finger below. The
+  // forearm comes from the elbow's way (DRAW_ELBOW), clear of his chest.
+  const hook = (q: Pose) => {
     const elbow = at(
       nock,
       [x0, DRAW_ELBOW[0] * (1 - k)],
@@ -183,8 +183,8 @@ export const archer = (
     const fore = unit(sub(nock, elbow));
     const lean = dot(fore, bu);
     wield(
-      pose,
-      solve(pose),
+      q,
+      solve(q),
       J.ARM_R,
       at(nock, [bu, -HOOK_DRAW.below]),
       bu,
@@ -193,6 +193,9 @@ export const archer = (
       HOOK_DRAW.at,
       [lean, Math.sqrt(1 - lean * lean)],
     );
+  };
+  if (nocked) {
+    hook(pose);
   } else if (t < 1) {
     // From the cheek where the loose left it, to the quiver at the right hip, up before the chest
     // with the arrow, onto the string; the arrow's head forward and up, then along the bow.
@@ -207,6 +210,15 @@ export const archer = (
       mix(at([0, 0, 0], [W, -1]), bu, bring),
       at(pole, [W, -REACH_DROP * reach]),
     );
+    if (lay > 0) {
+      // Laying the arrow on the string, the hand turns into the hook it draws with, so that the
+      // nock does not snap the arm into it.
+      const on = { ...pose, rot: pose.rot.slice() };
+      hook(on);
+      for (let j = J.ARM_R - 1; j <= J.ARM_R + 2; j++) {
+        pose.rot[j] = slerp(pose.rot[j], on.rot[j], Math.min(1, lay));
+      }
+    }
     if (t > N.shows) {
       const [rx, , rz] = kit.ninja.rested(back);
       const laid = at([0, 0, 0], [bx, rx], [bf, -rz]);

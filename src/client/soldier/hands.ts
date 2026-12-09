@@ -152,10 +152,15 @@ export const ninjaHands = (d: Dress) => {
   // thumb relaxed toward the palm.
   const draw = +(!!r.hold && !!p.mag && !p.reload);
   const D = kit.ninja.DRAW;
+  /** The right fist's curl round a held weapon (grasp.ts), the yumi's arrow on its way. */
+  const FIST_CURL = 0.9;
   for (const j of [J.HAND_L, J.HAND_R]) {
     const i = +(j == J.HAND_R);
     const curl = notch(r.curls[i]);
-    const key = `ninja hand ${lod < 3} ${i} ${curl} ${cup} ${build} ${draw * i}`;
+    // The hook comes as the fingers open from the fist that brought the arrow to the draw's curl
+    // (animate.ts), a step of the curl at a time as the hand is built.
+    const w = draw * i * Math.min(1, Math.max(0, (FIST_CURL - curl) / (FIST_CURL - D.curl)));
+    const key = `ninja hand ${lod < 3} ${i} ${curl} ${cup} ${build} ${w}`;
     rigid(key, s.pos[j], s.rot[j], (o, a, q) => {
       const at: ReturnType<typeof solve> = { ...s, pos: [], rot: [] };
       [at.pos[j], at.rot[j]] = [a, q];
@@ -168,8 +173,8 @@ export const ninjaHands = (d: Dress) => {
         glove,
         glove,
         // His own glove (ninja/tekko.ts): its plate forged steel, as his forearm guards.
-        draw
-          ? { cup, kote: FORGED, hook: D.hook, little: D.little, push: 1, to: D.thumb }
+        w
+          ? { cup, kote: FORGED, hook: D.hook * w, little: D.little * w, push: w, to: D.thumb }
           : { cup, kote: FORGED },
         lod < 3,
         j == J.HAND_R ? J.HAND_L : J.HAND_R,

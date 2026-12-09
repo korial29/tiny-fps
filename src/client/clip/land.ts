@@ -61,15 +61,17 @@ export const SKIN = [0.13, 0.05, 0.02, 0.2];
 
 /**
  * The hard landing: the legs fold deep, the chest goes down over them and the right hand reaches
- * for the floor, the left arm out for balance; held a moment, it rises with the weight shifted
- * onto the left leg, and lets go into the stance.
+ * for the floor, the left arm out for balance, down and out to its side toward the floor (the
+ * user, 2026-12-09: it came up across the face; the chest's lean to the right lifts that
+ * shoulder, so the arm swings well forward on it to hang); held a moment, it rises with the weight
+ * shifted onto the left leg, and lets go into the stance.
  */
 export const HARD_BODY: Clip = {
   at: [0, 0.08, 0.22, 0.36, 0.5],
   keys: [
     [-0.3, 0.5, 0, 1.2, 1.6, 1.2, 1.6, 0.6, 0.4, 0.8, 0.3, 0.3, 0, 0, 1, 1, 1],
-    [-0.6, 1.15, -0.85, 1.5, 2.45, 2.05, 2.3, 0.5, 0.5, 0.9, 0, 1.0, 0, 0.03, 1, 1, 1],
-    [-0.58, 1.1, -0.8, 1.5, 2.4, 2.0, 2.25, 0.45, 0.55, 0.92, 0, 0.9, 0, 0.03, 1, 1, 1],
+    [-0.6, 1.15, -0.85, 1.5, 2.45, 2.05, 2.3, 1.35, 0.1, 0.9, 0, 1.0, 0, 0.03, 1, 1, 1],
+    [-0.58, 1.1, -0.8, 1.5, 2.4, 2.0, 2.25, 1.28, 0.15, 0.92, 0, 0.9, 0, 0.03, 1, 1, 1],
     [-0.22, 0.45, 0.1, 0.95, 1.3, 0.8, 1.1, 0.4, 0.7, 0.45, 0.7, 0.25, 0, -0.04, 1, 1, 1],
     [-0.04, 0.2, 0, 0.35, 0.55, 0.35, 0.55, 0.1, 0.5, 0.1, 0.5, 0.15, 0, 0, 0, 0, 0],
   ],

@@ -47,6 +47,9 @@ export const modelCams = (view = {}) => {
     wallback: { orbit: { away: 3.5, fov: 34, deg: 150, eye: 1.4, at: 0.7 } },
     // From ahead on his left, low: the wall-side foot's sole on the wall's face.
     wallfront: { orbit: { away: 3, fov: 34, deg: 30, eye: 0.6, at: 0.6 } },
+    // A landing followed at his height, from ahead on his left: the crouch, the planted hand, the
+    // free arm against the face and the sky.
+    landside: { orbit: { away: 3.5, fov: 34, deg: 40, eye: 1.1, at: 0.7 } },
   };
 };
 

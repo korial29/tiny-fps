@@ -341,6 +341,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - the movement sounds fed from events and strides (`sfx/foley.ts`),
   - the footsteps by surface and the landings by the height fallen (`sfx/surface/`: `surfaceAt` reads the brush top or the relief ground; `data.ts` holds the table and thresholds; the sounds are in `sfx/layers/steps.ts`),
   - the own player's wind (`sfx/wind/`: `data.ts` holds the tuned numbers; `createWind` sets a rush from 3 to 22 m/s, a whistle from 11 to 24 m/s and a buffet laid along the distance travelled; a jump of 2 m or more in one frame adds no distance),
+  - the impact sounds of shots that burst on the world (`sfx/surface/hit.ts`: `surfaceHit()` maps the face hit to a material group, WADE at the water line; `combat/impact.ts` plays it for plasma bursts and flak pellets, pitch ±6 %, one play per material every 0.03 s; the sounds are in `sfx/layers/impacts.ts`),
   - the frame's vertices in a typed buffer kept from frame to frame
     (`verts.ts`),
   - the rigid pieces kept on the GPU and placed by the vertex shader

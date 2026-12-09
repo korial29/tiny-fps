@@ -85,13 +85,14 @@ export const VIEW = {
  * forward, and a roll and a nod (rad). Raised, it keeps RAISED of that: the arms hold it steady.
  * Cut to about 0.4 of the first numbers (the user, 2026-12-09: "too exaggerated, less motion"):
  * the bow is drawn 1.75 times its size, so a 0.1 rad roll swept its upper limb 10 cm a stride.
+ * Halved again (the user, 2026-12-09: "move a little less still when running").
  */
 export const SWAY = {
-  across: 0.012,
-  down: 0.01,
-  ahead: 0.005,
-  roll: 0.035,
-  nod: 0.022,
+  across: 0.006,
+  down: 0.005,
+  ahead: 0.0025,
+  roll: 0.018,
+  nod: 0.011,
   raised: 0.35,
 };
 

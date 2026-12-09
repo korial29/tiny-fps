@@ -37,6 +37,7 @@ import {
   SWAY,
   VIEW,
   WALK_STILL,
+  ALONG,
   STRAINS_SHARES,
   STRAINS_PHASES,
   STRAINS_ACROSS,
@@ -280,7 +281,10 @@ export const bowView = (
     near < KNEE[0]
       ? mix(e0, e1, ease(near / KNEE[0]))
       : mix(e1, e2, ease((near - KNEE[0]) / KNEE[1]));
-  const fore = unit(sub(W(hand), W(elbow)));
+  // The hand along the arrow, its back edge-on to the eye, the fingers hooking the string in the
+  // bow's plane (the user, 2026-12-09: it was turned to the screen): ALONG of the way from the
+  // forearm's line to the arrow's, the wrist taking the rest.
+  const fore = unit(mix(unit(sub(W(hand), W(elbow))), T(bf), ALONG));
   const lean = dot(fore, up);
   wield(
     held,

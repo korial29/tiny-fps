@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { CHARGE_TICKS } from '../../shared/constants/guns';
 import type { PlayerState } from '../../shared/types';
-import { JOINT as J, rest, solve } from '../rig';
-import { STRIDE } from '../mesh';
+import { JOINT as J, rest, solve, turn } from '../rig';
+import { STRIDE, dot } from '../mesh';
 import { bowView, pulled, SIGHT, strain } from './view';
-import { STRAIN, VIEW } from './data/view';
+import { STRAIN, SWAY, VIEW } from './data/view';
 import { bowSight, rested } from './bow';
 import { YUMI } from './data/bow';
 
@@ -77,10 +77,39 @@ describe('the yumi in the own view', () => {
       const eye: [number, number, number] = [head[0], head[1] + 0.1, head[2]];
       bowView(q, { charge: c, mag: 1 } as PlayerState, eye, x => x, end, 1, 1, [0, 0]);
       const elbow = solve(q).pos[J.ARM_R + 1];
-      // Right of the eye to mid-draw (it went left there); it only comes to the eye's line near the anchor, the hand at the jaw.
-      expect(elbow[0] - eye[0]).toBeGreaterThan(pulled(c) < 0.6 ? 0 : -0.05);
+      // Right of the eye to mid-draw (it went left there); it only comes to the eye's line near the
+      // anchor, the hand at the jaw. With the forearm behind the hand along the arrow (ALONG), it
+      // may come within a centimetre of the eye's line from mid-draw.
+      expect(elbow[0] - eye[0]).toBeGreaterThan(pulled(c) < 0.6 ? -0.01 : -0.05);
       expect(elbow[1] - eye[1]).toBeLessThan(0);
     }
+  });
+
+  it('lays the draw hand along the arrow, its back square to the bow, through the draw', () => {
+    // The user, 2026-12-09: the hand was turned to the screen. The fingers run along the arrow
+    // and the back of the hand faces out of the bow's plane, within 15 degrees, nocked or laying.
+    const cos = Math.cos((15 * Math.PI) / 180);
+    for (const me of [
+      { charge: 0, mag: 1 },
+      { charge: 20, mag: 1 },
+      { charge: CHARGE_TICKS, mag: 1 },
+      { charge: 0, mag: 0, reload: 2 },
+    ]) {
+      const q = rest();
+      const v = bowView(q, me as PlayerState, [0, 1.7, 0], x => x, end, 1, 1, [0, 0]);
+      const r = solve(q).rot[J.HAND_R];
+      expect(dot(turn(r, [0, -1, 0]), v.axes[2])).toBeGreaterThan(cos);
+      expect(Math.abs(dot(turn(r, [1, 0, 0]), v.axes[0]))).toBeGreaterThan(cos);
+    }
+  });
+
+  it('keeps the first-person stride sway small', () => {
+    // The user, 2026-12-09: the sway of the bow while running was too wide; it is a fifth of the old one.
+    expect(SWAY.across).toBeLessThanOrEqual(0.007);
+    expect(SWAY.down).toBeLessThanOrEqual(0.006);
+    expect(SWAY.ahead).toBeLessThanOrEqual(0.003);
+    expect(SWAY.roll).toBeLessThanOrEqual(0.02);
+    expect(SWAY.nod).toBeLessThanOrEqual(0.013);
   });
 
   it('carries the bow with the left hand while it is taken out', () => {

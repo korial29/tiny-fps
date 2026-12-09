@@ -145,6 +145,10 @@ export const animate = (
         g[1] = kit.ninja.BALL.curl * (1 - (th ? kit.ninja.openOf(th.motion, th.since) : 0));
         g[0] = kit.ninja.BALL.curl;
       }
+      if (r.hold && !!p.mag && !p.reload) {
+        // The yumi's draw hand barely closed, hooked at the last joints (hands.ts, ninja/view.ts DRAW).
+        g[1] = kit.ninja.DRAW.curl;
+      }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
       // A wall jump's pushing hand open flat on the wall at once, then back to the air's curl
       // as the push lets go (gait/kick.ts); a gun stays put away until it has (r.stow).

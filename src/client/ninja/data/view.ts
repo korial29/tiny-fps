@@ -13,10 +13,10 @@ import type { Vec3 } from '../../mesh';
  * view.ts DRAW, the thumb's way made unit.
  */
 export const HOOK_DRAW = {
-  curl: 0.3,
-  hook: 1.3,
+  curl: 0.55,
+  hook: 1.1,
   at: [0.104, 0.043],
-  below: 0.022,
+  below: 0.023,
   /** The little finger curled in off the string, and the thumb's tip toward the palm and the wrist, relaxed (hand space: x the thumb, y the back, z the fingers). */
   little: 0.85,
   /** How far the fingers close while the hand brings the next arrow up to the string: open, reaching. */
@@ -83,8 +83,18 @@ export const VIEW = {
  * How the yumi moves with the stride (the user, 2026-12-01: it kept still walking and running), at
  * an amp of 1, low in the hand: metres across with each stride and down with each step, metres
  * forward, and a roll and a nod (rad). Raised, it keeps RAISED of that: the arms hold it steady.
+ * Cut to about 0.4 of the first numbers (the user, 2026-12-09: "too exaggerated, less motion"):
+ * the bow is drawn 1.75 times its size, so a 0.1 rad roll swept its upper limb 10 cm a stride.
+ * Halved again (the user, 2026-12-09: "move a little less still when running").
  */
-export const SWAY = { across: 0.03, down: 0.025, ahead: 0.012, roll: 0.1, nod: 0.06, raised: 0.35 };
+export const SWAY = {
+  across: 0.006,
+  down: 0.005,
+  ahead: 0.0025,
+  roll: 0.018,
+  nod: 0.011,
+  raised: 0.35,
+};
 
 /**
  * The strain of holding the draw (the user, 2026-12-02: small human wavers from the effort), at
@@ -145,6 +155,11 @@ export const BOW_ELBOW = [-0.5, -1, -0.1, -0.3];
 export const LOCK = [0.985, 0.012];
 /** Where the right elbow's way bends from its first leg to its second, along the draw, and the second leg's length. */
 export const KNEE = [0.7, 0.3];
+/**
+ * How far the draw hand turns from the forearm's line onto the arrow's (0 to 1): along it, the back
+ * of the hand faces out edge-on to the eye and the fingers hook the string in the bow's plane.
+ */
+export const ALONG = 1;
 /** The draw elbow's pole: right, up (more raised), forward. */
 export const DRAW_POLE = [0.8, -0.5, 0.2, -0.6];
 /** How closed the left fist is round the grip, and the right fingers with an arrow on the string. */

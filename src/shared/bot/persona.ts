@@ -1,4 +1,4 @@
-import { FAIL_GODLIKE, FAIL_NOVICE, SKILL } from './constants';
+import { FAIL_GODLIKE, FAIL_NOVICE, HEAD_GODLIKE, HEAD_NOVICE, SKILL } from './constants';
 import type { Persona } from './types';
 
 /** A number in [0, 1) that looks random, the same for the same n. */
@@ -25,5 +25,6 @@ export const personaOf = (id: number, skill = SKILL): Persona => {
     track: 0.03 + 0.09 * s,
     ride: 0.25 + 0.4 * r(7),
     fail: FAIL_NOVICE + (FAIL_GODLIKE - FAIL_NOVICE) * s,
+    head: HEAD_NOVICE + (HEAD_GODLIKE - HEAD_NOVICE) * s,
   };
 };

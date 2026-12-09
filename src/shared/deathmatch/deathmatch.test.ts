@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { join, roster, ticks } from '../../../test/bot';
 import { createPredictor } from '../../client/play/predict';
 import { END_SCREEN, MAX_PLAYERS, TICK_HZ } from '../constants/core';
@@ -124,6 +124,11 @@ describe('deathmatch: the spawns', () => {
     const me = room.players()[0];
     const places = new Set<string>();
     let seq = 0;
+    // A fixed spread of draws in place of luck: five random picks can all land on one hidden spot.
+    let draw = 0;
+    const random = vi.spyOn(Math, 'random').mockImplementation(() => (draw++ * 0.2 + 0.05) % 1);
+    // Restored even when an assertion below fails, so later tests draw real random numbers.
+    onTestFinished(() => random.mockRestore());
     for (let n = 0; n < 5; n++) {
       room.harm(me, Infinity);
       for (let k = 0; k < DOWN_TICKS; k++) {
@@ -139,7 +144,7 @@ describe('deathmatch: the spawns', () => {
         expect(hidden(room.world, [o.x, o.y + eyeHeight(o), o.z], chest)).toBe(true);
       }
     }
-    // Random among the few hidden spots: more than one place, not a fixed one.
+    // The draw picks the spot: more than one place, not a fixed one.
     expect(places.size).toBeGreaterThan(1);
   });
 

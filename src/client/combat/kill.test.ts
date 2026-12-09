@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FRAG } from '../../shared/protocol/text';
 import { SOUND } from '../sfx/sounds';
+import { GUN_STOP } from './constants';
 import { gunKill, killFeedback } from './kill';
 
 describe('own gun kill', () => {
@@ -19,12 +20,19 @@ describe('own gun kill', () => {
   it('shows the kill marker and plays the kill sound, only for a gun kill', () => {
     const hud = { hit: vi.fn() };
     const audio = { play: vi.fn() };
-    expect(killFeedback(hud, audio, { by: 1, who: 2, how: FRAG.FLAK }, 1)).toBe(true);
+    const stop = vi.fn();
+    expect(killFeedback(hud, audio, { by: 1, who: 2, how: FRAG.FLAK }, 1, stop)).toBe(true);
+    // The hit-stop is the drawn clock's only, 40 to 70 ms.
+    expect(stop).toHaveBeenCalledWith(GUN_STOP);
+    expect(GUN_STOP).toBeGreaterThanOrEqual(0.04);
+    expect(GUN_STOP).toBeLessThanOrEqual(0.07);
     expect(hud.hit).toHaveBeenCalledWith(true);
     expect(audio.play).toHaveBeenCalledWith(SOUND.KILL);
     hud.hit.mockClear();
     audio.play.mockClear();
-    expect(killFeedback(hud, audio, { by: 1, who: 2, how: FRAG.BLADE }, 1)).toBe(false);
+    stop.mockClear();
+    expect(killFeedback(hud, audio, { by: 1, who: 2, how: FRAG.BLADE }, 1, stop)).toBe(false);
+    expect(stop).not.toHaveBeenCalled();
     expect(hud.hit).not.toHaveBeenCalled();
     expect(audio.play).not.toHaveBeenCalled();
   });

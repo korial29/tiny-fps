@@ -3,10 +3,10 @@
 // the string to his cheek.
 import { CHARGE_TICKS } from '../../shared/constants/guns';
 import { inv } from '../body/constants';
-import { wield } from '../body/wield';
+import { rotate, wield } from '../body/wield';
 import { add, basis, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINT as J, PARENT, axis, mul, slerp, solve } from '../rig';
+import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose } from '../rig';
 import { span } from '../gun/reload';
 import { ease } from '../shape/ease';
@@ -17,6 +17,7 @@ import {
   BEND,
   BOW_ELBOW,
   CHEEK,
+  DRAW_ARM,
   DRAW_ELBOW,
   DROP_RAISE,
   FROM_CHEEK,
@@ -181,13 +182,53 @@ export const archer = (
       [f0, DRAW_ELBOW[2] * (1 - k)],
       [bf, -DRAW_ELBOW[3] * k],
     );
+    // Raised, the shoulder rises and draws back as the elbow comes up level with it (DRAW_ARM).
+    const sc = solve(q);
+    let sh = sc.pos[J.ARM_R];
+    if (k > 0) {
+      const up = sc.rot[PARENT[J.CLAVICLE_R]];
+      const c = sc.pos[J.CLAVICLE_R];
+      const out = sub(sh, c);
+      const w = mul(axis(W, -DRAW_ARM.back * k), axis(unit(cross(out, W)), DRAW_ARM.lift * k));
+      q.rot[J.CLAVICLE_R] = mul(inv(up), mul(w, mul(up, q.rot[J.CLAVICLE_R])));
+      sh = add(c, turn(w, out));
+    }
+    // The hand canted about the arrow as the string comes back, the back of the hand turned up, the
+    // more as he aims down (DRAW_ARM).
+    const below = Math.max(0, -pitch);
+    const roll = (DRAW_ARM.roll + DRAW_ARM.down * below) * k * draw;
+    const g = rotate(bu, bf.map(v => -v * roll) as Vec3);
     // ALONG of the way onto the arrow's line, as in the own view.
     const fore = unit(mix(unit(sub(nock, elbow)), bf, ALONG));
-    const lean = dot(fore, bu);
-    wield(q, solve(q), J.ARM_R, at(nock, [bu, -HOOK_DRAW.below]), bu, pole, fore, HOOK_DRAW.at, [
-      lean,
-      Math.sqrt(1 - lean * lean),
-    ]);
+    const lean = dot(fore, g);
+    const hand = at(nock, [bu, -HOOK_DRAW.below]);
+    // Raised, the forearm from the elbow's way (DRAW_ARM: under the shoulder on the string, out to
+    // his right drawn), the wrist laying the hand along the arrow: along the arrow itself, the elbow
+    // went up over the shoulder and the forearm read turned 170 degrees.
+    const [ox, oy, oz] = at(mix(DRAW_ARM.from, DRAW_ARM.out, draw), [DRAW_ARM.ahead, below]);
+    const way = at(
+      sh,
+      [x, ox * DRAW_ARM.upper],
+      [u, oy * DRAW_ARM.upper],
+      [f, oz * DRAW_ARM.upper],
+    );
+    const line = unit(mix(fore, unit(sub(hand, way)), k));
+    wield(
+      q,
+      solve(q),
+      J.ARM_R,
+      hand,
+      g,
+      pole,
+      fore,
+      HOOK_DRAW.at,
+      [lean, Math.sqrt(1 - lean * lean)],
+      false,
+      false,
+      0,
+      undefined,
+      line,
+    );
   };
   if (nocked) {
     hook(pose);

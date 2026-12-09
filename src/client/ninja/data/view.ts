@@ -36,10 +36,14 @@ export const VIEW = {
    */
   reach: 0.57,
   size: 1.75,
-  /** At rest and nocking: the grip low in the middle, the arrow forward and a little down, the upper limb canted 45°. */
+  /**
+   * At rest and nocking: the grip low in the middle, the arrow forward and a little down, the upper
+   * limb canted 60° (45° until 2026-12-09: the draw hand square to the bow read the forearm turned
+   * past a man's range, REST_HAND).
+   */
   low: [0.04, -0.17, 0.42] as Vec3,
   lowFwd: [0, -0.12, 1] as Vec3,
-  lowUp: [1, 1, 0] as Vec3,
+  lowUp: [1, 0.55, 0] as Vec3,
   /** After the loose, while the right hand fetches the next arrow: dropped to the lower right, canted over further. */
   down: [0.05, -0.18, 0.42] as Vec3,
   downFwd: [0.1, -0.25, 1] as Vec3,
@@ -78,6 +82,16 @@ export const VIEW = {
   /** How far ahead the look's end is when the sight is set (m): it sits on the look beyond that. */
   zero: 30,
 };
+
+/**
+ * The right arm with the bow low, at rest or nocking (2026-12-09: on the bow's 45 degree cant the
+ * forearm read turned 101 degrees, past a man's 80): the hand canted a further `roll` (rad) about
+ * the arrow, within the 15 degrees off square to the bow the hand keeps (view.test.ts), its fingers
+ * still across the string; and the elbow's way from the shoulder, camera space (right, up,
+ * forward), an upper arm's length `upper` (m), up and in under the view, where the forearm takes
+ * that cant within its turn (VIEW.lowUp cants the bow further).
+ */
+export const REST_HAND = { roll: 0.2, elbow: [-0.5, 0.8, 0.3] as Vec3, upper: 0.29 };
 
 /**
  * How the yumi moves with the stride (the user, 2026-12-01: it kept still walking and running), at

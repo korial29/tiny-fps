@@ -1,4 +1,5 @@
 // The ninja's arms with his yumi as numbers (pose.ts poses them): metres and radians.
+import type { Vec3 } from '../../mesh';
 
 /**
  * How far the trunk turns side-on with the yumi raised (rad), the bow hand's reach (m), how much
@@ -25,8 +26,12 @@ export const NOCKING = {
 };
 /** How much the raise falls as the bow drops, and the back's bend forward as the hand goes down to the hip (rad). */
 export const [DROP_RAISE, BEND] = [0.4, 0.18];
-/** The cheek from the head (up, right); the bow low before the hips (right, forward, up from the pelvis). */
-export const CHEEK = [0.03, 0.07];
+/**
+ * The anchor from the head (up, right): under the cheekbone at the jaw, as the own view's
+ * (VIEW.anchor), where the arm folds level with the shoulder (DRAW_ARM; on the cheek, 3 cm up, the
+ * hand sat over the shoulder); the bow low before the hips (right, forward, up from the pelvis).
+ */
+export const CHEEK = [-0.09, 0.07];
 export const LOW = [-0.02, 0.4, 0.04];
 /** How far the bow drops as he nocks, how far down its way points low, and the bow elbow's way (right, up). */
 export const [GRIP_DROP, LOW_DOWN] = [0.12, 0.2];
@@ -44,6 +49,27 @@ export const LOW_TILT = 1;
 export const LOW_ACROSS = 0.5;
 /** How straight the bow arm locks: its least, and how much more raised. */
 export const LOCK = [0.985, 0.012];
+/**
+ * The draw arm, raised (2026-12-09: the forearm along the arrow put the elbow over the shoulder and
+ * read turned 170 degrees at full draw, past a man's 85): the collarbone lifted and drawn back (rad)
+ * as the elbow comes up level with the shoulder; the hand canted about the arrow as the string
+ * comes back (rad), the back of the hand up, the fingers still hooked on it; and the elbow's way
+ * from the shoulder (right, up, forward of the look, an upper arm's length `upper`, m): under the
+ * shoulder on the undrawn string (`from`; out to the side there, the upper arm read turned in past
+ * its 90), out to his right at full draw (`out`), the forearm from there to the jaw and the wrist
+ * laying the hand along the arrow. Aiming down, the hand cants `down` more and the elbow's way
+ * comes `ahead` forward, each per radian below level: aimed 30 degrees down the forearm read 105.
+ */
+export const DRAW_ARM = {
+  lift: 0.7,
+  back: 0.3,
+  roll: 0.7,
+  from: [0, -1, 0] as Vec3,
+  out: [1, 0.1, -0.4] as Vec3,
+  upper: 0.29,
+  down: 1.2,
+  ahead: [0, 0, -0.6] as Vec3,
+};
 /** The draw elbow's way (right, forward, up: more down as he raises). */
 export const POLE = [0.4, -1, -0.3];
 /**

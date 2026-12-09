@@ -75,13 +75,28 @@ describe('the yumi in the own view', () => {
       // The eye a little above the head joint, in the rig's own space.
       const head = solve(q).pos[J.HEAD];
       const eye: [number, number, number] = [head[0], head[1] + 0.1, head[2]];
-      bowView(q, { charge: c, mag: 1 } as PlayerState, eye, x => x, end, 1, 1, [0, 0]);
+      // Camera space (right, up, forward) as the own view maps it facing -z, the rig's way: mapped
+      // as is, the view looked back over the rig's shoulder.
+      bowView(
+        q,
+        { charge: c, mag: 1 } as PlayerState,
+        eye,
+        ([a, b, f]) => [a, b, -f],
+        end,
+        1,
+        1,
+        [0, 0],
+      );
       const elbow = solve(q).pos[J.ARM_R + 1];
       // Right of the eye to mid-draw (it went left there); it only comes to the eye's line near the
       // anchor, the hand at the jaw. With the forearm behind the hand along the arrow (ALONG), it
       // may come within a centimetre of the eye's line from mid-draw.
-      expect(elbow[0] - eye[0]).toBeGreaterThan(pulled(c) < 0.6 ? -0.01 : -0.05);
-      expect(elbow[1] - eye[1]).toBeLessThan(0);
+      // As the bow comes up (2026-12-10) it may pass under the eye, out of the view: more than 60
+      // degrees below the look.
+      const [x, y, ahead] = [elbow[0] - eye[0], elbow[1] - eye[1], eye[2] - elbow[2]];
+      const unseen = Math.atan2(-y, ahead) > Math.PI / 3;
+      expect(unseen || x > (pulled(c) < 0.6 ? -0.01 : -0.05)).toBe(true);
+      expect(y).toBeLessThan(0);
     }
   });
 

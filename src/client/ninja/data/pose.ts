@@ -12,6 +12,19 @@ export const OVERSHOOT = 0.9;
 /** How the trunk's turn side-on is shared between the spine and the chest. */
 export const TURNED = [0.4, 0.6];
 /**
+ * How much of that turn the pelvis takes on the planted legs, the hips rotating (2026-12-09: on the
+ * waist alone the trunk read twisted 63 degrees at full draw, past a man's 50).
+ */
+export const TURNED_HIPS = 0.35;
+/**
+ * How much of the aim's pitch the trunk bends with the bow raised, side-on: forward and down (or
+ * back) at the waist, the shoulders' line tipping with the arrow's (2026-12-09: on the arm alone,
+ * aimed 30 degrees down, the draw shoulder read turned in 100 degrees and the forearm 108 out).
+ */
+export const AIM_BEND = 0.5;
+/** How far forward the knees' way leans over the bend they had (m), for a straight leg's sake. */
+export const KNEE_AHEAD = 0.02;
+/**
  * The next arrow's way to the string, as shares of the nock's progress (0 to 1): the bow drops
  * from `drop` seconds after the loose and comes back as it nocks; the hand fetches, brings, lays
  * it; the arrow shows past `shows`.
@@ -64,7 +77,9 @@ export const DRAW_ARM = {
   lift: 0.7,
   back: 0.3,
   roll: 0.7,
-  from: [0, -1, 0] as Vec3,
+  // Out a little from under the shoulder (2026-12-09: straight under it, the elbow came across the
+  // chest raising the bow, the upper arm 56 degrees across where a man's goes 50).
+  from: [0.3, -1, 0] as Vec3,
   out: [1, 0.1, -0.4] as Vec3,
   upper: 0.29,
   down: 1.2,

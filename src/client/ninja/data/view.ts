@@ -84,6 +84,29 @@ export const VIEW = {
 };
 
 /**
+ * The draw arm raised in the own view, as pose.ts DRAW_ARM has it for the others, the trunk turned
+ * side-on (2026-12-09: square to the look, the drawn elbow went straight back from the shoulder, 85
+ * degrees where a man's arm goes 60, and the wrist bent 30 toward the thumb, past its 20). The hand
+ * canted `roll` (rad) about the arrow at the anchor, `down` more per radian aimed below level,
+ * `loose` more as the loose throws it back off the anchor (the forearm read turned 115 there) and
+ * `raise` the other way halfway up from rest (the wrist read bent 58 toward the little finger as the
+ * bow came up). The elbow's way from the shoulder (right, up, forward, of an upper arm's length):
+ * under the shoulder on the undrawn string (`from`), out to his right, low and back at the anchor
+ * (`out`), `ahead` per radian aimed below level; and `dip` (shares of an upper arm) more halfway up
+ * from rest, the elbow swung round under the hand (over it, it went left of the eye).
+ */
+export const DRAW_HAND = {
+  roll: 0.25,
+  down: 0.5,
+  loose: 1,
+  raise: 1.2,
+  from: [0.3, -1, 0] as Vec3,
+  out: [0.6, -0.5, -0.8] as Vec3,
+  ahead: [0, 0, -0.6] as Vec3,
+  dip: [0, -1, 0] as Vec3,
+};
+
+/**
  * The right arm with the bow low, at rest or nocking (2026-12-09: on the bow's 45 degree cant the
  * forearm read turned 101 degrees, past a man's 80): the hand canted a further `roll` (rad) about
  * the arrow, within the 15 degrees off square to the bow the hand keeps (view.test.ts), its fingers
@@ -165,6 +188,11 @@ export const BEATS = {
 };
 /** The bow elbow's way: right, up, forward (more back as it is raised). */
 export const BOW_ELBOW = [-0.5, -1, -0.1, -0.3];
+/**
+ * How much further the bow fist leans along the grip raised (rad): side-on, the arm reaches out to
+ * his left and the fist on its line read bent 42 degrees toward the little finger (2026-12-09).
+ */
+export const BOW_LEAN = 0.3;
 /** How straight the bow arm locks: its least, and how much more raised (the user, 2026-12-06). */
 export const LOCK = [0.985, 0.012];
 /** Where the right elbow's way bends from its first leg to its second, along the draw, and the second leg's length. */

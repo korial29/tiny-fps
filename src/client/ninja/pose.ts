@@ -3,6 +3,7 @@
 // the string to his cheek.
 import { CHARGE_TICKS } from '../../shared/constants/guns';
 import { inv } from '../body/constants';
+import { reach } from '../body/reach';
 import { rotate, wield } from '../body/wield';
 import { add, basis, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -12,6 +13,7 @@ import { span } from '../gun/reload';
 import { ease } from '../shape/ease';
 import { BRACE, NOCK_BEND, YUMI } from './data/bow';
 import {
+  AIM_BEND,
   ARCHER,
   BEFORE,
   BEND,
@@ -35,6 +37,8 @@ import {
   RAISED,
   REACH_DROP,
   TURNED,
+  TURNED_HIPS,
+  KNEE_AHEAD,
 } from './data/pose';
 import { ALONG, HOOK_DRAW } from './data/view';
 import { kit } from '../classes/kit';
@@ -81,16 +85,67 @@ export const frameOf = (fwd: Vec3, up: Vec3): [Vec3, Vec3, Vec3] => {
   return [cross(f, u), u, f];
 };
 
-/** The trunk of `pose` turned by `angle` about the vertical, the head kept where `s0` had it. */
-const turned = (pose: Pose, s0: ReturnType<typeof solve>, angle: number) => {
+/**
+ * The trunk of `pose` turned by `angle` about the vertical, the head kept where `s0` had it: the
+ * pelvis takes TURNED_HIPS of it over the planted feet (the knees turned with it),
+ * the spine and the chest the rest (2026-12-09: the whole turn on the waist read a 63 degree twist,
+ * past a man's 50).
+ */
+export const turned = (pose: Pose, s0: ReturnType<typeof solve>, angle: number) => {
+  const hips = TURNED_HIPS * angle;
+  const was = solve(pose);
+  const spin = axis([0, 1, 0], -hips);
+  pose.rot[J.PELVIS] = mul(spin, pose.rot[J.PELVIS]);
+  // The feet stay planted and flat, the knees turned with the hips over them.
+  for (const j of [J.THIGH_L, J.THIGH_R]) {
+    const [hip, knee, foot] = [was.pos[j], was.pos[j + 1], was.pos[j + 2]];
+    const ahead = turn(solve(pose).rot[J.PELVIS], [0, 0, -KNEE_AHEAD]);
+    reach(pose, solve(pose), j, foot, add(turn(spin, sub(knee, mix(hip, foot, 0.5))), ahead));
+    pose.rot[j + 2] = mul(inv(solve(pose).rot[j + 1]), was.rot[j + 2]);
+  }
   for (const [j, k] of [
     [J.SPINE, TURNED[0]],
     [J.CHEST, TURNED[1]],
   ]) {
     const up = solve(pose).rot[PARENT[j]];
-    pose.rot[j] = mul(inv(up), mul(axis([0, 1, 0], -k * angle), mul(up, pose.rot[j])));
+    pose.rot[j] = mul(inv(up), mul(axis([0, 1, 0], -k * (angle - hips)), mul(up, pose.rot[j])));
   }
   pose.rot[J.NECK] = mul(inv(solve(pose).rot[J.CHEST]), s0.rot[J.NECK]);
+};
+
+/**
+ * The trunk of `pose` bent by `angle` about the world axis `side` (the look's right: forward and
+ * down as he aims down), the spine and the chest sharing it, the head kept where `s0` had it: side-on,
+ * the shoulders' line tips with the arrow's, as an archer bends at the waist to keep his T.
+ */
+export const bowed = (pose: Pose, s0: ReturnType<typeof solve>, side: Vec3, angle: number) => {
+  for (const [j, k] of [
+    [J.SPINE, TURNED[0]],
+    [J.CHEST, TURNED[1]],
+  ]) {
+    const up = solve(pose).rot[PARENT[j]];
+    pose.rot[j] = mul(inv(up), mul(axis(side, k * angle), mul(up, pose.rot[j])));
+  }
+  pose.rot[J.NECK] = mul(inv(solve(pose).rot[J.CHEST]), s0.rot[J.NECK]);
+};
+
+/**
+ * The right collarbone of `q` lifted and drawn back `k` of DRAW_ARM's as the draw elbow comes up
+ * level with the shoulder; the shoulder's new place.
+ */
+export const lifted = (q: Pose, k: number): Vec3 => {
+  const sc = solve(q);
+  const sh = sc.pos[J.ARM_R];
+  if (k <= 0) {
+    return sh;
+  }
+  const W: Vec3 = [0, 1, 0];
+  const up = sc.rot[PARENT[J.CLAVICLE_R]];
+  const c = sc.pos[J.CLAVICLE_R];
+  const out = sub(sh, c);
+  const w = mul(axis(W, -DRAW_ARM.back * k), axis(unit(cross(out, W)), DRAW_ARM.lift * k));
+  q.rot[J.CLAVICLE_R] = mul(inv(up), mul(w, mul(up, q.rot[J.CLAVICLE_R])));
+  return add(c, turn(w, out));
 };
 
 /**
@@ -125,6 +180,8 @@ export const archer = (
   const reach = fetch * (1 - bring);
   k = ease(k) * (1 - DROP_RAISE * dn);
   turned(pose, s0, ARCHER.turn * k + ARCHER.back * reach);
+  // Side-on, the trunk bends with the aim, as in the own view (AIM_BEND).
+  bowed(pose, s0, basis(yaw, 0)[0], AIM_BEND * pitch * k);
   if (reach > 0) {
     // A little bend forward of the back as the hand goes down to the hip.
     const up = solve(pose).rot[PARENT[J.CHEST]];
@@ -183,20 +240,12 @@ export const archer = (
       [bf, -DRAW_ELBOW[3] * k],
     );
     // Raised, the shoulder rises and draws back as the elbow comes up level with it (DRAW_ARM).
-    const sc = solve(q);
-    let sh = sc.pos[J.ARM_R];
-    if (k > 0) {
-      const up = sc.rot[PARENT[J.CLAVICLE_R]];
-      const c = sc.pos[J.CLAVICLE_R];
-      const out = sub(sh, c);
-      const w = mul(axis(W, -DRAW_ARM.back * k), axis(unit(cross(out, W)), DRAW_ARM.lift * k));
-      q.rot[J.CLAVICLE_R] = mul(inv(up), mul(w, mul(up, q.rot[J.CLAVICLE_R])));
-      sh = add(c, turn(w, out));
-    }
+    const sh = lifted(q, k);
     // The hand canted about the arrow as the string comes back, the back of the hand turned up, the
-    // more as he aims down (DRAW_ARM).
+    // more as he aims down (DRAW_ARM), late in the draw: canted early the wrist read bent 50 degrees
+    // toward the little finger mid-draw (2026-12-09).
     const below = Math.max(0, -pitch);
-    const roll = (DRAW_ARM.roll + DRAW_ARM.down * below) * k * draw;
+    const roll = (DRAW_ARM.roll + DRAW_ARM.down * below) * k * draw ** 3;
     const g = rotate(bu, bf.map(v => -v * roll) as Vec3);
     // ALONG of the way onto the arrow's line, as in the own view.
     const fore = unit(mix(unit(sub(nock, elbow)), bf, ALONG));

@@ -4,7 +4,7 @@
 // of the pose drawn. Needs the classes' and the weapons' chunks in (load() below).
 import { TICK_HZ } from '../../../shared/constants/core';
 import { FLAK_MAX } from '../../../shared/flak/constants';
-import { RAIL_MAX, RIFLE_CLIP, RIFLE_MAX } from '../../../shared/constants/guns';
+import { CHARGE_TICKS, RAIL_MAX, RIFLE_CLIP, RIFLE_MAX } from '../../../shared/constants/guns';
 import { KITS, ROLE } from '../../../shared/kit';
 import { move as step, spawn } from '../../../shared/physics';
 import { floored } from '../../../shared/physics/state';
@@ -48,6 +48,9 @@ export const WEAPONS: Record<string, Partial<PlayerState>> = {
   rifle: { rifled: true, rifle: RIFLE_MAX, clip: RIFLE_CLIP, wield: false },
   flak: { flaked: true, flak: FLAK_MAX, shells: 2, wield: false },
   rocket: { rocketed: true, rockets: ROCKET_MAX, tubes: ROCKET_TUBES, wield: false },
+  // The ninja's yumi, an arrow on the string: held low, and drawn full (the physics keeps the charge).
+  bow: { ammo: 12, mag: 1, charge: 0, blade: false, wield: false, fists: false },
+  drawn: { ammo: 12, mag: 1, charge: CHARGE_TICKS, blade: false, wield: false, fists: false },
 };
 
 export interface Options {

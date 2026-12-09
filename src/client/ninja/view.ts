@@ -12,18 +12,20 @@ import type { PlayerState } from '../../shared/types';
 import { idle } from '../body/idle';
 import { rotate as rotateBy, wield } from '../body/wield';
 import { ease, span } from '../gun/reload';
-import { add, dot, mix, sub, unit } from '../mesh';
+import { add, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { inv } from '../body/constants';
 import { JOINT as J, mul, slerp, solve, turn as rotate } from '../rig';
 import type { Pose } from '../rig';
-import { drawn, frameOf, settle } from './pose';
+import { bowed, drawn, frameOf, lifted, settle, turned } from './pose';
+import { AIM_BEND, ARCHER } from './data/pose';
 import { chargeOf, reloadOf } from './eased';
 import type { Hold } from './pose';
 import { BRACE, NOCK_BEND, YUMI, ARROW_LONG } from './data/bow';
 import {
   BEATS,
   BOW_ELBOW,
+  BOW_LEAN,
   DRAW_POLE,
   FIST_CURL,
   HEAD_PAST,
@@ -33,6 +35,7 @@ import {
   NOCKED_CURL,
   NOCK_OFF,
   PULL,
+  DRAW_HAND,
   REST_HAND,
   STRAIN,
   SWAY,
@@ -159,6 +162,33 @@ export const SIGHT: Vec3 = (() => {
 })();
 
 /**
+ * The forearm's line to the hand at `hand` from the shoulder at `sh`: from the way `ways[0]` at `t`
+ * 0 to the way `ways[1]` at 1, the elbow swung round the shoulder-to-hand axis (the arm's swivel)
+ * the way that turns the forearm through its middle, under the hand, not over the shoulder. Blended
+ * straight, the elbow's way crossed that axis and the arm flipped over: the forearm read turned
+ * 150 degrees one frame and -110 the next.
+ */
+const swivel = (sh: Vec3, hand: Vec3, ways: Vec3[], t: number, dip: Vec3): Vec3 => {
+  const n = unit(sub(hand, sh));
+  const [a, b] = ways.map(w => {
+    const d = sub(w, sh);
+    return { along: dot(d, n), off: sub(d, n.map(v => v * dot(d, n)) as Vec3) };
+  });
+  const [ra, rb] = [Math.hypot(...a.off), Math.hypot(...b.off)];
+  const [ua, ub] = [unit(a.off), unit(b.off)];
+  const short = Math.atan2(dot(cross(ua, ub), n), dot(ua, ub));
+  // Always the one way round (negative about the axis): the forearm turns from pronation at rest to
+  // supination drawn; the way round the other side (the nearer one, by 140 to 177 degrees) turned
+  // it on past 180.
+  const angle = short > 0 ? short - 2 * Math.PI : short;
+  const off = rotateBy(ua, n.map(v => v * angle * t) as Vec3).map(
+    v => v * (ra + (rb - ra) * t),
+  ) as Vec3;
+  const way = add(add(sh, n.map(v => v * (a.along + (b.along - a.along) * t)) as Vec3), off);
+  return unit(sub(hand, add(way, dip.map(v => v * 4 * t * (1 - t)) as Vec3)));
+};
+
+/**
  * Poses both arms of `q` on the yumi as `me` holds it, `take` of the way (the gun's share of the
  * right hand, Body's `hold`), for an eye at `eye` whose camera space `turn` maps to the world;
  * `target` is the look's end in camera space, `loosed` the seconds since the last arrow left.
@@ -248,6 +278,15 @@ export const bowView = (
   // The right hand leaves the bow with no arrow left to nock.
   const right = take * Math.max(+!!me.mag, +!!me.reload, 1 - span(loosed, B.leave[0], B.leave[1]));
   const held = { ...q, rot: q.rot.slice() };
+  // Raised, the body turns side-on under the eye as the others see it (pose.ts turned()), the hips
+  // first, and the right collarbone lifts and draws back (lifted()): with the chest square to the
+  // look the drawn elbow went straight back from the shoulder, past a man's reach behind him.
+  const s0 = solve(held);
+  // The turn comes late in the raise, the shoulder held right while the elbow swings under.
+  turned(held, s0, ARCHER.turn * k * k);
+  const pitch = Math.asin(Math.max(-1, Math.min(1, turn([0, 0, 1])[1])));
+  bowed(held, s0, turn([1, 0, 0]), AIM_BEND * pitch * k);
+  const sh = lifted(held, k);
   const up = T(bu);
   // At arm's length the shoulder comes forward after the hand (wield()'s `far`). The fist leans
   // along the grip as the arm does from the shoulder: the wrist straight in line with the forearm.
@@ -257,7 +296,10 @@ export const bowView = (
       at([0, 0, 0], bf, VIEW.fist[2]),
     ),
   );
-  const bowArm = dot(unit(sub(fistAt, solve(held).pos[J.ARM_L])), up);
+  // Raised, side-on, the arm reaches out to his left: the fist leans BOW_LEAN further along the grip.
+  const bowArm = Math.sin(
+    Math.asin(dot(unit(sub(fistAt, solve(held).pos[J.ARM_L])), up)) + BOW_LEAN * k,
+  );
   wield(
     held,
     solve(held),
@@ -287,16 +329,40 @@ export const bowView = (
   // forearm's line to the arrow's, the wrist taking the rest.
   // At rest, low before him, the hand canted about the arrow past the bow's own cant and the elbow
   // up and in (REST_HAND): on the bow's cant alone the forearm read turned past a man's range.
+  // Raised, as the others see it (pose.ts DRAW_ARM): the hand canted about the arrow as the string
+  // comes back, the more as he aims down, and the forearm from the elbow's way, under the shoulder
+  // on the undrawn string, out to his right and back at the anchor; along the arrow itself the
+  // elbow went straight back from the shoulder.
   const rest = 1 - Math.min(1, Math.max(0, k));
-  const g = rotateBy(up, T(bf).map(v => v * REST_HAND.roll * rest) as Vec3);
-  const fore = unit(mix(unit(sub(W(hand), W(elbow))), T(bf), ALONG));
+  const below = Math.max(0, -pitch);
+  const roll =
+    REST_HAND.roll * rest -
+    (DRAW_HAND.roll + DRAW_HAND.down * below + DRAW_HAND.loose * thrown) * k * near +
+    DRAW_HAND.raise * 4 * rest * (1 - rest);
+  // On the bow's frame before the loose's kick: let go, the hand does not tip with the bow.
+  const g = rotateBy(T(u0), T(f0).map(v => v * roll) as Vec3);
+  const fore = unit(mix(unit(sub(W(hand), W(elbow))), T(f0), ALONG));
   const lean = dot(fore, g);
-  const sh = solve(held);
-  const way = add(sh.pos[J.ARM_R], turn(REST_HAND.elbow.map(v => v * REST_HAND.upper) as Vec3));
-  const line = unit(mix(fore, unit(sub(W(hand), way)), rest));
+  const drawWay = add(
+    mix(DRAW_HAND.from, DRAW_HAND.out, near),
+    DRAW_HAND.ahead.map(v => v * below) as Vec3,
+  );
+  const line = swivel(
+    sh,
+    W(hand),
+    // Thrown back off the anchor by the loose, the elbow goes with the hand.
+    [REST_HAND.elbow, drawWay].map((v, i) =>
+      add(
+        add(sh, turn(v.map(c => c * REST_HAND.upper) as Vec3)),
+        turn(VIEW.fly.map(c => c * thrown * i) as Vec3),
+      ),
+    ),
+    1 - rest,
+    turn(DRAW_HAND.dip.map(c => c * REST_HAND.upper) as Vec3),
+  );
   wield(
     held,
-    sh,
+    solve(held),
     J.ARM_R,
     W(hand),
     g,
@@ -311,6 +377,11 @@ export const bowView = (
     undefined,
     line,
   );
+  for (const j of [J.PELVIS, J.SPINE, J.CHEST, J.NECK, J.THIGH_L, J.THIGH_R]) {
+    for (const i of j == J.THIGH_L || j == J.THIGH_R ? [j, j + 1, j + 2] : [j]) {
+      q.rot[i] = slerp(q.rot[i], held.rot[i], take);
+    }
+  }
   for (const [arm, w] of [
     [J.ARM_L, take],
     [J.ARM_R, right],

@@ -184,17 +184,10 @@ export const archer = (
     // ALONG of the way onto the arrow's line, as in the own view.
     const fore = unit(mix(unit(sub(nock, elbow)), bf, ALONG));
     const lean = dot(fore, bu);
-    wield(
-      q,
-      solve(q),
-      J.ARM_R,
-      at(nock, [bu, -HOOK_DRAW.below]),
-      bu,
-      pole,
-      fore,
-      HOOK_DRAW.at,
-      [lean, Math.sqrt(1 - lean * lean)],
-    );
+    wield(q, solve(q), J.ARM_R, at(nock, [bu, -HOOK_DRAW.below]), bu, pole, fore, HOOK_DRAW.at, [
+      lean,
+      Math.sqrt(1 - lean * lean),
+    ]);
   };
   if (nocked) {
     hook(pose);

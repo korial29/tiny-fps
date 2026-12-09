@@ -4,7 +4,7 @@ import type { PlayerState } from '../../shared/types';
 import { JOINT as J, rest, solve, turn } from '../rig';
 import { STRIDE, dot } from '../mesh';
 import { bowView, pulled, SIGHT, strain } from './view';
-import { STRAIN, VIEW } from './data/view';
+import { STRAIN, SWAY, VIEW } from './data/view';
 import { bowSight, rested } from './bow';
 import { YUMI } from './data/bow';
 
@@ -101,6 +101,15 @@ describe('the yumi in the own view', () => {
       expect(dot(turn(r, [0, -1, 0]), v.axes[2])).toBeGreaterThan(cos);
       expect(Math.abs(dot(turn(r, [1, 0, 0]), v.axes[0]))).toBeGreaterThan(cos);
     }
+  });
+
+  it('keeps the first-person stride sway small', () => {
+    // The user, 2026-12-09: the sway of the bow while running was too wide; it is a fifth of the old one.
+    expect(SWAY.across).toBeLessThanOrEqual(0.007);
+    expect(SWAY.down).toBeLessThanOrEqual(0.006);
+    expect(SWAY.ahead).toBeLessThanOrEqual(0.003);
+    expect(SWAY.roll).toBeLessThanOrEqual(0.02);
+    expect(SWAY.nod).toBeLessThanOrEqual(0.013);
   });
 
   it('carries the bow with the left hand while it is taken out', () => {

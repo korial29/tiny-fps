@@ -1,9 +1,10 @@
 import { wallGoals } from './wallrun';
+import type { Goal } from './wallrun';
 import type { Vec3 } from '../mesh';
+import { cross, dot } from '../mesh';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
-import type { Quat } from '../rig';
 import { arms } from '../weapons/kit';
-import { SOLE, TAU, X, Y, Z, clamp, frame, inv, limb, lin, perp, unit } from './maths';
+import { SOLE, TAU, X, Y, Z, clamp, frame, inv, limb, lin, palmOn, perp, unit } from './maths';
 import { BALL, dorsiOver, wristIn } from './joints';
 import { MOVE, SIT, tipped } from './moves';
 import { W } from './constants';
@@ -28,7 +29,7 @@ export const reach = (me: State) => {
   ];
   /** A direction: the same, from nowhere. */
   const D = (x: number, y: number, z: number) => R(x, y, z, [0, 0, 0]);
-  const goals: [number, number, Vec3, Vec3, Quat][] = [];
+  const goals: Goal[] = [];
   const { pos, rot: wr } = solve(me.out);
   const pel = pos[J.PELVIS];
   const hand = (s: number) => (s < 0 ? J.HAND_L : J.HAND_R);
@@ -153,7 +154,20 @@ export const reach = (me: State) => {
       );
     }
   }
-  goals.forEach(([j, k, t, h, o], g) => {
+  const across = turn(wr[J.PELVIS], X);
+  /**
+   * A knee's way `f` for the leg from the hip `a` to `e`: in the leg's plane through the pelvis's
+   * hinge across, out from it as far as `f` goes out, never in toward the other leg (the user
+   * rejects knock-knees).
+   */
+  const unsplay = (f: Vec3, e: Vec3, a: number): Vec3 => {
+    const side = a == J.THIGH_R ? 1 : -1;
+    const v = unit(lin(e, 1, pos[a], -1));
+    const k = cross(across, v);
+    const out = Math.max(0, side * dot(unit(perp(f, v)), across));
+    return lin(dot(k, f) < 0 ? lin(k, -1, k) : k, 1, across, side * out);
+  };
+  goals.forEach(([j, k, t, h, o, back], g) => {
     const [a, arm, w] = [j - 2, j < J.THIGH_L, k * k];
     const kept = g >= held[0] && g < held[1];
     // The end and the bend of the limb as the pose built so far has them, moved toward the goal.
@@ -162,10 +176,12 @@ export const reach = (me: State) => {
     const solveTo = (to: Vec3) => {
       const e = lin(pos[j], 1 - w, to, w);
       const f = lin(unit(perp(bend, u(pos[j]))), 1 - w, unit(perp(h, u(to))), w);
-      return arm ? limb(pos[a], e, f, me.ARM, me.FORE, -1) : limb(pos[a], e, f);
+      return arm ? limb(pos[a], e, f, me.ARM, me.FORE, -1) : limb(pos[a], e, unsplay(f, e, a));
     };
     let [qa, qb] = solveTo(t);
-    let end = mul(inv(qb), o);
+    // A hand's back's way: as much of the palm laid flat as it is long.
+    const flat = back ? Math.hypot(...back) : 1;
+    let end = mul(inv(qb), back ? palmOn(qb, back) : o);
     if (kept && !arm) {
       // A foot folded past the ankle's reach turns on its ball, toes down (or off the wall), the
       // ankle moved so that the ball stays where it was.
@@ -186,7 +202,9 @@ export const reach = (me: State) => {
     const ua = arm ? mul(qa, axis(Z, a == J.ARM_L ? 0.1 : -0.1)) : qa;
     rot[a] = mul(inv(wr[PARENT[a]]), ua);
     rot[a + 1] = mul(inv(ua), qb);
-    rot[j] = slerp(rot[j], end, w);
+    if (flat > 0.002) {
+      rot[j] = slerp(rot[j], end, w * flat);
+    }
     if (kept && arm) {
       // The hand pivots on the top rather than bend the wrist past a man's.
       const fore = turn(qb, [0, 1, 0]);

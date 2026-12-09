@@ -6,6 +6,7 @@ import type { PlayerState } from '../../shared/types';
 import { arc, reach } from '../body/reach';
 import { inv } from '../body/constants';
 import { basis } from '../mesh';
+import { kneePole } from '../gait/maths';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, REST, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose } from '../rig';
@@ -150,6 +151,7 @@ export const prowl = (
   // Standing, the foot's long bone slants further down to the toes (STAND_TIP): a long sloping
   // metatarsal under a heel off the ground, the reversed Z of its leg.
   const tip = FOOT_UP - STAND_TIP * w;
+  const across = turn(t.rot[J.PELVIS], X);
   const ANKLE = ankle(tip);
   for (const [thigh, foot, toe] of [
     [J.THIGH_L, J.FOOT_L, J.TOE_L],
@@ -172,14 +174,11 @@ export const prowl = (
     const b: Vec3 = [0, 1, 2].map(i => g[i] + (at[i] - g[i]) * w) as Vec3;
     // Standing, the knees a little in toward each other (STAND_KNEE_IN).
     const kin = -Math.sign(out) * STAND_KNEE_IN * w;
-    reach(
-      q,
-      t,
-      thigh,
-      [b[0] - fx * ANKLE[1], b[1] + ANKLE[0], b[2] - fz * ANKLE[1]],
-      [fx + rx * kin, 0, fz + rz * kin],
-      true,
-    );
+    // The knee bends in the leg's plane through the pelvis, never in across the other leg, then
+    // leans in by `kin`.
+    const heel: Vec3 = [b[0] - fx * ANKLE[1], b[1] + ANKLE[0], b[2] - fz * ANKLE[1]];
+    const [px, py, pz] = kneePole(across, 0, 0, 0, t.pos[thigh], heel, [fx, 0, fz], 1);
+    reach(q, t, thigh, heel, [px + rx * kin, py, pz + rz * kin], true);
     q.rot[foot] = mul(q.rot[foot], axis(X, -tip));
     q.rot[toe] = mul(q.rot[toe], axis(X, tip));
   }

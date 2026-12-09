@@ -1,13 +1,14 @@
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
+import { turn } from '../rig';
 import { cross } from '../mesh';
 import { clamp } from '../../shared/maths/clamp';
 import { TAU } from '../../shared/physics';
 import { inv } from '../body/constants';
 import { ease } from '../shape/ease';
 import { sinHash } from '../shape/sinhash';
-import { THIGH, SHIN, SOLE } from './data/maths';
-export { THIGH, SHIN, SOLE, ARM_M, FORE_M, LEG } from './data/maths';
+import { KNEE_IN, KNEE_OUT, THIGH, SHIN, SOLE } from './data/maths';
+export { THIGH, SHIN, SOLE, ARM_M, FORE_M, LEG, ANKLE_IN, ANKLE_OUT, SHORT } from './data/maths';
 
 export const [X, Y, Z]: Vec3[] = [
   [1, 0, 0],
@@ -50,6 +51,63 @@ export const frame = (x: Vec3, d: Vec3): Quat => {
 };
 
 /**
+ * Where a knee points (limb()'s `f`) for the leg of side `s` (-1 left, 1 right) from the hip `h` to
+ * the ankle `t`: about the pelvis's hinge across, `across` (unit, world), turned with the foot's
+ * yaw `fy` off the pelvis's `yaw` only as far as the hip turns (KNEE_OUT, KNEE_IN). The bend then
+ * stays in the leg's plane through the pelvis: a knee never goes in across the line from its hip to
+ * its ankle, whichever way the foot points. A leg folded short (a clip laid over it after) or (by
+ * `over`) one whose ankle is over its hip bends toward `ahead` instead, the foot's way without it.
+ */
+/** kneePole()'s answer, rewritten by each call: limb() and reach() read it at once. */
+const pole: Vec3 = [0, 0, 0];
+
+export const kneePole = (
+  across: Vec3,
+  yaw: number,
+  fy: number,
+  s: number,
+  h: Vec3,
+  t: Vec3,
+  ahead?: Vec3,
+  over = 0,
+): Vec3 => {
+  // Per frame and per leg: scalars, no arrays.
+  const d = -s * clamp(-s * arc(yaw, fy), -KNEE_IN, KNEE_OUT);
+  const c = d ? Math.cos(d) : 1;
+  const n = d ? Math.sin(d) : 0;
+  const ax = across[0] * c + across[2] * n;
+  const ay = across[1];
+  const az = across[2] * c - across[0] * n;
+  const vx = t[0] - h[0];
+  const vy = t[1] - h[1];
+  const vz = t[2] - h[2];
+  const len = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1e-6;
+  const ux = vx / len;
+  const uy = vy / len;
+  const uz = vz / len;
+  // A leg folded up short (its ankle near the hip, a clip laid over it after) has no sure plane,
+  // and one whose ankle rises over the hip would fold its knee back.
+  const fx = ahead ? ahead[0] : -Math.sin(fy);
+  const fy_ = ahead ? ahead[1] : 0;
+  const fz = ahead ? ahead[2] : -Math.cos(fy);
+  const up = over
+    ? over *
+      Math.max(
+        0,
+        ux * (across[1] * fz - across[2] * fy_) +
+          uy * (across[2] * fx - across[0] * fz) +
+          uz * (across[0] * fy_ - across[1] * fx),
+      )
+    : 0;
+  const k = clamp((len - 0.25) / 0.2);
+  const w = 0.05 + up;
+  pole[0] = (ay * uz - az * uy) * k + fx * w;
+  pole[1] = (az * ux - ax * uz) * k + fy_ * w;
+  pole[2] = (ax * uy - ay * ux) * k + fz * w;
+  return pole;
+};
+
+/**
  * The world rotations of the two bones of a limb (lengths `a` and `b`, a leg by default) that put
  * the end at `t` from the root at `h`, the middle joint toward `f`. A knee or an elbow bends about
  * the one axis (`k` -1 for an arm, which folds the other way), so it never turns backward; a target
@@ -66,6 +124,16 @@ export const limb = (h: Vec3, t: Vec3, f: Vec3, a_ = THIGH, b_ = SHIN, k = 1): [
   const b = unit(lin(u, d, a, -a_));
   const x = lin(cross(u, w), k, u);
   return [frame(x, a), frame(x, b)];
+};
+
+/**
+ * A hand laid flat, its back toward `back` (+x of the right hand, -x of the left), the fingers on
+ * along the forearm (world rotation `fore`) as far as the flat lets them: no bend aside.
+ */
+export const palmOn = (fore: Quat, back: Vec3): Quat => {
+  const x = unit(back);
+  const d = unit(perp(turn(fore, [0, -1, 0]), x));
+  return frame(x, d);
 };
 
 /**

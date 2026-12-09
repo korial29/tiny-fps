@@ -10,6 +10,7 @@ import {
   KNEE,
   LET_GO,
   LEVEL,
+  ELBOW,
   PLANT,
   PUMP,
   SOLE,
@@ -26,13 +27,14 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp } from '../rig';
 import type { Quat } from '../rig';
 import { span } from '../shape/ease';
-import { TAU, X, Y, Z, clamp, ease, frame, unit } from './maths';
-import { MOVE } from './moves';
+import { TAU, X, Y, Z, clamp, ease, frame } from './maths';
+import { IDENT, MOVE } from './moves';
 import type { State } from './state';
 import { offWall } from './push';
 
-/** A goal of reach.ts: the joint, its weight, where it goes, its bend's way, its turn. */
-export type Goal = [number, number, Vec3, Vec3, Quat];
+/** A goal of reach.ts: the joint, its weight, where it goes, its bend's way, its turn; a hand's
+ * back's way instead of that turn, the palm then laid flat with the fingers on the forearm's line. */
+export type Goal = [number, number, Vec3, Vec3, Quat, Vec3?];
 
 /** Strides a second along a wall at `v` m/s (WALL_CADENCE). */
 export const wallCadence = (v: number) =>
@@ -178,12 +180,17 @@ export const wallGoals = (me: State, s: number, m: number, pel: Vec3, goals: Goa
     goals.push([k < 0 ? J.FOOT_L : J.FOOT_R, wf, at, D(KNEE[0] * s, KNEE[1], KNEE[2]), sole]);
   });
   const [touch, along] = brushOf(me.ph);
-  const palm = frame([-s * wx, 0, -s * wz], unit(D(0, 0.4, 1)));
+  const on = ease(span(touch, 0.25, 0.8));
+  const hand = R(s * (PLANT[0] + 0.03 - BRUSH[2] * (1 - on)), pel[1] + BRUSH[0], along);
+  // The palm on the wall while it brushes it, the fingers on along the forearm's line (reach.ts):
+  // laid ahead and up whatever the forearm did, the wrist folded back and aside past what it
+  // bends. Off the wall the hand goes back to the arm's swing.
   goals.push([
     s < 0 ? J.HAND_L : J.HAND_R,
     w,
-    R(s * (PLANT[0] + 0.03 - BRUSH[2] * (1 - ease(span(touch, 0, 0.6)))), pel[1] + BRUSH[0], along),
-    D(-s * 0.2, -1, -0.6),
-    palm,
+    hand,
+    D(s * ELBOW[0], ELBOW[1], ELBOW[2]),
+    IDENT,
+    [-s * wx * on, 0, -s * wz * on],
   ]);
 };

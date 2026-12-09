@@ -133,7 +133,9 @@ export const GROUP =
   // The rocket launcher's, with the weapons.
   '22222' +
   // The footsteps on each surface and a big drop's layer, with the moves.
-  '1111111';
+  '1111111' +
+  // The impacts of a shot on the world's materials, with the weapons.
+  '222222';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};
 /** Sets bus `i` to `db` live, and keeps the mix for the next visit; none, the mix as made. */

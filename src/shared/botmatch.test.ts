@@ -3,6 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from './constants/core';
+import { MAPS } from './maps';
 import { FRAG } from './protocol/text';
 import { decodeSnapshot } from './protocol/decode';
 import { Room } from './room';
@@ -196,6 +197,8 @@ const play = (n: number): Tally => {
 
 describe.skipIf(!MATCHES)('bot matches', () => {
   it(`plays ${MATCHES} matches on ${MAP}`, () => {
+    // An unknown key plays Highline (mapOf()): `seraph` for `seraphfall` measured the wrong map (#713).
+    expect(Object.keys(MAPS)).toContain(MAP);
     const all = Array.from({ length: MATCHES }, (_, n) => play(n));
     const sum = (k: keyof Tally) => all.reduce((a, t) => a + t[k], 0) / all.length;
     const mean = Object.fromEntries(

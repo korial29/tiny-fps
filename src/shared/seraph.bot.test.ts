@@ -4,12 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { Bot } from './bot';
 import { round } from './bot/team';
 import { FALL_SAFE } from './constants/health';
+import { KITS, ROLE } from './kit';
 import { navOf, path } from './nav';
 import type { Step, Vec3 } from './nav';
 import { move, spawn } from './physics';
 import { decodeSnapshot } from './protocol/decode';
 import { Room } from './room';
 import { WAYS } from './routes/seraph';
+import { FURY } from './seraph/halo';
 import { KEY as MAP, LEVEL, MID, SERAPH, ZED } from './seraph';
 import { EV, FLAG, MODE } from './types';
 import type { Conn, FlagState, PlayerState } from './types';
@@ -45,6 +47,25 @@ describe('SERAPHFALL, the bots’ map', () => {
         .map(p => (p.bot as unknown as { mate: number }).mate);
       expect([...mates].sort()).toEqual([0, 1, 2, 3]);
     }
+  });
+
+  it('has a xenomorph give up a power-up whose way leads out of reach, not turn back at the edge (#713)', () => {
+    // Blue's Sword run-up, 45 m under the Halo's double damage: it went for it, its way led back
+    // out of BOON, it made for the flag again, and so on, never leaping.
+    const kit = KITS[ROLE.XENO];
+    const state: PlayerState = { ...spawn(6, world, 0, 1) };
+    const me = { id: 6, team: 1, state };
+    const bot = new Bot(6);
+    const home: FlagState = { state: FLAG.HOME, by: 0, x: 0, y: 0, z: 0, left: 0 };
+    const why = (z: number, down = 0) => {
+      [state.x, state.y, state.z, state.down] = [40, -6, z, down];
+      bot.think({ me, others: [], flags: [home, home], world, kit, boons: [FURY] });
+      return bot.view().why;
+    };
+    expect([why(72), why(69), why(72)]).toEqual(['boon', 'take flag', 'take flag']);
+    // A new life, a new chance.
+    why(72, 60);
+    expect(why(72)).toBe('boon');
   });
 
   it('joins the two camps by three routes at three heights, one for each a bot prefers, both ways', () => {
@@ -180,6 +201,18 @@ describe('SERAPHFALL, a bot alone with the real physics', () => {
       }
     });
   }
+
+  it('comes down off the Halo’s ring, from the double damage or either end of its arcs (#713)', () => {
+    // The ring had no way down on the mesh: a bot that went up for the double damage stood there.
+    for (const team of [0, 1]) {
+      for (const from of [FURY, [63, LEVEL.halo, 111], [63, LEVEL.halo, 89]] as Vec3[]) {
+        const f = flight(0, team, 60, { from });
+        expect([team, ...from, f.put]).toEqual([team, ...from, false]);
+        expect(f.hard).toBeLessThanOrEqual(FALL_SAFE);
+        expect(f.seconds).toBeLessThan(40);
+      }
+    }
+  });
 
   it('carries the flag home from the other camp by the quickest way, unhurt, whatever its own route', () => {
     for (const team of [0, 1]) {

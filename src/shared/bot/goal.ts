@@ -32,6 +32,11 @@ import { round, squad } from './team';
 import type { Intent, Seen, Sight } from './types';
 
 export class BotGoal extends BotCombat {
+  /** The power-up it went for at its last look, and those it gave up for this life (boon()). */
+  protected sought: Vec3 | undefined;
+
+  protected waived = new Set<Vec3>();
+
   /**
    * Whether the flak rack at `rack` lies on the attacker's way (the user, 2026-12-01: its detours
    * cost the flags taken): within FLAK_WAY metres of path, no more than FLAK_OFF metres longer than
@@ -232,14 +237,28 @@ export class BotGoal extends BotCombat {
    */
   protected boon(s: Sight): Vec3 | undefined {
     const p = s.me.state;
+    const boons = this.climbs ? (s.boons ?? []) : [];
+    // One taken since is a new one when it comes back.
+    for (const q of this.waived) {
+      if (!boons.includes(q)) {
+        this.waived.delete(q);
+      }
+    }
     let best: Vec3 | undefined;
     let nearest = BOON;
-    for (const q of this.climbs ? (s.boons ?? []) : []) {
+    for (const q of boons) {
       const d = flat(p.x, p.z, q[0], q[2]);
-      if (d < nearest) {
+      if (d < nearest && !this.waived.has(q)) {
         [best, nearest] = [q, d];
       }
     }
+    // Its way there led it out of BOON: it gives that one up for this life, or it would turn back
+    // at the edge of BOON, again and again (#713: the xenomorph at the Sword's run-up, 45 m under
+    // the Halo's double damage, never leapt).
+    if (this.sought && this.sought !== best && boons.includes(this.sought)) {
+      this.waived.add(this.sought);
+    }
+    this.sought = best;
     if (best) {
       this.why = 'boon';
     }

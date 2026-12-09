@@ -1,0 +1,19 @@
+// Landfall's fixed cameras (the beach: the sea at x 0, the shore line at x 30 where the bed meets
+// the water level y 0, the bed falling 0.1 m a metre out to sea; the wreck along z 125, y up):
+// never moved to flatter a result; add a camera under a new name instead. Eyes stand 1.6 m over
+// the feet, as a runner's: on the wet sand or wading knee-deep.
+const free = (eye, at, fov = 75) => ({ eye, at, fov });
+
+export default {
+  kind: 'map',
+  page: { map: 'landfall' },
+  cams: {
+    // Wading at 0.4 m deep, looking down into the water a few metres ahead: the seabed close.
+    wade: free([26, 1.2, 60], [21, -0.7, 56]),
+    // On the wet sand at the shore line, looking down along the waterline and the first shallows.
+    shore: free([31, 1.7, 72], [25, -0.5, 64]),
+    // Ankle-deep at the shore line, across the shallows out to where the bed is lost in the blue.
+    shallows: free([28, 1.5, 40], [10, -1.3, 62]),
+  },
+  defaults: ['wade', 'shore', 'shallows'],
+};

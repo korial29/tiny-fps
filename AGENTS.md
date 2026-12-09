@@ -92,8 +92,12 @@ The architecture refactor ([plan](docs/REFACTOR.md)) adds six rules:
   and [Seraphfall](docs/SERAPH.md) (the parkour level).
 - **Bots and combat.** See [bots](docs/BOTS.md) for decision-making and
   benchmarks. Judge a bot change on 12 bot-only matches of 8 minutes against
-  master, on the affected map only (`BOTMATCH=12 BOTMATCH_MINUTES=8`); go to
-  24 only when the gap is within the noise and the decision depends on it. See [weapons](docs/WEAPON.md) for combat and
+  master, on the affected map only (`BOTMATCH_MINUTES=8`): start with 6
+  matches and stop when the gap in captures is clear (twice its noise, or one
+  side wins every match), else go to 12 (`BOTMATCH=12`); go to 24 only when
+  the gap is within the noise and the decision depends on it. Judge on
+  captures, flags and falls a match, not on wins (see
+  [how a change is judged](docs/BOTS.md#how-a-change-is-judged)). See [weapons](docs/WEAPON.md) for combat and
   [Hunter](docs/HUNTER.md) for that class. A new weapon gets its rack on
   every map in `MAPS` (`src/shared/maps.ts`) in the same PR, for both
   teams, mirrored as the map's other racks. The test over `MAPS` fails on a

@@ -191,6 +191,7 @@ export const createNet = (
           }
           if (beat.kind == 'start') {
             hud.frags(0);
+            hud.hurtArcs(0, 0, 0, 0, false);
             // A new match: everyone is back at a spawn, facing the way his team's spawns do.
             [ctl.yaw, ctl.pitch] = [world.def.teams[sideOf(st.you.team)].spawns[0][3], 0];
           }
@@ -372,6 +373,8 @@ export const createNet = (
       audio.say(announcer.end(score, st.you.team));
     } else if (m?.t == 'full') {
       st.msg = 'Room is full';
+    } else if (m?.t == 'hurt') {
+      hud.hurtFrom(m.x, m.z);
     } else if (m?.t == 'bot') {
       botcam.take(m);
     }

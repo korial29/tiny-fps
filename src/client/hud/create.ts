@@ -10,6 +10,7 @@ import { FLAK_LOAD } from '../../shared/flak/constants';
 import { ROCKET_TUBES } from '../../shared/rocket/constants';
 import { TEAM_NAME, VEHICLE } from '../../shared/constants/core';
 import { SHIP } from '../../shared/ship/constants';
+import { createHurtDir } from './hurtdir/view';
 import { createBoard } from '../deathmatch/board';
 import { isFfa, isNeutral, teamColor, waveOf } from '../survival/look';
 import { FLAG } from '../../shared/types';
@@ -94,6 +95,7 @@ export const createHud = (
   const banner = one('output');
   const [prompt, act, meter, speed] = ['samp', 'samp span', 'cite', 'cite span'].map(t => one(t));
   const vignette = one('u');
+  const hurtDir = createHurtDir(screen);
   const light = one('sup');
   const smoked = one('u.s');
   const rim = one('del');
@@ -201,6 +203,8 @@ export const createHud = (
         vignette.style.opacity = v;
       }
     },
+    hurtFrom: hurtDir.hit,
+    hurtArcs: hurtDir.frame,
     haze(smoke) {
       const v = smoke < 0.01 ? '' : `${Math.min(1, smoke).toFixed(2)}`;
       if (smoked.style.opacity != v) {

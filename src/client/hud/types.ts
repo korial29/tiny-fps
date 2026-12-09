@@ -63,6 +63,10 @@ export interface Hud {
   visor(on: boolean): void;
   /** The red vignette of a tackle, 0 (none) to 1 (full). */
   hurt(level: number): void;
+  /** An enemy at (`sx`, `sz`) hit the own player: a red arc round the crosshair points to him. */
+  hurtFrom(sx: number, sz: number): void;
+  /** Each frame: ages the damage arcs and turns them to the own place and look; `alive` false drops them. */
+  hurtArcs(dt: number, x: number, z: number, yaw: number, alive: boolean): void;
   /** Whether a double damage runs on the own player: a red word over the health. */
   fury(on: boolean): void;
   /** The orbital strike's light over the view, 0 (none) to 1 (all white), over the down screen. */

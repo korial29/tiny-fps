@@ -68,6 +68,12 @@ export type ServerText =
    * when it is the match's first. Not sent for a fall, an own blast or after the match.
    */
   | { t: 'frag'; by: number; who: number; how: number; n: number; first?: true }
+  /**
+   * The receiver took damage from another player, who stood at (`x`, `z`) in metres, rounded to 0.1,
+   * when it landed: the HUD points its damage arcs there. Sent to the victim alone, never for a fall,
+   * an own blast or a hit with no attacker. Presentation only.
+   */
+  | { t: 'hurt'; x: number; z: number }
   /** The match is over: the final captures of red and blue, and every player's result. */
   | {
       t: 'end';

@@ -141,6 +141,17 @@ export const harming = {
     hp = this.bite(by, hp) * (by && by !== foe && by.state.fury ? 2 : 1);
     const armor = foe.state.armor ?? 0;
     foe.state.armor = Math.max(0, armor - hp);
+    // The victim alone is told where the hit came from, for the damage arcs of his HUD. A fall, a
+    // fire with no owner and the station have no `by`; an own blast is no direction.
+    if (by && by !== foe && hp > 0) {
+      foe.conn.send(
+        JSON.stringify({
+          t: 'hurt',
+          x: Math.round(by.state.x * 10) / 10,
+          z: Math.round(by.state.z * 10) / 10,
+        } satisfies ServerText),
+      );
+    }
     if ((foe.state.hp -= Math.max(0, hp - armor)) > 0) {
       return false;
     }

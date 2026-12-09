@@ -304,6 +304,20 @@ describe('Room: frags', () => {
     expect(frags(c)).toEqual([{ t: 'frag', by: 1, who: 0, how: FRAG.GUN, n: 1, first: true }]);
   });
 
+  it('tells the victim alone where the damage came from, never for a fall or his own blast', () => {
+    const { room, a, b, c } = trio();
+    const hurts = (p: Peer) => p.texts.filter(m => m.t === 'hurt');
+    const [pa, pb] = [a, b].map(p => room['peers'].get(p)!);
+    room['harm'](pa, 1);
+    room['harm'](pa, 1, pa);
+    expect(hurts(a)).toEqual([]);
+    room['harm'](pa, 1, pb);
+    expect(hurts(a)).toEqual([
+      { t: 'hurt', x: Math.round(pb.state.x * 10) / 10, z: Math.round(pb.state.z * 10) / 10 },
+    ]);
+    expect([hurts(b), hurts(c)]).toEqual([[], []]);
+  });
+
   it('puts the frags in the end of the match, and the next counts from nothing', () => {
     const { room, a, b, kill, frags } = trio();
     kill(b, a);

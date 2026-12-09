@@ -371,6 +371,10 @@ describe('createHud', () => {
           expect(HUD_CSS).toContain('i.hv{pointer-events:none;');
           continue;
         }
+        if (el.matches('div.hd')) {
+          expect(HUD_CSS).toContain('div.hd{pointer-events:none;');
+          continue;
+        }
         expect(tags).toContain(el.tagName.toLowerCase());
       }
       // But the host's map buttons.

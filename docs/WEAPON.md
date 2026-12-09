@@ -1469,3 +1469,26 @@ asset taken. Builders in `src/client/gun/plasma/` (`body.ts`, `flank.ts`, `prism
   own shots stops for 140 ms (`cooled()` in `combat/pistol.ts`, `cooled` in `combat/state.ts`).
 - Render: `npm run shots -- --target pistol --cams plasmatop,plasmadeck,plasmaside,gunfp,gunfoe --ref 15626bec`
   and `npm run shots -- --target reload --cams reloadfp --frames 100 --warmup 57 --ref 15626bec`.
+## Headshots (the user, 2026-12-09)
+
+- An aimed hit on the head does `HEADSHOT` (2) times the damage. The head is the
+  impact at or over `SHOULDERS` (0.78) of the victim's height above his feet,
+  the band a xenomorph's burst head already used: `headHit()` in
+  `src/shared/survival/limbs.ts`, on the same body cylinder.
+- Aimed shots only (`aimedKind()` in `src/shared/room/shots.ts`): the pistol's
+  plasma, plain and charged (the Hunter's too), the Hunter's harpoon and disc,
+  the vehicles' bolts, the ninja's shuriken and arrows, and the rail gun, whose
+  drain runs twice as fast while the bolt holds the head (where the shooter drew
+  him). A laser rifle round on the head counts `HEADSHOT` toward `RIFLE_HITS`.
+  Not the blasts (rockets, grenades, bombs), the flak's shards and pellets, the
+  blades, fists, claws and arcs, the kusarigama's chain (its grip never takes
+  the last point) or a ball sent back by a katana.
+- The host tells the shooter alone with the text `{"t":"head"}` (12 bytes, only
+  on a headshot, before any frag it makes): his crosshair's marker shows amber
+  for `HEAD_MS` and `SOUND.HEAD_HIT` plays over the plain `HIT`. A kill's
+  marker shows over it. Presentation only: no prediction, no snapshot field.
+- Bots aim `Persona.head` of their shots at the middle of the head band, the
+  rest at the chest: `HEAD_NOVICE` 0.15 at skill 0 to `HEAD_GODLIKE` 0.5 at 7,
+  about 0.35 at the default skill 4 (`src/shared/bot/constants.ts`). `heads()`
+  is a fixed hash of the bot and its shot count, apart from `fails()`, so it
+  draws none of the bot's rolls.

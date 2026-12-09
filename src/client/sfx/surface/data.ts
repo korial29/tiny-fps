@@ -70,3 +70,42 @@ export const LANDING = {
   STEP_RATE: 0.85,
   STEP_DB: [-4, 2],
 } as const;
+
+/**
+ * What a shot that bursts on the world sounds on (hit.ts, combat/impact.ts; the user, 2026-12-09:
+ * an impact by the material hit): the SURFACE groups, and water after them.
+ */
+export const IMPACT = {
+  /** surfaceHit()'s answer for a burst at or under the sea's surface: an index after SURFACE's. */
+  WATER: 7,
+  /** A burst this far (m) over the water's surface still splashes in it: the ball's radius and a ripple. */
+  WET: 0.15,
+  /** How deep (m) behind the face, against its normal, the struck brush is looked for. */
+  BEHIND: 0.02,
+  /** The slack (m) of the box test round each brush: the face point is a ray's, not exact. */
+  SLACK: 0.01,
+  /** A face whose normal's y is over this is a top (Brush.top's texture); under it a side. */
+  UP: 0.7,
+  /** The sound, its dB and its pitch, by surfaceHit()'s answer: SURFACE order, then WATER. */
+  OF: [
+    [SOUND.IMPACT_STONE, 0, 1],
+    [SOUND.IMPACT_METAL, -1, 1],
+    [SOUND.IMPACT_WOOD, 0, 1],
+    [SOUND.IMPACT_GLASS, -1, 1],
+    [SOUND.IMPACT_SOFT, -1, 1],
+    [SOUND.IMPACT_SAND, -1, 1],
+    // The moon's dust: sand's puff pitched up, finer and drier.
+    [SOUND.IMPACT_SAND, -2, 1.25],
+    // The sea: a soft wade, low, under the plasma's own splash.
+    [SOUND.WADE, -6, 1.15],
+  ] as readonly (readonly [number, number, number])[],
+  /** Each sound's pitch is off by up to this much either way (±6 %), from a counter: no drone. */
+  PITCH: 0.06,
+  /** Seconds between two impacts of one material: a shotgun spread is one hit, not eight stacked. */
+  GAP: 0.03,
+  /** The dB added to the plasma ball's SPLASH when it burst on a face: it leaves room for the impact. */
+  SPLASH_ON_FACE: -2,
+  /** The dB added to a flak shard's and a pellet's impact, under their ping (a pellet's lower: eight land at once). */
+  SHARD: -4,
+  PELLET: -7,
+} as const;

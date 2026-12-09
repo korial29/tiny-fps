@@ -6,7 +6,12 @@ import type { Audio } from '../sfx/audio';
 import type { Burst } from './balls';
 import type { Tracer } from '../beams';
 import type { Vec3 } from '../mesh';
+import type { World } from '../../shared/world';
+import { surface } from '../melt';
 import { SOUND } from '../sfx/sounds';
+import { IMPACT, SURFACE } from '../sfx/surface/data';
+import { impact } from './impact';
+import type { Struck } from './impact';
 import { arms } from '../weapons/kit';
 
 /** Whether a shot of the flak shotgun that put `n` balls in the air was both barrels' pellets (STRIKE.BUCK), not one barrel's shards. */
@@ -58,16 +63,20 @@ const PING_GAP = 0.04;
 
 /**
  * The flak shotgun's shards and pellets where they bounced (`bounces`) and burst (`bursts`): steel
- * sparks and a pinpoint of light (Tracer.ricochet()), a metallic ping now and then. Returns the
- * bursts that are not the flak shotgun's, for the others' effects.
+ * sparks and a pinpoint of light (Tracer.ricochet()), a metallic ping now and then; a burst on a
+ * face of `world` heard by its material too (`struck` keeps them apart), under the ping, which it
+ * replaces on metal (both ring). Returns the bursts that are not the flak shotgun's, for the
+ * others' effects.
  */
 export const landed = (
+  world: World,
   tracer: Partial<Pick<Tracer, 'ricochet' | 'streak'>>,
   audio: Pick<Audio, 'play'>,
   bounces: Vec3[],
   bursts: Burst[],
   now: number,
   last: { ping: number; n: number },
+  struck: Struck,
 ): Burst[] => {
   // Each ping a little off the last one's pitch, so that they do not drone.
   const ping = (at: Vec3, db: number) => {
@@ -90,7 +99,14 @@ export const landed = (
       if (b[1] === FLAK_PELLET && (from || d)) {
         tracer.streak?.(from ?? ([0, 1, 2].map(i => at[i] - d![i] * STREAK_LEN) as Vec3), at);
       }
-      ping(b[0], b[1] === FLAK_SHARD ? -8 : -12);
+      const shard = b[1] === FLAK_SHARD;
+      const face = d && surface(world, at, d);
+      const m = face
+        ? impact(world, audio, face, now, struck, shard ? IMPACT.SHARD : IMPACT.PELLET)
+        : -1;
+      if (m !== SURFACE.METAL) {
+        ping(at, shard ? -8 : -12);
+      }
     } else {
       rest.push(b);
     }

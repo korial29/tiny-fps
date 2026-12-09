@@ -79,10 +79,19 @@ export const flight = (
   tracer.orbs(onHook(orbs, me ? [me, ...others] : others));
   ticked(tracer, audio, rate);
   // The flak shotgun's shards and pellets bouncing and bursting: sparks and pings.
-  const bursts = landed(tracer, audio, balls.bounced?.() ?? [], flown, now, s.pinged);
+  const bursts = landed(
+    world,
+    tracer,
+    audio,
+    balls.bounced?.() ?? [],
+    flown,
+    now,
+    s.pinged,
+    s.struck,
+  );
   // The shoulder cannon's balls that struck: a thunderclap's shock where each did.
   for (const at of tracer.landed()) {
     audio.play(SOUND.HUNTER_SHOCK, at, 1.5, rate());
   }
-  burstAll(world, audio, tracer, fx, me, bursts, rate);
+  burstAll(world, audio, tracer, fx, me, bursts, rate, now, s.struck);
 };

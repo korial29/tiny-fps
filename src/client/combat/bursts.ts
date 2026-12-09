@@ -12,8 +12,14 @@ import type { Effects } from '../play/effects';
 import { exploded } from './rocket';
 import { surface } from '../melt';
 import { SOUND } from '../sfx/sounds';
+import { IMPACT } from '../sfx/surface/data';
+import { impact } from './impact';
+import type { Struck } from './impact';
 
-/** Each of `bursts` where it burst, the own player `me` shaken by a grenade near him. */
+/**
+ * Each of `bursts` where it burst, the own player `me` shaken by a grenade near him; a plasma ball
+ * on a face heard by its material too, at `now` (ms), as `struck` keeps them apart.
+ */
 export const burstAll = (
   world: World,
   audio: Pick<Audio, 'play'>,
@@ -22,6 +28,8 @@ export const burstAll = (
   me: PlayerState | undefined,
   bursts: Burst[],
   rate: () => number,
+  now: number,
+  struck: Struck,
 ) => {
   let rockets = 0;
   // The laser rifle's (power 0) burst red, with a deeper, louder thud.
@@ -58,7 +66,13 @@ export const burstAll = (
       audio.play(SOUND.HARPOON_HIT, at, 0.5, rate());
       continue;
     }
-    tracer.burst(at, !k, false, d && surface(world, at, d), gold);
-    audio.play(SOUND.SPLASH, at, k ? 0 : 2.3, k ? 1 : 0.6);
+    // On a face, the plasma's pop a little lower, under the material's impact (none on a body or in
+    // the air).
+    const face = d && surface(world, at, d);
+    tracer.burst(at, !k, false, face, gold);
+    audio.play(SOUND.SPLASH, at, (k ? 0 : 2.3) + (face ? IMPACT.SPLASH_ON_FACE : 0), k ? 1 : 0.6);
+    if (face) {
+      impact(world, audio, face, now, struck);
+    }
   }
 };

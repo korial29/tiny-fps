@@ -11,6 +11,8 @@ import type { Hud } from '../hud/types';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
 import { createCues } from './cues';
+import { struck } from './impact';
+import type { Struck } from './impact';
 import type { Blade } from './types';
 import type { firsts } from '../gun/reload';
 import { arms } from '../weapons/kit';
@@ -73,6 +75,8 @@ export interface CombatState {
   thrown: number[];
   /** When a flak shard's ping was last heard (ms), and how many. */
   pinged: { ping: number; n: number };
+  /** When each material's impact was last heard (combat/impact.ts). */
+  struck: Struck;
   before: PlayerState | undefined;
   /** When the own runner fell, by performance.now(); 0 while he is up. */
   fellAt: number;
@@ -168,6 +172,7 @@ export const createState = (
     pending: [],
     thrown: [],
     pinged: { ping: -Infinity, n: 0 },
+    struck: struck(),
     before: undefined,
     fellAt: 0,
     held: false,

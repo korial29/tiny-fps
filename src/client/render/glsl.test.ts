@@ -5,6 +5,7 @@ import { MAPS } from '../../shared/maps';
 import { TEX } from '../../shared/types';
 import { TWILL } from '../mesh';
 import { VISION_PIXEL } from './shader/pieces';
+import { MIRROR_BOXES, mirrorBoxes, mirrors } from './shader/mirrors';
 import { FOG_CLIMB, FOG_FAR, FOG_RISE, fogDepth, frag, POST_FRAG } from '../render';
 import { fragAs, shaded } from '../../../test/shaders';
 
@@ -263,5 +264,30 @@ describe('the vision loop in the shader', () => {
     expect(size).toBe('16');
     expect(VISION_PIXEL).toContain(`for(int i=0;i<${size};i++){if(i>=Vn-1)break;`);
     expect(VISION_PIXEL).not.toMatch(/for\(int i=0;i<Vn/);
+  });
+});
+
+describe('the mirror loop in the shader', () => {
+  it('is bounded by the constant MIRROR_BOXES, breaking at Bn, not bounded by the uniform', () => {
+    expect(FRAG).toContain(`for(int j=0;j<${MIRROR_BOXES};j++){if(j>=Bn)break;`);
+    expect(FRAG).not.toMatch(/for\(int j=0;j<Bn/);
+  });
+
+  it('runs to at least the most boxes any mirrored map uploads, sampled every 2 m over its plan', () => {
+    let most = 0;
+    for (const def of Object.values(MAPS)) {
+      const brushes = def.brushes ?? [];
+      if (!mirrors(brushes)) continue;
+      const x0 = Math.min(...brushes.map(b => b.min[0])),
+        x1 = Math.max(...brushes.map(b => b.max[0]));
+      const z0 = Math.min(...brushes.map(b => b.min[2])),
+        z1 = Math.max(...brushes.map(b => b.max[2]));
+      for (let x = x0; x <= x1; x += 2) {
+        for (let z = z0; z <= z1; z += 2) most = Math.max(most, mirrorBoxes(brushes, x, z).length);
+      }
+    }
+    // 142 on Highline (2026-12-09); the cut at MIRROR_BOXES in mirrorBoxes() never drops a box.
+    expect(most).toBeGreaterThan(0);
+    expect(most).toBeLessThan(MIRROR_BOXES);
   });
 });

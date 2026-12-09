@@ -1,4 +1,5 @@
 import { TEX } from '../../../shared/types';
+import { MIRROR_BOXES } from './mirrors';
 import { BRUSH_GLSL, BRUSH_HL, BRUSH_MIRROR, WOOD_GLSL } from '../../gun/flak/glsl';
 import { SATIN_GLSL, WOOD_GLSL as RISER_WOOD_GLSL } from '../../ninja/glsl';
 import {
@@ -105,14 +106,15 @@ export const MIRROR_NEAR = [30, 55];
 // albedo), and rt() finds the nearest box on a ray: its distance (1e4: none), its row and the face's normal.
 // mw is what the reflection weighs on a pixel: the glass 30 to 100 %, the steel 20 to 70 %, more at a grazing
 // angle. mf keeps it near the eye, fading out by MIRROR_NEAR[1] m: the skyline's glass is far and flat, and would
-// trace a ray a pixel for nothing.
+// trace a ray a pixel for nothing. rt() loops to the constant MIRROR_BOXES, the most rows the upload sends, and
+// breaks at Bn: a loop bounded by the uniform cost up to 28 ms a frame on Metal (#612, the vision's loop).
 export const frag = (d: Decor) => `#version 300 es
 ${HEAD}${FADE_FRAG_HEAD}#ifdef PRINTS
 uniform sampler2D Fp;uniform vec2 Fc;
 #endif
 #ifdef MIRROR
 uniform highp sampler2D Bx;uniform int Bn;
-float rt(vec3 o,vec3 d,out int i,out vec3 n){vec3 q=1./d;float b=1e4;i=-1;n=vec3(0);for(int j=0;j<Bn;j++){vec3 a=(texelFetch(Bx,ivec2(0,j),0).xyz-o)*q,e=(texelFetch(Bx,ivec2(1,j),0).xyz-o)*q,u=min(a,e),v=max(a,e);float s=max(max(u.x,u.y),u.z);if(s>0.&&s<b&&min(min(v.x,v.y),v.z)>=s){b=s;i=j;n=-sign(d)*step(u.yzx,u.xyz)*step(u.zxy,u.xyz);}}return b;}
+float rt(vec3 o,vec3 d,out int i,out vec3 n){vec3 q=1./d;float b=1e4;i=-1;n=vec3(0);for(int j=0;j<${MIRROR_BOXES};j++){if(j>=Bn)break;vec3 a=(texelFetch(Bx,ivec2(0,j),0).xyz-o)*q,e=(texelFetch(Bx,ivec2(1,j),0).xyz-o)*q,u=min(a,e),v=max(a,e);float s=max(max(u.x,u.y),u.z);if(s>0.&&s<b&&min(min(v.x,v.y),v.z)>=s){b=s;i=j;n=-sign(d)*step(u.yzx,u.xyz)*step(u.zxy,u.xyz);}}return b;}
 #endif
 #ifdef DEPTH
 void main(){if(C.z<-2.5||(C.z<-1.3595&&C.z>-1.3895))discard;

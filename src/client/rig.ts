@@ -97,14 +97,19 @@ export const SKELETON = { MAN: BUILD.MALE, WOMAN: BUILD.FEMALE, XENO: 2 } as con
  * standing, after a reference sculpt): the man's, its upper arms XENO_ARM and its forearms
  * XENO_FORE times as long, each along the man's bone, so every bone's way is the man's.
  */
-export const [XENO_ARM, XENO_FORE] = [1.07, 1.3];
+// Matched to a reference picture's length ratios (2026-12-09: the upper arm about 0.15 of its
+// standing height, the forearm a little longer, 0.16, the fingertips near the knees; 1.07 and 1.3
+// before).
+export const [XENO_ARM, XENO_FORE] = [0.93, 1.12];
 /**
  * Its shins against the man's (the user, 2026-12-08, sixth pass, after the reference's legs: a
  * shorter shin slanting back to a high ankle, over a long metatarsal, FOOT_TIP in
  * xeno/data/limbs.ts). The gait's leg maths keeps the man's lengths: the prowl (soldier/prowl.ts)
  * reaches its legs again on any floor.
  */
-export const XENO_SHIN = 0.72;
+// 0.8 on 2026-12-09 (a reference picture's ratios: the shin about 0.19 of its height over a
+// metatarsal of 0.12; 0.72 before).
+export const XENO_SHIN = 0.8;
 /**
  * How much further out its shoulder joints are than the man's, metres (the user, 2026-12-08: "I
  * feel the arms should be shifted outward; in fact they are sunk too far into the body"): the
@@ -112,7 +117,19 @@ export const XENO_SHIN = 0.72;
  * on 20h (the user, 2026-12-08: "un peu moins écartés", a little less spread).
  */
 export const XENO_SHOULDER = 0.02;
+/**
+ * Its trunk against the man's, up the spine, the chest, the neck's root and the collarbones (a
+ * reference picture's ratios, 2026-12-09: the shoulder joint about 0.19 of its standing height over
+ * the hip's, the man's 0.27), and its neck bone against his, longer by what the trunk lost less
+ * what its higher hips gave (STAND_LIFT in xeno/data/stand.ts), so the crown stands as high as
+ * before (the hitbox's height).
+ */
+export const [XENO_TRUNK, XENO_NECK] = [0.72, 2.1];
 const REST_X: Vec3[] = REST.map(v => [...v] as Vec3);
+for (const j of [JOINT.SPINE, JOINT.CHEST, JOINT.NECK, JOINT.CLAVICLE_L, JOINT.CLAVICLE_R]) {
+  REST_X[j] = [REST[j][0], REST[j][1] * XENO_TRUNK, REST[j][2]];
+}
+REST_X[JOINT.HEAD] = REST[JOINT.HEAD].map(v => v * XENO_NECK) as Vec3;
 REST_X[JOINT.ARM_R] = [REST[JOINT.ARM_R][0] + XENO_SHOULDER, 0, 0];
 REST_X[JOINT.ARM_L] = [REST[JOINT.ARM_L][0] - XENO_SHOULDER, 0, 0];
 for (const j of [JOINT.FOREARM_L, JOINT.FOREARM_R]) {

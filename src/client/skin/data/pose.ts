@@ -1,12 +1,13 @@
 // The woman's body and the posed skin as numbers (pose.ts retargets, relaxes and colours it):
 // metres on the man's rest mesh, scales against the man's.
 import type { Vec3 } from '../../mesh';
-import { XENO_ARM, XENO_FORE, XENO_SHIN } from '../../rig';
+import { XENO_ARM, XENO_FORE, XENO_NECK, XENO_SHIN, XENO_TRUNK } from '../../rig';
 
 /**
  * Per joint how the xenomorph's parts scale about it from the man's, as SCALE below (the user,
  * 2026-12-08: its own skeleton, longer arms; XENO_ARM in rig.ts): its upper arms and forearms
- * stretched along their bones, its shins shortened (XENO_SHIN), nothing else scaled.
+ * stretched along their bones, its shins shortened (XENO_SHIN), its trunk shortened and its neck
+ * lengthened (XENO_TRUNK, XENO_NECK), nothing else scaled.
  */
 export const SCALE_X: number[][] = (() => {
   const one = [1, 1, 1];
@@ -16,7 +17,12 @@ export const SCALE_X: number[][] = (() => {
   ];
   const side = [one, arm, fore, one];
   const leg = [one, [1, XENO_SHIN, 1], one, one];
-  return [one, one, one, one, one, ...side, ...side, ...leg, ...leg, arm, arm];
+  // Its trunk shorter and its neck longer (XENO_TRUNK, XENO_NECK, 2026-12-09).
+  const [trunk, neck] = [
+    [1, XENO_TRUNK, 1],
+    [1, XENO_NECK, 1],
+  ];
+  return [one, trunk, trunk, neck, one, ...side, ...side, ...leg, ...leg, arm, arm];
 })();
 
 /**

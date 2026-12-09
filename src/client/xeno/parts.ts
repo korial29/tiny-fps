@@ -18,6 +18,11 @@ import { folds } from './cheek';
 import { belly, hoses, teeth } from './mouth';
 import { CHITIN_X } from './data/common';
 import { LIFT, NECK } from './data/head';
+import { PEAK_ROOT } from './data/peak';
+import { lowered, squash } from './squash';
+
+/** Halfway up the tubes' roots on the chest joint (TUBES' first points): where they are lowered from. */
+const TUBES_Y = 0.095;
 
 /** A rigid piece made at the origin of its joint's frame, then only placed (store.ts). */
 export type Make = (o: Out, at: Vec3, q: Quat) => void;
@@ -67,16 +72,22 @@ export const partsOf = (lod: number): Part[] =>
       {
         key: `xeno chest ${lod}`,
         make: (o, a, q) => {
+          // Squashed onto its shorter trunk; the tubes and the spurs keep their shape, lowered
+          // with their roots (XENO_TRUNK, squash.ts).
+          const from = o.length;
           ribs(o, a, q, lod);
           clavicles(o, a, q, lod);
-          tubes(o, a, q, lod);
-          peaks(o, a, q);
+          squash(o, from, a, q);
+          tubes(o, lowered(a, q, TUBES_Y), q, lod);
+          peaks(o, lowered(a, q, PEAK_ROOT[1]), q);
         },
       },
       {
         key: `xeno spine ${lod}`,
         make: (o, a, q) => {
+          const from = o.length;
           ribs(o, a, q, lod, true);
+          squash(o, from, a, q);
         },
       },
       {

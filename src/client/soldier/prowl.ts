@@ -199,8 +199,10 @@ export const menace = (pose: Pose, bite = 0): Pose => {
   const X: Vec3 = [1, 0, 0];
   const rot = pose.rot.slice();
   // The spine, the chest, the neck and the head, joints in a row; a glory kill's bite (devour())
-  // draws the neck and the head back, then drives them down into the prey.
-  [-0.12, -0.1 - 0.3 * Math.abs(bite), 0.18 + bite, 0.08 + 0.6 * bite].forEach(
+  // draws the neck and the head back, then drives them down into the prey. The neck raised less
+  // and the head more on its longer neck (XENO_NECK in rig.ts, 2026-12-09; 0.18 and 0.08 before),
+  // the head still pushed forward and the face as it was.
+  [-0.12, -0.1 - 0.3 * Math.abs(bite), 0.08 + bite, 0.18 + 0.6 * bite].forEach(
     (v, i) => (rot[J.SPINE + i] = mul(rot[J.SPINE + i], axis(X, v))),
   );
   // About x alone, in the parent's frame: the two arms' frames are mirrored, so a turn about

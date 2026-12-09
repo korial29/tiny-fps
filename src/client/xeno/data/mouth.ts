@@ -121,11 +121,14 @@ export const FOLD_STEPS = [
  * (2026-12-08, the user: the neck far too long; the reference's is short, thick and corded; the
  * sky showed through the pipes under the jaw).
  */
+// Down the longer neck on 2026-12-09 (XENO_NECK in rig.ts, a reference picture's ratios): its end
+// 7 cm lower and 3 cm less far back, where it stood out behind the neck as a box ([0, -0.065,
+// 0.085] and [0, -0.1, 0.14] before).
 export const THROAT_COL: [Vec3[], number[]] = [
   [
     [0, -0.02, 0.045],
-    [0, -0.065, 0.085],
-    [0, -0.1, 0.14],
+    [0, -0.085, 0.085],
+    [0, -0.17, 0.11],
   ],
   [0.036, 0.04, 0.036],
 ];

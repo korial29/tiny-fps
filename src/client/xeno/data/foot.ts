@@ -43,7 +43,8 @@ export const RIDGE_AT = [0.22, 0.45, 0.68, 0.86];
 // view: the front edge one long concave arc, the back one convex). It replaces the plantar arch,
 // META_BOW, which bowed the bone toward its instep instead (0.022, 0.042 before the fourteenth).
 export const SHANK_BOW = 0.04;
-export const SHANK_LEN = 0.34;
+// 0.2 on 2026-12-09 with the shorter metatarsal (FOOT_TIP; 0.34 before).
+export const SHANK_LEN = 0.2;
 /**
  * How far the standing toe joint is tipped against the foot's (radians): the metatarsal, -z on its
  * joint, comes down onto the ball this much off the vertical of the level toes (prowl() in

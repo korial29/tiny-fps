@@ -5,6 +5,7 @@ import type { PlayerState } from '../../shared/types';
 import { JOINT as J, turn } from '../rig';
 import { animate } from '../soldier/animate';
 import { stance } from '../soldier/stance';
+import { SHANK_LEN } from './data/foot';
 import { FOOT_TIP } from './data/limbs';
 import { toes } from './foot';
 import { shankBow } from './shank';
@@ -14,9 +15,9 @@ describe('the xenomorph’s standing lower leg and foot', () => {
     // -z runs down the foot joint; none at the ankle, none past the segment's length.
     expect(shankBow(0)).toBeCloseTo(0, 9);
     expect(shankBow(-1)).toBeCloseTo(0, 9);
-    expect(shankBow(-0.17)).toBeLessThan(-0.02);
-    expect(shankBow(-0.1)).toBeLessThan(0);
-    expect(shankBow(-0.25)).toBeLessThan(0);
+    expect(shankBow(-SHANK_LEN / 2)).toBeLessThan(-0.02);
+    expect(shankBow(-SHANK_LEN * 0.3)).toBeLessThan(0);
+    expect(shankBow(-SHANK_LEN * 0.75)).toBeLessThan(0);
   });
 
   it('puts the tips of its claws on the floor, hooked at most 3 cm into it', () => {

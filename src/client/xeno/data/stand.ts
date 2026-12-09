@@ -10,7 +10,9 @@ export const STAND_EASE = 0.12;
 /** How much higher its hips stand, over the prowl's: the legs near straight. */
 // Higher on the third pass (2026-12-08: the knee read too far forward; 0.07 before); the knees a
 // little more flexed on the fifth (a predatory stance; 0.08 on the third).
-export const STAND_LIFT = 0.06;
+// 0.105 on 2026-12-09 (a reference picture's ratios: the hip joint about 0.54 of its standing
+// height, 0.52 before), on its shorter metatarsal (FOOT_TIP in data/limbs.ts).
+export const STAND_LIFT = 0.105;
 /**
  * The back's bends forward, over the prowl's, about each joint's x: the spine, the chest (the
  * hunch), the neck (the head ahead), then the head tipped back up to look ahead.

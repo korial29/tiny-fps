@@ -4,7 +4,9 @@ import type { Vec3 } from '../../mesh';
 /** Where the metatarsal (the foot) ends, from the ankle, in the foot joint's frame: longer than the rig's foot. */
 // Longer on the sixth pass (the user, 2026-12-08, after the reference's legs: a long metatarsal
 // standing a high ankle; [0, -0.035, -0.25] before), over a shorter shin (XENO_SHIN in rig.ts).
-export const FOOT_TIP: Vec3 = [0, -0.05, -0.4];
+// Shorter on 2026-12-09 (a reference picture's ratios: the metatarsal about 0.12 of its standing
+// height, the heel's joint low; [0, -0.05, -0.4] before), over a longer shin.
+export const FOOT_TIP: Vec3 = [0, -0.035, -0.23];
 /**
  * How much thicker the metatarsal is than it was, its tendons spread over it as far (the user,
  * 2026-12-08, sixth pass, after the reference's legs: a sinewy bone as thick as the shin, not a

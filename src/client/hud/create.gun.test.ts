@@ -23,6 +23,27 @@ describe('the gun on the HUD', () => {
   const ammo = () => screen.querySelector<HTMLElement>('dl')!;
   const count = () => screen.querySelector<HTMLElement>('data')!;
 
+  it('pulses the count and clicks dry once per shot when the magazine is low', () => {
+    const low = Math.floor(GUN_MAG / 4);
+    hud.vitals(HP_MAX, 40, false, false, -1, false, low + 1);
+    expect(ammo().classList.contains('z')).toBe(false);
+    expect(hud.dry?.()).toBe(false);
+    hud.vitals(HP_MAX, 39, false, false, -1, false, low);
+    expect(ammo().classList.contains('z')).toBe(true);
+    expect(hud.dry?.()).toBe(true);
+    expect(hud.dry?.()).toBe(false);
+    // A reload fills it again: no cue, no pulse.
+    hud.vitals(HP_MAX, 39, false, false, -1, false, GUN_MAG);
+    expect(ammo().classList.contains('z')).toBe(false);
+    expect(hud.dry?.()).toBe(false);
+    // The last round clicks too, and an empty magazine shows its own red instead of the pulse.
+    hud.vitals(HP_MAX, 1, false, false, -1, false, 1);
+    hud.dry?.();
+    hud.vitals(HP_MAX, 0, false, false, -1, false, 0);
+    expect(hud.dry?.()).toBe(true);
+    expect(ammo().classList.contains('z')).toBe(false);
+  });
+
   it('shows the health as HP_MAX pips, the empty ones outlined', () => {
     expect(pips()).toHaveLength(HP_MAX);
     hud.vitals(HP_MAX, -1);

@@ -221,7 +221,7 @@ export const HUD_CSS =
   `dl.h0 .h :nth-child(1),dl.h1 .h :nth-child(2),dl.h2 .h :nth-child(3),dl.h3 .h :nth-child(4),dl.h4 .h :nth-child(5){display:inline}` +
   `dl.h0 svg.h{fill:#8ef}dl.h1 svg.h{fill:#dcb27a}dl.h2 svg.h{fill:#f65}dl.h3 svg.h{fill:#cde}dl.h4 svg.h{fill:#f65}` +
   `dl small{position:absolute;bottom:100%;right:0;display:flex;gap:10px;font-size:11px;white-space:nowrap}dl kbd{font:inherit;opacity:.5}dl kbd.a{opacity:1}` +
-  `dl data{font:900 clamp(30px,5vw,46px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}dl.e data{color:#f66}` +
+  `dl data{font:900 clamp(30px,5vw,46px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}dl.e data{color:#f66}dl.z data{color:#fb4;animation:blink .35s steps(2) infinite alternate}` +
   `s{left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;` +
   `background:linear-gradient(45deg,#0000 44%,#fff 44% 56%,#0000 56%),linear-gradient(-45deg,#0000 44%,#fff 44% 56%,#0000 56%);` +
   `-webkit-mask:radial-gradient(#0000 6px,#000 7px);mask:radial-gradient(#0000 6px,#000 7px)}` +

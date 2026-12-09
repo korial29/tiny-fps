@@ -19,6 +19,7 @@ import { SHURIKEN_HAND, SMOKES } from '../../shared/ninja/constants';
 import { FH, FW, LOOK, PALETTE } from '../face/constants';
 import { sprite } from '../face/sprite';
 import { createSignal, scramble } from './signal';
+import { isLow, lowAt } from './low';
 import {
   BANNER_MS,
   COMM,
@@ -60,6 +61,9 @@ export const createHud = (
   const one = <T extends HTMLElement>(sel: string) => screen.querySelector<T>(sel)!;
   let lastVitals: Parameters<Hud['vitals']> | undefined;
   let lastRole = -1;
+  /** The weapon and rounds of the last count, and whether a shot just left a low magazine (dry()). */
+  let seen = ['', 0] as [string, number];
+  let dried = false;
   let mags = [GUN_MAG, RAIL_CAP, RIFLE_CLIP];
   const bar = one('nav');
   const [red, time, blue] = [...bar.querySelectorAll<HTMLElement>('span, time')];
@@ -210,6 +214,12 @@ export const createHud = (
         light.style.setProperty('--w', v && `${(100 * k).toFixed(1)}%`);
       }
     },
+    dry() {
+      const was = dried;
+      dried = false;
+      return was;
+    },
+
     vitals(...values) {
       const role = picked().role ?? -1;
       const hunter = role === ROLE.HUNTER;
@@ -295,6 +305,12 @@ export const createHud = (
                 ? SHURIKEN_HAND
                 : GUN_MAG
               : mags[0];
+      // A magazine down to a quarter pulses the count; each shot that leaves it so is dry() once.
+      const counted = !barrels && !cannon && !k && !fists && !railed && !flaked;
+      const gun = `${+rifled}${+sided}`;
+      ammo.classList.toggle('z', counted && isLow(m, size));
+      dried ||= counted && gun === seen[0] && m < seen[1] && m <= lowAt(size);
+      seen = [gun, m];
       // The rifle's grenades, or the ninja's smoke bombs.
       const bombs = ninja ? SMOKES : NADE_MAX;
       const dots = rifled ? `  ${'●'.repeat(nades)}${'○'.repeat(Math.max(bombs - nades, 0))}` : '';

@@ -83,6 +83,8 @@ export interface Hud {
    * `nades` left in its launcher as dots after the count, hollow for the ones spent. `armor` shows
    * as gold pips after the health's, only the ones he has.
    */
+  /** A shot just left the magazine in hand low or empty (a quarter of it, LOW_FRACTION): true once per shot. Absent in a stub. */
+  dry?(): boolean;
   vitals(
     hp: number,
     ammo: number,

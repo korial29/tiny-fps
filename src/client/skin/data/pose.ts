@@ -152,6 +152,13 @@ const arch = (h: number) =>
  * none down at the height [on the man's rest leg] over the knee.
  */
 export const THIGH_APART = [0.022, 0.14, 0.5];
+/**
+ * The thigh's muscles (the user, 2026-12-09: "more muscular, not a straight tube, the muscles
+ * curved shapes from top to bottom, thickest in the middle then thinner and thinner toward the
+ * knee"): [height of the swell on the man's rest leg, its half spread, its growth; the height and
+ * half spread of the taper over the knee, its share; how far the swell stands ahead, metres].
+ */
+export const THIGH_MASS = [0.73, 0.1, 0.2, 0.55, 0.06, 0.12, 0.012];
 export const LEG_SECTIONS: number[][] = [
   [0.9, 0.074, 0.004, 0.068, 0.1, 0.3],
   [0.85, 0.079, 0.004, 0.076, 0.104, 0.6],
@@ -174,7 +181,17 @@ export const LEG_SECTIONS: number[][] = [
   [0.15, 0.1, -0.015, 0.025, 0.032, 2],
 ].map(([h, x, z, rx, ...r]) => {
   const t = Math.min(Math.max((h - THIGH_APART[2]) / (0.9 - THIGH_APART[2]), 0), 1);
-  return [h, x + THIGH_APART[0] * t, z - arch(h), rx * (1 - THIGH_APART[1] * t), ...r];
+  const [c, w, grow, k, kw, thin, ahead] = THIGH_MASS;
+  const mass = 1 + grow * Math.exp(-(((h - c) / w) ** 2)) - thin * Math.exp(-(((h - k) / kw) ** 2));
+  const [rz, ...rest] = r;
+  return [
+    h,
+    x + THIGH_APART[0] * t,
+    z - arch(h) - ahead * Math.exp(-(((h - c) / w) ** 2)),
+    rx * (1 - THIGH_APART[1] * t) * mass,
+    rz * mass,
+    ...rest,
+  ];
 });
 /**
  * The muscles over the leg's sections (LEG_X's bulge): [height, its half spread; angle round from

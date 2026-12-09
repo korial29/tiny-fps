@@ -21,6 +21,7 @@ import { TAUNT_LATE } from './taunt';
 import { db } from '../sfx/audio';
 import { onBody } from '../combat/balls';
 import { tell } from '../ragdoll/blows';
+import { killFeedback } from '../combat/kill';
 import { beats, cues, say } from './beats';
 import { KILLCAM } from './killcam';
 import { WEAPON } from './input';
@@ -100,6 +101,8 @@ export interface NetDeps {
   label: (id: number, el: HTMLElement) => void;
   count: HTMLElement;
   beast: (id: number) => boolean;
+  /** A hit-stop of the drawn clock only, seconds (Melee.hold). */
+  stop?: (seconds: number) => void;
 }
 
 /** The socket's `onmessage`: the snapshots and the text messages of the host, applied to the match. */
@@ -125,6 +128,7 @@ export const createNet = (
     label,
     count,
     beast,
+    stop,
   }: NetDeps,
 ): NonNullable<SocketLike['onmessage']> => {
   return ({ data }) => {
@@ -336,6 +340,8 @@ export const createNet = (
         hud.ranking(rank(st.roster, st.frags.map), st.you.id);
       }
       if (m.by == st.you.id) {
+        // A gun's kill: its own marker and sound, apart from a plain hit's.
+        killFeedback(hud, audio, m, st.you.id, stop);
         hud.frags(m.n);
         const line = announcer.frag(m, st.you, performance.now() / 1000);
         hud.fragged(

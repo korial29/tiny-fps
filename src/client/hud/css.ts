@@ -225,6 +225,10 @@ export const HUD_CSS =
   `s{left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;` +
   `background:linear-gradient(45deg,#0000 44%,#fff 44% 56%,#0000 56%),linear-gradient(-45deg,#0000 44%,#fff 44% 56%,#0000 56%);` +
   `-webkit-mask:radial-gradient(#0000 6px,#000 7px);mask:radial-gradient(#0000 6px,#000 7px)}` +
+  // The own gun kill's marker: larger, thicker and red, readable on a light wall as on a dark one.
+  `s.k{width:44px;height:44px;margin:-22px 0 0 -22px;` +
+  `background:linear-gradient(45deg,#0000 43%,#ff3b2f 43% 57%,#0000 57%),linear-gradient(-45deg,#0000 43%,#ff3b2f 43% 57%,#0000 57%);` +
+  `-webkit-mask:radial-gradient(#0000 10px,#000 11px);mask:radial-gradient(#0000 10px,#000 11px)}` +
   `mark{inset:0;z-index:1;padding-top:30vh;text-align:center;color:#ddd;` +
   `background:radial-gradient(ellipse at center,#6668 0%,#4a0c0ce8 130%);backdrop-filter:grayscale(1)}` +
   `mark::first-line{font:900 clamp(30px,8vw,64px)/1 system-ui,sans-serif;letter-spacing:.24em}` +

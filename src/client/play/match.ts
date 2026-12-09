@@ -273,6 +273,8 @@ export const play = (
     label,
     count,
     beast,
+    // The own gun kill's hit-stop: the melee's drawn clock, never the steps.
+    stop: t => parts.melee.hold(t),
   });
 
   /** The frame's values, written over by its stages each frame. */

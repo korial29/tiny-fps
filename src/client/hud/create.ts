@@ -28,6 +28,7 @@ import {
   FEED_MS,
   FRAG_MS,
   HIT_MS,
+  KILL_MS,
   clock,
   height,
   warning,
@@ -391,10 +392,15 @@ export const createHud = (
         pen.putImageData(img, 0, 0);
       }
     },
-    hit() {
+    hit(kill = false) {
+      // A plain hit told while a kill's marker shows (the snapshot's hit after the frag) leaves it.
+      if (!kill && !marker.hidden && marker.classList.contains('k')) {
+        return;
+      }
       marker.hidden = false;
+      marker.classList.toggle('k', kill);
       clearTimeout(ticker);
-      ticker = setTimeout(() => (marker.hidden = true), HIT_MS);
+      ticker = setTimeout(() => (marker.hidden = true), kill ? KILL_MS : HIT_MS);
     },
     duel(lead, left = 0) {
       rope.toggleAttribute('hidden', lead === undefined);

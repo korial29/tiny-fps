@@ -5,7 +5,7 @@ import { ROLE } from '../../shared/kit';
 import { GUN_MAG, RIFLE_CLIP } from '../../shared/constants/guns';
 import { HP_MAX, SUPER_ARMOR, XENO_HP } from '../../shared/constants/health';
 import { HUD_CSS } from './css';
-import { HIT_MS } from './format';
+import { HIT_MS, KILL_MS } from './format';
 import { createHud } from './create';
 import type { Hud } from './types';
 
@@ -354,6 +354,23 @@ describe('the gun on the HUD', () => {
         /heavier weapons along the routes/,
       );
     });
+  });
+
+  it('shows a kill marker longer than a hit, which a plain hit does not cut short', () => {
+    const marker = screen.querySelector<HTMLElement>('s')!;
+    hud.hit(true);
+    expect([marker.hidden, marker.classList.contains('k')]).toEqual([false, true]);
+    // The snapshot's hit told after the frag leaves the kill's marker.
+    hud.hit();
+    expect(marker.classList.contains('k')).toBe(true);
+    vi.advanceTimersByTime(KILL_MS - 10);
+    expect(marker.hidden).toBe(false);
+    vi.advanceTimersByTime(20);
+    expect(marker.hidden).toBe(true);
+    // The next plain hit is a plain one again.
+    hud.hit();
+    expect([marker.hidden, marker.classList.contains('k')]).toEqual([false, false]);
+    vi.advanceTimersByTime(HIT_MS + 10);
   });
 
   it('flashes a hit marker on the crosshair for a moment, and again on the next hit', () => {

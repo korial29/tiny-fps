@@ -6,6 +6,12 @@ export const RELOADS = [
   [SOUND.POP, SOUND.SCREW, SOUND.SCREW, SOUND.SCREW],
 ];
 
+/**
+ * Seconds the drawn clock stands still at the own gun kill (2026-12-09): the melee's hit-stop
+ * (melee/constants.ts STOP), a little over a plain cut's, under a heavy one's.
+ */
+export const GUN_STOP = 0.06;
+
 /** Seconds between two crackles of a rail gun's bolt. */
 export const CRACKLE = 0.09;
 /** A bolt's buzz goes up and down 1.6 times a second, by 35 % of its pitch either way. */

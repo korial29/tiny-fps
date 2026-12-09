@@ -55,6 +55,8 @@ export const limp = (r: Runner, p: PlayerState, dt: number, world?: World) => {
         x.forEach((t, i) => (v[i] += (t - prev.pos[j][i]) / dt / s.pos.length)),
       );
     }
+    // No kick at the start: the killing weapon's throw along the shot is strike()'s, below,
+    // which gives each part of the body its share and keeps it under THROWN.
     l.rag = ragdoll(
       s,
       s.pos.map(() => [...v] as Vec3),

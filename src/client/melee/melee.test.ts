@@ -5,6 +5,7 @@ import { CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { createEffects } from '../play/effects';
 import { SOUND } from '../sfx/sounds';
+import { GUN_STOP } from '../combat/constants';
 import { HEAT, SCAR_LIFE, STOP, createHits, createMelee, createScars, heat, strokeOf } from '.';
 
 /** A swordsman at the origin facing +x, mid-cut, and a foe `d` metres ahead facing him. */
@@ -149,6 +150,25 @@ describe('the feedback of a landed blow', () => {
     expect(melee.clock(10_000)).toBeCloseTo(10_000 - STOP[0] * 1000, 6);
     fx.update(by, 0, 1 / 60);
     expect(fx.fov).toBeLessThan(0);
+  });
+
+  it('holds the drawn clock for a gun kill without holding the frames: the blows still land', () => {
+    const { played, melee } = setup();
+    const { by, foe } = pair();
+    melee.hold(GUN_STOP);
+    // The frames go on through the stop: a cut that lands in it is found and heard.
+    melee.frame(by, [foe], 1 / 60);
+    const landed = melee.frame({ ...by, hits: by.hits + 1 }, [{ ...foe, hp: foe.hp - 2 }], 1 / 60);
+    expect(landed.length).toBe(1);
+    expect(played).toEqual([SOUND.SLICE]);
+    // A stop already longer is not cut short; the gun kill's alone lasts GUN_STOP.
+    const other = setup().melee;
+    other.hold(GUN_STOP);
+    other.hold(GUN_STOP / 2);
+    for (let i = 0; i < 10; i++) {
+      other.frame(undefined, [], 1 / 60);
+    }
+    expect(other.clock(10_000)).toBeCloseTo(10_000 - GUN_STOP * 1000, 6);
   });
 
   it("booms on a kill and crunches on a severed limb; another's blow neither stops the clock nor shakes", () => {

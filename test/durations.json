@@ -44,6 +44,7 @@
   "src/client/combat/create.vitals.test.ts": 0,
   "src/client/combat/events.test.ts": 0,
   "src/client/combat/grapple.test.ts": 0,
+  "src/client/combat/kill.test.ts": 0,
   "src/client/combat/rocket.test.ts": 0,
   "src/client/combat/sound-levels.test.ts": 0,
   "src/client/craft/craft.test.ts": 0.7,

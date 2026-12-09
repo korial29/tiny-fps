@@ -25,6 +25,11 @@ export interface Melee {
   frame(me: PlayerState | undefined, others: PlayerState[], dt: number): Landed[];
   /** The clock to draw with, ms: `now`, held still through a hit-stop. */
   clock(now: number): number;
+  /**
+   * A hit-stop of `seconds` from elsewhere (an own gun kill, combat/kill.ts): only the drawn clock
+   * stands still; the steps, the prediction and the input go on.
+   */
+  hold(seconds: number): void;
   /** Appends the scars of the runners drawn. */
   draw(out: Out, players: PlayerState[]): void;
 }
@@ -91,6 +96,9 @@ export const createMelee = (
     },
     clock(now) {
       return now - lag;
+    },
+    hold(seconds) {
+      stop = Math.max(stop, seconds);
     },
     draw(out, players) {
       scars.draw(out, players);

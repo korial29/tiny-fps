@@ -105,6 +105,13 @@ export const HARPOON_R = 0.08;
  * it hits, nothing for the chest (pieceOf()), no longer all of them.
  */
 export const HARPOON_HP = Infinity;
+/**
+ * What an aimed shot's hit on the head (survival/limbs.ts's headHit()) multiplies its damage by (the
+ * user, 2026-12-09): the pistols' plasma, the laser rifle's rounds (a head hit counts HEADSHOT toward
+ * RIFLE_HITS), the rail gun's bolt, the Hunter's harpoon and disc, the vehicles' bolts and the
+ * ninja's shuriken and arrows. Never a blast, a flak shard or pellet, a blade or an arc.
+ */
+export const HEADSHOT = 2;
 /** Ball.power values for a Hunter's returning disc (outbound, then returning). */
 export const DISK = 9;
 export const DISK_RETURN = 10;

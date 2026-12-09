@@ -2,7 +2,7 @@
 import { cutOf } from '../src/shared/blade';
 import { AMMO_MAX, RAIL_MAX } from '../src/shared/constants/guns';
 import { CUTS } from '../src/shared/constants/blade';
-import { SNAP_EVERY } from '../src/shared/constants/core';
+import { EYE, SNAP_EVERY } from '../src/shared/constants/core';
 import { STILL } from '../src/shared/physics';
 import { decodeSnapshot } from '../src/shared/protocol/decode';
 import { encodeInput } from '../src/shared/protocol/input';
@@ -173,6 +173,15 @@ export const match = (rules: Partial<Rules> = {}, def = ARENA) => {
   };
   return api;
 };
+
+/**
+ * The look of a standing player at a standing enemy `d` metres ahead on the slab: at his chest, under
+ * the head band of a headshot (HEADSHOT), where a level look from the eye would hit his head.
+ */
+export const chest = (d: number, look: Look = {}): Look => ({
+  ...look,
+  pitch: Math.atan2(1.1 - EYE, d),
+});
 
 export const GUN = { ammo: AMMO_MAX };
 export const RAILGUN = { rail: RAIL_MAX };

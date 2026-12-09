@@ -88,6 +88,11 @@ export type ServerText =
    * an own blast or a hit with no attacker. Presentation only.
    */
   | { t: 'hurt'; x: number; z: number }
+  /**
+   * The receiver's hit just landed on a foe's head (HEADSHOT, the user 2026-12-09): sent to the
+   * shooter alone, before a frag it makes, so his HUD and sound tell it. Presentation only.
+   */
+  | { t: 'head' }
   /** The match is over: the final captures of red and blue, and every player's result. */
   | {
       t: 'end';
@@ -101,6 +106,9 @@ export type ServerText =
     }
   /** What the bot a player watches is up to, ten times a second. */
   | ({ t: 'bot' } & BotView);
+
+/** The text of a headshot told to its shooter, the same each time. */
+export const HEAD_TEXT = JSON.stringify({ t: 'head' } satisfies ServerText);
 
 /** Returns null on anything that is not a known text message. */
 export const parseText = <T extends ClientText | ServerText>(raw: string): T | null => {

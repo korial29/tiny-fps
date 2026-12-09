@@ -8,6 +8,7 @@ import {
 } from '../constants/blade';
 import { STUMBLE_KNOCK, STUMBLE_TICKS } from '../constants/movement';
 import { TICK_HZ } from '../constants/core';
+import { HEADSHOT } from '../constants/guns';
 import {
   GLORY_DASH,
   PUNCHES,
@@ -20,7 +21,7 @@ import { crossing, knock, limbOf, sting, strike, swingOf } from '../blade';
 import { felled } from '../gun';
 import { forward, stumble } from '../physics';
 import { wave } from '../plasma';
-import { FRAG } from '../protocol/text';
+import { FRAG, HEAD_TEXT } from '../protocol/text';
 import { beam } from '../rail';
 import { LINK_HULL, drain, hold } from '../tesla/link';
 import { slashed, struck } from '../rover/hits';
@@ -28,6 +29,7 @@ import { CUT, FALL } from '../types';
 import { ray } from '../world';
 import { SEATS, FREE, pick } from './shared';
 import { reap } from './sickle';
+import { headHit } from '../survival/limbs';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -209,11 +211,16 @@ export const striking = {
       return;
     }
     const foe = this.players().find(q => q.info.id === hit?.id);
-    if (foe) {
+    if (foe && hit) {
       p.link = hold(p.link, foe.info.id, this.ticks);
-      const hp = drain(p.link);
+      // Held on his head (as `p` drew him), it drains HEADSHOT times as fast (the user, 2026-12-09).
+      const head = headHit(hit, o[1] + d[1] * t);
+      const hp = drain(p.link, head ? HEADSHOT : 1);
       if (hp) {
         p.state.hits = (p.state.hits + 1) & 255;
+        if (head) {
+          p.conn.send(HEAD_TEXT);
+        }
         this.fry(foe, p, hp);
       }
     }

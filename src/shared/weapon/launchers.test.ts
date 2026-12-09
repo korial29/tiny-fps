@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GUN, match } from '../../../test/weapon';
+import { GUN, chest, match } from '../../../test/weapon';
 import { HP_MAX } from '../constants/health';
 import {
   PLASMA_R,
@@ -73,20 +73,22 @@ describe('the laser rifle', () => {
     m.put(m.cy, 0, 0, RIFLED);
     m.put(m.bob, 10);
     m.put(m.dee, 20);
+    // At his chest: a level look from the eye would hit his head (HEADSHOT).
+    const at = chest(10);
     m.hold(m.cy, 1, RIFLE);
     m.ticks(SNAP_EVERY);
     // A round is gone in a few ticks (RIFLE_SPEED): look at the first as it leaves.
-    m.hold(m.cy, 1, RIFLE | FIRE);
+    m.hold(m.cy, 1, RIFLE | FIRE, at);
     expect(m.room['balls'].length).toBeGreaterThan(0);
     expect(m.room['balls'].every((b: { power?: number }) => b.power === 0)).toBe(true);
-    m.hold(m.cy, RIFLE_COOL * 3 - 1, RIFLE | FIRE);
+    m.hold(m.cy, RIFLE_COOL * 3 - 1, RIFLE | FIRE, at);
     // Let them fly the 10 m: three hits, one hp and a hit toward the next.
-    m.hold(m.cy, 30, RIFLE);
+    m.hold(m.cy, 30, RIFLE, at);
     expect(RIFLE_HITS).toBe(2);
     expect(m.state(m.cy).hits).toBe(3);
     expect(m.state(m.bob).hp).toBe(HP_MAX - 1);
-    m.hold(m.cy, 1, RIFLE | FIRE);
-    m.hold(m.cy, 30, RIFLE);
+    m.hold(m.cy, 1, RIFLE | FIRE, at);
+    m.hold(m.cy, 30, RIFLE, at);
     expect(m.state(m.bob).hp).toBe(HP_MAX - 2);
     expect(m.state(m.dee).hp).toBe(HP_MAX);
   });

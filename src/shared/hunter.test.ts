@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../test/teams';
+import { chest } from '../../test/weapon';
 import {
   AMMO_MAX,
   BURST,
@@ -346,8 +347,10 @@ describe('the Hunter’s pistol (the user, 2026-11-26: the gun with his own skin
     Object.assign(foe, STILL, { x: 12, y: 1, z: 0, yaw: -EAST, ground: true });
     const hp = foe.hp;
     let seq = 0;
+    // At his chest: a level look from the eye would hit his head (HEADSHOT).
+    const pitch = chest(12).pitch!;
     const send = (keys: number) => {
-      room.receive(c, encodeInput({ seq: seq++, keys, yaw: EAST, pitch: 0, view: room['ticks'] }));
+      room.receive(c, encodeInput({ seq: seq++, keys, yaw: EAST, pitch, view: room['ticks'] }));
       room.tick();
     };
     send(FISTS);

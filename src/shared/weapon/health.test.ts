@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARENA, GUN, match } from '../../../test/weapon';
+import { ARENA, GUN, chest, match } from '../../../test/weapon';
 import { ARMOR_BACK, ARMOR_MAX, HP_MAX } from '../constants/health';
 import { DOWN_TICKS, PACK_BACK, PACK_HP, PLASMA_HP } from '../constants/guns';
 import { FLAG_LOCK, SNAP_EVERY, TICK_HZ } from '../constants/core';
@@ -21,13 +21,13 @@ describe('going down', () => {
     m.put(m.cy, 0, 0, GUN);
     m.put(m.bob, 10, 0, { ammo: 20, cool: 3 });
     for (let k = 1; k < HP_MAX / PLASMA_HP; k++) {
-      m.fire(m.cy);
+      m.fire(m.cy, 1, chest(10));
       expect([m.state(m.bob).hp, m.state(m.bob).down], `hit ${k}`).toEqual([
         HP_MAX - k * PLASMA_HP,
         0,
       ]);
     }
-    m.fire(m.cy);
+    m.fire(m.cy, 1, chest(10));
     // Shot: thrown east, the way the ball went.
     const fell = felled(FALL.SHOT, 1, 0);
     expect(m.state(m.bob)).toMatchObject({ hp: 0, down: DOWN_TICKS, ammo: -1, cool: 0, fell });
@@ -42,7 +42,7 @@ describe('going down', () => {
       fell,
     });
     // One more shot passes through the body: no hit.
-    m.fire(m.cy);
+    m.fire(m.cy, 1, chest(10));
     expect([m.state(m.cy).hits, m.state(m.bob).hp]).toEqual([HP_MAX / PLASMA_HP, 0]);
   });
 
@@ -51,7 +51,7 @@ describe('going down', () => {
     m.put(m.cy, 0, 0, GUN);
     m.put(m.bob, 10, 0, GUN);
     for (let k = 0; k < HP_MAX / PLASMA_HP; k++) {
-      m.fire(m.cy);
+      m.fire(m.cy, 1, chest(10));
     }
     const [x, z] = [m.state(m.bob).x, m.state(m.bob).z];
     // He pushes every key, aims at Cy and fires.
@@ -97,10 +97,10 @@ describe('going down', () => {
     m.put(m.bob, 10);
     m.carry(m.bob);
     for (let k = 0; k < HP_MAX / PLASMA_HP - 1; k++) {
-      m.fire(m.cy);
+      m.fire(m.cy, 1, chest(10));
     }
     expect(m.flag(TEAM.RED).state).toBe(FLAG.CARRIED);
-    m.fire(m.cy);
+    m.fire(m.cy, 1, chest(10));
     expect(m.flag(TEAM.RED)).toMatchObject({ state: FLAG.DROPPED, x: 10, y: 1, z: 0 });
     // Past the lock he does not pick it up again: he is lying on it, down.
     m.ticks(FLAG_LOCK * TICK_HZ + 5);
@@ -110,7 +110,7 @@ describe('going down', () => {
     n.put(n.cy, 0, 0, GUN);
     n.put(n.bob, 10);
     n.carry(n.bob);
-    n.fire(n.cy, HP_MAX / PLASMA_HP);
+    n.fire(n.cy, HP_MAX / PLASMA_HP, chest(10));
     n.put(n.ann, 10, 0);
     n.ticks(FLAG_LOCK * TICK_HZ - 10);
     expect(n.flag(TEAM.RED).state).toBe(FLAG.DROPPED);
@@ -250,15 +250,15 @@ describe('armour (the user, 2026-11-14)', () => {
     m.put(m.cy, 0, 0, GUN);
     m.put(m.bob, 10, 0, { armor: ARMOR_MAX });
     // PLASMA_HP a shot: 2 of the 3 points of armour, then the last and 1 of health.
-    m.fire(m.cy, 1);
+    m.fire(m.cy, 1, chest(10));
     expect(m.state(m.bob)).toMatchObject({ hp: HP_MAX, armor: ARMOR_MAX - PLASMA_HP });
-    m.fire(m.cy, 1);
+    m.fire(m.cy, 1, chest(10));
     expect(m.state(m.bob)).toMatchObject({ hp: HP_MAX - 1, armor: 0 });
     m.state(m.bob).armor = ARMOR_MAX;
     // 6: the 3 of armour, 3 of health; then 2 more.
-    m.fire(m.cy, 4);
+    m.fire(m.cy, 4, chest(10));
     expect(m.state(m.bob)).toMatchObject({ hp: 2, armor: 0, down: 0 });
-    m.fire(m.cy, 1);
+    m.fire(m.cy, 1, chest(10));
     expect(m.state(m.bob)).toMatchObject({ hp: 0, armor: 0 });
     expect(m.state(m.bob).down).toBeGreaterThan(0);
   });

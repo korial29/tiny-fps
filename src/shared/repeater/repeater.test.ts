@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
 import { ROCKET_MAX } from '../rocket/constants';
-import { HUNTER_LASER_LOCK, RIFLE_HITS } from '../constants/guns';
+import { HEADSHOT, HUNTER_LASER_LOCK, RIFLE_HITS } from '../constants/guns';
 import { STRIKE, step } from '../gun';
 import { KITS, ROLE } from '../kit';
 import { STILL, spawn } from '../physics';
@@ -146,7 +146,8 @@ describe('the wrist laser through the room', () => {
     const hp = m.foe.hp;
     m.hold(1, LASER | FIRE);
     m.hold(1 + REPEATER_COOL * (RIFLE_HITS - 1) + 2, LASER);
-    expect([m.foe.hp, m.hunter.hits]).toEqual([hp - 1, RIFLE_HITS]);
+    // Level from the eye, each meets his head and counts HEADSHOT toward RIFLE_HITS: HEADSHOT hp.
+    expect([m.foe.hp, m.hunter.hits]).toEqual([hp - HEADSHOT, RIFLE_HITS]);
     const own = decodeSnapshot(m.sent.at(-1)!)!.players.find(p => p.id === m.hunter.id)!;
     expect(own).toMatchObject({ flak: REPEATER_ROUNDS - 2, flaked: true });
   });

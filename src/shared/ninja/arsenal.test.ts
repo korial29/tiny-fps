@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
-import { CHARGE_TAP, CHARGE_TICKS, NADE, NADE_SPEED } from '../constants/guns';
+import { CHARGE_TAP, CHARGE_TICKS, HEADSHOT, NADE, NADE_SPEED } from '../constants/guns';
 import { HP_MAX } from '../constants/health';
 import { RUN_SPEED, TICK_HZ } from '../constants/core';
 import { STRIKE, step } from '../gun';
@@ -344,7 +344,8 @@ describe('the ninja’s weapons through the room', () => {
     a.send(FISTS);
     a.send(FISTS | FIRE);
     a.send(FISTS, 20);
-    expect(a.foe.hp).toBe(a.hp - SHURIKEN_HP);
+    // Thrown level from the eye, it meets his head: HEADSHOT times as much.
+    expect(a.foe.hp).toBe(a.hp - SHURIKEN_HP * HEADSHOT);
     const c = duel();
     c.send(0);
     c.send(FIRE, CHARGE_TICKS + 1);

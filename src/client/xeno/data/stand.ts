@@ -79,7 +79,8 @@ export const STAND_TIP = 0.4;
 // the xenomorph has its own longer ones (SKELETON.XENO in rig.ts). 0.1 on 2026-12-09: the
 // shoulders' tops higher, as the reference's, under the forward roll (STAND_PROTRACT). 0.25 with
 // its shorter arms (the user, 2026-12-09): the hands lower, inside the collarbone's range.
-export const STAND_SLUMP = 0.25;
+// -0.05 later that day (the user: "raise the shoulders and arms higher"): shrugged up 3.6 cm.
+export const STAND_SLUMP = -0.05;
 /**
  * How far the collarbones roll forward round the chest, radians: the shoulders ahead of the hips,
  * the arms hanging in front of the body's line (a reference picture's side view, 2026-12-09: its

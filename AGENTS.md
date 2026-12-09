@@ -150,6 +150,17 @@ default habit of finishing a change with checks and a PR.
    removes the PR's worktree (`git worktree remove`), deletes its local branch,
    switches the main checkout back to `master` and pulls `origin/master`.
 
+### Backlog and factory tickets
+
+The backlog is the open GitHub issues. A ticket labelled `factory` has a
+machine-checkable "Done when" list (tests, byte or pixel identity, sizes,
+frame times, bot matches): `/ticket <n>` (`.claude/skills/ticket/`) runs the
+`builder` agent in its own worktree, then the `pr` agent, and the user only
+answers the merge question. A ticket labelled `visual` follows the steps
+above, with the user judging each result. Steps 1 to 3 do not apply to
+`factory` tickets: their checks replace the screenshot. A gameplay rule, a
+budget raise or a look is never decided inside a `factory` ticket.
+
 ## Commands and checks
 
 Use Node 24 (`.nvmrc`). Run `npm start` for the Vite demo and

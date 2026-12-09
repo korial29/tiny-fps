@@ -40,6 +40,14 @@ import type { State } from './state';
 import { BULGE, KEEP_SIDE, LATERAL, STRAFE_GAP } from './data/moves';
 
 const WIDE_REACH = LATERAL * LATERAL - 1;
+/**
+ * How far a foot is from under its hip (`dx`, `dz`), a step across (`rx`, `rz`) counting for
+ * more: a leg reaches less far out to the side than ahead or behind.
+ */
+const reach = (dx: number, dz: number, rx: number, rz: number) => {
+  const a = dx * rx + dz * rz;
+  return Math.sqrt(dx * dx + dz * dz + WIDE_REACH * a * a);
+};
 export const update = (
   me: State,
   p: PlayerState,
@@ -289,16 +297,6 @@ export const update = (
       me.yaw - s * me.who[4],
     ];
   };
-  // How far a foot is from under its hip, a step across counting for more: a leg reaches less far
-  // out to the side than ahead or behind.
-  const reach = (dx: number, dz: number) => {
-    const a = dx * rx + dz * rz;
-    return Math.sqrt(dx * dx + dz * dz + WIDE_REACH * a * a);
-  };
-  // Setting off across the look (the body's own yaw lags it).
-  const aside =
-    Math.abs(vx * Math.cos(p.yaw) - vz * Math.sin(p.yaw)) >
-    Math.abs(vx * Math.sin(p.yaw) + vz * Math.cos(p.yaw));
   let [step, hurry] = [-1, 0];
   if (both && idle) {
     // Standing, a foot that is no longer under the body steps there, one at a time: a turn of the
@@ -315,6 +313,10 @@ export const update = (
     // Setting off, the foot behind leaves at once; sideways, the foot on that side steps out
     // first, so that the body does not go over the other and cross the legs.
     const back = me.feet.map(f => (f.px - p.x) * vx + (f.pz - p.z) * vz);
+    // Across the look (the body's own yaw lags it).
+    const aside =
+      Math.abs(vx * Math.cos(p.yaw) - vz * Math.sin(p.yaw)) >
+      Math.abs(vx * Math.sin(p.yaw) + vz * Math.cos(p.yaw));
     step = +(aside ? back[1] > back[0] : back[1] < back[0]);
   }
   if (step >= 0 && !idle) {
@@ -355,7 +357,7 @@ export const update = (
       (step == n ||
         (advance &&
           (u >= me.duty ||
-            reach(f.x - hx, f.z - hz) > 0.56 + 0.12 * Math.abs(me.strafe) ||
+            reach(f.x - hx, f.z - hz, rx, rz) > 0.56 + 0.12 * Math.abs(me.strafe) ||
             // ...or once the body has gone past it sideways, under the other hip.
             s * ((f.x - p.x) * rx + (f.z - p.z) * rz) < -HIP)))
     ) {

@@ -2,6 +2,7 @@ import { wallGoals } from './wallrun';
 import type { Goal } from './wallrun';
 import type { Vec3 } from '../mesh';
 import { cross, dot } from '../mesh';
+import type { Quat } from '../rig';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import { arms } from '../weapons/kit';
 import { SOLE, TAU, X, Y, Z, clamp, frame, inv, limb, lin, palmOn, perp, unit } from './maths';
@@ -11,6 +12,19 @@ import { W } from './constants';
 import { SLIDE_FOOT } from './data/slide';
 import { ledgeGoals } from './ledge';
 import type { State } from './state';
+
+/**
+ * A knee's way `f` for the leg of side `side` from the hip `hip` to `e`: in the leg's plane through
+ * the hinge across the pelvis (world rotation `pelvis`), out from it as far as `f` goes out, never
+ * in toward the other leg (the user rejects knock-knees).
+ */
+const unsplay = (f: Vec3, e: Vec3, hip: Vec3, pelvis: Quat, side: number): Vec3 => {
+  const across = turn(pelvis, X);
+  const v = unit(lin(e, 1, hip, -1));
+  const k = cross(across, v);
+  const out = Math.max(0, side * dot(unit(perp(f, v)), across));
+  return lin(dot(k, f) < 0 ? lin(k, -1, k) : k, 1, across, side * out);
+};
 
 /**
  * Places the hands and feet that touch the world, by two-bone IK over the pose built so far, as
@@ -154,20 +168,11 @@ export const reach = (me: State) => {
       );
     }
   }
-  const across = turn(wr[J.PELVIS], X);
-  /**
-   * A knee's way `f` for the leg from the hip `a` to `e`: in the leg's plane through the pelvis's
-   * hinge across, out from it as far as `f` goes out, never in toward the other leg (the user
-   * rejects knock-knees).
-   */
-  const unsplay = (f: Vec3, e: Vec3, a: number): Vec3 => {
-    const side = a == J.THIGH_R ? 1 : -1;
-    const v = unit(lin(e, 1, pos[a], -1));
-    const k = cross(across, v);
-    const out = Math.max(0, side * dot(unit(perp(f, v)), across));
-    return lin(dot(k, f) < 0 ? lin(k, -1, k) : k, 1, across, side * out);
-  };
-  goals.forEach(([j, k, t, h, o, back], g) => {
+  goals.forEach((goal, g) => {
+    const [j, k, , h] = goal;
+    let [, , t, , o] = goal;
+    // Most goals have no sixth item: reading past an array's end is slow.
+    const back = goal.length > 5 ? goal[5] : undefined;
     const [a, arm, w] = [j - 2, j < J.THIGH_L, k * k];
     const kept = g >= held[0] && g < held[1];
     // The end and the bend of the limb as the pose built so far has them, moved toward the goal.
@@ -176,7 +181,9 @@ export const reach = (me: State) => {
     const solveTo = (to: Vec3) => {
       const e = lin(pos[j], 1 - w, to, w);
       const f = lin(unit(perp(bend, u(pos[j]))), 1 - w, unit(perp(h, u(to))), w);
-      return arm ? limb(pos[a], e, f, me.ARM, me.FORE, -1) : limb(pos[a], e, unsplay(f, e, a));
+      return arm
+        ? limb(pos[a], e, f, me.ARM, me.FORE, -1)
+        : limb(pos[a], e, unsplay(f, e, pos[a], wr[J.PELVIS], a == J.THIGH_R ? 1 : -1));
     };
     let [qa, qb] = solveTo(t);
     // A hand's back's way: as much of the palm laid flat as it is long.

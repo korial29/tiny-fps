@@ -151,6 +151,16 @@ steps, not running tools (measured 2026-12-10). Fewer, larger steps:
   them in its order and stop at the word or time limit it gives.
 - Decide against numbers when the brief gives them (proportions, angles,
   distances); a look is the last check, not the first.
+- Render against the base commit the brief names (`--ref <sha>`), never
+  `master`: it moves while you work.
+- In a worktree whose `node_modules` links to the main checkout's, pass
+  `--out <scratch>/shots` to every `npm run shots`: the default output under
+  `node_modules` cannot be read. Never ls, rm or reinstall that link.
+- Hold the brief's measures with
+  `npm run pose-report -- --role <r> --measure --targets <file.json>` after
+  each pass (shoulder_fore, shoulder_h, arm_fore, shoulder_w, trunk, hip_w…).
+- With no clear idea of the shape after two passes, stop and say what
+  reference or blockout would settle it instead of guessing further.
 
 ## Running
 

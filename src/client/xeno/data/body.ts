@@ -119,9 +119,9 @@ export const MARGIN = [-0.15, 0.06, 1.5, 0.019, 0.8];
  * the space from the margin's V down to the pelvis; the gaps between blocks are grooves.
  */
 export const RECTUS = [
-  [0.036, -0.036, 0.011, 0.06],
-  [-0.05, -0.128, 0.011, 0.066],
-  [-0.142, -0.26, 0.011, 0.06],
+  [0.038, -0.038, 0.01, 0.064],
+  [-0.05, -0.132, 0.01, 0.072],
+  [-0.144, -0.265, 0.01, 0.066],
 ];
 /** How far a block's middle stands out of the skin, in its radii (0.4 before 2026-12-10: proud
  * domes now); its bottom's radius as a share of its top's. */

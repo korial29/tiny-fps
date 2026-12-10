@@ -42,7 +42,7 @@ export const abdomen = (base: number, lod: number): Cord[] => {
       // its middle at x, read off the skin at its height.
       const [lift, tip] = RECTUS_LIFT;
       const w = (out - inn) / 2;
-      const steps = 3;
+      const steps = 4;
       const pts: Vec3[] = [];
       const radii: number[] = [];
       for (let k = 0; k <= steps; k++) {

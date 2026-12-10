@@ -39,7 +39,9 @@ export const STAND_BEND = [0.05, 0.05, 0.2, -0.75];
 // écartés", a little less spread). 0.45 forward on 2026-12-09 (the reference's side view: the
 // elbow 0.1 m ahead of the shoulder; 0.06 before).
 // 0.22 out (the user, 2026-12-10: reduce the arms' spread; 0.3 before).
-export const STAND_HANG = [0.95, 0.45, 0.22];
+// 0.1 forward later that day (the shoulder girdle after human anatomy: a relaxed upper arm hangs
+// near vertical, the elbow by the flank, 4 degrees ahead; 0.45 before, 22 degrees).
+export const STAND_HANG = [0.95, 0.1, 0.22];
 /** The elbows' bend, the forearms hanging nearly straight, the claws by the thighs. */
 // 0.03 on 2026-12-09 (the reference's fingertips 0.15 m ahead of the elbow; 0.06 before).
 export const STAND_ELBOW = 0.03;
@@ -88,4 +90,9 @@ export const STAND_SLUMP = -0.05;
  * the arms hanging in front of the body's line (a reference picture's side view, 2026-12-09: its
  * shoulders 0.2 m ahead of its hips, ours 0.1 m).
  */
-export const STAND_PROTRACT = 0.5;
+// -0.05 on 2026-12-10 (0.5 before): the shoulder girdle after human anatomy. Rolled forward, the
+// joints stood 9 cm ahead of the chest's mid-depth (5.6 % of its height), the arms stuck on the
+// front of the bust; now the collarbones run out and a little back, the joints over the middle of
+// the ribcage's depth (within 0.1 %), the hunch (STAND_BEND) still carrying the shoulders ahead
+// of the hips.
+export const STAND_PROTRACT = -0.05;

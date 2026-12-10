@@ -5,15 +5,28 @@
 //   npm run pose-report -- --role hunter --move run [--weapon rifle] [--build female]
 //                          [--frames 60] [--fps 60] [--json] [--twist]
 //   npm run pose-report -- --role xeno --measure [--targets <file.json>]
+//   npm run pose-report -- --role xeno --move idle --clearance chest:arm_l[,c:d] [--min 0.005] [--lod 1]
 //
 // --measure prints the standing pose's proportions (height, head, limbs, widths); --targets holds
 // them to a file of {name: [target, tolerance]} and exits 1 on a FAIL (docs/CHARACTERS.md#pose-report).
+// --clearance prints, per pair of the skin's parts, the least distance between them over every frame
+// of the move and the frame it came on, a FAIL under --min (exit 1); `--clearance list` names the
+// parts. A --targets file's "clearance": {"a:b": min} runs the same over --move (idle by default).
 //
 // --role and --move take a comma list or `all`. Exits 1 when something is out of range.
 // --known prints known.ts afresh from the test's runs (matrix.ts), for when a fix or an accepted
 // change moves the frozen list: npm run -s pose-report -- --known > src/client/pose/report/known.ts
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+import {
+  clearance,
+  clearanceLines,
+  pairsOf,
+  partsOf,
+  skinOf,
+} from '../src/client/pose/report/clearance';
+import type { Clearance } from '../src/client/pose/report/clearance';
+import { CLEARANCE } from '../src/client/pose/report/data';
 import { json, table } from '../src/client/pose/report/format';
 import { MATRIX, keyOf, worsts } from '../src/client/pose/report/matrix';
 import { MOVES } from '../src/client/pose/report/moves';
@@ -35,6 +48,9 @@ const { values: o } = parseArgs({
     twist: { type: 'boolean', default: false },
     measure: { type: 'boolean', default: false },
     targets: { type: 'string' },
+    clearance: { type: 'string' },
+    min: { type: 'string' },
+    lod: { type: 'string' },
     help: { type: 'boolean', short: 'h', default: false },
   },
 });
@@ -58,6 +74,8 @@ if (o.help || unknown.length) {
       '                              [--frames n] [--fps n] [--json] [--twist]',
       '                              [--measure [--targets <file.json>]]',
       "--measure: the standing pose's proportions (idle, no weapon unless --weapon); --targets: {name: [target, tol]}, exit 1 on a FAIL",
+      '                              [--clearance a:b[,c:d]|list [--min m] [--lod 0-3]]',
+      `--clearance: per pair of the skin's parts, the least distance over the move (m) and its frame; FAIL under --min (default ${CLEARANCE.min}); \`--clearance list\` names the parts; on the skin at --lod (default ${CLEARANCE.lod}); --targets takes {"clearance": {"a:b": min}}`,
       "--twist: also the elbows' and knees' bend off their parent bone's frame (the rig's twist)",
       `roles: ${Object.keys(ROLES).join(', ')}, all`,
       `moves: ${Object.keys(MOVES).join(', ')}, all`,
@@ -68,10 +86,58 @@ if (o.help || unknown.length) {
 }
 
 await load();
+const lod = o.lod === undefined ? CLEARANCE.lod : Number(o.lod);
+/** The clearances of `pairs` (a:b,c:d with their mins) over each move, for `role`. */
+const clearances = (role: string, pairs: Record<string, number>): Clearance[][] => {
+  const parts = partsOf(skinOf(role, lod, +(o.build == 'female')));
+  const asked = Object.entries(pairs).flatMap(([k, min]) => pairsOf(k, min, parts));
+  return moves.map(move =>
+    clearance(
+      {
+        role,
+        move,
+        frames: o.frames === undefined ? undefined : Number(o.frames),
+        fps: Number(o.fps),
+        build: +(o.build == 'female'),
+        weapon: weaponName,
+      },
+      asked,
+      lod,
+    ),
+  );
+};
+if (o.clearance !== undefined && !o.measure && !o.targets) {
+  if (o.clearance == 'list') {
+    for (const role of roles) {
+      console.log(
+        `${role} parts: ${partsOf(skinOf(role, lod, +(o.build == 'female'))).join(', ')}`,
+      );
+    }
+    process.exit(0);
+  }
+  const min = o.min === undefined ? CLEARANCE.min : Number(o.min);
+  let fail = false;
+  const text: string[] = [];
+  for (const role of roles) {
+    clearances(role, { [o.clearance]: min }).forEach((cs, k) => {
+      fail ||= cs.some(c => !c.ok);
+      const meta = `${role} ${moves[k]} (${weaponName}, ${o.build}, ${o.fps} fps, lod ${lod})`;
+      text.push(
+        o.json
+          ? JSON.stringify({ role, move: moves[k], lod, clearance: cs })
+          : [meta, ...clearanceLines(cs)].join('\n'),
+      );
+    });
+  }
+  console.log(o.json ? `[${text.join(',\n')}]` : text.join('\n\n'));
+  process.exit(fail ? 1 : 0);
+}
 if (o.measure || o.targets) {
-  const targets: Targets | undefined = o.targets
+  const file: (Targets & { clearance?: Record<string, number> }) | undefined = o.targets
     ? JSON.parse(readFileSync(o.targets, 'utf8'))
     : undefined;
+  // The pairs' clearance is held over the moves, not on the standing pose's proportions.
+  const { clearance: pairs, ...targets } = file ?? {};
   let fail = false;
   const text: string[] = [];
   for (const role of roles) {
@@ -84,12 +150,22 @@ if (o.measure || o.targets) {
       weapon: weaponName,
     });
     const m = proportions(s, ground, HEAD[role == 'xeno' ? 'xeno' : 'human']);
-    const checks = targets ? check(m, targets) : [];
-    fail ||= checks.some(c => !c.ok);
+    const checks = file ? check(m, targets as Targets) : [];
+    const held = pairs ? clearances(role, pairs) : [];
+    fail ||= checks.some(c => !c.ok) || held.flat().some(c => !c.ok);
     text.push(
       o.json
-        ? JSON.stringify({ role, measure: m, checks })
-        : [`${role} standing (${weaponName}, ${o.build})`, ...lines(m, checks)].join('\n'),
+        ? JSON.stringify({
+            role,
+            measure: m,
+            checks,
+            ...(pairs ? { clearance: held.map((cs, k) => ({ move: moves[k], pairs: cs })) } : {}),
+          })
+        : [
+            `${role} standing (${weaponName}, ${o.build})`,
+            ...lines(m, checks),
+            ...held.flatMap((cs, k) => [`${moves[k]}, lod ${lod}:`, ...clearanceLines(cs)]),
+          ].join('\n'),
     );
   }
   console.log(o.json ? `[${text.join(',\n')}]` : text.join('\n\n'));

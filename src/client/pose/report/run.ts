@@ -135,7 +135,7 @@ export interface Frame {
 }
 
 /** Plays the move, handing each frame to `visit` (the physics and the runner as in a match). */
-const replay = (
+export const replay = (
   { role: name, move: which, frames, fps = 60, build = 0, weapon = 'kit' }: Options,
   visit: (f: Frame) => void,
 ): void => {

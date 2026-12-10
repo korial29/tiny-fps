@@ -30,16 +30,24 @@ export const shape = (lod: number, xeno = false): Skin => {
   // ankles' arches (ankleOf() in xeno/ankle.ts), each on its leg: baked in, so the shader poses
   // them with the rest of it. In the open: no shade.
   let shade = o;
+  let d: Skin['d'];
   if (xeno) {
     const [right, left] = kit.xeno.ankleOf(lod);
+    // And its deltoids (deltoidOf() in xeno/deltoid.ts), each with its arm; none for the eye's own.
+    const shoulders = kit.xeno.deltoidOf(lod).map((x, i) => [x, i ? LIMB.ARM_L : LIMB.ARM_R]);
     const baked: [Baked, number][] = [
       ...(lod != 2 ? [[kit.xeno.backOf(lod).baked, LIMB.NONE] as [Baked, number]] : []),
       [right, LIMB.LEG_R],
       [left, LIMB.LEG_L],
+      ...(shoulders as [Baked, number][]),
     ];
     const at0 = w.length;
+    d = { skin: at0, balls: [] };
     for (const [x, limb] of baked) {
       const at = w.length;
+      if (shoulders.some(([b]) => b == x)) {
+        d.balls.push([at, at + x.w.length]);
+      }
       for (let i = 0; i < x.w.length; i++) {
         v.push(...x.v.slice(i * 6, i * 6 + 6));
         j.push(x.j[i * 2], x.j[i * 2 + 1]);
@@ -66,5 +74,6 @@ export const shape = (lod: number, xeno = false): Skin => {
     g: new Uint8Array(g),
     m,
     r,
+    d,
   };
 };

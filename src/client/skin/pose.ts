@@ -35,6 +35,7 @@ import {
 } from './head';
 import { SWING_L, SWING_R } from './lofts';
 import { soft } from './shape/relax';
+import { graft } from '../xeno/graft';
 import { SHOULDER_OUT } from './data/arm';
 import { sex } from './traits';
 import type { Skin } from './lofts';
@@ -96,6 +97,17 @@ export const retarget = (s: Skin, build: number): Skin => {
     const [a, b, w] = [s.j[2 * i], s.j[2 * i + 1], s.w[i]];
     return [0, 1, 2].map(r => scale[a][r] * (1 - w) + scale[b][r] * w);
   };
+  // Where joint `j` carries coordinate `r` of `p`. The xenomorph's skin bound to the neck above its
+  // head joint (the skull's base, up to 0.125 m higher) goes up as the head's own (HEAD_SHRINK,
+  // 2026-12-09), or it stood out of the smaller dome.
+  const neckTop = from[J.HEAD][1] - from[J.NECK][1];
+  const carry = (j: number, p: number[], r: number) => {
+    const d = p[r] - from[j][r];
+    if (xeno && j == J.NECK && r == 1 && d > neckTop) {
+      return to[j][1] + scale[j][1] * neckTop + scale[J.HEAD][1] * (d - neckTop);
+    }
+    return to[j][r] + scale[j][r] * d;
+  };
   for (let i = 0; i < n; i++) {
     const [a, b, w] = [s.j[2 * i], s.j[2 * i + 1], s.w[i]];
     const p = [v[i * 6], v[i * 6 + 1], v[i * 6 + 2]];
@@ -133,12 +145,32 @@ export const retarget = (s: Skin, build: number): Skin => {
         (HIPS * bell(y - HIPS_Y, HIPS_H) - WAIST * bell(y - WAIST_Y, WAIST_H));
     }
     for (let r = 0; r < 3; r++) {
-      v[i * 6 + r] =
-        (1 - w) * (to[a][r] + scale[a][r] * (p[r] - from[a][r])) +
-        w * (to[b][r] + scale[b][r] * (p[r] - from[b][r]));
+      v[i * 6 + r] = (1 - w) * carry(a, p, r) + w * carry(b, p, r);
     }
   }
-  // Her normals: the area-weighted mean of the triangles round each vertex, as the man's are made.
+  normals(s, v);
+  // The xenomorph's deltoids grown out of its skin where they finally meet it, then their normals anew.
+  if (xeno && s.d) {
+    graft(v, s.j, s.w, s.d);
+    normals(s, v);
+  }
+  // The channels' shifts go with their vertices' scale: the head's, all one.
+  const m = s.m.map(({ i, d }) => {
+    const e = d.slice();
+    i.forEach((k, h) => {
+      const sc = scaleAt(k);
+      for (let r = 0; r < 3; r++) {
+        e[h * 6 + r] *= sc[r];
+      }
+    });
+    return { i, d: e };
+  });
+  return { ...s, v, m, b: build, u: s.v };
+};
+
+/** Her normals: the area-weighted mean of the triangles round each vertex, as the man's are made. */
+const normals = (s: Skin, v: Float32Array) => {
+  const n = s.w.length;
   const N = new Float32Array(n * 3);
   for (let i = 0; i < s.t.length; i += 3) {
     const [a, b, d] = [s.t[i] * 6, s.t[i + 1] * 6, s.t[i + 2] * 6];
@@ -160,18 +192,6 @@ export const retarget = (s: Skin, build: number): Skin => {
       }
     }
   }
-  // The channels' shifts go with their vertices' scale: the head's, all one.
-  const m = s.m.map(({ i, d }) => {
-    const e = d.slice();
-    i.forEach((k, h) => {
-      const sc = scaleAt(k);
-      for (let r = 0; r < 3; r++) {
-        e[h * 6 + r] *= sc[r];
-      }
-    });
-    return { i, d: e };
-  });
-  return { ...s, v, m, b: build, u: s.v };
 };
 
 export const generate = (lod: number, build: number, xeno = false): Skin => {

@@ -32,8 +32,12 @@ export const NAIL_TAPER = 0.1;
  */
 export const SHORT_CLAW = 0.022;
 export const CLAW_FROM = 0.68;
+// The xenomorph's nail from halfway down its last phalanx and up on its back, as a nail (the user,
+// 2026-12-09: short sharp nails; CLAW_FROM and a CLAW_UP of 0.04 before, a long claw out of the
+// finger's axis, a horn on a short one).
+export const CLAW_FROM_X = 0.5;
 export const CLAW_UP_SHORT = 0.38;
-export const CLAW_UP = 0.04;
+export const CLAW_UP = 0.3;
 export const CLAW_DROP = 0.45;
 export const CLAW_STRAIGHT = 0.25;
 export const CLAW_TURN = 0.9;
@@ -121,4 +125,6 @@ export const WIDE_MOUND = 0.5;
 /** The thumb's claw: short, curled, fine (digit()'s reach, hook and root width). */
 export const THUMB_CLAW = [0.6, 2.2, 0.7];
 /** The xenomorph's tendons over the back of its hand, lighter than its skin by this. */
-export const SINEW_LIGHT = 1.5;
+// 1 on 2026-12-09 (the user: normal hands; 1.5 before, pale rods across the back of the hand):
+// relief only.
+export const SINEW_LIGHT = 1;

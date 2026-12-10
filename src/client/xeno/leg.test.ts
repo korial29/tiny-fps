@@ -5,6 +5,7 @@ import type { PlayerState } from '../../shared/types';
 import { JOINT as J, turn } from '../rig';
 import { animate } from '../soldier/animate';
 import { stance } from '../soldier/stance';
+import { SHANK_LEN } from './data/foot';
 import { FOOT_TIP } from './data/limbs';
 import { toes } from './foot';
 import { shankBow } from './shank';
@@ -14,9 +15,9 @@ describe('the xenomorph’s standing lower leg and foot', () => {
     // -z runs down the foot joint; none at the ankle, none past the segment's length.
     expect(shankBow(0)).toBeCloseTo(0, 9);
     expect(shankBow(-1)).toBeCloseTo(0, 9);
-    expect(shankBow(-0.17)).toBeLessThan(-0.02);
-    expect(shankBow(-0.1)).toBeLessThan(0);
-    expect(shankBow(-0.25)).toBeLessThan(0);
+    expect(shankBow(-SHANK_LEN / 2)).toBeLessThan(-0.02);
+    expect(shankBow(-SHANK_LEN * 0.3)).toBeLessThan(0);
+    expect(shankBow(-SHANK_LEN * 0.75)).toBeLessThan(0);
   });
 
   it('puts the tips of its claws on the floor, hooked at most 3 cm into it', () => {
@@ -51,15 +52,16 @@ describe('the xenomorph’s standing lower leg and foot', () => {
     ]) {
       const base = s.pos[foot].map((v, i) => v + turn(s.rot[foot], FOOT_TIP)[i]);
       const v: number[] = [];
-      toes(v, [0, 0, 0], [0, 0, 0, 1], 1);
+      toes(v, [0, 0, 0], [0, 0, 0, 1], 1, foot == J.FOOT_L ? -1 : 1);
       let low = Infinity;
       for (let i = 0; i < v.length; i += 10) {
         const p = turn(s.rot[toe], [v[i], v[i + 1], v[i + 2]]);
         low = Math.min(low, base[1] + p[1]);
       }
-      // The claws hook a little into the floor (CLAW_DOWN: "into the floor"), never hang above it.
+      // The forefoot rests on the floor, its toes and nails never through it (the real feet,
+      // 2026-12-09; the claws hooked into it before).
       expect(low).toBeLessThan(0.01);
-      expect(low).toBeGreaterThan(-0.03);
+      expect(low).toBeGreaterThan(-0.005);
     }
   });
 });

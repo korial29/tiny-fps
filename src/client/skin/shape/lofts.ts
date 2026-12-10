@@ -94,7 +94,13 @@ export const lofts = (s: Shape): Trunk => {
               top *
               clamp((y - SPLIT + 0.03) / 0.04)
             : 0;
-        const k = L === TR ? ease((ax - 0.06) / 0.08) * top * clamp((y - SPLIT - 0.02) / 0.03) : 0;
+        // The xenomorph's collarbone carries the arm's opening too (2026-12-10): on the chest, the
+        // opening stayed behind when the shoulders rolled forward and shrugged (STAND_PROTRACT), and
+        // the cap over it stood out as a shelf over the arm hanging ahead of it.
+        const k =
+          L === TR
+            ? ease((ax - 0.06) / 0.08) * top * clamp((y - SPLIT - (xeno ? -0.035 : 0.02)) / 0.03)
+            : 0;
         const [clav, arm] = x < 0 ? [J.CLAVICLE_L, SWING_L] : [J.CLAVICLE_R, SWING_R];
         // The xenomorph's hip bones rise at the sides (the user, 2026-11-17: the hips go up): the
         // pelvis' girdle lifted the further out it is, a wing each side over the waist.

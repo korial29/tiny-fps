@@ -7,12 +7,24 @@ import { sheet } from '../helmet/maths';
 import type { Spot } from '../helmet/maths';
 import { STRIDE, TUBE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { turn } from '../rig';
+import { JOINT as J, REST, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { far, on, ring } from './common';
-import { CAGE, DIM, FLOATING, HIPS_IN, RIB_R, THIGH, THIGH_SKIN, WINDOWS } from './data/body';
+import {
+  CAGE,
+  CARAPACE,
+  DIM,
+  FLOATING,
+  HIPS_IN,
+  RIB_LIFT,
+  RIB_R,
+  THIGH,
+  THIGH_SKIN,
+  WINDOWS,
+} from './data/body';
+import { hug } from './hug';
 import { CHITIN_X, SIDES } from './data/common';
 
 /** Its tendons and ribs: the chitin, a little lighter. */
@@ -277,7 +289,13 @@ export const hips = (out: Out, at: Vec3, q: Quat, lod: number) => {
   }
 };
 
+/** The spine's and the chest's joints' rest heights up the man's trunk: where the ribs' rows hang from. */
+const SPINE_Y = REST[J.PELVIS][1] + REST[J.SPINE][1];
+const CHEST_Y = SPINE_Y + REST[J.CHEST][1];
+
 export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
+  const base = low ? SPINE_Y : CHEST_Y;
+  // In its chitin's colour, as the rest of it (the user, 2026-12-09; SINEW, lighter, before).
   const n = SIDES[1][lod];
   // On the spine joint, two more under the cage (FLOATING), shorter, not reaching round to the
   // front; many, close together (CAGE): a row every 3 cm.
@@ -325,22 +343,33 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
         // 2026-11-16), as a human cage's cartilage does: they fan in under it.
         // A shorter breastbone (the user, 2026-11-16): its foot higher, the ribs under it climbing
         // to it over more of their way round.
-        const foot = 0.0;
+        // A carapace round the belly (2026-12-10, the user: the ribs wrapped tight round the
+        // abdomen): the lower ones rise less, their foot lower (0 and 0.12 before, CARAPACE).
+        const [foot, keep] = CARAPACE;
         if (!low && py < foot) {
           const f = Math.min(Math.max((1.9 - a) / 1.75, 0), 1);
-          py += (foot + 0.12 * (py - foot) - py) * f * f * (3 - 2 * f);
+          py += (foot + keep * (py - foot) - py) * f * f * (3 - 2 * f);
         }
         pts.push([s * w * Math.sin(a), py, -0.013 - d * Math.cos(a)]);
       }
-      // Thin at its ends, fullest in its middle; thinner than they were, being closer.
+      // Thin at its ends, fullest in its middle; thinner than they were, being closer. The lower
+      // ones (the belly's carapace) full round to the front, thinning only at the middle's seam.
+      const belly = !low && y < 0.05;
+      const radii = pts.map((_, k) => {
+        const g = k / K;
+        const f =
+          belly && g > 0.5 ? 1 - 0.6 * ((g - 0.5) / 0.5) ** 4 : Math.sin(Math.PI * g) ** 0.7;
+        return RIB_R[0] + RIB_R[1] * f;
+      });
       strand(
         out,
         at,
         q,
-        pts,
-        pts.map((_, k) => RIB_R[0] + RIB_R[1] * Math.sin((Math.PI * k) / K) ** 0.7),
+        // On the skin, a little out of it (RIB_LIFT): wrapped round the body, not standing off it.
+        pts.map((p, k) => hug(p, base, RIB_LIFT * radii[k])),
+        radii,
         n,
-        SINEW,
+        CHITIN_X,
         -1,
         true,
         // They run across the back and the front: steadied by the up axis.
@@ -368,7 +397,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
             }
             // Lifted a little: the pecs' skin swells over the ribs' outer ends.
             const [W, D] = [w + 0.009, d + 0.009];
-            return [s * W * Math.sin(a), yy, -0.013 - D * Math.cos(a)];
+            return hug([s * W * Math.sin(a), yy, -0.013 - D * Math.cos(a)], base, 0.012);
           };
           const r = 0.0075;
           pts.push(p(y - drop));
@@ -379,11 +408,17 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
             const [ny, nw, nd] = next;
             const [p0, p1] = [p(y - drop), p(ny - drop)];
             const [mw, md] = [(w + nw) / 2 + 0.011, (d + nd) / 2 + 0.011];
-            pts.push([s * mw * Math.sin(a), (p0[1] + p1[1]) / 2, -0.013 - md * Math.cos(a)]);
+            pts.push(
+              hug(
+                [s * mw * Math.sin(a), (p0[1] + p1[1]) / 2, -0.013 - md * Math.cos(a)],
+                base,
+                0.01,
+              ),
+            );
             radii.push(0.006);
           }
         });
-        strand(out, at, q, pts, radii, n, SINEW, -1, true, [1, 0, 0]);
+        strand(out, at, q, pts, radii, n, CHITIN_X, -1, true, [1, 0, 0]);
       }
     }
   }
@@ -403,7 +438,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
       bone,
       [0.004, 0.009, 0.011, 0.012, 0.006],
       n,
-      SINEW,
+      CHITIN_X,
     );
   }
 };

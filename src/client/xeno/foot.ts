@@ -1,33 +1,30 @@
 // The xenomorph's foot: its long metatarsal on the foot joint down to the rounded knuckle at the
-// ground, and its toes on the toe joint, out of that knuckle along the floor (data/foot.ts).
+// ground, and its forefoot on the toe joint, out of that knuckle along the floor (data/foot.ts).
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
 import { SINEW } from './body';
-import { CLAW } from './data/body';
+import { CLAW, CLAW_TIP } from './data/body';
 import { CHITIN_X, SIDES } from './data/common';
 import {
-  CLAW_DOWN,
-  CLAW_SHORT,
+  FLOOR,
+  FLOOR_TILT,
+  FOREFOOT,
   HEEL_TOE,
   HEEL_TOE_R,
   KNUCKLE,
-  KNUCKLE_R,
   KNUCKLE_RADII,
-  KNUCKLE_UP,
   META_DOWN,
   META_RIDGES,
+  NAIL_DARK,
   RIDGE_AT,
   STOOD,
-  TOE_AT,
-  TOE_FAR,
-  TOE_KNUCKLES,
-  TOE_R,
-  TOE_ROOT,
-  TOE_SPLAY,
-  TOE_UP,
+  TOES_X,
+  TOE_FAN,
+  TOE_ARCH,
+  TOE_NAIL,
 } from './data/foot';
-import { FOOT_TIP, META_CORD, META_R, META_SPREAD, TOES, TOE_CLAW } from './data/limbs';
+import { FOOT_TIP, META_CORD, META_R, META_SPREAD, TOES } from './data/limbs';
 import { rounded } from './limbs';
 import { shankBow } from './shank';
 
@@ -133,76 +130,86 @@ export const metatarsal = (out: Out, at: Vec3, q: Quat, lod: number) => {
 };
 
 /**
- * Its toes at the end of the foot (FOOT_TIP), on the toe joint, level: three digits out of the
- * knuckle along the floor (the thirteenth pass, the user 2026-12-08: round and tapering, splayed,
- * not planks), each of three phalanges with a knuckle over each joint, its tendon along its top and
- * at its end a short hooked claw into the floor; behind, a short heel digit with its claw.
+ * Its forefoot at the end of the foot (FOOT_TIP), on the toe joint of side `s` (1 the right),
+ * level: real feet (the user, 2026-12-09): the ball's rolls out of the knuckle (FOREFOOT), five short
+ * round toes, the big toe inside and thickest (TOES_X), resting on the floor, each with a short
+ * sharp nail hooked down, dark at its point; behind, the heel's pad.
  */
-export const toes = (out: Out, at: Vec3, q: Quat, lod: number) => {
+export const toes = (out: Out, at: Vec3, q: Quat, lod: number, s: number) => {
   const soft = rounded(lod);
   // Round, not faceted (the user, 2026-11-17).
   const n = SIDES[2][lod];
-  /** The claw at a digit's end `e`, ahead by `d` (1, or -1 behind), `k` its size. */
-  const claw = ([tx, ty, tz]: Vec3, d: number, k: number) =>
+  /** The floor's height `f` ahead of the ball. */
+  const floor = (f: number) => -FLOOR + FLOOR_TILT * f;
+  // The big toe inside: toward the other foot, -x on the right.
+  for (const [f, up, xb, rb, xl, rl] of FOREFOOT) {
     soft(
       out,
       at,
       q,
       [
-        [tx, ty + 0.003, tz + 0.006 * d],
-        [tx * 1.02, ty + 0.007, tz - 0.026 * k * d],
-        [tx * 1.04, ty + 0.002, tz - 0.05 * k * d],
-        [tx * 1.06, ty - CLAW_DOWN * k, tz - 0.066 * k * d],
+        [-s * xb, up + floor(f), -f],
+        [0, up + floor(f), -f],
+        [s * xl, up + floor(f) - 0.002, -f + 0.004],
       ],
-      [0.0105, 0.008, 0.005, 0],
+      [rb, (rb + rl) / 2, rl],
       n,
-      CLAW,
+      CHITIN_X,
+      -1,
+      true,
+      // Across the foot: its rings steadied on its length's way.
+      [0, 0, 1],
     );
-  for (const [t, l] of TOES) {
-    const p = TOE_AT.map((f, i): Vec3 => [t * TOE_SPLAY[i], TOE_UP[i], -TOE_ROOT - l * f]);
-    const kept = lod ? p.map((_, i) => i) : TOE_FAR;
+  }
+  for (const [o, root, l, r] of TOES_X) {
+    const x = -s * o;
+    const fan = Math.sign(x) * TOE_FAN * l;
+    // Resting on the floor under each point.
+    const lie = (f: number) => r + floor(f);
+    const p: Vec3[] = [
+      [x, lie(root - 0.01) + 0.003, -root + 0.01],
+      [x + fan * 0.45, lie(root + l * 0.45) + r * TOE_ARCH, -root - l * 0.45],
+      [x + fan, lie(root + l) - r * 0.25, -root - l],
+    ];
     soft(
       out,
       at,
       q,
-      kept.map(i => p[i]),
-      kept.map(i => TOE_R[i]),
+      lod ? p : [p[0], p[2]],
+      lod ? [r, r * 0.92, r * 0.72] : [r, r * 0.72],
       n,
       CHITIN_X,
     );
-    // The knuckles over its two joints, and its tendon; far, the digit and its claw alone.
-    if (lod) {
-      TOE_KNUCKLES.forEach((i, k) => {
-        const [kx, ky, kz] = p[i];
-        soft(
-          out,
-          at,
-          q,
-          [
-            [kx, ky + KNUCKLE_UP, kz + 0.008],
-            [kx, ky + KNUCKLE_UP, kz - 0.006],
-          ],
-          [KNUCKLE_R[k], KNUCKLE_R[k] * 0.85],
-          n,
-          CHITIN_X,
-        );
-      });
-      soft(
-        out,
-        at,
-        q,
-        p.map(([px, py, pz], i): Vec3 => [
-          px,
-          py + TOE_R[i] * 0.72 + (TOE_KNUCKLES.includes(i) ? KNUCKLE_UP : 0),
-          pz,
-        ]),
-        [0.0045, 0.0045, 0.004, 0.0035, 0.003],
-        SIDES[0][lod],
-        SINEW,
-      );
+    if (!lod) {
+      continue;
     }
-    claw(p[p.length - 1], 1, TOE_CLAW * CLAW_SHORT);
+    // Its nail along its top, out past the tip and hooked down to a point over the floor.
+    const [tx, ty, tz] = p[2];
+    const [reach, hook, wide] = TOE_NAIL;
+    const nail = (k: number): Vec3 => [
+      tx + fan * 0.1 * k,
+      ty + r * 0.62 * (1 - k) - r * hook * k * k + 0.001,
+      tz + r * 0.2 - r * (reach + 0.2) * k,
+    ];
+    const cut = 1 - NAIL_DARK;
+    soft(
+      out,
+      at,
+      q,
+      [nail(0), nail(cut / 2), nail(cut)],
+      [r * wide, r * wide * 0.8, r * wide * 0.5],
+      SIDES[1][lod],
+      CLAW,
+    );
+    soft(
+      out,
+      at,
+      q,
+      [nail(cut), nail(cut + NAIL_DARK / 2), nail(1)],
+      [r * wide * 0.5, r * wide * 0.25, 0],
+      SIDES[1][lod],
+      CLAW_TIP,
+    );
   }
   soft(out, at, q, HEEL_TOE as Vec3[], HEEL_TOE_R, n, CHITIN_X);
-  claw(HEEL_TOE[2] as Vec3, -1, 0.4);
 };

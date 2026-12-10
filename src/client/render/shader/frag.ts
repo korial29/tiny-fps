@@ -99,6 +99,9 @@ import { BANDS, PITCH, PLEATS, QUILT, RELIEF, SEAM } from './tuning';
 // FragHook), what its chunk brings (Decor.shader) under its own define: frag(d) for the map's Decor d.
 // MATTER is defined by a map's own materials (Decor.matter), which mt() gives to the pixels of their layers;
 // it may make a pixel glow (g), as Seraphfall's lava and the cracks of its basalt.
+// The xenomorph's chitin (CHITIN) keeps its plates and grain over the shoulders too: a patch round
+// the joints went without them, and the deltoids grown out of the body read as glossy pads stuck on
+// (the user, 2026-12-10: "better integrated with the rest of the body").
 /** Metres from the eye where the mirrors begin to fade to the sky, and where they end. */
 export const MIRROR_NEAR = [30, 55];
 
@@ -231,7 +234,7 @@ c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(.8,.68,.55)*(.55+.2*gr),(.3+.5*lowy)*sm
 c=mix(c,vec3(.07,.075,.08),ch);c=mix(c,vec3(.7,.7,.72),sc*(1.-ch)*.9);
 h+=.00004*n3(q*900.)*(1.-smoothstep(.4,1.,pw*900.))-.00012*ch;}
 float kt=FL(step(abs(L-(${CHITIN})),.005)),kg=1.;
-if(kt>0.){vec3 q=Rp;float pw=max(max(length(dx),length(dy)),max(length(dFdx(Rp)),length(dFdy(Rp))));float kp=(1.-smoothstep(.04,.075,abs(Rp.y-1.37)))*smoothstep(.1,.12,abs(Rp.x))*(1.-smoothstep(.21,.24,abs(Rp.x))),fa=(1.-smoothstep(.35,1.,pw*160.))*(1.-kp),fb=(1.-smoothstep(.35,1.,pw*400.))*(1.-kp),fc=1.-smoothstep(.35,1.,pw*25.);
+if(kt>0.){vec3 q=Rp;float pw=max(max(length(dx),length(dy)),max(length(dFdx(Rp)),length(dFdy(Rp))));float fa=1.-smoothstep(.35,1.,pw*160.),fb=1.-smoothstep(.35,1.,pw*400.),fc=1.-smoothstep(.35,1.,pw*25.);
 float ed=texture(Pl,mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*q*${(80 / PLATES).toFixed(4)}).r,gv=(1.-smoothstep(.02,.16,ed))*fa,gn=n3(q*380.)-.5,mo=n3(q*7.)*.6+n3(q*19.+5.)*.4;
 c*=(1.+.3*(mo-.5)*fc)*(1.-.18*gv)*(1.+.1*gn*fb);
 h+=fa*.00022*smoothstep(0.,.45,ed)+fb*.00005*gn;

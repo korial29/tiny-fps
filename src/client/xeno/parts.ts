@@ -1,11 +1,11 @@
 import { footKeels, kneeKeel } from './keel';
 import { CHITIN, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { axis, mul, turn } from '../rig';
+import { XENO_THIGH, axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
-import { clavicles, elbow, forearm, heel } from './limbs';
+import { clavicles, elbow, forearm, heel, spur } from './limbs';
 import { tubes } from './tubes';
 import { metatarsal, toes } from './foot';
 import { sinews } from './shin';
@@ -18,6 +18,13 @@ import { folds } from './cheek';
 import { belly, hoses, teeth } from './mouth';
 import { CHITIN_X } from './data/common';
 import { LIFT, NECK } from './data/head';
+import { PEAK_ROOT } from './data/peak';
+import { lowered, squash } from './squash';
+import { HIP_SPUR, HIP_SPUR_AT, HIP_SPUR_WAY, KNEE_SPUR_AT } from './data/limbs';
+import { SIDES } from './data/common';
+
+/** Halfway up the tubes' roots on the chest joint (TUBES' first points): where they are lowered from. */
+const TUBES_Y = 0.095;
 
 /** A rigid piece made at the origin of its joint's frame, then only placed (store.ts). */
 export type Make = (o: Out, at: Vec3, q: Quat) => void;
@@ -63,20 +70,27 @@ export const partsOf = (lod: number): Part[] =>
           footKeels(o, a, q, lod);
         },
       },
-      { key: `xeno toes ${lod}`, make: (o, a, q) => toes(o, a, q, lod) },
+      // The left forefoot (PART.TOES), the right one last (PART.TOES_R): the big toes inside.
+      { key: `xeno toes ${lod} -1`, make: (o, a, q) => toes(o, a, q, lod, -1) },
       {
         key: `xeno chest ${lod}`,
         make: (o, a, q) => {
+          // Squashed onto its shorter trunk; the tubes and the spurs keep their shape, lowered
+          // with their roots (XENO_TRUNK, squash.ts).
+          const from = o.length;
           ribs(o, a, q, lod);
           clavicles(o, a, q, lod);
-          tubes(o, a, q, lod);
-          peaks(o, a, q);
+          squash(o, from, a, q);
+          tubes(o, lowered(a, q, TUBES_Y), q, lod);
+          peaks(o, lowered(a, q, PEAK_ROOT[1]), q);
         },
       },
       {
         key: `xeno spine ${lod}`,
         make: (o, a, q) => {
+          const from = o.length;
           ribs(o, a, q, lod, true);
+          squash(o, from, a, q);
         },
       },
       {
@@ -118,9 +132,16 @@ export const partsOf = (lod: number): Part[] =>
       ...[-1, 1].map(s => ({
         key: `xeno thigh ${lod} ${s}`,
         make: (o: Out, a: Vec3, q: Quat) => {
+          // Stretched down its longer thigh (XENO_THIGH, squash.ts); the knee's spur moved down
+          // to the knee, its shape kept.
+          const from = o.length;
           thigh(o, a, q, lod, s);
           thighPlates(o, a, q, lod, s);
-          kneeKeel(o, a, q, lod);
+          squash(o, from, a, q, XENO_THIGH);
+          kneeKeel(o, lowered(a, q, KNEE_SPUR_AT[1], XENO_THIGH), q, lod);
+          // The spike out of its outer top (HIP_SPUR).
+          const [[x, y, z], [wx, wy, wz]] = [HIP_SPUR_AT, HIP_SPUR_WAY];
+          spur(o, a, q, [s * x, y, z], [s * wx, wy, wz], HIP_SPUR[0], HIP_SPUR[1], SIDES[1][lod]);
         },
       })),
       {
@@ -132,6 +153,7 @@ export const partsOf = (lod: number): Part[] =>
       },
       { key: `xeno forearm ${lod} -1`, make: (o, a, q) => forearm(o, a, q, lod, -1) },
       { key: `xeno forearm ${lod} 1`, make: (o, a, q) => forearm(o, a, q, lod, 1) },
+      { key: `xeno toes ${lod} 1`, make: (o, a, q) => toes(o, a, q, lod, 1) },
     ] as Part[]
   ).map(({ make, ...rest }) => ({
     ...rest,

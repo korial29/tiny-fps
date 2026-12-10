@@ -5,16 +5,17 @@ import { MODE } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { MOVE, MOVES } from '../gait/moves';
 import { createGait } from '../gait/create';
-import { JOINT as J, JOINTS, rest, solve, turn } from '../rig';
+import { JOINT as J, JOINTS, SKELETON, rest, solve, turn } from '../rig';
 import { KIND } from '../face/features';
 import { REGION } from '../skin/head';
 import { ARM_0, ARM_X, TRUNK_X } from '../skin/xeno';
 import { ARM_BANDS } from '../skin/data/arm';
-import { beast, body, skin } from '../skin/pose';
+import { BINDS, beast, body, skin } from '../skin/pose';
 import { animate } from '../soldier/animate';
 import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
 import { ankleOf } from './ankle';
+import { deltoidOf } from './deltoid';
 import { backOf } from './back';
 import { elbow, heel } from './limbs';
 import { metatarsal, toes } from './foot';
@@ -64,8 +65,11 @@ describe('the xenomorph’s skin', () => {
       expect(s.t.length % 3).toBe(0);
     }
     // Detailed close up (the user, 2026-11-15: more polygons), still under the man.
-    // Its own surface, not the spine and pipes nor the ankles' arches baked in with it.
-    const baked = [backOf(3).baked, ...ankleOf(3)].reduce((n, b) => n + b.v.length, 0);
+    // Its own surface, not the spine and pipes, the ankles' arches nor the deltoids baked in with it.
+    const baked = [backOf(3).baked, ...ankleOf(3), ...deltoidOf(3)].reduce(
+      (n, b) => n + b.v.length,
+      0,
+    );
     // Its arms' bands on 32 sides (pass 20, 2026-12-08: the shoulder hood's shell gone, the whole
     // body fewer vertices; 0.75 before).
     expect(beast(3).v.length - baked).toBeLessThan(body(3).v.length * 0.8);
@@ -83,7 +87,19 @@ describe('the xenomorph’s skin', () => {
     // thinner upper arm, with no second swelling under the hump, the forearm swelling again, then
     // the wrist (the user, 2026-12-08: "the shoulder forms a thick, muscular hump; then the arm is
     // thinner, and the forearm swells again"; "remove this bump").
-    expect(TRUNK_X.bulge!(1.47, Math.PI / 2)).toBeGreaterThan(1.2);
+    // The hump is a ball of its own now (2026-12-10, the user: the trunk's cap read as a shelf; two
+    // muscular balls), then a few centimetres in (the user, 2026-12-10: "melt into the mass"): each
+    // deltoid still capping the arm, out past the trunk's shoulder, as high as its top, clear of
+    // the neck; a bump on the trunk's ring no more.
+    expect(TRUNK_X.bulge!(1.47, Math.PI / 2)).toBeLessThan(1.1);
+    for (const [k, d] of deltoidOf(3).entries()) {
+      const xs = d.v.filter((_, i) => i % 6 == 0).map(x => x * (k ? -1 : 1));
+      const ys = d.v.filter((_, i) => i % 6 == 1);
+      const shoulder = TRUNK_X.rings.filter(r => r[0] >= 1.44 && r[0] < 1.5);
+      expect(Math.max(...xs)).toBeGreaterThan(Math.max(...shoulder.map(r => r[3])) + 0.02);
+      expect(Math.max(...ys)).toBeGreaterThan(1.5);
+      expect(Math.min(...xs)).toBeGreaterThan(0.07);
+    }
     const rx = (at: number) => ARM_X.rings.find(r => r[0] == at)![3];
     const man = (at: number) => ARM_0.rings.find(r => r[0] == at)![3];
     expect(rx(1.36)).toBeGreaterThanOrEqual(rx(1.31));
@@ -128,7 +144,9 @@ describe('its pieces', () => {
     // head joint; down the back, behind the chest.
     const s = beast(3);
     const back = Array.from({ length: s.v.length / 6 }, (_, i) => s.v.slice(i * 6, i * 6 + 3));
-    expect(back.some(([x, y, z]) => Math.abs(x) < 0.03 && y > 1.6 && z > 0.08)).toBe(true);
+    // (1.6 m up on the man's trunk; its own is shorter, XENO_TRUNK, 2026-12-09.)
+    const nape = BINDS[SKELETON.XENO][J.HEAD][1] - 0.02;
+    expect(back.some(([x, y, z]) => Math.abs(x) < 0.03 && y > nape && z > 0.08)).toBe(true);
     expect(back.some(([, y, z]) => Math.abs(y - S.pos[J.CHEST][1]) < 0.05 && z > 0.12)).toBe(true);
     // The stinger's point is the last vertex: behind at rest, hooked up; a lash brings it over the
     // head and down in front of it.
@@ -249,15 +267,19 @@ describe('its pieces', () => {
     }
   });
 
-  it('puts three clawed toes ahead of each foot, tendons and spurs, a rib cage round the chest and an eyeless head under a glossy carapace', () => {
+  it('puts a forefoot of five toes ahead of each foot, tendons and spurs, a rib cage round the chest and an eyeless head under a glossy carapace', () => {
     const out = (f: (o: number[]) => void) => {
       const v: number[] = [];
       f(v);
       return points(v);
     };
-    const t = out(o => toes(o, O, ID, 1));
-    expect(Math.min(...t.map(p => p[2]))).toBeLessThan(-0.18);
-    expect(t.every(p => p[1] > -0.04)).toBe(true);
+    // The right forefoot (2026-12-09): about 11 cm ahead of the ball, the big toe inside (-x), none
+    // under the floor.
+    const t = out(o => toes(o, O, ID, 1, 1));
+    expect(Math.min(...t.map(p => p[2]))).toBeLessThan(-0.1);
+    expect(t.every(p => p[1] > -0.016)).toBe(true);
+    const tip = t.reduce((a, p) => (p[2] < a[2] ? p : a));
+    expect(tip[0]).toBeLessThan(0);
     expect(out(o => sinews(o, O, ID, 1)).every(p => p[1] < -0.05)).toBe(true);
     // The foot's long bone reaches FOOT_TIP, past the rig's foot (0.137 m).
     expect(Math.min(...out(o => metatarsal(o, O, ID, 1)).map(p => p[2]))).toBeLessThan(
@@ -312,8 +334,9 @@ describe('its pose', () => {
     const tip = turn(xs.rot[J.FOOT_R], FOOT_TIP).map((v, i) => v + x[J.FOOT_R][i]);
     // Forward is -z.
     expect(x[J.SHIN_R][2]).toBeLessThan(x[J.FOOT_R][2]);
-    // The foot's long bone near upright: the ankle a foot's length over the ball.
-    expect(x[J.FOOT_R][1] - tip[1]).toBeGreaterThan(0.18);
+    // The foot's long bone slanting up: the ankle well over the ball (0.15 m; 0.18 before a
+    // reference picture's side view, 2026-12-09, whose heel stands 0.135 m over the floor).
+    expect(x[J.FOOT_R][1] - tip[1]).toBeGreaterThan(0.15);
     expect(tip[1]).toBeLessThan(0.06);
     expect(tip[2]).toBeLessThan(x[J.FOOT_R][2]);
     // Longer legs: the hips no lower than the man's.
@@ -413,9 +436,11 @@ describe('its picture in the menu', () => {
     };
     const [calm, mean] = [pose(false), pose(true)];
     // Forward is -z.
+    // Standing, its arms already hang ahead of its body, as far as the threat's claws (STAND_HANG,
+    // a reference picture's side view, 2026-12-09; 0.15 m behind them before): threatening, the
+    // claws well ahead of the chest.
     for (const h of [J.HAND_L, J.HAND_R]) {
-      expect(mean[h][2]).toBeLessThan(calm[h][2] - 0.15);
-      expect(mean[h][2]).toBeLessThan(mean[J.CHEST][2]);
+      expect(mean[h][2]).toBeLessThan(mean[J.CHEST][2] - 0.15);
     }
     expect(mean[J.HEAD][2]).toBeLessThan(calm[J.HEAD][2]);
   });

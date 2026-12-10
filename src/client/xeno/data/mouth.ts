@@ -121,11 +121,14 @@ export const FOLD_STEPS = [
  * (2026-12-08, the user: the neck far too long; the reference's is short, thick and corded; the
  * sky showed through the pipes under the jaw).
  */
+// Its end further down and 10 cm less far back on 2026-12-09 ([0, -0.1, 0.14] before): under the
+// head tipped down over its shoulders (STAND_BEND in data/stand.ts) it stood out behind the jaw as
+// a box.
 export const THROAT_COL: [Vec3[], number[]] = [
   [
     [0, -0.02, 0.045],
     [0, -0.065, 0.085],
-    [0, -0.1, 0.14],
+    [0, -0.16, 0.04],
   ],
   [0.036, 0.04, 0.036],
 ];

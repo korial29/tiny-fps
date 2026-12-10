@@ -54,6 +54,7 @@ import { READY } from '../hunter/repeater/data';
 import { aimArm, aimRunner, raise as raiseLaser } from '../hunter/repeater/view';
 import { backOf } from '../xeno/back';
 import { ankleOf } from '../xeno/ankle';
+import { deltoidOf } from '../xeno/deltoid';
 import { bent, straightOf } from '../xeno/bend';
 import { fateOf, swell } from '../xeno/feast/flex';
 import { glare, glaring, shaking } from '../xeno/feast/glare';
@@ -149,6 +150,7 @@ export const classes = {
   xeno: {
     ankleOf,
     backOf,
+    deltoidOf,
     bent,
     lashOf,
     partsOf,

@@ -4,6 +4,12 @@
 export const BONE = [0.62, 0.6, 0.52];
 /** Its claws, hands and feet (the user, 2026-11-17: less white): a dull horn, darker than bone. */
 export const CLAW = [0.3, 0.28, 0.24];
+/**
+ * Its nails' points (the user, 2026-12-09: very sharp nails, chitin-dark at the tips): CLAW at
+ * the root darkening to this, by this power of the share along the nail.
+ */
+export const CLAW_TIP = [0.05, 0.05, 0.07];
+export const CLAW_DARK = 1.5;
 
 /** The thigh's length, hip to knee. */
 export const THIGH = 0.44;
@@ -48,15 +54,18 @@ export const DIM = 0.45;
 // Pass 20i (the user, 2026-12-09: "élargir la cage thoracique aussi", widen the rib cage too):
 // about 10% wider round its middle, less at the top rows by the armpits ([0.098, 0.104, 0.112,
 // 0.124, 0.132, 0.134, 0.114, 0.096, 0.085] wide before).
+// Wider again (the user, 2026-12-09: "the ribcage must be wider"; the reference's barrel chest
+// under its shoulders): 23% across round its middle and 9% deeper, less at the top rows by the
+// armpits and the bottom ones over the waist (the rows above before).
 export const CAGE = [
-  [0.2, 0.101, 0.11],
-  [0.165, 0.108, 0.119],
-  [0.135, 0.118, 0.129],
-  [0.09, 0.134, 0.145],
-  [0.04, 0.145, 0.141],
-  [-0.01, 0.148, 0.137],
-  [-0.06, 0.126, 0.129],
-  [-0.11, 0.105, 0.118],
+  [0.2, 0.106, 0.112],
+  [0.165, 0.12, 0.124],
+  [0.135, 0.138, 0.138],
+  [0.09, 0.165, 0.158],
+  [0.04, 0.18, 0.155],
+  [-0.01, 0.182, 0.15],
+  [-0.06, 0.152, 0.138],
+  [-0.11, 0.114, 0.121],
   [-0.15, 0.092, 0.111],
 ];
 /**
@@ -66,6 +75,18 @@ export const CAGE = [
 // Deeper again on the second pass (2026-12-08; [0.0035, 0.0105] on the first).
 // Deeper again on the fifth pass (2026-12-08: a more aggressive style, deep grooves).
 export const RIB_R = [0.005, 0.016];
+/**
+ * How far each rib's middle stands out of the trunk's skin, as a share of its radius (hug() in
+ * xeno/hug.ts; 2026-12-10, the user: a tight rib carapace wrapped round the abdomen, the ribs
+ * hugging the belly, not standing off it; CAGE's arch alone before, 1 to 4 cm off the skin).
+ */
+export const RIB_LIFT = 0.35;
+/**
+ * The lower rows' rise toward the breastbone's foot at the front: the foot's height on the chest
+ * joint, and the share of their own drop below it they keep there (0 and 0.12 before 2026-12-10:
+ * they all met under the breastbone, the belly bare; now a carapace across it).
+ */
+export const CARAPACE = [0, 0.25];
 /**
  * The floating ribs on the spine joint, two under the cage (the user, 2026-11-15), shorter, not
  * reaching round to the front: [height at the back, half width, half depth, where it starts round

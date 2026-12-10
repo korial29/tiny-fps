@@ -1,12 +1,23 @@
 // The woman's body and the posed skin as numbers (pose.ts retargets, relaxes and colours it):
 // metres on the man's rest mesh, scales against the man's.
 import type { Vec3 } from '../../mesh';
-import { XENO_ARM, XENO_FORE, XENO_SHIN } from '../../rig';
+import { XENO_ARM, XENO_FORE, XENO_SHIN, XENO_THIGH, XENO_TRUNK } from '../../rig';
 
+/**
+ * How much smaller its head is than before 2026-12-09 (the user, 2026-12-09: head 0.365 H to match
+ * the reference proportions): HEAD_K in skin/xeno.ts, and the skin on the head joint (the neck's
+ * top, which runs up into the skull) with it. 0.85 after the reference's side view (the user,
+ * 2026-12-09: crown to jaw 0.27 of its height; 0.77 gave 0.21 on the forward neck).
+ */
+export const HEAD_SHRINK = 0.85;
+/** How much lower again the neck's top runs into the smaller skull, against HEAD_SHRINK. */
+export const NECK_TOP = 0.55;
 /**
  * Per joint how the xenomorph's parts scale about it from the man's, as SCALE below (the user,
  * 2026-12-08: its own skeleton, longer arms; XENO_ARM in rig.ts): its upper arms and forearms
- * stretched along their bones, its shins shortened (XENO_SHIN), nothing else scaled.
+ * stretched along their bones, its thighs lengthened (XENO_THIGH), its shins shortened
+ * (XENO_SHIN), its trunk shortened (XENO_TRUNK) and its head smaller (HEAD_SHRINK); its neck the
+ * man's.
  */
 export const SCALE_X: number[][] = (() => {
   const one = [1, 1, 1];
@@ -15,8 +26,12 @@ export const SCALE_X: number[][] = (() => {
     [1, XENO_FORE, 1],
   ];
   const side = [one, arm, fore, one];
-  const leg = [one, [1, XENO_SHIN, 1], one, one];
-  return [one, one, one, one, one, ...side, ...side, ...leg, ...leg, arm, arm];
+  const leg = [[1, XENO_THIGH, 1], [1, XENO_SHIN, 1], one, one];
+  // Its trunk shorter (XENO_TRUNK, 2026-12-09).
+  const trunk = [1, XENO_TRUNK, 1];
+  // Its height more: shrunk about the head joint, not the skull's middle, its top came out of it.
+  const head = [HEAD_SHRINK, HEAD_SHRINK * NECK_TOP, HEAD_SHRINK];
+  return [one, trunk, trunk, one, head, ...side, ...side, ...leg, ...leg, arm, arm];
 })();
 
 /**
@@ -120,6 +135,30 @@ export const INFLATE = -0.53;
 // calves and ankle, down there it is a rather big cylinder"): the calf swelling high under the
 // knee, then tapering fast into a lean tendon-like lower shin (0.082, 0.058, 0.054, 0.056 and 0.053
 // deep below the calf before).
+/**
+ * The shin's arch back (the user, 2026-12-09, a reference of the lower leg: "the legs are no
+ * longer arched backward", a C from the knee down to the foot): its sections' middles moved back
+ * by up to [depth, metres] between the heights [from, to] on the man's rest leg, none at the ends.
+ */
+export const SHIN_ARCH = [0.055, 0.52, 0.15];
+const arch = (h: number) =>
+  h < SHIN_ARCH[1] && h > SHIN_ARCH[2]
+    ? SHIN_ARCH[0] * Math.sin((Math.PI * (SHIN_ARCH[1] - h)) / (SHIN_ARCH[1] - SHIN_ARCH[2]))
+    : 0;
+/**
+ * The thighs apart (the user, 2026-12-09, a reference of the thighs: "the thighs further apart",
+ * each its own limb and the pelvis drawn between them; they nearly touched inside before): their
+ * sections out by up to [metres] and narrower across by up to [share] at the top, both fading to
+ * none down at the height [on the man's rest leg] over the knee.
+ */
+export const THIGH_APART = [0.022, 0.14, 0.5];
+/**
+ * The thigh's muscles (the user, 2026-12-09: "more muscular, not a straight tube, the muscles
+ * curved shapes from top to bottom, thickest in the middle then thinner and thinner toward the
+ * knee"): [height of the swell on the man's rest leg, its half spread, its growth; the height and
+ * half spread of the taper over the knee, its share; how far the swell stands ahead, metres].
+ */
+export const THIGH_MASS = [0.73, 0.1, 0.2, 0.55, 0.06, 0.12, 0.012];
 export const LEG_SECTIONS: number[][] = [
   [0.9, 0.074, 0.004, 0.068, 0.1, 0.3],
   [0.85, 0.079, 0.004, 0.076, 0.104, 0.6],
@@ -140,7 +179,20 @@ export const LEG_SECTIONS: number[][] = [
   // 2026-12-08, eleventh pass: not two rods at a corner; xeno/ankle.ts). The rings at 0.115 and
   // 0.085 went down straight to a dome before.
   [0.15, 0.1, -0.015, 0.025, 0.032, 2],
-];
+].map(([h, x, z, rx, ...r]) => {
+  const t = Math.min(Math.max((h - THIGH_APART[2]) / (0.9 - THIGH_APART[2]), 0), 1);
+  const [c, w, grow, k, kw, thin, ahead] = THIGH_MASS;
+  const mass = 1 + grow * Math.exp(-(((h - c) / w) ** 2)) - thin * Math.exp(-(((h - k) / kw) ** 2));
+  const [rz, ...rest] = r;
+  return [
+    h,
+    x + THIGH_APART[0] * t,
+    z - arch(h) - ahead * Math.exp(-(((h - c) / w) ** 2)),
+    rx * (1 - THIGH_APART[1] * t) * mass,
+    rz * mass,
+    ...rest,
+  ];
+});
 /**
  * The muscles over the leg's sections (LEG_X's bulge): [height, its half spread; angle round from
  * the front, radians, outward positive, its half spread; how much the section's radius grows
@@ -159,6 +211,18 @@ export const LEG_LOBES = [
   [0.7, 0.16, 1.95, 0.2, -0.07],
   [0.7, 0.16, -1.95, 0.2, -0.06],
   [0.3, 0.12, 0, 0.35, 0.04],
+];
+/**
+ * Light abdominals under the rib carapace (the user, 2026-12-10: "a tight rib carapace wrapped round
+ * the abdomen, with light abs below it"), on the trunk's skin (TRUNK_X's bulge) as LEG_LOBES, both
+ * sides alike: two rows of pads either side of the middle on the belly's rings (BELLY in xeno.ts), a
+ * groove across between them and one down the middle.
+ */
+export const TRUNK_ABS = [
+  [1.207, 0.02, 0.32, 0.2, 0.16],
+  [1.163, 0.015, 0.32, 0.25, -0.06],
+  [1.12, 0.02, 0.32, 0.2, 0.12],
+  [1.16, 0.06, 0, 0.12, -0.1],
 ];
 /** Its rings kept far: the hip's, every third down the leg, the arch's first, the ring past it and the dome's point. */
 export const LEG_FAR = [0, 2, 5, 9, 12, 16, 17, 18];

@@ -4,7 +4,9 @@ import type { Vec3 } from '../../mesh';
 /** Where the metatarsal (the foot) ends, from the ankle, in the foot joint's frame: longer than the rig's foot. */
 // Longer on the sixth pass (the user, 2026-12-08, after the reference's legs: a long metatarsal
 // standing a high ankle; [0, -0.035, -0.25] before), over a shorter shin (XENO_SHIN in rig.ts).
-export const FOOT_TIP: Vec3 = [0, -0.05, -0.4];
+// Shorter on 2026-12-09 (a reference picture's ratios: the metatarsal about 0.12 of its standing
+// height, the heel's joint low; [0, -0.05, -0.4] before), over a longer shin.
+export const FOOT_TIP: Vec3 = [0, -0.035, -0.23];
 /**
  * How much thicker the metatarsal is than it was, its tendons spread over it as far (the user,
  * 2026-12-08, sixth pass, after the reference's legs: a sinewy bone as thick as the shin, not a
@@ -55,9 +57,8 @@ export const SHIN_TUBE = [0, 0.39, 0.25];
 
 /**
  * Sharper and more pronounced (the user, 2026-12-08: a more aggressive style): the elbows' and
- * the heels' spurs [length, thickness at the root] (0.12 by 0.016 and 0.13 by 0.015 before), the
- * toes' claws' length against what they were, and the forearms' and shins' tendons' thickness
- * against what it was.
+ * the heels' spurs [length, thickness at the root] (0.12 by 0.016 and 0.13 by 0.015 before) and the forearms' and shins' tendons' thickness
+ * against what it was (the toes' claws, TOE_CLAW, gone with the real feet on 2026-12-09).
  */
 export const ELBOW_SPUR = [0.19, 0.018];
 export const HEEL_SPUR = [0.19, 0.017];
@@ -78,5 +79,12 @@ export const KNEE_SPUR_AT: [number, number, number] = [0, -0.42, -0.08];
 export const KNEE_SPUR_WAY: [number, number, number] = [0, -1, -0.3];
 /** How far the knee's spur curves down to its point (spur()'s hook), metres. */
 export const KNEE_HOOK = 0.006;
-export const TOE_CLAW = 1.45;
+/**
+ * A spike out of each thigh's outer top (the user, 2026-12-09, a reference of the thighs: each one
+ * its own limb with a spike out at its side), on the thigh joint, its side's x times `s`: [root,
+ * way (up and out), length, thickness at the root].
+ */
+export const HIP_SPUR_AT: Vec3 = [0.06, -0.08, 0.01];
+export const HIP_SPUR_WAY: Vec3 = [0.45, 1, 0.15];
+export const HIP_SPUR = [0.13, 0.017];
 export const TENDON = 1.35;

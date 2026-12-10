@@ -1,0 +1,22 @@
+# Agent runs
+
+One row per sculpt or workflow run, to calibrate the route (sculptor alone,
+`sculpt-loop`, blockout first) on numbers. Get the figures with
+`python3 scripts/agent-cost.py <session-id | --last N>` (tokens, wall time,
+model time against tool time, tool calls). Append a row after each run; keep
+`?` for a figure you do not have.
+
+| Date | Task | Route | Model / effort | Tokens (out) | Time | Passes | Approved |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-10 | Xeno shoulders A | sculptor alone | opus / medium | 37k (64 calls) | 8 min | ? | yes |
+| 2026-12-10 | Xeno shoulders B | sculptor alone | opus / high | 97k (57 calls) | 13 min | ? | yes |
+| 2026-12-10 | Xeno shoulders C | workflow | ? | 48k | ~7 min | ? | yes |
+| 2026-12-10 | Xeno shoulders D | ? | ? | ? | ? | ? | ? |
+| 2026-12-10 | Xeno shoulders E | sculpt-loop | sonnet maker, opus critic | ~11k | 2.2 min | 1 | yes |
+| 2026-12-10 | Xeno abs F | sculpt-loop | sonnet maker, opus critic | 642k | 12 min | 5 rounds, never clean | no |
+| 2026-12-10 | Xeno abs follow-up | sculptor alone | opus / medium | 78k + 40k | ? | 2 + 2 | yes |
+| 2026-12-10 | Xeno torso (#738) | sculptor alone | opus / medium | ? | ? | ? | yes |
+
+Findings so far: medium effort matched high at 40 % of the tokens on the
+shoulders; `sculpt-loop` suits a tweak held by numbers, not a shape to build
+(the abs).

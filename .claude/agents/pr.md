@@ -81,3 +81,6 @@ in the main checkout and pull `origin/master`. Report the merge commit and
 the cleanup in two lines.
 
 Keep every report short: no logs, no passing output.
+
+When the PR closes a sculpt run, append its row to `docs/agent-runs.md`
+(see the file's header) in the same PR if the brief gives the figures.

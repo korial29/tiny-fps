@@ -118,3 +118,24 @@ export const FINGERS = 0.19;
 
 /** How long each kind of gun is from its grip to the muzzle (kindOf(): 0 the pistol, 2 to 5 the long guns). */
 export const BARREL = [0.2, 0.2, 0.7, 0.65, 0.6, 0.9];
+
+/**
+ * The clearance between two parts of the skin over a move (clearance.ts, `--clearance a:b`), on
+ * the skin's own vertices (2026-12-10, the user: collisions go through the gate, not the eye).
+ */
+export const CLEARANCE = {
+  /** The skin's level of detail measured: 1 near (body() in skin/pose.ts), when --lod is absent. */
+  lod: 1,
+  /** The least clearance a pair may have, metres, when --min is absent: 0, touching but not through. */
+  min: 0,
+  /**
+   * A vertex hangs on a part when it carries more than this weight of the part's joint: such a
+   * vertex is the skin between the two parts of a pair, not either's surface, and is left out.
+   */
+  tied: 0.001,
+  /**
+   * On the open rim of a part's patch, a point is inside only when it lies within this cosine of
+   * straight in along the surface's normal: beside the rim, a little under its plane, is outside.
+   */
+  rim: 0.7,
+};

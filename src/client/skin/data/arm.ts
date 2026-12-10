@@ -128,6 +128,10 @@ export const TRUNK_LOBES = [
   // hug this skin (xeno/hug.ts), so the cage tapers in toward the waist under the chest as a
   // human ribcage does, its front (the margin's V, the abs) and its middle kept.
   [1.2, 0.06, 1.57, 0.6, -0.16],
+  // The cage's rows just under the pecs given back most of that (2026-12-10, the user: the ribs
+  // under the pecs carry the pecs' breadth down, the taper kept from 1.24 m down): about 0.7 cm a
+  // side at 1.26 m, little at 1.24 m.
+  [1.275, 0.025, 1.57, 0.6, 0.07],
 ];
 // The trunk's narrowing under the arms round the armpits (pass 20c, the user 2026-12-08: "redo the
 // armpits, which now look completely welded to the ribs. It needs air"; pass 20f: "the armpit line

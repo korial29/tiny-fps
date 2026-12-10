@@ -71,9 +71,10 @@ export const CAGE = [
 /**
  * The pecs' breadth (ribs() in body.ts): how far round from the front the cage's upper rows (over
  * the pecs) start, radians, and the cord down their starts (2026-12-10, the user: the pecs wider
- * toward the armpits, as thick, a gap to the arms kept; 1.15 and 0.92 before).
+ * toward the armpits, as thick, a gap to the arms kept; 1.15 and 0.92 before; then picked from a
+ * sweep of [1.4, 1.16], [1.55, 1.3] and [1.7, 1.44]).
  */
-export const PEC_FROM = [1.4, 1.16];
+export const PEC_FROM = [1.55, 1.3];
 /**
  * A rib's radius at its ends and how much more in its middle: thick folds stacked down the chest
  * after a reference sculpt (the user, 2026-12-08; 0.0025 and 0.0075 before).

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  chooseServer,
   createUrl,
   defaultTitle,
   joinUrl,
@@ -88,5 +89,25 @@ describe('parseRooms', () => {
   it('gives nothing for a non-list', () => {
     expect(parseRooms({ error: 1 })).toEqual([]);
     expect(parseRooms(null)).toEqual([]);
+  });
+});
+
+describe('chooseServer', () => {
+  const location = { protocol: 'http:', hostname: 'example.org' };
+  it('goes param, saved, built, then the page host on 8787', () => {
+    const all = { param: 'ws://p:1', saved: 'ws://s:2', built: 'wss://b', location };
+    expect(chooseServer(all)).toBe('ws://p:1');
+    expect(chooseServer({ ...all, param: null })).toBe('ws://s:2');
+    expect(chooseServer({ ...all, param: '', saved: ' ' })).toBe('wss://b');
+    expect(chooseServer({ location })).toBe('ws://example.org:8787');
+  });
+  it('skips what is not an address and follows https and files', () => {
+    expect(chooseServer({ param: 'ftp://x', built: '', location })).toBe('ws://example.org:8787');
+    expect(chooseServer({ location: { protocol: 'https:', hostname: 'a.io' } })).toBe(
+      'wss://a.io:8787',
+    );
+    expect(chooseServer({ location: { protocol: 'file:', hostname: '' } })).toBe(
+      'ws://localhost:8787',
+    );
   });
 });

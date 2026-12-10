@@ -385,7 +385,7 @@ npm run build        # dist/: client, local, server, types
 npm run size         # gzip budgets
 ```
 
-The demo reads `?name=`, `?mode=local|server` and `?url=` from its URL, which makes testing several players in several tabs quick.
+The demo reads `?name=`, `?mode=local|server` and `?url=` from its URL, which makes testing several players in several tabs quick. The demo's Games step finds its game server on its own: `?server=ws://host:8787` in the link, else the address typed under Advanced, else `VITE_SERVER` set when the demo is built (`VITE_SERVER=wss://play.example.com npm run build:demo`), else port 8787 of the host that serves the page.
 
 Pull requests need one release label (`release:major`, `release:minor`, `release:patch` or `release:skip`). Merging one into `master` publishes the matching npm release. See [`.github/CI.md`](.github/CI.md).
 

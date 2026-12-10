@@ -8,14 +8,7 @@ import { playCards } from './lobby/cards';
 import { ALLIES, BOTS, FEEL, FFA_BOTS, LEVELS, VERSUS } from './lobby/labels';
 import { LABELS, PATHS, TITLES } from './lobby/path';
 import type { Kind } from './lobby/path';
-import {
-  DEFAULT_SERVER,
-  createUrl,
-  defaultTitle,
-  joinUrl,
-  normalizeServer,
-  roomId,
-} from './lobby/rooms';
+import { chooseServer, createUrl, defaultTitle, joinUrl, roomId } from './lobby/rooms';
 import type { RoomRow } from './lobby/rooms';
 import { load, save } from './lobby/saved';
 import { MODES, modeCards } from './modes';
@@ -31,7 +24,16 @@ const form = $<HTMLFormElement>('form');
 const fields = form.elements as unknown as Record<'name' | 'title' | 'skill', HTMLInputElement> &
   Record<'map' | 'bots' | 'game', RadioNodeList>;
 const lobbyName = $<HTMLInputElement>('lobby-name');
+/** The address typed under Advanced: empty means the automatic one. */
 const serverField = $<HTMLInputElement>('server');
+/** The game server: the link's, the typed one, the build's, else this page's host (rooms.ts). */
+const serverNow = () =>
+  chooseServer({
+    param: q.get('server'),
+    saved: serverField.value,
+    built: import.meta.env.VITE_SERVER,
+    location,
+  });
 const status = $('status');
 /** The menus' theme while the title page shows; the game plays its own. */
 const theme = createTheme($('menu'));
@@ -101,8 +103,7 @@ const sync = () => {
         ? FFA_BOTS[fields.bots.value][0].replace('bot', `${level.toLowerCase()} bot`)
         : `${level.toLowerCase()} bots ${VERSUS[fields.bots.value]}`;
   $('summary').textContent =
-    `${MAPS[fields.map.value].name} · ${title.toLowerCase()} · ${bots}` +
-    (multi ? ` · on ${normalizeServer(serverField.value) ?? 'a server'}` : '');
+    `${MAPS[fields.map.value].name} · ${title.toLowerCase()} · ${bots}` + '';
 };
 
 const pick = <T extends string>(v: string | null | undefined, ok: T[], or: T): T =>
@@ -120,8 +121,7 @@ const apply = (k: Kind, link = false) => {
     ['0', '1', '2', '3', '4', '5', '6', '7'],
     '4',
   );
-  serverField.value = q.get('url') ? (normalizeServer(q.get('url')!) ?? '') : '';
-  serverField.value ||= was.server ?? DEFAULT_SERVER;
+  serverField.value = was.server ?? '';
 };
 
 /** Plays: a local room, or the server at `url`. */
@@ -169,7 +169,7 @@ const submit = () => {
     start({ local: true }, 'Playing locally');
     return;
   }
-  const server = normalizeServer(serverField.value) ?? DEFAULT_SERVER;
+  const server = serverNow();
   const title = fields.title.value.trim();
   const url = createUrl(server, roomId(title), {
     title,
@@ -191,9 +191,12 @@ const joinRoom = (room: RoomRow, server: string) => {
 };
 
 const games = serverBrowser({
-  server: serverField,
+  server: serverNow,
+  address: serverField,
   list: $('rooms') as HTMLUListElement,
   note: $('rooms-note'),
+  text: $('rooms-text'),
+  detail: $('rooms-detail'),
   refresh: $<HTMLButtonElement>('refresh'),
   join: joinRoom,
 });
@@ -276,11 +279,6 @@ $('create').addEventListener('click', () => {
   if (!lobbyName.reportValidity()) {
     return;
   }
-  if (!normalizeServer(serverField.value)) {
-    serverField.focus();
-    games.start();
-    return;
-  }
   ahead(at() + 1);
 });
 addEventListener('popstate', () => step(at(), wayOf()));
@@ -320,7 +318,17 @@ form.addEventListener('change', e => {
   }
   sync();
 });
+serverField.placeholder = chooseServer({
+  param: q.get('server'),
+  built: import.meta.env.VITE_SERVER,
+  location,
+});
 serverField.addEventListener('input', sync);
+$('reset').addEventListener('click', () => {
+  serverField.value = '';
+  sync();
+  games.refresh();
+});
 form.addEventListener('submit', e => {
   e.preventDefault();
   submit();

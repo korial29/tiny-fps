@@ -1,7 +1,5 @@
 // The pure helpers of the multiplayer pages: server addresses, room ids and the server's room list.
 
-export const DEFAULT_SERVER = 'ws://localhost:8787';
-
 /** A game of the server's list (`GET /rooms`, src/server/list.ts). */
 export type RoomRow = {
   id: string;
@@ -30,6 +28,28 @@ export const normalizeServer = (raw: string): string | undefined => {
     return undefined;
   }
 };
+
+/** Where the choices of the server come from, see `chooseServer`. */
+export type ServerSources = {
+  /** `?server=` of the page's URL. */
+  param?: string | null;
+  /** The address the player set by hand under Advanced. */
+  saved?: string | null;
+  /** `VITE_SERVER` at build time: empty when unset. */
+  built?: string | null;
+  location: { protocol: string; hostname: string };
+};
+
+/**
+ * The game server, with nothing to fill in: the page's `?server=`, then the address the player
+ * set by hand, then the one the build names (`VITE_SERVER`), else port 8787 of the host that
+ * serves the page (`localhost` for a file). An address that is not one is skipped.
+ */
+export const chooseServer = (from: ServerSources): string =>
+  normalizeServer(from.param ?? '') ??
+  normalizeServer(from.saved ?? '') ??
+  normalizeServer(from.built ?? '') ??
+  `${from.location.protocol == 'https:' ? 'wss' : 'ws'}://${from.location.hostname || 'localhost'}:8787`;
 
 /** Where a server lists its games: `ws://h:8787` → `http://h:8787/rooms`, `wss` → `https`. */
 export const roomsUrl = (server: string): string => `${server.replace(/^ws/, 'http')}/rooms`;

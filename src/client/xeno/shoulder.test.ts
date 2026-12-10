@@ -20,7 +20,9 @@ describe('the standing xeno shoulders', () => {
       build: 0,
       weapon: 'none',
     });
-    const H = proportions(s, ground, HEAD.xeno).height;
+    const { height: H, shoulder_h } = proportions(s, ground, HEAD.xeno);
+    // PR #723's height; #728's unrolled collarbones had lifted it to 87.1 %.
+    expect(Math.abs(shoulder_h - 84.1)).toBeLessThan(1);
     const rest = RESTS[SKELETON.XENO];
     const world: number[][] = [];
     rest.forEach((o: number[], j: number) => {

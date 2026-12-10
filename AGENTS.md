@@ -153,9 +153,12 @@ default habit of finishing a change with checks and a PR.
    (no check runs then), it rebases on `origin/master` at once, without
    asking, and pushes with `--force-with-lease`; so does the main session
    when it holds the branch. Run tests locally only when the user asks.
-6. When every CI check is green, the agent reports that the PR is ready. Ask
-   the user whether to merge with admin rights. On a yes, tell the agent to
-   merge (`gh pr merge --merge --admin`); never merge without that yes.
+6. When every CI check is green, the agent merges with admin rights
+   (`gh pr merge --merge --admin`) without asking (the user, 2026-12-10: the
+   user's OK at step 4 covers the merge). It still stops and reports instead
+   of merging when a check needs a decision: a budget raise the user has not
+   agreed to, a failing test it cannot settle from the brief, a conflict whose
+   resolution is not obvious.
 7. Once the PR is merged, the agent cleans up locally without asking: it
    removes the PR's worktree (`git worktree remove`), deletes its local branch,
    switches the main checkout back to `master` and pulls `origin/master`.
@@ -165,8 +168,8 @@ default habit of finishing a change with checks and a PR.
 The backlog is the open GitHub issues. A ticket labelled `factory` has a
 machine-checkable "Done when" list (tests, byte or pixel identity, sizes,
 frame times, bot matches): `/ticket <n>` (`.claude/skills/ticket/`) runs the
-`builder` agent in its own worktree, then the `pr` agent, and the user only
-answers the merge question. A ticket labelled `visual` follows the steps
+`builder` agent in its own worktree, then the `pr` agent, which merges once CI is
+green. A ticket labelled `visual` follows the steps
 above, with the user judging each result. Steps 1 to 3 do not apply to
 `factory` tickets: their checks replace the screenshot. A gameplay rule, a
 budget raise of 3 KB or more or a look is never decided inside a `factory`

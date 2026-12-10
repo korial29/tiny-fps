@@ -12,6 +12,9 @@
       "Read(/node_modules/**)",
       "Read(/dist/**)",
       "Read(/coverage/**)"
+    ],
+    "allow": [
+      "Bash(gh pr merge:*)"
     ]
   },
   "hooks": {

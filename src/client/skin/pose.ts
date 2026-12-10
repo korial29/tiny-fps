@@ -35,7 +35,6 @@ import {
 } from './head';
 import { SWING_L, SWING_R } from './lofts';
 import { soft } from './shape/relax';
-import { graft } from '../xeno/graft';
 import { SHOULDER_OUT } from './data/arm';
 import { sex } from './traits';
 import type { Skin } from './lofts';
@@ -148,29 +147,7 @@ export const retarget = (s: Skin, build: number): Skin => {
       v[i * 6 + r] = (1 - w) * carry(a, p, r) + w * carry(b, p, r);
     }
   }
-  normals(s, v);
-  // The xenomorph's deltoids grown out of its skin where they finally meet it, then their normals anew.
-  if (xeno && s.d) {
-    graft(v, s.j, s.w, s.d);
-    normals(s, v);
-  }
-  // The channels' shifts go with their vertices' scale: the head's, all one.
-  const m = s.m.map(({ i, d }) => {
-    const e = d.slice();
-    i.forEach((k, h) => {
-      const sc = scaleAt(k);
-      for (let r = 0; r < 3; r++) {
-        e[h * 6 + r] *= sc[r];
-      }
-    });
-    return { i, d: e };
-  });
-  return { ...s, v, m, b: build, u: s.v };
-};
-
-/** Her normals: the area-weighted mean of the triangles round each vertex, as the man's are made. */
-const normals = (s: Skin, v: Float32Array) => {
-  const n = s.w.length;
+  // Her normals: the area-weighted mean of the triangles round each vertex, as the man's are made.
   const N = new Float32Array(n * 3);
   for (let i = 0; i < s.t.length; i += 3) {
     const [a, b, d] = [s.t[i] * 6, s.t[i + 1] * 6, s.t[i + 2] * 6];
@@ -192,6 +169,18 @@ const normals = (s: Skin, v: Float32Array) => {
       }
     }
   }
+  // The channels' shifts go with their vertices' scale: the head's, all one.
+  const m = s.m.map(({ i, d }) => {
+    const e = d.slice();
+    i.forEach((k, h) => {
+      const sc = scaleAt(k);
+      for (let r = 0; r < 3; r++) {
+        e[h * 6 + r] *= sc[r];
+      }
+    });
+    return { i, d: e };
+  });
+  return { ...s, v, m, b: build, u: s.v };
 };
 
 export const generate = (lod: number, build: number, xeno = false): Skin => {

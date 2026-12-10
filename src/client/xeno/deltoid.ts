@@ -1,5 +1,5 @@
-// The xenomorph's deltoids: a muscular ball over each shoulder joint, drawn down into the arm,
-// banded, baked into the skin (shape() in skin/shape/build.ts) so the shader poses it
+// The xenomorph's deltoids: a muscular ball over each shoulder joint, drawn down the arm's outside
+// into a point, banded, baked into the skin (shape() in skin/shape/build.ts) so the shader poses it
 // with the collarbone and the arm.
 import type { Vec3 } from '../mesh';
 import { JOINT as J, XENO_SHOULDER, rest, solve } from '../rig';
@@ -16,14 +16,13 @@ import {
   DELTOID_CROWN,
   DELTOID_DEEP,
   DELTOID_DOWN,
-  DELTOID_END,
   DELTOID_GROOVE,
   DELTOID_IN,
   DELTOID_R,
-  DELTOID_RAMP,
   DELTOID_ROWS,
-  DELTOID_SHIFT,
   DELTOID_SIDES,
+  DELTOID_TAPER,
+  DELTOID_TIP,
   DELTOID_TOP,
 } from './data/deltoid';
 
@@ -51,12 +50,11 @@ const ball = (lod: number, m: number): Baked => {
   const out = new Bake();
   const R = DELTOID_R;
   const grid = Array.from({ length: rows + 1 }, (_, h) => {
-    // From its top (0) round to its widest (PI / 2), then drawn down the arm and narrowed into it,
-    // its last row sunk under the arm's skin: no point, no step where the arm takes it on.
+    // From its top (0) round to its point (PI): the lower half drawn down the arm and narrowed.
     const a = (h / rows) * Math.PI;
     const low = Math.max(a / Math.PI - 0.5, 0) * 2;
-    const y = Math.cos(a) * R * (low > 0 ? DELTOID_DOWN : 1);
-    const k = low > 0 ? 1 - (1 - DELTOID_END) * soft(low) : Math.sin(a);
+    const y = Math.cos(a) * R * (a > Math.PI / 2 ? DELTOID_DOWN : 1);
+    const k = Math.sin(a) * (1 - DELTOID_TAPER * low);
     // The arm's share: the collarbone's at the top, all the arm's from its widest down.
     const w = DELTOID_TOP + (1 - DELTOID_TOP) * soft(a / (Math.PI / 2));
     const spots = Array.from({ length: k > 1e-6 ? n : 1 }, (_, i) => {
@@ -65,12 +63,10 @@ const ball = (lod: number, m: number): Baked => {
       const [s, co] = [Math.sin(q), Math.cos(q)];
       // Faded out over its top: crowded round the pole, their crests drew a crown of points.
       const f = band(q, n, DELTOID_GROOVE * soft((a - DELTOID_CROWN[0]) / DELTOID_CROWN[1]));
-      // Its inner side drawn in and down to the neck, a slope the trapezius takes on, not a wall.
-      const ramp = s < 0 ? -s * (1 - low) : 0;
       const p: Vec3 = [
-        c[0] + m * R * k * f * s * (s > 0 ? 1 : DELTOID_IN + DELTOID_RAMP[0] * ramp),
-        c[1] + y - R * k * DELTOID_RAMP[1] * ramp,
-        c[2] - R * DELTOID_DEEP * k * f * co + DELTOID_SHIFT * soft(low),
+        c[0] + m * (R * k * f * s * (s > 0 ? 1 : DELTOID_IN) + DELTOID_TIP * low),
+        c[1] + y,
+        c[2] - R * DELTOID_DEEP * k * f * co,
       ];
       const nm: Vec3 = [m * s * Math.sin(a), Math.cos(a), -co * Math.sin(a)];
       return [back(p, man, xeno, clav, arm, w, m), nm] as [Vec3, Vec3];

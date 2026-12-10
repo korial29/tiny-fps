@@ -6,6 +6,7 @@ import {
   CLAY_SPEC,
   FINE,
   GRAIN,
+  GRIT,
   GROG,
   GROOVE,
   HEMP,
@@ -37,12 +38,12 @@ const v3 = (c: readonly number[]) => `vec3(${c.map(f).join(',')})`;
  */
 export const CLAY_GLSL = `float kcl=FL(step(abs(L-(${FIRED})),.001));
 if(kcl>0.){vec3 q=(vec3(C.x,C.y,C.w)-${v3(CLAY)})*${f(1 / SPREAD)};float pq=max(max(length(dFdx(q)),length(dFdy(q))),1e-5);
-float fg=1.-smoothstep(.3,1.,pq*${GRAIN[0]}.),ff=1.-smoothstep(.3,1.,pq*${FINE[0]}.),fp=1.-smoothstep(.3,1.,pq*${PITS[0]}.),fr=1.-smoothstep(.3,1.,pq*${GROG[0]}.);
+float fg=1.-smoothstep(.3,1.,pq*${GRAIN[0]}.),ff=1.-smoothstep(.3,1.,pq*${FINE[0]}.),fi=1.-smoothstep(.4,1.2,pq*${GRIT[0]}.),fp=1.-smoothstep(.3,1.,pq*${PITS[0]}.),fr=1.-smoothstep(.3,1.,pq*${GROG[0]}.);
 float mo=n3(q*${MOTTLE[0]}+1.)*.6+n3(q*${MOTTLE[1]}.+4.)*.4,so=smoothstep(.42,.78,n3(q*${SOOT[0]}+7.)*.75+.6*max(q.y-${SOOT[1]},0.));
-float gr=smoothstep(.38,.78,n3(q*${GRAIN[0]}.))-.35,gf=smoothstep(.35,.8,n3(q*${FINE[0]}.+3.))-.4,pt=fp*smoothstep(${PITS[1]},${PITS[1] + 0.08},n3(q*${PITS[0]}.+9.)),gg=fr*smoothstep(${GROG[1]},${GROG[1] + 0.05},n3(q*${GROG[0]}.+2.));
+float gr=smoothstep(.38,.78,n3(q*${GRAIN[0]}.))-.35,gf=smoothstep(.35,.8,n3(q*${FINE[0]}.+3.))-.4,gi=smoothstep(.4,.75,n3(q*${GRIT[0]}.+11.))-.35,pt=fp*smoothstep(${PITS[1]},${PITS[1] + 0.08},n3(q*${PITS[0]}.+9.)),gg=fr*smoothstep(${GROG[1]},${GROG[1] + 0.05},n3(q*${GROG[0]}.+2.));
 c=${v3(CLAY)}*(1.+${MOTTLE[2]}*(mo-.5))*vec3(1.,.97+.06*mo,.95+.1*mo);c=mix(c,c*${v3(SOOT[2])},so*${SOOT[3]});
-c*=(1.+fg*${GRAIN[1]}*gr+ff*${FINE[1]}*gf)*(1.-${PITS[2]}*pt);c=mix(c,${v3(GROG[2])},gg*${GROG[3]}*(1.-.6*so));
-h+=fg*${GRAIN[2]}*gr+ff*${FINE[2]}*gf-${PITS[3]}*pt;}`;
+c*=(1.+fg*${GRAIN[1]}*gr+ff*${FINE[1]}*gf+fi*${GRIT[1]}*gi)*(1.-${PITS[2]}*pt);c=mix(c,${v3(GROG[2])},gg*${GROG[3]}*(1.-.6*so));
+h+=fg*${GRAIN[2]}*gr+ff*${FINE[2]}*gf+fi*${GRIT[2]}*gi-${PITS[3]}*pt;}`;
 
 /**
  * Twisted hemp: strands leaning across the cord, each round with a dark groove before the next,

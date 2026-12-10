@@ -50,9 +50,10 @@ export const MOTTLE = [2.3, 6, 0.45];
 export const SOOT = [2.6, 0.25, [0.34, 0.31, 0.3], 0.85] as const;
 /**
  * The clay's grain (the user, 2026-12-10: grainy, a rough granular shell as coarse clay cast in
- * sand): raised grains, coarse then fine, each its rate, share of the tone and height (m); its pits
+ * sand): raised grains, the grit that still shows in his own hand, then coarse and fine, each its rate, share of the tone and height (m); its pits
  * (rate, threshold, shade, depth in m).
  */
+export const GRIT = [13, 0.32, 0.0005];
 export const GRAIN = [34, 0.45, 0.0003];
 export const FINE = [80, 0.3, 0.00012];
 export const PITS = [26, 0.8, 0.4, 0.00018];

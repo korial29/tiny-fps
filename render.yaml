@@ -1,0 +1,19 @@
+# Render Blueprint: the game server (tiny-fps-server) as a free web service.
+# Render serves it over https/wss and passes PORT; the demo on GitHub Pages reaches it
+# through the VITE_SERVER repository variable (see .github/workflows/deploy-pages.yml).
+# The free plan sleeps after 15 minutes without traffic and wakes in 30-60 s on the next
+# request: the lobby's Games step asks /rooms every 5 s, which wakes it.
+services:
+  - type: web
+    name: tiny-fps
+    runtime: node
+    plan: free
+    region: frankfurt
+    # Only the Node server: the client builds are not needed here.
+    buildCommand: npm ci && BUILD_SERVER=true npx vite build
+    startCommand: node dist/cli.js
+    healthCheckPath: /rooms
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: '24'

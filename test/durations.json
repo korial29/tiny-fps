@@ -300,6 +300,7 @@
   "src/client/xeno/feast/xeno.test.ts": 0.1,
   "src/client/xeno/fours.test.ts": 0.1,
   "src/client/xeno/leg.test.ts": 0.1,
+  "src/client/xeno/abdomen.test.ts": 0.3,
   "src/client/xeno/shoulder.test.ts": 0.5,
   "src/client/xeno/swim/swim.test.ts": 0,
   "src/client/xeno/view.test.ts": 0.9,

@@ -2,16 +2,7 @@
 // reworked, and its own made from them (TRUNK_X, LEG_X, ARM_X), with its head's and pelvis' numbers.
 import { TAU } from '../../shared/physics';
 import { HEAD_SHRINK, LEG_FAR, LEG_LOBES, LEG_SECTIONS, TRUNK_ABS } from './data/pose';
-import {
-  ARM_BANDS,
-  ARM_CREST,
-  ARM_GROOVES,
-  ARM_LOBES,
-  ARM_MASS,
-  SHOULDER_BANDS,
-  SHOULDER_GROOVE,
-  TRUNK_LOBES,
-} from './data/arm';
+import { ARM_BANDS, ARM_CREST, ARM_GROOVES, ARM_LOBES, ARM_MASS, TRUNK_LOBES } from './data/arm';
 import { ARM, LEG, SIDE, SIDE_LOW, SPLIT, TRUNK, remake } from './lofts';
 import type { Loft } from './lofts';
 import { JACKET, TRIM, PANTS, FLESH, UPPER, SOLE, GLOVE, BELT } from './head';
@@ -125,12 +116,6 @@ const facet = (count: number, q: number, n: number, d: number) => {
   const off = Math.min(f, 1 - f);
   return off < 1e-3 ? 1 - d : Math.abs(off - 0.5) < 1e-3 ? 1 + ARM_CREST * d : 1;
 };
-/** The shoulder's bands on the trunk (SHOULDER_BANDS), sunk over its cap alone. */
-const capped = (at: number, q: number, n: number) => {
-  const [h, w, a, aw, m] = SHOULDER_GROOVE;
-  const e = Math.abs(Math.abs(((((q + Math.PI) % TAU) + TAU) % TAU) - Math.PI) - a);
-  return facet(SHOULDER_BANDS, q, n, m * Math.exp(-(((at - h) / w) ** 2) - (e / aw) ** 2));
-};
 // The xenomorph (ROLE.XENO, the user 2026-11-15): the runner's lofts made gaunt, on the same joints,
 // so the gait and the skinning are the man's. A narrow waist under banded ribs, thin limbs with
 // straight shins (a curve down them read as a bowed leg) over a long narrow foot, the neck closed
@@ -216,10 +201,9 @@ export const TRUNK_X = remake(
     // The man's far rings, past the belly's two (BELLY), and the neck's first.
     far: [...TRUNK_0.far.map(i => (i > 4 ? i + BELLY.length : i)), 16 + BELLY.length],
     n: [8, 18, 36],
-    // The deltoid's cap and the trapezius (pass 20, 2026-12-08; data/arm.ts).
-    // And light abs under the ribs' carapace (2026-12-10, TRUNK_ABS).
-    bulge: (at, q, n = 0) =>
-      (lobed(TRUNK_LOBES, at, q, true) + lobed(TRUNK_ABS, at, q, true) - 1) * capped(at, q, n),
+    // The trapezius and the armpits (pass 20, 2026-12-08; data/arm.ts), and light abs under the
+    // ribs' carapace (2026-12-10, TRUNK_ABS).
+    bulge: (at, q) => lobed(TRUNK_LOBES, at, q, true) + lobed(TRUNK_ABS, at, q, true) - 1,
   },
 );
 // The neck runs on up into the skull, where its top is hidden: no flat ring under the jaw.

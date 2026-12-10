@@ -148,12 +148,7 @@ export const SHOULDER_OUT = [0.07, 0.13, 1.4];
 // from it to the arm (a funnel, its front and back faces under the hump).
 // Wider on 2026-12-10, the deltoid's seat over it ([0.185, 0.04, 0.06] before).
 export const ARM_ROOT = [0.195, 0.05, 0.07];
-/**
- * The shoulder's own bands (pass 20i, the user 2026-12-09: the shoulder "forme sphérique avec des
- * bandes musclées", a rounded shape of muscle bands, this game's own layout): the trunk's rings
- * cut in [count] flat facets all round, sunk only over the cap ([height, half spread; angle, half
- * spread; depth], both sides), down into the arm's bands. Near and close only.
- */
-export const SHOULDER_BANDS = 9;
-// Up round the deltoid's ball on 2026-12-10 ([1.44, 0.05, 1.57, 0.45, 0.18] before).
-export const SHOULDER_GROOVE = [1.46, 0.05, 1.57, 0.4, 0.18];
+// The shoulder's own bands (pass 20i, the user 2026-12-09: the shoulder "forme sphérique avec des
+// bandes musclées", a rounded shape of muscle bands, this game's own layout; SHOULDER_BANDS 9 and
+// SHOULDER_GROOVE [1.44, 0.05, 1.57, 0.45, 0.18], the trunk's rings faceted over the cap) are the
+// deltoid's own since 2026-12-10 (DELTOID_BANDS in xeno/data/deltoid.ts), on its ball.

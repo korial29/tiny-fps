@@ -4,7 +4,7 @@
 import type { Vec3 } from '../mesh';
 import { JOINT as J, XENO_SHOULDER, rest, solve } from '../rig';
 import { SCALE_X } from '../skin/data/pose';
-import { ARM_CREST, SHOULDER_OUT } from '../skin/data/arm';
+import { SHOULDER_OUT } from '../skin/data/arm';
 import { REGION } from '../skin/head';
 import { soft } from '../skin/shape/relax';
 import { Bake } from './back';
@@ -12,6 +12,8 @@ import type { Baked } from './back';
 import {
   DELTOID_AT,
   DELTOID_BANDS,
+  DELTOID_CREST,
+  DELTOID_CROWN,
   DELTOID_DEEP,
   DELTOID_DOWN,
   DELTOID_GROOVE,
@@ -30,18 +32,14 @@ const deltoids: Baked[][] = [];
 export const deltoidOf = (lod: number): Baked[] =>
   (deltoids[lod] ??= DELTOID_ROWS[lod] ? [1, -1].map(m => ball(lod, m)) : []);
 
-/** The bands' facets (as facet() in skin/xeno.ts): a groove at each band's edge, its crest raised. */
-const band = (q: number, n: number) => {
+/** The bands' facets (as facet() in skin/xeno.ts): a groove `d` deep at each band's edge, its crest raised. */
+const band = (q: number, n: number, d: number) => {
   if (n < 2 * DELTOID_BANDS) {
     return 1;
   }
   const f = ((q * DELTOID_BANDS) / (2 * Math.PI)) % 1;
   const off = Math.min(f, 1 - f);
-  return off < 1e-3
-    ? 1 - DELTOID_GROOVE
-    : Math.abs(off - 0.5) < 1e-3
-      ? 1 + ARM_CREST * DELTOID_GROOVE
-      : 1;
+  return off < 1e-3 ? 1 - d : Math.abs(off - 0.5) < 1e-3 ? 1 + DELTOID_CREST * d : 1;
 };
 
 const ball = (lod: number, m: number): Baked => {
@@ -63,7 +61,8 @@ const ball = (lod: number, m: number): Baked => {
       // Round from the front, outward positive (the skin's lofts' way).
       const q = (i * 2 * Math.PI) / n;
       const [s, co] = [Math.sin(q), Math.cos(q)];
-      const f = band(q, n);
+      // Faded out over its top: crowded round the pole, their crests drew a crown of points.
+      const f = band(q, n, DELTOID_GROOVE * soft((a - DELTOID_CROWN[0]) / DELTOID_CROWN[1]));
       const p: Vec3 = [
         c[0] + m * (R * k * f * s * (s > 0 ? 1 : DELTOID_IN) + DELTOID_TIP * low),
         c[1] + y,

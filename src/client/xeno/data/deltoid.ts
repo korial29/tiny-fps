@@ -23,11 +23,17 @@ export const DELTOID_TAPER = 0.45;
 export const DELTOID_TIP = 0.02;
 /**
  * Its bands: how many round it, flat facets with a groove at each one's edge this share of the
- * radius deep, their crests raised by ARM_CREST of that (as the arm's, data/arm.ts). Near and close
- * only.
+ * radius deep, their crests raised by DELTOID_CREST of that (less than the arm's ARM_CREST: on
+ * the round ball the crests stood out as points). Near and close only.
  */
 export const DELTOID_BANDS = 9;
-export const DELTOID_GROOVE = 0.2;
+export const DELTOID_GROOVE = 0.16;
+export const DELTOID_CREST = 0.25;
+/**
+ * Where the bands fade in, radians round from its top, and over how much: its crown smooth (round
+ * the pole, crowded, they drew a crown of points as the arm swung back).
+ */
+export const DELTOID_CROWN = [0.75, 0.8];
 /** The arm's share of its top (the collarbone's the rest): it shrugs with the shoulder, the arm's below. */
 export const DELTOID_TOP = 0.55;
 /** Its rows from its top to its point, and its sides round, per level of detail (far, near, eye, close). */

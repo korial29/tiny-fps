@@ -75,6 +75,8 @@ export const modelCams = (view = {}) => {
     bustq: { orbit: { away: 2, fov: 30, deg: 45, eye: 1.6, at: 1.4 } },
     // The belly close, straight ahead and level with it (the xenomorph's abs under its carapace).
     belly: { orbit: { away: 1.4, fov: 30, deg: 15, eye: 1.1, at: 1.1, level: true } },
+    // A downed body on the ground, from above and ahead on his left, wide: the piece a shot severed.
+    downed: { orbit: { away: 4.5, fov: 40, deg: 35, eye: 3.2, at: 0.2, level: false } },
   };
 };
 

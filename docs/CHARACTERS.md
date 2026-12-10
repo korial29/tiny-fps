@@ -140,6 +140,18 @@ rest pose. `--targets <file.json>` holds them to `{name: [target, tolerance]}` (
 [xeno-targets.example.json](xeno-targets.example.json)), prints each delta with OK or FAIL and exits 1
 on a FAIL. `--json` gives the numbers and the checks.
 
+`--clearance a:b[,c:d] [--min 0.005] [--lod 1]` measures how close two parts of the skin come over
+every frame of `--move` (`clearance.ts`): the skin posed as the game draws it, cut into parts by
+the joint each vertex hangs on most (`--clearance list` names them: the joints lower case, and
+the shoulders' `swing_r` and `swing_l`). Per pair it prints the least signed distance in metres,
+negative where a vertex has gone through the other part's surface, and the frame it came on; a
+pair under `--min` (default 0) is a FAIL and exits 1. The skin between two neighbouring parts
+(vertices with weight on both) and the vertices already inside the other part in the rest mesh
+(a loft's root sunk in its neighbour) are left out. A `--targets` file takes the same pairs as
+`"clearance": {"a:b": min}`, run over `--move` (idle by default), so `sculpt-loop`'s gate holds
+them. The sign comes from the surface's normal at the nearest point, so a vertex more than half
+the other part's thickness through reads outside: the measure catches a collision as it starts.
+
 What it checks (`src/client/pose/report/`): each joint's angle against a man's active range
 (`data.ts`, `HUMAN`; the xenomorph has its own table, `XENO`) as `angles.ts` reads it (trunk,
 neck, collarbone, shoulder, elbow, forearm turn, wrist, hip, knee, ankle, toes), reported only past

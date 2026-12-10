@@ -47,8 +47,12 @@ describe('the standing xeno shoulders', () => {
       let zmax = -Infinity;
       for (let i = 0; i < n; i++) {
         const js = [sk.j[i * 2], sk.j[i * 2 + 1]];
-        if (!js.every(j => j === J.CHEST || j === J.SPINE || j === J.NECK)) continue;
-        if (Math.abs(sk.v[i * 6 + 1] - sh[1]) > 0.02 || Math.abs(sk.v[i * 6]) > 0.1) continue;
+        if (!js.every(j => j === J.CHEST || j === J.SPINE || j === J.NECK)) {
+          continue;
+        }
+        if (Math.abs(sk.v[i * 6 + 1] - sh[1]) > 0.02 || Math.abs(sk.v[i * 6]) > 0.1) {
+          continue;
+        }
         zmin = Math.min(zmin, sk.v[i * 6 + 2]);
         zmax = Math.max(zmax, sk.v[i * 6 + 2]);
       }

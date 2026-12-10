@@ -160,10 +160,10 @@ const COCKED: Readonly<Record<number, number>> = {
  */
 const drawn = (hand: Vec3, kind: number, m: Motion, w: Wind, since: number, own: boolean): Vec3 => {
   const by = (own ? DRAWN_OWN : DRAWN_SEEN)[kind];
-  if (!by || !w.draw || since >= m.release) {
+  if (!by || !w.pull || since >= m.release) {
     return hand;
   }
-  const k = w.draw * (1 - ease(span(since, COCKED[kind] * m.release, m.release)));
+  const k = w.pull * (1 - ease(span(since, COCKED[kind] * m.release, m.release)));
   return [hand[0] + by[0] * k, hand[1] + by[1] * k, hand[2] + by[2] * k];
 };
 

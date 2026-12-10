@@ -21,7 +21,9 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
                         after), one column per value; separate with ; when a value has commas (arrays:
                         STAND=[0.1,-0.2];[0.3,0.4]); with --ref the ref's column comes first
   --file <path>         the file of the swept constant (default: the one file of src/ that declares it)
-  --crop x,y,w,h        every sheet cell shows this part of the frame (fractions 0-1), scaled up
+  --crop torso|hands|head|feet|x,y,w,h
+                        every sheet cell shows this part of the frame, scaled up: a named part of a model's
+                        far/near/front/side/back cameras (cameras/model.mjs), or x,y,w,h fractions 0-1
   --overlay <png>       blend this picture over the branch cells (proportions against a reference)
   --overlay-alpha 0.4   its opacity
   --overlay-box x,y,w,h where the picture lies in the frame, fractions (default 0,0,1,1)

@@ -5,7 +5,7 @@ import { encodeGif, lzw, planGif } from './gif.mjs';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { blank, crop, decodePng, encodePng, overlay, parseBox, resize } from './png.mjs';
+import { blank, crop, decodePng, encodePng, overlay, parseBox, parseCrop, resize } from './png.mjs';
 import { initializer, locateConstant, parseSweep, rewrite, sweepConstant } from './sweep.mjs';
 import { parseSet } from './run.mjs';
 
@@ -143,6 +143,35 @@ describe('crop and overlay', () => {
     expect(parseBox('0.1,0.2,0.5,0.5', 'crop')).toEqual([0.1, 0.2, 0.5, 0.5]);
     expect(() => parseBox('0,0,2,1', 'crop')).toThrow(/fractions/);
     expect(() => parseBox('1,2,3', 'crop')).toThrow(/fractions/);
+  });
+});
+
+describe('named crops', () => {
+  const crops = { torso: [0.35, 0.2, 0.3, 0.3] };
+  it('resolves a name and keeps x,y,w,h', () => {
+    expect(parseCrop('torso', crops)).toEqual([0.35, 0.2, 0.3, 0.3]);
+    expect(parseCrop('0.1,0.2,0.5,0.5', crops)).toEqual([0.1, 0.2, 0.5, 0.5]);
+  });
+  it('names the valid crops on an unknown name', () => {
+    expect(() => parseCrop('knee', crops)).toThrow(/unknown crop knee; valid crops: torso/);
+    expect(() => parseCrop('torso')).toThrow(/none for this target/);
+  });
+  it('rejects a rectangle out of 0-1 or of no area', () => {
+    expect(() => parseCrop('0.5,0.5,0.8,0.2', crops)).not.toThrow();
+    expect(() => parseCrop('0,0,2,1', crops)).toThrow(/valid crops: torso/);
+    expect(() => parseCrop('0.2,0.2,0,0.5', crops)).toThrow(/valid crops: torso/);
+  });
+  it('defines crops inside the frame for every model', async () => {
+    const { TARGETS } = await import('./cameras/index.mjs');
+    for (const t of Object.values(TARGETS).filter(t => t.kind === 'model')) {
+      for (const [x, y, w, h] of Object.values(t.crops)) {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(x + w).toBeLessThanOrEqual(1);
+        expect(y + h).toBeLessThanOrEqual(1);
+      }
+      expect(Object.keys(t.crops)).toEqual(['head', 'torso', 'hands', 'feet']);
+    }
   });
 });
 

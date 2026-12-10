@@ -189,6 +189,7 @@
   "src/client/play/taunt.test.ts": 0,
   "src/client/play/watch.test.ts": 2.6,
   "src/client/pose/report/angles.test.ts": 0,
+  "src/client/pose/report/clearance.test.ts": 0.4,
   "src/client/pose/report/proportions.test.ts": 0,
   "src/client/pose/report/report.test.ts": 3.3,
   "src/client/ragdoll/blows.test.ts": 0,

@@ -69,6 +69,10 @@ export const modelCams = (view = {}) => {
     hand: { orbit: { away: 0.8, fov: 30, deg: 50, eye: 0.78, at: 0.75, level: true } },
     // Its left forefoot close, from its left a little ahead, a little over it (2026-12-09: real feet).
     foot: { orbit: { away: 0.8, fov: 30, deg: 70, eye: 0.35, at: 0.1 } },
+    // The shoulders and the chest close, level with the shoulders: straight ahead and in three
+    // quarters from ahead on his left (the xenomorph's deltoids and rib carapace, 2026-12-10).
+    bust: { orbit: { away: 2, fov: 30, deg: 0, eye: 1.5, at: 1.4, level: true } },
+    bustq: { orbit: { away: 2, fov: 30, deg: 45, eye: 1.6, at: 1.4 } },
   };
 };
 

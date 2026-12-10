@@ -32,10 +32,13 @@ export const shape = (lod: number, xeno = false): Skin => {
   let shade = o;
   if (xeno) {
     const [right, left] = kit.xeno.ankleOf(lod);
+    // And its deltoids (deltoidOf() in xeno/deltoid.ts), each with its arm; none for the eye's own.
+    const shoulders = kit.xeno.deltoidOf(lod).map((x, i) => [x, i ? LIMB.ARM_L : LIMB.ARM_R]);
     const baked: [Baked, number][] = [
       ...(lod != 2 ? [[kit.xeno.backOf(lod).baked, LIMB.NONE] as [Baked, number]] : []),
       [right, LIMB.LEG_R],
       [left, LIMB.LEG_L],
+      ...(shoulders as [Baked, number][]),
     ];
     const at0 = w.length;
     for (const [x, limb] of baked) {

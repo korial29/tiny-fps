@@ -15,6 +15,7 @@ import { animate } from '../soldier/animate';
 import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
 import { ankleOf } from './ankle';
+import { deltoidOf } from './deltoid';
 import { backOf } from './back';
 import { elbow, heel } from './limbs';
 import { metatarsal, toes } from './foot';
@@ -64,8 +65,11 @@ describe('the xenomorph’s skin', () => {
       expect(s.t.length % 3).toBe(0);
     }
     // Detailed close up (the user, 2026-11-15: more polygons), still under the man.
-    // Its own surface, not the spine and pipes nor the ankles' arches baked in with it.
-    const baked = [backOf(3).baked, ...ankleOf(3)].reduce((n, b) => n + b.v.length, 0);
+    // Its own surface, not the spine and pipes, the ankles' arches nor the deltoids baked in with it.
+    const baked = [backOf(3).baked, ...ankleOf(3), ...deltoidOf(3)].reduce(
+      (n, b) => n + b.v.length,
+      0,
+    );
     // Its arms' bands on 32 sides (pass 20, 2026-12-08: the shoulder hood's shell gone, the whole
     // body fewer vertices; 0.75 before).
     expect(beast(3).v.length - baked).toBeLessThan(body(3).v.length * 0.8);
@@ -83,7 +87,18 @@ describe('the xenomorph’s skin', () => {
     // thinner upper arm, with no second swelling under the hump, the forearm swelling again, then
     // the wrist (the user, 2026-12-08: "the shoulder forms a thick, muscular hump; then the arm is
     // thinner, and the forearm swells again"; "remove this bump").
-    expect(TRUNK_X.bulge!(1.47, Math.PI / 2)).toBeGreaterThan(1.2);
+    // The hump is a ball of its own now (2026-12-10, the user: the trunk's cap read as a shelf; two
+    // muscular balls): each deltoid reaching out past the trunk's shoulder, as high as its top, a
+    // bump on the trunk's ring no more.
+    expect(TRUNK_X.bulge!(1.47, Math.PI / 2)).toBeLessThan(1.1);
+    for (const [k, d] of deltoidOf(3).entries()) {
+      const xs = d.v.filter((_, i) => i % 6 == 0).map(x => x * (k ? -1 : 1));
+      const ys = d.v.filter((_, i) => i % 6 == 1);
+      const shoulder = TRUNK_X.rings.filter(r => r[0] >= 1.44 && r[0] < 1.5);
+      expect(Math.max(...xs)).toBeGreaterThan(Math.max(...shoulder.map(r => r[3])) + 0.02);
+      expect(Math.max(...ys)).toBeGreaterThan(1.5);
+      expect(Math.min(...xs)).toBeGreaterThan(0.1);
+    }
     const rx = (at: number) => ARM_X.rings.find(r => r[0] == at)![3];
     const man = (at: number) => ARM_0.rings.find(r => r[0] == at)![3];
     expect(rx(1.36)).toBeGreaterThanOrEqual(rx(1.31));

@@ -1,0 +1,35 @@
+// The xenomorph's deltoids as numbers (deltoid.ts bakes them): metres on its rest skeleton, about
+// each shoulder joint (y up, x out from the middle, z back).
+//
+// 2026-12-10 (the user: the shoulders read as a flat horizontal shelf; "two muscular balls where
+// the arm meets the trunk", the arm and the shoulder one muscular mass with visible bands, as on
+// the reference sculpt). The trunk's rings round the shoulder are horizontal, so a cap made of
+// them stood out as a flange; each deltoid is a ball of its own instead, round over the joint,
+// drawn down the arm's outside into a point, its bands running down it to that point.
+
+/** Its radius over the joint, across. */
+export const DELTOID_R = 0.062;
+/** Its middle from the joint: out, up (negative: below), and back. */
+export const DELTOID_AT = [0.012, 0.018, 0.004];
+/** How much deeper than wide it is (front to back), and how much less it reaches inward. */
+export const DELTOID_DEEP = 1.2;
+export const DELTOID_IN = 0.75;
+/**
+ * Its lower half drawn down the arm this many times the radius, narrowing into the point where it
+ * grips the bone (its V on the upper arm's outside), its lower point this far out over the arm.
+ */
+export const DELTOID_DOWN = 2.1;
+export const DELTOID_TAPER = 0.45;
+export const DELTOID_TIP = 0.02;
+/**
+ * Its bands: how many round it, flat facets with a groove at each one's edge this share of the
+ * radius deep, their crests raised by ARM_CREST of that (as the arm's, data/arm.ts). Near and close
+ * only.
+ */
+export const DELTOID_BANDS = 9;
+export const DELTOID_GROOVE = 0.12;
+/** The arm's share of its top (the collarbone's the rest): it shrugs with the shoulder, the arm's below. */
+export const DELTOID_TOP = 0.55;
+/** Its rows from its top to its point, and its sides round, per level of detail (far, near, eye, close). */
+export const DELTOID_ROWS = [5, 9, 0, 13];
+export const DELTOID_SIDES = [9, 18, 0, 36];

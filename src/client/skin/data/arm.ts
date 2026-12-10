@@ -30,11 +30,13 @@
 // swelling again under the trunk's raised hump: gone, the hump (TRUNK_LOBES) the shoulder's only one.
 // Pass 20i (the user, 2026-12-09: the shoulder set apart from the rest): a groove all round the
 // arm under the shoulder's cap.
+// 2026-12-10 (the user: two muscular balls at the shoulders, the arm and the shoulder one mass):
+// the arm's top full under the deltoid (deltoid.ts), no groove ([1.335, 0.022, -0.16] before).
 // 2026-12-09 (the user: the arms shorter and thinner, only the forearm muscular, "a muscle is not
 // a straight tube"): the upper arm leaner ([1.24, 0.04, -0.14] before), the forearm's mass just
 // under the elbow ([1.115, 0.04, 0.3] before) tapering into a slim wrist ([1.05, 0.04, 0.06]).
 export const ARM_MASS = [
-  [1.335, 0.022, -0.16],
+  [1.335, 0.04, 0.3],
   [1.24, 0.045, -0.26],
   [1.18, 0.02, -0.1],
   [1.125, 0.035, 0.26],
@@ -109,24 +111,25 @@ export const ARM_CREST = 0.6;
 // Pass 20i (the user, 2026-12-09: the shoulder a rounded mass of muscle bands, set apart from the
 // rest; this game's own design): the cap rounder, wider round, and a groove at its front and its
 // back, sunk between it and the chest and the back ([1.47, 0.05, 1.57, 0.5, 0.28] alone before).
+// 2026-12-10 (the user: the shoulders a flat horizontal shelf; "two muscular balls where the arm
+// meets the trunk"): the cap is a ball of its own (deltoidOf() in xeno/deltoid.ts), none on the
+// trunk's rings ([1.44, 0.05, 1.57, 0.42, 0.3] before); the grooves
+// in front of it and behind it up round the ball (at 1.43 before); the armpits' hollow at the sides
+// (TRUNK_PIT before); and the trapezius' foot wider round the neck's sides.
 export const TRUNK_LOBES = [
-  [1.44, 0.05, 1.57, 0.42, 0.3],
-  [1.43, 0.035, 0.95, 0.18, -0.16],
-  [1.43, 0.035, 2.2, 0.18, -0.16],
+  [1.46, 0.05, 1.0, 0.2, -0.12],
+  [1.46, 0.05, 2.15, 0.2, -0.12],
+  [1.32, 0.07, 1.57, 0.55, -0.32],
+  [1.555, 0.025, 1.57, 0.6, 0.55],
   [1.53, 0.035, 2.3, 0.7, 0.35],
   [1.555, 0.03, 2.1, 0.7, 0.45],
   [1.6, 0.03, 2.3, 0.6, 0.3],
 ];
-/**
- * How much narrower the trunk is under the arms, round the armpits' height ([height, half spread,
- * share]), so the arms hang clear of the ribs.
- */
-// Pass 20c (the user, 2026-12-08: "redo the armpits, which now look completely welded to the
-// ribs. It needs air: a slimmer design like the model").
-// Pass 20f (the user, 2026-12-08, on pass 20e: "better! but the armpit line must go higher: the
-// arms look glued to the ribs"): the hollow higher, under the hump, and deeper ([1.3, 0.06,
-// 0.1] on pass 20c).
-export const TRUNK_PIT = [1.32, 0.07, 0.3];
+// The trunk's narrowing under the arms round the armpits (pass 20c, the user 2026-12-08: "redo the
+// armpits, which now look completely welded to the ribs. It needs air"; pass 20f: "the armpit line
+// must go higher"; TRUNK_PIT, [1.32, 0.07, 0.3], a share of the whole ring) is a lobe of
+// TRUNK_LOBES at the sides since 2026-12-10: narrowing the whole ring narrowed the chest's front
+// under the shoulders too, and the shoulders' rings stood out over it as a shelf.
 /**
  * Which of the trunk's skin goes out with the xenomorph's shoulder joints (XENO_SHOULDER in
  * rig.ts; retarget() in skin/pose.ts), on the man's rest mesh: from half width x0 (none) to x1
@@ -143,7 +146,8 @@ export const SHOULDER_OUT = [0.07, 0.13, 1.4];
 // The user, 2026-12-08, chose the real fix for "the arms look glued to the ribs": that ring was the
 // trunk's whole side, from the chest's front to its back, and the arm's first strip drew a web
 // from it to the arm (a funnel, its front and back faces under the hump).
-export const ARM_ROOT = [0.185, 0.04, 0.06];
+// Wider on 2026-12-10, the deltoid's seat over it ([0.185, 0.04, 0.06] before).
+export const ARM_ROOT = [0.195, 0.05, 0.07];
 /**
  * The shoulder's own bands (pass 20i, the user 2026-12-09: the shoulder "forme sphérique avec des
  * bandes musclées", a rounded shape of muscle bands, this game's own layout): the trunk's rings
@@ -151,4 +155,5 @@ export const ARM_ROOT = [0.185, 0.04, 0.06];
  * spread; depth], both sides), down into the arm's bands. Near and close only.
  */
 export const SHOULDER_BANDS = 9;
-export const SHOULDER_GROOVE = [1.44, 0.05, 1.57, 0.45, 0.18];
+// Up round the deltoid's ball on 2026-12-10 ([1.44, 0.05, 1.57, 0.45, 0.18] before).
+export const SHOULDER_GROOVE = [1.46, 0.05, 1.57, 0.4, 0.18];

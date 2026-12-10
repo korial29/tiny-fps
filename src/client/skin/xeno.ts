@@ -11,7 +11,6 @@ import {
   SHOULDER_BANDS,
   SHOULDER_GROOVE,
   TRUNK_LOBES,
-  TRUNK_PIT,
 } from './data/arm';
 import { ARM, LEG, SIDE, SIDE_LOW, SPLIT, TRUNK, remake } from './lofts';
 import type { Loft } from './lofts';
@@ -154,6 +153,8 @@ export const TRUNK_X = remake(
     const hip = Math.exp(-(((at - 0.95) / 0.09) ** 2));
     // Its shoulders narrower, the arm's start with them (the user, 2026-11-16: skeletal); narrower
     // again on the coordinator's third pass (2026-12-08: about 1.3 times the chest; 0.1 before).
+    // Less on 2026-12-10 (0.15 before): with the armpits' hollow (TRUNK_PIT) it left the chest under
+    // the shoulders a column 16 cm wide, and the shoulders' rings a shelf standing out over it.
     const sh = Math.exp(-(((at - 1.36) / 0.07) ** 2));
     // A bony girdle round the top of the pelvis (the user, 2026-11-17: a shape that carries the
     // hips' tubes, hips() in xeno.ts, clear of the thighs): a ledge over the top of the legs.
@@ -165,24 +166,27 @@ export const TRUNK_X = remake(
     // the pelvis, its belly sunk back toward the spine (narrower again on 2026-12-08's fourth pass:
     // the chest tapering into it, no square; 0.14 before).
     const waist = Math.exp(-(((at - 1.15) / 0.07) ** 2));
-    // The armpits hollow, the arms clear of the ribs (pass 20c, data/arm.ts).
-    const pit = TRUNK_PIT[2] * Math.exp(-(((at - TRUNK_PIT[0]) / TRUNK_PIT[1]) ** 2));
+    // The armpits hollow, the arms clear of the ribs (pass 20c, data/arm.ts): at the sides only
+    // since 2026-12-10, a lobe of TRUNK_LOBES (narrowing the whole ring narrowed the chest too).
     // The chest wider round the cage's middle (pass 20i, the user 2026-12-09: "élargir la cage
     // thoracique aussi"), under the armpits' hollow.
     // Nearly thrice that, a little higher and deeper (the user, 2026-12-09: "the ribcage must be wider";
     // CAGE in xeno/data/body.ts; 0.1 about 1.23 over 0.07, no depth, before).
     const barrel = Math.exp(-(((at - 1.24) / 0.08) ** 2));
     const chest = 0.28 * barrel;
+    // The shoulders' tops in toward the neck (2026-12-10, the user: no shelf, two balls): the
+    // trapezius sloping under the deltoids (deltoidOf() in xeno/deltoid.ts), which stand out of it.
+    const slope = Math.exp(-(((at - 1.47) / 0.04) ** 2));
     r[3] *=
       0.68 +
       0.2 * up -
       0.18 * neck +
       0.12 * hip -
-      0.15 * sh +
+      0.06 * sh +
       0.12 * girdle ** 2.2 -
-      0.18 * waist -
-      pit +
-      chest;
+      0.18 * waist +
+      chest -
+      0.2 * slope;
     // The pectorals a little flatter (the user, 2026-12-09: "reduce the pectorals a little").
     const pecs = Math.exp(-(((at - 1.36) / 0.06) ** 2));
     r[4] *=

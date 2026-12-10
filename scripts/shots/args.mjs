@@ -11,6 +11,8 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
   --frames N --fps 60   motion: N consecutive frames per camera, as GIFs and a frame strip
   --speed 7             motion: the runner's speed in m/s (0: on the spot)
   --set a:1,b:2         PlayerState fields for the runner (over the target's own)
+  --keys K:a-b,...      motion: hold KEY K from a to b s after the reset, on the spot, with the real
+                        weapon step (FIRE:1-2.5,FIRE:3.5-5: draw, loose, nock, draw again)
   --move <name>         play a pose-report move (vault, slide, climb, jump...) in its yard, real physics
   --warmup 60           motion: frames played before the first one kept (1 for a move from its start)
   --sheet-only <runDir> rebuild the sheet from a run's renders (refused when stale)
@@ -34,3 +36,13 @@ export const parseArgs = argv => {
   }
   return o;
 };
+
+/** `FIRE:1-2.5,JUMP:3-3.1` as [['FIRE', 1, 2.5], ['JUMP', 3, 3.1]] (seconds from the reset). */
+export const parseKeys = text =>
+  text?.split(',').map(part => {
+    const m = /^([A-Z]+):([\d.]+)-([\d.]+)$/.exec(part);
+    if (!m) {
+      throw new Error(`--keys wants KEY:from-to, not ${part}`);
+    }
+    return [m[1], +m[2], +m[3]];
+  });

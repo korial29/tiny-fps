@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { USAGE, parseArgs } from './args.mjs';
+import { USAGE, parseArgs, parseKeys } from './args.mjs';
 import { TARGETS } from './cameras/index.mjs';
 import { Browser } from './chrome.mjs';
 import { isDirty, shortSha } from './git.mjs';
@@ -72,6 +72,7 @@ const main = async () => {
         warmup: +(o.warmup ?? 60),
         size,
         set,
+        keys: parseKeys(o.keys),
       };
       const info = { sha: shortSha(root), dirty: isDirty(root) };
       let refSide;

@@ -376,6 +376,7 @@
   "src/shared/map.test.ts": 0.1,
   "src/shared/maps.test.ts": 0,
   "src/shared/maths/maths.test.ts": 0,
+  "src/shared/maths/triangle.test.ts": 0,
   "src/shared/maths/rng.test.ts": 0,
   "src/shared/moon/crossings.test.ts": 2,
   "src/shared/moon/field.test.ts": 0.7,

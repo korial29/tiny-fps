@@ -48,7 +48,10 @@ on the top model that fans out pays the top price on every branch.
   subagent run on the session's own model when that is the top tier, unless
   the user asks.
 - 3D sculpting and character animation go to the `sculptor` agent
-  (`.claude/agents/sculptor.md`, opus). Rendering, GIFs, measurements and
+  (`.claude/agents/sculptor.md`, opus). It runs at effort medium (the user, 2026-12-10):
+  on the xeno shoulders, medium matched high's result with 40 % of its tokens.
+  Brief it with one defect and a measurable target; that cut a run from
+  300-450 tool calls to about 60. Rendering, GIFs, measurements and
   montages that need no judgment go to sonnet.
 - The main session orchestrates: it plans, briefs, judges results and decides.
   It hands the heavy reading and writing to subagents instead of doing them

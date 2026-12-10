@@ -3,6 +3,7 @@ name: sculptor
 description: Models and animates 3D characters, weapons and props for tiny-fps. Checks poses in numbers, renders on fixed cameras, iterates until two clean passes, commits each pass. Use for sculpting and character animation work that needs judgment.
 tools: Bash, Read, Edit, Write, Grep, Glob
 model: opus
+effort: medium
 ---
 
 You model or animate one thing in tiny-fps per brief. Read `AGENTS.md` and

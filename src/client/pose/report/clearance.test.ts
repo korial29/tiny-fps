@@ -1,5 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { JOINT } from '../../rig';
+import type { Vec3 } from '../../mesh';
+import { cross, dot, sub, unit } from '../../mesh';
+import { JOINT as J, JOINT, axis, mul, turn } from '../../rig';
+import type { Solved } from './angles';
 import { clearance, pairsOf, partsOf, skinOf } from './clearance';
 import { load } from './run';
 
@@ -40,5 +43,36 @@ describe('pose-report --clearance', () => {
     );
     expect(shoulder.ok).toBe(true);
     expect(shoulder.least).toBeCloseTo(0.0057, 3);
+  });
+
+  // The left upper arm swung in across the chest, its elbow 12 cm in front of the chest joint,
+  // the forearm and the hand carried with it: the biceps sinks into the left pec. The check must
+  // fail it on both skins, whatever the shoulder's blend leaves out.
+  const across = (pose: Solved): Solved => {
+    const [pos, rot] = [pose.pos.slice(), pose.rot.slice()];
+    const shoulder = pos[J.ARM_L];
+    const ahead = turn(rot[J.CHEST], [0, 0, -1]);
+    const target = pos[J.CHEST].map((v, i) => v + ahead[i] * 0.12) as Vec3;
+    const [from, to] = [unit(sub(pos[J.FOREARM_L], shoulder)), unit(sub(target, shoulder))];
+    const q = axis(unit(cross(from, to)), Math.acos(Math.min(1, dot(from, to))));
+    for (const j of [J.ARM_L, J.FOREARM_L, J.HAND_L]) {
+      const d = turn(q, sub(pos[j], shoulder));
+      pos[j] = [shoulder[0] + d[0], shoulder[1] + d[1], shoulder[2] + d[2]];
+      rot[j] = mul(q, rot[j]);
+    }
+    return { pos, rot };
+  };
+
+  it.each([
+    ['marine', 'crouch'],
+    ['xeno', 'idle'],
+  ])("fails the %s's upper arm forced into its pec", (role, move) => {
+    const [pec] = clearance(
+      { role, move, frames: 2 },
+      pairsOf('chest:arm_l', 0.005, partsOf(skinOf(role, 1))),
+      1,
+      across,
+    );
+    expect(pec.ok).toBe(false);
   });
 });

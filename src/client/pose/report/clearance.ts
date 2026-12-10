@@ -240,8 +240,17 @@ export const pairsOf = (text: string, min: number, parts: string[]): Pair[] =>
     return { a, b, min };
   });
 
-/** The least clearance of `pairs` over the move `o`, on the role's skin at `lod`. load() must have run. */
-export const clearance = (o: Options, pairs: Pair[], lod: number = CLEARANCE.lod): Clearance[] => {
+/**
+ * The least clearance of `pairs` over the move `o`, on the role's skin at `lod`; `bend`, when
+ * given, changes each frame's pose before it is measured (a test's forced collision). load() must
+ * have run.
+ */
+export const clearance = (
+  o: Options,
+  pairs: Pair[],
+  lod: number = CLEARANCE.lod,
+  bend?: (pose: Solved) => Solved,
+): Clearance[] => {
   const s = skinOf(o.role, lod, o.build);
   const patches = pairs.map(({ a, b }) => {
     const [ja, jb] = [JOINTS_BY_NAME[a], JOINTS_BY_NAME[b]];
@@ -250,7 +259,7 @@ export const clearance = (o: Options, pairs: Pair[], lod: number = CLEARANCE.lod
   });
   const out: Clearance[] = pairs.map(p => ({ ...p, least: Infinity, frame: -1, ok: true }));
   replay(o, ({ i, s: pose }) => {
-    const P = posed(s, pose);
+    const P = posed(s, bend ? bend(pose) : pose);
     patches.forEach(([A, B], k) => {
       const d = Math.min(towards(P, A, B), towards(P, B, A));
       if (d < out[k].least) {

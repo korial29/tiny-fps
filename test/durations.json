@@ -293,6 +293,7 @@
   "src/client/volcano/volcano.test.ts": 0,
   "src/client/weapons/kit.test.ts": 0,
   "src/client/xeno/abdomen.test.ts": 0.3,
+  "src/client/xeno/cage.test.ts": 0.3,
   "src/client/xeno/bend.test.ts": 0.1,
   "src/client/xeno/crawl.test.ts": 0,
   "src/client/xeno/feast/glory.test.ts": 0.5,

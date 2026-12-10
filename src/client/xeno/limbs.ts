@@ -48,13 +48,14 @@ export const clavicles = (out: Out, at: Vec3, q: Quat, lod: number) => {
           [0.036, 0.212, -0.08],
           [0.064, 0.217, -0.083],
           [0.097, 0.222, -0.072],
-          [0.128, 0.225, -0.052],
-          [0.15, 0.226, -0.032],
-          [0.166, 0.226, -0.012],
+          [0.122, 0.225, -0.056],
+          [0.14, 0.224, -0.04],
         ] as Vec3[]
       ).map(([x, y, z]): Vec3 => [s * x, y - 0.003, z + 0.004]),
       // Thinner and deeper: a rod lying on the shoulder, it read as a pipe.
-      [0.003, 0.006, 0.0085, 0.0085, 0.0085, 0.0075, 0.003],
+      // Ending under the deltoid's inner edge (2026-12-10: its end, 0.166 out, came out of the
+      // ball's front as a pin; deltoid.ts).
+      [0.003, 0.006, 0.0085, 0.0085, 0.0075, 0.003],
       SIDES[1][lod],
       SINEW,
       -1,

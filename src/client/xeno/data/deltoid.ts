@@ -27,7 +27,7 @@ export const DELTOID_TIP = 0.02;
  * only.
  */
 export const DELTOID_BANDS = 9;
-export const DELTOID_GROOVE = 0.12;
+export const DELTOID_GROOVE = 0.2;
 /** The arm's share of its top (the collarbone's the rest): it shrugs with the shoulder, the arm's below. */
 export const DELTOID_TOP = 0.55;
 /** Its rows from its top to its point, and its sides round, per level of detail (far, near, eye, close). */

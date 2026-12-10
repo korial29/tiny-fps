@@ -73,6 +73,8 @@ export const modelCams = (view = {}) => {
     // quarters from ahead on his left (the xenomorph's deltoids and rib carapace, 2026-12-10).
     bust: { orbit: { away: 2, fov: 30, deg: 0, eye: 1.5, at: 1.4, level: true } },
     bustq: { orbit: { away: 2, fov: 30, deg: 45, eye: 1.6, at: 1.4 } },
+    // The belly close, straight ahead and level with it (the xenomorph's abs under its carapace).
+    belly: { orbit: { away: 1.4, fov: 30, deg: 15, eye: 1.1, at: 1.1, level: true } },
   };
 };
 

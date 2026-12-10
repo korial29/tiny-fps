@@ -1,7 +1,7 @@
 // The xenomorph's skin lofts (ROLE.XENO): the man's lofts as they were before his body was
 // reworked, and its own made from them (TRUNK_X, LEG_X, ARM_X), with its head's and pelvis' numbers.
 import { TAU } from '../../shared/physics';
-import { HEAD_SHRINK, LEG_FAR, LEG_LOBES, LEG_SECTIONS } from './data/pose';
+import { HEAD_SHRINK, LEG_FAR, LEG_LOBES, LEG_SECTIONS, TRUNK_ABS } from './data/pose';
 import {
   ARM_BANDS,
   ARM_CREST,
@@ -135,8 +135,15 @@ const capped = (at: number, q: number, n: number) => {
 // so the gait and the skinning are the man's. A narrow waist under banded ribs, thin limbs with
 // straight shins (a curve down them read as a bowed leg) over a long narrow foot, the neck closed
 // under a skull of its own (CREST).
+/**
+ * Two more rings round the belly, between the man's at 1.12 and 1.25, for the abs (TRUNK_ABS,
+ * 2026-12-10): a third and two thirds of the way. Not drawn far.
+ */
+const BELLY = [1 / 3, 2 / 3].map(t =>
+  TRUNK_0.rings[4].map((v, j) => (j < 6 ? v + (TRUNK_0.rings[5][j] - v) * t : v)),
+);
 export const TRUNK_X = remake(
-  TRUNK_0,
+  { ...TRUNK_0, rings: [...TRUNK_0.rings.slice(0, 5), ...BELLY, ...TRUNK_0.rings.slice(5)] },
   r => {
     const at = r[0];
     // One smooth scale by height (the user, 2026-11-15: harmonious shoulders): a starved waist
@@ -206,10 +213,13 @@ export const TRUNK_X = remake(
   // More sides near and close: the shoulders' outline round, not in facets (14 near and 28 close
   // still drew their corners).
   {
-    far: [...TRUNK_0.far, 16],
+    // The man's far rings, past the belly's two (BELLY), and the neck's first.
+    far: [...TRUNK_0.far.map(i => (i > 4 ? i + BELLY.length : i)), 16 + BELLY.length],
     n: [8, 18, 36],
     // The deltoid's cap and the trapezius (pass 20, 2026-12-08; data/arm.ts).
-    bulge: (at, q, n = 0) => lobed(TRUNK_LOBES, at, q, true) * capped(at, q, n),
+    // And light abs under the ribs' carapace (2026-12-10, TRUNK_ABS).
+    bulge: (at, q, n = 0) =>
+      (lobed(TRUNK_LOBES, at, q, true) + lobed(TRUNK_ABS, at, q, true) - 1) * capped(at, q, n),
   },
 );
 // The neck runs on up into the skull, where its top is hidden: no flat ring under the jaw.

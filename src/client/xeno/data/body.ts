@@ -76,6 +76,18 @@ export const CAGE = [
 // Deeper again on the fifth pass (2026-12-08: a more aggressive style, deep grooves).
 export const RIB_R = [0.005, 0.016];
 /**
+ * How far each rib's middle stands out of the trunk's skin, as a share of its radius (hug() in
+ * xeno/hug.ts; 2026-12-10, the user: a tight rib carapace wrapped round the abdomen, the ribs
+ * hugging the belly, not standing off it; CAGE's arch alone before, 1 to 4 cm off the skin).
+ */
+export const RIB_LIFT = 0.35;
+/**
+ * The lower rows' rise toward the breastbone's foot at the front: the foot's height on the chest
+ * joint, and the share of their own drop below it they keep there (0 and 0.12 before 2026-12-10:
+ * they all met under the breastbone, the belly bare; now a carapace across it).
+ */
+export const CARAPACE = [0, 0.25];
+/**
  * The floating ribs on the spine joint, two under the cage (the user, 2026-11-15), shorter, not
  * reaching round to the front: [height at the back, half width, half depth, where it starts round
  * from the back].

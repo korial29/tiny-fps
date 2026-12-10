@@ -212,5 +212,17 @@ export const LEG_LOBES = [
   [0.7, 0.16, -1.95, 0.2, -0.06],
   [0.3, 0.12, 0, 0.35, 0.04],
 ];
+/**
+ * Light abdominals under the rib carapace (the user, 2026-12-10: "a tight rib carapace wrapped round
+ * the abdomen, with light abs below it"), on the trunk's skin (TRUNK_X's bulge) as LEG_LOBES, both
+ * sides alike: two rows of pads either side of the middle on the belly's rings (BELLY in xeno.ts), a
+ * groove across between them and one down the middle.
+ */
+export const TRUNK_ABS = [
+  [1.207, 0.02, 0.32, 0.2, 0.16],
+  [1.163, 0.015, 0.32, 0.25, -0.06],
+  [1.12, 0.02, 0.32, 0.2, 0.12],
+  [1.16, 0.06, 0, 0.12, -0.1],
+];
 /** Its rings kept far: the hip's, every third down the leg, the arch's first, the ring past it and the dome's point. */
 export const LEG_FAR = [0, 2, 5, 9, 12, 16, 17, 18];

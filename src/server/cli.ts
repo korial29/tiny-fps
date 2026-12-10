@@ -14,13 +14,17 @@ const defaults = {
   bots: Number(process.env.BOTS) || 0,
   botSkill,
 } as const;
-// ROOM_QUERY=1: the URL of the player who creates a room may set its map, mode, bots and botSkill
-// (`/arena?mode=survival&bots=6`). Later joiners' queries are ignored.
+// The URL of the player who creates a room sets its map, mode, bots and botSkill
+// (`/arena?mode=survival&bots=6`) over those defaults; later joiners' queries are ignored.
+// ROOM_QUERY=0 turns it off: every room plays the defaults. `?title=` names the room in
+// `GET /rooms` either way.
 serve({
   port,
   rules:
-    process.env.ROOM_QUERY === '1'
-      ? (_room, url) => queryRules(defaults, url.searchParams)
-      : defaults,
+    process.env.ROOM_QUERY === '0'
+      ? defaults
+      : (_room, url) => queryRules(defaults, url.searchParams),
 });
-console.log(`tiny-fps server on ws://localhost:${port}/<room>`);
+console.log(
+  `tiny-fps server on ws://localhost:${port}/<room>, games listed at http://localhost:${port}/rooms`,
+);

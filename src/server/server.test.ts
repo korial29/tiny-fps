@@ -162,3 +162,92 @@ describe('serve', () => {
     await expect(own()).resolves.toBeUndefined();
   });
 });
+
+describe('GET /rooms', () => {
+  let stop: () => Promise<void>;
+  let port: number;
+  const sockets: WebSocket[] = [];
+
+  const join = async (path: string, name: string) => {
+    const ws = new WebSocket(`ws://127.0.0.1:${port}${path}`);
+    sockets.push(ws);
+    ws.on('error', () => {});
+    let joined = false;
+    ws.on('message', () => (joined = true));
+    ws.on('open', () => ws.send(JSON.stringify({ t: 'join', name })));
+    await until(() => joined);
+    return ws;
+  };
+  const list = async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/rooms`);
+    return { res, rooms: (await res.json()) as unknown[] };
+  };
+
+  beforeEach(async () => {
+    // Ask the system for a free port, then give it to serve().
+    const probe = createServer();
+    await new Promise<void>(r => probe.listen(0, '127.0.0.1', r));
+    port = (probe.address() as AddressInfo).port;
+    await new Promise(r => probe.close(r));
+    stop = serve({
+      port,
+      rules: (_room, url) => ({
+        mode: url.searchParams.get('mode') === 'survival' ? 'survival' : 'ctf',
+        bots: 2,
+      }),
+    });
+    await new Promise(r => setTimeout(r, 20));
+  });
+
+  afterEach(async () => {
+    sockets.splice(0).forEach(ws => ws.terminate());
+    await stop();
+  });
+
+  it('lists rooms with people, titled by the creator, open to any origin', async () => {
+    expect((await list()).rooms).toEqual([]);
+    await join('/arena?title=%20Ann%27s%20game%07%20&mode=survival', 'Ann');
+    await join('/arena?title=ignored', 'Bob');
+    await join('/plain', 'Cy');
+    const { res, rooms } = await list();
+    expect(res.headers.get('access-control-allow-origin')).toBe('*');
+    expect(rooms).toEqual([
+      {
+        id: 'arena',
+        title: "Ann's game",
+        map: 'highline',
+        mode: 'survival',
+        players: 2,
+        max: RULES.maxPlayers,
+        bots: 2,
+      },
+      {
+        id: 'plain',
+        title: 'plain',
+        map: 'highline',
+        mode: 'ctf',
+        players: 1,
+        max: RULES.maxPlayers,
+        bots: 2,
+      },
+    ]);
+  });
+
+  it('cuts a title to 32 characters and hides a room once it empties', async () => {
+    const a = await join(`/long?title=${'x'.repeat(50)}`, 'a');
+    expect(((await list()).rooms[0] as { title: string }).title).toBe('x'.repeat(32));
+    a.close();
+    const end = Date.now() + 2000;
+    while ((await list()).rooms.length && Date.now() < end) {
+      await new Promise(r => setTimeout(r, 10));
+    }
+    expect((await list()).rooms).toEqual([]);
+  });
+
+  it('answers the preflight and 404s the rest', async () => {
+    const pre = await fetch(`http://127.0.0.1:${port}/rooms`, { method: 'OPTIONS' });
+    expect(pre.status).toBe(204);
+    expect(pre.headers.get('access-control-allow-origin')).toBe('*');
+    expect((await fetch(`http://127.0.0.1:${port}/other`)).status).toBe(404);
+  });
+});

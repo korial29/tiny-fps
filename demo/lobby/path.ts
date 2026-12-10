@@ -1,0 +1,25 @@
+// The title page's steps. Solo goes mode, map, settings; multiplayer first lists the games on a
+// server, and creating one then goes through the same three steps. Each step is a history entry.
+export type Kind = 'solo' | 'multi';
+export type StepId = 'play' | 'games' | 'mode' | 'map' | 'setup';
+
+export const PATHS: Record<Kind, StepId[]> = {
+  solo: ['play', 'mode', 'map', 'setup'],
+  multi: ['play', 'games', 'mode', 'map', 'setup'],
+};
+
+export const LABELS: Record<StepId, string> = {
+  play: 'Play',
+  games: 'Games',
+  mode: 'Game mode',
+  map: 'Map',
+  setup: 'Settings',
+};
+
+export const TITLES: Record<StepId, string> = {
+  play: 'How do you want to play?',
+  games: 'Join a game or create one!',
+  mode: 'Select your game mode!',
+  map: 'Select the map!',
+  setup: 'Set up your game!',
+};

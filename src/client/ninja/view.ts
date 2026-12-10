@@ -357,7 +357,8 @@ export const bowView = (
         turn(VIEW.fly.map(c => c * thrown * i) as Vec3),
       ),
     ),
-    1 - rest,
+    // Off the string fetching the next arrow, the elbow keeps some of its drawn way (DRAW_HAND.fetch).
+    1 - rest * (1 - DRAW_HAND.fetch * (1 - on)),
     turn(DRAW_HAND.dip.map(c => c * REST_HAND.upper) as Vec3),
   );
   wield(

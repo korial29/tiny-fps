@@ -93,7 +93,9 @@ export const VIEW = {
  * bow came up). The elbow's way from the shoulder (right, up, forward, of an upper arm's length):
  * under the shoulder on the undrawn string (`from`), out to his right, low and back at the anchor
  * (`out`), `ahead` per radian aimed below level; and `dip` (shares of an upper arm) more halfway up
- * from rest, the elbow swung round under the hand (over it, it went left of the eye).
+ * from rest, the elbow swung round under the hand (over it, it went left of the eye). Off the
+ * string fetching the next arrow, the elbow keeps `fetch` of its drawn way (2026-12-10: on its
+ * rest way the upper arm read 82 degrees across reaching for it, past master's 76).
  */
 export const DRAW_HAND = {
   roll: 0.25,
@@ -104,6 +106,7 @@ export const DRAW_HAND = {
   out: [0.6, -0.5, -0.8] as Vec3,
   ahead: [0, 0, -0.6] as Vec3,
   dip: [0, -1, 0] as Vec3,
+  fetch: 0.35,
 };
 
 /**

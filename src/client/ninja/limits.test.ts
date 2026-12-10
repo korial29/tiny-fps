@@ -1,8 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { TICK_HZ } from '../../shared/constants/core';
 import { CHARGE_TICKS } from '../../shared/constants/guns';
+import { step as weapon } from '../../shared/gun';
 import { KITS, ROLE } from '../../shared/kit';
 import { ROOFTOPS } from '../../shared/map';
 import { move, spawn } from '../../shared/physics';
+import { onWire } from '../../shared/protocol/input';
+import { KEY } from '../../shared/types';
 import { build } from '../../shared/world';
 import { createBody } from '../body/create';
 import { loadClasses } from '../classes/kit';
@@ -67,4 +71,48 @@ describe('the yumi draw within human range', () => {
       }
     },
   );
+});
+
+describe('the yumi draw cycle in the own view', () => {
+  it('stays finite and the reach for the next arrow within a fair turn, draw to draw', () => {
+    // FIRE held from 1.2 to 2.7 s and from 4 to 5.2 s with the game's own weapon step: the raise,
+    // the draw, the hold, the loose, the next arrow's fetch and nock, and the next draw.
+    const world = build(ROOFTOPS);
+    const p = spawn(1, world, 0, 0, KITS[ROLE.NINJA]);
+    Object.assign(p, { x: 21, y: 10, z: 75.5, yaw: 0, fists: false, blade: false, wield: false });
+    Object.assign(p, { ammo: 12, mag: 1 });
+    const body = createBody(world);
+    body.wear(0, undefined, true, false, false);
+    const spans = [
+      [1.2, 2.7],
+      [4, 5.2],
+    ];
+    let worst = 0;
+    for (let tick = 0; tick < 5.6 * TICK_HZ; tick++) {
+      const t = tick / TICK_HZ;
+      const keys = spans.some(([a, b]) => t >= a && t < b) ? KEY.FIRE : 0;
+      const [x, y, z] = [p.x, p.y, p.z];
+      weapon(
+        p,
+        onWire({ keys, yaw: 0, pitch: 0, seq: tick }),
+        world,
+        0,
+        true,
+        [],
+        KITS[ROLE.NINJA],
+      );
+      Object.assign(p, { x, y, z, vx: 0, vy: 0, vz: 0, ground: true });
+      body.update(p, 1 / TICK_HZ, 0, 16 / 9);
+      const eye: [number, number, number] = [p.x, p.y + 1.6, p.z];
+      const s = body.pose(eye, 0, 0)!;
+      expect([...s.pos.flat(), ...s.rot.flat()].every(Number.isFinite), `${t} s`).toBe(true);
+      if (t > 1) {
+        const across = measure(s).find(r => r.joint == 'shoulder.R' && r.dof == 'across')!.deg;
+        worst = Math.max(worst, across);
+      }
+    }
+    // On its rest way the elbow took the upper arm 82 degrees across reaching for the next arrow;
+    // master's was 76 (2026-12-10).
+    expect(worst).toBeLessThanOrEqual(77);
+  });
 });

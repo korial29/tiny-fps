@@ -22,6 +22,7 @@ import {
   DELTOID_R,
   DELTOID_RAMP,
   DELTOID_ROWS,
+  DELTOID_SHIFT,
   DELTOID_SIDES,
   DELTOID_TOP,
 } from './data/deltoid';
@@ -69,7 +70,7 @@ const ball = (lod: number, m: number): Baked => {
       const p: Vec3 = [
         c[0] + m * R * k * f * s * (s > 0 ? 1 : DELTOID_IN + DELTOID_RAMP[0] * ramp),
         c[1] + y - R * k * DELTOID_RAMP[1] * ramp,
-        c[2] - R * DELTOID_DEEP * k * f * co,
+        c[2] - R * DELTOID_DEEP * k * f * co + DELTOID_SHIFT * soft(low),
       ];
       const nm: Vec3 = [m * s * Math.sin(a), Math.cos(a), -co * Math.sin(a)];
       return [back(p, man, xeno, clav, arm, w, m), nm] as [Vec3, Vec3];

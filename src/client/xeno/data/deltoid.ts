@@ -24,10 +24,12 @@ export const DELTOID_RAMP = [0.5, 0.5];
  * Its lower half drawn down the arm this many times the radius, narrowing to DELTOID_END of it,
  * about the arm's own width there, its last row under the arm's skin (2026-12-10, the user: grown
  * out of the body; it narrowed into a point 2 cm out over the arm, a step where the arm took on:
- * 2.1, a taper of 0.45 and the point 0.02 out before).
+ * 2.1, a taper of 0.45 and the point 0.02 out before; an end of 0.75 stood out of the arm's back).
  */
 export const DELTOID_DOWN = 2.5;
-export const DELTOID_END = 0.75;
+export const DELTOID_END = 0.65;
+/** Its lower end's middle this far back (negative: forward), onto the arm's, so it stays under its skin. */
+export const DELTOID_SHIFT = -0.01;
 /**
  * Its bands: how many round it, flat facets with a groove at each one's edge this share of the
  * radius deep, their crests raised by DELTOID_CREST of that (less than the arm's ARM_CREST: on

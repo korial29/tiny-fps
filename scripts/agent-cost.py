@@ -13,10 +13,20 @@ result. Both are read from transcript timestamps, so they are approximations.
 import glob
 import json
 import os
+import subprocess
 import sys
 from datetime import datetime
 
-DEFAULT_ROOT = os.path.expanduser("~/.claude/projects/-Users-ludovicdupont-dev-tiny-fps")
+def default_root():
+    # Claude Code names a project folder after the main checkout's path, "/" and "." replaced by "-".
+    common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                            capture_output=True, text=True).stdout.strip()
+    checkout = os.path.dirname(common) if common else os.getcwd()
+    name = checkout.replace("/", "-").replace(".", "-")
+    return os.path.expanduser("~/.claude/projects/" + name)
+
+
+DEFAULT_ROOT = default_root()
 
 
 def ts(s):

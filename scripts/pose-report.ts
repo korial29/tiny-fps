@@ -4,39 +4,50 @@
 //
 //   npm run pose-report -- --role hunter --move run [--weapon rifle] [--build female]
 //                          [--frames 60] [--fps 60] [--json] [--twist]
+//   npm run pose-report -- --role xeno --measure [--targets <file.json>]
+//
+// --measure prints the standing pose's proportions (height, head, limbs, widths); --targets holds
+// them to a file of {name: [target, tolerance]} and exits 1 on a FAIL (docs/CHARACTERS.md#pose-report).
 //
 // --role and --move take a comma list or `all`. Exits 1 when something is out of range.
 // --known prints known.ts afresh from the test's runs (matrix.ts), for when a fix or an accepted
 // change moves the frozen list: npm run -s pose-report -- --known > src/client/pose/report/known.ts
+import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { json, table } from '../src/client/pose/report/format';
 import { MATRIX, keyOf, worsts } from '../src/client/pose/report/matrix';
 import { MOVES } from '../src/client/pose/report/moves';
-import { ROLES, WEAPONS, load, play } from '../src/client/pose/report/run';
+import { HEAD, check, lines } from '../src/client/pose/report/proportions';
+import type { Targets } from '../src/client/pose/report/proportions';
+import { proportions } from '../src/client/pose/report/proportions';
+import { ROLES, WEAPONS, lastPose, load, play } from '../src/client/pose/report/run';
 
 const { values: o } = parseArgs({
   options: {
     role: { type: 'string', default: 'marine' },
     move: { type: 'string', default: 'idle' },
-    weapon: { type: 'string', default: 'kit' },
+    weapon: { type: 'string' },
     build: { type: 'string', default: 'male' },
     frames: { type: 'string' },
     fps: { type: 'string', default: '60' },
     json: { type: 'boolean', default: false },
     known: { type: 'boolean', default: false },
     twist: { type: 'boolean', default: false },
+    measure: { type: 'boolean', default: false },
+    targets: { type: 'string' },
     help: { type: 'boolean', short: 'h', default: false },
   },
 });
 
 const list = (v: string, all: Record<string, unknown>) =>
   v == 'all' ? Object.keys(all) : v.split(',').map(s => s.trim());
+const weaponName = o.weapon ?? (o.measure ? 'none' : 'kit');
 const roles = list(o.role, ROLES);
 const moves = list(o.move, MOVES);
 const unknown = [
   ...roles.filter(r => !(r in ROLES)).map(r => `role ${r}`),
   ...moves.filter(m => !(m in MOVES)).map(m => `move ${m}`),
-  ...(o.weapon in WEAPONS ? [] : [`weapon ${o.weapon}`]),
+  ...(weaponName in WEAPONS ? [] : [`weapon ${weaponName}`]),
   ...(['male', 'female'].includes(o.build) ? [] : [`build ${o.build}`]),
 ];
 if (o.help || unknown.length) {
@@ -45,6 +56,8 @@ if (o.help || unknown.length) {
       ...unknown.map(u => `unknown ${u}`),
       'usage: npm run pose-report -- --role <r> --move <m> [--weapon <w>] [--build male|female]',
       '                              [--frames n] [--fps n] [--json] [--twist]',
+      '                              [--measure [--targets <file.json>]]',
+      "--measure: the standing pose's proportions (idle, no weapon unless --weapon); --targets: {name: [target, tol]}, exit 1 on a FAIL",
       "--twist: also the elbows' and knees' bend off their parent bone's frame (the rig's twist)",
       `roles: ${Object.keys(ROLES).join(', ')}, all`,
       `moves: ${Object.keys(MOVES).join(', ')}, all`,
@@ -55,6 +68,33 @@ if (o.help || unknown.length) {
 }
 
 await load();
+if (o.measure || o.targets) {
+  const targets: Targets | undefined = o.targets
+    ? JSON.parse(readFileSync(o.targets, 'utf8'))
+    : undefined;
+  let fail = false;
+  const text: string[] = [];
+  for (const role of roles) {
+    const { s, ground } = lastPose({
+      role,
+      move: 'idle',
+      frames: 30,
+      fps: Number(o.fps),
+      build: +(o.build == 'female'),
+      weapon: weaponName,
+    });
+    const m = proportions(s, ground, HEAD[role == 'xeno' ? 'xeno' : 'human']);
+    const checks = targets ? check(m, targets) : [];
+    fail ||= checks.some(c => !c.ok);
+    text.push(
+      o.json
+        ? JSON.stringify({ role, measure: m, checks })
+        : [`${role} standing (${weaponName}, ${o.build})`, ...lines(m, checks)].join('\n'),
+    );
+  }
+  console.log(o.json ? `[${text.join(',\n')}]` : text.join('\n\n'));
+  process.exit(fail ? 1 : 0);
+}
 if (o.known) {
   const known = MATRIX.map(c => [keyOf(c), worsts(play(c))] as const).filter(
     ([, w]) => Object.keys(w).length,
@@ -85,13 +125,13 @@ let bad = false;
 const out: string[] = [];
 for (const role of roles) {
   for (const move of moves) {
-    const checked = play({ role, move, frames, fps, build, weapon: o.weapon, twist: o.twist });
+    const checked = play({ role, move, frames, fps, build, weapon: weaponName, twist: o.twist });
     bad ||= checked.some(f => f.out.length);
-    const meta = { role, move, weapon: o.weapon, build: o.build, fps };
+    const meta = { role, move, weapon: weaponName, build: o.build, fps };
     out.push(
       o.json
         ? json(meta, checked)
-        : table(`${role} ${move} (${o.weapon}, ${o.build}, ${fps} fps)`, checked),
+        : table(`${role} ${move} (${weaponName}, ${o.build}, ${fps} fps)`, checked),
     );
   }
 }

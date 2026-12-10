@@ -15,6 +15,14 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
                         weapon step (FIRE:1-2.5,FIRE:3.5-5: draw, loose, nock, draw again)
   --move <name>         play a pose-report move (vault, slide, climb, jump...) in its yard, real physics
   --warmup 60           motion: frames played before the first one kept (1 for a move from its start)
+  --sweep NAME=v1,v2    render once per value of \`export const NAME\` (rewritten in the working tree, restored
+                        after), one column per value; separate with ; when a value has commas (arrays:
+                        STAND=[0.1,-0.2];[0.3,0.4]); with --ref the ref's column comes first
+  --file <path>         the file of the swept constant (default: the one file of src/ that declares it)
+  --crop x,y,w,h        every sheet cell shows this part of the frame (fractions 0-1), scaled up
+  --overlay <png>       blend this picture over the branch cells (proportions against a reference)
+  --overlay-alpha 0.4   its opacity
+  --overlay-box x,y,w,h where the picture lies in the frame, fractions (default 0,0,1,1)
   --sheet-only <runDir> rebuild the sheet from a run's renders (refused when stale)
   --static <dir>        serve this built folder instead of Vite's dev server
   --port <n>            port of the server (default 5199)`;

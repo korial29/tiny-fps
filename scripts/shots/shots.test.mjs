@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { diffPercent } from './diff.mjs';
 import { encodeGif, lzw, planGif } from './gif.mjs';
-import { blank, decodePng, encodePng, resize } from './png.mjs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { blank, crop, decodePng, encodePng, overlay, parseBox, resize } from './png.mjs';
+import { initializer, locateConstant, parseSweep, rewrite, sweepConstant } from './sweep.mjs';
 import { parseSet } from './run.mjs';
 
 const noise = (w, h) => {
@@ -106,5 +110,88 @@ describe('gif', () => {
 describe('run', () => {
   it('parses PlayerState overrides', () => {
     expect(parseSet('wield:1,railed:true,ammo:10')).toEqual({ wield: 1, railed: true, ammo: 10 });
+  });
+});
+
+describe('crop and overlay', () => {
+  it('scales the part up to the frame, keeping its aspect', () => {
+    const img = blank(8, 4, [0, 0, 0]);
+    for (let y = 0; y < 2; y++) {
+      for (let x = 0; x < 2; x++) {
+        img.data.set([255, 0, 0, 255], (y * 8 + x) * 4);
+      }
+    }
+    const out = crop(img, [0, 0, 0.25, 0.5]);
+    expect([out.w, out.h]).toEqual([8, 4]);
+    // A 2 x 2 red square fills the 4 x 4 centre of the 8 x 4 cell.
+    expect([...out.data.subarray((1 * 8 + 3) * 4, (1 * 8 + 3) * 4 + 3)]).toEqual([255, 0, 0]);
+    expect([...out.data.subarray(0, 3)]).toEqual([0, 0, 0]);
+    expect([...out.data.subarray((1 * 8 + 6) * 4, (1 * 8 + 6) * 4 + 3)]).toEqual([0, 0, 0]);
+  });
+  it('blends the reference over the frame inside its box only', () => {
+    const img = blank(10, 10, [100, 100, 100]);
+    const out = overlay(img, blank(4, 4, [200, 0, 0]), 0.5, [0.5, 0.5, 0.4, 0.4]);
+    expect([...out.data.subarray((5 * 10 + 5) * 4, (5 * 10 + 5) * 4 + 4)]).toEqual([
+      150, 50, 50, 255,
+    ]);
+    expect([...out.data.subarray(0, 4)]).toEqual([100, 100, 100, 255]);
+    expect([...out.data.subarray((5 * 10 + 9) * 4, (5 * 10 + 9) * 4 + 3)]).toEqual([100, 100, 100]);
+    expect(img.data[(5 * 10 + 5) * 4]).toBe(100);
+  });
+  it('rejects a box out of 0-1', () => {
+    expect(parseBox('0.1,0.2,0.5,0.5', 'crop')).toEqual([0.1, 0.2, 0.5, 0.5]);
+    expect(() => parseBox('0,0,2,1', 'crop')).toThrow(/fractions/);
+    expect(() => parseBox('1,2,3', 'crop')).toThrow(/fractions/);
+  });
+});
+
+describe('sweep', () => {
+  const SRC = `// c\nexport const OTHER = 1;\n/** doc */\nexport const STAND: readonly number[] = [0.05, -0.27, 0.4, -0.45]; // end\nexport const TAIL = ';';\n`;
+  it('parses scalars with commas and arrays with semicolons', () => {
+    expect(parseSweep('K=1,2.5,3')).toEqual({ name: 'K', values: ['1', '2.5', '3'] });
+    expect(parseSweep('STAND=[0.1,-0.2];[0.3,0.4]')).toEqual({
+      name: 'STAND',
+      values: ['[0.1,-0.2]', '[0.3,0.4]'],
+    });
+    expect(() => parseSweep('nothing')).toThrow(/--sweep/);
+  });
+  it('rewrites only the initializer, keeping the rest byte for byte', () => {
+    const out = rewrite(SRC, 'STAND', '[1,2]');
+    expect(out).toBe(SRC.replace('[0.05, -0.27, 0.4, -0.45]', '[1,2]'));
+    expect(rewrite(SRC, 'TAIL', "'x;y'")).toContain("TAIL = 'x;y';");
+    expect(rewrite(SRC, 'OTHER', '7')).toContain('OTHER = 7;');
+    const [a, b] = initializer(SRC, 'TAIL');
+    expect(SRC.slice(a, b)).toBe(" ';'");
+  });
+  it('restores the file after the last value and after an error', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sweep-'));
+    const file = join(dir, 'a.ts');
+    writeFileSync(file, SRC);
+    const seen = [];
+    await sweepConstant(file, 'OTHER', ['5', '6'], v =>
+      seen.push(readFileSync(file, 'utf8').includes(`OTHER = ${v};`)),
+    );
+    expect(seen).toEqual([true, true]);
+    expect(readFileSync(file, 'utf8')).toBe(SRC);
+    await expect(
+      sweepConstant(file, 'OTHER', ['9'], () => {
+        throw new Error('boom');
+      }),
+    ).rejects.toThrow('boom');
+    expect(readFileSync(file, 'utf8')).toBe(SRC);
+  });
+  it('finds the one declaration under src and fails clearly on none or two', () => {
+    const root = mkdtempSync(join(tmpdir(), 'sweep-root-'));
+    const put = (name, text) => {
+      mkdirSync(join(root, 'src', 'x'), { recursive: true });
+      writeFileSync(join(root, 'src', 'x', name), text);
+    };
+    put('a.ts', 'export const ONE = 1;\nexport const TWO = 1;\n');
+    put('b.ts', 'export const TWO = 2;\n');
+    put('c.test.ts', 'export const ONE = 3;\n');
+    expect(locateConstant(root, 'ONE')).toBe(join(root, 'src/x/a.ts'));
+    expect(() => locateConstant(root, 'TWO')).toThrow(/2 files/);
+    expect(() => locateConstant(root, 'NONE')).toThrow(/no `export const NONE`/);
+    expect(locateConstant(root, 'TWO', 'src/x/b.ts')).toBe(join(root, 'src/x/b.ts'));
   });
 });

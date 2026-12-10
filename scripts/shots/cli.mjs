@@ -1,7 +1,7 @@
 // `npm run shots`: renders a target's fixed cameras from the working tree (and from a ref), then
 // builds the contact sheet. See USAGE in args.mjs and docs/CHARACTERS.md#design-tools.
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { USAGE, parseArgs, parseKeys } from './args.mjs';
@@ -10,12 +10,27 @@ import { Browser } from './chrome.mjs';
 import { isDirty, shortSha } from './git.mjs';
 import { ensureRef } from './ref.mjs';
 import { diffDirs } from './diff.mjs';
-import { buildSheet } from './sheet.mjs';
+import { buildSheet, buildSweepSheet, overlayOf } from './sheet.mjs';
+import { parseBox } from './png.mjs';
+import { locateConstant, parseSweep, sweepConstant } from './sweep.mjs';
 import { composeMotion, renderFrames } from './motion.mjs';
 import { parseSet, renderStills } from './run.mjs';
 import { serveStatic, startVite } from './server.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+
+/** The sheet options of the command line: --sheet-width, --crop and the --overlay trio. */
+const sheetOptions = o => ({
+  width: o['sheet-width'] && +o['sheet-width'],
+  crop: o.crop && parseBox(o.crop, 'crop'),
+  over: overlayOf(
+    o.overlay && resolve(o.overlay),
+    o['overlay-alpha'],
+    o['overlay-box'] ? parseBox(o['overlay-box'], 'overlay-box') : undefined,
+  ),
+});
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const main = async () => {
   const o = parseArgs(process.argv.slice(2));
@@ -25,7 +40,10 @@ const main = async () => {
   }
   if (o['sheet-only']) {
     const dir = resolve(o['sheet-only']);
-    console.log(`sheet: ${buildSheet(dir, root, { width: +(o['sheet-width'] ?? 800) })}`);
+    const sheet = JSON.parse(readFileSync(join(dir, 'run.json'), 'utf8')).sweep
+      ? buildSweepSheet(dir, sheetOptions(o))
+      : buildSheet(dir, root, { ...sheetOptions(o), width: +(o['sheet-width'] ?? 800) });
+    console.log(`sheet: ${sheet}`);
     return;
   }
   const base = TARGETS[o.target];
@@ -42,6 +60,11 @@ const main = async () => {
       );
     }
   }
+  if (o.sweep && o.frames) {
+    throw new Error('--sweep renders stills; leave --frames out');
+  }
+  const sweep = o.sweep && parseSweep(o.sweep);
+  const sweepFile = sweep && locateConstant(root, sweep.name, o.file);
   const cache = resolve(root, o.out ?? process.env.SHOTS_OUT ?? 'node_modules/.cache/shots');
   const size = (o.size ?? '800x450').split('x').map(Number);
   const set = parseSet(o.set);
@@ -64,6 +87,54 @@ const main = async () => {
       : await startVite(root, port);
     stops.push(server.stop);
     const t0 = Date.now();
+    if (sweep) {
+      const abort = async () => {
+        await browser.close();
+        stops.forEach(stop => stop());
+        process.exit(130);
+      };
+      process.once('SIGINT', abort);
+      process.once('SIGTERM', abort);
+      const run = {
+        target: o.target,
+        size,
+        renderedAt: Date.now(),
+        sweep,
+        file: sweepFile,
+        branch: { sha: shortSha(root), dirty: true, ms: {} },
+      };
+      console.log(`sweep ${sweep.name} in ${sweepFile}: ${sweep.values.join(' | ')}`);
+      if (o.ref) {
+        const ref = ensureRef(root, cache, o.ref);
+        console.log(
+          `ref ${o.ref} ${ref.sha.slice(0, 7)}: ${ref.cached ? 'cached' : `built in ${ref.ms} ms`}`,
+        );
+        const refServer = await serveStatic(ref.dir, port + 1);
+        stops.push(refServer.stop);
+        await renderStills(browser, refServer.url, target, names, size, set, join(runDir, 'ref'));
+        run.ref = { name: o.ref, sha: ref.sha };
+      }
+      await sweepConstant(sweepFile, sweep.name, sweep.values, async (value, i) => {
+        await sleep(500); // Vite's watcher must see the rewrite before the page loads
+        const shots = await renderStills(
+          browser,
+          server.url,
+          target,
+          names,
+          size,
+          set,
+          join(runDir, `v${i}`),
+        );
+        for (const [name, { file, ms }] of Object.entries(shots)) {
+          run.branch.ms[name] = ms;
+          console.log(`${sweep.name}=${value} ${name}: ${file} (${ms} ms)`);
+        }
+      });
+      writeFileSync(join(runDir, 'run.json'), JSON.stringify(run, null, 2));
+      console.log(`sheet: ${buildSweepSheet(runDir, sheetOptions(o))}`);
+      console.log(`${Date.now() - t0} ms in all; run ${runDir}`);
+      return;
+    }
     if (o.frames) {
       const opts = {
         count: +o.frames,
@@ -164,7 +235,9 @@ const main = async () => {
       );
     }
     writeFileSync(join(runDir, 'run.json'), JSON.stringify(run, null, 2));
-    console.log(`sheet: ${buildSheet(runDir, root, { width: +(o['sheet-width'] ?? 800) })}`);
+    console.log(
+      `sheet: ${buildSheet(runDir, root, { ...sheetOptions(o), width: +(o['sheet-width'] ?? 800) })}`,
+    );
     if (o.diff) {
       console.log(`against ${o.diff}:`);
       console.log(

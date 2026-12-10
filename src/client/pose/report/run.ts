@@ -20,9 +20,11 @@ import { animate } from '../../soldier/animate';
 import { stance } from '../../soldier/stance';
 import type { Runner } from '../../soldier/types';
 import { loadWeapons } from '../../weapons/kit';
+import type { Solved } from './angles';
 import { contacts } from './contacts';
 import type { Context } from './contacts';
 import { HUMAN, XENO } from './data';
+import type { Limits } from './data';
 import { anatomy } from './limits';
 import type { Violation } from './limits';
 import { MOVES } from './moves';
@@ -122,16 +124,21 @@ const holding = (p: PlayerState, r: Runner, role: number): Context => {
   return held ? { floor, fore: kindOf(p), gun: kindOf(p) } : { floor };
 };
 
-/** Plays the move and checks every frame. load() must have run. */
-export const play = ({
-  role: name,
-  move: which,
-  frames,
-  fps = 60,
-  build = 0,
-  weapon = 'kit',
-  twist = false,
-}: Options): Checked[] => {
+/** What a frame of a played move gives its visitor: the player, his runner and the solved pose. */
+export interface Frame {
+  i: number;
+  p: PlayerState;
+  r: Runner;
+  s: Solved;
+  role: number;
+  table: Limits;
+}
+
+/** Plays the move, handing each frame to `visit` (the physics and the runner as in a match). */
+const replay = (
+  { role: name, move: which, frames, fps = 60, build = 0, weapon = 'kit' }: Options,
+  visit: (f: Frame) => void,
+): void => {
   const role = ROLES[name];
   const m = MOVES[which];
   const gear = WEAPONS[weapon];
@@ -155,7 +162,6 @@ export const play = ({
   const builds = new Map([[1, build]]);
   const n = frames ?? Math.round(m.secs * fps);
   const dt = 1 / fps;
-  const out: Checked[] = [];
   let tick = 0;
   for (let i = 0; i < n; i++) {
     // The physics' ticks up to the frame's time; the events of all of them seen by the frame.
@@ -168,11 +174,26 @@ export const play = ({
     animate(book, [p], dt, yard, undefined, undefined, builds, looks);
     const r = book.get(1)!;
     const { s } = stance(r);
+    visit({ i, p, r, s, role, table });
+  }
+};
+
+/** Plays the move and checks every frame. load() must have run. */
+export const play = (o: Options): Checked[] => {
+  const out: Checked[] = [];
+  replay(o, ({ i, p, r, s, role, table }) =>
     out.push({
       i,
       mode: p.mode,
-      out: [...anatomy(s, table, twist), ...contacts(s, holding(p, r, role))],
-    });
-  }
+      out: [...anatomy(s, table, o.twist), ...contacts(s, holding(p, r, role))],
+    }),
+  );
   return out;
+};
+
+/** The solved pose of the move's last frame and the ground it stands on (the player's y). */
+export const lastPose = (o: Options): { s: Solved; ground: number; role: number } => {
+  let last: { s: Solved; ground: number; role: number } | undefined;
+  replay(o, ({ p, s, role }) => (last = { s, ground: p.y, role }));
+  return last!;
 };

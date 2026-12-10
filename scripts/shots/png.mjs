@@ -153,3 +153,67 @@ export const paste = (dst, src, x, y) => {
     }
   }
 };
+
+/**
+ * The part of `img` at `box` ([x, y, w, h], fractions of the frame, 0-1), scaled up to the frame's
+ * size with its aspect kept (centred on black, so a hand stays a hand), as one cell of a sheet.
+ */
+export const crop = (img, box) => {
+  const [x, y, w, h] = box;
+  const px = Math.max(0, Math.min(img.w - 1, Math.round(x * img.w)));
+  const py = Math.max(0, Math.min(img.h - 1, Math.round(y * img.h)));
+  const cw = Math.max(1, Math.min(img.w - px, Math.round(w * img.w)));
+  const ch = Math.max(1, Math.min(img.h - py, Math.round(h * img.h)));
+  const part = blank(cw, ch);
+  for (let j = 0; j < ch; j++) {
+    const from = ((py + j) * img.w + px) * 4;
+    part.data.set(img.data.subarray(from, from + cw * 4), j * cw * 4);
+  }
+  const k = Math.min(img.w / cw, img.h / ch);
+  const [tw, th] = [Math.max(1, Math.round(cw * k)), Math.max(1, Math.round(ch * k))];
+  const out = blank(img.w, img.h);
+  paste(out, resize(part, tw, th), Math.floor((img.w - tw) / 2), Math.floor((img.h - th) / 2));
+  return out;
+};
+
+/**
+ * `img` with `over` blended on top at `alpha` (0-1), `over` scaled to `box` ([x, y, w, h], fractions
+ * of the frame; default the whole frame). Returns a new image; `over`'s own alpha channel counts too.
+ */
+export const overlay = (img, over, alpha = 0.4, box = [0, 0, 1, 1]) => {
+  const [bx, by] = [Math.round(box[0] * img.w), Math.round(box[1] * img.h)];
+  const [bw, bh] = [
+    Math.max(1, Math.round(box[2] * img.w)),
+    Math.max(1, Math.round(box[3] * img.h)),
+  ];
+  const o = resize(over, bw, bh);
+  const out = { w: img.w, h: img.h, data: Uint8Array.from(img.data) };
+  for (let j = 0; j < bh; j++) {
+    for (let i = 0; i < bw; i++) {
+      const [x, y] = [bx + i, by + j];
+      if (x < 0 || y < 0 || x >= img.w || y >= img.h) {
+        continue;
+      }
+      const [a, b] = [(y * img.w + x) * 4, (j * bw + i) * 4];
+      const k = alpha * (o.data[b + 3] / 255);
+      for (let c = 0; c < 3; c++) {
+        out.data[a + c] = Math.round(img.data[a + c] * (1 - k) + o.data[b + c] * k);
+      }
+    }
+  }
+  return out;
+};
+
+/** Parses `x,y,w,h` (fractions 0-1) as a box; throws on anything else. */
+export const parseBox = (text, flag) => {
+  const box = text.split(',').map(Number);
+  if (
+    box.length !== 4 ||
+    box.some(v => !Number.isFinite(v) || v < 0 || v > 1) ||
+    !box[2] ||
+    !box[3]
+  ) {
+    throw new Error(`--${flag} wants x,y,w,h as fractions of the frame (0-1), not ${text}`);
+  }
+  return box;
+};

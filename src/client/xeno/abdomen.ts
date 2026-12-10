@@ -45,9 +45,9 @@ export const abdomen = (base: number, lod: number): Cord[] => {
         // Narrower toward the pelvis within the block too.
         const th = a * (1 - 0.06 * g);
         // A muscle belly: full in its middle, rounded at both ends.
-        const f = 0.35 + 0.65 * Math.sin(Math.PI * (0.08 + 0.84 * g)) ** 0.6;
+        const f = 0.25 + 0.75 * Math.sin(Math.PI * (0.04 + 0.92 * g)) ** 0.5;
         radii.push(r0 * f * (1 - 0.1 * g));
-        pts.push(hug([s * Math.sin(th), y, -Math.cos(th)], base, 0.6 * radii[k]));
+        pts.push(hug([s * Math.sin(th), y, -Math.cos(th)], base, 1.0 * radii[k]));
       }
       cords.push([pts, radii, [1, 0, 0]]);
     }

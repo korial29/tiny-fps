@@ -111,7 +111,7 @@ export const MARGIN = [-0.13, 0.02, 1.5, 0.013];
  * bottom pair the longest, every block narrower and nearer the middle toward the pelvis.
  */
 export const RECTUS = [
-  [-0.02, -0.078, 0.34, 0.02],
-  [-0.086, -0.142, 0.31, 0.019],
-  [-0.15, -0.255, 0.27, 0.017],
+  [-0.025, -0.085, 0.42, 0.03],
+  [-0.092, -0.152, 0.39, 0.029],
+  [-0.16, -0.27, 0.35, 0.026],
 ];

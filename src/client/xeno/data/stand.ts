@@ -84,7 +84,10 @@ export const STAND_TIP = 0.4;
 // shoulders' tops higher, as the reference's, under the forward roll (STAND_PROTRACT). 0.25 with
 // its shorter arms (the user, 2026-12-09): the hands lower, inside the collarbone's range.
 // -0.05 later that day (the user: "raise the shoulders and arms higher"): shrugged up 3.6 cm.
-export const STAND_SLUMP = -0.05;
+// 0.25 on 2026-12-10: the collarbones no longer rolled forward (STAND_PROTRACT) had lifted the
+// joints 5 cm past that height (84.1 % to 87.1 % of the height); this brings them back to the
+// height the user approved in PR #723 (84.5 %, pose-report --measure shoulder_h).
+export const STAND_SLUMP = 0.25;
 /**
  * How far the collarbones roll forward round the chest, radians: the shoulders ahead of the hips,
  * the arms hanging in front of the body's line (a reference picture's side view, 2026-12-09: its
@@ -95,4 +98,6 @@ export const STAND_SLUMP = -0.05;
 // front of the bust; now the collarbones run out and a little back, the joints over the middle of
 // the ribcage's depth (within 0.1 %), the hunch (STAND_BEND) still carrying the shoulders ahead
 // of the hips.
-export const STAND_PROTRACT = -0.05;
+// 0 later that day, with STAND_SLUMP's drop: the joints stay over the ribcage's mid-depth at
+// PR #723's height (xeno/shoulder.test.ts).
+export const STAND_PROTRACT = 0;

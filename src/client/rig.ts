@@ -122,7 +122,9 @@ export const XENO_SHIN = 0.88;
 // 0 on 2026-12-10 (the shoulder girdle after human anatomy: the collarbones no longer rolled 0.5
 // rad forward standing, STAND_PROTRACT in xeno/data/stand.ts, which drew the joints 2 cm in): the
 // standing shoulders' width the user approved that day (PR #723, 0.38 m between the joints) kept.
-export const XENO_SHOULDER = 0;
+// 0.004 later that day, with the collarbones dropped back to PR #723's shoulder height
+// (STAND_SLUMP, STAND_PROTRACT): the same 0.378 m width.
+export const XENO_SHOULDER = 0.004;
 /**
  * Its trunk against the man's, up the spine, the chest, the neck's root and the collarbones (a
  * reference picture's ratios, 2026-12-09: the shoulder joint about 0.19 of its standing height over

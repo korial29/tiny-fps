@@ -96,3 +96,22 @@ export const FLOATING = [
   [0.035, 0.122, 0.108, Math.PI],
   [0.005, 0.124, 0.106, Math.PI],
 ];
+/**
+ * The costal margin (2026-12-10, the user: rework the abdomen and the cage's lower edge after
+ * human anatomy): the cage's lower edge as an inverted V, from the floating ribs' tips at the
+ * flanks up to the breastbone's foot (the xiphoid). [height of the flank's end, of the xiphoid
+ * (on the chest joint), the flank's angle round from the front, the cord's radius]. The flank
+ * 0.15 under and the front 0.02 over, across the cage's 0.114: an arch of about 80 degrees.
+ */
+export const MARGIN = [-0.13, 0.02, 1.5, 0.013];
+/**
+ * The rectus abdominis, a column either side of the sunk midline (the linea alba) under the
+ * margin: one block per row, [top, bottom (heights on the chest joint), the block's angle round
+ * from the front, its radius]. Three tendinous intersections between them and the margin; the
+ * bottom pair the longest, every block narrower and nearer the middle toward the pelvis.
+ */
+export const RECTUS = [
+  [-0.02, -0.078, 0.34, 0.02],
+  [-0.086, -0.142, 0.31, 0.019],
+  [-0.15, -0.255, 0.27, 0.017],
+];

@@ -219,10 +219,11 @@ export const LEG_LOBES = [
  * groove across between them and one down the middle.
  */
 export const TRUNK_ABS = [
-  [1.207, 0.02, 0.32, 0.2, 0.16],
-  [1.163, 0.015, 0.32, 0.25, -0.06],
-  [1.12, 0.02, 0.32, 0.2, 0.12],
-  [1.16, 0.06, 0, 0.12, -0.1],
+  // The sunk midline, the linea alba, from the xiphoid to the pelvis (xeno/abdomen.ts lays the
+  // rectus' blocks either side; 2026-12-10).
+  [1.16, 0.09, 0, 0.1, -0.12],
+  // The external obliques: a smooth band on each flank, from the cage's edge down to the hip.
+  [1.15, 0.09, 1.15, 0.4, 0.09],
 ];
 /** Its rings kept far: the hip's, every third down the leg, the arch's first, the ring past it and the dome's point. */
 export const LEG_FAR = [0, 2, 5, 9, 12, 16, 17, 18];

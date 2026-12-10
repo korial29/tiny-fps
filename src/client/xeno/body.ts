@@ -24,6 +24,7 @@ import {
   THIGH_SKIN,
   WINDOWS,
 } from './data/body';
+import { abdomen, marginY } from './abdomen';
 import { hug } from './hug';
 import { CHITIN_X, SIDES } from './data/common';
 
@@ -322,6 +323,10 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
       });
   // Far, every third row of the cage: the ribs there are hairs, and their count would be half the body's.
   rows.forEach(([y, w, d, from], i) => {
+    // The two lowest rows are the margin's (abdomen()).
+    if (!low && i > 10) {
+      return;
+    }
     if (!lod && !low && i % 3) {
       return;
     }
@@ -349,6 +354,10 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
         if (!low && py < foot) {
           const f = Math.min(Math.max((1.9 - a) / 1.75, 0), 1);
           py += (foot + keep * (py - foot) - py) * f * f * (3 - 2 * f);
+        }
+        // None under the costal margin (xeno/abdomen.ts): its rim is the cage's lower edge.
+        if (!low) {
+          py = Math.max(py, marginY(a) + 0.004);
         }
         pts.push([s * w * Math.sin(a), py, -0.013 - d * Math.cos(a)]);
       }
@@ -423,6 +432,9 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
     }
   }
   if (!low) {
+    for (const [pts, radii, axis] of abdomen(base, lod)) {
+      strand(out, at, q, pts, radii, n, CHITIN_X, -1, true, axis);
+    }
     const bone: Vec3[] = [
       [0, 0.17, -0.112],
       [0, 0.13, -0.128],

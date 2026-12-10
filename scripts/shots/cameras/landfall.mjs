@@ -14,6 +14,9 @@ export default {
     shore: free([31, 1.7, 72], [25, -0.5, 64]),
     // Ankle-deep at the shore line, across the shallows out to where the bed is lost in the blue.
     shallows: free([28, 1.5, 40], [10, -1.3, 62]),
+    // Swimming 0.5 m over the water by the columns up to the spires, looking down at a column's
+    // foot (STEPS' [-24.5, 135.5]) where it meets the bed under the water.
+    rockbase: free([-19.5, 0.5, 141], [-24.5, -2.5, 135.5]),
   },
   defaults: ['wade', 'shore', 'shallows'],
 };

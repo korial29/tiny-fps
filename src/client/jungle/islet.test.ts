@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FRAME, ISLETS, SPIRES, STEPS, isletOf, walked } from '../../shared/beach';
 import { STRIDE } from '../mesh';
-import { islets, spires } from './islet';
+import { islets, rings, spires } from './islet';
 
 const [stepsMesh, spiresMesh] = [islets(walked), spires(walked)];
 const forms = [
@@ -58,6 +58,30 @@ describe('Landfall islets', () => {
         if (o[i + 1] > 0.5 && d > 1e-6 && d / r < 1.3) {
           expect(d, `form ${l[4]}`).toBeLessThan(r + 0.15);
         }
+      }
+    }
+  });
+
+  // The user (2026-12-10): the feet spread into a mound under the water; a foot now ends about a
+  // third wider at the bed than at the water, and still goes into the bed all round.
+  it('ends its foot about 1.2 to 1.4 times as wide at the bed as at the water, into the bed', () => {
+    for (const l of [...ISLETS, ...STEPS, ...SPIRES]) {
+      const rs = rings(l, 12, walked);
+      const at = (p: number[]) => Math.hypot(p[0] - l[0], p[2] - l[1]);
+      const bed = rs[rs.length - 1];
+      // The foot's ring nearest the water (past the top's centre and its rounded edge).
+      const water = rs
+        .slice(4, -1)
+        .reduce((a, b) =>
+          Math.abs(b[0][1] - FRAME.water) < Math.abs(a[0][1] - FRAME.water) ? b : a,
+        );
+      const ratios = bed.map((p, j) => at(p) / at(water[j]));
+      const mean = ratios.reduce((a, b) => a + b, 0) / ratios.length;
+      expect(Math.max(...ratios), `form ${l[4]}`).toBeLessThan(1.5);
+      expect(mean, `form ${l[4]}`).toBeGreaterThan(1);
+      expect(mean, `form ${l[4]}`).toBeLessThan(1.4);
+      for (const p of bed) {
+        expect(p[1], `form ${l[4]} under the bed`).toBeLessThan(walked(p[0], p[2]) - 0.3);
       }
     }
   });

@@ -9,22 +9,24 @@ import { stone } from '../shape/stone';
 import { ease } from '../shape/ease';
 import type { Ground } from './constants';
 import { facet, rock } from './rocks';
-import { FALL, FOOT, SWELL } from './data';
+import { FALL, FOOT, LUMP, SPREAD, SWELL, SWELL_OVER } from './data';
 
 /**
  * An islet as rings round its outline, from the middle of its top down to under the bed: the top's
  * rounded edge where isletOf() puts it (the walls the map's boxes follow), straight walls a ring a
- * metre, roughened inward only, then a foot that swells out from FOOT over the water, lumpy and
- * wider the narrower the islet is. `n` is how many points round.
+ * metre, roughened inward only, then a foot that swells out from FOOT over the water, lumpy, to
+ * about a third wider at the bed (SPREAD), into the bed `gy` all round. `n` is how many points round.
  */
-const rings = (l: number[], n: number): Vec3[][] => {
+export const rings = (l: number[], n: number, gy: Ground): Vec3[][] => {
   const [x, z, R, , s] = l;
   const { g, mid, top, reach, outline } = isletOf(l);
   const sym = !!l[5];
   const water = FRAME.water;
   const w0 = water + FOOT;
-  // A column a metre across gets a base more than twice as wide; a wide islet a third wider.
-  const wide = 0.55 + 0.85 / R;
+  // Over the water a column's foot swells more than a wide islet's; under it, a column ends about
+  // a third wider at the bed than at the water, a wide islet a little less.
+  const wide = SWELL_OVER[0] + SWELL_OVER[1] / R;
+  const spread = SPREAD[0] + SPREAD[1] / R;
   /** A lump of granite, 0 to 1, about a metre across, read the same either side of the centre line. */
   const lump = (a: number, b: number, y: number) =>
     noise(1.1 * a + 0.45 * y + s, 1.1 * (sym ? Math.abs(b) : b) - 0.35 * y, s + 9);
@@ -68,12 +70,18 @@ const rings = (l: number[], n: number): Vec3[][] => {
           return [x + ux * d, y0, z + uz * d];
         }
         const y = y0 == bed ? bed : y0 + 0.35 * (lump(ux * r + 3, uz * r, 0) - 0.5);
-        // Over the water the foot swells by a hand at most (the boxes stop at the walls); under
-        // it, to its full width within SWELL.
-        const f =
-          y > water ? 0.1 * ease((w0 - y) / (w0 - water)) : 0.1 + 0.9 * ease((water - y) / SWELL);
-        const d = r * (1 + f * (wide * (0.6 + 0.8 * k) + 0.25)) + 0.3 * f * (k - 0.5);
-        return [x + ux * d, y, z + uz * d];
+        // Over the water the foot swells by a hand at most (the boxes stop at the walls), as it
+        // did; under it, by SPREAD more within SWELL.
+        const swell = (f: number) =>
+          r * (1 + f * (wide * (0.6 + 0.8 * k) + SWELL_OVER[2])) + 0.3 * f * (k - 0.5);
+        const d =
+          y > water
+            ? swell(0.1 * ease((w0 - y) / (w0 - water)))
+            : swell(0.1) +
+              ease((water - y) / SWELL) * (r * spread * (0.7 + 0.6 * k) + LUMP * (k - 0.5));
+        const [px, pz] = [x + ux * d, z + uz * d];
+        // The bed ring goes half a metre into the bed where it ends, the bed falling or not.
+        return [px, y0 == bed ? Math.min(bed, gy(px, pz) - 0.5) : y, pz];
       }),
     );
   }
@@ -84,7 +92,7 @@ const rings = (l: number[], n: number): Vec3[][] => {
 const islet = (o: number[], gy: Ground, l: number[], n: number, fallen = false) => {
   const s = l[4];
   const { g, top } = isletOf(l);
-  const rs = rings(l, n);
+  const rs = rings(l, n, gy);
   // stone() takes its triangles as keys, each mapped to a point: ring k, point j round it.
   const tris: Vec3[][] = [];
   for (let k = 0; k + 1 < rs.length; k++) {

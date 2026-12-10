@@ -34,5 +34,5 @@ export default {
     },
   },
   defaults: MODEL_DEFAULTS,
-  crops: modelCrops(),
+  crops: modelCrops('human'),
 };

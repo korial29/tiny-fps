@@ -82,26 +82,34 @@ export const modelCams = (view = {}) => {
 
 export const MODEL_DEFAULTS = ['far', 'near', 'close'];
 
-// Named crops (`--crop torso`) of the orbit cameras far, near, front, side and back, which centre him
-// at `at` metres over his feet. Each part is a band of a 1.8 m body, in metres over the feet; the
-// crop is the box of that band, as wide as it is tall (fractions of the frame, so the crop keeps the
-// frame's own shape). `scale` stretches the bands for a taller model. Other cameras (close, the
-// first person, the grips) frame the parts differently: crop those with numbers.
-const PARTS = {
-  head: [1.45, 1.85],
-  torso: [0.95, 1.5],
-  hands: [0.7, 1.2],
-  feet: [0, 0.4],
+// Named crops (`--crop torso`) of the orbit cameras far, near, front, side and back, as boxes
+// [x, y, w, h] in fractions of the frame, w = h so a crop keeps the frame's shape. Measured on the
+// front render of each model (2026-12-10): all four cameras frame him alike (1.9 m tall at 7 m,
+// centred at 1 m, 2.4 m for the Hunter's view), so the soles of a 1.7 m model fall just below the
+// bottom edge: `feet` is the lowest band of the frame (boots, no ground), not a band of metres.
+// Other cameras (close, the first person, the grips) frame the parts differently: crop with numbers.
+const box = (cx, y, h) => [+(cx - h / 2).toFixed(3), y, h, h];
+const CROPS = {
+  // Marine and ninja (1.7 m): crown at 0.15, chin at 0.29, hands at 0.4-0.5, boots from 0.78.
+  human: {
+    head: box(0.5, 0.09, 0.26),
+    torso: box(0.5, 0.24, 0.3),
+    hands: box(0.5, 0.37, 0.26),
+    feet: box(0.5, 0.76, 0.24),
+  },
+  // Hunter's view (zoom 0.8, centred at 1.2 m): helmet 0.08-0.28, feet touch the bottom edge.
+  hunter: {
+    head: box(0.5, 0.04, 0.3),
+    torso: box(0.5, 0.28, 0.27),
+    hands: box(0.5, 0.42, 0.24),
+    feet: box(0.5, 0.72, 0.28),
+  },
+  // Xeno: dome and jaw 0.03-0.3, claws on the soles at the bottom edge from 0.8.
+  xeno: {
+    head: box(0.5, 0, 0.34),
+    torso: box(0.5, 0.24, 0.3),
+    hands: box(0.5, 0.4, 0.26),
+    feet: box(0.5, 0.76, 0.24),
+  },
 };
-export const modelCrops = ({ at = 1, scale = 1, zoom = 1 } = {}) => {
-  const { away, fov } = DISTANCES.near;
-  const span = 2 * away * Math.tan((fov / zoom / 2) * (Math.PI / 180));
-  const crops = {};
-  for (const [name, [lo, hi]] of Object.entries(PARTS)) {
-    const top = Math.max(0, (at + span / 2 - hi * scale) / span);
-    const bottom = Math.min(1, (at + span / 2 - lo * scale) / span);
-    const h = bottom - top;
-    crops[name] = [0.5 - h / 2, top, h, h].map(v => +v.toFixed(3));
-  }
-  return crops;
-};
+export const modelCrops = kind => CROPS[kind];

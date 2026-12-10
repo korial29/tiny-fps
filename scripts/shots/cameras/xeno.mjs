@@ -6,5 +6,5 @@ export default {
   page: { role: 'xeno', body: 0 },
   cams: modelCams(),
   defaults: MODEL_DEFAULTS,
-  crops: modelCrops(),
+  crops: modelCrops('xeno'),
 };

@@ -6,5 +6,5 @@ export default {
   page: { role: 'marine', body: 0 },
   cams: modelCams(),
   defaults: MODEL_DEFAULTS,
-  crops: modelCrops(),
+  crops: modelCrops('human'),
 };

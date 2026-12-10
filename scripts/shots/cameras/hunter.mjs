@@ -6,5 +6,5 @@ export default {
   page: { role: 'hunter', body: 0, set: { wield: 1 } },
   cams: modelCams({ eye: 1.2, at: 1.2, zoom: 0.8 }),
   defaults: MODEL_DEFAULTS,
-  crops: modelCrops({ at: 1.2, zoom: 0.8, scale: 1.15 }),
+  crops: modelCrops('hunter'),
 };

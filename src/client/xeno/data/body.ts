@@ -110,7 +110,12 @@ export const FLOATING = [
  * (on the chest joint), the flank's angle round from the front, the cord's radius]. The flank
  * 0.15 under and the front 0.02 over, across the cage's 0.114: an arch of about 80 degrees.
  */
-export const MARGIN = [-0.15, 0.06, 1.5, 0.019, 0.8];
+// Cord radius 0.013 (2026-12-10, the user: the cords round the thorax thinner; 0.019 before).
+export const MARGIN = [-0.15, 0.06, 1.5, 0.013, 0.8];
+/** The cord down the pecs' rib starts at the flanks (ribs() in body.ts): its radius where it
+ * crosses a rib and pinched between two, metres (0.0075 and 0.006 inline before 2026-12-10, when
+ * the user asked for thinner cords round the thorax). */
+export const PEC_CORD = [0.0055, 0.0045];
 // (2026-12-10, the critic) Xiphoid 0.06 (0.02) and flank -0.15: a steeper V; ribs end on the rim.
 // Its last number: how far the cord's middle stands out of the skin, in its radii (0.5 before
 // 2026-12-10: a ledge that shades the abdomen under it from the side).

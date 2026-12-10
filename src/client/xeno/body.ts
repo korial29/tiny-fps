@@ -18,6 +18,7 @@ import {
   DIM,
   FLOATING,
   HIPS_IN,
+  PEC_CORD,
   PEC_FROM,
   RIB_LIFT,
   RIB_R,
@@ -418,7 +419,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
             const [W, D] = [w + 0.009, d + 0.009];
             return hug([s * W * Math.sin(a), yy, -0.013 - D * Math.cos(a)], base, 0.012);
           };
-          const r = 0.0075;
+          const r = PEC_CORD[0];
           pts.push(p(y - drop));
           radii.push(r);
           const next = on[i + 1];
@@ -434,7 +435,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
                 0.01,
               ),
             );
-            radii.push(0.006);
+            radii.push(PEC_CORD[1]);
           }
         });
         strand(out, at, q, pts, radii, n, CHITIN_X, -1, true, [1, 0, 0]);

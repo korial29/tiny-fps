@@ -356,8 +356,13 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
           py += (foot + keep * (py - foot) - py) * f * f * (3 - 2 * f);
         }
         // None under the costal margin (xeno/abdomen.ts): its rim is the cage's lower edge.
-        if (!low) {
-          py = Math.max(py, marginY(a) + 0.004);
+        // (2026-12-10, the critic: the cage's edge read as a bowl) A rib stops where it meets the
+        // rim instead of bending along it, so the rows' ends cut the inverted V.
+        if (!low && py < marginY(a) + 0.004) {
+          if (k) {
+            pts.push([s * w * Math.sin(a), marginY(a) + 0.004, -0.013 - d * Math.cos(a)]);
+          }
+          break;
         }
         pts.push([s * w * Math.sin(a), py, -0.013 - d * Math.cos(a)]);
       }
@@ -370,6 +375,9 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
           belly && g > 0.5 ? 1 - 0.6 * ((g - 0.5) / 0.5) ** 4 : Math.sin(Math.PI * g) ** 0.7;
         return RIB_R[0] + RIB_R[1] * f;
       });
+      if (pts.length < 2) {
+        continue;
+      }
       strand(
         out,
         at,

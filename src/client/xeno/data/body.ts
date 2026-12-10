@@ -103,7 +103,8 @@ export const FLOATING = [
  * (on the chest joint), the flank's angle round from the front, the cord's radius]. The flank
  * 0.15 under and the front 0.02 over, across the cage's 0.114: an arch of about 80 degrees.
  */
-export const MARGIN = [-0.13, 0.02, 1.5, 0.013];
+export const MARGIN = [-0.15, 0.06, 1.5, 0.017]
+// (2026-12-10, the critic) Xiphoid 0.06 (0.02) and flank -0.15: a steeper V; ribs end on the rim.;
 /**
  * The rectus abdominis, a column either side of the sunk midline (the linea alba) under the
  * margin: one block per row, [top, bottom (heights on the chest joint), the block's angle round

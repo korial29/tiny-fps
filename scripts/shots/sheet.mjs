@@ -3,11 +3,27 @@
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { stamp } from './font.mjs';
-import { blank, decodePng, encodePng, paste, resize } from './png.mjs';
+import { blank, crop, decodePng, encodePng, overlay, paste, resize } from './png.mjs';
 import { sourceMtime } from './git.mjs';
 
 const readPng = file => decodePng(readFileSync(file));
 const LABEL = { back: [0, 0, 0] };
+
+/**
+ * A cell's picture as the options ask: the reference picture blended over it (`over`: { img, alpha,
+ * box }, branch cells only, so `kind` is 'branch'), then the crop (`box`, fractions of the frame).
+ */
+export const cellOf = (img, kind, { crop: box, over } = {}) => {
+  let out = img;
+  if (over && kind === 'branch') {
+    out = overlay(out, over.img, over.alpha, over.box);
+  }
+  return box ? crop(out, box) : out;
+};
+
+/** The overlay options of the command line as { img, alpha, box }, or undefined. */
+export const overlayOf = (png, alpha, box) =>
+  png && { img: readPng(png), alpha: +(alpha ?? 0.4), box };
 
 /** A tile: the picture scaled to `w`, with `lines` of label stamped on its top left corner. */
 export const tile = (img, w, lines) => {
@@ -47,7 +63,7 @@ export const assertFresh = (root, files) => {
  * Builds <runDir>/sheet.png from run.json (see cli.mjs) and returns its path. A row per camera:
  * ref then branch when the run has a ref, else tiles two to a row. Refuses a stale branch render.
  */
-export const buildSheet = (runDir, root, { width = 800 } = {}) => {
+export const buildSheet = (runDir, root, { width = 800, crop, over } = {}) => {
   const run = JSON.parse(readFileSync(join(runDir, 'run.json'), 'utf8'));
   const names = Object.keys(run.branch.ms);
   assertFresh(
@@ -62,7 +78,7 @@ export const buildSheet = (runDir, root, { width = 800 } = {}) => {
       kind === 'ref'
         ? `REF ${info.name} ${info.sha.slice(0, 7)}`
         : `BRANCH ${info.sha.slice(0, 7)}${info.dirty ? ' DIRTY' : ''}`;
-    return tile(readPng(join(runDir, kind, `${name}.png`)), tw, [
+    return tile(cellOf(readPng(join(runDir, kind, `${name}.png`)), kind, { crop, over }), tw, [
       head,
       `${run.target}/${name}  ${info.ms[name]} MS`,
     ]);
@@ -77,6 +93,44 @@ export const buildSheet = (runDir, root, { width = 800 } = {}) => {
       rows.push(names.slice(i, i + 2).map(n => side('branch', n)));
     }
   }
+  const file = join(runDir, 'sheet.png');
+  writeFileSync(file, encodePng(grid(rows, gap)));
+  return file;
+};
+
+/**
+ * <runDir>/sheet.png of a sweep (run.json has `sweep`: { name, values }): a row per camera, a column
+ * per value, each cell stamped with the value, and the ref's cell first when the run has one.
+ * No freshness check: the sources moved on purpose while the values were rendered.
+ */
+export const buildSweepSheet = (runDir, { width, crop, over } = {}) => {
+  const run = JSON.parse(readFileSync(join(runDir, 'run.json'), 'utf8'));
+  const { name, values } = run.sweep;
+  const cams = Object.keys(run.branch.ms);
+  const cols = values.length + (run.ref ? 1 : 0);
+  const gap = 2;
+  const tw = Math.floor(((width ?? cols * 400) - (cols + 1) * gap) / cols);
+  const fit = text => text.slice(0, Math.floor((tw - 10) / 6));
+  const rows = cams.map(cam => {
+    const row = [];
+    if (run.ref) {
+      row.push(
+        tile(cellOf(readPng(join(runDir, 'ref', `${cam}.png`)), 'ref', { crop, over }), tw, [
+          fit(`REF ${run.ref.name} ${run.ref.sha.slice(0, 7)}`),
+          fit(`${run.target}/${cam}`),
+        ]),
+      );
+    }
+    values.forEach((v, i) =>
+      row.push(
+        tile(cellOf(readPng(join(runDir, `v${i}`, `${cam}.png`)), 'branch', { crop, over }), tw, [
+          fit(`${name}=${v}`),
+          fit(`${run.target}/${cam}`),
+        ]),
+      ),
+    );
+    return row;
+  });
   const file = join(runDir, 'sheet.png');
   writeFileSync(file, encodePng(grid(rows, gap)));
   return file;

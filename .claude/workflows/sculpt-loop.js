@@ -5,7 +5,7 @@ export const meta = {
     'One sculpt or pose defect with measurable targets (pose-report --measure names), in a worktree prepared on a fixed base commit',
   phases: [
     { title: 'Preflight', detail: 'tools run, targets written, before measured' },
-    { title: 'Loop', detail: 'maker, gate, critic; up to maxRounds' },
+    { title: 'Loop', detail: 'maker, gate, critic; up to maxRounds (3), stop past maxOutput' },
   ],
 }
 
@@ -20,7 +20,10 @@ export const meta = {
 //   cams: shots cameras, full views first (default sidefull,threeq,front);
 //   identical: shots targets that must not change at all (default marine);
 //   where: files to look at first;
-//   maxRounds: default 5
+//   maxRounds: default 3;
+//   maxOutput: output tokens the loop may spend, default 35 000. The workflow sees output tokens
+//   only; on the xeno runs of 2026-12-10 the context each agent re-reads made the total about
+//   9 times that, so 35 000 holds a loop near 300 000 tokens in all (the user's cap that day).
 // }
 const A = args || {}
 for (const k of ['worktree', 'base', 'scratch', 'role', 'defect', 'targets']) {
@@ -29,7 +32,11 @@ for (const k of ['worktree', 'base', 'scratch', 'role', 'defect', 'targets']) {
 const MOVES = A.moves || ['idle', 'run']
 const CAMS = A.cams || 'sidefull,threeq,front'
 const IDENTICAL = A.identical || ['marine']
-const MAX = A.maxRounds || 5
+const MAX = A.maxRounds || 3
+const CAP = A.maxOutput || 35000
+const START = budget.spent()
+const spent = () => budget.spent() - START
+const NOTES = `${A.scratch}/maker-notes.md`
 const TARGETS = `${A.scratch}/targets.json`
 const SHOTS = `npm run shots -- --target ${A.role} --cams ${CAMS} --ref ${A.base} --out ${A.scratch}/shots`
 const MEASURE = `npm run pose-report -- --role ${A.role} --measure --targets ${TARGETS}`
@@ -95,9 +102,15 @@ phase('Loop')
 const rounds = []
 let todo = `Targets not met yet:\n${pre.before}`
 for (let i = 1; i <= MAX; i++) {
+  if (spent() > CAP) {
+    log(`stopped before round ${i}: ${spent()} output tokens spent, cap ${CAP}`)
+    return { done: false, stopped: 'budget', spent: spent(), rounds, before: pre.before }
+  }
   const made = await agent(
     `${SETUP}
 You are the MAKER in a fast loop: make one focused change, render once, look, commit, return. Do not polish; a gate checks the numbers and a critic judges the picture after you.
+Read ${NOTES} first if it exists: what earlier makers learnt (files, functions, parameters, what failed). Before you return, append to it in 10 lines or less what the next maker needs, so it does not search the code again.
+If you have no clear idea of the shape that would fix the defect, do not guess: return commit "none" with notes saying what reference or blockout you need.
 Defect: ${A.defect}
 Targets (pose-report --measure names, [target, tolerance]): ${JSON.stringify(A.targets)}. Check them with \`${MEASURE}\`.
 ${A.where ? `Look first at: ${A.where}` : ''}
@@ -131,6 +144,11 @@ ok=true only when every target says OK, every move says clean and every render i
     todo = `The gate failed; fix these first, keep what passes:\n${gate.failing.join('\n')}`
     continue
   }
+  if (spent() > CAP) {
+    log(`stopped after gate ${i}: ${spent()} output tokens spent, cap ${CAP}`)
+    rounds.push({ made, gate })
+    return { done: false, stopped: 'budget', spent: spent(), rounds, before: pre.before }
+  }
   const verdict = await agent(
     `You are the CRITIC. Change no file, commit nothing. The numbers already pass a script gate; judge only what a script cannot: the picture.
 Worktree ${A.worktree}, base ${A.base}. Defect being fixed: ${A.defect}
@@ -145,7 +163,7 @@ clean=true only when nothing a player would notice is left; else give the single
     break
   }
   log(`round ${i}: critic ${verdict.clean ? 'clean' : verdict.defect}`)
-  if (verdict.clean) return { done: true, rounds, before: pre.before, after: gate.measure }
+  if (verdict.clean) return { done: true, spent: spent(), rounds, before: pre.before, after: gate.measure }
   todo = verdict.defect
 }
-return { done: false, rounds, before: pre.before }
+return { done: false, spent: spent(), rounds, before: pre.before }

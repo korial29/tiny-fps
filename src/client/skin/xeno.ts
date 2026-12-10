@@ -306,6 +306,17 @@ export const HEAD_K = 1.52 * HEAD_SHRINK;
 // Narrower again (the user, 2026-11-24: a narrower head, as the reference seen from the front).
 export const HEAD_X = 0.78;
 
+/**
+ * The xenomorph's armpit blend, the trunk's skin shared with the arm: [where the arm's side starts
+ * across, metres; how fast it falls off toward the front, per metre of depth; toward the back; how
+ * wide the blend is]. The human's is [0.19, 1.2, 1.2, 0.13]. Wider (the user, 2026-11-15: a fold in
+ * front of the armpit as its arms reach forward), round its narrower shoulders. Then cut off at the
+ * front (the user, 2026-12-10: the chest's skin, half the arm's, stretched from the pec's side to
+ * the front of the arm as a dark bar; 0.6 before, as at the back): the arms hang back (#728) and the
+ * shoulders sit lower (#733) now, and the run's and crawl's reach brought no fold back.
+ */
+export const PIT_X = [0.175, 6, 0.6, 0.22];
+
 /** How high the xenomorph's hip bones rise at their outer ends, metres. */
 export const WING = 0.05;
 /** How deep the front of its pelvis is sunk in at the middle, metres. */

@@ -70,7 +70,7 @@ describe('rig', () => {
     );
   });
 
-  it('gives the xenomorph a longer forearm than the man, and leaves the man and the woman alone', () => {
+  it('gives the xenomorph the man's forearm (the user, 2026-12-09: normal hands, shorter arms), and leaves the man and the woman alone', () => {
     const forearm = (skeleton: number) => {
       const { pos } = solve(rest([0, 0, 0], 0, skeleton));
       const [a, b] = [pos[JOINT.FOREARM_R], pos[JOINT.HAND_R]];
@@ -80,7 +80,7 @@ describe('rig', () => {
     expect(skeletonOf(BUILD.FEMALE, true)).toBe(SKELETON.XENO);
     expect(skeletonOf(BUILD.MALE)).toBe(SKELETON.MAN);
     expect(skeletonOf(BUILD.FEMALE)).toBe(SKELETON.WOMAN);
-    expect(forearm(SKELETON.XENO)).toBeGreaterThan(forearm(SKELETON.MAN) * 1.1);
+    expect(forearm(SKELETON.XENO)).toBeCloseTo(forearm(SKELETON.MAN), 6);
     expect(rest().rest).toBeUndefined();
   });
 });

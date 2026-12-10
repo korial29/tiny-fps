@@ -56,6 +56,26 @@ npm run shots -- --target highline --diff <earlier run dir>              # % of 
 npm run shots -- --sheet-only <run dir>                                  # rebuild a sheet (stale renders refused)
 ```
 
+**Sweeps, crops and overlays** (one call instead of a loop of `sed` and renders):
+
+```
+npm run shots -- --target xeno --cams front --ref master \
+  --sweep HEAD_UP=0.065,0.14 --file src/client/xeno/data/head.ts      # a column per value, ref first
+npm run shots -- --target xeno --cams front --sweep 'STAND=[0.1,-0.2];[0.3,0.4]'  # arrays: separate with ;
+npm run shots -- --target xeno --cams close --crop 0.3,0.05,0.4,0.4       # every cell zoomed on the head
+npm run shots -- --target xeno --cams front --overlay ref.png --overlay-alpha 0.4 --overlay-box 0.2,0,0.6,1
+npm run shots -- --sheet-only <run dir> --crop 0.3,0.05,0.4,0.4          # re-crop a finished run, no render
+```
+
+`--sweep NAME=v1,v2` rewrites the initializer of `export const NAME` in the working tree for each
+value, renders the cameras and puts the file back byte for byte (also on an error or Ctrl-C). Values
+split on `;` when the text has one, else on `,`. `--file` names the file; without it the constant
+must be declared in exactly one file of `src/` (the error lists the files otherwise). The sheet has a
+row per camera and a column per value, stamped `NAME=value`; with `--ref` the ref's column comes
+first (its cached build is reused). Stills only, not with `--frames`. `--crop x,y,w,h` and
+`--overlay-box` are fractions of the frame (0-1); a crop keeps its aspect, centred in the cell. The
+overlay is blended over the branch and sweep cells only, before the crop.
+
 Output goes to `--out`, else `$SHOTS_OUT`, else `node_modules/.cache/shots/<target>/<stamp>/`
 (`branch/`, `ref/`, `run.json`, `sheet.png`). `--ref` builds the ref once per commit into
 `node_modules/.cache/shots/ref/<sha>/` from a temporary worktree, and reuses it. Tiles are stamped
@@ -105,6 +125,17 @@ Options: `--role` and `--move` take a comma list or `all` (`--help` lists them),
 (`kit`, the class's own, or `pistol`, `rail`, `rifle`, `flak`, `rocket`, `katana`, `fists`,
 `none`), `--build female`, `--frames`, `--fps`, `--json`, `--twist`. It exits 1 when anything is
 out.
+
+**Proportions** (`--measure`): `npm run pose-report -- --role xeno --measure` plays 30 frames of
+`idle` (no weapon unless `--weapon` says so) and prints, from the last pose's world joint positions
+(`proportions.ts`), `height`, `head` (crown to chin, from the model's head tables, as the skeleton
+has no crown joint), `height_head`, `trunk` (pelvis to neck joint), `neck` and `neck_angle` (from the
+vertical, degrees), `upper_arm`, `forearm`, `thigh`, `shin`, `thigh_shin`, `shoulder_w`, `hip_w` and
+`span_height` (shoulders plus both arms to the wrists, over the height). Metres and ratios, left and
+right averaged; the idle pose is the stance as played, so a crouching class reads shorter than its
+rest pose. `--targets <file.json>` holds them to `{name: [target, tolerance]}` (example:
+[xeno-targets.example.json](xeno-targets.example.json)), prints each delta with OK or FAIL and exits 1
+on a FAIL. `--json` gives the numbers and the checks.
 
 What it checks (`src/client/pose/report/`): each joint's angle against a man's active range
 (`data.ts`, `HUMAN`; the xenomorph has its own table, `XENO`) as `angles.ts` reads it (trunk,

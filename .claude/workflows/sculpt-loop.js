@@ -38,7 +38,7 @@ const START = budget.spent()
 const spent = () => budget.spent() - START
 const NOTES = `${A.scratch}/maker-notes.md`
 const TARGETS = `${A.scratch}/targets.json`
-const SHOTS = `npm run shots -- --target ${A.role} --cams ${CAMS} --ref ${A.base} --out ${A.scratch}/shots`
+const SHOTS = `npm run shots -- --target ${A.role} --cams ${CAMS} --ref ${A.base}`
 const MEASURE = `npm run pose-report -- --role ${A.role} --measure --targets ${TARGETS}`
 
 const SETUP = `Worktree ${A.worktree}: work only there. Its node_modules may link to the main checkout's: that is expected, use npm run / npx normally and never ls, rm or reinstall node_modules. Scratch files only in ${A.scratch}/. Run renders under caffeinate -dimsu. No push, no PR, no subagents, no lint or full suite.`
@@ -129,7 +129,7 @@ Fix now: ${todo}`,
 You are the GATE: run commands and copy their output, judge nothing, change no file.
 1. \`${MEASURE}\`
 2. ${MOVES.map(m => `\`npm run pose-report -- --role ${A.role} --move ${m}\``).join(', ')}
-3. ${IDENTICAL.map(t => `\`npm run shots -- --target ${t} --cams front --ref ${A.base} --out ${A.scratch}/same\``).join(', ')} (each prints "% changed").
+3. ${IDENTICAL.map(t => `\`npm run shots -- --target ${t} --cams front --ref ${A.base}\``).join(', ')} (each prints "% changed").
 ok=true only when every target says OK, every move says clean and every render is 0.00 % changed.`,
     { label: `gate ${i}`, phase: 'Loop', model: 'sonnet', effort: 'low', schema: GATE },
   )
@@ -153,7 +153,7 @@ ok=true only when every target says OK, every move says clean and every render i
     `You are the CRITIC. Change no file, commit nothing. The numbers already pass a script gate; judge only what a script cannot: the picture.
 Worktree ${A.worktree}, base ${A.base}. Defect being fixed: ${A.defect}
 Maker's note: ${made.notes}
-Read the sheet at full size: ${made.sheet} (left ${A.base}, right the branch). Crop with \`npm run shots -- --sheet-only <run dir> --crop x,y,w,h --out ${A.scratch}/shots\` when a part is small. Look for: silhouettes that read wrong, volumes misplaced against human anatomy, seams, bare boxes, joints a body cannot do, anything a player would notice.
+Read the sheet at full size: ${made.sheet} (left ${A.base}, right the branch). Crop with \`npm run shots -- --sheet-only <run dir> --crop x,y,w,h\` when a part is small. Look for: silhouettes that read wrong, volumes misplaced against human anatomy, seams, bare boxes, joints a body cannot do, anything a player would notice.
 clean=true only when nothing a player would notice is left; else give the single worst defect and how to tell it is fixed.`,
     { label: `critic ${i}`, phase: 'Loop', agentType: 'sculptor', model: 'opus', effort: 'medium', schema: CRITIC },
   )

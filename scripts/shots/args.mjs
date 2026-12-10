@@ -1,9 +1,11 @@
 // Command line of `npm run shots`.
+import { resolve } from 'node:path';
+
 export const USAGE = `usage: npm run shots -- --target <name> [options]
   --target <name>       ninja | marine | hunter | xeno | highline | landfall
   --cams a,b,c          cameras (default: the target's own list); see scripts/shots/cameras/
   --ref <git ref>       also render this ref (built once per commit, cached) and put the two side by side
-  --out <dir>           output folder (default $SHOTS_OUT, else node_modules/.cache/shots)
+  --out <dir>           output folder (default $SHOTS_OUT, else .shots/ at the worktree root)
   --size 800x450        picture size
   --sheet-width 800     contact sheet width
   --diff <runDir>       per camera, the % of pixels changed against an earlier run (unchanged ones: skip)
@@ -54,3 +56,6 @@ export const parseKeys = text =>
     }
     return [m[1], +m[2], +m[3]];
   });
+
+/** Output folder: `--out`, else `$SHOTS_OUT`, else `.shots/` at the worktree root (readable by agents). */
+export const outDir = (root, o, env) => resolve(root, o.out ?? env.SHOTS_OUT ?? '.shots');

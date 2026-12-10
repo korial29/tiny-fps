@@ -224,6 +224,9 @@ export const TRUNK_ABS = [
   [1.16, 0.09, 0, 0.1, -0.12],
   // The external obliques: a smooth band on each flank, from the cage's edge down to the hip.
   [1.15, 0.09, 1.15, 0.4, 0.09],
+  // The rectus' bed (2026-12-10, the critic: the belly under the cage faced the floor, in shadow):
+  // fuller ahead under the margin, so the blocks on it face forward.
+  [1.2, 0.07, 0.3, 0.4, 0.14],
 ];
 /** Its rings kept far: the hip's, every third down the leg, the arch's first, the ring past it and the dome's point. */
 export const LEG_FAR = [0, 2, 5, 9, 12, 16, 17, 18];

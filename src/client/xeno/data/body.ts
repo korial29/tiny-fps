@@ -103,19 +103,21 @@ export const FLOATING = [
  * (on the chest joint), the flank's angle round from the front, the cord's radius]. The flank
  * 0.15 under and the front 0.02 over, across the cage's 0.114: an arch of about 80 degrees.
  */
-export const MARGIN = [-0.15, 0.06, 1.5, 0.017]
-// (2026-12-10, the critic) Xiphoid 0.06 (0.02) and flank -0.15: a steeper V; ribs end on the rim.;
+export const MARGIN = [-0.15, 0.06, 1.5, 0.017];
+// (2026-12-10, the critic) Xiphoid 0.06 (0.02) and flank -0.15: a steeper V; ribs end on the rim.
 /**
  * The rectus abdominis, a column either side of the sunk midline (the linea alba) under the
- * margin: one block per row, [top, bottom (heights on the chest joint), the block's angle round
- * from the front, its radius]. Three tendinous intersections between them and the margin; the
- * bottom pair the longest, every block narrower and nearer the middle toward the pelvis.
+ * margin: one block per row, [top, bottom (heights on the chest joint), inner and outer edge
+ * (metres off the middle)]. Three tendinous intersections between them and the margin; the
+ * bottom pair the longest, every block narrower toward the pelvis.
+ * (2026-12-10, the critic: flat pills across the belly read as full-width slabs, more ribs) Each
+ * block is now a rounded dome of its own, taller than wide, its inner edge off the middle so the
+ * linea alba shows as a dark groove between two columns.
  */
 export const RECTUS = [
-  [-0.055, 0.029, 0.3, 0.075],
-  [-0.128, 0.029, 0.285, 0.07],
-  [-0.215, 0.036, 0.25, 0.065],
+  [0.032, -0.03, 0.012, 0.056],
+  [-0.042, -0.1, 0.012, 0.054],
+  [-0.112, -0.19, 0.011, 0.05],
 ];
-// (2026-12-10, the critic: the vertical tubes read as fingers) Each block is now a short flat pill
-// across the belly, [centre height, radius, outer angle, inner angle]: rows stacked with a groove
-// of skin between them, sunk so only a dome shows, the bottom pair the tallest.
+/** How far a block's middle stands out of the skin, in its radii; its gap at the bottom's tip. */
+export const RECTUS_LIFT = [0.4, 0.62];

@@ -1,10 +1,9 @@
 // The xenomorph's abdomen after human anatomy (2026-12-10, the user): the costal margin, the
 // rectus abdominis' six blocks, in chitin on the trunk's skin (hug.ts) under ribs() in body.ts.
 import type { Vec3 } from '../mesh';
-import { MARGIN, RECTUS } from './data/body';
+import { MARGIN, RECTUS, RECTUS_LIFT } from './data/body';
 import { hug } from './hug';
 
-/** The costal margin and the rectus, on the chest joint `base` up the man's rest trunk. */
 /** A strand's points, radii and steadying axis. */
 export type Cord = [pts: Vec3[], radii: number[], axis: Vec3];
 
@@ -14,6 +13,7 @@ export const marginY = (a: number) => {
   return xiphoid + (flank - xiphoid) * (Math.sin(Math.min(a, turn)) / Math.sin(turn)) ** 1.15;
 };
 
+/** The costal margin and the rectus, on the chest joint `base` up the man's rest trunk. */
 export const abdomen = (base: number, lod: number): Cord[] => {
   const cords: Cord[] = [];
   const [, , turn, r] = MARGIN;
@@ -36,18 +36,26 @@ export const abdomen = (base: number, lod: number): Cord[] => {
     return cords;
   }
   for (const s of [-1, 1]) {
-    for (const [yc, r0, out, inn] of RECTUS) {
+    for (const [top, bottom, inn, out] of RECTUS) {
+      // A dome its half width round, from under its top to over its bottom, narrowing toward
+      // the pelvis (its bottom's radius RECTUS_LIFT[1] of its top's); the angle round that puts
+      // its middle at x, read off the skin at its height.
+      const [lift, tip] = RECTUS_LIFT;
+      const w = (out - inn) / 2;
+      const steps = 3;
       const pts: Vec3[] = [];
       const radii: number[] = [];
-      for (let k = 0; k <= 4; k++) {
-        const g = k / 4;
-        const th = s * (inn + (out - inn) * g);
-        // A flat dome: full across its middle, rounded at both ends, narrower outward.
-        const f = 0.55 + 0.45 * Math.sin(Math.PI * (0.06 + 0.88 * g)) ** 0.5;
-        radii.push(r0 * f);
-        pts.push(hug([Math.sin(th), yc + 0.004 * Math.sin(Math.PI * g), -Math.cos(th)], base, 0.35 * radii[k]));
+      for (let k = 0; k <= steps; k++) {
+        const g = k / steps;
+        const rk = w * (1 - (1 - tip) * g * g);
+        const y = top - w + (bottom + w * tip - top + w) * g;
+        const x = inn + rk;
+        const per = hug([Math.sin(0.2), y, -Math.cos(0.2)], base, 0)[0] / 0.2;
+        const th = s * (x / per);
+        radii.push(rk / Math.sqrt(1 - lift * lift));
+        pts.push(hug([Math.sin(th), y, -Math.cos(th)], base, lift * radii[k]));
       }
-      cords.push([pts, radii, [0, 1, 0]]);
+      cords.push([pts, radii, [1, 0, 0]]);
     }
   }
   return cords;

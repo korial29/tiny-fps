@@ -1,0 +1,151 @@
+export const meta = {
+  name: 'sculpt-loop',
+  description: 'Fast maker (sonnet) fixes one 3D defect, a script gate checks the numbers, a critic (opus) judges the picture, loop until clean',
+  whenToUse:
+    'One sculpt or pose defect with measurable targets (pose-report --measure names), in a worktree prepared on a fixed base commit',
+  phases: [
+    { title: 'Preflight', detail: 'tools run, targets written, before measured' },
+    { title: 'Loop', detail: 'maker, gate, critic; up to maxRounds' },
+  ],
+}
+
+// args: {
+//   worktree: absolute path, branch already checked out on `base`;
+//   base: the commit every render compares against (a sha, never "master": it moves);
+//   scratch: absolute folder for scripts, targets and pictures (node_modules is not readable);
+//   role: pose-report and shots target (xeno, marine, ...);
+//   defect: the outcome and the anatomy, in words;
+//   targets: { measureName: [target, tolerance] } for pose-report --measure --targets;
+//   moves: pose-report moves that must stay clean (default idle, run);
+//   cams: shots cameras, full views first (default sidefull,threeq,front);
+//   identical: shots targets that must not change at all (default marine);
+//   where: files to look at first;
+//   maxRounds: default 5
+// }
+const A = args || {}
+for (const k of ['worktree', 'base', 'scratch', 'role', 'defect', 'targets']) {
+  if (!A[k]) throw new Error(`sculpt-loop: args.${k} is required`)
+}
+const MOVES = A.moves || ['idle', 'run']
+const CAMS = A.cams || 'sidefull,threeq,front'
+const IDENTICAL = A.identical || ['marine']
+const MAX = A.maxRounds || 5
+const TARGETS = `${A.scratch}/targets.json`
+const SHOTS = `npm run shots -- --target ${A.role} --cams ${CAMS} --ref ${A.base} --out ${A.scratch}/shots`
+const MEASURE = `npm run pose-report -- --role ${A.role} --measure --targets ${TARGETS}`
+
+const SETUP = `Worktree ${A.worktree}: work only there. Its node_modules may link to the main checkout's: that is expected, use npm run / npx normally and never ls, rm or reinstall node_modules. Scratch files only in ${A.scratch}/. Run renders under caffeinate -dimsu. No push, no PR, no subagents, no lint or full suite.`
+
+const PREFLIGHT = {
+  type: 'object',
+  properties: {
+    ok: { type: 'boolean' },
+    problem: { type: 'string', description: 'what failed, empty if ok' },
+    before: { type: 'string', description: 'the measure lines of the target names, verbatim' },
+  },
+  required: ['ok', 'problem', 'before'],
+}
+const MAKER = {
+  type: 'object',
+  properties: {
+    commit: { type: 'string', description: 'the new commit sha, or "none"' },
+    sheet: { type: 'string', description: 'absolute path of the sheet.png you looked at' },
+    notes: { type: 'string', description: 'what you changed and why, 60 words max' },
+  },
+  required: ['commit', 'sheet', 'notes'],
+}
+const GATE = {
+  type: 'object',
+  properties: {
+    ok: { type: 'boolean', description: 'every target OK, every move clean, every identical target 0 % changed' },
+    failing: { type: 'array', items: { type: 'string' }, description: 'each FAIL line, out-of-range joint, contact off or changed render, verbatim' },
+    measure: { type: 'string', description: 'the measure lines of the target names, verbatim' },
+  },
+  required: ['ok', 'failing', 'measure'],
+}
+const CRITIC = {
+  type: 'object',
+  properties: {
+    clean: { type: 'boolean', description: 'nothing a player would notice is left' },
+    defect: { type: 'string', description: 'the single worst visible defect and how to tell it is fixed; empty if clean' },
+    reasoning: { type: 'string', description: '80 words max' },
+  },
+  required: ['clean', 'defect', 'reasoning'],
+}
+
+phase('Preflight')
+const pre = await agent(
+  `${SETUP}
+Check the tools before a sculpt loop, change no source file:
+1. Write ${TARGETS} with exactly this JSON: ${JSON.stringify(A.targets)}
+2. Check that git HEAD in the worktree is ${A.base} (or descends from it) and the tree is clean.
+3. Run \`${MEASURE}\` (a FAIL exit is expected now; a crash or an unknown measure is not).
+4. Run ${MOVES.map(m => `\`npm run pose-report -- --role ${A.role} --move ${m}\``).join(', ')}.
+5. Run \`${SHOTS}\` and check that its sheet.png exists under ${A.scratch}/shots.
+ok=false with the problem if any step cannot run.`,
+  { label: 'preflight', phase: 'Preflight', model: 'sonnet', effort: 'low', schema: PREFLIGHT },
+)
+if (!pre || !pre.ok) {
+  log(`preflight failed: ${pre ? pre.problem : 'agent died'}`)
+  return { stopped: 'preflight', pre }
+}
+log(`before:\n${pre.before}`)
+
+phase('Loop')
+const rounds = []
+let todo = `Targets not met yet:\n${pre.before}`
+for (let i = 1; i <= MAX; i++) {
+  const made = await agent(
+    `${SETUP}
+You are the MAKER in a fast loop: make one focused change, render once, look, commit, return. Do not polish; a gate checks the numbers and a critic judges the picture after you.
+Defect: ${A.defect}
+Targets (pose-report --measure names, [target, tolerance]): ${JSON.stringify(A.targets)}. Check them with \`${MEASURE}\`.
+${A.where ? `Look first at: ${A.where}` : ''}
+Render with \`${SHOTS}\` (never move a camera) and Read its sheet.png at full size before you commit.
+History: ${JSON.stringify(rounds.map(r => ({ notes: r.made && r.made.notes, gate: r.gate && r.gate.failing, critic: r.verdict && r.verdict.defect })))}
+Fix now: ${todo}`,
+    { label: `maker ${i}`, phase: 'Loop', agentType: 'sculptor', model: 'sonnet', effort: 'medium', schema: MAKER },
+  )
+  if (!made || !made.commit || made.commit === 'none') {
+    log(`maker ${i} made no commit: ${made ? made.notes : 'agent died'}`)
+    rounds.push({ made })
+    break
+  }
+  const gate = await agent(
+    `${SETUP}
+You are the GATE: run commands and copy their output, judge nothing, change no file.
+1. \`${MEASURE}\`
+2. ${MOVES.map(m => `\`npm run pose-report -- --role ${A.role} --move ${m}\``).join(', ')}
+3. ${IDENTICAL.map(t => `\`npm run shots -- --target ${t} --cams front --ref ${A.base} --out ${A.scratch}/same\``).join(', ')} (each prints "% changed").
+ok=true only when every target says OK, every move says clean and every render is 0.00 % changed.`,
+    { label: `gate ${i}`, phase: 'Loop', model: 'sonnet', effort: 'low', schema: GATE },
+  )
+  if (!gate) {
+    log(`gate ${i} died`)
+    rounds.push({ made })
+    break
+  }
+  log(`round ${i}: gate ${gate.ok ? 'OK' : `FAIL ${gate.failing.join('; ')}`}`)
+  if (!gate.ok) {
+    rounds.push({ made, gate })
+    todo = `The gate failed; fix these first, keep what passes:\n${gate.failing.join('\n')}`
+    continue
+  }
+  const verdict = await agent(
+    `You are the CRITIC. Change no file, commit nothing. The numbers already pass a script gate; judge only what a script cannot: the picture.
+Worktree ${A.worktree}, base ${A.base}. Defect being fixed: ${A.defect}
+Maker's note: ${made.notes}
+Read the sheet at full size: ${made.sheet} (left ${A.base}, right the branch). Crop with \`npm run shots -- --sheet-only <run dir> --crop x,y,w,h --out ${A.scratch}/shots\` when a part is small. Look for: silhouettes that read wrong, volumes misplaced against human anatomy, seams, bare boxes, joints a body cannot do, anything a player would notice.
+clean=true only when nothing a player would notice is left; else give the single worst defect and how to tell it is fixed.`,
+    { label: `critic ${i}`, phase: 'Loop', agentType: 'sculptor', model: 'opus', effort: 'medium', schema: CRITIC },
+  )
+  rounds.push({ made, gate, verdict })
+  if (!verdict) {
+    log(`critic ${i} died`)
+    break
+  }
+  log(`round ${i}: critic ${verdict.clean ? 'clean' : verdict.defect}`)
+  if (verdict.clean) return { done: true, rounds, before: pre.before, after: gate.measure }
+  todo = verdict.defect
+}
+return { done: false, rounds, before: pre.before }

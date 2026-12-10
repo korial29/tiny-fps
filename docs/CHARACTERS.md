@@ -131,7 +131,10 @@ out.
 (`proportions.ts`), `height`, `head` (crown to chin, from the model's head tables, as the skeleton
 has no crown joint), `height_head`, `trunk` (pelvis to neck joint), `neck` and `neck_angle` (from the
 vertical, degrees), `upper_arm`, `forearm`, `thigh`, `shin`, `thigh_shin`, `shoulder_w`, `hip_w` and
-`span_height` (shoulders plus both arms to the wrists, over the height). Metres and ratios, left and
+`span_height` (shoulders plus both arms to the wrists, over the height). Round the shoulder: `shoulder_fore`
+(the joints' fore-aft offset from the chest's mid-depth, along the chest's own forward, %H),
+`shoulder_h` (their height, %H), `arm_fore` (the upper arm from the vertical seen from the side,
+the elbow ahead positive, degrees) and `arm_tilt` (the same in space, the outward spread included). Metres and ratios, left and
 right averaged; the idle pose is the stance as played, so a crouching class reads shorter than its
 rest pose. `--targets <file.json>` holds them to `{name: [target, tolerance]}` (example:
 [xeno-targets.example.json](xeno-targets.example.json)), prints each delta with OK or FAIL and exits 1

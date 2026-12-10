@@ -8,6 +8,7 @@ import { CHIN, HEAD_UP } from '../../xeno/data/head';
 import { add, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, REST, turn } from '../../rig';
+import type { Quat } from '../../rig';
 import type { Solved } from './angles';
 
 /** The head joint's height at rest, REST's offsets summed (the pelvis's from the feet). */
@@ -48,6 +49,20 @@ export const proportions = (s: Solved, ground: number, head: Head): Record<strin
   const thigh = side(s, J.THIGH_L, J.SHIN_L, 4);
   const shin = side(s, J.SHIN_L, J.FOOT_L, 4);
   const shoulders = dist(s.pos[J.ARM_L], s.pos[J.ARM_R]);
+  // The shoulder joints' mean fore-aft offset from the chest's mid-depth (the trunk's rings centre
+  // on the chest's axis there), along the chest's own forward, in % of the height; their height over
+  // the ground, % of the height; and the upper arms' angle from the vertical, degrees: seen from the
+  // side (the elbow ahead of the shoulder is positive; yaw zero faces -z) and in space (the outward
+  // spread included).
+  const [qx, qy, qz, qw] = s.rot[J.CHEST];
+  const inv: Quat = [-qx, -qy, -qz, qw];
+  const arms = [J.ARM_L, J.ARM_R];
+  const ahead = arms.map(a => -turn(inv, sub(s.pos[a], s.pos[J.CHEST]))[2] * (100 / height));
+  const up = arms.map(a => (s.pos[a][1] - ground) * (100 / height));
+  const bones = arms.map(a => sub(s.pos[a + 1], s.pos[a]));
+  const deg = 180 / Math.PI;
+  const seen = bones.map(b => Math.atan2(-b[2], -b[1]) * deg);
+  const tilt = bones.map(b => Math.acos(-b[1] / Math.hypot(...b)) * deg);
   return {
     height,
     head: headLen,
@@ -61,6 +76,10 @@ export const proportions = (s: Solved, ground: number, head: Head): Record<strin
     shin,
     thigh_shin: thigh / shin,
     shoulder_w: shoulders,
+    shoulder_fore: mean(ahead[0], ahead[1]),
+    shoulder_h: mean(up[0], up[1]),
+    arm_fore: mean(seen[0], seen[1]),
+    arm_tilt: mean(tilt[0], tilt[1]),
     hip_w: dist(s.pos[J.THIGH_L], s.pos[J.THIGH_R]),
     // Shoulder joints plus both arms straight out to the wrist joints (the hand's length left out).
     span_height: (shoulders + 2 * (upper + fore)) / height,
@@ -70,6 +89,10 @@ export const proportions = (s: Solved, ground: number, head: Head): Record<strin
 /** The units the printout gives each name: metres, a ratio or degrees. */
 export const UNITS: Record<string, string> = {
   neck_angle: 'deg',
+  shoulder_fore: '%H',
+  shoulder_h: '%H',
+  arm_fore: 'deg',
+  arm_tilt: 'deg',
   height_head: 'x',
   thigh_shin: 'x',
   span_height: 'x',

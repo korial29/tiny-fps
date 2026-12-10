@@ -444,6 +444,7 @@
   "src/shared/weapon/pickups.test.ts": 0.1,
   "src/shared/weapon/rail.test.ts": 0.2,
   "src/shared/weapon/random.test.ts": 7.7,
+  "src/shared/weapon/sever.test.ts": 0.1,
   "src/shared/weapon/shots.test.ts": 0.1,
   "src/shared/world.test.ts": 0.3,
   "src/shared/xeno/dash-claws.test.ts": 0.1,

@@ -5,6 +5,7 @@ import {
   CHARGE_MAX,
   CHARGE_TICKS,
   GUN_RANGE,
+  PLASMA_HP,
   PLASMA_MAX,
   PLASMA_R,
 } from '../constants/guns';
@@ -17,12 +18,12 @@ import type { Snapshot } from '../types';
 const { FIRE } = KEY;
 
 describe('a shot', () => {
-  it('hits the enemy in front: he loses 1 hp and the shooter counts a hit', () => {
+  it('hits the enemy in front: he loses PLASMA_HP and the shooter counts a hit', () => {
     const m = match();
     m.put(m.cy, 0, 0, GUN);
     m.put(m.bob, 10);
     m.fire(m.cy);
-    expect(m.state(m.bob).hp).toBe(HP_MAX - 1);
+    expect(m.state(m.bob).hp).toBe(HP_MAX - PLASMA_HP);
     expect(m.state(m.bob).down).toBe(0);
     expect([m.state(m.cy).shots, m.state(m.cy).hits, m.state(m.cy).ammo]).toEqual([
       1,
@@ -38,7 +39,7 @@ describe('a shot', () => {
     // The snapshot shows all of it.
     m.ticks(SNAP_EVERY);
     const players = m.snap(m.ann).players;
-    expect(players.find(p => p.id === 1)).toMatchObject({ hp: HP_MAX - 1, down: 0 });
+    expect(players.find(p => p.id === 1)).toMatchObject({ hp: HP_MAX - PLASMA_HP, down: 0 });
     expect(players.find(p => p.id === 2)).toMatchObject({ shots: 1, hits: 1, ammo: AMMO_MAX - 1 });
   });
 
@@ -61,7 +62,7 @@ describe('a shot', () => {
     m.fire(m.cy);
     expect([m.state(m.ann).hp, m.state(m.bob).hp, m.state(m.cy).hits]).toEqual([
       HP_MAX,
-      HP_MAX - 1,
+      HP_MAX - PLASMA_HP,
       1,
     ]);
   });
@@ -72,7 +73,7 @@ describe('a shot', () => {
     m.put(m.dee, 14);
     m.put(m.bob, 8);
     m.fire(m.cy);
-    expect([m.state(m.bob).hp, m.state(m.dee).hp]).toEqual([HP_MAX - 1, HP_MAX]);
+    expect([m.state(m.bob).hp, m.state(m.dee).hp]).toEqual([HP_MAX - PLASMA_HP, HP_MAX]);
   });
 
   it('goes where the look goes: the yaw and the pitch of the input', () => {
@@ -85,7 +86,7 @@ describe('a shot', () => {
     expect(m.state(m.bob).hp).toBe(HP_MAX);
     // A little low, at his chest.
     m.fire(m.cy, 1, { pitch: -0.03 });
-    expect(m.state(m.bob).hp).toBe(HP_MAX - 1);
+    expect(m.state(m.bob).hp).toBe(HP_MAX - PLASMA_HP);
     expect(m.state(m.cy).shots).toBe(3);
   });
 
@@ -98,23 +99,28 @@ describe('a shot', () => {
     expect(m.state(m.bob).hp).toBe(HP_MAX);
     m.put(m.bob, 26);
     m.fire(m.cy);
-    expect(m.state(m.bob).hp).toBe(HP_MAX - 1);
+    expect(m.state(m.bob).hp).toBe(HP_MAX - PLASMA_HP);
     // Round the end of the wall, it does not stop him.
     m.put(m.cy, 20, 12, { ...GUN, cool: 0 });
     m.put(m.bob, 40, 12);
     m.fire(m.cy);
-    expect(m.state(m.bob).hp).toBe(HP_MAX - 1);
+    expect(m.state(m.bob).hp).toBe(HP_MAX - PLASMA_HP);
   });
 
-  it('does not reach past GUN_RANGE', () => {
+  it('does not reach past GUN_RANGE, 200 m (the user, 2026-12-10)', () => {
+    expect(GUN_RANGE).toBe(200);
     const m = match();
-    m.put(m.cy, -90, 0, GUN);
-    m.put(m.bob, -5);
-    m.fire(m.cy);
+    // Along the slab's diagonal, north-east from its south-west corner, clear of the wall and of Dee.
+    const look = { yaw: (-3 * Math.PI) / 4 };
+    const at = (d: number) => -95 + d / Math.SQRT2;
+    m.put(m.cy, -95, -95, GUN);
+    m.put(m.dee, 0, -60);
+    m.put(m.bob, at(GUN_RANGE + 5), at(GUN_RANGE + 5));
+    m.fire(m.cy, 1, look);
     expect(m.state(m.bob).hp).toBe(HP_MAX);
-    m.put(m.bob, -15);
-    m.fire(m.cy);
-    expect(m.state(m.bob).hp).toBe(HP_MAX - 1);
+    m.put(m.bob, at(GUN_RANGE - 10), at(GUN_RANGE - 10));
+    m.fire(m.cy, 1, look);
+    expect(m.state(m.bob).hp).toBe(HP_MAX - PLASMA_HP);
   });
 
   it('hits a low target only below the standing eye: a crouched one is passed over', () => {
@@ -158,13 +164,16 @@ describe('a charged shot', () => {
     expect([held.charge, held.shots, held.ammo]).toEqual([CHARGE_TICKS, 0, AMMO_MAX]);
     expect(ball!.power).toBe(CHARGE_MAX);
     expect(m.state(m.cy)).toMatchObject({ shots: 1, hits: 1, ammo: AMMO_MAX - CHARGE_MAX });
-    expect(m.state(m.bob)).toMatchObject({ hp: HP_MAX - CHARGE_MAX, down: 0 });
+    // CHARGE_MAX * PLASMA_HP is past HP_MAX: a full charge puts a foe with no armour down.
+    expect(CHARGE_MAX * PLASMA_HP).toBeGreaterThanOrEqual(HP_MAX);
+    expect(m.state(m.bob).hp).toBe(0);
+    expect(m.state(m.bob).down).toBeGreaterThan(0);
   });
 
-  it('takes as much health as its strength: half a charge is 3', () => {
+  it('takes PLASMA_HP for each of its strength: half a charge is 3, 6 health', () => {
     const { m, ball } = charged(35);
     expect(ball!.power).toBe(3);
-    expect(m.state(m.bob).hp).toBe(HP_MAX - 3);
+    expect(m.state(m.bob).hp).toBe(HP_MAX - 3 * PLASMA_HP);
     expect(m.state(m.cy).ammo).toBe(AMMO_MAX - 3);
   });
 
@@ -182,11 +191,11 @@ describe('a charged shot', () => {
 
 describe('a ball and the shooter’s lag', () => {
   /** Where the ball of Cy's next shot starts: the eye, flown on by his lag (`back` ticks). */
-  const X0 = -60;
+  const [X0, Z0] = [-90, 60];
   const start = (back: number, view?: number) => {
     const m = match();
-    // Far west: the lag clamp (PLASMA_LAG * PLASMA_STEP = 80 m) must not reach the wall at x = 30.
-    m.put(m.cy, X0, 0, GUN);
+    // Far west and north: the lag clamp (PLASMA_LAG * PLASMA_STEP = 200 m) must not reach the wall at x = 30.
+    m.put(m.cy, X0, Z0, GUN);
     m.ticks(40);
     m.tap(m.cy, { view: view ?? m.room['ticks'] - back });
     return m.room['balls'][0];
@@ -211,7 +220,7 @@ describe('a ball and the shooter’s lag', () => {
     m.ticks(SNAP_EVERY);
     m.tap(m.cy, { view: m.room['ticks'] - 6 });
     // At once, with the input: no tick has run.
-    expect([m.state(m.bob).hp, m.state(m.cy).hits]).toEqual([HP_MAX - 1, 1]);
+    expect([m.state(m.bob).hp, m.state(m.cy).hits]).toEqual([HP_MAX - PLASMA_HP, 1]);
     expect(m.room['balls'][0]).toMatchObject({
       burst: true,
       x: expect.closeTo(4 - PLAYER_R - PLASMA_R, 6),
@@ -226,25 +235,26 @@ describe('a ball and the shooter’s lag', () => {
 
   it('can be dodged: a target that steps off the line before the ball arrives is not hit', () => {
     const m = match();
-    m.put(m.cy, 0, 0, GUN);
-    m.put(m.bob, 30);
+    // North of the wall.
+    m.put(m.cy, 0, 20, GUN);
+    m.put(m.bob, 80, 20);
     m.ticks(SNAP_EVERY);
     m.tap(m.cy);
-    // The ball takes 30 / PLASMA_STEP = 4.5 ticks to come 30 m; after 2 he steps a metre aside.
+    // The ball takes 80 / PLASMA_STEP = 4.8 ticks to come 80 m; after 2 he steps a metre aside.
     m.ticks(2);
     expect(m.room['balls'][0].x).toBeCloseTo(2 * PLASMA_STEP, 9);
-    m.put(m.bob, 30, 1);
+    m.put(m.bob, 80, 21);
     m.land();
     expect([m.state(m.bob).hp, m.state(m.cy).hits]).toEqual([HP_MAX, 0]);
     // One who steps into its way is hit.
-    m.put(m.cy, 0, 0, GUN);
-    m.put(m.bob, 30, 3);
+    m.put(m.cy, 0, 20, GUN);
+    m.put(m.bob, 80, 23);
     m.ticks(SNAP_EVERY);
     m.tap(m.cy);
     m.ticks(2);
-    m.put(m.bob, 30, 0);
+    m.put(m.bob, 80, 20);
     m.land();
-    expect([m.state(m.bob).hp, m.state(m.cy).hits]).toEqual([HP_MAX - 1, 1]);
+    expect([m.state(m.bob).hp, m.state(m.cy).hits]).toEqual([HP_MAX - PLASMA_HP, 1]);
   });
 
   it('passes through one who lies down, to the next one', () => {
@@ -255,16 +265,17 @@ describe('a ball and the shooter’s lag', () => {
     expect([m.state(m.bob).hp, m.state(m.cy).hits]).toEqual([0, 0]);
     m.put(m.dee, 14);
     m.fire(m.cy);
-    expect([m.state(m.dee).hp, m.state(m.cy).hits]).toEqual([HP_MAX - 1, 1]);
+    expect([m.state(m.dee).hp, m.state(m.cy).hits]).toEqual([HP_MAX - PLASMA_HP, 1]);
   });
 });
 
 describe('the balls on the wire', () => {
   it('go in every snapshot while they fly, named by the shooter’s shots, and once more where they burst', () => {
     const m = match();
-    // 78 m away, almost GUN_RANGE: the ball flies about 12 ticks, the longest a pistol ball can.
-    m.put(m.cy, -70, 0, { ...GUN, shots: 41 });
-    m.put(m.bob, 8);
+    // 190 m away, north of the wall, almost GUN_RANGE: the ball flies about 12 ticks, the longest a
+    // pistol ball can.
+    m.put(m.cy, -95, 20, { ...GUN, shots: 41 });
+    m.put(m.bob, 95, 20);
     m.even();
     m.tap(m.cy);
     const seen: Snapshot[] = [];
@@ -280,7 +291,7 @@ describe('the balls on the wire', () => {
     expect(burst).toHaveLength(1);
     expect(seen.at(-1)!.balls).toBeUndefined();
     const [b] = flying[0].balls!;
-    expect(b).toMatchObject({ id: 42, by: 2, burst: false, y: 2.59375, z: 0 });
+    expect(b).toMatchObject({ id: 42, by: 2, burst: false, y: 2.59375, z: 20 });
     expect([b.dx, b.dy, b.dz]).toEqual([
       expect.closeTo(1, 9),
       expect.closeTo(0, 9),
@@ -289,9 +300,9 @@ describe('the balls on the wire', () => {
     // Each snapshot 2 ticks further on, to 1/32 m.
     const x = flying.map(s => s.balls![0].x);
     x.slice(1).forEach((v, k) => expect(v - x[k]).toBeCloseTo(2 * PLASMA_STEP, 1));
-    // It burst in front of Bob, who lost 1 hp.
-    expect(burst[0].balls![0].x).toBeCloseTo(8 - PLAYER_R - PLASMA_R, 1);
-    expect(m.state(m.bob).hp).toBe(HP_MAX - 1);
+    // It burst in front of Bob, who lost PLASMA_HP.
+    expect(burst[0].balls![0].x).toBeCloseTo(95 - PLAYER_R - PLASMA_R, 1);
+    expect(m.state(m.bob).hp).toBe(HP_MAX - PLASMA_HP);
   });
 
   it('are gone without a burst when they have flown GUN_RANGE', () => {

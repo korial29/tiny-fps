@@ -15,8 +15,19 @@ export const GUN_MAG = 15;
 export const GUN_RELOAD = 78;
 export const RAIL_CAP = 80;
 export const RAIL_RELOAD = 90;
-/** Ticks between two shots while the trigger is held: 8.6 shots a second. */
-export const GUN_COOLDOWN = 7;
+/**
+ * Ticks between two shots while the trigger is held: 4 shots a second (the user, 2026-12-10: the
+ * plasma pistol is a slow, very precise, long-range weapon; it was 7, 8.6 shots a second). `cool`
+ * has 4 bits on the wire: 15 is its most. Every kit's `cool` is this: the harpoon's and the bow's
+ * shots wait on their reload or nock (one in the hand) longer than that anyway.
+ */
+export const GUN_COOLDOWN = 15;
+/**
+ * What a plain shot of the pistol takes, a charged one as many times its shots (the user,
+ * 2026-12-10: 2, from 1, with the slower cadence: about the same damage a second, a full charge
+ * still puts any unarmoured foe down).
+ */
+export const PLASMA_HP = 2;
 /**
  * The charged shot (the user, 2026-11-07): FIRE held with the gun charges it, and letting go fires
  * one ball. Let go before CHARGE_TAP ticks it is a plain shot; held on, it grows to CHARGE_MAX
@@ -31,17 +42,21 @@ export const CHARGE_MAX = 5;
  * shots, half its cooldown apart, then waits twice its cooldown (15 ticks at most: `cool` has 4 bits).
  */
 export const BURST = 3;
-/** Metres a shot reaches: a plasma ball that has flown this far is gone. */
-export const GUN_RANGE = 80;
+/** Metres a shot reaches: a plasma ball that has flown this far is gone (the user, 2026-12-10: 200, from 80). */
+export const GUN_RANGE = 200;
+/** Metres the Hunter's shoulder cannon locks on within: the pistol's old range, kept when it grew. */
+export const HUNTER_LASER_RANGE = 80;
 /**
  * A shot is a plasma ball (the user, 2026-11-06, Doom-like): it leaves the eye along the look at
  * PLASMA_SPEED m/s, is a sphere of PLASMA_R metres, and bursts on the first brush or enemy body it
  * touches (teammates and the shooter let it through). It lives GUN_RANGE / PLASMA_SPEED s. The
  * laser rifle's rounds fly at RIFLE_SPEED. Both were 40 until the user, 2026-11-14: the pistol's
  * twice as fast, the rifle's ten times; the pistol's as fast as the rifle's since the user, 2026-12-01.
+ * The pistol's 1000 since the user, 2026-12-10 (a long-range weapon): 16.7 m a tick, which fly()
+ * sweeps whole against the brushes and the bodies, so it tunnels through nothing. The rifle keeps 400.
  */
 export const RIFLE_SPEED = 400;
-export const PLASMA_SPEED = RIFLE_SPEED;
+export const PLASMA_SPEED = 1000;
 export const PLASMA_R = 0.12;
 /** Ball.power of the Hunter's harpoon: its own projectile kind in snapshots. */
 export const HARPOON = 8;
@@ -50,13 +65,16 @@ export const HARPOON = 8;
  * tick, the full HARPOON_RANGE in 0.15 s. It was 72.
  */
 export const HARPOON_SPEED = 600;
-export const HARPOON_RANGE = 90;
+/** 250 m since the user, 2026-12-10 (90 before). */
+export const HARPOON_RANGE = 250;
 export const HARPOON_R = 0.08;
 /**
  * What a harpoon's hit takes: anyone it reaches goes down, through any armour, his limbs and head
- * off (the user, 2026-11-29: a one-shot).
+ * off (the user, 2026-11-29: a one-shot). Infinity since the user, 2026-12-10 (99 before): through
+ * any armour, super armour, class share or double damage (harm()); it takes off the head or the limb
+ * it hits, nothing for the chest (pieceOf()), no longer all of them.
  */
-export const HARPOON_HP = 99;
+export const HARPOON_HP = Infinity;
 /** Ball.power values for a Hunter's returning disc (outbound, then returning). */
 export const DISK = 9;
 export const DISK_RETURN = 10;

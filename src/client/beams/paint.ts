@@ -6,7 +6,7 @@ import {
   HARPOON,
   NADE,
   NADE_R,
-  PLASMA_SPEED,
+  RIFLE_SPEED,
   BOLT as ROVER_BOLT,
 } from '../../shared/constants/guns';
 import { rocketOf } from '../../shared/rocket/shells';
@@ -102,7 +102,7 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
   for (const { a, b, age } of lasers) {
     const d = unit(sub(b, a));
     const len = Math.hypot(...sub(b, a));
-    const flown = Math.min(age * PLASMA_SPEED, len);
+    const flown = Math.min(age * RIFLE_SPEED, len);
     const p = a.map((v, i) => v + d[i] * flown) as Vec3;
     const end = a.map((v, i) => v + d[i] * Math.max(flown - CANNON_TRAIL, 0)) as Vec3;
     BALL.forEach(([r, , lift], i) => {

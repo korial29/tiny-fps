@@ -7,6 +7,7 @@ import {
   DISK_HP,
   DISK_SPEED,
   NADE_R,
+  PLASMA_HP,
   PLASMA_MAX,
   MISSILE_R,
   GUN_RANGE,
@@ -30,8 +31,17 @@ import { eyeHeight, heightOf, stumble } from '../physics';
 import { PLASMA_LAG, fly, launch, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
 import { FRAG } from '../protocol/text';
-import { HOOK, HOOKED, HOOK_BACK, SMOKE_TICKS, hpOf, ninjaKind } from '../ninja/constants';
-import { burstOf, shred } from '../survival/limbs';
+import {
+  ARROW,
+  ARROW_FULL,
+  HOOK,
+  HOOKED,
+  HOOK_BACK,
+  SMOKE_TICKS,
+  hpOf,
+  ninjaKind,
+} from '../ninja/constants';
+import { burstOf, pieceOf, shred } from '../survival/limbs';
 import { FALL, LIMB } from '../types';
 import { flyOn, gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
@@ -188,7 +198,7 @@ export const shooting = {
       } else if (flakOf(b)) {
         this.hurt(hull, FLAK_HP, b.by, b.team);
       } else {
-        this.hurt(hull, b.arc ? CUTS[b.arc].hp : (b.power ?? 1), b.by, b.team);
+        this.hurt(hull, b.arc ? CUTS[b.arc].hp : (b.power ?? 1) * PLASMA_HP, b.by, b.team);
       }
       turnDiskBack();
       return;
@@ -213,14 +223,19 @@ export const shooting = {
     if (by) {
       by.state.hits = (by.state.hits + 1) & 255;
     }
-    // A xenomorph a shot puts down loses the limb it hit, burst (burstOf()). A Hunter's harpoon or
-    // pistol (`rips`) takes them all and the head (shred(), the user 2026-11-29); his disc does not.
+    // A xenomorph a shot puts down loses the limb it hit, burst (burstOf()). A Hunter's pistol
+    // (`rips`) takes them all and the head (shred(), the user 2026-11-29); his disc does not. An
+    // arrow or a harpoon severs the head or the limb it hit, nothing at the torso, on any class
+    // (pieceOf(), the user 2026-12-10: the harpoon shredded before).
+    const severs = b.power === HARPOON || (b.power! >= ARROW && b.power! <= ARROW_FULL);
     const gun = (hp: number, back = b.back, rips = false, how: number = FRAG.GUN) => {
       if (!this.shot(foe, hp, by, b.dx, b.dz, how, back)) {
         return;
       }
-      if (rips && by && !back && this.kit(by).hunter) {
-        shred(foe.state, b.power === HARPOON);
+      if (severs) {
+        foe.state.lost = pieceOf(foe.state, b.x, b.y, b.z);
+      } else if (rips && by && !back && this.kit(by).hunter) {
+        shred(foe.state, false);
       } else if (this.kit(foe).xeno) {
         foe.state.lost = burstOf(foe.state, b.x, b.y, b.z);
       }
@@ -234,7 +249,7 @@ export const shooting = {
         turnBack(this, b, foe);
       }
     } else if (b.power === HARPOON || b.power === DISK) {
-      gun(b.power === HARPOON ? HARPOON_HP : DISK_HP, b.back, b.power === HARPOON);
+      gun(b.power === HARPOON ? HARPOON_HP : DISK_HP, b.back);
     } else if (b.power === 0) {
       // The laser rifle's: every RIFLE_HITS on him (from anyone, until he goes down) take 1 hp.
       foe.graze = ((foe.graze ?? 0) + 1) % RIFLE_HITS;
@@ -245,8 +260,8 @@ export const shooting = {
       // A flak shard or pellet: FLAK_HP of a gun's damage each, its own frag (FRAG.FLAK).
       gun(FLAK_HP, b.back, false, FRAG.FLAK);
     } else if (!b.arc) {
-      // The pistol's plasma, plain or charged: some kits' (the Hunter's) hit harder.
-      gun((b.power ?? 1) * ((by && this.kit(by).pistol) || 1), b.back, true);
+      // The pistol's plasma, plain or charged (PLASMA_HP a shot): some kits' (the Hunter's) hit harder.
+      gun((b.power ?? 1) * PLASMA_HP * ((by && this.kit(by).pistol) || 1), b.back, true);
     } else if (this.harm(foe, CUTS[b.arc].hp, by, FRAG.BLADE, felled(FALL.STRUCK, b.dx, b.dz))) {
       // The limb a blade would take along the arc's line, swung from a metre back on it.
       const from = by && { ...by.state, cut: b.arc, yaw: Math.atan2(-b.dx, -b.dz) };

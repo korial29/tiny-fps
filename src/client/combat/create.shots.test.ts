@@ -53,7 +53,10 @@ describe('the recoil', () => {
       player({ id: 2, x: 5, z: -3, ammo: 30, shots, fury });
     frame(player({ shots: 1 }), [him(0, 1)]);
     frame(player({ shots: 1 }), [him(1, 1)]);
-    expect(ids().slice(-2)).toEqual([SOUND.FURY, SOUND.LASER]);
+    // At PLASMA_SPEED his ball can burst on the wall in the frame it is fired: its splash and impact
+    // may follow the shot's sound.
+    const shotSounds = () => ids().filter(i => i !== SOUND.SPLASH && i !== SOUND.IMPACT_STONE);
+    expect(shotSounds().slice(-2)).toEqual([SOUND.FURY, SOUND.LASER]);
     // Without it, the shot alone.
     // (His ball now bursts within three frames, so its splash and impact may follow the shot's sound.)
     const n = ids().length;
@@ -246,20 +249,18 @@ describe('the own shots', () => {
     frame(player());
     combat.step(player({ shots: 0 }), player({ shots: 1 }));
     frame(player({ shots: 1 }));
-    // 2 frames on: at 400 m/s the wall is 0.05 s away, before the ball has joined its line (CATCH
+    // A frame on: at 1000 m/s the wall is 0.02 s away, before the ball has joined its line (CATCH
     // is 0.12 s). It is eased from the muzzle (0.2, 1.5, -0.6) onto the line from the eye (x 0,
     // y 1.6), PLASMA_SPEED * t metres out.
-    for (let k = 0; k < 2; k++) {
-      frame(player({ shots: 1 }));
-    }
+    frame(player({ shots: 1 }));
     const [o] = orbs();
-    const k = 2 / 60 / CATCH;
+    const k = 1 / 60 / CATCH;
     const e = k * (2 - k);
     expect(o.p[0]).toBeCloseTo(0.2 * (1 - e), 6);
     expect(o.p[1]).toBeCloseTo(1.5 + 0.1 * e, 6);
-    expect(o.p[2]).toBeCloseTo(-0.6 + (-PLASMA_SPEED * (2 / 60) + 0.6) * e, 6);
+    expect(o.p[2]).toBeCloseTo(-0.6 + (-PLASMA_SPEED * (1 / 60) + 0.6) * e, 6);
     expect(o.tail).toBeCloseTo(TRAIL, 6);
-    // The wall at z = -20, 20 m from the eye: 0.05 s.
+    // The wall at z = -20, 20 m from the eye: 0.02 s.
     for (let k = 0; k < 20 && !bursts.length; k++) {
       frame(player({ shots: 1 }));
     }

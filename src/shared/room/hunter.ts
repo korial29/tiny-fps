@@ -7,7 +7,7 @@ import {
   RING_H,
   RING_KNOCK,
   RING_R,
-  GUN_RANGE,
+  HUNTER_LASER_RANGE,
   RIFLE_SPEED,
 } from '../constants/guns';
 import { PLAYER_H, PLAYER_R, TICK_HZ } from '../constants/core';
@@ -49,7 +49,7 @@ export const hunting = {
       const alignment = distance
         ? delta.reduce((sum, v, i) => sum + (v / distance) * look[i], 0)
         : 1;
-      if (distance < GUN_RANGE && alignment > best && !hidden(this.world, origin, point)) {
+      if (distance < HUNTER_LASER_RANGE && alignment > best && !hidden(this.world, origin, point)) {
         best = alignment;
         target = foe;
       }
@@ -65,7 +65,7 @@ export const hunting = {
     return foe &&
       point &&
       !foe.down &&
-      Math.hypot(...point.map((v, i) => v - eye[i])) < GUN_RANGE &&
+      Math.hypot(...point.map((v, i) => v - eye[i])) < HUNTER_LASER_RANGE &&
       onScreen(eye, p.state.yaw, p.state.pitch, point)
       ? foe
       : undefined;

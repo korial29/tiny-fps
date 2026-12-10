@@ -24,7 +24,7 @@
 //   they are all a move needs to continue from. ground comes from the mode; ev and fall (what the
 //   animation reads) are not sent, they read 0.
 //   gun, 24 bits, big-endian: bits 0-2 hp (its high bit is bit 5 of foe), bits 3-5 cool (ticks to the next shot; its high bit is bit
-//   7 of railing: a ninja's gun cools for 14), bits 6-12 ammo
+//   7 of railing: the pistol cools for 15, GUN_COOLDOWN), bits 6-12 ammo
 //   (127: no gun), bits 13-19 down (ticks left lying, 0 when up), bit 20 rack (inside the circle of
 //   the team's rack), bit 21 blade (has the katana), bit 22 wield (the katana is in hand), bit 23 zap
 //   (the stumble is a katana's shock). shots and hits are the wrapping counters of the shots fired

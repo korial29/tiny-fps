@@ -67,11 +67,12 @@ const near = (a: Vec3, b: Vec3, d = 1e-6) => Math.hypot(...a.map((v, i) => v - b
 describe('an own ball', () => {
   it('is drawn at once out of the muzzle, and joins the line from the eye in CATCH seconds', () => {
     const b = createBalls(OPEN);
-    b.fire(me(), 1000);
+    // Away from the wall (+z): at PLASMA_SPEED it flies 170 m in the catch and 50 ms more.
+    b.fire(me({ yaw: Math.PI }), 1000);
     const first = b.frame(1000, muzzle);
     expect(first.orbs).toHaveLength(1);
     expect(first.orbs[0].p).toEqual(MUZZLE);
-    expect(first.orbs[0].d).toEqual([expect.closeTo(0, 9), 0, -1]);
+    expect(first.orbs[0].d).toEqual([expect.closeTo(0, 9), 0, expect.closeTo(1, 9)]);
     expect(first.orbs[0].tail).toBe(0);
     // Half way through the catch it is between the muzzle and the line.
     const mid = b.frame(1000 + (CATCH * 1000) / 2, muzzle).orbs[0].p;
@@ -80,7 +81,11 @@ describe('an own ball', () => {
     // Then on the line, PLASMA_SPEED out, with its trail.
     const t = 1000 + CATCH * 1000 + 50;
     const [o] = b.frame(t, muzzle).orbs;
-    expect(o.p).toEqual([expect.closeTo(0, 9), expect.closeTo(EYE, 9), -flown(t - 1000)]);
+    expect(o.p).toEqual([
+      expect.closeTo(0, 9),
+      expect.closeTo(EYE, 9),
+      expect.closeTo(flown(t - 1000), 6),
+    ]);
     expect(o.tail).toBe(TRAIL);
   });
 
@@ -135,18 +140,18 @@ describe('an own ball', () => {
       burst,
     });
     // The host's copy is ahead (the lag): it is not drawn.
-    b.snapshot([ball(-12)], 1, 50);
-    expect(b.frame(100, muzzle).orbs).toHaveLength(1);
+    b.snapshot([ball(-12)], 1, 20);
+    expect(b.frame(40, muzzle).orbs).toHaveLength(1);
     // It burst on a body at 16 m: the own ball bursts there when it gets there.
-    b.snapshot([ball(-16, true)], 1, 120);
+    b.snapshot([ball(-16, true)], 1, 48);
     const at = (16 / PLASMA_SPEED) * 1000;
     expect(b.frame(at - 5, muzzle).bursts).toEqual([]);
     expect(b.frame(at + 5, muzzle).bursts).toEqual([[[0, EYE, -16], 1, undefined, [-0, 0, -1]]]);
     // A burst behind it ends it at once.
     b.fire(me({ shots: 8 }), 1000);
-    b.frame(1150, muzzle);
-    b.snapshot([{ ...ball(-2, true), id: 8 }], 1, 1160);
-    expect(b.frame(1170, muzzle)).toEqual({
+    b.frame(1060, muzzle);
+    b.snapshot([{ ...ball(-2, true), id: 8 }], 1, 1064);
+    expect(b.frame(1068, muzzle)).toEqual({
       orbs: [],
       bursts: [[[0, EYE, -2], 1, undefined, [-0, 0, -1]]],
     });

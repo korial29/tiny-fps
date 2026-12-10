@@ -15,6 +15,7 @@ import {
   HUNTER_LASER_HP,
   HUNTER_LASER_LOCK,
   RAIL_CAP,
+  PLASMA_HP,
   RAIL_MAX,
 } from './constants/guns';
 import { STRIKE, step } from './gun';
@@ -322,7 +323,7 @@ describe('the Hunter’s pistol (the user, 2026-11-26: the gun with his own skin
     expect(HUNTER.burst).toBeLessThan(BURST);
   });
 
-  it('hits half again as hard as the marine’s gun: two plain shots take three health', () => {
+  it('hits half again as hard as the marine’s gun: a plain shot takes three health (PLASMA_HP 2, the user 2026-12-10)', () => {
     const room = new Room({}, ARENA);
     const c: Conn = { send: () => {} };
     room.connect(c);
@@ -341,13 +342,12 @@ describe('the Hunter’s pistol (the user, 2026-11-26: the gun with his own skin
       room.tick();
     };
     send(FISTS);
-    for (let shot = 0; shot < 2; shot++) {
-      send(FISTS | FIRE);
-      for (let n = 0; n < 40; n++) {
-        send(FISTS);
-      }
+    send(FISTS | FIRE);
+    for (let n = 0; n < 40; n++) {
+      send(FISTS);
     }
     expect(KITS[ROLE.HUNTER].pistol).toBe(1.5);
+    expect(PLASMA_HP * 1.5).toBe(3);
     expect(foe.hp).toBe(hp - 3);
   });
 

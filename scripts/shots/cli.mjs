@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { USAGE, parseArgs, parseKeys } from './args.mjs';
+import { USAGE, outDir, parseArgs, parseKeys } from './args.mjs';
 import { TARGETS } from './cameras/index.mjs';
 import { Browser } from './chrome.mjs';
 import { isDirty, shortSha } from './git.mjs';
@@ -65,7 +65,7 @@ const main = async () => {
   }
   const sweep = o.sweep && parseSweep(o.sweep);
   const sweepFile = sweep && locateConstant(root, sweep.name, o.file);
-  const cache = resolve(root, o.out ?? process.env.SHOTS_OUT ?? 'node_modules/.cache/shots');
+  const cache = outDir(root, o, process.env);
   const size = (o.size ?? '800x450').split('x').map(Number);
   const set = parseSet(o.set);
   const port = +(o.port ?? 5199);

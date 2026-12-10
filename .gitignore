@@ -5,3 +5,4 @@ coverage
 __pycache__/
 scripts/art/preview.png
 demo/_*
+.shots/

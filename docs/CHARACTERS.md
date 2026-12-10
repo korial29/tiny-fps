@@ -76,9 +76,9 @@ first (its cached build is reused). Stills only, not with `--frames`. `--crop x,
 `--overlay-box` are fractions of the frame (0-1); a crop keeps its aspect, centred in the cell. The
 overlay is blended over the branch and sweep cells only, before the crop.
 
-Output goes to `--out`, else `$SHOTS_OUT`, else `node_modules/.cache/shots/<target>/<stamp>/`
+Output goes to `--out`, else `$SHOTS_OUT`, else `.shots/<target>/<stamp>/` at the worktree root (git-ignored)
 (`branch/`, `ref/`, `run.json`, `sheet.png`). `--ref` builds the ref once per commit into
-`node_modules/.cache/shots/ref/<sha>/` from a temporary worktree, and reuses it. Tiles are stamped
+`.shots/ref/<sha>/` from a temporary worktree, and reuses it. Tiles are stamped
 with label, git short sha (and DIRTY) and render time. Cameras at 0 % in `--diff` read "unchanged,
 skip". GIFs run at 50 fps at real speed (GIF delays are whole centiseconds). Only one Chrome and
 one Vite at a time; the CLI runs under `caffeinate` and closes both when done. `npm run shots --

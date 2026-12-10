@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { outDir } from './args.mjs';
 import { diffPercent } from './diff.mjs';
 import { encodeGif, lzw, planGif } from './gif.mjs';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -193,5 +194,13 @@ describe('sweep', () => {
     expect(() => locateConstant(root, 'TWO')).toThrow(/2 files/);
     expect(() => locateConstant(root, 'NONE')).toThrow(/no `export const NONE`/);
     expect(locateConstant(root, 'TWO', 'src/x/b.ts')).toBe(join(root, 'src/x/b.ts'));
+  });
+});
+
+describe('output folder', () => {
+  it('defaults to .shots at the root, unless --out or $SHOTS_OUT says otherwise', () => {
+    expect(outDir('/w', {}, {})).toBe('/w/.shots');
+    expect(outDir('/w', {}, { SHOTS_OUT: '/e' })).toBe('/e');
+    expect(outDir('/w', { out: '/o' }, { SHOTS_OUT: '/e' })).toBe('/o');
   });
 });

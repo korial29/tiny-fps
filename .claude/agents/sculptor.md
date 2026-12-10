@@ -153,9 +153,8 @@ steps, not running tools (measured 2026-12-10). Fewer, larger steps:
   distances); a look is the last check, not the first.
 - Render against the base commit the brief names (`--ref <sha>`), never
   `master`: it moves while you work.
-- In a worktree whose `node_modules` links to the main checkout's, pass
-  `--out <scratch>/shots` to every `npm run shots`: the default output under
-  `node_modules` cannot be read. Never ls, rm or reinstall that link.
+- `npm run shots` writes to `.shots/` at the worktree root, which you can
+  read. Never ls, rm or reinstall the `node_modules` link.
 - Hold the brief's measures with
   `npm run pose-report -- --role <r> --measure --targets <file.json>` after
   each pass (shoulder_fore, shoulder_h, arm_fore, shoulder_w, trunk, hip_w…).

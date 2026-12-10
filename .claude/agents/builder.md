@@ -17,7 +17,8 @@ your brief. Never launch subagents and never push.
 
 1. Read the issue: `gh issue view <n>`. Its "Done when" list is your
    acceptance test. If the ticket needs a decision it does not settle (a
-   gameplay rule, a budget raise, a look), report the question and stop.
+   gameplay rule, a budget raise of 3 KB or more, a look), report the question
+   and stop. A budget raise under 3 KB follows the rule in `AGENTS.md`.
 2. Read only the files the ticket names, by range. Plan in a few lines.
 3. Make the change in small lots. After each lot run the narrow tests
    (`npx vitest run <files>`) and commit it with a conventional English

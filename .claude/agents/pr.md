@@ -37,7 +37,8 @@ checks"). Work only in the worktree and branch named in your brief.
   fix the cause in the worktree, commit and push, and watch again.
 - Fix only what the brief and the diff settle: tests, lint, formatting, size
   data, test durations. Report instead of guessing when a fix would change
-  gameplay, raise a size budget, or touch code outside the change.
+  gameplay, raise a size budget by 3 KB or more, or touch code outside the
+  change. A raise under 3 KB follows the rule in `AGENTS.md`.
 - A PR in conflict with `master` runs no CI: no check is reported and
   `--watch` returns at once. Before each watch, and again before merging,
   read `gh pr view <n> --json mergeable,mergeStateStatus`. On `CONFLICTING`

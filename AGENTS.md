@@ -25,16 +25,22 @@ Tooling, CI and transport follow `korial29/air-hockey` (`~/dev/air-hockey`).
   `scripts/cast.py` do. Keep the MP3 fallback as those scripts make it. Load
   each sprite lazily with `import()`, never in the main bundle.
 - Check gzip budgets with `npm run build` and `npm run size`. The active limits
-  live in [scripts/size.mjs](scripts/size.mjs). Raise a budget only with the
-  user's agreement.
+  live in [scripts/size.mjs](scripts/size.mjs). When a change costs a
+  budget less than 3 KB gzip (the change's own cost on that bundle, against
+  `master`), raise that budget yourself, without asking (the user,
+  2026-12-10): round the measured size up to the next multiple of 256 B,
+  leave room for CI, which reads about 300 B above a local build, write the
+  reason and the measured size in the dated comment, and say it in the
+  report and the PR. A cost of 3 KB or more on a bundle needs the user's
+  agreement.
 - The application's quality comes before the size budgets, and so does the
   split into small files from "Code layout". Never make code fragile to save
   bytes: no source built by cutting another file's text at markers, no hidden
   coupling between files. Never keep a file long or merge pieces back to
   save bytes either: a split costs a few hundred gzip bytes. Share code
   through exported constants and functions. When the robust version passes a
-  budget, propose raising it and say by how much, rather than trimming the
-  design.
+  budget, raise it as above, or propose raising it and say by how much when
+  it costs 3 KB or more, rather than trimming the design.
 
 ## Code layout
 
@@ -163,7 +169,8 @@ frame times, bot matches): `/ticket <n>` (`.claude/skills/ticket/`) runs the
 answers the merge question. A ticket labelled `visual` follows the steps
 above, with the user judging each result. Steps 1 to 3 do not apply to
 `factory` tickets: their checks replace the screenshot. A gameplay rule, a
-budget raise or a look is never decided inside a `factory` ticket.
+budget raise of 3 KB or more or a look is never decided inside a `factory`
+ticket; a raise under 3 KB follows the rule above.
 
 ## Commands and checks
 

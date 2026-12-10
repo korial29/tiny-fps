@@ -1,4 +1,5 @@
 import { JOINT as J, JOINTS } from '../rig';
+import type { Grafts } from '../xeno/graft';
 
 import { JACKET, TRIM, PANTS, FLESH, UPPER, SOLE, GLOVE, STRIPE, STRIPE_LOW, BELT } from './head';
 
@@ -60,6 +61,8 @@ export interface Skin {
    * weight: the position's shift, then the normal's. skin() adds them to the rest mesh.
    */
   m: { i: Uint16Array; d: Float32Array }[];
+  /** The xenomorph's: its lofts' vertices and its deltoids', which retarget() grows out of them (graft()). */
+  d?: Grafts;
   /**
    * The eye's own body only: the vertices round its shoulders that skin() relaxes once posed, how
    * much (0 to 1), and per each (offsets into the lists) its neighbours and its triangles.

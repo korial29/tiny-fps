@@ -16,7 +16,7 @@ export const marginY = (a: number) => {
 /** The costal margin and the rectus, on the chest joint `base` up the man's rest trunk. */
 export const abdomen = (base: number, lod: number): Cord[] => {
   const cords: Cord[] = [];
-  const [, , turn, r] = MARGIN;
+  const [, , turn, r, out] = MARGIN;
   for (const s of [-1, 1]) {
     // From the flank, round the cage's lower rim, up to the middle: height by how far round,
     // a little convex (the arch's shoulders), steep near the xiphoid.
@@ -28,7 +28,7 @@ export const abdomen = (base: number, lod: number): Cord[] => {
       const a = turn * (1 - g) + 0.04 * g;
       const y = marginY(a);
       radii.push(r * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(g * 1.15, 1)) ** 0.5));
-      pts.push(hug([s * 1.1 * Math.sin(a), y, -0.013 - 1.1 * Math.cos(a)], base, 0.5 * radii[k]));
+      pts.push(hug([s * 1.1 * Math.sin(a), y, -0.013 - 1.1 * Math.cos(a)], base, out * radii[k]));
     }
     cords.push([pts, radii, [0, 1, 0]]);
   }

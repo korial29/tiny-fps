@@ -448,7 +448,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
       [0, 0.13, -0.128],
       [0, 0.09, -0.142],
       [0, 0.045, -0.147],
-      [0, 0.005, -0.146],
+      [0, 0.03, -0.146],
     ];
     strand(
       out,

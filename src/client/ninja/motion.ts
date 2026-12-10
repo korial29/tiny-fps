@@ -33,6 +33,8 @@ export interface Motion {
   trail?: number;
   /** Seconds a throw takes to fade in from the one before. */
   fade: number;
+  /** A draw from the sash as the bombs come to hand (release 0): no throw, the hand empty until `grab`. */
+  draw?: boolean;
 }
 
 /** The release of each throw, seconds from the click (the simulation's wind-up). */

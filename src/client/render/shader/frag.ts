@@ -25,6 +25,7 @@ import {
   TUBE_TINT,
 } from '../../xeno/data/common';
 import { STEEL_GLSL, STEEL_SHEEN, STEEL_SPEC } from '../../ninja/steel';
+import { CLAY_GLSL, CLAY_SHEEN, TWINE_GLSL } from '../../ninja/bomb/glsl';
 import { N as PRINT_TEXELS, SPAN } from '../prints';
 import { FADE_DEPTH, FADE_FRAG_HEAD, FADE_PIXEL } from '../../instances/glsl';
 import { DULL } from '../../hulk/paint';
@@ -210,6 +211,8 @@ ${BRUSH_GLSL}
 ${WOOD_GLSL}
 ${SATIN_GLSL}
 ${RISER_WOOD_GLSL}
+${CLAY_GLSL}
+${TWINE_GLSL}
 #ifdef NINJA
 float nk=Wq*step(abs(L-(${GLOSS})),.02)*step(Wb,1.5),lz=nk*max(step(Rp.y,.6),step(.155,abs(Rp.x))*step(Rp.y,1.19)),qz=nk*(1.-lz)*smoothstep(1.,1.03,Rp.y);
 if(lz>0.){float t=fract(Rp.y*${BANDS}.),fl=lz*(1.-smoothstep(.2,.6,max(length(dFdx(Rp)),length(dFdy(Rp)))*${BANDS}.));
@@ -278,7 +281,7 @@ vec2 Rm=vec2(0),dL=vec2(dFdx(L),dFdy(L));if(L<-.5&&L>-.99||L<-1.1&&L>-1.5)mt(L,P
 vec3 m=normalize(abs(det)*n-sign(det)*f*(dFdx(h)*a+dFdy(h)*b)+n*1e-9);
 //CITY_NORMAL
 float dm=step(abs(L-${TEX.STEEL + DULL}),.01);
-${SPEC_OF}R=mix(R,SP[${LAYERS}],sc);if(kt>0.)R=vec2(${CHITIN_SPEC.toFixed(3)}*kg,${CHITIN_SHINE.toFixed(1)});if(kr>0.)R=vec2(.5*(.3+.7*rr),36.);
+${SPEC_OF}R=mix(R,SP[${LAYERS}],sc);if(kt>0.)R=vec2(${CHITIN_SPEC.toFixed(3)}*kg,${CHITIN_SHINE.toFixed(1)});if(kr>0.)R=vec2(.5*(.3+.7*rr),36.);${CLAY_SHEEN}
 #ifdef NINJA
 if(kfs>0.)R=vec2(${STEEL_SPEC.join(',')}.);
 #endif

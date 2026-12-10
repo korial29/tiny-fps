@@ -17,7 +17,7 @@ import type { Pose, Quat } from '../rig';
 import { BALL, FUSE_OUT, HOLD, OWN as BOMBS } from './bomb/motions';
 import { AT } from './motion';
 import type { Key, Motion } from './motion';
-import { THROWN } from './wind';
+import { DRAWN, THROWN } from './wind';
 import { BREATH_HZ } from '../body/idle';
 import { TAU } from '../../shared/physics';
 import { swayOf } from './view';
@@ -224,6 +224,7 @@ export const OWN: Record<number, Motion> = {
   },
   [THROWN.BOMB]: BOMBS.BOMB,
   [THROWN.SMOKE]: BOMBS.SMOKE,
+  [DRAWN]: BOMBS.DRAW,
 };
 
 /** How open the hand is through a throw of `m` at `t` seconds: from the release until it comes back. */

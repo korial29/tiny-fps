@@ -73,8 +73,9 @@ export const finishPose = (
         amp: st.w.amp * (1 + SPRINT_SWAY * st.w.sprint),
         clock: st.clock,
       },
-      // The throw's time as its motion counts it (the release on the motion's own).
-      st.wind.t - st.wind.release + (kit.ninja.OWN[grip]?.release ?? 0),
+      // The throw's time as its motion counts it (the release on the motion's own); a draw from
+      // the sash settles by its own keys.
+      st.wind.draw ? Infinity : st.wind.t - st.wind.release + (kit.ninja.OWN[grip]?.release ?? 0),
     );
     st.curls[1] += (curl - st.curls[1]) * st.hold;
   }

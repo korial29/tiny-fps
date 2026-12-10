@@ -5,6 +5,7 @@ import { DEATHMATCH_TIME, FRAG_LIMIT } from '../../shared/deathmatch';
 import { XENO_HP } from '../../shared/constants/health';
 import {
   ARROW_HP,
+  BOMB_CHARGE,
   GRAPPLE,
   HOOK_CUT,
   HOOK_HP,
@@ -52,7 +53,7 @@ export const ROLES: [name: string, pros: string, cons: string, where: string][] 
   ],
   [
     'Ninja',
-    `20 % faster, higher jumps, 2× wall-run time, 3 dashes. Slot 1 is his katana, which cuts twice as fast; between swings it parries ${Math.round(PARRY * 100)} % of frontal shots even on the run, deflecting ${Math.round(PARRY_WIDE * 100)} % of parries sideways and the rest toward the aim. He finds his own weapons on the racks: slot 2 shuriken (${SHURIKEN_HP} HP each, hold to throw a stream, G throws ${SHURIKEN_FAN} in a line), slot 3 a yumi bow (hold to draw: ${ARROW_HP.join(', ')} HP as it is drawn; hold G or right click to zoom), slot 4 a kusarigama (a chain sickle: hold to whirl it round him, ${REAP.hp} HP at once, then each ${REAP.ticks / TICK_HZ} s, to every enemy within ${REAP.reach} m; G or right click hooks the first enemy within ${HOOK_RANGE} m, ${HOOK_HP} HP, makes him drop the flag and pulls him onto the sickle, ${HOOK_CUT.hp} HP; a wall or a roof within ${GRAPPLE.range} m pulls him there instead, each ${GRAPPLE.cool / TICK_HZ} s, not with the flag: jump to let go), slot 5 bombs that explode on impact (${NADE_HP} HP at the centre, less up to ${NADE_R} m away, the thrower too; G throws a smoke bomb that hides everyone inside, from the bots too).`,
+    `20 % faster, higher jumps, 2× wall-run time, 3 dashes. Slot 1 is his katana, which cuts twice as fast; between swings it parries ${Math.round(PARRY * 100)} % of frontal shots even on the run, deflecting ${Math.round(PARRY_WIDE * 100)} % of parries sideways and the rest toward the aim. He finds his own weapons on the racks: slot 2 shuriken (${SHURIKEN_HP} HP each, hold to throw a stream, G throws ${SHURIKEN_FAN} in a line), slot 3 a yumi bow (hold to draw: ${ARROW_HP.join(', ')} HP as it is drawn; hold G or right click to zoom), slot 4 a kusarigama (a chain sickle: hold to whirl it round him, ${REAP.hp} HP at once, then each ${REAP.ticks / TICK_HZ} s, to every enemy within ${REAP.reach} m; G or right click hooks the first enemy within ${HOOK_RANGE} m, ${HOOK_HP} HP, makes him drop the flag and pulls him onto the sickle, ${HOOK_CUT.hp} HP; a wall or a roof within ${GRAPPLE.range} m pulls him there instead, each ${GRAPPLE.cool / TICK_HZ} s, not with the flag: jump to let go), slot 5 bombs that explode on impact (${NADE_HP} HP at the centre, less up to ${NADE_R} m away, the thrower too; a click throws one, hold to throw it further, up to ${BOMB_CHARGE / TICK_HZ} s; G throws a smoke bomb that hides everyone inside, from the bots too, held the same way).`,
     'Takes none of the marine’s guns. No fists. Drawing the bow slows him down.',
     'City maps',
   ],
@@ -160,7 +161,7 @@ export const CONTROLS: [group: string, rows: [keys: string, does: string, codes?
         '4',
         'kusarigama: hold to whirl the sickle round you; G or right click hooks an enemy onto it, or a wall to fly to',
       ],
-      ['5', 'bombs: they explode on impact; G throws a smoke bomb'],
+      ['5', 'bombs: they explode on impact, hold to throw further; G throws a smoke bomb'],
     ],
   ],
   [

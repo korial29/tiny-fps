@@ -32,8 +32,9 @@ export const decodeDataUrl = url => Buffer.from(url.slice(url.indexOf(',') + 1),
 /**
  * Frames settled before a still: a first-person view waits for the weapon's draw-in to end (about a
  * second), or it shows the hands on their way up; a turn script is read from its start, so it keeps 30.
+ * A camera's own `settle` overrides both (the ninja's bombs: past their draw from the sash).
  */
-export const settleOf = cam => (cam.fp && !cam.fp.turn ? 150 : 30);
+export const settleOf = cam => cam.settle ?? (cam.fp && !cam.fp.turn ? 150 : 30);
 
 export const renderStills = async (browser, base, target, names, size, set, dir) => {
   await browser.load(pageUrl(base, target, size, set));

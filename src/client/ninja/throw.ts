@@ -7,7 +7,9 @@
 // - the shuriken: a flat backhand flick across the body, cocked before the left of the chest;
 // - the bomb and the smoke bomb (G with the bombs), lobbed overhand and tossed underhand (bomb/).
 // The kusarigama's chain has its own arms (kusarigama/arms.ts).
-// A throw clicked before the last has settled fades in from it, so a stream does not pop.
+// A throw clicked before the last has settled fades in from it, so a stream does not pop. A bomb's
+// charged throw (the user, 2026-12-10) draws the cocked hand further back with its charge (drawn()).
+import { HAND, SMOKE_MARK, cockOf, windOf } from '../../shared/ninja/throw';
 import type { PlayerState } from '../../shared/types';
 import { wield } from '../body/wield';
 import { ease, span } from '../gun/reload';
@@ -19,7 +21,7 @@ import { flow } from './bomb/flow';
 import { BALL, SEEN } from './bomb/motions';
 import { PACE, releaseOf } from './motion';
 import type { Motion } from './motion';
-import { THROWN, throwHand } from './wind';
+import { DRAWN, THROWN, throwHand } from './wind';
 import type { Wind } from './clock';
 import {
   AHEAD,
@@ -38,6 +40,8 @@ import {
   PACED_OUT,
   COUNTERING_START,
   COUNTERING_BACK,
+  DRAWN_OWN,
+  DRAWN_SEEN,
 } from './data/throw';
 
 // The others' view of the throws, from the eye along the look: bigger than the own, as they read at
@@ -46,6 +50,7 @@ const MOTIONS: Record<number, Motion> = {
   [THROWN.SHURIKEN]: SEEN_SHURIKEN,
   [THROWN.BOMB]: SEEN.BOMB,
   [THROWN.SMOKE]: SEEN.SMOKE,
+  [DRAWN]: SEEN.DRAW,
 };
 
 /** The weapon of `p`'s throws (THROWN), -1 for none (the yumi, the fists, the katana); the smoke bomb while `w` throws one. */
@@ -71,6 +76,8 @@ export interface Throw {
   /** The seconds since the click, and the motion played. */
   since: number;
   motion: Motion;
+  /** The bombs' draw from the sash as they come to hand, not a throw. */
+  draw: boolean;
 }
 
 /** A Catmull-Rom curve through b and c, `e` of the way from b, a before and d after them. */
@@ -141,6 +148,25 @@ const at = (m: Motion, t: number): [Vec3, Vec3, number, Vec3, Vec3?] => {
 const timeOf = (m: Motion, w: Wind, t: number) =>
   w.release > 0 && t < w.release ? (t * m.release) / w.release : t - w.release + m.release;
 
+/** Where the cock of a bomb's wind-up falls, as a share of the wind-up, by THROWN. */
+const COCKED: Readonly<Record<number, number>> = {
+  [THROWN.BOMB]: cockOf(0) / windOf(HAND.BOMB, 0),
+  [THROWN.SMOKE]: cockOf(SMOKE_MARK) / windOf(HAND.BOMB, SMOKE_MARK),
+};
+
+/**
+ * `hand` drawn further back by the charge of `w`'s bomb throw of `kind` at `since` in the motion
+ * `m`: all of it at the cock, none by the release, the whip taking it forward.
+ */
+const drawn = (hand: Vec3, kind: number, m: Motion, w: Wind, since: number, own: boolean): Vec3 => {
+  const by = (own ? DRAWN_OWN : DRAWN_SEEN)[kind];
+  if (!by || !w.pull || since >= m.release) {
+    return hand;
+  }
+  const k = w.pull * (1 - ease(span(since, COCKED[kind] * m.release, m.release)));
+  return [hand[0] + by[0] * k, hand[1] + by[1] * k, hand[2] + by[2] * k];
+};
+
 /**
  * `p`'s throw as `w` has it (wind.ts): undefined once it is over or when the weapon in hand is not
  * thrown.
@@ -152,10 +178,11 @@ export const throwOf = (
   motions: Record<number, Motion> = MOTIONS,
 ): Throw | undefined => {
   const kind = thrownOf(p, w);
-  const m = motions[kind];
+  const m = w.draw ? motions[DRAWN] : motions[kind];
   if (!m || kind != w.kind) {
     return undefined;
   }
+  const own = motions !== MOTIONS;
   if (w.t == Infinity && w.after < DROP) {
     // Dropped in its wind-up: back to the hold from where it had got to.
     const t = timeOf(m, w, w.drop);
@@ -164,7 +191,7 @@ export const throwOf = (
     return {
       kind,
       w: wt * back,
-      hand,
+      hand: drawn(hand, kind, m, w, t, own),
       pole,
       before: true,
       gone: false,
@@ -172,6 +199,7 @@ export const throwOf = (
       fing,
       since: t,
       motion: m,
+      draw: false,
     };
   }
   const since = timeOf(m, w, w.t);
@@ -181,10 +209,12 @@ export const throwOf = (
   let [hand, pole, wt] = at(m, since);
   // The wrist a moment behind the arm.
   let [, , , axis, fing] = at(m, Math.max(0, since - (m.trail ?? LAG)));
-  const before = timeOf(m, w, w.before);
-  if (since < m.fade && before + since < m.out[1]) {
+  // Clicked through the draw from the sash: faded in from the draw.
+  const from = w.cut ? motions[DRAWN] : m;
+  const before = w.cut ? w.before : timeOf(m, w, w.before);
+  if (since < m.fade && before + since < from.out[1]) {
     // Faded in from the throw before, where it had got to.
-    const [h0, p0, w0, a0, f0] = at(m, before + since);
+    const [h0, p0, w0, a0, f0] = at(from, before + since);
     const c = ease(since / m.fade);
     [hand, pole, wt, axis] = [
       mix(h0, hand, c),
@@ -197,7 +227,7 @@ export const throwOf = (
   return {
     kind,
     w: wt,
-    hand,
+    hand: drawn(hand, kind, m, w, since, own),
     pole,
     before: since < m.release,
     gone: since >= m.release && since < (m.grab ?? m.out[0] + GONE),
@@ -205,6 +235,7 @@ export const throwOf = (
     fing,
     since,
     motion: m,
+    draw: !!m.draw,
   };
 };
 
@@ -220,6 +251,8 @@ export const letGo = (p: PlayerState, head: Vec3, kind: number): Vec3 => {
  * moment after the right begins, held through the release and the pause, back with the right hand.
  */
 export const counterOf = (m: Motion, t: number): number =>
+  // A draw keeps the left hand to its own balance (bomb/trunk.ts).
+  +!m.draw *
   ease(span(t, COUNTERING_START, m.release + COUNTERING_START)) *
   (1 - homing(span(t, m.out[0] + COUNTERING_BACK[0], m.out[1] + COUNTERING_BACK[1])));
 

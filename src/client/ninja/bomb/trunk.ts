@@ -14,6 +14,13 @@ import type { Beat } from './flow';
 import {
   BACK,
   DRAG,
+  DRAW_FREE_LEFT,
+  DRAW_GLANCE,
+  DRAW_HIPS,
+  DRAW_OWN_LEFT,
+  DRAW_RUNNING,
+  DRAW_SHARE,
+  DRAW_TRUNK,
   DRIFT,
   EYES_PITCH,
   EYES_YAW,
@@ -43,8 +50,69 @@ import type { Throw } from '../throw';
 const clockOf = ({ since, motion: { release: r } }: Throw) =>
   since < r ? (since / r - 1) * AT.BOMB : since - r;
 
+/** Sets each sole of `q` back to its turn in `was` (the pose before the trunk moved), pitched `tip`. */
+const soled = (q: Pose, was: ReturnType<typeof solve>, soles: [number, number][]) => {
+  const now = solve(q);
+  for (const [j, tip] of soles) {
+    q.rot[j + 2] = mul(inv(now.rot[j + 1]), mul(was.rot[j + 2], axis([1, 0, 0], -tip)));
+  }
+};
+
+/**
+ * The body in the draw from the sash `th` (DRAW_TRUNK): the trunk turns and leans to the right hip
+ * and back, the hips first and the chest, then the head after them; the weight sways onto the right
+ * leg as he stands, the feet kept where they were.
+ */
+const drawBody = (pose: Pose, th: Throw, k: number, speed: number): Pose => {
+  const t = th.since;
+  const q: Pose = { ...pose, rot: pose.rot.slice() };
+  const was = solve(q);
+  const plant = k * Math.max(0, 1 - speed / STRIDES);
+  let [yaw, pitch] = [0, 0];
+  for (const [j, lead, share] of [
+    [J.PELVIS, LEAD.hips, DRAW_SHARE.hips * (DRAW_RUNNING + (1 - DRAW_RUNNING) * plant)],
+    [J.SPINE, LEAD.spine, DRAW_SHARE.spine],
+    [J.CHEST, LEAD.chest, DRAW_SHARE.chest],
+  ]) {
+    const [turn, over, bow] = flow(DRAW_TRUNK, t + lead).map(v => v * share * k);
+    [yaw, pitch] = [yaw + turn, pitch - bow];
+    q.rot[j] = mul(
+      mul(axis([0, 1, 0], turn), mul(axis([1, 0, 0], -bow), axis([0, 0, 1], -over))),
+      q.rot[j],
+    );
+  }
+  // The eyes kept on the look but for a glance down at the sash.
+  const nod = k * flow(DRAW_GLANCE, t + LEAD.head)[0];
+  for (const j of [J.NECK, J.HEAD]) {
+    const back = mul(
+      axis([1, 0, 0], -pitch * EYES_PITCH - nod / 2),
+      axis([0, 1, 0], -yaw * EYES_YAW),
+    );
+    q.rot[j] = mul(back, q.rot[j]);
+  }
+  const [x, y] = flow(DRAW_HIPS, t + LEAD.hips);
+  // In the body's own frame (solve() turns it by his yaw): x to his right.
+  q.hips = [q.hips[0] + x * plant, q.hips[1] + y * plant, q.hips[2]];
+  if (plant > UNTAKEN) {
+    // Standing, the feet kept where they were; running, the stride has them.
+    const moved = solve(q);
+    const [, , f] = basis(q.yaw, 0);
+    for (const j of [J.THIGH_L, J.THIGH_R]) {
+      reach(q, moved, j, was.pos[j + 2], [f[0], KNEE_UP, f[2]]);
+    }
+    soled(q, was, [
+      [J.THIGH_L, 0],
+      [J.THIGH_R, 0],
+    ]);
+  }
+  return q;
+};
+
 /** The body in the throw `th`, `k` of the way; `speed` how fast he moves: he steps into it only as he stands. */
 export const throwBody = (pose: Pose, th: Throw, k: number, speed: number): Pose => {
+  if (th.draw) {
+    return drawBody(pose, th, k, speed);
+  }
   const w = th.w * k;
   if (w < UNTAKEN) {
     return pose;
@@ -93,27 +161,27 @@ export const throwBody = (pose: Pose, th: Throw, k: number, speed: number): Pose
     reach(q, moved, j, [to[0], o[1] + plant * Math.max(0, up), to[1]], [f[0], KNEE_UP, f[2]]);
     soles.push([j, plant * tip]);
   }
-  const now = solve(q);
-  for (const [j, tip] of soles) {
-    q.rot[j + 2] = mul(inv(now.rot[j + 1]), mul(was.rot[j + 2], axis([1, 0, 0], -tip)));
-  }
+  soled(q, was, soles);
   return q;
 };
 
-const off = (keys: Beat[], th: Throw): Vec3 =>
-  flow(keys, clockOf(th)).map(v => v * th.w * effort(th)) as Vec3;
+/** The left hand's way through `th` (keys over the throw's clock), or through a draw (`drawn`, over its own). */
+const off = (keys: Beat[], th: Throw, drawn: Beat[]): Vec3 =>
+  (th.draw
+    ? flow(drawn, th.since)
+    : flow(keys, clockOf(th)).map(v => v * th.w * effort(th))) as Vec3;
 
 /** The underhand toss takes the body less. */
 export const effort = (th: Throw) => (th.motion.release == AT.SMOKE ? TOSS : 1);
 /** The others' view of it, `t` the runner's clock (s): at rest it drifts a little, with his breath. */
 export const balance = (th: Throw | undefined, t: number): Vec3 => {
-  const [x, y, z] = th ? off(FREE_LEFT, th) : [0, 0, 0];
+  const [x, y, z] = th ? off(FREE_LEFT, th, DRAW_FREE_LEFT) : [0, 0, 0];
   const s = (hz: number, o: number) => Math.sin(2 * Math.PI * hz * t + o);
   const [dx, dy, dz] = DRIFT;
   return [x + dx[0] * s(dx[1], dx[2]), y + dy[0] * s(dy[1], dy[2]), z + dz[0] * s(dz[1], dz[2])];
 };
 /** The own view's. */
-export const ownBalance = (th: Throw): Vec3 => off(OWN_LEFT, th);
+export const ownBalance = (th: Throw): Vec3 => off(OWN_LEFT, th, DRAW_OWN_LEFT);
 
 /**
  * At rest the bomb hangs in the hand: `q`'s right arm swings a little under its weight, the forearm

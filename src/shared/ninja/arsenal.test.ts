@@ -19,7 +19,10 @@ import {
   ARROWS,
   ARROW_FULL,
   BOMBS,
+  BOMB_CHARGE,
+  BOMB_FLING,
   BOMB_HAND,
+  BOMB_WHIP,
   BOMB_WIND,
   FAN_SPREAD,
   NOCK_TICKS,
@@ -34,6 +37,7 @@ import {
   SMOKES,
   SMOKE_WIND,
 } from './constants';
+import { LOOSE_MARK, cockOf } from './throw';
 
 const [MARINE, NINJA] = [KITS[ROLE.MARINE], KITS[ROLE.NINJA]];
 const { FIRE, SPECIAL, RAIL, RIFLE, FISTS, FORWARD } = KEY;
@@ -224,7 +228,8 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
     go(p, RIFLE | FIRE);
     expect([p.charge, p.burst]).toEqual([1, 0]);
     go(p, RIFLE, BOMB_WIND - 1);
-    expect(p.charge).toBe(BOMB_WIND);
+    // Let go at the cock (a tap), the whip's last tick to run.
+    expect([p.charge, p.burst, p.cool]).toEqual([cockOf(0), LOOSE_MARK, 1]);
     // The release's step looks north: the bomb flies north, not east where the click looked.
     expect(step(p, { seq: 0, keys: RIFLE, yaw: 0, pitch: 0 }, world, 0, true, [], NINJA)).toBe(
       STRIKE.NADE,
@@ -234,12 +239,22 @@ describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
     expect(p.charge).toBe(0);
   });
 
-  it('throws one bomb a second while FIRE is held, till the pouch is empty', () => {
+  it('throws one bomb a second while FIRE is tapped, till the pouch is empty', () => {
     const p = ninja();
     go(p, RIFLE);
-    const s = Array.from({ length: 360 }, () => go(p, RIFLE | FIRE));
+    const s = Array.from({ length: 360 }, (_, k) => go(p, RIFLE | (k % 2 ? 0 : FIRE)));
     const at = s.flatMap((x, k) => (x === STRIKE.NADE ? [k] : []));
     expect(at).toEqual(Array.from({ length: BOMBS }, (_, n) => BOMB_WIND + n * TICK_HZ));
+  });
+
+  it('holds a bomb cocked while FIRE is held, and throws it charged once let go (the user, 2026-12-10)', () => {
+    const p = ninja();
+    go(p, RIFLE);
+    expect(go(p, RIFLE | FIRE, 300)).toBe(STRIKE.NONE);
+    expect([p.charge, p.clip]).toEqual([BOMB_CHARGE, BOMB_HAND]);
+    expect(go(p, RIFLE, BOMB_WHIP)).toBe(STRIKE.NONE);
+    expect(go(p, RIFLE)).toBe(STRIKE.NADE);
+    expect(lob(p).v).toBe(BOMB_FLING);
   });
 
   it('drops a wind-up without spending on a swap, a reload, a hang or a down', () => {

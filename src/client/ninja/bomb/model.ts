@@ -24,16 +24,15 @@ import {
   ROPE,
   SMOKE_BOMB_R,
   SMOKE_SHELL,
-  STRAND,
   SUNK,
   TURNS,
   TURN_LEAN,
-  KILN_MOUTH,
-  KILN_SPOTS,
+  SPREAD,
   SMOKE_FUSE_LONG,
   SMOKE_FUSE_RADII,
   SMOKE_FUSE_LEAN,
 } from './data';
+import { FIRED, TWINE } from './glsl';
 
 /** Upright axes: what is lathed along them stands up. */
 const UP = basis(0, Math.PI / 2);
@@ -48,6 +47,22 @@ const shade = (v: number[], from: number, k: (x: number, y: number, z: number) =
   }
 };
 
+/**
+ * Gives the vertices of `v` from the float `from` on the layer of fired clay (glsl.ts): each one's
+ * place on the unit sphere in its colour, CLAY plus SPREAD times it.
+ */
+const fired = (v: number[], from: number) => {
+  for (let i = from; i < v.length; i += STRIDE) {
+    const k = SPREAD / Math.hypot(v[i], v[i + 1], v[i + 2]);
+    [v[i + 6], v[i + 7], v[i + 8], v[i + 9]] = [
+      CLAY[0] + k * v[i],
+      CLAY[1] + k * v[i + 1],
+      FIRED,
+      CLAY[2] + k * v[i + 2],
+    ];
+  }
+};
+
 /** A cord round the shell, square to the forward of `axes`: only its back, the rest is in the clay. */
 const cord = (out: number[], lod: Lod, axes: [Vec3, Vec3, Vec3]) => {
   const [, , sides, steps] = DETAIL[lod];
@@ -55,10 +70,21 @@ const cord = (out: number[], lod: Lod, axes: [Vec3, Vec3, Vec3]) => {
     const a = Math.PI * (i / steps - 0.5);
     return [BOMB_R - SUNK + ROPE[0] * Math.cos(a), ROPE[1] * Math.sin(a)];
   });
-  const v = dress(smooth(back, sides), HEMP);
-  // Its strands: light and dark in turn along it.
-  shade(v, 0, (x, y) => (Math.round((Math.atan2(y, x) / TAU) * sides) & 1 ? STRAND : 1));
-  place(out, v, [0, 0, 0], axes, [0, 0, 0], 1);
+  const v = smooth(back, sides);
+  // Its twist, worked per pixel (glsl.ts): across it, and the sine and cosine of the way round.
+  const twine: number[] = [];
+  for (let i = 0; i < v.length; i += 6) {
+    const [x, y, z] = [v[i], v[i + 1], v[i + 2]];
+    const k = SPREAD / (Math.hypot(x, y) || 1);
+    twine.push(
+      ...v.slice(i, i + 6),
+      HEMP[0] - (SPREAD * z) / ROPE[1],
+      HEMP[1] + k * y,
+      TWINE,
+      HEMP[2] + k * x,
+    );
+  }
+  place(out, twine, [0, 0, 0], axes, [0, 0, 0], 1);
 };
 
 /** The explosive bomb. */
@@ -71,17 +97,7 @@ export const bomb = (lod: Lod): number[] =>
       return [BOMB_R * Math.sin(a), -BOMB_R * Math.cos(a)];
     });
     place(out, dress(smooth(shell, sides), CLAY), [0, 0, 0], UP, [0, 0, 0], 1);
-    // The kiln's marks: darker round the mouth, and here and there.
-    shade(
-      out,
-      0,
-      (x, y, z) =>
-        1 -
-        KILN_MOUTH[0] * Math.max(0, y / BOMB_R - KILN_MOUTH[1]) -
-        KILN_SPOTS[0] *
-          Math.sin(x * KILN_SPOTS[1] + KILN_SPOTS[2]) *
-          Math.sin(z * KILN_SPOTS[3] + y * KILN_SPOTS[4]),
-    );
+    fired(out, 0);
     // Three turns of the cord, leaning round the shell; far, one less: what shows there is the shell.
     for (let i = 0; i < (lod ? TURNS : TURNS - 1); i++) {
       cord(out, lod, basis((i * TAU) / TURNS, TURN_LEAN));
@@ -89,7 +105,20 @@ export const bomb = (lod: Lod): number[] =>
     // The knot over the mouth, where the cords cross, and the fuse out of it, leaning a little.
     const high = BOMB_R + ROPE[0];
     if (lod) {
+      const knot = out.length;
       lathe(out, KNOT, lod, [0, high, 0], HEMP, -1, UP, 1, -1);
+      // Twined as the cords are: its strands lean round it, across it from its foot to its top.
+      for (let i = knot; i < out.length; i += STRIDE) {
+        const [x, y, z] = [out[i], out[i + 1] - high, out[i + 2]];
+        const k = SPREAD / (Math.hypot(x, z) || 1);
+        const across = Math.max(-1, Math.min(1, y / KNOT[2][1]));
+        [out[i + 6], out[i + 7], out[i + 8], out[i + 9]] = [
+          HEMP[0] + SPREAD * across,
+          HEMP[1] + k * z,
+          TWINE,
+          HEMP[2] + k * x,
+        ];
+      }
     }
     const from = out.length;
     lathe(out, FUSE_CORD, lod, [0, high, 0], CORD, -1, basis(-Math.PI / 2, FUSE_LEAN), 1, -1);

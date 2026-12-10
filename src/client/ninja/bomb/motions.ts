@@ -66,7 +66,22 @@ const FETCH = [0.69, 0.73, 0.76];
 /** The whole of the throw of a bomb, from the click to the next in hand (s): the release, a tick, the reload. */
 const CYCLE = (BOMB_WIND + 1 + BOMB_RELOAD) / TICK_HZ;
 
-export const OWN: { BOMB: Motion; SMOKE: Motion } = {
+/**
+ * The bombs taken in hand (the user, 2026-12-10: a draw as slot 5 is chosen), as a throw's way back
+ * for the next one: the hand drops to the sash empty, its fingers into it, closes on a bomb and
+ * pulls it out, brings it up a little past the hold and settles there. In seconds.
+ */
+const DRAWING = { grab: 0.25, out: [0.42, 0.62] as [number, number] };
+/** The others' view of the hand at the sash in a draw: reached from the side, the fingers down into it along the forearm. */
+/** Its elbow's way bringing the bomb out: out to the side and back. */
+const OUT: Vec3 = [0.6, -0.3, -0.7];
+const SHEATH = {
+  at: [0.25, -0.53, -0.08] as Vec3,
+  fing: unit([-0.05, -0.9, -0.45]),
+  g: unit([-0.3, 0.05, 0.95]),
+};
+
+export const OWN: { BOMB: Motion; SMOKE: Motion; DRAW: Motion } = {
   BOMB: {
     keys: [
       key(0, HOLD.at, HOLD.fing, HOLD.g),
@@ -113,12 +128,31 @@ export const OWN: { BOMB: Motion; SMOKE: Motion } = {
     trail: 0.02,
     fade: 0.04,
   },
+  DRAW: {
+    keys: [
+      key(0, HOLD.at, HOLD.fing, HOLD.g),
+      // Down out of the view, the fingers turning down to the sash.
+      key(0.1, [0.19, -0.33, 0.27], [-0.1, -0.2, 0.95], [0.4, 0.9, 0]),
+      key(0.2, SASH.at, SASH.fing, SASH.g),
+      key(0.28, [SASH.at[0] + 0.01, SASH.at[1] - 0.025, SASH.at[2] - 0.01], SASH.fing, SASH.g),
+      // Up with it, a little past the hold.
+      key(0.37, [0.13, -0.2, 0.35], [-0.25, 0.45, 0.85], [0.55, 0.7, -0.25]),
+      key(DRAWING.out[0], [0.095, -0.13, 0.37], [-0.32, 0.64, 0.7], [0.62, 0.63, -0.32]),
+    ],
+    in: 0.001,
+    out: DRAWING.out,
+    release: 0,
+    grab: DRAWING.grab,
+    trail: 0.025,
+    fade: 0.04,
+    draw: true,
+  },
 };
 
 /** When the smoke bomb takes the place of the explosive one in the hand: low by the hip, out of his view. */
 export const SWITCH = 0.17;
 
-export const SEEN: { BOMB: Motion; SMOKE: Motion } = {
+export const SEEN: { BOMB: Motion; SMOKE: Motion; DRAW: Motion } = {
   BOMB: {
     keys: [
       key(0, [0.28, -0.8, 0.08], [0, -0.95, 0.25], [-0.2, 0.2, 0.95], HUNG),
@@ -161,5 +195,24 @@ export const SEEN: { BOMB: Motion; SMOKE: Motion } = {
     grab: FETCH[1],
     trail: 0.02,
     fade: 0.04,
+  },
+  DRAW: {
+    keys: [
+      key(0, [0.29, -0.72, 0.06], [0, -0.95, 0.25], [-0.2, 0.2, 0.95], HUNG),
+      // Up and back to the sash behind the hip, the elbow led out behind.
+      key(0.11, [0.31, -0.68, -0.02], [0.1, -0.9, -0.3], [-0.45, 0.3, 0.75], LED),
+      key(0.21, SHEATH.at, SHEATH.fing, SHEATH.g, LED),
+      key(0.28, [0.27, -0.6, -0.1], SHEATH.fing, SHEATH.g, LED),
+      // Out with it, swung round ahead of the hip a little past its hang, and back.
+      key(0.36, [0.3, -0.64, 0.06], [0.05, -0.95, 0.3], [-0.3, 0.2, 0.9], OUT),
+      key(DRAWING.out[0], [0.29, -0.67, 0.08], [0, -0.95, 0.3], [-0.2, 0.2, 0.95], OUT),
+    ],
+    in: 0.09,
+    out: DRAWING.out,
+    release: 0,
+    grab: DRAWING.grab,
+    trail: 0.025,
+    fade: 0.04,
+    draw: true,
   },
 };

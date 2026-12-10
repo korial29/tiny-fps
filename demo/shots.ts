@@ -14,12 +14,18 @@
 //   reset(set?, speed?)       the runner back at his place; `speed` m/s makes him run on (0: on the spot)
 //   fps(n)                    the fake clock's step, 1/n s (60 by default)
 //   render(cam, steps)        `steps` frames of the clock's step on the fake clock, then the picture as a PNG data URL
-//   cam is { orbit: { away, fov, deg, eye, at, zoom, level } } round the runner (as the turntable's
-//   views; `level` keeps the height of a played move's start),
+//   cam is { orbit: { away, fov, deg, eye, at, zoom, level, aside } } round the runner (as the
+//   turntable's views; `level` keeps the height of a played move's start; `aside` moves it and its
+//   aim that many metres to his right),
 //   or { eye: [x, y, z], at: [x, y, z], fov } anywhere in the map; fov in degrees;
-//   or { fp: { pitch, fov, turn, sway } }: his own eyes, his own body drawn as in a match (pitch in
+//   or { fp: { pitch, fov, turn, sway, aim } }: his own eyes, his own body drawn as in a match (pitch in
 //   radians). `turn` plays a fixed mouse script from the reset (TURNS: a flick left, one right, one
-//   up, one down, each followed by a stop); `sway: false` draws the hands with no inertia on it.
+//   up, one down, each followed by a stop); `sway: false` draws the hands with no inertia on it;
+//   `aim: [yaw, pitch]` (degrees, yaw positive to the left) turns the eye alone, his body posed on
+//   the look still: a close-up on his hands as his own eyes see them.
+//   Any camera may add `fly: [right, up, ahead]`: a bomb tumbling in flight there, metres from the
+//   runner's feet in his frame (as a ninja's in the air, beams/tracer.ts solids()), and
+//   `then: [seconds, set]`: PlayerState fields set that long after the reset (a weapon switched).
 // A fake clock (performance.now, Date.now) is advanced 1/60 s a frame by hand: every picture is the
 // same from run to run, gaits never reset, and headless Chrome is not rushed by requestAnimationFrame.
 import { createRenderer, decor } from '../src/client/render';
@@ -39,6 +45,8 @@ import { onWire } from '../src/shared/protocol/input';
 import { step as weapon } from '../src/shared/gun';
 import { KEY } from '../src/shared/types';
 import { createSway } from '../src/client/play/sway/sway';
+import { tumbling } from '../src/client/ninja/bomb/fuse';
+import { createRocketFx } from '../src/client/rocket/fx';
 
 type Vec3 = [number, number, number];
 type Cam =
@@ -51,10 +59,13 @@ type Cam =
         at?: number;
         zoom?: number;
         level?: boolean;
+        aside?: number;
       };
     }
   | { eye: Vec3; at: Vec3; fov: number }
-  | { fp: { pitch: number; fov: number; turn?: boolean; sway?: boolean } };
+  | { fp: { pitch: number; fov: number; turn?: boolean; sway?: boolean; aim?: [number, number] } };
+/** A bomb in flight before the camera (Cam's `fly`), and PlayerState fields set `then[0]` seconds after the reset (`then`). */
+type Fly = { fly?: Vec3; then?: [number, Record<string, number | boolean>] };
 type Config = {
   map?: string;
   role?: string;
@@ -120,11 +131,13 @@ const TURNS = [
 ];
 /** The look turned by the script so far, the seconds since the reset, and the hands' inertia on it. */
 let [turnedYaw, turnedPitch, since] = [0, 0, 0];
+/** Seconds since the reset, for a camera's `then`. */
+let elapsed = 0;
 let sway = createSway();
 /** His own body, for a first-person camera, made at the first. */
 let own: ReturnType<typeof arms.createBody> | undefined;
 const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
-  [turnedYaw, turnedPitch, since, sway] = [0, 0, 0, createSway()];
+  [turnedYaw, turnedPitch, since, sway, elapsed] = [0, 0, 0, createSway(), 0];
   if (role === undefined) {
     return;
   }
@@ -204,8 +217,32 @@ const advance = () => {
   me.ev = ev;
 };
 
-const step = (cam: Cam) => {
+/** A tracer with only a bomb in flight at `fly` (the runner's frame), tumbling on the page's clock. */
+const flying = (fly: Vec3) => ({
+  solids: (out: number[]) => {
+    const [c, s] = [Math.cos(me!.yaw), Math.sin(me!.yaw)];
+    const p: Vec3 = [
+      me!.x + c * fly[0] - s * fly[2],
+      me!.y + fly[1],
+      me!.z - s * fly[0] - c * fly[2],
+    ];
+    tumbling(out, p, false, now / 1000, 10);
+  },
+  draw: () => {},
+  chain: () => undefined,
+  pulled: () => false,
+  shock: () => {},
+  spit: () => {},
+  rockets: createRocketFx(),
+});
+
+const step = (cam: Cam & Fly) => {
   now += 1000 * dt;
+  const was = elapsed;
+  elapsed += dt;
+  if (cam.then && me && was < cam.then[0] && elapsed >= cam.then[0]) {
+    Object.assign(me, cam.then[1]);
+  }
   let eye: Vec3;
   let look: number;
   let pitch: number;
@@ -216,11 +253,13 @@ const step = (cam: Cam) => {
       throw new Error('an orbit camera needs a role');
     }
     advance();
-    const { away, deg, eye: up = 1, at = 1, zoom = 1, level } = cam.orbit;
+    const { away, deg, eye: up = 1, at = 1, zoom = 1, level, aside = 0 } = cam.orbit;
     const a = me.yaw + (deg * Math.PI) / 180;
     // `level`: at the played move's start height, not his feet's (which a vault lifts at once).
     const y = level && played ? played.at[1] : me.y;
-    eye = [me.x - Math.sin(a) * away, y + up, me.z - Math.cos(a) * away];
+    // `aside`: the camera and what it looks at moved that far to his right, the way kept.
+    const [rx, rz] = [Math.cos(me.yaw) * aside, -Math.sin(me.yaw) * aside];
+    eye = [me.x + rx - Math.sin(a) * away, y + up, me.z + rz - Math.cos(a) * away];
     look = a + Math.PI;
     // The camera at `eye` metres looks up or down to `at` metres over his feet.
     pitch = Math.atan2(at - up, away);
@@ -251,6 +290,9 @@ const step = (cam: Cam) => {
       sway.update(dt, look, pitch);
     }
     hand = sway.hand;
+    // The eye turned alone: the body is drawn at the look plus `hand`, so it takes the turn back.
+    const [ay, ap] = (cam.fp.aim ?? [0, 0]).map(d => (d * Math.PI) / 180);
+    [look, pitch, hand] = [look + ay, pitch + ap, [hand[0] - ay, hand[1] - ap, hand[2]]];
   } else {
     eye = cam.eye;
     const [dx, dy, dz] = [cam.at[0] - eye[0], cam.at[1] - eye[1], cam.at[2] - eye[2]];
@@ -269,7 +311,7 @@ const step = (cam: Cam) => {
     [],
     first ? own : undefined,
     undefined,
-    undefined,
+    cam.fly && me ? (flying(cam.fly) as never) : undefined,
     undefined,
     undefined,
     undefined,

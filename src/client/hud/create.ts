@@ -106,6 +106,8 @@ export const createHud = (
   const hunterSight = one('i.hl');
   const [panel, warn] = screen.querySelectorAll<HTMLElement>('dfn');
   const bars = screen.querySelectorAll<HTMLElement>('tt');
+  const gauge = one('i.fg');
+  let flung = 0;
   const pins: HTMLElement[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   const [tally, list, notice] = [one('h1'), one('ol'), one('h2')];
@@ -217,6 +219,14 @@ export const createHud = (
       if (light.style.opacity != v) {
         light.style.opacity = v;
         light.style.setProperty('--w', v && `${(100 * k).toFixed(1)}%`);
+      }
+    },
+    fling(level) {
+      const v = Math.round(Math.min(1, level) * 100);
+      if (v != flung) {
+        flung = v;
+        gauge.toggleAttribute('hidden', !v);
+        gauge.style.setProperty('--a', `${v}%`);
       }
     },
     dry() {

@@ -37,16 +37,43 @@ export const [LIFE, FAR] = [0.22, 0.034];
 export const FLYING = 1.5;
 export const GROWN = 1.2;
 
+/**
+ * The shell's fired clay worked per pixel (glsl.ts, the user, 2026-12-10: it read as a flat colour):
+ * its vertices carry their place on the unit sphere in their colour, CLAY plus SPREAD times it, so
+ * the grain stays on the shell as it turns in the hand and tumbles in flight, and another program
+ * shows CLAY nearly as it is.
+ */
+export const SPREAD = 0.02;
+/** Its mottle: two rates (a unit sphere's) and how far it moves the tone. */
+export const MOTTLE = [2.3, 6, 0.45];
+/** The kiln's smoke: its patches' rate, how high up the shell it gathers from, its darkest shade, how much. */
+export const SOOT = [2.6, 0.25, [0.34, 0.31, 0.3], 0.85] as const;
+/**
+ * The clay's grain (the user, 2026-12-10: grainy, a rough granular shell as coarse clay cast in
+ * sand): raised grains, the grit that still shows in his own hand, then coarse and fine, each its rate, share of the tone and height (m); its pits
+ * (rate, threshold, shade, depth in m).
+ */
+export const GRIT = [13, 0.32, 0.0005];
+export const GRAIN = [34, 0.45, 0.0003];
+export const FINE = [80, 0.3, 0.00012];
+export const PITS = [26, 0.8, 0.4, 0.00018];
+/** The pale grog in it: rate, threshold, colour, share. */
+export const GROG = [95, 0.87, [0.6, 0.47, 0.34], 0.55] as const;
+/** Its Blinn-Phong strength and exponent: a dull sheen, burnished a little. */
+export const CLAY_SPEC = [0.1, 14];
+/**
+ * The hemp cord's twist worked per pixel the same way: its vertices carry across it (-1 to 1) and
+ * the sine and cosine of their way round its turn, HEMP plus SPREAD times them. Its strands a
+ * turn, how far one leans over the cord's width (of a strand), how deep its grooves are (m).
+ */
+export const STRANDS = 80;
+export const TWIST = 1.6;
+export const GROOVE = 0.0004;
+/** Its Blinn-Phong strength and exponent: dry fibre, matt. */
+export const HEMP_SPEC = [0.05, 8];
+
 /** How far a cord's back sinks into the clay. */
 export const SUNK = 0.0006;
-/** A cord's strands: how dark the dark ones are. */
-export const STRAND = 0.5;
-/**
- * The kiln's marks: darker round the mouth (by how much, from how high up the shell) and here and
- * there (by how much, at what rates across, along and up).
- */
-export const KILN_MOUTH = [0.4, 0.55];
-export const KILN_SPOTS = [0.1, 90, 1, 70, 60];
 /** The cord's turns round the shell (close and near; far, one less), and how far they lean (rad). */
 export const [TURNS, TURN_LEAN] = [3, 0.62];
 /** The knot over the mouth, and the fuse out of it (lathed profiles, [radius, length]), leaning (rad). */
@@ -168,6 +195,59 @@ export const TURN = { hips: [0.5, 0.36], spine: [0.22, 0.2], chest: [0.42, 0.34]
 export const FOLD = { hips: [-0.04, 0.16], spine: [0.1, 0.24], chest: [0.16, 0.28] };
 /** How far the chest tips over the side the weight is on (radians). */
 export const TIP = 0.12;
+
+/**
+ * The draw from the sash as the bombs come to hand (motions.ts DRAW, the user, 2026-12-10), as the
+ * others see him: the trunk turns right to the sash at the hip, leans over to it and bows a little,
+ * then comes back round past its rest and settles: radians about up (right negative), over to the
+ * right and forward, by seconds. Each joint takes its share, the hips first (LEAD).
+ */
+export const DRAW_TRUNK: Beat[] = [
+  [0, 0, 0, 0],
+  [0.1, -0.09, 0.05, 0.04],
+  [0.22, -0.2, 0.12, 0.1],
+  [0.3, -0.17, 0.1, 0.08],
+  [0.42, 0.05, -0.03, -0.015],
+  [0.52, -0.015, 0.01, 0.005],
+  [0.62, 0, 0, 0],
+];
+export const DRAW_SHARE = { hips: 0.35, spine: 0.35, chest: 0.5 };
+/** The share of the hips' that is left running: the stride has them. */
+export const DRAW_RUNNING = 0.4;
+/** The head's glance down at the sash, radians, by seconds (after the chest). */
+export const DRAW_GLANCE: Beat[] = [
+  [0, 0],
+  [0.16, 0.08],
+  [0.28, 0.12],
+  [0.42, -0.03],
+  [0.54, 0.01],
+  [0.64, 0],
+];
+/** The hips' sway onto the right leg: right and up (m), by seconds. */
+export const DRAW_HIPS: Beat[] = [
+  [0, 0, 0],
+  [0.12, 0.02, -0.01],
+  [0.24, 0.035, -0.022],
+  [0.4, -0.008, -0.004],
+  [0.52, 0.003, 0],
+  [0.62, 0, 0],
+];
+/** The left hand through it, off its place at rest (right, up, ahead; m): as the others see it, and in his own view. */
+export const DRAW_FREE_LEFT: Beat[] = [
+  [0, 0, 0, 0],
+  [0.14, -0.042, -0.007, 0.042],
+  [0.26, -0.06, -0.01, 0.06],
+  [0.42, 0.005, -0.008, -0.01],
+  [0.54, 0, 0.003, 0.003],
+  [0.62, 0, 0, 0],
+];
+export const DRAW_OWN_LEFT: Beat[] = [
+  [0, 0, 0, 0],
+  [0.16, -0.01, 0.015, 0.02],
+  [0.28, -0.015, 0.025, 0.025],
+  [0.44, 0.004, -0.005, -0.003],
+  [0.62, 0, 0, 0],
+];
 
 /** The speed from which his legs keep their stride through a throw (m/s). */
 export const STRIDES = 3;

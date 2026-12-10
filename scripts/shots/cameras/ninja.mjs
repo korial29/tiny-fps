@@ -4,6 +4,34 @@ import { MODEL_DEFAULTS, modelCams } from './model.mjs';
 export default {
   kind: 'model',
   page: { role: 'ninja', body: 0 },
-  cams: modelCams(),
+  cams: {
+    ...modelCams(),
+    // His bombs (--set rifled:1), past their draw from the sash (settle). The bomb in his right
+    // hand, close, from ahead and a little to his right, low, level with it at his hip.
+    bombhand: {
+      orbit: { away: 0.6, fov: 30, deg: -15, eye: 0.78, at: 0.82, aside: 0.26 },
+      settle: 90,
+    },
+    // The same in his own eyes: the eye turned down and right onto the hand, his body on a level look.
+    bombfp: { fp: { pitch: 0, fov: 30, aim: [-14, -19] } },
+    // A bomb in flight against the sky, 0.6 m before the lens, high over him on his left.
+    bombfly: {
+      orbit: { away: 1, fov: 20, deg: 90, eye: 2.6, at: 2.6 },
+      fly: [-0.4, 2.6, 0],
+      settle: 90,
+    },
+    // The bombs taken in hand: the shuriken in it (--set sided:1,sideMag:3,rifle:4,clip:1), slot 5
+    // chosen 0.25 s on (motion with --warmup 1), in his own eyes and from ahead at 7 m.
+    drawfp: { fp: { pitch: 0, fov: 70 }, then: [0.25, { sided: false, rifled: true }] },
+    drawnear: {
+      orbit: { away: 7, fov: 15.5, deg: 0 },
+      then: [0.25, { sided: false, rifled: true }],
+    },
+    // The same close on his right arm and hip, from ahead on his right.
+    drawhip: {
+      orbit: { away: 2.2, fov: 30, deg: -40, eye: 1.3, at: 1.05, aside: 0.15 },
+      then: [0.25, { sided: false, rifled: true }],
+    },
+  },
   defaults: MODEL_DEFAULTS,
 };

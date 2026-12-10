@@ -238,9 +238,9 @@ export const race = (
       worst = Math.max(worst, gap(pred.me(1)!, ref));
       // Every field the move continues from, not only the place: speed, mode, timers. Not the
       // look angles (me() eases them along the shortest arc, a rounding apart) nor what a step
-      // leaves for the host to read (the events, the fall, the last shot's power).
+      // leaves for the host to read (the events, the fall, the last shot's power and a bomb's speed).
       const me = pred.me(1)!;
-      const skip = ['ev', 'fall', 'power', 'yaw', 'pitch'];
+      const skip = ['ev', 'fall', 'power', 'fling', 'yaw', 'pitch'];
       for (const key of Object.keys(ref) as (keyof PlayerState)[]) {
         if (!skip.includes(key) && me[key] !== ref[key]) {
           differing.add(key);

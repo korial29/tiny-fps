@@ -329,6 +329,8 @@ export interface PlayerState {
   burst?: number;
   /** The strength of the last shot, 1 to CHARGE_MAX: the shots it spent and the health it takes; for the flak shotgun the shells it fired. Set by the step that fires; not on the wire. */
   power?: number;
+  /** The speed (m/s) of the ninja's bomb just thrown, by its charge (ninja/throw.ts flingOf()). Set by the step that throws; not on the wire. */
+  fling?: number;
   /** Standing inside the circle of the team's rack as of the last step: the gun is filled on arrival only. Absent reads false. */
   rack?: boolean;
   /** Ticks left lying down after the health ran out; at 0 the player is back at a spawn. 0 when up. */

@@ -89,6 +89,11 @@ export interface Hud {
    */
   /** A shot just left the magazine in hand low or empty (a quarter of it, LOW_FRACTION): true once per shot. Absent in a stub. */
   dry?(): boolean;
+  /**
+   * How far the ninja's bomb throw held is charged (the user, 2026-12-10), 0 to 1: a small gauge
+   * under the crosshair, hidden at 0. Absent in a stub.
+   */
+  fling?(level: number): void;
   vitals(
     hp: number,
     ammo: number,

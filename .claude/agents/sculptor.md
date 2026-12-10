@@ -175,3 +175,6 @@ Stay under the word limit in the brief. Give: what changed and the commit
 hashes, the last `pose-report` summary line, vertex counts per level of detail
 when they changed, the absolute paths of `sheet.png` and the GIFs, and any
 defect left, with why.
+- After each run, append a row to `docs/agent-runs.md` (date, task, route,
+  model/effort, tokens, time, passes, approved); `scripts/agent-cost.py`
+  gives the figures.

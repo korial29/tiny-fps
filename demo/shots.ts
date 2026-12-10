@@ -24,7 +24,8 @@
 //   `aim: [yaw, pitch]` (degrees, yaw positive to the left) turns the eye alone, his body posed on
 //   the look still: a close-up on his hands as his own eyes see them.
 //   Any camera may add `fly: [right, up, ahead]`: a bomb tumbling in flight there, metres from the
-//   runner's feet in his frame (as a ninja's in the air, beams/tracer.ts solids()).
+//   runner's feet in his frame (as a ninja's in the air, beams/tracer.ts solids()), and
+//   `then: [seconds, set]`: PlayerState fields set that long after the reset (a weapon switched).
 // A fake clock (performance.now, Date.now) is advanced 1/60 s a frame by hand: every picture is the
 // same from run to run, gaits never reset, and headless Chrome is not rushed by requestAnimationFrame.
 import { createRenderer, decor } from '../src/client/render';
@@ -63,8 +64,8 @@ type Cam =
     }
   | { eye: Vec3; at: Vec3; fov: number }
   | { fp: { pitch: number; fov: number; turn?: boolean; sway?: boolean; aim?: [number, number] } };
-/** A bomb in flight before the camera (Cam's `fly`). */
-type Fly = { fly?: Vec3 };
+/** A bomb in flight before the camera (Cam's `fly`), and PlayerState fields set `then[0]` seconds after the reset (`then`). */
+type Fly = { fly?: Vec3; then?: [number, Record<string, number | boolean>] };
 type Config = {
   map?: string;
   role?: string;
@@ -130,11 +131,13 @@ const TURNS = [
 ];
 /** The look turned by the script so far, the seconds since the reset, and the hands' inertia on it. */
 let [turnedYaw, turnedPitch, since] = [0, 0, 0];
+/** Seconds since the reset, for a camera's `then`. */
+let elapsed = 0;
 let sway = createSway();
 /** His own body, for a first-person camera, made at the first. */
 let own: ReturnType<typeof arms.createBody> | undefined;
 const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
-  [turnedYaw, turnedPitch, since, sway] = [0, 0, 0, createSway()];
+  [turnedYaw, turnedPitch, since, sway, elapsed] = [0, 0, 0, createSway(), 0];
   if (role === undefined) {
     return;
   }
@@ -235,6 +238,11 @@ const flying = (fly: Vec3) => ({
 
 const step = (cam: Cam & Fly) => {
   now += 1000 * dt;
+  const was = elapsed;
+  elapsed += dt;
+  if (cam.then && me && was < cam.then[0] && elapsed >= cam.then[0]) {
+    Object.assign(me, cam.then[1]);
+  }
   let eye: Vec3;
   let look: number;
   let pitch: number;

@@ -20,6 +20,18 @@ export default {
       fly: [-0.4, 2.6, 0],
       settle: 90,
     },
+    // The bombs taken in hand: the shuriken in it (--set sided:1,sideMag:3,rifle:4,clip:1), slot 5
+    // chosen 0.25 s on (motion with --warmup 1), in his own eyes and from ahead at 7 m.
+    drawfp: { fp: { pitch: 0, fov: 70 }, then: [0.25, { sided: false, rifled: true }] },
+    drawnear: {
+      orbit: { away: 7, fov: 15.5, deg: 0 },
+      then: [0.25, { sided: false, rifled: true }],
+    },
+    // The same close on his right arm and hip, from ahead on his right.
+    drawhip: {
+      orbit: { away: 2.2, fov: 30, deg: -40, eye: 1.3, at: 1.05, aside: 0.15 },
+      then: [0.25, { sided: false, rifled: true }],
+    },
   },
   defaults: MODEL_DEFAULTS,
 };

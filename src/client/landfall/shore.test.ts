@@ -11,7 +11,7 @@ import { STRIDE } from '../mesh';
 import { GRANITE } from './granite';
 import { BARE, decor, frag, scenery } from '../render';
 import { LUMPS, STREWN } from './data';
-import { LIFT, SAND, SEA } from './data';
+import { LIFT, REFRACT, SAND, SEA } from './data';
 import { lagoon, shore } from './shore';
 import { CHOP, GRAIN, WATER, WET } from './water';
 import { fragAs, shaded } from '../../../test/shaders';
@@ -272,5 +272,12 @@ describe("the sea's chop", () => {
       expect(v.speed).toBeCloseTo(1.3 * Math.sqrt(k), 9);
       expect(v.phase).toBeCloseTo(5 * a, 9);
     });
+  });
+
+  it('bends the seabed only where the water is shallower than REFRACT.FADE[1]', () => {
+    expect(REFRACT).toEqual({ BEND: 1.5, HOLD: 0.8, FADE: [1.5, 5] }); // the user's look, 2026-12-09
+    expect(GRAIN).toContain('if(dp>0.&&dp<5.&&pw<.1)');
+    expect(GRAIN).toContain('1.-smoothstep(1.5,5.,dp)');
+    expect(GRAIN).toContain('q-=gd*1.5*rh;');
   });
 });

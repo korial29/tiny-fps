@@ -19,7 +19,7 @@ import { flow } from './bomb/flow';
 import { BALL, SEEN } from './bomb/motions';
 import { PACE, releaseOf } from './motion';
 import type { Motion } from './motion';
-import { THROWN, throwHand } from './wind';
+import { DRAWN, THROWN, throwHand } from './wind';
 import type { Wind } from './clock';
 import {
   AHEAD,
@@ -46,6 +46,7 @@ const MOTIONS: Record<number, Motion> = {
   [THROWN.SHURIKEN]: SEEN_SHURIKEN,
   [THROWN.BOMB]: SEEN.BOMB,
   [THROWN.SMOKE]: SEEN.SMOKE,
+  [DRAWN]: SEEN.DRAW,
 };
 
 /** The weapon of `p`'s throws (THROWN), -1 for none (the yumi, the fists, the katana); the smoke bomb while `w` throws one. */
@@ -71,6 +72,8 @@ export interface Throw {
   /** The seconds since the click, and the motion played. */
   since: number;
   motion: Motion;
+  /** The bombs' draw from the sash as they come to hand, not a throw. */
+  draw: boolean;
 }
 
 /** A Catmull-Rom curve through b and c, `e` of the way from b, a before and d after them. */
@@ -152,7 +155,7 @@ export const throwOf = (
   motions: Record<number, Motion> = MOTIONS,
 ): Throw | undefined => {
   const kind = thrownOf(p, w);
-  const m = motions[kind];
+  const m = w.draw ? motions[DRAWN] : motions[kind];
   if (!m || kind != w.kind) {
     return undefined;
   }
@@ -172,6 +175,7 @@ export const throwOf = (
       fing,
       since: t,
       motion: m,
+      draw: false,
     };
   }
   const since = timeOf(m, w, w.t);
@@ -181,10 +185,12 @@ export const throwOf = (
   let [hand, pole, wt] = at(m, since);
   // The wrist a moment behind the arm.
   let [, , , axis, fing] = at(m, Math.max(0, since - (m.trail ?? LAG)));
-  const before = timeOf(m, w, w.before);
-  if (since < m.fade && before + since < m.out[1]) {
+  // Clicked through the draw from the sash: faded in from the draw.
+  const from = w.cut ? motions[DRAWN] : m;
+  const before = w.cut ? w.before : timeOf(m, w, w.before);
+  if (since < m.fade && before + since < from.out[1]) {
     // Faded in from the throw before, where it had got to.
-    const [h0, p0, w0, a0, f0] = at(m, before + since);
+    const [h0, p0, w0, a0, f0] = at(from, before + since);
     const c = ease(since / m.fade);
     [hand, pole, wt, axis] = [
       mix(h0, hand, c),
@@ -205,6 +211,7 @@ export const throwOf = (
     fing,
     since,
     motion: m,
+    draw: !!m.draw,
   };
 };
 
@@ -220,6 +227,8 @@ export const letGo = (p: PlayerState, head: Vec3, kind: number): Vec3 => {
  * moment after the right begins, held through the release and the pause, back with the right hand.
  */
 export const counterOf = (m: Motion, t: number): number =>
+  // A draw keeps the left hand to its own balance (bomb/trunk.ts).
+  +!m.draw *
   ease(span(t, COUNTERING_START, m.release + COUNTERING_START)) *
   (1 - homing(span(t, m.out[0] + COUNTERING_BACK[0], m.out[1] + COUNTERING_BACK[1])));
 

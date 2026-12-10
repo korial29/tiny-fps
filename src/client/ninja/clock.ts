@@ -27,6 +27,11 @@ export interface Wind {
   /** The `charge` and `shots` last seen. */
   charge: number;
   shots: number;
+  /** The throwing weapon in hand last seen (THROWN, -1 none). */
+  hand: number;
+  /** Whether the clock plays the bombs' draw from the sash (motions DRAWN), and whether the throw clicked during one fades in from it. */
+  draw: boolean;
+  cut: boolean;
 }
 
 export const newWind = (): Wind => ({
@@ -38,6 +43,9 @@ export const newWind = (): Wind => ({
   after: Infinity,
   charge: 0,
   shots: -1,
+  hand: -1,
+  draw: false,
+  cut: false,
 });
 
 /** One tick, in seconds. */
@@ -53,16 +61,20 @@ export const windOn = (w: Wind, p: PlayerState, dt: number) => {
   const slot = hand == THROWN.SHURIKEN ? HAND.SHURIKEN : hand;
   const smoke = hand == THROWN.BOMB && (p.burst ?? 0) === SMOKE_MARK;
   if (hand < 0) {
-    [w.t, w.kind, w.after] = [Infinity, -1, Infinity];
+    [w.t, w.kind, w.after, w.draw] = [Infinity, -1, Infinity, false];
   } else if (c > 0 && (w.charge == 0 || c < w.charge)) {
     // A click: the wind-up began c - 1 ticks ago.
-    [w.before, w.t, w.after] = [w.t, (c - 1) * TICK, Infinity];
+    [w.before, w.t, w.after, w.cut, w.draw] = [w.t, (c - 1) * TICK, Infinity, w.draw, false];
     w.kind = smoke ? THROWN.SMOKE : hand;
     w.release = windOf(slot, p.burst ?? 0) * TICK;
+  } else if (hand == THROWN.BOMB && w.hand != THROWN.BOMB) {
+    // The bombs come to hand (the user, 2026-12-10): the hand fetches one from the sash first.
+    [w.t, w.kind, w.release, w.before, w.after] = [0, THROWN.BOMB, 0, Infinity, Infinity];
+    [w.draw, w.cut] = [true, false];
   } else if (c > 0) {
     // Within the tick the wind-up is at.
     w.t = Math.min(Math.max(w.t + dt, (c - 1) * TICK), c * TICK);
-  } else if (shot && w.kind >= 0 && w.t <= w.release + LATE) {
+  } else if (shot && !w.draw && w.kind >= 0 && w.t <= w.release + LATE) {
     // The release (or the next of a volley): from here on the clock runs free.
     w.t = Math.max(w.t + dt, w.release);
   } else if (shot) {
@@ -70,7 +82,7 @@ export const windOn = (w: Wind, p: PlayerState, dt: number) => {
     const late = hand == THROWN.BOMB && (p.lob ?? 0) >= NADE_COOL - 2;
     w.kind = late ? THROWN.SMOKE : hand;
     w.release = windOf(slot, late ? SMOKE_MARK : 0) * TICK;
-    [w.before, w.t] = [w.t, w.release];
+    [w.before, w.t, w.cut, w.draw] = [w.t, w.release, w.draw, false];
   } else if (w.charge > 0 && w.t < w.release) {
     // Dropped before its release (a swap, a reload, busy hands): the hand goes back from there.
     [w.drop, w.after, w.t] = [w.t, 0, Infinity];
@@ -84,4 +96,5 @@ export const windOn = (w: Wind, p: PlayerState, dt: number) => {
   }
   w.charge = c;
   w.shots = p.shots;
+  w.hand = hand;
 };

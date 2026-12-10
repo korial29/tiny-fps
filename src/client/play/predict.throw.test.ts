@@ -47,7 +47,7 @@ describe('prediction against the room with the ninja’s throws', () => {
       ...put(3, () => RIFLE),
       ...put(1, () => RIFLE | FIRE),
       ...put(30 + BOMB_RELOAD, () => RIFLE),
-      // Two more, FIRE held.
+      // One more, FIRE held: it charges (the user, 2026-12-10) and leaves once FIRE is let go.
       ...put(2 * 60, () => RIFLE | FIRE),
       ...put(BOMB_RELOAD, () => RIFLE),
       // A bomb dropped by a swap to the kusarigama four ticks into its wind-up.
@@ -82,9 +82,9 @@ describe('prediction against the room with the ninja’s throws', () => {
       expect(r.lastDiffering, `${name} lag`).toEqual([]);
       // The chain twice, a stream of six (40 ticks held: the first wind-up starts on
       // tick 0 and takes SHURIKEN_WIND, the next ones on ticks 10, 16, … 34 take SHURIKEN_STREAM;
-      // the last is released after FIRE is let go) and a fan of three; three bombs and one smoke bomb. The
+      // the last is released after FIRE is let go) and a fan of three; two bombs and one smoke bomb. The
       // dropped ones throw nothing.
-      expect([r.shots, r.lobs], `${name} lag`).toEqual([2 + 6 + 3, 3 + 1]);
+      expect([r.shots, r.lobs], `${name} lag`).toEqual([2 + 6 + 3, 2 + 1]);
     }
   }, 60_000);
 });

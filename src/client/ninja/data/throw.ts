@@ -3,6 +3,7 @@
 import type { Vec3 } from '../../mesh';
 import { AT, PACE } from '../motion';
 import type { Motion } from '../motion';
+import { THROWN } from '../wind';
 
 /**
  * The others' view of the shuriken's flat backhand flick, from the eye along the look: bigger than
@@ -61,3 +62,18 @@ export const GRIP: Vec3 = [0, Math.SQRT1_2, Math.SQRT1_2];
 
 /** A released throw whose wind-up was never seen (a late snapshot) is drawn from its release. */
 export const LATE = 0.25;
+
+/**
+ * How much further back the cocked hand is drawn at a full charge of a bomb's throw (the user,
+ * 2026-12-10: the arm draws back as the charge grows), by THROWN: the overhand bomb's up and back,
+ * the underhand smoke bomb's down and back; the own view's, then the others' (bigger, as their
+ * motions are). Right, up, forward from the eye, m.
+ */
+export const DRAWN_OWN: Readonly<Record<number, Vec3>> = {
+  [THROWN.BOMB]: [0.05, 0.06, -0.09],
+  [THROWN.SMOKE]: [0.03, -0.06, -0.1],
+};
+export const DRAWN_SEEN: Readonly<Record<number, Vec3>> = {
+  [THROWN.BOMB]: [0.05, 0.08, -0.2],
+  [THROWN.SMOKE]: [0.02, -0.05, -0.18],
+};

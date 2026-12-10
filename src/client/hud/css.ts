@@ -270,6 +270,8 @@ export const HUD_CSS =
   // A vehicle's health: ten pips over the speed for who is in it, and a small bar over one near by.
   `tt{right:12px;bottom:62px;width:148px;height:10px;background:linear-gradient(90deg,var(--c,#5fd28a) var(--a,100%),#fff3 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 13px,#0000 13px 15px);mask:repeating-linear-gradient(90deg,#000 0 13px,#0000 13px 15px);filter:drop-shadow(0 1px 1px #000)}` +
   `tt+tt{right:auto;bottom:auto;transform:translate(-50%,-50%) scale(.5)}` +
+  // A ninja's bomb throw held to charge (the user, 2026-12-10): a thin gauge under the crosshair.
+  `i.fg{left:50%;top:calc(50% + 28px);width:64px;height:5px;transform:translateX(-50%);border-radius:3px;background:linear-gradient(90deg,#ffb347 var(--a,0%),#fff3 0);box-shadow:0 0 0 1px #0009}` +
   // The ship: its missiles and its height, bottom left; the limit's warning, flashing, under the banner.
   `dfn{left:12px;bottom:10px;padding:7px 14px;border-radius:6px;font:800 15px/1 system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:.04em;background:#000a}` +
   `dfn+dfn{left:50%;top:30%;bottom:auto;transform:translateX(-50%);padding:8px 22px;font-size:clamp(14px,2.6vw,20px);background:#a10e0ecc;animation:blink .5s steps(2) infinite alternate}` +

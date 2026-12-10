@@ -7,7 +7,9 @@
 // - the shuriken: a flat backhand flick across the body, cocked before the left of the chest;
 // - the bomb and the smoke bomb (G with the bombs), lobbed overhand and tossed underhand (bomb/).
 // The kusarigama's chain has its own arms (kusarigama/arms.ts).
-// A throw clicked before the last has settled fades in from it, so a stream does not pop.
+// A throw clicked before the last has settled fades in from it, so a stream does not pop. A bomb's
+// charged throw (the user, 2026-12-10) draws the cocked hand further back with its charge (drawn()).
+import { HAND, SMOKE_MARK, cockOf, windOf } from '../../shared/ninja/throw';
 import type { PlayerState } from '../../shared/types';
 import { wield } from '../body/wield';
 import { ease, span } from '../gun/reload';
@@ -38,6 +40,8 @@ import {
   PACED_OUT,
   COUNTERING_START,
   COUNTERING_BACK,
+  DRAWN_OWN,
+  DRAWN_SEEN,
 } from './data/throw';
 
 // The others' view of the throws, from the eye along the look: bigger than the own, as they read at
@@ -144,6 +148,25 @@ const at = (m: Motion, t: number): [Vec3, Vec3, number, Vec3, Vec3?] => {
 const timeOf = (m: Motion, w: Wind, t: number) =>
   w.release > 0 && t < w.release ? (t * m.release) / w.release : t - w.release + m.release;
 
+/** Where the cock of a bomb's wind-up falls, as a share of the wind-up, by THROWN. */
+const COCKED: Readonly<Record<number, number>> = {
+  [THROWN.BOMB]: cockOf(0) / windOf(HAND.BOMB, 0),
+  [THROWN.SMOKE]: cockOf(SMOKE_MARK) / windOf(HAND.BOMB, SMOKE_MARK),
+};
+
+/**
+ * `hand` drawn further back by the charge of `w`'s bomb throw of `kind` at `since` in the motion
+ * `m`: all of it at the cock, none by the release, the whip taking it forward.
+ */
+const drawn = (hand: Vec3, kind: number, m: Motion, w: Wind, since: number, own: boolean): Vec3 => {
+  const by = (own ? DRAWN_OWN : DRAWN_SEEN)[kind];
+  if (!by || !w.draw || since >= m.release) {
+    return hand;
+  }
+  const k = w.draw * (1 - ease(span(since, COCKED[kind] * m.release, m.release)));
+  return [hand[0] + by[0] * k, hand[1] + by[1] * k, hand[2] + by[2] * k];
+};
+
 /**
  * `p`'s throw as `w` has it (wind.ts): undefined once it is over or when the weapon in hand is not
  * thrown.
@@ -159,6 +182,7 @@ export const throwOf = (
   if (!m || kind != w.kind) {
     return undefined;
   }
+  const own = motions !== MOTIONS;
   if (w.t == Infinity && w.after < DROP) {
     // Dropped in its wind-up: back to the hold from where it had got to.
     const t = timeOf(m, w, w.drop);
@@ -167,7 +191,7 @@ export const throwOf = (
     return {
       kind,
       w: wt * back,
-      hand,
+      hand: drawn(hand, kind, m, w, t, own),
       pole,
       before: true,
       gone: false,
@@ -203,7 +227,7 @@ export const throwOf = (
   return {
     kind,
     w: wt,
-    hand,
+    hand: drawn(hand, kind, m, w, since, own),
     pole,
     before: since < m.release,
     gone: since >= m.release && since < (m.grab ?? m.out[0] + GONE),

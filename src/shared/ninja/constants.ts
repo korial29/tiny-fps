@@ -157,6 +157,20 @@ export const SHURIKEN_STREAM = SHURIKEN_COOL;
 export const HOOK_WIND = 15;
 export const SMOKE_WIND = 16;
 
+/**
+ * The charged throw of the bombs and the smoke bomb (the user, 2026-12-10, issue #693): a tap
+ * throws at NADE_SPEED; held, the arm stays cocked and the throw charges linearly, to BOMB_FLING
+ * m/s once the key has been held BOMB_CHARGE ticks from the click (0.8 s); letting go throws.
+ * - BOMB_WHIP and SMOKE_WHIP: the ticks of each wind-up's whip, from the cocked arm to the release,
+ *   so the cock is at the wind minus the whip; `cool` counts the whip down (3 bits: 7 at most);
+ * - BOMB_CHARGE: ticks from the click to the full charge, within the 6 bits of `charge`.
+ * The bots let go at the cock and throw at NADE_SPEED, as before (bot/combat.ts).
+ */
+export const BOMB_FLING = 54;
+export const BOMB_CHARGE = 48;
+export const BOMB_WHIP = 7;
+export const SMOKE_WHIP = 6;
+
 /** Each projectile's speed (m/s), its radius against the map and bodies, and its range (m). */
 export const FLIGHT: Readonly<Record<number, readonly [number, number, number]>> = {
   [SHURIKEN]: [90, 0.12, 45],

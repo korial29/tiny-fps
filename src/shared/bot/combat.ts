@@ -324,6 +324,8 @@ export class BotCombat extends BotMove {
     if (arm.lobs && (keys & SPECIAL || p.charge) && hit && !failing) {
       this.pitch += Math.atan((gravity(world) * d) / (2 * arm.lobs ** 2));
     }
-    return { keys };
+    // A ninja's bomb wound up is let go at once, a tap: it leaves at NADE_SPEED, as before its
+    // throw could be charged (the user, 2026-12-10). Only his bombs wind up with the rifle's slot.
+    return { keys: p.rifled && p.charge ? keys & ~(FIRE | SPECIAL) : keys };
   }
 }

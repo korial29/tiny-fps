@@ -248,13 +248,14 @@ export const fly = (
 /**
  * The grenade `p` has just launched (`p` the state after that step): from the eye along the look,
  * with no drift, at NADE_SPEED, NADE_RANGE metres of flight to go. Named by his `shots` like a ball.
- * The ninja's bombs are grenades too; a smoke bomb (`power` SMOKE: ninja/throw.ts) says so.
+ * The ninja's bombs are grenades too, at the speed of their charge (`fling`: ninja/throw.ts); a
+ * smoke bomb (`power` SMOKE) says so.
  */
 export const lob = (p: PlayerState, team = 0): Flying => ({
   ...launch({ ...p, rifled: false }, team),
   left: NADE_RANGE,
   power: NADE,
-  v: NADE_SPEED,
+  v: p.fling ?? NADE_SPEED,
   ...(p.power === SMOKE ? { smoke: true } : {}),
 });
 

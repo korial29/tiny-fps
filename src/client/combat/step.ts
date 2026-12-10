@@ -4,7 +4,7 @@ import { RECOIL } from '../../shared/constants/guns';
 import { lobbed } from '../../shared/plasma';
 import { rocketed } from '../../shared/repeater/rounds';
 import { ARROW, ARROW_FULL, SMOKE } from '../../shared/ninja/constants';
-import { SMOKE_MARK } from '../../shared/ninja/throw';
+import { smoking } from '../../shared/ninja/throw';
 import { CUT } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
 import { blowOf } from '../gait/fists';
@@ -89,8 +89,7 @@ const recoil = (s: CombatState, n: number, a?: PlayerState, b?: PlayerState) => 
 };
 
 /** How hard a ninja's bomb is thrown: the smoke bomb's toss takes less. */
-const effortOf = (p: PlayerState) =>
-  (p.charge ? p.burst === SMOKE_MARK : p.power === SMOKE) ? 0.6 : 1;
+const effortOf = (p: PlayerState) => ((p.charge ? smoking(p) : p.power === SMOKE) ? 0.6 : 1);
 
 /** The step's cut or blow: its swish kept for the next frame, its punch when it strikes. */
 const cutOf = (s: CombatState, a?: PlayerState, b?: PlayerState) => {

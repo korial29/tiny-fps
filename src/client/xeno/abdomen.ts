@@ -36,19 +36,26 @@ export const abdomen = (base: number, lod: number): Cord[] => {
     return cords;
   }
   for (const s of [-1, 1]) {
-    for (const [top, bottom, inn, out] of RECTUS) {
+    for (const [top, bottom, inn, out, head = 1] of RECTUS) {
       // A dome its half width round, from under its top to over its bottom, narrowing toward
       // the pelvis (its bottom's radius RECTUS_LIFT[1] of its top's); the angle round that puts
-      // its middle at x, read off the skin at its height.
+      // its middle at x, read off the skin at its height. A block with a `head` under 1 starts
+      // that share of its width and widens down nearly its whole length, its inner edge held: its outer
+      // edge slants out under the margin's V (2026-12-10, the user: the top pair cut the ribs).
       const [lift, tip] = RECTUS_LIFT;
       const w = (out - inn) / 2;
+      const size = (g: number) => {
+        const e = Math.min(g / 0.9, 1);
+        return w * (head + (1 - head) * e * e * (3 - 2 * e)) * (1 - (1 - tip) * g * g);
+      };
+      const [r0, r1] = [size(0), size(1)];
       const steps = 4;
       const pts: Vec3[] = [];
       const radii: number[] = [];
       for (let k = 0; k <= steps; k++) {
         const g = k / steps;
-        const rk = w * (1 - (1 - tip) * g * g);
-        const y = top - w + (bottom + w * tip - top + w) * g;
+        const rk = size(g);
+        const y = top - r0 + (bottom + r1 - top + r0) * g;
         const x = inn + rk;
         const per = hug([Math.sin(0.2), y, -Math.cos(0.2)], base, 0)[0] / 0.2;
         const th = s * (x / per);

@@ -3,7 +3,7 @@ import { JOINT as J } from '../../rig';
 import { KIND } from '../../face/features';
 import { JACKET, GLOVE, clamp, sgn } from '../head';
 import { SPLIT, TRUNK, LEG, SWING_R, SWING_L, ARM, CUFF, finer, LOFTS } from '../lofts';
-import { TRUNK_X, LEG_X, ARM_X, WING, BOWL } from '../xeno';
+import { TRUNK_X, LEG_X, ARM_X, WING, BOWL, PIT_X } from '../xeno';
 import { ARM_ROOT } from '../data/arm';
 import { put } from './context';
 import type { Shape, Trunk } from './types';
@@ -13,10 +13,14 @@ import type { Shape, Trunk } from './types';
  * (the shoulders' side, the pelvis' half), then each limb, both sides of a mirrored one. The head
  * goes on from the trunk's last row, so its rows are returned.
  */
+/** The man's armpit blend, as the xenomorph's PIT_X. */
+const PIT = [0.19, 1.2, 1.2, 0.13];
+
 export const lofts = (s: Shape): Trunk => {
   const { lod, xeno, tier, v, t, c, l } = s;
   const [TR, LG, AR] = xeno ? [TRUNK_X, LEG_X, ARM_X] : [TRUNK, LEG, ARM];
   const N = TR.n[tier];
+  const [cut, front, back, wide] = xeno ? PIT_X : PIT;
   /** The back vertex of a ring, and the last of the shoulder's side. */
   const [H, A] = [N / 2, N / 2 - 1];
   /** The trunk's rows of vertices, where it splits, and the crotch vertices both legs share. */
@@ -83,13 +87,11 @@ export const lofts = (s: Shape): Trunk => {
         const q =
           L === TR
             ? ease(
-                (0.85 * (ax - (xeno ? 0.175 : 0.19)) -
+                (0.85 * (ax - cut) -
                   0.53 * (y - 1.47) -
-                  (xeno ? 0.6 : 1.2) * Math.abs(z) * clamp((1.47 - y) / 0.08) +
+                  (z < 0 ? front : back) * Math.abs(z) * clamp((1.47 - y) / 0.08) +
                   0.03) /
-                  // The xenomorph's blended wider (the user, 2026-11-15: a fold in front of the
-                  // armpit as its arms reach forward), round its narrower shoulders.
-                  (xeno ? 0.22 : 0.13),
+                  wide,
               ) *
               top *
               clamp((y - SPLIT + 0.03) / 0.04)

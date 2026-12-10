@@ -124,6 +124,19 @@ export const TRUNK_LOBES = [
   [1.53, 0.035, 2.3, 0.7, 0.35],
   [1.555, 0.03, 2.1, 0.7, 0.45],
   [1.6, 0.03, 2.3, 0.6, 0.3],
+  // The lower cage in at the flanks (2026-12-10, the user: it stood out at the sides): the ribs
+  // hug this skin (xeno/hug.ts), so the cage tapers in toward the waist under the chest as a
+  // human ribcage does, its front (the margin's V, the abs) and its middle kept.
+  // Narrower again (2026-12-10, the user: the cage's bottom narrower than [1.2, 0.06, 1.57, 0.6,
+  // -0.28]): a deeper lobe there changed nothing seen from the front, its 0.6 round leaving the
+  // ribs' front quarter (about 1 radian round), which then drew the outline, as wide; now a
+  // radian round and on the cage's lowest rows (1.20 to 1.26 m at the flank), 2 to 3 cm a side.
+  [1.22, 0.05, 1.57, 1.0, -0.35],
+  // The cage's rows just under the pecs given back most of that (2026-12-10, the user: the ribs
+  // under the pecs carry the pecs' breadth down, the taper kept from 1.24 m down); wider again
+  // (2026-12-10, the user picked the sweep's widest; 0.07 before): about 0.5 cm a side at 1.28 to
+  // 1.30 m.
+  [1.275, 0.025, 1.57, 0.6, 0.16],
 ];
 // The trunk's narrowing under the arms round the armpits (pass 20c, the user 2026-12-08: "redo the
 // armpits, which now look completely welded to the ribs. It needs air"; pass 20f: "the armpit line

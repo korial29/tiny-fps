@@ -38,7 +38,8 @@ export const STAND_BEND = [0.05, 0.05, 0.2, -0.75];
 // web gone, ARM_ROOT in skin/data/arm.ts), 0.3 on 20h (the user, 2026-12-08: "un peu moins
 // écartés", a little less spread). 0.45 forward on 2026-12-09 (the reference's side view: the
 // elbow 0.1 m ahead of the shoulder; 0.06 before).
-export const STAND_HANG = [0.95, 0.45, 0.3];
+// 0.22 out (the user, 2026-12-10: reduce the arms' spread; 0.3 before).
+export const STAND_HANG = [0.95, 0.45, 0.22];
 /** The elbows' bend, the forearms hanging nearly straight, the claws by the thighs. */
 // 0.03 on 2026-12-09 (the reference's fingertips 0.15 m ahead of the elbow; 0.06 before).
 export const STAND_ELBOW = 0.03;

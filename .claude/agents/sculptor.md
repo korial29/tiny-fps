@@ -116,6 +116,29 @@ Harness
 - Reference pictures and blockout scripts go in `~/dev/tiny-fps-refs/<feature>/`
   (durable, never committed). The scratchpad holds renders only.
 
+## Working fast
+
+Past runs spent 70 to 90 % of their time deciding, over 300 to 450 small
+steps, not running tools (measured 2026-12-10). Fewer, larger steps:
+
+- Go to the file from "Where things live"; don't scan folders to find a
+  constant.
+- Batch: change several numbers, then run one pose-report and one render.
+  Chain commands in one call (`cmd1 && cmd2`) instead of one per step.
+- Don't write throwaway tools (PNG collage, value sweeps by `sed` in a loop,
+  joint measurers). Use the harness flags; when one is missing, say so in the
+  report instead of building it.
+- Narrow `npx vitest run` once at the end of a pass, before the commit, not
+  after each edit.
+- One sheet a pass, at 800 px; at most about 30 images in a whole run. Read
+  only the cameras that changed (`--diff`).
+- `scripts/shots/cameras/` and the harness are read-only. A missing view is a
+  new camera name, added only when the brief allows it.
+- One defect class per run. If the brief lists several unrelated defects, fix
+  them in its order and stop at the word or time limit it gives.
+- Decide against numbers when the brief gives them (proportions, angles,
+  distances); a look is the last check, not the first.
+
 ## Running
 
 - GPU jobs (shots, GIFs, Blender) run under `caffeinate -dimsu <command>`.

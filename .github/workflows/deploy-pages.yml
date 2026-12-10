@@ -27,11 +27,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # The Games step finds its server on its own. To point the demo at a hosted game server,
-      # set VITE_SERVER (for example wss://play.example.com) in this step's env; players can
-      # also use ?server=… in the link.
+      # The Games step finds its server on its own. To point the demo at a hosted game server
+      # (render.yaml), set the repository variable VITE_SERVER (for example
+      # wss://tiny-fps.onrender.com); unset, the demo looks on port 8787 of its own host.
+      # Players can also use ?server=… in the link.
       - name: Build demo with Vite
         run: npm run build:demo
+        env:
+          VITE_SERVER: ${{ vars.VITE_SERVER }}
 
       - name: Deploy to gh-pages
         run: |

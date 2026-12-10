@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { JOINT as J, PARENT, RESTS, SKELETON, turn } from '../rig';
+import type { Quat } from '../rig';
 import { beast } from '../skin/pose';
 import { lastPose, load } from '../pose/report/run';
 import { HEAD, proportions } from '../pose/report/proportions';
@@ -27,7 +28,7 @@ describe('the standing xeno shoulders', () => {
       world[j] = [p[0] + o[0], p[1] + o[1], p[2] + o[2]];
     });
     const q = s.rot[J.CHEST];
-    const inv = [-q[0], -q[1], -q[2], q[3]];
+    const inv: Quat = [-q[0], -q[1], -q[2], q[3]];
     const toChest = (p: number[]) => {
       const d = turn(inv, [
         p[0] - s.pos[J.CHEST][0],

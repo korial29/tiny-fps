@@ -10,7 +10,7 @@ them:
 
 - `factory`: the result is checked by a machine (tests, byte or pixel
   identity, sizes, frame times, bot matches). Agents take it to a green PR
-  without the user; the user only says yes to the merge.
+  without the user and merge it once CI is green.
 - `visual`: the user's eye decides (look, animation, feel). Never run it
   here: it follows the interactive "Session workflow" of `AGENTS.md`.
 
@@ -40,8 +40,8 @@ At most two tickets at a time, and only `factory` ones. For each:
    summary, the release label the issue names, "Closes #<n>" in the body, the
    figures from the builder's report. No screenshot unless the ticket asks
    for one.
-6. When the `pr` agent says the PR is green, give the user the PR link and
-   ask whether to merge with admin rights. Merge only on their yes.
+6. The `pr` agent merges with admin rights once CI is green. Give the user
+   the PR link and the merge commit when it reports.
 
 ## /ticket new <idea>
 

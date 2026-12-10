@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Creates the pull request for a change the user has approved, watches its CI, fixes failures, then asks the main session for the go-ahead to merge with admin rights and cleans up after the merge. Run it in the background once the user says a change is OK.
+description: Creates the pull request for a change the user has approved, watches its CI, fixes failures, merges with admin rights once CI is green and cleans up after the merge. Run it in the background once the user says a change is OK.
 tools: Bash, Read, Edit, Write, Grep
 model: sonnet
 ---
@@ -52,21 +52,19 @@ checks"). Work only in the worktree and branch named in your brief.
 
 ## Merge
 
-When every check is green, report: the PR URL, the checks that passed and
-"Ready to merge with admin rights?". Do not merge until the main session tells
-you the user said yes.
+The user approved the change before the PR was opened, and that approval
+covers the merge (the user, 2026-12-10). When every check is green, merge
+without asking. Stop and report instead only when something needs a decision:
+a budget raise the brief does not grant, a failure the brief and the diff do
+not settle, a conflict whose resolution is not obvious.
 
-`master` moves while you wait: another PR merged after your report puts this
-one in conflict. So every time you are resumed (a yes, a question, anything),
-first run `git fetch origin` and read
-`gh pr view <n> --json mergeable,mergeStateStatus` before anything else. On
-`CONFLICTING` or `DIRTY`, rebase and resolve as in "Watch CI" without asking,
-push with `--force-with-lease` and watch the new run. A yes to merge still
-holds for the rebased PR: once its new run is green, merge without asking
-again. Report only a conflict whose resolution is not obvious, or a failing
-new run.
+Before merging, run `git fetch origin` and read
+`gh pr view <n> --json mergeable,mergeStateStatus`. On `CONFLICTING` or
+`DIRTY`, rebase and resolve as in "Watch CI" without asking, push with
+`--force-with-lease`, watch the new run and merge once it is green. Do the
+same check every time you are resumed.
 
-Then run:
+Run:
 
 ```
 gh pr merge <n> --merge --admin

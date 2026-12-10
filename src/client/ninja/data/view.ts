@@ -157,8 +157,6 @@ export const STRAINS_ROLL = [1.3, 2.9, 41];
 export const STRAINS_NOD = [1.9, 3.3, 59];
 /** How fast standing still takes over from the stride (still = 1 - its amplitude times this). */
 export const WALK_STILL = 4;
-/** How the string comes back: fast, slowing toward the anchor (1 - (1 - drawn)^this). */
-export const PULL = 1.6;
 /** The loose's kick: over after `end` s, dying away over `decay` s, swinging `rate` rad/s. */
 export const KICK_END = 0.45;
 export const KICK_DECAY = 0.09;

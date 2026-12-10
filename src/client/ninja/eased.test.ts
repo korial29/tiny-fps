@@ -4,7 +4,8 @@ import { NOCK_TICKS } from '../../shared/ninja/constants';
 import type { PlayerState } from '../../shared/types';
 import { rest } from '../rig';
 import { chargeOf, easeBow, reloadOf } from './eased';
-import { bowView } from './view';
+import { SEEN, bowView } from './view';
+import { DRAW_PULL } from './data/pose';
 import { VIEW } from './data/view';
 
 const end: [number, number, number] = [0, 0, VIEW.zero];
@@ -22,7 +23,13 @@ describe('the bow eased between ticks', () => {
       for (const t of SUB) {
         const shown = { ...b, ...easeBow(a, b, t) };
         const { draw } = bowView(rest(), shown, [0, 0, 0], x => x, end, 1, 1, [0, 0]);
-        expect(draw).toBeGreaterThan(last);
+        // Past the anchor (DRAW_PULL.home) the hand settles a little past it and back.
+        if (c + t < DRAW_PULL.home * CHARGE_TICKS) {
+          expect(draw).toBeGreaterThan(last);
+        } else {
+          expect(draw).toBeGreaterThanOrEqual(SEEN - 1e-9);
+          expect(draw).toBeLessThanOrEqual(SEEN * (1 + DRAW_PULL.over) + 1e-9);
+        }
         last = draw!;
       }
     }

@@ -21,6 +21,7 @@ import {
   CHEEK,
   DRAW_ARM,
   DRAW_ELBOW,
+  DRAW_PULL,
   DROP_RAISE,
   FROM_CHEEK,
   GRIP_DROP,
@@ -316,5 +317,29 @@ export const archer = (
 /** The bow's raise for a charge of `charge` ticks and `aim` (Runner.aim): up as soon as he draws. */
 export const raise = (aim: number, charge: number) => Math.max(aim, Math.min(1, charge / RAISED));
 
-/** The bow's draw for a charge of `charge` ticks. */
-export const drawn = (charge: number) => Math.min(1, charge / CHARGE_TICKS);
+/**
+ * The bow's draw (0 to 1, a little past it as it settles) for a charge of `charge` ticks, fractional
+ * between ticks (eased.ts): the string's speed rises smoothly from rest over `take` of the charge,
+ * holds steady to `steady`, falls smoothly to the anchor at `home`, then the hand goes `over` past
+ * it and settles back by full charge, its speed never jumping (DRAW_PULL). Display only: the shot's
+ * power is the charge's.
+ */
+export const drawn = (charge: number) => {
+  const x = Math.min(1, Math.max(0, charge / CHARGE_TICKS));
+  const { take: a, steady: b, home: e, over } = DRAW_PULL;
+  // Distance under a smoothstep speed (3u^2 - 2u^3) from 0 to u: u^3 - u^4 / 2.
+  const up = (u: number) => u ** 3 - u ** 4 / 2;
+  const v = 1 / (a / 2 + (b - a) + (e - b) / 2);
+  if (x < a) {
+    return v * a * up(x / a);
+  }
+  if (x < b) {
+    return v * (a / 2 + x - a);
+  }
+  if (x < e) {
+    const u = (x - b) / (e - b);
+    return v * (a / 2 + b - a + (e - b) * (u - up(u)));
+  }
+  const u = (x - e) / (1 - e);
+  return 1 + over * 16 * u * u * (1 - u) * (1 - u);
+};

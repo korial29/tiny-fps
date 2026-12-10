@@ -9,6 +9,13 @@ import type { Vec3 } from '../../mesh';
 export const ARCHER = { turn: 1.1, reach: 0.77, back: 0.35, cant: 0.8 };
 /** How far settle() runs past 1 before it comes back (an ease-out-back's overshoot). */
 export const OVERSHOOT = 0.9;
+/**
+ * The string's way back over the charge (pose.ts drawn()), as shares of it (2026-12-10, the user: the
+ * draw looked jerky; it started at its fastest and slowed all the way, the string's speed jumping
+ * from nothing as the charge began): the pull takes up the weight to `take`, comes back steady to
+ * `steady`, slows into the anchor by `home` and goes `over` (of the draw) past it as it settles.
+ */
+export const DRAW_PULL = { take: 0.25, steady: 0.6, home: 0.85, over: 0.015 };
 /** How the trunk's turn side-on is shared between the spine and the chest. */
 export const TURNED = [0.4, 0.6];
 /**

@@ -34,7 +34,6 @@ import {
   LOCK,
   NOCKED_CURL,
   NOCK_OFF,
-  PULL,
   DRAW_HAND,
   REST_HAND,
   STRAIN,
@@ -128,10 +127,10 @@ export const swayOf = (stride: Stride, k: number, effort = 0) => {
 };
 
 /**
- * How far the string is drawn in the own view (0 to 1) after `charge` ticks: it comes back quickly
- * and slows toward the anchor, which it reaches at full charge (the shot's power is the charge's).
+ * How far the string is drawn in the own view (0 to 1) after `charge` ticks: as the others see it
+ * (drawn()), the anchor reached by full charge (the shot's power is the charge's).
  */
-export const pulled = (charge: number) => 1 - (1 - drawn(charge)) ** PULL;
+export const pulled = (charge: number) => drawn(charge);
 
 /** The loose's kick from `loosed` seconds on: 1 at the loose, swinging past 0 and settling by 0.45 s. */
 const kick = (loosed: number) =>
@@ -213,9 +212,9 @@ export const bowView = (
   const t = me.reload ? 1 - reloadOf(me) / NOCK_TICKS : 1;
   // Up as he draws, a little past its place and back (settle()); after a loose it comes down at once.
   // After a loose it holds its aim a moment, the kick played out, then comes down.
-  const k = charge
-    ? settle(span(charge, 0, VIEW.rise))
-    : ease(1 - span(loosed, B.lower[0], B.lower[1]));
+  // The raise gathers speed from rest (a jump of the bow's speed as the draw began read as a jerk).
+  const r = span(charge, 0, VIEW.rise);
+  const k = charge ? settle(r * r * (2 - r)) : ease(1 - span(loosed, B.lower[0], B.lower[1]));
   const aim = unit(sub(target, VIEW.anchor));
   // The loose: the bow drops a little toward the middle and comes back.
   const drop = ease(span(loosed, 0, B.drop[0])) * (1 - ease(span(loosed, B.drop[1], B.drop[2])));
@@ -333,7 +332,9 @@ export const bowView = (
   // comes back, the more as he aims down, and the forearm from the elbow's way, under the shoulder
   // on the undrawn string, out to his right and back at the anchor; along the arrow itself the
   // elbow went straight back from the shoulder.
-  const rest = 1 - Math.min(1, Math.max(0, k));
+  // The draw arm leaves its rest on the raise's own beat, not its eased start: held back by it, the
+  // elbow swung across the chest the longer (the upper arm 85 degrees across).
+  const rest = 1 - Math.min(1, Math.max(0, charge ? settle(r) : k));
   const below = Math.max(0, -pitch);
   const roll =
     REST_HAND.roll * rest -

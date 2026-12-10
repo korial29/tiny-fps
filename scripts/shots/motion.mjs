@@ -14,22 +14,45 @@ const pad = n => String(n).padStart(4, '0');
  * after `warmup` frames so the gait is under way, into `dir/NNNN.png`. Returns the files and the ms.
  * A map's free cameras stand still and film what moves on its own (Landfall's water).
  */
-export const renderFrames = async (browser, base, target, camName, opts) => {
-  const { count, fps, speed, warmup, size, set, dir } = opts;
+export const renderFrames = async (browser, base, target, camName, opts, attempt = 0) => {
+  const { count, fps, speed, warmup, size, set, keys, dir } = opts;
+  // A Chrome restarted mid-run (browser.eval()) reloads the page from its start: the frames after
+  // it were of a fresh runner (a first-person view with no weapon in hand yet, a cycle out of step).
+  // The whole sequence is shot again instead.
+  const restarts = browser.restarts;
+  const again = () => {
+    if (browser.restarts === restarts) {
+      return undefined;
+    }
+    if (attempt >= 2) {
+      throw new Error(`${camName}: Chrome kept dying mid-sequence`);
+    }
+    console.error(`${camName}: Chrome restarted mid-sequence, shooting it again`);
+    return renderFrames(browser, base, target, camName, opts, attempt + 1);
+  };
   if (target.kind !== 'model' && target.kind !== 'map') {
     throw new Error('motion is for the character and map targets');
   }
   const cam = JSON.stringify(target.cams[camName]);
-  await browser.load(pageUrl(base, target, size, set));
+  await browser.load(pageUrl(base, target, size, set, keys));
   mkdirSync(dir, { recursive: true });
   await browser.eval(
     `window.shots.fps(${fps}), window.shots.reset(${JSON.stringify({ ...target.page.set, ...set })}, ${speed}), window.shots.render(${cam}, ${warmup}).length`,
   );
+  const retry = again();
+  if (retry) {
+    return retry;
+  }
   const t0 = Date.now();
   const files = [];
   for (let i = 0; i < count; i++) {
     const file = join(dir, `${pad(i)}.png`);
-    writeFileSync(file, decodeDataUrl(await browser.eval(`window.shots.render(${cam}, 1)`)));
+    const png = await browser.eval(`window.shots.render(${cam}, 1)`);
+    const retry = again();
+    if (retry) {
+      return retry;
+    }
+    writeFileSync(file, decodeDataUrl(png));
     files.push(file);
   }
   return { files, ms: Date.now() - t0 };

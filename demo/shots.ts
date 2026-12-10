@@ -6,6 +6,9 @@
 //               (as turntable.html); without it the map is drawn empty. `set` is PlayerState fields.
 //               `move` plays a pose-report move (src/client/pose/report/moves.ts) with the real
 //               physics in its yard, which is then the map drawn: a vault, a slide, a climb.
+//               `keys` plays a key script on the spot with the real weapon step (src/shared/gun.ts):
+//               [[KEY name, from s, to s], ...] from the reset, held over that span, as a weapon's
+//               cycle (["FIRE", 1, 2.5] draws a bow, holds it and looses at 2.5 s).
 //
 // window.shots:
 //   reset(set?, speed?)       the runner back at his place; `speed` m/s makes him run on (0: on the spot)
@@ -33,6 +36,8 @@ import { yard } from '../src/client/pose/report/yard';
 import { TICK_HZ } from '../src/shared/constants/core';
 import { eyeHeight, move as physics } from '../src/shared/physics';
 import { onWire } from '../src/shared/protocol/input';
+import { step as weapon } from '../src/shared/gun';
+import { KEY } from '../src/shared/types';
 import { createSway } from '../src/client/play/sway/sway';
 
 type Vec3 = [number, number, number];
@@ -59,6 +64,7 @@ type Config = {
   w?: number;
   h?: number;
   move?: string;
+  keys?: [keyof typeof KEY, number, number][];
 };
 
 await Promise.all([loadClasses(), loadWeapons()]);
@@ -142,6 +148,9 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
     me.vz = Math.fround(-Math.cos(played.yaw) * played.speed);
     [tick, frames] = [0, 0];
   }
+  if (cfg.keys) {
+    [tick, frames] = [0, 0];
+  }
   rd.wear(new Map([[id, body]]), new Map([[id, { role, body }]]));
   // A fresh body per reset, worn as net.ts wears the player's own (his build, ninja, xeno, hunter):
   // otherwise a first-person view draws the marine's hands and gun whatever the role and set ask.
@@ -154,6 +163,30 @@ const colors = new Map([[id, color]]);
 /** The runner a frame on: a played move by the physics' ticks up to the frame's time, else straight on. */
 const advance = () => {
   if (!me) {
+    return;
+  }
+  if (cfg.keys && !played) {
+    // The key script by the game's ticks, on the spot: the weapon's own state (charge, loose,
+    // nock), the runner held where he hangs over the map.
+    frames++;
+    let ev = 0;
+    for (; tick < frames * TICK_HZ * dt - 1e-9; tick++) {
+      const t = tick / TICK_HZ;
+      const keys = cfg.keys.reduce((k, [name, a, b]) => (t >= a && t < b ? k | KEY[name] : k), 0);
+      const [x, y, z] = [me.x, me.y, me.z];
+      weapon(
+        me,
+        onWire({ keys, yaw: me.yaw, pitch: 0, seq: tick }),
+        world,
+        0,
+        true,
+        [],
+        KITS[role!],
+      );
+      Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0, ground: true });
+      ev |= me.ev;
+    }
+    me.ev = ev;
     return;
   }
   if (!played) {

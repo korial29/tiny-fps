@@ -11,7 +11,7 @@ import { isDirty, shortSha } from './git.mjs';
 import { ensureRef } from './ref.mjs';
 import { diffDirs } from './diff.mjs';
 import { buildSheet, buildSweepSheet, overlayOf } from './sheet.mjs';
-import { parseBox } from './png.mjs';
+import { parseBox, parseCrop } from './png.mjs';
 import { locateConstant, parseSweep, sweepConstant } from './sweep.mjs';
 import { composeMotion, renderFrames } from './motion.mjs';
 import { parseSet, renderStills } from './run.mjs';
@@ -19,10 +19,10 @@ import { serveStatic, startVite } from './server.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
-/** The sheet options of the command line: --sheet-width, --crop and the --overlay trio. */
-const sheetOptions = o => ({
+/** The sheet options of the command line (`crops`: the target's named crops): --sheet-width, --crop and the --overlay trio. */
+const sheetOptions = (o, crops) => ({
   width: o['sheet-width'] && +o['sheet-width'],
-  crop: o.crop && parseBox(o.crop, 'crop'),
+  crop: o.crop && parseCrop(o.crop, crops),
   over: overlayOf(
     o.overlay && resolve(o.overlay),
     o['overlay-alpha'],
@@ -40,9 +40,11 @@ const main = async () => {
   }
   if (o['sheet-only']) {
     const dir = resolve(o['sheet-only']);
-    const sheet = JSON.parse(readFileSync(join(dir, 'run.json'), 'utf8')).sweep
-      ? buildSweepSheet(dir, sheetOptions(o))
-      : buildSheet(dir, root, { ...sheetOptions(o), width: +(o['sheet-width'] ?? 800) });
+    const run = JSON.parse(readFileSync(join(dir, 'run.json'), 'utf8'));
+    const crops = TARGETS[run.target]?.crops;
+    const sheet = run.sweep
+      ? buildSweepSheet(dir, sheetOptions(o, crops))
+      : buildSheet(dir, root, { ...sheetOptions(o, crops), width: +(o['sheet-width'] ?? 800) });
     console.log(`sheet: ${sheet}`);
     return;
   }
@@ -51,6 +53,10 @@ const main = async () => {
   const target = base && o.move ? { ...base, page: { ...base.page, move: o.move } } : base;
   if (!target) {
     throw new Error(`unknown target ${o.target}; known: ${Object.keys(TARGETS).join(', ')}`);
+  }
+  const crops = target.crops;
+  if (o.crop) {
+    parseCrop(o.crop, crops); // fail before rendering
   }
   const names = o.cams ? o.cams.split(',') : target.defaults;
   for (const n of names) {
@@ -131,7 +137,7 @@ const main = async () => {
         }
       });
       writeFileSync(join(runDir, 'run.json'), JSON.stringify(run, null, 2));
-      console.log(`sheet: ${buildSweepSheet(runDir, sheetOptions(o))}`);
+      console.log(`sheet: ${buildSweepSheet(runDir, sheetOptions(o, crops))}`);
       console.log(`${Date.now() - t0} ms in all; run ${runDir}`);
       return;
     }
@@ -236,7 +242,7 @@ const main = async () => {
     }
     writeFileSync(join(runDir, 'run.json'), JSON.stringify(run, null, 2));
     console.log(
-      `sheet: ${buildSheet(runDir, root, { ...sheetOptions(o), width: +(o['sheet-width'] ?? 800) })}`,
+      `sheet: ${buildSheet(runDir, root, { ...sheetOptions(o, crops), width: +(o['sheet-width'] ?? 800) })}`,
     );
     if (o.diff) {
       console.log(`against ${o.diff}:`);

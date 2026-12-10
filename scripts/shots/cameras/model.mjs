@@ -20,6 +20,10 @@ export const modelCams = (view = {}) => {
     front: orbit(DISTANCES.near, 0),
     side: orbit(DISTANCES.near, 90),
     back: orbit(DISTANCES.near, 180),
+    // The soles and the ground, 0.7 m of frame low at 7 m, from ahead and from his left (--crop feet
+    // only takes the lowest band of the other cameras, which cut the soles). Not moved by `view`.
+    feet: { orbit: { away: 7, fov: 5.8, deg: 0, eye: 0.3, at: 0.3 } },
+    'feet-side': { orbit: { away: 7, fov: 5.8, deg: 90, eye: 0.3, at: 0.3 } },
     // His own eyes, looking down to his thighs and knees (a slide, a landing): the first person.
     fpdown: { fp: { pitch: -0.6, fov: 70 } },
     // His own eyes through a fixed mouse script (flicks left, right, up and down, each then still):
@@ -81,3 +85,35 @@ export const modelCams = (view = {}) => {
 };
 
 export const MODEL_DEFAULTS = ['far', 'near', 'close'];
+
+// Named crops (`--crop torso`) of the orbit cameras far, near, front, side and back, as boxes
+// [x, y, w, h] in fractions of the frame, w = h so a crop keeps the frame's shape. Measured on the
+// front render of each model (2026-12-10): all four cameras frame him alike (1.9 m tall at 7 m,
+// centred at 1 m, 2.4 m for the Hunter's view), so the soles of a 1.7 m model fall just below the
+// bottom edge: `feet` is the lowest band of the frame (boots, no ground), not a band of metres.
+// Other cameras (close, the first person, the grips) frame the parts differently: crop with numbers.
+const box = (cx, y, h) => [+(cx - h / 2).toFixed(3), y, h, h];
+const CROPS = {
+  // Marine and ninja (1.7 m): crown at 0.15, chin at 0.29, hands at 0.4-0.5, boots from 0.78.
+  human: {
+    head: box(0.5, 0.09, 0.26),
+    torso: box(0.5, 0.24, 0.3),
+    hands: box(0.5, 0.37, 0.26),
+    feet: box(0.5, 0.76, 0.24),
+  },
+  // Hunter's view (zoom 0.8, centred at 1.2 m): helmet 0.08-0.28, feet touch the bottom edge.
+  hunter: {
+    head: box(0.5, 0.04, 0.3),
+    torso: box(0.5, 0.28, 0.27),
+    hands: box(0.5, 0.42, 0.24),
+    feet: box(0.5, 0.72, 0.28),
+  },
+  // Xeno: dome and jaw 0.03-0.3, claws on the soles at the bottom edge from 0.8.
+  xeno: {
+    head: box(0.5, 0, 0.34),
+    torso: box(0.5, 0.24, 0.3),
+    hands: box(0.5, 0.4, 0.26),
+    feet: box(0.5, 0.76, 0.24),
+  },
+};
+export const modelCrops = kind => CROPS[kind];

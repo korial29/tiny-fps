@@ -96,7 +96,8 @@ Harness
    - `--sweep CONST=v1,v2,v3 [--file <path>]` renders one column per value in
      one call and restores the file; arrays split on `;`
      (`--sweep 'STAND=[0.1,-0.2];[0.3,0.4]'`). Not with `--frames`.
-   - `--crop x,y,w,h` (frame fractions) for hands, heads and held objects;
+   - `--crop torso|hands|head|feet` (named, for the far, near, front, side and back cameras of a
+     model) (`feet` cuts the soles: use the `feet` and `feet-side` cameras for them) or `--crop x,y,w,h` (frame fractions) for held objects and other cameras;
      `--sheet-only <runDir> --crop …` re-crops without rendering.
    - `--overlay ref.png [--overlay-alpha 0.4] [--overlay-box x,y,w,h]` lays a
      reference over the branch cells at the same scale.

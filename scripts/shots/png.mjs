@@ -217,3 +217,23 @@ export const parseBox = (text, flag) => {
   }
   return box;
 };
+
+/**
+ * Resolves `--crop`: a name of the target's `crops` (see cameras/model.mjs) or `x,y,w,h`. Throws,
+ * naming the valid crops, on an unknown name, and on a box out of 0-1 or of no area.
+ */
+export const parseCrop = (text, crops = {}) => {
+  const names = Object.keys(crops);
+  const valid = `${names.length ? names.join(', ') : 'none for this target'}, or x,y,w,h`;
+  if (/^[a-z]+$/i.test(text)) {
+    if (!crops[text]) {
+      throw new Error(`unknown crop ${text}; valid crops: ${valid}`);
+    }
+    return crops[text];
+  }
+  try {
+    return parseBox(text, 'crop');
+  } catch (e) {
+    throw new Error(`${e.message}; valid crops: ${valid}`);
+  }
+};

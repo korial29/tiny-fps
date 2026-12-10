@@ -111,7 +111,10 @@ export const MARGIN = [-0.13, 0.02, 1.5, 0.013];
  * bottom pair the longest, every block narrower and nearer the middle toward the pelvis.
  */
 export const RECTUS = [
-  [-0.02, -0.098, 0.3, 0.032],
-  [-0.082, -0.162, 0.285, 0.031],
-  [-0.146, -0.28, 0.26, 0.028],
+  [-0.055, 0.029, 0.3, 0.075],
+  [-0.128, 0.029, 0.285, 0.07],
+  [-0.215, 0.036, 0.25, 0.065],
 ];
+// (2026-12-10, the critic: the vertical tubes read as fingers) Each block is now a short flat pill
+// across the belly, [centre height, radius, outer angle, inner angle]: rows stacked with a groove
+// of skin between them, sunk so only a dome shows, the bottom pair the tallest.

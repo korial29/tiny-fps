@@ -36,20 +36,18 @@ export const abdomen = (base: number, lod: number): Cord[] => {
     return cords;
   }
   for (const s of [-1, 1]) {
-    for (const [top, bottom, a, r0] of RECTUS) {
+    for (const [yc, r0, out, inn] of RECTUS) {
       const pts: Vec3[] = [];
       const radii: number[] = [];
       for (let k = 0; k <= 4; k++) {
         const g = k / 4;
-        const y = top + (bottom - top) * g;
-        // Narrower toward the pelvis within the block too.
-        const th = a * (1 - 0.06 * g);
-        // A muscle belly: full in its middle, rounded at both ends.
-        const f = 0.62 + 0.38 * Math.sin(Math.PI * (0.04 + 0.92 * g)) ** 0.5;
-        radii.push(r0 * f * (1 - 0.1 * g));
-        pts.push(hug([s * Math.sin(th), y, -Math.cos(th)], base, 0.7 * radii[k]));
+        const th = s * (inn + (out - inn) * g);
+        // A flat dome: full across its middle, rounded at both ends, narrower outward.
+        const f = 0.55 + 0.45 * Math.sin(Math.PI * (0.06 + 0.88 * g)) ** 0.5;
+        radii.push(r0 * f);
+        pts.push(hug([Math.sin(th), yc + 0.004 * Math.sin(Math.PI * g), -Math.cos(th)], base, 0.35 * radii[k]));
       }
-      cords.push([pts, radii, [1, 0, 0]]);
+      cords.push([pts, radii, [0, 1, 0]]);
     }
   }
   return cords;

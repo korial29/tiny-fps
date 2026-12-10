@@ -91,6 +91,18 @@ Harness
    `sheet.png` (master | branch). On later passes add
    `--diff <previous run dir>` and re-render or re-read only the cameras that
    changed (0 % reads "unchanged, skip").
+   Harness flags (`docs/CHARACTERS.md#design-tools`), instead of scripts:
+   - `--sweep CONST=v1,v2,v3 [--file <path>]` renders one column per value in
+     one call and restores the file; arrays split on `;`
+     (`--sweep 'STAND=[0.1,-0.2];[0.3,0.4]'`). Not with `--frames`.
+   - `--crop x,y,w,h` (frame fractions) for hands, heads and held objects;
+     `--sheet-only <runDir> --crop …` re-crops without rendering.
+   - `--overlay ref.png [--overlay-alpha 0.4] [--overlay-box x,y,w,h]` lays a
+     reference over the branch cells at the same scale.
+   - Proportions: `npm run pose-report -- --role <r> --measure [--targets
+     <json>]` prints height, head ratio, limbs, neck angle; exits 1 on a FAIL
+     (example: `docs/xeno-targets.example.json`). When the brief gives
+     numbers, write them as a targets file and meet them before rendering.
 3. Look at the sheet at 800 px wide. Crop closer only for hands and held
    objects. List the defects, fix the worst, go back to step 1 or 2.
 4. Stop after two full passes in a row show nothing a player would notice.

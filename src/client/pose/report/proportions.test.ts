@@ -24,6 +24,12 @@ describe('proportions', () => {
     expect(m.height_head).toBeCloseTo(m.height / m.head, 9);
     expect(m.shoulder_w).toBeCloseTo(0.38, 6);
   });
+  it("puts the man's shoulders over the chest's mid-depth, the arms down the sides", () => {
+    expect(m.shoulder_fore).toBeCloseTo(0, 6);
+    expect(m.shoulder_h).toBeCloseTo(81.53, 2);
+    expect(m.arm_fore).toBeCloseTo(0, 6);
+    expect(m.arm_tilt).toBeCloseTo(5.91, 2); // the arm splays out, not forward
+  });
   it('measures from the ground it is given', () => {
     expect(proportions(rest(), 0.5, HEAD.human).height).toBeCloseTo(1.303, 3);
   });

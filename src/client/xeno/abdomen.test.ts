@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { JOINT as J, REST } from '../rig';
+import type { Vec3 } from '../mesh';
 import { abdomen } from './abdomen';
 
 // The chest joint's rest height up the trunk, as ribs() in body.ts takes it.
 const CHEST_Y = REST[J.PELVIS][1] + REST[J.SPINE][1] + REST[J.CHEST][1];
 const mean = (c: number[]) => c.reduce((a, b) => a + b, 0) / c.length;
+/** Point `p`'s distance to the segment from `a` to `b`. */
+const toSegment = (p: Vec3, a: Vec3, b: Vec3) => {
+  const ab = b.map((v, i) => v - a[i]);
+  const ap = p.map((v, i) => v - a[i]);
+  const t = Math.min(
+    Math.max(ap.reduce((s, v, i) => s + v * ab[i], 0) / ab.reduce((s, v) => s + v * v, 0), 0),
+    1,
+  );
+  return Math.hypot(...ap.map((v, i) => v - t * ab[i]));
+};
 
 describe('the xeno abdomen after human anatomy', () => {
   it('rises the costal margin from the flanks to the xiphoid in an inverted V', () => {
@@ -36,6 +47,24 @@ describe('the xeno abdomen after human anatomy', () => {
       expect(Math.sign(mean(blocks[0][0].map(p => p[0])))).toBe(
         -Math.sign(mean(blocks[3][0].map(p => p[0]))),
       );
+    }
+  });
+
+  // 2026-12-10, the user: the top pair cut into the lowest ribs. The ribs stop on the margin's
+  // cord, so a block clear of the cord (tubes apart, their whole radii) is clear of the ribs.
+  it('keeps every rectus block inside the V, clear of the margin and the ribs on it', () => {
+    for (const lod of [1, 2, 3]) {
+      const cords = abdomen(CHEST_Y, lod);
+      for (const [pts, radii] of cords.slice(2)) {
+        for (const [rim, rims] of cords.slice(0, 2)) {
+          for (let k = 0; k < pts.length; k++) {
+            for (let j = 1; j < rim.length; j++) {
+              const gap = toSegment(pts[k], rim[j - 1], rim[j]) - radii[k];
+              expect(gap - Math.max(rims[j - 1], rims[j])).toBeGreaterThan(0);
+            }
+          }
+        }
+      }
     }
   });
 });

@@ -18,6 +18,7 @@ import {
   DIM,
   FLOATING,
   HIPS_IN,
+  PEC_FROM,
   RIB_LIFT,
   RIB_R,
   THIGH,
@@ -317,9 +318,10 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
         const y = 0.23 - 0.03 * i;
         // Where it reaches the front, a few centimetres lower than at the back.
         const [w, d] = size(y - 0.04);
-        // Over the pecs, out on their fuller curve.
+        // Over the pecs, out on their fuller curve. Broader toward the armpits (2026-12-10, the
+        // user: wider pecs, as thick, clear of the arms; from PEC_FROM round, 1.15 before).
         const pec = Math.min(Math.max((y - 0.04) / 0.1, 0), 1);
-        return [y, w + 0.008 * pec, d + 0.022 * pec, y > 0.1 ? 1.15 : Math.PI];
+        return [y, w + 0.008 * pec, d + 0.022 * pec, y > 0.1 ? PEC_FROM[0] : Math.PI];
       });
   // Far, every third row of the cage: the ribs there are hairs, and their count would be half the body's.
   rows.forEach(([y, w, d, from], i) => {
@@ -399,7 +401,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
     // each row at the same angle round, full where it crosses a rib, pinched between two.
     // Near the shoulder's line only (the user, 2026-11-16): the outer ends of the upper rows.
     // On the ribs' starts (the user, 2026-11-16), where they come out of the pecs' skin.
-    for (const [a, k0, k1] of [[0.92, 0, 5]] as const) {
+    for (const [a, k0, k1] of [[PEC_FROM[1], 0, 5]] as const) {
       for (const s of [-1, 1]) {
         const pts: Vec3[] = [];
         const radii: number[] = [];

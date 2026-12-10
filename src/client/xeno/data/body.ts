@@ -69,6 +69,12 @@ export const CAGE = [
   [-0.15, 0.092, 0.111],
 ];
 /**
+ * The pecs' breadth (ribs() in body.ts): how far round from the front the cage's upper rows (over
+ * the pecs) start, radians, and the cord down their starts (2026-12-10, the user: the pecs wider
+ * toward the armpits, as thick, a gap to the arms kept; 1.15 and 0.92 before).
+ */
+export const PEC_FROM = [1.4, 1.16];
+/**
  * A rib's radius at its ends and how much more in its middle: thick folds stacked down the chest
  * after a reference sculpt (the user, 2026-12-08; 0.0025 and 0.0075 before).
  */
@@ -117,11 +123,15 @@ export const MARGIN = [-0.15, 0.06, 1.5, 0.019, 0.8];
  * linea alba shows as a dark groove between two columns.
  * (2026-12-10, the user: small blocks read as flat discs) Wider and taller, the columns filling
  * the space from the margin's V down to the pelvis; the gaps between blocks are grooves.
+ * (2026-12-10, the user: the top pair cut into the lowest ribs) The top pair lower and narrower,
+ * tucked inside the V: its fifth number, its width at its top as a share (abdomen.ts), slants
+ * its outer edge along the margin; clear of the margin's cord (abdomen.test.ts). Before:
+ * [0.038, -0.038, 0.01, 0.064], [-0.05, -0.132, 0.01, 0.072], [-0.144, -0.265, 0.01, 0.066].
  */
 export const RECTUS = [
-  [0.038, -0.038, 0.01, 0.064],
-  [-0.05, -0.132, 0.01, 0.072],
-  [-0.144, -0.265, 0.01, 0.066],
+  [0.005, -0.094, 0.01, 0.052, 0.3],
+  [-0.106, -0.165, 0.01, 0.064],
+  [-0.177, -0.265, 0.01, 0.066],
 ];
 /** How far a block's middle stands out of the skin, in its radii (0.4 before 2026-12-10: proud
  * domes now); its bottom's radius as a share of its top's. */

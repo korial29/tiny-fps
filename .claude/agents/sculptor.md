@@ -22,6 +22,64 @@ suite or bot matches: only the narrow `npx vitest run <files>`.
 - Fix a defect a player can see before reporting; don't just list it.
 - Per-frame code keeps its speed; hubs keep their exported names.
 
+## Where things live
+
+Paths are under `src/client/` unless they start with `scripts/`. Tuned numbers sit in
+`data.ts` or `data/*.ts` next to their builder: grep the constant, don't scan folders.
+
+Shared body
+- `rig.ts` — skeleton: `JOINT`, `PARENT`, `REST`, `SKELETON`, `XENO_ARM`, `XENO_FORE`,
+  `XENO_SHIN`, `XENO_SHOULDER`, `RESTS`, `solve()`. A hub: add names, never rename.
+- `skin/lofts.ts` — the man's body lofts `TRUNK`, `LEG`, `ARM`, `CUFF`, `remake()`;
+  `skin/data/pose.ts` (`SCALE`, `SCALE_X`, `BUST`, `BUST_Y`); `skin/data/arm.ts` (`ARM_MASS`,
+  `ARM_LOBES`, `TRUNK_LOBES`).
+- `skin/xeno.ts` — xeno lofts `TRUNK_X`, `LEG_X`, `ARM_X`, `HEAD_K`, `HEAD_X`, `CREST_E`.
+- `skin/data/head.ts` — man's head and neck: `SKULL`, `NECK`, `NECK_Y`, `CROWN`, `OCCIPUT`.
+  Also `hair/data.ts`, `face/data.ts`, `helmet/data.ts`, `armor/data/{regions,plates,shell}.ts`.
+- `gait/data/{moves,joints,floor,slide,fists,fidget}.ts` — gait: `GAITS`, `MOVE`, `SIT`,
+  `SPEEDS`, `DORSI`, `SOLE_IN`; builders `gait/update.ts` (`update`), `gait/create.ts`
+  (`createGait`).
+- `body/data/pose.ts` — spine and chest share: `LOCK_BEND`, `SPINE_SHARE`, `CHEST_SHARE`,
+  `LOOK_BOW`; builder `body/pose.ts` (`poseOf`); head tilt `body/data/head.ts` (`TILT_MOST`).
+- Hands and grips: `body/data/{fingers,palm,glove,hide,left-hand,wrist,reach}.ts` (`CUP_TO`,
+  `PALM_RINGS`, `NAIL`, `HAND_HIDE`); builders `body/fingers.ts` (`finger`, `clench`),
+  `body/hands.ts` (`hands`), `body/wield.ts` (`wield`, `clasp`); aim and hold
+  `body/data/aim.ts` (`RIFLE`, `FLAK_HOLD`), `body/data/weapons.ts` (`BLADES_LEAD`, `SWORD_POLE_X`).
+- `body/data/draw.ts` — held-object and own-view draw numbers (`IN_HAND`, `HARPOON_VIEW`,
+  `GROW`); builder `body/draw.ts` (`drawOf`); per-frame state `body/update.ts` (`updateOf`).
+- `soldier/data/{animate,carry,grasp,runner,rehearse,hunter}.ts` + `soldier/draw.ts`
+  (`soldier`), `soldier/animate.ts` (`animate`), `soldier/stance.ts`, `soldier/prowl.ts`.
+- Weapons: `gun/data/{kinds,rifle,pistol,railgun,sidearm,loft,reload}.ts`, builder
+  `gun/held.ts` (`held`, `shouldered`, `aimed`), registry `weapons/weapons.ts` (`weapons`);
+  `gun/flak/data.ts`, `gun/rocket/data.ts`, `gun/plasma/data.ts`; class kits
+  `classes/classes.ts` (`classes`).
+
+Characters
+- Marine (the man's body): `skin/lofts.ts`, `armor/`, `helmet/`, `hair/`, `face/`, `soldier/`.
+- Ninja: `ninja/data/{pose,view,grip,held,bow,arms,mask,sash,tekko,pads,lacing,guard}.ts`
+  (`ARCHER`, `VIEW`, `HOOK_DRAW`, `YUMI`, `OWN_SIZE`); builders `ninja/pose.ts` (`archer`,
+  `drawn`), `ninja/view.ts` (`bowView`), `ninja/held.ts` (`heldNinja`); colours in
+  `ninja/parts.ts` (`LACQUER`). Sub-kits: `ninja/bomb/data.ts`, `ninja/kusarigama/data.ts`,
+  `katana/data.ts` + `katana/sword.ts`.
+- Xeno: `xeno/data/stand.ts` (`STAND_BEND`, `STAND_HANG`, `STAND_SLUMP`), `xeno/data/body.ts`
+  (`THIGH`, `THIGH_SKIN`, `HIPS_IN`, `CAGE`), `xeno/data/limbs.ts` (`FOOT_TIP`, `META_R`,
+  `KNEE_SPUR`), `xeno/data/head.ts` (`SHELL`, `JAW_H`, `HINGE`, `NECK`),
+  `xeno/data/{fours,crawl,tail,back}.ts` (`GALLOP`, `CRAWL`), `xeno/swim/data.ts`; builders
+  `xeno/body.ts` (`thigh`, `hips`, `ribs`), `xeno/parts.ts` (`partsOf`), `xeno/bend.ts` (`bent`).
+- Hunter: `hunter/data/{marine,animation,motion,paint,disc,computer}.ts` (`BICEP`, `FOREARM`),
+  `body/data/hunter.ts` (`BRACER_TOP`); builders `hunter/model.ts` (`hunter`), `hunter/model/*.ts`
+  (`torso.ts` `belt`), `hunter/marine.ts` (`marineBuild`); gear `hunter/repeater/data.ts`.
+
+Harness
+- `scripts/shots/cameras/{ninja,marine,hunter,xeno}.mjs` — one model target each (role, body,
+  `modelCams()`); `scripts/shots/cameras/model.mjs` holds the shared camera names: far, near,
+  close, front, side, back, fpdown, fpturn, fpturnstill, fplevel, threeq, gripl, gripside,
+  gripr, drawr. Read-only for you: add a new name, never edit one. `index.mjs` lists targets.
+- `scripts/pose-report.ts` — the CLI over `pose/report/` (`src/client/pose/report/`):
+  `run.ts` (`ROLES`, `WEAPONS`, `play`), `moves.ts` (`MOVES`: idle, walk, run, sprint...),
+  `data.ts` (`HUMAN` and `XENO` joint limits, `MARGIN`, `CONTACT`), `limits.ts` (`judge`,
+  `anatomy`), `contacts.ts`, `known.ts` (`KNOWN`, the frozen master violations).
+
 ## The loop
 
 1. Numbers first. `npm run pose-report -- --role <role> --move <move>` before

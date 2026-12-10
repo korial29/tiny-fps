@@ -96,3 +96,33 @@ export const FLOATING = [
   [0.035, 0.122, 0.108, Math.PI],
   [0.005, 0.124, 0.106, Math.PI],
 ];
+/**
+ * The costal margin (2026-12-10, the user: rework the abdomen and the cage's lower edge after
+ * human anatomy): the cage's lower edge as an inverted V, from the floating ribs' tips at the
+ * flanks up to the breastbone's foot (the xiphoid). [height of the flank's end, of the xiphoid
+ * (on the chest joint), the flank's angle round from the front, the cord's radius]. The flank
+ * 0.15 under and the front 0.02 over, across the cage's 0.114: an arch of about 80 degrees.
+ */
+export const MARGIN = [-0.15, 0.06, 1.5, 0.019, 0.8];
+// (2026-12-10, the critic) Xiphoid 0.06 (0.02) and flank -0.15: a steeper V; ribs end on the rim.
+// Its last number: how far the cord's middle stands out of the skin, in its radii (0.5 before
+// 2026-12-10: a ledge that shades the abdomen under it from the side).
+/**
+ * The rectus abdominis, a column either side of the sunk midline (the linea alba) under the
+ * margin: one block per row, [top, bottom (heights on the chest joint), inner and outer edge
+ * (metres off the middle)]. Three tendinous intersections between them and the margin; the
+ * bottom pair the longest, every block narrower toward the pelvis.
+ * (2026-12-10, the critic: flat pills across the belly read as full-width slabs, more ribs) Each
+ * block is now a rounded dome of its own, taller than wide, its inner edge off the middle so the
+ * linea alba shows as a dark groove between two columns.
+ * (2026-12-10, the user: small blocks read as flat discs) Wider and taller, the columns filling
+ * the space from the margin's V down to the pelvis; the gaps between blocks are grooves.
+ */
+export const RECTUS = [
+  [0.038, -0.038, 0.01, 0.064],
+  [-0.05, -0.132, 0.01, 0.072],
+  [-0.144, -0.265, 0.01, 0.066],
+];
+/** How far a block's middle stands out of the skin, in its radii (0.4 before 2026-12-10: proud
+ * domes now); its bottom's radius as a share of its top's. */
+export const RECTUS_LIFT = [0.55, 0.7];

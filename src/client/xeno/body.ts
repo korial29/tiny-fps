@@ -24,6 +24,7 @@ import {
   THIGH_SKIN,
   WINDOWS,
 } from './data/body';
+import { abdomen, marginY } from './abdomen';
 import { hug } from './hug';
 import { CHITIN_X, SIDES } from './data/common';
 
@@ -322,6 +323,10 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
       });
   // Far, every third row of the cage: the ribs there are hairs, and their count would be half the body's.
   rows.forEach(([y, w, d, from], i) => {
+    // The two lowest rows are the margin's (abdomen()).
+    if (!low && i > 10) {
+      return;
+    }
     if (!lod && !low && i % 3) {
       return;
     }
@@ -350,6 +355,15 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
           const f = Math.min(Math.max((1.9 - a) / 1.75, 0), 1);
           py += (foot + keep * (py - foot) - py) * f * f * (3 - 2 * f);
         }
+        // None under the costal margin (xeno/abdomen.ts): its rim is the cage's lower edge.
+        // (2026-12-10, the critic: the cage's edge read as a bowl) A rib stops where it meets the
+        // rim instead of bending along it, so the rows' ends cut the inverted V.
+        if (!low && py < marginY(a) + 0.004) {
+          if (k) {
+            pts.push([s * w * Math.sin(a), marginY(a) + 0.004, -0.013 - d * Math.cos(a)]);
+          }
+          break;
+        }
         pts.push([s * w * Math.sin(a), py, -0.013 - d * Math.cos(a)]);
       }
       // Thin at its ends, fullest in its middle; thinner than they were, being closer. The lower
@@ -361,6 +375,9 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
           belly && g > 0.5 ? 1 - 0.6 * ((g - 0.5) / 0.5) ** 4 : Math.sin(Math.PI * g) ** 0.7;
         return RIB_R[0] + RIB_R[1] * f;
       });
+      if (pts.length < 2) {
+        continue;
+      }
       strand(
         out,
         at,
@@ -423,12 +440,15 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
     }
   }
   if (!low) {
+    for (const [pts, radii, axis] of abdomen(base, lod)) {
+      strand(out, at, q, pts, radii, n, CHITIN_X, -1, true, axis);
+    }
     const bone: Vec3[] = [
       [0, 0.17, -0.112],
       [0, 0.13, -0.128],
       [0, 0.09, -0.142],
       [0, 0.045, -0.147],
-      [0, 0.005, -0.146],
+      [0, 0.03, -0.146],
     ];
     strand(
       out,

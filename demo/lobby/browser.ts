@@ -22,6 +22,8 @@ export type BrowserParts = {
   refresh: HTMLButtonElement;
   /** Runs with a room and the server's `ws://` address when its Join is clicked. */
   join: (room: RoomRow, server: string) => void;
+  /** Runs after each ask with whether the server answered. */
+  reachable?: (ok: boolean) => void;
 };
 
 const modeName = (key: string) => MODES.find(m => m.key == key)?.name ?? key;
@@ -66,12 +68,14 @@ export const serverBrowser = (parts: BrowserParts) => {
     parts.text.textContent = rows.length ? '' : 'No game yet: create one.';
     parts.note.classList.remove('bad');
     parts.detail.textContent = '';
+    parts.reachable?.(true);
   };
   const fail = (server: string) => {
     parts.list.replaceChildren();
     parts.text.textContent = 'No game server found. Ask whoever runs one for a link, or play Solo.';
     parts.note.classList.add('bad');
     parts.detail.textContent = server;
+    parts.reachable?.(false);
   };
 
   const refresh = async () => {

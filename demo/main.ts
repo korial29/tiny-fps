@@ -6,7 +6,7 @@ import { MODES as MODE_KEYS, modeOf } from '../src/shared/mode';
 import { serverBrowser } from './lobby/browser';
 import { playCards } from './lobby/cards';
 import { ALLIES, BOTS, FEEL, FFA_BOTS, LEVELS, VERSUS } from './lobby/labels';
-import { LABELS, PATHS, TITLES } from './lobby/path';
+import { PATHS, labelOf, titleOf } from './lobby/path';
 import type { Kind } from './lobby/path';
 import { chooseServer, createUrl, defaultTitle, joinUrl, roomId } from './lobby/rooms';
 import type { RoomRow } from './lobby/rooms';
@@ -23,7 +23,6 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const form = $<HTMLFormElement>('form');
 const fields = form.elements as unknown as Record<'name' | 'title' | 'skill', HTMLInputElement> &
   Record<'map' | 'bots' | 'game', RadioNodeList>;
-const lobbyName = $<HTMLInputElement>('lobby-name');
 /** The address typed under Advanced: empty means the automatic one. */
 const serverField = $<HTMLInputElement>('server');
 /** The game server: the link's, the typed one, the build's, else this page's host (rooms.ts). */
@@ -183,12 +182,22 @@ const submit = () => {
 
 /** A Join of the list: the room plays its own map, mode and bots. */
 const joinRoom = (room: RoomRow, server: string) => {
-  if (!lobbyName.reportValidity()) {
-    return;
-  }
-  remember();
-  start({ url: joinUrl(server, room.id) }, `Playing on ${server}`);
+  const dialog = $<HTMLDialogElement>('join-dialog');
+  $('join-title').textContent = room.title;
+  $('join-info').textContent =
+    `${MODES.find(m => m.key == room.mode)?.name ?? room.mode} · ${MAPS[room.map]?.name ?? room.map} · ${room.players}/${room.max} players`;
+  const name = $<HTMLInputElement>('join-name');
+  name.value = fields.name.value;
+  pending = () => {
+    fields.name.value = name.value.trim();
+    remember();
+    start({ url: joinUrl(server, room.id) }, `Playing on ${server}`);
+  };
+  dialog.showModal();
+  name.select();
 };
+/** What the join panel's Play does: set when a Join opens it. */
+let pending: (() => void) | undefined;
 
 const games = serverBrowser({
   server: serverNow,
@@ -197,6 +206,8 @@ const games = serverBrowser({
   note: $('rooms-note'),
   text: $('rooms-text'),
   detail: $('rooms-detail'),
+  // Nothing to create a game on when the server does not answer.
+  reachable: ok => ($<HTMLButtonElement>('create').disabled = !ok),
   refresh: $<HTMLButtonElement>('refresh'),
   join: joinRoom,
 });
@@ -223,14 +234,15 @@ const step = (n: number, way: Kind) => {
   form.hidden = id != 'map' && id != 'setup';
   form.dataset.step = id;
   $('keys').hidden = id != 'setup';
-  $('step-title').textContent = TITLES[id];
+  $('step-title').textContent = titleOf(kind, id);
+  form.dataset.way = kind;
   $('steps').replaceChildren(
     ...path.map((s, i) => {
       const li = document.createElement('li');
       li.classList.toggle('on', i == n);
       const label = document.createElement('button');
       label.type = 'button';
-      label.textContent = LABELS[s];
+      label.textContent = labelOf(kind, s);
       // The earlier steps go back; the ones ahead are not links.
       label.addEventListener('click', () => i < at() && back(i));
       li.append(label);
@@ -238,8 +250,8 @@ const step = (n: number, way: Kind) => {
     }),
   );
   // The buttons say the steps they go to, as the breadcrumb names them.
-  $('back').textContent = `← ${LABELS[path[n - 1]] ?? ''}`;
-  $('next').textContent = `${LABELS[path[n + 1]] ?? ''} →`;
+  $('back').textContent = `← ${path[n - 1] ? labelOf(kind, path[n - 1]) : ''}`;
+  $('next').textContent = `${path[n + 1] ? labelOf(kind, path[n + 1]) : ''} →`;
   for (const card of document.querySelectorAll<HTMLElement>('.mode-card[data-game]')) {
     card.classList.toggle('last', card.dataset.game == fields.game.value);
   }
@@ -275,11 +287,11 @@ playCards($('play'), way => ahead(1, way));
 modeCards($('modes'), pickMode);
 $('back').addEventListener('click', () => back(at() - 1));
 $('next').addEventListener('click', () => ahead(at() + 1));
-$('create').addEventListener('click', () => {
-  if (!lobbyName.reportValidity()) {
-    return;
-  }
-  ahead(at() + 1);
+$('create').addEventListener('click', () => ahead(at() + 1));
+$('join-cancel').addEventListener('click', () => $<HTMLDialogElement>('join-dialog').close());
+$('join-form').addEventListener('submit', () => {
+  pending?.();
+  pending = undefined;
 });
 addEventListener('popstate', () => step(at(), wayOf()));
 
@@ -291,20 +303,11 @@ const leave = () => {
   step(at(), kind);
 };
 
-/** The two name fields are one. */
-const rename = (from: HTMLInputElement, to: HTMLInputElement) => {
-  to.value = from.value;
-  if (titleAuto) {
-    fields.title.value = defaultTitle(fields.name.value);
-  }
-};
-lobbyName.addEventListener('input', () => {
-  rename(lobbyName, fields.name);
-  sync();
-});
 form.addEventListener('input', e => {
   if (e.target == fields.name) {
-    rename(fields.name, lobbyName);
+    if (titleAuto) {
+      fields.title.value = defaultTitle(fields.name.value);
+    }
   } else if (e.target == fields.title) {
     titleAuto = false;
   }
@@ -358,7 +361,6 @@ apply(way, true);
 fields.name.value =
   q.get('name') ??
   (load(way).name || load('solo').name || `Player ${Math.floor(Math.random() * 900) + 100}`);
-lobbyName.value = fields.name.value;
 fields.title.value = defaultTitle(fields.name.value);
 // A link that names the game opens on the maps; otherwise the first step shows.
 first = q.has('game') || q.has('name') ? PATHS[way].indexOf('map') : 0;

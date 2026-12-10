@@ -8,6 +8,13 @@ export const PATHS: Record<Kind, StepId[]> = {
   multi: ['play', 'games', 'mode', 'map', 'setup'],
 };
 
+/** Multiplayer's last step creates the game; solo's sets it up. */
+export const labelOf = (kind: Kind, id: StepId): string =>
+  id == 'setup' && kind == 'multi' ? 'Create game' : LABELS[id];
+
+export const titleOf = (kind: Kind, id: StepId): string =>
+  id == 'setup' && kind == 'multi' ? 'Create your game!' : TITLES[id];
+
 export const LABELS: Record<StepId, string> = {
   play: 'Play',
   games: 'Games',

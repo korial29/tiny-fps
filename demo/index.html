@@ -583,6 +583,69 @@
         -webkit-text-stroke: 2px #ffb347;
         text-shadow: 0 0 30px #f7782a77;
       }
+      /* The panel that asks for a name before joining a game. */
+      #join-dialog {
+        width: min(420px, calc(100vw - 32px));
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--card);
+        color: var(--fg);
+        box-shadow: 0 30px 80px #000c;
+      }
+      #join-dialog::backdrop {
+        background: #000a;
+      }
+      #join-form {
+        display: grid;
+        gap: 14px;
+      }
+      #join-title {
+        margin: 0;
+        font-size: 24px;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+      #join-info {
+        margin: -6px 0 0;
+        color: var(--muted);
+      }
+      #join-form .actions {
+        display: flex;
+        gap: 10px;
+      }
+      #join-form .actions button {
+        flex: 1;
+        width: auto;
+        min-height: 48px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      #join-form .actions .primary {
+        flex: 2;
+      }
+      /* A game is created in this order: its name, the bots, then who you are. */
+      form[data-way='multi'] #bots {
+        order: 1;
+      }
+      form[data-way='multi'] #name-field {
+        order: 2;
+      }
+      form[data-way='multi'] .go {
+        order: 3;
+      }
+      form[data-way='multi'] #title-field {
+        grid-column: 1 / -1;
+      }
+      form[data-way='multi'] #title-field input {
+        min-height: 52px;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
       /* The games of a server: its address and your name, then a row a game. */
       #lobby {
         display: grid;
@@ -896,17 +959,6 @@
       </header>
       <section id="play" aria-label="Solo or multiplayer"></section>
       <section id="lobby" aria-label="Games" hidden>
-        <div class="panel">
-          <label class="field"
-            ><span class="label">Your name</span>
-            <input
-              id="lobby-name"
-              maxlength="16"
-              required
-              autocomplete="nickname"
-              spellcheck="false"
-          /></label>
-        </div>
         <div class="bar">
           <h3>Games</h3>
           <button type="button" id="refresh">Refresh</button>
@@ -998,7 +1050,7 @@
               <label><input type="radio" name="game" value="deathmatch" />Deathmatch</label>
             </div>
           </fieldset>
-          <label class="field"
+          <label class="field" id="name-field"
             ><span class="label">Your name</span>
             <input name="name" maxlength="16" required autocomplete="nickname" spellcheck="false"
           /></label>
@@ -1037,6 +1089,20 @@
         <span id="tab-hint">Open this page in another tab to join the game.</span>
       </p>
     </main>
+    <dialog id="join-dialog" aria-labelledby="join-title">
+      <form id="join-form" method="dialog">
+        <h3 id="join-title"></h3>
+        <p id="join-info"></p>
+        <label class="field"
+          ><span class="label">Your name</span>
+          <input id="join-name" maxlength="16" required autocomplete="nickname" spellcheck="false"
+        /></label>
+        <div class="actions">
+          <button type="button" id="join-cancel">Cancel</button>
+          <button type="submit" class="primary">Play</button>
+        </div>
+      </form>
+    </dialog>
     <div id="game" hidden></div>
     <div id="bar" hidden>
       <span id="status"></span>

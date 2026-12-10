@@ -284,7 +284,9 @@ const LAZY = {
   // +512 B for the bow draw forearm (ninja/pose.ts, view.ts; 123,092 B measured in CI; the user, 2026-12-09).
   // 123,904 B: +512 B for the bow draw limits, the eased string and the first-person cycle smoothing
   // (ninja/pose.ts, view.ts; 123,861 B measured in CI; the user, 2026-12-10); before 123,392 B:
-  classes: 123_904,
+  // 125,056 B: +1,152 B for the xenomorph's proportions, hands, feet and deltoids (124,946 B measured locally,
+  // on top of the bow draw limits; the user, 2026-12-10, xeno proportions); before 123,904 B.
+  classes: 125_056,
   // The weapons' and vehicles' drawing code (weapons/weapons.ts, loaded by weapons/kit.ts next to
   // the classes' chunk) (the user, 2026-12-07).
   // 138,240 B: raised 2026-12-08 for the wall-run rework and the weapon stow on every parkour move

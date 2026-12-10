@@ -231,7 +231,7 @@ describe('the katana rack through the room', () => {
     // Far from the rack, the gun is the one that fires with BLADE let go.
     m.state(m.cy).x = 0;
     m.state(m.cy).z = 0;
-    m.taps(m.cy, 10, FORWARD);
+    m.taps(m.cy, 20, FORWARD);
     expect([m.state(m.cy).blade, m.state(m.cy).shots]).toEqual([true, 2]);
   });
 

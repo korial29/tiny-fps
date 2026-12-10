@@ -10,6 +10,8 @@ import {
   AMMO_MAX,
   CHARGE_MAX,
   CHARGE_TICKS,
+  PLASMA_HP,
+  GUN_COOLDOWN,
   NADE_HP,
   NADE_R,
   NADE_MAX,
@@ -203,24 +205,25 @@ const held = (m: Match) => {
 };
 
 describe('what each weapon takes from an enemy vehicle', () => {
-  it('a plasma ball takes its power: 1 a plain shot, CHARGE_MAX a full charge', () => {
+  it('a plasma ball takes PLASMA_HP times its power: 2 a plain shot, 6 a half charge', () => {
     const m = match();
     gunner(m);
     m.shoot(m.cy);
-    expect(hp(m)).toEqual([10, 9, 10, 10]);
+    // PLASMA_HP a plain shot since the user, 2026-12-10 (1 before).
+    expect(hp(m)).toEqual([10, 10 - PLASMA_HP, 10, 10]);
     expect(m.state(m.cy).hits).toBe(1);
-    m.shoot(m.cy, 2);
-    expect(hp(m)[1]).toBe(7);
-    // Held a second, then let go: one ball worth CHARGE_MAX.
-    m.hold(m.cy, CHARGE_TICKS + 20, FIRE, DOWN);
+    // Past the cooldown, held half a second, then let go: one ball worth 3 shots.
+    m.hold(m.cy, GUN_COOLDOWN, 0, DOWN);
+    m.hold(m.cy, (CHARGE_TICKS + 10) / 2, FIRE, DOWN);
     m.hold(m.cy, 2, 0, DOWN);
     m.land();
-    expect(hp(m)[1]).toBe(7 - CHARGE_MAX);
+    expect(CHARGE_MAX * PLASMA_HP).toBeGreaterThanOrEqual(10);
+    expect(hp(m)[1]).toBe(10 - PLASMA_HP - 3 * PLASMA_HP);
     // The snapshot carries it.
     m.ticks(SNAP_EVERY);
     expect(m.snap(m.ann).rovers!.map(r => [r.hp, r.wreck])).toEqual([
       [10, 0],
-      [7 - CHARGE_MAX, 0],
+      [10 - 4 * PLASMA_HP, 0],
       [10, 0],
       [10, 0],
     ]);
@@ -406,8 +409,8 @@ describe('whose shots a vehicle takes', () => {
     m.put(m.bob, REAR - 6, 21, { ammo: AMMO_MAX });
     m.shoot(m.cy, 2);
     expect(hp(m)[1]).toBe(10);
-    m.shoot(m.bob, 2);
-    expect(hp(m)[1]).toBe(8);
+    m.shoot(m.bob, 1);
+    expect(hp(m)[1]).toBe(10 - PLASMA_HP);
     expect(m.state(m.ann).hp).toBe(HP_MAX);
   });
 });
@@ -420,14 +423,14 @@ describe('the hull and its crew', () => {
     expect(m.cars()[1]).toMatchObject({ driver: 1, rider: 3 });
     gunner(m);
     m.shoot(m.cy, 2);
-    expect(hp(m)[1]).toBe(8);
+    expect(hp(m)[1]).toBe(10 - 2 * PLASMA_HP);
     expect([m.state(m.bob).hp, m.state(m.dee).hp]).toEqual([HP_MAX, HP_MAX]);
     // From the south side, over the body, into the rider on that side.
     const car = m.cars()[1];
     gunner(m, { ammo: AMMO_MAX }, car.x + 0.1, car.z + 6);
     m.shoot(m.cy, 1, { yaw: 0, pitch: 0.09 });
-    expect(hp(m)[1]).toBe(8);
-    expect(m.state(m.bob).hp + m.state(m.dee).hp).toBe(2 * HP_MAX - 1);
+    expect(hp(m)[1]).toBe(10 - 2 * PLASMA_HP);
+    expect(m.state(m.bob).hp + m.state(m.dee).hp).toBe(2 * HP_MAX - PLASMA_HP);
   });
 
   it('shields its crew from the rail gun’s bolt and from a blast, and from a cut', () => {
@@ -612,7 +615,7 @@ describe('a new match, a new map, an empty room', () => {
     m.board(m.ann, 0);
     m.hold(m.ann, 20, FORWARD);
     Object.assign(m.cars()[3], { hp: 0, wreck: 250 });
-    expect(hp(m)).toEqual([10, 8, 10, 0]);
+    expect(hp(m)).toEqual([10, 10 - 2 * PLASMA_HP, 10, 0]);
     m.ticks(TICK_HZ + END_SCREEN * TICK_HZ + 2);
     expect(m.snap(m.ann).over).toBe(false);
     expect(m.cars().map(r => [r.x, r.z, r.hp, r.wreck, r.driver])).toEqual(
@@ -625,7 +628,7 @@ describe('a new match, a new map, an empty room', () => {
     const m = match();
     gunner(m);
     m.shoot(m.cy, 3);
-    expect(hp(m)[1]).toBe(7);
+    expect(hp(m)[1]).toBe(10 - 3 * PLASMA_HP);
     for (const c of [m.ann, m.bob, m.cy, m.dee]) {
       m.room.disconnect(c);
     }

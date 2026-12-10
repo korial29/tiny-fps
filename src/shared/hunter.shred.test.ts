@@ -80,14 +80,15 @@ const match = (foeRole: number = ROLE.MARINE) => {
 };
 
 describe('a Hunter’s kill shreds his prey (the user, 2026-11-29)', () => {
-  it('puts anyone down with one harpoon bolt, through super armour, head and limbs thrown', () => {
+  it('puts anyone down with one harpoon bolt, through super armour; it severs only the head it hit (the user, 2026-12-10)', () => {
     const m = match();
     Object.assign(m.foe, { armor: SUPER_ARMOR });
     m.hold(1, 0);
     m.until(FIRE, 20);
     expect(m.foe.down).toBeGreaterThan(0);
-    expect(m.foe).toMatchObject({ lost: LIMB.HEAD, shred: true });
-    expect(m.sent()).toMatchObject({ lost: LIMB.HEAD, shred: true });
+    // Level at his eye: the head. No shred since the user, 2026-12-10 (weapon/sever.test.ts).
+    expect(m.foe).toMatchObject({ lost: LIMB.HEAD, shred: false });
+    expect(m.sent()).toMatchObject({ lost: LIMB.HEAD, shred: false });
   });
 
   it('bursts head and limbs when his pistol or his shoulder cannon puts him down', () => {

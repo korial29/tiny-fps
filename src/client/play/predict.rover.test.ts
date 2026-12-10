@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HP_MAX } from '../../shared/constants/health';
+import { PLASMA_HP } from '../../shared/constants/guns';
 import { INTERP_DELAY, RUN_SPEED } from '../../shared/constants/core';
 import { STILL } from '../../shared/physics';
 import { decodeSnapshot } from '../../shared/protocol/decode';
@@ -172,8 +173,8 @@ describe('the rover, predicted against the room', () => {
       expect([name, r.differing]).toEqual([name, []]);
       expect([name, r.final]).toEqual([name, []]);
       expect(r.checked).toBeGreaterThan(60);
-      // Four balls on the hull, and he drives on.
-      expect([name, r.car.hp, r.car.wreck]).toEqual([name, 6, 0]);
+      // Four balls on the hull, PLASMA_HP each (the user, 2026-12-10), and he drives on.
+      expect([name, r.car.hp, r.car.wreck]).toEqual([name, 10 - 4 * PLASMA_HP, 0]);
       expect(r.car.x).toBeGreaterThan(30);
       expect(r.pred.riding()).toEqual({ rover: 0, seat: 0 });
       expect(r.pred.rovers(1e9, 1)[0]).toEqual(r.car);

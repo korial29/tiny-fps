@@ -2,14 +2,7 @@
 // trail, a blue flash at the muzzle of a shot, a splash of light and sparks where a ball bursts,
 // the bolts and sparks of the katana's shock, the katana's arcs of energy, and the rail gun's lightning, a new shape each frame. Everything turns to face the camera and is
 // unlit and above 1, so that the bloom makes it glow, but the blood of a glory kill, dark. No DOM, no GL.
-import {
-  DISK,
-  DISK_RETURN,
-  HARPOON,
-  NADE,
-  NADE_R,
-  PLASMA_SPEED,
-} from '../../shared/constants/guns';
+import { DISK, DISK_RETURN, HARPOON, NADE, NADE_R, RIFLE_SPEED } from '../../shared/constants/guns';
 import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
 import { MELT, MELTS, melt } from '../melt';
 import type { Melt } from '../melt';
@@ -252,7 +245,7 @@ export const createTracer = (): Tracer => {
       }
       // A cannon's ball that has got to its end bursts there.
       for (const l of lasers) {
-        if (l.age * PLASMA_SPEED >= Math.hypot(...sub(l.b, l.a))) {
+        if (l.age * RIFLE_SPEED >= Math.hypot(...sub(l.b, l.a))) {
           glows = [
             ...glows,
             { p: l.b, age: 0, splash: true, hot: -0.6 },
@@ -262,7 +255,7 @@ export const createTracer = (): Tracer => {
           landed = [...landed, l.b].slice(-MAX);
         }
       }
-      lasers = lasers.filter(l => l.age * PLASMA_SPEED < Math.hypot(...sub(l.b, l.a)));
+      lasers = lasers.filter(l => l.age * RIFLE_SPEED < Math.hypot(...sub(l.b, l.a)));
       rays = rays.filter(r => r.age < RAY);
       streaks = streaks.filter(s => s.age < STREAK);
       melts = melts.filter(m => m.age < MELT);

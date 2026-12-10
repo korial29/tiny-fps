@@ -2,7 +2,7 @@
 import { TICK_HZ } from './core';
 
 // The gun (gun.ts) and health. Ticks of 1 / TICK_HZ s. On the wire (protocol.ts) HP_MAX takes 4
-// bits, SUPER_ARMOR 4, GUN_COOLDOWN 3, AMMO_MAX 7 bits less the no-gun value, DOWN_TICKS 7 bits.
+// bits, SUPER_ARMOR 4, GUN_COOLDOWN 4 (15 at most), AMMO_MAX 7 bits less the no-gun value, DOWN_TICKS 7 bits.
 
 /** Health of a player; a hit takes 1, so HP_MAX hits put him down (8 since the user, 2026-11-14: 5 before). */
 export const HP_MAX = 8;

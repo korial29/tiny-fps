@@ -233,11 +233,12 @@ describe('snapshot frame', () => {
     // The rail gun: its ticks plus one and its drain in a byte.
     expect(RAIL_MAX + 1).toBeLessThanOrEqual(255);
     expect(RAIL_TICKS).toBeLessThanOrEqual(255);
-    // The gun: 4 bits for hp (its high bit in foe), 2 for the armour, 3 for cool, 7 for down, 7
+    // The gun: 4 bits for hp (its high bit in foe), 2 for the armour, 4 for cool, 7 for down, 7
     // for ammo with 127 for no gun, PACK_BITS packs.
     expect(HP_MAX).toBeLessThanOrEqual(15);
     expect(ARMOR_MAX).toBeLessThanOrEqual(3);
-    expect(GUN_COOLDOWN).toBeLessThanOrEqual(7);
+    // `cool` has 4 bits (its high bit in railing): the pistol cools for 15 (the user, 2026-12-10).
+    expect(GUN_COOLDOWN).toBeLessThanOrEqual(15);
     expect(DOWN_TICKS).toBeLessThanOrEqual(127);
     expect(AMMO_MAX).toBeLessThan(127);
     // The katana: a swing's ticks in 6 bits, the cut in 3, a shock inside the stun's 6, the limb in 3.

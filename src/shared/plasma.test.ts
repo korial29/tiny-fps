@@ -5,6 +5,7 @@ import {
   GUN_RANGE,
   PLASMA_R,
   PLASMA_SPEED,
+  RIFLE_SPEED,
   NADE,
   NADE_HP,
   MISSILE_R,
@@ -58,7 +59,7 @@ describe('a plasma ball', () => {
   });
 
   it('flies PLASMA_SPEED: PLASMA_STEP metres a tick, and is spent after GUN_RANGE', () => {
-    expect(PLASMA_STEP * TICK_HZ).toBe(PLASMA_SPEED);
+    expect(PLASMA_STEP * TICK_HZ).toBeCloseTo(PLASMA_SPEED, 9);
     const b = launch(shooter());
     let n = 0;
     while (b.left > 0 && n < 1000) {
@@ -72,12 +73,26 @@ describe('a plasma ball', () => {
     expect(b.left).toBe(0);
   });
 
-  it("flies the pistol's ball as fast as the rifle's round, ten times its old 40 m/s (the user, 2026-12-01)", () => {
-    expect(stepOf(launch(shooter())) * TICK_HZ).toBe(400);
-    expect(stepOf(launch(shooter({ power: 5 }))) * TICK_HZ).toBe(400);
+  it("flies the pistol's ball at 1000 m/s as far as 200 m, the rifle's round at 400 (the user, 2026-12-10)", () => {
+    expect([PLASMA_SPEED, GUN_RANGE, RIFLE_SPEED]).toEqual([1000, 200, 400]);
+    expect(stepOf(launch(shooter())) * TICK_HZ).toBeCloseTo(1000, 9);
+    expect(stepOf(launch(shooter({ power: 5 }))) * TICK_HZ).toBeCloseTo(1000, 9);
     expect(stepOf(launch(shooter({ rifled: true }))) * TICK_HZ).toBe(400);
     // The katana's arc keeps its own.
     expect(stepOf(wave(shooter({ cut: 5 })))).toBeLessThan(PLASMA_STEP);
+  });
+
+  it('sweeps its whole step: a body or a thin wall inside one tick of flight stops it', () => {
+    // 16.7 m a tick: a foe and a 5 cm wall both lie inside the first step from the eye.
+    expect(PLASMA_STEP).toBeGreaterThan(16);
+    const f = foe(8);
+    const b = launch(shooter());
+    expect(fly(flat, b, PLASMA_STEP, [f])).toBe(f);
+    expect([b.burst, b.x]).toEqual([true, expect.closeTo(8 - PLAYER_R - PLASMA_R, 9)]);
+    const thin = walled(wall(10, 10.05));
+    const c = launch(shooter());
+    expect(fly(thin, c, PLASMA_STEP, [foe(12)])).toBeUndefined();
+    expect([c.burst, c.x]).toEqual([true, expect.closeTo(10 - PLASMA_R, 9)]);
   });
 
   it('hits an enemy in front, at the eye height of the look', () => {

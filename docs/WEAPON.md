@@ -1325,3 +1325,31 @@ Rule / Detail
   view, as keys; `body/flak-hand.ts` the left hand's. The flash and the smoke are
   soft sprites of the rocket launcher's store (`beams/flak.ts`), the flash's heart
   drawn with the own gun (`blaze.ts`); one barrel kicks and flashes less than both.
+
+## Marksman weapons: the slow pistol, the one-shot bow and harpoon (the user, 2026-12-10)
+
+The plasma pistol (every class's) became a slow, very precise, long-range weapon, and the ninja's
+bow and the Hunter's harpoon one-shot kills that sever what they hit.
+
+- Pistol (`src/shared/constants/guns.ts`): `GUN_COOLDOWN` 15 ticks, 4 shots a second (7 before).
+  `cool` has 4 bits on the wire, so 15 is the most; the wire format is unchanged. A plain shot
+  takes `PLASMA_HP` (2, 1 before), a charged ball `PLASMA_HP` times its strength, the Hunter's
+  pistol 1.5 times that: about the same damage a second, and a full charge puts any foe with no
+  armour down again. Hulls take the same. `PLASMA_SPEED` 1000 m/s (16.7 m a tick), apart from
+  `RIFLE_SPEED`, which keeps 400; `GUN_RANGE` 200 m (80 before). `fly()` sweeps a whole tick's
+  step against the brushes and the bodies, so the fast ball goes through no body or thin wall.
+  The shoulder cannon keeps the old 80 m lock range (`HUNTER_LASER_RANGE`) and its laser's look
+  its old speed.
+- The burst (G): still `BURST` shots half the cooldown apart (8 ticks), then
+  `min(15, 2 * cool)`: 15 ticks, the wire's most. Held on G it fires about 5.8 shots a second,
+  more than the 4 of held FIRE (before: 8.2 and 8.6).
+- Bow (`src/shared/ninja/constants.ts`): every arrow, tap, half or full draw, takes `Infinity`
+  (`ARROW_HP`): harm() lets it through any armour, super armour, double damage or class share,
+  so any foe goes down. The draw still sets the arrow's speed. `ARROW_RANGE` 250 m (120 before).
+- Harpoon: `HARPOON_HP` `Infinity` (99 before), `HARPOON_RANGE` 250 m (90 before).
+- Severing (`pieceOf()` in `src/shared/survival/limbs.ts`, called from `room/shots.ts`): an arrow
+  or a harpoon that puts a foe down sets `PlayerState.lost` to the head or the limb it hit, as a
+  katana cut does, or `LIMB.NONE` for a hit on the torso (the chest band within `ARM_SIDE` of the
+  body's axis; further out it is an arm). On any class. The harpoon no longer shreds the body;
+  the Hunter's pistol and shoulder cannon still do. The clients draw the piece severed for a man
+  or a Hunter, and burst at a raw stump for a xenomorph, as for a katana cut.

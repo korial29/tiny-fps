@@ -29,12 +29,14 @@ describe('the gun, predicted', () => {
     pred.you(0);
     pred.snapshot(shown({ ammo: 10, shots: 254 }), 0);
     const seen: number[] = [];
-    for (let k = 0; k < 18; k++) {
+    for (let k = 0; k < 34; k++) {
       pred.step(tapping(k));
       seen.push(pred.me(1)!.shots);
     }
-    // Shots 254 -> 255 -> 0 -> 1, on the releases of steps 1, 9 and 17.
-    expect(seen.flatMap((v, k) => (v !== (seen[k - 1] ?? 254) ? [k] : []))).toEqual([1, 9, 17]);
+    // Shots 254 -> 255 -> 0 -> 1, on the releases of steps 1, 17 and 33: GUN_COOLDOWN 15 (the
+    // user, 2026-12-10), as the host's strike() paces them.
+    expect(GUN_COOLDOWN).toBe(15);
+    expect(seen.flatMap((v, k) => (v !== (seen[k - 1] ?? 254) ? [k] : []))).toEqual([1, 17, 33]);
     expect(pred.me(1)).toMatchObject({ ammo: 7, cool: GUN_COOLDOWN, shots: 1 });
   });
 
@@ -54,17 +56,17 @@ describe('the gun, predicted', () => {
     const pred = createPredictor(world);
     pred.you(0);
     pred.snapshot(shown({ ammo: 10, shots: 0 }), 0);
-    for (let k = 0; k < 20; k++) {
+    for (let k = 0; k < 36; k++) {
       pred.step(tapping(k));
     }
     expect(pred.me(1)).toMatchObject({ ammo: 7, shots: 3 });
-    // The host applied the first 8 inputs (ack 7): one shot, on the release of step 1, and the
-    // cooldown down to 1. 12 are left to replay: shots on steps 9 and 17, and the cooldown 2 steps
+    // The host applied the first 16 inputs (ack 15): one shot, on the release of step 1, and the
+    // cooldown down to 1. 20 are left to replay: shots on steps 17 and 33, and the cooldown 2 steps
     // into its run.
-    pred.snapshot(shown({ ammo: 9, shots: 1, cool: 1 }, 7), 50);
+    pred.snapshot(shown({ ammo: 9, shots: 1, cool: 1 }, 15), 50);
     expect(pred.me(1)).toMatchObject({ ammo: 7, shots: 3, cool: GUN_COOLDOWN - 2 });
     // The host and the shots it did not predict: a snapshot with fewer shots wins.
-    pred.snapshot(shown({ ammo: 8, shots: 2, cool: GUN_COOLDOWN - 1 }, 19), 100);
+    pred.snapshot(shown({ ammo: 8, shots: 2, cool: GUN_COOLDOWN - 1 }, 35), 100);
     expect(pred.me(1)).toMatchObject({ ammo: 8, shots: 2 });
   });
 

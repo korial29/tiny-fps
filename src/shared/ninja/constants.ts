@@ -10,7 +10,6 @@
 //   on G. Both fly as grenades (Ball.power NADE), the smoke bomb with Ball.smoke.
 // A projectile's kind is its Ball.power, past the Hunter's (DISK_RETURN) and under bit 6 (a
 // grenade's flag on the wire). No DOM, no Node API.
-import { HP_MAX } from '../constants/health';
 
 /** Ball.power of a shuriken. */
 export const SHURIKEN = 11;
@@ -54,9 +53,16 @@ export const SHURIKEN_HP = 2;
  */
 export const ARROWS = 12;
 export const NOCK_TICKS = 30;
-export const ARROW_HP: readonly number[] = [2, 4, HP_MAX];
+/**
+ * Every arrow, at any draw, puts any foe down, through any armour, super armour, class share or
+ * double damage (the user, 2026-12-10: Infinity goes through all of them in harm(); it was 2, 4 and
+ * HP_MAX), and takes off the head or the limb it hits, nothing for the chest (pieceOf()). The draw
+ * still sets how fast it flies.
+ */
+export const ARROW_HP: readonly number[] = [Infinity, Infinity, Infinity];
 export const ARROW_SPEED: readonly number[] = [70, 110, 160];
-export const ARROW_RANGE = 120;
+/** 250 m since the user, 2026-12-10 (120 before). */
+export const ARROW_RANGE = 250;
 
 /**
  * The kusarigama's hook, on SPECIAL (hook.ts, room/hook.ts). Its weighted chain flies HOOK_RANGE

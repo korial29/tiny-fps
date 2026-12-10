@@ -16,6 +16,7 @@ import {
   RAIL_MAX,
   RAIL_SPEND,
   RAIL_RELOAD,
+  PLASMA_HP,
 } from '../constants/guns';
 import { HP_MAX } from '../constants/health';
 import { STRIKE, powerOf, step } from '../gun';
@@ -49,11 +50,12 @@ describe('the trigger', () => {
       0,
       GUN_COOLDOWN,
     ]);
-    expect(GUN_COOLDOWN).toBe(7);
+    // 4 shots a second, a slow and precise pistol (the user, 2026-12-10: 7 before).
+    expect(GUN_COOLDOWN).toBe(15);
     // Tapping on, every other step: a press in the cooldown charges nothing, so the next shot is
-    // the first release after it, 8 steps on.
+    // the first release after it, 16 steps on.
     const p2 = armed();
-    expect(taps(p2, 30)).toEqual([1, 9, 17, 25]);
+    expect(taps(p2, 60)).toEqual([1, 17, 33, 49]);
     expect([p2.ammo, p2.shots]).toEqual([AMMO_MAX - 4, 4]);
   });
 
@@ -67,8 +69,10 @@ describe('the trigger', () => {
     // Let go: one ball of the full strength, CHARGE_MAX shots spent.
     expect(go(p, 0)).toBe(true);
     expect([p.power, p.ammo, p.shots, p.charge]).toEqual([CHARGE_MAX, AMMO_MAX - CHARGE_MAX, 1, 0]);
-    // Since HP_MAX went to 8 (the user, 2026-11-14) a full charge no longer puts a fresh foe down.
+    // Since HP_MAX went to 8 (the user, 2026-11-14) a full charge no longer put a fresh foe down;
+    // at PLASMA_HP a shot (the user, 2026-12-10) it does again.
     expect(CHARGE_MAX).toBeLessThan(HP_MAX);
+    expect(CHARGE_MAX * PLASMA_HP).toBeGreaterThanOrEqual(HP_MAX);
   });
 
   it('grows the strength with the charge: 1 under CHARGE_TAP, CHARGE_MAX at CHARGE_TICKS, never back', () => {

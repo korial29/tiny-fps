@@ -39,13 +39,13 @@ describe('the rack', () => {
 
   it('gives nothing while he stays and fires, and fills again each time he leaves and comes back', () => {
     const p = at5();
-    // 13 taps' shots in 100 steps, from the one fill.
-    expect(taps(p, 100, 0, racked)).toHaveLength(13);
-    expect([p.shots, p.ammo]).toEqual([13, AMMO_MAX - 13]);
+    // 7 taps' shots in 100 steps (one each 16: GUN_COOLDOWN 15, the user 2026-12-10), from the one fill.
+    expect(taps(p, 100, 0, racked)).toHaveLength(7);
+    expect([p.shots, p.ammo]).toEqual([7, AMMO_MAX - 7]);
     // Out of the circle and back in.
     p.x = 5 + RACK_R + 0.5;
     go(p, 0, EAST, 0, racked);
-    expect([p.rack, p.ammo]).toEqual([false, AMMO_MAX - 13]);
+    expect([p.rack, p.ammo]).toEqual([false, AMMO_MAX - 7]);
     p.x = 5;
     go(p, 0, EAST, 0, racked);
     expect([p.rack, p.ammo]).toEqual([true, AMMO_MAX]);

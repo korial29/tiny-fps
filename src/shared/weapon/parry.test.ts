@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EAST, GUN, SWORD, match } from '../../../test/weapon';
 import type { Peer } from '../../../test/weapon';
 import { HP_MAX } from '../constants/health';
+import { PLASMA_HP } from '../constants/guns';
 import { RUN_SPEED, SNAP_EVERY } from '../constants/core';
 import { PARRY, PARRY_SIDE, PARRY_WIDE } from '../constants/blade';
 import { ROLE } from '../kit';
@@ -28,7 +29,7 @@ describe('the ninja’s parry', () => {
       m.put(m.bob, 10, 0, { ...SWORD, wield: true, yaw, ...keep(m.bob), ...over });
       m.fire(m.cy);
       parried += m.state(m.bob).hp === HP_MAX ? 1 : 0;
-      back += HP_MAX - m.state(m.cy).hp;
+      back += (HP_MAX - m.state(m.cy).hp) / PLASMA_HP;
     }
     return { m, parried, back };
   };
@@ -42,7 +43,7 @@ describe('the ninja’s parry', () => {
   it('sends a parried ball along his look, his own, at the full strength of the shot', () => {
     const { m, parried, back } = volley(20, ROLE.NINJA);
     expect(back).toBeGreaterThan(0);
-    // A ball he sent back down the line to Cy took 1 hp, not the half of his guns; the others went wide.
+    // A ball he sent back down the line to Cy took PLASMA_HP, not the half of his guns; the others went wide.
     expect(back).toBeLessThanOrEqual(parried);
     expect(m.state(m.bob).hits).toBe(back);
     // The shooter counts the hits that landed, not the ones the blade met.
@@ -120,7 +121,8 @@ describe('the ninja’s parry', () => {
     const seen = new Set<number>();
     for (let k = 0; k < 10; k++) {
       m.put(m.cy, 0, 0, { ...GUN, shots: m.state(m.cy).shots });
-      m.put(m.bob, 10, 0, { ...SWORD, wield: true, yaw: WEST, shots: m.state(m.bob).shots });
+      // 25 m off: at PLASMA_SPEED a ball sent straight back flies two ticks, a snapshot's.
+      m.put(m.bob, 25, 0, { ...SWORD, wield: true, yaw: WEST, shots: m.state(m.bob).shots });
       m.ticks(SNAP_EVERY);
       m.tap(m.cy);
       for (let t = 0; t < 40; t++) {

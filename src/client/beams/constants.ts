@@ -77,7 +77,8 @@ export const LIT = 4;
 export const [RAY, RAYS, SKY, SPREAD, BORE] = [1.4, 4, 380, 70, 2.2];
 /**
  * The shoulder cannon's shot (the user, 2026-11-23: a laser like the pistol's): a red ball the
- * pistol's size that flies from the muzzle at PLASMA_SPEED, its trail growing to TRAIL, and bursts
+ * pistol's size that flies from the muzzle at RIFLE_SPEED (the pistol's old speed, kept when it
+ * grew to 1000 m/s, the user 2026-12-10), its trail growing to TRAIL, and bursts
  * where it ends. The host has already dealt its hit; this only shows it.
  */
 export const CANNON_TRAIL = 1.2;

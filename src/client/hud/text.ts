@@ -4,7 +4,6 @@ import { NADE_HP, NADE_R } from '../../shared/constants/guns';
 import { DEATHMATCH_TIME, FRAG_LIMIT } from '../../shared/deathmatch';
 import { XENO_HP } from '../../shared/constants/health';
 import {
-  ARROW_HP,
   BOMB_CHARGE,
   GRAPPLE,
   HOOK_CUT,
@@ -53,7 +52,7 @@ export const ROLES: [name: string, pros: string, cons: string, where: string][] 
   ],
   [
     'Ninja',
-    `20 % faster, higher jumps, 2× wall-run time, 3 dashes. Slot 1 is his katana, which cuts twice as fast; between swings it parries ${Math.round(PARRY * 100)} % of frontal shots even on the run, deflecting ${Math.round(PARRY_WIDE * 100)} % of parries sideways and the rest toward the aim. He finds his own weapons on the racks: slot 2 shuriken (${SHURIKEN_HP} HP each, hold to throw a stream, G throws ${SHURIKEN_FAN} in a line), slot 3 a yumi bow (hold to draw: ${ARROW_HP.join(', ')} HP as it is drawn; hold G or right click to zoom), slot 4 a kusarigama (a chain sickle: hold to whirl it round him, ${REAP.hp} HP at once, then each ${REAP.ticks / TICK_HZ} s, to every enemy within ${REAP.reach} m; G or right click hooks the first enemy within ${HOOK_RANGE} m, ${HOOK_HP} HP, makes him drop the flag and pulls him onto the sickle, ${HOOK_CUT.hp} HP; a wall or a roof within ${GRAPPLE.range} m pulls him there instead, each ${GRAPPLE.cool / TICK_HZ} s, not with the flag: jump to let go), slot 5 bombs that explode on impact (${NADE_HP} HP at the centre, less up to ${NADE_R} m away, the thrower too; a click throws one, hold to throw it further, up to ${BOMB_CHARGE / TICK_HZ} s; G throws a smoke bomb that hides everyone inside, from the bots too, held the same way).`,
+    `20 % faster, higher jumps, 2× wall-run time, 3 dashes. Slot 1 is his katana, which cuts twice as fast; between swings it parries ${Math.round(PARRY * 100)} % of frontal shots even on the run, deflecting ${Math.round(PARRY_WIDE * 100)} % of parries sideways and the rest toward the aim. He finds his own weapons on the racks: slot 2 shuriken (${SHURIKEN_HP} HP each, hold to throw a stream, G throws ${SHURIKEN_FAN} in a line), slot 3 a yumi bow (hold to draw: any arrow puts a foe down and severs the head or limb it hits, a fuller draw flies faster; hold G or right click to zoom), slot 4 a kusarigama (a chain sickle: hold to whirl it round him, ${REAP.hp} HP at once, then each ${REAP.ticks / TICK_HZ} s, to every enemy within ${REAP.reach} m; G or right click hooks the first enemy within ${HOOK_RANGE} m, ${HOOK_HP} HP, makes him drop the flag and pulls him onto the sickle, ${HOOK_CUT.hp} HP; a wall or a roof within ${GRAPPLE.range} m pulls him there instead, each ${GRAPPLE.cool / TICK_HZ} s, not with the flag: jump to let go), slot 5 bombs that explode on impact (${NADE_HP} HP at the centre, less up to ${NADE_R} m away, the thrower too; a click throws one, hold to throw it further, up to ${BOMB_CHARGE / TICK_HZ} s; G throws a smoke bomb that hides everyone inside, from the bots too, held the same way).`,
     'Takes none of the marine’s guns. No fists. Drawing the bow slows him down.',
     'City maps',
   ],
@@ -71,7 +70,7 @@ export const ROLES: [name: string, pros: string, cons: string, where: string][] 
   ],
   [
     'Hunter',
-    "Slot 1 has twin wrist blades, which slash and never thrust. Slot 2 is his pistol, as the marine's gun. Slot 3 unfolds the harpoon rifle: hold right click or G to zoom through its scope, left click fires. Each bolt deals 4 HP and reloads in 1.3 seconds. Slot 4 unfolds the shoulder cannon: each click fires a beam for 3 HP; keep a foe in its sight for 3 seconds to lock on and its shots home in. Slot 5 is his disc: left click throws it (3 HP) and it comes back like a boomerang. He spawns with the blades alone and finds the rest on the racks. No fists.",
+    "Slot 1 has twin wrist blades, which slash and never thrust. Slot 2 is his pistol, as the marine's gun. Slot 3 unfolds the harpoon rifle: hold right click or G to zoom through its scope, left click fires. Each bolt puts any foe down, severs the head or limb it hits, and reloads in 1.3 seconds. Slot 4 unfolds the shoulder cannon: each click fires a beam for 3 HP; keep a foe in its sight for 3 seconds to lock on and its shots home in. Slot 5 is his disc: left click throws it (3 HP) and it comes back like a boomerang. He spawns with the blades alone and finds the rest on the racks. No fists.",
     'Press V to cycle thermal vision and alien detection.',
     'Every map',
   ],

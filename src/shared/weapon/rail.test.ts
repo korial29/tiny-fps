@@ -14,6 +14,7 @@ import {
   RAIL_CAP,
   RING_COST,
   RING_R,
+  PLASMA_HP,
 } from '../constants/guns';
 import { HP_MAX } from '../constants/health';
 import { SNAP_EVERY } from '../constants/core';
@@ -236,20 +237,25 @@ describe('the pistol’s burst', () => {
     return at;
   };
 
-  it('fires BURST plain shots on one G, half the cooldown apart, then waits twice the cooldown', () => {
+  it('fires BURST plain shots on one G, half the cooldown apart, then waits twice the cooldown (15 at most)', () => {
     const m = match();
     m.put(m.cy, 0, 0, GUN);
-    m.put(m.bob, 10);
+    // Armour, so that the four balls leave him up.
+    m.put(m.bob, 10, 0, { armor: 3 });
     m.ticks(SNAP_EVERY);
     const gap = Math.ceil(GUN_COOLDOWN / 2);
+    // `cool` has 4 bits on the wire: since GUN_COOLDOWN is 15 (the user, 2026-12-10), the wait
+    // after a burst is 15, not twice the cooldown.
+    const wait = Math.min(15, 2 * GUN_COOLDOWN);
+    expect(wait).toBe(15);
     // G again on every step: a new burst only once the last one's cooldown has run.
-    const at = shots(m, m.cy, 2 * gap + 2 * GUN_COOLDOWN + 2, () => SPECIAL);
-    expect(at).toEqual([0, gap, 2 * gap, 2 * gap + 2 * GUN_COOLDOWN]);
+    const at = shots(m, m.cy, 2 * gap + wait + 2, () => SPECIAL);
+    expect(at).toEqual([0, gap, 2 * gap, 2 * gap + wait]);
     expect(BURST).toBe(3);
     expect(m.state(m.cy)).toMatchObject({ ammo: AMMO_MAX - 4, burst: BURST - 1 });
     m.land();
-    // Each ball is a plain one: 1 hp apiece.
-    expect(m.state(m.bob).hp).toBe(HP_MAX - 4);
+    // Each ball is a plain one: PLASMA_HP apiece, the armour's 3 first.
+    expect(m.state(m.bob).hp).toBe(HP_MAX + 3 - 4 * PLASMA_HP);
   });
 
   it('runs out with the battery, and does not start during a charge', () => {

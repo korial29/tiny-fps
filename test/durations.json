@@ -1,4 +1,5 @@
 {
+  "demo/lobby/rooms.test.ts": 0.1,
   "scripts/shots/shots.test.mjs": 0.1,
   "src/client/armor/armor.test.ts": 15.4,
   "src/client/armor/briefs.test.ts": 29.4,

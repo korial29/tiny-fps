@@ -3,6 +3,14 @@ import type { TinyFps } from '../src/client';
 import { localSocket } from '../src/local';
 import { MAPS } from '../src/shared/maps';
 import { MODES as MODE_KEYS, modeOf } from '../src/shared/mode';
+import { serverBrowser } from './lobby/browser';
+import { playCards } from './lobby/cards';
+import { ALLIES, BOTS, FEEL, FFA_BOTS, LEVELS, VERSUS } from './lobby/labels';
+import { PATHS, labelOf, titleOf } from './lobby/path';
+import type { Kind } from './lobby/path';
+import { chooseServer, createUrl, defaultTitle, joinUrl, roomId } from './lobby/rooms';
+import type { RoomRow } from './lobby/rooms';
+import { load, save } from './lobby/saved';
 import { MODES, modeCards } from './modes';
 import { createTheme } from './theme';
 
@@ -13,109 +21,56 @@ const q = new URLSearchParams(location.search);
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const form = $<HTMLFormElement>('form');
-const fields = form.elements as unknown as Record<'name' | 'url' | 'skill', HTMLInputElement> &
-  Record<'map' | 'bots' | 'mode' | 'game', RadioNodeList>;
+const fields = form.elements as unknown as Record<'name' | 'title' | 'skill', HTMLInputElement> &
+  Record<'map' | 'bots' | 'game', RadioNodeList>;
+/** The address typed under Advanced: empty means the automatic one. */
+const serverField = $<HTMLInputElement>('server');
+/** The game server: the link's, the typed one, the build's, else this page's host (rooms.ts). */
+const serverNow = () =>
+  chooseServer({
+    param: q.get('server'),
+    saved: serverField.value,
+    built: import.meta.env.VITE_SERVER,
+    location,
+  });
 const status = $('status');
-/** Shown while playing; the menu the rest of the time. */
 /** The menus' theme while the title page shows; the game plays its own. */
 const theme = createTheme($('menu'));
+/** Shown while playing; the menu the rest of the time. */
 const playing = (on: boolean) => {
   ['game', 'bar'].forEach(id => ($(id).hidden = !on));
   $('menu').hidden = on;
   theme.on(!on);
-};
-
-/** The last choices, so a return to the page starts where it was left. */
-const SAVED = 'tiny-fps-setup';
-type Setup = {
-  name: string;
-  map: string;
-  bots: string;
-  skill: string;
-  mode: string;
-  game: string;
-  url: string;
-};
-const load = (): Partial<Setup> => {
-  try {
-    return JSON.parse(localStorage.getItem(SAVED) ?? '{}') as Partial<Setup>;
-  } catch {
-    return {};
-  }
-};
-const save = () => {
-  try {
-    localStorage.setItem(
-      SAVED,
-      JSON.stringify({
-        name: fields.name.value.trim(),
-        map: fields.map.value,
-        bots: fields.bots.value,
-        skill: fields.skill.value,
-        mode: fields.mode.value,
-        game: fields.game.value,
-        url: fields.url.value,
-      } satisfies Setup),
-    );
-  } catch {
-    // No storage (a private window): the page still works, it just forgets.
+  if (on) {
+    games.stop();
   }
 };
 
-/** The bots' levels, `Rules.botSkill` 0 to 7 (bot.ts's `personaOf()`), and what they mean in a fight. */
-const LEVELS = [
-  'Novice',
-  'Average',
-  'Experienced',
-  'Skilled',
-  'Adept',
-  'Masterful',
-  'Inhuman',
-  'Godlike',
-];
-const FEEL = [
-  'They are slow to react and aim badly.',
-  'They react in time and aim fairly.',
-  'They are quick and accurate, and often dash out of the way of a shot.',
-  'They react at once, aim true and dodge almost every shot.',
-];
-const BOTS: Record<string, string> = {
-  0: 'No bots: the teams are the people who join.',
-  4: 'Bots fill each team up to 2 players and make way when people join.',
-  8: 'Bots fill each team up to 4 players and make way when people join.',
-};
+/** Solo or multiplayer: each keeps its own last choices. */
+let kind: Kind = 'solo';
+/** The game's name follows the player's name until they type their own. */
+let titleAuto = true;
 
-/** Deathmatch has no sides: the bots are more players of the free for all, up to 4 or 8 in the room. */
-const FFA_BOTS: Record<string, [string, string]> = {
-  0: ['None', 'No bots: the players are the people who join.'],
-  4: ['3 bots', 'Bots fill the room up to 4 players and make way when people join.'],
-  8: ['7 bots', 'Bots fill the room up to 8 players and make way when people join.'],
-};
-
-/**
- * Survival has one side of people, so the same picks read as the allied bots beside you: a side of
- * 2 or of 4 (room/bots.ts, allies()), not two teams (the user, 2026-11-29).
- */
-const ALLIES: Record<string, [string, string]> = {
-  0: ['None', 'No bots: your side is the people who join.'],
-  4: ['1 bot', 'One allied bot fights beside you and makes way when someone joins.'],
-  8: ['3 bots', 'Three allied bots fight beside you and make way when people join.'],
-};
-const VERSUS: Record<string, string> = { 0: 'None', 4: '2 v 2', 8: '4 v 4' };
+const remember = () =>
+  save(kind, {
+    name: fields.name.value.trim(),
+    map: fields.map.value,
+    bots: fields.bots.value,
+    skill: fields.skill.value,
+    game: fields.game.value,
+    server: serverField.value,
+  });
 
 let game: TinyFps | undefined;
 
-/** The hints, the server URL and the summary under Play follow the choices, kept for the next visit. */
+/** The hints and the summary under Play follow the choices, kept for the next visit. */
 const sync = () => {
-  save();
-  const server = fields.mode.value == 'server';
-  $('url').hidden = !server;
-  // A server plays its own map (MAP) and fills with its own bots (BOTS, BOT_SKILL): the choices
-  // here do nothing.
-  ($('maps') as HTMLFieldSetElement).disabled = server;
-  ($('bots') as HTMLFieldSetElement).disabled = server;
-  // A server plays its own game (MODE) too.
-  ($('games') as HTMLFieldSetElement).disabled = server;
+  remember();
+  const multi = kind == 'multi';
+  $('title-field').hidden = !multi;
+  fields.title.disabled = !multi;
+  $('tab-hint').hidden = multi;
+  $('join').textContent = multi ? 'Create game' : 'Play';
   const title = MODES.find(m => m.key == fields.game.value)!.name;
   const survival = fields.game.value == 'survival';
   const ffa = fields.game.value == 'deathmatch';
@@ -132,22 +87,13 @@ const sync = () => {
   fields.skill.disabled = none;
   const level = LEVELS[+fields.skill.value];
   $('skill-name').textContent = level;
-  $('bots-hint').textContent = server
-    ? 'Set by the server.'
-    : none
-      ? survival
-        ? ALLIES[0][1]
-        : ffa
-          ? FFA_BOTS[0][1]
-          : BOTS[0]
-      : `${survival ? ALLIES[fields.bots.value][1] : ffa ? FFA_BOTS[fields.bots.value][1] : BOTS[fields.bots.value]} ${FEEL[+fields.skill.value >> 1]}`;
-  $('mode-hint').textContent = server
-    ? 'Join a tiny-fps server. It picks the map and the bots.'
-    : survival
-      ? 'Open this page in another tab to join your side.'
+  $('bots-hint').textContent = none
+    ? survival
+      ? ALLIES[0][1]
       : ffa
-        ? 'Open this page in another tab to join the free for all.'
-        : 'Open this page in another tab to join the other team.';
+        ? FFA_BOTS[0][1]
+        : BOTS[0]
+    : `${survival ? ALLIES[fields.bots.value][1] : ffa ? FFA_BOTS[fields.bots.value][1] : BOTS[fields.bots.value]} ${FEEL[+fields.skill.value >> 1]}`;
   const bots = none
     ? 'no bots'
     : survival
@@ -155,15 +101,30 @@ const sync = () => {
       : ffa
         ? FFA_BOTS[fields.bots.value][0].replace('bot', `${level.toLowerCase()} bot`)
         : `${level.toLowerCase()} bots ${VERSUS[fields.bots.value]}`;
-  $('summary').textContent = server
-    ? `On ${fields.url.value || 'a server'}`
-    : `${MAPS[fields.map.value].name} · ${title.toLowerCase()} · ${bots}`;
+  $('summary').textContent =
+    `${MAPS[fields.map.value].name} · ${title.toLowerCase()} · ${bots}` + '';
 };
 
-const join = () => {
-  const name = fields.name.value.trim();
-  const server = fields.mode.value == 'server';
-  const url = fields.url.value;
+const pick = <T extends string>(v: string | null | undefined, ok: T[], or: T): T =>
+  ok.includes(v as T) ? (v as T) : or;
+
+/** The fields take the last choices of the way to play (`k`), or its defaults: solo has bots, multiplayer none. */
+const apply = (k: Kind, link = false) => {
+  const was = load(k);
+  const q = link ? new URLSearchParams(location.search) : new URLSearchParams();
+  fields.game.value = pick(q.get('game') ?? was.game, [...MODE_KEYS], 'ctf');
+  fields.map.value = pick(q.get('map') ?? was.map, Object.keys(MAPS), 'highline');
+  fields.bots.value = pick(q.get('bots') ?? was.bots, ['0', '4', '8'], k == 'solo' ? '4' : '0');
+  fields.skill.value = pick(
+    q.get('skill') ?? was.skill,
+    ['0', '1', '2', '3', '4', '5', '6', '7'],
+    '4',
+  );
+  serverField.value = was.server ?? '';
+};
+
+/** Plays: a local room, or the server at `url`. */
+const start = (options: { url: string } | { local: true }, text: string) => {
   const map = fields.map.value;
   const bots = +fields.bots.value;
   const mode = modeOf(fields.game.value);
@@ -172,17 +133,17 @@ const join = () => {
   // A local room per map picked and per build of the page: a tab left open on another map, or on
   // an older build, hosted the one room there was, and its map and its rules won over the choice
   // made here (the user, 2026-11-11: always Tranquility whatever I pick). A server has its own
-  // map (MAP) and its bots (BOTS). In a game, the host picks the next map. The character is the
+  // map and its bots, from the creator's URL. In a game, the host picks the next map. The character is the
   // game's title screen's to pick (the user, 2026-11-14); ?body=1 still starts as the woman.
   game = tinyFps($('game'), {
-    name,
+    name: fields.name.value.trim(),
     map,
     mode,
     body: q.get('body') == '1' ? 1 : 0,
     // The character screen first, the map loading after its Start (the user, 2026-11-24); ?cast=0 skips it.
     cast: q.get('cast') != '0',
-    ...(server
-      ? { url }
+    ...('url' in options
+      ? { url: options.url }
       : {
           socket: localSocket(`demo-${mode}-${map}-${bots}-${botSkill}-${__BUILD__}`, {
             map,
@@ -192,7 +153,7 @@ const join = () => {
           }),
         }),
   });
-  status.textContent = server ? `Playing on ${url}` : 'Playing locally';
+  status.textContent = text;
   const bar = $('bar');
   bar.classList.toggle('cast', q.get('cast') != '0');
   game.on('start', () => bar.classList.remove('cast'));
@@ -201,36 +162,110 @@ const join = () => {
   game.on('quit', leave);
 };
 
+/** The Settings step's button: plays solo, or creates the room on the server. */
+const submit = () => {
+  if (kind == 'solo') {
+    start({ local: true }, 'Playing locally');
+    return;
+  }
+  const server = serverNow();
+  const title = fields.title.value.trim();
+  const url = createUrl(server, roomId(title), {
+    title,
+    map: fields.map.value,
+    mode: fields.game.value,
+    bots: +fields.bots.value,
+    botSkill: +fields.skill.value,
+  });
+  start({ url }, `Playing on ${server}`);
+};
+
+/** A Join of the list: the room plays its own map, mode and bots. */
+const joinRoom = (room: RoomRow, server: string) => {
+  const dialog = $<HTMLDialogElement>('join-dialog');
+  $('join-title').textContent = room.title;
+  $('join-info').textContent =
+    `${MODES.find(m => m.key == room.mode)?.name ?? room.mode} · ${MAPS[room.map]?.name ?? room.map} · ${room.players}/${room.max} players`;
+  const name = $<HTMLInputElement>('join-name');
+  name.value = fields.name.value;
+  pending = () => {
+    fields.name.value = name.value.trim();
+    remember();
+    start({ url: joinUrl(server, room.id) }, `Playing on ${server}`);
+  };
+  dialog.showModal();
+  name.select();
+};
+/** What the join panel's Play does: set when a Join opens it. */
+let pending: (() => void) | undefined;
+
+const games = serverBrowser({
+  server: serverNow,
+  address: serverField,
+  list: $('rooms') as HTMLUListElement,
+  note: $('rooms-note'),
+  text: $('rooms-text'),
+  detail: $('rooms-detail'),
+  // Nothing to create a game on when the server does not answer.
+  reachable: ok => ($<HTMLButtonElement>('create').disabled = !ok),
+  refresh: $<HTMLButtonElement>('refresh'),
+  join: joinRoom,
+});
+
 /**
- * The title page's three steps (the user, 2026-11-30): the game mode on cards of its own, then the
- * map, then the settings and Play. Each step is a history entry, so the browser's Back goes a step
- * back.
+ * The title page's steps (the user, 2026-11-30): the game mode on cards of its own, then the
+ * map, then the settings and Play; multiplayer lists the games first (lobby/path.ts). Each step
+ * is a history entry, so the browser's Back goes a step back.
  */
-const STEPS = ['mode', 'map', 'setup'] as const;
-const TITLES = ['Select your game mode!', 'Select the map!', 'Set up your game!'];
-/** The step on screen, 0 to 2. */
-const at = (): number => history.state?.step ?? 0;
+const at = (): number => history.state?.n ?? 0;
+const wayOf = (): Kind => history.state?.kind ?? 'solo';
 /** The step the page opened on: the history holds no entry before it. */
 let first = 0;
-const step = (n: number) => {
-  $('modes').hidden = n != 0;
-  form.hidden = n == 0;
-  form.dataset.step = `${n}`;
-  $('keys').hidden = n != 2;
-  STEPS.forEach((s, i) => $(`step-${s}`).classList.toggle('on', i == n));
-  $('step-title').textContent = TITLES[n];
+const step = (n: number, way: Kind) => {
+  if (way != kind) {
+    kind = way;
+    apply(kind);
+  }
+  const path = PATHS[kind];
+  const id = path[n];
+  $('play').hidden = id != 'play';
+  $('lobby').hidden = id != 'games';
+  $('modes').hidden = id != 'mode';
+  form.hidden = id != 'map' && id != 'setup';
+  form.dataset.step = id;
+  $('keys').hidden = id != 'setup';
+  $('step-title').textContent = titleOf(kind, id);
+  form.dataset.way = kind;
+  $('steps').replaceChildren(
+    ...path.map((s, i) => {
+      const li = document.createElement('li');
+      li.classList.toggle('on', i == n);
+      const label = document.createElement('button');
+      label.type = 'button';
+      label.textContent = labelOf(kind, s);
+      // The earlier steps go back; the ones ahead are not links.
+      label.addEventListener('click', () => i < at() && back(i));
+      li.append(label);
+      return li;
+    }),
+  );
   // The buttons say the steps they go to, as the breadcrumb names them.
-  const name = (i: number) => (STEPS[i] ? $(`step-${STEPS[i]}`).textContent : '');
-  $('back').textContent = `← ${name(n - 1)}`;
-  $('next').textContent = `${name(n + 1)} →`;
-  for (const card of document.querySelectorAll<HTMLElement>('.mode-card')) {
+  $('back').textContent = `← ${path[n - 1] ? labelOf(kind, path[n - 1]) : ''}`;
+  $('next').textContent = `${path[n + 1] ? labelOf(kind, path[n + 1]) : ''} →`;
+  for (const card of document.querySelectorAll<HTMLElement>('.mode-card[data-game]')) {
     card.classList.toggle('last', card.dataset.game == fields.game.value);
   }
+  if (id == 'games') {
+    games.start();
+  } else {
+    games.stop();
+  }
+  sync();
 };
 /** Forward to step `n`, a history entry. */
-const ahead = (n: number) => {
-  history.pushState({ step: n }, '');
-  step(n);
+const ahead = (n: number, way: Kind = kind) => {
+  history.pushState({ n, kind: way }, '');
+  step(n, way);
   scrollTo(0, 0);
 };
 /** Back to the earlier step `n`: through the history while it has the entries. */
@@ -238,35 +273,68 @@ const back = (n: number) => {
   if (n >= first) {
     history.go(n - at());
   } else {
-    history.replaceState({ step: n }, '');
+    history.replaceState({ n, kind }, '');
     first = n;
-    step(n);
+    step(n, kind);
   }
 };
 const pickMode = (key: string) => {
   fields.game.value = key;
-  sync();
-  ahead(1);
+  ahead(at() + 1);
 };
+// The way picked brings its own last choices (step() applies them); the name stays.
+playCards($('play'), way => ahead(1, way));
 modeCards($('modes'), pickMode);
 $('back').addEventListener('click', () => back(at() - 1));
-$('next').addEventListener('click', () => ahead(2));
-// The breadcrumb's earlier steps go back too.
-$('crumb-mode').addEventListener('click', () => at() > 0 && back(0));
-$('crumb-map').addEventListener('click', () => at() > 1 && back(1));
-addEventListener('popstate', () => step(at()));
+$('next').addEventListener('click', () => ahead(at() + 1));
+$('create').addEventListener('click', () => ahead(at() + 1));
+$('join-cancel').addEventListener('click', () => $<HTMLDialogElement>('join-dialog').close());
+$('join-form').addEventListener('submit', () => {
+  pending?.();
+  pending = undefined;
+});
+addEventListener('popstate', () => step(at(), wayOf()));
 
 const leave = () => {
   game?.destroy();
   game = undefined;
   playing(false);
+  // The games list asks again.
+  step(at(), kind);
 };
 
-form.addEventListener('input', sync);
-form.addEventListener('change', sync);
+form.addEventListener('input', e => {
+  if (e.target == fields.name) {
+    if (titleAuto) {
+      fields.title.value = defaultTitle(fields.name.value);
+    }
+  } else if (e.target == fields.title) {
+    titleAuto = false;
+  }
+  sync();
+});
+form.addEventListener('change', e => {
+  // An emptied game name goes back to following the player's.
+  if (e.target == fields.title && !fields.title.value.trim()) {
+    titleAuto = true;
+    fields.title.value = defaultTitle(fields.name.value);
+  }
+  sync();
+});
+serverField.placeholder = chooseServer({
+  param: q.get('server'),
+  built: import.meta.env.VITE_SERVER,
+  location,
+});
+serverField.addEventListener('input', sync);
+$('reset').addEventListener('click', () => {
+  serverField.value = '';
+  sync();
+  games.refresh();
+});
 form.addEventListener('submit', e => {
   e.preventDefault();
-  join();
+  submit();
 });
 $('leave').addEventListener('click', leave);
 // In play the frags and the radio's screen are top left: the bar goes to the bottom left then, and
@@ -284,30 +352,26 @@ for (const card of document.querySelectorAll('.map')) {
 }
 
 // ?name=…&mode=local|server&game=ctf|survival|deathmatch&map=highline|tranquility|landfall|seraphfall&body=0|1&bots=0|4|8&skill=0…7&url=… joins
-// right away;
-// without it, the choices of the last visit.
-const was = load();
-const pick = <T extends string>(v: string | null | undefined, ok: T[], or: T): T =>
-  ok.includes(v as T) ? (v as T) : or;
+// right away (mode=server joins exactly that url, anything else plays locally); without it, the
+// choices of the last visit.
+const direct = q.get('mode') == 'server' ? q.get('url') : null;
+const way: Kind = q.get('mode') == 'server' ? 'multi' : 'solo';
+kind = way;
+apply(way, true);
 fields.name.value =
-  q.get('name') ?? (was.name || `Player ${Math.floor(Math.random() * 900) + 100}`);
-fields.mode.value = pick(q.get('mode') ?? was.mode, ['local', 'server'], 'local');
-fields.game.value = pick(q.get('game') ?? was.game, [...MODE_KEYS], 'ctf');
-fields.map.value = pick(q.get('map') ?? was.map, Object.keys(MAPS), 'highline');
-fields.url.value = q.get('url') ?? was.url ?? fields.url.value;
-fields.bots.value = pick(q.get('bots') ?? was.bots, ['0', '4', '8'], '0');
-fields.skill.value = pick(
-  q.get('skill') ?? was.skill,
-  ['0', '1', '2', '3', '4', '5', '6', '7'],
-  '4',
-);
-sync();
-// A link that names the game opens on the maps; otherwise the modes come first.
-first = +(q.has('game') || q.has('name'));
-history.replaceState({ step: first }, '');
-step(first);
+  q.get('name') ??
+  (load(way).name || load('solo').name || `Player ${Math.floor(Math.random() * 900) + 100}`);
+fields.title.value = defaultTitle(fields.name.value);
+// A link that names the game opens on the maps; otherwise the first step shows.
+first = q.has('game') || q.has('name') ? PATHS[way].indexOf('map') : 0;
+history.replaceState({ n: first, kind: way }, '');
+step(first, way);
 if (q.has('name')) {
-  join();
+  if (direct) {
+    start({ url: direct }, `Playing on ${direct}`);
+  } else {
+    start({ local: true }, 'Playing locally');
+  }
 }
 
 // The classes' models and the weapons' code come in chunks of their own: asked for once the menu

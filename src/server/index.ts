@@ -1,12 +1,21 @@
+import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import { WebSocketServer } from 'ws';
 import { Room } from '../shared/room';
 import type { Conn, Rules } from '../shared/types';
+import { cleanTitle, listing, roomList } from './list';
+import type { RoomEntry } from './list';
 
 export interface ServeOptions {
-  /** Listen on this port (ignored when server is given). */
+  /**
+   * Listen on this port (ignored when server is given). The HTTP server serve creates answers
+   * `GET /rooms` with the games that have people in them (see list.ts).
+   */
   port?: number;
-  /** Attach to an existing HTTP server instead. */
+  /**
+   * Attach to an existing HTTP server instead. serve adds no listing there: mount
+   * `listing()` from list.ts on its 'request' event if you want `GET /rooms`.
+   */
   server?: Server;
   /**
    * Match rules; missing ones fall back to RULES. Either one set for every room, or a function
@@ -34,12 +43,15 @@ const roomName = (url: URL): string => {
  * server only when serve created it (`{ port }`).
  */
 export const serve = (opts: ServeOptions): (() => Promise<void>) => {
+  const rooms = new Map<string, RoomEntry>();
+  const own = opts.server
+    ? undefined
+    : createServer(listing(() => roomList(rooms))).listen(opts.port);
   const wss = new WebSocketServer({
-    ...(opts.server ? { server: opts.server } : { port: opts.port }),
+    server: opts.server ?? own,
     // Inputs are 12 bytes and joins under a hundred: anything bigger is abuse.
     maxPayload: 256,
   });
-  const rooms = new Map<string, { room: Room; conns: number }>();
 
   wss.on('connection', (ws, req) => {
     const url = new URL(req.url ?? '/', 'http://x');
@@ -49,6 +61,7 @@ export const serve = (opts: ServeOptions): (() => Promise<void>) => {
     const entry = rooms.get(name) ?? {
       room: new Room(typeof opts.rules === 'function' ? opts.rules(name, url) : opts.rules),
       conns: 0,
+      title: cleanTitle(url.searchParams.get('title'), name),
     };
     const { room } = entry;
     if (!entry.conns++) {
@@ -87,6 +100,12 @@ export const serve = (opts: ServeOptions): (() => Promise<void>) => {
       wss.clients.forEach(ws => ws.terminate());
       rooms.forEach(({ room }) => room.stop());
       rooms.clear();
-      wss.close(err => (err ? reject(err) : resolve()));
+      wss.close(err => {
+        if (!own) {
+          return err ? reject(err) : resolve();
+        }
+        own.closeAllConnections();
+        own.close(e => (err || e ? reject(err ?? e) : resolve()));
+      });
     }));
 };

@@ -53,6 +53,19 @@ on the top model that fans out pays the top price on every branch.
   Brief it with one defect and a measurable target; that cut a run from
   300-450 tool calls to about 60. Rendering, GIFs, measurements and
   montages that need no judgment go to sonnet.
+- Pick the sculpt route by the work (measured on the xeno, 2026-12-10):
+  - A shape to make or rework (abs, hands, volumes): the `sculptor` alone, one
+    defect a brief, 2 or 3 passes at most (40-80k tokens a lot).
+  - A tweak held by numbers (a joint's place, an angle, a proportion): the
+    `sculpt-loop` workflow (`.claude/workflows/sculpt-loop.js`): a sonnet
+    maker, a script gate on `pose-report --measure --targets`, an opus
+    critic on the pictures; 3 rounds and about 300k tokens at most. It
+    failed on the abs (640k, no clean round): its fast maker guesses shapes.
+  - A new silhouette (a creature, a vehicle, a helmet): a blockout or a
+    reference picture first, then the `sculptor`.
+- Every sculpt brief gives the measures that must not move
+  (`pose-report --measure` names with a tolerance) and a fixed base commit
+  for the renders, never `master`, which moves.
 - The main session orchestrates: it plans, briefs, judges results and decides.
   It hands the heavy reading and writing to subagents instead of doing them
   itself.

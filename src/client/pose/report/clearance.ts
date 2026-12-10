@@ -54,12 +54,33 @@ interface Patch {
   rimEdges: Set<string>;
 }
 
+/** The joints other than `a` and `b` that some vertex of each of the two parts is tied to. */
+const bridges = (s: Skin, a: number, b: number): number[] => {
+  const tied = [new Set<number>(), new Set<number>()];
+  for (let i = 0; i < s.w.length; i++) {
+    const k = [a, b].indexOf(owner(s, i));
+    for (const [j, w] of [
+      [s.j[i * 2], 1 - s.w[i]],
+      [s.j[i * 2 + 1], s.w[i]],
+    ]) {
+      if (k >= 0 && w > CLEARANCE.tied && j != a && j != b) {
+        tied[k].add(j);
+      }
+    }
+  }
+  return [...tied[0]].filter(j => tied[1].has(j));
+};
+
 /**
- * Part `joint` of `s` less its skin tied to `other` (CLEARANCE.tied): the blend between two
- * neighbouring parts is both's and neither's surface.
+ * Part `joint` of `s` less its skin tied to `other` or to a joint both are tied to (bridges(),
+ * CLEARANCE.tied): the blend between two neighbouring parts is both's and neither's surface, and
+ * so is the blend through a third (the xenomorph's arm and chest through the collarbone: the
+ * arm's root sank 4 cm under the shoulder's cap in idle, hidden on the picture, 2026-12-10).
  */
 const patchOf = (s: Skin, joint: number, other: number): Patch => {
-  const mine = (i: number) => owner(s, i) == joint && weightOn(s, i, other) <= CLEARANCE.tied;
+  const off = [other, ...bridges(s, joint, other)];
+  const mine = (i: number) =>
+    owner(s, i) == joint && off.every(j => weightOn(s, i, j) <= CLEARANCE.tied);
   const verts: number[] = [];
   for (let i = 0; i < s.w.length; i++) {
     if (mine(i)) {

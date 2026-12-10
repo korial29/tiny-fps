@@ -70,7 +70,7 @@ describe('rig', () => {
     );
   });
 
-  it('gives the xenomorph the man's forearm (the user, 2026-12-09: normal hands, shorter arms), and leaves the man and the woman alone', () => {
+  it('gives the xenomorph the same forearm as the man (the user, 2026-12-09: normal hands, shorter arms), and leaves the man and the woman alone', () => {
     const forearm = (skeleton: number) => {
       const { pos } = solve(rest([0, 0, 0], 0, skeleton));
       const [a, b] = [pos[JOINT.FOREARM_R], pos[JOINT.HAND_R]];

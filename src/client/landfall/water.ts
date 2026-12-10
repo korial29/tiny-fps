@@ -3,7 +3,7 @@
 // pixel, compiled only into Landfall's program (glsl.ts). Their geometry is shore.ts' and
 // smoke.ts'. No DOM.
 import { FRAME, HULL, ZED } from '../../shared/beach';
-import { LIFT } from './data';
+import { LIFT, REFRACT } from './data';
 
 /** A number as a GLSL float literal, to seven significant digits. */
 const glf = (v: number) => {
@@ -26,6 +26,30 @@ export const CHOP = Array.from({ length: 7 }, (_, i) => {
 const wave = ({ k, dx, dz, speed, phase }: (typeof CHOP)[number], m: string) =>
   `gd+=vec2(${glf(dx)},${glf(dz)})*cos(dot(vec2(${glf(k * dx)},${glf(k * dz)}),w)-T*${glf(speed)}${phase < 0 ? '' : '+'}${glf(phase)})*(1.-smoothstep(.15,.6,${glf(k)}*pf))*${m};`;
 
+/**
+ * The chop's slope `gd` at the point `s` of the plan, `ds` metres from the eye, over `d` metres of
+ * water (GLSL, each an expression; `pf` the pixel's size there must be declared): the warped point
+ * `w`, CHOP's five longest waves, its two shortest within 18 m of the eye, fading out from 6 m (none
+ * when `ds` is null), and the chop calmed where the water is shallowest. WATER's normal and the bed's refraction (GRAIN)
+ * read the same waves, so the wobble follows the surface drawn over it.
+ */
+const SLOPE = (
+  s: string,
+  ds: string | null,
+  d: string,
+) => `vec2 w=${s}+1.5*vn(${s}*.09+T*.04),gd=vec2(0);
+${CHOP.slice(0, 5)
+  .map(v => wave(v, '.055'))
+  .join('')}
+${
+  ds === null
+    ? ''
+    : `if(${ds}<18.){float m=.04-.04*smoothstep(6.,18.,${ds});${CHOP.slice(5)
+        .map(v => wave(v, 'm'))
+        .join('')}}
+`
+}gd*=.35+.65*smoothstep(0.,.6,${d});`;
+
 /** How far under its sheet the waterline is at a point `q` of the plan, in GLSL: it comes and goes between 0 and 2 LIFT. */
 const SWASH = `${LIFT}+${LIFT}*sin(T*.55+q.y*.13+4.*vn(q*.05))`;
 
@@ -47,14 +71,7 @@ s=mix(s,vec3(1.22,1.2,1.17)*(.8+.3*max(dot(d,O),0.)),f*.9);}`;
  */
 export const WATER = (fog: string) => `{vec2 q=P.xz;float d=C.x-(${SWASH});if(d<0.)discard;
 float ds=length(P-E),pf=length(fwidth(q)),fz=${fog},fo;vec3 V=(E-P)/ds;
-vec2 w=q+1.5*vn(q*.09+T*.04),gd=vec2(0);
-${CHOP.slice(0, 5)
-  .map(v => wave(v, '.055'))
-  .join('')}
-if(ds<18.){float m=.04-.04*smoothstep(6.,18.,ds);${CHOP.slice(5)
-  .map(v => wave(v, 'm'))
-  .join('')}}
-gd*=.35+.65*smoothstep(0.,.6,d);
+${SLOPE('q', 'ds', 'd')}
 vec3 n=normalize(vec3(-gd.x,1,-gd.y));float fr=.02+.6*pow(clamp(1.-dot(n,V),0.,1.),5.);
 float fn=vn(q*1.7+vec2(T*.12,0))*vn(q*5.-vec2(T*.2,T*.07));
 fo=smoothstep(.03+.06*fn,0.,d)+smoothstep(.3,.55,fn+.3*sin(d*14.+T*.8+3.*vn(q*.3)))*(1.-smoothstep(.05,.4,d));
@@ -67,6 +84,22 @@ vec3 lw=e(X*max(O.y,0.)*sv+H[0]),r=reflect(-V,n);r.y=abs(r.y)+.25;r=normalize(r)
 vec3 sc=mix(vec3(.02,.42,.5),vec3(.004,.09,.3),1.-exp(-d*.18))*lw*(1.-tr.g*tr.g);
 vec3 c=(sc*(1.-fr)+(min(K1(r,0.),1.)+sv*X*.7*pow(max(dot(n,nz(O+V)),0.),600.))*fr)*(1.-fo)+fo*.9*lw;
 c=mix(c,F.rgb,fz);if(Vn>0)c=hv(c);o=vec4(c,1);return;}`;
+
+/**
+ * The bed under the water bent by the chop, at the start of GRAIN: `wl` the waterline's height and
+ * `dp` the depth under it, then the plan's point `q` moved by the slope of the waves where the view
+ * crosses the surface (`sq`, straight over the bed when looking down, further toward the eye at a
+ * glance), times the water's depth (REFRACT). The five long waves only: the two shortest (39 and
+ * 20 cm) bent the lookup more than their own length over half a metre of water, so the bed folded
+ * over itself in kinks. The bed's colour, bump, burn and caustics all read
+ * `q` after it, so they wobble together; nothing moves at the waterline, where `dp` is 0, nor where a
+ * pixel passes 5 to 10 cm, as the caustics fade.
+ */
+const [F0, F1] = REFRACT.FADE;
+const BENT = `if(y<.42){wl=${LIFT}-(${SWASH});dp=wl-y;
+if(dp>0.&&dp<${glf(F1)}&&pw<.1){float pf=pw,rh=min(dp,${glf(REFRACT.HOLD)})*(1.-smoothstep(${glf(F0)},${glf(F1)},dp))*(1.-smoothstep(.05,.1,pw));vec3 rv=normalize(E-P);
+vec2 sq=q+rv.xz*dp/max(rv.y,.2);${SLOPE('sq', null, 'dp')}
+q-=gd*${glf(REFRACT.BEND)}*rh;}}`;
 
 /** The middle of the hull's middle section and the nose's end, where the fire was hottest: x, metres. */
 const HOT = [(HULL.sections[1][0] + HULL.sections[1][1]) / 2, HULL.sections[2][1] - 2];
@@ -114,7 +147,8 @@ bw=mix(bw,gl,a);}}`;
  * Each noise is worked out only where its weight is not 0: the finest grain shows within a few
  * metres of the eye, and nothing is wet from 0.42 m over the water on.
  */
-export const GRAIN = `{vec2 q=P.xz;float y=P.y-${FRAME.water}.,f1=1.-smoothstep(.3,1.,pw*9.),f2=1.-smoothstep(.3,1.,pw*2.5);
+export const GRAIN = `{vec2 q=P.xz;float y=P.y-${FRAME.water}.,f1=1.-smoothstep(.3,1.,pw*9.),f2=1.-smoothstep(.3,1.,pw*2.5),wl=0.,dp=0.;
+${BENT}
 bw=y<.42?1.-smoothstep(.08,.3+.12*vn(q*.4),y):0.;
 float fo=smoothstep(${FRAME.trees + 4}.,${FRAME.trees + 10}.,q.x),rp=fo>=1.||f1<=0.?0.:sin((dot(q,vec2(.95,.3))+1.2*vn(q*.3))*18.)*smoothstep(.3,.7,vn(q*.07+5.))*f1*(1.-.6*bw)*(1.-fo);
 float dw=smoothstep(.4,1.6,y)*(1.-fo),gc=0.;
@@ -129,7 +163,7 @@ if(pw*420.<1.)gc+=(1.-smoothstep(.4,1.,pw*420.))*.13*gn(mat2(.8,-.6,.6,.8)*q*170
 c*=(1.+.2*gn(mat2(.6,.8,-.8,.6)*q*.13+9.))*(1.+.05*rp+(1.-fo)*gc);
 c*=mix(vec3(1),vec3(.52,.47,.4),bw);
 if(fo>0.){float m=.6*vn(q*.3+3.)+.4*vn(q*.9+8.);h+=fo*.05*vn(q*.9);c=mix(c,c*vec3(.82,.76,.66)*(1.-.3*smoothstep(.25,.85,m))*(1.+.06*f2*(vn(q*2.7)-.5)),fo);}
-if(y<.42){float wl=${LIFT}-(${SWASH}),dp=wl-y;
+if(y<.42){
 if(dp>0.&&dp<6.&&pw<.1){vec2 p=q+.7*vec2(gn(q*.7+T*.12),gn(q*.7+7.-T*.1));float k=9./(1.+30.*pw);
 lc=.22*(pow(max(1.-abs(gn(mat2(.8,.6,-.6,.8)*p*1.1+T*.14)),0.),k)+pow(max(1.-abs(gn(mat2(.4,-.92,.92,.4)*p*1.7-T*.17)),0.),k))*(1.-smoothstep(.04,.1,pw))*smoothstep(0.,.3,dp)*(1.-smoothstep(1.5,6.,dp));}
 bw*=(.35+.65*smoothstep(wl+.12,wl,y))*(1.-smoothstep(0.,.1,dp));}${CHAR}}`;

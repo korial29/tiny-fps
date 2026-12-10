@@ -242,7 +242,9 @@ const LAZY = {
   // (landfall/shader.ts, glsl.ts, water.ts; 54,479 B measured, the user, 2026-12-07).
   // 54,656 B: +128 B over 54,528 B; 54,529 B measured, +1 B is a compression side effect of the code
   // it shares with the slide pose (the user's agreement, 2026-12-08).
-  landfall: 54_656,
+  // 54,784 B: +128 B, the seabed refraction under the waves (landfall/water.ts; 54,706 B measured,
+  // the user, 2026-12-09).
+  landfall: 54_784,
   // Seraphfall's sculpture (seraph/, render/scenery/decor.ts decor()): the angel over the map's ghost brushes.
   // The user agreed to up to 45,568 B for this chunk (2026-11-30); 8,594 B as first built, 11,361 B
   // with the underwing, the curtain and the stair's collars (polish pass 2, 2026-12-01).

@@ -23,6 +23,7 @@ import {
   DELTOID_SIDES,
   DELTOID_TAPER,
   DELTOID_TIP,
+  DELTOID_SWING,
   DELTOID_TOP,
 } from './data/deltoid';
 
@@ -56,7 +57,7 @@ const ball = (lod: number, m: number): Baked => {
     const y = Math.cos(a) * R * (a > Math.PI / 2 ? DELTOID_DOWN : 1);
     const k = Math.sin(a) * (1 - DELTOID_TAPER * low);
     // The arm's share: the collarbone's at the top, all the arm's from its widest down.
-    const w = DELTOID_TOP + (1 - DELTOID_TOP) * soft(a / (Math.PI / 2));
+    const w = DELTOID_SWING * (DELTOID_TOP + (1 - DELTOID_TOP) * soft(a / (Math.PI / 2)));
     const spots = Array.from({ length: k > 1e-6 ? n : 1 }, (_, i) => {
       // Round from the front, outward positive (the skin's lofts' way).
       const q = (i * 2 * Math.PI) / n;

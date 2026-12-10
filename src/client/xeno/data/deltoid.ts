@@ -9,8 +9,12 @@
 
 /** Its radius over the joint, across. */
 export const DELTOID_R = 0.062;
-/** Its middle from the joint: out, up (negative: below), and back. */
-export const DELTOID_AT = [0.012, 0.018, 0.004];
+/**
+ * Its middle from the joint: out, up (negative: below), and back. 10 cm in from it (the user,
+ * 2026-12-10: "the shoulder shape was good, it only needed to move 10 cm further inward and melt
+ * into the mass"; 0.012 out before, the ball hung outside the trunk).
+ */
+export const DELTOID_AT = [-0.088, 0.018, 0.004];
 /** How much deeper than wide it is (front to back), and how much less it reaches inward. */
 export const DELTOID_DEEP = 1.2;
 export const DELTOID_IN = 0.75;
@@ -36,6 +40,19 @@ export const DELTOID_CREST = 0.25;
 export const DELTOID_CROWN = [0.75, 0.8];
 /** The arm's share of its top (the collarbone's the rest): it shrugs with the shoulder, the arm's below. */
 export const DELTOID_TOP = 0.55;
+/**
+ * And the share of that the arm keeps, now that the ball sits 10 cm in, over the trunk: all of it
+ * swung the ball through the chest with the arm (2026-12-10).
+ */
+export const DELTOID_SWING = 0.25;
 /** Its rows from its top to its point, and its sides round, per level of detail (far, near, eye, close). */
 export const DELTOID_ROWS = [5, 9, 0, 13];
 export const DELTOID_SIDES = [9, 18, 0, 36];
+/**
+ * Melted into the mass (the same words): a separate ball met the trunk at a crease, a hard line
+ * round it. graft() joins the two as a smooth union, a fillet GRAFT[0] wide (metres, on its own
+ * skeleton); the ball's shape away from it is left as it is.
+ */
+export const GRAFT = [0.05];
+/** The other surface's points round each one that give the plane it is measured from. */
+export const GRAFT_NEAR = 4;

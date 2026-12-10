@@ -170,6 +170,7 @@ describe('named crops', () => {
         expect(x + w).toBeLessThanOrEqual(1);
         expect(y + h).toBeLessThanOrEqual(1);
       }
+      expect(Object.keys(t.cams)).toEqual(expect.arrayContaining(['feet', 'feet-side']));
       expect(Object.keys(t.crops)).toEqual(['head', 'torso', 'hands', 'feet']);
     }
   });

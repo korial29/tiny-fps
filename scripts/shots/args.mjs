@@ -23,7 +23,8 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
   --file <path>         the file of the swept constant (default: the one file of src/ that declares it)
   --crop torso|hands|head|feet|x,y,w,h
                         every sheet cell shows this part of the frame, scaled up: a named part of a model's
-                        far/near/front/side/back cameras (cameras/model.mjs), or x,y,w,h fractions 0-1
+                        far/near/front/side/back cameras (cameras/model.mjs), or x,y,w,h fractions 0-1;
+                        \`feet\` there is the lowest band (soles cut): see the feet and feet-side cameras
   --overlay <png>       blend this picture over the branch cells (proportions against a reference)
   --overlay-alpha 0.4   its opacity
   --overlay-box x,y,w,h where the picture lies in the frame, fractions (default 0,0,1,1)

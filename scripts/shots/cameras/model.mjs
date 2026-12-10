@@ -20,6 +20,10 @@ export const modelCams = (view = {}) => {
     front: orbit(DISTANCES.near, 0),
     side: orbit(DISTANCES.near, 90),
     back: orbit(DISTANCES.near, 180),
+    // The soles and the ground, 0.7 m of frame low at 7 m, from ahead and from his left (--crop feet
+    // only takes the lowest band of the other cameras, which cut the soles). Not moved by `view`.
+    feet: { orbit: { away: 7, fov: 5.8, deg: 0, eye: 0.3, at: 0.3 } },
+    'feet-side': { orbit: { away: 7, fov: 5.8, deg: 90, eye: 0.3, at: 0.3 } },
     // His own eyes, looking down to his thighs and knees (a slide, a landing): the first person.
     fpdown: { fp: { pitch: -0.6, fov: 70 } },
     // His own eyes through a fixed mouse script (flicks left, right, up and down, each then still):

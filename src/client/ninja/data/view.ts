@@ -101,7 +101,7 @@ export const DRAW_HAND = {
   roll: 0.25,
   down: 0.5,
   loose: 1,
-  raise: 1.2,
+  raise: 0.9,
   from: [0.3, -1, 0] as Vec3,
   out: [0.6, -0.5, -0.8] as Vec3,
   ahead: [0, 0, -0.6] as Vec3,
@@ -172,13 +172,15 @@ export const [NOCK_OFF, HEAD_PAST] = [0.03, 0.07];
  * the limb tips forward. The right hand thrown back off the anchor; from the anchor until `anchor`.
  * And through the nock (its progress 0 to 1): back to the middle, the fetch, the bring, the lay; the
  * arrow shows in the hand past `shows`; the right hand leaves the bow with none left to nock.
+ * (2026-12-10: the limb's tip and the drop over 0.035 and 0.06 s snapped the bow in one frame from
+ * still to its fastest at the loose; over 0.07 and 0.1 s it follows through.)
  */
 export const BEATS = {
   lower: [0.12, 0.4],
-  drop: [0.06, 0.25, 0.55],
+  drop: [0.1, 0.25, 0.55],
   down: [0.12, 0.35],
   back: [0.5, 0.92],
-  tip: 0.035,
+  tip: 0.07,
   thrown: [0.04, 0.25, 0.5],
   anchor: 0.6,
   fetch: [0.04, 0.3],

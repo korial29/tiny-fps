@@ -17,7 +17,7 @@ import type { Vec3 } from '../mesh';
 import { inv } from '../body/constants';
 import { JOINT as J, mul, slerp, solve, turn as rotate } from '../rig';
 import type { Pose } from '../rig';
-import { bowed, drawn, frameOf, lifted, settle, turned } from './pose';
+import { bowed, drawn, frameOf, gather, lifted, settle, turned } from './pose';
 import { AIM_BEND, ARCHER } from './data/pose';
 import { chargeOf, reloadOf } from './eased';
 import type { Hold } from './pose';
@@ -212,7 +212,7 @@ export const bowView = (
   const t = me.reload ? 1 - reloadOf(me) / NOCK_TICKS : 1;
   // Up as he draws, a little past its place and back (settle()); after a loose it comes down at once.
   // After a loose it holds its aim a moment, the kick played out, then comes down.
-  // The raise gathers speed from rest (a jump of the bow's speed as the draw began read as a jerk).
+  // The raise gathers speed from rest (gather()): its speed jumping as the draw began read as a jerk.
   const r = span(charge, 0, VIEW.rise);
   const k = charge ? settle(r * r * (2 - r)) : ease(1 - span(loosed, B.lower[0], B.lower[1]));
   const aim = unit(sub(target, VIEW.anchor));
@@ -250,7 +250,7 @@ export const bowView = (
     ease(span(loosed, 0, B.thrown[0])) * (1 - ease(span(loosed, B.thrown[1], B.thrown[2])));
   const fetch = ease(span(t, B.fetch[0], B.fetch[1]));
   const bring = ease(span(t, B.bring[0], B.bring[1]));
-  const lay = settle(span(t, B.lay[0], B.lay[1]));
+  const lay = settle(gather(span(t, B.lay[0], B.lay[1])));
   // Just after the loose the hand starts from the anchor, where the full draw had it, not the string.
   const from = loosed < B.anchor ? VIEW.anchor : nock;
   const pinch = mix(

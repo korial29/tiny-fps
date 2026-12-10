@@ -70,6 +70,16 @@ export const settle = (x: number) => {
   return 1 + (c + 1) * v ** 3 + c * v ** 2;
 };
 
+/**
+ * `x` (0 to 1) gathering speed from rest, its speed 0 at 0 and 1 at 1: before settle(), whose own
+ * start is at speed, a move leaves its stage smoothly (2026-12-10, the user: the own view's draw cycle
+ * jerked at each stage's start).
+ */
+export const gather = (x: number) => {
+  const u = Math.min(Math.max(x, 0), 1);
+  return u * u * (2 - u);
+};
+
 /** The next arrow on its way to the string: `t` the nock's progress (0 to 1, 1 with none under way), `since` the seconds since the loose. */
 export interface Nocking {
   t: number;

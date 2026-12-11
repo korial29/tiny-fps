@@ -14,12 +14,12 @@ import type { ServerText } from '../protocol/text';
 import { Room } from '../room';
 import type { Player } from '../room/shared';
 import { EV, FLAG, KEY } from '../types';
-import type { Conn, Input, PlayerState, Rules } from '../types';
+import type { Conn, Input, PlayerState } from '../types';
 import { hidden } from '../world';
 import { DEATHMATCH_TIME, FFA, FRAG_LIMIT, PLAYER_COLORS } from '.';
+import { arena } from './deathmatch.setup';
 import { havensOf } from './havens';
 
-const arena = (rules: Partial<Rules> = {}) => new Room({ mode: 'deathmatch', ...rules });
 const ends = (c: { texts: ServerText[] }) => c.texts.filter(m => m.t === 'end');
 const gap = (a: PlayerState, b: PlayerState) => Math.hypot(a.x - b.x, a.z - b.z);
 const input = (seq: number, keys = 0): Input => ({ keys, yaw: 0, pitch: 0, seq, view: 0 });
@@ -247,23 +247,4 @@ describe('deathmatch: the spawns', () => {
     expect(respawns).toBe(1);
     expect(compared).toBeGreaterThan(DOWN_TICKS);
   });
-});
-
-describe('deathmatch: the bots', () => {
-  it.each(Object.keys(MAPS))(
-    'arm themselves and put each other down on %s',
-    map => {
-      const room = arena({ map, bots: 8, scoreLimit: 1000 });
-      const c = join(room, 'me');
-      let armed = 0;
-      for (let k = 0; k < 5400; k++) {
-        room.tick();
-        armed = Math.max(armed, room.players().filter(p => p.bot && p.state.ammo > 0).length);
-      }
-      const frags = c.texts.filter(m => m.t === 'frag').length;
-      expect(frags).toBeGreaterThan(2);
-      expect(armed).toBeGreaterThan(0);
-    },
-    60_000,
-  );
 });

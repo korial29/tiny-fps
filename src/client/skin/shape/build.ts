@@ -15,8 +15,8 @@ import type { Baked } from '../../xeno/back';
  * one context made here, in this order; the stages that read what an earlier one left take it
  * as an argument (the trunk's rows, the vertices' neighbours).
  */
-export const shape = (lod: number, xeno = false): Skin => {
-  const s = context(lod, xeno);
+export const shape = (lod: number, xeno = false, pit = false): Skin => {
+  const s = context(lod, xeno, pit);
   const { v, j, w, t, c, l, g, c2, cm } = s;
   const trunk = lofts(s);
   if (lod != 2 && !xeno) {

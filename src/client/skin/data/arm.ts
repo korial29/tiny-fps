@@ -173,6 +173,7 @@ export const ARM_ROOT = [0.195, 0.05, 0.07];
  * strip inside out: a flat dark sheet under the arm. The share of the arm's swing they take, how
  * far out of the trunk's middle it starts and the width it grows over (m), the half depth it fades
  * to nothing at (m), and how far under the split and over it it reaches (m). Weights only: the body
- * at rest is unchanged.
+ * at rest is unchanged. The ninja's skins alone (body()'s `pit`): on the marine's, the plates cut
+ * along the armhole under his bells moved with it and opened cuts (the user, 2026-12-11).
  */
 export const PIT_FLOOR = { share: 1, from: 0.12, grow: 0.06, depth: 0.2, drop: 0.08, over: 0.02 };

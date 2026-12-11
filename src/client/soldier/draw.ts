@@ -429,7 +429,7 @@ export const soldier = (
             ? husk(lod)
             : gash(lod, r.cut.limb)[0]
           : beast(lod)
-        : body(lod, build);
+        : body(lod, build, ninja);
       // Under a helmet's dark visor no face shows: its channels are not worth their time.
       const face = helmets || xeno ? undefined : r.face.w;
       clad(bs, face, ninja && !helmets ? build : undefined);

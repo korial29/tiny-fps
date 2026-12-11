@@ -67,6 +67,8 @@ export const through = (step: Step) => {
 /** A build's skins at the levels runners are drawn at, their armour's recipes and the halves of the cuts. */
 export const outfit = (build: number): Step[] => [
   ...[0, 1, 3].map(lod => () => preparing(body(lod, build), lod > 2)),
+  // The ninja's, whose armpits go up with his arms (PIT_FLOOR).
+  ...[0, 1, 3].map(lod => () => preparing(body(lod, build, true), lod > 2)),
   ...[0, 1, 2, 3].map(lod => () => {
     for (let limb = LIMB.HEAD; limb <= LIMB.LEG_R; limb++) {
       cut(lod, limb, build);

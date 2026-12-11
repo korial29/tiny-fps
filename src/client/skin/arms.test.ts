@@ -113,11 +113,12 @@ describe('skin', () => {
     // The area of the right armpit's skin (at rest 1.3 to 1.47 m high) turned inside out: its
     // triangles facing against their vertices' normals. All on the chest, its floor stayed 20 cm
     // under the arm and the arm's first strip hung there inside out, a dark sheet (369 cm² near,
-    // 635 close); on the arm's swing (PIT_FLOOR), the armpit rises with it.
+    // 635 close); on the arm's swing (PIT_FLOOR), the ninja's armpit rises with it. The marine's
+    // skin keeps its weights: his plates are cut along the armhole.
     const from = rest();
     const pal = Array.from({ length: 64 }, () => [1, 1, 1]);
     const inside = (lod: number, pitch: number) => {
-      const s = body(lod);
+      const s = body(lod, 0, true);
       skin([], s, solve(archer(from, solve(from), 0, pitch, 1, 1, true).pose), pal);
       let area = 0;
       for (let i = 0; i < s.t.length; i += 3) {
@@ -134,6 +135,13 @@ describe('skin', () => {
       }
       return area * 1e4;
     };
+    // The same mesh as the marine's, whose weights it leaves alone.
+    for (const lod of [1, 3]) {
+      const [man, ninja] = [body(lod), body(lod, 0, true)];
+      expect(ninja.v).toBe(man.v);
+      expect(ninja.t).toBe(man.t);
+      expect(ninja.w).not.toEqual(man.w);
+    }
     for (const pitch of [0, -0.5, 0.5]) {
       expect(inside(1, pitch)).toBeLessThan(150);
       expect(inside(3, pitch)).toBeLessThan(400);

@@ -96,11 +96,11 @@ export const lofts = (s: Shape): Trunk => {
               top *
               clamp((y - SPLIT + 0.03) / 0.04)
             : 0;
-        // The armpit goes up with the arm (PIT_FLOOR), the man's only: the xenomorph's opening is
-        // its own (ARM_ROOT).
+        // The ninja's armpit goes up with his arm (PIT_FLOOR): not the marine's, whose plates are cut
+        // along the armhole under it, nor the xenomorph's, whose opening is its own (ARM_ROOT).
         const F = PIT_FLOOR;
         const floor =
-          L === TR && !xeno && y <= SPLIT + F.over
+          L === TR && s.pit && y <= SPLIT + F.over
             ? F.share *
               ease((ax - F.from) / F.grow) *
               ease(1 - Math.abs(z) / F.depth) *

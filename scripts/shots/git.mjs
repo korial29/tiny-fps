@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const git = (root, ...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+const git = (root, ...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 export const shortSha = (root, ref = 'HEAD') => git(root, 'rev-parse', '--short=7', ref);
 export const fullSha = (root, ref = 'HEAD') => git(root, 'rev-parse', ref);

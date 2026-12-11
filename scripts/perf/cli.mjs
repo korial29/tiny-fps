@@ -33,7 +33,7 @@ const describe = groups =>
 const groupsOf = (o, files) => {
   let groups = plan(o);
   if (o.quick) {
-    if (!o.target && o.maps.length > 1) {
+    if (!o.target && !o.mapsGiven) {
       const hit = affectedMaps(files);
       groups = groups.filter(g => hit.includes(g.map));
     }
@@ -127,6 +127,7 @@ const main = async () => {
           events: o.events && keep,
           headless: o.headless,
           port: o.port + 10,
+          shots: o.shots && keep ? join(out, 'shots', variant) : undefined,
         });
         // A run locked at 30 fps is a sleeping Mac, not a result: once more.
         if (Object.values(r.spots).some(s => s.stuck) && attempt === 0) {

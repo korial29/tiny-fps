@@ -15,12 +15,13 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --warmup 1            discarded rounds first
   --quick               the map the change touches (from the diff against --ref), its two worst spots
   --no-events           skip the one-off events (weapon switch, kill, death; a glory kill when one happens)
+  --shots               also save a picture of each spot to <out>/<stamp>/shots/ (to judge a camera by eye)
   --list                print the spots and exit
   --out <dir>           reports go to <dir>/<stamp>/ (default .perf/)
   --port <n>            port of the server (default 5198)
   --headless            check the flow only, in headless Chrome: no GPU numbers; allowed on battery`;
 
-const FLAGS = new Set(['help', 'quick', 'list', 'no-cache', 'headless', 'no-events']);
+const FLAGS = new Set(['help', 'quick', 'list', 'no-cache', 'headless', 'no-events', 'shots']);
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
 export const SPOT_NAMES = ['base', 'busy', 'heavy', 'close'];
 
@@ -68,6 +69,7 @@ export const settle = o => {
   };
   return {
     maps: list(o.maps, MAP_NAMES, 'map'),
+    mapsGiven: o.maps !== undefined && o.maps !== 'all',
     spots: list(o.spots, SPOT_NAMES, 'spot'),
     target: o.target,
     map: o.map ?? 'highline',
@@ -82,6 +84,7 @@ export const settle = o => {
     quick: !!o.quick,
     list: !!o.list,
     events: !o['no-events'],
+    shots: !!o.shots,
     cache: !o['no-cache'],
     headless: !!o.headless,
     out: o.out ?? '.perf',

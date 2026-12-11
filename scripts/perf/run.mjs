@@ -1,5 +1,7 @@
 // One visit: a fresh headed Chrome loads the perf page of a build, starts a match on one map, holds
 // each spot in turn without reloading and records it. Everything is bounded by a watchdog.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Browser } from '../shots/chrome.mjs';
 import { eventCosts, summarize } from './stats.mjs';
 
@@ -18,7 +20,7 @@ export const CHROME_ARGS = [
  * Plays `group` ({ map, spots }) on the page at `url`, `secs` a spot; with `events`, also the one-off
  * events at the first spot. Resolves { first, timer, spots: { name: Rec summary }, events, glory }.
  */
-export const visit = async ({ tmp, url, group, secs, events, headless, port }) => {
+export const visit = async ({ tmp, url, group, secs, events, headless, port, shots }) => {
   const b = new Browser(tmp, port, {
     headed: !headless,
     args: headless ? [] : CHROME_ARGS,
@@ -34,6 +36,12 @@ export const visit = async ({ tmp, url, group, secs, events, headless, port }) =
         `perf.pin(${JSON.stringify({ eye: s.eye, at: s.at, runners: s.runners })})`,
         60_000,
       );
+      if (shots) {
+        // A picture of what the spot shows, to judge a camera by eye (--shots <dir>).
+        const { data } = await b.send('Page.captureScreenshot', { format: 'png' });
+        mkdirSync(shots, { recursive: true });
+        writeFileSync(join(shots, `${group.map}.${s.name}.png`), Buffer.from(data, 'base64'));
+      }
       const rec = await b.eval(`perf.measure(${secs})`, secs * 1000 + 60_000);
       spots[s.name] = summarize(rec);
       Object.assign(costs, glory(rec));

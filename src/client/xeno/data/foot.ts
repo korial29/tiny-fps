@@ -86,29 +86,53 @@ export const FOREFOOT = [
 ];
 /**
  * The five toes, the big toe first: [out from the middle toward the big toe's side (negative past
- * the middle), ahead to its root, length, radius], each out of the ball, arched a little over its
- * first joint (TOE_ARCH, times its radius), resting on the floor at its tip, splayed by TOE_FAN of
- * its length away from the middle. Far keeps its root and tip.
+ * the middle), ahead to its root, length, radius], each out of the ball, knuckled along TOE_JOINTS,
+ * resting on the floor at its tip, splayed by TOE_FAN of its length away from the middle. Far keeps
+ * its root and tip.
  */
+// Apart, slimmer and a quarter longer (the user, 2026-12-11, "retravailler les pieds des xeno",
+// then "orteils et ongles": the toes read as lumps fused into a mitten; [0.03, 0.068, 0.046,
+// 0.016], [0.011, 0.074, 0.037, 0.012], [-0.006, 0.072, 0.034, 0.0115], [-0.021, 0.067, 0.029,
+// 0.0108] and [-0.034, 0.058, 0.024, 0.01] before): at least 3 mm between neighbours at mid-length.
 export const TOES_X = [
-  [0.03, 0.068, 0.046, 0.016],
-  [0.011, 0.074, 0.037, 0.012],
-  [-0.006, 0.072, 0.034, 0.0115],
-  [-0.021, 0.067, 0.029, 0.0108],
-  [-0.034, 0.058, 0.024, 0.01],
+  [0.033, 0.068, 0.058, 0.0125],
+  [0.0105, 0.074, 0.046, 0.009],
+  [-0.0085, 0.072, 0.042, 0.0085],
+  [-0.0265, 0.067, 0.036, 0.008],
+  [-0.0425, 0.058, 0.03, 0.0075],
 ];
-export const TOE_ARCH = 1;
-// Side by side as a man's, barely fanned (0.12 before, 2026-12-09).
-export const TOE_FAN = 0.04;
 /**
- * Its nails (the user, 2026-12-09: short, tapered, a little hooked, dark tips): on each toe's top at
- * its end, [reach past the tip against the toe's radius, how far down the point hooks toward the
- * floor against it, root width against it], the last share of their length CLAW_TIP-dark.
+ * Each toe's points from root to tip: [ahead along its length (0 its root, 1 its tip), lifted over
+ * resting on the floor and its radius, both times the toe's radius]: buried in the ball, a first
+ * knuckle arched over it, a narrower neck, a second knuckle, then the tip down on the floor.
+ */
+// Knuckled on 2026-12-11 (the user: angular, knuckled toes; one arch over a round sausage before,
+// TOE_ARCH 1, radii 1, 0.92 and 0.72).
+export const TOE_JOINTS = [
+  [-0.2, 0.25, 1],
+  [0.3, 0.9, 0.95],
+  [0.52, 0.55, 0.78],
+  [0.74, 0.3, 0.85],
+  [1, -0.25, 0.62],
+];
+/** Sides round a toe at each level of detail: few, faceted (the user, 2026-12-11: angular over round). */
+export const TOE_SIDES = [3, 5, 6, 6];
+// Side by side as a man's, barely fanned (0.12 before, 2026-12-09); 0.06 on 2026-12-11 to part them.
+export const TOE_FAN = 0.06;
+/**
+ * Its nails (the user, 2026-12-09: short, tapered, a little hooked, dark tips): on each toe's top
+ * from over its second knuckle, [reach past the tip against the toe's radius, how far down the
+ * point hooks toward the floor against it, root width against it], the last share of their length
+ * CLAW_TIP-dark.
  */
 // Lying on the toes' tops, a short point past each (the user, 2026-12-09, on [1.9, 0.8, 0.7]: the
-// toes "strangely arranged", a comb of nails sticking out ahead).
-export const TOE_NAIL = [0.9, 0.6, 0.75];
-export const NAIL_DARK = 0.45;
+// toes "strangely arranged", a comb of nails sticking out ahead). Longer, wider and rooted further
+// back on 2026-12-11 (the user: nails not visible at all; [0.9, 0.6, 0.75] and NAIL_DARK 0.45
+// before, from the tip's top): still on the toe, hooked down to the floor.
+export const TOE_NAIL = [1.4, 0.85, 0.85];
+/** How far back of the tip, against the toe's radius, the nail is rooted on its top. */
+export const NAIL_BACK = 0.6;
+export const NAIL_DARK = 0.5;
 /**
  * The heel behind the knuckle, on the toe joint: out of the bone's back, sloping down to a pad
  * resting on the floor behind its bend, standing out behind it as the reference's: points and radii

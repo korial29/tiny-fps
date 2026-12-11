@@ -6,7 +6,17 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CROP_CAMS } from './cameras/model.mjs';
-import { blank, checkCropCams, crop, decodePng, encodePng, overlay, parseBox, parseCrop, resize } from './png.mjs';
+import {
+  blank,
+  checkCropCams,
+  crop,
+  decodePng,
+  encodePng,
+  overlay,
+  parseBox,
+  parseCrop,
+  resize,
+} from './png.mjs';
 import { initializer, locateConstant, parseSweep, rewrite, sweepConstant } from './sweep.mjs';
 import { composeMotion, recomposeMotion } from './motion.mjs';
 import { parseSet } from './run.mjs';

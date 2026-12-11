@@ -63,10 +63,11 @@ describe("pads, the ninja's shoulder pads and collar", () => {
     ];
     const reach = (ps: number[][]) => Math.max(...ps.map(p => Math.abs(p[2] - arm[2])));
     const low = (ps: number[][]) => Math.min(...ps.map(p => p[1]));
-    expect(reach(fore)).toBeGreaterThan(0.075);
+    expect(reach(fore)).toBeGreaterThan(0.1);
     expect(reach(aft)).toBeGreaterThan(0.09);
-    expect(low(fore)).toBeLessThan(arm[1] - 0.01);
-    expect(low(aft)).toBeLessThan(low(fore));
+    expect(low(fore)).toBeLessThan(arm[1] - 0.04);
+    // The front now the lower (the user, 2026-12-11: cover the shoulders a little more in front).
+    expect(low(fore)).toBeLessThan(low(aft));
     // Close on the shoulder: its crest over the joint (it stood 9 cm over it).
     const over = pad.filter(p => Math.abs(p[0] - arm[0]) < 0.012);
     expect(Math.max(...over.map(p => p[1]))).toBeLessThan(arm[1] + 0.08);
@@ -84,6 +85,9 @@ describe("pads, the ninja's shoulder pads and collar", () => {
     // As built, at rest: the right pad's lames end no further than that past the joint.
     const lames = pts.slice(0, LAMES.length * LAME_QUADS * 6);
     expect(Math.max(...lames.map(p => p[0] - arm[0]))).toBeLessThanOrEqual(0.0551);
+    // Its front edge about 10.5 cm before the joint (2026-12-11), its back about 9.8 cm behind it.
+    expect(Math.min(...lames.map(p => p[2] - arm[2]))).toBeCloseTo(-0.105, 2);
+    expect(Math.max(...lames.map(p => p[2] - arm[2]))).toBeCloseTo(0.098, 2);
     // Fore and aft, the front half FORE.wide and the back AFT.wide of that, round the crease 1 cm behind the joint.
     expect(Math.min(...lames.map(p => p[2] - arm[2]))).toBeGreaterThanOrEqual(
       -0.075 * FORE.wide + 0.01 - 1e-3,

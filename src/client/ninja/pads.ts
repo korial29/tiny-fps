@@ -75,7 +75,9 @@ const EASE = 0.016;
  * (1.6 plunged too steeply, the user, 2026-11-13), down onto the chest piece (the user: fill the
  * gap between the pads and the plates).
  */
-export const FORE = { wide: 1.25, fall: 1 };
+// 1.56 (the user, 2026-12-11: cover the shoulders a little more in front): the smaller lames' front
+// edge 10.5 cm before the joint (it was 8.2), wrapping down over the front of the deltoid.
+export const FORE = { wide: 1.56, fall: 1 };
 /** Their back half (the user, 2026-11-13: the pads go on behind too): as FORE, over the shoulder blade. */
 export const AFT = { wide: 1.2, fall: 1.3 };
 /**

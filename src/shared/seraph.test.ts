@@ -80,12 +80,15 @@ describe('SERAPHFALL', () => {
     // (seraph/raise.ts): their brushes are steps over their span, from their foot to over their
     // top, and past their ends. Every other piece is one brush, its box.
     const walls = LAYOUT.filter(
-      p => (p.kind == 'feather' || p.kind == 'halo') && p.max[1] - p.min[1] > 2,
+      p => (p.kind == 'feather' || p.kind == 'halo' || p.kind == 'rib') && p.max[1] - p.min[1] > 2,
     );
-    expect(walls).toHaveLength(7);
+    expect(walls).toHaveLength(11);
     const exact = solid.filter(b =>
       LAYOUT.some(
-        p => p.min.every((v, k) => v === b.min[k]) && p.max.every((v, k) => v === b.max[k]),
+        p =>
+          !walls.includes(p) &&
+          p.min.every((v, k) => v === b.min[k]) &&
+          p.max.every((v, k) => v === b.max[k]),
       ),
     );
     expect(exact).toHaveLength(LAYOUT.length - walls.length);

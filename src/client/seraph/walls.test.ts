@@ -18,7 +18,7 @@ const GRID = 0.25;
 
 /** The walls run along: a feather on edge (the Quill's two, the Pinion) and the crest, both halves. */
 const WALLS = LAYOUT.filter(
-  p => (p.kind == 'feather' || p.kind == 'halo') && p.max[1] - p.min[1] > 2,
+  p => (p.kind == 'feather' || p.kind == 'halo' || p.kind == 'rib') && p.max[1] - p.min[1] > 2,
 );
 const BRUSHES: Brush[] = SERAPH.brushes;
 const same = (a: { min: number[]; max: number[] }, b: { min: number[]; max: number[] }) =>
@@ -114,8 +114,8 @@ const name = (p: Piece) => `${p.kind} ${p.min}..${p.max}`;
 const at = (c: number[]) => c.map(x => x.toFixed(1)).join(', ');
 
 describe("Seraphfall's walls run along", () => {
-  it('are the Quill, the Pinion and the crest, both halves', () => {
-    expect(WALLS.length).toBe(7);
+  it('are the Quill, the Pinion, the ribs and the crest, both halves', () => {
+    expect(WALLS.length).toBe(11);
   });
 
   for (const p of WALLS) {

@@ -22,7 +22,7 @@ export interface Steps {
   ends: number[][];
 }
 
-export const WALL_STEPS: Record<'quill' | 'pinion' | 'crest', Steps> = {
+export const WALL_STEPS: Record<'quill' | 'pinion' | 'crest', Steps> & { ribs: Steps[] } = {
   /** A Quill wall's (client/seraph/feather.ts VANE): its arch 3.5 m over the box, its tip's blade under the ledge, its root's blade. */
   quill: {
     arch: [
@@ -57,6 +57,35 @@ export const WALL_STEPS: Record<'quill' | 'pinion' | 'crest', Steps> = {
       [129, 129.75, 26.7, 27.6],
     ],
   },
+  /**
+   * The ribs' (client/seraph/rib.ts RIB), in RIB_BOXES' order: their tops are flush, their blades
+   * run on 3.4 m past the end toward the other rib, 1.6 m past the other.
+   */
+  ribs: [
+    {
+      arch: [],
+      ends: [
+        [115, 115.75, 11.6, 16.8, 0.8],
+        [115.75, 116.5, 10.35, 17.4, 0.5],
+        [116.5, 117.25, 10, 18.2, 0.3],
+        [117.25, 118, 10, 19],
+        [124, 124.75, 16.65, 19.2],
+        [124.75, 125.5, 17.65, 18.3, 0.2],
+      ],
+    },
+    {
+      arch: [],
+      ends: [
+        [102.55, 103.25, 17.6, 18.3, 0.1],
+        [103.25, 104, 16.75, 19],
+        [110.5, 111.25, 10, 19.1],
+        [111.25, 112, 10, 18.3, 0.3],
+        [112, 112.75, 10.4, 17.6, 0.5],
+        [112.75, 113.5, 11.6, 16.8, 0.8],
+        [113.5, 113.8, 12.95, 16.4, 1.1],
+      ],
+    },
+  ],
   /** The crest's (client/seraph/halo.ts CREST), along x: its arch 2.8 m over the box, its ends over the back and the crown. */
   crest: {
     arch: [

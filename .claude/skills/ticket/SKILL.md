@@ -40,8 +40,7 @@ At most two tickets at a time, and only `factory` ones. For each:
    with `SendMessage`. Never relax a criterion yourself.
 5. Hand the branch to the `pr` agent in the background: worktree, branch,
    summary, the release label the issue names, "Closes #<n>" in the body, the
-   figures from the builder's report. No screenshot unless the ticket asks
-   for one.
+   figures from the builder's report. No screenshot (AGENTS.md).
 6. The `pr` agent merges with admin rights once CI is green. Give the user
    the PR link and the merge commit when it reports.
 

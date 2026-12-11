@@ -166,6 +166,18 @@ const arrange = (s: Spot) => {
   hacks.roster();
 };
 
+/** The game's canvas: tinyFps() mounts it in a shadow root of an element inside the container. */
+const canvasOf = () => {
+  const box = document.getElementById('game')!;
+  for (const el of [box, ...box.querySelectorAll('*')]) {
+    const c = el.shadowRoot?.querySelector('canvas');
+    if (c) {
+      return c;
+    }
+  }
+  return undefined;
+};
+
 const settle = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 const begin = async () => {
@@ -200,11 +212,13 @@ const begin = async () => {
     voices: false,
     socket: sock,
   });
+  // Open, asynchronously like a WebSocket (src/local/index.ts).
+  setTimeout(() => sock.onopen?.());
   // The lock is granted as soon as the game's canvas exists: no pause menu.
-  while (!document.getElementById('game')!.shadowRoot?.querySelector('canvas')) {
+  while (!canvasOf()) {
     await settle(50);
   }
-  document.getElementById('game')!.shadowRoot!.querySelector('canvas')!.requestPointerLock();
+  canvasOf()!.requestPointerLock();
   // The game is on when the room has the player and a hundred frames have been drawn under the lock.
   while (!human() || probe.drawn < 100) {
     await settle(100);
@@ -252,7 +266,7 @@ const events = (): Promise<Rec> =>
   recording(7, async () => {
     const since = performance.now();
     const hacks = room as unknown as Hacks;
-    const canvas = document.getElementById('game')!.shadowRoot!.querySelector('canvas')!;
+    const canvas = canvasOf()!;
     // The wheel turns to the next weapon he has (input.ts), fists included.
     await at(since, 1.5, 'switch', () =>
       canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, composed: true })),
@@ -283,6 +297,16 @@ const events = (): Promise<Rec> =>
     return settle(1500);
   },
   measure: (secs: number) => recording(secs),
+  /** Where the start stands (for a hang): the canvas, the lock, the frames drawn, the room's players. */
+  state: () => ({
+    canvas: !!canvasOf(),
+    lock: !!probe.lock,
+    drawn: probe.drawn,
+    timer: probe.timer,
+    players: room ? (room as unknown as Hacks).players().length : -1,
+    human: !!(room && human()),
+    ticks: room?.ticks ?? -1,
+  }),
   events,
   stop: () => {
     clearInterval(steer);

@@ -63,6 +63,15 @@ on the top model that fans out pays the top price on every branch.
     failed on the abs (640k, no clean round): its fast maker guesses shapes.
   - A new silhouette (a creature, a vehicle, a helmet): a blockout or a
     reference picture first, then the `sculptor`.
+- Send the user's feedback on a sculpt to the same `sculptor` with
+  `SendMessage`, never to a fresh agent: it keeps what it learnt. On the
+  ninja pads (2026-12-11) the first pass took 25 tool calls, each feedback
+  pass 5 to 7. A fresh agent, as each `sculpt-loop` round is, starts again
+  from the code.
+- An independent critic (a second `sculptor`, read-only) costs about as much
+  as a pass (55k on the ninja pads, mostly spent finding how to render the
+  pose). Use it only for poses the sculptor did not render, and name the
+  cameras and flags in its brief.
 - Every sculpt brief gives the measures that must not move
   (`pose-report --measure` names with a tolerance) and a fixed base commit
   for the renders, never `master`, which moves.

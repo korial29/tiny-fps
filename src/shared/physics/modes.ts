@@ -16,7 +16,7 @@ import { EV, KEY, MODE, SIDE } from '../types';
 import type { PlayerState } from '../types';
 import { DASH_GAP } from '../kit';
 import type { World } from '../world';
-import { DT, SKIN, len } from './maths';
+import { DT, SKIN, TOWARD, f32, len } from './maths';
 import { onFloor, heightOf, enter, big } from './state';
 import { span } from './collision';
 import { ledgeAt } from './probe';
@@ -80,6 +80,14 @@ export const swim = (p: PlayerState, w: World, c: Ctl): void => {
     const [x, z] = [p.x, p.z];
     grab(p, ledge, c.kit.dashes);
     [p.x, p.z] = [x, z];
+    // Taken by its corner: in front of the top, to climb straight onto it.
+    if (ledge.across !== undefined) {
+      if (TOWARD[ledge.side][0]) {
+        p.z = f32(ledge.across);
+      } else {
+        p.x = f32(ledge.across);
+      }
+    }
     enter(p, MODE.CLIMB);
     return;
   }

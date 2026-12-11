@@ -618,7 +618,7 @@ no collision, no rule.
   the moon's `fitted()`) picks boxes on a 0.08 m grid in the outline, `NEAR` 0.16 m, one layer from
   the bed - 0.5 to the top. A body went 0.3 to 0.5 m into the walls and up to 1 m into the feet;
   now it is stopped within `PLAYER_R` + 0.1 of the drawn wall (`src/shared/beach/rockgap.test.ts`,
-  `client/jungle/islet.test.ts`). A swimmer who meets a corner head-on turns a little to climb.
+  `client/jungle/islet.test.ts`). A swimmer stopped head-on on a corner of the boxes takes it by the corner and climbs straight on, his centre moved in front of the top (`cornerHold()` in `shared/physics/probe.ts`, by a few tenths of a metre).
 - **Drawn** (`islets()` in `client/jungle/islet.ts`, the scenery's own part, redrawn 2026-12-06 below): `stone()` on rings round the form's outline, granite,
   darker where the water wets it, with the headlands' facets.
 - **Climbing out** (`swim()` in `physics.ts`): a swimmer near the surface who swims forward

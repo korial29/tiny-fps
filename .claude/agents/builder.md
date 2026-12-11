@@ -32,7 +32,13 @@ your brief. Never launch subagents and never push.
    crops, sheets, GIFs), render it once under `caffeinate -dimsu` and look at
    the picture before reporting: on #741 crops computed from the camera
    maths missed the head and the feet, and only a render showed it.
-6. Run `npm run lint`. Add the regression test for a fix.
+6. Check each "Done when" item on every case the ticket covers (every model
+   target, every camera kind, stills and motion), not on one: on #754 the
+   scenes were read on the ninja only, and broke on the marine and the xeno.
+7. Never put a failure down to the environment without the exact error and
+   its cause: on #751 a `--ref` build failure called an environment problem
+   came from the change itself.
+8. Run `npm run lint`. Add the regression test for a fix.
 
 ## Report
 

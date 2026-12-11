@@ -30,7 +30,8 @@ import type { Pose, Quat } from '../rig';
 import { FLINCH, lifted } from './animate';
 import { convulse } from '../tesla/convulse';
 import { brandish, carried, ease } from './carry';
-import { balanceOf } from '../gait/stagger';
+import { balanceOf, unleaned } from '../gait/stagger';
+import { relean } from './relean';
 import { checking, inspected } from './check';
 import { driving } from './grasp';
 import { SEATED } from './runner';
@@ -289,9 +290,12 @@ export const stance = (r: Runner) => {
     // The ninja's yumi in both hands (ninja/pose.ts), where the bow is drawn too.
     // The charge and the nock eased between snapshots (ninja/eased.ts), the string drawn smoothly.
     const raised = kit.ninja.raise(r.aim, chargeOf(p));
-    const { pose: held, hold } = kit.ninja.archer(
-      pose,
-      s,
+    // Staggering from a bump, the bow is held on the upright trunk and goes over with its lean
+    // (gait/stagger.ts, relean.ts).
+    const un = unleaned(r.gait.stagger, pose);
+    const laid = kit.ninja.archer(
+      un ?? pose,
+      un ? solve(un) : s,
       p.yaw,
       p.pitch,
       raised,
@@ -299,6 +303,7 @@ export const stance = (r: Runner) => {
       !!p.mag,
       { t: p.reload ? 1 - reloadOf(p) / NOCK_TICKS : 1, since: r.since },
     );
+    const { pose: held, hold } = un ? relean(laid.pose, un, pose, laid.hold) : laid;
     pose = held;
     r.hold = hold;
     s = solve(pose);

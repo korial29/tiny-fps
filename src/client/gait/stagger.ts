@@ -10,6 +10,7 @@ import type { PlayerState } from '../../shared/types';
 import { TICK_HZ } from '../../shared/constants/core';
 import { STUMBLE_TICKS } from '../../shared/constants/movement';
 import { JOINT as J, axis, mul, slerp } from '../rig';
+import type { Pose, Quat } from '../rig';
 import { limit } from '../ragdoll/limits';
 import { back, ease } from '../shape/ease';
 import { X, Y, Z } from './maths';
@@ -29,17 +30,44 @@ import {
   STAGGER_SPRING,
 } from './data/stagger';
 
-/** The stagger under way: seconds since the bump (-1: none), the push's way in his frame (ahead, right), the stun last seen. */
+/**
+ * The stagger under way: seconds since the bump (-1: none), the push's way in his frame (ahead,
+ * right), the stun last seen, the stride's phase at the hit (the gait's own, gait/update.ts), the
+ * pelvis, the spine and the chest before their lean, and as they were at the hit (`hit`: still to
+ * be taken).
+ */
 export interface Stagger {
   t: number;
   a: number;
   r: number;
   stun: number;
+  ph: number;
+  hips: Quat;
+  spine: Quat;
+  chest: Quat;
+  hit: boolean;
+  was: [Quat, Quat, Quat];
 }
 
-export const createStagger = (): Stagger => ({ t: -1, a: 0, r: 0, stun: 0 });
+export const createStagger = (): Stagger => ({
+  t: -1,
+  a: 0,
+  r: 0,
+  stun: 0,
+  ph: 0,
+  hips: [0, 0, 0, 1],
+  spine: [0, 0, 0, 1],
+  chest: [0, 0, 0, 1],
+  hit: false,
+  was: [
+    [0, 0, 0, 1],
+    [0, 0, 0, 1],
+    [0, 0, 0, 1],
+  ],
+});
 
 const [SW, SZ] = STAGGER_SPRING;
+const TRUNK = [J.PELVIS, J.SPINE, J.CHEST];
 /** The spring's first peak, struck at unit speed: its swing is given as a share of it. */
 const PEAK = (() => {
   const [a, d] = [SZ * SW, SW * Math.sqrt(1 - SZ * SZ)];
@@ -57,11 +85,15 @@ export const swing = (t: number): number => {
   return sway(S, 0, 0, SW, t, SZ) / PEAK;
 };
 
-/** The weight of the balance `t` s after the hit: up (a little past 1) by STAGGER_RISE, held, out by STAGGER_END. */
-export const balance = (t: number): number =>
-  t < 0 || t >= STAGGER_END
+/**
+ * The weight of the balance `t` s after the hit: up (a little past 1) by STAGGER_RISE after `lag`
+ * s, held, out by STAGGER_END whatever the lag (a lagged fade left the arms 3 degrees out at the end).
+ */
+export const balance = (t: number, lag = 0): number =>
+  t < lag || t >= STAGGER_END
     ? 0
-    : back(t / STAGGER_RISE) * (1 - ease((t - STAGGER_HOLD) / (STAGGER_END - STAGGER_HOLD)));
+    : back((t - lag) / STAGGER_RISE) *
+      (1 - ease((t - STAGGER_HOLD) / (STAGGER_END - STAGGER_HOLD)));
 
 /** The balance of a stagger as it stands now (0 with none under way). */
 export const balanceOf = (g: Readonly<Stagger>): number => (g.t < 0 ? 0 : balance(g.t));
@@ -77,6 +109,7 @@ export const staggerOn = (g: Stagger, p: PlayerState, yaw: number, dt: number) =
     const n = Math.hypot(p.vx, p.vz) || 1;
     [g.a, g.r] = [-(p.vx * s + p.vz * c) / n, (p.vx * c - p.vz * s) / n];
     g.t = (STUMBLE_TICKS - p.stun) / TICK_HZ;
+    g.hit = true;
   } else if (g.t >= 0) {
     g.t += dt;
   }
@@ -84,6 +117,23 @@ export const staggerOn = (g: Stagger, p: PlayerState, yaw: number, dt: number) =
     g.t = -1;
   }
   g.stun = p.bump ? p.stun : 0;
+};
+
+/**
+ * `pose` (the gait's) with its trunk upright: as it was at the hit while the stagger holds (its
+ * catching steps twist and tip it too), as the gait has it before the lean as the stagger ends;
+ * undefined with none. A hold laid on it and leant back (soldier/relean.ts) rides the chest.
+ */
+export const unleaned = (g: Readonly<Stagger>, pose: Pose): Pose | undefined => {
+  if (g.t < 0) {
+    return undefined;
+  }
+  const w = Math.min(1, balance(g.t));
+  const rot = pose.rot.slice();
+  [g.hips, g.spine, g.chest].forEach((q, i) => {
+    rot[TRUNK[i]] = slerp(q, g.was[i], w);
+  });
+  return { ...pose, rot };
 };
 
 /** Turns joint `j` by `k` radians along the push (its own frame), inside its limits. */
@@ -98,6 +148,7 @@ export const staggerHips = (me: State) => {
   const g = me.stagger;
   if (g.t >= 0) {
     const [lag, k] = STAGGER_LEAN[0];
+    g.hips = me.out.rot[J.PELVIS];
     lean(me, J.PELVIS, k * swing(g.t - lag));
   }
 };
@@ -109,12 +160,16 @@ export const staggerTrunk = (me: State): number => {
     return 0;
   }
   const rot = me.out.rot;
+  [g.spine, g.chest] = [rot[J.SPINE], rot[J.CHEST]];
+  if (g.hit) {
+    [g.was, g.hit] = [[g.hips, g.spine, g.chest], false];
+  }
   [J.SPINE, J.CHEST].forEach((j, i) => {
     const [lag, k] = STAGGER_LEAN[i + 1];
     lean(me, j, k * swing(g.t - lag));
   });
   // The arms out to the sides, a little forward or back with the push, the elbows soft, fluttering.
-  const w = balance(g.t - ARMS_LAG);
+  const w = balance(g.t, ARMS_LAG);
   const [f, rate] = ARMS_FLUTTER;
   [-1, 1].forEach(s => {
     const [arm, fore] = s < 0 ? [J.ARM_L, J.FOREARM_L] : [J.ARM_R, J.FOREARM_R];

@@ -32,7 +32,7 @@ import {
 } from './constants';
 import { checks, fidget } from './fidget';
 import { balanceOf, staggerOn } from './stagger';
-import { STAGGER_CADENCE } from './data/stagger';
+import { STAGGER_CADENCE, STAGGER_HOLD, STAGGER_PACE, STAGGER_PHASE } from './data/stagger';
 import { leapOn } from './leap';
 import { landOn } from './land';
 import { vaultOn } from './vault';
@@ -186,8 +186,11 @@ export const update = (
   const right = vx * yc - vz * ys;
   const run = Math.sign(ahead) * clamp((Math.abs(ahead) - 1.5) * 0.028, 0, 0.22);
   // A stumble throws the trunk itself (KA, KR).
-  // So does a bump's stagger (stagger.ts): he is not leaning into a run that way.
-  const firm = 1 - Math.max(me.sp[W + 2 * MOVE.STUN], Math.min(1, balanceOf(me.stagger)));
+  // So does a bump's stagger (stagger.ts), to its end: he is not leaning into a run that way, nor
+  // turning to it (YAW) as the balance eases out, which left the body 3 degrees off the look.
+  const g = me.stagger;
+  const firm =
+    1 - Math.max(me.sp[W + 2 * MOVE.STUN], g.t >= STAGGER_HOLD ? 1 : Math.min(1, balanceOf(g)));
   const lean = (ahead > 0 ? run : run / 2) + firm * clamp(-(ax * ys + az * yc) * 0.014, -0.3, 0.3);
   const bank = firm * clamp(0.3 * Math.atan((az * ys - ax * yc) / 9.8), -0.4, 0.4);
   if (me.fresh) {
@@ -246,7 +249,9 @@ export const update = (
   }
   // The push of a tackle in the body's frame, taken off the velocity as it lands and eased out as it slides away.
   const [kc, ks] = [Math.cos(me.yaw), Math.sin(me.yaw)];
+  const hit = me.stagger.t < 0;
   staggerOn(me.stagger, p, me.yaw, me.fresh ? 0 : dt);
+  me.stagger.ph = hit ? me.ph : me.stagger.ph;
   set(KA, p.stun > 0 && !p.bump ? clamp(-(p.vx * ks + p.vz * kc) / 4.2, -1, 1) : 0, 18);
   set(KR, p.stun > 0 && !p.bump ? clamp((p.vx * kc - p.vz * ks) / 4.2, -1, 1) : 0, 18);
   [me.look, me.pitch, me.at] = [p.yaw, p.pitch, [p.x, p.y, p.z]];
@@ -339,6 +344,10 @@ export const update = (
     me.ph = (me.ph + cadence * dt) % 1;
     // Along a wall the feet plant nowhere: a step each half of the stride, as they swing.
     me.steps += +(wr && Math.floor(me.ph * 2) != h);
+  } else if (me.stagger.t >= 0 && idle) {
+    // Standing again after a bump's catching steps, the stride's phase goes back to the hit's.
+    const back = ((me.stagger.ph - me.ph + 1.5) % 1) - 0.5;
+    me.ph = (me.ph + back * (1 - Math.exp(-STAGGER_PHASE * dt)) + 1) % 1;
   }
   me.feet.forEach((f, n) => {
     const s = n ? 1 : -1;
@@ -412,11 +421,15 @@ export const update = (
       f.w =
         (1 - me.gate * (1 - ease(Math.min(f.x0, 1 - f.x0) / 0.12))) *
         (1 - ease((Math.hypot(f.x - hx, f.z - hz) - 0.47) / 0.15));
-      f.tw = ease(f.x0 * 10);
+      // Standing, the toes take the whole bend of a raised heel (the sword guard's) whatever the
+      // stride's phase was left at: after a bump's catching steps it was the other one's.
+      f.tw = 1 - me.gate * (1 - ease(f.x0 * 10));
     } else {
       // Fly from where the foot left to where it will land, both measured from the pelvis: the
       // foot rides with the body and swings forward once the heel is up.
-      f.k = idle ? Math.min(f.k + me.pace * dt, 1) : -1;
+      // A bump's last catching steps hurry home, to stand by the stagger's end.
+      const pace = me.pace + (me.stagger.t >= 0 ? STAGGER_PACE : 0);
+      f.k = idle ? Math.min(f.k + pace * dt, 1) : -1;
       const sw = idle ? f.k : clamp((u - f.dl) / (1 - f.dl + 1e-6));
       const [ax, az] = [
         (me.P.k * me.duty) / cadence,

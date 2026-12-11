@@ -50,6 +50,14 @@ export const ARMS_FLUTTER = [0.12, 11];
 /** How much quicker his catching steps are at the bump's start (the stride's cadence). */
 export const STAGGER_CADENCE = 0.6;
 /**
+ * The rate (1/s) at which the stride's phase goes back to where the bump found it once he stands:
+ * a guard bobs with that phase (soldier/carry.ts brandish), and the phase the catching steps left
+ * held the katana's and the Hunter's arms 3 to 4 degrees off their guard.
+ */
+export const STAGGER_PHASE = 10;
+/** What a bump adds to the pace (1/s) of the steps that bring the feet home: the last one landed 2 frames before the end. */
+export const STAGGER_PACE = 3;
+/**
  * The own view (play/effects.ts): the look's kick along the push, rad/s on its springs (the roll
  * toward the side he is thrown to, the pitch down when thrown ahead), and the eye's dip (m/s). Small:
  * a few degrees, no reel (the user, 2026-12-11: no nausea).

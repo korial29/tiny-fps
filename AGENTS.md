@@ -259,7 +259,9 @@ flexible and natural. Stiff movements and stiff postures are not allowed.
 ## Rendering performance
 
 Before changing anything drawn each frame, read [rendering rules](docs/PERFORMANCE.md#rules-for-every-change)
-and [measurement procedure](docs/PERFORMANCE.md#how-to-measure). Keep match-frame
+and [measurement procedure](docs/PERFORMANCE.md#how-to-measure) (`npm run perf` measures a real
+bot match at fixed spots, branch against `--ref`; `--target` tests a character or a map detail close up
+and far away). Keep match-frame
 JavaScript under 8 ms. Build and warm up at load, reuse buffers and avoid
 per-vertex allocations. Count vertices at each level of detail. Compare
 vertices exactly for a pure speed-up, and show each changed level of detail

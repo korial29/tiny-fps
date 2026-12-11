@@ -1,7 +1,7 @@
 // The page scripts/perf/ drives (never shipped): a real local match, as demo/main.ts starts one, whose
 // room this page owns so that it can hold the own player at a fixed spot while the bots play on.
 //
-// Parameters: ?map=highline&bots=8 (CTF, as the game's own demo). Then `window.perf`:
+// Parameters: ?map=highline&bots=9 (CTF; 9 players: the own and one of each class a side, as the demo's 8 bots + 1: bots=8 would fill the room to 8 in all). Then `window.perf`:
 //   begin()              starts the match; resolves when the world is drawn with the pointer locked
 //   pin(spot)            holds the eye at `spot.eye` looking at `spot.at` (the game's own field of view),
 //                        with `spot.runners` standing before it: [{ role, d, side, swing }] (d metres ahead
@@ -59,7 +59,7 @@ interface Hacks {
 const SENS = 0.0025;
 const q = new URLSearchParams(location.search);
 const map = mapKey(q.get('map') ?? undefined);
-const bots = +(q.get('bots') ?? 8);
+const bots = +(q.get('bots') ?? 9);
 const wrapPi = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 let room: Room;

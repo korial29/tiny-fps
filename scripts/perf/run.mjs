@@ -25,7 +25,7 @@ export const visit = async ({ tmp, url, group, secs, events, headless, port }) =
     restart: false,
   });
   try {
-    await b.load(`${url}/perf.html?map=${group.map}&bots=8`, 240_000);
+    await b.load(`${url}/perf.html?map=${group.map}&bots=9`, 240_000);
     const begun = await b.eval('perf.begin()', 240_000);
     const spots = {};
     const costs = {};

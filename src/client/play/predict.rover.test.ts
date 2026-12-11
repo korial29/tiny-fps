@@ -390,7 +390,7 @@ describe('the rover, predicted against the room', () => {
     p.you(0);
     expect(p.rovers(0, 0)).toEqual([]);
     p.snapshot(snap(0, car({ x: 10, yaw: 6.2, pitch: 0.1, driver: 1 }), car({ z: 50 })), 1000);
-    p.snapshot(snap(2, car({ x: 12, yaw: 0.1, pitch: 0.3, rider: 1 }), car({ z: 50 })), 1100);
+    p.snapshot(snap(6, car({ x: 12, yaw: 0.1, pitch: 0.3, rider: 1 }), car({ z: 50 })), 1100);
     // Halfway between the two, INTERP_DELAY back.
     const [a, b] = p.rovers(1050 + INTERP_DELAY, 0.7);
     expect(a.x).toBeCloseTo(11, 6);

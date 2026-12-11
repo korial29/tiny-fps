@@ -505,7 +505,12 @@ snapshot. A bank of `INPUT_BURST` inputs per player stops speed hacks.
 
 its own player: it applies its inputs at once, and on each snapshot resets to
 the host state and replays the unacked inputs. Other players are drawn
-`INTERP_DELAY` (100 ms) in the past, interpolated between snapshots.
+`INTERP_DELAY` (100 ms) in the past, interpolated between snapshots, on the
+host's timeline (`play/clock.ts`): each snapshot at its tick, the local clock's
+offset over it the lowest of the last one to two seconds, so the network's
+jitter does not show as their stutter. The view tick each input carries for
+`rewind()` is read off the same timeline, and so are the others' balls
+(`Predictor.stamp()`).
 
 ### Snapshots
 

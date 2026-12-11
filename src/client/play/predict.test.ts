@@ -207,21 +207,22 @@ describe('other players', () => {
   const fed = () => {
     const pred = createPredictor(world);
     pred.you(0);
-    // Snapshots every 40 ms from t = 1000; player 1 runs along x, 2 leaves, 3 arrives.
-    pred.snapshot(snapshot(1, at(0, 5), at(1, 10), at(2, 20)), 1000);
-    pred.snapshot(snapshot(2, at(0, 5), at(1, 11), at(2, 20)), 1040);
-    pred.snapshot(snapshot(3, at(0, 5), at(1, 12)), 1080);
-    pred.snapshot(snapshot(4, at(0, 5), at(1, 13), at(3, 30)), 1120);
+    // Snapshots every 3 ticks (50 ms), arriving on time from t = 1000; player 1 runs along x, 2
+    // leaves, 3 arrives.
+    pred.snapshot(snapshot(3, at(0, 5), at(1, 10), at(2, 20)), 1000);
+    pred.snapshot(snapshot(6, at(0, 5), at(1, 11), at(2, 20)), 1050);
+    pred.snapshot(snapshot(9, at(0, 5), at(1, 12)), 1100);
+    pred.snapshot(snapshot(12, at(0, 5), at(1, 13), at(3, 30)), 1150);
     return pred;
   };
   const x = (list: PlayerState[], id: number) => list.find(p => p.id === id)?.x;
 
   it('draws them INTERP_DELAY in the past, between the surrounding snapshots', () => {
     const pred = fed();
-    // now - 100 = 1060: halfway between the snapshots at 1040 and 1080.
-    expect(x(pred.others(1060 + INTERP_DELAY), 1)).toBeCloseTo(11.5);
-    expect(x(pred.others(1040 + INTERP_DELAY), 1)).toBeCloseTo(11);
-    expect(x(pred.others(1050 + INTERP_DELAY), 1)).toBeCloseTo(11.25);
+    // now - 100 = 1075: halfway between the snapshots at 1050 and 1100.
+    expect(x(pred.others(1075 + INTERP_DELAY), 1)).toBeCloseTo(11.5);
+    expect(x(pred.others(1050 + INTERP_DELAY), 1)).toBeCloseTo(11);
+    expect(x(pred.others(1062.5 + INTERP_DELAY), 1)).toBeCloseTo(11.25);
   });
 
   it('clamps to the first and the newest snapshot', () => {
@@ -229,7 +230,7 @@ describe('other players', () => {
     expect(x(pred.others(1000), 1)).toBe(10);
     expect(x(pred.others(5000), 1)).toBe(13);
     // Just past the newest: still the newest.
-    expect(x(pred.others(1120 + INTERP_DELAY + 1), 1)).toBe(13);
+    expect(x(pred.others(1150 + INTERP_DELAY + 1), 1)).toBe(13);
   });
 
   it('leaves out the own player and the ones missing from the latest snapshot', () => {
@@ -244,8 +245,8 @@ describe('other players', () => {
   it('interpolates yaw along the shortest arc and keeps ground and vy of the newer one', () => {
     const pred = createPredictor(world);
     pred.you(0);
-    pred.snapshot(snapshot(1, at(1, 10, { yaw: 6.2, ground: true, vy: 0 })), 1000);
-    pred.snapshot(snapshot(2, at(1, 10, { yaw: 0.1, pitch: 0.4, ground: false, vy: 3 })), 1100);
+    pred.snapshot(snapshot(6, at(1, 10, { yaw: 6.2, ground: true, vy: 0 })), 1000);
+    pred.snapshot(snapshot(12, at(1, 10, { yaw: 0.1, pitch: 0.4, ground: false, vy: 3 })), 1100);
     const [p] = pred.others(1050 + INTERP_DELAY);
     expect(p.yaw).toBeCloseTo(0.0084, 3);
     expect(p.pitch).toBeCloseTo(0.2);
@@ -258,11 +259,11 @@ describe('other players', () => {
     const pred = createPredictor(world);
     expect(pred.others(0)).toEqual([]);
     for (let k = 0; k < 200; k++) {
-      pred.snapshot(snapshot(k, at(1, k)), k * 33);
+      pred.snapshot(snapshot(2 * k, at(1, k)), k * 2 * STEP);
     }
-    expect(x(pred.others(199 * 33 + INTERP_DELAY - 33), 1)).toBeCloseTo(198);
+    expect(x(pred.others(198 * 2 * STEP + INTERP_DELAY), 1)).toBeCloseTo(198);
     // Interpolating inside the kept history still works.
-    expect(x(pred.others(199 * 33 + INTERP_DELAY - 16.5), 1)).toBeCloseTo(198.5);
+    expect(x(pred.others(198.5 * 2 * STEP + INTERP_DELAY), 1)).toBeCloseTo(198.5);
   });
 });
 
@@ -277,22 +278,22 @@ describe('view tick', () => {
   it('is the snapshot tick the others are drawn at, interpolated like their positions', () => {
     const p = pred();
     p.snapshot(snapshot(10, snapPlayer(0)), 1000);
-    p.snapshot(snapshot(14, snapPlayer(0)), 1100);
-    expect(p.step(idle, 1050 + INTERP_DELAY).view).toBe(12);
-    expect(p.step(idle, 1025 + INTERP_DELAY).view).toBe(11);
+    p.snapshot(snapshot(16, snapPlayer(0)), 1100);
+    expect(p.step(idle, 1050 + INTERP_DELAY).view).toBe(13);
+    expect(p.step(idle, 1025 + INTERP_DELAY).view).toBe(11.5);
     // Clamped to the first and the newest snapshot, like the others.
     expect(p.step(idle, 0).view).toBe(10);
-    expect(p.step(idle, 9000).view).toBe(14);
+    expect(p.step(idle, 9000).view).toBe(16);
   });
 
   it('goes the short way round the u16 tick circle, and stays in [0, 65536)', () => {
     const p = pred();
-    p.snapshot(snapshot(65534, snapPlayer(0)), 1000);
+    p.snapshot(snapshot(65532, snapPlayer(0)), 1000);
     p.snapshot(snapshot(2, snapPlayer(0)), 1100);
-    expect(p.step(idle, 1000 + INTERP_DELAY).view).toBe(65534);
-    expect(p.step(idle, 1025 + INTERP_DELAY).view).toBe(65535);
-    expect(p.step(idle, 1050 + INTERP_DELAY).view).toBe(0);
-    expect(p.step(idle, 1075 + INTERP_DELAY).view).toBe(1);
+    expect(p.step(idle, 1000 + INTERP_DELAY).view).toBe(65532);
+    expect(p.step(idle, 1025 + INTERP_DELAY).view).toBe(65533.5);
+    expect(p.step(idle, 1050 + INTERP_DELAY).view).toBe(65535);
+    expect(p.step(idle, 1075 + INTERP_DELAY).view).toBe(0.5);
     expect(p.step(idle, 1100 + INTERP_DELAY).view).toBe(2);
   });
 
@@ -300,8 +301,8 @@ describe('view tick', () => {
     const p = pred();
     expect(p.step(idle, 5000).view).toBeUndefined();
     p.snapshot(snapshot(10, snapPlayer(0)), 1000);
-    p.snapshot(snapshot(13, snapPlayer(0)), 1100);
-    const i = p.step(idle, 1033 + INTERP_DELAY);
+    p.snapshot(snapshot(16, snapPlayer(0)), 1100);
+    const i = p.step(idle, 1016.5 + INTERP_DELAY);
     expect(i.view).not.toBe(10 + 3 * 0.33);
     expect(i.view).toBe(Math.round(i.view! * 256) / 256);
     expect(i.view).toBeCloseTo(10.99, 1);

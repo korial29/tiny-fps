@@ -3,7 +3,7 @@ import type { PlayerState, Snapshot } from '../../shared/types';
 import type { build } from '../../shared/world';
 import { brief, goal } from '../hud/mission';
 import { marks } from '../hud/marks';
-import { isFfa, isNeutral } from '../survival/look';
+import { isNeutral, lookMode } from '../survival/look';
 import type { createHud } from '../hud/create';
 import type { Summary } from '../hud/types';
 import type { Renderer } from '../render';
@@ -28,11 +28,12 @@ export const matchHud = (
   ended: Summary | undefined,
 ) => {
   const st = match?.station;
-  // The orbital mission: to a pilot, to who is in the station, to everyone while a strike is armed.
+  // The orbital mission: to a pilot, to who is in the station, to everyone while a strike is armed;
+  // in deathmatch too, where it serves once a match in all (the user, 2026-12-11).
   const def = world.def.station;
   const aim =
-    me && def && !isFfa()
-      ? brief(st, you.team, riding, inside(def, me.x, me.y, me.z), def.kind)
+    me && def
+      ? brief(st, you.team, riding, inside(def, me.x, me.y, me.z), def.kind, lookMode())
       : undefined;
   if (match) {
     hud.match(match, id => names.get(id) ?? '?');

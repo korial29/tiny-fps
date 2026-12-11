@@ -19,6 +19,9 @@ export const setLook = (m: GameMode): void => {
   mode = m;
 };
 
+/** The game the scene and the HUD show (setLook()). */
+export const lookMode = (): GameMode => mode;
+
 /** No flag, white bases, neutral map accents: survival and deathmatch. Survival-only things use isSurvival. */
 export const isNeutral = (): boolean => mode !== 'ctf';
 

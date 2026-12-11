@@ -230,8 +230,9 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
     ...(st && {
       station: {
         phase: v.getUint16(at) & 3,
-        team: (v.getUint16(at) >> 2) & 1,
-        left: v.getUint16(at) >> 3,
+        team: ((v.getUint16(at) >> 2) & 1) | (((v.getUint16(at) >> 10) & 15) << 1),
+        left: (v.getUint16(at) >> 3) & 127,
+        used: v.getUint16(at) >> 14,
       },
     }),
   };

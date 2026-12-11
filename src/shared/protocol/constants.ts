@@ -91,8 +91,9 @@
 //   the balls [doors u8], then a nibble a door, the first in the high half of its byte: how far it
 //   is open in fifteenths (Snapshot.doors). 1 + doors / 2 bytes, and 1 more when no ball flies.
 //   Then, only on a map with a station (station.ts), the doors' section written even with no door:
-//   [station u16] bits 0-1 the PHASE, bit 2 the team that armed it, bits 3-9 the whole seconds left
-//   in the phase (Snapshot.station).
+//   [station u16] bits 0-1 the PHASE, bit 2 the low bit of the team that armed it, bits 3-9 the
+//   whole seconds left in the phase, bits 10-13 the rest of that team (a deathmatch team, up to 31),
+//   bits 14-15 the sides that have armed it this match (Snapshot.station, Station.used).
 //   A snapshot is 5 + 78 × players + 57 × rovers + 10 + 2 to 16 bytes: 12 on top of the players and
 //   the rovers when both flags are home and no ball flies; with balls, 1 + 11 × balls more.
 // Every multi-byte field is big-endian (DataView's default).

@@ -24,8 +24,8 @@ import { felled, within } from '../gun';
 import { SHURIKEN_MAX } from '../ninja/constants';
 import { forward, stumble } from '../physics';
 import { FRAG } from '../protocol/text';
-import { PHASE, reaches as atPost } from '../station';
-import { isDeathmatch } from '../deathmatch';
+import { PHASE, presses, reaches as atPost } from '../station';
+import { modeOf } from '../mode';
 import { isSurvival } from '../survival';
 import { FALL, LIMB, MODE } from '../types';
 import { FREE } from './shared';
@@ -189,17 +189,19 @@ export const duelling = {
     });
   },
 
-  /** The rover `p` is seated in and his seat (0 the driver's), or nothing on foot. */
   /**
    * A press of USE on foot at the station's console: it arms the mission for his team, or cancels
-   * the other team's. False when he is not there to press it, or in deathmatch, which has no mission.
+   * the other team's. False when he is not there to press it. The button serves once (the user,
+   * 2026-12-11, Station.press): each team arms it once a match in capture the flag, anyone once a
+   * match in all in deathmatch (each player is a team of his own there, so any other player
+   * cancels), the humans once in survival; a xenomorph never presses it, false for him.
    */
   press(this: Room, p: Player): boolean {
     const def = this.world.def.station;
     const q = p.state;
     if (
       !def ||
-      isDeathmatch(this.rules) ||
+      !presses(p.info.team, modeOf(this.rules.mode)) ||
       q.down ||
       q.stun ||
       q.lock ||
@@ -209,7 +211,7 @@ export const duelling = {
       return false;
     }
     if (!this.ctf.over) {
-      this.station.press(p.info.team);
+      this.station.press(p.info.team, modeOf(this.rules.mode));
     }
     return true;
   },

@@ -219,7 +219,11 @@ export function encodeSnapshot(
   if (st) {
     v.setUint16(
       o + gate - 1,
-      (st.phase & 3) | ((st.team & 1) << 2) | (Math.min(127, st.left) << 3),
+      (st.phase & 3) |
+        ((st.team & 1) << 2) |
+        (Math.min(127, st.left) << 3) |
+        (((st.team >> 1) & 15) << 10) |
+        ((st.used & 3) << 14),
     );
   }
   return v.buffer;

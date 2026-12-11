@@ -10,7 +10,12 @@ import { marks } from './marks';
 import { brief, goal } from './mission';
 import { SOUND } from '../sfx/sounds';
 
-const at = (phase: number, team = 0, left = 0): StationState => ({ phase, team, left });
+const at = (phase: number, team = 0, left = 0, used = 0): StationState => ({
+  phase,
+  team,
+  left,
+  used,
+});
 
 describe('the mission brief', () => {
   it('shows nothing on foot outside the station while the mission waits', () => {
@@ -48,6 +53,34 @@ describe('the mission brief', () => {
     expect(brief(at(PHASE.COOL, 1, 75), 0, true, false)?.text).toBe(
       'Orbital station recharging · 1:15',
     );
+  });
+
+  it('reads spent to a side that has armed it this match, and to a xenomorph (the user, 2026-12-11)', () => {
+    // Red (bit 0) has armed it: spent for red, the mission still for blue.
+    expect(brief(at(PHASE.READY, 0, 0, 1), 0, false, true)).toEqual({
+      text: 'Orbital station spent for this match',
+    });
+    expect(brief(at(PHASE.READY, 0, 0, 1), 0, true, false)).toBeUndefined();
+    expect(brief(at(PHASE.READY, 0, 0, 1), 1, false, true)?.to).toBe('post');
+    expect(brief(at(PHASE.COOL, 0, 75, 1), 0, true, false)?.text).toBe(
+      'Orbital station spent for this match',
+    );
+    // Deathmatch: once in all, both bits; a deathmatch team counts down and cancels as any.
+    expect(brief(at(PHASE.READY, 0, 0, 3), 7, false, true, undefined, 'deathmatch')?.to).toBe(
+      undefined,
+    );
+    expect(brief(at(PHASE.ARMED, 7, 9, 3), 4, false, false, undefined, 'deathmatch')?.text).toBe(
+      'Enemy strike in 0:09 · cancel it at the station',
+    );
+    // Survival: a xenomorph is told of the flash, never sent to cancel it.
+    expect(brief(at(PHASE.READY), 1, false, true, 'bunker', 'survival')?.text).toBe(
+      'Bunker spent for this match',
+    );
+    expect(brief(at(PHASE.ARMED, 0, 9, 3), 1, false, true, 'bunker', 'survival')).toEqual({
+      text: 'Enemy flash in 0:09',
+      hot: true,
+    });
+    expect(say({ kind: 'cancelled', team: 7 }, { id: 0, team: 4 }, () => '')?.team).toBe(undefined);
   });
 
   it('points at the hangar from outside and at the console from inside', () => {

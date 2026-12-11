@@ -284,12 +284,12 @@ describe('tinyFps, the match through the socket', () => {
 
   it('whites the own view out when the station’s strike comes down on him, then clears it', () => {
     text({ t: 'roster', you: 0, players: roster, map: 'tranquility', host: 0 });
-    const armed = { phase: PHASE.ARMED, team: TEAM.BLUE, left: 1 };
+    const armed = { phase: PHASE.ARMED, team: TEAM.BLUE, left: 1, used: 0 };
     snap({ station: armed });
     frames();
     const glare = () => +(q('sup').style.opacity || 0);
     expect(glare()).toBe(0);
-    snap({ station: { phase: PHASE.STRUCK, team: TEAM.BLUE, left: 15 } });
+    snap({ station: { phase: PHASE.STRUCK, team: TEAM.BLUE, left: 15, used: 0 } });
     frames();
     const first = glare();
     vi.advanceTimersByTime(600);
@@ -303,9 +303,9 @@ describe('tinyFps, the match through the socket', () => {
 
   it('leaves the view clear when the station’s strike is on the other team', () => {
     text({ t: 'roster', you: 0, players: roster, map: 'tranquility', host: 0 });
-    snap({ station: { phase: PHASE.ARMED, team: TEAM.RED, left: 1 } });
+    snap({ station: { phase: PHASE.ARMED, team: TEAM.RED, left: 1, used: 0 } });
     frames();
-    snap({ station: { phase: PHASE.STRUCK, team: TEAM.RED, left: 15 } });
+    snap({ station: { phase: PHASE.STRUCK, team: TEAM.RED, left: 15, used: 0 } });
     for (let i = 0; i < 30; i++) {
       frames();
       expect(q('sup').style.opacity).toBe('');

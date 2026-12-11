@@ -86,7 +86,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     };
     port = p;
     const key = map;
-    const loader = createLoader(container, looked(mapOf(key)));
+    const played = mode;
+    const loader = createLoader(container, looked(mapOf(key, played)));
     let live: { destroy(): void; setRole(role: number): void } | undefined;
     /** What the scene is told before it starts: the last roster, then all that comes meanwhile. */
     const early: { data: string | ArrayBuffer }[] = told ? [{ data: told }] : [];
@@ -122,7 +123,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         () => !live,
       );
     };
-    const came = decor(looked(mapOf(key)));
+    const came = decor(looked(mapOf(key, played)));
     if (came instanceof Promise) {
       void came.then(got, () => got(BARE));
     } else {
@@ -135,7 +136,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
       withWeapons(() => {
         armed = true;
         stepwise(
-          [...warmSteps(buildOf(picked ?? {}, looked(mapOf(key))))],
+          [...warmSteps(buildOf(picked ?? {}, looked(mapOf(key, played))))],
           () => {
             warm = true;
             ready();
@@ -236,7 +237,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   const lobby = opts.cast
     ? createLobby(
         container,
-        looked(mapOf(map)),
+        looked(mapOf(map, mode)),
         c => {
           picked = c;
           // Start goes straight into the game, not to the pause menu: its click (or Enter) is the

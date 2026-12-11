@@ -10,7 +10,8 @@ import { SHIP } from '../ship/constants';
 import type { Errand } from '../sortie';
 import { bunkerErrands } from './bunker';
 import { RIDE } from '../valet';
-import { PHASE, STATION, inside } from '../station';
+import { modeOf } from '../mode';
+import { PHASE, STATION, armable, inside, presses } from '../station';
 import { HUMANS, XENOS, isSurvival } from '../survival';
 import { lairsOf } from '../survival/lairs';
 import { NOBODY } from '../types';
@@ -124,6 +125,7 @@ export const thinking = {
    * that are up and carry no flag, when that ship stands free on its pad; one in the station keeps
    * guard while its own team's strike counts down. A bot in its ship or in the station with no
    * errand goes home. Landfall's bunker is walked to (room/bunker.ts). No errand in deathmatch.
+   * None to arm a button its team has used, none for a xenomorph (the user, 2026-12-11: armable()).
    */
   errands(this: Room, players: Player[]): Map<number, Errand> {
     const def = isDeathmatch(this.rules) ? undefined : this.world.def.station;
@@ -132,6 +134,7 @@ export const thinking = {
     }
     const out = new Map<number, Errand>();
     const { phase, team: armed } = this.station;
+    const mode = modeOf(this.rules.mode);
     const cars = this.world.def.rovers?.length ?? 0;
     for (const team of def ? [0, 1] : []) {
       const k = this.rovers.findIndex((r, i) => r.ship && homeOf(this.world, i) === team);
@@ -143,7 +146,8 @@ export const thinking = {
       const want =
         !over &&
         this.ctf.elapsed() > SORTIE_AFTER &&
-        (phase === PHASE.READY || (phase === PHASE.ARMED && armed !== team));
+        ((phase === PHASE.READY && armable(this.station.used, team, mode)) ||
+          (phase === PHASE.ARMED && armed !== team && presses(team, mode)));
       const guard = !over && phase === PHASE.ARMED && armed === team;
       const able = (p: Player) =>
         !!p.bot && p.info.team === team && !p.state.down && this.ctf.carrying(p.info.id) < 0;

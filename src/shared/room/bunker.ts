@@ -3,8 +3,9 @@
 // to the console of its bots that are up and carry no flag, once SORTIE_AFTER has passed: sent to
 // cancel the other team's flash while it counts down, and to arm the flash only while its team is
 // not ahead on the score. It keeps guard at the console while its own team's flash counts down.
-import { inside } from '../station';
-import { PHASE } from '../station';
+// None to arm a button its team has used, none for a xenomorph (the user, 2026-12-11: armable()).
+import { modeOf } from '../mode';
+import { PHASE, armable, inside, presses } from '../station';
 import type { StationDef } from '../station';
 import type { Errand } from '../sortie';
 import type { Room } from '../room';
@@ -17,7 +18,8 @@ export const bunkerErrands = (
   def: StationDef,
 ): Map<number, Errand> => {
   const out = new Map<number, Errand>();
-  const { phase, team: armed } = room.station;
+  const { phase, team: armed, used } = room.station;
+  const mode = modeOf(room.rules.mode);
   const [px, , pz] = def.post[0];
   for (const team of [0, 1]) {
     const over = room.ctf.over;
@@ -26,7 +28,8 @@ export const bunkerErrands = (
     const want =
       !over &&
       late &&
-      ((phase === PHASE.READY && behind) || (phase === PHASE.ARMED && armed !== team));
+      ((phase === PHASE.READY && behind && armable(used, team, mode)) ||
+        (phase === PHASE.ARMED && armed !== team && presses(team, mode)));
     const guard = !over && phase === PHASE.ARMED && armed === team;
     const able = (p: Player) =>
       !!p.bot && p.info.team === team && !p.state.down && room.ctf.carrying(p.info.id) < 0;

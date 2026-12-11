@@ -9,7 +9,8 @@ import { encodeInput } from './protocol/input';
 import { encodeSnapshot } from './protocol/encode';
 import { Room } from './room';
 import { SHIP } from './ship/constants';
-import { COMMAND, PHASE, STATION, Station, inside, reaches, station } from './station';
+import { COMMAND, PHASE, STATION, Station, armable, inside, reaches, station } from './station';
+import { HUMANS, XENOS } from './survival';
 import { KEY, MODE } from './types';
 import type { Conn, PlayerState, Snapshot } from './types';
 import { build, ray } from './world';
@@ -22,20 +23,20 @@ const DECK = DEF.deck;
 describe('the station, its rules', () => {
   it('arms for the team that presses, strikes after 60 s, holds the struck 15 s, recharges 90 s from the strike', () => {
     const s = new Station();
-    expect(s.wire()).toEqual({ phase: PHASE.READY, team: 0, left: 0 });
+    expect(s.wire()).toEqual({ phase: PHASE.READY, team: 0, left: 0, used: 0 });
     expect(s.press(1)).toBe('armed');
-    expect(s.wire()).toEqual({ phase: PHASE.ARMED, team: 1, left: 60 });
+    expect(s.wire()).toEqual({ phase: PHASE.ARMED, team: 1, left: 60, used: 2 });
     // A teammate's press changes nothing.
     expect(s.press(1)).toBeUndefined();
     for (let k = 1; k < STATION.ARM; k++) {
       expect(s.tick()).toBeUndefined();
     }
     expect(s.tick()).toBe('strike');
-    expect(s.wire()).toEqual({ phase: PHASE.STRUCK, team: 1, left: 15 });
+    expect(s.wire()).toEqual({ phase: PHASE.STRUCK, team: 1, left: 15, used: 2 });
     for (let k = 0; k < STATION.OUT; k++) {
       s.tick();
     }
-    expect(s.wire()).toEqual({ phase: PHASE.COOL, team: 1, left: 75 });
+    expect(s.wire()).toEqual({ phase: PHASE.COOL, team: 1, left: 75, used: 2 });
     expect(s.press(0)).toBeUndefined();
     for (let k = 0; k < STATION.COOL - STATION.OUT; k++) {
       s.tick();
@@ -55,6 +56,59 @@ describe('the station, its rules', () => {
       expect(s.tick()).toBeUndefined();
     }
     expect(s.phase).toBe(PHASE.READY);
+  });
+
+  // The button serves once (the user, 2026-12-11).
+  const spend = (s: Station) => {
+    while (s.phase !== PHASE.READY) {
+      s.tick();
+    }
+  };
+
+  it('lets each team arm once a match in capture the flag; a cancel uses nothing', () => {
+    const s = new Station();
+    expect(s.press(0)).toBe('armed');
+    expect(s.press(1)).toBe('cancelled');
+    spend(s);
+    // Red armed once: his second press is refused, blue's cancel did not use blue's.
+    expect(s.press(0)).toBeUndefined();
+    expect(armable(s.used, 0, 'ctf')).toBe(false);
+    expect(armable(s.used, 1, 'ctf')).toBe(true);
+    expect(s.press(1)).toBe('armed');
+    spend(s);
+    // Both have armed: spent until a new match.
+    expect([s.press(0), s.press(1), s.phase, s.used]).toEqual([
+      undefined,
+      undefined,
+      PHASE.READY,
+      3,
+    ]);
+    s.reset();
+    expect(s.press(1)).toBe('armed');
+  });
+
+  it('is armed once a match in all in deathmatch, by anyone, and cancelled by anyone else', () => {
+    const s = new Station();
+    expect(s.press(5, 'deathmatch')).toBe('armed');
+    expect(s.press(5, 'deathmatch')).toBeUndefined();
+    expect(s.press(9, 'deathmatch')).toBe('cancelled');
+    spend(s);
+    for (const team of [2, 3, 5, 9]) {
+      expect(armable(s.used, team, 'deathmatch')).toBe(false);
+      expect(s.press(team, 'deathmatch')).toBeUndefined();
+    }
+  });
+
+  it('is armed once a match by the humans in survival, never by the xenomorphs', () => {
+    const s = new Station();
+    expect(armable(s.used, XENOS, 'survival')).toBe(false);
+    expect(s.press(XENOS, 'survival')).toBeUndefined();
+    expect(s.press(HUMANS, 'survival')).toBe('armed');
+    for (let k = 0; k < STATION.ARM; k++) {
+      s.tick();
+    }
+    spend(s);
+    expect(s.press(HUMANS, 'survival')).toBeUndefined();
   });
 });
 
@@ -130,7 +184,7 @@ describe('the station, its place', () => {
 describe('the station on the wire', () => {
   const base: Snapshot = { tick: 7, players: [], ...IDLE };
   it('takes two bytes after the doors, with or without doors and balls', () => {
-    const station = { phase: PHASE.STRUCK, team: 1, left: 13 };
+    const station = { phase: PHASE.STRUCK, team: 1, left: 13, used: 2 };
     for (const doors of [undefined, [0, 1, 0.4]]) {
       for (const balls of [
         undefined,
@@ -148,9 +202,20 @@ describe('the station on the wire', () => {
     }
     expect(decodeSnapshot(encodeSnapshot(base))!.station).toBeUndefined();
     expect(
-      decodeSnapshot(encodeSnapshot({ ...base, station: { phase: 1, team: 0, left: 300 } }))!
-        .station!.left,
+      decodeSnapshot(
+        encodeSnapshot({ ...base, station: { phase: 1, team: 0, left: 300, used: 0 } }),
+      )!.station!.left,
     ).toBe(127);
+  });
+
+  it('carries a deathmatch team and the sides that have armed it (the user, 2026-12-11)', () => {
+    for (const station of [
+      { phase: PHASE.ARMED, team: 17, left: 60, used: 3 },
+      { phase: PHASE.COOL, team: 31, left: 127, used: 1 },
+      { phase: PHASE.READY, team: 0, left: 0, used: 2 },
+    ]) {
+      expect(decodeSnapshot(encodeSnapshot({ ...base, station }))!.station).toEqual(station);
+    }
   });
 });
 
@@ -195,11 +260,11 @@ describe('the station in a room', () => {
     const { red, blue, mate, state, send, run, snap, post } = setup();
     expect([red, blue, mate].map(c => state(c).hp > 0)).toEqual([true, true, true]);
     run(2);
-    expect(snap().station).toEqual({ phase: PHASE.READY, team: 0, left: 0 });
+    expect(snap().station).toEqual({ phase: PHASE.READY, team: 0, left: 0, used: 0 });
     post(red);
     send(red, KEY.USE);
     run(2);
-    expect(snap().station).toEqual({ phase: PHASE.ARMED, team: 0, left: 60 });
+    expect(snap().station).toEqual({ phase: PHASE.ARMED, team: 0, left: 60, used: 1 });
     run(STATION.ARM - 3);
     expect(state(blue).down).toBe(0);
     run(1);

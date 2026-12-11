@@ -4,7 +4,9 @@
 // his whole team, who lie OUT ticks before they are back. Then the station recharges. The host's
 // rules, ticked at TICK_HZ like ctf.ts: no DOM, no Node API, nothing here moves a player.
 import { TICK_HZ } from './constants/core';
+import type { GameMode } from './mode';
 import { box } from './moon/boxes';
+import { HUMANS } from './survival';
 import { TEX } from './types';
 import type { PlayerState, StationState } from './types';
 import type { Brush, Door } from './world';
@@ -136,25 +138,45 @@ export const mouths = ({ hull: [x, , z], deck: Y }: StationDef): Vec3[][] =>
     [x - 20, Y + 11, m],
   ]);
 
+/**
+ * Whether a player of `team` may arm the mission, `used` the Station's mask of the sides that have
+ * armed it this match (Station.used). The button serves once (the user, 2026-12-11): in capture the
+ * flag each team arms it once a match; in deathmatch and survival it is armed once a match in all,
+ * and in survival only by the humans' side, never by the xenomorphs.
+ */
+export const armable = (used: number, team: number, mode: GameMode): boolean =>
+  presses(team, mode) && !((used >> (team & 1)) & 1);
+
+/** Whether a player of `team` may press the button at all: in survival a xenomorph never does. */
+export const presses = (team: number, mode: GameMode): boolean =>
+  mode !== 'survival' || team === HUMANS;
+
 export class Station {
   public phase: number = PHASE.READY;
   /** The team that armed the mission (ARMED, STRUCK). */
   public team = 0;
   /** Ticks left in the phase. */
   public ticks = 0;
+  /**
+   * The sides that have armed the mission this match, a bit each (bit 0 team 0's, bit 1 team 1's);
+   * in deathmatch and survival both bits at the first arming, as it serves once in all (armable()).
+   */
+  public used = 0;
 
-  /** Back to READY: a new match, a new map, an empty room. */
+  /** Back to READY, unused: a new match, a new map, an empty room. */
   public reset(): void {
-    [this.phase, this.team, this.ticks] = [PHASE.READY, 0, 0];
+    [this.phase, this.team, this.ticks, this.used] = [PHASE.READY, 0, 0, 0];
   }
 
   /**
-   * A player of `team` pressed the button: READY arms it for his team, ARMED by the other team is
-   * cancelled and recharges. Anything else does nothing. Returns what it did.
+   * A player of `team` pressed the button: READY arms it for his team if it may still (armable()),
+   * ARMED by the other team is cancelled and recharges, which uses nothing. Anything else does
+   * nothing. Returns what it did.
    */
-  public press(team: number): 'armed' | 'cancelled' | undefined {
-    if (this.phase === PHASE.READY) {
+  public press(team: number, mode: GameMode = 'ctf'): 'armed' | 'cancelled' | undefined {
+    if (this.phase === PHASE.READY && armable(this.used, team, mode)) {
       [this.phase, this.team, this.ticks] = [PHASE.ARMED, team, STATION.ARM];
+      this.used |= mode === 'ctf' ? 1 << (team & 1) : 3;
       return 'armed';
     }
     if (this.phase === PHASE.ARMED && team !== this.team) {
@@ -176,13 +198,19 @@ export class Station {
     if (this.phase === PHASE.STRUCK) {
       [this.phase, this.ticks] = [PHASE.COOL, STATION.COOL - STATION.OUT];
     } else {
-      this.reset();
+      // Recharged: READY again, for the sides that have not armed it yet.
+      [this.phase, this.team, this.ticks] = [PHASE.READY, 0, 0];
     }
     return undefined;
   }
 
   public wire(): StationState {
-    return { phase: this.phase, team: this.team, left: Math.ceil(this.ticks / TICK_HZ) };
+    return {
+      phase: this.phase,
+      team: this.team,
+      left: Math.ceil(this.ticks / TICK_HZ),
+      used: this.used,
+    };
   }
 }
 

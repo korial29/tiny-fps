@@ -579,11 +579,13 @@ export interface Snapshot {
   station?: StationState;
 }
 
-/** The orbital station's mission as a snapshot carries it: the PHASE, the team that armed it, whole seconds left in the phase (127 at most). */
+/** The orbital station's mission as a snapshot carries it: the PHASE, the team that armed it (31 at most), whole seconds left in the phase (127 at most). */
 export interface StationState {
   phase: number;
   team: number;
   left: number;
+  /** The sides that have armed it this match, a bit each (Station.used): the client's armable(). */
+  used: number;
 }
 
 /** Room rules, set by the host. Defaults in constants.ts (RULES). */

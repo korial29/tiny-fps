@@ -1,5 +1,6 @@
 import { buildOf } from '../../../shared/kit';
-import { PHASE } from '../../../shared/station';
+import { PHASE, armable } from '../../../shared/station';
+import { lookMode } from '../../survival/look';
 import { gather } from '../../render/lights';
 import { STEPS } from '../../hud/loading';
 import { hullHud, titleOf } from '../hudwire';
@@ -73,7 +74,18 @@ export const draw = (s: Match, fr: Frame, now: number): boolean => {
       v => {
         doors.draw(v, pov, dt);
         melee.draw(v, visible);
-        button?.draw(v, pov, st?.phase ?? PHASE.READY, now / 1000, dt, st?.left);
+        // A button his side may no longer arm (the user, 2026-12-11: it serves once) is drawn
+        // spent, its cap down and dim, the bunker's screen off its prompt, as while it recharges.
+        button?.draw(
+          v,
+          pov,
+          st && st.phase === PHASE.READY && !armable(st.used, s.you.team, lookMode())
+            ? PHASE.COOL
+            : (st?.phase ?? PHASE.READY),
+          now / 1000,
+          dt,
+          st?.left,
+        );
         wrecks.draw(v);
       },
       { width, height, now: melee.clock(now), fury: !!me?.fury },

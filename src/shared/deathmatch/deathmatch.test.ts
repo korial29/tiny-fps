@@ -58,12 +58,12 @@ describe('deathmatch: the room', () => {
     }
   });
 
-  it('keeps the station off', () => {
+  it('lets the station be armed, and sends no bot to it', () => {
     const room = arena({ map: 'tranquility' });
     join(room, 'a');
     const [p] = room.players();
     [p.state.x, p.state.y, p.state.z] = room.world.def.station!.post[0];
-    expect(room.press(p)).toBe(false);
+    expect(room.press(p)).toBe(true);
     expect(room.errands(room.players()).size).toBe(0);
   });
 

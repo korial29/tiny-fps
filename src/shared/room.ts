@@ -3,6 +3,7 @@ import { Ctf } from './ctf';
 import { DEATHMATCH_TIME, FRAG_LIMIT, isDeathmatch, sidearm } from './deathmatch';
 import { swing } from './doors';
 import { MAPS, mapKey, mapOf } from './maps';
+import { modeOf } from './mode';
 import { navOf } from './nav';
 import { fade } from './ninja/clouds';
 import type { Cloud } from './ninja/clouds';
@@ -179,7 +180,7 @@ export class Room {
       ...rules,
     };
     this.mapName = mapKey(this.rules.map);
-    this.world = build(def ?? mapOf(this.mapName));
+    this.world = build(def ?? mapOf(this.mapName, modeOf(this.rules.mode)));
     this.ctf = new Ctf(this.world, this.rules);
     this.gone = this.spots();
     this.fresh();
@@ -223,7 +224,8 @@ export class Room {
     this.next = undefined;
     const [map, world] = this.ready ?? [];
     this.ready = undefined;
-    this.world = map === this.mapName && world ? world : build(mapOf(this.mapName));
+    this.world =
+      map === this.mapName && world ? world : build(mapOf(this.mapName, modeOf(this.rules.mode)));
     this.ctf = new Ctf(this.world, this.rules);
     this.gone = this.spots();
     this.fresh();
@@ -240,7 +242,7 @@ export class Room {
   /** The next map's world and the bots' mesh of it, built ahead (Tranquility's mesh takes some 30 ms). */
   prepare(): void {
     if (this.next !== undefined) {
-      const world = build(mapOf(this.next));
+      const world = build(mapOf(this.next, modeOf(this.rules.mode)));
       if (isDeathmatch(this.rules)) {
         havensOf(world);
       }

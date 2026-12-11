@@ -3,6 +3,7 @@
 // drop, a return, a capture, a new match, a tackle and a shock are the differences between the flags,
 // the score and the stumble timers of one snapshot and the next. No DOM.
 import { TEAM_NAME } from '../../shared/constants/core';
+import { FFA } from '../../shared/deathmatch';
 import { HOOKED } from '../../shared/ninja/constants';
 import { PHASE } from '../../shared/station';
 import { FLAG } from '../../shared/types';
@@ -141,7 +142,8 @@ export const say = (
         ? { team: beat.team, text: `${strike} armed` }
         : { team: beat.team, text: `Enemy ${bunker ? 'flash' : 'strike'}! Cancel it` };
     case 'cancelled':
-      return { team: 1 - beat.team, text: `${strike} cancelled` };
+      // A deathmatch team (FFA on) has no one other side: the banner in white.
+      return { team: beat.team < FFA ? 1 - beat.team : undefined, text: `${strike} cancelled` };
     case 'strike':
       return beat.team === me.team
         ? { team: beat.team, text: `${strike}! Go score` }

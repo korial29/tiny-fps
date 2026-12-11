@@ -16,6 +16,7 @@ model time against tool time, tool calls). Append a row after each run; keep
 | 2026-12-10 | Xeno abs F | sculpt-loop | sonnet maker, opus critic | 642k | 12 min | 5 rounds, never clean | no |
 | 2026-12-10 | Xeno abs follow-up | sculptor alone | opus / medium | 78k + 40k | ? | 2 + 2 | yes |
 | 2026-12-10 | Xeno torso (#738) | sculptor alone | opus / medium | ? | ? | ? | yes |
+| 2026-12-11 | Ninja shoulder pads, smaller cap | sculptor opus medium alone | opus / medium | ? (about 22 calls) | 6 min | 2 | ? |
 
 Findings so far: medium effort matched high at 40 % of the tokens on the
 shoulders; `sculpt-loop` suits a tweak held by numbers, not a shape to build

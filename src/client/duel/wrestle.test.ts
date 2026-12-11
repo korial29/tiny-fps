@@ -101,7 +101,8 @@ describe('a saber lock as drawn', () => {
       [6, 40],
       [40, 6],
     ]) {
-      const { book, moved } = play(roles, 200, rate);
+      // The whole lock (2 s since #715; 200 ticks of the 5 s one before).
+      const { book, moved } = play(roles, LOCK_TICKS - 1, rate);
       const [a, b] = roles.map((role, i) => bite(book.get(i + 1)!, role));
       expect(Math.hypot(...sub(a, b))).toBeLessThan(0.03);
       expect(moved).toBeLessThan(0.07);

@@ -254,7 +254,7 @@ Every bot uses all the weapons it has found: hand to hand close by, what it thro
 
 - **Racks.** The ninja fetches his four weapons, the Hunter his pistol too, and both fill an empty one again, only where the rack is on the way (`onWay()`). The Hunter's harpoon, cannon and disc keep the plain detour when he has not found them.
 - **The hook** is not thrown where a miss would catch a wall and pull the bot there (`walled()`).
-- **Blocks.** A marine who fights with his katana locks blades for 5 s, which the bench counts as a block: 44 a match on Highline (master 21).
+- **Blocks.** A marine who fights with his katana locks blades for 5 s (2 s since #715), which the bench counted as a block: 44 a match on Highline (master 21).
 - **Measured** on 24 matches of Highline, before the bombs and the last katana distance: 6.1 captures a match with the new detours, 8.1 without (master 8.9). Whether the walk or the better armed defenders cost them was not settled: the user called off the comparison.
 
 ## The roll out of a big drop (the user, 2026-12-08)

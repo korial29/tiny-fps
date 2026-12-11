@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { EAST, SWORD, match, swing } from '../../../test/weapon';
 import { LOCK_GAP, LOCK_HP, LOCK_KNOCK, LOCK_TICKS, CUTS } from '../constants/blade';
 import { GLORY_DASH, HP_MAX } from '../constants/health';
-import { SNAP_EVERY } from '../constants/core';
+import { SNAP_EVERY, TICK_HZ } from '../constants/core';
 import { CUT, KEY } from '../types';
 
 const { FORWARD, LEFT, RIGHT, BACK, FIRE, SPRINT } = KEY;
 
 describe('a saber lock', () => {
+  it('lasts 2 s (the user, 2026-12-11: 5 s → 2 s, #715)', () => {
+    expect(LOCK_TICKS / TICK_HZ).toBe(2);
+  });
+
   const WEST = Math.PI / 2;
   /**
    * Cy (red, at 0 facing east) and Bob (blue, 2 m east facing west) both thrust on the same ticks,

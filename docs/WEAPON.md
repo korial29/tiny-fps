@@ -348,7 +348,7 @@ Rule / Value
 - In it (the user, 2026-12-04: no one gets out before it is settled): `step()` keeps the locked player
   where he is with the katana or the Hunter's blade in hand and starts nothing, whatever the keys. Each
   FIRE press counts one `pushes` (a press, not a hold: `pressed` keeps the last step's FIRE). `lock`
-  runs down from `LOCK_TICKS` (300, 5 s) to 1 and waits for the host. Bots click too (`clicks` in
+  runs down from `LOCK_TICKS` (120, 2 s; the user, 2026-12-11: 5 s → 2 s, #715) to 1 and waits for the host. Bots click too (`clicks` in
   `bot/persona.ts`).
 - Gap: They close in to `LOCK_GAP` (1 m, times their mean size) over the first 20 ticks, each half the
   way (`close()` in `room/melee.ts`), so that shots meet the bodies as drawn. One with no floor there

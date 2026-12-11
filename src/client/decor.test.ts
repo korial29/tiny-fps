@@ -13,6 +13,15 @@ describe('decor, the scenery loaded with its map', () => {
     expect(d.heavens).toHaveLength(3);
   });
 
+  it('draws no orbital station over Tranquility in survival (the user, 2026-12-11)', async () => {
+    const [ctf, survival] = await Promise.all([
+      decor(mapOf('tranquility')),
+      decor(mapOf('tranquility', 'survival')),
+    ]);
+    expect(survival.land.length).toBeGreaterThan(0);
+    expect(survival.land.length).toBeLessThan(ctf.land.length);
+  });
+
   it('brings Landfall its forest and its wreck, and no sky', async () => {
     const d = await decor(mapOf('landfall'));
     expect(d.land.length).toBeGreaterThan(0);

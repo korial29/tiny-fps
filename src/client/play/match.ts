@@ -1,6 +1,6 @@
 import { HP_MAX } from '../../shared/constants/health';
 import { createRot } from '../survival/rot';
-import { looked } from '../survival/look';
+import { lookMode, looked } from '../survival/look';
 import { mapOf } from '../../shared/maps';
 import type { ClientText } from '../../shared/protocol/text';
 import type { Choice, SocketLike } from '../../shared/types';
@@ -78,7 +78,7 @@ export const play = (
       : undefined,
   );
 
-  const world = build(looked(mapOf(key)));
+  const world = build(looked(mapOf(key, lookMode())));
   if (world.def.rovers?.length || world.def.ships?.length) {
     import('../vehicle/targeting')
       .then(

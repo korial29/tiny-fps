@@ -283,3 +283,19 @@ export const MOON: WorldDef = {
   seam: ORBIT.SEAM,
   station: STATION_DEF,
 };
+
+/**
+ * Tranquility in survival (the user, 2026-12-11): no spaceships and no orbital station, its brushes,
+ * its mission and its command room's door gone; the landing pads stay, as scenery. Built once, here,
+ * and picked by mapOf() for host and client alike, so both build the same world.
+ */
+export const MOON_SURVIVAL: WorldDef = (() => {
+  const def: WorldDef = {
+    ...MOON,
+    brushes: MOON.brushes.filter(b => !STATION_BRUSHES.includes(b)),
+    doors: MOON.doors!.filter(d => d !== STATION_DOOR),
+  };
+  delete def.ships;
+  delete def.station;
+  return def;
+})();

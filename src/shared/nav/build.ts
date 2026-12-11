@@ -1,6 +1,6 @@
 import { BEACH, HULL, ZED } from '../beach';
 import { HIGHLINE } from '../map';
-import { MOON, hops } from '../moon';
+import { MOON, MOON_SURVIVAL, hops } from '../moon';
 import { KITS, ROLE } from '../kit';
 import { ground } from '../relief';
 import { CROWN, ISLETS, WAYS, twin } from '../routes/seraph';
@@ -108,7 +108,7 @@ const build = (w: World, climbs: boolean): Nav => {
       }
     }
   }
-  if (w.def === MOON) {
+  if (w.def === MOON || w.def === MOON_SURVIVAL) {
     // A rectangle across the rille's middle line, within one of them.
     polys.forEach(({ q }, i) => {
       const a = ACROSS.find(([x0, x1]) => q[0] < x1 && q[2] > x0 && q[1] < 140 && q[3] > 140);

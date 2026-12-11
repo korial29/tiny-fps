@@ -23,10 +23,13 @@ import { HOLE, LACE, LACE_DARK, LACE_SHADE, PUNCHED } from './data/lacing';
  * A lame, from the arm's joint at rest (metres, +x out): where it starts and ends across, its half
  * width fore and aft, and its height at its start.
  */
+// Smaller, a cap over the deltoid (the user, 2026-12-11: less wide, closer to a ninja; they read as
+// a samurai's sode): the longest ends 5.5 cm past the joint (it was 9), the widest 7.5 cm each side
+// (it was 11.5).
 export const LAMES = [
-  [-0.05, 0.09, 0.115, 0.053],
-  [-0.058, 0.06, 0.102, 0.063],
-  [-0.066, 0.03, 0.089, 0.073],
+  [-0.048, 0.055, 0.075, 0.053],
+  [-0.056, 0.036, 0.067, 0.063],
+  [-0.064, 0.017, 0.059, 0.073],
 ];
 /** How far a lame rises to its point, how far its edges fall from its crease, its thickness, and the share of the arm's turn it takes. */
 // Its point no longer kicks up (the user, 2026-11-17: fold it down onto the arm): it turns down, RISE under 0.
@@ -56,9 +59,10 @@ const FRONT = [3, 9];
 /**
  * And behind (the user, 2026-11-17: wrap the shoulder round to the back): level by the neck, over
  * the blade; falling past the joint, round the back of the arm. 7 there went 1 mm into her shoulder
- * behind the joint, where her skin falls less than his.
+ * behind the joint, where her skin falls less than his. 2.5 by the neck went 1 mm into her trapezius
+ * under the back edge of the smaller lames (2026-12-11).
  */
-const REAR = [2.5, 5.5];
+const REAR = [2, 5.5];
 // Closer (the user, 2026-11-17: a void between the pads and the shoulders), then clear again, with
 // their edges falling less: they went into the arm as it moved.
 const [CLEAR, STACK] = [0.016, 0.008];
@@ -71,7 +75,11 @@ const EASE = 0.016;
  * (1.6 plunged too steeply, the user, 2026-11-13), down onto the chest piece (the user: fill the
  * gap between the pads and the plates).
  */
-export const FORE = { wide: 1.25, fall: 1 };
+// 1.56 (the user, 2026-12-11: cover the shoulders a little more in front), then 1.78 (the user,
+// 2026-12-11: wrap the front of the shoulder a little more again): the smaller lames' front edge
+// 12 cm before the joint (it was 8.2, then 10.5), riding the skin round and down the front of the
+// deltoid, its lowest point 7 cm under the joint.
+export const FORE = { wide: 1.78, fall: 1 };
 /** Their back half (the user, 2026-11-13: the pads go on behind too): as FORE, over the shoulder blade. */
 export const AFT = { wide: 1.2, fall: 1.3 };
 /**

@@ -32,10 +32,10 @@ describe("pads, the ninja's shoulder pads and collar", () => {
   it('is the same on both shoulders, its ends out past the arms, turned down onto them and round (the user, 2026-11-17)', () => {
     const xs = pts.map(p => p[0]);
     expect(Math.max(...xs)).toBeCloseTo(-Math.min(...xs), 6);
-    expect(Math.max(...xs)).toBeGreaterThan(arm[0] + 0.07);
-    // It kicked up over the joint; it folds down onto the arm.
+    expect(Math.max(...xs)).toBeGreaterThan(arm[0] + 0.04);
+    // It kicked up over the joint; it folds down onto the arm, under the top of the shoulder.
     const tip = pts.find(p => p[0] == Math.max(...xs))!;
-    expect(tip[1]).toBeLessThan(arm[1] - 0.03);
+    expect(tip[1]).toBeLessThan(arm[1]);
     // The longest lame, drawn first, at its row nearest 5/6 of the way along (its rows end closer
     // round its rolled end): a straight taper to a point was 0.3 of its widest there, a round end is 0.7.
     const lame = pts.slice(0, LAME_QUADS * 6);
@@ -55,20 +55,46 @@ describe("pads, the ninja's shoulder pads and collar", () => {
     // The right pad's edges fore and aft of its arm's joint, the collar left out: both reach well
     // past the joint and hang well under it, the back the lower (the user, 2026-11-17: round to
     // the back).
+    // (2026-12-11: a cap over the deltoid, no longer a sode hanging well under it.)
     const pad = pts.filter(p => Math.abs(p[0] - arm[0]) < 0.06 && Math.abs(p[0]) > 0.13);
     const [fore, aft] = [
-      pad.filter(p => p[2] < arm[2] - 0.08),
-      pad.filter(p => p[2] > arm[2] + 0.08),
+      pad.filter(p => p[2] < arm[2] - 0.05),
+      pad.filter(p => p[2] > arm[2] + 0.05),
     ];
     const reach = (ps: number[][]) => Math.max(...ps.map(p => Math.abs(p[2] - arm[2])));
     const low = (ps: number[][]) => Math.min(...ps.map(p => p[1]));
-    expect(reach(fore)).toBeGreaterThan(0.13);
-    expect(reach(aft)).toBeGreaterThan(0.13);
-    expect(low(fore)).toBeLessThan(arm[1] - 0.07);
-    expect(low(aft)).toBeLessThan(low(fore));
+    expect(reach(fore)).toBeGreaterThan(0.115);
+    expect(reach(aft)).toBeGreaterThan(0.09);
+    expect(low(fore)).toBeLessThan(arm[1] - 0.06);
+    // The front now the lower (the user, 2026-12-11: cover the shoulders a little more in front).
+    expect(low(fore)).toBeLessThan(low(aft));
     // Close on the shoulder: its crest over the joint (it stood 9 cm over it).
     const over = pad.filter(p => Math.abs(p[0] - arm[0]) < 0.012);
     expect(Math.max(...over.map(p => p[1]))).toBeLessThan(arm[1] + 0.08);
+  });
+
+  it('is a small cap over the deltoid, not a sode (the user, 2026-12-11: less wide, closer to a ninja)', () => {
+    // The longest lame ends at most 5.5 cm past the arm's joint (it was 9), the widest is at most
+    // 7.5 cm each side of its crease (it was 11.5); the lowest still the longest and the widest.
+    expect(Math.max(...LAMES.map(l => l[1]))).toBeLessThanOrEqual(0.055);
+    expect(Math.max(...LAMES.map(l => l[2]))).toBeLessThanOrEqual(0.075);
+    LAMES.slice(1).forEach((l, i) => {
+      expect(l[1]).toBeLessThan(LAMES[i][1]);
+      expect(l[2]).toBeLessThan(LAMES[i][2]);
+    });
+    // As built, at rest: the right pad's lames end no further than that past the joint.
+    const lames = pts.slice(0, LAMES.length * LAME_QUADS * 6);
+    expect(Math.max(...lames.map(p => p[0] - arm[0]))).toBeLessThanOrEqual(0.0551);
+    // Its front edge about 12 cm before the joint (2026-12-11), its back about 9.8 cm behind it.
+    expect(Math.min(...lames.map(p => p[2] - arm[2]))).toBeCloseTo(-0.12, 2);
+    expect(Math.max(...lames.map(p => p[2] - arm[2]))).toBeCloseTo(0.098, 2);
+    // Fore and aft, the front half FORE.wide and the back AFT.wide of that, round the crease 1 cm behind the joint.
+    expect(Math.min(...lames.map(p => p[2] - arm[2]))).toBeGreaterThanOrEqual(
+      -0.075 * FORE.wide + 0.01 - 1e-3,
+    );
+    expect(Math.max(...lames.map(p => p[2] - arm[2]))).toBeLessThanOrEqual(
+      0.075 * AFT.wide + 0.01 + 1e-3,
+    );
   });
 
   it("makes the collar of brown cloth, matte, whatever the pads' colour (the user, 2026-11-13)", () => {

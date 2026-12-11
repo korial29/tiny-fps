@@ -118,6 +118,9 @@ Harness
 5. Motion: `npm run shots -- --target <t> --cams near --frames 60 --ref master`
    writes GIFs, master left and branch right, at 1x and 0.25x, plus a frame
    strip. Show first and third person.
+   Arms overhead with the kit on (pads, scale chest, collar): `npm run shots --
+   --target <t> --move climb --cams front --frames 120` (the ledge hang and
+   climb, drawn dressed as the standing cameras are).
 6. Commit after each pass (conventional subject, English, ending
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`). No push, no PR
    unless the brief says so.

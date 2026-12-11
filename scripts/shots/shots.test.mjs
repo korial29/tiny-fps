@@ -8,6 +8,11 @@ import { join } from 'node:path';
 import { blank, crop, decodePng, encodePng, overlay, parseBox, parseCrop, resize } from './png.mjs';
 import { initializer, locateConstant, parseSweep, rewrite, sweepConstant } from './sweep.mjs';
 import { parseSet } from './run.mjs';
+import { TARGETS } from './cameras/index.mjs';
+import { withKit } from '../../demo/shots-kit';
+import { MAPS } from '../../src/shared/maps';
+import { yard } from '../../src/client/pose/report/yard';
+import { build } from '../../src/shared/world';
 
 const noise = (w, h) => {
   const img = blank(w, h);
@@ -232,5 +237,24 @@ describe('output folder', () => {
     expect(outDir('/w', {}, {})).toBe('/w/.shots');
     expect(outDir('/w', {}, { SHOTS_OUT: '/e' })).toBe('/e');
     expect(outDir('/w', { out: '/o' }, { SHOTS_OUT: '/e' })).toBe('/o');
+  });
+});
+
+describe('a played move', () => {
+  // demo/shots.ts draws the runner in the yard (--move) or on the map (standing): fill.ts dresses
+  // him by the world's flags, so both scenes must carry the same ones (armour, kit, helmets).
+  const models = Object.entries(TARGETS).filter(([, t]) => t.kind === 'model');
+  it('covers every model target', () => {
+    expect(models.map(([name]) => name).sort()).toEqual(['hunter', 'marine', 'ninja', 'xeno']);
+  });
+  it.each(models)("%s: the move yard holds the standing scene's kit flags", (_, target) => {
+    const def = MAPS[target.page.map ?? 'highline'];
+    const [standing, moving] = [build(def).def, withKit(yard, def).def];
+    expect(moving.armor).toBe(standing.armor);
+    expect(moving.helmets).toBe(standing.helmets);
+    expect(standing.armor).toBe(true);
+  });
+  it('leaves the yard itself bare', () => {
+    expect(yard.def.armor).toBeUndefined();
   });
 });

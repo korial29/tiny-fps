@@ -87,8 +87,13 @@ the flak super shotgun on the open strand (60, 199), all on the sand as walked a
   forest is drawn from there. The capes' walls are at z = 4 and z = 196.
 - Each hull section lies level at its own height (`HULL.axis`): backs at 11, 13.25 and 14.5 m, a
   flat back 5 m wide. The hold's side doors are at x 57.5..60.5.
-- The headlands' collision is `massed()`, coarser than Tranquility's `fitted()` (620 ms a half),
-  within 0.5 m of the drawn rock. Blue's rocks are drawn on the twins of red's ground.
+- The headlands' collision is `massed()`: `fitted()` (Tranquility's, on `cover()`) round `blockOf()`
+  up to a body's height over the highest ground round the rock (`cap` = band + 0.2), the old coarse
+  strips above it (the user, 2026-12-11: "on passe souvent dedans"; a body went 0.5 to 5.7 m into
+  a sand rock, now none: within `PLAYER_R` + 0.1 of the drawn surface). Fitting the whole height
+  doubled the bots' navmesh build (373 → 810 ms); capped it is master's (~540 ms), polygons 3,132 →
+  4,165. Boxes behind the headland's wall (z > ZED - EDGE.cape) are dropped or clipped. Map boxes
+  1,607 → 2,782. Blue's rocks are drawn on the twins of red's ground.
 - The sea is the last of the ground's vertices (`lagoon()`), drawn apart in two blended passes
   after the runners. Paint layers −5 (sea) and −1.09 (sand) are taken.
 - `LAYOUT.pieces` lists every drawn box by kind for the wreck's artist.
@@ -609,6 +614,11 @@ no collision, no rule.
   as long as the outline over the whole strip: the walls step by at most a metre and are met
   where they are drawn above the water. The flare under the water is drawn only. About 6 boxes an
   islet, 400 in all: the map's test caps its boxes at 1,300 (1,237).
+  **Rewritten 2026-12-11 (the rocks' hitbox)**: `cover()` (`shared/maths/cover.ts`, moved out of
+  the moon's `fitted()`) picks boxes on a 0.08 m grid in the outline, `NEAR` 0.16 m, one layer from
+  the bed - 0.5 to the top. A body went 0.3 to 0.5 m into the walls and up to 1 m into the feet;
+  now it is stopped within `PLAYER_R` + 0.1 of the drawn wall (`src/shared/beach/rockgap.test.ts`,
+  `client/jungle/islet.test.ts`). A swimmer who meets a corner head-on turns a little to climb.
 - **Drawn** (`islets()` in `client/jungle/islet.ts`, the scenery's own part, redrawn 2026-12-06 below): `stone()` on rings round the form's outline, granite,
   darker where the water wets it, with the headlands' facets.
 - **Climbing out** (`swim()` in `physics.ts`): a swimmer near the surface who swims forward
@@ -793,7 +803,10 @@ rows over a 5 m wall. The lagoon engine was a bare cylinder.
   inward with a lean of at most 0.12 m over the boxes. The foot swells from 0.5 m over the water
   (`FOOT`) to its full width about 1.6 m under it (`SWELL`), lumpy, drawn only. 3 or 4 fallen
   blocks (`scree`, drawn only) lie round each column and spire. Collision (`shared/beach`) is
-  unchanged.
+  unchanged. **2026-12-11**: the walls now go straight down to `FOOT` = a swimmer's feet - 0.2 m
+  (`-SWIM_DEPTH - 0.2`), the foot swells below that (`SWELL_TOP` 0.5, `FALL` depths under `FOOT`)
+  and the scree tops stop 0.3 to 0.8 m under a swimmer's feet (`SCREE`); islet vertices 59,556 →
+  71,652 (Landfall's scenery +12,078).
 - **Engine** (`client/hulk/engine.ts`, `KIND.engine` in `hulk/debris.ts`): a torn turbofan
   nacelle. Its back is a superellipse flat within 0.1 m over the middle 3 m (the lagoon's runners
   stand on it), with the intake lip, duct, spinner, 22 twisted blades (some bent or snapped), the

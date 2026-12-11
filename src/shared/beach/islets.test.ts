@@ -30,6 +30,35 @@ const afloat = (l: number[], ux: number, uz: number, off = 1.5): Sim => {
   expect(s.p.mode).toBe(MODE.SWIM);
   return s;
 };
+/**
+ * A swimmer's try at an islet from the bearing (ux, uz), straight at its middle; when he is stopped
+ * at a corner of the boxes (they follow the walls within 0.16 m, the user, 2026-12-11) he turns
+ * a little each way, as a player does, until he climbs. `turns` lists the offsets (rad); 0 only
+ * for a top that is not to be climbed.
+ */
+const turned = (
+  l: number[],
+  ux: number,
+  uz: number,
+  only: number | undefined,
+  keys: number,
+  ticks: number,
+  kit?: (typeof KITS)[number],
+): Sim => {
+  let s: Sim | undefined;
+  for (const turn of only === undefined ? [0, 0.2, -0.2] : [only]) {
+    s = afloat(l, ux, uz);
+    if (kit) {
+      s.kit = kit;
+    }
+    const yaw = toward(s.p.x, s.p.z, l[0], l[1]) + turn;
+    s.until(p => p.ground && p.mode === MODE.GROUND, keys, yaw, ticks);
+    if (s.modes.has(MODE.CLIMB) || s.modes.has(MODE.CLING)) {
+      break;
+    }
+  }
+  return s!;
+};
 /** Round each islet: square on to the boxes' faces and between them. */
 const BEARINGS = [0, 1, 2, 3, 4, 5, 6, 7].map(k => [
   Math.cos((k * Math.PI) / 4),
@@ -66,9 +95,7 @@ describe('Landfall islets', () => {
     for (const l of ISLETS) {
       const { top } = isletOf(l);
       for (const [ux, uz] of BEARINGS) {
-        const s = afloat(l, ux, uz);
-        const yaw = toward(s.p.x, s.p.z, l[0], l[1]);
-        s.until(p => p.ground && p.mode === MODE.GROUND, KEY.FORWARD, yaw, 240);
+        const s = turned(l, ux, uz, low(top) ? undefined : 0, KEY.FORWARD, 240);
         const at = `islet ${l[0].toFixed(1)}, ${l[1].toFixed(1)} from ${ux.toFixed(1)}, ${uz.toFixed(1)}`;
         if (low(top)) {
           expect(s.modes.has(MODE.CLIMB), at).toBe(true);
@@ -90,11 +117,8 @@ describe('Landfall islets', () => {
         if (!low(top) && k % 2) {
           continue;
         }
-        const s = afloat(l, ux, uz);
-        s.kit = KITS[ROLE.XENO];
-        const yaw = toward(s.p.x, s.p.z, l[0], l[1]);
         const keys = low(top) ? KEY.FORWARD : KEY.FORWARD | KEY.SPRINT;
-        s.until(p => p.ground && p.mode === MODE.GROUND, keys, yaw, 300);
+        const s = turned(l, ux, uz, low(top) ? undefined : 0, keys, 300, KITS[ROLE.XENO]);
         const at = `islet ${l[0].toFixed(1)}, ${l[1].toFixed(1)} from ${ux.toFixed(1)}, ${uz.toFixed(1)}`;
         expect(s.modes.has(low(top) ? MODE.CLIMB : MODE.CLING), at).toBe(true);
         expect(s.p.y, at).toBeCloseTo(top, 4);

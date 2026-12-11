@@ -9,13 +9,14 @@ import { stone } from '../shape/stone';
 import { ease } from '../shape/ease';
 import type { Ground } from './constants';
 import { facet, rock } from './rocks';
-import { FALL, FOOT, LUMP, SPREAD, SWELL, SWELL_OVER } from './data';
+import { SWIM_DEPTH } from '../../shared/constants/core';
+import { FALL, FOOT, LUMP, SCREE, SPREAD, SWELL, SWELL_OVER, SWELL_TOP } from './data';
 
 /**
  * An islet as rings round its outline, from the middle of its top down to under the bed: the top's
  * rounded edge where isletOf() puts it (the walls the map's boxes follow), straight walls a ring a
- * metre, roughened inward only, then a foot that swells out from FOOT over the water, lumpy, to
- * about a third wider at the bed (SPREAD), into the bed `gy` all round. `n` is how many points round.
+ * metre, roughened inward only, down under a swimmer's feet (FOOT), then a foot that swells out,
+ * lumpy, to about a third wider at the bed (SPREAD), into the bed `gy` all round. `n` is how many points round.
  */
 export const rings = (l: number[], n: number, gy: Ground): Vec3[][] => {
   const [x, z, R, , s] = l;
@@ -23,8 +24,8 @@ export const rings = (l: number[], n: number, gy: Ground): Vec3[][] => {
   const sym = !!l[5];
   const water = FRAME.water;
   const w0 = water + FOOT;
-  // Over the water a column's foot swells more than a wide islet's; under it, a column ends about
-  // a third wider at the bed than at the water, a wide islet a little less.
+  // At first a column's foot swells more than a wide islet's; then a column ends about a third
+  // wider at the bed than where it starts, a wide islet a little less.
   const wide = SWELL_OVER[0] + SWELL_OVER[1] / R;
   const spread = SPREAD[0] + SPREAD[1] / R;
   /** A lump of granite, 0 to 1, about a metre across, read the same either side of the centre line. */
@@ -54,7 +55,7 @@ export const rings = (l: number[], n: number, gy: Ground): Vec3[][] => {
   const walls = Math.max(0, Math.round((mid - w0) / 0.9));
   const ys = [
     ...Array.from({ length: walls }, (_, k) => mid + ((w0 - mid) * (k + 1)) / walls),
-    ...FALL.map(d => water + d),
+    ...FALL.map(d => w0 - d),
   ].filter((y, k, a) => y > bed + 0.3 && y < Math.min(mid, ...a.slice(0, k)) - 0.15);
   for (const y0 of [...ys, bed]) {
     out.push(
@@ -69,16 +70,14 @@ export const rings = (l: number[], n: number, gy: Ground): Vec3[][] => {
           const d = r * (1 + lean - (0.09 * k + 0.05 * band) * ease((mid - y0) / 0.6));
           return [x + ux * d, y0, z + uz * d];
         }
-        const y = y0 == bed ? bed : y0 + 0.35 * (lump(ux * r + 3, uz * r, 0) - 0.5);
-        // Over the water the foot swells by a hand at most (the boxes stop at the walls), as it
-        // did; under it, by SPREAD more within SWELL.
+        // The rings are not level, but none rises past FOOT, where a swimmer's feet are.
+        const y = y0 == bed ? bed : Math.min(y0 + 0.35 * (lump(ux * r + 3, uz * r, 0) - 0.5), w0);
+        // First by a hand at most within SWELL_TOP, then by SPREAD more within SWELL.
         const swell = (f: number) =>
           r * (1 + f * (wide * (0.6 + 0.8 * k) + SWELL_OVER[2])) + 0.3 * f * (k - 0.5);
         const d =
-          y > water
-            ? swell(0.1 * ease((w0 - y) / (w0 - water)))
-            : swell(0.1) +
-              ease((water - y) / SWELL) * (r * spread * (0.7 + 0.6 * k) + LUMP * (k - 0.5));
+          swell(0.1 * ease((w0 - y) / SWELL_TOP)) +
+          ease((w0 - y) / SWELL) * (r * spread * (0.7 + 0.6 * k) + LUMP * (k - 0.5));
         const [px, pz] = [x + ux * d, z + uz * d];
         // The bed ring goes half a metre into the bed where it ends, the bed falling or not.
         return [px, y0 == bed ? Math.min(bed, gy(px, pz) - 0.5) : y, pz];
@@ -122,8 +121,9 @@ const islet = (o: number[], gy: Ground, l: number[], n: number, fallen = false) 
 };
 
 /**
- * Blocks fallen round the foot of a column or a spire, their tops from under the water to a hand over
- * it: drawn only, as the foot (a swimmer goes through them; nobody stands on them).
+ * Blocks fallen round the foot of a column or a spire, their tops SCREE under a swimmer's feet:
+ * drawn only, as the foot. Their tops were up to a hand over the water and a swimmer went through
+ * them (the user, 2026-12-11).
  */
 const scree = (o: number[], gy: Ground, l: number[]) => {
   const [x, z, , , s] = l;
@@ -136,7 +136,7 @@ const scree = (o: number[], gy: Ground, l: number[]) => {
     const d = outline(ux, uz) * (1.1 + 0.3 * h(2)) + 0.3;
     const [bx, bz] = [x + ux * d, z + uz * d];
     const [R, H] = [0.7 + 0.6 * h(3), 1.4 + 0.8 * h(4)];
-    const tip = FRAME.water - 0.2 + 0.5 * h(5);
+    const tip = FRAME.water - SWIM_DEPTH - SCREE[0] - SCREE[1] * h(5);
     rock(o, gy, [bx, bz, R, H, s * 13 + i, tip - H - gy(bx, bz)], 2);
   }
 };

@@ -1,4 +1,5 @@
 // Landfall's islets (docs/BEACH.md): granite behind the tail, their form and the boxes they collide with.
+import { cover } from '../maths/cover';
 import { hash } from '../maths/hash';
 import { noise } from '../maths/noise';
 import { MID, type V3 } from './constants';
@@ -68,8 +69,8 @@ export const STEPS: number[][] = [
  * bed than at the water: it flares out from 1.4 m under the surface, under a swimmer's feet.
  */
 const [CAP, FLARE] = [1, 0.9];
-/** How wide the strips an islet collides with are: its walls step by at most this much. */
-const STRIP = 1;
+/** The grid an islet's boxes are picked on (m), and how near the outline they come (m). */
+const [GRID, NEAR] = [0.08, 0.16];
 /**
  * The form of an islet: how far it reaches from its middle (x, `mid`, z) along a unit vector, its
  * bed and its top. A slab of granite with a flat top and straight walls, flared out under the water, its edge
@@ -122,45 +123,31 @@ export const isletOf = (l: number[]) => {
   return { g, mid, top, reach, outline };
 };
 /**
- * The boxes an islet collides with, from the bed to its top: strips STRIP wide across x, each as
- * long along z as the outline over all of the strip, and strips across z the same way, so
- * the walls are met where they are drawn on every side, within the strip's curve.
+ * The boxes an islet collides with, from the bed to its top: cover() on a grid in its outline, so
+ * the walls are met within NEAR of where they are drawn on every side. Strips a metre wide, each as
+ * long as its narrowest point, let a swimmer half a metre into them (the user, 2026-12-11).
  */
 const isletParts = (l: number[]): number[][] => {
   const [x, z, R] = l;
   const { g, top, outline } = isletOf(l);
-  const inside = (dx: number, dz: number) => {
-    const d = Math.sqrt(dx * dx + dz * dz) || 1;
-    return d <= outline(dx / d, dz / d);
-  };
-  const edge = (d: number, way: number, across: boolean) => {
-    let [a, b] = [0, 1.6 * R];
-    for (let k = 0; k < 9; k++) {
-      const m = (a + b) / 2;
-      [a, b] = (across ? inside(way * m, d) : inside(d, way * m)) ? [m, b] : [a, m];
-    }
-    return way * a;
-  };
-  const out: number[][] = [];
-  for (const across of [false, true]) {
-    // On the centre line the strips across z lie the same either side of it.
-    const from = l[5] && across ? -Math.ceil(1.6 * R) - STRIP / 2 : -1.6 * R;
-    for (let d0 = from; d0 < 1.6 * R; d0 += STRIP) {
-      const d = [0.05, 0.5, 0.95].map(u => d0 + STRIP * u);
-      if (d.every(v => (across ? inside(0, v) : inside(v, 0)))) {
-        const lo = Math.max(...d.map(v => edge(v, -1, across)));
-        const hi = Math.min(...d.map(v => edge(v, 1, across)));
-        if (hi - lo > 0.4) {
-          out.push(
-            across
-              ? [x + lo, g - 0.5, z + d0, x + hi, top, z + d0 + STRIP]
-              : [x + d0, g - 0.5, z + lo, x + d0 + STRIP, top, z + hi],
-          );
-        }
-      }
+  const n = Math.ceil((1.6 * R) / GRID) + 1;
+  const N = 2 * n + 1;
+  const inl = new Uint8Array(N * N);
+  for (let i = 0; i < N; i++) {
+    for (let j = 0; j < N; j++) {
+      const [dx, dz] = [(i - n) * GRID, (j - n) * GRID];
+      const d = Math.sqrt(dx * dx + dz * dz);
+      inl[i + j * N] = d < 1e-9 || d <= outline(dx / d, dz / d) ? 1 : 0;
     }
   }
-  return out;
+  return cover(inl, N, Math.round(NEAR / GRID)).map(([i0, j0, i1, j1]) => [
+    x + (i0 - n) * GRID,
+    g - 0.5,
+    z + (j0 - n) * GRID,
+    x + (i1 - n) * GRID,
+    top,
+    z + (j1 - n) * GRID,
+  ]);
 };
 export const ISLES = [...ISLETS, ...STEPS].flatMap(isletParts);
 export const SPIRE_PARTS = SPIRES.flatMap(isletParts);

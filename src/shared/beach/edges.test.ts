@@ -37,7 +37,7 @@ describe('LANDFALL, the edges', () => {
       expect(c.at[1]).toBe(walked(c.at[0], far ? ZED - c.at[2] : c.at[2]));
       // (The mass's great rocks stand mostly behind the headland's wall, where they need none.)
       expect(c.parts.length).toBeGreaterThan(4);
-      expect(c.parts.length).toBeLessThan(50);
+      expect(c.parts.length).toBeLessThan(130); // (2026-12-11, the rocks' hitbox: 28 to 115 boxes a red rock, were under 50)
       const { reach } = blockOf(c.s, c.R, c.H);
       const mid = c.at[1] + rockMid(c.H);
       for (const [x0, y0, z0, x1, y1, z1] of c.parts) {

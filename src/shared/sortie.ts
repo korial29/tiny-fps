@@ -184,12 +184,14 @@ export class Sortie {
       const [px, pz] = spot(def);
       const east = def.hall[0][0] + 44;
       if (go) {
-        // Into the command room through its doorway, then to the console.
+        // Into the command room through its doorway, then to the console: at its west face, so
+        // that a player standing on the spot (players collide, the user 2026-12-11) is walked
+        // round, not pushed against for ever; it presses within reach, before the face.
         const out = reaches(def, p)
           ? undefined
           : p.x < east && Math.abs(p.z - cz) > 2
             ? walk(p, east - 4, cz)
-            : walk(p, px, pz);
+            : walk(p, def.post[0][0], pz);
         return (
           out ?? { keys: go === 'press' ? press : 0, yaw: toward(p.x, p.z, px + 1, pz), pitch: 0 }
         );

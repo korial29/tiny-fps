@@ -197,3 +197,14 @@ export const VAULT_RISE = 6;
 export const VAULT_CLEAR = 0.05;
 /** Safety: a vault that has not landed after this many ticks (1 s) goes on as a fall. */
 export const VAULT_MAX_TICKS = 60;
+/**
+ * The other players are soft solids (2026-12-11, the user: soft player collision; everyone
+ * collides, teammates too, and nobody stands on a head). Each step a mover overlapping another is
+ * pushed out by CROWD_PUSH of the overlap, at most CROWD_MAX m (3.6 m/s), and loses his speed
+ * into him (physics/crowd.ts). A walker leaning on another settles 2 cm into him
+ * (ACCEL / TICK_HZ² (1 - CROWD_PUSH) / CROWD_PUSH); a sprinter's 15 cm step into him is gone in
+ * five steps. The cap keeps a deep overlap (a spawn on someone, a host and a client that saw the
+ * other in different places) from snapping apart.
+ */
+export const CROWD_PUSH = 0.4;
+export const CROWD_MAX = 0.06;

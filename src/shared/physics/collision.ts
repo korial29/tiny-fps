@@ -1,5 +1,6 @@
 // The player cylinder against the boxes: push out, slide, jostle other bodies, floor and ceiling spans.
 import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
+import { CROWD_MAX, CROWD_PUSH } from '../constants/movement';
 import { ground } from '../relief';
 import { atPoint, bodyTop, near } from '../world';
 import type { Brush, World } from '../world';
@@ -102,6 +103,12 @@ export interface Body {
   b: [x: number, y: number, z: number];
   r: number;
   h: number;
+  /**
+   * Another player (crowd.ts): pushed out of only by CROWD_PUSH of the overlap a step, at most
+   * CROWD_MAX, from any height that overlaps his (no STEP_H to step onto him), and never a floor
+   * or a ceiling (span()): one who drops on a head slides off it.
+   */
+  soft?: boolean;
 }
 
 /** The offset from the closest point of a body's axis to (x, z), and the height of its bottom there. */
@@ -123,7 +130,8 @@ export const nearBody = (o: Body, x: number, z: number, radius: number): boolean
 /**
  * push() for the bodies: the player's circle out of each body that blocks it (as blocks() a
  * brush), along the line from its axis. A centre on the axis leaves by the body's right (a is its
- * front). A body moves on its own clock and may be deep in him: the push is as deep as it needs.
+ * front). A body moves on its own clock and may be deep in him: the push is as deep as it needs,
+ * but for a player's (Body.soft), which pushes him out a share of the way each step.
  */
 export const jostle = (p: Pos, bodies: readonly Body[], h: number): [x: number, z: number] => {
   let [tx, tz] = [0, 0];
@@ -134,17 +142,21 @@ export const jostle = (p: Pos, bodies: readonly Body[], h: number): [x: number, 
     }
     const [dx, dz, y] = gapTo(o, p.x, p.z);
     const d2 = dx * dx + dz * dz;
-    if (d2 >= (r - EPS) ** 2 || y + o.h <= p.y + STEP_H + SKIN || y >= p.y + h - SKIN) {
+    const over = o.soft ? SKIN : STEP_H + SKIN;
+    if (d2 >= (r - EPS) ** 2 || y + o.h <= p.y + over || y >= p.y + h - SKIN) {
       continue;
     }
     const d = sqrt(d2);
     const [ux, uz] = [o.b[0] - o.a[0], o.b[2] - o.a[2]];
     const l = len(ux, uz);
+    // A player on another's axis (both on one spot) leaves along +x: the other, stepping next,
+    // then finds him on that side and leaves along -x.
     const [nx, nz] = d ? [dx / d, dz / d] : l ? [uz / l, -ux / l] : [1, 0];
-    p.x += nx * (r - d);
-    p.z += nz * (r - d);
-    tx += nx * (r - d);
-    tz += nz * (r - d);
+    const m = o.soft ? Math.min(CROWD_MAX, CROWD_PUSH * (r - d)) : r - d;
+    p.x += nx * m;
+    p.z += nz * m;
+    tx += nx * m;
+    tz += nz * m;
   }
   return [tx, tz];
 };
@@ -152,7 +164,7 @@ export const jostle = (p: Pos, bodies: readonly Body[], h: number): [x: number, 
 /**
  * The floor and the ceiling under the player: the highest top the player can stand on (at most
  * STEP_H above the feet) and the lowest bottom above the head, among the boxes and the bodies the
- * circle overlaps.
+ * circle overlaps; the other players (Body.soft) are neither.
  * Every top between the feet and the fall is a candidate and so is every bottom above the head,
  * however far: a fall of any speed stops on the first top under the circle, and a rise (at most
  * DOUBLE_JUMP_SPEED / TICK_HZ = 0.12 m a step) cannot pass a bottom. Only a corner clipped by under a
@@ -182,7 +194,7 @@ export const span = (
     }
   }
   for (const o of bodies) {
-    if (!nearBody(o, p.x, p.z, o.r + PLAYER_R)) {
+    if (o.soft || !nearBody(o, p.x, p.z, o.r + PLAYER_R)) {
       continue;
     }
     const [dx, dz, y] = gapTo(o, p.x, p.z);

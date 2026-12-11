@@ -2,6 +2,7 @@ import { RAIL_DRAIN } from '../constants/guns';
 import { isDeathmatch } from '../deathmatch';
 import { STRIKE, step } from '../gun';
 import { bruise } from '../physics';
+import { crowd } from '../physics/crowd';
 import type { Body } from '../physics';
 import { disk, lob } from '../plasma';
 import { pellets, shards } from '../flak/shells';
@@ -49,7 +50,14 @@ export const stepping = {
           this.world,
           p.info.team,
           !this.ctf.over,
-          this.solids(p.state),
+          // The vehicles, and the other players as they stand now (soft: crowd.ts).
+          [
+            ...this.solids(p.state),
+            ...crowd(
+              this.players().map(q => q.state),
+              p.state,
+            ),
+          ],
           this.kit(p),
         );
         if (lying && p.state.down === 1 && isDeathmatch(this.rules)) {

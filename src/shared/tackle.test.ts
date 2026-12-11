@@ -170,8 +170,9 @@ describe('the tackle rule', () => {
       m.send(m.cy, FORWARD | SPRINT);
       m.ticks(1);
     }
-    // He has run through him and out the other side.
-    expect(m.state(m.cy).x).toBeGreaterThan(3);
+    // He has run into him and stops against him (soft collision, the user 2026-12-11).
+    expect(m.state(m.cy).x).toBeGreaterThan(2 - 2 * PLAYER_R - 0.1);
+    expect(m.state(m.cy).x).toBeLessThan(2 - 2 * PLAYER_R + 0.06);
     expect(m.flag(TEAM.RED).state).toBe(FLAG.CARRIED);
     expect(m.state(m.bob).stun).toBe(0);
   });
@@ -186,7 +187,8 @@ describe('the tackle rule', () => {
     for (let k = 0; k < 10; k++) {
       m.send(m.cy, FORWARD | DASH);
     }
-    expect(m.state(m.cy).x).toBeGreaterThan(2);
+    // Into him, and stopped against him (soft collision): no tackle for all that.
+    expect(m.state(m.cy).x).toBeGreaterThan(2 - 2 * PLAYER_R - 0.1);
     expect(m.flag(TEAM.BLUE).state).toBe(FLAG.CARRIED);
     expect(m.state(m.ann).stun).toBe(0);
   });
@@ -199,7 +201,8 @@ describe('the tackle rule', () => {
     for (let k = 0; k < 10; k++) {
       m.send(m.cy, FORWARD | DASH);
     }
-    expect(m.state(m.cy).x).toBeGreaterThan(2);
+    // Into him, and stopped against him (soft collision): no tackle for all that.
+    expect(m.state(m.cy).x).toBeGreaterThan(2 - 2 * PLAYER_R - 0.1);
     expect(m.state(m.bob).stun).toBe(0);
     expect(m.state(m.bob).vx).toBe(0);
   });
@@ -264,7 +267,8 @@ describe('the tackle with lag', () => {
     for (let k = 0; k < 10; k++) {
       m.send(m.cy, FORWARD | DASH, seen);
     }
-    expect(m.state(m.cy).x).toBeGreaterThan(2);
+    // Into him, and stopped against him (soft collision): no tackle for all that.
+    expect(m.state(m.cy).x).toBeGreaterThan(2 - 2 * PLAYER_R - 0.1);
     expect(m.flag(TEAM.RED).state).toBe(FLAG.CARRIED);
     expect(m.state(m.bob).stun).toBe(0);
     // With the view of now, the same dash would hit.

@@ -7,11 +7,13 @@
 // other rovers are interpolated like the other players, and a rider is drawn on the seat of his.
 // The rovers his steps meet (the bodies he walks into, the fleet the predicted ones stop on) are
 // the latest snapshot's, with the predicted ones in their place: exact while they stand still.
+// So are the other players he bumps into (physics/crowd.ts).
 import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
 import { FFA } from '../../shared/deathmatch';
 import { step } from '../../shared/gun';
 import { kitOf } from '../../shared/kit';
 import { TAU, norm, respawn } from '../../shared/physics';
+import { crowd } from '../../shared/physics/crowd';
 import { onWire } from '../../shared/protocol/input';
 import { drive } from '../../shared/rover/drive';
 import { park } from '../../shared/rover/park';
@@ -169,6 +171,15 @@ export const createPredictor = (world: World): Predictor => {
       car && k === carK ? car : ghost?.k === k && (rolling || !r.wreck) ? ghost.r : r,
     );
 
+  /**
+   * What a step of `p` on foot meets: the rovers' bodies, and the other players where the latest
+   * snapshot has them (soft: crowd.ts), exact against the host's while they stand still.
+   */
+  const solids = (p: PlayerState) => [
+    ...solid(fleet(), p),
+    ...crowd(snaps.at(-1)?.s.players ?? [], p),
+  ];
+
   /** One input of the own player, as the host applies it: at the wheel the rover's step, else his own. */
   const advance = (i: Input): void => {
     if (car && own!.mode === MODE.RIDE && car.driver === id) {
@@ -180,7 +191,7 @@ export const createPredictor = (world: World): Predictor => {
         car = park(world)[carK];
       }
     } else {
-      step(own!, i, world, team, armed, solid(fleet(), own!), kit);
+      step(own!, i, world, team, armed, solids(own!), kit);
     }
   };
   const driving = (): boolean => !!car && own?.mode === MODE.RIDE && car.driver === id;
@@ -391,7 +402,7 @@ export const createPredictor = (world: World): Predictor => {
         return me(alpha);
       }
       const future = state(own);
-      step(future, onWire({ ...input, seq }), world, team, armed, solid(fleet(), future), kit);
+      step(future, onWire({ ...input, seq }), world, team, armed, solids(future), kit);
       // A respawn is a teleport, not a path for the camera to interpolate across the map.
       if (future.ev & EV.RESPAWN) {
         return state(own);

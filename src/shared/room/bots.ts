@@ -48,8 +48,9 @@ export const thinking = {
     // Nobody has a team in deathmatch.
     const solo = isDeathmatch(this.rules);
     const squads = (solo ? [] : [0, 1]).map(team =>
-      squad(team, others, this.ctf.flags, this.world),
+      squad(team, others, this.ctf.flags, this.world, this.squads[team]),
     );
+    this.squads = squads;
     // Who shot to hit whom last tick: a few of them hit, the others shoot past (bot.ts, TOKENS).
     const hunters = new Map<number, number[]>();
     for (const p of players) {

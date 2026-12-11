@@ -1,0 +1,30 @@
+// The other players as soft solids for one step: bodies that push a mover out of them gently.
+import { PLAYER_R } from '../constants/core';
+import { MODE } from '../types';
+import type { PlayerState } from '../types';
+import type { Body } from './collision';
+import { heightOf } from './state';
+
+type Other = Pick<PlayerState, 'id' | 'x' | 'y' | 'z' | 'mode' | 'down' | 'lock'>;
+
+/** Whether `p` stands in the world as a body the others walk into: up, in no lock, not seated. */
+const solidOf = (p: Other): boolean => !p.down && !p.lock && p.mode !== MODE.RIDE;
+
+/**
+ * The players `me` meets in his step (Body.soft): every other one up, in no lock (a glory kill, an
+ * execution, a saber lock: the two close in on each other) and not seated in a rover. None for a
+ * mover who is down, locked or seated. The host passes the others as they are when the step
+ * runs, the client's prediction the latest snapshot's: the same float32 values while they stand.
+ */
+export const crowd = (players: readonly Other[], me: Other): Body[] =>
+  solidOf(me)
+    ? players
+        .filter(q => q.id !== me.id && solidOf(q))
+        .map(q => ({
+          a: [q.x, q.y, q.z],
+          b: [q.x, q.y, q.z],
+          r: PLAYER_R,
+          h: heightOf(q),
+          soft: true,
+        }))
+    : [];

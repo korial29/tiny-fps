@@ -117,6 +117,17 @@ export const NEAR = 12;
 /** Metres a bot goes out of its way to a health pack when it is in trouble, or to help a teammate. */
 export const MEND = 30;
 /**
+ * Metres a bot's hold on what it does outweighs a teammate's lead to a job (squad()) and the way
+ * to its health pack (mend()). Without it two bots at like distances from home swap the guard
+ * every few ticks, and a bot whose way to a pack first leads away from it drops the pack at
+ * MEND's edge and takes it back: both stand dithering. Soft collision between players (the
+ * user, 2026-12-11) bunched the bots out of their spawn, and these blocks on Highline rose from
+ * 6 to 15 a match; a guard on its round (ROUND) keeps its job.
+ */
+export const KEEP = 5;
+/** Times MEND a bot keeps going for the pack it went for (mend()): its way there may lead away first. */
+export const MEND_KEEP = 2;
+/**
  * Metres a xenomorph goes out of its way to a power-up there now (Landfall's spires; the user,
  * 2026-12-06): it swims to the rock and climbs it, where a man has the columns' jumps to make.
  */

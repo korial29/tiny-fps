@@ -158,6 +158,8 @@ describe('Room: capture the flag', () => {
     const a = join(room, 'Ann');
     const b = join(room, 'Bob');
     run(room, a, EAST, s => s.flags[TEAM.BLUE].state === FLAG.CARRIED);
+    // Ann steps off the line Bob runs along: the players collide (soft, the user 2026-12-11).
+    room['peers'].get(a)!.state.z += 2;
     // Bob is blue and runs west for the red flag, on the same line, and takes it.
     ticks(room, SNAP_EVERY);
     const bob = snap(b).players[1];

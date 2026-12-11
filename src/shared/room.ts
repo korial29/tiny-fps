@@ -35,6 +35,7 @@ import { duelling } from './room/duel';
 import { driving } from './room/vehicles';
 import { flowing } from './room/flow';
 import { thinking } from './room/bots';
+import type { Squad } from './bot/types';
 import { stepping } from './room/step';
 import { waving } from './room/waves';
 export { chosen } from './room/shared';
@@ -137,6 +138,9 @@ export class Room {
 
   /** The bot of each team on an errand to the station, or -1 (errands()). */
   pilots = [-1, -1];
+
+  /** Each team's bot roles last tick (squad()): a bot keeps its job against a teammate as near. */
+  squads: Squad[] = [];
 
   /** Ticks each vehicle has stood empty in the station with nobody in it, by index in `rovers`. */
   idle: number[] = [];

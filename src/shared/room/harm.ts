@@ -5,11 +5,17 @@ import { felled } from '../gun';
 import { forward, speedOf, stumble } from '../physics';
 import { FRAG } from '../protocol/text';
 import type { ServerText } from '../protocol/text';
-import { pouncing, reaches, tackling } from '../tackle';
+import { brake, bumpable, pouncing, ramming, reaches, tackling } from '../tackle';
 import { FALL, LIMB, MODE } from '../types';
 import type { PlayerState } from '../types';
 import type { Player } from './shared';
 import type { Room } from '../room';
+
+/** The way a charger goes: his speed on the floor plane, or the way he faces when he has none. */
+const wayOf = (me: PlayerState): [number, number] => {
+  const v = speedOf(me);
+  return v > 1e-3 ? [me.vx / v, me.vz / v] : forward(me.yaw);
+};
 
 /** Hits, damage and the bookkeeping of a hurt player: tackles, pins, shots and the harm they deal. */
 export const harming = {
@@ -17,7 +23,8 @@ export const harming = {
    * After a move of `p` at the view tick `view`: a dash or a slide that overlaps an enemy carrier
    * tackles him. The carrier is where `p` drew him (lag compensation), so a tackle that hit on
    * the tackler's screen counts; the carrier drops the flag and stumbles, thrown the way the
-   * tackler goes. Once per TACKLE_COOLDOWN ticks, for the first carrier hit.
+   * tackler goes. Once per TACKLE_COOLDOWN ticks, for the first carrier hit. With no carrier
+   * tackled, the first enemy without a flag it overlaps is bumped (bump()).
    */
   tackle(this: Room, p: Player, view: number | undefined): void {
     const me = p.state;
@@ -27,26 +34,56 @@ export const harming = {
       }
       return;
     }
-    if (me.down || !tackling(me) || this.ticks - p.tackled < TACKLE_COOLDOWN) {
+    if (me.down || !tackling(me)) {
       return;
     }
     const foes = this.players().filter(q => q.info.team !== p.info.team);
-    const hit = this.rewind(p.info.id, view).find(
-      seen =>
-        reaches(me, seen) &&
-        foes.some(q => q.info.id === seen.id && this.ctf.carrying(q.info.id) >= 0),
-    );
-    const foe = foes.find(q => q.info.id === hit?.id);
-    if (!foe || !this.drop(foe.info.id)) {
+    const seen = this.rewind(p.info.id, view);
+    if (this.ticks - p.tackled >= TACKLE_COOLDOWN) {
+      const hit = seen.find(
+        s =>
+          reaches(me, s) && foes.some(q => q.info.id === s.id && this.ctf.carrying(q.info.id) >= 0),
+      );
+      const foe = foes.find(q => q.info.id === hit?.id);
+      if (foe && this.drop(foe.info.id)) {
+        // His way: the tackler's speed, or the way he faces when he has none.
+        stumble(foe.state, ...wayOf(me));
+        foe.state.zap = false;
+        foe.by = p.info.id;
+        p.tackled = this.ticks;
+        return;
+      }
+    }
+    this.bump(p, foes, seen);
+  },
+
+  /**
+   * The bump (2026-12-11, the user: the bump): the dash or the slide of `p` (ramming()) overlaps
+   * an enemy with no flag, as `p` drew him (`seen`), who can take it now and as drawn
+   * (bumpable()). He stumbles as a tackled carrier does, thrown the way `p` went, and his hands
+   * stop while it runs (`bump`, gun.ts); `p` is braked (brake()). The first such enemy only.
+   */
+  bump(this: Room, p: Player, foes: readonly Player[], seen: readonly PlayerState[]): void {
+    const me = p.state;
+    if (!ramming(me)) {
       return;
     }
-    // His way: the tackler's speed, or the way he faces when he has none.
-    const v = speedOf(me);
-    const [dx, dz] = v > 1e-3 ? [me.vx / v, me.vz / v] : forward(me.yaw);
+    const hit = seen.find(
+      s =>
+        reaches(me, s) &&
+        bumpable(s) &&
+        foes.some(q => q.info.id === s.id && this.ctf.carrying(q.info.id) < 0 && bumpable(q.state)),
+    );
+    const foe = foes.find(q => q.info.id === hit?.id);
+    if (!foe) {
+      return;
+    }
+    const [dx, dz] = wayOf(me);
+    brake(me);
     stumble(foe.state, dx, dz);
     foe.state.zap = false;
+    foe.state.bump = true;
     foe.by = p.info.id;
-    p.tackled = this.ticks;
   },
 
   /**

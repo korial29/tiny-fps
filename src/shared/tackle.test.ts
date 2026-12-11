@@ -7,105 +7,12 @@ import {
   TACKLE_REACH,
 } from './constants/movement';
 import { PLAYER_R, SNAP_EVERY } from './constants/core';
-import { decodeSnapshot } from './protocol/decode';
-import { encodeInput } from './protocol/input';
-import { Room } from './room';
 import { reaches, tackling } from './tackle';
-import { STILL, spawn } from './physics';
-import { FLAG, KEY, MODE, TEAM, TEX } from './types';
-import type { Conn, PlayerState, Snapshot } from './types';
-import type { Spawn, WorldDef } from './world';
-import { duo } from '../../test/teams';
+import { spawn } from './physics';
+import { FLAG, KEY, MODE, TEAM } from './types';
+import { build1, match, until } from '../../test/tackle';
 
 const { FORWARD, SPRINT, DASH, CROUCH } = KEY;
-const EAST = (3 * Math.PI) / 2;
-
-const SPAWNS: Spawn[] = [
-  [4, 1, 4, EAST],
-  [4, 1, 12, EAST],
-  [8, 1, 8, EAST],
-  [12, 1, 4, EAST],
-];
-/** A flat slab at y = 1 with the red base far to the west and the blue one far to the east. */
-const ARENA: WorldDef = {
-  brushes: [{ min: [-100, -5, -100], max: [100, 1, 100], top: TEX.TILE, side: TEX.BRICK }],
-  teams: [
-    { base: [-60, 1, 4], spawns: SPAWNS },
-    { base: [60, 1, 4], spawns: SPAWNS.map(([x, y, z, yaw]): Spawn => [x + 40, y, z, yaw]) },
-  ],
-  floor: -20,
-  sun: { dir: [0, 1, 0], color: [1, 1, 1] },
-  sky: [
-    [0, 0, 1],
-    [1, 1, 1],
-  ],
-};
-
-type Peer = Conn & { bins: ArrayBuffer[] };
-
-/**
- * Four players, who join in this order: Ann (id 0) and Cy (2) are red, Bob (1) and Dee (3) blue.
- * Nobody carries a flag, and everyone stands still on the slab.
- */
-const match = () => {
-  const room = new Room({}, ARENA);
-  const seqs = new Map<Peer, number>();
-  const join = (name: string): Peer => {
-    const c: Peer = { bins: [], send: d => typeof d !== 'string' && c.bins.push(d) };
-    room.connect(c);
-    room.receive(c, JSON.stringify({ t: 'join', name }));
-    return c;
-  };
-  const [ann, bob, cy, dee] = ['Ann', 'Bob', 'Cy', 'Dee'].map(join);
-  const state = (c: Peer): PlayerState => room['peers'].get(c)!.state;
-  const api = {
-    room,
-    ann,
-    bob,
-    cy,
-    dee,
-    state,
-    /** Stands the player at (x, z) on the slab, at rest, facing east. */
-    put: (c: Peer, x: number, z = 0, over: Partial<PlayerState> = {}) =>
-      Object.assign(state(c), STILL, { x, y: 1, z, vy: 0, yaw: EAST, ground: true }, over),
-    /** The player carries the other team's flag. */
-    carry: (c: Peer) => {
-      const id = room['peers'].get(c)!.info.id;
-      const team = room['peers'].get(c)!.info.team;
-      room['ctf'].flags[1 - team] = { state: FLAG.CARRIED, by: id, x: 0, y: 0, z: 0, left: 0 };
-    },
-    ticks: (n: number) => {
-      for (let k = 0; k < n; k++) {
-        room.tick();
-      }
-    },
-    /** Ticks on to an even one, so the view tick of the next input is a snapshot tick exactly. */
-    even: () => {
-      do {
-        room.tick();
-      } while (room['ticks'] % SNAP_EVERY);
-      return room['ticks'];
-    },
-    /** One input of the player, seeing the others as they were at `view` (this tick by default). */
-    send: (c: Peer, keys: number, view = room['ticks'], yaw = EAST) => {
-      const seq = seqs.get(c) ?? 0;
-      seqs.set(c, seq + 1);
-      room.receive(c, encodeInput({ seq, keys, yaw, pitch: 0, view }));
-    },
-    snap: (c: Peer): Snapshot => decodeSnapshot(c.bins.at(-1)!)!,
-    /** The flag of team `k`. */
-    flag: (k: number) => room['ctf'].flags[k],
-  };
-  return api;
-};
-
-/** Sends the same input up to `n` times, until `stop` holds; returns whether it did. */
-const until = (stop: () => boolean, go: () => void, n = 20): boolean => {
-  for (let k = 0; k < n && !stop(); k++) {
-    go();
-  }
-  return stop();
-};
 
 describe('the tackle rule', () => {
   it('tackles an enemy carrier with a dash: the flag drops under him and he stumbles along the dash', () => {
@@ -126,8 +33,11 @@ describe('the tackle rule', () => {
     expect(m.flag(TEAM.RED)).toMatchObject({ x: 2, y: 1, z: 0 });
     expect(m.state(m.bob)).toMatchObject({ stun: STUMBLE_TICKS, vx: Math.fround(STUMBLE_KNOCK) });
     expect(m.state(m.bob).vz).toBeCloseTo(0, 5);
-    // The tackler's own move is untouched: he is still dashing at full speed.
+    // A tackle, not a bump: his hands work (2026-12-11), and the tackler's own move is untouched:
+    // he is still dashing at full speed.
+    expect(m.state(m.bob).bump).toBeFalsy();
     expect(m.state(m.cy).vx).toBeCloseTo(DASH_SPEED, 4);
+    expect(m.state(m.cy).ram).toBeFalsy();
 
     // The snapshot says who tackled, while the stumble lasts, then nothing.
     m.ticks(SNAP_EVERY);
@@ -191,20 +101,6 @@ describe('the tackle rule', () => {
     expect(m.state(m.cy).x).toBeGreaterThan(2 - 2 * PLAYER_R - 0.1);
     expect(m.flag(TEAM.BLUE).state).toBe(FLAG.CARRIED);
     expect(m.state(m.ann).stun).toBe(0);
-  });
-
-  it('does not tackle an enemy who carries nothing: it is about the flag', () => {
-    const m = match();
-    m.put(m.cy, 0);
-    m.put(m.bob, 2);
-    m.ticks(SNAP_EVERY);
-    for (let k = 0; k < 10; k++) {
-      m.send(m.cy, FORWARD | DASH);
-    }
-    // Into him, and stopped against him (soft collision): no tackle for all that.
-    expect(m.state(m.cy).x).toBeGreaterThan(2 - 2 * PLAYER_R - 0.1);
-    expect(m.state(m.bob).stun).toBe(0);
-    expect(m.state(m.bob).vx).toBe(0);
   });
 
   it('does not tackle a carrier out of reach, and does tackle one at the edge of it', () => {
@@ -324,10 +220,3 @@ describe('the tackle cooldown', () => {
     expect(m.state(m.dee).stun).toBe(STUMBLE_TICKS);
   });
 });
-
-/** A world to read a spawn from. */
-function build1() {
-  return Object.assign(Object.create(null), {
-    def: { teams: duo(SPAWNS) },
-  });
-}

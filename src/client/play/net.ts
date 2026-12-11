@@ -286,7 +286,7 @@ export const createNet = (
         role: roleOf(own?.role, world.def),
       };
       hud.wear(build, st.worn, offered(world.def));
-      predictor.you(st.you.id, st.you.team, own?.role);
+      predictor.you(st.you.id, st.you.team, own?.role, st.teams);
       const kit = kitOf(own?.role, world.def);
       st.rackSet = rackSetOf(kit);
       const weapon = kit.katana ? WEAPON.BLADE : WEAPON.GUN;

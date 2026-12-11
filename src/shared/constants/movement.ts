@@ -135,6 +135,16 @@ export const STUMBLE_TICKS = 48;
 export const STUMBLE_SPEED = 2.5;
 export const STUMBLE_KNOCK = 6;
 export const STUMBLE_DRAG = 12;
+/**
+ * The bump (2026-12-11, the user: the bump; tackle.ts, room/harm.ts): a dash's burst or a slide
+ * into an enemy who carries no flag. He staggers in the tackle's stumble (STUMBLE_TICKS, thrown
+ * STUMBLE_KNOCK along the charger's way) and his hands stop while it runs (`bump`, gun.ts). The
+ * charger's burst ends and his speed on the floor plane drops to BUMP_SPEED, under SLIDE_END_SPEED
+ * so a slide ends on the hit; he bumps again BUMP_COOLDOWN ticks (1 s) later at the soonest, a
+ * count of its own (`ram`): the tackle keeps its TACKLE_COOLDOWN.
+ */
+export const BUMP_SPEED = 4;
+export const BUMP_COOLDOWN = 60;
 
 /**
  * The landing of a big drop, as in Mirror's Edge (the user, 2026-12-08). A drop from ROLL_DROP m or

@@ -58,6 +58,8 @@ export const STILL = {
   swing: 0,
   cut: 0,
   zap: false,
+  bump: false,
+  ram: 0,
   lost: LIMB.NONE as number,
   shred: false,
   rail: -1,
@@ -189,6 +191,10 @@ export const stumble = (
   knock = STUMBLE_KNOCK,
 ): void => {
   p.stun = ticks;
+  // A stumble of another kind ends a bump's: the hands work in it (the bump sets it again after).
+  if (p.bump) {
+    p.bump = false;
+  }
   p.vx = f32(dx * knock);
   p.vz = f32(dz * knock);
   p.dash = Math.min(p.dash, DASH_COOLDOWN - DASH_TICKS);

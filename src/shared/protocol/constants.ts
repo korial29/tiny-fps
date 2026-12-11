@@ -7,13 +7,13 @@
 //   the others were drawn at, in 1/256 tick: integer part u16, then frac u8 (0 when absent).
 //   keys is a u16: KEY bits 0 to 15 (forward, back, left, right, jump, sprint, dash, crouch, fire, blade, special, rail, reload, rifle, use, fists).
 // Snapshot: [type u8 = MSG_SNAPSHOT][tick u16][players u8][rovers u8], the rovers 0 on a map
-//   without any. Then players × 78 bytes:
+//   without any. Then players × 79 bytes:
 //   [id u8][x f32][y f32][z f32][vx f32][vy f32][vz f32][edge f32]
 //   [yaw u16][pitch i16][ack u16][mode u8][t u8][dash u8][timers u8][stun u8]
 //   [gun u24][shots u8][hits u8][swing u8][lost u8][charge u8][lock u8][foe u8][pushes u8][exec u8]
 //   [rail u8][railing u8][slow u8][mag u8][cap u8][reload u8][rifle u8][clip u8][heat u8][nade u8]
 //   [side u8][sideMag u8][daze u8][flak u8][shotgun u8]
-//   [tow u8][biteX i16][biteY i16][biteZ i16][rockets u8][volley u8][tuck u8][draw u8]
+//   [tow u8][biteX i16][biteY i16][biteZ i16][rockets u8][volley u8][tuck u8][draw u8][ram u8]
 //   mode: bits 0-2 MODE (its high bit is bit 6 of foe: the xenomorph's CLING), bits 3-5 wall (SIDE), bit 6 jumps left, bit 7 the low bit of the dashes left
 //   (its high bit is bit 4 of foe: a ninja chains three)
 //   dash: bits 0-5 the dash timer, bits 6-7 the high bits of the tackler's id (see stun)
@@ -60,6 +60,8 @@
 //   bits 0-5 `loading`, bits 6-7 what they are loaded with (VOLLEY). tuck: the ticks left in which a landing from a big
 //   drop rolls (ROLL_WINDOW; MODE.ROLL and MODE.HARD go in the mode's four bits, their time in t).
 //   draw: the ticks before the weapon put away for a parkour move fires again (gun/stow.ts).
+//   ram: bits 0-5 the ticks before the player may bump again (BUMP_COOLDOWN), bit 6 `bump` (the
+//   stumble is a bump's: his hands stop; tackle.ts).
 //   Then the rovers, rovers × 57 bytes, in the order of WorldDef.rovers then WorldDef.ships:
 //     [x f32][y f32][z f32][vx f32][vy f32][vz f32][yaw f32][pitch f32][roll f32][wy f32][wp f32]
 //     [wr f32][steer f32][driver u8][rider u8][kind u8][wreck u8][nades u8]
@@ -101,7 +103,7 @@ export const MSG_SNAPSHOT = 2;
 
 export const INPUT_BYTES = 12;
 export const SNAP_HEAD = 5;
-export const SNAP_PLAYER = 78;
+export const SNAP_PLAYER = 79;
 /** Bytes of a rover: thirteen float32, the two seats, then the kind and health, the wreck's time and a ship's missiles. */
 export const SNAP_ROVER = 57;
 /** The most rovers and ships a snapshot carries (Tranquility has eight: four rovers, four ships). */

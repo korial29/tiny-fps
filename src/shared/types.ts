@@ -361,6 +361,13 @@ export interface PlayerState {
   /** The running stumble (`stun`) is a katana's shock, not a tackle. Absent reads false. */
   zap?: boolean;
   /**
+   * The running stumble (`stun`) is a bump's (tackle.ts): his hands stop while it runs, no shot,
+   * reload, swing, switch, throw or charge (gun.ts). Absent reads false.
+   */
+  bump?: boolean;
+  /** Ticks before this player may bump again (BUMP_COOLDOWN after a bump), 0 when he may. Absent reads 0. */
+  ram?: number;
+  /**
    * Ticks left in a saber lock (LOCK_TICKS at its start, held at 1 until the host parts it), 0 when
    * not locked; while locked the keys do not move him, FIRE presses push (`pushes`).
    * `foe` is the id of the one he is locked with, and `pressed` whether FIRE

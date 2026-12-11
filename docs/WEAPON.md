@@ -50,6 +50,9 @@ Rule / Value
   `Snapshot.packs` holds the bits of the packs that are there: 48 bits on the
   wire (u16 then u32), read with arithmetic since the bitwise operators stop at 32.
 - Tackle: Unchanged; it works with or without the gun.
+- Bump (the user, 2026-12-11): a dash's burst or a slide into an enemy with no
+  flag staggers him in the tackle's stumble, and no shot, reload, swing, switch,
+  throw or charge works while it runs (`bump`); a charge under way is dropped.
 
 The gun state (`hp`, `ammo`, `cool`, `down`, `shots`, `hits`) is in
 `PlayerState`. A shared step fires it from the inputs, so the client predicts

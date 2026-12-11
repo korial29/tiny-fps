@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { outDir } from './args.mjs';
+import { outDir, parseKeys } from './args.mjs';
 import { diffPercent } from './diff.mjs';
 import { encodeGif, lzw, planGif } from './gif.mjs';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,6 +20,7 @@ import {
 import { initializer, locateConstant, parseSweep, rewrite, sweepConstant } from './sweep.mjs';
 import { composeMotion, recomposeMotion } from './motion.mjs';
 import { parseSet } from './run.mjs';
+import { expandScene, listScenes } from './scene.mjs';
 import { HARNESS_FILES } from './ref.mjs';
 import { TARGETS } from './cameras/index.mjs';
 import { withKit } from '../../demo/shots-kit';
@@ -368,5 +369,70 @@ describe('named crops fit some cameras only', () => {
         expect(t.cams[c]).toBeDefined();
       }
     }
+  });
+});
+
+describe('--scene presets', () => {
+  const FLAGS = ['cams', 'set', 'keys', 'frames', 'warmup', 'move', 'speed'];
+  const scenes = Object.entries(TARGETS).flatMap(([t, target]) =>
+    Object.entries(target.scenes ?? {}).map(([name, flags]) => [`${t} ${name}`, t, name, flags]),
+  );
+  it('keeps exactly the scenes each model shows right (rendered and read, 2026-12-11)', () => {
+    const names = t => Object.keys(TARGETS[t].scenes);
+    // The xeno has no fp (its claws are not drawn by the fp cameras) and no overhead (its climb never
+    // raises the arms); the Hunter has no overhead (his camera crops the raised arms).
+    expect(names('marine')).toEqual(['idle', 'fp', 'overhead']);
+    expect(names('ninja')).toEqual(['idle', 'fp', 'overhead', 'bowdraw', 'throw']);
+    expect(names('hunter')).toEqual(['idle', 'fp']);
+    expect(names('xeno')).toEqual(['idle']);
+    expect(TARGETS.marine.scenes.fp.set).toBe('ammo:30');
+  });
+  it.each(scenes)(
+    '%s: names cameras the target has, and flags the CLI reads',
+    (_, t, __, flags) => {
+      for (const cam of flags.cams.split(',')) {
+        expect(TARGETS[t].cams[cam], cam).toBeDefined();
+      }
+      expect(Object.keys(flags).filter(k => !FLAGS.includes(k))).toEqual([]);
+      expect(Object.values(flags).every(v => typeof v === 'string')).toBe(true);
+      if (flags.keys) {
+        expect(() => parseKeys(flags.keys)).not.toThrow();
+      }
+      if (flags.set) {
+        expect(Object.keys(parseSet(flags.set)).length).toBeGreaterThan(0);
+      }
+    },
+  );
+  it('expands the preset and lets a flag of the command line win', () => {
+    expect(expandScene({ target: 'ninja', scene: 'bowdraw' }, TARGETS)).toEqual({
+      target: 'ninja',
+      ...TARGETS.ninja.scenes.bowdraw,
+    });
+    const over = expandScene(
+      { target: 'ninja', scene: 'bowdraw', cams: 'near', set: 'charge:30' },
+      TARGETS,
+    );
+    expect(over.cams).toBe('near');
+    expect(over.set).toBe('charge:30');
+    expect(over.scene).toBeUndefined();
+  });
+  it('bowdraw holds the yumi at full draw and overhead plays the climb from its start', () => {
+    expect(parseSet(TARGETS.ninja.scenes.bowdraw.set)).toMatchObject({ ammo: 12, charge: 60 });
+    expect(TARGETS.marine.scenes.overhead).toMatchObject({ move: 'climb', warmup: '1' });
+  });
+  it('leaves the options alone without --scene', () => {
+    const o = { target: 'ninja', cams: 'near' };
+    expect(expandScene(o, TARGETS)).toBe(o);
+  });
+  it("exits on an unknown scene, listing the target's", () => {
+    expect(() => expandScene({ target: 'ninja', scene: 'nope' }, TARGETS)).toThrow(
+      /ninja has no scene nope; known: idle, fp, overhead, bowdraw, throw/,
+    );
+  });
+  it("lists every target's scenes with their flags", () => {
+    const text = listScenes(TARGETS);
+    expect(text).toContain('ninja:');
+    expect(text).toContain('  bowdraw: --cams drawr,drawback --set ammo:12,mag:1,charge:60');
+    expect(text).toContain('highline:\n  (no scenes)');
   });
 });

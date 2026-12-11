@@ -120,3 +120,17 @@ const CROPS = {
 export const CROP_CAMS = ['far', 'near', 'front', 'side', 'back'];
 
 export const modelCrops = kind => CROPS[kind];
+
+// The scenes of a model (`--scene <name>`, scene.mjs): flags as on the command line, which the
+// command line's own override. A target adds its own beside its cameras. `fp` is the set that puts a
+// weapon in his hands (he holds none without ammo: -1 at the reset), or false when his own view shows
+// none (the xeno's claws are not drawn by these cameras); `climbs` is false for a model that cannot
+// hang from a ledge (the xeno's climb never raises its arms) or whose camera crops the raised arms (the Hunter's).
+export const modelScenes = ({ fp = 'ammo:30', climbs = true } = {}) => ({
+  // Standing still, held weapon at rest: from ahead, his left and behind.
+  idle: { cams: 'front,side,back' },
+  // His own eyes: level on the held weapon, and down onto his thighs and knees.
+  ...(fp !== false && { fp: { cams: 'fplevel,fpdown', ...(fp && { set: fp }) } }),
+  // Arms raised with the kit on (pads, scale chest, collar): the climb's ledge hang, from ahead.
+  ...(climbs && { overhead: { move: 'climb', cams: 'front', frames: '120', warmup: '1' } }),
+});

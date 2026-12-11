@@ -75,7 +75,7 @@ Harness
 - `scripts/shots/cameras/{ninja,marine,hunter,xeno}.mjs` — one model target each (role, body,
   `modelCams()`); `scripts/shots/cameras/model.mjs` holds the shared camera names: far, near,
   close, front, side, back, fpdown, fpturn, fpturnstill, fplevel, threeq, gripl, gripside,
-  gripr, drawr. Read-only for you: add a new name, never edit one. `index.mjs` lists targets.
+  gripr, drawr (scenes beside them in `model.mjs`/`ninja.mjs`). Read-only for you: add a new name, never edit one. `index.mjs` lists targets.
 - `scripts/pose-report.ts` — the CLI over `pose/report/` (`src/client/pose/report/`):
   `run.ts` (`ROLES`, `WEAPONS`, `play`), `moves.ts` (`MOVES`: idle, walk, run, sprint...),
   `data.ts` (`HUMAN` and `XENO` joint limits, `MARGIN`, `CONTACT`), `limits.ts` (`judge`,
@@ -92,6 +92,13 @@ Harness
    `sheet.png` (master | branch). On later passes add
    `--diff <previous run dir>` and re-render or re-read only the cameras that
    changed (0 % reads "unchanged, skip").
+   Scenes: `--scene <name>` stands for the flags of a pose (cameras, `--set`, `--keys`, `--move`,
+   `--frames`); flags you add win over it, `--scene list` prints every target's. Marine and ninja:
+   `idle` (front, side, back), `fp` (his own eyes level and down, a weapon in hand), `overhead`
+   (arms raised on the climb's ledge hang, kit on). Hunter: `idle`, `fp`. Xeno: `idle` only (no
+   fp claws, no arms-up climb). Ninja also `bowdraw` (yumi at full draw: drawr, drawback) and
+   `throw` (a bomb thrown, GIFs and strip). Critics use a scene, never their own
+   `--keys`/`--set`/`--move` mix.
    Harness flags (`docs/CHARACTERS.md#design-tools`), instead of scripts:
    - `--sweep CONST=v1,v2,v3 [--file <path>]` renders one column per value in
      one call and restores the file; arrays split on `;`

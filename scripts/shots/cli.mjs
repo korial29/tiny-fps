@@ -16,6 +16,7 @@ import { CROP_CAMS } from './cameras/model.mjs';
 import { locateConstant, parseSweep, sweepConstant } from './sweep.mjs';
 import { composeMotion, recomposeMotion, renderFrames } from './motion.mjs';
 import { parseSet, renderStills } from './run.mjs';
+import { expandScene, listScenes } from './scene.mjs';
 import { serveStatic, startVite } from './server.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -34,7 +35,12 @@ const sheetOptions = (o, crops) => ({
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const main = async () => {
-  const o = parseArgs(process.argv.slice(2));
+  const given = parseArgs(process.argv.slice(2));
+  if (given.scene === 'list') {
+    console.log(listScenes(TARGETS));
+    return;
+  }
+  const o = given.target && TARGETS[given.target] ? expandScene(given, TARGETS) : given;
   if (o.help || (!o.target && !o['sheet-only'])) {
     console.log(USAGE);
     return;

@@ -28,10 +28,12 @@ the file exclusions and quiet test output; these rules cover the rest.
 
 ## Running checks
 
-- Run the narrowest tests first: `npx vitest run <test files>`. Run
-  `npm run test:ci` only before committing. Never run `npm test` unless the user
-  asks for coverage: its coverage table floods the context.
-- Delegate the full suite, `npm run lint`, `npm run build && npm run size`,
+- Run only the narrow tests: `npx vitest run <test files>`. Never run the
+  full suite locally (`npm run test:ci`, `npm test`), not even before a
+  commit or a PR (the user, 2026-12-11): push and let CI run it, then fix
+  each CI failure on its own with its narrow test. Run `npm test` only when
+  the user asks for coverage.
+- Delegate `npm run lint`, `npm run build && npm run size`,
   `npm run test:durations` and bot matches (`npm run botmatch`) to the
   `checker` subagent. It returns only the failures.
 - Delegate every frame-time measurement to the `perf` subagent (sonnet): it

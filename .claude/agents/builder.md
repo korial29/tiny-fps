@@ -38,7 +38,9 @@ your brief. Never launch subagents and never push.
 7. Never put a failure down to the environment without the exact error and
    its cause: on #751 a `--ref` build failure called an environment problem
    came from the change itself.
-8. Run `npm run lint`. Add the regression test for a fix.
+8. Run `npm run lint`. Never run the full suite (`npm run test:ci`,
+   `npm test`): CI runs it (the user, 2026-12-11). Add the regression test
+   for a fix.
 
 ## Report
 

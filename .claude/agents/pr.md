@@ -20,8 +20,10 @@ checks"). Work only in the worktree and branch named in your brief.
    something you need is missing,
    report the question and stop.
 2. Add the regression test when the change is a fix, and run only its file
-   with `npx vitest run <file>`. Refresh `npm run test:durations` when you add
-   or grow a test file.
+   with `npx vitest run <file>`. Never run the full suite locally
+   (`npm run test:ci`, `npm test`): CI runs it; fix each failing CI test on
+   its own, rerunning only its file (the user, 2026-12-11). Refresh
+   `npm run test:durations` when you add or grow a test file.
 3. Rebase on `origin/master`. Commit with a conventional English subject and
    the attribution line from your system instructions.
 4. If the worktree has no `node_modules`, link the main checkout's

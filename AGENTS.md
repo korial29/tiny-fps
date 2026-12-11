@@ -182,7 +182,9 @@ Use Node 24 (`.nvmrc`). Run `npm start` for the Vite demo and
 
 - A fix comes with a regression test, added when the PR is created. Iterate with
   `npx vitest run <test files>` and expand to the affected integration tests.
-  `npm run test:ci` runs the suite without coverage. `npm test` adds coverage.
+  Never run the full suite locally (`npm run test:ci`, `npm test`), not even
+  before a PR (the user, 2026-12-11): CI runs it on every push; fix each CI
+  failure on its own, with its narrow test.
 - After adding, splitting or growing a test file, run `npm run test:durations`
   to refresh the timing data used by the four CI shards. Aim for about 15 s
   or less per test file locally. Split slow files by `describe` block.

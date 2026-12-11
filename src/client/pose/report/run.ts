@@ -168,6 +168,7 @@ export const replay = (
     let ev = 0;
     for (; tick < ((i + 1) * TICK_HZ) / fps - 1e-9; tick++) {
       step(p, onWire({ keys: m.keys(tick), yaw: m.yaw, pitch: 0, seq: 0 }), yard, 0, [], kit);
+      m.host?.(tick, p);
       ev |= p.ev;
     }
     p.ev = ev;

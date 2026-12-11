@@ -79,6 +79,12 @@ export const modelCams = (view = {}) => {
     bustq: { orbit: { away: 2, fov: 30, deg: 45, eye: 1.6, at: 1.4 } },
     // The belly close, straight ahead and level with it (the xenomorph's abs under its carapace).
     belly: { orbit: { away: 1.4, fov: 30, deg: 15, eye: 1.1, at: 1.1, level: true } },
+    // A bump (--move bump: thrown to his right; bumpback: thrown ahead), followed at his height: in
+    // three quarters from ahead on his left, and from his left (2026-12-11: the stagger on his feet).
+    bumpq: { orbit: { away: 4.5, fov: 32, deg: 45, eye: 1.3, at: 0.95 } },
+    bumpside: { orbit: { away: 4.5, fov: 32, deg: 90, eye: 1.1, at: 0.95 } },
+    // His own eyes, level, the camera's feel on (play/effects.ts): the jolt and the weapon's dip.
+    bumpfp: { fp: { pitch: 0, fov: 70, feel: true } },
     // A downed body on the ground, from above and ahead on his left, wide: the piece a shot severed.
     downed: { orbit: { away: 4.5, fov: 40, deg: 35, eye: 3.2, at: 0.2, level: false } },
   };

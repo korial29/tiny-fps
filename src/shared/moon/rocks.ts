@@ -3,6 +3,7 @@
 import { PLAYER_H, STEP_H } from '../constants/core';
 import { box } from './boxes';
 import { clamp } from '../maths/clamp';
+import { cover } from '../maths/cover';
 import { hash } from '../maths/hash';
 import { noise } from '../maths/noise';
 import type { Brush } from '../world';
@@ -72,19 +73,20 @@ export const rockOf = (s: number, R: number, H: number) => {
  * each a grid of points says where the rock is at the layer's foot and top (a box may stand 7 cm
  * out of it), and boxes are picked on it one after the other: the largest first, then the one
  * that brings the most of the outline within FIT[2] (FIT[3] over the band) of a box, overlapping
- * one already there, until the whole outline is. No crack between them.
+ * one already there, until the whole outline is. No crack between them. Stops at `cap` when given.
  */
 /** How far over the ground a rock's first layer of boxes goes: more than a body steps up, from ground a little higher. */
 const WALL = STEP_H + 0.2;
 
 const FIT = [0.16, 0.3, 0.16, 0.3];
 
-const fitted = (
+export const fitted = (
   { reach }: ReturnType<typeof rockOf>,
   R: number,
   lo: number,
   band: number,
   foot: number,
+  cap = Infinity,
 ) => {
   /**
    * The rock's outline at a height: how far it goes from its axis on 8 m bearings, m to each side
@@ -131,7 +133,8 @@ const fitted = (
     const r = o[(k + 8 * m) % (8 * m)] * (1 - (f - k)) + o[(k + 1) % (8 * m)] * (f - k);
     return x * x + z * z <= r * r;
   };
-  const top = reach([0, 1, 0]) - 0.1;
+  // Up to `cap` when another fit takes over above it (Landfall's great rocks).
+  const top = Math.min(reach([0, 1, 0]) - 0.1, cap);
   const c = Math.max(0.07, Math.min(0.12, R / 12));
   const out: number[][] = [];
   // The layers' heights, then the outline at each. The first goes WALL over the highest ground round the rock: a body or a
@@ -167,88 +170,7 @@ const fitted = (
       }
     }
     const NEAR = Math.max(1, Math.round(near / c));
-    const on = (i: number, j: number) => i >= 0 && i < N && j >= 0 && j < N && inl[i + j * N] > 0;
-    // The outline: points in the rock with a neighbour out of it. `left` counts those no box is near yet, summed from the corner.
-    const edge = new Uint8Array(N * N);
-    for (let i = 0; i < N; i++) {
-      for (let j = 0; j < N; j++) {
-        edge[i + j * N] =
-          on(i, j) && !(on(i - 1, j) && on(i + 1, j) && on(i, j - 1) && on(i, j + 1)) ? 1 : 0;
-      }
-    }
-    // Every box on the grid that is in the rock and no wider box holds: between two columns, each run of points in all of them.
-    const rects: number[][] = [];
-    const all = new Uint8Array(N);
-    // Between every other column on a wide grid.
-    const hop = N > 48 ? 2 : 1;
-    for (let i0 = 0; i0 < N; i0 += hop) {
-      all.fill(1);
-      for (let i1 = i0; i1 < N; i1++) {
-        let any = false;
-        for (let j = 0, from = 0; j <= N; j++) {
-          all[j] = j < N && all[j] && inl[i1 + j * N] ? 1 : 0;
-          if (!all[j]) {
-            if (j - 1 - from >= 2 && i1 - i0 >= 2 && (i1 - i0) % hop === 0) {
-              rects.push([i0, from, i1, j - 1]);
-            }
-            any ||= j - 1 > from;
-            from = j + 1;
-          }
-        }
-        if (!any) {
-          break;
-        }
-      }
-    }
-    const sum = new Int32Array((N + 1) * (N + 1));
-    const count = (i0: number, j0: number, i1: number, j1: number) => {
-      const [a0, b0, a1, b1] = [
-        Math.max(i0, 0),
-        Math.max(j0, 0),
-        Math.min(i1, N - 1) + 1,
-        Math.min(j1, N - 1) + 1,
-      ];
-      return (
-        sum[a1 + b1 * (N + 1)] -
-        sum[a0 + b1 * (N + 1)] -
-        sum[a1 + b0 * (N + 1)] +
-        sum[a0 + b0 * (N + 1)]
-      );
-    };
-    const picked: number[][] = [];
-    for (let k = 0; k < 40 && rects.length; k++) {
-      for (let j = 0; j < N; j++) {
-        for (let i = 0; i < N; i++) {
-          sum[i + 1 + (j + 1) * (N + 1)] =
-            edge[i + j * N] +
-            sum[i + (j + 1) * (N + 1)] +
-            sum[i + 1 + j * (N + 1)] -
-            sum[i + j * (N + 1)];
-        }
-      }
-      let [best, score] = [-1, 0];
-      for (let m = 0; m < rects.length; m++) {
-        const q = rects[m];
-        if (k && !picked.some(p => q[0] < p[2] && p[0] < q[2] && q[1] < p[3] && p[1] < q[3])) {
-          continue;
-        }
-        const area = (q[2] - q[0]) * (q[3] - q[1]);
-        const gain = k ? count(q[0] - NEAR, q[1] - NEAR, q[2] + NEAR, q[3] + NEAR) : 2;
-        const v = k ? gain * 1e6 + area : area;
-        if (gain >= 2 && v > score) {
-          [best, score] = [m, v];
-        }
-      }
-      if (best < 0) {
-        break;
-      }
-      const [i0, j0, i1, j1] = rects[best];
-      picked.push(rects[best]);
-      for (let i = Math.max(i0 - NEAR, 0); i <= Math.min(i1 + NEAR, N - 1); i++) {
-        for (let j = Math.max(j0 - NEAR, 0); j <= Math.min(j1 + NEAR, N - 1); j++) {
-          edge[i + j * N] = 0;
-        }
-      }
+    for (const [i0, j0, i1, j1] of cover(inl, N, NEAR)) {
       out.push([(i0 - n) * c, l ? a : foot, (j0 - n) * c, (i1 - n) * c, b, (j1 - n) * c]);
     }
   }

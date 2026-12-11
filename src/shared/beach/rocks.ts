@@ -1,9 +1,9 @@
 // Landfall's headland and palms (docs/BEACH.md): the rocks, their form and the boxes they collide
 // with, and the first row of trunks.
-import { rockMid } from '../moon';
+import { PLAYER_H } from '../constants/core';
+import { fitted, rockMid } from '../moon/rocks';
 import { hash } from '../maths/hash';
 import { noise } from '../maths/noise';
-import { under } from './boxes';
 import { MID, ZED, type V3 } from './constants';
 import { EDGE, FOREST, FRAME } from './frame';
 import { walked } from './ground';
@@ -98,10 +98,13 @@ export const TRUNKS = Array.from({ length: 28 }, (_, i) => [
 });
 
 /**
- * The boxes a headland rock collides with, inside what blockOf() draws: layers `tall` high, each cut
- * across x in strips `wide` wide that run from the rock's face toward the beach back to its far
- * side or to `back`. Coarser than moon.ts fitted(), which would make 3000 boxes of red's eleven
- * rocks: these stand at the end of the beach, behind the spawns.
+ * The boxes a headland rock collides with, x0, y0, z0, x1, y1, z1. Up to a body's height over the
+ * highest ground round it, moon.ts fitted() round blockOf(): a body is stopped where the rock is
+ * drawn, within 0.16 m. Strips across x up to 3 m wide there, each as long as its narrowest point,
+ * let a body 1 to 3 m into the rock (the user, 2026-12-11: "on passe souvent dedans"). Over it,
+ * where a body only meets the rock climbing it, layers `tall` high, each cut across x in strips
+ * `wide` wide inside what blockOf() draws: fitted() all the way up doubled the bots' mesh. Those
+ * wholly behind `back` are left out and the rest cut there: the headland's wall closes the beach.
  */
 const massed = (
   x: number,
@@ -111,10 +114,22 @@ const massed = (
   s: number,
   back: number,
 ): number[][] => {
-  const { reach } = blockOf(s, R, H);
-  const g = under(x - 0.8 * R, z - 0.8 * R, x + 0.8 * R, z + 0.8 * R);
-  const mid = walked(x, z) + rockMid(H);
+  const rock = blockOf(s, R, H);
+  const { reach } = rock;
+  const g = walked(x, z);
+  const mid = g + rockMid(H);
   const top = mid + reach([0, 1, 0]) - 0.1;
+  // The ground round it: a body meets the rock from the lowest of it to its height over the highest.
+  const span = [-3, -2, -1, 0, 1, 2, 3].map(k => 0.4 * R * k);
+  const round = span.flatMap(u => span.map(v => walked(x + u, z + v)));
+  // Not under the rock itself, which goes on down under its middle's ground.
+  const lo = Math.max(Math.min(...round), g - 0.55 * H);
+  const band = Math.max(...round) + PLAYER_H;
+  // A rock little higher than the band is fitted to its top.
+  const cap = top - band < 0.6 ? Infinity : band + 0.2;
+  const out = fitted(rock, R, lo - mid, band - mid, lo - 0.5 - mid, cap - mid).map(
+    ([x0, y0, z0, x1, y1, z1]) => [x + x0, mid + y0, z + z0, x + x1, mid + y1, z + z1],
+  );
   const inside = (dx: number, dy: number, dz: number) => {
     const l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
     return l <= reach([dx / l, dy / l, dz / l]);
@@ -141,26 +156,24 @@ const massed = (
     };
     return [edge(-1), edge(1)];
   };
-  const out: number[][] = [];
-  // Finer across a boulder that stands out on the sand, which is walked round; coarser in the
-  // headland's mass, whose great rocks are only met at their feet.
+  // Finer across a boulder that stands out on the sand; coarser in the headland's mass.
   const [wide, tall] = [R < 5 ? 1 : R < 8 ? 2 : 3, H < 5 ? 1 : H < 12 ? 2 : 3];
-  for (let y0 = g[1] - 0.5; y0 < top - 0.3; y0 += tall) {
+  for (let y0 = cap; y0 < top - 0.3; y0 += tall) {
     const y1 = Math.min(y0 + tall, top);
     for (let x0 = -1.5 * R; x0 < 1.5 * R; x0 += wide) {
-      const cuts = [0.1, 0.5, 0.9].flatMap(u =>
-        [Math.max(y0, g[1]) + 0.05, y1].map(y => cut(x0 + wide * u, y - mid)),
-      );
+      const cuts = [0.1, 0.5, 0.9].flatMap(u => [y0, y1].map(y => cut(x0 + wide * u, y - mid)));
       if (cuts.every(c => c)) {
         const z0 = z + Math.max(...cuts.map(c => c![0]));
-        const z1 = Math.min(z + Math.min(...cuts.map(c => c![1])), back);
+        const z1 = z + Math.min(...cuts.map(c => c![1]));
         if (z1 - z0 > 0.4) {
           out.push([x + x0, y0, z0, x + x0 + wide, y1, z1]);
         }
       }
     }
   }
-  return out;
+  return out
+    .filter(p => p[2] < back - 0.05)
+    .map(p => [p[0], p[1], p[2], p[3], p[4], Math.min(p[5], back)]);
 };
 /** Red's headland: each rock where it stands (x, the ground's height, z), its radius, height and seed, and the boxes it collides with. */
 export const CRAGS = ROCKS.map(([x, z, R, H, s]) => ({

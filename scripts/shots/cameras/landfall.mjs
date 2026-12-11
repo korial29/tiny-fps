@@ -17,6 +17,9 @@ export default {
     // Swimming 0.5 m over the water by the columns up to the spires, looking down at a column's
     // foot (STEPS' [-24.5, 135.5]) where it meets the bed under the water.
     rockbase: free([-19.5, 0.5, 141], [-24.5, -2.5, 135.5]),
+    // Swimming (eye 0.25 m over the water) 3 m off a wide low islet (ISLETS' seed 224 at
+    // [-16.2, 187.7]), looking at where its wall goes under the water and down its foot.
+    swim: free([-11, 0.25, 186], [-15, -1.6, 187.5]),
     // On the wet sand at the shore line, looking level along it: scripts/perf/ stands runners 3 m ahead.
     close: free([31, 1.7, 72], [24, 1.7, 72]),
   },

@@ -8,11 +8,12 @@
 /**
  * Vertices of a map's opaque scenery (sceneryOf().v, by key of MAPS): `all` of them, `detail` the part
  * of them layDetail() laid (0 on a map with no small detail drawn apart). Measured 2026-12-11 at 48b84290.
+ * Landfall 2,019,210 -> 2,031,288 (+12,078, the islets' walls going straight down to a swimmer's feet, the user, 2026-12-11).
  */
 export const SCENERY: Record<string, { all: number; detail: number }> = {
   highline: { all: 647424, detail: 417384 },
   tranquility: { all: 741765, detail: 0 },
-  landfall: { all: 2019210, detail: 0 },
+  landfall: { all: 2031288, detail: 0 },
   seraphfall: { all: 403806, detail: 0 },
 };
 

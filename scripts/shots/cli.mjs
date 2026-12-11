@@ -11,7 +11,8 @@ import { isDirty, shortSha } from './git.mjs';
 import { ensureRef } from './ref.mjs';
 import { diffDirs } from './diff.mjs';
 import { buildSheet, buildSweepSheet, overlayOf } from './sheet.mjs';
-import { parseBox, parseCrop } from './png.mjs';
+import { checkCropCams, parseBox, parseCrop } from './png.mjs';
+import { CROP_CAMS } from './cameras/model.mjs';
 import { locateConstant, parseSweep, sweepConstant } from './sweep.mjs';
 import { composeMotion, recomposeMotion, renderFrames } from './motion.mjs';
 import { parseSet, renderStills } from './run.mjs';
@@ -47,6 +48,9 @@ const main = async () => {
     }
     const run = JSON.parse(readFileSync(join(dir, 'run.json'), 'utf8'));
     const crops = TARGETS[run.target]?.crops;
+    if (o.crop && crops) {
+      checkCropCams(o.crop, run.motion?.cams ?? Object.keys(run.branch?.ms ?? {}), CROP_CAMS);
+    }
     if (run.motion) {
       const opts = sheetOptions(o, crops);
       for (const p of recomposeMotion(dir, run, { crop: opts.crop, width: opts.width })) {
@@ -71,6 +75,9 @@ const main = async () => {
     parseCrop(o.crop, crops); // fail before rendering
   }
   const names = o.cams ? o.cams.split(',') : target.defaults;
+  if (o.crop) {
+    checkCropCams(o.crop, names, CROP_CAMS);
+  }
   for (const n of names) {
     if (!target.cams[n]) {
       throw new Error(

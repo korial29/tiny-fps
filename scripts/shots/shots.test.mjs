@@ -5,7 +5,8 @@ import { encodeGif, lzw, planGif } from './gif.mjs';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { blank, crop, decodePng, encodePng, overlay, parseBox, parseCrop, resize } from './png.mjs';
+import { CROP_CAMS } from './cameras/model.mjs';
+import { blank, checkCropCams, crop, decodePng, encodePng, overlay, parseBox, parseCrop, resize } from './png.mjs';
 import { initializer, locateConstant, parseSweep, rewrite, sweepConstant } from './sweep.mjs';
 import { composeMotion, recomposeMotion } from './motion.mjs';
 import { parseSet } from './run.mjs';
@@ -331,5 +332,31 @@ describe('crop on a motion run', () => {
   });
   it('refuses a named crop where the target has none', () => {
     expect(() => parseCrop('torso', TARGETS.highline?.crops)).toThrow(/unknown crop torso/);
+  });
+});
+
+describe('named crops fit some cameras only', () => {
+  it('accepts a named crop on the orbit cameras it was measured on', () => {
+    expect(() => checkCropCams('torso', ['far', 'front', 'back'], CROP_CAMS)).not.toThrow();
+  });
+  it('exits on a camera without them, naming it and the numbers', () => {
+    expect(() => checkCropCams('torso', ['drawr'], CROP_CAMS)).toThrow(
+      /named crop torso does not fit camera drawr.*x,y,w,h/,
+    );
+  });
+  it('exits on a mixed list', () => {
+    expect(() => checkCropCams('torso', ['front', 'drawr', 'close'], CROP_CAMS)).toThrow(
+      /camera drawr, close/,
+    );
+  });
+  it('lets numbers through on any camera', () => {
+    expect(() => checkCropCams('0.3,0.2,0.4,0.5', ['drawr'], CROP_CAMS)).not.toThrow();
+  });
+  it('lists only cameras that exist on every model', () => {
+    for (const t of Object.values(TARGETS).filter(t => t.kind === 'model')) {
+      for (const c of CROP_CAMS) {
+        expect(t.cams[c]).toBeDefined();
+      }
+    }
   });
 });

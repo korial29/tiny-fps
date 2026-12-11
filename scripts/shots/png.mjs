@@ -237,3 +237,20 @@ export const parseCrop = (text, crops = {}) => {
     throw new Error(`${e.message}; valid crops: ${valid}`);
   }
 };
+
+/**
+ * Throws, before any render, when `text` is a named crop and one of `cams` is not among `fitting`
+ * (the cameras the names were measured on): a named box on another camera crops the wrong part
+ * without a word. Numbers (x,y,w,h) fit every camera.
+ */
+export const checkCropCams = (text, cams, fitting) => {
+  if (!/^[a-z]+$/i.test(text)) {
+    return;
+  }
+  const bad = cams.filter(c => !fitting.includes(c));
+  if (bad.length) {
+    throw new Error(
+      `the named crop ${text} does not fit camera ${bad.join(', ')} (named crops fit ${fitting.join(', ')}); use x,y,w,h fractions of the frame`,
+    );
+  }
+};

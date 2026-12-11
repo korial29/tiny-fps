@@ -23,9 +23,12 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
                         STAND=[0.1,-0.2];[0.3,0.4]); with --ref the ref's column comes first
   --file <path>         the file of the swept constant (default: the one file of src/ that declares it)
   --crop torso|hands|head|feet|x,y,w,h
-                        every sheet cell shows this part of the frame, scaled up: a named part of a model's
+                        every sheet cell (and, with --frames or a --sheet-only motion run, every frame,
+                        GIF and strip tile) shows this part of the frame, scaled up: a named part of a model's
                         far/near/front/side/back cameras (cameras/model.mjs), or x,y,w,h fractions 0-1;
-                        \`feet\` there is the lowest band (soles cut): see the feet and feet-side cameras
+                        \`feet\` there is the lowest band (soles cut): see the feet and feet-side cameras.
+                        A name on any other camera exits before rendering: use numbers, e.g. the ninja's
+                        shoulder and chest on drawr: --cams drawr --frames 20 --crop 0.2,0.5,0.5,0.5
   --overlay <png>       blend this picture over the branch cells (proportions against a reference)
   --overlay-alpha 0.4   its opacity
   --overlay-box x,y,w,h where the picture lies in the frame, fractions (default 0,0,1,1)

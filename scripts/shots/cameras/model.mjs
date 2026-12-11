@@ -116,4 +116,7 @@ const CROPS = {
     feet: box(0.5, 0.76, 0.24),
   },
 };
+// The cameras the named crops fit: `--crop torso` on any other camera exits (see namedCropFits).
+export const CROP_CAMS = ['far', 'near', 'front', 'side', 'back'];
+
 export const modelCrops = kind => CROPS[kind];

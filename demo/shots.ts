@@ -30,7 +30,8 @@
 // same from run to run, gaits never reset, and headless Chrome is not rushed by requestAnimationFrame.
 import { createRenderer, decor } from '../src/client/render';
 import { warmHunter } from '../src/client/soldier/hunter';
-import { MAPS } from '../src/shared/maps';
+import type { GameMode } from '../src/shared/mode';
+import { MAPS, mapOf } from '../src/shared/maps';
 import { build } from '../src/shared/world';
 import { spawn, STILL } from '../src/shared/physics';
 import { KITS, ROLE } from '../src/shared/kit';
@@ -79,6 +80,7 @@ type Cam =
 type Fly = { fly?: Vec3; then?: [number, Record<string, number | boolean>] };
 type Config = {
   map?: string;
+  mode?: GameMode;
   role?: string;
   body?: number;
   color?: string;
@@ -121,7 +123,8 @@ if (cfg.move !== undefined && !played) {
 }
 // A played move runs in the pose-report yard, dressed as the chosen map dresses its runners: the
 // armour, kit and helmets are the world's flags (fill.ts), so without them a move draws a bare suit.
-const world = played ? withKit(yard, MAPS[mapKey]) : build(MAPS[mapKey]);
+const mapDef = cfg.mode ? mapOf(mapKey, cfg.mode) : MAPS[mapKey];
+const world = played ? withKit(yard, mapDef) : build(mapDef);
 const rd = createRenderer(canvas, world, await decor(world.def));
 if (role === ROLE.HUNTER) {
   warmHunter();

@@ -20,6 +20,8 @@ export default {
     // The open field between the bases (z 150..200, boulders, the ramps and a rover), on the middle line.
     field: free([80, 1.7, 175], [80, 3, 140]),
     // Level look from red's spawns: scripts/perf/ stands runners 3 m ahead of it.
+    // The orbital station high over the rille and a landing pad's ship (station-once check).
+    station_pad: free([27, 3, 180], [27, 45, 222], 125),
     close: free([80, 1.7, 266], [80, 1.7, 236]),
   },
   defaults: ['wide', 'camp_red', 'camp_blue', 'field'],

@@ -6,21 +6,10 @@ import { JOINT as J, PARENT, mul, turn } from '../rig';
 import { inv } from '../body/constants';
 import type { Quat } from '../rig';
 import { load, replay } from '../pose/report/run';
+import { measure } from '../pose/report/angles';
 import type { Solved } from '../pose/report/angles';
 
 const D = 180 / Math.PI;
-const TRUNK: number[] = [J.SPINE, J.CHEST, J.NECK, J.HEAD];
-const UPPER: number[] = [
-  ...TRUNK,
-  J.CLAVICLE_L,
-  J.CLAVICLE_R,
-  J.ARM_L,
-  J.ARM_R,
-  J.FOREARM_L,
-  J.FOREARM_R,
-  J.HAND_L,
-  J.HAND_R,
-];
 /** The tick the moves bump him at (moves.ts) and the frame (60 fps) that sees it. */
 const HIT = 90;
 
@@ -79,23 +68,33 @@ describe('a bump staggers him on his feet', () => {
     },
   );
 
-  // The ninja's arms hold the katana's guard from where his feet stand, which his catching steps
-  // moved: only his trunk and head are compared.
-  it.each([
-    ['marine', 'bump', true],
-    ['marine', 'bumpback', true],
-    ['ninja', 'bumpback', false],
-    // The Hunter's loose arms settle on their own springs (hunter/motion.ts) after any steps.
-    ['hunter', 'bump', false],
-  ] as const)('%s %s: back to the unbumped pose by the stumble end', (role, move, arms) => {
+  // Every joint, the legs, the katana's guard and the Hunter's loose arms included: his catching
+  // steps bring his feet home and his stride's phase back (update.ts) before the end.
+  it.each(
+    ['marine', 'ninja', 'hunter', 'astronaut'].flatMap(role =>
+      ['bump', 'bumpback'].map(move => [role, move] as const),
+    ),
+  )('%s %s: back to the unbumped pose by the stumble end', (role, move) => {
     const [bumped, still] = [frames(role, move), frames(role, 'idle')];
     const end = HIT + 48;
-    // Each joint of the trunk, the head and the arms on its parent; the legs and the hips stand
-    // where his catching steps left his feet.
-    const local = (s: Solved, j: number) => mul(inv(s.rot[PARENT[j]]), s.rot[j]);
-    const worst = (arms ? UPPER : TRUNK).map(j =>
-      apart(local(bumped[end], j), local(still[end], j)),
-    );
+    // Each joint on its parent, the pelvis in the world.
+    const local = (s: Solved, j: number) => (j ? mul(inv(s.rot[PARENT[j]]), s.rot[j]) : s.rot[j]);
+    const worst = bumped[end].rot.map((_, j) => apart(local(bumped[end], j), local(still[end], j)));
     expect(Math.max(...worst)).toBeLessThan(2);
+  });
+
+  // The yumi low in his left hand goes over with his trunk (soldier/relean.ts): held still in the
+  // world, his bow hand turned 30 degrees on its forearm, past a man's range.
+  it.each(['bump', 'bumpback'])('ninja %s: the bow hand keeps its turn', move => {
+    const turned = (m: string) => {
+      const out: number[] = [];
+      replay({ role: 'ninja', move: m, frames: 150, weapon: 'pistol' }, ({ s }) =>
+        out.push(measure(s, true).find(r => r.joint == 'forearm.L' && r.dof == 'pronate')!.deg),
+      );
+      return out;
+    };
+    const [bumped, still] = [turned(move), turned('idle')];
+    const off = bumped.map((v, i) => Math.abs(v - still[i])).slice(HIT);
+    expect(Math.max(...off)).toBeLessThan(2);
   });
 });

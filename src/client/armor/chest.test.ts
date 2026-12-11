@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { ARMHOLE, BACK, FLANK, SHIELD, VEST } from './regions/chest';
 import { BELT } from './regions/legs';
 import { DOME } from './shell';
-import { NOTCH } from './fit';
 import { REGIONS } from './regions/table';
 import { BROWN } from './regions/colours';
 import { GOLD, SIGN } from './details';
@@ -11,63 +10,10 @@ import { GLOSS, STRIDE } from '../mesh';
 import { rest, solve } from '../rig';
 import { body, skin } from '../skin/pose';
 import { palette } from '../skin/head';
-
-/** The skin at rest drawn, then the armour cut out of it: [the skin's floats, the armour's]. */
-const draw = (lod: number, build = 0) => {
-  const out: number[] = [];
-  const s = body(lod, build);
-  skin(
-    out,
-    s,
-    solve(rest([0, 0, 0], 0, build)),
-    palette([0.9, 0.2, 0.1], undefined, undefined, true),
-  );
-  const n = out.length;
-  armor(out, 0, s);
-  return [out.slice(0, n), out.slice(n)];
-};
+import { front, peak, ring } from './chest.setup';
 
 describe('the armour', () => {
   describe('the chest plate, moulded (the user, 2026-11-12)', () => {
-    /** The plate's front drawn at rest: at (x, y), its depth (-z) and unit normal. */
-    const front = (build: number, lod: number, bare = false, ninja = false) => {
-      const out: number[] = [];
-      const s = body(lod, build);
-      skin(
-        out,
-        s,
-        solve(rest([0, 0, 0], 0, build)),
-        palette([0.9, 0.2, 0.1], undefined, undefined, true),
-      );
-      const n = out.length;
-      armor(out, 0, s, true, undefined, ninja);
-      const v = bare ? out.slice(0, n) : out.slice(n);
-      return (x: number, y: number) => {
-        let best: number[] | undefined;
-        for (let i = 0; i < v.length; i += 3 * STRIDE) {
-          if (!bare && v[i + 8] != GLOSS) {
-            continue;
-          }
-          const [a, b, c] = [i, i + STRIDE, i + 2 * STRIDE];
-          const d = (v[b] - v[a]) * (v[c + 1] - v[a + 1]) - (v[c] - v[a]) * (v[b + 1] - v[a + 1]);
-          if (Math.abs(d) < 1e-12) {
-            continue;
-          }
-          const u = ((x - v[a]) * (v[c + 1] - v[a + 1]) - (v[c] - v[a]) * (y - v[a + 1])) / d;
-          const w = ((v[b] - v[a]) * (y - v[a + 1]) - (x - v[a]) * (v[b + 1] - v[a + 1])) / d;
-          if (u < 0 || w < 0 || u + w > 1) {
-            continue;
-          }
-          const q = (j: number) => v[a + j] + u * (v[b + j] - v[a + j]) + w * (v[c + j] - v[a + j]);
-          if (q(5) < -0.3 && (!best || -q(2) > best[0])) {
-            const l = Math.hypot(q(3), q(4), q(5));
-            best = [-q(2), q(3) / l, q(4) / l, q(5) / l];
-          }
-        }
-        return best!;
-      };
-    };
-
     it("is smooth and even on the man: the light on its left mirrors the right's, close or near", () => {
       for (const lod of [1, 3]) {
         const at = front(0, lod);
@@ -83,23 +29,6 @@ describe('the armour', () => {
         }
       }
     });
-
-    /** The furthest point out of the plate `at` over a breast on the side `k`: [x, y, how far out]. */
-    const peak = (at: (x: number, y: number) => number[], k = 1) => {
-      let best = [0, 0, 0];
-      for (let x = 0.04; x < 0.13; x += 0.005) {
-        for (let y = 1.3; y < 1.4; y += 0.005) {
-          const d = at(k * x, y)?.[0] ?? 0;
-          best = d > best[2] ? [x, y, d] : best;
-        }
-      }
-      return best;
-    };
-    /** How far out the plate is at eight points `q` from (x, y), all round it; nothing where its side faces away or it is cut. */
-    const ring = (at: (x: number, y: number) => number[], [x, y]: number[], q: number) =>
-      [0, 1, 2, 3, 4, 5, 6, 7]
-        .map(i => at(x + q * Math.cos((i * Math.PI) / 4), y + q * Math.sin((i * Math.PI) / 4))?.[0])
-        .filter(d => d !== undefined);
 
     it('keeps the woman a dome each side, as far out on both, well over the plate under it', () => {
       const at = front(1, 1);
@@ -244,125 +173,6 @@ describe('the armour', () => {
           );
         expect(z(BELT.y + 0.02, BELT.y + 0.07)).toBeLessThan(z(BELT.y + BELT.h - 0.004, 2) - 0.008);
       }
-    });
-
-    it("covers his pecs with the ninja's chest piece out to the shoulders, open down the sternum (the user, 2026-11-13; the cut, 2026-11-18)", () => {
-      for (const lod of [1, 3]) {
-        const at = front(0, lod, false, true);
-        for (const side of [1, -1]) {
-          // Over the top of the pecs, above the split, from beside the cut; and over their outer
-          // edge under it, under the cut's point.
-          for (let x = 0.03; x <= 0.15; x += 0.005) {
-            expect(at(side * x, 1.44)).toBeDefined();
-          }
-          for (let x = 0; x <= 0.15; x += 0.005) {
-            expect(at(side * x, 1.37)).toBeDefined();
-          }
-        }
-        // The cut: the suit shows down the middle, from the neckline to its point.
-        for (let y = 1.39; y < 1.48; y += 0.01) {
-          expect(at(0, y)).toBeUndefined();
-        }
-      }
-    });
-
-    it("tops the ninja's vest in one block, its edge up out of the cut down the sternum, then one smooth curve into the armhole, close or near (the user, 2026-11-13; the cut, 2026-11-18)", () => {
-      for (const build of [0, 1]) {
-        for (const lod of [1, 3]) {
-          const at = front(build, lod, false, true);
-          /** The top of the chest piece at x: the first plate met going down. */
-          const top = (x: number) => {
-            for (let y = VEST.top[build] + 0.01; y > VEST.y; y -= 0.001) {
-              if (at(x, y)) {
-                return y;
-              }
-            }
-            return 0;
-          };
-          // In from the side, where the plate turns away from the front.
-          const tops: number[] = [];
-          for (let x = 0; x < 0.12; x += 0.005) {
-            tops.push(top(x));
-          }
-          // The cut: NOTCH.deep under the shallow neckline at the middle (hers drawn 1.6 cm
-          // lower still, on her shorter trunk), its sides only up, hollow, to the top by 5 cm out.
-          const point = VEST.top[build] - VEST.neck - NOTCH.deep;
-          expect(tops[0]).toBeLessThan(point + 0.003);
-          expect(tops[0]).toBeGreaterThan(point - (build ? 0.02 : 0.003));
-          for (let i = 1; i <= 6; i++) {
-            expect(tops[i]).toBeGreaterThan(tops[i - 1]);
-          }
-          expect(tops[3] - tops[0]).toBeLessThan((tops[6] - tops[0]) * 0.6);
-          expect(tops[6]).toBeGreaterThan(Math.max(...tops) - 0.008);
-          for (let i = 10; i < tops.length; i++) {
-            // Only down from the neckline outward, with no cliff into the armhole: it fell 10 cm
-            // in 2 there, then ran on as a shelf.
-            expect(tops[i]).toBeLessThan(tops[i - 1] + 0.003);
-            expect(tops[i - 1] - tops[i]).toBeLessThan(0.022);
-          }
-        }
-      }
-    });
-
-    it("has no breach by the armpits, over the rim of the arm's hole in the trunk's skin (the user, 2026-11-13)", () => {
-      for (const build of [0, 1]) {
-        for (const lod of [1, 3]) {
-          const [, v] = draw(lod, build);
-          // The plate between the trunk's last two rows (1.394 and 1.41 m), in from its corners:
-          // none of it turned in, as the rim's normals are, and all of it before the chest.
-          let seen = 0;
-          for (let i = 0; i < v.length; i += STRIDE) {
-            const [x, y, z] = [Math.abs(v[i]), v[i + 1], v[i + 2]];
-            if (v[i + 8] == GLOSS && x > 0.05 && x < 0.13 && y > 1.39 && y < 1.415 && z < -0.05) {
-              seen++;
-              expect(v[i + 5]).toBeLessThan(0);
-              expect(z).toBeLessThan(-0.1);
-            }
-          }
-          expect(seen).toBeGreaterThan(10);
-        }
-      }
-    });
-
-    it('is not pierced under the armpits, where the shoulders stand out of the trunk', () => {
-      for (const build of [0, 1]) {
-        for (const lod of [1, 3]) {
-          const [plate, bare] = [front(build, lod), front(build, lod, true)];
-          // Off the plate's top line by the armpit (ARMPIT), where the bare shoulder over its
-          // edge is the skin met.
-          for (let y = 1.302; y < 1.42; y += 0.005) {
-            for (let x = 0.08; x < 0.16; x += 0.005) {
-              for (const k of [1, -1]) {
-                const [p, q] = [plate(k * x, y), bare(k * x, y)];
-                // In the armhole the plate met is the biceps', on the arm behind the chest's
-                // front: never more than 0.063 deep. And off the top line means plate 6 mm up
-                // too: on the wider chest (2026-11-18) the line's outer end came onto a point
-                // looked at, the shoulder's skin 1 mm over its tip.
-                if (p && q && p[0] > 0.063 && (plate(k * x, y + 0.006)?.[0] ?? 0) > 0.063) {
-                  expect(p[0]).toBeGreaterThan(q[0]);
-                }
-              }
-            }
-          }
-        }
-      }
-    });
-
-    it('falls into the armhole in one curve, with no step (the user, 2026-11-17)', () => {
-      // It fell 7.5 cm in 7 degrees, then a ledge, then 4.5 cm more: a block and a step with walls.
-      const high = (a: number) => REGIONS[0].high!(a, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
-      let last = Infinity;
-      // To 60 degrees: past it the corner with the plate's side is rounded, met upright.
-      for (let a = 30; a <= 60; a += 0.5) {
-        const fall = high(a) - high(a + 0.5);
-        expect(fall).toBeLessThan(0.004);
-        if (a > 45 && a < 62) {
-          // Falling all the way down, no shelf on the way.
-          expect(fall).toBeGreaterThan(0.0005);
-        }
-        last = Math.min(last, high(a));
-      }
-      expect(last).toBeLessThan(1.35);
     });
   });
 });

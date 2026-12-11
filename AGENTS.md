@@ -144,7 +144,7 @@ default habit of finishing a change with checks and a PR.
 4. Once the user says it is OK, hand the PR to the `pr` subagent
    (`.claude/agents/pr.md`) in the background. Brief it with the worktree
    path, the branch, what changed and why, the release label, the regression
-   test to add and the screenshots to embed (with their paths). Do not run
+   test to add and the harness command that renders the change. Do not run
    /clear or write a handoff file: the main session keeps its context and
    answers the agent's questions with `SendMessage`.
 5. The `pr` agent commits, pushes, opens the PR and watches its CI right away.
@@ -307,10 +307,12 @@ in the same change and consult the user about any remaining increase.
 - Give every PR one release label (`release:major`, `release:minor`,
   `release:patch` or `release:skip`). On merge, the first three publish to npm,
   tag the merge commit and create a GitHub release.
-- Include a game screenshot in the PR. For a visual fix show before and after.
-  Use headless Chromium or the browser pane. Push it to the orphan
-  `screenshots` branch as `<branch>/<name>.png` and embed the raw GitHub URL.
-  Keep screenshots off `master`.
+- No screenshots in PRs (the user, 2026-12-11): the user judges pictures
+  during the session (step 1 of the workflow), and pushing images costs time
+  on slow networks. Describe a visual change in words and figures (sizes,
+  vertex counts, frame times), and give the harness command that renders it,
+  base against branch (`npm run shots -- --target <t> --cams <c> --ref
+  <base sha>`). Never commit pictures.
 - For multi-agent work, commit the shared types, constants and signatures
   first. Give each agent its own worktree and files. Merge by hand, run every
   check and inspect a screenshot.

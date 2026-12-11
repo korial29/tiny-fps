@@ -16,17 +16,20 @@ checks"). Work only in the worktree and branch named in your brief.
 ## Create the PR
 
 1. Check the brief: worktree path, branch, what changed and why, release
-   label, regression test, screenshots. If something you need is missing,
+   label, regression test, the harness command for a visual change. If
+   something you need is missing,
    report the question and stop.
 2. Add the regression test when the change is a fix, and run only its file
    with `npx vitest run <file>`. Refresh `npm run test:durations` when you add
    or grow a test file.
 3. Rebase on `origin/master`. Commit with a conventional English subject and
    the attribution line from your system instructions.
-4. Push screenshots to the orphan `screenshots` branch as
-   `<branch>/<name>.png` (use a temporary worktree, never `master`).
+4. If the worktree has no `node_modules`, link the main checkout's
+   (`ln -s <main checkout>/node_modules node_modules`, as
+   `scripts/worktree.sh` does) so lint and tests run locally.
 5. Push the branch (`--force-with-lease` after a rebase) and open the PR with
-   `gh pr create`: a summary, the embedded raw screenshot URLs, the
+   `gh pr create`: a summary, no screenshots (AGENTS.md), the harness
+   command that renders a visual change, the
    performance figures from the brief when the change is drawn each frame,
    and exactly one release label.
 

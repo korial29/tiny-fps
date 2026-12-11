@@ -17,6 +17,7 @@ model time against tool time, tool calls). Append a row after each run; keep
 | 2026-12-10 | Xeno abs follow-up | sculptor alone | opus / medium | 78k + 40k | ? | 2 + 2 | yes |
 | 2026-12-10 | Xeno torso (#738) | sculptor alone | opus / medium | ? | ? | ? | yes |
 | 2026-12-11 | Ninja shoulder pads, smaller cap, then more cover in front (twice) | sculptor opus medium alone | opus / medium | ? (about 36 calls) | 12 min | 4 | ? |
+| 2026-12-11 | Ninja dark sheet under the raised arm at full bow draw (#753): armpit skin weights | sculptor opus medium alone | opus / medium | 12.1M in, 66k out (about 120 calls) | 19 min | 2 | ? |
 
 Findings so far: medium effort matched high at 40 % of the tokens on the
 shoulders; `sculpt-loop` suits a tweak held by numbers, not a shape to build

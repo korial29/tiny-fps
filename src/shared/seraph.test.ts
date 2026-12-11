@@ -62,7 +62,9 @@ describe('SERAPHFALL', () => {
 
   it('has brushes with min below max, known textures and tints the palette holds', () => {
     expect(brushes.length).toBeGreaterThan(60);
-    expect(brushes.length).toBeLessThan(420);
+    // 497 since the walls run along took steps under their drawn vanes and blades (seraph/raise.ts)
+    // (the user, 2026-12-11: collision under the drawn wall vanes).
+    expect(brushes.length).toBeLessThan(520);
     const tex: number[] = Object.values(TEX);
     for (const [i, b] of brushes.entries()) {
       for (let a = 0; a < 3; a++) {
@@ -76,13 +78,43 @@ describe('SERAPHFALL', () => {
   });
 
   it('lists every drawn box in LAYOUT with its kind, and nothing else', () => {
-    expect(LAYOUT).toHaveLength(solid.length);
-    for (const [i, b] of solid.entries()) {
+    // The walls run along (the Quill's, the Pinion, the crest) are raised to their drawn vanes
+    // (seraph/raise.ts): their brushes are steps over their span, from their foot to over their
+    // top, and past their ends. Every other piece is one brush, its box.
+    const walls = LAYOUT.filter(
+      p => (p.kind == 'feather' || p.kind == 'halo' || p.kind == 'rib') && p.max[1] - p.min[1] > 2,
+    );
+    expect(walls).toHaveLength(11);
+    const exact = solid.filter(b =>
+      LAYOUT.some(
+        p =>
+          !walls.includes(p) &&
+          p.min.every((v, k) => v === b.min[k]) &&
+          p.max.every((v, k) => v === b.max[k]),
+      ),
+    );
+    expect(exact).toHaveLength(LAYOUT.length - walls.length);
+    const steps = solid.filter(b => !exact.includes(b));
+    for (const p of walls) {
+      const t = p.max[0] - p.min[0] < p.max[2] - p.min[2] ? 0 : 2;
+      const l = 2 - t;
+      const mine = steps
+        .filter(b => b.min[t] === p.min[t] && b.max[t] === p.max[t])
+        .filter(b => b.min[l] >= p.min[l] && b.max[l] <= p.max[l])
+        .sort((a, b) => a.min[l] - b.min[l]);
+      let at = p.min[l];
+      for (const b of mine) {
+        expect(b.min[l], `${p.kind} at ${p.min}: a gap at ${at}`).toBe(at);
+        expect(b.min[1]).toBe(p.min[1]);
+        expect(b.max[1]).toBeGreaterThanOrEqual(p.max[1]);
+        at = b.max[l];
+      }
+      expect(at, `${p.kind} at ${p.min}`).toBe(p.max[l]);
+    }
+    for (const b of steps) {
       expect(
-        LAYOUT.some(
-          p => p.min.every((v, k) => v === b.min[k]) && p.max.every((v, k) => v === b.max[k]),
-        ),
-        `brush ${i} at ${b.min} to ${b.max}`,
+        walls.some(p => [0, 1, 2].every(k => b.min[k] >= p.min[k] - 4 && b.max[k] <= p.max[k] + 4)),
+        `brush at ${b.min} to ${b.max}`,
       ).toBe(true);
     }
     // Every brush is a ghost; only the four walls at the map's edges and the fills under a

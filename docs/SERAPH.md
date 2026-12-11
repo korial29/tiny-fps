@@ -305,12 +305,32 @@ are 8 different ones played three times.
 | lintel's heads (`fills`)               | fill           | 28.5, 13.2, 142 / 47, 13.2, 140.5                                    | 33, 20, 146.5 / 50.8, 20, 145          |
 | back's flank lip                       | fill           | 28.9, 20.2, 111 / 45.5, 20.2, 111                                    | 34.5, 21.2, 113.4 / 57, 21.2, 113.4    |
 | perch's rim, back and sides            | fill           | 19.5, 14, 192 / 19.5, 14, 176 / 62, 14, 176                          | 64.5, 15.9, 194.5 / 22, 15.9, 192 / 64.5, 15.9, 192 |
+| walls' steps (`WALL_STEPS`, raise.ts)  | as their wall  | the Quill's, the Pinion's, the crest's and the ribs' brushes, under their drawn vanes and blades ("Wall steps" below) | Quill to 30.55, Pinion to 28, crest to 36.8 |
 
 Flag (40, 16, 184), spawns z 187.5 and 190, racks at (31, 181), (49, 181), (24.5, 184), (59.5, 184).
 Double damage (75, 31, 100) on the crown arc, super armour (37.5, -4, 100) on the guard, armour in
 the basin (55.25, 6, 100) and on the anvil, the flak shotgun on the forge. Embers at (26.5, -6, 131)
 and (29.5, -6, 122), radius 0.6. Ghost walls at x -2 to 0, x 80 to 82, z 0 to 2 and z 198 to 200.
-38 pickups of 48. 408 brushes: 385 pieces of `LAYOUT`, 19 fills and the 4 ghost walls.
+38 pickups of 48. 497 brushes: 374 pieces of `LAYOUT`, 100 steps of the 11 walls run along, 19
+fills and the 4 ghost walls.
+
+#### Wall steps
+
+The walls run along (the Quill's two, the Pinion, the crest, the four ribs) have no brush of their own box: their
+brushes are raised to the vane drawn over it (`src/shared/seraph/raise.ts` `WALL_STEPS`, the user,
+2026-12-11: a kick up the Quill went into the drawn vane over the box's top and fell). Over the
+box's span, steps from its foot up under the arch (the Quill's to 30.55 at z 142.75 to 150.75, the
+Pinion's to 28, the crest's to 36.8 at x 63.5 to 69.25), so that one brush covers a runner from the
+knees to the head and a run goes on up to the drawn top; past each end, steps under the blades (the
+Quill's tip under its ledge, 2.75 m out, and its root, 1.5 m; the second rib's 3.3 m toward the first,
+the first rib's 1.2 m toward the second, 1.5 m the other way, the far steps moved up to 1.1 m out
+with the blade's bend). The ribs' tops are flush, so theirs are blade steps only. The first rib's
+blade toward the second was 3.2 m, like the others: a run went on under it to z 115, and a jump off
+its end, looking away, reached the sternum on one wall-run; cut to 1.2 m (`FIRST_RIB_BLADE`), its
+run ends at z 116.7 and the arcade still needs the kick to the second rib (the user, 2026-12-11:
+the first rib's blade shortened so the arcade still asks for the kick). `src/client/seraph/walls.test.ts`
+holds them to the drawing: every drawn point of those walls over the top or past an end within
+0.5 m of a brush, no step's face farther than that from the drawing.
 
 A fill (`src/shared/seraph/fill.ts`) is a box no mesh of its own is drawn over, untinted and out of
 `LAYOUT`: it sits under a neighbour's mesh that reaches past that neighbour's box where a runner
@@ -324,7 +344,7 @@ the arm's bone, the shoulder's ball over which the drop to the basin's rim goes,
 stair's stringers, Hell's islets and the curtain's foot over the crust). The hangers end 2 m past
 the low platforms' edges, under them, rather than over a floor; a plate's blades (`plate.ts`
 `room()`) stay clear of a floor's edge by 1.5 m from 1.3 m under its top to 4.2 m over it, and the
-ribs' and the crest's tops are flush with their boxes.
+ribs' tops are flush with their boxes; the crest's arch stands on its raised steps (above).
 
 ### Sculpture
 

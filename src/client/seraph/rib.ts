@@ -14,7 +14,9 @@ import { tube } from '../shape/sweep';
 import { plate } from './plate';
 import { bead, slab } from './slab';
 import type { Style, Vert } from './types';
-import { ARCHES, LINTEL_HEAD as HEAD, NECK, RIB_WORN as WORN } from './data';
+import { ARCHES, FIRST_RIB_BLADE, LINTEL_HEAD as HEAD, NECK, RIB_WORN as WORN } from './data';
+import { LAYOUT } from '../../shared/seraph/level';
+import { LANE } from '../../shared/seraph/frame';
 
 /** Bone at `p`: mottled, darker in its hollows. */
 export const bony = (p: Vec3, k = 1) =>
@@ -200,7 +202,19 @@ const RIB: Style = {
 };
 
 /** A rib a runner goes along: a broad blade of bone. */
-export const rib = (o: number[], p: Piece) => plate(o, p, RIB, 1);
+export const rib = (o: number[], p: Piece) => {
+  // The first rib faces +x (shared/seraph/torso.ts RIB_BOXES); its blade toward the second is short.
+  const other = LAYOUT.filter(b => b.kind === 'rib' && b !== p && b.min[0] !== p.min[0]);
+  if (p.min[0] + p.max[0] > LANE.ribs[0] + LANE.ribs[1] || !other.length) {
+    return plate(o, p, RIB, 1);
+  }
+  const c = (b: Piece) => b.min[2] + b.max[2];
+  const near = other.reduce((a, b) => (Math.abs(c(b) - c(p)) < Math.abs(c(a) - c(p)) ? b : a));
+  // With the tip +z, end[0] is the blade past min z, end[1] past max z.
+  const end: [number, number] = [...(RIB.end ?? [0, 0])];
+  end[c(near) < c(p) ? 0 : 1] = FIRST_RIB_BLADE;
+  return plate(o, p, { ...RIB, end }, 1);
+};
 
 /**
  * Red's arches, drawn only: each leaves the back's edge (`half` off the centre line `mid`, at

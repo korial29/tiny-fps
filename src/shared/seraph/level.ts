@@ -7,7 +7,8 @@ import { BASE, BLADES, GUNS, PERCH_BOX, RAILS, RIFLES, ROCKETS, SPAWNS } from '.
 import { ANCHOR, CHAIN_PIECES, chains, DEEP, DECK_BOX, EMBERS } from './chains';
 import { STONE, ZED, type Piece, type Vec3 } from './constants';
 import { fills, LINE_FILLS } from './fill';
-import { FRAME, LEVEL, WING } from './frame';
+import { FRAME, LANE, LEVEL, WING } from './frame';
+import { raised, WALL_STEPS } from './raise';
 import { CREST_BOX, FURY, halo, RING_BOXES } from './halo';
 import { heart, HEART_PIECES, VEST } from './heart';
 import { hell, HELL, HELL_PIECES } from './hell';
@@ -26,7 +27,10 @@ const half: Brush[] = [
   brushOf(PERCH_BOX),
   ...wing(),
   ...limbs(),
-  ...RIB_BOXES.map(brushOf),
+  // The ribs raised to their drawn blades (raise.ts), which bend away from the middle of their lane.
+  ...RIB_BOXES.flatMap((p, i) =>
+    raised(p, WALL_STEPS.ribs[i], Math.sign(p.min[0] + p.max[0] - LANE.ribs[0] - LANE.ribs[1])),
+  ),
   ...chains(),
   ...hell(),
   ...fills(),

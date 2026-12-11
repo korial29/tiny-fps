@@ -110,14 +110,6 @@ const ALLOW: { min: Vec3; max: Vec3; most: number; why: string }[] = [
     max: [80, 24, 112],
     most: 1.2,
   },
-  {
-    // halo.ts CREST: its top arches 2.6 m over its box and ends round, out of every hand's reach
-    // (shared/seraph/halo.ts): a runner kicks off its flank toward the ring, never stands on it.
-    why: "the crest's arched top and its ends, out of reach",
-    min: [59, 33, 99],
-    max: [73, 37.5, 101],
-    most: 2.8,
-  },
 ];
 
 const allow = (c: number[]) => {

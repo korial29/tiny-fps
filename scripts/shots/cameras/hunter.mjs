@@ -5,7 +5,9 @@ export default {
   kind: 'model',
   page: { role: 'hunter', body: 0, set: { wield: 1 } },
   cams: modelCams({ eye: 1.2, at: 1.2, zoom: 0.8 }),
-  scenes: modelScenes(),
+  // No overhead scene: his camera is framed on a standing hunter (eye 1.2 m), so a ledge hang's raised
+  // arms leave the frame (rendered 2026-12-11: elbows bent beside the head).
+  scenes: modelScenes({ fp: '', climbs: false }),
   defaults: MODEL_DEFAULTS,
   crops: modelCrops('hunter'),
 };

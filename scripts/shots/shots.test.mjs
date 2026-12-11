@@ -377,15 +377,15 @@ describe('--scene presets', () => {
   const scenes = Object.entries(TARGETS).flatMap(([t, target]) =>
     Object.entries(target.scenes ?? {}).map(([name, flags]) => [`${t} ${name}`, t, name, flags]),
   );
-  it('gives every model at least idle, fp and overhead, and the ninja bowdraw and throw', () => {
-    for (const [name, t] of Object.entries(TARGETS)) {
-      if (t.kind === 'model') {
-        expect(Object.keys(t.scenes), name).toEqual(
-          expect.arrayContaining(['idle', 'fp', 'overhead']),
-        );
-      }
-    }
-    expect(Object.keys(TARGETS.ninja.scenes)).toEqual(expect.arrayContaining(['bowdraw', 'throw']));
+  it('keeps exactly the scenes each model shows right (rendered and read, 2026-12-11)', () => {
+    const names = t => Object.keys(TARGETS[t].scenes);
+    // The xeno has no fp (its claws are not drawn by the fp cameras) and no overhead (its climb never
+    // raises the arms); the Hunter has no overhead (his camera crops the raised arms).
+    expect(names('marine')).toEqual(['idle', 'fp', 'overhead']);
+    expect(names('ninja')).toEqual(['idle', 'fp', 'overhead', 'bowdraw', 'throw']);
+    expect(names('hunter')).toEqual(['idle', 'fp']);
+    expect(names('xeno')).toEqual(['idle']);
+    expect(TARGETS.marine.scenes.fp.set).toBe('ammo:30');
   });
   it.each(scenes)(
     '%s: names cameras the target has, and flags the CLI reads',

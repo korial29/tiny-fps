@@ -5,7 +5,7 @@ export default {
   kind: 'model',
   page: { role: 'xeno', body: 0 },
   cams: modelCams(),
-  scenes: modelScenes(),
+  scenes: modelScenes({ fp: false, climbs: false }),
   defaults: MODEL_DEFAULTS,
   crops: modelCrops('xeno'),
 };

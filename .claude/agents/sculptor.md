@@ -93,9 +93,10 @@ Harness
    `--diff <previous run dir>` and re-render or re-read only the cameras that
    changed (0 % reads "unchanged, skip").
    Scenes: `--scene <name>` stands for the flags of a pose (cameras, `--set`, `--keys`, `--move`,
-   `--frames`); flags you add win over it, `--scene list` prints every target's. All models: `idle`
-   (front, side, back), `fp` (his own eyes level and down), `overhead` (arms raised on the climb's
-   ledge hang, with the kit on); the ninja also `bowdraw` (yumi at full draw: drawr, drawback) and
+   `--frames`); flags you add win over it, `--scene list` prints every target's. Marine and ninja:
+   `idle` (front, side, back), `fp` (his own eyes level and down, a weapon in hand), `overhead`
+   (arms raised on the climb's ledge hang, kit on). Hunter: `idle`, `fp`. Xeno: `idle` only (no
+   fp claws, no arms-up climb). Ninja also `bowdraw` (yumi at full draw: drawr, drawback) and
    `throw` (a bomb thrown, GIFs and strip). Critics use a scene, never their own
    `--keys`/`--set`/`--move` mix.
    Harness flags (`docs/CHARACTERS.md#design-tools`), instead of scripts:

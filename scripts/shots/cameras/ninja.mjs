@@ -34,9 +34,7 @@ export default {
     },
   },
   scenes: {
-    ...modelScenes(),
-    // His own eyes with the yumi in hand (he holds none without arrows): level, and down onto his legs.
-    fp: { cams: 'fplevel,fpdown', set: 'ammo:12,mag:1' },
+    ...modelScenes({ fp: 'ammo:12,mag:1' }),
     // The yumi at full draw (the gun's charge at CHARGE_TICKS): the draw hand at the cheek from
     // ahead and from behind on his right, and the string and arrow.
     bowdraw: { cams: 'drawr,drawback', set: 'ammo:12,mag:1,charge:60' },

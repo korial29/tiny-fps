@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT, axis, rest, solve } from '../rig';
-import { body, cut, skin } from './pose';
+import { Q, body, cut, skin } from './pose';
+import { archer } from '../ninja/pose';
 import { eyesOf, hairOf, palette } from './head';
 import { POSE, expression } from '../face/expression';
 import { LIMB } from '../../shared/types';
@@ -106,6 +107,37 @@ describe('skin', () => {
     // 10 cm until the user raised them (2026-11-09).
     expect(shoulder - low).toBeGreaterThan(0.05);
     expect(shoulder - low).toBeLessThan(0.08);
+  });
+
+  it("keeps the armpit right side out under an arm raised to the yumi's full draw (#753)", () => {
+    // The area of the right armpit's skin (at rest 1.3 to 1.47 m high) turned inside out: its
+    // triangles facing against their vertices' normals. All on the chest, its floor stayed 20 cm
+    // under the arm and the arm's first strip hung there inside out, a dark sheet (369 cm² near,
+    // 635 close); on the arm's swing (PIT_FLOOR), the armpit rises with it.
+    const from = rest();
+    const pal = Array.from({ length: 64 }, () => [1, 1, 1]);
+    const inside = (lod: number, pitch: number) => {
+      const s = body(lod);
+      skin([], s, solve(archer(from, solve(from), 0, pitch, 1, 1, true).pose), pal);
+      let area = 0;
+      for (let i = 0; i < s.t.length; i += 3) {
+        const [a, b, c] = [s.t[i] * 6, s.t[i + 1] * 6, s.t[i + 2] * 6];
+        if (s.v[a] < 0.02 || s.v[a + 1] < 1.3 || s.v[a + 1] > 1.47) {
+          continue;
+        }
+        const u = [0, 1, 2].map(d => Q[b + d] - Q[a + d]);
+        const v = [0, 1, 2].map(d => Q[c + d] - Q[a + d]);
+        const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        const m = [0, 1, 2].map(d => Q[a + 3 + d] + Q[b + 3 + d] + Q[c + 3 + d]);
+        const k = n[0] * m[0] + n[1] * m[1] + n[2] * m[2];
+        area += k < -0.2 * Math.hypot(...n) * Math.hypot(...m) ? Math.hypot(...n) / 2 : 0;
+      }
+      return area * 1e4;
+    };
+    for (const pitch of [0, -0.5, 0.5]) {
+      expect(inside(1, pitch)).toBeLessThan(150);
+      expect(inside(3, pitch)).toBeLessThan(400);
+    }
   });
 
   it('picks a hair colour per runner at random, the same for every viewer', () => {

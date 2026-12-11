@@ -1,7 +1,7 @@
 // `npm run shots`: renders a target's fixed cameras from the working tree (and from a ref), then
 // builds the contact sheet. See USAGE in args.mjs and docs/CHARACTERS.md#design-tools.
 import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { USAGE, outDir, parseArgs, parseKeys } from './args.mjs';
@@ -13,7 +13,7 @@ import { diffDirs } from './diff.mjs';
 import { buildSheet, buildSweepSheet, overlayOf } from './sheet.mjs';
 import { parseBox, parseCrop } from './png.mjs';
 import { locateConstant, parseSweep, sweepConstant } from './sweep.mjs';
-import { composeMotion, renderFrames } from './motion.mjs';
+import { composeMotion, recomposeMotion, renderFrames } from './motion.mjs';
 import { parseSet, renderStills } from './run.mjs';
 import { serveStatic, startVite } from './server.mjs';
 
@@ -40,8 +40,20 @@ const main = async () => {
   }
   if (o['sheet-only']) {
     const dir = resolve(o['sheet-only']);
+    if (!existsSync(join(dir, 'run.json'))) {
+      throw new Error(
+        `${dir} has no run.json: --sheet-only needs a run made by npm run shots (a motion run from before --crop made none; render it again)`,
+      );
+    }
     const run = JSON.parse(readFileSync(join(dir, 'run.json'), 'utf8'));
     const crops = TARGETS[run.target]?.crops;
+    if (run.motion) {
+      const opts = sheetOptions(o, crops);
+      for (const p of recomposeMotion(dir, run, { crop: opts.crop, width: opts.width })) {
+        console.log(p);
+      }
+      return;
+    }
     const sheet = run.sweep
       ? buildSweepSheet(dir, sheetOptions(o, crops))
       : buildSheet(dir, root, { ...sheetOptions(o, crops), width: +(o['sheet-width'] ?? 800) });
@@ -184,10 +196,27 @@ const main = async () => {
         for (const p of composeMotion(sides, join(runDir, name), {
           fps: opts.fps,
           width: +(o['sheet-width'] ?? 800),
+          crop: o.crop && parseCrop(o.crop, crops),
         })) {
           console.log(p);
         }
       }
+      // What --sheet-only needs to compose the run again (another --crop).
+      writeFileSync(
+        join(runDir, 'run.json'),
+        JSON.stringify(
+          {
+            target: o.target,
+            size,
+            renderedAt: Date.now(),
+            motion: { fps: opts.fps, cams: names },
+            branch: info,
+            ...(refSide && { ref: refSide.info }),
+          },
+          null,
+          2,
+        ),
+      );
       console.log(`${Date.now() - t0} ms in all; run ${runDir}`);
       return;
     }

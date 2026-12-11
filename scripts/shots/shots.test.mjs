@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { blank, crop, decodePng, encodePng, overlay, parseBox, parseCrop, resize } from './png.mjs';
 import { initializer, locateConstant, parseSweep, rewrite, sweepConstant } from './sweep.mjs';
+import { composeMotion, recomposeMotion } from './motion.mjs';
 import { parseSet } from './run.mjs';
 import { HARNESS_FILES } from './ref.mjs';
 import { TARGETS } from './cameras/index.mjs';
@@ -268,5 +269,67 @@ describe('the reference build', () => {
     for (const f of local) {
       expect(HARNESS_FILES).toContain(f);
     }
+  });
+});
+
+describe('crop on a motion run', () => {
+  const runDir = mkdtempSync(join(tmpdir(), 'motion-'));
+  const frames = (kind, n) => {
+    const dir = join(runDir, 'motion', 'front', kind);
+    mkdirSync(dir, { recursive: true });
+    return Array.from({ length: n }, (_, i) => {
+      const file = join(dir, `${String(i).padStart(4, '0')}.png`);
+      writeFileSync(file, encodePng(noise(400, 224)));
+      return file;
+    });
+  };
+  const info = { sha: 'abcdef0', name: 'master' };
+  const sides = [
+    { kind: 'ref', info, files: frames('ref', 3) },
+    { kind: 'branch', info, files: frames('branch', 3) },
+  ];
+  const size = file => {
+    const b = readFileSync(file);
+    return b.toString('latin1', 0, 3) === 'GIF'
+      ? [b.readUInt16LE(6), b.readUInt16LE(8)]
+      : [b.readUInt32BE(16), b.readUInt32BE(20)];
+  };
+  it('shows the cropped part, scaled up to the frame size', () => {
+    const [plain, , plainStrip] = composeMotion(sides, join(runDir, 'plain'), {
+      fps: 60,
+      width: 400,
+    });
+    const box = [0, 0, 0.25, 0.5];
+    const [cropped, , strip] = composeMotion(sides, join(runDir, 'cut'), {
+      fps: 60,
+      width: 400,
+      crop: box,
+    });
+    // As the stills sheet does (crop() keeps the frame's size): same size, other pixels.
+    expect(size(cropped)).toEqual(size(plain));
+    expect(size(strip)).toEqual(size(plainStrip));
+    expect(readFileSync(cropped)).not.toEqual(readFileSync(plain));
+    const first = decodePng(readFileSync(strip));
+    const want = crop(decodePng(readFileSync(sides[0].files[0])), box);
+    // The strip's first tile (2 px gap, 5 px stamp rows aside) is the crop, scaled to the tile.
+    expect(first.data[(60 * first.w + 100) * 4 + 3]).toBe(255);
+    expect([want.w, want.h]).toEqual([400, 224]);
+  });
+  it('leaves the uncropped output unchanged', () => {
+    const a = composeMotion(sides, join(runDir, 'a'), { fps: 60, width: 400 });
+    const b = composeMotion(sides, join(runDir, 'a'), { fps: 60, width: 400, crop: undefined });
+    expect(readFileSync(b[0])).toEqual(readFileSync(a[0]));
+  });
+  it('composes a saved run again with a crop', () => {
+    const run = { target: 'ninja', motion: { fps: 60, cams: ['front'] }, ref: info, branch: info };
+    const paths = recomposeMotion(runDir, run, { crop: [0, 0, 0.25, 0.5], width: 400 });
+    expect(paths.map(p => p.split('/').at(-1))).toEqual([
+      'front-1x.gif',
+      'front-0.25x.gif',
+      'front-strip.png',
+    ]);
+  });
+  it('refuses a named crop where the target has none', () => {
+    expect(() => parseCrop('torso', TARGETS.highline?.crops)).toThrow(/unknown crop torso/);
   });
 });

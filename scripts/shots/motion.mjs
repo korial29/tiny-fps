@@ -1,9 +1,9 @@
 // Motion: consecutive frames of one camera on the fake clock, then GIFs (real speed and a quarter,
 // the reference on the left and the branch on the right) and a strip of 12 frames.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { encodeGif, planGif } from './gif.mjs';
-import { grid, tile } from './sheet.mjs';
+import { cellOf, grid, tile } from './sheet.mjs';
 import { decodePng, encodePng } from './png.mjs';
 import { decodeDataUrl, pageUrl } from './run.mjs';
 
@@ -63,13 +63,16 @@ const label = (kind, info) =>
     ? `REF ${info.name} ${info.sha.slice(0, 7)}`
     : `BRANCH ${info.sha.slice(0, 7)}${info.dirty ? ' DIRTY' : ''}`;
 
-/** Side-by-side frame i: [ref, branch] stamped, as one image of `width` px. */
-const pair = (sides, i, width, text) => {
+/** Side-by-side frame i: [ref, branch] stamped, as one image of `width` px (cropped to `box`, fractions of the frame). */
+const pair = (sides, i, width, text, box) => {
   const tw = Math.floor(width / sides.length);
   return grid(
     [
       sides.map(s =>
-        tile(decodePng(readFileSync(s.files[i])), tw, [label(s.kind, s.info), text(i)]),
+        tile(cellOf(decodePng(readFileSync(s.files[i])), s.kind, { crop: box }), tw, [
+          label(s.kind, s.info),
+          text(i),
+        ]),
       ),
     ],
     0,
@@ -78,12 +81,13 @@ const pair = (sides, i, width, text) => {
 
 /**
  * Writes `<out>-1x.gif`, `<out>-0.25x.gif` and `<out>-strip.png` from `sides`
- * ([{ kind: 'ref' | 'branch', info, files }], ref first). Returns the paths.
+ * ([{ kind: 'ref' | 'branch', info, files }], ref first). `crop` ([x, y, w, h] in fractions of the
+ * frame) shows that part of every frame, scaled up as the stills sheet does. Returns the paths.
  */
-export const composeMotion = (sides, out, { fps, width = 800 }) => {
+export const composeMotion = (sides, out, { fps, width = 800, crop }) => {
   const n = sides[0].files.length;
   const clip = i => `${out.split('/').at(-1)} F${i} T ${((i / fps) * 1000).toFixed(0)} MS`;
-  const frames = Array.from({ length: n }, (_, i) => pair(sides, i, width, clip));
+  const frames = Array.from({ length: n }, (_, i) => pair(sides, i, width, clip, crop));
   const paths = [];
   for (const [speed, name] of [
     [1, '1x'],
@@ -112,7 +116,10 @@ export const composeMotion = (sides, out, { fps, width = 800 }) => {
         picks
           .slice(r, r + 4)
           .map(i =>
-            tile(decodePng(readFileSync(s.files[i])), tw, [label(s.kind, s.info), `F${i}`]),
+            tile(cellOf(decodePng(readFileSync(s.files[i])), s.kind, { crop }), tw, [
+              label(s.kind, s.info),
+              `F${i}`,
+            ]),
           ),
       );
     }
@@ -120,5 +127,27 @@ export const composeMotion = (sides, out, { fps, width = 800 }) => {
   const strip = `${out}-strip.png`;
   writeFileSync(strip, encodePng(grid(rows)));
   paths.push(strip);
+  return paths;
+};
+
+/**
+ * Composes again the motion run in `runDir` (see run.json `motion`) from its saved frames, with the
+ * options of the command line (`crop`, `width`). Returns the paths.
+ */
+export const recomposeMotion = (runDir, run, { crop, width = 800 }) => {
+  const { fps, cams } = run.motion;
+  const paths = [];
+  for (const name of cams) {
+    const sides = [];
+    for (const kind of run.ref ? ['ref', 'branch'] : ['branch']) {
+      const dir = join(runDir, 'motion', name, kind);
+      const files = readdirSync(dir)
+        .filter(f => f.endsWith('.png'))
+        .sort()
+        .map(f => join(dir, f));
+      sides.push({ kind, info: run[kind], files });
+    }
+    paths.push(...composeMotion(sides, join(runDir, name), { fps, width, crop }));
+  }
   return paths;
 };

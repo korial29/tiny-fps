@@ -196,6 +196,12 @@ export const NECK = [
 ];
 /** Metres the lintel's bone runs on past each end of its box to the tip of its head: short at the far end, a feather's flank is there. */
 export const LINTEL_HEAD = [4.5, 3.8];
+/**
+ * Metres the first rib's blade runs on past its end toward the second rib (the other blades, 3.2):
+ * a run along it goes on under its blade, and a longer one carried a single run to the sternum
+ * (the user, 2026-12-11: the first rib's blade shortened so the arcade still asks for the kick).
+ */
+export const FIRST_RIB_BLADE = 1.2;
 /** Bone worn pale where hands and feet go. */
 export const RIB_WORN = [0.86, 0.8, 0.68];
 /** The planes across the spine the arches stand in (x), and where each ends: z off the centre line and y. */

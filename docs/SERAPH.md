@@ -311,7 +311,7 @@ Flag (40, 16, 184), spawns z 187.5 and 190, racks at (31, 181), (49, 181), (24.5
 Double damage (75, 31, 100) on the crown arc, super armour (37.5, -4, 100) on the guard, armour in
 the basin (55.25, 6, 100) and on the anvil, the flak shotgun on the forge. Embers at (26.5, -6, 131)
 and (29.5, -6, 122), radius 0.6. Ghost walls at x -2 to 0, x 80 to 82, z 0 to 2 and z 198 to 200.
-38 pickups of 48. 501 brushes: 374 pieces of `LAYOUT`, 104 steps of the 11 walls run along, 19
+38 pickups of 48. 497 brushes: 374 pieces of `LAYOUT`, 100 steps of the 11 walls run along, 19
 fills and the 4 ghost walls.
 
 #### Wall steps
@@ -322,9 +322,13 @@ brushes are raised to the vane drawn over it (`src/shared/seraph/raise.ts` `WALL
 box's span, steps from its foot up under the arch (the Quill's to 30.55 at z 142.75 to 150.75, the
 Pinion's to 28, the crest's to 36.8 at x 63.5 to 69.25), so that one brush covers a runner from the
 knees to the head and a run goes on up to the drawn top; past each end, steps under the blades (the
-Quill's tip under its ledge, 2.75 m out, and its root, 1.5 m; a rib's 3 to 3.3 m toward the other rib,
-1.5 m the other way, the far steps moved up to 1.1 m out with the blade's bend). The ribs' tops are
-flush, so theirs are blade steps only. `src/client/seraph/walls.test.ts`
+Quill's tip under its ledge, 2.75 m out, and its root, 1.5 m; the second rib's 3.3 m toward the first,
+the first rib's 1.2 m toward the second, 1.5 m the other way, the far steps moved up to 1.1 m out
+with the blade's bend). The ribs' tops are flush, so theirs are blade steps only. The first rib's
+blade toward the second was 3.2 m, like the others: a run went on under it to z 115, and a jump off
+its end, looking away, reached the sternum on one wall-run; cut to 1.2 m (`FIRST_RIB_BLADE`), its
+run ends at z 116.7 and the arcade still needs the kick to the second rib (the user, 2026-12-11:
+the first rib's blade shortened so the arcade still asks for the kick). `src/client/seraph/walls.test.ts`
 holds them to the drawing: every drawn point of those walls over the top or past an end within
 0.5 m of a brush, no step's face farther than that from the drawing.
 

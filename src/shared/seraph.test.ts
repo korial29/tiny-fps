@@ -62,7 +62,7 @@ describe('SERAPHFALL', () => {
 
   it('has brushes with min below max, known textures and tints the palette holds', () => {
     expect(brushes.length).toBeGreaterThan(60);
-    // 501 since the walls run along took steps under their drawn vanes and blades (seraph/raise.ts)
+    // 497 since the walls run along took steps under their drawn vanes and blades (seraph/raise.ts)
     // (the user, 2026-12-11: collision under the drawn wall vanes).
     expect(brushes.length).toBeLessThan(520);
     const tex: number[] = Object.values(TEX);

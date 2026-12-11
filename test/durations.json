@@ -1,6 +1,7 @@
 {
   "demo/lobby/rooms.test.ts": 0,
   "scripts/shots/shots.test.mjs": 0.2,
+  "scripts/perf/perf.test.mjs": 0.3,
   "src/client/armor/armor.back.test.ts": 11.9,
   "src/client/armor/armor.fit.test.ts": 12.4,
   "src/client/armor/armor.test.ts": 14.1,

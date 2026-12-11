@@ -13,7 +13,7 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   highline: { all: 647424, detail: 417384 },
   tranquility: { all: 741765, detail: 0 },
   landfall: { all: 2019210, detail: 0 },
-  seraphfall: { all: 404142, detail: 0 },
+  seraphfall: { all: 403806, detail: 0 },
 };
 
 /** Levels of detail of a runner: 0 far, 1 near, 3 close (the Hunter has no level 3 of his own: it draws as 1). */

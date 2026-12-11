@@ -1,6 +1,5 @@
 import { holstered } from '../gun/stow';
 import { CUTS } from '../constants/blade';
-import { crossing } from '../blade';
 import { sideOf } from '../deathmatch';
 import { JUMP_SPEED, RUN_SPEED, STEP_H, TICK_HZ } from '../constants/core';
 import { RING_R } from '../constants/guns';
@@ -19,7 +18,6 @@ import {
   CONE,
   CROSS,
   DUCK_GAP,
-  DUTY,
   DASH,
   DASHY,
   DASH_GAP,
@@ -34,7 +32,6 @@ import {
   NEAR,
   PAST,
   RIGHT,
-  SHY,
   SIDE,
   SPECIAL,
   SPRINT,
@@ -54,42 +51,6 @@ export const fails = (id: number, shots: number, fail: number): boolean =>
   (Math.imul(shots + 1, 0x9e3779b1) ^ Math.imul(id + 1, 0x85ebca6b)) >>> 24 < fail * 256;
 
 export class BotCombat extends BotMove {
-  /** The tick it began to hold its cut before a foe who could lock blades with it (shy()). */
-  private shyFrom = -1;
-
-  /**
-   * Whether a bot on flag duty (DUTY) holds its cut against `q`: the cut it would start now strikes
-   * CUTS' quickest to slowest strike ticks on, and his, under way, would cross it then (crossing());
-   * or he stands armed, facing it, ready to answer, for SHY ticks at most.
-   */
-  private shy(p: PlayerState, q: PlayerState): boolean {
-    if (!DUTY.includes(this.role ?? '') || !q.wield || q.lock || q.down) {
-      this.shyFrom = -1;
-      return false;
-    }
-    if (q.swing) {
-      const strikes = CUTS.slice(0, CUT.SLASH + 1).map(c => c.strike);
-      for (let t = Math.min(...strikes); t <= Math.max(...strikes); t++) {
-        if (q.swing > t && crossing(p, { ...q, swing: q.swing - t })) {
-          return true;
-        }
-      }
-      return false;
-    }
-    // Idle, he would answer with a thrust: where its strike would cross, it waits a while.
-    const thrust = CUTS[CUT.THRUST];
-    if (
-      !crossing(p, { ...q, cut: CUT.THRUST, heavy: false, swing: thrust.ticks - thrust.strike })
-    ) {
-      this.shyFrom = -1;
-      return false;
-    }
-    if (this.shyFrom < 0) {
-      this.shyFrom = this.ticks;
-    }
-    return this.ticks - this.shyFrom < SHY;
-  }
-
   /**
    * The weapon the bot takes in hand (the user, 2026-12-04), by how far the enemy it fights is: one
    * of those that fit, kept KEEP ticks or more while it still does. Out of a fight the last one for
@@ -272,7 +233,6 @@ export class BotCombat extends BotMove {
       // A new target: the aim starts off it, and the trigger waits for the reaction.
       this.foe = foe.id;
       this.since = this.ticks;
-      this.shyFrom = -1;
       const miss = this.persona.miss;
       this.aim = norm(p.yaw + (this.rnd() < 0.5 ? miss : -miss));
       this.speed = [0, 0, 0];
@@ -331,10 +291,7 @@ export class BotCombat extends BotMove {
     }
     if (blade) {
       const inReach = d < CUTS[CUT.SLASH].reach && Math.abs(q.y - p.y) < HUNT_Y;
-      // Weighed every tick, so that its wait counts from when he stood there.
-      const shy = this.shy(p, q);
-      const cut = ready && inReach && !p.swing && !shy;
-      return { keys: cut ? (this.rnd() < 0.25 ? SPECIAL : FIRE) : 0 };
+      return { keys: ready && inReach && !p.swing ? (this.rnd() < 0.25 ? SPECIAL : FIRE) : 0 };
     }
     // Its gun put away for a parkour move or not yet drawn back (gun/stow.ts): it keeps its aim
     // on him but pulls no trigger and holds no token, so the shot comes as the draw ends.

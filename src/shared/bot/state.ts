@@ -6,7 +6,7 @@ import type { World } from '../world';
 import { DASH_GAP, REPLAN, SKILL } from './constants';
 import { Lurk } from './lurk';
 import { personaOf } from './persona';
-import type { Flight, Persona, Role } from './types';
+import type { Flight, Persona } from './types';
 
 export class BotState {
   public readonly id: number;
@@ -121,12 +121,6 @@ export class BotState {
   protected why = '';
 
   protected keys = 0;
-
-  /**
-   * Its part in the capture the flag as goalOf() last gave it: its squad role, `carry` with the
-   * enemy flag, none outside capture the flag.
-   */
-  protected role: Role | 'carry' | undefined;
 
   /** The balls it has weighed, by shooter and count: it decides once whether to get out of the way. */
   protected weighed = new Set<number>();

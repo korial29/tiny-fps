@@ -28,8 +28,10 @@ At most two tickets at a time, and only `factory` ones. For each:
 
 1. Read the issue. Refuse a `visual` ticket or one without a "Done when"
    list, and say why in one line.
-2. `git fetch origin`, then create a worktree from `origin/master`:
-   `git worktree add ../tiny-fps-<slug> -b <feature|fix>/<slug> origin/master`.
+2. `git fetch origin`, then create the worktree with
+   `scripts/worktree.sh <feature|fix>/<slug> origin/master`: it adds
+   `../tiny-fps-<feature|fix>-<slug>`, links `node_modules` and checks that
+   `pose-report` runs; it prints the worktree's path.
 3. Say in one line which model the builder gets and why, then launch the
    `builder` agent in the background with the issue number, the worktree
    path and the branch. Nothing else: the issue is the brief.

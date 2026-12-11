@@ -28,7 +28,11 @@ your brief. Never launch subagents and never push.
    `caffeinate -dimsu` with `--mute-audio`. A pure move must prove itself:
    byte-identical shaders, pixel-identical renders or identical vertex
    counts, as the ticket says.
-5. Run `npm run lint`. Add the regression test for a fix.
+5. When the ticket changes what the shot harness draws or crops (cameras,
+   crops, sheets, GIFs), render it once under `caffeinate -dimsu` and look at
+   the picture before reporting: on #741 crops computed from the camera
+   maths missed the head and the feet, and only a render showed it.
+6. Run `npm run lint`. Add the regression test for a fix.
 
 ## Report
 

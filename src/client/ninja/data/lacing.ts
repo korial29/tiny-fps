@@ -19,7 +19,7 @@ export const PUNCHED = [0.02, 0.02, 0.024];
  * hole, its holes' radius, and how steeply a cord falls from the edge (as dy / dx).
  */
 export const LACES = {
-  z: [-0.058, -0.05, -0.024, -0.016, 0.05, 0.058],
+  z: [-0.042, -0.035, -0.016, -0.009, 0.035, 0.042],
   width: 0.0028,
   ridge: 0.0009,
   lift: 0.0002,

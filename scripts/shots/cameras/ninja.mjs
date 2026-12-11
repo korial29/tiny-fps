@@ -1,5 +1,5 @@
 // The ninja model's fixed cameras (see model.mjs): never moved to flatter a result.
-import { MODEL_DEFAULTS, modelCams, modelCrops } from './model.mjs';
+import { MODEL_DEFAULTS, modelCams, modelCrops, modelScenes } from './model.mjs';
 
 export default {
   kind: 'model',
@@ -31,6 +31,23 @@ export default {
     drawhip: {
       orbit: { away: 2.2, fov: 30, deg: -40, eye: 1.3, at: 1.05, aside: 0.15 },
       then: [0.25, { sided: false, rifled: true }],
+    },
+  },
+  scenes: {
+    ...modelScenes(),
+    // His own eyes with the yumi in hand (he holds none without arrows): level, and down onto his legs.
+    fp: { cams: 'fplevel,fpdown', set: 'ammo:12,mag:1' },
+    // The yumi at full draw (the gun's charge at CHARGE_TICKS): the draw hand at the cheek from
+    // ahead and from behind on his right, and the string and arrow.
+    bowdraw: { cams: 'drawr,drawback', set: 'ammo:12,mag:1,charge:60' },
+    // A bomb thrown: RIFLE held takes it from the sash (the bombs in the rifle's fields), FIRE at 1 s throws
+    // it; 90 frames from the draw, from his left at 7 m and close.
+    throw: {
+      cams: 'side,close',
+      set: 'rifled:1,rifle:4,clip:1',
+      keys: 'RIFLE:0-3,FIRE:1-1.1',
+      frames: '90',
+      warmup: '1',
     },
   },
   defaults: MODEL_DEFAULTS,

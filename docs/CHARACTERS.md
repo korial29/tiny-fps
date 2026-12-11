@@ -65,6 +65,7 @@ npm run shots -- --target xeno --cams front --sweep 'STAND=[0.1,-0.2];[0.3,0.4]'
 npm run shots -- --target xeno --cams close --crop 0.3,0.05,0.4,0.4       # every cell zoomed on the head
 npm run shots -- --target xeno --cams front --overlay ref.png --overlay-alpha 0.4 --overlay-box 0.2,0,0.6,1
 npm run shots -- --sheet-only <run dir> --crop 0.3,0.05,0.4,0.4          # re-crop a finished run, no render
+npm run shots -- --target ninja --scene bowdraw                       # a named pose (idle, fp, overhead, bowdraw, throw); --scene list
 ```
 
 `--sweep NAME=v1,v2` rewrites the initializer of `export const NAME` in the working tree for each

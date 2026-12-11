@@ -5,11 +5,16 @@ import { Room } from '../shared/room';
 import type { Conn, Rules } from '../shared/types';
 import { cleanTitle, listing, roomList } from './list';
 import type { RoomEntry } from './list';
+import { processMeter, serverStats, statsLines } from './stats';
+
+/** Seconds between the stats lines in the log. */
+const LOG_EVERY = 60;
 
 export interface ServeOptions {
   /**
    * Listen on this port (ignored when server is given). The HTTP server serve creates answers
-   * `GET /rooms` with the games that have people in them (see list.ts).
+   * `GET /rooms` with the games that have people in them (see list.ts) and `GET /stats` with
+   * each room's tick timing and the process's load (see stats.ts).
    */
   port?: number;
   /**
@@ -44,9 +49,23 @@ const roomName = (url: URL): string => {
  */
 export const serve = (opts: ServeOptions): (() => Promise<void>) => {
   const rooms = new Map<string, RoomEntry>();
+  const meter = processMeter();
   const own = opts.server
     ? undefined
-    : createServer(listing(() => roomList(rooms))).listen(opts.port);
+    : createServer(
+        listing(
+          () => roomList(rooms),
+          () => serverStats(rooms, meter),
+        ),
+      ).listen(opts.port);
+  // Only a server that owns its HTTP listener (the real one) logs; embedded callers stay quiet.
+  const logger = own
+    ? setInterval(
+        () => statsLines(serverStats(rooms, meter)).forEach(l => console.log(l)),
+        LOG_EVERY * 1000,
+      )
+    : undefined;
+  logger?.unref();
   const wss = new WebSocketServer({
     server: opts.server ?? own,
     // Inputs are 12 bytes and joins under a hundred: anything bigger is abuse.
@@ -97,6 +116,8 @@ export const serve = (opts: ServeOptions): (() => Promise<void>) => {
   let stopping: Promise<void> | undefined;
   return () =>
     (stopping ??= new Promise<void>((resolve, reject) => {
+      clearInterval(logger);
+      meter.stop();
       wss.clients.forEach(ws => ws.terminate());
       rooms.forEach(({ room }) => room.stop());
       rooms.clear();

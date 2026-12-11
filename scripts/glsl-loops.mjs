@@ -17,10 +17,14 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LOOP = /\bfor\s*\(\s*(?:int|uint|float)\s+(\w+)\s*=([^;]*);([^;]*);/g;
 const NUMBER = /^\d+(\.\d*)?$/;
 
-// Loops known to have a bound read at run time, kept visible here until someone measures a constant
-// bound with a `break` for them (the way #612 and #706 did). Found 2026-12-11, not fixed by the lint's
-// PR: vert.ts's skinning loop over a vertex's joint weights, `j<int(f.w)`, f.w read from the skin's
-// texture. Each entry is the file and the loop header's text.
+// Loops known to have a bound read at run time, kept after a constant bound with a `break` (the way
+// #612 and #706 fixed theirs) was measured and gained nothing clear. Each entry is the file and the
+// loop header's text.
+// - vert.ts's loop over a skin vertex's face-channel records (k()), `j<int(f.w)`, f.w read from the
+//   skin's texture: at most CHANNELS (32) records a vertex. Measured 2026-12-11 (npm run perf,
+//   highline, --ref 6b49ee03) against `for(int j=0;j<32;j++){if(j>=fn)break;`: GPU -0.15 to -0.53 ms
+//   on 7 of 8 spots and +0.17 ms on the ninja close; xeno close 10.73 -> 10.30, far 8.22 -> 7.69,
+//   crowd 11.08 -> 10.93. The rounds disagree by 0.5 ms or more, so it is within the noise: kept.
 const KNOWN = [['src/client/render/shader/vert.ts', 'for(int j=0;j<int(f.w);']];
 
 /** The names `text` declares constant: `const int N = ..;`, `#define N ..`, and TS `const N = <number>`. */

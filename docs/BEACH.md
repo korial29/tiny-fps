@@ -370,6 +370,8 @@ a hole or at a broken end, so a runner pressed to the wall passes into the furni
   the main deck draws in 10.9 ms. Highline (5.3 ms) and Tranquility draw none of it and measured
   the same.
 
+- **Once a match** (the user, 2026-12-11): the bunker's button follows the station's rule (see [MOON.md](MOON.md#the-orbital-station-the-user-2026-11-14)): once a match per side in capture the flag (a cancel uses nothing), one arming a match in deathmatch (the strike spares the one who armed it, bots stay away), one arming a match in survival by the humans' side only, never by xenomorphs. A spent button is dim and the HUD reads `Bunker spent for this match`.
+
 ## The buggies (the user, 2026-11-27)
 
 A buggy a camp. `BEACH.rovers` parks red's at (79, 222) on the camp's level sand, east of the

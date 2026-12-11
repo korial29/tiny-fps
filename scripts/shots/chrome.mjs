@@ -71,13 +71,22 @@ class Cdp {
   get alive() {
     return this.#ws.readyState === WebSocket.OPEN;
   }
-  send(method, params = {}) {
+  /** Sends a command; `ms` is the watchdog: Chrome once hung an hour on a CDP wait. */
+  send(method, params = {}, ms = 120_000) {
     if (!this.alive) {
       return Promise.reject(new Error('Chrome closed'));
     }
     const id = ++this.#id;
     return new Promise((resolve, reject) => {
-      this.#pending.set(id, { resolve, reject });
+      const timer = setTimeout(() => {
+        this.#pending.delete(id);
+        reject(new Error(`watchdog: ${method} gave no answer in ${ms} ms`));
+      }, ms);
+      const done = fn => v => {
+        clearTimeout(timer);
+        fn(v);
+      };
+      this.#pending.set(id, { resolve: done(resolve), reject: done(reject) });
       this.#ws.send(JSON.stringify({ id, method, params }));
     });
   }
@@ -92,10 +101,16 @@ export class Browser {
   #url = '';
   #port;
   #profile;
+  #opts;
   restarts = 0;
 
-  /** `dir` holds the throwaway profile. */
-  constructor(dir, port = 9400 + (process.pid % 500)) {
+  /**
+   * `dir` holds the throwaway profile. Options: `headed` (a real window: the GPU timer queries of
+   * scripts/perf/ never resolve in headless Chrome), `args` (more Chrome flags), `restart: false`
+   * (a dead Chrome is an error, not a fresh page: a measurement cannot go on from one).
+   */
+  constructor(dir, port = 9400 + (process.pid % 500), opts = {}) {
+    this.#opts = opts;
     this.#port = port;
     this.#profile = join(dir, `chrome-profile-${process.pid}`);
   }
@@ -105,7 +120,7 @@ export class Browser {
     this.#proc = spawn(
       CHROME,
       [
-        '--headless=new',
+        ...(this.#opts.headed ? [] : ['--headless=new']),
         '--use-angle=metal',
         '--enable-gpu',
         '--ignore-gpu-blocklist',
@@ -115,6 +130,7 @@ export class Browser {
         '--no-default-browser-check',
         `--remote-debugging-port=${this.#port}`,
         `--user-data-dir=${this.#profile}`,
+        ...(this.#opts.args ?? []),
         'about:blank',
       ],
       { stdio: 'ignore' },
@@ -155,14 +171,14 @@ export class Browser {
   }
 
   /** Evaluates `expression` (promises awaited) in the page; a crashed Chrome is restarted and retried once. */
-  async eval(expression) {
+  async eval(expression, ms = 120_000) {
     for (let attempt = 0; ; attempt++) {
       try {
-        const r = await this.#cdp.send('Runtime.evaluate', {
-          expression,
-          awaitPromise: true,
-          returnByValue: true,
-        });
+        const r = await this.#cdp.send(
+          'Runtime.evaluate',
+          { expression, awaitPromise: true, returnByValue: true },
+          ms,
+        );
         if (r.exceptionDetails) {
           throw new Error(
             `page error: ${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`,
@@ -170,7 +186,7 @@ export class Browser {
         }
         return r.result.value;
       } catch (e) {
-        if (attempt || !/closed|CDP|Target|Session/.test(String(e.message))) {
+        if (attempt || this.#opts.restart === false || !/closed|CDP|Target|Session/.test(String(e.message))) {
           throw e;
         }
         this.restarts++;
@@ -179,6 +195,11 @@ export class Browser {
         await this.load(this.#url);
       }
     }
+  }
+
+  /** A raw DevTools command on the page (a click, a key). */
+  send(method, params) {
+    return this.#cdp.send(method, params);
   }
 
   async close() {

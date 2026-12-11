@@ -1,9 +1,9 @@
-// Builds the shots page of the checkout it runs in (cwd) into a folder: `node build-ref.mjs <outDir>`.
+// Builds the shots page of the checkout it runs in (cwd) into a folder: `node build-ref.mjs <outDir> [demo/<page>.html]`.
 // Run by ref.mjs in a temporary worktree of the reference commit, which has the page copied in.
 import { resolve } from 'node:path';
 import { build } from 'vite';
 
-const [outDir] = process.argv.slice(2);
+const [outDir, page = 'demo/shots.html'] = process.argv.slice(2);
 const root = process.cwd();
 await build({
   root: resolve(root, 'demo'),
@@ -16,6 +16,6 @@ await build({
     emptyOutDir: true,
     // The page awaits the lazy chunks at its top level.
     target: 'esnext',
-    rollupOptions: { input: resolve(root, 'demo/shots.html') },
+    rollupOptions: { input: resolve(root, page) },
   },
 });

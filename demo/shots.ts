@@ -308,11 +308,12 @@ const step = (cam: Cam & Fly) => {
     if (cam.fp.sway !== false) {
       sway.update(dt, look, pitch);
     }
-    hand = sway.hand;
+    // With the feel on, the hands are its own (its sway, and a bump's dip).
+    hand = cam.fp.feel ? feel.hand : sway.hand;
     if (cam.fp.feel) {
       // The camera's feel as a match runs it (play/frame/feel.ts), and the jolt net.ts gives the
-      // own player at a tackle's beat: a stumble that starts.
-      if (me.stun > stunned) {
+      // own player at a tackle's beat: a stumble that starts (a bump's is the feel's own).
+      if (me.stun > stunned && !me.bump) {
         feel.jolt();
       }
       stunned = me.stun;

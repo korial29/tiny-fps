@@ -5,6 +5,7 @@ import type { Fidget } from './fidget';
 import type { Leap } from './leap';
 import type { Land } from './land';
 import type { Vault } from './vault';
+import type { Stagger } from './stagger';
 import type { Ledge } from './ledge';
 import type { World } from '../../shared/world';
 
@@ -47,6 +48,8 @@ export interface Gait {
   readonly vault: Readonly<Vault>;
   /** The ledge's grab, hang and climb (ledge.ts): one object, rewritten each frame. */
   readonly ledge: Readonly<Ledge>;
+  /** A bump's stagger on his feet (stagger.ts): one object, rewritten each frame. */
+  readonly stagger: Readonly<Stagger>;
 }
 export interface Foot {
   /** The ankle now. */

@@ -205,8 +205,11 @@ export const createNet = (
           }
           if (beat.kind == 'tackle') {
             // The own player tackled, or was: the camera answers.
+            // A bump's jolt is the stagger's, smaller (effects.ts).
             if (beat.who == st.you.id) {
-              fx.jolt();
+              if (!beat.bump) {
+                fx.jolt();
+              }
             } else if (beat.by == st.you.id) {
               fx.punch();
             }

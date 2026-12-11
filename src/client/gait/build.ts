@@ -54,6 +54,7 @@ import { landPose } from './land';
 import { vaultPose } from './vault';
 import { ledgeHips, ledgeRow } from './ledge';
 import { floorPose } from './floor';
+import { balanceOf, staggerHead, staggerHips, staggerLoose, staggerTrunk } from './stagger';
 import { ANKLE_UP } from './data/floor';
 
 /** The sines of the ankle's turn in and out: past them a leg's lean tips the foot (build()). */
@@ -155,7 +156,10 @@ export const build = (me: State) => {
   const breath = air * BREATH[1];
   const shift = idle * 0.012 * Math.sin(TAU * 0.17 * me.time + me.who[1] * 9);
   const ken = me.sp[me.KEN];
-  const guard = idle * (me.bow * (1 - (1 - KAMAE[2]) * ken) + LOW_GUARD[2] * me.sp[me.BARE]);
+  // A bump's catching steps keep the guard's lean: they are no stride (stagger.ts).
+  const guard =
+    Math.max(idle, Math.min(1, balanceOf(me.stagger))) *
+    (me.bow * (1 - (1 - KAMAE[2]) * ken) + LOW_GUARD[2] * me.sp[me.BARE]);
   const hipX = me.P.sw * g * side + shift + FIDGETS.hip * wt;
   // The chest of a guard leans forward and the hips go back under it: the weight stays over the feet.
   const sit = 0.3 * guard;
@@ -172,6 +176,8 @@ export const build = (me: State) => {
     mul(axis(Y, -me.P.pr * g * c1), axis(Z, obl + 0.4 * bank)),
     axis(X, -(tilt + 0.25 * (lean + guard) + 0.3 * crouch + 0.5 * dip)),
   );
+  // A bump throws the hips first, before the legs are set under them (stagger.ts).
+  staggerHips(me);
   const body = tilt - 0.75 * (lean + guard) - 0.7 * crouch - 0.8 * dip;
   rot[J.SPINE] = mul(
     mul(
@@ -358,6 +364,8 @@ export const build = (me: State) => {
     [J.ARM_L, J.ARM_R].forEach((j, i) => (rot[j] = mul(rot[j], axis(X, stun * (i ? k : -k)))));
     rot[J.CHEST] = mul(rot[J.CHEST], axis(Y, 0.3 * stun * Math.sin(me.time * 8)));
   }
+  // A bump's stagger: the trunk along the push and the arms out (stagger.ts).
+  staggerTrunk(me);
   reach(me);
   // Down, shot or struck: the fall's keys over the pose, eased in over its first tenth of a second.
   if (me.how) {
@@ -401,10 +409,15 @@ export const build = (me: State) => {
   );
   const rel = mul(
     inv(chest),
-    slerp(chest, aim, 0.85 * (1 - sw(MOVE.TUCK)) * (1 - 0.5 * stun) * (1 - sw(MOVE.DOWN))),
+    slerp(
+      chest,
+      aim,
+      0.85 * (1 - sw(MOVE.TUCK)) * (1 - 0.5 * stun) * (1 - sw(MOVE.DOWN)) * (1 - staggerLoose(me)),
+    ),
   );
   rot[J.NECK] = slerp([0, 0, 0, 1], rel, 0.4);
   rot[J.HEAD] = mul(inv(rot[J.NECK]), rel);
+  staggerHead(me);
   // A wall jump's hand pushing off the wall (kick.ts).
   kickPush(me);
   // A big drop's roll or hard landing over all of it (land.ts).

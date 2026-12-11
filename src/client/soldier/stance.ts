@@ -11,6 +11,7 @@ import { wrestle } from '../duel/wrestle';
 import { FEAST } from '../xeno/feast/constants';
 import { footing } from '../ragdoll/footing';
 import { posed } from '../ragdoll/create';
+import { limit } from '../ragdoll/limits';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';
 import { shafted } from './harpoon';
 import { BROUGHT, axes, grip, handOf, loadFrame, span, swapOf } from '../gun/reload';
@@ -29,6 +30,7 @@ import type { Pose, Quat } from '../rig';
 import { FLINCH, lifted } from './animate';
 import { convulse } from '../tesla/convulse';
 import { brandish, carried, ease } from './carry';
+import { balanceOf } from '../gait/stagger';
 import { checking, inspected } from './check';
 import { driving } from './grasp';
 import { SEATED } from './runner';
@@ -58,6 +60,27 @@ const rocking = (r: Runner): number => {
     (1 - kit.xeno.swell(e, BITE[1], BITE[2], 999, 1000))
   );
 };
+
+/** The left arm's joints: off a long gun's grip in a bump's stagger. */
+const LEFT_ARM: number[] = [J.CLAVICLE_L, J.ARM_L, J.FOREARM_L, J.HAND_L];
+const RIGHT_ARM: number[] = [J.ARM_R, J.FOREARM_R];
+/** Both arms': off the katana's guard in it. */
+const ARMS: number[] = [...LEFT_ARM, J.CLAVICLE_R, J.ARM_R, J.FOREARM_R, J.HAND_R];
+/** The right wrist's and the left arm's: the gait's in it, the long gun left to the right arm. */
+const UNHELD: number[] = [J.HAND_R, ...LEFT_ARM];
+
+/**
+ * Joint `j` of a long gun's hold (`q`) as a bump's stagger lets go of it by `free` toward the gait's
+ * (`gait`): the left arm off the grip, the right arm keeping the gun inside a body's reach
+ * (ragdoll/limits.ts) as the trunk is thrown. The left wrist comes off first: turned with the
+ * forearm, it was wrung.
+ */
+const letGo = (q: Quat, j: number, gait: Quat, free: number): Quat =>
+  UNHELD.includes(j)
+    ? limit(j, slerp(q, gait, j == J.HAND_L ? Math.min(1, 2 * free) : free))
+    : RIGHT_ARM.includes(j)
+      ? slerp(q, limit(j, q), free)
+      : q;
 
 export const stance = (r: Runner) => {
   const { p } = r;
@@ -221,6 +244,8 @@ export const stance = (r: Runner) => {
   }
   let s = solve(pose);
   if (p.wield && !busy) {
+    // The gait's pose, whose arms a bump's stagger flings out (below).
+    const guarded = pose;
     // The execution's last cut: the blade raised back over the head, held, then down on his neck.
     const up =
       p.exec === EXEC.KILLER && p.lock
@@ -244,6 +269,13 @@ export const stance = (r: Runner) => {
     }
     // His trunk follows through, the blade with it.
     pose = r.exe === undefined ? pose : kit.xeno.follow(pose, r.exe, r.fate);
+    // Staggering from a bump, both arms fly out for balance as the gait has them (gait/stagger.ts),
+    // the blade going with the right hand, out of its guard.
+    const flung = Math.min(1, balanceOf(r.gait.stagger));
+    if (flung > 0 && !r.clinch?.w && r.exe === undefined) {
+      const rot = pose.rot.map((q, j) => (ARMS.includes(j) ? slerp(q, guarded.rot[j], flung) : q));
+      pose = { ...pose, rot };
+    }
     s = solve(pose);
   } else if (
     r.look?.role === ROLE.NINJA &&
@@ -285,10 +317,17 @@ export const stance = (r: Runner) => {
     }
     if (r.stow <= STOWED) {
       const held = carried(pose, s, r);
+      const from = pose;
       pose =
         r.stow > 1 - STOWED
           ? { ...held, rot: held.rot.map((q, j) => slerp(pose.rot[j], q, 1 - r.stow)) }
           : held;
+      // Staggering from a bump, the left hand lets go of the grip and flies out for balance with
+      // the gait's arm (gait/stagger.ts), the gun lowered in the right.
+      const free = Math.min(1, balanceOf(r.gait.stagger));
+      if (free > 0) {
+        pose = { ...pose, rot: pose.rot.map((q, j) => letGo(q, j, from.rot[j], free)) };
+      }
       s = solve(pose);
     }
   } else if (!r.repeating && r.look?.role === ROLE.HUNTER && handOf(p) === 0 && !p.sided && !busy) {

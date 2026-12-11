@@ -17,6 +17,7 @@ import { SWAY, bent, poised } from '../katana/progress';
 import { add, basis, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { ease } from '../gait/maths';
+import { balanceOf } from '../gait/stagger';
 import { JOINT as J, PARENT, axis, mul, slerp, solve, turn } from '../rig';
 import type { Pose } from '../rig';
 import { lifted } from './animate';
@@ -58,12 +59,14 @@ export { POCKET, HIP_OPEN } from './data/carry';
 export { ease };
 /**
  * How far a runner has his long gun down to the low ready, 0 to 1: in a sprint, or a moment
- * standing still, when he is not firing.
+ * standing still, when he is not firing; and staggering from a bump (gait/stagger.ts), when he cannot.
  */
 export const lowered = (r: Runner): number =>
   Math.max(
     ease((Math.hypot(r.p.vx, r.p.vz) - RUN_SPEED - 0.5) / 1.5) * (1 - r.aim),
     RESTED * checking(r),
+    // Not a gun at the hip (the flak shotgun, the rocket launcher): it is low already.
+    kindOf(r.p) < 4 ? Math.min(1, balanceOf(r.gait.stagger)) : 0,
   );
 
 /**
@@ -218,7 +221,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     t = Math.min(Math.max(t + (bent - h.far) / Math.min(slope, -0.05), least), BLADED[1]);
     h = hold(t);
   }
-  return h.q;
+  // Staggering from a bump the left hand lets go of the grip (stance.ts): the trunk does not turn for it.
+  const free = Math.min(1, balanceOf(r.gait.stagger));
+  return free > 0 ? hold(t * (1 - free)).q : h.q;
 };
 
 /** How much of the run's pump the Hunter's guard gives way to at `speed`, 0 walking to 1 running. */

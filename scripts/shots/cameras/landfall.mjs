@@ -17,6 +17,11 @@ export default {
     // Swimming 0.5 m over the water by the columns up to the spires, looking down at a column's
     // foot (STEPS' [-24.5, 135.5]) where it meets the bed under the water.
     rockbase: free([-19.5, 0.5, 141], [-24.5, -2.5, 135.5]),
+    // On the wet sand at the shore line, looking level along it: scripts/perf/ stands runners 3 m ahead.
+    close: free([31, 1.7, 72], [24, 1.7, 72]),
   },
   defaults: ['wade', 'shore', 'shallows'],
+  // scripts/perf/'s spots: the shore (the base), the shallows (the busiest: sea, bed and the bots
+  // crossing it), the rock base (the heaviest: the spires and the water in frame), the runners up close.
+  perf: { base: 'shore', busy: 'shallows', heavy: 'rockbase', close: 'close' },
 };

@@ -1,0 +1,90 @@
+// Command line of `npm run perf`.
+export const USAGE = `usage: npm run perf -- [options]       (a real match, headed Chrome, on AC power)
+  --maps all|a,b        the maps (highline, tranquility, landfall, seraphfall; default all)
+  --spots all|a,b       the spots: base, busy, heavy, close (default all)
+  --target <name>       a targeted run instead of the map sweep: a map (with --at or --cams) or a character
+                        (ninja, marine, hunter, xeno, astronaut), held close, near, far and as a crowd on --map
+  --map <name>          the map a character is measured on (default highline)
+  --at x,y,z            a point of a map: spots close (3 m), near (15 m), far (60 m or past the scenery's
+                        switch distance) and over (the high view); --look x,y,z or --yaw <rad> sets the
+                        way the cameras face (default: yaw 0, toward -z)
+  --cams a,b            the named cameras of scripts/shots/cameras/ of the target map, as spots
+  --ref <git ref>       alternate with this ref's build; its numbers are kept (--no-cache: measure it again)
+  --secs 10             seconds a spot is recorded
+  --rounds 2            alternated rounds after the warm-up (a third only when two disagree by > 0.5 ms)
+  --warmup 1            discarded rounds first
+  --quick               the map the change touches (from the diff against --ref), its two worst spots
+  --no-events           skip the one-off events (weapon switch, kill, death; a glory kill when one happens)
+  --list                print the spots and exit
+  --out <dir>           reports go to <dir>/<stamp>/ (default .perf/)
+  --port <n>            port of the server (default 5198)
+  --headless            check the flow only, in headless Chrome: no GPU numbers; allowed on battery`;
+
+const FLAGS = new Set(['help', 'quick', 'list', 'no-cache', 'headless', 'no-events']);
+export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
+export const SPOT_NAMES = ['base', 'busy', 'heavy', 'close'];
+
+export const parseArgs = argv => {
+  const o = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (!a.startsWith('--')) {
+      throw new Error(`unexpected argument ${a}`);
+    }
+    const key = a.slice(2);
+    o[key] = FLAGS.has(key) ? true : argv[++i];
+    if (o[key] === undefined) {
+      throw new Error(`--${key} needs a value`);
+    }
+  }
+  return o;
+};
+
+const list = (text, all, what) => {
+  const names = !text || text === 'all' ? all : text.split(',');
+  const bad = names.find(n => !all.includes(n));
+  if (bad) {
+    throw new Error(`unknown ${what} ${bad}: ${all.join(', ')}`);
+  }
+  return names;
+};
+
+export const vec = (text, what) => {
+  const v = text.split(',').map(Number);
+  if (v.length !== 3 || v.some(Number.isNaN)) {
+    throw new Error(`--${what} wants x,y,z`);
+  }
+  return v;
+};
+
+/** The options with their defaults and checks; `o` is parseArgs()'s. */
+export const settle = o => {
+  const num = (k, d, min) => {
+    const v = o[k] === undefined ? d : +o[k];
+    if (!Number.isFinite(v) || v < min) {
+      throw new Error(`--${k} wants a number of at least ${min}`);
+    }
+    return v;
+  };
+  return {
+    maps: list(o.maps, MAP_NAMES, 'map'),
+    spots: list(o.spots, SPOT_NAMES, 'spot'),
+    target: o.target,
+    map: o.map ?? 'highline',
+    at: o.at && vec(o.at, 'at'),
+    look: o.look && vec(o.look, 'look'),
+    yaw: o.yaw === undefined ? undefined : +o.yaw,
+    cams: o.cams?.split(','),
+    ref: o.ref,
+    secs: num('secs', 10, 1),
+    rounds: num('rounds', 2, 1),
+    warmup: num('warmup', 1, 0),
+    quick: !!o.quick,
+    list: !!o.list,
+    events: !o['no-events'],
+    cache: !o['no-cache'],
+    headless: !!o.headless,
+    out: o.out ?? '.perf',
+    port: num('port', 5198, 1),
+  };
+};

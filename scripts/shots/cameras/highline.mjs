@@ -21,6 +21,12 @@ export default {
     spine,
     midtown,
     plaza: free([20, 17, 160], [45, 15, 120], 75),
+    // Red's camp level, looking along the roof: scripts/perf/ stands runners 3 m ahead of it.
+    close: free([18, 27.7, 217], [34, 27.7, 236]),
   },
   defaults: ['wide', 'camp_red', 'camp_blue', 'spine'],
+  // scripts/perf/'s spots (the user's rule for them, 2026-12-11: fixed, never moved to flatter a
+  // result): the base, the busiest middle (where the routes meet and the bots fight), the heaviest view
+  // (the whole map in frame), and the runners up close.
+  perf: { base: 'camp_red', busy: 'plaza', heavy: 'wide', close: 'close' },
 };

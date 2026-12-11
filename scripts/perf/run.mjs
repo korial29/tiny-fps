@@ -1,0 +1,56 @@
+// One visit: a fresh headed Chrome loads the perf page of a build, starts a match on one map, holds
+// each spot in turn without reloading and records it. Everything is bounded by a watchdog.
+import { Browser } from '../shots/chrome.mjs';
+import { eventCosts, summarize } from './stats.mjs';
+
+/** Chrome's flags for a measurement (docs/PERFORMANCE.md: why each). */
+export const CHROME_ARGS = [
+  '--mute-audio',
+  '--window-position=0,0',
+  '--window-size=1280,800',
+  '--force-device-scale-factor=2',
+  '--disable-backgrounding-occluded-windows',
+  '--disable-renderer-backgrounding',
+  '--disable-background-timer-throttling',
+];
+
+/**
+ * Plays `group` ({ map, spots }) on the page at `url`, `secs` a spot; with `events`, also the one-off
+ * events at the first spot. Resolves { first, timer, spots: { name: Rec summary }, events, glory }.
+ */
+export const visit = async ({ tmp, url, group, secs, events, headless, port }) => {
+  const b = new Browser(tmp, port, {
+    headed: !headless,
+    args: headless ? [] : CHROME_ARGS,
+    restart: false,
+  });
+  try {
+    await b.load(`${url}/perf.html?map=${group.map}&bots=8`, 240_000);
+    const begun = await b.eval('perf.begin()', 240_000);
+    const spots = {};
+    const costs = {};
+    for (const s of group.spots) {
+      await b.eval(
+        `perf.pin(${JSON.stringify({ eye: s.eye, at: s.at, runners: s.runners })})`,
+        60_000,
+      );
+      const rec = await b.eval(`perf.measure(${secs})`, secs * 1000 + 60_000);
+      spots[s.name] = summarize(rec);
+      Object.assign(costs, glory(rec));
+    }
+    if (events) {
+      const rec = await b.eval('perf.events()', 90_000);
+      Object.assign(costs, eventCosts(rec));
+    }
+    await b.eval('perf.stop()', 30_000);
+    return { first: begun.ms, timer: begun.timer, spots, events: costs };
+  } finally {
+    await b.close();
+  }
+};
+
+/** The glory kill, when one happened under a recording (the page marks the first it sees). */
+const glory = rec => {
+  const all = eventCosts(rec);
+  return all.glory ? { glory: all.glory } : {};
+};

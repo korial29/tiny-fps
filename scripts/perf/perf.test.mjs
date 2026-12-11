@@ -1,0 +1,349 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { MAP_NAMES, SPOT_NAMES, parseArgs, settle, vec } from './args.mjs';
+import { cacheFile } from './cache.mjs';
+import {
+  DETAIL_REACH,
+  RUNNER_CLOSE,
+  RUNNER_NEAR,
+  characterSpots,
+  heading,
+  pointSpots,
+  runnerLod,
+  sceneryLod,
+} from './lod.mjs';
+import { row, table, text } from './report.mjs';
+import { affectedMaps, mapSpots, plan, quick } from './spots.mjs';
+import {
+  aggregate,
+  compare,
+  disagree,
+  eventCosts,
+  median,
+  percentile,
+  spread,
+  stuck,
+  summarize,
+} from './stats.mjs';
+import { TARGETS } from '../shots/cameras/index.mjs';
+import { PERF_FILES } from '../shots/ref.mjs';
+import { MAPS } from '../../src/shared/maps';
+
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const source = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+
+describe('stats', () => {
+  it('takes medians and percentiles by nearest rank', () => {
+    expect(median([5, 1, 3])).toBe(3);
+    expect(median([1, 2, 3, 4])).toBe(2.5);
+    expect(percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 99)).toBe(10);
+    expect(percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 95)).toBe(10);
+    expect(Number.isNaN(median([]))).toBe(true);
+  });
+
+  it('summarizes a recording past its first frames, reading the GPU where it came back', () => {
+    const n = 120;
+    const rec = {
+      cpu: Array.from({ length: n }, (_, i) => (i < 20 ? 90 : 4 + (i % 2))),
+      gpu: Array.from({ length: n }, (_, i) => (i % 3 ? 10 : null)),
+      dt: Array.from({ length: n }, (_, i) => (i === 50 ? 40 : 16.7)),
+      draws: Array(n).fill(300),
+      verts: Array(n).fill(100000),
+      marks: [],
+    };
+    const s = summarize(rec);
+    expect(s.n).toBe(100);
+    expect(s.cpu.med).toBe(4.5);
+    expect(s.gpu.med).toBe(10);
+    expect(s.gpu.n).toBeLessThan(100);
+    expect(s.long).toBe(1);
+    expect(s.stuck).toBe(false);
+    expect(summarize({ ...rec, dt: Array(n).fill(33.4) }).stuck).toBe(true);
+    expect(stuck(16.7)).toBe(false);
+  });
+
+  it('costs an event by its worst frame within three of it', () => {
+    const cpu = Array(20).fill(4);
+    cpu[11] = 30;
+    cpu[3] = 99;
+    const gpu = Array(20).fill(8);
+    gpu[9] = 25;
+    const c = eventCosts({ cpu, gpu, marks: [{ name: 'death', i: 9 }] });
+    expect(c.death).toEqual({ cpu: 30, gpu: 25 });
+    expect(
+      eventCosts({ cpu, gpu: Array(20).fill(null), marks: [{ name: 'k', i: 0 }] }).k.gpu,
+    ).toBeNull();
+  });
+
+  it('aggregates rounds and asks for a third when they disagree by more than 0.5 ms', () => {
+    const r = (c, g) => ({
+      cpu: { med: c, p99: c + 1 },
+      gpu: { med: g },
+      draws: 300,
+      verts: 1000,
+      long: 0,
+    });
+    const agg = aggregate([r(4, 10), r(4.2, 10.1)]);
+    expect(agg.cpuMed.v).toBeCloseTo(4.1);
+    expect(agg.cpuMed.spread).toBeCloseTo(0.2);
+    expect(disagree([r(4, 10), r(4.2, 10.1)])).toBe(false);
+    expect(disagree([r(4, 10), r(4.7, 10)])).toBe(true);
+    expect(disagree([r(4, 10), r(4, 10.6)])).toBe(true);
+    expect(spread([])).toBe(0);
+  });
+
+  it('flags a delta over twice the spread of either side', () => {
+    const m = (v, s) => ({ v, spread: s });
+    expect(compare(m(5, 0.1), m(4, 0.1)).flag).toBe(true);
+    expect(compare(m(4.15, 0.1), m(4, 0.1)).flag).toBe(false);
+    expect(compare(m(4.4, 0.1), m(4, 0.3)).flag).toBe(false);
+    expect(compare(m(4.02, 0), m(4, 0)).flag).toBe(false);
+    expect(compare(m(NaN, 0), m(4, 0))).toEqual({ delta: NaN, flag: false });
+  });
+});
+
+describe('cache', () => {
+  it('names a base spot by sha, machine, spot and length', () => {
+    expect(cacheFile('/c', 'abcdef0123456789', 'apple-m2', 'highline.base', 10)).toBe(
+      '/c/abcdef012345-apple-m2-highline.base-10.json',
+    );
+    expect(cacheFile('/c', 'abcdef0123456789', 'apple-m2', 'highline.base', 5)).not.toBe(
+      cacheFile('/c', 'abcdef0123456789', 'apple-m2', 'highline.base', 10),
+    );
+  });
+});
+
+describe('args', () => {
+  it('parses flags and values with the defaults', () => {
+    const o = settle(
+      parseArgs(['--maps', 'highline,landfall', '--secs', '5', '--quick', '--no-cache']),
+    );
+    expect(o).toMatchObject({
+      maps: ['highline', 'landfall'],
+      secs: 5,
+      quick: true,
+      cache: false,
+      rounds: 2,
+      warmup: 1,
+    });
+    expect(settle(parseArgs([])).maps).toEqual(MAP_NAMES);
+    expect(settle(parseArgs([])).spots).toEqual(SPOT_NAMES);
+    expect(settle(parseArgs(['--no-events'])).events).toBe(false);
+  });
+
+  it('refuses what it does not know', () => {
+    expect(() => settle(parseArgs(['--maps', 'mars']))).toThrow(/unknown map/);
+    expect(() => settle(parseArgs(['--spots', 'far']))).toThrow(/unknown spot/);
+    expect(() => parseArgs(['--secs'])).toThrow(/needs a value/);
+    expect(() => parseArgs(['x'])).toThrow(/unexpected/);
+    expect(() => settle(parseArgs(['--secs', '0']))).toThrow(/at least/);
+    expect(() => vec('1,2', 'at')).toThrow(/x,y,z/);
+    expect(vec('1,2.5,-3', 'at')).toEqual([1, 2.5, -3]);
+  });
+});
+
+describe('level of detail', () => {
+  it("mirrors the game's own switch distances", () => {
+    const constants = source('src/client/render/constants.ts');
+    expect(constants).toMatch(/\[NEAR, CLOSE\] = \[10, 4\]/);
+    expect(RUNNER_NEAR).toBe(10);
+    expect(RUNNER_CLOSE).toBe(4);
+    const lod = source('src/client/highline/lod.ts');
+    expect(lod).toContain(`DETAIL_NEAR = ${DETAIL_REACH.highline}`);
+    // Only Highline's level hands detail to layDetail(): the other maps have one level of scenery.
+    expect(source('src/client/highline/highline.ts')).toContain('layDetail');
+    for (const key of ['landfall', 'seraph', 'moonbase']) {
+      const found = spawnSync('grep', ['-rl', 'layDetail', `src/client/${key}`], {
+        cwd: root,
+        encoding: 'utf8',
+      });
+      expect(found.stdout.trim()).toBe('');
+    }
+    expect(source('src/client/render/fill.ts')).toContain('d < CLOSE ? 3 : +(d < NEAR)');
+  });
+
+  it("picks a runner's level by distance", () => {
+    expect(runnerLod(3).lod).toBe(3);
+    expect(runnerLod(3.99).lod).toBe(3);
+    expect(runnerLod(4).lod).toBe(1);
+    expect(runnerLod(9.99).lod).toBe(1);
+    expect(runnerLod(10).lod).toBe(0);
+    expect(runnerLod(40).name).toContain('lod 0');
+  });
+
+  it("picks the scenery's level by distance, on the map that has one", () => {
+    expect(sceneryLod('highline', 3).lod).toBe(1);
+    expect(sceneryLod('highline', 49).name).toContain('fine');
+    expect(sceneryLod('highline', 50).name).toContain('stand-in');
+    expect(sceneryLod('landfall', 3).name).toBe('single level');
+  });
+
+  it("derives a character's spots at 3, 9, 40 m and a crowd, each at its level", () => {
+    const cam = TARGETS.highline.cams.close;
+    const spots = characterSpots(cam, 1);
+    expect(spots.map(s => s.name)).toEqual(['close', 'near', 'far', 'crowd']);
+    expect(spots.map(s => s.dist)).toEqual([3, 9, 40, 6]);
+    expect(spots.map(s => s.lod)).toEqual([
+      'lod 3 (d<4)',
+      'lod 1 (4<=d<10)',
+      'lod 0 (d>=10)',
+      'lod 1 (4<=d<10)',
+    ]);
+    expect(spots[3].runners).toHaveLength(8);
+    expect(spots[3].runners.every(r => r.d >= 6 && r.d < 10 && r.role === 1)).toBe(true);
+    expect(spots[0].runners).toEqual([{ role: 1, d: 3, side: 0, swing: 0.75 }]);
+  });
+
+  it("derives a point's spots: 3, 15 m, past the switch distance and the high view", () => {
+    const dir = heading({ at: [10, 20, 30], yaw: 0 });
+    expect(dir[0]).toBeCloseTo(0);
+    expect(dir[1]).toBeCloseTo(-1);
+    const spots = pointSpots('highline', [10, 20, 30], dir);
+    expect(spots.map(s => s.name)).toEqual(['close', 'near', 'far', 'over']);
+    expect(spots[0].dist).toBeCloseTo(3);
+    expect(spots[1].dist).toBeCloseTo(15);
+    expect(spots[2].dist).toBeCloseTo(60);
+    expect(spots[2].dist).toBeGreaterThan(DETAIL_REACH.highline);
+    expect(spots.map(s => s.lod)).toEqual([
+      'fine (d<50)',
+      'fine (d<50)',
+      'stand-in (d>=50)',
+      'stand-in (d>=50)',
+    ]);
+    // The eye stands behind the point (yaw 0 looks toward -z: the eye is at greater z), 1.7 m over it.
+    expect(spots[0].eye[2]).toBeGreaterThan(30);
+    expect(spots[0].eye[1]).toBeCloseTo(21.7);
+    expect(spots[3].eye[1]).toBeCloseTo(65);
+    expect(pointSpots('landfall', [0, 0, 0], dir)[2].lod).toBe('single level');
+  });
+
+  it('faces --look from --at', () => {
+    const [x, z] = heading({ at: [0, 0, 0], look: [10, 0, 0] });
+    expect(x).toBeCloseTo(1);
+    expect(z).toBeCloseTo(0);
+    const spots = pointSpots('highline', [0, 0, 0], [1, 0]);
+    expect(spots[0].eye[0]).toBeLessThan(0);
+  });
+});
+
+describe('spots', () => {
+  it('has four perf spots on each of the four maps, from the shots cameras', () => {
+    expect(Object.keys(MAPS).sort()).toEqual([...MAP_NAMES].sort());
+    for (const map of MAP_NAMES) {
+      const spots = mapSpots(map);
+      expect(spots.map(s => s.name)).toEqual(SPOT_NAMES);
+      for (const s of spots) {
+        expect(s.eye).toHaveLength(3);
+        expect(s.at).toHaveLength(3);
+      }
+      expect(spots.at(-1).runners).toHaveLength(5);
+    }
+  });
+
+  it('plans the sweep, a character, a point and named cameras', () => {
+    const sweep = plan(settle(parseArgs(['--maps', 'highline,landfall', '--spots', 'base,close'])));
+    expect(sweep.map(g => [g.map, g.spots.map(s => s.name)])).toEqual([
+      ['highline', ['base', 'close']],
+      ['landfall', ['base', 'close']],
+    ]);
+    const hunter = plan(settle(parseArgs(['--target', 'hunter', '--map', 'landfall'])));
+    expect(hunter).toHaveLength(1);
+    expect(hunter[0].map).toBe('landfall');
+    expect(hunter[0].spots[0].runners[0].role).toBe(4);
+    expect(plan(settle(parseArgs(['--target', 'astronaut'])))[0].spots[0].runners[0].role).toBe(2);
+    const point = plan(settle(parseArgs(['--target', 'highline', '--at', '10,26,200'])));
+    expect(point[0].spots.map(s => s.name)).toEqual(['close', 'near', 'far', 'over']);
+    const cams = plan(settle(parseArgs(['--target', 'landfall', '--cams', 'wade,shore'])));
+    expect(cams[0].spots.map(s => s.name)).toEqual(['wade', 'shore']);
+    expect(() => plan(settle(parseArgs(['--target', 'nothing'])))).toThrow(/unknown target/);
+  });
+
+  it('keeps the two worst spots under --quick', () => {
+    const q = quick(plan(settle(parseArgs(['--maps', 'highline']))));
+    expect(q[0].spots.map(s => s.name)).toEqual(['heavy', 'close']);
+    const c = quick(plan(settle(parseArgs(['--target', 'ninja']))));
+    expect(c[0].spots.map(s => s.name)).toEqual(['close', 'crowd']);
+    const p = quick(plan(settle(parseArgs(['--target', 'highline', '--at', '1,2,3']))));
+    expect(p[0].spots.map(s => s.name)).toEqual(['close', 'over']);
+  });
+
+  it('finds the map a change touches', () => {
+    expect(affectedMaps(['src/client/seraph/chain.ts'])).toEqual(['seraphfall']);
+    expect(affectedMaps(['src/shared/moon.ts', 'src/client/palms/x.ts'])).toEqual([
+      'tranquility',
+      'landfall',
+    ]);
+    expect(affectedMaps(['src/client/ninja/x.ts'])).toEqual(['highline']);
+  });
+
+  it('lists every file of the page for the reference build', () => {
+    for (const f of PERF_FILES) {
+      expect(source(f).length).toBeGreaterThan(0);
+    }
+    const imports = [...source('demo/perf.ts').matchAll(/from '\.\/([\w-]+)'/g)].map(
+      m => `demo/${m[1]}.ts`,
+    );
+    for (const f of imports) {
+      expect(PERF_FILES).toContain(f);
+    }
+    expect(source('demo/perf.ts')).toContain("import './perf-probe'");
+  });
+});
+
+describe('report', () => {
+  const agg = (c, g, spreadC = 0.1) => ({
+    rounds: 2,
+    cpuMed: { v: c, spread: spreadC },
+    cpuP99: { v: c + 2, spread: 0 },
+    gpuMed: { v: g, spread: 0.1 },
+    draws: { v: 300, spread: 0 },
+    verts: { v: 250000, spread: 0 },
+    long: { v: 0, spread: 0 },
+  });
+
+  it('prints a row with its deltas and flags a change over twice the spread', () => {
+    const s = {
+      id: 'highline.base',
+      dist: 3.45,
+      lod: 'lod 3 (d<4)',
+      branch: agg(5, 10),
+      base: agg(4, 10),
+    };
+    expect(row(s)).toEqual([
+      'highline.base',
+      '3.5',
+      'lod 3 (d<4)',
+      '5.00/7.00',
+      '10.00',
+      '300',
+      '250.0k',
+      '0',
+      '+1.00/0.00!',
+    ]);
+    const quiet = { ...s, branch: agg(4.1, 10) };
+    expect(row(quiet).at(-1)).toBe('+0.10/0.00');
+    expect(row({ ...s, base: undefined }).at(-1)).toBe('-');
+  });
+
+  it('aligns a table and writes the run', () => {
+    expect(table([['a', 'bb']], ['x', 'y'])).toBe('x  y\na  bb');
+    const run = {
+      branch: 'abc1234',
+      ref: 'def5678',
+      secs: 10,
+      rounds: 2,
+      warmup: 1,
+      spots: [{ id: 'highline.base', branch: agg(5, 10), base: agg(4, 10) }],
+      events: { highline: { death: { cpu: 21.5, gpu: null } } },
+      firstDraw: { highline: 1234 },
+      notes: ['a note'],
+    };
+    const t = text(run);
+    expect(t).toContain('perf abc1234 against def5678');
+    expect(t).toContain('death 21.5 cpu');
+    expect(t).toContain('first draw highline: 1234 ms');
+    expect(t).toContain('a note');
+  });
+});

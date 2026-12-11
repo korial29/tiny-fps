@@ -29,7 +29,8 @@ export const PERF_FILES = ['demo/perf.html', 'demo/perf.ts', 'demo/perf-probe.ts
 
 /** A hash of what the build takes from this checkout: the page and the build script. */
 const pageHash = (root, files) =>
-  files.reduce((h, f) => h.update(readFileSync(join(root, f))), createHash('sha256'))
+  files
+    .reduce((h, f) => h.update(readFileSync(join(root, f))), createHash('sha256'))
     .update(readFileSync(join(here, 'build-ref.mjs')))
     .digest('hex')
     .slice(0, 12);
@@ -59,7 +60,10 @@ export const ensureRef = (root, cache, ref, page = 'shots') => {
       cpSync(join(root, f), join(wt, f));
     }
     console.log(`building ${ref} (${sha.slice(0, 7)}) once for the cache...`);
-    execFileSync('node', [join(here, 'build-ref.mjs'), dir, `demo/${page}.html`], { cwd: wt, stdio: 'inherit' });
+    execFileSync('node', [join(here, 'build-ref.mjs'), dir, `demo/${page}.html`], {
+      cwd: wt,
+      stdio: 'inherit',
+    });
     writeFileSync(meta, JSON.stringify({ sha, page: hash }));
   } finally {
     rmSync(join(wt, 'node_modules'), { force: true });

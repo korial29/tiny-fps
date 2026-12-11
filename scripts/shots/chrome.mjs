@@ -186,7 +186,11 @@ export class Browser {
         }
         return r.result.value;
       } catch (e) {
-        if (attempt || this.#opts.restart === false || !/closed|CDP|Target|Session/.test(String(e.message))) {
+        if (
+          attempt ||
+          this.#opts.restart === false ||
+          !/closed|CDP|Target|Session/.test(String(e.message))
+        ) {
           throw e;
         }
         this.restarts++;

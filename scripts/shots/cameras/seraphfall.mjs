@@ -1,7 +1,12 @@
-// Seraphfall's fixed cameras (red's half at z 100 to 200, blue's mirrored across z = 100, y up;
-// docs/SERAPH.md): never moved to flatter a result; add a camera under a new name instead. Eyes
-// stand 1.7 m over the floor, as a runner's.
+// Seraphfall's fixed cameras (the parkour level: the seraph's spine lies along x on the line z = 100,
+// red's perch at the wing tip z 188 at y 16 with its spawns x 27..53, blue's the mirror across
+// z = 100; y up, docs/SERAPH.md): never moved to flatter a result; add a camera under a new name
+// instead. Eyes stand 1.7 m over the floor. Blue's cameras mirror red's across z = 100.
+const mirror = ([x, y, z]) => [x, y, 200 - z];
 const free = (eye, at, fov = 75) => ({ eye, at, fov });
+
+const red = free([40, 17.7, 188], [40, 14, 150]);
+const blue = free(mirror(red.eye), mirror(red.at));
 
 export default {
   kind: 'map',
@@ -13,6 +18,18 @@ export default {
     // On red's sternum's edge (y 12, z 103) at the arcade's far end, looking back across the void
     // past the second rib (x 42.5 to 44.5, z 104 to 110.5) to the first rib's blade toward it.
     sternum: free([40.5, 13.7, 102], [37, 15, 117]),
+    // The whole body from a high point at the wing tip side, looking along the spine.
+    wide: free([-40, 60, 100], [60, 8, 100], 80),
+    // Red's perch, looking toward the body down the routes.
+    camp_red: red,
+    camp_blue: blue,
+    // Over the ribs and the heart, the middle of the map where the routes meet.
+    heart: free([60, 14, 150], [60, 10, 100]),
+    // Level look from red's perch: scripts/perf/ stands runners 3 m ahead of it.
+    close: free([40, 17.7, 188], [40, 17.7, 150]),
   },
   defaults: ['arcade', 'sternum'],
+  // scripts/perf/'s spots: red's perch (the base), the heart (the busiest), the wide view (the
+  // heaviest: the whole body and the hell under it), the runners up close.
+  perf: { base: 'camp_red', busy: 'heart', heavy: 'wide', close: 'close' },
 };

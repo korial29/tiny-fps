@@ -64,6 +64,7 @@
     "build:demo": "BUILD_DEMO=true vite build",
     "size": "node scripts/size.mjs",
     "shots": "node scripts/shots/cli.mjs",
+    "perf": "node scripts/perf/cli.mjs",
     "pose-report": "tsx scripts/pose-report.ts",
     "lint:format": "oxfmt --check \"**/*.{js,mjs,ts}\"",
     "lint:oxlint": "oxlint --deny-warnings",

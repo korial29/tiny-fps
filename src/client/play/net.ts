@@ -161,7 +161,8 @@ export const createNet = (
           }
         }
         st.seen = flying;
-        balls.snapshot(s.balls ?? [], st.you.id, performance.now());
+        // On the host's timeline, as the players are drawn: the network's jitter left out.
+        balls.snapshot(s.balls ?? [], st.you.id, predictor.stamp());
         // An enemy's ball, round or bolt that burst on the own body reddens the view at once, even
         // when the host keeps its point for the next hit.
         const self = s.players.find(p => p.id == st.you.id);

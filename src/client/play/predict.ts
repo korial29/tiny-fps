@@ -2,7 +2,8 @@
 // The own player runs ahead of the host: each local step applies the input with the shared
 // physics and keeps it until the host acks it. On a snapshot the own player is reset to the
 // host's state and the unacked inputs are replayed on top. Other players are drawn
-// INTERP_DELAY in the past, interpolated between the two snapshots around that time.
+// INTERP_DELAY in the past, interpolated between the two snapshots around that time, on the host's
+// timeline (clock.ts): the snapshots' ticks, not the jittered times they arrived at.
 // A rover the own player drives is predicted with him: ride() per input, as the host runs it. The
 // other rovers are interpolated like the other players, and a rider is drawn on the seat of his.
 // The rovers his steps meet (the bodies he walks into, the fleet the predicted ones stop on) are
@@ -26,6 +27,7 @@ import { EV, MODE, NOBODY } from '../../shared/types';
 import type { Input, PlayerState, Rover, SnapPlayer, Snapshot } from '../../shared/types';
 import type { World } from '../../shared/world';
 import { easeBow } from '../ninja/eased';
+import { createHostClock } from './clock';
 
 export interface Predictor {
   /**
@@ -44,6 +46,11 @@ export interface Predictor {
   /** A decoded snapshot, received at `now` (ms, performance.now()). */
   snapshot(s: Snapshot, now: number): void;
   /**
+   * The local time (ms) the last snapshot is drawn as received at: its host time on the smoothed
+   * host clock, free of the network's jitter. For what is drawn INTERP_DELAY behind like the others.
+   */
+  stamp(): number;
+  /**
    * What happened in the own player's live steps since the last call: the EV bits of every one of
    * them or-ed together, and the fastest landing. In deathmatch a respawn is the snapshot's. Replays after a snapshot do not count: a move is
    * reported once, when it is first predicted. For the camera, the body and the sounds.
@@ -59,7 +66,7 @@ export interface Predictor {
   me(alpha: number): PlayerState | undefined;
   /** The own player for drawing, previewing the next step without changing prediction or inputs. */
   view(alpha: number, input: Omit<Input, 'seq' | 'view'>): PlayerState | undefined;
-  /** The other players at now - INTERP_DELAY; a player missing from the latest snapshot is gone. */
+  /** The other players at the host time of `now`, less INTERP_DELAY; a player missing from the latest snapshot is gone. */
   others(now: number): PlayerState[];
   viewTick(now: number): number | undefined;
   piloting(): boolean;
@@ -153,7 +160,9 @@ export const createPredictor = (world: World): Predictor => {
   /** The own player after the last step, and before it. */
   let own: PlayerState | undefined;
   let prev: PlayerState | undefined;
+  /** The snapshots kept, each at its host time `t` (ms, clock.ts). */
   const snaps: { t: number; s: Snapshot }[] = [];
+  const host = createHostClock();
   let ev = 0;
   let fall = 0;
   /** The match is on (the last snapshot): the gun works. */
@@ -220,7 +229,7 @@ export const createPredictor = (world: World): Predictor => {
    * the same snapshot.
    */
   const around = (now: number) => {
-    const t = now - INTERP_DELAY;
+    const t = host.host(now) - INTERP_DELAY;
     let k = 0;
     while (k + 1 < snaps.length && snaps[k + 1].t <= t) {
       k++;
@@ -384,7 +393,7 @@ export const createPredictor = (world: World): Predictor => {
     },
 
     snapshot: (s, now) => {
-      snaps.push({ t: now, s });
+      snaps.push({ t: host.sample(s.tick, now), s });
       if (snaps.length > MAX_SNAPS) {
         snaps.shift();
       }
@@ -425,6 +434,8 @@ export const createPredictor = (world: World): Predictor => {
         ghost = undefined;
       }
     },
+
+    stamp: () => (snaps.at(-1)?.t ?? 0) - host.host(0),
 
     events: () => {
       const out = { ev, fall };

@@ -12,10 +12,12 @@ export const meta = {
 // args: {
 //   worktree: absolute path, branch already checked out on `base`;
 //   base: the commit every render compares against (a sha, never "master": it moves);
-//   scratch: absolute folder for scripts, targets and pictures (node_modules is not readable);
+//   scratch: absolute folder for scripts and targets (renders go to <worktree>/.shots/);
 //   role: pose-report and shots target (xeno, marine, ...);
 //   defect: the outcome and the anatomy, in words;
 //   targets: { measureName: [target, tolerance] } for pose-report --measure --targets;
+//   clearance: optional { 'a:b': min metres } part pairs (pose-report --clearance list) held over
+//   every move, e.g. { 'chest:arm_l': 0.005 } so a pec stays out of the arm;
 //   moves: pose-report moves that must stay clean (default idle, run);
 //   cams: shots cameras, full views first (default sidefull,threeq,front);
 //   identical: shots targets that must not change at all (default marine);
@@ -38,6 +40,8 @@ const START = budget.spent()
 const spent = () => budget.spent() - START
 const NOTES = `${A.scratch}/maker-notes.md`
 const TARGETS = `${A.scratch}/targets.json`
+const CLEAR = `${A.scratch}/clearance.json`
+const MOVE_CHECKS = MOVES.map(m => `\`npm run pose-report -- --role ${A.role} --move ${m}${A.clearance ? ` --targets ${CLEAR}` : ''}\``).join(', ')
 const SHOTS = `npm run shots -- --target ${A.role} --cams ${CAMS} --ref ${A.base}`
 const MEASURE = `npm run pose-report -- --role ${A.role} --measure --targets ${TARGETS}`
 
@@ -84,11 +88,11 @@ phase('Preflight')
 const pre = await agent(
   `${SETUP}
 Check the tools before a sculpt loop, change no source file:
-1. Write ${TARGETS} with exactly this JSON: ${JSON.stringify(A.targets)}
+1. Write ${TARGETS} with exactly this JSON: ${JSON.stringify(A.targets)}${A.clearance ? `\n   Write ${CLEAR} with exactly this JSON: ${JSON.stringify({ clearance: A.clearance })}` : ''}
 2. Check that git HEAD in the worktree is ${A.base} (or descends from it) and the tree is clean.
 3. Run \`${MEASURE}\` (a FAIL exit is expected now; a crash or an unknown measure is not).
-4. Run ${MOVES.map(m => `\`npm run pose-report -- --role ${A.role} --move ${m}\``).join(', ')}.
-5. Run \`${SHOTS}\` and check that its sheet.png exists under ${A.scratch}/shots.
+4. Run ${MOVE_CHECKS} (a clearance FAIL is expected now; a crash or an unknown part is not).
+5. Run \`${SHOTS}\` and check that its sheet.png exists under ${A.worktree}/.shots/.
 ok=false with the problem if any step cannot run.`,
   { label: 'preflight', phase: 'Preflight', model: 'sonnet', effort: 'low', schema: PREFLIGHT },
 )
@@ -112,7 +116,7 @@ You are the MAKER in a fast loop: make one focused change, render once, look, co
 Read ${NOTES} first if it exists: what earlier makers learnt (files, functions, parameters, what failed). Before you return, append to it in 10 lines or less what the next maker needs, so it does not search the code again.
 If you have no clear idea of the shape that would fix the defect, do not guess: return commit "none" with notes saying what reference or blockout you need.
 Defect: ${A.defect}
-Targets (pose-report --measure names, [target, tolerance]): ${JSON.stringify(A.targets)}. Check them with \`${MEASURE}\`.
+Targets (pose-report --measure names, [target, tolerance]): ${JSON.stringify(A.targets)}. Check them with \`${MEASURE}\`.${A.clearance ? ` Part pairs that must stay apart over ${MOVES.join(', ')} (metres): ${JSON.stringify(A.clearance)}; check them with ${MOVE_CHECKS}.` : ''}
 ${A.where ? `Look first at: ${A.where}` : ''}
 Render with \`${SHOTS}\` (never move a camera) and Read its sheet.png at full size before you commit.
 History: ${JSON.stringify(rounds.map(r => ({ notes: r.made && r.made.notes, gate: r.gate && r.gate.failing, critic: r.verdict && r.verdict.defect })))}
@@ -128,9 +132,9 @@ Fix now: ${todo}`,
     `${SETUP}
 You are the GATE: run commands and copy their output, judge nothing, change no file.
 1. \`${MEASURE}\`
-2. ${MOVES.map(m => `\`npm run pose-report -- --role ${A.role} --move ${m}\``).join(', ')}
+2. ${MOVE_CHECKS}
 3. ${IDENTICAL.map(t => `\`npm run shots -- --target ${t} --cams front --ref ${A.base}\``).join(', ')} (each prints "% changed").
-ok=true only when every target says OK, every move says clean and every render is 0.00 % changed.`,
+ok=true only when every target says OK, every move says clean${A.clearance ? ', every clearance pair passes' : ''} and every render is 0.00 % changed.`,
     { label: `gate ${i}`, phase: 'Loop', model: 'sonnet', effort: 'low', schema: GATE },
   )
   if (!gate) {
@@ -153,7 +157,7 @@ ok=true only when every target says OK, every move says clean and every render i
     `You are the CRITIC. Change no file, commit nothing. The numbers already pass a script gate; judge only what a script cannot: the picture.
 Worktree ${A.worktree}, base ${A.base}. Defect being fixed: ${A.defect}
 Maker's note: ${made.notes}
-Read the sheet at full size: ${made.sheet} (left ${A.base}, right the branch). Crop with \`npm run shots -- --sheet-only <run dir> --crop x,y,w,h\` when a part is small. Look for: silhouettes that read wrong, volumes misplaced against human anatomy, seams, bare boxes, joints a body cannot do, anything a player would notice.
+Read the sheet at full size: ${made.sheet} (left ${A.base}, right the branch). Crop with \`npm run shots -- --sheet-only <run dir> --crop torso|hands|head|feet\` (x,y,w,h fractions for other cameras) when a part is small; soles are on the feet and feet-side cameras. Look for: silhouettes that read wrong, volumes misplaced against human anatomy, seams, bare boxes, joints a body cannot do, anything a player would notice.
 clean=true only when nothing a player would notice is left; else give the single worst defect and how to tell it is fixed.`,
     { label: `critic ${i}`, phase: 'Loop', agentType: 'sculptor', model: 'opus', effort: 'medium', schema: CRITIC },
   )

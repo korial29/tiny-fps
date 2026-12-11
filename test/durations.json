@@ -254,6 +254,7 @@
   "src/client/seraph/fit.test.ts": 4.4,
   "src/client/seraph/matter.test.ts": 0,
   "src/client/seraph/reach.test.ts": 5.1,
+  "src/client/seraph/walls.test.ts": 11.6,
   "src/client/sfx/ambience.test.ts": 0.4,
   "src/client/sfx/audio.test.ts": 2.5,
   "src/client/sfx/creatures.test.ts": 0.2,

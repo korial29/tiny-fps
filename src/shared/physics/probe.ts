@@ -87,7 +87,43 @@ export interface Ledge {
   top: number;
   /** Where the body hangs: the centre coordinate on the axis of the side. */
   hang: number;
+  /**
+   * Where a swimmer's centre goes across the side's axis when he takes hold: in front of the top,
+   * CORNER_IN from its end, when he took it by its corner (beside it); else where he is.
+   */
+  across?: number;
 }
+
+/** How far in from a top's end a swimmer who took it by its corner climbs onto it (m). */
+const CORNER_IN = 0.1;
+/** How far the cylinder may be off a corner for a swimmer to take it (m), and the cosine of how far he may look off it. */
+const [CORNER_TOUCH, CORNER_LOOK] = [0.05, 0.9];
+
+/**
+ * A swimmer's hold on a box's corner: the centre beside the face on `side` (past its end) and in
+ * front of its plane, the cylinder against the corner (within CORNER_TOUCH) and the look (fx, fz)
+ * at it (within CORNER_LOOK). Swimming straight at a corner of a rock's boxes, he is stopped on it
+ * with his centre past both faces' ends (the islets' boxes follow their walls within 0.16 m, the
+ * user, 2026-12-11). Returns where his centre goes across the axis, in front of the top; else
+ * undefined. Any wider, a bot swimming along a wall to its way out took a corner on the way.
+ */
+const cornerHold = (b: Brush, p: Pos, side: number, fx: number, fz: number): number | undefined => {
+  const { a, o, sign, c, co } = along(p, side);
+  const dist = ((sign > 0 ? b.min[a] : b.max[a]) - c) * sign;
+  const past = co < b.min[o] ? b.min[o] - co : co - b.max[o];
+  const d = Math.sqrt(dist * dist + past * past);
+  if (dist < 0 || past <= 0 || d > PLAYER_R + CORNER_TOUCH) {
+    return undefined;
+  }
+  // The look along the side's axis and across it, toward the corner.
+  const [la, lo] = a === 0 ? [fx, fz] : [fz, fx];
+  const toward = (la * sign * dist + lo * (co < b.min[o] ? 1 : -1) * past) / d;
+  if (toward < CORNER_LOOK) {
+    return undefined;
+  }
+  const inset = Math.min(CORNER_IN, (b.max[o] - b.min[o]) / 2);
+  return co < b.min[o] ? b.min[o] + inset : b.max[o] - inset;
+};
 
 /**
  * The highest ledge the player can catch: on a side he faces and is not locked out of, a top
@@ -95,9 +131,18 @@ export interface Ledge {
  * hands' reach (GRAB_REACH) from the cylinder, the body clear while it hangs and rises, and the
  * top clear above where the climb ends. A swimmer (`afloat`) climbs straight out, never hangs: the
  * hanging body's room is not asked for, and his hands find a top beside him, within his width, on
- * a rock's stepped wall.
+ * a rock's stepped wall; with none, he takes a top by its corner (cornerHold()).
  */
-export const ledgeAt = (p: PlayerState, w: World, afloat = false): Ledge | undefined => {
+export const ledgeAt = (p: PlayerState, w: World, afloat = false): Ledge | undefined =>
+  catchAt(p, w, afloat, false) ?? (afloat ? catchAt(p, w, true, true) : undefined);
+
+/** ledgeAt() on the tops' faces, or with `corners` (a swimmer who has none) on their corners only. */
+const catchAt = (
+  p: PlayerState,
+  w: World,
+  afloat: boolean,
+  corners: boolean,
+): Ledge | undefined => {
   const [fx, fz] = forward(p.yaw);
   let best: Ledge | undefined;
   for (let side = 1; side <= 4; side++) {
@@ -111,9 +156,12 @@ export const ledgeAt = (p: PlayerState, w: World, afloat = false): Ledge | undef
       const top = b.max[1];
       const dy = top - p.y;
       // A bound's top (Brush.sheer) is no ledge: nobody climbs onto it.
+      const across = corners ? cornerHold(b, p, side, fx, fz) : undefined;
       if (
         b.sheer ||
-        faceDist(b, p, side, GRAB_REACH, afloat ? PLAYER_R : 0) === undefined ||
+        (corners
+          ? across === undefined
+          : faceDist(b, p, side, GRAB_REACH, afloat ? PLAYER_R : 0) === undefined) ||
         dy < GRAB_MIN ||
         dy > GRAB_MAX ||
         b.min[1] > top - 0.25 ||
@@ -125,12 +173,12 @@ export const ledgeAt = (p: PlayerState, w: World, afloat = false): Ledge | undef
       const hang = face - sign * (PLAYER_R + GRAB_GAP);
       const land = face + sign * CLIMB_INSET;
       const [hx, hz] = a === 0 ? [hang, p.z] : [p.x, hang];
-      const [lx, lz] = a === 0 ? [land, p.z] : [p.x, land];
+      const [lx, lz] = a === 0 ? [land, across ?? p.z] : [across ?? p.x, land];
       if (
         (afloat || clear(w, hx, hz, Math.min(p.y, top - HANG_H) + SKIN, top + PLAYER_H)) &&
         clear(w, lx, lz, top + SKIN, top + PLAYER_H)
       ) {
-        best = { side, top, hang };
+        best = across === undefined ? { side, top, hang } : { side, top, hang, across };
       }
     }
   }

@@ -14,6 +14,22 @@ import { front, peak, ring } from './chest.setup';
 
 describe('the armour', () => {
   describe('the chest plate, moulded (the user, 2026-11-12)', () => {
+    it("is smooth and even on the man: the light on its left mirrors the right's, close or near", () => {
+      for (const lod of [1, 3]) {
+        const at = front(0, lod);
+        for (let y = 1.24; y < 1.39; y += 0.01) {
+          for (let x = 0.005; x < 0.09; x += 0.01) {
+            const [p, q] = [at(x, y), at(-x, y)];
+            // The skin's own facets are not mirrored: the plate followed them.
+            expect(Math.abs(p[0] - q[0])).toBeLessThan(0.0025);
+            expect(p[1] * -q[1] + p[2] * q[2] + p[3] * q[3]).toBeGreaterThan(
+              Math.cos((4 * Math.PI) / 180),
+            );
+          }
+        }
+      }
+    });
+
     it('keeps the woman a dome each side, as far out on both, well over the plate under it', () => {
       const at = front(1, 1);
       const [l, r] = [peak(at, -1), peak(at)];

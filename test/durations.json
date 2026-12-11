@@ -330,7 +330,7 @@
   "src/client/xeno/swim/swim.test.ts": 0,
   "src/client/xeno/view.test.ts": 0.6,
   "src/client/xeno/xeno.test.ts": 1.4,
-  "src/glsl-loops.test.ts": 0.2,
+  "scripts/glsl-loops.test.mjs": 0.2,
   "src/local/local.test.ts": 0.3,
   "src/room/room.test.ts": 0.1,
   "src/server/rooms.test.ts": 0.7,

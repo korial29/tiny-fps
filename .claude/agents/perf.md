@@ -43,7 +43,8 @@ end. Do not add your own `caffeinate` or servers.
   calls for them, and say which you skipped and why.
 - A GLSL change (`src/client/render/shader/`) always gets a GPU run, never
   CPU numbers alone (the user, 2026-12-04).
-- `npm run perf -- --list` names every map, spot and target.
+- `npm run perf -- --list` names every map, spot and target. `--shots` saves a
+  picture of each spot, to check a new camera shows the scene.
 
 ## When a delta is flagged
 

@@ -675,6 +675,12 @@ console.log(((performance.now() - t0) / 200).toFixed(2), 'ms a frame');
 - **Same pixels**: run the same runners (every role, both builds, every level, gun, katana, bare
   hands, both maps) and the own body, save every float to a file, change the code, run again and
   compare. A pure refactor must match exactly (worst difference 0).
+- **Guards in CI, no GPU**: `src/client/perf/vertices.data.ts` pins the vertices of every map's
+  scenery and every role's runner by level (`scenery.test.ts`, `runners.test.ts`); a change that
+  moves them edits the table on purpose and says why. `npm run lint:glsl-loops` fails on a shader
+  loop whose bound is not a compile-time constant (the 28 ms of #612); the skinning loop in
+  `render/shader/vert.ts`, bounded by the skin texture, is its one known exception, to measure.
+
 ### `npm run perf`: the browser measure
 
 One harness measures a frame in a real match (`scripts/perf/`, the page `demo/perf.html`; it reuses

@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error: a plain .mjs script, untyped
-import { constants, glslLoops } from '../scripts/glsl-loops.mjs';
-
-const check = glslLoops as (
-  text: string,
-  known?: unknown,
-) => { line: number; loop: string; why: string }[];
-const consts = constants as (text: string) => unknown;
+import { constants as consts, glslLoops as check } from './glsl-loops.mjs';
 
 describe('glsl-loops lint', () => {
   it('accepts literal, template-constant, shader const and #define bounds', () => {

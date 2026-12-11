@@ -310,7 +310,18 @@ Flag (40, 16, 184), spawns z 187.5 and 190, racks at (31, 181), (49, 181), (24.5
 Double damage (75, 31, 100) on the crown arc, super armour (37.5, -4, 100) on the guard, armour in
 the basin (55.25, 6, 100) and on the anvil, the flak shotgun on the forge. Embers at (26.5, -6, 131)
 and (29.5, -6, 122), radius 0.6. Ghost walls at x -2 to 0, x 80 to 82, z 0 to 2 and z 198 to 200.
-38 pickups of 48. 408 brushes: 385 pieces of `LAYOUT`, 19 fills and the 4 ghost walls.
+38 pickups of 48. 475 brushes: 378 pieces of `LAYOUT`, 74 steps of the 7 walls run along, 19
+fills and the 4 ghost walls.
+
+The walls run along (the Quill's two, the Pinion, the crest) have no brush of their own box: their
+brushes are raised to the vane drawn over it (`src/shared/seraph/raise.ts` `WALL_STEPS`, the user,
+2026-12-11: a kick up the Quill went into the drawn vane over the box's top and fell). Over the
+box's span, steps from its foot up under the arch (the Quill's to 30.55 at z 142.75 to 150.75, the
+Pinion's to 28, the crest's to 36.8 at x 63.5 to 69.25), so that one brush covers a runner from the
+knees to the head and a run goes on up to the drawn top; past each end, steps under the blades (the
+Quill's tip under its ledge, 2.75 m out, and its root, 1.5 m). `src/client/seraph/walls.test.ts`
+holds them to the drawing: every drawn point of those walls over the top or past an end within
+0.5 m of a brush, no step's face farther than that from the drawing.
 
 A fill (`src/shared/seraph/fill.ts`) is a box no mesh of its own is drawn over, untinted and out of
 `LAYOUT`: it sits under a neighbour's mesh that reaches past that neighbour's box where a runner
@@ -324,7 +335,7 @@ the arm's bone, the shoulder's ball over which the drop to the basin's rim goes,
 stair's stringers, Hell's islets and the curtain's foot over the crust). The hangers end 2 m past
 the low platforms' edges, under them, rather than over a floor; a plate's blades (`plate.ts`
 `room()`) stay clear of a floor's edge by 1.5 m from 1.3 m under its top to 4.2 m over it, and the
-ribs' and the crest's tops are flush with their boxes.
+ribs' tops are flush with their boxes; the crest's arch stands on its raised steps (above).
 
 ### Sculpture
 

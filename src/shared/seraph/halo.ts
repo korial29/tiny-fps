@@ -2,6 +2,7 @@
 // skull it is reached from. On the centre line, written once: the arcs at either side are twins.
 import type { Brush } from '../world';
 import { brushOf, piece } from './boxes';
+import { raised, WALL_STEPS } from './raise';
 import { MID, type Piece, type Vec3 } from './constants';
 import { FRAME, LEVEL } from './frame';
 import { SKULL } from './torso';
@@ -49,8 +50,8 @@ export const RING_BOXES = [
 /** The double damage: on the crown arc's middle. */
 export const FURY: Vec3 = [RING.x[1] - RING.wide / 2, LEVEL.halo, MID];
 
-/** The crest is slick: the ninja's chain would put him on its top. */
+/** The crest is slick: the ninja's chain would put him on its top. Its brushes are raised to its drawn arch (raise.ts). */
 export const halo = (): Brush[] => [
-  { ...brushOf(CREST_BOX), slick: true },
+  ...raised(CREST_BOX, WALL_STEPS.crest).map(b => ({ ...b, slick: true })),
   ...RING_BOXES.map(brushOf),
 ];

@@ -1,10 +1,12 @@
 // Seraphfall's wing, red's (docs/SERAPH.md): the feathers out of the camp, the Quill and the Pinion
 // of the Halo route, the Collarbone of the Ribs route. Each is one box a runner touches; a wall
-// that is run along is one box, so that its face covers the whole run.
+// that is run along is one box, so that its face covers the whole run, and its brushes are raised
+// to the vane drawn over it (raise.ts), each from its foot.
 import type { Brush } from '../world';
 import { brushOf, piece } from './boxes';
 import { MID, type Piece } from './constants';
 import { KICK, LANE, LEVEL, PERCH, REACH, TORSO } from './frame';
+import { raised, WALL_STEPS } from './raise';
 
 const [HX0, HX1] = LANE.halo;
 const [RX0, RX1] = LANE.ribs;
@@ -134,4 +136,14 @@ export const WING_PIECES: Piece[] = [
   SHOULDER,
 ];
 
-export const wing = (): Brush[] => WING_PIECES.map(brushOf);
+/** The way across a wall of the Halo's lane from the lane's middle: its blades bend that way. */
+const away = (p: Piece) => Math.sign(p.min[0] + p.max[0] - 2 * QM);
+
+export const wing = (): Brush[] =>
+  WING_PIECES.flatMap(p =>
+    QUILL_WALLS.includes(p)
+      ? raised(p, WALL_STEPS.quill, away(p))
+      : p === PINION_WALL
+        ? raised(p, WALL_STEPS.pinion, away(p))
+        : [brushOf(p)],
+  );

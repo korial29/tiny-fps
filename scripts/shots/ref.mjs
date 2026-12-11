@@ -24,19 +24,27 @@ const here = dirname(fileURLToPath(import.meta.url));
  */
 export const HARNESS_FILES = ['demo/shots.html', 'demo/shots.ts', 'demo/shots-kit.ts'];
 
+/** The perf harness's page (scripts/perf/): the same list for it, in the same checkout. */
+export const PERF_FILES = ['demo/perf.html', 'demo/perf.ts', 'demo/perf-probe.ts'];
+
 /** A hash of what the build takes from this checkout: the page and the build script. */
-const pageHash = root =>
-  HARNESS_FILES.reduce((h, f) => h.update(readFileSync(join(root, f))), createHash('sha256'))
+const pageHash = (root, files) =>
+  files
+    .reduce((h, f) => h.update(readFileSync(join(root, f))), createHash('sha256'))
     .update(readFileSync(join(here, 'build-ref.mjs')))
     .digest('hex')
     .slice(0, 12);
 
-/** Resolves `ref` and returns { sha, dir, cached, ms } with dir the built page, building it when needed. */
-export const ensureRef = (root, cache, ref) => {
+/**
+ * Resolves `ref` and returns { sha, dir, cached, ms } with dir the built page, building it when needed.
+ * `page` picks the harness page: the shots one by default, `perf` for scripts/perf/ (its own folder).
+ */
+export const ensureRef = (root, cache, ref, page = 'shots') => {
   const sha = resolveRef(root, ref);
-  const dir = join(cache, 'ref', sha);
+  const files = page === 'perf' ? PERF_FILES : HARNESS_FILES;
+  const dir = join(cache, 'ref', page === 'shots' ? sha : `${sha}-${page}`);
   const meta = join(dir, 'meta.json');
-  const hash = pageHash(root);
+  const hash = pageHash(root, files);
   if (existsSync(meta) && JSON.parse(readFileSync(meta, 'utf8')).page === hash) {
     return { sha, dir, cached: true, ms: 0 };
   }
@@ -48,11 +56,14 @@ export const ensureRef = (root, cache, ref) => {
   execFileSync('git', ['worktree', 'add', '--detach', wt, sha], { cwd: root, stdio: 'ignore' });
   try {
     symlinkSync(join(root, 'node_modules'), join(wt, 'node_modules'));
-    for (const f of HARNESS_FILES) {
+    for (const f of files) {
       cpSync(join(root, f), join(wt, f));
     }
     console.log(`building ${ref} (${sha.slice(0, 7)}) once for the cache...`);
-    execFileSync('node', [join(here, 'build-ref.mjs'), dir], { cwd: wt, stdio: 'inherit' });
+    execFileSync('node', [join(here, 'build-ref.mjs'), dir, `demo/${page}.html`], {
+      cwd: wt,
+      stdio: 'inherit',
+    });
     writeFileSync(meta, JSON.stringify({ sha, page: hash }));
   } finally {
     rmSync(join(wt, 'node_modules'), { force: true });

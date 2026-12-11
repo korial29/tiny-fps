@@ -258,12 +258,14 @@ flexible and natural. Stiff movements and stiff postures are not allowed.
 
 ## Rendering performance
 
-Before changing anything drawn each frame, read [rendering rules](docs/PERFORMANCE.md#rules-for-every-change)
-and [measurement procedure](docs/PERFORMANCE.md#how-to-measure). Keep match-frame
-JavaScript under 8 ms. Build and warm up at load, reuse buffers and avoid
-per-vertex allocations. Count vertices at each level of detail. Compare
-vertices exactly for a pure speed-up, and show each changed level of detail
-from the appropriate distance.
+Before changing anything drawn each frame, read [rendering rules](docs/PERFORMANCE.md#rules-for-every-change).
+Keep match-frame JavaScript under 8 ms. Build and warm up at load, reuse
+buffers and avoid per-vertex allocations. Compare vertices exactly for a pure
+speed-up, and show each changed level of detail from the appropriate distance.
+The vertex counts of every map and of every role's runner by level are pinned
+in `src/client/perf/vertices.data.ts`: a change that moves them updates the
+table on purpose and says why in the PR. A GLSL loop needs a constant bound
+(`npm run lint:glsl-loops`).
 
 Map scenery: keep the full material shader (fine textures, procedural
 surface work) for large surfaces (walls, floors, roofs, glass). Draw small
@@ -280,15 +282,20 @@ Before adding or changing an animation or a one-off event (a death, a cut, a
 weapon switch), read [animations and one-off events](docs/PERFORMANCE.md#animations-and-one-off-events)
 and time the event itself, with a varying time step.
 
-Run every browser measurement on mains power and under `caffeinate -dimsu`:
-battery and the Mac's sleep clock the GPU down and made the runs disagree by
-4 ms. Under both, a warm-up run and two alternated rounds are enough (see [measuring](docs/PERFORMANCE.md#keep-the-mac-awake-and-how-many-rounds)).
+Measure with the `perf` agent (`.claude/agents/perf.md`), which runs
+`npm run perf` ([how to measure](docs/PERFORMANCE.md#how-to-measure)): a real
+bot match with every class, headed Chrome for the GPU time, on mains power and
+under `caffeinate`, the base's numbers cached by sha. Never write scratch
+benchmark scripts for a frame-time question the harness answers. Brief it
+with the change and a fixed base sha; it picks the run:
+
+- a character or a map detail: `--target`, close, near and far (and a crowd);
+- one map: `--maps <map> --quick`, its two worst spots;
+- shared render code: every map.
 
 Keep measurements short (the user, 2026-12-06): run only the checks the
-change needs, in the shortest time, and say which were skipped and why. For
-a 3D rendering change, measure before and after on the affected map, from
-its two worst cameras (one warm-up, two alternated rounds of 10 s); add
-Highline and Tranquility only when the change reaches code they run. Report match-frame CPU time, first
+change needs, and say which were skipped and why. A GLSL change always gets a
+GPU run (the user, 2026-12-04). Report match-frame CPU time, GPU time, first
 draw and vertex counts for far, near and close in the PR. Recover regressions
 in the same change and consult the user about any remaining increase.
 

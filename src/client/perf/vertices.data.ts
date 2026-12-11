@@ -1,0 +1,29 @@
+// The vertex counts the CPU-side builders produce, pinned by scenery.test.ts and runners.test.ts. A
+// change that grows one fails CI; one that shrinks one fails too, so a gain is recorded. To change a
+// number on purpose: run `npx vitest run src/client/perf`, read the new value in the failure message
+// (`<name>: old -> new`), check it is intended (say it in the PR), and edit it here by hand.
+// Never edit a number to get CI green without knowing why the count moved. No snapshots: `-u` would
+// update them silently.
+
+/**
+ * Vertices of a map's opaque scenery (sceneryOf().v, by key of MAPS): `all` of them, `detail` the part
+ * of them layDetail() laid (0 on a map with no small detail drawn apart). Measured 2026-12-11 at 48b84290.
+ */
+export const SCENERY: Record<string, { all: number; detail: number }> = {
+  highline: { all: 647424, detail: 417384 },
+  tranquility: { all: 741765, detail: 0 },
+  landfall: { all: 2019210, detail: 0 },
+  seraphfall: { all: 403806, detail: 0 },
+};
+
+/** Levels of detail of a runner: 0 far, 1 near, 3 close (the Hunter has no level 3 of his own: it draws as 1). */
+export const LODS = [0, 1, 3];
+
+/** One runner standing, in armour, as soldier() draws it, by role name (ROLE) and level of detail. */
+export const RUNNERS: Record<string, Record<number, number>> = {
+  MARINE: { 0: 8598, 1: 36831, 3: 136839 },
+  NINJA: { 0: 9912, 1: 47658, 3: 148818 },
+  ASTRONAUT: { 0: 8598, 1: 36831, 3: 136839 },
+  XENO: { 0: 10710, 1: 88572, 3: 246288 },
+  HUNTER: { 0: 10512, 1: 84162, 3: 84162 },
+};

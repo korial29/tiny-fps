@@ -30,8 +30,8 @@ const ready = async url => {
   throw new Error(`${url} never answered`);
 };
 
-/** Starts `vite demo` in `root` on `port`; resolves to { url, stop }. */
-export const startVite = async (root, port) => {
+/** Starts `vite demo` in `root` on `port`, ready once `page` answers; resolves to { url, stop }. */
+export const startVite = async (root, port, page = 'shots.html') => {
   const proc = spawn(
     join(root, 'node_modules/.bin/vite'),
     [
@@ -47,7 +47,7 @@ export const startVite = async (root, port) => {
     { cwd: root, stdio: 'ignore' },
   );
   const url = `http://127.0.0.1:${port}`;
-  await ready(`${url}/shots.html`);
+  await ready(`${url}/${page}`);
   return { url, stop: () => proc.kill('SIGKILL') };
 };
 

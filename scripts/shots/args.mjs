@@ -2,7 +2,7 @@
 import { resolve } from 'node:path';
 
 export const USAGE = `usage: npm run shots -- --target <name> [options]
-  --target <name>       ninja | marine | hunter | xeno | highline | landfall
+  --target <name>       ninja | marine | hunter | xeno | highline | landfall | tranquility | seraphfall
   --scene <name>        a preset of the flags below for the target (bowdraw, throw, overhead, fp, idle...);
                         flags given too win over it; \`--scene list\` prints every target's scenes
   --cams a,b,c          cameras (default: the target's own list); see scripts/shots/cameras/

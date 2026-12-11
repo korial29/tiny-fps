@@ -34,6 +34,10 @@ the file exclusions and quiet test output; these rules cover the rest.
 - Delegate the full suite, `npm run lint`, `npm run build && npm run size`,
   `npm run test:durations` and bot matches (`npm run botmatch`) to the
   `checker` subagent. It returns only the failures.
+- Delegate every frame-time measurement to the `perf` subagent (sonnet): it
+  runs `npm run perf` and returns the table and the flagged deltas. It opens
+  a Chrome window and needs the Mac on mains: never run it beside another
+  heavy check.
 - When a test fails, read the failing assertion and the code under test. Don't
   rerun the whole file with more logging before you have a hypothesis.
 

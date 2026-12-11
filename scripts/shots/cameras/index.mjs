@@ -5,6 +5,7 @@ import landfall from './landfall.mjs';
 import marine from './marine.mjs';
 import ninja from './ninja.mjs';
 import seraphfall from './seraphfall.mjs';
+import tranquility from './tranquility.mjs';
 import xeno from './xeno.mjs';
 
-export const TARGETS = { ninja, marine, hunter, xeno, highline, landfall, seraphfall };
+export const TARGETS = { ninja, marine, hunter, xeno, highline, landfall, tranquility, seraphfall };

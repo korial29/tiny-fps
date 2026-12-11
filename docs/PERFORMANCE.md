@@ -616,8 +616,8 @@ second while match frames measured fine. Besides the rules above (2 and 5 most o
 
 ## How to measure
 
-Scratch scripts, kept out of the repo (put them in your scratchpad or delete them before
-committing). Bundle with esbuild so the profile keeps function names and lines:
+For the browser, use `npm run perf` below. For the JavaScript of a frame alone, scratch scripts, kept
+out of the repo (put them in your scratchpad or delete them before committing). Bundle with esbuild so the profile keeps function names and lines:
 
 ```bash
 npx esbuild bench.ts --bundle --platform=node --format=esm --outfile=/tmp/bench.mjs
@@ -675,25 +675,82 @@ console.log(((performance.now() - t0) / 200).toFixed(2), 'ms a frame');
 - **Same pixels**: run the same runners (every role, both builds, every level, gun, katana, bare
   hands, both maps) and the own body, save every float to a file, change the code, run again and
   compare. A pure refactor must match exactly (worst difference 0).
-- **In the browser**: the dev server in the browser pane (`preview_start`), a local game with bots
-  (`?map=highline&bots=8&mode=local`), then count `requestAnimationFrame` over 8 s. The pane, and
-  the app's window, must be showing: hidden, it runs at 1 frame a second or less and the numbers
-  mean nothing. A steadier measure of the JavaScript alone: in the page's console, import the
-  modules through Vite (`import('/@fs/<repo>/src/client/soldier/draw.ts')`) and time the frame above,
-  in a page reloaded for it (what ran in it before changes what V8 compiled).
-- **The GPU's time**: before the game starts, wrap `HTMLCanvasElement.prototype.getContext` to
-  keep the first `webgl2` context and its `EXT_disjoint_timer_query_webgl2`, and wrap
-  `requestAnimationFrame` so each callback runs between `beginQuery(TIME_ELAPSED_EXT)` and
-  `endQuery`; read the queries back when `QUERY_RESULT_AVAILABLE`, skipping any while
-  `GPU_DISJOINT_EXT` is set. The same wrapper times each callback on the CPU.
+- **Guards in CI, no GPU**: `src/client/perf/vertices.data.ts` pins the vertices of every map's
+  scenery and every role's runner by level (`scenery.test.ts`, `runners.test.ts`); a change that
+  moves them edits the table on purpose and says why. `npm run lint:glsl-loops` fails on a shader
+  loop whose bound is not a compile-time constant (the 28 ms of #612); the skinning loop in
+  `render/shader/vert.ts`, bounded by the skin texture, is its one known exception, to measure.
 
-- **The GPU at fixed views**: a scratch page in `demo/` (not committed) that builds the map, puts
-  runners where you want them (three at 3 m in front of the camera for a close fight), freezes
-  `performance.now` and `Date.now`, and draws each view some 90 frames under the timer above; take
-  each view's median past its first 20. Alternate the views (A, B, A, B): the GPU is shared with the
-  rest of the Mac and one run of a view can be off by tens of milliseconds. Wrap
-  `WebGL2RenderingContext.prototype.shaderSource` to rewrite the shader by a URL parameter, to take
-  out one part at a time and find what costs.
+### `npm run perf`: the browser measure
+
+One harness measures a frame in a real match (`scripts/perf/`, the page `demo/perf.html`; it reuses
+`scripts/shots/`' Chrome, servers and reference builds). It replaces the scratch pages and scripts
+earlier sessions wrote each time.
+
+- **What it plays.** A local CTF room of nine, the own player and one marine, ninja, xenomorph and
+  hunter a side (the astronaut where the map has helmets), whose bots play on. The page owns the room:
+  it holds the own player at a fixed spot by writing his state into each snapshot the host encodes, and
+  turns his look to the spot's with the mouse events the game reads. The camera is therefore the game's
+  own (its field of view, its hands, its bob), and the bundle carries no hook. The pointer lock is
+  faked, so no pause menu draws.
+- **What it measures**, per spot, from `requestAnimationFrame` callbacks wrapped before the game runs
+  (`demo/perf-probe.ts`): the JavaScript time of the frame (median, p95, p99), the GPU time from
+  `EXT_disjoint_timer_query_webgl2` (a frame the GPU disturbed is left out), draw calls and vertices (a
+  wrapper on `drawArrays` and `drawElements`, instanced ones included) and the long frames (more than
+  20 ms from the one before). The first 20 frames of a spot are dropped. It also gives the first draw
+  of each map (from `tinyFps()` to the first frame drawn).
+- **Spots.** Four a map, from `perf` in `scripts/shots/cameras/<map>.mjs`: `base` (the camp), `busy`
+  (where the bots meet), `heavy` (the widest view) and `close` (five runners in a row 3 m before the
+  camera, one of each class the map offers in turn, so every class is there but only the astronaut on
+  Tranquility, which has no marine or ninja). All of one map's spots are visited in one page load. Like
+  the other cameras, they are fixed: never moved to flatter a result; add one under a new name.
+- **One-off events**, at the end of each visit, from the same match: a weapon switch (the wheel), a kill
+  (the own player puts a bot down), the own death (his body and the kill camera). The cost is the worst
+  CPU and GPU frame within 3 frames of the event. A glory kill cannot be started on cue (it needs the
+  ninja bots to catch a foe at low health): the page marks the first one it sees under a recording, and
+  the report has no figure for it when none happened.
+- **Why headed.** Headless Chrome never resolves the timer queries, and its `requestAnimationFrame` stalls
+  (CVDisplayLink fails): the harness opens a real window (`--use-angle=metal`, its own profile,
+  `--mute-audio`, `--window-position=0,0`, Retina scale 2, the background throttles off). It says so first:
+  a window will appear. It refuses to run on battery (`pmset -g batt` must say `AC Power`), re-runs itself
+  under `caffeinate -dimsu`, runs one Chrome and one Vite at a time and kills both at the end, whatever
+  happens. Every CDP wait has a watchdog.
+- **Rounds.** One warm-up round, discarded, then two alternated rounds of 10 s a spot (base, branch, base,
+  branch), as in the next section; a third round of a map when its rounds disagree by more than 0.5 ms, and
+  a run that sat at 30 fps is redone once.
+- **Base.** `--ref <sha>` builds that commit's page once (a cached worktree build, like `npm run shots`)
+  and alternates it with the branch. Its numbers are kept in
+  `.perf/cache/<sha>-<machine>-<map.spot>-<secs>.json` (git-ignored) and reused while the sha and the
+  run length do not change; `--no-cache` measures it again.
+- **Report.** `.perf/<stamp>/report.json` and a table, a row a spot: CPU median and p99, GPU median, draws,
+  vertices, long frames, the change against the base, and `!` when the change is more than twice the
+  spread of the rounds (or 0.05 ms). `--quick` keeps the map the diff touches and its two worst spots.
+
+```bash
+npm run perf -- --list                                   # the spots, and their levels of detail
+npm run perf -- --maps highline --ref origin/master      # a map against master
+npm run perf -- --quick --ref origin/master              # the touched map, two spots
+```
+
+**Targeted runs** (`--target`): to test a detail in situation, close up and far away.
+
+- A **character** (`ninja`, `marine`, `hunter`, `xeno`, `astronaut`) is held on a map (`--map`, Highline
+  by default) before the map's `close` camera, the others playing on: `close` 3 m (level 3), `near` 9 m
+  (level 1), `far` 40 m (level 0) and `crowd` (eight of him, 6 to 9.5 m, level 1). The levels are the
+  runner's: `d < 4` is 3, `d < 10` is 1, else 0 (`src/client/render/fill.ts`, `[NEAR, CLOSE]` in
+  `render/constants.ts`); the report names each spot's level and `perf.test.mjs` reads the constants from
+  the source. `npm run perf -- --target ninja --map landfall --ref origin/master` measures a ninja change.
+- A **map detail** is a point (`--at x,y,z`, a floor point; `--look x,y,z` or `--yaw <rad>` says which way
+  the cameras face, `--yaw 0` toward -z by default): `close` 3 m, `near` 15 m, `far` 60 m (or 10 m past
+  the scenery's switch distance), `over` (45 m up, 35 m back). The scenery's level is Highline's
+  `DETAIL_NEAR` (50 m: fine pieces within it, stand-ins past it, `render/detail/`); the other maps have
+  one level, and the report says so. `npm run perf -- --target highline --at 10,26,200 --ref origin/master`.
+  `--cams a,b` measures named cameras of the target map instead.
+
+Not measured: a glory kill on cue (above), and astronaut spots on a map without helmets. The `heavy` and
+`busy` cameras of Tranquility and Seraphfall were picked from the maps' documents, not from a profile: the
+first real runs should be checked against the shots harness and moved to the costliest views by adding
+cameras under new names.
 
 ### Keep the Mac awake, and how many rounds
 

@@ -74,7 +74,10 @@ const main = async () => {
   // A played move (demo/shots.ts `move`): the runner in the pose-report yard, the physics running.
   const target =
     base && (o.move || o.mode)
-      ? { ...base, page: { ...base.page, ...(o.move && { move: o.move }), ...(o.mode && { mode: o.mode }) } }
+      ? {
+          ...base,
+          page: { ...base.page, ...(o.move && { move: o.move }), ...(o.mode && { mode: o.mode }) },
+        }
       : base;
   if (!target) {
     throw new Error(`unknown target ${o.target}; known: ${Object.keys(TARGETS).join(', ')}`);

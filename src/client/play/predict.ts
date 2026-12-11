@@ -8,6 +8,8 @@
 // The rovers his steps meet (the bodies he walks into, the fleet the predicted ones stop on) are
 // the latest snapshot's, with the predicted ones in their place: exact while they stand still.
 // So are the other players he bumps into (physics/crowd.ts).
+// A bump (tackle.ts) is the host's, on the enemies as the own player drew them at the input's view
+// tick; his own brake is predicted on the same drawn enemies, so the hit does not snap him back.
 import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
 import { FFA } from '../../shared/deathmatch';
 import { step } from '../../shared/gun';
@@ -19,6 +21,7 @@ import { drive } from '../../shared/rover/drive';
 import { park } from '../../shared/rover/park';
 import { ride, seat } from '../../shared/rover/seats';
 import { skid, solid } from '../../shared/rover/geometry';
+import { brake, bumpable, ramming, reaches } from '../../shared/tackle';
 import { EV, MODE, NOBODY } from '../../shared/types';
 import type { Input, PlayerState, Rover, SnapPlayer, Snapshot } from '../../shared/types';
 import type { World } from '../../shared/world';
@@ -29,7 +32,7 @@ export interface Predictor {
    * The own player id and team, from the roster. Snapshots before it are only used for the others.
    * The team picks the spawn a fall puts the player back at, the role (ROLE) the kit of the steps.
    */
-  you(id: number, team?: number, role?: number): void;
+  you(id: number, team?: number, role?: number, teams?: ReadonlyMap<number, number>): void;
   /**
    * One local step: gives the input the next seq, rounds its yaw and pitch to the wire, moves the
    * own player with it, keeps it for replay, and returns it for the caller to send (the very
@@ -141,6 +144,10 @@ export const createPredictor = (world: World): Predictor => {
   let id: number | undefined;
   let team = 0;
   let kit = kitOf(undefined, world.def);
+  /** Every player's team, from the roster: who is an enemy to bump. */
+  let teams: ReadonlyMap<number, number> = new Map();
+  /** The enemies each pending input was made against, as drawn at its view tick (bumped()). */
+  const drawn = new WeakMap<Input, PlayerState[]>();
   let seq = 0;
   let pending: Input[] = [];
   /** The own player after the last step, and before it. */
@@ -192,6 +199,10 @@ export const createPredictor = (world: World): Predictor => {
       }
     } else {
       step(own!, i, world, team, armed, solids(own!), kit);
+      // The host's bump after the step (Room.tackle()): his side of it, the brake.
+      if (!kit.xeno && ramming(own!) && drawn.get(i)?.some(s => reaches(own!, s))) {
+        brake(own!);
+      }
     }
   };
   const driving = (): boolean => !!car && own?.mode === MODE.RIDE && car.driver === id;
@@ -226,6 +237,33 @@ export const createPredictor = (world: World): Predictor => {
     }
     const { a, b, u } = around(now);
     return (a.s.tick + ((b.s.tick - a.s.tick) & 0xffff) * u) % 0x10000;
+  };
+
+  /**
+   * The enemies who can take a bump as drawn at the host tick `tick` (an input's view): between
+   * the newest snapshot at or before it and the next, as others() draws them.
+   */
+  const foesAt = (tick: number): PlayerState[] => {
+    const last = snaps.at(-1);
+    if (!last) {
+      return [];
+    }
+    const since = (s: Snapshot) => (((tick - s.tick) % 0x10000) + 0x10000) % 0x10000;
+    let k = 0;
+    while (k + 1 < snaps.length && since(snaps[k + 1].s) < 0x8000) {
+      k++;
+    }
+    const [a, b] = [snaps[k].s, (snaps[k + 1] ?? snaps[k]).s];
+    const span = (b.tick - a.tick) & 0xffff;
+    const u = span ? Math.max(0, Math.min(1, since(a) / span)) : 0;
+    return last.s.players
+      .filter(p => p.id !== id && teams.has(p.id) && teams.get(p.id) !== team)
+      .map(p => {
+        const pa = a.players.find(q => q.id === p.id);
+        const pb = b.players.find(q => q.id === p.id);
+        return pa && pb ? lerp(state(pa), state(pb), u) : state(pb ?? pa ?? p);
+      })
+      .filter(bumpable);
   };
 
   const others = (now: number): PlayerState[] => {
@@ -310,14 +348,17 @@ export const createPredictor = (world: World): Predictor => {
   };
 
   return {
-    you: (n, t = 0, role) => {
-      [id, team, kit] = [n, t, kitOf(role, world.def)];
+    you: (n, t = 0, role, all = new Map()) => {
+      [id, team, kit, teams] = [n, t, kitOf(role, world.def), all];
     },
 
     step: (i, now, displayed = now === undefined ? undefined : view(now)) => {
       const input = onWire({ ...i, seq, view: displayed });
       seq = (seq + 1) & 0xffff;
       pending.push(input);
+      if (input.view !== undefined) {
+        drawn.set(input, foesAt(input.view));
+      }
       if (pending.length > MAX_PENDING) {
         pending.shift();
       }

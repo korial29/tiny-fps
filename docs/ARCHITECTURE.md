@@ -49,7 +49,11 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
 - `src/shared/tackle.ts`: The two tests of the tackle: `tackling()` (a slide, or
   the burst of a dash) and `reaches()` (two cylinders overlap with
   `TACKLE_REACH` on top). The room applies them; `stumble()` (`physics.ts`) is
-  the effect
+  the effect. The bump (2026-12-11) is the same blow on an enemy with no flag:
+  `ramming()`, `bumpable()` and `brake()` (the charger cut to `BUMP_SPEED`, his
+  next bump `BUMP_COOLDOWN` away in `ram`); the one bumped staggers with `bump`
+  set, his hands stopped (`gun.ts`). The charger's client predicts its brake on
+  the enemies as drawn at the input's view tick (`play/predict.ts`)
 - `src/shared/blade.ts`: The electric katana, the host's rule: `cutOf()` (the
   cut the keys give), `strike()` (the enemies a cut hits: reach, arc with the
   body's angular radius, heights, no brush between the chests) `knock()` (the

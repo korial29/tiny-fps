@@ -21,6 +21,8 @@ import { createVault } from './vault';
 import type { Vault } from './vault';
 import { createLedge } from './ledge';
 import type { Ledge } from './ledge';
+import { createStagger } from './stagger';
+import type { Stagger } from './stagger';
 
 /** What createGait keeps between frames, in one object made once: update, reach and build take it as `me` (the closure they were cut from). */
 export interface State {
@@ -93,6 +95,8 @@ export interface State {
   vault: Vault;
   /** The ledge's grab, hang and climb, if any (ledge.ts). */
   ledge: Ledge;
+  /** A bump's stagger on his feet, if any (stagger.ts). */
+  stagger: Stagger;
   /** The wall-run's entry under way (clip/wallrun.ts ENTRY): its play head from the first foot on the wall. */
   wallIn: Cue;
   /** The last update's world and floor, which keep the feet over it after every clip (floor.ts). */
@@ -239,6 +243,7 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
     land: createLand(),
     vault: createVault(),
     ledge: createLedge(),
+    stagger: createStagger(),
     wallIn: cue(),
     world: undefined,
     floor: undefined,

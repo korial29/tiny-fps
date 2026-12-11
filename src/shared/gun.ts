@@ -170,6 +170,8 @@ const act = (
   p.hot = !!p.hot && p.heat > HEAT_LOCK;
   p.zapping = false;
   p.zap = !!p.stun && !!p.zap;
+  p.bump = !!p.stun && !!p.bump;
+  p.ram = Math.max(0, (p.ram ?? 0) - 1);
   wait(p);
   if (down || locked) {
     p.burst = 0;
@@ -217,6 +219,15 @@ const act = (
   // thrown as before; the xenomorph has no weapon to put away (beast()).
   stowOn(p);
   const away = busy || holstered(p);
+  // 2026-12-11, the user: the bump. While a bump's stumble runs his hands stop: no shot, reload,
+  // swing, switch of weapon, throw or charge. A charge, a swing, a burst, a volley and a throw
+  // under way are dropped; a reload under way waits; FIRE held starts afresh once it is over.
+  if (p.bump) {
+    // `charge` and `burst` hold the ninja's throw too (dropThrow()).
+    [p.charge, p.swing, p.heavy, p.burst] = [0, 0, false, 0];
+    unload(p);
+    return STRIKE.NONE;
+  }
   // The katana's swing runs down, but stays at the top of a cut's wind-up while FIRE is held there:
   // a charge. Let go after HEAVY_TAP, the rest of the cut is the heavy release, its own timer; busy
   // hands or the end of the match drop the charge and the cut goes on.

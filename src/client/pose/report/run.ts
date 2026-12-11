@@ -118,7 +118,9 @@ const holding = (p: PlayerState, r: Runner, role: number): Context => {
     p.flaked ||
     p.rocketed ||
     (p.rifled && role !== ROLE.HUNTER && role !== ROLE.NINJA);
-  const busy = !!p.down || floored(p) || p.mode == MODE.RIDE || !!p.wield;
+  // Bumped, the left hand lets go of the grip by design (gait/stagger.ts).
+  const busy =
+    !!p.down || floored(p) || p.mode == MODE.RIDE || !!p.wield || (!!p.bump && p.stun > 0);
   const held = long && !busy && r.stow < 0.01 && swapOf(p) < 0;
   const floor = support(p);
   return held ? { floor, fore: kindOf(p), gun: kindOf(p) } : { floor };
@@ -168,6 +170,7 @@ export const replay = (
     let ev = 0;
     for (; tick < ((i + 1) * TICK_HZ) / fps - 1e-9; tick++) {
       step(p, onWire({ keys: m.keys(tick), yaw: m.yaw, pitch: 0, seq: 0 }), yard, 0, [], kit);
+      m.host?.(tick, p);
       ev |= p.ev;
     }
     p.ev = ev;

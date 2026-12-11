@@ -43,5 +43,6 @@ export const createGait = (bow = BOW, kind = 0, fidgets = bow > 0, own = false):
     land: me.land,
     vault: me.vault,
     ledge: me.ledge,
+    stagger: me.stagger,
   };
 };

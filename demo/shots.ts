@@ -46,6 +46,7 @@ import { onWire } from '../src/shared/protocol/input';
 import { step as weapon } from '../src/shared/gun';
 import { KEY } from '../src/shared/types';
 import { createSway } from '../src/client/play/sway/sway';
+import { createEffects } from '../src/client/play/effects';
 import { tumbling } from '../src/client/ninja/bomb/fuse';
 import { createRocketFx } from '../src/client/rocket/fx';
 
@@ -64,7 +65,16 @@ type Cam =
       };
     }
   | { eye: Vec3; at: Vec3; fov: number }
-  | { fp: { pitch: number; fov: number; turn?: boolean; sway?: boolean; aim?: [number, number] } };
+  | {
+      fp: {
+        pitch: number;
+        fov: number;
+        turn?: boolean;
+        sway?: boolean;
+        aim?: [number, number];
+        feel?: boolean;
+      };
+    };
 /** A bomb in flight before the camera (Cam's `fly`), and PlayerState fields set `then[0]` seconds after the reset (`then`). */
 type Fly = { fly?: Vec3; then?: [number, Record<string, number | boolean>] };
 type Config = {
@@ -137,10 +147,14 @@ let [turnedYaw, turnedPitch, since] = [0, 0, 0];
 /** Seconds since the reset, for a camera's `then`. */
 let elapsed = 0;
 let sway = createSway();
+/** The camera's feel (play/effects.ts) for an fp camera with `feel`, and the stumble it last saw. */
+let feel = createEffects();
+let stunned = 0;
 /** His own body, for a first-person camera, made at the first. */
 let own: ReturnType<typeof arms.createBody> | undefined;
 const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   [turnedYaw, turnedPitch, since, sway, elapsed] = [0, 0, 0, createSway(), 0];
+  [feel, stunned] = [createEffects(), 0];
   if (role === undefined) {
     return;
   }
@@ -215,6 +229,7 @@ const advance = () => {
   for (; tick < frames * TICK_HZ * dt - 1e-9; tick++) {
     const keys = played.keys(tick);
     physics(me, onWire({ keys, yaw: played.yaw, pitch: 0, seq: 0 }), world, 0, [], KITS[role!]);
+    played.host?.(tick, me);
     ev |= me.ev;
   }
   me.ev = ev;
@@ -251,6 +266,7 @@ const step = (cam: Cam & Fly) => {
   let pitch: number;
   let fov: number;
   let hand: [number, number, number] = [0, 0, 0];
+  let roll = 0;
   if ('orbit' in cam) {
     if (!me) {
       throw new Error('an orbit camera needs a role');
@@ -292,7 +308,19 @@ const step = (cam: Cam & Fly) => {
     if (cam.fp.sway !== false) {
       sway.update(dt, look, pitch);
     }
-    hand = sway.hand;
+    // With the feel on, the hands are its own (its sway, and a bump's dip).
+    hand = cam.fp.feel ? feel.hand : sway.hand;
+    if (cam.fp.feel) {
+      // The camera's feel as a match runs it (play/frame/feel.ts), and the jolt net.ts gives the
+      // own player at a tackle's beat: a stumble that starts (a bump's is the feel's own).
+      if (me.stun > stunned && !me.bump) {
+        feel.jolt();
+      }
+      stunned = me.stun;
+      feel.update(me, 0, dt, undefined, own.phase, [look, pitch]);
+      eye[1] += feel.dy;
+      [look, pitch, roll] = [look + feel.yaw, pitch + feel.pitch, feel.roll];
+    }
     // The eye turned alone: the body is drawn at the look plus `hand`, so it takes the turn back.
     const [ay, ap] = (cam.fp.aim ?? [0, 0]).map(d => (d * Math.PI) / 180);
     [look, pitch, hand] = [look + ay, pitch + ap, [hand[0] - ay, hand[1] - ap, hand[2]]];
@@ -310,7 +338,7 @@ const step = (cam: Cam & Fly) => {
     pitch,
     me && !first ? [me] : [],
     colors,
-    { fov: fov - 70, roll: 0, lines: 0, hand } as never,
+    { fov: fov - 70, roll, lines: 0, hand } as never,
     [],
     first ? own : undefined,
     undefined,

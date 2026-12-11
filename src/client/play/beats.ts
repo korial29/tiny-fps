@@ -17,8 +17,12 @@ export type Beat =
   | { kind: 'return'; flag: number }
   | { kind: 'capture'; team: number }
   | { kind: 'start' }
-  /** Player `who` was tackled by player `by`, at `at` (the middle of his body in the snapshot); `hook`: caught by his kusarigama's chain. */
-  | { kind: 'tackle'; who: number; by: number; at: Vec3; hook?: boolean }
+  /**
+   * Player `who` was tackled by player `by`, at `at` (the middle of his body in the snapshot);
+   * `hook`: caught by his kusarigama's chain; `bump`: bumped with no flag (tackle.ts), thrown the
+   * way his `vx`, `vz` go in the snapshot.
+   */
+  | { kind: 'tackle'; who: number; by: number; at: Vec3; hook?: boolean; bump?: boolean }
   /** Player `who` was shocked by the katana of player `by`: a stumble with `zap` set. */
   | { kind: 'shock'; who: number; by: number; at: Vec3 }
   /** The orbital station's mission (station.ts): `team` armed it, an enemy of it cancelled it, its lasers struck. */
@@ -76,6 +80,7 @@ export const beats = (a: Snapshot | undefined, b: Snapshot): Beat[] => {
         by: p.by,
         at: [p.x, p.y + 1, p.z],
         ...(!p.zap && b.balls?.some(o => o.power === HOOKED && o.by === p.by) && { hook: true }),
+        ...(p.bump && { bump: true }),
       });
     }
   }
@@ -124,7 +129,10 @@ export const say = (
       return { team: beat.team, text: `${TEAM_NAME[beat.team]} scored` };
     case 'tackle':
       return beat.by === me.id
-        ? { team: me.team, text: `${beat.hook ? 'Hooked' : 'Tackled'} ${name(beat.who)}!` }
+        ? {
+            team: me.team,
+            text: `${beat.hook ? 'Hooked' : beat.bump ? 'Bumped' : 'Tackled'} ${name(beat.who)}!`,
+          }
         : undefined;
     case 'shock':
       return undefined;

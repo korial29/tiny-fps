@@ -1,10 +1,20 @@
 // The tackle, the host's rule: a dash or a slide into an enemy carrier. These are the two tests;
 // the room asks them of the tackler's input, against the carriers as the tackler drew them
 // (rewind), and applies the result with `stumble()` (physics.ts) and `Room.drop()`.
-import { DASH_COOLDOWN, DASH_TICKS, TACKLE_REACH } from './constants/movement';
+// The bump is the same blow on an enemy with no flag (2026-12-11, the user: the bump): he
+// staggers with his hands stopped (`bump`), and the charger is braked (`brake()`). The host
+// decides it; the charger's client brakes on the enemies as it drew them (play/predict.ts).
+import {
+  BUMP_COOLDOWN,
+  BUMP_SPEED,
+  DASH_COOLDOWN,
+  DASH_TICKS,
+  TACKLE_REACH,
+} from './constants/movement';
 import { GLORY_ARC, GLORY_HP, GLORY_REACH } from './constants/health';
 import { PLAYER_H, PLAYER_R } from './constants/core';
 import { forward, heightOf } from './physics';
+import { f32 } from './physics/maths';
 import { MODE } from './types';
 import type { PlayerState } from './types';
 import { hidden } from './world';
@@ -13,6 +23,35 @@ import type { World } from './world';
 /** Whether the player's body is a weapon: in a slide, or in the burst of a dash. */
 export const tackling = (p: PlayerState): boolean =>
   p.mode === MODE.SLIDE || p.dash > DASH_COOLDOWN - DASH_TICKS;
+
+/**
+ * Whether `p` may bump an enemy now: in a dash's burst or a slide, up, in no lock, not seated, and
+ * BUMP_COOLDOWN past his last bump. Not for a xenomorph: its dash pounces (pouncing()).
+ */
+export const ramming = (p: PlayerState): boolean =>
+  tackling(p) && !p.down && !p.lock && p.mode !== MODE.RIDE && !(p.ram ?? 0);
+
+/**
+ * Whether the enemy `q`, as the charger drew him, takes a bump: up, in no lock (a glory kill, an
+ * execution, a saber lock), not seated, with no flag (that one is tackled) and not already
+ * stumbling (a tackle, a shock, a hook or a bump runs its course).
+ */
+export const bumpable = (q: PlayerState): boolean =>
+  !q.down && !q.lock && q.mode !== MODE.RIDE && !q.laden && !q.stun;
+
+/**
+ * The charger's side of a bump: the dash's burst ends, his speed on the floor plane drops to
+ * BUMP_SPEED at most, and he waits BUMP_COOLDOWN to bump again. The host and the charger's
+ * prediction both call it after his step, so both see the same float32 state.
+ */
+export const brake = (p: PlayerState): void => {
+  p.dash = Math.min(p.dash, DASH_COOLDOWN - DASH_TICKS);
+  const v = Math.hypot(p.vx, p.vz);
+  if (v > BUMP_SPEED) {
+    [p.vx, p.vz] = [f32((p.vx * BUMP_SPEED) / v), f32((p.vz * BUMP_SPEED) / v)];
+  }
+  p.ram = BUMP_COOLDOWN;
+};
 
 /**
  * Whether a xenomorph is in the strike of its pounce: the burst of a dash. Only for a xenomorph:

@@ -2,7 +2,9 @@
 // held each tick. The physics then does the move as in a match; the report reads its frames.
 import { RUN_SPEED } from '../../../shared/constants/core';
 import { SPRINT_SPEED } from '../../../shared/constants/movement';
+import { stumble } from '../../../shared/physics';
 import { KEY } from '../../../shared/types';
+import type { PlayerState } from '../../../shared/types';
 
 const { FORWARD, BACK, RIGHT, JUMP, SPRINT, CROUCH } = KEY;
 
@@ -19,7 +21,23 @@ export interface Move {
   speed: number;
   /** The keys held at the physics tick `k` (from 0). */
   keys: (k: number) => number;
+  /** What the host does to him after the physics tick `k`, beside his keys (a bump). */
+  host?: (k: number, p: PlayerState) => void;
 }
+
+/**
+ * The host's bump (room/harm.ts bump()) at tick `at`: the stumble thrown along (dx, dz), his hands
+ * stopped. The charger is left out: only the one bumped is watched.
+ */
+const bumped =
+  (at: number, dx: number, dz: number) =>
+  (k: number, p: PlayerState): void => {
+    if (k == at) {
+      stumble(p, dx, dz);
+      p.zap = false;
+      p.bump = true;
+    }
+  };
 
 const hold = (keys: number) => (): number => keys;
 
@@ -68,6 +86,18 @@ export const MOVES: Record<string, Move> = {
     yaw: EAST,
     speed: RUN_SPEED,
     keys: hold(FORWARD | CROUCH),
+  },
+  // Stood facing north, bumped by an enemy's dash from his left (thrown east, to his right), then
+  // from behind (thrown north, ahead of him), 1.5 s in (a weapon drawn in his own view by then):
+  // the stagger on his feet (gait/stagger.ts).
+  bump: { secs: 2.5, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0), host: bumped(90, 1, 0) },
+  bumpback: {
+    secs: 2.5,
+    at: [0, 0, 40],
+    yaw: NORTH,
+    speed: 0,
+    keys: hold(0),
+    host: bumped(90, 0, -1),
   },
   // The same drop with no crouch: the hard landing (MODE.HARD).
   land: { secs: 2.5, at: [157, 5, 0], yaw: EAST, speed: RUN_SPEED, keys: hold(FORWARD) },

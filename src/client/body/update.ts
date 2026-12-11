@@ -99,7 +99,8 @@ export const updateOf =
       plant: Math.max(+(p.mode == MODE.HANG || p.mode == MODE.CLIMB), st.gait.vault.view),
       wall: +(p.mode == MODE.WALLRUN),
       slide: +(p.mode == MODE.SLIDE),
-      stun: +(p.stun > 0),
+      // A bump's stumble keeps the gun in hand, dipped (play/effects.ts): not the reel's.
+      stun: +(p.stun > 0 && !p.bump),
       // Weapons are put away on a wall unless the rail gun's bolt is going out: a hand on the
       // wall, the other swinging with the stride. This also keeps the rifle's left hand from
       // staying locked to its handguard while wall-running.

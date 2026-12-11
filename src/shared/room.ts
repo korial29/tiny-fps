@@ -484,6 +484,7 @@ export class Room {
 
   // The methods that live in src/shared/room/*.ts, on the prototype like the others.
   declare tackle: (typeof harming)['tackle'];
+  declare bump: (typeof harming)['bump'];
   declare pin: (typeof harming)['pin'];
   declare kit: (typeof harming)['kit'];
   declare acid: (typeof harming)['acid'];

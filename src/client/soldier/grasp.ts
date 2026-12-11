@@ -82,14 +82,16 @@ export const grasp = (p: PlayerState, seat?: Seat, hunter = false): number[] => 
           : armed
             ? 0.75 + 0.15 * pace
             : 1;
+  // Bumped, the left hand lets go of the grip and opens for balance (gait/stagger.ts).
+  const bumped = !!p.bump && p.stun > 0;
   if (p.wield) {
-    return [0.9, 0.9];
+    return [bumped ? free : 0.9, 0.9];
   }
   if ((p.rifled || p.flaked || p.rocketed || p.railed) && !stowed(p)) {
     // A long gun's grips in an opener hand (LONG_CURL); not the Hunter's, whose disc and cannon
     // only borrow these flags.
     const round = hunter ? 0.9 : curlOf(kindOf(p));
-    return [p.rifled || p.flaked ? RIFLE_CURL : round, round];
+    return [bumped ? free : p.rifled || p.flaked ? RIFLE_CURL : round, round];
   }
   // In a swap the left hand brings the new battery up from the pouch.
   return [

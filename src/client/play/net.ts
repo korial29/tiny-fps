@@ -205,8 +205,11 @@ export const createNet = (
           }
           if (beat.kind == 'tackle') {
             // The own player tackled, or was: the camera answers.
+            // A bump's jolt is the stagger's, smaller (effects.ts).
             if (beat.who == st.you.id) {
-              fx.jolt();
+              if (!beat.bump) {
+                fx.jolt();
+              }
             } else if (beat.by == st.you.id) {
               fx.punch();
             }
@@ -286,7 +289,7 @@ export const createNet = (
         role: roleOf(own?.role, world.def),
       };
       hud.wear(build, st.worn, offered(world.def));
-      predictor.you(st.you.id, st.you.team, own?.role);
+      predictor.you(st.you.id, st.you.team, own?.role, st.teams);
       const kit = kitOf(own?.role, world.def);
       st.rackSet = rackSetOf(kit);
       const weapon = kit.katana ? WEAPON.BLADE : WEAPON.GUN;

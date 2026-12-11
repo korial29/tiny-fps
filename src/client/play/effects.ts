@@ -21,6 +21,8 @@ import { sink, sinkOn } from '../clip/sink';
 import { ledgeEye, ledgeEyeOn } from '../clip/ledge-eye';
 import { EYE_DIP, EYE_DROP, EYE_LEAN, EYE_RATE, EYE_TICKS } from '../clip/vault';
 import { createSway } from './sway/sway';
+import { balanceOf, createStagger, staggerOn } from '../gait/stagger';
+import { VIEW_DIP, VIEW_JOLT } from '../gait/data/stagger';
 
 /** What happened in the live steps since the last frame: predictor.events(). */
 export interface Hit {
@@ -286,6 +288,8 @@ export const createEffects = (): Effects => {
   const kick = [0, 0, 0];
   let kside = 0;
   const sway = createSway();
+  /** A bump's stagger of the own player (gait/stagger.ts): the look's jolt and the weapon's dip. */
+  const bumped = createStagger();
 
   const fx: Effects = {
     dy: 0,
@@ -382,6 +386,21 @@ export const createEffects = (): Effects => {
 
     update(me, keys, dt, hit = { ev: 0, fall: 0 }, phase, look) {
       sway.update(dt, me && look?.[0], me && look?.[1]);
+      // Bumped: a small kick of the look along the push, the weapon dipped away and back as the
+      // body staggers (the user, 2026-12-11: no nausea, so no reel).
+      const stunWas = bumped.stun;
+      if (me) {
+        staggerOn(bumped, me, me.yaw, dt);
+      }
+      if (me?.bump && me.stun > stunWas) {
+        r[1] += VIEW_JOLT[0] * bumped.r;
+        p[1] -= VIEW_JOLT[1] * bumped.a;
+        y[1] += VIEW_JOLT[2];
+      }
+      const dipped = dt > 0 ? balanceOf(bumped) : 0;
+      sway.hand[0] -= VIEW_DIP[1] * bumped.r * dipped;
+      sway.hand[1] -= VIEW_DIP[0] * dipped;
+      sway.hand[2] += VIEW_DIP[2] * bumped.r * dipped;
       const ease = (rate: number) => Math.min(1, dt * rate);
       const v = me ? speedOf(me) : 0;
 
@@ -490,7 +509,7 @@ export const createEffects = (): Effects => {
       const lie = Math.max(fx.lie, fall);
       // Stumbling: the view reels, in and out of balance as long as the timer runs.
       reel += dt * REEL[2];
-      const stun = me ? Math.min(1, me.stun / STUMBLE_TICKS) : 0;
+      const stun = me && !me.bump ? Math.min(1, me.stun / STUMBLE_TICKS) : 0;
       const want = me ? eyeHeight(me) : 0;
       h = me ? (h === undefined ? want : h + (want - h) * ease(14)) : undefined;
       fx.dy =

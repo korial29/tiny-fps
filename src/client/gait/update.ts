@@ -31,6 +31,8 @@ import {
   YAW,
 } from './constants';
 import { checks, fidget } from './fidget';
+import { balanceOf, staggerOn } from './stagger';
+import { STAGGER_CADENCE } from './data/stagger';
 import { leapOn } from './leap';
 import { landOn } from './land';
 import { vaultOn } from './vault';
@@ -151,7 +153,8 @@ export const update = (
     p.mode == MODE.HANG,
     p.mode == MODE.CLIMB || (!me.own && standing(me.ledge)),
     p.mode == MODE.SLIDE,
-    p.stun > 0,
+    // A bump's stumble is its stagger's (stagger.ts), not the reel.
+    p.stun > 0 && !p.bump,
     me.flip && Math.sqrt(Math.sin(Math.PI * me.flip)),
   ].forEach((g, i) => set(W + 2 * i, +g, 12));
   // Floored by an arc, he lies as one down, falling faster.
@@ -183,7 +186,8 @@ export const update = (
   const right = vx * yc - vz * ys;
   const run = Math.sign(ahead) * clamp((Math.abs(ahead) - 1.5) * 0.028, 0, 0.22);
   // A stumble throws the trunk itself (KA, KR).
-  const firm = 1 - me.sp[W + 2 * MOVE.STUN];
+  // So does a bump's stagger (stagger.ts): he is not leaning into a run that way.
+  const firm = 1 - Math.max(me.sp[W + 2 * MOVE.STUN], Math.min(1, balanceOf(me.stagger)));
   const lean = (ahead > 0 ? run : run / 2) + firm * clamp(-(ax * ys + az * yc) * 0.014, -0.3, 0.3);
   const bank = firm * clamp(0.3 * Math.atan((az * ys - ax * yc) / 9.8), -0.4, 0.4);
   if (me.fresh) {
@@ -242,8 +246,9 @@ export const update = (
   }
   // The push of a tackle in the body's frame, taken off the velocity as it lands and eased out as it slides away.
   const [kc, ks] = [Math.cos(me.yaw), Math.sin(me.yaw)];
-  set(KA, p.stun > 0 ? clamp(-(p.vx * ks + p.vz * kc) / 4.2, -1, 1) : 0, 18);
-  set(KR, p.stun > 0 ? clamp((p.vx * kc - p.vz * ks) / 4.2, -1, 1) : 0, 18);
+  staggerOn(me.stagger, p, me.yaw, me.fresh ? 0 : dt);
+  set(KA, p.stun > 0 && !p.bump ? clamp(-(p.vx * ks + p.vz * kc) / 4.2, -1, 1) : 0, 18);
+  set(KR, p.stun > 0 && !p.bump ? clamp((p.vx * kc - p.vz * ks) / 4.2, -1, 1) : 0, 18);
   [me.look, me.pitch, me.at] = [p.yaw, p.pitch, [p.x, p.y, p.z]];
 
   // The stride's numbers at this speed.
@@ -269,7 +274,7 @@ export const update = (
     : me.P.f *
       me.who[0] *
       (0.35 + 0.65 * clamp(me.v / 1.4)) *
-      (1 + 0.5 * sw(MOVE.STUN)) *
+      (1 + 0.5 * sw(MOVE.STUN) + STAGGER_CADENCE * balanceOf(me.stagger)) *
       (1 + 0.3 * me.odd);
   me.duty = clamp((me.P.s * cadence) / Math.max(me.v, 0.1), 0.2, 0.62);
   const [rx, rz] = [Math.cos(me.yaw), -Math.sin(me.yaw)];

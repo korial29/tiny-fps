@@ -769,3 +769,41 @@ cameras under new names.
   in runs of 10 s. Add a third round only when the two disagree by more than 0.5 ms, or when a run
   sticks at 30 fps (redo it: something put the Mac to sleep). Runs shorter than 10 s have not been
   checked for the same agreement yet.
+
+## The game server
+
+The hosted server (Render's free plan: Frankfurt, about 0.1 CPU) steps each room at `TICK_HZ` (60 Hz)
+and sends a snapshot every `SNAP_EVERY` ticks. A tick that passes 16.7 ms makes `Room.start()` run
+several in one timer call: the snapshots then leave in bursts and the others stutter.
+
+### How to read it
+
+`GET /stats` on the server (`https://tiny-fps.onrender.com/stats`, or `http://localhost:8787/stats`)
+answers in JSON, and the server logs one line a room every 60 s (src/server/stats.ts):
+
+- per room (`Room.stats()`, src/shared/room/tickstats.ts), over the last 600 ticks (10 s):
+  `tickP50`, `tickP99`, `tickMax` (ms a tick takes), `lateP99`, `lateMax` (ms the timer was late);
+  since the room was made: `ticks`, `catchUps` (timer calls that ran more than one tick), `dropped`
+  (ticks given up after a stall over `MAX_CATCH_UP`); `snapBytes` (the last snapshot), `humans`,
+  `bots`;
+- for the process: `loopP50`, `loopP99`, `loopMax` (event loop delay, ms), `cpu` (share of one core
+  since the last reading), `rss` (bytes).
+
+The server deploys by hand ("Manual Deploy" in Render's dashboard). Open a fresh room for each
+measure, as the counters add up over a room's life, and play two minutes of real fighting first.
+
+### Render's free plan, 2026-12-11
+
+One human and the rest bots, after #777 and #778:
+
+| Room       | tick p50 | tick p99 | tick max | catch-ups    | dropped | CPU | snapshot |
+| ---------- | -------- | -------- | -------- | ------------ | ------- | --- | -------- |
+| 1 + 3 bots | 0.46 ms  | 1.12 ms  | 1.67 ms  | 75 / 21 016  | 0       | 5 % | 333 B    |
+| 1 + 7 bots | 0.79 ms  | 1.57 ms  | 47.2 ms  | 123 / 13 814 | 0       | 7 % | 661 B    |
+
+The CPU is far from the budget up to 8 players: twice the players cost about 40 % more a tick. The
+47 ms tick was a lone spike (event loop max 38 ms: a garbage collection or a neighbour on the shared
+machine); the 100 ms `INTERP_DELAY` hides a gap under about 77 ms since the others are drawn on the
+host's clock (#777). The user found the match smooth. A snapshot of 8 players is about 20 KB/s per
+client, so delta snapshots are not worth their cost at this size. Measure again with several humans
+on real connections before changing host, the input bank (`INPUT_BURST`) or the interpolation delay.

@@ -90,8 +90,9 @@ export const PARRY_SIDE = 1.2;
  * The saber lock (the user, 2026-11-07, after Jedi Outcast; its rule 2026-12-04): two foes whose
  * cuts strike within LOCK_WINDOW ticks (0.15 s) of each other, each in the other's reach and facing
  * him (within LOCK_FACING radians of his look), lock blades instead of cutting. Neither can cut or
- * walk off until it is settled: each FIRE press pushes, and after LOCK_TICKS (5 s) the one with the
- * most presses wins. The other takes LOCK_HP and the katana's shock; as many each, both are thrown
+ * walk off until it is settled: each FIRE press pushes, and after LOCK_TICKS (2 s; the user,
+ * 2026-12-11: 5 s → 2 s, #715, the bots' locks stalled Seraphfall's flags) the one with the most
+ * presses wins. The other takes LOCK_HP and the katana's shock; as many each, both are thrown
  * apart at LOCK_KNOCK m/s, unharmed. They are drawn together to LOCK_GAP metres,
  * chest to chest (times their mean size). LOCK_LEAD presses ahead fill the HUD's gauge. A side whose ticks are up waits for the
  * other's at most LOCK_WAIT ticks (his inputs may be late). The ticks take 9
@@ -101,7 +102,7 @@ export const LOCK_WINDOW = 9;
 export const LOCK_FACING = 0.9;
 export const LOCK_LEAD = 8;
 export const LOCK_HP = 3;
-export const LOCK_TICKS = 300;
+export const LOCK_TICKS = 120;
 export const LOCK_GAP = 1;
 export const LOCK_KNOCK = 12;
 export const LOCK_WAIT = 30;

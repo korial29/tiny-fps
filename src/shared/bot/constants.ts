@@ -131,3 +131,12 @@ export const PAUSE = 90;
 /** Metres off its flag the ways in are watched from, and radians a guard's look sweeps either side. */
 export const ENTRY = 12;
 export const SWEEP = 0.35;
+
+/**
+ * Saber locks on flag duty (#715): a bot in one of the DUTY roles does not cut where a facing,
+ * armed foe's cut would cross its own (crossing(), blade.ts) and lock both for LOCK_TICKS. It lets
+ * his cut go by and strikes into its recovery; facing one who does not cut, it holds SHY ticks at
+ * most before it cuts all the same.
+ */
+export const DUTY: readonly string[] = ['carry', 'chase', 'escort', 'return'];
+export const SHY = 45;

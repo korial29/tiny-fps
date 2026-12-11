@@ -77,7 +77,9 @@ export class BotGoal extends BotCombat {
       const y = h && floorAt(world, h.x, h.z, h.y + STEP_H);
       return h && [h.x, y! > h.y - HOVER ? y! : h.y, h.z];
     };
+    this.role = undefined;
     if (theirs.state === FLAG.CARRIED && theirs.by === me.id) {
+      this.role = 'carry';
       if (mine.state === FLAG.CARRIED) {
         if (touches(p, home.base)) {
           this.flagWait ||= this.ticks;
@@ -115,6 +117,7 @@ export class BotGoal extends BotCombat {
     const { roles, trouble } =
       s.squad ?? squad(team, [{ ...me, bot: true }, ...others], flags, world);
     const role = roles.get(me.id);
+    this.role = role;
     const enemy = role === 'chase' ? holder(mine) : undefined;
     if (enemy) {
       this.why = 'chase carrier';

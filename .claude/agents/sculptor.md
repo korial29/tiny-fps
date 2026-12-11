@@ -105,6 +105,13 @@ Harness
      <json>]` prints height, head ratio, limbs, neck angle; exits 1 on a FAIL
      (example: `docs/xeno-targets.example.json`). When the brief gives
      numbers, write them as a targets file and meet them before rendering.
+   - Collisions: `npm run pose-report -- --role <r> --move <m> --clearance
+     chest:arm_l[,…] [--min 0.005]` prints the least distance between two
+     skin parts over the move (negative: through), exits 1 under `--min`;
+     `--clearance list` names the parts, and a targets file takes
+     `"clearance": {"a:b": min}`. Check every pair your change brings
+     closer (pec and arm, forearm and upper arm, thigh and belly) before
+     rendering, instead of hunting the collision on the sheet.
 3. Look at the sheet at 800 px wide. Crop closer only for hands and held
    objects. List the defects, fix the worst, go back to step 1 or 2.
 4. Stop after two full passes in a row show nothing a player would notice.

@@ -720,8 +720,8 @@ earlier sessions wrote each time.
   a run that sat at 30 fps is redone once.
 - **Base.** `--ref <sha>` builds that commit's page once (a cached worktree build, like `npm run shots`)
   and alternates it with the branch. Its numbers are kept in
-  `.perf/cache/<sha>-<machine>-<map.spot>-<secs>.json` (git-ignored) and reused while the sha and the
-  run length do not change; `--no-cache` measures it again.
+  `.perf/cache/<sha>-<machine>-<target>-<map.spot>-<secs>.json` (git-ignored; `none` without `--target`)
+  and reused while the sha, the target and the run length do not change; `--no-cache` measures it again.
 - **Report.** `.perf/<stamp>/report.json` and a table, a row a spot: CPU median and p99, GPU median, draws,
   vertices, long frames, the change against the base, and `!` when the change is more than twice the
   spread of the rounds (or 0.05 ms). `--quick` keeps the map the diff touches and its two worst spots.

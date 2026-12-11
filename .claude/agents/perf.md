@@ -22,7 +22,7 @@ harness: no scratch benchmark scripts, no hand-driven Chrome.
    (headed Chrome is the only way to read GPU time).
 
 `npm run perf` wraps itself in `caffeinate -dimsu`, builds the base for
-`--ref`, caches the base's numbers by sha and closes Chrome and Vite at the
+`--ref`, caches the base's numbers by sha, machine, target, spot and run length, and closes Chrome and Vite at the
 end. Do not add your own `caffeinate` or servers.
 
 ## Pick the shortest run that answers the brief

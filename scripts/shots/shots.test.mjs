@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { blank, crop, decodePng, encodePng, overlay, parseBox, parseCrop, resize } from './png.mjs';
 import { initializer, locateConstant, parseSweep, rewrite, sweepConstant } from './sweep.mjs';
 import { parseSet } from './run.mjs';
+import { HARNESS_FILES } from './ref.mjs';
 import { TARGETS } from './cameras/index.mjs';
 import { withKit } from '../../demo/shots-kit';
 import { MAPS } from '../../src/shared/maps';
@@ -256,5 +257,16 @@ describe('a played move', () => {
   });
   it('leaves the yard itself bare', () => {
     expect(yard.def.armor).toBeUndefined();
+  });
+});
+
+describe('the reference build', () => {
+  it('copies every demo/ file the shots page imports', () => {
+    const src = readFileSync('demo/shots.ts', 'utf8');
+    const local = [...src.matchAll(/from '(\.\/[^']+)'/g)].map(m => `demo/${m[1].slice(2)}.ts`);
+    expect(local.length).toBeGreaterThan(0);
+    for (const f of local) {
+      expect(HARNESS_FILES).toContain(f);
+    }
   });
 });

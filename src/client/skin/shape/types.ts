@@ -7,6 +7,8 @@ import type { Uv } from '../../face/features';
 export type Shape = {
   lod: number;
   xeno: boolean;
+  /** The ninja's armpit, raised with his arm (PIT_FLOOR): his skins alone, not the marine's. */
+  pit: boolean;
   /** 0 far, 1 near, 2 close, from `lod` (see context()). */
   tier: number;
   /** Six floats a vertex: its position, then its normal (filled by shade()). */

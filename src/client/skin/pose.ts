@@ -194,11 +194,11 @@ const normals = (s: Skin, v: Float32Array) => {
   }
 };
 
-export const generate = (lod: number, build: number, xeno = false): Skin => {
+export const generate = (lod: number, build: number, xeno = false, pit = false): Skin => {
   female(+(build == BUILD.FEMALE));
   eyes(sex(fem).eyes);
   try {
-    const s = shape(lod, xeno);
+    const s = shape(lod, xeno, pit);
     // On its skeleton (skeletonOf()): the xenomorph's its own, whatever its build.
     const k = skeletonOf(build, xeno);
     return k ? retarget(s, k) : s;
@@ -213,8 +213,15 @@ export const skins: Skin[] = [];
  * The skin at a level of detail: 0 far, 1 near (see DETAIL in mesh.ts), 2 near, headless, for the
  * eye, 3 close (CLOSE in render.ts), twice the rings and half more sides, the face carved finest.
  * Only the far one has hands, mittens: the others end at the wrists, where hands() goes. Built once.
+ * With `pit`, the ninja's: the same mesh, its very arrays (rimming() tells the far one by them),
+ * on weights of its own, his armpits going up with his arms (PIT_FLOOR).
  */
-export const body = (lod: number, build = 0) => (skins[lod + 4 * build] ??= generate(lod, build));
+export const body = (lod: number, build = 0, pit = false): Skin =>
+  pit
+    ? (skins[lod + 4 * build + 12] ??= (({ j, w }) => ({ ...body(lod, build), j, w }))(
+        generate(lod, build, false, true),
+      ))
+    : (skins[lod + 4 * build] ??= generate(lod, build));
 /**
  * The xenomorph's skin at a level of detail, as body()'s: shaped on the man's rest mesh, carried onto
  * its own skeleton (SKELETON.XENO, retarget()), no face.

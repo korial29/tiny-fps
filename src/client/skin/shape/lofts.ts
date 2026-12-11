@@ -4,7 +4,7 @@ import { KIND } from '../../face/features';
 import { JACKET, GLOVE, clamp, sgn } from '../head';
 import { SPLIT, TRUNK, LEG, SWING_R, SWING_L, ARM, CUFF, finer, LOFTS } from '../lofts';
 import { TRUNK_X, LEG_X, ARM_X, WING, BOWL, PIT_X } from '../xeno';
-import { ARM_ROOT } from '../data/arm';
+import { ARM_ROOT, PIT_FLOOR } from '../data/arm';
 import { put } from './context';
 import type { Shape, Trunk } from './types';
 
@@ -84,7 +84,7 @@ export const lofts = (s: Shape): Trunk => {
         // armpit up over the point of the shoulder; the folds in front of the armpit and behind
         // it (the chest's and the back's muscles to the arm) stretch between, half and half, and
         // the deltoid over them, round the joint, is the arm's.
-        const q =
+        const lift =
           L === TR
             ? ease(
                 (0.85 * (ax - cut) -
@@ -96,6 +96,17 @@ export const lofts = (s: Shape): Trunk => {
               top *
               clamp((y - SPLIT + 0.03) / 0.04)
             : 0;
+        // The ninja's armpit goes up with his arm (PIT_FLOOR): not the marine's, whose plates are cut
+        // along the armhole under it, nor the xenomorph's, whose opening is its own (ARM_ROOT).
+        const F = PIT_FLOOR;
+        const floor =
+          L === TR && s.pit && y <= SPLIT + F.over
+            ? F.share *
+              ease((ax - F.from) / F.grow) *
+              ease(1 - Math.abs(z) / F.depth) *
+              ease((y - SPLIT + F.drop) / F.drop)
+            : 0;
+        const q = Math.max(lift, floor);
         // The xenomorph's collarbone carries the arm's opening too (2026-12-10): on the chest, the
         // opening stayed behind when the shoulders rolled forward and shrugged (STAND_PROTRACT), and
         // the cap over it stood out as a shelf over the arm hanging ahead of it.

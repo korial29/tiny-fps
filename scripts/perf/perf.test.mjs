@@ -1,9 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { MAP_NAMES, SPOT_NAMES, parseArgs, settle, vec } from './args.mjs';
-import { cacheFile } from './cache.mjs';
+import { cacheFile, readCache, writeCache } from './cache.mjs';
 import {
   DETAIL_REACH,
   RUNNER_CLOSE,
@@ -105,13 +107,25 @@ describe('stats', () => {
 });
 
 describe('cache', () => {
-  it('names a base spot by sha, machine, spot and length', () => {
-    expect(cacheFile('/c', 'abcdef0123456789', 'apple-m2', 'highline.base', 10)).toBe(
-      '/c/abcdef012345-apple-m2-highline.base-10.json',
-    );
-    expect(cacheFile('/c', 'abcdef0123456789', 'apple-m2', 'highline.base', 5)).not.toBe(
-      cacheFile('/c', 'abcdef0123456789', 'apple-m2', 'highline.base', 10),
-    );
+  const key = (target, secs = 10, spot = 'highline.base') =>
+    cacheFile('/c', 'abcdef0123456789', 'apple-m2', target, spot, secs);
+  it('names a base spot by sha, machine, target, spot and length', () => {
+    expect(key('xeno')).toBe('/c/abcdef012345-apple-m2-xeno-highline.base-10.json');
+    expect(key('xeno', 5)).not.toBe(key('xeno', 10));
+  });
+  it('gives each target, and no target, its own file', () => {
+    const files = [key('xeno'), key('ninja'), key(undefined)];
+    expect(new Set(files).size).toBe(3);
+    expect(key(undefined)).toBe('/c/abcdef012345-apple-m2-none-highline.base-10.json');
+  });
+  it('misses another target on lookup, and never reads an old key', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'perf-cache-'));
+    const at = target => cacheFile(dir, 'abcdef0123456789', 'm', target, 'highline.base', 10);
+    writeCache(at('xeno'), { rounds: [1] });
+    expect(readCache(at('xeno'))).toEqual({ rounds: [1] });
+    expect(readCache(at('ninja'))).toBeUndefined();
+    writeFileSync(join(dir, 'abcdef012345-m-highline.base-10.json'), '{"rounds":[9]}');
+    expect(readCache(at(undefined))).toBeUndefined();
   });
 });
 

@@ -20,6 +20,10 @@ import {
   RIDGE_AT,
   STOOD,
   NAIL_BACK,
+  RAY_BACK,
+  RAY_IN,
+  RAY_R,
+  TOE_RAYS,
   TOES_X,
   TOE_FAN,
   TOE_JOINTS,
@@ -171,6 +175,25 @@ export const toes = (out: Out, at: Vec3, q: Quat, lod: number, s: number) => {
     if (!lod) {
       continue;
     }
+    // Its ray back over the forefoot's top from its first knuckle, high at the arch.
+    const i = TOES_X.indexOf(toe);
+    const [, root, , r0] = toe;
+    const back: Vec3 = [p[0][0] * RAY_IN, -FLOOR + TOE_RAYS[i], -RAY_BACK];
+    const midway = (root - 0.01 + RAY_BACK) / 2;
+    soft(
+      out,
+      at,
+      q,
+      [
+        back,
+        [p[0][0] * (1 + RAY_IN) * 0.5, floorAt(midway) + (TOE_RAYS[i] + r0 * 2.4) * 0.5, -midway],
+        p[0],
+        p[1],
+      ],
+      [r0 * RAY_R * 1.1, r0 * RAY_R, r0 * RAY_R, radii[1] * 0.9],
+      m,
+      CHITIN_X,
+    );
     const nail = nailLine(toe, s);
     const cut = 1 - NAIL_DARK;
     const [r, wide] = [toe[3], TOE_NAIL[2]];

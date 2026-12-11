@@ -82,8 +82,8 @@ describe('the xenomorph’s standing lower leg and foot', () => {
         // Rooted on the toe behind its tip, pointing a radius or more past it but no comb
         // sticking out ahead (2026-12-09, at 1.9 radii), hooked down to near the floor.
         expect(nail(0)[2]).toBeGreaterThan(tip[2]);
-        expect(tip[2] - nail(1)[2]).toBeGreaterThan(t[3]);
-        expect(tip[2] - nail(1)[2]).toBeLessThan(t[3] * 1.6);
+        expect(tip[2] - nail(1)[2]).toBeGreaterThan(t[3] * 1.5);
+        expect(tip[2] - nail(1)[2]).toBeLessThan(t[3] * 1.8);
         expect(nail(1)[1]).toBeLessThan(nail(0)[1] - t[3]);
         expect(nail(1)[1]).toBeLessThan(-FLOOR - FLOOR_TILT * nail(1)[2] + 0.004);
       });

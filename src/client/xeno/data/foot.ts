@@ -79,11 +79,24 @@ export const KNUCKLE_RADII = [0.027, 0.03, 0.026];
 // 0.017 over the floor, the toe joint 0.08 rad down).
 export const FLOOR = 0.017;
 export const FLOOR_TILT = 0.08;
-// The size of a man's (2026-12-09): about 9 cm across the ball, out ahead of the knuckle.
+// The size of a man's (2026-12-09): about 9 cm across the ball, out ahead of the knuckle. The ball
+// lower and slimmer on 2026-12-11 (the user: the forefoot's top read as a flat square slab; [0.064,
+// 0.02, 0.034, 0.02, 0.036, 0.014] before), and the arch's front roll too ([0.034, 0.026, 0.03,
+// 0.026, 0.032, 0.021] before): the toes' rays (TOE_RAYS) ride over both.
 export const FOREFOOT = [
-  [0.034, 0.026, 0.03, 0.026, 0.032, 0.021],
-  [0.064, 0.02, 0.034, 0.02, 0.036, 0.014],
+  [0.032, 0.02, 0.028, 0.02, 0.03, 0.016],
+  [0.066, 0.015, 0.032, 0.015, 0.034, 0.011],
 ];
+/**
+ * Each toe's metatarsal ray over the forefoot's top (the user, 2026-12-11: a raised arch at the
+ * middle sloping down to the toes, a ridge running back from each knuckle into it): from RAY_BACK
+ * ahead of the ball, drawn in to RAY_IN of its toe's offset from the middle, at TOE_RAYS[i] over the
+ * floor, down onto its toe's root and first knuckle, RAY_R times the toe's radius thick.
+ */
+export const RAY_BACK = 0.02;
+export const RAY_IN = 0.7;
+export const TOE_RAYS = [0.054, 0.057, 0.054, 0.048, 0.04];
+export const RAY_R = 0.9;
 /**
  * The five toes, the big toe first: [out from the middle toward the big toe's side (negative past
  * the middle), ahead to its root, length, radius], each out of the ball, knuckled along TOE_JOINTS,
@@ -129,7 +142,8 @@ export const TOE_FAN = 0.06;
 // toes "strangely arranged", a comb of nails sticking out ahead). Longer, wider and rooted further
 // back on 2026-12-11 (the user: nails not visible at all; [0.9, 0.6, 0.75] and NAIL_DARK 0.45
 // before, from the tip's top): still on the toe, hooked down to the floor.
-export const TOE_NAIL = [1.4, 0.85, 0.85];
+// 1.6 reach on the second pass the same day (the user, "continuer": a little longer; 1.4 before).
+export const TOE_NAIL = [1.6, 0.85, 0.85];
 /** How far back of the tip, against the toe's radius, the nail is rooted on its top. */
 export const NAIL_BACK = 0.6;
 export const NAIL_DARK = 0.5;

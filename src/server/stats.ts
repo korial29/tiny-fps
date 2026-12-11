@@ -18,11 +18,14 @@ export interface ServerStats {
   rooms: ({ id: string } & RoomStats)[];
 }
 
-const ms = (ns: number): number => Math.round(ns / 1e4) / 100;
+/** The histogram's timer period; monitorEventLoopDelay reports its delay on top of it. */
+const RESOLUTION = 10;
+
+const ms = (ns: number): number => Math.max(0, Math.round(ns / 1e4) / 100 - RESOLUTION);
 
 /** Event-loop delay and CPU share of this process; each read() covers the time since the last one. */
 export const processMeter = (): { read: () => ProcessStats; stop: () => void } => {
-  const delay = monitorEventLoopDelay({ resolution: 10 });
+  const delay = monitorEventLoopDelay({ resolution: RESOLUTION });
   delay.enable();
   let usage = process.cpuUsage();
   let at = performance.now();

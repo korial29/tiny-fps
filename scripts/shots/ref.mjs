@@ -1,5 +1,5 @@
 // The reference build: a ref (master by default) built once per commit into
-// <cache>/ref/<sha>/ from a temporary git worktree, removed afterwards. The shots page is copied
+// <cache>/ref/<sha>/ from a temporary git worktree, removed afterwards. The harness files are copied
 // into it, as master does not have it. A cached build is reused while the page is unchanged.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -18,11 +18,15 @@ import { resolveRef } from './git.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
+/**
+ * The harness files of this checkout that the ref's build takes, as master does not have them: the
+ * page, and each file of demo/ it imports (shots.test.mjs checks the list against its imports).
+ */
+export const HARNESS_FILES = ['demo/shots.html', 'demo/shots.ts', 'demo/shots-kit.ts'];
+
 /** A hash of what the build takes from this checkout: the page and the build script. */
 const pageHash = root =>
-  createHash('sha256')
-    .update(readFileSync(join(root, 'demo/shots.html')))
-    .update(readFileSync(join(root, 'demo/shots.ts')))
+  HARNESS_FILES.reduce((h, f) => h.update(readFileSync(join(root, f))), createHash('sha256'))
     .update(readFileSync(join(here, 'build-ref.mjs')))
     .digest('hex')
     .slice(0, 12);
@@ -44,8 +48,9 @@ export const ensureRef = (root, cache, ref) => {
   execFileSync('git', ['worktree', 'add', '--detach', wt, sha], { cwd: root, stdio: 'ignore' });
   try {
     symlinkSync(join(root, 'node_modules'), join(wt, 'node_modules'));
-    cpSync(join(root, 'demo/shots.html'), join(wt, 'demo/shots.html'));
-    cpSync(join(root, 'demo/shots.ts'), join(wt, 'demo/shots.ts'));
+    for (const f of HARNESS_FILES) {
+      cpSync(join(root, f), join(wt, f));
+    }
     console.log(`building ${ref} (${sha.slice(0, 7)}) once for the cache...`);
     execFileSync('node', [join(here, 'build-ref.mjs'), dir], { cwd: wt, stdio: 'inherit' });
     writeFileSync(meta, JSON.stringify({ sha, page: hash }));

@@ -15,7 +15,8 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
   --set a:1,b:2         PlayerState fields for the runner (over the target's own)
   --keys K:a-b,...      motion: hold KEY K from a to b s after the reset, on the spot, with the real
                         weapon step (FIRE:1-2.5,FIRE:3.5-5: draw, loose, nock, draw again)
-  --move <name>         play a pose-report move (vault, slide, climb, jump...) in its yard, real physics
+  --move <name>         play a pose-report move (vault, slide, climb, jump...) in its yard, real physics, kit on as the
+                        standing cameras (--move climb --frames 120: arms up at the ledge hang)
   --warmup 60           motion: frames played before the first one kept (1 for a move from its start)
   --sweep NAME=v1,v2    render once per value of \`export const NAME\` (rewritten in the working tree, restored
                         after), one column per value; separate with ; when a value has commas (arrays:

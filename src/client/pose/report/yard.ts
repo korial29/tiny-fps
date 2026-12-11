@@ -46,9 +46,11 @@ export const yard: World = build({
     { base: [0, 0, 40], spawns: [[0, 0, 40, 0]] },
   ],
   floor: -50,
-  sun: { dir: [0, 1, 0], color: [1, 1, 1] },
+  // Lit as Highline is (src/shared/map.ts): the shots harness draws a played move here, and a dim
+  // overhead sun left the runner black. Nothing else here reads the light.
+  sun: { dir: [0.6, 0.64, 0.48], color: [2.6, 2.3, 1.8] },
   sky: [
-    [0, 0, 1],
-    [1, 1, 1],
+    [0.04, 0.2, 0.72],
+    [0.72, 0.86, 0.98],
   ],
 });

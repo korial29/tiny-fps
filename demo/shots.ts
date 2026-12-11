@@ -39,6 +39,7 @@ import { loadClasses } from '../src/client/classes/kit';
 import { arms, loadWeapons } from '../src/client/weapons/kit';
 import { MOVES } from '../src/client/pose/report/moves';
 import { yard } from '../src/client/pose/report/yard';
+import { withKit } from './shots-kit';
 import { TICK_HZ } from '../src/shared/constants/core';
 import { eyeHeight, move as physics } from '../src/shared/physics';
 import { onWire } from '../src/shared/protocol/input';
@@ -108,7 +109,9 @@ const played = cfg.move === undefined ? undefined : MOVES[cfg.move];
 if (cfg.move !== undefined && !played) {
   throw new Error(`unknown move ${cfg.move}`);
 }
-const world = played ? yard : build(MAPS[mapKey]);
+// A played move runs in the pose-report yard, dressed as the chosen map dresses its runners: the
+// armour, kit and helmets are the world's flags (fill.ts), so without them a move draws a bare suit.
+const world = played ? withKit(yard, MAPS[mapKey]) : build(MAPS[mapKey]);
 const rd = createRenderer(canvas, world, await decor(world.def));
 if (role === ROLE.HUNTER) {
   warmHunter();

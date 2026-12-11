@@ -1,6 +1,6 @@
 ---
 name: ticket
-description: Run the light factory on tiny-fps backlog tickets (GitHub issues labelled factory) - /ticket lists the backlog, /ticket <n> [<m>] ships one or two non-visual tickets up to a green PR, /ticket new <idea> drafts a ticket.
+description: Run the light factory on tiny-fps backlog tickets (GitHub issues labelled factory) - /ticket lists the backlog by priority, /ticket next ships the highest-priority ready ticket (loop it with /loop /ticket next), /ticket <n> [<m>] ships one or two non-visual tickets up to a green PR, /ticket new <idea> drafts a ticket.
 ---
 
 # /ticket
@@ -17,10 +17,59 @@ them:
 A `model:opus` label sends the builder to opus (shaders, physics, bot
 steering); otherwise it runs on sonnet.
 
+## Priority
+
+Each ticket carries one of `priority:high`, `priority:medium` or
+`priority:low`; a ticket without one counts as `medium`. The backlog order is
+priority first, then the oldest issue number. Only the user sets or changes a
+priority (the user, 2026-12-11).
+
+A `blocked` label marks a ticket that waits for a decision of the user; no
+agent takes it until the user removes the label.
+
+The ordered list of ready factory tickets (open, `factory`, not `blocked`, no
+open PR that closes it):
+
+```sh
+gh issue list --state open --label factory --limit 200 \
+  --json number,title,labels \
+  --jq 'map(select([.labels[].name] | index("blocked") | not))
+        | map(. + {p: ([.labels[].name] as $l
+            | if ($l | index("priority:high")) then 0
+              elif ($l | index("priority:low")) then 2 else 1 end)})
+        | sort_by(.p, .number) | .[] | "\(.number)\t\(.title)"'
+gh pr list --state open --json body --jq '.[].body' | grep -oiE 'closes #[0-9]+'
+```
+
+Drop from the first list every number the second prints.
+
 ## /ticket (no argument)
 
 List the backlog: `gh issue list --state open --json number,title,labels`.
-Show one line per ticket, factory first, and recommend the next one.
+Show one line per ticket in backlog order (see Priority), with its priority
+and its labels (`factory`, `visual`, `blocked`, `model:opus`), and name the
+ticket `/ticket next` would take.
+
+## /ticket next
+
+Ship the first ready factory ticket of the ordered list (see Priority), one
+ticket at a time: heavy checks never run side by side.
+
+1. Take the first number of the list. If the list is empty, say that the
+   factory backlog is empty; when looped, stop the loop.
+2. Run steps 1 to 6 of `/ticket <n>` below for it, then wait for the `pr`
+   agent to report the merge before taking another ticket.
+3. When a ticket needs the user (a missing "Done when" list, a decision, a
+   budget raise of 3 KB or more, a failing test the brief does not settle,
+   a conflict that is not obvious), add the `blocked` label, comment on the
+   issue with the question in a few lines, tell the user, and go on to the
+   next ticket of the list.
+
+`/loop /ticket next` empties the backlog in the user's session (local Mac:
+worktrees, headed Chrome for perf, `caffeinate`). Each iteration ships one
+ticket; the loop stops when no ready factory ticket is left. Prefer it to a
+cloud schedule, which has no GPU nor headed Chrome for the perf and render
+checks.
 
 ## /ticket <n> [<m>]
 
@@ -65,6 +114,7 @@ Exact commands.
 Links to docs, PRs, decisions of the user with dates. Release: <patch|minor|skip>.
 ```
 
-Then `gh issue create -l factory|visual [-l model:opus]`. Release labels
+Ask the user for its priority (`high`, `medium` or `low`) with the draft.
+Then `gh issue create -l factory|visual -l priority:<p> [-l model:opus]`. Release labels
 go on the PR only; the ticket names its release in "Context". A ticket whose result needs the user's eye is
 `visual`, even when part of it is mechanical.

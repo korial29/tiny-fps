@@ -117,6 +117,17 @@ describe('Bot: team play', () => {
     expect([0, 1, 2, 3].map(id => roles.get(id))).toEqual(['attack', 'guard', 'escort', 'escort']);
   });
 
+  it('keeps its job against a teammate a little nearer: no swap of the guard each tick', () => {
+    // Red's base at z 40: bot 1 is 8 m off it, bot 0 10 m.
+    const team = [at(0, 0, 0, 30), at(1, 0, 0, 32), at(2, 0, 0, 0)];
+    expect(squad(0, team, [home, home], world).roles.get(1)).toBe('guard');
+    const last = { roles: new Map([[0, 'guard' as const]]) };
+    expect(squad(0, team, [home, home], world, last).roles.get(0)).toBe('guard');
+    // A teammate more than KEEP nearer takes it.
+    const close = [team[0], at(1, 0, 0, 38), team[2]];
+    expect(squad(0, close, [home, home], world, last).roles.get(1)).toBe('guard');
+  });
+
   it('sends the nearest free bot to a teammate who is low with an enemy on him', () => {
     const human = at(5, 0, 20, 10, { bot: undefined });
     human.state.hp = 2;
@@ -152,6 +163,23 @@ describe('Bot: team play', () => {
     me.state.hp = 8;
     bot.think({ me, others: [], flags: [home, home], world, packs: [[8, 0, 10]] });
     expect(bot.view().why).toBe('take flag');
+  });
+
+  it('keeps going for its pack past MEND: a way that leads away first does not lose it', () => {
+    const bot = new Bot(0);
+    const me = at(0, 0, 0, 10);
+    me.state.hp = 2;
+    const packs: [number, number, number][] = [[25, 0, 10]];
+    bot.think({ me, others: [], flags: [home, home], world, packs });
+    expect(bot.view().why).toBe('health');
+    // 35 m off it now: past MEND, within MEND_KEEP times it.
+    me.state.x = -10;
+    bot.think({ me, others: [], flags: [home, home], world, packs });
+    expect(bot.view().why).toBe('health');
+    // A bot that was not going for it leaves it there.
+    const fresh = new Bot(1);
+    fresh.think({ me: { ...me, id: 1 }, others: [], flags: [home, home], world, packs });
+    expect(fresh.view().why).toBe('take flag');
   });
 
   it('does not take a Hunter’s cannon charging (`rail`) for a rail gun', () => {

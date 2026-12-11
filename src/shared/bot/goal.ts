@@ -22,6 +22,7 @@ import {
   HUNT_Y,
   LOW,
   MEND,
+  MEND_KEEP,
   PAUSE,
   RACK_WAY,
   REPLAN,
@@ -214,17 +215,32 @@ export class BotGoal extends BotCombat {
     return nearest(foes) ?? teams[this.id & 1].base;
   }
 
-  /** The nearest health pack within MEND when it is low. */
+  /**
+   * The nearest health pack within MEND when it is low, or the one it went for last within
+   * MEND_KEEP times that, first: a way that leads away from it first loses it at MEND's edge else.
+   */
   protected mend(s: Sight): Vec3 | undefined {
     const p = s.me.state;
+    const held = this.pack;
     let pack: Vec3 | undefined;
     let nearest = MEND;
     for (const q of p.hp <= LOW ? (s.packs ?? []) : []) {
       const d = flat(p.x, p.z, q[0], q[2]);
+      if (
+        held &&
+        q[0] === held[0] &&
+        q[1] === held[1] &&
+        q[2] === held[2] &&
+        d < MEND * MEND_KEEP
+      ) {
+        pack = q;
+        break;
+      }
       if (d < nearest) {
         [pack, nearest] = [q, d];
       }
     }
+    this.pack = pack;
     if (pack) {
       this.why = 'health';
     }

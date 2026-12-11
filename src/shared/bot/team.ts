@@ -3,7 +3,7 @@ import type { Vec3 } from '../nav';
 import { FLAG } from '../types';
 import type { FlagState } from '../types';
 import type { World } from '../world';
-import { ENTRY, HELP, LOW, NEAR, POSTS, ROUND } from './constants';
+import { ENTRY, HELP, KEEP, LOW, NEAR, POSTS, ROUND } from './constants';
 import { flat, toward, turn } from './geometry';
 import type { Role, Seen, Squad } from './types';
 
@@ -45,13 +45,15 @@ export const round = (w: World, base: Vec3, from: Vec3): { at: Vec3; look: numbe
  * the nearest to each job takes it, the most pressing jobs first. Half the team or more chase the
  * enemy who has the flag (all but an escort when ours has theirs too: no capture till ours is
  * home), one or two return a lying flag, two escort the carrier, one goes to a teammate an enemy
- * is on while he is low, one guards home in a squad of three or more, and the rest attack.
+ * is on while he is low, one guards home in a squad of three or more, and the rest attack. A bot
+ * that had a job in `last` (the team's roles last tick) counts KEEP metres nearer to it.
  */
 export const squad = (
   team: number,
   players: readonly Seen[],
   flags: readonly FlagState[],
   world: World,
+  last?: Squad,
 ): Squad => {
   const [mine, theirs] = [flags[team], flags[1 - team]];
   const roles = new Map<number, Role>();
@@ -83,7 +85,7 @@ export const squad = (
       let distance = far;
       for (const o of free) {
         if (!roles.has(o.id)) {
-          const d = flat(o.state.x, o.state.z, x, z);
+          const d = flat(o.state.x, o.state.z, x, z) - (last?.roles.get(o.id) === role ? KEEP : 0);
           if (d < distance) {
             nearest = o;
             distance = d;

@@ -122,6 +122,9 @@ export class BotState {
 
   protected keys = 0;
 
+  /** The health pack it went for when it last weighed one (mend()). */
+  protected pack: Vec3 | undefined;
+
   /** The balls it has weighed, by shooter and count: it decides once whether to get out of the way. */
   protected weighed = new Set<number>();
 

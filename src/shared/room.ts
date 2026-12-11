@@ -23,6 +23,8 @@ import { NOBODY } from './types';
 import type { Conn, Every, PlayerState, Rover, Rules } from './types';
 import { build } from './world';
 import type { World, WorldDef } from './world';
+import { TickStats } from './room/tickstats';
+import type { RoomStats } from './room/tickstats';
 import { MAX_CATCH_UP, chosen, setEvery, NEW } from './room/shared';
 import type { Player, Wear } from './room/shared';
 import { harming } from './room/harm';
@@ -76,6 +78,9 @@ export class Room {
   peers = new Map<Conn, Player | null>();
 
   ticks = 0;
+
+  /** Host loop counters, read by stats() (the server's `GET /stats`). */
+  private loop = new TickStats();
 
   /** The players and the vehicles as each snapshot of the last MAX_REWIND ticks sent them. */
   history: { tick: number; players: PlayerState[]; rovers: Rover[] }[] = [];
@@ -435,6 +440,7 @@ export class Room {
         },
         players,
       );
+      this.loop.snapBytes = snap.byteLength;
       players.forEach(p => p.conn.send(snap));
       // Every snapshot reaches every peer (WebSocket, BroadcastChannel): a burst is sent once.
       this.balls = this.balls.filter(b => !b.burst && b.left > 0);
@@ -457,14 +463,27 @@ export class Room {
     let acc = 0;
     this.halt = every(() => {
       const now = performance.now();
+      const late = now - last - dt;
       acc += now - last;
       last = now;
-      for (let n = 0; acc >= dt && n < MAX_CATCH_UP; n++) {
+      let n = 0;
+      for (; acc >= dt && n < MAX_CATCH_UP; n++) {
+        const t0 = performance.now();
         this.tick();
+        this.loop.tick(performance.now() - t0);
         acc -= dt;
       }
+      // Whole ticks the backlog cut drops, counted before acc keeps only its remainder.
+      const dropped = Math.floor(acc / dt);
       acc %= dt;
+      this.loop.callback(late, n, dropped);
     }, dt);
+  }
+
+  /** The host loop's tick times, catch-ups and drops (see TickStats), with the head count. */
+  public stats(): RoomStats {
+    const humans = this.size;
+    return this.loop.summary(humans, Math.max(0, this.players().length - humans));
   }
 
   public stop(): void {

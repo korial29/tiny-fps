@@ -52,7 +52,7 @@ export const roomList = (rooms: ReadonlyMap<string, RoomEntry>): RoomInfo[] =>
  * `server.on('request', listing(() => rooms))`.
  */
 export const listing =
-  (list: () => RoomInfo[]) =>
+  (list: () => RoomInfo[], stats?: () => unknown) =>
   (req: IncomingMessage, res: ServerResponse): void => {
     const head = {
       'Access-Control-Allow-Origin': '*',
@@ -68,6 +68,13 @@ export const listing =
         'Cache-Control': 'no-store',
       });
       res.end(JSON.stringify(list()));
+    } else if (stats && req.method === 'GET' && (path === '/stats' || path === '/stats/')) {
+      res.writeHead(200, {
+        ...head,
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+      });
+      res.end(JSON.stringify(stats()));
     } else {
       res.writeHead(404, head).end();
     }

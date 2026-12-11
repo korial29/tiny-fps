@@ -204,6 +204,39 @@ describe('GET /rooms', () => {
     await stop();
   });
 
+  it("reports each room's tick timing and the process load on /stats", async () => {
+    await join('/arena', 'Ann');
+    await until(() => true);
+    await new Promise(r => setTimeout(r, 150));
+    const res = await fetch(`http://127.0.0.1:${port}/stats`);
+    expect(res.headers.get('access-control-allow-origin')).toBe('*');
+    const body = (await res.json()) as {
+      process: Record<string, number>;
+      rooms: Record<string, number | string>[];
+    };
+    expect(Object.keys(body.process).sort()).toEqual(
+      ['cpu', 'loopMax', 'loopP50', 'loopP99', 'rss', 'uptime'].sort(),
+    );
+    expect(body.rooms).toHaveLength(1);
+    const [r] = body.rooms;
+    expect(r.id).toBe('arena');
+    expect(r.humans).toBe(1);
+    expect(r.bots).toBe(1);
+    expect(r.ticks as number).toBeGreaterThan(0);
+    expect(r.snapBytes as number).toBeGreaterThan(0);
+    for (const k of [
+      'tickP50',
+      'tickP99',
+      'tickMax',
+      'lateP99',
+      'lateMax',
+      'catchUps',
+      'dropped',
+    ]) {
+      expect(typeof r[k]).toBe('number');
+    }
+  });
+
   it('lists rooms with people, titled by the creator, open to any origin', async () => {
     expect((await list()).rooms).toEqual([]);
     await join('/arena?title=%20Ann%27s%20game%07%20&mode=survival', 'Ann');

@@ -70,7 +70,7 @@ describe('the xenomorph’s pelvis', () => {
   it('sinks the lower belly behind the hip bones’ points, which stand out of the skin beside them', () => {
     const asis = ahead(1.0, 0.82);
     // How far the midline lies behind the line joining the two points, at its deepest under
-    // them: 1.5 cm ahead of it before (-0.015), 2.2 cm behind now.
+    // them: 1.5 cm ahead of it before (-0.015), 2.1 cm behind now.
     const recess = Math.max(...[0.94, 0.96, 0.98, 1.0].map(h => asis - ahead(h, 0)));
     expect(recess).toBeGreaterThan(0.015);
     // The point's radius over its neighbours' 0.37 radians either side: 2 mm under before, 2 cm

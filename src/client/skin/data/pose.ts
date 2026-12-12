@@ -239,7 +239,7 @@ export const TRUNK_ABS = [
  */
 export const TRUNK_PELVIS = [
   // The lower belly sunk between the hip bones, deepest at the midline toward the groin.
-  [0.95, 0.06, 0, 0.5, -0.2],
+  [0.9, 0.08, 0, 0.5, -0.24],
   // The hip bone's front point (the anterior superior iliac spine) standing out each side, above
   // and outside the thigh's top, and its crest curving back from it round the flank.
   [1.0, 0.025, 0.82, 0.18, 0.22],

@@ -173,7 +173,7 @@ export const TRUNK_X = remake(
     rings: [
       // Its bottom rounded in under the last, between the thighs' tops: no lip over them.
       TRUNK_0.rings[0].map((v, j) =>
-        j == 0 ? v - 0.025 : j == 3 ? v * 0.7 : j == 4 ? v * 0.8 : v,
+        j == 0 ? v - 0.035 : j == 3 ? v * 0.55 : j == 4 ? v * 0.75 : v,
       ),
       TRUNK_0.rings[0],
       PELVIS[0],

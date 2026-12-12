@@ -2,7 +2,7 @@ import { EXEC } from '../../../shared/constants/health';
 import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
 import { kindOf } from '../../survival/crawler/kin';
-import { killerOf, victimShot } from '../victim/victim';
+import { faceYaw, killerOf, victimShot } from '../victim/victim';
 import { KIND } from '../../../shared/survival/crawler/data';
 import { SCOPE_FOV } from '../constants';
 import type { Frame, Match } from '../state';
@@ -50,7 +50,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const suffered = victimShot(me, killer);
   const watch = suffered
     ? kindOf(killer!.id) === KIND.CRAWLER
-      ? killcam.frame(suffered.pair, me!.yaw, cam, dt, true)
+      ? killcam.frame(suffered.pair, faceYaw(suffered.pair, me!.yaw), cam, dt, true)
       : killcam.frame(suffered.pair, suffered.yaw, cam, dt)
     : killcam.frame(
         me && victim

@@ -30,14 +30,15 @@ export const KILLCAM = {
    * A close shot (frame()'s `close`: a kill played on a head, a crawler's latch): the pivot this
    * high over the victim's feet, between his eyes and his shoulders, the camera this far back and
    * up from it, so his head and shoulders fill the view, the head about a third of its height at
-   * 70 degrees; from ahead of his face, CLOSE_FROM off it to the side with more room, turning on
-   * by CLOSE_SWEEP (the user, 2026-12-12: the face with the crawler on it, three-quarter front).
+   * 70 degrees, a little over his eyes; from ahead of his face, CLOSE_FROM off his nose to the side
+   * with more room, turning on by CLOSE_SWEEP: 30 to 36 degrees (the user, 2026-12-12: the face
+   * with the crawler on it, three-quarter front).
    */
-  CLOSE_UP: 1.5,
+  CLOSE_UP: 1.6,
   CLOSE_BACK: 0.75,
-  CLOSE_RISE: 0.1,
-  CLOSE_FROM: 0.7,
-  CLOSE_SWEEP: 0.25,
+  CLOSE_RISE: 0.08,
+  CLOSE_FROM: 0.52,
+  CLOSE_SWEEP: 0.1,
 } as const;
 
 /**
@@ -60,7 +61,7 @@ export interface KillCam {
   /**
    * Advances dt seconds. `pair` is the killer's feet and the victim's while the kill is shown,
    * undefined after; `yaw` is the killer's look, `eye` the first-person camera; `close`: a close
-   * shot on the victim's head, `yaw` then his look.
+   * shot on the victim's head, `yaw` then the way his face turns (victim.ts faceYaw()).
    */
   frame(pair: [Vec3, Vec3] | undefined, yaw: number, eye: Vec3, dt: number, close?: boolean): Kill;
 }

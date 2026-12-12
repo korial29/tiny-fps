@@ -48,3 +48,13 @@ export const victimShot = (
         yaw: killer.yaw,
       }
     : undefined;
+
+/**
+ * The way the victim's face turns in a kill on his head (a crawler's latch): to his killer's feet,
+ * which hold on LATCH_NEAR before his face (shared/survival/crawler/latch.ts) and his body turns
+ * to as a feast's prey does; his own look when the two stand on one spot.
+ */
+export const faceYaw = (pair: [Vec3, Vec3], look: number): number => {
+  const [dx, dz] = [pair[0][0] - pair[1][0], pair[0][2] - pair[1][2]];
+  return Math.hypot(dx, dz) > 0.1 ? Math.atan2(-dx, -dz) : look;
+};

@@ -66,9 +66,9 @@ import { LINK_RAMP } from '../src/shared/tesla/link';
 import { LEHMER, lehmer } from '../src/shared/maths/rng';
 import { zombieKit } from '../src/shared/survival/crawler/kits';
 import { setKin } from '../src/client/survival/crawler/kin';
-import { killerOf, victimShot } from '../src/client/play/victim/victim';
+import { faceYaw, killerOf, victimShot } from '../src/client/play/victim/victim';
 import { createKillCam } from '../src/client/play/killcam';
-import { KIND } from '../src/shared/survival/crawler/data';
+import { KIND, LATCH_NEAR } from '../src/shared/survival/crawler/data';
 import { GLORY_TICKS } from '../src/shared/constants/health';
 
 type Vec3 = [number, number, number];
@@ -305,14 +305,16 @@ const leech = (): PlayerState[] => {
     // Locked with it, as a match locks the two (shared/survival/crawler/latch.ts).
     Object.assign(me, { lock: locked(), foe: LEECH });
   }
-  if (cfg.latch && me) {
-    Object.assign(me, { lock: locked(), foe: LEECH });
-  }
+  // LATCH_NEAR before his face and turned to him, where a match puts it: his body turns to its
+  // feet as a feast's prey does (xeno/feast/xeno.ts clutched()), and his face with it.
   return cfg.latch && me
     ? [
         {
           ...me,
           id: LEECH,
+          x: me.x - Math.sin(me.yaw) * LATCH_NEAR,
+          z: me.z - Math.cos(me.yaw) * LATCH_NEAR,
+          yaw: me.yaw + Math.PI,
           lock: locked(),
           foe: id,
         } as PlayerState,
@@ -510,7 +512,7 @@ const step = (cam: Cam & Fly) => {
       killerOf(me, leech(), q => q === LEECH),
     );
     const kill = cfg.latch
-      ? killcam.frame(shot?.pair, me.yaw, head, dt, true)
+      ? killcam.frame(shot?.pair, shot ? faceYaw(shot.pair, me.yaw) : me.yaw, head, dt, true)
       : killcam.frame(shot?.pair, shot?.yaw ?? me.yaw, head, dt);
     const swing = Math.atan2(Math.sin(kill.yaw - me.yaw), Math.cos(kill.yaw - me.yaw));
     [eye, look, pitch, fov] = [

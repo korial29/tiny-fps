@@ -327,7 +327,8 @@ export const soldier = (
       // on each: the gait, the blade's cuts and the falls move him as they move the marine.
       const detail = Math.min(lod, 1) as HunterLod;
       const joints = kit.hunter.hunterPose(s.pos, s.rot, [p.x, p.y, p.z], yaw, hunterAt);
-      const rig = hunterPieces(detail);
+      // A zombie's talons on his own hands (hunter(), body/glove.ts 'hide-talon').
+      const rig = hunterPieces(detail, kindOf(p.id) === KIND.ZOMBIE);
       /** His pieces and bands on the joints that `has` takes, in the pose `at`. */
       const put = (at: Pick<typeof s, 'pos' | 'rot'>, has: (joint: number) => boolean) => {
         for (const band of rig.bands) {

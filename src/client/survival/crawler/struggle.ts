@@ -164,8 +164,7 @@ export const struggle = (
     // On the way up and down they swing out and ahead round his chest.
     const arc = Math.sin(Math.PI * up) * (1 - d) + Math.sin(Math.PI * d);
     const to = off(mix(at, low, d), r, f, sd * 0.05 * arc, 0.2 * arc, 0);
-    // The elbow behind him as the hand leaves his side, out and ahead of him as it rises, back
-    // and down as it drops.
+    // The elbows out to his sides and a little ahead as the hands rise, down as they drop.
     const lift = up * (1 - d);
     const pole = off([0, 0, 0], r, f, sd * ELBOW[0], -ELBOW[2] * lift, ELBOW[1] - 0.5 * (1 - lift));
     if (up > 0) {

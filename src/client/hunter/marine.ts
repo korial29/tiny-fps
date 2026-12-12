@@ -1,4 +1,5 @@
 import { STRIDE, WEAVE, cross, mix, sub, unit } from '../mesh';
+import { HUNTER_TALON_CURL } from '../body/data/glove';
 import { clamp } from '../../shared/maths/clamp';
 import { rng } from '../../shared/maths/rng';
 import { ease as fade } from '../gait/maths';
@@ -42,7 +43,8 @@ import {
 } from './data/marine';
 
 export const bell = (x: number) => Math.exp(-x * x);
-export const built: Partial<Record<0 | 1 | 2, Record<string, number[]>>> = {};
+/** The Hunter's parts by level of detail, his zombie's (talons on his hands) three levels on. */
+export const built: Partial<Record<number, Record<string, number[]>>> = {};
 
 // Sculpt the Marine's rest skin, including the shared shoulder and crotch vertices.
 // Bone weights distinguish the inside of an arm from the adjacent chest wall.
@@ -52,6 +54,7 @@ export function marineBuild(
   swordArm: number[],
   armFaces: number[],
   spotFaces: [number, number][],
+  talon = false,
 ): number[] {
   const base = body([0, 1, 3][lod]);
   const points: Vec3[] = [];
@@ -330,11 +333,13 @@ export function marineBuild(
       fingers,
       skeleton,
       0,
-      // The left hand half open, the right one a fist round the claw's grip (the user, 2026-11-24).
-      [LEFT_OPEN, HUNTER_FIST],
+      // The left hand half open, the right one a fist round the claw's grip (the user, 2026-11-24);
+      // his zombie's both open, clawing.
+      talon ? [HUNTER_TALON_CURL, HUNTER_TALON_CURL] : [LEFT_OPEN, HUNTER_FIST],
       HUNTER_HAND,
       HUNTER_HAND,
-      { claws: 'short' },
+      // His zombie's talons out of his hide, as a zombie man's out of his fingers.
+      { claws: talon ? 'hide-talon' : 'short' },
       lod === 1,
     );
     const v = fingers.a;

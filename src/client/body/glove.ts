@@ -237,7 +237,9 @@ const shape = (
       : phalanges(i ? curl : curl * (1 - point), i, spread, hook);
   const claws = clawStyle === true;
   const shortClaws = clawStyle === 'short';
-  const talons = clawStyle === 'talon';
+  const talons = clawStyle === 'talon' || clawStyle === 'hide-talon';
+  // The Hunter's bare hand, his hide on it (his nails, or his zombie's talons).
+  const hunter = shortClaws || clawStyle === 'hide-talon';
   // A spread hand's joints bend sharply (the user, 2026-11-23), the others' softly.
   // A fist's too, the more the further past a grip it closes.
   const knee = spread > 1 ? KNEE_SHARP : KNEE + (KNEE_FIST - KNEE) * clench(curl);
@@ -249,7 +251,7 @@ const shape = (
   const [FS, CS] = lite ? [4, CUFF_NEAR] : [FINGER_SIDES, CUFF_SIDES];
   let paint = (_: number) => tint;
   let layer = -1;
-  const hide = clawStyle === 'short' && !lite;
+  const hide = hunter && !lite;
   /** A point and a direction in hand space, in `paint` of its ring. */
   /** hideAt()'s two numbers for each vertex of the Hunter's skin: worked out once a vertex, not once a corner of each triangle round it (its sines were half of the hand's build). */
   const dyed = new Map<Vec3, number[]>();
@@ -302,7 +304,7 @@ const shape = (
   // The xenomorph's keeps half of it: a lean hand.
   const FLESH_K = claws ? FLESH_X : 1;
   // The Hunter's bare hand shows its tendons on its back (TENDON), in a skin twice as fine round.
-  const tendons = shortClaws
+  const tendons = hunter
     ? (x: number, z: number) =>
         Math.max(
           tendon(x, z, ROOT_X[0]),
@@ -488,7 +490,7 @@ const shape = (
     webs(drawn, FS, put);
   }
   // The Hunter's hide goes on over his bare hands: its spots, along their edges.
-  if (shortClaws && !lite) {
+  if (hunter && !lite) {
     paint = () => HAND_SPOT;
     handSpots(
       (a, z) => [palmAt(PALM, a, z, FLESH_K, tendons), palmNormal(PALM, a, z, FLESH_K, tendons)],
@@ -540,7 +542,7 @@ const shape = (
   }
   // No glove's shell, plate or strap on a near hand, nor on the xenomorph's bare one; a zombie keeps
   // his glove's.
-  if (lite || (clawStyle && !talons)) {
+  if (lite || (clawStyle && clawStyle !== 'talon')) {
     return out;
   }
   gear(

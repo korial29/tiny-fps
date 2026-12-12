@@ -267,3 +267,9 @@ it('stows the harpoon on the back below the top of the helmet', () => {
   const model = hunter(1);
   expect(top(model['Harpoon'])).toBeLessThan(top(model['Cranial shell']));
 });
+
+it('gives his zombie talons out of his own hands, in a mesh and a store key of their own', () => {
+  expect(hunter(1, true)['Marine anatomy'].length).not.toBe(hunter(1)['Marine anatomy'].length);
+  expect(hunterRig(1, undefined, true).pieces.every(piece => piece.talon)).toBe(true);
+  expect(hunterRig(1).pieces.some(piece => piece.talon)).toBe(false);
+});

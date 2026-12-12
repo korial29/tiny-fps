@@ -210,8 +210,11 @@ export const counter = (p: Pick<PlayerState, 'cut'>, prog: number): [number, num
   const back = 1 - ease(span(prog, UNTUCK, 1));
   return [ease(span(prog, 0, st)) * (1 - snap), snap * back];
 };
-/** The xenomorph's claws (true), the Hunter's nails ('short'), a zombie's talons out of a man's fingers ('talon'). */
-export type Claws = boolean | 'short' | 'talon';
+/**
+ * The xenomorph's claws (true), the Hunter's nails ('short'), a zombie's talons out of a man's
+ * fingers ('talon'), or out of the Hunter's hide as his zombie's ('hide-talon').
+ */
+export type Claws = boolean | 'short' | 'talon' | 'hide-talon';
 /**
  * The rings of a finger, in the hand's space: from `p` along `d1`, `d2` then `d3`, its three
  * phalanges (BONES of `l`), `r` thick at the root, the first ring across `t`. Each bend is a curve

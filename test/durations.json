@@ -328,6 +328,7 @@
   "src/client/xeno/graft.test.ts": 0.1,
   "src/client/xeno/hug.test.ts": 0,
   "src/client/xeno/leg.test.ts": 0,
+  "src/client/xeno/pelvis.test.ts": 0.4,
   "src/client/xeno/shoulder.test.ts": 0.3,
   "src/client/xeno/swim/swim.test.ts": 0,
   "src/client/xeno/view.test.ts": 0.6,

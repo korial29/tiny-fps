@@ -9,9 +9,10 @@ import { CHITIN_X, SIDES } from './data/common';
 import {
   FLOOR,
   FLOOR_TILT,
-  FOREFOOT,
-  HEEL_TOE,
-  HEEL_TOE_R,
+  FOOT_CORNERS,
+  FOOT_ENDS,
+  FOOT_FAR,
+  FOOT_RINGS,
   KNUCKLE,
   KNUCKLE_RADII,
   META_DOWN,
@@ -20,10 +21,6 @@ import {
   RIDGE_AT,
   STOOD,
   NAIL_BACK,
-  RAY_BACK,
-  RAY_IN,
-  RAY_R,
-  TOE_RAYS,
   TOES_X,
   TOE_FAN,
   TOE_JOINTS,
@@ -31,6 +28,8 @@ import {
   TOE_SIDES,
 } from './data/foot';
 import { FOOT_TIP, META_CORD, META_R, META_SPREAD, TOES } from './data/limbs';
+import { facets } from '../shape/sweep';
+import { on } from './common';
 import { rounded } from './limbs';
 import { shankBow } from './shank';
 
@@ -138,35 +137,45 @@ export const metatarsal = (out: Out, at: Vec3, q: Quat, lod: number) => {
 };
 
 /**
+ * Its foot's one skin on the toe joint of side `s` (1 the right), level (FOOT_RINGS, the user,
+ * 2026-12-12: unified, built as a man's): each section's corners (FOOT_CORNERS) from the heel's
+ * point to the front's, the big toe's side toward the other foot (-x on the right).
+ */
+export const soleRings = (s: number, lod = 1): Vec3[][] => {
+  const m = -s;
+  const rows = lod ? FOOT_RINGS : FOOT_FAR.map(i => FOOT_RINGS[i]);
+  const end = ([z, h]: number[]): Vec3[] => [[0, floorAt(-z) + h, z]];
+  return [
+    end(FOOT_ENDS[0]),
+    ...rows.map(([z, top, cx, wm, wl, sm, sc, sl, skew]) =>
+      FOOT_CORNERS.map(([side, out, up]): Vec3 => {
+        const base = side > 0 ? sm : side < 0 ? sl : sc;
+        const back = side < 0 ? skew * out : 0;
+        return [
+          m * (cx * up + side * out * (side > 0 ? wm : wl)),
+          floorAt(-z - back) + base + (top - base) * up,
+          z + back,
+        ];
+      }),
+    ),
+    end(FOOT_ENDS[1]),
+  ];
+};
+
+/**
  * Its forefoot at the end of the foot (FOOT_TIP), on the toe joint of side `s` (1 the right),
- * level: real feet (the user, 2026-12-09): the ball's rolls out of the knuckle (FOREFOOT), five
- * knuckled, faceted toes apart (2026-12-11), the big toe inside and thickest (TOES_X), resting on the floor, each with a short
- * sharp nail hooked down, dark at its point; behind, the heel's pad.
+ * level: real feet (the user, 2026-12-09): one faceted skin from the heel through the arch to the
+ * ball (soleRings(), 2026-12-12), five knuckled, faceted toes apart (2026-12-11) growing out of
+ * its front, the big toe inside and thickest (TOES_X), resting on the floor, each with a sharp
+ * nail hooked down, dark at its point.
  */
 export const toes = (out: Out, at: Vec3, q: Quat, lod: number, s: number) => {
   const soft = rounded(lod);
-  // The ball and heel round (the user, 2026-11-17); the toes faceted (TOE_SIDES, 2026-12-11).
-  const n = SIDES[2][lod];
-  // The big toe inside: toward the other foot, -x on the right.
-  for (const [f, up, xb, rb, xl, rl] of FOREFOOT) {
-    soft(
-      out,
-      at,
-      q,
-      [
-        [-s * xb, up + floorAt(f), -f],
-        [0, up + floorAt(f), -f],
-        [s * xl, up + floorAt(f) - 0.002, -f + 0.004],
-      ],
-      [rb, (rb + rl) / 2, rl],
-      n,
-      CHITIN_X,
-      -1,
-      true,
-      // Across the foot: its rings steadied on its length's way.
-      [0, 0, 1],
-    );
-  }
+  facets(
+    out,
+    soleRings(s, lod).map(r => r.map(p => on(at, q, p))),
+    () => CHITIN_X,
+  );
   const m = TOE_SIDES[lod];
   for (const toe of TOES_X) {
     const [p, radii] = toeLine(toe, s);
@@ -175,25 +184,6 @@ export const toes = (out: Out, at: Vec3, q: Quat, lod: number, s: number) => {
     if (!lod) {
       continue;
     }
-    // Its ray back over the forefoot's top from its first knuckle, high at the arch.
-    const i = TOES_X.indexOf(toe);
-    const [, root, , r0] = toe;
-    const back: Vec3 = [p[0][0] * RAY_IN, -FLOOR + TOE_RAYS[i], -RAY_BACK];
-    const midway = (root - 0.01 + RAY_BACK) / 2;
-    soft(
-      out,
-      at,
-      q,
-      [
-        back,
-        [p[0][0] * (1 + RAY_IN) * 0.5, floorAt(midway) + (TOE_RAYS[i] + r0 * 2.4) * 0.5, -midway],
-        p[0],
-        p[1],
-      ],
-      [r0 * RAY_R * 1.1, r0 * RAY_R, r0 * RAY_R, radii[1] * 0.9],
-      m,
-      CHITIN_X,
-    );
     const nail = nailLine(toe, s);
     const cut = 1 - NAIL_DARK;
     const [r, wide] = [toe[3], TOE_NAIL[2]];
@@ -216,7 +206,6 @@ export const toes = (out: Out, at: Vec3, q: Quat, lod: number, s: number) => {
       CLAW_TIP,
     );
   }
-  soft(out, at, q, HEEL_TOE as Vec3[], HEEL_TOE_R, n, CHITIN_X);
 };
 
 /**

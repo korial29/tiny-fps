@@ -58,45 +58,74 @@ export const STOOD = 0.37;
  * the floor, its front flowing into the toes' tops.
  */
 // Ending in the forefoot's rolls (FOREFOOT, 2026-12-09: [0.024, 0.058] and [0.01, 0.092], radii
-// 0.024 and 0.015 before, running into the three toes).
-export const KNUCKLE = [
-  [0.062, 0.012],
-  [0.04, 0.03],
-  [0.018, 0.05],
-];
-export const KNUCKLE_RADII = [0.027, 0.03, 0.026];
+// 0.024 and 0.015 before, running into the three toes). Sunk into the foot's one skin over the
+// ball (FOOT_RINGS, the user, 2026-12-12: "several badly joined blocks"; [0.04, 0.03] and [0.018,
+// 0.05] after it, radii 0.027, 0.03 and 0.026, curled ahead over the forefoot before): the bone
+// plunges into the instep near the toe joint's origin, so a bent toe joint keeps it buried.
+export const KNUCKLE = [[0.03, 0.008]];
+// Tapering from the bone into the instep (2026-12-12): a ball standing out of it before, and a
+// knob at [0.062, 0.012] still with radii 0.015.
+export const KNUCKLE_RADII = [0.016];
 
 /**
- * Its forefoot on the toe joint (level standing, -z ahead, the floor FLOOR under its origin, the
- * ball): real feet (the user, 2026-12-09: "a foot's forefoot with a ball and toes, human-like toes,
- * the big toe included, short, with very sharp pointed nails", not the three long clawed toes of the
- * thirteenth pass). Two rolls across it out of the knuckle, each [ahead, up off the floor, out to
- * the big toe's side and its radius, out to the little toe's and its radius]: the arch's front,
- * then the ball resting on the floor.
+ * The foot on the toe joint (level standing, -z ahead, the floor FLOOR under its origin, the ball):
+ * one faceted skin from the heel through the arch and the ball to the toes' roots, built as a
+ * man's (the user, 2026-12-12: "travailler la voute plantaire ... harmoniser, unifier ; s'inspirer
+ * d'un pied humain"). It replaces the two rolls across the forefoot (FOREFOOT: [0.032, 0.02, 0.028,
+ * 0.02, 0.03, 0.016] and [0.066, 0.015, 0.032, 0.015, 0.034, 0.011], [ahead, up, out to the big
+ * toe's side and its radius, out to the little toe's and its radius]), the toes' rays over them
+ * (TOE_RAYS, 2026-12-11) and the heel's pad (HEEL_TOE, [0, 0.042, -0.004] to [0, 0.006, 0.048],
+ * radii 0.028 to 0.013): blocks stuck onto each other.
  */
 // The standing toe joint pitches its front down a little (prowl()): the floor FLOOR under the
 // ball and rising FLOOR_TILT of the way ahead (measured on the idle stance, 2026-12-09: the ball
 // 0.017 over the floor, the toe joint 0.08 rad down).
 export const FLOOR = 0.017;
 export const FLOOR_TILT = 0.08;
-// The size of a man's (2026-12-09): about 9 cm across the ball, out ahead of the knuckle. The ball
-// lower and slimmer on 2026-12-11 (the user: the forefoot's top read as a flat square slab; [0.064,
-// 0.02, 0.034, 0.02, 0.036, 0.014] before), and the arch's front roll too ([0.034, 0.026, 0.03,
-// 0.026, 0.032, 0.021] before): the toes' rays (TOE_RAYS) ride over both.
-export const FOREFOOT = [
-  [0.032, 0.02, 0.028, 0.02, 0.03, 0.016],
-  [0.066, 0.015, 0.032, 0.015, 0.034, 0.011],
+/**
+ * Its sections from the heel to the toes' roots, each [behind the ball (+z), its instep's top over
+ * the floor, the top's shift toward the big toe's side, its half widths toward the big toe's side
+ * and toward the little toe's, its sole's height over the floor at the big toe's edge, in the
+ * middle and at the little toe's edge, how far back its little toe's edge lies]: the heel resting
+ * on the floor, the inner (medial) arch lifted about 2 cm at its highest while the outer edge stays
+ * near the floor, the sole's middle a little up across it (the transverse arch), the instep the
+ * arch's top where the bone comes in, sloping down to the ball, broad and on the floor under the
+ * toes' roots, its front slanting back toward the little toe as the toes' roots do. The size of a
+ * man's: about 7 cm across the ball (9 with the toes), 16 cm from the heel to the toes' roots.
+ */
+export const FOOT_RINGS = [
+  [0.07, 0.034, 0, 0.014, 0.014, 0.004, 0.001, 0.003, 0],
+  [0.055, 0.046, 0, 0.02, 0.021, 0.003, 0, 0.002, 0],
+  [0.035, 0.058, 0.002, 0.022, 0.023, 0.009, 0.002, 0.002, 0],
+  [0.01, 0.066, 0.004, 0.025, 0.025, 0.018, 0.007, 0.003, 0],
+  [-0.015, 0.06, 0.005, 0.029, 0.027, 0.019, 0.008, 0.002, 0],
+  [-0.038, 0.047, 0.004, 0.033, 0.03, 0.01, 0.004, 0.001, 0.004],
+  [-0.055, 0.038, 0.003, 0.036, 0.033, 0.002, 0.001, 0.001, 0.008],
+  [-0.068, 0.03, 0.002, 0.037, 0.035, 0.001, 0.0005, 0.001, 0.012],
+  [-0.08, 0.021, 0, 0.034, 0.034, 0.003, 0.002, 0.003, 0.016],
+];
+/** Its ends, closing the skin to a point: [behind the ball, over the floor], the heel's then the front's. */
+export const FOOT_ENDS = [
+  [0.078, 0.02],
+  [-0.088, 0.013],
 ];
 /**
- * Each toe's metatarsal ray over the forefoot's top (the user, 2026-12-11: a raised arch at the
- * middle sloping down to the toes, a ridge running back from each knuckle into it): from RAY_BACK
- * ahead of the ball, drawn in to RAY_IN of its toe's offset from the middle, at TOE_RAYS[i] over the
- * floor, down onto its toe's root and first knuckle, RAY_R times the toe's radius thick.
+ * Each section's corners round it, the instep's top first: [its side (1 the big toe's, -1 the
+ * little toe's, 0 the middle), out across that half width, up from that side's sole to the top].
+ * Eight flat-faced corners: angular (the user prefers facets to round shapes, 2026-12-11).
  */
-export const RAY_BACK = 0.02;
-export const RAY_IN = 0.7;
-export const TOE_RAYS = [0.054, 0.057, 0.054, 0.048, 0.04];
-export const RAY_R = 0.9;
+export const FOOT_CORNERS = [
+  [0, 0, 1],
+  [1, 0.8, 0.9],
+  [1, 1, 0.45],
+  [1, 0.6, 0],
+  [0, 0, 0],
+  [-1, 0.6, 0],
+  [-1, 1, 0.4],
+  [-1, 0.8, 0.88],
+];
+/** The sections the far level of detail keeps (FOOT_RINGS' indices). */
+export const FOOT_FAR = [0, 2, 4, 6, 8];
 /**
  * The five toes, the big toe first: [out from the middle toward the big toe's side (negative past
  * the middle), ahead to its root, length, radius], each out of the ball, knuckled along TOE_JOINTS,
@@ -147,14 +176,3 @@ export const TOE_NAIL = [1.6, 0.85, 0.85];
 /** How far back of the tip, against the toe's radius, the nail is rooted on its top. */
 export const NAIL_BACK = 0.6;
 export const NAIL_DARK = 0.5;
-/**
- * The heel behind the knuckle, on the toe joint: out of the bone's back, sloping down to a pad
- * resting on the floor behind its bend, standing out behind it as the reference's: points and radii
- * (its short claw gone with the real feet, 2026-12-09).
- */
-export const HEEL_TOE = [
-  [0, 0.042, -0.004],
-  [0, 0.018, 0.026],
-  [0, 0.006, 0.048],
-];
-export const HEEL_TOE_R = [0.028, 0.023, 0.013];

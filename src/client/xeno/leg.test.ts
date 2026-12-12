@@ -5,9 +5,9 @@ import type { PlayerState } from '../../shared/types';
 import { JOINT as J, turn } from '../rig';
 import { animate } from '../soldier/animate';
 import { stance } from '../soldier/stance';
-import { FLOOR, FLOOR_TILT, SHANK_LEN, TOES_X, TOE_JOINTS } from './data/foot';
+import { FLOOR, FLOOR_TILT, FOOT_CORNERS, SHANK_LEN, TOES_X, TOE_JOINTS } from './data/foot';
 import { FOOT_TIP } from './data/limbs';
-import { nailLine, toeLine, toes } from './foot';
+import { nailLine, soleRings, toeLine, toes } from './foot';
 import { shankBow } from './shank';
 
 describe('the xenomorph’s standing lower leg and foot', () => {
@@ -87,6 +87,33 @@ describe('the xenomorph’s standing lower leg and foot', () => {
         expect(nail(1)[1]).toBeLessThan(nail(0)[1] - t[3]);
         expect(nail(1)[1]).toBeLessThan(-FLOOR - FLOOR_TILT * nail(1)[2] + 0.004);
       });
+    }
+  });
+
+  it('lifts the inner arch of its one-skin foot off the floor between a heel and a ball on it', () => {
+    // The user, 2026-12-12: a foot built as a man's, not blocks stuck together.
+    const over = (p: number[]) => p[1] - (-FLOOR - FLOOR_TILT * p[2]);
+    const inner = FOOT_CORNERS.findIndex(([side, , up]) => side > 0 && up == 0);
+    const outer = FOOT_CORNERS.findIndex(([side, , up]) => side < 0 && up == 0);
+    for (const s of [-1, 1]) {
+      const rings = soleRings(s).slice(1, -1);
+      const arch = rings.map(r => over(r[inner]));
+      const top = Math.max(...arch);
+      const at = arch.indexOf(top);
+      expect(top).toBeGreaterThan(0.015);
+      expect(top).toBeLessThan(0.022);
+      // The heel behind it and the ball ahead of it rest on the floor.
+      expect(Math.min(...arch.slice(0, at))).toBeLessThan(0.005);
+      expect(Math.min(...arch.slice(at))).toBeLessThan(0.003);
+      // The outer edge stays near the floor under the arch, the big toe's side toward the other foot.
+      expect(over(rings[at][outer])).toBeLessThan(0.005);
+      expect(Math.sign(rings[at][inner][0])).toBe(-s);
+      // Every sole corner on or over the floor.
+      for (const r of rings) {
+        for (const p of r) {
+          expect(over(p)).toBeGreaterThan(-0.0005);
+        }
+      }
     }
   });
 });

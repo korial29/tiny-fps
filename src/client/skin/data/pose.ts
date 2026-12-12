@@ -201,21 +201,13 @@ export const LEG_SECTIONS: number[][] = [
  * behind, the outside flattened under the hip's flap, a groove between the front's and the back's
  * muscles each side and the shin's bony crest (the ankle's knobs moved to the metatarsal's top,
  * metatarsal() in xeno/limbs.ts, on the tenth pass).
- * (2026-12-12, the user, after a reference sculpt: the thighs one block jutting out at the sides
- * into marked hips) The outside's flattening under the hip ([0.82, 0.08, PI / 2, 0.5, -0.1])
- * turned into the hip's flare, high on the outside, and a smaller swell under it tapering the mass
- * to the knee; three long shallow grooves down the front, its outside and its inside (fibres).
  */
 export const LEG_LOBES = [
   [0.64, 0.09, 0, 0.9, 0.13],
   [0.8, 0.08, -0.3, 0.8, 0.06],
   [0.6, 0.05, -0.7, 0.45, 0.09],
   [0.72, 0.12, Math.PI, 0.9, 0.08],
-  [0.88, 0.06, 1.45, 0.55, 0.55],
-  [0.78, 0.1, 1.4, 0.6, 0.14],
-  [0.72, 0.15, 0.5, 0.12, -0.04],
-  [0.72, 0.15, 1.05, 0.12, -0.04],
-  [0.7, 0.15, -0.55, 0.12, -0.035],
+  [0.82, 0.08, Math.PI / 2, 0.5, -0.1],
   [0.7, 0.16, 1.95, 0.2, -0.07],
   [0.7, 0.16, -1.95, 0.2, -0.06],
   [0.3, 0.12, 0, 0.35, 0.04],

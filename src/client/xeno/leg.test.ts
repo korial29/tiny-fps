@@ -9,8 +9,6 @@ import { FLOOR, FLOOR_TILT, FOOT_CORNERS, SHANK_LEN, TOES_X, TOE_JOINTS } from '
 import { FOOT_TIP } from './data/limbs';
 import { nailLine, soleRings, toeLine, toes } from './foot';
 import { shankBow } from './shank';
-import { beast } from '../skin/pose';
-import { posed } from '../pose/report/clearance';
 
 describe('the xenomorph’s standing lower leg and foot', () => {
   it('bows the upright lower leg back as a C: its middle behind the line from its top to its bottom', () => {
@@ -117,73 +115,5 @@ describe('the xenomorph’s standing lower leg and foot', () => {
         }
       }
     }
-  });
-});
-
-/** The standing xenomorph's solved skeleton, after a second of idle. */
-const standing = () => {
-  const state = {
-    id: 1,
-    x: 0,
-    y: 0,
-    z: 0,
-    vy: 0,
-    yaw: 0,
-    pitch: 0,
-    ground: true,
-    ...STILL,
-  } as PlayerState;
-  const book = new Map();
-  for (let k = 0; k < 60; k++) {
-    animate(
-      book,
-      [state],
-      1 / 60,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      new Map([[1, { role: ROLE.XENO }]]),
-    );
-  }
-  return stance(book.get(1)).s;
-};
-
-/**
- * The standing skin's half width from the front by height: per band of `step` metres, the
- * farthest vertex off the middle (x) among those hanging most on `joints`.
- */
-const profile = (lod: number, joints: number[], step = 0.02) => {
-  const s = beast(lod);
-  const pose = standing();
-  const v = posed(s, pose);
-  const cx = pose.pos[J.PELVIS][0];
-  const out = new Map<number, number>();
-  for (let i = 0; i < s.w.length; i++) {
-    const j = s.j[i * 2 + (s.w[i] < 0.5 ? 0 : 1)];
-    if (!joints.includes(j)) {
-      continue;
-    }
-    const b = Math.round(v[i * 6 + 1] / step);
-    out.set(b, Math.max(out.get(b) ?? 0, Math.abs(v[i * 6] - cx)));
-  }
-  return [...out].sort((a, b) => b[0] - a[0]).map(([b, w]) => [b * step, w]);
-};
-
-// 2026-12-12, the user: the thighs one block jutting out at the sides into marked hips, after a
-// reference sculpt. From the front, standing: the hip line (the thighs' tops, 0.88 to 0.96 m) at
-// least 0.41 m across (0.388 before, 0.421 now), 1.45 times the waist (1.06 to 1.12 m: 1.38
-// before, 1.49 now) and 12 % wider than mid-thigh (0.70 m: 6 % before, 15 % now).
-describe('the xenomorph’s hips', () => {
-  it('flares the thighs’ tops out past the waist, wider than the thigh below', () => {
-    const band = (p: number[][], lo: number, hi: number) =>
-      p.filter(([y]) => y >= lo - 1e-9 && y <= hi + 1e-9).map(([, w]) => 2 * w);
-    const legs = profile(3, [J.THIGH_L, J.THIGH_R]);
-    const hip = Math.max(...band(legs, 0.88, 0.96));
-    const waist = Math.min(...band(profile(3, [J.PELVIS, J.SPINE]), 1.06, 1.12));
-    const mid = Math.max(...band(legs, 0.7, 0.7));
-    expect(hip).toBeGreaterThan(0.41);
-    expect(hip / waist).toBeGreaterThan(1.45);
-    expect(hip / mid).toBeGreaterThan(1.12);
   });
 });

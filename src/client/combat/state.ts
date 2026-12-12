@@ -95,9 +95,12 @@ export interface CombatState {
   charges: Map<number, number>;
   /** Each other player's dash timer at the last frame: a xenomorph's dash is heard as it goes up. */
   dashed: Map<number, number>;
-  /** The own rail gun's hum and its bolt's buzz, started when it is first in hand. */
+  /** The own rail gun's hum, its bolt's growl (BUZZ) and snarl, started when it is first in hand. */
   hum: Loop | undefined;
   buzzing: Loop | undefined;
+  snarl: Loop | undefined;
+  /** The ms of the own bolt's next random snap. */
+  snapAt: number;
   charging: Loop | undefined;
   /** The own shoulder cannon's lock (lock()). */
   locked: Vec3 | undefined;
@@ -191,6 +194,8 @@ export const createState = (
     dashed: new Map<number, number>(),
     hum: undefined,
     buzzing: undefined,
+    snarl: undefined,
+    snapAt: 0,
     charging: undefined,
     locked: undefined,
   };

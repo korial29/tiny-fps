@@ -512,6 +512,16 @@ Rule / Value
   it (the user, 2026-11-08): a saw and a square that beat, looped, with the
   pitch swung up and down by 35 % 1.6 times a second (`WAIL` in
   `combat/constants.ts`). Another runner's bolt crackles with the same swing.
+- Lightning (the user, 2026-12-12: it must sound like powerful lightning;
+  `sfx/layers/tesla.ts`): the bolt strikes with a thunder crack
+  (`TESLA_CRACK`: a white-noise burst over a thump diving from 90 Hz and a
+  rumble), and dies away in the ozone's hiss over a rumble (`TESLA_TAIL`,
+  0.9 s), the own and the others' (`cues.bolt()`). `BUZZ` is a 55 Hz growl;
+  `TESLA_SNARL`, a brighter looped growl with snaps in it, is faded in over it
+  by the bolt's rage (`RAGE`: its grip on its foe and the gun's heat), which
+  also turns the growl up (`GROWL`) and thickens the own random snaps
+  (`TESLA_SNAP`, `SNAPS`). A new grip on a foe clacks (`TESLA_CLACK`). Their
+  levels are `TESLA_DB`.
 - Bolt: `lightning()` in `beams/tracer.ts` takes this frame's bolts. Each is a
   jagged violet-white line from the muzzle to the first enemy or wall on the look,
   up to `ZAP_GRIP` times as thick as it holds him (its buzz rises too), with a fork and sparks at the end. It is redrawn every frame and is thinner near

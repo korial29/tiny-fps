@@ -6,7 +6,7 @@ import { SOUND } from './sounds';
 import { crossings, peak, pitch, rms, sound } from '../../../test/sfx';
 
 describe('the sounds of the game', () => {
-  it('are one entry per id, and the looped ones are the wind, the scrape, the hum, the buzz, the gun’s charge, the rover’s engine and skid, the ship’s jet, the Hunter’s radio static and his cannon’s tracking hum', () => {
+  it('are one entry per id, and the looped ones are the wind, the scrape, the hum, the buzz, the gun’s charge, the rover’s engine and skid, the ship’s jet, the Hunter’s radio static, his cannon’s tracking hum, the swim and the Tesla bolt’s snarl', () => {
     expect(LAYERS).toHaveLength(Object.keys(SOUND).length);
     expect(Object.values(SOUND).sort((a, b) => a - b)).toEqual(LAYERS.map((_, i) => i));
     expect(LOOPED).toEqual([
@@ -21,6 +21,7 @@ describe('the sounds of the game', () => {
       SOUND.STATIC,
       SOUND.HUNTER_SEEK,
       SOUND.SWIM,
+      SOUND.TESLA_SNARL,
     ]);
   });
 
@@ -80,6 +81,68 @@ describe('the sounds of the game', () => {
     expect(peak(s)).toBeGreaterThan(0.3);
     // Noisy: it crosses zero thousands of times a second.
     expect(crossings(s) / (s.length / RATE)).toBeGreaterThan(3000);
+  });
+
+  describe('the Tesla gun as powerful lightning (the user, 2026-12-12)', () => {
+    /** Zero crossings a second of `s` from `a` to `b` seconds. */
+    const hz = (s: Float32Array, a: number, b: number) => crossings(s.subarray(a * RATE, b * RATE));
+
+    it('strike with a thunder crack: loud in its first 10 ms, a deep boom after it, under 0.8 s', () => {
+      const s = sound('TESLA_CRACK');
+      expect(LOOPED).not.toContain(SOUND.TESLA_CRACK);
+      expect(s.length / RATE).toBeLessThan(0.8);
+      expect(peak(s.subarray(0, 0.01 * RATE))).toBeGreaterThan(0.8);
+      // White noise at first, then the boom: far fewer crossings once the crack is gone.
+      expect(hz(s, 0, 0.02)).toBeGreaterThan(5000);
+      expect(hz(s, 0.2, 0.4)).toBeLessThan(400);
+      expect(rms(s.subarray(0.2 * RATE, 0.4 * RATE))).toBeGreaterThan(0.1);
+    });
+
+    it('growl deep while the bolt holds, about 55 Hz (from 110), looped', () => {
+      const s = sound('BUZZ');
+      expect(LOOPED).toContain(SOUND.BUZZ);
+      expect(pitch(s, 0.5, 400)).toBeGreaterThan(45);
+      expect(pitch(s, 0.5, 400)).toBeLessThan(65);
+    });
+
+    it('snarl over the growl, looped: as deep, brighter and with sharp snaps', () => {
+      const [s, growl] = [sound('TESLA_SNARL'), sound('BUZZ')];
+      expect(LOOPED).toContain(SOUND.TESLA_SNARL);
+      expect(s.length / RATE).toBeCloseTo(growl.length / RATE, 2);
+      expect(pitch(s, 0.5, 400)).toBeGreaterThan(45);
+      expect(pitch(s, 0.5, 400)).toBeLessThan(65);
+      expect(crossings(s)).toBeGreaterThan(crossings(growl) * 1.5);
+      // A snap at 0.13 s stands over the bed.
+      expect(peak(s.subarray(0.13 * RATE, 0.14 * RATE))).toBeGreaterThan(1.5 * rms(s));
+    });
+
+    it('snap short, sharp and noisy, to play again and again at random', () => {
+      const s = sound('TESLA_SNAP');
+      expect(LOOPED).not.toContain(SOUND.TESLA_SNAP);
+      expect(s.length / RATE).toBeLessThan(0.06);
+      expect(peak(s.subarray(0, 0.005 * RATE))).toBe(peak(s));
+      expect(crossings(s)).toBeGreaterThan(3000);
+    });
+
+    it('clack as the bolt grips a foe: a hard click and a knock, under 0.15 s', () => {
+      const s = sound('TESLA_CLACK');
+      expect(LOOPED).not.toContain(SOUND.TESLA_CLACK);
+      expect(s.length / RATE).toBeLessThan(0.15);
+      expect(peak(s.subarray(0, 0.005 * RATE))).toBeGreaterThan(0.7);
+      expect(rms(s.subarray(0.1 * RATE))).toBeLessThan(0.3 * rms(s.subarray(0, 0.04 * RATE)));
+    });
+
+    it('die away as it is let go: a hiss and a rumble over 0.6 to 1 s', () => {
+      const s = sound('TESLA_TAIL');
+      expect(LOOPED).not.toContain(SOUND.TESLA_TAIL);
+      expect(s.length / RATE).toBeGreaterThan(0.6);
+      expect(s.length / RATE).toBeLessThan(1);
+      const at = (a: number, b: number) => rms(s.subarray(a * RATE, b * RATE));
+      expect(at(0.02, 0.15)).toBeGreaterThan(0.2);
+      expect(at(0.5, 0.7)).toBeLessThan(0.3 * at(0.02, 0.15));
+      // The hiss over the rumble: noisy all through, though the rumble holds the crossings down.
+      expect(hz(s, 0.02, 0.3)).toBeGreaterThan(1000);
+    });
   });
 
   it('make the laser rifle’s shot short and deep in the bass, under the gun’s', () => {

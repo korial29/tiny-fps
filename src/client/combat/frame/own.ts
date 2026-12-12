@@ -1,7 +1,7 @@
 // The own player's frame: his hits and wounds, his pickups, his weapons' loops and the HUD.
 import { holstered } from '../../../shared/gun/stow';
 import { ARMOR_MAX, BLOW } from '../../../shared/constants/health';
-import { CHARGE_TAP } from '../../../shared/constants/guns';
+import { CHARGE_TAP, HEAT_MAX } from '../../../shared/constants/guns';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { reaping } from '../../../shared/ninja/hook';
 import { KEY } from '../../../shared/types';
@@ -13,13 +13,14 @@ import { blowOf } from '../../gait/fists';
 import { bombIn, hookIn } from '../../ninja/wind';
 import { SOUND } from '../../sfx/sounds';
 import { isSurvival } from '../../survival/look';
-import { FIST_CUE, THUD } from '../constants';
+import { FIST_CUE, GROWL, RAGE, SNAPS, THUD } from '../constants';
 import { begun, filled } from '../cues';
 import { life, dreadful } from '../events';
 import { loads } from '../rocket';
 import { fists } from '../state';
 import type { CombatState } from '../state';
 import { arms } from '../../weapons/kit';
+import { lerp } from '../../shape/vec';
 
 /** The own hits that landed, the xenomorph's hiss, and the weapon drawn or reloaded. */
 const hitsAndHands = (s: CombatState, me: PlayerState, was: PlayerState | undefined) => {
@@ -138,13 +139,36 @@ const loops = (s: CombatState, me: PlayerState, keys: number, now: number) => {
   if (me.railed || s.hum) {
     s.hum ??= audio.loop?.(SOUND.HUM);
     s.buzzing ??= audio.loop?.(SOUND.BUZZ);
+    s.snarl ??= audio.loop?.(SOUND.TESLA_SNARL);
     // The Hunter's shoulder cannon takes the rail gun's slot but not its hum (the user,
     // 2026-11-24: no sound while it reloads).
     const on = me.railed && !me.down && !hunter(me.id) && !ninja(me.id);
+    const zap = !!on && !!me.zapping;
     s.hum?.set(on ? 0.18 : 0, 1);
-    // Higher and louder as the bolt holds its target.
-    const k = me.zapping ? s.cues.grip(me.id) : 0;
-    s.buzzing?.set(on && me.zapping ? 0.55 + 0.25 * k : 0, s.cues.wail(now) * (1 + 0.6 * k));
+    // A thunder crack as the bolt goes out, a hiss and a rumble as it stops.
+    s.cues.bolt(me.id, zap);
+    // Louder, more saturated and a little higher as the bolt holds its target and the gun heats:
+    // the snarl faded in over the growl, and the snaps thicker.
+    const rage = zap
+      ? Math.min(1, RAGE[0] * s.cues.grip(me.id) + (RAGE[1] * (me.heat ?? 0)) / HEAT_MAX)
+      : 0;
+    const pitch = s.cues.wail(now) * (1 + GROWL.rise * rage);
+    s.buzzing?.set(zap ? lerp(GROWL.buzz[0], GROWL.buzz[1], rage) : 0, pitch);
+    s.snarl?.set(zap ? GROWL.snarl * rage : 0, pitch);
+    if (!zap) {
+      s.snapAt = 0;
+    } else if (now >= s.snapAt) {
+      // The first comes a moment after the crack, then each after SNAPS.every, give or take half.
+      if (s.snapAt) {
+        audio.play(
+          SOUND.TESLA_SNAP,
+          undefined,
+          lerp(SNAPS.db[0], SNAPS.db[1], rage),
+          0.8 + 0.5 * s.cues.jitter(),
+        );
+      }
+      s.snapAt = now + 1000 * lerp(SNAPS.every[0], SNAPS.every[1], rage) * (0.5 + s.cues.jitter());
+    }
   }
   // The plasma gun charging (the user, 2026-11-09): a whine past a tap, rising with the
   // charge, louder as it fills.

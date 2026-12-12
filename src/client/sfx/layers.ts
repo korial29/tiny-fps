@@ -10,6 +10,7 @@ import { KUSARIGAMA } from './layers/kusarigama';
 import { NINJA } from './layers/ninja';
 import { ROCKET } from './layers/rocket';
 import { STEPS } from './layers/steps';
+import { TESLA } from './layers/tesla';
 import type { Voice } from './synth';
 
 /**
@@ -30,4 +31,5 @@ export const LAYERS: Voice[][] = [
   ...ROCKET,
   ...STEPS,
   ...IMPACTS,
+  ...TESLA,
 ];

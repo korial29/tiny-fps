@@ -26,9 +26,12 @@ import { arms } from '../../weapons/kit';
 /** His rail gun's bolt, and the shot he fired since the last frame (his `shots` went on), heard at `at`. */
 const shots = (s: CombatState, p: PlayerState, at: Vec3, zaps: Zap[], dt: number, now: number) => {
   const { audio, tracer, hunter, ninja, gun } = s;
-  const { rate, laser, lase, cannon, pulse, discharge, thump, zap } = s.cues;
+  const { rate, laser, lase, cannon, pulse, discharge, thump, zap, bolt } = s.cues;
   const was = s.seen.get(p.id);
-  if (p.zapping && !(hunter(p.id) && p.railed)) {
+  const zapping = !!p.zapping && !(hunter(p.id) && p.railed);
+  // His bolt's thunder crack as it goes out and its tail as it stops, where he is.
+  bolt(p.id, zapping, at);
+  if (zapping) {
     zap(zaps, p, gun(p), dt, now, at);
   }
   if (was !== undefined && p.shots != was && p.fury) {

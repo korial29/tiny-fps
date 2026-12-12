@@ -19,7 +19,17 @@ import { strike } from '../tesla/strike';
 import { LEHMER, lehmer } from '../../shared/maths/rng';
 import { HARPOON_RACK } from '../hunter/harpoon/constants';
 import { SOUND } from '../sfx/sounds';
-import { RELOADS, CRACKLE, WAIL, HEAVY_CUE, FIST_CUE, WHOOSH, RAKE, SWISH } from './constants';
+import {
+  RELOADS,
+  CRACKLE,
+  TESLA_DB,
+  WAIL,
+  HEAVY_CUE,
+  FIST_CUE,
+  WHOOSH,
+  RAKE,
+  SWISH,
+} from './constants';
 import { voiceOf } from './events';
 import type { Blade } from './types';
 import { arms } from '../weapons/kit';
@@ -169,7 +179,12 @@ export const createCues = (
     const { o, d, t, hit, at: on } = beam(world, p, foes);
     const tick = (now / 1000) * TICK_HZ;
     if (hit) {
-      links.set(p.id, hold(links.get(p.id), hit.id, tick, dt * TICK_HZ));
+      const l = hold(links.get(p.id), hit.id, tick, dt * TICK_HZ);
+      links.set(p.id, l);
+      // A new hold (none, another foe, or this one found again past LINK_GRACE): the clack of its grip.
+      if (!l.held) {
+        audio.play(SOUND.TESLA_CLACK, at, TESLA_DB.clack[at ? 1 : 0], rate());
+      }
     } else if (tick - (links.get(p.id)?.at ?? tick) > LINK_GRACE) {
       links.delete(p.id);
     }
@@ -191,6 +206,26 @@ export const createCues = (
     if (left <= 0) {
       audio.play(SOUND.RAIL, at, -3.1, wail(now));
     }
+  };
+  /** The players whose bolt went out at their last bolt(). */
+  const arcing = new Set<number>();
+  /**
+   * The bolt of player `id` going out (`on`) or not this frame, heard at `at` (the own when not
+   * given): a thunder crack as it starts, the ozone's hiss and a rumble as it stops.
+   */
+  const bolt = (id: number, on: boolean, at?: Vec3) => {
+    if (on == arcing.has(id)) {
+      return;
+    }
+    if (on) {
+      arcing.add(id);
+    } else {
+      arcing.delete(id);
+    }
+    const [sound, level] = on
+      ? [SOUND.TESLA_CRACK, TESLA_DB.crack]
+      : [SOUND.TESLA_TAIL, TESLA_DB.tail];
+    audio.play(sound, at, level[at ? 1 : 0], rate());
   };
   /** The swish of the cut `c`, at `at`; a heavy release's (c + HEAVY_CUE) louder and much deeper. */
   const swish = (c: number, at?: Vec3, isHunter = false) => {
@@ -341,6 +376,7 @@ export const createCues = (
     discharge,
     thump,
     zap,
+    bolt,
     grip,
     wail,
     swish,

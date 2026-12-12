@@ -317,5 +317,5 @@ export const grip = (
   const tail = (head.own ? FACE_TAIL.slice(0, 3) : FACE_TAIL).map(([a, y, lift]) =>
     world(surf(a * Math.max(0.1, w), y, lift + (1 - Math.min(1, w)) * 0.04, out, N)),
   );
-  limb(v, thin, tail, TAIL_RS, K * FIT.size, FLESH, lod ? PLATE : undefined);
+  limb(v, lod, tail, TAIL_RS, K * FIT.size, FLESH, lod ? PLATE : undefined);
 };

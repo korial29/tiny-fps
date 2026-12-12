@@ -105,8 +105,8 @@ describe('the detail of the crawler', () => {
     };
     expect([0, 1, 2].map(lod => [count(lod, false), count(lod, true)])).toEqual([
       [2280, 3444],
-      [4338, 4788],
-      [10212, 9384],
+      [4842, 5796],
+      [10932, 12144],
     ]);
   });
 });

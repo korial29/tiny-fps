@@ -47,8 +47,10 @@ export const egg = (
   place(v, solid(lod, 0, [1]), pt(F, c), [F.r, u, f], [0, 0, 0], k, rgb);
 };
 
-/** The share of a level's rings a limb's piece gets at each end: the next piece and its joint's ring cover it. */
+/** The share of a level's rings a leg's piece gets at each end: the next piece and its joint's ring cover it. */
 const ENDS: [number, number] = [0.5, 0.5];
+/** The tail's, thick and seen close over the crown: round. */
+const ROUND: [number, number] = [1, 1];
 
 /**
  * A limb through the world points `pts`, its radius `radii` at each, times `k`, each piece `swell`
@@ -72,7 +74,16 @@ export const limb = (
     const [a, b] = [radii[i], radii[i + 1]];
     const flesh = i < hook;
     const along = swell === 1 || !flesh ? [a, b] : [a, ((a + b) / 2) * swell, b];
-    segment(v, solid(lod, 1, along, ENDS), pts[i], pts[i + 1], [0, 1, 0], 1, k, flesh ? rgb : claw);
+    segment(
+      v,
+      solid(lod, 1, along, swell === 1 ? ROUND : ENDS),
+      pts[i],
+      pts[i + 1],
+      [0, 1, 0],
+      1,
+      k,
+      flesh ? rgb : claw,
+    );
     if (rib && i) {
       place(v, solid(lod, 0, [1]), pts[i], ID, [0, 0, 0], a * 1.25 * k, rib);
     }

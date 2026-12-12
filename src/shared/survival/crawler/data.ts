@@ -86,10 +86,20 @@ export const LATCH_NEAR = 0.45;
 export const ZOMBIE_NAME = 'Zombie';
 
 /**
- * Seconds after the latch's kill the body rises as a zombie (the user, 2026-12-12), where it fell;
- * the clients stop drawing the victim's own body then.
+ * Seconds after the latch's kill the body, lying where it fell, turns into the zombie (the user,
+ * 2026-12-12): the clients stop drawing the victim's own body then, and the zombie lies in its
+ * place, in its pose, for its RISE.
  */
 export const ZOMBIE_RISE = 2;
+
+/**
+ * The zombie's rise from the body (the user, 2026-12-12, round 5): RISE seconds in all, made of
+ * RISE_PHASES, seconds each: lying still, convulsing as the claws grow, getting up. It neither
+ * moves nor strikes meanwhile, but it can be shot: its body is a crouching man's then, and a shot
+ * in its head bursts the crawler and ends it.
+ */
+export const RISE_PHASES = [1, 1, 1] as const;
+export const RISE = RISE_PHASES[0] + RISE_PHASES[1] + RISE_PHASES[2];
 
 /** A zombie's speed, m/s, on the ground: slower than a man's walk (his crouch is 3, his run 6). */
 export const ZOMBIE_SPEED = 2.5;

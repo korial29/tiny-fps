@@ -1,7 +1,7 @@
 // The zombie (the user, 2026-12-12). The crawler that killed a man with its latch goes into his body:
-// the bot leaves the field at once and, ZOMBIE_RISE later, the same bot stands up where he fell as
-// a zombie of the xenomorphs' side, in his look (class, body, skin, haircut, colour), the crawler on
-// its head. So a zombie takes the crawler's place in the room and in the wave's horde: the room never
+// the bot leaves the field at once and, ZOMBIE_RISE later, the same bot lies where he fell as a
+// zombie of the xenomorphs' side, in his look (class, body, skin, haircut, colour), the crawler on
+// its head, and rises over RISE seconds (state.rise). So a zombie takes the crawler's place in the room and in the wave's horde: the room never
 // holds more players for it. It stays until killed; a shot in the head kills it at once. A man has
 // at most one zombie up at a time: a second latch on him while it lives leaves the crawler down.
 // The next wave brings a fallen zombie back as a plain xenomorph, and a new match all of them.
@@ -14,7 +14,7 @@ import type { Player } from '../../room/shared';
 import type { Room } from '../../room';
 import { Bot } from '../../bot';
 import { XENOS, XENO_COLOR, XENO_ROT, waveSkill } from '..';
-import { KIND, ZOMBIE_NAME, ZOMBIE_RISE } from './data';
+import { KIND, RISE, ZOMBIE_NAME, ZOMBIE_RISE } from './data';
 import { crawlersOf, isCrawler, isZombie } from './kits';
 import { SKILL } from '../../bot/constants';
 
@@ -29,7 +29,7 @@ const zombieOf = (room: Room, id: number): Player | undefined =>
 export const infest = (room: Room, c: Player, v: Player): void => {
   v.state.lost = LIMB.NONE;
   const { x, y, z, yaw } = v.state;
-  const { body, tone, hair, role } = v.info;
+  const { body, tone, hair, role, color } = v.info;
   room.harm(c, Infinity);
   Object.assign(c.state, room.lair(c.info.id));
   // Its body leaves no pool of acid (waves.ts sear()).
@@ -43,7 +43,7 @@ export const infest = (room: Room, c: Player, v: Player): void => {
         z,
         yaw,
         of: v.info.id,
-        look: { body, tone, hair, role },
+        look: { body, tone, hair, role, color },
       };
 };
 
@@ -72,18 +72,14 @@ const rise = (room: Room, c: Player): void => {
   if (zombieOf(room, g.of)) {
     return;
   }
-  // His class and body, the xenomorphs' red and the name Zombie wherever a name shows (the user,
-  // 2026-12-12: not the victim's white, nor his name or the bot's).
-  Object.assign(c.info, {
-    ...g.look,
-    name: ZOMBIE_NAME,
-    color: XENO_COLOR,
-    kind: KIND.ZOMBIE,
-    of: g.of,
-  });
+  // His class, body and colours (the user, 2026-12-12, round 5: his own armour's, not red), and
+  // the name Zombie wherever a name shows; the clients write that name in the xenomorphs' red.
+  Object.assign(c.info, { ...g.look, name: ZOMBIE_NAME, kind: KIND.ZOMBIE, of: g.of });
   respawn(c.state, room.world, XENOS, room.kit(c));
   const f = Math.fround;
   Object.assign(c.state, { x: f(g.x), y: f(g.y), z: f(g.z), yaw: f(g.yaw), vx: 0, vy: 0, vz: 0 });
+  // Lying in the body's place, it rises (RISE).
+  c.state.rise = RISE * TICK_HZ;
   room.rots.delete(c.info.id);
   c.bot = new Bot(c.info.id, waveSkill(room.wave, room.rules.botSkill ?? SKILL));
   room.roster();
@@ -92,11 +88,17 @@ const rise = (room: Room, c: Player): void => {
 /** One tick of the graves: each crawler's victim whose wait is over rises as its zombie. */
 export const haunt = (room: Room, xenos: Player[]): void => {
   for (const c of xenos) {
+    if (c.state.rise) {
+      c.state.rise = c.state.down ? 0 : c.state.rise - 1;
+    }
     if (c.grave && --c.grave.ticks <= 0) {
       rise(room, c);
     }
   }
 };
+
+/** Whether the zombie `p` is still rising from the body: it neither moves nor strikes. */
+export const rising = (p: Player): boolean => !!p.state.rise;
 
 /** The zombies among the room's players, up or down: their places are the horde's. */
 export const zombies = (room: Room): number => room.players().filter(p => isZombie(p.info)).length;

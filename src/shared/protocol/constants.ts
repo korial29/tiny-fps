@@ -40,7 +40,8 @@
 //   lock: the ticks left in a saber lock; foe: bits 0-3 the id locked with, bit 4 the high bit of the
 //   dashes left, bit 5 the high bit of hp, bit 6 the high bit of the mode, bit 7 FIRE held at the
 //   last step (`pressed`); pushes: the FIRE presses in the lock; exec: bit 0 the high
-//   bit of lock, bits 6-7 `exec` (a katana's glory kill, EXEC).
+//   bit of lock, bits 1-5 a zombie's `rise` in RISE_STEP ticks, rounded up, bits 6-7 `exec` (a
+//   katana's glory kill, EXEC).
 //   rail: the rail gun's ticks of lightning plus one (0: no rail gun);
 //   railing: bit 0 railed (it is in hand), bit 1 inRail (inside the circle of the rail rack), bit 2
 //   zapping (its bolt went out), bit 3 rifled (the laser rifle in hand), bit 4 inRifle, bit 5 hot (overheated),
@@ -106,6 +107,8 @@ export const MSG_SNAPSHOT = 2;
 export const INPUT_BYTES = 12;
 export const SNAP_HEAD = 5;
 export const SNAP_PLAYER = 80;
+/** A zombie's rise goes in five bits of these many ticks (31 of them: 3.1 s, over RISE's 3). */
+export const RISE_STEP = 6;
 /** Bytes of a rover: thirteen float32, the two seats, then the kind and health, the wreck's time and a ship's missiles. */
 export const SNAP_ROVER = 57;
 /** The most rovers and ships a snapshot carries (Tranquility has eight: four rovers, four ships). */

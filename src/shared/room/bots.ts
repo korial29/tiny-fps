@@ -98,9 +98,10 @@ export const thinking = {
           }
         }
         // A crawler in its leap, or stunned after it, steers nothing, and it fights with its leaps
-        // alone (survival/crawler/latch.ts).
+        // alone (survival/crawler/latch.ts); a zombie rising from the body does not even turn.
         const keys = crawlerKeys(this, p, i.keys);
-        this.apply(p, onWire({ ...i, keys, seq: p.seq, view: this.ticks & 0xffff }));
+        const still = p.state.rise ? { yaw: p.state.yaw, pitch: p.state.pitch } : {};
+        this.apply(p, onWire({ ...i, ...still, keys, seq: p.seq, view: this.ticks & 0xffff }));
       }
     }
   },

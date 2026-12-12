@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MSG_INPUT, MSG_SNAPSHOT, SNAP_HEAD, SNAP_PLAYER } from './constants';
+import { MSG_INPUT, MSG_SNAPSHOT, RISE_STEP, SNAP_HEAD, SNAP_PLAYER } from './constants';
 import { decodeInput, encodeInput } from './input';
 import { decodeSnapshot } from './decode';
 import { encodeSnapshot } from './encode';
@@ -19,6 +19,22 @@ import { IDLE } from '../../../test/teams';
 import { bytes, player } from '../../../test/snapshot';
 
 describe('snapshot frame', () => {
+  // Survival's zombie rising from the body (the user, 2026-12-12): five bits of RISE_STEP ticks
+  // beside the lock's high bit and the execution.
+  it("round-trips a zombie's rise, rounded up to RISE_STEP ticks, beside the lock and exec", () => {
+    for (const [rise, sent] of [
+      [0, 0],
+      [1, RISE_STEP],
+      [RISE_STEP, RISE_STEP],
+      [RISE_STEP + 1, 2 * RISE_STEP],
+      [180, 180],
+    ]) {
+      const p = player(3, { rise, lock: 300, exec: 2 });
+      const back = decodeSnapshot(encodeSnapshot({ tick: 1, players: [p], ...IDLE, packs: 0 }))!;
+      expect(back.players[0]).toMatchObject({ rise: sent, lock: 300, exec: 2 });
+    }
+  });
+
   it('round-trips the gun fields: health, armour, ammo or no gun, cool, down, the counters, the packs', () => {
     let s = 99;
     const rnd = (n: number) =>

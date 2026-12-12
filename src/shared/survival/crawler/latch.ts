@@ -29,8 +29,11 @@ import {
 } from './data';
 import { arcTo, faceOf, midOf, onFace, steer } from './leap';
 
-/** Whether the bot `p`'s keys do nothing this tick: a crawler in a leap or stunned after one. */
-export const leaping = (p: Player): boolean => !!p.leap;
+/**
+ * Whether the bot `p`'s keys do nothing this tick: a crawler in a leap or stunned after one, or a
+ * zombie rising from the body (zombie.ts).
+ */
+export const leaping = (p: Player): boolean => !!p.leap || !!p.state.rise;
 
 /** The keys a crawler fights with: none of the xenomorph's claws, tail or dash. */
 const ARMS = KEY.FIRE | KEY.BLADE | KEY.SPECIAL | KEY.DASH | KEY.USE;
@@ -56,9 +59,12 @@ export const shielded = (room: Room, foe: Player, hp: number): boolean => {
   return !!o && (!!room.kit(foe).crawler || !!room.kit(o).crawler);
 };
 
-/** The body a shot meets: a crawler's is a crouching man's, LOW_H tall (CRAWLER_SCALE). */
+/**
+ * The body a shot meets: a crawler's is a crouching man's, LOW_H tall (CRAWLER_SCALE), and so is a
+ * zombie's while it rises from the ground (zombie.ts): its head is the top of that.
+ */
 export const hitbox = (room: Room, p: Player): PlayerState =>
-  room.kit(p).crawler ? { ...p.state, mode: MODE.CROUCH } : p.state;
+  room.kit(p).crawler || p.state.rise ? { ...p.state, mode: MODE.CROUCH } : p.state;
 
 /**
  * The man `c` would leap at now: the one it last leapt at while he can be reached, else the nearest

@@ -9,6 +9,7 @@ import {
   SNAP_HEAD,
   SNAP_MATCH,
   SNAP_PLAYER,
+  RISE_STEP,
   SNAP_ROVER,
 } from './constants';
 import {
@@ -117,7 +118,12 @@ export function encodeSnapshot(
         (p.pressed ? 128 : 0),
     );
     v.setUint8(o + 50, p.pushes ?? 0);
-    v.setUint8(o + 51, ((p.lock ?? 0) >> 8) | ((p.exec ?? 0) << 6));
+    v.setUint8(
+      o + 51,
+      ((p.lock ?? 0) >> 8) |
+        (Math.min(Math.ceil((p.rise ?? 0) / RISE_STEP), 31) << 1) |
+        ((p.exec ?? 0) << 6),
+    );
     v.setUint8(o + 52, (p.rail ?? -1) + 1);
     v.setUint8(
       o + 53,

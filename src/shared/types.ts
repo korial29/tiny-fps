@@ -387,6 +387,11 @@ export interface PlayerState {
   pressed?: boolean;
   /** In a katana's glory kill rather than a saber lock: EXEC.KILLER or EXEC.VICTIM. Absent reads 0. */
   exec?: number;
+  /**
+   * Survival: the ticks left in a zombie's rise from the body it took (survival/crawler/zombie.ts),
+   * lying, then up: it neither moves nor strikes. Absent reads 0.
+   */
+  rise?: number;
   /** Ticks of lightning left in the rail gun; absent or -1 without it (taken at the team's rail rack, lost on going down). */
   rail?: number;
   /** The rail gun is in hand (see KEY.RAIL). Absent reads false. */

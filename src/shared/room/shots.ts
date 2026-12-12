@@ -228,7 +228,8 @@ export const shooting = {
     const severs = b.power === HARPOON || (b.power! >= ARROW && b.power! <= ARROW_FULL);
     const gun = (hp: number, back = b.back, rips = false, how: number = FRAG.GUN) => {
       // A zombie shot in the head goes down at once, the crawler on it with it (the user, 2026-12-12).
-      if (this.kit(foe).zombie && burstOf(foe.state, b.x, b.y, b.z) === LIMB.HEAD) {
+      // Rising from the ground, its head is the top of its crouching man's body (hitbox()).
+      if (this.kit(foe).zombie && burstOf(hitbox(this, foe), b.x, b.y, b.z) === LIMB.HEAD) {
         if (this.harm(foe, Infinity, by, how, felled(FALL.SHOT, b.dx, b.dz))) {
           foe.state.lost = LIMB.HEAD;
         }

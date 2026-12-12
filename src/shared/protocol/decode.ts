@@ -7,6 +7,7 @@ import {
   SNAP_HEAD,
   SNAP_MATCH,
   SNAP_PLAYER,
+  RISE_STEP,
   SNAP_ROVER,
 } from './constants';
 import {
@@ -101,6 +102,7 @@ export const decodeSnapshot = (buf: ArrayBuffer): Snapshot | null => {
       pressed: v.getUint8(o + 49) > 127,
       pushes: v.getUint8(o + 50),
       exec: v.getUint8(o + 51) >> 6,
+      rise: ((v.getUint8(o + 51) >> 1) & 31) * RISE_STEP,
       rail: v.getUint8(o + 52) - 1,
       railed: (v.getUint8(o + 53) & 1) > 0,
       inRail: (v.getUint8(o + 53) & 2) > 0,

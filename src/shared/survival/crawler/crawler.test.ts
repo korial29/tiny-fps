@@ -12,13 +12,14 @@ import type { Player } from '../../room/shared';
 import { LIMB, MODE } from '../../types';
 import type { Conn } from '../../types';
 import { ray } from '../../world';
-import { HUMANS, NEUTRAL_COLOR, WAVE_BREAK, XENOS, XENO_COLOR } from '..';
+import { HUMANS, NEUTRAL_COLOR, WAVE_BREAK, XENOS } from '..';
 import {
   CRAWLER_HP,
   FACE_OFF,
   KIND,
   LATCH_HP,
   LEAP_HP,
+  RISE,
   ZOMBIE_HP,
   ZOMBIE_NAME,
   ZOMBIE_RISE,
@@ -309,9 +310,10 @@ describe('survival crawlers: the zombie', () => {
     return { r, h, z: c, fell, count };
   };
 
-  // The user, 2026-12-12: in the xenomorphs' red, not the victim's white, and named Zombie wherever
-  // a name shows (roster, over its head, kill feed), not the victim's name nor the bot's.
-  it('rises where the victim fell, in his class and body, red and named Zombie, slow, in the crawler place', () => {
+  // The user, 2026-12-12, round 5: in the victim's own colours (only its name is written in the
+  // xenomorphs' red, by the clients), and named Zombie wherever a name shows (roster, over its
+  // head, kill feed), not the victim's name nor the bot's.
+  it('rises where the victim fell, in his class, body and colours, named Zombie, slow, in the crawler place', () => {
     const { r, h, z, fell, count } = zombie();
     expect(z.state.down).toBe(0);
     expect(z.info).toMatchObject({
@@ -319,7 +321,7 @@ describe('survival crawlers: the zombie', () => {
       of: h.info.id,
       role: ROLE.NINJA,
       tone: 2,
-      color: XENO_COLOR,
+      color: NEUTRAL_COLOR,
       name: ZOMBIE_NAME,
       team: XENOS,
     });
@@ -355,8 +357,78 @@ describe('survival crawlers: the zombie', () => {
     expect(xenos(r).filter(p => p.info.kind === KIND.ZOMBIE)).toHaveLength(1);
   });
 
+  /** A shot of `shooter` at `z`, `height` metres over its feet. */
+  const aimAt = (r: Room, shooter: Player, z: Player, height: number) => {
+    const s = shooter.state;
+    const [dx, dy, dz] = [
+      z.state.x - s.x,
+      z.state.y + height - s.y - eyeHeight(s),
+      z.state.z - s.z,
+    ];
+    const yaw = Math.atan2(-dx, -dz);
+    const pitch = Math.atan2(dy, Math.hypot(dx, dz));
+    const b = launch({ ...s, yaw, pitch, rifled: false }, HUMANS);
+    r.balls.push(b);
+    r.fly(b, Math.hypot(dx, dy, dz) + 1);
+  };
+  /** The second man up, 4 m off the zombie on its floor. */
+  const shooterOf = (r: Room, z: Player): Player => {
+    const [, shooter] = humans(r);
+    const [dx, dz] = clear(r, z, 4);
+    Object.assign(shooter.state, {
+      down: 0,
+      hp: HP_MAX,
+      x: z.state.x + dx * 4,
+      y: z.state.y,
+      z: z.state.z + dz * 4,
+      mode: MODE.GROUND,
+    });
+    return shooter;
+  };
+
+  // The user, 2026-12-12, round 5: the body lies, then rises over RISE seconds, unable to move or
+  // strike meanwhile.
+  it('rises lying in place over RISE seconds, its keys dead, then fights', () => {
+    const { r, z } = zombie();
+    const left = z.state.rise!;
+    expect(left).toBeGreaterThan(RISE * TICK_HZ - 4);
+    expect(left).toBeLessThanOrEqual(RISE * TICK_HZ);
+    const at = { x: z.state.x, z: z.state.z, yaw: z.state.yaw };
+    const man = humans(r)[0];
+    Object.assign(man.state, {
+      down: 0,
+      hp: HP_MAX,
+      x: z.state.x + 0.9,
+      y: z.state.y,
+      z: z.state.z,
+    });
+    for (let k = 0; k < left - 1; k++) {
+      r.tick();
+      man.state.hp = HP_MAX;
+    }
+    expect(z.state.rise).toBe(1);
+    expect(Math.hypot(z.state.x - at.x, z.state.z - at.z)).toBeLessThan(0.05);
+    expect(z.state.yaw).toBeCloseTo(at.yaw, 3);
+    expect(z.state.swing ?? 0).toBe(0);
+    r.tick();
+    expect(z.state.rise).toBe(0);
+  });
+
+  it('bursts of a shot in the head as it rises: the top of a crouching body', () => {
+    const { r, z } = zombie();
+    const shooter = shooterOf(r, z);
+    aimAt(r, shooter, z, 0.3);
+    expect(z.state.down).toBe(0);
+    expect(z.state.rise).toBeGreaterThan(0);
+    aimAt(r, shooter, z, 0.8);
+    expect(z.state.down).toBeGreaterThan(0);
+    expect(z.state.lost).toBe(LIMB.HEAD);
+  });
+
   it('dies of a shot in the head, not of one in the body', () => {
     const { r, z } = zombie();
+    // Risen.
+    z.state.rise = 0;
     const [, shooter] = humans(r);
     Object.assign(shooter.state, { down: 0, hp: HP_MAX });
     const aim = (height: number) => {

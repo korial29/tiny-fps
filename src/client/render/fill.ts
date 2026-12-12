@@ -25,6 +25,9 @@ import type { Programs } from './programs';
 import { createRgb } from './colour';
 import { kit as models } from '../classes/kit';
 import { arms } from '../weapons/kit';
+import { KIND } from '../../shared/survival/crawler/data';
+import { kindOf, zombieOf } from '../survival/crawler/kin';
+import { crawler } from '../survival/crawler/standin';
 
 /** The frame's vertices and pieces, written each frame into what the last one left (verts.ts, store.ts). */
 export interface Fill {
@@ -192,6 +195,19 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       glowRanges.length = 0;
       glowPieces.length = 0;
       for (const p of crowd) {
+        // Survival's crawler, its stand-in in place of the xenomorph (survival/crawler/), on its
+        // victim's face while it is latched; the body a zombie rose from is not drawn twice.
+        const kind = kindOf(p.id);
+        if (kind === KIND.CRAWLER) {
+          const d = Math.hypot(p.x - eye[0], p.z - eye[2]);
+          const prey = p.lock ? crowd.find(q => q.id === p.foe) : undefined;
+          crawler(v, p, now, d < CLOSE ? 2 : +(d < NEAR), prey);
+          continue;
+        }
+        const risen = p.down ? zombieOf(p.id) : undefined;
+        if (risen !== undefined && crowd.some(q => q.id === risen && !q.down)) {
+          continue;
+        }
         const flash =
           !S.posing && S.keen && !p.down && !p.lock && p.hp <= GLORY_HP && colors.get(p.id) !== own;
         const start = v.length;
@@ -206,6 +222,9 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           !!world.def.armor,
           pieces,
         );
+        if (kind === KIND.ZOMBIE && !p.down) {
+          crawler(v, p, now, d < CLOSE ? 2 : +(d < NEAR), undefined, true);
+        }
         if (flash || p.fury) {
           const lit: [number, number] = [+flash, +!!p.fury];
           if (v.length > start) {

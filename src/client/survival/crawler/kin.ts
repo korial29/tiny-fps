@@ -1,0 +1,25 @@
+// Who is a crawler and who a zombie (PlayerInfo.kind, survival/crawler/ in shared), as the last
+// roster told it: the renderer draws the crawler's stand-in (standin.ts) and leaves out the body of a
+// man whose zombie stands where he fell.
+import { KIND } from '../../../shared/survival/crawler/data';
+import type { PlayerInfo } from '../../../shared/types';
+
+let kinds = new Map<number, number>();
+/** Each zombie's victim: his id to the zombie's. */
+let risen = new Map<number, number>();
+
+/** The roster's kinds, kept until the next one. */
+export const setKin = (players: readonly PlayerInfo[]): void => {
+  kinds = new Map(players.flatMap(p => (p.kind ? [[p.id, p.kind] as [number, number]] : [])));
+  risen = new Map(
+    players.flatMap(p =>
+      p.kind === KIND.ZOMBIE && p.of !== undefined ? [[p.of, p.id] as [number, number]] : [],
+    ),
+  );
+};
+
+/** KIND of the player `id`, 0 for none. */
+export const kindOf = (id: number): number => kinds.get(id) ?? 0;
+
+/** The id of the zombie the body of the player `id` rose as, if one is in the room. */
+export const zombieOf = (id: number): number | undefined => risen.get(id);

@@ -44,6 +44,7 @@ import type { createTracer } from '../beams';
 import type { createWatch } from './watch';
 import { rocketOf } from '../../shared/rocket/shells';
 import { setWave } from '../survival/look';
+import { setKin } from '../survival/crawler/kin';
 
 /** The match's state that the host's messages change and the frame reads: match.ts holds it, accessors lead here. */
 export interface NetState {
@@ -258,6 +259,7 @@ export const createNet = (
     if (m?.t == 'roster') {
       st.roster = m.players;
       setWave(m.wave ?? 0);
+      setKin(m.players);
       st.colors = new Map(st.roster.map(p => [p.id, p.color]));
       st.names = new Map(st.roster.map(p => [p.id, p.name]));
       st.teams = new Map(st.roster.map(p => [p.id, p.team]));

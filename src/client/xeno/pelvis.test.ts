@@ -9,6 +9,7 @@ import { beast } from '../skin/pose';
 import { animate } from '../soldier/animate';
 import { stance } from '../soldier/stance';
 import { hug } from './hug';
+import { PELVIS_CREASES } from '../skin/data/pose';
 
 /** The trunk's skin at the man's rest height `h`, `a` radians round from the front (+x at +a). */
 const skin = (h: number, a: number): Vec3 => hug([Math.sin(a), h, -Math.cos(a)], 0, 0);
@@ -76,7 +77,18 @@ describe('the xenomorph’s pelvis', () => {
     // The point's radius over its neighbours' 0.37 radians either side: 2 mm under before, 2 cm
     // over now.
     const proud = radius(1.0, 0.82) - (radius(1.0, 0.45) + radius(1.0, 1.2)) / 2;
-    expect(proud).toBeGreaterThan(0.012);
+    expect(proud).toBeGreaterThan(0.015);
+  });
+
+  // 2026-12-12, the user: the thigh carried up toward the hip, less hollow between them. The
+  // groin's V (PELVIS_CREASES' first) comes out at 1.02 m (1.0 before), and the trunk's skin there,
+  // halfway down it (0.96 m, 0.7 radians round), sinks under its neighbours 0.2 radians either side
+  // by about 6 mm (11 mm before).
+  it('carries the thigh up toward the hip along a shallow crease', () => {
+    expect(PELVIS_CREASES[0][0]).toBeGreaterThanOrEqual(1.02);
+    const crease = (radius(0.96, 0.5) + radius(0.96, 0.9)) / 2 - radius(0.96, 0.7);
+    expect(crease).toBeLessThan(0.008);
+    expect(crease).toBeGreaterThan(0);
   });
 
   it('keeps the thighs as wide at the hip line (0.388 m)', () => {

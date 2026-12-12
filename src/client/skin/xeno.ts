@@ -173,7 +173,7 @@ export const TRUNK_X = remake(
     rings: [
       // Its bottom rounded in under the last, between the thighs' tops: no lip over them.
       TRUNK_0.rings[0].map((v, j) =>
-        j == 0 ? v - 0.035 : j == 3 ? v * 0.55 : j == 4 ? v * 0.75 : v,
+        j == 0 ? v - 0.03 : j == 3 ? v * 0.65 : j == 4 ? v * 0.8 : v,
       ),
       TRUNK_0.rings[0],
       PELVIS[0],
@@ -290,8 +290,10 @@ export const LEG_X: Loft = {
     // Its top runs on up inside the pelvis (2026-12-12, the user: the thighs' tops read as flat
     // slabs; its dome at 0.93 stood out of the trunk's bottom): the thigh passes into the trunk's
     // skin along the groin's crease, hung on the pelvis as the trunk's bottom is.
-    [1.0, 0.1, 0, 0, 0, 0, PANTS],
-    [0.96, 0.096, 0.003, 0.048, 0.085, 0, PANTS],
+    // Fuller and higher (2026-12-12, the user: the thigh up toward the hip; 0.96 m, 0.048 and
+    // 0.085 before, its dome at 1.0 m).
+    [1.03, 0.1, 0, 0, 0, 0, PANTS],
+    [0.975, 0.096, 0.003, 0.056, 0.093, 0, PANTS],
     // Its sections (LEG_SECTIONS). Its knee bends over the 12 cm the sections blend the thigh into
     // the shin (8 cm until the eighth pass: a hard crease, the knee a block).
     ...LEG_SECTIONS.map(r => [...r, PANTS]),

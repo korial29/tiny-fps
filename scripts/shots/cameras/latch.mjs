@@ -5,6 +5,8 @@ export default {
   kind: 'standin',
   page: { role: 'marine', body: 0, latch: true },
   cams: {
+    // The victim's screen as a match draws it: out of his eyes to the kill camera (play/victim/).
+    victim: { victim: { fov: 50 } },
     // His own eyes, level: what the victim sees.
     fp: { fp: { pitch: 0, fov: 70 } },
     // From ahead on his left, level with his head: the crawler round his face.
@@ -18,6 +20,7 @@ export default {
   },
   defaults: ['fp', 'head'],
   scenes: {
+    victim: { cams: 'victim', frames: '8', warmup: '1', speed: '0' },
     fp: { cams: 'fp', frames: '8', warmup: '1', speed: '0' },
     head: { cams: 'head', frames: '8', warmup: '1', speed: '0' },
     nape: { cams: 'nape', frames: '8', warmup: '1', speed: '0' },

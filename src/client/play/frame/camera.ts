@@ -1,7 +1,9 @@
 import { EXEC } from '../../../shared/constants/health';
 import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
+import { kindOf } from '../../survival/crawler/kin';
 import { killerOf, victimShot } from '../victim/victim';
+import { KIND } from '../../../shared/survival/crawler/data';
 import { SCOPE_FOV } from '../constants';
 import type { Frame, Match } from '../state';
 
@@ -42,11 +44,12 @@ export const camera = (s: Match, fr: Frame, now: number) => {
         )
       : undefined;
   // A glory kill he suffers is watched from outside too, for its whole length (victim/victim.ts,
-  // the user 2026-12-12).
-  const killer = driving ? undefined : killerOf(me, others, beast);
+  // the user 2026-12-12): a crawler and a zombie are of the xenomorphs' side whatever class they
+  // wear, and a crawler's latch is shot close on his head.
+  const killer = driving ? undefined : killerOf(me, others, id => beast(id) || !!kindOf(id));
   const suffered = victimShot(me, killer);
   const watch = suffered
-    ? killcam.frame(suffered.pair, suffered.yaw, cam, dt)
+    ? killcam.frame(suffered.pair, suffered.yaw, cam, dt, kindOf(killer!.id) === KIND.CRAWLER)
     : killcam.frame(
         me && victim
           ? [

@@ -24,6 +24,13 @@ import { lifted } from './animate';
 import { checking } from './check';
 import { far } from './common';
 import type { Runner } from './types';
+import { HEAT_MAX } from '../../shared/constants/guns';
+import { PULSE_SHARP, ZAP_HZ } from '../body/data/aim';
+import { BRACE } from '../tesla/constants';
+import { strainOf, tremor } from '../tesla/tremor';
+
+/** The Tesla gun's tremor in his hands this frame (tremor()), rewritten each frame. */
+const FIGHT = [0, 0, 0, 0];
 import {
   POCKET,
   HIP,
@@ -85,7 +92,13 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   const d = basis(p.yaw + LOW[1], -LOW[0])[2];
   const way = unit([0, 1, 2].map(i => look[i] + (d[i] - look[i]) * low) as Vec3);
   const riding = p.mode == MODE.RIDE;
-  const bow = riding ? 0 : LEAN * Math.asin(way[1]);
+  // The Tesla gun's bolt out (the user, 2026-12-12): he braces into it, the gun fights his arms,
+  // wandering and buzzing (tremor.ts), and kicks his shoulder back at each pulse of the arc.
+  const zap = kind == 2 && !!p.zapping && !low;
+  const strain = strainOf(zap, r.zapHeld ?? 0, (p.heat ?? 0) / HEAT_MAX);
+  tremor(r.t, strain, FIGHT);
+  const pulse = zap ? Math.max(0, Math.sin(r.t * TAU * ZAP_HZ)) ** PULSE_SHARP : 0;
+  const bow = (riding ? 0 : LEAN * Math.asin(way[1])) + (zap ? BRACE.lean : 0);
   const lean = axis(x, bow / 2);
   // The rocket launcher at the hip goes with the trunk's lean, so that both hands stay on it.
   const hung = axis(x, kind == 5 ? bow : 0);
@@ -143,7 +156,11 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
         )
       : add(
           s.pos[J.ARM_R],
-          turn(s.rot[J.CHEST], [POCKET[0], POCKET[1], POCKET[2] - TIPPED * tipped]),
+          turn(s.rot[J.CHEST], [
+            POCKET[0] + FIGHT[0],
+            POCKET[1] + FIGHT[1],
+            POCKET[2] - TIPPED * tipped - BRACE.kick * pulse * strain,
+          ]),
         );
     // The flak shotgun's barrels stay level; the rocket launcher follows the look up and down.
     const ahead30 = kind == 5 ? look : f;
@@ -159,6 +176,11 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     const to = [0, 1, 2].map(
       i => (level[i] + (r.focus[i] - level[i]) * r.aim) * (1 - low) + (butt[i] + 30 * d[i]) * low,
     ) as Vec3;
+    if (zap) {
+      // The nose wanders off the aim and back; the aim itself does not move.
+      const far = Math.hypot(...sub(to, butt));
+      [0, 1, 2].forEach(i => (to[i] += far * (side[i] * FIGHT[2] + top[i] * FIGHT[3])));
+    }
     if (kick > 0 || open > 0 || flick > 0) {
       const far = Math.hypot(...sub(to, butt));
       const lift = HIP_KICK[3] * kick - HIP_OPEN.down * open + HIP_OPEN.flick * flick;

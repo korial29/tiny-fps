@@ -2,6 +2,7 @@
 import type { FlakFx } from './flak';
 import type { Light } from '../render/lights';
 import type { Vec3 } from '../mesh';
+import type { Zap } from '../tesla/types';
 import type { RocketFx } from '../rocket/fx';
 import type { Victim } from '../tesla/victims';
 import type { Out } from '../verts';
@@ -97,9 +98,11 @@ export interface Tracer {
   /** The muzzles charging this frame and how far, 0 to 1: an orange light swelling at each. */
   charging(list: { p: Vec3; k: number }[]): void;
   /** The rail guns' bolts this frame, each from its muzzle `a` to where it ends `b`: jagged, with a branch, sparks at the end; `k` how strong on the enemy it holds, 0 to 1: thicker, brighter, more sparks. */
-  lightning(list: { a: Vec3; b: Vec3; k?: number; on?: number }[]): void;
+  lightning(list: Zap[]): void;
   /** Those the Tesla gun shocks this frame (tesla/victims.ts): each lit, his runner jerking in lightning. */
   electrify(list: Victim[]): void;
+  /** How strongly the bolt of player `id` holds its target this frame, 0 to 1 (0 without one). */
+  held(id: number): number;
   /** How hard player `id` is shocked, 0 to 1. */
   shocked(id: number): number;
   /** The Hunter's shoulder cannon's shot from `a` to `b`: a red ball like the pistol's flying there, bursting at `b`. */

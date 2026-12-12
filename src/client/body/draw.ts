@@ -1,5 +1,6 @@
 import { bombIn, throwHand, hookIn } from '../ninja/wind';
 import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns';
+import { strainOf } from '../tesla/tremor';
 import { powerOf } from '../../shared/gun';
 import { ROLE } from '../../shared/kit';
 import { pouch } from '../soldier/pouch';
@@ -408,6 +409,7 @@ export const drawOf =
               cells: st.me && cellsOf(st.me),
               heat: (st.me?.heat ?? 0) / HEAT_MAX,
               hot: st.me?.hot,
+              zap: rail ? strainOf(!!st.me?.zapping, st.held, (st.me?.heat ?? 0) / HEAT_MAX) : 0,
               flak: st.me?.flak,
               drum: st.me && kind == 5 ? cycleOf(st.me) : undefined,
               skin: st.hunter && sided,

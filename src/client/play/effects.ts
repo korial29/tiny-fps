@@ -9,6 +9,8 @@ import {
 } from '../../shared/constants/movement';
 import { RUN_SPEED, STEP_H } from '../../shared/constants/core';
 import { HEAT_MAX } from '../../shared/constants/guns';
+import { ZAP_HZ } from '../body/data/aim';
+import { ZAP_SURGE, ZAP_VIEW } from '../tesla/constants';
 import { clamp } from '../../shared/maths/clamp';
 import { eyeHeight, floored, speedOf } from '../../shared/physics';
 import { CUT, EV, KEY, MODE } from '../../shared/types';
@@ -56,6 +58,8 @@ export interface Effects {
   lie: number;
   /** 0 to 1: the white light of the orbital station's lasers on the own player (glareAt()). */
   glare: number;
+  /** How strongly the own Tesla bolt holds its target, 0 to 1: set by the frame before update() (Tracer.held()). */
+  held: number;
   /**
    * The weapon's inertia on the mouse (sway/): radians added to the yaw, pitch and roll the own
    * body is drawn with, so its hands trail a turn of the look. The camera keeps the real look.
@@ -253,6 +257,8 @@ export const createEffects = (): Effects => {
   let fall = 0;
   let shots = 0;
   let zap = 1;
+  /** The field of view's surge at the bolt's pulses, degrees, eased off (ZAP_VIEW). */
+  let surge = 0;
   /** Seconds since the strike's lasers came down on the own player. */
   let blinded = Infinity;
   /** How that light comes and goes: the lasers' (BLIND) or the bunker's flash (FLASH). */
@@ -303,6 +309,7 @@ export const createEffects = (): Effects => {
     kick: 0,
     lie: 0,
     glare: 0,
+    held: 0,
     hand: sway.hand,
 
     fire(power = 1, heavy = false) {
@@ -484,15 +491,18 @@ export const createEffects = (): Effects => {
           land[0] + HARD_SHAKE[0] * shake,
         ];
       }
-      // The rail gun's bolt jolts the view at each pulse of the arc, harder as the gun heats.
+      // The rail gun's bolt jolts the view at each pulse of the arc (ZAP_HZ, as the gun's kick),
+      // harder as the gun heats and as the bolt holds: the roll, the eye and the field of view
+      // only, never the look, so that the crosshair stays on the aim (the user, 2026-12-12).
       zap = me?.zapping ? zap + dt : 1;
-      if (zap > 1 / 7) {
+      if (zap > 1 / ZAP_HZ) {
         zap = me?.zapping ? 0 : 1;
-        const k = me?.zapping ? 1 + (me.heat ?? 0) / HEAT_MAX : 0;
-        y[1] -= 0.05 * k;
-        p[1] += 0.15 * k;
-        r[1] += 0.12 * k * Math.sin(shots++ * 2.4);
+        const k = me?.zapping ? (1 + (me.heat ?? 0) / HEAT_MAX) * (1 + ZAP_VIEW[3] * fx.held) : 0;
+        y[1] -= ZAP_VIEW[0] * k;
+        r[1] += ZAP_VIEW[1] * k * Math.sin(shots++ * 2.4);
+        surge += ZAP_VIEW[2] * k;
       }
+      surge *= Math.exp(-dt * ZAP_SURGE);
       spring(y, dt);
       spring(p, dt);
       spring(r, dt);
@@ -562,7 +572,8 @@ export const createEffects = (): Effects => {
       const burst = !!me && me.dash > DASH_COOLDOWN - DASH_TICKS;
       punch += (+burst - punch) * ease(burst ? 40 : 6);
       sprint += (clamp((v - RUN_SPEED) / (SPRINT_SPEED - RUN_SPEED)) - sprint) * ease(4);
-      fx.fov = sprint * SPRINT_FOV + punch * DASH_FOV + thump * PUNCH_FOV + bang - slam * SMITE[3];
+      fx.fov =
+        sprint * SPRINT_FOV + punch * DASH_FOV + thump * PUNCH_FOV + bang - slam * SMITE[3] + surge;
       fx.lines +=
         (clamp((v - LINES_FROM) / (SPRINT_SPEED - LINES_FROM)) * SPRINT_LINES +
           punch * (1 - SPRINT_LINES) -

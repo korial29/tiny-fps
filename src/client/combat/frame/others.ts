@@ -12,6 +12,7 @@ import { db } from '../../sfx/audio';
 import { blowOf, blowing } from '../../gait/fists';
 import { basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
+import type { Zap } from '../../tesla/types';
 import { SOUND } from '../../sfx/sounds';
 import { HEAVY_CUE, FIST_CUE, THUD } from '../constants';
 import { begun, filled, heat } from '../cues';
@@ -27,7 +28,7 @@ const shots = (
   s: CombatState,
   p: PlayerState,
   at: Vec3,
-  zaps: { a: Vec3; b: Vec3; k?: number; on?: number }[],
+  zaps: Zap[],
   dt: number,
   now: number,
 ) => {
@@ -170,7 +171,7 @@ export const otherFrame = (
   p: PlayerState,
   me: PlayerState | undefined,
   hot: { p: Vec3; k: number }[],
-  zaps: { a: Vec3; b: Vec3; k?: number; on?: number }[],
+  zaps: Zap[],
   dt: number,
   now: number,
 ) => {

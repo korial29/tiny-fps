@@ -65,7 +65,8 @@ import { beam } from '../src/shared/rail';
 import { LINK_RAMP } from '../src/shared/tesla/link';
 import { LEHMER, lehmer } from '../src/shared/maths/rng';
 import { setKin } from '../src/client/survival/crawler/kin';
-import { createVictimCam, killerOf } from '../src/client/play/victim/victim';
+import { killerOf, victimShot } from '../src/client/play/victim/victim';
+import { createKillCam } from '../src/client/play/killcam';
 import { KIND } from '../src/shared/survival/crawler/data';
 import { GLORY_TICKS } from '../src/shared/constants/health';
 
@@ -84,6 +85,7 @@ type Cam =
       };
     }
   | { eye: Vec3; at: Vec3; fov: number }
+  | { victim: { fov: number } }
   | {
       fp: {
         pitch: number;
@@ -296,6 +298,13 @@ const leech = (): PlayerState[] => {
       } as PlayerState,
     ];
   }
+  if (cfg.latch && me) {
+    // Locked with it, as a match locks the two (shared/survival/crawler/latch.ts).
+    Object.assign(me, { lock: locked(), foe: LEECH });
+  }
+  if (cfg.latch && me) {
+    Object.assign(me, { lock: locked(), foe: LEECH });
+  }
   return cfg.latch && me
     ? [
         {
@@ -307,8 +316,8 @@ const leech = (): PlayerState[] => {
       ]
     : [];
 };
-/** The victim's eyes on his killer (play/victim/), for cfg.feast. */
-const suffer = createVictimCam();
+/** The kill camera a glory kill's victim watches it with (play/victim/, camera.ts in a match). */
+const killcam = createKillCam(world);
 
 const colors = new Map([
   [id, color],
@@ -431,6 +440,7 @@ const step = (cam: Cam & Fly) => {
   let roll = 0;
   /** The look his own body is posed on, in first person (before `aim` turns the eye alone). */
   let posed: [number, number] = [0, 0];
+  let outside = false;
   if ('orbit' in cam) {
     if (!me) {
       throw new Error('an orbit camera needs a role');
@@ -490,16 +500,29 @@ const step = (cam: Cam & Fly) => {
     const [ay, ap] = (cam.fp.aim ?? [0, 0]).map(d => (d * Math.PI) / 180);
     posed = [look, pitch];
     [look, pitch, hand] = [look + ay, pitch + ap, [hand[0] - ay, hand[1] - ap, hand[2]]];
-    if (cfg.feast) {
-      const v = suffer.frame(
-        me,
-        killerOf(me, leech(), q => q === LEECH),
-        look,
-        pitch,
-        dt,
-      );
-      [look, pitch] = [v.yaw, v.pitch];
+  } else if ('victim' in cam) {
+    // The victim's screen as a match draws it (play/frame/camera.ts): out of his eyes to the kill
+    // camera while the crawler or the xenomorph on him (cfg.latch, cfg.feast) kills him.
+    if (!me || !own) {
+      throw new Error('a victim camera needs a role');
     }
+    advance();
+    leech();
+    own.update(me, dt, 0, w / h);
+    const head: Vec3 = [me.x, me.y + eyeHeight(me), me.z];
+    const shot = victimShot(
+      me,
+      killerOf(me, leech(), q => q === LEECH),
+    );
+    const kill = killcam.frame(shot?.pair, shot?.yaw ?? me.yaw, head, dt, !!cfg.latch);
+    const swing = Math.atan2(Math.sin(kill.yaw - me.yaw), Math.cos(kill.yaw - me.yaw));
+    [eye, look, pitch, fov] = [
+      kill.at,
+      me.yaw + swing * kill.k,
+      kill.pitch * kill.k,
+      cam.victim.fov,
+    ];
+    outside = kill.k > 0.2;
   } else {
     eye = cam.eye;
     const [dx, dy, dz] = [cam.at[0] - eye[0], cam.at[1] - eye[1], cam.at[2] - eye[2]];
@@ -507,7 +530,7 @@ const step = (cam: Cam & Fly) => {
     pitch = Math.atan2(dy, Math.hypot(dx, dz));
     fov = cam.fov;
   }
-  const first = 'fp' in cam;
+  const first = 'fp' in cam || ('victim' in cam && !outside);
   if (cfg.zap && me) {
     // The own muzzle as the match has it (combat/events.ts muzzleOf()): from the camera's space in
     // first person; the drawn runner's gun's tip in third (the last frame's, as a match reads it).

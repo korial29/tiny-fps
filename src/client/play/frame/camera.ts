@@ -1,8 +1,7 @@
 import { EXEC } from '../../../shared/constants/health';
 import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
-import { kindOf } from '../../survival/crawler/kin';
-import { killerOf } from '../victim/victim';
+import { killerOf, victimShot } from '../victim/victim';
 import { SCOPE_FOV } from '../constants';
 import type { Frame, Match } from '../state';
 
@@ -15,7 +14,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     vision,
     botcam,
     hunt,
-    parts: { fx, chase, killcam, crawl, body, beast, victim: suffer },
+    parts: { fx, chase, killcam, crawl, body, beast },
   } = s;
   const { eye, rovers, driving, dt, me, others } = fr;
   // The camera moves for the eye only: the inputs keep sending the real height and angles. A
@@ -42,17 +41,23 @@ export const camera = (s: Match, fr: Frame, now: number) => {
             : p.id == s.kill.who && now < s.kill.until,
         )
       : undefined;
-  const watch = killcam.frame(
-    me && victim
-      ? [
-          [me.x, me.y, me.z],
-          [victim.x, victim.y, victim.z],
-        ]
-      : undefined,
-    ctl.yaw,
-    cam,
-    dt,
-  );
+  // A glory kill he suffers is watched from outside too, for its whole length (victim/victim.ts,
+  // the user 2026-12-12).
+  const killer = driving ? undefined : killerOf(me, others, beast);
+  const suffered = victimShot(me, killer);
+  const watch = suffered
+    ? killcam.frame(suffered.pair, suffered.yaw, cam, dt)
+    : killcam.frame(
+        me && victim
+          ? [
+              [me.x, me.y, me.z],
+              [victim.x, victim.y, victim.z],
+            ]
+          : undefined,
+        ctl.yaw,
+        cam,
+        dt,
+      );
   const k = Math.max(shot.k, watch.k);
   hud.outside(watch.k > 0);
   rd?.vision(sees(ctl.beast, watch.k));
@@ -78,18 +83,8 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   );
   // The shortest way round from the eye's look to the kill camera's.
   const swing = Math.atan2(Math.sin(watch.yaw - turned), Math.cos(watch.yaw - turned));
-  // A glory kill he suffers turns his own eyes to his killer for its length (victim/victim.ts):
-  // a crawler and a zombie are of the xenomorphs' side whatever class they wear.
-  const killer = killerOf(me, others, id => beast(id) || !!kindOf(id));
-  const own = suffer.frame(
-    me,
-    driving || spy ? undefined : killer,
-    turned + swing * watch.k,
-    tilted + (watch.pitch - tilted) * watch.k,
-    dt,
-  );
-  const view = spy ? spy.yaw : own.yaw;
-  const pitch = spy ? spy.pitch : own.pitch;
+  const view = spy ? spy.yaw : turned + swing * watch.k;
+  const pitch = spy ? spy.pitch : tilted + (watch.pitch - tilted) * watch.k;
   const lens = spy
     ? fx
     : third

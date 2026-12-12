@@ -1,15 +1,11 @@
 // The view of a glory kill's victim (the user, 2026-12-12: friends online were glory killed and never
-// saw by whom). Every glory kill he suffers, a xenomorph's feast, a katana's or fists' execution, a
-// crawler's latch, turns his own eyes to his killer for its whole length, then lets the down
-// view take over. One path for all of them. Pure, no DOM.
+// saw by whom; then: not in his own eyes). Every glory kill he suffers, a xenomorph's feast, a
+// katana's or fists' execution, a crawler's latch, takes his camera out of his eyes to the kill
+// camera (killcam.ts), the two of them seen from the side for its whole length, then gives it back
+// to the down view. One path for all of them. Pure, no DOM.
 import { EXEC } from '../../../shared/constants/health';
-import { clamp } from '../../../shared/maths/clamp';
-import { eyeHeight } from '../../../shared/physics';
 import type { PlayerState } from '../../../shared/types';
-import { ease } from '../../shape/ease';
-
-/** Seconds the eyes take to turn to the killer, and back after. */
-export const VICTIM_BLEND = 0.25;
+import type { Vec3 } from '../../mesh';
 
 /**
  * The one killing `me` in a glory kill among `others`, if any: the two locked together and `me`
@@ -34,53 +30,21 @@ export const killerOf = (
   return !me.exec && beast(foe.id) && !beast(me.id) ? foe : undefined;
 };
 
-/** Where the victim's eyes look, and how far the view is turned from his own (0 to 1, eased). */
-export interface VictimView {
-  yaw: number;
-  pitch: number;
-  k: number;
-}
-
-export interface VictimCam {
-  /** Advances `dt` s: `me` and his `killer` (killerOf()) while it lasts, `yaw`/`pitch` his own look. */
-  frame(
-    me: PlayerState | undefined,
-    killer: PlayerState | undefined,
-    yaw: number,
-    pitch: number,
-    dt: number,
-  ): VictimView;
-}
-
 /**
- * The look from `me`'s eyes at `killer`: at its eyes, or level when its body is no taller than his
- * knees (a crawler on his face is drawn before his eyes whatever he looks at: grip.ts).
+ * The kill camera's shot of a glory kill `me` suffers (killcam.ts frame()): the killer's feet and
+ * his, and the killer's look, which the camera starts from the side of. None when there is no
+ * killer: the camera goes back to his eyes, and the down view takes over.
  */
-export const lookAt = (me: PlayerState, killer: PlayerState): [number, number] => {
-  const [dx, dz] = [killer.x - me.x, killer.z - me.z];
-  const yaw = Math.hypot(dx, dz) > 1e-3 ? Math.atan2(-dx, -dz) : me.yaw;
-  const eye = me.y + eyeHeight(me);
-  const head = killer.y + eyeHeight(killer);
-  const dy = head - me.y < 0.6 ? 0 : head - eye;
-  return [yaw, Math.atan2(dy, Math.max(Math.hypot(dx, dz), 0.3))];
-};
-
-export const createVictimCam = (): VictimCam => {
-  let k = 0;
-  let last: [number, number] = [0, 0];
-  return {
-    frame(me, killer, yaw, pitch, dt) {
-      k = clamp(k + (me && killer ? dt : -dt) / VICTIM_BLEND, 0, 1);
-      if (me && killer) {
-        last = lookAt(me, killer);
+export const victimShot = (
+  me: PlayerState | undefined,
+  killer: PlayerState | undefined,
+): { pair: [Vec3, Vec3]; yaw: number } | undefined =>
+  me && killer
+    ? {
+        pair: [
+          [killer.x, killer.y, killer.z],
+          [me.x, me.y, me.z],
+        ],
+        yaw: killer.yaw,
       }
-      if (!k) {
-        return { yaw, pitch, k: 0 };
-      }
-      const e = ease(k);
-      // The shortest way round from his own look to the killer.
-      const turn = Math.atan2(Math.sin(last[0] - yaw), Math.cos(last[0] - yaw));
-      return { yaw: yaw + turn * e, pitch: pitch + (last[1] - pitch) * e, k: e };
-    },
-  };
-};
+    : undefined;

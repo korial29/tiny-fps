@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { EXEC, GLORY_TICKS } from '../../../shared/constants/health';
 import { LOCK_TICKS } from '../../../shared/constants/blade';
+import { EXEC, GLORY_TICKS } from '../../../shared/constants/health';
 import { STILL } from '../../../shared/physics';
 import type { PlayerState } from '../../../shared/types';
-import { VICTIM_BLEND, createVictimCam, killerOf, lookAt } from './victim';
+import { killerOf, victimShot } from './victim';
 
 const at = (id: number, over: Partial<PlayerState> = {}): PlayerState =>
   ({
@@ -21,8 +21,8 @@ const at = (id: number, over: Partial<PlayerState> = {}): PlayerState =>
 /** Player 1 is a xenomorph (or a crawler: of its side), the others are not. */
 const beast = (id: number) => id === 1;
 
-// The user, 2026-12-12: friends online were glory killed and never saw it. Each glory kill one
-// suffers, of every kind, turns his own eyes to his killer.
+// The user, 2026-12-12: friends online were glory killed and never saw it; then, not in their own
+// eyes. Each glory kill one suffers goes to the kill camera, from outside, for its whole length.
 describe('the victim of a glory kill', () => {
   it('knows his killer in a feast, a latch and an execution, not in a saber lock nor as the killer', () => {
     const prey = at(2, { lock: GLORY_TICKS, foe: 1 });
@@ -44,31 +44,17 @@ describe('the victim of a glory kill', () => {
     expect(killerOf(prey, [{ ...xeno, lock: 0 }], beast)).toBeUndefined();
   });
 
-  it('turns his eyes to a killer behind him over the blend, holds, and gives them back after', () => {
-    const cam = createVictimCam();
-    const me = at(2, { lock: GLORY_TICKS, foe: 1 });
-    // Behind him (+z with his look at -z), taller than his knees: his eyes go round to it.
-    const xeno = at(1, { lock: GLORY_TICKS, foe: 2, z: 1 });
-    const [yaw] = lookAt(me, xeno);
-    expect(Math.abs(Math.abs(yaw) - Math.PI)).toBeLessThan(1e-6);
-    const dt = 1 / 60;
-    let v = cam.frame(me, xeno, 0, 0, dt);
-    expect(v.k).toBeGreaterThan(0);
-    expect(v.k).toBeLessThan(1);
-    for (let t = 0; t < VICTIM_BLEND; t += dt) {
-      v = cam.frame(me, xeno, 0, 0, dt);
-    }
-    expect(v.k).toBe(1);
-    expect(Math.abs(Math.cos(v.yaw) + 1)).toBeLessThan(1e-6);
-    for (let t = 0; t < VICTIM_BLEND + dt; t += dt) {
-      v = cam.frame({ ...me, lock: 0, down: 80 }, undefined, 0.3, -0.1, dt);
-    }
-    expect(v).toEqual({ yaw: 0.3, pitch: -0.1, k: 0 });
-  });
-
-  it('looks level at a crawler on his face, at its eyes at a man', () => {
-    const me = at(2);
-    expect(lookAt(me, at(1, { z: -0.45 }))[1]).toBe(0);
-    expect(lookAt(me, at(3, { z: -2, y: 1 }))[1]).toBeGreaterThan(0.3);
+  it("shoots the two from the killer's side while it lasts, and gives the eyes back after", () => {
+    const me = at(2, { lock: GLORY_TICKS, foe: 1, x: 4, z: 2 });
+    const xeno = at(1, { lock: GLORY_TICKS, foe: 2, x: 4, z: 1, yaw: Math.PI });
+    expect(victimShot(me, killerOf(me, [xeno], beast))).toEqual({
+      pair: [
+        [4, 0, 1],
+        [4, 0, 2],
+      ],
+      yaw: Math.PI,
+    });
+    const down = { ...me, lock: 0, down: 80 };
+    expect(victimShot(down, killerOf(down, [xeno], beast))).toBeUndefined();
   });
 });

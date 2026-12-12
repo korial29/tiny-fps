@@ -26,6 +26,14 @@ export const KILLCAM = {
   BLEND: 0.25,
   /** The camera is a ball of this radius for the ground and the brushes. */
   PAD: 0.3,
+  /**
+   * A close shot (frame()'s `close`: a kill played on a head, a crawler's latch): the pivot this
+   * high over the victim's feet, the camera this far back and up from it (the user, 2026-12-12:
+   * closer on the head).
+   */
+  CLOSE_UP: 1.5,
+  CLOSE_BACK: 1.5,
+  CLOSE_RISE: 0.25,
 } as const;
 
 /**
@@ -47,9 +55,10 @@ export interface Kill {
 export interface KillCam {
   /**
    * Advances dt seconds. `pair` is the killer's feet and the victim's while the kill is shown,
-   * undefined after; `yaw` is the killer's look, `eye` the first-person camera.
+   * undefined after; `yaw` is the killer's look, `eye` the first-person camera; `close`: a close
+   * shot on the victim's head.
    */
-  frame(pair: [Vec3, Vec3] | undefined, yaw: number, eye: Vec3, dt: number): Kill;
+  frame(pair: [Vec3, Vec3] | undefined, yaw: number, eye: Vec3, dt: number, close?: boolean): Kill;
 }
 
 export const createKillCam = (world: World): KillCam => {
@@ -63,15 +72,15 @@ export const createKillCam = (world: World): KillCam => {
   let cam: Vec3 = [0, 0, 0];
 
   /** The room from `o` along the floor-plane angle `a` and up to the camera, PAD short of a brush. */
-  const room = (o: Vec3, a: number, back: number): [Vec3, number] => {
-    const d: Vec3 = [Math.sin(a) * back, KILLCAM.RISE, Math.cos(a) * back];
+  const room = (o: Vec3, a: number, back: number, rise: number = KILLCAM.RISE): [Vec3, number] => {
+    const d: Vec3 = [Math.sin(a) * back, rise, Math.cos(a) * back];
     const len = Math.hypot(d[0], d[1], d[2]);
     const dir = d.map(c => c / len) as Vec3;
     return [dir, Math.min(len, ray(world, o, dir, len, KILLCAM.PAD))];
   };
 
   return {
-    frame(pair, yaw, eye, dt) {
+    frame(pair, yaw, eye, dt, close = false) {
       k = clamp(k + (pair ? dt : -dt) / KILLCAM.BLEND, 0, 1);
       if (!k) {
         side = 0;
@@ -80,21 +89,25 @@ export const createKillCam = (world: World): KillCam => {
       if (pair) {
         // Far enough to keep both in the view as the katana's foe flies off.
         const apart = Math.hypot(pair[1][0] - pair[0][0], pair[1][2] - pair[0][2]);
-        const back = Math.max(KILLCAM.BACK, apart + 1.5);
-        pivot = [0, 1, 2].map(i => (pair[0][i] + pair[1][i]) / 2) as Vec3;
-        pivot[1] += KILLCAM.UP;
+        const back = close ? KILLCAM.CLOSE_BACK : Math.max(KILLCAM.BACK, apart + 1.5);
+        const rise = close ? KILLCAM.CLOSE_RISE : KILLCAM.RISE;
+        pivot = close
+          ? [pair[1][0], pair[1][1] + KILLCAM.CLOSE_UP, pair[1][2]]
+          : ([0, 1, 2].map(i => (pair[0][i] + pair[1][i]) / 2) as Vec3);
+        pivot[1] += close ? 0 : KILLCAM.UP;
         // A new shot: from the side with more room, behind the killer's shoulder.
         if (!side) {
           [t, base] = [0, yaw];
           side =
-            room(pivot, yaw + KILLCAM.FROM, back)[1] >= room(pivot, yaw - KILLCAM.FROM, back)[1]
+            room(pivot, yaw + KILLCAM.FROM, back, rise)[1] >=
+            room(pivot, yaw - KILLCAM.FROM, back, rise)[1]
               ? 1
               : -1;
         }
         t += dt;
         const a =
           base + side * (KILLCAM.FROM + KILLCAM.SWEEP * ease(Math.min(t / KILLCAM.SPAN, 1)));
-        const [dir, len] = room(pivot, a, back);
+        const [dir, len] = room(pivot, a, back, rise);
         cam = pivot.map((v, i) => v + dir[i] * len) as Vec3;
         cam[1] = Math.max(cam[1], ground(world, cam[0], cam[2]) + KILLCAM.PAD);
       }

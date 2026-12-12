@@ -102,6 +102,21 @@ describe('the glory kill camera', () => {
     expect(run(c, PAIR, 30).yaw).toBeCloseTo(first.yaw, 6);
   });
 
+  // The user, 2026-12-12: a crawler's latch on a victim is shot closer, on his head.
+  it("frames a close shot on the victim's head, near, from the side", () => {
+    const c = createKillCam(land());
+    let s!: Kill;
+    for (let i = 0; i < 60; i++) {
+      s = c.frame(PAIR, 0, EYE, DT, true);
+    }
+    const head: Vec3 = [0, KILLCAM.CLOSE_UP, -1];
+    expect(s.k).toBe(1);
+    expect(dist(s.at, head)).toBeLessThan(KILLCAM.CLOSE_BACK + KILLCAM.CLOSE_RISE + 0.01);
+    expect(dist(ahead(s, dist(s.at, head)), head)).toBeLessThan(0.05);
+    // From the side: not along the line of his look.
+    expect(Math.abs(s.at[0])).toBeGreaterThan(1);
+  });
+
   it('takes the xenomorph out of its vision: the prey in his own colours from halfway out', () => {
     expect([0, 0.49, 0.5, 1].map(k => sees(true, k))).toEqual([true, true, false, false]);
     expect(sees(false, 0)).toBe(false);

@@ -64,3 +64,20 @@ export const THIGH_BAND_SINK = 0.84;
 export const THIGH_PLATE_H = 0.006;
 /** How far their edges wrap round the thigh (third pass, 2026-12-08: round legs, not slabs; 0.15 before). */
 export const THIGH_PLATE_CUP = 0.5;
+
+/**
+ * The plate hanging over the front of the pelvis, on the pelvis joint: its middle line from the
+ * girdle down to a point over the crotch, its half widths and thickness along it. Seated in the
+ * lower belly's hollow (2026-12-12, the user: keep it, it draws the lower belly; TRUNK_PELVIS):
+ * moved back with the skin ([0, 0.035, -0.094], [0, 0.015, -0.1], [0, -0.04, -0.104], [0, -0.1,
+ * -0.1], [0, -0.16, -0.086] before).
+ */
+export const LOIN: Vec3[] = [
+  [0, 0.035, -0.093],
+  [0, 0.015, -0.094],
+  [0, -0.04, -0.082],
+  [0, -0.1, -0.072],
+  [0, -0.16, -0.062],
+];
+export const LOIN_W = [0, 0.05, 0.045, 0.028, 0];
+export const LOIN_H = [0.003, 0.006, 0.007, 0.006, 0.003];

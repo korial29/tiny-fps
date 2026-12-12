@@ -9,6 +9,8 @@ import { beast } from '../skin/pose';
 import { animate } from '../soldier/animate';
 import { stance } from '../soldier/stance';
 import { hug } from './hug';
+import { partsOf } from './parts';
+import { STRIDE } from '../mesh';
 import { PELVIS_CREASES } from '../skin/data/pose';
 import { LEG_X } from '../skin/xeno';
 
@@ -129,5 +131,22 @@ describe('the xenomorph’s pelvis', () => {
 
   it('keeps the thighs as wide at the hip line (0.388 m)', () => {
     expect(Math.abs(hipLine() - 0.388)).toBeLessThan(0.003);
+  });
+
+  // 2026-12-12, the user: no spikes at the thighs' sides, the thigh's block marks the hips. The
+  // right thigh's rigid pieces, on its joint: none more than 9 cm out to its side (the spike
+  // reached 11 cm).
+  it('builds no spike out of the thigh’s outer side', () => {
+    for (const lod of [1, 2, 3]) {
+      const part = partsOf(lod).find(p => p.key == `xeno thigh ${lod} 1`);
+      const o: number[] = [];
+      part?.make(o, [0, 0, 0], [0, 0, 0, 1]);
+      let out = 0;
+      for (let i = 0; i < o.length; i += STRIDE) {
+        out = Math.max(out, o[i]);
+      }
+      expect(out).toBeGreaterThan(0.03);
+      expect(out).toBeLessThan(0.09);
+    }
   });
 });

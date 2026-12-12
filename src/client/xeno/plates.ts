@@ -1,5 +1,6 @@
 // The xenomorph's plates of bone laid on its joints (the user, 2026-12-08, after a reference
-// sculpt): a blade down the back of each forearm ending in a spur past the elbow, plates down the thighs. Numbers in data/plates.ts.
+// sculpt): a blade down the back of each forearm ending in a spur past the elbow, plates down the thighs and one over the front of the
+// pelvis. Numbers in data/plates.ts.
 
 import { sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -18,6 +19,9 @@ import {
   BLADE_CUP,
   BLADE_H,
   BLADE_W,
+  LOIN,
+  LOIN_H,
+  LOIN_W,
   THIGH_BANDS,
   THIGH_CORDS,
   THIGH_CORD_SINK,
@@ -148,3 +152,18 @@ export const thighPlates = (out: Out, at: Vec3, q: Quat, lod: number, s: number)
     );
   }
 };
+
+/** The plate over the front of the pelvis (LOIN), on the pelvis joint. */
+export const loin = (out: Out, at: Vec3, q: Quat, lod: number) =>
+  plate(
+    out,
+    at,
+    q,
+    t => {
+      const way = tangent(LOIN, t);
+      const u = square(way, [1, 0, 0], [0, 0, -1]);
+      return [curve(LOIN, t), [1, 0, 0], u, eased(LOIN_W, t), eased(LOIN_H, t), 0.3];
+    },
+    ROWS[lod],
+    ROUND[lod],
+  );

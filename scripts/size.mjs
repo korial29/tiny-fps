@@ -289,7 +289,10 @@ const LAZY = {
   // on top of the bow draw limits; the user, 2026-12-10, xeno proportions); before 123,904 B.
   // 125,696 B: +640 B for the xenomorph's abdomen (xeno/abdomen.ts: costal margin and rectus blocks; 125,426 B
   // measured in CI, under 3 KB so raised without asking, the user's rule of 2026-12-10); before 125,056 B.
-  classes: 125_696,
+  // 126,208 B: +512 B for the xenomorph's one-skin foot, its parted toes and hooked nails (xeno/foot.ts,
+  // toe.ts; 125,962 B measured in CI over 125,426 B on master, under 3 KB so raised without asking, the
+  // user's rule of 2026-12-10, 2026-12-12); before 125,696 B.
+  classes: 126_208,
   // The weapons' and vehicles' drawing code (weapons/weapons.ts, loaded by weapons/kit.ts next to
   // the classes' chunk) (the user, 2026-12-07).
   // 138,240 B: raised 2026-12-08 for the wall-run rework and the weapon stow on every parkour move

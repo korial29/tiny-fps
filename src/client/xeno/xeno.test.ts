@@ -1,3 +1,4 @@
+import { FLOOR, FLOOR_TILT } from './data/foot';
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../shared/kit';
 import { STILL } from '../../shared/physics';
@@ -274,10 +275,11 @@ describe('its pieces', () => {
       return points(v);
     };
     // The right forefoot (2026-12-09): about 11 cm ahead of the ball, the big toe inside (-x), none
-    // under the floor.
+    // under the floor, which tilts up ahead (FLOOR_TILT: the heel's sole lies under the ball's
+    // level since its one skin, 2026-12-12), the nails' points hooked into it at most 2 mm.
     const t = out(o => toes(o, O, ID, 1, 1));
     expect(Math.min(...t.map(p => p[2]))).toBeLessThan(-0.1);
-    expect(t.every(p => p[1] > -0.016)).toBe(true);
+    expect(t.every(p => p[1] > -FLOOR - FLOOR_TILT * p[2] - 0.002)).toBe(true);
     const tip = t.reduce((a, p) => (p[2] < a[2] ? p : a));
     expect(tip[0]).toBeLessThan(0);
     expect(out(o => sinews(o, O, ID, 1)).every(p => p[1] < -0.05)).toBe(true);

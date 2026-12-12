@@ -17,6 +17,10 @@ export default {
     face: { orbit: { away: 0.9, fov: 30, deg: 50, eye: 1.65, at: 1.6 } },
     // Close on his face from straight ahead, a little over it: the belly brow to chin, cheek to cheek.
     mask: { orbit: { away: 0.9, fov: 30, deg: 0, eye: 1.7, at: 1.6 } },
+    // His whole body from ahead on his left, a little over his waist: the struggle and the fall to his knee.
+    body: { orbit: { away: 3.6, fov: 34, deg: 50, eye: 1.3, at: 0.95 } },
+    // The same from his right side, behind his shoulder: the arms' elbows and the back's twist.
+    bodyside: { orbit: { away: 3.6, fov: 34, deg: 120, eye: 1.3, at: 0.95 } },
   },
   defaults: ['fp', 'head'],
   scenes: {
@@ -26,5 +30,6 @@ export default {
     nape: { cams: 'nape', frames: '8', warmup: '1', speed: '0' },
     face: { cams: 'face', frames: '8', warmup: '1', speed: '0' },
     mask: { cams: 'mask', frames: '8', warmup: '1', speed: '0' },
+    struggle: { cams: 'body,bodyside,face', frames: '8', warmup: '1', speed: '0' },
   },
 };

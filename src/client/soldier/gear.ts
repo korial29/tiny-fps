@@ -1,6 +1,6 @@
 import { LIMB } from '../../shared/types';
 import { KIND } from '../../shared/survival/crawler/data';
-import { kindOf } from '../survival/crawler/kin';
+import { crawled, kindOf } from '../survival/crawler/kin';
 import { PAD } from '../armor/regions/colours';
 import { cigar, smokes } from './cigar';
 import { HEAD_SCALE, styleOf } from '../hair/constants';
@@ -58,9 +58,7 @@ export const gear = (d: Dress) => {
   // The man's cigar, not on a far runner: not under a helmet or the ninja's guard, and it drops
   // when he goes down (lying face down, it would go through the roof) or a survival crawler wraps
   // his face or rides his zombie's head (it would go through its belly, survival/crawler/grip.ts).
-  const masked =
-    kindOf(p.id) === KIND.ZOMBIE ||
-    (!!p.lock && p.foe !== undefined && kindOf(p.foe) === KIND.CRAWLER);
+  const masked = kindOf(p.id) === KIND.ZOMBIE || crawled(p);
   if (smokes({ lod, build, helmets, ninja, xeno, isHunter, down: p.down > 0 || masked })) {
     const from = out.length;
     const fine = lod > 2;

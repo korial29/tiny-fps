@@ -97,3 +97,60 @@ export const [RIDE_BEAT, RIDE_K] = [0.4, 0.6];
 export const [OWN_K, OWN_KZ, OWN_AHEAD] = [1.4, 0.5, 0.13];
 /** There its legs stand this much further off his head (metres before OWN_K), out of the belly's way. */
 export const OWN_SPREAD = 0.035;
+
+/**
+ * The victim's struggle under the latch (struggle.ts, the user, 2026-12-12: not frozen with his arms
+ * out), in ticks of the lock (GLORY_TICKS). His back as Spine keys [tick, curl, side]: thrown back
+ * as it lands (curl under 0 arches it), past upright and back, then bowing as his knees give.
+ */
+export const STRUGGLE_BACK: [number, number, number, boolean?][] = [
+  [0, 0, 0],
+  [5, -0.5, 0, true],
+  [13, 0.16, 0.06],
+  [22, -0.1, -0.04],
+  [32, 0.06, 0],
+  [80, 0.04, 0],
+  [112, 0.5, 0.12],
+];
+/** The head snapped back as it lands, radians, eased in by SNAP[1] ticks and out by SNAP[2] to SNAP[3]. */
+export const SNAP = [0.55, 3, 6, 20];
+/**
+ * His pulls at it: the ticks each yank starts on, over YANK_TICKS ticks, each weaker by YANK_TIRE;
+ * the head jerked forward by YANK_HEAD radians, the back by YANK_BACK of a curl, the hands out and
+ * forward [across, ahead] metres.
+ */
+export const YANKS = [20, 33, 44, 57, 68, 79];
+export const [YANK_TICKS, YANK_TIRE, YANK_HEAD, YANK_BACK] = [9, 0.12, 0.22, 0.14];
+export const YANK_HANDS = [0.025, 0.04];
+/** The twist of his shoulders on his hips and his head's thrash, radians at full strength. */
+export const [WRITHE, THRASH] = [0.42, 0.28];
+/**
+ * His hands up to it from tick HANDS[0] over HANDS[1] ticks, the left HANDS[2] later; his wrists by
+ * his cheeks in the head joint's frame (WRIST: across, up, ahead; the fingers on over the crawler's
+ * rim and its legs' roots), his elbows out to the side (ELBOW: out, up, back).
+ */
+export const HANDS = [3, 15, 2];
+/** The Hunter's wrists [higher, further ahead], metres of the man's skeleton he is posed on: his head and the crawler on it (HUNTER_FIT) stand over the man's. */
+export const HUNTER_HOLD = [0.12, 0.03];
+export const WRIST = [0.13, 0.05, 0.08];
+export const ELBOW = [1, -0.3, -0.3];
+/** The forearms turned in on it (pronation), radians. */
+export const TURN_IN = 0.35;
+/** The fingers' curl round its legs, and as they let go. */
+export const [CLUTCH_CURL, SLACK_CURL] = [0.62, 0.35];
+/**
+ * His knees giving from tick BUCKLE[0] over BUCKLE[1] ticks, down on his right knee; his hands
+ * dropping off it from DROP[0] over DROP[1], onto his left thigh and by his right hip (DROPPED, from
+ * the pelvis: across, ahead, up).
+ */
+export const BUCKLE = [78, 36];
+export const DROP = [86, 28];
+export const DROPPED = [0.17, 0.16, -0.02];
+/** His stagger: [tick, foot (-1 left), across, ahead] each step, metres from where it stood, LIFT high mid-step over STEP_TICKS. */
+export const STEPS: [number, number, number, number][] = [
+  [5, -1, -0.04, -0.14],
+  [9, 1, 0.05, -0.08],
+  [38, 1, 0.07, 0.04],
+  [58, -1, -0.06, 0.1],
+];
+export const [STEP_TICKS, STEP_LIFT] = [9, 0.09];

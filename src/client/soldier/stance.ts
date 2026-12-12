@@ -53,6 +53,8 @@ import { SEATED } from './runner';
 import type { Runner } from './types';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
+import { crawled } from '../survival/crawler/kin';
+import { HUNTER_HOLD } from '../survival/crawler/data';
 import { menace, prowl, stood } from './prowl';
 
 /**
@@ -105,7 +107,10 @@ export const stance = (r: Runner) => {
   const lying = !!p.down || floored(p) || driving(r);
   // In a glory kill (feast.ts) the arms are the kill's: no weapon is held up.
   const mate = (r.mount ?? 0) > 0 ? r.with : undefined;
-  const busy = lying || !!mate || (p.exec === EXEC.VICTIM && !!p.lock) || r.pum !== undefined;
+  // A crawler on his face from the latch's first tick, before a xenomorph's leap would be on him.
+  const crawler = !lying && crawled(p) && r.maul !== undefined;
+  const busy =
+    lying || !!mate || crawler || (p.exec === EXEC.VICTIM && !!p.lock) || r.pum !== undefined;
   // All on fours (fours.ts) the gait's pose is wholly laid over: it is not built.
   const fours = !lying && (r.fours?.weight ?? 0) > 0.998;
   let pose = fours
@@ -230,6 +235,14 @@ export const stance = (r: Runner) => {
     // Its dome's rear kept off its back whatever the pose (the coordinator, 2026-12-08), more so
     // in the feast, bent over its prey.
     pose = kit.xeno.nape(pose, Math.max(r.mount ?? 0, fed));
+  } else if (crawler) {
+    // A crawler on his face: he fights it off and goes down (survival/crawler/struggle.ts).
+    pose = r.knelt = kit.xeno.struggle(
+      pose,
+      r.maul ?? 0,
+      r.fate ?? 0,
+      r.look?.role === ROLE.HUNTER ? HUNTER_HOLD : undefined,
+    );
   } else if (mate && !lying) {
     const [e, v] = [r.maul ?? 0, r.fate ?? 0];
     const sway = p.lock ? rocking(r) : 0;
@@ -264,7 +277,7 @@ export const stance = (r: Runner) => {
   }
   // Down, kneeling or held by the xenomorph, nothing goes through the floor (it still sinks into
   // it at the end).
-  const held = !!mate && r.look?.role !== ROLE.XENO;
+  const held = (!!mate || crawler) && r.look?.role !== ROLE.XENO;
   if ((p.down && !rag) || (p.exec === EXEC.VICTIM && p.lock) || held) {
     pose = footing(pose, p.y - sink);
   }

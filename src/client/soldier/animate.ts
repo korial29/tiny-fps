@@ -40,6 +40,7 @@ import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
 import { FLINCH, FLINCH_UP, JOLT_TURN, HIP_POLE, WRIST_BACK, thrownBack } from './data/animate';
 import { DISC_DRAW } from '../hunter/data/disc';
+import { crawled } from '../survival/crawler/kin';
 import { kit } from '../classes/kit';
 export { FLINCH } from './data/animate';
 
@@ -164,6 +165,10 @@ export const animate = (
         // The yumi's draw hand barely closed, hooked at the last joints (hands.ts, ninja/view.ts DRAW).
         g[1] = kit.ninja.DRAW.curl;
       }
+      if (r.maul !== undefined && crawled(p) && !p.down) {
+        // Round the legs of the crawler on his face, then slack (survival/crawler/struggle.ts).
+        g[0] = g[1] = kit.xeno.clutching(r.maul ?? 0);
+      }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
       // A wall jump's pushing hand open flat on the wall at once, then back to the air's curl
       // as the push lets go (gait/kick.ts); a gun stays put away until it has (r.stow).
@@ -248,7 +253,8 @@ export const animate = (
       // The xenomorph's prey, let go of as his head goes: he falls on his side from where it
       // held him, about his right foot.
       if (!xeno && r.p.lock && !r.p.exec && p.down && r.mount && r.with) {
-        r.slain = { at: r.with, t: 0, pivot: J.FOOT_R };
+        // Off a crawler's latch he is already on his knee, as the execution's victim (struggle.ts).
+        r.slain = { at: r.with, t: 0, pivot: crawled(r.p) ? J.SHIN_R : J.FOOT_R };
       }
       r.killer = victim(p) ? r.with : undefined;
       // Kneeling to fists (a killer with no katana in hand): blood and no sparks, his head burst.

@@ -10,6 +10,8 @@ export default {
     victim: { victim: { fov: 70 } },
     // His own eyes, level, as he looked before it seized him.
     fp: { fp: { pitch: 0, fov: 70 } },
+    // Both bodies from ahead on his left, a little over his waist: the prey's throes and its hold.
+    pair: { orbit: { away: 4, fov: 34, deg: 40, eye: 1.4, at: 1 } },
   },
   defaults: ['fp'],
   scenes: {

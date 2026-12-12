@@ -260,7 +260,8 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
     new Map([
       [id, { role, body }],
       [foeId, { role: ROLE.MARINE, body: 0 }],
-      ...(cfg.feast ? [[id + 1, { role: ROLE.XENO, body: 0 }] as const] : []),
+      // The crawler a xenomorph, as a match's roster has it (shared/survival/crawler/zombie.ts).
+      ...(cfg.feast || cfg.latch ? [[id + 1, { role: ROLE.XENO, body: 0 }] as const] : []),
     ]),
   );
   // A fresh body per reset, worn as net.ts wears the player's own (his build, ninja, xeno, hunter):

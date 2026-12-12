@@ -33,6 +33,47 @@ export const raised = (lock: number, prog: number, top: number): number => {
 };
 
 /**
+ * The legs of `q`, facing `f` (`r` to its right), `k` of the way down on the right knee: the hips
+ * low, the left foot stepped ahead and planted, the right knee on the floor, the toes tucked under;
+ * the weight rocked `side` across and `on` back over the knee. Returns `q` solved after it.
+ */
+export const knelt = (q: Pose, f: Vec3, r: Vec3, k: number, side = 0, on = 0) => {
+  q.hips = [q.hips[0], q.hips[1] - EXECUTE.LOW * k, q.hips[2]];
+  const floor = q.at[1];
+  const s = solve(q);
+  const [hip, kn, ft, toe] = [J.THIGH_R, J.SHIN_R, J.FOOT_R, J.TOE_R].map(j => s.pos[j]);
+  const [thigh, shin, foot] = [length(sub(kn, hip)), length(sub(ft, kn)), length(sub(toe, ft))];
+  const [knee, ankle, tip] = EXECUTE.SOLE;
+  const tall = hip[1] - floor - knee;
+  const fore = Math.sqrt(Math.max(thigh ** 2 - tall ** 2, 0));
+  const back = Math.sqrt(shin ** 2 - (ankle - knee) ** 2) - fore;
+  const heel: Vec3 = [hip[0] - f[0] * back, floor + ankle, hip[2] - f[2] * back];
+  const [hipL, ftL] = [s.pos[J.THIGH_L], s.pos[J.FOOT_L]];
+  const step: Vec3 = [hipL[0] + f[0] * EXECUTE.STEP, floor + 0.1, hipL[2] + f[2] * EXECUTE.STEP];
+  // His weight rocks over the knee and the foot, which stay where they are on the floor: the hips
+  // on an arc about the knee, a thigh away from it.
+  const up =
+    Math.sqrt(Math.max(thigh ** 2 - (fore - on) ** 2 - side ** 2, 0)) - Math.min(tall, thigh);
+  const rock: Vec3 = [r[0] * side + f[0] * on, up * k, r[2] * side + f[2] * on];
+  q.hips = [q.hips[0] + side, q.hips[1] + rock[1], q.hips[2] - on];
+  for (const j of [J.THIGH_L, J.SHIN_L, J.FOOT_L, J.THIGH_R, J.SHIN_R, J.FOOT_R]) {
+    s.pos[j] = add(s.pos[j], rock);
+  }
+  // The left foot planted ahead, its knee up: a step there, not a slide.
+  const planted = mix(ftL, step, k);
+  reach(q, s, J.THIGH_L, off(planted, r, f, 0, 0, 0.24 * k * (1 - k)), [f[0], 1, f[2]]);
+  // The right knee down on the floor, as far ahead of the hip as the thigh lets it; the shin back
+  // from it, the heel up, the toes tucked under on the floor (they went through it, flat).
+  reach(q, s, J.THIGH_R, mix(ft, heel, k), f);
+  const l = solve(q);
+  const under = Math.sqrt(Math.max(foot ** 2 - (ankle - tip) ** 2, 0));
+  const to = sub(off(l.pos[J.FOOT_R], [0, 0, 0], f, 0, under, tip - ankle), l.pos[J.FOOT_R]);
+  const laid = mul(arc(unit(sub(l.pos[J.TOE_R], l.pos[J.FOOT_R])), unit(to)), l.rot[J.FOOT_R]);
+  q.rot[J.FOOT_R] = slerp(q.rot[J.FOOT_R], mul(inv(l.rot[J.SHIN_R]), laid), k);
+  return l;
+};
+
+/**
  * The victim's `pose` before the killer whose feet are at `killer`, with `lock` ticks of the
  * execution left, at `t` seconds of his breath: turned to him, then down on his right knee, his left
  * foot ahead, bent over with his hands on his belly, panting, his head shaking no. Over that, his
@@ -59,39 +100,7 @@ export const kneel = (pose: Pose, killer: Vec3, lock: number, t = 0, v = 0, fist
   rot[J.NECK] = mul(rot[J.NECK], axis([0, 0, 1], -0.6 * my.tip));
   const no = EXECUTE.NO[0] * k * my.no * shaking(t, v);
   rot[J.HEAD] = mul(rot[J.HEAD], mul(axis([0, 1, 0], no), axis(X, -my.press)));
-  q.hips = [q.hips[0], q.hips[1] - EXECUTE.LOW * k, q.hips[2]];
-  const floor = q.at[1];
-  const s = solve(q);
-  const [hip, kn, ft, toe] = [J.THIGH_R, J.SHIN_R, J.FOOT_R, J.TOE_R].map(j => s.pos[j]);
-  const [thigh, shin, foot] = [length(sub(kn, hip)), length(sub(ft, kn)), length(sub(toe, ft))];
-  const [knee, ankle, tip] = EXECUTE.SOLE;
-  const tall = hip[1] - floor - knee;
-  const fore = Math.sqrt(Math.max(thigh ** 2 - tall ** 2, 0));
-  const back = Math.sqrt(shin ** 2 - (ankle - knee) ** 2) - fore;
-  const heel: Vec3 = [hip[0] - f[0] * back, floor + ankle, hip[2] - f[2] * back];
-  const [hipL, ftL] = [s.pos[J.THIGH_L], s.pos[J.FOOT_L]];
-  const step: Vec3 = [hipL[0] + f[0] * EXECUTE.STEP, floor + 0.1, hipL[2] + f[2] * EXECUTE.STEP];
-  // His weight rocks over the knee and the foot, which stay where they are on the floor: the hips
-  // on an arc about the knee, a thigh away from it.
-  const [side, on] = [my.side * k, my.on * k];
-  const up =
-    Math.sqrt(Math.max(thigh ** 2 - (fore - on) ** 2 - side ** 2, 0)) - Math.min(tall, thigh);
-  const rock: Vec3 = [r[0] * side + f[0] * on, up * k, r[2] * side + f[2] * on];
-  q.hips = [q.hips[0] + side, q.hips[1] + rock[1], q.hips[2] - on];
-  for (const j of [J.THIGH_L, J.SHIN_L, J.FOOT_L, J.THIGH_R, J.SHIN_R, J.FOOT_R]) {
-    s.pos[j] = add(s.pos[j], rock);
-  }
-  // The left foot planted ahead, its knee up: a step there, not a slide.
-  const planted = mix(ftL, step, k);
-  reach(q, s, J.THIGH_L, off(planted, r, f, 0, 0, 0.24 * k * (1 - k)), [f[0], 1, f[2]]);
-  // The right knee down on the floor, as far ahead of the hip as the thigh lets it; the shin back
-  // from it, the heel up, the toes tucked under on the floor (they went through it, flat).
-  reach(q, s, J.THIGH_R, mix(ft, heel, k), f);
-  const l = solve(q);
-  const under = Math.sqrt(Math.max(foot ** 2 - (ankle - tip) ** 2, 0));
-  const to = sub(off(l.pos[J.FOOT_R], [0, 0, 0], f, 0, under, tip - ankle), l.pos[J.FOOT_R]);
-  const laid = mul(arc(unit(sub(l.pos[J.TOE_R], l.pos[J.FOOT_R])), unit(to)), l.rot[J.FOOT_R]);
-  q.rot[J.FOOT_R] = slerp(q.rot[J.FOOT_R], mul(inv(l.rot[J.SHIN_R]), laid), k);
+  const l = knelt(q, f, r, k, my.side * k, my.on * k);
   // His hands on his belly, the elbows out: the right one first, pressed on the wound, the left one
   // after it, and off it for a moment (my.hand): to his own knee, or to the killer's wrist.
   const [across, ahead, high] = EXECUTE.BELLY;

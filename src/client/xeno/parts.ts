@@ -5,11 +5,11 @@ import { XENO_THIGH, axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
-import { clavicles, elbow, forearm, heel, spur } from './limbs';
+import { clavicles, elbow, forearm, heel } from './limbs';
 import { tubes } from './tubes';
 import { metatarsal, toes } from './foot';
 import { sinews } from './shin';
-import { hips, ribs, thigh } from './body';
+import { ribs, thigh } from './body';
 import { blade, loin, thighPlates } from './plates';
 import { peaks } from './peak';
 import { grow, jaw, skull } from './head';
@@ -20,8 +20,7 @@ import { CHITIN_X } from './data/common';
 import { LIFT, NECK } from './data/head';
 import { PEAK_ROOT } from './data/peak';
 import { lowered, squash } from './squash';
-import { HIP_SPUR, HIP_SPUR_AT, HIP_SPUR_WAY, KNEE_SPUR_AT } from './data/limbs';
-import { SIDES } from './data/common';
+import { KNEE_SPUR_AT } from './data/limbs';
 
 /** Halfway up the tubes' roots on the chest joint (TUBES' first points): where they are lowered from. */
 const TUBES_Y = 0.095;
@@ -139,17 +138,15 @@ export const partsOf = (lod: number): Part[] =>
           thighPlates(o, a, q, lod, s);
           squash(o, from, a, q, XENO_THIGH);
           kneeKeel(o, lowered(a, q, KNEE_SPUR_AT[1], XENO_THIGH), q, lod);
-          // The spike out of its outer top (HIP_SPUR).
-          const [[x, y, z], [wx, wy, wz]] = [HIP_SPUR_AT, HIP_SPUR_WAY];
-          spur(o, a, q, [s * x, y, z], [s * wx, wy, wz], HIP_SPUR[0], HIP_SPUR[1], SIDES[1][lod]);
+          // No spike out of its outer top since 2026-12-12 (the user: the thigh's block itself
+          // marks the hips; HIP_SPUR, 13 cm up and out, before).
         },
       })),
       {
         key: `xeno hips ${lod}`,
-        make: (o, a, q) => {
-          hips(o, a, q, lod);
-          loin(o, a, q, lod);
-        },
+        // The plate over the lower belly (2026-12-12, the user: kept; the tubes down the groin
+        // gone, the skin's own forms in their place, TRUNK_PELVIS).
+        make: (o, a, q) => loin(o, a, q, lod),
       },
       { key: `xeno forearm ${lod} -1`, make: (o, a, q) => forearm(o, a, q, lod, -1) },
       { key: `xeno forearm ${lod} 1`, make: (o, a, q) => forearm(o, a, q, lod, 1) },

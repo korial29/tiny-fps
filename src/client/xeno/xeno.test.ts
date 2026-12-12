@@ -72,8 +72,9 @@ describe('the xenomorph’s skin', () => {
       0,
     );
     // Its arms' bands on 32 sides (pass 20, 2026-12-08: the shoulder hood's shell gone, the whole
-    // body fewer vertices; 0.75 before).
-    expect(beast(3).v.length - baked).toBeLessThan(body(3).v.length * 0.8);
+    // body fewer vertices; 0.75 before). 0.88 since 2026-12-12 (0.8 before): four more trunk rings
+    // and two in each thigh's top for the pelvis' front (TRUNK_PELVIS, the user's hollow and hips).
+    expect(beast(3).v.length - baked).toBeLessThan(body(3).v.length * 0.88);
   });
 
   it('grooves its arms in long faceted bands near and close, a plain mass far, humped and swelling', () => {

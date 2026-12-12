@@ -1,7 +1,17 @@
 // The xenomorph's skin lofts (ROLE.XENO): the man's lofts as they were before his body was
 // reworked, and its own made from them (TRUNK_X, LEG_X, ARM_X), with its head's and pelvis' numbers.
 import { TAU } from '../../shared/physics';
-import { HEAD_SHRINK, LEG_FAR, LEG_LOBES, LEG_SECTIONS, TRUNK_ABS } from './data/pose';
+import {
+  HEAD_SHRINK,
+  LEG_FAR,
+  LEG_LOBES,
+  LEG_SECTIONS,
+  PELVIS_CREASES,
+  HIP_SIDES,
+  PELVIS_TOP,
+  TRUNK_ABS,
+  TRUNK_PELVIS,
+} from './data/pose';
 import { ARM_BANDS, ARM_CREST, ARM_GROOVES, ARM_LOBES, ARM_MASS, TRUNK_LOBES } from './data/arm';
 import { ARM, LEG, SIDE, SIDE_LOW, SPLIT, TRUNK, remake } from './lofts';
 import type { Loft } from './lofts';
@@ -127,8 +137,55 @@ const facet = (count: number, q: number, n: number, d: number) => {
 const BELLY = [1 / 3, 2 / 3].map(t =>
   TRUNK_0.rings[4].map((v, j) => (j < 6 ? v + (TRUNK_0.rings[5][j] - v) * t : v)),
 );
+/**
+ * Three more round the front of the pelvis, between the man's at 0.93, 0.99 and 1.03, for its
+ * hollow, the hip bones and the creases (TRUNK_PELVIS, 2026-12-12), and one under them. Not drawn
+ * far.
+ */
+const PELVIS = [
+  [0, 1 / 3],
+  [0, 2 / 3],
+  [1, 1 / 2],
+].map(([k, t]) =>
+  TRUNK_0.rings[k].map((v, j) => (j < 6 ? v + (TRUNK_0.rings[k + 1][j] - v) * t : v)),
+);
+/**
+ * The grooves `lines` ([top height, angle; bottom height, angle; half width, depth], both sides)
+ * on a trunk at height `at`, `q` radians round: each sinks the radius by its depth, fading as a
+ * bell with the distance off its segment (a centimetre of height counts as 0.1 radian).
+ */
+const creased = (lines: number[][], at: number, q: number): number => {
+  const a = Math.abs(((((q + Math.PI) % TAU) + TAU) % TAU) - Math.PI);
+  return lines.reduce((k, [h0, a0, h1, a1, w, m]) => {
+    const [dx, dy] = [a1 - a0, (h1 - h0) * 10];
+    const t = Math.min(Math.max(((a - a0) * dx + (at - h0) * 10 * dy) / (dx * dx + dy * dy), 0), 1);
+    const d = Math.hypot(a - a0 - dx * t, (at - h0) * 10 - dy * t);
+    return k + m * Math.exp(-((d / w) ** 2));
+  }, 0);
+};
+/** How much of the pelvis' shaping holds at height `at`: all under PELVIS_TOP - 0.03, none over it. */
+const pelvisFade = (at: number) => {
+  const t = Math.min(Math.max((PELVIS_TOP - at) / 0.03, 0), 1);
+  return t * t * (3 - 2 * t);
+};
 export const TRUNK_X = remake(
-  { ...TRUNK_0, rings: [...TRUNK_0.rings.slice(0, 5), ...BELLY, ...TRUNK_0.rings.slice(5)] },
+  {
+    ...TRUNK_0,
+    rings: [
+      // Its bottom rounded in under the last, between the thighs' tops: no lip over them.
+      TRUNK_0.rings[0].map((v, j) =>
+        j == 0 ? v - 0.03 : j == 3 ? v * 0.65 : j == 4 ? v * 0.8 : v,
+      ),
+      TRUNK_0.rings[0],
+      PELVIS[0],
+      PELVIS[1],
+      TRUNK_0.rings[1],
+      PELVIS[2],
+      ...TRUNK_0.rings.slice(2, 5),
+      ...BELLY,
+      ...TRUNK_0.rings.slice(5),
+    ],
+  },
   r => {
     const at = r[0];
     // One smooth scale by height (the user, 2026-11-15: harmonious shoulders): a starved waist
@@ -199,12 +256,22 @@ export const TRUNK_X = remake(
   // More sides near and close: the shoulders' outline round, not in facets (14 near and 28 close
   // still drew their corners).
   {
-    // The man's far rings, past the belly's two (BELLY), and the neck's first.
-    far: [...TRUNK_0.far.map(i => (i > 4 ? i + BELLY.length : i)), 16 + BELLY.length],
+    // The man's far rings, past the pelvis' four (PELVIS and the bottom's) and the belly's two, and
+    // the neck's first.
+    far: [
+      ...TRUNK_0.far.map(i => i + 1 + (i < 2 ? i * 2 : 3) + (i > 4 ? BELLY.length : 0)),
+      17 + PELVIS.length + BELLY.length,
+    ],
     n: [8, 18, 36],
     // The trapezius and the armpits (pass 20, 2026-12-08; data/arm.ts), and light abs under the
     // ribs' carapace (2026-12-10, TRUNK_ABS).
-    bulge: (at, q) => lobed(TRUNK_LOBES, at, q, true) + lobed(TRUNK_ABS, at, q, true) - 1,
+    // The front of the pelvis under them (2026-12-12, TRUNK_PELVIS and PELVIS_CREASES).
+    bulge: (at, q) =>
+      lobed(TRUNK_LOBES, at, q, true) +
+      lobed(TRUNK_ABS, at, q, true) +
+      lobed(HIP_SIDES, at, q, true) -
+      2 +
+      pelvisFade(at) * (lobed(TRUNK_PELVIS, at, q, true) - 1 + creased(PELVIS_CREASES, at, q)),
   },
 );
 // The neck runs on up into the skull, where its top is hidden: no flat ring under the jaw.
@@ -222,7 +289,13 @@ TRUNK_X.rings.push(
 export const LEG_X: Loft = {
   ...LEG_0,
   rings: [
-    [0.93, 0.112, 0, 0, 0, 0, PANTS],
+    // Its top runs on up inside the pelvis (2026-12-12, the user: the thighs' tops read as flat
+    // slabs; its dome at 0.93 stood out of the trunk's bottom): the thigh passes into the trunk's
+    // skin along the groin's crease, hung on the pelvis as the trunk's bottom is.
+    // Fuller and higher (2026-12-12, the user: the thigh up toward the hip; 0.96 m, 0.048 and
+    // 0.085 before, its dome at 1.0 m).
+    [1.03, 0.1, 0, 0, 0, 0, PANTS],
+    [0.975, 0.096, 0.003, 0.056, 0.093, 0, PANTS],
     // Its sections (LEG_SECTIONS). Its knee bends over the 12 cm the sections blend the thigh into
     // the shin (8 cm until the eighth pass: a hard crease, the knee a block).
     ...LEG_SECTIONS.map(r => [...r, PANTS]),

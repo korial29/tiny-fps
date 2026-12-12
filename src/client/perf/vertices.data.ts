@@ -29,6 +29,10 @@ export const RUNNERS: Record<string, Record<number, number>> = {
   // skin (2026-12-12; 10710, 88572 and 246288 before both).
   // The rectus as two smooth columns out of the skin instead of six tubes (2026-12-12; 88944 and
   // 244056 before).
-  XENO: { 0: 10374, 1: 91140, 3: 249276 },
+  // The pelvis' front one skin (2026-12-12): its tubes and plate gone, rings added round it and
+  // in the thighs' tops (91140 and 249276 before).
+  // The plate over the lower belly back and the spikes at the thighs' sides gone (2026-12-12;
+  // 90420 and 248820 before).
+  XENO: { 0: 10374, 1: 90588, 3: 249396 },
   HUNTER: { 0: 10512, 1: 84162, 3: 84162 },
 };

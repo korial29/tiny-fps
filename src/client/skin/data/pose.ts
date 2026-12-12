@@ -211,6 +211,9 @@ export const LEG_LOBES = [
   [0.7, 0.16, 1.95, 0.2, -0.07],
   [0.7, 0.16, -1.95, 0.2, -0.06],
   [0.3, 0.12, 0, 0.35, 0.04],
+  // The thigh's top drawn in at its inner front (2026-12-12): it passes out of the pelvis along the
+  // groin's V, high outside and low inside, instead of as a flat slab across.
+  [0.97, 0.06, -0.55, 0.7, -0.5],
 ];
 /**
  * Light abdominals under the rib carapace (the user, 2026-12-10: "a tight rib carapace wrapped round
@@ -228,5 +231,43 @@ export const TRUNK_ABS = [
   // fuller ahead under the margin, so the blocks on it face forward.
   [1.2, 0.07, 0.3, 0.4, 0.14],
 ];
-/** Its rings kept far: the hip's, every third down the leg, the arch's first, the ring past it and the dome's point. */
-export const LEG_FAR = [0, 2, 5, 9, 12, 16, 17, 18];
+/**
+ * The front of the pelvis after the human body (2026-12-12, the user: the lower belly a row of
+ * lumps under the abs; "more hollow in the middle, one even look with hips that stand out"), on
+ * the trunk's skin under the rectus (TRUNK_X's bulge, as TRUNK_ABS, both sides alike), fading out
+ * by PELVIS_TOP so the abs above keep their skin: [height, half spread; angle, half spread; growth].
+ */
+export const TRUNK_PELVIS = [
+  // The lower belly sunk between the hip bones, deepest at the midline toward the groin.
+  // Its top fading in from under the abs, no edge (spread 0.08 before).
+  [0.9, 0.075, 0, 0.5, -0.3],
+  // The hip bone's front point (the anterior superior iliac spine) standing out each side, above
+  // and outside the thigh's top, and its crest curving back from it round the flank.
+  // (2026-12-12, the user: erase the hips standing out at the top, the thighs' tops mark them) The
+  // point lower and smaller, at the thigh's top (1.0 m and 0.22 before), the crest gone ([1.01,
+  // 0.022, 1.25, 0.3, 0.1] before): its top cut by the fade under the abs drew a ledge.
+  [0.975, 0.022, 0.82, 0.18, 0.2],
+];
+/**
+ * The inguinal creases (the V-lines) on the trunk's skin, each from the hip bone's point down and
+ * in to the groin: [height and angle at its top, at its bottom, its half width (radians, a
+ * centimetre of height reads as 0.1), its depth as a share of the radius].
+ */
+export const PELVIS_CREASES = [
+  // Under it the trunk falls back behind the thigh's front, which passes into it there.
+  // (2026-12-12, the user: the thigh higher toward the hip, less hollow between them) Its top up to
+  // 1.02 m and further round (1.0 m, 1.0 radian before), shallower and narrower (0.12 wide and
+  // 0.12 deep before).
+  [1.02, 1.05, 0.92, 0.4, 0.1, -0.07],
+];
+/**
+ * The hip's ledge at the sides smoothed away into the flank (2026-12-12, the user: "erase the
+ * protruding hips at the top and make the thighs' tops stand out more"): the girdle's crest
+ * (TRUNK_X in skin/xeno.ts) drawn in, as TRUNK_PELVIS but not faded, at the sides only, clear of
+ * the abs ahead: the thigh's rounded top marks the hip instead.
+ */
+export const HIP_SIDES = [[1.02, 0.04, Math.PI / 2, 0.45, -0.15]];
+/** The height the pelvis' shaping (TRUNK_PELVIS, PELVIS_CREASES) fades out by, from 0.03 under it. */
+export const PELVIS_TOP = 1.03;
+/** Its rings kept far: the top's inside the pelvis, every third down the leg, the arch's first, the ring past it and the dome's point. */
+export const LEG_FAR = [0, 3, 6, 10, 13, 17, 18, 19];

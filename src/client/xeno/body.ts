@@ -17,7 +17,6 @@ import {
   CARAPACE,
   DIM,
   FLOATING,
-  HIPS_IN,
   PEC_CORD,
   PEC_FROM,
   RIB_LIFT,
@@ -227,70 +226,6 @@ export const CORD = CHITIN_X.map(v => v * 1.15);
  */
 export const thigh = (out: Out, at: Vec3, q: Quat, lod: number, s: number) =>
   windows(out, at, q, lod, WINDOWS, (t, a, off) => onThigh(s, t, a, off), 0.07, DIM, CORD);
-
-/**
- * Its hips, on the pelvis joint (the user's picture, 2026-11-17): each side a ribbed tube down the
- * groin from the hip bone to the crotch, the two a V, a cord along it, and a ribbed tube round the
- * hip's socket from the front over the side to the back. High on the pelvis (the user, 2026-11-17),
- * clear of the thighs as they swing.
- */
-export const hips = (out: Out, at: Vec3, q: Quat, lod: number) => {
-  if (!lod) {
-    return;
-  }
-  const n = SIDES[1][lod];
-  // Drawn in with the narrower pelvis (HIPS_IN).
-  const k = (pts: Vec3[]) => pts.map(p => p.map((v, i) => v * HIPS_IN[i]) as Vec3);
-  for (const s of [-1, 1]) {
-    tubed(
-      out,
-      at,
-      q,
-      k([
-        [s * 0.141, 0.035, -0.075],
-        [s * 0.108, 0.0, -0.096],
-        [s * 0.07, -0.03, -0.11],
-        [s * 0.03, -0.055, -0.112],
-      ]),
-      [0.008, 0.016, 0.015, 0.007],
-      n,
-      [0, 0, 1],
-      DIM,
-    );
-    strand(
-      out,
-      at,
-      q,
-      k([
-        [s * 0.16, 0.03, -0.066],
-        [s * 0.125, -0.012, -0.098],
-        [s * 0.08, -0.045, -0.112],
-        [s * 0.035, -0.072, -0.112],
-      ]),
-      [0.005, 0.007, 0.007, 0.004],
-      SIDES[0][lod],
-      CORD,
-      -1,
-      true,
-      [0, 0, 1],
-    );
-    tubed(
-      out,
-      at,
-      q,
-      k([
-        [s * 0.132, 0.005, -0.09],
-        [s * 0.155, -0.005, -0.04],
-        [s * 0.162, -0.01, 0.03],
-        [s * 0.136, -0.01, 0.09],
-      ]),
-      [0.007, 0.014, 0.014, 0.007],
-      n,
-      [0, 1, 0],
-      DIM,
-    );
-  }
-};
 
 /** The spine's and the chest's joints' rest heights up the man's trunk: where the ribs' rows hang from. */
 const SPINE_Y = REST[J.PELVIS][1] + REST[J.SPINE][1];

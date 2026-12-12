@@ -1,19 +1,20 @@
 // The zombie's rise from the body it took (shared/survival/crawler/zombie.ts, the user 2026-12-12,
-// round 5): the same body lies where the man fell and gets up. The client blends the body as it
-// was last drawn lying (`corpse`) into the zombie's own pose by the rise's progress. The phases
-// (RISE_PHASES: still, convulsions, up) are the sculptor's to animate over this. No DOM.
+// round 5): the same body lies where the man fell and gets up. Its progress, the body as it was last
+// drawn lying told from the zombie's place, and its hands; its pose through the phases is
+// phases.ts, in the weapons' chunk. No DOM.
 import { TICK_HZ } from '../../../shared/constants/core';
 import { RISE_STEP } from '../../../shared/protocol/constants';
-import { RISE } from '../../../shared/survival/crawler/data';
+import { RISE, RISE_PHASES } from '../../../shared/survival/crawler/data';
 import { inv } from '../../body/constants';
 import { add, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { RESTS, axis, mul, slerp, turn } from '../../rig';
+import { RESTS, axis, mul, turn } from '../../rig';
 import type { Pose } from '../../rig';
 import { ease } from '../../shape/ease';
-import { LAID_HIPS, LAID_TILT } from './data';
+import { LAID_HIPS, LAID_TILT, LEAD, PRESSED, PRESS_CURL, TWITCH } from './data';
 
 const TICKS = RISE * TICK_HZ;
+const [STILL, SHAKE, UP] = RISE_PHASES;
 
 /**
  * The rise's progress, 0 lying to 1 up, from `rise` (PlayerState.rise: ticks left, sent rounded up
@@ -43,13 +44,28 @@ export const laid = (p: Pose): Pose => {
   return { ...p, hips: [p.hips[0], LAID_HIPS - r0[1], p.hips[2]], rot };
 };
 
-/** The zombie's `pose` risen by `k` (0 to 1) from the body lying as `corpse` was last drawn. */
-export const riseFrom = (corpse: Pose | undefined, pose: Pose, k: number): Pose => {
-  const from = corpse ? reframe(corpse, pose.at, pose.yaw) : laid(pose);
-  const w = ease(Math.min(Math.max(k, 0), 1));
-  return {
-    ...pose,
-    hips: from.hips.map((v, i) => v + (pose.hips[i] - v) * w) as Vec3,
-    rot: pose.rot.map((q, j) => slerp(from.rot[j] ?? q, q, w)),
-  };
+/** Seconds into the rise at its share `k`. */
+const into = (k: number) => k * RISE;
+
+/** The length of a rising zombie's talons, 0 to 1, in eighths (each is a hand built): grown over the fits. */
+export const talonsAt = (k: number | undefined): number =>
+  k === undefined ? 1 : Math.round(8 * ease((into(k) - STILL) / SHAKE)) / 8;
+
+/**
+ * The fingers' curl of hand `i` (0 left, 1 right) at the rise's share `k`, for `c`: a twitch of the
+ * right one's as it lies, clenching and spreading in the fits, flat on the floor as it pushes up.
+ */
+export const twitching = (c: number, i: number, k: number): number => {
+  const t = into(k);
+  if (t < STILL) {
+    const u = (t - TWITCH.at) / TWITCH.over;
+    return i && u > 0 && u < 1 ? c + TWITCH.curl * Math.sin(Math.PI * u) : c;
+  }
+  const up = STILL + SHAKE - LEAD;
+  if (t < up) {
+    // Three steps only: each is a hand built.
+    return 0.35 + 0.25 * Math.round(Math.sin(17 * t + 2 * i));
+  }
+  const u = (t - up) / (UP + LEAD);
+  return u < PRESSED[0] ? PRESS_CURL : c;
 };

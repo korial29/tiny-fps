@@ -4,7 +4,8 @@ import { RISE_STEP } from '../../../shared/protocol/constants';
 import { RISE } from '../../../shared/survival/crawler/data';
 import { JOINT as J, axis, rest, solve } from '../../rig';
 import type { Pose } from '../../rig';
-import { laid, reframe, riseFrom, riseOn } from './rise';
+import { riseFrom } from './phases';
+import { laid, reframe, riseOn } from './rise';
 
 const near = (a: number[], b: number[], d = 1e-6) =>
   a.forEach((v, i) => expect(Math.abs(v - b[i])).toBeLessThan(d));
@@ -43,8 +44,8 @@ describe('the zombie rise', () => {
     const up = rest([2.1, 0, 3.2], 0.4);
     near(solve(riseFrom(c, up, 0)).pos.flat(), solve(c).pos.flat());
     near(solve(riseFrom(c, up, 1)).pos.flat(), solve(up).pos.flat());
-    // Halfway, the head is between the two.
-    const y = solve(riseFrom(c, up, 0.5)).pos[J.HEAD][1];
+    // Getting up, the head is between the two.
+    const y = solve(riseFrom(c, up, 0.88)).pos[J.HEAD][1];
     expect(y).toBeGreaterThan(solve(c).pos[J.HEAD][1]);
     expect(y).toBeLessThan(solve(up).pos[J.HEAD][1]);
   });

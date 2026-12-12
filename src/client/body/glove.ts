@@ -76,6 +76,8 @@ import {
   SHORT_CLAW,
   TALON,
   TALON_ROOT,
+  TALON_SHOWS,
+  TALON_THIN,
   TALON_TIP,
   SINEW_LIGHT,
   TENDON,
@@ -133,14 +135,16 @@ export const hand = (
   little = 0,
   /** The ninja's glove (Grip's `kote`): its steel plate's layer. */
   kote?: number,
+  /** A zombie's talons' length, 0 (none yet, his nails) to 1 (Grip's `talon`). */
+  talon = 1,
 ) => {
   // A hand is built in its own space, the same as long as nothing it is made of changes (a grip
   // held, the hand at rest): some ten thousand vertices that are then only carried to the wrist.
   // Its numbers to a billionth: a grip's curl eased onto its 0.9 wanders in its last bits frame
   // to frame, and every frame built the hand again.
-  [curl, point, push, cup, little] = [curl, point, push, cup, little].map(tidy);
+  [curl, point, push, cup, little, talon] = [curl, point, push, cup, little, talon].map(tidy);
   to &&= to.map(tidy) as Vec3;
-  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${grow} ${spread} ${hook} ${little} ${kote}`;
+  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${grow} ${spread} ${hook} ${little} ${kote} ${talon}`;
   let m = BUILT.get(key);
   if (!m) {
     if (BUILT.size >= KEPT) {
@@ -163,6 +167,7 @@ export const hand = (
         hook,
         little,
         kote,
+        talon,
       )),
     );
     // Grown about the wrist, the origin here: the claws' from the wrist's cuff on.
@@ -229,6 +234,7 @@ const shape = (
   hook = 0,
   little = 0,
   kote?: number,
+  talon = 1,
 ): number[] => {
   /** Finger i's phalanges (index to little): the index straightened by `point`, the little finger closed by `little`. */
   const bones = (i: number) =>
@@ -385,11 +391,14 @@ const shape = (
       );
       return;
     }
-    if (clawStyle) {
+    // A zombie's talons too short yet to show (the rise's, survival/rise/): his nails.
+    if (clawStyle && !(talons && talon < TALON_SHOWS)) {
       // A claw for the nail: from the back of the last phalanx, out past the tip and hooked down
       // toward the palm, tapering to a point.
       // A zombie's talon out of the split nail, long and a little hooked (TALON).
-      const length = (talons ? TALON.length : shortClaws ? SHORT_CLAW : CLAW_L) * reach;
+      const length = (talons ? TALON.length * talon : shortClaws ? SHORT_CLAW : CLAW_L) * reach;
+      // A growing talon thickens as it comes out.
+      const thick = talons ? TALON_THIN + (1 - TALON_THIN) * talon : 1;
       hook *= talons ? TALON.hook : 1;
       const [root, tip] = talons ? [TALON_ROOT, TALON_TIP] : [CLAW, CLAW_TIP];
       // Darkening to its point (CLAW_TIP), ring by ring.
@@ -415,7 +424,8 @@ const shape = (
         );
         const t = unit(add(d, y.map(v => -v * CLAW_TURN * hook * k) as Vec3));
         const b = unit(cross(t, x));
-        return [c, x.map(v => v * r * w * slim) as Vec3, b.map(v => v * r * w * slim) as Vec3];
+        const wide = r * w * slim * thick;
+        return [c, x.map(v => v * wide) as Vec3, b.map(v => v * wide) as Vec3];
       };
       tube(
         CLAW_RINGS.map(([k, w]) => ring(k, w)),

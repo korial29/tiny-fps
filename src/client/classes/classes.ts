@@ -65,6 +65,7 @@ import { pummel, pummeling } from '../xeno/feast/pummel';
 import { breathing } from '../xeno/feast/suffer';
 import { throes } from '../xeno/feast/throes';
 import { clutching, struggle } from '../survival/crawler/struggle';
+import { riseFrom } from '../survival/rise/phases';
 import { strength } from '../xeno/feast/wrestle';
 import {
   chew,
@@ -188,6 +189,7 @@ export const classes = {
     throes,
     struggle,
     clutching,
+    riseFrom,
     topple,
     trailing,
   },

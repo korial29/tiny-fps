@@ -6,6 +6,7 @@ import { RAKE } from '../body/fingers';
 import type { Claws } from '../body/fingers';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf as kinOf } from '../survival/crawler/kin';
+import { talonsAt, twitching } from '../survival/rise/rise';
 import { TALON_CURL, TALON_STRIKE } from '../body/data/glove';
 import { hands } from '../body/hands';
 import { kindOf } from '../gun/kinds';
@@ -35,9 +36,14 @@ import { kit } from '../classes/kit';
  */
 const notch = (curl: number) => Math.round(curl * 20) / 20;
 
-/** A zombie's fingers (talons): half open, clawing, and spread wide open as he strikes (r.jab). */
-const clawing = (r: Runner, c: number) =>
-  Math.min(c, TALON_CURL) + (TALON_STRIKE - Math.min(c, TALON_CURL)) * r.jab;
+/**
+ * A zombie's fingers (talons): half open, clawing, and spread wide open as he strikes (r.jab); as it
+ * rises from its body, its own (survival/rise/). `i`: 0 the left hand's, 1 the right's.
+ */
+const clawing = (r: Runner, c: number, i: number) => {
+  const half = Math.min(c, TALON_CURL);
+  return r.rise === undefined ? half + (TALON_STRIKE - half) * r.jab : twitching(half, i, r.rise);
+};
 
 /**
  * The runner's hands on his wrists (hands() in body.ts), the fingers closed as r.curls says: none
@@ -84,7 +90,7 @@ export const gloves = (
     r.curls.map((c, i) =>
       notch(
         claws === 'talon'
-          ? clawing(r, c)
+          ? clawing(r, c, i)
           : claws
             ? Math.min(c, RAKE)
             : i && plasma
@@ -107,6 +113,7 @@ export const gloves = (
       ),
       lights,
       claws,
+      talon: talonsAt(r.rise),
       poke: plasma ? PLASMA_FIST.point : 0,
       push: plasma ? PLASMA_FIST.thumb : 0,
       to: plasma ? thumbTo(0) : undefined,
@@ -174,13 +181,14 @@ export const ninjaHands = (d: Dress) => {
   /** The right fist's curl round a held weapon (grasp.ts), the yumi's arrow on its way. */
   const FIST_CURL = 0.9;
   const talon = kinOf(p.id) === KIND.ZOMBIE;
+  const long = talonsAt(r.rise);
   for (const j of [J.HAND_L, J.HAND_R]) {
     const i = +(j == J.HAND_R);
-    const curl = notch(talon ? clawing(r, r.curls[i]) : r.curls[i]);
+    const curl = notch(talon ? clawing(r, r.curls[i], i) : r.curls[i]);
     // The hook comes as the fingers open from the fist that brought the arrow to the draw's curl
     // (animate.ts), a step of the curl at a time as the hand is built.
     const w = draw * i * Math.min(1, Math.max(0, (FIST_CURL - curl) / (FIST_CURL - D.curl)));
-    const key = `ninja hand ${lod < 3} ${i} ${curl} ${cup} ${build} ${w} ${talon}`;
+    const key = `ninja hand ${lod < 3} ${i} ${curl} ${cup} ${build} ${w} ${talon} ${long}`;
     rigid(key, s.pos[j], s.rot[j], (o, a, q) => {
       const at: ReturnType<typeof solve> = { ...s, pos: [], rot: [] };
       [at.pos[j], at.rot[j]] = [a, q];
@@ -199,6 +207,7 @@ export const ninjaHands = (d: Dress) => {
           ...(w && { hook: D.hook * w, little: D.little * w, push: w, to: D.thumb }),
           // A zombie's talons out of his fingertips (survival/crawler/).
           claws: talon && 'talon',
+          talon: long,
         },
         lod < 3,
         j == J.HAND_R ? J.HAND_L : J.HAND_R,

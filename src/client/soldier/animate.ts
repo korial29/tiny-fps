@@ -40,8 +40,8 @@ import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
 import { FLINCH, FLINCH_UP, JOLT_TURN, HIP_POLE, WRIST_BACK, thrownBack } from './data/animate';
 import { DISC_DRAW } from '../hunter/data/disc';
-import { crawled, victimOf } from '../survival/crawler/kin';
-import { riseOn } from '../survival/rise/rise';
+import { crawled } from '../survival/crawler/kin';
+import { rouse } from '../survival/rise/rouse';
 import { kit } from '../classes/kit';
 export { FLINCH } from './data/animate';
 
@@ -92,14 +92,7 @@ export const animate = (
       r.gait.update(p, dt, floor, seat, world);
       r.fours?.update(p, dt, floor);
       r.swim?.update(p, dt);
-      // A zombie rising from a man's body (survival/rise/): how far up it is, and that body as it
-      // was last drawn lying, which it gets up from.
-      const man = p.rise ? victimOf(p.id) : undefined;
-      r.rise = p.rise ? riseOn(r.rise, p.rise, dt) : undefined;
-      r.corpse =
-        r.rise === undefined
-          ? undefined
-          : (r.corpse ?? (man === undefined ? undefined : book.get(man)?.laid));
+      rouse(r, p, dt, book);
       r.dash += (+dashing(p) - r.dash) * (1 - Math.exp(-dt * DASH_RATE));
       r.since = p.shots == r.p.shots && !p.zapping ? r.since + dt : 0;
       if (look?.role === ROLE.NINJA) {
@@ -377,7 +370,9 @@ export const animate = (
       limp(r, p, dt, world);
       r.p = { ...p };
     } else {
-      book.set(p.id, createRunner(p, seat, build, look));
+      const made = createRunner(p, seat, build, look);
+      rouse(made, p, dt, book);
+      book.set(p.id, made);
     }
     track(book.get(p.id)!, dt, ground(world, p.y), !r, tracer);
     // A survival xenomorph's pool spreads from when it fell; one first seen down lies in a full one.

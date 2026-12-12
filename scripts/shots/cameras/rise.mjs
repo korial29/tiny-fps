@@ -9,6 +9,8 @@ export default {
     threeq: { orbit: { away: 3.6, fov: 40, deg: 40, eye: 1.7, at: 0.6 } },
     // From his left, level: the rise's profile.
     side: { orbit: { away: 3.6, fov: 40, deg: 90, eye: 1, at: 0.6 } },
+    // Three-quarters from his side, a little over the body: the convulsions and the get-up.
+    rise: { orbit: { away: 3.2, fov: 40, deg: 60, eye: 1.4, at: 0.55 } },
   },
   defaults: ['threeq'],
   scenes: {

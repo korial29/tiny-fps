@@ -54,7 +54,6 @@ import type { Runner } from './types';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
 import { crawled } from '../survival/crawler/kin';
-import { riseFrom } from '../survival/rise/rise';
 import { HUNTER_HOLD } from '../survival/crawler/data';
 import { menace, prowl, stood } from './prowl';
 
@@ -278,9 +277,8 @@ export const stance = (r: Runner) => {
   }
   // A zombie getting up from the body it took, as that body was last drawn lying (survival/rise/).
   if (r.rise !== undefined && !lying) {
-    pose = riseFrom(r.corpse, pose, r.rise);
+    pose = kit.xeno.riseFrom(r.corpse, pose, r.rise, (p.id * 0.382) % 1);
   }
-  r.laid = p.down ? pose : undefined;
   // Down, kneeling or held by the xenomorph, nothing goes through the floor (it still sinks into
   // it at the end).
   const held = (!!mate || crawler) && r.look?.role !== ROLE.XENO;
@@ -294,6 +292,7 @@ export const stance = (r: Runner) => {
   const steps = harpoon ? CELL_STEPS : stepsOf(kindOf(p));
   const feeds = steps !== CELL_STEPS;
   const raised = steps === PISTOL_STEPS && r.look?.role !== ROLE.NINJA ? raising(sp) : 0;
+  r.laid = p.down ? pose : undefined;
   let s = solve(pose);
   if (p.wield && !busy) {
     // The gait's pose, whose arms a bump's stagger flings out (below).

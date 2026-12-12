@@ -59,6 +59,8 @@ export const [BRANCHES, BRANCH_STEPS, BRANCH_STEP] = [3, 4, 0.22];
  * how far (metres) and how far down it leans (0 across, 1 straight down); its segments.
  */
 export const [STRIKE_CHANCE, STRIKE_REACH, STRIKE_DOWN, STRIKE_STEPS] = [0.5, 2.6, 0.55, 5];
+/** Metres from the shooter's eye within which his own bolt draws no strike: it swept across his view. */
+export const STRIKE_NEAR = 5;
 /** The bolt's first frames: seconds of the flash, and how much thicker and brighter it is then. */
 export const [FIRST, FIRST_WIDE] = [0.06, 2.4];
 /** The violet splash where it ends: its radius (metres), on a body and on a wall. */

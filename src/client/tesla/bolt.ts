@@ -22,6 +22,7 @@ import {
   SPLASH_RGB,
   SPLASH_WALL,
   STRANDS,
+  STRIKE_NEAR,
   STRIKE_STEPS,
   TWIST,
 } from './constants';
@@ -107,8 +108,9 @@ export const bolt = (out: Out, z: Zap, eye: Vec3, rnd: () => number) => {
     }
     strand(out, fork, glow, i => (0.5 - (0.3 * i) / BRANCH_STEPS) * thin, eye, 0.35);
   }
-  // A branch that strikes the wall or the floor (strike.ts), jagged all the way.
-  if (strike) {
+  // A branch that strikes the wall or the floor (strike.ts), jagged all the way; in the own view
+  // not within STRIKE_NEAR of the eye, where it swept across the whole view.
+  if (strike && !(own && Math.hypot(...sub(strike.p, eye)) < STRIKE_NEAR)) {
     const i = Math.round(n * (own ? strike.t ** (1 / 1.6) : strike.t));
     const o = main[Math.min(Math.max(i, 1), n - 1)];
     const e = sub(strike.p, o);

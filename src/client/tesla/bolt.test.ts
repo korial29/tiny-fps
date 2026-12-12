@@ -60,6 +60,15 @@ describe('the Tesla bolt', () => {
     expect(width(0)).toBeGreaterThan(width(0.5));
   });
 
+  it('draws no strike near its own shooter’s eye', () => {
+    const eye: Vec3 = [0.1, 1.5, 0.3];
+    const plain = drawn({ a, b, age: 0.5 }, eye).length;
+    expect(drawn({ a, b, age: 0.5, strike: { t: 0.2, p: [-1, 0, -2] } }, eye).length).toBe(plain);
+    expect(
+      drawn({ a, b, age: 0.5, strike: { t: 0.7, p: [1, 0, -7] } }, eye).length,
+    ).toBeGreaterThan(plain);
+  });
+
   it('ends where it is told: on the foe it holds', () => {
     const v = drawn({ a, b, age: 0.5, on: 3 }, aside);
     let near = Infinity;

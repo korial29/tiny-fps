@@ -194,9 +194,9 @@ export const animate = (
       }
       // A glory kill: the two locked, a xenomorph and its prey; after it, it slides off him. Or the
       // katana's execution (exec): the other one is where the victim faces.
-      // Until the kill camera is out of his eyes, the own player is not one of the others, but he may
-      // be the one locked with: his killer is drawn feasting on him or executing him all the same
-      // (the user, 2026-12-12: a glory kill's victim did not see it).
+      // The own player in his own eyes is not one of the others, but he may be the one locked
+      // with: his killer is drawn feasting on him or executing him all the same (the user,
+      // 2026-12-12: a glory kill's victim did not see it).
       const whom = (id: number | undefined) =>
         others.find(q => q.id == id) ?? (own && own.id == id ? own : undefined);
       const foe = p.lock && p.foe !== undefined ? whom(p.foe) : undefined;

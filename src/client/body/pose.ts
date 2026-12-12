@@ -339,7 +339,7 @@ export const poseOf =
           );
     }
     /** The left hand's slap of the gun's battery: its weight and how far off the battery it is. */
-    const pat = { w: 0, tap: 0 };
+    const pat = { w: 0, tap: 0, free: 0 };
     // At the surface the stroke stays in the water (the user, 2026-11-27): the arms take the
     // view's heading but not its pitch, so looking at the sky leaves them swimming below. Diving,
     // they go back to the view's pitch over the first SURFACED metres under the surface.

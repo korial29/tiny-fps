@@ -13,6 +13,7 @@ import {
   HUNTER_CELL_TICKS,
   HUNTER_LASER_COOL,
   GUN_RELOAD,
+  HARPOON_RELOAD,
   GUN_TAP,
   PISTOL_BLOOM,
   RIFLE_BLOOM,
@@ -389,7 +390,7 @@ const act = (
               'mag',
               hand == 4 ? sideMag : kit.mag,
               p.ammo,
-              shuriken ? SHURIKEN_RELOAD : bow ? NOCK_TICKS : GUN_RELOAD,
+              shuriken ? SHURIKEN_RELOAD : bow ? NOCK_TICKS : harpoon ? HARPOON_RELOAD : GUN_RELOAD,
             ] as const);
   const [load, full] = [p[key] ?? 0, Math.min(size, carried)];
   if (p.reload) {

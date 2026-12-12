@@ -7,3 +7,6 @@
  * its top rolls to the right (radians), so that its right side faces the eye.
  */
 export const INSPECT = { at: [0.1, -0.34, 0.3], way: [-0.75, 0.35, 0.55], roll: 0.45 };
+
+/** A pistol reloaded is brought up there too, over these shares of the reload, and goes back over those. */
+export const RAISED = { up: [0, 0.16], down: [0.72, 0.97] };

@@ -6,6 +6,8 @@ import landfall from './landfall.mjs';
 import marine from './marine.mjs';
 import ninja from './ninja.mjs';
 import pistol from './pistol.mjs';
+import reload from './reload.mjs';
+import reloadHunter from './reload-hunter.mjs';
 import rifle from './rifle.mjs';
 import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
@@ -25,4 +27,6 @@ export const TARGETS = {
   tesla,
   pistol,
   rifle,
+  reload,
+  'reload-hunter': reloadHunter,
 };

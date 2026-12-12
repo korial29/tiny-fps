@@ -14,7 +14,18 @@ import { posed } from '../ragdoll/create';
 import { limit } from '../ragdoll/limits';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';
 import { shafted } from './harpoon';
-import { BROUGHT, axes, grip, handOf, loadFrame, span, swapOf } from '../gun/reload';
+import {
+  BROUGHT,
+  CELL_STEPS,
+  PISTOL_STEPS,
+  axes,
+  grip,
+  handOf,
+  loadFrame,
+  span,
+  stepsOf,
+  swapOf,
+} from '../gun/reload';
 import { FLAK_FETCH, FLAK_STEPS } from '../gun/flak';
 import { aimed } from '../gun/held';
 import { kindOf } from '../gun/kinds';
@@ -24,7 +35,8 @@ import { chargeOf, reloadOf } from '../ninja/eased';
 import { bombIn, THROWN, hookIn } from '../ninja/wind';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { fetched, pouchAt } from './pouch';
+import { feeding, fetched, pouchAt } from './pouch';
+import { FED } from './data/pouch';
 import { JOINT as J, RESTS, axis, mul, rest, skeletonOf, slerp, solve } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { FLINCH, lifted } from './animate';
@@ -33,7 +45,7 @@ import { convulse } from '../tesla/convulse';
 import { brandish, carried, ease } from './carry';
 import { balanceOf, unleaned } from '../gait/stagger';
 import { relean } from './relean';
-import { checking, inspected } from './check';
+import { checking, inspected, raising } from './check';
 import { driving } from './grasp';
 import { SEATED } from './runner';
 import type { Runner } from './types';
@@ -254,6 +266,13 @@ export const stance = (r: Runner) => {
   if ((p.down && !rag) || (p.exec === EXEC.VICTIM && p.lock) || held) {
     pose = footing(pose, p.y - sink);
   }
+  // The Hunter's harpoon, in the gun's place, keeps the rifle's moments; the pistol's battery is
+  // fed up into its grip, the hand on it until it is home (feeding()).
+  const harpoon = r.look?.role === ROLE.HUNTER && !p.sided;
+  const sp = swapOf(p, harpoon || r.look?.role === ROLE.NINJA);
+  const steps = harpoon ? CELL_STEPS : stepsOf(kindOf(p));
+  const feeds = steps === PISTOL_STEPS;
+  const raised = feeds && r.look?.role !== ROLE.NINJA ? raising(sp) : 0;
   let s = solve(pose);
   if (p.wield && !busy) {
     // The gait's pose, whose arms a bump's stagger flings out (below).
@@ -350,7 +369,7 @@ export const stance = (r: Runner) => {
     pose = shafted(pose, r);
     s = solve(pose);
   } else if (
-    (r.aim > 0.01 || checking(r) > 0.01) &&
+    (r.aim > 0.01 || checking(r) > 0.01 || raised > 0.01) &&
     // A bomb is not aimed as a gun: the hand hangs until it throws.
     !(r.look?.role === ROLE.NINJA && bombIn(p)) &&
     (p.ammo >= 0 || ((p.railed || p.rifled) && r.look?.role === ROLE.NINJA)) &&
@@ -359,15 +378,16 @@ export const stance = (r: Runner) => {
   ) {
     // The ninja's kusarigama (`railed`) is thrown from one hand, as the gun is held.
     // Seated, the eye the gun is held out from is lower. Standing still, he looks at it now and
-    // then (inspected()).
+    // then (inspected()); reloading, he has it up there for his left hand (raising()).
     const k = checking(r);
+    const look = Math.max(k && k / (k + r.aim), raised && raised / Math.max(raised, r.aim));
     pose = lifted(
       pose,
       s,
-      k > 0
-        ? inspected(p, r.focus, k / (k + r.aim))
+      look > 0
+        ? inspected(p, r.focus, look)
         : aimed(p.mode == MODE.RIDE ? { ...p, y: p.y - SEATED } : p, r.focus),
-      Math.max(r.aim, k) * (1 - r.stow),
+      Math.max(r.aim, k, raised) * (1 - r.stow),
       r.look?.role === ROLE.HUNTER || (r.look?.role === ROLE.NINJA && (p.railed || p.rifled))
         ? 0
         : kindOf(p),
@@ -426,7 +446,6 @@ export const stance = (r: Runner) => {
   }
   // In a swap of the gun or the rifle the left hand fetches the new battery from the pouch on the
   // hip and brings it up under the grip (pouch.ts, the user, 2026-11-09).
-  const sp = swapOf(p);
   // The flak shotgun's shells come as in the own view (body/weapons.ts): from the pouch, in from
   // the left, the hand flat on them pushing them home, then round the barrels to the fore-end.
   const fl = !!p.flaked;
@@ -436,7 +455,12 @@ export const stance = (r: Runner) => {
       : ease(fl ? span(sp, FLAK_STEPS.drop, FLAK_STEPS.open) : span(sp, 0.12, 0.2)) *
         (fl
           ? 1 - ease(span(sp, FLAK_STEPS.home + 0.04, FLAK_STEPS.shut))
-          : 1 - ease(span(sp, BROUGHT - 0.03, BROUGHT)));
+          : 1 -
+            ease(
+              feeds
+                ? span(sp, steps.home + FED.gone[0], steps.home + FED.gone[1])
+                : span(sp, BROUGHT - 0.03, BROUGHT),
+            ));
   let carry: [Vec3, Vec3[]] | undefined;
   if (w > 0.002 && fl) {
     const q = s.rot[J.HAND_R];
@@ -486,12 +510,20 @@ export const stance = (r: Runner) => {
     s = solve(pose);
   } else if (w > 0.002) {
     const q = s.rot[J.HAND_R];
-    const f = fetched(
-      sp,
-      pouchAt(s.pos[J.PELVIS], s.rot[J.PELVIS]),
-      loadFrame(grip(s.pos[J.HAND_R], q, kindOf(p)), axes(q, kindOf(p)), kindOf(p), BROUGHT),
-      s.pos[J.HAND_L],
+    const seat = loadFrame(
+      grip(s.pos[J.HAND_R], q, kindOf(p)),
+      axes(q, kindOf(p)),
+      kindOf(p),
+      feeds ? Math.max(sp, steps.brought) : BROUGHT,
+      1,
+      0,
+      0,
+      steps,
     );
+    const hip = pouchAt(s.pos[J.PELVIS], s.rot[J.PELVIS]);
+    const f = feeds
+      ? feeding(sp, hip, seat, s.pos[J.HAND_L], steps)
+      : fetched(sp, hip, seat, s.pos[J.HAND_L]);
     carry = f.carry;
     const [x, u, fw] = basis(p.yaw, 0);
     const arm = { ...pose, rot: pose.rot.slice() };

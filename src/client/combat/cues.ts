@@ -278,9 +278,20 @@ export const createCues = (
     first < 0
       ? audio.play(id, at, db(g), r)
       : later.push([clock + 1000 * arms.pressAt(first), id, at, g, r]);
-  /** The sounds of a swap as it passes its cues (CUES), the boot of a gun that comes to hand or whose swap is done, and the hiss of an overheating, at `at`. */
-  const reloads = (was: Blade, now: Blade, at?: Vec3, first = -1, harpoon = false) => {
-    const [a, b, r] = [arms.swapOf(was), arms.swapOf(now), +!!now.railed];
+  /** The sounds of a swap as it passes its cues (CUES), the boot of a gun that comes to hand or whose swap is done, and the hiss of an overheating, at `at`. `ninja`: his nocking goes by the rifle's cues, as the gun's once were. */
+  const reloads = (
+    was: Blade,
+    now: Blade,
+    at?: Vec3,
+    first = -1,
+    harpoon = false,
+    ninja = false,
+  ) => {
+    const [a, b, r] = [
+      arms.swapOf(was, harpoon || ninja),
+      arms.swapOf(now, harpoon || ninja),
+      +!!now.railed,
+    ];
     if (harpoon) {
       // The Hunter's harpoon racks its next bolt in from behind (harpoonFeed(), from HARPOON_RACK);
       // his shoulder cannon reloads in silence (the user, 2026-11-24).
@@ -297,8 +308,9 @@ export const createCues = (
       );
     } else {
       // The click of the slap home loud (the user, 2026-11-09).
-      arms.CUES[r].forEach(
-        (c, i) => a < c && b >= c && audio.play(RELOADS[r][i], at, !r && i ? 0 : -3.1),
+      const cue = !r && !now.rifled && !ninja ? 2 : r;
+      arms.CUES[cue].forEach(
+        (c, i) => a < c && b >= c && audio.play(RELOADS[cue][i], at, !r && i ? 0 : -3.1),
       );
     }
     const h = arms.handOf(now);

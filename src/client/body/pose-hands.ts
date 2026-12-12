@@ -12,7 +12,7 @@ import { ease, span } from '../shape/ease';
 import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
-import type { Solved } from './left-hand';
+import type { Pat, Solved } from './left-hand';
 import type { Pose, Quat } from '../rig';
 import { ID } from '../render/store';
 import { POLE, Y, clamp, dist, inv } from './constants';
@@ -139,7 +139,7 @@ export interface HandCtx {
   fc: Vec3;
   fd: Vec3;
   hung: number;
-  pat: { w: number; tap: number };
+  pat: Pat;
   /** The wrist computer's fire key in the world and how far up it is read, once the left arm is posed. */
   key: Vec3;
   keyW: number;

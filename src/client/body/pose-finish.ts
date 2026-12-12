@@ -3,6 +3,8 @@ import type { Quat } from '../rig';
 import type { Vec3 } from '../mesh';
 import { sub } from '../mesh';
 import { cradled, slapped } from './weapons';
+import { swapHand } from './swap-hand';
+import type { Pat } from './left-hand';
 import type { BodyState } from './state';
 import type { Pose } from '../rig';
 import { SPRINT_SWAY } from './data/aim';
@@ -21,10 +23,11 @@ export const finishPose = (
   turn: (v: Vec3) => Vec3,
   view: (v: Vec3) => Vec3,
   [r, u, f]: [Vec3, Vec3, Vec3],
-  pat: { w: number; tap: number },
+  pat: Pat,
 ) => {
   cradled(st, q, turn);
   slapped(st, q, turn, pat);
+  swapHand(st, q, eye, turn, pat.free);
   // The ninja's yumi takes both hands (ninja/view.ts): nocking is no battery swap.
   st.bow =
     st.ninja && st.me && kit.ninja.bowIn(st.me)

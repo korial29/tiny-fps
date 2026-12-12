@@ -45,7 +45,7 @@ export const armed = (d: Dress) => {
     r.pum === undefined
   ) {
     // A swap shows: the battery or the capsule out and in, the glow off until it is.
-    const sp = swapOf(p);
+    const sp = swapOf(p, (isHunter && !p.sided) || !!ninja);
     if (r.hook) {
       kit.ninja.drawHook(out, s, r.hook.beat, Math.min(lod, 1) as 0 | 1, r.hook.turn, r.hook.lean);
     } else if (ninja && !p.railed) {

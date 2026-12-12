@@ -5,6 +5,8 @@ import { glow as lit } from '../flag/flag';
 import { AT_POUCH, BROUGHT, TAKEN, ease, span } from '../gun/reload';
 import { add, cross, dot, dress, mix, place, smooth, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
+import type { Steps } from '../gun/data/reload';
+import { FED } from './data/pouch';
 import { JOINT as J, rest, solve, turn } from '../rig';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
@@ -88,4 +90,51 @@ export const fetched = (
         curl: s < atPouch + 0.02 ? 0.35 : 0.9,
       }
     : { at: arc, g, inside, carry: [along(arc, g, -0.046), [r, cross(g, r), g]], curl: 0.9 };
+};
+
+/**
+ * The left hand feeding a new battery from the pouch to a grip it goes up into in line (the user,
+ * 2026-12-12: the pistol's reference): as fetched(), but it comes out of the pouch on a curve that
+ * ends along the grip's line, still moving as it reaches the mouth at `brought`, and holds the
+ * battery by its lower end (FED). `seat` is the battery's frame in the gun: at the mouth until
+ * `brought`, where the gun has it after. From then on the hand stays on it.
+ */
+export const feeding = (
+  s: number,
+  [mouth, [, , down]]: [Vec3, Vec3[]],
+  [seat, ax]: [Vec3, Vec3[]],
+  start: Vec3,
+  { off, atPouch, taken, brought, home }: Steps,
+): { at: Vec3; g: Vec3; carry?: [Vec3, Vec3[]]; curl: number } => {
+  const up = down.map(v => -v) as Vec3;
+  if (s < taken) {
+    const inside = along(mouth, up, FED.top - 0.05 * span(s, atPouch, atPouch + 0.03));
+    return {
+      at: mix(start, inside, ease(span(s, off, atPouch))),
+      g: up,
+      curl: s < atPouch + 0.02 ? 0.35 : 0.9,
+    };
+  }
+  const u = span(s, taken, brought);
+  // From rest, slowing to the pace it keeps into the push.
+  const k = u * u * (3 - FED.pace - (2 - FED.pace) * u);
+  const [a, b, c] = [
+    along(mouth, up, -FED.deep),
+    along(mouth, up, FED.rise),
+    along(seat, ax[2], -FED.line),
+  ];
+  const n = 1 - k;
+  const foot = [0, 1, 2].map(
+    i => n * n * n * a[i] + 3 * n * n * k * b[i] + 3 * n * k * k * c[i] + k * k * k * seat[i],
+  ) as Vec3;
+  const g = unit(mix(up, ax[2], ease(k / FED.lined)));
+  const r = unit(along(ax[0], g, -dot(ax[0], g)));
+  const low = FED.top + (FED.hold - FED.top) * ease(k / FED.lined);
+  const hold = low + (FED.under - low) * span(s, brought + (home - brought) * FED.slips, home);
+  return {
+    at: along(foot, g, hold),
+    g,
+    carry: [foot, [r, cross(g, r), g]],
+    curl: 0.9 - FED.ease * span(s, brought, home),
+  };
 };

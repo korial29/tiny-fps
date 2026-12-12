@@ -31,9 +31,9 @@ import { EMBER } from './paint';
 import { crawl } from './crawl';
 import { RAIL_MUZZLE, SLOTS, axisY, insulators, railgun } from './railgun';
 import {
-  BROUGHT,
+  PISTOL_DROP,
   RAIL_RELEASE,
-  RELEASE,
+  stepsOf,
   arc,
   axes,
   button,
@@ -76,7 +76,7 @@ export interface Lit {
   tune?: number;
   /**
    * The player whose gun it is, the floor under him and his speed: the spent battery, cell or
-   * capsule is thrown out to fall there as the swap passes RELEASE (drops.ts).
+   * capsule is thrown out to fall there as the swap passes its release (drops.ts).
    */
   id?: number;
   floor?: number;
@@ -147,7 +147,7 @@ export const held = (
   const d = 0.08 + 0.92 * light;
   const from = out.length;
   // The spent one thrown out as the swap passes its release, once for each player.
-  const rel = rail ? RAIL_RELEASE : flakked ? FLAK_STEPS.eject : RELEASE;
+  const rel = rail ? RAIL_RELEASE : flakked ? FLAK_STEPS.eject : stepsOf(w).release;
   // The Hunter's pistol takes a battery of its own bronze (the user, 2026-11-26).
   const sideCell = (l: number) => battery(l, skin);
   if (id !== undefined) {
@@ -160,14 +160,18 @@ export const held = (
       } else {
         // Out of the grip or the well and ahead, in sight as it falls; the capsule up off its socket.
         const o = rail ? fax[2].map(v => 2.4 * v) : [0, -0.6, 0];
+        // The pistol's falls on along the grip's line (the user, 2026-12-12), not ahead.
+        const own = !w;
         drop(
           rail ? capsule(1, 0) : [sideCell, cell, capsule, cell][w](1),
           foot,
           fax,
-          [0, 1, 2].map(
-            i => vel[i] + o[i] + (rail ? 0.8 : 1.2) * ax[2][i] + 0.2 * ax[0][i],
+          [0, 1, 2].map(i =>
+            own
+              ? vel[i] - PISTOL_DROP[0] * fax[2][i]
+              : vel[i] + o[i] + (rail ? 0.8 : 1.2) * ax[2][i] + 0.2 * ax[0][i],
           ) as Vec3,
-          fax[0].map(v => (rail ? 9 : 5) * v) as Vec3,
+          fax[0].map(v => (rail ? 9 : own ? PISTOL_DROP[1] : 5) * v) as Vec3,
           floor ?? foot[1] - 1.2,
         );
       }
@@ -178,8 +182,9 @@ export const held = (
     }
   }
   // The rail gun's cell in use shows its level: none as the old one goes, full as the new one comes.
-  // Between its release and BROUGHT the battery is the drop's and then the hand's (`carry`).
-  const away = swap >= rel && swap < (rail ? 0.42 : flakked ? FLAK_STEPS.brought : BROUGHT);
+  // Between its release and the grip's mouth (Steps.brought) the battery is the drop's and then the hand's (`carry`).
+  const away =
+    swap >= rel && swap < (rail ? 0.42 : flakked ? FLAK_STEPS.brought : stepsOf(w).brought);
   // The flak shotgun's shells are seen only with it broken open, in a reload.
   const seat =
     flakked && swap < 0

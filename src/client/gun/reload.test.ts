@@ -16,6 +16,7 @@ import {
   RELEASE,
   BROUGHT,
   CUES,
+  PISTOL_STEPS,
   TAP,
 } from './reload';
 import { held } from './held';
@@ -56,14 +57,14 @@ describe('the battery and the capsule', () => {
     expect(drawn(-1)).toHaveLength(0);
     expect(drawn(0.05)).toHaveLength(0);
     // Out from the first slide until the slap home.
-    for (const s of [0.2, 0.45, 0.7]) {
+    for (const s of [0.2, 0.45, 0.58]) {
       expect(drawn(s)).toHaveLength(3 * 36);
     }
-    expect(drawn(TAP + 0.01)).toHaveLength(0);
+    expect(drawn(PISTOL_STEPS.home + 0.01)).toHaveLength(0);
   });
 
-  it('slides the battery out and drops it, then brings a new one up into the grip', () => {
-    const out = (s: number) => swapped(s, false)[0];
+  it('slides the rifle’s cell out and drops it, then brings a new one up into the well', () => {
+    const out = (s: number) => swapped(s, 3)[0];
     expect(out(0.1)).toBe(0);
     // Slid 10 cm out by RELEASE, where it drops; the new one from the hand, 5 cm under its seat at
     // BROUGHT, in but for 12 mm by 0.54, held there until the palm slaps it home at TAP, when it
@@ -76,9 +77,19 @@ describe('the battery and the capsule', () => {
     expect(out(TAP)).toBe(0);
     expect(out(0.9)).toBe(0);
     expect(CUES[0][1]).toBe(TAP);
-    for (const k of [0, 3]) {
-      expect(swapped(TAP - 0.03, k)).toEqual(swapped(TAP - 0.03, false));
+  });
+
+  it('lets the pistol’s battery fall out of the grip, then has a new one pushed home in one move (the user, 2026-12-12)', () => {
+    const out = (s: number) => swapped(s, false)[0];
+    const { slide, release, brought, home } = PISTOL_STEPS;
+    expect(out(slide)).toBe(0);
+    expect(out(release - 1e-9)).toBeCloseTo(0.11, 6);
+    expect(out(brought)).toBeCloseTo(0.1, 6);
+    for (let s = brought; s < home - 0.005; s += 0.005) {
+      expect(out(s + 0.005)).toBeLessThan(out(s));
     }
+    expect(out(home)).toBeCloseTo(0, 9);
+    expect(out(0.9)).toBeCloseTo(0, 9);
   });
 
   it('unscrews the capsule, throws it up spinning, and screws a new one on', () => {
@@ -116,7 +127,9 @@ describe('the battery and the capsule', () => {
     const [foot, [, , fw]] = loadFrame([0, 0, 0], ax, false);
     expect(foot[1]).toBeLessThan(-0.06);
     expect(fw[1]).toBeGreaterThan(0.8);
-    expect(loadFrame([0, 0, 0], ax, false, RELEASE - 0.001)[0][1]).toBeLessThan(foot[1] - 0.08);
+    expect(loadFrame([0, 0, 0], ax, false, PISTOL_STEPS.release - 0.001)[0][1]).toBeLessThan(
+      foot[1] - 0.08,
+    );
     const [base, [, , up]] = loadFrame([0, 0, 0], ax, true);
     expect(base[1]).toBeGreaterThan(0.1);
     expect(up[1]).toBeCloseTo(1, 6);

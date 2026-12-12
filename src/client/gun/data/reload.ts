@@ -28,10 +28,54 @@ export const TAP = 0.76;
  * under the grip, where it goes in.
  */
 export const [RELEASE, RAIL_RELEASE, AT_POUCH, TAKEN, BROUGHT] = [0.18, 0.28, 0.28, 0.34, 0.5];
+/** A swap of a battery from the pouch, as shares of it. */
+export interface Steps {
+  /** The old one starts out of the grip; let go, it falls. */
+  slide: number;
+  release: number;
+  /** The left hand sets off; is at the pouch; out of it with the new one; has it at the grip's mouth. */
+  off: number;
+  atPouch: number;
+  taken: number;
+  brought: number;
+  /** It goes home: the click. */
+  home: number;
+}
+/** The rifle's cell, and the hand's own trip for the Hunter's harpoon seen by others. */
+export const CELL_STEPS: Steps = {
+  slide: 0.1,
+  release: RELEASE,
+  off: 0.14,
+  atPouch: AT_POUCH,
+  taken: TAKEN,
+  brought: BROUGHT,
+  home: TAP,
+};
+/**
+ * The pistol's (the user, 2026-12-12, after the reference video): the old battery slides out by
+ * itself as the gun comes up, a beat with the gun empty, then the new one in from the lower left
+ * and pushed home at once.
+ */
+export const PISTOL_STEPS: Steps = {
+  slide: 0.07,
+  release: 0.16,
+  off: 0.08,
+  atPouch: 0.18,
+  taken: 0.23,
+  brought: 0.52,
+  home: 0.6,
+};
+/** How far down the grip's line the pistol's battery is as it is let go and as the hand brings it to the mouth, metres: all of it out. */
+export const PISTOL_OUT = [0.11, 0.1];
+/** The share of the push home done at an even pace; the rest comes faster and faster, stopped by the seat. */
+export const PUSH_EVEN = 0.7;
+/** The pistol's old battery let go: its speed down the grip's line (metres a second) and its spin. */
+export const PISTOL_DROP = [1.4, 2];
 /** The sixth of a turn of each of the three turns of the wrist that screw the capsule in. */
 export const STROKE = Math.PI / 3;
-/** The moments of a swap that sound, as shares of it: the battery let go and clicked home; the capsule jumping off and each turn of the screw. */
+/** The moments of a swap that sound, as shares of it: the battery let go and clicked home; the capsule jumping off and each turn of the screw; the pistol's battery. */
 export const CUES = [
-  [0.1, TAP],
+  [CELL_STEPS.slide, CELL_STEPS.home],
   [0.28, 0.58, 0.68, 0.78],
+  [PISTOL_STEPS.slide, PISTOL_STEPS.home],
 ];

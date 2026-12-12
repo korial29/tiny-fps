@@ -580,8 +580,8 @@ Rule / Detail
 - Rail capsule: `cap`, `RAIL_CAP` (80) ticks of `rail`, a third of a load (as a
   rail cell). The bolt spends both.
 - Swap: Starts when the one in hand is empty and more is carried, or on
-  `KEY.RELOAD` (R) with room in it. `reload` counts `GUN_RELOAD` (54) or
-  `RAIL_RELOAD` (90) ticks without firing; the step that ends it loads
+  `KEY.RELOAD` (R) with room in it. `reload` counts `GUN_RELOAD` (90; the
+  Hunter's harpoon `HARPOON_RELOAD`, 78) or `RAIL_RELOAD` (90) ticks without firing; the step that ends it loads
   `min(size, carried)` and may fire. It drops the charge. A switch of weapon
   drops the swap.
 - Racks, packs: The racks fill the total and the magazine. Packs and rail cells
@@ -1340,7 +1340,7 @@ Rule / Detail
   moment as a share of `FLAK_RELOAD`, for the own view and the others alike: the
   barrels drop open, the two spent shells fly out (`eject.ts`), the chambers
   smoke, the left hand brings two shells in their clip and pushes them home, a
-  flick snaps it shut. `body/flak-view.ts` has the gun's way through it in the own
+  flick snaps it shut. `body/reload-view.ts` has the gun's way through it in the own
   view, as keys; `body/flak-hand.ts` the left hand's. The flash and the smoke are
   soft sprites of the rocket launcher's store (`beams/flak.ts`), the flash's heart
   drawn with the own gun (`blaze.ts`); one barrel kicks and flashes less than both.

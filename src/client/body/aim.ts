@@ -11,7 +11,8 @@ import { add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { THROW, clamp, throwOf } from './constants';
 import { FLAK_SWAY, drift, swayed } from './flak-hand';
-import { flakMove, flakTurned } from './flak-view';
+import { kin, pistolSwaps, reloadMove, reloadTurned } from './reload-view';
+import { PISTOL_SWAY } from './data/pistol';
 import { idle } from './idle';
 import { leapGun } from './leap';
 import { landGun } from './land';
@@ -138,26 +139,28 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   const r = st.me?.railed || rifle || fl || rk || st.harpoonDraw ? 1 : 0;
   // A swap tips the gun over to show the battery under it, or the capsule on its top, and back.
   // The harpoon stays in aim: its next bolt feeds in on its own (drawHarpoon()).
-  const sp = st.me && !st.harpoonDraw ? swapOf(st.me) : -1;
+  const sp = st.me && !st.harpoonDraw ? swapOf(st.me, kin(st)) : -1;
   // Tipped over from the start, and back into aim after the slap (the user, 2026-11-09).
-  // The flak shotgun has its own way through a reload (flakMove()).
-  const move = fl && sp >= 0 ? flakMove(sp) : undefined;
+  // The flak shotgun and the pistol have their own way through a reload (reloadMove()).
+  const keyed = fl || pistolSwaps(st);
+  const move = keyed && sp >= 0 ? reloadMove(fl ? 4 : 0, sp) : undefined;
   const swap = sp < 0 ? 0 : ease(span(sp, 0, TIP_IN)) * (1 - ease(span(sp, TIP_OUT, 1)));
-  const tipped = fl ? 0 : swap;
+  const tipped = keyed ? 0 : swap;
   const drawTilt = st.harpoonDraw ? 1 - ease(st.harpoonDraw) : 0;
   const disc = st.hunter && !!st.me?.rifled;
   // Standing still the gun breathes (idle()), stilled through a swap, which moves it on its own.
   // Held in both hands it does not roll: the left hand stays on its front grip.
   const rest = idle(st.clock, (1 - clamp(st.w.amp * STILLED)) * (1 - swap));
   // The flak shotgun open floats a little in the hands, as a breath (FLAK_SWAY, the user,
-  // 2026-12-02): the channels after the left hand's own (flakGrip()).
-  const breath = fl ? swap * swayed(sp) : 0;
+  // 2026-12-02): the channels after the left hand's own (flakGrip()). So does the pistol.
+  const float = fl ? FLAK_SWAY : PISTOL_SWAY;
+  const breath = keyed ? swap * swayed(sp) : 0;
   const roll =
     tipped * (rifle ? TIP_RIFLE : r ? TIP_RAIL : TIP_PISTOL) -
     DRAW_ROLL * drawTilt +
     rest.roll * (1 - r) -
     ROCKET_LOADS.roll * (load?.twist ?? 0) +
-    (breath && FLAK_SWAY.roll * breath * drift(sp, BREATH_ROLL));
+    (breath && float.roll * breath * drift(sp, BREATH_ROLL));
   const at: Vec3 = [
     Math.min(HOLD_X_MAX, HOLD_X * st.wide) * (1 - RIFLE[0] * r) +
       SWAY_X * a * s +
@@ -212,7 +215,7 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   at[2] += TIP_AHEAD_RIFLE * rf * tipped;
   at[1] += (r ? TIP_UP_RAIL : TIP_UP_PISTOL) * tipped;
   for (let i = 0; breath && i < 3; i++) {
-    at[i] += FLAK_SWAY.gun[i] * breath * drift(sp, BREATH_AT + i);
+    at[i] += float.gun[i] * breath * drift(sp, BREATH_AT + i);
   }
   // A one-handed gun comes down to the lower right in a slide, by the lead knee (SLIDE_HOLD).
   for (let i = 0; i < 3; i++) {
@@ -226,7 +229,7 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   }
   // The slap home jolts the gun or the rifle, and it settles (JOLT_UP).
   const jolt =
-    sp >= 0 && !st.me?.railed && !fl
+    sp >= 0 && !st.me?.railed && !keyed
       ? Math.max(0, 1 - Math.abs(sp - TAP - JOLT_AT) / JOLT_SPAN)
       : 0;
   at[1] += JOLT_UP * jolt + (fl ? FLAK_RECOIL.lift * Math.min(kicked, FLAK_KICKS) : 0);
@@ -306,7 +309,7 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   const [rc, rs] = [Math.cos(turned), Math.sin(turned)];
   // The rocket launcher lies along the look, its axis not dipped as a pistol's.
   const ax = pointed(at, to, [rc, rs, 0], [-rs, rc, 0], rk || fl ? 0 : undefined);
-  return move ? [add(at, [move[0], move[1], move[2]]), flakTurned(ax, move)] : [at, ax];
+  return move ? [add(at, [move[0], move[1], move[2]]), reloadTurned(ax, move)] : [at, ax];
 };
 
 /**

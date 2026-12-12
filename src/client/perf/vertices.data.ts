@@ -27,6 +27,8 @@ export const RUNNERS: Record<string, Record<number, number>> = {
   ASTRONAUT: { 0: 8598, 1: 36831, 3: 136839 },
   // XENO: faceted, knuckled toes apart with longer nails (2026-12-11), out of the foot's one faceted
   // skin (2026-12-12; 10710, 88572 and 246288 before both).
-  XENO: { 0: 10374, 1: 88944, 3: 244056 },
+  // The rectus as two smooth columns out of the skin instead of six tubes (2026-12-12; 88944 and
+  // 244056 before).
+  XENO: { 0: 10374, 1: 91140, 3: 249276 },
   HUNTER: { 0: 10512, 1: 84162, 3: 84162 },
 };

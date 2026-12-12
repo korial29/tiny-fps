@@ -133,12 +133,37 @@ export const PEC_CORD = [0.0055, 0.0045];
  * tucked inside the V: its fifth number, its width at its top as a share (abdomen.ts), slants
  * its outer edge along the margin; clear of the margin's cord (abdomen.test.ts). Before:
  * [0.038, -0.038, 0.01, 0.064], [-0.05, -0.132, 0.01, 0.072], [-0.144, -0.265, 0.01, 0.066].
+ * (2026-12-12, the user: the abs packed closer together) The rows 4 mm apart (12 before) and the
+ * inner edges 4 mm off the middle (10 before), the area kept: each block grown into the old gaps.
+ * (2026-12-12, the user: tighter still) Rows 2 mm apart, inner edges 2 mm off the middle (4 and
+ * 4 on the pass before), the top pair 0.45 wide at its top (0.3): less two slabs under the V.
  */
 export const RECTUS = [
-  [0.005, -0.094, 0.01, 0.052, 0.3],
-  [-0.106, -0.165, 0.01, 0.064],
-  [-0.177, -0.265, 0.01, 0.066],
+  [0.005, -0.099, 0.002, 0.052, 0.45],
+  [-0.101, -0.17, 0.002, 0.064],
+  [-0.172, -0.265, 0.002, 0.066],
 ];
 /** How far a block's middle stands out of the skin, in its radii (0.4 before 2026-12-10: proud
  * domes now); its bottom's radius as a share of its top's. */
 export const RECTUS_LIFT = [0.55, 0.7];
+/**
+ * The rectus grown out of the skin, one sheet a column (pads() in abdomen.ts; 2026-12-12, the
+ * user: the abs read as raw blocks, refine them; tubes of 5 to 9 sides over 4 steps, RECTUS_LIFT,
+ * before): [the plateau's height in the column's half widths, how far its rim sinks under the
+ * skin (m), how far each block's shoulder spills past its top and bottom (m: the tendinous
+ * grooves' softness), the plateau's flatness and the fall's softness across (height
+ * (1 - |u|^flat)^fall at u of the way to the rim), how much wider its outer side falls than its
+ * inner].
+ */
+// (2026-12-12, the user: packed closer) Shoulders 5 mm (10 before): narrow, shallow seams; its
+// seventh number, the inner fall's share of the half width (1 before): the columns meet steeply
+// at the linea alba instead of across a wide valley.
+// (2026-12-12, the user: tighter still) Shoulders 3 mm (5) for the 2 mm seams, flatness 2.5 (4):
+// rounder tops, less plateau.
+export const RECTUS_PAD = [1.4, 0.002, 0.003, 2.5, 1.6, 1.8, 0.5];
+/** Its rows down each block, down each gap (and shoulder) and its columns across, by level of detail. */
+export const RECTUS_RINGS = [
+  [0, 8, 10, 12],
+  [0, 3, 4, 4],
+  [0, 8, 10, 12],
+];

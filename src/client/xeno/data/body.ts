@@ -142,3 +142,19 @@ export const RECTUS = [
 /** How far a block's middle stands out of the skin, in its radii (0.4 before 2026-12-10: proud
  * domes now); its bottom's radius as a share of its top's. */
 export const RECTUS_LIFT = [0.55, 0.7];
+/**
+ * The rectus grown out of the skin, one sheet a column (pads() in abdomen.ts; 2026-12-12, the
+ * user: the abs read as raw blocks, refine them; tubes of 5 to 9 sides over 4 steps, RECTUS_LIFT,
+ * before): [the plateau's height in the column's half widths, how far its rim sinks under the
+ * skin (m), how far each block's shoulder spills past its top and bottom (m: the tendinous
+ * grooves' softness), the plateau's flatness and the fall's softness across (height
+ * (1 - |u|^flat)^fall at u of the way to the rim), how much wider its outer side falls than its
+ * inner].
+ */
+export const RECTUS_PAD = [1.4, 0.002, 0.01, 4, 1.6, 1.8];
+/** Its rows down each block, down each gap (and shoulder) and its columns across, by level of detail. */
+export const RECTUS_RINGS = [
+  [0, 8, 10, 12],
+  [0, 3, 4, 4],
+  [0, 8, 10, 12],
+];

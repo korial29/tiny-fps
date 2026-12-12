@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { JOINT as J, REST } from '../rig';
 import type { Vec3 } from '../mesh';
-import { abdomen } from './abdomen';
+import { abdomen, pads } from './abdomen';
+import { RECTUS } from './data/body';
+import { hug } from './hug';
 
 // The chest joint's rest height up the trunk, as ribs() in body.ts takes it.
 const CHEST_Y = REST[J.PELVIS][1] + REST[J.SPINE][1] + REST[J.CHEST][1];
@@ -64,6 +66,105 @@ describe('the xeno abdomen after human anatomy', () => {
             }
           }
         }
+      }
+    }
+  });
+});
+
+// 2026-12-12, the user: the abs read as raw blocks. Each column one fine sheet grown out of the
+// skin: at least 8 segments down each block on every near level, its rim no higher than the skin
+// and facing within 15 degrees of the skin's own normal there (the tubes met it near square; the
+// skin's own normal kinks a few degrees at its rings), each
+// block's middle still a centimetre proud, the grooves between them sunk under half of it.
+describe('the xeno rectus as columns grown out of the skin', () => {
+  const angle = (a: Vec3, b: Vec3) =>
+    (Math.acos(
+      Math.min(
+        1,
+        a.reduce((s, v, i) => s + v * b[i], 0),
+      ),
+    ) *
+      180) /
+    Math.PI;
+  const unitOf = (v: number[]) => v.map(c => c / Math.hypot(...v)) as Vec3;
+  /** Point p's height over the skin, and the skin's normal there off its own slopes. */
+  const skinAt = (p: Vec3): [number, Vec3] => {
+    const skin = hug(p, CHEST_Y, 0);
+    const e = 1e-3;
+    const [a, b] = [
+      [p[0] + e, p[1], p[2]],
+      [p[0], p[1] + e, p[2]],
+    ].map(q => hug(q as Vec3, CHEST_Y, 0).map((c, i) => c - skin[i]));
+    const c = unitOf([
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0],
+    ]);
+    const off = unitOf(hug(p, CHEST_Y, 0.01).map((v, i) => v - skin[i]));
+    const n = (c.reduce((s, v, i) => s + v * off[i], 0) < 0 ? c.map(v => -v) : c) as Vec3;
+    return [p.reduce((s, v, i) => s + (v - skin[i]) * off[i], 0), n];
+  };
+  /** A column's row heights (y) and their middle's height over the skin. */
+  const middle = (rows: [Vec3, Vec3][][]) =>
+    rows.map(r => {
+      const p = r.reduce((a, b) => (skinAt(a[0])[0] > skinAt(b[0])[0] ? a : b))[0];
+      return [p[1], skinAt(p)[0]];
+    });
+
+  it('has two columns close up and none far', () => {
+    expect(pads(CHEST_Y, 0)).toHaveLength(0);
+    for (const lod of [1, 2, 3]) {
+      expect(pads(CHEST_Y, lod)).toHaveLength(2);
+    }
+  });
+
+  it('steps down each block in at least 8 segments', () => {
+    for (const lod of [1, 2, 3]) {
+      for (const rows of pads(CHEST_Y, lod)) {
+        for (const [top, bottom] of RECTUS) {
+          const on = rows.filter(r => r[0][0][1] <= top + 1e-9 && r[0][0][1] >= bottom - 1e-9);
+          expect(on.length - 1).toBeGreaterThanOrEqual(8);
+        }
+      }
+    }
+  });
+
+  it('grows each column out of the skin with no step at its rim', () => {
+    for (const lod of [1, 2, 3]) {
+      for (const rows of pads(CHEST_Y, lod)) {
+        const rim = [
+          ...rows[0],
+          ...rows[rows.length - 1],
+          ...rows.flatMap(r => [r[0], r[r.length - 1]]),
+        ];
+        for (const [p, n] of rim) {
+          const [lift, out] = skinAt(p);
+          // Under the skin or on it, by a few millimetres at most.
+          expect(lift).toBeLessThanOrEqual(1e-6);
+          expect(lift).toBeGreaterThan(-0.004);
+          expect(angle(n, out)).toBeLessThan(15);
+        }
+      }
+    }
+  });
+
+  it('keeps each block proud and the grooves between them soft but sunk', () => {
+    for (const lod of [1, 2, 3]) {
+      for (const rows of pads(CHEST_Y, lod)) {
+        const mid = middle(rows);
+        const peak = (a: number, b: number) =>
+          Math.max(...mid.filter(([y]) => y <= a && y >= b).map(([, h]) => h));
+        RECTUS.forEach(([top, bottom], b) => {
+          const high = peak(top, bottom);
+          expect(high).toBeGreaterThan(0.01);
+          if (b) {
+            const groove = peak(RECTUS[b - 1][1] - 0.004, top + 0.004);
+            expect(groove).toBeLessThan(
+              0.5 * Math.min(high, peak(RECTUS[b - 1][0], RECTUS[b - 1][1])),
+            );
+            expect(groove).toBeGreaterThan(0);
+          }
+        });
       }
     }
   });

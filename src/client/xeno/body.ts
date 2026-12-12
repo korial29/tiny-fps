@@ -3,7 +3,7 @@
 // hand()'s, body.ts). All
 // of it generated, original: a lean biomechanical stalker, not a copy of any film's creature.
 
-import { sheet } from '../helmet/maths';
+import { face, sheet } from '../helmet/maths';
 import type { Spot } from '../helmet/maths';
 import { STRIDE, TUBE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -26,7 +26,7 @@ import {
   THIGH_SKIN,
   WINDOWS,
 } from './data/body';
-import { abdomen, marginY } from './abdomen';
+import { abdomen, marginY, pads } from './abdomen';
 import { hug } from './hug';
 import { CHITIN_X, SIDES } from './data/common';
 
@@ -443,8 +443,18 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
     }
   }
   if (!low) {
-    for (const [pts, radii, axis] of abdomen(base, lod)) {
+    // The costal margin's cords; the rectus' blocks as domes out of the skin (pads()).
+    for (const [pts, radii, axis] of abdomen(base, lod).slice(0, 2)) {
       strand(out, at, q, pts, radii, n, CHITIN_X, -1, true, axis);
+    }
+    for (const rows of pads(base, lod)) {
+      const g = rows.map(row => row.map(([p, m]): Spot => [on(at, q, p), turn(q, m)]));
+      for (let i = 1; i < g.length; i++) {
+        for (let j = 1; j < g[i].length; j++) {
+          face(out, CHITIN_X, -1, [g[i - 1][j - 1], g[i][j - 1], g[i][j]]);
+          face(out, CHITIN_X, -1, [g[i - 1][j - 1], g[i][j], g[i - 1][j]]);
+        }
+      }
     }
     const bone: Vec3[] = [
       [0, 0.17, -0.112],

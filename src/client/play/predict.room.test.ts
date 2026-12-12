@@ -201,7 +201,7 @@ describe('prediction against the room', () => {
         // look angles (me() eases them along the shortest arc, a rounding apart) nor what a step
         // leaves for the host to read (the events, the fall, the last shot's power).
         const me = pred.me(1)!;
-        const skip = ['ev', 'fall', 'power', 'yaw', 'pitch'];
+        const skip = ['ev', 'fall', 'power', 'stray', 'yaw', 'pitch'];
         for (const key of Object.keys(ref) as (keyof PlayerState)[]) {
           if (!skip.includes(key) && me[key] !== ref[key]) {
             differing.add(key);
@@ -265,7 +265,8 @@ describe('prediction against the room', () => {
       hostAmmo: final.ammo,
       lastDiffering: (Object.keys(ref) as (keyof PlayerState)[]).filter(
         key =>
-          !['ev', 'fall', 'power', 'yaw', 'pitch'].includes(key) && final[key] !== pred.me(1)![key],
+          !['ev', 'fall', 'power', 'stray', 'yaw', 'pitch'].includes(key) &&
+          final[key] !== pred.me(1)![key],
       ),
       /** Times the reference's gun was filled, and the ammo it ends with. */
       ammo: ref.ammo,

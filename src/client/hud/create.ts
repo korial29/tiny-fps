@@ -40,6 +40,7 @@ import { set } from './dom';
 import { createEnd } from './end';
 import { createMenu } from './menu';
 import { GLORY_ACT } from './text';
+import { FOV } from '../render/constants';
 import type { Hud } from './types';
 
 /** The beats (radians a second) of the shoulder cannon's three tracking triangles: out of step. */
@@ -108,6 +109,8 @@ export const createHud = (
   const bars = screen.querySelectorAll<HTMLElement>('tt');
   const gauge = one('i.fg');
   let flung = 0;
+  const ticks = one('i.sp');
+  let strayed = '';
   const pins: HTMLElement[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   const [tally, list, notice] = [one('h1'), one('ol'), one('h2')];
@@ -227,6 +230,14 @@ export const createHud = (
         flung = v;
         gauge.toggleAttribute('hidden', !v);
         gauge.style.setProperty('--a', `${v}%`);
+      }
+    },
+    spread(by) {
+      const v = by ? `${((50 * Math.tan(by)) / FOV).toFixed(2)}vh` : '';
+      if (v != strayed) {
+        strayed = v;
+        ticks.toggleAttribute('hidden', !v);
+        ticks.style.setProperty('--g', v);
       }
     },
     dry() {

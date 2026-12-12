@@ -272,6 +272,8 @@ export const HUD_CSS =
   `tt+tt{right:auto;bottom:auto;transform:translate(-50%,-50%) scale(.5)}` +
   // A ninja's bomb throw held to charge (the user, 2026-12-10): a thin gauge under the crosshair.
   `i.fg{left:50%;top:calc(50% + 28px);width:64px;height:5px;transform:translateX(-50%);border-radius:3px;background:linear-gradient(90deg,#ffb347 var(--a,0%),#fff3 0);box-shadow:0 0 0 1px #0009}` +
+  // The aim open from shots fired fast (the user, 2026-12-12): four ticks as far from the dot as the next shot may stray.
+  `i.sp{width:calc(2*var(--g) + 18px);height:calc(2*var(--g) + 18px);margin:0;transform:translate(-50%,-50%);border-radius:0;box-shadow:none;filter:drop-shadow(0 0 1px #000);background:linear-gradient(#fff,#fff) top/2px 6px no-repeat,linear-gradient(#fff,#fff) bottom/2px 6px no-repeat,linear-gradient(#fff,#fff) left/6px 2px no-repeat,linear-gradient(#fff,#fff) right/6px 2px no-repeat}` +
   // The ship: its missiles and its height, bottom left; the limit's warning, flashing, under the banner.
   `dfn{left:12px;bottom:10px;padding:7px 14px;border-radius:6px;font:800 15px/1 system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:.04em;background:#000a}` +
   `dfn+dfn{left:50%;top:30%;bottom:auto;transform:translateX(-50%);padding:8px 22px;font-size:clamp(14px,2.6vw,20px);background:#a10e0ecc;animation:blink .5s steps(2) infinite alternate}` +

@@ -25,7 +25,6 @@ import {
   NADE_SPEED,
   PLASMA_R,
   PLASMA_SPEED,
-  RIFLE_DRIFT,
   RIFLE_RANGE,
   RIFLE_SPEED,
   BOLT,
@@ -73,22 +72,22 @@ export interface Flying extends Ball {
   hold?: number;
 }
 
-/** How far shot `n` of the laser rifle drifts off the look, yaw and pitch: a pattern within RIFLE_DRIFT, the same for the host and every client. */
-export const drift = (n: number): [number, number] => [
-  RIFLE_DRIFT * Math.sin(n * 2.4),
-  RIFLE_DRIFT * Math.cos(n * 1.7),
+/** How far shot `n` drifts off the look, yaw and pitch: a pattern within `by` radians on each, the same for the host and every client. */
+export const drift = (n: number, by: number): [number, number] => [
+  by * Math.sin(n * 2.4),
+  by * Math.cos(n * 1.7),
 ];
 
 /**
  * The ball of the shot `p` has just fired (`p` is the state after the step that fired): from the
  * eye of the mode along the look, GUN_RANGE metres to go, named by his `shots` count, as strong
  * as the shot (`power`). The laser rifle's (the user, 2026-11-08: the gun's balls, in red) has
- * power 0, RIFLE_RANGE to go, and leaves along the look drifted by its shot's pattern.
+ * power 0 and RIFLE_RANGE to go. A shot fired fast leaves off the look by `stray` (gun/spread.ts).
  */
 export const launch = (p: PlayerState, team = 0, harpoon = false): Flying => {
   // The ninja's thrown blades, arrows and darts (gun.ts sets their kind in `power`) go straight.
   const own = ninjaKind(p.power);
-  const [dy, dp] = p.rifled && !own ? drift(p.shots) : [0, 0];
+  const [dy, dp] = p.stray && !own ? drift(p.shots, p.stray) : [0, 0];
   const [yaw, pitch] = [p.yaw + dy + fanOf(p), p.pitch + dp];
   const [sy, cy, sp, cp] = [Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
   return {

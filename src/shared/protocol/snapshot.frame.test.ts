@@ -35,7 +35,7 @@ describe('snapshot frame', () => {
     expect(bytes(encodeSnapshot(snapshot, meta))).toEqual(bytes(encodeSnapshot(expected)));
   });
 
-  it('has a 5-byte head, 79 bytes per player, then the match: 10 bytes and a byte per flag at home', () => {
+  it('has a 5-byte head, 80 bytes per player, then the match: 10 bytes and a byte per flag at home', () => {
     const buf = encodeSnapshot({
       tick: 0x1234,
       players: [
@@ -111,8 +111,10 @@ describe('snapshot frame', () => {
           draw: 23,
           ram: 45,
           bump: true,
-          // What the animation reads is not sent, nor the last shot's power.
+          bloom: 13,
+          // What the animation reads is not sent, nor the last shot's power and stray.
           power: 3,
+          stray: 0.02,
           ev: 0xffff,
           fall: 9,
         }),
@@ -120,7 +122,7 @@ describe('snapshot frame', () => {
       ...IDLE,
       packs: 2 ** 47 + 0x8000_0005,
     });
-    expect([SNAP_HEAD, SNAP_PLAYER, SNAP_MATCH]).toEqual([5, 79, 10]);
+    expect([SNAP_HEAD, SNAP_PLAYER, SNAP_MATCH]).toEqual([5, 80, 10]);
     expect(buf.byteLength).toBe(SNAP_HEAD + SNAP_PLAYER + SNAP_MATCH + 2);
     expect(bytes(buf)).toEqual([
       ...[MSG_SNAPSHOT, 0x12, 0x34, 1, 0],
@@ -176,6 +178,7 @@ describe('snapshot frame', () => {
       11, // tuck: a big drop's roll ready for 11 more ticks
       23, // draw: a wall jump's push and the weapon's draw, 23 ticks before it fires
       45 | 64, // ram: 45 ticks before he bumps again, bump << 6
+      13, // bloom
       ...[0, 0, 0x01, 0xe0], // red 0, blue 0, clock 480 s, not over
       ...[0x80, 0, 0x80, 0, 0, 5], // packs 0 and 2, 31 and 47
       ...[0, 0], // both flags at home

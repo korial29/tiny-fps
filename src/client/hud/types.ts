@@ -94,6 +94,11 @@ export interface Hud {
    * under the crosshair, hidden at 0. Absent in a stub.
    */
   fling?(level: number): void;
+  /**
+   * How far off the look the next shot may leave on each axis (the user, 2026-12-12), radians: four
+   * ticks round the crosshair's dot, as far as it, hidden at 0. Absent in a stub.
+   */
+  spread?(by: number): void;
   vitals(
     hp: number,
     ammo: number,

@@ -329,6 +329,10 @@ export interface PlayerState {
   burst?: number;
   /** The strength of the last shot, 1 to CHARGE_MAX: the shots it spent and the health it takes; for the flak shotgun the shells it fired. Set by the step that fires; not on the wire. */
   power?: number;
+  /** How open his aim is from shots fired fast, 0 to BLOOM_MAX (gun/spread.ts). Absent reads 0. */
+  bloom?: number;
+  /** Radians the last shot may leave off the look on each axis. Set by the step that fires; not on the wire. */
+  stray?: number;
   /** The speed (m/s) of the ninja's bomb just thrown, by its charge (ninja/throw.ts flingOf()). Set by the step that throws; not on the wire. */
   fling?: number;
   /** Standing inside the circle of the team's rack as of the last step: the gun is filled on arrival only. Absent reads false. */

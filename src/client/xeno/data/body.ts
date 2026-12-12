@@ -32,12 +32,6 @@ export const THIGH_SKIN = [0.043, 0.053, 0.058, 0.072];
 // as an armour panel; the muscle's ridges, THIGH_BANDS in plates.ts, took its place).
 export const WINDOWS: number[][] = [];
 
-/**
- * The hips' tubes (hips()) drawn in by these across, up and in depth, onto the narrower pelvis
- * (the user, 2026-12-08: a narrow pelvis after a reference sculpt).
- */
-export const HIPS_IN = [0.74, 1, 0.82];
-
 /** The legs' and hips' details, discreet (the user, 2026-11-17: darker): their tubes' shade (and CORD, body.ts). */
 export const DIM = 0.45;
 

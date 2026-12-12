@@ -9,8 +9,8 @@ import { clavicles, elbow, forearm, heel, spur } from './limbs';
 import { tubes } from './tubes';
 import { metatarsal, toes } from './foot';
 import { sinews } from './shin';
-import { hips, ribs, thigh } from './body';
-import { blade, loin, thighPlates } from './plates';
+import { ribs, thigh } from './body';
+import { blade, thighPlates } from './plates';
 import { peaks } from './peak';
 import { grow, jaw, skull } from './head';
 import { dome, mottle } from './dome';
@@ -146,10 +146,10 @@ export const partsOf = (lod: number): Part[] =>
       })),
       {
         key: `xeno hips ${lod}`,
-        make: (o, a, q) => {
-          hips(o, a, q, lod);
-          loin(o, a, q, lod);
-        },
+        // Nothing since 2026-12-12 (the user: the pelvis' front one even skin, no lumps stuck on):
+        // its tubes and the plate over the crotch gave way to the skin's own forms (TRUNK_PELVIS).
+        // Kept empty, as every part at the far level, so PART's order holds.
+        make: () => {},
       },
       { key: `xeno forearm ${lod} -1`, make: (o, a, q) => forearm(o, a, q, lod, -1) },
       { key: `xeno forearm ${lod} 1`, make: (o, a, q) => forearm(o, a, q, lod, 1) },

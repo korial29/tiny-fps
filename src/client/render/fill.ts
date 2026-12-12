@@ -27,9 +27,10 @@ import { kit as models } from '../classes/kit';
 import { arms } from '../weapons/kit';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, printsFeet, zombieOf } from '../survival/crawler/kin';
-import { crawler, headOf } from '../survival/crawler/standin';
+import { crawler, headOf } from '../survival/crawler/model';
 import { createBursts } from '../survival/burst/burst';
 import { HELMET_FIT, HUNTER_FIT } from '../survival/crawler/data';
+import type { Fit } from '../survival/crawler/data';
 import { ROLE } from '../../shared/kit';
 
 /** The frame's vertices and pieces, written each frame into what the last one left (verts.ts, store.ts). */
@@ -203,10 +204,10 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       glowPieces.length = 0;
       // Each head as the rig posed it this frame, and the crawlers latched on one: drawn after
       // the crowd, on the head their victim's body has (grip.ts).
-      const heads = new Map<number, [Vec3, Quat, number[] | undefined]>();
+      const heads = new Map<number, [Vec3, Quat, Fit | undefined]>();
       const latched: [PlayerState, PlayerState, number][] = [];
       for (const p of crowd) {
-        // Survival's crawler, its stand-in in place of the xenomorph (survival/crawler/), on its
+        // Survival's crawler, the Husk in place of the xenomorph (survival/crawler/), on its
         // victim's face while it is latched; the body a zombie rose from is not drawn twice.
         const kind = kindOf(p.id);
         if (kind === KIND.CRAWLER) {

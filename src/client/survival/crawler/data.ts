@@ -1,11 +1,88 @@
-// The crawler stand-in's tuned numbers (standin.ts, grip.ts), until its own model.
+// The crawler's tuned numbers (model.ts on the ground, grip.ts on a face). The user, 2026-12-12:
+// Husk picked, of three proposals (a pale segmented body under ribbed plates, eight hooked
+// three-joint legs and a tail; a palm; a tick): its blockout made the model.
 
-/** Its chitin, a shade under the xenomorph's. */
-export const BLACK = [0.22, 0.22, 0.24];
-/** Metres: the body's length and radii, the head's radius, a leg's reach out and its knee's height. */
-export const [BODY, BODY_R, HEAD_R, REACH, KNEE] = [0.34, 0.11, 0.07, 0.55, 0.22];
-/** Metres along the ground a full step cycle takes, how far a foot swings each way, how high it lifts. */
-export const [STRIDE, SWING, LIFT] = [0.45, 0.14, 0.1];
+/** Its colours: pale flesh, the darker plates of its ribbed back, the sinew at its joints and lips. */
+export const [FLESH, PLATE, SINEW] = [
+  [0.64, 0.49, 0.41],
+  [0.34, 0.24, 0.19],
+  [0.27, 0.15, 0.13],
+];
+/** Its belly, wet: FLESH a shade pinker, in the glossy layer (mesh.ts MOTTLED). */
+export const BELLY = [0.66, 0.42, 0.37];
+/**
+ * On the ground, metres in its own frame (x to its right, y up, z ahead): its body's height over
+ * its feet, and its segments head to tail, each [z, half width, half height, half length]; each
+ * under a plate PLATE_K of its size, PLATE_UP of its height up, its back rim raised by PLATE_TILT
+ * radians over the next one, as shingles.
+ */
+export const HUSK_H = 0.13;
+export const SEGMENTS = [
+  [0.14, 0.055, 0.038, 0.048],
+  [0.08, 0.071, 0.047, 0.045],
+  [0.02, 0.08, 0.052, 0.045],
+  [-0.04, 0.074, 0.048, 0.043],
+  [-0.095, 0.058, 0.041, 0.039],
+];
+export const [PLATE_K, PLATE_UP, PLATE_TILT] = [[1.06, 0.6, 0.86], 0.52, -0.3];
+/** Its belly under the segments [down, half width, half height, half length], and its lip ahead [z, half sizes]. */
+export const BELLY_EGG = [-0.018, 0.055, 0.026, 0.12];
+export const LIP = [0.185, 0.022, 0.012, 0.02];
+/**
+ * Its tail from the last segment: where it starts (z), its length, how far it curls up at the tip
+ * (on the ground, in a leap), its sway each way with the step, its radius root to tip; TAIL_N
+ * pieces, a rib at each joint.
+ */
+export const [TAIL_Z, TAIL_LEN, TAIL_CURL, TAIL_FLY, TAIL_SWAY] = [-0.12, 0.28, 0.14, 0.02, 0.05];
+export const [TAIL_R, TAIL_TIP, TAIL_N] = [0.032, 0.008, 6];
+/**
+ * Its legs, a pair to each of the four front segments: each hip [across, up, z] of the right one
+ * (the left mirrored) and its foot's way out, degrees from ahead; the foot LEG_OUT metres out.
+ */
+export const HIPS = [
+  [0.056, -0.005, 0.1, 35],
+  [0.068, -0.005, 0.04, 75],
+  [0.068, -0.005, -0.02, 110],
+  [0.058, -0.005, -0.075, 145],
+];
+export const LEG_OUT = 0.22;
+/**
+ * A leg's joints hip to claw, each [share of the way to the foot, height over that line, out past
+ * it]: the coxa, the knee high, the ankle out over the foot, then the claw (from HOOK on, dark),
+ * bowed down and in under it.
+ */
+export const JOINTS = [
+  [0, 0, 0],
+  [0.12, 0.04, 0],
+  [0.5, 0.16, 0],
+  [0.95, 0.085, 0.035],
+  [1, 0.035, 0.035],
+  [1, 0, 0],
+];
+export const HOOK = 3;
+/** The joints kept far off (lod 0): neither the coxa nor the claw's bow shows there. */
+export const FAR_JOINTS = [0, 2, 3, 5];
+/**
+ * A leg's radius at each joint, metres, its flesh SWELL thicker between two (muscle, not a pipe);
+ * far off (lod 0) FAR_K thicker, not to shimmer to nothing.
+ */
+export const LEG_R = [0.013, 0.016, 0.0125, 0.0085, 0.006, 0.0015];
+export const [SWELL, FAR_K] = [1.15, 1.6];
+/**
+ * Metres along the ground a full step cycle takes and how high a foot lifts. A foot swings a quarter
+ * of the cycle each way, so it stays put on the ground while it bears.
+ */
+export const [STRIDE, LIFT] = [0.45, 0.07];
+/** Its body's bob with the step, metres. */
+export const BOB = 0.008;
+/**
+ * In a leap, the front pairs' feet ahead [out share, up, ahead share of LEG_OUT], the back ones
+ * trailing [out share, down share of HUSK_H, behind share]; the knees LEAP_KNEE as high, the legs
+ * stretched out.
+ */
+export const LEAP_FRONT = [0.55, 0.2, 1.8];
+export const LEAP_BACK = [0.7, 0.5, 0.9];
+export const LEAP_KNEE = 0.35;
 
 /**
  * The latch (grip.ts), the user, 2026-12-12: it wraps the whole front of the face and squeezes the
@@ -35,49 +112,107 @@ export const PROFILE = [
 /**
  * What some heads wear over the man's skin, PROFILE stretched to it about the head joint
  * [across, up, deep] and lifted, metres: the astronaut's helmet (helmets on, not the ninja's
- * hood), the Hunter's head and mask (his stature, 1.2, and his mask's breadth).
+ * hood). The Hunter's head is of another shape, its mask tall and its skull sloping back: it has
+ * rows of its own.
  */
-export const HELMET_FIT = [1.4, 1.15, 1.45, 0.02];
-export const HUNTER_FIT = [1.55, 1.75, 2.2, 0.18];
+export interface Fit {
+  stretch: readonly [number, number, number];
+  up: number;
+  /** A row for each of PROFILE's: [height, half width, depth ahead, depth behind, its middle's z]. */
+  rows: readonly (readonly number[])[];
+  /** The crawler's own thickness on it: its domes, its lifts and its legs. */
+  size: number;
+}
+export const BARE_FIT: Fit = { stretch: [1, 1, 1], up: 0, rows: PROFILE, size: 1 };
+export const HELMET_FIT: Fit = { stretch: [1.4, 1.15, 1.45], up: 0.02, rows: PROFILE, size: 1 };
+/** Measured on his head's pieces (hunter/model/), the mask's front and the skull over his dreads. */
+export const HUNTER_FIT: Fit = {
+  stretch: [1, 1, 1],
+  up: 0,
+  size: 1.5,
+  rows: [
+    [0, 0.09, 0.09, 0.09, 0],
+    [0.04, 0.105, 0.21, 0.1, 0],
+    [0.09, 0.13, 0.222, 0.11, 0],
+    [0.125, 0.145, 0.223, 0.13, 0],
+    [0.16, 0.15, 0.22, 0.15, 0],
+    [0.195, 0.152, 0.195, 0.16, 0],
+    [0.23, 0.153, 0.19, 0.17, 0],
+    [0.26, 0.153, 0.178, 0.18, 0],
+    [0.29, 0.152, 0.162, 0.19, 0],
+    [0.32, 0.152, 0.15, 0.18, 0.03],
+    [0.35, 0.15, 0.145, 0.17, 0.06],
+    [0.38, 0.147, 0.125, 0.155, 0.09],
+    [0.41, 0.135, 0.115, 0.145, 0.105],
+    [0.44, 0.09, 0.09, 0.1, 0.11],
+    [0.465, 0, 0, 0, 0.11],
+  ],
+};
 /** Where his eyes are in that frame: the victim's own camera (Head.own) and a head without a rig. */
 export const FACE_EYE = [0, 0.08, -0.09];
 /**
- * Its body on the face: half its span cheek to cheek, radians round from ahead; its middle's height
- * and half its height, brow to chin, metres; its back's dome, and how far its belly sinks into the
- * skin.
+ * Its body on the face, brow to chin: its segments laid over the skin as bands (the kit's ball,
+ * its belly on the skin, SINK into it), each [height of its middle, half its height, half its span
+ * round from ahead (radians), its back's dome]: the mouth at the chin, the last over the brow. Each
+ * under its plate, PLATE_FACE of its [span, height, dome] and PLATE_LIFT metres higher, clear of the
+ * flesh at its middle and sinking into it at its rim.
  */
-export const [BELLY_W, BELLY_MID, BELLY_H, DOME, SINK] = [1, 0.045, 0.095, 0.03, 0.004];
+export const FACE_SEGS = [
+  [-0.02, 0.034, 0.55, 0.022],
+  [0.025, 0.037, 0.85, 0.03],
+  [0.07, 0.037, 0.95, 0.034],
+  [0.115, 0.034, 0.85, 0.03],
+];
+export const PLATE_FACE = [0.95, 0.88, 1.12];
+export const PLATE_LIFT = 0.003;
+export const SINK = 0.004;
 /**
- * The ball its body is laid from (the kit's capsule), by level of detail and last in the victim's
+ * The ball a segment is laid from (the kit's capsule), by level of detail and last in the victim's
  * own eyes, where it fills his view: [sides, rings an end].
  */
 export const BELLY_DETAIL = [
-  [10, 3],
-  [16, 5],
-  [28, 8],
-  [44, 11],
+  [8, 2],
+  [12, 3],
+  [16, 4],
+  [22, 6],
 ];
 /**
- * Its legs, four a side, each [from, to] as [round from ahead (radians), height]: the front pair
- * over the skull, the next over the temple above the ear, the third round the jaw under the ear to
- * the nape, the back pair under the jaw round the throat; the tips meet behind.
+ * Its legs, four a side, each [from, to] as [round from ahead (radians), height]: from under the
+ * segments' sides, the front pair over the skull, the next over the temple above the ear, the
+ * third round under the ear to the nape, the back pair under the jaw round the throat.
  */
 export const LEGS = [
-  [0.45, 0.115, 3.05, 0.175],
-  [0.85, 0.08, 3.05, 0.115],
-  [0.8, 0, 3.0, 0],
-  [0.4, -0.035, 2.85, -0.075],
+  [0.7, 0.12, 2.95, 0.165],
+  [0.85, 0.075, 3.0, 0.105],
+  [0.85, 0.03, 2.95, 0.02],
+  [0.5, -0.015, 2.8, -0.07],
 ];
 /**
- * A leg's joints along its way (shares of it: knee, ankle) and how high off the skin each stands
- * (hip, knee, ankle, tip; the tip a hair in, its claw holding), wrapped; open, at the slam, they
- * stand that much further out and reach that share of the way.
+ * A leg's joints along its way (shares of it: coxa, knee, ankle, claw) and how high off the skin
+ * each stands (the claw a hair in, holding), wrapped; open, at the slam, they stand that much
+ * further out and reach that share of the way.
  */
-export const [LEG_KNEE, LEG_ANKLE] = [0.38, 0.72];
-export const LEG_LIFT = [0.012, 0.024, 0.014, -0.002];
+export const LEG_AT = [0, 0.12, 0.45, 0.85, 1];
+export const LEG_LIFT = [0.01, 0.02, 0.026, 0.014, -0.002];
 export const [OPEN_LIFT, OPEN_REACH] = [0.1, 0.15];
-/** A leg's thickness at the hip and at the tip, metres. */
-export const [LEG_R, TIP_R] = [0.009, 0.005];
+/** A leg's radius on the face at each joint, metres, its claw (from FACE_HOOK on) dark. */
+export const FACE_LEG_R = [0.009, 0.01, 0.0085, 0.006, 0.002];
+export const FACE_HOOK = 3;
+/**
+ * Its tail on the head: [round from ahead, height, lift] from the brow over the crown and down the
+ * back of the skull to the nape, its radius root to tip.
+ */
+export const FACE_TAIL = [
+  [0, 0.14, 0.022],
+  [0, 0.165, 0.02],
+  [0, 0.185, 0.017],
+  [3.14, 0.185, 0.016],
+  [3.14, 0.16, 0.014],
+  [3.14, 0.11, 0.012],
+  [3.14, 0.06, 0.01],
+  [3.14, 0.01, 0.008],
+];
+export const [FACE_TAIL_R, FACE_TAIL_TIP] = [0.022, 0.007];
 /**
  * The latch in seconds (its lock, GLORY_TICKS): the slam onto the face from GRIP_FROM metres
  * ahead, its legs open; then they close round the head in GRIP_CLOSE, the front pair first, the

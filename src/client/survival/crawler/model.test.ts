@@ -6,7 +6,8 @@ import type { PlayerState } from '../../../shared/types';
 import { STRIDE } from '../../mesh';
 import { MODE } from '../../../shared/types';
 import { kindOf, setKin, zombieOf } from './kin';
-import { crawler, headOf } from './standin';
+import { HUNTER_FIT } from './data';
+import { crawler, headOf } from './model';
 import { GLORY_TICKS } from '../../../shared/constants/health';
 import { basis } from '../../mesh';
 
@@ -22,7 +23,7 @@ const span = (v: number[]) => {
   return { top: Math.max(...ys), low: Math.min(...ys), x: mean(xs), z: mean(zs) };
 };
 
-describe('the crawler stand-in', () => {
+describe('the crawler', () => {
   it('stands small on its legs, its feet on the ground', () => {
     const v: number[] = [];
     crawler(v, at(0, 0), 1);
@@ -77,6 +78,39 @@ describe('the latch round the head the rig posed', () => {
   });
 });
 
+// 2026-12-12: the man's profile stretched to the Hunter left the crawler 14 cm over his sloping skull.
+describe("the latch on the Hunter's head", () => {
+  it('lies on his skull, brow and crown, no higher than its own thickness', () => {
+    const v: number[] = [];
+    const joint: [[number, number, number], [number, number, number, number]] = [
+      [0, 1.7, 0],
+      [0, 0, 0, 1],
+    ];
+    const p = { ...at(0, 0), lock: GLORY_TICKS / 2 };
+    crawler(v, p, 2, { eye: [0, 1.9, 0], yaw: 0, pitch: 0, own: false, joint, fit: HUNTER_FIT });
+    // His crown stands 0.46 m over the joint (hunter/model/).
+    const { top } = span(v);
+    expect(top - 1.7).toBeGreaterThan(0.46);
+    expect(top - 1.7).toBeLessThan(0.53);
+  });
+});
+
+describe('the detail of the crawler', () => {
+  it('keeps its vertices on the ground and latched, by level', () => {
+    const count = (lod: number, held: boolean) => {
+      const v: number[] = [];
+      const p = { ...at(0, 0), id: 45, lock: held ? GLORY_TICKS / 2 : 0 };
+      crawler(v, p, lod, held ? headOf(at(0, 0)) : undefined);
+      return v.length / STRIDE;
+    };
+    expect([0, 1, 2].map(lod => [count(lod, false), count(lod, true)])).toEqual([
+      [2280, 3444],
+      [4338, 4788],
+      [10212, 9384],
+    ]);
+  });
+});
+
 describe("the latch in the victim's own eyes", () => {
   const eye: [number, number, number] = [2, 1.6, 3];
   const [yaw, pitch] = [0.7, -0.2];
@@ -112,7 +146,7 @@ describe("the latch in the victim's own eyes", () => {
   });
 });
 
-describe('the crawler stand-in in motion', () => {
+describe('the crawler in motion', () => {
   const draw = (p: PlayerState) => {
     const v: number[] = [];
     crawler(v, p, 1);

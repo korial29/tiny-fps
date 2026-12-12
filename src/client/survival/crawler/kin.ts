@@ -1,5 +1,5 @@
 // Who is a crawler and who a zombie (PlayerInfo.kind, survival/crawler/ in shared), as the last
-// roster told it: the renderer draws the crawler's stand-in (standin.ts) and leaves out the body of a
+// roster told it: the renderer draws the crawler (model.ts) and leaves out the body of a
 // man whose zombie stands where he fell.
 import { KIND } from '../../../shared/survival/crawler/data';
 import type { PlayerInfo } from '../../../shared/types';

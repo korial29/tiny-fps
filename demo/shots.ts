@@ -11,7 +11,7 @@
 //               cycle (["FIRE", 1, 2.5] draws a bow, holds it and looses at 2.5 s).
 //               `zap` { foe }: a foe (another team's marine) that many metres ahead of the runner, and
 //               while the runner's `zapping` is set his Tesla gun's bolt on him as a match draws it
-//               `hits` instead fires the pistol at the foe: [second, metres to the right of his
+//               `hits` instead fires the pistol (the laser rifle with `rifle`) at the foe: [second, metres to the right of his
 //               middle as seen] each, with the flash, the splash, his jolt and the own kick
 //               (the tracer, its lights, the hold growing over LINK_RAMP ticks, a branch's strike).
 //
@@ -99,7 +99,7 @@ type Config = {
   h?: number;
   move?: string;
   keys?: [keyof typeof KEY, number, number][];
-  zap?: { foe: number; hits?: [number, number][] };
+  zap?: { foe: number; hits?: [number, number][]; rifle?: boolean };
 };
 
 await Promise.all([loadClasses(), loadWeapons()]);
@@ -182,7 +182,8 @@ const striking = Object.values(
 /** A pistol ball's jolt (combat/pistol.ts) and how hard its shot kicks, where the tree has them. */
 const pistol = Object.values(
   import.meta.glob<{
-    joltOf: (p: PlayerState, at: Vec3, d: Vec3) => [number, number];
+    ROUND?: { jolt: number };
+    joltOf: (p: PlayerState, at: Vec3, d: Vec3, k?: number) => [number, number];
     PUNCH: number;
   }>('../src/client/combat/pistol.ts', { eager: true }),
 )[0];
@@ -267,14 +268,15 @@ const zapFrame = (a: Vec3, first: boolean) => {
     if (elapsed - dt < t && t <= elapsed) {
       const at: Vec3 = [foe.x + x, foe.y + 1.35, foe.z + 0.36];
       me.shots = (me.shots + 1) & 255;
-      tracer.flash(a, own !== undefined && first, 0);
-      tracer.burst(at, false);
-      (tracer as Partial<typeof tracer>).jolt?.(
-        foe.id,
-        pistol?.joltOf(foe, at, [0, 0, -1]) ?? [0, 0],
-        at,
-      );
-      feel.fire(pistol?.PUNCH);
+      const red = !!cfg.zap?.rifle;
+      tracer.flash(a, own !== undefined && first, red ? -1 : 0);
+      tracer.burst(at, red);
+      // A tree from before the rifle's rounds jolted draws its splash alone.
+      if (pistol && (!red || pistol.ROUND)) {
+        const way = pistol.joltOf(foe, at, [0, 0, -1], red ? pistol.ROUND!.jolt : 1);
+        tracer.jolt(foe.id, way, at, red);
+      }
+      feel.fire(red ? 1 : pistol?.PUNCH);
     }
   }
   zapped = me.zapping ? zapped + dt : 0;

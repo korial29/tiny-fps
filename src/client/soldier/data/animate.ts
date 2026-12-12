@@ -15,6 +15,8 @@ export const thrownBack = (left: number): number => {
  * struck, the head half as far after it.
  */
 export const JOLT = { head: 0.3, chest: 0.2, turn: 0.38 };
+/** How fast the way he is thrown turns to the next ball's, 1 / s. */
+export const JOLT_TURN = 30;
 
 /**
  * The gun arm's pole at the hip, by the gun's kind (kindOf()): how far it goes back along the gun

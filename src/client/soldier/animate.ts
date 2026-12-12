@@ -37,7 +37,7 @@ import { isSurvival } from '../survival/look';
 import { FADE } from '../tesla/constants';
 import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
-import { FLINCH, FLINCH_UP, HIP_POLE, WRIST_BACK, thrownBack } from './data/animate';
+import { FLINCH, FLINCH_UP, JOLT_TURN, HIP_POLE, WRIST_BACK, thrownBack } from './data/animate';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
 export { FLINCH } from './data/animate';
@@ -169,7 +169,15 @@ export const animate = (
       // on from where he is.
       const jolt = tracer?.jolted?.(p.id);
       if (jolt) {
-        [r.flinch, r.jolt] = [1 - FLINCH_UP * thrownBack(r.flinch), jolt];
+        // From rest at once; still thrown, his way turns to the new one, so that a rifle's rounds on
+        // one shoulder then the other do not snap him round.
+        r.jolt = r.flinch > 0 && r.jolt ? r.jolt : jolt;
+        [r.flinch, r.joltTo] = [1 - FLINCH_UP * thrownBack(r.flinch), jolt];
+      }
+      if (r.jolt && r.joltTo) {
+        const e = 1 - Math.exp(-dt * JOLT_TURN);
+        const [a, b] = [r.jolt, r.joltTo];
+        r.jolt = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
       }
       // A glory kill: the two locked, a xenomorph and its prey; after it, it slides off him. Or the
       // katana's execution (exec): the other one is where the victim faces.

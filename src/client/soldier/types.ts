@@ -92,6 +92,8 @@ export interface Runner {
   flinch: number;
   /** A pistol's ball threw him: how far back, and which shoulder (combat/pistol.ts joltOf()); undefined for a fist. */
   jolt?: [number, number];
+  /** The last ball's, which `jolt` turns to. */
+  joltTo?: [number, number];
   /** How hard the Tesla gun shocks him, 0 to 1, dying down once it lets go (tesla/). */
   shock?: number;
   /** How strongly his Tesla bolt holds its target, 0 to 1 (Tracer.held()): his gun fights his arms harder (carry.ts). */

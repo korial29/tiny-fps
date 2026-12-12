@@ -47,6 +47,7 @@
   "src/client/combat/create.disc.test.ts": 0.1,
   "src/client/combat/create.katana.test.ts": 0.1,
   "src/client/combat/pistol.test.ts": 0.1,
+  "src/client/combat/bursts.test.ts": 0.1,
   "src/client/combat/create.melee.test.ts": 0,
   "src/client/combat/create.rail.test.ts": 0.1,
   "src/client/combat/create.shots.test.ts": 0,

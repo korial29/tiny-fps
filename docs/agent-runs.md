@@ -27,3 +27,4 @@ shoulders; `sculpt-loop` suits a tweak held by numbers, not a shape to build
 (the abs).
 | 2026-12-12 | Xeno abs smoothing: rectus as two smooth columns out of the skin, then packed close (user feedback mid-run) | sculptor alone | opus / medium | about 3M in, 40k out (about 60 calls; agent-cost.py did not list this run) | 12 min | 2 | ? |
 | 2026-12-12 | Xeno hips: thighs' tops flared into marked hips, fibre grooves down the thighs | sculptor alone (same agent as the abs) | opus / medium | about 2M in, 20k out (about 35 calls; agent-cost.py did not list this run) | 10 min | 1 | ? |
+| 2026-12-12 | Xeno pelvis front: hollow between the hip bones, ASIS points, groin V, plate and tubes removed (after a rejected thigh flare) | sculptor alone (same agent) | opus / medium | about 4M in, 45k out (about 70 calls; agent-cost.py did not list this run) | 25 min | 2 | ? |

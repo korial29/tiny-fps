@@ -28,6 +28,7 @@ import { arms } from '../weapons/kit';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, printsFeet, zombieOf } from '../survival/crawler/kin';
 import { crawler, headOf } from '../survival/crawler/standin';
+import { createBursts } from '../survival/burst/burst';
 import { HELMET_FIT, HUNTER_FIT } from '../survival/crawler/data';
 import { hunterAt } from '../soldier/hunter';
 import { ROLE } from '../../shared/kit';
@@ -86,6 +87,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const rgb = createRgb();
   // Only the city has traffic (city/traffic.ts), which Highline's chunk brings.
   const drive = (world.def.scenery ? undefined : d.traffic?.(world.def)) ?? (() => {});
+  // Survival's crawlers bursting as they die (survival/burst/).
+  const bursts = createBursts();
   const F: Fill = {
     v: new Verts(),
     pieces: [],
@@ -208,6 +211,10 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         // victim's face while it is latched; the body a zombie rose from is not drawn twice.
         const kind = kindOf(p.id);
         if (kind === KIND.CRAWLER) {
+          // Burst as it died (bursts below): nothing of it lies there.
+          if (p.down) {
+            continue;
+          }
           const d = Math.hypot(p.x - eye[0], p.z - eye[2]);
           // Latched: on its victim's face, or, the victim being the own player in his own eyes
           // (not one of the crowd then), before the camera (the user, 2026-12-12: he sees it).
@@ -273,6 +280,9 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           const back = world.def.helmets ? turn(q, [0, 0, arms.PACK.r[2] * 2]) : [0, 0, 0];
           chests.set(p.id, [[c[0] + back[0], c[1] + back[1], c[2] + back[2]], q]);
         }
+      }
+      if (tracer) {
+        bursts.frame(crowd, heads, at => tracer.splat(at));
       }
       for (const [p, prey, lod] of latched) {
         const [at, q, fit] = heads.get(prey.id) ?? [];

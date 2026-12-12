@@ -29,10 +29,13 @@ import {
   WHOOSH,
   RAKE,
   SWISH,
+  CRAWLER_PITCH,
 } from './constants';
 import { voiceOf } from './events';
 import type { Blade } from './types';
 import { arms } from '../weapons/kit';
+import { KIND } from '../../shared/survival/crawler/data';
+import { kindOf } from '../survival/crawler/kin';
 
 /** How charged a shot of `power` is, 0 to 1. */
 export const heat = (power = 1) => (power - 1) / (CHARGE_MAX - 1);
@@ -65,6 +68,18 @@ export const createCues = (
    */
   const cry = (id: number, died: boolean, at?: Vec3, dire = false) => {
     const r = rate();
+    // A survival crawler bleeds no acid, and bursts as it dies with a wet crunch (survival/burst/);
+    // so does the one riding a zombie as the zombie goes down (the user, 2026-12-12).
+    const kind = kindOf(id);
+    if (died && kind) {
+      audio.play(SOUND.SEVER, at, at ? -1.5 : -3.5, r);
+    }
+    if (kind === KIND.CRAWLER) {
+      if (!died) {
+        audio.play(SOUND.XENO_PAIN, at, at ? -3 : -5, r * CRAWLER_PITCH);
+      }
+      return;
+    }
     // The xenomorph screeches, never speaks, and its blood sizzles where it was hit.
     if (beast(id)) {
       audio.play(died ? SOUND.XENO_DEATH : SOUND.XENO_PAIN, at, at ? -0.9 : -3.1, r);

@@ -33,6 +33,15 @@ export const GORE = 0.6;
 export const BLOOD = [0.55, 0.02, 0.015];
 /** A xenomorph's blood, acid: unlit and over 1 in green, so that it glows (survival/acid.ts's pools). */
 export const ACID = [0.7, 1.3, 0.1];
+/**
+ * A survival crawler bursting as it dies (the user, 2026-12-12, round 5: a wet splat, nothing left
+ * of it): SPLAT_CHUNKS dark chunks of its body (CHUNK, CHUNK_R metres) and SPLAT_DROPS drops of its
+ * ichor, pale green and unlit below 1 (ICHOR): no acid, no glow. All flung at SPLAT_SPEED m/s.
+ */
+export const [SPLAT_CHUNKS, SPLAT_DROPS, SPLAT_SPEED] = [9, 22, 2.6];
+export const CHUNK = [0.06, 0.065, 0.055];
+export const CHUNK_R = 0.075;
+export const ICHOR = [0.55, 0.72, 0.38];
 export const EMBERS = 40;
 /** The fireball's radius at its widest, as a share of NADE_R, its puffs, and its colours from the outside in. */
 export const FIRE = 0.35;

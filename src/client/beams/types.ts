@@ -45,6 +45,9 @@ export interface Spark {
   blood?: boolean;
   /** The blood a xenomorph's: acid, glowing yellow green (ACID). */
   acid?: boolean;
+  /** A crawler's: its pale ichor (ICHOR), or a dark chunk of its body (CHUNK, bigger). */
+  ichor?: boolean;
+  chunk?: boolean;
   /** A spark of steel off a harpoon's impact: white-hot cooling to orange. */
   steel?: boolean;
 }
@@ -162,6 +165,8 @@ export interface Tracer {
   spit(at: Vec3): void;
   /** `n` drops of blood out of `at`, flung at `speed` m/s each way and up, falling; a xenomorph's `acid`. */
   gore(at: Vec3, n: number, speed?: number, dir?: Vec3, acid?: boolean): void;
+  /** A survival crawler bursting at `at`: dark chunks and pale ichor flung out, falling (SPLAT_*). */
+  splat(at: Vec3): void;
   /** Where the own muzzle is now: its flash stays there, so that a kick of the view does not leave it behind. */
   mount(a: Vec3): void;
   /** Ages everything by dt seconds and drops what is over. */

@@ -68,7 +68,8 @@ import { zombieKit } from '../src/shared/survival/crawler/kits';
 import { setKin } from '../src/client/survival/crawler/kin';
 import { faceYaw, killerOf, victimShot } from '../src/client/play/victim/victim';
 import { createKillCam } from '../src/client/play/killcam';
-import { KIND, LATCH_NEAR } from '../src/shared/survival/crawler/data';
+import { KIND, LATCH_NEAR, RISE, ZOMBIE_RISE } from '../src/shared/survival/crawler/data';
+import { RISE_STEP } from '../src/shared/protocol/constants';
 import { GLORY_TICKS } from '../src/shared/constants/health';
 
 type Vec3 = [number, number, number];
@@ -117,6 +118,11 @@ type Config = {
   latch?: boolean;
   /** A xenomorph feasting on the runner from the reset, beside him on his right: its glory kill's lock running. */
   feast?: boolean;
+  /**
+   * The runner down from the reset, his body taken by a crawler: at ZOMBIE_RISE seconds it is the
+   * zombie lying in his place, which rises over RISE (survival/rise/).
+   */
+  rise?: boolean;
 };
 
 await Promise.all([loadClasses(), loadWeapons()]);
@@ -186,7 +192,8 @@ let stunned = 0;
 /** His own body, for a first-person camera, made at the first. */
 let own: ReturnType<typeof arms.createBody> | undefined;
 /** The `zap` scene's foe, the tracer that draws the bolt, and the seconds the bolt has been out. */
-const foeId = 3;
+// Past the survival pages' two, id + 1 and id + 2 (LEECH, RISER).
+const foeId = id + 3;
 let foe: PlayerState | undefined;
 let tracer = createTracer();
 let zapped = 0;
@@ -224,6 +231,8 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
     pitch: 0,
     ...{ vx: 0, vy: 0, vz: -speed, ammo: -1, wield: false, railed: false, blade: false },
     ...(speed ? { ground: true } : {}),
+    // Down on his spawn's floor, which his body falls onto.
+    ...(cfg.rise ? { down: 400, hp: 0, y: spawn(id, world, 0, 0, kitOf()).y, ground: true } : {}),
     ...set,
   } as PlayerState;
   if (played) {
@@ -256,10 +265,12 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
     new Map([
       [id, body],
       [foeId, 0],
+      [RISER, body],
     ]),
     new Map([
       [id, { role, body }],
       [foeId, { role: ROLE.MARINE, body: 0 }],
+      [RISER, { role, body }],
       // The crawler a xenomorph, as a match's roster has it (shared/survival/crawler/zombie.ts).
       ...(cfg.feast || cfg.latch ? [[id + 1, { role: ROLE.XENO, body: 0 }] as const] : []),
     ]),
@@ -269,10 +280,13 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   own = arms.createBody(world);
   own.wear(body, undefined, role === ROLE.NINJA, role === ROLE.XENO, role === ROLE.HUNTER);
 };
+/** The zombie rising from his body's id (cfg.rise). */
+const RISER = id + 2;
 reset(cfg.set);
 /** The latched crawler's id (cfg.latch). */
 const LEECH = id + 1;
 setKin([
+  ...(cfg.rise ? [{ id: RISER, kind: KIND.ZOMBIE, of: id }] : []),
   ...(cfg.kind ? [{ id, kind: cfg.kind === 'zombie' ? KIND.ZOMBIE : KIND.CRAWLER }] : []),
   ...(cfg.latch ? [{ id: LEECH, kind: KIND.CRAWLER }] : []),
 ] as never);
@@ -322,12 +336,44 @@ const leech = (): PlayerState[] => {
       ]
     : [];
 };
+/**
+ * The zombie lying in his body's place from ZOMBIE_RISE seconds on, its rise counted down as a
+ * snapshot sends it (rounded up to RISE_STEP ticks), then up (cfg.rise).
+ */
+const riser = (): PlayerState[] => {
+  const t = elapsed - ZOMBIE_RISE;
+  if (!cfg.rise || !me || t < 0) {
+    return [];
+  }
+  const left = Math.max(0, RISE * TICK_HZ - Math.floor(t * TICK_HZ));
+  return [
+    {
+      ...STILL,
+      ...spawn(RISER, world, 0, 0, KITS[role!]),
+      id: RISER,
+      x: me.x,
+      y: me.y,
+      z: me.z,
+      yaw: me.yaw,
+      pitch: 0,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      ground: true,
+      ammo: -1,
+      rise: Math.ceil(left / RISE_STEP) * RISE_STEP,
+    } as PlayerState,
+  ];
+};
+/** The sparks of a survival page: a crawler's burst (survival/burst/). */
+const sparks = cfg.kind || cfg.rise ? createTracer() : undefined;
 /** The kill camera a glory kill's victim watches it with (play/victim/, camera.ts in a match). */
 const killcam = createKillCam(world);
 
 const colors = new Map([
   [id, color],
   [foeId, '#3b6be2'],
+  [RISER, color],
   [LEECH, '#ff3d4f'],
 ]);
 /**
@@ -427,6 +473,7 @@ const step = (cam: Cam & Fly) => {
   now += 1000 * dt;
   const was = elapsed;
   elapsed += dt;
+  sparks?.update(dt);
   if (cam.then && me && was < cam.then[0] && elapsed >= cam.then[0]) {
     Object.assign(me, cam.then[1]);
   }
@@ -557,13 +604,13 @@ const step = (cam: Cam & Fly) => {
     eye,
     look,
     pitch,
-    [...(me && !first ? [me] : []), ...(foe ? [foe] : []), ...leech()],
+    [...(me && !first ? [me] : []), ...(foe ? [foe] : []), ...leech(), ...riser()],
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
     cfg.zap ? tracer.lights() : [],
     first ? own : undefined,
     undefined,
-    cam.fly && me ? (flying(cam.fly) as never) : cfg.zap ? tracer : undefined,
+    cam.fly && me ? (flying(cam.fly) as never) : cfg.zap ? tracer : sparks,
     undefined,
     undefined,
     undefined,

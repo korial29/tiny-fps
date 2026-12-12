@@ -12,10 +12,14 @@ export default {
     side: orbit(90),
     // From ahead on its left, a little over it: the legs round the body.
     threeq: orbit(45, 0.9),
+    // From ahead on its left, wider and over it: it bursts as it dies, 0.3 s after the reset.
+    burst: { orbit: { away: 3, fov: 34, deg: 45, eye: 1.2, at: 0.3 }, then: [0.3, { down: 400 }] },
   },
   defaults: ['side', 'threeq'],
   scenes: {
     walk: { cams: 'side', frames: '8', speed: '3' },
     leap: { cams: 'side', frames: '8', speed: '9', set: 'mode:1' },
+    // Its death at `--fps 12`: a wet splat, nothing left lying (survival/burst/).
+    burst: { cams: 'burst', frames: '8', warmup: '1', speed: '0' },
   },
 };

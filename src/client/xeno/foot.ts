@@ -28,8 +28,8 @@ import {
   TOE_SIDES,
 } from './data/foot';
 import { FOOT_TIP, META_CORD, META_R, META_SPREAD, TOES } from './data/limbs';
-import { facets } from '../shape/sweep';
-import { on } from './common';
+import { facets, skin } from '../shape/sweep';
+import { on, smooth } from './common';
 import { rounded } from './limbs';
 import { shankBow } from './shank';
 
@@ -145,23 +145,32 @@ export const soleRings = (s: number, lod = 1): Vec3[][] => {
   const m = -s;
   const rows = lod ? FOOT_RINGS : FOOT_FAR.map(i => FOOT_RINGS[i]);
   const end = ([z, h]: number[]): Vec3[] => [[0, floorAt(-z) + h, z]];
-  return [
-    end(FOOT_ENDS[0]),
-    ...rows.map(([z, top, cx, wm, wl, sm, sc, sl, skew, swell]) =>
-      FOOT_CORNERS.map(([side, out, up, ray]): Vec3 => {
-        const base = side > 0 ? sm : side < 0 ? sl : sc;
-        const back = side < 0 ? skew * out : 0;
-        // Over a metatarsal's head the skin swells; in the furrow between two it sinks half as much.
-        const lift = swell * (ray > 0 ? ray : ray * 0.5);
-        return [
-          m * (cx * up + side * out * (side > 0 ? wm : wl)),
-          floorAt(-z - back) + base + (top - base) * up + lift,
-          z + back,
-        ];
-      }),
-    ),
-    end(FOOT_ENDS[1]),
-  ];
+  const rings = rows.map(([z, top, cx, wm, wl, sm, sc, sl, skew, swell]) =>
+    FOOT_CORNERS.map(([side, out, up, ray]): Vec3 => {
+      const base = side > 0 ? sm : side < 0 ? sl : sc;
+      const back = side < 0 ? skew * out : 0;
+      // Over a metatarsal's head the skin swells; in the furrow between two it sinks half as much.
+      const lift = swell * (ray > 0 ? ray : ray * 0.5);
+      return [
+        m * (cx * up + side * out * (side > 0 ? wm : wl)),
+        floorAt(-z - back) + base + (top - base) * up + lift,
+        z + back,
+      ];
+    }),
+  );
+  // Close up and on the own body, three more sections between each two on a smooth curve down
+  // each corner (the user, 2026-12-12: "lisser encore un peu"): soft turns from the heel to the
+  // arch and from the ball to the toes' roots.
+  const fine =
+    lod < 2
+      ? rings
+      : FOOT_CORNERS.map((_, k) =>
+          smooth(
+            rings.map(r => r[k]),
+            () => 0,
+          ).map(([p]) => p),
+        ).reduce((all, col) => col.map((p, i) => [...(all[i] ?? []), p]), [] as Vec3[][]);
+  return [end(FOOT_ENDS[0]), ...fine, end(FOOT_ENDS[1])];
 };
 
 /**
@@ -173,11 +182,15 @@ export const soleRings = (s: number, lod = 1): Vec3[][] => {
  */
 export const toes = (out: Out, at: Vec3, q: Quat, lod: number, s: number) => {
   const soft = rounded(lod);
-  facets(
-    out,
-    soleRings(s, lod).map(r => r.map(p => on(at, q, p))),
-    () => CHITIN_X,
-  );
+  const sole = soleRings(s, lod).map(r => r.map(p => on(at, q, p)));
+  if (lod) {
+    // Smooth normals across its corners (2026-12-12: softer, no hard creases on the instep), its
+    // corners still in its outline; the left foot's rings turn the other way round.
+    const paint = [CHITIN_X[0], CHITIN_X[1], -1, CHITIN_X[2]];
+    skin(out, sole, () => paint, true, s < 0);
+  } else {
+    facets(out, sole, () => CHITIN_X);
+  }
   const m = TOE_SIDES[lod];
   for (const toe of TOES_X) {
     const [p, radii] = toeLine(toe, s);

@@ -30,7 +30,6 @@ import { kindOf, printsFeet, zombieOf } from '../survival/crawler/kin';
 import { crawler, headOf } from '../survival/crawler/standin';
 import { createBursts } from '../survival/burst/burst';
 import { HELMET_FIT, HUNTER_FIT } from '../survival/crawler/data';
-import { hunterAt } from '../soldier/hunter';
 import { ROLE } from '../../shared/kit';
 
 /** The frame's vertices and pieces, written each frame into what the last one left (verts.ts, store.ts). */
@@ -248,10 +247,10 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           pieces,
         );
         if (s) {
-          // The Hunter's own bones are his stature's (hunterAt, soldier/hunter.ts), his turns the rig's.
+          // The Hunter's own bones are his stature's (hunterAt, soldier/hunter.ts, through the weapons' chunk), his turns the rig's.
           const role = runners.get(p.id)!.look?.role;
           const hunter = role === ROLE.HUNTER;
-          const at = hunter ? hunterAt[JOINT.HEAD] : s.pos[JOINT.HEAD];
+          const at = hunter ? arms.hunterAt[JOINT.HEAD] : s.pos[JOINT.HEAD];
           const helmet = world.def.helmets && role !== ROLE.NINJA && role !== ROLE.XENO;
           heads.set(p.id, [
             [...at],

@@ -26,7 +26,7 @@ import { createPuffPass } from '../rocket/pass';
 import { grips, headlights, rolled, rover } from '../rover/draw';
 import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
-import { hunterSteps, warmHunter } from '../soldier/hunter';
+import { hunterAt, hunterSteps, warmHunter } from '../soldier/hunter';
 import { PACK } from '../soldier/pack';
 import { rehearse } from '../soldier/rehearse';
 import { gloves } from '../soldier/hands';
@@ -50,6 +50,8 @@ export const weapons = {
   // stay in data files there (soldier/data/runner.ts GRIN, soldier/data/hunter.ts HUNTER_GEAR).
   animate,
   createRunner,
+  // The Hunter's joints this frame: a crawler latched on him holds his own head (render/fill.ts).
+  hunterAt,
   hunterSteps,
   PACK,
   PARRY_IN,

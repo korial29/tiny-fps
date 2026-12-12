@@ -1,5 +1,6 @@
 // The named targets: a model or a map, its page parameters and its fixed cameras.
 import astro from './astro.mjs';
+import crawler from './crawler.mjs';
 import highline from './highline.mjs';
 import hunter from './hunter.mjs';
 import landfall from './landfall.mjs';
@@ -31,4 +32,5 @@ export const TARGETS = {
   reload,
   'reload-rifle': reloadRifle,
   'reload-hunter': reloadHunter,
+  crawler,
 };

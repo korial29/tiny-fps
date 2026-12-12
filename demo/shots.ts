@@ -2,7 +2,8 @@
 // `window.shots` to place a camera and read the picture back. Built from the game's own renderer.
 //
 // Parameters:
-//   cfg={...}   JSON: { map, role, body, color, set, w, h, move }. `role` puts one runner high over the map
+//   cfg={...}   JSON: { map, role, body, color, set, w, h, move, kind }. `kind` (crawler, zombie)
+//               draws the runner as survival draws that kind (src/client/survival/crawler/). `role` puts one runner high over the map
 //               (as turntable.html); without it the map is drawn empty. `set` is PlayerState fields.
 //               `move` plays a pose-report move (src/client/pose/report/moves.ts) with the real
 //               physics in its yard, which is then the map drawn: a vault, a slide, a climb.
@@ -60,6 +61,8 @@ import { basis } from '../src/client/mesh';
 import { beam } from '../src/shared/rail';
 import { LINK_RAMP } from '../src/shared/tesla/link';
 import { LEHMER, lehmer } from '../src/shared/maths/rng';
+import { setKin } from '../src/client/survival/crawler/kin';
+import { KIND } from '../src/shared/survival/crawler/data';
 
 type Vec3 = [number, number, number];
 type Cam =
@@ -100,6 +103,8 @@ type Config = {
   move?: string;
   keys?: [keyof typeof KEY, number, number][];
   zap?: { foe: number; hits?: [number, number][]; rifle?: boolean };
+  /** A survival kind the runner is drawn as (survival/crawler/): the crawler's stand-in. */
+  kind?: 'crawler' | 'zombie';
 };
 
 await Promise.all([loadClasses(), loadWeapons()]);
@@ -249,6 +254,9 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   own.wear(body, undefined, role === ROLE.NINJA, role === ROLE.XENO, role === ROLE.HUNTER);
 };
 reset(cfg.set);
+if (cfg.kind) {
+  setKin([{ id, kind: cfg.kind === 'zombie' ? KIND.ZOMBIE : KIND.CRAWLER } as never]);
+}
 
 const colors = new Map([
   [id, color],

@@ -32,10 +32,13 @@ export const KILLCAM = {
    * up from it, so his head and shoulders fill the view, the head about a third of its height at
    * 70 degrees, a little over his eyes; from ahead of his face, CLOSE_FROM off his nose to the side
    * with more room, turning on by CLOSE_SWEEP: 30 to 36 degrees (the user, 2026-12-12: the face
-   * with the crawler on it, three-quarter front).
+   * with the crawler on it, three-quarter front). The pivot follows his posed head when it is
+   * known, as he sinks to his knee, CLOSE_FOLLOW of the way a second; a metre back keeps his
+   * raised near forearm out of the way (the coordinator, 2026-12-12).
    */
   CLOSE_UP: 1.6,
-  CLOSE_BACK: 0.75,
+  CLOSE_BACK: 1,
+  CLOSE_FOLLOW: 8,
   CLOSE_RISE: 0.08,
   CLOSE_FROM: 0.52,
   CLOSE_SWEEP: 0.1,
@@ -61,9 +64,17 @@ export interface KillCam {
   /**
    * Advances dt seconds. `pair` is the killer's feet and the victim's while the kill is shown,
    * undefined after; `yaw` is the killer's look, `eye` the first-person camera; `close`: a close
-   * shot on the victim's head, `yaw` then the way his face turns (victim.ts faceYaw()).
+   * shot on the victim's head, `yaw` then the way his face turns (victim.ts faceYaw()), `head` his
+   * head as last drawn (the renderer's head()), when known.
    */
-  frame(pair: [Vec3, Vec3] | undefined, yaw: number, eye: Vec3, dt: number, close?: boolean): Kill;
+  frame(
+    pair: [Vec3, Vec3] | undefined,
+    yaw: number,
+    eye: Vec3,
+    dt: number,
+    close?: boolean,
+    head?: Vec3,
+  ): Kill;
 }
 
 export const createKillCam = (world: World): KillCam => {
@@ -85,7 +96,7 @@ export const createKillCam = (world: World): KillCam => {
   };
 
   return {
-    frame(pair, yaw, eye, dt, close = false) {
+    frame(pair, yaw, eye, dt, close = false, head) {
       k = clamp(k + (pair ? dt : -dt) / KILLCAM.BLEND, 0, 1);
       if (!k) {
         side = 0;
@@ -96,10 +107,14 @@ export const createKillCam = (world: World): KillCam => {
         const apart = Math.hypot(pair[1][0] - pair[0][0], pair[1][2] - pair[0][2]);
         const back = close ? KILLCAM.CLOSE_BACK : Math.max(KILLCAM.BACK, apart + 1.5);
         const rise = close ? KILLCAM.CLOSE_RISE : KILLCAM.RISE;
-        pivot = close
-          ? [pair[1][0], pair[1][1] + KILLCAM.CLOSE_UP, pair[1][2]]
-          : ([0, 1, 2].map(i => (pair[0][i] + pair[1][i]) / 2) as Vec3);
-        pivot[1] += close ? 0 : KILLCAM.UP;
+        const to: Vec3 = close
+          ? (head ?? [pair[1][0], pair[1][1] + KILLCAM.CLOSE_UP, pair[1][2]])
+          : ([0, 1, 2].map(
+              i => (pair[0][i] + pair[1][i]) / 2 + (i === 1 ? KILLCAM.UP : 0),
+            ) as Vec3);
+        // Eased after his head on a close shot, so its jerks never shake the view.
+        const follow = close && side ? 1 - Math.exp(-dt * KILLCAM.CLOSE_FOLLOW) : 1;
+        pivot = pivot.map((v, i) => v + (to[i] - v) * follow) as Vec3;
         // A new shot: from the side with more room, behind the killer's shoulder.
         // A close shot from ahead of his face (forward(yaw) is the way yaw + PI points from him).
         const [from, sweep] = close

@@ -513,7 +513,14 @@ const step = (cam: Cam & Fly) => {
       killerOf(me, leech(), q => q === LEECH),
     );
     const kill = cfg.latch
-      ? killcam.frame(shot?.pair, shot ? faceYaw(shot.pair, me.yaw) : me.yaw, head, dt, true)
+      ? killcam.frame(
+          shot?.pair,
+          shot ? faceYaw(shot.pair, me.yaw) : me.yaw,
+          head,
+          dt,
+          true,
+          rd.head(me.id),
+        )
       : killcam.frame(shot?.pair, shot?.yaw ?? me.yaw, head, dt);
     const swing = Math.atan2(Math.sin(kill.yaw - me.yaw), Math.cos(kill.yaw - me.yaw));
     [eye, look, pitch, fov] = [

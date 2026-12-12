@@ -3,6 +3,7 @@ import {
   HUNTER_LASER_LOCK,
   FIRE_HP,
   FIRE_TICKS,
+  RAIL_RANGE,
   RAIL_TICKS,
   RING_H,
   RING_KNOCK,
@@ -125,7 +126,8 @@ export const hunting = {
           ...lookAt(p.state, [target.x, target.y + eyeHeight(target) * 0.65, target.z]),
         }
       : p.state;
-    const aimed = beam(this.world, aim, this.enemies(p, view));
+    // The thin look: the seeking margin is the rail gun's bolt alone.
+    const aimed = beam(this.world, aim, this.enemies(p, view), RAIL_RANGE, [0, 0], false);
     const foe = this.players().find(q => q.info.id === aimed.hit?.id);
     if (foe) {
       p.state.hits = (p.state.hits + 1) & 255;

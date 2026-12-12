@@ -91,9 +91,12 @@ import {
 } from './data/aim';
 import { DISC_HIP, DISC_RAISE, DISC_TILT } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
+import { strainOf, tremor } from '../tesla/tremor';
 
 /** The gun's lag through a jump, then its drop through a landing, rewritten each frame (leapGun(), landGun()). */
 const JOLT: Vec3 = [0, 0, 0];
+/** The Tesla gun's tremor this frame (tremor()), rewritten each frame. */
+const FIGHT = [0, 0, 0, 0];
 
 /**
  * The gun in camera space: where its grip is (lower right, rising from below as it is taken, kicked
@@ -117,6 +120,8 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
     CHARGE_KICK *
       Math.max(held, 0) *
       Math.max(0, Math.sin(st.clock * TAU * CHARGE_HZ)) ** PULSE_SHARP;
+  // The Tesla gun fights the hands while its bolt is out, harder as it holds and heats (tremor.ts).
+  tremor(st.clock, strainOf(!!zap, st.held, heat), FIGHT);
   const shake =
     (held < 0 ? 0 : CHARGE_SHAKE + CHARGE_SHAKE_FULL * held) +
     zap * (ZAP_SHAKE + ZAP_SHAKE_HOT * heat) +
@@ -158,14 +163,16 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
       SWAY_X * a * s +
       st.lift[0] +
       shake * Math.sin(st.clock * SHAKE_X),
-    HOLD_Y +
+    FIGHT[0] +
+      HOLD_Y +
       SWAY_Y * a * c -
       TAKE_DROP * (1 - st.w.gun) +
       st.lift[1] +
       shake * Math.sin(st.clock * SHAKE_Y + 1),
-    // Pushed back at most 15 cm (the flak shotgun FLAK_RECOIL's): past that a kick only throws
-    // the nose up.
-    HOLD_Z -
+    FIGHT[1] +
+      // Pushed back at most 15 cm (the flak shotgun FLAK_RECOIL's): past that a kick only throws
+      // the nose up.
+      HOLD_Z -
       RIFLE[1] * r -
       (fl ? FLAK_RECOIL.back : rk ? ROCKET_RECOIL.back : KICK_BACK) *
         Math.min(kicked, fl ? FLAK_KICKS : KICKS) +
@@ -227,8 +234,9 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   // A shot kicks the nose up; a swap lifts it too, the rail gun's down.
   const l = Math.hypot(...st.target);
   const to: Vec3 = [
-    st.target[0],
+    st.target[0] + FIGHT[2] * l,
     st.target[1] +
+      FIGHT[3] * l +
       ((fl ? FLAK_RECOIL.nose : rk ? ROCKET_RECOIL.nose : KICK_NOSE) * kicked +
         (r ? 0 : TIP_NOSE) * tipped +
         JOLT_NOSE * jolt -

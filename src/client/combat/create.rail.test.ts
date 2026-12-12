@@ -35,10 +35,18 @@ describe('the rail gun’s bolts', () => {
       frame(player({ ...RAILED, zapping: true }));
       expect(zaps()).toHaveLength(1);
     }
-    // The own is heard as the looped buzz, not as crackles.
-    expect(ids()).toEqual([]);
+    // The own is heard as the looped growl, not as crackles: a thunder crack as it goes out, then
+    // snaps at random over the growl (the user, 2026-12-12), and its tail as it is let go.
+    expect(ids()[0]).toBe(SOUND.TESLA_CRACK);
+    expect(ids().slice(1).length).toBeGreaterThan(1);
+    expect(
+      ids()
+        .slice(1)
+        .every(id => id == SOUND.TESLA_SNAP),
+    ).toBe(true);
     frame(player({ ...RAILED, zapping: false }));
     expect(zaps()).toHaveLength(0);
+    expect(ids().at(-1)).toBe(SOUND.TESLA_TAIL);
   });
 
   it('buzz in a loop while the own rail gun is in hand, up and down in pitch while the bolt goes out', () => {
@@ -55,17 +63,20 @@ describe('the rail gun’s bolts', () => {
     for (let k = 0; k < 60; k++) {
       combat.frame(
         VIEW,
-        player({ ...RAILED, zapping: k >= 10 }),
+        player({ ...RAILED, zapping: k >= 10, heat: Math.max(0, k - 10) }),
         [],
         0,
         1 / 60,
         1000 + (k * 1000) / 60,
       );
     }
-    const [hum, buzz] = [loops.get(SOUND.HUM)!, loops.get(SOUND.BUZZ)!];
+    const [hum, buzz, snarl] = [SOUND.HUM, SOUND.BUZZ, SOUND.TESLA_SNARL].map(id => loops.get(id)!);
     expect(hum.every(s => s.v > 0)).toBe(true);
     expect(buzz.slice(0, 10).every(s => s.v == 0)).toBe(true);
     expect(buzz.slice(10).every(s => s.v > 0)).toBe(true);
+    // The snarl comes in as the gun heats (here with no foe to grip), louder each frame.
+    expect(snarl.slice(0, 10).every(s => s.v == 0)).toBe(true);
+    expect(snarl.at(-1)!.v).toBeGreaterThan(snarl[11].v);
     const rates = buzz.slice(10).map(s => s.r);
     expect(Math.max(...rates)).toBeGreaterThan(1.2);
     expect(Math.min(...rates)).toBeLessThan(0.8);
@@ -133,10 +144,15 @@ describe('the rail gun’s bolts', () => {
     frame(me, [player({ id: 4, x: 3, z: -2, ...RAILED, zapping: true })]);
     expect(zaps()).toHaveLength(1);
     expect(zaps()[0].b[2]).toBeCloseTo(-20, 3);
-    expect(ids()).toEqual([SOUND.RAIL]);
-    expect(audio.play.mock.calls[0][1]).toEqual([3, expect.any(Number), -2]);
+    // His bolt's thunder crack as it goes out (the user, 2026-12-12), then its crackle, where he is.
+    expect(ids()).toEqual([SOUND.TESLA_CRACK, SOUND.RAIL]);
+    for (const c of audio.play.mock.calls) {
+      expect(c[1]).toEqual([3, expect.any(Number), -2]);
+    }
     frame(me, [player({ id: 4, x: 3, z: -2, ...RAILED, zapping: false })]);
     expect(zaps()).toHaveLength(0);
+    expect(ids().at(-1)).toBe(SOUND.TESLA_TAIL);
+    expect(audio.play.mock.calls.at(-1)![1]).toEqual([3, expect.any(Number), -2]);
   });
 });
 

@@ -35,6 +35,8 @@ export interface Body {
   spun(): number;
   /** Where the own head's tilt looking down carries the render camera from the simulation's eye, metres in the world (headOf()). */
   head(): Vec3;
+  /** How strongly the own Tesla bolt holds its target, 0 to 1 (Tracer.held()): the gun fights the hands harder. */
+  grip(k: number): void;
   /** The katana in hand just struck a ball back: it snaps into the parry (DEFLECT, katana.ts) and eases back. */
   parried(): void;
   /** The ninja's own kusarigama's chain this frame, if it is out (Tracer.chain()). */

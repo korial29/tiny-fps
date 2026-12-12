@@ -48,7 +48,7 @@ export const animate = (
   dt: number,
   world?: World,
   tracer?: Pick<Tracer, 'shock' | 'spit'> &
-    Partial<Pick<Tracer, 'gore' | 'chain' | 'pulled' | 'shocked'>>,
+    Partial<Pick<Tracer, 'gore' | 'chain' | 'pulled' | 'shocked' | 'held'>>,
   rovers?: Rover[],
   builds?: ReadonlyMap<number, number>,
   looks?: ReadonlyMap<number, Choice>,
@@ -162,6 +162,7 @@ export const animate = (
         r.curls[i] += (PUSH_CURL - r.curls[i]) * push;
       }
       r.shock = p.down ? 0 : Math.max(tracer?.shocked?.(p.id) ?? 0, (r.shock ?? 0) - dt / FADE);
+      r.zapHeld = tracer?.held?.(p.id) ?? 0;
       r.blow = thrown(p, xeno) > 0 ? blowOf(p, xeno) : r.blow;
       r.flinch = Math.max(r.flinch - dt / FLINCH[0], 0);
       // A glory kill: the two locked, a xenomorph and its prey; after it, it slides off him. Or the

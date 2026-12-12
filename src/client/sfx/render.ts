@@ -21,6 +21,7 @@ export const LOOPED: number[] = [
   SOUND.STATIC,
   SOUND.HUNTER_SEEK,
   SOUND.SWIM,
+  SOUND.TESLA_SNARL,
 ];
 
 /**

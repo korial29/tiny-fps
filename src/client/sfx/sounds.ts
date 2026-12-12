@@ -39,7 +39,7 @@ export const SOUND = {
   RAIL: 28,
   /** The rail gun in hand: a soft electric hum, looped, louder while its bolt goes out. */
   HUM: 29,
-  /** The rail gun's bolt as its holder hears it: an electric buzz, looped, its pitch swung up and down by the player. */
+  /** The rail gun's bolt as its holder hears it: a deep electric growl, looped, its pitch swung up and down by the player. */
   BUZZ: 30,
   /**
    * The swaps (gun.ts CUES): the gun's battery let go and sliding out, the new one clicked home;
@@ -282,4 +282,14 @@ export const SOUND = {
   IMPACT_GLASS: 145,
   IMPACT_SOFT: 146,
   IMPACT_SAND: 147,
+  /**
+   * The Tesla gun as powerful lightning (layers/tesla.ts; the user, 2026-12-12): a thunder crack as
+   * its bolt goes out, a snarl looped over the buzz as it grips and heats, a snap over them at
+   * random, a clack as it grips a foe, and a hiss and a rumble as it is let go.
+   */
+  TESLA_CRACK: 148,
+  TESLA_SNARL: 149,
+  TESLA_SNAP: 150,
+  TESLA_CLACK: 151,
+  TESLA_TAIL: 152,
 } as const;

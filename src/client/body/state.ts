@@ -62,6 +62,8 @@ export interface BodyState {
   };
   /** The kick of the last shot, 0 to 1, and how much of the right hand's pose the gun and the katana take, as of the last pose(). */
   kick: number;
+  /** How strongly the own Tesla bolt holds its target, 0 to 1 (Body.grip()). */
+  held: number;
   hold: number;
   grasp: number;
   wide: number;
@@ -182,6 +184,7 @@ export const createState = (world?: World): BodyState => {
       swim: 0,
     },
     kick: 0,
+    held: 0,
     hold: 0,
     grasp: 0,
     wide: WIDE,

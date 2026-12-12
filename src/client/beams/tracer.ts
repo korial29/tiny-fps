@@ -9,6 +9,7 @@ import type { Melt } from '../melt';
 import { LIGHT } from '../render/lights';
 import type { Light } from '../render/lights';
 import type { Vec3 } from '../mesh';
+import type { Zap } from '../tesla/types';
 import {
   FLASH,
   SPLASH,
@@ -53,6 +54,7 @@ import { createFlakFx } from './flak';
 import { paint } from './paint';
 import { glows as shine } from '../tesla/victims';
 import type { Victim } from '../tesla/victims';
+import { createAges, zapLights } from '../tesla/zaps';
 import { LEHMER, lehmer } from '../../shared/maths/rng';
 
 export const createTracer = (): Tracer => {
@@ -64,8 +66,11 @@ export const createTracer = (): Tracer => {
   let sparks: Spark[] = [];
   let bolts: Bolt[] = [];
   let balls: Orb[] = [];
-  let zaps: { a: Vec3; b: Vec3; k?: number; on?: number }[] = [];
+  let zaps: Zap[] = [];
   let shocks: Victim[] = [];
+  /** How long each bolt has been out (tesla/zaps.ts), and the last frame's step. */
+  const ages = createAges();
+  let step = 0;
   let hot: { p: Vec3; k: number }[] = [];
   let rays: { p: Vec3; age: number; from?: Vec3 }[] = [];
   let lasers: { a: Vec3; b: Vec3; age: number }[] = [];
@@ -113,8 +118,18 @@ export const createTracer = (): Tracer => {
     },
     lightning(list) {
       zaps = list;
-      list.forEach(({ b, k = 0 }) => rnd() > 0.4 && spray(b, 2 + Math.round(3 * k), 3 + 2 * k));
+      ages(list, step);
+      // Sparks spray where it ends, more as it holds, and where a branch strikes.
+      for (const { b, k = 0, strike } of list) {
+        if (rnd() > 0.2) {
+          spray(b, 3 + Math.round(4 * k), 3.5 + 2.5 * k);
+        }
+        if (strike && rnd() > 0) {
+          spray(strike.p, 2, 2.5);
+        }
+      }
     },
+    held: id => zaps.find(z => z.id === id)?.k ?? 0,
     electrify(list) {
       shocks = list;
     },
@@ -237,6 +252,7 @@ export const createTracer = (): Tracer => {
     thick: () => clouds.thick(),
     update(dt) {
       clock += dt;
+      step = dt;
       clouds.update(dt);
       rockets.update(dt);
       flak.update(dt);
@@ -322,11 +338,9 @@ export const createTracer = (): Tracer => {
         ...rockets.lights(seen),
         ...flak.lights(),
         ...bolts.slice(-2).map(b => point(b.m, 3, 0.8 * (1 - b.age / BOLT), [0.3, 0.7, 1.3])),
-        // A bolt that holds a body lights it as a victim (tesla/).
-        ...zaps
-          .filter(z => z.on === undefined)
-          .slice(0, 2)
-          .map(z => point(z.b, 6, 1.6, [0.7, 0.5, 1.8])),
+        // Each bolt's muzzle, and where one that holds no body ends: one that holds a body lights
+        // it as a victim (tesla/).
+        ...zapLights(zaps, clock),
         ...shine(shocks, seen, clock),
         ...glows
           .slice(-4)

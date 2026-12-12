@@ -163,11 +163,15 @@ export const GAME: Voice[][] = [
     [2, 120, 0, 0.001, 2.1, 0.001, 0, 1, 0, 1, 0.25],
     [3, 3000, 0, 0.001, 2.1, 0.001, 0.4, 0.2, 0, 1, 0.15],
   ],
-  // BUZZ: a saw and a square at 110 and 113 Hz, beating, and a fizz of held noise; held, to loop.
+  // BUZZ, the Tesla gun's bolt held (the user, 2026-12-12: powerful lightning, from 110 Hz): a deep
+  // growl, a saw at 55 Hz and a square 1.5 Hz off it beating, tanh rounding their sum's tops,
+  // its octave as a sine for small speakers, and a fizz of held noise; held, to loop. TESLA_SNARL
+  // is faded in over it as the bolt grips and the gun heats.
   [
-    [1, 110, 0, 0.001, 2.1, 0.001, 0, 0.5, 0, 1, 0.35],
-    [0, 113, 0, 0.001, 2.1, 0.001, 0, 0.3, 0, 1, 0.22],
-    [3, 4000, 0, 0.001, 2.1, 0.001, 0.6, 0.25, 0, 1, 0.18],
+    [1, 55, 0, 0.001, 2.1, 0.001, 0.03, 0.45, 0, 1, 0.45],
+    [0, 56.5, 0, 0.001, 2.1, 0.001, 0, 0.3, 0, 1, 0.28],
+    [2, 110, 0, 0.001, 2.1, 0.001, 0, 1, 0, 1, 0.2],
+    [3, 4000, 0, 0.001, 2.1, 0.001, 0.6, 0.25, 0, 1, 0.2],
   ],
   // EJECT: the latch, a falling square chip; the cell's hiss sliding out; its light dying, a sine falling.
   [

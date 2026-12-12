@@ -570,6 +570,7 @@ describe('shape', () => {
       'glare',
       'hand',
       'heave',
+      'held',
       'hurt',
       'jolt',
       'kick',
@@ -755,20 +756,32 @@ describe('the fists', () => {
 });
 
 describe('the rail gun’s bolt', () => {
-  const jolt = (over: Partial<PlayerState>) => {
+  /** The most roll and field of view over half a second of the bolt, and the most pitch and yaw. */
+  const jolt = (over: Partial<PlayerState>, held = 0) => {
     const fx = createEffects();
-    let most = 0;
+    fx.held = held;
+    let [most, fov, look] = [0, 0, 0];
     for (let t = 0; t < 0.5; t += DT) {
       fx.update(me(over), 0, DT);
-      most = Math.max(most, Math.abs(fx.pitch));
+      most = Math.max(most, Math.abs(fx.roll));
+      fov = Math.max(fov, fx.fov);
+      look = Math.max(look, Math.abs(fx.pitch), Math.abs(fx.yaw));
     }
-    return most;
+    return { most, fov, look };
   };
 
-  it('jolts the view while it goes out, harder as the gun heats, and not when it does not', () => {
-    expect(jolt({})).toBe(0);
-    expect(jolt({ zapping: true })).toBeGreaterThan(0.004);
-    expect(jolt({ zapping: true, heat: 110 })).toBeGreaterThan(jolt({ zapping: true }) * 1.5);
+  it('jolts the roll and the field of view while it goes out, harder as the gun heats and as it holds, and not when it does not', () => {
+    expect(jolt({}).most).toBe(0);
+    expect(jolt({ zapping: true }).most).toBeGreaterThan(0.004);
+    expect(jolt({ zapping: true }).fov).toBeGreaterThan(0.3);
+    expect(jolt({ zapping: true, heat: 110 }).most).toBeGreaterThan(
+      jolt({ zapping: true }).most * 1.5,
+    );
+    expect(jolt({ zapping: true }, 1).most).toBeGreaterThan(jolt({ zapping: true }).most * 1.5);
+  });
+
+  it('never turns the look: the crosshair stays on the aim (the user, 2026-12-12)', () => {
+    expect(jolt({ zapping: true, heat: 110 }, 1).look).toBe(0);
   });
 });
 

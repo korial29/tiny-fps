@@ -27,6 +27,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   const { me, others, seat, dt, hit, eye, driving, rovers } = fr;
   // The bob goes with the legs as last drawn.
   // Seated, the move keys are the rover's: no strafe leans the view.
+  fx.held = me ? tracer.held(me.id) : 0;
   fx.update(me, seat ? 0 : ctl.keys, dt, hit, body.phase, [ctl.yaw, ctl.pitch]);
   hud.hurt(fx.hurt);
   // The damage arcs turn with the eased eye and the look; a down or absent player has none.
@@ -97,6 +98,7 @@ export const animate = (s: Match, fr: Frame) => {
   const { me, dt, width, height, hit, others, seat, rovers, driving } = fr;
   const foe = rival(fr);
   const size = foe && me && arms.sizeOf(me, hunter);
+  body.grip(fx.held);
   body.update(me, dt, fx.kick, width / (height || 1), foe, size);
   // The steps sound as the drawn feet land: the own body's now, the others' as last drawn.
   foley.me(me, hit, body.steps);

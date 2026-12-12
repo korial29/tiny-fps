@@ -18,6 +18,7 @@ import { discharged } from '../tesla/ring';
 import type { Melt } from '../melt';
 
 import type { Vec3 } from '../mesh';
+import type { Zap } from '../tesla/types';
 import type { Out } from '../verts';
 import {
   FLASH,
@@ -67,7 +68,7 @@ export interface Scene {
   sparks: Spark[];
   bolts: Bolt[];
   balls: Orb[];
-  zaps: { a: Vec3; b: Vec3; k?: number }[];
+  zaps: Zap[];
   hot: { p: Vec3; k: number }[];
   rays: { p: Vec3; age: number; from?: Vec3 }[];
   lasers: { a: Vec3; b: Vec3; age: number }[];
@@ -350,8 +351,8 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
   for (const m of melts) {
     drawMelt(out, m);
   }
-  for (const { a, b, k = 0 } of zaps) {
-    zap(out, a, b, k, eye, rnd);
+  for (const z of zaps) {
+    zap(out, z, eye, rnd);
   }
   for (const { a, m, b, age, wide } of bolts) {
     const k = (1 - age / BOLT) * (wide ? wide * far(eye, m, 1) : 1);

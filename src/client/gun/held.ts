@@ -28,6 +28,7 @@ import { drawLauncher } from './rocket/draw';
 import { hunterGun, kindOf } from './kinds';
 import { clamp } from '../../shared/maths/clamp';
 import { EMBER } from './paint';
+import { crawl } from './crawl';
 import { RAIL_MUZZLE, SLOTS, axisY, insulators, railgun } from './railgun';
 import {
   BROUGHT,
@@ -65,6 +66,8 @@ export interface Lit {
   cells?: number[];
   heat?: number;
   hot?: boolean;
+  /** How hard the Tesla gun's bolt strains it (tesla/tremor.ts strainOf()): arcs crawl over its coils; 0 with no bolt out. */
+  zap?: number;
   /** The laser rifle's grenades left, shown under its rounds; none shown when absent. */
   nades?: number;
   /** How far the thumb has its button in, 0 to 1. */
@@ -117,6 +120,7 @@ export const held = (
     cells = [1, 1, 1],
     heat = 0,
     hot = false,
+    zap = 0,
     press = 0,
     tune = 0,
     nades,
@@ -269,6 +273,10 @@ export const held = (
   }
   if (rail && light > 0.98 && swap < 0 && !hot) {
     place(out, arc(t), at, ax, [0, 0, 0], k);
+    // Its bolt out, arcs crawl over its coils (crawl.ts).
+    if (zap > 0) {
+      place(out, crawl(t, zap), at, ax, [0, 0, 0], k);
+    }
   }
   if (ammo !== undefined && w == 3) {
     place(out, scope(ammo, digits && light > 0.5, nades), at, ax, [0, 0, 0], k);

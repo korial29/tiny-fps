@@ -16,6 +16,24 @@ export const GUN_STOP = 0.06;
 export const CRACKLE = 0.09;
 /** A bolt's buzz goes up and down 1.6 times a second, by 35 % of its pitch either way. */
 export const WAIL = [1.6, 0.35];
+/**
+ * The Tesla gun as powerful lightning (the user, 2026-12-12). Its rage, 0 to 1, from the bolt's
+ * grip on its foe and the gun's heat (of HEAT_MAX): their weights. The snarl is faded in by it, the
+ * growl turned up and a little higher, the snaps come thicker and louder.
+ */
+export const RAGE = [0.7, 0.4];
+/**
+ * The own bolt's loops by its rage: the growl's (BUZZ) fader calm then raging, the snarl's raging
+ * (none calm), and how much higher both go raging. About the old buzz with its crackle calm, 5 dB over it raging.
+ * Both also swell and ebb with the wail's swing, by `sway` of their level either way (the user,
+ * 2026-12-12: the old buzz's undulation stays clearly heard, at full rage too).
+ */
+export const GROWL = { buzz: [0.6, 0.8], snarl: 0.6, rise: 0.3, sway: 0.35 };
+/** The own bolt's random snaps: seconds between two, calm then raging (times 0.5 to 1.5), and their dB. */
+// The user, 2026-12-12: clearly louder, from -12 and -5 dB.
+export const SNAPS = { every: [0.3, 0.06], db: [-3, 1] };
+/** dB of the bolt's crack as it goes out, clack as it grips a foe and tail as it is let go: the own, then an other's where he is. */
+export const TESLA_DB = { crack: [-2, -0.5], clack: [-3, -2], tail: [-3, -2] };
 
 /** A heavy release's swish is told by its cut plus this. */
 export const HEAVY_CUE = 8;

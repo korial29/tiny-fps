@@ -1,6 +1,7 @@
 // One frame of the combat (Combat.frame()): its stages, in order.
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
+import type { Zap } from '../../tesla/types';
 import { arms } from '../../weapons/kit';
 import type { CombatState } from '../state';
 import type { View } from '../types';
@@ -34,7 +35,7 @@ export const frameCombat = (
   s.thrown = [];
   s.cuts = [];
   // The rail guns' bolts: the own from its muzzle, the others' from theirs.
-  const zaps: { a: Vec3; b: Vec3; k?: number; on?: number }[] = [];
+  const zaps: Zap[] = [];
   if (from && me?.zapping && !(s.hunter(me.id) && me.railed)) {
     s.cues.zap(zaps, me, from, dt, now);
   }

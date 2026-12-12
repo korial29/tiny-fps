@@ -92,6 +92,8 @@ export interface Runner {
   flinch: number;
   /** How hard the Tesla gun shocks him, 0 to 1, dying down once it lets go (tesla/). */
   shock?: number;
+  /** How strongly his Tesla bolt holds its target, 0 to 1 (Tracer.held()): his gun fights his arms harder (carry.ts). */
+  zapHeld?: number;
   /** His face (expression.ts), and the seconds it has yet to live through: soldier() moves it once drawn, where the head's turn is known. */
   face: Face;
   dt: number;

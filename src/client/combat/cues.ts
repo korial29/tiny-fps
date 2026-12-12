@@ -14,9 +14,22 @@ import type { Audio } from '../sfx/audio';
 import type { Balls } from './balls';
 import type { Tracer } from '../beams';
 import type { Vec3 } from '../mesh';
+import type { Zap } from '../tesla/types';
+import { strike } from '../tesla/strike';
+import { LEHMER, lehmer } from '../../shared/maths/rng';
 import { HARPOON_RACK } from '../hunter/harpoon/constants';
 import { SOUND } from '../sfx/sounds';
-import { RELOADS, CRACKLE, WAIL, HEAVY_CUE, FIST_CUE, WHOOSH, RAKE, SWISH } from './constants';
+import {
+  RELOADS,
+  CRACKLE,
+  TESLA_DB,
+  WAIL,
+  HEAVY_CUE,
+  FIST_CUE,
+  WHOOSH,
+  RAKE,
+  SWISH,
+} from './constants';
 import { voiceOf } from './events';
 import type { Blade } from './types';
 import { arms } from '../weapons/kit';
@@ -148,6 +161,9 @@ export const createCues = (
   /** Everyone this frame, and each bolt's hold on its target as drawn here: the host's own deals the damage. */
   let runners: PlayerState[] = [];
   const links = new Map<number, Link>();
+  /** The bolts' own numbers, in [-1, 1): where their branches strike (tesla/strike.ts). */
+  const next = lehmer(11);
+  const rnd = () => (next() / LEHMER) * 2 - 1;
   /** How strong the bolt of player `id` was last drawn, 0 to 1. */
   const grip = (id: number) => {
     const l = links.get(id);
@@ -157,28 +173,30 @@ export const createCues = (
    * The bolt of `p` this frame, from `from` to the first enemy or wall, swelling as it holds him. An other's, at `at`, crackles every CRACKLE seconds, up
    * and down in pitch as the own buzz goes; the own is the buzz.
    */
-  const zap = (
-    list: { a: Vec3; b: Vec3; k?: number; on?: number }[],
-    p: PlayerState,
-    from: Vec3,
-    dt: number,
-    now: number,
-    at?: Vec3,
-  ) => {
+  const zap = (list: Zap[], p: PlayerState, from: Vec3, dt: number, now: number, at?: Vec3) => {
     const side = team(p.id);
     const foes = runners.filter(q => q.id !== p.id && !q.down && team(q.id) !== side);
-    const { o, d, t, hit } = beam(world, p, foes);
+    const { o, d, t, hit, at: on } = beam(world, p, foes);
     const tick = (now / 1000) * TICK_HZ;
     if (hit) {
-      links.set(p.id, hold(links.get(p.id), hit.id, tick, dt * TICK_HZ));
+      const l = hold(links.get(p.id), hit.id, tick, dt * TICK_HZ);
+      links.set(p.id, l);
+      // A new hold (none, another foe, or this one found again past LINK_GRACE): the clack of its grip.
+      if (!l.held) {
+        audio.play(SOUND.TESLA_CLACK, at, TESLA_DB.clack[at ? 1 : 0], rate());
+      }
     } else if (tick - (links.get(p.id)?.at ?? tick) > LINK_GRACE) {
       links.delete(p.id);
     }
+    // On the foe it holds, bending to him when he is only near the look (rail.ts).
+    const b = on ?? (o.map((v, i) => v + d[i] * t) as Vec3);
     list.push({
       a: from,
-      b: o.map((v, i) => v + d[i] * t) as Vec3,
+      b,
       k: hit && grip(p.id),
       on: hit?.id,
+      id: p.id,
+      strike: strike(world, from, b, rnd),
     });
     if (!at) {
       return;
@@ -188,6 +206,26 @@ export const createCues = (
     if (left <= 0) {
       audio.play(SOUND.RAIL, at, -3.1, wail(now));
     }
+  };
+  /** The players whose bolt went out at their last bolt(). */
+  const arcing = new Set<number>();
+  /**
+   * The bolt of player `id` going out (`on`) or not this frame, heard at `at` (the own when not
+   * given): a thunder crack as it starts, the ozone's hiss and a rumble as it stops.
+   */
+  const bolt = (id: number, on: boolean, at?: Vec3) => {
+    if (on == arcing.has(id)) {
+      return;
+    }
+    if (on) {
+      arcing.add(id);
+    } else {
+      arcing.delete(id);
+    }
+    const [sound, level] = on
+      ? [SOUND.TESLA_CRACK, TESLA_DB.crack]
+      : [SOUND.TESLA_TAIL, TESLA_DB.tail];
+    audio.play(sound, at, level[at ? 1 : 0], rate());
   };
   /** The swish of the cut `c`, at `at`; a heavy release's (c + HEAVY_CUE) louder and much deeper. */
   const swish = (c: number, at?: Vec3, isHunter = false) => {
@@ -338,6 +376,7 @@ export const createCues = (
     discharge,
     thump,
     zap,
+    bolt,
     grip,
     wail,
     swish,

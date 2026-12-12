@@ -86,11 +86,13 @@ describe('the bump (2026-12-11, the user)', () => {
     // To the end of the stumble, the hands still stopped.
     hold(m, m.bob, FIRE, STUMBLE_TICKS);
     expect(bob).toMatchObject({ stun: 0, bump: false });
-    // Then FIRE held charges, the katana comes to hand and swings, a reload starts.
+    // Then FIRE held fires at once and charges, and let go it sends the charged shot (a second
+    // one); the katana comes to hand and swings, a reload starts.
+    expect(bob.shots).toBe((shots + 1) & 255);
     hold(m, m.bob, FIRE, 3);
     expect(bob.charge).toBeGreaterThan(0);
     hold(m, m.bob, 0, 1);
-    expect(bob.shots).toBe((shots + 1) & 255);
+    expect(bob.shots).toBe((shots + 2) & 255);
     hold(m, m.bob, BLADE | FIRE, 2);
     expect(bob.wield).toBe(true);
     expect(bob.swing).toBeGreaterThan(0);
@@ -103,6 +105,8 @@ describe('the bump (2026-12-11, the user)', () => {
     m.ticks(SNAP_EVERY);
     hold(m, m.bob, FIRE, 5);
     expect(m.state(m.bob).charge).toBeGreaterThan(0);
+    // The press fired its shot; the charge under way is what the bump drops.
+    const shots = m.state(m.bob).shots;
     expect(
       until(
         () => m.state(m.bob).stun > 0,
@@ -113,9 +117,9 @@ describe('the bump (2026-12-11, the user)', () => {
       ),
     ).toBe(true);
     m.send(m.bob, 0);
-    // Let go while it runs: the charge is gone, nothing fires.
+    // Let go while it runs: the charge is gone, nothing more fires.
     expect(m.state(m.bob).charge).toBe(0);
-    expect(m.state(m.bob).shots).toBe(0);
+    expect(m.state(m.bob).shots).toBe(shots);
   });
 
   it('leaves a carrier to the tackle, and a teammate alone', () => {

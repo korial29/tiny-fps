@@ -114,15 +114,17 @@ describe('loading and launching', () => {
   });
 
   it('drops what is loaded, unspent, on a switch of weapon and when the match is over', () => {
-    for (const [keys, armed] of [
-      [FIRE, true],
-      [ROCKET | FIRE, false],
+    // A switch to the pistol with FIRE held fires its press (shots 1, 2026-12-12): the rockets
+    // are still dropped.
+    for (const [keys, armed, shots] of [
+      [FIRE, true, 1],
+      [ROCKET | FIRE, false, 0],
     ] as const) {
       const p = man({ ammo: AMMO_MAX, mag: 9 });
       hold(p, ROCKET_LOAD + 1, ROCKET | FIRE);
       expect(p.tubes).toBe(2);
       hold(p, 1, keys, armed);
-      expect(p).toMatchObject({ rockets: ROCKET_MAX, tubes: 0, volley: 0, loading: 0, shots: 0 });
+      expect(p).toMatchObject({ rockets: ROCKET_MAX, tubes: 0, volley: 0, loading: 0, shots });
     }
   });
 

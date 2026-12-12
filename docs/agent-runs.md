@@ -26,3 +26,4 @@ Findings so far: medium effort matched high at 40 % of the tokens on the
 shoulders; `sculpt-loop` suits a tweak held by numbers, not a shape to build
 (the abs).
 | 2026-12-12 | Xeno abs smoothing: rectus as two smooth columns out of the skin, then packed close (user feedback mid-run) | sculptor alone | opus / medium | about 3M in, 40k out (about 60 calls; agent-cost.py did not list this run) | 12 min | 2 | ? |
+| 2026-12-12 | Xeno hips: thighs' tops flared into marked hips, fibre grooves down the thighs | sculptor alone (same agent as the abs) | opus / medium | about 2M in, 20k out (about 35 calls; agent-cost.py did not list this run) | 10 min | 1 | ? |

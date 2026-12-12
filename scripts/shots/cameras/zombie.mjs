@@ -14,14 +14,14 @@ export default {
   },
   defaults: ['threeq'],
   scenes: {
-    // A swipe of its claws (the xenomorph's, its kit's), from the reset.
+    // A swipe of its claws (the xenomorph's, its kit's), from the reset: half a second at 60 fps
+    // (scenes take no `fps`).
     swipe: {
       cams: 'threeq',
-      frames: '8',
-      fps: '15',
+      frames: '30',
       warmup: '1',
       speed: '0',
-      keys: 'FIRE:0.2-0.3',
+      keys: 'FIRE:0.05-0.15',
     },
   },
 };

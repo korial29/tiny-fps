@@ -30,8 +30,8 @@ export const renderFrames = async (browser, base, target, camName, opts, attempt
     console.error(`${camName}: Chrome restarted mid-sequence, shooting it again`);
     return renderFrames(browser, base, target, camName, opts, attempt + 1);
   };
-  if (target.kind !== 'model' && target.kind !== 'map') {
-    throw new Error('motion is for the character and map targets');
+  if (!['model', 'map', 'scene'].includes(target.kind)) {
+    throw new Error('motion is for the character, map and scene targets');
   }
   const cam = JSON.stringify(target.cams[camName]);
   await browser.load(pageUrl(base, target, size, set, keys));

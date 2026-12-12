@@ -9,6 +9,9 @@
 //               `keys` plays a key script on the spot with the real weapon step (src/shared/gun.ts):
 //               [[KEY name, from s, to s], ...] from the reset, held over that span, as a weapon's
 //               cycle (["FIRE", 1, 2.5] draws a bow, holds it and looses at 2.5 s).
+//               `zap` { foe }: a foe (another team's marine) that many metres ahead of the runner, and
+//               while the runner's `zapping` is set his Tesla gun's bolt on him as a match draws it
+//               (the tracer, its lights, the hold growing over LINK_RAMP ticks, a branch's strike).
 //
 // window.shots:
 //   reset(set?, speed?)       the runner back at his place; `speed` m/s makes him run on (0: on the spot)
@@ -50,6 +53,11 @@ import { createSway } from '../src/client/play/sway/sway';
 import { createEffects } from '../src/client/play/effects';
 import { tumbling } from '../src/client/ninja/bomb/fuse';
 import { createRocketFx } from '../src/client/rocket/fx';
+import { createTracer } from '../src/client/beams';
+import { basis } from '../src/client/mesh';
+import { beam } from '../src/shared/rail';
+import { LINK_RAMP } from '../src/shared/tesla/link';
+import { LEHMER, lehmer } from '../src/shared/maths/rng';
 
 type Vec3 = [number, number, number];
 type Cam =
@@ -89,6 +97,7 @@ type Config = {
   h?: number;
   move?: string;
   keys?: [keyof typeof KEY, number, number][];
+  zap?: { foe: number };
 };
 
 await Promise.all([loadClasses(), loadWeapons()]);
@@ -155,6 +164,21 @@ let feel = createEffects();
 let stunned = 0;
 /** His own body, for a first-person camera, made at the first. */
 let own: ReturnType<typeof arms.createBody> | undefined;
+/** The `zap` scene's foe, the tracer that draws the bolt, and the seconds the bolt has been out. */
+const foeId = 3;
+let foe: PlayerState | undefined;
+let tracer = createTracer();
+let zapped = 0;
+/**
+ * The branch's strike (tesla/strike.ts) where the tree has it: a reference built from before it
+ * has none, and draws the bolt without.
+ */
+type Strike = (w: typeof world, a: Vec3, b: Vec3, rnd: () => number) => unknown;
+const striking = Object.values(
+  import.meta.glob<{ strike: Strike }>('../src/client/tesla/strike.ts', { eager: true }),
+)[0]?.strike;
+const strikeNext = lehmer(11);
+const strikeRnd = () => (strikeNext() / LEHMER) * 2 - 1;
 const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   [turnedYaw, turnedPitch, since, sway, elapsed] = [0, 0, 0, createSway(), 0];
   [feel, stunned] = [createEffects(), 0];
@@ -184,7 +208,31 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   if (cfg.keys) {
     [tick, frames] = [0, 0];
   }
-  rd.wear(new Map([[id, body]]), new Map([[id, { role, body }]]));
+  [tracer, zapped] = [createTracer(), 0];
+  foe = cfg.zap
+    ? ({
+        ...STILL,
+        ...spawn(foeId, world, 1, 0, KITS[ROLE.MARINE]),
+        id: foeId,
+        x: me.x - Math.sin(me.yaw) * cfg.zap.foe,
+        y: me.y,
+        z: me.z - Math.cos(me.yaw) * cfg.zap.foe,
+        yaw: me.yaw + Math.PI,
+        pitch: 0,
+        ...{ vx: 0, vy: 0, vz: 0, ammo: -1, wield: false, railed: false, blade: false },
+        ground: true,
+      } as PlayerState)
+    : undefined;
+  rd.wear(
+    new Map([
+      [id, body],
+      [foeId, 0],
+    ]),
+    new Map([
+      [id, { role, body }],
+      [foeId, { role: ROLE.MARINE, body: 0 }],
+    ]),
+  );
   // A fresh body per reset, worn as net.ts wears the player's own (his build, ninja, xeno, hunter):
   // otherwise a first-person view draws the marine's hands and gun whatever the role and set ask.
   own = arms.createBody(world);
@@ -192,7 +240,32 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
 };
 reset(cfg.set);
 
-const colors = new Map([[id, color]]);
+const colors = new Map([
+  [id, color],
+  [foeId, '#3b6be2'],
+]);
+/**
+ * The `zap` scene's frame: the bolt from the muzzle `a` to where beam() ends on the foe, held
+ * harder over LINK_RAMP ticks from its start, his shock, and the hold told to the own body and
+ * the camera's feel as a match tells them.
+ */
+const zapFrame = (a: Vec3) => {
+  if (!me || !foe) {
+    return;
+  }
+  tracer.update(dt);
+  zapped = me.zapping ? zapped + dt : 0;
+  const k = Math.min(1, (zapped * TICK_HZ) / LINK_RAMP);
+  const r = beam(world, me, [foe]) as { o: Vec3; d: Vec3; t: number; at?: Vec3 };
+  const b = r.at ?? ([0, 1, 2].map(i => r.o[i] + r.d[i] * r.t) as Vec3);
+  const zaps = me.zapping
+    ? [{ a, b, k, on: foeId, id, strike: striking?.(world, a, b, strikeRnd) as never }]
+    : [];
+  tracer.lightning(zaps);
+  tracer.electrify(arms.victims([foe], zaps));
+  (own as { grip?: (k: number) => void } | undefined)?.grip?.(me.zapping ? k : 0);
+  (feel as { held?: number }).held = me.zapping ? k : 0;
+};
 /** The runner a frame on: a played move by the physics' ticks up to the frame's time, else straight on. */
 const advance = () => {
   if (!me) {
@@ -323,6 +396,7 @@ const step = (cam: Cam & Fly) => {
       feel.update(me, 0, dt, undefined, own.phase, [look, pitch]);
       eye[1] += feel.dy;
       [look, pitch, roll] = [look + feel.yaw, pitch + feel.pitch, feel.roll];
+      fov += feel.fov;
     }
     // The eye turned alone: the body is drawn at the look plus `hand`, so it takes the turn back.
     const [ay, ap] = (cam.fp.aim ?? [0, 0]).map(d => (d * Math.PI) / 180);
@@ -335,17 +409,31 @@ const step = (cam: Cam & Fly) => {
     fov = cam.fov;
   }
   const first = 'fp' in cam;
+  if (cfg.zap && me) {
+    // The own muzzle as the match has it (combat/events.ts muzzleOf()): from the camera's space in
+    // first person; the drawn runner's gun's tip in third (the last frame's, as a match reads it).
+    let a: Vec3 = [me.x, me.y + eyeHeight(me), me.z];
+    if (first && own) {
+      const [r, u, f] = basis(look, pitch);
+      const m = own.muzzle();
+      a = [0, 1, 2].map(i => eye[i] + r[i] * m[0] + u[i] * m[1] + f[i] * m[2]) as Vec3;
+    } else {
+      const d = rd.muzzle(id);
+      a = d ? [me.x + d[0], me.y + d[1], me.z + d[2]] : a;
+    }
+    zapFrame(a);
+  }
   rd.frame(
     eye,
     look,
     pitch,
-    me && !first ? [me] : [],
+    [...(me && !first ? [me] : []), ...(foe ? [foe] : [])],
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
-    [],
+    cfg.zap ? tracer.lights() : [],
     first ? own : undefined,
     undefined,
-    cam.fly && me ? (flying(cam.fly) as never) : undefined,
+    cam.fly && me ? (flying(cam.fly) as never) : cfg.zap ? tracer : undefined,
     undefined,
     undefined,
     undefined,

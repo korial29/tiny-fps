@@ -4,7 +4,9 @@
 // Parameters:
 //   cfg={...}   JSON: { map, role, body, color, set, w, h, move, kind }. `kind` (crawler, zombie)
 //               draws the runner as survival draws that kind (src/client/survival/crawler/);
-//               `latch` puts a crawler on his face from the reset, its lock running down. `role` puts one runner high over the map
+//               `latch` puts a crawler on his face from the reset, its lock running down; `feast`
+//               a xenomorph on him, a metre on his right: the first-person cameras then look as
+//               the victim's eyes do in a match (play/victim/). `role` puts one runner high over the map
 //               (as turntable.html); without it the map is drawn empty. `set` is PlayerState fields.
 //               `move` plays a pose-report move (src/client/pose/report/moves.ts) with the real
 //               physics in its yard, which is then the map drawn: a vault, a slide, a climb.
@@ -63,6 +65,7 @@ import { beam } from '../src/shared/rail';
 import { LINK_RAMP } from '../src/shared/tesla/link';
 import { LEHMER, lehmer } from '../src/shared/maths/rng';
 import { setKin } from '../src/client/survival/crawler/kin';
+import { createVictimCam, killerOf } from '../src/client/play/victim/victim';
 import { KIND } from '../src/shared/survival/crawler/data';
 import { GLORY_TICKS } from '../src/shared/constants/health';
 
@@ -109,6 +112,8 @@ type Config = {
   kind?: 'crawler' | 'zombie';
   /** A crawler latched on the runner's face from the reset (survival/crawler/grip.ts), its 2 s lock running. */
   latch?: boolean;
+  /** A xenomorph feasting on the runner from the reset, beside him on his right: its glory kill's lock running. */
+  feast?: boolean;
 };
 
 await Promise.all([loadClasses(), loadWeapons()]);
@@ -250,6 +255,7 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
     new Map([
       [id, { role, body }],
       [foeId, { role: ROLE.MARINE, body: 0 }],
+      ...(cfg.feast ? [[id + 1, { role: ROLE.XENO, body: 0 }] as const] : []),
     ]),
   );
   // A fresh body per reset, worn as net.ts wears the player's own (his build, ninja, xeno, hunter):
@@ -264,22 +270,50 @@ setKin([
   ...(cfg.kind ? [{ id, kind: cfg.kind === 'zombie' ? KIND.ZOMBIE : KIND.CRAWLER }] : []),
   ...(cfg.latch ? [{ id: LEECH, kind: KIND.CRAWLER }] : []),
 ] as never);
-/** The crawler on his face this frame, its lock counted down since the reset. */
-const leech = (): PlayerState[] =>
-  cfg.latch && me
+/** The lock of the crawler or the xenomorph on him, counted down since the reset. */
+const locked = () => Math.max(1, GLORY_TICKS - Math.round(elapsed * TICK_HZ));
+/** The crawler on his face this frame, or the xenomorph feasting on him, him locked with it. */
+const leech = (): PlayerState[] => {
+  if (cfg.feast && me) {
+    Object.assign(me, { lock: locked(), foe: LEECH });
+    // A metre on his right (his look at yaw 0 is -z), facing him.
+    return [
+      {
+        ...STILL,
+        ...spawn(LEECH, world, 0, 0, KITS[ROLE.XENO]),
+        id: LEECH,
+        x: me.x + 1,
+        y: me.y,
+        z: me.z,
+        yaw: -Math.PI / 2,
+        pitch: 0,
+        vx: 0,
+        vy: 0,
+        vz: 0,
+        ground: true,
+        lock: locked(),
+        foe: id,
+      } as PlayerState,
+    ];
+  }
+  return cfg.latch && me
     ? [
         {
           ...me,
           id: LEECH,
-          lock: Math.max(1, GLORY_TICKS - Math.round(elapsed * TICK_HZ)),
+          lock: locked(),
           foe: id,
         } as PlayerState,
       ]
     : [];
+};
+/** The victim's eyes on his killer (play/victim/), for cfg.feast. */
+const suffer = createVictimCam();
 
 const colors = new Map([
   [id, color],
   [foeId, '#3b6be2'],
+  [LEECH, '#ff3d4f'],
 ]);
 /**
  * The `zap` scene's frame: the bolt from the muzzle `a` to where beam() ends on the foe, held
@@ -456,6 +490,16 @@ const step = (cam: Cam & Fly) => {
     const [ay, ap] = (cam.fp.aim ?? [0, 0]).map(d => (d * Math.PI) / 180);
     posed = [look, pitch];
     [look, pitch, hand] = [look + ay, pitch + ap, [hand[0] - ay, hand[1] - ap, hand[2]]];
+    if (cfg.feast) {
+      const v = suffer.frame(
+        me,
+        killerOf(me, leech(), q => q === LEECH),
+        look,
+        pitch,
+        dt,
+      );
+      [look, pitch] = [v.yaw, v.pitch];
+    }
   } else {
     eye = cam.eye;
     const [dx, dy, dz] = [cam.at[0] - eye[0], cam.at[1] - eye[1], cam.at[2] - eye[2]];

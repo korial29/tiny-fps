@@ -147,13 +147,15 @@ export const soleRings = (s: number, lod = 1): Vec3[][] => {
   const end = ([z, h]: number[]): Vec3[] => [[0, floorAt(-z) + h, z]];
   return [
     end(FOOT_ENDS[0]),
-    ...rows.map(([z, top, cx, wm, wl, sm, sc, sl, skew]) =>
-      FOOT_CORNERS.map(([side, out, up]): Vec3 => {
+    ...rows.map(([z, top, cx, wm, wl, sm, sc, sl, skew, swell]) =>
+      FOOT_CORNERS.map(([side, out, up, ray]): Vec3 => {
         const base = side > 0 ? sm : side < 0 ? sl : sc;
         const back = side < 0 ? skew * out : 0;
+        // Over a metatarsal's head the skin swells; in the furrow between two it sinks half as much.
+        const lift = swell * (ray > 0 ? ray : ray * 0.5);
         return [
           m * (cx * up + side * out * (side > 0 ? wm : wl)),
-          floorAt(-z - back) + base + (top - base) * up,
+          floorAt(-z - back) + base + (top - base) * up + lift,
           z + back,
         ];
       }),

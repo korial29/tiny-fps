@@ -93,16 +93,20 @@ export const FLOOR_TILT = 0.08;
  * toes' roots, its front slanting back toward the little toe as the toes' roots do. The size of a
  * man's: about 7 cm across the ball (9 with the toes), 16 cm from the heel to the toes' roots.
  */
+// The waist narrowed over the arch, the ball wider and swollen over each toe's metatarsal head,
+// the instep dipping before the toes' roots (the user, 2026-12-12: from ahead a bare trapezoid
+// wedge, from the side a long flat ski; widths widening steadily from the heel to the ball and no
+// swells before).
 export const FOOT_RINGS = [
-  [0.07, 0.034, 0, 0.014, 0.014, 0.004, 0.001, 0.003, 0],
-  [0.055, 0.046, 0, 0.02, 0.021, 0.003, 0, 0.002, 0],
-  [0.035, 0.058, 0.002, 0.022, 0.023, 0.009, 0.002, 0.002, 0],
-  [0.01, 0.066, 0.004, 0.025, 0.025, 0.018, 0.007, 0.003, 0],
-  [-0.015, 0.06, 0.005, 0.029, 0.027, 0.019, 0.008, 0.002, 0],
-  [-0.038, 0.047, 0.004, 0.033, 0.03, 0.01, 0.004, 0.001, 0.004],
-  [-0.055, 0.038, 0.003, 0.036, 0.033, 0.002, 0.001, 0.001, 0.008],
-  [-0.068, 0.03, 0.002, 0.037, 0.035, 0.001, 0.0005, 0.001, 0.012],
-  [-0.08, 0.021, 0, 0.034, 0.034, 0.003, 0.002, 0.003, 0.016],
+  [0.07, 0.034, 0, 0.015, 0.015, 0.004, 0.001, 0.003, 0, 0],
+  [0.055, 0.046, 0, 0.022, 0.023, 0.003, 0, 0.002, 0, 0],
+  [0.035, 0.058, 0.002, 0.022, 0.023, 0.009, 0.002, 0.002, 0, 0],
+  [0.01, 0.066, 0.002, 0.02, 0.021, 0.018, 0.007, 0.003, 0, 0.001],
+  [-0.015, 0.058, 0.002, 0.023, 0.024, 0.019, 0.008, 0.002, 0, 0.0015],
+  [-0.038, 0.048, 0, 0.031, 0.03, 0.01, 0.004, 0.001, 0.004, 0.0025],
+  [-0.053, 0.037, 0, 0.038, 0.035, 0.002, 0.001, 0.001, 0.008, 0.005],
+  [-0.067, 0.022, 0, 0.038, 0.036, 0.001, 0.0005, 0.001, 0.012, 0.002],
+  [-0.08, 0.016, 0, 0.033, 0.033, 0.003, 0.002, 0.003, 0.016, 0],
 ];
 /** Its ends, closing the skin to a point: [behind the ball, over the floor], the heel's then the front's. */
 export const FOOT_ENDS = [
@@ -110,19 +114,27 @@ export const FOOT_ENDS = [
   [-0.088, 0.013],
 ];
 /**
- * Each section's corners round it, the instep's top first: [its side (1 the big toe's, -1 the
- * little toe's, 0 the middle), out across that half width, up from that side's sole to the top].
- * Eight flat-faced corners: angular (the user prefers facets to round shapes, 2026-12-11).
+ * Each section's corners round it, the instep's top over the second toe's metatarsal first: [its
+ * side (1 the big toe's, -1 the little toe's, 0 the middle), out across that half width, up from
+ * that side's sole to the top, 1 over a toe's metatarsal (raised by the section's swell, its last
+ * number) or -1 in the furrow between two (sunk by half of it)]. Flat-faced corners: angular (the
+ * user prefers facets to round shapes, 2026-12-11), five across the instep's top, highest over the
+ * second metatarsal and falling off toward both edges (2026-12-12; one crest and two shoulders,
+ * a sloping plane from ahead, before).
  */
 export const FOOT_CORNERS = [
-  [0, 0, 1],
-  [1, 0.8, 0.9],
-  [1, 1, 0.45],
-  [1, 0.6, 0],
-  [0, 0, 0],
-  [-1, 0.6, 0],
-  [-1, 1, 0.4],
-  [-1, 0.8, 0.88],
+  [1, 0.28, 1, 1],
+  [1, 0.58, 0.95, -1],
+  [1, 0.87, 0.84, 1],
+  [1, 1, 0.5, 0],
+  [1, 0.6, 0, 0],
+  [0, 0, 0, 0],
+  [-1, 0.6, 0, 0],
+  [-1, 1, 0.4, 0],
+  [-1, 0.82, 0.72, 1],
+  [-1, 0.5, 0.88, -1],
+  [-1, 0.24, 0.96, 1],
+  [0, 0, 0.97, -1],
 ];
 /** The sections the far level of detail keeps (FOOT_RINGS' indices). */
 export const FOOT_FAR = [0, 2, 4, 6, 8];

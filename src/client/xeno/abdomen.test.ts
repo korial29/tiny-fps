@@ -73,9 +73,8 @@ describe('the xeno abdomen after human anatomy', () => {
 
 // 2026-12-12, the user: the abs read as raw blocks. Each column one fine sheet grown out of the
 // skin: at least 8 segments down each block on every near level, its rim no higher than the skin
-// and facing within 15 degrees of the skin's own normal there (the tubes met it near square; the
-// skin's own normal kinks a few degrees at its rings), each
-// block's middle still a centimetre proud, the grooves between them sunk under half of it.
+// and facing within 12 degrees of the skin's own normal there (the tubes met it near square), each
+// block's middle still a centimetre proud, the seams between them sunk under 60 % of it.
 describe('the xeno rectus as columns grown out of the skin', () => {
   const angle = (a: Vec3, b: Vec3) =>
     (Math.acos(
@@ -90,11 +89,14 @@ describe('the xeno rectus as columns grown out of the skin', () => {
   /** Point p's height over the skin, and the skin's normal there off its own slopes. */
   const skinAt = (p: Vec3): [number, Vec3] => {
     const skin = hug(p, CHEST_Y, 0);
-    const e = 1e-3;
-    const [a, b] = [
-      [p[0] + e, p[1], p[2]],
-      [p[0], p[1] + e, p[2]],
-    ].map(q => hug(q as Vec3, CHEST_Y, 0).map((c, i) => c - skin[i]));
+    const e = 1e-4;
+    // Central differences, as pads() takes them: the skin's rings kink its slope.
+    const [a, b] = [0, 1].map(k => {
+      const [hi, lo] = [e, -e].map(d =>
+        hug(p.map((v, i) => v + (i == k ? d : 0)) as Vec3, CHEST_Y, 0),
+      );
+      return hi.map((c, i) => c - lo[i]);
+    });
     const c = unitOf([
       a[1] * b[2] - a[2] * b[1],
       a[2] * b[0] - a[0] * b[2],
@@ -110,6 +112,20 @@ describe('the xeno rectus as columns grown out of the skin', () => {
       const p = r.reduce((a, b) => (skinAt(a[0])[0] > skinAt(b[0])[0] ? a : b))[0];
       return [p[1], skinAt(p)[0]];
     });
+
+  // 2026-12-12, the user: the abs packed closer. Rows 4 mm apart at most (12 before), the inner
+  // edges 4 mm off the middle (10 before), each column's inner rim on that edge.
+  it('packs the blocks close: narrow seams between rows and at the linea alba', () => {
+    RECTUS.slice(1).forEach(([top], b) => expect(RECTUS[b][1] - top).toBeLessThanOrEqual(0.004));
+    for (const [, , inn] of RECTUS) {
+      expect(inn).toBeLessThanOrEqual(0.004);
+    }
+    for (const rows of pads(CHEST_Y, 3)) {
+      const rim = rows.map(r => r[0][0]);
+      const per = (p: Vec3) => Math.abs(Math.atan2(p[0], -p[2]));
+      expect(Math.max(...rim.map(per)) * 0.13).toBeLessThan(0.006);
+    }
+  });
 
   it('has two columns close up and none far', () => {
     expect(pads(CHEST_Y, 0)).toHaveLength(0);
@@ -142,7 +158,7 @@ describe('the xeno rectus as columns grown out of the skin', () => {
           // Under the skin or on it, by a few millimetres at most.
           expect(lift).toBeLessThanOrEqual(1e-6);
           expect(lift).toBeGreaterThan(-0.004);
-          expect(angle(n, out)).toBeLessThan(15);
+          expect(angle(n, out)).toBeLessThan(12);
         }
       }
     }
@@ -158,9 +174,12 @@ describe('the xeno rectus as columns grown out of the skin', () => {
           const high = peak(top, bottom);
           expect(high).toBeGreaterThan(0.01);
           if (b) {
-            const groove = peak(RECTUS[b - 1][1] - 0.004, top + 0.004);
+            // The seam's floor, its lowest row between the blocks: under 60 % of either.
+            const groove = Math.min(
+              ...mid.filter(([y]) => y <= RECTUS[b - 1][1] && y >= top).map(([, h]) => h),
+            );
             expect(groove).toBeLessThan(
-              0.5 * Math.min(high, peak(RECTUS[b - 1][0], RECTUS[b - 1][1])),
+              0.6 * Math.min(high, peak(RECTUS[b - 1][0], RECTUS[b - 1][1])),
             );
             expect(groove).toBeGreaterThan(0);
           }

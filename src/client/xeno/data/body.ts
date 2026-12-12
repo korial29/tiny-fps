@@ -133,11 +133,13 @@ export const PEC_CORD = [0.0055, 0.0045];
  * tucked inside the V: its fifth number, its width at its top as a share (abdomen.ts), slants
  * its outer edge along the margin; clear of the margin's cord (abdomen.test.ts). Before:
  * [0.038, -0.038, 0.01, 0.064], [-0.05, -0.132, 0.01, 0.072], [-0.144, -0.265, 0.01, 0.066].
+ * (2026-12-12, the user: the abs packed closer together) The rows 4 mm apart (12 before) and the
+ * inner edges 4 mm off the middle (10 before), the area kept: each block grown into the old gaps.
  */
 export const RECTUS = [
-  [0.005, -0.094, 0.01, 0.052, 0.3],
-  [-0.106, -0.165, 0.01, 0.064],
-  [-0.177, -0.265, 0.01, 0.066],
+  [0.005, -0.098, 0.004, 0.052, 0.3],
+  [-0.102, -0.169, 0.004, 0.064],
+  [-0.173, -0.265, 0.004, 0.066],
 ];
 /** How far a block's middle stands out of the skin, in its radii (0.4 before 2026-12-10: proud
  * domes now); its bottom's radius as a share of its top's. */
@@ -151,7 +153,10 @@ export const RECTUS_LIFT = [0.55, 0.7];
  * (1 - |u|^flat)^fall at u of the way to the rim), how much wider its outer side falls than its
  * inner].
  */
-export const RECTUS_PAD = [1.4, 0.002, 0.01, 4, 1.6, 1.8];
+// (2026-12-12, the user: packed closer) Shoulders 5 mm (10 before): narrow, shallow seams; its
+// seventh number, the inner fall's share of the half width (1 before): the columns meet steeply
+// at the linea alba instead of across a wide valley.
+export const RECTUS_PAD = [1.4, 0.002, 0.005, 4, 1.6, 1.8, 0.5];
 /** Its rows down each block, down each gap (and shoulder) and its columns across, by level of detail. */
 export const RECTUS_RINGS = [
   [0, 8, 10, 12],

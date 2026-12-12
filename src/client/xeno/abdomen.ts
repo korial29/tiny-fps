@@ -90,7 +90,7 @@ export const abdomen = (base: number, lod: number): Cord[] => {
  * frame (y up, its front -z), for a grid of faces.
  */
 export const pads = (base: number, lod: number): Spot[][][] => {
-  const [rise, sink, shoulder, flat, fall, wide] = RECTUS_PAD;
+  const [rise, sink, shoulder, flat, fall, wide, inner] = RECTUS_PAD;
   const [block, gap, cols] = RECTUS_RINGS.map(r => r[lod]);
   if (!lod) {
     return [];
@@ -143,7 +143,8 @@ export const pads = (base: number, lod: number): Spot[][][] => {
     /** The point at u across (the inner rim -1, the outer 1) at height y, `up` more out. */
     const at = (u: number, y: number, up = 0): Vec3 => {
       const r = width(y);
-      const x = inn + r + u * r * (u > 0 ? wide : 1);
+      // Its plateau's middle `inner` of r off the inner rim; its outer rim where it always was.
+      const x = inn + r * inner + u * r * (u > 0 ? wide + 1 - inner : inner);
       const lift = rise * r * swell(y) * (1 - Math.abs(u) ** flat) ** fall - sink;
       const th = s * (x / perRadian(base, y));
       return hug([Math.sin(th), y, -Math.cos(th)], base, lift + up);

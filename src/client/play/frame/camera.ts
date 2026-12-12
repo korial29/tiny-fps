@@ -1,6 +1,7 @@
 import { EXEC } from '../../../shared/constants/health';
 import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
+import { kindOf } from '../../survival/crawler/kin';
 import { killerOf } from '../victim/victim';
 import { SCOPE_FOV } from '../constants';
 import type { Frame, Match } from '../state';
@@ -77,8 +78,9 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   );
   // The shortest way round from the eye's look to the kill camera's.
   const swing = Math.atan2(Math.sin(watch.yaw - turned), Math.cos(watch.yaw - turned));
-  // A glory kill he suffers turns his own eyes to his killer for its length (victim/victim.ts).
-  const killer = killerOf(me, others, beast);
+  // A glory kill he suffers turns his own eyes to his killer for its length (victim/victim.ts):
+  // a crawler and a zombie are of the xenomorphs' side whatever class they wear.
+  const killer = killerOf(me, others, id => beast(id) || !!kindOf(id));
   const own = suffer.frame(
     me,
     driving || spy ? undefined : killer,

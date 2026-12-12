@@ -58,8 +58,9 @@ export interface Player {
    * `ticks` more, or (`prey` -1) lying stunned after it for `ticks`. Its keys do nothing meanwhile.
    */
   leap?: { prey: number; ticks: number };
-  /** The host tick from which a crawler may leap again. */
+  /** The host tick from which a crawler may leap again, and the man it last leapt at. */
   cool?: number;
+  mark?: number;
   /** A crawler that latched a man: his body, which rises as its zombie in `ticks` (zombie.ts). */
   grave?: Grave;
 }

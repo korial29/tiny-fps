@@ -32,27 +32,38 @@ export const CRAWLER_SCALE = 0.4;
 export const CRAWLER_MID = 0.3;
 
 /**
- * The leap (the user, 2026-12-12: "it leaps at a human's face from a few metres"): from LEAP_NEAR
- * to LEAP_FAR metres on the ground, the face no more than LEAP_RISE metres over or under its body,
- * in sight; it flies at LEAP_SPEED m/s along the ground on an arc that ends at the face.
+ * The leap (the user, 2026-12-12: "it leaps at a human's face from a few metres"): up to LEAP_FAR
+ * metres on the ground, the face no more than LEAP_RISE metres over or under its body, in sight; it
+ * flies at LEAP_SPEED m/s along the ground (from close, slower, in LEAP_SHORT s at least) on an arc
+ * that ends at the face.
  */
-export const [LEAP_NEAR, LEAP_FAR, LEAP_RISE, LEAP_SPEED] = [1.5, 5, 2, 9];
+export const [LEAP_FAR, LEAP_RISE, LEAP_SPEED, LEAP_SHORT] = [5, 2, 9, 0.25];
 
-/** Metres from its middle to the face at which a leap reaches it. */
-export const LEAP_HIT = 0.7;
+/**
+ * Where a face is reached (2026-12-12, the playtest: no leap ever hit): the man's body stops the
+ * crawler's at two PLAYER_R from his axis (physics/crowd.ts), so the arc ends FACE_OFF short of
+ * his axis, and a leap reaches the face within FACE_REACH of the axis along the ground and FACE_DY
+ * over or under his eyes.
+ */
+export const [FACE_OFF, FACE_REACH, FACE_DY] = [0.8, 1, 0.45];
 
 /** Ticks a leap flies at most past the arc's own time before it is a miss. */
 export const LEAP_SPARE = 6;
 
-/** Ticks between the end of a leap and the next (1.5 s). */
-export const LEAP_COOL = 90;
+/**
+ * Ticks between the end of a leap and the next (the user, 2026-12-12: it harasses its man, leap
+ * after leap, with short gaps).
+ */
+export const LEAP_COOL = 30;
 
 /**
  * A leap that reaches the face takes LEAP_HP (the user's 15 of a hundred: 1 of HP_MAX 8, 12 %) and
- * throws the crawler back, stunned LEAP_BOUNCE ticks; a missed one leaves it lying stunned on the
- * ground LEAP_MISS ticks (the user, 2026-12-12: "briefly vulnerable").
+ * the crawler hops back off him, BOUNCE_BACK m/s back and BOUNCE_UP m/s up, its keys dead
+ * LEAP_BOUNCE ticks; a missed one leaves it lying stunned on the ground LEAP_MISS ticks (the user,
+ * 2026-12-12: "briefly vulnerable").
  */
 export const [LEAP_HP, LEAP_BOUNCE, LEAP_MISS] = [1, 30, 60];
+export const [BOUNCE_BACK, BOUNCE_UP] = [5, 3];
 
 /**
  * A leap that lands on a man with LATCH_HP health or less latches onto his head (the user's 30 of

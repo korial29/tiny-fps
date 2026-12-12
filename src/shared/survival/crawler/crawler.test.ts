@@ -6,6 +6,7 @@ import { ROOFTOPS } from '../../map';
 import { gravity } from '../../physics';
 import { eyeHeight } from '../../physics';
 import { launch } from '../../plasma';
+import type { ServerText } from '../../protocol/text';
 import { Room } from '../../room';
 import type { Player } from '../../room/shared';
 import { LIMB, MODE } from '../../types';
@@ -14,16 +15,16 @@ import { ray } from '../../world';
 import { HUMANS, NEUTRAL_COLOR, WAVE_BREAK, XENOS } from '..';
 import {
   CRAWLER_HP,
+  FACE_OFF,
   KIND,
   LATCH_HP,
-  LEAP_HIT,
   LEAP_HP,
   ZOMBIE_HP,
   ZOMBIE_RISE,
   ZOMBIE_SPEED,
 } from './data';
 import { crawlersOf } from './kits';
-import { arcTo, faceOf, midOf } from './leap';
+import { arcTo, faceOf, midOf, onFace } from './leap';
 import { crawl } from './latch';
 
 const peer = (): Conn => ({ send: () => undefined });
@@ -132,10 +133,22 @@ describe('survival crawlers: the leap', () => {
     expect(arc).toBeDefined();
     const g = gravity(r.world);
     const [x0, y0, z0] = midOf(c.state);
-    const t = Math.hypot(h.state.x - c.state.x, h.state.z - c.state.z) / Math.hypot(arc.vx, arc.vz);
-    const at = [x0 + arc.vx * t, y0 + arc.vy * t - 0.5 * g * t * t, z0 + arc.vz * t];
-    const face = faceOf(h.state);
-    expect(Math.hypot(at[0] - face[0], at[1] - face[1], at[2] - face[2])).toBeLessThan(LEAP_HIT);
+    // It ends where his body meets its own, FACE_OFF from his axis, at his eyes' height.
+    const go = Math.hypot(h.state.x - c.state.x, h.state.z - c.state.z) - FACE_OFF;
+    const t = go / Math.hypot(arc.vx, arc.vz);
+    const y = y0 + arc.vy * t - 0.5 * g * t * t;
+    const end = {
+      ...c.state,
+      x: x0 + arc.vx * t,
+      y: y - midOf(c.state)[1] + c.state.y,
+      z: z0 + arc.vz * t,
+    };
+    expect(onFace(end, h.state)).toBe(true);
+    expect(Math.abs(y - faceOf(h.state)[1])).toBeLessThan(0.05);
+    // Right against him, it leaps straight up at his face.
+    const close = arcTo({ ...c.state, x: h.state.x + FACE_OFF, z: h.state.z }, h.state, g)!;
+    expect(Math.hypot(close.vx, close.vz)).toBe(0);
+    expect(close.vy).toBeGreaterThan(0);
     expect(arcTo({ ...c.state, x: h.state.x + 10 }, h.state, g)).toBeUndefined();
   });
 
@@ -306,5 +319,83 @@ describe('survival crawlers: the zombie', () => {
     aim(1.65);
     expect(z.state.down).toBeGreaterThan(0);
     expect(z.state.lost).toBe(LIMB.HEAD);
+  });
+});
+
+describe('survival crawlers: in a real match', () => {
+  /** A survival room whose peers keep what the room tells them, `bots` in the menu. */
+  const told = (bots = 0) => {
+    const r = new Room({ mode: 'survival', bots, botSkill: 2 }, ROOFTOPS);
+    const texts: ServerText[] = [];
+    const c: Conn = { send: d => typeof d === 'string' && texts.push(JSON.parse(d)) };
+    r.connect(c);
+    r.receive(c, JSON.stringify({ t: 'join', name: 'p0' }));
+    for (let k = 0; k < WAVE_BREAK * TICK_HZ; k++) {
+      r.tick();
+    }
+    return { r, texts };
+  };
+  /** The first xenomorph a crawler `d` m from `h` on his floor, a bot run by the room; the others down. */
+  const loose = (r: Room, h: Player, d = 8) => {
+    const [c, ...rest] = xenos(r);
+    rest.forEach(p => r.harm(p, Infinity));
+    c.info.kind = KIND.CRAWLER;
+    const [dx, dz] = clear(r, h, Math.min(d, 3));
+    Object.assign(c.state, { x: h.state.x + dx * d, y: h.state.y, z: h.state.z + dz * d });
+    return c;
+  };
+
+  it('hurts a man: a bot crawler run by the room ticks takes his health', () => {
+    const { r, texts } = told();
+    const [h] = humans(r);
+    loose(r, h, 3);
+    for (let k = 0; k < 5 * TICK_HZ && h.state.hp === HP_MAX; k++) {
+      r.tick();
+    }
+    expect(h.state.hp).toBe(HP_MAX - LEAP_HP);
+    // Nothing told: no damage arc, no kill feed.
+    expect(texts.filter(m => m.t === 'hurt' || m.t === 'frag')).toHaveLength(0);
+  });
+
+  it('harasses him leap after leap down to LATCH_HP, then latches and kills him, quietly', () => {
+    const { r, texts } = told();
+    const [h] = humans(r);
+    const c = loose(r, h);
+    const seen: number[] = [];
+    let latchedAt = -1;
+    for (let k = 0; k < 40 * TICK_HZ && !h.state.down; k++) {
+      r.tick();
+      if (seen.at(-1) !== h.state.hp) {
+        seen.push(h.state.hp);
+      }
+      if (latchedAt < 0 && h.state.lock && h.state.foe === c.info.id) {
+        latchedAt = h.state.hp;
+      }
+    }
+    // One point a leap, from his full health to LATCH_HP; the latch then, and his death.
+    expect(seen.slice(0, HP_MAX - LATCH_HP + 1)).toEqual(
+      Array.from({ length: HP_MAX - LATCH_HP + 1 }, (_, k) => HP_MAX - k),
+    );
+    expect(latchedAt).toBe(LATCH_HP);
+    expect(h.state.down).toBeGreaterThan(0);
+    expect(c.grave?.of).toBe(h.info.id);
+    expect(texts.filter(m => m.t === 'hurt' || m.t === 'frag')).toHaveLength(0);
+  });
+
+  it('turns an allied bot it latched into a standing zombie', () => {
+    const { r } = told(4);
+    const [h, ally] = humans(r);
+    expect(ally.bot).toBeDefined();
+    ally.state.hp = LATCH_HP;
+    const c = loose(r, ally, 3);
+    let zombie: Player | undefined;
+    for (let k = 0; k < 20 * TICK_HZ && !zombie; k++) {
+      // The person stays out of it, far off.
+      Object.assign(h.state, { x: ally.state.x + 60, hp: HP_MAX });
+      r.tick();
+      zombie = xenos(r).find(p => p.info.kind === KIND.ZOMBIE && !p.state.down);
+    }
+    expect(zombie).toBe(c);
+    expect(zombie?.info).toMatchObject({ of: ally.info.id, role: ally.info.role, team: XENOS });
   });
 });

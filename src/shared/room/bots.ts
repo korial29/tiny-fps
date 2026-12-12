@@ -15,7 +15,7 @@ import { PHASE, STATION, armable, inside, presses } from '../station';
 import { HUMANS, XENOS, isSurvival } from '../survival';
 import { lairsOf } from '../survival/lairs';
 import { isZombie } from '../survival/crawler/kits';
-import { leaping } from '../survival/crawler/latch';
+import { crawlerKeys } from '../survival/crawler/latch';
 import { zombies } from '../survival/crawler/zombie';
 import { NOBODY } from '../types';
 import type { Conn, Rover } from '../types';
@@ -97,8 +97,9 @@ export const thinking = {
             watchers.forEach(q => q.conn.send(text));
           }
         }
-        // A crawler in its leap, or stunned after it, steers nothing (survival/crawler/latch.ts).
-        const keys = leaping(p) ? 0 : i.keys;
+        // A crawler in its leap, or stunned after it, steers nothing, and it fights with its leaps
+        // alone (survival/crawler/latch.ts).
+        const keys = crawlerKeys(this, p, i.keys);
         this.apply(p, onWire({ ...i, keys, seq: p.seq, view: this.ticks & 0xffff }));
       }
     }

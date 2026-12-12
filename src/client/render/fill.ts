@@ -201,7 +201,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         if (kind === KIND.CRAWLER) {
           const d = Math.hypot(p.x - eye[0], p.z - eye[2]);
           const prey = p.lock ? crowd.find(q => q.id === p.foe) : undefined;
-          crawler(v, p, now, d < CLOSE ? 2 : +(d < NEAR), prey);
+          crawler(v, p, d < CLOSE ? 2 : +(d < NEAR), prey);
           continue;
         }
         const risen = p.down ? zombieOf(p.id) : undefined;
@@ -223,7 +223,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           pieces,
         );
         if (kind === KIND.ZOMBIE && !p.down) {
-          crawler(v, p, now, d < CLOSE ? 2 : +(d < NEAR), undefined, true);
+          crawler(v, p, d < CLOSE ? 2 : +(d < NEAR), undefined, true);
         }
         if (flash || p.fury) {
           const lit: [number, number] = [+flash, +!!p.fury];

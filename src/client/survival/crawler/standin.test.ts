@@ -4,6 +4,7 @@ import { EYE } from '../../../shared/constants/core';
 import { KIND } from '../../../shared/survival/crawler/data';
 import type { PlayerState } from '../../../shared/types';
 import { STRIDE } from '../../mesh';
+import { MODE } from '../../../shared/types';
 import { kindOf, setKin, zombieOf } from './kin';
 import { crawler } from './standin';
 
@@ -22,7 +23,7 @@ const span = (v: number[]) => {
 describe('the crawler stand-in', () => {
   it('stands small on its legs, its feet on the ground', () => {
     const v: number[] = [];
-    crawler(v, at(0, 0), 0, 1);
+    crawler(v, at(0, 0), 1);
     const s = span(v);
     expect(v.length / STRIDE).toBeGreaterThan(100);
     expect(s.top).toBeLessThan(0.75);
@@ -32,10 +33,42 @@ describe('the crawler stand-in', () => {
   it('sits on the face of the man it latched', () => {
     const v: number[] = [];
     const man = at(5, 2);
-    crawler(v, at(5, 1.5), 0, 1, man);
+    crawler(v, at(5, 1.5), 1, man);
     const s = span(v);
     expect(Math.hypot(s.x - 5, s.z - 2)).toBeLessThan(0.3);
     expect(s.top).toBeGreaterThan(EYE);
+  });
+});
+
+describe('the crawler stand-in in motion', () => {
+  const draw = (p: PlayerState) => {
+    const v: number[] = [];
+    crawler(v, p, 1);
+    return v;
+  };
+
+  it('steps its legs by the ground it covers, and holds them still standing', () => {
+    const id = 41;
+    const still = draw({ ...at(0, 0), id });
+    expect(draw({ ...at(0, 0), id })).toEqual(still);
+    // A quarter of a step on, the same body is drawn with its legs elsewhere.
+    const moved = draw({ ...at(0, -0.11), id });
+    const back = moved.map((x, i) => (i % STRIDE === 2 ? x + 0.11 : x));
+    const shift = back.reduce((m, x, i) => Math.max(m, Math.abs(x - still[i])), 0);
+    expect(shift).toBeGreaterThan(0.05);
+  });
+
+  it('reaches its front legs out ahead in a leap', () => {
+    const ground = span(draw({ ...at(0, 0), id: 42 }));
+    const air = { ...at(0, 0), id: 43, mode: MODE.AIR };
+    const v = draw(air);
+    // Yaw 0 faces -z: the legs reach further ahead (lower z) than on the ground.
+    const n = v.length / STRIDE;
+    const ahead = Math.min(...Array.from({ length: n }, (_, i) => v[i * STRIDE + 2]));
+    const g = draw({ ...at(0, 0), id: 44 });
+    const groundAhead = Math.min(...Array.from({ length: n }, (_, i) => g[i * STRIDE + 2]));
+    expect(ahead).toBeLessThan(groundAhead - 0.15);
+    expect(span(v).top).toBeGreaterThan(ground.top);
   });
 });
 

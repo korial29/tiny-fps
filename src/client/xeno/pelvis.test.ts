@@ -149,4 +149,24 @@ describe('the xenomorph’s pelvis', () => {
       expect(out).toBeLessThan(0.09);
     }
   });
+
+  // 2026-12-12, the user: the plate over the lower belly wider at the top, shorter, its point no
+  // longer jutting. On the pelvis joint: 7.5 cm half wide (5 before), 13 cm long (19.5 before),
+  // its lower end no further out than z -0.077 (-0.082 before).
+  it('lays a broad, short plate over the lower belly', () => {
+    const o: number[] = [];
+    partsOf(3)
+      .find(p => p.key == 'xeno hips 3')
+      ?.make(o, [0, 0, 0], [0, 0, 0, 1]);
+    let [wide, low, top, out] = [0, 0, -1, 0];
+    for (let i = 0; i < o.length; i += STRIDE) {
+      const [x, y, z] = [o[i], o[i + 1], o[i + 2]];
+      [wide, low, top] = [Math.max(wide, Math.abs(x)), Math.min(low, y), Math.max(top, y)];
+      if (y < -0.07) out = Math.min(out, z);
+    }
+    expect(wide).toBeGreaterThan(0.07);
+    expect(wide).toBeLessThan(0.085);
+    expect(top - low).toBeLessThan(0.145);
+    expect(out).toBeGreaterThan(-0.077);
+  });
 });

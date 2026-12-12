@@ -75,9 +75,16 @@ export const THIGH_PLATE_CUP = 0.5;
 export const LOIN: Vec3[] = [
   [0, 0.035, -0.093],
   [0, 0.015, -0.094],
-  [0, -0.04, -0.082],
-  [0, -0.1, -0.072],
-  [0, -0.16, -0.062],
+  [0, -0.025, -0.085],
+  [0, -0.065, -0.074],
+  [0, -0.085, -0.069],
+  [0, -0.095, -0.066],
 ];
-export const LOIN_W = [0, 0.05, 0.045, 0.028, 0];
-export const LOIN_H = [0.003, 0.006, 0.007, 0.006, 0.003];
+/**
+ * Wider at the top, a broad shield filling the lower belly between the thighs' tops, and a
+ * rounded point a third higher (2026-12-12, the user: « élargir le bloc du pelvis en haut… et
+ * raccourcir ce bloc, il est pointu et dépasse trop »; 5 cm half wide, down to y -0.16, before).
+ */
+export const LOIN_W = [0, 0.075, 0.066, 0.045, 0.022, 0];
+/** Its thickness, thinner at its lower end so it no longer juts out (0.006-0.007 there before). */
+export const LOIN_H = [0.003, 0.006, 0.006, 0.0045, 0.0035, 0.003];

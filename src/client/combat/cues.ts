@@ -167,7 +167,7 @@ export const createCues = (
   ) => {
     const side = team(p.id);
     const foes = runners.filter(q => q.id !== p.id && !q.down && team(q.id) !== side);
-    const { o, d, t, hit } = beam(world, p, foes);
+    const { o, d, t, hit, at: on } = beam(world, p, foes);
     const tick = (now / 1000) * TICK_HZ;
     if (hit) {
       links.set(p.id, hold(links.get(p.id), hit.id, tick, dt * TICK_HZ));
@@ -176,7 +176,8 @@ export const createCues = (
     }
     list.push({
       a: from,
-      b: o.map((v, i) => v + d[i] * t) as Vec3,
+      // On the foe it holds, bending to him when he is only near the look (rail.ts).
+      b: on ?? (o.map((v, i) => v + d[i] * t) as Vec3),
       k: hit && grip(p.id),
       on: hit?.id,
     });

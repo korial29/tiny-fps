@@ -17,12 +17,65 @@ import {
   PLASMA_HP,
 } from '../constants/guns';
 import { HP_MAX } from '../constants/health';
-import { SNAP_EVERY } from '../constants/core';
+import { PLAYER_R, SNAP_EVERY } from '../constants/core';
 import { SHOCK_TICKS } from '../constants/blade';
 import { LINK_GRACE } from '../tesla/link';
-import { KEY } from '../types';
+import { KEY, TEX } from '../types';
+import { EAST, at, yard } from '../../../test/yard';
+import { beam } from '../rail';
+import { build } from '../world';
+import type { Brush } from '../world';
 
 const { FIRE, RAIL } = KEY;
+
+describe('the rail gun’s seeking bolt (the user, 2026-12-12)', () => {
+  /** The yard's ground and, with `wall`, a wall x 18 to 18.2 whose edge is z 0.4, beside the look. */
+  const ground = (wall = false) =>
+    build({
+      ...yard.def,
+      brushes: [
+        yard.def.brushes[0],
+        ...(wall
+          ? [{ min: [18, 0, 0.4], max: [18.2, 4, 5], top: TEX.STEEL, side: TEX.STEEL } as Brush]
+          : []),
+      ],
+    });
+  /** The shooter at the origin looking east (+x), level, and a foe at (x, z). */
+  const shoot = (w: ReturnType<typeof ground>, ...foes: [number, number][]) =>
+    beam(
+      w,
+      at(0, 0, EAST, 0, w).p,
+      foes.map(([x, z], i) => ({ ...at(x, z, EAST, 0, w).p, id: 10 + i })),
+    );
+
+  it('holds a foe 0.5 m beside the look at 20 m, ending on his body', () => {
+    const b = shoot(ground(), [20, PLAYER_R + 0.5]);
+    expect(b.hit?.id).toBe(10);
+    expect(b.t).toBeCloseTo(20, 1);
+    expect(b.at![2]).toBeCloseTo(0.5, 5);
+  });
+
+  it('misses the same foe at 2 m, where the margin is smaller', () => {
+    expect(shoot(ground(), [2, PLAYER_R + 0.5]).hit).toBeUndefined();
+  });
+
+  it('does not hold a foe in the margin behind a wall’s edge', () => {
+    const b = shoot(ground(true), [20, PLAYER_R + 0.5]);
+    expect(b.hit).toBeUndefined();
+    expect(b.t).toBe(RAIL_RANGE);
+  });
+
+  it('prefers a foe the look enters to a nearer one only near it', () => {
+    expect(shoot(ground(), [10, PLAYER_R + 0.35]).hit?.id).toBe(10);
+    expect(shoot(ground(), [10, PLAYER_R + 0.35], [20, 0]).hit?.id).toBe(11);
+  });
+
+  it('keeps the thin look without seeking', () => {
+    const w = ground();
+    const foe = { ...at(20, PLAYER_R + 0.5, EAST, 0, w).p, id: 10 };
+    expect(beam(w, at(0, 0, EAST, 0, w).p, [foe], RAIL_RANGE, [0, 0], false).hit).toBeUndefined();
+  });
+});
 
 describe('the rail gun', () => {
   /**

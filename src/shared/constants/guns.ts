@@ -145,6 +145,13 @@ export const RAIL_SPEND = 2;
 export const RAIL_CELL = 80;
 export const RAIL_RANGE = 30;
 /**
+ * The rail gun's bolt seeks its target (the user, 2026-12-12): an enemy whose body comes within a
+ * margin of the look is held too, as long as the eye sees the point of him nearest the look. The
+ * margin grows along the look, RAIL_SEEK_NEAR metres at the muzzle to RAIL_SEEK_FAR at RAIL_RANGE.
+ */
+export const RAIL_SEEK_NEAR = 0.2;
+export const RAIL_SEEK_FAR = 0.8;
+/**
  * The rail gun overheats (the user, 2026-11-08): `heat` grows by 1 each step its bolt goes out and
  * cools by HEAT_COOL each step it does not. At HEAT_MAX (2 s of fire, under a capsule's 2.7 s, so
  * a capsule cannot be emptied in one go) it is `hot` and cannot fire until it has cooled, 1 a

@@ -1,6 +1,7 @@
 // What the Hunter's wrist laser fires, made the same by the host and the shooter's client. No DOM,
 // no Node API.
 import { REPEATER_HOLD, REPEATER_RELOAD } from './constants';
+import { RIFLE_DRIFT } from '../constants/guns';
 import { eyeHeight } from '../physics';
 import { launch } from '../plasma';
 import type { Flying } from '../plasma';
@@ -10,7 +11,12 @@ import type { PlayerState } from '../types';
 export const round = (p: PlayerState, team = 0): Flying => launch(asRifle(p), team);
 
 /** `p` as a marine who fired the same shot from his laser rifle. */
-export const asRifle = (p: PlayerState): PlayerState => ({ ...p, rifled: true, power: 1 });
+export const asRifle = (p: PlayerState): PlayerState => ({
+  ...p,
+  rifled: true,
+  power: 1,
+  stray: RIFLE_DRIFT,
+});
 
 /** The look of `p` from his eye to `point`: where his shots go once he is locked on. */
 export const lookAt = (

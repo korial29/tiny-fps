@@ -29,6 +29,20 @@ export const GUN_COOLDOWN = 15;
  */
 export const GUN_TAP = 1;
 /**
+ * The aim opens as the pistol is clicked fast or the laser rifle's trigger is held (the user,
+ * 2026-12-12; gun/spread.ts). `bloom` grows by PISTOL_BLOOM or RIFLE_BLOOM a shot, to BLOOM_MAX, and
+ * loses 1 a tick: the first shot is dead on, 4 pistol shots a second (GUN_COOLDOWN apart) stay so,
+ * and 0.3 s of rest closes it whole. A shot leaves up to PISTOL_STRAY or RIFLE_STRAY radians off
+ * the look on each axis, times bloom / BLOOM_MAX. Held, the rifle's is at its widest, 5 / 6 of
+ * RIFLE_STRAY, after 0.75 s; for its first 0.4 s it is tighter than the RIFLE_DRIFT every round
+ * had before. The burst (G) and the charged shot stay dead on.
+ */
+export const BLOOM_MAX = 18;
+export const PISTOL_BLOOM = GUN_COOLDOWN;
+export const RIFLE_BLOOM = 4;
+export const PISTOL_STRAY = 0.04;
+export const RIFLE_STRAY = 0.024;
+/**
  * What a plain shot of the pistol takes, a charged one as many times its shots (the user,
  * 2026-12-10: 2, from 1, with the slower cadence: about the same damage a second, a full charge
  * still puts any unarmoured foe down).
@@ -191,8 +205,8 @@ export const [FIRE_HP, FIRE_TICKS] = [1, 20];
  * The laser rifle (the user, 2026-11-08), held in both hands, after Halo's assault rifle: taken at
  * the team's fourth rack with RIFLE_MAX rounds, it fires while FIRE is held, one round each
  * RIFLE_COOL ticks (20 a second) from a power cell of RIFLE_CLIP (RIFLE_RELOAD to swap). Each shot
- * is a red ball at RIFLE_SPEED, RIFLE_RANGE metres along the look, drifted by up to RIFLE_DRIFT radians in a
- * pattern of the shot count; every RIFLE_HITS of them that enter an enemy take 1 hp from him.
+ * is a red ball at RIFLE_SPEED, RIFLE_RANGE metres along the look, off it by up to RIFLE_STRAY radians as
+ * the fire is held, in a pattern of the shot count (RIFLE_DRIFT for the Hunter's wrist laser, always); every RIFLE_HITS of them that enter an enemy take 1 hp from him.
  * Rounds and the cell are u8 on the wire.
  */
 export const RIFLE_MAX = 240;

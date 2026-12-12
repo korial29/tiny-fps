@@ -388,6 +388,21 @@ describe('the gun on the HUD', () => {
     expect(marker.hidden).toBe(true);
   });
 
+  it('opens four ticks round the crosshair as far as the next shot may stray, hidden at rest (the user, 2026-12-12)', () => {
+    const ticks = screen.querySelector<HTMLElement>('i.sp')!;
+    const gap = () => parseFloat(ticks.style.getPropertyValue('--g'));
+    expect(ticks.hidden).toBe(true);
+    hud.spread!(0.02);
+    expect(ticks.hidden).toBe(false);
+    const half = gap();
+    // 0.02 rad of a 70° view high: 1.43 % of the screen's height.
+    expect(half).toBeCloseTo(1.43, 2);
+    hud.spread!(0.04);
+    expect(gap()).toBeCloseTo(2 * half, 1);
+    hud.spread!(0);
+    expect(ticks.hidden).toBe(true);
+  });
+
   it('greys the screen and says DOWN with the time left while down, and is gone when up', () => {
     const veil = screen.querySelector<HTMLElement>('mark')!;
     expect(veil.hidden).toBe(true);

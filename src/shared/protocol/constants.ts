@@ -61,7 +61,8 @@
 //   drop rolls (ROLL_WINDOW; MODE.ROLL and MODE.HARD go in the mode's four bits, their time in t).
 //   draw: the ticks before the weapon put away for a parkour move fires again (gun/stow.ts).
 //   ram: bits 0-5 the ticks before the player may bump again (BUMP_COOLDOWN), bit 6 `bump` (the
-//   stumble is a bump's: his hands stop; tackle.ts).
+//   stumble is a bump's: his hands stop; tackle.ts). bloom: how open the aim is from shots fired
+//   fast (BLOOM_MAX at most; gun/spread.ts).
 //   Then the rovers, rovers × 57 bytes, in the order of WorldDef.rovers then WorldDef.ships:
 //     [x f32][y f32][z f32][vx f32][vy f32][vz f32][yaw f32][pitch f32][roll f32][wy f32][wp f32]
 //     [wr f32][steer f32][driver u8][rider u8][kind u8][wreck u8][nades u8]
@@ -94,7 +95,7 @@
 //   [station u16] bits 0-1 the PHASE, bit 2 the low bit of the team that armed it, bits 3-9 the
 //   whole seconds left in the phase, bits 10-13 the rest of that team (a deathmatch team, up to 31),
 //   bits 14-15 the sides that have armed it this match (Snapshot.station, Station.used).
-//   A snapshot is 5 + 78 × players + 57 × rovers + 10 + 2 to 16 bytes: 12 on top of the players and
+//   A snapshot is 5 + 80 × players + 57 × rovers + 10 + 2 to 16 bytes: 12 on top of the players and
 //   the rovers when both flags are home and no ball flies; with balls, 1 + 11 × balls more.
 // Every multi-byte field is big-endian (DataView's default).
 // The codecs live in ./protocol/: constants, text (JSON frames), input, encode and decode (snapshots).
@@ -104,7 +105,7 @@ export const MSG_SNAPSHOT = 2;
 
 export const INPUT_BYTES = 12;
 export const SNAP_HEAD = 5;
-export const SNAP_PLAYER = 79;
+export const SNAP_PLAYER = 80;
 /** Bytes of a rover: thirteen float32, the two seats, then the kind and health, the wreck's time and a ship's missiles. */
 export const SNAP_ROVER = 57;
 /** The most rovers and ships a snapshot carries (Tranquility has eight: four rovers, four ships). */

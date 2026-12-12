@@ -38,7 +38,7 @@ export const LAGS: [string, (k: number) => number][] = [
 ];
 
 /** What a step leaves for the host to read, the eased angles, and the counter a run-over bumps on the host alone. */
-const SKIP = ['ev', 'fall', 'power', 'yaw', 'pitch', 'hits'];
+const SKIP = ['ev', 'fall', 'power', 'stray', 'yaw', 'pitch', 'hits'];
 
 /**
  * A script: he waits, gets in (a press of USE held 3 steps), then drives east `n` steps with the

@@ -5,7 +5,8 @@ import {
   PLASMA_R,
   RIFLE_CLIP,
   RIFLE_COOL,
-  RIFLE_DRIFT,
+  BLOOM_MAX,
+  RIFLE_STRAY,
   RIFLE_HITS,
   RIFLE_MAX,
   RIFLE_RANGE,
@@ -91,9 +92,14 @@ describe('the laser rifle', () => {
   });
 
   it('misses past the drift: at RIFLE_RANGE the pattern strays wider than a body', () => {
-    const offs = Array.from({ length: 30 }, (_, n) => Math.hypot(...drift(n)) * RIFLE_RANGE);
+    // Held, the bloom a round leaves with: all of it but the 3 ticks since the last.
+    const HELD = (BLOOM_MAX - RIFLE_COOL) / BLOOM_MAX;
+    const offs = Array.from(
+      { length: 30 },
+      (_, n) => Math.hypot(...drift(n, RIFLE_STRAY * HELD)) * RIFLE_RANGE,
+    );
     expect(Math.max(...offs)).toBeGreaterThan(PLAYER_R);
-    expect(Math.max(...offs)).toBeLessThanOrEqual(RIFLE_DRIFT * Math.SQRT2 * RIFLE_RANGE);
+    expect(Math.max(...offs)).toBeLessThanOrEqual(RIFLE_STRAY * HELD * Math.SQRT2 * RIFLE_RANGE);
   });
 
   it('is refilled by an ammo pack, RIFLE_CLIP rounds up to RIFLE_MAX', () => {

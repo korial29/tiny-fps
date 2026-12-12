@@ -3,6 +3,7 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import { SMOKE_R } from '../../../shared/ninja/constants';
 import { drawnOf } from '../../../shared/ninja/throw';
 import { sabering } from '../../../shared/gun';
+import { strayOf } from '../../../shared/gun/spread';
 import { FLAG } from '../../../shared/types';
 import { sub } from '../../mesh';
 import { rideHud } from '../hudwire';
@@ -52,6 +53,7 @@ export const feel = (s: Match, fr: Frame, now: number) => {
   hud.haze(smoke);
   // A ninja's bomb throw held: how far it is charged (the user, 2026-12-10); only his bombs wind
   // up with the rifle's slot.
+  hud.spread?.(me && !me.down ? strayOf(me) : 0);
   hud.fling?.(me?.rifled && !me.down ? drawnOf(me.charge ?? 0, me.burst ?? 0) : 0);
   const carrying = !!s.match?.flags.some(f => f.state === FLAG.CARRIED && f.by == s.you.id);
   const car = driving ? rovers[s.wheel] : undefined;

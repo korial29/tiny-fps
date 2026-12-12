@@ -14,6 +14,8 @@ import {
   HUNTER_LASER_COOL,
   GUN_RELOAD,
   GUN_TAP,
+  PISTOL_BLOOM,
+  RIFLE_BLOOM,
   NADE_COOL,
   NADE_HOLD,
   HEAT_COOL,
@@ -54,6 +56,7 @@ import type { Strike } from './gun/strike';
 import { beast, duel, sabering } from './gun/melee';
 import { launch } from './gun/lunge';
 import { drawOf, powerOf } from './gun/maths';
+import { loosen } from './gun/spread';
 import { FIRED, pull } from './flak/trigger';
 import { pulse } from './repeater/trigger';
 import { feed, unload, wait } from './rocket/trigger';
@@ -169,6 +172,7 @@ const act = (
   // The rail gun cools on each step its bolt did not go out, slower while it is hot.
   p.heat = Math.max(0, (p.heat ?? 0) - (p.zapping ? 0 : p.hot ? 1 : HEAT_COOL));
   p.hot = !!p.hot && p.heat > HEAT_LOCK;
+  [p.bloom, p.stray] = [Math.max(0, (p.bloom ?? 0) - 1), 0];
   p.zapping = false;
   p.zap = !!p.stun && !!p.zap;
   p.bump = !!p.stun && !!p.bump;
@@ -538,6 +542,7 @@ const act = (
         p.rifle!--;
         p.clip--;
         p.cool = kit.rifleCool;
+        loosen(p, RIFLE_BLOOM);
         p.shots = (p.shots + 1) & 255;
         return STRIKE.LASER;
       }
@@ -585,6 +590,7 @@ const act = (
         p.mag--;
         p.shots = (p.shots + 1) & 255;
         p.cool = GUN_TAP;
+        loosen(p, PISTOL_BLOOM);
       }
       p.charge = p.mag ? Math.min((p.charge ?? 0) + 1, CHARGE_TICKS) : 0;
       if (shot) {

@@ -712,7 +712,8 @@ Rule / Detail
 - Fire: FIRE held: one round each `RIFLE_COOL` (3) ticks, 20 a second, from the
   cell (`clip`, `RIFLE_CLIP` 60), `STRIKE.LASER`. Each is a ball like the gun's
   but red and smaller (the user, 2026-11-08), power 0: `launch()` sends it along
-  the look turned by `drift(shots)` (plasma.ts, a pattern within `RIFLE_DRIFT`),
+  the look turned by `drift(shots, stray)` (plasma.ts, a pattern that opens as the fire is held, to
+  5/6 of `RIFLE_STRAY`),
   `RIFLE_RANGE` (60 m) to go. A power-0 ball that bursts on an enemy counts a
   hit, and every `RIFLE_HITS` (2) of them on him take 1 hp (`graze`, cleared
   when he goes down). Its flash is red (`flash(…, -1)`). The recoil of a shot is
@@ -1379,6 +1380,14 @@ bow and the Hunter's harpoon one-shot kills that sever what they hit.
   5 red sparks, and a thud each 90 ms at most. The way he is thrown turns from one round's to the
   next's (`JOLT_TURN`). The Hunter's wrist laser, which fires the same rounds, too. `--target rifle`
   renders it.
+- The aim opens under fast fire (the user, 2026-12-12; `src/shared/gun/spread.ts`), the pistol's
+  clicked and the laser rifle's held alike. The first shot is dead on; `bloom` grows by a shot and
+  closes whole in 0.3 s of rest (`BLOOM_MAX` ticks), so 4 pistol shots a second stay dead on. At 8
+  clicks a second the pistol hits a still man's chest every time to 20 m, about half the time at 30 m. The
+  rifle held strays up to 0.02 rad after 0.75 s; its first 8 rounds are tighter than the 0.012 rad
+  every round had before. The burst (G), the charged shot, the Hunter's other weapons and the ninja's
+  are unchanged. Four ticks round the crosshair's dot show how far the next shot may go. `bloom` is
+  on the wire for the prediction's replay; `stray` is set by the step that fires.
 - The burst (G): still `BURST` shots half the cooldown apart (8 ticks), then
   `min(15, 2 * cool)`: 15 ticks, the wire's most. Held on G it fires about 5.8 shots a second,
   more than the 4 of held FIRE (before: 8.2 and 8.6).

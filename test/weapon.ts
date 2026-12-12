@@ -121,6 +121,8 @@ export const match = (rules: Partial<Rules> = {}, def = ARENA) => {
     },
     /** A tap of FIRE: pressed, then let go on a second input, both seeing `look`: the release fires. */
     tap: (c: Peer, look: Look = {}) => {
+      // Dead on, as after a rest (gun/spread.ts).
+      state(c).bloom = 0;
       api.send(c, FIRE, look);
       api.send(c, 0, look);
     },
@@ -154,6 +156,8 @@ export const match = (rules: Partial<Rules> = {}, def = ARENA) => {
       api.ticks(SNAP_EVERY);
       const to = (state(c).shots + n) & 255;
       for (let k = 0; k < 400 && state(c).shots !== to; k++) {
+        // Each shot dead on, however close together a test fires them (gun/spread.ts).
+        state(c).bloom = 0;
         api.hold(c, 1, k % 2 ? 0 : FIRE, look);
       }
       api.land();

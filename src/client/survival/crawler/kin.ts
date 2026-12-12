@@ -30,6 +30,16 @@ export const printsFeet = (id: number): boolean => kindOf(id) !== KIND.CRAWLER;
 /** The id of the zombie the body of the player `id` rose as, if one is in the room. */
 export const zombieOf = (id: number): number | undefined => risen.get(id);
 
+/** The id of the man whose body the zombie `id` rose from, if it is one. */
+export const victimOf = (id: number): number | undefined => {
+  for (const [man, zombie] of risen) {
+    if (zombie === id) {
+      return man;
+    }
+  }
+  return undefined;
+};
+
 /** Whether the player `p` has a crawler latched on his face (latch.ts in shared: locked with one). */
 export const crawled = (p: { lock?: number; foe?: number }): boolean =>
   !!p.lock && p.foe !== undefined && kindOf(p.foe) === KIND.CRAWLER;

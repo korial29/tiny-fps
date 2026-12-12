@@ -40,7 +40,8 @@ import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
 import { FLINCH, FLINCH_UP, JOLT_TURN, HIP_POLE, WRIST_BACK, thrownBack } from './data/animate';
 import { DISC_DRAW } from '../hunter/data/disc';
-import { crawled } from '../survival/crawler/kin';
+import { crawled, victimOf } from '../survival/crawler/kin';
+import { riseOn } from '../survival/rise/rise';
 import { kit } from '../classes/kit';
 export { FLINCH } from './data/animate';
 
@@ -91,6 +92,14 @@ export const animate = (
       r.gait.update(p, dt, floor, seat, world);
       r.fours?.update(p, dt, floor);
       r.swim?.update(p, dt);
+      // A zombie rising from a man's body (survival/rise/): how far up it is, and that body as it
+      // was last drawn lying, which it gets up from.
+      const man = p.rise ? victimOf(p.id) : undefined;
+      r.rise = p.rise ? riseOn(r.rise, p.rise, dt) : undefined;
+      r.corpse =
+        r.rise === undefined
+          ? undefined
+          : (r.corpse ?? (man === undefined ? undefined : book.get(man)?.laid));
       r.dash += (+dashing(p) - r.dash) * (1 - Math.exp(-dt * DASH_RATE));
       r.since = p.shots == r.p.shots && !p.zapping ? r.since + dt : 0;
       if (look?.role === ROLE.NINJA) {

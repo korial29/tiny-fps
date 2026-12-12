@@ -13,7 +13,7 @@ import { blowOf } from '../../gait/fists';
 import { bombIn, hookIn } from '../../ninja/wind';
 import { SOUND } from '../../sfx/sounds';
 import { isSurvival } from '../../survival/look';
-import { FIST_CUE, GROWL, RAGE, SNAPS, THUD } from '../constants';
+import { FIST_CUE, GROWL, RAGE, SNAPS, THUD, WAIL } from '../constants';
 import { begun, filled } from '../cues';
 import { life, dreadful } from '../events';
 import { loads } from '../rocket';
@@ -152,9 +152,12 @@ const loops = (s: CombatState, me: PlayerState, keys: number, now: number) => {
     const rage = zap
       ? Math.min(1, RAGE[0] * s.cues.grip(me.id) + (RAGE[1] * (me.heat ?? 0)) / HEAT_MAX)
       : 0;
-    const pitch = s.cues.wail(now) * (1 + GROWL.rise * rage);
-    s.buzzing?.set(zap ? lerp(GROWL.buzz[0], GROWL.buzz[1], rage) : 0, pitch);
-    s.snarl?.set(zap ? GROWL.snarl * rage : 0, pitch);
+    const wail = s.cues.wail(now);
+    const pitch = wail * (1 + GROWL.rise * rage);
+    // The level swells and ebbs with the pitch's swing: the undulation heard at any rage.
+    const sway = 1 + (GROWL.sway * (wail - 1)) / WAIL[1];
+    s.buzzing?.set(zap ? lerp(GROWL.buzz[0], GROWL.buzz[1], rage) * sway : 0, pitch);
+    s.snarl?.set(zap ? GROWL.snarl * rage * sway : 0, pitch);
     if (!zap) {
       s.snapAt = 0;
     } else if (now >= s.snapAt) {

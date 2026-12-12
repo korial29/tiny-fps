@@ -48,11 +48,11 @@ export const TESLA: Voice[][] = [
     ]),
   ],
   // TESLA_SNAP, one sharp snap over the growl: a click of white noise, a crackle falling under it
-  // and a short high ping diving.
+  // and a short high ping diving, driven into tanh (the user, 2026-12-12: clearly louder).
   [
-    [3, 18000, 0, 0.0005, 0.003, 0.025, 0, 1, 0, 1, 0.8],
-    [3, 3000, -3, 0.0005, 0.005, 0.04, 0.9, 0.8, 0, 1, 0.5],
-    [2, 2200, -6, 0.0005, 0, 0.03, 0, 1, 0, 1, 0.3],
+    [3, 18000, 0, 0.0005, 0.006, 0.03, 0, 1, 0, 1, 1.6],
+    [3, 3000, -3, 0.0005, 0.008, 0.045, 0.9, 0.8, 0, 1, 1],
+    [2, 2200, -6, 0.0005, 0, 0.035, 0, 1, 0, 1, 0.5],
   ],
   // TESLA_CLACK, the bolt gripping a foe: a hard click, a square chirp falling from 1.8 kHz, a
   // buzzing knock at 220 Hz and a sizzle after them.

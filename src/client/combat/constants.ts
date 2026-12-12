@@ -25,10 +25,13 @@ export const RAGE = [0.7, 0.4];
 /**
  * The own bolt's loops by its rage: the growl's (BUZZ) fader calm then raging, the snarl's raging
  * (none calm), and how much higher both go raging. About the old buzz with its crackle calm, 5 dB over it raging.
+ * Both also swell and ebb with the wail's swing, by `sway` of their level either way (the user,
+ * 2026-12-12: the old buzz's undulation stays clearly heard, at full rage too).
  */
-export const GROWL = { buzz: [0.6, 0.8], snarl: 0.6, rise: 0.3 };
+export const GROWL = { buzz: [0.6, 0.8], snarl: 0.6, rise: 0.3, sway: 0.35 };
 /** The own bolt's random snaps: seconds between two, calm then raging (times 0.5 to 1.5), and their dB. */
-export const SNAPS = { every: [0.3, 0.06], db: [-12, -5] };
+// The user, 2026-12-12: clearly louder, from -12 and -5 dB.
+export const SNAPS = { every: [0.3, 0.06], db: [-3, 1] };
 /** dB of the bolt's crack as it goes out, clack as it grips a foe and tail as it is let go: the own, then an other's where he is. */
 export const TESLA_DB = { crack: [-2, -0.5], clack: [-3, -2], tail: [-3, -2] };
 

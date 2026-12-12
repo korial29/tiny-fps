@@ -6,6 +6,8 @@ export default {
   page: {
     ...reload.page,
     role: 'hunter',
+    // His pistol is in hand while its key is asked for.
+    keys: [['FISTS', 0, 9], ...reload.page.keys],
     set: { ...reload.page.set, ammo: 10, mag: 1, side: 30, sideMag: 1, sided: true },
   },
 };

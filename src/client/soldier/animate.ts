@@ -22,7 +22,7 @@ import { handOf } from '../gun/reload';
 import { holdOf, tiltOf } from '../gun/kinds';
 import { progress } from '../katana/progress';
 import { ground, track } from '../ragdoll/limbs';
-import { add, mix, sub } from '../mesh';
+import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { breaking } from '../duel/clinch';
 import { locking } from '../duel/near';
@@ -370,6 +370,8 @@ export const lifted = (
   [grip, ax]: [Vec3, Vec3[]],
   k: number,
   kind = 0,
+  /** The elbow keeps the side it hangs on as the arm starts up, and goes to the hold's with `k`. */
+  hung = false,
 ): Pose => {
   const rot = pose.rot.slice();
   const q = { ...pose, rot };
@@ -382,6 +384,11 @@ export const lifted = (
   const [back, down] = HIP_POLE[kind] ?? [0, 1];
   const to = wrist.map((v, i) => s.pos[J.HAND_R][i] + (v - s.pos[J.HAND_R][i]) * k) as Vec3;
   let pole: Vec3 = [uh[0] * 0.7 - back * fh[0], -down, uh[2] * 0.7 - back * fh[2]];
+  if (hung) {
+    const [a, b] = [s.pos[J.ARM_R], s.pos[J.HAND_R]];
+    const off = unit(sub(s.pos[J.FOREARM_R], mix(a, b, 0.5)));
+    pole = mix(off, pole, k);
+  }
   let arm = s;
   if (HIP_POLE[kind]) {
     // At the hip the shoulder moves with a jump's or a stride's swing while the gun keeps its

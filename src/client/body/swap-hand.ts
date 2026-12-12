@@ -32,7 +32,7 @@ export const swapHand = (
   if (sp < 0 || free < ON) {
     return;
   }
-  const { off, open, gone, path, fingers, faces, loose } = PISTOL_HAND;
+  const { off, open, gone, path, fingers, faces, elbow, slant, loose } = PISTOL_HAND;
   const w = free * ease(span(sp, off[0], off[1])) * (1 - ease(span(sp, gone[0], gone[1])));
   if (w < ON) {
     return;
@@ -52,7 +52,12 @@ export const swapHand = (
     PISTOL_STEPS,
   );
   st.carried = f.carry;
-  wield(arm, s, J.ARM_L, f.at, f.g, pole);
+  const lean =
+    slant[0] + (slant[1] - slant[0]) * ease(span(sp, PISTOL_STEPS.taken, PISTOL_STEPS.brought));
+  wield(arm, s, J.ARM_L, f.at, f.g, turn(elbow), undefined, undefined, [
+    Math.sin(lean),
+    Math.cos(lean),
+  ]);
   let curl = f.curl;
   if (out > 0) {
     const at = keyed(path, sp) as Vec3;

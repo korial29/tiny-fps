@@ -101,17 +101,19 @@ export const fetched = (
  */
 export const feeding = (
   s: number,
-  [mouth, [, , down]]: [Vec3, Vec3[]],
+  [mouth, [, ahead, down]]: [Vec3, Vec3[]],
   [seat, ax]: [Vec3, Vec3[]],
   start: Vec3,
   { off, atPouch, taken, brought, home }: Steps,
 ): { at: Vec3; g: Vec3; carry?: [Vec3, Vec3[]]; curl: number } => {
   const up = down.map(v => -v) as Vec3;
+  // The thumb ahead at the hip, across the hanging forearm, as a wrist can have it.
+  const fist = unit(mix(ahead, up, FED.tip));
   if (s < taken) {
     const inside = along(mouth, up, FED.top - 0.05 * span(s, atPouch, atPouch + 0.03));
     return {
       at: mix(start, inside, ease(span(s, off, atPouch))),
-      g: up,
+      g: fist,
       curl: s < atPouch + 0.02 ? 0.35 : 0.9,
     };
   }
@@ -127,7 +129,7 @@ export const feeding = (
   const foot = [0, 1, 2].map(
     i => n * n * n * a[i] + 3 * n * n * k * b[i] + 3 * n * k * k * c[i] + k * k * k * seat[i],
   ) as Vec3;
-  const g = unit(mix(up, ax[2], ease(k / FED.lined)));
+  const g = unit(mix(fist, ax[2], ease(k / FED.lined)));
   const r = unit(along(ax[0], g, -dot(ax[0], g)));
   const low = FED.top + (FED.hold - FED.top) * ease(k / FED.lined);
   const hold = low + (FED.under - low) * span(s, brought + (home - brought) * FED.slips, home);

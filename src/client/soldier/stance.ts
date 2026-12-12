@@ -391,6 +391,7 @@ export const stance = (r: Runner) => {
       r.look?.role === ROLE.HUNTER || (r.look?.role === ROLE.NINJA && (p.railed || p.rifled))
         ? 0
         : kindOf(p),
+      raised > 0,
     );
     s = solve(pose);
   }

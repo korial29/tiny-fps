@@ -44,6 +44,39 @@ describe('the crawler stand-in', () => {
 
 // The user's playtest, 2026-12-12: the victim did not see the glory kill. In his own eyes he is
 // not one of the crowd, so the latched crawler sat at his feet, out of his view.
+// The user, 2026-12-12: it sat on the skull like a helmet, and floated 20 cm over a zombie's head.
+describe('the latch round the head the rig posed', () => {
+  const head = (t: number, ride = false) => {
+    const v: number[] = [];
+    const joint: [[number, number, number], [number, number, number, number]] = [
+      [1, 1.55, 2],
+      [0, 0, 0, 1],
+    ];
+    const p = { ...at(1, 1.8), lock: Math.round(GLORY_TICKS * (1 - t)) };
+    crawler(v, p, 2, { eye: [1, 1.6, 2], yaw: 0, pitch: 0, own: false, joint }, ride);
+    // In the head joint's frame: [right, up, back].
+    return Array.from({ length: v.length / STRIDE }, (_, i) => [
+      v[i * STRIDE] - 1,
+      v[i * STRIDE + 1] - 1.55,
+      v[i * STRIDE + 2] - 2,
+    ]);
+  };
+
+  it('covers his face brow to chin and holds his head all round, on a zombie too', () => {
+    for (const ride of [false, true]) {
+      const h = head(0.6, ride);
+      // Seated on the head, not over it: nothing 4 cm above his crown (0.2 m over the joint).
+      expect(Math.max(...h.map(p => p[1]))).toBeLessThan(0.24);
+      // Its belly on the face: ahead of the eyes, from the brow down to the chin.
+      const face = h.filter(([x, , z]) => z < -0.08 && Math.abs(x) < 0.03);
+      expect(Math.max(...face.map(p => p[1]))).toBeGreaterThan(0.12);
+      expect(Math.min(...face.map(p => p[1]))).toBeLessThan(-0.03);
+      // Its legs reach behind the head.
+      expect(Math.max(...h.map(p => p[2]))).toBeGreaterThan(0.09);
+    }
+  });
+});
+
 describe("the latch in the victim's own eyes", () => {
   const eye: [number, number, number] = [2, 1.6, 3];
   const [yaw, pitch] = [0.7, -0.2];
@@ -61,7 +94,11 @@ describe("the latch in the victim's own eyes", () => {
   it('lands before his eyes, past the near plane, and fills his view', () => {
     const held = seen(GLORY_TICKS / 2);
     const ahead = held.filter(([, , z]) => z > 0.1);
-    expect(ahead.length / held.length).toBeGreaterThan(0.6);
+    // Nothing of it in his view (70 degrees high, 16:9) comes nearer than the near plane: no hole.
+    const near = held.filter(
+      ([x, y, z]) => z > 0 && z < 0.1 && Math.abs(x) < 1.25 * z && Math.abs(y) < 0.7 * z,
+    );
+    expect(near).toEqual([]);
     // Straight ahead of the camera: the body covers the middle of the view.
     const mid = ahead.filter(([x, y]) => Math.hypot(x, y) < 0.05);
     expect(mid.length).toBeGreaterThan(0);

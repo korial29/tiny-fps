@@ -6,6 +6,7 @@ import highline from './highline.mjs';
 import hunter from './hunter.mjs';
 import landfall from './landfall.mjs';
 import latch from './latch.mjs';
+import { latchAstro, latchHunter, latchNinja } from './latch-roles.mjs';
 import marine from './marine.mjs';
 import ninja from './ninja.mjs';
 import pistol from './pistol.mjs';
@@ -37,6 +38,9 @@ export const TARGETS = {
   'reload-hunter': reloadHunter,
   crawler,
   latch,
+  'latch-ninja': latchNinja,
+  'latch-astro': latchAstro,
+  'latch-hunter': latchHunter,
   zombie,
   feast,
 };

@@ -6,6 +6,8 @@ export default {
   cams: {
     // From ahead on his left, the whole body.
     threeq: { orbit: { away: 4, fov: 34, deg: 40, eye: 1.4, at: 1 } },
+    // Close on its head from ahead on its left: the crawler riding it.
+    head: { orbit: { away: 1.6, fov: 30, deg: 40, eye: 1.7, at: 1.55 } },
   },
   defaults: ['threeq'],
   scenes: {},

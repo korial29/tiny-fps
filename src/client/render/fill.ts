@@ -28,6 +28,9 @@ import { arms } from '../weapons/kit';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, printsFeet, zombieOf } from '../survival/crawler/kin';
 import { crawler, headOf } from '../survival/crawler/standin';
+import { HELMET_FIT, HUNTER_FIT } from '../survival/crawler/data';
+import { hunterAt } from '../soldier/hunter';
+import { ROLE } from '../../shared/kit';
 
 /** The frame's vertices and pieces, written each frame into what the last one left (verts.ts, store.ts). */
 export interface Fill {
@@ -196,6 +199,10 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       F.own = own;
       glowRanges.length = 0;
       glowPieces.length = 0;
+      // Each head as the rig posed it this frame, and the crawlers latched on one: drawn after
+      // the crowd, on the head their victim's body has (grip.ts).
+      const heads = new Map<number, [Vec3, Quat, number[] | undefined]>();
+      const latched: [PlayerState, PlayerState, number][] = [];
       for (const p of crowd) {
         // Survival's crawler, its stand-in in place of the xenomorph (survival/crawler/), on its
         // victim's face while it is latched; the body a zombie rose from is not drawn twice.
@@ -206,15 +213,13 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           // (not one of the crowd then), before the camera (the user, 2026-12-12: he sees it).
           const prey = p.lock ? crowd.find(q => q.id === p.foe) : undefined;
           const mine = p.lock && !prey && body?.me?.id === p.foe;
-          const held = prey ? headOf(prey) : mine ? { eye, yaw, pitch, own: true } : undefined;
-          crawler(
-            v,
-            p,
-            mine ? 2 : d < CLOSE ? 2 : +(d < NEAR),
-            held,
-            false,
-            performance.now() / 1000,
-          );
+          const lod = mine ? 2 : d < CLOSE ? 2 : +(d < NEAR);
+          if (prey) {
+            latched.push([p, prey, lod]);
+            continue;
+          }
+          const held = mine ? { eye, yaw, pitch, own: true } : undefined;
+          crawler(v, p, lod, held, false, performance.now() / 1000);
           continue;
         }
         const risen = p.down ? zombieOf(p.id) : undefined;
@@ -235,8 +240,23 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           !!world.def.armor,
           pieces,
         );
+        if (s) {
+          // The Hunter's own bones are his stature's (hunterAt, soldier/hunter.ts), his turns the rig's.
+          const role = runners.get(p.id)!.look?.role;
+          const hunter = role === ROLE.HUNTER;
+          const at = hunter ? hunterAt[JOINT.HEAD] : s.pos[JOINT.HEAD];
+          const helmet = world.def.helmets && role !== ROLE.NINJA && role !== ROLE.XENO;
+          heads.set(p.id, [
+            [...at],
+            s.rot[JOINT.HEAD],
+            hunter ? HUNTER_FIT : helmet ? HELMET_FIT : undefined,
+          ]);
+        }
         if (kind === KIND.ZOMBIE && !p.down) {
-          crawler(v, p, d < CLOSE ? 2 : +(d < NEAR), undefined, true, performance.now() / 1000);
+          // Its crawler seated on its head, holding it as it held the man's face.
+          const [at, q, fit] = heads.get(p.id) ?? [];
+          const head = { ...headOf(p), joint: at && q && ([at, q] as [Vec3, Quat]), fit };
+          crawler(v, p, d < CLOSE ? 2 : +(d < NEAR), head, true, performance.now() / 1000);
         }
         if (flash || p.fury) {
           const lit: [number, number] = [+flash, +!!p.fury];
@@ -253,6 +273,11 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           const back = world.def.helmets ? turn(q, [0, 0, arms.PACK.r[2] * 2]) : [0, 0, 0];
           chests.set(p.id, [[c[0] + back[0], c[1] + back[1], c[2] + back[2]], q]);
         }
+      }
+      for (const [p, prey, lod] of latched) {
+        const [at, q, fit] = heads.get(prey.id) ?? [];
+        const head = { ...headOf(prey), joint: at && q && ([at, q] as [Vec3, Quat]), fit };
+        crawler(v, p, lod, head, false, performance.now() / 1000);
       }
       // Survival has no flag: they stay home, unseen.
       (isNeutral() ? [] : (ctf?.flags ?? [])).forEach(f =>

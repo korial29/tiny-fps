@@ -41,7 +41,8 @@ export const crawler = (
   now = 0,
 ) => {
   if (held) {
-    grip(v, lod, held, gripOf(p.lock ?? 0), now);
+    // Latched on a face, or seated on a zombie's head: the same hold round it, breathing there.
+    grip(v, lod, held, gripOf(p.lock ?? 0), now, ride);
     return;
   }
   const host = ride ? p : undefined;

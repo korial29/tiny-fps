@@ -185,8 +185,10 @@ export const harming = {
     const armor = foe.state.armor ?? 0;
     foe.state.armor = Math.max(0, armor - hp);
     // The victim alone is told where the hit came from, for the damage arcs of his HUD. A fall, a
-    // fire with no owner and the station have no `by`; an own blast is no direction.
-    if (by && by !== foe && hp > 0) {
+    // fire with no owner and the station have no `by`; an own blast is no direction. A crawler's
+    // leaps and latch tell nothing (the user, 2026-12-12: no message when a crawler attacks).
+    const quiet = !!by && !!this.kit(by).crawler;
+    if (by && by !== foe && hp > 0 && !quiet) {
       foe.conn.send(
         JSON.stringify({
           t: 'hurt',
@@ -246,7 +248,7 @@ export const harming = {
     });
     this.ctf.drop(foe.state);
     const n = by && by.info.team !== foe.info.team ? this.ctf.frag(by.info.id) : 0;
-    if (by && n) {
+    if (by && n && !quiet) {
       const msg = JSON.stringify({
         t: 'frag',
         by: by.info.id,

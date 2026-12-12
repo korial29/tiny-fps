@@ -37,7 +37,7 @@ import { isSurvival } from '../survival/look';
 import { FADE } from '../tesla/constants';
 import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
-import { FLINCH, HIP_POLE, WRIST_BACK } from './data/animate';
+import { FLINCH, FLINCH_UP, HIP_POLE, WRIST_BACK, thrownBack } from './data/animate';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
 export { FLINCH } from './data/animate';
@@ -48,7 +48,7 @@ export const animate = (
   dt: number,
   world?: World,
   tracer?: Pick<Tracer, 'shock' | 'spit'> &
-    Partial<Pick<Tracer, 'gore' | 'chain' | 'pulled' | 'shocked' | 'held'>>,
+    Partial<Pick<Tracer, 'gore' | 'chain' | 'pulled' | 'shocked' | 'held' | 'jolted'>>,
   rovers?: Rover[],
   builds?: ReadonlyMap<number, number>,
   looks?: ReadonlyMap<number, Choice>,
@@ -165,6 +165,12 @@ export const animate = (
       r.zapHeld = tracer?.held?.(p.id) ?? 0;
       r.blow = thrown(p, xeno) > 0 ? blowOf(p, xeno) : r.blow;
       r.flinch = Math.max(r.flinch - dt / FLINCH[0], 0);
+      // A pistol's ball that struck him (combat/pistol.ts). Struck again while still thrown, he goes
+      // on from where he is.
+      const jolt = tracer?.jolted?.(p.id);
+      if (jolt) {
+        [r.flinch, r.jolt] = [1 - FLINCH_UP * thrownBack(r.flinch), jolt];
+      }
       // A glory kill: the two locked, a xenomorph and its prey; after it, it slides off him. Or the
       // katana's execution (exec): the other one is where the victim faces.
       const foe = p.lock && p.foe !== undefined ? others.find(q => q.id == p.foe) : undefined;
@@ -324,7 +330,7 @@ export const animate = (
         const foe = near.sort((a, b) => d(a) - d(b))[0];
         const fr = foe && book.get(foe.id);
         if (fr) {
-          fr.flinch = 1;
+          [fr.flinch, fr.jolt] = [1, undefined];
         }
       }
       limp(r, p, dt, world);

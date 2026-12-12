@@ -54,6 +54,8 @@ export const MAX = 16;
 export const SPLASH_WIDE = [0.675, 0.675 / 2.5];
 export const BURST_SPARKS = [5, 7];
 export const BURST_SPEED = [2.2, 2.8];
+/** The sparks a pistol's ball throws off a body, over its splash's, and their speed (m/s): the splash stays small, so it hides no foe. */
+export const JOLT_SPARKS = [14, 5];
 /** Seconds a bolt lasts, bolts kept at most, and the sparks of a shock. */
 export const BOLT = 0.05;
 export const BOLTS = 96;

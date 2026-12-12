@@ -13,6 +13,7 @@ import { HEAVY_CUE, FIST_CUE } from './constants';
 import { fired, swung, struck } from './events';
 import { FLAK_SHAKE, bucked, kickOf } from './flak';
 import { ROCKET_KICK, ROCKET_SHAKE } from './rocket';
+import { PUNCH, climbed, pistolIn, settle } from './pistol';
 import { fists } from './state';
 import type { CombatState } from './state';
 
@@ -77,9 +78,20 @@ const recoil = (s: CombatState, n: number, a?: PlayerState, b?: PlayerState) => 
             ? 2.5 * (1 + 1.5 * (power - 1))
             : 1 + 0.6 * (power - 1);
     ctl.pitch = Math.min(MAX_PITCH, ctl.pitch + RECOIL * k);
+    const plasma = !!b && !nade && pistolIn(b, hunter(b.id), ninja(b.id));
+    if (plasma) {
+      climbed(s.climb, RECOIL * k);
+    }
     // The Hunter's shoulder cannon jolts the view as a plain shot.
     const cannon = !!b?.railed && hunter(b.id);
-    const shot = nade || (b?.railed && !cannon) ? 3 : cannon ? 1 : b?.power;
+    const shot =
+      nade || (b?.railed && !cannon)
+        ? 3
+        : cannon
+          ? 1
+          : plasma && !heavy
+            ? Math.max(PUNCH, power)
+            : b?.power;
     if (heavy && !nade) {
       fx.fire(shot, true);
     } else {
@@ -117,5 +129,6 @@ export const stepCombat = (s: CombatState, a?: PlayerState, b?: PlayerState) => 
     s.fx.heave(effortOf(b));
   }
   recoil(s, n, a, b);
+  settle(s.climb, s.ctl, n > 0);
   cutOf(s, a, b);
 };

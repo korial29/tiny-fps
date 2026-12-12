@@ -1,0 +1,31 @@
+// The pistol's shots on a foe (the user, 2026-12-12: a feeling of power, a shot for every click): a
+// marine in the pose-report yard, his pistol in hand, a foe 5 m ahead facing him, struck on one
+// shoulder then the other, then by a series. Motion: --frames 110 --warmup 50. Never move a camera:
+// add one.
+const HITS = [
+  [1, 0.22],
+  [1.5, -0.22],
+  [2, 0.15],
+  [2.125, 0.2],
+  [2.25, -0.2],
+  [2.375, 0.2],
+];
+export default {
+  kind: 'scene',
+  page: {
+    role: 'marine',
+    body: 0,
+    move: 'idle',
+    zap: { foe: 5, hits: HITS },
+    set: { ammo: 30, mag: 15 },
+  },
+  cams: {
+    // His own eyes, the camera's feel on: the gun's kick, the view's, the splash.
+    gunfp: { fp: { pitch: -0.05, fov: 70, feel: true }, settle: 65 },
+    // The foe close, from ahead on his right: the shoulder thrown back, the splash.
+    gunfoe: { eye: [-1.6, 1.6, 37.2], at: [0, 1.15, 35], fov: 45, settle: 65 },
+    // The foe from above: which shoulder goes.
+    guntop: { eye: [0, 4.2, 36.2], at: [0, 1.2, 35], fov: 40, settle: 65 },
+  },
+  defaults: ['gunfp', 'gunfoe', 'guntop'],
+};

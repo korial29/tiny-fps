@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AMMO_MAX, CHARGE_MAX, CHARGE_TICKS, GUN_TAP } from '../../shared/constants/guns';
+import { AMMO_MAX, CHARGE_MAX, CHARGE_TICKS } from '../../shared/constants/guns';
 import { HP_MAX } from '../../shared/constants/health';
 import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
 import { ROOFTOPS } from '../../shared/map';
@@ -24,7 +24,7 @@ describe('the gun, predicted', () => {
     ...over2,
   });
 
-  it('fires a tap on its release, each click a shot, and shows it in the own state', () => {
+  it('fires a tap on its press, each click a shot, and shows it in the own state', () => {
     const pred = createPredictor(world);
     pred.you(0);
     pred.snapshot(shown({ ammo: 10, shots: 254 }), 0);
@@ -33,21 +33,21 @@ describe('the gun, predicted', () => {
       pred.step(tapping(k));
       seen.push(pred.me(1)!.shots);
     }
-    // Shots 254 -> 255 -> 0 -> 1, on every release (the user, 2026-12-12), as the host's strike().
-    expect(seen.flatMap((v, k) => (v !== (seen[k - 1] ?? 254) ? [k] : []))).toEqual([1, 3, 5]);
-    expect(pred.me(1)).toMatchObject({ ammo: 7, cool: GUN_TAP, shots: 1 });
+    // Shots 254 -> 255 -> 0 -> 1, on every press (the user, 2026-12-12), as the host's strike().
+    expect(seen.flatMap((v, k) => (v !== (seen[k - 1] ?? 254) ? [k] : []))).toEqual([0, 2, 4]);
+    expect(pred.me(1)).toMatchObject({ ammo: 7, cool: 0, shots: 1 });
   });
 
-  it('charges on a held FIRE, shows the charge in the own state, and fires it whole when let go', () => {
+  it('charges on a held FIRE, shows the charge in the own state, and fires it whole when let go, after the press’s plain shot', () => {
     const pred = createPredictor(world);
     pred.you(0);
     pred.snapshot(shown({ ammo: 10 }), 0);
     for (let k = 0; k < CHARGE_TICKS; k++) {
       pred.step(FIRE);
     }
-    expect(pred.me(1)).toMatchObject({ ammo: 10, shots: 0, charge: CHARGE_TICKS });
+    expect(pred.me(1)).toMatchObject({ ammo: 9, shots: 1, charge: CHARGE_TICKS });
     pred.step(LET_GO);
-    expect(pred.me(1)).toMatchObject({ ammo: 10 - CHARGE_MAX, shots: 1, charge: 0 });
+    expect(pred.me(1)).toMatchObject({ ammo: 9 - CHARGE_MAX, shots: 2, charge: 0 });
   });
 
   it('resets to the host ammo and counters on a snapshot and replays the unacked fire on them', () => {
@@ -58,12 +58,12 @@ describe('the gun, predicted', () => {
       pred.step(tapping(k));
     }
     expect(pred.me(1)).toMatchObject({ ammo: 7, shots: 3 });
-    // The host applied the first 2 inputs (ack 1): one shot, on the release of step 1. 4 are left
-    // to replay: shots on steps 3 and 5.
-    pred.snapshot(shown({ ammo: 9, shots: 1, cool: GUN_TAP }, 1), 50);
-    expect(pred.me(1)).toMatchObject({ ammo: 7, shots: 3, cool: GUN_TAP });
+    // The host applied the first 2 inputs (ack 1): one shot, on the press of step 0. 4 are left
+    // to replay: shots on steps 2 and 4.
+    pred.snapshot(shown({ ammo: 9, shots: 1, cool: 0 }, 1), 50);
+    expect(pred.me(1)).toMatchObject({ ammo: 7, shots: 3, cool: 0 });
     // The host and the shots it did not predict: a snapshot with fewer shots wins.
-    pred.snapshot(shown({ ammo: 8, shots: 2, cool: GUN_TAP }, 5), 100);
+    pred.snapshot(shown({ ammo: 8, shots: 2, cool: 0 }, 5), 100);
     expect(pred.me(1)).toMatchObject({ ammo: 8, shots: 2 });
   });
 

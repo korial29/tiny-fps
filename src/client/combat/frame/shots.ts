@@ -2,6 +2,7 @@
 import { throwHand } from '../../ninja/wind';
 import { CHARGE_TAP } from '../../../shared/constants/guns';
 import { lobbed } from '../../../shared/plasma';
+import { shotPitch } from '../pistol';
 import { rocketed } from '../../../shared/repeater/rounds';
 import type { PlayerState } from '../../../shared/types';
 import { basis } from '../../mesh';
@@ -90,7 +91,7 @@ export const ownShots = (s: CombatState, v: View, now: number): Vec3 => {
       audio.play(SOUND.HUNTER_DISC_THROW, undefined, -2.3, rate());
     } else {
       tracer.flash(from, true, heat(p.power), hunter(p.id) && !!p.sided);
-      laser(undefined, p.power, harpoon);
+      laser(undefined, p.power, harpoon, shotPitch(s.volley, now));
     }
   }
   return from;

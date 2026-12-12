@@ -28,6 +28,7 @@ import { fetched, pouchAt } from './pouch';
 import { JOINT as J, RESTS, axis, mul, rest, skeletonOf, slerp, solve } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { FLINCH, lifted } from './animate';
+import { JOLT, thrownBack } from './data/animate';
 import { convulse } from '../tesla/convulse';
 import { brandish, carried, ease } from './carry';
 import { balanceOf, unleaned } from '../gait/stagger';
@@ -145,10 +146,20 @@ export const stance = (r: Runner) => {
   if (r.flinch > 0 && !lying) {
     // Hit by a fist: the head snapped back and the chest after it, springing back.
     const rot = pose.rot.slice();
-    const t = 1 - r.flinch;
-    const k = t < 0.2 ? t / 0.2 : (1 - t) / 0.8;
-    rot[J.HEAD] = mul(rot[J.HEAD], axis([1, 0, 0], FLINCH[1] * k));
-    rot[J.CHEST] = mul(rot[J.CHEST], axis([1, 0, 0], FLINCH[2] * k));
+    const k = thrownBack(r.flinch);
+    if (r.jolt) {
+      // By a pistol's ball: back or forward, and round with the shoulder it struck.
+      const [back, side] = r.jolt;
+      const turn = -JOLT.turn * side * back * k;
+      const at = (j: number, by: number, round: number) => {
+        rot[j] = mul(rot[j], mul(axis([0, 1, 0], round), axis([1, 0, 0], by * back * k)));
+      };
+      at(J.CHEST, JOLT.chest, turn);
+      at(J.HEAD, JOLT.head, -turn / 2);
+    } else {
+      rot[J.HEAD] = mul(rot[J.HEAD], axis([1, 0, 0], FLINCH[1] * k));
+      rot[J.CHEST] = mul(rot[J.CHEST], axis([1, 0, 0], FLINCH[2] * k));
+    }
     pose = { ...pose, rot };
   }
   if (r.shock && !busy) {

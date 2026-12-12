@@ -323,6 +323,8 @@ describe('createRenderer', () => {
       );
       rd.frame([1, 1.6, 1], 0, 0, [], new Map(), createEffects(), [], undefined, undefined, {
         rockets: createRocketFx(),
+        jolt: vi.fn(),
+        jolted: () => undefined,
         flak: createFlakFx(createRocketFx().puffs, () => 0),
         solids: vi.fn(),
         smoke: vi.fn(),

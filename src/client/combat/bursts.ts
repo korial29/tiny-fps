@@ -15,6 +15,7 @@ import { SOUND } from '../sfx/sounds';
 import { IMPACT } from '../sfx/surface/data';
 import { impact } from './impact';
 import type { Struck } from './impact';
+import { bodyAt, joltOf, plasma } from './pistol';
 
 /**
  * Each of `bursts` where it burst, the own player `me` shaken by a grenade near him; a plasma ball
@@ -23,17 +24,19 @@ import type { Struck } from './impact';
 export const burstAll = (
   world: World,
   audio: Pick<Audio, 'play'>,
-  tracer: Pick<Tracer, 'blast' | 'impact' | 'burst' | 'smoke' | 'rockets'>,
+  tracer: Pick<Tracer, 'blast' | 'impact' | 'burst' | 'jolt' | 'smoke' | 'rockets'>,
   fx: Pick<Effects, 'quake'>,
   me: PlayerState | undefined,
   bursts: Burst[],
   rate: () => number,
   now: number,
   struck: Struck,
+  others: PlayerState[] = [],
 ) => {
   let rockets = 0;
   // The laser rifle's (power 0) burst red, with a deeper, louder thud.
-  for (const [at, k, size = 1, d, gold, smoke] of bursts) {
+  for (const b of bursts) {
+    const [at, k, size = 1, d, gold, smoke] = b;
     if (rocketOf({ power: k })) {
       exploded(world, tracer, audio, fx, at, me, rockets++, rate());
       continue;
@@ -64,6 +67,16 @@ export const burstAll = (
     if (k === HARPOON) {
       tracer.impact(at);
       audio.play(SOUND.HARPOON_HIT, at, 0.5, rate());
+      continue;
+    }
+    // The pistol's on a body (the user, 2026-12-12): its splash and a spray of sparks, a thud under the
+    // pop, and the body jolted the way the ball flew.
+    const on = d && plasma(b) ? bodyAt(at, others) : undefined;
+    if (on && d) {
+      tracer.burst(at, false, false, undefined, gold);
+      tracer.jolt(on.id, joltOf(on, at, d), at);
+      audio.play(SOUND.SPLASH, at, 1.5, 0.85 * rate());
+      audio.play(SOUND.IMPACT_SOFT, at, 4, rate());
       continue;
     }
     // On a face, the plasma's pop a little lower, under the material's impact (none on a body or in

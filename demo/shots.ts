@@ -11,6 +11,8 @@
 //               cycle (["FIRE", 1, 2.5] draws a bow, holds it and looses at 2.5 s).
 //               `zap` { foe }: a foe (another team's marine) that many metres ahead of the runner, and
 //               while the runner's `zapping` is set his Tesla gun's bolt on him as a match draws it
+//               `hits` instead fires the pistol at the foe: [second, metres to the right of his
+//               middle as seen] each, with the flash, the splash, his jolt and the own kick
 //               (the tracer, its lights, the hold growing over LINK_RAMP ticks, a branch's strike).
 //
 // window.shots:
@@ -97,7 +99,7 @@ type Config = {
   h?: number;
   move?: string;
   keys?: [keyof typeof KEY, number, number][];
-  zap?: { foe: number };
+  zap?: { foe: number; hits?: [number, number][] };
 };
 
 await Promise.all([loadClasses(), loadWeapons()]);
@@ -177,6 +179,13 @@ type Strike = (w: typeof world, a: Vec3, b: Vec3, rnd: () => number) => unknown;
 const striking = Object.values(
   import.meta.glob<{ strike: Strike }>('../src/client/tesla/strike.ts', { eager: true }),
 )[0]?.strike;
+/** A pistol ball's jolt (combat/pistol.ts) and how hard its shot kicks, where the tree has them. */
+const pistol = Object.values(
+  import.meta.glob<{
+    joltOf: (p: PlayerState, at: Vec3, d: Vec3) => [number, number];
+    PUNCH: number;
+  }>('../src/client/combat/pistol.ts', { eager: true }),
+)[0];
 const strikeNext = lehmer(11);
 const strikeRnd = () => (strikeNext() / LEHMER) * 2 - 1;
 const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
@@ -249,11 +258,25 @@ const colors = new Map([
  * harder over LINK_RAMP ticks from its start, his shock, and the hold told to the own body and
  * the camera's feel as a match tells them.
  */
-const zapFrame = (a: Vec3) => {
+const zapFrame = (a: Vec3, first: boolean) => {
   if (!me || !foe) {
     return;
   }
   tracer.update(dt);
+  for (const [t, x] of cfg.zap?.hits ?? []) {
+    if (elapsed - dt < t && t <= elapsed) {
+      const at: Vec3 = [foe.x + x, foe.y + 1.35, foe.z + 0.36];
+      me.shots = (me.shots + 1) & 255;
+      tracer.flash(a, own !== undefined && first, 0);
+      tracer.burst(at, false);
+      (tracer as Partial<typeof tracer>).jolt?.(
+        foe.id,
+        pistol?.joltOf(foe, at, [0, 0, -1]) ?? [0, 0],
+        at,
+      );
+      feel.fire(pistol?.PUNCH);
+    }
+  }
   zapped = me.zapping ? zapped + dt : 0;
   const k = Math.min(1, (zapped * TICK_HZ) / LINK_RAMP);
   const r = beam(world, me, [foe]) as { o: Vec3; d: Vec3; t: number; at?: Vec3 };
@@ -369,7 +392,7 @@ const step = (cam: Cam & Fly) => {
     if (!own) {
       throw new Error('reset() makes his body');
     }
-    own.update(me, dt, 0, w / h);
+    own.update(me, dt, feel.kick, w / h);
     eye = [me.x, me.y + eyeHeight(me), me.z];
     if (cam.fp.turn) {
       since += dt;
@@ -425,7 +448,7 @@ const step = (cam: Cam & Fly) => {
       const d = rd.muzzle(id);
       a = d ? [me.x + d[0], me.y + d[1], me.z + d[2]] : a;
     }
-    zapFrame(a);
+    zapFrame(a, first);
   }
   rd.frame(
     eye,

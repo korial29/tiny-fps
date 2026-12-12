@@ -147,7 +147,8 @@ describe('a punch (the user, 2026-11-11: hit with the fists; half a point, the t
     const m = facing();
     Object.assign(m.state(m.cy), loaded(GUN));
     m.hold(m.cy, PUNCH.ticks, FIRE);
-    expect([m.state(m.cy).swing ?? 0, m.state(m.cy).hits]).toEqual([0, 0]);
+    expect([m.state(m.cy).swing ?? 0, m.state(m.cy).hits]).toEqual([0, 1]);
+    // The hit is the press's ball.
     expect(m.state(m.cy).charge).toBeGreaterThan(0);
     const n = facing();
     Object.assign(n.state(n.cy), SWORD);

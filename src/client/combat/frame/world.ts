@@ -93,5 +93,5 @@ export const flight = (
   for (const at of tracer.landed()) {
     audio.play(SOUND.HUNTER_SHOCK, at, 1.5, rate());
   }
-  burstAll(world, audio, tracer, fx, me, bursts, rate, now, s.struck);
+  burstAll(world, audio, tracer, fx, me, bursts, rate, now, s.struck, others);
 };

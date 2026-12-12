@@ -1,4 +1,6 @@
 // What the combat's stages share: its dependencies and the state it keeps from frame to frame.
+import { climb, series } from './pistol';
+import type { Climb, Series } from './pistol';
 import { lobbed } from '../../shared/plasma';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
@@ -27,6 +29,7 @@ export type CombatTracer = Pick<
   Tracer,
   | 'flash'
   | 'burst'
+  | 'jolt'
   | 'impact'
   | 'blast'
   | 'smoke'
@@ -104,6 +107,10 @@ export interface CombatState {
   charging: Loop | undefined;
   /** The own shoulder cannon's lock (lock()). */
   locked: Vec3 | undefined;
+  /** The pistol's: the own look's climb, and the run of the own shots and of the own hits (pistol.ts). */
+  climb: Climb;
+  volley: Series;
+  combo: Series;
 }
 
 /** The weapon in the hand of `p`: 0 the gun, 1 the katana, 2 the rail gun, -1 none. */
@@ -173,6 +180,9 @@ export const createState = (
     gun,
     fresh: arms.firsts(),
     pending: [],
+    climb: climb(),
+    volley: series(),
+    combo: series(),
     thrown: [],
     pinged: { ping: -Infinity, n: 0 },
     struck: struck(),

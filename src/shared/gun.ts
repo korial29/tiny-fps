@@ -576,8 +576,20 @@ const act = (
         p.shots = (p.shots + 1) & 255;
         return STRIKE.SHOT;
       }
-      // Held, the gun charges (the ninja's bow draws); let go, it fires (below).
-      p.charge = Math.min((p.charge ?? 0) + 1, CHARGE_TICKS);
+      // The pistol fires on the press (the user, 2026-12-12); held on, it charges the next shot, let
+      // go below. The ninja's bow only draws.
+      const shot = !bow && !p.charge;
+      if (shot) {
+        p.power = 1;
+        p.ammo--;
+        p.mag--;
+        p.shots = (p.shots + 1) & 255;
+        p.cool = GUN_TAP;
+      }
+      p.charge = p.mag ? Math.min((p.charge ?? 0) + 1, CHARGE_TICKS) : 0;
+      if (shot) {
+        return STRIKE.SHOT;
+      }
     }
   } else if (p.charge && bow) {
     // Let go, the bow looses one arrow, as fast and hard as it was drawn.
@@ -589,14 +601,18 @@ const act = (
     p.cool = kit.cool;
     return STRIKE.SHOT;
   } else if (p.charge) {
-    // Let go: one ball as strong as the charge, spending as many shots.
-    p.power = Math.min(powerOf(p.charge), p.mag!);
+    // Let go: one ball as strong as the charge, spending as many shots. Under two shots' worth it
+    // was a click, which has fired on its press.
+    const power = powerOf(p.charge);
     p.charge = 0;
+    if (power < 2) {
+      return STRIKE.NONE;
+    }
+    p.power = Math.min(power, p.mag!);
     p.ammo -= p.power;
     p.mag = p.mag! - p.power;
     p.shots = (p.shots + 1) & 255;
-    // A plain shot is as fast as the clicks (GUN_TAP); a charged one cools.
-    p.cool = p.power > 1 ? kit.cool : GUN_TAP;
+    p.cool = kit.cool;
     return STRIKE.SHOT;
   }
   return STRIKE.NONE;

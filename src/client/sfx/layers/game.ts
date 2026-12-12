@@ -77,11 +77,16 @@ export const GAME: Voice[][] = [
     [3, 3000, 0, 0.01, 0.04, 0.14, 0.4, 0.12, 0, 1, 0.5],
   ],
   // LASER, a plasma shot that falls from the treble to the bass: a square and a saw a few hertz
-  // apart diving from 2.4 kHz to under 200 Hz, their beating a flanger's sweep, over a short sine thump.
+  // apart diving from 2.4 kHz to under 200 Hz, their beating a flanger's sweep. Since the user,
+  // 2026-12-12 (a feeling of power): a dry crack on its attack, a punch that falls in the chest, a
+  // sub under it, and a short breath of noise after. Under 0.11 s: ten a second do not blur.
   [
-    [0, 2400, -36, 0.001, 0.012, 0.09, 0.02, 0.35, 0, 1, 0.32],
-    [1, 2470, -36, 0.001, 0.012, 0.09, 0.02, 0.3, 0, 1, 0.26],
-    [2, 190, -6, 0.001, 0.01, 0.06, 0, 1, 0, 1, 0.45],
+    [3, 9000, -2, 0.001, 0.003, 0.024, 0, 0.85, 0, 1, 0.9],
+    [0, 2400, -36, 0.001, 0.012, 0.09, 0.02, 0.35, 0, 1, 0.28],
+    [1, 2470, -36, 0.001, 0.012, 0.09, 0.02, 0.3, 0, 1, 0.23],
+    [2, 290, -9, 0.001, 0.005, 0.08, 0, 1, 0, 1, 0.5],
+    [2, 82, -1.5, 0.002, 0.02, 0.08, 0, 1, 0, 1, 0.3],
+    [3, 1600, -4, 0.004, 0.01, 0.07, 0, 0.12, 0, 1, 0.35, 0.008],
   ],
   // HIT, as in Quake 3: a short metallic ping, a sine at 1.7 kHz with an inharmonic overtone, decaying fast.
   [

@@ -40,6 +40,7 @@ import {
   FLARE,
   FLARE_LIGHT,
   FLARE_RANGE,
+  JOLT_SPARKS,
 } from './constants';
 import type { Orb, Spark, Glow, Bolt, Tracer } from './types';
 import { sub } from '../mesh';
@@ -68,6 +69,7 @@ export const createTracer = (): Tracer => {
   let balls: Orb[] = [];
   let zaps: Zap[] = [];
   let shocks: Victim[] = [];
+  const jolts = new Map<number, [number, number]>();
   /** How long each bolt has been out (tesla/zaps.ts), and the last frame's step. */
   const ages = createAges();
   let step = 0;
@@ -132,6 +134,15 @@ export const createTracer = (): Tracer => {
     held: id => zaps.find(z => z.id === id)?.k ?? 0,
     electrify(list) {
       shocks = list;
+    },
+    jolt(id, way, at) {
+      jolts.set(id, way);
+      spray(at, JOLT_SPARKS[0], JOLT_SPARKS[1]);
+    },
+    jolted(id) {
+      const way = jolts.get(id);
+      jolts.delete(id);
+      return way;
     },
     shocked: id => shocks.find(v => v.id === id)?.k ?? 0,
     burst(at, red, big, face, gold = false) {

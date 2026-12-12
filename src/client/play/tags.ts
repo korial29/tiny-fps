@@ -3,6 +3,16 @@ import type { PlayerState } from '../../shared/types';
 import { hidden } from '../../shared/world';
 import type { build } from '../../shared/world';
 import type { Renderer } from '../render';
+import { XENO_COLOR } from '../../shared/survival';
+import { KIND } from '../../shared/survival/crawler/data';
+import { kindOf } from '../survival/crawler/kin';
+
+/**
+ * The colour of the name over the player `id`: his own (`colors`), but a zombie's in the xenomorphs'
+ * red, its body in its victim's colours (the user, 2026-12-12, round 5).
+ */
+export const tagColor = (id: number, colors: ReadonlyMap<number, string>): string =>
+  kindOf(id) === KIND.ZOMBIE ? XENO_COLOR : (colors.get(id) ?? '');
 
 /** The name tags above the other players: one element each, in the match's shadow DOM. */
 export const createTags = (
@@ -14,7 +24,7 @@ export const createTags = (
   const tags = new Map<number, HTMLElement>();
   const label = (id: number, el: HTMLElement) => {
     el.textContent = names().get(id) ?? '';
-    el.style.color = colors().get(id) ?? '';
+    el.style.color = tagColor(id, colors());
   };
   const tag = (id: number) => {
     let el = tags.get(id);

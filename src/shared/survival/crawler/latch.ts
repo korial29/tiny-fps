@@ -25,8 +25,9 @@ import {
   LEAP_COOL,
   LEAP_HP,
   LEAP_MISS,
+  LEAP_SPARE,
 } from './data';
-import { arcTo, faceOf, midOf, onFace } from './leap';
+import { arcTo, faceOf, midOf, onFace, steer } from './leap';
 
 /** Whether the bot `p`'s keys do nothing this tick: a crawler in a leap or stunned after one. */
 export const leaping = (p: Player): boolean => !!p.leap;
@@ -160,6 +161,8 @@ export const crawl = (room: Room, players: Player[]): void => {
         land(room, c, v);
       } else if (--leap.ticks <= 0 || q.mode !== MODE.AIR) {
         land(room, c, undefined);
+      } else if (fair) {
+        steer(q, v.state, leap.ticks - LEAP_SPARE);
       }
       continue;
     }

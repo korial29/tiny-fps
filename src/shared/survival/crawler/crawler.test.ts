@@ -30,8 +30,11 @@ import { crawl } from './latch';
 const peer = (): Conn => ({ send: () => undefined });
 
 /** A survival room on ROOFTOPS, `n` people in it, its first wave in. */
-const survival = (n = 1) => {
-  const r = new Room({ mode: 'survival', bots: 0, botSkill: 2 }, ROOFTOPS);
+const survival = (n = 1, only = false) => {
+  const r = new Room(
+    { mode: 'survival', bots: 0, botSkill: 2, ...(only ? { crawlers: 'only' as const } : {}) },
+    ROOFTOPS,
+  );
   for (let k = 0; k < n; k++) {
     const c = peer();
     r.connect(c);
@@ -123,6 +126,13 @@ describe('survival crawlers: in the waves', () => {
     expect(r.kit(c)).toMatchObject({ crawler: true, hp: CRAWLER_HP });
     expect(r.kit(c).run).toBeGreaterThan(r.kit(humans(r)[0]).run * 1.25);
   });
+
+  it('brings crawlers only, from wave 1, under the debug switch crawlers: only', () => {
+    const r = survival(3, true);
+    expect(r.wave).toBe(1);
+    expect(xenos(r).length).toBeGreaterThan(0);
+    expect(xenos(r).every(p => p.info.kind === KIND.CRAWLER)).toBe(true);
+  });
 });
 
 describe('survival crawlers: the leap', () => {
@@ -171,6 +181,58 @@ describe('survival crawlers: the leap', () => {
     expect(h.state.lock ?? 0).toBe(0);
     expect(c.leap?.prey).toBe(-1);
     expect(c.state.stun).toBeGreaterThan(0);
+  });
+
+  // The playtest of 2026-12-12: a crawler with a double damage, or late in the waves, took 2.
+  it('takes exactly LEAP_HP whatever the wave or a double damage it holds', () => {
+    const r = survival();
+    const { h, c } = crawler(r);
+    r.wave = 9;
+    c.state.fury = 600;
+    h.state.hp = HP_MAX;
+    onHisFace(c, h);
+    crawl(r, r.players());
+    expect(h.state.hp).toBe(HP_MAX - LEAP_HP);
+  });
+
+  // The playtest of 2026-12-12: aimed where he stood, a leap at a man on the move fell short.
+  it('aims where a running man will be, and turns in flight after him', () => {
+    const r = survival();
+    const { h, c } = crawler(r);
+    const g = gravity(r.world);
+    const still = arcTo(c.state, h.state, g)!;
+    const [dx, dz] = [h.state.x - c.state.x, h.state.z - c.state.z];
+    const away = arcTo(c.state, { ...h.state, vx: dx * 2, vz: dz * 2 }, g)!;
+    expect(Math.hypot(away.vx, away.vz)).toBeGreaterThan(Math.hypot(still.vx, still.vz));
+    // He steps aside a metre and a half once it has left the ground: it still reaches his face.
+    h.state.hp = HP_MAX;
+    crawl(r, r.players());
+    expect(c.leap?.prey).toBe(h.info.id);
+    const [sx, sz] = [-dz / Math.hypot(dx, dz), dx / Math.hypot(dx, dz)];
+    for (let k = 0; k < 2 * TICK_HZ && (c.leap?.prey ?? -1) >= 0; k++) {
+      r.tick();
+      if (k < 15) {
+        // He slides aside 1.5 m over its first quarter second of flight.
+        h.state.x += sx * 0.1;
+        h.state.z += sz * 0.1;
+      }
+    }
+    expect(h.state.hp).toBe(HP_MAX - LEAP_HP);
+  });
+
+  // The playtest of 2026-12-12: in a crawler wave their acid killed men at 1 HP, outside the latch.
+  it('bleeds no acid: no burn on the fist, no pool, no splash', () => {
+    const r = survival();
+    const { h, c } = crawler(r, 1);
+    h.state.hp = HP_MAX;
+    r.acid(c, h);
+    r.harm(c, Infinity, h);
+    expect(c.state.down).toBeGreaterThan(0);
+    Object.assign(h.state, { x: c.state.x, y: c.state.y, z: c.state.z });
+    for (let k = 0; k < TICK_HZ; k++) {
+      r.sear([h], [c]);
+    }
+    expect(h.state.hp).toBe(HP_MAX);
   });
 
   it('lies stunned on the ground after a miss', () => {

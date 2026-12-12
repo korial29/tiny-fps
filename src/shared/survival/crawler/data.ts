@@ -51,6 +51,13 @@ export const [FACE_OFF, FACE_REACH, FACE_DY] = [0.8, 1, 0.45];
 export const LEAP_SPARE = 6;
 
 /**
+ * The horizontal pull (m/s²) a crawler in flight turns its leap with, toward the face it aims at
+ * (the playtest, 2026-12-12: without it, more than half the leaps at a running bot ended 1 to 2 m
+ * off his face).
+ */
+export const LEAP_STEER = 30;
+
+/**
  * Ticks between the end of a leap and the next (the user, 2026-12-12: it harasses its man, leap
  * after leap, with short gaps).
  */

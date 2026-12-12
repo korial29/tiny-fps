@@ -14,6 +14,7 @@ import {
   LEAP_SHORT,
   LEAP_SPARE,
   LEAP_SPEED,
+  LEAP_STEER,
 } from './data';
 
 /** A leap's start: the speeds (float32, as the physics keeps them) and the ticks it flies at most. */
@@ -46,14 +47,19 @@ export const onFace = (c: PlayerState, q: PlayerState): boolean => {
  * LEAP_FAR, or his face more than LEAP_RISE over or under its body.
  */
 export const arcTo = (c: PlayerState, q: PlayerState, g: number): Arc | undefined => {
-  const [dx, dz] = [q.x - c.x, q.z - c.z];
-  const d = Math.hypot(dx, dz);
   const dy = faceOf(q)[1] - midOf(c)[1];
-  if (d > LEAP_FAR || Math.abs(dy) > LEAP_RISE) {
+  if (Math.hypot(q.x - c.x, q.z - c.z) > LEAP_FAR || Math.abs(dy) > LEAP_RISE) {
     return undefined;
   }
-  const go = Math.max(0, d - FACE_OFF);
-  const t = Math.max(go / LEAP_SPEED, LEAP_SHORT);
+  // Where he will be when it gets there, on his way along the ground (the playtest, 2026-12-12:
+  // aimed where he stood, more than half the leaps at a man on the move missed).
+  let [dx, dz, d, go, t] = [0, 0, 0, 0, 0];
+  for (let k = 0; k < 3; k++) {
+    [dx, dz] = [q.x + q.vx * t - c.x, q.z + q.vz * t - c.z];
+    d = Math.hypot(dx, dz);
+    go = Math.max(0, d - FACE_OFF);
+    t = Math.max(go / LEAP_SPEED, LEAP_SHORT);
+  }
   const [ux, uz] = d > 1e-3 ? [dx / d, dz / d] : [0, 0];
   const f = Math.fround;
   return {
@@ -62,4 +68,24 @@ export const arcTo = (c: PlayerState, q: PlayerState, g: number): Arc | undefine
     vz: f((uz * go) / t),
     ticks: Math.ceil(t * TICK_HZ) + LEAP_SPARE,
   };
+};
+
+/**
+ * One tick of the crawler `c` in flight at `q`'s face, `left` ticks before its arc ends: its
+ * horizontal speed turns by LEAP_STEER at most toward the one that ends FACE_OFF short of him.
+ */
+export const steer = (c: PlayerState, q: PlayerState, left: number): void => {
+  const [dx, dz] = [q.x - c.x, q.z - c.z];
+  const d = Math.hypot(dx, dz);
+  if (d < 1e-3) {
+    return;
+  }
+  const t = Math.max(left, 1) / TICK_HZ;
+  const go = Math.max(0, d - FACE_OFF) / t;
+  const [wx, wz] = [(dx / d) * go + q.vx, (dz / d) * go + q.vz];
+  const [ex, ez] = [wx - c.vx, wz - c.vz];
+  const e = Math.hypot(ex, ez);
+  const k = Math.min(1, LEAP_STEER / TICK_HZ / Math.max(e, 1e-6));
+  c.vx = Math.fround(c.vx + ex * k);
+  c.vz = Math.fround(c.vz + ez * k);
 };

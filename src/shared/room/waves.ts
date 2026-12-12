@@ -31,7 +31,7 @@ import {
 } from '../survival/acid';
 import { lairFor } from '../survival/lairs';
 import { ZOMBIE_BITE } from '../survival/crawler/data';
-import { crawlerKit, isCrawler, isZombie, zombieKit } from '../survival/crawler/kits';
+import { acidless, crawlerKit, isCrawler, isZombie, zombieKit } from '../survival/crawler/kits';
 import { crawl } from '../survival/crawler/latch';
 import { calmAll, cast, haunt } from '../survival/crawler/zombie';
 import { FALL } from '../types';
@@ -205,10 +205,10 @@ export const waving = {
 
   /** Each human up standing in a fallen xenomorph's pool of acid, for XENO_ROT, loses POOL_HP to it. */
   sear(this: Room, humans: Player[], xenos: Player[]): void {
-    // A zombie's body is a man's: no acid.
+    // A zombie's body is a man's, a crawler bleeds none (kits.ts): no acid.
     const pools = xenos.filter(
       x =>
-        x.state.down && !isZombie(x.info) && (this.rots.get(x.info.id) ?? 0) <= XENO_ROT * TICK_HZ,
+        x.state.down && !acidless(x.info) && (this.rots.get(x.info.id) ?? 0) <= XENO_ROT * TICK_HZ,
     );
     for (const h of humans) {
       const x = h.state.down ? undefined : pools.find(q => inPool(h.state, q.state));
@@ -227,7 +227,7 @@ export const waving = {
       !by ||
       !isSurvival(this.rules) ||
       !this.kit(x).xeno ||
-      this.kit(x).zombie ||
+      acidless(x.info) ||
       apart(by.state, x.state) > SPLASH_REACH
     ) {
       return;

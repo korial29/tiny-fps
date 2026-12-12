@@ -113,17 +113,19 @@ describe('the xeno rectus as columns grown out of the skin', () => {
       return [p[1], skinAt(p)[0]];
     });
 
-  // 2026-12-12, the user: the abs packed closer. Rows 4 mm apart at most (12 before), the inner
-  // edges 4 mm off the middle (10 before), each column's inner rim on that edge.
+  // 2026-12-12, the user: the abs packed closer. Rows 2 mm apart at most (12, then 4 before), the
+  // inner edges 2 mm off the middle (10, then 4), each column's inner rim on that edge.
   it('packs the blocks close: narrow seams between rows and at the linea alba', () => {
-    RECTUS.slice(1).forEach(([top], b) => expect(RECTUS[b][1] - top).toBeLessThanOrEqual(0.004));
+    RECTUS.slice(1).forEach(([top], b) =>
+      expect(RECTUS[b][1] - top).toBeLessThanOrEqual(0.002 + 1e-9),
+    );
     for (const [, , inn] of RECTUS) {
-      expect(inn).toBeLessThanOrEqual(0.004);
+      expect(inn).toBeLessThanOrEqual(0.002);
     }
     for (const rows of pads(CHEST_Y, 3)) {
       const rim = rows.map(r => r[0][0]);
       const per = (p: Vec3) => Math.abs(Math.atan2(p[0], -p[2]));
-      expect(Math.max(...rim.map(per)) * 0.13).toBeLessThan(0.006);
+      expect(Math.max(...rim.map(per)) * 0.13).toBeLessThan(0.004);
     }
   });
 

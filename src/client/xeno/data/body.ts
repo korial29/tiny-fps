@@ -135,11 +135,13 @@ export const PEC_CORD = [0.0055, 0.0045];
  * [0.038, -0.038, 0.01, 0.064], [-0.05, -0.132, 0.01, 0.072], [-0.144, -0.265, 0.01, 0.066].
  * (2026-12-12, the user: the abs packed closer together) The rows 4 mm apart (12 before) and the
  * inner edges 4 mm off the middle (10 before), the area kept: each block grown into the old gaps.
+ * (2026-12-12, the user: tighter still) Rows 2 mm apart, inner edges 2 mm off the middle (4 and
+ * 4 on the pass before), the top pair 0.45 wide at its top (0.3): less two slabs under the V.
  */
 export const RECTUS = [
-  [0.005, -0.098, 0.004, 0.052, 0.3],
-  [-0.102, -0.169, 0.004, 0.064],
-  [-0.173, -0.265, 0.004, 0.066],
+  [0.005, -0.099, 0.002, 0.052, 0.45],
+  [-0.101, -0.17, 0.002, 0.064],
+  [-0.172, -0.265, 0.002, 0.066],
 ];
 /** How far a block's middle stands out of the skin, in its radii (0.4 before 2026-12-10: proud
  * domes now); its bottom's radius as a share of its top's. */
@@ -156,7 +158,9 @@ export const RECTUS_LIFT = [0.55, 0.7];
 // (2026-12-12, the user: packed closer) Shoulders 5 mm (10 before): narrow, shallow seams; its
 // seventh number, the inner fall's share of the half width (1 before): the columns meet steeply
 // at the linea alba instead of across a wide valley.
-export const RECTUS_PAD = [1.4, 0.002, 0.005, 4, 1.6, 1.8, 0.5];
+// (2026-12-12, the user: tighter still) Shoulders 3 mm (5) for the 2 mm seams, flatness 2.5 (4):
+// rounder tops, less plateau.
+export const RECTUS_PAD = [1.4, 0.002, 0.003, 2.5, 1.6, 1.8, 0.5];
 /** Its rows down each block, down each gap (and shoulder) and its columns across, by level of detail. */
 export const RECTUS_RINGS = [
   [0, 8, 10, 12],

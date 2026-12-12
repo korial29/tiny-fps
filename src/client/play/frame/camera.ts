@@ -49,7 +49,9 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const killer = driving ? undefined : killerOf(me, others, id => beast(id) || !!kindOf(id));
   const suffered = victimShot(me, killer);
   const watch = suffered
-    ? killcam.frame(suffered.pair, suffered.yaw, cam, dt, kindOf(killer!.id) === KIND.CRAWLER)
+    ? kindOf(killer!.id) === KIND.CRAWLER
+      ? killcam.frame(suffered.pair, me!.yaw, cam, dt, true)
+      : killcam.frame(suffered.pair, suffered.yaw, cam, dt)
     : killcam.frame(
         me && victim
           ? [

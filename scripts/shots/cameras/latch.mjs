@@ -6,7 +6,7 @@ export default {
   page: { role: 'marine', body: 0, latch: true },
   cams: {
     // The victim's screen as a match draws it: out of his eyes to the kill camera (play/victim/).
-    victim: { victim: { fov: 50 } },
+    victim: { victim: { fov: 70 } },
     // His own eyes, level: what the victim sees.
     fp: { fp: { pitch: 0, fov: 70 } },
     // From ahead on his left, level with his head: the crawler round his face.

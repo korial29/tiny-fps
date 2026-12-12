@@ -7,7 +7,7 @@ export default {
   page: { role: 'marine', body: 0, feast: true },
   cams: {
     // The victim's screen as a match draws it: out of his eyes to the kill camera (play/victim/).
-    victim: { victim: { fov: 50 } },
+    victim: { victim: { fov: 70 } },
     // His own eyes, level, as he looked before it seized him.
     fp: { fp: { pitch: 0, fov: 70 } },
   },

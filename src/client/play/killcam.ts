@@ -28,12 +28,16 @@ export const KILLCAM = {
   PAD: 0.3,
   /**
    * A close shot (frame()'s `close`: a kill played on a head, a crawler's latch): the pivot this
-   * high over the victim's feet, the camera this far back and up from it (the user, 2026-12-12:
-   * closer on the head).
+   * high over the victim's feet, between his eyes and his shoulders, the camera this far back and
+   * up from it, so his head and shoulders fill the view, the head about a third of its height at
+   * 70 degrees; from ahead of his face, CLOSE_FROM off it to the side with more room, turning on
+   * by CLOSE_SWEEP (the user, 2026-12-12: the face with the crawler on it, three-quarter front).
    */
   CLOSE_UP: 1.5,
-  CLOSE_BACK: 1.5,
-  CLOSE_RISE: 0.25,
+  CLOSE_BACK: 0.75,
+  CLOSE_RISE: 0.1,
+  CLOSE_FROM: 0.7,
+  CLOSE_SWEEP: 0.25,
 } as const;
 
 /**
@@ -56,7 +60,7 @@ export interface KillCam {
   /**
    * Advances dt seconds. `pair` is the killer's feet and the victim's while the kill is shown,
    * undefined after; `yaw` is the killer's look, `eye` the first-person camera; `close`: a close
-   * shot on the victim's head.
+   * shot on the victim's head, `yaw` then his look.
    */
   frame(pair: [Vec3, Vec3] | undefined, yaw: number, eye: Vec3, dt: number, close?: boolean): Kill;
 }
@@ -96,17 +100,19 @@ export const createKillCam = (world: World): KillCam => {
           : ([0, 1, 2].map(i => (pair[0][i] + pair[1][i]) / 2) as Vec3);
         pivot[1] += close ? 0 : KILLCAM.UP;
         // A new shot: from the side with more room, behind the killer's shoulder.
+        // A close shot from ahead of his face (forward(yaw) is the way yaw + PI points from him).
+        const [from, sweep] = close
+          ? [KILLCAM.CLOSE_FROM, KILLCAM.CLOSE_SWEEP]
+          : [KILLCAM.FROM, KILLCAM.SWEEP];
         if (!side) {
-          [t, base] = [0, yaw];
+          [t, base] = [0, close ? yaw + Math.PI : yaw];
           side =
-            room(pivot, yaw + KILLCAM.FROM, back, rise)[1] >=
-            room(pivot, yaw - KILLCAM.FROM, back, rise)[1]
+            room(pivot, base + from, back, rise)[1] >= room(pivot, base - from, back, rise)[1]
               ? 1
               : -1;
         }
         t += dt;
-        const a =
-          base + side * (KILLCAM.FROM + KILLCAM.SWEEP * ease(Math.min(t / KILLCAM.SPAN, 1)));
+        const a = base + side * (from + sweep * ease(Math.min(t / KILLCAM.SPAN, 1)));
         const [dir, len] = room(pivot, a, back, rise);
         cam = pivot.map((v, i) => v + dir[i] * len) as Vec3;
         cam[1] = Math.max(cam[1], ground(world, cam[0], cam[2]) + KILLCAM.PAD);

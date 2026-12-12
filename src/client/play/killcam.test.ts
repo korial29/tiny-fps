@@ -103,7 +103,7 @@ describe('the glory kill camera', () => {
   });
 
   // The user, 2026-12-12: a crawler's latch on a victim is shot closer, on his head.
-  it("frames a close shot on the victim's head, near, from the side", () => {
+  it("frames a close shot on the victim's head and shoulders, three-quarter front", () => {
     const c = createKillCam(land());
     let s!: Kill;
     for (let i = 0; i < 60; i++) {
@@ -113,8 +113,12 @@ describe('the glory kill camera', () => {
     expect(s.k).toBe(1);
     expect(dist(s.at, head)).toBeLessThan(KILLCAM.CLOSE_BACK + KILLCAM.CLOSE_RISE + 0.01);
     expect(dist(ahead(s, dist(s.at, head)), head)).toBeLessThan(0.05);
-    // From the side: not along the line of his look.
-    expect(Math.abs(s.at[0])).toBeGreaterThan(1);
+    // Ahead of his face (he looks along -z from z = -1), off to a side by about CLOSE_FROM.
+    const [dx, dz] = [s.at[0], s.at[2] + 1];
+    expect(dz).toBeLessThan(0);
+    const off = Math.abs(Math.atan2(dx, -dz));
+    expect(off).toBeGreaterThan(KILLCAM.CLOSE_FROM - 0.01);
+    expect(off).toBeLessThan(KILLCAM.CLOSE_FROM + KILLCAM.CLOSE_SWEEP + 0.01);
   });
 
   it('takes the xenomorph out of its vision: the prey in his own colours from halfway out', () => {

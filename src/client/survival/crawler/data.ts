@@ -37,8 +37,8 @@ export const PROFILE = [
  * [across, up, deep] and lifted, metres: the astronaut's helmet (helmets on, not the ninja's
  * hood), the Hunter's head and mask (his stature, 1.2, and his mask's breadth).
  */
-export const HELMET_FIT = [1.5, 1.25, 1.55, 0.02];
-export const HUNTER_FIT = [1.5, 1.5, 2, 0.2];
+export const HELMET_FIT = [1.4, 1.15, 1.45, 0.02];
+export const HUNTER_FIT = [1.55, 1.75, 2.2, 0.18];
 /** Where his eyes are in that frame: the victim's own camera (Head.own) and a head without a rig. */
 export const FACE_EYE = [0, 0.08, -0.09];
 /**

@@ -24,14 +24,7 @@ import type { CombatState } from '../state';
 import { arms } from '../../weapons/kit';
 
 /** His rail gun's bolt, and the shot he fired since the last frame (his `shots` went on), heard at `at`. */
-const shots = (
-  s: CombatState,
-  p: PlayerState,
-  at: Vec3,
-  zaps: Zap[],
-  dt: number,
-  now: number,
-) => {
+const shots = (s: CombatState, p: PlayerState, at: Vec3, zaps: Zap[], dt: number, now: number) => {
   const { audio, tracer, hunter, ninja, gun } = s;
   const { rate, laser, lase, cannon, pulse, discharge, thump, zap } = s.cues;
   const was = s.seen.get(p.id);

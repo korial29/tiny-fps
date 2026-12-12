@@ -48,7 +48,10 @@ export const SPOKES = 8;
  * have half its kinks. The own bolt has OWN_STRANDS, so that it does not fill the view.
  */
 export const [STRANDS, OWN_STRANDS] = [3, 2];
-export const [BRAID, TWIST, SPIN] = [0.045, 0.55, 9];
+export const BRAID = 0.11;
+/** The own bolt's, near the eye: wider, its strands blurred into a haze that hid the gun's front. */
+export const OWN_BRAID = 0.03;
+export const [TWIST, SPIN] = [0.35, 9];
 /** Branches off the bolt: how many, their segments, and how far each segment goes (metres). */
 export const [BRANCHES, BRANCH_STEPS, BRANCH_STEP] = [3, 4, 0.22];
 /**
@@ -92,5 +95,9 @@ export const ZAP_SURGE = 14;
  * by `grip` times at the full hold and by `heat` times hot. The aim never moves: only the gun.
  */
 export const TREMOR = { wander: 0.0035, buzz: 0.0009, nose: 0.008, grip: 1.6, heat: 0.8 };
-/** The same on another runner's arms (soldier/carry.ts): the shoulder's kick back at each pulse (metres), the trunk's brace forward (radians). */
-export const BRACE = { kick: 0.025, lean: 0.06 };
+/**
+ * The same on another runner's arms (soldier/carry.ts): the nose's kick up at each pulse (tangent;
+ * a kick of the shoulder back twisted his trunk past its limit, pose-report), the trunk's brace
+ * forward (radians).
+ */
+export const BRACE = { kick: 0.035, lean: 0.06 };

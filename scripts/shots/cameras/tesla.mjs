@@ -11,6 +11,9 @@ export default {
   cams: {
     // His own eyes, level, the camera's feel on: the gun fighting, the roll, the crosshair's place.
     zapfp: { fp: { pitch: -0.05, fov: 70, feel: true }, then: ZAP, settle: 150 },
+    // His own eyes turned alone down onto the gun (the body posed on the look): the arcs over its
+    // coils and onto the glove.
+    zapgun: { fp: { pitch: -0.05, fov: 40, aim: [-14, -16] }, then: ZAP, settle: 150 },
     // Over his right shoulder, behind him: his arms and the gun, the bolt to the foe.
     zapback: {
       orbit: { away: 3.2, fov: 50, deg: -160, eye: 1.9, at: 1.2 },

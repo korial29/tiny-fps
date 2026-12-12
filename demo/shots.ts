@@ -343,6 +343,8 @@ const step = (cam: Cam & Fly) => {
   let fov: number;
   let hand: [number, number, number] = [0, 0, 0];
   let roll = 0;
+  /** The look his own body is posed on, in first person (before `aim` turns the eye alone). */
+  let posed: [number, number] = [0, 0];
   if ('orbit' in cam) {
     if (!me) {
       throw new Error('an orbit camera needs a role');
@@ -400,6 +402,7 @@ const step = (cam: Cam & Fly) => {
     }
     // The eye turned alone: the body is drawn at the look plus `hand`, so it takes the turn back.
     const [ay, ap] = (cam.fp.aim ?? [0, 0]).map(d => (d * Math.PI) / 180);
+    posed = [look, pitch];
     [look, pitch, hand] = [look + ay, pitch + ap, [hand[0] - ay, hand[1] - ap, hand[2]]];
   } else {
     eye = cam.eye;
@@ -414,7 +417,8 @@ const step = (cam: Cam & Fly) => {
     // first person; the drawn runner's gun's tip in third (the last frame's, as a match reads it).
     let a: Vec3 = [me.x, me.y + eyeHeight(me), me.z];
     if (first && own) {
-      const [r, u, f] = basis(look, pitch);
+      // On the look his body is posed on, not the eye turned alone (`aim`).
+      const [r, u, f] = basis(...posed);
       const m = own.muzzle();
       a = [0, 1, 2].map(i => eye[i] + r[i] * m[0] + u[i] * m[1] + f[i] * m[2]) as Vec3;
     } else {

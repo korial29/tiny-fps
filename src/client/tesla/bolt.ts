@@ -14,6 +14,7 @@ import {
   FIRST,
   FIRST_WIDE,
   HALO,
+  OWN_BRAID,
   OWN_STRANDS,
   SPIN,
   SPIKES,
@@ -39,7 +40,7 @@ export const bolt = (out: Out, z: Zap, eye: Vec3, rnd: () => number) => {
   const wide = (1 + (ZAP_GRIP - 1) * grip) * (1 + (FIRST_WIDE - 1) * first);
   const bright = (1 + 0.2 * grip) * (1 + 0.6 * first);
   const glow = ZAP.map(([w, rgb]) => [w * wide, rgb.map(c => c * bright)] as const);
-  const fine = glow.map(([w, rgb]) => [w * 0.55, rgb.map(c => c * 0.8)] as const);
+  const fine = glow.map(([w, rgb]) => [w * 0.45, rgb.map(c => c * 0.8)] as const);
   const d = sub(b, a);
   const l = Math.hypot(...d);
   // The own bolt goes straight away from the eye: as thick, thrown about and kinked all along, its
@@ -67,7 +68,8 @@ export const bolt = (out: Out, z: Zap, eye: Vec3, rnd: () => number) => {
     const line: Vec3[] = [a];
     for (let i = 1; i < m; i++) {
       const t = along(i, m);
-      const r = BRAID * Math.sqrt(Math.sin(Math.PI * t)) * slim(t) * Math.sqrt(wide);
+      const r =
+        (own ? OWN_BRAID : BRAID) * Math.sqrt(Math.sin(Math.PI * t)) * slim(t) * Math.sqrt(wide);
       const w = turn + 2 * Math.PI * TWIST * t * l;
       const [c, sn] = [Math.cos(w) * r, Math.sin(w) * r];
       const p: Vec3 = [
@@ -86,7 +88,9 @@ export const bolt = (out: Out, z: Zap, eye: Vec3, rnd: () => number) => {
   }
   // Branches fork off the first strand and wander out across, thinning.
   for (let j = 0; j < (own ? 1 : BRANCHES); j++) {
-    const from = Math.min(Math.floor((0.2 + 0.32 * (rnd() + 1)) * n), n - 1);
+    // The own bolt's leave it far enough out that they do not sweep across the view.
+    const lo = own ? 0.55 : 0.2;
+    const from = Math.min(Math.floor((lo + ((0.85 - lo) / 2) * (rnd() + 1)) * n), n - 1);
     const thin = slim(along(from));
     const side = unit([
       f[0] * 0.7 + rnd() * 0.9,

@@ -2,6 +2,7 @@
 // held each tick. The physics then does the move as in a match; the report reads its frames.
 import { RUN_SPEED } from '../../../shared/constants/core';
 import { SPRINT_SPEED } from '../../../shared/constants/movement';
+import { HEAT_MAX } from '../../../shared/constants/guns';
 import { stumble } from '../../../shared/physics';
 import { KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
@@ -98,6 +99,19 @@ export const MOVES: Record<string, Move> = {
     speed: 0,
     keys: hold(0),
     host: bumped(90, 0, -1),
+  },
+  // Standing, the Tesla gun's bolt out from the first tick, the gun heating to its limit: the
+  // brace and the gun fighting the arms (soldier/carry.ts, the user 2026-12-12).
+  zap: {
+    secs: 3,
+    at: [0, 0, 40],
+    yaw: NORTH,
+    speed: 0,
+    keys: hold(0),
+    host: (k, p) => {
+      p.zapping = true;
+      p.heat = Math.min(k, HEAT_MAX);
+    },
   },
   // The same drop with no crouch: the hard landing (MODE.HARD).
   land: { secs: 2.5, at: [157, 5, 0], yaw: EAST, speed: RUN_SPEED, keys: hold(FORWARD) },

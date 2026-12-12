@@ -93,7 +93,7 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   const way = unit([0, 1, 2].map(i => look[i] + (d[i] - look[i]) * low) as Vec3);
   const riding = p.mode == MODE.RIDE;
   // The Tesla gun's bolt out (the user, 2026-12-12): he braces into it, the gun fights his arms,
-  // wandering and buzzing (tremor.ts), and kicks his shoulder back at each pulse of the arc.
+  // wandering and buzzing (tremor.ts), and kicks at each pulse of the arc.
   const zap = kind == 2 && !!p.zapping && !low;
   const strain = strainOf(zap, r.zapHeld ?? 0, (p.heat ?? 0) / HEAT_MAX);
   tremor(r.t, strain, FIGHT);
@@ -159,7 +159,7 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
           turn(s.rot[J.CHEST], [
             POCKET[0] + FIGHT[0],
             POCKET[1] + FIGHT[1],
-            POCKET[2] - TIPPED * tipped - BRACE.kick * pulse * strain,
+            POCKET[2] - TIPPED * tipped,
           ]),
         );
     // The flak shotgun's barrels stay level; the rocket launcher follows the look up and down.
@@ -179,7 +179,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     if (zap) {
       // The nose wanders off the aim and back; the aim itself does not move.
       const far = Math.hypot(...sub(to, butt));
-      [0, 1, 2].forEach(i => (to[i] += far * (side[i] * FIGHT[2] + top[i] * FIGHT[3])));
+      // Each pulse of the arc kicks its nose up: the shoulder takes it, the left hand rides it.
+      const up = FIGHT[3] + BRACE.kick * pulse * strain;
+      [0, 1, 2].forEach(i => (to[i] += far * (side[i] * FIGHT[2] + top[i] * up)));
     }
     if (kick > 0 || open > 0 || flick > 0) {
       const far = Math.hypot(...sub(to, butt));

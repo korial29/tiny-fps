@@ -29,9 +29,9 @@ import {
   CELL_STEPS,
   KNUCKLE,
   PISTOL_OUT,
+  PISTOL_SLAP,
   PISTOL_STEPS,
   PRESS,
-  PUSH_EVEN,
   SEAT,
   STROKE,
   TC,
@@ -51,6 +51,7 @@ export {
   CUES,
   GUN_ON,
   PISTOL_DROP,
+  PISTOL_SLAP,
   PISTOL_STEPS,
   PRESS,
   RAIL_RELEASE,
@@ -240,12 +241,17 @@ export const swapped = (s: number, kind: boolean | number, steps = stepsOf(kind)
   }
   if (steps === PISTOL_STEPS) {
     // It falls out of the grip by itself, faster and faster, let go at `release`; the new one is
-    // pushed from the mouth home in one move, stopped dead by its seat (the user, 2026-12-12).
+    // pushed from the mouth up to `short` of home, and the palm slaps it in (the user, 2026-12-12).
     const { slide, release, brought, home } = steps;
-    const u = span(s, brought, home);
+    const { short, pushed, jump } = PISTOL_SLAP;
+    const u = span(s, brought, pushed);
     return s < release
       ? [PISTOL_OUT[0] * span(s, slide, release) ** 2, 0, 0]
-      : [PISTOL_OUT[1] * (1 - PUSH_EVEN * u - (1 - PUSH_EVEN) * u ** 3), 0, 0];
+      : [
+          short * (1 - span(s, home - jump, home)) + (PISTOL_OUT[1] - short) * (1 - u * (2 - u)),
+          0,
+          0,
+        ];
   }
   if (kindOf(kind) != 2) {
     const { slide, release, brought, home } = steps;
@@ -269,6 +275,16 @@ export const swapped = (s: number, kind: boolean | number, steps = stepsOf(kind)
         2.5 * span(s, 0.28, 0.42),
       ]
     : [0.09 * (1 - ease(span(s, 0.42, 0.58))) + 0.03 * (1 - span(s, 0.58, 0.88)), screwed(s)[0], 0];
+};
+
+/** The palm on the pistol's battery at `s` of its reload: how far off its foot (metres), and how flat the hand is, 0 to 1. */
+export const palming = (s: number): [number, number] => {
+  const { flat, off, drop, strike, sharp } = PISTOL_SLAP;
+  const { home } = PISTOL_STEPS;
+  return [
+    off * ease(span(s, drop[0], drop[1])) * (1 - span(s, home - strike, home) ** sharp),
+    ease(span(s, flat[0], flat[1])),
+  ];
 };
 
 /**

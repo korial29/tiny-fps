@@ -16,6 +16,7 @@ import {
   RELEASE,
   BROUGHT,
   CUES,
+  PISTOL_SLAP,
   PISTOL_STEPS,
   TAP,
 } from './reload';
@@ -79,14 +80,18 @@ describe('the battery and the capsule', () => {
     expect(CUES[0][1]).toBe(TAP);
   });
 
-  it('lets the pistol’s battery fall out of the grip, then has a new one pushed home in one move (the user, 2026-12-12)', () => {
+  it('lets the pistol’s battery fall out of the grip, then has a new one pushed in but for 12 mm and slapped home (the user, 2026-12-12)', () => {
     const out = (s: number) => swapped(s, false)[0];
     const { slide, release, brought, home } = PISTOL_STEPS;
     expect(out(slide)).toBe(0);
     expect(out(release - 1e-9)).toBeCloseTo(0.11, 6);
     expect(out(brought)).toBeCloseTo(0.1, 6);
-    for (let s = brought; s < home - 0.005; s += 0.005) {
+    const { pushed, jump } = PISTOL_SLAP;
+    for (let s = brought; s < pushed - 0.005; s += 0.005) {
       expect(out(s + 0.005)).toBeLessThan(out(s));
+    }
+    for (const s of [pushed, 0.58, home - jump]) {
+      expect(out(s)).toBeCloseTo(0.012, 6);
     }
     expect(out(home)).toBeCloseTo(0, 9);
     expect(out(0.9)).toBeCloseTo(0, 9);

@@ -12,6 +12,8 @@ export default {
     reloadfp: { fp: { pitch: -0.05, fov: 70, feel: true }, settle: 100 },
     // The same eyes looking down: the pouch, the arm, what the hand does under the view.
     reloaddown: { fp: { pitch: -0.7, fov: 70, feel: true }, settle: 100 },
+    // The same eyes looking up.
+    reloadup: { fp: { pitch: 0.6, fov: 70, feel: true }, settle: 100 },
     // Another player's view, from ahead on his left: the battery, the pouch, the hand.
     reloadside: {
       orbit: { away: 2.2, fov: 45, deg: 35, eye: 1.5, at: 1.2 },

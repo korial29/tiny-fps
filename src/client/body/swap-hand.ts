@@ -1,21 +1,22 @@
 // The own left hand through the pistol's reload (the user, 2026-12-12, after the reference video):
 // down to the pouch, in from the lower left with the new battery on the grip's line,
-// driving it home, then let go, open, back to the lower left in sight and out of the view. Posed
+// pushing it in, slapping it home with the palm, then back to the lower left in sight and out of the view. Posed
 // once the right hand has the gun, on the gun as it is drawn. No DOM.
 import { feeding, pouchAt } from '../soldier/pouch';
-import { PISTOL_STEPS, axes, grip, loadFrame, swapOf } from '../gun/reload';
+import { PISTOL_STEPS, axes, grip, loadFrame, palming, swapOf } from '../gun/reload';
 import { ease, span } from '../shape/ease';
 import { add, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, slerp, solve } from '../rig';
 import type { Pose } from '../rig';
 import { across } from './reach';
+import { palmed } from './slap';
 import { wield } from './wield';
 import { keyed } from './keyed';
 import { pistolSwaps } from './reload-view';
 import { holdWith } from './left-hand';
 import type { BodyState } from './state';
-import { LEFT_POLE, ON } from './data/left-hand';
+import { FLAT_OPEN, LEFT_POLE, ON } from './data/left-hand';
 import { PISTOL_HAND } from './data/pistol';
 
 const ARM = [J.ARM_L - 1, J.ARM_L, J.FOREARM_L, J.HAND_L];
@@ -32,7 +33,8 @@ export const swapHand = (
   if (sp < 0 || free < ON) {
     return;
   }
-  const { off, open, gone, path, fingers, faces, elbow, slant, loose } = PISTOL_HAND;
+  const { off, open, gone, path, fingers, faces, elbow, slant, strikes, square, loose } =
+    PISTOL_HAND;
   const w = free * ease(span(sp, off[0], off[1])) * (1 - ease(span(sp, gone[0], gone[1])));
   if (w < ON) {
     return;
@@ -43,7 +45,7 @@ export const swapHand = (
   const pole = turn(LEFT_POLE);
   const arm = { ...q, rot: q.rot.slice() };
   const out = ease(span(sp, open[0], open[1]));
-  // In a fist round the battery's lower end, then under it, driving it home (feeding()).
+  // In a fist round the battery's lower end (feeding()).
   const f = feeding(
     sp,
     pouchAt(s.pos[J.PELVIS], s.rot[J.PELVIS]),
@@ -59,6 +61,15 @@ export const swapHand = (
     Math.cos(lean),
   ]);
   let curl = f.curl;
+  // The battery in but for its last 12 mm, the hand opens flat and slaps it home (palming()).
+  const [tap, flat] = palming(sp);
+  if (flat > 0) {
+    const slap = palmed(q, s, seat[0], seat[1][2], ga[0], tap, turn(strikes), square);
+    for (const j of ARM) {
+      arm.rot[j] = slerp(arm.rot[j], slap.rot[j], flat);
+    }
+    curl += (1 - FLAT_OPEN - curl) * flat;
+  }
   if (out > 0) {
     const at = keyed(path, sp) as Vec3;
     const along = unit(turn(fingers));

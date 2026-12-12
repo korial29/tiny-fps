@@ -97,14 +97,14 @@ export const fetched = (
  * 2026-12-12: the pistol's reference): as fetched(), but it comes out of the pouch on a curve that
  * ends along the grip's line, still moving as it reaches the mouth at `brought`, and holds the
  * battery by its lower end (FED). `seat` is the battery's frame in the gun: at the mouth until
- * `brought`, where the gun has it after. From then on the hand stays on it.
+ * `brought`, where the gun has it after. From then on the fist stays on it, until it opens to slap it (palming()).
  */
 export const feeding = (
   s: number,
   [mouth, [, ahead, down]]: [Vec3, Vec3[]],
   [seat, ax]: [Vec3, Vec3[]],
   start: Vec3,
-  { off, atPouch, taken, brought, home }: Steps,
+  { off, atPouch, taken, brought }: Steps,
 ): { at: Vec3; g: Vec3; carry?: [Vec3, Vec3[]]; curl: number } => {
   const up = down.map(v => -v) as Vec3;
   // The thumb ahead at the hip, across the hanging forearm, as a wrist can have it.
@@ -131,12 +131,11 @@ export const feeding = (
   ) as Vec3;
   const g = unit(mix(fist, ax[2], ease(k / FED.lined)));
   const r = unit(along(ax[0], g, -dot(ax[0], g)));
-  const low = FED.top + (FED.hold - FED.top) * ease(k / FED.lined);
-  const hold = low + (FED.under - low) * span(s, brought + (home - brought) * FED.slips, home);
+  const hold = FED.top + (FED.hold - FED.top) * ease(k / FED.lined);
   return {
     at: along(foot, g, hold),
     g,
     carry: [foot, [r, cross(g, r), g]],
-    curl: 0.9 - FED.ease * span(s, brought, home),
+    curl: 0.9,
   };
 };

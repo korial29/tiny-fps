@@ -580,7 +580,7 @@ Rule / Detail
 - Rail capsule: `cap`, `RAIL_CAP` (80) ticks of `rail`, a third of a load (as a
   rail cell). The bolt spends both.
 - Swap: Starts when the one in hand is empty and more is carried, or on
-  `KEY.RELOAD` (R) with room in it. `reload` counts `GUN_RELOAD` (90; the
+  `KEY.RELOAD` (R) with room in it. `reload` counts `GUN_RELOAD` (100; the
   Hunter's harpoon `HARPOON_RELOAD`, 78) or `RAIL_RELOAD` (90) ticks without firing; the step that ends it loads
   `min(size, carried)` and may fire. It drops the charge. A switch of weapon
   drops the swap.

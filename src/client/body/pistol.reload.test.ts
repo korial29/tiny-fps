@@ -5,7 +5,18 @@ import { describe, expect, it } from 'vitest';
 import { GUN_RELOAD, HARPOON_RELOAD, RIFLE_RELOAD } from '../../shared/constants/guns';
 import { STILL } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
-import { CUES, PISTOL_STEPS, axes, grip, loadFrame, stepsOf, swapOf, swapped } from '../gun/reload';
+import {
+  CUES,
+  PISTOL_SLAP,
+  PISTOL_STEPS,
+  palming,
+  axes,
+  grip,
+  loadFrame,
+  stepsOf,
+  swapOf,
+  swapped,
+} from '../gun/reload';
 import { JOINT as J, turn } from '../rig';
 import type { Vec3 } from '../mesh';
 import { createBody } from './create';
@@ -70,31 +81,49 @@ describe('the pistol reloaded in the own view', () => {
       expect(away(a.at, b.at), `gun at ${k}`).toBeLessThan(0.025);
       expect(away(a.ax[2], b.ax[2]), `nose at ${k}`).toBeLessThan(0.16);
       expect(away(a.ax[1], b.ax[1]), `top at ${k}`).toBeLessThan(0.22);
-      expect(away(a.s.pos[J.HAND_L], b.s.pos[J.HAND_L]), `hand at ${k}`).toBeLessThan(0.09);
+      // The slap alone goes faster.
+      const slaps = k === 1 + Math.round(PISTOL_STEPS.home * GUN_RELOAD);
+      expect(away(a.s.pos[J.HAND_L], b.s.pos[J.HAND_L]), `hand at ${k}`).toBeLessThan(
+        slaps ? 0.12 : 0.09,
+      );
     }
     for (let k = 6; k < path.length; k += 6) {
       expect(away(path[k].at, path[k - 6].at), `still at ${k}`).toBeGreaterThan(0.0005);
     }
   });
 
-  it('has the battery home at the click, the hand under it', () => {
-    const { release, brought, home } = PISTOL_STEPS;
-    expect(CUES[2]).toEqual([PISTOL_STEPS.slide, home]);
-    expect(swapped(home, 0)[0]).toBeCloseTo(0, 9);
-    expect(swapped(home - 1 / GUN_RELOAD, 0)[0]).toBeGreaterThan(0.005);
+  it('has the battery 12 mm short until the palm, well off it, slaps it home at the click', () => {
+    const { slide, release, brought, home } = PISTOL_STEPS;
+    const { pushed, short } = PISTOL_SLAP;
+    const tick = (sp: number) => Math.round(sp * GUN_RELOAD);
+    expect(CUES[2]).toEqual([slide, home]);
     // All of it out of the grip as it falls and as the new one comes.
     expect(swapped(release - 1e-9, 0)[0]).toBeGreaterThan(0.092);
     expect(swapped(brought, 0)[0]).toBeGreaterThan(0.092);
-    for (const sp of [brought, (brought + home) / 2, home]) {
-      const k = 1 + Math.round(sp * GUN_RELOAD);
-      const { at, ax, s } = path[k];
-      const [foot] = loadFrame(at, ax, 0, (k - 1) / GUN_RELOAD);
-      const q = s.rot[J.HAND_L];
-      const palm = [0, 1, 2].map(
-        i => s.pos[J.HAND_L][i] + 0.078 * turn(q, [0, -1, 0])[i] + 0.022 * turn(q, [1, 0, 0])[i],
-      );
-      expect(away(palm, foot), `at ${sp}`).toBeLessThan(0.045);
+    for (let n = tick(pushed); n < tick(home); n++) {
+      expect(swapped(n / GUN_RELOAD, 0)[0], `tick ${n}`).toBeCloseTo(short, 6);
     }
+    expect(swapped(tick(home) / GUN_RELOAD, 0)[0]).toBeCloseTo(0, 9);
+    // Its fingers square to the battery there, so under the guard's bow and not through it.
+    const struck = path[1 + tick(home)];
+    const [, [, , line]] = loadFrame(struck.at, struck.ax, 0);
+    const fingers = turn(struck.s.rot[J.HAND_L], [0, -1, 0]);
+    expect(Math.abs(fingers.reduce((t, v, i) => t + v * line[i], 0))).toBeLessThan(0.05);
+    /** From the battery's foot to the palm's skin (SLAP_PALM along the fingers, SLAP_SKIN off the bone) at tick `n`: down its line, and off it. */
+    const palm = (n: number) => {
+      const { at, ax, s } = path[1 + n];
+      const [foot, [, , up]] = loadFrame(at, ax, 0, n / GUN_RELOAD);
+      const q = s.rot[J.HAND_L];
+      const [f, x] = [turn(q, [0, -1, 0]), turn(q, [1, 0, 0])];
+      const d = foot.map((v, i) => v - s.pos[J.HAND_L][i] - 0.05 * f[i] - 0.012 * x[i]);
+      const down = d.reduce((t, v, i) => t + v * up[i], 0);
+      return [down, Math.sqrt(Math.max(0, Math.hypot(...d) ** 2 - down * down))];
+    };
+    // Off it along the grip's line, 8 cm at least just before, then flat on its foot.
+    expect(palm(tick(home) - 1)[0]).toBeGreaterThan(0.08);
+    expect(palm(tick(home) - 1)[1]).toBeLessThan(0.01);
+    expect(Math.hypot(...palm(tick(home)))).toBeLessThan(0.01);
+    expect(palming(home)).toEqual([0, 1]);
   });
 
   it('is the Hunter’s pistol’s too, and neither his harpoon’s nor the ninja’s', () => {

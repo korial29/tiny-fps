@@ -53,22 +53,36 @@ export const CELL_STEPS: Steps = {
 };
 /**
  * The pistol's (the user, 2026-12-12, after the reference video): the old battery slides out by
- * itself as the gun comes up, a beat with the gun empty, then the new one in from the lower left
- * and pushed home at once.
+ * itself as the gun comes up, a beat with the gun empty, then the new one in from the lower left,
+ * pushed in but for its last 12 mm and slapped home by the palm (PISTOL_SLAP).
  */
 export const PISTOL_STEPS: Steps = {
-  slide: 0.07,
-  release: 0.16,
-  off: 0.08,
-  atPouch: 0.18,
-  taken: 0.23,
-  brought: 0.52,
-  home: 0.6,
+  slide: 0.063,
+  release: 0.144,
+  off: 0.072,
+  atPouch: 0.162,
+  taken: 0.207,
+  brought: 0.468,
+  home: 0.64,
+};
+/**
+ * The slap on the pistol's battery (the user, 2026-12-12: keep it; the rifle's is SLAP): the battery
+ * is in but for `short` metres at `pushed`; the fist lets go and opens flat over `flat`; the palm
+ * drops `off` metres down the battery's line over `drop`, waits there until `strike` before the seat, and
+ * comes up faster and faster (by `sharp`), the battery going home with it in the last `jump`.
+ */
+export const PISTOL_SLAP = {
+  short: 0.012,
+  pushed: 0.52,
+  flat: [0.52, 0.57],
+  off: 0.12,
+  drop: [0.53, 0.605],
+  strike: 0.03,
+  sharp: 3,
+  jump: 0.01,
 };
 /** How far down the grip's line the pistol's battery is as it is let go and as the hand brings it to the mouth, metres: all of it out. */
 export const PISTOL_OUT = [0.11, 0.1];
-/** The share of the push home done at an even pace; the rest comes faster and faster, stopped by the seat. */
-export const PUSH_EVEN = 0.7;
 /** The pistol's old battery let go: its speed down the grip's line (metres a second) and its spin. */
 export const PISTOL_DROP = [1.4, 2];
 /** The sixth of a turn of each of the three turns of the wrist that screw the capsule in. */

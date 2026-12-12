@@ -6,6 +6,7 @@ import { CUT, MODE } from '../../shared/types';
 import { BITE, devour, stowed } from '../body/motion';
 import { wield } from '../body/wield';
 import { along } from '../body/reach';
+import { palmed } from '../body/slap';
 import { FLAK_PUSH, flakPush, pushWith } from '../body/weapons';
 import { wrestle } from '../duel/wrestle';
 import { FEAST } from '../xeno/feast/constants';
@@ -23,6 +24,7 @@ import {
   handOf,
   loadFrame,
   span,
+  palming,
   stepsOf,
   swapOf,
 } from '../gun/reload';
@@ -528,16 +530,12 @@ export const stance = (r: Runner) => {
     carry = f.carry;
     const [x, u, fw] = basis(p.yaw, 0);
     const arm = { ...pose, rot: pose.rot.slice() };
-    wield(
-      arm,
-      s,
-      J.ARM_L,
-      f.at,
-      f.g,
-      [0, 1, 2].map(i => -0.5 * x[i] - u[i] - 0.35 * fw[i]) as Vec3,
-    );
+    const pole = [0, 1, 2].map(i => -0.5 * x[i] - u[i] - 0.35 * fw[i]) as Vec3;
+    wield(arm, s, J.ARM_L, f.at, f.g, pole);
+    const [tap, flat] = feeds ? palming(sp) : [0, 0];
+    const slap = flat > 0 ? palmed(pose, s, seat[0], seat[1][2], axes(q, 0)[0], tap, pole, 1) : arm;
     for (const k of [J.ARM_L - 1, J.ARM_L, J.FOREARM_L, J.HAND_L]) {
-      pose.rot[k] = slerp(pose.rot[k], arm.rot[k], w);
+      pose.rot[k] = slerp(pose.rot[k], slerp(arm.rot[k], slap.rot[k], flat), w);
     }
     s = solve(pose);
   }

@@ -18,10 +18,11 @@ import { EXECUTE, FEAST, PUMMEL } from '../xeno/feast/constants';
 import { bare, blowOf, blowing, thrown } from '../gait/fists';
 import { frame } from '../gait/maths';
 import { focus } from '../gun/held';
-import { handOf } from '../gun/reload';
-import { holdOf, tiltOf } from '../gun/kinds';
+import { handOf, palming, swapOf } from '../gun/reload';
+import { holdOf, kindOf, tiltOf } from '../gun/kinds';
 import { progress } from '../katana/progress';
 import { ground, track } from '../ragdoll/limbs';
+import { FLAT_OPEN } from '../body/data/left-hand';
 import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { breaking } from '../duel/clinch';
@@ -136,7 +137,13 @@ export const animate = (
       r.dt += dt;
       const xeno = r.look?.role === ROLE.XENO;
       r.jab += (thrown(p, xeno) - r.jab) * (1 - Math.exp(-dt * 45));
-      const g = grasp(p, r.seat, r.look?.role === ROLE.HUNTER);
+      const role = r.look?.role;
+      const g = grasp(p, r.seat, role === ROLE.HUNTER);
+      const sp = swapOf(p);
+      if (sp >= 0 && !kindOf(p) && role !== ROLE.NINJA && (role !== ROLE.HUNTER || p.sided)) {
+        // Open flat to slap the pistol's battery home (palming()).
+        g[0] *= 1 - FLAT_OPEN * palming(sp)[1];
+      }
       if (r.hook) {
         g[0] = kit.ninja.CHAIN_CURL;
         g[1] += (kit.ninja.CHAIN_CURL - g[1]) * r.reel.reap;

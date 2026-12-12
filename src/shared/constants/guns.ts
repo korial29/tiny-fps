@@ -12,10 +12,11 @@ export const AMMO_MAX = 60;
  */
 export const GUN_MAG = 15;
 /**
- * 1.5 s (the user, 2026-12-12: the duration may follow the motion): the reference's reload from the
- * raise out of aim to the settle. 1.3 s until then (2026-11-09).
+ * 1.67 s (the user, 2026-12-12: the duration may follow the motion): the reference's reload from the
+ * raise out of aim to the settle, 1.5 s, and the palm's slap on the battery, which he wanted kept,
+ * 0.17 s more. 1.3 s until then (2026-11-09).
  */
-export const GUN_RELOAD = 90;
+export const GUN_RELOAD = 100;
 /** The Hunter's harpoon: 1.3 s still, as the gun's was until 2026-12-12. His pistol is the gun. */
 export const HARPOON_RELOAD = 78;
 export const RAIL_CAP = 80;

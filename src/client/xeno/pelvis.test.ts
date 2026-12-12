@@ -162,7 +162,9 @@ describe('the xenomorph’s pelvis', () => {
     for (let i = 0; i < o.length; i += STRIDE) {
       const [x, y, z] = [o[i], o[i + 1], o[i + 2]];
       [wide, low, top] = [Math.max(wide, Math.abs(x)), Math.min(low, y), Math.max(top, y)];
-      if (y < -0.07) out = Math.min(out, z);
+      if (y < -0.07) {
+        out = Math.min(out, z);
+      }
     }
     expect(wide).toBeGreaterThan(0.07);
     expect(wide).toBeLessThan(0.085);

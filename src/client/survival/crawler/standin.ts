@@ -1,7 +1,7 @@
 // The crawler's stand-in until its own model (the user, 2026-12-12: lot 2 sculpts it): a small black
 // body and head on eight long legs, built of the kit's capsules (mesh.ts solid()). On the ground its
-// legs step by the ground it covers (stride()); in a leap they reach out ahead; latched (`lock`), it sits on its victim's face, the legs round his head. A
-// zombie carries one on its head the same way.
+// legs step by the ground it covers (stride()); in a leap they reach out ahead; latched (`lock`),
+// it holds its victim's head (grip.ts). A zombie carries one on its head.
 import { eyeHeight } from '../../../shared/physics';
 import { MODE } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
@@ -9,13 +9,9 @@ import { CRAWLER_MID } from '../../../shared/survival/crawler/data';
 import { basis, place, segment, solid } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
-
-/** Its chitin, a shade under the xenomorph's. */
-const BLACK = [0.22, 0.22, 0.24];
-/** Metres: the body's length and radii, the head's radius, a leg's reach out and its knee's height. */
-const [BODY, BODY_R, HEAD_R, REACH, KNEE] = [0.34, 0.11, 0.07, 0.55, 0.22];
-/** Metres along the ground a full step cycle takes, how far a foot swings each way, how high it lifts. */
-const [STRIDE, SWING, LIFT] = [0.45, 0.14, 0.1];
+import { BLACK, BODY, BODY_R, HEAD_R, KNEE, LIFT, REACH, STRIDE, SWING } from './data';
+import { grip, gripOf } from './grip';
+import type { Head } from './grip';
 
 /** Each crawler's last place and the phase of its step cycle, which its way along the ground turns. */
 const gaits = new Map<number, { x: number; z: number; phase: number }>();
@@ -32,23 +28,29 @@ export const stride = (p: PlayerState): number => {
 };
 
 /**
- * Draws the stand-in into `v`: on the ground at `p`, facing its yaw; latched, on the face of
- * `prey`; `ride` set, on the head of the zombie `p`. `lod` 0 to 2.
+ * Draws the stand-in into `v`: on the ground at `p`, facing its yaw; latched, on the head `held`
+ * (grip.ts: the victim's face, or his own eyes); `ride` set, on the head of the zombie `p`. `lod`
+ * 0 to 2, `now` seconds.
  */
-export const crawler = (v: Out, p: PlayerState, lod: number, prey?: PlayerState, ride = false) => {
-  const host = prey ?? (ride ? p : undefined);
-  const yaw = prey ? prey.yaw + Math.PI : p.yaw;
+export const crawler = (
+  v: Out,
+  p: PlayerState,
+  lod: number,
+  held?: Head,
+  ride = false,
+  now = 0,
+) => {
+  if (held) {
+    grip(v, lod, held, gripOf(p.lock ?? 0), now);
+    return;
+  }
+  const host = ride ? p : undefined;
+  const yaw = p.yaw;
   const axes = basis(yaw, 0);
   const [r, , f] = axes;
-  // On a face, a little in front of the eyes (it faces him: its forward is his back); on a
-  // zombie's head, on top of it; else over its feet.
-  const ahead = prey ? 0.14 : 0;
+  // On a zombie's head, on top of it; else over its feet.
   const at: Vec3 = host
-    ? [
-        host.x - f[0] * ahead,
-        host.y + eyeHeight(host) + (prey ? -0.05 : 0.18),
-        host.z - f[2] * ahead,
-      ]
+    ? [host.x, host.y + eyeHeight(host) + 0.18, host.z]
     : [p.x, p.y + CRAWLER_MID, p.z];
   const body = solid(lod, BODY, [BODY_R * 0.7, BODY_R, BODY_R * 0.8]);
   place(v, body, at, axes, [0, 0, -BODY / 2], 1, BLACK);
@@ -95,3 +97,11 @@ export const crawler = (v: Out, p: PlayerState, lod: number, prey?: PlayerState,
     segment(v, leg, kneeAt, foot, [0, 1, 0], 1, 1, BLACK);
   }
 };
+
+/** The head of the man `q` as another sees it: his eyes and his look. */
+export const headOf = (q: PlayerState): Head => ({
+  eye: [q.x, q.y + eyeHeight(q), q.z],
+  yaw: q.yaw,
+  pitch: q.pitch,
+  own: false,
+});

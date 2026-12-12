@@ -3,7 +3,8 @@
 //
 // Parameters:
 //   cfg={...}   JSON: { map, role, body, color, set, w, h, move, kind }. `kind` (crawler, zombie)
-//               draws the runner as survival draws that kind (src/client/survival/crawler/). `role` puts one runner high over the map
+//               draws the runner as survival draws that kind (src/client/survival/crawler/);
+//               `latch` puts a crawler on his face from the reset, its lock running down. `role` puts one runner high over the map
 //               (as turntable.html); without it the map is drawn empty. `set` is PlayerState fields.
 //               `move` plays a pose-report move (src/client/pose/report/moves.ts) with the real
 //               physics in its yard, which is then the map drawn: a vault, a slide, a climb.
@@ -63,6 +64,7 @@ import { LINK_RAMP } from '../src/shared/tesla/link';
 import { LEHMER, lehmer } from '../src/shared/maths/rng';
 import { setKin } from '../src/client/survival/crawler/kin';
 import { KIND } from '../src/shared/survival/crawler/data';
+import { GLORY_TICKS } from '../src/shared/constants/health';
 
 type Vec3 = [number, number, number];
 type Cam =
@@ -105,6 +107,8 @@ type Config = {
   zap?: { foe: number; hits?: [number, number][]; rifle?: boolean };
   /** A survival kind the runner is drawn as (survival/crawler/): the crawler's stand-in. */
   kind?: 'crawler' | 'zombie';
+  /** A crawler latched on the runner's face from the reset (survival/crawler/grip.ts), its 2 s lock running. */
+  latch?: boolean;
 };
 
 await Promise.all([loadClasses(), loadWeapons()]);
@@ -254,9 +258,24 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   own.wear(body, undefined, role === ROLE.NINJA, role === ROLE.XENO, role === ROLE.HUNTER);
 };
 reset(cfg.set);
-if (cfg.kind) {
-  setKin([{ id, kind: cfg.kind === 'zombie' ? KIND.ZOMBIE : KIND.CRAWLER } as never]);
-}
+/** The latched crawler's id (cfg.latch). */
+const LEECH = id + 1;
+setKin([
+  ...(cfg.kind ? [{ id, kind: cfg.kind === 'zombie' ? KIND.ZOMBIE : KIND.CRAWLER }] : []),
+  ...(cfg.latch ? [{ id: LEECH, kind: KIND.CRAWLER }] : []),
+] as never);
+/** The crawler on his face this frame, its lock counted down since the reset. */
+const leech = (): PlayerState[] =>
+  cfg.latch && me
+    ? [
+        {
+          ...me,
+          id: LEECH,
+          lock: Math.max(1, GLORY_TICKS - Math.round(elapsed * TICK_HZ)),
+          foe: id,
+        } as PlayerState,
+      ]
+    : [];
 
 const colors = new Map([
   [id, color],
@@ -464,7 +483,7 @@ const step = (cam: Cam & Fly) => {
     eye,
     look,
     pitch,
-    [...(me && !first ? [me] : []), ...(foe ? [foe] : [])],
+    [...(me && !first ? [me] : []), ...(foe ? [foe] : []), ...leech()],
     colors,
     { fov: fov - 70, roll, lines: 0, hand } as never,
     cfg.zap ? tracer.lights() : [],

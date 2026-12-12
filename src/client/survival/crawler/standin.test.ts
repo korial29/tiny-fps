@@ -6,7 +6,9 @@ import type { PlayerState } from '../../../shared/types';
 import { STRIDE } from '../../mesh';
 import { MODE } from '../../../shared/types';
 import { kindOf, setKin, zombieOf } from './kin';
-import { crawler } from './standin';
+import { crawler, headOf } from './standin';
+import { GLORY_TICKS } from '../../../shared/constants/health';
+import { basis } from '../../mesh';
 
 const at = (x: number, z: number, yaw = 0): PlayerState =>
   ({ ...STILL, id: 0, vy: 0, pitch: 0, ground: true, x, y: 0, z, yaw }) as PlayerState;
@@ -33,10 +35,43 @@ describe('the crawler stand-in', () => {
   it('sits on the face of the man it latched', () => {
     const v: number[] = [];
     const man = at(5, 2);
-    crawler(v, at(5, 1.5), 1, man);
+    crawler(v, at(5, 1.5), 1, headOf(man));
     const s = span(v);
     expect(Math.hypot(s.x - 5, s.z - 2)).toBeLessThan(0.3);
     expect(s.top).toBeGreaterThan(EYE);
+  });
+});
+
+// The user's playtest, 2026-12-12: the victim did not see the glory kill. In his own eyes he is
+// not one of the crowd, so the latched crawler sat at his feet, out of his view.
+describe("the latch in the victim's own eyes", () => {
+  const eye: [number, number, number] = [2, 1.6, 3];
+  const [yaw, pitch] = [0.7, -0.2];
+  /** Each vertex drawn, in the camera's frame: [right, up, ahead] metres. */
+  const seen = (lock: number) => {
+    const v: number[] = [];
+    crawler(v, { ...at(0, 0), lock }, 2, { eye, yaw, pitch, own: true });
+    const [r, u, f] = basis(yaw, pitch);
+    return Array.from({ length: v.length / STRIDE }, (_, i) => {
+      const d = [0, 1, 2].map(k => v[i * STRIDE + k] - eye[k]);
+      return [r, u, f].map(a => a[0] * d[0] + a[1] * d[1] + a[2] * d[2]);
+    });
+  };
+
+  it('lands before his eyes, past the near plane, and fills his view', () => {
+    const held = seen(GLORY_TICKS / 2);
+    const ahead = held.filter(([, , z]) => z > 0.1);
+    expect(ahead.length / held.length).toBeGreaterThan(0.6);
+    // Straight ahead of the camera: the body covers the middle of the view.
+    const mid = ahead.filter(([x, y]) => Math.hypot(x, y) < 0.05);
+    expect(mid.length).toBeGreaterThan(0);
+    // Its legs reach out past the view's edges (70 degrees: a half-width of 0.7 per metre ahead).
+    expect(ahead.some(([x, y, z]) => Math.hypot(x, y) > 0.7 * z)).toBe(true);
+  });
+
+  it('slams in from further out at the grip', () => {
+    const near = (lock: number) => Math.min(...seen(lock).map(([, , z]) => z));
+    expect(near(GLORY_TICKS)).toBeGreaterThan(near(GLORY_TICKS / 2) + 0.2);
   });
 });
 

@@ -4,6 +4,7 @@ import crawler from './crawler.mjs';
 import highline from './highline.mjs';
 import hunter from './hunter.mjs';
 import landfall from './landfall.mjs';
+import latch from './latch.mjs';
 import marine from './marine.mjs';
 import ninja from './ninja.mjs';
 import pistol from './pistol.mjs';
@@ -33,4 +34,5 @@ export const TARGETS = {
   'reload-rifle': reloadRifle,
   'reload-hunter': reloadHunter,
   crawler,
+  latch,
 };

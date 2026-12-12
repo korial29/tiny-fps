@@ -27,7 +27,7 @@ import { kit as models } from '../classes/kit';
 import { arms } from '../weapons/kit';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, zombieOf } from '../survival/crawler/kin';
-import { crawler } from '../survival/crawler/standin';
+import { crawler, headOf } from '../survival/crawler/standin';
 
 /** The frame's vertices and pieces, written each frame into what the last one left (verts.ts, store.ts). */
 export interface Fill {
@@ -200,8 +200,19 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         const kind = kindOf(p.id);
         if (kind === KIND.CRAWLER) {
           const d = Math.hypot(p.x - eye[0], p.z - eye[2]);
+          // Latched: on its victim's face, or, the victim being the own player in his own eyes
+          // (not one of the crowd then), before the camera (the user, 2026-12-12: he sees it).
           const prey = p.lock ? crowd.find(q => q.id === p.foe) : undefined;
-          crawler(v, p, d < CLOSE ? 2 : +(d < NEAR), prey);
+          const mine = p.lock && !prey && body?.me?.id === p.foe;
+          const held = prey ? headOf(prey) : mine ? { eye, yaw, pitch, own: true } : undefined;
+          crawler(
+            v,
+            p,
+            mine ? 2 : d < CLOSE ? 2 : +(d < NEAR),
+            held,
+            false,
+            performance.now() / 1000,
+          );
           continue;
         }
         const risen = p.down ? zombieOf(p.id) : undefined;
@@ -223,7 +234,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           pieces,
         );
         if (kind === KIND.ZOMBIE && !p.down) {
-          crawler(v, p, d < CLOSE ? 2 : +(d < NEAR), undefined, true);
+          crawler(v, p, d < CLOSE ? 2 : +(d < NEAR), undefined, true, performance.now() / 1000);
         }
         if (flash || p.fury) {
           const lit: [number, number] = [+flash, +!!p.fury];

@@ -74,6 +74,9 @@ import {
   ROOT_X,
   ROOT_Y,
   SHORT_CLAW,
+  TALON,
+  TALON_ROOT,
+  TALON_TIP,
   SINEW_LIGHT,
   TENDON,
   TENDON_IN,
@@ -234,6 +237,7 @@ const shape = (
       : phalanges(i ? curl : curl * (1 - point), i, spread, hook);
   const claws = clawStyle === true;
   const shortClaws = clawStyle === 'short';
+  const talons = clawStyle === 'talon';
   // A spread hand's joints bend sharply (the user, 2026-11-23), the others' softly.
   // A fist's too, the more the further past a grip it closes.
   const knee = spread > 1 ? KNEE_SHARP : KNEE + (KNEE_FIST - KNEE) * clench(curl);
@@ -382,24 +386,29 @@ const shape = (
     if (clawStyle) {
       // A claw for the nail: from the back of the last phalanx, out past the tip and hooked down
       // toward the palm, tapering to a point.
-      const length = (shortClaws ? SHORT_CLAW : CLAW_L) * reach;
+      // A zombie's talon out of the split nail, long and a little hooked (TALON).
+      const length = (talons ? TALON.length : shortClaws ? SHORT_CLAW : CLAW_L) * reach;
+      hook *= talons ? TALON.hook : 1;
+      const [root, tip] = talons ? [TALON_ROOT, TALON_TIP] : [CLAW, CLAW_TIP];
       // Darkening to its point (CLAW_TIP), ring by ring.
       paint = k =>
         shortClaws
           ? HUNTER_CLAW
-          : mix(CLAW as Vec3, CLAW_TIP as Vec3, (k / (CLAW_RINGS.length - 1)) ** CLAW_DARK);
+          : mix(root as Vec3, tip as Vec3, (k / (CLAW_RINGS.length - 1)) ** CLAW_DARK);
       const ring = (k: number, w: number): Ring => {
         const c = add(
           // On the finger's own axis, from just before its tip: one line from the finger into the claw.
           along(
             j2,
             d,
-            BONES[2] * l * (shortClaws ? CLAW_FROM : CLAW_FROM_X) +
+            BONES[2] * l * (talons ? TALON.from : shortClaws ? CLAW_FROM : CLAW_FROM_X) +
               length * k * (1 - CLAW_STRAIGHT * (hook - 1) * k),
           ),
           y.map(
             v =>
-              v * (r * (shortClaws ? CLAW_UP_SHORT : CLAW_UP) - length * CLAW_DROP * hook * k * k),
+              v *
+              (r * (talons ? TALON.up : shortClaws ? CLAW_UP_SHORT : CLAW_UP) -
+                length * CLAW_DROP * hook * k * k),
           ) as Vec3,
         );
         const t = unit(add(d, y.map(v => -v * CLAW_TURN * hook * k) as Vec3));
@@ -529,8 +538,9 @@ const shape = (
     paint = () => tint.map(c => c * SINEW_LIGHT);
     sinews(put, PALM, roots, (f: number) => bones(f)[0]);
   }
-  // No glove's shell, plate or strap on a near hand, nor on the xenomorph's bare one.
-  if (lite || clawStyle) {
+  // No glove's shell, plate or strap on a near hand, nor on the xenomorph's bare one; a zombie keeps
+  // his glove's.
+  if (lite || (clawStyle && !talons)) {
     return out;
   }
   gear(

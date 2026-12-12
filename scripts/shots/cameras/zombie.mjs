@@ -8,7 +8,20 @@ export default {
     threeq: { orbit: { away: 4, fov: 34, deg: 40, eye: 1.4, at: 1 } },
     // Close on its head from ahead on its left: the crawler riding it.
     head: { orbit: { away: 1.6, fov: 30, deg: 40, eye: 1.7, at: 1.55 } },
+    // Close on its hands from ahead on its left, and from its left: the talons.
+    hands: { orbit: { away: 1.3, fov: 34, deg: 25, eye: 1.4, at: 1.15 } },
+    handside: { orbit: { away: 1.3, fov: 34, deg: 90, eye: 1.3, at: 1.15 } },
   },
   defaults: ['threeq'],
-  scenes: {},
+  scenes: {
+    // A swipe of its claws (the xenomorph's, its kit's), from the reset.
+    swipe: {
+      cams: 'threeq',
+      frames: '8',
+      fps: '15',
+      warmup: '1',
+      speed: '0',
+      keys: 'FIRE:0.2-0.3',
+    },
+  },
 };

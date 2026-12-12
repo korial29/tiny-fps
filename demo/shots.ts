@@ -64,6 +64,7 @@ import { basis } from '../src/client/mesh';
 import { beam } from '../src/shared/rail';
 import { LINK_RAMP } from '../src/shared/tesla/link';
 import { LEHMER, lehmer } from '../src/shared/maths/rng';
+import { zombieKit } from '../src/shared/survival/crawler/kits';
 import { setKin } from '../src/client/survival/crawler/kin';
 import { killerOf, victimShot } from '../src/client/play/victim/victim';
 import { createKillCam } from '../src/client/play/killcam';
@@ -157,6 +158,8 @@ if (role === ROLE.HUNTER) {
   warmHunter();
 }
 
+/** The runner's kit: his class's, or a zombie's (the xenomorph's claws, as a match gives it). */
+const kitOf = () => (cfg.kind === 'zombie' ? zombieKit(KITS[ROLE.XENO]) : KITS[role!]);
 const id = 2;
 let me: PlayerState | undefined;
 /** The physics' ticks a played move has run, and the frames drawn of it. */
@@ -214,7 +217,7 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
   // High over the map, as the menu's pictures: the sky behind him and no roof to clip the camera.
   me = {
     ...STILL,
-    ...spawn(id, world, 0, 0, KITS[role]),
+    ...spawn(id, world, 0, 0, kitOf()),
     id,
     y: 500,
     yaw: 0,
@@ -375,15 +378,7 @@ const advance = () => {
       const t = tick / TICK_HZ;
       const keys = cfg.keys.reduce((k, [name, a, b]) => (t >= a && t < b ? k | KEY[name] : k), 0);
       const [x, y, z] = [me.x, me.y, me.z];
-      weapon(
-        me,
-        onWire({ keys, yaw: me.yaw, pitch: 0, seq: tick }),
-        world,
-        0,
-        true,
-        [],
-        KITS[role!],
-      );
+      weapon(me, onWire({ keys, yaw: me.yaw, pitch: 0, seq: tick }), world, 0, true, [], kitOf());
       Object.assign(me, { x, y, z, vx: 0, vy: 0, vz: 0, ground: true });
       ev |= me.ev;
     }
@@ -399,7 +394,7 @@ const advance = () => {
   let ev = 0;
   for (; tick < frames * TICK_HZ * dt - 1e-9; tick++) {
     const keys = played.keys(tick);
-    physics(me, onWire({ keys, yaw: played.yaw, pitch: 0, seq: 0 }), world, 0, [], KITS[role!]);
+    physics(me, onWire({ keys, yaw: played.yaw, pitch: 0, seq: 0 }), world, 0, [], kitOf());
     played.host?.(tick, me);
     ev |= me.ev;
   }

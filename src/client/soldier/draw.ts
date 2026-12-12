@@ -1,4 +1,6 @@
 import { ROLE } from '../../shared/kit';
+import { KIND } from '../../shared/survival/crawler/data';
+import { kindOf } from '../survival/crawler/kin';
 import { LIMB } from '../../shared/types';
 import { PAD } from '../armor/regions/colours';
 import { armor } from '../armor/wear';
@@ -306,7 +308,17 @@ export const soldier = (
     }
     // A shred's hands went with its arms.
     if (!r.rest) {
-      gloves(out, r, s, colors, lod, armored, r.cut.limb, marine);
+      gloves(
+        out,
+        r,
+        s,
+        colors,
+        lod,
+        armored,
+        r.cut.limb,
+        marine,
+        kindOf(p.id) === KIND.ZOMBIE && 'talon',
+      );
     }
   } else {
     const from = out.length;
@@ -479,7 +491,9 @@ export const soldier = (
     } else if (ninja && lod) {
       ninjaHands(d);
     } else if (!isHunter) {
-      gloves(out, r, s, colors, lod, armored, LIMB.NONE, marine, xeno);
+      // A zombie's talons grown out of his fingers (survival/crawler/).
+      const talons = kindOf(p.id) === KIND.ZOMBIE ? 'talon' : xeno;
+      gloves(out, r, s, colors, lod, armored, LIMB.NONE, marine, talons);
     }
     if (k > 0) {
       dissolve(out, from, k);

@@ -388,6 +388,7 @@
   "src/shared/gun/melee.test.ts": 0.1,
   "src/shared/gun/racks.test.ts": 0.1,
   "src/shared/gun/strike.test.ts": 0.2,
+  "src/shared/gun/spread.test.ts": 0.1,
   "src/shared/gun/swing.test.ts": 0.1,
   "src/shared/highline.test.ts": 4.5,
   "src/shared/hunter.shred.test.ts": 0.1,

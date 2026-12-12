@@ -7,6 +7,7 @@ import {
   LEG_LOBES,
   LEG_SECTIONS,
   PELVIS_CREASES,
+  HIP_SIDES,
   PELVIS_TOP,
   TRUNK_ABS,
   TRUNK_PELVIS,
@@ -267,8 +268,9 @@ export const TRUNK_X = remake(
     // The front of the pelvis under them (2026-12-12, TRUNK_PELVIS and PELVIS_CREASES).
     bulge: (at, q) =>
       lobed(TRUNK_LOBES, at, q, true) +
-      lobed(TRUNK_ABS, at, q, true) -
-      1 +
+      lobed(TRUNK_ABS, at, q, true) +
+      lobed(HIP_SIDES, at, q, true) -
+      2 +
       pelvisFade(at) * (lobed(TRUNK_PELVIS, at, q, true) - 1 + creased(PELVIS_CREASES, at, q)),
   },
 );

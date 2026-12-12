@@ -240,11 +240,13 @@ export const TRUNK_ABS = [
 export const TRUNK_PELVIS = [
   // The lower belly sunk between the hip bones, deepest at the midline toward the groin.
   // Its top fading in from under the abs, no edge (spread 0.08 before).
-  [0.9, 0.07, 0, 0.5, -0.24],
+  [0.9, 0.075, 0, 0.5, -0.3],
   // The hip bone's front point (the anterior superior iliac spine) standing out each side, above
   // and outside the thigh's top, and its crest curving back from it round the flank.
-  [1.0, 0.025, 0.82, 0.18, 0.22],
-  [1.01, 0.022, 1.25, 0.3, 0.1],
+  // (2026-12-12, the user: erase the hips standing out at the top, the thighs' tops mark them) The
+  // point lower and smaller, at the thigh's top (1.0 m and 0.22 before), the crest gone ([1.01,
+  // 0.022, 1.25, 0.3, 0.1] before): its top cut by the fade under the abs drew a ledge.
+  [0.975, 0.022, 0.82, 0.18, 0.2],
 ];
 /**
  * The inguinal creases (the V-lines) on the trunk's skin, each from the hip bone's point down and
@@ -258,6 +260,13 @@ export const PELVIS_CREASES = [
   // 0.12 deep before).
   [1.02, 1.05, 0.92, 0.4, 0.1, -0.07],
 ];
+/**
+ * The hip's ledge at the sides smoothed away into the flank (2026-12-12, the user: "erase the
+ * protruding hips at the top and make the thighs' tops stand out more"): the girdle's crest
+ * (TRUNK_X in skin/xeno.ts) drawn in, as TRUNK_PELVIS but not faded, at the sides only, clear of
+ * the abs ahead: the thigh's rounded top marks the hip instead.
+ */
+export const HIP_SIDES = [[1.02, 0.04, Math.PI / 2, 0.45, -0.15]];
 /** The height the pelvis' shaping (TRUNK_PELVIS, PELVIS_CREASES) fades out by, from 0.03 under it. */
 export const PELVIS_TOP = 1.03;
 /** Its rings kept far: the top's inside the pelvis, every third down the leg, the arch's first, the ring past it and the dome's point. */

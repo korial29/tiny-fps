@@ -10,6 +10,7 @@ import { animate } from '../soldier/animate';
 import { stance } from '../soldier/stance';
 import { hug } from './hug';
 import { PELVIS_CREASES } from '../skin/data/pose';
+import { LEG_X } from '../skin/xeno';
 
 /** The trunk's skin at the man's rest height `h`, `a` radians round from the front (+x at +a). */
 const skin = (h: number, a: number): Vec3 => hug([Math.sin(a), h, -Math.cos(a)], 0, 0);
@@ -22,6 +23,22 @@ const radius = (h: number, a: number) => {
   const p = skin(h, a);
   return Math.hypot(p[0] - cx, p[2] - cz);
 };
+
+/** The thigh's outer side off the body's middle at the man's rest height `h` (LEG_X's rings). */
+const legOut = (h: number) => {
+  const r = LEG_X.rings;
+  const i = Math.max(
+    r.findIndex((q, k) => k > 0 && q[0] <= h),
+    1,
+  );
+  const [p, n] = [r[i - 1], r[i]];
+  const u = (p[0] - h) / (p[0] - n[0]);
+  const [cx, hw] = [1, 3].map(k => p[k] + (n[k] - p[k]) * u);
+  return cx + hw * (LEG_X.bulge?.(h, Math.PI / 2) ?? 1);
+};
+/** The trunk's side off the middle there. */
+const side = (h: number) => skin(h, Math.PI / 2)[0];
+const HS = Array.from({ length: 33 }, (_, k) => 0.92 + k * 0.005);
 
 /** The standing xenomorph's thighs' width from the front over 0.86 to 0.96 m (the hip line). */
 const hipLine = () => {
@@ -69,15 +86,15 @@ const hipLine = () => {
 // heights: the hip bone's point (ASIS) at 1.0 m, 0.82 radians round each side.
 describe('the xenomorph’s pelvis', () => {
   it('sinks the lower belly behind the hip bones’ points, which stand out of the skin beside them', () => {
-    const asis = ahead(1.0, 0.82);
+    const asis = ahead(0.975, 0.82);
     // How far the midline lies behind the line joining the two points, at its deepest under
     // them: 1.5 cm ahead of it before (-0.015), 2.1 cm behind now.
     const recess = Math.max(...[0.94, 0.96, 0.98, 1.0].map(h => asis - ahead(h, 0)));
     expect(recess).toBeGreaterThan(0.015);
-    // The point's radius over its neighbours' 0.37 radians either side: 2 mm under before, 2 cm
-    // over now.
-    const proud = radius(1.0, 0.82) - (radius(1.0, 0.45) + radius(1.0, 1.2)) / 2;
-    expect(proud).toBeGreaterThan(0.015);
+    // The point's radius over its neighbours' 0.37 radians either side: 2 mm under before; lower
+    // and smaller since the hips' ledge went (2026-12-12), still standing out.
+    const proud = radius(0.975, 0.82) - (radius(0.975, 0.45) + radius(0.975, 1.2)) / 2;
+    expect(proud).toBeGreaterThan(0.008);
   });
 
   // 2026-12-12, the user: the thigh carried up toward the hip, less hollow between them. The
@@ -89,6 +106,25 @@ describe('the xenomorph’s pelvis', () => {
     const crease = (radius(0.96, 0.5) + radius(0.96, 0.9)) / 2 - radius(0.96, 0.7);
     expect(crease).toBeLessThan(0.008);
     expect(crease).toBeGreaterThan(0);
+  });
+
+  // 2026-12-12, the user: erase the hips standing out at the top, the thighs' tops mark them. Seen
+  // from the front at the man's rest heights: the trunk's side, over the thigh's top up to 1.05 m,
+  // stands out of the straight line from where it meets the thigh to 1.06 m by at most 2 mm (1.2 cm before, 0.9 mm now); the thigh's top (its
+  // widest, 0.95 to 0.97 m) stands out of the trunk's side at 1.02 m by over 2.5 cm (8 mm before, 3.1 cm now); and
+  // the outline (the farther of the two) never widens going up through the join (by 2 mm at most).
+  it('erases the hip’s ledge, the thigh’s top standing out under it', () => {
+    // Over the trunk's side from where it takes the outline from the thigh to 1.06 m.
+    const join = HS.find(h => side(h) >= legOut(h)) ?? 1;
+    const line = (h: number) =>
+      side(join) + ((side(1.06) - side(join)) * (h - join)) / (1.06 - join);
+    const ledge = Math.max(...HS.filter(h => h >= join && h <= 1.05).map(h => side(h) - line(h)));
+    expect(ledge).toBeLessThanOrEqual(0.002);
+    const top = Math.max(legOut(0.95), legOut(0.96), legOut(0.97));
+    expect(top - side(1.02)).toBeGreaterThan(0.025);
+    const outline = HS.map(h => Math.max(side(h), legOut(h)));
+    const rise = Math.max(...outline.slice(1).map((w, k) => w - outline[k]));
+    expect(rise).toBeLessThanOrEqual(0.002);
   });
 
   it('keeps the thighs as wide at the hip line (0.388 m)', () => {

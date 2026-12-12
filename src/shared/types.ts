@@ -616,6 +616,8 @@ export interface Rules {
   botSkill?: number;
   /** The game: capture the flag (the default), survival (survival/) or deathmatch (deathmatch/). */
   mode?: GameMode;
+  /** A debug switch of survival: 'only' makes every bot of every wave a crawler (survival/crawler/), from wave 1. */
+  crawlers?: 'only';
 }
 
 /**

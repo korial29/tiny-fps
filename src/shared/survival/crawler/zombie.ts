@@ -116,7 +116,9 @@ export const cast = (room: Room, n: number, before?: ReadonlySet<number>): void 
   const plain = xenos.filter(p => !isZombie(p.info));
   const fresh = plain.filter(p => (p.state.down && !p.grave) || !before.has(p.info.id));
   const staying = plain.filter(p => !fresh.includes(p));
-  let want = crawlersOf(n, plain.length) - staying.filter(p => isCrawler(p.info)).length;
+  // The debug switch (Rules.crawlers, the demo's ?crawlers=only): crawlers only, from wave 1.
+  const all = room.rules.crawlers === 'only' ? plain.length : crawlersOf(n, plain.length);
+  let want = all - staying.filter(p => isCrawler(p.info)).length;
   for (const p of fresh) {
     if (want-- > 0) {
       p.info.kind = KIND.CRAWLER;

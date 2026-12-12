@@ -135,9 +135,9 @@ export const createTracer = (): Tracer => {
     electrify(list) {
       shocks = list;
     },
-    jolt(id, way, at) {
+    jolt(id, way, at, red = false) {
       jolts.set(id, way);
-      spray(at, JOLT_SPARKS[0], JOLT_SPARKS[1]);
+      spray(at, ...JOLT_SPARKS[+red], red);
     },
     jolted(id) {
       const way = jolts.get(id);

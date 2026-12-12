@@ -15,7 +15,7 @@ import { SOUND } from '../sfx/sounds';
 import { IMPACT } from '../sfx/surface/data';
 import { impact } from './impact';
 import type { Struck } from './impact';
-import { bodyAt, joltOf, plasma } from './pistol';
+import { ROUND, bodyAt, joltOf, plasma } from './pistol';
 
 /**
  * Each of `bursts` where it burst, the own player `me` shaken by a grenade near him; a plasma ball
@@ -71,7 +71,18 @@ export const burstAll = (
     }
     // The pistol's on a body (the user, 2026-12-12): its splash and a spray of sparks, a thud under the
     // pop, and the body jolted the way the ball flew.
-    const on = d && plasma(b) ? bodyAt(at, others) : undefined;
+    const on = d && (!k || plasma(b)) ? bodyAt(at, others) : undefined;
+    if (on && d && !k) {
+      // The laser rifle's: the same, lighter, its thuds kept apart.
+      tracer.burst(at, true);
+      tracer.jolt(on.id, joltOf(on, at, d, ROUND.jolt), at, true);
+      audio.play(SOUND.SPLASH, at, 2.3, 0.6);
+      if (now - struck.body >= ROUND.gap) {
+        struck.body = now;
+        audio.play(SOUND.IMPACT_SOFT, at, ROUND.db, ROUND.rate * rate());
+      }
+      continue;
+    }
     if (on && d) {
       tracer.burst(at, false, false, undefined, gold);
       tracer.jolt(on.id, joltOf(on, at, d), at);

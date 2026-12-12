@@ -1374,6 +1374,11 @@ bow and the Hunter's harpoon one-shot kills that sever what they hit.
   the hit sound, more. A ball that bursts on a body sprays sparks, thuds, and throws back the
   shoulder it struck (`joltOf()`, `JOLT` in `src/client/soldier/data/animate.ts`). Render it with
   `npm run shots -- --target pistol --frames 110 --warmup 50`.
+- The laser rifle's rounds do the same to a body, lighter (the user, 2026-12-12; `ROUND` in
+  `pistol.ts`): 0.45 of the jolt, so that 20 a second make him shudder without pinning him back,
+  5 red sparks, and a thud each 90 ms at most. The way he is thrown turns from one round's to the
+  next's (`JOLT_TURN`). The Hunter's wrist laser, which fires the same rounds, too. `--target rifle`
+  renders it.
 - The burst (G): still `BURST` shots half the cooldown apart (8 ticks), then
   `min(15, 2 * cool)`: 15 ticks, the wire's most. Held on G it fires about 5.8 shots a second,
   more than the 4 of held FIRE (before: 8.2 and 8.6).

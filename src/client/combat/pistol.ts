@@ -77,6 +77,12 @@ export const pistolIn = (p: PlayerState, hunter: boolean, ninja: boolean): boole
 
 /** Whether a burst is a pistol's plasma, plain or charged. */
 export const plasma = ([, k]: Burst): boolean => k >= 1 && k <= CHARGE_MAX;
+/**
+ * A laser rifle's round on a body (the user, 2026-12-12: the pistol's impact), 20 a second: the
+ * share of the pistol's jolt, so that he shudders and is not pinned back, and its thud's gap (ms),
+ * dB and pitch.
+ */
+export const ROUND = { jolt: 0.45, gap: 90, db: 1, rate: 1.25 };
 
 /** The player a ball burst on at `at`, the nearest whose body it touches; undefined on the world. */
 export const bodyAt = (at: Vec3, players: PlayerState[]): PlayerState | undefined => {
@@ -93,12 +99,13 @@ export const bodyAt = (at: Vec3, players: PlayerState[]): PlayerState | undefine
 
 /**
  * The jolt of a ball flying `d` that struck `p` at `at`, in his own axes: how far it throws him back
- * (1 from the front, -1 from behind) and which shoulder goes with it (1 his right, -1 his left).
+ * (1 from the front, -1 from behind, times `k`) and which shoulder goes with it (1 his right, -1
+ * his left).
  */
-export const joltOf = (p: PlayerState, at: Vec3, d: Vec3): [number, number] => {
+export const joltOf = (p: PlayerState, at: Vec3, d: Vec3, k = 1): [number, number] => {
   const l = Math.hypot(d[0], d[2]) || 1;
   const [sin, cos] = [Math.sin(p.yaw), Math.cos(p.yaw)];
-  const back = (d[0] * sin + d[2] * cos) / l;
+  const back = (k * (d[0] * sin + d[2] * cos)) / l;
   const side = ((at[0] - p.x) * cos - (at[2] - p.z) * sin) / PLAYER_R;
   return [back, Math.max(-1, Math.min(1, side))];
 };

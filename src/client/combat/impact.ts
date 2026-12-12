@@ -10,10 +10,12 @@ import { surfaceHit } from '../sfx/surface/hit';
 export interface Struck {
   at: number[];
   n: number;
+  /** When a rifle's round was last heard on a body (ms; bursts.ts). */
+  body: number;
 }
 
 /** A Struck that has heard nothing yet. */
-export const struck = (): Struck => ({ at: IMPACT.OF.map(() => -Infinity), n: 0 });
+export const struck = (): Struck => ({ at: IMPACT.OF.map(() => -Infinity), n: 0, body: -Infinity });
 
 /**
  * The impact of a burst on the face `hit` (melt's surface()), `db` added to its material's, at

@@ -21,6 +21,7 @@ model time against tool time, tool calls). Append a row after each run; keep
 | 2026-12-11 | Bump: partial-ragdoll stagger on his feet, every human role, own view jolt and dip | sculptor opus medium alone | opus / medium | 25.7M in, 95k out (about 145 calls) | 27 min | 2 | ? |
 | 2026-12-11 | Bump stagger leftovers: every joint back to idle by 0.8 s, the ninja's bow hand pronation | sculptor opus medium alone (resumed) | opus / medium | 14.1M in, 72k out (about 95 calls) | 30 min | 1 | ? |
 | 2026-12-11 | Xeno toes apart (≥ 3 mm at mid-length), knuckled and faceted, a quarter longer; nails longer, rooted further back, hooked down | sculptor opus medium alone | opus / medium | about 2M in, 25k out (about 35 calls; agent-cost.py did not list this run) | 12 min | 2 | ? |
+| 2026-12-12 | Survival crawler latch: body curved over the face brow to chin, eight bent legs round skull, jaw and throat, squeeze beats; zombie rider seated on the head; own view fills past the near plane; helmet and Hunter fits | sculptor opus medium alone | opus / medium | 20.1M in, 108k out (about 150 calls) | 32 min | 2 | ? |
 
 Findings so far: medium effort matched high at 40 % of the tokens on the
 shoulders; `sculpt-loop` suits a tweak held by numbers, not a shape to build

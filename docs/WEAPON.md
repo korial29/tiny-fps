@@ -482,6 +482,11 @@ Rule / Value
 - Hit: Host only. `beam()` (`rail.ts`) runs from the eye along the look to the
   first brush within `RAIL_RANGE` (30 m), or to the first enemy as the shooter
   saw him (`Room.rewind`).
+- Impact cone (the user, 2026-12-12): the bolt's zone is a cone, a margin of
+  `RAIL_SEEK_NEAR` (0.2 m) at the muzzle growing to `RAIL_SEEK_FAR` (0.8 m) at
+  30 m (`shared/rail.ts`). A foe caught only by the margin needs a clear line
+  from the eye; the foe the ray enters keeps priority; the Hunter's guided shot
+  keeps the thin ray (`seek=false`). The drawn bolt ends on the held foe.
 - Damage (the user, 2026-12-04, after Unreal Tournament 2004's link gun): the
   longer the bolt holds one enemy, the faster it hurts (`tesla/link.ts`): from 5
   to 15 hp a second (`LINK_HP`) over `LINK_RAMP` (90 ticks), so 8 hp go in about

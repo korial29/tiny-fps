@@ -7,6 +7,7 @@ import {
   CHARGE_TAP,
   CHARGE_TICKS,
   GUN_COOLDOWN,
+  GUN_TAP,
   GUN_MAG,
   GUN_RELOAD,
   HEAT_COOL,
@@ -37,38 +38,50 @@ it('can punch with weapons in reserve and re-equip the katana afterward', () => 
 });
 
 describe('the trigger', () => {
-  it('fires a tap when it is let go, one ammo, and the next tap once the cooldown is over', () => {
+  it('fires a tap on its press, one ammo, and the next tap at once: a shot for every click', () => {
     const p = armed();
-    // Pressed: nothing yet, it charges. Let go: the shot.
-    expect(go(p, FIRE)).toBe(false);
-    expect(p.charge).toBe(1);
-    expect(go(p, 0)).toBe(true);
-    expect([p.ammo, p.shots, p.power, p.charge, p.cool]).toEqual([
-      AMMO_MAX - 1,
-      1,
-      1,
-      0,
-      GUN_COOLDOWN,
-    ]);
-    // 4 shots a second, a slow and precise pistol (the user, 2026-12-10: 7 before).
-    expect(GUN_COOLDOWN).toBe(15);
-    // Tapping on, every other step: a press in the cooldown charges nothing, so the next shot is
-    // the first release after it, 16 steps on.
+    // Pressed: the shot at once (the user, 2026-12-12), and a charge begins. Let go: nothing more.
+    expect(go(p, FIRE)).toBe(true);
+    expect([p.ammo, p.shots, p.power, p.charge, p.cool]).toEqual([AMMO_MAX - 1, 1, 1, 1, GUN_TAP]);
+    expect(go(p, 0)).toBe(false);
+    expect([p.shots, p.charge]).toEqual([1, 0]);
+    // A slow click, let go before the charge is worth two shots, is one shot too.
+    const slow = armed();
+    for (let k = 0; k < 22; k++) {
+      go(slow, FIRE);
+    }
+    expect([powerOf(slow.charge!), go(slow, 0), slow.shots]).toEqual([1, false, 1]);
+    // Tapping on, every other step, the fastest there is: every press fires (the user, 2026-12-12).
     const p2 = armed();
-    expect(taps(p2, 60)).toEqual([1, 17, 33, 49]);
-    expect([p2.ammo, p2.shots]).toEqual([AMMO_MAX - 4, 4]);
+    expect(taps(p2, 20)).toEqual([0, 2, 4, 6, 8, 10, 12, 14, 16, 18]);
+    expect([p2.ammo, p2.shots]).toEqual([AMMO_MAX - 10, 10]);
+  });
+
+  it('cools after a charged shot, not after a plain one', () => {
+    const p = armed();
+    for (let k = 0; k < CHARGE_TICKS; k++) {
+      go(p, FIRE);
+    }
+    expect(go(p, 0)).toBe(true);
+    expect([p.power, p.cool]).toEqual([CHARGE_MAX, GUN_COOLDOWN]);
   });
 
   it('charges while FIRE is held, holds the charge at the top, and fires it once when let go', () => {
     const p = armed();
     for (let k = 1; k <= CHARGE_TICKS + 30; k++) {
-      expect(go(p, FIRE), `step ${k}`).toBe(false);
+      // The press fires a plain shot, the hold nothing.
+      expect(go(p, FIRE), `step ${k}`).toBe(k === 1);
       expect(p.charge).toBe(Math.min(k, CHARGE_TICKS));
     }
-    expect([p.ammo, p.shots]).toEqual([AMMO_MAX, 0]);
+    expect([p.ammo, p.shots]).toEqual([AMMO_MAX - 1, 1]);
     // Let go: one ball of the full strength, CHARGE_MAX shots spent.
     expect(go(p, 0)).toBe(true);
-    expect([p.power, p.ammo, p.shots, p.charge]).toEqual([CHARGE_MAX, AMMO_MAX - CHARGE_MAX, 1, 0]);
+    expect([p.power, p.ammo, p.shots, p.charge]).toEqual([
+      CHARGE_MAX,
+      AMMO_MAX - 1 - CHARGE_MAX,
+      2,
+      0,
+    ]);
     // Since HP_MAX went to 8 (the user, 2026-11-14) a full charge no longer put a fresh foe down;
     // at PLASMA_HP a shot (the user, 2026-12-10) it does again.
     expect(CHARGE_MAX).toBeLessThan(HP_MAX);
@@ -87,12 +100,12 @@ describe('the trigger', () => {
       go(p, FIRE);
     }
     go(p, 0);
-    expect([p.power, p.ammo]).toEqual([powerOf(35), AMMO_MAX - powerOf(35)]);
+    expect([p.power, p.ammo]).toEqual([powerOf(35), AMMO_MAX - 1 - powerOf(35)]);
     expect(p.power).toBe(3);
   });
 
-  it('spends no more than the shots left: a full charge with 2 left is a ball of 2', () => {
-    const p = armed(0, 0, { ammo: 2 });
+  it('spends no more than the shots left: a full charge with 2 left after the press is a ball of 2', () => {
+    const p = armed(0, 0, { ammo: 3 });
     for (let k = 0; k < CHARGE_TICKS; k++) {
       go(p, FIRE);
     }
@@ -109,13 +122,13 @@ describe('the trigger', () => {
     go(p, KEY.BLADE);
     expect(p.charge).toBe(0);
     go(p, 0);
-    expect(p.shots).toBe(0);
+    expect(p.shots).toBe(1);
     const q = armed();
     for (let k = 0; k < 30; k++) {
       go(q, FIRE);
     }
     step(q, onWire({ keys: 0, yaw: EAST, pitch: 0, seq: 0 }), yard, 0, false);
-    expect([q.charge, q.shots]).toEqual([0, 0]);
+    expect([q.charge, q.shots]).toEqual([0, 1]);
   });
 
   it('does not fire without the key, without the gun, or with an empty one', () => {
@@ -165,7 +178,8 @@ describe('the trigger', () => {
     let last = 0;
     for (let k = 0; k < 90; k++) {
       const before = p.shots;
-      go(p, FORWARD | (k % 2 ? 0 : FIRE));
+      // A click every 8 steps: the battery outlasts the climb.
+      go(p, FORWARD | (k % 8 ? 0 : FIRE));
       modes.add(p.mode);
       if (p.mode === MODE.HANG || p.mode === MODE.CLIMB) {
         busy++;
@@ -245,9 +259,10 @@ describe('the magazines', () => {
     expect(p.charge).toBeGreaterThan(0);
     go(p, FIRE | RELOAD);
     expect([p.charge, p.reload]).toEqual([0, GUN_RELOAD]);
+    const left = p.mag;
     expect(go(p, 0)).toBe(false);
     go(p, KEY.BLADE);
-    expect([p.wield, p.reload, p.mag]).toEqual([true, 0, GUN_MAG - 1]);
+    expect([p.wield, p.reload, p.mag]).toEqual([true, 0, left]);
   });
 
   it('throws the bolt from a capsule of RAIL_CAP ticks, then swaps it in RAIL_RELOAD with the bolt out', () => {

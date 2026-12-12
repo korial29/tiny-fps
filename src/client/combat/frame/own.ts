@@ -16,6 +16,7 @@ import { isSurvival } from '../../survival/look';
 import { FIST_CUE, GROWL, RAGE, SNAPS, THUD, WAIL } from '../constants';
 import { begun, filled } from '../cues';
 import { life, dreadful } from '../events';
+import { hitPitch, pistolIn } from '../pistol';
 import { loads } from '../rocket';
 import { fists } from '../state';
 import type { CombatState } from '../state';
@@ -23,11 +24,21 @@ import { arms } from '../../weapons/kit';
 import { lerp } from '../../shape/vec';
 
 /** The own hits that landed, the xenomorph's hiss, and the weapon drawn or reloaded. */
-const hitsAndHands = (s: CombatState, me: PlayerState, was: PlayerState | undefined) => {
+const hitsAndHands = (
+  s: CombatState,
+  me: PlayerState,
+  was: PlayerState | undefined,
+  now: number,
+) => {
   const { audio, hud, fx, beast, hunter } = s;
   const { rate, shing, reloads } = s.cues;
   if (was && me.hits != was.hits) {
-    audio.play(SOUND.HIT);
+    // The pistol's hits rise in pitch as they follow each other (the user, 2026-12-12).
+    if (pistolIn(me, hunter(me.id), s.ninja(me.id))) {
+      audio.play(SOUND.HIT, undefined, 0, hitPitch(s.combo, now));
+    } else {
+      audio.play(SOUND.HIT);
+    }
     hud.hit();
     // A blow of the fists that landed: a thud, and a hook or a lunge kicks the look.
     if (fists(me)) {
@@ -257,7 +268,7 @@ const vitals = (s: CombatState, me: PlayerState) => {
 /** The own player's frame, from his state at the last one (`before`), which it then updates. */
 export const ownFrame = (s: CombatState, me: PlayerState, keys: number, now: number) => {
   const was = s.before;
-  hitsAndHands(s, me, was);
+  hitsAndHands(s, me, was, now);
   lifeAndPickups(s, me, was);
   loops(s, me, keys, now);
   vitals(s, me);

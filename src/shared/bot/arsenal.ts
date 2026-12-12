@@ -75,6 +75,8 @@ export interface Arm {
   has: (p: PlayerState, d: number) => boolean;
   /** What its SPECIAL or its wind-up lobs leaves at this speed, m/s: the look goes up by its fall. */
   lobs?: number;
+  /** Whether each pull is a shot, the pistol's taps: the bot lets one through each GUN_COOLDOWN (paced()). */
+  taps?: boolean;
   /** The trigger's keys this tick. */
   pull: (a: Aimed) => number;
 }
@@ -164,6 +166,7 @@ const HUNTER: readonly Arm[] = [
     far: 18,
     speed: PLASMA_SPEED,
     has: p => (p.side ?? -1) > 0,
+    taps: true,
     pull: tap,
   },
   {
@@ -249,6 +252,7 @@ const MARINE: readonly Arm[] = [
     far: RANGE,
     speed: PLASMA_SPEED,
     has: p => p.ammo > 0,
+    taps: true,
     pull: tap,
   },
   SHOTGUN,

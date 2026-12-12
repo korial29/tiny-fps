@@ -2,6 +2,7 @@ import { MAX_PITCH } from '../../shared/constants/core';
 import { TAU } from '../../shared/physics';
 import { EV, KEY } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
+import { createClicks } from './clicks';
 
 /** Radians per pixel of mouse movement. */
 const SENS = 0.0025;
@@ -279,6 +280,13 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
    * slot of their own arsenal, is in hand and its zoom can come up.
    */
   const scopeReady = () => c.canScope && c.own && !c.pilot && c.weapon === WEAPON.GUN;
+  /** The left button's clicks, played one flip a step with the pistol in hand, the marine's or the Hunter's. */
+  const clicks = createClicks();
+  const pistol = () =>
+    !c.pilot &&
+    !c.beast &&
+    c.own === c.hunter &&
+    c.weapon === (c.hunter ? WEAPON.SIDE : WEAPON.GUN);
   /** A double left click, waiting for its step, and when the left button was last pressed (ms): the katana's special of the cut. */
   let special = false;
   let clicked = -Infinity;
@@ -302,7 +310,9 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
     canScope: false,
     scoped: false,
     peek() {
-      const moved = pending ? dashKeys(c.keys, pending) : c.keys;
+      const fire = pistol() && clicks.next(!!(c.keys & KEY.FIRE)) ? KEY.FIRE : 0;
+      const held = pistol() ? (c.keys & ~KEY.FIRE) | fire : c.keys;
+      const moved = pending ? dashKeys(held, pending) : held;
       if (c.beast) {
         return (
           moved |
@@ -319,6 +329,11 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
     },
     take() {
       const keys = c.peek();
+      if (pistol()) {
+        clicks.shift();
+      } else {
+        clicks.clear();
+      }
       pending = 0;
       if (c.beast) {
         nade = sting = twist = false;
@@ -383,6 +398,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
     }
     if (c.locked() && !e.button) {
       c.keys |= KEY.FIRE;
+      clicks.flip(true);
       const now = performance.now();
       special ||= now - clicked <= DOUBLE_CLICK_MS;
       clicked = special ? -Infinity : now;
@@ -391,6 +407,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
   on(document, 'mouseup', (e: MouseEvent) => {
     if (!e.button) {
       c.keys &= ~KEY.FIRE;
+      clicks.flip(false);
     }
     if (e.button == 2) {
       alt.delete(e.button);
@@ -468,6 +485,7 @@ export const createInput = (canvas: HTMLCanvasElement, onMute = () => {}): Contr
     c.keys = pending = 0;
     c.scoped = false;
     sting = stinging = false;
+    clicks.clear();
     alt.clear();
     down.clear();
     tapped.clear();

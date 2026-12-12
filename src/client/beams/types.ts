@@ -103,6 +103,10 @@ export interface Tracer {
   electrify(list: Victim[]): void;
   /** How strongly the bolt of player `id` holds its target this frame, 0 to 1 (0 without one). */
   held(id: number): number;
+  /** A pistol's ball struck player `id`: how far back it throws him and which shoulder (combat/pistol.ts joltOf()), and a spray of sparks at `at`. */
+  jolt(id: number, way: [number, number], at: Vec3): void;
+  /** The jolt of player `id` not yet taken, once: his runner flinches with it. */
+  jolted(id: number): [number, number] | undefined;
   /** How hard player `id` is shocked, 0 to 1. */
   shocked(id: number): number;
   /** The Hunter's shoulder cannon's shot from `a` to `b`: a red ball like the pistol's flying there, bursting at `b`. */

@@ -23,14 +23,21 @@ export const RAIL_RELOAD = 90;
  */
 export const GUN_COOLDOWN = 15;
 /**
+ * Ticks after a plain shot of the pistol, fired on the press: every click fires (the user,
+ * 2026-12-12), as fast as the player clicks. 1 lets a press on the very next step through, so the
+ * ceiling is a press and a release, 2 steps. A charged shot and the burst keep GUN_COOLDOWN.
+ */
+export const GUN_TAP = 1;
+/**
  * What a plain shot of the pistol takes, a charged one as many times its shots (the user,
  * 2026-12-10: 2, from 1, with the slower cadence: about the same damage a second, a full charge
  * still puts any unarmoured foe down).
  */
 export const PLASMA_HP = 2;
 /**
- * The charged shot (the user, 2026-11-07): FIRE held with the gun charges it, and letting go fires
- * one ball. Let go before CHARGE_TAP ticks it is a plain shot; held on, it grows to CHARGE_MAX
+ * The charged shot (the user, 2026-11-07): the press fires a plain shot at once (the user,
+ * 2026-12-12), FIRE held on charges the next, and letting go fires it. Let go under two shots'
+ * worth (powerOf()) it fires nothing more; from CHARGE_TAP ticks held it grows to CHARGE_MAX
  * shots' worth at CHARGE_TICKS (1 s), spends that many and takes that much health, so a full one
  * (HP_MAX) puts any foe down. The charge holds at the top until let go. u8 on the wire.
  */

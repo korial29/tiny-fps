@@ -2,6 +2,19 @@
 
 /** A blow taken: seconds it lasts, and how far it throws the head and the chest back (radians). */
 export const FLINCH = [0.35, 0.45, 0.12];
+/** The share of it that throws him; the rest springs back. */
+export const FLINCH_UP = 0.2;
+/** How far he is thrown, 0 to 1, with `left` of a blow left (1 to 0). */
+export const thrownBack = (left: number): number => {
+  const t = 1 - left;
+  return t < FLINCH_UP ? t / FLINCH_UP : left / (1 - FLINCH_UP);
+};
+/**
+ * A pistol's ball (the user, 2026-12-12: he flinches on the side it struck), radians: the head and
+ * the chest thrown back (forward when struck from behind), the chest turned with the shoulder
+ * struck, the head half as far after it.
+ */
+export const JOLT = { head: 0.3, chest: 0.2, turn: 0.38 };
 
 /**
  * The gun arm's pole at the hip, by the gun's kind (kindOf()): how far it goes back along the gun

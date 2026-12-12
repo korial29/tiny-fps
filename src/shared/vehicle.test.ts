@@ -205,20 +205,20 @@ const held = (m: Match) => {
 };
 
 describe('what each weapon takes from an enemy vehicle', () => {
-  it('a plasma ball takes PLASMA_HP times its power: 2 a plain shot, 6 a half charge', () => {
+  it('a plasma ball takes PLASMA_HP times its power: 2 a plain shot, 4 a charge of two', () => {
     const m = match();
     gunner(m);
     m.shoot(m.cy);
     // PLASMA_HP a plain shot since the user, 2026-12-10 (1 before).
     expect(hp(m)).toEqual([10, 10 - PLASMA_HP, 10, 10]);
     expect(m.state(m.cy).hits).toBe(1);
-    // Past the cooldown, held half a second, then let go: one ball worth 3 shots.
+    // Held, then let go: a plain shot on the press, then one ball worth 2 shots.
     m.hold(m.cy, GUN_COOLDOWN, 0, DOWN);
-    m.hold(m.cy, (CHARGE_TICKS + 10) / 2, FIRE, DOWN);
+    m.hold(m.cy, CHARGE_TICKS / 2 - 5, FIRE, DOWN);
     m.hold(m.cy, 2, 0, DOWN);
     m.land();
     expect(CHARGE_MAX * PLASMA_HP).toBeGreaterThanOrEqual(10);
-    expect(hp(m)[1]).toBe(10 - PLASMA_HP - 3 * PLASMA_HP);
+    expect(hp(m)[1]).toBe(10 - 2 * PLASMA_HP - 2 * PLASMA_HP);
     // The snapshot carries it.
     m.ticks(SNAP_EVERY);
     expect(m.snap(m.ann).rovers!.map(r => [r.hp, r.wreck])).toEqual([

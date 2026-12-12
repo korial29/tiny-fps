@@ -90,8 +90,8 @@ export const createCues = (
     }
     audio.play(SOUND.PAIN, at, at ? -0.9 : -3.1, voice(id) * r);
   };
-  /** A shot; a charged one (`power` over 1) deeper and louder, with the long blast under it. */
-  const laser = (at?: Vec3, power = 1, harpoon = false) => {
+  /** A shot; a charged one (`power` over 1) deeper and louder, with the long blast under it; `pitch` its place in a series. */
+  const laser = (at?: Vec3, power = 1, harpoon = false, pitch = 1) => {
     if (harpoon) {
       audio.play(SOUND.HARPOON, at, at ? -2.5 : -5.2, rate());
       return;
@@ -100,7 +100,7 @@ export const createCues = (
       SOUND.LASER,
       at,
       db((at ? 0.7 : 0.5) * (1 + 0.15 * (power - 1))),
-      rate() * (1 - 0.1 * (power - 1)),
+      pitch * rate() * (1 - 0.1 * (power - 1)),
     );
     if (power > 1) {
       audio.play(SOUND.BLAST, at, db((at ? 0.5 : 0.35) * (0.4 + 0.15 * power)), 1.2 - 0.06 * power);

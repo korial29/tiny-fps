@@ -692,6 +692,28 @@ describe('createInput', () => {
       expect(ctl.keys & ~KEY.FIRE).toBe(0);
     });
 
+    it('gives each pistol click its press and its release, however fast (the user, 2026-12-12)', () => {
+      make();
+      lock(true);
+      // Two whole clicks between two steps: none is lost, none merges with the next.
+      for (let k = 0; k < 2; k++) {
+        button('mousedown', 0);
+        button('mouseup', 0);
+      }
+      expect([0, 1, 2, 3, 4].map(() => ctl.take())).toEqual([KEY.FIRE, 0, KEY.FIRE, 0, 0]);
+      // Let go and pressed again between two steps: the release is seen, then the hold.
+      button('mousedown', 0);
+      expect(ctl.take()).toBe(KEY.FIRE);
+      button('mouseup', 0);
+      button('mousedown', 0);
+      expect([0, 1, 2].map(() => ctl.take())).toEqual([0, KEY.FIRE, KEY.FIRE]);
+      // The lock lost drops what waits.
+      button('mouseup', 0);
+      button('mousedown', 0);
+      lock(false);
+      expect([0, 1].map(() => ctl.take())).toEqual([0, 0]);
+    });
+
     it('sends G with the rifle chosen as SPECIAL and RIFLE on one step: a grenade', () => {
       make();
       lock(true);

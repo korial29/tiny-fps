@@ -153,7 +153,8 @@ describe('the rover, predicted against the room', () => {
       each: (_: unknown, __: number, k: number) => {
         const conn = [...room['peers']].find(([, p]) => p?.info.id === 1)![0];
         done ||= !!room['rovers'][0].wreck;
-        const keys = !done && go(k) && k % 2 ? KEY.FIRE : 0;
+        // A shot each 16 steps: the hull goes down with the rover at speed.
+        const keys = !done && go(k) && k % 16 === 13 ? KEY.FIRE : 0;
         room.receive(
           conn,
           encodeInput({ seq: seq++, keys, yaw: WEST, pitch: -0.012, view: room.ticks }),

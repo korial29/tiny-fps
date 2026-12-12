@@ -145,9 +145,8 @@ describe('the rack, arrival only', () => {
     m.state(m.cy).x = -20;
     m.hold(m.cy, 1, 0);
     expect(m.state(m.cy)).toMatchObject({ ammo: AMMO_MAX, rack: true });
-    // On the rack, FIRE tapped for 100 steps: 7 shots (one each GUN_COOLDOWN + 1 = 16 steps, the
-    // user 2026-12-10), no refill.
-    m.taps(m.cy, 100);
+    // On the rack, 7 clicks in 14 steps: a shot each (the user, 2026-12-12), no refill.
+    m.taps(m.cy, 14);
     expect([m.state(m.cy).shots, m.state(m.cy).ammo]).toEqual([7, AMMO_MAX - 7]);
     m.ticks(SNAP_EVERY);
     expect(m.snap(m.ann).players.find(p => p.id === 2)).toMatchObject({

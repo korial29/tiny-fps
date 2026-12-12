@@ -150,20 +150,25 @@ describe('a charged shot', () => {
     m.put(m.cy, 0, 0, GUN);
     m.put(m.bob, 10);
     m.ticks(SNAP_EVERY);
-    m.hold(m.cy, n, FIRE);
-    const held = { ...m.state(m.cy) };
-    m.tap(m.cy);
-    // The tap's own press starts a new charge of 1; its release fires nothing more: the cooldown.
-    const ball = m.room['balls'].find(b => b.by === 2);
+    // The press's plain shot lands on nobody: only the charged ball is under test.
+    m.put(m.bob, 10, 40);
+    m.hold(m.cy, 1, FIRE);
     m.land();
-    return { m, held, ball };
+    m.put(m.bob, 10);
+    m.ticks(SNAP_EVERY);
+    m.hold(m.cy, n - 1, FIRE);
+    const held = { ...m.state(m.cy) };
+    m.hold(m.cy, 1, 0);
+    const { power } = m.state(m.cy);
+    m.land();
+    return { m, held, power };
   };
 
   it('takes CHARGE_MAX at the full charge, spending CHARGE_MAX shots on one ball', () => {
-    const { m, held, ball } = charged(CHARGE_TICKS + 20);
-    expect([held.charge, held.shots, held.ammo]).toEqual([CHARGE_TICKS, 0, AMMO_MAX]);
-    expect(ball!.power).toBe(CHARGE_MAX);
-    expect(m.state(m.cy)).toMatchObject({ shots: 1, hits: 1, ammo: AMMO_MAX - CHARGE_MAX });
+    const { m, held, power } = charged(CHARGE_TICKS + 20);
+    expect([held.charge, held.shots, held.ammo]).toEqual([CHARGE_TICKS, 1, AMMO_MAX - 1]);
+    expect(power).toBe(CHARGE_MAX);
+    expect(m.state(m.cy)).toMatchObject({ shots: 2, hits: 1, ammo: AMMO_MAX - 1 - CHARGE_MAX });
     // CHARGE_MAX * PLASMA_HP is past HP_MAX: a full charge puts a foe with no armour down.
     expect(CHARGE_MAX * PLASMA_HP).toBeGreaterThanOrEqual(HP_MAX);
     expect(m.state(m.bob).hp).toBe(0);
@@ -171,10 +176,10 @@ describe('a charged shot', () => {
   });
 
   it('takes PLASMA_HP for each of its strength: half a charge is 3, 6 health', () => {
-    const { m, ball } = charged(35);
-    expect(ball!.power).toBe(3);
+    const { m, power } = charged(35);
+    expect(power).toBe(3);
     expect(m.state(m.bob).hp).toBe(HP_MAX - 3 * PLASMA_HP);
-    expect(m.state(m.cy).ammo).toBe(AMMO_MAX - 3);
+    expect(m.state(m.cy).ammo).toBe(AMMO_MAX - 4);
   });
 
   it('shows the charge and the ball’s strength in the snapshot', () => {

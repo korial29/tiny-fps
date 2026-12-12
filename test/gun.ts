@@ -33,7 +33,7 @@ export const go = (
   team = 0,
 ): boolean => hit(p, keys, yaw, pitch, w, team) === STRIKE.SHOT;
 
-/** A tap of FIRE: pressed on one step, let go on the next (with `keys` on both); whether the release fired. */
+/** A tap of FIRE: pressed on one step, let go on the next (with `keys` on both); whether it fired, which the gun does on the press. */
 export const tap = (
   p: PlayerState,
   keys = 0,
@@ -42,8 +42,8 @@ export const tap = (
   w = yard,
   team = 0,
 ): boolean => {
-  hit(p, keys | FIRE, yaw, pitch, w, team);
-  return go(p, keys, yaw, pitch, w, team);
+  const shot = hit(p, keys | FIRE, yaw, pitch, w, team) === STRIKE.SHOT;
+  return hit(p, keys, yaw, pitch, w, team) === STRIKE.SHOT || shot;
 };
 
 /** `n` steps tapping FIRE every other step, from a press: the steps that fired. */

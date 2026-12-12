@@ -317,8 +317,9 @@ describe('the pistol’s burst', () => {
     expect(shots(m, m.cy, 12, k => (k ? 0 : SPECIAL))).toEqual([0, Math.ceil(GUN_COOLDOWN / 2)]);
     expect(m.state(m.cy)).toMatchObject({ mag: 0, burst: 0 });
     m.put(m.cy, 0, 0, GUN);
-    // FIRE held charges; G meanwhile fires nothing, and the release fires the charged ball.
-    expect(shots(m, m.cy, 20, k => (k < 19 ? FIRE | (k == 10 ? SPECIAL : 0) : 0))).toEqual([19]);
+    // FIRE held charges; G meanwhile fires nothing, the press has fired a plain shot and the
+    // release, short of a charge of two, fires nothing more.
+    expect(shots(m, m.cy, 20, k => (k < 19 ? FIRE | (k == 10 ? SPECIAL : 0) : 0))).toEqual([0]);
   });
 
   it('is the pistol’s alone: G with the katana or bare hands fires no ball', () => {

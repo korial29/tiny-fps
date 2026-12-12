@@ -21,5 +21,11 @@ export const setKin = (players: readonly PlayerInfo[]): void => {
 /** KIND of the player `id`, 0 for none. */
 export const kindOf = (id: number): number => kinds.get(id) ?? 0;
 
+/**
+ * Whether the player `id` prints its feet into the soil: not a crawler, whose long thin legs leave
+ * no mark (the user, 2026-12-12: no footprints). It still treads with a xenomorph's soft steps.
+ */
+export const printsFeet = (id: number): boolean => kindOf(id) !== KIND.CRAWLER;
+
 /** The id of the zombie the body of the player `id` rose as, if one is in the room. */
 export const zombieOf = (id: number): number | undefined => risen.get(id);

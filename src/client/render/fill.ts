@@ -26,7 +26,7 @@ import { createRgb } from './colour';
 import { kit as models } from '../classes/kit';
 import { arms } from '../weapons/kit';
 import { KIND } from '../../shared/survival/crawler/data';
-import { kindOf, zombieOf } from '../survival/crawler/kin';
+import { kindOf, printsFeet, zombieOf } from '../survival/crawler/kin';
 import { crawler, headOf } from '../survival/crawler/standin';
 
 /** The frame's vertices and pieces, written each frame into what the last one left (verts.ts, store.ts). */
@@ -122,8 +122,10 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       arms.animate(runners, crowd, step, world, tracer, rovers, S.builds, S.looks, body?.me);
       // Each footfall since the last frame, of the others and of the own body, into the soil.
       if (prints && !S.posing) {
-        for (const r of runners.values()) {
-          prints.feed(r.gait.plant);
+        for (const [id, r] of runners) {
+          if (printsFeet(id)) {
+            prints.feed(r.gait.plant);
+          }
         }
         if (body) {
           prints.feed(body.plant);

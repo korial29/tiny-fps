@@ -39,6 +39,7 @@ import {
   OWN_AHEAD,
   OWN_K,
   OWN_KZ,
+  OWN_SPREAD,
   PROFILE,
   RIDE_BEAT,
   RIDE_K,
@@ -199,7 +200,7 @@ export const grip = (
   // The body: the kit's ball laid round the face, its belly on the skin, its back a dome.
   const dome = DOME * (1 + GRIP_THROB * beat(0)) * (0.6 + 0.4 * ease);
   const from = v.length;
-  const ball = ballOf(lod);
+  const ball = ballOf(head.own ? BELLY_DETAIL.length - 1 : lod);
   const a = room(v, ball.length);
   let at = from;
   for (let i = 0; i < ball.length; i += STRIDE) {
@@ -248,6 +249,8 @@ export const grip = (
     solid(thin, 1, [LEG_R * 0.8, LEG_R * 0.6]),
     solid(thin, 1, [LEG_R * 0.6, TIP_R]),
   ];
+  // In his own eyes they stand further out, round the view's edges (OWN_SPREAD).
+  const spread = head.own ? OWN_SPREAD : 0;
   for (let k = 0; k < 8; k++) {
     const [pair, x] = [k >> 1, k & 1 ? -1 : 1];
     const [a0, b0, a1, b1] = LEGS[pair];
@@ -262,7 +265,10 @@ export const grip = (
     const joints = [0, LEG_KNEE, LEG_ANKLE, 1].map((f, j) => {
       const g = f * reach;
       const lift =
-        LEG_LIFT[j] + open * OPEN_LIFT * f * (j === 3 ? 0.7 : 1) + (j === 1 ? 0.012 * q : 0);
+        LEG_LIFT[j] +
+        open * OPEN_LIFT * f * (j === 3 ? 0.7 : 1) +
+        (j === 1 ? 0.012 * q : 0) +
+        spread * Math.min(1, 2 * f);
       return world(
         surf(x * (a0 + (a1 - a0) * g), b0 + (b1 - b0) * g, lift + (j ? 0 : dome * 0.3), out, N),
       );

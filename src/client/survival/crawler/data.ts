@@ -47,11 +47,15 @@ export const FACE_EYE = [0, 0.08, -0.09];
  * skin.
  */
 export const [BELLY_W, BELLY_MID, BELLY_H, DOME, SINK] = [1, 0.045, 0.095, 0.03, 0.004];
-/** The ball its body is laid from (the kit's capsule), by level of detail: [sides, rings an end]. */
+/**
+ * The ball its body is laid from (the kit's capsule), by level of detail and last in the victim's
+ * own eyes, where it fills his view: [sides, rings an end].
+ */
 export const BELLY_DETAIL = [
   [10, 3],
   [16, 5],
   [28, 8],
+  [44, 11],
 ];
 /**
  * Its legs, four a side, each [from, to] as [round from ahead (radians), height]: the front pair
@@ -90,4 +94,6 @@ export const [RIDE_BEAT, RIDE_K] = [0.4, 0.6];
  * view and its legs, wider than his head, round the view's edges past the near plane (0.1 m)
  * instead of crossing it in view.
  */
-export const [OWN_K, OWN_KZ, OWN_AHEAD] = [1.6, 0.5, 0.12];
+export const [OWN_K, OWN_KZ, OWN_AHEAD] = [1.4, 0.5, 0.13];
+/** There its legs stand this much further off his head (metres before OWN_K), out of the belly's way. */
+export const OWN_SPREAD = 0.035;

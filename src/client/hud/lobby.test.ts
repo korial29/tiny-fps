@@ -56,11 +56,17 @@ describe('the character screen', () => {
     expect(group('Class').map(b => b.querySelector('b')!.textContent)).toEqual(
       rolesOf(HIGHLINE).map(r => TRAITS[r].name),
     );
-    expect(q('h1').textContent).toBe('Marine');
+    expect(q('figure').getAttribute('aria-label')).toBe('Marine');
     q('.go').click();
     expect(start).toHaveBeenCalledWith({ body: 0, tone: 0, hair: 0, role: ROLE.MARINE });
     // Start takes the screen away.
     expect(host.children).toHaveLength(0);
+  });
+
+  it('puts the body, skin and haircut beside the picture, over the strengths and weaknesses', () => {
+    createLobby(host, HIGHLINE, () => {});
+    expect([...q('main').children].map(e => e.tagName)).toEqual(['FIGURE', 'DIV']);
+    expect([...q('.in').children].map(e => e.className)).toEqual(['look', 'tr']);
   });
 
   it('titles the screen "Select your character"', () => {
@@ -68,7 +74,7 @@ describe('the character screen', () => {
     expect(q('h2').textContent).toBe('Select your character');
   });
 
-  it('names the class picked over its strengths and weaknesses, and hides what it cannot change', () => {
+  it('labels the picture with the class picked, lists its strengths and weaknesses, and hides what it cannot change', () => {
     createLobby(host, MOON, () => {});
     expect(group('Class').map(b => b.querySelector('b')!.textContent)).toEqual([
       'Astronaut',
@@ -76,7 +82,7 @@ describe('the character screen', () => {
       'Hunter',
     ]);
     group('Class')[2].click();
-    expect(q('h1').textContent).toBe('Hunter');
+    expect(q('figure').getAttribute('aria-label')).toBe('Hunter');
     expect(all('.p li').map(li => li.textContent)).toEqual(TRAITS[ROLE.HUNTER].pros);
     expect(all('.c li').map(li => li.textContent)).toEqual(TRAITS[ROLE.HUNTER].cons);
     expect(q('.look').hidden).toBe(true);
@@ -97,7 +103,7 @@ describe('the character screen', () => {
     q('.go').click();
     expect(got).toEqual({ body: 1, tone: 3, hair: 0, role: ROLE.NINJA });
     createLobby(host, HIGHLINE, () => {});
-    expect(q('h1').textContent).toBe('Ninja');
+    expect(q('figure').getAttribute('aria-label')).toBe('Ninja');
   });
 
   it('opens again in a match on what the player wears, with no renderer of its own', () => {
@@ -112,7 +118,7 @@ describe('the character screen', () => {
       hair: undefined,
       role: ROLE.NINJA,
     });
-    expect(q('h1').textContent).toBe('Ninja');
+    expect(q('figure').getAttribute('aria-label')).toBe('Ninja');
     expect(group('Body').map(b => b.getAttribute('aria-checked'))).toEqual(['false', 'true']);
     expect(q('.go').textContent).toBe('Apply');
     expect(q('.lb').classList.contains('ag')).toBe(true);

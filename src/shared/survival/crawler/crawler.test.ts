@@ -1,0 +1,310 @@
+import { describe, expect, it } from 'vitest';
+import { TICK_HZ } from '../../constants/core';
+import { GLORY_TICKS, HP_MAX } from '../../constants/health';
+import { ROLE } from '../../kit';
+import { ROOFTOPS } from '../../map';
+import { gravity } from '../../physics';
+import { eyeHeight } from '../../physics';
+import { launch } from '../../plasma';
+import { Room } from '../../room';
+import type { Player } from '../../room/shared';
+import { LIMB, MODE } from '../../types';
+import type { Conn } from '../../types';
+import { ray } from '../../world';
+import { HUMANS, NEUTRAL_COLOR, WAVE_BREAK, XENOS } from '..';
+import {
+  CRAWLER_HP,
+  KIND,
+  LATCH_HP,
+  LEAP_HIT,
+  LEAP_HP,
+  ZOMBIE_HP,
+  ZOMBIE_RISE,
+  ZOMBIE_SPEED,
+} from './data';
+import { crawlersOf } from './kits';
+import { arcTo, faceOf, midOf } from './leap';
+import { crawl } from './latch';
+
+const peer = (): Conn => ({ send: () => undefined });
+
+/** A survival room on ROOFTOPS, `n` people in it, its first wave in. */
+const survival = (n = 1) => {
+  const r = new Room({ mode: 'survival', bots: 0, botSkill: 2 }, ROOFTOPS);
+  for (let k = 0; k < n; k++) {
+    const c = peer();
+    r.connect(c);
+    r.receive(c, JSON.stringify({ t: 'join', name: `p${k}`, role: ROLE.NINJA, tone: 2 }));
+  }
+  for (let k = 0; k < WAVE_BREAK * TICK_HZ; k++) {
+    r.tick();
+  }
+  return r;
+};
+const xenos = (r: Room) => r.players().filter(p => p.info.team === XENOS);
+const humans = (r: Room) => r.players().filter(p => p.info.team === HUMANS);
+
+/** A free metre of floor `d` from `h`, in sight of him: the direction (dx, dz). */
+const clear = (r: Room, h: Player, d: number): [number, number] => {
+  for (const [dx, dz] of [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ] as const) {
+    const { x, y, z } = h.state;
+    const open = ray(r.world, [x, y + 0.5, z], [dx, 0, dz], d + 0.5) >= d + 0.5;
+    const floor = ray(r.world, [x + dx * d, y + 0.5, z + dz * d], [0, -1, 0], 1) < 1;
+    if (open && floor) {
+      return [dx, dz];
+    }
+  }
+  throw new Error('no clear floor round the spawn');
+};
+
+/** The first xenomorph made a crawler `d` metres from the human, on his floor; the others down. */
+const crawler = (r: Room, d = 3) => {
+  const [h] = humans(r);
+  const [c, ...rest] = xenos(r);
+  rest.forEach(p => r.harm(p, Infinity));
+  c.info.kind = KIND.CRAWLER;
+  const [dx, dz] = clear(r, h, d);
+  Object.assign(c.state, {
+    x: h.state.x + dx * d,
+    y: h.state.y,
+    z: h.state.z + dz * d,
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    mode: MODE.GROUND,
+    hp: CRAWLER_HP,
+  });
+  return { h, c };
+};
+
+/** The crawler `c` in flight on the face of `h` this tick. */
+const onHisFace = (c: Player, h: Player) => {
+  const [x, y, z] = faceOf(h.state);
+  Object.assign(c.state, { x, y: y - midOf(c.state)[1] + c.state.y, z, mode: MODE.AIR });
+  c.leap = { prey: h.info.id, ticks: 10 };
+};
+
+/** The latch of `c` on `h`, run to its end. */
+const latchKill = (r: Room, c: Player, h: Player) => {
+  h.state.hp = LATCH_HP;
+  onHisFace(c, h);
+  crawl(r, r.players());
+  expect(h.state.lock).toBe(GLORY_TICKS);
+  for (let k = 0; k < GLORY_TICKS + 2 && !h.state.down; k++) {
+    r.tick();
+  }
+};
+
+describe('survival crawlers: in the waves', () => {
+  it('mixes about one crawler to three xenomorphs from wave 2', () => {
+    expect([1, 2, 3].map(n => crawlersOf(n, 4))).toEqual([0, 1, 1]);
+    expect(crawlersOf(2, 3)).toBe(1);
+    expect(crawlersOf(4, 12)).toBe(3);
+  });
+
+  it('brings no crawler in wave 1, then crawlers of the horde from wave 2', () => {
+    const r = survival(3);
+    expect(r.wave).toBe(1);
+    expect(xenos(r).some(p => p.info.kind === KIND.CRAWLER)).toBe(false);
+    xenos(r).forEach(p => r.harm(p, Infinity));
+    for (let k = 0; k <= WAVE_BREAK * TICK_HZ + 1; k++) {
+      r.tick();
+    }
+    expect(r.wave).toBe(2);
+    expect(xenos(r)).toHaveLength(r.horde);
+    expect(xenos(r).filter(p => p.info.kind === KIND.CRAWLER)).toHaveLength(crawlersOf(2, r.horde));
+    const c = xenos(r).find(p => p.info.kind === KIND.CRAWLER)!;
+    expect(r.kit(c)).toMatchObject({ crawler: true, hp: CRAWLER_HP });
+    expect(r.kit(c).run).toBeGreaterThan(r.kit(humans(r)[0]).run * 1.25);
+  });
+});
+
+describe('survival crawlers: the leap', () => {
+  it('flies an arc that ends on the face', () => {
+    const r = survival();
+    const { h, c } = crawler(r);
+    const arc = arcTo(c.state, h.state, gravity(r.world))!;
+    expect(arc).toBeDefined();
+    const g = gravity(r.world);
+    const [x0, y0, z0] = midOf(c.state);
+    const t = Math.hypot(h.state.x - c.state.x, h.state.z - c.state.z) / Math.hypot(arc.vx, arc.vz);
+    const at = [x0 + arc.vx * t, y0 + arc.vy * t - 0.5 * g * t * t, z0 + arc.vz * t];
+    const face = faceOf(h.state);
+    expect(Math.hypot(at[0] - face[0], at[1] - face[1], at[2] - face[2])).toBeLessThan(LEAP_HIT);
+    expect(arcTo({ ...c.state, x: h.state.x + 10 }, h.state, g)).toBeUndefined();
+  });
+
+  it('leaps at a man in reach, its keys dead until it lands', () => {
+    const r = survival();
+    const { h, c } = crawler(r);
+    crawl(r, r.players());
+    expect(c.leap?.prey).toBe(h.info.id);
+    expect(c.state.mode).toBe(MODE.AIR);
+    expect(c.state.vy).toBeGreaterThan(0);
+  });
+
+  it('takes LEAP_HP from a man it reaches with more than LATCH_HP, and bounces off', () => {
+    const r = survival();
+    const { h, c } = crawler(r);
+    h.state.hp = HP_MAX;
+    onHisFace(c, h);
+    crawl(r, r.players());
+    expect(h.state.hp).toBe(HP_MAX - LEAP_HP);
+    expect(h.state.lock ?? 0).toBe(0);
+    expect(c.leap?.prey).toBe(-1);
+    expect(c.state.stun).toBeGreaterThan(0);
+  });
+
+  it('lies stunned on the ground after a miss', () => {
+    const r = survival();
+    const { h, c } = crawler(r);
+    crawl(r, r.players());
+    // He steps aside: the leap lands on nothing.
+    h.state.x += 20;
+    let k = 0;
+    for (; k < TICK_HZ && (c.leap?.prey ?? -1) >= 0; k++) {
+      r.tick();
+    }
+    expect(c.leap?.prey).toBe(-1);
+    expect(c.state.stun).toBeGreaterThan(0);
+    expect(h.state.hp).toBe(HP_MAX);
+  });
+});
+
+describe('survival crawlers: the latch', () => {
+  it('latches only onto a man with LATCH_HP or less', () => {
+    const r = survival();
+    const { h, c } = crawler(r);
+    h.state.hp = LATCH_HP + 1;
+    onHisFace(c, h);
+    crawl(r, r.players());
+    expect(h.state.lock ?? 0).toBe(0);
+    c.leap = undefined;
+    h.state.hp = LATCH_HP;
+    onHisFace(c, h);
+    crawl(r, r.players());
+    expect(h.state.hp).toBe(LATCH_HP);
+    expect([h.state.lock, h.state.foe, c.state.lock, c.state.foe]).toEqual([
+      GLORY_TICKS,
+      c.info.id,
+      GLORY_TICKS,
+      h.info.id,
+    ]);
+  });
+
+  it('always kills: no shot hurts the crawler, nothing saves the man', () => {
+    const r = survival(2);
+    const [h, mate] = humans(r);
+    const { c } = crawler(r);
+    h.state.hp = LATCH_HP;
+    onHisFace(c, h);
+    crawl(r, r.players());
+    expect(r.harm(c, 5, mate)).toBe(false);
+    expect(c.state.hp).toBe(CRAWLER_HP);
+    r.tick();
+    expect(h.state.down).toBe(0);
+    for (let k = 0; k < GLORY_TICKS + 2 && !h.state.down; k++) {
+      r.tick();
+    }
+    expect(h.state.down).toBeGreaterThan(0);
+    expect(h.state.lost).toBe(LIMB.NONE);
+    // The crawler went into the body.
+    expect(c.state.down).toBeGreaterThan(0);
+    expect(c.grave?.of).toBe(h.info.id);
+  });
+});
+
+describe('survival crawlers: the zombie', () => {
+  /** A latch run to its end and the rise waited for: the zombie and its victim. */
+  const zombie = (people = 2) => {
+    const r = survival(people);
+    const { h, c } = crawler(r);
+    const fell = { x: h.state.x, y: h.state.y, z: h.state.z };
+    const count = r.players().length;
+    latchKill(r, c, h);
+    for (let k = 0; k < ZOMBIE_RISE * TICK_HZ + 1; k++) {
+      r.tick();
+    }
+    return { r, h, z: c, fell, count };
+  };
+
+  it('rises where the victim fell, in his look, slow, in the crawler place', () => {
+    const { r, h, z, fell, count } = zombie();
+    expect(z.state.down).toBe(0);
+    expect(z.info).toMatchObject({
+      kind: KIND.ZOMBIE,
+      of: h.info.id,
+      role: ROLE.NINJA,
+      tone: 2,
+      color: NEUTRAL_COLOR,
+      team: XENOS,
+    });
+    expect(Math.hypot(z.state.x - fell.x, z.state.z - fell.z)).toBeLessThan(1);
+    expect(r.kit(z)).toMatchObject({ zombie: true, run: ZOMBIE_SPEED, hp: ZOMBIE_HP });
+    expect(r.kit(z).run).toBeLessThan(3);
+    // No player more: the crawler's place is the zombie's.
+    expect(r.players()).toHaveLength(count);
+  });
+
+  it('keeps one zombie of a man up at a time', () => {
+    const { r, h, z } = zombie();
+    // The man is back, and weak again; another crawler latches him.
+    Object.assign(h.state, { down: 0, hp: HP_MAX });
+    const other = xenos(r).find(p => p !== z)!;
+    Object.assign(other.state, { down: 0, hp: CRAWLER_HP, lock: 0 });
+    other.info.kind = KIND.CRAWLER;
+    other.grave = undefined;
+    latchKill(r, other, h);
+    expect(h.state.down).toBeGreaterThan(0);
+    expect(other.grave).toBeUndefined();
+    expect(xenos(r).filter(p => p.info.kind === KIND.ZOMBIE)).toHaveLength(1);
+  });
+
+  it('counts the zombie in the horde: the next wave never passes maxPlayers', () => {
+    const { r } = zombie(3);
+    const people = humans(r).length;
+    r.horde = 0;
+    r.rise(people);
+    expect(r.players().length).toBeLessThanOrEqual(r.rules.maxPlayers);
+    expect(xenos(r)).toHaveLength(r.horde);
+    expect(xenos(r).filter(p => p.info.kind === KIND.ZOMBIE)).toHaveLength(1);
+  });
+
+  it('dies of a shot in the head, not of one in the body', () => {
+    const { r, z } = zombie();
+    const [, shooter] = humans(r);
+    Object.assign(shooter.state, { down: 0, hp: HP_MAX });
+    const aim = (height: number) => {
+      const s = shooter.state;
+      const [dx, dy, dz] = [
+        z.state.x - s.x,
+        z.state.y + height - s.y - eyeHeight(s),
+        z.state.z - s.z,
+      ];
+      const yaw = Math.atan2(-dx, -dz);
+      const pitch = Math.atan2(dy, Math.hypot(dx, dz));
+      const b = launch({ ...s, yaw, pitch, rifled: false }, HUMANS);
+      r.balls.push(b);
+      r.fly(b, Math.hypot(dx, dy, dz) + 1);
+    };
+    // Put the shooter 4 m off, on the zombie's floor.
+    const [dx, dz] = clear(r, z, 4);
+    Object.assign(shooter.state, {
+      x: z.state.x + dx * 4,
+      y: z.state.y,
+      z: z.state.z + dz * 4,
+      mode: MODE.GROUND,
+    });
+    aim(1);
+    expect(z.state.down).toBe(0);
+    expect(z.state.hp).toBeLessThan(ZOMBIE_HP);
+    aim(1.65);
+    expect(z.state.down).toBeGreaterThan(0);
+    expect(z.state.lost).toBe(LIMB.HEAD);
+  });
+});

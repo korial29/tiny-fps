@@ -43,6 +43,7 @@ import {
 } from '../ninja/constants';
 import { burstOf, pieceOf, shred } from '../survival/limbs';
 import { FALL, LIMB } from '../types';
+import { hitbox } from '../survival/crawler/latch';
 import { flyOn, gripHp, reel, turnBack } from './hook';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -161,12 +162,9 @@ export const shooting = {
       return;
     }
     // A flak shard bounces off the brushes (flak/bounce.ts); the rest burst on the first.
-    const hit = (b.power === FLAK_SHARD ? ricochet : fly)(
-      this.world,
-      b,
-      m,
-      foes.map(f => f.state),
-    );
+    // A crawler's body is smaller than a man's (survival/crawler/).
+    const bodies = foes.map(f => hitbox(this, f));
+    const hit = (b.power === FLAK_SHARD ? ricochet : fly)(this.world, b, m, bodies);
     const turnDiskBack = () => {
       if (b.power === DISK && (b.burst || b.left <= 0)) {
         b.returning = true;
@@ -203,7 +201,7 @@ export const shooting = {
       turnDiskBack();
       return;
     }
-    const foe = foes.find(q => q.state === hit);
+    const foe = hit && foes[bodies.indexOf(hit)];
     if (!foe) {
       if (b.power === HOOK && (b.burst || b.left <= 0)) {
         flyOn(this, b, by);
@@ -229,6 +227,13 @@ export const shooting = {
     // (pieceOf(), the user 2026-12-10: the harpoon shredded before).
     const severs = b.power === HARPOON || (b.power! >= ARROW && b.power! <= ARROW_FULL);
     const gun = (hp: number, back = b.back, rips = false, how: number = FRAG.GUN) => {
+      // A zombie shot in the head goes down at once, the crawler on it with it (the user, 2026-12-12).
+      if (this.kit(foe).zombie && burstOf(foe.state, b.x, b.y, b.z) === LIMB.HEAD) {
+        if (this.harm(foe, Infinity, by, how, felled(FALL.SHOT, b.dx, b.dz))) {
+          foe.state.lost = LIMB.HEAD;
+        }
+        return;
+      }
       if (!this.shot(foe, hp, by, b.dx, b.dz, how, back)) {
         return;
       }

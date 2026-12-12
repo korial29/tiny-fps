@@ -1,0 +1,80 @@
+// Survival's crawlers and zombies (the user, 2026-12-12): a small long-legged xenomorph that leaps
+// at a human's face; one that lands on a weak one latches onto his head and kills him, and his body
+// rises as a zombie with the crawler riding it. The tuned numbers, read by kits.ts, leap.ts and the
+// room's waves (room/waves.ts, latch.ts, zombie.ts). Health is in the game's points: a man has
+// HP_MAX (8), so the user's "15 damage" and "30 HP or less" (of a hundred) are read as shares of it.
+
+/** PlayerInfo.kind: what a survival bot of the xenomorphs' side is, beyond its class. */
+export const KIND = { CRAWLER: 1, ZOMBIE: 2 } as const;
+
+/** The first wave that brings crawlers (the user, 2026-12-12: from wave 2). */
+export const CRAWLER_FROM = 2;
+
+/**
+ * One bot in CRAWLER_SHARE of a wave is a crawler: one to three xenomorphs (the user, 2026-12-12),
+ * rounded, so that a lone marine's second wave of three already has one.
+ */
+export const CRAWLER_SHARE = 4;
+
+/** A crawler's health: low, one or two shots (a survival xenomorph has 6). */
+export const CRAWLER_HP = 2;
+
+/** How much faster than a man a crawler runs on the ground (the xenomorph's XENO_PACE is 1.25). */
+export const CRAWLER_PACE = 1.5;
+
+/**
+ * The crawler's body to a man's, as the client draws it until its own model (lot 2): the xenomorph
+ * scaled down about its feet. Its hitbox is a crouching man's (LOW_H, 0.9 m) against the shots.
+ */
+export const CRAWLER_SCALE = 0.4;
+
+/** Metres over its feet the middle of a crawler's body is, that reaches a face. */
+export const CRAWLER_MID = 0.3;
+
+/**
+ * The leap (the user, 2026-12-12: "it leaps at a human's face from a few metres"): from LEAP_NEAR
+ * to LEAP_FAR metres on the ground, the face no more than LEAP_RISE metres over or under its body,
+ * in sight; it flies at LEAP_SPEED m/s along the ground on an arc that ends at the face.
+ */
+export const [LEAP_NEAR, LEAP_FAR, LEAP_RISE, LEAP_SPEED] = [1.5, 5, 2, 9];
+
+/** Metres from its middle to the face at which a leap reaches it. */
+export const LEAP_HIT = 0.7;
+
+/** Ticks a leap flies at most past the arc's own time before it is a miss. */
+export const LEAP_SPARE = 6;
+
+/** Ticks between the end of a leap and the next (1.5 s). */
+export const LEAP_COOL = 90;
+
+/**
+ * A leap that reaches the face takes LEAP_HP (the user's 15 of a hundred: 1 of HP_MAX 8, 12 %) and
+ * throws the crawler back, stunned LEAP_BOUNCE ticks; a missed one leaves it lying stunned on the
+ * ground LEAP_MISS ticks (the user, 2026-12-12: "briefly vulnerable").
+ */
+export const [LEAP_HP, LEAP_BOUNCE, LEAP_MISS] = [1, 30, 60];
+
+/**
+ * A leap that lands on a man with LATCH_HP health or less latches onto his head (the user's 30 of
+ * a hundred: 2 of HP_MAX 8, 25 %): a glory kill (room/duel.ts) of GLORY_TICKS (2 s) that nothing
+ * stops, then he dies.
+ */
+export const LATCH_HP = 2;
+
+/** Metres in front of the victim the latched crawler stands while it is on his head. */
+export const LATCH_NEAR = 0.45;
+
+/**
+ * Seconds after the latch's kill the body rises as a zombie (the user, 2026-12-12), where it fell;
+ * the clients stop drawing the victim's own body then.
+ */
+export const ZOMBIE_RISE = 2;
+
+/** A zombie's speed, m/s, on the ground: slower than a man's walk (his crouch is 3, his run 6). */
+export const ZOMBIE_SPEED = 2.5;
+
+/** A zombie's health: a man's (HP_MAX). A shot in the head kills it at once. */
+export const ZOMBIE_HP = 8;
+
+/** How much harder a zombie's claws strike than a xenomorph's (XENO_CLAW 2): 3 a swipe. */
+export const ZOMBIE_BITE = 1.5;

@@ -28,6 +28,7 @@ import { PHASE, presses, reaches as atPost } from '../station';
 import { modeOf } from '../mode';
 import { isSurvival } from '../survival';
 import { FALL, LIMB, MODE } from '../types';
+import { infest } from '../survival/crawler/zombie';
 import { FREE } from './shared';
 import type { Player } from './shared';
 import type { Room } from '../room';
@@ -67,6 +68,11 @@ export const duelling = {
       const d = Math.hypot(dx, dz) || 1;
       this.harm(prey, Infinity, eater, FRAG.GLORY, felled(FALL.STRUCK, dx / d, dz / d));
       prey.state.lost = head;
+      // A crawler's latch: his body rises as its zombie (survival/crawler/zombie.ts).
+      if (!exec && this.kit(eater).crawler) {
+        infest(this, eater, prey);
+        return;
+      }
       // An executed xenomorph's acid blood burns its executioner (survival's close kill splashes
       // it already, waves.ts splash()).
       if (exec && !isSurvival(this.rules)) {

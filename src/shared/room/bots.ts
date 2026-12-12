@@ -14,6 +14,9 @@ import { modeOf } from '../mode';
 import { PHASE, STATION, armable, inside, presses } from '../station';
 import { HUMANS, XENOS, isSurvival } from '../survival';
 import { lairsOf } from '../survival/lairs';
+import { isZombie } from '../survival/crawler/kits';
+import { leaping } from '../survival/crawler/latch';
+import { zombies } from '../survival/crawler/zombie';
 import { NOBODY } from '../types';
 import type { Conn, Rover } from '../types';
 import { SORTIE_AFTER, WATCH, BOT_NAMES, BOT_ROLES, evenRole, smallerTeam } from './shared';
@@ -94,7 +97,9 @@ export const thinking = {
             watchers.forEach(q => q.conn.send(text));
           }
         }
-        this.apply(p, onWire({ ...i, seq: p.seq, view: this.ticks & 0xffff }));
+        // A crawler in its leap, or stunned after it, steers nothing (survival/crawler/latch.ts).
+        const keys = leaping(p) ? 0 : i.keys;
+        this.apply(p, onWire({ ...i, keys, seq: p.seq, view: this.ticks & 0xffff }));
       }
     }
   },
@@ -251,11 +256,15 @@ export const thinking = {
    */
   muster(this: Room, room: number): void {
     const allies = this.allies(this.size);
-    const xenos = this.size ? this.horde : 0;
+    // A zombie takes a place of the horde (survival/crawler/zombie.ts): it neither leaves nor counts here.
+    const xenos = this.size ? Math.max(0, this.horde - zombies(this)) : 0;
     for (;;) {
       const players = this.players();
       const mine = players.filter(p => p.bot && p.info.team === HUMANS);
-      const theirs = players.filter(p => p.bot && p.info.team === XENOS);
+      // With no person left, the zombies go with the rest.
+      const theirs = players.filter(
+        p => p.bot && p.info.team === XENOS && (!this.size || !isZombie(p.info)),
+      );
       const full = players.length >= room;
       const out =
         mine.length > allies

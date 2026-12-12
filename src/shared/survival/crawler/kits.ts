@@ -1,0 +1,53 @@
+// The crawler's and the zombie's kits, both built on the xenomorph's (kit.ts): its claws and tail,
+// its acid for the crawler. The room gives them to its bots (room/waves.ts fierce()); no person plays
+// them, so no predictor runs them.
+import { JUMP_SPEED, RUN_SPEED, SWIM_SPEED } from '../../constants/core';
+import { SPRINT_SPEED } from '../../constants/movement';
+import type { Kit } from '../../kit';
+import type { PlayerInfo } from '../../types';
+import {
+  CRAWLER_FROM,
+  CRAWLER_HP,
+  CRAWLER_PACE,
+  CRAWLER_SHARE,
+  KIND,
+  ZOMBIE_HP,
+  ZOMBIE_SPEED,
+} from './data';
+
+/** The crawler's kit from the xenomorph's `xeno`, its speeds times the wave's `pace`. */
+export const crawlerKit = (xeno: Kit, pace = 1): Kit => ({
+  ...xeno,
+  run: RUN_SPEED * CRAWLER_PACE * pace,
+  sprint: SPRINT_SPEED * CRAWLER_PACE * pace,
+  accel: CRAWLER_PACE * pace,
+  hp: CRAWLER_HP,
+  girth: 0,
+  crawler: true,
+});
+
+/**
+ * The zombie's kit from the xenomorph's `xeno`: its claws and tail, at ZOMBIE_SPEED whether it
+ * runs or sprints, a low jump, no double jump nor dash burst, a man's health.
+ */
+export const zombieKit = (xeno: Kit): Kit => ({
+  ...xeno,
+  run: ZOMBIE_SPEED,
+  sprint: ZOMBIE_SPEED,
+  accel: 0.5,
+  jump: JUMP_SPEED * 0.7,
+  double: 0,
+  dashes: 1,
+  dash: ZOMBIE_SPEED,
+  swim: SWIM_SPEED * 0.5,
+  hp: ZOMBIE_HP,
+  girth: 0,
+  zombie: true,
+});
+
+/** The crawlers among the `size` xenomorphs of wave `n` (from 1): none before CRAWLER_FROM. */
+export const crawlersOf = (n: number, size: number): number =>
+  n < CRAWLER_FROM ? 0 : Math.round(size / CRAWLER_SHARE);
+
+export const isCrawler = (info: Pick<PlayerInfo, 'kind'>): boolean => info.kind === KIND.CRAWLER;
+export const isZombie = (info: Pick<PlayerInfo, 'kind'>): boolean => info.kind === KIND.ZOMBIE;

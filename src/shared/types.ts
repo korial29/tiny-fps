@@ -26,6 +26,10 @@ export interface PlayerInfo {
   role?: number;
   /** Played by the host (bot.ts). Absent for a human. */
   bot?: boolean;
+  /** Survival's creature (KIND, survival/crawler/data.ts): a crawler or a zombie. Absent for the rest. */
+  kind?: number;
+  /** A zombie's victim: the id of the player whose body it is. */
+  of?: number;
 }
 
 /** What a player picks on the title screen: his body, his skin, his haircut and his class (PlayerInfo's). */

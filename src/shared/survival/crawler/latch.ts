@@ -1,0 +1,169 @@
+// The crawler's leap and latch on the host (the user, 2026-12-12). A crawler bot on the ground,
+// LEAP_NEAR to LEAP_FAR from a man up and in sight, leaps at his face (leap.ts); its keys do nothing
+// until it lands. Reaching the face, it takes LEAP_HP from him and is thrown back, unless he has
+// LATCH_HP or less: then it latches onto his head, a glory kill of the xenomorph's (room/duel.ts,
+// GLORY_TICKS) that no shot stops; at its end he dies and his body rises as a zombie (zombie.ts).
+// A leap that reaches no face leaves it stunned on the ground (LEAP_MISS).
+import { GLORY_TICKS } from '../../constants/health';
+import { felled } from '../../gun';
+import { enter, gravity, stumble } from '../../physics/state';
+import { FRAG } from '../../protocol/text';
+import { FALL, MODE } from '../../types';
+import type { PlayerState } from '../../types';
+import { ray } from '../../world';
+import { FREE } from '../../room/shared';
+import type { Player } from '../../room/shared';
+import type { Room } from '../../room';
+import { XENOS } from '..';
+import {
+  LATCH_HP,
+  LATCH_NEAR,
+  LEAP_BOUNCE,
+  LEAP_COOL,
+  LEAP_HP,
+  LEAP_MISS,
+  LEAP_SPEED,
+} from './data';
+import { arcTo, faceOf, midOf, onFace } from './leap';
+
+/** Whether the bot `p`'s keys do nothing this tick: a crawler in a leap or stunned after one. */
+export const leaping = (p: Player): boolean => !!p.leap;
+
+/** The player `p` is locked with, if any. */
+const partner = (room: Room, p: Player): Player | undefined =>
+  p.state.lock ? room.players().find(q => q.info.id === p.state.foe) : undefined;
+
+/**
+ * Whether `foe` is in a crawler's latch, either side of it: no hit but one that goes through
+ * everything (Infinity: the latch's own kill, the station's strike) touches him then (the user,
+ * 2026-12-12: certain death, no rescue).
+ */
+export const shielded = (room: Room, foe: Player, hp: number): boolean => {
+  if (!foe.state.lock || hp === Infinity) {
+    return false;
+  }
+  const o = partner(room, foe);
+  return !!o && (!!room.kit(foe).crawler || !!room.kit(o).crawler);
+};
+
+/** The body a shot meets: a crawler's is a crouching man's, LOW_H tall (CRAWLER_SCALE). */
+export const hitbox = (room: Room, p: Player): PlayerState =>
+  room.kit(p).crawler ? { ...p.state, mode: MODE.CROUCH } : p.state;
+
+/** The man `c` would leap at now: the nearest up, free and in sight within its arc. */
+const preyOf = (room: Room, c: Player, players: Player[]) => {
+  let best: { p: Player; d: number; arc: NonNullable<ReturnType<typeof arcTo>> } | undefined;
+  for (const p of players) {
+    const q = p.state;
+    if (p.info.team === XENOS || q.down || q.lock || q.mode === MODE.RIDE) {
+      continue;
+    }
+    const arc = arcTo(c.state, q, gravity(room.world));
+    const d = Math.hypot(q.x - c.state.x, q.z - c.state.z);
+    if (!arc || (best && best.d <= d)) {
+      continue;
+    }
+    const [o, f] = [midOf(c.state), faceOf(q)];
+    const dir = [f[0] - o[0], f[1] - o[1], f[2] - o[2]] as [number, number, number];
+    const n = Math.hypot(...dir);
+    if (ray(room.world, o, [dir[0] / n, dir[1] / n, dir[2] / n], n) < n) {
+      continue;
+    }
+    best = { p, d, arc };
+  }
+  return best;
+};
+
+/** The crawler `c` latches onto the head of `v`: the two locked as the xenomorph's glory kill. */
+export const latch = (room: Room, c: Player, v: Player): void => {
+  room.drop(v.info.id);
+  for (const [a, b] of [
+    [c, v],
+    [v, c],
+  ] as const) {
+    Object.assign(a.state, { ...FREE, lock: GLORY_TICKS, foe: b.info.id, pressed: true });
+    Object.assign(a.state, { swing: 0, charge: 0, stun: 0, zap: false, vx: 0, vy: 0, vz: 0 });
+  }
+  // It holds on in front of his face, where the clients draw it on his head.
+  const [dx, dz] = [c.state.x - v.state.x, c.state.z - v.state.z];
+  const d = Math.hypot(dx, dz) || 1;
+  const f = Math.fround;
+  Object.assign(c.state, {
+    x: f(v.state.x + (dx / d) * LATCH_NEAR),
+    y: v.state.y,
+    z: f(v.state.z + (dz / d) * LATCH_NEAR),
+    yaw: f(Math.atan2(dx, dz)),
+  });
+  c.leap = undefined;
+  c.state.hits = (c.state.hits + 1) & 255;
+};
+
+/** The leap of `c` ends: on the face of `v`, or (none) on nothing. */
+const land = (room: Room, c: Player, v: Player | undefined): void => {
+  const q = c.state;
+  if (v && v.state.hp <= LATCH_HP) {
+    latch(room, c, v);
+    return;
+  }
+  const s = Math.hypot(q.vx, q.vz) || 1;
+  const [ux, uz] = [q.vx / s, q.vz / s];
+  q.vy = Math.min(q.vy, 0);
+  if (v) {
+    q.hits = (q.hits + 1) & 255;
+    room.harm(v, LEAP_HP, c, FRAG.CLAW, felled(FALL.STRUCK, ux, uz));
+    stumble(q, -ux, -uz, LEAP_BOUNCE, LEAP_SPEED / 4);
+    c.leap = { prey: -1, ticks: LEAP_BOUNCE };
+  } else {
+    stumble(q, 0, 0, LEAP_MISS, 0);
+    c.leap = { prey: -1, ticks: LEAP_MISS };
+  }
+};
+
+/**
+ * One tick of survival's crawlers among `players`, after their moves: each in flight reaches a face
+ * or misses; each on the ground and ready leaps at the man it can reach.
+ */
+export const crawl = (room: Room, players: Player[]): void => {
+  for (const c of players) {
+    const q = c.state;
+    if (!c.bot || c.info.team !== XENOS || !room.kit(c).crawler) {
+      continue;
+    }
+    if (q.down || q.lock) {
+      c.leap = undefined;
+      continue;
+    }
+    const leap = c.leap;
+    if (leap && leap.prey >= 0) {
+      const v = players.find(p => p.info.id === leap.prey);
+      const fair = v && !v.state.down && !v.state.lock;
+      if (fair && onFace(q, v.state)) {
+        land(room, c, v);
+      } else if (--leap.ticks <= 0 || q.mode !== MODE.AIR) {
+        land(room, c, undefined);
+      }
+      continue;
+    }
+    if (leap) {
+      if (--leap.ticks <= 0) {
+        c.leap = undefined;
+        c.cool = room.ticks + LEAP_COOL;
+      }
+      continue;
+    }
+    if (q.mode !== MODE.GROUND || q.stun || room.ticks < (c.cool ?? 0)) {
+      continue;
+    }
+    const prey = preyOf(room, c, players);
+    if (!prey) {
+      continue;
+    }
+    const { vx, vy, vz, ticks } = prey.arc;
+    const s = Math.hypot(vx, vz);
+    stumble(q, vx / s, vz / s, ticks, s);
+    q.vy = vy;
+    q.yaw = Math.fround(Math.atan2(-vx, -vz));
+    enter(q, MODE.AIR);
+    c.leap = { prey: prey.p.info.id, ticks };
+  }
+};

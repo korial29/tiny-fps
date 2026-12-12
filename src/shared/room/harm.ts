@@ -8,6 +8,7 @@ import type { ServerText } from '../protocol/text';
 import { brake, bumpable, pouncing, ramming, reaches, tackling } from '../tackle';
 import { FALL, LIMB, MODE } from '../types';
 import type { PlayerState } from '../types';
+import { shielded } from '../survival/crawler/latch';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -123,7 +124,8 @@ export const harming = {
    * he is one too or already down.
    */
   acid(this: Room, foe: Player, by: Player): void {
-    if (this.kit(foe).xeno && !this.kit(by).xeno && !by.state.down) {
+    // A zombie (survival/crawler/) bleeds no acid.
+    if (this.kit(foe).xeno && !this.kit(foe).zombie && !this.kit(by).xeno && !by.state.down) {
       this.harm(by, ACID_HP, foe, FRAG.CLAW, felled(FALL.STRUCK, ...forward(foe.state.yaw)));
     }
   },
@@ -174,6 +176,10 @@ export const harming = {
     how: number = FRAG.GUN,
     fell = 0,
   ): boolean {
+    // A crawler's latch: nothing saves the man, nothing hurts the crawler (survival/crawler/).
+    if (shielded(this, foe, hp)) {
+      return false;
+    }
     // A double damage running doubles whatever its holder deals to another.
     hp = this.bite(by, hp) * (by && by !== foe && by.state.fury ? 2 : 1);
     const armor = foe.state.armor ?? 0;

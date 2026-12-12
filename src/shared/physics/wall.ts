@@ -115,7 +115,8 @@ export const clingTo = (
   c: Ctl,
   speed: [number, number, number],
 ): boolean => {
-  if (!c.kit.xeno || !c.fwd || !(c.keys & KEY.SPRINT) || c.stumble) {
+  // A zombie (survival/crawler/) has the xenomorph's claws, not its grip on a wall.
+  if (!c.kit.xeno || c.kit.zombie || !c.fwd || !(c.keys & KEY.SPRINT) || c.stumble) {
     return false;
   }
   const reach = p.mode === MODE.AIR ? WALL_REACH : 0.05;

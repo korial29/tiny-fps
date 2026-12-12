@@ -2,7 +2,7 @@ import { DOWN_TICKS } from '../constants/guns';
 import { TICK_HZ } from '../constants/core';
 import { Bot } from '../bot';
 import { SKILL } from '../bot/constants';
-import { kitOf } from '../kit';
+import { KITS, ROLE, kitOf } from '../kit';
 import type { Kit } from '../kit';
 import { felled } from '../gun';
 import { forward, respawn } from '../physics';
@@ -30,6 +30,10 @@ import {
   inPool,
 } from '../survival/acid';
 import { lairFor } from '../survival/lairs';
+import { ZOMBIE_BITE } from '../survival/crawler/data';
+import { crawlerKit, isCrawler, isZombie, zombieKit } from '../survival/crawler/kits';
+import { crawl } from '../survival/crawler/latch';
+import { calmAll, cast, haunt } from '../survival/crawler/zombie';
 import { FALL } from '../types';
 import type { PlayerState } from '../types';
 import type { Player } from './shared';
@@ -57,6 +61,9 @@ export const waving = {
     for (const p of humans) {
       this.rest(p);
     }
+    // The crawlers' leaps, and the bodies they latched rising as zombies (survival/crawler/).
+    crawl(this, players);
+    haunt(this, xenos);
     // The fallen xenomorphs lie until the next wave comes.
     for (const p of xenos) {
       if (p.state.down) {
@@ -109,14 +116,20 @@ export const waving = {
     this.wave++;
     this.fought = 0;
     this.horde = waveSize(this.wave, humans, this.rules.maxPlayers);
+    // The zombies up stay in the horde; the fallen ones come back as plain xenomorphs, and the
+    // crawlers are picked among those that come back or come in (survival/crawler/zombie.ts).
+    cast(this, this.wave);
+    const before = new Set(this.players().map(p => p.info.id));
     this.fill();
+    cast(this, this.wave, before);
     const skill = waveSkill(this.wave, this.rules.botSkill ?? SKILL);
     for (const p of this.players()) {
       if (!p.bot || p.info.team !== XENOS) {
         continue;
       }
       p.bot = new Bot(p.info.id, skill);
-      if (p.state.down) {
+      // A crawler waiting to rise in a body stays down until it does.
+      if (p.state.down && !p.grave) {
         respawn(p.state, this.world, p.info.team, this.kit(p));
         Object.assign(p.state, this.lair(p.info.id));
       }
@@ -132,6 +145,7 @@ export const waving = {
     this.lull = WAVE_BREAK * TICK_HZ;
     this.downs.clear();
     this.rots.clear();
+    calmAll(this);
   },
 
   /** Where the xenomorph `id` comes in: a lair (lairs.ts), facing the nearest human. */
@@ -160,23 +174,30 @@ export const waving = {
     };
   },
 
-  /** A survival xenomorph's kit: the class's with SURVIVAL_XENO_HP health, run faster each wave. */
+  /**
+   * A survival xenomorph's kit: the class's with SURVIVAL_XENO_HP health, run faster each wave; a
+   * crawler's or a zombie's of its own (survival/crawler/kits.ts), whatever class the zombie wears.
+   */
   fierce(this: Room, p: Player): Kit {
     const kit = kitOf(p.info.role, this.world.def);
     if (!p.bot || p.info.team !== XENOS || !isSurvival(this.rules)) {
       return kit;
     }
-    const key = `${p.info.role}:${this.wave}:${this.mapName}`;
+    const key = `${p.info.role}:${p.info.kind ?? 0}:${this.wave}:${this.mapName}`;
     let out = paced.get(key);
     if (!out) {
       const f = wavePace(this.wave);
-      out = {
-        ...kit,
-        hp: Math.min(kit.hp, SURVIVAL_XENO_HP),
-        run: kit.run * f,
-        sprint: kit.sprint * f,
-        accel: kit.accel * f,
-      };
+      out = isZombie(p.info)
+        ? zombieKit(KITS[ROLE.XENO])
+        : isCrawler(p.info)
+          ? crawlerKit(kit, f)
+          : {
+              ...kit,
+              hp: Math.min(kit.hp, SURVIVAL_XENO_HP),
+              run: kit.run * f,
+              sprint: kit.sprint * f,
+              accel: kit.accel * f,
+            };
       paced.set(key, out);
     }
     return out;
@@ -184,8 +205,10 @@ export const waving = {
 
   /** Each human up standing in a fallen xenomorph's pool of acid, for XENO_ROT, loses POOL_HP to it. */
   sear(this: Room, humans: Player[], xenos: Player[]): void {
+    // A zombie's body is a man's: no acid.
     const pools = xenos.filter(
-      x => x.state.down && (this.rots.get(x.info.id) ?? 0) <= XENO_ROT * TICK_HZ,
+      x =>
+        x.state.down && !isZombie(x.info) && (this.rots.get(x.info.id) ?? 0) <= XENO_ROT * TICK_HZ,
     );
     for (const h of humans) {
       const x = h.state.down ? undefined : pools.find(q => inPool(h.state, q.state));
@@ -204,6 +227,7 @@ export const waving = {
       !by ||
       !isSurvival(this.rules) ||
       !this.kit(x).xeno ||
+      this.kit(x).zombie ||
       apart(by.state, x.state) > SPLASH_REACH
     ) {
       return;
@@ -221,10 +245,15 @@ export const waving = {
     }
   },
 
-  /** The `hp` a blow of `by` deals: a survival xenomorph's claws strike harder each wave. */
+  /**
+   * The `hp` a blow of `by` deals: a survival xenomorph's claws strike harder each wave, a zombie's
+   * ZOMBIE_BITE times as hard again.
+   */
   bite(this: Room, by: Player | undefined, hp: number): number {
-    return by?.bot && by.info.team === XENOS && isSurvival(this.rules)
-      ? waveBite(this.wave, hp)
-      : hp;
+    if (!by?.bot || by.info.team !== XENOS || !isSurvival(this.rules)) {
+      return hp;
+    }
+    const n = waveBite(this.wave, hp);
+    return isZombie(by.info) && Number.isFinite(n) ? Math.round(n * ZOMBIE_BITE) : n;
   },
 };

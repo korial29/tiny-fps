@@ -10,6 +10,7 @@ export default {
     // From ahead on his left, level with his head: the crawler round his face.
     head: { orbit: { away: 2.2, fov: 30, deg: 50, eye: 1.7, at: 1.55 } },
   },
+  defaults: ['fp', 'head'],
   scenes: {
     fp: { cams: 'fp', frames: '8', warmup: '1', speed: '0' },
     head: { cams: 'head', frames: '8', warmup: '1', speed: '0' },

@@ -13,6 +13,7 @@ export default {
     // From ahead on its left, a little over it: the legs round the body.
     threeq: orbit(45, 0.9),
   },
+  defaults: ['side', 'threeq'],
   scenes: {
     walk: { cams: 'side', frames: '8', speed: '3' },
     leap: { cams: 'side', frames: '8', speed: '9', set: 'mode:1' },

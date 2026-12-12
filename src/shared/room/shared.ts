@@ -73,7 +73,7 @@ export interface Grave {
   z: number;
   yaw: number;
   of: number;
-  look: Pick<PlayerInfo, 'name' | 'color' | 'body' | 'tone' | 'hair' | 'role'>;
+  look: Pick<PlayerInfo, 'body' | 'tone' | 'hair' | 'role'>;
 }
 
 /** Ticks run at most this many times per timer callback, so a stalled host does not spiral. */

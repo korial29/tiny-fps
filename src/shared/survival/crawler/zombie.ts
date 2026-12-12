@@ -14,7 +14,7 @@ import type { Player } from '../../room/shared';
 import type { Room } from '../../room';
 import { Bot } from '../../bot';
 import { XENOS, XENO_COLOR, XENO_ROT, waveSkill } from '..';
-import { KIND, ZOMBIE_RISE } from './data';
+import { KIND, ZOMBIE_NAME, ZOMBIE_RISE } from './data';
 import { crawlersOf, isCrawler, isZombie } from './kits';
 import { SKILL } from '../../bot/constants';
 
@@ -29,7 +29,7 @@ const zombieOf = (room: Room, id: number): Player | undefined =>
 export const infest = (room: Room, c: Player, v: Player): void => {
   v.state.lost = LIMB.NONE;
   const { x, y, z, yaw } = v.state;
-  const { name, color, body, tone, hair, role } = v.info;
+  const { body, tone, hair, role } = v.info;
   room.harm(c, Infinity);
   Object.assign(c.state, room.lair(c.info.id));
   // Its body leaves no pool of acid (waves.ts sear()).
@@ -43,7 +43,7 @@ export const infest = (room: Room, c: Player, v: Player): void => {
         z,
         yaw,
         of: v.info.id,
-        look: { name, color, body, tone, hair, role },
+        look: { body, tone, hair, role },
       };
 };
 
@@ -72,13 +72,12 @@ const rise = (room: Room, c: Player): void => {
   if (zombieOf(room, g.of)) {
     return;
   }
-  const names = room
-    .players()
-    .filter(p => p !== c)
-    .map(p => p.info.name);
+  // His class and body, the xenomorphs' red and the name Zombie wherever a name shows (the user,
+  // 2026-12-12: not the victim's white, nor his name or the bot's).
   Object.assign(c.info, {
     ...g.look,
-    name: unique(`${g.look.name} (zombie)`, names),
+    name: ZOMBIE_NAME,
+    color: XENO_COLOR,
     kind: KIND.ZOMBIE,
     of: g.of,
   });

@@ -12,7 +12,7 @@ import type { Player } from '../../room/shared';
 import { LIMB, MODE } from '../../types';
 import type { Conn } from '../../types';
 import { ray } from '../../world';
-import { HUMANS, NEUTRAL_COLOR, WAVE_BREAK, XENOS } from '..';
+import { HUMANS, NEUTRAL_COLOR, WAVE_BREAK, XENOS, XENO_COLOR } from '..';
 import {
   CRAWLER_HP,
   FACE_OFF,
@@ -20,6 +20,7 @@ import {
   LATCH_HP,
   LEAP_HP,
   ZOMBIE_HP,
+  ZOMBIE_NAME,
   ZOMBIE_RISE,
   ZOMBIE_SPEED,
 } from './data';
@@ -308,7 +309,9 @@ describe('survival crawlers: the zombie', () => {
     return { r, h, z: c, fell, count };
   };
 
-  it('rises where the victim fell, in his look, slow, in the crawler place', () => {
+  // The user, 2026-12-12: in the xenomorphs' red, not the victim's white, and named Zombie wherever
+  // a name shows (roster, over its head, kill feed), not the victim's name nor the bot's.
+  it('rises where the victim fell, in his class and body, red and named Zombie, slow, in the crawler place', () => {
     const { r, h, z, fell, count } = zombie();
     expect(z.state.down).toBe(0);
     expect(z.info).toMatchObject({
@@ -316,9 +319,11 @@ describe('survival crawlers: the zombie', () => {
       of: h.info.id,
       role: ROLE.NINJA,
       tone: 2,
-      color: NEUTRAL_COLOR,
+      color: XENO_COLOR,
+      name: ZOMBIE_NAME,
       team: XENOS,
     });
+    expect(h.info.color).toBe(NEUTRAL_COLOR);
     expect(Math.hypot(z.state.x - fell.x, z.state.z - fell.z)).toBeLessThan(1);
     expect(r.kit(z)).toMatchObject({ zombie: true, run: ZOMBIE_SPEED, hp: ZOMBIE_HP });
     expect(r.kit(z).run).toBeLessThan(3);

@@ -16,6 +16,7 @@ import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
 import tranquility from './tranquility.mjs';
 import xeno from './xeno.mjs';
+import zombie from './zombie.mjs';
 
 export const TARGETS = {
   astro,
@@ -35,4 +36,5 @@ export const TARGETS = {
   'reload-hunter': reloadHunter,
   crawler,
   latch,
+  zombie,
 };

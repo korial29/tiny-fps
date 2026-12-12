@@ -82,6 +82,9 @@ export const LATCH_HP = 2;
 /** Metres in front of the victim the latched crawler stands while it is on his head. */
 export const LATCH_NEAR = 0.45;
 
+/** A zombie's name in the roster, over its head and in the kill feed (the user, 2026-12-12). */
+export const ZOMBIE_NAME = 'Zombie';
+
 /**
  * Seconds after the latch's kill the body rises as a zombie (the user, 2026-12-12), where it fell;
  * the clients stop drawing the victim's own body then.

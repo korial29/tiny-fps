@@ -13,6 +13,7 @@ import {
   HUNTER_CELL_TICKS,
   HUNTER_LASER_COOL,
   GUN_RELOAD,
+  GUN_TAP,
   NADE_COOL,
   NADE_HOLD,
   HEAT_COOL,
@@ -594,7 +595,8 @@ const act = (
     p.ammo -= p.power;
     p.mag = p.mag! - p.power;
     p.shots = (p.shots + 1) & 255;
-    p.cool = kit.cool;
+    // A plain shot is as fast as the clicks (GUN_TAP); a charged one cools.
+    p.cool = p.power > 1 ? kit.cool : GUN_TAP;
     return STRIKE.SHOT;
   }
   return STRIKE.NONE;

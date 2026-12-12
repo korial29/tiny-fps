@@ -232,7 +232,7 @@ describe('the katana rack through the room', () => {
     m.state(m.cy).x = 0;
     m.state(m.cy).z = 0;
     m.taps(m.cy, 20, FORWARD);
-    expect([m.state(m.cy).blade, m.state(m.cy).shots]).toEqual([true, 2]);
+    expect([m.state(m.cy).blade, m.state(m.cy).shots]).toEqual([true, 10]);
   });
 
   it('is not taken while the end screen shows, and a new match takes it with the rest', () => {

@@ -74,6 +74,9 @@ export class BotState {
   /** Whether it pulled the trigger last tick: the pistol's shot leaves as it lets go. */
   protected pulled = false;
 
+  /** The tick of its last tap of the pistol let through (paced()). */
+  protected tapped = -Infinity;
+
   /** The weapon in hand of a class that has its own (arsenal.ts), and the tick it may take another. */
   protected arm: Arm | undefined;
 

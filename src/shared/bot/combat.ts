@@ -2,7 +2,7 @@ import { holstered } from '../gun/stow';
 import { CUTS } from '../constants/blade';
 import { sideOf } from '../deathmatch';
 import { JUMP_SPEED, RUN_SPEED, STEP_H, TICK_HZ } from '../constants/core';
-import { RING_R } from '../constants/guns';
+import { GUN_COOLDOWN, RING_R } from '../constants/guns';
 import type { Vec3 } from '../nav';
 import { unseen } from '../ninja/clouds';
 import { eyeHeight, floorAt, forward, gravity, norm } from '../physics';
@@ -326,6 +326,22 @@ export class BotCombat extends BotMove {
     }
     // A ninja's bomb wound up is let go at once, a tap: it leaves at NADE_SPEED, as before its
     // throw could be charged (the user, 2026-12-10). Only his bombs wind up with the rifle's slot.
-    return { keys: p.rifled && p.charge ? keys & ~(FIRE | SPECIAL) : keys };
+    return { keys: p.rifled && p.charge ? keys & ~(FIRE | SPECIAL) : this.paced(p, arm, keys) };
+  }
+
+  /**
+   * The keys with the pistol's taps held to one each GUN_COOLDOWN, 4 shots a second: a player's fires
+   * on every click (GUN_TAP; the user, 2026-12-12), and a bot that taps every other tick would
+   * fire 30.
+   */
+  private paced(p: PlayerState, arm: Arm, keys: number): number {
+    if (!arm.taps || !(keys & FIRE)) {
+      return keys;
+    }
+    if (p.cool > 1 || this.ticks - this.tapped <= GUN_COOLDOWN) {
+      return keys & ~FIRE;
+    }
+    this.tapped = this.ticks;
+    return keys;
   }
 }

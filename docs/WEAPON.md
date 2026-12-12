@@ -1358,6 +1358,11 @@ bow and the Hunter's harpoon one-shot kills that sever what they hit.
   step against the brushes and the bodies, so the fast ball goes through no body or thin wall.
   The shoulder cannon keeps the old 80 m lock range (`HUNTER_LASER_RANGE`) and its laser's look
   its old speed.
+- A shot for every click (the user, 2026-12-12): a plain shot, the Hunter's pistol's too, leaves
+  `GUN_TAP` (1 tick) of cooldown in place of 15, so it goes as fast as the player clicks; a charged
+  shot and the burst keep `GUN_COOLDOWN`. `src/client/play/clicks.ts` gives each press and each
+  release a step of its own, so a click shorter than a step is not lost. The damage is unchanged.
+  The bots keep 4 shots a second (`paced()` in `src/shared/bot/combat.ts`).
 - The burst (G): still `BURST` shots half the cooldown apart (8 ticks), then
   `min(15, 2 * cool)`: 15 ticks, the wire's most. Held on G it fires about 5.8 shots a second,
   more than the 4 of held FIRE (before: 8.2 and 8.6).

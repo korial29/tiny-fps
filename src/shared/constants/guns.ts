@@ -23,6 +23,12 @@ export const RAIL_RELOAD = 90;
  */
 export const GUN_COOLDOWN = 15;
 /**
+ * Ticks after a plain shot of the pistol, let go before CHARGE_TAP: every click fires (the user,
+ * 2026-12-12), as fast as the player clicks. 1 lets a press on the very next step through, so the
+ * ceiling is a press and a release, 2 steps. A charged shot and the burst keep GUN_COOLDOWN.
+ */
+export const GUN_TAP = 1;
+/**
  * What a plain shot of the pistol takes, a charged one as many times its shots (the user,
  * 2026-12-10: 2, from 1, with the slower cadence: about the same damage a second, a full charge
  * still puts any unarmoured foe down).

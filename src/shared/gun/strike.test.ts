@@ -7,6 +7,7 @@ import {
   CHARGE_TAP,
   CHARGE_TICKS,
   GUN_COOLDOWN,
+  GUN_TAP,
   GUN_MAG,
   GUN_RELOAD,
   HEAT_COOL,
@@ -37,26 +38,26 @@ it('can punch with weapons in reserve and re-equip the katana afterward', () => 
 });
 
 describe('the trigger', () => {
-  it('fires a tap when it is let go, one ammo, and the next tap once the cooldown is over', () => {
+  it('fires a tap when it is let go, one ammo, and the next tap at once: a shot for every click', () => {
     const p = armed();
     // Pressed: nothing yet, it charges. Let go: the shot.
     expect(go(p, FIRE)).toBe(false);
     expect(p.charge).toBe(1);
     expect(go(p, 0)).toBe(true);
-    expect([p.ammo, p.shots, p.power, p.charge, p.cool]).toEqual([
-      AMMO_MAX - 1,
-      1,
-      1,
-      0,
-      GUN_COOLDOWN,
-    ]);
-    // 4 shots a second, a slow and precise pistol (the user, 2026-12-10: 7 before).
-    expect(GUN_COOLDOWN).toBe(15);
-    // Tapping on, every other step: a press in the cooldown charges nothing, so the next shot is
-    // the first release after it, 16 steps on.
+    expect([p.ammo, p.shots, p.power, p.charge, p.cool]).toEqual([AMMO_MAX - 1, 1, 1, 0, GUN_TAP]);
+    // Tapping on, every other step, the fastest there is: every release fires (the user, 2026-12-12).
     const p2 = armed();
-    expect(taps(p2, 60)).toEqual([1, 17, 33, 49]);
-    expect([p2.ammo, p2.shots]).toEqual([AMMO_MAX - 4, 4]);
+    expect(taps(p2, 20)).toEqual([1, 3, 5, 7, 9, 11, 13, 15, 17, 19]);
+    expect([p2.ammo, p2.shots]).toEqual([AMMO_MAX - 10, 10]);
+  });
+
+  it('cools after a charged shot, not after a plain one', () => {
+    const p = armed();
+    for (let k = 0; k < CHARGE_TICKS; k++) {
+      go(p, FIRE);
+    }
+    expect(go(p, 0)).toBe(true);
+    expect([p.power, p.cool]).toEqual([CHARGE_MAX, GUN_COOLDOWN]);
   });
 
   it('charges while FIRE is held, holds the charge at the top, and fires it once when let go', () => {
@@ -165,7 +166,8 @@ describe('the trigger', () => {
     let last = 0;
     for (let k = 0; k < 90; k++) {
       const before = p.shots;
-      go(p, FORWARD | (k % 2 ? 0 : FIRE));
+      // A click every 8 steps: the battery outlasts the climb.
+      go(p, FORWARD | (k % 8 ? 0 : FIRE));
       modes.add(p.mode);
       if (p.mode === MODE.HANG || p.mode === MODE.CLIMB) {
         busy++;

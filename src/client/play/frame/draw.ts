@@ -5,6 +5,7 @@ import { gather } from '../../render/lights';
 import { STEPS } from '../../hud/loading';
 import { hullHud, titleOf } from '../hudwire';
 import { matchHud } from '../mission';
+import { zombieOf } from '../../survival/crawler/kin';
 import type { Frame, Match } from '../state';
 
 /**
@@ -135,7 +136,15 @@ export const overlay = (s: Match, fr: Frame) => {
     s.names,
     s.ended,
   );
-  drawTags(me, others, pov, rd, world, unnamed);
+  drawTags(
+    me,
+    others,
+    pov,
+    rd,
+    world,
+    unnamed,
+    me && s.parts.fx.outside ? zombieOf(me.id) : undefined,
+  );
 
   s.played ||= ctl.locked();
   // In the game for real: the pointer is the game's and the loading screen is done.

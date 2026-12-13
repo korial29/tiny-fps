@@ -43,7 +43,8 @@ export const createBursts = () => {
             : head
               ? [head[0], head[1] + 0.1, head[2]]
               : [p.x, p.y + eyeHeight(p), p.z];
-        up.set(p.id, { at, latched: !!p.lock });
+        // A zombie's lock is its execution: its crawler bursts with the last blow.
+        up.set(p.id, { at, latched: kind === KIND.CRAWLER && !!p.lock });
       }
       for (const id of up.keys()) {
         if (!seen.has(id)) {

@@ -38,7 +38,7 @@ export const createTags = (
   return {
     tags,
     label,
-    /** Puts each tag over its player, seen from `pov`; `gone` tells one down whose name is not shown (disintegrated by the strike, a fallen xenomorph in survival). */
+    /** Puts each tag over its player, seen from `pov`; `gone` tells one down whose name is not shown (disintegrated by the strike, a fallen xenomorph in survival); `own` is the zombie of his own body as he watches it from outside (victim/death.ts): no name over it, it would run into the count and the wave at the top (the user, 2026-12-13). */
     frame(
       me: PlayerState | undefined,
       others: PlayerState[],
@@ -46,6 +46,7 @@ export const createTags = (
       rd: Renderer | undefined,
       world: ReturnType<typeof build>,
       gone: (id: number) => boolean,
+      own?: number,
     ) {
       const seen = new Set<number>();
       for (const p of others) {
@@ -53,7 +54,7 @@ export const createTags = (
         // Behind a wall the tag would give the player away.
         // Nor is the tag of one `gone` shown.
         const at =
-          me && !(p.down && gone(p.id)) && !hidden(world, pov, top)
+          me && p.id !== own && !(p.down && gone(p.id)) && !hidden(world, pov, top)
             ? rd?.project(...top)
             : undefined;
         const el = tag(p.id);

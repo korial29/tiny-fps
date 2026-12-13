@@ -33,4 +33,14 @@ describe('crawler bursts', () => {
     expect(at).toHaveLength(2);
     setKin([]);
   });
+
+  it('bursts the one on a zombie executed, whose lock is no latch', () => {
+    setKin([{ id: 2, kind: KIND.ZOMBIE, of: 5 } as PlayerInfo]);
+    const b = createBursts();
+    const at: Vec3[] = [];
+    b.frame([st(2, { lock: 1, exec: 2 })], new Map(), a => at.push(a));
+    b.frame([st(2, { down: 9 })], new Map(), a => at.push(a));
+    expect(at).toHaveLength(1);
+    setKin([]);
+  });
 });

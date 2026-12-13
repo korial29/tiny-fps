@@ -4,7 +4,9 @@ import { touches } from '../ctf';
 import { ashore, locate, navOf, path } from '../nav';
 import type { Vec3 } from '../nav';
 import { unseen } from '../ninja/clouds';
+import { GRAB_MAX } from '../constants/movement';
 import { eyeHeight, floorAt, norm } from '../physics';
+import { surface } from '../physics/control';
 import { aimedAt } from '../survival/crawler/body';
 import { FLAG, MODE } from '../types';
 import type { FlagState, PlayerState } from '../types';
@@ -14,10 +16,12 @@ import { BotCombat } from './combat';
 import {
   ARM,
   BOON,
+  DRIFT,
   FLAG_WAIT,
   FLAK_FLAG,
   FLAK_OFF,
   FLAK_WAY,
+  GIVE_UP,
   HOVER,
   HUNT,
   HUNT_Y,
@@ -38,6 +42,9 @@ export class BotGoal extends BotCombat {
   protected sought: Vec3 | undefined;
 
   protected waived = new Set<Vec3>();
+
+  /** Where the enemy was that its way ended in the water under (plan()), and the tick it may go for him again. */
+  protected beyond: { at: Vec3; till: number } | undefined;
 
   /**
    * Whether the flak rack at `rack` lies on the attacker's way (the user, 2026-12-01: its detours
@@ -189,10 +196,16 @@ export class BotGoal extends BotCombat {
   /**
    * Whether it can strike an enemy where he is: only the xenomorph's hands are free afloat (gun.ts).
    * Two ninjas or Hunters who met in Landfall's lagoon swam at each other for the rest of the match,
-   * neither able to strike (#795): a swimmer is left to them who shoot him from the shore.
+   * neither able to strike (#795): a swimmer is left to them who shoot him from the shore. So is,
+   * for GIVE_UP, one on a top whose way ends in the water under it (`beyond`).
    */
   protected strikes(s: Sight, o: Seen): boolean {
-    return !!s.kit?.xeno || o.state.mode !== MODE.SWIM;
+    if (s.kit?.xeno) {
+      return true;
+    }
+    const { x, z, mode } = o.state;
+    const { at: up, till } = this.beyond ?? { at: [0, 0, 0], till: 0 };
+    return mode !== MODE.SWIM && (this.ticks >= till || flat(x, z, up[0], up[2]) >= DRIFT);
   }
 
   /**
@@ -498,6 +511,12 @@ export class BotGoal extends BotCombat {
       this.rackSteps ??
       (out ? [{ to: out }, ...path(nav, w, out, goal, prefer)] : path(nav, w, at(p), goal, prefer));
     this.rackSteps = undefined;
+    // A way that ends in deep water under a top too high to pull itself onto leads nowhere, and round
+    // the column for ever: an enemy up there is left alone (strikes()).
+    const end = this.steps.at(-1)!.to;
+    if (w.def.water !== undefined && end[1] <= surface(w) && goal[1] > end[1] + GRAB_MAX) {
+      this.beyond = { at: goal, till: this.ticks + GIVE_UP };
+    }
     // A dead end of the mesh (a ledge it came down on): the way stops where it stands, so it makes
     // straight for the goal as a body off the mesh does, off a drop that does not hurt.
     const [x, , z] = this.steps[0].to;

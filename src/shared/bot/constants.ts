@@ -133,6 +133,8 @@ export const MEND_KEEP = 2;
  */
 export const BOON = 45;
 export const HELP = 40;
+/** Ticks a bot leaves alone an enemy on a top it has no way up to from the water (a column in Landfall's lagoon). */
+export const GIVE_UP = 20 * TICK_HZ;
 
 /** Metres round its flag a guard walks, the points of its round, and the ticks it stands at one. */
 export const ROUND = 5;

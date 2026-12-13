@@ -41,8 +41,16 @@ const body = (id: number, team: number, kit: Kit, [x, y, z]: Vec3): PlayerState 
 };
 
 /** Seconds a bot alone takes from `at` to the beach, at most `secs`. */
-const ashore = (id: number, team: number, kit: Kit, at: Vec3, secs: number): number => {
+const ashore = (
+  id: number,
+  team: number,
+  kit: Kit,
+  at: Vec3,
+  secs: number,
+  mode?: number,
+): number => {
   const state = body(id, team, kit, at);
+  state.mode = mode ?? state.mode;
   const bot = new Bot(id);
   const me = { id, team, state };
   let k = 0;
@@ -103,6 +111,41 @@ describe('LANDFALL, a bot fallen into the lagoon', () => {
     }
   });
 
+  it('creeps out from under the wreck’s flank, where a swimmer comes ashore with no room to stand', () => {
+    for (const [x, z] of [
+      [19.08, 119.35],
+      [20.54, 118.79],
+      [19.56, 130.65],
+      [18.81, 130.65],
+    ]) {
+      const at: Vec3 = [x, ground(world, x, z), z];
+      expect(clear(world, x, z, at[1] + STEP_H, at[1] + PLAYER_H)).toBe(false);
+      for (const [, role] of CLASSES) {
+        for (const team of [0, 1]) {
+          expect(ashore(1, team, KITS[role], at, 20, MODE.CROUCH)).toBeLessThan(20);
+        }
+      }
+    }
+  });
+
+  it('does not float for good under an enemy on a column it has no way up', () => {
+    const [x, y, z] = BEACH.plates![0];
+    for (const [, role] of CLASSES) {
+      const state = body(1, 0, KITS[role], [x + 6, LEVEL, z]);
+      const foe = { id: 2, team: 1, state: body(2, 1, KITS[ROLE.XENO], [x, y, z]) };
+      const bot = new Bot(1);
+      const me = { id: 1, team: 0, state };
+      let k = 0;
+      for (; k < 30 * TICK_HZ && state.x < SHORE; k++) {
+        const i = bot.think({
+          ...{ me, others: [foe], flags: [home, home], world, kit: KITS[role], solo: true },
+        });
+        move(state, { ...i, seq: k & 0xffff }, world, 0, [], KITS[role]);
+      }
+      expect(k / TICK_HZ).toBeLessThan(30);
+    }
+  });
+
   for (const solo of [false, true]) {
     it(`leaves an enemy it cannot strike afloat and swims on, in ${solo ? 'deathmatch' : 'capture the flag'}`, () => {
       for (const [a, b] of [
@@ -115,13 +158,13 @@ describe('LANDFALL, a bot fallen into the lagoon', () => {
           team,
           kit: KITS[role],
           state: body(team + 1, team, KITS[role], [4, LEVEL, 60 + 8 * team]),
-          bot: new Bot(team + 1),
+          mind: new Bot(team + 1),
           /** Whether it has come out on the waded bed or the sand. */
           out: false,
         }));
         for (let k = 0; k < 20 * TICK_HZ; k++) {
           const inputs = two.map(me =>
-            me.bot.think({
+            me.mind.think({
               me,
               others: two.filter(o => o !== me),
               flags: [home, home],

@@ -18,6 +18,7 @@ import type { Struck } from './impact';
 import type { Blade } from './types';
 import type { firsts } from '../gun/reload';
 import { arms } from '../weapons/kit';
+import { createLeapCries } from '../survival/crawler/cry';
 
 export type CombatAudio = Pick<Audio, 'play'> & Partial<Pick<Audio, 'loop'>>;
 export type CombatHud = Pick<Hud, 'vitals' | 'dry' | 'hit' | 'down' | 'banner'>;
@@ -73,6 +74,8 @@ export interface CombatState {
   gun: (p: PlayerState) => Vec3;
   /** Whether the weapon in a player's hand has just come to it for the first time (firsts()). */
   fresh: ReturnType<typeof firsts>;
+  /** The survival crawlers' cries as they leap (survival/crawler/cry.ts). */
+  leaps: ReturnType<typeof createLeapCries>;
   /** The own player after each live step that fired, since the last frame, and how many balls it threw. */
   pending: PlayerState[];
   thrown: number[];
@@ -179,6 +182,7 @@ export const createState = (
     throwCue,
     gun,
     fresh: arms.firsts(),
+    leaps: createLeapCries(audio),
     pending: [],
     climb: climb(),
     volley: series(),

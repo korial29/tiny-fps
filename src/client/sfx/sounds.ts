@@ -292,4 +292,6 @@ export const SOUND = {
   TESLA_SNAP: 150,
   TESLA_CLACK: 151,
   TESLA_TAIL: 152,
+  /** A survival crawler's cry as it leaps at a face (cry/; the user, 2026-12-13): one of three variants. */
+  CRAWLER_LEAP: 153,
 } as const;

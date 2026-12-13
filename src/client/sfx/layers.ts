@@ -32,4 +32,6 @@ export const LAYERS: Voice[][] = [
   ...STEPS,
   ...IMPACTS,
   ...TESLA,
+  // CRAWLER_LEAP: a voice of its own, leapCry() (cry/); render() never reads this.
+  [],
 ];

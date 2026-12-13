@@ -8,8 +8,10 @@ import { RATE } from './synth';
 import { SOUND } from './sounds';
 import { anthem } from './anthem';
 import { limiter } from './limiter';
+import { admit, carry } from './presence';
 import { seam } from './voices';
 import type { Air } from './air';
+import type { Playing } from './presence';
 import type { Voice } from './synth';
 import { CAST } from '../voice/cast';
 import { CLIPS } from '../voice/clips';
@@ -86,8 +88,6 @@ export const db = (g: number) => 20 * Math.log10(g);
 const CRY = 16;
 /** Seconds between two of them: at least, and as much more at most. */
 const CRIES = [5, 9];
-/** Sounds playing at once: past it the quietest goes. */
-const VOICES = 24;
 export const MUSIC = 0.5;
 /**
  * The mix (the user, 2026-11-20, by ear in the menu's Audio panel): a bus per group of sounds, its
@@ -106,6 +106,8 @@ export const LOUD: Record<number, number> = {
   [SOUND.FLAK_BUCK]: 5,
   // The rocket launcher's explosion carries: over the guns, under the flak shotgun's blasts.
   [SOUND.ROCKET_BLAST]: 3,
+  // A crawler's leap cry over the other voices, to cut through gunfire (the user, 2026-12-13).
+  [SOUND.CRAWLER_LEAP]: 6,
 };
 export const GROUP =
   '111111111155552022225522222222222222222233344333333333005533002200120120002000' +
@@ -137,7 +139,9 @@ export const GROUP =
   // The impacts of a shot on the world's materials, with the weapons.
   '222222' +
   // The Tesla gun's crack, snarl, snap, clack and tail, with the weapons.
-  '22222';
+  '22222' +
+  // CRAWLER_LEAP: a crawler's leap cry, with the voices.
+  '0';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};
 /** Sets bus `i` to `db` live, and keeps the mix for the next visit; none, the mix as made. */
@@ -252,7 +256,7 @@ export const createAudio = (
   /** Indexed by sound id; empty until unlock. */
   const bufs: AudioBuffer[] = [];
   let started = false;
-  const voices = new Set<{ vol: number; src: AudioBufferSourceNode }>();
+  const voices = new Set<Playing>();
   let eye: Vec3 = [0, 0, 0];
   let yaw = 0;
   let muted = false;
@@ -368,8 +372,9 @@ export const createAudio = (
     clip?: readonly [number, number],
     radio = false,
     mimic = false,
+    id?: number,
   ): boolean => {
-    const loud = gain(radio ? level + RADIO : level);
+    let loud = gain(radio ? level + RADIO : level);
     /** What reaches the listener, for the voices' priority: the panner's own fall with distance. */
     let vol = loud;
     let p: PannerNode | undefined;
@@ -379,7 +384,8 @@ export const createAudio = (
       if (d > RANGE) {
         return false;
       }
-      vol *= NEAR / Math.max(d, NEAR);
+      loud *= id === undefined ? 1 : gain(carry(id, d, NEAR));
+      vol = (loud * NEAR) / Math.max(d, NEAR);
       // Placed round a listener at the origin looking down -z: its right (cos yaw, -sin yaw) on x,
       // its ahead (-sin yaw, -cos yaw) on -z.
       const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
@@ -389,16 +395,8 @@ export const createAudio = (
       p.maxDistance = RANGE;
       p.setPosition(dx * c - dz * s, dy, dx * s + dz * c);
     }
-    if (!b || !vol) {
+    if (!b || !vol || !admit(voices, vol, id)) {
       return false;
-    }
-    if (voices.size >= VOICES) {
-      const q = [...voices].reduce((a, v) => (v.vol < a.vol ? v : a));
-      if (q.vol >= vol) {
-        return false;
-      }
-      q.src.stop();
-      voices.delete(q);
     }
     const src = source(b);
     src.playbackRate.value = rate;
@@ -462,7 +460,7 @@ export const createAudio = (
       at0 = t + pre;
     }
     (p ? head.connect(p) : head).connect(out(master, loud));
-    const v = { vol, src };
+    const v = { id, vol, src };
     voices.add(v);
     src.onended = () => voices.delete(v);
     if (clip) {
@@ -526,7 +524,7 @@ export const createAudio = (
       }
     },
     play(id, at, db = 0, rate = 1, radio = false) {
-      emit(bufs[id], at, db + level(id), rate, undefined, radio);
+      emit(bufs[id], at, db + level(id), rate, undefined, radio, false, id);
     },
     say(id) {
       if (speech && lines.length < 2 && !lines.includes(id)) {

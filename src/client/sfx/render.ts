@@ -1,5 +1,6 @@
 import { CRIES, radio, scream } from './voices';
 import { LAYERS } from './layers';
+import { leapCry } from './cry/render';
 import { RATE, synth } from './synth';
 import type { Voice } from './synth';
 import { SOUND } from './sounds';
@@ -34,6 +35,9 @@ export const render = (id: number, layers: Voice[][] = LAYERS): Float32Array => 
   }
   if (layers == LAYERS && id == SOUND.STATIC) {
     return radio();
+  }
+  if (layers == LAYERS && id == SOUND.CRAWLER_LEAP) {
+    return leapCry();
   }
   const voices = layers[id].map(
     (v, i) => [synth(v, id * 9 + i), Math.round((v[11] ?? 0) * RATE)] as const,

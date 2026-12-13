@@ -95,6 +95,46 @@ describe("the latch on the Hunter's head", () => {
   });
 });
 
+// The user, 2026-12-12: too small in a match.
+describe('the size of the crawler', () => {
+  it('stands 0.45 m tall on its feet', () => {
+    const v: number[] = [];
+    crawler(v, { ...at(0, 0), id: 46 }, 2);
+    const { top, low } = span(v);
+    expect(top).toBeCloseTo(0.45, 1.5);
+    expect(Math.abs(low)).toBeLessThan(0.005);
+  });
+
+  it('keeps its feet put on the ground as it runs', () => {
+    let last: number[] = [];
+    let [bearing, slide] = [0, 0];
+    for (let i = 0; i < 40; i++) {
+      const v: number[] = [];
+      // 9 m/s at 60 frames a second.
+      crawler(v, { ...at(0, -0.15 * i), id: 47 }, 1, undefined, false, i / 60);
+      for (let k = 0; i > 3 && k < v.length; k += STRIDE) {
+        if (v[k + 1] < 0.004 && last[k + 1] < 0.004) {
+          bearing++;
+          slide = Math.max(slide, Math.abs(v[k + 2] - last[k + 2]));
+        }
+      }
+      last = v;
+    }
+    expect(bearing).toBeGreaterThan(100);
+    expect(slide).toBeLessThan(0.001);
+  });
+
+  it('draws in from its size in the leap to the head as it lands', () => {
+    const tall = (ticks: number) => {
+      const v: number[] = [];
+      crawler(v, { ...at(0, 0), lock: GLORY_TICKS - ticks }, 1, headOf(at(0, 0)));
+      const { top, low } = span(v);
+      return top - low;
+    };
+    expect(tall(0)).toBeGreaterThan(tall(30) * 1.2);
+  });
+});
+
 describe('the detail of the crawler', () => {
   it('keeps its vertices on the ground and latched, by level', () => {
     const count = (lod: number, held: boolean) => {

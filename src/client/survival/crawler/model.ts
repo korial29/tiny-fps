@@ -9,6 +9,7 @@ import { basis } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import {
+  BEAR,
   BELLY,
   BELLY_EGG,
   BOB,
@@ -18,6 +19,7 @@ import {
   HIPS,
   HOOK,
   HUSK_H,
+  HUSK_K,
   JOINTS,
   LEAP_BACK,
   LEAP_FRONT,
@@ -30,10 +32,13 @@ import {
   PLATE_K,
   PLATE_TILT,
   PLATE_UP,
+  REST_S,
+  RUN_IN,
   SEGMENTS,
   SINEW,
   STRIDE,
   SWELL,
+  SWING,
   TAIL_CURL,
   TAIL_FLY,
   TAIL_LEN,
@@ -57,18 +62,46 @@ const TAIL_RS = Array.from(
 /** A leg's joints and their radii far off. */
 const [FAR_LEG, FAR_RADII] = [FAR_JOINTS.map(j => JOINTS[j]), FAR_JOINTS.map(j => LEG_R[j])];
 
+/** `phase` of the step cycle (0 to 1), `go` how far into its run it is (0 at rest), at `now` s. */
+interface Gait {
+  x: number;
+  z: number;
+  phase: number;
+  go: number;
+  now: number;
+}
 /** Each crawler's last place and the phase of its step cycle, which its way along the ground turns. */
-const gaits = new Map<number, { x: number; z: number; phase: number }>();
+const gaits = new Map<number, Gait>();
 
-/** The phase of the step cycle of `p`, moved on by the ground it covered since the last frame. */
-export const stride = (p: PlayerState): number => {
-  const g = gaits.get(p.id) ?? { x: p.x, z: p.z, phase: 0 };
+/**
+ * The step cycle of `p`, moved on by the ground it covered since the last frame; standing, its feet
+ * come to rest on the ground.
+ */
+const stride = (p: PlayerState, now: number): Gait => {
+  const g = gaits.get(p.id) ?? { x: p.x, z: p.z, phase: 0, go: 0, now };
   const d = Math.hypot(p.x - g.x, p.z - g.z);
   // A jump of more than a metre is a respawn or a lair, not a step.
-  g.phase = (g.phase + (d < 1 ? (d / STRIDE) * 2 * Math.PI : 0)) % (2 * Math.PI);
+  g.phase = (g.phase + (d < 1 ? d / STRIDE : 0)) % 1;
+  g.go =
+    d > 1e-3
+      ? Math.min(1, g.go + d / RUN_IN)
+      : Math.max(0, g.go - Math.max(0, now - g.now) / REST_S);
+  g.now = now;
   [g.x, g.z] = [p.x, p.z];
   gaits.set(p.id, g);
-  return g.phase;
+  return g;
+};
+
+/**
+ * A foot's way at `c` (0 to 1) of its cycle, metres: [ahead, up]. It bears first, going back as fast
+ * as the ground does, then swings forward in the air.
+ */
+const footOf = (c: number): [number, number] => {
+  if (c < BEAR) {
+    return [SWING * (1 - (2 * c) / BEAR), 0];
+  }
+  const a = (Math.PI * (c - BEAR)) / (1 - BEAR);
+  return [-SWING * Math.cos(a), LIFT * Math.sin(a)];
 };
 
 /** Its body: the segments under their plates, the wet belly, the lip, the ribbed tail. */
@@ -90,7 +123,7 @@ const body = (v: Out, lod: number, F: Frame, phase: number, flying: boolean) => 
     const t = i / TAIL_N;
     return pt(F, [sway * Math.sin(t * 3) * t, 0.01 + curl * t * t, TAIL_Z - len * t]);
   });
-  limb(v, lod, tail, TAIL_RS, 1, FLESH, lod ? PLATE : undefined);
+  limb(v, lod, tail, TAIL_RS, F.k, FLESH, lod ? PLATE : undefined);
 };
 
 /**
@@ -113,15 +146,17 @@ export const crawler = (
   }
   const [r, u, f] = basis(p.yaw, 0);
   const flying = !ride && p.mode === MODE.AIR;
-  const phase = ride ? 0 : stride(p);
+  const { phase, go } = ride ? { phase: 0, go: 0 } : stride(p, now);
+  const turn = 2 * Math.PI * phase;
+  const size = ride ? 1 : HUSK_K;
   // On a zombie's head with no head given, on top of it; else over its feet, bobbing with the step.
-  const bob = flying ? 0 : BOB * Math.sin(2 * phase);
+  const bob = flying ? 0 : BOB * go * Math.sin(2 * turn);
   const base = ride ? p.y + eyeHeight(p) + 0.18 : p.y;
-  const F: Frame = { o: [p.x, base + HUSK_H + bob, p.z], r, u, f, k: 1 };
-  body(v, lod, F, phase, flying);
+  const F: Frame = { o: [p.x, base + (HUSK_H + bob) * size, p.z], r, u, f, k: size };
+  body(v, lod, F, turn, flying);
   // Thin: a level coarser than the body; far off thicker, and their joints' rings only close.
   const thin = Math.max(0, lod - 1);
-  const k = lod ? 1 : FAR_K;
+  const k = size * (lod ? 1 : FAR_K);
   const ribs = lod > 1 ? SINEW : undefined;
   const [joints, radii] = lod ? [JOINTS, LEG_R] : [FAR_LEG, FAR_RADII];
   for (let leg = 0; leg < 8; leg++) {
@@ -140,10 +175,9 @@ export const crawler = (
     } else {
       // Two sets of four, each leg's neighbours in the other, swing forward in the air and push
       // back on the ground in turn.
-      const step = phase + ((pair + (side > 0 ? 0 : 1)) % 2) * Math.PI;
-      // Evenly to and fro (a triangle wave), at the ground's own pace while it bears.
-      z += (STRIDE / 4) * (2 / Math.PI) * Math.asin(Math.sin(step));
-      y += LIFT * Math.max(0, Math.cos(step));
+      const [ahead, up] = footOf((phase + ((pair + (side > 0 ? 0 : 1)) % 2) / 2) % 1);
+      z += (go * ahead) / size;
+      y += (go * up) / size;
     }
     const hip = pt(F, [side * hx, hy, hz]);
     const foot = pt(F, [x, y, z]);
@@ -151,7 +185,9 @@ export const crawler = (
     const knee = flying ? LEAP_KNEE : 1;
     const pts = joints.map(
       ([t, h, e]) =>
-        [0, 1, 2].map(i => hip[i] + (foot[i] - hip[i]) * t + u[i] * h * knee + out[i] * e) as Vec3,
+        [0, 1, 2].map(
+          i => hip[i] + (foot[i] - hip[i]) * t + (u[i] * h * knee + out[i] * e) * size,
+        ) as Vec3,
     );
     limb(v, thin, pts, radii, k, FLESH, ribs, SWELL, lod ? HOOK : 2, SINEW);
   }

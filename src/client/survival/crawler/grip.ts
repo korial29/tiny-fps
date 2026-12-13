@@ -31,6 +31,8 @@ import {
   GRIP_SLAM,
   GRIP_SQUEEZE,
   GRIP_THROB,
+  HUSK_K,
+  LAND_S,
   LEGS,
   LEG_AT,
   LEG_LIFT,
@@ -260,6 +262,7 @@ export const grip = (
   ride = false,
 ): void => {
   frame(head);
+  const from = v.length;
   const s = ride ? LOCK_S : t * LOCK_S;
   // The slam: from GRIP_FROM out, onto the face.
   const ease = 1 - (1 - clamp(s / GRIP_SLAM)) ** 3;
@@ -318,4 +321,16 @@ export const grip = (
     world(surf(a * Math.max(0.1, w), y, lift + (1 - Math.min(1, w)) * 0.04, out, N)),
   );
   limb(v, lod, tail, TAIL_RS, K * FIT.size, FLESH, lod ? PLATE : undefined);
+  // It lands at its size in the leap and draws in to the head's, about its belly on the face.
+  const landed = clamp(s / LAND_S);
+  if (landed < 1) {
+    const k = HUSK_K + (1 - HUSK_K) * landed * landed * (3 - 2 * landed);
+    const mid = world(surf(0, FACE_SEGS[1][0], 0, out, N));
+    const a = room(v, 0);
+    for (let i = from; i < v.length; i += STRIDE) {
+      for (let j = 0; j < 3; j++) {
+        a[i + j] = mid[j] + (a[i + j] - mid[j]) * k;
+      }
+    }
+  }
 };

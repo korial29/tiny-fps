@@ -25,6 +25,7 @@ model time against tool time, tool calls). Append a row after each run; keep
 | 2026-12-12 | Crawler victim struggle (recoil, hands on it, wrench, stumble, down on one knee) on every role; zombie Hunter talons on his baked hands | sculptor opus medium (resumed) | opus / medium | about 15M in, 90k out (about 130 calls; agent-cost.py did not list this run) | 45 min | 2 | ? |
 | 2026-12-12 | Crawler design proposals: three code blockouts (husk, palm, tick) behind a scratch DESIGN flag in a scratch worktree, turntable, walk, leap and latch sheets beside the stand-in | sculptor opus alone | opus / low | not measured | not measured | 2 | ? |
 | 2026-12-12 | Husk crawler wired in (walk, leap, latch, rider), the Hunter's own head profile, lazy chunk fix | sculptor opus alone (resumed) | opus / low | not measured | not measured | 4 | ? |
+| 2026-12-13 | Husk 1.5 times bigger on the ground and in the leap, longer legs, feet that stay put, shrinking onto the head as it lands | sculptor opus alone (resumed) | opus / low | not measured | not measured | 1 | ? |
 | 2026-12-12 | Zombie rise in three phases (still, convulsions with the talons growing, push-up and get-up) | sculptor opus medium (resumed) | opus / medium | not measured | not measured | 3 | ? |
 
 Findings so far: medium effort matched high at 40 % of the tokens on the

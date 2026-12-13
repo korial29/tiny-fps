@@ -16,7 +16,13 @@ export const BELLY = [0.66, 0.42, 0.37];
  * under a plate PLATE_K of its size, PLATE_UP of its height up, its back rim raised by PLATE_TILT
  * radians over the next one, as shingles.
  */
-export const HUSK_H = 0.13;
+export const HUSK_H = 0.15;
+/**
+ * How much larger it is drawn on the ground and in a leap than these numbers (the user, 2026-12-12:
+ * too small in a match): 0.45 m tall, its feet 1 m apart. On a head (grip.ts) it keeps the head's
+ * size; it shrinks to it over the first LAND_S seconds of the latch.
+ */
+export const [HUSK_K, LAND_S] = [1.5, 0.3];
 export const SEGMENTS = [
   [0.14, 0.055, 0.038, 0.048],
   [0.08, 0.071, 0.047, 0.045],
@@ -33,7 +39,7 @@ export const LIP = [0.185, 0.022, 0.012, 0.02];
  * (on the ground, in a leap), its sway each way with the step, its radius root to tip; TAIL_N
  * pieces, a rib at each joint.
  */
-export const [TAIL_Z, TAIL_LEN, TAIL_CURL, TAIL_FLY, TAIL_SWAY] = [-0.12, 0.28, 0.14, 0.02, 0.05];
+export const [TAIL_Z, TAIL_LEN, TAIL_CURL, TAIL_FLY, TAIL_SWAY] = [-0.12, 0.28, 0.125, 0.02, 0.05];
 export const [TAIL_R, TAIL_TIP, TAIL_N] = [0.032, 0.008, 6];
 /**
  * Its legs, a pair to each of the four front segments: each hip [across, up, z] of the right one
@@ -45,7 +51,7 @@ export const HIPS = [
   [0.068, -0.005, -0.02, 110],
   [0.058, -0.005, -0.075, 145],
 ];
-export const LEG_OUT = 0.22;
+export const LEG_OUT = 0.275;
 /**
  * A leg's joints hip to claw, each [share of the way to the foot, height over that line, out past
  * it]: the coxa, the knee high, the ankle out over the foot, then the claw (from HOOK on, dark),
@@ -53,10 +59,10 @@ export const LEG_OUT = 0.22;
  */
 export const JOINTS = [
   [0, 0, 0],
-  [0.12, 0.04, 0],
-  [0.5, 0.16, 0],
-  [0.95, 0.085, 0.035],
-  [1, 0.035, 0.035],
+  [0.12, 0.05, 0],
+  [0.5, 0.215, 0],
+  [0.95, 0.1, 0.04],
+  [1, 0.04, 0.04],
   [1, 0, 0],
 ];
 export const HOOK = 3;
@@ -67,20 +73,24 @@ export const FAR_JOINTS = [0, 2, 3, 5];
  * far off (lod 0) FAR_K thicker, not to shimmer to nothing.
  */
 export const LEG_R = [0.013, 0.016, 0.0125, 0.0085, 0.006, 0.0015];
-export const [SWELL, FAR_K] = [1.15, 1.6];
+export const [SWELL, FAR_K] = [1.15, 1.3];
 /**
- * Metres along the ground a full step cycle takes and how high a foot lifts. A foot swings a quarter
- * of the cycle each way, so it stays put on the ground while it bears.
+ * Its run (it goes 1.5 times a man's pace), metres as drawn: how far a foot swings each way, the
+ * share of the step cycle it bears, and how high it lifts in the rest. A cycle takes STRIDE along
+ * the ground, the swing there over that share, so a foot stays put while it bears.
  */
-export const [STRIDE, LIFT] = [0.45, 0.07];
-/** Its body's bob with the step, metres. */
+export const [SWING, BEAR, LIFT] = [0.2, 0.4, 0.1];
+export const STRIDE = (2 * SWING) / BEAR;
+/** The metres over which it gets into its run, and the seconds its feet take to come to rest. */
+export const [RUN_IN, REST_S] = [0.15, 0.18];
+/** Its body's bob with the step, metres before HUSK_K. */
 export const BOB = 0.008;
 /**
  * In a leap, the front pairs' feet ahead [out share, up, ahead share of LEG_OUT], the back ones
  * trailing [out share, down share of HUSK_H, behind share]; the knees LEAP_KNEE as high, the legs
  * stretched out.
  */
-export const LEAP_FRONT = [0.55, 0.2, 1.8];
+export const LEAP_FRONT = [0.55, 0.2, 1.7];
 export const LEAP_BACK = [0.7, 0.5, 0.9];
 export const LEAP_KNEE = 0.35;
 

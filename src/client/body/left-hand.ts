@@ -25,7 +25,7 @@ import {
   shrug,
   twist,
 } from './reach';
-import { kin, pistolSwaps } from './reload-view';
+import { kin, pistolSwaps, rifleSwaps } from './reload-view';
 import { rotate, wield } from './wield';
 import type { BodyState } from './state';
 import {
@@ -64,7 +64,7 @@ export type Solved = ReturnType<typeof solve>;
 export interface Pat {
   w: number;
   tap: number;
-  /** How free the left hand is for the pistol's swap, posed later (swapHand()). */
+  /** How free the left hand is for the pistol's or the rifle's swap, posed later (swapHand()). */
   free: number;
 }
 
@@ -183,8 +183,8 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
   // off the top and screws the new one on.
   const sp = st.me ? swapOf(st.me, kin(st)) : -1;
   const rail = !!st.me?.railed;
-  if (sd < 0 && sp >= 0 && pistolSwaps(st)) {
-    // The pistol's swap has its own hand, once the right one has the gun (swap-hand.ts).
+  if (sd < 0 && sp >= 0 && (pistolSwaps(st) || rifleSwaps(st))) {
+    // The pistol's and the rifle's swaps have their own hand, once the right one has the gun (swap-hand.ts).
     st.carried = undefined;
     st.pointing = 0;
     pat.free = st.w.gun * free;

@@ -722,8 +722,16 @@ Rule / Detail
   a red splash and red light (`burst(at, true)`; finer since 2026-11-28, see
   below), and the splash sound louder and lower (gain 1.3, rate 0.6).
   `balls.frame()` gives each burst with its ball's power.
-- Cell: Swapped like the others (`RIFLE_RELOAD` 96 ticks). An ammo pack gives
+- Cell: Swapped in `RIFLE_RELOAD` ticks (96, 1.6 s). An ammo pack gives
   the rifle `RIFLE_CLIP` rounds too.
+- Swap (the user, 2026-12-12, after a reference video; no lever): `RIFLE_STEPS`
+  and `RIFLE_SLAP` (`gun/data/reload.ts`) hold its moments. The rifle swings up,
+  its well to the left (`RIFLE_KEYS`, `body/data/rifle.ts`; seen by others,
+  `CRADLE_KEYS`, `soldier/data/carry.ts`); the left hand pulls the old cell out
+  (`pulling()`, `soldier/pouch.ts`) and throws it down, brings a new one, slaps
+  it home with its flat palm, and goes straight back to the handguard. The
+  Hunter's disc and the ninja's bombs, which borrow `rifled`, have none of it.
+  `npm run shots -- --target reload-rifle --frames 108 --warmup 57` shows it.
 - Wire: `rifle` (+1) and `clip` u8 after `reload`, `rifled` and `inRifle` in
   bits 3 and 4 of `railing`: 60 bytes a player; keys 14 bits.
 - Model: `rifle()` (`client/gun/rifle.ts`): one body in olive gunmetal from the

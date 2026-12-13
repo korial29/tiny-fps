@@ -37,8 +37,8 @@ import { chargeOf, reloadOf } from '../ninja/eased';
 import { bombIn, THROWN, hookIn } from '../ninja/wind';
 import { add, basis } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { feeding, fetched, pouchAt } from './pouch';
-import { FED } from './data/pouch';
+import { fetched, handling, pouchAt, seatAt } from './pouch';
+import { FED, HANDLED } from './data/pouch';
 import { JOINT as J, RESTS, axis, mul, rest, skeletonOf, slerp, solve } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { FLINCH, lifted } from './animate';
@@ -273,8 +273,8 @@ export const stance = (r: Runner) => {
   const harpoon = r.look?.role === ROLE.HUNTER && !p.sided;
   const sp = swapOf(p, harpoon || r.look?.role === ROLE.NINJA);
   const steps = harpoon ? CELL_STEPS : stepsOf(kindOf(p));
-  const feeds = steps === PISTOL_STEPS;
-  const raised = feeds && r.look?.role !== ROLE.NINJA ? raising(sp) : 0;
+  const feeds = steps !== CELL_STEPS;
+  const raised = steps === PISTOL_STEPS && r.look?.role !== ROLE.NINJA ? raising(sp) : 0;
   let s = solve(pose);
   if (p.wield && !busy) {
     // The gait's pose, whose arms a bump's stagger flings out (below).
@@ -455,15 +455,18 @@ export const stance = (r: Runner) => {
   const w =
     busy || p.wield || p.railed || sp < 0 || r.look?.role === ROLE.NINJA
       ? 0
-      : ease(fl ? span(sp, FLAK_STEPS.drop, FLAK_STEPS.open) : span(sp, 0.12, 0.2)) *
-        (fl
-          ? 1 - ease(span(sp, FLAK_STEPS.home + 0.04, FLAK_STEPS.shut))
-          : 1 -
-            ease(
-              feeds
-                ? span(sp, steps.home + FED.gone[0], steps.home + FED.gone[1])
-                : span(sp, BROUGHT - 0.03, BROUGHT),
-            ));
+      : HANDLED[kindOf(p)] && feeds
+        ? ease(span(sp, HANDLED[kindOf(p)][0][0], HANDLED[kindOf(p)][0][1])) *
+          (1 - ease(span(sp, HANDLED[kindOf(p)][1][0], HANDLED[kindOf(p)][1][1])))
+        : ease(fl ? span(sp, FLAK_STEPS.drop, FLAK_STEPS.open) : span(sp, 0.12, 0.2)) *
+          (fl
+            ? 1 - ease(span(sp, FLAK_STEPS.home + 0.04, FLAK_STEPS.shut))
+            : 1 -
+              ease(
+                feeds
+                  ? span(sp, steps.home + FED.gone[0], steps.home + FED.gone[1])
+                  : span(sp, BROUGHT - 0.03, BROUGHT),
+              ));
   let carry: [Vec3, Vec3[]] | undefined;
   if (w > 0.002 && fl) {
     const q = s.rot[J.HAND_R];
@@ -517,7 +520,7 @@ export const stance = (r: Runner) => {
       grip(s.pos[J.HAND_R], q, kindOf(p)),
       axes(q, kindOf(p)),
       kindOf(p),
-      feeds ? Math.max(sp, steps.brought) : BROUGHT,
+      feeds ? seatAt(sp, steps) : BROUGHT,
       1,
       0,
       0,
@@ -525,15 +528,16 @@ export const stance = (r: Runner) => {
     );
     const hip = pouchAt(s.pos[J.PELVIS], s.rot[J.PELVIS]);
     const f = feeds
-      ? feeding(sp, hip, seat, s.pos[J.HAND_L], steps)
+      ? handling(sp, hip, seat, s.pos[J.HAND_L], steps)
       : fetched(sp, hip, seat, s.pos[J.HAND_L]);
     carry = f.carry;
     const [x, u, fw] = basis(p.yaw, 0);
     const arm = { ...pose, rot: pose.rot.slice() };
     const pole = [0, 1, 2].map(i => -0.5 * x[i] - u[i] - 0.35 * fw[i]) as Vec3;
     wield(arm, s, J.ARM_L, f.at, f.g, pole);
-    const [tap, flat] = feeds ? palming(sp) : [0, 0];
-    const slap = flat > 0 ? palmed(pose, s, seat[0], seat[1][2], axes(q, 0)[0], tap, pole, 1) : arm;
+    const [tap, flat] = feeds ? palming(sp, kindOf(p)) : [0, 0];
+    const slap =
+      flat > 0 ? palmed(pose, s, seat[0], seat[1][2], axes(q, kindOf(p))[0], tap, pole, 1) : arm;
     for (const k of [J.ARM_L - 1, J.ARM_L, J.FOREARM_L, J.HAND_L]) {
       pose.rot[k] = slerp(pose.rot[k], slerp(arm.rot[k], slap.rot[k], flat), w);
     }

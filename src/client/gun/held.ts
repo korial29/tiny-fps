@@ -33,6 +33,7 @@ import { RAIL_MUZZLE, SLOTS, axisY, insulators, railgun } from './railgun';
 import {
   PISTOL_DROP,
   RAIL_RELEASE,
+  RIFLE_DROP,
   stepsOf,
   arc,
   axes,
@@ -95,6 +96,9 @@ export const cellsOf = (p: Pick<PlayerState, 'rail' | 'cap'>): number[] => {
   return [c, r, r - RAIL_CAP].map(v => clamp(v / RAIL_CAP));
 };
 
+/** Where each player's left hand has the old cell it pulled out of his rifle, until it throws it. */
+const CARRIED = new Map<number, [Vec3, Vec3[]]>();
+
 /**
  * Appends the gun (the rail gun or the laser rifle by `kind`, the rail gun's spark at the time `t`) held in the hand at `pos`
  * with the world rotation `q`, `k` times its size about the grip, with the ammo on its back when
@@ -153,8 +157,14 @@ export const held = (
   if (id !== undefined) {
     const was = swaps.get(id) ?? -1;
     swaps.set(id, swap);
+    // The rifle's old cell leaves from the hand that carried it off.
+    if (carry && swap < rel) {
+      CARRIED.set(id, carry);
+    }
     if (was >= 0 && was < rel && swap >= rel) {
-      const [foot, fax] = loadFrame(at, ax, w, rel - 1e-4, k, 0, tune);
+      const pulled = w == 3 ? CARRIED.get(id) : undefined;
+      const [foot, fax] = pulled ?? loadFrame(at, ax, w, rel - 1e-4, k, 0, tune);
+      CARRIED.delete(id);
       if (flakked) {
         eject(foot, fax, vel, floor ?? foot[1] - 1.2, lod > 1);
       } else {
@@ -169,9 +179,13 @@ export const held = (
           [0, 1, 2].map(i =>
             own
               ? vel[i] - PISTOL_DROP[0] * fax[2][i]
-              : vel[i] + o[i] + (rail ? 0.8 : 1.2) * ax[2][i] + 0.2 * ax[0][i],
+              : pulled
+                ? vel[i] - (i == 1 ? RIFLE_DROP[0] : 0) - RIFLE_DROP[1] * ax[1][i]
+                : vel[i] + o[i] + (rail ? 0.8 : 1.2) * ax[2][i] + 0.2 * ax[0][i],
           ) as Vec3,
-          fax[0].map(v => (rail ? 9 : own ? PISTOL_DROP[1] : 5) * v) as Vec3,
+          fax[0].map(
+            v => (rail ? 9 : own ? PISTOL_DROP[1] : pulled ? RIFLE_DROP[2] : 5) * v,
+          ) as Vec3,
           floor ?? foot[1] - 1.2,
         );
       }
@@ -183,8 +197,10 @@ export const held = (
   }
   // The rail gun's cell in use shows its level: none as the old one goes, full as the new one comes.
   // Between its release and the grip's mouth (Steps.brought) the battery is the drop's and then the hand's (`carry`).
+  // The rifle's old cell is the left hand's too, from the well to its throw (Steps.pulled).
   const away =
-    swap >= rel && swap < (rail ? 0.42 : flakked ? FLAK_STEPS.brought : stepsOf(w).brought);
+    swap >= ((!rail && !flakked && stepsOf(w).pulled) || rel) &&
+    swap < (rail ? 0.42 : flakked ? FLAK_STEPS.brought : stepsOf(w).brought);
   // The flak shotgun's shells are seen only with it broken open, in a reload.
   const seat =
     flakked && swap < 0

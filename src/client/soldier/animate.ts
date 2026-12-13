@@ -18,7 +18,7 @@ import { EXECUTE, FEAST, PUMMEL } from '../xeno/feast/constants';
 import { bare, blowOf, blowing, thrown } from '../gait/fists';
 import { frame } from '../gait/maths';
 import { focus } from '../gun/held';
-import { handOf, palming, swapOf } from '../gun/reload';
+import { ease, handOf, palming, span, swapOf } from '../gun/reload';
 import { holdOf, kindOf, tiltOf } from '../gun/kinds';
 import { progress } from '../katana/progress';
 import { ground, track } from '../ragdoll/limbs';
@@ -140,9 +140,15 @@ export const animate = (
       const role = r.look?.role;
       const g = grasp(p, r.seat, role === ROLE.HUNTER);
       const sp = swapOf(p);
-      if (sp >= 0 && !kindOf(p) && role !== ROLE.NINJA && (role !== ROLE.HUNTER || p.sided)) {
-        // Open flat to slap the pistol's battery home (palming()).
-        g[0] *= 1 - FLAT_OPEN * palming(sp)[1];
+      const own = role === ROLE.HUNTER ? p.sided : role !== ROLE.NINJA;
+      if (sp >= 0 && own && (!kindOf(p) || p.rifled)) {
+        // Open flat to slap the pistol's battery or the rifle's cell home (palming()); closed round
+        // the cell until then, and back to the handguard's cup after.
+        const [, flat] = palming(sp, kindOf(p));
+        if (p.rifled) {
+          g[0] += (0.9 - g[0]) * ease(span(sp, 0.1, 0.145)) * (1 - ease(span(sp, 0.7, 0.78)));
+        }
+        g[0] *= 1 - FLAT_OPEN * flat * (p.rifled ? 1 - ease(span(sp, 0.7, 0.78)) : 1);
       }
       if (r.hook) {
         g[0] = kit.ninja.CHAIN_CURL;

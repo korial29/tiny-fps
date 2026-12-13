@@ -1,9 +1,10 @@
 import { SOUND } from '../sfx/sounds';
 
-/** The sound of each cue of a swap (CUES): the rifle's, the rail gun's, then the pistol's. */
+/** The sound of each cue of a swap (CUES): the ninja's, the rail gun's, the pistol's, then the rifle's. */
 export const RELOADS = [
   [SOUND.EJECT, SOUND.CLICK],
   [SOUND.POP, SOUND.SCREW, SOUND.SCREW, SOUND.SCREW],
+  [SOUND.EJECT, SOUND.CLICK],
   [SOUND.EJECT, SOUND.CLICK],
 ];
 

@@ -3,7 +3,7 @@
 import { frame } from '../gait/maths';
 import { mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINT as J, mul, solve } from '../rig';
+import { JOINT as J, mul, slerp, solve } from '../rig';
 import type { Pose } from '../rig';
 import { inv } from './constants';
 import { across, along, reach } from './reach';
@@ -43,4 +43,30 @@ export const palmed = (
   reach(slap, r, J.ARM_L, along(along(along(foot, up, -tap), f, -SLAP_PALM), xf, -SLAP_SKIN), pole);
   slap.rot[J.HAND_L] = mul(inv(solve(slap).rot[J.FOREARM_L]), frame(xf, f));
   return slap;
+};
+
+/**
+ * `from` turned into `to` by `k`, two poses of the left arm: the wrist goes the straight way but for
+ * `round` at the middle, the elbow with it, the forearm and the hand roll about their own lines.
+ * The joints turned each on its own would swing a hand that turns over across the view.
+ */
+export const rolled = (from: Pose, to: Pose, k: number, round: Vec3): Pose => {
+  const [a, b] = [solve(from), solve(to)];
+  const bow = Math.sin(Math.PI * k);
+  const wrist = along(mix(a.pos[J.HAND_L], b.pos[J.HAND_L], k), round, bow);
+  const pole = sub(
+    mix(a.pos[J.FOREARM_L], b.pos[J.FOREARM_L], k),
+    mix(mix(a.pos[J.ARM_L], b.pos[J.ARM_L], k), wrist, 0.5),
+  );
+  const [p, q] = [from, to].map(v => ({ ...v, rot: v.rot.slice() }));
+  reach(p, a, J.ARM_L, wrist, pole);
+  reach(q, b, J.ARM_L, wrist, pole);
+  const [c, d] = [solve(p), solve(q)];
+  for (const j of [J.ARM_L, J.FOREARM_L]) {
+    c.rot[j] = slerp(c.rot[j], d.rot[j], k);
+  }
+  p.rot[J.ARM_L] = mul(inv(c.rot[J.ARM_L - 1]), c.rot[J.ARM_L]);
+  p.rot[J.FOREARM_L] = mul(inv(c.rot[J.ARM_L]), c.rot[J.FOREARM_L]);
+  p.rot[J.HAND_L] = mul(inv(c.rot[J.FOREARM_L]), slerp(a.rot[J.HAND_L], b.rot[J.HAND_L], k));
+  return p;
 };

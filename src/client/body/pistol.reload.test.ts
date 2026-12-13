@@ -1,6 +1,5 @@
 // The pistol's reload in first person (the user, 2026-12-12, after a reference video): from the aim
-// and back to it without a jump, the hand on the battery until it is home, and the rifle's left as
-// it was.
+// and back to it without a jump, the hand on the battery until it is home; and the rifle's.
 import { describe, expect, it } from 'vitest';
 import { GUN_RELOAD, HARPOON_RELOAD, RIFLE_RELOAD } from '../../shared/constants/guns';
 import { STILL } from '../../shared/physics';
@@ -9,11 +8,12 @@ import {
   CUES,
   PISTOL_SLAP,
   PISTOL_STEPS,
+  RIFLE_SLAP,
+  RIFLE_STEPS,
   palming,
   axes,
   grip,
   loadFrame,
-  stepsOf,
   swapOf,
   swapped,
 } from '../gun/reload';
@@ -138,25 +138,52 @@ describe('the pistol reloaded in the own view', () => {
   });
 });
 
-/** The rifle's grip and the left wrist at six moments of its reload, taken from master before. */
-const RIFLE_PATH = [
-  [0.0459, 1.4522, -0.3752, -0.0228, 1.491, -0.5209],
-  [0.041, 1.455, -0.38, -0.2536, 0.9906, 0.0479],
-  [0.041, 1.455, -0.38, -0.1423, 1.3789, -0.1223],
-  [0.041, 1.455, -0.38, -0.1095, 1.4093, -0.2045],
-  [0.041, 1.4587, -0.3825, -0.123, 1.3531, -0.2348],
-  [0.0882, 1.425, -0.3331, 0.0086, 1.425, -0.4791],
-];
-
 describe('the rifle reloaded in the own view', () => {
-  it('moves as it did before the pistol had its own way (2026-12-12, at 164f61d5)', () => {
-    expect(reloadMove(3, 0.5)).toBeUndefined();
-    expect(stepsOf(3)).toMatchObject({ release: 0.18, brought: 0.5, home: 0.76 });
-    const path = played(man({ rifled: true, rifle: 60, clip: 30 }), RIFLE_RELOAD, 3);
-    const seen = [0.1, 0.25, 0.45, 0.6, 0.75, 0.9].map(sp => {
-      const { at, s } = path[1 + Math.round(sp * RIFLE_RELOAD)];
-      return [...at, ...s.pos[J.HAND_L]].map(v => +v.toFixed(4));
-    });
-    expect(seen).toEqual(RIFLE_PATH);
+  const rifle = { rifled: true, rifle: 60, clip: 30 };
+  const path = played(man(rifle), RIFLE_RELOAD, 3);
+  const { slide, pulled, release, brought, home } = RIFLE_STEPS;
+  const tick = (sp: number) => Math.round(sp * RIFLE_RELOAD);
+
+  it('starts and ends in the aim, the left hand on the handguard', () => {
+    for (const k of [1, path.length - 2, path.length - 1]) {
+      expect(away(path[k].at, path[0].at), `frame ${k}`).toBeLessThan(0.01);
+      for (const i of [0, 1, 2]) {
+        expect(away(path[k].ax[i], path[0].ax[i]), `frame ${k}`).toBeLessThan(0.06);
+      }
+      expect(away(path[k].s.pos[J.HAND_L], path[0].s.pos[J.HAND_L])).toBeLessThan(0.02);
+    }
+  });
+
+  it('never jumps from one tick to the next, gun or left hand', () => {
+    for (let k = 1; k < path.length; k++) {
+      const [a, b] = [path[k - 1], path[k]];
+      expect(away(a.at, b.at), `gun at ${k}`).toBeLessThan(0.03);
+      expect(away(a.ax[2], b.ax[2]), `nose at ${k}`).toBeLessThan(0.16);
+      expect(away(a.ax[1], b.ax[1]), `top at ${k}`).toBeLessThan(0.25);
+      // The old cell's throw and the slap go the fastest.
+      const gone = away(a.s.pos[J.HAND_L], b.s.pos[J.HAND_L]);
+      expect(gone, `hand at ${k}`).toBeLessThan(0.12);
+    }
+  });
+
+  it('has the old cell pulled by the hand, the new one slapped home at the click', () => {
+    expect(CUES[3]).toEqual([slide, home]);
+    expect(swapped(pulled! - 1e-9, 3)[0]).toBeCloseTo(0.1, 6);
+    expect(swapped(release - 1e-9, 3)[0]).toBeGreaterThan(0.099);
+    expect(swapped(brought, 3)[0]).toBeGreaterThan(0.099);
+    for (let n = tick(RIFLE_SLAP.pushed) + 1; n < tick(home); n++) {
+      expect(swapped(n / RIFLE_RELOAD, 3)[0], `tick ${n}`).toBeCloseTo(RIFLE_SLAP.short, 6);
+    }
+    expect(swapped(tick(home) / RIFLE_RELOAD, 3)[0]).toBeCloseTo(0, 9);
+    expect(palming((tick(home) - 1) / RIFLE_RELOAD, 3)[0]).toBeGreaterThan(0.08);
+    expect(palming(home, 3)).toEqual([0, 1]);
+  });
+
+  it('has the hand back on the handguard 0.25 s after the slap', () => {
+    // As far from the grip as in the aim.
+    const gap = ({ at, s }: (typeof path)[0]) => away(at, s.pos[J.HAND_L]);
+    for (let k = 1 + tick(home) + 15; k < path.length; k++) {
+      expect(Math.abs(gap(path[k]) - gap(path[0])), `frame ${k}`).toBeLessThan(0.02);
+    }
   });
 });

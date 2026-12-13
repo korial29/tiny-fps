@@ -15,6 +15,7 @@ import {
   swapped,
   RELEASE,
   BROUGHT,
+  CELL_STEPS,
   CUES,
   PISTOL_SLAP,
   PISTOL_STEPS,
@@ -64,8 +65,8 @@ describe('the battery and the capsule', () => {
     expect(drawn(PISTOL_STEPS.home + 0.01)).toHaveLength(0);
   });
 
-  it('slides the rifle’s cell out and drops it, then brings a new one up into the well', () => {
-    const out = (s: number) => swapped(s, 3)[0];
+  it('slides a cell out and drops it, then brings a new one up, by the steps the Hunter’s harpoon keeps', () => {
+    const out = (s: number) => swapped(s, 3, CELL_STEPS)[0];
     expect(out(0.1)).toBe(0);
     // Slid 10 cm out by RELEASE, where it drops; the new one from the hand, 5 cm under its seat at
     // BROUGHT, in but for 12 mm by 0.54, held there until the palm slaps it home at TAP, when it

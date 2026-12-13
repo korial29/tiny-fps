@@ -308,7 +308,7 @@ export const createCues = (
       );
     } else {
       // The click of the slap home loud (the user, 2026-11-09).
-      const cue = !r && !now.rifled && !ninja ? 2 : r;
+      const cue = r || ninja ? r : now.rifled ? 3 : 2;
       arms.CUES[cue].forEach(
         (c, i) => a < c && b >= c && audio.play(RELOADS[cue][i], at, !r && i ? 0 : -3.1),
       );

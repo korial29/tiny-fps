@@ -32,6 +32,9 @@ import {
   PISTOL_SLAP,
   PISTOL_STEPS,
   PRESS,
+  RIFLE_OUT,
+  RIFLE_SLAP,
+  RIFLE_STEPS,
   SEAT,
   STROKE,
   TC,
@@ -56,6 +59,9 @@ export {
   PRESS,
   RAIL_RELEASE,
   RELEASE,
+  RIFLE_DROP,
+  RIFLE_SLAP,
+  RIFLE_STEPS,
   TAKEN,
   TAP,
 } from './data/reload';
@@ -63,9 +69,9 @@ export {
 /** The hands' easing (shape/ease.ts): body, ninja, xeno and soldier take it from here. */
 export { ease, span };
 
-/** The moments of a battery's swap for a weapon of `kind` (kindOf()): the pistol's own, or the rifle's. */
+/** The moments of a battery's swap for a weapon of `kind` (kindOf()): the pistol's, the rifle's, or the old ones. */
 export const stepsOf = (kind: boolean | number): Steps =>
-  kindOf(kind) ? CELL_STEPS : PISTOL_STEPS;
+  ({ 0: PISTOL_STEPS, 3: RIFLE_STEPS })[kindOf(kind)] ?? CELL_STEPS;
 
 /**
  * How far through the swap of the gun in hand `p` is, 0 to 1; -1 when it is not swapping. `kin`: the
@@ -239,19 +245,18 @@ export const swapped = (s: number, kind: boolean | number, steps = stepsOf(kind)
     // The flak shotgun's shells (flak/steps.ts: shellsOut()), drawn by shellFrame().
     return [0, 0, 0];
   }
-  if (steps === PISTOL_STEPS) {
-    // It falls out of the grip by itself, faster and faster, let go at `release`; the new one is
+  if (steps !== CELL_STEPS && kindOf(kind) != 2) {
+    // It comes out faster and faster, the pistol's falling by itself until `release`, the rifle's
+    // pulled by the hand until `pulled`, which carries it from there (pulling()); the new one is
     // pushed from the mouth up to `short` of home, and the palm slaps it in (the user, 2026-12-12).
-    const { slide, release, brought, home } = steps;
-    const { short, pushed, jump } = PISTOL_SLAP;
+    const { slide, pulled, release, brought, home } = steps;
+    const [outs, { short, pushed, jump }] = pulled
+      ? [RIFLE_OUT, RIFLE_SLAP]
+      : [PISTOL_OUT, PISTOL_SLAP];
     const u = span(s, brought, pushed);
     return s < release
-      ? [PISTOL_OUT[0] * span(s, slide, release) ** 2, 0, 0]
-      : [
-          short * (1 - span(s, home - jump, home)) + (PISTOL_OUT[1] - short) * (1 - u * (2 - u)),
-          0,
-          0,
-        ];
+      ? [outs[0] * span(s, slide, pulled ?? release) ** 2, 0, 0]
+      : [short * (1 - span(s, home - jump, home)) + (outs[1] - short) * (1 - u * (2 - u)), 0, 0];
   }
   if (kindOf(kind) != 2) {
     const { slide, release, brought, home } = steps;
@@ -277,10 +282,10 @@ export const swapped = (s: number, kind: boolean | number, steps = stepsOf(kind)
     : [0.09 * (1 - ease(span(s, 0.42, 0.58))) + 0.03 * (1 - span(s, 0.58, 0.88)), screwed(s)[0], 0];
 };
 
-/** The palm on the pistol's battery at `s` of its reload: how far off its foot (metres), and how flat the hand is, 0 to 1. */
-export const palming = (s: number): [number, number] => {
-  const { flat, off, drop, strike, sharp } = PISTOL_SLAP;
-  const { home } = PISTOL_STEPS;
+/** The palm on the battery of a weapon of `kind` (the pistol's, the rifle's) at `s` of its reload: how far off its foot (metres), and how flat the hand is, 0 to 1. */
+export const palming = (s: number, kind = 0): [number, number] => {
+  const { flat, off, drop, strike, sharp } = kind ? RIFLE_SLAP : PISTOL_SLAP;
+  const { home } = stepsOf(kind);
   return [
     off * ease(span(s, drop[0], drop[1])) * (1 - span(s, home - strike, home) ** sharp),
     ease(span(s, flat[0], flat[1])),

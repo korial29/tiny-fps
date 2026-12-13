@@ -11,8 +11,9 @@ import { add, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { THROW, clamp, throwOf } from './constants';
 import { FLAK_SWAY, drift, swayed } from './flak-hand';
-import { kin, pistolSwaps, reloadMove, reloadTurned } from './reload-view';
+import { kin, pistolSwaps, rifleSwaps, reloadMove, reloadTurned } from './reload-view';
 import { PISTOL_SWAY } from './data/pistol';
+import { RIFLE_SWAY } from './data/rifle';
 import { idle } from './idle';
 import { leapGun } from './leap';
 import { landGun } from './land';
@@ -141,9 +142,10 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   // The harpoon stays in aim: its next bolt feeds in on its own (drawHarpoon()).
   const sp = st.me && !st.harpoonDraw ? swapOf(st.me, kin(st)) : -1;
   // Tipped over from the start, and back into aim after the slap (the user, 2026-11-09).
-  // The flak shotgun and the pistol have their own way through a reload (reloadMove()).
-  const keyed = fl || pistolSwaps(st);
-  const move = keyed && sp >= 0 ? reloadMove(fl ? 4 : 0, sp) : undefined;
+  // The flak shotgun, the pistol and the rifle have their own way through a reload (reloadMove()).
+  const own = rifleSwaps(st);
+  const keyed = fl || own || pistolSwaps(st);
+  const move = keyed && sp >= 0 ? reloadMove(fl ? 4 : own ? 3 : 0, sp) : undefined;
   const swap = sp < 0 ? 0 : ease(span(sp, 0, TIP_IN)) * (1 - ease(span(sp, TIP_OUT, 1)));
   const tipped = keyed ? 0 : swap;
   const drawTilt = st.harpoonDraw ? 1 - ease(st.harpoonDraw) : 0;
@@ -152,8 +154,8 @@ export const holster = (st: BodyState): [Vec3, Vec3[]] => {
   // Held in both hands it does not roll: the left hand stays on its front grip.
   const rest = idle(st.clock, (1 - clamp(st.w.amp * STILLED)) * (1 - swap));
   // The flak shotgun open floats a little in the hands, as a breath (FLAK_SWAY, the user,
-  // 2026-12-02): the channels after the left hand's own (flakGrip()). So does the pistol.
-  const float = fl ? FLAK_SWAY : PISTOL_SWAY;
+  // 2026-12-02): the channels after the left hand's own (flakGrip()). So do the pistol and the rifle.
+  const float = fl ? FLAK_SWAY : own ? RIFLE_SWAY : PISTOL_SWAY;
   const breath = keyed ? swap * swayed(sp) : 0;
   const roll =
     tipped * (rifle ? TIP_RIFLE : r ? TIP_RAIL : TIP_PISTOL) -

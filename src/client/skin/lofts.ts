@@ -232,10 +232,11 @@ export const CUFF_NEAR = ARM.n[1];
 /**
  * The rings with one more between each two, on a Catmull-Rom curve through them, for the near
  * level. None across a split (two rings at one height) or out of a limb's first ring (the trunk's
- * row); the new ring takes the colour and the rules of the strip it splits.
+ * row), nor out of its second with `cap` (the xenomorph's arm, a straight cone under its deltoid);
+ * the new ring takes the colour and the rules of the strip it splits.
  */
-export const finer = (rings: Ring[], limb: boolean): Ring[] => {
-  const gap = (k: number) => rings[k][0] == rings[k + 1]?.[0] || (limb && !k);
+export const finer = (rings: Ring[], limb: boolean, cap = false): Ring[] => {
+  const gap = (k: number) => rings[k][0] == rings[k + 1]?.[0] || (limb && !k) || (cap && k == 1);
   return rings.flatMap((b, k) => {
     const c = rings[k + 1];
     if (!c || gap(k)) {

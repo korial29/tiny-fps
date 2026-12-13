@@ -169,12 +169,16 @@ export const ARM_ROOT = [0.195, 0.05, 0.07];
 // 2026-12-13 (the user: "remove the black bars under its armpits"): ARM_ROOT's opening sagged under
 // the flank once the shoulders came down (STAND_* poses), its front and back corners 4 cm in on the
 // chest, and the arm's first strip ran from there to the arm below the ball, a bar. The trunk's
-// side now goes on up into the ball, the arm's top closes in under it (ARM_X), and they meet here.
+// side now goes on up into the ball, the arm's top closes in under it (ARM_CAP), and they meet here.
 export const ARM_HOLE = [0.19, 1.45, 0.025, 0.03];
 /** Its front and back ends, round the trunk from the middle of the chest and of the back, in turns of 360. */
 export const ARM_HOLE_END = 40;
-/** The arm's own ring over its first (1.36 m), under the ball: a ring of ARM_X. */
-export const ARM_CAP = [1.44, 0.196, -0.004, 0.038, 0.036, 0.2];
+/**
+ * The arm's own ring over its first (1.36 m), inside the ball: a ring of ARM_X (height, middle's
+ * half width and depth, half width, half depth, joints). The arm rises to it as a straight cone, so
+ * the shoulder and the arm stay one mass: lower or thinner, the arm's top was a second ball.
+ */
+export const ARM_CAP = [1.44, 0.194, 0, 0.042, 0.056, 0.2];
 // The shoulder's own bands (pass 20i, the user 2026-12-09: the shoulder "forme sphérique avec des
 // bandes musclées", a rounded shape of muscle bands, this game's own layout; SHOULDER_BANDS 9 and
 // SHOULDER_GROOVE [1.44, 0.05, 1.57, 0.45, 0.18], the trunk's rings faceted over the cap) are the

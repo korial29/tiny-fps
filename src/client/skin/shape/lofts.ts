@@ -64,7 +64,7 @@ export const lofts = (s: Shape): Trunk => {
     // The xenomorph's legs and arms, their rings doubled near and close: a smooth outline.
     const rings =
       (lod == 3 && L === TR) || arm || (xeno && lod && (L === LG || L === AR))
-        ? finer(base, arm || L === LG || L === AR)
+        ? finer(base, arm || L === LG || L === AR, holed && L === AR)
         : base;
     const up = rings[rings.length - 1][0] > rings[0][0];
     if (L === TR) {
@@ -212,6 +212,7 @@ export const lofts = (s: Shape): Trunk => {
             // included: the outer half of the arm's section.
             const root = xeno && L === TR && ((r == S - 1 && inside(i)) || (r == S && round(i)));
             const out = r == S ? 1 : -1;
+            // Under the deltoid's ball, both halves round the small hole there (ARM_HOLE) instead.
             if (root && holed) {
               const [x, y, wide, deep] = ARM_HOLE;
               const a = ((Math.min(i, N - i) - G) / (H - 2 * G)) * Math.PI;

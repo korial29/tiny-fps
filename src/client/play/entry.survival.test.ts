@@ -70,4 +70,19 @@ describe('the game a page plays and survival’s chunk', () => {
     });
     await vi.waitFor(() => expect(broodReady()).toBe(true), 20_000);
   });
+
+  // 2026-12-13: the hands survival's warm-up keeps are some 50 MB no other game needs.
+  it('gives up the hands it keeps when the page goes on in another mode', async () => {
+    const { arms } = await import('../weapons/kit');
+    const { WARM_HANDS } = await import('../survival/data');
+    open('survival');
+    await vi.waitFor(() => expect(weaponsReady()).toBe(true), 20_000);
+    const asked = vi.spyOn(arms, 'keepHands');
+    await vi.waitFor(() => expect(asked).toHaveBeenCalledWith(WARM_HANDS), 20_000);
+    sock.onmessage!({
+      data: JSON.stringify({ t: 'roster', you: 0, mode: 'ctf', players: [] }),
+    });
+    await wait();
+    expect(asked).toHaveBeenLastCalledWith(0);
+  });
 });

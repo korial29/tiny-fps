@@ -2,12 +2,8 @@
 // y the back, z toward the fingers) unless said.
 import type { Vec3 } from '../../mesh';
 
-/**
- * The hands built in their own space are forgotten all at once past this many (a grip closing makes a
- * new one a frame). 128 till 2026-12-13: survival builds some 230 at load (survival/warm.ts), which
- * the match must not forget.
- */
-export const KEPT = 512;
+/** The hands built in their own space are forgotten all at once past this many (a grip closing makes a new one a frame). */
+export const KEPT = 128;
 /** How far from the wrist the xenomorph's claws grow to their full size (hand()'s `grow`). */
 export const GROW_REACH = 0.04;
 /** The Hunter's nail: the share of the last phalanx its bed covers, how far it goes on past the fingertip (metres) and how much of that it curves toward the palm. */

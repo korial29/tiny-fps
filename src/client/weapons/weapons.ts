@@ -30,6 +30,7 @@ import { hunterAt, hunterSteps, warmHunter } from '../soldier/hunter';
 import { PACK } from '../soldier/pack';
 import { rehearse } from '../soldier/rehearse';
 import { gloves } from '../soldier/hands';
+import { keepHands } from '../body/glove';
 import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
 import { blob } from '../survival/acid';
@@ -54,6 +55,8 @@ export const weapons = {
   // The Hunter's joints this frame: a crawler latched on him holds his own head (render/fill.ts).
   hunterAt,
   hunterSteps,
+  // How many built hands are kept: more in survival (survival/warm.ts), none of them past it (play/entry.ts).
+  keepHands,
   PACK,
   PARRY_IN,
   rehearse,

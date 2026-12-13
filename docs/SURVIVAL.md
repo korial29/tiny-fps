@@ -68,6 +68,11 @@ loaded and warmed up before a survival match starts and by no other mode: see
 zombie needs goes behind `brood` (`src/client/survival/kit.ts`), with a guarded
 call in the entry.
 
+Its warm-up fills the GPU's piece store on Highline with 102.5 MB instead of
+52.5 (a buffer of 134 MB instead of 67), for the rider's breath and the
+talons: survival only, see
+[the kill stalls](PERFORMANCE.md#a-glory-kill-without-the-stall-2026-12-03).
+
 ## Debug and harness
 
 - `?crawlers=only` on the demo (`Rules.crawlers: 'only'`): every xenomorph is

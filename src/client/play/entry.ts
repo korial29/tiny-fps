@@ -10,7 +10,7 @@ import { BARE, decor, warmSteps } from '../render';
 import type { Decor } from '../render';
 import { stepwise } from '../render/tasks';
 import { loadClasses, withClasses } from '../classes/kit';
-import { loadWeapons, withWeapons } from '../weapons/kit';
+import { arms, loadWeapons, withWeapons } from '../weapons/kit';
 import { createLoader } from '../hud/loading';
 import { createLobby } from '../hud/lobby';
 import { createOverture } from '../overture/overture';
@@ -208,6 +208,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         cancelAnimationFrame(raf);
         timers.forEach(clearTimeout);
         live?.destroy();
+        // What survival's warm-up kept goes with its scene; the next one's builds its own.
+        arms.keepHands?.(0);
         live = { destroy() {}, setRole() {} };
         loader.destroy();
       },

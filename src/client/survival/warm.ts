@@ -19,7 +19,15 @@ import { arms } from '../weapons/kit';
 import { crySamples } from './crawler/cry';
 import { setKin } from './crawler/kin';
 import { fitOf, warmRider } from './crawler/rider';
-import { WARM_AT as AT, WARM_AWAY, WARM_BLOW, WARM_FPS, WARM_LIMP, WARM_RISE_HZ } from './data';
+import {
+  WARM_AT as AT,
+  WARM_AWAY,
+  WARM_BLOW,
+  WARM_FPS,
+  WARM_HANDS,
+  WARM_LIMP,
+  WARM_RISE_HZ,
+} from './data';
 import { createHorde } from './horde';
 import { offered } from './look';
 import { talonsAt, twitching } from './rise/rise';
@@ -141,6 +149,7 @@ export const warmBrood = (def: WorldDef): (() => boolean | void)[] => {
   });
   return [
     () => void crySamples(),
+    () => arms.keepHands(WARM_HANDS),
     () =>
       setKin([
         { id: LEECH, kind: KIND.CRAWLER },

@@ -455,6 +455,11 @@ filter, before sharing the armour).
   keeps the skin's slopes under it (`grip.ts`). `survival/warm.ts` also closes the dying man's hands
   and the zombie's talons through each step of their curl, which cost the latch and the rise 2 to 4 ms
   a frame. `survival/warm.test.ts` plays a rise and fails on any hand or piece it builds.
+  It costs memory, in survival only. On Highline the piece store is filled with 102.5 MB instead of
+  52.5 (the riders 33, for two head shapes, and the ninja's hands 17), and its GPU buffer, which
+  doubles, goes from 67 to 134 MB. The hand cache holds `WARM_HANDS` more than its 128 hands
+  (`keepHands()`, 0.4 MB each) until survival's scene goes; a later match in another mode keeps 128.
+  The store's pieces stay for the page's life.
 
 ### Its chitin (2026-11-17)
 

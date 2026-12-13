@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { ROLE } from '../../shared/kit';
 import { HIGHLINE } from '../../shared/map';
 import { STILL } from '../../shared/physics';
@@ -9,14 +9,34 @@ import { shaped } from '../body/glove';
 import { filled } from '../render/store';
 import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
+import { rehearse } from '../soldier/rehearse';
 import type { Runner } from '../soldier/types';
 import { Verts } from '../verts';
+import { arms } from '../weapons/kit';
 import { crySamples } from './crawler/cry';
 import { kindOf, setKin } from './crawler/kin';
 import { createHorde } from './horde';
+import { WARM_HANDS } from './data';
+import { setLook } from './look';
 import { warmBrood } from './warm';
 
+afterAll(() => arms.keepHands(0));
+
 describe('survival’s warm-up', () => {
+  // First in the file: the page has built none but the renderer's own (soldier/rehearse.ts).
+  it('asks the cache for as many hands as it builds', () => {
+    while (rehearse()) {}
+    const asked = vi.spyOn(arms, 'keepHands');
+    setLook('survival');
+    const before = shaped;
+    warmBrood(HIGHLINE).forEach(step => {
+      while (step()) {}
+    });
+    setLook('ctf');
+    expect(asked.mock.calls).toEqual([[WARM_HANDS]]);
+    expect(shaped - before).toBe(WARM_HANDS);
+  });
+
   it('builds at load what the first deaths by a crawler draw, once, and leaves no kind behind', () => {
     const play = () =>
       warmBrood(HIGHLINE).forEach(step => {

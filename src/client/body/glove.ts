@@ -200,6 +200,20 @@ export const hand = (
 /** A number to a billionth. */
 const tidy = (x: number) => Math.round(x * 1e9) / 1e9;
 
+/** How many are kept: KEPT, and what keepHands() adds. */
+let kept = KEPT;
+
+/**
+ * Keeps `more` hands than KEPT: what a mode builds at load, which its match must not forget
+ * (survival/warm.ts). 0 as its scene goes (play/entry.ts): some 0.4 MB each, no other game holds them.
+ */
+export const keepHands = (more: number): void => {
+  kept = KEPT + more;
+  if (BUILT.size > kept) {
+    BUILT.clear();
+  }
+};
+
 /** The hands built so far: a frame where only time moved builds none (the tests' eyes). */
 export let shaped = 0;
 
@@ -209,7 +223,7 @@ const built = (key: string, make: () => Built): Built => {
   if (!m) {
     m = make();
     shaped++;
-    if (BUILT.size >= KEPT) {
+    if (BUILT.size >= kept) {
       BUILT.clear();
     }
     BUILT.set(key, m);
@@ -240,7 +254,7 @@ interface Built {
   claws: { from: number; to: number; at: Vec3 }[];
 }
 
-/** The hands built in their own space, by what they are made of; forgotten all at once past KEPT (a grip closing makes a new one a frame). */
+/** The hands built in their own space, by what they are made of; forgotten all at once past `kept` (a grip closing makes a new one a frame). */
 const BUILT = new Map<string, Built>();
 /** How far the tendon to the finger rooted at `at` across the hand stands out of its back at (x, z): a line from the middle of the wrist, fanning out to the knuckle and rising toward it. */
 const tendon = (x: number, z: number, at: number) => {

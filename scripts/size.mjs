@@ -349,7 +349,10 @@ const LAZY = {
   // Survival's crawlers and zombies (survival/survival.ts, loaded by survival/kit.ts for that game
   // alone; the user, 2026-12-13: their own chunk, of about 13 KB). 14,336 B: 13,864 B as first built,
   // room left for CI's 300 B.
-  survival: 14_336,
+  // 14,592 B: +256 B for the zombie's rider and talons kept built (survival/crawler/rider.ts, warm.ts;
+  // 14,269 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's
+  // rule of 2026-12-10, 2026-12-13); before 14,336 B.
+  survival: 14_592,
   // Highline's look (highline/highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
   // 16,128 B: its traffic in too, the cars drawn each frame (city/traffic.ts; 16,063 B measured,

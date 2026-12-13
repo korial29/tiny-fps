@@ -24,3 +24,8 @@ export const WARM_LIMP = Array.from({ length: 15 }, (_, i) => (20 - i) / 20);
 export const WARM_BLOW = Array.from({ length: 8 }, (_, i) => i / 7);
 /** How finely a rise is searched for its hands' steps, shares a second: past a frame's. */
 export const WARM_RISE_HZ = 240;
+/**
+ * The hands all that builds, on the maps with the most classes (warm.test.ts counts them): kept past
+ * the cache's own KEPT while the match lasts (keepHands() in body/glove.ts; 2026-12-13).
+ */
+export const WARM_HANDS = 115;

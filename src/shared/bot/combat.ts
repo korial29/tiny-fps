@@ -6,6 +6,7 @@ import { GUN_COOLDOWN, RING_R } from '../constants/guns';
 import type { Vec3 } from '../nav';
 import { unseen } from '../ninja/clouds';
 import { eyeHeight, floorAt, forward, gravity, norm } from '../physics';
+import { aimedAt } from '../survival/crawler/body';
 import { stepOf } from '../plasma';
 import { CUT, FLAG, MODE } from '../types';
 import type { PlayerState } from '../types';
@@ -220,7 +221,7 @@ export class BotCombat extends BotMove {
           flat(m.state.x, m.state.z, q.x, q.z) < NEAR,
       );
       const score = o.id === carrier ? d - range : onMate ? d - range / 2 : d;
-      if (score < best && !unseen(s, eye, [q.x, q.y + 1.2, q.z])) {
+      if (score < best && !unseen(s, eye, [q.x, q.y + aimedAt(q, 1.2), q.z])) {
         [foe, best] = [o, score];
       }
     }
@@ -260,7 +261,11 @@ export class BotCombat extends BotMove {
       v[2] + (q.vz - v[2]) * k,
     ];
     const lead = blade || !arm.speed ? 0 : (this.persona.lead * d) / arm.speed;
-    const [tx, ty, tz] = [q.x + v[0] * lead, q.y + 1.1 + v[1] * lead, q.z + v[2] * lead];
+    const [tx, ty, tz] = [
+      q.x + v[0] * lead,
+      q.y + aimedAt(q, 1.1) + v[1] * lead,
+      q.z + v[2] * lead,
+    ];
     // The aim wanders about him, never still on him, the more as he crosses its view or it moves.
     const [ux, uz] = [(q.x - p.x) / Math.max(d, 0.1), (q.z - p.z) / Math.max(d, 0.1)];
     const across = Math.abs((q.vx - p.vx) * uz - (q.vz - p.vz) * ux);

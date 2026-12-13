@@ -4,7 +4,7 @@
 // feet, turned with his yaw), so it goes with him; gone when he is down. No DOM, no GL.
 import { BLOW } from '../../shared/constants/health';
 import { CUT } from '../../shared/types';
-import { heightOf } from '../../shared/physics';
+import { tallOf } from '../../shared/survival/crawler/body';
 import type { PlayerState } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
@@ -86,7 +86,7 @@ export const createScars = () => {
       const [ux, uz] = [by.x - victim.x, by.z - victim.z];
       const ul = Math.hypot(ux, uz) || 1;
       const n: Vec3 = [ux / ul, 0, uz / ul];
-      const h = heightOf(victim) * (CHEST_AT + 0.08 * (Math.random() - 0.5));
+      const h = tallOf(victim) * (CHEST_AT + 0.08 * (Math.random() - 0.5));
       const along = (Math.random() - 0.5) * 0.12;
       const t: Vec3 = [-n[2], 0, n[0]];
       const mid: Vec3 = [n[0] * SKIN + t[0] * along, h, n[2] * SKIN + t[2] * along];

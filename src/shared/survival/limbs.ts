@@ -4,14 +4,14 @@
 // An arrow or a harpoon severs the limb it hit, or nothing at the torso (pieceOf()).
 import { LIMB } from '../types';
 import type { PlayerState } from '../types';
-import { heightOf } from '../physics';
+import { tallOf } from './crawler/body';
 
 /** Shares of the body's height: the shoulders' (over them the head) and the hips' (under them a leg). */
 export const [SHOULDERS, HIPS] = [0.78, 0.5];
 
 /** The LIMB a shot that reached `f` at (x, y, z) bursts. Yaw zero faces -z, so his right is (cos, -sin). */
 export const burstOf = (f: PlayerState, x: number, y: number, z: number): number => {
-  const h = (y - f.y) / heightOf(f);
+  const h = (y - f.y) / tallOf(f);
   if (h >= SHOULDERS) {
     return LIMB.HEAD;
   }

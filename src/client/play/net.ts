@@ -44,7 +44,8 @@ import type { createTracer } from '../beams';
 import type { createWatch } from './watch';
 import { rocketOf } from '../../shared/rocket/shells';
 import { setWave } from '../survival/look';
-import { setKin } from '../survival/crawler/kin';
+import { KIND } from '../../shared/survival/crawler/data';
+import { kindOf, setKin } from '../survival/crawler/kin';
 
 /** The match's state that the host's messages change and the frame reads: match.ts holds it, accessors lead here. */
 export interface NetState {
@@ -136,6 +137,8 @@ export const createNet = (
     if (typeof data != 'string') {
       const s = decodeSnapshot(data);
       if (s) {
+        // The body hits meet on a crawler (shared/survival/crawler/body.ts) is not on the wire.
+        s.players.forEach(p => (p.crawler = kindOf(p.id) === KIND.CRAWLER || undefined));
         predictor.snapshot(s, performance.now());
         // A vehicle's laser bolt, new in this snapshot: its blaster is heard where it is, each a
         // little off the pitch of the last so that a salvo does not drone. A new ball of a player

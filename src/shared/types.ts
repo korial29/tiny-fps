@@ -392,6 +392,11 @@ export interface PlayerState {
    * lying, then up: it neither moves nor strikes. Absent reads 0.
    */
   rise?: number;
+  /**
+   * Survival: a crawler (KIND), whose body hits meet is its own (survival/crawler/body.ts). Not on the
+   * wire: the host sets it each tick, a client from the roster. Absent reads false.
+   */
+  crawler?: boolean;
   /** Ticks of lightning left in the rail gun; absent or -1 without it (taken at the team's rail rack, lost on going down). */
   rail?: number;
   /** The rail gun is in hand (see KEY.RAIL). Absent reads false. */

@@ -5,6 +5,7 @@ import { ashore, locate, navOf, path } from '../nav';
 import type { Vec3 } from '../nav';
 import { unseen } from '../ninja/clouds';
 import { eyeHeight, floorAt, norm } from '../physics';
+import { aimedAt } from '../survival/crawler/body';
 import { FLAG, MODE } from '../types';
 import type { FlagState, PlayerState } from '../types';
 import { driver, roadOf } from '../valet';
@@ -141,7 +142,7 @@ export class BotGoal extends BotCombat {
               !o.state.down &&
               Math.abs(o.state.y - p.y) < HUNT_Y &&
               flat(p.x, p.z, o.state.x, o.state.z) < HUNT &&
-              !unseen(s, eye, [o.state.x, o.state.y + 1.2, o.state.z]),
+              !unseen(s, eye, [o.state.x, o.state.y + aimedAt(o.state, 1.2), o.state.z]),
           );
     if (prey) {
       this.why = 'hunt';

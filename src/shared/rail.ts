@@ -1,10 +1,10 @@
 // The rail gun's beam (the user, 2026-11-07): instant, from the eye along the look to the first
 // wall, or the first enemy body on the way, or one near the way in sight (2026-12-12). The host
 // resolves it against the enemies as the shooter saw them; every client draws it the same way. No DOM, no Node API.
-import { PLAYER_R } from './constants/core';
 import { RAIL_RANGE, RAIL_SEEK_FAR, RAIL_SEEK_NEAR } from './constants/guns';
-import { eyeHeight, heightOf } from './physics';
+import { eyeHeight } from './physics';
 import { cylinder } from './plasma';
+import { girthOf, tallOf } from './survival/crawler/body';
 import type { PlayerState } from './types';
 import { hidden, ray } from './world';
 import type { World } from './world';
@@ -70,7 +70,7 @@ export const beam = (
   let t = wall;
   let hit: PlayerState | undefined;
   for (const f of foes) {
-    const u = cylinder(o, d, f, PLAYER_R, heightOf(f));
+    const u = cylinder(o, d, f, girthOf(f), tallOf(f));
     if (u < t) {
       [t, hit] = [u, f];
     }
@@ -83,7 +83,7 @@ export const beam = (
   }
   let at: Vec3 | undefined;
   for (const f of foes) {
-    const n = nearest(o, d, wall, f, PLAYER_R, heightOf(f));
+    const n = nearest(o, d, wall, f, girthOf(f), tallOf(f));
     const margin = RAIL_SEEK_NEAR + ((RAIL_SEEK_FAR - RAIL_SEEK_NEAR) * n.s) / RAIL_RANGE;
     // Not behind the eye, nor round a corner or through a wall: the eye sees the point a little
     // above his feet, so the ground he stands on does not hide it.

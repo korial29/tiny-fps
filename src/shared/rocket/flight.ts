@@ -1,9 +1,10 @@
 // How a rocket and a bouncing grenade fly, a tick at a time. In float32, so the shooter's client
 // flies his own the way the host does. No DOM, no Node API.
 import { BOUNCER, BOUNCER_KEEP, ROCKET_RANGE, ROCKET_SPEED } from './constants';
-import { PLAYER_R, TICK_HZ } from '../constants/core';
+import { TICK_HZ } from '../constants/core';
 import { faceOf } from '../flak/bounce';
-import { gravity, heightOf } from '../physics';
+import { gravity } from '../physics';
+import { girthOf, tallOf } from '../survival/crawler/body';
 import { cylinder, fly } from '../plasma';
 import type { Flying } from '../plasma';
 import type { PlayerState } from '../types';
@@ -99,7 +100,7 @@ const hop = (w: World, b: Flying, foes: PlayerState[]): PlayerState | undefined 
     b.v = fround(b.v);
   } else {
     const o: Vec3 = [b.x, b.y, b.z];
-    hit = foes.find(f => cylinder(o, [0, 1, 0], f, PLAYER_R, heightOf(f)) === 0);
+    hit = foes.find(f => cylinder(o, [0, 1, 0], f, girthOf(f), tallOf(f)) === 0);
   }
   b.left = fuse;
   b.burst = !!hit || fuse <= 0;

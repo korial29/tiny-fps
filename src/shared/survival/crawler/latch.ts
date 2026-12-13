@@ -10,7 +10,6 @@ import { felled } from '../../gun';
 import { enter, gravity, stumble } from '../../physics/state';
 import { FRAG } from '../../protocol/text';
 import { FALL, KEY, MODE } from '../../types';
-import type { PlayerState } from '../../types';
 import { ray } from '../../world';
 import { FREE } from '../../room/shared';
 import type { Player } from '../../room/shared';
@@ -58,13 +57,6 @@ export const shielded = (room: Room, foe: Player, hp: number): boolean => {
   const o = partner(room, foe);
   return !!o && (!!room.kit(foe).crawler || !!room.kit(o).crawler);
 };
-
-/**
- * The body a shot meets: a crawler's is a crouching man's, LOW_H tall (CRAWLER_SCALE), and so is a
- * zombie's while it rises from the ground (zombie.ts): its head is the top of that.
- */
-export const hitbox = (room: Room, p: Player): PlayerState =>
-  room.kit(p).crawler || p.state.rise ? { ...p.state, mode: MODE.CROUCH } : p.state;
 
 /**
  * The man `c` would leap at now: the one it last leapt at while he can be reached, else the nearest
@@ -152,6 +144,8 @@ const land = (room: Room, c: Player, v: Player | undefined): void => {
 export const crawl = (room: Room, players: Player[]): void => {
   for (const c of players) {
     const q = c.state;
+    // What every hit on it meets (body.ts), kept in the history the hits are tested in.
+    q.crawler = room.kit(c).crawler;
     if (!c.bot || c.info.team !== XENOS || !room.kit(c).crawler) {
       continue;
     }

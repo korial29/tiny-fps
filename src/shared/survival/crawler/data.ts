@@ -24,9 +24,17 @@ export const CRAWLER_PACE = 1.5;
 
 /**
  * The crawler's body to a man's, as the client draws it until its own model (lot 2): the xenomorph
- * scaled down about its feet. Its hitbox is a crouching man's (LOW_H, 0.9 m) against the shots.
+ * scaled down about its feet.
  */
 export const CRAWLER_SCALE = 0.4;
+
+/**
+ * The cylinder every hit meets on a crawler, its radius and height, metres (body.ts; the user,
+ * 2026-12-12: the hitbox matches what is seen, was a crouching man's 0.4 and 0.9 for balls alone
+ * and a standing man's 1.8 for the rest). The Husk is 0.45 tall to its knees, its body 0.25 wide
+ * and its feet 1 m apart: the body and the thick of the legs, not their span.
+ */
+export const CRAWLER_BOX = [0.3, 0.5];
 
 /** Metres over its feet the middle of a crawler's body is, that reaches a face. */
 export const CRAWLER_MID = 0.3;

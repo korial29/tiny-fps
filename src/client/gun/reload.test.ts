@@ -91,7 +91,7 @@ describe('the battery and the capsule', () => {
     for (let s = brought; s < pushed - 0.005; s += 0.005) {
       expect(out(s + 0.005)).toBeLessThan(out(s));
     }
-    for (const s of [pushed, 0.58, home - jump]) {
+    for (const s of [pushed, 0.66, home - jump]) {
       expect(out(s)).toBeCloseTo(0.012, 6);
     }
     expect(out(home)).toBeCloseTo(0, 9);

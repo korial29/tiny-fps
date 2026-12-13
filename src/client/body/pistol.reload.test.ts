@@ -81,10 +81,10 @@ describe('the pistol reloaded in the own view', () => {
       expect(away(a.at, b.at), `gun at ${k}`).toBeLessThan(0.025);
       expect(away(a.ax[2], b.ax[2]), `nose at ${k}`).toBeLessThan(0.16);
       expect(away(a.ax[1], b.ax[1]), `top at ${k}`).toBeLessThan(0.22);
-      // The slap alone goes faster.
+      // The slap alone goes faster; the hand dropped after it goes nearly 10 cm a tick.
       const slaps = k === 1 + Math.round(PISTOL_STEPS.home * GUN_RELOAD);
       expect(away(a.s.pos[J.HAND_L], b.s.pos[J.HAND_L]), `hand at ${k}`).toBeLessThan(
-        slaps ? 0.12 : 0.09,
+        slaps ? 0.12 : 0.1,
       );
     }
     for (let k = 6; k < path.length; k += 6) {
@@ -124,6 +124,18 @@ describe('the pistol reloaded in the own view', () => {
     expect(palm(tick(home) - 1)[1]).toBeLessThan(0.01);
     expect(Math.hypot(...palm(tick(home)))).toBeLessThan(0.01);
     expect(palming(home)).toEqual([0, 1]);
+  });
+
+  it('has the left hand out of the view 0.15 s after the slap, to the end (the user, 2026-12-13)', () => {
+    // Under the foot of a view 70 degrees high, from the elbow to the fingertips (0.2 m off the wrist).
+    const foot = Math.tan((35 * Math.PI) / 180);
+    for (let k = 1 + Math.round(PISTOL_STEPS.home * GUN_RELOAD) + 9; k < path.length; k++) {
+      const { s } = path[k];
+      const tip = turn(s.rot[J.HAND_L], [0, -0.2, 0]).map((v, i) => v + s.pos[J.HAND_L][i]);
+      for (const at of [s.pos[J.FOREARM_L], s.pos[J.HAND_L], tip]) {
+        expect(EYE[1] - at[1], `frame ${k}`).toBeGreaterThan(Math.max(0, -at[2]) * foot);
+      }
+    }
   });
 
   it('is the Hunter’s pistol’s too, and neither his harpoon’s nor the ninja’s', () => {

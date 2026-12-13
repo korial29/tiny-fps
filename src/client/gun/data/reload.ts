@@ -1,4 +1,5 @@
 // The reload's numbers (reload.ts plays it from them): where the battery seats, the hand's path and its timings.
+import { GUN_RELOAD } from '../../../shared/constants/guns';
 import type { Vec3 } from '../../mesh';
 
 /** Where the battery's foot sits seated, forward and up of the grip, and the way it goes up the grip (unit, forward and up). */
@@ -59,13 +60,13 @@ export const CELL_STEPS: Steps = {
  * pushed in but for its last 12 mm and slapped home by the palm (PISTOL_SLAP).
  */
 export const PISTOL_STEPS: Steps = {
-  slide: 0.063,
-  release: 0.144,
-  off: 0.072,
-  atPouch: 0.162,
-  taken: 0.207,
-  brought: 0.468,
-  home: 0.64,
+  slide: 6.3 / GUN_RELOAD,
+  release: 14.4 / GUN_RELOAD,
+  off: 7.2 / GUN_RELOAD,
+  atPouch: 16.2 / GUN_RELOAD,
+  taken: 20.7 / GUN_RELOAD,
+  brought: 46.8 / GUN_RELOAD,
+  home: 64 / GUN_RELOAD,
 };
 /**
  * The rifle's (the user, 2026-12-12, after the reference video, its lever left out): the left hand
@@ -105,13 +106,13 @@ export interface Slap {
  */
 export const PISTOL_SLAP: Slap = {
   short: 0.012,
-  pushed: 0.52,
-  flat: [0.52, 0.57],
+  pushed: 52 / GUN_RELOAD,
+  flat: [52 / GUN_RELOAD, 57 / GUN_RELOAD],
   off: 0.12,
-  drop: [0.53, 0.605],
-  strike: 0.03,
+  drop: [53 / GUN_RELOAD, 60.5 / GUN_RELOAD],
+  strike: 3 / GUN_RELOAD,
   sharp: 3,
-  jump: 0.01,
+  jump: 1 / GUN_RELOAD,
 };
 /** The rifle's, the same palm: shares of its own reload. */
 export const RIFLE_SLAP: Slap = {

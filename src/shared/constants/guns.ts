@@ -12,11 +12,12 @@ export const AMMO_MAX = 60;
  */
 export const GUN_MAG = 15;
 /**
- * 1.67 s (the user, 2026-12-12: the duration may follow the motion): the reference's reload from the
- * raise out of aim to the settle, 1.5 s, and the palm's slap on the battery, which he wanted kept,
- * 0.17 s more. 1.3 s until then (2026-11-09).
+ * 1.47 s (the user, 2026-12-12: the duration may follow the motion; 2026-12-13: the open hand no
+ * longer waits in the air after its slap, which took 0.2 s off). The raise out of aim to the palm's
+ * slap on the battery takes 64 ticks of it, the swing back into aim the rest. 1.67 s for a day,
+ * 1.3 s until then (2026-11-09).
  */
-export const GUN_RELOAD = 100;
+export const GUN_RELOAD = 88;
 /** The Hunter's harpoon: 1.3 s still, as the gun's was until 2026-12-12. His pistol is the gun. */
 export const HARPOON_RELOAD = 78;
 export const RAIL_CAP = 80;

@@ -15,7 +15,7 @@ export const FED = {
   pace: 0.4,
   top: 0.05,
   hold: 0.012,
-  gone: [0.06, 0.2],
+  gone: [0.012, 0.15],
 };
 
 /**

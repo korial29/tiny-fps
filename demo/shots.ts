@@ -64,13 +64,14 @@ import { basis } from '../src/client/mesh';
 import { beam } from '../src/shared/rail';
 import { LINK_RAMP } from '../src/shared/tesla/link';
 import { LEHMER, lehmer } from '../src/shared/maths/rng';
-import { zombieKit } from '../src/shared/survival/crawler/kits';
-import { setKin } from '../src/client/survival/crawler/kin';
-import { killerOf, victimShot } from '../src/client/play/victim/victim';
 import { createKillCam } from '../src/client/play/killcam';
-import { createDeathCam } from '../src/client/play/victim/death';
-import { KIND, LATCH_NEAR, RISE, ZOMBIE_RISE } from '../src/shared/survival/crawler/data';
-import { RISE_STEP } from '../src/shared/protocol/constants';
+import type * as Crawlers from '../src/shared/survival/crawler/data';
+import type * as Death from '../src/client/play/victim/death';
+import type * as Kin from '../src/client/survival/crawler/kin';
+import type * as Kits from '../src/shared/survival/crawler/kits';
+import type * as Survival from '../src/client/survival/kit';
+import type * as Victim from '../src/client/play/victim/victim';
+import type * as Wire from '../src/shared/protocol/constants';
 import { GLORY_TICKS } from '../src/shared/constants/health';
 
 type Vec3 = [number, number, number];
@@ -128,9 +129,45 @@ type Config = {
   floor?: boolean;
 };
 
-await Promise.all([loadClasses(), loadWeapons()]);
+/**
+ * What a glob of one file found, if the tree has it: the harness is copied over older trees as the
+ * reference (scripts/shots/ref.mjs), where a missing import would fail the build.
+ */
+const had = <T>(found: Record<string, T>): Partial<T> => Object.values(found)[0] ?? {};
+const { loadBrood } = had(
+  import.meta.glob<typeof Survival>('../src/client/survival/kit.ts', { eager: true }),
+);
+const { zombieKit } = had(
+  import.meta.glob<typeof Kits>('../src/shared/survival/crawler/kits.ts', { eager: true }),
+);
+const { setKin } = had(
+  import.meta.glob<typeof Kin>('../src/client/survival/crawler/kin.ts', { eager: true }),
+);
+const { killerOf, victimShot } = had(
+  import.meta.glob<typeof Victim>('../src/client/play/victim/victim.ts', { eager: true }),
+);
+const { createDeathCam } = had(
+  import.meta.glob<typeof Death>('../src/client/play/victim/death.ts', { eager: true }),
+);
+const {
+  KIND,
+  LATCH_NEAR = 0,
+  RISE = 0,
+  ZOMBIE_RISE = 0,
+} = had(
+  import.meta.glob<typeof Crawlers>('../src/shared/survival/crawler/data.ts', { eager: true }),
+);
+const { RISE_STEP = 1 } = had(
+  import.meta.glob<typeof Wire>('../src/shared/protocol/constants.ts', { eager: true }),
+);
+
+await Promise.all([loadClasses(), loadWeapons(), loadBrood?.()]);
 
 const cfg: Config = JSON.parse(new URLSearchParams(location.search).get('cfg') ?? '{}');
+if (!KIND) {
+  // A tree from before the crawlers draws the runner alone.
+  cfg.kind = cfg.latch = cfg.rise = undefined;
+}
 let now = 50_000;
 performance.now = () => now;
 Date.now = () => now;
@@ -168,7 +205,7 @@ if (role === ROLE.HUNTER) {
 }
 
 /** The runner's kit: his class's, or a zombie's (the xenomorph's claws, as a match gives it). */
-const kitOf = () => (cfg.kind === 'zombie' ? zombieKit(KITS[ROLE.XENO]) : KITS[role!]);
+const kitOf = () => (cfg.kind === 'zombie' && zombieKit ? zombieKit(KITS[ROLE.XENO]) : KITS[role!]);
 const id = 2;
 let me: PlayerState | undefined;
 /** The physics' ticks a played move has run, and the frames drawn of it. */
@@ -289,10 +326,10 @@ const RISER = id + 2;
 reset(cfg.set);
 /** The latched crawler's id (cfg.latch). */
 const LEECH = id + 1;
-setKin([
-  ...(cfg.rise ? [{ id: RISER, kind: KIND.ZOMBIE, of: id }] : []),
-  ...(cfg.kind ? [{ id, kind: cfg.kind === 'zombie' ? KIND.ZOMBIE : KIND.CRAWLER }] : []),
-  ...(cfg.latch ? [{ id: LEECH, kind: KIND.CRAWLER }] : []),
+setKin?.([
+  ...(cfg.rise ? [{ id: RISER, kind: KIND?.ZOMBIE, of: id }] : []),
+  ...(cfg.kind ? [{ id, kind: cfg.kind === 'zombie' ? KIND?.ZOMBIE : KIND?.CRAWLER }] : []),
+  ...(cfg.latch ? [{ id: LEECH, kind: KIND?.CRAWLER }] : []),
 ] as never);
 /** The lock of the crawler or the xenomorph on him, counted down since the reset. */
 const locked = () => Math.max(1, GLORY_TICKS - Math.round(elapsed * TICK_HZ));
@@ -373,7 +410,7 @@ const riser = (): PlayerState[] => {
 const sparks = cfg.kind || cfg.rise ? createTracer() : undefined;
 /** The kill camera a glory kill's victim watches it with (play/victim/, camera.ts in a match). */
 const killcam = createKillCam(world);
-const deathcam = createDeathCam(world);
+const deathcam = createDeathCam?.(world);
 
 const colors = new Map([
   [id, color],
@@ -560,12 +597,12 @@ const step = (cam: Cam & Fly) => {
     leech();
     own.update(me, dt, 0, w / h);
     const head: Vec3 = [me.x, me.y + eyeHeight(me), me.z];
-    const shot = victimShot(
+    const shot = victimShot?.(
       me,
-      killerOf(me, leech(), q => q === LEECH),
+      killerOf?.(me, leech(), q => q === LEECH),
     );
     const kill =
-      deathcam.frame(me, leech(), rd, dt) ??
+      deathcam?.frame(me, leech(), rd, dt) ??
       killcam.frame(shot?.pair, shot?.yaw ?? me.yaw, head, dt);
     const swing = Math.atan2(Math.sin(kill.yaw - me.yaw), Math.cos(kill.yaw - me.yaw));
     [eye, look, pitch, fov] = [

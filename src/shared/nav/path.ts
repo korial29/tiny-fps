@@ -188,17 +188,27 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] 
   let polyAt = s;
   let ports: [number[], number[]][] = [];
   let heights: number[] = [];
+  // Whether each rectangle of the walk is deep water: the one it starts in, then one past each portal.
+  let wets = [!!nav.polys[s].wet];
   const walk = (to: Vec3) => {
     const pts = funnel([from[0], from[2]], ports, [to[0], to[2]]);
+    // The line pulled straight keeps no point in the water it crosses: each point says so (Step.wet).
+    let left = 0;
+    const add = (v: Vec3, n: number) => {
+      const wet = wets.slice(left, n + 1).some(Boolean);
+      steps.push(wet ? { to: v, wet } : { to: v });
+      left = n;
+    };
     for (const [k, q] of pts.entries()) {
       if (k < pts.length - 1) {
-        const y = heights[ports.findIndex(pt => pt[0] === q || pt[1] === q)] ?? to[1];
-        steps.push({ to: [q[0], y, q[1]] });
+        const n = ports.findIndex(pt => pt[0] === q || pt[1] === q);
+        add([q[0], heights[n] ?? to[1], q[1]], n < 0 ? left : n + 1);
       }
     }
-    steps.push({ to });
+    add(to, ports.length);
     ports = [];
     heights = [];
+    wets = [!!nav.polys[polyAt].wet];
   };
   for (const e of edges) {
     if (e.legs) {
@@ -232,6 +242,7 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] 
         steps.push({ to: end(l), leg: l, edge: e });
       }
       from = e.end!;
+      wets = [!!nav.polys[e.to].wet];
     } else {
       // Left and right as the body goes from the middle of one rectangle to the next.
       const [p, q] = [nav.polys[polyAt].q, nav.polys[e.to].q];
@@ -248,6 +259,7 @@ export const path = (nav: Nav, w: World, a: Vec3, b: Vec3, prefer = -1): Step[] 
       const right = dx * (eb[1] - ea[1]) - dz * (eb[0] - ea[0]) < 0;
       ports.push(right ? [ea, eb] : [eb, ea]);
       heights.push(heightAt(w, nav.polys[e.to], (ax + bx) / 2, (az + bz) / 2));
+      wets.push(!!nav.polys[e.to].wet);
     }
     polyAt = e.to;
   }

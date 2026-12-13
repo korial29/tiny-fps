@@ -140,6 +140,7 @@ export class BotGoal extends BotCombat {
             o =>
               o.team !== team &&
               !o.state.down &&
+              this.strikes(s, o) &&
               Math.abs(o.state.y - p.y) < HUNT_Y &&
               flat(p.x, p.z, o.state.x, o.state.z) < HUNT &&
               !unseen(s, eye, [o.state.x, o.state.y + aimedAt(o.state, 1.2), o.state.z]),
@@ -186,8 +187,18 @@ export class BotGoal extends BotCombat {
   }
 
   /**
+   * Whether it can strike an enemy where he is: only the xenomorph's hands are free afloat (gun.ts).
+   * Two ninjas or Hunters who met in Landfall's lagoon swam at each other for the rest of the match,
+   * neither able to strike (#795): a swimmer is left to them who shoot him from the shore.
+   */
+  protected strikes(s: Sight, o: Seen): boolean {
+    return !!s.kit?.xeno || o.state.mode !== MODE.SWIM;
+  }
+
+  /**
    * Deathmatch's goal: a pack when it is low, a gun when it has none, then the nearest enemy, with a
-   * detour for the weapons of either side's racks on the way. With nobody up it makes for a base.
+   * detour for the weapons of either side's racks on the way. With nobody up, or only enemies it
+   * cannot strike (strikes()), it makes for a base.
    */
   protected alone(s: Sight): Vec3 {
     const p = s.me.state;
@@ -212,7 +223,7 @@ export class BotGoal extends BotCombat {
       return detour;
     }
     this.why = 'hunt';
-    const foes = s.others.filter(o => !o.state.down).map(o => at(o.state));
+    const foes = s.others.filter(o => !o.state.down && this.strikes(s, o)).map(o => at(o.state));
     return nearest(foes) ?? teams[this.id & 1].base;
   }
 

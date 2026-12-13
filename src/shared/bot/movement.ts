@@ -176,7 +176,8 @@ export class BotMove extends BotState {
     const hurts = (SAFE * FALL_SAFE ** 2) / (2 * gravity(w));
     const far = Math.max(ahead, AHEAD + BRAKE * Math.sqrt(p.vx ** 2 + p.vz ** 2));
     const sea = w.def.water === undefined ? -Infinity : surface(w);
-    const swims = p.mode === MODE.SWIM || (this.steps[this.step]?.to[1] ?? Infinity) <= sea + 0.05;
+    const s = this.steps[this.step];
+    const swims = p.mode === MODE.SWIM || !!s?.wet || (s?.to[1] ?? Infinity) <= sea + 0.05;
     // A floor under any part of the body holds it, as the physics has it: along a beam's edge too.
     for (let t = 0.5; t <= far; t += 0.5) {
       const [x, z] = [p.x + fx * t, p.z + fz * t];

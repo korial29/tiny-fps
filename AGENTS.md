@@ -24,6 +24,10 @@ Tooling, CI and transport follow `korial29/air-hockey` (`~/dev/air-hockey`).
   (`opusenc --speech --bitrate 12`), as `scripts/voice.py` and
   `scripts/cast.py` do. Keep the MP3 fallback as those scripts make it. Load
   each sprite lazily with `import()`, never in the main bundle.
+- Every piece of music takes its sound from 8-bit consoles (the user,
+  2026-12-13): pulse leads, fast arpeggios, a triangle bass, noise drums. The
+  mood stays each map's own. Synthesise it at load in `src/client/sfx/`, with
+  `moon()`, `sky()` and `anthem()` as the models; no recording.
 - Check gzip budgets with `npm run build` and `npm run size`. The active limits
   live in [scripts/size.mjs](scripts/size.mjs). When a change costs a
   budget less than 3 KB gzip (the change's own cost on that bundle, against

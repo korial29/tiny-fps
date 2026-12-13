@@ -66,8 +66,9 @@ import { LINK_RAMP } from '../src/shared/tesla/link';
 import { LEHMER, lehmer } from '../src/shared/maths/rng';
 import { zombieKit } from '../src/shared/survival/crawler/kits';
 import { setKin } from '../src/client/survival/crawler/kin';
-import { faceYaw, killerOf, victimShot } from '../src/client/play/victim/victim';
+import { killerOf, victimShot } from '../src/client/play/victim/victim';
 import { createKillCam } from '../src/client/play/killcam';
+import { createDeathCam } from '../src/client/play/victim/death';
 import { KIND, LATCH_NEAR, RISE, ZOMBIE_RISE } from '../src/shared/survival/crawler/data';
 import { RISE_STEP } from '../src/shared/protocol/constants';
 import { GLORY_TICKS } from '../src/shared/constants/health';
@@ -372,6 +373,7 @@ const riser = (): PlayerState[] => {
 const sparks = cfg.kind || cfg.rise ? createTracer() : undefined;
 /** The kill camera a glory kill's victim watches it with (play/victim/, camera.ts in a match). */
 const killcam = createKillCam(world);
+const deathcam = createDeathCam(world);
 
 const colors = new Map([
   [id, color],
@@ -562,16 +564,9 @@ const step = (cam: Cam & Fly) => {
       me,
       killerOf(me, leech(), q => q === LEECH),
     );
-    const kill = cfg.latch
-      ? killcam.frame(
-          shot?.pair,
-          shot ? faceYaw(shot.pair, me.yaw) : me.yaw,
-          head,
-          dt,
-          true,
-          rd.head(me.id),
-        )
-      : killcam.frame(shot?.pair, shot?.yaw ?? me.yaw, head, dt);
+    const kill =
+      deathcam.frame(me, leech(), rd, dt) ??
+      killcam.frame(shot?.pair, shot?.yaw ?? me.yaw, head, dt);
     const swing = Math.atan2(Math.sin(kill.yaw - me.yaw), Math.cos(kill.yaw - me.yaw));
     [eye, look, pitch, fov] = [
       kill.at,

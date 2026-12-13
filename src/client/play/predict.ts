@@ -120,15 +120,21 @@ const turn = (a: number, b: number, t: number): number =>
 /** Whether the host's ack covers seq, on the u16 circle: seq is at most half a turn behind it. */
 const acked = (seq: number, ack: number): boolean => ((ack - seq) & 0xffff) < 0x8000;
 
+/** The place and the yaw, a to b by t, the yaw along the shortest arc. */
+const between = (a: PlayerState, b: PlayerState, t: number) => ({
+  ...mid(a, b, t),
+  yaw: turn(a.yaw, b.yaw, t),
+});
 /**
  * a to b by t, positions and pitch linearly, yaw along the shortest arc; the bow's draw and nock
  * eased for display (easeBow()).
  */
 const lerp = (a: PlayerState, b: PlayerState, t: number): PlayerState => ({
   ...b,
-  ...mid(a, b, t),
+  // A survival zombie starts to rise where its victim's body lies, at once: no way there from the
+  // lair its crawler waited in.
+  ...(b.rise && !a.rise ? { x: b.x, y: b.y, z: b.z, yaw: b.yaw } : between(a, b, t)),
   ...easeBow(a, b, t),
-  yaw: turn(a.yaw, b.yaw, t),
   pitch: a.pitch + (b.pitch - a.pitch) * t,
 });
 

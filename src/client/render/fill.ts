@@ -26,7 +26,8 @@ import { createRgb } from './colour';
 import { kit as models } from '../classes/kit';
 import { arms } from '../weapons/kit';
 import { KIND } from '../../shared/survival/crawler/data';
-import { kindOf, printsFeet, zombieOf } from '../survival/crawler/kin';
+import { takenBy } from '../survival/rise/taken';
+import { kindOf, printsFeet } from '../survival/crawler/kin';
 import { crawler, headOf } from '../survival/crawler/model';
 import { createBursts } from '../survival/burst/burst';
 import { createSplashes } from '../survival/burst/splash';
@@ -217,21 +218,25 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
             continue;
           }
           const d = Math.hypot(p.x - eye[0], p.z - eye[2]);
-          // Latched: on its victim's face, or, the victim being the own player in his own eyes
-          // (not one of the crowd then), before the camera (the user, 2026-12-12: he sees it).
-          const prey = p.lock ? crowd.find(q => q.id === p.foe) : undefined;
-          const mine = p.lock && !prey && body?.me?.id === p.foe;
-          const lod = mine ? 2 : d < CLOSE ? 2 : +(d < NEAR);
-          if (prey) {
-            latched.push([p, prey, lod]);
+          // Latched: on its victim's face, the own player's too, seen from outside then
+          // (play/victim/death.ts): on him by his own lock, which he knows before the others'
+          // states, drawn a little in the past, bring the crawler's.
+          const mine = !!self?.lock && self.foe === p.id;
+          const prey = mine ? self : p.lock ? crowd.find(q => q.id === p.foe) : undefined;
+          const lod = d < CLOSE ? 2 : +(d < NEAR);
+          if (prey?.down) {
+            // Its victim is dead: it stays on his head, drawn with the body below.
             continue;
           }
-          const held = mine ? { eye, yaw, pitch, own: true } : undefined;
-          crawler(v, p, lod, held, false, performance.now() / 1000);
+          if (prey) {
+            latched.push([mine ? { ...p, lock: self.lock } : p, prey, lod]);
+            continue;
+          }
+          crawler(v, p, lod, undefined, false, performance.now() / 1000);
           continue;
         }
-        const risen = p.down ? zombieOf(p.id) : undefined;
-        if (risen !== undefined && crowd.some(q => q.id === risen && !q.down)) {
+        // Nor once that zombie is put down.
+        if (takenBy(p, crowd) !== undefined) {
           continue;
         }
         const flash =
@@ -260,8 +265,9 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
             hunter ? HUNTER_FIT : helmet ? HELMET_FIT : undefined,
           ]);
         }
-        if (kind === KIND.ZOMBIE && !p.down) {
-          // Its crawler seated on its head, holding it as it held the man's face.
+        if (kind === KIND.ZOMBIE ? !p.down : p.down && runners.get(p.id)!.empty) {
+          // Its crawler seated on its head, holding it as it held the man's face: on the body it
+          // killed too, from the kill to the rise (the user, 2026-12-13: he watches it all).
           const [at, q, fit] = heads.get(p.id) ?? [];
           const head = { ...headOf(p), joint: at && q && ([at, q] as [Vec3, Quat]), fit };
           crawler(v, p, d < CLOSE ? 2 : +(d < NEAR), head, true, performance.now() / 1000);

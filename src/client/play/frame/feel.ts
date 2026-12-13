@@ -9,10 +9,11 @@ import { sub } from '../../mesh';
 import { rideHud } from '../hudwire';
 import type { Frame, Match } from '../state';
 import { arms } from '../../weapons/kit';
+import { crawled } from '../../survival/crawler/kin';
 
-/** The foe the own player is in a saber lock with. */
+/** The foe the own player is in a saber lock with: not a crawler latched on him. */
 const rival = ({ me, who }: Frame) =>
-  me && sabering(me) && me.wield ? who(me.foe ?? -1) : undefined;
+  me && sabering(me) && me.wield && !crawled(me) ? who(me.foe ?? -1) : undefined;
 
 /** What the own player feels this frame: the view's effects, the haze, the seat's HUD, the face, the duel. */
 export const feel = (s: Match, fr: Frame, now: number) => {

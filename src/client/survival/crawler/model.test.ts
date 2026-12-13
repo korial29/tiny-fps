@@ -9,7 +9,6 @@ import { kindOf, setKin, zombieOf } from './kin';
 import { HUNTER_FIT } from './data';
 import { crawler, headOf } from './model';
 import { GLORY_TICKS } from '../../../shared/constants/health';
-import { basis } from '../../mesh';
 
 const at = (x: number, z: number, yaw = 0): PlayerState =>
   ({ ...STILL, id: 0, vy: 0, pitch: 0, ground: true, x, y: 0, z, yaw }) as PlayerState;
@@ -54,7 +53,7 @@ describe('the latch round the head the rig posed', () => {
       [0, 0, 0, 1],
     ];
     const p = { ...at(1, 1.8), lock: Math.round(GLORY_TICKS * (1 - t)) };
-    crawler(v, p, 2, { eye: [1, 1.6, 2], yaw: 0, pitch: 0, own: false, joint }, ride);
+    crawler(v, p, 2, { eye: [1, 1.6, 2], yaw: 0, pitch: 0, joint }, ride);
     // In the head joint's frame: [right, up, back].
     return Array.from({ length: v.length / STRIDE }, (_, i) => [
       v[i * STRIDE] - 1,
@@ -87,7 +86,7 @@ describe("the latch on the Hunter's head", () => {
       [0, 0, 0, 1],
     ];
     const p = { ...at(0, 0), lock: GLORY_TICKS / 2 };
-    crawler(v, p, 2, { eye: [0, 1.9, 0], yaw: 0, pitch: 0, own: false, joint, fit: HUNTER_FIT });
+    crawler(v, p, 2, { eye: [0, 1.9, 0], yaw: 0, pitch: 0, joint, fit: HUNTER_FIT });
     // His crown stands 0.46 m over the joint (hunter/model/).
     const { top } = span(v);
     expect(top - 1.7).toBeGreaterThan(0.46);
@@ -148,41 +147,6 @@ describe('the detail of the crawler', () => {
       [4842, 5796],
       [10932, 12144],
     ]);
-  });
-});
-
-describe("the latch in the victim's own eyes", () => {
-  const eye: [number, number, number] = [2, 1.6, 3];
-  const [yaw, pitch] = [0.7, -0.2];
-  /** Each vertex drawn, in the camera's frame: [right, up, ahead] metres. */
-  const seen = (lock: number) => {
-    const v: number[] = [];
-    crawler(v, { ...at(0, 0), lock }, 2, { eye, yaw, pitch, own: true });
-    const [r, u, f] = basis(yaw, pitch);
-    return Array.from({ length: v.length / STRIDE }, (_, i) => {
-      const d = [0, 1, 2].map(k => v[i * STRIDE + k] - eye[k]);
-      return [r, u, f].map(a => a[0] * d[0] + a[1] * d[1] + a[2] * d[2]);
-    });
-  };
-
-  it('lands before his eyes, past the near plane, and fills his view', () => {
-    const held = seen(GLORY_TICKS / 2);
-    const ahead = held.filter(([, , z]) => z > 0.1);
-    // Nothing of it in his view (70 degrees high, 16:9) comes nearer than the near plane: no hole.
-    const near = held.filter(
-      ([x, y, z]) => z > 0 && z < 0.1 && Math.abs(x) < 1.25 * z && Math.abs(y) < 0.7 * z,
-    );
-    expect(near).toEqual([]);
-    // Straight ahead of the camera: the body covers the middle of the view.
-    const mid = ahead.filter(([x, y]) => Math.hypot(x, y) < 0.05);
-    expect(mid.length).toBeGreaterThan(0);
-    // Its legs reach out past the view's edges (70 degrees: a half-width of 0.7 per metre ahead).
-    expect(ahead.some(([x, y, z]) => Math.hypot(x, y) > 0.7 * z)).toBe(true);
-  });
-
-  it('slams in from further out at the grip', () => {
-    const near = (lock: number) => Math.min(...seen(lock).map(([, , z]) => z));
-    expect(near(GLORY_TICKS)).toBeGreaterThan(near(GLORY_TICKS / 2) + 0.2);
   });
 });
 

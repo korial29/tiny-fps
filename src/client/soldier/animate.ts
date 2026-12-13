@@ -40,7 +40,8 @@ import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
 import { FLINCH, FLINCH_UP, JOLT_TURN, HIP_POLE, WRIST_BACK, thrownBack } from './data/animate';
 import { DISC_DRAW } from '../hunter/data/disc';
-import { crawled } from '../survival/crawler/kin';
+import { crawled, kindOf as kinOf } from '../survival/crawler/kin';
+import { disarmed, emptied } from './disarm';
 import { rouse } from '../survival/rise/rouse';
 import { kit } from '../classes/kit';
 export { FLINCH } from './data/animate';
@@ -65,8 +66,14 @@ export const animate = (
   }
   for (const shown of others) {
     // The Hunter's shoulder cannon leaves his hands free: his arms move as with no weapon.
-    const free = looks?.get(shown.id)?.role === ROLE.HUNTER ? kit.hunter.handsFree(shown) : shown;
-    const seen = book.get(free.id);
+    const seen = book.get(shown.id);
+    // A survival crawler's kill puts the weapon away: nothing in hand until he is back (disarm.ts).
+    const empty = emptied(shown, seen?.empty);
+    const free = empty
+      ? disarmed(shown)
+      : looks?.get(shown.id)?.role === ROLE.HUNTER
+        ? kit.hunter.handsFree(shown)
+        : shown;
     // In a saber lock he is drawn closed in on his foe.
     const p = seen ? locking(seen, free, others, own, dt, looks) : free;
     if (seen) {
@@ -107,8 +114,8 @@ export const animate = (
       r.prog = Math.max(progress(r.prog, p, dt), r.clinch ? breaking(r.clinch) : -1);
       r.parry += dt;
       r.pulled = tracer?.pulled?.(p.id) ? 0 : (r.pulled ?? Infinity) + dt;
-      r.cannon = kit.hunter.unfold(r.cannon, !!shown.railed && !p.down, dt);
-      r.repeating = look?.role === ROLE.HUNTER && !!shown.flaked;
+      r.cannon = kit.hunter.unfold(r.cannon, !!shown.railed && !empty && !p.down, dt);
+      r.repeating = look?.role === ROLE.HUNTER && !!shown.flaked && !empty;
       r.laser = kit.hunter.raise(r.laser, r.repeating && !p.down, dt);
       const taken = r.disc;
       r.disc = handOf(p) === 3 ? r.disc + dt : 0;
@@ -374,12 +381,14 @@ export const animate = (
       rouse(made, p, dt, book);
       book.set(p.id, made);
     }
+    book.get(p.id)!.empty = empty;
     track(book.get(p.id)!, dt, ground(world, p.y), !r, tracer);
+    // A crawler bleeds none.
     // A survival xenomorph's pool spreads from when it fell; one first seen down lies in a full one.
     const run = book.get(p.id)!;
     const fell = run.pool === undefined;
     run.pool =
-      p.down && isSurvival() && run.look?.role === ROLE.XENO
+      p.down && isSurvival() && run.look?.role === ROLE.XENO && !kinOf(p.id)
         ? r
           ? (run.pool ?? 0) + dt
           : POOL_GROW

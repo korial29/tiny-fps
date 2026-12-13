@@ -2,9 +2,9 @@ import { EXEC } from '../../../shared/constants/health';
 import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
 import { kindOf } from '../../survival/crawler/kin';
-import { faceYaw, killerOf, victimShot } from '../victim/victim';
-import { KIND } from '../../../shared/survival/crawler/data';
+import { killerOf, victimShot } from '../victim/victim';
 import { SCOPE_FOV } from '../constants';
+import type { Vec3 } from '../../mesh';
 import type { Frame, Match } from '../state';
 
 /** Where the view is drawn from: the head, the chase view, the kill camera or a bot's eyes, and its lens. */
@@ -16,7 +16,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     vision,
     botcam,
     hunt,
-    parts: { fx, chase, killcam, crawl, body, beast },
+    parts: { fx, chase, killcam, deathcam, crawl, body, beast },
   } = s;
   const { eye, rovers, driving, dt, me, others } = fr;
   // The camera moves for the eye only: the inputs keep sending the real height and angles. A
@@ -44,32 +44,27 @@ export const camera = (s: Match, fr: Frame, now: number) => {
         )
       : undefined;
   // A glory kill he suffers is watched from outside too, for its whole length (victim/victim.ts,
-  // the user 2026-12-12): a crawler and a zombie are of the xenomorphs' side whatever class they
-  // wear, and a crawler's latch is shot close on his head.
+  // the user 2026-12-12): a zombie is of the xenomorphs' side whatever class it wears. A crawler's
+  // latch has its own camera, from its first frame to his respawn (victim/death.ts).
   const killer = driving ? undefined : killerOf(me, others, id => beast(id) || !!kindOf(id));
   const suffered = victimShot(me, killer);
-  const watch = suffered
-    ? kindOf(killer!.id) === KIND.CRAWLER
-      ? killcam.frame(
-          suffered.pair,
-          faceYaw(suffered.pair, me!.yaw),
-          cam,
-          dt,
-          true,
-          rd?.head(me!.id),
-        )
-      : killcam.frame(suffered.pair, suffered.yaw, cam, dt)
-    : killcam.frame(
-        me && victim
-          ? [
+  const death = deathcam.frame(me, others, rd, dt);
+  fx.outside = !!death;
+  const kill: [[Vec3, Vec3], number] | undefined = death
+    ? undefined
+    : suffered
+      ? [suffered.pair, suffered.yaw]
+      : me && victim
+        ? [
+            [
               [me.x, me.y, me.z],
               [victim.x, victim.y, victim.z],
-            ]
-          : undefined,
-        ctl.yaw,
-        cam,
-        dt,
-      );
+            ],
+            ctl.yaw,
+          ]
+        : undefined;
+  const watched = killcam.frame(kill?.[0], kill?.[1] ?? ctl.yaw, cam, dt);
+  const watch = death ?? watched;
   const k = Math.max(shot.k, watch.k);
   hud.outside(watch.k > 0);
   rd?.vision(sees(ctl.beast, watch.k));

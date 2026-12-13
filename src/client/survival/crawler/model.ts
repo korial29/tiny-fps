@@ -128,7 +128,7 @@ const body = (v: Out, lod: number, F: Frame, phase: number, flying: boolean) => 
 
 /**
  * Draws the crawler into `v`: on the ground at `p`, facing its yaw; latched, on the head `held`
- * (grip.ts: the victim's face, or his own eyes); `ride` set, on the head of the zombie `p`. `lod`
+ * (grip.ts: the victim's face); `ride` set, on the head of the zombie `p`. `lod`
  * 0 to 2, `now` seconds.
  */
 export const crawler = (
@@ -198,5 +198,4 @@ export const headOf = (q: PlayerState): Head => ({
   eye: [q.x, q.y + eyeHeight(q), q.z],
   yaw: q.yaw,
   pitch: q.pitch,
-  own: false,
 });

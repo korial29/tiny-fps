@@ -70,6 +70,8 @@ export interface Renderer {
   muzzle(id: number): Vec3 | undefined;
   /** The head joint of the player `id`'s runner as last drawn, in the world, undefined when he is not drawn. */
   head(id: number): Vec3 | undefined;
+  /** The middle of the same body, between its head, its pelvis and its feet, standing or lying. */
+  middle(id: number): Vec3 | undefined;
   /** The runners of the players `ids` grin for a moment: their team has captured. */
   cheer(ids: number[]): void;
   /** The katana of player `id` struck a ball back, seen `late` s before he is drawn there: his runner parries. */

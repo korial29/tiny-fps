@@ -2,8 +2,8 @@
 // wraps them round the head and squeezes, for the lock's 2 s. The Husk's segments lie down the
 // face, mouth at the chin and the last over the brow, their wet bellies on the skin under their
 // ribbed plates; its hooked legs hold the head all round to the nape; its tail lies over the crown
-// and down the back of the skull. Seen by others on the victim's head as the rig posed it; seen by
-// the victim himself, before his own eyes, filling his view. A zombie carries one so, breathing.
+// and down the back of the skull. On the victim's head as the rig posed it, for everyone: he watches
+// it from outside too (play/victim/death.ts). A zombie carries one so, breathing.
 import { GLORY_TICKS } from '../../../shared/constants/health';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { MOTTLED, STRIDE, capsule, dress } from '../../mesh';
@@ -38,10 +38,6 @@ import {
   LEG_LIFT,
   OPEN_LIFT,
   OPEN_REACH,
-  OWN_AHEAD,
-  OWN_K,
-  OWN_KZ,
-  OWN_SPREAD,
   PLATE,
   PLATE_FACE,
   PLATE_LIFT,
@@ -60,8 +56,6 @@ export interface Head {
   eye: Vec3;
   yaw: number;
   pitch: number;
-  /** The victim's own eyes: the camera itself, not his face seen by another. */
-  own: boolean;
   /** The head joint as the rig posed it (place and turn), when the body is drawn: its face is there. */
   joint?: [Vec3, Quat];
   /** Its shape, when it is not the man's bare skin (HELMET_FIT, HUNTER_FIT). */
@@ -97,8 +91,8 @@ let [K, KY, KZ] = [1, 1, 1];
 /** Its shape (Head.fit), set with it. */
 let FIT = BARE_FIT;
 const frame = (head: Head) => {
-  FIT = (!head.own && head.joint && head.fit) || BARE_FIT;
-  if (head.joint && !head.own) {
+  FIT = (head.joint && head.fit) || BARE_FIT;
+  if (head.joint) {
     const [at, q] = head.joint;
     X.splice(0, 3, ...turn(q, [1, 0, 0]));
     Y.splice(0, 3, ...turn(q, [0, 1, 0]));
@@ -107,7 +101,7 @@ const frame = (head: Head) => {
     [K, KY, KZ] = FIT.stretch;
     return;
   }
-  // No rig: the eyes and the look. In his own eyes, larger and further out past the near plane.
+  // No rig: the eyes and the look.
   const [sy, cy, sp, cp] = [
     Math.sin(head.yaw),
     Math.cos(head.yaw),
@@ -117,14 +111,9 @@ const frame = (head: Head) => {
   X.splice(0, 3, cy, 0, -sy);
   Y.splice(0, 3, sy * sp, cp, cy * sp);
   Z.splice(0, 3, sy * cp, -sp, cy * cp);
-  const [k, kz, ahead] = head.own ? [OWN_K, OWN_KZ, OWN_AHEAD] : [1, 1, 0];
-  [K, KY, KZ] = [k, k, kz];
+  [K, KY, KZ] = [1, 1, 1];
   for (let i = 0; i < 3; i++) {
-    O[i] =
-      head.eye[i] -
-      Z[i] * ahead -
-      k * (X[i] * FACE_EYE[0] + Y[i] * FACE_EYE[1]) -
-      kz * Z[i] * FACE_EYE[2];
+    O[i] = head.eye[i] - X[i] * FACE_EYE[0] - Y[i] * FACE_EYE[1] - Z[i] * FACE_EYE[2];
   }
 };
 const world = (p: Vec3): Vec3 =>
@@ -276,22 +265,19 @@ export const grip = (
         (0.5 - 0.5 * Math.cos(2 * Math.PI * GRIP_BEAT * (s - GRIP_SLAM - GRIP_CLOSE) - k * 0.6));
   // Its segments down the face, the mouth at the chin: wet flesh, each under its ribbed plate,
   // throbbing with the squeeze, the wave running up from the mouth.
-  const detail = head.own ? BELLY_DETAIL.length - 1 : lod;
   const grow = 0.6 + 0.4 * ease;
   FACE_SEGS.forEach(([mid, h, half, d], i) => {
     const dome = d * (1 + GRIP_THROB * beat(i * 0.5)) * grow;
-    lay(v, detail, half, mid, h, dome, -SINK, 0, out, FLESH, true);
+    lay(v, lod, half, mid, h, dome, -SINK, 0, out, FLESH, true);
     const [pa, ph, pd] = PLATE_FACE;
     const plate = i ? PLATE : SINEW;
     // Its underside inside the flesh, not on the flesh's own.
-    lay(v, detail, half * pa, mid + h * 0.1, h * ph, dome * pd, 0, PLATE_LIFT, out, plate, false);
+    lay(v, lod, half * pa, mid + h * 0.1, h * ph, dome * pd, 0, PLATE_LIFT, out, plate, false);
   });
   // The legs: open at the slam, then closing round the head, the front pair first, overshooting;
   // squeezing with each beat, further round and their knees higher. A level coarser than the body.
   const thin = Math.max(0, lod - 1);
   const ribs = lod > 1 ? SINEW : undefined;
-  // In his own eyes they stand further out, round the view's edges (OWN_SPREAD).
-  const spread = head.own ? OWN_SPREAD : 0;
   for (let k = 0; k < 8; k++) {
     const [pair, x] = [k >> 1, k & 1 ? -1 : 1];
     const [a0, b0, a1, b1] = LEGS[pair];
@@ -308,16 +294,14 @@ export const grip = (
       const lift =
         LEG_LIFT[j] +
         open * OPEN_LIFT * f * (j === LEG_AT.length - 1 ? 0.7 : 1) +
-        (j === 2 ? 0.012 * q : 0) +
-        spread * Math.min(1, 2 * f);
+        (j === 2 ? 0.012 * q : 0);
       return world(surf(x * (a0 + (a1 - a0) * g), b0 + (b1 - b0) * g, lift, out, N));
     });
     limb(v, thin, joints, FACE_LEG_R, K * FIT.size, FLESH, ribs, SWELL, FACE_HOOK, SINEW);
   }
-  // Its tail over the crown and down the back of the skull, laid there after the front legs; in
-  // his own eyes only its root, up to the crown (the rest, squashed to his eyes, would cross them).
+  // Its tail over the crown and down the back of the skull, laid there after the front legs.
   const w = ride ? 1 : s < GRIP_SLAM ? 0 : settle(clamp((s - GRIP_SLAM - 0.1) / GRIP_CLOSE));
-  const tail = (head.own ? FACE_TAIL.slice(0, 3) : FACE_TAIL).map(([a, y, lift]) =>
+  const tail = FACE_TAIL.map(([a, y, lift]) =>
     world(surf(a * Math.max(0.1, w), y, lift + (1 - Math.min(1, w)) * 0.04, out, N)),
   );
   limb(v, lod, tail, TAIL_RS, K * FIT.size, FLESH, lod ? PLATE : undefined);

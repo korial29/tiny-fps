@@ -3,6 +3,9 @@ import { STILL } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { SOUND } from '../sfx/sounds';
 import type { Vec3 } from '../mesh';
+import { KIND } from '../../shared/survival/crawler/data';
+import type { PlayerInfo } from '../../shared/types';
+import { setKin } from '../survival/crawler/kin';
 import { cues } from './cues';
 import type { Duel } from './cues';
 
@@ -34,6 +37,14 @@ const setup = (own = false) => {
 };
 
 describe('the sounds of a saber lock', () => {
+  it('are silent as a crawler latches on a man with his blade out', () => {
+    setKin([{ id: 2, kind: KIND.CRAWLER } as PlayerInfo]);
+    const { frame, duels } = setup(true);
+    expect(frame(locked())).toEqual([]);
+    expect(duels).toEqual([]);
+    setKin([]);
+  });
+
   it('clash once, heave on each press and grind in between, where the blades cross', () => {
     const { frame, heard } = setup();
     expect(frame(locked())).toEqual([SOUND.DUEL_CLASH]);

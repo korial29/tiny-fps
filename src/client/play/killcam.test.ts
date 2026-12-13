@@ -102,42 +102,6 @@ describe('the glory kill camera', () => {
     expect(run(c, PAIR, 30).yaw).toBeCloseTo(first.yaw, 6);
   });
 
-  // The user, 2026-12-12: a crawler's latch on a victim is shot closer, on his head.
-  it("frames a close shot on the victim's head and shoulders, three-quarter front", () => {
-    const c = createKillCam(land());
-    let s!: Kill;
-    for (let i = 0; i < 60; i++) {
-      s = c.frame(PAIR, 0, EYE, DT, true);
-    }
-    const head: Vec3 = [0, KILLCAM.CLOSE_UP, -1];
-    expect(s.k).toBe(1);
-    expect(dist(s.at, head)).toBeLessThan(KILLCAM.CLOSE_BACK + KILLCAM.CLOSE_RISE + 0.01);
-    expect(dist(ahead(s, dist(s.at, head)), head)).toBeLessThan(0.05);
-    // Ahead of his face (he looks along -z from z = -1), off to a side by about CLOSE_FROM.
-    const [dx, dz] = [s.at[0], s.at[2] + 1];
-    expect(dz).toBeLessThan(0);
-    const off = Math.abs(Math.atan2(dx, -dz));
-    expect(off).toBeGreaterThan(KILLCAM.CLOSE_FROM - 0.01);
-    expect(off).toBeLessThan(KILLCAM.CLOSE_FROM + KILLCAM.CLOSE_SWEEP + 0.01);
-  });
-
-  // The coordinator, 2026-12-12: the crawler's victim sinks to his knee; his head stays framed.
-  it('follows the posed head down on a close shot, eased', () => {
-    const c = createKillCam(land());
-    const head = (i: number): Vec3 => [0, i < 60 ? 1.7 : 1.1, -1];
-    let s!: Kill;
-    const ys: number[] = [];
-    for (let i = 0; i < 180; i++) {
-      s = c.frame(PAIR, 0, EYE, DT, true, head(i));
-      ys.push(s.at[1]);
-    }
-    expect(dist(ahead(s, dist(s.at, head(179))), head(179))).toBeLessThan(0.05);
-    expect(s.at[1]).toBeCloseTo(1.1 + KILLCAM.CLOSE_RISE, 2);
-    // No jump: the camera eases down over several frames.
-    const steps = ys.slice(60).map((y, i) => Math.abs(y - ys[59 + i]));
-    expect(Math.max(...steps)).toBeLessThan(0.1);
-  });
-
   it('takes the xenomorph out of its vision: the prey in his own colours from halfway out', () => {
     expect([0, 0.49, 0.5, 1].map(k => sees(true, k))).toEqual([true, true, false, false]);
     expect(sees(false, 0)).toBe(false);

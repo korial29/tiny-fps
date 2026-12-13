@@ -142,6 +142,8 @@ export interface Runner {
   knelt?: Pose;
   /** Down: the pose as last drawn, lying, which a zombie rising from the body gets up from. */
   laid?: Pose;
+  /** Drawn with no weapon in hand: a survival crawler's kill, its corpse and its zombie (disarm.ts). */
+  empty?: boolean;
   /** A zombie rising from a man's body: its progress, 0 lying to 1 up (survival/rise/), and that body as last drawn. */
   rise?: number;
   corpse?: Pose;

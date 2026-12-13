@@ -56,6 +56,8 @@ export interface Effects {
   kick: number;
   /** 0 to 1: how far the view has gone down to the floor, while the own player is down. */
   lie: number;
+  /** He watches his own death from outside (victim/death.ts), as of the last frame. */
+  outside: boolean;
   /** 0 to 1: the white light of the orbital station's lasers on the own player (glareAt()). */
   glare: number;
   /** How strongly the own Tesla bolt holds its target, 0 to 1: set by the frame before update() (Tracer.held()). */
@@ -308,6 +310,7 @@ export const createEffects = (): Effects => {
     hurt: 0,
     kick: 0,
     lie: 0,
+    outside: false,
     glare: 0,
     held: 0,
     hand: sway.hand,
@@ -513,7 +516,8 @@ export const createEffects = (): Effects => {
       bang *= Math.exp(-dt * FIRE_FOV[3]);
       slam *= Math.exp(-dt * 9);
       fx.kick *= Math.exp(-dt * settle);
-      fx.lie += (+!!me?.down - fx.lie) * ease(5);
+      // Back in his own eyes at his respawn: no getting up off a floor he did not see.
+      fx.lie = me && !me.down && fx.outside ? 0 : fx.lie + (+!!me?.down - fx.lie) * ease(5);
       // Floored by an arc: down on the roof as fast as he fell, then up again.
       fall += (+(!!me && floored(me)) - fall) * ease(8);
       const lie = Math.max(fx.lie, fall);

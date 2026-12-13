@@ -158,7 +158,7 @@ export const HUNTER_FIT: Fit = {
     [0.465, 0, 0, 0, 0.11],
   ],
 };
-/** Where his eyes are in that frame: the victim's own camera (Head.own) and a head without a rig. */
+/** Where his eyes are in that frame: a head without a rig. */
 export const FACE_EYE = [0, 0.08, -0.09];
 /**
  * Its body on the face, brow to chin: its segments laid over the skin as bands (the kit's ball,
@@ -177,14 +177,13 @@ export const PLATE_FACE = [0.95, 0.88, 1.12];
 export const PLATE_LIFT = 0.003;
 export const SINK = 0.004;
 /**
- * The ball a segment is laid from (the kit's capsule), by level of detail and last in the victim's
- * own eyes, where it fills his view: [sides, rings an end].
+ * The ball a segment is laid from (the kit's capsule), by level of detail: [sides, rings
+ * an end].
  */
 export const BELLY_DETAIL = [
   [8, 2],
   [12, 3],
   [16, 4],
-  [22, 6],
 ];
 /**
  * Its legs, four a side, each [from, to] as [round from ahead (radians), height]: from under the
@@ -233,15 +232,6 @@ export const [FACE_TAIL_R, FACE_TAIL_TIP] = [0.022, 0.007];
 export const [GRIP_SLAM, GRIP_FROM, GRIP_CLOSE, GRIP_LAG, GRIP_OVER] = [0.16, 0.3, 0.3, 0.04, 1.8];
 export const [GRIP_BEAT, GRIP_SQUEEZE, GRIP_THROB] = [1.4, 0.05, 0.18];
 export const [RIDE_BEAT, RIDE_K] = [0.4, 0.6];
-/**
- * In the victim's own eyes the crawler is the one on his face scaled about his eyes, OWN_K across
- * and OWN_KZ along his look, and pushed OWN_AHEAD metres ahead: its belly fills the middle of his
- * view and its legs, wider than his head, round the view's edges past the near plane (0.1 m)
- * instead of crossing it in view.
- */
-export const [OWN_K, OWN_KZ, OWN_AHEAD] = [1.4, 0.5, 0.13];
-/** There its legs stand this much further off his head (metres before OWN_K), out of the belly's way. */
-export const OWN_SPREAD = 0.035;
 
 /**
  * The victim's struggle under the latch (struggle.ts, the user, 2026-12-12: not frozen with his arms

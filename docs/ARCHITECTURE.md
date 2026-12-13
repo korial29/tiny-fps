@@ -297,7 +297,7 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - camera feel (`play/effects.ts`: field of view, eye height, roll, speed lines),
   - the camera out of the head that watches the own glory kill from the side
     (`play/killcam.ts`), the killer's and the victim's (`play/victim/`: who
-    kills him and the shot; a latch is a close shot of his face),
+    kills him and the shot; `death.ts`: a death by a crawler, outside to the respawn),
   - a body down kept over the floor (`ragdoll/footing.ts`: a hand or a foot under it
     reached back onto it, then the whole body lifted, judged by joints and their
     radii, the heel and the shoe's tip; the user, 2026-11-17, the kneeling death

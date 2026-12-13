@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LEVEL, MID, SERAPH } from '../../shared/seraph';
 import { abyss, AIRS, blaze, choir, CHORD, gale, PYRES } from './air';
-import { dirge, KNELL, MUSIC_RATE, music, NAVE, SONGS } from './music';
+import { MUSIC_RATE } from './music';
 import { render } from './render';
 import { RATE } from './synth';
 
@@ -217,56 +217,6 @@ describe('Seraphfall’s ambience', () => {
       expect(y).toBeGreaterThan(LEVEL.halo);
       expect(z).toBeGreaterThanOrEqual(0);
       expect(z).toBeLessThanOrEqual(2 * MID);
-    }
-  });
-});
-
-describe('Seraphfall’s music', () => {
-  const m = dirge();
-
-  it('is the map’s song, deterministic', () => {
-    expect(SONGS.seraphfall).toBe(dirge);
-    expect(Buffer.from(dirge().buffer).equals(Buffer.from(m.buffer))).toBe(true);
-  });
-
-  it('is sixteen bars at 60 bpm: a beat a second, four chords of two bars, twice', () => {
-    expect(m.length / MUSIC_RATE).toBe(64);
-    expect(NAVE).toHaveLength(4);
-    expect(KNELL.map(l => l.length)).toEqual([32, 32]);
-  });
-
-  it('is finite, as loud as the default music and no louder', () => {
-    expect(m.every(Number.isFinite)).toBe(true);
-    expect(peak(m)).toBeCloseTo(0.35, 5);
-    expect(peak(m)).toBeCloseTo(peak(music()), 5);
-    expect(rms(m)).toBeGreaterThan(0.03);
-  });
-
-  it('loops without a jump', () => {
-    let most = 0;
-    for (let i = 1; i < m.length; i++) {
-      most = Math.max(most, Math.abs(m[i] - m[i - 1]));
-    }
-    expect(Math.abs(m[0] - m[m.length - 1])).toBeLessThanOrEqual(most / 2);
-  });
-
-  it('tolls in D minor: every note of the bell is of the scale, with the leading tone', () => {
-    // D E F G A Bb C and C#, as pitch classes.
-    const scale = [2, 4, 5, 7, 9, 10, 0, 1];
-    for (const c of KNELL.join('')) {
-      if (c != '.') {
-        expect(scale).toContain((c.charCodeAt(0) - 37) % 12);
-      }
-    }
-    // The bell strikes on the first beat of every bar, and rings well over the organ there.
-    const second = MUSIC_RATE;
-    const [struck, held] = [rms(m, 0, second / 4), rms(m, 3 * second, 3.25 * second)];
-    expect(struck).toBeGreaterThan(1.3 * held);
-  });
-
-  it('holds the organ under the bell: never silent', () => {
-    for (let s = 0; s < 64; s++) {
-      expect(rms(m, s * MUSIC_RATE, (s + 1) * MUSIC_RATE)).toBeGreaterThan(0.01);
     }
   });
 });

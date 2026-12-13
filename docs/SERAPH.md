@@ -110,9 +110,9 @@ textures, no shimmer on chains and thin feathers.
 
 ## Audio
 
-All of it is synthesised at load (`src/client/sfx/air.ts`, `src/client/sfx/music.ts`): no recording,
-no asset. Tested in `src/client/sfx/seraph.test.ts`. Nobody has listened to it yet: the levels are
-set against Landfall's by their numbers (peak, RMS, share of the mix), not by ear.
+All of it is synthesised at load (`src/client/sfx/air.ts`, `src/client/sfx/songs/`): no recording, no
+asset. The air is tested in `src/client/sfx/seraph.test.ts`. Nobody has listened to the air yet: its
+levels are set against Landfall's by their numbers (peak, RMS, share of the mix), not by ear.
 
 The air is `AIRS.seraphfall` (`SERAPHFALL`): four beds that loop, mixed each frame by where the
 listener's eyes are, and a cry now and then. `up` is the eye's height from `LEVEL.low` (0, the
@@ -136,10 +136,18 @@ periods of its loop, and the noise beds cross-fade their end into their start (`
 wanderings that are whole numbers of periods too. `mix()` writes into the array it is given: nothing
 is made a frame.
 
-The song is `SONGS.seraphfall` (`dirge()`): sixteen bars in D minor at 60 bpm, 64 s. An organ (a
-table of its stops, the unison beating at half a hertz) holds Dm, Bb and Gm over a pedal D, then an
-open A; a bell (strike, hum, minor third and octave) tolls a falling motif (`KNELL`) twice a bar,
-then from the octave on the second pass, with one far echo. Its peak is the default music's (0.35).
+The song is `SONGS.seraphfall` (`dirge()` in `src/client/sfx/songs/seraphfall.ts`), 8-bit since
+2026-12-13 (the user listened to it and approved it): twenty-four bars in D minor at 70 bpm, 82 s, a
+chord a bar (`PROCESSION`, `NAVE`), in three sections of eight bars:
+
+- **The nave.** An organ of thin pulses, in pairs a hair apart so that they beat, holds Dm, Bb and Gm
+  over a pedal D on the triangle, then A; a chip bell tolls the motif (`KNELL`) once a bar, with a far
+  echo, over a heartbeat.
+- **The procession.** The motif falls from the octave over a broken chord and a funeral march.
+- **The lament.** A new melody (`LAMENT`) on a hollow pulse, over a toccata's sixteenths and more
+  chords; a roll on its last bar falls back on the bare nave.
+
+It peaks at 0.26, as the other 8-bit pieces. Tested in `src/client/sfx/songs/songs.test.ts`.
 
 ## As built
 

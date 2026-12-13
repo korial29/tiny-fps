@@ -826,3 +826,23 @@ rows over a 5 m wall. The lagoon engine was a bare cylinder.
 - **Test**: `client/jungle/islet.test.ts` checks that no column or spire is pointed at its base
   (as wide at the water as up its walls, wider still 1 m under it) and that no vertex over 0.5 m
   sits more than 0.15 m outside the outline.
+
+## The music (the user, 2026-12-13)
+
+`SONGS.landfall` (`tide()` in `src/client/sfx/songs/landfall.ts`) replaces the default `music()`. The
+user asked for an 8-bit piece, turned down a first one (a calypso), and set the mood: suspense and
+action, for a crash, but calm as the sea and its waves.
+
+Thirty-two bars in A minor at 90 bpm, 85 s, a chord a bar (`CHANGES_SEA`, `SHOALS`). Two things run
+all the way through: an arpeggio that climbs and falls a bar at a time, louder at its crest (`WAVE`),
+and a wave of chip noise that breaks every two bars (`surf()`). Over them, four sections of eight
+bars (`DRIFT`):
+
+- **The calm.** A far triangle with an echo, a heartbeat in the bass and the wreck's beacon, two
+  pings on E. A B flat chord with a raised fourth brings the suspense.
+- **The search.** The lead on a thin pulse, over a light beat.
+- **The action.** A wide pulse in threes over a driving bass and busier drums: the loudest section,
+  about 40 % over the calm.
+- **The ebb.** The triangle and the beacon again, nearly no drums, then the loop.
+
+Tested in `src/client/sfx/songs/songs.test.ts`.

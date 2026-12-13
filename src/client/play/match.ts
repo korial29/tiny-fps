@@ -5,7 +5,7 @@ import { mapOf } from '../../shared/maps';
 import type { ClientText } from '../../shared/protocol/text';
 import type { Choice, SocketLike } from '../../shared/types';
 import { AIRS } from '../sfx/air';
-import { SONGS } from '../sfx/music';
+import { SONGS } from '../sfx/songs/songs';
 import { build } from '../../shared/world';
 import { createAudio, savedMute, toggleMute } from '../sfx/audio';
 import { createHud } from '../hud/create';

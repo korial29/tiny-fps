@@ -18,7 +18,7 @@ RED = 'r0 r1 r2 r3 r4 r5 r6'
 GUN = 'g0 g1 g2 g3 g4 g5'
 
 
-def draw():
+def draw(backdrop=True):
     p = Pic(PAL, [SKIN, RED, GUN, 'h0 h1 h2 h3'])
     # Night over the rooftops: a green glow along the skyline, towers against it.
     p.grad(ALL, 'k0 k1 k2 k3 k4 k5', (0, 0), (0, 46), dither=0.9)
@@ -31,6 +31,8 @@ def draw():
             p.px(x0 + 2 + wy % 3, wy, 'uw')
     p.line([(48, 8), (48, 15)], 'u1')  # an aerial
 
+    if not backdrop:
+        p.g.clear()  # the figure alone (modes.py)
     cap = capture('marine', 270, 100, 680)
     body = {q for q in cap if q[0] < 50} - {(11, 22), (11, 21), (11, 32), (11, 31), (10, 21)}
     gun = poly([(0, 43), (8, 42), (10, 38), (16, 38), (40, 42), (57, 48), (59, 53), (50, 55), (40, 57), (0, 56)])

@@ -14,7 +14,7 @@ CHITIN = 'b0 b1 b2 b3 b4 b5 b6'
 DOME = 'd0 d1 d2 d3 d4 d5 d6'
 
 
-def draw():
+def draw(backdrop=True):
     p = Pic(PAL, [CHITIN, DOME, 'k0 k1 k2 k3 k4 k5'])
     # The hive: an acid haze glowing behind its back, ribs of resin closing overhead.
     p.ball(ALL, 46, 48, 60, 52, 'k0 k1 k2 k3 k4', (0, 0, 1), 0.0, dither=0.9)
@@ -22,6 +22,8 @@ def draw():
         p.line(pts, 'k0', 4)
         p.line([(x + 1, y + 1) for x, y in pts], 'k1')
 
+    if not backdrop:
+        p.g.clear()  # the figure alone (modes.py)
     cap = capture('xeno', 200, 115, 680)
     body = set(cap)
     dome = poly([(18, 11), (18, 6), (21, 2), (26, 2), (31, 3), (38, 10), (43, 15), (47, 23), (50, 30), (51, 37), (50, 43), (47, 47), (43, 48), (38, 44), (33, 36), (32, 28), (31, 20), (27, 13), (24, 11)]) & body

@@ -16,7 +16,7 @@ WHITE = 'a0 a1 a2 a3 a4 a5 a6'
 SUIT = 'g0 g1 g2 g3 g4'
 
 
-def draw():
+def draw(backdrop=True):
     p = Pic(PAL, [WHITE, SUIT, 'v0 v1 v2 v3 v4'])
     p.grad(ALL, 'n0 n1 n2 n3 n4', (6, 0), (60, 70), dither=0.9)
     for i, (x, y) in enumerate(((4, 4), (11, 10), (20, 3), (3, 18), (9, 25), (54, 3), (61, 34), (56, 38), (14, 17), (48, 2), (62, 2), (2, 31))):
@@ -31,6 +31,8 @@ def draw():
     p.line([(56, 10), (61, 10)], 'q1')
     p.edge(earth, 'e2', ((1, 0), (0, -1)))
 
+    if not backdrop:
+        p.g.clear()  # the figure alone (modes.py)
     cap = capture('astro', 230, 140, 620)
     body = set(cap)
     red = where(cap, lambda r, g, b: r > 60 and r > g * 1.5)

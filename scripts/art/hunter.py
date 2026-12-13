@@ -35,7 +35,7 @@ def lock(p, pts, ramp, rings):
                 p.px(x, y, 'y0' if y == y0 + 4 else ('y2', 'y3', 'y1', 'y0')[min(3, k)] if y > y0 else 'y1')
 
 
-def draw():
+def draw(backdrop=True):
     p = Pic(PAL, [STEEL, 'd0 d1 d2 d3', 'n0 n1 n2', 'y0 y1 y2 y3', 'k0 k1 k2 k3 k4 k5'])
     # The jungle: sun through the mist behind him, dark leaves across the corners.
     p.ball(ALL, 48, 30, 46, 46, 'k0 k1 k2 k3 k4', (0, 0, 1), 0.0, dither=0.9)
@@ -45,6 +45,8 @@ def draw():
         p.fill(leaf, 'k0')
         p.line([base, tip], 'k2')
 
+    if not backdrop:
+        p.g.clear()  # the figure alone (modes.py)
     cap = capture('hunter', 270, 0, 680)
     body = set(cap)
     trace(p, cap, body, STEEL, 0.05, 0.92, 0.8)

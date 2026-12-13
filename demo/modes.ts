@@ -2,7 +2,9 @@
 // pixel-art picture, what the mode is in a few lines and a short story under it. Picking one goes
 // on to the maps.
 import { DEATHMATCH_TIME, FRAG_LIMIT } from '../src/shared/deathmatch';
-import { ART_H, ART_W, paintCtf, paintDeathmatch, paintSurvival } from './art';
+import { paint } from './art';
+import { ART_H, ART_W, CTF, DEATHMATCH, SURVIVAL } from './mode-art';
+import type { ModePicture } from './mode-art';
 
 /** A game mode as its card tells it; `key` is `Rules.mode`. */
 type Mode = {
@@ -17,7 +19,7 @@ type Mode = {
   /** Three facts at a glance. */
   facts: string[];
   lore: string;
-  paint: (g: CanvasRenderingContext2D) => void;
+  picture: ModePicture;
 };
 
 export const MODES: Mode[] = [
@@ -35,7 +37,7 @@ export const MODES: Mode[] = [
     lore:
       'When the old district closed, the runners kept its roofs. Each crew flies a flag over its tower, ' +
       'and a flag is only worth what it costs to carry home. Tonight two crews want the same wind.',
-    paint: paintCtf,
+    picture: CTF,
   },
   {
     key: 'survival',
@@ -52,7 +54,7 @@ export const MODES: Mode[] = [
       'The colony stopped answering three days ago, and your ship was the nearest. What met you at ' +
       'the airlock was not the colonists. It climbs the walls and bleeds acid, and there is more of ' +
       'it every minute. The dropship is coming back. Be alive when it lands.',
-    paint: paintSurvival,
+    picture: SURVIVAL,
   },
   {
     key: 'deathmatch',
@@ -69,7 +71,7 @@ export const MODES: Mode[] = [
       'The crews are gone and the flags are down. What is left on the roofs is a handful of runners ' +
       'and one rule: the last name on the board is nobody. Pick a colour, pick a gun, and make the ' +
       'ranking say yours.',
-    paint: paintDeathmatch,
+    picture: DEATHMATCH,
   },
 ];
 
@@ -87,7 +89,7 @@ export const modeCards = (root: HTMLElement, pick: (key: string) => void) =>
       `<span class="rules">${mode.rules.map(r => `<span>${r}</span>`).join('')}</span>` +
       `<span class="lore"><small>Story</small>${mode.lore}</span>` +
       `<span class="cta">Choose ${mode.name.toLowerCase()} →</span></span>`;
-    mode.paint(card.querySelector('canvas')!.getContext('2d')!);
+    paint(card.querySelector('canvas')!.getContext('2d')!, mode.picture);
     card.addEventListener('click', () => pick(mode.key));
     root.append(card);
     return card;

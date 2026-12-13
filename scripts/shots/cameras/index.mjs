@@ -20,7 +20,7 @@ import tesla from './tesla.mjs';
 import tranquility from './tranquility.mjs';
 import xeno from './xeno.mjs';
 import zombie from './zombie.mjs';
-import rise from './rise.mjs';
+import rise, { riseHunter, riseNinja } from './rise.mjs';
 import { zombieHunter } from './zombie-roles.mjs';
 
 export const TARGETS = {
@@ -48,6 +48,8 @@ export const TARGETS = {
   'zombie-hunter': zombieHunter,
   feast,
   rise,
+  'rise-hunter': riseHunter,
+  'rise-ninja': riseNinja,
   burst,
   'burst-zombie': burstZombie,
 };

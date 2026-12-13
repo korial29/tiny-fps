@@ -17,8 +17,10 @@ import type { Solved } from '../../body/types';
 import { drift, ring, swell } from '../../xeno/feast/flex';
 import { clamp, ease, wrap } from '../../xeno/feast/helpers';
 import {
+  ACROSS,
+  APART,
   ARCH,
-  ECHO,
+  FLOP,
   GETUP,
   HUNG,
   JERKS,
@@ -27,10 +29,12 @@ import {
   LOLL,
   PRESS,
   PRESSED,
+  REST_AT,
   SPASMS,
   STAGGER,
   STEPS_IN,
   TRAIL,
+  TUCK,
 } from './data';
 import { laid, reframe } from './rise';
 
@@ -42,42 +46,140 @@ const [X, Y, Z]: Vec3[] = [
 const [STILL, SHAKE, UP] = RISE_PHASES;
 const BACK = [J.SPINE, J.CHEST, J.NECK, J.HEAD];
 const LIMBS: number[] = [J.ARM_L, J.ARM_R, J.THIGH_L, J.THIGH_R];
-/** How far a leg's joints stand off the floor past their skin: the boot's sole is in it. */
-const SOLE_OVER = 0.01;
-const HINGES: number[] = [J.FOREARM_L, J.FOREARM_R, J.SHIN_L, J.SHIN_R];
+/** A leg's joints' and the wrists' least height over the floor (REST_AT). */
+const LEAST: Partial<Record<number, number>> = {
+  [J.SHIN_L]: REST_AT.knee,
+  [J.SHIN_R]: REST_AT.knee,
+  [J.FOOT_L]: REST_AT.ankle,
+  [J.FOOT_R]: REST_AT.ankle,
+  [J.TOE_L]: REST_AT.toe,
+  [J.TOE_R]: REST_AT.toe,
+  [J.HAND_L]: REST_AT.wrist,
+  [J.HAND_R]: REST_AT.wrist,
+};
 /** Each arm's root and each leg's, with its side. */
 const SIDES = [
   [J.ARM_L, J.THIGH_L, -1],
   [J.ARM_R, J.THIGH_R, 1],
 ] as const;
 
+/** Out to the side `sd` (-1 its left) of `q`'s hips, and up: all of it as the body lies on its side. */
+const outward = (q: Pose, sd: number): Vec3 => {
+  const [x, y, z] = turn(mul(axis(Y, q.yaw), q.rot[J.PELVIS]), [sd, 0, 0]);
+  return unit([x, 0.25 + Math.abs(y), z]);
+};
+
+/** The way the middle joint of the limb rooted at `j` of `s` stands out of the line between its ends, or bends when it is straight. */
+const bow = (s: Solved, j: number): Vec3 => {
+  const own = turn(s.rot[j], [0, 0, j >= J.THIGH_L ? -0.05 : 0.05]);
+  return unit(add(sub(s.pos[j + 1], mix(s.pos[j], s.pos[j + 2], 0.5)), own));
+};
+
+/** How far over the floor at height `floor` the end of the limb rooted at `j` is, off its rest on it. */
+const over = (s: Solved, j: number, floor: number): number =>
+  j >= J.THIGH_L
+    ? Math.min(s.pos[j + 2][1] - REST_AT.ankle, s.pos[j + 3][1] - REST_AT.toe) - floor
+    : s.pos[j + 2][1] - REST_AT.wrist - floor;
+
+/**
+ * The limb rooted at `j` of `q` laid so its end is at `to`'s place and `up` over its rest on the
+ * floor, the elbow or the knee toward `bent` (its own way), and out to its side, `aside`, as far as
+ * the floor makes it.
+ */
+const rested = (
+  q: Pose,
+  j: number,
+  to: Vec3,
+  up: number,
+  floor: number,
+  aside: Vec3,
+  bent = turn(solve(q).rot[j], [0, 0, j >= J.THIGH_L ? -1 : 1]),
+) => {
+  const end: Vec3 = [...to];
+  const least = floor + (j >= J.THIGH_L ? REST_AT.knee : REST_AT.wrist);
+  const s0 = solve(q);
+  // Again as the foot's lowest point comes with its shin's tilt.
+  for (let i = 0; i < 3; i++) {
+    if (i) {
+      end[1] += up - over(solve(q), j, floor);
+    }
+    let [lo, hi] = [0, 1];
+    for (let n = 0; n < 6; n++) {
+      const k = n ? (lo + hi) / 2 : 0;
+      laidOn(q, s0, j, end, unit(mix(bent, aside, k)));
+      const mid = solve(q).pos[j + 1][1];
+      if (mid >= least) {
+        hi = k;
+        if (!n) {
+          break;
+        }
+      } else {
+        lo = k;
+      }
+    }
+    if (hi > 0 && hi < 1) {
+      laidOn(q, s0, j, end, unit(mix(bent, aside, hi)));
+    }
+  }
+};
+
 /**
  * The body lying as `from` at tick `e` of its fits: past a man's range by a little at their height
- * (the back's arch, a knee or an elbow thrown straight).
+ * (the back's arch). The trunk stays on the floor, and the hands and the feet where it lay, but for
+ * the limb thrown off it then (JERKS).
  */
 const fits = (from: Pose, e: number, v: number): Pose => {
-  const over = SHAKE * 60;
-  const on = swell(e, 0, 6, over - 14, over);
+  const last = SHAKE * 60;
+  const on = swell(e, 0, 6, last - 14, last);
   const rot = from.rot.slice();
   const bend = (j: number, q: Quat) => (rot[j] = mul(rot[j], q));
   const arch =
     on * SPASMS.reduce((a, [at, n, k]) => a + k * swell(e, at, at + 5, at + 8, at + n), 0);
+  const s0 = solve(from);
+  const belly = turn(s0.rot[J.PELVIS], [0, 0, -1]);
+  bend(J.PELVIS, axis(X, -ARCH[2] * (ARCH[0] + ARCH[1]) * Math.max(0, belly[1]) * arch));
   bend(J.SPINE, axis(X, ARCH[0] * arch));
   bend(J.CHEST, axis(X, ARCH[1] * arch));
-  bend(J.THIGH_L, axis(X, -ARCH[2] * arch));
-  bend(J.THIGH_R, axis(X, -ARCH[2] * arch));
-  for (const [j, about, a, at, n] of JERKS) {
-    const k = ring(e, at, n) + ECHO[1] * ring(e, at + ECHO[0] * n, n);
-    // A knee or an elbow only bends: thrown both ways it folds twice.
-    const only = HINGES.includes(j);
-    bend(j, axis(about ? Z : X, on * a * (only ? Math.abs(k) : k)));
-  }
   bend(J.NECK, axis(Z, on * LOLL[0] * 0.5 * drift(3 * e, v, 1)));
   bend(
     J.HEAD,
     mul(axis(Z, on * LOLL[0] * drift(3 * e, v, 2)), axis(X, on * LOLL[1] * drift(4 * e, v, 3))),
   );
-  return footed({ ...from, rot }, from, on);
+  const q = footed({ ...from, rot }, from, Math.min(1, e / FLOP));
+  const [floor, flop] = [from.at[1], ease(clamp(e / FLOP))];
+  const right = turn(axis(Y, from.yaw + lying(s0.rot[J.PELVIS])[0]), X);
+  // Lying on its side, one leg lies on the other: the upper one comes off it onto the floor.
+  const [fl, fr] = [s0.pos[J.FOOT_L], s0.pos[J.FOOT_R]];
+  const near = clamp(1 - Math.hypot(fl[0] - fr[0], fl[2] - fr[2]) / APART);
+  const upper = fl[1] > fr[1] ? J.THIGH_L : J.THIGH_R;
+  // And the upper arm falls before its chest, not through it.
+  const side = 1 - belly[1] ** 2;
+  for (const j of LIMBS) {
+    const at = s0.pos[j + 2];
+    const thrown = JERKS.reduce((a, [l, from, n]) => a + (l === j ? off(e, from, n) : 0), 0);
+    const [, , , up, aside] = JERKS.find(k => k[0] === j)!;
+    const out = thrown * aside * (j === J.ARM_L || j === J.THIGH_L ? -1 : 1);
+    const arm = j < J.THIGH_L;
+    const part =
+      (j === upper ? APART * near : arm && s0.pos[j][1] > s0.pos[J.CHEST][1] ? ACROSS * side : 0) *
+      flop;
+    const to: Vec3 = [
+      at[0] + right[0] * out + belly[0] * part,
+      at[1],
+      at[2] + right[2] * out + belly[2] * part,
+    ];
+    const was = q.rot.slice(j, j + 2);
+    const sd = j === J.ARM_L || j === J.THIGH_L ? -1 : 1;
+    rested(q, j, to, up * thrown, floor, outward(q, sd));
+    was.forEach((w, i) => (q.rot[j + i] = slerp(w, q.rot[j + i], flop)));
+  }
+  return q;
+};
+
+/** A limb off the floor, 0 to 1, thrown up at once from tick `from` and fallen back by `n` ticks on. */
+const off = (e: number, from: number, n: number): number => {
+  const u = clamp((e - from) / n);
+  return Math.sin(Math.PI * u ** 0.7) ** 2;
 };
 
 /**
@@ -88,10 +190,7 @@ const fits = (from: Pose, e: number, v: number): Pose => {
 const footed = (q: Pose, from: Pose, k: number): Pose => {
   const floor = from.at[1];
   const deep = (s: Solved, js: number[]) =>
-    Math.max(
-      0,
-      ...js.map(j => floor + RADII[j] + (j >= J.THIGH_L ? SOLE_OVER : MARGIN) - s.pos[j][1]),
-    );
+    Math.max(0, ...js.map(j => floor + (LEAST[j] ?? RADII[j] + MARGIN) - s.pos[j][1]));
   const p: Pose = { ...q, rot: q.rot.slice() };
   let s = solve(p);
   for (const root of LIMBS) {
@@ -144,7 +243,8 @@ const lying = (q: Quat): [number, number, number] => {
   const head = Math.atan2(-up[0], -up[2]);
   const pitch = Math.acos(clamp((1 + up[1]) / 2) * 2 - 1);
   const own = mul(inv(mul(axis(Y, head), axis(X, -pitch))), q);
-  return [head, pitch, wrap(2 * Math.atan2(own[1], own[3]))];
+  // Flat on its back is always -PI, never PI by a rounding: it would roll the other way at once.
+  return [head, pitch, wrap(2 * Math.atan2(own[1], own[3]) + 0.1) - 0.1];
 };
 
 const US = GETUP.map(k => k.u);
@@ -172,7 +272,27 @@ const getUp = (from: Pose, pose: Pose, u: number): Pose => {
   const tilt = mul(axis(Y, mixed(head, half, over)), axis(X, -mixed(pitch, GETUP[0].pitch, over)));
   const rot = q.rot.map((r, j) => slerp(from.rot[j], r, over));
   rot[J.PELVIS] = mul(tilt, axis(Y, roll * (1 - over)));
-  const r = footed({ ...q, hips: mix(from.hips, q.hips, over), rot }, q, Math.min(1, u / 0.1));
+  // Its arms tucked before its chest as it turns over.
+  const hop = 4 * over * (1 - over);
+  for (const arm of [J.ARM_L, J.ARM_R]) {
+    TUCK.forEach((bend, i) => (rot[arm + i] = slerp(rot[arm + i], axis(X, bend), hop)));
+  }
+  const r: Pose = { ...q, hips: mix(from.hips, q.hips, over), rot };
+  const trunk = solve(r);
+  const deep = [J.PELVIS, ...BACK].map(j => RADII[j] + MARGIN - trunk.pos[j][1]);
+  r.hips = add(r.hips, [0, Math.max(0, ...deep) * Math.min(1, u / 0.1), 0]);
+  // Its feet along the floor, its knees bent as a man's are, its hands over it.
+  const front = turn(rot[J.PELVIS], [0, 0, -1]);
+  const turned = solve(r);
+  for (const [arm, leg, sd] of SIDES) {
+    const out = outward(r, sd);
+    // On its side, the upper leg goes before the lower one.
+    const before = hop * APART * Math.max(0, turned.pos[leg][1] - turned.pos[J.PELVIS][1]) * 10;
+    const to = add(turned.pos[leg + 2], [front[0] * before, 0, front[2] * before]);
+    rested(r, leg, to, 0, 0, out, unit(mix(out, front, 0.75)));
+    const high = Math.max(0, turned.pos[arm + 2][1] - REST_AT.wrist);
+    rested(r, arm, turned.pos[arm + 2], high, 0, out, bow(turned, arm));
+  }
   return { ...pose, hips: r.hips, rot: r.rot };
 };
 
@@ -256,6 +376,12 @@ const pushed = (pose: Pose, half: number, u: number, raise = 0): Pose => {
     const mid = mix(s1.pos[leg], s1.pos[leg + 2], 0.5);
     const stance = unit(add(sub(s1.pos[leg + 1], mid), [0, 0, -0.08]));
     const ahead = turn(axis(Y, way), [0.3 * sd, 0.9 * step - 0.5, -1]);
+    // Its toes on the floor till it steps, whatever the shin's tilt.
+    for (let i = 0; i < 2; i++) {
+      lay(leg, to, mix(ahead, stance, end), undefined, 1);
+      q.rot[leg + 2] = axis(X, TRAIL.ankle);
+      to[1] -= (solve(q).pos[leg + 3][1] - REST_AT.toe) * (1 - step);
+    }
     lay(leg, to, mix(ahead, stance, end), undefined, 1);
     const flat = mul(inv(solve(q).rot[leg + 1]), s1.rot[leg + 2]);
     q.rot[leg + 2] = slerp(axis(X, TRAIL.ankle), flat, ease(clamp((step - 0.4) / 0.6)));
@@ -301,6 +427,6 @@ export const riseFrom = (corpse: Pose | undefined, pose: Pose, k: number, v = 0)
   if (t <= STILL) {
     return from;
   }
-  const fit = t < STILL + SHAKE ? fits(from, (t - STILL) * 60, v) : from;
+  const fit = fits(from, Math.min(t - STILL, SHAKE) * 60, v);
   return k >= 1 ? pose : t < up ? fit : getUp(fit, pose, (t - up) / (UP + LEAD));
 };

@@ -6,7 +6,7 @@ import type { Pose } from '../../rig';
 import { contacts } from '../../pose/report/contacts';
 import { HUMAN } from '../../pose/report/data';
 import { anatomy } from '../../pose/report/limits';
-import { GETUP, LEAD, PRESSED } from './data';
+import { FLOP, GETUP, LEAD, PRESSED, REST_AT, STEPS_IN } from './data';
 import { riseFrom } from './phases';
 import { talonsAt, twitching } from './rise';
 
@@ -34,13 +34,50 @@ const BODIES: [string, Pose][] = [
 const tick = (u: number) =>
   Math.round(60 * (STILL + SHAKE - LEAD + u * (TICKS / 60 - STILL - SHAKE + LEAD)));
 
+const LEGS = [J.THIGH_L, J.THIGH_R];
+const HANDS = [J.HAND_L, J.HAND_R];
+/** How far a leg's lowest point, of its knee, its ankle and its toes, is over its rest on the floor. */
+const low = ({ pos }: ReturnType<typeof solve>, leg: number) =>
+  Math.min(
+    pos[leg + 1][1] - REST_AT.knee,
+    pos[leg + 2][1] - REST_AT.ankle,
+    pos[leg + 3][1] - REST_AT.toe,
+  );
+
 describe.each(BODIES)('the zombie rising off its %s', (_, corpse) => {
   const at = (n: number) => solve(riseFrom(corpse, up, n / TICKS));
 
   it('lies still for the first second, then convulses', () => {
     expect(at(60 * STILL - 1).pos).toEqual(at(0).pos);
     const [lay, fit] = [at(0), [8, 20, 30, 44].map(n => at(60 * STILL + n))];
-    expect(Math.max(...fit.map(s => dist(s.pos[J.HEAD], lay.pos[J.HEAD])))).toBeGreaterThan(0.05);
+    const back = [J.SPINE, J.CHEST, J.HEAD];
+    const moved = fit.flatMap(s => back.map(j => dist(s.pos[j], lay.pos[j])));
+    expect(Math.max(...moved)).toBeGreaterThan(0.05);
+  });
+
+  it('keeps its trunk and all but one limb on the floor as it convulses', () => {
+    const hips = at(0).pos[J.PELVIS][1];
+    let thrown = 0;
+    for (let n = 60 * STILL + FLOP; n <= tick(0); n++) {
+      const s = at(n);
+      expect(s.pos[J.PELVIS][1] - hips).toBeLessThan(0.13);
+      const up = [...LEGS.map(leg => low(s, leg)), ...HANDS.map(j => s.pos[j][1] - REST_AT.wrist)];
+      // On its side, the upper arm's hand hangs a palm over it.
+      expect(up.filter(y => y > 0.08).length).toBeLessThan(2);
+      thrown = Math.max(thrown, ...up);
+    }
+    expect(thrown).toBeGreaterThan(0.15);
+  });
+
+  it('gets up on its toes and knees, never held by its hands alone', () => {
+    for (let n = tick(0); n <= TICKS; n++) {
+      const legs = LEGS.map(leg => low(at(n), leg));
+      expect(Math.min(...legs)).toBeLessThan(0.02);
+      // Both till the left foot steps.
+      if (n <= tick(STEPS_IN.left[0])) {
+        expect(Math.max(...legs)).toBeLessThan(0.02);
+      }
+    }
   });
 
   it('stays within a man’s range from its hands and knees up, over the floor, without a jump', () => {
@@ -91,7 +128,7 @@ describe('the rising zombie’s hands', () => {
     expect(Math.max(...lying.map(k => twitching(0.4, 1, k)))).toBeGreaterThan(0.7);
     expect(lying.every(k => twitching(0.4, 0, k) === 0.4)).toBe(true);
     expect(lying.every(k => talonsAt(k) === 0)).toBe(true);
-    expect(talonsAt((STILL + SHAKE / 2) / RISE)).toBe(0.5);
+    expect(talonsAt((STILL + SHAKE / 2) / RISE)).toBeCloseTo(0.5);
     expect(talonsAt((STILL + SHAKE) / RISE)).toBe(1);
     expect(talonsAt(undefined)).toBe(1);
   });

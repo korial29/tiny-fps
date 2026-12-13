@@ -27,7 +27,8 @@ export function fit(parts: Record<string, number[]>, bootCentres: Record<number,
       ) ||
       name.startsWith('Dreads') ||
       name.startsWith('Swept temple rail');
-    const anatomy = name === 'Marine anatomy';
+    // The talons are the hands', whose skin they come out of.
+    const anatomy = name === 'Marine anatomy' || name.startsWith('Talon');
     const trunkFit = anatomy || name === 'Rib guard';
     const legKit =
       /^(Thigh net|Leg straps|Shin plates|Shin seams|Ankle cuff|Patella|Boot lames|Boot side) /.test(

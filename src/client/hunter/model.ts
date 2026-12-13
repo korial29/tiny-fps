@@ -1,6 +1,6 @@
 // Hunter design study. Parts share the runner's metre scale, -z facing and mesh vertex format.
 
-import { built, marineBuild } from './marine';
+import { built, marineBuild, stubs } from './marine';
 import { bladeMount, cuffs } from './model/arms';
 import { chestDetails } from './model/chest';
 import { fit, splitArm } from './model/fit';
@@ -25,7 +25,9 @@ export function hunter(lod: 0 | 1 | 2, talon = false) {
   const swordArm: number[] = [];
   const armFaces: number[] = [];
   const spotFaces: [number, number][] = [];
-  parts['Marine anatomy'] = marineBuild(lod, chestFaces, swordArm, armFaces, spotFaces, talon);
+  const claws: [number[], number[]] = [[], []];
+  const marine = [chestFaces, swordArm, armFaces, spotFaces] as const;
+  parts['Marine anatomy'] = marineBuild(lod, ...marine, talon, claws);
   maskLining(m);
   dreads(m);
   harpoonHarness(m);
@@ -40,7 +42,10 @@ export function hunter(lod: 0 | 1 | 2, talon = false) {
   shoulderLaser(m);
   harpoon(m);
   flyingDisc(m);
-  fit(parts, bootCentres);
+  fit(lod && talon ? { ...parts, Talons: claws[0], 'Talon stubs': claws[1] } : parts, bootCentres);
+  if (claws[0].length) {
+    [parts['Talons'], stubs[lod]] = claws;
+  }
   if (lod) {
     chestDetails(m, chestFaces, armFaces, spotFaces);
   }

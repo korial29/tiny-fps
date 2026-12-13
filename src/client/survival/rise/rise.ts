@@ -47,9 +47,9 @@ export const laid = (p: Pose): Pose => {
 /** Seconds into the rise at its share `k`. */
 const into = (k: number) => k * RISE;
 
-/** The length of a rising zombie's talons, 0 to 1, in eighths (each is a hand built): grown over the fits. */
+/** The length of a rising zombie's talons, 0 to 1, grown over the fits (hand() and the Hunter's pieces scale them: nothing is built for it). */
 export const talonsAt = (k: number | undefined): number =>
-  k === undefined ? 1 : Math.round(8 * ease((into(k) - STILL) / SHAKE)) / 8;
+  k === undefined ? 1 : ease((into(k) - STILL) / SHAKE);
 
 /**
  * The fingers' curl of hand `i` (0 left, 1 right) at the rise's share `k`, for `c`: a twitch of the

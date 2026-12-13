@@ -76,8 +76,7 @@ import {
   SHORT_CLAW,
   TALON,
   TALON_ROOT,
-  TALON_SHOWS,
-  TALON_THIN,
+  TALON_STUB,
   TALON_TIP,
   SINEW_LIGHT,
   TENDON,
@@ -137,14 +136,16 @@ export const hand = (
   kote?: number,
   /** A zombie's talons' length, 0 (none yet, his nails) to 1 (Grip's `talon`). */
   talon = 1,
+  /** Only the hand without its claws, or only its claws (Grip's `part`). */
+  part?: 'hand' | 'claws',
 ) => {
   // A hand is built in its own space, the same as long as nothing it is made of changes (a grip
   // held, the hand at rest): some ten thousand vertices that are then only carried to the wrist.
   // Its numbers to a billionth: a grip's curl eased onto its 0.9 wanders in its last bits frame
   // to frame, and every frame built the hand again.
-  [curl, point, push, cup, little, talon] = [curl, point, push, cup, little, talon].map(tidy);
+  [curl, point, push, cup, little] = [curl, point, push, cup, little].map(tidy);
   to &&= to.map(tidy) as Vec3;
-  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${grow} ${spread} ${hook} ${little} ${kote} ${talon}`;
+  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${grow} ${spread} ${hook} ${little} ${kote}`;
   let m = BUILT.get(key);
   if (!m) {
     if (BUILT.size >= KEPT) {
@@ -167,7 +168,6 @@ export const hand = (
         hook,
         little,
         kote,
-        talon,
       )),
     );
     // Grown about the wrist, the origin here: the claws' from the wrist's cuff on.
@@ -178,14 +178,36 @@ export const hand = (
       m[i + 1] *= g;
       m[i + 2] *= g;
     }
+    if (grow != 1) {
+      // Their roots with them (a man's hand is grown all over).
+      CLAWS.get(m)?.forEach(c => (c.at = c.at.map(v => v * grow) as Vec3));
+    }
   }
   // Hand space (x toward the thumb, y the back, z toward the fingers), a point and a direction, to the world.
+  // A growing talon is its full one drawn smaller about its root: no hand built for it.
+  const size = TALON_STUB + (1 - TALON_STUB) * talon;
+  const claw = part || talon < 1 ? CLAWS.get(m) : undefined;
   let o = out.length;
   const dst = room(out, (m.length / 10) * STRIDE);
-  for (let i = 0; i < m.length; i += 10, o += STRIDE) {
-    const x = m[i];
-    const y = m[i + 1];
-    const z = m[i + 2];
+  let n = 0;
+  for (let i = 0; i < m.length; i += 10) {
+    let x = m[i];
+    let y = m[i + 1];
+    let z = m[i + 2];
+    if (claw) {
+      while (n < claw.length && i >= claw[n].to) {
+        n++;
+      }
+      const c = n < claw.length && i >= claw[n].from ? claw[n].at : undefined;
+      if (c ? part === 'hand' : part === 'claws') {
+        continue;
+      }
+      if (c) {
+        x = c[0] + (x - c[0]) * size;
+        y = c[1] + (y - c[1]) * size;
+        z = c[2] + (z - c[2]) * size;
+      }
+    }
     const a = m[i + 3];
     const b = m[i + 4];
     const c = m[i + 5];
@@ -199,6 +221,7 @@ export const hand = (
     dst[o + 7] = m[i + 7];
     dst[o + 8] = m[i + 9];
     dst[o + 9] = m[i + 8];
+    o += STRIDE;
   }
   out.length = o;
 };
@@ -208,6 +231,8 @@ const tidy = (x: number) => Math.round(x * 1e9) / 1e9;
 
 /** The hands built in their own space, by what they are made of; forgotten all at once past KEPT (a grip closing makes a new one a frame). */
 const BUILT = new Map<string, number[]>();
+/** A built hand's claws, in their order: the numbers of hand()'s array from `from` to `to`, out of `at`. */
+const CLAWS = new WeakMap<number[], { from: number; to: number; at: Vec3 }[]>();
 /** How far the tendon to the finger rooted at `at` across the hand stands out of its back at (x, z): a line from the middle of the wrist, fanning out to the knuckle and rising toward it. */
 const tendon = (x: number, z: number, at: number) => {
   const u = clamp(z / KNUCKLES);
@@ -234,7 +259,6 @@ const shape = (
   hook = 0,
   little = 0,
   kote?: number,
-  talon = 1,
 ): number[] => {
   /** Finger i's phalanges (index to little): the index straightened by `point`, the little finger closed by `little`. */
   const bones = (i: number) =>
@@ -254,6 +278,8 @@ const shape = (
   /** How spread the hand is, 0 to 1 (fully by a spread of 5): its thumb, mound and index follow. */
   const wide = Math.min(1, Math.max(0, (spread - 1) / WIDE_SPREAD));
   const out: number[] = [];
+  const grown: { from: number; to: number; at: Vec3 }[] = [];
+  CLAWS.set(out, grown);
   const [FS, CS] = lite ? [4, CUFF_NEAR] : [FINGER_SIDES, CUFF_SIDES];
   let paint = (_: number) => tint;
   let layer = -1;
@@ -391,14 +417,11 @@ const shape = (
       );
       return;
     }
-    // A zombie's talons too short yet to show (the rise's, survival/rise/): his nails.
-    if (clawStyle && !(talons && talon < TALON_SHOWS)) {
+    if (clawStyle) {
       // A claw for the nail: from the back of the last phalanx, out past the tip and hooked down
       // toward the palm, tapering to a point.
       // A zombie's talon out of the split nail, long and a little hooked (TALON).
-      const length = (talons ? TALON.length * talon : shortClaws ? SHORT_CLAW : CLAW_L) * reach;
-      // A growing talon thickens as it comes out.
-      const thick = talons ? TALON_THIN + (1 - TALON_THIN) * talon : 1;
+      const length = (talons ? TALON.length : shortClaws ? SHORT_CLAW : CLAW_L) * reach;
       hook *= talons ? TALON.hook : 1;
       const [root, tip] = talons ? [TALON_ROOT, TALON_TIP] : [CLAW, CLAW_TIP];
       // Darkening to its point (CLAW_TIP), ring by ring.
@@ -424,14 +447,16 @@ const shape = (
         );
         const t = unit(add(d, y.map(v => -v * CLAW_TURN * hook * k) as Vec3));
         const b = unit(cross(t, x));
-        const wide = r * w * slim * thick;
+        const wide = r * w * slim;
         return [c, x.map(v => v * wide) as Vec3, b.map(v => v * wide) as Vec3];
       };
+      const from = out.length;
       tube(
         CLAW_RINGS.map(([k, w]) => ring(k, w)),
         lite ? 4 : FS,
         (q, n, k) => put(q, n, k),
       );
+      grown.push({ from, to: out.length, at: ring(CLAW_RINGS[0][0], 1)[0] });
       return;
     }
     if (lite) {

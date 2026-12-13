@@ -188,7 +188,23 @@ export const ninjaHands = (d: Dress) => {
     // The hook comes as the fingers open from the fist that brought the arrow to the draw's curl
     // (animate.ts), a step of the curl at a time as the hand is built.
     const w = draw * i * Math.min(1, Math.max(0, (FIST_CURL - curl) / (FIST_CURL - D.curl)));
-    const key = `ninja hand ${lod < 3} ${i} ${curl} ${cup} ${build} ${w} ${talon} ${long}`;
+    const key = `ninja hand ${lod < 3} ${i} ${curl} ${cup} ${build} ${w} ${talon} ${long < 1}`;
+    // A rising zombie's talons grow frame by frame, apart from the hand (survival/rise/).
+    if (long < 1) {
+      const only = { claws: 'talon', talon: long, part: 'claws' } as const;
+      const other = i ? J.HAND_L : J.HAND_R;
+      hands(
+        d.out,
+        s,
+        build,
+        [curl, curl],
+        glove,
+        glove,
+        { ...only, cup, kote: FORGED },
+        lod < 3,
+        other,
+      );
+    }
     rigid(key, s.pos[j], s.rot[j], (o, a, q) => {
       const at: ReturnType<typeof solve> = { ...s, pos: [], rot: [] };
       [at.pos[j], at.rot[j]] = [a, q];
@@ -207,7 +223,7 @@ export const ninjaHands = (d: Dress) => {
           ...(w && { hook: D.hook * w, little: D.little * w, push: w, to: D.thumb }),
           // A zombie's talons out of his fingertips (survival/crawler/).
           claws: talon && 'talon',
-          talon: long,
+          ...(long < 1 && { part: 'hand' as const }),
         },
         lod < 3,
         j == J.HAND_R ? J.HAND_L : J.HAND_R,

@@ -27,6 +27,7 @@ model time against tool time, tool calls). Append a row after each run; keep
 | 2026-12-12 | Husk crawler wired in (walk, leap, latch, rider), the Hunter's own head profile, lazy chunk fix | sculptor opus alone (resumed) | opus / low | not measured | not measured | 4 | ? |
 | 2026-12-13 | Husk 1.5 times bigger on the ground and in the leap, longer legs, feet that stay put, shrinking onto the head as it lands | sculptor opus alone (resumed) | opus / low | not measured | not measured | 1 | ? |
 | 2026-12-12 | Zombie rise in three phases (still, convulsions with the talons growing, push-up and get-up) | sculptor opus medium (resumed) | opus / medium | not measured | not measured | 3 | ? |
+| 2026-12-13 | Zombie rise finished: limbs on the floor, back/side falls, talons scaled in place (no rebuild) | sculptor opus medium (resumed) | opus / medium | not measured | not measured | 2 | ? |
 
 Findings so far: medium effort matched high at 40 % of the tokens on the
 shoulders; `sculpt-loop` suits a tweak held by numbers, not a shape to build

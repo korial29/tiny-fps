@@ -7,6 +7,7 @@ import type { Vec3 } from '../mesh';
 
 import { body } from '../skin/pose';
 import { hands } from '../body/hands';
+import type { Grip } from '../body/hands';
 import { HUNTER_HAND } from '../body/fingers';
 import { KIND } from '../face/features';
 import { JOINT as J, JOINTS, rest, solve } from '../rig';
@@ -45,6 +46,8 @@ import {
 export const bell = (x: number) => Math.exp(-x * x);
 /** The Hunter's parts by level of detail, his zombie's (talons on his hands) three levels on. */
 export const built: Partial<Record<number, Record<string, number[]>>> = {};
+/** His zombie's talons not grown yet by level of detail, vertex for vertex his part 'Talons'. */
+export const stubs: Partial<Record<number, number[]>> = {};
 
 // Sculpt the Marine's rest skin, including the shared shoulder and crotch vertices.
 // Bone weights distinguish the inside of an arm from the adjacent chest wall.
@@ -55,6 +58,8 @@ export function marineBuild(
   armFaces: number[],
   spotFaces: [number, number][],
   talon = false,
+  /** His zombie's talons, grown and not yet, vertex for vertex: apart from his hands. */
+  claws: [number[], number[]] = [[], []],
 ): number[] {
   const base = body([0, 1, 3][lod]);
   const points: Vec3[] = [];
@@ -327,38 +332,46 @@ export function marineBuild(
   }
   if (lod) {
     // Use the same buffer type as the hands drawn every frame.
-    const fingers = new Verts();
     const skeleton = solve(rest());
-    hands(
-      fingers,
-      skeleton,
-      0,
-      // The left hand half open, the right one a fist round the claw's grip (the user, 2026-11-24);
-      // his zombie's both open, clawing.
-      talon ? [HUNTER_TALON_CURL, HUNTER_TALON_CURL] : [LEFT_OPEN, HUNTER_FIST],
-      HUNTER_HAND,
-      HUNTER_HAND,
-      // His zombie's talons out of his hide, as a zombie man's out of his fingers.
-      { claws: talon ? 'hide-talon' : 'short' },
-      lod === 1,
-    );
-    const v = fingers.a;
-    for (let i = 0; i < fingers.length; i += STRIDE) {
-      if (i % (3 * STRIDE) === 0 && v[i] > 0) {
-        swordArm.push(result.length);
-      }
-      const wrist = skeleton.pos[v[i] < 0 ? J.HAND_L : J.HAND_R];
-      const reach = fade((wrist[1] - v[i + 1]) / 0.09);
-      const p = shape(
-        [
-          wrist[0] + (v[i] - wrist[0]) * (1 + 0.24 * reach),
-          wrist[1] + (v[i + 1] - wrist[1]) * (1 + 0.18 * reach),
-          wrist[2] + (v[i + 2] - wrist[2]) * (1 + 0.2 * reach),
-        ],
-        1,
+    const add = (into: number[], grip: Grip) => {
+      const fingers = new Verts();
+      hands(
+        fingers,
+        skeleton,
         0,
+        // The left hand half open, the right one a fist round the claw's grip (the user, 2026-11-24);
+        // his zombie's both open, clawing.
+        talon ? [HUNTER_TALON_CURL, HUNTER_TALON_CURL] : [LEFT_OPEN, HUNTER_FIST],
+        HUNTER_HAND,
+        HUNTER_HAND,
+        grip,
+        lod === 1,
       );
-      result.push(...p, ...v.subarray(i + 3, i + STRIDE));
+      const v = fingers.a;
+      for (let i = 0; i < fingers.length; i += STRIDE) {
+        if (into === result && i % (3 * STRIDE) === 0 && v[i] > 0) {
+          swordArm.push(result.length);
+        }
+        const wrist = skeleton.pos[v[i] < 0 ? J.HAND_L : J.HAND_R];
+        const reach = fade((wrist[1] - v[i + 1]) / 0.09);
+        const p = shape(
+          [
+            wrist[0] + (v[i] - wrist[0]) * (1 + 0.24 * reach),
+            wrist[1] + (v[i + 1] - wrist[1]) * (1 + 0.18 * reach),
+            wrist[2] + (v[i + 2] - wrist[2]) * (1 + 0.2 * reach),
+          ],
+          1,
+          0,
+        );
+        into.push(...p, ...v.subarray(i + 3, i + STRIDE));
+      }
+    };
+    if (talon) {
+      // His zombie's talons out of his hide, as a zombie man's out of his fingers.
+      add(result, { claws: 'hide-talon', part: 'hand' });
+      claws.forEach((into, i) => add(into, { claws: 'hide-talon', part: 'claws', talon: 1 - i }));
+    } else {
+      add(result, { claws: 'short' });
     }
   }
   return result;

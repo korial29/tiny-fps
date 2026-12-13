@@ -15,32 +15,34 @@ export const TWITCH = { at: 0.42, over: 0.32, curl: 0.4 };
 export const PRESS_CURL = 0.15;
 /**
  * The fits (phases.ts): the spasms of the back, [tick, ticks, share], each bending the loins and
- * the chest back by ARCH radians, the thighs after them; the head lolling, LOLL radians aside and nodding.
+ * the chest back by ARCH radians; the head lolling, LOLL radians aside and nodding. On its back, the
+ * pelvis tips by the third of ARCH of it: the hips and the shoulders stay down, the loins arch.
  */
 export const SPASMS = [
   [3, 20, 0.7],
   [20, 18, 0.9],
   [36, 22, 1.1],
 ] as const;
-export const ARCH = [0.25, 0.42, 0.35];
+export const ARCH = [0.25, 0.42, 0.55];
 export const LOLL = [0.45, 0.25];
 /**
- * Each limb thrown out at its own beat: [joint, about x (0) or z (1), radians, the fits' tick it
- * starts on, the ticks it takes], and again, weaker, ECHO of that later.
+ * The limbs on the floor through the fits (the coordinator, 2026-12-13), dropped onto it over FLOP
+ * ticks, but for one at a time thrown off it: [its root, the fits' tick, the ticks it takes, metres
+ * up, aside]. Two feet lying on one another part by APART metres.
  */
+export const FLOP = 8;
 export const JERKS: readonly (readonly [number, number, number, number, number])[] = [
-  [J.ARM_L, 1, -1, 6, 14],
-  [J.ARM_R, 0, -1.1, 15, 12],
-  [J.FOREARM_R, 0, 1.2, 9, 12],
-  [J.FOREARM_L, 0, 1.2, 24, 10],
-  [J.THIGH_L, 0, 0.7, 11, 18],
-  [J.SHIN_L, 0, -1, 13, 18],
-  [J.THIGH_R, 0, 0.7, 27, 17],
-  [J.SHIN_R, 0, -1, 28, 17],
-  [J.HAND_L, 1, 0.9, 17, 8],
-  [J.HAND_R, 1, -0.9, 28, 8],
+  [J.ARM_R, 3, 11, 0.26, 0.1],
+  [J.THIGH_L, 14, 12, 0.22, 0.08],
+  [J.ARM_L, 26, 10, 0.3, 0.12],
+  [J.THIGH_R, 36, 12, 0.24, 0.08],
+  [J.ARM_R, 48, 10, 0.2, 0.08],
 ];
-export const ECHO = [2.1, 0.6];
+export const APART = 0.16;
+/** How far before its chest an upper arm falls, metres. */
+export const ACROSS = 0.3;
+/** How high over the floor the joints are whose skin or armour rests on it, metres: the knee, the ankle, the toes, the wrist. */
+export const REST_AT = { knee: 0.085, ankle: 0.065, toe: 0.025, wrist: 0.075 };
 /** Seconds before the fits' end the get-up starts in: the last spasm throws it over. */
 export const LEAD = 0.25;
 /**
@@ -61,7 +63,7 @@ export const KNEEL = { back: 0.24, apart: 0.13 };
 /** Its hands pressed on the floor: ahead of the knees, aside, up (the wrists, over the claws), the fingers tipped down and turned in. */
 export const PRESS = { ahead: 0.86, aside: 0.25, up: 0.085, tip: 0.45, turn: 0.3 };
 /** The feet behind the knees, up on their toes: metres back and up, the ankle and the toes' bend, radians. */
-export const TRAIL = { back: 0.44, up: 0.135, ankle: -0.35, toes: 0.9 };
+export const TRAIL = { back: 0.44, up: 0.15, ankle: -0.2, toes: 0.9 };
 /** The shares of the get-up the hands let go of the floor over, and the share the arms hang to before the stance takes them. */
 export const PRESSED = [0.46, 0.62] as const;
 export const HUNG = 0.78;
@@ -69,3 +71,6 @@ export const HUNG = 0.78;
 export const STEPS_IN = { left: [0.48, 0.68], right: [0.68, 0.86], lift: 0.1 } as const;
 /** Its stagger as it stands: the hips thrown aside and forward, metres, the trunk's roll, radians, from this share on. */
 export const STAGGER = { at: 0.74, side: 0.045, on: 0.03, roll: 0.1 };
+
+/** The arms as it rolls over, drawn in before its chest: the shoulder's and the elbow's bend, radians. */
+export const TUCK = [0.5, 1.9];

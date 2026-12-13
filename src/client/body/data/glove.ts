@@ -55,11 +55,8 @@ export const TALON = { length: 0.07, from: 0.55, up: 0.42, hook: 0.9 };
 export const [TALON_CURL, TALON_STRIKE] = [0.45, 0.1];
 /** The zombie Hunter's hands, baked in his model (hunter/marine.ts): opener, the talons down his thighs and not into his belt's strips. */
 export const HUNTER_TALON_CURL = 0.2;
-/**
- * Growing out of a rising zombie's fingertips (survival/rise/), a talon shows from TALON_SHOWS of
- * its length, TALON_THIN of its width then.
- */
-export const [TALON_SHOWS, TALON_THIN] = [0.08, 0.45];
+/** A rising zombie's talons not grown yet (survival/rise/): their size then, a nail's, of their own. */
+export const TALON_STUB = 0.2;
 export const [TALON_ROOT, TALON_TIP] = [
   [0.42, 0.37, 0.28],
   [0.06, 0.05, 0.045],

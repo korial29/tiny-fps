@@ -40,7 +40,9 @@ import {
   hunterPieces,
   hunterTrail,
   placeHunterPart,
+  growing,
 } from './hunter';
+import { talonsAt } from '../survival/rise/rise';
 import type { HunterLod } from './hunter';
 import { HURT, MAD, WATCH } from './runner';
 import { stance } from './stance';
@@ -375,6 +377,12 @@ export const soldier = (
             ? kit.hunter.stripSwing(piece.strip, at.pos[J.PELVIS], at.rot[J.PELVIS], at.pos)
             : [at.pos[piece.joint], at.rot[piece.joint]];
           const start = out.length;
+          const long = talonsAt(r.rise);
+          if (piece.stub && long < 1) {
+            // A rising zombie's talons: grown frame by frame, no mesh made for it.
+            placeHunterPart(out, growing(piece.stub, piece.vertices, long), on, q);
+            continue;
+          }
           rigid(
             hunterKey(detail, piece),
             on,

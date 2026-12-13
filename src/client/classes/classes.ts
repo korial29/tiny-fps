@@ -42,6 +42,7 @@ import {
 import { wristComputer } from '../hunter/computer';
 import { discOpen, discReach, discVertices, drawDisc } from '../hunter/disc';
 import { drawHarpoon, harpoonFeed, hunterHarpoon } from '../hunter/harpoon/draw';
+import { stubs } from '../hunter/marine';
 import { hunter } from '../hunter/model';
 import { settle, supple, swing } from '../hunter/motion';
 import {
@@ -217,6 +218,7 @@ export const classes = {
     handsFree,
     hunterPose,
     hunterRig,
+    stubs,
     raise: raiseLaser,
     settle,
     stripSwing,

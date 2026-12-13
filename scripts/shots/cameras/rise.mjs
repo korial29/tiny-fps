@@ -1,7 +1,7 @@
 // A man killed by a crawler's latch, whose body rises as its zombie (src/shared/survival/crawler/
 // zombie.ts, src/client/survival/rise/): down from the reset, lying ZOMBIE_RISE (2 s), then the
 // zombie in his place gets up over RISE (3 s). Fixed cameras, never moved to flatter a result.
-export default {
+const rise = {
   kind: 'standin',
   page: { role: 'marine', body: 0, rise: true, color: '#ffffff' },
   cams: {
@@ -18,3 +18,12 @@ export default {
     rise: { cams: 'threeq', frames: '12', warmup: '1', speed: '0' },
   },
 };
+export default rise;
+
+/** The same rise, his body thrown on its back first: the Hunter, whose talons grow out of his hide, and the ninja. */
+const as = role => ({
+  ...rise,
+  page: { ...rise.page, role, set: { fell: 48 } },
+});
+export const riseHunter = as('hunter');
+export const riseNinja = as('ninja');

@@ -96,6 +96,9 @@ export const followed = (name: string, [x, y]: Vec3): number[] => {
   if (name === 'Blade cuff' || name === 'Wrist blade') {
     return [J.FOREARM_R];
   }
+  if (name === 'Talons') {
+    return [x < 0 ? J.HAND_L : J.HAND_R];
+  }
   if (name === 'Left bracer') {
     return [J.FOREARM_L];
   }
@@ -126,6 +129,8 @@ export interface HunterPiece {
   painted?: Run;
   /** His zombie's (hunter()'s `talon`): its own mesh in the store. */
   talon?: boolean;
+  /** The talons of one hand: their vertices not grown yet, as `vertices` are grown (survival/rise/). */
+  stub?: number[];
   vertices: number[];
 }
 
@@ -317,6 +322,7 @@ export const hunterRig = (
     if (skip(name)) {
       continue;
     }
+    const stub = name === 'Talons' ? kit.hunter.stubs[lod] : undefined;
     const thin = name.startsWith('Temple') || name === 'Rangefinder';
     const bendy = lod > 0 && BENDY.test(name);
     // Far, the strips are one with the belt, rigid on the pelvis.
@@ -388,10 +394,23 @@ export const hunterRig = (
         2 * +harpoon +
         4 * +cannon +
         8 * +disc +
-        (strip ? 1000 * (strip.i + 1) : 0);
+        (strip ? 1000 * (strip.i + 1) : 0) +
+        (stub ? 1e5 : 0);
       let piece = pieces.get(key);
       if (!piece) {
-        pieces.set(key, (piece = { joint, thin, harpoon, cannon, disc, strip, vertices: [] }));
+        pieces.set(
+          key,
+          (piece = {
+            joint,
+            thin,
+            harpoon,
+            cannon,
+            disc,
+            strip,
+            vertices: [],
+            ...(stub && { stub: [] }),
+          }),
+        );
       }
       const o = cannon
         ? CANNON_HINGE
@@ -408,6 +427,14 @@ export const hunterRig = (
           v[k + 2] - o[2],
           ...v.slice(k + 3, k + STRIDE),
         );
+        if (stub) {
+          piece.stub!.push(
+            stub[k] - o[0],
+            stub[k + 1] - o[1],
+            stub[k + 2] - o[2],
+            ...v.slice(k + 3, k + STRIDE),
+          );
+        }
       }
     }
   }

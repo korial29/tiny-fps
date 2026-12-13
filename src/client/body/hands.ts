@@ -32,6 +32,8 @@ export interface Grip {
   kote?: number;
   /** A zombie's talons' length, 0 to 1 (hand(); a rising zombie's grow, survival/rise/). */
   talon?: number;
+  /** Only the hands without their claws, or only the claws: those grow apart (a rising zombie's). */
+  part?: 'hand' | 'claws';
 }
 
 /**
@@ -61,6 +63,7 @@ export const hands = (
     little = 0,
     kote,
     talon = 1,
+    part,
   }: Grip = {},
   lite = false,
   skip = -1,
@@ -94,6 +97,7 @@ export const hands = (
       i ? little : 0,
       kote,
       talon,
+      part,
     );
   });
 

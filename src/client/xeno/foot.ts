@@ -3,7 +3,6 @@
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
-import { SINEW } from './body';
 import { CLAW, CLAW_TIP } from './data/body';
 import { CHITIN_X, SIDES } from './data/common';
 import {
@@ -112,7 +111,7 @@ export const metatarsal = (out: Out, at: Vec3, q: Quat, lod: number) => {
       ],
       [0.004, 0.005, 0.005, 0.004],
       SIDES[0][lod],
-      SINEW,
+      CHITIN_X,
     );
   }
   // Its bony crests down its back's sides (META_RIDGES, the fourteenth pass: a worked bone, not a

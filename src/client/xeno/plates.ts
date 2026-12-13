@@ -7,7 +7,7 @@ import type { Vec3 } from '../mesh';
 import { JOINT as J, REST, XENO_FORE } from '../rig';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
-import { SINEW, onThigh, strand } from './body';
+import { onThigh, strand } from './body';
 import { CHITIN_X, SIDES } from './data/common';
 import { KNEE_HOOK, KNEE_SPUR, KNEE_SPUR_AT, KNEE_SPUR_WAY } from './data/limbs';
 import { spur } from './limbs';
@@ -54,7 +54,7 @@ export const blade = (out: Out, at: Vec3, q: Quat, lod: number) =>
     },
     ROWS[lod],
     ROUND[lod],
-    SINEW,
+    CHITIN_X,
   );
 
 /** The thigh joint's rest height, metres: the man's pelvis less its offset (LEG_X's rings are at heights). */
@@ -148,7 +148,7 @@ export const thighPlates = (out: Out, at: Vec3, q: Quat, lod: number, s: number)
       k.map((u, i) => onSkin(s, t0 + (t1 - t0) * u, a, -radii[i] * THIGH_CORD_SINK)),
       radii,
       SIDES[0][lod],
-      SINEW,
+      CHITIN_X,
     );
   }
 };

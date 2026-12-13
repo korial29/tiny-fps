@@ -307,8 +307,9 @@ export const bake = (lod: number): Back => {
   // As long as the tail's (the user, 2026-11-17: the same blades up the back), whatever its pose.
   const n = Math.round((VERTEBRAE[lod] * L) / (L + TAIL.len));
   const [sides, shape, side] = [SIDES[2][lod], BEAD[lod], [1, 0, 0] as Vec3];
-  // The column on a region of its own: the tail's smooth black, not the skin's plates (render.ts).
-  const { BELT: JACKET, STRIPE } = REGION;
+  // The column on the skin's chitin, as the tail is (2026-12-13, the user: one colour; on BELT, a
+  // smooth black with no sheen, before).
+  const { JACKET, STRIPE } = REGION;
   /** The joints of the bones at `f` between the curve's points (along()), and how far from the first. */
   const hang = (spots: Spot[], f: number) => {
     const b = Math.min(Math.floor(f / 4), BACK.length - 2);

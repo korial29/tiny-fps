@@ -28,13 +28,16 @@ import { ribs } from './body';
 import { teeth } from './mouth';
 import type { Lash } from './tail';
 import { STING, TAILS } from '../../shared/constants/health';
-import { SHINE, STRIDE } from '../mesh';
+import { CHITIN, MOTTLED, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
+import { CHITIN_X, TUBE_BLUE, TUBE_TINT } from './data/common';
 import { FIN, PIPES, PIPE_R } from './data/back';
 import { FOOT_TIP } from './data/limbs';
-import { FOLDS, HOSES, LIPS } from './data/mouth';
-import { FACE_X, SHELL, TEETH } from './data/head';
+import { FOLDS, HOSES, GUMS } from './data/mouth';
+import { CLAW, CLAW_TIP } from './data/body';
+import { DARK, SHELL, TEETH } from './data/head';
+import { partsOf } from './parts';
 import { HOOKED } from './data/tail';
 
 const ID: Quat = [0, 0, 0, 1];
@@ -181,6 +184,33 @@ describe('its pieces', () => {
     expect(FOLDS.reduce((sum, f) => sum + f[3], 0)).toBeGreaterThanOrEqual(0.034);
   });
 
+  it('wears one colour, its dome darker (the user, 2026-12-13)', () => {
+    const own = new Set([SHELL, DARK, TEETH, GUMS, CLAW, CLAW_TIP].map(c => c[0].toFixed(4)));
+    expect(TUBE_TINT).toBe(CHITIN_X);
+    expect(SHELL[0]).toBeLessThan(CHITIN_X[0] * 0.7);
+    for (const lod of [0, 1, 3]) {
+      for (const { key, make } of partsOf(lod)) {
+        const v: number[] = [];
+        make(v, O, ID);
+        for (let i = 0; i < v.length; i += STRIDE) {
+          const [r, layer] = [v[i + 6], v[i + 8]];
+          // The dome is mottled, its tubes' red how far along they are (tubed()).
+          if (layer == MOTTLED || layer == TUBE_BLUE || own.has(r.toFixed(4))) {
+            continue;
+          }
+          expect([key, r, layer]).toEqual([key, CHITIN_X[0], CHITIN]);
+        }
+      }
+      // The tail and its stinger, but the team's heart.
+      const v: number[] = [];
+      tail(v, S, 0, 0, HOOKED, [1, 0, 0], lod);
+      const body = Array.from({ length: v.length / STRIDE }, (_, i) => i * STRIDE);
+      const off = body.filter(i => v[i + 8] != CHITIN);
+      expect(off.length).toBeLessThan(body.length / 2);
+      expect(off.every(i => v[i + 6] == 1 || v[i + 8] <= -2)).toBe(true);
+    }
+  });
+
   it('aims the released stinger along the look even when the pelvis faces elsewhere', () => {
     const { ticks, strike } = TAILS[STING.LEAP];
     const lash = lashOf({ cut: STING.LEAP, down: 0, swing: ticks - strike });
@@ -211,11 +241,11 @@ describe('its pieces', () => {
       const d = [tip[0] - eye[0], tip[2] - eye[2]];
       expect(d[0] * f[0] + d[1] * f[1]).toBeGreaterThan(1.5);
       expect(Math.abs(d[0] * r[0] + d[1] * r[1])).toBeLessThan(0.4);
-      // The blade is polished steel (SHINE), not the team's glow.
+      // The blade is its body's chitin, not the team's glow.
       const layers = new Set(
         Array.from({ length: v.length / STRIDE }, (_, i) => v[i * STRIDE + 8]),
       );
-      expect(layers.has(SHINE)).toBe(true);
+      expect(layers.has(CHITIN)).toBe(true);
     }
   });
 
@@ -311,8 +341,8 @@ describe('its pieces', () => {
     expect(Math.max(...r.map(p => Math.abs(p[0])))).toBeGreaterThan(0.15);
     expect(Math.max(...out(o => elbow(o, O, ID, 1)).map(p => p[2]))).toBeGreaterThan(0.1);
     expect(Math.max(...out(o => heel(o, O, ID, 1)).map(p => p[2]))).toBeGreaterThan(0.1);
-    // Its face in front: the carapace over the face's grey-blue chitin, the mouth dark between
-    // silver teeth, silvery lips and cords beside it.
+    // Its face in front: the carapace over its body's chitin, the mouth dark between silver teeth
+    // in silvery gums.
     const sk: number[] = [];
     skull(sk, O, ID, 3);
     teeth(sk, O, ID, 3);
@@ -321,7 +351,7 @@ describe('its pieces', () => {
     expect(Math.min(...f.map(p => p[2]))).toBeLessThan(-0.1);
     const reds = new Set(Array.from({ length: sk.length / 10 }, (_, i) => sk[i * 10 + 6]));
     expect([...reds].sort((a, b) => a - b)).toEqual(
-      [0.02, LIPS[0], SHELL[0], FACE_X[0], TEETH[0]].sort((a, b) => a - b),
+      [0.02, GUMS[0], SHELL[0], CHITIN_X[0], TEETH[0]].sort((a, b) => a - b),
     );
     // No eyes: nothing on the head glows.
     expect(sk.some((l, i) => i % 10 == 8 && l == -2)).toBe(false);

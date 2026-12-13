@@ -5,7 +5,7 @@
 
 import { face, sheet } from '../helmet/maths';
 import type { Spot } from '../helmet/maths';
-import { STRIDE, TUBE, unit } from '../mesh';
+import { STRIDE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, REST, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -15,7 +15,6 @@ import { far, on, ring } from './common';
 import {
   CAGE,
   CARAPACE,
-  DIM,
   FLOATING,
   PEC_CORD,
   PEC_FROM,
@@ -27,10 +26,7 @@ import {
 } from './data/body';
 import { abdomen, marginY, pads } from './abdomen';
 import { hug } from './hug';
-import { CHITIN_X, SIDES } from './data/common';
-
-/** Its tendons and ribs: the chitin, a little lighter. */
-export const SINEW = CHITIN_X.map(v => v * 1.45);
+import { CHITIN_X, TUBE_BLUE, TUBE_SHADE, SIDES } from './data/common';
 
 /**
  * A tube through `pts` in the frame (at, q) of a joint, `radii` thick at them, closed at both ends,
@@ -120,13 +116,13 @@ export const tubed = (
   radii: number[],
   n: number,
   axis: Vec3 | Vec3[] = [1, 0, 0],
-  /** How bright the shader paints it: its green, 1 its usual grey. */
-  shade = 1,
-  /** Its layer: TUBE, or TUBE_BLUE for the head's tinted ones. */
-  layer = TUBE,
+  /** How bright the shader paints it: its green. */
+  shade = TUBE_SHADE,
+  /** Its layer: TUBE_BLUE, its chitin's colour (every tube's since 2026-12-13), or the grey TUBE. */
+  layer = TUBE_BLUE,
 ) => {
   const from = out.length;
-  strand(out, at, q, pts, radii, n, SINEW, -1, true, axis);
+  strand(out, at, q, pts, radii, n, CHITIN_X, -1, true, axis);
   const w = pts.map(p => on(at, q, p));
   const acc = [0];
   for (let i = 1; i < w.length; i++) {
@@ -184,8 +180,8 @@ export const windows = (
   skin: (t: number, a: number, off: number) => Vec3,
   girth: number,
   /** The tube's shade (tubed()) and the cords' colour. */
-  shade = 1,
-  cord = SINEW,
+  shade = TUBE_SHADE,
+  cord = CHITIN_X,
 ) => {
   if (!lod) {
     return;
@@ -219,13 +215,11 @@ export const windows = (
     }
   }
 };
-/** The legs' and hips' cords' colour (the user, 2026-11-17: darker), hardly over the chitin's. */
-export const CORD = CHITIN_X.map(v => v * 1.15);
 /**
  * A thigh's open flesh, on the thigh joint of side `s` (-1 left): its window (WINDOWS).
  */
 export const thigh = (out: Out, at: Vec3, q: Quat, lod: number, s: number) =>
-  windows(out, at, q, lod, WINDOWS, (t, a, off) => onThigh(s, t, a, off), 0.07, DIM, CORD);
+  windows(out, at, q, lod, WINDOWS, (t, a, off) => onThigh(s, t, a, off), 0.07);
 
 /** The spine's and the chest's joints' rest heights up the man's trunk: where the ribs' rows hang from. */
 const SPINE_Y = REST[J.PELVIS][1] + REST[J.SPINE][1];

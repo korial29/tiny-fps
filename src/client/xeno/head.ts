@@ -1,8 +1,9 @@
 import { TAU } from '../../shared/physics';
+import { CHITIN_X } from './data/common';
 import { ease } from '../gun/reload';
 import { face, sheet } from '../helmet/maths';
 import type { Spot } from '../helmet/maths';
-import { CHITIN, GLOSS, MOTTLED, STRIDE, cross, unit } from '../mesh';
+import { GLOSS, STRIDE, cross, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import type { Quat } from '../rig';
@@ -22,9 +23,6 @@ import {
   EDGE,
   ROLL,
   GUM,
-  FACE_X,
-  JAW_X,
-  FACE_FAR,
   DARK,
   HEAD_UP,
   EY,
@@ -295,12 +293,7 @@ export const skull = (out: Out, head: Vec3, q: Quat, lod: number) => {
     const [u, v] = [0, 1].map(k => (p[0][k] + p[1][k] + p[2][k]) / 3);
     const [x, y] = xy(u, v);
     const deep = y < GUM - 0.008 && Math.abs(x) < MOUTH_W + 0.003;
-    face(
-      out,
-      v < je / ny ? SHELL : deep ? DARK : lod ? FACE_X : FACE_FAR,
-      v < je / ny ? GLOSS : deep || !lod ? -1 : CHITIN,
-      s,
-    );
+    face(out, v < je / ny ? SHELL : deep ? DARK : CHITIN_X, v < je / ny ? GLOSS : -1, s);
   };
   for (let j = 0; j < ny; j++) {
     for (let i = 0; i < nx; i++) {
@@ -406,10 +399,5 @@ export const jaw = (out: Out, head: Vec3, q: Quat, lod: number) => {
     });
   });
   const back = turn(q, [0, 0, 1]);
-  sheet(
-    [[[on(at, q, pts[0]), back]], ...rings, [[on(at, q, pts[last]), back]]],
-    lod ? JAW_X : FACE_FAR,
-    lod ? MOTTLED : -1,
-    out,
-  );
+  sheet([[[on(at, q, pts[0]), back]], ...rings, [[on(at, q, pts[last]), back]]], CHITIN_X, -1, out);
 };

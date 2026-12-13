@@ -1,9 +1,12 @@
 // The xenomorph's body as numbers (body.ts builds it): metres in each joint's frame unless said.
+import { CHITIN_X } from './common';
 
 /** Bone: its claws and teeth, nothing else. */
 export const BONE = [0.62, 0.6, 0.52];
 /** Its claws, hands and feet (the user, 2026-11-17: less white): a dull horn, darker than bone. */
-export const CLAW = [0.3, 0.28, 0.24];
+// Its body's colour since 2026-12-13 (the user: all the elements of its body in the same colour), a
+// little lighter so its nails still read (the user, 2026-12-11); a horn, [0.3, 0.28, 0.24], before.
+export const CLAW = CHITIN_X.map(v => v * 1.2);
 /**
  * Its nails' points (the user, 2026-12-09: very sharp nails, chitin-dark at the tips): CLAW at
  * the root darkening to this, by this power of the share along the nail.
@@ -31,9 +34,6 @@ export const THIGH_SKIN = [0.043, 0.053, 0.058, 0.072];
 // None on the seventh pass (the coordinator, 2026-12-08, after the reference: its framed slit read
 // as an armour panel; the muscle's ridges, THIGH_BANDS in plates.ts, took its place).
 export const WINDOWS: number[][] = [];
-
-/** The legs' and hips' details, discreet (the user, 2026-11-17: darker): their tubes' shade (and CORD, body.ts). */
-export const DIM = 0.45;
 
 /**
  * The rib cage's arch by height (the user, 2026-11-16: tighter, more of them, higher up on the

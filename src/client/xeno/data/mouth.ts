@@ -1,5 +1,6 @@
 // The xenomorph's mouth and belly as numbers (mouth.ts builds them): metres in the head's frame unless said.
 import type { Vec3 } from '../../mesh';
+import { TUBE_SHADE } from './common';
 
 /**
  * The chitin under its carapace (the user, 2026-11-24: glossy black from the eyes' line up), on the
@@ -7,12 +8,6 @@ import type { Vec3 } from '../../mesh';
  * carapace. At the face's edge it is no further out than the face's rim, which covers it.
  */
 export const BELLY = 0.003;
-/**
- * Its colour, plain (2026-12-08, the user: head reshaped after a reference sculpt; no scaly band
- * between the dome's rim and the tubes): the tubes' dark blue-grey; it was the chitin's (HEAD).
- */
-export const BELLY_X = [0.075, 0.088, 0.11];
-
 /**
  * Its teeth (2026-12-08, the user: near-human teeth, short incisors; supersedes the fangs of the
  * reference sculpt, as the human incisors of 2026-11-25): lips drawn back, two rows bared, how many
@@ -49,14 +44,11 @@ export const STRANDS = [
 /** How far the strands sag at their middles, metres. */
 export const SAG = 0.008;
 /**
- * The lips' and the gums' colour, glossy on MOTTLED, a neutral silvery grey (2026-12-08, the user: head reshaped after a reference
- * sculpt; a silvery grey sheen, they were the near black sinew), and the cheeks' folds' (lighter,
- * silvery highlighted).
+ * The gums' colour, glossy on MOTTLED, a neutral silvery grey (2026-12-08, the user: head reshaped
+ * after a reference sculpt; a silvery grey sheen, they were the near black sinew). The lips, the
+ * strands and the cheeks' folds had it or a near one: they are its body's chitin since 2026-12-13.
  */
-export const [LIPS, BONE_X] = [
-  [0.3, 0.3, 0.31],
-  [0.26, 0.26, 0.27],
-];
+export const GUMS = [0.3, 0.3, 0.31];
 
 /**
  * The ribbed tubes under its dome (hoses(), 2026-12-08, the user: head reshaped after a reference
@@ -64,7 +56,7 @@ export const [LIPS, BONE_X] = [
  * each at each level of detail (far, near, own, close), their radius, where they start behind the
  * face's edge (metres) and end (a share of the dome's length), how far round the dome's section the
  * lowest one lies (radians from its top) and the highest one under the carapace's edge, and how
- * bright the shader paints them; at the cheek they are packed in `fan` of the band they spread
+ * bright the shader paints them (TUBE_SHADE, 1.35 before 2026-12-13); at the cheek they are packed in `fan` of the band they spread
  * over behind, and they end where the dome's rear tucks down over them, far back, under its bent
  * rear (2026-12-08).
  */
@@ -86,7 +78,7 @@ export const HOSES = {
   proud: 0.8,
   stagger: [0, 0.06, 0.06, 0.1],
   trail: [0, 0.09, 0.09, 0.15],
-  shade: 1.35,
+  shade: TUBE_SHADE,
 };
 
 /**

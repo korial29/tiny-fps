@@ -1042,7 +1042,7 @@ end at the back (`PROFILE`, `TIP`), a banana behind the face (`BANANA`): one
 even thickness eased out of the face's edge over several rings (no line between
 them), its round end at the back, the top untouched, the head carried over a
 neck that shows (`HEAD_UP` in `xeno/head.ts`), its rings doubled (`finer()`),
-with no face; a muscled neck. `xeno.ts` adds, all in `CHITIN_X`, `SINEW` and
+with no face; a muscled neck. `xeno.ts` adds, all in `CHITIN_X` (its one colour, the dome darker) and
 `BONE`, with more sides the closer (`SIDES`): its spine (`column()`, built each
 frame: one chain of vertebrae, each a spool pinched to a disc at its joints
 (`BEAD`) with a thin curved blade out of its top (`FIN`, `fin()`: a comb of
@@ -1069,7 +1069,7 @@ the eyes glowing at the back of its orbits (`eyes()`); a rib cage standing out
 of the chest with its breastbone, from the spine round to the front, and two
 floating ribs under it on the spine joint (`ribs()`, `low`), the breastbone sunk
 in the skin; collarbones sunk in it too, a ridge from the notch under the neck
-to each shoulder (`clavicles()`); six very dark grey pipes a side up the neck
+to each shoulder (`clavicles()`); nine thin pipes a side up the neck
 (`pipes()`, built each frame: each through points on the chest, the neck and the
 head, a smooth curve snaking round the neck, so it bends with it); two pairs
 of thick faceted tubes out of the upper back on the chest joint (`tubes()` in

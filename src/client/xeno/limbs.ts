@@ -4,9 +4,8 @@ import { XENO_FORE, XENO_SHIN } from '../rig';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
 import { smooth } from './common';
-import { CORD, SINEW, strand, tubed, windows } from './body';
+import { strand, tubed, windows } from './body';
 import { ELBOW_SPUR, HEEL_SPUR, HEEL_SPUR_AT, HEEL_SPUR_WAY, TENDON } from './data/limbs';
-import { DIM } from './data/body';
 import { CHITIN_X, SIDES } from './data/common';
 
 /**
@@ -57,7 +56,7 @@ export const clavicles = (out: Out, at: Vec3, q: Quat, lod: number) => {
       // ball's front as a pin; deltoid.ts).
       [0.003, 0.006, 0.0085, 0.0085, 0.0075, 0.003],
       SIDES[1][lod],
-      SINEW,
+      CHITIN_X,
       -1,
       true,
       [0, 1, 0],
@@ -127,7 +126,6 @@ export const elbow = (out: Out, at: Vec3, q: Quat, lod: number) => {
       [0.005, 0.0085, 0.009, 0.0085, 0.007, 0.004].map(r => r * TENDON),
       SIDES[0][lod],
       [1, 0, 0],
-      DIM,
     );
   }
 };
@@ -150,8 +148,6 @@ export const forearm = (out: Out, at: Vec3, q: Quat, lod: number, s: number) =>
       (0.036 - 0.009 * t + off) * Math.sin(a),
     ],
     0.034,
-    DIM,
-    CORD,
   );
 // Longer, out of the back of the ankle (the user, 2026-12-08, after a reference sculpt: 0.09 before),
 // lower on it since the tenth pass (HEEL_SPUR_AT).

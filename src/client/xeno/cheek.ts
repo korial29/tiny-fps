@@ -1,6 +1,5 @@
 // The bony folds on the xenomorph's cheeks, between its mouth and the ribbed tubes under its dome
 // (2026-12-08, the user: head reshaped after a reference sculpt).
-import { MOTTLED } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
@@ -8,7 +7,8 @@ import { traced } from './body';
 import { on } from './common';
 import { faceZ } from './head';
 import { HEAD_UP } from './data/head';
-import { BONE_X, FOLDS, FOLD_STEPS } from './data/mouth';
+import { CHITIN_X } from './data/common';
+import { FOLDS, FOLD_STEPS } from './data/mouth';
 
 /**
  * Its cheeks' folds on the head joint: FOLDS each side, ridges of its chitin laid on the cheek and bowed out of it,
@@ -34,8 +34,7 @@ export const folds = (out: Out, head: Vec3, q: Quat, lod: number) => {
         },
         t => r * (0.35 + 0.65 * Math.sin(Math.PI * t) ** 0.6),
         n,
-        BONE_X,
-        MOTTLED,
+        CHITIN_X,
       );
     }
   }

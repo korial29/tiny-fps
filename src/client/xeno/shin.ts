@@ -1,12 +1,13 @@
 // The xenomorph's shin pieces that lie on the leg's skin (LEG_SECTIONS, the loft of LEG_X): its
 // heel's cord and its tendons, and the striated tube down its front.
+import { CHITIN_X } from './data/common';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, REST, XENO_SHIN } from '../rig';
 import type { Quat } from '../rig';
 import { LEG_SECTIONS } from '../skin/data/pose';
 import { LEG_X } from '../skin/xeno';
 import type { Out } from '../verts';
-import { SINEW, strand, tubed } from './body';
+import { strand, tubed } from './body';
 import { SHIN_CORD, SHIN_TENDONS, SHIN_TUBE, TENDON } from './data/limbs';
 import { SIDES } from './data/common';
 
@@ -50,11 +51,11 @@ const down = ([a, h0, h1]: number[], radii: number[]) =>
 export const sinews = (out: Out, at: Vec3, q: Quat, lod: number) => {
   const n = SIDES[0][lod];
   const cord = [0.014, 0.011, 0.01, 0.012].map(r => r * TENDON);
-  strand(out, at, q, down(SHIN_CORD, cord), cord, n, SINEW);
+  strand(out, at, q, down(SHIN_CORD, cord), cord, n, CHITIN_X);
   // Far, the front's two alone.
   for (const t of SHIN_TENDONS.slice(0, lod ? undefined : 2)) {
     const r = [0.006, 0.007, 0.006, 0.007].map(v => v * TENDON);
-    strand(out, at, q, down(t, r), r, n, SINEW);
+    strand(out, at, q, down(t, r), r, n, CHITIN_X);
   }
   // A striated tube down the front of the shin (the user, 2026-11-16), between its two tendons.
   if (lod) {

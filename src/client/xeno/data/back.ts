@@ -32,8 +32,6 @@ export const FIN = {
   steps: [0, 2, 3, 4],
 };
 
-/** The pipes' colour: a very dark grey, lighter than the chitin. */
-export const PIPE = [0.1, 0.1, 0.105];
 /**
  * The neck pipes' radius at the chest, tapering 1.8 mm to the skull (pipes() in back.ts): thicker
  * cords (2026-12-08, the user: the neck far too long; the reference's is short, thick and corded;

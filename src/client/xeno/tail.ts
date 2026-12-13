@@ -4,7 +4,7 @@ import { STING, TAILS } from '../../shared/constants/health';
 import { TAU } from '../../shared/physics';
 import type { PlayerState } from '../../shared/types';
 import { ease } from '../gun/reload';
-import { SHINE, basis, unit } from '../mesh';
+import { CHITIN, basis, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
 import { room } from '../verts';
@@ -24,7 +24,6 @@ import {
   CLEAR,
   AIM_LIFT,
   BEND,
-  STING_STEEL,
   LASH,
 } from './data/tail';
 import { VERTEBRAE, BEAD, FIN } from './data/back';
@@ -354,7 +353,7 @@ export const sweep = (
     for (let j = v ? 0 : 1; j < shape.length; j++) {
       const [b, tan] = along(curve, ((v + j / shape.length) / n) * total);
       const nb = ringTo(RB, b[0], tan, across(b[1], tan), b[2] * shape[j], sides);
-      strip(out, RA, na, RB, nb, CHITIN_X, -1);
+      strip(out, RA, na, RB, nb, CHITIN_X, CHITIN);
       [RA, RB, na] = [RB, RA, nb];
     }
     const u = (v + 0.5) / n;
@@ -379,14 +378,14 @@ export const sweep = (
         steps,
       );
       for (let k = 1; k <= steps; k++) {
-        strip(out, FINS[k - 1], 4, FINS[k], k < steps ? 4 : 1, CHITIN_X, -1);
+        strip(out, FINS[k - 1], 4, FINS[k], k < steps ? 4 : 1, CHITIN_X, CHITIN);
       }
       /** A spike out of the bead along `d`, its ring steadied by `ref` (never along `d`). */
       const thorn = (d: Vec3, h: number, at: number, ref: Vec3, sides: number) => {
         const root = [0, 1, 2].map(i => b[0][i] + d[i] * b[2] * at) as Vec3;
         const top = [0, 1, 2].map(i => root[i] + d[i] * h) as Vec3;
         const m = ringTo(RC, root, d, ref, b[2] * 0.35, sides);
-        strip(out, RC, m, RD, ringTo(RD, top, d, ref, 0, 1), CHITIN_X, -1);
+        strip(out, RC, m, RD, ringTo(RD, top, d, ref, 0, 1), CHITIN_X, CHITIN);
       };
       // The processes out of its sides, swept back toward the root: three sides are enough.
       for (const k of lod > 1 ? [1, -1] : []) {
@@ -504,7 +503,7 @@ export const blade = (
       }
     });
     if (k) {
-      strip(out, k % 2 ? BA : BB, na, R, 4, STING_STEEL, SHINE);
+      strip(out, k % 2 ? BA : BB, na, R, 4, CHITIN_X, CHITIN);
     }
     na = 4;
   }

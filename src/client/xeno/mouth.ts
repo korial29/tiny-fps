@@ -14,7 +14,6 @@ import { strand, traced, tubed } from './body';
 import { JAW_UP, arcAt, edgeAt, faceZ, jawH, ramusAt, round } from './head';
 import {
   BELLY,
-  BELLY_X,
   FAR,
   HOSES,
   GUM_RISE,
@@ -23,18 +22,18 @@ import {
   STRANDS,
   TEETH_ROW,
   TOOTH,
-  LIPS,
+  GUMS,
   SAG,
   THROAT_COL,
 } from './data/mouth';
 import { GUM, TEETH, HEAD_UP, ARC } from './data/head';
-import { SIDES, TUBE_BLUE } from './data/common';
+import { CHITIN_X, SIDES, TUBE_BLUE } from './data/common';
 
 export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const rest = bindOf(0)[J.HEAD];
   // Near and close, its throat under the jaw (far, hoses() draws the neck's mass).
   if (lod) {
-    strand(out, head, q, THROAT_COL[0], THROAT_COL[1], SIDES[1][lod], BELLY_X, -1, false);
+    strand(out, head, q, THROAT_COL[0], THROAT_COL[1], SIDES[1][lod], CHITIN_X, -1, false);
   }
   // Fewer far, where the tubes' mass covers it (2026-12-08: the far xenomorph under 11 000).
   const [K, N] = [
@@ -66,8 +65,8 @@ export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
   for (let k = 0; k < K; k++) {
     for (let i = 0; i < N + 2; i++) {
       const [a, b, c, d] = [rows[k][i], rows[k][i + 1], rows[k + 1][i + 1], rows[k + 1][i]];
-      face(out, BELLY_X, -1, [a, b, c]);
-      face(out, BELLY_X, -1, [a, c, d]);
+      face(out, CHITIN_X, -1, [a, b, c]);
+      face(out, CHITIN_X, -1, [a, c, d]);
     }
   }
 };
@@ -129,7 +128,7 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
     band.map(x => gum(x, 0.0016)),
     band.map(x => 0.0034 - 0.0016 * (x / (half + 0.004)) ** 2),
     SIDES[0][lod],
-    LIPS,
+    GUMS,
     MOTTLED,
     true,
     [0, 0, 1],
@@ -137,10 +136,10 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
   // Its lower lip, thin, round the mandible's upper outer edge, drawn down off the teeth, then its
   // lower gum, bared, from the mandible's top up to the teeth's roots.
   const lip = Array.from({ length: 17 }, (_, i) => arcAt(-1.45 + (2.9 * i) / 16));
-  for (const [up, out_, r] of [
-    [-0.0015, 0.004, 0.003],
-    [GUM_RISE / 2, 0, GUM_RISE / 2 + 0.001],
-  ]) {
+  for (const [up, out_, r, col, layer] of [
+    [-0.0015, 0.004, 0.003, CHITIN_X, -1],
+    [GUM_RISE / 2, 0, GUM_RISE / 2 + 0.001, GUMS, MOTTLED],
+  ] as [number, number, number, number[], number][]) {
     strand(
       out,
       at,
@@ -152,8 +151,8 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
       }),
       lip.map(p => r - 0.001 * (p[0] / ARC[0]) ** 2),
       SIDES[0][lod],
-      LIPS,
-      MOTTLED,
+      col,
+      layer,
       true,
       [0, 1, 0],
     );
@@ -181,8 +180,8 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
         },
         k => r0 * (1 - 0.5 * Math.sin(Math.PI * k)),
         SIDES[0][lod],
-        LIPS,
-        MOTTLED,
+        CHITIN_X,
+        -1,
       );
     }
   }
@@ -217,12 +216,12 @@ export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
         pts,
         [0.6, 1, 1, 0.6].map(k => k * FAR[0]),
         n,
-        BELLY_X,
+        CHITIN_X,
         -1,
         false,
       );
     }
-    strand(out, head, q, FAR[1], [FAR[2], FAR[2]], n, BELLY_X, -1, false);
+    strand(out, head, q, FAR[1], [FAR[2], FAR[2]], n, CHITIN_X, -1, false);
     return;
   }
   for (const s of [-1, 1]) {

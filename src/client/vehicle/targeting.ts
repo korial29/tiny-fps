@@ -52,7 +52,7 @@ export const shipTargeting = (
   convergence: Vec3,
   rovers: Rover[],
   players: PlayerState[],
-  { BOLT_SPEED, PLAYER_R, range, MODE, NOBODY, hidden, heightOf, muzzleOf }: Physics,
+  { BOLT_SPEED, range, MODE, NOBODY, hidden, girthOf, tallOf, muzzleOf }: Physics,
 ): ShipTargeting => {
   const aim = project(...convergence);
   const hud: ShipTargeting = { boxes: [], aim };
@@ -105,8 +105,8 @@ export const shipTargeting = (
   }
   for (const player of players) {
     if (!player.down && player.mode !== MODE.RIDE && hostile(player.id)) {
-      const halfHeight = heightOf(player) / 2;
-      add(player, player.y + halfHeight, PLAYER_R, halfHeight);
+      const halfHeight = tallOf(player) / 2;
+      add(player, player.y + halfHeight, girthOf(player), halfHeight);
     }
   }
   return hud;
@@ -114,7 +114,7 @@ export const shipTargeting = (
 
 /** The overlay is loaded only on maps with vehicles. */
 export const createTargeting = (screen: HTMLElement, world: World, physics: Physics) => {
-  const { PLAYER_R, MODE, NOBODY, aimOf, cylinder, heightOf, homeOf, ray, struck } = physics;
+  const { MODE, NOBODY, aimOf, cylinder, girthOf, tallOf, homeOf, ray, struck } = physics;
   screen.insertAdjacentHTML(
     'beforeend',
     '<style>' +
@@ -168,7 +168,7 @@ export const createTargeting = (screen: HTMLElement, world: World, physics: Phys
         Math.min(
           ray(world, o, d, m),
           ...hulls.map(r => struck(r, o, d, m)),
-          ...up.map(p => cylinder(o, d, p, PLAYER_R, heightOf(p))),
+          ...up.map(p => cylinder(o, d, p, girthOf(p), tallOf(p))),
         ),
       );
       if (!car.ship) {

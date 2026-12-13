@@ -20,10 +20,11 @@ import {
   NADE_R,
 } from '../../shared/constants/guns';
 import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
-import { INTERP_DELAY, PLAYER_R, TICK_HZ } from '../../shared/constants/core';
+import { INTERP_DELAY, TICK_HZ } from '../../shared/constants/core';
 import { ROCKET, VOLLEY } from '../../shared/rocket/constants';
 import { bouncers, rocketOf, rockets } from '../../shared/rocket/shells';
-import { gravity, heightOf } from '../../shared/physics';
+import { gravity } from '../../shared/physics';
+import { girthOf, tallOf } from '../../shared/survival/crawler/body';
 import { pellets, shards } from '../../shared/flak/shells';
 import { ricochet } from '../../shared/flak/bounce';
 import {
@@ -66,16 +67,19 @@ const SLACK = 0.1;
  * centre within the body's cylinder grown by the ball's radius. A hit the host counts but takes no
  * health for yet (a laser round, a vehicle's bolt) is seen this way.
  */
-export const onBody = (b: Ball, p: Pick<PlayerState, 'x' | 'y' | 'z' | 'mode'>): boolean => {
+export const onBody = (
+  b: Ball,
+  p: Pick<PlayerState, 'x' | 'y' | 'z' | 'mode' | 'crawler' | 'rise'>,
+): boolean => {
   const r =
-    PLAYER_R +
+    girthOf(p) +
     (b.arc ? ARC_R : b.power === DISK || b.power === DISK_RETURN ? DISK_REACH : radiusOf(b)) +
     SLACK;
   return (
     b.burst &&
     (b.x - p.x) ** 2 + (b.z - p.z) ** 2 <= r * r &&
     b.y >= p.y - SLACK &&
-    b.y <= p.y + heightOf(p) + SLACK
+    b.y <= p.y + tallOf(p) + SLACK
   );
 };
 

@@ -74,6 +74,10 @@ import {
   ROOT_X,
   ROOT_Y,
   SHORT_CLAW,
+  TALON,
+  TALON_ROOT,
+  TALON_STUB,
+  TALON_TIP,
   SINEW_LIGHT,
   TENDON,
   TENDON_IN,
@@ -130,6 +134,10 @@ export const hand = (
   little = 0,
   /** The ninja's glove (Grip's `kote`): its steel plate's layer. */
   kote?: number,
+  /** A zombie's talons' length, 0 (none yet, his nails) to 1 (Grip's `talon`). */
+  talon = 1,
+  /** Only the hand without its claws, or only its claws (Grip's `part`). */
+  part?: 'hand' | 'claws',
 ) => {
   // A hand is built in its own space, the same as long as nothing it is made of changes (a grip
   // held, the hand at rest): some ten thousand vertices that are then only carried to the wrist.
@@ -137,47 +145,40 @@ export const hand = (
   // to frame, and every frame built the hand again.
   [curl, point, push, cup, little] = [curl, point, push, cup, little].map(tidy);
   to &&= to.map(tidy) as Vec3;
-  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${grow} ${spread} ${hook} ${little} ${kote}`;
-  let m = BUILT.get(key);
-  if (!m) {
-    if (BUILT.size >= KEPT) {
-      BUILT.clear();
-    }
-    BUILT.set(
-      key,
-      (m = shape(
-        curl,
-        tint,
-        point,
-        push,
-        to,
-        bare,
-        cup,
-        lite,
-        lights,
-        claws,
-        spread,
-        hook,
-        little,
-        kote,
-      )),
-    );
-    // Grown about the wrist, the origin here: the claws' from the wrist's cuff on.
-    for (let i = 0; grow != 1 && i < m.length; i += 10) {
-      const t = claws ? Math.min(Math.hypot(m[i], m[i + 1], m[i + 2]) / GROW_REACH, 1) : 1;
-      const g = 1 + (grow - 1) * t * t * (3 - 2 * t);
-      m[i] *= g;
-      m[i + 1] *= g;
-      m[i + 2] *= g;
-    }
-  }
+  // One of another size is a copy of the one of a man's size grown: the build is nearly all of the cost
+  // (4 ms, 2026-12-13), so hers costs next to nothing once his is built.
+  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${spread} ${hook} ${little} ${kote}`;
+  const make = () =>
+    shape(curl, tint, point, push, to, bare, cup, lite, lights, claws, spread, hook, little, kote);
+  const { v: m, claws: nails } =
+    grow === 1
+      ? built(key, make)
+      : built(`${key} ${grow}`, () => grown(built(key, make), grow, !!claws));
   // Hand space (x toward the thumb, y the back, z toward the fingers), a point and a direction, to the world.
+  // A growing talon is its full one drawn smaller about its root: no hand built for it.
+  const size = TALON_STUB + (1 - TALON_STUB) * talon;
+  const claw = part || talon < 1 ? nails : undefined;
   let o = out.length;
   const dst = room(out, (m.length / 10) * STRIDE);
-  for (let i = 0; i < m.length; i += 10, o += STRIDE) {
-    const x = m[i];
-    const y = m[i + 1];
-    const z = m[i + 2];
+  let n = 0;
+  for (let i = 0; i < m.length; i += 10) {
+    let x = m[i];
+    let y = m[i + 1];
+    let z = m[i + 2];
+    if (claw) {
+      while (n < claw.length && i >= claw[n].to) {
+        n++;
+      }
+      const c = n < claw.length && i >= claw[n].from ? claw[n].at : undefined;
+      if (c ? part === 'hand' : part === 'claws') {
+        continue;
+      }
+      if (c) {
+        x = c[0] + (x - c[0]) * size;
+        y = c[1] + (y - c[1]) * size;
+        z = c[2] + (z - c[2]) * size;
+      }
+    }
     const a = m[i + 3];
     const b = m[i + 4];
     const c = m[i + 5];
@@ -191,6 +192,7 @@ export const hand = (
     dst[o + 7] = m[i + 7];
     dst[o + 8] = m[i + 9];
     dst[o + 9] = m[i + 8];
+    o += STRIDE;
   }
   out.length = o;
 };
@@ -198,8 +200,62 @@ export const hand = (
 /** A number to a billionth. */
 const tidy = (x: number) => Math.round(x * 1e9) / 1e9;
 
-/** The hands built in their own space, by what they are made of; forgotten all at once past KEPT (a grip closing makes a new one a frame). */
-const BUILT = new Map<string, number[]>();
+/** How many are kept: KEPT, and what keepHands() adds. */
+let kept = KEPT;
+
+/**
+ * Keeps `more` hands than KEPT: what a mode builds at load, which its match must not forget
+ * (survival/warm.ts). 0 as its scene goes (play/entry.ts): some 0.4 MB each, no other game holds them.
+ */
+export const keepHands = (more: number): void => {
+  kept = KEPT + more;
+  if (BUILT.size > kept) {
+    BUILT.clear();
+  }
+};
+
+/** The hands built so far: a frame where only time moved builds none (the tests' eyes). */
+export let shaped = 0;
+
+/** The hand `key` in its own space, made by `make` the first time. */
+const built = (key: string, make: () => Built): Built => {
+  let m = BUILT.get(key);
+  if (!m) {
+    m = make();
+    shaped++;
+    if (BUILT.size >= kept) {
+      BUILT.clear();
+    }
+    BUILT.set(key, m);
+  }
+  return m;
+};
+
+/** A copy of the hand `from` grown `k` times about the wrist, the origin here: with `claws`, from the wrist's cuff on. */
+const grown = (from: Built, k: number, claws: boolean): Built => {
+  const v = from.v.slice();
+  for (let i = 0; i < v.length; i += 10) {
+    const t = claws ? Math.min(Math.hypot(v[i], v[i + 1], v[i + 2]) / GROW_REACH, 1) : 1;
+    const g = 1 + (k - 1) * t * t * (3 - 2 * t);
+    v[i] *= g;
+    v[i + 1] *= g;
+    v[i + 2] *= g;
+  }
+  // The claws' roots with them (a man's hand is grown all over).
+  return { v, claws: from.claws.map(c => ({ ...c, at: c.at.map(x => x * k) as Vec3 })) };
+};
+
+/**
+ * A hand built in its own space: ten numbers a vertex, and its claws in their order, the numbers from
+ * `from` to `to`, out of `at`.
+ */
+interface Built {
+  v: Float64Array;
+  claws: { from: number; to: number; at: Vec3 }[];
+}
+
+/** The hands built in their own space, by what they are made of; forgotten all at once past `kept` (a grip closing makes a new one a frame). */
+const BUILT = new Map<string, Built>();
 /** How far the tendon to the finger rooted at `at` across the hand stands out of its back at (x, z): a line from the middle of the wrist, fanning out to the knuckle and rising toward it. */
 const tendon = (x: number, z: number, at: number) => {
   const u = clamp(z / KNUCKLES);
@@ -226,7 +282,7 @@ const shape = (
   hook = 0,
   little = 0,
   kote?: number,
-): number[] => {
+): Built => {
   /** Finger i's phalanges (index to little): the index straightened by `point`, the little finger closed by `little`. */
   const bones = (i: number) =>
     i === 3 && little
@@ -234,6 +290,9 @@ const shape = (
       : phalanges(i ? curl : curl * (1 - point), i, spread, hook);
   const claws = clawStyle === true;
   const shortClaws = clawStyle === 'short';
+  const talons = clawStyle === 'talon' || clawStyle === 'hide-talon';
+  // The Hunter's bare hand, his hide on it (his nails, or his zombie's talons).
+  const hunter = shortClaws || clawStyle === 'hide-talon';
   // A spread hand's joints bend sharply (the user, 2026-11-23), the others' softly.
   // A fist's too, the more the further past a grip it closes.
   const knee = spread > 1 ? KNEE_SHARP : KNEE + (KNEE_FIST - KNEE) * clench(curl);
@@ -242,10 +301,11 @@ const shape = (
   /** How spread the hand is, 0 to 1 (fully by a spread of 5): its thumb, mound and index follow. */
   const wide = Math.min(1, Math.max(0, (spread - 1) / WIDE_SPREAD));
   const out: number[] = [];
+  const grown: { from: number; to: number; at: Vec3 }[] = [];
   const [FS, CS] = lite ? [4, CUFF_NEAR] : [FINGER_SIDES, CUFF_SIDES];
   let paint = (_: number) => tint;
   let layer = -1;
-  const hide = clawStyle === 'short' && !lite;
+  const hide = hunter && !lite;
   /** A point and a direction in hand space, in `paint` of its ring. */
   /** hideAt()'s two numbers for each vertex of the Hunter's skin: worked out once a vertex, not once a corner of each triangle round it (its sines were half of the hand's build). */
   const dyed = new Map<Vec3, number[]>();
@@ -298,7 +358,7 @@ const shape = (
   // The xenomorph's keeps half of it: a lean hand.
   const FLESH_K = claws ? FLESH_X : 1;
   // The Hunter's bare hand shows its tendons on its back (TENDON), in a skin twice as fine round.
-  const tendons = shortClaws
+  const tendons = hunter
     ? (x: number, z: number) =>
         Math.max(
           tendon(x, z, ROOT_X[0]),
@@ -382,35 +442,43 @@ const shape = (
     if (clawStyle) {
       // A claw for the nail: from the back of the last phalanx, out past the tip and hooked down
       // toward the palm, tapering to a point.
-      const length = (shortClaws ? SHORT_CLAW : CLAW_L) * reach;
+      // A zombie's talon out of the split nail, long and a little hooked (TALON).
+      const length = (talons ? TALON.length : shortClaws ? SHORT_CLAW : CLAW_L) * reach;
+      hook *= talons ? TALON.hook : 1;
+      const [root, tip] = talons ? [TALON_ROOT, TALON_TIP] : [CLAW, CLAW_TIP];
       // Darkening to its point (CLAW_TIP), ring by ring.
       paint = k =>
         shortClaws
           ? HUNTER_CLAW
-          : mix(CLAW as Vec3, CLAW_TIP as Vec3, (k / (CLAW_RINGS.length - 1)) ** CLAW_DARK);
+          : mix(root as Vec3, tip as Vec3, (k / (CLAW_RINGS.length - 1)) ** CLAW_DARK);
       const ring = (k: number, w: number): Ring => {
         const c = add(
           // On the finger's own axis, from just before its tip: one line from the finger into the claw.
           along(
             j2,
             d,
-            BONES[2] * l * (shortClaws ? CLAW_FROM : CLAW_FROM_X) +
+            BONES[2] * l * (talons ? TALON.from : shortClaws ? CLAW_FROM : CLAW_FROM_X) +
               length * k * (1 - CLAW_STRAIGHT * (hook - 1) * k),
           ),
           y.map(
             v =>
-              v * (r * (shortClaws ? CLAW_UP_SHORT : CLAW_UP) - length * CLAW_DROP * hook * k * k),
+              v *
+              (r * (talons ? TALON.up : shortClaws ? CLAW_UP_SHORT : CLAW_UP) -
+                length * CLAW_DROP * hook * k * k),
           ) as Vec3,
         );
         const t = unit(add(d, y.map(v => -v * CLAW_TURN * hook * k) as Vec3));
         const b = unit(cross(t, x));
-        return [c, x.map(v => v * r * w * slim) as Vec3, b.map(v => v * r * w * slim) as Vec3];
+        const wide = r * w * slim;
+        return [c, x.map(v => v * wide) as Vec3, b.map(v => v * wide) as Vec3];
       };
+      const from = out.length;
       tube(
         CLAW_RINGS.map(([k, w]) => ring(k, w)),
         lite ? 4 : FS,
         (q, n, k) => put(q, n, k),
       );
+      grown.push({ from, to: out.length, at: ring(CLAW_RINGS[0][0], 1)[0] });
       return;
     }
     if (lite) {
@@ -479,7 +547,7 @@ const shape = (
     webs(drawn, FS, put);
   }
   // The Hunter's hide goes on over his bare hands: its spots, along their edges.
-  if (shortClaws && !lite) {
+  if (hunter && !lite) {
     paint = () => HAND_SPOT;
     handSpots(
       (a, z) => [palmAt(PALM, a, z, FLESH_K, tendons), palmNormal(PALM, a, z, FLESH_K, tendons)],
@@ -529,9 +597,10 @@ const shape = (
     paint = () => tint.map(c => c * SINEW_LIGHT);
     sinews(put, PALM, roots, (f: number) => bones(f)[0]);
   }
-  // No glove's shell, plate or strap on a near hand, nor on the xenomorph's bare one.
-  if (lite || clawStyle) {
-    return out;
+  // No glove's shell, plate or strap on a near hand, nor on the xenomorph's bare one; a zombie keeps
+  // his glove's.
+  if (lite || (clawStyle && clawStyle !== 'talon')) {
+    return { v: Float64Array.from(out), claws: grown };
   }
   gear(
     put,
@@ -544,5 +613,5 @@ const shape = (
     l => (layer = l),
     kote,
   );
-  return out;
+  return { v: Float64Array.from(out), claws: grown };
 };

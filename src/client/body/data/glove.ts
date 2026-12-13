@@ -42,6 +42,26 @@ export const CLAW_DROP = 0.45;
 export const CLAW_STRAIGHT = 0.25;
 export const CLAW_TURN = 0.9;
 /**
+ * A zombie's talons (the user, 2026-12-12): long curved talons of dark keratin grown out of a man's
+ * fingertips, the nail split by them, one a finger: their length, metres (the thumb's THUMB_CLAW
+ * share of it), how far along the last phalanx and how high on its back they leave it (the nail's
+ * place), how much of CLAW_DROP they hook down (a slight hook), and their root's and point's colour.
+ */
+export const TALON = { length: 0.07, from: 0.55, up: 0.42, hook: 0.9 };
+/**
+ * A zombie's fingers' curl at most, half open and clawing, and at the height of a strike, spread
+ * wide open (soldier/hands.ts).
+ */
+export const [TALON_CURL, TALON_STRIKE] = [0.45, 0.1];
+/** The zombie Hunter's hands, baked in his model (hunter/marine.ts): opener, the talons down his thighs and not into his belt's strips. */
+export const HUNTER_TALON_CURL = 0.2;
+/** A rising zombie's talons not grown yet (survival/rise/): their size then, a nail's, of their own. */
+export const TALON_STUB = 0.2;
+export const [TALON_ROOT, TALON_TIP] = [
+  [0.42, 0.37, 0.28],
+  [0.06, 0.05, 0.045],
+];
+/**
  * The claw's rings: where along it and their width against the finger's. Flush on the finger at its
  * root, then swelling clear of the fingertip inside it; the first inside the finger.
  */

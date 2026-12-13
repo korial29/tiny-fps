@@ -216,6 +216,25 @@ describe('unlock', () => {
     expect(loops[0].started).toBe(1);
   });
 
+  it('renders all of the game but what a chunk banks, which plays once banked, before the unlock or after', () => {
+    for (const early of [true, false]) {
+      install();
+      const a = createAudio();
+      const bank = () => a.bank(IDS.CRAWLER_LEAP, new Float32Array(999));
+      if (early) {
+        bank();
+      }
+      a.unlock();
+      const made = fake().buffers.filter(b => b.rate === RATE && b.length !== 999);
+      expect(made).toHaveLength(SOUNDS.length - 1);
+      a.play(IDS.CRAWLER_LEAP);
+      expect(fake().sources.some(s => s.buffer?.length === 999)).toBe(early);
+      bank();
+      a.play(IDS.CRAWLER_LEAP);
+      expect(fake().sources.at(-1)!.buffer!.length).toBe(999);
+    }
+  });
+
   it('renders the map\u2019s music on leaving the menu, once', () => {
     install();
     const a = createAudio(LAYERS);

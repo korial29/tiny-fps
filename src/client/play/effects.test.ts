@@ -576,6 +576,7 @@ describe('shape', () => {
       'kick',
       'lie',
       'lines',
+      'outside',
       'pitch',
       'punch',
       'quake',
@@ -656,6 +657,14 @@ describe('the gun', () => {
     run(fx, me(), 120);
     expect(fx.lie).toBeLessThan(0.01);
     expect(Math.abs(fx.dy)).toBeLessThan(0.05);
+  });
+
+  it('is back up at once at the respawn of one who watched his own death from outside', () => {
+    const fx = createEffects();
+    run(fx, me({ down: 60 }), 90);
+    fx.outside = true;
+    run(fx, me(), 1);
+    expect(fx.lie).toBe(0);
   });
 });
 

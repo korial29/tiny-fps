@@ -1,6 +1,5 @@
 import { BOLT_SPEED } from '../../shared/constants/guns';
-import { PLAYER_R } from '../../shared/constants/core';
-import { heightOf } from '../../shared/physics';
+import { girthOf, tallOf } from '../../shared/survival/crawler/body';
 import { cylinder } from '../../shared/plasma';
 import { aimOf } from '../../shared/rover/guns';
 import { homeOf } from '../../shared/rover/park';
@@ -14,13 +13,13 @@ import { hidden, ray } from '../../shared/world';
 // Keep the vehicle HUD chunk from splitting core simulation code into another initial download.
 export const targetingPhysics = {
   BOLT_SPEED,
-  PLAYER_R,
   range: SHIP.GUN_RANGE,
   MODE,
   NOBODY,
   aimOf,
   cylinder,
-  heightOf,
+  girthOf,
+  tallOf,
   homeOf,
   hidden,
   ray,

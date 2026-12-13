@@ -3,6 +3,10 @@ import { floored } from '../../shared/physics';
 import { LIMB } from '../../shared/types';
 import { SASH } from '../armor/regions/colours';
 import { RAKE } from '../body/fingers';
+import type { Claws } from '../body/fingers';
+import { KIND } from '../../shared/survival/crawler/data';
+import { kindOf as kinOf } from '../survival/crawler/kin';
+import { clawing, talonsOf } from './talons';
 import { hands } from '../body/hands';
 import { kindOf } from '../gun/kinds';
 import { PLASMA_FIST } from '../gun/plasma/constants';
@@ -45,7 +49,8 @@ export const gloves = (
   suit: boolean,
   limb: number = LIMB.NONE,
   lights = false,
-  claws = false,
+  /** The xenomorph's claws, or a zombie's talons out of his fingers ('talon'). */
+  claws: Claws = false,
 ) => {
   if (!lod) {
     return;
@@ -72,7 +77,17 @@ export const gloves = (
     s,
     r.build ?? 0,
     // Round the plasma pistol's grip the hand opener, as the own body's (PLASMA_FIST).
-    r.curls.map((c, i) => notch(claws ? Math.min(c, RAKE) : i && plasma ? PLASMA_FIST.curl : c)),
+    r.curls.map((c, i) =>
+      notch(
+        claws === 'talon'
+          ? clawing(r, c, i)
+          : claws
+            ? Math.min(c, RAKE)
+            : i && plasma
+              ? PLASMA_FIST.curl
+              : c,
+      ),
+    ),
     glove,
     suit ? glove : colors[REGION.FLESH],
     // The left thumb up the rifle's handguard; the marine's lit buttons on the wrists.
@@ -88,6 +103,7 @@ export const gloves = (
       ),
       lights,
       claws,
+      talon: talonsOf(r),
       poke: plasma ? PLASMA_FIST.point : 0,
       push: plasma ? PLASMA_FIST.thumb : 0,
       to: plasma ? thumbTo(0) : undefined,
@@ -154,13 +170,31 @@ export const ninjaHands = (d: Dress) => {
   const D = kit.ninja.DRAW;
   /** The right fist's curl round a held weapon (grasp.ts), the yumi's arrow on its way. */
   const FIST_CURL = 0.9;
+  const talon = kinOf(p.id) === KIND.ZOMBIE;
+  const long = talonsOf(r);
   for (const j of [J.HAND_L, J.HAND_R]) {
     const i = +(j == J.HAND_R);
-    const curl = notch(r.curls[i]);
+    const curl = notch(talon ? clawing(r, r.curls[i], i) : r.curls[i]);
     // The hook comes as the fingers open from the fist that brought the arrow to the draw's curl
     // (animate.ts), a step of the curl at a time as the hand is built.
     const w = draw * i * Math.min(1, Math.max(0, (FIST_CURL - curl) / (FIST_CURL - D.curl)));
-    const key = `ninja hand ${lod < 3} ${i} ${curl} ${cup} ${build} ${w}`;
+    const key = `ninja hand ${lod < 3} ${i} ${curl} ${cup} ${build} ${w} ${talon} ${long < 1}`;
+    // A rising zombie's talons grow frame by frame, apart from the hand (survival/rise/).
+    if (long < 1) {
+      const only = { claws: 'talon', talon: long, part: 'claws' } as const;
+      const other = i ? J.HAND_L : J.HAND_R;
+      hands(
+        d.out,
+        s,
+        build,
+        [curl, curl],
+        glove,
+        glove,
+        { ...only, cup, kote: FORGED },
+        lod < 3,
+        other,
+      );
+    }
     rigid(key, s.pos[j], s.rot[j], (o, a, q) => {
       const at: ReturnType<typeof solve> = { ...s, pos: [], rot: [] };
       [at.pos[j], at.rot[j]] = [a, q];
@@ -173,9 +207,14 @@ export const ninjaHands = (d: Dress) => {
         glove,
         glove,
         // His own glove (ninja/tekko.ts): its plate forged steel, as his forearm guards.
-        w
-          ? { cup, kote: FORGED, hook: D.hook * w, little: D.little * w, push: w, to: D.thumb }
-          : { cup, kote: FORGED },
+        {
+          cup,
+          kote: FORGED,
+          ...(w && { hook: D.hook * w, little: D.little * w, push: w, to: D.thumb }),
+          // A zombie's talons out of his fingertips (survival/crawler/).
+          claws: talon && 'talon',
+          ...(long < 1 && { part: 'hand' as const }),
+        },
         lod < 3,
         j == J.HAND_R ? J.HAND_L : J.HAND_R,
       );

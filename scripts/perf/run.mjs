@@ -17,7 +17,7 @@ export const CHROME_ARGS = [
 ];
 
 /**
- * Plays `group` ({ map, spots }) on the page at `url`, `secs` a spot; with `events`, also the one-off
+ * Plays `group` ({ map, spots, mode? }) on the page at `url`, `secs` a spot; with `events`, also the one-off
  * events at the first spot. Resolves { first, timer, spots: { name: Rec summary }, events, glory }.
  */
 export const visit = async ({ tmp, url, group, secs, events, headless, port, shots }) => {
@@ -27,7 +27,7 @@ export const visit = async ({ tmp, url, group, secs, events, headless, port, sho
     restart: false,
   });
   try {
-    await b.load(`${url}/perf.html?map=${group.map}&bots=9`, 240_000);
+    await b.load(`${url}/perf.html?map=${group.map}&bots=9&mode=${group.mode ?? 'ctf'}`, 240_000);
     const begun = await b.eval('perf.begin()', 240_000);
     const spots = {};
     const costs = {};

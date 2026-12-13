@@ -1,7 +1,7 @@
 // The kusarigama's hook on the body it pulls, as drawn. No DOM.
 import { CHEST } from '../../shared/blade';
 import { HOOKED, HOOK_CUT } from '../../shared/ninja/constants';
-import { heightOf } from '../../shared/physics';
+import { tallOf } from '../../shared/survival/crawler/body';
 import type { PlayerState } from '../../shared/types';
 import type { Orb } from '../beams';
 import type { Vec3 } from '../mesh';
@@ -13,7 +13,7 @@ export const onHook = (orbs: Orb[], players: PlayerState[]): Orb[] => {
     let near = o.power === HOOKED || o.late ? APART : 0;
     const { p } = o;
     for (const q of near ? players : []) {
-      const at: Vec3 = [q.x, q.y + CHEST * heightOf(q), q.z];
+      const at: Vec3 = [q.x, q.y + CHEST * tallOf(q), q.z];
       const d = Math.hypot(at[0] - p[0], at[1] - p[1], at[2] - p[2]);
       if (q.stun > 0 && !q.down && d < near) {
         [near, o.p, o.on] = [d, at, q.id];

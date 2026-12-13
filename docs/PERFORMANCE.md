@@ -449,6 +449,17 @@ filter, before sharing the armour).
   curl. Her first beheading, close level, in Node: the kill frame about 4 ms to 1 ms, the five
   frames after it about 4 ms to 0.5 ms each. The load steps' total did not change (about 1.9 s in
   Node).
+- **Survival's rider and talons are built at load** (2026-12-13). The crawler on a zombie's head was
+  laid on the skull anew each frame for its breathing, 1 ms a zombie: each of the breath's `RIDE_STEPS`
+  is now a piece of the store, placed by the head (`survival/crawler/rider.ts`), and the latch's grip
+  keeps the skin's slopes under it (`grip.ts`). `survival/warm.ts` also closes the dying man's hands
+  and the zombie's talons through each step of their curl, which cost the latch and the rise 2 to 4 ms
+  a frame. `survival/warm.test.ts` plays a rise and fails on any hand or piece it builds.
+  It costs memory, in survival only. On Highline the piece store is filled with 102.5 MB instead of
+  52.5 (the riders 33, for two head shapes, and the ninja's hands 17), and its GPU buffer, which
+  doubles, goes from 67 to 134 MB. The hand cache holds `WARM_HANDS` more than its 128 hands
+  (`keepHands()`, 0.4 MB each) until survival's scene goes; a later match in another mode keeps 128.
+  The store's pieces stay for the page's life.
 
 ### Its chitin (2026-11-17)
 
@@ -676,8 +687,8 @@ console.log(((performance.now() - t0) / 200).toFixed(2), 'ms a frame');
   hands, both maps) and the own body, save every float to a file, change the code, run again and
   compare. A pure refactor must match exactly (worst difference 0).
 - **Guards in CI, no GPU**: `src/client/perf/vertices.data.ts` pins the vertices of every map's
-  scenery and every role's runner by level (`scenery.test.ts`, `runners.test.ts`); a change that
-  moves them edits the table on purpose and says why. `npm run lint:glsl-loops` fails on a shader
+  scenery and every role's runner by level (`scenery.test.ts`, `runners.test.ts`), and the crawler's and
+  the zombies' (`creatures.test.ts`); a change that moves them edits the table on purpose and says why. `npm run lint:glsl-loops` fails on a shader
   loop whose bound is not a compile-time constant (the 28 ms of #612); the skinning loop in
   `render/shader/vert.ts`, bounded by the skin texture, is its one known exception, to measure.
 
@@ -740,6 +751,15 @@ npm run perf -- --quick --ref origin/master              # the touched map, two 
   runner's: `d < 4` is 3, `d < 10` is 1, else 0 (`src/client/render/fill.ts`, `[NEAR, CLOSE]` in
   `render/constants.ts`); the report names each spot's level and `perf.test.mjs` reads the constants from
   the source. `npm run perf -- --target ninja --map landfall --ref origin/master` measures a ninja change.
+- A survival **creature** (`crawler`, `zombie`) is held as a character is, at the same distances and from
+  the same camera, in a survival room with its chunk loaded and warmed up: the wave is as many of them as
+  the spot holds, walking, the zombies marines with the crawler on their head, and no bot fights. A base from before them has none, so `--ref`
+  is not measured: the delta is against a xenomorph (crawler) or a marine (zombie) held there in the same
+  room of the same build, as the report's second line says. All stand left of Highline's crate, which
+  would hide a crawler (0.45 m) from 9 m on; a crawler's closest level is 2. Their one-off events replace
+  the others: a crawler's `burst`, its `latch` onto the ally's face, the zombie's `rise` from his body
+  and its `talons` growing, each the worst frame while it lasts (0.4 s or more), since the others are
+  drawn some 100 ms late. `npm run perf -- --target crawler`, `npm run perf -- --target zombie`.
 - A **map detail** is a point (`--at x,y,z`, a floor point; `--look x,y,z` or `--yaw <rad>` says which way
   the cameras face, `--yaw 0` toward -z by default): `close` 3 m, `near` 15 m, `far` 60 m (or 10 m past
   the scenery's switch distance), `over` (45 m up, 35 m back). The scenery's level is Highline's

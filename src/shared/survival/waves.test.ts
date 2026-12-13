@@ -18,6 +18,7 @@ import {
   waveSkill,
 } from '.';
 import { lairsOf } from './lairs';
+import { KIND } from './crawler/data';
 
 const peer = () => {
   const texts: ServerText[] = [];
@@ -109,8 +110,9 @@ describe('survival: the waves', () => {
     expect(r.wave).toBe(2);
     expect(xenos(r)).toHaveLength(3);
     expect(xenos(r).every(p => !p.state.down)).toBe(true);
-    // Faster, and harder hitting.
-    expect(r.kit(xenos(r)[0]).run).toBeCloseTo(r.kit(humans(r)[0]).run * 1.25 * wavePace(2));
+    // Faster, and harder hitting; one of the three is a crawler (crawler/), of its own speed.
+    const plain = xenos(r).find(p => p.info.kind !== KIND.CRAWLER)!;
+    expect(r.kit(plain).run).toBeCloseTo(r.kit(humans(r)[0]).run * 1.25 * wavePace(2));
   });
 
   it('brings the next wave after WAVE_TIME even with xenomorphs left', () => {

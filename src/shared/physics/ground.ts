@@ -74,7 +74,8 @@ export const onGround = (p: PlayerState, w: World, c: Ctl, burst: boolean): void
     p.vx *= k;
     p.vz *= k;
   } else if (p.mode === MODE.CROUCH) {
-    steer(p, unwalled(p, w, c, LOW_H), CROUCH_SPEED);
+    // No faster low than up: survival's zombie walks under CROUCH_SPEED.
+    steer(p, unwalled(p, w, c, LOW_H), Math.min(CROUCH_SPEED, c.kit.run));
   } else {
     const sprint = (c.keys & KEY.SPRINT) !== 0 && c.fwd;
     const run = c.kit.run * c.pace;
@@ -99,7 +100,7 @@ export const air = (p: PlayerState, w: World, c: Ctl, burst: boolean): void => {
   const before = len(p.vx, p.vz);
   p.vx += c.wx * AIR_ACCEL * DT;
   p.vz += c.wz * AIR_ACCEL * DT;
-  cap(p, Math.max(before, AIR_SPEED));
+  cap(p, Math.max(before, c.kit.zombie ? c.kit.run : AIR_SPEED));
 };
 
 /**

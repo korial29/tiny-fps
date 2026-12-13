@@ -72,7 +72,7 @@ export const run = (p: PlayerState, w: World, c: Ctl): void => {
  * keeping WALL_TURN_KEEP of the speed (all of it from a parallel run), with a small lift.
  */
 export const startRun = (p: PlayerState, w: World, c: Ctl): void => {
-  if (!c.fwd) {
+  if (!c.fwd || c.kit.zombie) {
     return;
   }
   const s = len(p.vx, p.vz);
@@ -115,7 +115,8 @@ export const clingTo = (
   c: Ctl,
   speed: [number, number, number],
 ): boolean => {
-  if (!c.kit.xeno || !c.fwd || !(c.keys & KEY.SPRINT) || c.stumble) {
+  // A zombie (survival/crawler/) has the xenomorph's claws, not its grip on a wall.
+  if (!c.kit.xeno || c.kit.zombie || !c.fwd || !(c.keys & KEY.SPRINT) || c.stumble) {
     return false;
   }
   const reach = p.mode === MODE.AIR ? WALL_REACH : 0.05;

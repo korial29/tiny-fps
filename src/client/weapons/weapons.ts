@@ -26,12 +26,14 @@ import { createPuffPass } from '../rocket/pass';
 import { grips, headlights, rolled, rover } from '../rover/draw';
 import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
-import { hunterSteps, warmHunter } from '../soldier/hunter';
+import { hunterAt, hunterSteps, warmHunter } from '../soldier/hunter';
 import { PACK } from '../soldier/pack';
 import { rehearse } from '../soldier/rehearse';
 import { gloves } from '../soldier/hands';
+import { keepHands } from '../body/glove';
 import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
+import { blob } from '../survival/acid';
 import { electrocute } from '../tesla/shock';
 import { victims } from '../tesla/victims';
 import { chasePitch, createChase } from '../vehicle/chase';
@@ -50,7 +52,11 @@ export const weapons = {
   // stay in data files there (soldier/data/runner.ts GRIN, soldier/data/hunter.ts HUNTER_GEAR).
   animate,
   createRunner,
+  // The Hunter's joints this frame: a crawler latched on him holds his own head (render/fill.ts).
+  hunterAt,
   hunterSteps,
+  // How many built hands are kept: more in survival (survival/warm.ts), none of them past it (play/entry.ts).
+  keepHands,
   PACK,
   PARRY_IN,
   rehearse,
@@ -98,6 +104,9 @@ export const weapons = {
   // (rocket/), the tesla's bolts and rings (tesla/), the ninja's shuriken, bombs and smoke in
   // flight (ninja/flight.ts, smoke.ts, bomb/fuse.ts) (play/parts.ts).
   createTracer,
+  // A flat blob on the floor: the acid's pool (soldier/draw.ts), and the ichor a burst crawler leaves
+  // (survival/burst/splash.ts, in a chunk of its own).
+  blob,
   // The rockets' smoke drawn as soft puffs (render.ts).
   createPuffPass,
   // A runner held by a tesla bolt, its bones lit (render/fill.ts), and who the bolts hold

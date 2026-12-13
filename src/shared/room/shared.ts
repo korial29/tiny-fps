@@ -53,6 +53,27 @@ export interface Player {
   /** At a ship's stick: his inputs left before a missile goes again, and the pod it leaves from. */
   pod?: number;
   side?: number;
+  /**
+   * A survival crawler's leap (survival/crawler/latch.ts): in flight at the player `prey` for
+   * `ticks` more, or (`prey` -1) lying stunned after it for `ticks`. Its keys do nothing meanwhile.
+   */
+  leap?: { prey: number; ticks: number };
+  /** The host tick from which a crawler may leap again, and the man it last leapt at. */
+  cool?: number;
+  mark?: number;
+  /** A crawler that latched a man: his body, which rises as its zombie in `ticks` (zombie.ts). */
+  grave?: Grave;
+}
+
+/** Where a crawler's victim fell and what he looked like: the zombie it rises as (zombie.ts). */
+export interface Grave {
+  ticks: number;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  of: number;
+  look: Pick<PlayerInfo, 'body' | 'tone' | 'hair' | 'role' | 'color'>;
 }
 
 /** Ticks run at most this many times per timer callback, so a stalled host does not spiral. */

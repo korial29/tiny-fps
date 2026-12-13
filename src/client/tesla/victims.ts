@@ -1,6 +1,6 @@
 // Who the Tesla gun shocks this frame, and how hard: those its bolts hold and those its ring drains.
 import type { PlayerState } from '../../shared/types';
-import { heightOf } from '../../shared/physics';
+import { tallOf } from '../../shared/survival/crawler/body';
 import { LIGHT } from '../render/lights';
 import type { Light } from '../render/lights';
 import type { Vec3 } from '../mesh';
@@ -24,7 +24,7 @@ export const victims = (players: PlayerState[], zaps: { on?: number; k?: number 
       }
     }
     if (k && !p.down) {
-      list.push({ id: p.id, p: [p.x, p.y + heightOf(p) * 0.6, p.z], k });
+      list.push({ id: p.id, p: [p.x, p.y + tallOf(p) * 0.6, p.z], k });
     }
   }
   return list;

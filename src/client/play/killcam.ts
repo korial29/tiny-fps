@@ -47,7 +47,8 @@ export interface Kill {
 export interface KillCam {
   /**
    * Advances dt seconds. `pair` is the killer's feet and the victim's while the kill is shown,
-   * undefined after; `yaw` is the killer's look, `eye` the first-person camera.
+   * undefined after; `yaw` is the killer's look, `eye` the first-person camera. A survival crawler's
+   * latch has a camera of its own (victim/death.ts).
    */
   frame(pair: [Vec3, Vec3] | undefined, yaw: number, eye: Vec3, dt: number): Kill;
 }
@@ -81,19 +82,17 @@ export const createKillCam = (world: World): KillCam => {
         // Far enough to keep both in the view as the katana's foe flies off.
         const apart = Math.hypot(pair[1][0] - pair[0][0], pair[1][2] - pair[0][2]);
         const back = Math.max(KILLCAM.BACK, apart + 1.5);
-        pivot = [0, 1, 2].map(i => (pair[0][i] + pair[1][i]) / 2) as Vec3;
-        pivot[1] += KILLCAM.UP;
+        pivot = [0, 1, 2].map(
+          i => (pair[0][i] + pair[1][i]) / 2 + (i === 1 ? KILLCAM.UP : 0),
+        ) as Vec3;
         // A new shot: from the side with more room, behind the killer's shoulder.
+        const { FROM, SWEEP, SPAN } = KILLCAM;
         if (!side) {
           [t, base] = [0, yaw];
-          side =
-            room(pivot, yaw + KILLCAM.FROM, back)[1] >= room(pivot, yaw - KILLCAM.FROM, back)[1]
-              ? 1
-              : -1;
+          side = room(pivot, base + FROM, back)[1] >= room(pivot, base - FROM, back)[1] ? 1 : -1;
         }
         t += dt;
-        const a =
-          base + side * (KILLCAM.FROM + KILLCAM.SWEEP * ease(Math.min(t / KILLCAM.SPAN, 1)));
+        const a = base + side * (FROM + SWEEP * ease(Math.min(t / SPAN, 1)));
         const [dir, len] = room(pivot, a, back);
         cam = pivot.map((v, i) => v + dir[i] * len) as Vec3;
         cam[1] = Math.max(cam[1], ground(world, cam[0], cam[2]) + KILLCAM.PAD);

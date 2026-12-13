@@ -1,6 +1,7 @@
 import { mapKey, mapOf } from '../../shared/maps';
 import { modeOf } from '../../shared/mode';
-import { looked, setLook } from '../survival/look';
+import { isSurvival, looked, setLook } from '../survival/look';
+import { brood, loadBrood, withBrood } from '../survival/kit';
 import { parseText } from '../../shared/protocol/text';
 import type { ClientText, ServerText } from '../../shared/protocol/text';
 import type { Choice, PlayerInfo, SocketLike } from '../../shared/types';
@@ -9,7 +10,7 @@ import { BARE, decor, warmSteps } from '../render';
 import type { Decor } from '../render';
 import { stepwise } from '../render/tasks';
 import { loadClasses, withClasses } from '../classes/kit';
-import { loadWeapons, withWeapons } from '../weapons/kit';
+import { arms, loadWeapons, withWeapons } from '../weapons/kit';
 import { createLoader } from '../hud/loading';
 import { createLobby } from '../hud/lobby';
 import { createOverture } from '../overture/overture';
@@ -52,6 +53,13 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
   /** The game played: survival draws the scene neutral (survival/look.ts), so a change mounts it afresh as a new map does. */
   let mode = modeOf(opts.mode);
   setLook(mode);
+  if (isSurvival()) {
+    // Survival's crawlers and zombies too: on their way while the character screen shows.
+    loadBrood().catch(() => {});
+  }
+  /** Runs `then` with what the game played draws: survival's chunk (survival/kit.ts), which no other game loads. */
+  const withMode = (then: () => void) =>
+    isSurvival() ? withBrood(then, () => !dead && isSurvival()) : then();
   let roster: PlayerInfo[] = [];
   /** The connection is open, and the last roster as it came: a new scene gets both. */
   let up = false;
@@ -135,14 +143,21 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
       classed = true;
       withWeapons(() => {
         armed = true;
-        stepwise(
-          [...warmSteps(buildOf(picked ?? {}, looked(mapOf(key, played))))],
-          () => {
-            warm = true;
-            ready();
-          },
-          () => !live,
-        );
+        // Survival's crawlers and zombies too, before its first wave.
+        withMode(() => {
+          const def = looked(mapOf(key, played));
+          stepwise(
+            [
+              ...warmSteps(buildOf(picked ?? {}, def)),
+              ...((played === 'survival' && brood.warmBrood?.(def)) || []),
+            ],
+            () => {
+              warm = true;
+              ready();
+            },
+            () => !live,
+          );
+        });
       });
     });
     const start = (period?: number) => {
@@ -193,6 +208,8 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
         cancelAnimationFrame(raf);
         timers.forEach(clearTimeout);
         live?.destroy();
+        // What survival's warm-up kept goes with its scene; the next one's builds its own.
+        arms.keepHands?.(0);
         live = { destroy() {}, setRole() {} };
         loader.destroy();
       },

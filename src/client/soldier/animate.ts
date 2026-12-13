@@ -40,6 +40,9 @@ import { bombIn } from '../ninja/wind';
 import type { Runner } from './types';
 import { FLINCH, FLINCH_UP, JOLT_TURN, HIP_POLE, WRIST_BACK, thrownBack } from './data/animate';
 import { DISC_DRAW } from '../hunter/data/disc';
+import { crawled, kindOf as kinOf } from '../survival/crawler/kin';
+import { disarmed, emptied } from './disarm';
+import { brood } from '../survival/kit';
 import { kit } from '../classes/kit';
 export { FLINCH } from './data/animate';
 
@@ -63,8 +66,14 @@ export const animate = (
   }
   for (const shown of others) {
     // The Hunter's shoulder cannon leaves his hands free: his arms move as with no weapon.
-    const free = looks?.get(shown.id)?.role === ROLE.HUNTER ? kit.hunter.handsFree(shown) : shown;
-    const seen = book.get(free.id);
+    const seen = book.get(shown.id);
+    // A survival crawler's kill puts the weapon away: nothing in hand until he is back (disarm.ts).
+    const empty = emptied(shown, seen?.empty);
+    const free = empty
+      ? disarmed(shown)
+      : looks?.get(shown.id)?.role === ROLE.HUNTER
+        ? kit.hunter.handsFree(shown)
+        : shown;
     // In a saber lock he is drawn closed in on his foe.
     const p = seen ? locking(seen, free, others, own, dt, looks) : free;
     if (seen) {
@@ -90,6 +99,7 @@ export const animate = (
       r.gait.update(p, dt, floor, seat, world);
       r.fours?.update(p, dt, floor);
       r.swim?.update(p, dt);
+      brood.rouse?.(r, p, dt, book);
       r.dash += (+dashing(p) - r.dash) * (1 - Math.exp(-dt * DASH_RATE));
       r.since = p.shots == r.p.shots && !p.zapping ? r.since + dt : 0;
       if (look?.role === ROLE.NINJA) {
@@ -104,8 +114,8 @@ export const animate = (
       r.prog = Math.max(progress(r.prog, p, dt), r.clinch ? breaking(r.clinch) : -1);
       r.parry += dt;
       r.pulled = tracer?.pulled?.(p.id) ? 0 : (r.pulled ?? Infinity) + dt;
-      r.cannon = kit.hunter.unfold(r.cannon, !!shown.railed && !p.down, dt);
-      r.repeating = look?.role === ROLE.HUNTER && !!shown.flaked;
+      r.cannon = kit.hunter.unfold(r.cannon, !!shown.railed && !empty && !p.down, dt);
+      r.repeating = look?.role === ROLE.HUNTER && !!shown.flaked && !empty;
       r.laser = kit.hunter.raise(r.laser, r.repeating && !p.down, dt);
       const taken = r.disc;
       r.disc = handOf(p) === 3 ? r.disc + dt : 0;
@@ -164,6 +174,10 @@ export const animate = (
         // The yumi's draw hand barely closed, hooked at the last joints (hands.ts, ninja/view.ts DRAW).
         g[1] = kit.ninja.DRAW.curl;
       }
+      if (r.maul !== undefined && crawled(p) && !p.down && brood.clutching) {
+        // Round the legs of the crawler on his face, then slack (survival/crawler/struggle.ts).
+        g[0] = g[1] = brood.clutching(r.maul);
+      }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
       // A wall jump's pushing hand open flat on the wall at once, then back to the air's curl
       // as the push lets go (gait/kick.ts); a gun stays put away until it has (r.stow).
@@ -194,9 +208,9 @@ export const animate = (
       }
       // A glory kill: the two locked, a xenomorph and its prey; after it, it slides off him. Or the
       // katana's execution (exec): the other one is where the victim faces.
-      // Until the kill camera is out of his eyes, the own player is not one of the others, but he may
-      // be the one locked with: his killer is drawn feasting on him or executing him all the same
-      // (the user, 2026-12-12: a glory kill's victim did not see it).
+      // The own player in his own eyes is not one of the others, but he may be the one locked
+      // with: his killer is drawn feasting on him or executing him all the same (the user,
+      // 2026-12-12: a glory kill's victim did not see it).
       const whom = (id: number | undefined) =>
         others.find(q => q.id == id) ?? (own && own.id == id ? own : undefined);
       const foe = p.lock && p.foe !== undefined ? whom(p.foe) : undefined;
@@ -248,7 +262,8 @@ export const animate = (
       // The xenomorph's prey, let go of as his head goes: he falls on his side from where it
       // held him, about his right foot.
       if (!xeno && r.p.lock && !r.p.exec && p.down && r.mount && r.with) {
-        r.slain = { at: r.with, t: 0, pivot: J.FOOT_R };
+        // Off a crawler's latch he is already on his knee, as the execution's victim (struggle.ts).
+        r.slain = { at: r.with, t: 0, pivot: crawled(r.p) ? J.SHIN_R : J.FOOT_R };
       }
       r.killer = victim(p) ? r.with : undefined;
       // Kneeling to fists (a killer with no katana in hand): blood and no sparks, his head burst.
@@ -362,14 +377,18 @@ export const animate = (
       limp(r, p, dt, world);
       r.p = { ...p };
     } else {
-      book.set(p.id, createRunner(p, seat, build, look));
+      const made = createRunner(p, seat, build, look);
+      brood.rouse?.(made, p, dt, book);
+      book.set(p.id, made);
     }
+    book.get(p.id)!.empty = empty;
     track(book.get(p.id)!, dt, ground(world, p.y), !r, tracer);
+    // A crawler bleeds none.
     // A survival xenomorph's pool spreads from when it fell; one first seen down lies in a full one.
     const run = book.get(p.id)!;
     const fell = run.pool === undefined;
     run.pool =
-      p.down && isSurvival() && run.look?.role === ROLE.XENO
+      p.down && isSurvival() && run.look?.role === ROLE.XENO && !kinOf(p.id)
         ? r
           ? (run.pool ?? 0) + dt
           : POOL_GROW

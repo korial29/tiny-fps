@@ -19,7 +19,8 @@ import {
 } from '../ninja/constants';
 import { grappling, unhook } from '../ninja/grapple';
 import { reaping } from '../ninja/hook';
-import { eyeHeight, heightOf, stumble } from '../physics';
+import { eyeHeight, stumble } from '../physics';
+import { tallOf } from '../survival/crawler/body';
 import { stepOf } from '../plasma';
 import type { Flying } from '../plasma';
 import type { PlayerState } from '../types';
@@ -112,7 +113,7 @@ export const reel = (room: Room, b: Flying, by?: Player) => {
     // Down, respawned (no stumble left) or taken by a killer's lock, he is off the hook.
     const held = !q.down && !q.lock && q.stun > 0;
     if (held && !b.burst && b.hold!-- > 0 && pull(q, p!)) {
-      [b.x, b.y, b.z] = [q.x, q.y + CHEST * heightOf(q), q.z];
+      [b.x, b.y, b.z] = [q.x, q.y + CHEST * tallOf(q), q.z];
       return;
     }
     if (held) {

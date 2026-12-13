@@ -39,8 +39,10 @@ export const hang = (p: PlayerState, w: World, c: Ctl): void => {
   } else if (c.jump && c.fx * nx + c.fz * nz < 0) {
     // Looking away from the ledge: a jump off it, backward.
     go(MODE.AIR);
-    p.vx = -nx * VAULT_SPEED;
-    p.vz = -nz * VAULT_SPEED;
+    // As climb()'s: no faster than his own run.
+    const back = Math.min(VAULT_SPEED, c.kit.run);
+    p.vx = -nx * back;
+    p.vz = -nz * back;
     leap(p, VAULT_UP);
   } else if (c.jump || (c.fwd && p.t >= HANG_MIN_TICKS)) {
     enter(p, MODE.CLIMB);
@@ -57,7 +59,7 @@ export const hang = (p: PlayerState, w: World, c: Ctl): void => {
 };
 
 /** Climbing: up to the top, then in from the edge, then standing on it. */
-export const climb = (p: PlayerState, w: World): void => {
+export const climb = (p: PlayerState, w: World, c: Ctl): void => {
   const [nx, nz] = TOWARD[p.wall];
   if (p.y < p.edge) {
     p.y = Math.min(p.edge, p.y + CLIMB_RISE * DT);
@@ -67,8 +69,10 @@ export const climb = (p: PlayerState, w: World): void => {
   }
   if (p.y >= p.edge && over(p, w)) {
     enter(p, MODE.GROUND);
-    p.vx = nx * CLIMB_EXIT_SPEED;
-    p.vz = nz * CLIMB_EXIT_SPEED;
+    // No faster than his own run: survival's zombie walks under it.
+    const on = Math.min(CLIMB_EXIT_SPEED, c.kit.run);
+    p.vx = nx * on;
+    p.vz = nz * on;
     p.vy = 0;
     p.edge = 0;
     p.wall = SIDE.NONE;

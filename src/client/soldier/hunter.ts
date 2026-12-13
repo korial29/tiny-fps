@@ -17,10 +17,11 @@ export { HUNTER_GEAR } from './data/hunter';
 export type HunterLod = 0 | 1;
 export const hunterTrail = hunterWristEnds().map(p => sub(p, HUNTER_REST[J.FOREARM_R]));
 /** The far level leaves out the dreadlocks and the visor grille. */
-export const hunterPieces = (lod: HunterLod) =>
+export const hunterPieces = (lod: HunterLod, talon = false) =>
   kit.hunter.hunterRig(
     lod,
     name => lod === 0 && (name.startsWith('Dreads') || name === 'Visor grille'),
+    talon,
   );
 /** Each piece's key in the store, made once: a Hunter has some forty pieces a frame. */
 const hunterKeys = new WeakMap<HunterPiece, string>();
@@ -29,7 +30,7 @@ export const hunterKey = (lod: HunterLod, piece: HunterPiece) => {
   if (!key) {
     hunterKeys.set(
       piece,
-      (key = `hunter ${lod} ${piece.joint} ${+piece.thin} ${+piece.harpoon} ${+piece.cannon} ${+piece.disc} ${piece.strip?.i ?? ''}`),
+      (key = `hunter ${lod} ${piece.joint} ${+piece.thin} ${+piece.harpoon} ${+piece.cannon} ${+piece.disc} ${piece.strip?.i ?? ''} ${+!!piece.talon}${piece.stub ? ' claws' : ''}`),
     );
   }
   return key;
@@ -82,6 +83,16 @@ export const hunterSteps = (): (() => void)[] =>
           hunterWarmed = true;
         },
       ];
+
+/** A hand's talons `k` grown, between `stub` and `full`, vertex for vertex: one buffer, reused. */
+export const growing = (stub: number[], full: number[], k: number): number[] => {
+  for (let i = 0; i < full.length; i++) {
+    grown[i] = stub[i] + (full[i] - stub[i]) * k;
+  }
+  grown.length = full.length;
+  return grown;
+};
+const grown: number[] = [];
 
 /** Places a part of the Hunter's complete rest-pose model at the player's feet and heading. */
 export const placeHunterPart = (out: Out, vertices: number[], at: Vec3, q: Quat): void => {

@@ -10,6 +10,8 @@ import { FLAG } from '../../shared/types';
 import type { Snapshot } from '../../shared/types';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
+import { kindOf } from '../survival/crawler/kin';
+import { KIND } from '../../shared/survival/crawler/data';
 
 /** One thing that happened. `flag` is the team the flag belongs to. */
 export type Beat =
@@ -74,6 +76,11 @@ export const beats = (a: Snapshot | undefined, b: Snapshot): Beat[] => {
     }
   }
   for (const p of b.players) {
+    // A survival crawler's leaps, hops and misses are stumbles of its own, no tackle (the user,
+    // 2026-12-12: "Tackled Xeno" on every crawler attack): nothing told, no tackle sound.
+    if (kindOf(p.id) === KIND.CRAWLER || kindOf(p.by) === KIND.CRAWLER) {
+      continue;
+    }
     if (p.stun > (a.players.find(q => q.id === p.id)?.stun ?? Infinity)) {
       out.push({
         kind: p.zap ? 'shock' : 'tackle',

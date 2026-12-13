@@ -1,4 +1,6 @@
 import { ROLE } from '../../shared/kit';
+import { KIND } from '../../shared/survival/crawler/data';
+import { kindOf } from '../survival/crawler/kin';
 import { LIMB } from '../../shared/types';
 import { PAD } from '../armor/regions/colours';
 import { armor } from '../armor/wear';
@@ -38,7 +40,9 @@ import {
   hunterPieces,
   hunterTrail,
   placeHunterPart,
+  growing,
 } from './hunter';
+import { talonsOf } from './talons';
 import type { HunterLod } from './hunter';
 import { HURT, MAD, WATCH } from './runner';
 import { stance } from './stance';
@@ -306,7 +310,17 @@ export const soldier = (
     }
     // A shred's hands went with its arms.
     if (!r.rest) {
-      gloves(out, r, s, colors, lod, armored, r.cut.limb, marine);
+      gloves(
+        out,
+        r,
+        s,
+        colors,
+        lod,
+        armored,
+        r.cut.limb,
+        marine,
+        kindOf(p.id) === KIND.ZOMBIE && 'talon',
+      );
     }
   } else {
     const from = out.length;
@@ -315,7 +329,8 @@ export const soldier = (
       // on each: the gait, the blade's cuts and the falls move him as they move the marine.
       const detail = Math.min(lod, 1) as HunterLod;
       const joints = kit.hunter.hunterPose(s.pos, s.rot, [p.x, p.y, p.z], yaw, hunterAt);
-      const rig = hunterPieces(detail);
+      // A zombie's talons on his own hands (hunter(), body/glove.ts 'hide-talon').
+      const rig = hunterPieces(detail, kindOf(p.id) === KIND.ZOMBIE);
       /** His pieces and bands on the joints that `has` takes, in the pose `at`. */
       const put = (at: Pick<typeof s, 'pos' | 'rot'>, has: (joint: number) => boolean) => {
         for (const band of rig.bands) {
@@ -362,6 +377,12 @@ export const soldier = (
             ? kit.hunter.stripSwing(piece.strip, at.pos[J.PELVIS], at.rot[J.PELVIS], at.pos)
             : [at.pos[piece.joint], at.rot[piece.joint]];
           const start = out.length;
+          const long = talonsOf(r);
+          if (piece.stub && long < 1) {
+            // A rising zombie's talons: grown frame by frame, no mesh made for it.
+            placeHunterPart(out, growing(piece.stub, piece.vertices, long), on, q);
+            continue;
+          }
           rigid(
             hunterKey(detail, piece),
             on,
@@ -479,7 +500,9 @@ export const soldier = (
     } else if (ninja && lod) {
       ninjaHands(d);
     } else if (!isHunter) {
-      gloves(out, r, s, colors, lod, armored, LIMB.NONE, marine, xeno);
+      // A zombie's talons grown out of his fingers (survival/crawler/).
+      const talons = kindOf(p.id) === KIND.ZOMBIE ? 'talon' : xeno;
+      gloves(out, r, s, colors, lod, armored, LIMB.NONE, marine, talons);
     }
     if (k > 0) {
       dissolve(out, from, k);

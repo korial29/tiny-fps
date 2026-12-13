@@ -2,7 +2,7 @@
 // the xenomorph's claws and tail, whoever strikes: a glowing scar on the victim (scars.ts), blood
 // thrown the way of the blow, sparks, its own sound, a kill's and a severed limb's; and for the
 // own blow a hit-stop (the drawn clock stands still), a shake and a zoom of the view.
-import { heightOf } from '../../shared/physics';
+import { tallOf } from '../../shared/survival/crawler/body';
 import type { PlayerState } from '../../shared/types';
 import type { World } from '../../shared/world';
 import type { Audio } from '../sfx/audio';
@@ -57,7 +57,7 @@ export const createMelee = (
         const ul = Math.hypot(ux, uz) || 1;
         const at: Vec3 = [
           victim.x + (ux / ul) * SKIN,
-          victim.y + heightOf(victim) * CHEST_AT,
+          victim.y + tallOf(victim) * CHEST_AT,
           victim.z + (uz / ul) * SKIN,
         ];
         const mine = !!me && by.id === me.id;

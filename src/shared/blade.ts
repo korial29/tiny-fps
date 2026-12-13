@@ -20,6 +20,7 @@ import { NADE } from './constants/guns';
 import { PLAYER_R } from './constants/core';
 import { TAIL_FAR, TAIL_FAST, TAIL_HP, TAILS } from './constants/health';
 import { forward, heightOf } from './physics';
+import { girthOf, tallOf } from './survival/crawler/body';
 import { CUT, KEY, LIMB, MODE, SPECIAL_CUT } from './types';
 import type { Ball, PlayerState } from './types';
 import { hidden } from './world';
@@ -115,7 +116,7 @@ export const sting = (p: Pick<PlayerState, 'cut' | 'heavy' | 'charge'>): number 
 
 /**
  * The enemies the cut of `p` (`p.cut`, `p` the state after the step that struck) hits, of `foes`
- * (as he saw them): each within CUTS reach of his centre less PLAYER_R on the floor plane, inside
+ * (as he saw them): each within CUTS reach of his centre less his radius (girthOf()) on the floor plane, inside
  * the arc round his look (the foe's own angular radius counts: his edge in the arc is a hit), with
  * the heights of the two bodies overlapping and no brush between the chests.
  */
@@ -130,13 +131,14 @@ export const strike = (
   return foes.filter(f => {
     const [dx, dz] = [f.x - p.x, f.z - p.z];
     const d = Math.hypot(dx, dz);
-    if (d - PLAYER_R > reach || p.y >= f.y + heightOf(f) || f.y >= p.y + heightOf(p)) {
+    const r = girthOf(f);
+    if (d - r > reach || p.y >= f.y + tallOf(f) || f.y >= p.y + heightOf(p)) {
       return false;
     }
     // On the foe's body, any way is in the arc.
-    const off = d > PLAYER_R ? Math.abs(Math.atan2(fx * dz - fz * dx, fx * dx + fz * dz)) : 0;
-    const wide = d > PLAYER_R ? Math.asin(PLAYER_R / d) : Math.PI;
-    return off <= arc + wide && !hidden(w, o, [f.x, f.y + CHEST * heightOf(f), f.z]);
+    const off = d > r ? Math.abs(Math.atan2(fx * dz - fz * dx, fx * dx + fz * dz)) : 0;
+    const wide = d > r ? Math.asin(r / d) : Math.PI;
+    return off <= arc + wide && !hidden(w, o, [f.x, f.y + CHEST * tallOf(f), f.z]);
   });
 };
 

@@ -11,13 +11,14 @@ import {
   RUNNER_CLOSE,
   RUNNER_NEAR,
   characterSpots,
+  crawlerLod,
   heading,
   pointSpots,
   runnerLod,
   sceneryLod,
 } from './lod.mjs';
 import { row, table, text } from './report.mjs';
-import { affectedMaps, mapSpots, plan, quick } from './spots.mjs';
+import { CREATURES, affectedMaps, mapSpots, plan, quick } from './spots.mjs';
 import {
   aggregate,
   compare,
@@ -77,6 +78,16 @@ describe('stats', () => {
     expect(
       eventCosts({ cpu, gpu: Array(20).fill(null), marks: [{ name: 'k', i: 0 }] }).k.gpu,
     ).toBeNull();
+  });
+
+  it('costs an event that lasts by its worst frame from its mark to its end', () => {
+    const cpu = Array(40).fill(4);
+    [cpu[8], cpu[18], cpu[30]] = [99, 30, 99];
+    const gpu = Array(40).fill(8);
+    expect(eventCosts({ cpu, gpu, marks: [{ name: 'burst', i: 10, to: 30 }] }).burst).toEqual({
+      cpu: 30,
+      gpu: 8,
+    });
   });
 
   it('aggregates rounds and asks for a third when they disagree by more than 0.5 ms', () => {
@@ -176,6 +187,8 @@ describe('level of detail', () => {
       expect(found.stdout.trim()).toBe('');
     }
     expect(source('src/client/render/fill.ts')).toContain('d < CLOSE ? 3 : +(d < NEAR)');
+    expect(source('src/client/survival/horde.ts')).toContain('d < CLOSE ? 2 : +(d < NEAR)');
+    expect([3, 9, 40].map(d => crawlerLod(d).lod)).toEqual([2, 1, 0]);
   });
 
   it("picks a runner's level by distance", () => {
@@ -274,6 +287,28 @@ describe('spots', () => {
     expect(() => plan(settle(parseArgs(['--target', 'nothing'])))).toThrow(/unknown target/);
   });
 
+  it('plans a creature in a survival room, next to a runner at the same spots', () => {
+    for (const [target, { role, kind, versus }] of Object.entries(CREATURES)) {
+      const [g, ...more] = plan(settle(parseArgs(['--target', target, '--ref', 'origin/master'])));
+      expect(more).toEqual([]);
+      expect(g).toMatchObject({ map: 'highline', mode: 'survival', versus });
+      expect(g.spots.map(s => s.name)).toEqual(['close', 'near', 'far', 'crowd']);
+      const [reference] = plan(settle(parseArgs(['--target', versus])));
+      g.spots.forEach((s, i) => {
+        const t = g.twin[i];
+        expect([t.name, t.eye, t.at]).toEqual([s.name, s.eye, s.at]);
+        expect(s.runners).toEqual(t.runners.map(r => ({ ...r, role, kind })));
+        // The level the character's spot is named for, however far aside it stands.
+        expect(t.lod).toBe(reference.spots[i].lod);
+        for (const r of t.runners) {
+          expect(runnerLod(Math.hypot(r.d, Math.abs(r.side) + r.swing)).name).toBe(t.lod);
+        }
+      });
+    }
+    expect(CREATURES.crawler.versus).toBe('xeno');
+    expect(CREATURES.zombie.versus).toBe('marine');
+  });
+
   it('keeps the two worst spots under --quick', () => {
     const q = quick(plan(settle(parseArgs(['--maps', 'highline']))));
     expect(q[0].spots.map(s => s.name)).toEqual(['heavy', 'close']);
@@ -303,6 +338,9 @@ describe('spots', () => {
       expect(PERF_FILES).toContain(f);
     }
     expect(source('demo/perf.ts')).toContain("import './perf-probe'");
+    // What a tree from before the crawlers lacks is never imported at run time (demo/had.ts).
+    expect(PERF_FILES).toContain('demo/had.ts');
+    expect(source('demo/perf-horde.ts')).not.toMatch(/^import (?!type).*survival\/(crawler|kit)/m);
   });
 });
 
@@ -359,5 +397,12 @@ describe('report', () => {
     expect(t).toContain('death 21.5 cpu');
     expect(t).toContain('first draw highline: 1234 ms');
     expect(t).toContain('a note');
+    expect(t).toContain('worst frame within 3 of each');
+    const versus = { target: 'crawler', runner: 'xeno', skipped: 'origin/master' };
+    const own = text({ ...run, ref: undefined, versus });
+    expect(own.split('\n')[1]).toMatch(
+      /crawler, .*branch only.*against a xeno.*not.*origin\/master/,
+    );
+    expect(own).toContain('worst frame while each lasts');
   });
 });

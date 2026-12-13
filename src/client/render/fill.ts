@@ -25,6 +25,8 @@ import type { Programs } from './programs';
 import { createRgb } from './colour';
 import { kit as models } from '../classes/kit';
 import { arms } from '../weapons/kit';
+import { printsFeet } from '../survival/crawler/kin';
+import { brood, landed } from '../survival/kit';
 
 /** The frame's vertices and pieces, written each frame into what the last one left (verts.ts, store.ts). */
 export interface Fill {
@@ -80,6 +82,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   const rgb = createRgb();
   // Only the city has traffic (city/traffic.ts), which Highline's chunk brings.
   const drive = (world.def.scenery ? undefined : d.traffic?.(world.def)) ?? (() => {});
+  // Survival's crawlers and zombies (survival/horde.ts), once their chunk is in: none elsewhere.
+  const hordeOf = landed(() => brood.createHorde?.(world));
   const F: Fill = {
     v: new Verts(),
     pieces: [],
@@ -119,8 +123,10 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       arms.animate(runners, crowd, step, world, tracer, rovers, S.builds, S.looks, body?.me);
       // Each footfall since the last frame, of the others and of the own body, into the soil.
       if (prints && !S.posing) {
-        for (const r of runners.values()) {
-          prints.feed(r.gait.plant);
+        for (const [id, r] of runners) {
+          if (printsFeet(id)) {
+            prints.feed(r.gait.plant);
+          }
         }
         if (body) {
           prints.feed(body.plant);
@@ -191,7 +197,14 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       F.own = own;
       glowRanges.length = 0;
       glowPieces.length = 0;
+      const horde = hordeOf();
+      horde?.begin(crowd, self, eye);
       for (const p of crowd) {
+        // A crawler, drawn here in place of the xenomorph it plays as, or the body a zombie rose
+        // from. Without the chunk it shows as that xenomorph: no one is killed by what he can't see.
+        if (horde?.takes(v, p)) {
+          continue;
+        }
         const flash =
           !S.posing && S.keen && !p.down && !p.lock && p.hp <= GLORY_HP && colors.get(p.id) !== own;
         const start = v.length;
@@ -206,6 +219,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           !!world.def.armor,
           pieces,
         );
+        horde?.wears(p, s, runners.get(p.id)!, pieces);
         if (flash || p.fury) {
           const lit: [number, number] = [+flash, +!!p.fury];
           if (v.length > start) {
@@ -222,11 +236,13 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           chests.set(p.id, [[c[0] + back[0], c[1] + back[1], c[2] + back[2]], q]);
         }
       }
+      horde?.end(v, step);
       // Survival has no flag: they stay home, unseen.
       (isNeutral() ? [] : (ctf?.flags ?? [])).forEach(f =>
         flag(v, f, teamRgb(f.team), now, f.by && chests.get(f.by.id)),
       );
       tracer?.solids(v);
+      horde?.solids(v);
       // The own hands trail the look (Effects.hand): the body is posed with it, the sickle too.
       // The menus' and the demo pages' lenses carry no hands: they hold still.
       const [hy, hp, hr] = fx.hand ?? [0, 0, 0];
@@ -239,6 +255,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       }
       // What glows casts nothing: it comes after the last thing that casts a shadow.
       F.beamAt = v.length;
+      horde?.ichor(v, eye);
       tracer?.draw(v, eye);
       let full = FULL;
       for (const p of crowd) {

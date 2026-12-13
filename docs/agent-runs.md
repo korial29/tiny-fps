@@ -21,6 +21,13 @@ model time against tool time, tool calls). Append a row after each run; keep
 | 2026-12-11 | Bump: partial-ragdoll stagger on his feet, every human role, own view jolt and dip | sculptor opus medium alone | opus / medium | 25.7M in, 95k out (about 145 calls) | 27 min | 2 | ? |
 | 2026-12-11 | Bump stagger leftovers: every joint back to idle by 0.8 s, the ninja's bow hand pronation | sculptor opus medium alone (resumed) | opus / medium | 14.1M in, 72k out (about 95 calls) | 30 min | 1 | ? |
 | 2026-12-11 | Xeno toes apart (≥ 3 mm at mid-length), knuckled and faceted, a quarter longer; nails longer, rooted further back, hooked down | sculptor opus medium alone | opus / medium | about 2M in, 25k out (about 35 calls; agent-cost.py did not list this run) | 12 min | 2 | ? |
+| 2026-12-12 | Survival crawler latch: body curved over the face brow to chin, eight bent legs round skull, jaw and throat, squeeze beats; zombie rider seated on the head; own view fills past the near plane; helmet and Hunter fits | sculptor opus medium alone | opus / medium | 20.1M in, 108k out (about 150 calls) | 32 min | 2 | ? |
+| 2026-12-12 | Crawler victim struggle (recoil, hands on it, wrench, stumble, down on one knee) on every role; zombie Hunter talons on his baked hands | sculptor opus medium (resumed) | opus / medium | about 15M in, 90k out (about 130 calls; agent-cost.py did not list this run) | 45 min | 2 | ? |
+| 2026-12-12 | Crawler design proposals: three code blockouts (husk, palm, tick) behind a scratch DESIGN flag in a scratch worktree, turntable, walk, leap and latch sheets beside the stand-in | sculptor opus alone | opus / low | not measured | not measured | 2 | ? |
+| 2026-12-12 | Husk crawler wired in (walk, leap, latch, rider), the Hunter's own head profile, lazy chunk fix | sculptor opus alone (resumed) | opus / low | not measured | not measured | 4 | ? |
+| 2026-12-13 | Husk 1.5 times bigger on the ground and in the leap, longer legs, feet that stay put, shrinking onto the head as it lands | sculptor opus alone (resumed) | opus / low | not measured | not measured | 1 | ? |
+| 2026-12-12 | Zombie rise in three phases (still, convulsions with the talons growing, push-up and get-up) | sculptor opus medium (resumed) | opus / medium | not measured | not measured | 3 | ? |
+| 2026-12-13 | Zombie rise finished: limbs on the floor, back/side falls, talons scaled in place (no rebuild) | sculptor opus medium (resumed) | opus / medium | not measured | not measured | 2 | ? |
 
 Findings so far: medium effort matched high at 40 % of the tokens on the
 shoulders; `sculpt-loop` suits a tweak held by numbers, not a shape to build

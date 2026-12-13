@@ -8,6 +8,8 @@ import { STILL } from '../../shared/physics';
 import { beats, cues, say } from './beats';
 import type { Beat } from './beats';
 import { SOUND } from '../sfx/sounds';
+import { setKin } from '../survival/crawler/kin';
+import { KIND } from '../../shared/survival/crawler/data';
 
 const flag = (over: Partial<FlagState> = {}): FlagState => ({ ...IDLE.flags[0], ...over });
 const snap = (over: Partial<Snapshot> = {}): Snapshot => ({
@@ -189,6 +191,19 @@ describe('tackles', () => {
     expect(beats(at(0), at(0))).toEqual([]);
     // A second tackle on a runner still stumbling is a new one.
     expect(beats(at(20), at(48))).toHaveLength(1);
+  });
+
+  // The user's playtest, 2026-12-12: "Tackled Xeno" on every crawler attack. A crawler's leap is a
+  // stumble with no tackler, read as by 0: the host's own player (id 0) was told he tackled it.
+  it('reads no tackle off a crawler leaping, nor off a man a crawler struck', () => {
+    setKin([{ id: 3, kind: KIND.CRAWLER } as never]);
+    const before = snap({ players: [runner(0), runner(1), runner(3)] });
+    const leap = snap({ players: [runner(0), runner(1), runner(3, { stun: 30, by: 0 })] });
+    const struck = snap({ players: [runner(0), runner(1, { stun: 30, by: 3 }), runner(3)] });
+    expect(beats(before, leap)).toEqual([]);
+    expect(beats(before, struck)).toEqual([]);
+    setKin([]);
+    expect(beats(before, leap)).toHaveLength(1);
   });
 
   it('does not read a tackle off a player the first snapshot did not have', () => {

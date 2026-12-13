@@ -1,8 +1,13 @@
 // The named targets: a model or a map, its page parameters and its fixed cameras.
 import astro from './astro.mjs';
+import { burst, burstZombie } from './burst.mjs';
+import crawler from './crawler.mjs';
+import feast from './feast.mjs';
 import highline from './highline.mjs';
 import hunter from './hunter.mjs';
 import landfall from './landfall.mjs';
+import latch from './latch.mjs';
+import { latchAstro, latchHunter, latchNinja } from './latch-roles.mjs';
 import marine from './marine.mjs';
 import ninja from './ninja.mjs';
 import pistol from './pistol.mjs';
@@ -14,6 +19,9 @@ import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
 import tranquility from './tranquility.mjs';
 import xeno from './xeno.mjs';
+import zombie from './zombie.mjs';
+import rise, { riseHunter, riseNinja } from './rise.mjs';
+import { zombieHunter } from './zombie-roles.mjs';
 
 export const TARGETS = {
   astro,
@@ -31,4 +39,17 @@ export const TARGETS = {
   reload,
   'reload-rifle': reloadRifle,
   'reload-hunter': reloadHunter,
+  crawler,
+  latch,
+  'latch-ninja': latchNinja,
+  'latch-astro': latchAstro,
+  'latch-hunter': latchHunter,
+  zombie,
+  'zombie-hunter': zombieHunter,
+  feast,
+  rise,
+  'rise-hunter': riseHunter,
+  'rise-ninja': riseNinja,
+  burst,
+  'burst-zombie': burstZombie,
 };

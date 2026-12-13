@@ -1,7 +1,8 @@
 import { NADE_HP, NADE_R } from '../constants/guns';
-import { PLAYER_R, VEHICLE } from '../constants/core';
+import { VEHICLE } from '../constants/core';
 import { felled } from '../gun';
-import { floorAt, heightOf, respawn, stumble } from '../physics';
+import { floorAt, respawn, stumble } from '../physics';
+import { girthOf, tallOf } from '../survival/crawler/body';
 import { len } from '../physics/maths';
 import { blast, cylinder } from '../plasma';
 import type { Flying } from '../plasma';
@@ -203,7 +204,7 @@ export const driving = {
       Math.min(
         ray(this.world, o, d, m),
         ...hulls.map(v => struck(v, o, d, m)),
-        ...drawn.map(q => cylinder(o, d, q, PLAYER_R, heightOf(q))),
+        ...drawn.map(q => cylinder(o, d, q, girthOf(q), tallOf(q))),
       );
   },
 
@@ -340,9 +341,9 @@ export const driving = {
       }
       const hit = body.find(
         ([x, y, z]) =>
-          len(seen.x - x, seen.z - z) < ROVER.RB + PLAYER_R &&
+          len(seen.x - x, seen.z - z) < ROVER.RB + girthOf(seen) &&
           seen.y < y + ROVER.BODY_H &&
-          seen.y + heightOf(seen) > y,
+          seen.y + tallOf(seen) > y,
       );
       if (!hit) {
         continue;

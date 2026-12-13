@@ -129,6 +129,7 @@ const start = (options: { url: string } | { local: true }, text: string) => {
   const bots = +fields.bots.value;
   const mode = modeOf(fields.game.value);
   const botSkill = +fields.skill.value;
+  const crawlers = q.get('crawlers') == 'only' ? ('only' as const) : undefined;
   playing(true);
   // A local room per map picked and per build of the page: a tab left open on another map, or on
   // an older build, hosted the one room there was, and its map and its rules won over the choice
@@ -145,12 +146,11 @@ const start = (options: { url: string } | { local: true }, text: string) => {
     ...('url' in options
       ? { url: options.url }
       : {
-          socket: localSocket(`demo-${mode}-${map}-${bots}-${botSkill}-${__BUILD__}`, {
-            map,
-            mode,
-            bots,
-            botSkill,
-          }),
+          // ?crawlers=only, a debug switch of survival: every xenomorph a crawler (Rules.crawlers).
+          socket: localSocket(
+            `demo-${mode}-${map}-${bots}-${botSkill}${crawlers ? '-crawlers' : ''}-${__BUILD__}`,
+            { map, mode, bots, botSkill, ...(crawlers ? { crawlers } : {}) },
+          ),
         }),
   });
   status.textContent = text;

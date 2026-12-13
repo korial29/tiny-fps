@@ -24,7 +24,7 @@ const describe = groups =>
     .flatMap(g =>
       g.spots.map(
         s =>
-          `${g.map}.${s.name}  ${s.dist === undefined ? '' : `${s.dist.toFixed(1)} m  `}${s.lod ?? ''}`,
+          `${g.map}.${s.name}  ${s.dist === undefined ? '' : `${s.dist.toFixed(1)} m  `}${s.lod ?? ''}${g.versus ? `  (against a ${g.versus} there)` : ''}`,
       ),
     )
     .join('\n');
@@ -91,7 +91,11 @@ const main = async () => {
     const servers = { branch: await startVite(root, o.port, 'perf.html') };
     stops.push(servers.branch.stop);
     let base;
-    if (o.ref) {
+    // A creature's reference is a runner on this same build (CREATURES, spots.mjs).
+    const { versus } = groups[0] ?? {};
+    if (versus) {
+      servers.base = servers.branch;
+    } else if (o.ref) {
       base = ensureRef(root, join(resolve(root, o.out), 'ref'), o.ref, 'perf');
       servers.base = await serveStatic(base.dir, o.port + 1);
       stops.push(servers.base.stop);
@@ -122,9 +126,9 @@ const main = async () => {
         const r = await visit({
           tmp,
           url: servers[variant].url,
-          group: g,
+          group: versus && variant === 'base' ? { ...g, spots: g.twin } : g,
           secs: o.secs,
-          events: o.events && keep,
+          events: o.events && keep && !(versus && variant === 'base'),
           headless: o.headless,
           port: o.port + 10,
           shots: o.shots && keep ? join(out, 'shots', variant) : undefined,
@@ -146,14 +150,15 @@ const main = async () => {
         return r;
       }
     };
-    const variants = ['base', 'branch'].filter(v => v === 'branch' || base);
+    const variants = ['base', 'branch'].filter(v => v === 'branch' || servers.base);
     const visitAll = async (keep, only) => {
       for (const v of variants) {
         for (const g of groups.filter(x => !only || only.has(x.map))) {
           if (v === 'base' && fromCache.has(g.map)) {
             continue;
           }
-          console.log(`${keep ? 'round' : 'warm-up'}: ${v} ${g.map}...`);
+          const who = versus ? (v === 'base' ? versus : o.target) : v;
+          console.log(`${keep ? 'round' : 'warm-up'}: ${who} ${g.map}...`);
           await play(v, g, keep);
         }
       }
@@ -219,6 +224,7 @@ const main = async () => {
     const run = {
       branch: `${shortSha(root)}${isDirty(root) ? '+dirty' : ''}`,
       ref: base && shortSha(root, base.sha),
+      ...(versus && { versus: { target: o.target, runner: versus, skipped: o.ref } }),
       secs: o.secs,
       rounds: o.rounds,
       warmup: o.warmup,

@@ -30,6 +30,10 @@ export interface Grip {
   poke?: number;
   /** The ninja's gloves (ninja/tekko.ts): seams down the fingers, a padded ridge, a steel plate in this layer. */
   kote?: number;
+  /** A zombie's talons' length, 0 to 1 (hand(); a rising zombie's grow, survival/rise/). */
+  talon?: number;
+  /** Only the hands without their claws, or only the claws: those grow apart (a rising zombie's). */
+  part?: 'hand' | 'claws';
 }
 
 /**
@@ -58,6 +62,8 @@ export const hands = (
     poke = 0,
     little = 0,
     kote,
+    talon = 1,
+    part,
   }: Grip = {},
   lite = false,
   skip = -1,
@@ -90,6 +96,8 @@ export const hands = (
       i ? hook : 0,
       i ? little : 0,
       kote,
+      talon,
+      part,
     );
   });
 

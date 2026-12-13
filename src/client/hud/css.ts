@@ -233,6 +233,9 @@ export const HUD_CSS =
   `-webkit-mask:radial-gradient(#0000 10px,#000 11px);mask:radial-gradient(#0000 10px,#000 11px)}` +
   `mark{inset:0;z-index:1;padding-top:30vh;text-align:center;color:#ddd;` +
   `background:radial-gradient(ellipse at center,#6668 0%,#4a0c0ce8 130%);backdrop-filter:grayscale(1)}` +
+  // Watching his own death by a crawler from outside (play/victim/death.ts, the user, 2026-12-13): the
+  // count under the top line, small, nothing over the picture.
+  `.o mark{padding-top:11vh;background:none;backdrop-filter:none;font-size:clamp(14px,2.2vw,20px);text-shadow:0 1px 4px #000}.o mark::first-line{font-size:clamp(18px,3.6vw,32px)}` +
   `mark::first-line{font:900 clamp(30px,8vw,64px)/1 system-ui,sans-serif;letter-spacing:.24em}` +
   `ins{left:50%;top:64%;width:min(320px,70vw);height:12px;transform:translateX(-50%);border-radius:6px;` +
   `background:linear-gradient(90deg,#e23b3b,#fff3 50%,#8ef);box-shadow:0 0 0 1px #0008}` +

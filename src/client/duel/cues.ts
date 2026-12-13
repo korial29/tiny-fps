@@ -4,6 +4,7 @@ import type { PlayerState } from '../../shared/types';
 import { sabering } from '../../shared/gun';
 import type { Vec3 } from '../mesh';
 import { SOUND } from '../sfx/sounds';
+import { crawled } from '../survival/crawler/kin';
 import { CLOSE_IN, HEIGHT, ahead } from './clinch';
 
 /** A lock under way, as last seen. */
@@ -55,8 +56,8 @@ export const cues = (
   out: DuelOut,
 ) => {
   for (const p of all) {
-    // A glory kill's lock has no blades to cross.
-    const f = sabering(p) && p.wield ? all.find(q => q.id === p.foe) : undefined;
+    // A glory kill's lock has no blades to cross, nor a crawler's latch.
+    const f = sabering(p) && p.wield && !crawled(p) ? all.find(q => q.id === p.foe) : undefined;
     if (!f || !sabering(f) || p.id > f.id) {
       continue;
     }

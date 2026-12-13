@@ -1,9 +1,17 @@
 // The spots a run visits, from the command line: the maps' fixed perf cameras, or a targeted set.
 import { TARGETS } from '../shots/cameras/index.mjs';
-import { characterSpots, heading, pointSpots } from './lod.mjs';
+import { aside, characterSpots, heading, pointSpots } from './lod.mjs';
 
 export const CHARACTERS = ['ninja', 'marine', 'hunter', 'xeno', 'astronaut'];
 export const ROLES = { marine: 0, ninja: 1, astronaut: 2, xeno: 3, hunter: 4 };
+/**
+ * Survival's creatures, measured in a survival room on the branch alone, `versus` a runner held at the
+ * same spots of the same build: a base from before them has none to measure.
+ */
+export const CREATURES = {
+  crawler: { role: ROLES.xeno, kind: 'CRAWLER', versus: 'xeno' },
+  zombie: { role: ROLES.marine, kind: 'ZOMBIE', versus: 'marine' },
+};
 const FOV = 75;
 
 const cam = (map, name) => {
@@ -36,20 +44,30 @@ export const mapSpots = map => {
 /**
  * What a run visits: `[{ map, spots: [{ name, eye, at, runners?, dist?, lod? }] }]`. Modes, in order:
  * a character target (on `opts.map`), a map target with `--at` or `--cams`, else the sweep of
- * `opts.maps` and `opts.spots`.
+ * `opts.maps` and `opts.spots`. A creature's group also has its room's `mode`, the runner it is
+ * measured `versus` and that runner's spots (`twin`).
  */
 export const plan = opts => {
   const t = opts.target;
-  if (t && (CHARACTERS.includes(t) || (TARGETS[t] && TARGETS[t].kind === 'model'))) {
-    const role = ROLES[t];
+  const creature = CREATURES[t];
+  if (t && (creature || CHARACTERS.includes(t) || TARGETS[t]?.kind === 'model')) {
     const map = opts.map;
     if (!TARGETS[map]?.perf) {
       throw new Error(`unknown map ${map}`);
     }
-    return [{ map, spots: characterSpots(cam(map, TARGETS[map].perf.close), role) }];
+    const before = cam(map, TARGETS[map].perf.close);
+    if (creature) {
+      const { role, kind, versus } = creature;
+      const spots = aside(characterSpots(before, role, kind));
+      const twin = aside(characterSpots(before, ROLES[versus]));
+      return [{ map, mode: 'survival', spots, versus, twin }];
+    }
+    return [{ map, spots: characterSpots(before, ROLES[t]) }];
   }
   if (t && !TARGETS[t]) {
-    throw new Error(`unknown target ${t}: ${[...CHARACTERS, ...Object.keys(TARGETS)].join(', ')}`);
+    throw new Error(
+      `unknown target ${t}: ${[...CHARACTERS, ...Object.keys(CREATURES), ...Object.keys(TARGETS)].join(', ')}`,
+    );
   }
   if (t) {
     if (opts.at) {

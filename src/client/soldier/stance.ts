@@ -53,6 +53,8 @@ import { SEATED } from './runner';
 import type { Runner } from './types';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
+import { crawled } from '../survival/crawler/kin';
+import { brood } from '../survival/kit';
 import { menace, prowl, stood } from './prowl';
 
 /**
@@ -105,7 +107,10 @@ export const stance = (r: Runner) => {
   const lying = !!p.down || floored(p) || driving(r);
   // In a glory kill (feast.ts) the arms are the kill's: no weapon is held up.
   const mate = (r.mount ?? 0) > 0 ? r.with : undefined;
-  const busy = lying || !!mate || (p.exec === EXEC.VICTIM && !!p.lock) || r.pum !== undefined;
+  // A crawler on his face from the latch's first tick, before a xenomorph's leap would be on him.
+  const crawler = !lying && crawled(p) && r.maul !== undefined;
+  const busy =
+    lying || !!mate || crawler || (p.exec === EXEC.VICTIM && !!p.lock) || r.pum !== undefined;
   // All on fours (fours.ts) the gait's pose is wholly laid over: it is not built.
   const fours = !lying && (r.fours?.weight ?? 0) > 0.998;
   let pose = fours
@@ -230,6 +235,10 @@ export const stance = (r: Runner) => {
     // Its dome's rear kept off its back whatever the pose (the coordinator, 2026-12-08), more so
     // in the feast, bent over its prey.
     pose = kit.xeno.nape(pose, Math.max(r.mount ?? 0, fed));
+  } else if (crawler) {
+    // A crawler on his face: he fights it off and goes down (survival/crawler/struggle.ts).
+    const hold = r.look?.role === ROLE.HUNTER ? brood.HUNTER_HOLD : undefined;
+    pose = r.knelt = brood.struggle?.(pose, r.maul ?? 0, r.fate ?? 0, hold) ?? pose;
   } else if (mate && !lying) {
     const [e, v] = [r.maul ?? 0, r.fate ?? 0];
     const sway = p.lock ? rocking(r) : 0;
@@ -262,9 +271,13 @@ export const stance = (r: Runner) => {
   if (r.slain && p.down && r.knelt) {
     pose = kit.xeno.topple({ ...r.knelt, at: [p.x, p.y - sink, p.z] }, r.slain.t, r.slain.pivot);
   }
+  // A zombie getting up from the body it took, as that body was last drawn lying (survival/rise/).
+  if (r.rise !== undefined && !lying) {
+    pose = brood.riseFrom?.(r.corpse, pose, r.rise, (p.id * 0.382) % 1) ?? pose;
+  }
   // Down, kneeling or held by the xenomorph, nothing goes through the floor (it still sinks into
   // it at the end).
-  const held = !!mate && r.look?.role !== ROLE.XENO;
+  const held = (!!mate || crawler) && r.look?.role !== ROLE.XENO;
   if ((p.down && !rag) || (p.exec === EXEC.VICTIM && p.lock) || held) {
     pose = footing(pose, p.y - sink);
   }
@@ -275,6 +288,7 @@ export const stance = (r: Runner) => {
   const steps = harpoon ? CELL_STEPS : stepsOf(kindOf(p));
   const feeds = steps !== CELL_STEPS;
   const raised = steps === PISTOL_STEPS && r.look?.role !== ROLE.NINJA ? raising(sp) : 0;
+  r.laid = p.down ? pose : undefined;
   let s = solve(pose);
   if (p.wield && !busy) {
     // The gait's pose, whose arms a bump's stagger flings out (below).

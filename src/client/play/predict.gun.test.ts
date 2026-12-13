@@ -103,6 +103,14 @@ describe('the gun, predicted', () => {
     expect(pred.events().ev & EV.RESPAWN).toBe(EV.RESPAWN);
   });
 
+  it('shows a zombie that starts to rise on the body it took, never on the way there', () => {
+    const pred = createPredictor(world);
+    pred.you(0);
+    pred.snapshot(snapshot(1, snapPlayer(0), snapPlayer(1, { x: 60, z: 40 })), 0);
+    pred.snapshot(snapshot(3, snapPlayer(0), snapPlayer(1, { x: 16, z: 70, rise: 180 })), 66);
+    expect(pred.others(33 + INTERP_DELAY)[0]).toMatchObject({ x: 16, z: 70 });
+  });
+
   it('keeps the ammo of the own state when others fire: the others’ shots are only counters', () => {
     const pred = createPredictor(world);
     pred.you(0);

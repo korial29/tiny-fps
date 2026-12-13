@@ -267,3 +267,24 @@ it('stows the harpoon on the back below the top of the helmet', () => {
   const model = hunter(1);
   expect(top(model['Harpoon'])).toBeLessThan(top(model['Cranial shell']));
 });
+
+it('gives his zombie talons out of his own hands, in a mesh and a store key of their own', () => {
+  expect(hunter(1, true)['Marine anatomy'].length).not.toBe(hunter(1)['Marine anatomy'].length);
+  expect(hunterRig(1, undefined, true).pieces.every(piece => piece.talon)).toBe(true);
+  expect(hunterRig(1).pieces.some(piece => piece.talon)).toBe(false);
+  // Apart from the hands, to grow as he rises: each from a stub, vertex for vertex.
+  const claws = hunterRig(1, undefined, true).pieces.filter(piece => piece.stub);
+  expect(claws.map(piece => piece.joint)).toEqual([JOINT.HAND_L, JOINT.HAND_R]);
+  for (const { joint, stub, vertices } of claws) {
+    // On his fingertips: a vertex of the hand's skin within a centimetre of it.
+    const skin = hunterRig(1, undefined, true).pieces.find(p => p.joint === joint && !p.stub)!;
+    let near = Infinity;
+    for (let i = 0; i < skin.vertices.length; i += STRIDE) {
+      const [a, b] = [skin.vertices, stub!];
+      near = Math.min(near, Math.hypot(a[i] - b[0], a[i + 1] - b[1], a[i + 2] - b[2]));
+    }
+    expect(near).toBeLessThan(0.01);
+    expect(stub!.length).toBe(vertices.length);
+    expect(Math.max(...vertices.map((v, i) => Math.abs(v - stub![i])))).toBeGreaterThan(0.02);
+  }
+});

@@ -8,6 +8,8 @@ import type { ServerText } from '../protocol/text';
 import { brake, bumpable, pouncing, ramming, reaches, tackling } from '../tackle';
 import { FALL, LIMB, MODE } from '../types';
 import type { PlayerState } from '../types';
+import { acidless } from '../survival/crawler/kits';
+import { shielded } from '../survival/crawler/latch';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -123,7 +125,8 @@ export const harming = {
    * he is one too or already down.
    */
   acid(this: Room, foe: Player, by: Player): void {
-    if (this.kit(foe).xeno && !this.kit(by).xeno && !by.state.down) {
+    // A crawler or a zombie (survival/crawler/) bleeds no acid.
+    if (this.kit(foe).xeno && !acidless(foe.info) && !this.kit(by).xeno && !by.state.down) {
       this.harm(by, ACID_HP, foe, FRAG.CLAW, felled(FALL.STRUCK, ...forward(foe.state.yaw)));
     }
   },
@@ -174,13 +177,21 @@ export const harming = {
     how: number = FRAG.GUN,
     fell = 0,
   ): boolean {
+    // A crawler's latch: nothing saves the man, nothing hurts the crawler (survival/crawler/).
+    if (shielded(this, foe, hp)) {
+      return false;
+    }
+    // A crawler's leaps and latch tell nothing (the user, 2026-12-12: no message when a crawler
+    // attacks), and its leap takes LEAP_HP whatever the wave or a double damage (the playtest,
+    // 2026-12-12: a crawler holding a double damage took 2).
+    const quiet = !!by && !!this.kit(by).crawler;
     // A double damage running doubles whatever its holder deals to another.
-    hp = this.bite(by, hp) * (by && by !== foe && by.state.fury ? 2 : 1);
+    hp = quiet ? hp : this.bite(by, hp) * (by && by !== foe && by.state.fury ? 2 : 1);
     const armor = foe.state.armor ?? 0;
     foe.state.armor = Math.max(0, armor - hp);
     // The victim alone is told where the hit came from, for the damage arcs of his HUD. A fall, a
     // fire with no owner and the station have no `by`; an own blast is no direction.
-    if (by && by !== foe && hp > 0) {
+    if (by && by !== foe && hp > 0 && !quiet) {
       foe.conn.send(
         JSON.stringify({
           t: 'hurt',
@@ -240,7 +251,7 @@ export const harming = {
     });
     this.ctf.drop(foe.state);
     const n = by && by.info.team !== foe.info.team ? this.ctf.frag(by.info.id) : 0;
-    if (by && n) {
+    if (by && n && !quiet) {
       const msg = JSON.stringify({
         t: 'frag',
         by: by.info.id,

@@ -22,10 +22,21 @@ const here = dirname(fileURLToPath(import.meta.url));
  * The harness files of this checkout that the ref's build takes, as master does not have them: the
  * page, and each file of demo/ it imports (shots.test.mjs checks the list against its imports).
  */
-export const HARNESS_FILES = ['demo/shots.html', 'demo/shots.ts', 'demo/shots-kit.ts'];
+export const HARNESS_FILES = [
+  'demo/shots.html',
+  'demo/shots.ts',
+  'demo/shots-kit.ts',
+  'demo/had.ts',
+];
 
 /** The perf harness's page (scripts/perf/): the same list for it, in the same checkout. */
-export const PERF_FILES = ['demo/perf.html', 'demo/perf.ts', 'demo/perf-probe.ts'];
+export const PERF_FILES = [
+  'demo/perf.html',
+  'demo/perf.ts',
+  'demo/perf-probe.ts',
+  'demo/perf-horde.ts',
+  'demo/had.ts',
+];
 
 /** A hash of what the build takes from this checkout: the page and the build script. */
 const pageHash = (root, files) =>

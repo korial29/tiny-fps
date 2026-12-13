@@ -1002,7 +1002,9 @@ A class with no weapon at all (`ROLE.XENO`, kit.ts): the racks give it nothing a
   in their own colours, no glow. The client's alone: nothing on the wire.
 - The victim watches it from the same camera (the user, 2026-12-12: friends
   were glory killed and never saw by whom; `play/victim/`), for its whole
-  length, then goes to the down view.
+  length, then goes to the down view. A crawler's latch has its own camera, in
+  third person up to the respawn (`play/victim/death.ts`;
+  [SURVIVAL.md](SURVIVAL.md)).
 - Acid: an enemy's katana or fists that hit it cost him 1 hp, never another xenomorph's.
 - The glory kills' sounds (the user, 2026-11-17; `sfx/gloryfx.ts`): cued on the
   ticks of the lock as the killer counts them, `sfx.ts`'s sounds. The

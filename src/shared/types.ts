@@ -26,6 +26,10 @@ export interface PlayerInfo {
   role?: number;
   /** Played by the host (bot.ts). Absent for a human. */
   bot?: boolean;
+  /** Survival's creature (KIND, survival/crawler/data.ts): a crawler or a zombie. Absent for the rest. */
+  kind?: number;
+  /** A zombie's victim: the id of the player whose body it is. */
+  of?: number;
 }
 
 /** What a player picks on the title screen: his body, his skin, his haircut and his class (PlayerInfo's). */
@@ -383,6 +387,16 @@ export interface PlayerState {
   pressed?: boolean;
   /** In a katana's glory kill rather than a saber lock: EXEC.KILLER or EXEC.VICTIM. Absent reads 0. */
   exec?: number;
+  /**
+   * Survival: the ticks left in a zombie's rise from the body it took (survival/crawler/zombie.ts),
+   * lying, then up: it neither moves nor strikes. Absent reads 0.
+   */
+  rise?: number;
+  /**
+   * Survival: a crawler (KIND), whose body hits meet is its own (survival/crawler/body.ts). Not on the
+   * wire: the host sets it each tick, a client from the roster. Absent reads false.
+   */
+  crawler?: boolean;
   /** Ticks of lightning left in the rail gun; absent or -1 without it (taken at the team's rail rack, lost on going down). */
   rail?: number;
   /** The rail gun is in hand (see KEY.RAIL). Absent reads false. */
@@ -612,6 +626,8 @@ export interface Rules {
   botSkill?: number;
   /** The game: capture the flag (the default), survival (survival/) or deathmatch (deathmatch/). */
   mode?: GameMode;
+  /** A debug switch of survival: 'only' makes every bot of every wave a crawler (survival/crawler/), from wave 1. */
+  crawlers?: 'only';
 }
 
 /**

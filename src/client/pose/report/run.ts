@@ -19,6 +19,7 @@ import { swapOf } from '../../gun/reload';
 import { animate } from '../../soldier/animate';
 import { stance } from '../../soldier/stance';
 import type { Runner } from '../../soldier/types';
+import { loadBrood } from '../../survival/kit';
 import { loadWeapons } from '../../weapons/kit';
 import type { Solved } from './angles';
 import { contacts } from './contacts';
@@ -75,10 +76,11 @@ export interface Checked {
   out: Violation[];
 }
 
-/** Puts the classes' and the weapons' code in (lazy chunks in the game), once. */
+/** Puts the classes', the weapons' and survival's code in (lazy chunks in the game), once. */
 export const load = async () => {
   await loadClasses();
   await loadWeapons();
+  await loadBrood();
 };
 
 /** The modes whose hands or feet are on a wall or a ledge: no floor is checked under them. */

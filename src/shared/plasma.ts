@@ -30,7 +30,7 @@ import {
   BOLT,
   BOLT_SPEED,
 } from './constants/guns';
-import { PLAYER_R, TICK_HZ } from './constants/core';
+import { TICK_HZ } from './constants/core';
 import {
   FLAK_PELLET,
   FLAK_R,
@@ -42,7 +42,8 @@ import {
 import { FLIGHT, SMOKE, ninjaKind } from './ninja/constants';
 import { BOUNCER, ROCKET, ROCKET_R, ROCKET_SPEED } from './rocket/constants';
 import { fanOf } from './ninja/throw';
-import { eyeHeight, gravity, heightOf } from './physics';
+import { eyeHeight, gravity } from './physics';
+import { girthOf, tallOf } from './survival/crawler/body';
 import type { Ball, PlayerState } from './types';
 import { hidden, ray } from './world';
 import type { World } from './world';
@@ -231,8 +232,8 @@ export const fly = (
       o,
       d,
       f,
-      PLAYER_R + (b.arc ? ARC_R : thrown ? DISK_REACH : radius),
-      heightOf(f),
+      girthOf(f) + (b.arc ? ARC_R : thrown ? DISK_REACH : radius),
+      tallOf(f),
     );
     if (u < t) {
       [t, hit] = [u, f];
@@ -294,7 +295,7 @@ export const toss = (w: World, b: Flying, foes: PlayerState[]): PlayerState | un
  * on, rounded up. A rocket's takes `hp` there. Nothing when a brush hides both that point and the chest.
  */
 export const blast = (w: World, c: Vec3, p: PlayerState, r = NADE_R, hp = NADE_HP): number => {
-  const h = heightOf(p);
+  const h = tallOf(p);
   const near: Vec3 = [p.x, Math.max(p.y, Math.min(p.y + h, c[1])), p.z];
   const [dx, dy, dz] = [near[0] - c[0], near[1] - c[1], near[2] - c[2]];
   const d = Math.sqrt(dx * dx + dy * dy + dz * dz);

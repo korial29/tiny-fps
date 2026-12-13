@@ -14,6 +14,7 @@ import { altitude } from '../shared/ship/pilot';
 import { hidden } from '../shared/world';
 import type { World } from '../shared/world';
 import { STRIDE, basis } from './mesh';
+import { JOINT as J } from './rig';
 import { beams } from './render/lights';
 import { mouths, rooms, vista } from '../shared/station';
 import type { Vec3 } from './mesh';
@@ -440,6 +441,16 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
     project: (x, y, z) => project(vp, x, y, z),
     steps: id => S.runners.get(id)?.gait.steps,
     muzzle: id => S.runners.get(id)?.tip,
+    head: id => S.runners.get(id)?.s?.pos[J.HEAD],
+    middle: id => {
+      const at = S.runners.get(id)?.s?.pos;
+      return (
+        at &&
+        ([0, 1, 2].map(
+          i => (at[J.HEAD][i] + at[J.PELVIS][i] + (at[J.FOOT_L][i] + at[J.FOOT_R][i]) / 2) / 3,
+        ) as Vec3)
+      );
+    },
     wear: (b, l = new Map()) => {
       [S.builds, S.looks] = [b, l];
       // Her skins and their armour now, as the man's are built at the start: not in a frame of the match.

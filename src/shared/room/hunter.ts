@@ -26,6 +26,7 @@ import { MODE } from '../types';
 import type { PlayerState } from '../types';
 import { hidden } from '../world';
 import { FREE } from './shared';
+import { aimedAt, girthOf } from '../survival/crawler/body';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -44,7 +45,11 @@ export const hunting = {
     let target: PlayerState | undefined;
     let best = 0.985;
     for (const foe of foes) {
-      const point: [number, number, number] = [foe.x, foe.y + eyeHeight(foe) * 0.65, foe.z];
+      const point: [number, number, number] = [
+        foe.x,
+        foe.y + aimedAt(foe, eyeHeight(foe) * 0.65),
+        foe.z,
+      ];
       const delta = point.map((v, i) => v - origin[i]);
       const distance = Math.hypot(...delta);
       const alignment = distance
@@ -62,7 +67,7 @@ export const hunting = {
   lockedOn(this: Room, p: Player, id: number, view: number | undefined): PlayerState | undefined {
     const foe = this.enemies(p, view).find(q => q.id === id);
     const eye = [p.state.x, p.state.y + eyeHeight(p.state), p.state.z];
-    const point = foe && [foe.x, foe.y + eyeHeight(foe) * 0.65, foe.z];
+    const point = foe && [foe.x, foe.y + aimedAt(foe, eyeHeight(foe) * 0.65), foe.z];
     return foe &&
       point &&
       !foe.down &&
@@ -99,7 +104,7 @@ export const hunting = {
         0,
         Math.hypot(foe.x - from.x, foe.y - from.y, foe.z - from.z) / RIFLE_SPEED - late,
       );
-      const chest = foe.y + eyeHeight(foe) * 0.65;
+      const chest = foe.y + aimedAt(foe, eyeHeight(foe) * 0.65);
       const at = [foe.x + foe.vx * t, chest + foe.vy * t, foe.z + foe.vz * t];
       from = { ...from, ...lookAt(from, at) };
     }
@@ -123,7 +128,11 @@ export const hunting = {
     const aim = target
       ? {
           ...p.state,
-          ...lookAt(p.state, [target.x, target.y + eyeHeight(target) * 0.65, target.z]),
+          ...lookAt(p.state, [
+            target.x,
+            target.y + aimedAt(target, eyeHeight(target) * 0.65),
+            target.z,
+          ]),
         }
       : p.state;
     // The thin look: the seeking margin is the rail gun's bolt alone.
@@ -153,9 +162,9 @@ export const hunting = {
       const d = Math.hypot(dx, dz);
       if (
         !foe ||
-        d > RING_R + PLAYER_R ||
+        d > RING_R + girthOf(seen) ||
         Math.abs(seen.y - me.y) > RING_H ||
-        hidden(this.world, c, [seen.x, seen.y + 1, seen.z])
+        hidden(this.world, c, [seen.x, seen.y + aimedAt(seen, 1), seen.z])
       ) {
         continue;
       }
@@ -215,8 +224,8 @@ export const hunting = {
       me,
       this.enemies(p, view).flatMap(s => {
         const q = this.players().find(o => o.info.id === s.id);
-        const { hp, down, lock, mode } = q?.state ?? s;
-        return q ? [{ ...s, hp, down, lock, mode }] : [];
+        const { hp, down, lock, mode, crawler } = q?.state ?? s;
+        return q ? [{ ...s, hp, down, lock, mode, crawler }] : [];
       }),
       xeno ? this.world : undefined,
     );

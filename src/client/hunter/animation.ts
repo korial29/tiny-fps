@@ -96,6 +96,9 @@ export const followed = (name: string, [x, y]: Vec3): number[] => {
   if (name === 'Blade cuff' || name === 'Wrist blade') {
     return [J.FOREARM_R];
   }
+  if (name === 'Talons') {
+    return [x < 0 ? J.HAND_L : J.HAND_R];
+  }
   if (name === 'Left bracer') {
     return [J.FOREARM_L];
   }
@@ -124,6 +127,10 @@ export interface HunterPiece {
   strip?: HunterStrip;
   /** Its vertices in the player's colour in deathmatch (paint.ts). */
   painted?: Run;
+  /** His zombie's (hunter()'s `talon`): its own mesh in the store. */
+  talon?: boolean;
+  /** The talons of one hand: their vertices not grown yet, as `vertices` are grown (survival/rise/). */
+  stub?: number[];
   vertices: number[];
 }
 
@@ -287,20 +294,23 @@ export const shareOf = (p: Vec3, k: number) => {
 /** Whether a part's skin bends at its joints: the anatomy and the soft leg kit, not the knee cap. */
 export const BENDY =
   /^(Marine anatomy|Right arm|Chest net|Arm net|Yoke|Shoulder plates|Thigh net|Leg straps|Shin plates|Shin seams|Ankle cuff|Boot lames|Boot side)/;
-export const rigs: Partial<Record<0 | 1 | 2, HunterRig>> = {};
+/** The rigs by level of detail, his zombie's three levels on. */
+export const rigs: Partial<Record<number, HunterRig>> = {};
 
 /**
  * The Hunter cut into rigid pieces, one per joint (and shadow flag, and the stowed harpoon), so the runner's animated
  * skeleton can carry him: each triangle goes to the nearest bone its part may follow. Above the
  * far level, the triangles across a bend go to a blended band instead (BENDS).
- * `skip` leaves out parts (the far level's dreadlocks and grille).
+ * `skip` leaves out parts (the far level's dreadlocks and grille); `talon`, his zombie's (hunter()).
  */
 export const hunterRig = (
   lod: 0 | 1 | 2,
   skip: (name: string) => boolean = () => false,
+  talon = false,
 ): HunterRig => {
-  if (rigs[lod]) {
-    return rigs[lod]!;
+  const at = lod + 3 * +talon;
+  if (rigs[at]) {
+    return rigs[at]!;
   }
   const pieces = new Map<number, HunterPiece>();
   const bands = BENDS.map(() => ({
@@ -308,10 +318,11 @@ export const hunterRig = (
     w: [] as number[],
     painted: undefined as Run | undefined,
   }));
-  for (const [name, v] of Object.entries(kit.hunter.hunter(lod))) {
+  for (const [name, v] of Object.entries(kit.hunter.hunter(lod, talon))) {
     if (skip(name)) {
       continue;
     }
+    const stub = name === 'Talons' ? kit.hunter.stubs[lod] : undefined;
     const thin = name.startsWith('Temple') || name === 'Rangefinder';
     const bendy = lod > 0 && BENDY.test(name);
     // Far, the strips are one with the belt, rigid on the pelvis.
@@ -383,10 +394,23 @@ export const hunterRig = (
         2 * +harpoon +
         4 * +cannon +
         8 * +disc +
-        (strip ? 1000 * (strip.i + 1) : 0);
+        (strip ? 1000 * (strip.i + 1) : 0) +
+        (stub ? 1e5 : 0);
       let piece = pieces.get(key);
       if (!piece) {
-        pieces.set(key, (piece = { joint, thin, harpoon, cannon, disc, strip, vertices: [] }));
+        pieces.set(
+          key,
+          (piece = {
+            joint,
+            thin,
+            harpoon,
+            cannon,
+            disc,
+            strip,
+            vertices: [],
+            ...(stub && { stub: [] }),
+          }),
+        );
       }
       const o = cannon
         ? CANNON_HINGE
@@ -403,11 +427,21 @@ export const hunterRig = (
           v[k + 2] - o[2],
           ...v.slice(k + 3, k + STRIDE),
         );
+        if (stub) {
+          piece.stub!.push(
+            stub[k] - o[0],
+            stub[k + 1] - o[1],
+            stub[k + 2] - o[2],
+            ...v.slice(k + 3, k + STRIDE),
+          );
+        }
       }
     }
   }
-  return (rigs[lod] = {
-    pieces: [...pieces.keys()].sort((a, b) => a - b).map(k => pieces.get(k)!),
+  return (rigs[at] = {
+    pieces: [...pieces.keys()]
+      .sort((a, b) => a - b)
+      .map(k => Object.assign(pieces.get(k)!, talon ? { talon } : {})),
     bands: bands
       .map((band, k) => ({
         a: BENDS[k][0],

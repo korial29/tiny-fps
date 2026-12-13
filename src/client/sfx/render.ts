@@ -24,6 +24,9 @@ export const LOOPED: number[] = [
   SOUND.TESLA_SNARL,
 ];
 
+/** The sounds whose code comes in a later chunk, rendered there and handed to Audio.bank(). */
+export const BANKED: number[] = [SOUND.CRAWLER_LEAP];
+
 /**
  * Renders the sound `id` of `layers` as mono samples in [-1, 1] at RATE, deterministic (seeded
  * noise), silent at both ends (no click).

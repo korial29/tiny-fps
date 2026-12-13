@@ -18,13 +18,13 @@ const at = (id: number, over: Partial<PlayerState> = {}): PlayerState =>
     ground: true,
     ...over,
   }) as PlayerState;
-/** Player 1 is a xenomorph, the others are not. */
+/** Player 1 is a xenomorph (or a crawler: of its side), the others are not. */
 const beast = (id: number) => id === 1;
 
 // The user, 2026-12-12: friends online were glory killed and never saw it; then, not in their own
 // eyes. Each glory kill one suffers goes to the kill camera, from outside, for its whole length.
 describe('the victim of a glory kill', () => {
-  it('knows his killer in a feast and an execution, not in a saber lock nor as the killer', () => {
+  it('knows his killer in a feast, a latch and an execution, not in a saber lock nor as the killer', () => {
     const prey = at(2, { lock: GLORY_TICKS, foe: 1 });
     const xeno = at(1, { lock: GLORY_TICKS, foe: 2, z: -1 });
     expect(killerOf(prey, [xeno], beast)).toBe(xeno);

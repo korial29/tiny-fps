@@ -45,7 +45,10 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   `lairs.ts` (`lairsOf()`, `lairFor()`: where a wave comes in), `acid.ts` (the
   pool under a fallen xenomorph, `inPool()`, and the splash of a close kill),
   `limbs.ts` (`burstOf()`, `shred()`: the limb a killing shot bursts; changes no
-  rule)
+  rule); `crawler/` the crawlers and zombies ([SURVIVAL.md](SURVIVAL.md)):
+  `data.ts` their numbers, `kits.ts` their kits and `crawlersOf()`, `leap.ts`
+  the leap's arc to a face, `latch.ts` `crawl()` (leaps, hits, the latch),
+  `zombie.ts` the body that rises, `body.ts` the crawler's small hitbox
 - `src/shared/tackle.ts`: The two tests of the tackle: `tackling()` (a slide, or
   the burst of a dash) and `reaches()` (two cylinders overlap with
   `TACKLE_REACH` on top). The room applies them; `stumble()` (`physics.ts`) is
@@ -293,7 +296,8 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
   - vertex helpers (`mesh.ts`),
   - camera feel (`play/effects.ts`: field of view, eye height, roll, speed lines),
   - the camera out of the head that watches the own glory kill from the side
-    (`play/killcam.ts`),
+    (`play/killcam.ts`), the killer's and the victim's (`play/victim/`: who
+    kills him and the shot; `death.ts`: a death by a crawler, outside to the respawn),
   - a body down kept over the floor (`ragdoll/footing.ts`: a hand or a foot under it
     reached back onto it, then the whole body lifted, judged by joints and their
     radii, the heel and the shoe's tip; the user, 2026-11-17, the kneeling death
@@ -322,7 +326,9 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     and the 8 s down),
   - the survival mode's look (`survival/`: `look.ts` the neutral tint and the
     wave, `acid.ts` the pool of acid under a fallen xenomorph, `rot.ts` the
-    bodies that go after `XENO_ROT`),
+    bodies that go after `XENO_ROT`; `crawler/` the Husk, its latch on a head
+    and its victim's struggle, `rise/` the zombie getting up from the body,
+    `burst/` a crawler bursting as it dies),
   - the marks of molten metal a ball leaves where it bursts (`melt/`: `melt()`
     and `surface()`, fading from yellow through orange to red),
   - the two power-ups on the maps (`boons/`: `fury()` the double damage's
@@ -460,6 +466,21 @@ Code a player only needs later comes in a chunk of its own, loaded with
   that only the guns used in the entry (`shape/emit.ts`, `grid.ts`,
   `sweep.ts`) now come in a chunk the weapons share with Landfall's and
   Seraphfall's, counted in each.
+- `survival` (`src/client/survival/survival.ts`): what only runs with a crawler
+  or a zombie (the user, 2026-12-13): the crawler's model and grip, its burst,
+  the man's struggle and the zombie's rise, the victim's death camera and the
+  leap's cry. `survival/kit.ts` holds `brood`, typed from the chunk with
+  `import type`. Only a survival match loads it: `play/entry.ts` asks for it
+  while the character screen shows, waits for it before the match and warms it
+  up with the renderer (`survival/warm.ts`), a mid-match join included. Unlike
+  `kit` and `arms` it may be missing in a match: every use is guarded
+  (`brood.x?.()`), `landed()` makes a thing once the chunk is in, and after a
+  failed load the match starts with the crawlers shown as the xenomorphs they
+  play as while `withBrood()` tries again. Chrome remembers a failed `import()`
+  until the page reloads, so there the fallback lasts the match. It reads the
+  other chunks' helpers through `kit.poses` and `arms`, never by import, which
+  would move them to a chunk of their own. The tests' setup fills `brood`
+  (`test/survival.ts`).
 - The maps' scenery (`decor()` in `render/scenery/decor.ts`, see the layout
   above): `moonscape/tranquility.ts`, `landfall/landfall.ts`,
   `seraph/seraphfall.ts`, `highline/highline.ts`. Each brings what the

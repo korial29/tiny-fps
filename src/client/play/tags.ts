@@ -3,6 +3,16 @@ import type { PlayerState } from '../../shared/types';
 import { hidden } from '../../shared/world';
 import type { build } from '../../shared/world';
 import type { Renderer } from '../render';
+import { XENO_COLOR } from '../../shared/survival';
+import { KIND } from '../../shared/survival/crawler/data';
+import { kindOf } from '../survival/crawler/kin';
+
+/**
+ * The colour of the name over the player `id`: his own (`colors`), but a zombie's in the xenomorphs'
+ * red, its body in its victim's colours (the user, 2026-12-12, round 5).
+ */
+export const tagColor = (id: number, colors: ReadonlyMap<number, string>): string =>
+  kindOf(id) === KIND.ZOMBIE ? XENO_COLOR : (colors.get(id) ?? '');
 
 /** The name tags above the other players: one element each, in the match's shadow DOM. */
 export const createTags = (
@@ -14,7 +24,7 @@ export const createTags = (
   const tags = new Map<number, HTMLElement>();
   const label = (id: number, el: HTMLElement) => {
     el.textContent = names().get(id) ?? '';
-    el.style.color = colors().get(id) ?? '';
+    el.style.color = tagColor(id, colors());
   };
   const tag = (id: number) => {
     let el = tags.get(id);
@@ -28,7 +38,7 @@ export const createTags = (
   return {
     tags,
     label,
-    /** Puts each tag over its player, seen from `pov`; `gone` tells one down whose name is not shown (disintegrated by the strike, a fallen xenomorph in survival). */
+    /** Puts each tag over its player, seen from `pov`; `gone` tells one down whose name is not shown (disintegrated by the strike, a fallen xenomorph in survival); `own` is the zombie of his own body as he watches it from outside (victim/death.ts): no name over it, it would run into the count and the wave at the top (the user, 2026-12-13). */
     frame(
       me: PlayerState | undefined,
       others: PlayerState[],
@@ -36,6 +46,7 @@ export const createTags = (
       rd: Renderer | undefined,
       world: ReturnType<typeof build>,
       gone: (id: number) => boolean,
+      own?: number,
     ) {
       const seen = new Set<number>();
       for (const p of others) {
@@ -43,7 +54,7 @@ export const createTags = (
         // Behind a wall the tag would give the player away.
         // Nor is the tag of one `gone` shown.
         const at =
-          me && !(p.down && gone(p.id)) && !hidden(world, pov, top)
+          me && p.id !== own && !(p.down && gone(p.id)) && !hidden(world, pov, top)
             ? rd?.project(...top)
             : undefined;
         const el = tag(p.id);

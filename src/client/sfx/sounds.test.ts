@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { LAYERS } from './layers';
-import { LOOPED, render } from './render';
+import { LOOPED } from './render';
 import { RATE } from './synth';
 import { SOUND } from './sounds';
-import { crossings, peak, pitch, rms, sound } from '../../../test/sfx';
+import { crossings, peak, pitch, rms, samplesOf, sound } from '../../../test/sfx';
 
 describe('the sounds of the game', () => {
   it('are one entry per id, and the looped ones are the wind, the scrape, the hum, the buzz, the gun’s charge, the rover’s engine and skid, the ship’s jet, the Hunter’s radio static, his cannon’s tracking hum, the swim and the Tesla bolt’s snarl', () => {
@@ -26,10 +26,10 @@ describe('the sounds of the game', () => {
   });
 
   describe.each(Object.entries(SOUND).filter(([, id]) => !LOOPED.includes(id)))('%s', (_, id) => {
-    const s = render(id, LAYERS);
+    const s = samplesOf(id);
 
     it('is deterministic, audible and within [-1, 1]', () => {
-      expect(render(id, LAYERS)).toEqual(s);
+      expect(samplesOf(id)).toEqual(s);
       expect(peak(s)).toBeGreaterThan(0.3);
       expect(peak(s)).toBeLessThanOrEqual(1);
     });

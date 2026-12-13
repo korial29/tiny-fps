@@ -219,7 +219,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           !!world.def.armor,
           pieces,
         );
-        horde?.wears(v, p, s, runners.get(p.id)!);
+        horde?.wears(p, s, runners.get(p.id)!, pieces);
         if (flash || p.fury) {
           const lit: [number, number] = [+flash, +!!p.fury];
           if (v.length > start) {

@@ -232,6 +232,12 @@ export const [FACE_TAIL_R, FACE_TAIL_TIP] = [0.022, 0.007];
 export const [GRIP_SLAM, GRIP_FROM, GRIP_CLOSE, GRIP_LAG, GRIP_OVER] = [0.16, 0.3, 0.3, 0.04, 1.8];
 export const [GRIP_BEAT, GRIP_SQUEEZE, GRIP_THROB] = [1.4, 0.05, 0.18];
 export const [RIDE_BEAT, RIDE_K] = [0.4, 0.6];
+/**
+ * The steps the rider's breath is kept in, by level of detail (rider.ts; 2026-12-13). Its claws move
+ * 8 mm in all, so from one step to the next they move at most 3.3 mm from 10 m on, 1.7 mm from 4 m on
+ * and 1.1 mm closer, each held for a tenth to a third of a second. A head's shape takes 16.5 MB.
+ */
+export const RIDE_STEPS = [8, 16, 24];
 
 /**
  * The victim's struggle under the latch (struggle.ts, the user, 2026-12-12: not frozen with his arms

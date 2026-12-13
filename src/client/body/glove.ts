@@ -145,48 +145,19 @@ export const hand = (
   // to frame, and every frame built the hand again.
   [curl, point, push, cup, little] = [curl, point, push, cup, little].map(tidy);
   to &&= to.map(tidy) as Vec3;
-  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${grow} ${spread} ${hook} ${little} ${kote}`;
-  let m = BUILT.get(key);
-  if (!m) {
-    if (BUILT.size >= KEPT) {
-      BUILT.clear();
-    }
-    BUILT.set(
-      key,
-      (m = shape(
-        curl,
-        tint,
-        point,
-        push,
-        to,
-        bare,
-        cup,
-        lite,
-        lights,
-        claws,
-        spread,
-        hook,
-        little,
-        kote,
-      )),
-    );
-    // Grown about the wrist, the origin here: the claws' from the wrist's cuff on.
-    for (let i = 0; grow != 1 && i < m.length; i += 10) {
-      const t = claws ? Math.min(Math.hypot(m[i], m[i + 1], m[i + 2]) / GROW_REACH, 1) : 1;
-      const g = 1 + (grow - 1) * t * t * (3 - 2 * t);
-      m[i] *= g;
-      m[i + 1] *= g;
-      m[i + 2] *= g;
-    }
-    if (grow != 1) {
-      // Their roots with them (a man's hand is grown all over).
-      CLAWS.get(m)?.forEach(c => (c.at = c.at.map(v => v * grow) as Vec3));
-    }
-  }
+  // One of another size is a copy of the one of a man's size grown: the build is nearly all of the cost
+  // (4 ms, 2026-12-13), so hers costs next to nothing once his is built.
+  const key = `${claws} ${+lite} ${+lights} ${curl} ${point} ${push} ${to} ${cup} ${tint} ${bare} ${+(bare === tint)} ${spread} ${hook} ${little} ${kote}`;
+  const make = () =>
+    shape(curl, tint, point, push, to, bare, cup, lite, lights, claws, spread, hook, little, kote);
+  const { v: m, claws: nails } =
+    grow === 1
+      ? built(key, make)
+      : built(`${key} ${grow}`, () => grown(built(key, make), grow, !!claws));
   // Hand space (x toward the thumb, y the back, z toward the fingers), a point and a direction, to the world.
   // A growing talon is its full one drawn smaller about its root: no hand built for it.
   const size = TALON_STUB + (1 - TALON_STUB) * talon;
-  const claw = part || talon < 1 ? CLAWS.get(m) : undefined;
+  const claw = part || talon < 1 ? nails : undefined;
   let o = out.length;
   const dst = room(out, (m.length / 10) * STRIDE);
   let n = 0;
@@ -229,10 +200,48 @@ export const hand = (
 /** A number to a billionth. */
 const tidy = (x: number) => Math.round(x * 1e9) / 1e9;
 
+/** The hands built so far: a frame where only time moved builds none (the tests' eyes). */
+export let shaped = 0;
+
+/** The hand `key` in its own space, made by `make` the first time. */
+const built = (key: string, make: () => Built): Built => {
+  let m = BUILT.get(key);
+  if (!m) {
+    m = make();
+    shaped++;
+    if (BUILT.size >= KEPT) {
+      BUILT.clear();
+    }
+    BUILT.set(key, m);
+  }
+  return m;
+};
+
+/** A copy of the hand `from` grown `k` times about the wrist, the origin here: with `claws`, from the wrist's cuff on. */
+const grown = (from: Built, k: number, claws: boolean): Built => {
+  const v = from.v.slice();
+  for (let i = 0; i < v.length; i += 10) {
+    const t = claws ? Math.min(Math.hypot(v[i], v[i + 1], v[i + 2]) / GROW_REACH, 1) : 1;
+    const g = 1 + (k - 1) * t * t * (3 - 2 * t);
+    v[i] *= g;
+    v[i + 1] *= g;
+    v[i + 2] *= g;
+  }
+  // The claws' roots with them (a man's hand is grown all over).
+  return { v, claws: from.claws.map(c => ({ ...c, at: c.at.map(x => x * k) as Vec3 })) };
+};
+
+/**
+ * A hand built in its own space: ten numbers a vertex, and its claws in their order, the numbers from
+ * `from` to `to`, out of `at`.
+ */
+interface Built {
+  v: Float64Array;
+  claws: { from: number; to: number; at: Vec3 }[];
+}
+
 /** The hands built in their own space, by what they are made of; forgotten all at once past KEPT (a grip closing makes a new one a frame). */
-const BUILT = new Map<string, number[]>();
-/** A built hand's claws, in their order: the numbers of hand()'s array from `from` to `to`, out of `at`. */
-const CLAWS = new WeakMap<number[], { from: number; to: number; at: Vec3 }[]>();
+const BUILT = new Map<string, Built>();
 /** How far the tendon to the finger rooted at `at` across the hand stands out of its back at (x, z): a line from the middle of the wrist, fanning out to the knuckle and rising toward it. */
 const tendon = (x: number, z: number, at: number) => {
   const u = clamp(z / KNUCKLES);
@@ -259,7 +268,7 @@ const shape = (
   hook = 0,
   little = 0,
   kote?: number,
-): number[] => {
+): Built => {
   /** Finger i's phalanges (index to little): the index straightened by `point`, the little finger closed by `little`. */
   const bones = (i: number) =>
     i === 3 && little
@@ -279,7 +288,6 @@ const shape = (
   const wide = Math.min(1, Math.max(0, (spread - 1) / WIDE_SPREAD));
   const out: number[] = [];
   const grown: { from: number; to: number; at: Vec3 }[] = [];
-  CLAWS.set(out, grown);
   const [FS, CS] = lite ? [4, CUFF_NEAR] : [FINGER_SIDES, CUFF_SIDES];
   let paint = (_: number) => tint;
   let layer = -1;
@@ -578,7 +586,7 @@ const shape = (
   // No glove's shell, plate or strap on a near hand, nor on the xenomorph's bare one; a zombie keeps
   // his glove's.
   if (lite || (clawStyle && clawStyle !== 'talon')) {
-    return out;
+    return { v: Float64Array.from(out), claws: grown };
   }
   gear(
     put,
@@ -591,5 +599,5 @@ const shape = (
     l => (layer = l),
     kote,
   );
-  return out;
+  return { v: Float64Array.from(out), claws: grown };
 };

@@ -6,8 +6,10 @@ import type { PlayerState } from '../../../shared/types';
 import { STRIDE } from '../../mesh';
 import { MODE } from '../../../shared/types';
 import { kindOf, setKin, zombieOf } from './kin';
-import { HUNTER_FIT } from './data';
+import { expand } from '../../render/store';
+import { BARE_FIT, HUNTER_FIT } from './data';
 import { crawler, headOf } from './model';
+import { rider } from './rider';
 import { GLORY_TICKS } from '../../../shared/constants/health';
 
 const at = (x: number, z: number, yaw = 0): PlayerState =>
@@ -53,7 +55,11 @@ describe('the latch round the head the rig posed', () => {
       [0, 0, 0, 1],
     ];
     const p = { ...at(1, 1.8), lock: Math.round(GLORY_TICKS * (1 - t)) };
-    crawler(v, p, 2, { eye: [1, 1.6, 2], yaw: 0, pitch: 0, joint }, ride);
+    if (ride) {
+      expand(v, rider(2, ...joint, BARE_FIT, t));
+    } else {
+      crawler(v, p, 2, { eye: [1, 1.6, 2], yaw: 0, pitch: 0, joint });
+    }
     // In the head joint's frame: [right, up, back].
     return Array.from({ length: v.length / STRIDE }, (_, i) => [
       v[i * STRIDE] - 1,
@@ -110,7 +116,7 @@ describe('the size of the crawler', () => {
     for (let i = 0; i < 40; i++) {
       const v: number[] = [];
       // 9 m/s at 60 frames a second.
-      crawler(v, { ...at(0, -0.15 * i), id: 47 }, 1, undefined, false, i / 60);
+      crawler(v, { ...at(0, -0.15 * i), id: 47 }, 1, undefined, i / 60);
       for (let k = 0; i > 3 && k < v.length; k += STRIDE) {
         if (v[k + 1] < 0.004 && last[k + 1] < 0.004) {
           bearing++;

@@ -6,7 +6,7 @@
 // it from outside too (play/victim/death.ts). A zombie carries one so, breathing.
 import { GLORY_TICKS } from '../../../shared/constants/health';
 import { TICK_HZ } from '../../../shared/constants/core';
-import { MOTTLED, STRIDE, capsule, dress } from '../../mesh';
+import { MOTTLED, STRIDE, capsule, cross, dot, dress, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { turn } from '../../rig';
 import type { Quat } from '../../rig';
@@ -116,8 +116,14 @@ const frame = (head: Head) => {
     O[i] = head.eye[i] - X[i] * FACE_EYE[0] - Y[i] * FACE_EYE[1] - Z[i] * FACE_EYE[2];
   }
 };
-const world = (p: Vec3): Vec3 =>
-  [0, 1, 2].map(i => O[i] + K * X[i] * p[0] + KY * Y[i] * p[1] + KZ * Z[i] * p[2]) as Vec3;
+const world = ([x, y, z]: Vec3): Vec3 => {
+  const [kx, ky, kz] = [K * x, KY * y, KZ * z];
+  return [
+    O[0] + X[0] * kx + Y[0] * ky + Z[0] * kz,
+    O[1] + X[1] * kx + Y[1] * ky + Z[1] * kz,
+    O[2] + X[2] * kx + Y[2] * ky + Z[2] * kz,
+  ];
+};
 
 /** The middle of the row bare() last read, its z. */
 let midZ = 0;
@@ -138,50 +144,35 @@ const bare = (a: number, y: number): Vec3 => {
   return [at(1) * Math.sin(a), at(0), midZ - c * at(c > 0 ? 2 : 3)];
 };
 const EPS = 0.004;
-/**
- * The point `lift` off the skin at [a, y] (bare()) and `out` metres further ahead; writes into `n`
- * the skin's outward normal there, into `ea` and `ey` its slopes round and up.
- */
-const surf = (
-  a: number,
-  y: number,
-  lift: number,
-  out: number,
-  n: Vec3,
-  ea?: Vec3,
-  ey?: Vec3,
-): Vec3 => {
-  const p = bare(a, y);
-  const cz = midZ;
-  const [a0, a1, y0, y1] = [bare(a - EPS, y), bare(a + EPS, y), bare(a, y - EPS), bare(a, y + EPS)];
-  const ta = [0, 1, 2].map(i => a1[i] - a0[i]);
-  const ty = [0, 1, 2].map(i => y1[i] - y0[i]);
-  const m = [
-    ty[1] * ta[2] - ty[2] * ta[1],
-    ty[2] * ta[0] - ty[0] * ta[2],
-    ty[0] * ta[1] - ty[1] * ta[0],
-  ];
-  const l = Math.hypot(...m) || 1;
-  const sign = m[0] * p[0] + m[2] * (p[2] - cz) + m[1] * (p[1] - FIT.rows[MID_ROW][0]) < 0 ? -1 : 1;
-  for (let i = 0; i < 3; i++) {
-    n[i] = (sign * m[i]) / l;
-  }
-  if (ea && ey) {
-    const [la, ly] = [Math.hypot(...ta) || 1, Math.hypot(...ty) || 1];
-    for (let i = 0; i < 3; i++) {
-      [ea[i], ey[i]] = [ta[i] / la, ty[i] / ly];
-    }
-  }
-  return [0, 1, 2].map(i => p[i] + n[i] * lift * FIT.size - (i === 2 ? out : 0)) as Vec3;
-};
-
-const [N, EA, EY]: Vec3[] = [
-  [0, 0, 0],
-  [0, 0, 0],
-  [0, 0, 0],
-];
 /** The row whose height the normals turn out from, the face's middle. */
 const MID_ROW = 6;
+
+/** The skin at one point: the point, its outward normal, its slopes round and up. */
+type Skin = [p: Vec3, n: Vec3, ea: Vec3, ey: Vec3];
+
+/** The skin at [a, y] (bare()), its slopes by differences. */
+const skin = (a: number, y: number): Skin => {
+  const p = bare(a, y);
+  const cz = midZ;
+  const ta = sub(bare(a + EPS, y), bare(a - EPS, y));
+  const ty = sub(bare(a, y + EPS), bare(a, y - EPS));
+  const n = cross(ty, ta);
+  const from: Vec3 = [p[0], p[1] - FIT.rows[MID_ROW][0], p[2] - cz];
+  return [p, unit(dot(n, from) < 0 ? cross(ta, ty) : n), unit(ta), unit(ty)];
+};
+
+/** The point `lift` off the skin `s`, `out` metres further ahead, in the world. */
+const off = ([p, n]: Skin, lift: number, out: number): Vec3 => {
+  const k = lift * FIT.size;
+  return world([p[0] + n[0] * k, p[1] + n[1] * k, p[2] + n[2] * k - out]);
+};
+
+/**
+ * The skin under each vertex of a segment, by the head's shape, then by the segment: neither the
+ * squeeze nor the head's moves change it, and its slopes are nearly all of the cost. Eight zombies'
+ * riders took 8.6 ms a frame when they were taken anew (2026-12-13).
+ */
+const beds = new Map<Fit, Map<string, Skin[]>>();
 
 /**
  * Lays one of its segments over the face: the ball of `detail` round the band `half` radians round
@@ -205,35 +196,33 @@ const lay = (
   const ball = ballOf(detail);
   const a = room(v, ball.length);
   let at = v.length;
+  const laid = beds.get(FIT) ?? new Map<string, Skin[]>();
+  beds.set(FIT, laid);
+  const key = `${detail} ${half} ${mid} ${h}`;
+  const bed = laid.get(key) ?? [];
+  laid.set(key, bed);
   // The back's slope round the face and up it, its belly facing in.
   const [ka, kb] = [dome / (half * 0.09), dome / h];
-  for (let i = 0; i < ball.length; i += STRIDE) {
-    const [x, y, z, m, n, w] = [
-      ball[i],
-      ball[i + 1],
-      ball[i + 2],
-      ball[i + 3],
-      ball[i + 4],
-      ball[i + 5],
-    ];
+  for (let i = 0, k = 0; i < ball.length; i += STRIDE, k++) {
+    const s = (bed[k] ??= skin(ball[i] * half, mid + ball[i + 1] * h));
     // Its back ahead (-z), its belly against the face.
-    const up = -z;
-    const p = world(surf(x * half, mid + y * h, up > 0 ? base + dome * up : under, out, N, EA, EY));
-    const loc =
-      up > 0
-        ? [0, 1, 2].map(j => EA[j] * m * ka + EY[j] * n * kb - N[j] * w)
-        : [-N[0], -N[1], -N[2]];
-    const l = Math.hypot(...loc) || 1;
-    a[at++] = p[0];
-    a[at++] = p[1];
-    a[at++] = p[2];
+    const up = -ball[i + 2];
+    const p = off(s, up > 0 ? base + dome * up : under, out);
+    const [, n, ea, ey] = s;
+    const [ma, mb, w] = up > 0 ? [ball[i + 3] * ka, ball[i + 4] * kb, ball[i + 5]] : [0, 0, 1];
+    const lx = ea[0] * ma + ey[0] * mb - n[0] * w;
+    const ly = ea[1] * ma + ey[1] * mb - n[1] * w;
+    const lz = ea[2] * ma + ey[2] * mb - n[2] * w;
+    const l = Math.sqrt(lx * lx + ly * ly + lz * lz) || 1;
     for (let j = 0; j < 3; j++) {
-      a[at++] = (X[j] * loc[0] + Y[j] * loc[1] + Z[j] * loc[2]) / l;
+      a[at + j] = p[j];
+      a[at + 3 + j] = (X[j] * lx + Y[j] * ly + Z[j] * lz) / l;
     }
-    a[at++] = ball[i + 6] * rgb[0];
-    a[at++] = ball[i + 7] * rgb[1];
-    a[at++] = wet ? MOTTLED : ball[i + 8];
-    a[at++] = ball[i + 9] * rgb[2];
+    a[at + 6] = rgb[0];
+    a[at + 7] = rgb[1];
+    a[at + 8] = wet ? MOTTLED : -1;
+    a[at + 9] = rgb[2];
+    at += STRIDE;
   }
   v.length = at;
 };
@@ -295,21 +284,21 @@ export const grip = (
         LEG_LIFT[j] +
         open * OPEN_LIFT * f * (j === LEG_AT.length - 1 ? 0.7 : 1) +
         (j === 2 ? 0.012 * q : 0);
-      return world(surf(x * (a0 + (a1 - a0) * g), b0 + (b1 - b0) * g, lift, out, N));
+      return off(skin(x * (a0 + (a1 - a0) * g), b0 + (b1 - b0) * g), lift, out);
     });
     limb(v, thin, joints, FACE_LEG_R, K * FIT.size, FLESH, ribs, SWELL, FACE_HOOK, SINEW);
   }
   // Its tail over the crown and down the back of the skull, laid there after the front legs.
   const w = ride ? 1 : s < GRIP_SLAM ? 0 : settle(clamp((s - GRIP_SLAM - 0.1) / GRIP_CLOSE));
   const tail = FACE_TAIL.map(([a, y, lift]) =>
-    world(surf(a * Math.max(0.1, w), y, lift + (1 - Math.min(1, w)) * 0.04, out, N)),
+    off(skin(a * Math.max(0.1, w), y), lift + (1 - Math.min(1, w)) * 0.04, out),
   );
   limb(v, lod, tail, TAIL_RS, K * FIT.size, FLESH, lod ? PLATE : undefined);
   // It lands at its size in the leap and draws in to the head's, about its belly on the face.
   const landed = clamp(s / LAND_S);
   if (landed < 1) {
     const k = HUSK_K + (1 - HUSK_K) * landed * landed * (3 - 2 * landed);
-    const mid = world(surf(0, FACE_SEGS[1][0], 0, out, N));
+    const mid = off(skin(0, FACE_SEGS[1][0]), 0, out);
     const a = room(v, 0);
     for (let i = from; i < v.length; i += STRIDE) {
       for (let j = 0; j < 3; j++) {

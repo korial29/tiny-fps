@@ -449,6 +449,12 @@ filter, before sharing the armour).
   curl. Her first beheading, close level, in Node: the kill frame about 4 ms to 1 ms, the five
   frames after it about 4 ms to 0.5 ms each. The load steps' total did not change (about 1.9 s in
   Node).
+- **Survival's rider and talons are built at load** (2026-12-13). The crawler on a zombie's head was
+  laid on the skull anew each frame for its breathing, 1 ms a zombie: each of the breath's `RIDE_STEPS`
+  is now a piece of the store, placed by the head (`survival/crawler/rider.ts`), and the latch's grip
+  keeps the skin's slopes under it (`grip.ts`). `survival/warm.ts` also closes the dying man's hands
+  and the zombie's talons through each step of their curl, which cost the latch and the rise 2 to 4 ms
+  a frame. `survival/warm.test.ts` plays a rise and fails on any hand or piece it builds.
 
 ### Its chitin (2026-11-17)
 

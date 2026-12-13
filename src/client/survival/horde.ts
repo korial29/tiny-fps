@@ -8,6 +8,7 @@ import type { World } from '../../shared/world';
 import type { Solved } from '../body/types';
 import type { Vec3 } from '../mesh';
 import { CLOSE, NEAR } from '../render/constants';
+import type { Draw } from '../render/store';
 import { JOINT } from '../rig';
 import type { Quat } from '../rig';
 import type { Runner } from '../soldier/types';
@@ -15,16 +16,16 @@ import type { Out } from '../verts';
 import { arms } from '../weapons/kit';
 import { createBursts } from './burst/burst';
 import { createSplashes } from './burst/splash';
-import { HELMET_FIT, HUNTER_FIT } from './crawler/data';
 import type { Fit } from './crawler/data';
 import { kindOf } from './crawler/kin';
 import { crawler, headOf } from './crawler/model';
+import { fitOf, rider } from './crawler/rider';
 import { takenBy } from './rise/taken';
 
 export const createHorde = (world: World) => {
   const [bursts, splashes] = [createBursts(), createSplashes()];
   /** Each head as the rig posed it this frame, and the crawlers latched on one: drawn after the crowd, on the head their victim's body has (grip.ts). */
-  const heads = new Map<number, [Vec3, Quat, Fit | undefined]>();
+  const heads = new Map<number, [Vec3, Quat, Fit]>();
   const latched: [PlayerState, PlayerState, number][] = [];
   let crowd: readonly PlayerState[] = [];
   let self: PlayerState | undefined;
@@ -72,29 +73,30 @@ export const createHorde = (world: World) => {
       if (prey) {
         latched.push([mine ? { ...p, lock: self!.lock } : p, prey, lodOf(p)]);
       } else {
-        crawler(v, p, lodOf(p), undefined, false, performance.now() / 1000);
+        crawler(v, p, lodOf(p), undefined, performance.now() / 1000);
       }
       return true;
     },
 
-    /** After the runner `r` of `p` is drawn, posed as `s`: the crawler on its head, if it wears one. */
-    wears(v: Out, p: PlayerState, s: Solved | undefined, r: Runner): void {
+    /**
+     * After the runner `r` of `p` is drawn, posed as `s`: the crawler on its head, if it wears one,
+     * into the frame's `pieces`.
+     */
+    wears(p: PlayerState, s: Solved | undefined, r: Runner, pieces: Draw[]): void {
       if (s) {
         // The Hunter's own bones are his stature's (hunterAt, soldier/hunter.ts, through the weapons' chunk), his turns the rig's.
         const role = r.look?.role;
         const hunter = role === ROLE.HUNTER;
         const at = hunter ? arms.hunterAt[JOINT.HEAD] : s.pos[JOINT.HEAD];
-        const helmet = world.def.helmets && role !== ROLE.NINJA && role !== ROLE.XENO;
-        heads.set(p.id, [
-          [...at],
-          s.rot[JOINT.HEAD],
-          hunter ? HUNTER_FIT : helmet ? HELMET_FIT : undefined,
-        ]);
+        heads.set(p.id, [[...at], s.rot[JOINT.HEAD], fitOf(role, !!world.def.helmets)]);
       }
       if (kindOf(p.id) === KIND.ZOMBIE ? !p.down : p.down && r.empty) {
         // Its crawler seated on its head, holding it as it held the man's face: on the body it
         // killed too, from the kill to the rise (the user, 2026-12-13: he watches it all).
-        crawler(v, p, lodOf(p), headAt(p), true, performance.now() / 1000);
+        const head = heads.get(p.id);
+        if (head) {
+          pieces.push(rider(lodOf(p), ...head, performance.now() / 1000));
+        }
       }
     },
 
@@ -103,7 +105,7 @@ export const createHorde = (world: World) => {
       splashes.update(step);
       bursts.frame(crowd, heads, at => splashes.burst(at, world));
       for (const [p, prey, lod] of latched) {
-        crawler(v, p, lod, headAt(prey), false, performance.now() / 1000);
+        crawler(v, p, lod, headAt(prey), performance.now() / 1000);
       }
     },
 

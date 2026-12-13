@@ -128,31 +128,21 @@ const body = (v: Out, lod: number, F: Frame, phase: number, flying: boolean) => 
 
 /**
  * Draws the crawler into `v`: on the ground at `p`, facing its yaw; latched, on the head `held`
- * (grip.ts: the victim's face); `ride` set, on the head of the zombie `p`. `lod`
- * 0 to 2, `now` seconds.
+ * (grip.ts: the victim's face). `lod` 0 to 2, `now` seconds. A zombie's is rider.ts's.
  */
-export const crawler = (
-  v: Out,
-  p: PlayerState,
-  lod: number,
-  held?: Head,
-  ride = false,
-  now = 0,
-) => {
+export const crawler = (v: Out, p: PlayerState, lod: number, held?: Head, now = 0) => {
   if (held) {
-    // Latched on a face, or seated on a zombie's head: the same hold round it, breathing there.
-    grip(v, lod, held, gripOf(p.lock ?? 0), now, ride);
+    grip(v, lod, held, gripOf(p.lock ?? 0), now);
     return;
   }
   const [r, u, f] = basis(p.yaw, 0);
-  const flying = !ride && p.mode === MODE.AIR;
-  const { phase, go } = ride ? { phase: 0, go: 0 } : stride(p, now);
+  const flying = p.mode === MODE.AIR;
+  const { phase, go } = stride(p, now);
   const turn = 2 * Math.PI * phase;
-  const size = ride ? 1 : HUSK_K;
-  // On a zombie's head with no head given, on top of it; else over its feet, bobbing with the step.
+  const size = HUSK_K;
+  // Over its feet, bobbing with the step.
   const bob = flying ? 0 : BOB * go * Math.sin(2 * turn);
-  const base = ride ? p.y + eyeHeight(p) + 0.18 : p.y;
-  const F: Frame = { o: [p.x, base + (HUSK_H + bob) * size, p.z], r, u, f, k: size };
+  const F: Frame = { o: [p.x, p.y + (HUSK_H + bob) * size, p.z], r, u, f, k: size };
   body(v, lod, F, turn, flying);
   // Thin: a level coarser than the body; far off thicker, and their joints' rings only close.
   const thin = Math.max(0, lod - 1);

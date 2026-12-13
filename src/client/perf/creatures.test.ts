@@ -6,6 +6,7 @@ import { KIND } from '../../shared/survival/crawler/data';
 import type { PlayerState } from '../../shared/types';
 import { build } from '../../shared/world';
 import { STRIDE } from '../mesh';
+import type { Draw } from '../render/store';
 import { animate } from '../soldier/animate';
 import { soldier } from '../soldier/draw';
 import type { Runner } from '../soldier/types';
@@ -63,8 +64,10 @@ describe('creature vertices', () => {
       const v = new Verts();
       horde.begin([ME], undefined, [0, 1.6, AWAY[lod]]);
       const s = soldier(v, r, [0.1, 0.8, 0.2], lod, true, true);
-      horde.wears(v, ME, s, r);
-      const got = v.length / STRIDE;
+      const pieces: Draw[] = [];
+      horde.wears(ME, s, r, pieces);
+      // Its rider is a piece kept on the GPU (survival/crawler/rider.ts).
+      const got = v.length / STRIDE + pieces.reduce((n, d) => n + d.m.count, 0);
       const want = ZOMBIES[name][lod];
       expect.soft(got, `zombie ${name} at level ${lod}: ${want} -> ${got}; ${hint}`).toBe(want);
     }

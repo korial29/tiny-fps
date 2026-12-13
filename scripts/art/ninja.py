@@ -19,7 +19,7 @@ HOOD = 'h0 h1 h2 h3 h4 h5 h6'
 PLATE = 'p0 p1 p2 p3 p4 p5'
 
 
-def draw():
+def draw(backdrop=True):
     p = Pic(PAL, [HOOD, PLATE, 's0 s1 s2 s3 s4', 'n0 n1 n2 n3 n4'])
     # Night, a great moon behind his head.
     p.grad(ALL, 'n0 n1 n2 n3 n4', (0, 0), (0, 56), dither=0.9)
@@ -31,6 +31,8 @@ def draw():
     for x0, y0, x1, y1 in ((15, 12, 18, 16), (47, 20, 49, 23), (18, 22, 19, 24), (46, 6, 48, 8)):
         p.fill(ell(x0, y0, x1, y1), 'q0')
 
+    if not backdrop:
+        p.g.clear()  # the figure alone (modes.py)
     cap = capture('ninja', 230, 50, 600)
     # Not the sky left along the hood's edge by the cut-out.
     body = {q for q, c in cap.items() if c[2] < 70 or q[1] > 14}

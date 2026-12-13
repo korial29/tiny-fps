@@ -778,7 +778,7 @@ when `tinyFps()` gets `cast: true` (the demo always, but with `?cast=0`): the
 whole page, a tile per class the map offers on the left (a few words, `TRAITS`,
 and a hand-drawn pixel-art portrait of each, the user, 2026-11-26: 64 × 64,
 head, shoulders and chest in a fighting pose, `hud/cast-art.ts` loaded on demand and
-drawn pixelated; drawn in `scripts/art/`, whose `export.py` writes it), a live
+drawn pixelated; drawn in `scripts/art/`, whose `export.py` writes it; `scripts/art/modes.py` writes `demo/mode-art.ts`, the title page's three game mode pictures), a live
 picture of the whole runner in the middle (a third of the width; the tile shows
 the class's name, which is the picture's aria-label), and a description panel
 beside it (the user, 2026-12-12): body, skin and haircut on top, then plain

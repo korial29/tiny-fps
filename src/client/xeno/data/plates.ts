@@ -1,27 +1,8 @@
 // The xenomorph's plates of bone as numbers (plates.ts lays them, plate.ts shapes them), after a
-// reference sculpt (the user, 2026-12-08: big bony shoulder plates rising to a point behind, a
-// blade down the back of each forearm, bone hanging over the hips): metres in each joint's frame,
+// reference sculpt (the user, 2026-12-08: big bony shoulder plates rising to a point behind,
+// bone hanging over the hips; the forearms' blades gone on 2026-12-13, the user): metres in each joint's frame,
 // the right side's (x out), unless said.
 import type { Vec3 } from '../../mesh';
-
-/**
- * A forearm's blade, on the forearm joint (the elbow at the origin, the wrist down y, its back +z):
- * a shell along the back of the forearm from the wrist to the elbow, wrapping round it, ending in a
- * spur up past the elbow.
- */
-export const BLADE: Vec3[] = [
-  [0, -0.235, 0.03],
-  [0, -0.18, 0.046],
-  [0, -0.1, 0.058],
-  [0, -0.03, 0.064],
-  [0, 0.03, 0.074],
-  [0, 0.1, 0.11],
-];
-// Broad (2026-12-08, second pass: a fin a player sees from the side), in the ribs' lighter
-// chitin (plates.ts); its inner edge sunk in the forearm.
-export const BLADE_W = [0, 0.026, 0.036, 0.04, 0.022, 0];
-export const BLADE_H = [0.003, 0.005, 0.006, 0.006, 0.0045, 0.002];
-export const BLADE_CUP = 0.08;
 
 /**
  * The plates down each thigh (onThigh()): [round from its front, radians, outward; from and to,

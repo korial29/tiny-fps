@@ -1081,11 +1081,7 @@ shoulder, a trapezius up to the neck, long faceted bands grooved down the
 upper arm and the forearm on 16 and 32 sides near and close, a plain mass
 far), a short spur rising out of each shoulder's top-back on the chest joint
 (`peaks()` in `xeno/peak.ts`, so it stays up and back on all fours); spurs out of the elbows and the heels (`elbow()`, `heel()`);
-tendons down the shins (`sinews()`); ribbed windows (`windows()`, the user's
-pictures, 2026-11-17: a ribbed tube sunk in the limb between two bony cords,
-dark, `DIM` and `CORD`, the tubes' shade in their green for the shader), one on
-the outside of each thigh near the knee (`thigh()`, `WINDOWS`) and one on the
-outer face of each forearm (`forearm()`), and ribbed tubes on the pelvis
+tendons down the shins (`sinews()`); ribbed tubes on the pelvis
 (`hips()`: a V down the groin stopping over the hip's crease, one round each
 socket); its feet, a long bone from the ankle to `FOOT_TIP` (`metatarsal()`, 25
 cm against the rig's 14) arched along its top over pads at the heel and the

@@ -38,6 +38,7 @@ import { FOLDS, HOSES, GUMS } from './data/mouth';
 import { CLAW, CLAW_TIP } from './data/body';
 import { DARK, SHELL, TEETH } from './data/head';
 import { partsOf } from './parts';
+import { PART } from './data/parts';
 import { HOOKED } from './data/tail';
 
 const ID: Quat = [0, 0, 0, 1];
@@ -182,6 +183,18 @@ describe('its pieces', () => {
     expect(HOSES.count[3] * HOSES.r).toBeGreaterThanOrEqual(6 * 0.0135 * 0.95);
     expect(PIPES.count * PIPE_R).toBeGreaterThanOrEqual(6 * 0.011 * 0.95);
     expect(FOLDS.reduce((sum, f) => sum + f[3], 0)).toBeGreaterThanOrEqual(0.034);
+  });
+
+  it('keeps its forearms bare but for the elbow’s spur and tube (the user, 2026-12-13)', () => {
+    for (const lod of [0, 1, 3]) {
+      expect(partsOf(lod).some(p => p.key.startsWith('xeno forearm'))).toBe(false);
+      const [part, spur] = [partsOf(lod)[PART.ELBOW], [] as number[]];
+      const v: number[] = [];
+      part.make(v, O, ID);
+      elbow(spur, O, ID, lod);
+      expect(v.length).toBe(spur.length);
+      expect(partsOf(lod)[PART.TOES_R].key).toBe(`xeno toes ${lod} 1`);
+    }
   });
 
   it('wears one colour, its dome darker (the user, 2026-12-13)', () => {

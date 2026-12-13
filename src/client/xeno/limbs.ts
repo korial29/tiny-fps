@@ -4,7 +4,7 @@ import { XENO_FORE, XENO_SHIN } from '../rig';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
 import { smooth } from './common';
-import { strand, tubed, windows } from './body';
+import { strand, tubed } from './body';
 import { ELBOW_SPUR, HEEL_SPUR, HEEL_SPUR_AT, HEEL_SPUR_WAY, TENDON } from './data/limbs';
 import { CHITIN_X, SIDES } from './data/common';
 
@@ -129,26 +129,6 @@ export const elbow = (out: Out, at: Vec3, q: Quat, lod: number) => {
     );
   }
 };
-/**
- * A forearm's window (the user's picture, 2026-11-17: only on the forearm's visible face), on the
- * forearm joint of side `s` (1 the right): one down its outside, elbow to wrist (the man's 26 cm
- * times XENO_FORE, its own skeleton's, the user 2026-12-08), a little
- * sunk in the skin's rough shape so no gap shows (a little clipping is fine).
- */
-export const forearm = (out: Out, at: Vec3, q: Quat, lod: number, s: number) =>
-  windows(
-    out,
-    at,
-    q,
-    lod,
-    [[-0.7, 0.14, 0.86, 0.014]],
-    (t, a, off) => [
-      s * (0.032 - 0.009 * t + off) * Math.cos(a),
-      -0.26 * XENO_FORE * t,
-      (0.036 - 0.009 * t + off) * Math.sin(a),
-    ],
-    0.034,
-  );
 // Longer, out of the back of the ankle (the user, 2026-12-08, after a reference sculpt: 0.09 before),
 // lower on it since the tenth pass (HEEL_SPUR_AT).
 export const heel = (out: Out, at: Vec3, q: Quat, lod: number) =>

@@ -27,15 +27,6 @@ export const THIGH = 0.44;
 export const THIGH_SKIN = [0.043, 0.053, 0.058, 0.072];
 
 /**
- * The windows in a thigh (the user's picture, 2026-11-17): [round the thigh from its front, radians,
- * outward; from and to, as shares of its length; the ribbed tube's radius]. One, on the outside of
- * its front (the user, 2026-11-17: only the one on the side).
- */
-// None on the seventh pass (the coordinator, 2026-12-08, after the reference: its framed slit read
-// as an armour panel; the muscle's ridges, THIGH_BANDS in plates.ts, took its place).
-export const WINDOWS: number[][] = [];
-
-/**
  * The rib cage's arch by height (the user, 2026-11-16: tighter, more of them, higher up on the
  * pecs; a row every 3 cm, the top ones over the pecs only across the front, clear of the armpits):
  * [height at the back, half width, half depth]. Tapering to the waist (the coordinator's third

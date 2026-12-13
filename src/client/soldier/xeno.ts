@@ -49,16 +49,12 @@ export const chitin = (
         s.rot[toe],
       );
       if (lod) {
-        // The windows in its thigh, on the joint over the shin's.
+        // Its thigh's plates and knee spur, on the joint over the shin's.
         put(part[side ? PART.THIGH_R : PART.THIGH_L], s.pos[shin - 1], s.rot[shin - 1]);
       }
     }
     if (!off(lost, LIMB.ARM_L + side)) {
       put(part[PART.ELBOW], s.pos[arm + 1], s.rot[arm + 1]);
-      if (lod) {
-        // The window down the outside of its forearm.
-        put(part[side ? PART.FOREARM_R : PART.FOREARM_L], s.pos[arm + 1], s.rot[arm + 1]);
-      }
     }
   }
   put(part[PART.CHEST], s.pos[J.CHEST], s.rot[J.CHEST]);

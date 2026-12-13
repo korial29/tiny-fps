@@ -1,10 +1,9 @@
 // The xenomorph's plates of bone laid on its joints (the user, 2026-12-08, after a reference
-// sculpt): a blade down the back of each forearm ending in a spur past the elbow, plates down the thighs and one over the front of the
-// pelvis. Numbers in data/plates.ts.
+// sculpt): plates down the thighs and one over the front of the pelvis. Numbers in data/plates.ts.
 
 import { sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { JOINT as J, REST, XENO_FORE } from '../rig';
+import { JOINT as J, REST } from '../rig';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
 import { onThigh, strand } from './body';
@@ -15,10 +14,6 @@ import { THIGH } from './data/body';
 import { LEG_X } from '../skin/xeno';
 import { curve, eased, plate, square, tangent } from './plate';
 import {
-  BLADE,
-  BLADE_CUP,
-  BLADE_H,
-  BLADE_W,
   LOIN,
   LOIN_H,
   LOIN_W,
@@ -32,30 +27,8 @@ import {
 } from './data/plates';
 
 /** Rows along a plate and points round it at each level of detail (far, near, own body, close). */
-// Far, the blades are not drawn (too thin to see): the far body stays under 11 000 vertices.
 const ROWS = [3, 12, 12, 18];
 const ROUND = [4, 8, 8, 12];
-
-/** BLADE down its own longer forearm (XENO_FORE, the user 2026-12-08), the spur past the elbow as it was. */
-const LONG = BLADE.map(([x, y, z]): Vec3 => [x, y < 0 ? y * XENO_FORE : y, z]);
-
-/** A forearm's blade (BLADE) on its forearm joint: the same on both sides, a fin down the middle of its back. */
-export const blade = (out: Out, at: Vec3, q: Quat, lod: number) =>
-  lod &&
-  plate(
-    out,
-    at,
-    q,
-    t => {
-      // A fin standing out of the back of the forearm: across its face backward, its face to the side.
-      const way = tangent(LONG, t);
-      const back = square(way, [1, 0, 0], [0, 0, 1]);
-      return [curve(LONG, t), back, [1, 0, 0], eased(BLADE_W, t), eased(BLADE_H, t), BLADE_CUP];
-    },
-    ROWS[lod],
-    ROUND[lod],
-    CHITIN_X,
-  );
 
 /** The thigh joint's rest height, metres: the man's pelvis less its offset (LEG_X's rings are at heights). */
 const HIP_Y = REST[J.PELVIS][1] + REST[J.THIGH_R][1];

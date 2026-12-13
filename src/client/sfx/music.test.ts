@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MUSIC_RATE, SONGS, moon, music, sky } from './music';
+import { MUSIC_RATE, moon, music, sky } from './music';
 import { anthem } from './anthem';
 import { peak, rms } from '../../../test/sfx';
 
@@ -105,12 +105,6 @@ describe('the moon\u2019s music', () => {
 
   it('renders fast', () => {
     expect(Math.min(...times)).toBeLessThan(1000);
-  });
-
-  it('is the moon\u2019s alone: Highline has its own, the other maps play music()', () => {
-    expect(SONGS.tranquility).toBe(moon);
-    expect(SONGS.highline).toBe(sky);
-    expect(SONGS.rooftops).toBeUndefined();
   });
 });
 

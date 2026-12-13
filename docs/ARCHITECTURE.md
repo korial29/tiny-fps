@@ -574,8 +574,8 @@ Key / `WorldDef` / Entry file (its pieces) / Client scenery (`WorldDef.scenery`,
   generators in `moon/rift.ts`, `moon/rocks.ts` and `moon/hall.ts`) / `'moon'`: the
   lazy chunk `src/client/moonscape/tranquility.ts` / no air, `moon()`: `MOON.md`
 - `landfall` / `BEACH` / `src/shared/beach.ts` (re-exports `beach/`) /
-  `'beach'`: the lazy chunk `src/client/landfall/landfall.ts` / `LANDFALL`, the default
-  `music()`: `BEACH.md`
+  `'beach'`: the lazy chunk `src/client/landfall/landfall.ts` / `LANDFALL`,
+  `tide()`: `BEACH.md`
 - `seraphfall` / `SERAPH` / `src/shared/seraph.ts` (re-exports `seraph/`) /
   `'seraph'`: a grey box so far, its brushes alone under the sky, no chunk /
   `SERAPHFALL`, `dirge()`: `SERAPH.md`

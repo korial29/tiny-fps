@@ -193,11 +193,12 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     }
     let [right, above] = [side, top];
     if (beat) {
-      const [up, nod, , rise] = beat;
+      const [up, nod, , rise, lean] = beat;
       const { at: off, nose, roll } = CRADLE;
       const was = unit(sub(to, butt));
       [0, 1, 2].forEach(i => {
-        butt[i] += up * (x[i] * off[0] + u[i] * off[1] + f[i] * off[2]) + rise * u[i];
+        const hold = s.pos[J.ARM_R][i] + x[i] * off[0] + u[i] * off[1] + f[i] * off[2];
+        butt[i] += lean * (hold - butt[i]) + rise * u[i];
       });
       const at = unit([0, 1, 2].map(i => x[i] * nose[0] + u[i] * nose[1] + f[i] * nose[2]) as Vec3);
       const line = unit([0, 1, 2].map(i => was[i] + (at[i] - was[i]) * up + nod * u[i]) as Vec3);
@@ -206,7 +207,8 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       const flat = unit(mix(side, x, Math.min(Math.max(up, 0), 1)));
       const s1 = unit(sub(flat, line.map(v => v * dot(flat, line)) as Vec3));
       const u1 = cross(s1, line);
-      const [c, n] = [Math.cos(roll * up), Math.sin(roll * up)];
+      const over = roll * lean;
+      const [c, n] = [Math.cos(over), Math.sin(over)];
       right = [0, 1, 2].map(i => s1[i] * c - u1[i] * n) as Vec3;
       above = [0, 1, 2].map(i => u1[i] * c + s1[i] * n) as Vec3;
     }
@@ -218,7 +220,19 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     const [at, ax] = hip
       ? shouldered(butt, to, x, u, kind, kind == 5 ? [0, 0, 0] : FLAK_PAD)
       : shouldered(butt, to, right, above, kind);
-    const q = lifted(pose, s, [at, ax], 1, kind);
+    const tuck = CRADLE.elbow;
+    const q = lifted(
+      pose,
+      s,
+      [at, ax],
+      1,
+      kind,
+      false,
+      beat && [
+        unit([0, 1, 2].map(i => x[i] * tuck[0] + u[i] * tuck[1] + f[i] * tuck[2]) as Vec3),
+        Math.min(Math.max(beat[4], 0), 1),
+      ],
+    );
     s = solve(q);
     // The flak shotgun's fore-end tips down with the barrels as it is broken open.
     const [fore, g, up] = foregrip(s.pos[J.HAND_R], s.rot[J.HAND_R], kind, swapOf(p));

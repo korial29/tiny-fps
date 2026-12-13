@@ -409,6 +409,8 @@ export const lifted = (
   kind = 0,
   /** The elbow keeps the side it hangs on as the arm starts up, and goes to the hold's with `k`. */
   hung = false,
+  /** Where the elbow goes instead, as a way from the arm's line, and how much of the way to it. */
+  elbow?: [Vec3, number],
 ): Pose => {
   const rot = pose.rot.slice();
   const q = { ...pose, rot };
@@ -425,6 +427,9 @@ export const lifted = (
     const [a, b] = [s.pos[J.ARM_R], s.pos[J.HAND_R]];
     const off = unit(sub(s.pos[J.FOREARM_R], mix(a, b, 0.5)));
     pole = mix(off, pole, k);
+  }
+  if (elbow) {
+    pole = mix(unit(pole), elbow[0], elbow[1]);
   }
   let arm = s;
   if (HIP_POLE[kind]) {

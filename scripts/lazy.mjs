@@ -14,6 +14,10 @@ const ENTRIES = ['client/index.ts', 'local/index.ts'];
 
 // The run-time imports a chunk's root shares with the entry on purpose, by root (paths from src/).
 const SHARED = {
+  'client/classes/classes.ts': [
+    // inv(), which the gait in the entry uses too: handed to survival's chunk (`kit.poses`).
+    'client/body/constants.ts',
+  ],
   'client/landfall/landfall.ts': [
     // The kit's hub, and the detail tiles the ground's shader (render/ground.ts) draws on every map.
     'client/mesh.ts',

@@ -5,17 +5,15 @@
 // elbows lock, gets a knee under it, rises with its trunk hanging and its head last, and staggers
 // into the zombie's own stance.
 import { RISE, RISE_PHASES } from '../../../shared/survival/crawler/data';
-import { inv } from '../../body/constants';
-import { hinged } from '../../body/wield';
-import { frame, limb } from '../../gait/maths';
+import { kit } from '../../classes/kit';
+import { arc, frame, limb } from '../../gait/maths';
 import { add, mix, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { MARGIN, RADII } from '../../ragdoll/footing';
 import { JOINT as J, PARENT, RESTS, axis, mul, slerp, solve, turn } from '../../rig';
 import type { Pose, Quat } from '../../rig';
 import type { Solved } from '../../body/types';
-import { drift, ring, swell } from '../../xeno/feast/flex';
-import { clamp, ease, wrap } from '../../xeno/feast/helpers';
+import { clamp } from '../../../shared/maths/clamp';
+import { ease } from '../../shape/ease';
 import {
   ACROSS,
   APART,
@@ -130,20 +128,24 @@ const rested = (
  */
 const fits = (from: Pose, e: number, v: number): Pose => {
   const last = SHAKE * 60;
-  const on = swell(e, 0, 6, last - 14, last);
+  const on = kit.poses.swell(e, 0, 6, last - 14, last);
   const rot = from.rot.slice();
   const bend = (j: number, q: Quat) => (rot[j] = mul(rot[j], q));
   const arch =
-    on * SPASMS.reduce((a, [at, n, k]) => a + k * swell(e, at, at + 5, at + 8, at + n), 0);
+    on *
+    SPASMS.reduce((a, [at, n, k]) => a + k * kit.poses.swell(e, at, at + 5, at + 8, at + n), 0);
   const s0 = solve(from);
   const belly = turn(s0.rot[J.PELVIS], [0, 0, -1]);
   bend(J.PELVIS, axis(X, -ARCH[2] * (ARCH[0] + ARCH[1]) * Math.max(0, belly[1]) * arch));
   bend(J.SPINE, axis(X, ARCH[0] * arch));
   bend(J.CHEST, axis(X, ARCH[1] * arch));
-  bend(J.NECK, axis(Z, on * LOLL[0] * 0.5 * drift(3 * e, v, 1)));
+  bend(J.NECK, axis(Z, on * LOLL[0] * 0.5 * kit.poses.drift(3 * e, v, 1)));
   bend(
     J.HEAD,
-    mul(axis(Z, on * LOLL[0] * drift(3 * e, v, 2)), axis(X, on * LOLL[1] * drift(4 * e, v, 3))),
+    mul(
+      axis(Z, on * LOLL[0] * kit.poses.drift(3 * e, v, 2)),
+      axis(X, on * LOLL[1] * kit.poses.drift(4 * e, v, 3)),
+    ),
   );
   const q = footed({ ...from, rot }, from, Math.min(1, e / FLOP));
   const [floor, flop] = [from.at[1], ease(clamp(e / FLOP))];
@@ -190,7 +192,10 @@ const off = (e: number, from: number, n: number): number => {
 const footed = (q: Pose, from: Pose, k: number): Pose => {
   const floor = from.at[1];
   const deep = (s: Solved, js: number[]) =>
-    Math.max(0, ...js.map(j => floor + (LEAST[j] ?? RADII[j] + MARGIN) - s.pos[j][1]));
+    Math.max(
+      0,
+      ...js.map(j => floor + (LEAST[j] ?? kit.poses.RADII[j] + kit.poses.MARGIN) - s.pos[j][1]),
+    );
   const p: Pose = { ...q, rot: q.rot.slice() };
   let s = solve(p);
   for (const root of LIMBS) {
@@ -218,8 +223,8 @@ const laidOn = (q: Pose, s: Solved, j: number, to: Vec3, pole: Vec3): Quat => {
   const rest = q.rest ?? RESTS[0];
   const [a, b] = [1, 2].map(i => Math.hypot(...rest[j + i]));
   const [r1, r2] = limb(s.pos[j], to, pole, a, b, j >= J.THIGH_L ? 1 : -1);
-  q.rot[j] = mul(inv(s.rot[PARENT[j]]), r1);
-  q.rot[j + 1] = mul(inv(r1), r2);
+  q.rot[j] = mul(kit.poses.inv(s.rot[PARENT[j]]), r1);
+  q.rot[j + 1] = mul(kit.poses.inv(r1), r2);
   return r2;
 };
 
@@ -242,9 +247,9 @@ const lying = (q: Quat): [number, number, number] => {
   const up = turn(q, Y);
   const head = Math.atan2(-up[0], -up[2]);
   const pitch = Math.acos(clamp((1 + up[1]) / 2) * 2 - 1);
-  const own = mul(inv(mul(axis(Y, head), axis(X, -pitch))), q);
+  const own = mul(kit.poses.inv(mul(axis(Y, head), axis(X, -pitch))), q);
   // Flat on its back is always -PI, never PI by a rounding: it would roll the other way at once.
-  return [head, pitch, wrap(2 * Math.atan2(own[1], own[3]) + 0.1) - 0.1];
+  return [head, pitch, arc(0, 2 * Math.atan2(own[1], own[3]) + 0.1) - 0.1];
 };
 
 const US = GETUP.map(k => k.u);
@@ -261,7 +266,7 @@ const getUp = (from: Pose, pose: Pose, u: number): Pose => {
   const [head, pitch, roll] = lying(s0.rot[J.PELVIS]);
   // It lies its head one way and looks another: it turns half of it as it rolls over, on the floor,
   // the rest as it stands up over its planted feet.
-  const half = head + wrap(-head) / 2;
+  const half = head + arc(0, -head) / 2;
   const on = GETUP[0].u;
   if (u >= on) {
     const p = planted(pose, half, u);
@@ -279,7 +284,9 @@ const getUp = (from: Pose, pose: Pose, u: number): Pose => {
   }
   const r: Pose = { ...q, hips: mix(from.hips, q.hips, over), rot };
   const trunk = solve(r);
-  const deep = [J.PELVIS, ...BACK].map(j => RADII[j] + MARGIN - trunk.pos[j][1]);
+  const deep = [J.PELVIS, ...BACK].map(
+    j => kit.poses.RADII[j] + kit.poses.MARGIN - trunk.pos[j][1],
+  );
   r.hips = add(r.hips, [0, Math.max(0, ...deep) * Math.min(1, u / 0.1), 0]);
   // Its feet along the floor, its knees bent as a man's are, its hands over it.
   const front = turn(rot[J.PELVIS], [0, 0, -1]);
@@ -319,7 +326,7 @@ const mixed = (a: number, b: number, t: number) => a + (b - a) * t;
 const pushed = (pose: Pose, half: number, u: number, raise = 0): Pose => {
   const s1 = solve(own(pose));
   const r0 = (pose.rest ?? RESTS[0])[0];
-  const way = through([0, STEPS_IN.left[0], GETUP[3].u], [half, half, half + wrap(-half)], u);
+  const way = through([0, STEPS_IN.left[0], GETUP[3].u], [half, half, half + arc(0, -half)], u);
   const [fwd, right] = [turn(axis(Y, half), [0, 0, -1]), turn(axis(Y, half), X)];
   const by = (o: Vec3, ahead: number, aside: number, up: number): Vec3 => [
     o[0] + fwd[0] * ahead + right[0] * aside,
@@ -336,7 +343,7 @@ const pushed = (pose: Pose, half: number, u: number, raise = 0): Pose => {
     0,
     key(k => k.y) + raise,
   );
-  const stagger = ring(u * 60, STAGGER.at * 60, (1 - STAGGER.at) * 60);
+  const stagger = kit.poses.ring(u * 60, STAGGER.at * 60, (1 - STAGGER.at) * 60);
   at[0] += STAGGER.side * stagger;
   at[2] -= STAGGER.on * Math.abs(stagger);
   const rot: Quat[] = pose.rot.map(() => [0, 0, 0, 1]);
@@ -359,8 +366,8 @@ const pushed = (pose: Pose, half: number, u: number, raise = 0): Pose => {
     const was = q.rot.slice(j, j + 3);
     const r2 = laidOn(q, s, j, to, pole);
     if (end) {
-      q.rot[j + 2] = mul(inv(r2), end);
-      hinged(q, j, pole);
+      q.rot[j + 2] = mul(kit.poses.inv(r2), end);
+      kit.poses.hinged(q, j, pole);
     }
     was.forEach((w, i) => (q.rot[j + i] = slerp(w, q.rot[j + i], k)));
   };
@@ -383,7 +390,7 @@ const pushed = (pose: Pose, half: number, u: number, raise = 0): Pose => {
       to[1] -= (solve(q).pos[leg + 3][1] - REST_AT.toe) * (1 - step);
     }
     lay(leg, to, mix(ahead, stance, end), undefined, 1);
-    const flat = mul(inv(solve(q).rot[leg + 1]), s1.rot[leg + 2]);
+    const flat = mul(kit.poses.inv(solve(q).rot[leg + 1]), s1.rot[leg + 2]);
     q.rot[leg + 2] = slerp(axis(X, TRAIL.ankle), flat, ease(clamp((step - 0.4) / 0.6)));
     q.rot[leg + 3] = slerp(axis(X, TRAIL.toes), pose.rot[leg + 3], step);
 

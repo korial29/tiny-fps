@@ -48,7 +48,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   // latch has its own camera, from its first frame to his respawn (victim/death.ts).
   const killer = driving ? undefined : killerOf(me, others, id => beast(id) || !!kindOf(id));
   const suffered = victimShot(me, killer);
-  const death = deathcam.frame(me, others, rd, dt);
+  const death = deathcam()?.frame(me, others, rd, dt);
   fx.outside = !!death;
   const kill: [[Vec3, Vec3], number] | undefined = death
     ? undefined

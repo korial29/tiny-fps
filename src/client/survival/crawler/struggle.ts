@@ -7,12 +7,10 @@ import { add, basis, cross, dot, mix, sub, unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { JOINT as J, axis, mul, solve, turn } from '../../rig';
 import type { Pose } from '../../rig';
-import { hinged } from '../../body/wield';
-import { spine } from '../../xeno/feast/back';
+import { kit } from '../../classes/kit';
+import { clamp } from '../../../shared/maths/clamp';
+import { ease } from '../../shape/ease';
 import type { Spine } from '../../xeno/feast/back';
-import { drift, ring, swell, tremble } from '../../xeno/feast/flex';
-import { clamp, ease, off, seized, X } from '../../xeno/feast/helpers';
-import { knelt } from '../../xeno/feast/prey';
 import {
   BUCKLE,
   CLUTCH_CURL,
@@ -38,7 +36,10 @@ import {
   YANK_TIRE,
 } from './data';
 
-const Y: Vec3 = [0, 1, 0];
+const [X, Y]: Vec3[] = [
+  [1, 0, 0],
+  [0, 1, 0],
+];
 
 /** How hard he pulls at tick `e`, 0 to 1: each yank of YANKS, quick in and slower out, weaker each time. */
 const yank = (e: number): number =>
@@ -46,7 +47,7 @@ const yank = (e: number): number =>
     (a, at, i) =>
       a +
       (1 - YANK_TIRE * i) *
-        swell(e, at, at + 0.3 * YANK_TICKS, at + 0.45 * YANK_TICKS, at + YANK_TICKS),
+        kit.poses.swell(e, at, at + 0.3 * YANK_TICKS, at + 0.45 * YANK_TICKS, at + YANK_TICKS),
     0,
   );
 
@@ -112,36 +113,45 @@ export const struggle = (
   const y = yank(e);
   const step = (sd: number): Vec3 => {
     const [x, z, h] = stumble(e, sd);
-    return off([0, 0, 0], r, f, x, z, h);
+    return kit.poses.off([0, 0, 0], r, f, x, z, h);
   };
-  const q = spine(pose, STRUGGLE_BACK as Spine, e, 1, {
-    breath: 0.04 * drift(e, v, 6),
+  const q = kit.poses.spine(pose, STRUGGLE_BACK as Spine, e, 1, {
+    breath: 0.04 * kit.poses.drift(e, v, 6),
     also: x => [
-      YANK_BACK * yank(x) + 0.05 * strong * drift(x, v, 1),
-      0.2 * strong * drift(x, v, 2),
+      YANK_BACK * yank(x) + 0.05 * strong * kit.poses.drift(x, v, 1),
+      0.2 * strong * kit.poses.drift(x, v, 2),
     ],
-    twist: WRITHE * strong * drift(e, v, 3) + 0.15 * ring(e, 4, 20),
-    shift: [0.04 * strong * drift(e, v, 4), -0.03 * y - 0.02 * strong, 0.03 * ring(e, 3, 18)],
+    twist: WRITHE * strong * kit.poses.drift(e, v, 3) + 0.15 * kit.poses.ring(e, 4, 20),
+    shift: [
+      0.04 * strong * kit.poses.drift(e, v, 4),
+      -0.03 * y - 0.02 * strong,
+      0.03 * kit.poses.ring(e, 3, 18),
+    ],
     move: new Map([
       [J.THIGH_L, step(-1)],
       [J.THIGH_R, step(1)],
     ]),
   });
   // His head thrown back as it lands, then wrenched about by it and jerked forward with each pull.
-  const snap = SNAP[0] * swell(e, 0, SNAP[1], SNAP[2], SNAP[3]) + 0.12 * ring(e, SNAP[2], 22);
+  const snap =
+    SNAP[0] * kit.poses.swell(e, 0, SNAP[1], SNAP[2], SNAP[3]) +
+    0.12 * kit.poses.ring(e, SNAP[2], 22);
   const head = q.rot[J.HEAD];
   q.rot[J.HEAD] = mul(
     head,
     mul(
-      axis(Y, THRASH * strong * drift(e, v, 7)),
-      mul(axis(X, snap - YANK_HEAD * y), axis([0, 0, 1], 0.5 * THRASH * strong * drift(e, v, 8))),
+      axis(Y, THRASH * strong * kit.poses.drift(e, v, 7)),
+      mul(
+        axis(X, snap - YANK_HEAD * y),
+        axis([0, 0, 1], 0.5 * THRASH * strong * kit.poses.drift(e, v, 8)),
+      ),
     ),
   );
   q.rot[J.NECK] = mul(q.rot[J.NECK], axis(X, 0.4 * snap - 0.3 * YANK_HEAD * y));
   // His knees give: down on his right knee as the execution's victim kneels.
   let s = solve(q);
   if (k > 0) {
-    s = knelt(q, f, r, k);
+    s = kit.poses.knelt(q, f, r, k);
   }
   // His hands up to its rim and legs by his cheeks, overshooting as they land, the elbows out;
   // pulling it out and off with each yank; then dropping onto his thighs.
@@ -154,23 +164,37 @@ export const struggle = (
     const u = clamp((e - HANDS[0] - (sd < 0 ? HANDS[2] : 0)) / HANDS[1]);
     const up = ease(u);
     const on: Vec3 = [
-      sd * (WRIST[0] + YANK_HANDS[0] * y + 0.004 * tremble(e, v, sd)),
-      WRIST[1] + raise[0] + 0.04 * y - 0.04 * ring(e, HANDS[0] + HANDS[1] - 2, 14),
+      sd * (WRIST[0] + YANK_HANDS[0] * y + 0.004 * kit.poses.tremble(e, v, sd)),
+      WRIST[1] + raise[0] + 0.04 * y - 0.04 * kit.poses.ring(e, HANDS[0] + HANDS[1] - 2, 14),
       -(WRIST[2] + raise[1] + YANK_HANDS[1] * y),
     ];
     const at = add(hd, turn(hq, on));
-    const low = off(pelvis, r, f, sd * DROPPED[0], DROPPED[1] * (sd < 0 ? 1.4 : 0.6), DROPPED[2]);
+    const low = kit.poses.off(
+      pelvis,
+      r,
+      f,
+      sd * DROPPED[0],
+      DROPPED[1] * (sd < 0 ? 1.4 : 0.6),
+      DROPPED[2],
+    );
     const d = dropped(e, sd);
     // On the way up and down they swing out and ahead round his chest.
     const arc = Math.sin(Math.PI * up) * (1 - d) + Math.sin(Math.PI * d);
-    const to = off(mix(at, low, d), r, f, sd * 0.05 * arc, 0.2 * arc, 0);
+    const to = kit.poses.off(mix(at, low, d), r, f, sd * 0.05 * arc, 0.2 * arc, 0);
     // The elbows out to his sides and a little ahead as the hands rise, down as they drop.
     const lift = up * (1 - d);
-    const pole = off([0, 0, 0], r, f, sd * ELBOW[0], -ELBOW[2] * lift, ELBOW[1] - 0.5 * (1 - lift));
+    const pole = kit.poses.off(
+      [0, 0, 0],
+      r,
+      f,
+      sd * ELBOW[0],
+      -ELBOW[2] * lift,
+      ELBOW[1] - 0.5 * (1 - lift),
+    );
     if (up > 0) {
-      seized(q, arm, to, pole, up, s);
+      kit.poses.seized(q, arm, to, pole, up, s);
       // The upper arm laid on the elbow's bend (reach() can leave it across it, the skin wrung).
-      hinged(q, arm, pole);
+      kit.poses.hinged(q, arm, pole);
       // The forearm turned in, the palm on it.
       roll(q, arm + 1, sd, TURN_IN, lift);
     }

@@ -39,6 +39,9 @@ import {
   stripSwing,
   unfold,
 } from '../hunter/animation';
+import { inv } from '../body/constants';
+import { hinged } from '../body/wield';
+import { MARGIN, RADII } from '../ragdoll/footing';
 import { wristComputer } from '../hunter/computer';
 import { discOpen, discReach, discVertices, drawDisc } from '../hunter/disc';
 import { drawHarpoon, harpoonFeed, hunterHarpoon } from '../hunter/harpoon/draw';
@@ -57,16 +60,16 @@ import { backOf } from '../xeno/back';
 import { ankleOf } from '../xeno/ankle';
 import { deltoidOf } from '../xeno/deltoid';
 import { bent, straightOf } from '../xeno/bend';
-import { fateOf, swell } from '../xeno/feast/flex';
+import { spine } from '../xeno/feast/back';
+import { drift, fateOf, ring, swell, tremble } from '../xeno/feast/flex';
 import { glare, glaring, shaking } from '../xeno/feast/glare';
 import { follow, lunge } from '../xeno/feast/lunge';
 import { maul, trailing } from '../xeno/feast/maul';
-import { kneel, raised, topple } from '../xeno/feast/prey';
+import { off, seized } from '../xeno/feast/helpers';
+import { kneel, knelt, raised, topple } from '../xeno/feast/prey';
 import { pummel, pummeling } from '../xeno/feast/pummel';
 import { breathing } from '../xeno/feast/suffer';
 import { throes } from '../xeno/feast/throes';
-import { clutching, struggle } from '../survival/crawler/struggle';
-import { riseFrom } from '../survival/rise/phases';
 import { strength } from '../xeno/feast/wrestle';
 import {
   chew,
@@ -188,9 +191,6 @@ export const classes = {
     swell,
     swimHand,
     throes,
-    struggle,
-    clutching,
-    riseFrom,
     topple,
     trailing,
   },
@@ -225,6 +225,22 @@ export const classes = {
     supple,
     swing,
     unfold,
+  },
+  // What survival's chunk (survival/survival.ts) builds its own poses on, the crawler's victim and
+  // the zombie's rise: through here, or the files they come from would be counted in it too.
+  poses: {
+    MARGIN,
+    RADII,
+    drift,
+    hinged,
+    inv,
+    knelt,
+    off,
+    ring,
+    seized,
+    spine,
+    swell,
+    tremble,
   },
 };
 

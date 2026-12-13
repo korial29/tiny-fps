@@ -9,7 +9,9 @@ let kinds = new Map<number, number>();
 let risen = new Map<number, number>();
 
 /** The roster's kinds, kept until the next one. */
-export const setKin = (players: readonly PlayerInfo[]): void => {
+export const setKin = (
+  players: readonly (Pick<PlayerInfo, 'id'> & Partial<PlayerInfo>)[],
+): void => {
   kinds = new Map(players.flatMap(p => (p.kind ? [[p.id, p.kind] as [number, number]] : [])));
   risen = new Map(
     players.flatMap(p =>

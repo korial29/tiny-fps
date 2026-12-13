@@ -15,7 +15,7 @@ import { createGloryFx } from '../sfx/gloryfx';
 import type { createHud } from '../hud/create';
 import type { Controls } from './input';
 import { createKillCam } from './killcam';
-import { createDeathCam } from './victim/death';
+import { brood, landed } from '../survival/kit';
 import { createTaunts, speakerOf } from './taunt';
 import { arms } from '../weapons/kit';
 import { createRadio } from './radio';
@@ -57,7 +57,7 @@ export const createParts = ({ world, audio, hud, ctl, roster, muzzle, look }: Pa
   const crawl = createCrawl();
   const chase = arms.createChase(world);
   const killcam = createKillCam(world);
-  const deathcam = createDeathCam(world);
+  const deathcam = landed(() => brood.createDeathCam?.(world));
   const tracer = arms.createTracer();
   const balls = createBalls(world);
   const doors = createDoors(world);

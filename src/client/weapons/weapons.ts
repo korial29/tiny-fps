@@ -32,6 +32,7 @@ import { rehearse } from '../soldier/rehearse';
 import { gloves } from '../soldier/hands';
 import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
+import { blob } from '../survival/acid';
 import { electrocute } from '../tesla/shock';
 import { victims } from '../tesla/victims';
 import { chasePitch, createChase } from '../vehicle/chase';
@@ -100,6 +101,9 @@ export const weapons = {
   // (rocket/), the tesla's bolts and rings (tesla/), the ninja's shuriken, bombs and smoke in
   // flight (ninja/flight.ts, smoke.ts, bomb/fuse.ts) (play/parts.ts).
   createTracer,
+  // A flat blob on the floor: the acid's pool (soldier/draw.ts), and the ichor a burst crawler leaves
+  // (survival/burst/splash.ts, in a chunk of its own).
+  blob,
   // The rockets' smoke drawn as soft puffs (render.ts).
   createPuffPass,
   // A runner held by a tesla bolt, its bones lit (render/fill.ts), and who the bolts hold

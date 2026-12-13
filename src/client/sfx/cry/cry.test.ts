@@ -3,10 +3,11 @@ import { crossings, peak, rms, sound } from '../../../../test/sfx';
 import { RATE } from '../synth';
 import { CRAWLER_CRY, CRY_PITCH } from './data';
 import { leapCry } from './render';
+import { crySamples } from '../../survival/crawler/cry';
 
 describe('the crawler’s leap cry', () => {
   it('is the one the user picked', () => {
-    expect(sound('CRAWLER_LEAP')).toEqual(leapCry(CRAWLER_CRY));
+    expect(crySamples()).toEqual(leapCry(CRAWLER_CRY));
   });
 
   it('is short, sharp, loud and bright, silent at both ends', () => {

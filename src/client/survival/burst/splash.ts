@@ -7,7 +7,7 @@ import type { World } from '../../../shared/world';
 import { MOTTLED, basis, place, solid } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
-import { blob } from '../acid';
+import { arms } from '../../weapons/kit';
 import {
   FINE,
   FLING,
@@ -219,13 +219,13 @@ export const createSplashes = () => {
           0.1 * Math.sin(3 * a + seed) +
           (0.24 + 0.16 * Math.sin(2 * a + 2 * seed)) *
             Math.sqrt(Math.max(0, Math.sin(7 * a + 1.5 * Math.sin(2 * a + seed))));
-        blob(out, [at[0], floor, at[2]], MARK_R * k, 72, reach, ICHOR, ICHOR_RIM, MOTTLED);
+        arms.blob(out, [at[0], floor, at[2]], MARK_R * k, 72, reach, ICHOR, ICHOR_RIM, MOTTLED);
         for (let i = 0; i < SPOTS; i++) {
           const a = seed + i * 2.4;
           const r = MARK_R * (0.95 + 0.4 * Math.abs(Math.sin(seed * 3 + i * 5)));
           const spot: Vec3 = [at[0] + Math.cos(a) * r, floor, at[2] + Math.sin(a) * r];
           const size = k * (0.025 + 0.045 * Math.abs(Math.sin(seed + i * 7)));
-          blob(out, spot, size, 7, () => 1, ICHOR, ICHOR_RIM, MOTTLED);
+          arms.blob(out, spot, size, 7, () => 1, ICHOR, ICHOR_RIM, MOTTLED);
         }
       }
     },

@@ -2,7 +2,7 @@
 // the inverse law), their levels in dB, the music loop and a map's ambience.
 import type { Vec3 } from '../mesh';
 import { LAYERS } from './layers';
-import { LOOPED, render } from './render';
+import { BANKED, LOOPED, render } from './render';
 import { MUSIC_RATE, music } from './music';
 import { RATE } from './synth';
 import { SOUND } from './sounds';
@@ -28,6 +28,8 @@ export interface Audio {
    * call also renders the sound buffers and starts the menus' theme. Later calls do nothing.
    */
   unlock(): void;
+  /** Adds the sound `id` whose code comes after the layers', rendered as `samples` (survival's chunk). */
+  bank(id: number, samples: Float32Array): void;
   /** Where the listener is and looks, each frame (yaw as a player's: 0 looks toward -z). */
   listen(eye: Vec3, yaw: number): void;
   /**
@@ -209,6 +211,7 @@ const silent = (): Audio => {
   let muted = false;
   return {
     unlock: () => {},
+    bank: () => {},
     listen: () => {},
     play: () => {},
     loop: () => ({ set: () => {} }),
@@ -253,7 +256,7 @@ export const createAudio = (
   const bed = out(master, MUSIC);
   /** The menus' theme's bus, beside the map's music on `bed`. */
   const title = out(master, 0);
-  /** Indexed by sound id; empty until unlock. */
+  /** Indexed by sound id; empty until unlock, but for bank(). */
   const bufs: AudioBuffer[] = [];
   let started = false;
   const voices = new Set<Playing>();
@@ -476,11 +479,18 @@ export const createAudio = (
   };
 
   return {
+    bank(id, samples) {
+      bufs[id] = buffer(samples);
+    },
     unlock() {
       ctx.resume().catch(() => {});
       if (!started) {
         started = true;
         layers.forEach((_, id) => {
+          // bank() brings it, and may have already.
+          if (BANKED.includes(id)) {
+            return;
+          }
           const s = render(id, layers);
           bufs[id] = buffer(LOOPED.includes(id) ? seam(s) : s);
         });

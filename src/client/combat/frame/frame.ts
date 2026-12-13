@@ -42,7 +42,7 @@ export const frameCombat = (
   for (const p of others) {
     otherFrame(s, p, me, hot, zaps, dt, now);
   }
-  s.leaps(others);
+  s.leaps()?.(others);
   s.tracer.charging(hot);
   s.tracer.lightning(zaps);
   s.tracer.electrify(arms.victims(me ? [me, ...others] : others, zaps));

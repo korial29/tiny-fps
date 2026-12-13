@@ -42,7 +42,7 @@ import { FLINCH, FLINCH_UP, JOLT_TURN, HIP_POLE, WRIST_BACK, thrownBack } from '
 import { DISC_DRAW } from '../hunter/data/disc';
 import { crawled, kindOf as kinOf } from '../survival/crawler/kin';
 import { disarmed, emptied } from './disarm';
-import { rouse } from '../survival/rise/rouse';
+import { brood } from '../survival/kit';
 import { kit } from '../classes/kit';
 export { FLINCH } from './data/animate';
 
@@ -99,7 +99,7 @@ export const animate = (
       r.gait.update(p, dt, floor, seat, world);
       r.fours?.update(p, dt, floor);
       r.swim?.update(p, dt);
-      rouse(r, p, dt, book);
+      brood.rouse?.(r, p, dt, book);
       r.dash += (+dashing(p) - r.dash) * (1 - Math.exp(-dt * DASH_RATE));
       r.since = p.shots == r.p.shots && !p.zapping ? r.since + dt : 0;
       if (look?.role === ROLE.NINJA) {
@@ -174,9 +174,9 @@ export const animate = (
         // The yumi's draw hand barely closed, hooked at the last joints (hands.ts, ninja/view.ts DRAW).
         g[1] = kit.ninja.DRAW.curl;
       }
-      if (r.maul !== undefined && crawled(p) && !p.down) {
+      if (r.maul !== undefined && crawled(p) && !p.down && brood.clutching) {
         // Round the legs of the crawler on his face, then slack (survival/crawler/struggle.ts).
-        g[0] = g[1] = kit.xeno.clutching(r.maul ?? 0);
+        g[0] = g[1] = brood.clutching(r.maul);
       }
       r.curls = r.curls.map((c, i) => c + (g[i] - c) * (1 - Math.exp(-dt * CLOSE)));
       // A wall jump's pushing hand open flat on the wall at once, then back to the air's curl
@@ -378,7 +378,7 @@ export const animate = (
       r.p = { ...p };
     } else {
       const made = createRunner(p, seat, build, look);
-      rouse(made, p, dt, book);
+      brood.rouse?.(made, p, dt, book);
       book.set(p.id, made);
     }
     book.get(p.id)!.empty = empty;

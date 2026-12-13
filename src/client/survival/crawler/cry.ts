@@ -8,6 +8,7 @@ import type { PlayerState } from '../../../shared/types';
 import type { Audio } from '../../sfx/audio';
 import type { Vec3 } from '../../mesh';
 import { CRY_PITCH } from '../../sfx/cry/data';
+import { leapCry } from '../../sfx/cry/render';
 import { SOUND } from '../../sfx/sounds';
 import { kindOf } from './kin';
 
@@ -31,8 +32,16 @@ export const pitchOf = (id: number, r: number): number => {
   return (low + (high - low) * ((id * 0.618) % 1)) * (1 + off * (2 * r - 1));
 };
 
+let cry: Float32Array | undefined;
+/** The cry rendered, once a page: some 20 ms, at the chunk's warm-up (survival/warm.ts). */
+export const crySamples = (): Float32Array => (cry ??= leapCry());
+
 /** Plays each crawler's cry where it takes off, once a leap; called with the others as drawn, each frame. */
-export const createLeapCries = (audio: Pick<Audio, 'play'>, random = Math.random) => {
+export const createLeapCries = (
+  audio: Pick<Audio, 'play'> & Partial<Pick<Audio, 'bank'>>,
+  random = Math.random,
+) => {
+  audio.bank?.(SOUND.CRAWLER_LEAP, crySamples());
   let seen = new Map<number, Seen>();
   return (others: readonly PlayerState[]): void => {
     const now = new Map<number, Seen>();

@@ -5,7 +5,7 @@
 import { TICK_HZ } from '../../../shared/constants/core';
 import { RISE_STEP } from '../../../shared/protocol/constants';
 import { RISE, RISE_PHASES } from '../../../shared/survival/crawler/data';
-import { inv } from '../../body/constants';
+import { kit } from '../../classes/kit';
 import { add, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { RESTS, axis, mul, turn } from '../../rig';
@@ -29,7 +29,7 @@ export const riseOn = (was: number | undefined, rise: number, dt: number): numbe
 /** The pose `p` told from the feet `at` facing `yaw` instead of its own: the same body in the world. */
 export const reframe = (p: Pose, at: Vec3, yaw: number): Pose => {
   const r0 = (p.rest ?? RESTS[0])[0];
-  const [from, to] = [axis([0, 1, 0], p.yaw), inv(axis([0, 1, 0], yaw))];
+  const [from, to] = [axis([0, 1, 0], p.yaw), kit.poses.inv(axis([0, 1, 0], yaw))];
   const pelvis = add(p.at, turn(from, add(p.hips, r0)));
   const rot = p.rot.slice();
   rot[0] = mul(to, mul(from, p.rot[0]));

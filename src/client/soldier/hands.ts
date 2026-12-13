@@ -6,8 +6,7 @@ import { RAKE } from '../body/fingers';
 import type { Claws } from '../body/fingers';
 import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf as kinOf } from '../survival/crawler/kin';
-import { talonsAt, twitching } from '../survival/rise/rise';
-import { TALON_CURL, TALON_STRIKE } from '../body/data/glove';
+import { clawing, talonsOf } from './talons';
 import { hands } from '../body/hands';
 import { kindOf } from '../gun/kinds';
 import { PLASMA_FIST } from '../gun/plasma/constants';
@@ -35,15 +34,6 @@ import { kit } from '../classes/kit';
  * freely, a dead man's hands going limp were built again every frame, 4 to 5 ms each for a second.
  */
 const notch = (curl: number) => Math.round(curl * 20) / 20;
-
-/**
- * A zombie's fingers (talons): half open, clawing, and spread wide open as he strikes (r.jab); as it
- * rises from its body, its own (survival/rise/). `i`: 0 the left hand's, 1 the right's.
- */
-const clawing = (r: Runner, c: number, i: number) => {
-  const half = Math.min(c, TALON_CURL);
-  return r.rise === undefined ? half + (TALON_STRIKE - half) * r.jab : twitching(half, i, r.rise);
-};
 
 /**
  * The runner's hands on his wrists (hands() in body.ts), the fingers closed as r.curls says: none
@@ -113,7 +103,7 @@ export const gloves = (
       ),
       lights,
       claws,
-      talon: talonsAt(r.rise),
+      talon: talonsOf(r),
       poke: plasma ? PLASMA_FIST.point : 0,
       push: plasma ? PLASMA_FIST.thumb : 0,
       to: plasma ? thumbTo(0) : undefined,
@@ -181,7 +171,7 @@ export const ninjaHands = (d: Dress) => {
   /** The right fist's curl round a held weapon (grasp.ts), the yumi's arrow on its way. */
   const FIST_CURL = 0.9;
   const talon = kinOf(p.id) === KIND.ZOMBIE;
-  const long = talonsAt(r.rise);
+  const long = talonsOf(r);
   for (const j of [J.HAND_L, J.HAND_R]) {
     const i = +(j == J.HAND_R);
     const curl = notch(talon ? clawing(r, r.curls[i], i) : r.curls[i]);

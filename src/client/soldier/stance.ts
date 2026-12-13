@@ -54,7 +54,7 @@ import type { Runner } from './types';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
 import { crawled } from '../survival/crawler/kin';
-import { HUNTER_HOLD } from '../survival/crawler/data';
+import { brood } from '../survival/kit';
 import { menace, prowl, stood } from './prowl';
 
 /**
@@ -237,12 +237,8 @@ export const stance = (r: Runner) => {
     pose = kit.xeno.nape(pose, Math.max(r.mount ?? 0, fed));
   } else if (crawler) {
     // A crawler on his face: he fights it off and goes down (survival/crawler/struggle.ts).
-    pose = r.knelt = kit.xeno.struggle(
-      pose,
-      r.maul ?? 0,
-      r.fate ?? 0,
-      r.look?.role === ROLE.HUNTER ? HUNTER_HOLD : undefined,
-    );
+    const hold = r.look?.role === ROLE.HUNTER ? brood.HUNTER_HOLD : undefined;
+    pose = r.knelt = brood.struggle?.(pose, r.maul ?? 0, r.fate ?? 0, hold) ?? pose;
   } else if (mate && !lying) {
     const [e, v] = [r.maul ?? 0, r.fate ?? 0];
     const sway = p.lock ? rocking(r) : 0;
@@ -277,7 +273,7 @@ export const stance = (r: Runner) => {
   }
   // A zombie getting up from the body it took, as that body was last drawn lying (survival/rise/).
   if (r.rise !== undefined && !lying) {
-    pose = kit.xeno.riseFrom(r.corpse, pose, r.rise, (p.id * 0.382) % 1);
+    pose = brood.riseFrom?.(r.corpse, pose, r.rise, (p.id * 0.382) % 1) ?? pose;
   }
   // Down, kneeling or held by the xenomorph, nothing goes through the floor (it still sinks into
   // it at the end).

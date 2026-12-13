@@ -1,6 +1,5 @@
 import { CRIES, radio, scream } from './voices';
 import { LAYERS } from './layers';
-import { leapCry } from './cry/render';
 import { RATE, synth } from './synth';
 import type { Voice } from './synth';
 import { SOUND } from './sounds';
@@ -25,6 +24,9 @@ export const LOOPED: number[] = [
   SOUND.TESLA_SNARL,
 ];
 
+/** The sounds whose code comes in a later chunk, rendered there and handed to Audio.bank(). */
+export const BANKED: number[] = [SOUND.CRAWLER_LEAP];
+
 /**
  * Renders the sound `id` of `layers` as mono samples in [-1, 1] at RATE, deterministic (seeded
  * noise), silent at both ends (no click).
@@ -35,9 +37,6 @@ export const render = (id: number, layers: Voice[][] = LAYERS): Float32Array => 
   }
   if (layers == LAYERS && id == SOUND.STATIC) {
     return radio();
-  }
-  if (layers == LAYERS && id == SOUND.CRAWLER_LEAP) {
-    return leapCry();
   }
   const voices = layers[id].map(
     (v, i) => [synth(v, id * 9 + i), Math.round((v[11] ?? 0) * RATE)] as const,

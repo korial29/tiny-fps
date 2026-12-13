@@ -12,7 +12,15 @@ import {
   TRUNK_ABS,
   TRUNK_PELVIS,
 } from './data/pose';
-import { ARM_BANDS, ARM_CREST, ARM_GROOVES, ARM_LOBES, ARM_MASS, TRUNK_LOBES } from './data/arm';
+import {
+  ARM_BANDS,
+  ARM_CREST,
+  ARM_GROOVES,
+  ARM_LOBES,
+  ARM_CAP,
+  ARM_MASS,
+  TRUNK_LOBES,
+} from './data/arm';
 import { ARM, LEG, SIDE, SIDE_LOW, SPLIT, TRUNK, remake } from './lofts';
 import type { Loft } from './lofts';
 import { JACKET, TRIM, PANTS, FLESH, UPPER, SOLE, GLOVE, BELT } from './head';
@@ -356,9 +364,13 @@ export const ARM_X = remake(
   {
     // Sides for its bands near and close (10 and 24 before pass 20).
     n: [4, 16, 32],
+    // The man's, and the cap's ring.
+    far: [0, ...ARM_0.far.map(i => i + 1)],
     bulge: (at, q, n = 0) => lobed(ARM_LOBES, at, q) * banded(ARM_BANDS, ARM_GROOVES, at, q, n),
   },
 );
+// The arm's top closing in under the deltoid's ball, toward the hole it starts from (ARM_HOLE).
+ARM_X.rings.splice(1, 0, [...ARM_CAP, JACKET]);
 /**
  * The exponent of the xenomorph's dome's sections (dome.ts) and of its face's (head.ts), 2 an
  * ellipse: over it, a flatter top and fuller corners (the user, 2026-11-24: flatten the top a

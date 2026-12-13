@@ -22,7 +22,7 @@ export const shape = (lod: number, xeno = false, pit = false): Skin => {
   if (lod != 2 && !xeno) {
     head(s, trunk);
   }
-  const near = armpits(s);
+  const near = armpits(s, trunk);
   const o = occlusion(s);
   const m = channels(s, near);
   const r = shoulders(s, near);

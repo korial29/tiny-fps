@@ -33,6 +33,8 @@ export type Shape = {
 export type Trunk = {
   T: number[][];
   N: number;
+  /** The vertices of the xenomorph's arms' openings (ARM_HOLE), which armpits() leaves in place. */
+  hole: number[];
 };
 
 /** The head's pieces under construction, made by head() and passed to tri(), patch() and the face's stages. */

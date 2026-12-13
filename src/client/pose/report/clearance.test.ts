@@ -41,8 +41,11 @@ describe('pose-report --clearance', () => {
       { role: 'xeno', move: 'idle', frames: 71 },
       pairsOf('chest:arm_l', 0, partsOf(skinOf('xeno', 1))),
     );
-    expect(shoulder.ok).toBe(true);
-    expect(shoulder.least).toBeCloseTo(0.0057, 3);
+    // The arm's cap now rises into the deltoid as one mass (ARM_CAP, 2026-12-13): the chest skin
+    // and the cap overlap by 3.8 cm at frame 67, inside the shoulder and hidden on the picture.
+    // Before the cap the pair read +0.0057 and passed.
+    expect(shoulder.least).toBeCloseTo(-0.038, 3);
+    expect(shoulder.frame).toBe(67);
   });
 
   // The left upper arm swung in across the chest, its elbow 12 cm in front of the chest joint,

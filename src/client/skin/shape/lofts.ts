@@ -4,7 +4,7 @@ import { KIND } from '../../face/features';
 import { JACKET, GLOVE, clamp, sgn } from '../head';
 import { SPLIT, TRUNK, LEG, SWING_R, SWING_L, ARM, CUFF, finer, LOFTS } from '../lofts';
 import { TRUNK_X, LEG_X, ARM_X, WING, BOWL, PIT_X } from '../xeno';
-import { ARM_ROOT, PIT_FLOOR } from '../data/arm';
+import { ARM_CAP, ARM_HOLE, ARM_HOLE_END, ARM_ROOT, PIT_FLOOR } from '../data/arm';
 import { put } from './context';
 import type { Shape, Trunk } from './types';
 
@@ -21,12 +21,20 @@ export const lofts = (s: Shape): Trunk => {
   const [TR, LG, AR] = xeno ? [TRUNK_X, LEG_X, ARM_X] : [TRUNK, LEG, ARM];
   const N = TR.n[tier];
   const [cut, front, back, wide] = xeno ? PIT_X : PIT;
-  /** The back vertex of a ring, and the last of the shoulder's side. */
-  const [H, A] = [N / 2, N / 2 - 1];
+  /** The back vertex of a ring. */
+  const H = N / 2;
+  /** Whether the arm's opening is the small hole under the deltoid's ball (ARM_HOLE). */
+  const holed = xeno && lod != 2;
+  /** The opening's first vertex round the trunk's ring from the front; its last is as far from the back. */
+  const G = holed ? Math.max(1, Math.round((ARM_HOLE_END / 360) * N)) : 1;
+  /** Whether vertex `i` of a trunk's ring is strictly inside the opening, or on it, its ends too. */
+  const inside = (i: number) => Math.min(i, N - i) > G && Math.min(i, N - i) < H - G;
+  const round = (i: number) => Math.min(i, N - i) >= G && Math.min(i, N - i) <= H - G;
   /** The trunk's rows of vertices, where it splits, and the crotch vertices both legs share. */
   let T: number[][] = [];
   let S = 0;
   const crotch: number[] = [];
+  const hole: number[] = [];
   for (const L of xeno ? [TR, LG, AR] : LOFTS) {
     s.kind = KIND.BODY;
     // The eye's own arms have their rings doubled too (the user, 2026-11-09: smoother arms).
@@ -43,7 +51,7 @@ export const lofts = (s: Shape): Trunk => {
         ? [...L.rings.filter(r => r[0] < 1.45), [1.462, 0, 0, 0, 0, 2, JACKET]]
         : lod && L === AR
           ? [
-              ...L.rings.filter(r => r[0] > 0.96),
+              ...L.rings.filter(r => r[0] > 0.96 && (holed || r[0] != ARM_CAP[0])),
               [0.95, 0.222, 0, 0.035, 0.036, 2.6, GLOVE],
               CUFF,
               [0.91, 0.222, 0, 0, 0, 3, GLOVE],
@@ -56,7 +64,7 @@ export const lofts = (s: Shape): Trunk => {
     // The xenomorph's legs and arms, their rings doubled near and close: a smooth outline.
     const rings =
       (lod == 3 && L === TR) || arm || (xeno && lod && (L === LG || L === AR))
-        ? finer(base, arm || L === LG || L === AR)
+        ? finer(base, arm || L === LG || L === AR, holed && L === AR)
         : base;
     const up = rings[rings.length - 1][0] > rings[0][0];
     if (L === TR) {
@@ -143,10 +151,10 @@ export const lofts = (s: Shape): Trunk => {
         const row: number[] = [];
         if (!r && L === AR) {
           // The shoulder's side, then the torso's own side vertices, from the back to the front.
-          for (let i = 1; i <= A; i++) {
+          for (let i = G; i <= H - G; i++) {
             row.push(col(T[S], i));
           }
-          for (let i = A - 1; i > 1; i--) {
+          for (let i = H - G - 1; i > G; i--) {
             row.push(col(T[S - 1], i));
           }
         } else if (!r && L === LG) {
@@ -171,7 +179,7 @@ export const lofts = (s: Shape): Trunk => {
         } else {
           for (let i = 0; i < (rx ? n : 1); i++) {
             // The torso's ring at the split gets its other vertices from the shoulders' ring.
-            if (L === TR && r == S - 1 && !(i > 1 && i < A) && !(i > N - A && i < N - 1)) {
+            if (L === TR && r == S - 1 && !inside(i)) {
               row.push(-1);
               continue;
             }
@@ -202,10 +210,18 @@ export const lofts = (s: Shape): Trunk => {
             // trunk's whole side, or the arm's first strip webbed it to the chest (pass 20g).
             // The shoulders' ring there makes the outside of the opening, its front and back
             // included: the outer half of the arm's section.
-            const side = (i > 1 && i < A) || (i > N - A && i < N - 1);
-            const edge = (i > 0 && i <= A) || (i >= N - A && i < N);
-            const root = xeno && L === TR && ((side && r == S - 1) || (edge && r == S));
+            const root = xeno && L === TR && ((r == S - 1 && inside(i)) || (r == S && round(i)));
             const out = r == S ? 1 : -1;
+            // Under the deltoid's ball, both halves round the small hole there (ARM_HOLE) instead.
+            if (root && holed) {
+              const [x, y, wide, deep] = ARM_HOLE;
+              const a = ((Math.min(i, N - i) - G) / (H - 2 * G)) * Math.PI;
+              const way = i < H ? m : -m;
+              const k = vertex(way * (x + out * wide * Math.sin(a)), y, -deep * Math.cos(a), u);
+              hole.push(k);
+              row.push(k);
+              continue;
+            }
             const x = root
               ? Math.sign(Math.sin(q)) *
                 (ARM_ROOT[0] + out * ARM_ROOT[1] * Math.abs(sgn(Math.sin(q), e)))
@@ -283,5 +299,5 @@ export const lofts = (s: Shape): Trunk => {
       });
     }
   }
-  return { T, N };
+  return { T, N, hole };
 };

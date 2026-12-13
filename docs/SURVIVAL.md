@@ -60,6 +60,14 @@ Health is in game points: a man has 8, so the user's "15 damage" is 1 and
   corpse and on the zombie; what is worn stays. A latch on a man with his blade
   out plays no saber lock.
 
+## Lazy chunk
+
+The client's drawing, camera and cry of all this come in the `survival` chunk,
+loaded and warmed up before a survival match starts and by no other mode: see
+[lazy chunks](ARCHITECTURE.md#lazy-chunks). New code that only a crawler or a
+zombie needs goes behind `brood` (`src/client/survival/kit.ts`), with a guarded
+call in the entry.
+
 ## Debug and harness
 
 - `?crawlers=only` on the demo (`Rules.crawlers: 'only'`): every xenomorph is

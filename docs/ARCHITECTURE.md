@@ -466,6 +466,21 @@ Code a player only needs later comes in a chunk of its own, loaded with
   that only the guns used in the entry (`shape/emit.ts`, `grid.ts`,
   `sweep.ts`) now come in a chunk the weapons share with Landfall's and
   Seraphfall's, counted in each.
+- `survival` (`src/client/survival/survival.ts`): what only runs with a crawler
+  or a zombie (the user, 2026-12-13): the crawler's model and grip, its burst,
+  the man's struggle and the zombie's rise, the victim's death camera and the
+  leap's cry. `survival/kit.ts` holds `brood`, typed from the chunk with
+  `import type`. Only a survival match loads it: `play/entry.ts` asks for it
+  while the character screen shows, waits for it before the match and warms it
+  up with the renderer (`survival/warm.ts`), a mid-match join included. Unlike
+  `kit` and `arms` it may be missing in a match: every use is guarded
+  (`brood.x?.()`), `landed()` makes a thing once the chunk is in, and after a
+  failed load the match starts with the crawlers shown as the xenomorphs they
+  play as while `withBrood()` tries again. Chrome remembers a failed `import()`
+  until the page reloads, so there the fallback lasts the match. It reads the
+  other chunks' helpers through `kit.poses` and `arms`, never by import, which
+  would move them to a chunk of their own. The tests' setup fills `brood`
+  (`test/survival.ts`).
 - The maps' scenery (`decor()` in `render/scenery/decor.ts`, see the layout
   above): `moonscape/tranquility.ts`, `landfall/landfall.ts`,
   `seraph/seraphfall.ts`, `highline/highline.ts`. Each brings what the

@@ -193,10 +193,10 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
  * 2026-12-08, the user: head reshaped after a reference sculpt; a deep mass of lengthwise ribbed
  * tubes, stacked like hoses, from the cheek to the nape under the dome's lower edge, filling the gap
  * down to the neck), on the head joint: HOSES each side, stacked round the dome's section from just
- * under the carapace's edge down to its underside, half sunk in it and sinking wholly at both ends.
+ * under the carapace's edge down to its underside, part sunk in it and sinking wholly at both ends.
  */
 export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
-  const { count, steps, r: r0, from, to, low, shade, fan } = HOSES;
+  const { count, steps, r: r0, from, to, low, shade, fan, stagger, trail, proud } = HOSES;
   const [m, K] = [count[lod], steps[lod]];
   const rest = bindOf(0)[J.HEAD];
   const n = SIDES[1][lod];
@@ -228,7 +228,8 @@ export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
   for (const s of [-1, 1]) {
     for (let j = 0; j < m; j++) {
       // The upper ones start further forward, on the cheek, and the lower ones end further back.
-      const [z0, z1] = [from + 0.02 * j, CREST_LEN * (to - 0.03 * (m - 1 - j))];
+      const k = j / (m - 1);
+      const [z0, z1] = [from + stagger[lod] * k, CREST_LEN * (to - trail[lod] * (1 - k))];
       const pts: Vec3[] = [];
       const radii: number[] = [];
       const ns: Vec3[] = [];
@@ -244,10 +245,12 @@ export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
         const [sn, cs, gs, gc] = round(a);
         const nm = unit([gs / w, gc / h, 0]);
         // Out of the skin over its middle, under it at its ends: grown out of the head. Each a
-        // little thicker or thinner than the next, as a bundle of hoses is.
+        // little thicker or thinner than the next, as a bundle of hoses is; the one under the edge
+        // not the thinnest (2026-12-13: a dark slit opened under it).
         const e = Math.sin(Math.PI * t) ** 0.4;
-        const r = r0 * (0.75 + 0.5 * ((j * 0.37) % 1)) * (0.5 + 0.5 * e) * (0.75 + 0.25 * spread);
-        const off = r * (0.55 * e - 1.1 * (1 - e));
+        const r =
+          r0 * (0.75 + 0.5 * ((j * 0.37 + 0.6) % 1)) * (0.5 + 0.5 * e) * (0.75 + 0.25 * spread);
+        const off = r * (proud * e - 1.1 * (1 - e));
         pts.push([w * sn + nm[0] * off, c + h * cs + nm[1] * off - rest[1], z]);
         radii.push(r);
         ns.push(nm);

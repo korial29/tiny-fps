@@ -64,6 +64,11 @@ export const modelCams = (view = {}, tile = {}) => {
     landside: { orbit: { away: 3.5, fov: 34, deg: 40, eye: 1.1, at: 0.7 } },
     // The head and neck close from his left, level with them (the xenomorph's neck, 2026-12-09).
     headside: { orbit: { away: 2.2, fov: 30, deg: 90, eye: 1.55, at: 1.5 } },
+    // The jaw and neck large (the xenomorph's tubes, 2026-12-13): from his left, from ahead on his
+    // left below the jaw, and from behind on his left below the skull.
+    neckside: { orbit: { away: 1.3, fov: 30, deg: 90, eye: 1.55, at: 1.62 } },
+    neckunder: { orbit: { away: 1.1, fov: 32, deg: 55, eye: 1.1, at: 1.55 } },
+    neckback: { orbit: { away: 1.3, fov: 34, deg: 125, eye: 1.3, at: 1.62 } },
     // The whole standing body from his left, level, head to feet with room: its proportions
     // measured against a reference's side view (the xenomorph's, 2026-12-09).
     sidefull: { orbit: { away: 9, fov: 15, deg: 90, eye: 1, at: 1, level: true } },

@@ -68,15 +68,24 @@ export const [LIPS, BONE_X] = [
  * over behind, and they end where the dome's rear tucks down over them, far back, under its bent
  * rear (2026-12-08).
  */
+// Finer and more of them over the same band (2026-12-13, the user: the neck's and jaw's tubes
+// slimmer): 4, 4 and 6 each side of 0.0135 before. `stagger` is how much further on each starts than
+// the one under the edge and `trail` how much sooner each ends than the lowest (0.02 and 0.03 a
+// tube before, over four to six): the whole bundle's, so more tubes do not shift its ends. `proud`
+// is how far out of the skin their middles lie against their radius (0.55 before): finer, they
+// left the dome's lower outline bare.
 export const HOSES = {
-  count: [0, 4, 4, 6],
+  count: [0, 6, 6, 9],
   steps: [0, 12, 12, 28],
-  r: 0.0135,
+  r: 0.009,
   from: 0.005,
   to: 0.8,
   low: 2.55,
   under: -0.05,
   fan: 0.6,
+  proud: 0.8,
+  stagger: [0, 0.06, 0.06, 0.1],
+  trail: [0, 0.09, 0.09, 0.15],
   shade: 1.35,
 };
 
@@ -100,11 +109,15 @@ export const FAR: [number, Vec3[], number] = [
  * and out toward the jaw's angle, bowed out of the face: [x, y] of its upper end and of its lower
  * one (the face's frame), how far it bows out (metres) and its radius at the middle.
  */
+// Finer, six where there were four over the same stretch (2026-12-13, the user: the tubes round the
+// jaw slimmer; radii 0.0075, 0.009, 0.0095 and 0.008 before).
 export const FOLDS: [number[], number[], number, number][] = [
-  [[0.048, -0.02], [0.054, -0.088], 0.006, 0.0075],
-  [[0.057, -0.014], [0.064, -0.08], 0.008, 0.009],
-  [[0.066, -0.01], [0.072, -0.068], 0.008, 0.0095],
-  [[0.074, -0.01], [0.078, -0.052], 0.006, 0.008],
+  [[0.048, -0.02], [0.054, -0.089], 0.006, 0.0055],
+  [[0.054, -0.016], [0.0605, -0.085], 0.007, 0.006],
+  [[0.0575, -0.013], [0.0635, -0.08], 0.008, 0.0062],
+  [[0.061, -0.011], [0.0665, -0.073], 0.008, 0.0062],
+  [[0.067, -0.01], [0.072, -0.063], 0.007, 0.006],
+  [[0.0745, -0.01], [0.079, -0.051], 0.006, 0.0055],
 ];
 /** The steps along each fold and round it, at each level of detail (far, near, own, close). */
 export const FOLD_STEPS = [

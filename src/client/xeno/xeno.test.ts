@@ -31,9 +31,9 @@ import { STING, TAILS } from '../../shared/constants/health';
 import { SHINE, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
-import { FIN } from './data/back';
+import { FIN, PIPES, PIPE_R } from './data/back';
 import { FOOT_TIP } from './data/limbs';
-import { LIPS } from './data/mouth';
+import { FOLDS, HOSES, LIPS } from './data/mouth';
 import { FACE_X, SHELL, TEETH } from './data/head';
 import { HOOKED } from './data/tail';
 
@@ -163,6 +163,22 @@ describe('its pieces', () => {
     const pipes = (lod: number) => [...beast(lod).c].filter(c => c == REGION.STRIPE).length;
     expect(pipes(1)).toBeGreaterThan(0);
     expect(pipes(0)).toBe(0);
+  });
+
+  it('wears fine tubes on its neck and round its jaw, and more of them (the user, 2026-12-13)', () => {
+    // Under the dome: 4, 4 and 6 each side of 13.5 mm before, none far (one mass).
+    expect(HOSES.count).toEqual([0, 6, 6, 9]);
+    expect(HOSES.r).toBeLessThanOrEqual(0.009);
+    // The neck's: 6 each side of 11 mm before.
+    expect(PIPES.count).toBe(9);
+    expect(PIPE_R).toBeLessThanOrEqual(0.0075);
+    // The cheeks' folds: 4 each side of 7.5 to 9.5 mm before.
+    expect(FOLDS).toHaveLength(6);
+    expect(Math.max(...FOLDS.map(f => f[3]))).toBeLessThanOrEqual(0.0062);
+    // Dense: as much tube across the band, the neck and the cheek as before, or nearly.
+    expect(HOSES.count[3] * HOSES.r).toBeGreaterThanOrEqual(6 * 0.0135 * 0.95);
+    expect(PIPES.count * PIPE_R).toBeGreaterThanOrEqual(6 * 0.011 * 0.95);
+    expect(FOLDS.reduce((sum, f) => sum + f[3], 0)).toBeGreaterThanOrEqual(0.034);
   });
 
   it('aims the released stinger along the look even when the pelvis faces elsewhere', () => {

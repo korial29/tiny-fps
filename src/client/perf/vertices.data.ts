@@ -35,7 +35,9 @@ export const RUNNERS: Record<string, Record<number, number>> = {
   // 90420 and 248820 before).
   // The arm's top closed under its deltoid, one ring more (2026-12-13; 10374, 90588 and 249396
   // before).
-  XENO: { 0: 10422, 1: 90756, 3: 249708 },
+  // Finer tubes and more of them under its dome, up its neck and on its cheeks (2026-12-13; 90756
+  // and 249708 before; far unchanged).
+  XENO: { 0: 10422, 1: 95844, 3: 265920 },
   HUNTER: { 0: 10512, 1: 84162, 3: 84162 },
 };
 

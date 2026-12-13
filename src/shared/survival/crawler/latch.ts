@@ -37,9 +37,20 @@ export const leaping = (p: Player): boolean => !!p.leap || !!p.state.rise;
 /** The keys a crawler fights with: none of the xenomorph's claws, tail or dash. */
 const ARMS = KEY.FIRE | KEY.BLADE | KEY.SPECIAL | KEY.DASH | KEY.USE;
 
-/** The keys the bot `p` presses of the `keys` its mind gave: a crawler's leap is its only attack. */
-export const crawlerKeys = (room: Room, p: Player, keys: number): number =>
-  leaping(p) ? 0 : room.kit(p).crawler ? keys & ~ARMS : keys;
+/** The keys a zombie never presses: it only shambles (the user, 2026-12-13: slow, no burst of speed). */
+const HASTE = KEY.DASH | KEY.SPRINT | KEY.USE;
+
+/**
+ * The keys the bot `p` presses of the `keys` its mind gave: a crawler's leap is its only attack, a
+ * zombie neither dashes nor sprints.
+ */
+export const crawlerKeys = (room: Room, p: Player, keys: number): number => {
+  if (leaping(p)) {
+    return 0;
+  }
+  const { crawler, zombie } = room.kit(p);
+  return keys & ~(crawler ? ARMS : zombie ? HASTE : 0);
+};
 
 /** The player `p` is locked with, if any. */
 const partner = (room: Room, p: Player): Player | undefined =>

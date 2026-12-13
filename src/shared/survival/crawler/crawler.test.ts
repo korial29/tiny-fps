@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../../constants/core';
-import { GLORY_TICKS, HP_MAX } from '../../constants/health';
+import { EXEC, GLORY_HP, GLORY_TICKS, HP_MAX } from '../../constants/health';
 import { ROLE } from '../../kit';
 import { ROOFTOPS } from '../../map';
-import { gravity } from '../../physics';
+import { gravity, move } from '../../physics';
 import { eyeHeight } from '../../physics';
 import { launch } from '../../plasma';
 import type { ServerText } from '../../protocol/text';
 import { Room } from '../../room';
 import type { Player } from '../../room/shared';
-import { LIMB, MODE } from '../../types';
+import { glory } from '../../tackle';
+import { EV, KEY, LIMB, MODE } from '../../types';
 import type { Conn } from '../../types';
 import { ray } from '../../world';
 import { HUMANS, NEUTRAL_COLOR, WAVE_BREAK, XENOS } from '..';
@@ -254,6 +255,21 @@ describe('survival crawlers: the leap', () => {
 });
 
 describe('survival crawlers: the latch', () => {
+  it('is no prey of an execution: too small, it bursts', () => {
+    const r = survival();
+    const { h, c } = crawler(r, 1.5);
+    r.tick();
+    Object.assign(c.state, { x: h.state.x, y: h.state.y, z: h.state.z - 1.5, hp: 1 });
+    h.state.yaw = 0;
+    expect(c.state.crawler).toBe(true);
+    expect(glory(h.state, [c.state])).toBeUndefined();
+    expect(r.feast(h, r.ticks & 0xffff)).toBe(false);
+    // A plain xenomorph there is one.
+    c.state.crawler = false;
+    expect(glory(h.state, [c.state])?.id).toBe(c.info.id);
+    expect(r.feast(h, r.ticks & 0xffff)).toBe(true);
+  });
+
   it('latches only onto a man with LATCH_HP or less', () => {
     const r = survival();
     const { h, c } = crawler(r);
@@ -331,6 +347,62 @@ describe('survival crawlers: the zombie', () => {
     expect(r.kit(z).run).toBeLessThan(3);
     // No player more: the crawler's place is the zombie's.
     expect(r.players()).toHaveLength(count);
+  });
+
+  // The user, 2026-12-13: slow, no dash nor any burst of speed. It dashed, and gained speed jumping.
+  it('never passes ZOMBIE_SPEED in a chase, whatever its bot presses', () => {
+    const { r, h, z } = zombie();
+    const ev = { dash: 0, run: 0 };
+    let [top, far] = [0, 0];
+    const from = { x: z.state.x, z: z.state.z };
+    z.state.rise = 0;
+    for (let k = 0; k < 40 * TICK_HZ; k++) {
+      // A man always well ahead of it on the roof, unhurt.
+      const way = Math.floor(k / (8 * TICK_HZ)) % 2 ? 1 : -1;
+      Object.assign(h.state, { x: from.x + way * 14, z: from.z, hp: HP_MAX, down: 0 });
+      r.tick();
+      ev.dash += +((z.state.ev & EV.DASH) !== 0);
+      ev.run += +(z.state.mode === MODE.WALLRUN);
+      if (!z.state.stun && !z.state.down) {
+        top = Math.max(top, Math.hypot(z.state.vx, z.state.vz));
+      }
+      far = Math.max(far, Math.hypot(z.state.x - from.x, z.state.z - from.z));
+    }
+    expect(far).toBeGreaterThan(3);
+    expect(ev).toEqual({ dash: 0, run: 0 });
+    // A turn keeps a little of the old way's speed under the new one's, as any runner's.
+    expect(top).toBeLessThan(ZOMBIE_SPEED * 1.05);
+    expect(top).toBeGreaterThan(ZOMBIE_SPEED - 0.1);
+  });
+
+  it('gets no burst from its body either: keys for a dash, a sprint, jumps and a crouch', () => {
+    const { r, z } = zombie();
+    const kit = r.kit(z);
+    const p = { ...z.state, rise: 0, stun: 0 };
+    let top = 0;
+    for (let k = 0; k < 5 * TICK_HZ; k++) {
+      const tap = k % 2 ? KEY.DASH | KEY.JUMP : 0;
+      const low = k > 4 * TICK_HZ ? KEY.CROUCH : 0;
+      const keys = KEY.FORWARD | KEY.SPRINT | (low || tap);
+      move(p, { seq: k, keys, yaw: k / 60, pitch: 0 }, r.world, XENOS, [], kit);
+      top = Math.max(top, Math.hypot(p.vx, p.vz));
+    }
+    expect(top).toBeLessThanOrEqual(ZOMBIE_SPEED + 1e-3);
+  });
+
+  it('can be executed once weak, its body then down, the killer free', () => {
+    const { r, z } = zombie(3);
+    const man = humans(r)[1];
+    z.state.rise = 0;
+    z.state.hp = GLORY_HP;
+    const { x, y, z: at } = z.state;
+    Object.assign(man.state, { x, y, z: at + 1.5, yaw: 0, mode: MODE.GROUND, fists: true });
+    expect(r.feast(man, r.ticks & 0xffff)).toBe(true);
+    for (let k = 0; k <= EXEC.TICKS; k++) {
+      r.tick();
+    }
+    expect(z.state.down).toBeGreaterThan(0);
+    expect(man.state.lock).toBeFalsy();
   });
 
   it('keeps one zombie of a man up at a time', () => {

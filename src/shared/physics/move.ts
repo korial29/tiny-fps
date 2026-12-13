@@ -57,7 +57,7 @@ export const move = (
     keys: i.keys,
     stumble: stumbling,
     jump: !stumbling && !riding && pressed(KEY.JUMP),
-    dash: !stumbling && !riding && pressed(KEY.DASH),
+    dash: !stumbling && !riding && !kit.zombie && pressed(KEY.DASH),
     fwd: f > 0,
     wx: (fx * f - fz * s) / n,
     wz: (fz * f + fx * s) / n,
@@ -109,7 +109,7 @@ export const move = (
   } else if (p.mode === MODE.SWIM) {
     swim(p, w, c);
   } else if (p.mode === MODE.CLIMB) {
-    climb(p, w);
+    climb(p, w, c);
   } else if (p.mode === MODE.VAULT || vaultAt(p, w, c)) {
     vault(p, w, c);
   } else if (p.mode !== MODE.HANG && p.mode !== MODE.CLING && !riding) {

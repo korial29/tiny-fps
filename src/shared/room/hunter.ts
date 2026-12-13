@@ -224,8 +224,8 @@ export const hunting = {
       me,
       this.enemies(p, view).flatMap(s => {
         const q = this.players().find(o => o.info.id === s.id);
-        const { hp, down, lock, mode } = q?.state ?? s;
-        return q ? [{ ...s, hp, down, lock, mode }] : [];
+        const { hp, down, lock, mode, crawler } = q?.state ?? s;
+        return q ? [{ ...s, hp, down, lock, mode, crawler }] : [];
       }),
       xeno ? this.world : undefined,
     );

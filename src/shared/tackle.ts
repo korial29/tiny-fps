@@ -73,7 +73,7 @@ export const reaches = (a: PlayerState, b: PlayerState): boolean =>
  * one up, in no lock and not seated, within GLORY_REACH on the floor plane, a body's height above or
  * below and GLORY_ARC of its look. An execution, the katana's or the fists' (`w` undefined), with
  * GLORY_HP health or less; the xenomorph's in sight through the world `w`, at any health (the user,
- * 2026-11-16).
+ * 2026-11-16). Never a survival crawler: too small for the moves, it bursts (the user, 2026-12-13).
  */
 export const glory = (
   me: PlayerState,
@@ -90,6 +90,7 @@ export const glory = (
     if (
       !f.down &&
       !f.lock &&
+      !f.crawler &&
       f.mode !== MODE.RIDE &&
       (w ? !hidden(w, [me.x, me.y + 1.3, me.z], [f.x, f.y + 1.3, f.z]) : f.hp <= GLORY_HP) &&
       d <= near &&

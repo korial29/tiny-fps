@@ -72,7 +72,7 @@ export const run = (p: PlayerState, w: World, c: Ctl): void => {
  * keeping WALL_TURN_KEEP of the speed (all of it from a parallel run), with a small lift.
  */
 export const startRun = (p: PlayerState, w: World, c: Ctl): void => {
-  if (!c.fwd) {
+  if (!c.fwd || c.kit.zombie) {
     return;
   }
   const s = len(p.vx, p.vz);

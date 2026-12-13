@@ -28,7 +28,8 @@ export const crawlerKit = (xeno: Kit, pace = 1): Kit => ({
 
 /**
  * The zombie's kit from the xenomorph's `xeno`: its claws and tail, at ZOMBIE_SPEED whether it
- * runs or sprints, a low jump, no double jump nor dash burst, a man's health.
+ * runs, sprints or jumps, a low jump, a man's health. No double jump, and no dash nor wall-run
+ * (`zombie`, read by the physics).
  */
 export const zombieKit = (xeno: Kit): Kit => ({
   ...xeno,
@@ -37,7 +38,7 @@ export const zombieKit = (xeno: Kit): Kit => ({
   accel: 0.5,
   jump: JUMP_SPEED * 0.7,
   double: 0,
-  dashes: 1,
+  dashes: 0,
   dash: ZOMBIE_SPEED,
   swim: SWIM_SPEED * 0.5,
   hp: ZOMBIE_HP,

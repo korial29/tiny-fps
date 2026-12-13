@@ -96,7 +96,7 @@ export interface Kit {
   size?: number;
   /** Survival's crawler (survival/crawler/): a small xenomorph that leaps at a face. */
   crawler?: boolean;
-  /** Survival's zombie (survival/crawler/): claws, no acid, no clinging to walls. */
+  /** Survival's zombie (survival/crawler/): claws, no acid, no clinging to walls, no dash, its run's speed in the air too. */
   zombie?: boolean;
 }
 

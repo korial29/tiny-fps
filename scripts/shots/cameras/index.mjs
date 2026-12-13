@@ -1,4 +1,5 @@
 // The named targets: a model or a map, its page parameters and its fixed cameras.
+import astro from './astro.mjs';
 import highline from './highline.mjs';
 import hunter from './hunter.mjs';
 import landfall from './landfall.mjs';
@@ -12,6 +13,7 @@ import tranquility from './tranquility.mjs';
 import xeno from './xeno.mjs';
 
 export const TARGETS = {
+  astro,
   ninja,
   marine,
   hunter,

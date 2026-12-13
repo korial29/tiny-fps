@@ -259,7 +259,13 @@ describe('a played move', () => {
   // him by the world's flags, so both scenes must carry the same ones (armour, kit, helmets).
   const models = Object.entries(TARGETS).filter(([, t]) => t.kind === 'model');
   it('covers every model target', () => {
-    expect(models.map(([name]) => name).sort()).toEqual(['hunter', 'marine', 'ninja', 'xeno']);
+    expect(models.map(([name]) => name).sort()).toEqual([
+      'astro',
+      'hunter',
+      'marine',
+      'ninja',
+      'xeno',
+    ]);
   });
   it.each(models)("%s: the move yard holds the standing scene's kit flags", (_, target) => {
     const def = MAPS[target.page.map ?? 'highline'];

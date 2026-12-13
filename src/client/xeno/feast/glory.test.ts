@@ -205,6 +205,28 @@ describe('a glory kill drawn', () => {
     expect(his.at(-1)!.pos[J.CHEST][1]).toBeLessThan(0.6);
   });
 
+  // The user, 2026-12-12: a glory kill's victim did not see it. Until the kill camera is out of his
+  // eyes he is not one of the others, and the xenomorph found no prey: it stood idle before him.
+  it('climbs on its prey when he is the own player, not yet seen from outside', () => {
+    const book = new Map();
+    const me = state(PREY_ID, { z: -1, yaw: Math.PI, lock: 30, foe: XENO });
+    for (let k = 0; k < 30; k++) {
+      animate(
+        book,
+        [state(XENO, { lock: 30, foe: PREY_ID })],
+        1 / 60,
+        undefined,
+        tracer,
+        undefined,
+        undefined,
+        looks,
+        me,
+      );
+    }
+    expect(book.get(XENO).mount).toBe(1);
+    expect(book.get(XENO).with).toEqual([0, 0, -1]);
+  });
+
   it('leaves a lock of two humans (a saber lock) to the katana', () => {
     const book = new Map();
     const man = new Map([

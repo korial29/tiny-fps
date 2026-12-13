@@ -140,8 +140,8 @@ export const animate = (
       const role = r.look?.role;
       const g = grasp(p, r.seat, role === ROLE.HUNTER);
       const sp = swapOf(p);
-      const own = role === ROLE.HUNTER ? p.sided : role !== ROLE.NINJA;
-      if (sp >= 0 && own && (!kindOf(p) || p.rifled)) {
+      const feeds = role === ROLE.HUNTER ? p.sided : role !== ROLE.NINJA;
+      if (sp >= 0 && feeds && (!kindOf(p) || p.rifled)) {
         // Open flat to slap the pistol's battery or the rifle's cell home (palming()); closed round
         // the cell until then, and back to the handguard's cup after.
         const [, flat] = palming(sp, kindOf(p));
@@ -194,7 +194,12 @@ export const animate = (
       }
       // A glory kill: the two locked, a xenomorph and its prey; after it, it slides off him. Or the
       // katana's execution (exec): the other one is where the victim faces.
-      const foe = p.lock && p.foe !== undefined ? others.find(q => q.id == p.foe) : undefined;
+      // Until the kill camera is out of his eyes, the own player is not one of the others, but he may
+      // be the one locked with: his killer is drawn feasting on him or executing him all the same
+      // (the user, 2026-12-12: a glory kill's victim did not see it).
+      const whom = (id: number | undefined) =>
+        others.find(q => q.id == id) ?? (own && own.id == id ? own : undefined);
+      const foe = p.lock && p.foe !== undefined ? whom(p.foe) : undefined;
       const mate = foe && !p.exec && xeno != (book.get(foe.id)?.look?.role === ROLE.XENO);
       if (mate) {
         // Smoothed between snapshots, and the same small motions for both.
@@ -216,7 +221,7 @@ export const animate = (
             !p.down && (done ? xeno : r.mount) ? r.maul + (done ? dt * TICK_HZ : 0) : undefined;
         }
       }
-      const on = r.mount ? others.find(q => q.id == r.mate) : p.exec ? foe : undefined;
+      const on = r.mount ? whom(r.mate) : p.exec ? foe : undefined;
       r.with = on && [on.x, on.y, on.z];
       // Its prey's hands go on its belly as it was last drawn; it eats on a while after the kill.
       r.held = xeno && p.lock && mate ? book.get(r.mate!)?.s?.pos : r.held;

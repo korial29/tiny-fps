@@ -1,6 +1,7 @@
 import { EXEC } from '../../../shared/constants/health';
 import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
+import { killerOf, victimShot } from '../victim/victim';
 import { SCOPE_FOV } from '../constants';
 import type { Frame, Match } from '../state';
 
@@ -13,7 +14,7 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     vision,
     botcam,
     hunt,
-    parts: { fx, chase, killcam, crawl, body },
+    parts: { fx, chase, killcam, crawl, body, beast },
   } = s;
   const { eye, rovers, driving, dt, me, others } = fr;
   // The camera moves for the eye only: the inputs keep sending the real height and angles. A
@@ -40,17 +41,21 @@ export const camera = (s: Match, fr: Frame, now: number) => {
             : p.id == s.kill.who && now < s.kill.until,
         )
       : undefined;
-  const watch = killcam.frame(
-    me && victim
-      ? [
-          [me.x, me.y, me.z],
-          [victim.x, victim.y, victim.z],
-        ]
-      : undefined,
-    ctl.yaw,
-    cam,
-    dt,
-  );
+  // One he suffers too, for its whole length (victim/victim.ts, the user 2026-12-12).
+  const suffered = victimShot(me, driving ? undefined : killerOf(me, others, beast));
+  const watch = suffered
+    ? killcam.frame(suffered.pair, suffered.yaw, cam, dt)
+    : killcam.frame(
+        me && victim
+          ? [
+              [me.x, me.y, me.z],
+              [victim.x, victim.y, victim.z],
+            ]
+          : undefined,
+        ctl.yaw,
+        cam,
+        dt,
+      );
   const k = Math.max(shot.k, watch.k);
   hud.outside(watch.k > 0);
   rd?.vision(sees(ctl.beast, watch.k));

@@ -30,7 +30,9 @@ Health is in game points: a man has 8, so the user's "15 damage" is 1 and
   his class, body and colours, named Zombie in the xenomorphs' red, the
   crawler on its head, and rises over 3 s (lying still, convulsing as its
   talons grow, getting up; `zombie.ts`, `client/survival/rise/`). It can be
-  shot meanwhile. It walks at 2.5 m/s, has 8 HP, strikes 1.5 times as hard
+  shot meanwhile. It walks at 2.5 m/s and never faster: no dash, sprint,
+  wall-run or speed gained in the air, low or off a ledge, whatever its bot
+  presses (the user, 2026-12-13; `zombieKit`, `HASTE` in `latch.ts`). It has 8 HP, strikes 1.5 times as hard
   as a xenomorph and dies at once from a shot in the head. A man has at most
   one zombie up; the next wave brings a fallen zombie back as a plain
   xenomorph.
@@ -41,6 +43,10 @@ Health is in game points: a man has 8, so the user's "15 damage" is 1 and
   shards, legs, a thick splash of pale ichor and a splat on the floor for a
   few seconds (`client/survival/burst/`). One that dies into its victim's
   body does not burst.
+- **Glory kills.** None on a crawler, and no prompt: it is too small for the
+  moves (the user, 2026-12-13; `glory()` in `tackle.ts`). A zombie at
+  `GLORY_HP` or less is executed as a man is, and its crawler bursts with the
+  last blow. Bots execute no one.
 - **Victim camera** (the user, 2026-12-13; `client/play/victim/death.ts`,
   numbers in its `data.ts`). The victim sees nothing of this death from his
   eyes: on the latch's first frame the view cuts to a close shot of his face,
@@ -48,7 +54,7 @@ Health is in game points: a man has 8, so the user's "15 damage" is 1 and
   and, out of walls, stays until he respawns. It holds on the body when the
   zombie is put down or none rises. The latch is read off his own lock, since
   the crawler's is drawn 100 ms late. The HUD keeps the respawn count, small at
-  the top, with no veil, crosshair or ammo. Other glory kills keep their ease.
+  the top, with no veil, crosshair or ammo, nor a name over his zombie. Other glory kills keep their ease.
 - **Weapon away** (the user, 2026-12-13; `client/soldier/disarm.ts`). From the
   latch's first tick nothing is in hand, for every viewer and class, on the
   corpse and on the zombie; what is worn stays. A latch on a man with his blade

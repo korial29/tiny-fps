@@ -12,7 +12,7 @@ import { FLAK_STOCK } from '../gun/flak/constants';
 import { BASE, BEHIND as BACK } from '../katana/constants';
 import { BOW } from '../katana/poses';
 import { SWAY, bent } from '../katana/progress';
-import { add, basis, dot, mix, sub } from '../mesh';
+import { add, basis, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
 import type { Pose, Quat } from '../rig';
@@ -28,6 +28,8 @@ import type { Body } from './types';
 import { clasp } from './wield';
 import type { BodyState } from './state';
 import { holster, blade } from './aim';
+import { rifleSwaps, tucked } from './reload-view';
+import { RIFLE_TUCK } from './data/rifle';
 import { unseen } from './land';
 import { headOf } from './head';
 import { finishPose } from './pose-finish';
@@ -258,6 +260,9 @@ export const poseOf =
       return [gp, ga, fh, [0, 1, 2].map(i => gp[i] - far * fh[i] + palm * ga[0][i]) as Vec3];
     };
     let [gp, ga, fh, wrist] = grip();
+    // The gun arm's elbow, tucked under the rifle while it is reloaded.
+    const tuck = st.me && rifleSwaps(st) ? tucked(swapOf(st.me)) : 0;
+    const pole = tuck > 0 ? mix(unit(POLE), RIFLE_TUCK, tuck) : POLE;
     // Aiming low the gun goes where the arm can take it with the wrist within a man's bend
     // (keepWrist()): down and out ahead of the chest, the elbow opening, rather than the hand
     // bent back on the forearm (the user, 2026-12-08). Not the Hunter's cannon, disc or wrist
@@ -276,7 +281,7 @@ export const poseOf =
             add(eye, turn(wrist)),
             turn(ga[0]),
             turn(fh),
-            turn(POLE),
+            turn(pole),
             dist(s.pos[J.ARM_R], s.pos[J.FOREARM_R]),
             dist(s.pos[J.FOREARM_R], s.pos[J.HAND_R]),
             smooth(clamp(-pitch / WRIST_FROM)),
@@ -378,6 +383,7 @@ export const poseOf =
       ga,
       fh,
       wrist,
+      pole,
       elbow: kept && st.w.gun > ON ? kept[1] : undefined,
       slip,
       fu,

@@ -2,35 +2,42 @@
 // its lever left out): as the pistol's (data/pistol.ts). Shares of the reload (RIFLE_STEPS).
 import type { Vec3 } from '../../mesh';
 
-/** Its keys from the aim, as PISTOL_KEYS: the share; metres right, up, ahead; degrees its nose turns right and up, its top leans right. */
+/**
+ * Its keys from the aim, as PISTOL_KEYS: the share; metres right, up, ahead; degrees its nose turns
+ * right and up, its top leans right; how far the right elbow is tucked (RIFLE_TUCK). Its nose stays
+ * about 20 degrees up and 30 to the right, the stock outside the forearm: nearly upright (55 up), it
+ * lay along the forearm, 3 cm into it (reported by the user, 2026-12-13; rifle.stock.test.ts).
+ */
 export const RIFLE_KEYS = [
-  [0, 0, 0, 0, 0, 0, 0],
-  // Swung up out of aim onto its right side: cradled nearly upright, the well toward the left.
-  [0.05, 0.012, 0.045, 0.015, 4, 14, 14],
-  [0.1, 0.035, 0.15, 0.05, 10, 38, 46],
-  [0.145, 0.065, 0.218, 0.08, 13, 53, 72],
+  [0, 0, 0, 0, 0, 0, 0, 0],
+  // Swung up out of aim onto its right side: cradled, the well toward the left.
+  [0.05, 0.016, 0.045, 0.005, 2, 9, 8, 0.5],
+  [0.1, 0.05, 0.16, 0.02, 14, 20, 40, 1],
+  [0.145, 0.064, 0.24, 0.051, 30, 20, 61, 1],
   // Tugged to the left as the hand pulls the old cell, and it springs back.
-  [0.19, 0.048, 0.21, 0.08, 11, 51, 70],
-  [0.225, 0.058, 0.214, 0.08, 12, 53, 73],
-  [0.27, 0.08, 0.228, 0.084, 14, 56, 78],
+  [0.19, 0.047, 0.232, 0.051, 28, 18, 59, 1],
+  [0.225, 0.057, 0.236, 0.051, 29, 20, 62, 1],
+  [0.27, 0.079, 0.244, 0.053, 31, 21, 67, 1],
   // Empty, it drifts.
-  [0.35, 0.086, 0.236, 0.088, 14, 57, 77],
-  [0.44, 0.076, 0.232, 0.088, 13, 55, 75],
+  [0.35, 0.085, 0.252, 0.057, 31, 22, 66, 1],
+  [0.44, 0.075, 0.248, 0.057, 30, 20, 64, 1],
   // Met by the new one, eased down as the palm draws back.
-  [0.53, 0.06, 0.224, 0.085, 12, 54, 74],
-  [0.58, 0.067, 0.228, 0.085, 13, 55, 75],
-  [0.655, 0.052, 0.214, 0.085, 11, 52, 72],
+  [0.53, 0.059, 0.246, 0.056, 29, 21, 63, 1],
+  [0.58, 0.066, 0.25, 0.056, 30, 22, 64, 1],
+  [0.655, 0.051, 0.236, 0.056, 28, 19, 61, 1],
   // Slapped: knocked away to the right, and it settles as it swings round, its top to the eye.
-  [0.6875, 0.054, 0.216, 0.085, 11, 53, 73],
-  [0.712, 0.09, 0.222, 0.088, 17, 57, 80],
-  [0.75, 0.066, 0.16, 0.06, 11, 42, 52],
-  [0.8, 0.045, 0.09, 0.03, 5, 26, 20],
-  [0.85, 0.022, 0.035, 0.01, 1, 10, -2],
+  [0.6875, 0.053, 0.238, 0.056, 28, 20, 62, 1],
+  [0.712, 0.089, 0.244, 0.059, 34, 22, 69, 1],
+  [0.75, 0.06, 0.165, 0.03, 24, 20, 48, 1],
+  [0.8, 0.042, 0.095, 0.015, 13, 13, 22, 0.8],
+  [0.85, 0.022, 0.037, 0.008, 4, 6, 1, 0.4],
   // Down into aim, a little past it, and settled.
-  [0.91, 0.001, -0.007, 0.004, -0.6, -1.8, -3.5],
-  [0.955, 0.001, 0.002, 0, 0.2, 0.6, 0.7],
-  [1, 0, 0, 0, 0, 0, 0],
+  [0.91, 0.001, -0.007, 0.004, -0.6, -1.8, -3.5, 0.05],
+  [0.955, 0.001, 0.002, 0, 0.2, 0.6, 0.7, 0],
+  [1, 0, 0, 0, 0, 0, 0, 0],
 ];
+/** Under the rifle (2026-12-13): where the right elbow goes from the arm's line through it (the view's right, up, ahead), by the keys' last channel. */
+export const RIFLE_TUCK: Vec3 = [0.2, -0.85, 0];
 /** Its float, as PISTOL_SWAY. */
 export const RIFLE_SWAY = { gun: [0.003, 0.003, 0.002] as Vec3, roll: 0.02 };
 
@@ -39,7 +46,7 @@ export const RIFLE_HAND = {
   off: [0.02, 0.12],
   gone: [0.715, 0.84],
   elbow: [-1, -0.5, 0] as Vec3,
-  slant: [0.4, 0.6],
+  slant: [0.15, 0.15],
   strikes: [-1, 0, 0] as Vec3,
   square: 1,
 };

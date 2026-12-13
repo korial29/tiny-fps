@@ -72,7 +72,12 @@ export type Gaps = Record<string, number>;
 /** How far each part of the runner, drawn close as `helmets` and `armored` dress him, is from the stock he holds. */
 export const gaps = (r: Runner, helmets = false, armored = true): Gaps => {
   const out: number[] = [];
-  const s: ReturnType<typeof solve> = soldier(out, r, [1, 0, 0], 3, helmets, armored)!;
+  const s = soldier(out, r, [1, 0, 0], 3, helmets, armored)!;
+  return gapsOf(out, s);
+};
+
+/** The same of the vertices `out` drawn on the solved skeleton `s`, the rifle and its cell among them: the own view's too. */
+export const gapsOf = (out: number[], s: ReturnType<typeof solve>): Gaps => {
   const q = s.rot[J.HAND_R];
   const [at, ax] = [grip(s.pos[J.HAND_R], q, 3), axes(q, 3)];
   const into = (p: ArrayLike<number>, i = 0): Vec3 => {

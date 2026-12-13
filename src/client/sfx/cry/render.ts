@@ -1,7 +1,7 @@
 // The crawler's leap cry rendered into samples (data.ts): no DOM, no Web Audio, as synth.ts.
 import { lcgSigned } from '../../../shared/maths/rng';
 import { RATE } from '../synth';
-import { CRAWLER_CRY, CRIES } from './data';
+import { CRAWLER_CRY } from './data';
 import type { Curve, LeapCry, Part } from './data';
 
 const SEED = 131;
@@ -72,7 +72,7 @@ const lay = (out: Float32Array, p: Part, rand: () => number): void => {
 };
 
 /** Renders a leap cry as mono samples at RATE, peaking at its `vol`, the same each time. */
-export const leapCry = (c: LeapCry = CRIES[CRAWLER_CRY]): Float32Array => {
+export const leapCry = (c: LeapCry = CRAWLER_CRY): Float32Array => {
   const out = new Float32Array(
     Math.max(...c.parts.map(p => Math.round(p.at * RATE) + Math.round(p.len * RATE))),
   );

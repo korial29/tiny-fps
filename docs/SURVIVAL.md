@@ -22,7 +22,7 @@ Health is in game points: a man has 8, so the user's "15 damage" is 1 and
   leaps again after 0.5 s and keeps to the man it last leapt at while it can
   reach him, so it harasses him until he is at 2 HP or less.
 - **Leap cry.** It cries as it takes off (`survival/crawler/cry.ts`), strong within 8 m and gone past
-  28 m, four at once (`sfx/presence/`); `CRAWLER_CRY` in `sfx/cry/data.ts` picks variant A, B or C.
+  28 m, four at once (`sfx/presence/`); its numbers are `CRAWLER_CRY` in `sfx/cry/data.ts`.
 - **Latch.** A leap that lands on a man with 2 HP or less latches onto his
   head: a 2 s glory kill that nothing stops (`latch()` in `latch.ts`). His
   hands fight it and he sinks to his knee (`client/survival/crawler/`).

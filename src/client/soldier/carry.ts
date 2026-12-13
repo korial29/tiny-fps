@@ -2,6 +2,7 @@ import { RUN_SPEED } from '../../shared/constants/core';
 import { FLAK_HOLD } from './data/carry';
 import { TAU } from '../../shared/physics';
 import { MODE } from '../../shared/types';
+import { ROLE } from '../../shared/kit';
 import type { PlayerState } from '../../shared/types';
 import { KATANA_LEFT, KATANA_TILT, reach, shrug } from '../body/reach';
 import { clasp, wield } from '../body/wield';
@@ -14,7 +15,7 @@ import { shouldered } from '../gun/held';
 import { BEHIND } from '../katana/constants';
 import { BOW, DEFLECT_LOW, deflect, parrying } from '../katana/poses';
 import { SWAY, bent, poised } from '../katana/progress';
-import { add, basis, dot, sub, unit } from '../mesh';
+import { add, basis, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { ease } from '../gait/maths';
 import { balanceOf } from '../gait/stagger';
@@ -57,9 +58,12 @@ import {
   HUNCH,
   GUARD_DRIFT,
   LEFT,
+  CRADLE,
+  CRADLE_KEYS,
   PUMP_TWIST,
   STEP,
 } from './data/carry';
+import { keyed } from '../body/keyed';
 import { kit } from '../classes/kit';
 export { POCKET, HIP_OPEN } from './data/carry';
 
@@ -106,8 +110,12 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   // The left elbow under the gun: under a handguard further back and less out (FORE_POLE).
   const [px, pu, pf] = kind == 3 || kind == 4 ? FORE_POLE : [0.4, 1, 0.2];
   const pole = [0, 1, 2].map(i => -px * x[i] - pu * u[i] - pf * f[i]) as Vec3;
+  // The rifle reloaded is cradled up before the shoulder (CRADLE), its beats in the trunk too.
+  const swap =
+    kind == 3 && r.look?.role !== ROLE.HUNTER && r.look?.role !== ROLE.NINJA ? swapOf(p) : -1;
+  const beats = swap < 0 ? undefined : keyed(CRADLE_KEYS, swap);
   /** The trunk turned by `turned`, the gun shouldered in the right hand; the left hand's place on it, and how far its wrist is from its shoulder. */
-  const hold = (turned: number) => {
+  const hold = (turned: number, beat?: number[]) => {
     const pose = { ...from, rot: from.rot.slice() };
     for (const [j, k] of [
       [J.SPINE, 0.4],
@@ -183,6 +191,25 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       const up = FIGHT[3] + BRACE.kick * pulse * strain;
       [0, 1, 2].forEach(i => (to[i] += far * (side[i] * FIGHT[2] + top[i] * up)));
     }
+    let [right, above] = [side, top];
+    if (beat) {
+      const [up, nod, , rise] = beat;
+      const { at: off, nose, roll } = CRADLE;
+      const was = unit(sub(to, butt));
+      [0, 1, 2].forEach(i => {
+        butt[i] += up * (x[i] * off[0] + u[i] * off[1] + f[i] * off[2]) + rise * u[i];
+      });
+      const at = unit([0, 1, 2].map(i => x[i] * nose[0] + u[i] * nose[1] + f[i] * nose[2]) as Vec3);
+      const line = unit([0, 1, 2].map(i => was[i] + (at[i] - was[i]) * up + nod * u[i]) as Vec3);
+      [0, 1, 2].forEach(i => (to[i] = butt[i] + 30 * line[i]));
+      // Its top over to the right, the well to the left hand.
+      const flat = unit(mix(side, x, Math.min(Math.max(up, 0), 1)));
+      const s1 = unit(sub(flat, line.map(v => v * dot(flat, line)) as Vec3));
+      const u1 = cross(s1, line);
+      const [c, n] = [Math.cos(roll * up), Math.sin(roll * up)];
+      right = [0, 1, 2].map(i => s1[i] * c - u1[i] * n) as Vec3;
+      above = [0, 1, 2].map(i => u1[i] * c + s1[i] * n) as Vec3;
+    }
     if (kick > 0 || open > 0 || flick > 0) {
       const far = Math.hypot(...sub(to, butt));
       const lift = HIP_KICK[3] * kick - HIP_OPEN.down * open + HIP_OPEN.flick * flick;
@@ -190,7 +217,7 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     }
     const [at, ax] = hip
       ? shouldered(butt, to, x, u, kind, kind == 5 ? [0, 0, 0] : FLAK_PAD)
-      : shouldered(butt, to, side, top, kind);
+      : shouldered(butt, to, right, above, kind);
     const q = lifted(pose, s, [at, ax], 1, kind);
     s = solve(q);
     // The flak shotgun's fore-end tips down with the barrels as it is broken open.
@@ -247,7 +274,11 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   }
   // Staggering from a bump the left hand lets go of the grip (stance.ts): the trunk does not turn for it.
   const free = Math.min(1, balanceOf(r.gait.stagger));
-  return free > 0 ? hold(t * (1 - free)).q : h.q;
+  return beats
+    ? hold((t * (1 - CRADLE.square * beats[0]) + beats[2]) * (1 - free), beats).q
+    : free > 0
+      ? hold(t * (1 - free)).q
+      : h.q;
 };
 
 /** How much of the run's pump the Hunter's guard gives way to at `speed`, 0 walking to 1 running. */

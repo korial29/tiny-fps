@@ -16,6 +16,7 @@ import { ID } from '../render/store';
 import { inv } from './constants';
 import { CLAW_ROLL } from './fingers';
 import { FIST, KATANA_LEFT, KATANA_TILT, across, along, reach, shrug } from './reach';
+import { palmed } from './slap';
 import { wield } from './wield';
 import type { BodyState } from './state';
 import type { Pat, Solved } from './left-hand';
@@ -24,10 +25,6 @@ import {
   BLADES_LEAD,
   BLADES_MEET,
   BLADES_POLE,
-  SLAP_BEND,
-  SLAP_PALM,
-  SLAP_PASSES,
-  SLAP_SKIN,
   SWORD_POLE_X,
   SWORD_POLE_Y,
   SWORD_POLE_Z,
@@ -161,30 +158,7 @@ export const slapped = (st: BodyState, q: Pose, turn: (v: Vec3) => Vec3, pat: Pa
       kindOf(st.me),
       Math.max(swapOf(st.me), SEEN),
     );
-    // The hand straight on the forearm (the user, 2026-11-09): the fingers carry on its line, the
-    // palm turned up the battery as far as that allows; the wrist set again from the forearm.
-    const slap = { ...q, rot: q.rot.slice() };
-    let d = unit(across(ax[0], up));
-    let x = up;
-    for (let k = 0; k < SLAP_PASSES; k++) {
-      const palm = along(along(foot, up, -pat.tap), d, -SLAP_PALM);
-      reach(slap, r, J.ARM_L, along(palm, x, -SLAP_SKIN), turn(LEFT_POLE));
-      const t = solve(slap);
-      d = unit(sub(t.pos[J.HAND_L], t.pos[J.FOREARM_L]));
-      x = unit(across(up, d));
-    }
-    // The wrist bent a little, half the way to the fingers square to the battery, so that the
-    // palm meets it flat and the hand still reads along the arm (the user, 2026-11-09).
-    const f = unit(mix(d, unit(across(d, up)), SLAP_BEND));
-    const xf = unit(across(up, f));
-    reach(
-      slap,
-      r,
-      J.ARM_L,
-      along(along(along(foot, up, -pat.tap), f, -SLAP_PALM), xf, -SLAP_SKIN),
-      turn(LEFT_POLE),
-    );
-    slap.rot[J.HAND_L] = mul(inv(solve(slap).rot[J.FOREARM_L]), frame(xf, f));
+    const slap = palmed(q, r, foot, up, ax[0], pat.tap, turn(LEFT_POLE));
     for (const k of [J.ARM_L - 1, J.ARM_L, J.FOREARM_L, J.HAND_L]) {
       q.rot[k] = slerp(q.rot[k], slap.rot[k], pat.w);
     }

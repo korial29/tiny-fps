@@ -295,7 +295,8 @@ const LAZY = {
   // 126,720 B: +512 B for the xenomorph's smooth rectus columns (xeno/abdomen.ts, 8 steps a block;
   // 126,546 B measured in CI over 125,962 B on master, under 3 KB so raised without asking, the
   // user's rule of 2026-12-10, 2026-12-12); before 126,208 B.
-  classes: 126_720,
+  // 127,232 B: +512 B for the pistol's and rifle's reloads (third person; 126,788 B measured in CI over 126,313 B on master; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-13).
+  classes: 127_232,
   // The weapons' and vehicles' drawing code (weapons/weapons.ts, loaded by weapons/kit.ts next to
   // the classes' chunk) (the user, 2026-12-07).
   // 138,240 B: raised 2026-12-08 for the wall-run rework and the weapon stow on every parkour move
@@ -336,7 +337,8 @@ const LAZY = {
   // measured in CI, 2 B over 145,152 B; the user's agreement, 2026-12-09).
   // 147,712 B: +1,280 B for the Tesla gun's braided bolt, strikes, arcs and tremor (beams/tesla drawing; +1,954 B, 147,352 B measured locally over 145,398 B on master, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-12); before 146,432 B: +768 B for the wall-run ankle, hard-landing arm and hip-fire wrist fixes (146,087 B
   // measured in CI, with room for CI noise; the user's agreement, 2026-12-09).
-  weapons: 147_712,
+  // 151,808 B: +4,096 B for the pistol's and rifle's reloads (body/data/pistol.ts, swap-hand.ts, reload-view.ts, third person; 151,454 B measured in CI over 147,506 B on master; the user's agreement, 2026-12-13).
+  weapons: 151_808,
   // Highline's look (highline/highline.ts, render/scenery/decor.ts decor()): its bevelled brushes, dressing, surfaces and their shader code,
   // loaded when a match starts on a city map. 14,746 B as first built (the user, 2026-12-06).
   // 16,128 B: its traffic in too, the cars drawn each frame (city/traffic.ts; 16,063 B measured,

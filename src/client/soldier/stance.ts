@@ -6,6 +6,7 @@ import { CUT, MODE } from '../../shared/types';
 import { BITE, devour, stowed } from '../body/motion';
 import { wield } from '../body/wield';
 import { along } from '../body/reach';
+import { palmed } from '../body/slap';
 import { FLAK_PUSH, flakPush, pushWith } from '../body/weapons';
 import { wrestle } from '../duel/wrestle';
 import { FEAST } from '../xeno/feast/constants';
@@ -14,7 +15,19 @@ import { posed } from '../ragdoll/create';
 import { limit } from '../ragdoll/limits';
 import { HOOK, JAB, LUNGE, SIDE, TAIL_BLOW, armOf } from '../gait/fists';
 import { shafted } from './harpoon';
-import { BROUGHT, axes, grip, handOf, loadFrame, span, swapOf } from '../gun/reload';
+import {
+  BROUGHT,
+  CELL_STEPS,
+  PISTOL_STEPS,
+  axes,
+  grip,
+  handOf,
+  loadFrame,
+  span,
+  palming,
+  stepsOf,
+  swapOf,
+} from '../gun/reload';
 import { FLAK_FETCH, FLAK_STEPS } from '../gun/flak';
 import { aimed } from '../gun/held';
 import { kindOf } from '../gun/kinds';
@@ -22,9 +35,10 @@ import { SLASH_TOP } from '../katana/keys';
 import { NOCK_TICKS } from '../../shared/ninja/constants';
 import { chargeOf, reloadOf } from '../ninja/eased';
 import { bombIn, THROWN, hookIn } from '../ninja/wind';
-import { add, basis } from '../mesh';
+import { add, basis, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { fetched, pouchAt } from './pouch';
+import { fetched, handling, pouchAt, seatAt } from './pouch';
+import { FED, HANDLED, OWN_PASSES } from './data/pouch';
 import { JOINT as J, RESTS, axis, mul, rest, skeletonOf, slerp, solve } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { FLINCH, lifted } from './animate';
@@ -33,7 +47,7 @@ import { convulse } from '../tesla/convulse';
 import { brandish, carried, ease } from './carry';
 import { balanceOf, unleaned } from '../gait/stagger';
 import { relean } from './relean';
-import { checking, inspected } from './check';
+import { checking, inspected, raising } from './check';
 import { driving } from './grasp';
 import { SEATED } from './runner';
 import type { Runner } from './types';
@@ -254,6 +268,13 @@ export const stance = (r: Runner) => {
   if ((p.down && !rag) || (p.exec === EXEC.VICTIM && p.lock) || held) {
     pose = footing(pose, p.y - sink);
   }
+  // The Hunter's harpoon, in the gun's place, keeps the rifle's moments; the pistol's battery is
+  // fed up into its grip, the hand on it until it is home (feeding()).
+  const harpoon = r.look?.role === ROLE.HUNTER && !p.sided;
+  const sp = swapOf(p, harpoon || r.look?.role === ROLE.NINJA);
+  const steps = harpoon ? CELL_STEPS : stepsOf(kindOf(p));
+  const feeds = steps !== CELL_STEPS;
+  const raised = steps === PISTOL_STEPS && r.look?.role !== ROLE.NINJA ? raising(sp) : 0;
   let s = solve(pose);
   if (p.wield && !busy) {
     // The gait's pose, whose arms a bump's stagger flings out (below).
@@ -350,7 +371,7 @@ export const stance = (r: Runner) => {
     pose = shafted(pose, r);
     s = solve(pose);
   } else if (
-    (r.aim > 0.01 || checking(r) > 0.01) &&
+    (r.aim > 0.01 || checking(r) > 0.01 || raised > 0.01) &&
     // A bomb is not aimed as a gun: the hand hangs until it throws.
     !(r.look?.role === ROLE.NINJA && bombIn(p)) &&
     (p.ammo >= 0 || ((p.railed || p.rifled) && r.look?.role === ROLE.NINJA)) &&
@@ -359,18 +380,20 @@ export const stance = (r: Runner) => {
   ) {
     // The ninja's kusarigama (`railed`) is thrown from one hand, as the gun is held.
     // Seated, the eye the gun is held out from is lower. Standing still, he looks at it now and
-    // then (inspected()).
+    // then (inspected()); reloading, he has it up there for his left hand (raising()).
     const k = checking(r);
+    const look = Math.max(k && k / (k + r.aim), raised && raised / Math.max(raised, r.aim));
     pose = lifted(
       pose,
       s,
-      k > 0
-        ? inspected(p, r.focus, k / (k + r.aim))
+      look > 0
+        ? inspected(p, r.focus, look)
         : aimed(p.mode == MODE.RIDE ? { ...p, y: p.y - SEATED } : p, r.focus),
-      Math.max(r.aim, k) * (1 - r.stow),
+      Math.max(r.aim, k, raised) * (1 - r.stow),
       r.look?.role === ROLE.HUNTER || (r.look?.role === ROLE.NINJA && (p.railed || p.rifled))
         ? 0
         : kindOf(p),
+      raised > 0,
     );
     s = solve(pose);
   }
@@ -426,17 +449,24 @@ export const stance = (r: Runner) => {
   }
   // In a swap of the gun or the rifle the left hand fetches the new battery from the pouch on the
   // hip and brings it up under the grip (pouch.ts, the user, 2026-11-09).
-  const sp = swapOf(p);
   // The flak shotgun's shells come as in the own view (body/weapons.ts): from the pouch, in from
   // the left, the hand flat on them pushing them home, then round the barrels to the fore-end.
   const fl = !!p.flaked;
   const w =
     busy || p.wield || p.railed || sp < 0 || r.look?.role === ROLE.NINJA
       ? 0
-      : ease(fl ? span(sp, FLAK_STEPS.drop, FLAK_STEPS.open) : span(sp, 0.12, 0.2)) *
-        (fl
-          ? 1 - ease(span(sp, FLAK_STEPS.home + 0.04, FLAK_STEPS.shut))
-          : 1 - ease(span(sp, BROUGHT - 0.03, BROUGHT)));
+      : HANDLED[kindOf(p)] && feeds
+        ? ease(span(sp, HANDLED[kindOf(p)][0][0], HANDLED[kindOf(p)][0][1])) *
+          (1 - ease(span(sp, HANDLED[kindOf(p)][1][0], HANDLED[kindOf(p)][1][1])))
+        : ease(fl ? span(sp, FLAK_STEPS.drop, FLAK_STEPS.open) : span(sp, 0.12, 0.2)) *
+          (fl
+            ? 1 - ease(span(sp, FLAK_STEPS.home + 0.04, FLAK_STEPS.shut))
+            : 1 -
+              ease(
+                feeds
+                  ? span(sp, steps.home + FED.gone[0], steps.home + FED.gone[1])
+                  : span(sp, BROUGHT - 0.03, BROUGHT),
+              ));
   let carry: [Vec3, Vec3[]] | undefined;
   if (w > 0.002 && fl) {
     const q = s.rot[J.HAND_R];
@@ -486,25 +516,53 @@ export const stance = (r: Runner) => {
     s = solve(pose);
   } else if (w > 0.002) {
     const q = s.rot[J.HAND_R];
-    const f = fetched(
-      sp,
-      pouchAt(s.pos[J.PELVIS], s.rot[J.PELVIS]),
-      loadFrame(grip(s.pos[J.HAND_R], q, kindOf(p)), axes(q, kindOf(p)), kindOf(p), BROUGHT),
-      s.pos[J.HAND_L],
+    // The Hunter's pistol is in his own hand, his pouch on his own hip: his longer bones under the
+    // runner's turns (hunterPose()), so the left hand is sent to where his own gets there.
+    const own =
+      r.look?.role === ROLE.HUNTER
+        ? (z: typeof s) => kit.hunter.hunterPose(z.pos, z.rot, pose.at, pose.yaw)
+        : undefined;
+    const pos = own?.(s) ?? s.pos;
+    /** The pose `to` makes of a target, its own left hand on it. */
+    const sent = (at: Vec3, to: (at: Vec3) => typeof pose) => {
+      let got = to(at);
+      for (let k = 0; own && k < OWN_PASSES; k++) {
+        const z = solve(got);
+        got = to(sub(at, sub(own(z)[J.HAND_L], z.pos[J.HAND_L])));
+      }
+      return got;
+    };
+    const seat = loadFrame(
+      grip(pos[J.HAND_R], q, kindOf(p)),
+      axes(q, kindOf(p)),
+      kindOf(p),
+      feeds ? seatAt(sp, steps) : BROUGHT,
+      1,
+      0,
+      0,
+      steps,
     );
+    const hip = pouchAt(pos[J.PELVIS], s.rot[J.PELVIS]);
+    const f = feeds
+      ? handling(sp, hip, seat, pos[J.HAND_L], steps)
+      : fetched(sp, hip, seat, pos[J.HAND_L]);
     carry = f.carry;
     const [x, u, fw] = basis(p.yaw, 0);
-    const arm = { ...pose, rot: pose.rot.slice() };
-    wield(
-      arm,
-      s,
-      J.ARM_L,
-      f.at,
-      f.g,
-      [0, 1, 2].map(i => -0.5 * x[i] - u[i] - 0.35 * fw[i]) as Vec3,
-    );
+    const pole = [0, 1, 2].map(i => -0.5 * x[i] - u[i] - 0.35 * fw[i]) as Vec3;
+    const arm = sent(f.at, at => {
+      const to = { ...pose, rot: pose.rot.slice() };
+      wield(to, s, J.ARM_L, at, f.g, pole);
+      return to;
+    });
+    const [tap, flat] = feeds ? palming(sp, kindOf(p)) : [0, 0];
+    // The Hunter's from the arm that fed it: his shoulder's plate would stretch over the turn.
+    const [from, z] = own && flat > 0 ? [arm, solve(arm)] : [pose, s];
+    const slap =
+      flat > 0
+        ? sent(seat[0], at => palmed(from, z, at, seat[1][2], axes(q, kindOf(p))[0], tap, pole, 1))
+        : arm;
     for (const k of [J.ARM_L - 1, J.ARM_L, J.FOREARM_L, J.HAND_L]) {
-      pose.rot[k] = slerp(pose.rot[k], arm.rot[k], w);
+      pose.rot[k] = slerp(pose.rot[k], slerp(arm.rot[k], slap.rot[k], flat), w);
     }
     s = solve(pose);
   }

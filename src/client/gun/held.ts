@@ -31,9 +31,10 @@ import { EMBER } from './paint';
 import { crawl } from './crawl';
 import { RAIL_MUZZLE, SLOTS, axisY, insulators, railgun } from './railgun';
 import {
-  BROUGHT,
+  PISTOL_DROP,
   RAIL_RELEASE,
-  RELEASE,
+  RIFLE_DROP,
+  stepsOf,
   arc,
   axes,
   button,
@@ -76,7 +77,7 @@ export interface Lit {
   tune?: number;
   /**
    * The player whose gun it is, the floor under him and his speed: the spent battery, cell or
-   * capsule is thrown out to fall there as the swap passes RELEASE (drops.ts).
+   * capsule is thrown out to fall there as the swap passes its release (drops.ts).
    */
   id?: number;
   floor?: number;
@@ -94,6 +95,9 @@ export const cellsOf = (p: Pick<PlayerState, 'rail' | 'cap'>): number[] => {
   const [c, r] = [p.cap ?? 0, Math.max(0, (p.rail ?? 0) - (p.cap ?? 0))];
   return [c, r, r - RAIL_CAP].map(v => clamp(v / RAIL_CAP));
 };
+
+/** Where each player's left hand has the old cell it pulled out of his rifle, until it throws it. */
+const CARRIED = new Map<number, [Vec3, Vec3[]]>();
 
 /**
  * Appends the gun (the rail gun or the laser rifle by `kind`, the rail gun's spark at the time `t`) held in the hand at `pos`
@@ -147,27 +151,41 @@ export const held = (
   const d = 0.08 + 0.92 * light;
   const from = out.length;
   // The spent one thrown out as the swap passes its release, once for each player.
-  const rel = rail ? RAIL_RELEASE : flakked ? FLAK_STEPS.eject : RELEASE;
+  const rel = rail ? RAIL_RELEASE : flakked ? FLAK_STEPS.eject : stepsOf(w).release;
   // The Hunter's pistol takes a battery of its own bronze (the user, 2026-11-26).
   const sideCell = (l: number) => battery(l, skin);
   if (id !== undefined) {
     const was = swaps.get(id) ?? -1;
     swaps.set(id, swap);
+    // The rifle's old cell leaves from the hand that carried it off.
+    if (carry && swap < rel) {
+      CARRIED.set(id, carry);
+    }
     if (was >= 0 && was < rel && swap >= rel) {
-      const [foot, fax] = loadFrame(at, ax, w, rel - 1e-4, k, 0, tune);
+      const pulled = w == 3 ? CARRIED.get(id) : undefined;
+      const [foot, fax] = pulled ?? loadFrame(at, ax, w, rel - 1e-4, k, 0, tune);
+      CARRIED.delete(id);
       if (flakked) {
         eject(foot, fax, vel, floor ?? foot[1] - 1.2, lod > 1);
       } else {
         // Out of the grip or the well and ahead, in sight as it falls; the capsule up off its socket.
         const o = rail ? fax[2].map(v => 2.4 * v) : [0, -0.6, 0];
+        // The pistol's falls on along the grip's line (the user, 2026-12-12), not ahead.
+        const own = !w;
         drop(
           rail ? capsule(1, 0) : [sideCell, cell, capsule, cell][w](1),
           foot,
           fax,
-          [0, 1, 2].map(
-            i => vel[i] + o[i] + (rail ? 0.8 : 1.2) * ax[2][i] + 0.2 * ax[0][i],
+          [0, 1, 2].map(i =>
+            own
+              ? vel[i] - PISTOL_DROP[0] * fax[2][i]
+              : pulled
+                ? vel[i] - (i == 1 ? RIFLE_DROP[0] : 0) - RIFLE_DROP[1] * ax[1][i]
+                : vel[i] + o[i] + (rail ? 0.8 : 1.2) * ax[2][i] + 0.2 * ax[0][i],
           ) as Vec3,
-          fax[0].map(v => (rail ? 9 : 5) * v) as Vec3,
+          fax[0].map(
+            v => (rail ? 9 : own ? PISTOL_DROP[1] : pulled ? RIFLE_DROP[2] : 5) * v,
+          ) as Vec3,
           floor ?? foot[1] - 1.2,
         );
       }
@@ -178,8 +196,11 @@ export const held = (
     }
   }
   // The rail gun's cell in use shows its level: none as the old one goes, full as the new one comes.
-  // Between its release and BROUGHT the battery is the drop's and then the hand's (`carry`).
-  const away = swap >= rel && swap < (rail ? 0.42 : flakked ? FLAK_STEPS.brought : BROUGHT);
+  // Between its release and the grip's mouth (Steps.brought) the battery is the drop's and then the hand's (`carry`).
+  // The rifle's old cell is the left hand's too, from the well to its throw (Steps.pulled).
+  const away =
+    swap >= ((!rail && !flakked && stepsOf(w).pulled) || rel) &&
+    swap < (rail ? 0.42 : flakked ? FLAK_STEPS.brought : stepsOf(w).brought);
   // The flak shotgun's shells are seen only with it broken open, in a reload.
   const seat =
     flakked && swap < 0

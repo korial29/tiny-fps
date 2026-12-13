@@ -5,12 +5,20 @@ import { aimed, pointed } from '../gun/held';
 import { basis } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Runner } from './types';
-import { INSPECT } from './data/check';
+import { INSPECT, RAISED } from './data/check';
+import { ease, span } from '../shape/ease';
 export { INSPECT } from './data/check';
 
 /** How far into a look at his gun the runner is, 0 to 1: none while he aims. */
 export const checking = (r: Runner): number =>
   r.gait.fidget.kind == CHECK ? r.gait.fidget.k * (1 - r.aim) : 0;
+
+/** How far a pistol is up before the chest at `sp` of its reload (-1 none): the left hand feeds it there, not by the hip. */
+export const raising = (sp: number): number =>
+  sp < 0
+    ? 0
+    : ease(span(sp, RAISED.up[0], RAISED.up[1])) *
+      (1 - ease(span(sp, RAISED.down[0], RAISED.down[1])));
 
 /**
  * The grip and axes of the gun of `p` held `k` of the way from its aim at `to` (aimed()) to its look

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { LIFE, clearDrops, drawDrops, drop, drops, fall } from './drops';
-import { RELEASE } from './reload';
+import { PISTOL_STEPS } from './reload';
 import { battery } from './ammo';
 import { held } from './held';
 import type { Vec3 } from '../mesh';
@@ -50,23 +50,23 @@ describe('the spent batteries thrown out of a swap (the user, 2026-11-09)', () =
     expect(drops()).toBe(0);
   });
 
-  it('is thrown once as the gun’s swap passes RELEASE, from that player’s gun, and not by a gun at rest', () => {
+  it('is thrown once as the gun’s swap passes its release, from that player’s gun, and not by a gun at rest', () => {
     const draw = (swap: number) =>
       held([], [0, 1.4, 0], [0, 0, 0, 1], 1, 1, 15, 0, 0, 0, { swap, id: 9, floor: 0 });
     draw(-1);
     draw(0.1);
     expect(drops()).toBe(0);
-    draw(RELEASE + 0.01);
+    draw(PISTOL_STEPS.release + 0.01);
     expect(drops()).toBe(1);
-    draw(RELEASE + 0.05);
+    draw(PISTOL_STEPS.release + 0.05);
     draw(0.6);
     expect(drops()).toBe(1);
-    // The battery is the drop's after RELEASE: not drawn on the gun until the hand brings the new one.
+    // The battery is the drop's after it: not drawn on the gun until the hand brings the new one.
     const at = (swap: number) => {
       const out: number[] = [];
       held(out, [0, 1.4, 0], [0, 0, 0, 1], 1, 1, 15, 0, 0, 0, { swap });
       return out.length;
     };
-    expect(at(0.3)).toBe(at(0.6) - battery(1).length);
+    expect(at(0.3)).toBe(at(0.58) - battery(1).length);
   });
 });

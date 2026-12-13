@@ -85,6 +85,40 @@ export const ROCKET_TILT = [-Math.sin(0.384), Math.cos(0.384)];
 /** The low ready of a sprint: the barrel this far under the horizon and to the left of the look, the butt still in the shoulder. */
 export const LOW = [0.6, 0.35];
 
+/**
+ * The rifle reloaded (the user, 2026-12-12, as the own view's RIFLE_KEYS): cradled before the right
+ * shoulder, clear of the head and the chest. Its butt goes this far from the shoulder's pocket (to
+ * the right, up, ahead), its nose up along `nose` (the same frame), its top leaning right by `roll`;
+ * the trunk turns back square by `square` of its bladed stance.
+ */
+export const CRADLE = {
+  at: [0.02, -0.2, 0.12] as Vec3,
+  nose: [0.12, 0.86, 0.5] as Vec3,
+  roll: 1.15,
+  square: 0.5,
+};
+/** Its beats: the share of the reload; how far up it is; its nose thrown up (tangent); the chest turned to the right (radians); the butt raised (metres). */
+export const CRADLE_KEYS = [
+  [0, 0, 0, 0, 0],
+  [0.07, 0.5, 0.03, 0.04, -0.01],
+  [0.145, 1.03, 0, 0.05, 0],
+  // The old cell pulled out to the left, and down to the hip after it.
+  [0.2, 1, -0.06, -0.06, -0.015],
+  [0.3, 1, 0.02, -0.2, -0.01],
+  [0.38, 1, 0.03, -0.22, 0],
+  [0.53, 1, 0, -0.04, 0],
+  [0.6, 1, 0.02, 0, 0.005],
+  [0.66, 0.99, -0.05, -0.06, -0.015],
+  // Slapped, and down into the shoulder.
+  [0.6875, 0.99, -0.04, 0.02, -0.01],
+  [0.72, 1, 0.12, 0.1, 0.02],
+  [0.78, 0.9, 0.02, 0.05, 0],
+  [0.87, 0.35, 0, 0.02, 0],
+  [0.94, -0.05, 0, 0, -0.006],
+  [0.975, 0.01, 0, 0, 0],
+  [1, 0, 0, 0, 0],
+];
+
 /** How far down a long gun goes to rest it a moment standing still (CHECK), of the low ready. */
 export const RESTED = 0.75;
 

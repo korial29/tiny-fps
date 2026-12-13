@@ -1,6 +1,12 @@
 // The animation of the hands on the gun: reload, swap, button presses, the grip and the fingers.
 import { FLAK_RELOAD } from '../../shared/flak/constants';
-import { GUN_RELOAD, RAIL_MAX, RAIL_RELOAD, RIFLE_RELOAD } from '../../shared/constants/guns';
+import {
+  GUN_RELOAD,
+  HARPOON_RELOAD,
+  RAIL_MAX,
+  RAIL_RELOAD,
+  RIFLE_RELOAD,
+} from '../../shared/constants/guns';
 import type { PlayerState } from '../../shared/types';
 import { glow as lit } from '../flag/flag';
 import { add, aim, dress, place, smooth, sub, unit } from '../mesh';
@@ -20,30 +26,42 @@ import { FOREGRIP, RAIL_MUZZLE, SLOTS, SPREAD } from './railgun';
 import { RIFLE_GRIP, RIFLE_RISE } from './rifle';
 import { ROCKET_FORE } from './rocket/constants';
 import {
-  BROUGHT,
+  CELL_STEPS,
   KNUCKLE,
+  PISTOL_OUT,
+  PISTOL_SLAP,
+  PISTOL_STEPS,
   PRESS,
-  RELEASE,
+  RIFLE_OUT,
+  RIFLE_SLAP,
+  RIFLE_STEPS,
   SEAT,
   STROKE,
-  TAP,
   TC,
   TS,
   UP_GRIP,
   UP_WELL,
   WELL,
 } from './data/reload';
+import type { Steps } from './data/reload';
 import { LEHMER, lehmer } from '../../shared/maths/rng';
 
 // The names importers take from here.
 export {
   AT_POUCH,
   BROUGHT,
+  CELL_STEPS,
   CUES,
   GUN_ON,
+  PISTOL_DROP,
+  PISTOL_SLAP,
+  PISTOL_STEPS,
   PRESS,
   RAIL_RELEASE,
   RELEASE,
+  RIFLE_DROP,
+  RIFLE_SLAP,
+  RIFLE_STEPS,
   TAKEN,
   TAP,
 } from './data/reload';
@@ -51,13 +69,23 @@ export {
 /** The hands' easing (shape/ease.ts): body, ninja, xeno and soldier take it from here. */
 export { ease, span };
 
-/** How far through the swap of the gun in hand `p` is, 0 to 1; -1 when it is not swapping. */
+/** The moments of a battery's swap for a weapon of `kind` (kindOf()): the pistol's, the rifle's, or the old ones. */
+export const stepsOf = (kind: boolean | number): Steps =>
+  ({ 0: PISTOL_STEPS, 3: RIFLE_STEPS })[kindOf(kind)] ?? CELL_STEPS;
+
+/**
+ * How far through the swap of the gun in hand `p` is, 0 to 1; -1 when it is not swapping. `kin`: the
+ * Hunter's harpoon or a ninja's weapon, in the gun's place but timed against HARPOON_RELOAD.
+ */
 export const swapOf = (
   p: Pick<PlayerState, 'reload' | 'railed' | 'rifled' | 'flaked' | 'rocketed'>,
+  kin = false,
 ): number =>
   // The rocket launcher has no reload: its drum loads as it fires (rocket/cycle.ts).
   p.reload && !p.rocketed
-    ? 1 - p.reload / [GUN_RELOAD, 0, RAIL_RELOAD, RIFLE_RELOAD, FLAK_RELOAD][kindOf(p)]
+    ? 1 -
+      p.reload /
+        [kin ? HARPOON_RELOAD : GUN_RELOAD, 0, RAIL_RELOAD, RIFLE_RELOAD, FLAK_RELOAD][kindOf(p)]
     : -1;
 
 /**
@@ -209,7 +237,7 @@ export const swaps = new Map<number, number>();
  * along its axis (metres), how far round its axis (radians, the capsule's screw), and how far it
  * tumbles (radians). The old one comes out and goes, the new one comes in, the left hand bringing it.
  */
-export const swapped = (s: number, kind: boolean | number): number[] => {
+export const swapped = (s: number, kind: boolean | number, steps = stepsOf(kind)): number[] => {
   if (s < 0) {
     return [0, 0, 0];
   }
@@ -217,14 +245,28 @@ export const swapped = (s: number, kind: boolean | number): number[] => {
     // The flak shotgun's shells (flak/steps.ts: shellsOut()), drawn by shellFrame().
     return [0, 0, 0];
   }
+  if (steps !== CELL_STEPS && kindOf(kind) != 2) {
+    // It comes out faster and faster, the pistol's falling by itself until `release`, the rifle's
+    // pulled by the hand until `pulled`, which carries it from there (pulling()); the new one is
+    // pushed from the mouth up to `short` of home, and the palm slaps it in (the user, 2026-12-12).
+    const { slide, pulled, release, brought, home } = steps;
+    const [outs, { short, pushed, jump }] = pulled
+      ? [RIFLE_OUT, RIFLE_SLAP]
+      : [PISTOL_OUT, PISTOL_SLAP];
+    const u = span(s, brought, pushed);
+    return s < release
+      ? [outs[0] * span(s, slide, pulled ?? release) ** 2, 0, 0]
+      : [short * (1 - span(s, home - jump, home)) + (outs[1] - short) * (1 - u * (2 - u)), 0, 0];
+  }
   if (kindOf(kind) != 2) {
+    const { slide, release, brought, home } = steps;
     // Slid 10 cm out down the grip and let go at RELEASE (drops.ts has it then); the new one, from
     // the hand, up into it from 5 cm by 0.54, 12 mm short of home, held there, then slapped home by
     // the palm at TAP, a jump in the last instant (the user, 2026-11-09).
-    return s < RELEASE
-      ? [0.1 * ease(span(s, 0.1, RELEASE)), 0, 0]
+    return s < release
+      ? [0.1 * ease(span(s, slide, release)), 0, 0]
       : [
-          0.012 * (1 - span(s, TAP - 0.012, TAP)) + 0.038 * (1 - ease(span(s, BROUGHT, 0.54))),
+          0.012 * (1 - span(s, home - 0.012, home)) + 0.038 * (1 - ease(span(s, brought, 0.54))),
           0,
           0,
         ];
@@ -238,6 +280,16 @@ export const swapped = (s: number, kind: boolean | number): number[] => {
         2.5 * span(s, 0.28, 0.42),
       ]
     : [0.09 * (1 - ease(span(s, 0.42, 0.58))) + 0.03 * (1 - span(s, 0.58, 0.88)), screwed(s)[0], 0];
+};
+
+/** The palm on the battery of a weapon of `kind` (the pistol's, the rifle's) at `s` of its reload: how far off its foot (metres), and how flat the hand is, 0 to 1. */
+export const palming = (s: number, kind = 0): [number, number] => {
+  const { flat, off, drop, strike, sharp } = kind ? RIFLE_SLAP : PISTOL_SLAP;
+  const { home } = stepsOf(kind);
+  return [
+    off * ease(span(s, drop[0], drop[1])) * (1 - span(s, home - strike, home) ** sharp),
+    ease(span(s, flat[0], flat[1])),
+  ];
 };
 
 /**
@@ -266,6 +318,7 @@ export const loadFrame = (
   k = 1,
   i = 0,
   tuned = 0,
+  steps?: Steps,
 ): [Vec3, Vec3[]] => {
   const [r, u, f] = ax;
   const w = kindOf(kind);
@@ -276,7 +329,7 @@ export const loadFrame = (
   const rail = w == 2;
   const [c, sn] = rail ? [0, 1] : w == 3 ? UP_WELL : UP_GRIP;
   const [fo, up, xo = 0, back = 0, side = 0] = rail ? SLOTS[i] : w == 3 ? WELL : SEAT;
-  const [out, screw, tumble] = swapped(s, w);
+  const [out, screw, tumble] = swapped(s, w, steps);
   const twist = screw + tuned;
   // Forward up the grip (up), up across it: a turn about the gun's right.
   const fw = [0, 1, 2].map(i => f[i] * c + u[i] * sn) as Vec3;

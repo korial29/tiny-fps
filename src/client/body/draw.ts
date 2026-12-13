@@ -1,3 +1,4 @@
+import { kin } from './reload-view';
 import { bombIn, throwHand, hookIn } from '../ninja/wind';
 import { CHARGE_TAP, HEAT_MAX, HUNTER_CELLS } from '../../shared/constants/guns';
 import { strainOf } from '../tesla/tremor';
@@ -236,13 +237,13 @@ export const drawOf =
       const tk = st.me?.wield ? 1 : st.me ? kindOf(st.me) : -1;
       // It throws the flak shotgun's top lever as a reload breaks it open, and lets it go: a flick
       // on and off, its way between them through the top strap (flak.reload.test.ts).
-      const lever = tk == 4 && st.me ? swapOf(st.me) : -1;
+      const lever = tk == 4 && st.me ? swapOf(st.me, kin(st)) : -1;
       const push =
         lever >= 0
           ? +(lever > 0 && lever < LEVER)
           : st.me &&
               !st.harpoonDraw &&
-              swapOf(st.me) < 0 &&
+              swapOf(st.me, kin(st)) < 0 &&
               ((tk == 1 && st.grasp > IN_HAND) || (tk == 0 && st.hold > IN_HAND))
             ? poke(st.since, st.pressOf(tk))
             : 0;
@@ -309,7 +310,7 @@ export const drawOf =
             : 0;
         const kind = st.drawn === 0 || st.drawn >= 2 ? (st.me ? kindOf(st.me) : 0) : st.gunKind;
         const rail = kind == 2;
-        const sp = st.me ? swapOf(st.me) : -1;
+        const sp = st.me ? swapOf(st.me, kin(st)) : -1;
         const on = st.since - Math.max(st.pressOf(kind), 0);
         if (st.ninja) {
           // The ninja's own weapons (the user, 2026-11-30), in the gun's grip.

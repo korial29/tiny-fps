@@ -25,6 +25,7 @@ import {
   shrug,
   twist,
 } from './reach';
+import { kin, pistolSwaps, rifleSwaps } from './reload-view';
 import { rotate, wield } from './wield';
 import type { BodyState } from './state';
 import {
@@ -63,6 +64,8 @@ export type Solved = ReturnType<typeof solve>;
 export interface Pat {
   w: number;
   tap: number;
+  /** How free the left hand is for the pistol's or the rifle's swap, posed later (swapHand()). */
+  free: number;
 }
 
 interface HandCtx {
@@ -109,18 +112,18 @@ export const pushWith = (q: Pose, at: Vec3, f: Vec3, n: Vec3, pole: Vec3) => {
   q.rot[J.HAND_L] = mul(inv(solve(q).rot[J.FOREARM_L]), frame(n, f));
 };
 
-/** pushWith() for the own hand round the flak shotgun's shells: its turn about the forearm is the forearm's, as an arm's is. */
-const holdShells = (
-  q: Pose,
-  { at, f, n }: { at: Vec3; f: Vec3; n: Vec3 },
-  turn: (v: Vec3) => Vec3,
-) => {
-  pushWith(q, at, f, n, turn(FLAK_PINCH.pole));
+/** pushWith() with the elbow toward `pole` (world): the hand's turn about the forearm is the forearm's, as an arm's is. */
+export const holdWith = (q: Pose, { at, f, n }: { at: Vec3; f: Vec3; n: Vec3 }, pole: Vec3) => {
+  pushWith(q, at, f, n, pole);
   const bone = unit(REST[J.HAND_L]);
   const own = axis(bone, twist(q.rot[J.HAND_L], bone));
   q.rot[J.FOREARM_L] = mul(q.rot[J.FOREARM_L], own);
   q.rot[J.HAND_L] = mul(inv(own), q.rot[J.HAND_L]);
 };
+
+/** holdWith() for the own hand round the flak shotgun's shells. */
+const holdShells = (q: Pose, on: { at: Vec3; f: Vec3; n: Vec3 }, turn: (v: Vec3) => Vec3) =>
+  holdWith(q, on, turn(FLAK_PINCH.pole));
 
 /** The left hand's weapon work: the front grip, the battery, the capsule and the button. */
 export const leftHand = (st: BodyState, c: HandCtx) => {
@@ -178,8 +181,15 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
   }
   // In a swap the left hand brings the new battery up under the grip, or takes the capsule
   // off the top and screws the new one on.
-  const sp = st.me ? swapOf(st.me) : -1;
+  const sp = st.me ? swapOf(st.me, kin(st)) : -1;
   const rail = !!st.me?.railed;
+  if (sd < 0 && sp >= 0 && (pistolSwaps(st) || rifleSwaps(st))) {
+    // The pistol's and the rifle's swaps have their own hand, once the right one has the gun (swap-hand.ts).
+    st.carried = undefined;
+    st.pointing = 0;
+    pat.free = st.w.gun * free;
+    return;
+  }
   // The flak shotgun's shells pushed home, the hand goes back to the fore-end to shut it.
   const fl = !!st.me?.flaked;
   const onLoad =

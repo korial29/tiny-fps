@@ -18,11 +18,12 @@ import { EXECUTE, FEAST, PUMMEL } from '../xeno/feast/constants';
 import { bare, blowOf, blowing, thrown } from '../gait/fists';
 import { frame } from '../gait/maths';
 import { focus } from '../gun/held';
-import { handOf } from '../gun/reload';
-import { holdOf, tiltOf } from '../gun/kinds';
+import { ease, handOf, palming, span, swapOf } from '../gun/reload';
+import { holdOf, kindOf, tiltOf } from '../gun/kinds';
 import { progress } from '../katana/progress';
 import { ground, track } from '../ragdoll/limbs';
-import { add, mix, sub } from '../mesh';
+import { FLAT_OPEN } from '../body/data/left-hand';
+import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { breaking } from '../duel/clinch';
 import { locking } from '../duel/near';
@@ -136,7 +137,19 @@ export const animate = (
       r.dt += dt;
       const xeno = r.look?.role === ROLE.XENO;
       r.jab += (thrown(p, xeno) - r.jab) * (1 - Math.exp(-dt * 45));
-      const g = grasp(p, r.seat, r.look?.role === ROLE.HUNTER);
+      const role = r.look?.role;
+      const g = grasp(p, r.seat, role === ROLE.HUNTER);
+      const sp = swapOf(p);
+      const own = role === ROLE.HUNTER ? p.sided : role !== ROLE.NINJA;
+      if (sp >= 0 && own && (!kindOf(p) || p.rifled)) {
+        // Open flat to slap the pistol's battery or the rifle's cell home (palming()); closed round
+        // the cell until then, and back to the handguard's cup after.
+        const [, flat] = palming(sp, kindOf(p));
+        if (p.rifled) {
+          g[0] += (0.9 - g[0]) * ease(span(sp, 0.1, 0.145)) * (1 - ease(span(sp, 0.7, 0.78)));
+        }
+        g[0] *= 1 - FLAT_OPEN * flat * (p.rifled ? 1 - ease(span(sp, 0.7, 0.78)) : 1);
+      }
       if (r.hook) {
         g[0] = kit.ninja.CHAIN_CURL;
         g[1] += (kit.ninja.CHAIN_CURL - g[1]) * r.reel.reap;
@@ -370,6 +383,8 @@ export const lifted = (
   [grip, ax]: [Vec3, Vec3[]],
   k: number,
   kind = 0,
+  /** The elbow keeps the side it hangs on as the arm starts up, and goes to the hold's with `k`. */
+  hung = false,
 ): Pose => {
   const rot = pose.rot.slice();
   const q = { ...pose, rot };
@@ -382,6 +397,11 @@ export const lifted = (
   const [back, down] = HIP_POLE[kind] ?? [0, 1];
   const to = wrist.map((v, i) => s.pos[J.HAND_R][i] + (v - s.pos[J.HAND_R][i]) * k) as Vec3;
   let pole: Vec3 = [uh[0] * 0.7 - back * fh[0], -down, uh[2] * 0.7 - back * fh[2]];
+  if (hung) {
+    const [a, b] = [s.pos[J.ARM_R], s.pos[J.HAND_R]];
+    const off = unit(sub(s.pos[J.FOREARM_R], mix(a, b, 0.5)));
+    pole = mix(off, pole, k);
+  }
   let arm = s;
   if (HIP_POLE[kind]) {
     // At the hip the shoulder moves with a jump's or a stride's swing while the gun keeps its

@@ -134,7 +134,7 @@ const hands = (s: CombatState, p: PlayerState, me: PlayerState | undefined, at: 
     shing(old, p, at, f, hunter(p.id));
     // A ninja's bombs have no battery to swap nor boot.
     if (!(s.ninja(p.id) && bombIn(p))) {
-      reloads(old, p, at, f, hunter(p.id) && !p.sided);
+      reloads(old, p, at, f, hunter(p.id) && !p.sided, s.ninja(p.id));
     }
   }
   s.blades.set(p.id, {

@@ -54,4 +54,6 @@ export interface Step {
   to: Vec3;
   leg?: Leg;
   edge?: Edge;
+  /** The walk to it goes through deep water (Poly.wet), though the point itself may be on a floor. */
+  wet?: boolean;
 }

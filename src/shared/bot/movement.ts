@@ -1,8 +1,9 @@
 import { FALL_SAFE } from '../constants/health';
 import { PLAYER_H, PLAYER_R, STEP_H } from '../constants/core';
-import { GRAB_MAX, ROLL_LOCK, ROLL_TICKS, SPRINT_SPEED } from '../constants/movement';
+import { GRAB_MAX, LOW_H, ROLL_LOCK, ROLL_TICKS, SPRINT_SPEED } from '../constants/movement';
 import { WADE, navOf, stoops } from '../nav';
 import { floorAt, forward, gravity, norm } from '../physics';
+import { clear } from '../physics/collision';
 import { surface } from '../physics/control';
 import { DT } from '../physics/maths';
 import { aim, air, airborne, hanging, hold } from '../routes/legs';
@@ -84,6 +85,10 @@ export class BotMove extends BotState {
         this.next();
         return this.pilot(p);
       }
+      // Afloat where the way ends short of the goal, it plans anew rather than float there.
+      if (afloat && s.to !== this.goal) {
+        this.goal = undefined;
+      }
       return { keys: 0, yaw: this.gaze ?? this.aim, free: true, exact: false };
     }
     this.unstick(d);
@@ -123,6 +128,15 @@ export class BotMove extends BotState {
     }
     // Shut every way, it stands: a new way comes when that lasts.
     if (shut && p.ground) {
+      // Crouched with no room to stand (a swimmer come ashore under the wreck's flank, Landfall):
+      // every look at a standing body's height is shut, so it creeps out low.
+      const out =
+        p.mode === MODE.CROUCH && !clear(w, p.x, p.z, p.y + STEP_H, p.y + PLAYER_H)
+          ? DETOURS.map(a => norm(want + a * this.side)).find(a => this.creeps(w, p, a))
+          : undefined;
+      if (out !== undefined) {
+        return { keys: FORWARD | CROUCH, yaw: out, free: false, exact: true };
+      }
       return { keys: 0, yaw, free: true, exact: false };
     }
     let keys = FORWARD | SPRINT;
@@ -176,7 +190,8 @@ export class BotMove extends BotState {
     const hurts = (SAFE * FALL_SAFE ** 2) / (2 * gravity(w));
     const far = Math.max(ahead, AHEAD + BRAKE * Math.sqrt(p.vx ** 2 + p.vz ** 2));
     const sea = w.def.water === undefined ? -Infinity : surface(w);
-    const swims = p.mode === MODE.SWIM || (this.steps[this.step]?.to[1] ?? Infinity) <= sea + 0.05;
+    const s = this.steps[this.step];
+    const swims = p.mode === MODE.SWIM || !!s?.wet || (s?.to[1] ?? Infinity) <= sea + 0.05;
     // A floor under any part of the body holds it, as the physics has it: along a beam's edge too.
     for (let t = 0.5; t <= far; t += 0.5) {
       const [x, z] = [p.x + fx * t, p.z + fz * t];
@@ -217,6 +232,18 @@ export class BotMove extends BotState {
       }
     }
     return 'hop';
+  }
+
+  /** Whether a crouched body has room along `yaw`, over a floor a step away at most or the water. */
+  protected creeps(w: World, p: PlayerState, yaw: number): boolean {
+    const [fx, fz] = forward(yaw);
+    return [0.5, 1].every(t => {
+      const [x, z] = [p.x + fx * t, p.z + fz * t];
+      return (
+        clear(w, x, z, p.y + STEP_H, p.y + LOW_H) &&
+        (w.def.water !== undefined || floorAt(w, x, z, p.y + STEP_H) >= p.y - STEP_H)
+      );
+    });
   }
 
   /** Whether what stands in the way is a stair: floor all along, each rise one a body walks up. */

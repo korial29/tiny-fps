@@ -356,6 +356,7 @@
   "src/shared/beach/play.test.ts": 5.5,
   "src/shared/beach/rockgap.test.ts": 1.5,
   "src/shared/beach/swim.bot.test.ts": 1.7,
+  "src/shared/beach/water.bot.test.ts": 9.1,
   "src/shared/beach/ways.test.ts": 0.4,
   "src/shared/beach/wreck.test.ts": 0.5,
   "src/shared/blade.test.ts": 0.1,

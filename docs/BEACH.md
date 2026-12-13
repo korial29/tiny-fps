@@ -786,8 +786,15 @@ xenomorph bots stayed on the sand.
   its point is there or the bot swims; the xenomorph fights afloat. Within BOON (45 m) of a power-up
   there now it takes it (`boon()`, `Sight.boons`): the double damage, and the super armour for a
   class that wears armour; only the xenomorph's mesh climbs the spires.
+- **The other classes in the water** (#795, the user, 2026-12-13: bots stayed stuck there): a man's
+  hands are not free afloat, so a bot that is no xenomorph goes after no swimmer (`strikes()` in
+  `bot/goal.ts`; two who hunted each other swam in place for minutes, mostly in deathmatch), nor,
+  for `GIVE_UP`, after an enemy on a top its way ends in the water under. A walk that crosses deep
+  water says so (`Step.wet`), so a bot steps off a float whose next point is on the sand. Crouched
+  under the wreck's flank with no room to stand, it creeps out (`creeps()` in `bot/movement.ts`).
 - **Tests**: `swim.test.ts` (the pace, the hold, the room against the predictor);
-  `beach/islets.test.ts` (out onto every islet, column and spire); `beach/swim.bot.test.ts` (each
+  `beach/water.bot.test.ts` (each other class out of the lagoon from a
+  grid of points); `beach/islets.test.ts` (out onto every islet, column and spire); `beach/swim.bot.test.ts` (each
   way out of the water piloted, a xenomorph from the shore to the double damage, survival's
   xenomorphs swimming out to kill a man in the lagoon).
 - **Cost**: Landfall's two maps take about 95 ms together to build at load (best of six, warm),

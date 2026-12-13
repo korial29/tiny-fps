@@ -150,7 +150,8 @@ negative where a vertex has gone through the other part's surface, and the frame
 pair under `--min` (default 0) is a FAIL and exits 1. The skin between two neighbouring parts
 (vertices with weight on both, or on a third joint both are tied to, as the xenomorph's arm and
 chest through the collarbone) and the vertices already inside the other part in the rest mesh
-(a loft's root sunk in its neighbour) are left out. A `--targets` file takes the same pairs as
+(a loft's root sunk in its neighbour; the xenomorph's deltoid in the trunk, with its socket's rim)
+are left out. A `--targets` file takes the same pairs as
 `"clearance": {"a:b": min}`, run over `--move` (idle by default), so `sculpt-loop`'s gate holds
 them. The sign comes from the surface's normal at the nearest point, so a vertex more than half
 the other part's thickness through reads outside: the measure catches a collision as it starts.

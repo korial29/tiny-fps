@@ -81,6 +81,11 @@ const patchOf = (s: Skin, joint: number, other: number): Patch => {
   const off = [other, ...bridges(s, joint, other)];
   const mine = (i: number) =>
     owner(s, i) == joint && off.every(j => weightOn(s, i, j) <= CLEARANCE.tied);
+  return patch(s, mine);
+};
+
+/** The vertices of `s` that `mine` keeps, the triangles between them and their open rim. */
+const patch = (s: Skin, mine: (i: number) => boolean): Patch => {
   const verts: number[] = [];
   for (let i = 0; i < s.w.length; i++) {
     if (mine(i)) {
@@ -91,7 +96,7 @@ const patchOf = (s: Skin, joint: number, other: number): Patch => {
   const edges = new Map<string, number>();
   for (let t = 0; t < s.t.length; t += 3) {
     const c = [s.t[t], s.t[t + 1], s.t[t + 2]];
-    if (c.every(mine)) {
+    if (c.every(i => mine(i))) {
       tris.push(...c);
       for (let k = 0; k < 3; k++) {
         const [a, b] = [c[k], c[(k + 1) % 3]];
@@ -203,6 +208,45 @@ const unburied = (s: Skin, A: Patch, B: Patch): Patch => {
   return { ...A, verts: A.verts.filter((_, k) => d[k] >= 0) };
 };
 
+/** The joints a skin's arms hang on: the shoulders' swings and all under them. */
+const ARMS: number[] = [
+  ...[JOINT.ARM_L, JOINT.FOREARM_L, JOINT.HAND_L, SWING_L],
+  ...[JOINT.ARM_R, JOINT.FOREARM_R, JOINT.HAND_R, SWING_R],
+];
+
+/**
+ * The hidden root of the xenomorph's arms: where each deltoid's ball (Skin.d) sits in the trunk as
+ * in a socket, in the rest mesh. The ball's vertices inside the trunk, the trunk's inside the ball,
+ * and the socket's rim: the other corners of the trunk's triangles that run into the ball, over
+ * which its edge slides in a pose. The rest of the ball, in the open, is still measured. unburied()
+ * misses them: the skin over the socket is the shoulder's blend, out of both patches (patchOf()),
+ * which leaves a hole there and nothing to be behind.
+ */
+const rooted = (s: Skin): Set<number> => {
+  const out = new Set<number>();
+  if (!s.d) {
+    return out;
+  }
+  const { skin: end, balls } = s.d;
+  const trunk = patch(s, i => i < end && !ARMS.includes(owner(s, i)));
+  for (const [from, to] of balls) {
+    const ball = patch(s, i => i >= from && i < to);
+    const inside = (A: Patch, B: Patch) => {
+      const d = each(s.v, A, B);
+      return new Set(A.verts.filter((_, k) => d[k] < 0));
+    };
+    inside(ball, trunk).forEach(i => out.add(i));
+    const socket = inside(trunk, ball);
+    for (let t = 0; t < trunk.tris.length; t += 3) {
+      const c = trunk.tris.slice(t, t + 3);
+      if (c.some(i => socket.has(i))) {
+        c.forEach(i => out.add(i));
+      }
+    }
+  }
+  return out;
+};
+
 /** The palette skin() colours by: unused here, as wide as a palette index goes. */
 const PALETTE = Array.from({ length: 256 }, () => [0, 0, 0]);
 const scratch: number[] = [];
@@ -252,10 +296,12 @@ export const clearance = (
   bend?: (pose: Solved) => Solved,
 ): Clearance[] => {
   const s = skinOf(o.role, lod, o.build);
+  const roots = rooted(s);
+  const open = (A: Patch): Patch => ({ ...A, verts: A.verts.filter(i => !roots.has(i)) });
   const patches = pairs.map(({ a, b }) => {
     const [ja, jb] = [JOINTS_BY_NAME[a], JOINTS_BY_NAME[b]];
     const [A, B] = [patchOf(s, ja, jb), patchOf(s, jb, ja)];
-    return [unburied(s, A, B), unburied(s, B, A)] as const;
+    return [open(unburied(s, A, B)), open(unburied(s, B, A))] as const;
   });
   const out: Clearance[] = pairs.map(p => ({ ...p, least: Infinity, frame: -1, ok: true }));
   replay(o, ({ i, s: pose }) => {

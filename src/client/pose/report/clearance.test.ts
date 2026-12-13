@@ -37,15 +37,17 @@ describe('pose-report --clearance', () => {
   // shoulder's cap, blended through it, read 4.3 cm deep at idle's frame 70 (hidden on the
   // picture) until the skin blended through a third joint was left out (bridges()).
   it('leaves out the skin two parts blend through a third joint', () => {
-    const [shoulder] = clearance(
+    const [left, right] = clearance(
       { role: 'xeno', move: 'idle', frames: 71 },
-      pairsOf('chest:arm_l', 0, partsOf(skinOf('xeno', 1))),
+      pairsOf('chest:arm_l,chest:arm_r', 0, partsOf(skinOf('xeno', 1))),
     );
-    // The arm's cap now rises into the deltoid as one mass (ARM_CAP, 2026-12-13): the chest skin
-    // and the cap overlap by 3.8 cm at frame 67, inside the shoulder and hidden on the picture.
-    // Before the cap the pair read +0.0057 and passed.
-    expect(shoulder.least).toBeCloseTo(-0.038, 3);
-    expect(shoulder.frame).toBe(67);
+    // The deltoid's ball sits in the trunk as in a socket: that hidden root is left out too
+    // (rooted(), 2026-12-13). The 0.0057 pinned before was on the socket's rim, the flank's row
+    // under the ball; what is left in the open is farther.
+    expect(left.ok).toBe(true);
+    expect(left.least).toBeCloseTo(0.0124, 3);
+    expect(right.ok).toBe(true);
+    expect(right.least).toBeCloseTo(0.0246, 3);
   });
 
   // The left upper arm swung in across the chest, its elbow 12 cm in front of the chest joint,

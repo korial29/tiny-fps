@@ -6,8 +6,11 @@ import { TRUNK_X } from '../skin/xeno';
 /** The torso's own rings, up from its foot: the shoulders' ring at the split left out. */
 const RINGS = TRUNK_X.rings.filter((r, i, a) => !(i && a[i - 1][0] == r[0]));
 
-/** The skin's ring at the man's rest height `h`: its middle's depth ahead, its half width and depth. */
-const ringAt = (h: number) => {
+/**
+ * The skin's ring at the man's rest height `h`: its middle's depth ahead, its half width and depth,
+ * and its place along the trunk's chain of joints.
+ */
+export const trunkAt = (h: number) => {
   const k = Math.min(
     Math.max(
       RINGS.findIndex(r => r[0] >= h),
@@ -17,7 +20,7 @@ const ringAt = (h: number) => {
   );
   const [a, b] = [RINGS[k - 1], RINGS[k]];
   const t = Math.min(Math.max((h - a[0]) / (b[0] - a[0]), 0), 1);
-  return [2, 3, 4].map(j => a[j] + (b[j] - a[j]) * t);
+  return [2, 3, 4, 5].map(j => a[j] + (b[j] - a[j]) * t);
 };
 
 /**
@@ -27,7 +30,7 @@ const ringAt = (h: number) => {
  */
 export const hug = (p: Vec3, base: number, lift: number): Vec3 => {
   const h = base + p[1];
-  const [co, rx0, ro0] = ringAt(h);
+  const [co, rx0, ro0] = trunkAt(h);
   const [dx, dz] = [p[0], p[2] + co];
   const k = TRUNK_X.bulge?.(h, Math.atan2(Math.abs(dx), -dz)) ?? 1;
   const [rx, ro] = [rx0 * k, ro0 * k];

@@ -137,3 +137,8 @@ export const THROAT_COL: [Vec3[], number[]] = [
   ],
   [0.036, 0.04, 0.036],
 ];
+/**
+ * The column's colour: the dark of the throat's inside, not the body's (2026-12-13): its end shows over the
+ * chest as it crouches, and in the body's colour it read as a pale stub.
+ */
+export const THROAT_DARK = [0.03, 0.032, 0.036];

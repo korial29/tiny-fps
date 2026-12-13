@@ -3,7 +3,7 @@ import { JOINT as J } from '../../rig';
 import { KIND } from '../../face/features';
 import { JACKET, GLOVE, clamp, sgn } from '../head';
 import { SPLIT, TRUNK, LEG, SWING_R, SWING_L, ARM, CUFF, finer, LOFTS } from '../lofts';
-import { TRUNK_X, LEG_X, ARM_X, WING, BOWL, PIT_X } from '../xeno';
+import { TRUNK_X, LEG_X, ARM_X, PIT_X, girdled } from '../xeno';
 import { ARM_CAP, ARM_HOLE, ARM_HOLE_END, ARM_ROOT, PIT_FLOOR } from '../data/arm';
 import { put } from './context';
 import type { Shape, Trunk } from './types';
@@ -123,18 +123,7 @@ export const lofts = (s: Shape): Trunk => {
             ? ease((ax - 0.06) / 0.08) * top * clamp((y - SPLIT - (xeno ? -0.035 : 0.02)) / 0.03)
             : 0;
         const [clav, arm] = x < 0 ? [J.CLAVICLE_L, SWING_L] : [J.CLAVICLE_R, SWING_R];
-        // The xenomorph's hip bones rise at the sides (the user, 2026-11-17: the hips go up): the
-        // pelvis' girdle lifted the further out it is, a wing each side over the waist.
-        const wing =
-          xeno && L === TR
-            ? WING * clamp((ax - 0.07) / 0.085) ** 3 * Math.exp(-(((y - 1.01) / 0.045) ** 2))
-            : 0;
-        // Its pelvis open in front as a skeleton's (the user, 2026-11-17: a hollow in the middle,
-        // between the hip bones): the front sunk in toward the middle, under the belly.
-        const bowl =
-          xeno && L === TR && z < 0
-            ? BOWL * (1 - clamp(ax / 0.11)) ** 1.5 * Math.exp(-(((y - 0.99) / 0.05) ** 2))
-            : 0;
+        const [wing, bowl] = xeno && L === TR ? girdled(x, y, z) : [0, 0];
         return q
           ? put(s, [x, y, z], k > 0.5 ? clav : J.CHEST, arm, q)
           : k

@@ -17,6 +17,7 @@ import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
 import { ankleOf } from './ankle';
 import { deltoidOf } from './deltoid';
+import { absOf } from './abs';
 import { backOf } from './back';
 import { elbow, heel } from './limbs';
 import { metatarsal, toes } from './foot';
@@ -34,7 +35,7 @@ import type { Quat } from '../rig';
 import { CHITIN_X, TUBE_BLUE, TUBE_TINT } from './data/common';
 import { FIN, PIPES, PIPE_R } from './data/back';
 import { FOOT_TIP } from './data/limbs';
-import { FOLDS, HOSES, GUMS } from './data/mouth';
+import { FOLDS, HOSES, GUMS, THROAT_DARK } from './data/mouth';
 import { CLAW, CLAW_TIP } from './data/body';
 import { DARK, SHELL, TEETH } from './data/head';
 import { partsOf } from './parts';
@@ -70,8 +71,8 @@ describe('the xenomorph’s skin', () => {
       expect(s.t.length % 3).toBe(0);
     }
     // Detailed close up (the user, 2026-11-15: more polygons), still under the man.
-    // Its own surface, not the spine and pipes, the ankles' arches nor the deltoids baked in with it.
-    const baked = [backOf(3).baked, ...ankleOf(3), ...deltoidOf(3)].reduce(
+    // Its own surface, not the spine and pipes, the belly's muscles, the ankles' arches nor the deltoids baked in with it.
+    const baked = [backOf(3).baked, absOf(3), ...ankleOf(3), ...deltoidOf(3)].reduce(
       (n, b) => n + b.v.length,
       0,
     );
@@ -198,7 +199,9 @@ describe('its pieces', () => {
   });
 
   it('wears one colour, its dome darker (the user, 2026-12-13)', () => {
-    const own = new Set([SHELL, DARK, TEETH, GUMS, CLAW, CLAW_TIP].map(c => c[0].toFixed(4)));
+    const own = new Set(
+      [SHELL, DARK, THROAT_DARK, TEETH, GUMS, CLAW, CLAW_TIP].map(c => c[0].toFixed(4)),
+    );
     expect(TUBE_TINT).toBe(CHITIN_X);
     expect(SHELL[0]).toBeLessThan(CHITIN_X[0] * 0.7);
     for (const lod of [0, 1, 3]) {

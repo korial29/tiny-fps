@@ -58,7 +58,6 @@ export const chitin = (
     }
   }
   put(part[PART.CHEST], s.pos[J.CHEST], s.rot[J.CHEST]);
-  put(part[PART.SPINE], s.pos[J.SPINE], s.rot[J.SPINE]);
   if (lod) {
     put(part[PART.HIPS], s.pos[J.PELVIS], s.rot[J.PELVIS]);
   }

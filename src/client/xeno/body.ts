@@ -3,7 +3,7 @@
 // hand()'s, body.ts). All
 // of it generated, original: a lean biomechanical stalker, not a copy of any film's creature.
 
-import { face, sheet } from '../helmet/maths';
+import { sheet } from '../helmet/maths';
 import type { Spot } from '../helmet/maths';
 import { STRIDE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
@@ -15,7 +15,6 @@ import { far, on, ring } from './common';
 import {
   CAGE,
   CARAPACE,
-  FLOATING,
   PEC_CORD,
   PEC_FROM,
   RIB_LIFT,
@@ -23,7 +22,7 @@ import {
   THIGH,
   THIGH_SKIN,
 } from './data/body';
-import { abdomen, marginY, pads } from './abdomen';
+import { abdomen, marginY } from './abdomen';
 import { hug } from './hug';
 import { CHITIN_X, TUBE_BLUE, TUBE_SHADE, SIDES } from './data/common';
 
@@ -166,15 +165,14 @@ export const onThigh = (s: number, t: number, a: number, off: number): Vec3 => {
   ];
 };
 /** The spine's and the chest's joints' rest heights up the man's trunk: where the ribs' rows hang from. */
-const SPINE_Y = REST[J.PELVIS][1] + REST[J.SPINE][1];
-const CHEST_Y = SPINE_Y + REST[J.CHEST][1];
+const CHEST_Y = REST[J.PELVIS][1] + REST[J.SPINE][1] + REST[J.CHEST][1];
 
-export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
-  const base = low ? SPINE_Y : CHEST_Y;
+export const ribs = (out: Out, at: Vec3, q: Quat, lod: number) => {
+  const base = CHEST_Y;
   // In its chitin's colour, as the rest of it (the user, 2026-12-09; SINEW, lighter, before).
   const n = SIDES[1][lod];
-  // On the spine joint, two more under the cage (FLOATING), shorter, not reaching round to the
-  // front; many, close together (CAGE): a row every 3 cm.
+  // Many, close together (CAGE): a row every 3 cm. None under the cage (2026-12-13, the user: two
+  // floating ribs on the spine joint before).
   const size = (y: number) => {
     const k = Math.min(
       Math.max(
@@ -186,24 +184,22 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
     const t = Math.min(Math.max((y - CAGE[k - 1][0]) / (CAGE[k][0] - CAGE[k - 1][0]), 0), 1);
     return [1, 2].map(j => CAGE[k - 1][j] + (CAGE[k][j] - CAGE[k - 1][j]) * t);
   };
-  const rows = low
-    ? FLOATING
-    : Array.from({ length: 13 }, (_, i) => {
-        const y = 0.23 - 0.03 * i;
-        // Where it reaches the front, a few centimetres lower than at the back.
-        const [w, d] = size(y - 0.04);
-        // Over the pecs, out on their fuller curve. Broader toward the armpits (2026-12-10, the
-        // user: wider pecs, as thick, clear of the arms; from PEC_FROM round, 1.15 before).
-        const pec = Math.min(Math.max((y - 0.04) / 0.1, 0), 1);
-        return [y, w + 0.008 * pec, d + 0.022 * pec, y > 0.1 ? PEC_FROM[0] : Math.PI];
-      });
+  const rows = Array.from({ length: 13 }, (_, i) => {
+    const y = 0.23 - 0.03 * i;
+    // Where it reaches the front, a few centimetres lower than at the back.
+    const [w, d] = size(y - 0.04);
+    // Over the pecs, out on their fuller curve. Broader toward the armpits (2026-12-10, the
+    // user: wider pecs, as thick, clear of the arms; from PEC_FROM round, 1.15 before).
+    const pec = Math.min(Math.max((y - 0.04) / 0.1, 0), 1);
+    return [y, w + 0.008 * pec, d + 0.022 * pec, y > 0.1 ? PEC_FROM[0] : Math.PI];
+  });
   // Far, every third row of the cage: the ribs there are hairs, and their count would be half the body's.
   rows.forEach(([y, w, d, from], i) => {
     // The two lowest rows are the margin's (abdomen()).
-    if (!low && i > 10) {
+    if (i > 10) {
       return;
     }
-    if (!lod && !low && i % 3) {
+    if (!lod && i % 3) {
       return;
     }
     for (const s of [-1, 1]) {
@@ -211,7 +207,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
       // From the spine's vertebra at the middle of the back (the user, 2026-11-15) round the side
       // to the front; the pecs' only across the front.
       // Each meets the breastbone in the middle (the user, 2026-11-16).
-      const end = low ? 0.75 + 0.12 * i : 0.05;
+      const end = 0.05;
       // Sixteen steps round a whole one: with eight, each bend showed as a knee on the side.
       // Far, five.
       const K = lod ? Math.max(6, Math.round((16 * (from - end)) / (Math.PI - 0.4))) : 5;
@@ -227,14 +223,14 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
         // A carapace round the belly (2026-12-10, the user: the ribs wrapped tight round the
         // abdomen): the lower ones rise less, their foot lower (0 and 0.12 before, CARAPACE).
         const [foot, keep] = CARAPACE;
-        if (!low && py < foot) {
+        if (py < foot) {
           const f = Math.min(Math.max((1.9 - a) / 1.75, 0), 1);
           py += (foot + keep * (py - foot) - py) * f * f * (3 - 2 * f);
         }
         // None under the costal margin (xeno/abdomen.ts): its rim is the cage's lower edge.
         // (2026-12-10, the critic: the cage's edge read as a bowl) A rib stops where it meets the
         // rim instead of bending along it, so the rows' ends cut the inverted V.
-        if (!low && py < marginY(a) + 0.004) {
+        if (py < marginY(a) + 0.004) {
           if (k) {
             pts.push([s * w * Math.sin(a), marginY(a) + 0.004, -0.013 - d * Math.cos(a)]);
           }
@@ -244,7 +240,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
       }
       // Thin at its ends, fullest in its middle; thinner than they were, being closer. The lower
       // ones (the belly's carapace) full round to the front, thinning only at the middle's seam.
-      const belly = !low && y < 0.05;
+      const belly = y < 0.05;
       const radii = pts.map((_, k) => {
         const g = k / K;
         const f =
@@ -270,7 +266,7 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
       );
     }
   });
-  if (!low && lod) {
+  if (lod) {
     // The ribs linked to one another down their outer side (the user, 2026-11-16): a cord through
     // each row at the same angle round, full where it crosses a rib, pinched between two.
     // Near the shoulder's line only (the user, 2026-11-16): the outer ends of the upper rows.
@@ -315,36 +311,24 @@ export const ribs = (out: Out, at: Vec3, q: Quat, lod: number, low = false) => {
       }
     }
   }
-  if (!low) {
-    // The costal margin's cords; the rectus' blocks as domes out of the skin (pads()).
-    for (const [pts, radii, axis] of abdomen(base, lod).slice(0, 2)) {
-      strand(out, at, q, pts, radii, n, CHITIN_X, -1, true, axis);
-    }
-    for (const rows of pads(base, lod)) {
-      const g = rows.map(row => row.map(([p, m]): Spot => [on(at, q, p), turn(q, m)]));
-      for (let i = 1; i < g.length; i++) {
-        for (let j = 1; j < g[i].length; j++) {
-          face(out, CHITIN_X, -1, [g[i - 1][j - 1], g[i][j - 1], g[i][j]]);
-          face(out, CHITIN_X, -1, [g[i - 1][j - 1], g[i][j], g[i - 1][j]]);
-        }
-      }
-    }
-    const bone: Vec3[] = [
-      [0, 0.17, -0.112],
-      [0, 0.13, -0.128],
-      [0, 0.09, -0.142],
-      [0, 0.045, -0.147],
-      [0, 0.03, -0.146],
-    ];
-    strand(
-      out,
-      at,
-      q,
-      // Sunk in the skin (the user, 2026-11-15: more a part of its body), out of it at both ends.
-      bone,
-      [0.004, 0.009, 0.011, 0.012, 0.006],
-      n,
-      CHITIN_X,
-    );
+  for (const [pts, radii, axis] of abdomen(base, lod)) {
+    strand(out, at, q, pts, radii, n, CHITIN_X, -1, true, axis);
   }
+  const bone: Vec3[] = [
+    [0, 0.17, -0.112],
+    [0, 0.13, -0.128],
+    [0, 0.09, -0.142],
+    [0, 0.045, -0.147],
+    [0, 0.03, -0.146],
+  ];
+  strand(
+    out,
+    at,
+    q,
+    // Sunk in the skin (the user, 2026-11-15: more a part of its body), out of it at both ends.
+    bone,
+    [0.004, 0.009, 0.011, 0.012, 0.006],
+    n,
+    CHITIN_X,
+  );
 };

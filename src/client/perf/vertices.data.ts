@@ -38,7 +38,9 @@ export const RUNNERS: Record<string, Record<number, number>> = {
   // Finer tubes and more of them under its dome, up its neck and on its cheeks (2026-12-13; 90756
   // and 249708 before; far unchanged).
   // The forearms' windows and blades gone (2026-12-13; 95844 and 265920 before).
-  XENO: { 0: 10422, 1: 93540, 3: 260700 },
+  // The floating ribs gone, the rectus and the obliques one sheet in the skin (2026-12-13; 10422,
+  // 93540 and 260700 before).
+  XENO: { 0: 9846, 1: 92364, 3: 259728 },
   HUNTER: { 0: 10512, 1: 84162, 3: 84162 },
 };
 

@@ -56,6 +56,7 @@ import {
 } from '../hunter/repeater/draw';
 import { READY } from '../hunter/repeater/data';
 import { aimArm, aimRunner, raise as raiseLaser } from '../hunter/repeater/view';
+import { absOf } from '../xeno/abs';
 import { backOf } from '../xeno/back';
 import { ankleOf } from '../xeno/ankle';
 import { deltoidOf } from '../xeno/deltoid';
@@ -154,6 +155,7 @@ export const classes = {
     windOn,
   },
   xeno: {
+    absOf,
     ankleOf,
     backOf,
     deltoidOf,

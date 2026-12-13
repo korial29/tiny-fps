@@ -85,14 +85,6 @@ export const partsOf = (lod: number): Part[] =>
         },
       },
       {
-        key: `xeno spine ${lod}`,
-        make: (o, a, q) => {
-          const from = o.length;
-          ribs(o, a, q, lod, true);
-          squash(o, from, a, q);
-        },
-      },
-      {
         key: `xeno elbow ${lod}`,
         make: (o, a, q) => {
           elbow(o, a, q, lod);

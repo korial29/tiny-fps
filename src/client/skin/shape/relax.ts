@@ -1,13 +1,13 @@
 import { clamp } from '../head';
 import { SPLIT } from '../lofts';
 import type { Skin } from '../lofts';
-import type { Shape } from './types';
+import type { Shape, Trunk } from './types';
 
 /** Smoothstep of k, clamped to 0..1: the weight of a relaxed vertex. */
 export const soft = (k: number) => clamp(k) ** 2 * (3 - 2 * clamp(k));
 
 /** Relaxes the armpits; the neighbours of each vertex, which the channels and the eye's shoulders use too. */
-export const armpits = (s: Shape) => {
+export const armpits = (s: Shape, { hole }: Trunk) => {
   const { lod, xeno, v, w, t } = s;
   // The armpits relaxed: each vertex round them drawn toward the mean of its neighbours, the
   // shrinking undone every other pass (Taubin), fading out from the middle of the region. The
@@ -29,6 +29,7 @@ export const armpits = (s: Shape) => {
       : soft((0.075 - Math.abs(y - SPLIT + 0.01)) / 0.035) *
           soft(Math.min(ax - 0.05, 0.255 - ax) / 0.03);
   });
+  hole.forEach(k => (pull[k] = 0));
   // Close only: farther the step does not show, and the eye's own body never sees its armpits.
   for (let pass = 0; pass < (lod == 3 ? (xeno ? 40 : 24) : xeno && lod == 1 ? 24 : 0); pass++) {
     const k0 = pass % 2 ? -0.53 : 0.5;

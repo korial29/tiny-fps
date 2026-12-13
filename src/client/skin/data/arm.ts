@@ -161,6 +161,20 @@ export const SHOULDER_OUT = [0.07, 0.13, 1.4];
 // from it to the arm (a funnel, its front and back faces under the hump).
 // Wider on 2026-12-10, the deltoid's seat over it ([0.185, 0.04, 0.06] before).
 export const ARM_ROOT = [0.195, 0.05, 0.07];
+/**
+ * The arm's opening on the skins that have the deltoid's ball (all but the eye's own, which keeps
+ * ARM_ROOT): a small hole under the ball, round the joint, on the man's rest mesh: [its middle's
+ * half width, its height, its half width, its half depth], metres.
+ */
+// 2026-12-13 (the user: "remove the black bars under its armpits"): ARM_ROOT's opening sagged under
+// the flank once the shoulders came down (STAND_* poses), its front and back corners 4 cm in on the
+// chest, and the arm's first strip ran from there to the arm below the ball, a bar. The trunk's
+// side now goes on up into the ball, the arm's top closes in under it (ARM_X), and they meet here.
+export const ARM_HOLE = [0.19, 1.45, 0.025, 0.03];
+/** Its front and back ends, round the trunk from the middle of the chest and of the back, in turns of 360. */
+export const ARM_HOLE_END = 40;
+/** The arm's own ring over its first (1.36 m), under the ball: a ring of ARM_X. */
+export const ARM_CAP = [1.44, 0.196, -0.004, 0.038, 0.036, 0.2];
 // The shoulder's own bands (pass 20i, the user 2026-12-09: the shoulder "forme sphérique avec des
 // bandes musclées", a rounded shape of muscle bands, this game's own layout; SHOULDER_BANDS 9 and
 // SHOULDER_GROOVE [1.44, 0.05, 1.57, 0.45, 0.18], the trunk's rings faceted over the cap) are the

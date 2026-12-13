@@ -676,8 +676,8 @@ console.log(((performance.now() - t0) / 200).toFixed(2), 'ms a frame');
   hands, both maps) and the own body, save every float to a file, change the code, run again and
   compare. A pure refactor must match exactly (worst difference 0).
 - **Guards in CI, no GPU**: `src/client/perf/vertices.data.ts` pins the vertices of every map's
-  scenery and every role's runner by level (`scenery.test.ts`, `runners.test.ts`); a change that
-  moves them edits the table on purpose and says why. `npm run lint:glsl-loops` fails on a shader
+  scenery and every role's runner by level (`scenery.test.ts`, `runners.test.ts`), and the crawler's and
+  the zombies' (`creatures.test.ts`); a change that moves them edits the table on purpose and says why. `npm run lint:glsl-loops` fails on a shader
   loop whose bound is not a compile-time constant (the 28 ms of #612); the skinning loop in
   `render/shader/vert.ts`, bounded by the skin texture, is its one known exception, to measure.
 
@@ -740,6 +740,15 @@ npm run perf -- --quick --ref origin/master              # the touched map, two 
   runner's: `d < 4` is 3, `d < 10` is 1, else 0 (`src/client/render/fill.ts`, `[NEAR, CLOSE]` in
   `render/constants.ts`); the report names each spot's level and `perf.test.mjs` reads the constants from
   the source. `npm run perf -- --target ninja --map landfall --ref origin/master` measures a ninja change.
+- A survival **creature** (`crawler`, `zombie`) is held as a character is, at the same distances and from
+  the same camera, in a survival room with its chunk loaded and warmed up: the wave is as many of them as
+  the spot holds, walking, the zombies marines with the crawler on their head, and no bot fights. A base from before them has none, so `--ref`
+  is not measured: the delta is against a xenomorph (crawler) or a marine (zombie) held there in the same
+  room of the same build, as the report's second line says. All stand left of Highline's crate, which
+  would hide a crawler (0.45 m) from 9 m on; a crawler's closest level is 2. Their one-off events replace
+  the others: a crawler's `burst`, its `latch` onto the ally's face, the zombie's `rise` from his body
+  and its `talons` growing, each the worst frame while it lasts (0.4 s or more), since the others are
+  drawn some 100 ms late. `npm run perf -- --target crawler`, `npm run perf -- --target zombie`.
 - A **map detail** is a point (`--at x,y,z`, a floor point; `--look x,y,z` or `--yaw <rad>` says which way
   the cameras face, `--yaw 0` toward -z by default): `close` 3 m, `near` 15 m, `far` 60 m (or 10 m past
   the scenery's switch distance), `over` (45 m up, 35 m back). The scenery's level is Highline's

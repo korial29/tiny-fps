@@ -68,6 +68,12 @@ export const text = run => {
   out.push(
     `perf ${run.branch}${run.ref ? ` against ${run.ref}` : ''}: ${run.secs} s a spot, ${run.rounds} rounds after ${run.warmup} warm-up`,
   );
+  if (run.versus) {
+    const { target, runner, skipped } = run.versus;
+    out.push(
+      `${target}, survival room, branch only: the delta is against a ${runner} at the same spots of the same build${skipped ? `, not against ${skipped}, which is not measured` : ''}`,
+    );
+  }
   out.push(table(run.spots.map(row)));
   if (run.spots.some(s => s.base)) {
     out.push('! : the change is more than twice the spread between rounds');
@@ -76,7 +82,8 @@ export const text = run => {
     const parts = Object.entries(e).map(
       ([n, c]) => `${n} ${f(c.cpu, 1)} cpu${c.gpu === null ? '' : `/${f(c.gpu, 1)} gpu`}`,
     );
-    out.push(`events ${map} (worst frame within 3 of each, ms): ${parts.join(', ') || 'none'}`);
+    const span = run.versus ? 'worst frame while each lasts' : 'worst frame within 3 of each';
+    out.push(`events ${map} (${span}, ms): ${parts.join(', ') || 'none'}`);
   }
   for (const [map, ms] of Object.entries(run.firstDraw)) {
     out.push(`first draw ${map}: ${f(ms, 0)} ms from tinyFps() to the first frame drawn`);

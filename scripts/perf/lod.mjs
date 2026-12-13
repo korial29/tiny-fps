@@ -16,6 +16,9 @@ export const runnerLod = d =>
       ? { lod: 1, name: 'lod 1 (4<=d<10)' }
       : { lod: 0, name: 'lod 0 (d>=10)' };
 
+/** A crawler's level at horizontal distance `d` (src/client/survival/horde.ts lodOf()): its own finest is 2. */
+export const crawlerLod = d => (d < RUNNER_CLOSE ? { lod: 2, name: 'lod 2 (d<4)' } : runnerLod(d));
+
 /** The scenery's level at 3D distance `d` from the eye on `map`. */
 export const sceneryLod = (map, d) => {
   const reach = DETAIL_REACH[map];
@@ -38,19 +41,22 @@ const unitH = ([x, , z]) => {
  * A character's spots on a map from its `close` camera `cam` ({ eye, at }): the runner `role` (a
  * ROLE name, or undefined for every class of the map) held `d` metres ahead along the camera's level
  * look. close 3 m (level 3), near 9 m (level 1: NEAR is 10 and the test is d < 10), far 40 m
- * (level 0), crowd: eight of the role 6 to 9.5 m ahead, fanned across the view (level 1).
+ * (level 0), crowd: eight of the role 6 to 9.5 m ahead, fanned across the view (level 1). `kind` is a
+ * survival creature's, if it is one (CRAWLER or ZOMBIE).
  */
-export const characterSpots = (cam, role) => {
+export const characterSpots = (cam, role, kind) => {
+  const lodOf = kind === 'CRAWLER' ? crawlerLod : runnerLod;
+  const as = kind ? { role, kind } : { role };
   const one = (name, d) => ({
     name,
     dist: d,
-    lod: runnerLod(d).name,
+    lod: lodOf(d).name,
     eye: cam.eye,
     at: cam.at,
-    runners: [{ role, d, side: 0, swing: Math.min(1, d / 4) }],
+    runners: [{ ...as, d, side: 0, swing: Math.min(1, d / 4) }],
   });
   const crowd = Array.from({ length: 8 }, (_, i) => ({
-    role,
+    ...as,
     d: 6 + (i * 3.5) / 7,
     side: (i - 3.5) * 0.9,
     swing: 0.6,
@@ -62,13 +68,26 @@ export const characterSpots = (cam, role) => {
     {
       name: 'crowd',
       dist: 6,
-      lod: runnerLod(9.5).name,
+      lod: lodOf(9.5).name,
       eye: cam.eye,
       at: cam.at,
       runners: crowd,
     },
   ];
 };
+
+/** Metres to the left of the view the creatures stand at each spot. */
+const ASIDE = { close: 0, near: 1.8, far: 17, crowd: 3 };
+
+/**
+ * A character's spots with its runners moved left, at the same levels: Highline's crate, right of the
+ * `close` camera's middle, hides a crawler (0.45 m tall) whole from 9 m on.
+ */
+export const aside = spots =>
+  spots.map(s => ({
+    ...s,
+    runners: s.runners.map(r => ({ ...r, side: r.side - ASIDE[s.name] })),
+  }));
 
 /**
  * A map detail's spots from its point `at` ([x, y, z], on the floor): the eye 1.7 m over it, `dist` away

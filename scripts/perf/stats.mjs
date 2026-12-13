@@ -48,11 +48,14 @@ export const summarize = (rec, skip = 20) => {
   };
 };
 
-/** The cost of each marked one-off event: the worst CPU and GPU frame within `span` frames of it. */
+/**
+ * The cost of each marked one-off event: the worst CPU and GPU frame within `span` frames of it, or,
+ * for one that lasts (`to`), from it to its end.
+ */
 export const eventCosts = (rec, span = 3) => {
   const out = {};
-  for (const { name, i } of rec.marks) {
-    const at = a => a.slice(Math.max(0, i - span), i + span + 1);
+  for (const { name, i, to } of rec.marks) {
+    const at = a => (to ? a.slice(i, to) : a.slice(Math.max(0, i - span), i + span + 1));
     const gpu = present(at(rec.gpu));
     out[name] = {
       cpu: Math.max(...at(rec.cpu)),

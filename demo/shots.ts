@@ -65,6 +65,7 @@ import { beam } from '../src/shared/rail';
 import { LINK_RAMP } from '../src/shared/tesla/link';
 import { LEHMER, lehmer } from '../src/shared/maths/rng';
 import { createKillCam } from '../src/client/play/killcam';
+import { had } from './had';
 import type * as Crawlers from '../src/shared/survival/crawler/data';
 import type * as Death from '../src/client/play/victim/death';
 import type * as Kin from '../src/client/survival/crawler/kin';
@@ -129,11 +130,6 @@ type Config = {
   floor?: boolean;
 };
 
-/**
- * What a glob of one file found, if the tree has it: the harness is copied over older trees as the
- * reference (scripts/shots/ref.mjs), where a missing import would fail the build.
- */
-const had = <T>(found: Record<string, T>): Partial<T> => Object.values(found)[0] ?? {};
 const { loadBrood } = had(
   import.meta.glob<typeof Survival>('../src/client/survival/kit.ts', { eager: true }),
 );

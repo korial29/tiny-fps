@@ -3,7 +3,9 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --maps all|a,b        the maps (highline, tranquility, landfall, seraphfall; default all)
   --spots all|a,b       the spots: base, busy, heavy, close (default all)
   --target <name>       a targeted run instead of the map sweep: a map (with --at or --cams) or a character
-                        (ninja, marine, hunter, xeno, astronaut), held close, near, far and as a crowd on --map
+                        (ninja, marine, hunter, xeno, astronaut), held close, near, far and as a crowd on --map;
+                        crawler and zombie: the same in a survival room, on the branch only (--ref is not
+                        measured), against a xeno and a marine at the same spots of the same build
   --map <name>          the map a character is measured on (default highline)
   --at x,y,z            a point of a map: spots close (3 m), near (15 m), far (60 m or past the scenery's
                         switch distance) and over (the high view); --look x,y,z or --yaw <rad> sets the
@@ -14,7 +16,8 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --rounds 2            alternated rounds after the warm-up (a third only when two disagree by > 0.5 ms)
   --warmup 1            discarded rounds first
   --quick               the map the change touches (from the diff against --ref), its two worst spots
-  --no-events           skip the one-off events (weapon switch, kill, death; a glory kill when one happens)
+  --no-events           skip the one-off events (weapon switch, kill, death; a glory kill when one happens;
+                        crawler and zombie: a crawler's burst, its latch, the zombie's rise and its talons)
   --shots               also save a picture of each spot to <out>/<stamp>/shots/ (to judge a camera by eye)
   --list                print the spots and exit
   --out <dir>           reports go to <dir>/<stamp>/ (default .perf/)

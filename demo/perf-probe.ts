@@ -17,8 +17,11 @@ export interface Rec {
   dt: number[];
   draws: number[];
   verts: number[];
-  /** Named instants of the run: the index of the frame drawn when each happened. */
-  marks: { name: string; i: number }[];
+  /**
+   * Named instants of the run: the index of the frame drawn when each happened, and for one that
+   * lasts, `to`, the index of the first frame after it.
+   */
+  marks: { name: string; i: number; to?: number }[];
   /** Frames not counted because the lock was off. */
   paused: number;
 }
@@ -42,8 +45,16 @@ export const probe = {
   /** performance.now() of the first frame with some draws after the lock: set by perf.ts's begin(). */
   firstDraw: 0,
   timer: false,
-  mark(name: string) {
-    this.rec?.marks.push({ name, i: this.rec.cpu.length });
+  /** Marks the frame being drawn, or the `ms` milliseconds from it on. */
+  mark(name: string, ms?: number) {
+    const rec = this.rec;
+    if (rec) {
+      const m: Rec['marks'][number] = { name, i: rec.cpu.length };
+      rec.marks.push(m);
+      if (ms) {
+        setTimeout(() => (m.to = rec.cpu.length), ms);
+      }
+    }
   },
 };
 

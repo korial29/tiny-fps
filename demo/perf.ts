@@ -7,11 +7,15 @@
 //                        with `spot.runners` standing before it: [{ role, d, side, swing }] (d metres ahead
 //                        of the eye, `side` metres to its right, running `swing` metres either way)
 //   measure(secs)        a recording of the frames drawn in `secs`, as probe.ts's Rec
-//   events()             a recording of the one-off events: a weapon switch, a kill and a death
+//   events()             a recording of the one-off events: a weapon switch, a kill and a death; in a
+//                        survival room the creatures' (perf-horde.ts)
+// `&mode=survival` is the room of the crawlers and the zombies: see perf-horde.ts.
 // The own player is held by writing his state (and each runner's) into every snapshot the room is about
 // to encode: the host is authoritative, so the client's view follows by the game's own prediction. His
 // look is steered by the mouse events the game reads, to the spot's yaw and pitch.
 import './perf-probe';
+import { HORDE_BOTS, hordeEvents, loadHorde, muster } from './perf-horde';
+import type { Runner } from './perf-horde';
 import { newRec, probe, settled } from './perf-probe';
 import type { Rec } from './perf-probe';
 import { tinyFps } from '../src/client/play/entry';
@@ -27,12 +31,6 @@ import { MODE } from '../src/shared/types';
 import type { Conn, PlayerState, SocketLike } from '../src/shared/types';
 
 type Vec3 = [number, number, number];
-interface Runner {
-  role?: number;
-  d: number;
-  side: number;
-  swing: number;
-}
 interface Spot {
   eye: Vec3;
   at: Vec3;
@@ -59,7 +57,9 @@ interface Hacks {
 const SENS = 0.0025;
 const q = new URLSearchParams(location.search);
 const map = mapKey(q.get('map') ?? undefined);
-const bots = +(q.get('bots') ?? 9);
+const survival = q.get('mode') === 'survival';
+const mode = survival ? 'survival' : 'ctf';
+const bots = survival ? HORDE_BOTS : +(q.get('bots') ?? 9);
 const wrapPi = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 let room: Room;
@@ -152,8 +152,9 @@ const arrange = (s: Spot) => {
   const def = MAPS[map];
   const { yaw } = lookOf(s);
   const roles = rolesOf(def);
-  const crew = hacks.players().filter(p => p.bot);
-  held = (s.runners ?? []).map((r, i) => {
+  const runners = s.runners ?? [];
+  const crew = survival ? muster(room, runners) : hacks.players().filter(p => p.bot);
+  held = runners.map((r, i) => {
     const p = crew[i];
     const role = r.role ?? roles[i % roles.length];
     if (p.info.role !== role) {
@@ -181,8 +182,8 @@ const canvasOf = () => {
 const settle = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 const begin = async () => {
-  await Promise.all([loadClasses(), loadWeapons()]);
-  room = new Room({ map, mode: 'ctf', bots, botSkill: 4 });
+  await Promise.all([loadClasses(), loadWeapons(), survival && loadHorde()]);
+  room = new Room({ map, mode, bots, botSkill: 4 });
   // The host's tab socket as src/local/index.ts makes it: the room answers in a microtask.
   const deliver = (data: string | ArrayBuffer) => sock.onmessage?.({ data });
   me = { send: data => queueMicrotask(() => deliver(data)) };
@@ -207,7 +208,7 @@ const begin = async () => {
   tinyFps(document.getElementById('game')!, {
     name: 'perf',
     map,
-    mode: 'ctf',
+    mode,
     cast: false,
     voices: false,
     socket: sock,
@@ -262,6 +263,22 @@ const at = async (since: number, s: number, name: string, fn: () => void) => {
   fn();
 };
 
+const creatureEvents = (): Promise<Rec> => {
+  const { eye, at } = spot!;
+  const { yaw } = lookOf(spot!);
+  return recording(0, () =>
+    hordeEvents({
+      room,
+      arrange: runners => {
+        arrange({ eye, at, runners });
+        return held.map(h => room.players().find(p => p.info.id === h.id)!);
+      },
+      stand: (id, r) => held.push(hold(id, r, eye, yaw)),
+      release: id => (held = held.filter(h => h.id !== id)),
+    }),
+  );
+};
+
 const events = (): Promise<Rec> =>
   recording(7, async () => {
     const since = performance.now();
@@ -307,7 +324,7 @@ const events = (): Promise<Rec> =>
     human: !!(room && human()),
     ticks: room?.ticks ?? -1,
   }),
-  events,
+  events: survival ? creatureEvents : events,
   stop: () => {
     clearInterval(steer);
     room?.stop();

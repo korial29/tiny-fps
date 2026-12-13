@@ -1,150 +1,147 @@
+"""The Hunter: battered steel mask and crest, ringed dreadlocks, his wrist blades raised."""
 from art import ALL, Pic, box, ell, poly, stroke
+from trace import capture, clean, halo, trace
 
 PAL = {
     'o': '#050608',
-    'k0': '#1a2029', 'k1': '#262e3a', 'k2': '#343e4c', 'k3': '#465262', 'k4': '#5e6c7e', 'k5': '#8090a2',  # storm sky
-    'b0': '#15161a', 'b1': '#2e3036', 'b2': '#4e5058', 'b3': '#78787a', 'b4': '#a6a49a', 'b5': '#d4d0be', 'b6': '#f6f2e2',  # bone mask
-    's0': '#0a0c11', 's1': '#161a22', 's2': '#232a36', 's3': '#343e4e', 's4': '#4e5c72', 's5': '#7e90a8', 's6': '#c4d4e6',  # armour
-    'd0': '#08090c', 'd1': '#14171d', 'd2': '#262b36', 'd3': '#3c4452',  # dreadlocks
-    'y0': '#5a3c14', 'y1': '#a87a2a', 'y2': '#e8c468', 'y3': '#fff0b0',  # gold trim
-    'n0': '#12100d', 'n1': '#2c281f', 'n2': '#4a4434', 'n3': '#6c644c',  # skin under the mesh
-    'r0': '#5a0c0a', 'r1': '#c81e14', 'r2': '#ff4a2c', 'r3': '#ffb48c',  # the eyes' and the laser's glow
-    'w0': '#2c3644', 'w1': '#66768a', 'w2': '#aebccc', 'w3': '#ffffff',  # wrist blades
+    'k0': '#0a1410', 'k1': '#12241a', 'k2': '#1e3a24', 'k3': '#345a2c', 'k4': '#6a8a38', 'k5': '#d0cc70',  # the jungle, the sun through it
+    'b0': '#121416', 'b1': '#292c2e', 'b2': '#484b4a', 'b3': '#6e706a', 'b4': '#9c9b90', 'b5': '#ceccc0', 'b6': '#ffffff',  # steel
+    'd0': '#0b1216', 'd1': '#182830', 'd2': '#2c4650', 'd3': '#4a6c74',  # dreadlocks
+    'n0': '#170f0c', 'n1': '#33221a', 'n2': '#54382a',  # the brown ones
+    'y0': '#6a3c1c', 'y1': '#b87444', 'y2': '#eab488', 'y3': '#fff0d8',  # copper rings
+    'r0': '#7a1008', 'r1': '#f03c18', 'r2': '#ffb070',  # the eyes, the cannon's light
+    'h0': '#33280f', 'h1': '#5e4c24', 'h2': '#8c753c', 'h3': '#bca45e',  # his hand
+    'w1': '#7890a2', 'w2': '#c0d4e0', 'w3': '#ffffff',  # wrist blades
 }
-SKY = 'k0 k1 k2 k3 k4 k5'
-BONE = 'b0 b1 b2 b3 b4 b5 b6'
-STEEL = 's0 s1 s2 s3 s4 s5 s6'
-DREAD = 'd0 d1 d2 d3'
-GOLD = 'y0 y1 y2 y3'
-SKIN = 'n0 n1 n2 n3'
-BLADE = 'w0 w1 w2 w3'
-LIGHT = (-0.55, -0.6, 0.58)  # moonlight from the upper left, towards us
+STEEL = 'b0 b1 b2 b3 b4 b5 b6'
+
+
+MASK = [(12, 4), (16, 6), (20, 2), (27, 0), (33, 4), (41, 8), (46, 16), (46, 24), (42, 36), (42, 50), (34, 50), (27, 47), (21, 40), (19, 30), (16, 20)]
+
+
+def lock(p, pts, ramp, rings):
+    """A dreadlock: an outlined cord lit on its left, a copper ring at each share of its length."""
+    cord = stroke(pts, 3)
+    p.edge(cord, 'o')
+    steps = ramp.split()
+    for x, y in cord:
+        p.px(x, y, steps[-1] if (x - 1, y) not in cord else steps[-3] if (x + 1, y) not in cord else steps[-2])
+    top, length = pts[0][1], pts[-1][1] - pts[0][1]
+    for r in rings:
+        y0 = round(top + r * length)
+        for y in range(y0, y0 + 5):
+            row = sorted(x for x, j in cord if j == y)
+            for k, x in enumerate(row):
+                p.px(x, y, 'y0' if y == y0 + 4 else ('y2', 'y3', 'y1', 'y0')[min(3, k)] if y > y0 else 'y1')
 
 
 def draw():
-    p = Pic(PAL, [SKY, BONE, STEEL, DREAD, GOLD, SKIN, BLADE, 'r0 r1 r2 r3'])
-    # Storm sky: dark overhead, banks of cloud lit from behind low on the left.
-    p.fill(ALL, 'k2')
-    p.fill(ell(-20, -24, 50, 16) | ell(30, -14, 80, 22), 'k1')
-    p.fill(ell(-10, -30, 40, 6) | ell(44, -20, 70, 8), 'k0')
-    p.fill(ell(-24, 30, 26, 70) | ell(40, 20, 90, 50), 'k3')
-    p.fill(ell(-22, 40, 16, 74) | ell(-6, 36, 12, 48), 'k4')
-    p.fill(ell(-14, 50, 8, 70), 'k5')
-    p.fill(ell(50, 26, 70, 36), 'k4')
+    p = Pic(PAL, [STEEL, 'd0 d1 d2 d3', 'n0 n1 n2', 'y0 y1 y2 y3', 'k0 k1 k2 k3 k4 k5'])
+    # The jungle: sun through the mist behind him, dark leaves across the corners.
+    p.ball(ALL, 48, 30, 46, 46, 'k0 k1 k2 k3 k4', (0, 0, 1), 0.0, dither=0.9)
+    for base, tip, w in (((0, 0), (14, 12), 5), ((0, 14), (10, 20), 4), ((63, 0), (50, 8), 5), ((56, 0), (54, 12), 3), ((63, 52), (56, 40), 5), ((0, 30), (5, 22), 4)):
+        (x0, y0), (x1, y1) = base, tip
+        leaf = poly([(x0 - w, y0), (x1, y1), (x0, y0 + w), (x0 + w // 2, y0)])
+        p.fill(leaf, 'k0')
+        p.line([base, tip], 'k2')
 
-    # --- The cannon on the near shoulder, behind the head ------------------------------------
-    gun = poly([(42, 14), (60, 8), (63, 10), (63, 22), (48, 27), (42, 23)])
-    p.fill({(x + dx, y + dy) for x, y in gun for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}, 'o')
-    p.bevel(gun, STEEL, 2, flat=0.6)
-    p.line([(43, 15), (60, 9)], 's6')
-    p.line([(46, 21), (62, 16)], 's1')
-    p.line([(46, 22), (62, 17)], 's5')
-    p.fill(box(58, 11, 61, 13), 'r1')
-    p.px(59, 12, 'r3')
-    p.fill(box(48, 26, 54, 34), 's1')  # its mount
-    p.line([(48, 26), (48, 34)], 's3')
+    cap = capture('hunter', 270, 0, 680)
+    body = set(cap)
+    trace(p, cap, body, STEEL, 0.05, 0.92, 0.8)
+    clean(p, body, 2)
+    # Behind the mask: the dark of his neck and hood of hair, which the locks hang from.
+    back = poly([(2, 30), (8, 22), (16, 19), (20, 34), (28, 48), (42, 50), (46, 28), (52, 36), (55, 63), (12, 63), (14, 46), (2, 46)]) - poly(MASK)
+    p.fill(back, 'd0')
+    halo(p, body | back, 'o')
+    # The shoulder plate.
+    pad = poly([(0, 47), (7, 46), (14, 48), (17, 54), (17, 63), (0, 63)])
+    p.form(pad, STEEL, amb=0.18)
+    p.line([(0, 55), (7, 52), (16, 56)], 'b2')
+    p.line([(0, 56), (7, 53), (16, 57)], 'b5')
+    # The far shoulder's plate, in the shade.
+    far = poly([(45, 49), (52, 46), (59, 49), (63, 56), (63, 63), (46, 63)])
+    p.edge(far, 'o')
+    p.bevel(far, 'b1 b2 b2 b3 b4 b5', 3, flat=0.4)
+    p.line([(47, 55), (54, 53), (62, 58)], 'b1')
+    p.line([(47, 56), (54, 54), (62, 59)], 'b4')
+    # The net over his chest, a bone on its cord.
+    skin = poly([(26, 57), (42, 57), (44, 63), (25, 63)])
+    p.fill(skin, 'n1')
+    for x, y in skin:
+        if (x + y) % 4 == 0 or (x - y) % 4 == 0:
+            p.px(x, y, 'o')
+    # The dreadlocks, one by one, each with its copper rings.
+    for pts, ramp, rings in (
+        ([(14, 21), (7, 26), (3, 36), (2, 46)], 'd0 d1 d2 d3', (0.22, 0.75)),
+        ([(46, 28), (52, 36), (54, 46), (56, 63)], 'n0 n1 n2', (0.2, 0.72)),
+        ([(15, 22), (9, 30), (7, 40), (6, 47)], 'n0 n1 n2', (0.3,)),
+        ([(44, 30), (47, 38), (49, 50), (49, 63)], 'd0 d1 d2 d3', (0.18,)),
+        ([(17, 23), (12, 32), (13, 44), (16, 63)], 'n0 n1 n2', (0.24, 0.75)),
+        ([(19, 25), (18, 36), (21, 48), (25, 63)], 'd0 d1 d2 d3', (0.26, 0.34)),
+    ):
+        lock(p, pts, ramp, rings)
+    # The crest's rim, lit, and the line where it meets the mask.
+    p.line([(16, 8), (17, 18), (22, 26), (30, 33), (38, 35)], 'b1')
+    p.line([(17, 6), (21, 2), (27, 1)], 'b5')
+    p.line([(37, 8), (42, 16), (43, 24)], 'b0')
+    p.line([(38, 8), (43, 12), (46, 19)], 'b4')
+    for pts in ([(28, 7), (32, 6)], [(31, 11), (35, 14)], [(26, 22), (32, 25)], [(33, 19), (36, 23)]):
+        p.line(pts, 'b5')
+    # The eyes, burning in the slot under the crest.
+    # The two on one line, the same slant either side of the mask's ridge (x = 37).
+    slot = poly([(25, 29), (31, 33), (36, 34), (40, 34), (43, 32), (43, 36), (37, 38), (30, 37)])
+    p.fill(slot, 'o')
+    p.pxs([(29, 34), (30, 34), (31, 35), (34, 36), (43, 34), (38, 36)], 'r0')
+    p.pxs([(30, 35), (31, 35), (32, 35), (33, 35), (32, 36), (33, 36), (42, 34), (41, 35), (40, 35), (40, 36), (39, 36)], 'r1')
+    p.pxs([(32, 35), (33, 36), (40, 35)], 'r2')
+    # The muzzle of the mask: a plane lit, a plane in the shade, a ridge between.
+    jaw = poly([(21, 32), (25, 31), (30, 37), (36, 39), (35, 49), (28, 46), (22, 40)])
+    p.grad(jaw, 'b2 b3 b4 b5', (22, 46), (36, 36), dither=0.3)
+    p.fill(poly([(36, 39), (42, 38), (42, 49), (35, 49)]), 'b2')
+    p.line([(36, 39), (42, 38)], 'b4')
+    p.line([(36, 39), (35, 48)], 'b6')
+    p.line([(22, 33), (30, 41), (31, 46)], 'b2')
+    p.line([(23, 33), (31, 41), (32, 46)], 'b5')
+    p.line([(37, 42), (42, 41)], 'b1')
+    p.line([(37, 45), (42, 44)], 'b1')
+    p.line([(22, 41), (28, 47), (34, 50), (42, 50)], 'o')
+    p.pxs([(26, 40), (27, 43), (33, 43), (25, 37), (39, 40)], 'b1')  # battered
+    p.form(ell(19, 23, 22, 26), 'b1 b3 b5 b6')  # the hinge
+    # The cannon's light over his shoulder.
+    p.tube([(47, 20), (55, 23)], 4, STEEL)
+    p.fill(box(56, 22, 57, 24), 'r1')
+    p.px(57, 23, 'r2')
+    return claws(p)
 
-    # --- Chest: skin under a wide net ---------------------------------------------------------
-    chest = poly([(8, 46), (22, 36), (44, 36), (50, 64), (6, 64)])
-    p.grad(chest, SKIN, (46, 60), (10, 38))
-    for x, y in chest:
-        if (x + y) % 5 == 0 or (x - y) % 5 == 0:
-            p.px(x, y, 'n0')
-    # A chest plate hung from the collar, rimmed in gold.
-    plate = poly([(17, 44), (33, 42), (36, 56), (21, 60)])
-    p.bevel(plate, STEEL, 2, flat=0.5)
-    p.rim(plate, 'y2', ((0, -1),))
-    p.rim(plate, 'y0', ((0, 1),))
-    p.pxs([(26, 49), (27, 49), (26, 50), (27, 50)], 'r1')
-    p.px(26, 49, 'r3')
-    p.edge(plate, 'o')
-    # Neck in shadow.
-    p.fill(poly([(22, 30), (38, 28), (40, 40), (24, 40)]), 'n0')
 
-    # --- Dreadlocks down the back of the head and over the near shoulder ----------------------
-    for x0, y0, x1, y1, x2, y2 in ((35, 8, 43, 24, 41, 46), (37, 10, 46, 26, 46, 44), (33, 9, 39, 26, 37, 50),
-                                   (38, 13, 49, 24, 51, 40), (31, 12, 35, 30, 33, 52), (36, 14, 42, 30, 43, 52)):
-        path = [(x0, y0), (x1, y1), (x2, y2)]
-        p.fill(stroke(path, 4), 'o')
-        p.fill(stroke(path, 3), 'd0')
-        p.fill(stroke([(x0 - 1, y0 + 4), (x1 - 1, y1), (x2 - 1, y2)], 1), 's3')
-        for t in range(3, 40, 6):  # the bands along each lock
-            f = t / 40
-            a, b = (path[0], path[1]) if f < 0.5 else (path[1], path[2])
-            g = f * 2 if f < 0.5 else f * 2 - 1
-            p.px(round(a[0] + (b[0] - a[0]) * g) - 1, round(a[1] + (b[1] - a[1]) * g), 's5')
-        p.fill(box(x2 - 1, y2 - 1, x2 + 1, y2), 'y1')  # a gold ring at its end
-        p.px(x2 - 1, y2 - 1, 'y3')
-
-    # --- The near pauldron: three lames, each lip catching the light ---------------------------
-    for i, (cx, cy, rx, ry) in enumerate(((53, 60, 20, 16), (52, 52, 17, 12), (51, 45, 13, 8))):
-        lame = ell(cx - rx, cy - ry, cx + rx, cy + ry)
-        p.fill({(x + dx, y + dy) for x, y in lame for dx, dy in ((0, -1), (-1, 0))}, 'o')
-        p.ball(lame, cx - 3, cy + 2, rx + 2, ry + 3, STEEL, LIGHT, 0.12)
-        p.shift(lame, -2)
-        p.rim(lame, 's4', ((0, -1),))
-        p.rim(lame, 's6', ((0, -1),), ell(cx - rx, cy - ry, cx - 2, cy + ry))
-    p.line([(40, 58), (46, 52), (54, 50)], 's1')
-    p.rows(53, 55, '''
-.yy.
-yhhy
-yhry
-.yy.
-''', {'y': 'y1', 'h': 'y3', 'r': 'r2'})
-
-    # --- The mask, three quarters left: a high smooth brow, a flat face, a jutting mouth plate -
-    head = poly([(17, 8), (21, 4), (27, 2), (33, 3), (38, 7), (41, 14), (41, 22), (38, 29), (33, 34), (26, 36), (19, 34), (16, 28), (14, 20), (14, 13)])
-    p.fill({(x + dx, y + dy) for x, y in head for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}, 'o')
-    p.ball(head, 26, 18, 15, 18, BONE, LIGHT, 0.2)
-    p.shift(poly([(31, 4), (41, 8), (41, 32), (34, 34), (33, 20)]), -1)  # the side turned away
-    p.shift(poly([(14, 21), (30, 22), (34, 30), (27, 36), (16, 30)]), -1)  # under the brow's overhang
-    p.rim(head, 'b6', ((0, -1), (-1, 0)), box(15, 0, 30, 11))
-    # The brow: a heavy ridge over the eyes, gold along it; the crest down the forehead.
-    p.line([(14, 15), (21, 17), (33, 14), (39, 16)], 'b1', 2)
-    p.line([(14, 14), (21, 16), (33, 13), (39, 15)], 'y1')
-    p.line([(15, 14), (21, 16), (27, 14)], 'y2')
-    p.line([(22, 4), (21, 15)], 'y0', 3)
-    p.line([(22, 4), (21, 15)], 'y2')
-    p.pxs([(22, 5), (22, 6), (22, 7)], 'y3')
-    # Eye slits, slanted down to the nose, burning red.
-    p.fill(poly([(15, 18), (19, 20), (19, 22), (15, 20)]), 'o')
-    p.fill(poly([(23, 20), (32, 17), (33, 19), (24, 23)]), 'o')
-    p.pxs([(16, 19), (17, 20), (18, 21)], 'r2')
-    p.px(17, 20, 'r3')
-    p.line([(25, 21), (31, 18)], 'r2')
-    p.pxs([(27, 20), (28, 19)], 'r3')
-    p.pxs([(24, 21), (32, 18), (26, 22), (30, 20)], 'r1')
-    # The nose ridge and the mouth plate's vents.
-    p.line([(21, 18), (20, 25)], 'b5')
-    p.line([(22, 18), (21, 25)], 'b2')
-    p.line([(16, 26), (21, 27), (33, 25)], 'b1')
-    for x in (18, 21, 24, 27, 30):
-        p.line([(x, 28), (x, 32)], 'b0')
-        p.line([(x - 1, 28), (x - 1, 32)], 'b4' if x < 26 else 'b3')
-    p.line([(20, 34), (27, 35)], 'b1')
-    p.pxs([(35, 20), (36, 21), (36, 24), (37, 18)], 'b1')  # bolts and scars on its cheek
-    p.line([(34, 8), (37, 12)], 'b1')
-
-    # --- The forearm raised by the face, the twin blades out past the brow ---------------------
-    arm = poly([(0, 64), (0, 46), (11, 44), (15, 50), (12, 64)])
-    p.grad(arm, SKIN, (14, 60), (0, 46))
-    for x, y in arm:
-        if (x + y) % 5 == 0 or (x - y) % 5 == 0:
-            p.px(x, y, 'n0')
-    gaunt = poly([(0, 38), (12, 36), (14, 48), (0, 51)])
-    p.bevel(gaunt, STEEL, 2, flat=0.5)
-    p.rim(gaunt, 'y2', ((0, -1),))
-    p.rim(gaunt, 'y0', ((0, 1),))
-    p.line([(1, 44), (13, 42)], 's1')
-    p.pxs([(6, 40), (7, 40)], 'r2')
-    p.edge(gaunt, 'o', ((1, 0), (0, 1), (0, -1)))
-    for x0, tip in ((1, 5), (7, 9)):
-        blade = poly([(x0, 37), (x0 + 4, 36), (x0 + 4, 14), (x0 + 2, tip), (x0, 16)])
-        p.fill({(x + dx, y) for x, y in blade for dx in (-1, 1)} | {(x0 + 2, tip - 1)}, 'o')
-        p.fill(blade, 'w1')
-        p.line([(x0, 36), (x0, 16), (x0 + 2, tip)], 'w3')
-        p.line([(x0 + 1, 36), (x0 + 1, 15)], 'w2')
-        p.line([(x0 + 4, 36), (x0 + 4, 14)], 'w0')
-        for y in range(18, 36, 5):  # serrations on the back edge
-            p.px(x0 + 4, y, 'o')
+def claws(p):
+    """His right fist raised, on the left of the picture: two thin blades out of the cuff, over the
+    back of the hand and far past the knuckles."""
+    # The forearm's cuff, flared at the elbow.
+    cuff = poly([(1, 54), (16, 54), (19, 63), (0, 63)])
+    p.edge(cuff, 'o')
+    p.grad(cuff, 'b5 b4 b3 b3 b2 b1', (1, 58), (19, 60))
+    p.line([(1, 59), (17, 59)], 'b1')
+    p.line([(1, 60), (17, 60)], 'b4')
+    # The fist: the back of the hand, then four fingers closed towards us, the thumb across them.
+    fist = poly([(9, 43), (11, 41), (17, 41), (20, 43), (20, 50), (17, 53), (9, 53)])
+    p.edge(fist, 'o')
+    p.fill(fist, 'h1')
+    p.fill(box(9, 43, 12, 52) & fist, 'h2')
+    p.line([(9, 43), (9, 52)], 'h3')
+    for y in (41, 44, 47, 50):
+        p.fill(box(13, y, 20, y + 1) & fist, 'h2')
+        p.line([(13, y), (16, y)], 'h3')
+        p.line([(12, y + 2), (20, y + 2)], 'h0')
+    # The blades: two pixels wide, parallel, tapered to a point.
+    for x, top in ((1, 14), (5, 9)):
+        m = box(x, top + 4, x + 1, 53) | {(x + 1, top + k) for k in range(4)}
+        p.edge(m, 'o')
+        p.fill(m, 'w2')
+        p.line([(x, top + 4), (x, 53)], 'w3')
+        p.line([(x + 1, 30), (x + 1, 53)], 'w1')
+        p.px(x + 1, top, 'w3')
+    p.fill(box(0, 51, 7, 53), 'b1')  # their housing on the cuff
+    p.line([(0, 51), (7, 51)], 'b4')
+    p.line([(1, 54), (16, 54)], 'b6')  # the cuff's lip
     return p

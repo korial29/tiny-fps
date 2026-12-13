@@ -4,14 +4,14 @@
 // far, near and close are the turntable's distances (14, 7 and 3.2 m), each inside the band that
 // picks its level of detail in a match, the field of view narrowed with it so he fills the picture
 // alike. front, side and back are round him at 7 m (0, 90 and 180 degrees from his front, positive
-// towards his left). `view` gives a tall model his own eye height, aim and zoom (as the Hunter's).
+// towards his left). `tile` moves the tile cameras alone (a taller head). `view` gives a tall model his own eye height, aim and zoom (as the Hunter's).
 const DISTANCES = {
   far: { away: 14, fov: 7.8 },
   near: { away: 7, fov: 15.5 },
   close: { away: 3.2, fov: 34 },
 };
 
-export const modelCams = (view = {}) => {
+export const modelCams = (view = {}, tile = {}) => {
   const orbit = (distance, deg) => ({ orbit: { ...distance, deg, ...view } });
   return {
     far: orbit(DISTANCES.far, 0),
@@ -88,6 +88,10 @@ export const modelCams = (view = {}) => {
     bumpside: { orbit: { away: 4.5, fov: 32, deg: 90, eye: 1.1, at: 0.95 } },
     // His own eyes, level, the camera's feel on (play/effects.ts): the jolt and the weapon's dip.
     bumpfp: { fp: { pitch: 0, fov: 70, feel: true } },
+    // The bust in three quarters from ahead on his left and on his right, head to chest filling a
+    // square picture: the models of the character screen's pixel-art tiles (scripts/art/, 2026-12-13).
+    tilel: { orbit: { away: 2.2, fov: 21, deg: 28, eye: 1.5, at: 1.42, level: true, ...tile } },
+    tiler: { orbit: { away: 2.2, fov: 21, deg: -28, eye: 1.5, at: 1.42, level: true, ...tile } },
     // A downed body on the ground, from above and ahead on his left, wide: the piece a shot severed.
     downed: { orbit: { away: 4.5, fov: 40, deg: 35, eye: 3.2, at: 0.2, level: false } },
   };

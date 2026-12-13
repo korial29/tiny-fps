@@ -1,133 +1,143 @@
-from art import ALL, Pic, box, ell, poly, stroke
+"""The marine: shaved head, a cigar in his teeth, red plates, the laser rifle across his chest."""
+from art import ALL, Pic, box, poly
+from trace import capture, clean, halo, trace, where
 
 PAL = {
     'o': '#07060a',
-    'k0': '#081014', 'k1': '#0c1a1e', 'k2': '#12282a', 'k3': '#1c3c38', 'k4': '#2e5a48', 'k5': '#58844e', 'k6': '#a0b05a',  # night sky to the glow on the skyline
+    'k0': '#081014', 'k1': '#0c1a1e', 'k2': '#12282a', 'k3': '#1c3c38', 'k4': '#2e5a48', 'k5': '#58844e',  # night sky to the glow on the skyline
     'u0': '#050a0c', 'u1': '#0a1416', 'uw': '#e0c060',  # buildings against it, a lit window
-    's0': '#24100e', 's1': '#4a2418', 's2': '#7c4228', 's3': '#b06a3e', 's4': '#dc9a5e', 's5': '#f8cc8c', 's6': '#fff0c8',  # skin in the flash
-    'r0': '#1c060c', 'r1': '#420c14', 'r2': '#78141c', 'r3': '#b02024', 'r4': '#e03c2c', 'r5': '#ff7a40', 'r6': '#ffc878',  # red armour
-    'g0': '#0a0c10', 'g1': '#181c24', 'g2': '#2a303c', 'g3': '#444c5c', 'g4': '#6c788c', 'g5': '#a8b4c4',  # rifle, gloves, under-suit
-    'f0': '#c8401c', 'f1': '#ff8a20', 'f2': '#ffd850', 'f3': '#ffffe8',  # muzzle flash
-    'm0': '#1a0408', 'm1': '#5a1018', 't': '#f0e8d8', 'e': '#f8f4ec',  # mouth, teeth, eye
+    's0': '#2a1210', 's1': '#52291c', 's2': '#80482c', 's3': '#ac6c42', 's4': '#d49660', 's5': '#f2c08a',  # skin
+    'h0': '#4a342c', 'h1': '#6e5040', 'h2': '#927058', 'h3': '#b49070',  # the stubble over the scalp
+    'r0': '#2c0810', 'r1': '#5e101a', 'r2': '#981c24', 'r3': '#cc3430', 'r4': '#f0605a', 'r5': '#ffa89a', 'r6': '#fff2ea',  # red plates
+    'g0': '#0c0e14', 'g1': '#1c222e', 'g2': '#34404f', 'g3': '#566679', 'g4': '#7f93a8', 'g5': '#b4c8d8',  # rifle, gloves
+    'f0': '#b8341a', 'f1': '#ff7a20', 'f2': '#ffd050', 'f3': '#fffbe0',  # the charge line, the ember
+    'w': '#f4efe4', 'i': '#3c5a34', 'c0': '#3a2014', 'c1': '#6c4022',  # the eyes, the cigar
 }
-SKIN = 's0 s1 s2 s3 s4 s5 s6'
+SKIN = 's0 s1 s2 s3 s4 s5'
 RED = 'r0 r1 r2 r3 r4 r5 r6'
-PLATE = 'r0 r1 r1 r2 r2 r3 r3 r4 r5'  # the armour's shading: mostly deep reds, the flash only on what faces it
 GUN = 'g0 g1 g2 g3 g4 g5'
-FLASH = (0.62, -0.3, 0.6)  # the muzzle's light, from the right and a little above
 
 
 def draw():
-    p = Pic(PAL, [SKIN, RED, GUN, 'k0 k1 k2 k3 k4 k5 k6'])
-    # Night over the rooftops: a sick green glow along the skyline, towers against it.
-    p.grad(ALL, 'k0 k1 k2 k3 k4 k5 k6', (0, 0), (0, 44), dither=0.9)
-    for x, y in ((4, 5), (13, 11), (22, 2), (45, 4), (52, 12), (60, 6), (38, 9), (57, 20), (9, 19)):
+    p = Pic(PAL, [SKIN, RED, GUN, 'h0 h1 h2 h3'])
+    # Night over the rooftops: a green glow along the skyline, towers against it.
+    p.grad(ALL, 'k0 k1 k2 k3 k4 k5', (0, 0), (0, 46), dither=0.9)
+    for x, y in ((4, 5), (6, 14), (36, 3), (45, 6), (52, 2), (60, 8), (40, 13), (2, 24)):
         p.px(x, y, 'k5')
-    for x0, x1, y0, u in ((0, 6, 20, 'u1'), (5, 12, 26, 'u0'), (11, 17, 16, 'u1'), (44, 50, 18, 'u1'), (49, 57, 24, 'u0'), (56, 63, 12, 'u1')):
+    for x0, x1, y0, u in ((0, 6, 22, 'u1'), (5, 9, 28, 'u0'), (33, 39, 20, 'u1'), (38, 46, 27, 'u0'), (45, 51, 15, 'u1'), (50, 57, 25, 'u0'), (56, 63, 18, 'u1')):
         p.fill(box(x0, y0, x1, 63), u)
         p.line([(x0, y0), (x1, y0)], 'k2')
-        for wy in range(y0 + 3, 40, 4):
+        for wy in range(y0 + 3, 44, 4):
             p.px(x0 + 2 + wy % 3, wy, 'uw')
-    p.line([(14, 8), (14, 16)], 'u1')  # an aerial
-    p.line([(60, 4), (60, 12)], 'u1')
+    p.line([(48, 8), (48, 15)], 'u1')  # an aerial
 
-    def form(m, cx, cy, rx, ry, ramp, amb=0.12, light=FLASH):
-        p.fill({(x + dx, y + dy) for x, y in m for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}, 'o')
-        p.ball(m, cx, cy, rx, ry, ramp, light, amb)
-
-    # The far shoulder and the chest plate.
-    far = ell(38, 30, 60, 48)
-    form(far, 50, 40, 12, 10, PLATE)
-    chest = poly([(10, 40), (20, 33), (42, 33), (52, 40), (54, 64), (8, 64)])
-    form(chest, 34, 46, 26, 24, PLATE, 0.1)
-    p.shift(poly([(8, 40), (24, 34), (26, 64), (8, 64)]), -1)
-    p.line([(30, 36), (29, 64)], 'r1')
-    p.line([(31, 36), (30, 64)], 'r4')
-    p.line([(12, 54), (52, 52)], 'r1')
-    # Neck and the collar ring.
-    neck = poly([(22, 26), (34, 26), (36, 35), (22, 35)])
-    p.ball(neck, 30, 30, 8, 10, SKIN, FLASH, 0.05)
-    p.shift(neck & box(0, 26, 63, 30), -2)
-    collar = poly([(18, 33), (40, 32), (42, 37), (30, 39), (18, 37)])
-    form(collar, 30, 35, 14, 5, GUN, 0.2)
-    # Head: shaved, three quarters right, the mouth wide in a yell.
-    head = poly([(18, 10), (21, 5), (27, 2), (33, 3), (37, 7), (39, 13), (39, 17), (41, 21), (39, 23), (39, 28), (36, 32), (30, 32), (24, 29), (20, 24), (17, 17)])
-    form(head, 29, 16, 12, 16, SKIN, 0.1)
-    p.rim(head, 's6', ((1, 0),), box(36, 6, 42, 22))
-    # Ear, and the stubble's shadow over the scalp.
-    p.fill(ell(18, 15, 22, 22), 's2')
-    p.fill(ell(19, 16, 21, 20), 's0')
-    p.px(20, 17, 's3')
-    scalp = poly([(18, 10), (21, 5), (27, 2), (33, 3), (37, 7), (38, 10), (30, 9), (24, 11), (21, 15), (18, 15)])
-    p.shift(scalp & head, -1)
-    for x, y in scalp & head:
-        if (x * 3 + y * 5) % 7 == 0:
-            p.shift({(x, y)}, -1)
-    # Brows knotted, eyes narrowed under them.
-    p.line([(28, 13), (33, 15)], 's0', 2)
-    p.line([(35, 15), (38, 13)], 's0', 2)
-    p.rows(29, 16, '''
-oeio..oio
-.ooo...o.
-''', {'o': 'o', 'e': 'e', 'i': 'g1'})
-    p.shift(poly([(27, 17), (33, 19), (32, 21), (27, 20)]), -1)  # the socket's shade
-    # Nose, its bridge lit.
-    p.line([(35, 16), (37, 21)], 's6')
-    p.line([(34, 17), (35, 21)], 's3')
-    p.pxs([(36, 22), (37, 22), (35, 22)], 's1')
-    # Cheek creased by the yell, and the mouth.
-    p.line([(31, 21), (30, 26)], 's2')
-    p.rows(32, 23, '''
-.ottttt
-ottttttt
-ommmmmmo
-ommmmmmo
-omnnnmmo
-.otttto.
-..oooo..
-''', {'o': 'o', 't': 't', 'm': 'm0', 'n': 'm1'})
-    p.line([(32, 31), (36, 32)], 's2')
-    # The near pauldron: big, round, its edge rolled.
-    pad = ell(-4, 30, 24, 56)
-    form(pad, 10, 43, 15, 14, PLATE, 0.1)
-    p.rim(pad, 'r5', ((1, 0),), box(14, 30, 26, 50))
-    p.shift(stroke([(0, 49), (10, 51), (20, 47)], 1) & pad, -2)
-    p.shift(stroke([(0, 50), (10, 52), (20, 48)], 1) & pad, 1)
-    p.rows(6, 37, '''
-.www.
-w...w
-w.w.w
-w...w
-.www.
-''', {'w': 'r5'})
-    # The rifle across the chest, shouldered, firing off to the right.
-    stock = poly([(10, 44), (22, 42), (22, 49), (10, 53)])
-    body = poly([(22, 40), (44, 38), (44, 47), (22, 49)])
-    guard = poly([(44, 39), (55, 38), (55, 44), (44, 45)])
-    for m, flat in ((stock, 0.4), (body, 0.5), (guard, 0.6)):
-        p.fill({(x + dx, y + dy) for x, y in m for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}, 'o')
-        p.bevel(m, GUN, 2, (0.5, -0.8), flat)
-    p.fill(box(55, 40, 58, 42), 'g2')  # barrel
-    p.line([(55, 40), (58, 40)], 'g5')
-    p.fill(poly([(31, 48), (36, 48), (35, 57), (30, 57)]), 'g1')  # magazine
-    p.line([(36, 48), (35, 57)], 'g4')
-    p.fill(box(28, 36, 38, 38), 'g1')  # sight rail
-    p.line([(28, 36), (38, 36)], 'g4')
-    p.fill(box(39, 34, 41, 38), 'g2')
-    p.line([(24, 43), (42, 42)], 'f1')  # the charge line along its side
-    p.pxs([(40, 42), (41, 42), (42, 42)], 'f2')
-    for x in (46, 48, 50, 52):  # vents in the guard
-        p.line([(x, 41), (x, 43)], 'g0')
-    # Gloves: one on the grip, one under the guard.
-    for cx, cy in ((24, 50), (47, 47)):
-        fist = ell(cx - 4, cy - 4, cx + 4, cy + 4)
-        form(fist, cx, cy, 5, 5, GUN, 0.25)
-        p.pxs([(cx - 2, cy + 1), (cx, cy + 2), (cx + 2, cy + 1)], 'g0')
-    # The muzzle flash: a hard star, white at its heart.
-    star = poly([(55, 41), (58, 39), (57, 33), (60, 37), (63, 31), (63, 51), (60, 45), (57, 49), (58, 43)])
-    p.fill(star, 'f1')
-    p.fill(poly([(57, 41), (59, 40), (59, 36), (61, 38), (63, 35), (63, 47), (61, 44), (59, 46), (59, 42)]), 'f2')
-    p.fill(ell(59, 39, 64, 43), 'f3')
-    p.edge(star, 'f0', ((-1, 0), (0, -1), (0, 1)))
-    p.pxs([(53, 36), (55, 47), (52, 33), (56, 30), (54, 52)], 'f2')  # sparks
+    cap = capture('marine', 270, 100, 680)
+    body = {q for q in cap if q[0] < 50} - {(11, 22), (11, 21), (11, 32), (11, 31), (10, 21)}
+    gun = poly([(0, 43), (8, 42), (10, 38), (16, 38), (40, 42), (57, 48), (59, 53), (50, 55), (40, 57), (0, 56)])
+    head = poly([(13, 4), (19, 2), (25, 3), (30, 7), (31, 12), (31, 24), (29, 29), (27, 34), (12, 33), (12, 22), (9, 20), (9, 15), (10, 8)]) & body
+    red = where(cap, lambda r, g, b: r > 90 and r > g * 1.25 or r > 190, body) - gun - head - box(0, 0, 63, 33)
+    p.fill(body - gun - head - red, 'g0')
+    trace(p, cap, body - gun - head - red, 'g0 g1 g2 g3 g4', 0.04, 0.6)
+    trace(p, cap, red, RED, 0.1, 0.98, 0.9)
+    trace(p, cap, head, SKIN, 0.06, 0.68)
+    clean(p, red | head, 2)
+    halo(p, body, 'o')
+    # The scalp's stubble, down to a hairline.
+    scalp = poly([(13, 4), (19, 2), (25, 3), (30, 7), (29, 9), (23, 8), (18, 10), (16, 15), (14, 15), (10, 15), (10, 8)]) & head
+    trace(p, cap, scalp, 'h0 h1 h2 h3', 0.2, 0.6)
+    clean(p, scalp, 2)
+    p.line([(14, 5), (19, 3), (23, 4)], 'h3')
+    # The face, three quarters right: the light on its left, the far cheek in the shade.
+    p.rows(17, 12, '''
+..kkk......kkk
+.oooooo..kooo.
+..kkooooloook.
+..owiiwk.owio.
+..skkkk4.kkko.
+.......45k....
+.......45k....
+.......4ok....
+''', {'o': 'o', 'k': 's0', 's': 's1', 'l': 's1', 'w': 'w', 'i': 'i', '4': 's4', '5': 's5'})
+    p.line([(17, 18), (20, 20)], 's4')
+    p.line([(19, 21), (21, 24)], 's1')  # the cheek's crease
+    # Teeth clenched on the cigar, the ember ahead of him, its smoke going up.
+    p.rows(21, 23, '''
+.kooooook
+kowwwwcc.
+.kooooocc
+..klllk..
+''', {'o': 'o', 'k': 's0', 'w': 'w', 'c': 'c1', 'l': 's3'})
+    p.line([(27, 24), (34, 26)], 'c1', 2)
+    p.line([(28, 26), (34, 27)], 'c0')
+    p.fill(box(35, 25, 36, 27), 'f1')
+    p.pxs([(36, 26), (37, 26)], 'f2')
+    p.pxs([(35, 24), (37, 25), (37, 27), (36, 28)], 'f0')
+    for x, y, k in ((37, 22, 'g3'), (38, 20, 'g3'), (38, 19, 'g4'), (37, 17, 'g3'), (36, 15, 'g4'), (36, 14, 'g3'), (37, 12, 'g2'), (38, 10, 'g3'), (38, 9, 'g2'), (37, 7, 'g2')):
+        p.px(x, y, k)
+    # The ear.
+    p.rows(9, 15, '''
+.43
+434
+4k3
+4k3
+43k
+.4k
+''', {'4': 's4', '3': 's3', 'k': 's1'})
+    # The plates over the dark suit: both shoulders round and lit from the left, the chest between.
+    chest = poly([(8, 38), (14, 37), (21, 39), (28, 38), (37, 36), (41, 40), (42, 63), (6, 63)])
+    p.edge(chest, 'o')
+    p.ball(chest, 22, 46, 24, 16, 'r1 r2 r2 r3 r3 r4 r5', amb=0.1)
+    p.line([(12, 41), (20, 43), (29, 42), (37, 39)], 'r1')
+    p.line([(12, 42), (20, 44), (29, 43), (37, 40)], 'r4')
+    # Shoulder plates in flat facets, not balls: a top that catches the light, a side, and a second
+    # plate lapped under it, its edge cut straight.
+    for low, side, top, inks in (
+        ([(0, 44), (12, 42), (11, 50), (0, 51)], [(0, 39), (12, 39), (13, 43), (0, 46)], [(0, 35), (8, 34), (13, 37), (13, 40), (0, 41)], ('r2', 'r4', 'r5')),
+        ([(42, 44), (54, 46), (54, 52), (43, 49)], [(40, 39), (54, 40), (56, 46), (41, 44)], [(40, 36), (46, 35), (52, 37), (55, 41), (40, 40)], ('r1', 'r2', 'r4')),
+    ):
+        plates = [poly(m) for m in (low, side, top)]
+        for m in (plates[0], plates[1] | plates[2]):
+            p.edge(m, 'o')
+        for m, k in zip(plates, inks):
+            p.fill(m, k)
+    p.line([(0, 35), (8, 34), (13, 37)], 'r6')
+    p.line([(0, 45), (13, 42)], 'r5')  # the lips of the plates
+    p.line([(0, 44), (13, 41)], 'r3')
+    p.line([(0, 41), (13, 40)], 'r4')
+    p.line([(40, 36), (46, 35), (52, 37)], 'r5')
+    p.line([(41, 43), (56, 45)], 'r3')
+    p.line([(52, 38), (55, 41)], 'r3')
+    p.line([(9, 47), (11, 47)], 'r1')
+    p.pxs([(6, 38), (7, 38), (3, 42), (45, 38), (49, 42), (26, 41)], 'r0')  # chips in the paint
+    # The rifle: a pale upper shell, a dark belly, the charge line burning between.
+    gun = poly([(0, 49), (8, 48), (11, 44), (18, 44), (40, 47), (57, 52), (59, 57), (50, 60), (40, 62), (0, 62)])
+    p.shift({(x, y - 3) for x, y in gun} - gun, -1)
+    p.edge(gun, 'o')
+    p.fill(gun, 'g1')
+    p.fill(poly([(0, 49), (8, 48), (11, 44), (18, 44), (40, 47), (57, 52), (0, 52)]), 'g3')
+    p.fill(poly([(11, 45), (18, 45), (40, 48), (50, 50), (9, 49)]), 'g4')
+    p.line([(11, 44), (18, 44), (40, 47), (57, 52)], 'g5')
+    p.line([(0, 49), (8, 48), (11, 44)], 'g5')
+    p.line([(18, 47), (36, 49)], 'g2')
+    p.line([(0, 53), (57, 53)], 'g2')
+    p.fill(box(12, 46, 15, 47), 'o')
+    for x, k in ((12, 'f1'), (13, 'f2'), (14, 'g5')):
+        p.px(x, 46, k)
+    p.fill(box(0, 55, 50, 58), 'f0')
+    p.fill(box(0, 56, 51, 57), 'f1')
+    p.fill(box(0, 56, 50, 56), 'f2')
+    p.fill(box(6, 56, 44, 56), 'f3')
+    # The muzzle's lens, its flare.
+    p.fill(box(57, 52, 61, 58), 'f0')
+    p.fill(box(58, 51, 60, 59), 'f0')
+    p.fill(box(58, 53, 61, 57), 'f1')
+    p.fill(box(59, 54, 61, 56), 'f3')
+    p.pxs([(58, 55), (60, 53), (60, 57), (62, 55), (63, 55)], 'f2')
+    p.pxs([(63, 51), (63, 59), (62, 49), (62, 61)], 'f1')
+    # The gloved fingers round the fore grip.
+    for x in (20, 24, 28, 32):
+        p.fill(box(x - 1, 59, x + 3, 63), 'o')
+        p.fill(box(x, 60, x + 2, 63), 'g1')
+        p.line([(x, 60), (x + 1, 60)], 'g3')
+        p.line([(x, 61), (x, 62)], 'g2')
     return p

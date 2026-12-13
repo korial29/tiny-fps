@@ -2,7 +2,8 @@
 
 Each portrait fills its tile: a backdrop, then the figure built from masks (sets of pixels) that are
 shaded along colour ramps, then details placed by hand. export.py writes them into
-src/client/cast-art.ts.
+src/client/hud/cast-art.ts. Portraits start from a capture of the 3D model (trace.py), then get
+their details by hand.
 """
 from PIL import Image, ImageDraw
 

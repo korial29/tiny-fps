@@ -1,112 +1,119 @@
+"""The ninja: hood and plate mask, lacquered shoulder plates, the katana raised before him."""
 from art import ALL, Pic, box, ell, poly, stroke
+from trace import capture, clean, halo, trace
 
 PAL = {
     'o': '#04040a',
     'n0': '#07071c', 'n1': '#0c0c2e', 'n2': '#141644', 'n3': '#1e2462', 'n4': '#2c3884',  # night sky
     'q0': '#7c88b0', 'q1': '#b8c2dc', 'q2': '#eef2fa',  # the moon
-    'u0': '#030308', 'u1': '#080818', 'uw': '#f0c050',  # roofs against the sky, a lit window
-    'h0': '#07070d', 'h1': '#10111a', 'h2': '#1b1d2c', 'h3': '#2a2e46', 'h4': '#414e6e', 'h5': '#6a86a8', 'h6': '#a4d0e8',  # hood and mask
-    's0': '#2e1814', 's1': '#6c4030', 's2': '#aa7254', 's3': '#e0aa84', 's4': '#f8dcc0',  # skin round the eyes
-    'r0': '#18050b', 'r1': '#440b16', 'r2': '#821624', 'r3': '#c22a38', 'r4': '#f05858', 'r5': '#ffa8a4',  # scale armour
-    'p0': '#0e1016', 'p1': '#222632', 'p2': '#3e4658', 'p3': '#687488', 'p4': '#9eaec4', 'p5': '#dceaf8',  # shoulder plates
+    'h0': '#0a0a12', 'h1': '#14151f', 'h2': '#20222f', 'h3': '#313546', 'h4': '#4a5064', 'h5': '#717a90', 'h6': '#a8b4c8',  # hood, mask and scales
+    's0': '#2e1610', 's1': '#6a3a26', 's2': '#a8663f', 's3': '#d8935f', 's4': '#f6c493',  # skin round the eyes
+    'p0': '#0e1220', 'p1': '#1e2740', 'p2': '#33405e', 'p3': '#52627f', 'p4': '#8090aa', 'p5': '#c4d0de',  # shoulder plates
+    'l0': '#5c2c0c', 'l1': '#a85a1c', 'l2': '#e08c38',  # the leather collar
+    'r0': '#7c1620', 'r1': '#e03c3c',  # the lacing
     'b0': '#0a348c', 'b1': '#1a86e0', 'b2': '#68dcff', 'b3': '#f0ffff',  # the blade's light
-    'y0': '#6e501a', 'y1': '#d4a43c', 'y2': '#fff0a0',  # guard
-    'e': '#f6f2ea',
+    'y0': '#8a5c14', 'y1': '#e0ac38',  # the mark on his chest, the guard
+    'w': '#f6f2ea', 'i': '#54601e',
 }
 HOOD = 'h0 h1 h2 h3 h4 h5 h6'
-SKIN = 's0 s1 s2 s3 s4'
-RED = 'r0 r1 r2 r3 r4 r5'
 PLATE = 'p0 p1 p2 p3 p4 p5'
-GLOW = (-0.25, 0.6, 0.62)  # the blade's light, from below and in front
-BLADE = [(11, 51), (63, 29)]
 
 
 def draw():
-    p = Pic(PAL, [HOOD, SKIN, RED, PLATE, 'n0 n1 n2 n3 n4'])
-    # Night: a great moon behind the right shoulder, roofs low against the sky.
+    p = Pic(PAL, [HOOD, PLATE, 's0 s1 s2 s3 s4', 'n0 n1 n2 n3 n4'])
+    # Night, a great moon behind his head.
     p.grad(ALL, 'n0 n1 n2 n3 n4', (0, 0), (0, 56), dither=0.9)
-    for i, (x, y) in enumerate(((3, 5), (9, 13), (14, 3), (5, 22), (12, 28), (58, 40), (2, 34), (20, 9), (61, 3), (33, 1))):
+    for i, (x, y) in enumerate(((3, 5), (9, 13), (14, 3), (5, 22), (60, 34), (2, 34), (61, 3), (12, 30), (57, 10))):
         p.px(x, y, 'q2' if i % 2 else 'q0')
-    moon = ell(32, 2, 62, 32)
-    p.fill({(x + dx, y + dy) for x, y in moon for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}, 'n4')
-    p.ball(moon, 47, 17, 15, 15, 'q0 q1 q1 q2 q2', (0.3, -0.4, 0.86), 0.3)
-    for x0, y0, x1, y1 in ((50, 8, 54, 11), (54, 18, 59, 22), (46, 22, 49, 24), (56, 12, 58, 14)):
+    moon = ell(13, -4, 51, 34)
+    p.edge(moon, 'n4')
+    p.ball(moon, 32, 15, 19, 19, 'q0 q1 q1 q2 q2', (-0.3, -0.4, 0.86), 0.3)
+    for x0, y0, x1, y1 in ((15, 12, 18, 16), (47, 20, 49, 23), (18, 22, 19, 24), (46, 6, 48, 8)):
         p.fill(ell(x0, y0, x1, y1), 'q0')
-    for x0, x1, y0, u in ((0, 7, 38, 'u1'), (6, 13, 44, 'u0'), (52, 58, 40, 'u0'), (57, 63, 34, 'u1')):
-        p.fill(box(x0, y0, x1, 63), u)
-        for wy in range(y0 + 3, 50, 4):
-            p.px(x0 + 2 + wy % 3, wy, 'uw')
-    p.fill(poly([(0, 38), (4, 34), (8, 38)]), 'u1')  # a pitched roof
 
-    def form(m, cx, cy, rx, ry, ramp, amb=0.1, light=GLOW):
-        p.fill({(x + dx, y + dy) for x, y in m for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))}, 'o')
-        p.ball(m, cx, cy, rx, ry, ramp, light, amb)
+    cap = capture('ninja', 230, 50, 600)
+    # Not the sky left along the hood's edge by the cut-out.
+    body = {q for q, c in cap.items() if c[2] < 70 or q[1] > 14}
+    left = poly([(0, 47), (5, 41), (12, 38), (20, 38), (25, 42), (25, 60), (20, 59), (10, 53), (0, 53)]) & body
+    right = poly([(46, 37), (50, 38), (58, 43), (61, 52), (60, 61), (56, 58), (50, 46)]) & body
+    trace(p, cap, body, HOOD, 0.02, 0.42, 0.75)
+    trace(p, cap, left | right, PLATE, 0.04, 0.62, 0.8)
+    clean(p, body, 2)
+    halo(p, body, 'o')
+    # The hood: its cloth smooth, lit from the upper left, a seam down the middle.
+    hood = poly([(23, 8), (28, 4), (33, 3), (38, 4), (43, 8), (45, 15), (45, 20), (42, 14), (35, 14), (29, 17), (25, 16), (25, 36), (22, 30), (20, 20), (20, 13)]) & body
+    p.ball(hood, 31, 16, 14, 16, 'h0 h1 h1 h2 h3 h4', amb=0.05)
+    p.line([(34, 4), (38, 8), (40, 13)], 'h0')
+    p.line([(29, 17), (35, 14), (42, 14), (45, 18)], 'h0')
+    # The eyes in the slit of the hood.
+    slit = poly([(28, 18), (32, 15), (43, 15), (45, 19), (44, 22), (39, 20), (35, 22), (31, 22), (28, 20)])
+    p.fill(slit, 's2')
+    p.fill(slit & box(26, 18, 38, 22), 's3')
+    p.fill(slit & box(39, 14, 46, 22), 's1')
+    p.rows(28, 15, '''
+....kk1111kk.....
+...kooookkooook..
+..1.kooooo2oook..
+.4.owiiowk.owiok.
+.44.kkkk33.kkk1..
+..444433321111...
+''', {'o': 'o', 'k': 's0', '1': 's1', '2': 's2', '3': 's3', '4': 's4', 'w': 'w', 'i': 'i'})
+    # The mask: a steel muzzle, a bright edge under the eyes, a grille at the cheek.
+    mask = poly([(25, 17), (28, 21), (32, 23), (36, 22), (39, 20), (42, 23), (45, 22), (44, 34), (36, 35), (30, 33), (27, 27)])
+    p.tone(mask, 'h1 h2 h3 h4 h5', lambda x, y: 0.75 - abs(x - 35) / 16 - (y - 20) / 34)
+    grille = poly([(27, 22), (33, 25), (34, 30), (31, 33), (29, 31)])
+    p.fill(grille, 'h1')
+    for x, y in grille:
+        if (x + y) % 2:
+            p.px(x, y, 'h4')
+    p.line([(25, 16), (28, 21), (32, 23), (36, 23), (39, 21), (42, 23), (45, 22)], 'h6')
+    p.line([(25, 17), (26, 24), (29, 32), (32, 34)], 'h5')
+    p.line([(39, 23), (39, 27)], 'h1')
+    p.pxs([(38, 24), (38, 25), (40, 24), (40, 25)], 'h2')
+    for x in (37, 39, 41):
+        p.line([(x, 29), (x, 32)], 'h0')
+    p.line([(36, 35), (44, 34)], 'h0')
+    # The collar, leather, standing open round his neck.
+    p.fill(poly([(17, 31), (21, 30), (23, 34), (24, 38), (20, 36)]), 'l0')
+    p.line([(17, 31), (18, 36), (23, 39), (28, 42)], 'l1', 2)
+    p.line([(17, 31), (21, 30)], 'l2')
+    p.line([(18, 35), (23, 38), (28, 41)], 'l2')
+    p.line([(44, 35), (46, 38), (44, 42)], 'l1', 2)
+    p.line([(45, 36), (46, 39)], 'l2')
+    # The shoulder plates: three lapped lames each, laced in red.
+    for pts in ([(0, 47), (6, 43), (14, 42), (19, 46), (24, 46)], [(0, 51), (8, 48), (14, 49), (19, 52), (25, 52)]):
+        p.line([(x, y + 1) for x, y in pts], 'p0')
+        p.line(pts, 'p4')
+    p.line([(0, 53), (9, 53), (16, 57), (22, 60)], 'p5')
+    for x, y in ((5, 42), (11, 41), (15, 42)):
+        p.line([(x, y), (x - 3, y + 8)], 'r1')
+        p.line([(x + 1, y), (x - 2, y + 8)], 'r0')
+    p.line([(49, 39), (52, 46), (57, 53), (59, 53)], 'p4')
+    p.line([(47, 41), (51, 49), (56, 57)], 'p3')
+    p.line([(57, 43), (60, 49)], 'r1')
+    # The scale vest: lozenges, open down the middle.
+    for m in (poly([(28, 48), (36, 48), (40, 63), (25, 63), (26, 54)]), poly([(43, 48), (49, 48), (56, 58), (56, 63), (41, 63)])):
+        p.fill(m, 'h2')
+        for x, y in m:
+            u, v = (x + y) % 4, (x - y) % 4
+            if u == 0 or v == 0:
+                p.px(x, y, 'h0')
+            elif u == 1 and v == 3 or u == 1 and v == 1:
+                p.px(x, y, 'h5' if y < 56 else 'h4')
+        p.rim(m, 'h5', ((-1, 0), (0, -1)))
+    return blade(p, body)
 
-    # Chest: red scales, each a small shield lapping the row below.
-    chest = poly([(10, 44), (20, 36), (42, 36), (52, 44), (54, 64), (8, 64)])
-    p.fill({(x + dx, y + dy) for x, y in chest for dx, dy in ((1, 0), (-1, 0), (0, -1))}, 'o')
-    p.fill(chest, 'r2')
-    for x, y in chest:
-        row = (y - 36) // 4
-        u, v = (x + row * 3) % 6, (y - 36) % 4
-        if v == 3 and u in (0, 1, 5) or v == 2 and u in (2, 4) or v == 1 and u == 3:
-            p.px(x, y, 'r0')  # the scale's lower edge, a V
-        elif v == 0 and u in (1, 2):
-            p.px(x, y, 'r3')
-    p.shift(poly([(34, 36), (44, 36), (54, 44), (56, 64), (38, 64)]) & chest, -1)
-    # The shoulder plates: the far one small, the near one broad, both lit from the blade below.
-    far = poly([(0, 44), (8, 38), (19, 37), (20, 44), (12, 50), (0, 52)])
-    form(far, 10, 44, 12, 9, PLATE, 0.12)
-    near = poly([(42, 36), (54, 37), (63, 42), (63, 58), (50, 54), (41, 44)])
-    form(near, 52, 46, 13, 12, PLATE, 0.12)
-    p.rim(near, 'p5', ((0, -1),), box(44, 30, 63, 44))  # the moon on its top edge
-    p.line([(46, 47), (62, 52)], 'p0')
-    p.line([(46, 48), (62, 53)], 'p3')
-    # Neck wrap.
-    p.fill(poly([(22, 32), (38, 32), (40, 40), (22, 40)]), 'h1')
-    p.line([(24, 36), (38, 35)], 'h3')
-    p.line([(24, 39), (39, 38)], 'h2')
-    # The hood, three quarters left.
-    hood = poly([(16, 13), (20, 6), (27, 2), (34, 3), (40, 8), (43, 16), (43, 26), (40, 33), (33, 37), (24, 37), (18, 32), (15, 23)])
-    form(hood, 28, 20, 15, 18, HOOD, 0.14)
-    p.rim(hood, 'h5', ((1, 0), (0, -1)), box(31, 0, 45, 24))  # the moon behind it
-    for path in ([(34, 6), (38, 16), (37, 30)], [(29, 4), (31, 12)]):  # folds
-        p.shift(stroke(path, 1) & hood, -1)
-    # The slit: skin, the eyes hard under the brow's shadow.
-    slit = poly([(17, 15), (33, 14), (36, 18), (34, 23), (18, 23), (16, 19)])
-    p.fill({(x, y - 1) for x, y in slit} | {(x + 1, y) for x, y in slit}, 'o')
-    p.grad(slit, SKIN, (24, 13), (24, 25))
-    p.fill(slit & box(0, 14, 63, 15), 's0')
-    p.line([(17, 17), (22, 18)], 'o')  # brows drawn down to the nose
-    p.line([(26, 18), (33, 16)], 'o')
-    p.rows(18, 19, '''
-oeio...oieeo
-.oo.....ooo.
-''', {'o': 'o', 'e': 'e', 'i': 'b1'})
-    p.pxs([(23, 19), (23, 20), (24, 21)], 's2')  # nose bridge
-    p.px(24, 19, 's4')
-    # The mask over nose and mouth: cloth pulled tight, lit from below.
-    mask = poly([(17, 23), (35, 23), (38, 28), (36, 33), (30, 37), (24, 37), (19, 32), (16, 27)])
-    p.ball(mask, 25, 27, 13, 12, 'h2 h3 h3 h4 h4 h5 h6', GLOW, 0.2)
-    p.line([(17, 23), (35, 23)], 'h5')
-    p.line([(22, 24), (21, 28), (23, 31)], 'h2')  # the nose under the cloth
-    p.line([(26, 31), (33, 29)], 'h2')
-    p.line([(27, 34), (35, 30)], 'h3')
-    # The blade's glow on what it passes, then the blade: white-hot, edged in blue.
-    p.shift(stroke(BLADE, 9) & (chest | near | mask), 1)
-    p.fill(stroke(BLADE, 5), 'b0')
-    p.fill(stroke(BLADE, 3), 'b1')
-    p.fill(stroke([(11, 50), (63, 28)], 1), 'b2')
-    p.fill(stroke(BLADE, 1), 'b3')
-    p.pxs([(30, 40), (44, 34), (22, 49), (53, 36), (37, 44)], 'b2')  # motes off it
-    # Guard, the wrapped hilt, the gloved fist round it.
-    p.fill(poly([(9, 46), (12, 47), (14, 56), (11, 56)]), 'o')
-    p.fill(poly([(10, 47), (12, 48), (13, 55), (11, 55)]), 'y1')
-    p.line([(10, 47), (11, 54)], 'y2')
-    p.fill(stroke([(0, 56), (10, 52)], 4), 'o')
-    p.fill(stroke([(0, 56), (10, 52)], 2), 'h2')
-    fist = ell(0, 49, 9, 59)
-    form(fist, 4, 54, 6, 6, 'h1 h2 h2 h3 h3 h4', 0.3, (0.5, -0.3, 0.7))
-    p.pxs([(2, 52), (4, 51), (6, 51)], 'h4')
-    p.line([(1, 55), (7, 53)], 'h0')
+
+def blade(p, body):
+    """The katana held up before his far shoulder, its light on what it passes."""
+    edge = [(44, 63), (59, 12)]
+    p.shift((stroke(edge, 13) - stroke(edge, 9)) & body, 1)
+    p.shift(stroke(edge, 9) & body, 2)
+    p.line(edge, 'b0', 6)
+    p.line(edge, 'b1', 4)
+    p.line(edge, 'b2', 3)
+    p.line([(44, 63), (58, 15)], 'b3')
+    p.line([(45, 63), (59, 15)], 'b3')
+    p.fill(poly([(57, 14), (61, 14), (62, 6)]), 'b2')
+    p.line([(60, 13), (62, 6)], 'b3')
     return p

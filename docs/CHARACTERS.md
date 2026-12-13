@@ -44,10 +44,11 @@ It needs a GPU: in headless Chrome, `--use-angle=metal`, not swiftshader.
 **The shots harness** (`scripts/shots/`, dev tooling outside the game bundle, Node built-ins only).
 One headless Chrome on the GPU, one page (`demo/shots.html`, a fake clock stepped 1/60 s by hand),
 Vite's dev server on the worktree. Targets and their fixed cameras are in `scripts/shots/cameras/`
-(`ninja`, `marine`, `hunter`, `xeno`: far, near, close at 14, 7 and 3.2 m, plus front, side and
+(`ninja`, `marine`, `astro`, `hunter`, `xeno`: far, near, close at 14, 7 and 3.2 m, plus front, side and
 back; `highline`: wide, both camps, Spine, Midtown, plaza). Never move a camera to flatter a result:
 add one under a new name. The `marine` cameras `fpturn` and `fpturnstill` play a fixed mouse
-script in first person, with and without the weapon sway.
+script in first person, with and without the weapon sway. The cameras `tilel` and `tiler` frame a
+class's portrait from each side: the class tiles (`scripts/art/`) are traced from their captures.
 
 ```
 npm run shots -- --target hunter --cams far,near,close --ref master      # sheet.png, master | branch

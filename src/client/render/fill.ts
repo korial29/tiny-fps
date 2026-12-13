@@ -29,6 +29,7 @@ import { KIND } from '../../shared/survival/crawler/data';
 import { kindOf, printsFeet, zombieOf } from '../survival/crawler/kin';
 import { crawler, headOf } from '../survival/crawler/model';
 import { createBursts } from '../survival/burst/burst';
+import { createSplashes } from '../survival/burst/splash';
 import { HELMET_FIT, HUNTER_FIT } from '../survival/crawler/data';
 import type { Fit } from '../survival/crawler/data';
 import { ROLE } from '../../shared/kit';
@@ -88,7 +89,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
   // Only the city has traffic (city/traffic.ts), which Highline's chunk brings.
   const drive = (world.def.scenery ? undefined : d.traffic?.(world.def)) ?? (() => {});
   // Survival's crawlers bursting as they die (survival/burst/).
-  const bursts = createBursts();
+  const [bursts, splashes] = [createBursts(), createSplashes()];
   const F: Fill = {
     v: new Verts(),
     pieces: [],
@@ -281,9 +282,8 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           chests.set(p.id, [[c[0] + back[0], c[1] + back[1], c[2] + back[2]], q]);
         }
       }
-      if (tracer) {
-        bursts.frame(crowd, heads, at => tracer.splat(at));
-      }
+      splashes.update(step);
+      bursts.frame(crowd, heads, at => splashes.burst(at, world));
       for (const [p, prey, lod] of latched) {
         const [at, q, fit] = heads.get(prey.id) ?? [];
         const head = { ...headOf(prey), joint: at && q && ([at, q] as [Vec3, Quat]), fit };
@@ -294,6 +294,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         flag(v, f, teamRgb(f.team), now, f.by && chests.get(f.by.id)),
       );
       tracer?.solids(v);
+      splashes.solids(v);
       // The own hands trail the look (Effects.hand): the body is posed with it, the sickle too.
       // The menus' and the demo pages' lenses carry no hands: they hold still.
       const [hy, hp, hr] = fx.hand ?? [0, 0, 0];
@@ -306,6 +307,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
       }
       // What glows casts nothing: it comes after the last thing that casts a shadow.
       F.beamAt = v.length;
+      splashes.ichor(v, eye);
       tracer?.draw(v, eye);
       let full = FULL;
       for (const p of crowd) {

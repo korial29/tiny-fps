@@ -1,5 +1,6 @@
 // The named targets: a model or a map, its page parameters and its fixed cameras.
 import astro from './astro.mjs';
+import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
 import feast from './feast.mjs';
 import highline from './highline.mjs';
@@ -47,4 +48,6 @@ export const TARGETS = {
   'zombie-hunter': zombieHunter,
   feast,
   rise,
+  burst,
+  'burst-zombie': burstZombie,
 };

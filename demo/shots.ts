@@ -123,6 +123,8 @@ type Config = {
    * zombie lying in his place, which rises over RISE (survival/rise/).
    */
   rise?: boolean;
+  /** The runner on his spawn's floor, not high over the map: what falls off him lands (survival/burst/). */
+  floor?: boolean;
 };
 
 await Promise.all([loadClasses(), loadWeapons()]);
@@ -233,6 +235,7 @@ const reset = (set: Record<string, number | boolean> = {}, speed = 0) => {
     ...(speed ? { ground: true } : {}),
     // Down on his spawn's floor, which his body falls onto.
     ...(cfg.rise ? { down: 400, hp: 0, y: spawn(id, world, 0, 0, kitOf()).y, ground: true } : {}),
+    ...(cfg.floor ? { y: spawn(id, world, 0, 0, kitOf()).y, ground: true } : {}),
     ...set,
   } as PlayerState;
   if (played) {
@@ -365,7 +368,7 @@ const riser = (): PlayerState[] => {
     } as PlayerState,
   ];
 };
-/** The sparks of a survival page: a crawler's burst (survival/burst/). */
+/** The tracer of a survival page: its sparks and its blood. */
 const sparks = cfg.kind || cfg.rise ? createTracer() : undefined;
 /** The kill camera a glory kill's victim watches it with (play/victim/, camera.ts in a match). */
 const killcam = createKillCam(world);

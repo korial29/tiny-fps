@@ -1,5 +1,5 @@
 // A survival crawler bursts as it dies (the user, 2026-12-12, round 5): no body left lying, a wet
-// splat of dark chunks and pale ichor (Tracer.splat) where it was. So does the crawler riding a
+// splat of its plates, its legs and pale ichor (splash.ts) where it was. So does the crawler riding a
 // zombie when the zombie goes down, off its head. A crawler that dies of its own latch (it goes
 // into the man's body, shared/survival/crawler/zombie.ts infest()) does not burst. No DOM.
 import { CRAWLER_MID, KIND } from '../../../shared/survival/crawler/data';

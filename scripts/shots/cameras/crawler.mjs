@@ -17,14 +17,10 @@ export default {
     // From 10 m at a player's eye height and field of view: how it reads in a match, the thin
     // legs' shimmer.
     far: { orbit: { away: 10, fov: 70, deg: 45, eye: 1.6, at: 0.2 } },
-    // From ahead on its left, wider and over it: it bursts as it dies, 0.3 s after the reset.
-    burst: { orbit: { away: 3, fov: 34, deg: 45, eye: 1.2, at: 0.3 }, then: [0.3, { down: 400 }] },
   },
   defaults: ['side', 'threeq'],
   scenes: {
     walk: { cams: 'side', frames: '8', speed: '3' },
     leap: { cams: 'side', frames: '8', speed: '9', set: 'mode:1' },
-    // Its death at `--fps 12`: a wet splat, nothing left lying (survival/burst/).
-    burst: { cams: 'burst', frames: '8', warmup: '1', speed: '0' },
   },
 };

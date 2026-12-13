@@ -34,9 +34,6 @@ import {
   DUST,
   GORE,
   ACID,
-  CHUNK,
-  CHUNK_R,
-  ICHOR,
   BLOOD,
   FIRE,
   BLAZE,
@@ -366,10 +363,9 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
       RIBBONS.forEach(([w, rgb, lift]) => ribbon(out, p, q, w * 0.5 * k, rgb, eye, lift));
     }
   }
-  for (const { p, age, red, hot: ember, blood, acid, steel, ichor, chunk } of sparks) {
+  for (const { p, age, red, hot: ember, blood, acid, steel } of sparks) {
     if (blood) {
-      const rgb = chunk ? CHUNK : ichor ? ICHOR : acid ? ACID : BLOOD;
-      disc(out, p, (chunk ? CHUNK_R : 0.05) * (1 - (0.5 * age) / GORE), rgb, eye, 0, 5);
+      disc(out, p, 0.05 * (1 - (0.5 * age) / GORE), acid ? ACID : BLOOD, eye, 0, 5);
       continue;
     }
     const k = 1 - age / (ember ? EMBER : SPARK);

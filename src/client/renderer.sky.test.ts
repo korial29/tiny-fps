@@ -352,7 +352,6 @@ describe('createRenderer', () => {
         crackle: vi.fn(),
         spit: vi.fn(),
         gore: vi.fn(),
-        splat: vi.fn(),
         strike: vi.fn(),
         mount: vi.fn(),
         update: vi.fn(),

@@ -24,9 +24,6 @@ import {
   RICOCHET_SPARKS,
   STREAK,
   GORE,
-  SPLAT_CHUNKS,
-  SPLAT_DROPS,
-  SPLAT_SPEED,
   EMBERS,
   PUFFS,
   SPARKS,
@@ -241,18 +238,6 @@ export const createTracer = (): Tracer => {
           rnd() * speed + (dir?.[2] ?? 0) * (0.6 + 0.4 * Math.abs(rnd())),
         ];
         sparks.push({ p: at, v, age: 0, blood: true, acid });
-      }
-      sparks = sparks.slice(-MAX * SPARKS);
-    },
-    splat(at) {
-      for (let i = 0; i < SPLAT_CHUNKS + SPLAT_DROPS; i++) {
-        const chunk = i < SPLAT_CHUNKS;
-        const v: Vec3 = [
-          rnd() * SPLAT_SPEED,
-          (rnd() + 1.2) * SPLAT_SPEED * (chunk ? 0.7 : 1),
-          rnd() * SPLAT_SPEED,
-        ];
-        sparks.push({ p: at, v, age: 0, blood: true, ...(chunk ? { chunk } : { ichor: true }) });
       }
       sparks = sparks.slice(-MAX * SPARKS);
     },

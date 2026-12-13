@@ -3,6 +3,7 @@
 // a sickly yellow green at its middle, darker at its ragged rim. No DOM, no GL.
 import { POOL_R } from '../../shared/survival/acid';
 import type { PlayerState } from '../../shared/types';
+import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 
 /** The burst of acid out of a xenomorph as it falls: from that height (metres), its drops and their speed (m/s). */
@@ -21,6 +22,36 @@ export const [CORE, EDGE] = [
 const reach = (id: number, a: number) =>
   0.84 + 0.1 * Math.sin(2 * a + id * 1.7) + 0.06 * Math.sin(5 * a + id * 2.9);
 
+/**
+ * Appends a flat blob on the floor at `at`, `r` metres wide at the share `reach(angle)` of it, of `rim`
+ * points: `core` at its middle, `edge` at its rim, in the layer `layer` (mesh.ts STRIDE).
+ */
+export const blob = (
+  out: Out,
+  [x, floor, z]: Vec3,
+  r: number,
+  rim: number,
+  reach: (a: number) => number,
+  core: number[],
+  edge: number[],
+  layer: number,
+) => {
+  const y = floor + LIFT;
+  const put = (px: number, pz: number, [cr, cg, cb]: number[]) =>
+    out.push(px, y, pz, 0, 1, 0, cr, cg, layer, cb);
+  const on = (i: number) => {
+    const a = (i * 2 * Math.PI) / rim;
+    const k = r * reach(a);
+    put(x + Math.cos(a) * k, z + Math.sin(a) * k, edge);
+  };
+  for (let i = 0; i < rim; i++) {
+    // Wound so that its face is up.
+    put(x, z, core);
+    on(i + 1);
+    on(i);
+  }
+};
+
 /** Appends the pool of the fallen `p`, `age` seconds after it fell. */
 export const pool = (out: Out, p: PlayerState, age: number) => {
   const t = Math.min(age / POOL_GROW, 1);
@@ -29,18 +60,5 @@ export const pool = (out: Out, p: PlayerState, age: number) => {
   if (r < 0.01) {
     return;
   }
-  const y = p.y + LIFT;
-  const at = (i: number) => {
-    const a = (i * 2 * Math.PI) / RIM;
-    const k = r * reach(p.id, a);
-    return [p.x + Math.cos(a) * k, y, p.z + Math.sin(a) * k];
-  };
-  const put = (v: number[], [cr, cg, cb]: number[]) =>
-    out.push(v[0], v[1], v[2], 0, 1, 0, cr, cg, -2, cb);
-  for (let i = 0; i < RIM; i++) {
-    // Wound so that its face is up.
-    put([p.x, y, p.z], CORE);
-    put(at(i + 1), EDGE);
-    put(at(i), EDGE);
-  }
+  blob(out, [p.x, p.y, p.z], r, RIM, a => reach(p.id, a), CORE, EDGE, -2);
 };

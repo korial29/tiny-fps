@@ -1,4 +1,4 @@
-// The vertex counts the CPU-side builders produce, pinned by scenery.test.ts and runners.test.ts. A
+// The vertex counts the CPU-side builders produce, pinned by scenery.test.ts, runners.test.ts and creatures.test.ts. A
 // change that grows one fails CI; one that shrinks one fails too, so a gain is recorded. To change a
 // number on purpose: run `npx vitest run src/client/perf`, read the new value in the failure message
 // (`<name>: old -> new`), check it is intended (say it in the PR), and edit it here by hand.
@@ -35,4 +35,17 @@ export const RUNNERS: Record<string, Record<number, number>> = {
   // 90420 and 248820 before).
   XENO: { 0: 10374, 1: 90588, 3: 249396 },
   HUNTER: { 0: 10512, 1: 84162, 3: 84162 },
+};
+
+/**
+ * Survival's creatures by level of detail, measured 2026-12-13: a crawler standing (its own finest
+ * level is 2, src/client/survival/horde.ts), and a zombie of each class with the crawler on its head, at the
+ * level drawn with the body's.
+ */
+export const CRAWLER: Record<number, number> = { 0: 2280, 1: 4842, 2: 10932 };
+export const ZOMBIES: Record<string, Record<number, number>> = {
+  MARINE: { 0: 12042, 1: 43707, 3: 151443 },
+  NINJA: { 0: 13356, 1: 54534, 3: 163422 },
+  ASTRONAUT: { 0: 12042, 1: 43707, 3: 151443 },
+  HUNTER: { 0: 13956, 1: 89478, 3: 95826 },
 };

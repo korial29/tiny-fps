@@ -35,10 +35,10 @@ import { SLASH_TOP } from '../katana/keys';
 import { NOCK_TICKS } from '../../shared/ninja/constants';
 import { chargeOf, reloadOf } from '../ninja/eased';
 import { bombIn, THROWN, hookIn } from '../ninja/wind';
-import { add, basis } from '../mesh';
+import { add, basis, sub } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { fetched, handling, pouchAt, seatAt } from './pouch';
-import { FED, HANDLED } from './data/pouch';
+import { FED, HANDLED, OWN_PASSES } from './data/pouch';
 import { JOINT as J, RESTS, axis, mul, rest, skeletonOf, slerp, solve } from '../rig';
 import type { Pose, Quat } from '../rig';
 import { FLINCH, lifted } from './animate';
@@ -516,8 +516,24 @@ export const stance = (r: Runner) => {
     s = solve(pose);
   } else if (w > 0.002) {
     const q = s.rot[J.HAND_R];
+    // The Hunter's pistol is in his own hand, his pouch on his own hip: his longer bones under the
+    // runner's turns (hunterPose()), so the left hand is sent to where his own gets there.
+    const own =
+      r.look?.role === ROLE.HUNTER
+        ? (z: typeof s) => kit.hunter.hunterPose(z.pos, z.rot, pose.at, pose.yaw)
+        : undefined;
+    const pos = own?.(s) ?? s.pos;
+    /** The pose `to` makes of a target, its own left hand on it. */
+    const sent = (at: Vec3, to: (at: Vec3) => typeof pose) => {
+      let got = to(at);
+      for (let k = 0; own && k < OWN_PASSES; k++) {
+        const z = solve(got);
+        got = to(sub(at, sub(own(z)[J.HAND_L], z.pos[J.HAND_L])));
+      }
+      return got;
+    };
     const seat = loadFrame(
-      grip(s.pos[J.HAND_R], q, kindOf(p)),
+      grip(pos[J.HAND_R], q, kindOf(p)),
       axes(q, kindOf(p)),
       kindOf(p),
       feeds ? seatAt(sp, steps) : BROUGHT,
@@ -526,18 +542,25 @@ export const stance = (r: Runner) => {
       0,
       steps,
     );
-    const hip = pouchAt(s.pos[J.PELVIS], s.rot[J.PELVIS]);
+    const hip = pouchAt(pos[J.PELVIS], s.rot[J.PELVIS]);
     const f = feeds
-      ? handling(sp, hip, seat, s.pos[J.HAND_L], steps)
-      : fetched(sp, hip, seat, s.pos[J.HAND_L]);
+      ? handling(sp, hip, seat, pos[J.HAND_L], steps)
+      : fetched(sp, hip, seat, pos[J.HAND_L]);
     carry = f.carry;
     const [x, u, fw] = basis(p.yaw, 0);
-    const arm = { ...pose, rot: pose.rot.slice() };
     const pole = [0, 1, 2].map(i => -0.5 * x[i] - u[i] - 0.35 * fw[i]) as Vec3;
-    wield(arm, s, J.ARM_L, f.at, f.g, pole);
+    const arm = sent(f.at, at => {
+      const to = { ...pose, rot: pose.rot.slice() };
+      wield(to, s, J.ARM_L, at, f.g, pole);
+      return to;
+    });
     const [tap, flat] = feeds ? palming(sp, kindOf(p)) : [0, 0];
+    // The Hunter's from the arm that fed it: his shoulder's plate would stretch over the turn.
+    const [from, z] = own && flat > 0 ? [arm, solve(arm)] : [pose, s];
     const slap =
-      flat > 0 ? palmed(pose, s, seat[0], seat[1][2], axes(q, kindOf(p))[0], tap, pole, 1) : arm;
+      flat > 0
+        ? sent(seat[0], at => palmed(from, z, at, seat[1][2], axes(q, kindOf(p))[0], tap, pole, 1))
+        : arm;
     for (const k of [J.ARM_L - 1, J.ARM_L, J.FOREARM_L, J.HAND_L]) {
       pose.rot[k] = slerp(pose.rot[k], slerp(arm.rot[k], slap.rot[k], flat), w);
     }

@@ -94,7 +94,8 @@ export const armed = (d: Dress) => {
     } else {
       held(
         out,
-        s.pos[J.HAND_R],
+        // The Hunter's pistol in his own hand too, as his harpoon.
+        (isHunter && p.sided && hunterAt[J.HAND_R]) || s.pos[J.HAND_R],
         s.rot[J.HAND_R],
         Math.min(lod, 1),
         grown(r.stow),

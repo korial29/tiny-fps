@@ -32,3 +32,6 @@ export const HANDLED: Record<number, number[][]> = {
     [0.705, 0.82],
   ],
 };
+
+/** Seen by others, the Hunter's left hand is sent to its place this many times over, each closer on his own longer bones (under a millimetre off after these). */
+export const OWN_PASSES = 4;

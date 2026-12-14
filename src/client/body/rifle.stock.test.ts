@@ -47,8 +47,8 @@ describe("the rifle's stock over a reload in the own view (the user, 2026-12-13)
     ticks.forEach((g, i) => {
       const gap = (part: string) => g[part] ?? Infinity;
       expect(gap('chest'), `chest at ${i}`).toBeGreaterThan(0);
-      // The left hand at the cell, beside the stock: its fingers brush it at most.
-      expect(gap('left hand'), `left hand at ${i}`).toBeGreaterThan(-0.01);
+      // The left hand at the cell, beside the stock: a finger brushes it looking down, 1 mm.
+      expect(gap('left hand'), `left hand at ${i}`).toBeGreaterThan(-0.0015);
       // The forearm past the grip's own contact, 7 cm from the wrist, in every frame: no deeper than the aim's.
       for (const part of ['forearm 3', 'forearm 4', 'forearm 5']) {
         const was = Math.min(aim[part] ?? 0, 0);
@@ -56,9 +56,7 @@ describe("the rifle's stock over a reload in the own view (the user, 2026-12-13)
       }
       if (i >= OUT && i < BACK) {
         expect(gap('forearm 2'), `forearm 2 at ${i}`).toBeGreaterThan(0);
-        expect(gap('shoulder and upper arm'), `upper arm at ${i}`).toBeGreaterThan(
-          pitch < -0.5 ? -0.01 : 0,
-        );
+        expect(gap('shoulder and upper arm'), `upper arm at ${i}`).toBeGreaterThan(0);
       }
     });
   });

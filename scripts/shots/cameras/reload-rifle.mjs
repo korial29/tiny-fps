@@ -15,5 +15,7 @@ export default {
     // The stock against the right shoulder and arm: from ahead on his right, then from behind it, close.
     reloadright: { orbit: { away: 1.6, fov: 40, deg: -65, eye: 1.55, at: 1.3 }, settle: 100 },
     reloadrightback: { orbit: { away: 1.6, fov: 40, deg: -125, eye: 1.75, at: 1.3 }, settle: 100 },
+    // As reloadright, at the height of a crouched man (--keys CROUCH:0-9,RIFLE:0-9,RELOAD:1-1.1).
+    reloadrightlow: { orbit: { away: 1.6, fov: 40, deg: -65, eye: 1.2, at: 0.95 }, settle: 100 },
   },
 };

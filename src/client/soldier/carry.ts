@@ -34,6 +34,8 @@ import { strainOf, tremor } from '../tesla/tremor';
 const FIGHT = [0, 0, 0, 0];
 import {
   POCKET,
+  RIFLE_POCKET,
+  RIFLE_ELBOW,
   HIP,
   HIP_SWAY,
   HIP_KICK,
@@ -114,6 +116,7 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
   const swap =
     kind == 3 && r.look?.role !== ROLE.HUNTER && r.look?.role !== ROLE.NINJA ? swapOf(p) : -1;
   const beats = swap < 0 ? undefined : keyed(CRADLE_KEYS, swap);
+  const pocket = kind == 3 ? RIFLE_POCKET : POCKET;
   /** The trunk turned by `turned`, the gun shouldered in the right hand; the left hand's place on it, and how far its wrist is from its shoulder. */
   const hold = (turned: number, beat?: number[]) => {
     const pose = { ...from, rot: from.rot.slice() };
@@ -165,9 +168,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       : add(
           s.pos[J.ARM_R],
           turn(s.rot[J.CHEST], [
-            POCKET[0] + FIGHT[0],
-            POCKET[1] + FIGHT[1],
-            POCKET[2] - TIPPED * tipped,
+            pocket[0] + FIGHT[0],
+            pocket[1] + FIGHT[1],
+            pocket[2] - TIPPED * tipped,
           ]),
         );
     // The flak shotgun's barrels stay level; the rocket launcher follows the look up and down.
@@ -192,13 +195,17 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       [0, 1, 2].forEach(i => (to[i] += far * (side[i] * FIGHT[2] + top[i] * up)));
     }
     let [right, above] = [side, top];
+    // The rifle's elbow, as a way from the arm's line: beside the stock in the aim, under it in the cradle.
+    let tuck = RIFLE_ELBOW;
     if (beat) {
-      const [up, nod, , rise, lean] = beat;
-      const { at: off, nose, roll } = CRADLE;
+      const { at: off, nose, roll, sky, low } = CRADLE;
+      // The way past the shoulder is another looking up, and with the chest leant over (crouched).
+      const [a, b] = [Math.max(look[1], 0), Math.max(dot(spine, f), 0)].map(v => v * beat[3]);
+      const [up, nod, , rise, lean, out, down] = beat.map((v, i) => v + a * sky[i] + b * low[i]);
       const was = unit(sub(to, butt));
       [0, 1, 2].forEach(i => {
         const hold = s.pos[J.ARM_R][i] + x[i] * off[0] + u[i] * off[1] + f[i] * off[2];
-        butt[i] += lean * (hold - butt[i]) + rise * u[i];
+        butt[i] += lean * (hold - butt[i]) + rise * u[i] + out * f[i];
       });
       const at = unit([0, 1, 2].map(i => x[i] * nose[0] + u[i] * nose[1] + f[i] * nose[2]) as Vec3);
       const line = unit([0, 1, 2].map(i => was[i] + (at[i] - was[i]) * up + nod * u[i]) as Vec3);
@@ -207,10 +214,11 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       const flat = unit(mix(side, x, Math.min(Math.max(up, 0), 1)));
       const s1 = unit(sub(flat, line.map(v => v * dot(flat, line)) as Vec3));
       const u1 = cross(s1, line);
-      const over = roll * lean;
-      const [c, n] = [Math.cos(over), Math.sin(over)];
+      const tilt = roll * lean;
+      const [c, n] = [Math.cos(tilt), Math.sin(tilt)];
       right = [0, 1, 2].map(i => s1[i] * c - u1[i] * n) as Vec3;
       above = [0, 1, 2].map(i => u1[i] * c + s1[i] * n) as Vec3;
+      tuck = mix(tuck, CRADLE.elbow, Math.min(Math.max(down, 0), 1));
     }
     if (kick > 0 || open > 0 || flick > 0) {
       const far = Math.hypot(...sub(to, butt));
@@ -220,7 +228,6 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
     const [at, ax] = hip
       ? shouldered(butt, to, x, u, kind, kind == 5 ? [0, 0, 0] : FLAK_PAD)
       : shouldered(butt, to, right, above, kind);
-    const tuck = CRADLE.elbow;
     const q = lifted(
       pose,
       s,
@@ -228,10 +235,9 @@ export const carried = (from: Pose, s0: ReturnType<typeof solve>, r: Runner): Po
       1,
       kind,
       false,
-      beat && [
-        unit([0, 1, 2].map(i => x[i] * tuck[0] + u[i] * tuck[1] + f[i] * tuck[2]) as Vec3),
-        Math.min(Math.max(beat[4], 0), 1),
-      ],
+      kind == 3
+        ? [unit([0, 1, 2].map(i => x[i] * tuck[0] + u[i] * tuck[1] + f[i] * tuck[2]) as Vec3), 1]
+        : undefined,
     );
     s = solve(q);
     // The flak shotgun's fore-end tips down with the barrels as it is broken open.

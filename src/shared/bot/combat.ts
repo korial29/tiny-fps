@@ -260,7 +260,8 @@ export class BotCombat extends BotMove {
       v[1] + (q.vy - v[1]) * k,
       v[2] + (q.vz - v[2]) * k,
     ];
-    const lead = blade || !arm.speed ? 0 : (this.persona.lead * d) / arm.speed;
+    const pace = arm.paceAt?.(Math.hypot(d, q.y - p.y)) ?? arm.speed;
+    const lead = blade || !pace ? 0 : (this.persona.lead * d) / pace;
     const [tx, ty, tz] = [
       q.x + v[0] * lead,
       q.y + aimedAt(q, 1.1) + v[1] * lead,
@@ -289,6 +290,10 @@ export class BotCombat extends BotMove {
     const rate = this.persona.turn;
     this.aim = norm(this.aim + Math.max(-rate, Math.min(rate, turn(this.aim, want))));
     this.pitch = Math.atan2(ty - eye[1], Math.max(d, 0.1)) + this.errUp;
+    if (arm.falls && !blade) {
+      // An arrow falls on its way: he aims above by as much.
+      this.pitch += Math.atan((gravity(world) * arm.falls * d) / (2 * pace ** 2));
+    }
     const ready =
       this.ticks - this.since > this.persona.react && Math.abs(turn(this.aim, want)) < CONE;
     if (foe.id === carrier && d < TACKLE && p.ground && !(p.held & DASH)) {

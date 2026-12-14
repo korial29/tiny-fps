@@ -2,6 +2,8 @@
 // drawn between the places the snapshots gave. No DOM.
 import { RECOIL } from '../../shared/constants/guns';
 import { soar } from '../../shared/rocket/flight';
+import { arrowKind } from '../../shared/ninja/constants';
+import { loft } from '../../shared/plasma';
 import type { Flying } from '../../shared/plasma';
 import { ROCKET_BLAST, ROCKET_LOAD, ROCKET_TUBES } from '../../shared/rocket/constants';
 import type { PlayerState } from '../../shared/types';
@@ -19,12 +21,12 @@ export const ROCKET_KICK = 2 * RECOIL;
 export const ROCKET_SHAKE = 3;
 
 /**
- * Flies the own rocket or grenade `b` on along `path`, a place a tick, to the tick `n` at least.
+ * Flies the own arrow, rocket or grenade `b` on along `path`, a place a tick, to the tick `n` at least.
  * True once it is over: burst, or out of range.
  */
 export const extend = (world: World, b: Flying, path: Vec3[], n: number): boolean => {
   while (!b.burst && b.left > 0 && path.length <= n) {
-    soar(world, b, []);
+    (arrowKind(b.power) ? loft : soar)(world, b, []);
     path.push([b.x, b.y, b.z]);
   }
   return b.burst || b.left <= 0;

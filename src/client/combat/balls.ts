@@ -51,6 +51,7 @@ import {
   HOOK_COOL,
   HOOK_FAST,
   TOW_OUT,
+  arrowKind,
   chainKind,
 } from '../../shared/ninja/constants';
 import type { Orb } from '../beams';
@@ -114,7 +115,7 @@ interface Flight {
   arc?: number;
   /** An own grenade or flak shard: its place at each tick from `t`, the last where it bursts. */
   path?: Vec3[];
-  /** An own rocket or grenade of the rocket launcher still flown on along its `path` as it is drawn. */
+  /** An own arrow, or rocket or grenade of the rocket launcher, still flown on along its `path` as it is drawn. */
   ahead?: Flying;
   /** Another's: the times (ms) and places the snapshots gave. */
   trace?: [number, Vec3][];
@@ -221,6 +222,26 @@ export const createBalls = (world: World): Balls => {
     });
   };
 
+  /** An own ball `b` fired by `by` at `now` whose path is flown on tick by tick as it is drawn (extend()). */
+  const curved = (by: number, b: Flying, now: number) => {
+    const [o, d]: Vec3[] = [at(b), [b.dx, b.dy, b.dz]];
+    const key = (by << 8) | b.id;
+    spent.delete(key);
+    live.set(key, {
+      own: true,
+      by,
+      t0: now,
+      o,
+      t: now,
+      d,
+      pop: true,
+      due: Infinity,
+      power: b.power!,
+      path: [o],
+      ahead: b,
+    });
+  };
+
   return {
     fire(p, now, harpoon = false, discShot = false) {
       const b =
@@ -254,6 +275,11 @@ export const createBalls = (world: World): Balls => {
           smoke: b.smoke,
           path,
         });
+        return;
+      }
+      if (arrowKind(b.power)) {
+        // Its curve, flown on as it is drawn (extend()), as the host's loft().
+        curved(p.id, b, now);
         return;
       }
       straight(p.id, b, now, p.tow === TOW_OUT ? [p.biteX!, p.biteY!, p.biteZ!] : undefined);
@@ -302,22 +328,7 @@ export const createBalls = (world: World): Balls => {
           straight(p.id, b, now);
           continue;
         }
-        const [o, d]: Vec3[] = [at(b), [b.dx, b.dy, b.dz]];
-        const key = (p.id << 8) | b.id;
-        spent.delete(key);
-        live.set(key, {
-          own: true,
-          by: p.id,
-          t0: now,
-          o,
-          t: now,
-          d,
-          pop: true,
-          due: Infinity,
-          power: b.power!,
-          path: [o],
-          ahead: b,
-        });
+        curved(p.id, b, now);
       }
     },
 
@@ -347,7 +358,7 @@ export const createBalls = (world: World): Balls => {
               missile: b.missile,
               smoke: b.smoke,
               returning: false,
-              ...(rocketOf(b) && { trace: [] }),
+              ...((rocketOf(b) || arrowKind(b.power)) && { trace: [] }),
             }),
           );
         }

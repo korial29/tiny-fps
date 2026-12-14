@@ -16,6 +16,9 @@ export const SHURIKEN = 11;
 /** Ball.power of an arrow loosed at a tap, half drawn and fully drawn: ARROW + its draw (0 to 2). */
 export const ARROW = 12;
 export const ARROW_FULL = ARROW + 2;
+/** Whether `power` is an arrow's, at any draw. */
+export const arrowKind = (power: number | undefined): boolean =>
+  power !== undefined && power >= ARROW && power <= ARROW_FULL;
 /** Ball.power of the kusarigama's chain flying out. */
 export const HOOK = 15;
 /** PlayerState.power of a smoke bomb just thrown; an explosive one's is NADE (throw.ts, plasma.ts's lob()). */
@@ -60,9 +63,19 @@ export const NOCK_TICKS = 30;
  * still sets how fast it flies.
  */
 export const ARROW_HP: readonly number[] = [Infinity, Infinity, Infinity];
-export const ARROW_SPEED: readonly number[] = [70, 110, 160];
-/** 250 m since the user, 2026-12-10 (120 before). */
-export const ARROW_RANGE = 250;
+/**
+ * About twice a real war bow's 60 m/s at full draw: this is a game (the user, 2026-12-14; 70, 110
+ * and 160 before, flying straight).
+ */
+export const ARROW_SPEED: readonly number[] = [55, 90, 130];
+/**
+ * How hard an arrow falls, as a share of the map's gravity (the user, 2026-12-14: its flight curves).
+ * The players' GRAVITY is twice the Earth's for the sake of the jumps; an arrow
+ * falls as a real one does, 9.8 m/s² on Earth (plasma.ts loft()).
+ */
+export const ARROW_FALL = 0.49;
+/** 300 m since the user, 2026-12-14, about the most a strong war bow shoots (250 since 2026-12-10, 120 before). */
+export const ARROW_RANGE = 300;
 
 /**
  * The kusarigama's hook, on SPECIAL (hook.ts, room/hook.ts). Its weighted chain flies HOOK_RANGE

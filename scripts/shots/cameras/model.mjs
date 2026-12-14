@@ -87,6 +87,9 @@ export const modelCams = (view = {}, tile = {}) => {
     bustq: { orbit: { away: 2, fov: 30, deg: 45, eye: 1.6, at: 1.4 } },
     // The belly close, straight ahead and level with it (the xenomorph's abs under its carapace).
     belly: { orbit: { away: 1.4, fov: 30, deg: 15, eye: 1.1, at: 1.1, level: true } },
+    // The belly on all fours (--speed 16, over the sky, 2026-12-14), straight under the body,
+    // looking up between its limbs.
+    bellyfours: { orbit: { away: 0.35, fov: 50, deg: 90, eye: -0.9, at: 0.7 } },
     // A bump (--move bump: thrown to his right; bumpback: thrown ahead), followed at his height: in
     // three quarters from ahead on his left, and from his left (2026-12-11: the stagger on his feet).
     bumpq: { orbit: { away: 4.5, fov: 32, deg: 45, eye: 1.3, at: 0.95 } },

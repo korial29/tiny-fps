@@ -131,7 +131,8 @@ export const drawOf =
         // strikes: round the hip or over the shoulder, into the view.
         const lash = st.me ? kit.xeno.lashOf(st.me, st.clock) : HOOKED;
         if (lash != HOOKED) {
-          kit.xeno.tail(out, s, st.clock, 0, lash, color, 2, 0, st.me);
+          // Plain (-1), not in chitin: swept in the world's frame, its grain would swim as it strikes.
+          kit.xeno.tail(out, s, st.clock, 0, lash, color, 2, 0, st.me, undefined, -1);
         }
       }
       // The ninja's own plates in his team's colour (soldier.ts).

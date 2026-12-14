@@ -186,14 +186,16 @@ describe('its pieces', () => {
     expect(FOLDS.reduce((sum, f) => sum + f[3], 0)).toBeGreaterThanOrEqual(0.034);
   });
 
-  it('keeps its forearms bare but for the elbow’s spur and tube (the user, 2026-12-13)', () => {
+  it('keeps its forearms bare but for the elbow’s spur (the user, 2026-12-14: no tube)', () => {
     for (const lod of [0, 1, 3]) {
       expect(partsOf(lod).some(p => p.key.startsWith('xeno forearm'))).toBe(false);
-      const [part, spur] = [partsOf(lod)[PART.ELBOW], [] as number[]];
       const v: number[] = [];
-      part.make(v, O, ID);
-      elbow(spur, O, ID, lod);
-      expect(v.length).toBe(spur.length);
+      partsOf(lod)[PART.ELBOW].make(v, O, ID);
+      for (let i = 0; i < v.length; i += STRIDE) {
+        // No striated tube, and nothing down the forearm (its back was lined to 0.3 m).
+        expect(v[i + 8]).toBe(CHITIN);
+        expect(v[i + 1]).toBeGreaterThan(-0.06);
+      }
       expect(partsOf(lod)[PART.TOES_R].key).toBe(`xeno toes ${lod} 1`);
     }
   });
@@ -225,6 +227,15 @@ describe('its pieces', () => {
       expect(off.length).toBeLessThan(body.length / 2);
       expect(off.every(i => v[i + 6] == 1 || v[i + 8] <= -2)).toBe(true);
     }
+  });
+
+  // 2026-12-14: the own view's tail is swept in the world's frame, where the chitin's grain, laid by
+  // place, swam over it as it struck: drawn plain there (body/draw.ts).
+  it('sweeps its tail plain, with no chitin on it, when asked', () => {
+    const v: number[] = [];
+    tail(v, S, 0, 0, HOOKED, [1, 0, 0], 2, 0, undefined, undefined, -1);
+    const layers = new Set(v.filter((_, i) => i % STRIDE == 8));
+    expect([...layers].sort((a, b) => a - b)).toEqual([-2, -1]);
   });
 
   it('aims the released stinger along the look even when the pelvis faces elsewhere', () => {

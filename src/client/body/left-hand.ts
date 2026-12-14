@@ -38,6 +38,7 @@ import {
   FLAT,
   FLAT_OPEN,
   HARPOON_CURL,
+  HARPOON_LOCK,
   LEFT_POLE,
   LET_GO,
   OFF_FROM,
@@ -125,6 +126,20 @@ export const holdWith = (q: Pose, { at, f, n }: { at: Vec3; f: Vec3; n: Vec3 }, 
 const holdShells = (q: Pose, on: { at: Vec3; f: Vec3; n: Vec3 }, turn: (v: Vec3) => Vec3) =>
   holdWith(q, on, turn(FLAK_PINCH.pole));
 
+/**
+ * Keeps the forearm of arm `j` of `q` from turning over as wield() laid it: the palm is up under the
+ * harpoon, nearly half a turn from the elbow's hinge, and the half of that turn the forearm takes
+ * jumped from one way round to the other (half a turn in a frame) where it passed it, at every
+ * stride of a walk looking down. It goes on the way it was going.
+ */
+const unwrung = (q: Pose, j: number) => {
+  const bone = unit(REST[j + 2]);
+  if (twist(q.rot[j + 2], bone) > 0) {
+    q.rot[j + 1] = mul(q.rot[j + 1], axis(bone, -Math.PI));
+    q.rot[j + 2] = mul(axis(bone, Math.PI), q.rot[j + 2]);
+  }
+};
+
 /** The left hand's weapon work: the front grip, the battery, the capsule and the button. */
 export const leftHand = (st: BodyState, c: HandCtx) => {
   const { sd, free, q, s, arm, eye, turn, fu, fd, gp, ga, pk, pat, hung } = c;
@@ -161,7 +176,11 @@ export const leftHand = (st: BodyState, c: HandCtx) => {
       // The rocket launcher's front grip is far too, low on the right.
       !!fu || !!st.me?.rocketed,
       st.me?.flaked ? FLAK_CRADLE.down : 0,
+      st.harpoonDraw ? HARPOON_LOCK : undefined,
     );
+    if (st.harpoonDraw) {
+      unwrung(held, arm);
+    }
     for (const k of [arm - 1, arm, arm + 1, arm + 2]) {
       q.rot[k] = slerp(q.rot[k], held.rot[k], two);
     }

@@ -20,6 +20,7 @@ import type { Rag } from '../ragdoll/create';
 import type { Pieces } from '../render/store';
 import type { Trail } from '../katana/trail';
 import type { Out } from '../verts';
+import type { Shaft } from './harpoon';
 import type { stance } from './stance';
 
 /** What a runner keeps between frames. */
@@ -42,6 +43,8 @@ export interface Runner {
    * and the clock (r.t) it was last eased at: its run is off the mark in a frame or two.
    */
   stand?: [w: number, at: number];
+  /** The Hunter's harpoon in both his hands (shafted() in harpoon.ts): none until he holds it. */
+  shaft?: Shaft;
   /** How much of a dash it is in, eased from 0 to 1: the length of the streaks. */
   dash: number;
   /** Seconds since its last shot, and how far its gun arm is raised to aim, eased from 0 to 1. */

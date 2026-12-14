@@ -18,6 +18,7 @@ import { soldier } from './draw';
 import { stance } from './stance';
 import type { Runner } from './types';
 import { PACK } from './pack';
+import { POCKET, RIFLE_POCKET } from './data/carry';
 import { DT, hold, man, rows } from './kit.setup';
 
 describe('a runner shouldering a long gun (the user, 2026-11-10: it hung across the belly)', () => {
@@ -81,7 +82,8 @@ describe('a runner shouldering a long gun (the user, 2026-11-10: it hung across 
   /**
    * Whether the point `v` is in the trunk, the helmet or the pack. The trunk in the chest's frame
    * from the middle of the shoulders at rest: as wide as them, from the hips to the top of the shoulders,
-   * its front the armour's as drawn (15 cm ahead in the middle, 9 at the shoulder joints).
+   * its front the armour's as drawn (15 cm ahead in the middle, 9 at the shoulder joints), going back
+   * over the collarbones by 3.5 cm (stock.test.ts measures the drawn skin: 8 mm off the rifle or more).
    */
   const inBody = (s: ReturnType<typeof solve>, v: number[]) => {
     // The shoulders' line at rest is 17 cm over the chest joint: an arm reaching out moves its own.
@@ -91,7 +93,7 @@ describe('a runner shouldering a long gun (the user, 2026-11-10: it hung across 
       y > -0.5 &&
       y < 0.08 &&
       z < 0.1 &&
-      z > -0.075 - 0.075 * (1 - (x / 0.2) ** 2);
+      z > -0.075 - 0.075 * (1 - (x / 0.2) ** 2) + Math.min(Math.max(y + 0.02, 0), 0.035);
     const h = local(s, J.HEAD, s.pos[J.HEAD], v).map((a, i) => (a - SHELL.c[i]) / SCALE);
     const helmet = h.every((a, i) => Math.abs(a) < SHELL.r[i]) && h[1] > SHELL.rim - SHELL.c[1];
     const c = local(s, J.CHEST, s.pos[J.CHEST], v);
@@ -103,8 +105,9 @@ describe('a runner shouldering a long gun (the user, 2026-11-10: it hung across 
   /** The checks of a shouldered gun in the stance `s`, its barrel meant along `way`. */
   const shouldered = (s: ReturnType<typeof solve>, g: (typeof GUNS)[number], way: number[]) => {
     const { put, barrel } = gunOf(s, g.kind);
-    // The butt plate in the hollow of the right shoulder, a hand's width from the joint at most.
-    expect(far(put(g.butt), s.pos[J.ARM_R])).toBeLessThan(0.18);
+    // The butt plate in the hollow of the right shoulder, a hand's width from the joint at most; the
+    // rifle's 2 cm further, toward the collarbone.
+    expect(far(put(g.butt), s.pos[J.ARM_R])).toBeLessThan(g.kind == 3 ? 0.2 : 0.18);
     expect(off(barrel, way)).toBeLessThan(0.06);
     // The right hand is on the grip, which the gun is drawn from: the arm reaches it, not stretched.
     expect(far(s.pos[J.HAND_R], s.pos[J.ARM_R])).toBeLessThan(0.54);
@@ -139,10 +142,12 @@ describe('a runner shouldering a long gun (the user, 2026-11-10: it hung across 
       // (LONG_HOLD): 2.361 with the rail gun looking far down, where it was under 2.35.
       expect(bend).toBeLessThan(2.4);
     }
-    // The butt in the pocket: before the joint, against the chest plate, a little inside it.
+    // The butt in the pocket: before the joint, against the chest plate, a little inside it. The
+    // rifle's higher and nearer the neck (RIFLE_POCKET, the user, 2026-12-14): out of the upper arm.
     const [bx, by, bz] = local(s, J.CHEST, s.pos[J.ARM_R], put(g.butt));
-    expect(Math.abs(bx + 0.025)).toBeLessThan(0.03);
-    expect(Math.abs(by + 0.01)).toBeLessThan(0.03);
+    const [px, py] = g.kind == 3 ? RIFLE_POCKET : POCKET;
+    expect(Math.abs(bx - px)).toBeLessThan(0.03);
+    expect(Math.abs(by - py)).toBeLessThan(0.03);
     expect(bz).toBeLessThan(-0.1);
     expect(bz).toBeGreaterThan(-0.2);
     // Nothing of the gun in the trunk, the helmet or the pack.

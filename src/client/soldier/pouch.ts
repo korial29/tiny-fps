@@ -104,7 +104,7 @@ export const feeding = (
   [mouth, [, ahead, down]]: [Vec3, Vec3[]],
   [seat, ax]: [Vec3, Vec3[]],
   start: Vec3,
-  { off, atPouch, taken, brought }: Steps,
+  { off, atPouch, taken, brought, pulled }: Steps,
 ): { at: Vec3; g: Vec3; carry?: [Vec3, Vec3[]]; curl: number } => {
   const up = down.map(v => -v) as Vec3;
   // The thumb ahead at the hip, across the hanging forearm, as a wrist can have it.
@@ -131,7 +131,8 @@ export const feeding = (
   ) as Vec3;
   const g = unit(mix(fist, ax[2], ease(k / FED.lined)));
   const r = unit(along(ax[0], g, -dot(ax[0], g)));
-  const hold = FED.top + (FED.hold - FED.top) * ease(k / FED.lined);
+  const held = pulled ? PULLED.hold : FED.hold;
+  const hold = FED.top + (held - FED.top) * ease(k / FED.lined);
   return {
     at: along(foot, g, hold),
     g,

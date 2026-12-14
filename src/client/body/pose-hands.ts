@@ -132,6 +132,8 @@ export interface HandCtx {
   ga: Vec3[];
   fh: Vec3;
   wrist: Vec3;
+  /** Where the gun arm's elbow goes from its line, in the view: POLE, but where a reload tucks it (RIFLE_TUCK). */
+  pole: Vec3;
   /** Where keepWrist() puts the gun hand's elbow, in the world, when it moved the gun. */
   elbow?: Vec3;
   slip: Vec3 | false;
@@ -362,7 +364,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     to = mix(to, along(off, unit(turn(POKE)), -INDEX), typing);
   }
   const arm = sd < 0 ? J.ARM_L : J.ARM_R;
-  const pole = mix(POLE, COMPUTER_POLE, reading);
+  const pole = mix(sd > 0 ? c.pole : POLE, COMPUTER_POLE, reading);
   let bend = stroke([pole[0] * sd, pole[1], pole[2]]);
   if (typing > ON) {
     // The elbow where the forearm runs along POKE into the wrist: the arm bends toward it.

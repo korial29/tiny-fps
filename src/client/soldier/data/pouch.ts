@@ -20,10 +20,10 @@ export const FED = {
 
 /**
  * The old cell pulled out of the rifle's well and carried off (pulling()): the hand holds it this
- * far up from its foot; out of the well it goes on along its line this far as it turns down; it is
+ * far up from its foot (under it: its fingers stay off the stock beside the well), and the new one too; out of the well it goes on along its line this far as it turns down; it is
  * thrown this far out to the left of the pouch's mouth, over it and ahead.
  */
-export const PULLED = { hold: 0.008, on: 0.12, at: [0.1, 0.12, 0.08] };
+export const PULLED = { hold: -0.006, on: 0.12, at: [0.1, 0.12, 0.08] };
 
 /** Seen by others, the left hand goes off a reloaded weapon and comes back to it over these shares, by its kind (kindOf()). */
 export const HANDLED: Record<number, number[][]> = {

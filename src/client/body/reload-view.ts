@@ -27,6 +27,10 @@ export const rifleSwaps = (st: BodyState): boolean =>
 export const reloadMove = (kind: number, s: number): number[] | undefined =>
   WAYS[kind] && keyed(WAYS[kind], s);
 
+/** How far the right elbow is tucked at `s` of the rifle's reload (RIFLE_TUCK), 0 to 1. */
+export const tucked = (s: number): number =>
+  s < 0 ? 0 : Math.min(Math.max(keyed(RIFLE_KEYS, s)[6], 0), 1);
+
 /** The gun's axes `ax` [right, up, forward] in the view (x right, y up, z ahead), turned as reloadMove() says. */
 export const reloadTurned = ([r, u, f]: Vec3[], [, , , yaw, pitch, roll]: number[]): Vec3[] => {
   const [ca, sa, cb, sb, cc, sc] = [yaw, pitch, roll].flatMap(d => {

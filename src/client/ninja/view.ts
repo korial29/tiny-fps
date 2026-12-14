@@ -1,5 +1,5 @@
 // The ninja's yumi in his own first-person view (the user, 2026-12-01; held as The Finals' recurve
-// bow, the user, 2026-12-06): in the left hand low in the middle, its upper limb canted far to the
+// bow, the user, 2026-12-06): in the left hand at the bottom of the view (2026-12-14), its upper limb canted far to the
 // right, the arrow nocked and its head forward. As he draws, the bow comes up to arm's length and
 // cants further, and the right hand pulls the string to the anchor under his jaw, the arrow running
 // from the lower right toward the middle of the view, the upper limb out past the top right corner.
@@ -241,7 +241,7 @@ export const bowView = (
   const a = VIEW.tip * ease(span(loosed, 0, B.tip)) * kick(loosed);
   const bu = add(at([0, 0, 0], u0, Math.cos(a)), at([0, 0, 0], f0, Math.sin(a)));
   const bf = sub(at([0, 0, 0], f0, Math.cos(a)), at([0, 0, 0], u0, Math.sin(a)));
-  // The nock, as far behind the grip as the draw pulls it (arms.ts yumi()), the bow enlarged.
+  // The nock, as far behind the grip as the draw pulls it (arms.ts yumi()), the bow at VIEW.size.
   const back = YUMI.bend * (1 + NOCK_BEND * draw) + YUMI.pull * draw + BRACE;
   const nock = add(at(grip, bf, -back * VIEW.size), at([0, 0, 0], bu, YUMI.nock * VIEW.size));
   // The right hand: on the string; thrown back off the anchor by the loose; over the shoulder for

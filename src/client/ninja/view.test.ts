@@ -22,6 +22,10 @@ describe('the yumi in the own view', () => {
     expect(bead[2]).toBeGreaterThan(0.3);
   });
 
+  it('draws the bow at its own size at most', () => {
+    expect(VIEW.size).toBeLessThanOrEqual(1);
+  });
+
   it('keeps the sight to a few hundred vertices at the nearest level of detail', () => {
     const n = bowSight(2, SIGHT, VIEW.size).length / STRIDE;
     expect(n).toBeGreaterThan(0);
@@ -41,7 +45,7 @@ describe('the yumi in the own view', () => {
     expect(nock[0]).toBeCloseTo(VIEW.anchor[0], 2);
     expect(nock[1]).toBeCloseTo(VIEW.anchor[1], 2);
     expect(Math.abs(nock[2] - VIEW.anchor[2])).toBeLessThan(0.07);
-    // The nock is YUMI.nock above the grip along the bow's up (the bow enlarged in this view), so the arrow clears the fist.
+    // The nock is YUMI.nock above the grip along the bow's up (at VIEW.size), so the arrow clears the fist.
     const up = v.axes[1];
     const d = [0, 1, 2].map(i => nock[i] - v.at[i]);
     expect(d[0] * up[0] + d[1] * up[1] + d[2] * up[2]).toBeCloseTo(YUMI.nock * VIEW.size, 3);

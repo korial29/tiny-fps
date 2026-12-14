@@ -27,32 +27,33 @@ export const HOOK_DRAW = {
 /** Camera space (right, up, forward), metres from the eye. */
 export const VIEW = {
   /** The anchor, where the full draw brings the nock: under the jaw, right of the eye, out of the view. */
-  anchor: [0.06, -0.12, -0.01] as Vec3,
+  anchor: [0.06, -0.15, -0.01] as Vec3,
   /**
    * How far the grip is from the anchor along the arrow, raised, and how much larger than its own
-   * the bow is drawn in this view (the user, 2026-12-06: as big in view as The Finals' bow, whose
-   * limbs fill the screen diagonally). Closer than the left arm's length and enlarged: the draw seen
+   * the bow is drawn in this view: its own size (the user, 2026-12-14: it takes less of the screen;
+   * 1.75 times until then, after The Finals' bow). Closer than the left arm's length: the draw seen
    * is SEEN of the bow's own, which brings the nock to the anchor from there.
    */
   reach: 0.57,
-  size: 1.75,
+  size: 1,
   /**
-   * At rest and nocking: the grip low in the middle, the arrow forward and a little down, the upper
+   * At rest and nocking: the grip at the bottom edge of the view, the right hand on the string out
+   * of it below (the user, 2026-12-14: no need to see the hand that takes the arrow), the arrow forward and a little down, the upper
    * limb canted 60° (45° until 2026-12-09: the draw hand square to the bow read the forearm turned
    * past a man's range, REST_HAND).
    */
-  low: [0.04, -0.17, 0.42] as Vec3,
+  low: [0.08, -0.3, 0.46] as Vec3,
   lowFwd: [0, -0.12, 1] as Vec3,
   lowUp: [1, 0.55, 0] as Vec3,
   /** After the loose, while the right hand fetches the next arrow: dropped to the lower right, canted over further. */
-  down: [0.05, -0.18, 0.42] as Vec3,
+  down: [0.1, -0.34, 0.46] as Vec3,
   downFwd: [0.1, -0.25, 1] as Vec3,
   downUp: [1.7, 1, 0] as Vec3,
   /** Raised, the upper limb canted far to the right, out past the top right corner. */
   cant: [1.8, 1, 0] as Vec3,
   /**
    * Where the left fist's middle goes from the grip's middle, in the bow's frame (right, up,
-   * forward): up the enlarged grip, so that the fist covers it and the arrow rests on its top (the
+   * forward): up the grip, so that the fist covers it and the arrow rests on its top (the
    * user, 2026-12-06: the fist sat under the grip, off the riser).
    */
   fist: [0, 0.03, 0] as Vec3,
@@ -66,8 +67,8 @@ export const VIEW = {
   /** How far the bow tips forward on the loose (rad), and how it drops (down and out to the right). */
   tip: 0.35,
   drop: [0.03, -0.05, 0] as Vec3,
-  /** Where the right hand brings the next arrow up into view from below, and the arrow's heading there. */
-  bring: [0.02, -0.17, 0.3] as Vec3,
+  /** Where the right hand brings the next arrow up, below the view (2026-12-14), only the arrow's head in it, and the arrow's heading there. */
+  bring: [0.04, -0.34, 0.3] as Vec3,
   bringFwd: [-0.1, 0.25, 1] as Vec3,
   /**
    * Where the right elbow goes (wield()'s `held`): out right with the bow low; down under the hand
@@ -89,8 +90,8 @@ export const VIEW = {
  * degrees where a man's arm goes 60, and the wrist bent 30 toward the thumb, past its 20). The hand
  * canted `roll` (rad) about the arrow at the anchor, `down` more per radian aimed below level,
  * `loose` more as the loose throws it back off the anchor (the forearm read turned 115 there) and
- * `raise` the other way halfway up from rest (the wrist read bent 58 toward the little finger as the
- * bow came up). The elbow's way from the shoulder (right, up, forward, of an upper arm's length):
+ * `raise` the other way halfway up from rest (0.9 until 2026-12-14: with the elbow low at rest,
+ * REST_HAND, the forearm read turned 106 degrees as the bow came up). The elbow's way from the shoulder (right, up, forward, of an upper arm's length):
  * under the shoulder on the undrawn string (`from`), out to his right, low and back at the anchor
  * (`out`), `ahead` per radian aimed below level; and `dip` (shares of an upper arm) more halfway up
  * from rest, the elbow swung round under the hand (over it, it went left of the eye). Off the
@@ -101,7 +102,7 @@ export const DRAW_HAND = {
   roll: 0.25,
   down: 0.5,
   loose: 1,
-  raise: 0.9,
+  raise: 0.2,
   from: [0.3, -1, 0] as Vec3,
   out: [0.6, -0.5, -0.8] as Vec3,
   ahead: [0, 0, -0.6] as Vec3,
@@ -110,21 +111,21 @@ export const DRAW_HAND = {
 };
 
 /**
- * The right arm with the bow low, at rest or nocking (2026-12-09: on the bow's 45 degree cant the
- * forearm read turned 101 degrees, past a man's 80): the hand canted a further `roll` (rad) about
+ * The right arm with the bow low, at rest or nocking: the hand canted a further `roll` (rad) about
  * the arrow, within the 15 degrees off square to the bow the hand keeps (view.test.ts), its fingers
  * still across the string; and the elbow's way from the shoulder, camera space (right, up,
- * forward), an upper arm's length `upper` (m), up and in under the view, where the forearm takes
- * that cant within its turn (VIEW.lowUp cants the bow further).
+ * forward), an upper arm's length `upper` (m), down under the shoulder as the draw starts
+ * (DRAW_HAND.from). It was up and in until 2026-12-14: with the hand below the view, the upper arm
+ * came up before the eye.
  */
-export const REST_HAND = { roll: 0.2, elbow: [-0.5, 0.8, 0.3] as Vec3, upper: 0.29 };
+export const REST_HAND = { roll: 0.2, elbow: [0.3, -1, 0] as Vec3, upper: 0.29 };
 
 /**
  * How the yumi moves with the stride (the user, 2026-12-01: it kept still walking and running), at
  * an amp of 1, low in the hand: metres across with each stride and down with each step, metres
  * forward, and a roll and a nod (rad). Raised, it keeps RAISED of that: the arms hold it steady.
  * Cut to about 0.4 of the first numbers (the user, 2026-12-09: "too exaggerated, less motion"):
- * the bow is drawn 1.75 times its size, so a 0.1 rad roll swept its upper limb 10 cm a stride.
+ * the bow was then drawn 1.75 times its size, so a 0.1 rad roll swept its upper limb 10 cm a stride.
  * Halved again (the user, 2026-12-09: "move a little less still when running").
  */
 export const SWAY = {

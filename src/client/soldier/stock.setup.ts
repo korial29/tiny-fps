@@ -18,11 +18,16 @@ import type { Runner } from './types';
 const STOCK_END = -0.06;
 /** A drawn triangle is sampled at most this far apart, metres. */
 const STEP = 0.008;
+/** A gap is kept only below this, metres: the tests ask for the gaps to be positive or at worst slightly negative, so a part farther than this is as good as absent. */
+const REACH = 0.01;
+/** The sampled lattice is culled in blocks of this many steps a side. */
+const BLOCK = 4;
 
 /** The planes of the stock's faces in the gun's space (its normal, its distance): the body's tube behind the grip, which is convex. */
-const planes = (() => {
+const { planes, around } = (() => {
   const v = rifle(1);
   const out: number[][] = [];
+  let around = 0;
   for (let i = 0; i < v.length; i += 3 * STRIDE) {
     const [a, b, c] = [0, 1, 2].map(k => v.slice(i + k * STRIDE, i + k * STRIDE + 3) as Vec3);
     // The tube comes first in the model; it is whole once its end at the lens is passed.
@@ -37,16 +42,58 @@ const planes = (() => {
       // Outward: the model's own normal says which side.
       const s = Math.sign(dot(m, v.slice(i + 3, i + 6) as Vec3)) || 1;
       out.push([...m.map(x => x * s), s * dot(m, a)]);
+      around = Math.max(around, ...[a, b, c].map(w => Math.hypot(...w)));
     }
   }
-  return [...out, [0, 0, -1, -STOCK_END]];
+  // 10 cm more than the farthest corner: the planes' own slack beyond a corner.
+  return { planes: [...out, [0, 0, -1, -STOCK_END]], around: around + 0.1 };
 })();
+
+/** How near a corner of the triangle at `i` in `v` is to `at`, less the triangle's longest side: no point of it is nearer. */
+const nearGrip = (v: ArrayLike<number>, i: number, at: Vec3): number => {
+  const [j, k, l] = [i, i + STRIDE, i + 2 * STRIDE];
+  const dist = (a: number, b: number) =>
+    Math.sqrt((v[a] - v[b]) ** 2 + (v[a + 1] - v[b + 1]) ** 2 + (v[a + 2] - v[b + 2]) ** 2);
+  const from = (a: number) =>
+    Math.sqrt((v[a] - at[0]) ** 2 + (v[a + 1] - at[1]) ** 2 + (v[a + 2] - at[2]) ** 2);
+  return Math.min(from(j), from(k), from(l)) - Math.max(dist(j, k), dist(k, l), dist(l, j));
+};
+
+/** The planes flat, four numbers each, for the hot loops. */
+const flat = Float64Array.from(planes.flat());
+
+/** The plane that culled last: the next triangle, close to the last one, is likely culled by it too. */
+let lucky = 0;
+
+/** Whether every point in the convex hull of the `n` points in `xyz` (three numbers each) is at least REACH from the stock: some plane has them all beyond it. */
+const far = (xyz: ArrayLike<number>, n: number): boolean => {
+  const planeLow = (i: number) => {
+    let low = Infinity;
+    for (let k = 0; k < n * 3; k += 3) {
+      low = Math.min(
+        low,
+        flat[i] * xyz[k] + flat[i + 1] * xyz[k + 1] + flat[i + 2] * xyz[k + 2] - flat[i + 3],
+      );
+    }
+    return low;
+  };
+  if (planeLow(lucky) >= REACH) {
+    return true;
+  }
+  for (let i = 0; i < flat.length; i += 4) {
+    if (planeLow(i) >= REACH) {
+      lucky = i;
+      return true;
+    }
+  }
+  return false;
+};
 
 /** The signed distance from a point of the gun's space to the stock: exact inside, at most the true one outside. */
 export const toStock = (x: number, y: number, z: number): number => {
   let d = -Infinity;
-  for (const p of planes) {
-    d = Math.max(d, p[0] * x + p[1] * y + p[2] * z - p[3]);
+  for (let i = 0; i < flat.length; i += 4) {
+    d = Math.max(d, flat[i] * x + flat[i + 1] * y + flat[i + 2] * z - flat[i + 3]);
   }
   return d;
 };
@@ -94,17 +141,29 @@ export const gapsOf = (out: number[], s: ReturnType<typeof solve>): Gaps => {
   const part = (p: Vec3) => {
     let [best, name, along] = [Infinity, '', 0];
     for (const [n, a, b] of bones) {
-      const [d, v] = [sub(b, a), sub(p, a)];
-      const t = Math.min(Math.max(dot(v, d) / dot(d, d), 0), 1);
-      const far = Math.hypot(...v.map((x, i) => x - t * d[i]));
-      [best, name, along] = far < best ? [far, n, t] : [best, name, along];
+      const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const [vx, vy, vz] = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
+      const t = Math.min(
+        Math.max((vx * dx + vy * dy + vz * dz) / (dx * dx + dy * dy + dz * dz), 0),
+        1,
+      );
+      const far = Math.hypot(vx - t * dx, vy - t * dy, vz - t * dz);
+      if (far < best) {
+        [best, name, along] = [far, n, t];
+      }
     }
     return name == 'forearm' ? name + ' ' + Math.min(5, Math.floor((1 - along) * 10)) : name;
   };
   // The gun itself is drawn among the rest: its run of vertices is left out.
   const gun = rifle(1);
-  const same = (i: number, j: number) =>
-    into(out, i).every((v, k) => Math.abs(v - gun[j + k]) < 1e-4);
+  const same = (i: number, j: number) => {
+    const d: Vec3 = [out[i] - at[0], out[i + 1] - at[1], out[i + 2] - at[2]];
+    return (
+      Math.abs(dot(d, ax[0]) - gun[j]) < 1e-4 &&
+      Math.abs(dot(d, ax[1]) - gun[j + 1]) < 1e-4 &&
+      Math.abs(-dot(d, ax[2]) - gun[j + 2]) < 1e-4
+    );
+  };
   let from = 0;
   while (
     from < out.length &&
@@ -125,22 +184,39 @@ export const gapsOf = (out: number[], s: ReturnType<typeof solve>): Gaps => {
   );
   out.splice(loaded ? start : from, gun.length + (loaded ? load.length : 0));
   const least: Gaps = {};
+  const xyz = new Float64Array(12);
   for (let i = 0; i < out.length; i += 3 * STRIDE) {
-    const t = [0, 1, 2].map(k => into(out, i + k * STRIDE));
-    const size = Math.max(...t.map((v, k) => Math.hypot(...sub(v, t[(k + 1) % 3]))));
-    if (Math.min(...t.map(v => toStock(...v))) > size + 0.05) {
+    // A triangle farther from the grip than the stock reaches, by its own size and REACH, is nowhere near it.
+    if (nearGrip(out, i, at) > around + REACH) {
       continue;
     }
+    const t = [0, 1, 2].map(k => into(out, i + k * STRIDE));
+    t.forEach((v, k) => xyz.set(v, k * 3));
+    // The stock is convex: no point of the triangle is nearer than a plane that has its three corners beyond REACH.
+    if (far(xyz, 3)) {
+      continue;
+    }
+    const size = Math.max(...t.map((v, k) => Math.hypot(...sub(v, t[(k + 1) % 3]))));
     const n = Math.max(1, Math.ceil(size / STEP));
-    for (let a = 0; a <= n; a++) {
-      for (let b = 0; a + b <= n; b++) {
-        const p = [0, 1, 2].map(
-          k => (t[0][k] * a + t[1][k] * b + t[2][k] * (n - a - b)) / n,
-        ) as Vec3;
-        const d = toStock(...p);
-        if (d < 0.05) {
-          const name = part(p);
-          least[name] = Math.min(least[name] ?? Infinity, d);
+    const lat = (a: number, b: number) =>
+      [0, 1, 2].map(k => (t[0][k] * a + t[1][k] * b + t[2][k] * (n - a - b)) / n) as Vec3;
+    // The lattice is walked in blocks, and a block with a plane that has its four corners beyond REACH is left out.
+    for (let a0 = 0; a0 <= n; a0 += BLOCK) {
+      for (let b0 = 0; a0 + b0 <= n; b0 += BLOCK) {
+        const [a1, b1] = [a0 + BLOCK - 1, b0 + BLOCK - 1];
+        [lat(a0, b0), lat(a1, b0), lat(a0, b1), lat(a1, b1)].forEach((v, k) => xyz.set(v, k * 3));
+        if (far(xyz, 4)) {
+          continue;
+        }
+        for (let a = a0; a <= Math.min(n, a1); a++) {
+          for (let b = b0; a + b <= n && b <= b1; b++) {
+            const p = lat(a, b);
+            const d = toStock(...p);
+            if (d < REACH) {
+              const name = part(p);
+              least[name] = Math.min(least[name] ?? Infinity, d);
+            }
+          }
         }
       }
     }

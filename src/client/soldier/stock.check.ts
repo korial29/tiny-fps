@@ -15,13 +15,22 @@ const [OUT, BACK] = [12, 82];
 /** The sleeve 5 to 7 cm from the wrist may brush the stock this much, metres: standing level, or looking up, down and running. It went in by 33 mm. */
 export const GRAZE = [0.0015, 0.0045];
 
-/** Every frame of the reload, the aim before and after it included: the least gap of each part over `from` to `to`. */
+/**
+ * Every second tick of the reload is measured, drawn and all, and the aim before it (frame -1): a tick
+ * is 17 ms, the arm moves a hair between two, and the least gap of each range moves by 0.3 mm at most
+ * (measured on the seven cases, 2026-12-14). Every tick costs 20 to 40 ms of drawing the body.
+ */
+const EVERY = 2;
+
+/** Every second frame of the reload, the aim before and after it included: the least gap of each part over `from` to `to`. */
 const least = (o: Partial<PlayerState>, role: number, build: number, armored = true) => {
   const all: [number, Gaps][] = [];
   const look = { role, body: build, tone: 0, hair: 0 } as Parameters<typeof reloading>[1];
-  reloading(o, look, build, (r, frame) =>
-    all.push([frame, gaps(r, role == ROLE.ASTRONAUT, armored)]),
-  );
+  reloading(o, look, build, (r, frame) => {
+    if (frame < 0 || frame % EVERY == 0) {
+      all.push([frame, gaps(r, role == ROLE.ASTRONAUT, armored)]);
+    }
+  });
   return (parts: string[], from: number, to: number) =>
     Math.min(
       ...all
@@ -44,7 +53,7 @@ export const stockCases = (cases: Case[]) =>
       'touches neither arm, nor the chest, nor the head: %s',
       (_, o, role, build, armored, graze = GRAZE[0]) => {
         const gap = least(o, role, build, armored);
-        // Every frame: the aim (-1), up into the cradle, held, and back into the shoulder.
+        // Every second frame: the aim (-1), up into the cradle, held, and back into the shoulder.
         for (const part of ['chest', 'head', 'left arm', 'left hand']) {
           expect(gap([part], -1, 106), part).toBeGreaterThan(0);
         }
@@ -61,6 +70,5 @@ export const stockCases = (cases: Case[]) =>
           expect(gap(FOREARM, from, to), `by the wrist, ${from} to ${to}`).toBeGreaterThan(-graze);
         }
       },
-      180000,
     );
   });

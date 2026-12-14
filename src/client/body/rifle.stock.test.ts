@@ -21,14 +21,20 @@ const armed: Partial<PlayerState> = { x: 16, y: 26, z: 236, rifled: true, rifle:
 /** The butt is out of the shoulder, where the aim presses it, between these frames: later looking down, the rifle nearer the chest. */
 const [OUT, BACK] = [14, 70];
 
-/** The gaps of each tick of the reload as drawn for a look at `pitch`, the aim before it first. */
-const played = (pitch: number, woman: number): Gaps[] => {
+/** Every second tick of the reload is measured: the arm moves a hair between two, and drawing the body costs 20 to 40 ms a tick (2026-12-14). */
+const EVERY = 2;
+
+/** The gaps of every second tick of the reload as drawn for a look at `pitch`, the aim before it first; the ticks in between are updated, not drawn (`undefined`). */
+const played = (pitch: number, woman: number): (Gaps | undefined)[] => {
   const body = createBody(world);
   body.wear(woman);
   const p = man(armed);
   watch(p, 90, body);
   const frame = (reload: number) => {
     body.update({ ...p, reload }, DT);
+    if (reload > 0 && (RIFLE_RELOAD - reload) % EVERY) {
+      return undefined;
+    }
     const out: number[] = [];
     body.draw(out, eyeOf(p), 0, pitch, 0, TEAM);
     return gapsOf(out, body.pose(eyeOf(p), 0, pitch)!);
@@ -45,13 +51,16 @@ describe("the rifle's stock over a reload in the own view (the user, 2026-12-13)
   ])('stays out of the right arm and the chest: %s', (_, pitch, woman) => {
     const [aim, ...ticks] = played(pitch, woman);
     ticks.forEach((g, i) => {
+      if (!g) {
+        return;
+      }
       const gap = (part: string) => g[part] ?? Infinity;
       expect(gap('chest'), `chest at ${i}`).toBeGreaterThan(0);
       // The left hand at the cell, beside the stock: a finger brushes it looking down, 1 mm.
       expect(gap('left hand'), `left hand at ${i}`).toBeGreaterThan(-0.0015);
       // The forearm past the grip's own contact, 7 cm from the wrist, in every frame: no deeper than the aim's.
       for (const part of ['forearm 3', 'forearm 4', 'forearm 5']) {
-        const was = Math.min(aim[part] ?? 0, 0);
+        const was = Math.min(aim![part] ?? 0, 0);
         expect(gap(part), `${part} at ${i}`).toBeGreaterThan(was - 0.006);
       }
       if (i >= OUT && i < BACK) {

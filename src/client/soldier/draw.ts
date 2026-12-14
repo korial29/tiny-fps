@@ -55,8 +55,6 @@ import { gloves, ninjaHands, ninjaKote, xenoHands } from './hands';
 import { chitin, lostOf } from './xeno';
 import { BOOT } from './data/draw';
 import { CLOTH } from '../ninja/data/mask';
-import { PIPE } from '../xeno/data/back';
-import { HEAD } from '../xeno/data/head';
 import { DISC_DRAW } from '../hunter/data/disc';
 import { CHITIN_X } from '../xeno/data/common';
 import { kit } from '../classes/kit';
@@ -126,10 +124,10 @@ export const soldier = (
     }
     // The pipes up its neck are its skin's (backOf() in xeno.ts).
     [colors[TRIM], colors[FLESH], colors[CAP], colors[STRIPE]] = [
-      HEAD,
-      CHITIN_X.map(v => v * 0.6),
+      CHITIN_X,
+      CHITIN_X,
       livery.stump,
-      PIPE,
+      CHITIN_X,
     ];
   }
   if (ninja) {

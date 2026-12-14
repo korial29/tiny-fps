@@ -1,12 +1,11 @@
 import { unit } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { XENO_FORE, XENO_SHIN } from '../rig';
+import { XENO_SHIN } from '../rig';
 import type { Quat } from '../rig';
 import type { Out } from '../verts';
 import { smooth } from './common';
-import { CORD, SINEW, strand, tubed, windows } from './body';
-import { ELBOW_SPUR, HEEL_SPUR, HEEL_SPUR_AT, HEEL_SPUR_WAY, TENDON } from './data/limbs';
-import { DIM } from './data/body';
+import { strand } from './body';
+import { ELBOW_SPUR, HEEL_SPUR, HEEL_SPUR_AT, HEEL_SPUR_WAY } from './data/limbs';
 import { CHITIN_X, SIDES } from './data/common';
 
 /**
@@ -57,7 +56,7 @@ export const clavicles = (out: Out, at: Vec3, q: Quat, lod: number) => {
       // ball's front as a pin; deltoid.ts).
       [0.003, 0.006, 0.0085, 0.0085, 0.0075, 0.003],
       SIDES[1][lod],
-      SINEW,
+      CHITIN_X,
       -1,
       true,
       [0, 1, 0],
@@ -103,56 +102,13 @@ export const spur = (
   );
 };
 
-/** Its spurs: one out of the back of each elbow (a forearm joint), one out of the back of each ankle (a shin joint). */
-export const elbow = (out: Out, at: Vec3, q: Quat, lod: number) => {
-  spur(out, at, q, [0, -0.02, 0.03], [0, 0.45, 1], ELBOW_SPUR[0], ELBOW_SPUR[1], SIDES[1][lod]);
-  // A striated tube down the back of the forearm (the user, 2026-11-16), out of the skin under the
-  // spur and back into it over the wrist.
-  if (lod) {
-    tubed(
-      out,
-      at,
-      q,
-      // Along its own longer forearm (XENO_FORE, the user 2026-12-08).
-      (
-        [
-          [0, -0.05, 0.036],
-          [0, -0.08, 0.044],
-          [0, -0.12, 0.044],
-          [0, -0.16, 0.039],
-          [0, -0.2, 0.033],
-          [0, -0.22, 0.026],
-        ] as Vec3[]
-      ).map(([x, y, z]): Vec3 => [x, y * XENO_FORE, z]),
-      [0.005, 0.0085, 0.009, 0.0085, 0.007, 0.004].map(r => r * TENDON),
-      SIDES[0][lod],
-      [1, 0, 0],
-      DIM,
-    );
-  }
-};
 /**
- * A forearm's window (the user's picture, 2026-11-17: only on the forearm's visible face), on the
- * forearm joint of side `s` (1 the right): one down its outside, elbow to wrist (the man's 26 cm
- * times XENO_FORE, its own skeleton's, the user 2026-12-08), a little
- * sunk in the skin's rough shape so no gap shows (a little clipping is fine).
+ * Its spurs: one out of the back of each elbow (a forearm joint), one out of the back of each ankle
+ * (a shin joint). The elbow's alone (2026-12-14, the user: no striated tube down the back of the
+ * forearm under it).
  */
-export const forearm = (out: Out, at: Vec3, q: Quat, lod: number, s: number) =>
-  windows(
-    out,
-    at,
-    q,
-    lod,
-    [[-0.7, 0.14, 0.86, 0.014]],
-    (t, a, off) => [
-      s * (0.032 - 0.009 * t + off) * Math.cos(a),
-      -0.26 * XENO_FORE * t,
-      (0.036 - 0.009 * t + off) * Math.sin(a),
-    ],
-    0.034,
-    DIM,
-    CORD,
-  );
+export const elbow = (out: Out, at: Vec3, q: Quat, lod: number) =>
+  spur(out, at, q, [0, -0.02, 0.03], [0, 0.45, 1], ELBOW_SPUR[0], ELBOW_SPUR[1], SIDES[1][lod]);
 // Longer, out of the back of the ankle (the user, 2026-12-08, after a reference sculpt: 0.09 before),
 // lower on it since the tenth pass (HEEL_SPUR_AT).
 export const heel = (out: Out, at: Vec3, q: Quat, lod: number) =>

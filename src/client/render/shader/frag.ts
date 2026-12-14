@@ -18,6 +18,7 @@ import {
 import { MAX_LIGHTS } from '../lights';
 import {
   CHITIN_GREY,
+  CHITIN_HUE,
   CHITIN_SHINE,
   CHITIN_SPEC,
   TUBE_BLUE,
@@ -317,7 +318,6 @@ w*=v/4.;}
 l+=K[i].rgb*w;
 sp+=K[i].rgb*w*pow(max(dot(m,nz(d+V)),0.),R.y);}
 c=c*mix(e(l),vec3(1.4),g)+e(sp*R.x*(1.-kx)*(1.-.75*max(kb,sc))*(1.-.2*kbr)*(.4+.6*mix(1.,t.a,s))+hl+skp);
-if(kt>0.)c=mix(c,vec3(dot(c,vec3(.3,.5,.2))),${CHITIN_GREY.toFixed(3)});
 vec3 r=reflect(-V,m),k=K1(r,0.);float fr=pow(clamp(1.-dot(m,V),0.,1.),4.);
 c+=kb*k*(.01+.08*fr)*(.4+.6*sv);
 ${hook('reflect', d)}#ifdef MIRROR
@@ -330,6 +330,7 @@ c+=kk*mw;
 c+=step(abs(L-${TEX.GLASS}.),.5)*k*(.1+.9*fr);
 #endif
 c=mix(c,k*(.4+c)*(.2+.8*smoothstep(-.1,.25,r.y)+1.6*exp(-abs(r.y-.12)*18.)),step(abs(L-(${SHINE})),.1)*(.35+.4*fr)*(1.-.85*kr)*(1.-${BRUSH_MIRROR.toFixed(2)}*kbr)*(1.-kst)*(1.-kwd));
+if(kt+kr>0.)c=mix(c,dot(c,vec3(.3,.5,.2))*vec3(${CHITIN_HUE.join(',')}),${CHITIN_GREY.toFixed(3)});
 c+=step(abs(L-(${GLOSS})),.02)*(.3*fr+.1*smoothstep(.2,.9,r.y))*(.3+.7*sv)*mix(1.,sm*(1.-ch),wa);
 c+=wa*ch*X*sv*sd*pow(max(dot(m,nz(O+V)),0.),60.)*.5;
 c=mix(c,c*(.5+2.2*dot(k,vec3(.3,.4,.3)))*(.3+.7*smoothstep(-.1,.25,r.y)+1.5*exp(-abs(r.y-.12)*18.)),step(abs(L-(${GILT})),.02)*(.45+.45*fr));

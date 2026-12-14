@@ -57,9 +57,11 @@ export const BLEND = 0.15;
  * cast, darker still toward its rear and its lower edges (DUSK: how much darker at most there,
  * from how far behind the head joint and how far under it, over what span, metres).
  */
+// A quarter darker (2026-12-13, the user: the dome stays darker than its body, itself darker;
+// [0.06, 0.072, 0.066] and [0.58, 0.63, 0.56] before).
 export const [MOTTLE_DARK, MOTTLE_LIGHT] = [
-  [0.06, 0.072, 0.066],
-  [0.58, 0.63, 0.56],
+  [0.045, 0.054, 0.05],
+  [0.43, 0.47, 0.42],
 ];
 export const [MOTTLE_K, MOTTLE_SEED] = [9, 41];
 /** How much lighter the marbling is on the dome's upper half and front: its share, from what height over the head joint, over what span (metres). */

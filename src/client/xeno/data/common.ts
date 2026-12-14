@@ -6,7 +6,12 @@
  */
 // A duller mid dark grey (the user, 2026-12-08, after a reference sculpt: not blue, not black,
 // light enough to read its ribs and plates; [0.06, 0.065, 0.078] before).
-export const CHITIN_X = [0.3, 0.3, 0.31];
+// Darker, and every piece's since 2026-12-13 (the user: all the elements of its body in the same
+// colour, darker than now; the dome stays darker still): its skin, limbs, ribs, back, dorsal tubes,
+// tail and stinger, neck pipes, hoses, cheek folds, face, jaw, lips and the belly under its dome
+// ([0.3, 0.3, 0.31] before, each of those with its own). Not its dome (SHELL), teeth, gums, mouth
+// (DARK) nor the dark points of its nails.
+export const CHITIN_X = [0.12, 0.12, 0.124];
 /**
  * Its chitin's sheen in the shader (frag.ts, only on its pixels, under the chitin's `kt`): the
  * highlight's strength and sharpness (0.22 and 40 before), and how much of the lit colour's tint
@@ -15,6 +20,12 @@ export const CHITIN_X = [0.3, 0.3, 0.31];
 export const CHITIN_SPEC = 0.16;
 export const CHITIN_SHINE = 32;
 export const CHITIN_GREY = 0.9;
+/**
+ * The hue that grey takes, its luminance kept: a little cold. Over the sky's reflection too, and
+ * over its tubes, since 2026-12-13 (the user: one colour; the chitin facing up was navy, its tail
+ * and its undersides a brown grey).
+ */
+export const CHITIN_HUE = [0.93, 1, 1.12];
 
 /** Sides round a piece at each level of detail (far, near, the own body, close), by how fine it is. */
 export const SIDES = [
@@ -29,6 +40,13 @@ export const SIDES = [
  * instead of its grey.
  */
 export const TUBE_BLUE = -1.193;
-export const TUBE_TINT = [0.16, 0.19, 0.26];
+// Its chitin's own colour (2026-12-13, the user: one colour; [0.16, 0.19, 0.26] before).
+export const TUBE_TINT = CHITIN_X;
+/**
+ * How bright the shader paints its tubes against its chitin (tubed()): they take little of the
+ * sky's reflection and lie in the dome's shade, so at 1 they read darker than the rest of it.
+ */
+export const TUBE_SHADE = 2;
 /** The silvery light added on their crests (2026-12-08: bright edges). */
-export const TUBE_CREST = [0.24, 0.26, 0.3];
+// Half as bright on the darker body (2026-12-13; [0.24, 0.26, 0.3] before).
+export const TUBE_CREST = [0.12, 0.12, 0.124];

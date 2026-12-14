@@ -37,6 +37,8 @@ export const shape = (lod: number, xeno = false, pit = false): Skin => {
     const shoulders = kit.xeno.deltoidOf(lod).map((x, i) => [x, i ? LIMB.ARM_L : LIMB.ARM_R]);
     const baked: [Baked, number][] = [
       ...(lod != 2 ? [[kit.xeno.backOf(lod).baked, LIMB.NONE] as [Baked, number]] : []),
+      // Its belly's muscles (absOf() in xeno/abs.ts).
+      [kit.xeno.absOf(lod), LIMB.NONE],
       [right, LIMB.LEG_R],
       [left, LIMB.LEG_L],
       ...(shoulders as [Baked, number][]),

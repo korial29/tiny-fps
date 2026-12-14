@@ -47,7 +47,8 @@ describe('pose-report --clearance', () => {
     expect(left.ok).toBe(true);
     expect(left.least).toBeCloseTo(0.0124, 3);
     expect(right.ok).toBe(true);
-    expect(right.least).toBeCloseTo(0.0246, 3);
+    // 0.0246 before 2026-12-13: the obliques (xeno/abs.ts) are the trunk's skin's now.
+    expect(right.least).toBeCloseTo(0.0206, 3);
   });
 
   // The left upper arm swung in across the chest, its elbow 12 cm in front of the chest joint,

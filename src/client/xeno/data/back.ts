@@ -32,11 +32,26 @@ export const FIN = {
   steps: [0, 2, 3, 4],
 };
 
-/** The pipes' colour: a very dark grey, lighter than the chitin. */
-export const PIPE = [0.1, 0.1, 0.105];
 /**
  * The neck pipes' radius at the chest, tapering 1.8 mm to the skull (pipes() in back.ts): thicker
  * cords (2026-12-08, the user: the neck far too long; the reference's is short, thick and corded;
  * 0.0056 before; 0.011 with the cords side by side, pass 19b: 0.0085 before).
  */
-export const PIPE_R = 0.011;
+// Finer again and nine each side for six (2026-12-13, the user: the neck's tubes slimmer; 0.011
+// before).
+export const PIPE_R = 0.0072;
+/** How much thinner they are at the skull than at the chest, metres (0.0018 at 0.011). */
+export const PIPE_TAPER = 0.0012;
+/**
+ * The neck pipes each side, and where the first and the last lie round the neck (radians from its
+ * front): evenly spread between (six from 0.3 to 2.2 before 2026-12-13).
+ */
+export const PIPES = { count: 9, from: 0.3, to: 2.2 };
+/** How far each waves round the neck, radians: never as far as its neighbour (0.06 with six). */
+export const PIPE_WAVE = 0.04;
+/**
+ * How far out of the neck's radius their middles lie, metres, the first pipe's and the last's: half
+ * out of the skin all along, the muscles at the neck's sides thicker than its front (at 0, with the
+ * finer radius, they broke through in patches).
+ */
+export const PIPE_LIFT = [0.0055, 0.0095];

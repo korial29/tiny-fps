@@ -1042,7 +1042,7 @@ end at the back (`PROFILE`, `TIP`), a banana behind the face (`BANANA`): one
 even thickness eased out of the face's edge over several rings (no line between
 them), its round end at the back, the top untouched, the head carried over a
 neck that shows (`HEAD_UP` in `xeno/head.ts`), its rings doubled (`finer()`),
-with no face; a muscled neck. `xeno.ts` adds, all in `CHITIN_X`, `SINEW` and
+with no face; a muscled neck. `xeno.ts` adds, all in `CHITIN_X` (its one colour, the dome darker) and
 `BONE`, with more sides the closer (`SIDES`): its spine (`column()`, built each
 frame: one chain of vertebrae, each a spool pinched to a disc at its joints
 (`BEAD`) with a thin curved blade out of its top (`FIN`, `fin()`: a comb of
@@ -1050,13 +1050,11 @@ them, leaning toward the tail's tip; the user's picture, 2026-11-17), from the
 base of the skull down the back, half sunk in it, its blades nubs under the
 skull and higher down to the coccyx, and on into the tail, where they are
 highest a fifth of the way along and stop before the stinger; the back's part is
-the skin's on a region of its own (`REGION.BELT`), which the shader leaves off
-the chitin's plates so it is the tail's smooth black, as thick as the tail from
+the skin's, in the body's chitin as the tail is, as thick as the tail from
 the chest down, with the tail's side processes, tapering fine up the neck into
 the base of the skull, which sways with the clock and the speed and is arched up
 over the back and forward by the sting, its stinger glowing in the team's
-colour); its face, a human skull's in the dome's colour (`HEAD`, one colour for
-the whole head) in front of it (`skull()`: a grid over a relief of a forehead
+colour); its face, a human skull's in the body's colour (`CHITIN_X`) in front of it (`skull()`: a grid over a relief of a forehead
 that is a smooth ellipsoid closing over into the dome, sunk orbits (narrow
 slanted slits under a frown), cheekbones, hollow cheeks and a thin bony jaw
 ridge (`JAW`, `jawline()`) dropping from under the ear to a marked angle and on
@@ -1066,10 +1064,12 @@ thin snarling lips, dark inside, its edge inside the lips, with grey teeth, the
 fangs longest, a band of the face round the lips over the steps of the grid's
 hole; far off, with no lips, the mouth is the grid painted dark, never a hole),
 the eyes glowing at the back of its orbits (`eyes()`); a rib cage standing out
-of the chest with its breastbone, from the spine round to the front, and two
-floating ribs under it on the spine joint (`ribs()`, `low`), the breastbone sunk
-in the skin; collarbones sunk in it too, a ridge from the notch under the neck
-to each shoulder (`clavicles()`); six very dark grey pipes a side up the neck
+of the chest with its breastbone, from the spine round to the costal margin
+(`ribs()`, `abdomen()`), the breastbone sunk in the skin; under it the belly's
+muscles, the rectus in three rows and the obliques, one sheet baked into the
+skin on its own joints so it bends with the spine (`absOf()` in `xeno/abs.ts`,
+numbers in `data/abs.ts`); collarbones sunk in it too, a ridge from the notch under the neck
+to each shoulder (`clavicles()`); nine thin pipes a side up the neck
 (`pipes()`, built each frame: each through points on the chest, the neck and the
 head, a smooth curve snaking round the neck, so it bends with it); two pairs
 of thick faceted tubes out of the upper back on the chest joint (`tubes()` in
@@ -1081,11 +1081,7 @@ shoulder, a trapezius up to the neck, long faceted bands grooved down the
 upper arm and the forearm on 16 and 32 sides near and close, a plain mass
 far), a short spur rising out of each shoulder's top-back on the chest joint
 (`peaks()` in `xeno/peak.ts`, so it stays up and back on all fours); spurs out of the elbows and the heels (`elbow()`, `heel()`);
-tendons down the shins (`sinews()`); ribbed windows (`windows()`, the user's
-pictures, 2026-11-17: a ribbed tube sunk in the limb between two bony cords,
-dark, `DIM` and `CORD`, the tubes' shade in their green for the shader), one on
-the outside of each thigh near the knee (`thigh()`, `WINDOWS`) and one on the
-outer face of each forearm (`forearm()`), and ribbed tubes on the pelvis
+tendons down the shins (`sinews()`); ribbed tubes on the pelvis
 (`hips()`: a V down the groin stopping over the hip's crease, one round each
 socket); its feet, a long bone from the ankle to `FOOT_TIP` (`metatarsal()`, 25
 cm against the rig's 14) arched along its top over pads at the heel and the

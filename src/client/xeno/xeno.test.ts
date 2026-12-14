@@ -17,6 +17,7 @@ import { createRunner } from '../soldier/runner';
 import { stance } from '../soldier/stance';
 import { ankleOf } from './ankle';
 import { deltoidOf } from './deltoid';
+import { absOf } from './abs';
 import { backOf } from './back';
 import { elbow, heel } from './limbs';
 import { metatarsal, toes } from './foot';
@@ -28,13 +29,17 @@ import { ribs } from './body';
 import { teeth } from './mouth';
 import type { Lash } from './tail';
 import { STING, TAILS } from '../../shared/constants/health';
-import { SHINE, STRIDE } from '../mesh';
+import { CHITIN, MOTTLED, STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Quat } from '../rig';
-import { FIN } from './data/back';
+import { CHITIN_X, TUBE_BLUE, TUBE_TINT } from './data/common';
+import { FIN, PIPES, PIPE_R } from './data/back';
 import { FOOT_TIP } from './data/limbs';
-import { LIPS } from './data/mouth';
-import { FACE_X, SHELL, TEETH } from './data/head';
+import { FOLDS, HOSES, GUMS, THROAT_DARK } from './data/mouth';
+import { CLAW, CLAW_TIP } from './data/body';
+import { DARK, SHELL, TEETH } from './data/head';
+import { partsOf } from './parts';
+import { PART } from './data/parts';
 import { HOOKED } from './data/tail';
 
 const ID: Quat = [0, 0, 0, 1];
@@ -66,8 +71,8 @@ describe('the xenomorph’s skin', () => {
       expect(s.t.length % 3).toBe(0);
     }
     // Detailed close up (the user, 2026-11-15: more polygons), still under the man.
-    // Its own surface, not the spine and pipes, the ankles' arches nor the deltoids baked in with it.
-    const baked = [backOf(3).baked, ...ankleOf(3), ...deltoidOf(3)].reduce(
+    // Its own surface, not the spine and pipes, the belly's muscles, the ankles' arches nor the deltoids baked in with it.
+    const baked = [backOf(3).baked, absOf(3), ...ankleOf(3), ...deltoidOf(3)].reduce(
       (n, b) => n + b.v.length,
       0,
     );
@@ -165,6 +170,74 @@ describe('its pieces', () => {
     expect(pipes(0)).toBe(0);
   });
 
+  it('wears fine tubes on its neck and round its jaw, and more of them (the user, 2026-12-13)', () => {
+    // Under the dome: 4, 4 and 6 each side of 13.5 mm before, none far (one mass).
+    expect(HOSES.count).toEqual([0, 6, 6, 9]);
+    expect(HOSES.r).toBeLessThanOrEqual(0.009);
+    // The neck's: 6 each side of 11 mm before.
+    expect(PIPES.count).toBe(9);
+    expect(PIPE_R).toBeLessThanOrEqual(0.0075);
+    // The cheeks' folds: 4 each side of 7.5 to 9.5 mm before.
+    expect(FOLDS).toHaveLength(6);
+    expect(Math.max(...FOLDS.map(f => f[3]))).toBeLessThanOrEqual(0.0062);
+    // Dense: as much tube across the band, the neck and the cheek as before, or nearly.
+    expect(HOSES.count[3] * HOSES.r).toBeGreaterThanOrEqual(6 * 0.0135 * 0.95);
+    expect(PIPES.count * PIPE_R).toBeGreaterThanOrEqual(6 * 0.011 * 0.95);
+    expect(FOLDS.reduce((sum, f) => sum + f[3], 0)).toBeGreaterThanOrEqual(0.034);
+  });
+
+  it('keeps its forearms bare but for the elbow’s spur (the user, 2026-12-14: no tube)', () => {
+    for (const lod of [0, 1, 3]) {
+      expect(partsOf(lod).some(p => p.key.startsWith('xeno forearm'))).toBe(false);
+      const v: number[] = [];
+      partsOf(lod)[PART.ELBOW].make(v, O, ID);
+      for (let i = 0; i < v.length; i += STRIDE) {
+        // No striated tube, and nothing down the forearm (its back was lined to 0.3 m).
+        expect(v[i + 8]).toBe(CHITIN);
+        expect(v[i + 1]).toBeGreaterThan(-0.06);
+      }
+      expect(partsOf(lod)[PART.TOES_R].key).toBe(`xeno toes ${lod} 1`);
+    }
+  });
+
+  it('wears one colour, its dome darker (the user, 2026-12-13)', () => {
+    const own = new Set(
+      [SHELL, DARK, THROAT_DARK, TEETH, GUMS, CLAW, CLAW_TIP].map(c => c[0].toFixed(4)),
+    );
+    expect(TUBE_TINT).toBe(CHITIN_X);
+    expect(SHELL[0]).toBeLessThan(CHITIN_X[0] * 0.7);
+    for (const lod of [0, 1, 3]) {
+      for (const { key, make } of partsOf(lod)) {
+        const v: number[] = [];
+        make(v, O, ID);
+        for (let i = 0; i < v.length; i += STRIDE) {
+          const [r, layer] = [v[i + 6], v[i + 8]];
+          // The dome is mottled, its tubes' red how far along they are (tubed()).
+          if (layer == MOTTLED || layer == TUBE_BLUE || own.has(r.toFixed(4))) {
+            continue;
+          }
+          expect([key, r, layer]).toEqual([key, CHITIN_X[0], CHITIN]);
+        }
+      }
+      // The tail and its stinger, but the team's heart.
+      const v: number[] = [];
+      tail(v, S, 0, 0, HOOKED, [1, 0, 0], lod);
+      const body = Array.from({ length: v.length / STRIDE }, (_, i) => i * STRIDE);
+      const off = body.filter(i => v[i + 8] != CHITIN);
+      expect(off.length).toBeLessThan(body.length / 2);
+      expect(off.every(i => v[i + 6] == 1 || v[i + 8] <= -2)).toBe(true);
+    }
+  });
+
+  // 2026-12-14: the own view's tail is swept in the world's frame, where the chitin's grain, laid by
+  // place, swam over it as it struck: drawn plain there (body/draw.ts).
+  it('sweeps its tail plain, with no chitin on it, when asked', () => {
+    const v: number[] = [];
+    tail(v, S, 0, 0, HOOKED, [1, 0, 0], 2, 0, undefined, undefined, -1);
+    const layers = new Set(v.filter((_, i) => i % STRIDE == 8));
+    expect([...layers].sort((a, b) => a - b)).toEqual([-2, -1]);
+  });
+
   it('aims the released stinger along the look even when the pelvis faces elsewhere', () => {
     const { ticks, strike } = TAILS[STING.LEAP];
     const lash = lashOf({ cut: STING.LEAP, down: 0, swing: ticks - strike });
@@ -195,11 +268,11 @@ describe('its pieces', () => {
       const d = [tip[0] - eye[0], tip[2] - eye[2]];
       expect(d[0] * f[0] + d[1] * f[1]).toBeGreaterThan(1.5);
       expect(Math.abs(d[0] * r[0] + d[1] * r[1])).toBeLessThan(0.4);
-      // The blade is polished steel (SHINE), not the team's glow.
+      // The blade is its body's chitin, not the team's glow.
       const layers = new Set(
         Array.from({ length: v.length / STRIDE }, (_, i) => v[i * STRIDE + 8]),
       );
-      expect(layers.has(SHINE)).toBe(true);
+      expect(layers.has(CHITIN)).toBe(true);
     }
   });
 
@@ -295,8 +368,8 @@ describe('its pieces', () => {
     expect(Math.max(...r.map(p => Math.abs(p[0])))).toBeGreaterThan(0.15);
     expect(Math.max(...out(o => elbow(o, O, ID, 1)).map(p => p[2]))).toBeGreaterThan(0.1);
     expect(Math.max(...out(o => heel(o, O, ID, 1)).map(p => p[2]))).toBeGreaterThan(0.1);
-    // Its face in front: the carapace over the face's grey-blue chitin, the mouth dark between
-    // silver teeth, silvery lips and cords beside it.
+    // Its face in front: the carapace over its body's chitin, the mouth dark between silver teeth
+    // in silvery gums.
     const sk: number[] = [];
     skull(sk, O, ID, 3);
     teeth(sk, O, ID, 3);
@@ -305,7 +378,7 @@ describe('its pieces', () => {
     expect(Math.min(...f.map(p => p[2]))).toBeLessThan(-0.1);
     const reds = new Set(Array.from({ length: sk.length / 10 }, (_, i) => sk[i * 10 + 6]));
     expect([...reds].sort((a, b) => a - b)).toEqual(
-      [0.02, LIPS[0], SHELL[0], FACE_X[0], TEETH[0]].sort((a, b) => a - b),
+      [0.02, GUMS[0], SHELL[0], CHITIN_X[0], TEETH[0]].sort((a, b) => a - b),
     );
     // No eyes: nothing on the head glows.
     expect(sk.some((l, i) => i % 10 == 8 && l == -2)).toBe(false);

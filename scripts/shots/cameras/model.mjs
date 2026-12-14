@@ -64,6 +64,11 @@ export const modelCams = (view = {}, tile = {}) => {
     landside: { orbit: { away: 3.5, fov: 34, deg: 40, eye: 1.1, at: 0.7 } },
     // The head and neck close from his left, level with them (the xenomorph's neck, 2026-12-09).
     headside: { orbit: { away: 2.2, fov: 30, deg: 90, eye: 1.55, at: 1.5 } },
+    // The jaw and neck large (the xenomorph's tubes, 2026-12-13): from his left, from ahead on his
+    // left below the jaw, and from behind on his left below the skull.
+    neckside: { orbit: { away: 1.3, fov: 30, deg: 90, eye: 1.55, at: 1.62 } },
+    neckunder: { orbit: { away: 1.1, fov: 32, deg: 55, eye: 1.1, at: 1.55 } },
+    neckback: { orbit: { away: 1.3, fov: 34, deg: 125, eye: 1.3, at: 1.62 } },
     // The whole standing body from his left, level, head to feet with room: its proportions
     // measured against a reference's side view (the xenomorph's, 2026-12-09).
     sidefull: { orbit: { away: 9, fov: 15, deg: 90, eye: 1, at: 1, level: true } },
@@ -82,6 +87,9 @@ export const modelCams = (view = {}, tile = {}) => {
     bustq: { orbit: { away: 2, fov: 30, deg: 45, eye: 1.6, at: 1.4 } },
     // The belly close, straight ahead and level with it (the xenomorph's abs under its carapace).
     belly: { orbit: { away: 1.4, fov: 30, deg: 15, eye: 1.1, at: 1.1, level: true } },
+    // The belly on all fours (--speed 16, over the sky, 2026-12-14), straight under the body,
+    // looking up between its limbs.
+    bellyfours: { orbit: { away: 0.35, fov: 50, deg: 90, eye: -0.9, at: 0.7 } },
     // A bump (--move bump: thrown to his right; bumpback: thrown ahead), followed at his height: in
     // three quarters from ahead on his left, and from his left (2026-12-11: the stagger on his feet).
     bumpq: { orbit: { away: 4.5, fov: 32, deg: 45, eye: 1.3, at: 0.95 } },

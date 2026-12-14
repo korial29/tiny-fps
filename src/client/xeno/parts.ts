@@ -5,12 +5,12 @@ import { XENO_THIGH, axis, mul, turn } from '../rig';
 import type { Quat } from '../rig';
 import { room } from '../verts';
 import type { Out } from '../verts';
-import { clavicles, elbow, forearm, heel } from './limbs';
+import { clavicles, elbow, heel } from './limbs';
 import { tubes } from './tubes';
 import { metatarsal, toes } from './foot';
 import { sinews } from './shin';
-import { ribs, thigh } from './body';
-import { blade, loin, thighPlates } from './plates';
+import { ribs } from './body';
+import { loin, thighPlates } from './plates';
 import { peaks } from './peak';
 import { grow, jaw, skull } from './head';
 import { dome, mottle } from './dome';
@@ -85,18 +85,9 @@ export const partsOf = (lod: number): Part[] =>
         },
       },
       {
-        key: `xeno spine ${lod}`,
-        make: (o, a, q) => {
-          const from = o.length;
-          ribs(o, a, q, lod, true);
-          squash(o, from, a, q);
-        },
-      },
-      {
         key: `xeno elbow ${lod}`,
         make: (o, a, q) => {
           elbow(o, a, q, lod);
-          blade(o, a, q, lod);
         },
       },
       {
@@ -134,7 +125,6 @@ export const partsOf = (lod: number): Part[] =>
           // Stretched down its longer thigh (XENO_THIGH, squash.ts); the knee's spur moved down
           // to the knee, its shape kept.
           const from = o.length;
-          thigh(o, a, q, lod, s);
           thighPlates(o, a, q, lod, s);
           squash(o, from, a, q, XENO_THIGH);
           kneeKeel(o, lowered(a, q, KNEE_SPUR_AT[1], XENO_THIGH), q, lod);
@@ -148,8 +138,6 @@ export const partsOf = (lod: number): Part[] =>
         // gone, the skin's own forms in their place, TRUNK_PELVIS).
         make: (o, a, q) => loin(o, a, q, lod),
       },
-      { key: `xeno forearm ${lod} -1`, make: (o, a, q) => forearm(o, a, q, lod, -1) },
-      { key: `xeno forearm ${lod} 1`, make: (o, a, q) => forearm(o, a, q, lod, 1) },
       { key: `xeno toes ${lod} 1`, make: (o, a, q) => toes(o, a, q, lod, 1) },
     ] as Part[]
   ).map(({ make, ...rest }) => ({

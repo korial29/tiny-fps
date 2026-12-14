@@ -10,7 +10,7 @@ import { COIL, HOOK, HOOKED, LAID, TAIL } from './data/tail';
 import type { Lash } from './tail';
 import { heading } from './swim/wave';
 import type { Wave } from './swim/wave';
-import { VERTEBRAE, BEAD, FIN, PIPE_R } from './data/back';
+import { VERTEBRAE, BEAD, FIN, PIPE_LIFT, PIPE_R, PIPE_TAPER, PIPE_WAVE, PIPES } from './data/back';
 import { SIDES } from './data/common';
 import { STATION, DRY } from './swim/data';
 
@@ -307,8 +307,9 @@ export const bake = (lod: number): Back => {
   // As long as the tail's (the user, 2026-11-17: the same blades up the back), whatever its pose.
   const n = Math.round((VERTEBRAE[lod] * L) / (L + TAIL.len));
   const [sides, shape, side] = [SIDES[2][lod], BEAD[lod], [1, 0, 0] as Vec3];
-  // The column on a region of its own: the tail's smooth black, not the skin's plates (render.ts).
-  const { BELT: JACKET, STRIPE } = REGION;
+  // The column on the skin's chitin, as the tail is (2026-12-13, the user: one colour; on BELT, a
+  // smooth black with no sheen, before).
+  const { JACKET, STRIPE } = REGION;
   /** The joints of the bones at `f` between the curve's points (along()), and how far from the first. */
   const hang = (spots: Spot[], f: number) => {
     const b = Math.min(Math.floor(f / 4), BACK.length - 2);
@@ -334,7 +335,7 @@ export const bake = (lod: number): Back => {
 };
 
 /**
- * Thin pipes up its neck (the user, 2026-11-15: following the neck, in curves, many): six each side,
+ * Thin pipes up its neck (the user, 2026-11-15: following the neck, in curves, many): PIPES each side,
  * from the top of the chest round the neck's sides into the underside of the skull, each through
  * points carried by the chest, the neck and the head, so it bends with them, on a smooth curve
  * that snakes round the neck. Baked at rest from `s` (backOf()), in the palette's `region`.
@@ -354,13 +355,17 @@ export const pipes = (out: Bake, s: Solved, lod: number, region: number) => {
   const n = SIDES[0][lod];
   const side: Vec3 = [1, 0, 0];
   for (const k of [-1, 1]) {
-    [0.3, 0.68, 1.06, 1.44, 1.82, 2.2].forEach((a, i) => {
+    for (let i = 0; i < PIPES.count; i++) {
+      const u = i / (PIPES.count - 1);
+      const a = PIPES.from + (PIPES.to - PIPES.from) * u;
+      const lift = PIPE_LIFT[0] + (PIPE_LIFT[1] - PIPE_LIFT[0]) * u;
       // Wound round the neck (the user, 2026-11-16: pipes that cross, every other one the other
       // way). Side by side along it since (2026-12-08, pass 19b, the coordinator: the reference's
       // short neck is a thick column wrapped in cords running from the jaw to the chest; crossing,
       // they read as a lattice): each waves a little, never as far as its neighbour.
-      const pts = ctl.map(([j, y, r, z], c): Vec3 => {
-        const b = a + 0.06 * Math.sin(c * 1.4 + i * 2.1);
+      const pts = ctl.map(([j, y, r0, z], c): Vec3 => {
+        const r = r0 + lift;
+        const b = a + PIPE_WAVE * Math.sin(c * 1.4 + i * 2.1);
         return on(s.pos[j], s.rot[j], [k * r * Math.sin(b), y, z - r * Math.cos(b)]);
       });
       const w = smooth(pts, () => 0).map(([p]) => p);
@@ -376,11 +381,11 @@ export const pipes = (out: Bake, s: Solved, lod: number, region: number) => {
       out.sheet(
         [
           hang([[w[0], way(0).map(v => -v) as Vec3]], 0),
-          ...w.map((p, m) => hang(ring(p, way(m), side, PIPE_R - 0.0018 * (m / last), n), m)),
+          ...w.map((p, m) => hang(ring(p, way(m), side, PIPE_R - PIPE_TAPER * (m / last), n), m)),
           hang([[w[last], way(last)]], last),
         ],
         region,
       );
-    });
+    }
   }
 };

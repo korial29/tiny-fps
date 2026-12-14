@@ -1,6 +1,5 @@
 // The xenomorph's head as numbers (head.ts builds it): metres in the head's frame unless said.
 import type { Vec3 } from '../../mesh';
-import { CHITIN_X } from './common';
 
 // Its face, a human skull's (the user, 2026-11-15), on the head joint, in front of the dome and in
 // the dome's colour: how far forward and how wide it is at each height, from a round forehead down
@@ -36,7 +35,9 @@ export const THROAT = [
  * mottle() in dome.ts marbles (MOTTLE_DARK to MOTTLE_LIGHT), and how far its edge stands out of the
  * face under it, metres.
  */
-export const SHELL = [0.09, 0.092, 0.07];
+// A quarter darker, as its mottling (2026-12-13, the user: the dome stays darker than its body; [0.09,
+// 0.092, 0.07] before).
+export const SHELL = [0.068, 0.069, 0.053];
 export const LIP = 0.004;
 /**
  * The carapace's edge (the user, 2026-11-24: the top of the skull closes over the lower part along
@@ -58,24 +59,9 @@ export const GUM = -0.026;
  * user: head reshaped after a reference sculpt; a large mouth, as wide as its upper teeth).
  */
 export const MOUTH_W = 0.046;
-/** Its head's chitin: the dome's (the skin's TRIM, soldier.ts) and its face's, the body's own. */
-export const HEAD = CHITIN_X;
-/**
- * Its face's, its jaw's and its cheeks' chitin, on CHITIN (2026-12-08, the user: head reshaped
- * after a reference sculpt; face and ribs a metallic grey-blue): lighter and bluer than the body's,
- * the tubes and folds under the dome hiding where it meets the neck's.
- */
-export const FACE_X = [0.11, 0.125, 0.155];
-/**
- * Far, its face's and its jaw's, plain (no chitin's sky sheen): a dark grey as they read close
- * (2026-12-08: a saturated blue blob at a distance).
- */
-export const FACE_FAR = [0.1, 0.104, 0.112];
-/**
- * Its lower jaw's, lighter: lit from above, its underside read as a dark wedge (2026-12-08). A
- * neutral silvery grey, glossy on MOTTLED as the lips: on CHITIN it took the sky's blue sheen.
- */
-export const JAW_X = [0.22, 0.22, 0.23];
+// Its face, jaw and cheeks are its body's chitin, CHITIN_X, far too (2026-12-13, the user: all the
+// elements of its body in the same colour; a grey-blue face, a silvery jaw and a far grey before).
+/** The dark inside of its mouth, and its teeth. */
 export const [DARK, TEETH] = [
   [0.02, 0.02, 0.025],
   // Steel bright (the user, 2026-11-16: metal teeth); silver-white, polished (2026-12-08, the

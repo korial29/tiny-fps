@@ -23,7 +23,7 @@ import {
 } from './data/arm';
 import { ARM, LEG, SIDE, SIDE_LOW, SPLIT, TRUNK, remake } from './lofts';
 import type { Loft } from './lofts';
-import { JACKET, TRIM, PANTS, FLESH, UPPER, SOLE, GLOVE, BELT } from './head';
+import { JACKET, TRIM, PANTS, FLESH, UPPER, SOLE, GLOVE, BELT, clamp } from './head';
 
 // The lofts the xenomorph was shaped on: the man's as they were before his body was reworked (the
 // user, 2026-11-17 and 18: muscled legs and arms, a waist). Its own shape is a scale of these
@@ -406,3 +406,16 @@ export const PIT_X = [0.175, 6, 0.6, 0.22];
 export const WING = 0.05;
 /** How deep the front of its pelvis is sunk in at the middle, metres. */
 export const BOWL = 0.05;
+/**
+ * How far its trunk's skin is moved up and back at (x, y, z) round the pelvis. Its hip bones rise at
+ * the sides (the user, 2026-11-17: the hips go up): the girdle lifted the further out it is, a wing
+ * each side over the waist. Its pelvis is open in front as a skeleton's (the same day: a hollow in
+ * the middle, between the hip bones): the front sunk in toward the middle, under the belly.
+ */
+export const girdled = (x: number, y: number, z: number): [wing: number, bowl: number] => {
+  const ax = Math.abs(x);
+  return [
+    WING * clamp((ax - 0.07) / 0.085) ** 3 * Math.exp(-(((y - 1.01) / 0.045) ** 2)),
+    z < 0 ? BOWL * (1 - clamp(ax / 0.11)) ** 1.5 * Math.exp(-(((y - 0.99) / 0.05) ** 2)) : 0,
+  ];
+};

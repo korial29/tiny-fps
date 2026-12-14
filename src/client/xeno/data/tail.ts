@@ -52,6 +52,3 @@ export const CLEAR = 0.45;
 export const AIM_LIFT = 0.85;
 /** The tail's last steps that curve round into an aimed stinger. */
 export const BEND = 5;
-
-/** The stinger's steel: a cold, dark polish that takes the sky's reflection (SHINE). */
-export const STING_STEEL = [0.42, 0.44, 0.48];

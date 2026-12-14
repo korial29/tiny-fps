@@ -14,7 +14,6 @@ import { strand, traced, tubed } from './body';
 import { JAW_UP, arcAt, edgeAt, faceZ, jawH, ramusAt, round } from './head';
 import {
   BELLY,
-  BELLY_X,
   FAR,
   HOSES,
   GUM_RISE,
@@ -23,18 +22,19 @@ import {
   STRANDS,
   TEETH_ROW,
   TOOTH,
-  LIPS,
+  GUMS,
   SAG,
   THROAT_COL,
+  THROAT_DARK,
 } from './data/mouth';
 import { GUM, TEETH, HEAD_UP, ARC } from './data/head';
-import { SIDES, TUBE_BLUE } from './data/common';
+import { CHITIN_X, SIDES, TUBE_BLUE } from './data/common';
 
 export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
   const rest = bindOf(0)[J.HEAD];
   // Near and close, its throat under the jaw (far, hoses() draws the neck's mass).
   if (lod) {
-    strand(out, head, q, THROAT_COL[0], THROAT_COL[1], SIDES[1][lod], BELLY_X, -1, false);
+    strand(out, head, q, THROAT_COL[0], THROAT_COL[1], SIDES[1][lod], THROAT_DARK, -1, false);
   }
   // Fewer far, where the tubes' mass covers it (2026-12-08: the far xenomorph under 11 000).
   const [K, N] = [
@@ -66,8 +66,8 @@ export const belly = (out: Out, head: Vec3, q: Quat, lod: number) => {
   for (let k = 0; k < K; k++) {
     for (let i = 0; i < N + 2; i++) {
       const [a, b, c, d] = [rows[k][i], rows[k][i + 1], rows[k + 1][i + 1], rows[k + 1][i]];
-      face(out, BELLY_X, -1, [a, b, c]);
-      face(out, BELLY_X, -1, [a, c, d]);
+      face(out, CHITIN_X, -1, [a, b, c]);
+      face(out, CHITIN_X, -1, [a, c, d]);
     }
   }
 };
@@ -129,7 +129,7 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
     band.map(x => gum(x, 0.0016)),
     band.map(x => 0.0034 - 0.0016 * (x / (half + 0.004)) ** 2),
     SIDES[0][lod],
-    LIPS,
+    GUMS,
     MOTTLED,
     true,
     [0, 0, 1],
@@ -137,10 +137,10 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
   // Its lower lip, thin, round the mandible's upper outer edge, drawn down off the teeth, then its
   // lower gum, bared, from the mandible's top up to the teeth's roots.
   const lip = Array.from({ length: 17 }, (_, i) => arcAt(-1.45 + (2.9 * i) / 16));
-  for (const [up, out_, r] of [
-    [-0.0015, 0.004, 0.003],
-    [GUM_RISE / 2, 0, GUM_RISE / 2 + 0.001],
-  ]) {
+  for (const [up, out_, r, col, layer] of [
+    [-0.0015, 0.004, 0.003, CHITIN_X, -1],
+    [GUM_RISE / 2, 0, GUM_RISE / 2 + 0.001, GUMS, MOTTLED],
+  ] as [number, number, number, number[], number][]) {
     strand(
       out,
       at,
@@ -152,8 +152,8 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
       }),
       lip.map(p => r - 0.001 * (p[0] / ARC[0]) ** 2),
       SIDES[0][lod],
-      LIPS,
-      MOTTLED,
+      col,
+      layer,
       true,
       [0, 1, 0],
     );
@@ -181,8 +181,8 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
         },
         k => r0 * (1 - 0.5 * Math.sin(Math.PI * k)),
         SIDES[0][lod],
-        LIPS,
-        MOTTLED,
+        CHITIN_X,
+        -1,
       );
     }
   }
@@ -193,10 +193,10 @@ export const teeth = (out: Out, head: Vec3, q: Quat, lod: number) => {
  * 2026-12-08, the user: head reshaped after a reference sculpt; a deep mass of lengthwise ribbed
  * tubes, stacked like hoses, from the cheek to the nape under the dome's lower edge, filling the gap
  * down to the neck), on the head joint: HOSES each side, stacked round the dome's section from just
- * under the carapace's edge down to its underside, half sunk in it and sinking wholly at both ends.
+ * under the carapace's edge down to its underside, part sunk in it and sinking wholly at both ends.
  */
 export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
-  const { count, steps, r: r0, from, to, low, shade, fan } = HOSES;
+  const { count, steps, r: r0, from, to, low, shade, fan, stagger, trail, proud } = HOSES;
   const [m, K] = [count[lod], steps[lod]];
   const rest = bindOf(0)[J.HEAD];
   const n = SIDES[1][lod];
@@ -217,18 +217,19 @@ export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
         pts,
         [0.6, 1, 1, 0.6].map(k => k * FAR[0]),
         n,
-        BELLY_X,
+        CHITIN_X,
         -1,
         false,
       );
     }
-    strand(out, head, q, FAR[1], [FAR[2], FAR[2]], n, BELLY_X, -1, false);
+    strand(out, head, q, FAR[1], [FAR[2], FAR[2]], n, CHITIN_X, -1, false);
     return;
   }
   for (const s of [-1, 1]) {
     for (let j = 0; j < m; j++) {
       // The upper ones start further forward, on the cheek, and the lower ones end further back.
-      const [z0, z1] = [from + 0.02 * j, CREST_LEN * (to - 0.03 * (m - 1 - j))];
+      const k = j / (m - 1);
+      const [z0, z1] = [from + stagger[lod] * k, CREST_LEN * (to - trail[lod] * (1 - k))];
       const pts: Vec3[] = [];
       const radii: number[] = [];
       const ns: Vec3[] = [];
@@ -244,10 +245,12 @@ export const hoses = (out: Out, head: Vec3, q: Quat, lod: number) => {
         const [sn, cs, gs, gc] = round(a);
         const nm = unit([gs / w, gc / h, 0]);
         // Out of the skin over its middle, under it at its ends: grown out of the head. Each a
-        // little thicker or thinner than the next, as a bundle of hoses is.
+        // little thicker or thinner than the next, as a bundle of hoses is; the one under the edge
+        // not the thinnest (2026-12-13: a dark slit opened under it).
         const e = Math.sin(Math.PI * t) ** 0.4;
-        const r = r0 * (0.75 + 0.5 * ((j * 0.37) % 1)) * (0.5 + 0.5 * e) * (0.75 + 0.25 * spread);
-        const off = r * (0.55 * e - 1.1 * (1 - e));
+        const r =
+          r0 * (0.75 + 0.5 * ((j * 0.37 + 0.6) % 1)) * (0.5 + 0.5 * e) * (0.75 + 0.25 * spread);
+        const off = r * (proud * e - 1.1 * (1 - e));
         pts.push([w * sn + nm[0] * off, c + h * cs + nm[1] * off - rest[1], z]);
         radii.push(r);
         ns.push(nm);

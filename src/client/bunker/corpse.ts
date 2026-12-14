@@ -5,7 +5,7 @@
 // shoulders, clean shaven (no beard: the user), a
 // white jumpsuit: the DARMA PROJECT emblem of the terminal printed on one breast
 // (bunker/screen.ts, an emblem of our own), a name tag sewn on the other, DESMOND. Posed once and
-// baked, drawn only, in the plan's frame (bunker/index.ts turns it): he sits clear of where a
+// baked, drawn only: he sits clear of where a
 // runner presses the button.
 import { BUNKER, ZED } from '../../shared/beach';
 import { noise } from '../../shared/maths/noise';
@@ -71,7 +71,7 @@ const square = (o: Out, c: Vec3, a: Vec3, b: Vec3, n: Vec3, rgb: number[]) => {
 };
 
 /**
- * The marine sat on a cushion whose top's middle is `at`, facing the plan's east, the floor at
+ * The marine sat on a cushion whose top's middle is `at`, facing east, the floor at
  * `floor`: his skin and hands onto `o`, in the jumpsuit. Gives back his solved skeleton.
  */
 const seated = (o: number[], at: Vec3, floor: number, lying = false) => {

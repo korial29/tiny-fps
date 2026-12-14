@@ -1,8 +1,7 @@
 // The bunker's hatch (the user, 2026-11-29): a concrete collar round the opening in the clearing,
-// and its two steel leaves thrown open on their hinges along the long sides, past upright, west
-// and east in the world, the stair going down between them (the user, 2026-11-30). Modelled in
-// the plan's frame (shared/beach/bunker.ts), where the stair runs along x: the leaves stand on
-// the sides z - W and z + W. The leaves' paint is worn: olive, chipped to the steel, rusted in patches and in streaks
+// and its two steel leaves thrown open on their hinges along the long sides, past upright, the
+// stair going down between them along x (shared/beach/bunker.ts): the leaves stand on the sides
+// z - W and z + W. The leaves' paint is worn: olive, chipped to the steel, rusted in patches and in streaks
 // run down from the top; ribs and a hand wheel; the numbers stencilled small and faded on one
 // leaf. Rounded everywhere (bunker/round.ts). Drawn only: the stair's brushes are the way down.
 import { BUNKER, ZED } from '../../shared/beach';

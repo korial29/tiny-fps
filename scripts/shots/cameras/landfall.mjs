@@ -22,6 +22,16 @@ export default {
     swim: free([-11, 0.25, 186], [-15, -1.6, 187.5]),
     // On the wet sand at the shore line, looking level along it: scripts/perf/ stands runners 3 m ahead.
     close: free([31, 1.7, 72], [24, 1.7, 72]),
+    // The bunker's hatch, its ground at y 6: where red's path, then blue's, comes into the glade (z 125
+    // the centre line), looking at the glade's middle; and from over the beach's side of the glade, both paths' mouths in frame.
+    hatchred: free([147.5, 7.6, 141], [152, 6.3, 125]),
+    hatchblue: free([147.5, 7.6, 109], [152, 6.3, 125]),
+    hatchtop: free([139, 17, 125], [154, 6, 125], 90),
+    // Between the two paths, at the glade's middle line, looking at the volcano.
+    hatchvolcano: free([145, 7.6, 125], [160, 6.2, 125]),
+    // Inside: from the stair's top step down it, and the computer room from its door to the console.
+    bunkerstair: free([152.3, 7.4, 125], [160, 2.2, 125]),
+    bunkerroom: free([181, 2.4, 126.5], [190, 1, 124.5]),
   },
   defaults: ['wade', 'shore', 'shallows'],
   // scripts/perf/'s spots: the shore (the base), the shallows (the busiest: sea, bed and the bots

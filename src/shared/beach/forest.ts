@@ -4,8 +4,7 @@
 // the bunker's footprint and every SOLID.step, cells of the same top merged into strips along z,
 // then strips alike along x. Each is as tall as the trees drawn over it (the user, 2026-12-07: it
 // stood 40 m high) and a bound no body gets over or holds on (world.ts Brush.sheer). Over the
-// bunker the boxes stand on its ceiling, clear of its rooms; it lies in red's half (the user,
-// 2026-11-30), and the solid is cut alike over its twin in blue's. No DOM, no Node API.
+// bunker the boxes stand on its ceiling, clear of its rooms. No DOM, no Node API.
 import type { Brush } from '../world';
 import { box, ghost } from './boxes';
 import { CEIL, FOOT } from './bunker';
@@ -109,16 +108,12 @@ const sheet = (x0: number, x1: number, z0: number) => {
 
 const solid = (): Brush[] => {
   const [z0, z1] = [EDGE.cape - 2, ZED - EDGE.cape + 2];
-  // The bunker's footprint, in red's half, and its twin in blue's: the solid stays the same on
-  // both sides of the centre line (over blue's, where the ground is whole, its foot is in it).
-  const holes: Quad[] = [FOOT, [FOOT[0], ZED - FOOT[3], FOOT[2], ZED - FOOT[1]]];
-  const edges = (k: 0 | 1) => [...WALKED, ...holes].flatMap(q => [q[k], q[k + 2]]);
+  const edges = (k: 0 | 1) => [...WALKED, FOOT].flatMap(q => [q[k], q[k + 2]]);
   const [xs, zs] = [
     cuts(EDGE.east, FAR, edges(0), SOLID.step[0]),
     cuts(z0, z1, edges(1), SOLID.step[1], MID),
   ];
-  const under = (x: number, z: number) =>
-    holes.some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3]);
+  const under = (x: number, z: number) => x > FOOT[0] && x < FOOT[2] && z > FOOT[1] && z < FOOT[3];
   const top = sheet(EDGE.east, FAR, z0);
   // Each column of cells: its runs of solid along z, each [z0, z1, its foot, its top].
   const columns = xs.slice(1).map((xb, i) => {

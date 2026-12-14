@@ -26,14 +26,11 @@ import { world, relief, MID, red, teams } from '../../../test/beach';
 describe('LANDFALL, the sand and the seabed', () => {
   it("is a 4 m lattice round the beach, its hole the bunker's, bound by an ellipse the play area is inside", () => {
     expect(relief.cell).toBe(CELL);
-    // The bunker's plan turned a quarter: 24 m across the centre line's x, 44 m into red's half.
+    // The bunker's footprint: 44 m along x, 12 m either side of the centre line.
     expect(relief.hole).toEqual(FOOT);
-    expect(FOOT).toEqual([
-      BUNKER.AXIS - BUNKER.Z,
-      MID - (BUNKER.HATCH[0] - BUNKER.X0),
-      BUNKER.AXIS + BUNKER.Z,
-      MID + (BUNKER.X1 - BUNKER.HATCH[0]),
-    ]);
+    expect(FOOT).toEqual([BUNKER.X0, MID - BUNKER.Z, BUNKER.X1, MID + BUNKER.Z]);
+    // On the lattice's lines, or the squares it cuts are drawn over the hatch.
+    expect(FOOT.map((v, k) => (v - (k & 1 ? MID : 0)) % CELL)).toEqual([0, -0, 0, 0]);
     expect(relief.pits).toHaveLength(0);
     const [cx, cz, a, b] = relief.bound;
     for (const x of [-15, EDGE.east]) {
@@ -94,7 +91,7 @@ describe('LANDFALL, the sand and the seabed', () => {
       src.match(/\*\*|Math\.(?!imul|sqrt|abs|min|max|floor|ceil|round|fround|PI)\w+/g) ?? [],
     ).toEqual([]);
     expect(at(61.5, 143.25)).toBe(at(61.5, 143.25));
-    expect(checksum(relief)).toBe(2480346056);
+    expect(checksum(relief)).toBe(524550638);
   });
 
   it('is never steeper than 30 degrees, node to node', () => {

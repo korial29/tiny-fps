@@ -2,7 +2,7 @@
 // drawn each frame as its state goes. Waiting, a prompt and a blinking cursor; once the button is
 // pressed, the DARMA PROJECT logo (an emblem of our own: a ring, a sun rising over two waves), and
 // while the strike counts down, the seconds left under it. A grid of PX by PY dots. No DOM.
-import { POST, ZED, plan, turn, veer } from '../../shared/beach';
+import { POST, ZED } from '../../shared/beach';
 import { clamp } from '../../shared/maths/clamp';
 import { PHASE } from '../../shared/station';
 import type { Vec3 } from '../mesh';
@@ -10,7 +10,7 @@ import type { Out } from '../verts';
 import { GLYPH } from './font';
 import { BRIGHT, FAR, GREEN, PX, PY } from './data/frame';
 
-/** The terminal's screen in the plan's frame: its middle (on its glass), width along z and height (bunker/terminal.ts). */
+/** The terminal's screen: its middle (on its glass), width along z and height (bunker/terminal.ts). */
 export const SCREEN = {
   at: [POST[1][0] - 0.65 - 0.002, POST[1][1] + 0.42, ZED / 2] as Vec3,
   w: 0.68,
@@ -71,15 +71,13 @@ export interface Screen {
 }
 
 /**
- * The screen facing -x in the plan's frame whose middle is at `at`, `w` wide along z and `h` high:
- * the dots drawn a hair in front of its glass, which the scenery draws, turned into the world.
+ * The screen facing -x whose middle is at `at`, `w` wide along z and `h` high:
+ * the dots drawn a hair in front of its glass, which the scenery draws.
  */
 export const createScreen = (at: Vec3, w: number, h: number): Screen => {
   const [dz, dy] = [w / PX, h / PY];
   const [x, z0, y0] = [at[0] - 0.004, at[2] - w / 2, at[1] + h / 2];
-  const [nx, nz] = veer(-1, 0);
-  const n: Vec3 = [nx, 0, nz];
-  const [wx, wz] = turn(at[0], at[2]);
+  const n: Vec3 = [-1, 0, 0];
   const dots = (o: Out, list: Dot[], rgb: number[]) => {
     for (const [i, j] of list) {
       const [za, zb] = [z0 + i * dz + dz * 0.1, z0 + (i + 1) * dz - dz * 0.1];
@@ -91,18 +89,14 @@ export const createScreen = (at: Vec3, w: number, h: number): Screen => {
         [x, ya, zb],
       ];
       for (const k of [0, 2, 1, 0, 3, 2]) {
-        const [px, pz] = turn(q[k][0], q[k][2]);
-        o.push(px, q[k][1], pz, ...n, rgb[0], rgb[1], -2, rgb[2]);
+        o.push(...q[k], ...n, rgb[0], rgb[1], -2, rgb[2]);
       }
     }
   };
   return {
     draw(o, eye, phase, left, t) {
       // Not from afar, nor from behind its glass.
-      if (
-        Math.hypot(wx - eye[0], at[1] - eye[1], wz - eye[2]) > FAR ||
-        plan(eye[0], eye[2])[0] > x
-      ) {
+      if (Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]) > FAR || eye[0] > x) {
         return;
       }
       if (phase === PHASE.READY) {

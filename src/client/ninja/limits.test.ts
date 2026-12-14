@@ -13,7 +13,7 @@ import { loadClasses } from '../classes/kit';
 import { measure } from '../pose/report/angles';
 import { HUMAN } from '../pose/report/data';
 import { judge } from '../pose/report/limits';
-import { rest, solve } from '../rig';
+import { JOINT, rest, solve } from '../rig';
 import { loadWeapons } from '../weapons/kit';
 import { archer } from './pose';
 
@@ -33,7 +33,7 @@ beforeAll(async () => {
 });
 
 /** The ninja's own-view body, the yumi drawn `charge` ticks and held there, aimed `deg` up. */
-const own = (charge: number, deg: number) => {
+const ownAt = (charge: number, deg: number) => {
   const world = build(ROOFTOPS);
   const p = spawn(1, world, 0, 0, KITS[ROLE.NINJA]);
   Object.assign(p, { x: 21, y: 10, z: 75.5, yaw: 0, fists: false, blade: false, wield: false });
@@ -51,13 +51,20 @@ const own = (charge: number, deg: number) => {
   const head = body.head();
   const eye: [number, number, number] = [p.x + head[0], p.y + 1.6 + head[1], p.z + head[2]];
   body.draw([], eye, p.yaw, p.pitch, 0, [0.8, 0.2, 0.2]);
-  return body.pose(eye, p.yaw, p.pitch)!;
+  return { s: body.pose(eye, p.yaw, p.pitch)!, eye };
 };
+const own = (charge: number, deg: number) => ownAt(charge, deg).s;
 
 describe('the yumi draw within human range', () => {
   it.each(PITCHES)('keeps the own view in range through the draw aimed %i degrees up', deg => {
     for (const charge of [10, 20, 30, 45, CHARGE_TICKS]) {
       expect(outOf(own(charge, deg) as never), `charge ${charge}`).toEqual([]);
+    }
+  });
+
+  it('keeps the draw arm in range early in the raise, aimed level', () => {
+    for (let charge = 0; charge <= 8; charge++) {
+      expect(outOf(own(charge, 0) as never), `charge ${charge}`).toEqual([]);
     }
   });
 
@@ -71,6 +78,27 @@ describe('the yumi draw within human range', () => {
       }
     },
   );
+});
+
+describe('the string hand at rest in the own view', () => {
+  // The user, 2026-12-14: no need to see the hand that takes the arrow. With an arrow nocked and
+  // the aim level, the right hand and elbow are behind the eye or more than 35 degrees below the
+  // look (half the 70 degree vertical field is 35: below it they are out of the picture).
+  it('keeps the right hand and elbow out of the view', () => {
+    const { s, eye } = ownAt(0, 0);
+    for (const [name, j] of [
+      ['hand', JOINT.HAND_R],
+      ['elbow', JOINT.ARM_R + 1],
+    ] as const) {
+      // Yaw 0 faces -z: forward is -z, right is +x.
+      const d = [s.pos[j][0] - eye[0], s.pos[j][1] - eye[1], eye[2] - s.pos[j][2]];
+      const below = (Math.atan2(-d[1], Math.max(d[2], 1e-6)) * 180) / Math.PI;
+      expect(
+        d[2] <= 0 || below > 35,
+        `${name} ${d.map(v => v.toFixed(2))} below ${below.toFixed(0)}`,
+      ).toBe(true);
+    }
+  });
 });
 
 describe('the yumi draw cycle in the own view', () => {

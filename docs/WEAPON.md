@@ -1405,7 +1405,11 @@ bow and the Hunter's harpoon one-shot kills that sever what they hit.
   more than the 4 of held FIRE (before: 8.2 and 8.6).
 - Bow (`src/shared/ninja/constants.ts`): every arrow, tap, half or full draw, takes `Infinity`
   (`ARROW_HP`): harm() lets it through any armour, super armour, double damage or class share,
-  so any foe goes down. The draw still sets the arrow's speed. `ARROW_RANGE` 250 m (120 before).
+  so any foe goes down. The draw still sets the arrow's speed
+  (`ARROW_SPEED`): 55, 90 and 130 m/s since 2026-12-14 (70, 110 and 160 before). It falls on the
+  way (`loft()`, `plasma.ts`): `ARROW_FALL` of the map's gravity, 9.8 m/s², half that on the moon.
+  At full draw it is 0.7 m lower at 50 m and 2.9 m at 100 m. The bots aim above by as much.
+  `ARROW_RANGE` 300 m since the same day (250 before, 120 until 2026-12-10).
 - Harpoon: `HARPOON_HP` `Infinity` (99 before), `HARPOON_RANGE` 250 m (90 before).
 - Severing (`pieceOf()` in `src/shared/survival/limbs.ts`, called from `room/shots.ts`): an arrow
   or a harpoon that puts a foe down sets `PlayerState.lost` to the head or the limb it hit, as a

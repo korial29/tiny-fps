@@ -348,7 +348,8 @@ describe('the ninja’s weapons through the room', () => {
     const c = duel();
     c.send(0);
     c.send(FIRE, CHARGE_TICKS + 1);
-    c.send(0, 10);
+    // 12 m at 130 m/s, with room to spare.
+    c.send(0, 20);
     expect(c.foe.down).toBeGreaterThan(0);
     expect(HP_MAX).toBe(c.hp);
   });

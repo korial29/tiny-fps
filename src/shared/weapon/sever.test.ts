@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { duo } from '../../../test/teams';
 import { CHARGE_TAP, CHARGE_TICKS, HARPOON_RANGE } from '../constants/guns';
 import { SUPER_ARMOR } from '../constants/health';
-import { PLAYER_R } from '../constants/core';
+import { GRAVITY, PLAYER_R } from '../constants/core';
 import { KITS, ROLE } from '../kit';
-import { ARROWS, ARROW_RANGE } from '../ninja/constants';
+import { ARROWS, ARROW_FALL, ARROW_RANGE, ARROW_SPEED } from '../ninja/constants';
 import { STILL, eyeHeight, heightOf } from '../physics';
 import { decodeSnapshot } from '../protocol/decode';
 import { encodeInput } from '../protocol/input';
@@ -99,8 +99,11 @@ const SPOTS = [
   ['the left leg', 0.3, -0.35, LIMB.LEG_L],
 ] as const;
 
-/** Draws the bow `draw` ticks at the look, looses, and lets the arrow fly. */
-const loose = (m: ReturnType<typeof duel>, draw: number, look = aim(m.foe, 0.65)) => {
+/** Draws the bow `draw` ticks at the look, raised by the arrow's fall over FAR, looses, and lets the arrow fly. */
+const loose = (m: ReturnType<typeof duel>, draw: number, spot = aim(m.foe, 0.65)) => {
+  const v = ARROW_SPEED[draw > CHARGE_TICKS ? 2 : draw > CHARGE_TAP ? 1 : 0];
+  const fall = (GRAVITY * ARROW_FALL * FAR) / (2 * v ** 2);
+  const look = { ...spot, pitch: spot.pitch + fall };
   m.hold(1, 0, look);
   m.hold(draw, FIRE, look);
   m.hold(60, 0, look);
@@ -133,8 +136,8 @@ describe('the bow and the harpoon put any foe down in one hit (the user, 2026-12
     }
   });
 
-  it('reaches 250 m, both', () => {
-    expect([ARROW_RANGE, HARPOON_RANGE]).toEqual([250, 250]);
+  it('reaches 300 m with the bow, 250 m with the harpoon', () => {
+    expect([ARROW_RANGE, HARPOON_RANGE]).toEqual([300, 250]);
   });
 });
 

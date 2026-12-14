@@ -20,6 +20,7 @@ import type { Kit } from '../kit';
 import { anchor } from '../ninja/grapple';
 import { reaping } from '../ninja/hook';
 import {
+  ARROW_FALL,
   ARROW_SPEED,
   FLIGHT,
   HOOK_AWAY,
@@ -71,6 +72,10 @@ export interface Arm {
   far: number;
   /** Its flight's speed, m/s, for the lead; 0 for what strikes at once. */
   speed: number;
+  /** Its speed at `d` metres, when it depends on it (the bow's draw). */
+  paceAt?: (d: number) => number;
+  /** How hard what it shoots falls, a share of the map's gravity: the look goes up by it all along. */
+  falls?: number;
   /** Whether it has been found and has something to fire at `d` metres. */
   has: (p: PlayerState, d: number) => boolean;
   /** What its SPECIAL or its wind-up lobs leaves at this speed, m/s: the look goes up by its fall. */
@@ -108,6 +113,8 @@ const BOW: Arm = {
   near: 15,
   far: 35,
   speed: ARROW_SPEED[1],
+  paceAt: d => ARROW_SPEED[d > FULL_DRAW ? 2 : 1],
+  falls: ARROW_FALL,
   has: p => p.ammo > 0,
   // Drawn while it aims, let go once it is on him.
   pull: ({ p, d, ready }) =>

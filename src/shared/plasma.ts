@@ -39,7 +39,7 @@ import {
   PELLET_R,
   PELLET_SPEED,
 } from './flak/constants';
-import { FLIGHT, SMOKE, ninjaKind } from './ninja/constants';
+import { ARROW_FALL, FLIGHT, SMOKE, ninjaKind } from './ninja/constants';
 import { BOUNCER, ROCKET, ROCKET_R, ROCKET_SPEED } from './rocket/constants';
 import { fanOf } from './ninja/throw';
 import { eyeHeight, gravity } from './physics';
@@ -86,7 +86,7 @@ export const drift = (n: number, by: number): [number, number] => [
  * power 0 and RIFLE_RANGE to go. A shot fired fast leaves off the look by `stray` (gun/spread.ts).
  */
 export const launch = (p: PlayerState, team = 0, harpoon = false): Flying => {
-  // The ninja's thrown blades, arrows and darts (gun.ts sets their kind in `power`) go straight.
+  // The ninja's thrown blades, arrows and darts (gun.ts sets their kind in `power`) do not stray.
   const own = ninjaKind(p.power);
   const [dy, dp] = p.stray && !own ? drift(p.shots, p.stray) : [0, 0];
   const [yaw, pitch] = [p.yaw + dy + fanOf(p), p.pitch + dp];
@@ -269,22 +269,37 @@ export const lobbed = (p: PlayerState): boolean => !p.wield && (p.lob ?? 0) > NA
 /** Whether the shot `p` has just thrown is a ninja's explosive bomb: `power` is not on the wire, so for the step that throws alone. */
 export const bombed = (p: PlayerState): boolean => !p.wield && p.power === NADE;
 
+/** Bends the flight `b`, going at `v0` m/s, by a tick of the fall `g` (m/s²), and flies it on that tick (fly()). Float32. */
+const curve = (
+  w: World,
+  b: Flying,
+  v0: number,
+  g: number,
+  foes: PlayerState[],
+): PlayerState | undefined => {
+  const f = Math.fround;
+  const [vx, vy, vz] = [b.dx * v0, b.dy * v0 - g / TICK_HZ, b.dz * v0];
+  const v = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
+  [b.dx, b.dy, b.dz, b.v] = [f(vx / v), f(vy / v), f(vz / v), f(v)];
+  const hit = fly(w, b, b.v / TICK_HZ, foes);
+  [b.x, b.y, b.z, b.left] = [f(b.x), f(b.y), f(b.z), f(b.left)];
+  return hit;
+};
+
+/**
+ * One tick of the ninja's arrow `b` (the user, 2026-12-14: its flight curves): it leaves at its
+ * draw's speed and falls ARROW_FALL of the map's gravity, its head along its way.
+ */
+export const loft = (w: World, b: Flying, foes: PlayerState[]): PlayerState | undefined =>
+  curve(w, b, b.v ?? speedOf(b), gravity(w) * ARROW_FALL, foes);
+
 /**
  * One tick of the grenade `b`: the map's gravity bends its flight (not a missile's), then it flies on as a ball
  * (fly()) and bursts on the first brush or foe, or at the end of its range. Float32, so the
  * shooter's client flies the same one.
  */
 export const toss = (w: World, b: Flying, foes: PlayerState[]): PlayerState | undefined => {
-  const f = Math.fround;
-  const [vx, vy, vz] = [
-    b.dx * b.v!,
-    b.dy * b.v! - (b.missile ? 0 : gravity(w)) / TICK_HZ,
-    b.dz * b.v!,
-  ];
-  const v = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
-  [b.dx, b.dy, b.dz, b.v] = [f(vx / v), f(vy / v), f(vz / v), f(v)];
-  const hit = fly(w, b, b.v / TICK_HZ, foes);
-  [b.x, b.y, b.z, b.left] = [f(b.x), f(b.y), f(b.z), f(b.left)];
+  const hit = curve(w, b, b.v!, b.missile ? 0 : gravity(w), foes);
   b.burst ||= b.left <= 0;
   return hit;
 };

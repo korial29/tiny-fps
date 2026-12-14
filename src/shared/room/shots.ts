@@ -28,12 +28,11 @@ import { rocketOf } from '../rocket/shells';
 import { CHEST, fends, limbOf, roll } from '../blade';
 import { felled } from '../gun';
 import { eyeHeight, heightOf, stumble } from '../physics';
-import { PLASMA_LAG, fly, launch, stepOf, toss } from '../plasma';
+import { PLASMA_LAG, fly, launch, loft, stepOf, toss } from '../plasma';
 import type { Flying } from '../plasma';
 import { FRAG } from '../protocol/text';
 import {
-  ARROW,
-  ARROW_FULL,
+  arrowKind,
   HOOK,
   HOOKED,
   HOOK_BACK,
@@ -53,7 +52,8 @@ export const shooting = {
    * A shot of `p` went off at the view tick `view`: its ball (or the arc `b` of an ARC cut) starts
    * where `p` saw it start, flown on by his lag (the view tick to now, at most PLASMA_LAG ticks)
    * against the others as they are now. Past PLASMA_MAX balls in flight, the oldest bursts. A
-   * grenade (lob()) is flown on the same way, a tick of its arc at a time, and the rocket launcher's.
+   * grenade (lob()) is flown on the same way, a tick of its arc at a time, and the rocket launcher's and
+   * the ninja's arrows.
    */
   shoot(this: Room, p: Player, view = 0, b?: Flying): void {
     // The Hunter's gun shoots his harpoon, his pistol (`sided`) plasma as the marine's.
@@ -62,7 +62,7 @@ export const shooting = {
     const lag = (this.ticks - view + 0x10000) % 0x10000;
     this.balls.push(b);
     const ticks = Math.min(lag < 0x8000 ? lag : 0, PLASMA_LAG);
-    if (b.power === NADE || rocketOf(b)) {
+    if (b.power === NADE || rocketOf(b) || arrowKind(b.power)) {
       for (let k = 0; k < ticks && !b.burst; k++) {
         this.fly(b, 0);
       }
@@ -162,7 +162,10 @@ export const shooting = {
     }
     // A flak shard bounces off the brushes (flak/bounce.ts); the rest burst on the first.
     const bodies = foes.map(f => f.state);
-    const hit = (b.power === FLAK_SHARD ? ricochet : fly)(this.world, b, m, bodies);
+    // An arrow falls as it flies: a tick of its curve whatever `m`.
+    const hit = arrowKind(b.power)
+      ? loft(this.world, b, bodies)
+      : (b.power === FLAK_SHARD ? ricochet : fly)(this.world, b, m, bodies);
     const turnDiskBack = () => {
       if (b.power === DISK && (b.burst || b.left <= 0)) {
         b.returning = true;
@@ -223,7 +226,7 @@ export const shooting = {
     // (`rips`) takes them all and the head (shred(), the user 2026-11-29); his disc does not. An
     // arrow or a harpoon severs the head or the limb it hit, nothing at the torso, on any class
     // (pieceOf(), the user 2026-12-10: the harpoon shredded before).
-    const severs = b.power === HARPOON || (b.power! >= ARROW && b.power! <= ARROW_FULL);
+    const severs = b.power === HARPOON || arrowKind(b.power);
     const gun = (hp: number, back = b.back, rips = false, how: number = FRAG.GUN) => {
       // A zombie shot in the head goes down at once, the crawler on it with it (the user, 2026-12-12).
       // Rising from the ground, its head is the top of its crouching man's body (tallOf()).

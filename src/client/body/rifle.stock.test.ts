@@ -21,10 +21,10 @@ const armed: Partial<PlayerState> = { x: 16, y: 26, z: 236, rifled: true, rifle:
 /** The butt is out of the shoulder, where the aim presses it, between these frames: later looking down, the rifle nearer the chest. */
 const [OUT, BACK] = [14, 70];
 
-/** Every second tick of the reload is measured: the arm moves a hair between two, and drawing the body costs 20 to 40 ms a tick (2026-12-14). */
-const EVERY = 2;
+/** The held range (ticks OUT to BACK) is measured every HELD-th tick, the rest every tick: drawing the body costs 20 to 40 ms a tick. Against every tick on the four cases (2026-12-14), the least gap of each asserted part in the held range moves by 1.7 mm at most (forearm 2, looking up: 8.2 to 9.9 mm, room 8.2 mm) and the upper arm by 1.0 mm (looking down: 4.2 to 5.2 mm, room 4.2 mm); the other ranges do not move. */
+const HELD = 4;
 
-/** The gaps of every second tick of the reload as drawn for a look at `pitch`, the aim before it first; the ticks in between are updated, not drawn (`undefined`). */
+/** The gaps of the ticks of the reload but those held as drawn for a look at `pitch`, the aim before it first; the ticks in between are updated, not drawn (`undefined`). */
 const played = (pitch: number, woman: number): (Gaps | undefined)[] => {
   const body = createBody(world);
   body.wear(woman);
@@ -32,7 +32,8 @@ const played = (pitch: number, woman: number): (Gaps | undefined)[] => {
   watch(p, 90, body);
   const frame = (reload: number) => {
     body.update({ ...p, reload }, DT);
-    if (reload > 0 && (RIFLE_RELOAD - reload) % EVERY) {
+    const tick = RIFLE_RELOAD - reload;
+    if (tick > OUT && tick < BACK && (tick - OUT) % HELD) {
       return undefined;
     }
     const out: number[] = [];

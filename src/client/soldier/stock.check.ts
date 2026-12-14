@@ -16,18 +16,23 @@ const [OUT, BACK] = [12, 82];
 export const GRAZE = [0.0015, 0.0045];
 
 /**
- * Every second tick of the reload is measured, drawn and all, and the aim before it (frame -1): a tick
- * is 17 ms, the arm moves a hair between two, and the least gap of each range moves by 0.3 mm at most
- * (measured on the seven cases, 2026-12-14). Every tick costs 20 to 40 ms of drawing the body.
+ * The held range (frames OUT to BACK) is measured every HELD-th tick, the aim and every other tick of
+ * the reload all of them: a tick costs 20 to 40 ms of drawing the body. Measured on the nine cases
+ * against every tick (2026-12-14): no range measured on every tick moves; in the held range only the
+ * left arm's least gap changes, 7.0 to 8.7 mm (room: the test asks for more than 0), as it drops past
+ * REACH (1 cm) and is no longer reported; the asserted parts stay as they were.
  */
-const EVERY = 2;
+const HELD = 4;
 
-/** Every second frame of the reload, the aim before and after it included: the least gap of each part over `from` to `to`. */
+/** Whether the frame is measured. */
+const measured = (frame: number) => frame <= OUT || frame >= BACK || (frame - OUT) % HELD == 0;
+
+/** Every frame of the reload but those held, the aim before and after it included: the least gap of each part over `from` to `to`. */
 const least = (o: Partial<PlayerState>, role: number, build: number, armored = true) => {
   const all: [number, Gaps][] = [];
   const look = { role, body: build, tone: 0, hair: 0 } as Parameters<typeof reloading>[1];
   reloading(o, look, build, (r, frame) => {
-    if (frame < 0 || frame % EVERY == 0) {
+    if (measured(frame)) {
       all.push([frame, gaps(r, role == ROLE.ASTRONAUT, armored)]);
     }
   });
@@ -53,7 +58,7 @@ export const stockCases = (cases: Case[]) =>
       'touches neither arm, nor the chest, nor the head: %s',
       (_, o, role, build, armored, graze = GRAZE[0]) => {
         const gap = least(o, role, build, armored);
-        // Every second frame: the aim (-1), up into the cradle, held, and back into the shoulder.
+        // The aim (-1), up into the cradle, held, and back into the shoulder.
         for (const part of ['chest', 'head', 'left arm', 'left hand']) {
           expect(gap([part], -1, 106), part).toBeGreaterThan(0);
         }

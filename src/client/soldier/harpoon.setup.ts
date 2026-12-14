@@ -39,6 +39,10 @@ export interface Frame {
   wrist: Vec3;
   fore: Quat;
   on: Vec3;
+  /** How open his elbow is (degrees, 180 straight). */
+  open: number;
+  /** How far his hand is twisted about his forearm (degrees). */
+  wrung: number;
 }
 
 /** A varying time step: 144 Hz to 30 Hz. */
@@ -85,6 +89,25 @@ const through = (
 /** `v` along the axes `to`. */
 const along = (to: Vec3[], v: Vec3): Vec3 => [dot(v, to[0]), dot(v, to[1]), dot(v, to[2])];
 
+const DEG = 180 / Math.PI;
+
+/** How open the left elbow is, and how far the hand is twisted about the forearm. */
+const bends = (pos: Vec3[], rot: Quat[]) => {
+  const [up, down] = [J.ARM_L, J.HAND_L].map(j => sub(pos[j], pos[J.FOREARM_L]));
+  const hand = turn(rot[J.HAND_L], [0, 0, 1]);
+  const [x, , z] = (
+    [
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ] as Vec3[]
+  ).map(a => dot(hand, turn(rot[J.FOREARM_L], a)));
+  return {
+    open: DEG * Math.acos(dot(up, down) / (Math.hypot(...up) * Math.hypot(...down))),
+    wrung: DEG * Math.atan2(x, z),
+  };
+};
+
 /** The move as another player sees it. The classes' chunk must be in. */
 export const seen = (play: Play, step: (i: number) => number): Frame[] => {
   const book = new Map<number, Runner>();
@@ -105,6 +128,7 @@ export const seen = (play: Play, step: (i: number) => number): Frame[] => {
       wrist: from(J.HAND_L),
       fore: [...s.rot[J.FOREARM_L]],
       on,
+      ...bends(pos, s.rot),
     });
   });
   return out;
@@ -134,6 +158,7 @@ export const own = (play: Play, step: (i: number) => number, from = 1.5): Frame[
       wrist: see(J.HAND_L),
       fore: [...s.rot[J.FOREARM_L]],
       on,
+      ...bends(s.pos, s.rot),
     });
   });
   return out;
@@ -159,3 +184,9 @@ export const worst = (f: Frame[], joint: 'elbow' | 'wrist') => {
 /** The farthest the left hand goes on the harpoon from where it is at first (metres). */
 export const slid = (f: Frame[]): number =>
   Math.max(...f.map(x => Math.hypot(...sub(x.on, f[0].on))));
+
+/** How far a figure of the arm ranges over the move. */
+export const range = (f: Frame[], of: (x: Frame) => number): number => {
+  const all = f.map(of);
+  return Math.max(...all) - Math.min(...all);
+};

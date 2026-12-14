@@ -15,13 +15,28 @@ const [OUT, BACK] = [12, 82];
 /** The sleeve 5 to 7 cm from the wrist may brush the stock this much, metres: standing level, or looking up, down and running. It went in by 33 mm. */
 export const GRAZE = [0.0015, 0.0045];
 
-/** Every frame of the reload, the aim before and after it included: the least gap of each part over `from` to `to`. */
+/**
+ * The held range (frames OUT to BACK) is measured every HELD-th tick, the aim and every other tick of
+ * the reload all of them: a tick costs 20 to 40 ms of drawing the body. Measured on the nine cases
+ * against every tick (2026-12-14): no range measured on every tick moves; in the held range the
+ * forearm's least gap, the tightest asserted there, stays as it was (frame 64, which is measured). Only
+ * the left arm's and the left hand's move, with 6.4 mm of room or more where the test asks for more
+ * than 0: by 1.5 mm, or past REACH (1 cm), where they are no longer reported.
+ */
+const HELD = 4;
+
+/** Whether the frame is measured. */
+const measured = (frame: number) => frame <= OUT || frame >= BACK || (frame - OUT) % HELD == 0;
+
+/** Every frame of the reload but those held, the aim before and after it included: the least gap of each part over `from` to `to`. */
 const least = (o: Partial<PlayerState>, role: number, build: number, armored = true) => {
   const all: [number, Gaps][] = [];
   const look = { role, body: build, tone: 0, hair: 0 } as Parameters<typeof reloading>[1];
-  reloading(o, look, build, (r, frame) =>
-    all.push([frame, gaps(r, role == ROLE.ASTRONAUT, armored)]),
-  );
+  reloading(o, look, build, (r, frame) => {
+    if (measured(frame)) {
+      all.push([frame, gaps(r, role == ROLE.ASTRONAUT, armored)]);
+    }
+  });
   return (parts: string[], from: number, to: number) =>
     Math.min(
       ...all
@@ -44,7 +59,7 @@ export const stockCases = (cases: Case[]) =>
       'touches neither arm, nor the chest, nor the head: %s',
       (_, o, role, build, armored, graze = GRAZE[0]) => {
         const gap = least(o, role, build, armored);
-        // Every frame: the aim (-1), up into the cradle, held, and back into the shoulder.
+        // The aim (-1), up into the cradle, held, and back into the shoulder.
         for (const part of ['chest', 'head', 'left arm', 'left hand']) {
           expect(gap([part], -1, 106), part).toBeGreaterThan(0);
         }
@@ -61,6 +76,5 @@ export const stockCases = (cases: Case[]) =>
           expect(gap(FOREARM, from, to), `by the wrist, ${from} to ${to}`).toBeGreaterThan(-graze);
         }
       },
-      180000,
     );
   });

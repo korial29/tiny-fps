@@ -18,9 +18,10 @@ export const GRAZE = [0.0015, 0.0045];
 /**
  * The held range (frames OUT to BACK) is measured every HELD-th tick, the aim and every other tick of
  * the reload all of them: a tick costs 20 to 40 ms of drawing the body. Measured on the nine cases
- * against every tick (2026-12-14): no range measured on every tick moves; in the held range only the
- * left arm's least gap changes, 7.0 to 8.7 mm (room: the test asks for more than 0), as it drops past
- * REACH (1 cm) and is no longer reported; the asserted parts stay as they were.
+ * against every tick (2026-12-14): no range measured on every tick moves; in the held range the
+ * forearm's least gap, the tightest asserted there, stays as it was (frame 64, which is measured). Only
+ * the left arm's and the left hand's move, with 6.4 mm of room or more where the test asks for more
+ * than 0: by 1.5 mm, or past REACH (1 cm), where they are no longer reported.
  */
 const HELD = 4;
 

@@ -112,14 +112,11 @@ const walk = (p: PlayerState, x: number, z: number): Intent | undefined =>
         pitch: 0,
       };
 
-/** Where its feet press the button from: in front of the console's west side, or of its `front`. */
-const spot = ({ post: [lo, hi], front }: StationDef): [number, number] =>
-  front
-    ? [
-        (lo[0] + hi[0]) / 2 + front[0] * ((hi[0] - lo[0]) / 2 + 0.6),
-        (lo[2] + hi[2]) / 2 + front[1] * ((hi[2] - lo[2]) / 2 + 0.6),
-      ]
-    : [lo[0] - 0.6, (lo[2] + hi[2]) / 2];
+/** Where its feet press the button from: in front of the console's west side. */
+const spot = ({ post: [lo, hi] }: StationDef): [number, number] => [
+  lo[0] - 0.6,
+  (lo[2] + hi[2]) / 2,
+];
 
 /**
  * A flight's points from where the ship `r` is. Up: in front of the team's mouth, then over the deck
@@ -233,10 +230,9 @@ export class Sortie {
     }
     const [px, pz] = spot(def);
     if (reaches(def, p)) {
-      const [fx, fz] = def.front ?? [-1, 0];
       return {
         keys: go === 'press' ? press : 0,
-        yaw: toward(p.x, p.z, px - fx, pz - fz),
+        yaw: toward(p.x, p.z, px + 1, pz),
         pitch: 0,
       };
     }

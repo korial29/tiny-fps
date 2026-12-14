@@ -36,12 +36,12 @@ describe('the forest and the bunker, walked (the user, 2026-11-29)', () => {
       ).toBeLessThan(0.5);
       expect(leg(s, E, 'x', mid(p4[0], p4[2]))).toBeGreaterThan(mid(p4[0], p4[2]) - 0.5);
       expect(Math.abs(leg(s, red ? S : N, 'z', ZED / 2) - ZED / 2)).toBeLessThan(0.5);
-      // Round to the top of the stair, on the centre line between the hatch's leaves, and down it
-      // toward red's side to the console.
-      expect(Math.abs(leg(s, E, 'x', BUNKER.AXIS) - BUNKER.AXIS)).toBeLessThan(0.5);
+      // At the top of the stair, whichever side the path came from: one turn toward the volcano,
+      // and straight down it to the console (the user, 2026-12-14).
+      expect(s.p.x).toBeLessThan(BUNKER.HATCH[0]);
       // Stops at the console's foot: run into, it is vaulted onto (2026-12-08).
       for (let k = 0; k < 900 && !reaches(BEACH.station!, s.p); k++) {
-        s.step(KEY.FORWARD, N);
+        s.step(KEY.FORWARD, E);
       }
       expect(s.p.y).toBeLessThan(BUNKER.FLOOR);
       expect(reaches(BEACH.station!, s.p)).toBe(true);

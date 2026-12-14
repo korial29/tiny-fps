@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { palette, MAX_TINTS } from '../../client/render';
-import { BEACH, BUNKER, FOOT, HULL, LAYOUT, PROPS, HEARTH, ROCKS, ZED } from '../beach';
+import { BEACH, HULL, LAYOUT, PROPS, HEARTH, ROCKS, ZED } from '../beach';
 import { TEAM_TINT } from '../map';
 import { MAPS } from '../maps';
 import { ground } from '../relief';
@@ -98,26 +98,13 @@ describe('LANDFALL', () => {
 });
 
 describe('LANDFALL, symmetry', () => {
-  it('has a mirror twin for every brush across the line z = 125, the blue accents for the red, but the bunker under the ground', () => {
+  it('has a mirror twin for every brush across the line z = 125, the blue accents for the red', () => {
     const red = brushes.filter(b => b.tint === TEAM_TINT[0]);
     const blue = brushes.filter(b => b.tint === TEAM_TINT[1]);
     expect(red.length).toBeGreaterThanOrEqual(3);
     expect(red.length).toBe(blue.length);
     expect(red.every(b => b.min[2] > MID + 15)).toBe(true);
-    // The bunker goes down from the centre line into red's half (the user, 2026-11-30): its
-    // brushes, in the relief's hole and under the ground, have no twin. The forest's solid over
-    // it has.
-    const sunk = (b: (typeof brushes)[number]) =>
-      b.min[0] >= FOOT[0] &&
-      b.max[0] <= FOOT[2] &&
-      b.min[2] >= FOOT[1] &&
-      b.max[2] <= FOOT[3] &&
-      b.max[1] <= BUNKER.ROOF;
-    expect(brushes.filter(sunk).length).toBeGreaterThan(20);
     for (const [i, b] of brushes.entries()) {
-      if (sunk(b)) {
-        continue;
-      }
       const t = twin(b);
       expect(
         brushes.some(o => same(o, t) && tinted(o, b)),

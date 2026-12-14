@@ -51,10 +51,12 @@ describe('the dead man at the console', () => {
   });
 });
 
-describe('the bunker turned the way its hatch opens', () => {
-  it('has the console used from the red side and a 24-step stair', () => {
-    expect(BEACH.station?.front?.[0]).toBeCloseTo(0);
-    expect(BEACH.station?.front?.[1]).toBeCloseTo(-1);
+describe("the bunker's stair toward the volcano (the user, 2026-12-14)", () => {
+  it('goes down east on the centre line to the console, in 24 steps', () => {
+    const { hatch, post } = BEACH.station!;
+    expect(hatch![1] + hatch![3]).toBe(ZED);
+    expect(post[0][0]).toBeGreaterThan(hatch![2]);
+    expect(post[0][2] + post[1][2]).toBe(ZED);
     expect(BUNKER.STEPS).toBe(24);
   });
 });

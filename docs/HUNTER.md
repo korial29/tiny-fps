@@ -334,4 +334,9 @@ the first-person view and the other classes did not.
   at the shot by `r.aim`, the right hand on the grip and the left palm up under its body. Both hands
   stay on it while he runs and sprints (`shafted()` in `src/client/soldier/harpoon.ts`, solved on his
   own bones with `hunterPose()`). It is drawn at his own hand, not at the runner's smaller arm.
+  The left hand goes to the harpoon where the right hand really has it, and both arms are laid from
+  one fixed pose, not from the empty arms' swing under the hold, which rolled them. The hold's pace,
+  phase and aim are eased (`shaftOf()`). In his own view the left elbow keeps its bend
+  (`HARPOON_LOCK`) and the forearm never turns over (`unwrung()`); `soldier/harpoon.test.ts` holds
+  both (issue #797).
 - Not yet looked at: the aimed pose and the reload (the left hand leaving for the pouch).

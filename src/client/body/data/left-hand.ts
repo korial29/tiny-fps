@@ -33,6 +33,12 @@ export const LEFT_POLE: Vec3 = [-0.5, -1, -0.35];
 export const ON = 0.002;
 /** How closed the Hunter's left hand is round his harpoon's fore-grip, and the hand round the new battery. */
 export const HARPOON_CURL = 0.9;
+/**
+ * How straight that arm may get on the harpoon (wield()'s `lock`): past it the shoulder comes after
+ * the hand. At LOCK a walk took it straight and bent again at each stride, and an arm nearly straight
+ * throws its elbow out over 1 cm in a frame as it bends.
+ */
+export const HARPOON_LOCK = 0.92;
 export const BATTERY_CURL = 0.9;
 /** The rail gun's capsule: the shares of a swap the hand is on it from and to, fading in and out. */
 export const RAIL_ON = [0.34, 0.46];

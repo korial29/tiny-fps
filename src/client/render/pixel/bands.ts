@@ -40,6 +40,7 @@ import {
   BAND_SHADOW,
   CAUSTIC_STEP,
   DEPTH_STEPS,
+  DEPTH_WOBBLE,
   GLOW_STEPS,
   FILL,
   FILL_BANDS,
@@ -123,8 +124,9 @@ export const smokeGrey = (l: number) =>
 export const glowStep = (x: number) =>
   2 ** (Math.floor(Math.log2(Math.max(x, 1e-4)) * GLOW_STEPS + 0.5) / GLOW_STEPS);
 
-/** The sea's depth d (metres) in DEPTH_STEPS steps of its root, as DEPTH_BANDS. */
-export const depthStep = (d: number) => (Math.ceil(Math.sqrt(d) * DEPTH_STEPS) / DEPTH_STEPS) ** 2;
+/** The sea's depth d (metres) in DEPTH_STEPS steps of its root, as DEPTH_BANDS, the bed's noise less its mean `n` (-0.75 to 0.75). */
+export const depthStep = (d: number, n = 0) =>
+  (Math.max(Math.ceil(Math.sqrt(d) * DEPTH_STEPS + DEPTH_WOBBLE * n), 1) / DEPTH_STEPS) ** 2;
 
 /** The sky's bands on the map `def`: SKY_STEPS by its scenery. */
 export const skyOf = (def: Pick<WorldDef, 'scenery'>) => SKY_STEPS[def.scenery ?? 'city'] ?? 0;
@@ -222,9 +224,11 @@ const SMOKE_BANDS = `a=pxs(a,${f(SMOKE_BODY)});c=pxg(c);
 /**
  * At PIXEL_DEPTH: the sea's depth d in DEPTH_STEPS steps of its root, each rounded up: rounded to
  * the nearest, the first few centimetres fell to 0 and drew the gently sloping shallows as a large
- * flat triangle of bare sand (the user, 2026-12-15); a step up, they are tinted as the next band.
+ * flat triangle of bare sand (the user, 2026-12-15); a step up, they are tinted as the next band,
+ * the first at least. Before the rounding the bed's noise (two octaves of vn() over q, its mean
+ * taken off) moves the root by up to DEPTH_WOBBLE of a band, so the edges wind as contours.
  */
-const DEPTH_BANDS = `d=pow(ceil(sqrt(d)*${DEPTH_STEPS}.)/${DEPTH_STEPS}.,2.);
+const DEPTH_BANDS = `d=pow(max(ceil(sqrt(d)*${DEPTH_STEPS}.+${f(DEPTH_WOBBLE)}*(vn(q*.45)+.5*vn(q*1.3)-.75)),1.)/${DEPTH_STEPS}.,2.);
 `;
 
 /**

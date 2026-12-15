@@ -100,6 +100,12 @@ export const SEA_STEPS = 8;
  */
 export const DEPTH_STEPS = 4;
 /**
+ * How far (in bands) the bed's noise moves the sea's depth bands' edges (bands.ts DEPTH_BANDS): the
+ * depth is linear across the shore's large triangles, and its bands' edges were long straight
+ * diagonals (the user, 2026-12-15); moved, they wind as contours on the bed.
+ */
+export const DEPTH_WOBBLE = 0.9;
+/**
  * The caustics on the bed under it (landfall/water.ts GRAIN's lc, 0 to 0.44) floored to steps of
  * CAUSTIC_STEP: flat lines of light rather than a fine shimmer.
  */

@@ -180,7 +180,7 @@ describe('the bands in the twins', () => {
     expect(b).toContain('fz=pxf(fz);');
     expect(b.indexOf('fz=pxf(fz);')).toBeLessThan(b.indexOf('if(Z>1.5)'));
     // The depth stepped after the foam took the true one, before the water's tints read it.
-    const dq = b.indexOf('d=pow(ceil(sqrt(d)*');
+    const dq = b.indexOf('d=pow(max(ceil(sqrt(d)*');
     expect(dq).toBeGreaterThan(b.indexOf('fo=min(fo,1.)'));
     expect(dq).toBeLessThan(b.indexOf('vec3 tr=exp('));
   });
@@ -188,7 +188,14 @@ describe('the bands in the twins', () => {
   it('tints the shallowest water as a band of its own, never as bare sand', () => {
     // A centimetre deep is drawn as the first step, not as none; the bands rise with the depth.
     expect(depthStep(0.01)).toBe(1 / DEPTH_STEPS ** 2);
-    expect(depthStep(0)).toBe(0);
+    expect(depthStep(0, -0.75)).toBe(1 / DEPTH_STEPS ** 2);
+    // The bed's noise moves the edges by most of a band either way: mid-band, a band up or down.
+    const mid = (1.5 / DEPTH_STEPS) ** 2;
+    expect(depthStep(mid, 0.75)).toBe((3 / DEPTH_STEPS) ** 2);
+    expect(depthStep(mid, -0.75)).toBe((1 / DEPTH_STEPS) ** 2);
+    expect(
+      depthStep(mid, -0.75) < depthStep(mid, 0) && depthStep(mid, 0) < depthStep(mid, 0.75),
+    ).toBe(true);
     const s = [0.01, 0.1, 0.3, 0.6, 1.2].map(depthStep);
     expect(s.every((v, i) => !i || v > s[i - 1])).toBe(true);
   });

@@ -162,6 +162,12 @@ export const FILL_BANDS = 3;
  * shader/pieces.ts).
  */
 export const TRACE = 1;
-export const BLOOM = 0.5;
+export const BLOOM = 0.4;
 export const BLOOM_STEPS = 4;
+/**
+ * The share of the bloom's grey (its least channel) taken off it: at 0.5 weight and grey kept, the
+ * Tesla bolt's white core bloomed into a pale haze that washed out the core and the floor round it
+ * (the user, 2026-12-15); its hue alone reads as the bolt's glow.
+ */
+export const BLOOM_GREY = 0.85;
 export const PUFF_STEPS = 3;

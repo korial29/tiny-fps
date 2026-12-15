@@ -48,7 +48,7 @@ export const far = (eye: Vec3, c: Vec3, lo: number) =>
 
 /**
  * A flat ribbon along a to b, of half width w at a and wb at b, its width turned across the view
- * from eye and lifted toward it by `lift`.
+ * from eye and lifted toward it by `lift`; in the pixel mode at least `s` times FLOOR's half width.
  */
 export const ribbon = (
   out: Out,
@@ -60,6 +60,7 @@ export const ribbon = (
   lift: number,
   wb = w,
   lo = 1,
+  s0 = 1,
 ) => {
   const d = sub(b, a);
   let s = cross(d, sub(a, eye));
@@ -77,7 +78,7 @@ export const ribbon = (
   ).map(([c, k, side]) => {
     const to = unit(sub(eye, c));
     // In the pixel mode at least one of its pixels wide (floor.ts), a tapered end too.
-    const wide = side * floored(k * far(eye, c, lo), eye, c);
+    const wide = side * floored(k * far(eye, c, lo), eye, c, s0);
     return c.map((v, i) => v + s[i] * wide + to[i] * lift) as Vec3;
   });
   for (const v of [p, q, r, p, r, t]) {

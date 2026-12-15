@@ -13,11 +13,11 @@ import type { Marks } from './marks';
 import { BAND_NAMES, bands } from './bands';
 import { NAMES, twin } from './gbuffer';
 import { artSize } from './size';
-import { BLOOM, BLOOM_STEPS, PUFF_STEPS, TRACE } from './data';
+import { BLOOM, BLOOM_GREY, BLOOM_STEPS, PUFF_STEPS, TRACE } from './data';
 import type { Art } from '../types';
 
 /** The mode's effects (Targets.art, data.ts). */
-const ART_FX: Art = { trace: TRACE, bloom: [BLOOM, BLOOM_STEPS], puffs: PUFF_STEPS };
+const ART_FX: Art = { trace: TRACE, bloom: [BLOOM, BLOOM_STEPS, BLOOM_GREY], puffs: PUFF_STEPS };
 
 /** The G-buffer of the frame's set, and the target its lines are drawn into: built with the set (Offscreen.more). */
 interface Lines {

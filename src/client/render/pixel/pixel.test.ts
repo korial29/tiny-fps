@@ -5,7 +5,7 @@ import { createRenderer } from '../../render';
 import { K, ROOM, hooks, resize, rig } from '../../renderer.moon.setup';
 import { FLOOR } from '../../beams/floor';
 import { FOV_DEG } from '../constants';
-import { BLOOM, BLOOM_STEPS, TRACE } from './data';
+import { BLOOM, BLOOM_GREY, BLOOM_STEPS, TRACE } from './data';
 
 describe('Renderer.pixel', () => {
   hooks();
@@ -166,14 +166,17 @@ describe('Renderer.pixel', () => {
 
   it('blooms weaker and in steps while it is on, as the classic frame did off', async () => {
     const rd = screen();
-    const bloom = () => named('uniform2fv').map(c => [...(c[2] as number[])]);
+    const bloom = () =>
+      named('uniform3fv')
+        .filter(c => (c[1] as { u: string }).u == 'Bl')
+        .map(c => [...(c[2] as number[])]);
     rig.calls.length = 0;
     frame(rd);
-    expect(bloom()).toEqual([[1, 0]]);
+    expect(bloom()).toEqual([[1, 0, 0]]);
     await rd.pixel(true);
     rig.calls.length = 0;
     frame(rd);
-    expect(bloom()).toEqual([[BLOOM, BLOOM_STEPS]]);
+    expect(bloom()).toEqual([[BLOOM, BLOOM_STEPS, BLOOM_GREY]]);
   });
 
   it('does nothing when asked for the mode it is in', async () => {

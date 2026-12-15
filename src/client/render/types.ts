@@ -40,8 +40,8 @@ export interface Targets {
 export interface Art {
   /** What glows (beams/geometry.ts ribbons and discs) is this many of the scene's pixels wide at least (beams/floor.ts). */
   trace: number;
-  /** The bloom's weight, and the steps its brightness is cut into (the post program's Bl). */
-  bloom: [number, number];
+  /** The bloom's weight, the steps its brightness is cut into and the share of its grey taken out (the post program's Bl). */
+  bloom: [number, number, number];
   /** The steps the puffs' opacity is cut into, dithered (rocket/glsl.ts Pd). */
   puffs: number;
 }

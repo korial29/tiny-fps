@@ -13,3 +13,10 @@ export const FLOOR = { k: 0 };
 /** The half width (or radius) `w` (>= 0) of a glow at `c` seen from `eye`, at least `s` times FLOOR's there. */
 export const floored = (w: number, eye: Vec3, c: Vec3, s = 1) =>
   FLOOR.k ? Math.max(w, FLOOR.k * s * Math.hypot(c[0] - eye[0], c[1] - eye[1], c[2] - eye[2])) : w;
+
+/**
+ * The least width of a lightning's halo (tesla/strand.ts), in FLOOR's: three pixels, so that a
+ * pixel of its colour stays on each side of the white core's one, the bolt readable on a pale floor
+ * far off once the core is drawn without a dark outline (the user, 2026-12-15).
+ */
+export const HALO_FLOOR = 3;

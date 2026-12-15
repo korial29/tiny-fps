@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
-import { FLOOR } from './floor';
+import { strand } from '../tesla/strand';
+import { FLOOR, HALO_FLOOR } from './floor';
 import { disc, far, ribbon } from './geometry';
 
 /** The points of what was drawn. */
@@ -45,5 +46,24 @@ describe('the least width of what glows', () => {
     const w: number[] = [];
     ribbon(w, a, b, 1, [1, 1, 1], eye, 0);
     expect(span(points(w)[0], points(w)[1])).toBeCloseTo(2 * far(eye, a, 1), 9);
+  });
+
+  it("keeps a lightning's halo HALO_FLOOR pixels wide round its one-pixel core in the pixel mode", () => {
+    FLOOR.k = 0.02;
+    const v: number[] = [];
+    const layers = [
+      [0.035, [0.45, 0.3, 1.5]],
+      [0.009, [1.6, 1.3, 3]],
+    ] as const;
+    strand(v, [a, b], layers, () => 1, eye, 1);
+    // Six points a ribbon: the halo's, then the core's.
+    const [halo, core] = [0, 6].map(i => span(points(v)[i], points(v)[i + 1]));
+    expect(halo).toBeCloseTo(HALO_FLOOR * 2 * 0.02 * Math.hypot(...a), 6);
+    expect(core).toBeCloseTo(2 * 0.02 * Math.hypot(...a), 6);
+    // Off the pixel mode the halo keeps its own width.
+    FLOOR.k = 0;
+    const o: number[] = [];
+    strand(o, [a, b], layers, () => 1, eye, 1);
+    expect(span(points(o)[0], points(o)[1])).toBeCloseTo(2 * 0.035 * far(eye, a, 1), 9);
   });
 });

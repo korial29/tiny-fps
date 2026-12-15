@@ -12,6 +12,8 @@ export default {
     smoke: { eye: [-7.5, 1.7, 35.5], at: [-0.5, 1.1, 31], fov: 70, fx: SMOKE, settle: 100 },
     // The same view a tenth of a second after a rocket's explosion: the fireball and its smoke.
     boom: { eye: [-7.5, 1.7, 35.5], at: [0.5, 1.1, 31], fov: 70, fx: BOOM, settle: 102 },
+    // The same view half a second after the explosion: its smoke puffs rising.
+    puffs: { eye: [-7.5, 1.7, 35.5], at: [0.5, 1.1, 31], fov: 70, fx: BOOM, settle: 130 },
     // Over his right shoulder at the foe, in the xenomorph's vision and in the Hunter's two modes.
     xeno: { orbit: { away: 3.2, fov: 50, deg: -160, eye: 1.9, at: 1.2 }, see: 'xeno', settle: 30 },
     thermal: { orbit: { away: 3.2, fov: 50, deg: -160, eye: 1.9, at: 1.2 }, see: 1, settle: 30 },

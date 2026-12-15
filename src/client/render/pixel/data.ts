@@ -84,11 +84,16 @@ export const LIGHT = [1.12, 1.04, 0.9];
  */
 export const HUE_SHIFT = 1;
 /**
+ * The shadow band's share of it (the user, 2026-12-15: at full strength Highline's grey concrete
+ * turned navy and violet in shadow): a subtle cool, the concrete still grey.
+ */
+export const HUE_COOL = 0.3;
+/**
  * The light's value steps between the bands (the user, 2026-12-15: the bands must read on the
  * volumes, as the demo's marine): the shadow band's ambient times BAND_SHADOW, the bands between
  * stepping up to the top band's full light.
  */
-export const BAND_SHADOW = 0.7;
+export const BAND_SHADOW = 0.85;
 /**
  * The ambient in planes too (bands.ts; the user, 2026-12-15: a runner seen against the sun read as
  * one flat tone): the true normal's height rounded to 1 / AMBIENT_STEPS, the ambient there times
@@ -108,11 +113,11 @@ export const FOG_STEPS = 6;
 /**
  * The game's sky cut into bands, per scenery (WorldDef.scenery, none for Highline): the clear sky's
  * gradient (SKY_RAMP, the horizon to the zenith) stepped along the root of the height, as it runs,
- * each band the gradient's colour at its middle (no darker cap at the top). Many small steps (the
- * user, 2026-12-15: 8 read as heavy arcs). 0: none; Seraphfall's sky (seraph-sky/) is its own,
+ * each band the gradient's colour at its middle (no darker cap at the top). Level on the screen (the
+ * user, 2026-12-15: 8 on the angle read as heavy arcs, 16 as scanlines). 0: none; Seraphfall's sky (seraph-sky/) is its own,
  * round its gate, not that gradient.
  */
-export const SKY_STEPS: Record<string, number> = { city: 16, moon: 16, beach: 16, seraph: 0 };
+export const SKY_STEPS: Record<string, number> = { city: 7, moon: 7, beach: 7, seraph: 0 };
 /**
  * The runners' fill light (bands.ts, the bodies' program alone; the user, 2026-12-15: a runner seen
  * against the sun read as one flat tone): a soft key from the camera's side, raised by FILL_UP and

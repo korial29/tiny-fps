@@ -30,6 +30,7 @@ import {
   FILL_SIDE,
   FILL_UP,
   FOG_STEPS,
+  HUE_COOL,
   HUE_SHIFT,
   SKY_STEPS,
 } from './data';
@@ -42,18 +43,18 @@ const f = (x: number) => x.toFixed(4);
 export const band = (s: number) =>
   Math.min(Math.max(Math.floor(s * (BANDS - 1) + BAND_LIFT), 0), BANDS - 1) / (BANDS - 1);
 
-/** A colour's hue at a luminance of 1, HUE_SHIFT of the way from white. */
-const unit = (v: number[]) => {
+/** A colour's hue at a luminance of 1, `k` of the way from white. */
+const unit = (v: number[], k: number) => {
   const l = Math.max(
     v.reduce((s, y, i) => s + y * LUM[i], 0),
     1e-3,
   );
-  return v.map(x => 1 + (x / l - 1) * HUE_SHIFT);
+  return v.map(x => 1 + (x / l - 1) * k);
 };
 
 /** The tint of the band t (band()): from the hue of the sky's ambient `sky` (H[0]) to the sun's `sun` (X). */
 export const hue = (t: number, sky: number[], sun: number[]) => {
-  const [a, b] = [unit(sky), unit(sun)];
+  const [a, b] = [unit(sky, HUE_SHIFT * HUE_COOL), unit(sun, HUE_SHIFT)];
   return a.map((x, i) => x + (b[i] - x) * t);
 };
 
@@ -89,9 +90,9 @@ export const BAND_NAMES = ['Fh'];
 const HEAD = (sky: number) =>
   `uniform vec3 Fh;
 float pxb(float s){return clamp(floor(s*${BANDS - 1}.+${BAND_LIFT}),0.,${BANDS - 1}.)/${BANDS - 1}.;}
-vec3 pxu(vec3 v){return 1.+(v/max(dot(v,vec3(${LUM})),1e-3)-1.)*${f(HUE_SHIFT)};}
+vec3 pxu(vec3 v,float k){return 1.+(v/max(dot(v,vec3(${LUM})),1e-3)-1.)*k;}
 float pxa(float h){float q=floor(h*${AMBIENT_STEPS}.+.5)/${AMBIENT_STEPS}.;return 1.+${f(AMBIENT_DEPTH)}*q*(q<0.?1.:${f(AMBIENT_UP)});}
-vec3 pxh(float t){return mix(pxu(H[0]),pxu(X),t);}
+vec3 pxh(float t){return mix(pxu(H[0],${f(HUE_SHIFT * HUE_COOL)}),pxu(X,${f(HUE_SHIFT)}),t);}
 float pxf(float k){return floor(k*${FOG_STEPS}.+.5)/${FOG_STEPS}.;}
 ${
   sky

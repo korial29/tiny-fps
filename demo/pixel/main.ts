@@ -16,6 +16,7 @@
 //   fp=1             first person on Highline: his arms and rifle, the map round him
 //   turn=1           first person: the shots harness's fpturn mouse script (flicks left, right, up, down)
 //   snap=1           first person: the look turned by whole low-res pixels
+//   mode=game|pixel  which one shows first (keys: P swaps them, [ and ] step the scale 2 to 4)
 //   auto=0           no real-time loop: window.pixel drives it (the capture scripts)
 import { createRenderer, decor } from '../../src/client/render';
 import { MAPS } from '../../src/shared/maps';
@@ -39,7 +40,6 @@ performance.now = () => now;
 Date.now = () => now;
 
 const num = (k: string, d: number) => (q.has(k) ? +q.get(k)! : d);
-const scale = num('scale', D.SCALE);
 const angle = (num('angle', D.ANGLE) * Math.PI) / 180;
 const pitch = (D.PITCH * Math.PI) / 180;
 const spinning = q.get('spin') === '1';
@@ -55,33 +55,68 @@ const world = build(MAPS.highline);
 const scenery = await decor(world.def);
 const [vw, vh] = D.VIEW;
 
+const out = document.getElementById('out')!;
+out.style.position = 'relative';
 const mk = (id: string) => {
   const c = Object.assign(document.createElement('canvas'), { id, width: vw, height: vh });
   c.style.width = `${vw}px`;
   c.style.height = `${vh}px`;
-  document.getElementById('out')!.append(c);
+  out.append(c);
   return c;
 };
-// The game's view first: on the left.
-const gameCanvas = split ? mk('game') : undefined;
+// The game's view first: on the left with `split=1`; else one of the two shows (`P` swaps them).
+const gameCanvas = mk('game');
 const pixCanvas = mk('pixel');
-const pipe = createPipeline(pixCanvas, {
-  scale,
-  bands: num('bands', D.BANDS),
-  outline: q.get('outline') !== '0',
-  palette: q.get('palette') === '1',
-  debug: num('debug', 0),
-  crease: D.creaseOf(scale),
-});
-const rd = gameCanvas && createRenderer(gameCanvas, world, scenery);
-rd?.wear(new Map([[ID, 0]]), new Map([[ID, { role: ROLE.MARINE, body: 0 }]]));
-const frame = rd?.frame as ((...a: unknown[]) => void) | undefined;
+let mode = q.get('mode') === 'game' ? 'game' : 'pixel';
+let scale = num('scale', D.SCALE);
+const label = Object.assign(document.createElement('div'), { id: 'mode' });
+label.style.cssText =
+  'position:absolute;left:6px;top:6px;padding:2px 6px;background:#000a;color:#fff;font:12px/1.4 ui-monospace,monospace';
+out.append(label);
+
+let rd: ReturnType<typeof createRenderer> | undefined;
+/** The game's renderer, made the first time it shows (it takes a while to warm up). */
+const game = () => {
+  if (!rd) {
+    rd = createRenderer(gameCanvas, world, scenery);
+    rd.wear(new Map([[ID, 0]]), new Map([[ID, { role: ROLE.MARINE, body: 0 }]]));
+  }
+  return rd.frame as (...a: unknown[]) => void;
+};
 
 const lod = num('lod', D.LOD);
 const model = fp ? undefined : createModel(world, color, lod, running ? D.RUN_SPEED : 0, {});
-const third = model && createThird(pipe, model, scale);
 const snap = q.get('snap') === '1';
-const first = fp ? createFirst(pipe, world, scenery, color, vw / vh, snap) : undefined;
+const first = fp ? createFirst(world, scenery, color, vw / vh) : undefined;
+/** The pixel view at each scale, made the first time that scale shows. */
+const pixels = new Map<number, { draw: () => void; low: number[] }>();
+const pixel = () => {
+  let v = pixels.get(scale);
+  if (!v) {
+    const pipe = createPipeline(pixCanvas, {
+      scale,
+      bands: num('bands', D.BANDS),
+      outline: q.get('outline') !== '0',
+      palette: q.get('palette') === '1',
+      debug: num('debug', 0),
+      crease: D.creaseOf(scale),
+    });
+    const third = model && createThird(pipe, model, scale);
+    const draw = first ? first.view(pipe, snap) : () => third!(spin, angle, pitch);
+    pixels.set(scale, (v = { draw, low: [pipe.W, pipe.H] }));
+  }
+  return v;
+};
+const shows = (which: string) => split || mode === which;
+const show = () => {
+  gameCanvas.style.display = shows('game') ? '' : 'none';
+  pixCanvas.style.display = shows('pixel') ? '' : 'none';
+  label.textContent = split
+    ? `game | pixel x${scale}`
+    : mode === 'game'
+      ? 'game'
+      : `pixel x${scale}`;
+};
 
 let spin = 0;
 /** The game's camera in third person: close enough for its close level, fitted to the pixel view's height. */
@@ -90,9 +125,10 @@ const FOV = (2 * Math.atan(vh / (D.PPM * D.SCALE) / 2 / AWAY) * 180) / Math.PI;
 
 /** The game's render of the same moment (it animates its own runner, or poses his arms, each step). */
 const drawGame = () => {
-  if (!frame) {
+  if (!shows('game')) {
     return;
   }
+  const frame = game();
   const size = { width: vw, height: vh, now };
   if (first) {
     const { look, pitch: up, hand } = first.state;
@@ -144,12 +180,27 @@ const advance = (seconds: number) => {
     }
     drawGame();
   }
-  if (first) {
-    first.draw();
-  } else {
-    third!(spin, angle, pitch);
+  if (shows('pixel')) {
+    pixel().draw();
   }
 };
+
+// `P` swaps the game's render and the pixel one; `[` and `]` step the pixel's scale (2 to 4).
+const SCALES = [2, 3, 4];
+addEventListener('keydown', e => {
+  const at = SCALES.indexOf(scale);
+  if (e.code === 'KeyP' && !split) {
+    mode = mode === 'game' ? 'pixel' : 'game';
+  } else if (e.code === 'BracketLeft' || e.code === 'BracketRight') {
+    const to = (at < 0 ? 2 : at) + (e.code === 'BracketLeft' ? -1 : 1);
+    scale = SCALES[Math.min(Math.max(to, 0), SCALES.length - 1)];
+  } else {
+    return;
+  }
+  show();
+  // Redrawn at once, the clock still.
+  advance(0);
+});
 
 /** Both views side by side in one PNG. */
 const grab = () => {
@@ -158,10 +209,12 @@ const grab = () => {
     height: vh,
   });
   const g = c.getContext('2d')!;
-  if (gameCanvas) {
+  if (shows('game')) {
     g.drawImage(gameCanvas, 0, 0);
   }
-  g.drawImage(pixCanvas, split ? vw : 0, 0);
+  if (shows('pixel')) {
+    g.drawImage(pixCanvas, split ? vw : 0, 0);
+  }
   return c.toDataURL('image/png');
 };
 
@@ -173,7 +226,10 @@ const shot = (seconds: number, turn?: number) => {
   advance(seconds);
   return grab();
 };
-Object.assign(window, { pixel: { advance, grab, shot, low: [pipe.W, pipe.H] } });
+Object.assign(window, {
+  pixel: { advance, grab, shot, low: () => pixel().low, state: () => ({ mode, scale }) },
+});
+show();
 
 // Third person starts half a second in (his pose settled); first person at the turn script's start.
 if (!fp) {

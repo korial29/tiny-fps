@@ -27,14 +27,7 @@ const relative = (src: ArrayLike<number>, n: number, o: number[], into?: Float32
   return a;
 };
 
-export const createFirst = (
-  pipe: Pipeline,
-  world: World,
-  decor: Decor,
-  color: number[],
-  aspect: number,
-  snap: boolean,
-) => {
+export const createFirst = (world: World, decor: Decor, color: number[], aspect: number) => {
   const me: PlayerState = {
     ...STILL,
     ...spawn(2, world, 0, 0, KITS[ROLE.MARINE]),
@@ -51,13 +44,9 @@ export const createFirst = (
   const eye = [me.x, me.y + eyeHeight(me), me.z];
   // The map, once, relative to his eye.
   const v = sceneryOf(world, decor).v;
-  const map = pipe.mesh();
-  map.upload(relative(v, v.length, eye), v.length / STRIDE);
-  const arm = pipe.mesh();
+  const mapVerts = relative(v, v.length, eye);
   const out = new Verts();
   let f32: Float32Array | undefined;
-  /** Radians a low-res pixel spans at the centre of the view. */
-  const step = (2 * Math.tan((D.FP_FOV * Math.PI) / 360)) / pipe.H;
   const state = { look: D.FP_YAW, pitch: D.FP_PITCH, hand: [0, 0, 0] as number[] };
 
   return {
@@ -73,38 +62,46 @@ export const createFirst = (
       sway.update(dt, look, pitch);
       Object.assign(state, { look, pitch, hand: sway.hand });
     },
-    draw() {
-      const { hand } = state;
-      let { look, pitch } = state;
-      if (snap) {
-        // The view turns by whole low-res pixels: the map's texels step instead of swimming.
-        [look, pitch] = [Math.round(look / step) * step, Math.round(pitch / step) * step];
-      }
-      out.length = 0;
-      // At the snapped look too: his arms stay still on the screen while the map steps.
-      body.draw(out, eye as never, look + hand[0], pitch + hand[1], hand[2], color);
-      f32 = relative(out.a, out.length, eye, f32);
-      arm.upload(f32, out.length / STRIDE);
-      // mesh.ts basis(): right, up, forward of the game's camera.
-      const [r, u, f] = camBasis(look, pitch);
-      const cam: Cam = {
-        r: r as never,
-        u: u as never,
-        f: f as never,
-        persp: { fov: (D.FP_FOV * Math.PI) / 180, near: 0.03, far: 400 },
-        shift: [0, 0],
-        sun: world.def.sun.dir,
-        sunAt: [f[0] * D.FP_BOX * 0.8, 0, f[2] * D.FP_BOX * 0.8],
-        box: D.FP_BOX,
-        bias: D.FP_BIAS,
-        depthRel: D.FP_DEPTH_REL,
-        fog: D.FP_FOG,
+    /** A drawer of this view through `pipe` (one per scale), the look snapped with `snap`. */
+    view(pipe: Pipeline, snap: boolean) {
+      const map = pipe.mesh();
+      map.upload(mapVerts, v.length / STRIDE);
+      const arm = pipe.mesh();
+      /** Radians a low-res pixel spans at the centre of the view. */
+      const step = (2 * Math.tan((D.FP_FOV * Math.PI) / 360)) / pipe.H;
+      return () => {
+        const { hand } = state;
+        let { look, pitch } = state;
+        if (snap) {
+          // The view turns by whole low-res pixels: the map's texels step instead of swimming.
+          [look, pitch] = [Math.round(look / step) * step, Math.round(pitch / step) * step];
+        }
+        out.length = 0;
+        // At the snapped look too: his arms stay still on the screen while the map steps.
+        body.draw(out, eye as never, look + hand[0], pitch + hand[1], hand[2], color);
+        f32 = relative(out.a, out.length, eye, f32);
+        arm.upload(f32, out.length / STRIDE);
+        // mesh.ts basis(): right, up, forward of the game's camera.
+        const [r, u, f] = camBasis(look, pitch);
+        const cam: Cam = {
+          r: r as never,
+          u: u as never,
+          f: f as never,
+          persp: { fov: (D.FP_FOV * Math.PI) / 180, near: 0.03, far: 400 },
+          shift: [0, 0],
+          sun: world.def.sun.dir,
+          sunAt: [f[0] * D.FP_BOX * 0.8, 0, f[2] * D.FP_BOX * 0.8],
+          box: D.FP_BOX,
+          bias: D.FP_BIAS,
+          depthRel: D.FP_DEPTH_REL,
+          fog: D.FP_FOG,
+        };
+        pipe.render(cam, [
+          { va: map, model: IDENTITY, offset: [0, 0, 0], kind: 0.8, casts: true },
+          // His own arms cast nothing: the map's shadow box is too coarse for them.
+          { va: arm, model: IDENTITY, offset: [0, 0, 0], kind: 1, casts: false },
+        ]);
       };
-      pipe.render(cam, [
-        { va: map, model: IDENTITY, offset: [0, 0, 0], kind: 0.8, casts: true },
-        // His own arms cast nothing: the map's shadow box is too coarse for them.
-        { va: arm, model: IDENTITY, offset: [0, 0, 0], kind: 1, casts: false },
-      ]);
     },
   };
 };

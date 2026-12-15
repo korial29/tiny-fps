@@ -4,6 +4,10 @@ import { STRIDE, add, cross, mix, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 
 import { CUFF, CUFF_NEAR, CUFF_SIDES } from '../skin/lofts';
+import { WRIST_X } from '../skin/data/arm';
+
+/** The xenomorph's cuff, the last ring of its wrist. */
+const CUFF_X = WRIST_X[WRIST_X.length - 1];
 import { room } from '../verts';
 import type { Out } from '../verts';
 import { X } from './constants';
@@ -344,7 +348,10 @@ const shape = (
   };
   // The palm starts as the sleeve's cuff does, vertex for vertex, its normals leaning to the fingers.
   const PALM = [
-    [WRIST[1] - CUFF[0], CUFF[1] - WRIST[0], CUFF[3], CUFF[4]],
+    // The xenomorph's on its flat wrist (WRIST_X): its width across the thumb's way, its depth the back's.
+    claws
+      ? [WRIST[1] - CUFF_X[0], CUFF_X[1] - WRIST[0], CUFF_X[4], CUFF_X[3]]
+      : [WRIST[1] - CUFF[0], CUFF[1] - WRIST[0], CUFF[3], CUFF[4]],
     ...(claws ? PALM_RINGS_X : PALM_RINGS),
     PALM_TIP,
   ];

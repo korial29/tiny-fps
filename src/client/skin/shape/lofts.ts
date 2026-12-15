@@ -4,7 +4,7 @@ import { KIND } from '../../face/features';
 import { JACKET, GLOVE, clamp, sgn } from '../head';
 import { SPLIT, TRUNK, LEG, SWING_R, SWING_L, ARM, CUFF, finer, LOFTS } from '../lofts';
 import { TRUNK_X, LEG_X, ARM_X, PIT_X, girdled } from '../xeno';
-import { ARM_CAP, ARM_HOLE, ARM_HOLE_END, ARM_ROOT, PIT_FLOOR } from '../data/arm';
+import { ARM_CAP, ARM_HOLE, ARM_HOLE_END, ARM_ROOT, PIT_FLOOR, WRIST_X } from '../data/arm';
 import { put } from './context';
 import type { Shape, Trunk } from './types';
 
@@ -52,8 +52,10 @@ export const lofts = (s: Shape): Trunk => {
         : lod && L === AR
           ? [
               ...L.rings.filter(r => r[0] > 0.96 && (holed || r[0] != ARM_CAP[0])),
-              [0.95, 0.222, 0, 0.035, 0.036, 2.6, GLOVE],
-              CUFF,
+              // The xenomorph's wrist flat and tapered into its hand (WRIST_X), not a ball.
+              ...(xeno
+                ? WRIST_X.map(r => [...r, GLOVE])
+                : [[0.95, 0.222, 0, 0.035, 0.036, 2.6, GLOVE], CUFF]),
               [0.91, 0.222, 0, 0, 0, 3, GLOVE],
             ]
           : lod

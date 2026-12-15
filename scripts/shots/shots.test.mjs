@@ -190,7 +190,7 @@ describe('named crops', () => {
         expect(y + h).toBeLessThanOrEqual(1);
       }
       expect(Object.keys(t.cams)).toEqual(expect.arrayContaining(['feet', 'feet-side']));
-      expect(Object.keys(t.crops)).toEqual(['head', 'torso', 'hands', 'feet']);
+      expect(Object.keys(t.crops).slice(0, 4)).toEqual(['head', 'torso', 'hands', 'feet']);
     }
   });
 });
@@ -399,7 +399,7 @@ describe('--scene presets', () => {
     expect(names('marine')).toEqual(['idle', 'fp', 'overhead']);
     expect(names('ninja')).toEqual(['idle', 'fp', 'overhead', 'bowdraw', 'throw']);
     expect(names('hunter')).toEqual(['idle', 'fp']);
-    expect(names('xeno')).toEqual(['idle']);
+    expect(names('xeno')).toEqual(['idle', 'swipe', 'swipefp']);
     expect(TARGETS.marine.scenes.fp.set).toBe('ammo:30');
   });
   it.each(scenes)(

@@ -17,7 +17,13 @@ describe('the xeno wrist', () => {
       /** The right sleeve's vertices, hanging at its side (x 0.17-0.3, no tail or thigh). */
       const arm: number[][] = [];
       for (let i = 0; i < v.length; i += 6) {
-        if (v[i] > 0.17 && v[i] < 0.3 && Math.abs(v[i + 2]) < 0.08 && v[i + 1] > 0.7 && v[i + 1] < 1) {
+        if (
+          v[i] > 0.17 &&
+          v[i] < 0.3 &&
+          Math.abs(v[i + 2]) < 0.08 &&
+          v[i + 1] > 0.7 &&
+          v[i + 1] < 1
+        ) {
           arm.push([v[i], v[i + 1], v[i + 2]]);
         }
       }

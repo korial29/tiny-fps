@@ -6,6 +6,9 @@ import { POST_FRAG, POST_VERT } from './shader';
 import { linkProgram } from './program';
 import type { Resolve, Target, Targets } from './types';
 
+/** The classic bloom (the post program's Bl): its whole weight, no steps. */
+const SMOOTH = new Float32Array([1, 0]);
+
 /** The offscreen targets the scene draws into, and the post program that turns them into the picture. */
 export interface Offscreen extends Targets {
   /**
@@ -95,7 +98,7 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
       T.owned.length = 0;
       T.made = [0, 0];
       T.asides.clear();
-      [post, pu] = linkProgram(gl, POST_VERT, POST_FRAG, ['S', 'Y', 'L', 'Dp']);
+      [post, pu] = linkProgram(gl, POST_VERT, POST_FRAG, ['S', 'Y', 'L', 'Dp', 'Bl']);
       gl.uniform1iv(pu.S, [0, 1, 2, 3]);
     },
     build: (w: number, h: number) => {
@@ -176,6 +179,8 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
         pass(a, 1, 0, 1 / a.h, b);
       });
       gl.uniform1f(pu.L, lines);
+      // The bloom's weight and steps: the pixel mode's (Art.bloom), else whole and smooth.
+      gl.uniform2fv(pu.Bl, T.art?.bloom ?? SMOOTH);
       // Under the sea's surface: tinted and a little blurred (the step between pixels is Y.xy).
       gl.uniform1f(pu.Dp, under);
       pass(T.out, 2, 1 / w, 1 / h, hdr, ...bloom.map(l => l[0]));

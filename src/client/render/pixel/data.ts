@@ -138,6 +138,9 @@ export const FILL_BANDS = 3;
 
 /**
  * How the mode draws the effects (Targets.art): what glows at least TRACE of its pixels wide, so a
- * bolt or a trail far off is a line, not dots (beams/floor.ts).
+ * bolt or a trail far off is a line, not dots (beams/floor.ts); the bloom (kept, the user,
+ * 2026-12-15) at BLOOM of its weight, cut into BLOOM_STEPS flat rings.
  */
 export const TRACE = 1;
+export const BLOOM = 0.5;
+export const BLOOM_STEPS = 4;

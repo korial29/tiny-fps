@@ -40,6 +40,8 @@ export interface Targets {
 export interface Art {
   /** What glows (beams/geometry.ts ribbons and discs) is this many of the scene's pixels wide at least (beams/floor.ts). */
   trace: number;
+  /** The bloom's weight, and the steps its brightness is cut into (the post program's Bl). */
+  bloom: [number, number];
 }
 
 /** The step that turns the scene's target into the picture on the canvas (Offscreen.resolve). */

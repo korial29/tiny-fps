@@ -1,0 +1,58 @@
+// The types of the page scripts/shots/ drives (demo/shots.ts): its cameras and its cfg.
+import type { GameMode } from '../src/shared/mode';
+import type { KEY } from '../src/shared/types';
+
+export type Vec3 = [number, number, number];
+export type Cam =
+  | {
+      orbit: {
+        away: number;
+        fov: number;
+        deg: number;
+        eye?: number;
+        at?: number;
+        zoom?: number;
+        level?: boolean;
+        aside?: number;
+      };
+    }
+  | { eye: Vec3; at: Vec3; fov: number }
+  | { victim: { fov: number } }
+  | {
+      fp: {
+        pitch: number;
+        fov: number;
+        turn?: boolean;
+        sway?: boolean;
+        aim?: [number, number];
+        feel?: boolean;
+      };
+    };
+/** A bomb in flight before the camera (Cam's `fly`), and PlayerState fields set `then[0]` seconds after the reset (`then`). */
+export type Fly = { fly?: Vec3; then?: [number, Record<string, number | boolean>] };
+export type Config = {
+  map?: string;
+  mode?: GameMode;
+  role?: string;
+  body?: number;
+  color?: string;
+  set?: Record<string, number | boolean>;
+  w?: number;
+  h?: number;
+  move?: string;
+  keys?: [keyof typeof KEY, number, number][];
+  zap?: { foe: number; hits?: [number, number][]; rifle?: boolean };
+  /** A survival kind the runner is drawn as (survival/crawler/): the crawler's stand-in. */
+  kind?: 'crawler' | 'zombie';
+  /** A crawler latched on the runner's face from the reset (survival/crawler/grip.ts), its 2 s lock running. */
+  latch?: boolean;
+  /** A xenomorph feasting on the runner from the reset, beside him on his right: its glory kill's lock running. */
+  feast?: boolean;
+  /**
+   * The runner down from the reset, his body taken by a crawler: at ZOMBIE_RISE seconds it is the
+   * zombie lying in his place, which rises over RISE (survival/rise/).
+   */
+  rise?: boolean;
+  /** The runner on his spawn's floor, not high over the map: what falls off him lands (survival/burst/). */
+  floor?: boolean;
+};

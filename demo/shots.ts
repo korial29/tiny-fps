@@ -39,7 +39,6 @@
 // same from run to run, gaits never reset, and headless Chrome is not rushed by requestAnimationFrame.
 import { createRenderer, decor } from '../src/client/render';
 import { warmHunter } from '../src/client/soldier/hunter';
-import type { GameMode } from '../src/shared/mode';
 import { MAPS, mapOf } from '../src/shared/maps';
 import { build } from '../src/shared/world';
 import { spawn, STILL } from '../src/shared/physics';
@@ -65,97 +64,22 @@ import { beam } from '../src/shared/rail';
 import { LINK_RAMP } from '../src/shared/tesla/link';
 import { LEHMER, lehmer } from '../src/shared/maths/rng';
 import { createKillCam } from '../src/client/play/killcam';
-import { had } from './had';
-import type * as Crawlers from '../src/shared/survival/crawler/data';
-import type * as Death from '../src/client/play/victim/death';
-import type * as Kin from '../src/client/survival/crawler/kin';
-import type * as Kits from '../src/shared/survival/crawler/kits';
-import type * as Survival from '../src/client/survival/kit';
-import type * as Victim from '../src/client/play/victim/victim';
-import type * as Wire from '../src/shared/protocol/constants';
 import { GLORY_TICKS } from '../src/shared/constants/health';
 
-type Vec3 = [number, number, number];
-type Cam =
-  | {
-      orbit: {
-        away: number;
-        fov: number;
-        deg: number;
-        eye?: number;
-        at?: number;
-        zoom?: number;
-        level?: boolean;
-        aside?: number;
-      };
-    }
-  | { eye: Vec3; at: Vec3; fov: number }
-  | { victim: { fov: number } }
-  | {
-      fp: {
-        pitch: number;
-        fov: number;
-        turn?: boolean;
-        sway?: boolean;
-        aim?: [number, number];
-        feel?: boolean;
-      };
-    };
-/** A bomb in flight before the camera (Cam's `fly`), and PlayerState fields set `then[0]` seconds after the reset (`then`). */
-type Fly = { fly?: Vec3; then?: [number, Record<string, number | boolean>] };
-type Config = {
-  map?: string;
-  mode?: GameMode;
-  role?: string;
-  body?: number;
-  color?: string;
-  set?: Record<string, number | boolean>;
-  w?: number;
-  h?: number;
-  move?: string;
-  keys?: [keyof typeof KEY, number, number][];
-  zap?: { foe: number; hits?: [number, number][]; rifle?: boolean };
-  /** A survival kind the runner is drawn as (survival/crawler/): the crawler's stand-in. */
-  kind?: 'crawler' | 'zombie';
-  /** A crawler latched on the runner's face from the reset (survival/crawler/grip.ts), its 2 s lock running. */
-  latch?: boolean;
-  /** A xenomorph feasting on the runner from the reset, beside him on his right: its glory kill's lock running. */
-  feast?: boolean;
-  /**
-   * The runner down from the reset, his body taken by a crawler: at ZOMBIE_RISE seconds it is the
-   * zombie lying in his place, which rises over RISE (survival/rise/).
-   */
-  rise?: boolean;
-  /** The runner on his spawn's floor, not high over the map: what falls off him lands (survival/burst/). */
-  floor?: boolean;
-};
-
-const { loadBrood } = had(
-  import.meta.glob<typeof Survival>('../src/client/survival/kit.ts', { eager: true }),
-);
-const { zombieKit } = had(
-  import.meta.glob<typeof Kits>('../src/shared/survival/crawler/kits.ts', { eager: true }),
-);
-const { setKin } = had(
-  import.meta.glob<typeof Kin>('../src/client/survival/crawler/kin.ts', { eager: true }),
-);
-const { killerOf, victimShot } = had(
-  import.meta.glob<typeof Victim>('../src/client/play/victim/victim.ts', { eager: true }),
-);
-const { createDeathCam } = had(
-  import.meta.glob<typeof Death>('../src/client/play/victim/death.ts', { eager: true }),
-);
-const {
+import type { Cam, Config, Fly, Vec3 } from './shots-types';
+import {
   KIND,
-  LATCH_NEAR = 0,
-  RISE = 0,
-  ZOMBIE_RISE = 0,
-} = had(
-  import.meta.glob<typeof Crawlers>('../src/shared/survival/crawler/data.ts', { eager: true }),
-);
-const { RISE_STEP = 1 } = had(
-  import.meta.glob<typeof Wire>('../src/shared/protocol/constants.ts', { eager: true }),
-);
+  LATCH_NEAR,
+  RISE,
+  RISE_STEP,
+  ZOMBIE_RISE,
+  createDeathCam,
+  killerOf,
+  loadBrood,
+  setKin,
+  victimShot,
+  zombieKit,
+} from './shots-survival';
 
 await Promise.all([loadClasses(), loadWeapons(), loadBrood?.()]);
 

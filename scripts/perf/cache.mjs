@@ -12,10 +12,13 @@ export const machine = () =>
 
 /**
  * The file a base's spot is kept in: `<sha>-<machine>-<target>-<map.spot>-<secs>.json`.
- * The target places a different runner in each spot, so it is part of the key (`none` without one).
+ * A pixel-mode run (`--pixel`) adds `-pixel` before the extension. The target places a different runner in each spot, so it is part of the key (`none` without one).
  */
-export const cacheFile = (dir, sha, mach, target, spot, secs) =>
-  join(dir, `${sha.slice(0, 12)}-${mach}-${target || 'none'}-${spot}-${secs}.json`);
+export const cacheFile = (dir, sha, mach, target, spot, secs, pixel = false) =>
+  join(
+    dir,
+    `${sha.slice(0, 12)}-${mach}-${target || 'none'}-${spot}-${secs}${pixel ? '-pixel' : ''}.json`,
+  );
 
 export const readCache = file =>
   existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : undefined;

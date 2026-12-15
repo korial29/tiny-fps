@@ -33,6 +33,7 @@ end. Do not add your own `caffeinate` or servers.
 | A map detail changed | `npm run perf -- --target <map> --at x,y,z --ref <base>` |
 | One map's scenery or a map-only shader | `npm run perf -- --maps <map> --quick --ref <base>` |
 | Shared render code (all maps run it) | `npm run perf -- --maps all --ref <base>` |
+| The pixel-art mode (any of the above) | add `--pixel` (loads `?pixel=1`; base numbers cached apart) |
 | A baseline, no change | `npm run perf -- --maps all` |
 
 - `<base>` is the fixed sha the brief gives, else `$(git merge-base HEAD origin/master)`.

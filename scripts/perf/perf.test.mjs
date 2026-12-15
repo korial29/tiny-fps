@@ -129,6 +129,15 @@ describe('cache', () => {
     expect(new Set(files).size).toBe(3);
     expect(key(undefined)).toBe('/c/abcdef012345-apple-m2-none-highline.base-10.json');
   });
+  it('keeps pixel-mode numbers apart', () => {
+    const at = pixel =>
+      cacheFile('/c', 'abcdef0123456789', 'm', undefined, 'highline.base', 10, pixel);
+    expect(at(true)).toBe('/c/abcdef012345-m-none-highline.base-10-pixel.json');
+    expect(at(true)).not.toBe(at(false));
+    expect(at(false)).toBe(at(undefined));
+    expect(settle(parseArgs(['--pixel'])).pixel).toBe(true);
+    expect(settle(parseArgs([])).pixel).toBe(false);
+  });
   it('misses another target on lookup, and never reads an old key', () => {
     const dir = mkdtempSync(join(tmpdir(), 'perf-cache-'));
     const at = target => cacheFile(dir, 'abcdef0123456789', 'm', target, 'highline.base', 10);

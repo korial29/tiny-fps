@@ -66,3 +66,6 @@ export const LEAN = 0.45;
 export const GAP = 0.7;
 /** The flames round a column's foot. */
 export const FLAMES = 3;
+
+/** The caustics' cyan-white (GLSL), times their strength lc where the sun reaches (water.ts WET; the pixel mode's steps, render/pixel/bands.ts). */
+export const CAUSTIC_TINT = 'vec3(1.6,2.,2.2)';

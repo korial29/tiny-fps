@@ -17,7 +17,7 @@
 // In the twin, not the post pass: the bands need the sun's light and shadow, which the G-buffer
 // does not hold; a pixel's lone band (the demo's clean-up of its neighbours) is left.
 import type { WorldDef } from '../../../shared/world';
-import { CAUSTIC_TINT } from '../../landfall/water';
+import { CAUSTIC_TINT } from '../../landfall/data';
 import { NOTHING } from './gbuffer';
 import {
   DITHER,

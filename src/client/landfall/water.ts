@@ -3,7 +3,7 @@
 // pixel, compiled only into Landfall's program (glsl.ts). Their geometry is shore.ts' and
 // smoke.ts'. No DOM.
 import { FRAME, HULL, ZED } from '../../shared/beach';
-import { LIFT, REFRACT } from './data';
+import { CAUSTIC_TINT, LIFT, REFRACT } from './data';
 import { PIXEL_DEPTH, PIXEL_PLUME, PIXEL_SEA } from '../render/shader/pieces';
 
 /** A number as a GLSL float literal, to seven significant digits. */
@@ -168,9 +168,6 @@ if(y<.42){
 if(dp>0.&&dp<6.&&pw<.1){vec2 p=q+.7*vec2(gn(q*.7+T*.12),gn(q*.7+7.-T*.1));float k=9./(1.+30.*pw);
 lc=.22*(pow(max(1.-abs(gn(mat2(.8,.6,-.6,.8)*p*1.1+T*.14)),0.),k)+pow(max(1.-abs(gn(mat2(.4,-.92,.92,.4)*p*1.7-T*.17)),0.),k))*(1.-smoothstep(.04,.1,pw))*smoothstep(0.,.3,dp)*(1.-smoothstep(1.5,6.,dp));}
 bw*=(.35+.65*smoothstep(wl+.12,wl,y))*(1.-smoothstep(0.,.1,dp));}${CHAR}}`;
-
-/** The caustics' cyan-white, times their strength lc where the sun reaches (WET). */
-export const CAUSTIC_TINT = 'vec3(1.6,2.,2.2)';
 
 /** The wet sand's mirror, in main(), after the light: `k` the sky its normal reflects (capped, or the sun's disc shows in it as white flecks), `fr` the fresnel term; then the caustics, cyan-white, where the sun reaches (`sv`). */
 export const WET = `c+=bw*min(k,1.)*(.02+.3*fr);c*=1.+lc*sv*${CAUSTIC_TINT};`;

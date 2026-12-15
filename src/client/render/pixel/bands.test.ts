@@ -8,7 +8,8 @@ import {
   PIXEL_SKY,
   clearSky,
 } from '../shader/pieces';
-import { CAUSTIC_TINT, PLUME, WATER, WET } from '../../landfall/water';
+import { PLUME, WATER, WET } from '../../landfall/water';
+import { CAUSTIC_TINT } from '../../landfall/data';
 import { PUFF_FRAG } from '../../rocket/glsl';
 import { EDGES_FRAG } from './edges';
 import { frag } from '../shader/frag';

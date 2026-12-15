@@ -299,7 +299,10 @@ const LAZY = {
   // 128,256 B: +1,024 B for the zombie Hunter's talons (hunter/marine.ts, model.ts), the one-handed
   // knelt() and what survival's chunk poses with (`kit.poses`); 127,882 B measured locally over
   // 126,827 B on master, room left for CI's 300 B (the user, 2026-12-13: up to 133,120 B).
-  classes: 128_256,
+  // 130,560 B: +2,304 B for the plasma pistol's redesign seen in third person (gun/plasma/
+  // builders; 129,964 B measured locally over 127,547 B on master, +2,417 B, room left for CI's 300 B;
+  // raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-15); before 128,256 B.
+  classes: 130_560,
   // The weapons' and vehicles' drawing code (weapons/weapons.ts, loaded by weapons/kit.ts next to
   // the classes' chunk) (the user, 2026-12-07).
   // 138,240 B: raised 2026-12-08 for the wall-run rework and the weapon stow on every parkour move
@@ -345,7 +348,10 @@ const LAZY = {
   // body/glove.ts, soldier/talons.ts, disarm.ts, the own player as his killer's mate; 152,929 B measured
   // locally over 151,602 B on master, room left for CI's 300 B; raised under 3 KB without asking, the
   // user's rule of 2026-12-10, 2026-12-13); before 151,808 B.
-  weapons: 153_344,
+  // 157,824 B: +4,480 B for the plasma pistol's redesign (gun/plasma/ body, flank, prism, greebles,
+  // the screen housing, 200 scratches; 157,314 B measured locally over 153,218 B on master, +4,096 B,
+  // room left for CI's 300 B; the user agreed, 2026-12-15); before 153,344 B.
+  weapons: 157_824,
   // Survival's crawlers and zombies (survival/survival.ts, loaded by survival/kit.ts for that game
   // alone; the user, 2026-12-13: their own chunk, of about 13 KB). 14,336 B: 13,864 B as first built,
   // room left for CI's 300 B.

@@ -143,7 +143,9 @@ export const GROUP =
   // The Tesla gun's crack, snarl, snap, clack and tail, with the weapons.
   '22222' +
   // CRAWLER_LEAP: a crawler's leap cry, with the voices.
-  '0';
+  '0' +
+  // PLASMA_TAIL: the pistol cooling after a series, with the weapons.
+  '2';
 const level = (id: number) => LEVELS[+GROUP[id]] + (LOUD[id] ?? 0);
 let mixed: (fade?: number) => void = () => {};
 /** Sets bus `i` to `db` live, and keeps the mix for the next visit; none, the mix as made. */

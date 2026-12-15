@@ -207,8 +207,9 @@ describe('a rack', () => {
     expect(Math.max(...v.map(x => x[1]))).toBeGreaterThan(3.9);
   });
 
+  // 2,600: the rack's plasma pistol, far level, grew by 330 vertices (2026-12-15 redesign; 2,514 now).
   it('is cheap', () => {
-    expect(v.length).toBeLessThan(2300);
+    expect(v.length).toBeLessThan(2600);
   });
 });
 

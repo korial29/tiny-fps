@@ -5,12 +5,28 @@ import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import { sgn, tube } from '../loft';
 import type { Paint } from '../loft';
-import { metal, shade } from '../paint';
-import { flat } from '../rifle';
-import { GRIP, GRIP_FAR, GRIP_FRONT, GRIP_UP, POMMEL, RIB, RIBS, TRIGGER } from './data';
+import { GLOW, shade } from '../paint';
+import { chromed, gunmetal } from './paint';
+import { face, prism } from './prism';
+import {
+  COLLAR,
+  FACET,
+  GRIP,
+  GRIP_FAR,
+  GRIP_FRONT,
+  GRIP_SIDES,
+  GRIP_UP,
+  PANEL_LINE,
+  PANEL_S,
+  PANEL_U,
+  POMMEL,
+  POMMEL_CUT,
+  STRIP_GLOW,
+  TRIGGER,
+} from './data';
 
 // The names importers take from here.
-export { GRIP, GRIP_FAR, GRIP_FRONT, GRIP_UP, RIBS, TRIGGER } from './data';
+export { GRIP, GRIP_FAR, GRIP_FRONT, GRIP_UP, TRIGGER } from './data';
 
 /**
  * A ring of the grip: how far up it from the origin, its half width, how far its front stands
@@ -18,115 +34,89 @@ export { GRIP, GRIP_FAR, GRIP_FRONT, GRIP_UP, RIBS, TRIGGER } from './data';
  */
 export type GripRing = [s: number, a: number, front: number, back: number];
 
-/** Point `k` of `n` round the grip's ring `r`. */
+/**
+ * Point `k` of `n` round the grip's ring `r`, on the superellipse its numbers draw, FACET times
+ * out: the facets' flats then lie about where the round grip was, for the hand that closes on it.
+ */
 const gripPoint = ([s, a, front, back]: GripRing, k: number, n: number): Vec3 => {
   const t = (k * Math.PI * 2) / n;
-  const [c, w] = [sgn(Math.cos(t)), sgn(Math.sin(t))];
+  const [c, w] = [sgn(Math.cos(t)) * FACET, sgn(Math.sin(t)) * FACET];
   const d = w * (w > 0 ? front : back);
   return [a * c, s * GRIP_UP[1] + d * GRIP_FRONT[1], -(s * GRIP_UP[0] + d * GRIP_FRONT[0])];
 };
+/** The ring `r` as the octagon of the grip's facets: flat front, back and flanks, chamfered between (the body's look). */
+const octagon = (r: GripRing) =>
+  Array.from({ length: GRIP_SIDES }, (_, k) => gripPoint(r, k + 0.5, GRIP_SIDES));
+/** The point of the grip's line `s` up it. */
+const spine = (s: number): Vec3 => [0, s * GRIP_UP[1], -s * GRIP_UP[0]];
 
 /**
- * Appends the surface through `rings` (each `n` points round, or 1: a tip), each two in turn
- * joined; triangles wound outward from the middle of the two rings, with smooth normals.
+ * The grip at a level of detail (0 far, 1 near), faceted as the body (the user, 2026-12-15): flat
+ * faces, chamfered edges, its foot chamfered round the battery's mouth, its top sunk in the body;
+ * near, an inset panel on each flank with a cyan line down it, and a chamfered collar where it
+ * meets the body.
  */
-export const skin = (out: Out, rings: Vec3[][], paint: Paint) => {
-  const P = rings.flat();
-  const N: Vec3[] = P.map(() => [0, 0, 0]);
-  const T: number[] = [];
-  let at = 0;
-  const rows = rings.map(r => r.map(() => at++));
-  const n = Math.max(...rings.map(r => r.length));
-  rows.slice(1).forEach((r1, k) => {
-    const r0 = rows[k];
-    const mid = [0, 1, 2].map(
-      d => [...r0, ...r1].reduce((m, i) => m + P[i][d], 0) / (r0.length + r1.length),
-    );
-    for (let i = 0; i < n; i++) {
-      const [p, q, r, s] = [
-        r0[i % r0.length],
-        r0[(i + 1) % r0.length],
-        r1[(i + 1) % r1.length],
-        r1[i % r1.length],
-      ];
-      for (const t of [
-        [p, q, r],
-        [p, r, s],
-      ]) {
-        if (new Set(t).size < 3) {
-          continue;
-        }
-        const [u, v] = [1, 2].map(j => [0, 1, 2].map(d => P[t[j]][d] - P[t[0]][d]));
-        const f = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-        const flip = [0, 1, 2].reduce((d, j) => d + f[j] * (P[t[0]][j] - mid[j]), 0) < 0;
-        T.push(...(flip ? [t[0], t[2], t[1]] : t));
-        for (const j of t) {
-          [0, 1, 2].forEach(d => (N[j][d] += flip ? -f[d] : f[d]));
-        }
-      }
-    }
-  });
-  for (const j of T) {
-    const l = Math.hypot(...N[j]) || 1;
-    const nn = N[j].map(v => v / l) as Vec3;
-    out.push(...P[j], ...nn, ...paint(P[j], nn));
-  }
-};
-
-/** The grip at a level of detail (0 far, 1 near): its rings round, its ends sunk in the shell and the body. */
-export const grip = (out: Out, lod: number) => {
-  const [rings, n] = lod ? [GRIP, 10] : [GRIP_FAR, 8];
-  // Its foot rounded off round the battery's mouth, the pommel, closed by a point just under it.
-  const [s0] = rings[0];
-  skin(
-    out,
-    [
-      [gripPoint([s0 - POMMEL, 0, 0, 0], 0, n)],
-      ...rings.map(r => Array.from({ length: n }, (_, k) => gripPoint(r, k, n))),
-    ],
-    metal(0.1),
-  );
+export const grip = (out: number[], lod: number) => {
+  const rings = lod ? GRIP : GRIP_FAR;
+  const [s0, a0, f0, b0] = rings[0];
+  const k = 1 - POMMEL_CUT;
+  const all: GripRing[] = [[s0 - POMMEL, a0 * k, f0 * k, b0 * k], ...rings];
+  prism(out, all.map(octagon), i => spine(all[i][0]), gunmetal(0.1), [true, false]);
   if (lod) {
-    ribs(out);
+    panels(out);
+    const [s, a, f, b] = COLLAR.at;
+    const ring = (d: number, g: number): GripRing => [s + d, a * g, f * g, b * g];
+    prism(
+      out,
+      [
+        ring(-COLLAR.h, 1),
+        ring(-COLLAR.h + COLLAR.bevel, COLLAR.out),
+        ring(COLLAR.h, COLLAR.out),
+      ].map(octagon),
+      () => spine(s),
+      chromed(0.1),
+      [true, false],
+    );
   }
 };
 
-/** The dark violet of the grooves cut across the grip's flanks. */
-const groove = shade([0.03, 0.01, 0.07], [0.09, 0.03, 0.18]);
-
-/** The grip's surface at `s` up it, `d` toward its front, on side `x` (1 right): from GRIP's rings, between them linearly. */
-const flank = (s: number, d: number, x: number): Vec3 => {
-  const i = GRIP.findIndex(r => r[0] > s) - 1;
-  const t = (s - GRIP[i][0]) / (GRIP[i + 1][0] - GRIP[i][0]);
-  const [a, front, back] = [1, 2, 3].map(k => GRIP[i][k] + (GRIP[i + 1][k] - GRIP[i][k]) * t);
-  const e = Math.abs(d) / (d > 0 ? front : back);
-  const w = x * (a * (1 - e ** 2.5) ** 0.4 + RIB.out);
-  return [w, s * GRIP_UP[1] + d * GRIP_FRONT[1], -(s * GRIP_UP[0] + d * GRIP_FRONT[0])];
-};
-
-/** Appends the ribs (RIBS) on both flanks, each in two pieces round the flank's curve. */
-const ribs = (out: Out) => {
+/** The flanks' inset panels and the cyan line down their middle, near: on the grip's flat flanks. */
+const panels = (out: number[]) => {
+  const rings = GRIP.filter(r => r[0] >= PANEL_S[0] && r[0] <= PANEL_S[1]);
+  // The flank's flat between the octagon's corners round its side, `u` of the way from its back.
+  const flankAt = (r: GripRing, x: number, u: number, d: number): Vec3 => {
+    const o = octagon(r);
+    const [p, q] = x > 0 ? [o[GRIP_SIDES - 1], o[0]] : [o[GRIP_SIDES / 2 - 1], o[GRIP_SIDES / 2]];
+    const [back, front] = x > 0 ? [p, q] : [q, p];
+    return [0, 1, 2].map(i => back[i] + (front[i] - back[i]) * u + (i ? 0 : x * d)) as Vec3;
+  };
   for (const x of [-1, 1]) {
-    for (const s of RIBS) {
-      for (const [d0, d1] of [
-        [-RIB.d, 0],
-        [0, RIB.d],
-      ]) {
-        const q = [
-          flank(s - RIB.w, d0, x),
-          flank(s - RIB.w, d1, x),
-          flank(s + RIB.w, d1, x),
-          flank(s + RIB.w, d0, x),
-        ];
-        // Wound to face out of the flank.
-        flat(out, x > 0 ? q : [q[0], q[3], q[2], q[1]], [x, 0, 0], groove);
-      }
-    }
+    rings.slice(1).forEach((r1, i) => {
+      const r0 = rings[i];
+      const band = (u0: number, u1: number, d: number, paint: Paint) =>
+        face(
+          out,
+          [
+            flankAt(r0, x, u0, d),
+            flankAt(r0, x, u1, d),
+            flankAt(r1, x, u1, d),
+            flankAt(r1, x, u0, d),
+          ],
+          [x, 0, 0],
+          paint,
+        );
+      band(PANEL_U[0], PANEL_U[1], 0.00015, inset);
+      band(0.5 - PANEL_LINE, 0.5 + PANEL_LINE, 0.0003, line);
+    });
   }
 };
+
+/** The dark violet of the grip's inset panels, and the cyan of its line, under the emitter's. */
+const inset = shade([0.03, 0.01, 0.07], [0.09, 0.03, 0.18]);
+const line: Paint = () => [GLOW[0] * STRIP_GLOW, GLOW[1] * STRIP_GLOW, -2, GLOW[2] * STRIP_GLOW];
 
 /** Appends the trigger (TRIGGER), closed at its tip, in dark violet. */
 export const trigger = (out: Out, lod: number) => {
   const [f, y] = TRIGGER[TRIGGER.length - 1];
-  tube(out, [...TRIGGER, [f - 0.0015, y - 0.0006, 0, 0]], lod ? 6 : 4, metal(0.45));
+  tube(out, [...TRIGGER, [f - 0.0015, y - 0.0006, 0, 0]], lod ? 6 : 4, gunmetal(0.3));
 };

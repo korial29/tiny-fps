@@ -80,13 +80,18 @@ export const GAME: Voice[][] = [
   // apart diving from 2.4 kHz to under 200 Hz, their beating a flanger's sweep. Since the user,
   // 2026-12-12 (a feeling of power): a dry crack on its attack, a punch that falls in the chest, a
   // sub under it, and a short breath of noise after. Under 0.11 s: ten a second do not blur.
+  // Since the user, 2026-12-15 (the plasma pistol's redesign, after a reference video): a deeper
+  // thump in the sub, a wobbling plasma gurgle diving through the middle (900 to 500 Hz), and a
+  // sizzle round 5 kHz over the dive.
   [
-    [3, 9000, -2, 0.001, 0.003, 0.024, 0, 0.85, 0, 1, 0.9],
-    [0, 2400, -36, 0.001, 0.012, 0.09, 0.02, 0.35, 0, 1, 0.28],
-    [1, 2470, -36, 0.001, 0.012, 0.09, 0.02, 0.3, 0, 1, 0.23],
-    [2, 290, -9, 0.001, 0.005, 0.08, 0, 1, 0, 1, 0.5],
-    [2, 82, -1.5, 0.002, 0.02, 0.08, 0, 1, 0, 1, 0.3],
-    [3, 1600, -4, 0.004, 0.01, 0.07, 0, 0.12, 0, 1, 0.35, 0.008],
+    [3, 9000, -2, 0.001, 0.003, 0.024, 0, 0.85, 0, 1, 0.8],
+    [0, 2200, -36, 0.001, 0.012, 0.09, 0.05, 0.35, 0, 1, 0.24],
+    [1, 2270, -36, 0.001, 0.012, 0.09, 0.05, 0.3, 0, 1, 0.2],
+    [2, 900, -9, 0.001, 0.01, 0.06, 0.18, 1, 0, 1, 0.22],
+    [2, 290, -9, 0.001, 0.005, 0.08, 0, 1, 0, 1, 0.45],
+    [2, 52, -1, 0.002, 0.025, 0.08, 0, 1, 0, 1, 0.45],
+    [3, 5200, -1, 0.002, 0.015, 0.05, 0, 0.45, 0, 1, 0.16],
+    [3, 1600, -4, 0.004, 0.01, 0.07, 0, 0.12, 0, 1, 0.3, 0.008],
   ],
   // HIT, as in Quake 3: a short metallic ping, a sine at 1.7 kHz with an inharmonic overtone, decaying fast.
   [

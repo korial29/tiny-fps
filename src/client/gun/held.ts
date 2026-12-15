@@ -57,6 +57,8 @@ export interface Lit {
   list?: Pieces;
   /** The shots in the battery where no counter shows them (a runner's): its lines turn red low. */
   shots?: number;
+  /** The plasma pistol's shots outside its battery, shown small under the battery's (readout()). */
+  spare?: number;
   /** The gun in the Hunter's bronze (hunterGun()): his pistol. */
   skin?: boolean;
   light?: number;
@@ -137,6 +139,7 @@ export const held = (
     drum,
     flak: carried,
     shots,
+    spare,
   }: Lit = {},
 ) => {
   const [at, ax] = [grip(pos, q, kind), axes(q, kind)];
@@ -320,7 +323,7 @@ export const held = (
   // The gun's counter fades in on its own, with the boot sound, without the gun's flicker (the user, 2026-11-09).
   if (ammo !== undefined && w < 2) {
     const c = out.length;
-    place(out, readout(ammo, level, true, bronze), at, ax, [0, 0, 0], k);
+    place(out, readout(ammo, level, true, bronze, spare), at, ax, [0, 0, 0], k);
     dimmed(out, c, screen);
   }
 };

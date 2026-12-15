@@ -294,4 +294,6 @@ export const SOUND = {
   TESLA_TAIL: 152,
   /** A survival crawler's cry as it leaps at a face (cry/; the user, 2026-12-13): one of three variants. */
   CRAWLER_LEAP: 153,
+  /** The plasma pistol cooling once a series of shots stops (layers/plasma.ts; the user, 2026-12-15). */
+  PLASMA_TAIL: 154,
 } as const;

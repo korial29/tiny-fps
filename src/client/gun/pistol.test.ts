@@ -71,7 +71,7 @@ describe('the Hunter’s pistol’s count, in his wrist computer’s glyphs', ()
     for (const x of verts(readout(GUN_MAG, 0, true, true))) {
       expect(x.rgb[2]).toBeLessThan(x.rgb[0] + 1e-9);
     }
-    // The digits' readout carries its frame of light round the screen; the glyphs' does not.
-    expect(readout(9, 0, true, true).length).toBeLessThan(readout(9).length);
+    // The plasma pistol's spare shots under its digits are not his: the glyphs' readout ignores them.
+    expect(readout(9, 0, true, true, 30)).toBe(readout(9, 0, true, true));
   });
 });

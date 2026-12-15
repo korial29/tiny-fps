@@ -64,6 +64,20 @@ const next = (s: Series, now: number, k: typeof SHOTS): number => {
 export const shotPitch = (s: Series, now: number) => next(s, now, SHOTS);
 export const hitPitch = (s: Series, now: number) => next(s, now, HITS);
 
+/**
+ * The tail after a series (the user, 2026-12-15): once `least` shots or more have followed each
+ * other and none came for `after` ms (over the 116 ms between two fast shots), the gun cools.
+ */
+const TAIL = { least: 3, after: 140 };
+/** Whether series `s` has just stopped long enough for its tail; once a series (`done` keeps its last shot). */
+export const cooled = (s: Series, now: number, done: { at: number }): boolean => {
+  if (s.n + 1 < TAIL.least || now - s.at < TAIL.after || done.at === s.at) {
+    return false;
+  }
+  done.at = s.at;
+  return true;
+};
+
 /** Whether `p` holds the plasma pistol: the marine's or the Hunter's (`sided`), no ninja's bow. */
 export const pistolIn = (p: PlayerState, hunter: boolean, ninja: boolean): boolean =>
   !ninja &&

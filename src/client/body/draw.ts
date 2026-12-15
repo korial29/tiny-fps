@@ -415,6 +415,8 @@ export const drawOf =
               flak: st.me?.flak,
               drum: st.me && kind == 5 ? cycleOf(st.me) : undefined,
               skin: st.hunter && sided,
+              // The plasma pistol's screen shows the shots left beside its battery's.
+              spare: !kind && st.me ? Math.max(0, st.me.ammo - (mag ?? 0)) : undefined,
               // The Hunter's pistol is drawn from the store, worn (its scuffs on its own frame).
               list: (st.hunter && sided) || fk ? pieces : undefined,
             },

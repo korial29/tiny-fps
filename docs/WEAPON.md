@@ -1417,3 +1417,25 @@ bow and the Hunter's harpoon one-shot kills that sever what they hit.
   body's axis; further out it is an arm). On any class. The harpoon no longer shreds the body;
   the Hunter's pistol and shoulder cannon still do. The clients draw the piece severed for a man
   or a Hunter, and burst at a raw stump for a xenomorph, as for a katana cut.
+
+## The plasma pistol after a reference video (the user, 2026-12-15)
+
+The look follows a Doom 3 plasma gun seen in a reference video (0:15-0:20); inspiration only, no
+asset taken. Builders in `src/client/gun/plasma/` (`body.ts`, `flank.ts`, `prism.ts`,
+`greebles.ts`; numbers in `data.ts`).
+
+- A flat deck with a recessed panel, a rod along the top-left edge, bevelled flanks, a front block
+  with a two-prong sight and lit fins, a faceted grip and crescent, small lit buttons, status
+  lights, vents, screws, seams and a detailed rear.
+- The ammo screen sits in its own tilted housing, a third of the way forward and 20 % smaller. It
+  shows the battery's shots big and the spare shots (`ammo - mag`) small (`spare` input of
+  `readout()` and `held()`, passed from `body/draw.ts`).
+- Polished chrome grey with 200 fine geometry scratches (near level only), the grip in gunmetal.
+  The cyan lights and the red low-battery twin stay. No GLSL change.
+- Vertices: near 5010 to 9378, far 1806 to 2136. Unchanged: grip envelope, trigger, `PLASMA_FIST`,
+  `PLASMA_WELL`, the reload, `REAR`, `MUZZLE`, the Hunter's pistol and every gameplay rule.
+- Sound: the LASER shot has a deeper sub, a wobbling 900 to 500 Hz gurgle and a 5 kHz sizzle.
+  `PLASMA_TAIL` (id 154) is a 0.6 s electric cooling tail, played once when a series of 3 or more
+  own shots stops for 140 ms (`cooled()` in `combat/pistol.ts`, `cooled` in `combat/state.ts`).
+- Render: `npm run shots -- --target pistol --cams plasmatop,plasmadeck,plasmaside,gunfp,gunfoe --ref 15626bec`
+  and `npm run shots -- --target reload --cams reloadfp --frames 100 --warmup 57 --ref 15626bec`.

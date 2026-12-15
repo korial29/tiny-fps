@@ -10,6 +10,7 @@ import type { Paint } from '../loft';
 import { metal, shade } from '../paint';
 import { satin } from './hull';
 import { flanks } from './flank';
+import { greebles } from './greebles';
 import { face, prism, repaint } from './prism';
 import {
   AXIS_AT,
@@ -242,6 +243,14 @@ export const body = (out: number[], lod: number) => {
   const on = (a: number, b: number) =>
     P(a, MID[1] + up[0] * b + n[0] * 0.0003, MID[0] + up[1] * b + n[1] * 0.0003);
   face(v, [on(-sw, -sh), on(sw, -sh), on(sw, sh), on(-sw, sh)], P(0, n[0], n[1]), gloss);
+  if (lod) {
+    // The small details: the lit pills, the status lights, the vents, the screws, the seams.
+    greebles(
+      v,
+      (a, b, d) => P(a, MID[1] + up[0] * b + n[0] * d, MID[0] + up[1] * b + n[1] * d),
+      sh,
+    );
+  }
   rod(v, lod);
   if (lod) {
     panel(v);

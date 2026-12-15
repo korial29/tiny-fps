@@ -192,3 +192,15 @@ export const WHEEL = { f: 0.084, y: -0.0125, r: 0.0125, t: 0.0045, ribs: [5, 16]
 export const LIGHTS = { f: 0.105, n: 5, step: 0.0072, l: 0.0042, h: 0.0016, y: -0.0205 };
 /** The cyan line along each flank: up it, its half height, from and to forward. */
 export const FLANK_LINE = { y: 0.0047, h: 0.0007, from: -0.055, to: 0.134 };
+
+// The small details near (the user, 2026-12-15: little glowing buttons and the like), plasma/greebles.ts.
+/** The lit pills on the closed deck behind the screen: forward, across each, half length and half width, how high. */
+export const PILLS = { f: -0.044, xs: [-0.011, 0, 0.011], l: 0.0034, w: 0.0013, h: 0.0009 };
+/** The status lights on the screen's face under it: across each, their radius, how far under the screen's foot. */
+export const LEDS = { xs: [0.0155, 0.0195], r: 0.0008, under: 0.0024 };
+/** The vent slots on each side of the screen's housing: forward each, up from and to, half width. */
+export const VENTS = { fs: [-0.015, -0.0105, -0.006, -0.0015], y: [0.0295, 0.0385], w: 0.0008 };
+/** The screws at the deck panel's corners: their radius and height. */
+export const SCREW = { r: 0.00085, h: 0.0004 };
+/** The seams round the front block: forward each, half width. */
+export const SEAMS = { fs: [0.1425, 0.1995], w: 0.00035 };

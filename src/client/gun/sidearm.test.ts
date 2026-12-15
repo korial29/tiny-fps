@@ -14,8 +14,9 @@ describe('the gun model', () => {
     // 2600 until the printed circuit on its flanks (the user, 2026-11-09); 3400 until the shaped
     // grip, its trigger, the details round the nose, the smooth hull and the grooved strips, the
     // hull's own line (the user, 2026-12-06); 5100 until the body after a reference picture, its
-    // deck's panel, rod, sight, fins and wheels (the user, 2026-12-15).
-    expect(near.length).toBeLessThan(6600);
+    // deck's panel, rod, sight, fins and wheels (the user, 2026-12-15); 6600 until its small
+    // details, the lit pills, status lights, vents, screws and seams (the user, 2026-12-15).
+    expect(near.length).toBeLessThan(7400);
     expect(near.length % 3).toBe(0);
     expect(far.length).toBeGreaterThan(300);
     expect(far.length).toBeLessThan(near.length * 0.5);
@@ -101,9 +102,11 @@ describe('the gun model', () => {
     // Back and up, some 35 degrees up from straight back.
     expect(n[2]).toBeGreaterThan(0.75);
     expect(n[1]).toBeGreaterThan(0.45);
-    // On it, the near black screen, 6 cm by 4.3 cm, facing out of it.
+    // On it, the near black screen facing out of it (the status lights under it glow).
     const out = (p: Vec3) => dot(sub(p, SCREEN.at), n);
-    const screen = near.filter(v => Math.abs(out(v.p) - 0.0003) < 1e-6 && dot(v.n, n) > 0.999);
+    const screen = near.filter(
+      v => Math.abs(out(v.p) - 0.0003) < 1e-6 && dot(v.n, n) > 0.999 && v.layer != -2,
+    );
     expect(screen.length).toBe(6);
     for (const v of screen) {
       expect(Math.max(...v.c)).toBeLessThan(0.03);

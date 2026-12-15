@@ -19,6 +19,7 @@ import {
   BLOCK_F,
   HOUSING,
   HOUSING_BEVEL,
+  HOUSING_SCALE,
   HOUSING_SHIFT,
   HOUSING_W,
   PANEL,
@@ -86,10 +87,10 @@ const across = (out: number[], s: [number, number][], st: number[][], paint: Pai
 };
 
 /** The screen's face on its housing: its middle (forward, up) and how far it leans up from straight back. */
-/** The housing's side view where it stands, HOUSING_SHIFT forward and up of its drawing. */
+/** The housing's side view where it stands: HOUSING_SCALE of its drawing about its face's foot, HOUSING_SHIFT forward and up. */
 const HOUSED = HOUSING.map(([f, y]): [number, number] => [
-  f + HOUSING_SHIFT[0],
-  y + HOUSING_SHIFT[1],
+  HOUSING[5][0] + (f - HOUSING[5][0]) * HOUSING_SCALE + HOUSING_SHIFT[0],
+  HOUSING[5][1] + (y - HOUSING[5][1]) * HOUSING_SCALE + HOUSING_SHIFT[1],
 ]);
 const [FACE_TOP, FACE_FOOT] = [HOUSED[4], HOUSED[5]];
 const TILT = Math.atan2(FACE_TOP[0] - FACE_FOOT[0], FACE_TOP[1] - FACE_FOOT[1]);

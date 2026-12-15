@@ -130,7 +130,7 @@ export const ROD_BANDS = [-0.01, 0.06, 0.125];
 /**
  * The screen's housing at the back: its side view (forward, up), round from the foot of its front
  * over its top and down its screen face to its foot at the back; half its width and its side
- * chamfer. Its face leans SCREEN_TILT up from straight back, toward the eye.
+ * chamfer. Its face leans some 31 degrees up from straight back, toward the eye.
  */
 export const HOUSING: [number, number][] = [
   [-0.012, 0.004],
@@ -142,20 +142,20 @@ export const HOUSING: [number, number][] = [
   [-0.0659, 0.006],
   [-0.06, -0.006],
 ];
-export const HOUSING_W = 0.036;
+export const HOUSING_W = 0.0288;
 /**
- * How far HOUSING is carried forward and up (the user, 2026-12-15: the screen a third of the way
- * from the back toward the middle of the deck); up so that the screen's foot clears the deck and
- * the rod, the deck closed and plain behind it.
+ * The housing drawn above, scaled about its screen face's foot (the user, 2026-12-15: the screen
+ * 20 % smaller), then carried forward and up: the screen a third of the way from the back toward
+ * the middle of the deck (the user, 2026-12-15), as low as lets its foot clear the deck's panel by
+ * a millimetre; the deck closed and plain behind it, the rod passing beside it.
  */
-export const HOUSING_SHIFT = [0.031, 0.013];
-export const HOUSING_BEVEL = 0.003;
-/** The screen: its middle on the housing's face (forward, up), how far that face leans up from straight back (radians), its half width and half height. */
-export const SCREEN_MID = [-0.052, 0.0363];
-export const SCREEN_TILT = 0.54;
-export const SCREEN_HALF = [0.03, 0.0215];
+export const HOUSING_SCALE = 0.8;
+export const HOUSING_SHIFT = [0.0338, 0.0107];
+export const HOUSING_BEVEL = 0.0024;
+/** The screen's half width and half height, on the housing's face. */
+export const SCREEN_HALF = [0.024, 0.0172];
 /** The deck's panel: from and to forward, its half width, its rim's width and how high the rim stands. */
-export const PANEL = { from: 0.0195, to: 0.131, w: 0.0165, rim: 0.0024, lift: 0.0011 };
+export const PANEL = { from: 0.0115, to: 0.131, w: 0.0165, rim: 0.0024, lift: 0.0011 };
 /** The two-prong front sight: its side view (forward, up), each prong's inner and outer face across. */
 export const SIGHT: [number, number][] = [
   [0.17, 0.033],

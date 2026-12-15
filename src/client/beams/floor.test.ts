@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { strand } from '../tesla/strand';
+import { ZAP } from './constants';
 import { FLOOR, HALO_FLOOR, SPARK_RING, hued } from './floor';
 import { disc, far, ribbon } from './geometry';
 
@@ -51,10 +52,8 @@ describe('the least width of what glows', () => {
   it("keeps a lightning's halo HALO_FLOOR pixels wide round its one-pixel core in the pixel mode", () => {
     FLOOR.k = 0.02;
     const v: number[] = [];
-    const layers = [
-      [0.035, [0.45, 0.3, 1.5]],
-      [0.009, [1.6, 1.3, 3]],
-    ] as const;
+    // The Tesla bolt's halo and core.
+    const layers = ZAP;
     strand(v, [a, b], layers, () => 1, eye, 1);
     // Six points a ribbon: the halo's, then the core's.
     const [halo, core] = [0, 6].map(i => span(points(v)[i], points(v)[i + 1]));
@@ -64,7 +63,7 @@ describe('the least width of what glows', () => {
     FLOOR.k = 0;
     const o: number[] = [];
     strand(o, [a, b], layers, () => 1, eye, 1);
-    expect(span(points(o)[0], points(o)[1])).toBeCloseTo(2 * 0.035 * far(eye, a, 1), 9);
+    expect(span(points(o)[0], points(o)[1])).toBeCloseTo(2 * ZAP[0][0] * far(eye, a, 1), 9);
   });
 
   it('rings a spark in its pure hue, SPARK_RING pixels across, in the pixel mode', () => {

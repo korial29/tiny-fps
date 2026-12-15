@@ -54,6 +54,7 @@ class's portrait from each side: the class tiles (`scripts/art/`) are traced fro
 npm run shots -- --target hunter --cams far,near,close --ref master      # sheet.png, master | branch
 npm run shots -- --target hunter --cams near --frames 60 --ref master    # GIFs (1x, 0.25x) + strip
 npm run shots -- --target highline --diff <earlier run dir>              # % of pixels changed per camera
+npm run shots -- --target highline --cams spine --ref master --pixel     # the pixel-art mode (render/pixel/) on
 npm run shots -- --sheet-only <run dir>                                  # rebuild a sheet (stale renders refused)
 ```
 

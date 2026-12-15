@@ -18,6 +18,7 @@
 //               `hits` instead fires the pistol (the laser rifle with `rifle`) at the foe: [second, metres to the right of his
 //               middle as seen] each, with the flash, the splash, his jolt and the own kick
 //               (the tracer, its lights, the hold growing over LINK_RAMP ticks, a branch's strike).
+//               `pixel` draws in the pixel-art mode (Renderer.pixel(), src/client/render/pixel/).
 //
 // window.shots:
 //   reset(set?, speed?)       the runner back at his place; `speed` m/s makes him run on (0: on the spot)
@@ -120,6 +121,10 @@ if (cfg.move !== undefined && !played) {
 const mapDef = cfg.mode ? mapOf(mapKey, cfg.mode) : MAPS[mapKey];
 const world = played ? withKit(yard, mapDef) : build(mapDef);
 const rd = createRenderer(canvas, world, await decor(world.def));
+if (cfg.pixel) {
+  // In place before the page says it is ready. A tree from before the mode has no such call.
+  await (rd as Partial<typeof rd>).pixel?.(true);
+}
 if (role === ROLE.HUNTER) {
   warmHunter();
 }

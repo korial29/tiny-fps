@@ -9,6 +9,8 @@ import { TAU } from '../../shared/physics';
 export const BONY = -0.98;
 export const IRONY = -0.96;
 export const FLESHY = -0.94;
+/** Squared limestone: the ruins' walls round the camps, their courses and joints drawn crisp (glsl.ts). */
+export const STONY = -0.985;
 /** A feather's shaft, and the thick edge of one that stands. */
 export const HORNY = -0.93;
 /**

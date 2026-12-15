@@ -25,6 +25,22 @@ export default {
     camp_blue: blue,
     // Over the ribs and the heart, the middle of the map where the routes meet.
     heart: free([60, 14, 150], [60, 10, 100]),
+    // At red's spawn right of the flag (44, 16, 187.5), turned round to the choir's ruins behind
+    // the camp: the rose in the back wall over the flag, the lancets either side (seraph/ruins.ts).
+    ruins_red: free([44, 17.7, 187.5], [39, 23.5, 193], 90),
+    // On red's perch's front edge, where the routes come in, looking back over the camp at the
+    // whole U of the ruins: the back wall and both side walls.
+    ruins_red_front: free([42, 17.7, 176.5], [42, 21.5, 193]),
+    // Its mirror on blue's perch: the same ruins rimed with frost.
+    ruins_blue_front: free(mirror([42, 17.7, 176.5]), mirror([42, 21.5, 193])),
+    // On red's perch by the gun's rack, turned to the west side wall: its lancets, piers and the
+    // flying buttresses' stubs over the void.
+    ruins_red_side: free([36, 17.7, 182], [21, 21.5, 186.5]),
+    // Close, standing on red's perch before the back wall's east lancet: the blocks' relief, the
+    // empty window and its broken ring.
+    ruins_red_window: free([51, 17.7, 186.5], [53, 19.4, 193]),
+    // Close before the arch behind red's flag: its piers and the haunches breaking off.
+    ruins_red_arch: free([41.7, 17.7, 184], [41.7, 20.6, 193]),
     // Level look from red's perch: scripts/perf/ stands runners 3 m ahead of it.
     close: free([40, 17.7, 188], [40, 17.7, 150]),
   },

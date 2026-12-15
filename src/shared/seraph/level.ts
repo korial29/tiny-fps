@@ -9,6 +9,7 @@ import { STONE, ZED, type Piece, type Vec3 } from './constants';
 import { fills, LINE_FILLS } from './fill';
 import { FRAME, LANE, LEVEL, WING } from './frame';
 import { raised, WALL_STEPS } from './raise';
+import { RUIN_PIECES } from './ruins';
 import { CREST_BOX, FURY, halo, RING_BOXES } from './halo';
 import { heart, HEART_PIECES, VEST } from './heart';
 import { hell, HELL, HELL_PIECES } from './hell';
@@ -34,6 +35,8 @@ const half: Brush[] = [
   ...chains(),
   ...hell(),
   ...fills(),
+  // The sanctuary's ruins round the camp (ruins.ts): its wall sections and fallen blocks.
+  ...RUIN_PIECES.map(brushOf),
   // The wall past the perch: nothing is seen of it, a body thrown that far stops there.
   slick(box(0, LEVEL.hell, WING.edge, FRAME.wide, SKY, ZED, STONE)),
 ];
@@ -62,7 +65,7 @@ const LINE: Piece[] = [
   ...BLADE,
   ...HEART_PIECES,
 ];
-/** Red's: the perch, the wing, the ribs, the chains, the limbs and Hell. */
+/** Red's: the perch, the wing, the ribs, the chains, the limbs, Hell and the ruins. */
 const MINE: Piece[] = [
   PERCH_BOX,
   ...WING_PIECES,
@@ -71,6 +74,7 @@ const MINE: Piece[] = [
   ...ARM_BOXES,
   ...SPAR_BOXES,
   ...HELL_PIECES,
+  ...RUIN_PIECES,
 ];
 
 export const LAYOUT: Piece[] = [

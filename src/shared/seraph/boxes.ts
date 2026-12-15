@@ -35,6 +35,7 @@ const LOOK: Record<Kind, [tex: number, tint: Vec3]> = {
   crust: [STONE, IRON],
   crag: [STONE, IRON],
   islet: [STONE, IRON],
+  ruin: [STONE, BONE],
 };
 
 export const box = (

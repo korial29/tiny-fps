@@ -10,13 +10,13 @@
  * of them layDetail() laid (0 on a map with no small detail drawn apart). Measured 2026-12-11 at 48b84290.
  * Landfall 2,019,210 -> 2,031,288 (+12,078, the islets' walls going straight down to a swimmer's feet, the user, 2026-12-11).
  * Highline 647,424 -> 648,258 (+834, the towers' crown 0.38 m higher under a 0.12 m top chamfer fits a storey band more, #799, 2026-12-15).
- * Seraphfall 403,806 -> 462,516 (+58,710, the Gothic choir's ruins round both camps, the user, 2026-12-15).
+ * Seraphfall 403,806 -> 463,632 (+59,826, the Gothic choir's ruins round both camps, the user, 2026-12-15).
  */
 export const SCENERY: Record<string, { all: number; detail: number }> = {
   highline: { all: 648258, detail: 418212 },
   tranquility: { all: 741765, detail: 0 },
   landfall: { all: 2031261, detail: 0 },
-  seraphfall: { all: 462516, detail: 0 },
+  seraphfall: { all: 463632, detail: 0 },
 };
 
 /** Levels of detail of a runner: 0 far, 1 near, 3 close (the Hunter has no level 3 of his own: it draws as 1). */

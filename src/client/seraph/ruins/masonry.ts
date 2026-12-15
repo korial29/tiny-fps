@@ -222,10 +222,25 @@ export const end = (o: number[], f: Frame, red: boolean, s: number, y: number, w
     STONY,
   );
 
-/** The jagged top of a stretch out of reach: `h` world y, its teeth its own (`id`). */
-export const jagged = (h: number, amp: number, step: number, id: number) => (s: number) => {
-  const t = s / step;
-  const k = Math.floor(t);
-  const tooth = (i: number) => amp * (rnd(id * 31 + i, 41) - 0.5);
-  return h + tooth(k) + (tooth(k + 1) - tooth(k)) * (t - k);
+/** The joint between two courses nearest `y`. */
+const joint = (y: number) => {
+  const base = FOOT + COURSE[0];
+  return base + Math.round((y - base) / COURSE[1]) * COURSE[1];
+};
+
+/**
+ * The broken top of a stretch out of reach: round `h` (world y), a step every `step` metres, each
+ * its own height (`id`) on a course's joint, so the blocks fill it.
+ */
+export const jagged = (h: number, amp: number, step: number, id: number) => (s: number) =>
+  joint(h + amp * (rnd(id * 31 + Math.floor(s / step), 41) - 0.5));
+
+/** Columns `cols` with a pair at each of a jagged top's steps, `step` apart, between them: its risers stand upright. */
+export const risers = (cols: number[], step: number) => {
+  const [a, b] = [cols[0], cols[cols.length - 1]];
+  const out = [...cols];
+  for (let k = Math.ceil(a / step); k * step < b; k++) {
+    out.push(k * step - 1e-3, k * step + 1e-3);
+  }
+  return out.filter(s => s >= a && s <= b).sort((x, y) => x - y);
 };

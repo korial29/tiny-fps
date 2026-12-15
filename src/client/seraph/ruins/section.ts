@@ -13,7 +13,7 @@ import { STONY } from '../matter';
 import { block, turned } from './block';
 import { CROWN, HAUNCH, JAG, MULLION, POINT, VOUSSOIR } from './data';
 import { frameOf, normal, stone, type Frame } from './frame';
-import { blocks, core, end, jagged } from './masonry';
+import { blocks, core, end, jagged, risers } from './masonry';
 
 const Y = (h: number) => LEVEL.perch + h;
 
@@ -84,8 +84,8 @@ const ring = (
       const u0 = unit(f.dir(tan[0], tan[1], 0));
       const v0 = unit(f.dir(rad[0], rad[1], 0));
       const n0 = unit(f.dir(0, 0, -1));
-      const ax = turned(u0, v0, n0, (loose ? 0.12 : 0.02) * r(1), (loose ? 0.1 : 0.015) * r(2));
-      const slip = loose ? 0.06 + 0.08 * rnd(id, 3) : 0;
+      const ax = turned(u0, v0, n0, (loose ? 0.07 : 0.02) * r(1), (loose ? 0.05 : 0.015) * r(2));
+      const slip = loose ? 0.03 + 0.05 * rnd(id, 3) : 0;
       block(
         o,
         {
@@ -197,8 +197,8 @@ const windowed = (o: number[], f: Frame, s: Section, red: boolean, id: number) =
     joints: [a, b],
   });
   const touch = Y(sill);
-  core(o, f, red, span(s0, a), () => FOOT, top, touch);
-  core(o, f, red, span(b, s1), () => FOOT, top, touch);
+  core(o, f, red, risers(span(s0, a), JAG[1]), () => FOOT, top, touch);
+  core(o, f, red, risers(span(b, s1), JAG[1]), () => FOOT, top, touch);
   core(
     o,
     f,

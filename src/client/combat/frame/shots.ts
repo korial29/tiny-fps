@@ -1,5 +1,4 @@
 // The own shots of the frame: their flashes, sounds and balls from the own muzzle, and its charge.
-import { throwHand } from '../../ninja/wind';
 import { CHARGE_TAP } from '../../../shared/constants/guns';
 import { lobbed } from '../../../shared/plasma';
 import { cooled, shotPitch } from '../pistol';
@@ -107,12 +106,13 @@ export const ownHot = (
   me: PlayerState | undefined,
   hot: { p: Vec3; k: number }[],
 ) => {
-  // With a weapon to throw in hand the ninja's `charge` is a throw's wind-up (shared/ninja/throw.ts), not a muzzle's.
+  // The ninja has no muzzle: his `charge` is a throw's wind-up (shared/ninja/throw.ts) or the yumi's
+  // draw, which lights nothing at the arrow's tip (the user, 2026-12-15).
   if (
     from &&
     me &&
     !me.wield &&
-    !(s.ninja(me.id) && throwHand(me) >= 0) &&
+    !s.ninja(me.id) &&
     !s.beast(me.id) &&
     (me.charge ?? 0) >= CHARGE_TAP
   ) {

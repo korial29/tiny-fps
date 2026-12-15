@@ -7,7 +7,7 @@ import { flatFrag } from '../detail/flat';
 import { LEAVES } from '../../palms/leaves';
 import highline from '../../highline/highline';
 import { BANDS, FOG_STEPS, SKY_STEPS } from './data';
-import { band, bands, fogStep, hue, skyOf, skyStep } from './bands';
+import { ambient, band, bands, fogStep, hue, skyOf, skyStep, wallHeight } from './bands';
 import { twin } from './gbuffer';
 
 describe('the bands', () => {
@@ -24,28 +24,59 @@ describe('the bands', () => {
     }
   });
 
-  it('cools the shadow band and warms the top one, at a luminance of 1', () => {
+  it('tints the shadow band toward the sky ambient, the top one toward the sun, at a luminance of 1', () => {
     const lum = (c: number[]) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
-    const [s, l] = [hue(0), hue(1)];
+    const [sky, sun] = [
+      [0.4, 0.5, 0.75],
+      [1.1, 1, 0.8],
+    ];
+    const [s, l] = [hue(0, sky, sun), hue(1, sky, sun)];
     expect(lum(s)).toBeCloseTo(1, 6);
     expect(lum(l)).toBeCloseTo(1, 6);
-    expect(s[2]).toBeGreaterThan(s[0]);
+    // Cool without turning violet: blue over green over red, as the sky.
+    expect(s[2]).toBeGreaterThan(s[1]);
+    expect(s[1]).toBeGreaterThan(s[0]);
     expect(l[0]).toBeGreaterThan(l[2]);
+    // A grey ambient tints nothing.
+    hue(0, [0.5, 0.5, 0.5], sun).forEach(x => expect(x).toBeCloseTo(1, 6));
+  });
+
+  it('steps the ambient by band and by the plane, walls as they were in the top band', () => {
+    expect(ambient(1, 0)).toBeCloseTo(1, 6);
+    expect(ambient(0, 0)).toBeLessThan(ambient(1, 0));
+    expect(ambient(1, -1)).toBeLessThan(ambient(1, -0.5));
+    expect(ambient(1, 1)).toBeGreaterThan(1);
+    // A wall's normal tilted a little stays in its plane: no stripe.
+    expect(ambient(1, 0.2)).toBe(ambient(1, -0.2));
   });
 
   it('steps the haze and the sky', () => {
     expect(fogStep(0)).toBe(0);
     expect(fogStep(1)).toBe(1);
     expect(fogStep(0.4) * FOG_STEPS).toBe(Math.round(0.4 * FOG_STEPS));
-    const n = 8;
-    expect(skyStep(0, n)).toBe(0);
-    expect(skyStep(1, n)).toBe(1);
+    const n = 16;
     expect(skyStep(-0.5, n)).toBe(-skyStep(0.5, n));
-    const steps = new Set<number>();
-    for (let h = 0; h <= 1; h += 0.001) {
-      steps.add(skyStep(h, n));
+    const steps: number[] = [];
+    // Over the horizon (h 0 is the horizon itself, sign 0).
+    for (let h = 0.0005; h <= 1; h += 0.001) {
+      const s = skyStep(h, n);
+      if (s !== steps.at(-1)) {
+        steps.push(s);
+      }
     }
-    expect(steps.size).toBe(n);
+    expect(steps).toHaveLength(n);
+    // Each band at its middle: the top one under the zenith, no darker cap.
+    expect(steps.at(-1)).toBeLessThan(1);
+    expect(steps[0]).toBeGreaterThan(0);
+  });
+
+  it('bands the sky by the height on a wall ahead, level lines on the screen', () => {
+    // Straight ahead, up and the same height on the wall seen 40 degrees to the side.
+    expect(wallHeight(0, 1)).toBe(0);
+    expect(wallHeight(1, 0)).toBe(1);
+    const side = Math.cos((40 * Math.PI) / 180);
+    // The ray to the side through the same row (same height over the distance ahead) gets the same band.
+    expect(wallHeight(0.3 * side, side)).toBeCloseTo(wallHeight(0.3, 1), 9);
   });
 
   it('has a sky count for every map, none on Seraphfall', () => {
@@ -65,18 +96,18 @@ describe('the bands in the twins', () => {
       const b = bands(f, MAPS.highline);
       expect(b).toContain('pxb(pn)');
       expect(b).toContain('pxf(pk)');
-      expect(b.includes('pxq(kd.y)')).toBe(f.includes(PIXEL_SKY));
+      expect(b.includes('pxq(kd)')).toBe(f.includes(PIXEL_SKY));
       // Light at its seam, before the haze; the haze's step before the G-buffer's write.
       expect(b.indexOf('pxb(pn)')).toBeLessThan(b.indexOf(PIXEL_LIGHT));
       expect(b.indexOf('pxf(pk)')).toBeLessThan(b.indexOf(PIXEL_OUT));
       expect(() => twin(b)).not.toThrow();
     }
-    expect(bands(sources[0], MAPS.seraphfall)).not.toContain('pxq(kd.y)');
+    expect(bands(sources[0], MAPS.seraphfall)).not.toContain('pxq(kd)');
   });
 
   it('leaves the classic shaders as they were, the seams comments', () => {
     for (const f of sources) {
-      expect(f).not.toMatch(/\bpx[bhfsq]\(/);
+      expect(f).not.toMatch(/\bpx[abhfsqu]\(|\bFh\b/);
       for (const m of [PIXEL_LIGHT, PIXEL_OUT, PIXEL_SKY]) {
         expect(m).toMatch(/^\/\/[A-Z_]+\n$/);
       }

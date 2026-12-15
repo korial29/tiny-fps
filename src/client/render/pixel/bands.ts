@@ -2,17 +2,33 @@
 // 2026-12-15), in the PIXEL twins of the scene's shaders at their seams (shader/pieces.ts):
 // - PIXEL_LIGHT: the sun's light on the true normal times its shadow, floored into BANDS with
 //   BAND_LIFT (band()), takes the sun's place in the light l (the bump's relief kept as a ratio),
-//   and the light is tinted from SHADE in the shadow band to LIGHT in the brightest (hue()). The
-//   colour c, lit already, is scaled by the new light over the old: specular and reflections follow.
+//   the ambient in planes by the true normal's height (ambient()), stepped too from
+//   BAND_SHADOW in the shadow band to whole in the top one, and the light
+//   tinted from the sky ambient's hue (H[0]) in the shadow band to the sun's (X) in the top one
+//   (hue()). The colour c, lit already, is scaled by the new light over the old: specular and
+//   reflections follow.
 // - PIXEL_OUT: the haze's share rounded to FOG_STEPS (fogStep()), added onto o as a difference, so
 //   what the map lays over o after the haze stays.
 // - PIXEL_SKY: the sky's gradient stepped (skyStep()), added onto gk as a difference: the sun, the
-//   stars and the map's own sky over it stay smooth.
+//   stars and the map's own sky over it stay smooth. The height it steps is where the view ray
+//   meets a wall square to the camera's forward along the ground (Fh, marks.ts), not its angle:
+//   a band is a level line on that wall, so a straight line on the screen, along the horizon,
+//   whatever the camera's pitch (bands of equal angle curved into arcs at a wide field of view).
 // In the twin, not the post pass: the bands need the sun's light and shadow, which the G-buffer
 // does not hold; a pixel's lone band (the demo's clean-up of its neighbours) is left.
 import type { WorldDef } from '../../../shared/world';
 import { HAZE_K, PIXEL_LIGHT, PIXEL_OUT, PIXEL_SKY, SKY_RAMP } from '../shader/pieces';
-import { BANDS, BAND_LIFT, FOG_STEPS, HUE_SHIFT, LIGHT, SHADE, SKY_STEPS } from './data';
+import {
+  AMBIENT_DEPTH,
+  AMBIENT_STEPS,
+  AMBIENT_UP,
+  BANDS,
+  BAND_LIFT,
+  BAND_SHADOW,
+  FOG_STEPS,
+  HUE_SHIFT,
+  SKY_STEPS,
+} from './data';
 
 /** Luminance weights, as the scene's shaders take them. */
 const LUM = [0.3, 0.59, 0.11];
@@ -22,44 +38,71 @@ const f = (x: number) => x.toFixed(4);
 export const band = (s: number) =>
   Math.min(Math.max(Math.floor(s * (BANDS - 1) + BAND_LIFT), 0), BANDS - 1) / (BANDS - 1);
 
-/**
- * The tint of the band t (band()): SHADE to LIGHT, each brought to a luminance of 1 (the map's
- * exposure kept) and taken HUE_SHIFT of the way from white.
- */
-export const hue = (t: number) => {
-  const unit = (v: number[]) =>
-    v.map(x => 1 + (x / v.reduce((s, y, i) => s + y * LUM[i], 0) - 1) * HUE_SHIFT);
-  const [a, b] = [unit(SHADE), unit(LIGHT)];
+/** A colour's hue at a luminance of 1, HUE_SHIFT of the way from white. */
+const unit = (v: number[]) => {
+  const l = Math.max(
+    v.reduce((s, y, i) => s + y * LUM[i], 0),
+    1e-3,
+  );
+  return v.map(x => 1 + (x / l - 1) * HUE_SHIFT);
+};
+
+/** The tint of the band t (band()): from the hue of the sky's ambient `sky` (H[0]) to the sun's `sun` (X). */
+export const hue = (t: number, sky: number[], sun: number[]) => {
+  const [a, b] = [unit(sky), unit(sun)];
   return a.map((x, i) => x + (b[i] - x) * t);
+};
+
+/** The ambient's share in the band t (BAND_SHADOW in the shadow band to 1 in the top one) at the true normal's height h (its planes, AMBIENT_*). */
+export const ambient = (t: number, h: number) => {
+  const q = Math.floor(h * AMBIENT_STEPS + 0.5) / AMBIENT_STEPS;
+  return (BAND_SHADOW + (1 - BAND_SHADOW) * t) * (1 + AMBIENT_DEPTH * q * (q < 0 ? 1 : AMBIENT_UP));
 };
 
 /** The haze's share k (0 to 1) in FOG_STEPS steps. */
 export const fogStep = (k: number) => Math.round(k * FOG_STEPS) / FOG_STEPS;
 
-/** The height h (the view's y, -1 to 1) the sky's gradient takes in `n` bands: the root of |h| floored, the horizon's band 0, the top 1. */
+/**
+ * The height on the wall a unit ahead (ahead: the view along the camera's forward on the ground,
+ * up: its height) as the sine the sky's gradient takes: straight ahead 0, straight up 1.
+ */
+export const wallHeight = (up: number, ahead: number) =>
+  ahead > 1e-3 ? up / Math.hypot(up, ahead) : Math.sign(up);
+
+/** The height h (-1 to 1) the sky's gradient takes in `n` bands: the root of |h| floored, each band at its middle. */
 export const skyStep = (h: number, n: number) => {
-  const t = Math.min(Math.floor(Math.sqrt(Math.min(Math.abs(h), 1)) * n) / (n - 1), 1);
-  return Math.sign(h) * t * t;
+  const u = (Math.min(Math.floor(Math.sqrt(Math.min(Math.abs(h), 1)) * n), n - 1) + 0.5) / n;
+  return Math.sign(h) * u * u;
 };
 
 /** The sky's bands on the map `def`: SKY_STEPS by its scenery. */
 export const skyOf = (def: Pick<WorldDef, 'scenery'>) => SKY_STEPS[def.scenery ?? 'city'] ?? 0;
 
-/** The functions the code below calls: band(), the tints (hue() at 0 and 1), fogStep(), skyStep()'s gradient. */
-const HEAD = (sky: number) => {
-  const [s, l] = [hue(0), hue(1)];
-  return `float pxb(float s){return clamp(floor(s*${BANDS - 1}.+${BAND_LIFT}),0.,${BANDS - 1}.)/${BANDS - 1}.;}
-vec3 pxh(float t){return mix(vec3(${s.map(f)}),vec3(${l.map(f)}),t);}
+/** The uniforms the bands add: the camera's forward along the ground (marks.ts). */
+export const BAND_NAMES = ['Fh'];
+
+/** The functions the code below calls: band(), hue(), ambient(), fogStep(), skyStep() of wallHeight() and the gradient. */
+const HEAD = (sky: number) =>
+  `uniform vec3 Fh;
+float pxb(float s){return clamp(floor(s*${BANDS - 1}.+${BAND_LIFT}),0.,${BANDS - 1}.)/${BANDS - 1}.;}
+vec3 pxu(vec3 v){return 1.+(v/max(dot(v,vec3(${LUM})),1e-3)-1.)*${f(HUE_SHIFT)};}
+float pxa(float h){float q=floor(h*${AMBIENT_STEPS}.+.5)/${AMBIENT_STEPS}.;return 1.+${f(AMBIENT_DEPTH)}*q*(q<0.?1.:${f(AMBIENT_UP)});}
+vec3 pxh(float t){return mix(pxu(H[0]),pxu(X),t);}
 float pxf(float k){return floor(k*${FOG_STEPS}.+.5)/${FOG_STEPS}.;}
-${sky ? `vec3 pxs(float h){${SKY_RAMP}return c;}\nfloat pxq(float h){float t=min(floor(sqrt(min(abs(h),1.))*${sky}.)/${sky - 1}.,1.);return sign(h)*t*t;}\n` : ''}`;
-};
+${
+  sky
+    ? `vec3 pxs(float h){${SKY_RAMP}return c;}
+float pxq(vec3 d){float a=dot(Fh,Fh)>.25?dot(d,Fh):length(d.xz),h=a>1e-3?d.y*inversesqrt(d.y*d.y+a*a):sign(d.y),u=(min(floor(sqrt(min(abs(h),1.))*${sky}.),${sky - 1}.)+.5)/${sky}.;return sign(h)*u*u;}
+`
+    : ''
+}`;
 
 /**
- * At PIXEL_LIGHT: the sun's band pt from the true normal n and the shadow sv; the sun's term of l
- * (y, X, sd, sw on skin by kb) scaled to it; c scaled by the eased new light, tinted, over the old.
- * A glow (g) keeps its colour.
+ * At PIXEL_LIGHT: the sun's band pt from the true normal n and the shadow sv; the sun's term su of
+ * l (y, X, sd, sw on skin by kb) scaled to it;  and the rest stepped by ambient(); c scaled by the eased new
+ * light, tinted, over the old. A glow (g) keeps its colour.
  */
-const LIGHT_BANDS = `{float pn=max(dot(n,O),0.)*sv,pt=pxb(pn);vec3 lq=l+y*X*mix(vec3(sd),sw,kb)*sv*(min(pt/max(pn,1e-4),4.)-1.);
+const LIGHT_BANDS = `{float pn=max(dot(n,O),0.)*sv,pt=pxb(pn);vec3 su=y*X*mix(vec3(sd),sw,kb)*sv,la=(l-su)*pxa(n.y),lq=la*(${f(BAND_SHADOW)}+${f(1 - BAND_SHADOW)}*pt)+su*min(pt/max(pn,1e-4),4.);
 c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
 `;
 
@@ -67,8 +110,8 @@ c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
 const FOG_BANDS = `if(Z<1.5){float pk=${HAZE_K};o.rgb+=(fc-c)*(pxf(pk)-pk);}
 `;
 
-/** At PIXEL_SKY: the gradient at the band's height for the one at the pixel's, where the sky is drawn (fa). */
-const SKY_BANDS = `if(fa>.002)gk+=pxs(pxq(kd.y))-pxs(kd.y);
+/** At PIXEL_SKY: the gradient at the band's height (pxq()) for the one at the pixel's, where the sky is drawn (fa). */
+const SKY_BANDS = `if(fa>.002)gk+=pxs(pxq(kd))-pxs(kd.y);
 `;
 
 /**

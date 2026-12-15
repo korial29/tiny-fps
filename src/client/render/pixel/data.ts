@@ -77,10 +77,27 @@ export const BAND_LIFT = 0.7;
 export const SHADE = [0.42, 0.45, 0.68];
 export const LIGHT = [1.12, 1.04, 0.9];
 /**
- * How much of that hue shift the game takes, 0 to 1: its maps' ambient is blue already (the sky's
- * H[0]), and the whole shift turned the shadows violet.
+ * The game's hue shift (bands.ts), as strong as SHADE and LIGHT's but toward each map's own colours
+ * (the user, 2026-12-15: a fixed SHADE stacked on the maps' blue ambient turned shadows violet):
+ * the shadow band toward the hue of the sky's ambient (H[0]), the top band toward the sun's (X),
+ * each at a luminance of 1 (the map's exposure kept), HUE_SHIFT of the way from white.
  */
-export const HUE_SHIFT = 0.35;
+export const HUE_SHIFT = 1;
+/**
+ * The light's value steps between the bands (the user, 2026-12-15: the bands must read on the
+ * volumes, as the demo's marine): the shadow band's ambient times BAND_SHADOW, the bands between
+ * stepping up to the top band's full light.
+ */
+export const BAND_SHADOW = 0.7;
+/**
+ * The ambient in planes too (bands.ts; the user, 2026-12-15: a runner seen against the sun read as
+ * one flat tone): the true normal's height rounded to 1 / AMBIENT_STEPS, the ambient there times
+ * 1 + AMBIENT_DEPTH of it, facing down (darker), and AMBIENT_UP of that facing up (a little
+ * lighter, the lit roofs pale already); walls keep theirs.
+ */
+export const AMBIENT_STEPS = 2;
+export const AMBIENT_DEPTH = 0.45;
+export const AMBIENT_UP = 0.35;
 /** The demo's sky: a vertical gradient from the horizon to the zenith, cut into this many bands. */
 export const SKY_BANDS = 4;
 /**
@@ -91,7 +108,8 @@ export const FOG_STEPS = 6;
 /**
  * The game's sky cut into bands, per scenery (WorldDef.scenery, none for Highline): the clear sky's
  * gradient (SKY_RAMP, the horizon to the zenith) stepped along the root of the height, as it runs,
- * the horizon's band the horizon's colour and the top one the zenith's. 0: none; Seraphfall's sky
- * (seraph-sky/) is its own, round its gate, not that gradient.
+ * each band the gradient's colour at its middle (no darker cap at the top). Many small steps (the
+ * user, 2026-12-15: 8 read as heavy arcs). 0: none; Seraphfall's sky (seraph-sky/) is its own,
+ * round its gate, not that gradient.
  */
-export const SKY_STEPS: Record<string, number> = { city: 8, moon: 8, beach: 8, seraph: 0 };
+export const SKY_STEPS: Record<string, number> = { city: 16, moon: 16, beach: 16, seraph: 0 };

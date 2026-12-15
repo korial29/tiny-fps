@@ -10,7 +10,7 @@ import type { Resolve, Target } from '../types';
 import { createEdges } from './edges';
 import { createMarks } from './marks';
 import type { Marks } from './marks';
-import { bands } from './bands';
+import { BAND_NAMES, bands } from './bands';
 import { NAMES, twin } from './gbuffer';
 import { artSize } from './size';
 
@@ -113,7 +113,7 @@ export const pixel = (
     let lines: Lines | undefined;
     T.more = on ? (w, h) => void (lines = build(gl, T, w, h)) : undefined;
     T.post(on ? upscale(gl, T, () => lines, marks) : undefined);
-    P.pix ??= [(frag, def) => twin(bands(frag, def)), NAMES];
+    P.pix ??= [(frag, def) => twin(bands(frag, def)), [...NAMES, ...BAND_NAMES]];
     P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));
   }
   return on ? marks.mark : undefined;

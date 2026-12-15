@@ -1,10 +1,59 @@
-// The pixel pipeline: the sun's shadow map, a low-res G-buffer seen by an orthographic camera
-// snapped to the texel grid, the post pass at low res and the nearest-neighbour upscale.
+// The pixel pipeline: the sun's shadow map, a low-res G-buffer (orthographic or perspective
+// camera), the post pass at low res and the nearest-neighbour upscale. What it draws and from
+// where come from third.ts (third person) and fp.ts (first person).
+import { LAYERS, SIZE, textures } from '../../src/client/render/textures';
 import * as D from './data';
 import { depthTexture, framebuffer, program, texture, vertexArray } from './gl';
 import { BLIT_FS, EMPTY_FS, GBUF_FS, GBUF_VS, POST_FS, QUAD_VS, SHADOW_VS } from './shaders';
 
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
+
+export interface Settings {
+  scale: number;
+  bands: number;
+  outline: boolean;
+  palette: boolean;
+  /** 0 the picture, 1 the view normals, 2 the edges. */
+  debug: number;
+  /** The crease threshold (data.ts CREASE_MIN, scaled with the pixel: creaseOf()). */
+  crease: number;
+}
+
+/** Where the camera stands and how it sees; vertices are placed relative to it (Draw.offset). */
+export interface Cam {
+  /** Right, up and forward, world. */
+  r: V3;
+  u: V3;
+  f: V3;
+  /** Orthographic: the view's half width and height, metres. */
+  half?: [number, number];
+  /** Perspective: the vertical field of view (radians), near and far planes. */
+  persp?: { fov: number; near: number; far: number };
+  /** Whole screen pixels the upscale moves by (the snapped camera's remainder). */
+  shift: [number, number];
+  /** Towards the sun (world), the shadow box's centre relative to the camera and its half side. */
+  sun: number[];
+  sunAt: number[];
+  box: number;
+  bias: number;
+  /** Outline depth step's share of the depth (perspective); the fog's density (per metre). */
+  depthRel: number;
+  fog: number;
+}
+
+export interface Draw {
+  va: ReturnType<typeof vertexArray>;
+  /** Column-major 3x3 turn of its vertices, then their origin relative to the camera. */
+  model: ArrayLike<number>;
+  offset: number[];
+  /** What it is for the post pass: 1 a body (rounded corners), 0.8 the map, 0.5 the ground disc. */
+  kind: number;
+  /** In the shadow map. */
+  casts: boolean;
+}
+
+export const IDENTITY = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+
 const norm = (v: number[]): V3 => {
   const l = Math.hypot(v[0], v[1], v[2]);
   return [v[0] / l, v[1] / l, v[2] / l];
@@ -14,22 +63,13 @@ const cross = (a: V3, b: V3): V3 => [
   a[2] * b[0] - a[0] * b[2],
   a[0] * b[1] - a[1] * b[0],
 ];
-const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** Right, up and forward of a camera looking along `f` (y up). */
-const basis = (f: V3): [V3, V3, V3] => {
-  const r = norm(cross(f, [0, 1, 0]));
-  return [r, cross(r, f), f];
+export const basis = (f: number[]): [V3, V3, V3] => {
+  const n = norm(f);
+  const r = norm(cross(n, [0, 1, 0]));
+  return [r, cross(r, n), n];
 };
-
-export interface Settings {
-  scale: number;
-  bands: number;
-  outline: boolean;
-  palette: boolean;
-  ppm: number;
-  /** 0 the picture, 1 the view normals, 2 the edges. */
-  debug: number;
-}
 
 export const createPipeline = (canvas: HTMLCanvasElement, o: Settings) => {
   const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true })!;
@@ -51,69 +91,54 @@ export const createPipeline = (canvas: HTMLCanvasElement, o: Settings) => {
   const gbufFb = framebuffer(gl, [albedo, normal, depth], zbuf);
   const image = texture(gl, W, H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE);
   const postFb = framebuffer(gl, [image]);
+  // The game's map textures (render/textures.ts), mipmapped: the low-res target reads their
+  // coarse levels, a soft variation of each material's colour.
+  const tex = gl.createTexture()!;
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
+  const px = textures();
+  gl.texImage3D(
+    gl.TEXTURE_2D_ARRAY,
+    0,
+    gl.RGBA8,
+    SIZE,
+    SIZE,
+    LAYERS,
+    0,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    px,
+  );
+  gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
 
-  const body = vertexArray(gl);
-  // The ground: a flat disc of 48 sides under his feet, in the same vertex format.
-  const ground = vertexArray(gl);
-  const disc: number[] = [];
-  const g = D.GROUND;
-  const rim = (k: number) => [Math.cos((k / 48) * Math.PI * 2), Math.sin((k / 48) * Math.PI * 2)];
-  for (let i = 0; i < 48; i++) {
-    for (const [x, z] of [[0, 0], rim(i), rim(i + 1)]) {
-      disc.push(x * D.GROUND_R, 0, z * D.GROUND_R, 0, 1, 0, g[0], g[1], -1, g[2]);
-    }
-  }
-  ground.upload(new Float32Array(disc), disc.length / 10);
-
-  const sun = norm(D.SUN_DIR);
-  const sunBasis = basis([-sun[0], -sun[1], -sun[2]]);
-  const sunAt: V3 = [0, 0.9, 0];
-
-  /** Shared uniforms of the shadow and G-buffer passes. */
-  const place = (u: (n: string) => WebGLUniformLocation | null, model: Float32Array) => {
-    gl.uniformMatrix3fv(u('uModel'), false, model);
-    gl.uniformMatrix3fv(u('uSun'), false, sunBasis.flat());
-    gl.uniform3fv(u('uSunAt'), sunAt);
-    gl.uniform1f(u('uBox'), D.SHADOW_BOX);
+  /** Shared uniforms of the shadow and G-buffer passes for one draw. */
+  const place = (u: (n: string) => WebGLUniformLocation | null, c: Cam, d: Draw) => {
+    gl.uniformMatrix3fv(u('uModel'), false, d.model as Float32List);
+    gl.uniform3fv(u('uOffset'), d.offset);
+    gl.uniformMatrix3fv(u('uSun'), false, basis(c.sun.map(v => -v)).flat());
+    gl.uniform3fv(u('uSunAt'), c.sunAt);
+    gl.uniform1f(u('uBox'), c.box);
   };
 
   return {
     W,
     H,
-    upload: (a: Float32Array, n: number) => body.upload(a, n),
-    /**
-     * Draws him with his feet at `feet` (world), turned `spin` radians, seen from `yaw` (radians
-     * round from his front) and `pitch` down, the camera's centre on `target`.
-     */
-    render(feet: V3, target: V3, spin: number, yaw: number, pitch: number) {
-      const [c, s] = [Math.cos(spin), Math.sin(spin)];
-      const model = new Float32Array([c, 0, -s, 0, 1, 0, s, 0, c]);
-      // The camera looks at him from `yaw` round his front (-z), from above by `pitch`.
-      const f = norm([
-        Math.sin(yaw) * Math.cos(pitch),
-        -Math.sin(pitch),
-        Math.cos(yaw) * Math.cos(pitch),
-      ]);
-      const [r, up] = basis(f);
-      // Snapped: the centre's place across the view moves by whole texels only, so a point fixed
-      // in the world stays on the same texel while the camera follows; the remainder shifts the
-      // upscaled picture by whole screen pixels.
-      const [tx, ty] = [dot(target, r) * o.ppm, dot(target, up) * o.ppm];
-      const [sx, sy] = [Math.round(tx), Math.round(ty)];
-      const centre = [0, 1, 2].map(i => target[i] + (r[i] * (sx - tx) + up[i] * (sy - ty)) / o.ppm);
-      const shift = [Math.round((tx - sx) * o.scale), Math.round((ty - sy) * o.scale)];
-      const offset = feet.map((v, i) => v - centre[i]);
-
-      // 1. The sun's shadow map: his body only.
+    mesh: () => vertexArray(gl),
+    render(c: Cam, draws: Draw[]) {
+      const sun = norm(c.sun);
+      const { r, u: up, f } = c;
+      // 1. The sun's shadow map.
       gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFb);
       gl.viewport(0, 0, D.SHADOW_SIZE, D.SHADOW_SIZE);
       gl.enable(gl.DEPTH_TEST);
       gl.disable(gl.CULL_FACE);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.useProgram(shadowP.p);
-      place(shadowP.u, model);
-      gl.bindVertexArray(body.vao);
-      gl.drawArrays(gl.TRIANGLES, 0, body.n);
+      for (const d of draws.filter(d => d.casts)) {
+        place(shadowP.u, c, d);
+        gl.bindVertexArray(d.va.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, d.va.n);
+      }
 
       // 2. The G-buffer at low res.
       gl.bindFramebuffer(gl.FRAMEBUFFER, gbufFb);
@@ -124,21 +149,25 @@ export const createPipeline = (canvas: HTMLCanvasElement, o: Settings) => {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       const u = gbufP.u;
       gl.useProgram(gbufP.p);
-      place(u, model);
-      gl.uniform3fv(u('uOffset'), offset);
       gl.uniformMatrix3fv(u('uView'), false, [...r, ...up, -f[0], -f[1], -f[2]]);
-      gl.uniform2f(u('uHalf'), W / 2 / o.ppm, H / 2 / o.ppm);
-      gl.uniform1f(u('uBias'), D.SHADOW_BIAS);
+      gl.uniform2fv(u('uHalf'), c.half ?? [1, 1]);
+      const p = c.persp;
+      const fy = p ? 1 / Math.tan(p.fov / 2) : 0;
+      gl.uniform4f(u('uPersp'), (fy * H) / W, fy, p?.near ?? 0, p?.far ?? 1);
+      gl.uniform1f(u('uOrtho'), p ? 0 : 1);
+      gl.uniform1f(u('uBias'), c.bias);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, shadowTex);
       gl.uniform1i(u('uShadow'), 0);
-      gl.uniform1f(u('uKind'), 1);
-      gl.drawArrays(gl.TRIANGLES, 0, body.n);
-      // The ground does not turn with him.
-      gl.uniformMatrix3fv(u('uModel'), false, [1, 0, 0, 0, 1, 0, 0, 0, 1]);
-      gl.uniform1f(u('uKind'), 0.5);
-      gl.bindVertexArray(ground.vao);
-      gl.drawArrays(gl.TRIANGLES, 0, ground.n);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
+      gl.uniform1i(u('uTex'), 1);
+      for (const d of draws) {
+        place(u, c, d);
+        gl.uniform1f(u('uKind'), d.kind);
+        gl.bindVertexArray(d.va.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, d.va.n);
+      }
       gl.disable(gl.DEPTH_TEST);
 
       // 3. The post pass at low res.
@@ -169,9 +198,11 @@ export const createPipeline = (canvas: HTMLCanvasElement, o: Settings) => {
         ['uLift', D.BAND_LIFT],
         ['uOutline', +o.outline],
         ['uDepthStep', D.OUTLINE_DEPTH],
+        ['uDepthRel', c.depthRel],
+        ['uFog', c.fog],
         ['uDark', D.OUTLINE_DARK],
         ['uSat', D.OUTLINE_SAT],
-        ['uCreaseMin', D.CREASE_MIN],
+        ['uCreaseMin', o.crease],
         ['uCreaseLight', D.CREASE_LIGHT],
         ['uPalette', +o.palette],
         ['uHues', D.HUES],
@@ -192,9 +223,11 @@ export const createPipeline = (canvas: HTMLCanvasElement, o: Settings) => {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, image);
       gl.uniform1i(blitP.u('uImage'), 0);
-      gl.uniform2fv(blitP.u('uShift'), shift);
+      gl.uniform2fv(blitP.u('uShift'), c.shift);
       gl.uniform1f(blitP.u('uScale'), o.scale);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
   };
 };
+
+export type Pipeline = ReturnType<typeof createPipeline>;

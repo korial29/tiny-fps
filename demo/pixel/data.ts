@@ -58,6 +58,11 @@ export const OUTLINE_SAT = 1.4;
 /** A crease (convex normal step) over CREASE_MIN screens the pixel by CREASE_LIGHT of the light. */
 export const CREASE_MIN = 0.25;
 export const CREASE_LIGHT = 0.4;
+/**
+ * The crease threshold at a scale: finer pixels sample the normal closer, so the step between two
+ * of them is smaller for the same edge; it falls in proportion (0.25 at 4, 0.125 at 2).
+ */
+export const creaseOf = (scale: number) => (CREASE_MIN * scale) / SCALE;
 /** Creases only where both pixels face the camera this much (view normal z): none at the rim. */
 export const CREASE_FACING = 0.35;
 /** The bias that picks one side of a crease, so it is one pixel wide (the view-space normal). */
@@ -75,3 +80,15 @@ export const GROUND_R = 1.1;
 export const BACK = [0.6, 0.68, 0.76];
 /** His team colour (the game's red). */
 export const TEAM = '#e23b3b';
+
+/** First person (`fp=1`): the look (yaw 0 faces -z, pitch radians up) and the field of view (degrees, vertical, as the game's). */
+export const FP_YAW = 0;
+export const FP_PITCH = -0.05;
+export const FP_FOV = 70;
+/** The sun's shadow box round the view (half side, metres) and its depth bias (0 to 1 over 4 sides). */
+export const FP_BOX = 30;
+export const FP_BIAS = 0.0012;
+/** In perspective an outline also needs a depth step of this share of the depth. */
+export const FP_DEPTH_REL = 0.06;
+/** Fog density per metre: the far roofs fade towards the sky. */
+export const FP_FOG = 0.006;

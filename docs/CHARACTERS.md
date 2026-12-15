@@ -108,6 +108,14 @@ The server runs any Python inside Blender: keep it to that sketching.
 feature live in `~/dev/tiny-fps-refs/<feature>/`, outside the repo, so they survive a reboot. Never
 commit them. The scratchpad holds renders only, which a cleanup may clear.
 
+**Pixel-art page** (dev only). `npm start`, then `/demo/pixel.html?split=1` (third person) or
+`?fp=1` (arms, rifle, Highline rooftop). It renders the marine in a 3D pixel-art style inspired by
+t3ssel8r, in its own WebGL2 pipeline over the game's vertices: a low-res G-buffer under a texel-snapped
+ortho camera, a sun shadow map, 4 light bands, one-pixel outlines and crease highlights, then a
+nearest-neighbour upscale. `P` toggles game and pixel render, `[` and `]` step the scale (2 to 4,
+default 2). Params: `split`, `mode`, `scale`, `bands`, `outline`, `palette`, `spin`, `anim`. Nothing
+enters the game bundle.
+
 ### pose-report
 
 A pose or a clip is checked in numbers before a render is spent on it (the user, 2026-12-08).

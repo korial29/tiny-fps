@@ -1,8 +1,10 @@
 // The plasma pistol's lower shell: a crescent from under the nose back under the hand, smooth
 // along its curve and tapered to rounded tips (the user, 2026-12-06). Model space as sidearm.ts.
 import { blend } from '../../shape/vec';
+import { ring } from '../loft';
 import type { Paint, Station } from '../loft';
-import { HULL } from './data';
+import { prism } from './prism';
+import { HULL, HULL_FACET } from './data';
 
 // The names importers take from here.
 export { HULL } from './data';
@@ -54,3 +56,21 @@ export const hullOf = (lod: number): Station[] => {
 };
 export const HULL_NEAR = hullOf(1);
 export const HULL_FAR = hullOf(0);
+
+/**
+ * Appends the hull through `st` faceted as the body (the user, 2026-12-15): `n` flat faces round,
+ * its corners half a face off the sides' middles (so its flanks, top and foot are flats), its tips
+ * cut off flat where its rings end.
+ */
+export const facets = (out: number[], st: Station[], n: number) => {
+  const live = st.map((r, i) => [r, i] as const).filter(([r]) => r[2] > 0);
+  prism(
+    out,
+    live.map(([, i]) => Array.from({ length: n }, (_, k) => ring(st, i, k + HULL_FACET, n))),
+    j => {
+      const [f, y, , , x = 0] = live[j][0];
+      return [x, y, -f];
+    },
+    satin,
+  );
+};

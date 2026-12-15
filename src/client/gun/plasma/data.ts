@@ -46,9 +46,25 @@ export const GRIP_FAR: GripRing[] = [
   [0.064, 0.029, 0.02, 0.03],
   [0.086, 0.032, 0.019, 0.03],
 ];
-/** The grooves across each flank of the grip, up it: where, and how far round toward front and back. */
-export const RIBS = [-0.038, -0.025, -0.012, 0.001, 0.014, 0.027];
-export const RIB = { w: 0.0007, d: 0.0095, out: 0.0005 };
+/**
+ * The grip faceted as the body (the user, 2026-12-15): its rings as octagons of GRIP_SIDES, flat
+ * front, back and flanks, put out FACET times so their flats lie about where the round grip was
+ * under the hand; its foot chamfered in by POMMEL_CUT.
+ */
+export const GRIP_SIDES = 8;
+export const FACET = 1.03;
+export const POMMEL_CUT = 0.25;
+/** The inset panel on each flank, near: from and to up the grip, from and to across its flat (back 0, front 1), the cyan line's half width across it. */
+export const PANEL_S = [-0.06, 0.046];
+export const PANEL_U = [0.18, 0.82];
+export const PANEL_LINE = 0.035;
+/** The chamfered collar where the grip meets the body: the ring it stands round, how far out, its half height and its chamfer. */
+export const COLLAR = {
+  at: [0.064, 0.0272, 0.0193, 0.028] as GripRing,
+  out: 1.06,
+  h: 0.004,
+  bevel: 0.0015,
+};
 /**
  * The trigger: a blade curving down and back from under the body, in front of the grip, where
  * the index lies: forward, up, half width, half thickness, as a tube's stations.
@@ -77,6 +93,8 @@ export const HULL: Station[] = [
   [0.222, 0.065, 0, 0],
 ];
 
+/** The hull's facets: how far round from the sides' middles their corners are, in faces (half: flats there). */
+export const HULL_FACET = 0.5;
 /** The strips' cyan: dimmer than the emitter's, still over 1 so it blooms a little. */
 export const STRIP_GLOW = 0.7;
 

@@ -30,7 +30,8 @@ const matte =
 
 /**
  * The surface of the tube through `st` (`n` sides) `f` forward, at `angle` radians up round from
- * the middle of side `x` (1 right, -1 left), `d` out of it; and its normal there.
+ * the middle of side `x` (1 right, -1 left), `d` out of it; and its normal there. With `facet`,
+ * the tube is faceted, its corners at `facet` plus whole numbers round (hull.ts facets()).
  */
 export const onTube = (
   st: Station[],
@@ -39,6 +40,7 @@ export const onTube = (
   angle: number,
   x: number,
   d = 0,
+  facet?: number,
 ): Vec3[] => {
   const i = Math.max(
     Math.min(
@@ -49,7 +51,15 @@ export const onTube = (
   );
   const t = (f - st[i][0]) / (st[i + 1][0] - st[i][0]);
   const k = (((x > 0 ? 0 : Math.PI) + x * angle) * n) / TAU;
-  const p = (j: number, g: number) => blend(ring(st, i, g, n), ring(st, i + 1, g, n), j) as Vec3;
+  /** The ring `i` at `g` round: on its superellipse, or on the flat between its facets' corners (at `facet` + whole numbers). */
+  const at = (i: number, g: number) => {
+    if (facet === undefined) {
+      return ring(st, i, g, n);
+    }
+    const g0 = Math.floor(g - facet) + facet;
+    return blend(ring(st, i, g0, n), ring(st, i, g0 + 1, n), g - g0) as Vec3;
+  };
+  const p = (j: number, g: number) => blend(at(i, g), at(i + 1, g), j) as Vec3;
   const c = p(t, k);
   const e = sub(p(t + 0.01, k), c);
   const w = sub(p(t, k + 0.01 * x), c);
@@ -71,6 +81,8 @@ export interface StripLook {
   taper?: number;
   /** On a satin surface (the hull's): the groove without the polished highlight. */
   satin?: boolean;
+  /** On a faceted tube, its corners this far round from whole numbers (onTube()). */
+  facet?: number;
 }
 
 /**
@@ -88,7 +100,7 @@ export const strip = (
   angle: number,
   step: number,
   lips: boolean,
-  { wide = 0.0062, thin = 0.0022, bright = 1, taper = 0, satin = false }: StripLook = {},
+  { wide = 0.0062, thin = 0.0022, bright = 1, taper = 0, satin = false, facet }: StripLook = {},
 ) => {
   const line = lineOf(bright);
   const [lp, fl] = satin ? [matte(lip), matte(floor)] : [lip, floor];
@@ -96,17 +108,20 @@ export const strip = (
   for (const x of [-1, 1]) {
     /** The mean radius round the ring at `f`, to turn metres round into an angle. */
     const radius = (f: number) => {
-      const [c, s] = [onTube(st, n, f, 0, x)[0], onTube(st, n, f, Math.PI / 2, x)[0]];
+      const [c, s] = [
+        onTube(st, n, f, 0, x, 0, facet)[0],
+        onTube(st, n, f, Math.PI / 2, x, 0, facet)[0],
+      ];
       return (
-        (Math.hypot(...sub(c, onTube(st, n, f, Math.PI, x)[0])) +
-          Math.hypot(...sub(s, onTube(st, n, f, -Math.PI / 2, x)[0]))) /
+        (Math.hypot(...sub(c, onTube(st, n, f, Math.PI, x, 0, facet)[0])) +
+          Math.hypot(...sub(s, onTube(st, n, f, -Math.PI / 2, x, 0, facet)[0]))) /
         4
       );
     };
     /** The point `u` (0 to 1) along, `v` metres up round, `d` out. */
     const at = (u: number, v: number, d: number) => {
       const f = f0 + (f1 - f0) * u;
-      return onTube(st, n, f, angle + v / radius(f), x, d);
+      return onTube(st, n, f, angle + v / radius(f), x, d, facet);
     };
     /** How much of its width a strip keeps at `u` along: rounded off over its last 8 %. */
     const end = (u: number) =>

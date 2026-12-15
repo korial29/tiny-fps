@@ -12,12 +12,7 @@ import { face, prism } from './prism';
 import { BLOCK, FINS, FLANK_LINE, LIGHTS, RECEIVER, STRIP_GLOW, WHEEL } from './data';
 
 /** The cyan of the lines, under the emitter's. */
-const line: Paint = () => [
-  GLOW[0] * STRIP_GLOW,
-  GLOW[1] * STRIP_GLOW,
-  -2,
-  GLOW[2] * STRIP_GLOW,
-];
+const line: Paint = () => [GLOW[0] * STRIP_GLOW, GLOW[1] * STRIP_GLOW, -2, GLOW[2] * STRIP_GLOW];
 /** The receiver's lower face (RECEIVER[6] to RECEIVER[7]): its way up and its normal, right side. */
 const [LOW, FOOT] = [RECEIVER[6], RECEIVER[7]];
 const UP = unit([LOW[0] - FOOT[0], LOW[1] - FOOT[1], 0]);
@@ -69,16 +64,24 @@ const wheel = (out: number[], s: number, lod: number) => {
       return at(q * Math.cos(a), q * Math.sin(a), d);
     });
   // Its foot is in the lower face; far, a plain disc without its hub.
-  prism(out, [outline(r, lod ? rib : 0, -0.002), outline(r, lod ? rib : 0, t)], () => at(0, 0, 0), satin, [
-    false,
-    true,
-  ]);
+  prism(
+    out,
+    [outline(r, lod ? rib : 0, -0.002), outline(r, lod ? rib : 0, t)],
+    () => at(0, 0, 0),
+    satin,
+    [false, true],
+  );
   if (!lod) {
     return;
   }
   const hub = (R: number, d: number) =>
-    Array.from({ length: 8 }, (_, j) => at(R * Math.cos((j * TAU) / 8), R * Math.sin((j * TAU) / 8), d));
-  prism(out, [hub(r * 0.45, t), hub(r * 0.4, t + 0.0018)], () => at(0, 0, t), metal(0.1), [false, true]);
+    Array.from({ length: 8 }, (_, j) =>
+      at(R * Math.cos((j * TAU) / 8), R * Math.sin((j * TAU) / 8), d),
+    );
+  prism(out, [hub(r * 0.45, t), hub(r * 0.4, t + 0.0018)], () => at(0, 0, t), metal(0.1), [
+    false,
+    true,
+  ]);
 };
 
 /** Appends both flanks' details at a level of detail (0 far, 1 near). */

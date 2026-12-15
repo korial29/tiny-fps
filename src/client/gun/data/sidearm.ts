@@ -27,13 +27,11 @@ export const BACK: Vec3 = [0, 0.125, 0.04];
  * reflection never whitens it under the digits: [r, g, layer, b].
  */
 export const GLOSS = [0.012, 0.014, -1, 0.024];
-/** Sides round the body and the hull, and round the small tubes (the emitter), far and near. */
-export const SIDES_FAR = 8;
+/** Sides round the small tubes (the emitter), far and near. */
 export const SMALL_FAR = 5;
-export const SIDES_NEAR = 12;
 export const SMALL_NEAR = 8;
-/** Near, the hull's sides round. */
-export const HULL_SIDES_NEAR = 10;
+/** The hull's flat faces round, near and far (plasma/hull.ts facets()). */
+export const HULL_SIDES = 8;
 /** The light strips' step along, far and near. */
 export const STEP_FAR = 0.045;
 export const STEP_NEAR = 0.025;

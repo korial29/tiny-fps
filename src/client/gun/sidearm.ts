@@ -9,11 +9,12 @@ import { tube } from './loft';
 import { glow } from './paint';
 import { body } from './plasma/body';
 import { details } from './plasma/details';
-import { HULL_FAR, HULL_NEAR, satin } from './plasma/hull';
+import { HULL_FAR, HULL_NEAR, facets } from './plasma/hull';
+import { HULL_FACET } from './plasma/data';
 import { strip } from './plasma/strips';
 import { grip, trigger } from './plasma/grip';
 import {
-  HULL_SIDES_NEAR,
+  HULL_SIDES,
   MUZZLE,
   HULL_AT,
   HULL_FROM,
@@ -21,8 +22,6 @@ import {
   HULL_THIN,
   HULL_TO,
   HULL_WIDE,
-  SIDES_FAR,
-  SIDES_NEAR,
   SMALL_FAR,
   SMALL_NEAR,
   STEP_FAR,
@@ -46,22 +45,33 @@ export const gun = (lod: number): number[] => {
   if (built[lod]) {
     return built[lod];
   }
-  const [n, m] = lod ? [SIDES_NEAR, SMALL_NEAR] : [SIDES_FAR, SMALL_FAR];
+  const m = lod ? SMALL_NEAR : SMALL_FAR;
   const out: number[] = [];
   body(out, lod);
   // The hull in fewer sides round than the body but more rings along its curve (plasma/hull.ts).
-  const hn = lod ? HULL_SIDES_NEAR : n;
-  tube(out, lod ? HULL_NEAR : HULL_FAR, hn, satin);
+  const hn = HULL_SIDES;
+  facets(out, lod ? HULL_NEAR : HULL_FAR, hn);
   // The grip, sunk in the shell and the body, and the trigger in front of it.
   grip(out, lod);
   trigger(out, lod);
   // A strip of light along each side of the hull, along its curve (data/sidearm.ts HULL_STRIP).
-  strip(out, lod ? HULL_NEAR : HULL_FAR, hn, HULL_FROM, HULL_TO, HULL_AT, lod ? STEP_NEAR : STEP_FAR, !!lod, {
-    wide: HULL_WIDE,
-    thin: HULL_THIN,
-    taper: HULL_TAPER,
-    satin: true,
-  });
+  strip(
+    out,
+    lod ? HULL_NEAR : HULL_FAR,
+    hn,
+    HULL_FROM,
+    HULL_TO,
+    HULL_AT,
+    lod ? STEP_NEAR : STEP_FAR,
+    !!lod,
+    {
+      wide: HULL_WIDE,
+      thin: HULL_THIN,
+      taper: HULL_TAPER,
+      satin: true,
+      facet: HULL_FACET,
+    },
+  );
   // The emitter: a glowing cap out of the front block's face.
   tube(
     out,

@@ -98,7 +98,14 @@ const number = (
       const [du, dv] = [(u1 - u0) / L, (v1 - v0) / L];
       const [nu, nv] = [-dv * l, du * l];
       const at = (k: number, s: number) => q(u0 + du * k + nu * s, v0 + dv * k + nv * s);
-      const hex = [at(g, 0), at(g + l, -1), at(L - g - l, -1), at(L - g, 0), at(L - g - l, 1), at(g + l, 1)];
+      const hex = [
+        at(g, 0),
+        at(g + l, -1),
+        at(L - g - l, -1),
+        at(L - g, 0),
+        at(L - g - l, 1),
+        at(g + l, 1),
+      ];
       for (const k of [1, 2, 3, 4]) {
         put(hex[0], hex[k], hex[k + 1], rgb);
       }
@@ -122,7 +129,9 @@ export const readout = (
   const n = Math.min(Math.max(Math.floor(ammo), 0), 99);
   const r = glyphs || spare === undefined ? -1 : Math.min(Math.max(Math.floor(spare), 0), 999);
   const key =
-    (((n * 8 + Math.min(Math.max(level, 0), CHARGE_MAX)) * 2 + +shown) * 2 + +glyphs) * 1001 + r + 1;
+    (((n * 8 + Math.min(Math.max(level, 0), CHARGE_MAX)) * 2 + +shown) * 2 + +glyphs) * 1001 +
+    r +
+    1;
   let out = readouts.get(key);
   if (!out) {
     const v: number[] = (out = []);

@@ -114,6 +114,8 @@ export interface CombatState {
   /** The pistol's: the own look's climb, and the run of the own shots and of the own hits (pistol.ts). */
   climb: Climb;
   volley: Series;
+  /** The last shot of the series whose tail was played (pistol.ts cooled()). */
+  cooled: { at: number };
   combo: Series;
 }
 
@@ -187,6 +189,7 @@ export const createState = (
     pending: [],
     climb: climb(),
     volley: series(),
+    cooled: { at: -Infinity },
     combo: series(),
     thrown: [],
     pinged: { ping: -Infinity, n: 0 },

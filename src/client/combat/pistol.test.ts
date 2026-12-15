@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { climb, climbed, hitPitch, joltOf, bodyAt, plasma, series, settle } from './pistol';
+import { climb, climbed, cooled, hitPitch, shotPitch, joltOf, bodyAt, plasma, series, settle } from './pistol';
 import { player } from './testing';
 import { thrownBack } from '../soldier/data/animate';
 import { NADE } from '../../shared/constants/guns';
@@ -65,5 +65,21 @@ describe('the pistol’s punch (the user, 2026-12-12)', () => {
 
   it('starts from rest, peaks and springs back to rest', () => {
     expect([1, 0.8, 0].map(thrownBack)).toEqual([0, expect.closeTo(1, 9), 0]);
+  });
+});
+
+describe('the pistol cooling after a series (the user, 2026-12-15)', () => {
+  it('plays its tail once, 140 ms after a series of three shots or more, and never after one or two', () => {
+    const s = series();
+    const done = { at: -Infinity };
+    shotPitch(s, 0);
+    shotPitch(s, 116);
+    expect(cooled(s, 400, done)).toBe(false);
+    shotPitch(s, 1000);
+    shotPitch(s, 1116);
+    shotPitch(s, 1232);
+    expect(cooled(s, 1300, done)).toBe(false);
+    expect(cooled(s, 1372, done)).toBe(true);
+    expect(cooled(s, 1500, done)).toBe(false);
   });
 });

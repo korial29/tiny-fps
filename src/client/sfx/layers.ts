@@ -8,6 +8,7 @@ import { IMPACTS } from './layers/impacts';
 import { HUNTER } from './layers/hunter';
 import { KUSARIGAMA } from './layers/kusarigama';
 import { NINJA } from './layers/ninja';
+import { PLASMA } from './layers/plasma';
 import { ROCKET } from './layers/rocket';
 import { STEPS } from './layers/steps';
 import { TESLA } from './layers/tesla';
@@ -34,4 +35,5 @@ export const LAYERS: Voice[][] = [
   ...TESLA,
   // CRAWLER_LEAP: a voice of its own, leapCry() (cry/), which survival's chunk brings (Audio.bank()).
   [],
+  ...PLASMA,
 ];

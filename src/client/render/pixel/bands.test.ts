@@ -8,7 +8,7 @@ import {
   PIXEL_SKY,
   clearSky,
 } from '../shader/pieces';
-import { PLUME, WATER } from '../../landfall/water';
+import { CAUSTIC_TINT, PLUME, WATER, WET } from '../../landfall/water';
 import { PUFF_FRAG } from '../../rocket/glsl';
 import { EDGES_FRAG } from './edges';
 import { frag } from '../shader/frag';
@@ -16,7 +16,7 @@ import { FLAT_PIECES } from '../shader/flat';
 import { flatFrag } from '../detail/flat';
 import { LEAVES } from '../../palms/leaves';
 import highline from '../../highline/highline';
-import { BANDS, FILL, FILL_BANDS, FOG_STEPS, PUFF_STEPS, SKY_STEPS } from './data';
+import { BANDS, CAUSTIC_STEP, FILL, FILL_BANDS, FOG_STEPS, PUFF_STEPS, SKY_STEPS } from './data';
 import {
   ambient,
   band,
@@ -163,6 +163,24 @@ describe('the bands in the twins', () => {
     const b = bands(`out vec4 o;void main(){${sea}${PIXEL_LIGHT}${PIXEL_OUT}}`, MAPS.landfall);
     expect(b).toContain('fz=pxf(fz);');
     expect(b.indexOf('fz=pxf(fz);')).toBeLessThan(b.indexOf('if(Z>1.5)'));
+    // The depth stepped after the foam took the true one, before the water's tints read it.
+    const dq = b.indexOf('d=pow(floor(sqrt(d)*');
+    expect(dq).toBeGreaterThan(b.indexOf('fo=min(fo,1.)'));
+    expect(dq).toBeLessThan(b.indexOf('vec3 tr=exp('));
+  });
+
+  it("floors the caustics in Landfall's land program alone, the classic light kept", () => {
+    const b = bands(sources[0], MAPS.landfall);
+    const at = b.indexOf('#if defined(BEACH)&&defined(LAND)');
+    expect(at).toBeGreaterThan(-1);
+    expect(at).toBeLessThan(b.indexOf(PIXEL_LIGHT));
+    expect(b.slice(at, b.indexOf('#endif', at))).toContain(`lc*sv*${CAUSTIC_TINT}`);
+    expect(WET).toContain(`c*=1.+lc*sv*${CAUSTIC_TINT};`);
+    // A caustic's light in steps: under a step none, the ratio applied to c.
+    const k = (lc: number) => Math.floor(lc / CAUSTIC_STEP) * CAUSTIC_STEP;
+    expect([0.05, 0.13, 0.3, 0.44].map(k)).toEqual(
+      [0, 0.12, 0.24, 0.36].map(x => expect.closeTo(x, 9)),
+    );
   });
 
   it('writes the band in o1 after the G-buffer, two bits, which the lines read back', () => {

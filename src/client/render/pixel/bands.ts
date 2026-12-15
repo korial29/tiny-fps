@@ -17,10 +17,12 @@
 // In the twin, not the post pass: the bands need the sun's light and shadow, which the G-buffer
 // does not hold; a pixel's lone band (the demo's clean-up of its neighbours) is left.
 import type { WorldDef } from '../../../shared/world';
+import { CAUSTIC_TINT } from '../../landfall/water';
 import { NOTHING } from './gbuffer';
 import {
   DITHER,
   HAZE_K,
+  PIXEL_DEPTH,
   PIXEL_LIGHT,
   PIXEL_OUT,
   PIXEL_PLUME,
@@ -35,6 +37,8 @@ import {
   BANDS,
   BAND_LIFT,
   BAND_SHADOW,
+  CAUSTIC_STEP,
+  DEPTH_STEPS,
   FILL,
   FILL_BANDS,
   FILL_SIDE,
@@ -183,6 +187,20 @@ const SMOKE_DOOR = `if(C.z<-2.5&&o.a<=pxd())discard;
 const PLUME_BANDS = `a=pxp(a);f=pxp(f);
 `;
 
+/** At PIXEL_DEPTH: the sea's depth d in DEPTH_STEPS steps of its root. */
+const DEPTH_BANDS = `d=pow(floor(sqrt(d)*${DEPTH_STEPS}.+.5)/${DEPTH_STEPS}.,2.);
+`;
+
+/**
+ * At PIXEL_LIGHT, in Landfall's land program (BEACH with LAND: the palms' own defines BEACH and has
+ * no bed): the caustics' light on the bed (WET's last factor, c*=1.+lc*sv*k) taken back and put
+ * again with lc floored to CAUSTIC_STEP.
+ */
+const CAUSTIC_BANDS = `#if defined(BEACH)&&defined(LAND)
+{vec3 ck=lc*sv*${CAUSTIC_TINT};c*=(1.+floor(lc/${f(CAUSTIC_STEP)})*${f(CAUSTIC_STEP)}/max(lc,1e-4)*ck)/(1.+ck);}
+#endif
+`;
+
 /** At PIXEL_SEA: the sea's fresnel and its haze in steps, for both its passes alike. */
 const SEA_BANDS = `fr=.02+floor((fr-.02)*${SEA_STEPS}.+.5)/${SEA_STEPS}.;fz=pxf(fz);
 `;
@@ -199,9 +217,10 @@ export const bands = (frag: string, def: Pick<WorldDef, 'scenery'>) => {
   const sky = frag.includes(PIXEL_SKY) ? skyOf(def) : 0;
   return frag
     .replace('out vec4 o;', `out vec4 o;\n${HEAD(sky)}`)
-    .replace(PIXEL_LIGHT, LIGHT_BANDS + PIXEL_LIGHT)
+    .replace(PIXEL_LIGHT, CAUSTIC_BANDS + LIGHT_BANDS + PIXEL_LIGHT)
     .replace(PIXEL_OUT, FOG_BANDS + SMOKE_DOOR + PIXEL_OUT + BAND_WRITE)
     .replace(PIXEL_SKY, sky ? SKY_BANDS + PIXEL_SKY : PIXEL_SKY)
     .replace(PIXEL_SEA, SEA_BANDS + PIXEL_SEA)
+    .replace(PIXEL_DEPTH, DEPTH_BANDS + PIXEL_DEPTH)
     .replaceAll(PIXEL_PLUME, PLUME_BANDS + PIXEL_PLUME);
 };

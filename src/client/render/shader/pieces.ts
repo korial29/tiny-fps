@@ -91,6 +91,8 @@ export const PIXEL_SKY = '//PIXEL_SKY\n';
  * fresnel fr and its haze fz are known, before both of its passes (Z) read them.
  */
 export const PIXEL_SEA = '//PIXEL_SEA\n';
+/** PIXEL_DEPTH, in the sea: where its foam is known, before the depth d tints what it lets through and its own colour. */
+export const PIXEL_DEPTH = '//PIXEL_DEPTH\n';
 
 /**
  * PIXEL_PLUME, in Landfall's smoke and flames (landfall/water.ts PLUME), which return before the

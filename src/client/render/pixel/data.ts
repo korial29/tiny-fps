@@ -93,6 +93,18 @@ export const HUE_WARM = 0.1;
 /** Landfall's sea in steps (PIXEL_SEA): its fresnel (the sky it mirrors) rounded to 1 / SEA_STEPS. */
 export const SEA_STEPS = 8;
 /**
+ * Its depth in steps where it tints the water (PIXEL_DEPTH; the user, 2026-12-15: effects as crisp
+ * pixel art): the root of the depth rounded to 1 / DEPTH_STEPS, so the shallows turn from turquoise
+ * to blue in flat bands, wide where the colour moves fast (0, 6, 25, 56 cm, 1 m...); the foam keeps
+ * the true depth along the sand.
+ */
+export const DEPTH_STEPS = 4;
+/**
+ * The caustics on the bed under it (landfall/water.ts GRAIN's lc, 0 to 0.44) floored to steps of
+ * CAUSTIC_STEP: flat lines of light rather than a fine shimmer.
+ */
+export const CAUSTIC_STEP = 0.12;
+/**
  * The light's value steps between the bands (the user, 2026-12-15: the bands must read on the
  * volumes, as the demo's marine): the shadow band's ambient times BAND_SHADOW, the bands between
  * stepping up to the top band's full light.

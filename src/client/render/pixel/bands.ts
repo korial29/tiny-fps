@@ -51,6 +51,7 @@ import {
   SEA_STEPS,
   HUE_SHIFT,
   SKY_STEPS,
+  SMOKE_DENSITY,
 } from './data';
 
 /** Luminance weights, as the scene's shaders take them. */
@@ -125,7 +126,8 @@ export const BAND_NAMES = ['Fh'];
 /** The functions the code below calls: band(), hue(), ambient(), fogStep(), skyStep() of wallHeight() and the gradient. */
 const HEAD = (sky: number) =>
   `uniform vec3 Fh;
-${DITHER}float pxp(float x){return floor(x*${PUFF_STEPS}.+pxd())/${PUFF_STEPS}.;}
+${DITHER}float pxn(){return fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453);}
+float pxp(float x){return floor(x*${PUFF_STEPS}.+pxd())/${PUFF_STEPS}.;}
 float pxb(float s){return clamp(floor(s*${BANDS - 1}.+${BAND_LIFT}),0.,${BANDS - 1}.)/${BANDS - 1}.;}
 vec3 pxu(vec3 v,float k){return 1.+(v/max(dot(v,vec3(${LUM})),1e-3)-1.)*k;}
 float pxa(float h){float q=floor(h*${AMBIENT_STEPS}.+.5)/${AMBIENT_STEPS}.;return 1.+${f(AMBIENT_DEPTH)}*q*(q<0.?1.:${f(AMBIENT_UP)});}
@@ -193,10 +195,11 @@ const BAND_WRITE = `if(o1.w>${NOTHING})o1.zw*=vec2(mod(pxt,2.)>.5?-1.:1.,pxt>1.5
 /**
  * Before PIXEL_OUT: the smoke drawn with what moves (layer -3, the ninja's clouds), whose alpha
  * covers that share of the samples (Programs.moving) where there are samples to cover: the mode
- * has one a pixel, which drew it opaque. A screen door instead, the dither's: a pixel shows it
- * where its alpha passes the pixel's threshold.
+ * has one a pixel, which drew it opaque. A screen door instead: a pixel shows it where its alpha
+ * times SMOKE_DENSITY passes the pixel's threshold, white noise (pxn()), not the ordered dither,
+ * whose lattice read as a grid over the buildings behind (the user, 2026-12-15).
  */
-const SMOKE_DOOR = `if(C.z<-2.5&&o.a<=pxd())discard;
+const SMOKE_DOOR = `if(C.z<-2.5&&o.a*${f(SMOKE_DENSITY)}<=pxn())discard;
 `;
 
 /** At PIXEL_PLUME: Landfall's smoke's opacity a and its flames' f in PUFF_STEPS steps, dithered (pxp()). */

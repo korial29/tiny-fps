@@ -171,3 +171,9 @@ export const BLOOM_STEPS = 4;
  */
 export const BLOOM_GREY = 0.85;
 export const PUFF_STEPS = 3;
+/**
+ * The share of its opacity the smoke of what moves (the ninja's clouds) keeps in the mode's screen
+ * door (bands.ts SMOKE_DOOR): at all of it a cloud's middle was white, the scene behind it washed
+ * out (the user, 2026-12-15: less, so that the scene reads through it).
+ */
+export const SMOKE_DENSITY = 0.55;

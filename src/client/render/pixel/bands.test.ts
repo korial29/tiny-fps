@@ -26,6 +26,7 @@ import {
   FOG_STEPS,
   PUFF_STEPS,
   SKY_STEPS,
+  SMOKE_DENSITY,
 } from './data';
 import {
   ambient,
@@ -42,7 +43,7 @@ import {
   skyStep,
   wallHeight,
 } from './bands';
-import { twin } from './gbuffer';
+import { KIND, twin } from './gbuffer';
 
 describe('the bands', () => {
   it('floors the sun into BANDS, lifted round the forms', () => {
@@ -209,6 +210,8 @@ describe('the bands in the twins', () => {
     expect(t.indexOf('o1=vec4(oc(pn)')).toBeLessThan(t.indexOf('o1.zw*=vec2('));
     expect(EDGES_FRAG).toContain('v.zw=abs(v.zw)');
     expect(EDGES_FRAG).toMatch(/float gb\(ivec2 q\)/);
+    // A REST pixel (the smoke's screen door) carries no surface on: no line on the floor by it.
+    expect(EDGES_FRAG).toContain(`p=floor(r.w)==k&&z>0.?1./z:floor(r.w)==${KIND.REST}.?b.z:d`);
   });
 
   it('dithers the smoke: an ordered pattern that keeps the opacity on average', () => {
@@ -241,7 +244,9 @@ describe('the bands in the twins', () => {
     expect(plume.split(PIXEL_PLUME)).toHaveLength(3);
     const b = bands(`out vec4 o;void main(){${plume}${PIXEL_LIGHT}${PIXEL_OUT}}`, MAPS.landfall);
     expect(b.split('a=pxp(a);f=pxp(f);')).toHaveLength(3);
-    expect(b.indexOf('if(C.z<-2.5&&o.a<=pxd())discard;')).toBeLessThan(b.indexOf(PIXEL_OUT));
+    expect(b.indexOf(`if(C.z<-2.5&&o.a*${SMOKE_DENSITY.toFixed(4)}<=pxn())discard;`)).toBeLessThan(
+      b.indexOf(PIXEL_OUT),
+    );
     // The classic plume has no line of it, the puffs' none but under Pd.
     expect(plume).not.toContain('pxp(');
     expect(PUFF_FRAG).toMatch(/if\(Pd>0\.\)\{float s=floor\(a\*Pd\+pxd\(\)\)/);

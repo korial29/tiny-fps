@@ -33,8 +33,10 @@ import { KIND, NOTHING, OCT } from './gbuffer';
  * distance), so a floor seen at a grazing angle draws no line; across two kinds of thing, against
  * the pixel's own distance. A crease where the normal turns away along the step to the neighbour
  * (Ax: the camera's right and up, the screen's axes in the world): convex, not a box's foot on the
- * floor. REST (the sea) draws no line and stops none; the foliage draws only its silhouette on the
- * rest, nearer (LEAF_FADE_*). Before them, a lone band's pixel (demo/pixel's clean-up): one whose
+ * floor. REST (the sea, glows, the smoke's screen door) draws no line, stops none and carries no
+ * surface on: beyond it the neighbour on the pixel's own kind is taken as on its surface, or a
+ * floor seen far off drew a dark dot by every pixel of smoke (the user, 2026-12-15); the foliage
+ * draws only its silhouette on the rest, nearer (LEAF_FADE_*). Before them, a lone band's pixel (demo/pixel's clean-up): one whose
  * neighbours on its surface (same kind, no depth step), three or four, all fall in other bands
  * (their index in o1's signs, bands.ts BAND_WRITE; gb()) takes the colour of those in their
  * rounded mean band. Not on the foliage. The loops have constant bounds.
@@ -58,7 +60,7 @@ if(!lf){float bq=gb(q),sm=0.,ot=0.,su=0.;for(int i=0;i<4;i++){ivec2 o=q+nb(i);ve
 if(ot>2.5&&sm<.5){float t=floor(su/ot+.5),cn=0.;vec3 cs=vec3(0);for(int i=0;i<4;i++){ivec2 o=q+nb(i);vec4 b=g(o);if(floor(b.w)!=k||abs(b.z-d)>gap||gb(o)!=t)continue;cs+=texelFetch(S,clamp(o,ivec2(0),textureSize(S,0)-1),0).rgb;cn+=1.;}if(cn>0.)c=cs/cn;}}
 for(int i=0;i<4;i++){ivec2 s=nb(i);vec4 b=g(q+s),r=g(q-s);float kb=floor(b.w);
 if(kb==${KIND.REST}.||lf&&kb==k)continue;
-float z=2./d-1./r.z,p=floor(r.w)==k&&z>0.?1./z:d,ex=kb==k?b.z-p:b.z-d;
+float z=2./d-1./r.z,p=floor(r.w)==k&&z>0.?1./z:floor(r.w)==${KIND.REST}.?b.z:d,ex=kb==k?b.z-p:b.z-d;
 edge=max(edge,ex);
 float fb=fract(b.w);vec3 m=od(b.xy);
 if(!lf&&kb==k&&abs(ex)<gap&&dot(m-n,Ax[0]*float(s.x)+Ax[1]*float(s.y))>0.&&fa>${CREASE_FACING}&&fb>${CREASE_RIM})cr+=(1.-dot(n,m))*(abs(fa-fb)<${CREASE_TIE}?step(0.,dot(n-m,vec3(${CREASE_BIAS.join(',')}))):step(fb,fa));}

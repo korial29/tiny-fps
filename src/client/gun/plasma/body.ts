@@ -7,8 +7,9 @@ import { basis, place } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { lathe, ring } from '../../shape/lathe';
 import type { Paint } from '../loft';
-import { metal, shade } from '../paint';
-import { satin } from './hull';
+import { shade } from '../paint';
+import { chromed } from './paint';
+
 import { flanks } from './flank';
 import { greebles } from './greebles';
 import { face, prism, repaint } from './prism';
@@ -144,7 +145,7 @@ const panel = (out: number[]) => {
           out,
           [p, rings[i][(k + 1) % 8], b[(k + 1) % 8], b[k]],
           [0, 1, 0],
-          i == 1 ? metal(0.1) : metal(0.25),
+          i == 1 ? chromed(0.1) : chromed(0.25),
         ),
       ),
     );
@@ -180,7 +181,7 @@ const rod = (out: number[], lod: number) => {
       ring(out, r + 0.0004, 0.0011, 1, P(x, y, f), axes, [1, 1, 1]);
     }
   }
-  repaint(out, from0, satin);
+  repaint(out, from0, chromed());
 };
 
 /** The receiver, in the AXIS frame. */
@@ -194,7 +195,7 @@ const receiverIn = (v: number[]) => {
       [f0 + RECEIVER_BEVEL, 0],
       [f1, 0],
     ],
-    metal(),
+    chromed(),
     // Its front is in the front block.
     [true, false],
   );
@@ -221,7 +222,7 @@ export const body = (out: number[], lod: number) => {
       [b1 - e1, 0],
       [b1, e1],
     ],
-    metal(),
+    chromed(),
   );
   across(
     v,
@@ -232,7 +233,7 @@ export const body = (out: number[], lod: number) => {
       [HOUSING_W - HOUSING_BEVEL, 0],
       [HOUSING_W, HOUSING_BEVEL],
     ],
-    metal(0.05),
+    chromed(0.05),
   );
   // The screen, glossy black, a hair out of its face: the counter lights on it (readout()).
   const [sw, sh] = SCREEN_HALF;
@@ -263,14 +264,14 @@ export const body = (out: number[], lod: number) => {
         [SIGHT_BASE_W - 0.001, 0],
         [SIGHT_BASE_W, 0.001],
       ],
-      metal(0.15),
+      chromed(0.15),
     );
     for (const s of [-1, 1]) {
       across(
         v,
         SIGHT,
         SIGHT_X.map(x => [s * x, 0]),
-        metal(0.2),
+        chromed(0.2),
       );
     }
   }

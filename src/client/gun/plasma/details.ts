@@ -2,7 +2,7 @@
 // the emitter and a lip round the battery's mouth. Model space as sidearm.ts.
 import type { Out } from '../../verts';
 import { tube } from '../loft';
-import { metal } from '../paint';
+import { chromed } from './paint';
 import { FOOT, LIP } from './data';
 
 // The names importers take from here.
@@ -22,13 +22,13 @@ export const details = (out: Out) => {
       [0.2078, 0.0756, 0.0104, 0.0104],
     ],
     12,
-    metal(0.3),
+    chromed(0.3),
   );
   // A rounded lip round the mouth of the battery's seat under the grip, its top in the shell.
   tube(
     out,
     LIP.map(([d, r]) => [FOOT[0] + UP[0] * d, FOOT[1] + UP[1] * d, r, r]),
     8,
-    metal(0.3),
+    chromed(0.3),
   );
 };

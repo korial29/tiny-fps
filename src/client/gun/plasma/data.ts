@@ -222,3 +222,34 @@ export const VENTS = { fs: [-0.015, -0.0105, -0.006, -0.0015], y: [0.0295, 0.038
 export const SCREW = { r: 0.00085, h: 0.0004 };
 /** The seams round the front block: forward each, half width. */
 export const SEAMS = { fs: [0.1425, 0.1995], w: 0.00035 };
+
+/**
+ * The chrome (the user, 2026-12-15: a scratched chrome grey instead of the violet): its grey facing
+ * down and facing up, polished; and the grip's darker gunmetal, so the hand's hold reads apart.
+ */
+export const CHROME = [
+  [0.2, 0.205, 0.22],
+  [0.78, 0.8, 0.84],
+];
+export const GUNMETAL = [
+  [0.07, 0.072, 0.08],
+  [0.34, 0.35, 0.38],
+];
+/**
+ * Its scratches (scratches.ts), near: how many, their lengths and widths (metres, at least a
+ * pixel's width in the own view, so they hold still), how far over the face, the share pale, their
+ * pale and dark greys, the least triangle they go on (m²), the most its normal may point down
+ * (the faces under the gun go bare), and the seed.
+ */
+export const SCRATCH = {
+  n: 240,
+  l: [0.005, 0.014],
+  w: [0.0006, 0.0009],
+  lift: 0.00012,
+  pale: 0.4,
+  light: [0.95, 0.96, 1],
+  dark: [0.1, 0.1, 0.11],
+  least: 4e-6,
+  down: -0.25,
+  seed: 51,
+};

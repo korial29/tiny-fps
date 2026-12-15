@@ -15,8 +15,9 @@ describe('the gun model', () => {
     // grip, its trigger, the details round the nose, the smooth hull and the grooved strips, the
     // hull's own line (the user, 2026-12-06); 5100 until the body after a reference picture, its
     // deck's panel, rod, sight, fins and wheels (the user, 2026-12-15); 6600 until its small
-    // details, the lit pills, status lights, vents, screws and seams (the user, 2026-12-15).
-    expect(near.length).toBeLessThan(7400);
+    // details, the lit pills, status lights, vents, screws and seams (the user, 2026-12-15); 7400
+    // until the chrome's scratches (the user, 2026-12-15).
+    expect(near.length).toBeLessThan(8600);
     expect(near.length % 3).toBe(0);
     expect(far.length).toBeGreaterThan(300);
     expect(far.length).toBeLessThan(near.length * 0.5);
@@ -74,7 +75,7 @@ describe('the gun model', () => {
     }
   });
 
-  it('is violet metal with cyan glow: unlit parts above 1 for the bloom, lit parts below it', () => {
+  it('is chrome grey metal with cyan glow: unlit parts above 1 for the bloom, lit parts below it', () => {
     const glow = near.filter(v => v.layer == -2);
     // Polished, or satin (the slim hull under the gun and its groove, the user, 2026-12-06).
     const metal = near.filter(v => v.layer == SHINE || v.layer == -1);
@@ -89,12 +90,12 @@ describe('the gun model', () => {
     for (const v of metal) {
       expect(Math.max(...v.c)).toBeLessThanOrEqual(1);
     }
-    // Most of the metal is violet: more blue than red, and red over green.
-    const violet = metal.filter(v => v.c[2] > v.c[0] && v.c[0] > v.c[1]);
-    expect(violet.length).toBeGreaterThan(metal.length * 0.7);
-    // The finish is iridescent: the metal is not one colour.
+    // Most of the metal is chrome grey (the user, 2026-12-15): red, green and blue within a few
+    // hundredths; and polished, lit from dark facing down to bright facing up.
+    const grey = metal.filter(v => Math.max(...v.c) - Math.min(...v.c) < 0.06);
+    expect(grey.length).toBeGreaterThan(metal.length * 0.7);
     const reds = metal.map(v => v.c[0]);
-    expect(Math.max(...reds) - Math.min(...reds)).toBeGreaterThan(0.1);
+    expect(Math.max(...reds) - Math.min(...reds)).toBeGreaterThan(0.5);
   });
 
   it('has the screen at its back, dark, in a housing above the deck, facing back and up to the eye', () => {

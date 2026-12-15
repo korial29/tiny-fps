@@ -1,4 +1,4 @@
-// The gun: a curved alien sidearm lofted from rings (violet metal, cyan glow), and the maths of the
+// The gun: a curved alien sidearm lofted from rings (chrome grey metal, cyan glow), and the maths of the
 // hand that holds it. Model space has the middle of the grip at the origin, x right, y up, the
 // muzzle toward -z (like mesh.ts); place() carries it to the world. No DOM.
 
@@ -10,6 +10,7 @@ import { glow } from './paint';
 import { body } from './plasma/body';
 import { details } from './plasma/details';
 import { HULL_FAR, HULL_NEAR, facets } from './plasma/hull';
+import { scratches } from './plasma/scratches';
 import { HULL_FACET } from './plasma/data';
 import { strip } from './plasma/strips';
 import { grip, trigger } from './plasma/grip';
@@ -68,7 +69,6 @@ export const gun = (lod: number): number[] => {
       wide: HULL_WIDE,
       thin: HULL_THIN,
       taper: HULL_TAPER,
-      satin: true,
       facet: HULL_FACET,
     },
   );
@@ -86,6 +86,7 @@ export const gun = (lod: number): number[] => {
   );
   if (lod) {
     details(out);
+    scratches(out, 0);
   }
   return (built[lod] = out);
 };

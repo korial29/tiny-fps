@@ -5,7 +5,8 @@ import type { Vec3 } from '../../mesh';
 import type { Out } from '../../verts';
 import { sgn, tube } from '../loft';
 import type { Paint } from '../loft';
-import { GLOW, metal, shade } from '../paint';
+import { GLOW, shade } from '../paint';
+import { chromed, gunmetal } from './paint';
 import { face, prism } from './prism';
 import {
   COLLAR,
@@ -60,7 +61,7 @@ export const grip = (out: number[], lod: number) => {
   const [s0, a0, f0, b0] = rings[0];
   const k = 1 - POMMEL_CUT;
   const all: GripRing[] = [[s0 - POMMEL, a0 * k, f0 * k, b0 * k], ...rings];
-  prism(out, all.map(octagon), i => spine(all[i][0]), metal(0.1), [true, false]);
+  prism(out, all.map(octagon), i => spine(all[i][0]), gunmetal(0.1), [true, false]);
   if (lod) {
     panels(out);
     const [s, a, f, b] = COLLAR.at;
@@ -73,7 +74,7 @@ export const grip = (out: number[], lod: number) => {
         ring(COLLAR.h, COLLAR.out),
       ].map(octagon),
       () => spine(s),
-      metal(0.35),
+      chromed(0.1),
       [true, false],
     );
   }
@@ -117,5 +118,5 @@ const line: Paint = () => [GLOW[0] * STRIP_GLOW, GLOW[1] * STRIP_GLOW, -2, GLOW[
 /** Appends the trigger (TRIGGER), closed at its tip, in dark violet. */
 export const trigger = (out: Out, lod: number) => {
   const [f, y] = TRIGGER[TRIGGER.length - 1];
-  tube(out, [...TRIGGER, [f - 0.0015, y - 0.0006, 0, 0]], lod ? 6 : 4, metal(0.45));
+  tube(out, [...TRIGGER, [f - 0.0015, y - 0.0006, 0, 0]], lod ? 6 : 4, gunmetal(0.3));
 };

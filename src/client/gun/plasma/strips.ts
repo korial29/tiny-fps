@@ -17,9 +17,9 @@ export { STRIP_GLOW } from './data';
 const lineOf =
   (k: number): Paint =>
   () => [GLOW[0] * STRIP_GLOW * k, GLOW[1] * STRIP_GLOW * k, -2, GLOW[2] * STRIP_GLOW * k];
-/** The groove's floor, dark, and its lips, lit violet. */
+/** The groove's floor, dark, and its lips, lit grey as the chrome they are cut in. */
 const floor: Paint = shade([0.03, 0.018, 0.05], [0.08, 0.05, 0.13]);
-const lip: Paint = shade([0.2, 0.08, 0.38], [0.62, 0.42, 0.95]);
+const lip: Paint = shade([0.16, 0.165, 0.18], [0.62, 0.64, 0.68]);
 /** The same without the polished highlight, for a satin surface (the hull's). */
 const matte =
   (p: Paint): Paint =>

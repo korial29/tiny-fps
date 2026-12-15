@@ -6,8 +6,9 @@ import { TAU } from '../../../shared/physics';
 import { unit } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import type { Paint } from '../loft';
-import { GLOW, glow, metal } from '../paint';
-import { satin } from './hull';
+import { GLOW, glow } from '../paint';
+import { chromed } from './paint';
+
 import { face, prism } from './prism';
 import { BLOCK, FINS, FLANK_LINE, LIGHTS, RECEIVER, STRIP_GLOW, WHEEL } from './data';
 
@@ -68,7 +69,7 @@ const wheel = (out: number[], s: number, lod: number) => {
     out,
     [outline(r, lod ? rib : 0, -0.002), outline(r, lod ? rib : 0, t)],
     () => at(0, 0, 0),
-    satin,
+    chromed(),
     [false, true],
   );
   if (!lod) {
@@ -78,7 +79,7 @@ const wheel = (out: number[], s: number, lod: number) => {
     Array.from({ length: 8 }, (_, j) =>
       at(R * Math.cos((j * TAU) / 8), R * Math.sin((j * TAU) / 8), d),
     );
-  prism(out, [hub(r * 0.45, t), hub(r * 0.4, t + 0.0018)], () => at(0, 0, t), metal(0.1), [
+  prism(out, [hub(r * 0.45, t), hub(r * 0.4, t + 0.0018)], () => at(0, 0, t), chromed(0.1), [
     false,
     true,
   ]);
@@ -115,7 +116,7 @@ export const flanks = (out: number[], lod: number) => {
           out,
           [block - 0.0005, block + proud].map(x => slat.map(([f, b]): Vec3 => [s * x, b, -f])),
           () => [s * (block + proud / 2), u + (rise + fh) / 2, -(g0 + g1) / 2],
-          metal(0.3),
+          chromed(0.3),
         );
       }
     }

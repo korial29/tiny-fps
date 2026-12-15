@@ -1,0 +1,47 @@
+// What the pixel mode takes from each frame (Renderer.frame() calls it while the mode is on): the
+// enemies it outlines in their team's colour (the user, 2026-12-15), the nearest FOES standing
+// ones, their feet and height for the bodies' PIXEL twin (Fe, Fn in gbuffer.ts) and their colour
+// for the lines' pass (edges.ts); and the camera's axes, which that pass turns the normals by.
+import { heightOf } from '../../../shared/physics';
+import type { PlayerState } from '../../../shared/types';
+import type { Vec3 } from '../../mesh';
+import { createRgb } from '../colour';
+import type { Setter } from '../shader';
+import { FOES } from './data';
+
+type Uni = (f: Setter, n: string, ...a: unknown[]) => void;
+
+/** Takes the frame's foes (the players of `crowd` not in the colour `own`, standing, nearest `eye` first) and the camera's `right` and `up`. */
+export type Marks = (
+  uni: Uni,
+  crowd: PlayerState[],
+  colors: ReadonlyMap<number, string>,
+  own: string | undefined,
+  eye: Vec3,
+  right: Vec3,
+  up: Vec3,
+) => void;
+
+/** The frame's marks, and what the last frame set: the foes' colours (3 a foe), the camera's right and up (axes). */
+export const createMarks = () => {
+  const rgb = createRgb();
+  const at = new Float32Array(FOES * 4);
+  const teams = new Float32Array(FOES * 3);
+  const axes = new Float32Array(6);
+  const mark: Marks = (uni, crowd, colors, own, eye, right, up) => {
+    const near = (p: PlayerState) => (p.x - eye[0]) ** 2 + (p.z - eye[2]) ** 2;
+    const foes = crowd
+      .filter(p => !p.down && colors.get(p.id) !== own)
+      .sort((a, b) => near(a) - near(b))
+      .slice(0, FOES);
+    foes.forEach((p, i) => {
+      at.set([p.x, p.y, p.z, heightOf(p) + 0.3], i * 4);
+      teams.set(rgb(colors.get(p.id) ?? '#888'), i * 3);
+    });
+    uni('uniform4fv', 'Fe', at);
+    uni('uniform1i', 'Fn', foes.length);
+    axes.set(right);
+    axes.set(up, 3);
+  };
+  return { mark, teams, axes };
+};

@@ -20,6 +20,7 @@ import { mouths, rooms, vista } from '../shared/station';
 import type { Vec3 } from './mesh';
 import { GRIN } from './soldier/data/runner';
 import { seen } from './render/cells';
+import type { Marks } from './render/pixel/marks';
 import {
   FOV_DEG,
   GLOBE_FROM,
@@ -99,6 +100,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city, d);
   const puffs = arms.createPuffPass(gl, world, sunDir, T);
   let vp = new Float32Array(16);
+  /** The pixel mode's take on each frame while it is on: the foes, the camera (render/pixel/marks.ts). */
+  let marks: Marks | undefined;
 
   const place = (depth = false) =>
     placePieces(gl, uni, pieces, glowPieces, B.main, B.kept, B.none, depth);
@@ -264,6 +267,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
             )
           : [];
       prey.length = Math.min(prey.length, 16);
+      marks?.(uni, crowd, colors, own, eye, right, up);
       see(!!(S.seeing || activeHunterMode));
       uni('uniform1i', 'Vn', S.seeing || activeHunterMode ? prey.length + 1 : 0);
       uni('uniform1i', 'Hv', activeHunterMode);
@@ -366,7 +370,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         still();
       }
       if (seaN) {
-        sea(gl, uni, first, seaN, T.layers);
+        sea(gl, uni, first, seaN);
       }
       // The sky after the world, at depth 1: shaded only where nothing stands in front of it.
       uni('uniform3fv', 'J', rays);
@@ -490,7 +494,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       }),
     portrait: (into, p, build, color, look, shot) => portrait(into, p, build, color, look, shot),
     // Its own chunk (render/pixel/), loaded on the first call: the calls land in their order.
-    pixel: on => import('./render/pixel/pixel').then(m => m.pixel(gl, T, on)),
+    pixel: on => import('./render/pixel/pixel').then(m => void (marks = m.pixel(gl, T, P, on))),
     destroy() {
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);

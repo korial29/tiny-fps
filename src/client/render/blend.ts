@@ -6,17 +6,11 @@ type Uni = (f: Setter, n: string, ...a: unknown[]) => void;
 /**
  * The sea over what stands in it: first what it lets through, multiplied into the frame and
  * leaving the depth alone, then the light it adds (WATER in shore.ts). Its vertices are the last
- * `n` before `first`. `layers`: the target's colour attachments (Targets.layers), of which these
- * blended draws, as the others here, write the colour alone (drawBuffers()).
+ * `n` before `first`. It writes every colour attachment, unlike the other blended draws here: in
+ * the pixel mode's G-buffer (render/pixel/gbuffer.ts) the first pass multiplies what is under the
+ * water by 0 and the second adds the surface's own, so no line is drawn under it.
  */
-export const sea = (
-  gl: WebGL2RenderingContext,
-  uni: Uni,
-  first: number,
-  n: number,
-  layers: number,
-) => {
-  drawBuffers(gl, layers, false);
+export const sea = (gl: WebGL2RenderingContext, uni: Uni, first: number, n: number) => {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
   gl.depthMask(false);
@@ -27,7 +21,6 @@ export const sea = (
   uni('uniform1f', 'Z', 1);
   gl.drawArrays(gl.TRIANGLES, first - n, n);
   gl.disable(gl.BLEND);
-  drawBuffers(gl, layers, true);
 };
 
 /**

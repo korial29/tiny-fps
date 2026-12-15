@@ -27,6 +27,10 @@ const SHARED = {
     'client/foliage/layers.ts',
     'client/landfall/constants.ts',
   ],
+  'client/render/pixel/pixel.ts': [
+    // PIXEL, the programs' flag the pixel mode turns on (Programs.flag), beside the renderer's own.
+    'client/render/programs.ts',
+  ],
 };
 
 const { graph, lazy } = readGraph();

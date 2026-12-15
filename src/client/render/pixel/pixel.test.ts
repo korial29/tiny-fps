@@ -109,6 +109,45 @@ describe('Renderer.pixel', () => {
     expect(named('blitFramebuffer')).toHaveLength(2);
   });
 
+  it('writes a G-buffer beside the colour and draws its lines before the scale-up', async () => {
+    const rd = screen();
+    frame(rd);
+    rig.calls.length = 0;
+    await rd.pixel(true);
+    frame(rd);
+    expect(named('texStorage2D')).toContainEqual([
+      'texStorage2D',
+      K('TEXTURE_2D'),
+      1,
+      K('RGBA16F'),
+      160,
+      100,
+    ]);
+    expect(named('framebufferTexture2D').map(c => c[2])).toContain(K('COLOR_ATTACHMENT1'));
+    expect(named('drawBuffers')[0]).toEqual([
+      'drawBuffers',
+      [K('COLOR_ATTACHMENT0'), K('COLOR_ATTACHMENT1')],
+    ]);
+    // Twins that write it, the foes' uniforms set, and the lines' program.
+    const linked = named('shaderSource').map(c => c[2] as string);
+    expect(linked.some(s => s.includes('out vec4 o1;'))).toBe(true);
+    expect(linked.some(s => s.includes('uniform vec3 Pc['))).toBe(true);
+    expect(named('uniform1i').some(c => (c[1] as { u: string }).u == 'Fn')).toBe(true);
+  });
+
+  it('draws no lines without float targets, and still scales the picture up', async () => {
+    rig.float = null;
+    const rd = screen();
+    frame(rd);
+    rig.calls.length = 0;
+    await rd.pixel(true);
+    frame(rd);
+    expect(named('framebufferTexture2D').map(c => c[2])).not.toContain(K('COLOR_ATTACHMENT1'));
+    expect(named('drawBuffers')).toEqual([]);
+    expect(named('shaderSource').some(c => String(c[2]).includes('o1'))).toBe(false);
+    expect(named('blitFramebuffer')).toHaveLength(2);
+  });
+
   it('does nothing when asked for the mode it is in', async () => {
     const rd = screen();
     frame(rd);

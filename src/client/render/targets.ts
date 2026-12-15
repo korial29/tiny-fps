@@ -28,6 +28,12 @@ export interface Offscreen extends Targets {
   plain: Resolve;
   /** Puts `to` in place of the resolve and returns the one it replaces: none puts plain() back. */
   post: (to?: Resolve) => Resolve;
+  /**
+   * What a set drawn below the canvas's size (`low`) builds besides, after the rest of a w x h set:
+   * the pixel mode's G-buffer (render/pixel/), which sets `layers`. A set of the canvas's size has
+   * none.
+   */
+  more: ((w: number, h: number) => void) | undefined;
 }
 
 export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Decor): Offscreen => {
@@ -120,6 +126,10 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
         rb(gl.DEPTH_COMPONENT24),
       );
       T.owned.push(() => gl.deleteFramebuffer(T.msaa));
+      T.layers = 1;
+      if (T.low) {
+        T.more?.(w, h);
+      }
     },
     swap: (to?: Targets): Targets => {
       const { made, hdr, orb, bloom, msaa, layers, low, out, owned } = T;

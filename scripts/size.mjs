@@ -367,10 +367,18 @@ const LAZY = {
   // the user, 2026-12-07).
   // 18,304 B: the skyline, the street, the parks' trees and the city's numbers in too
   // (city/skyline.ts, street.ts, data.ts, drawn.ts; 18,195 B measured, the user, 2026-12-07).
-  highline: 18_304,
+  // 18,688 B: +22 B of its imports from the shared chunks, renamed when the pixel chunk's own
+  // imports split them anew (no code of its own; 18,314 B measured locally over 18,292 B on master,
+  // room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10,
+  // 2026-12-15); before 18,304 B.
+  highline: 18_688,
   // The pixel-art mode's targets and resolve (render/pixel/pixel.ts, loaded by Renderer.pixel()).
   // 768 B: 313 B as first built, rounded up with room for CI's 300 B (2026-12-15).
-  pixel: 768,
+  // 3,072 B: its G-buffer twins' GLSL, the lines' pass (outlines, creases, the foes' team line,
+  // the foliage's and the sea's exceptions) and the foes' marks (render/pixel/gbuffer.ts, edges.ts,
+  // marks.ts; +2,226 B, 2,539 B measured locally over 313 B on master, room left for CI's 300 B;
+  // raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-15); before 768 B.
+  pixel: 3_072,
 };
 
 const imports = src => [

@@ -30,10 +30,11 @@ k=vec4(kind,t,al,c.w);h=1.-exp(-F.a*D*(1.+${FOG_LAYER}*exp(${FOG_RISE}*(U-E.y)))
  * N the billows (noise.ts), L the smoke's colour toward the sun and K away from it, S the sun in the
  * view. Colours come out times their opacity; a glow has none and adds. V greys it in a vision. A layer under 1.6 % is
  * left out: the scene's 11-11-10 bit floats round it to a green tint, a hundred layers deep. Pd:
- * the pixel mode's steps of the opacity (Art.puffs), dithered (pxd()); 0, none.
+ * the pixel mode's (Art.puffs): the flames' and flashes' opacity in Pd.x steps, dithered (pxd()),
+ * the smoke solid in flat greys with a dithered fringe (pxs() with the gain Pd.y, pxg()); 0, none.
  */
 export const PUFF_FRAG = `#version 300 es
-precision highp float;in vec2 v,w;flat in vec4 k;flat in float h;uniform sampler2D N;uniform vec3 L,K,S;uniform vec4 F;uniform float V,Pd;out vec4 o;
+precision highp float;in vec2 v,w;flat in vec4 k;flat in float h;uniform sampler2D N;uniform vec3 L,K,S;uniform vec4 F;uniform float V;uniform vec2 Pd;out vec4 o;
 ${DITHER}void main(){float q=1.-dot(w,w),t=k.y,a;vec3 c;if(q<=0.)discard;
 if(k.x>1.5){q=max(1.-dot(w*vec2(1.,1.35+.75*w.x),w*vec2(1.,1.35+.75*w.x)),0.)*(1.-.3*w.x);float g=q*q*q;c=(vec3(1.3,.36,.05)*q*q+vec3(1.5,1.1,.6)*g*g)*k.z;a=min(q*q*.7,.8)*k.z;}
 else{float e=k.x>.5?.7*t*(1.-q):0.,s=sin(e),z=cos(e);
@@ -44,5 +45,5 @@ c=mix(K,L,y*(.6+.4*n.r));if(k.x<-1.5)c=mix(K*.45,L*.7,y*y*(.5+.5*n.r));c+=vec3(1
 else{float d=q*1.1+(n.r-.5)*.95,y=.72+.7*q+(n.r-.5)*.75-1.45*t;a=smoothstep(0.,.5,d-.04-.55*t*t)*k.z*(1.-smoothstep(.55,1.,t));
 c=mix(vec3(.34,.07,.018),vec3(1.15,.27,.03),smoothstep(0.,.45,y));c=mix(c,vec3(2.1,.95,.22),smoothstep(.4,.8,y));c=mix(c,vec3(2.6,2.1,1.3),smoothstep(.85,1.4,y));}
 if(a<.016)discard;c*=a;}
-if(Pd>0.){float s=floor(a*Pd+pxd())/Pd;c*=s/max(a,1e-4);a=s;}
+if(Pd.x>0.){float s=k.x<.5?pxs(a,Pd.y):floor(a*Pd.x+pxd())/Pd.x;c=(k.x<.5?pxg(c/max(a,1e-4)):c/max(a,1e-4))*s;a=s;if(s<=0.)discard;}
 c=mix(c,F.rgb*a,h);if(V>0.)c=dot(c,vec3(.3,.59,.11))*vec3(.55,.8,1.2);o=vec4(c,a);}`;

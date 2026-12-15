@@ -4,6 +4,7 @@ import {
   PIXEL_LIGHT,
   PIXEL_OUT,
   PIXEL_PLUME,
+  PIXEL_SMOKE,
   PIXEL_SEA,
   PIXEL_SKY,
   clearSky,
@@ -26,7 +27,7 @@ import {
   FOG_STEPS,
   PUFF_STEPS,
   SKY_STEPS,
-  SMOKE_DENSITY,
+  SMOKE_BODY,
 } from './data';
 import {
   ambient,
@@ -39,6 +40,8 @@ import {
   glowStep,
   hue,
   puffStep,
+  smokeGrey,
+  smokeShows,
   skyOf,
   skyStep,
   wallHeight,
@@ -241,15 +244,33 @@ describe('the bands in the twins', () => {
 
   it("steps Landfall's smoke and flames, the puffs on their uniform, and doors the smoke of what moves", () => {
     const plume = PLUME('0.');
-    expect(plume.split(PIXEL_PLUME)).toHaveLength(3);
+    expect(plume.split(PIXEL_PLUME)).toHaveLength(2);
     const b = bands(`out vec4 o;void main(){${plume}${PIXEL_LIGHT}${PIXEL_OUT}}`, MAPS.landfall);
-    expect(b.split('a=pxp(a);f=pxp(f);')).toHaveLength(3);
-    expect(b.indexOf(`if(C.z<-2.5&&o.a*${SMOKE_DENSITY.toFixed(4)}<=pxn())discard;`)).toBeLessThan(
-      b.indexOf(PIXEL_OUT),
-    );
-    // The classic plume has no line of it, the puffs' none but under Pd.
-    expect(plume).not.toContain('pxp(');
-    expect(PUFF_FRAG).toMatch(/if\(Pd>0\.\)\{float s=floor\(a\*Pd\+pxd\(\)\)/);
+    expect(plume.split(PIXEL_SMOKE)).toHaveLength(2);
+    expect(b.split('f=pxp(f);')).toHaveLength(2);
+    const smoke = `a=pxs(a,${SMOKE_BODY.toFixed(4)});c=pxg(c);`;
+    expect(b.indexOf(smoke)).toBeGreaterThan(b.indexOf('vec3 c=mix('));
+    expect(
+      b.indexOf(`if(C.z<-2.5){if(pxs(o.a,${SMOKE_BODY.toFixed(4)})<.5)discard;o.rgb=pxg(o.rgb);}`),
+    ).toBeLessThan(b.indexOf(PIXEL_OUT));
+    // The classic plume has no line of it, the puffs' none but under Pd: their smoke as the rest.
+    expect(plume).not.toMatch(/px[psg]\(/);
+    expect(PUFF_FRAG).toMatch(/if\(Pd\.x>0\.\)\{float s=k\.x<\.5\?pxs\(a,Pd\.y\)/);
+  });
+
+  it('draws smoke solid in its body, a two-pixel dithered fringe round it, in flat greys', () => {
+    // Opacity changing by 0.05 a pixel: solid from two pixels inside its edge (1 / k), none two out.
+    const k = SMOKE_BODY;
+    const at = (a: number) =>
+      Array.from({ length: 16 }, (_, i) => +smokeShows(a, k, 0.05, i & 3, i >> 2)).reduce(
+        (s, v) => s + v,
+      );
+    expect([at(1 / k + 0.1), at(1 / k), at(1 / k - 0.1)]).toEqual([16, 8, 0]);
+    expect(at(0.9)).toBe(16);
+    // Its lit top, middle and underside: three greys, half an octave apart.
+    const g = [0.9, 0.75, 0.6, 0.5].map(smokeGrey);
+    expect(new Set(g).size).toBe(3);
+    expect(g.every((v, i) => !i || v <= g[i - 1])).toBe(true);
   });
 
   it('bands what glows on the map after the light, in flat steps an octave apart by half', () => {

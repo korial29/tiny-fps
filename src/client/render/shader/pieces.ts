@@ -95,17 +95,25 @@ export const PIXEL_SEA = '//PIXEL_SEA\n';
 export const PIXEL_DEPTH = '//PIXEL_DEPTH\n';
 
 /**
- * PIXEL_PLUME, in Landfall's smoke and flames (landfall/water.ts PLUME), which return before the
- * others: once in each, where the smoke's opacity a and the flame's f are final.
+ * PIXEL_PLUME, in Landfall's flames (landfall/water.ts PLUME), where their f is final;
+ * PIXEL_SMOKE, in its smoke, where its opacity a and its colour c are. Both return before the others.
  */
 export const PIXEL_PLUME = '//PIXEL_PLUME\n';
+export const PIXEL_SMOKE = '//PIXEL_SMOKE\n';
 
 /**
  * The pixel mode's ordered dither (pxd()): the threshold of the pixel's place in a 4 x 4 Bayer
  * matrix, 1/32 to 31/32, so a share cut into steps (floor(x * n + pxd()) / n) keeps its mean and
- * its steps' edges break into a fixed, even pattern rather than a smooth ramp.
+ * its steps' edges break into a fixed, even pattern rather than a smooth ramp. The smoke's look
+ * (the user, 2026-12-15: a solid cloud, a thin dithered fringe): pxs(), whole where its opacity a
+ * passes 1 / k and nothing under, a fringe two pixels wide (fwidth()) dithered round that edge;
+ * pxg(), a colour's brightness rounded to half an octave, so a cloud's lit top, middle and
+ * shadowed underside are two or three flat greys. Anchored to the
+ * screen's pixels, the pattern does not crawl from frame to frame.
  */
 export const DITHER = `float pxd(){uvec2 q=uvec2(gl_FragCoord.xy)&3u;uint x=q.x^q.y;return(float(((x&1u)<<3)|((q.y&1u)<<2)|(x&2u)|((q.y&2u)>>1))+.5)/16.;}
+float pxs(float a,float k){return step(pxd(),clamp((a-1./k)/max(fwidth(a)*2.,1e-4)+.5,0.,1.));}
+vec3 pxg(vec3 c){float l=max(dot(c,vec3(.3,.59,.11)),1e-4);return c*exp2(floor(log2(l)*2.+.5)/2.)/l;}
 `;
 
 /** The power-up's and the fury's tints over the colour c, given n and V. */

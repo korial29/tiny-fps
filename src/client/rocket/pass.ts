@@ -37,6 +37,9 @@ export const smokeRgb = (world: World): [Vec3, Vec3] => {
   return [lit.map(c => c * k) as Vec3, pale(side).map(c => c * j) as Vec3];
 };
 
+/** The classic puffs' Pd: no steps, no gain. */
+const NONE = new Float32Array([0, 0]);
+
 /** The puffs' pass; `target`: the scene's targets they blend into, read at each draw (Targets.layers). */
 export const createPuffPass = (
   gl: WebGL2RenderingContext,
@@ -100,8 +103,8 @@ export const createPuffPass = (
       );
       gl.uniform1f(at.T, fx.time());
       gl.uniform1f(at.V, +vision);
-      // The pixel mode's steps of their opacity (Art.puffs), else none.
-      gl.uniform1f(at.Pd, target.art?.puffs ?? 0);
+      // The pixel mode's steps of their opacity and its smoke's gain (Art.puffs), else none.
+      gl.uniform2fv(at.Pd, target.art?.puffs ?? NONE);
       // Blended: the colour alone (render/attachments.ts).
       drawBuffers(gl, target.layers, false);
       gl.enable(gl.BLEND);

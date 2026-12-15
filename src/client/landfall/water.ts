@@ -4,7 +4,7 @@
 // smoke.ts'. No DOM.
 import { FRAME, HULL, ZED } from '../../shared/beach';
 import { CAUSTIC_TINT, LIFT, REFRACT } from './data';
-import { PIXEL_DEPTH, PIXEL_PLUME, PIXEL_SEA } from '../render/shader/pieces';
+import { PIXEL_DEPTH, PIXEL_PLUME, PIXEL_SEA, PIXEL_SMOKE } from '../render/shader/pieces';
 
 /** A number as a GLSL float literal, to seven significant digits. */
 const glf = (v: number) => {
@@ -182,8 +182,8 @@ export const WET = `c+=bw*min(k,1.)*(.02+.3*fr);c*=1.+lc*sv*${CAUSTIC_TINT};`;
  * height (C.x), white-yellow at its heart and bright enough to bloom. C.x is clamped to [0, 1]:
  * where a small ball's face only grazes a pixel's samples it is extrapolated far out, and
  * exp(-h * 22) overflowed to infinity; the NaN it made came out as white squares in the bloom
- * (the user, 2026-11-25), as the fog's did on Tranquility (render.ts). PIXEL_PLUME: the pixel
- * mode's seams, once in the flame and once in the smoke.
+ * (the user, 2026-11-25), as the fog's did on Tranquility (render.ts). PIXEL_PLUME and
+ * PIXEL_SMOKE: the pixel mode's seams, in the flame and in the smoke.
  */
 export const PLUME = (fog: string) => `{vec3 V=E-P,n=normalize(N),q=P*.27-T*vec3(.2,.45,0);
 float ds=max(length(V),1e-3),a=abs(dot(n,V/ds)),h=clamp(C.x,0.,1.),l=.5+.5*dot(n,O),f;
@@ -193,4 +193,4 @@ f=vn3(q+C.y)+.5*vn3(q*2.4+7.);
 a*=a*smoothstep(.3-.3*exp(-h*9.),.95,f)*(1.-h)*smoothstep(.5,3.,ds);
 vec3 c=mix(vec3(.012,.011,.01),vec3(.09,.085,.08)+.2*h,l*l*(.5+.5*f))*(H[0]+X)
 +vec3(1.6,.45,.05)*exp(-h*22.)*f;
-${PIXEL_PLUME}c=mix(c,F.rgb,${fog});if(Vn>0)c=hv(c);o=vec4(c*a,a);return;}`;
+${PIXEL_SMOKE}c=mix(c,F.rgb,${fog});if(Vn>0)c=hv(c);o=vec4(c*a,a);return;}`;

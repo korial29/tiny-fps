@@ -172,8 +172,8 @@ export const BLOOM_STEPS = 4;
 export const BLOOM_GREY = 0.85;
 export const PUFF_STEPS = 3;
 /**
- * The share of its opacity the smoke of what moves (the ninja's clouds) keeps in the mode's screen
- * door (bands.ts SMOKE_DOOR): at all of it a cloud's middle was white, the scene behind it washed
- * out (the user, 2026-12-15: less, so that the scene reads through it).
+ * The smoke's gain (the ninja's clouds, Landfall's plumes, the rockets' puffs; pxs()): solid where
+ * its opacity passes 1 / SMOKE_BODY, a fringe two pixels wide dithered round that edge (the user, 2026-12-15: a cloud that
+ * blocks the sight as the classic one, not a screen door over all of it).
  */
-export const SMOKE_DENSITY = 0.55;
+export const SMOKE_BODY = 5;

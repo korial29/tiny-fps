@@ -13,6 +13,15 @@ import type { Marks } from './marks';
 import { BAND_NAMES, bands } from './bands';
 import { NAMES, twin } from './gbuffer';
 import { artSize } from './size';
+import { BLOOM, BLOOM_GREY, BLOOM_STEPS, PUFF_STEPS, SMOKE_BODY, TRACE } from './data';
+import type { Art } from '../types';
+
+/** The mode's effects (Targets.art, data.ts). */
+const ART_FX: Art = {
+  trace: TRACE,
+  bloom: [BLOOM, BLOOM_STEPS, BLOOM_GREY],
+  puffs: [PUFF_STEPS, SMOKE_BODY],
+};
 
 /** The G-buffer of the frame's set, and the target its lines are drawn into: built with the set (Offscreen.more). */
 interface Lines {
@@ -110,6 +119,7 @@ export const pixel = (
   if (on !== !!T.low) {
     T.swap().owned.forEach(free => free());
     T.low = on ? artSize : undefined;
+    T.art = on ? ART_FX : undefined;
     let lines: Lines | undefined;
     T.more = on ? (w, h) => void (lines = build(gl, T, w, h)) : undefined;
     T.post(on ? upscale(gl, T, () => lines, marks) : undefined);

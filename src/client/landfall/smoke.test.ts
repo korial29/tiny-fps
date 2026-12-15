@@ -10,6 +10,7 @@ import { FIRES, plumes } from './smoke';
 import { PLUME } from './water';
 import { blazes } from '../burnt/fire';
 import { fragAs, shaded } from '../../../test/shaders';
+import { PIXEL_PLUME, PIXEL_SMOKE } from '../render/shader/pieces';
 
 /** The scene's fragment shader with Landfall's code (its chunk's, Decor.shader). */
 const FRAG = frag(shaded(BEACH));
@@ -159,7 +160,8 @@ describe('what the smoke costs a pixel', () => {
   });
 
   it('moves by the time alone and lets no NaN out: no pow(), no division but by the distance to the eye', () => {
-    const code = PLUME('0.');
+    // Without the pixel mode's seams, comments (PIXEL_PLUME, PIXEL_SMOKE).
+    const code = PLUME('0.').replaceAll(PIXEL_PLUME, '').replace(PIXEL_SMOKE, '');
     expect(code).toContain('T*');
     expect(code).not.toContain('pow(');
     expect(code.match(/\//g)).toHaveLength(1);

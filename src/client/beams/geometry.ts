@@ -5,6 +5,10 @@ import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { DISC_BANK } from './constants';
 import { kit } from '../classes/kit';
+import { floored } from './floor';
+
+/** A disc's least radius in the pixel mode, as a share of FLOOR's half width: one wider than a pixel has one's middle in it wherever it falls. */
+const DISC_FLOOR = 1.5;
 
 export const vert = (out: Out, p: Vec3, [r, g, b]: number[]) =>
   out.push(...p, 0, 1, 0, r, g, -2, b);
@@ -44,7 +48,7 @@ export const far = (eye: Vec3, c: Vec3, lo: number) =>
 
 /**
  * A flat ribbon along a to b, of half width w at a and wb at b, its width turned across the view
- * from eye and lifted toward it by `lift`.
+ * from eye and lifted toward it by `lift`; in the pixel mode at least `s` times FLOOR's half width.
  */
 export const ribbon = (
   out: Out,
@@ -56,6 +60,7 @@ export const ribbon = (
   lift: number,
   wb = w,
   lo = 1,
+  s0 = 1,
 ) => {
   const d = sub(b, a);
   let s = cross(d, sub(a, eye));
@@ -63,22 +68,25 @@ export const ribbon = (
     s = cross(d, [0, 1, 0]);
   }
   s = unit(s);
-  const [p, q, r, t] = [
-    [a, w],
-    [a, -w],
-    [b, -wb],
-    [b, wb],
-  ].map(([c, k]) => {
-    const to = unit(sub(eye, c as Vec3));
-    const wide = (k as number) * far(eye, c as Vec3, lo);
-    return (c as Vec3).map((v, i) => v + s[i] * wide + to[i] * lift) as Vec3;
+  const [p, q, r, t] = (
+    [
+      [a, w, 1],
+      [a, w, -1],
+      [b, wb, -1],
+      [b, wb, 1],
+    ] as [Vec3, number, number][]
+  ).map(([c, k, side]) => {
+    const to = unit(sub(eye, c));
+    // In the pixel mode at least one of its pixels wide (floor.ts), a tapered end too.
+    const wide = side * floored(k * far(eye, c, lo), eye, c, s0);
+    return c.map((v, i) => v + s[i] * wide + to[i] * lift) as Vec3;
   });
   for (const v of [p, q, r, p, r, t]) {
     vert(out, v, rgb);
   }
 };
 
-/** A disc of radius r round c facing the eye, lifted toward it, as a fan of n triangles. */
+/** A disc of radius r round c facing the eye, lifted toward it, as a fan of n triangles; in the pixel mode `least` times FLOOR's half width at least. */
 export const disc = (
   out: Out,
   c: Vec3,
@@ -88,11 +96,13 @@ export const disc = (
   lift = 0,
   n = 8,
   lo = 0.1,
+  least = DISC_FLOOR,
 ) => {
   const to = sub(c, eye);
   const s = unit(cross(to, [0, 1, 0]));
   const u = unit(cross(s, to));
-  const k = r * far(eye, c, lo);
+  // In the pixel mode at least DISC_FLOOR of its pixels across (floor.ts): a spark or a ball far off.
+  const k = floored(r * far(eye, c, lo), eye, c, least);
   const l = unit(to).map((v, i) => c[i] - v * lift) as Vec3;
   const rim = (i: number): Vec3 => {
     const [x, y] = [Math.cos((i * 2 * Math.PI) / n) * k, Math.sin((i * 2 * Math.PI) / n) * k];

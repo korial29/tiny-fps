@@ -10,7 +10,7 @@ import type { RocketFx } from './fx';
 import { PUFF_FRAG, PUFF_VERT } from './glsl';
 import { TEXELS, noise } from './noise';
 
-const NAMES = ['m', 'E', 'R', 'G', 'F', 'T', 'U', 'N', 'L', 'K', 'S', 'V'];
+const NAMES = ['m', 'E', 'R', 'G', 'F', 'T', 'U', 'N', 'L', 'K', 'S', 'V', 'Pd'];
 /** The texture unit of the billows, for good: the scene's go up to 8. */
 const UNIT = 9;
 
@@ -37,12 +37,15 @@ export const smokeRgb = (world: World): [Vec3, Vec3] => {
   return [lit.map(c => c * k) as Vec3, pale(side).map(c => c * j) as Vec3];
 };
 
+/** The classic puffs' Pd: no steps, no gain. */
+const NONE = new Float32Array([0, 0]);
+
 /** The puffs' pass; `target`: the scene's targets they blend into, read at each draw (Targets.layers). */
 export const createPuffPass = (
   gl: WebGL2RenderingContext,
   world: World,
   sunDir: Vec3,
-  target: Pick<Targets, 'layers'>,
+  target: Pick<Targets, 'layers' | 'art'>,
 ): PuffPass => {
   const floats = new Float32Array((MOST[0] + MOST[1] + GLOWS) * PUFF);
   const grain = noise();
@@ -100,6 +103,8 @@ export const createPuffPass = (
       );
       gl.uniform1f(at.T, fx.time());
       gl.uniform1f(at.V, +vision);
+      // The pixel mode's steps of their opacity and its smoke's gain (Art.puffs), else none.
+      gl.uniform2fv(at.Pd, target.art?.puffs ?? NONE);
       // Blended: the colour alone (render/attachments.ts).
       drawBuffers(gl, target.layers, false);
       gl.enable(gl.BLEND);

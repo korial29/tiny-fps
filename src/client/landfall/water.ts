@@ -3,8 +3,8 @@
 // pixel, compiled only into Landfall's program (glsl.ts). Their geometry is shore.ts' and
 // smoke.ts'. No DOM.
 import { FRAME, HULL, ZED } from '../../shared/beach';
-import { LIFT, REFRACT } from './data';
-import { PIXEL_SEA } from '../render/shader/pieces';
+import { CAUSTIC_TINT, LIFT, REFRACT } from './data';
+import { PIXEL_DEPTH, PIXEL_PLUME, PIXEL_SEA, PIXEL_SMOKE } from '../render/shader/pieces';
 
 /** A number as a GLSL float literal, to seven significant digits. */
 const glf = (v: number) => {
@@ -67,7 +67,7 @@ s=mix(s,vec3(1.22,1.2,1.17)*(.8+.3*max(dot(d,O),0.)),f*.9);}`;
  * distance to the eye. It is drawn twice, blended: with Z at 2 what the water lets through of
  * what is under it (red goes first, so pale sand turns turquoise, then blue), and with Z at 1 the
  * light it adds: what the water scatters, the sky mirrored on its waves (more at a grazing angle),
- * the sun's glitter, the foam along the sand and the haze. PIXEL_SEA: the pixel mode's seam. The normal's chop is CHOP's waves; within 18 m of the eye its
+ * the sun's glitter, the foam along the sand and the haze. PIXEL_SEA and PIXEL_DEPTH: the pixel mode's seams. The normal's chop is CHOP's waves; within 18 m of the eye its
  * two shortest (39 and 20 cm) add to it, fading out from 6 m; past 18 m they are not computed.
  */
 export const WATER = (fog: string) => `{vec2 q=P.xz;float d=C.x-(${SWASH});if(d<0.)discard;
@@ -77,7 +77,7 @@ vec3 n=normalize(vec3(-gd.x,1,-gd.y));float fr=.02+.6*pow(clamp(1.-dot(n,V),0.,1
 ${PIXEL_SEA}float fn=vn(q*1.7+vec2(T*.12,0))*vn(q*5.-vec2(T*.2,T*.07));
 fo=smoothstep(.03+.06*fn,0.,d)+smoothstep(.3,.55,fn+.3*sin(d*14.+T*.8+3.*vn(q*.3)))*(1.-smoothstep(.05,.4,d));
 fo=min(fo,1.)*(1.-smoothstep(.3,1.2,pf)*.5);
-vec3 tr=exp(-vec3(.42,.07,.055)*d*2.4);
+${PIXEL_DEPTH}vec3 tr=exp(-vec3(.42,.07,.055)*d*2.4);
 if(Z>1.5){o=vec4(tr*(1.-fr)*(1.-fo)*(1.-fz),1);return;}
 vec4 sq=W*vec4(P,1);sq.xyz=sq.xyz*.5+.5;
 float sv=mix(texture(D,vec4(sq.xy,0,sq.z-.0004)),1.,smoothstep(.8,1.,max(max(abs(sq.x-.5),abs(sq.y-.5)),abs(sq.z-.5))*2.));
@@ -170,7 +170,7 @@ lc=.22*(pow(max(1.-abs(gn(mat2(.8,.6,-.6,.8)*p*1.1+T*.14)),0.),k)+pow(max(1.-abs
 bw*=(.35+.65*smoothstep(wl+.12,wl,y))*(1.-smoothstep(0.,.1,dp));}${CHAR}}`;
 
 /** The wet sand's mirror, in main(), after the light: `k` the sky its normal reflects (capped, or the sun's disc shows in it as white flecks), `fr` the fresnel term; then the caustics, cyan-white, where the sun reaches (`sv`). */
-export const WET = `c+=bw*min(k,1.)*(.02+.3*fr);c*=1.+lc*sv*vec3(1.6,2.,2.2);`;
+export const WET = `c+=bw*min(k,1.)*(.02+.3*fr);c*=1.+lc*sv*${CAUSTIC_TINT};`;
 
 /**
  * The smoke's and the flames' pixel, in main(), given `fog` as the sea's: the share of haze over
@@ -182,14 +182,15 @@ export const WET = `c+=bw*min(k,1.)*(.02+.3*fr);c*=1.+lc*sv*vec3(1.6,2.,2.2);`;
  * height (C.x), white-yellow at its heart and bright enough to bloom. C.x is clamped to [0, 1]:
  * where a small ball's face only grazes a pixel's samples it is extrapolated far out, and
  * exp(-h * 22) overflowed to infinity; the NaN it made came out as white squares in the bloom
- * (the user, 2026-11-25), as the fog's did on Tranquility (render.ts).
+ * (the user, 2026-11-25), as the fog's did on Tranquility (render.ts). PIXEL_PLUME and
+ * PIXEL_SMOKE: the pixel mode's seams, in the flame and in the smoke.
  */
 export const PLUME = (fog: string) => `{vec3 V=E-P,n=normalize(N),q=P*.27-T*vec3(.2,.45,0);
 float ds=max(length(V),1e-3),a=abs(dot(n,V/ds)),h=clamp(C.x,0.,1.),l=.5+.5*dot(n,O),f;
 if(C.w>.5){q=P*vec3(1.6,.7,1.6)-vec3(0,T*2.6,0);f=a*a*smoothstep(h,h+.5,vn3(q+C.y)+.5*vn3(q*2.1)-.1);
-o=vec4(mix(vec3(2.4,.4,.04),vec3(3.4,2.2,.7),f*(1.-h))*f*(1.-(${fog})),0);return;}
+${PIXEL_PLUME}o=vec4(mix(vec3(2.4,.4,.04),vec3(3.4,2.2,.7),f*(1.-h))*f*(1.-(${fog})),0);return;}
 f=vn3(q+C.y)+.5*vn3(q*2.4+7.);
 a*=a*smoothstep(.3-.3*exp(-h*9.),.95,f)*(1.-h)*smoothstep(.5,3.,ds);
 vec3 c=mix(vec3(.012,.011,.01),vec3(.09,.085,.08)+.2*h,l*l*(.5+.5*f))*(H[0]+X)
 +vec3(1.6,.45,.05)*exp(-h*22.)*f;
-c=mix(c,F.rgb,${fog});if(Vn>0)c=hv(c);o=vec4(c*a,a);return;}`;
+${PIXEL_SMOKE}c=mix(c,F.rgb,${fog});if(Vn>0)c=hv(c);o=vec4(c*a,a);return;}`;

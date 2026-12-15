@@ -41,6 +41,9 @@ export default {
     ruins_red_window: free([51, 17.7, 186.5], [53, 19.4, 193]),
     // Close before the arch behind red's flag: its piers and the haunches breaking off.
     ruins_red_arch: free([41.7, 17.7, 184], [41.7, 20.6, 193]),
+    // Over the river of lava (y -15.5, z 85 to 115) from its bank on red's side, looking across
+    // and along it: its crust, its glow.
+    lava: free([60, -11, 80], [68, -15.5, 100]),
     // Level look from red's perch: scripts/perf/ stands runners 3 m ahead of it.
     close: free([40, 17.7, 188], [40, 17.7, 150]),
   },

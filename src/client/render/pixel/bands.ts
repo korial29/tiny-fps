@@ -17,8 +17,20 @@
 // In the twin, not the post pass: the bands need the sun's light and shadow, which the G-buffer
 // does not hold; a pixel's lone band (the demo's clean-up of its neighbours) is left.
 import type { WorldDef } from '../../../shared/world';
+import { CAUSTIC_TINT } from '../../landfall/data';
 import { NOTHING } from './gbuffer';
-import { HAZE_K, PIXEL_LIGHT, PIXEL_OUT, PIXEL_SEA, PIXEL_SKY, SKY_RAMP } from '../shader/pieces';
+import {
+  DITHER,
+  HAZE_K,
+  PIXEL_DEPTH,
+  PIXEL_LIGHT,
+  PIXEL_OUT,
+  PIXEL_PLUME,
+  PIXEL_SMOKE,
+  PIXEL_SEA,
+  PIXEL_SKY,
+  SKY_RAMP,
+} from '../shader/pieces';
 import {
   AMBIENT_DEPTH,
   AMBIENT_STEPS,
@@ -26,6 +38,10 @@ import {
   BANDS,
   BAND_LIFT,
   BAND_SHADOW,
+  CAUSTIC_STEP,
+  DEPTH_STEPS,
+  DEPTH_WOBBLE,
+  GLOW_STEPS,
   FILL,
   FILL_BANDS,
   FILL_SIDE,
@@ -33,9 +49,11 @@ import {
   FOG_STEPS,
   HUE_COOL,
   HUE_WARM,
+  PUFF_STEPS,
   SEA_STEPS,
   HUE_SHIFT,
   SKY_STEPS,
+  SMOKE_BODY,
 } from './data';
 
 /** Luminance weights, as the scene's shaders take them. */
@@ -83,6 +101,33 @@ export const skyStep = (h: number, n: number) => {
   return Math.sign(h) * u * u;
 };
 
+/** The dither's threshold at the pixel (x, y), as pxd() (DITHER): a 4 x 4 Bayer matrix, 1/32 to 31/32. */
+export const dither = (x: number, y: number) => {
+  const [a, b] = [x & 3, y & 3];
+  const c = a ^ b;
+  return (((c & 1) << 3) + ((b & 1) << 2) + (c & 2) + ((b & 2) >> 1) + 0.5) / 16;
+};
+
+/** An opacity x in PUFF_STEPS steps at the pixel (x, y), as pxp(). */
+export const puffStep = (k: number, x: number, y: number) =>
+  Math.floor(k * PUFF_STEPS + dither(x, y)) / PUFF_STEPS;
+
+/** Whether smoke of opacity a shows at the pixel (x, y), its opacity changing by fw a pixel, as pxs() with the gain k. */
+export const smokeShows = (a: number, k: number, fw: number, x: number, y: number) =>
+  dither(x, y) <= Math.min(Math.max((a - 1 / k) / Math.max(fw * 2, 1e-4) + 0.5, 0), 1);
+
+/** A smoke's brightness l in flat greys half an octave apart, as pxg(). */
+export const smokeGrey = (l: number) =>
+  2 ** (Math.floor(Math.log2(Math.max(l, 1e-4)) * 2 + 0.5) / 2);
+
+/** A glowing channel x on the map in GLOW_STEPS steps an octave, as GLOW_BANDS. */
+export const glowStep = (x: number) =>
+  2 ** (Math.floor(Math.log2(Math.max(x, 1e-4)) * GLOW_STEPS + 0.5) / GLOW_STEPS);
+
+/** The sea's depth d (metres) in DEPTH_STEPS steps of its root, as DEPTH_BANDS, the bed's noise less its mean `n` (-0.75 to 0.75). */
+export const depthStep = (d: number, n = 0) =>
+  (Math.max(Math.ceil(Math.sqrt(d) * DEPTH_STEPS + DEPTH_WOBBLE * n), 1) / DEPTH_STEPS) ** 2;
+
 /** The sky's bands on the map `def`: SKY_STEPS by its scenery. */
 export const skyOf = (def: Pick<WorldDef, 'scenery'>) => SKY_STEPS[def.scenery ?? 'city'] ?? 0;
 
@@ -92,6 +137,7 @@ export const BAND_NAMES = ['Fh'];
 /** The functions the code below calls: band(), hue(), ambient(), fogStep(), skyStep() of wallHeight() and the gradient. */
 const HEAD = (sky: number) =>
   `uniform vec3 Fh;
+${DITHER}float pxp(float x){return floor(x*${PUFF_STEPS}.+pxd())/${PUFF_STEPS}.;}
 float pxb(float s){return clamp(floor(s*${BANDS - 1}.+${BAND_LIFT}),0.,${BANDS - 1}.)/${BANDS - 1}.;}
 vec3 pxu(vec3 v,float k){return 1.+(v/max(dot(v,vec3(${LUM})),1e-3)-1.)*k;}
 float pxa(float h){float q=floor(h*${AMBIENT_STEPS}.+.5)/${AMBIENT_STEPS}.;return 1.+${f(AMBIENT_DEPTH)}*q*(q<0.?1.:${f(AMBIENT_UP)});}
@@ -131,6 +177,14 @@ const LIGHT_BANDS = `float pxt=0.;{float pn=max(dot(n,O),0.)*sv,pt=pxb(pn);vec3 
 ${FILL_LIGHT}pxt=pt*${BANDS - 1}.;c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
 `;
 
+/**
+ * After LIGHT_BANDS: what glows on the map (g over a twentieth, not the glows of what moves, layer
+ * -2 and under, which are flat colours already) banded, each channel rounded to GLOW_STEPS steps
+ * an octave: Seraphfall's lava and its basalt's cracks.
+ */
+const GLOW_BANDS = `if(g>.05&&C.z>-1.5)c=exp2(floor(log2(max(c,1e-4))*${GLOW_STEPS}.+.5)/${GLOW_STEPS}.);
+`;
+
 /** At PIXEL_OUT: the haze's share in steps, but on the multiplying pass (Z 2), whose o is no colour. */
 const FOG_BANDS = `if(Z<1.5){float pk=${HAZE_K};o.rgb+=(fc-c)*(pxf(pk)-pk);}
 `;
@@ -146,6 +200,45 @@ const SKY_BANDS = `if(fa>.002)gk+=pxs(pxq(kd))-pxs(kd.y);
  * BANDS is 4 at most (bands.test.ts).
  */
 const BAND_WRITE = `if(o1.w>${NOTHING})o1.zw*=vec2(mod(pxt,2.)>.5?-1.:1.,pxt>1.5?-1.:1.);
+`;
+
+/**
+ * Before PIXEL_OUT: the smoke drawn with what moves (layer -3, the ninja's clouds), whose alpha
+ * covers that share of the samples (Programs.moving) where there are samples to cover: the mode
+ * has one a pixel, which drew it opaque. A solid cloud instead, as opaque in its body as the
+ * classic one, its edge a thin screen door (pxs() with SMOKE_BODY) and its colour in flat greys
+ * (pxg()): the door over the whole cloud washed the scene out or, sparser, read as snow and hid
+ * too little (the user, 2026-12-15).
+ */
+const SMOKE_DOOR = `if(C.z<-2.5){if(pxs(o.a,${f(SMOKE_BODY)})<.5)discard;o.rgb=pxg(o.rgb);}
+`;
+
+/** At PIXEL_PLUME: Landfall's flames' f in PUFF_STEPS steps, dithered (pxp()). */
+const PLUME_BANDS = `f=pxp(f);
+`;
+
+/** At PIXEL_SMOKE: Landfall's smoke as the ninja's (SMOKE_DOOR), solid in flat greys with a dithered fringe. */
+const SMOKE_BANDS = `a=pxs(a,${f(SMOKE_BODY)});c=pxg(c);
+`;
+
+/**
+ * At PIXEL_DEPTH: the sea's depth d in DEPTH_STEPS steps of its root, each rounded up: rounded to
+ * the nearest, the first few centimetres fell to 0 and drew the gently sloping shallows as a large
+ * flat triangle of bare sand (the user, 2026-12-15); a step up, they are tinted as the next band,
+ * the first at least. Before the rounding the bed's noise (two octaves of vn() over q, its mean
+ * taken off) moves the root by up to DEPTH_WOBBLE of a band, so the edges wind as contours.
+ */
+const DEPTH_BANDS = `d=pow(max(ceil(sqrt(d)*${DEPTH_STEPS}.+${f(DEPTH_WOBBLE)}*(vn(q*.45)+.5*vn(q*1.3)-.75)),1.)/${DEPTH_STEPS}.,2.);
+`;
+
+/**
+ * At PIXEL_LIGHT, in Landfall's land program (BEACH with LAND: the palms' own defines BEACH and has
+ * no bed): the caustics' light on the bed (WET's last factor, c*=1.+lc*sv*k) taken back and put
+ * again with lc floored to CAUSTIC_STEP.
+ */
+const CAUSTIC_BANDS = `#if defined(BEACH)&&defined(LAND)
+{vec3 ck=lc*sv*${CAUSTIC_TINT};c*=(1.+floor(lc/${f(CAUSTIC_STEP)})*${f(CAUSTIC_STEP)}/max(lc,1e-4)*ck)/(1.+ck);}
+#endif
 `;
 
 /** At PIXEL_SEA: the sea's fresnel and its haze in steps, for both its passes alike. */
@@ -164,8 +257,11 @@ export const bands = (frag: string, def: Pick<WorldDef, 'scenery'>) => {
   const sky = frag.includes(PIXEL_SKY) ? skyOf(def) : 0;
   return frag
     .replace('out vec4 o;', `out vec4 o;\n${HEAD(sky)}`)
-    .replace(PIXEL_LIGHT, LIGHT_BANDS + PIXEL_LIGHT)
-    .replace(PIXEL_OUT, FOG_BANDS + PIXEL_OUT + BAND_WRITE)
+    .replace(PIXEL_LIGHT, CAUSTIC_BANDS + LIGHT_BANDS + GLOW_BANDS + PIXEL_LIGHT)
+    .replace(PIXEL_OUT, FOG_BANDS + SMOKE_DOOR + PIXEL_OUT + BAND_WRITE)
     .replace(PIXEL_SKY, sky ? SKY_BANDS + PIXEL_SKY : PIXEL_SKY)
-    .replace(PIXEL_SEA, SEA_BANDS + PIXEL_SEA);
+    .replace(PIXEL_SEA, SEA_BANDS + PIXEL_SEA)
+    .replace(PIXEL_DEPTH, DEPTH_BANDS + PIXEL_DEPTH)
+    .replace(PIXEL_PLUME, PLUME_BANDS + PIXEL_PLUME)
+    .replace(PIXEL_SMOKE, SMOKE_BANDS + PIXEL_SMOKE);
 };

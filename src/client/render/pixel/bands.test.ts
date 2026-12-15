@@ -1,16 +1,52 @@
 import { describe, expect, it } from 'vitest';
 import { MAPS } from '../../../shared/maps';
-import { PIXEL_LIGHT, PIXEL_OUT, PIXEL_SEA, PIXEL_SKY, clearSky } from '../shader/pieces';
-import { WATER } from '../../landfall/water';
+import {
+  PIXEL_LIGHT,
+  PIXEL_OUT,
+  PIXEL_PLUME,
+  PIXEL_SMOKE,
+  PIXEL_SEA,
+  PIXEL_SKY,
+  clearSky,
+} from '../shader/pieces';
+import { PLUME, WATER, WET } from '../../landfall/water';
+import { CAUSTIC_TINT } from '../../landfall/data';
+import { PUFF_FRAG } from '../../rocket/glsl';
 import { EDGES_FRAG } from './edges';
 import { frag } from '../shader/frag';
 import { FLAT_PIECES } from '../shader/flat';
 import { flatFrag } from '../detail/flat';
 import { LEAVES } from '../../palms/leaves';
 import highline from '../../highline/highline';
-import { BANDS, FILL, FILL_BANDS, FOG_STEPS, SKY_STEPS } from './data';
-import { ambient, band, bands, fill, fogStep, hue, skyOf, skyStep, wallHeight } from './bands';
-import { twin } from './gbuffer';
+import {
+  BANDS,
+  CAUSTIC_STEP,
+  DEPTH_STEPS,
+  FILL,
+  FILL_BANDS,
+  FOG_STEPS,
+  PUFF_STEPS,
+  SKY_STEPS,
+  SMOKE_BODY,
+} from './data';
+import {
+  ambient,
+  band,
+  bands,
+  dither,
+  fill,
+  fogStep,
+  depthStep,
+  glowStep,
+  hue,
+  puffStep,
+  smokeGrey,
+  smokeShows,
+  skyOf,
+  skyStep,
+  wallHeight,
+} from './bands';
+import { KIND, twin } from './gbuffer';
 
 describe('the bands', () => {
   it('floors the sun into BANDS, lifted round the forms', () => {
@@ -143,6 +179,39 @@ describe('the bands in the twins', () => {
     const b = bands(`out vec4 o;void main(){${sea}${PIXEL_LIGHT}${PIXEL_OUT}}`, MAPS.landfall);
     expect(b).toContain('fz=pxf(fz);');
     expect(b.indexOf('fz=pxf(fz);')).toBeLessThan(b.indexOf('if(Z>1.5)'));
+    // The depth stepped after the foam took the true one, before the water's tints read it.
+    const dq = b.indexOf('d=pow(max(ceil(sqrt(d)*');
+    expect(dq).toBeGreaterThan(b.indexOf('fo=min(fo,1.)'));
+    expect(dq).toBeLessThan(b.indexOf('vec3 tr=exp('));
+  });
+
+  it('tints the shallowest water as a band of its own, never as bare sand', () => {
+    // A centimetre deep is drawn as the first step, not as none; the bands rise with the depth.
+    expect(depthStep(0.01)).toBe(1 / DEPTH_STEPS ** 2);
+    expect(depthStep(0, -0.75)).toBe(1 / DEPTH_STEPS ** 2);
+    // The bed's noise moves the edges by most of a band either way: mid-band, a band up or down.
+    const mid = (1.5 / DEPTH_STEPS) ** 2;
+    expect(depthStep(mid, 0.75)).toBe((3 / DEPTH_STEPS) ** 2);
+    expect(depthStep(mid, -0.75)).toBe((1 / DEPTH_STEPS) ** 2);
+    expect(
+      depthStep(mid, -0.75) < depthStep(mid, 0) && depthStep(mid, 0) < depthStep(mid, 0.75),
+    ).toBe(true);
+    const s = [0.01, 0.1, 0.3, 0.6, 1.2].map(depthStep);
+    expect(s.every((v, i) => !i || v > s[i - 1])).toBe(true);
+  });
+
+  it("floors the caustics in Landfall's land program alone, the classic light kept", () => {
+    const b = bands(sources[0], MAPS.landfall);
+    const at = b.indexOf('#if defined(BEACH)&&defined(LAND)');
+    expect(at).toBeGreaterThan(-1);
+    expect(at).toBeLessThan(b.indexOf(PIXEL_LIGHT));
+    expect(b.slice(at, b.indexOf('#endif', at))).toContain(`lc*sv*${CAUSTIC_TINT}`);
+    expect(WET).toContain(`c*=1.+lc*sv*${CAUSTIC_TINT};`);
+    // A caustic's light in steps: under a step none, the ratio applied to c.
+    const k = (lc: number) => Math.floor(lc / CAUSTIC_STEP) * CAUSTIC_STEP;
+    expect([0.05, 0.13, 0.3, 0.44].map(k)).toEqual(
+      [0, 0.12, 0.24, 0.36].map(x => expect.closeTo(x, 9)),
+    );
   });
 
   it('writes the band in o1 after the G-buffer, two bits, which the lines read back', () => {
@@ -151,6 +220,74 @@ describe('the bands in the twins', () => {
     expect(t.indexOf('o1=vec4(oc(pn)')).toBeLessThan(t.indexOf('o1.zw*=vec2('));
     expect(EDGES_FRAG).toContain('v.zw=abs(v.zw)');
     expect(EDGES_FRAG).toMatch(/float gb\(ivec2 q\)/);
+    // A REST pixel (the smoke's screen door) carries no surface on: no line on the floor by it.
+    expect(EDGES_FRAG).toContain(`p=floor(r.w)==k&&z>0.?1./z:floor(r.w)==${KIND.REST}.?b.z:d`);
+  });
+
+  it('dithers the smoke: an ordered pattern that keeps the opacity on average', () => {
+    const cells = Array.from({ length: 16 }, (_, i) => dither(i & 3, i >> 2) * 16 - 0.5);
+    expect([...cells].sort((a, b) => a - b)).toEqual([...Array(16).keys()]);
+    // Each 2 x 2 block holds one threshold of each quarter: no clump.
+    for (const [x, y] of [
+      [0, 0],
+      [2, 0],
+      [0, 2],
+      [2, 2],
+    ]) {
+      const q = [0, 1, 2, 3].map(i => Math.floor(dither(x + (i & 1), y + (i >> 1)) * 4));
+      expect(q.sort()).toEqual([0, 1, 2, 3]);
+    }
+    expect(dither(4, 5)).toBe(dither(0, 1));
+    for (const k of [0, 0.1, 0.37, 0.5, 0.82, 1]) {
+      let sum = 0;
+      for (let i = 0; i < 16; i++) {
+        const s = puffStep(k, i & 3, i >> 2);
+        expect(s * PUFF_STEPS).toBe(Math.round(s * PUFF_STEPS));
+        sum += s;
+      }
+      expect(Math.abs(sum / 16 - k)).toBeLessThanOrEqual(1 / 32 / PUFF_STEPS + 1e-9);
+    }
+  });
+
+  it("steps Landfall's smoke and flames, the puffs on their uniform, and doors the smoke of what moves", () => {
+    const plume = PLUME('0.');
+    expect(plume.split(PIXEL_PLUME)).toHaveLength(2);
+    const b = bands(`out vec4 o;void main(){${plume}${PIXEL_LIGHT}${PIXEL_OUT}}`, MAPS.landfall);
+    expect(plume.split(PIXEL_SMOKE)).toHaveLength(2);
+    expect(b.split('f=pxp(f);')).toHaveLength(2);
+    const smoke = `a=pxs(a,${SMOKE_BODY.toFixed(4)});c=pxg(c);`;
+    expect(b.indexOf(smoke)).toBeGreaterThan(b.indexOf('vec3 c=mix('));
+    expect(
+      b.indexOf(`if(C.z<-2.5){if(pxs(o.a,${SMOKE_BODY.toFixed(4)})<.5)discard;o.rgb=pxg(o.rgb);}`),
+    ).toBeLessThan(b.indexOf(PIXEL_OUT));
+    // The classic plume has no line of it, the puffs' none but under Pd: their smoke as the rest.
+    expect(plume).not.toMatch(/px[psg]\(/);
+    expect(PUFF_FRAG).toMatch(/if\(Pd\.x>0\.\)\{float s=k\.x<\.5\?pxs\(a,Pd\.y\)/);
+  });
+
+  it('draws smoke solid in its body, a two-pixel dithered fringe round it, in flat greys', () => {
+    // Opacity changing by 0.05 a pixel: solid from two pixels inside its edge (1 / k), none two out.
+    const k = SMOKE_BODY;
+    const at = (a: number) =>
+      Array.from({ length: 16 }, (_, i) => +smokeShows(a, k, 0.05, i & 3, i >> 2)).reduce(
+        (s, v) => s + v,
+      );
+    expect([at(1 / k + 0.1), at(1 / k), at(1 / k - 0.1)]).toEqual([16, 8, 0]);
+    expect(at(0.9)).toBe(16);
+    // Its lit top, middle and underside: three greys, half an octave apart.
+    const g = [0.9, 0.75, 0.6, 0.5].map(smokeGrey);
+    expect(new Set(g).size).toBe(3);
+    expect(g.every((v, i) => !i || v <= g[i - 1])).toBe(true);
+  });
+
+  it('bands what glows on the map after the light, in flat steps an octave apart by half', () => {
+    const b = bands(sources[0], MAPS.seraphfall);
+    const at = b.indexOf('if(g>.05&&C.z>-1.5)c=exp2(');
+    expect(at).toBeGreaterThan(b.indexOf('pxt=pt*'));
+    expect(at).toBeLessThan(b.indexOf(PIXEL_LIGHT));
+    expect([0.3, 1, 1.3, 1.5, 4.2].map(glowStep)).toEqual(
+      [Math.SQRT1_2 / 2, 1, Math.SQRT2, Math.SQRT2, 4].map(x => expect.closeTo(x, 9)),
+    );
   });
 
   it('refuses a shader without its seams', () => {

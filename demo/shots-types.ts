@@ -28,8 +28,18 @@ export type Cam =
         feel?: boolean;
       };
     };
-/** A bomb in flight before the camera (Cam's `fly`), and PlayerState fields set `then[0]` seconds after the reset (`then`). */
-export type Fly = { fly?: Vec3; then?: [number, Record<string, number | boolean>] };
+/**
+ * A bomb in flight before the camera (Cam's `fly`), and PlayerState fields set `then[0]` seconds
+ * after the reset (`then`). `see`: a vision on, the xenomorph's ('xeno') or the Hunter's mode (1, 2),
+ * the scene's foe its prey. `fx`: effects set off in a `zap` scene, each [seconds after the reset,
+ * 'smoke' (a ninja's smoke bomb's cloud) or 'boom' (a rocket's explosion), where in the map].
+ */
+export type Fly = {
+  fly?: Vec3;
+  then?: [number, Record<string, number | boolean>];
+  see?: 'xeno' | number;
+  fx?: [number, 'smoke' | 'boom', Vec3][];
+};
 export type Config = {
   map?: string;
   mode?: GameMode;

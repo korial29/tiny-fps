@@ -31,7 +31,19 @@ export interface Targets {
   low: ((w: number, h: number) => [number, number]) | undefined;
   /** Where the post program draws the picture: the canvas when undefined (a set without `low`). */
   out: Target | undefined;
+  /** The pixel mode's take on the effects, which it sets with `low`: undefined, the classic one. */
+  art: Art | undefined;
   owned: (() => void)[];
+}
+
+/** How the pixel mode draws the effects (render/pixel/data.ts EFFECTS). */
+export interface Art {
+  /** What glows (beams/geometry.ts ribbons and discs) is this many of the scene's pixels wide at least (beams/floor.ts). */
+  trace: number;
+  /** The bloom's weight, the steps its brightness is cut into and the share of its grey taken out (the post program's Bl). */
+  bloom: [number, number, number];
+  /** The steps the puffs' opacity is cut into, dithered, and their smoke's gain (rocket/glsl.ts Pd). */
+  puffs: [number, number];
 }
 
 /** The step that turns the scene's target into the picture on the canvas (Offscreen.resolve). */

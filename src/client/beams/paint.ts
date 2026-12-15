@@ -13,6 +13,7 @@ import { rocketOf } from '../../shared/rocket/shells';
 import { FLAK_PELLET, FLAK_SHARD } from '../../shared/flak/constants';
 import { ninjaKind } from '../../shared/ninja/constants';
 import { drawMelt } from '../melt';
+import { FLOOR, SPARK_RING, hued } from './floor';
 import { bolt as zap } from '../tesla/bolt';
 import { discharged } from '../tesla/ring';
 import type { Melt } from '../melt';
@@ -369,20 +370,17 @@ export const paint = (out: Out, eye: Vec3, scene: Scene, rnd: () => number) => {
       continue;
     }
     const k = 1 - age / (ember ? EMBER : SPARK);
-    disc(
-      out,
-      p,
-      (ember ? 0.06 : steel ? 0.03 : 0.022) * k,
-      ember
-        ? [3 * k + 0.6, 1.4 * k, 0.2 * k]
-        : steel
-          ? [3 * k + 0.8, 1.3 * k + 0.3, 0.3 * k]
-          : red
-            ? RED[1]
-            : [1.4 * k + 0.4, 2.2 * k + 0.3, 3],
-      eye,
-      0,
-      4,
-    );
+    const rgb = ember
+      ? [3 * k + 0.6, 1.4 * k, 0.2 * k]
+      : steel
+        ? [3 * k + 0.8, 1.3 * k + 0.3, 0.3 * k]
+        : red
+          ? RED[1]
+          : [1.4 * k + 0.4, 2.2 * k + 0.3, 3];
+    // In the pixel mode a ring of its hue round it, behind it (floor.ts).
+    if (FLOOR.k) {
+      disc(out, p, 0, hued(rgb), eye, 0, 6, 1, SPARK_RING);
+    }
+    disc(out, p, (ember ? 0.06 : steel ? 0.03 : 0.022) * k, rgb, eye, FLOOR.k && 0.01, 4);
   }
 };

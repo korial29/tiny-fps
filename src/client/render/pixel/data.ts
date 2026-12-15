@@ -93,6 +93,30 @@ export const HUE_WARM = 0.1;
 /** Landfall's sea in steps (PIXEL_SEA): its fresnel (the sky it mirrors) rounded to 1 / SEA_STEPS. */
 export const SEA_STEPS = 8;
 /**
+ * Its depth in steps where it tints the water (PIXEL_DEPTH; the user, 2026-12-15: effects as crisp
+ * pixel art): the root of the depth rounded to 1 / DEPTH_STEPS, so the shallows turn from turquoise
+ * to blue in flat bands, wide where the colour moves fast (0, 6, 25, 56 cm, 1 m...); the foam keeps
+ * the true depth along the sand.
+ */
+export const DEPTH_STEPS = 4;
+/**
+ * How far (in bands) the bed's noise moves the sea's depth bands' edges (bands.ts DEPTH_BANDS): the
+ * depth is linear across the shore's large triangles, and its bands' edges were long straight
+ * diagonals (the user, 2026-12-15); moved, they wind as contours on the bed.
+ */
+export const DEPTH_WOBBLE = 0.9;
+/**
+ * The caustics on the bed under it (landfall/water.ts GRAIN's lc, 0 to 0.44) floored to steps of
+ * CAUSTIC_STEP: flat lines of light rather than a fine shimmer.
+ */
+export const CAUSTIC_STEP = 0.12;
+/**
+ * What glows on the map (the glow g of Seraphfall's lava and of its basalt's cracks, frag.ts) in
+ * flat bands: each channel rounded to GLOW_STEPS steps an octave (a step a half of the brightness
+ * apart), so the lava's ramp from dark red to white-yellow reads as a few flat colours.
+ */
+export const GLOW_STEPS = 2;
+/**
  * The light's value steps between the bands (the user, 2026-12-15: the bands must read on the
  * volumes, as the demo's marine): the shadow band's ambient times BAND_SHADOW, the bands between
  * stepping up to the top band's full light.
@@ -133,3 +157,29 @@ export const FILL = 0.3;
 export const FILL_UP = 0.7;
 export const FILL_SIDE = 0.5;
 export const FILL_BANDS = 3;
+
+// The effects in the pixel mode (the user, 2026-12-15: crisp pixel art, hard edges, few flat levels).
+
+/**
+ * How the mode draws the effects (Targets.art): what glows at least TRACE of its pixels wide, so a
+ * bolt or a trail far off is a line, not dots (beams/floor.ts); the bloom (kept, the user,
+ * 2026-12-15) at BLOOM of its weight, cut into BLOOM_STEPS flat rings; the opacity of the smoke
+ * (the rockets' puffs, Landfall's plumes) and its flames in PUFF_STEPS steps, dithered (DITHER in
+ * shader/pieces.ts).
+ */
+export const TRACE = 1;
+export const BLOOM = 0.4;
+export const BLOOM_STEPS = 4;
+/**
+ * The share of the bloom's grey (its least channel) taken off it: at 0.5 weight and grey kept, the
+ * Tesla bolt's white core bloomed into a pale haze that washed out the core and the floor round it
+ * (the user, 2026-12-15); its hue alone reads as the bolt's glow.
+ */
+export const BLOOM_GREY = 0.85;
+export const PUFF_STEPS = 3;
+/**
+ * The smoke's gain (the ninja's clouds, Landfall's plumes, the rockets' puffs; pxs()): solid where
+ * its opacity passes 1 / SMOKE_BODY, a fringe two pixels wide dithered round that edge (the user, 2026-12-15: a cloud that
+ * blocks the sight as the classic one, not a screen door over all of it).
+ */
+export const SMOKE_BODY = 5;

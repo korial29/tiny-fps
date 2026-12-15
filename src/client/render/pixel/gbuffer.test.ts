@@ -100,6 +100,20 @@ describe('the PIXEL twins', () => {
     }
   });
 
+  it("links a vision twin with the mode's code while it is on, the one a vision frame draws with", () => {
+    const { P, frags } = sources();
+    P.pix = [twin, NAMES];
+    P.flag(PIXEL, true);
+    frags.length = 0;
+    const seen = P.sightOf(P.bodies);
+    expect(frags).toHaveLength(1);
+    expect(frags[0]).toContain('#define VISION');
+    expect(frags[0]).toContain('layout(location=1) out vec4 o1;');
+    // The frame's own twin, not another link.
+    expect(P.twinOf(P.bodies, PIXEL | VISION)).toBe(seen);
+    expect(frags).toHaveLength(1);
+  });
+
   it('writes the G-buffer from every scene program but the depth and the globe', () => {
     const { P, frags } = sources();
     P.pix = [twin, NAMES];
@@ -117,6 +131,10 @@ describe('the PIXEL twins', () => {
         expect(f).toMatch(/o1=vec4\(oc\(pn\)/);
         // What an early return (the sea's surface) leaves: REST, no line.
         expect(f).toContain(`vec4(0,0,length(P-E),${KIND.REST})`);
+        // What glows (layers -2 and -3) is REST whatever program draws it, last: no dark line round a bolt.
+        const at = f.indexOf(`if(C.z<-1.5)pk=${KIND.REST}.;`);
+        expect(at).toBeGreaterThan(f.lastIndexOf(`pk=${KIND.BODY}.`));
+        expect(at).toBeLessThan(f.indexOf('o1=vec4(oc(pn)'));
         expect(f.match(/out vec4 o;/g)).toHaveLength(1);
         expect(f).toContain('layout(location=0) out vec4 o;');
       }

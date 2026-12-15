@@ -13,7 +13,8 @@ import { FOES, FOE_REACH } from './data';
  * What a pixel is. REST: drawn without reaching PIXEL_OUT (the sea's surface, whose shader returns
  * early; a far brush faded into the sky), which draws no line and stops none. MAP: the map. LEAF:
  * the foliage (the programs under FADE: the palms, the undergrowth). BODY: a body or a piece (the
- * bodies' program). FOE: a foe, FOE + his index.
+ * bodies' program). FOE: a foe, FOE + his index. What glows (layers -2 and -3: bolts, trails,
+ * flashes, smoke) is REST too: a dark outline round light read as a cut-out, not a glow.
  */
 export const KIND = { REST: 2, MAP: 3, LEAF: 4, BODY: 5, FOE: 6 };
 /** Under this `w`, nothing was drawn. */
@@ -63,6 +64,7 @@ pk=${KIND.LEAF}.;
 #ifdef FLESH
 pk=${KIND.BODY}.;for(int i=0;i<${FOES};i++){if(i>=Fn)break;vec4 e=Fe[i];vec2 q=P.xz-e.xz;if(dot(q,q)<${(FOE_REACH * FOE_REACH).toFixed(2)}&&P.y>e.y-.2&&P.y<e.y+e.w)pk=${KIND.FOE}.+float(i);}
 #endif
+if(C.z<-1.5)pk=${KIND.REST}.;
 o1=vec4(oc(pn),length(P-E),pk+min(max(dot(pn,pv),0.),.99));}
 `;
 

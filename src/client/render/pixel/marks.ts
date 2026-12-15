@@ -1,7 +1,8 @@
 // What the pixel mode takes from each frame (Renderer.frame() calls it while the mode is on): the
 // enemies it outlines in their team's colour (the user, 2026-12-15), the nearest FOES standing
 // ones, their feet and height for the bodies' PIXEL twin (Fe, Fn in gbuffer.ts) and their colour
-// for the lines' pass (edges.ts); and the camera's axes, which that pass turns the normals by.
+// for the lines' pass (edges.ts); the camera's axes, which that pass turns the normals by; and its
+// forward along the ground, which the sky's bands run square to (Fh, bands.ts).
 import { heightOf } from '../../../shared/physics';
 import type { PlayerState } from '../../../shared/types';
 import type { Vec3 } from '../../mesh';
@@ -28,6 +29,8 @@ export const createMarks = () => {
   const at = new Float32Array(FOES * 4);
   const teams = new Float32Array(FOES * 3);
   const axes = new Float32Array(6);
+  /** The camera's forward along the ground (Fh, bands.ts): its right turned a quarter round y. */
+  const ahead = new Float32Array(3);
   const mark: Marks = (uni, crowd, colors, own, eye, right, up) => {
     const near = (p: PlayerState) => (p.x - eye[0]) ** 2 + (p.z - eye[2]) ** 2;
     const foes = crowd
@@ -42,6 +45,10 @@ export const createMarks = () => {
     uni('uniform1i', 'Fn', foes.length);
     axes.set(right);
     axes.set(up, 3);
+    const r = Math.hypot(right[0], right[2]) || 1;
+    ahead[0] = right[2] / r;
+    ahead[2] = -right[0] / r;
+    uni('uniform3fv', 'Fh', ahead);
   };
   return { mark, teams, axes };
 };

@@ -741,6 +741,7 @@ earlier sessions wrote each time.
 npm run perf -- --list                                   # the spots, and their levels of detail
 npm run perf -- --maps highline --ref origin/master      # a map against master
 npm run perf -- --quick --ref origin/master              # the touched map, two spots
+npm run perf -- --maps all --pixel --ref origin/master  # the pixel-art mode (?pixel=1), base cached apart
 ```
 
 **Targeted runs** (`--target`): to test a detail in situation, close up and far away.

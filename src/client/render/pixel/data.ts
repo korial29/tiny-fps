@@ -58,3 +58,78 @@ export const LEAF_FADE_FAR = 35;
  * full value, its saturation times TEAM_SAT.
  */
 export const TEAM_SAT = 1.5;
+
+// The light, the haze and the sky cut into bands (bands.ts), the numbers tuned on demo/pixel, the
+// look the user chose (2026-12-15); the demo reads them from here (demo/pixel/data.ts).
+
+/** Lit bands of the cel shading (the demo's `bands`), the darkest one the shadow. */
+export const BANDS = 4;
+/**
+ * Added to N·L times (bands - 1) before it is floored into a band: over 0.5 the lit bands reach
+ * further round the forms, so most of him reads lit and the cool shadow band stays a rim.
+ */
+export const BAND_LIFT = 0.7;
+/**
+ * The hue shift: the shadow band is the albedo times SHADE (cooler, a touch more saturated), the
+ * brightest band the albedo times LIGHT (warmer); the bands between blend the two. The game keeps
+ * each map's own exposure: it shifts the hue by them, each brought to a luminance of 1 (bands.ts).
+ */
+export const SHADE = [0.42, 0.45, 0.68];
+export const LIGHT = [1.12, 1.04, 0.9];
+/**
+ * The game's hue shift (bands.ts), as strong as SHADE and LIGHT's but toward each map's own colours
+ * (the user, 2026-12-15: a fixed SHADE stacked on the maps' blue ambient turned shadows violet):
+ * the shadow band toward the hue of the sky's ambient (H[0]), the top band toward the sun's (X),
+ * each at a luminance of 1 (the map's exposure kept), HUE_SHIFT of the way from white.
+ */
+export const HUE_SHIFT = 1;
+/**
+ * The shadow band's share of it (the user, 2026-12-15: at full strength Highline's grey concrete
+ * turned navy and violet in shadow): a subtle cool, the concrete still grey.
+ */
+export const HUE_COOL = 0.3;
+/** The top band's share of it (the user, 2026-12-15: the lit floors read warmer than the classic picture's). */
+export const HUE_WARM = 0.1;
+/** Landfall's sea in steps (PIXEL_SEA): its fresnel (the sky it mirrors) rounded to 1 / SEA_STEPS. */
+export const SEA_STEPS = 8;
+/**
+ * The light's value steps between the bands (the user, 2026-12-15: the bands must read on the
+ * volumes, as the demo's marine): the shadow band's ambient times BAND_SHADOW, the bands between
+ * stepping up to the top band's full light.
+ */
+export const BAND_SHADOW = 0.85;
+/**
+ * The ambient in planes too (bands.ts; the user, 2026-12-15: a runner seen against the sun read as
+ * one flat tone): the true normal's height rounded to 1 / AMBIENT_STEPS, the ambient there times
+ * 1 + AMBIENT_DEPTH of it, facing down (darker), and AMBIENT_UP of that facing up (a little
+ * lighter, the lit roofs pale already); walls keep theirs.
+ */
+export const AMBIENT_STEPS = 2;
+export const AMBIENT_DEPTH = 0.45;
+export const AMBIENT_UP = 0.35;
+/** The demo's sky: a vertical gradient from the horizon to the zenith, cut into this many bands. */
+export const SKY_BANDS = 4;
+/**
+ * The haze in steps (bands.ts): the share of it a pixel takes rounded to a multiple of 1 / FOG_STEPS,
+ * so the far roofs fade in flat layers rather than a smooth ramp.
+ */
+export const FOG_STEPS = 6;
+/**
+ * The game's sky cut into bands, per scenery (WorldDef.scenery, none for Highline): the clear sky's
+ * gradient (SKY_RAMP, the horizon to the zenith) stepped along the root of the height, as it runs,
+ * each band the gradient's colour at its middle (no darker cap at the top). Level on the screen (the
+ * user, 2026-12-15: 8 on the angle read as heavy arcs, 16 as scanlines). 0: none; Seraphfall's sky (seraph-sky/) is its own,
+ * round its gate, not that gradient.
+ */
+export const SKY_STEPS: Record<string, number> = { city: 7, moon: 7, beach: 7, seraph: 0 };
+/**
+ * The runners' fill light (bands.ts, the bodies' program alone; the user, 2026-12-15: a runner seen
+ * against the sun read as one flat tone): a soft key from the camera's side, raised by FILL_UP and
+ * set off to its right by FILL_SIDE, so its terminator crosses the body seen from the camera and
+ * the shadow side reads in FILL_BANDS planes. FILL of the sun's light at most, and only where the
+ * sun's band leaves room (none in the top band): the sunlit side stays the lit one.
+ */
+export const FILL = 0.3;
+export const FILL_UP = 0.7;
+export const FILL_SIDE = 0.5;
+export const FILL_BANDS = 3;

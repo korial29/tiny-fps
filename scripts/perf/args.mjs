@@ -22,9 +22,19 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --list                print the spots and exit
   --out <dir>           reports go to <dir>/<stamp>/ (default .perf/)
   --port <n>            port of the server (default 5198)
+  --pixel               play in the pixel-art mode (?pixel=1) on both builds; its base numbers are cached apart
   --headless            check the flow only, in headless Chrome: no GPU numbers; allowed on battery`;
 
-const FLAGS = new Set(['help', 'quick', 'list', 'no-cache', 'headless', 'no-events', 'shots']);
+const FLAGS = new Set([
+  'help',
+  'quick',
+  'list',
+  'no-cache',
+  'headless',
+  'no-events',
+  'shots',
+  'pixel',
+]);
 export const MAP_NAMES = ['highline', 'tranquility', 'landfall', 'seraphfall'];
 export const SPOT_NAMES = ['base', 'busy', 'heavy', 'close'];
 
@@ -90,6 +100,7 @@ export const settle = o => {
     shots: !!o.shots,
     cache: !o['no-cache'],
     headless: !!o.headless,
+    pixel: !!o.pixel,
     out: o.out ?? '.perf',
     port: num('port', 5198, 1),
   };

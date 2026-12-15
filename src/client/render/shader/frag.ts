@@ -51,6 +51,7 @@ import {
   GLOW,
   PIXEL_LIGHT,
   PIXEL_OUT,
+  PIXEL_SKY,
   clearSky,
 } from './pieces';
 import { BANDS, PITCH, PLEATS, QUILT, RELIEF, SEAM } from './tuning';
@@ -161,7 +162,7 @@ ${FADE_PIXEL}#ifdef ORB
 ${hook('orb', d)}#else
 vec3 kd=Y>.5?normalize(P):-normalize(E-P);float kp=length(fwidth(kd)),fa=Y;
 ${hook('skyFade', d)}vec3 gk=fa>.002?K0(kd,kp):vec3(0);
-if(Y>.5){o=vec4(gk,1);
+${PIXEL_SKY}if(Y>.5){o=vec4(gk,1);
 #ifdef VISION
 if(Vn>0)o.rgb=hv(o.rgb);
 #endif

@@ -52,9 +52,9 @@ export interface Programs {
   flag: (flag: number, on: boolean) => void;
   /**
    * The PIXEL twins' code, handed in by the pixel mode's chunk (render/pixel/): the fragment
-   * shader's source made into the twin's, and the uniforms that code adds.
+   * shader's source made into the twin's for the map `def`, and the uniforms that code adds.
    */
-  pix: [code: (frag: string) => string, names: string[]] | undefined;
+  pix: [code: (frag: string, def: World['def']) => string, names: string[]] | undefined;
   /** Sets a scene uniform: in the program in use now, and in each other one when it is next used. */
   uni: (f: Setter, n: string, ...a: unknown[]) => void;
   /** Draws with `v` from now on, given what the uniforms were set to meanwhile. */
@@ -114,7 +114,7 @@ export const createPrograms = (
               d,
             );
     const [code, more] = (flags & PIXEL && P.pix) || [(x: string) => x, []];
-    const [p, l] = link(vert, has(code(frag)), [...names, ...more]);
+    const [p, l] = link(vert, has(code(frag, world.def)), [...names, ...more]);
     return { p, u: l, sent: new Map(), kind };
   };
   /** One uniform into its place in `v`, unless `v` already has these arguments. */

@@ -1,6 +1,8 @@
 // The tuned numbers of the pixel-art proof of concept (demo/pixel.html): a marine drawn at low
 // resolution with banded light, hue-shifted shadows, outlines and crease highlights, after the
-// look of t3ssel8r's 3D scenes. Each can be overridden by a URL parameter where noted.
+// look of t3ssel8r's 3D scenes. Each can be overridden by a URL parameter where noted. The bands'
+// numbers (BANDS, BAND_LIFT, SHADE, LIGHT, SKY_BANDS) are the game's pixel mode's too: one copy, there.
+export { BANDS, BAND_LIFT, LIGHT, SHADE, SKY_BANDS } from '../../src/client/render/pixel/data';
 
 /** The scale PPM is tuned at: screen pixels per game pixel there. */
 export const SCALE = 4;
@@ -10,8 +12,6 @@ export const DEFAULT_SCALE = 2;
 export const VIEW = [720, 540] as const;
 /** Game pixels per metre at the default zoom: the 1.8 m marine some 105 pixels tall. */
 export const PPM = 58;
-/** Lit bands of the cel shading (`bands`), the darkest one the shadow. */
-export const BANDS = 4;
 
 /** The camera: degrees round from his front (`angle`), positive to his left, and its pitch down. */
 export const ANGLE = 35;
@@ -33,17 +33,6 @@ export const SUN = [1.08, 0.98, 0.82];
 /** Cool, bluish ambient from the sky above and a warmer bounce from the ground below. */
 export const SKY = [0.36, 0.42, 0.62];
 export const BOUNCE = [0.34, 0.27, 0.22];
-/**
- * The hue shift: the shadow band is the albedo times SHADE (cooler, a touch more saturated), the
- * brightest band the albedo times LIGHT (warmer); the bands between blend the two.
- */
-export const SHADE = [0.42, 0.45, 0.68];
-export const LIGHT = [1.12, 1.04, 0.9];
-/**
- * Added to N·L times (bands - 1) before it is floored into a band: over 0.5 the lit bands reach
- * further round the forms, so most of him reads lit and the cool shadow band stays a rim.
- */
-export const BAND_LIFT = 0.7;
 /** The sun's shadow map: texels a side, the box it covers (metres), and the depth bias. */
 export const SHADOW_SIZE = 1024;
 export const SHADOW_BOX = 1.6;
@@ -95,10 +84,9 @@ export const FP_DEPTH_REL = 0.06;
 /** Fog density per metre: the far roofs fade towards the sky. */
 export const FP_FOG = 0.006;
 
-/** The sky: a vertical gradient from the horizon to the zenith, cut into bands (the fog's colour is the horizon's). */
+/** The sky: a vertical gradient from the horizon to the zenith, cut into SKY_BANDS bands (the fog's colour is the horizon's). */
 export const HORIZON = [0.74, 0.8, 0.86];
 export const ZENITH = [0.5, 0.63, 0.84];
-export const SKY_BANDS = 4;
 /** The map's albedo under its texture (the game's grey roofs read pale with the warm light). */
 export const MAP_VALUE = 0.88;
 /** Highline's roof slabs (surface/ids.ts ROOF): 1 m by 50 cm in a running bond; their joints darken by this. */

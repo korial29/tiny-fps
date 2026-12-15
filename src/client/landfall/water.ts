@@ -4,6 +4,7 @@
 // smoke.ts'. No DOM.
 import { FRAME, HULL, ZED } from '../../shared/beach';
 import { LIFT, REFRACT } from './data';
+import { PIXEL_SEA } from '../render/shader/pieces';
 
 /** A number as a GLSL float literal, to seven significant digits. */
 const glf = (v: number) => {
@@ -66,14 +67,14 @@ s=mix(s,vec3(1.22,1.2,1.17)*(.8+.3*max(dot(d,O),0.)),f*.9);}`;
  * distance to the eye. It is drawn twice, blended: with Z at 2 what the water lets through of
  * what is under it (red goes first, so pale sand turns turquoise, then blue), and with Z at 1 the
  * light it adds: what the water scatters, the sky mirrored on its waves (more at a grazing angle),
- * the sun's glitter, the foam along the sand and the haze. The normal's chop is CHOP's waves; within 18 m of the eye its
+ * the sun's glitter, the foam along the sand and the haze. PIXEL_SEA: the pixel mode's seam. The normal's chop is CHOP's waves; within 18 m of the eye its
  * two shortest (39 and 20 cm) add to it, fading out from 6 m; past 18 m they are not computed.
  */
 export const WATER = (fog: string) => `{vec2 q=P.xz;float d=C.x-(${SWASH});if(d<0.)discard;
 float ds=length(P-E),pf=length(fwidth(q)),fz=${fog},fo;vec3 V=(E-P)/ds;
 ${SLOPE('q', 'ds', 'd')}
 vec3 n=normalize(vec3(-gd.x,1,-gd.y));float fr=.02+.6*pow(clamp(1.-dot(n,V),0.,1.),5.);
-float fn=vn(q*1.7+vec2(T*.12,0))*vn(q*5.-vec2(T*.2,T*.07));
+${PIXEL_SEA}float fn=vn(q*1.7+vec2(T*.12,0))*vn(q*5.-vec2(T*.2,T*.07));
 fo=smoothstep(.03+.06*fn,0.,d)+smoothstep(.3,.55,fn+.3*sin(d*14.+T*.8+3.*vn(q*.3)))*(1.-smoothstep(.05,.4,d));
 fo=min(fo,1.)*(1.-smoothstep(.3,1.2,pf)*.5);
 vec3 tr=exp(-vec3(.42,.07,.055)*d*2.4);

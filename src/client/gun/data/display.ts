@@ -30,7 +30,7 @@ export const SLANT = 0.08;
 /** The header bar along the screen's top: its half length, its foot, its height, how far its ends bend down. */
 export const HEADER = [0.0215, 0.0172, 0.0014, 0.0021];
 /** The frame round the screen: how far in from its edge, its width, its corners' cut, its light. */
-export const FRAME = [0.0012, 0.0006, 0.003, 0.55];
+export const FRAME = [0.0012, 0.0008, 0.003, 0.55];
 /** The charge gauge's cells on the plasma pistol's screen: across from and to, up from and to (low on the left). */
 export const GAUGE = [-0.026, -0.004, -0.0178, -0.0158];
 /**

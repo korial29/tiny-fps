@@ -75,7 +75,6 @@ import {
   OPEN_FLAT,
   OPEN_REEL,
   PALM_FLAT,
-  PALM_RAKE,
   PRESS_COOL,
   PRESS_IN,
   PRESS_OVER,
@@ -101,7 +100,7 @@ import { SPRINT_SWAY } from './data/aim';
 import { FIRE_KEY } from '../hunter/data/computer';
 import { DISC_CURL } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
-import { RAKE_BACK as RAKE_END_T, SPREAD, VIEW_PAW } from '../xeno/swipe/data';
+import { RAKE_BACK as RAKE_END_T, RAKE_ROLL, SPREAD, VIEW_PAW } from '../xeno/swipe/data';
 
 /** The own view's swipe hands (rakeHands()), written each frame; none when no swipe plays. */
 const RAKED = [0, 0, 0, 0];
@@ -397,7 +396,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     sd *
       (1 +
         PALM_FLAT * (st.w.plant + st.w.slide) +
-        PALM_RAKE * clutch +
+        RAKE_ROLL * clutch +
         st.w.swim * loop(ROLLS, st.swimPh)),
   );
   if (raking) {

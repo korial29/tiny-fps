@@ -6,12 +6,12 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import type { PlayerState } from '../../../shared/types';
 import { channel, sample } from '../../clip/clip';
 import { SIDE, armOf, bare } from '../../gait/fists';
-import { JOINT as J, axis, mul, slerp } from '../../rig';
+import { JOINT as J, axis, mul, slerp, solve, turn } from '../../rig';
 import type { Pose, Quat } from '../../rig';
-import { unit } from '../../mesh';
+import { add, sub } from '../../mesh';
 import type { Vec3 } from '../../mesh';
-import { arc } from '../../body/reach';
-import { PAW, SPREAD, SWIPE, SWIPE_END } from './data';
+import { arc, reach } from '../../body/reach';
+import { PAW, SPREAD, SWIPE, SWIPE_END, TWIST } from './data';
 
 /**
  * A swipe's play head: seconds since its swing started (Infinity when none ever did) and its side
@@ -56,14 +56,12 @@ export const swipeOn = (s: Swiping, p: PlayerState, dt: number) => {
 };
 
 /** Whether a swipe is still being played out, its settle included, or the one before it. */
-export const swiping = (s: Swiping | undefined): boolean =>
-  !!s && Math.min(s.t, s.was) < SWIPE_END;
+export const swiping = (s: Swiping | undefined): boolean => !!s && Math.min(s.t, s.was) < SWIPE_END;
 
 const row: number[] = [];
 const X: Vec3 = [1, 0, 0];
 const Y: Vec3 = [0, 1, 0];
 const Z: Vec3 = [0, 0, 1];
-const DOWN: Vec3 = [0, -1, 0];
 
 /**
  * The pose with the swipe laid over it at its play head (SWIPE, mirrored for the left claws); the
@@ -75,14 +73,14 @@ export const swiped = (pose: Pose, s: Swiping): Pose => {
   }
   const rot = pose.rot.slice();
   if (s.was < SWIPE_END) {
-    layer(rot, s.was, s.wasSide);
+    layer(pose, rot, s.was, s.wasSide);
   }
-  layer(rot, s.t, s.side);
+  layer(pose, rot, s.t, s.side);
   return { ...pose, rot };
 };
 
-/** Lays the swipe of the side `sd` at `t` seconds over the rotations `rot`. */
-const layer = (rot: Quat[], t: number, sd: number) => {
+/** Lays the swipe of the side `sd` at `t` seconds over the rotations `rot` of `pose`. */
+const layer = (pose: Pose, rot: Quat[], t: number, sd: number) => {
   const k = sample(SWIPE, t, row);
   const [arm, other] = sd < 0 ? [J.ARM_L, J.ARM_R] : [J.ARM_R, J.ARM_L];
   // The trunk, the hips first: turned about the spine toward the striking side, bent and leant.
@@ -93,21 +91,35 @@ const layer = (rot: Quat[], t: number, sd: number) => {
   rot[J.HEAD] = mul(rot[J.HEAD], axis(X, k[6]));
   // The striking shoulder hiked and drawn back, then thrown forward through the strike.
   rot[arm - 1] = mul(rot[arm - 1], mul(axis(Z, sd * k[7]), axis(Y, sd * k[8])));
-  // The upper arm swung the shortest way from hanging to its way (mirrored), the elbow bent.
-  const way = unit([sd * k[9], k[10], k[11]]);
-  rot[arm] = slerp(rot[arm], arc(DOWN, way), k[13]);
-  rot[arm + 1] = slerp(rot[arm + 1], axis(X, k[12]), k[13]);
-  // Its wrist bent back over the wind-up and flexed through the slash, about the hand's own z
-  // (its back is its x, angles.ts): the claws leading.
-  rot[arm + 2] = mul(rot[arm + 2], axis(Z, -sd * k[16] * k[13]));
+  // The striking hand where the clip has it from its shoulder, in the clavicle's frame, the elbow
+  // toward its pole: the bones keep their twist (reach()), the shoulder within its turn.
+  if (k[15] > 0.002) {
+    const was = [rot[arm], rot[arm + 1]];
+    // Turned out about its own bone first, as a shoulder raised overhead must be.
+    rot[arm] = mul(rot[arm], axis(Y, sd * k[19] * TWIST));
+    const q = { ...pose, rot };
+    const s = solve(q);
+    const c = s.rot[arm - 1];
+    const to = add(s.pos[arm], turn(c, [sd * k[9], k[10], k[11]]));
+    // The elbow where the upper arm swung the shortest way toward the hand would put its point
+    // (its bone's back, +z), as the shoulder's hinge has it, leant by the clip's bias.
+    const swung = mul(arc(sub(s.pos[arm + 1], s.pos[arm]), sub(to, s.pos[arm])), s.rot[arm]);
+    const bias = turn(c, [sd * k[12], k[13], k[14]]);
+    reach(q, s, arm, to, add(turn(swung, Z), bias));
+    rot[arm] = slerp(was[0], rot[arm], k[15]);
+    rot[arm + 1] = slerp(was[1], rot[arm + 1], k[15]);
+    // Its wrist bent back over the wind-up and flexed through the slash, about the hand's own z
+    // (its back is its x, angles.ts): the claws leading.
+    rot[arm + 2] = mul(rot[arm + 2], axis(Z, -sd * k[18] * k[15]));
+  }
   // The other arm braced low and forward, a forepaw.
   const [pu, pf] = armOf(-sd, PAW);
-  rot[other] = slerp(rot[other], pu, k[14]);
-  rot[other + 1] = slerp(rot[other + 1], pf, k[14]);
+  rot[other] = slerp(rot[other], pu, k[16]);
+  rot[other + 1] = slerp(rot[other + 1], pf, k[16]);
 };
 
 /** A hand's curl `c` through the swipe `s`: opened toward SPREAD as its claws spread (SWIPE's channel 15). */
 export const spreadCurl = (c: number, s: Swiping | undefined) =>
   swiping(s)
-    ? c + (SPREAD - c) * Math.max(channel(SWIPE, 15, s!.t), channel(SWIPE, 15, s!.was))
+    ? c + (SPREAD - c) * Math.max(channel(SWIPE, 17, s!.t), channel(SWIPE, 17, s!.was))
     : c;

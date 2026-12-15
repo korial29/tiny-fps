@@ -115,8 +115,7 @@ export const HOVER = 0.03;
 export const PRESS_IN = 0.004;
 /** The index's length, from the wrist to its tip on the key. */
 export const INDEX = 0.165;
-/** The palm turned down a radian: what a ledge, a slide or the floor adds, and a rake. */
+/** The palm turned down a radian: what a ledge, a slide or the floor adds. */
 export const PALM_FLAT = 0.5;
-export const PALM_RAKE = 0.9;
 /** The bracer's back faces up toward the eye halfway (the user, 2026-11-23: less turned to the view): how far down past the look. */
 export const BRACER_DOWN = -2;

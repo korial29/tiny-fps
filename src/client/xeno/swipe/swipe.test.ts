@@ -28,7 +28,8 @@ describe('the xenomorph swipes as a predator, not a boxer', () => {
         });
       }
     });
-    const at = (t: number) => seen.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
+    const at = (t: number) =>
+      seen.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
     const up = at(0.055);
     expect(up.hand[1]).toBeGreaterThan(up.head[1]);
     expect(up.hand[0]).toBeGreaterThan(up.mid);

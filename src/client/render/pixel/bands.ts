@@ -113,6 +113,9 @@ export const puffStep = (k: number, x: number, y: number) =>
 export const glowStep = (x: number) =>
   2 ** (Math.floor(Math.log2(Math.max(x, 1e-4)) * GLOW_STEPS + 0.5) / GLOW_STEPS);
 
+/** The sea's depth d (metres) in DEPTH_STEPS steps of its root, as DEPTH_BANDS. */
+export const depthStep = (d: number) => (Math.ceil(Math.sqrt(d) * DEPTH_STEPS) / DEPTH_STEPS) ** 2;
+
 /** The sky's bands on the map `def`: SKY_STEPS by its scenery. */
 export const skyOf = (def: Pick<WorldDef, 'scenery'>) => SKY_STEPS[def.scenery ?? 'city'] ?? 0;
 
@@ -200,8 +203,12 @@ const SMOKE_DOOR = `if(C.z<-2.5&&o.a<=pxd())discard;
 const PLUME_BANDS = `a=pxp(a);f=pxp(f);
 `;
 
-/** At PIXEL_DEPTH: the sea's depth d in DEPTH_STEPS steps of its root. */
-const DEPTH_BANDS = `d=pow(floor(sqrt(d)*${DEPTH_STEPS}.+.5)/${DEPTH_STEPS}.,2.);
+/**
+ * At PIXEL_DEPTH: the sea's depth d in DEPTH_STEPS steps of its root, each rounded up: rounded to
+ * the nearest, the first few centimetres fell to 0 and drew the gently sloping shallows as a large
+ * flat triangle of bare sand (the user, 2026-12-15); a step up, they are tinted as the next band.
+ */
+const DEPTH_BANDS = `d=pow(ceil(sqrt(d)*${DEPTH_STEPS}.)/${DEPTH_STEPS}.,2.);
 `;
 
 /**

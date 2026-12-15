@@ -17,7 +17,16 @@ import { FLAT_PIECES } from '../shader/flat';
 import { flatFrag } from '../detail/flat';
 import { LEAVES } from '../../palms/leaves';
 import highline from '../../highline/highline';
-import { BANDS, CAUSTIC_STEP, FILL, FILL_BANDS, FOG_STEPS, PUFF_STEPS, SKY_STEPS } from './data';
+import {
+  BANDS,
+  CAUSTIC_STEP,
+  DEPTH_STEPS,
+  FILL,
+  FILL_BANDS,
+  FOG_STEPS,
+  PUFF_STEPS,
+  SKY_STEPS,
+} from './data';
 import {
   ambient,
   band,
@@ -25,6 +34,7 @@ import {
   dither,
   fill,
   fogStep,
+  depthStep,
   glowStep,
   hue,
   puffStep,
@@ -166,9 +176,17 @@ describe('the bands in the twins', () => {
     expect(b).toContain('fz=pxf(fz);');
     expect(b.indexOf('fz=pxf(fz);')).toBeLessThan(b.indexOf('if(Z>1.5)'));
     // The depth stepped after the foam took the true one, before the water's tints read it.
-    const dq = b.indexOf('d=pow(floor(sqrt(d)*');
+    const dq = b.indexOf('d=pow(ceil(sqrt(d)*');
     expect(dq).toBeGreaterThan(b.indexOf('fo=min(fo,1.)'));
     expect(dq).toBeLessThan(b.indexOf('vec3 tr=exp('));
+  });
+
+  it('tints the shallowest water as a band of its own, never as bare sand', () => {
+    // A centimetre deep is drawn as the first step, not as none; the bands rise with the depth.
+    expect(depthStep(0.01)).toBe(1 / DEPTH_STEPS ** 2);
+    expect(depthStep(0)).toBe(0);
+    const s = [0.01, 0.1, 0.3, 0.6, 1.2].map(depthStep);
+    expect(s.every((v, i) => !i || v > s[i - 1])).toBe(true);
   });
 
   it("floors the caustics in Landfall's land program alone, the classic light kept", () => {

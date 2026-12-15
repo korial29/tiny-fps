@@ -43,10 +43,25 @@ describe('the xenomorph swipes as a predator, not a boxer', () => {
     const v = rakeAt(STRIKE, h, [0, 0, 0]);
     expect(Math.abs(v[0] / v[2])).toBeLessThan(0.05);
     expect(Math.abs(v[1] / v[2])).toBeLessThan(0.08);
-    // Risen out of the view's upper corner on its own side first.
+    // Risen into the view's upper corner on its own side first.
     const w = rakeAt(RAKE_RISE, h, [0, 0, 0]);
-    expect(w[0]).toBeGreaterThan(0.3);
-    expect(w[1] / w[2]).toBeGreaterThan(0.8);
+    expect(w[0] / w[2]).toBeGreaterThan(0.6);
+    expect(w[1] / w[2]).toBeGreaterThan(0.4);
+    // In view (70° high, 16:9) for at least 9 frames at 60 fps, 0.15 s: not a two-frame blur.
+    const [tanY, tanX] = [
+      Math.tan((35 * Math.PI) / 180),
+      Math.tan((35 * Math.PI) / 180) * (16 / 9),
+    ];
+    let seen = 0;
+    for (let f = 0; f < 30; f++) {
+      const p = rakeAt(f / 60, h, [0, 0, 0]);
+      seen += +(
+        p[2] > 0 &&
+        Math.abs(p[0] / p[2]) < tanX * 0.9 &&
+        Math.abs(p[1] / p[2]) < tanY * 0.9
+      );
+    }
+    expect(seen).toBeGreaterThanOrEqual(9);
     // The slash's middle well off the straight chord from its start to its end.
     const m = rakeAt((RAKE_RISE + RAKE_SLASH) / 2, h, [0, 0, 0]);
     const chord = RAKE_WIND.map((a, i) => (a + RAKE_END[i]) / 2);

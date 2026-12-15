@@ -68,18 +68,21 @@ export const SPREAD = 0.05;
 
 /**
  * The own view (view.ts): the striking hand (x out on its own side, y up, z ahead of the eye,
- * metres) rises out of the view's upper corner on its side by RAKE_RISE seconds, then slashes along
- * a curve, a quadratic arc from RAKE_WIND bowed ahead and up toward RAKE_BOW (within the arm's
- * reach from the shoulder, under and beside the eye), down across to
- * RAKE_END, by RAKE_SLASH seconds, smoothstepped: it crosses the view's centre at the strike's tick
- * (5 ticks); then it comes back to the hang by RAKE_BACK.
+ * metres) rises into the view's upper corner on its side by RAKE_RISE seconds, then slashes along
+ * a curve, a quadratic arc from RAKE_WIND bowed ahead, up and out toward RAKE_BOW (within the arm's
+ * reach from the shoulder, under and beside the eye), down across to RAKE_END in the other lower
+ * corner by RAKE_SLASH seconds, fast then slowing (1 - (1 - s)^RAKE_EASE): it crosses the view's
+ * centre at the strike's tick (5 ticks) and stays in view the whole 0.16 s of the slash (the
+ * user, 2026-12-15: it crossed in two frames); then it drops back to the hang under the view by
+ * RAKE_BACK.
  */
-export const RAKE_WIND: Vec3 = [0.36, 0.3, 0.3];
-export const RAKE_BOW: Vec3 = [0.18, 0.2, 0.6];
-export const RAKE_END: Vec3 = [-0.32, -0.36, 0.36];
-export const RAKE_RISE = 0.04;
-export const RAKE_SLASH = 0.112;
-export const RAKE_BACK = 0.3;
+export const RAKE_WIND: Vec3 = [0.3, 0.2, 0.36];
+export const RAKE_BOW: Vec3 = [0.2, 0.22, 0.55];
+export const RAKE_END: Vec3 = [-0.22, -0.2, 0.34];
+export const RAKE_RISE = 0.03;
+export const RAKE_SLASH = 0.19;
+export const RAKE_EASE = 3;
+export const RAKE_BACK = 0.34;
 /** How far under the straight way back the hand dips on it, metres: out of the view's bottom edge. */
 export const RAKE_DIP = 0.3;
 
@@ -89,7 +92,7 @@ export const RAKE_DIP = 0.3;
  * 2 how far it hooks them in past the strike, 3 how much the other hand is a low forepaw (VIEW_PAW).
  */
 export const RAKE_HANDS: Clip = {
-  at: [0, 0.04, 0.083, 0.13, 0.3],
+  at: [0, 0.03, 0.083, 0.19, 0.34],
   keys: [
     [0, 0, 0, 0],
     [-0.55, 1, 0, 1],
@@ -107,5 +110,5 @@ export const RAKE_HANDS: Clip = {
  */
 export const RAKE_ROLL = -1.2;
 
-/** The other hand low in the view's corner on its side, ahead, claws spread: a forepaw. */
-export const VIEW_PAW: Vec3 = [0.3, -0.3, 0.42];
+/** The other hand low in the view's corner on its side, ahead, claws spread: a forepaw, its wrist and claws in view (the user, 2026-12-15: -0.3 low, a sliver). */
+export const VIEW_PAW: Vec3 = [0.3, -0.2, 0.4];

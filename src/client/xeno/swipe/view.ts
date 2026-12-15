@@ -7,6 +7,7 @@ import {
   RAKE_BACK,
   RAKE_BOW,
   RAKE_DIP,
+  RAKE_EASE,
   RAKE_END,
   RAKE_HANDS,
   RAKE_RISE,
@@ -27,7 +28,7 @@ export const rakeAt = (t: number, h: Readonly<Vec3>, out: Vec3): Vec3 => {
       if (t < RAKE_RISE) {
         v = h[i] + (RAKE_WIND[i] - h[i]) * ease(t / RAKE_RISE);
       } else if (t < RAKE_SLASH) {
-        const u = ease(span(t, RAKE_RISE, RAKE_SLASH));
+        const u = 1 - (1 - span(t, RAKE_RISE, RAKE_SLASH)) ** RAKE_EASE;
         v = (1 - u) * (1 - u) * RAKE_WIND[i] + 2 * u * (1 - u) * RAKE_BOW[i] + u * u * RAKE_END[i];
       } else {
         // Back under the view, not across its bottom edge: dipped on the way.

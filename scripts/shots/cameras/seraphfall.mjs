@@ -36,6 +36,11 @@ export default {
     // On red's perch by the gun's rack, turned to the west side wall: its lancets, piers and the
     // flying buttresses' stubs over the void.
     ruins_red_side: free([36, 17.7, 182], [21, 21.5, 186.5]),
+    // Close, standing on red's perch before the back wall's east lancet: the blocks' relief, the
+    // empty window and its broken ring.
+    ruins_red_window: free([51, 17.7, 186.5], [53, 19.4, 193]),
+    // Close before the arch behind red's flag: its piers and the haunches breaking off.
+    ruins_red_arch: free([41.7, 17.7, 184], [41.7, 20.6, 193]),
     // Level look from red's perch: scripts/perf/ stands runners 3 m ahead of it.
     close: free([40, 17.7, 188], [40, 17.7, 150]),
   },

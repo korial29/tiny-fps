@@ -3,7 +3,7 @@
 // d over THICK is past its outer face, over the void. Red's; ruin.ts mirrors blue's.
 import type { Vec3 } from '../../mesh';
 import { unit } from '../../mesh';
-import { THICK, WALLS, type Wall } from '../../../shared/seraph/ruins';
+import { WALLS, type Wall } from '../../../shared/seraph/ruins';
 import { LEVEL } from '../../../shared/seraph/frame';
 import { blend } from '../../shape/vec';
 import { ease } from '../../shape/ease';
@@ -42,9 +42,6 @@ export const frameOf = (w: Wall): Frame => {
   };
 };
 
-/** The middle of the wall's thickness, where the windows' tracery stands. */
-export const PLANE = THICK / 2;
-
 /**
  * The stone at `p` facing `n`: pale limestone mottled, streaked by rain down the walls, soiled at
  * the foot. `burnt` (0 to 1) is how near the broken top it is: red's scorched there, blue's rimed,
@@ -54,6 +51,8 @@ export const stone = (p: Vec3, n: Vec3, red: boolean, burnt = 0) => {
   const streak = noise([p[0] * 1.3, 0, p[2] * 1.3]);
   let c = blend(LIME, LIME_DARK, 0.22 * noise(p, 0.35) + 0.3 * streak * streak);
   c = tone(c, (0.86 + 0.16 * noise(p, 1.7)) * (1 - 0.2 * ease(1 - (p[1] - LEVEL.perch) / 1.4)));
+  // Under a block's lip, darker: Hell's glow would line every course in orange.
+  c = tone(c, 1 - 0.6 * ease(-n[1] / 0.7));
   const up = ease((n[1] - 0.35) / 0.5);
   if (red) {
     c = blend(c, CAMP_SCORCH, 0.7 * burnt + 0.15 * up);

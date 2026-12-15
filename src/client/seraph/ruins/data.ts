@@ -1,107 +1,88 @@
-// Seraphfall's ruins in numbers (docs/SERAPH.md, the user, 2026-12-15): the Gothic choir fallen
-// round each camp. Where its walls, piers and block stand is shared/seraph/ruins.ts'; here, how
-// they are drawn: the stone, the courses, the shafts, the windows' bays and how broken each is,
-// the rose, the flying buttresses' stubs and the rubble. Red's; blue's is its mirror. Metres
-// unless said; heights over the sill (shared SILL, 4 m over the perch) unless said.
-import { FOOT, type Wall } from '../../../shared/seraph/ruins';
+// Seraphfall's ruins in numbers (docs/SERAPH.md, the user, 2026-12-15): the sanctuary's wall
+// sections round each camp, heavy blocky masonry, scorched or rimed, crumbling. Where its sections
+// and boxes stand is shared/seraph/ruins.ts'; here, how they are drawn. Red's; blue's is its mirror.
+// Metres unless said.
+import { COURSE, FOOT } from '../../../shared/seraph/ruins';
 
-/** Pale weathered limestone, its dark (joints, rain streaks, the soiled foot). */
-export const LIME = [0.8, 0.76, 0.68];
-export const LIME_DARK = [0.52, 0.47, 0.41];
-
-/** The wall's face: a plinth course proud of it, then courses of ashlar, each a little convex. */
-export const PLINTH = { h: 0.5, out: 0.12, chamfer: 0.18 };
-export const COURSE = { h: 0.5, swell: 0.04, joint: 0.04 };
-/** Metres between the face's columns along the wall. */
-export const FACE_STEP = 1.5;
-/**
- * The blind arcade along the wall's face under the windows: little pointed arches on shafts, proud
- * of the face by their radius (under SKIN). Its bays' width at most, its arches' springing over the
- * foot, and the shafts' and arches' radius.
- */
-export const ARCADE = { w: 2, spring: 2.3, r: 0.1 };
-/**
- * The ashlar the map's shader draws on the walls (glsl.ts STONY): its courses from the plinth's top
- * up (y, world metres), as high as the face's own (COURSE), and its blocks' length along the wall.
- */
-export const ASHLAR = { y: FOOT + PLINTH.h + PLINTH.chamfer, h: COURSE.h, block: 1.15 };
+/** Pale weathered limestone, its dark (rain streaks, the soiled foot). */
+export const LIME = [0.78, 0.74, 0.66];
+export const LIME_DARK = [0.5, 0.45, 0.39];
 
 /**
- * A pier's clustered shafts on its inner face: the middle one and the two either side, each
- * [radius, how far it stands proud of the face, offset along the wall from the pier's middle].
- * Proud by under SKIN: the face a runner runs along stays within it.
+ * A block of the courses: its length along the wall at least and at most, the gap of its joints
+ * (half of it each side), its bevel, and how deep it goes into the wall behind its face.
  */
-export const SHAFTS = [
-  [0.3, 0.14, 0],
-  [0.13, 0.13, -0.52],
-  [0.13, 0.13, 0.52],
-];
-/** How far under its box's top a pier's core breaks, at most, and its shafts' tops either way. */
-export const PIER_BREAK = 1.4;
-export const SHAFT_BREAK = [-1.8, -0.3];
-/** The capital's band round a pier at the springing: its height and how far it stands out. */
-export const CAPITAL = [0.35, 0.18];
+export const BLOCK = { min: 0.65, max: 1.35, joint: 0.012, bevel: 0.06, depth: 0.4 };
+/**
+ * The wall's core behind the blocks, how deep from the face: within SKIN where a runner touches
+ * (the joints show it), deeper over that, where missing blocks leave holes.
+ */
+export const CORE = [0.12, 0.55];
 
-/** The windows' plane (the middle of the wall) and the half-thickness of a spandrel's wall over an arch. */
-export const SPANDREL = 0.5;
-/** A window's arch rib: half its depth across the wall and half its width in the plane. */
-export const RIB = [0.5, 0.36];
-/** How far along its rib a broken arch still stands from each jamb, at most (a share of the rib). */
-export const ARCH_REACH = 0.4;
-/** The tracery's bars: half their depth and half their width. */
-export const BAR = [0.22, 0.18];
-/** How far a pointed arch's radius is the bay's width: 1 an equilateral arch, 0.5 a round one. */
-export const POINT = 0.72;
-
-export type Bay = {
-  wall: Wall;
-  /** From and to along the wall, between two piers (or a pier and the wall's end). */
-  at: number[];
-  /** A two- or three-light lancet, the rose behind the flag, or a stub of wall where a run breaks off. */
-  kind: 'lancet' | 'rose' | 'stub';
-  /** Where its arch springs (lancets), over the sill. */
-  spring?: number;
-  /** How many lights (lancets). */
-  lights?: number;
-  /** The broken top over the sill at its two ends: everything over that line fell. */
-  brk: number[];
+/**
+ * How the blocks lie where a runner touches the face: pushed out or in at most (within SKIN with
+ * their bevel), turned at most (radians), and how many are gone, their holes showing the core.
+ */
+export const TIGHT = { out: 0.09, in: 0.08, turn: 0.05, gone: 0.04 };
+/**
+ * Out of reach (over a sill, up a pier): the box's face is the relief's outer extent, the blocks
+ * pushed out a little past it and in deep, turned about the upright and the wall's line at most;
+ * how many are loose and how many gone, more near the broken top (`top`, the added share within a
+ * metre and a half of it).
+ */
+export const LOOSE = {
+  out: 0.1,
+  in: 0.32,
+  yaw: 0.12,
+  roll: 0.09,
+  share: 0.45,
+  gone: 0.1,
+  top: 0.3,
 };
 
-/** Red's bays, wall by wall. The rose's broken line falls left to right: a third of it is gone. */
-export const BAYS: Bay[] = [
-  { wall: 'back', at: [21.5, 26.6], kind: 'lancet', spring: 3.2, lights: 2, brk: [8.6, 6.2] },
-  { wall: 'back', at: [28.2, 33], kind: 'lancet', spring: 3.2, lights: 2, brk: [3.6, 8.2] },
-  { wall: 'back', at: [34.8, 45.2], kind: 'rose', brk: [9.4, 3.8] },
-  { wall: 'back', at: [47, 53.2], kind: 'lancet', spring: 3.2, lights: 2, brk: [6.6, 2] },
-  { wall: 'back', at: [54.8, 62.5], kind: 'lancet', spring: 3.6, lights: 3, brk: [2, 7.4] },
-  { wall: 'west', at: [180.6, 184.6], kind: 'lancet', spring: 2.6, lights: 2, brk: [1.2, 3.4] },
-  { wall: 'west', at: [186.2, 192], kind: 'lancet', spring: 2.8, lights: 2, brk: [3.4, 7] },
-  { wall: 'east', at: [184.2, 185.2], kind: 'stub', brk: [0.5, 1.5] },
-  { wall: 'east', at: [186.8, 187.6], kind: 'stub', brk: [1.2, 0.4] },
-];
-/** How far the broken line jags up and down, and the metres between its teeth. */
-export const JAG = [0.75, 0.42];
+/** The broken top over a windowed section: how far it jags up and down, and the metres between its teeth. */
+export const JAG = [1.1, 0.9];
+/** How many voussoirs still stand on a lancet's haunches, its higher one and its lower: the crown's are gone. */
+export const CROWN = [3, 2];
 
-/** The rose: its middle over the sill, its radius; its hub's, its spokes' and its foils'. */
-export const ROSE = { y: 5.2, r: 3.9, hub: 0.75, spokes: 12, foil: [2.45, 0.6] };
+/** A pointed arch's radius as a share of its span, a lancet's and the sanctuary's arch's; its voussoirs' depth across the ring and the arc each spans. */
+export const POINT = [0.8, 0.62];
+export const VOUSSOIR = { ring: 0.5, arc: 0.55 };
+/** How many voussoirs still stand on each haunch of the sanctuary's arch, from its left pier and its right. */
+export const HAUNCH = [6, 3];
+/** The mullion's stub in a lancet: its width, its depth and how many drums of it still stand. */
+export const MULLION = { w: 0.34, d: 0.5, drums: [2, 1, 3] };
 
-/** A flying buttress's stub off a side pier: how far it reaches out, drops, and where it broke (0 to 1). */
-export const FLYER = { out: 4.6, drop: 3.4, under: 1.3, half: [0.42, 0.32] };
-export const FLYER_BREAK = [0.62, 0.8, 0.55, 0.72];
+/** The faint glow along a broken top's edge: its height and its strength. */
+export const EDGE_GLOW = [0.04, 0.35];
+
+/** The ashlar the map's shader draws on the core's flat faces (glsl.ts STONY): its courses from the foot up and its blocks' length. */
+export const ASHLAR = { y: FOOT + COURSE[0], h: COURSE[1], block: 1.1 };
 
 /**
- * The rubble at the walls' feet: [wall, along, size], each a stone lying within 0.45 m of the
- * face and under half a metre (what fit.test.ts's runners walk through is the perch's own height).
+ * The rubble, drawn only. Heaps in the gaps between sections, on the rim behind the perch: [wall, from, to along it, how many stones], 0.5 m clear of the ends a runner touches.
+ * Their stones' size at least and at most, and how far down they sink at most (a share of their height).
  */
-export const RUBBLE: [Wall, number, number][] = [
-  ['back', 22.4, 0.34],
-  ['back', 25.2, 0.26],
-  ['back', 31.6, 0.3],
-  ['back', 47.8, 0.32],
-  ['back', 50.6, 0.24],
-  ['back', 56.6, 0.36],
-  ['back', 60.4, 0.28],
-  ['west', 182.4, 0.3],
-  ['west', 187.4, 0.26],
-  ['east', 186, 0.3],
+export const HEAPS: [string, number, number, number][] = [
+  ['back', 46.6, 49.2, 9],
+  ['back', 56.8, 57.9, 5],
+  ['west', 185.1, 185.9, 4],
+];
+export const STONES = { min: 0.22, max: 0.62, sink: 0.45 };
+/** Stones lying on the perch at the walls' feet, low enough to step over: [wall, along, size]. */
+export const FEET: [string, number, number][] = [
+  ['back', 20.6, 0.3],
+  ['back', 24.8, 0.26],
+  ['back', 31.4, 0.32],
+  ['back', 33.2, 0.22],
+  ['back', 38.2, 0.3],
+  ['back', 45.4, 0.26],
+  ['back', 51.2, 0.32],
+  ['back', 55.6, 0.24],
+  ['back', 59.4, 0.3],
+  ['back', 62.6, 0.28],
+  ['west', 180.6, 0.28],
+  ['west', 183.2, 0.32],
+  ['west', 187.2, 0.26],
+  ['east', 186.4, 0.3],
 ];

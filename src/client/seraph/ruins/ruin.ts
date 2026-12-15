@@ -1,71 +1,76 @@
 // Seraphfall's ruins (docs/SERAPH.md, the user, 2026-12-15): what is drawn over each box of the
-// choir's ruins round a camp (shared/seraph/ruins.ts), and which of its faces a runner touches.
-// A wall's run carries its ashlar face, its windows' bays over the sill and the rubble at its foot;
-// a pier its shafts and broken core; the fallen block itself. Drawn red's way, then mirrored for blue.
+// sanctuary's ruins round a camp (shared/seraph/ruins.ts), and which of its faces a runner touches.
+// A low section's step draws its own masonry; a windowed section and the arch are drawn whole with
+// their first box; the first fallen block brings the rubble. Drawn red's way, then mirrored for blue.
 import { MID, type Piece } from '../../../shared/seraph/constants';
-import { FOOT, PIERS, type Wall } from '../../../shared/seraph/ruins';
-import { PERCH } from '../../../shared/seraph/frame';
+import { BLOCKS, SECTIONS, sectionBoxes } from '../../../shared/seraph/ruins';
 import { mirrored } from '../mesh';
 import type { Face } from '../types';
-import { BAYS } from './data';
-import { frameOf } from './frame';
-import { bay } from './window';
-import { block, pier, rubble, run } from './wall';
+import { boxed, rubble } from './rubble';
+import { section } from './section';
 
 /** Red's twin of a piece of blue's. */
 const reddened = (p: Piece): Piece =>
   p.min[2] > MID
     ? p
-    : { ...p, min: [p.min[0], p.min[1], 2 * MID - p.max[2]], max: [p.max[0], p.max[1], 2 * MID - p.min[2]] };
+    : {
+        ...p,
+        min: [p.min[0], p.min[1], 2 * MID - p.max[2]],
+        max: [p.max[0], p.max[1], 2 * MID - p.min[2]],
+      };
 
-/** The wall a piece stands in, red's (none for a block). */
-const wallOf = (p: Piece): Wall | undefined =>
-  p.along == 'x'
-    ? 'back'
-    : p.along == 'z'
-      ? p.min[0] < (PERCH.x[0] + PERCH.x[1]) / 2
-        ? 'west'
-        : 'east'
-      : undefined;
+const same = (a: Piece, b: Piece) =>
+  [0, 1, 2].every(
+    k => Math.abs(a.min[k] - b.min[k]) < 1e-6 && Math.abs(a.max[k] - b.max[k]) < 1e-6,
+  );
 
-/** The faces of a ruin's box a runner touches: a run's inner face and a side run's ends; a block's top and sides; no pier's. */
+/** The section a ruin's box belongs to, and which of its boxes it is; none for a fallen block. */
+const placeOf = (p: Piece) => {
+  for (let i = 0; i < SECTIONS.length; i++) {
+    const k = sectionBoxes(SECTIONS[i]).findIndex(b => same(b, p));
+    if (k >= 0) {
+      return { i, k };
+    }
+  }
+  return undefined;
+};
+
+/** The faces a runner touches: a section's inner face up to where it is tight; a low step's top and ends; a fallen block's top and sides. */
 export const ruinFaces = (p: Piece): Face[] => {
-  const w = wallOf(p);
+  const q = reddened(p);
   const red = p.min[2] > MID;
-  if (!w) {
+  const at = placeOf(q);
+  if (!at) {
     return [{ a: 1, s: 1 }, ...[0, 2].flatMap(a => [-1, 1].map((s): Face => ({ a, s })))];
   }
-  if (p.min[1] != FOOT) {
+  const s = SECTIONS[at.i];
+  if (at.k > 0 && !s.steps) {
     return [];
   }
-  if (w == 'back') {
-    return [{ a: 2, s: red ? -1 : 1 }];
+  const inner: Face =
+    s.wall == 'back' ? { a: 2, s: red ? -1 : 1 } : { a: 0, s: s.wall == 'west' ? 1 : -1 };
+  if (!s.steps) {
+    return [inner];
   }
-  return [{ a: 0, s: w == 'west' ? 1 : -1 }, { a: 2, s: -1 }, { a: 2, s: 1 }];
+  const a = s.wall == 'back' ? 0 : 2;
+  return [inner, { a: 1, s: 1 }, { a, s: -1 }, { a, s: 1 }];
 };
 
 /** The mesh over a ruin's box `p`. */
 export const ruin = (o: number[], p: Piece) => {
   const red = p.min[2] > MID;
   const q = reddened(p);
-  const w = wallOf(q);
+  const at = placeOf(q);
   const t: number[] = [];
-  if (!w) {
-    block(t, q.min, q.max, red);
+  if (at) {
+    section(t, SECTIONS[at.i], at.k, red, at.i);
   } else {
-    const f = frameOf(w);
-    const [s0, s1] = w == 'back' ? [q.min[0], q.max[0]] : [q.min[2], q.max[2]];
-    if (q.min[1] == FOOT) {
-      run(t, f, w, s0, s1, red);
-      BAYS.forEach((b, k) => {
-        if (b.wall == w && b.at[0] >= s0 - 0.01 && b.at[1] <= s1 + 0.01) {
-          bay(t, f, b, k, red);
-        }
-      });
-      rubble(t, f, w, s0, s1, red);
-    } else {
-      const id = PIERS.findIndex(r => r.wall == w && r.at[0] == s0 && r.at[1] == s1);
-      pier(t, f, s0, s1, q.max[1], w != 'back', red, id);
+    const k = BLOCKS.findIndex(
+      b => Math.abs(b.x[0] - q.min[0]) < 1e-6 && Math.abs(b.z[0] - q.min[2]) < 1e-6,
+    );
+    boxed(t, q.min, q.max, red, k);
+    if (k == 0) {
+      rubble(t, red);
     }
   }
   const out = red ? t : mirrored(t, MID);

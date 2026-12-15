@@ -313,14 +313,14 @@ are 8 different ones played three times.
 | lintel's heads (`fills`)               | fill           | 28.5, 13.2, 142 / 47, 13.2, 140.5                                    | 33, 20, 146.5 / 50.8, 20, 145          |
 | back's flank lip                       | fill           | 28.9, 20.2, 111 / 45.5, 20.2, 111                                    | 34.5, 21.2, 113.4 / 57, 21.2, 113.4    |
 | perch's rim, back and sides            | fill           | 19.5, 14, 192 / 19.5, 14, 176 / 62, 14, 176                          | 64.5, 15.9, 194.5 / 22, 15.9, 192 / 64.5, 15.9, 192 |
-| ruins (`RUIN_PIECES`, ruins.ts)        | ruin           | walls to the sill (y 20): back 19.5, 15.9, 192; west 19.5, 15.9, 179; east 62.7, 15.9, 179 and 184.2; piers over them to y 21 to 28; a block 21.3, 16, 189.6 | 64.5, 20, 193.8 / 21.3, 20, 192 / 64.5, 20, 180.4 and 187.6; block 23.7, 16.8, 192 |
+| ruins (`RUIN_PIECES`, ruins.ts)        | ruin           | 9 wall sections in red's U, apart (`SECTIONS`): a low one a box a step of its top (2.6 to 3.6 m); a windowed one its sill (1.1 m) and the two sides of its lancet (to 4.8 to 5.1 m); the arch a wall (2.6 m) and two piers (3.6 m); 2 fallen blocks 21.3, 16, 189.6 and 26, 15.8, 192.2 | back 64.5, 193.8; west 21.3, 192; east 64.5, 187.6; blocks 23.7, 16.8, 192 and 28, 17, 193.8 |
 | walls' steps (`WALL_STEPS`, raise.ts)  | as their wall  | the Quill's, the Pinion's, the crest's and the ribs' brushes, under their drawn vanes and blades ("Wall steps" below) | Quill to 30.55, Pinion to 28, crest to 36.8 |
 
 Flag (40, 16, 184), spawns z 187.5 and 190, racks at (31, 181), (49, 181), (24.5, 184), (59.5, 184).
 Double damage (75, 31, 100) on the crown arc, super armour (37.5, -4, 100) on the guard, armour in
 the basin (55.25, 6, 100) and on the anvil, the flak shotgun on the forge. Embers at (26.5, -6, 131)
 and (29.5, -6, 122), radius 0.6. Ghost walls at x -2 to 0, x 80 to 82, z 0 to 2 and z 198 to 200.
-38 pickups of 48. 525 brushes: 402 pieces of `LAYOUT`, 100 steps of the 11 walls run along, 19
+38 pickups of 48. 545 brushes: 433 pieces of `LAYOUT`, 100 steps of the 11 walls run along, 19
 fills and the 4 ghost walls.
 
 #### Wall steps
@@ -400,14 +400,19 @@ its material ("Materials" below): nothing is a 128 px tile.
   of 17 small feathers rising from under the back rim behind the spawns, their tips the team's,
   scorched with a faint ember edge on red's (the Penitents), rimed with a pale frost glow on blue's
   (the Ascendants).
-- Round each camp, the ruins of a Gothic choir fallen with the seraph (the user, 2026-12-15;
-  `shared/seraph/ruins.ts`, `client/seraph/ruins/`): solid walls in a U on the perch's back and sides,
-  its front open for the routes, the east side breached where runners leap to the arm and back.
-  Under the sill (4 m) each wall's inner face is ashlar with a blind arcade within SKIN (its joints
-  and blocks drawn crisp by the shader's STONY layer, glsl.ts, fading with distance); over it,
-  nobody's to touch, clustered piers broken at 5 to 12 m, lancets with their tracery, the broken
-  rose behind the flag and flying buttresses' stubs over the void. Red's scorched with ember edges,
-  blue's rimed. The ruff stays: the back wall hides its roots, its tips still fringe the void.
+- Round each camp, the wall sections of a ruined Gothic sanctuary fallen with the seraph (the user,
+  2026-12-15; `shared/seraph/ruins.ts`, `client/seraph/ruins/`): solid, apart, in a U on the
+  perch's back and sides, its front open for the routes, the east side breached where runners leap
+  to the arm and back. Low sections 2.6 to 3.6 m with stepped broken tops; three lancets, empty to
+  the sky, their rings of voussoirs broken at the crown, a mullion's stub on the sill; behind the
+  flag a low wall between two piers, the haunches of a pointed arch springing from them and
+  breaking off before they meet. Every face is squared blocks in staggered courses, bevelled, each
+  its own length (`masonry.ts`): within SKIN of a face a runner touches; over a sill or up a pier
+  loose, pushed in and out, turned, some gone, their holes showing the core. The flat faces
+  between (tops, ends, reveals, the outer face) carry the shader's ashlar (STONY, glsl.ts).
+  Heaps of blocks and voussoirs lie in the gaps, sunk and tilted, flat stones at the walls' feet,
+  drawn only; two fallen blocks are boxes. Red's scorched with a faint ember edge, blue's rimed.
+  The ruff stays: the back wall hides its roots, its tips still fringe the void.
 - The great ring is a round bar of gold, greyer underneath where Hell's red would turn it orange,
   its inner face a glowing band (layer -2); each broken end is a jagged rim of gold round a glowing
   face, and so is the shard below the gap.

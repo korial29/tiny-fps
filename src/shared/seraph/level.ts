@@ -35,7 +35,7 @@ const half: Brush[] = [
   ...chains(),
   ...hell(),
   ...fills(),
-  // The choir's ruins round the camp (ruins.ts): its walls, piers and fallen blocks.
+  // The sanctuary's ruins round the camp (ruins.ts): its wall sections and fallen blocks.
   ...RUIN_PIECES.map(brushOf),
   // The wall past the perch: nothing is seen of it, a body thrown that far stops there.
   slick(box(0, LEVEL.hell, WING.edge, FRAME.wide, SKY, ZED, STONE)),

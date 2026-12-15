@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { STRIDE } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { strand } from '../tesla/strand';
-import { FLOOR, HALO_FLOOR } from './floor';
+import { FLOOR, HALO_FLOOR, SPARK_RING, hued } from './floor';
 import { disc, far, ribbon } from './geometry';
 
 /** The points of what was drawn. */
@@ -65,5 +65,20 @@ describe('the least width of what glows', () => {
     const o: number[] = [];
     strand(o, [a, b], layers, () => 1, eye, 1);
     expect(span(points(o)[0], points(o)[1])).toBeCloseTo(2 * 0.035 * far(eye, a, 1), 9);
+  });
+
+  it('rings a spark in its pure hue, SPARK_RING pixels across, in the pixel mode', () => {
+    // The plasma's spark, white once clamped, rings blue; an ember orange.
+    const blue = hued([1.8, 2.5, 3]);
+    expect(blue[2]).toBe(1);
+    expect(blue[0] < 0.2 && blue[1] < 0.7).toBe(true);
+    const [r, g, b] = hued([3.6, 1.4, 0.2]);
+    expect([r, b < 0.05, g < 0.4]).toEqual([1, true, true]);
+    // A grey stays itself, at 1.
+    expect(hued([1, 1, 1])).toEqual([1, 1, 1]);
+    FLOOR.k = 0.02;
+    const d: number[] = [];
+    disc(d, a, 0, blue, eye, 0, 6, 1, SPARK_RING);
+    expect(span(points(d)[0], points(d)[1])).toBeCloseTo(SPARK_RING * 0.02 * Math.hypot(...a), 9);
   });
 });

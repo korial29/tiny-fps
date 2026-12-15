@@ -20,3 +20,17 @@ export const floored = (w: number, eye: Vec3, c: Vec3, s = 1) =>
  * far off once the core is drawn without a dark outline (the user, 2026-12-15).
  */
 export const HALO_FLOOR = 3;
+
+/**
+ * A spark's ring in the pixel mode (beams/paint.ts), in FLOOR's: three pixels across under its
+ * white middle, of its own hue made pure (hued()). Without the dark outline it had, a white dot of
+ * a pixel or two was lost on a pale floor (the user, 2026-12-15).
+ */
+export const SPARK_RING = 3;
+
+/** The hue of a glow's colour `rgb`: nine tenths of its grey taken out, its brightest channel at 1. */
+export const hued = (rgb: number[]) => {
+  const g = 0.9 * Math.min(...rgb);
+  const m = Math.max(...rgb) - g || 1;
+  return rgb.map(c => (c - g) / m);
+};

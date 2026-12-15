@@ -86,7 +86,7 @@ export const ribbon = (
   }
 };
 
-/** A disc of radius r round c facing the eye, lifted toward it, as a fan of n triangles. */
+/** A disc of radius r round c facing the eye, lifted toward it, as a fan of n triangles; in the pixel mode `least` times FLOOR's half width at least. */
 export const disc = (
   out: Out,
   c: Vec3,
@@ -96,12 +96,13 @@ export const disc = (
   lift = 0,
   n = 8,
   lo = 0.1,
+  least = DISC_FLOOR,
 ) => {
   const to = sub(c, eye);
   const s = unit(cross(to, [0, 1, 0]));
   const u = unit(cross(s, to));
   // In the pixel mode at least DISC_FLOOR of its pixels across (floor.ts): a spark or a ball far off.
-  const k = floored(r * far(eye, c, lo), eye, c, DISC_FLOOR);
+  const k = floored(r * far(eye, c, lo), eye, c, least);
   const l = unit(to).map((v, i) => c[i] - v * lift) as Vec3;
   const rim = (i: number): Vec3 => {
     const [x, y] = [Math.cos((i * 2 * Math.PI) / n) * k, Math.sin((i * 2 * Math.PI) / n) * k];

@@ -6,6 +6,7 @@ import type { Vec3 } from '../../mesh';
 import {
   RAKE_BACK,
   RAKE_BOW,
+  RAKE_DIP,
   RAKE_END,
   RAKE_HANDS,
   RAKE_RISE,
@@ -29,7 +30,12 @@ export const rakeAt = (t: number, h: Readonly<Vec3>, out: Vec3): Vec3 => {
         const u = ease(span(t, RAKE_RISE, RAKE_SLASH));
         v = (1 - u) * (1 - u) * RAKE_WIND[i] + 2 * u * (1 - u) * RAKE_BOW[i] + u * u * RAKE_END[i];
       } else {
-        v = RAKE_END[i] + (h[i] - RAKE_END[i]) * ease(span(t, RAKE_SLASH, RAKE_BACK));
+        // Back under the view, not across its bottom edge: dipped on the way.
+        const k = span(t, RAKE_SLASH, RAKE_BACK);
+        v =
+          RAKE_END[i] +
+          (h[i] - RAKE_END[i]) * ease(k) -
+          (i == 1 ? RAKE_DIP * Math.sin(Math.PI * k) : 0);
       }
     }
     out[i] = v;

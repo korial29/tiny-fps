@@ -80,6 +80,8 @@ export const RAKE_END: Vec3 = [-0.32, -0.36, 0.36];
 export const RAKE_RISE = 0.04;
 export const RAKE_SLASH = 0.112;
 export const RAKE_BACK = 0.3;
+/** How far under the straight way back the hand dips on it, metres: out of the view's bottom edge. */
+export const RAKE_DIP = 0.3;
 
 /**
  * The own view's hands through the swipe: 0 the striking wrist's bend (radians, + the claws down

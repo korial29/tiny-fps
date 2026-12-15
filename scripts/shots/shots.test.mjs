@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { outDir, parseKeys } from './args.mjs';
+import { outDir, parseArgs, parseKeys } from './args.mjs';
 import { diffPercent } from './diff.mjs';
 import { encodeGif, lzw, planGif } from './gif.mjs';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -251,6 +251,15 @@ describe('output folder', () => {
     expect(outDir('/w', {}, {})).toBe('/w/.shots');
     expect(outDir('/w', {}, { SHOTS_OUT: '/e' })).toBe('/e');
     expect(outDir('/w', { out: '/o' }, { SHOTS_OUT: '/e' })).toBe('/o');
+  });
+});
+
+describe('--pixel', () => {
+  it('is a flag, taking no value', () => {
+    expect(parseArgs(['--pixel', '--target', 'highline'])).toEqual({
+      pixel: true,
+      target: 'highline',
+    });
   });
 });
 

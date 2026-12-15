@@ -71,12 +71,18 @@ const main = async () => {
     return;
   }
   const base = TARGETS[o.target];
-  // A played move (demo/shots.ts `move`): the runner in the pose-report yard, the physics running.
+  // A played move (demo/shots.ts `move`): the runner in the pose-report yard, the physics running;
+  // a game mode's variant of the map (`mode`); the pixel-art mode (`pixel`).
   const target =
-    base && (o.move || o.mode)
+    base && (o.move || o.mode || o.pixel)
       ? {
           ...base,
-          page: { ...base.page, ...(o.move && { move: o.move }), ...(o.mode && { mode: o.mode }) },
+          page: {
+            ...base.page,
+            ...(o.move && { move: o.move }),
+            ...(o.mode && { mode: o.mode }),
+            ...(o.pixel && { pixel: true }),
+          },
         }
       : base;
   if (!target) {

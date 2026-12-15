@@ -17,7 +17,10 @@ export interface Offscreen extends Targets {
   reset: () => void;
   /** (Re)builds the offscreen targets for a w x h frame. */
   build: (w: number, h: number) => void;
-  /** Puts the targets `to` in place of the frame's, and returns the frame's: a new set has none built. */
+  /**
+   * Puts the targets `to` in place of the frame's, and returns the frame's: a new set has none
+   * built, and draws at the canvas's size (no `low`).
+   */
   swap: (to?: Targets) => Targets;
   /** Resolves the scene, blooms it and draws the picture on the canvas: plain() unless post() put another step in its place. */
   resolve: Resolve;
@@ -70,6 +73,8 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
   const T = {
     made: [0, 0],
     layers: 1,
+    low: undefined,
+    out: undefined,
     /** Deletes what build() made. */
     owned: [],
     asides: new Map<string, Targets>(),
@@ -96,10 +101,13 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
       T.bloom = [1, 2, 3].map(i =>
         [0, 1].map(() => target(w >> i || 1, h >> i || 1, wide)),
       ) as Targets['bloom'];
+      // A set drawn below the canvas's size (`low`) has its picture drawn into a target of its own
+      // size, in the canvas's 8-bit format, which its resolve scales up.
+      T.out = T.low && target(w, h, gl.RGBA8);
       const rb = (format: number) => {
         const r = gl.createRenderbuffer();
         gl.bindRenderbuffer(gl.RENDERBUFFER, r);
-        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, SAMPLES, format, w, h);
+        gl.renderbufferStorageMultisample(gl.RENDERBUFFER, T.low ? 0 : SAMPLES, format, w, h);
         T.owned.push(() => gl.deleteRenderbuffer(r));
         return r;
       };
@@ -114,8 +122,9 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
       T.owned.push(() => gl.deleteFramebuffer(T.msaa));
     },
     swap: (to?: Targets): Targets => {
-      const { made, hdr, orb, bloom, msaa, layers, owned } = T;
-      const was = { made, hdr, orb, bloom, msaa, layers, owned };
+      const { made, hdr, orb, bloom, msaa, layers, low, out, owned } = T;
+      const was = { made, hdr, orb, bloom, msaa, layers, low, out, owned };
+      // A new set draws at the canvas's size: a picture's (portrait()), whatever mode the frame is in.
       ({
         made: T.made,
         hdr: T.hdr,
@@ -123,8 +132,10 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
         bloom: T.bloom,
         msaa: T.msaa,
         layers: T.layers,
+        low: T.low,
+        out: T.out,
         owned: T.owned,
-      } = to ?? { ...was, made: [0, 0], owned: [] });
+      } = to ?? { ...was, made: [0, 0], low: undefined, out: undefined, owned: [] });
       return was;
     },
     post: (to?: Resolve): Resolve => {
@@ -148,7 +159,7 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
       gl.uniform1f(pu.L, lines);
       // Under the sea's surface: tinted and a little blurred (the step between pixels is Y.xy).
       gl.uniform1f(pu.Dp, under);
-      pass(undefined, 2, 1 / w, 1 / h, hdr, ...bloom.map(l => l[0]));
+      pass(T.out, 2, 1 / w, 1 / h, hdr, ...bloom.map(l => l[0]));
       // Units 1 to 3 hold the blurs, which the next frame draws into.
       for (let i = 3; i > 0; i--) {
         gl.activeTexture(gl.TEXTURE0 + i);

@@ -368,6 +368,9 @@ const LAZY = {
   // 18,304 B: the skyline, the street, the parks' trees and the city's numbers in too
   // (city/skyline.ts, street.ts, data.ts, drawn.ts; 18,195 B measured, the user, 2026-12-07).
   highline: 18_304,
+  // The pixel-art mode's targets and resolve (render/pixel/pixel.ts, loaded by Renderer.pixel()).
+  // 768 B: 313 B as first built, rounded up with room for CI's 300 B (2026-12-15).
+  pixel: 768,
 };
 
 const imports = src => [

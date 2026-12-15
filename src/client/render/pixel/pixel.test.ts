@@ -1,0 +1,119 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest';
+import { createEffects } from '../../play/effects';
+import { createRenderer } from '../../render';
+import { K, ROOM, hooks, resize, rig } from '../../renderer.moon.setup';
+
+describe('Renderer.pixel', () => {
+  hooks();
+  const named = (name: string) => rig.calls.filter(c => c[0] == name);
+  const frame = (rd: ReturnType<typeof createRenderer>) =>
+    rd.frame([1, 1.6, 1], 0, 0, [], new Map(), createEffects(), []);
+  /** A renderer on a 2x screen of 320 x 200 CSS pixels: a canvas of 640 x 400. */
+  const screen = () => {
+    vi.stubGlobal('devicePixelRatio', 2);
+    return createRenderer(rig.canvas, ROOM);
+  };
+
+  it('draws the scene at one pixel to 2 CSS pixels, without MSAA, and blows it up to the canvas unfiltered', async () => {
+    const rd = screen();
+    await rd.pixel(true);
+    rig.calls.length = 0;
+    frame(rd);
+    expect([rig.canvas.width, rig.canvas.height]).toEqual([640, 400]);
+    expect(named('renderbufferStorageMultisample').map(c => c.slice(2))).toEqual([
+      [0, K('R11F_G11F_B10F'), 160, 100],
+      [0, K('DEPTH_COMPONENT24'), 160, 100],
+    ]);
+    // The picture's own target, in the canvas's format.
+    expect(named('texStorage2D')).toContainEqual([
+      'texStorage2D',
+      K('TEXTURE_2D'),
+      1,
+      K('RGBA8'),
+      160,
+      100,
+    ]);
+    expect(named('viewport')).toContainEqual(['viewport', 0, 0, 160, 100]);
+    // The MSAA resolve at the scene's size, then the picture scaled up last, nearest.
+    const blits = named('blitFramebuffer');
+    expect(blits).toHaveLength(2);
+    expect(blits[0].slice(1, 9)).toEqual([0, 0, 160, 100, 0, 0, 160, 100]);
+    expect(blits[1].slice(1, 5)).toEqual([0, 0, 160, 100]);
+    expect(blits[1].slice(-2)).toEqual([K('COLOR_BUFFER_BIT'), K('NEAREST')]);
+    const up = rig.calls.indexOf(blits[1]);
+    expect(rig.calls[up - 1]).toEqual(['bindFramebuffer', K('DRAW_FRAMEBUFFER'), null]);
+    // The last post pass drew into the picture's target, not into the canvas.
+    const before = rig.calls.slice(0, up);
+    const last = before.map(c => c[0]).lastIndexOf('drawArrays');
+    const bound = before
+      .slice(0, last)
+      .filter(c => c[0] == 'bindFramebuffer' && c[1] == K('FRAMEBUFFER'))
+      .at(-1);
+    expect(bound?.[2]).not.toBeNull();
+  });
+
+  it('follows the canvas as it is resized, an odd side rounded', async () => {
+    const rd = screen();
+    await rd.pixel(true);
+    frame(rd);
+    resize(321, 201);
+    rig.calls.length = 0;
+    frame(rd);
+    expect(named('renderbufferStorageMultisample')[0].slice(2)).toEqual([
+      0,
+      K('R11F_G11F_B10F'),
+      161,
+      101,
+    ]);
+    expect([rig.canvas.width, rig.canvas.height]).toEqual([642, 402]);
+  });
+
+  it('puts the classic frame back when turned off, and frees the low targets', async () => {
+    const classic = screen();
+    frame(classic);
+    rig.calls.length = 0;
+    frame(classic);
+    const steady = rig.calls.map(c => c[0]);
+
+    const rd = screen();
+    await rd.pixel(true);
+    frame(rd);
+    rig.calls.length = 0;
+    await rd.pixel(false);
+    expect(named('deleteRenderbuffer')).toHaveLength(2);
+    frame(rd);
+    expect(named('renderbufferStorageMultisample').map(c => c.slice(2))).toEqual([
+      [4, K('R11F_G11F_B10F'), 640, 400],
+      [4, K('DEPTH_COMPONENT24'), 640, 400],
+    ]);
+    rig.calls.length = 0;
+    frame(rd);
+    expect(rig.calls.map(c => c[0])).toEqual(steady);
+  });
+
+  it('keeps the mode through a lost and restored context', async () => {
+    const rd = screen();
+    await rd.pixel(true);
+    frame(rd);
+    rig.canvas.dispatchEvent(new Event('webglcontextlost'));
+    rig.canvas.dispatchEvent(new Event('webglcontextrestored'));
+    rig.calls.length = 0;
+    frame(rd);
+    expect(named('renderbufferStorageMultisample')[0].slice(2)).toEqual([
+      0,
+      K('R11F_G11F_B10F'),
+      160,
+      100,
+    ]);
+    expect(named('blitFramebuffer')).toHaveLength(2);
+  });
+
+  it('does nothing when asked for the mode it is in', async () => {
+    const rd = screen();
+    frame(rd);
+    rig.calls.length = 0;
+    await rd.pixel(false);
+    expect(rig.calls).toEqual([]);
+  });
+});

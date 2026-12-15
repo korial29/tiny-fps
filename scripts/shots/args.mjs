@@ -10,6 +10,8 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
   --ref <git ref>       also render this ref (built once per commit, cached) and put the two side by side
   --out <dir>           output folder (default $SHOTS_OUT, else .shots/ at the worktree root)
   --size 800x450        picture size
+  --pixel               draw in the pixel-art mode (Renderer.pixel()); a --ref without the mode draws
+                        its classic picture, the base to compare with
   --sheet-width 800     contact sheet width
   --diff <runDir>       per camera, the % of pixels changed against an earlier run (unchanged ones: skip)
   --threshold 8         channel difference (0-255) that counts as changed
@@ -39,7 +41,7 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
   --static <dir>        serve this built folder instead of Vite's dev server
   --port <n>            port of the server (default 5199)`;
 
-const FLAGS = new Set(['help']);
+const FLAGS = new Set(['help', 'pixel']);
 
 export const parseArgs = argv => {
   const o = {};

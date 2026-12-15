@@ -1,7 +1,8 @@
 // The pixel-art mode's targets and resolve (Renderer.pixel(), its own chunk): the scene drawn at one
 // pixel to ART CSS pixels without MSAA, bloomed and graded there by the post program as the classic
 // picture is, its lines drawn over it from the G-buffer (gbuffer.ts, edges.ts), then scaled up to
-// the canvas unfiltered, each art pixel a square block.
+// the canvas unfiltered, each art pixel a square block. Its light, haze and sky are cut into bands
+// in the programs' twins (bands.ts).
 import { PIXEL } from '../programs';
 import type { Programs } from '../programs';
 import type { Offscreen } from '../targets';
@@ -9,6 +10,7 @@ import type { Resolve, Target } from '../types';
 import { createEdges } from './edges';
 import { createMarks } from './marks';
 import type { Marks } from './marks';
+import { bands } from './bands';
 import { NAMES, twin } from './gbuffer';
 import { artSize } from './size';
 
@@ -111,7 +113,7 @@ export const pixel = (
     let lines: Lines | undefined;
     T.more = on ? (w, h) => void (lines = build(gl, T, w, h)) : undefined;
     T.post(on ? upscale(gl, T, () => lines, marks) : undefined);
-    P.pix ??= [twin, NAMES];
+    P.pix ??= [(frag, def) => twin(bands(frag, def)), NAMES];
     P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));
   }
   return on ? marks.mark : undefined;

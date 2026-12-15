@@ -58,3 +58,40 @@ export const LEAF_FADE_FAR = 35;
  * full value, its saturation times TEAM_SAT.
  */
 export const TEAM_SAT = 1.5;
+
+// The light, the haze and the sky cut into bands (bands.ts), the numbers tuned on demo/pixel, the
+// look the user chose (2026-12-15); the demo reads them from here (demo/pixel/data.ts).
+
+/** Lit bands of the cel shading (the demo's `bands`), the darkest one the shadow. */
+export const BANDS = 4;
+/**
+ * Added to N·L times (bands - 1) before it is floored into a band: over 0.5 the lit bands reach
+ * further round the forms, so most of him reads lit and the cool shadow band stays a rim.
+ */
+export const BAND_LIFT = 0.7;
+/**
+ * The hue shift: the shadow band is the albedo times SHADE (cooler, a touch more saturated), the
+ * brightest band the albedo times LIGHT (warmer); the bands between blend the two. The game keeps
+ * each map's own exposure: it shifts the hue by them, each brought to a luminance of 1 (bands.ts).
+ */
+export const SHADE = [0.42, 0.45, 0.68];
+export const LIGHT = [1.12, 1.04, 0.9];
+/**
+ * How much of that hue shift the game takes, 0 to 1: its maps' ambient is blue already (the sky's
+ * H[0]), and the whole shift turned the shadows violet.
+ */
+export const HUE_SHIFT = 0.35;
+/** The demo's sky: a vertical gradient from the horizon to the zenith, cut into this many bands. */
+export const SKY_BANDS = 4;
+/**
+ * The haze in steps (bands.ts): the share of it a pixel takes rounded to a multiple of 1 / FOG_STEPS,
+ * so the far roofs fade in flat layers rather than a smooth ramp.
+ */
+export const FOG_STEPS = 6;
+/**
+ * The game's sky cut into bands, per scenery (WorldDef.scenery, none for Highline): the clear sky's
+ * gradient (SKY_RAMP, the horizon to the zenith) stepped along the root of the height, as it runs,
+ * the horizon's band the horizon's colour and the top one the zenith's. 0: none; Seraphfall's sky
+ * (seraph-sky/) is its own, round its gate, not that gradient.
+ */
+export const SKY_STEPS: Record<string, number> = { city: 8, moon: 8, beach: 8, seraph: 0 };

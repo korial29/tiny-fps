@@ -378,7 +378,10 @@ const LAZY = {
   // the foliage's and the sea's exceptions) and the foes' marks (render/pixel/gbuffer.ts, edges.ts,
   // marks.ts; +2,226 B, 2,539 B measured locally over 313 B on master, room left for CI's 300 B;
   // raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-15); before 768 B.
-  pixel: 3_072,
+  // 3,584 B: the light, the haze and the sky cut into bands in its twins (render/pixel/bands.ts;
+  // +555 B, 3,094 B measured locally over 2,539 B on master, room left for CI's 300 B; raised under
+  // 3 KB without asking, the user's rule of 2026-12-10, 2026-12-15); before 3,072 B.
+  pixel: 3_584,
 };
 
 const imports = src => [

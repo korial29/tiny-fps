@@ -52,8 +52,10 @@ export const FY_LAND = `#define FY ${FOG_LAYER}`;
 /** The haze's distance D and climb x (FOG_RISE times the height between eye and P), both bounded. */
 export const FOG_AT = `float D=min(length(P-E),${FOG_FAR}.),x=clamp(${FOG_RISE}*(P.y-E.y),-${FOG_CLIMB}.,${FOG_CLIMB}.)`;
 
-/** The colour c in the haze fc over D and x (FOG_AT), thinner in a vision and none on a glowing enemy (ht, xr). */
-export const HAZE = `mix(c,fc,1.-exp(-F.a*(1.-.6*step(1.,float(Vn)))*(1.-max(ht,xr))*D*(1.+FY*exp(${FOG_RISE}*(U-E.y))*(abs(x)<1e-3?1.-x*.5:(1.-exp(-x))/x))))`;
+/** How much of the haze fc the pixel takes (HAZE), 0 to 1, over D and x (FOG_AT): less in a vision and none on a glowing enemy (ht, xr). */
+export const HAZE_K = `1.-exp(-F.a*(1.-.6*step(1.,float(Vn)))*(1.-max(ht,xr))*D*(1.+FY*exp(${FOG_RISE}*(U-E.y))*(abs(x)<1e-3?1.-x*.5:(1.-exp(-x))/x)))`;
+/** The colour c in the haze fc (HAZE_K). */
+export const HAZE = `mix(c,fc,${HAZE_K})`;
 
 /** The vision's colour maps (VISION): xv the xenomorph's grey-blue, tv and av the Hunter's two modes, hv the one of Hv, hpal the heat palette. */
 export const VISION_HEAD = `vec3 xv(vec3 c){return dot(c,vec3(.3,.59,.11))*vec3(.55,.8,1.2);}
@@ -78,20 +80,25 @@ c=mix(hv(c),Hv==2?vec3(.15,2.,1.8)*(.7+.5*abs(dot(n,V))):Hv==1?hpal(hh):vec3(2.4
  * palms' LEAVES): PIXEL_LIGHT where the lit colour c is final, before the haze and the vision;
  * PIXEL_OUT where o is written for good. GLSL comments on their own line, harmless as they stand;
  * the mode's twins (Programs.twinOf with PIXEL) put their code there, by these same constants.
- * The sky's and the globe's early returns are not covered.
+ * The globe's early return is not covered. PIXEL_SKY, in FRAG alone: where the sky's colour gk
+ * along the view (kd) is known, before the sky's and the faded brushes' early returns use it.
  */
 export const PIXEL_LIGHT = '//PIXEL_LIGHT\n';
 export const PIXEL_OUT = '//PIXEL_OUT\n';
+export const PIXEL_SKY = '//PIXEL_SKY\n';
 
 /** The power-up's and the fury's tints over the colour c, given n and V. */
 export const GLOW = `c=mix(c,vec3(2.,.45,.03),Gp*(.55+.45*sin(T*14.)));c=mix(c,vec3(1.5,.22,.16)*(.3+dot(c,vec3(.3,.5,.2))),Fu*.22)+Fu*(.75+.25*sin(T*4.))*vec3(1.6,.12,.06)*pow(max(1.-abs(dot(n,V)),0.),2.);
 `;
 
+/** The clear sky's gradient c at the height h of the direction (clearSky()): the horizon H[4] to the zenith H[3], and the haze band over the horizon. */
+export const SKY_RAMP = `vec3 c=mix(H[4],H[3],pow(clamp(h,0.,1.),.5));
+c=mix(c,H[4]*1.08,exp(-abs(h)*7.));
+`;
+
 /** The sky's colour toward d (K1's default body), with `stars`, the GLSL of a scenery that shows them (hook('stars'), px). */
 export const clearSky = (stars: string) => `float h=d.y,k=max(dot(d,O),0.);
-vec3 c=mix(H[4],H[3],pow(clamp(h,0.,1.),.5));
-c=mix(c,H[4]*1.08,exp(-abs(h)*7.));
-${stars}return c+X*((.1+.9*clamp(H[4].g*1.2,0.,1.))*(.2*pow(k,24.)+.05*pow(k,4.))+2.*smoothstep(.9993,.9997,k));
+${SKY_RAMP}${stars}return c+X*((.1+.9*clamp(H[4].g*1.2,0.,1.))*(.2*pow(k,24.)+.05*pow(k,4.))+2.*smoothstep(.9993,.9997,k));
 `;
 
 /** The sky's colour toward d (clearSky()) with no scenery's stars: the simple program's (shader/flat.ts). */

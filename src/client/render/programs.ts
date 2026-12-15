@@ -42,7 +42,7 @@ export interface Programs {
   link: (vert: string, frag: string, names: string[]) => ReturnType<typeof linkProgram>;
   /** Makes the programs again: on creation, and on a restored context. */
   build: () => void;
-  /** The twin of `v` with the vision's code, linked the first time it is asked for. */
+  /** The twin of `v` with the vision's code (and the pixel mode's while it is on), linked the first time it is asked for. */
   sightOf: (v: Variant) => Variant;
   /** The twin of `v` with the code of the `flags` (VISION, PIXEL), linked the first time it is asked for; `v` itself for none. */
   twinOf: (v: Variant, flags: number) => Variant;
@@ -142,8 +142,11 @@ export const createPrograms = (
     }
     return w;
   };
-  /** The twin of `v` with the vision's code, linked the first time it is asked for. */
-  const sightOf = (v: Variant) => twinOf(v, VISION);
+  /**
+   * The twin of `v` with the vision's code, linked the first time it is asked for: with the pixel
+   * mode's too while it is on, the one a vision frame then draws with (VISION | PIXEL).
+   */
+  const sightOf = (v: Variant) => twinOf(v, VISION | (mask & PIXEL));
   /** Draws with `v` from now on, given what the uniforms were set to meanwhile. */
   const use = (plain: Variant) => {
     const v = twinOf(plain, mask & ~(BARE[plain.kind] ?? 0));

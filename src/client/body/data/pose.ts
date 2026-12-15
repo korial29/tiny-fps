@@ -70,10 +70,6 @@ export const HOOK_Z = 0.52;
 export const LUNGE: Vec3 = [0.02, -0.12, 0.78];
 export const JAB: Vec3 = [0.02, -0.13, 0.66];
 export const DRAWN: Vec3 = [0.26, -0.36, 0.26];
-/** A claw's rake: up over this share of its swing, across by that one; how fast the hand follows it. */
-export const RAKE_RISE = 0.2;
-export const RAKE_CROSS = 0.4;
-export const CLUTCH = 2.5;
 /** Reeling: the hands out and up, and how far they flail up and ahead. */
 export const REEL_X = 0.46;
 export const REEL_Y = 0.05;

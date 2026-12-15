@@ -99,6 +99,9 @@ export const animate = (
       r.gait.update(p, dt, floor, seat, world);
       r.fours?.update(p, dt, floor);
       r.swim?.update(p, dt);
+      if (r.swipe) {
+        kit.xeno.swipeOn(r.swipe, p, dt);
+      }
       brood.rouse?.(r, p, dt, book);
       r.dash += (+dashing(p) - r.dash) * (1 - Math.exp(-dt * DASH_RATE));
       r.since = p.shots == r.p.shots && !p.zapping ? r.since + dt : 0;

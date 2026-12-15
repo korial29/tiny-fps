@@ -82,7 +82,7 @@ export const gloves = (
         claws === 'talon'
           ? clawing(r, c, i)
           : claws
-            ? Math.min(c, RAKE)
+            ? Math.min(kit.xeno.spreadCurl(c, r.swipe), RAKE)
             : i && plasma
               ? PLASMA_FIST.curl
               : c,

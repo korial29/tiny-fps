@@ -2,7 +2,7 @@
 // own kit, the long guns and the katana in the marine's hands, and the woman's build. Each run's
 // worst violations are frozen in known.ts; a new one, or one grown worse, fails the test.
 import { group } from './format';
-import { MOVES } from './moves';
+import { MOVES, ONLY } from './moves';
 import { ROLES } from './run';
 import type { Checked, Options } from './run';
 
@@ -21,7 +21,7 @@ const NEVER: Record<string, string[]> = { xeno: ['slide', 'roll'] };
 export const MATRIX: Case[] = [
   ...Object.keys(ROLES).flatMap(role =>
     Object.keys(MOVES)
-      .filter(move => !NEVER[role]?.includes(move))
+      .filter(move => !NEVER[role]?.includes(move) && (ONLY[move]?.includes(role) ?? true))
       .map(move => ({ role, move, weapon: 'kit', build: 0 })),
   ),
   ...WIELDED.flatMap(weapon =>

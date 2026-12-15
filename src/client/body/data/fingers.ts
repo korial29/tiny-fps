@@ -66,17 +66,6 @@ export const HUNTER_HAND: Vec3 = [0.36, 0.31, 0.21];
 /** Where the back of the Hunter's right wrist faces, in the view, with the blades out: up and well over to the right. */
 export const CLAW_ROLL: Vec3 = [0.8, 0.45, -0.4];
 
-/**
- * A claw's rake in the own view, by its share of the swing: the striking hand (x out on its own
- * side, y up, z ahead, metres from the eye) raised high and out, then slashed down and across to
- * the other side, low and further out: up over the swing's first fifth, across by two fifths.
- */
-export const [RAKE_UP, RAKE_DOWN]: Vec3[] = [
-  // Wider since the user, 2026-11-28 (ampler moves): [0.38, 0.12, 0.4] and [-0.2, -0.2, 0.58] before.
-  [0.44, 0.17, 0.4],
-  [-0.28, -0.26, 0.58],
-];
-
 /** The Hunter's left hand in its guard while the blades are out (view space, mirrored): low left, ahead. */
 export const GUARD: Vec3 = [0.3, -0.24, 0.44];
 /**

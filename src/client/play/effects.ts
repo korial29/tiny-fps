@@ -215,6 +215,12 @@ const STRIKE = [-0.5, 1.5, 1.2];
 /** A blow of the fists: the eye's speed, the look's and the roll's; then the same for one taken. */
 const FIST = [-0.3, 0.3, 0.7];
 const KNOCKED = [-1.4, 1.8, 1.6];
+/**
+ * A swipe of the xenomorph's claws at its strike (the user, 2026-12-15): the eye's speed down and
+ * the roll's away from the striking side, so that the view dips and rolls after the slash across
+ * it. The look's pitch is left alone: the crosshair stays on the aim.
+ */
+const CLAW = [-0.55, 1.1];
 /** A throw: the eye's speed and the roll's, of each step of the wind-up and as it goes. */
 const HEAVE = [
   [-0.07, 0.11],
@@ -384,6 +390,11 @@ export const createEffects = (): Effects => {
     },
 
     blow(b, taken) {
+      if (!taken && (b == BLOW.CLAW_L || b == BLOW.CLAW_R)) {
+        y[1] += CLAW[0];
+        r[1] -= (b == BLOW.CLAW_R ? 1 : -1) * CLAW[1];
+        return;
+      }
       const [e, l, roll] = taken ? KNOCKED : FIST;
       const sd = b == BLOW.CROSS || b == BLOW.LUNGE ? 1 : -1;
       y[1] += e;

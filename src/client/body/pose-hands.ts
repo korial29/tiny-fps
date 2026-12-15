@@ -1,5 +1,5 @@
 import { VIEW_APART, VIEW_LOW, VIEW_NEAR } from '../clip/vault';
-import { BLOW, PUNCHES } from '../../shared/constants/health';
+import { BLOW } from '../../shared/constants/health';
 import { TAU, speedOf } from '../../shared/physics';
 import { strokeShare } from '../gait/moves';
 import { PUSH } from '../duel/own';
@@ -8,7 +8,7 @@ import { SIDE, blowOf, thrown } from '../gait/fists';
 import { frame } from '../gait/maths';
 import { curlOf } from '../gun/kinds';
 import { PLASMA_FIST } from '../gun/plasma/constants';
-import { ease, span } from '../shape/ease';
+import { ease } from '../shape/ease';
 import { add, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, axis, mul, slerp, solve, turn as spin } from '../rig';
@@ -23,8 +23,6 @@ import {
   GUARD_CURL,
   LUNGE_L,
   POKE,
-  RAKE_DOWN,
-  RAKE_UP,
   TUCK,
   counter,
 } from './fingers';
@@ -44,7 +42,6 @@ import {
   BITE_Y,
   BITE_Z,
   BRACER_DOWN,
-  CLUTCH,
   CURL,
   CURL_SPRINT,
   DASH,
@@ -82,9 +79,7 @@ import {
   PRESS_COOL,
   PRESS_IN,
   PRESS_OVER,
-  RAKE_CROSS,
   RAKE_HOOK,
-  RAKE_RISE,
   READ_CURL,
   REEL_FLAIL_Y,
   REEL_FLAIL_Z,
@@ -106,6 +101,11 @@ import { SPRINT_SWAY } from './data/aim';
 import { FIRE_KEY } from '../hunter/data/computer';
 import { DISC_CURL } from '../hunter/data/disc';
 import { kit } from '../classes/kit';
+import { RAKE_BACK as RAKE_END_T, SPREAD, VIEW_PAW } from '../xeno/swipe/data';
+
+/** The own view's swipe hands (rakeHands()), written each frame; none when no swipe plays. */
+const RAKED = [0, 0, 0, 0];
+const NO_RAKE = [0, 0, 0, 0];
 
 /** What the arms' loop reads of the pose's trunk part, and the right hand's computer key it passes on. */
 export interface HandCtx {
@@ -203,28 +203,26 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
       : blow == BLOW.LUNGE
         ? LUNGE
         : JAB;
-  // The xenomorph's claws rake (the user, 2026-11-23: a richer swipe than a punch): the
-  // striking hand flies up and out on its side, claws spread, slashes down and across the view
-  // through the strike, then comes back; the other is drawn back as a punch's. `rake`: the
-  // share of a claw's swing (-1 for none), `clutch` how much the striking hand follows it.
-  const rake =
-    st.me?.swing && strikes && (blow == BLOW.CLAW_L || blow == BLOW.CLAW_R)
-      ? 1 - st.me.swing / PUNCHES[blow].ticks
-      : -1;
-  const clutch = rake < 0 ? 0 : Math.min(1, CLUTCH * (1 - rake));
-  h = mix(
-    h,
-    rake < 0
-      ? strikes
-        ? fist
-        : DRAWN
-      : mix(
-          mix(h, RAKE_UP, ease(span(rake, 0, RAKE_RISE))),
-          RAKE_DOWN,
-          ease(span(rake, RAKE_RISE, RAKE_CROSS)),
-        ),
-    rake < 0 ? jab : clutch,
-  );
+  // The xenomorph's claws swipe as a predator's (the user, 2026-12-15, xeno/swipe/): the striking
+  // hand rises out of the view's upper corner on its side, claws spread, slashes along an arc
+  // down and across the view, the wrist flexing through it, then comes back; the other stays low
+  // ahead as a forepaw. `clutch`: the striking hand's share of the swipe, `paw` the other's.
+  // The swipe before, still coming back as the next starts (FIRE held), keeps its hand's path.
+  const sw0 = st.swipe;
+  const swipe = st.xeno && Math.min(sw0.t, sw0.was) < RAKE_END_T;
+  const raking = swipe && sd == sw0.side && sw0.t < RAKE_END_T;
+  const [flex, spread, hooked, paw] = swipe ? kit.xeno.rakeHands(sw0.t, RAKED) : NO_RAKE;
+  const clutch = raking ? 1 : 0;
+  if (raking) {
+    h = kit.xeno.rakeAt(sw0.t, h, h);
+  } else if (swipe) {
+    h = mix(h, VIEW_PAW, paw);
+    if (sd == sw0.wasSide && sw0.was < RAKE_END_T) {
+      h = kit.xeno.rakeAt(sw0.was, h, h);
+    }
+  } else {
+    h = mix(h, strikes ? fist : DRAWN, jab);
+  }
   h = mix(h, [REEL_X, REEL_Y + REEL_FLAIL_Y * flail, REEL_Z + REEL_FLAIL_Z * flail], st.w.stun);
   // A glory kill: both claws up in the view holding the prey, torn apart as the bite goes in.
   const bite = st.me?.lock ? Math.max(devour(st.me.lock), 0) : 0;
@@ -321,9 +319,10 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
   ]) {
     curl += (open - curl) * t;
   }
-  // Raking, the striking hand's claws spread wide up to the strike, then hook in as it tears
+  // Swiping, the claws spread wide up to the strike, then the striking hand's hook in as it tears
   // through.
-  curl += (RAKE_HOOK * +(rake > RAKE_CROSS) - curl) * clutch;
+  curl += (SPREAD - curl) * spread;
+  curl += (RAKE_HOOK - curl) * hooked * clutch;
   // The Hunter's blades come out of the bracer over a clenched fist (the user, 2026-11-23).
   st.curls[(sd + 1) / 2] =
     curl +
@@ -392,7 +391,7 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
     }
   }
   // The palm turns down, the back of the hand to the view, flat on a ledge or the floor;
-  // raking, it turns to face the way of the slash.
+  // raking, it turns to face the way of the slash, the wrist bent back then flexed through it.
   q.rot[arm + 2] = axis(
     Y,
     sd *
@@ -401,6 +400,9 @@ export const poseHand = (st: BodyState, c: HandCtx, sd: number) => {
         PALM_RAKE * clutch +
         st.w.swim * loop(ROLLS, st.swimPh)),
   );
+  if (raking) {
+    q.rot[arm + 2] = mul(q.rot[arm + 2], axis([0, 0, 1], -sd * flex));
+  }
   const flat = ld[4] * ld[5];
   if (flat > ON) {
     // A landing's hand flat on the floor: the palm down, the fingers along the view's way ahead.

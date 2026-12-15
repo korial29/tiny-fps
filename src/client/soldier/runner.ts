@@ -87,6 +87,7 @@ export const createRunner = (
     gait,
     fours,
     swim,
+    swipe: look?.role === ROLE.XENO ? kit.xeno.createSwiping() : undefined,
     dash: +dashing(p),
     since: 1e3,
     wind: kit.ninja.newWind(),

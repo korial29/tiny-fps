@@ -9,6 +9,7 @@ import type { Face } from '../face/expression';
 import type { Prey } from '../xeno/feast/pummel';
 import type { Fours } from '../xeno/fours';
 import type { Swim } from '../xeno/swim/swim';
+import type { Swiping } from '../xeno/swipe/swipe';
 import type { Gait, Seat } from '../gait/types';
 import type { Ease } from '../hunter/motion';
 import type { Piece } from '../ragdoll/limbs';
@@ -36,6 +37,8 @@ export interface Runner {
   fours?: Fours;
   /** The xenomorph swimming (xeno/swim/swim.ts): none for the others. */
   swim?: Swim;
+  /** The xenomorph's claw swipe's play head (xeno/swipe/swipe.ts): none for the others. */
+  swipe?: Swiping;
   /** Posed to threaten, the xenomorph of the menu's picture (menace()). */
   menace?: boolean;
   /**

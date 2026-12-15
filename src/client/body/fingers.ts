@@ -94,8 +94,6 @@ export {
   CLAW_L,
   HUNTER_HAND,
   CLAW_ROLL,
-  RAKE_UP,
-  RAKE_DOWN,
   GUARD,
   COMPUTER,
   POKE,

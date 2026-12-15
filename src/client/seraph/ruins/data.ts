@@ -49,7 +49,7 @@ export const RIB = [0.5, 0.36];
 /** How far along its rib a broken arch still stands from each jamb, at most (a share of the rib). */
 export const ARCH_REACH = 0.4;
 /** The tracery's bars: half their depth and half their width. */
-export const BAR = [0.22, 0.15];
+export const BAR = [0.22, 0.18];
 /** How far a pointed arch's radius is the bay's width: 1 an equilateral arch, 0.5 a round one. */
 export const POINT = 0.72;
 

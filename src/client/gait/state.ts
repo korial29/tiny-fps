@@ -39,6 +39,7 @@ export interface State {
   KEN: number;
   BARE: number;
   TRAIL: number;
+  GO: number;
   sp: number[];
   plant: { -readonly [K in keyof Plant]: Plant[K] };
   feet: Foot[];
@@ -118,7 +119,9 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
   const BARE = KEN + 2;
   /** After it, how far the hips trail the look (radians). */
   const TRAIL = BARE + 2;
-  const sp = new Array<number>(TRAIL + 2).fill(0);
+  /** After it, the speed the stride runs at (update.ts). */
+  const GO = TRAIL + 2;
+  const sp = new Array<number>(GO + 2).fill(0);
   const plant = { n: 0, x: 0, y: 0, z: 0, yaw: 0, side: 1 };
   const feet: Foot[] = [0, 1].map(() => ({
     x: 0,
@@ -135,6 +138,7 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
     u: 0,
     x0: 0,
     w: 0,
+    pw: 1,
     th: 0,
     tw: 1,
     fy: 0,
@@ -191,6 +195,7 @@ export const createState = (bow: number, kind: number, fidgets: boolean, own = f
     KEN,
     BARE,
     TRAIL,
+    GO,
     sp,
     plant,
     feet,

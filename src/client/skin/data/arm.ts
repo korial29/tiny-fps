@@ -46,7 +46,7 @@ export const ARM_MASS = [
  * The bony knuckle of the ulna (its styloid) on the wrist's outer back, the little finger's side,
  * as ARM_LOBES: just over the cuff, faded out before it so the palm still meets its ring.
  */
-export const ULNA_KNOB = [0.955, 0.011, 2.4, 0.4, 0.28];
+export const ULNA_KNOB = [0.955, 0.012, 2.4, 0.45, 0.5];
 /**
  * The muscles' lobes over the arm's rings (as LEG_LOBES): [height, half spread; angle, half
  * spread; growth]: the deltoid's cap swelling out and back over the joint, its front head, the
@@ -104,11 +104,11 @@ export const ARM_GROOVES = [
  * man's round [0.95, 0.035, 0.036] ring and CUFF; the user, 2026-12-15: "les poignets du xeno
  * ressemblent à des boules"): [height, centre across, centre ahead, half depth (x, the back of the
  * hand's way), half width (z, the thumb's way), bone]. Tapered from the forearm and flattened, wider
- * than deep as a wrist's bones are (WRIST_FLAT at the cuff), where the palm starts (glove.ts).
+ * than deep as a wrist's bones are (WRIST_FLAT at the cuff, 1.59), where the palm starts (glove.ts).
  */
 export const WRIST_X = [
-  [0.95, 0.222, 0, 0.0155, 0.0215, 2.6],
-  [0.925, 0.222, 0, 0.0145, 0.021, 3],
+  [0.95, 0.222, 0, 0.0165, 0.0245, 2.6],
+  [0.925, 0.222, 0, 0.016, 0.0255, 3],
 ];
 /** The cuff's width over its depth (WRIST_X's last ring), at least 1.3: no round ball. */
 export const WRIST_FLAT = WRIST_X[1][4] / WRIST_X[1][3];

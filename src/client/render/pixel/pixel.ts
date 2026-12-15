@@ -7,8 +7,8 @@ import type { Programs } from '../programs';
 import type { Offscreen } from '../targets';
 import type { Resolve, Target } from '../types';
 import { createEdges } from './edges';
-import { createFoes } from './foes';
-import type { Foes } from './foes';
+import { createMarks } from './marks';
+import type { Marks } from './marks';
 import { NAMES, twin } from './gbuffer';
 import { artSize } from './size';
 
@@ -63,7 +63,7 @@ const upscale = (
   gl: WebGL2RenderingContext,
   T: Offscreen,
   lines: () => Lines | undefined,
-  teams: Float32Array,
+  marks: ReturnType<typeof createMarks>,
 ): Resolve => {
   const edges = createEdges(gl);
   return (w, h, fx, under) => {
@@ -72,7 +72,7 @@ const upscale = (
     const { out } = T;
     const L = out && T.layers > 1 ? lines() : undefined;
     if (out && L) {
-      edges(out, L.gb, L.to, teams);
+      edges(out, L.gb, L.to, marks.teams, marks.axes);
     }
     const shown = L?.to ?? out;
     if (shown) {
@@ -85,34 +85,34 @@ const upscale = (
   };
 };
 
-/** Each renderer's foes' marks (its Offscreen's), made on the mode's first use. */
-const marks = new WeakMap<Offscreen, ReturnType<typeof createFoes>>();
+/** Each renderer's frame marks (its Offscreen's), made on the mode's first use. */
+const made = new WeakMap<Offscreen, ReturnType<typeof createMarks>>();
 
 /**
  * Turns the mode on or off: the frame's targets freed and a new set put in their place, which the
  * next frame builds at the scene's size (`low`, no MSAA, with a G-buffer) or the canvas's; the
  * resolve swapped to match, and the programs' PIXEL twins (the G-buffer's writes) used or not. A
  * restored context keeps the mode: its reset leaves `low`, `more`, the resolve and the PIXEL flag
- * as they are. Returns what marks the foes each frame while the mode is on.
+ * as they are. Returns what takes the frame's marks while the mode is on (marks.ts).
  */
 export const pixel = (
   gl: WebGL2RenderingContext,
   T: Offscreen,
   P: Programs,
   on: boolean,
-): Foes | undefined => {
-  let foes = marks.get(T);
-  if (!foes) {
-    marks.set(T, (foes = createFoes()));
+): Marks | undefined => {
+  let marks = made.get(T);
+  if (!marks) {
+    made.set(T, (marks = createMarks()));
   }
   if (on !== !!T.low) {
     T.swap().owned.forEach(free => free());
     T.low = on ? artSize : undefined;
     let lines: Lines | undefined;
     T.more = on ? (w, h) => void (lines = build(gl, T, w, h)) : undefined;
-    T.post(on ? upscale(gl, T, () => lines, foes.teams) : undefined);
+    T.post(on ? upscale(gl, T, () => lines, marks) : undefined);
     P.pix ??= [twin, NAMES];
     P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));
   }
-  return on ? foes.mark : undefined;
+  return on ? marks.mark : undefined;
 };

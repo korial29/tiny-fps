@@ -17,20 +17,31 @@ export const OUTLINE_REL = 0.06;
 export const OUTLINE_DARK = 0.35;
 export const OUTLINE_SAT = 1.4;
 /**
- * A crease (the normal turning on one surface, convex) over CREASE_MIN screens the pixel toward
- * white by CREASE_LIGHT (demo/pixel at its scale of 2), where both pixels face the eye at least
- * CREASE_FACING (the cosine): none at a rim.
+ * A crease (the normal turning on one surface, convex) over CREASE_MIN brightens the pixel by
+ * CREASE_LIGHT, its hue kept, where both pixels face the eye at least CREASE_FACING (the cosine):
+ * none at a rim. CREASE_MIN, 1 - cos 40 degrees: the armour's panels turn more, the facets of a
+ * smooth head less (demo/pixel's 0.125 lit every facet of the face, its 3 times for skin none).
  */
-export const CREASE_MIN = 0.125;
-export const CREASE_LIGHT = 0.3;
+export const CREASE_MIN = 0.23;
+export const CREASE_LIGHT = 0.35;
 export const CREASE_FACING = 0.35;
+/**
+ * Which of the two pixels on each side of a crease draws it, so it is one pixel wide and unbroken:
+ * the one that faces the eye more (a face seen at a grazing angle, the top of a box at eye height,
+ * broke it into dots), at least CREASE_FACING, the other at least CREASE_RIM. When they face it
+ * within CREASE_TIE of each other, the one CREASE_BIAS picks (n - m along it, demo/pixel's way): no
+ * pair of axis normals is square to it.
+ */
+export const CREASE_RIM = 0.1;
+export const CREASE_TIE = 0.05;
+export const CREASE_BIAS = [0.31, 1, 0.57];
 /**
  * The lines fade out with the distance, from FADE_NEAR to FADE_FAR metres, where the haze has
  * the far roofs: a line there would draw what the fog hides.
  */
 export const FADE_NEAR = 40;
 export const FADE_FAR = 120;
-/** The enemies a frame marks with their team's colour (render/pixel/foes.ts), the nearest first. */
+/** The enemies a frame marks with their team's colour (render/pixel/marks.ts), the nearest first. */
 export const FOES = 16;
 /** A foe's pixels: within FOE_REACH metres of his axis (his arms and his gun), from his feet to his head and a little over. */
 export const FOE_REACH = 0.8;

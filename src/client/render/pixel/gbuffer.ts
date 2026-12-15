@@ -45,9 +45,12 @@ ${OCT}`;
 /**
  * o1 where o is final (PIXEL_OUT): the true normal N (not the bumped one: a texture's relief draws
  * no crease), the distance, the kind. In the bodies' program a pixel inside a foe's cylinder (Fe:
- * his feet and his height) is his. The loop is bounded by Fe's size, with a break at Fn.
+ * his feet and his height) is his. The loop is bounded by Fe's size, with a break at Fn. The
+ * multiplying pass of the sea and the glass (Z 2, blend.ts) writes 0: the sea's, multiplied into
+ * what is under it, leaves nothing there for its own pass to add to (the glass writes the colour
+ * alone).
  */
-const WRITE = `{vec3 pv=normalize(E-P),pn=normalize(N);if(dot(pn,pv)<0.)pn=-pn;float pk=${KIND.MAP}.;
+const WRITE = `if(Z>1.5)o1=vec4(0);else{vec3 pv=normalize(E-P),pn=normalize(N);if(dot(pn,pv)<0.)pn=-pn;float pk=${KIND.MAP}.;
 #ifdef FLESH
 pk=${KIND.BODY}.;for(int i=0;i<${FOES};i++){if(i>=Fn)break;vec4 e=Fe[i];vec2 q=P.xz-e.xz;if(dot(q,q)<${(FOE_REACH * FOE_REACH).toFixed(2)}&&P.y>e.y-.2&&P.y<e.y+e.w)pk=${KIND.FOE}.+float(i);}
 #endif

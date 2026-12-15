@@ -305,7 +305,9 @@ describe('the gun points where the beam goes', () => {
     const knob: number[] = [];
     button(knob, 0, 0, 1, [1, 1, 1]);
     const first =
-      out.length / STRIDE - m.length / STRIDE - (knob.length + readout(15, 0, true, false, 15).length) / STRIDE;
+      out.length / STRIDE -
+      m.length / STRIDE -
+      (knob.length + readout(15, 0, true, false, 15).length) / STRIDE;
     let best = 0;
     let d = Infinity;
     for (let i = 0; i < m.length / STRIDE; i++) {

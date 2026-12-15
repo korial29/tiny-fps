@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { climb, climbed, cooled, hitPitch, shotPitch, joltOf, bodyAt, plasma, series, settle } from './pistol';
+import {
+  climb,
+  climbed,
+  cooled,
+  hitPitch,
+  shotPitch,
+  joltOf,
+  bodyAt,
+  plasma,
+  series,
+  settle,
+} from './pistol';
 import { player } from './testing';
 import { thrownBack } from '../soldier/data/animate';
 import { NADE } from '../../shared/constants/guns';

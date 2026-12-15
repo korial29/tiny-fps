@@ -81,6 +81,7 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
     layers: 1,
     low: undefined,
     out: undefined,
+    art: undefined,
     /** Deletes what build() made. */
     owned: [],
     asides: new Map<string, Targets>(),
@@ -132,8 +133,8 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
       }
     },
     swap: (to?: Targets): Targets => {
-      const { made, hdr, orb, bloom, msaa, layers, low, out, owned } = T;
-      const was = { made, hdr, orb, bloom, msaa, layers, low, out, owned };
+      const { made, hdr, orb, bloom, msaa, layers, low, out, art, owned } = T;
+      const was = { made, hdr, orb, bloom, msaa, layers, low, out, art, owned };
       // A new set draws at the canvas's size: a picture's (portrait()), whatever mode the frame is in.
       ({
         made: T.made,
@@ -144,8 +145,16 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
         layers: T.layers,
         low: T.low,
         out: T.out,
+        art: T.art,
         owned: T.owned,
-      } = to ?? { ...was, made: [0, 0], low: undefined, out: undefined, owned: [] });
+      } = to ?? {
+        ...was,
+        made: [0, 0],
+        low: undefined,
+        out: undefined,
+        art: undefined,
+        owned: [],
+      });
       return was;
     },
     post: (to?: Resolve): Resolve => {

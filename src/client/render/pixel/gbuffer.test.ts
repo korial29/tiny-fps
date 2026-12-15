@@ -117,6 +117,10 @@ describe('the PIXEL twins', () => {
         expect(f).toMatch(/o1=vec4\(oc\(pn\)/);
         // What an early return (the sea's surface) leaves: REST, no line.
         expect(f).toContain(`vec4(0,0,length(P-E),${KIND.REST})`);
+        // What glows (layers -2 and -3) is REST whatever program draws it, last: no dark line round a bolt.
+        const at = f.indexOf(`if(C.z<-1.5)pk=${KIND.REST}.;`);
+        expect(at).toBeGreaterThan(f.lastIndexOf(`pk=${KIND.BODY}.`));
+        expect(at).toBeLessThan(f.indexOf('o1=vec4(oc(pn)'));
         expect(f.match(/out vec4 o;/g)).toHaveLength(1);
         expect(f).toContain('layout(location=0) out vec4 o;');
       }

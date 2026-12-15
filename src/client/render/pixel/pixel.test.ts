@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { createEffects } from '../../play/effects';
 import { createRenderer } from '../../render';
 import { K, ROOM, hooks, resize, rig } from '../../renderer.moon.setup';
+import { FLOOR } from '../../beams/floor';
+import { FOV_DEG } from '../constants';
+import { TRACE } from './data';
 
 describe('Renderer.pixel', () => {
   hooks();
@@ -146,6 +149,19 @@ describe('Renderer.pixel', () => {
     expect(named('drawBuffers')).toEqual([]);
     expect(named('shaderSource').some(c => String(c[2]).includes('o1'))).toBe(false);
     expect(named('blitFramebuffer')).toHaveLength(2);
+  });
+
+  it('keeps what glows a scene pixel wide at least while it is on, as the classic frame was off', async () => {
+    const rd = screen();
+    frame(rd);
+    expect(FLOOR.k).toBe(0);
+    await rd.pixel(true);
+    frame(rd);
+    // Half a pixel of the 100 rows a metre off, at the game's field of view.
+    expect(FLOOR.k).toBeCloseTo((TRACE * Math.tan((FOV_DEG * Math.PI) / 360)) / 100, 9);
+    await rd.pixel(false);
+    frame(rd);
+    expect(FLOOR.k).toBe(0);
   });
 
   it('does nothing when asked for the mode it is in', async () => {

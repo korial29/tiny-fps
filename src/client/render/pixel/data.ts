@@ -133,3 +133,11 @@ export const FILL = 0.3;
 export const FILL_UP = 0.7;
 export const FILL_SIDE = 0.5;
 export const FILL_BANDS = 3;
+
+// The effects in the pixel mode (the user, 2026-12-15: crisp pixel art, hard edges, few flat levels).
+
+/**
+ * How the mode draws the effects (Targets.art): what glows at least TRACE of its pixels wide, so a
+ * bolt or a trail far off is a line, not dots (beams/floor.ts).
+ */
+export const TRACE = 1;

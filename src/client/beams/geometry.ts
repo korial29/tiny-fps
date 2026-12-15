@@ -5,6 +5,10 @@ import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { DISC_BANK } from './constants';
 import { kit } from '../classes/kit';
+import { floored } from './floor';
+
+/** A disc's least radius in the pixel mode, as a share of FLOOR's half width: one wider than a pixel has one's middle in it wherever it falls. */
+const DISC_FLOOR = 1.5;
 
 export const vert = (out: Out, p: Vec3, [r, g, b]: number[]) =>
   out.push(...p, 0, 1, 0, r, g, -2, b);
@@ -63,15 +67,18 @@ export const ribbon = (
     s = cross(d, [0, 1, 0]);
   }
   s = unit(s);
-  const [p, q, r, t] = [
-    [a, w],
-    [a, -w],
-    [b, -wb],
-    [b, wb],
-  ].map(([c, k]) => {
-    const to = unit(sub(eye, c as Vec3));
-    const wide = (k as number) * far(eye, c as Vec3, lo);
-    return (c as Vec3).map((v, i) => v + s[i] * wide + to[i] * lift) as Vec3;
+  const [p, q, r, t] = (
+    [
+      [a, w, 1],
+      [a, w, -1],
+      [b, wb, -1],
+      [b, wb, 1],
+    ] as [Vec3, number, number][]
+  ).map(([c, k, side]) => {
+    const to = unit(sub(eye, c));
+    // In the pixel mode at least one of its pixels wide (floor.ts), a tapered end too.
+    const wide = side * floored(k * far(eye, c, lo), eye, c);
+    return c.map((v, i) => v + s[i] * wide + to[i] * lift) as Vec3;
   });
   for (const v of [p, q, r, p, r, t]) {
     vert(out, v, rgb);
@@ -92,7 +99,8 @@ export const disc = (
   const to = sub(c, eye);
   const s = unit(cross(to, [0, 1, 0]));
   const u = unit(cross(s, to));
-  const k = r * far(eye, c, lo);
+  // In the pixel mode at least DISC_FLOOR of its pixels across (floor.ts): a spark or a ball far off.
+  const k = floored(r * far(eye, c, lo), eye, c, DISC_FLOOR);
   const l = unit(to).map((v, i) => c[i] - v * lift) as Vec3;
   const rim = (i: number): Vec3 => {
     const [x, y] = [Math.cos((i * 2 * Math.PI) / n) * k, Math.sin((i * 2 * Math.PI) / n) * k];

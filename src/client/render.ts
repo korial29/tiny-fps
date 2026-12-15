@@ -16,6 +16,7 @@ import type { World } from '../shared/world';
 import { STRIDE, basis } from './mesh';
 import { JOINT as J } from './rig';
 import { beams } from './render/lights';
+import { FLOOR } from './beams/floor';
 import { mouths, rooms, vista } from '../shared/station';
 import type { Vec3 } from './mesh';
 import { GRIN } from './soldier/data/runner';
@@ -158,6 +159,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       }
       const tan = Math.tan(((FOV_DEG + fx.fov) * Math.PI) / 360);
       vp = viewProj(eye, yaw, pitch, w / h, fx.roll, tan);
+      // What glows a pixel mode's pixel wide at least (beams/floor.ts): half of one, a metre off.
+      FLOOR.k = T.art ? (T.art.trace * tan) / h : 0;
       // How far the eye is under the sea's sheet (the map's water, drawn a LIFT over it), over a hand's breadth.
       const under =
         world.def.water === undefined

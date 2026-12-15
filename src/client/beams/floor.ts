@@ -1,0 +1,15 @@
+// The least size of what glows (ribbons and discs, geometry.ts) in the pixel mode, where the scene
+// is drawn without MSAA at a pixel to ART CSS pixels (render/pixel/): a bolt or a trail thinner than
+// one of its pixels fell between their middles and was drawn as dots, or not at all. No DOM, no GL.
+import type { Vec3 } from '../mesh';
+
+/**
+ * `k`: the half width a ribbon keeps at least, as a share of its distance from the eye (metres a
+ * metre): half of Art.trace scene pixels there, set by Renderer.frame() each frame; 0 off the
+ * pixel mode, where nothing changes.
+ */
+export const FLOOR = { k: 0 };
+
+/** The half width (or radius) `w` (>= 0) of a glow at `c` seen from `eye`, at least `s` times FLOOR's there. */
+export const floored = (w: number, eye: Vec3, c: Vec3, s = 1) =>
+  FLOOR.k ? Math.max(w, FLOOR.k * s * Math.hypot(c[0] - eye[0], c[1] - eye[1], c[2] - eye[2])) : w;

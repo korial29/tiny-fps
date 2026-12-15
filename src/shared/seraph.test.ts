@@ -10,6 +10,7 @@ import { MAPS } from './maps';
 import { navOf, path } from './nav';
 import { move, spawn } from './physics';
 import { fills, LINE_FILLS } from './seraph/fill';
+import { WALLS } from './seraph/ruins';
 import { KEY as MAP_KEY, LAYOUT, LEVEL, MID, RIVER, SERAPH, WING, ZED } from './seraph';
 import { TEX } from './types';
 import { build } from './world';
@@ -63,8 +64,9 @@ describe('SERAPHFALL', () => {
   it('has brushes with min below max, known textures and tints the palette holds', () => {
     expect(brushes.length).toBeGreaterThan(60);
     // 497 since the walls run along took steps under their drawn vanes and blades (seraph/raise.ts)
-    // (the user, 2026-12-11: collision under the drawn wall vanes).
-    expect(brushes.length).toBeLessThan(520);
+    // (the user, 2026-12-11: collision under the drawn wall vanes); 525 with the choir's ruins round
+    // the camps (seraph/ruins.ts, the user, 2026-12-15).
+    expect(brushes.length).toBeLessThan(540);
     const tex: number[] = Object.values(TEX);
     for (const [i, b] of brushes.entries()) {
       for (let a = 0; a < 3; a++) {
@@ -218,10 +220,16 @@ describe('SERAPHFALL, symmetry', () => {
     }
     expect(Math.min(...brushes.map(b => b.min[2]))).toBe(0);
     expect(Math.max(...brushes.map(b => b.max[2]))).toBe(ZED);
-    // The body ends at the wing tip; only Hell's crust goes on under it to the wall.
+    // The body ends at the wing tip; only Hell's crust goes on under it to the wall, and the ruins'
+    // back wall on the perch's rim (seraph/ruins.ts).
     expect(Math.max(...solid.filter(b => b.max[1] > LEVEL.crust).map(b => b.max[2]))).toBe(
-      WING.tip,
+      WALLS.back.z[1],
     );
+    expect(
+      Math.max(
+        ...solid.filter(b => b.max[1] > LEVEL.crust && b.max[1] <= LEVEL.perch).map(b => b.max[2]),
+      ),
+    ).toBe(WING.tip);
   });
 
   it('mirrors the bases, the spawns, the racks, the packs and the fires, the blue spawns facing back', () => {

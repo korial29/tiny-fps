@@ -5,9 +5,10 @@ import { COUNT, sculpture } from './index';
 
 /**
  * The map's own scenery may have this many vertices at most (docs/SERAPH.md "Visuals"): 400 000
- * (the user, 2026-12-01), plus 15 000 proposed for Hell's crust, stair and islets (2026-12-06).
+ * (the user, 2026-12-01), plus 15 000 proposed for Hell's crust, stair and islets (2026-12-06),
+ * plus 55 000 proposed for the choir's ruins round the camps (66 342 for both, 2026-12-15).
  */
-const BUDGET = 415_000;
+const BUDGET = 470_000;
 
 test('the sculpture holds its budget of vertices, every family counted', () => {
   const g = sculpture();

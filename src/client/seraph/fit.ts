@@ -10,6 +10,7 @@ import { arc, crest } from './halo';
 import { basin, rim } from './heart';
 import { crag, crust, islet } from './hell';
 import { perch } from './perch';
+import { ruin, ruinFaces } from './ruins/ruin';
 import { bone, lintel, rib } from './rib';
 import { skull } from './skull';
 import { LEDGE } from './data';
@@ -77,6 +78,8 @@ export const touched = (p: Piece): Face[] => {
     case 'crag':
       // A block of rock down to the crust: its tread and its two flanks, which a runner on the crust walks along.
       return [{ a: 1, s: 1 }, ...flanks(p.along == 'x' ? 2 : 0)];
+    case 'ruin':
+      return ruinFaces(p);
     default:
       return tall(p) ? WALL : FLOOR;
   }
@@ -112,6 +115,8 @@ export const sculpt = (o: number[], p: Piece, veil = o) => {
       return crag(o, p);
     case 'islet':
       return islet(o, p);
+    case 'ruin':
+      return ruin(o, p);
     case 'link':
       if (tall(p)) {
         return curtain(o, p);

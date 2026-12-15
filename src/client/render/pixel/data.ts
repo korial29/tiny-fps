@@ -113,3 +113,14 @@ export const FOG_STEPS = 6;
  * round its gate, not that gradient.
  */
 export const SKY_STEPS: Record<string, number> = { city: 16, moon: 16, beach: 16, seraph: 0 };
+/**
+ * The runners' fill light (bands.ts, the bodies' program alone; the user, 2026-12-15: a runner seen
+ * against the sun read as one flat tone): a soft key from the camera's side, raised by FILL_UP and
+ * set off to its right by FILL_SIDE, so its terminator crosses the body seen from the camera and
+ * the shadow side reads in FILL_BANDS planes. FILL of the sun's light at most, and only where the
+ * sun's band leaves room (none in the top band): the sunlit side stays the lit one.
+ */
+export const FILL = 0.3;
+export const FILL_UP = 0.7;
+export const FILL_SIDE = 0.5;
+export const FILL_BANDS = 3;

@@ -6,8 +6,8 @@ import { FLAT_PIECES } from '../shader/flat';
 import { flatFrag } from '../detail/flat';
 import { LEAVES } from '../../palms/leaves';
 import highline from '../../highline/highline';
-import { BANDS, FOG_STEPS, SKY_STEPS } from './data';
-import { ambient, band, bands, fogStep, hue, skyOf, skyStep, wallHeight } from './bands';
+import { BANDS, FILL, FILL_BANDS, FOG_STEPS, SKY_STEPS } from './data';
+import { ambient, band, bands, fill, fogStep, hue, skyOf, skyStep, wallHeight } from './bands';
 import { twin } from './gbuffer';
 
 describe('the bands', () => {
@@ -48,6 +48,18 @@ describe('the bands', () => {
     expect(ambient(1, 1)).toBeGreaterThan(1);
     // A wall's normal tilted a little stays in its plane: no stripe.
     expect(ambient(1, 0.2)).toBe(ambient(1, -0.2));
+  });
+
+  it('fills the shadow side of a runner in planes, weaker than the sun, none in the top band', () => {
+    const seen = new Set<number>();
+    for (let f = -0.5; f <= 1; f += 0.01) {
+      seen.add(fill(f, 0));
+    }
+    expect(seen.size).toBe(FILL_BANDS);
+    expect(Math.max(...seen)).toBe(FILL);
+    expect(FILL).toBeLessThan(band(0.1));
+    expect(fill(1, 1)).toBe(0);
+    expect(fill(1, band(0.5))).toBeLessThan(fill(1, 0));
   });
 
   it('steps the haze and the sky', () => {
@@ -103,6 +115,10 @@ describe('the bands in the twins', () => {
       expect(() => twin(b)).not.toThrow();
     }
     expect(bands(sources[0], MAPS.seraphfall)).not.toContain('pxq(kd)');
+    // The runners' fill: under FLESH, the bodies' program alone.
+    const b = bands(sources[0], MAPS.highline);
+    expect(b).toMatch(/#ifdef FLESH\n\{vec3 fd=normalize\(V/);
+    expect(bands(LEAVES, MAPS.highline)).toContain('#ifdef FLESH\n{vec3 fd');
   });
 
   it('leaves the classic shaders as they were, the seams comments', () => {

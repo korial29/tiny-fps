@@ -25,6 +25,10 @@ import {
   BANDS,
   BAND_LIFT,
   BAND_SHADOW,
+  FILL,
+  FILL_BANDS,
+  FILL_SIDE,
+  FILL_UP,
   FOG_STEPS,
   HUE_SHIFT,
   SKY_STEPS,
@@ -98,12 +102,29 @@ float pxq(vec3 d){float a=dot(Fh,Fh)>.25?dot(d,Fh):length(d.xz),h=a>1e-3?d.y*inv
 }`;
 
 /**
+ * The runners' fill (FLESH, the bodies' program; FILL_*): a key from the camera (V) raised and set
+ * to its right (Fh turned), on the true normal, in FILL_BANDS steps, FILL of the sun's colour,
+ * fading out as the sun's band rises. A light from the eye rather than a rim: a rim lights only the
+ * silhouette's edge, a pixel or two at this size, which the outline takes already; a key from the
+ * camera's side turns the shadow side into planes, as the demo's marine.
+ */
+const FILL_LIGHT = `#ifdef FLESH
+{vec3 fd=normalize(V+vec3(0,${f(FILL_UP)},0)+${f(FILL_SIDE)}*vec3(-Fh.z,0,Fh.x));lq+=y*X*${f(FILL)}*(1.-pt)*min(floor(max(dot(n,fd),0.)*${FILL_BANDS}.),${FILL_BANDS - 1}.)/${FILL_BANDS - 1}.;}
+#endif
+`;
+
+/** The fill's share (FILL_LIGHT) on a normal facing it by `f` (0 to 1), in the sun's band t. */
+export const fill = (f: number, t: number) =>
+  (FILL * (1 - t) * Math.min(Math.floor(Math.max(f, 0) * FILL_BANDS), FILL_BANDS - 1)) /
+  (FILL_BANDS - 1);
+
+/**
  * At PIXEL_LIGHT: the sun's band pt from the true normal n and the shadow sv; the sun's term su of
  * l (y, X, sd, sw on skin by kb) scaled to it;  and the rest stepped by ambient(); c scaled by the eased new
  * light, tinted, over the old. A glow (g) keeps its colour.
  */
 const LIGHT_BANDS = `{float pn=max(dot(n,O),0.)*sv,pt=pxb(pn);vec3 su=y*X*mix(vec3(sd),sw,kb)*sv,la=(l-su)*pxa(n.y),lq=la*(${f(BAND_SHADOW)}+${f(1 - BAND_SHADOW)}*pt)+su*min(pt/max(pn,1e-4),4.);
-c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
+${FILL_LIGHT}c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
 `;
 
 /** At PIXEL_OUT: the haze's share in steps, but on the multiplying pass (Z 2), whose o is no colour. */

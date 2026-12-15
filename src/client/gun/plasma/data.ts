@@ -225,15 +225,17 @@ export const SEAMS = { fs: [0.1425, 0.1995], w: 0.00035 };
 
 /**
  * The chrome (the user, 2026-12-15: a scratched chrome grey instead of the violet): its grey facing
- * down and facing up, polished; and the grip's darker gunmetal, so the hand's hold reads apart.
+ * down, on its sides (warmer: see paint.ts) and facing up, polished; and the grip's darker gunmetal, so the hand's hold reads apart.
  */
 export const CHROME = [
-  [0.2, 0.205, 0.22],
-  [0.78, 0.8, 0.84],
+  [0.15, 0.147, 0.14],
+  [0.44, 0.41, 0.37],
+  [0.52, 0.525, 0.53],
 ];
 export const GUNMETAL = [
-  [0.07, 0.072, 0.08],
-  [0.34, 0.35, 0.38],
+  [0.06, 0.06, 0.058],
+  [0.22, 0.2, 0.18],
+  [0.3, 0.305, 0.31],
 ];
 /**
  * Its scratches (scratches.ts), near: how many, their lengths and widths (metres, at least a
@@ -242,14 +244,51 @@ export const GUNMETAL = [
  * (the faces under the gun go bare), and the seed.
  */
 export const SCRATCH = {
-  n: 240,
-  l: [0.005, 0.014],
-  w: [0.0006, 0.0009],
+  n: 200,
+  l: [0.004, 0.012],
+  w: [0.00045, 0.0007],
   lift: 0.00012,
-  pale: 0.4,
+  pale: 0.8,
   light: [0.95, 0.96, 1],
-  dark: [0.1, 0.1, 0.11],
+  dark: [0.36, 0.365, 0.38],
   least: 4e-6,
   down: -0.25,
   seed: 51,
 };
+
+/**
+ * The back of the body (the user, 2026-12-15: details on the back), near; AXIS frame. Its end cap
+ * on the receiver's rear face: a frame standing `out` behind the face between the rings `frame`
+ * in from its edge (outer foot, outer top, inner top, inner foot), round a dark plate sunk back
+ * to `sunk` behind the face.
+ */
+export const END_CAP = { frame: [0.0034, 0.0046, 0.0086, 0.0096], out: 0.0012, sunk: 0.0003 };
+/** The lit status strip across the plate: its bars' count, width, height, gap and height up the plate. */
+export const END_STRIP = { n: 3, w: 0.0062, h: 0.0016, gap: 0.0018, y: 0.0095 };
+/** The port under it: up the plate, its glow's radius, its chrome ring's outer radius and how far it stands out. */
+export const END_PORT = { y: -0.007, r: 0.0026, ring: 0.0042, out: 0.0008 };
+/** The screws in the frame's top corners, across and up. */
+export const END_SCREWS: [number, number][] = [
+  [0.0335, 0.0112],
+  [-0.0335, 0.0112],
+];
+/**
+ * The heat-sink fins on the lower bevel of each flank, behind the hand: where along, from and to
+ * across the bevel (0 its top, 1 its foot), how far out, their thickness and their chamfer.
+ */
+export const HEAT_FINS = {
+  fs: [-0.0505, -0.0465, -0.0425],
+  u: [0.12, 0.62],
+  h: 0.0018,
+  t: 0.0011,
+  bevel: 0.0005,
+};
+/** The rear sight on the deck's back edge: its two ears' side view (forward, up) and their inner and outer x. */
+export const NOTCH: [number, number][] = [
+  [-0.0535, 0.0258],
+  [-0.0535, 0.0282],
+  [-0.0525, 0.0292],
+  [-0.0495, 0.0292],
+  [-0.0482, 0.0258],
+];
+export const NOTCH_X = [0.0024, 0.0072];

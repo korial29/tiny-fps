@@ -10,9 +10,9 @@ import { glow } from '../paint';
 import { face, prism } from './prism';
 import { BLOCK, HOUSING_W, LEDS, PANEL, PILLS, RECEIVER, SCREW, SEAMS, VENTS } from './data';
 
-/** Dark violet, plain lit: the slots, the seams, the pills' collars; and the screws' grey violet. */
+/** Dark violet, plain lit: the slots, the seams, the pills' collars; and the screws' grey (on the chrome, 2026-12-15). */
 const dark: Paint = () => [0.025, 0.012, -1, 0.05];
-const screw: Paint = (_, n) => [0.16 + 0.12 * n[1], 0.12 + 0.1 * n[1], -1, 0.24 + 0.14 * n[1]];
+const screw: Paint = (_, n) => [0.3 + 0.2 * n[1], 0.31 + 0.2 * n[1], -1, 0.33 + 0.2 * n[1]];
 
 /** An outline of `n` points round (x, z) on the level `y`: `a` across, `b` along; a pill (its ends round, `b` their radius) when `a` > `b`. */
 const round = (x: number, y: number, z: number, a: number, b: number, n: number) =>

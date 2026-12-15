@@ -2,7 +2,7 @@
 // (helmet/scratches.ts): short thin strokes a hair over its faces, at random but the same every
 // time, pale where they catch the light and dark in the metal.
 import type { Vec3 } from '../../mesh';
-import { SHINE, STRIDE, cross, dot, sub } from '../../mesh';
+import { GILT, STRIDE, cross, dot, sub } from '../../mesh';
 import { rng } from '../../../shared/maths/rng';
 import { face } from './prism';
 import { SCRATCH } from './data';
@@ -16,7 +16,7 @@ const along = (a: Vec3, d: Vec3, k: number): Vec3 => [
 
 /** Whether the vertex at `i` of `out` is the chrome's: polished, and grey (red as blue). */
 const chrome = (out: number[], i: number) =>
-  out[i + 8] === SHINE && Math.abs(out[i + 6] - out[i + 9]) < 0.04 && out[i + 6] > 0.05;
+  out[i + 8] === GILT && Math.abs(out[i + 6] - out[i + 9]) < 0.04 && out[i + 6] > 0.05;
 
 /**
  * Appends SCRATCH.n strokes over the chrome triangles of `out` from `from` on, each picked by its

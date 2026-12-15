@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MUZZLE, gun } from './sidearm';
 import { AXIS, SCREEN } from './plasma/body';
 import { AXIS_AT } from './plasma/data';
-import { SHINE, dot, sub, unit } from '../mesh';
+import { GILT, SHINE, dot, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { near, verts } from './testing';
 
@@ -16,8 +16,9 @@ describe('the gun model', () => {
     // hull's own line (the user, 2026-12-06); 5100 until the body after a reference picture, its
     // deck's panel, rod, sight, fins and wheels (the user, 2026-12-15); 6600 until its small
     // details, the lit pills, status lights, vents, screws and seams (the user, 2026-12-15); 7400
-    // until the chrome's scratches (the user, 2026-12-15).
-    expect(near.length).toBeLessThan(8600);
+    // until the chrome's scratches (the user, 2026-12-15); 8600 until the details on its back, the
+    // end cap, its plate, strip and port, the heat-sink fins and the rear sight (2026-12-15).
+    expect(near.length).toBeLessThan(9800);
     expect(near.length % 3).toBe(0);
     expect(far.length).toBeGreaterThan(300);
     expect(far.length).toBeLessThan(near.length * 0.5);
@@ -78,7 +79,7 @@ describe('the gun model', () => {
   it('is chrome grey metal with cyan glow: unlit parts above 1 for the bloom, lit parts below it', () => {
     const glow = near.filter(v => v.layer == -2);
     // Polished, or satin (the slim hull under the gun and its groove, the user, 2026-12-06).
-    const metal = near.filter(v => v.layer == SHINE || v.layer == -1);
+    const metal = near.filter(v => v.layer == SHINE || v.layer == GILT || v.layer == -1);
     expect(glow.length).toBeGreaterThan(60);
     expect(metal.length + glow.length).toBe(near.length);
     for (const v of glow) {
@@ -90,9 +91,10 @@ describe('the gun model', () => {
     for (const v of metal) {
       expect(Math.max(...v.c)).toBeLessThanOrEqual(1);
     }
-    // Most of the metal is chrome grey (the user, 2026-12-15): red, green and blue within a few
-    // hundredths; and polished, lit from dark facing down to bright facing up.
-    const grey = metal.filter(v => Math.max(...v.c) - Math.min(...v.c) < 0.06);
+    // Most of the metal is chrome grey (the user, 2026-12-15), no longer violet: its blue not over
+    // its red (its sides a little warm, to read grey under the sky's blue); and polished, lit from
+    // dark facing down to bright facing up.
+    const grey = metal.filter(v => v.c[2] <= v.c[0] + 0.02 && Math.abs(v.c[1] - v.c[0]) < 0.08);
     expect(grey.length).toBeGreaterThan(metal.length * 0.7);
     const reds = metal.map(v => v.c[0]);
     expect(Math.max(...reds) - Math.min(...reds)).toBeGreaterThan(0.5);
@@ -132,7 +134,7 @@ describe('the gun model', () => {
     const deck = near.filter(v => -v.p[2] > 0.06 && -v.p[2] < 0.12 && Math.abs(v.p[0]) < 0.02);
     // The block's top over the deck at the same place along the axis (it falls 7.4 mm a decimetre).
     const top = (v: typeof near) =>
-      Math.max(...v.filter(x => x.layer == SHINE).map(x => dot(sub(x.p, AXIS_AT), AXIS[1])));
+      Math.max(...v.filter(x => x.layer == GILT).map(x => dot(sub(x.p, AXIS_AT), AXIS[1])));
     expect(top(block)).toBeGreaterThan(top(deck) + 0.006);
     // The sight's two prongs: metal above the block's top on both sides of the middle, none in it.
     const prongs = block.filter(x => dot(sub(x.p, AXIS_AT), AXIS[1]) > 0.04);

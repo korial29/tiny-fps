@@ -12,7 +12,9 @@ import { chromed } from './paint';
 
 import { flanks } from './flank';
 import { greebles } from './greebles';
-import { face, prism, repaint } from './prism';
+import { face, repaint } from './prism';
+import { P, across, along, whole } from './section';
+import { rear } from './rear';
 import {
   AXIS_AT,
   AXIS_DROP,
@@ -45,48 +47,9 @@ export const AXIS: Vec3[] = [
   [0, Math.cos(A), -Math.sin(A)],
   [0, -Math.sin(A), -Math.cos(A)],
 ];
-/** A point of the AXIS frame `x` right, `y` up, `f` forward, in the frame (z back). */
-const P = (x: number, y: number, f: number): Vec3 => [x, y, -f];
 /** A point of the AXIS frame in model space. */
 const model = ([x, y, z]: Vec3): Vec3 =>
   [0, 1, 2].map(i => AXIS_AT[i] + AXIS[0][i] * x + AXIS[1][i] * y - AXIS[2][i] * z) as Vec3;
-
-/** A whole section from its right half (top middle round to foot middle), mirrored to the left. */
-const whole = (half: [number, number][]): [number, number][] => [
-  ...half,
-  ...half
-    .slice(1, -1)
-    .reverse()
-    .map(([x, y]): [number, number] => [-x, y]),
-];
-/** The section `s` pulled in by `d` on each axis toward its middle (`c`): a chamfer's ring. */
-const inset = (s: [number, number][], d: number, c = [0, 0]) =>
-  s.map(([a, b]): [number, number] => [a - d * Math.sign(a - c[0]), b - d * Math.sign(b - c[1])]);
-/** The prism of the section `s` (across, up) through the stations [forward, inset]. */
-const along = (
-  out: number[],
-  s: [number, number][],
-  st: number[][],
-  paint: Paint,
-  caps?: boolean[],
-) =>
-  prism(
-    out,
-    st.map(([f, d]) => inset(s, d).map(([x, y]) => P(x, y, f))),
-    i => P(0, 0, st[i][0]),
-    paint,
-    caps,
-  );
-/** The prism of the side view `s` (forward, up) through the stations [across, inset]. */
-const across = (out: number[], s: [number, number][], st: number[][], paint: Paint) => {
-  const c = [0, 1].map(k => s.reduce((m, p) => m + p[k] / s.length, 0));
-  prism(
-    out,
-    st.map(([x, d]) => inset(s, d, c).map(([f, y]) => P(x, y, f))),
-    i => P(st[i][0], c[1], c[0]),
-    paint,
-  );
-};
 
 /** The screen's face on its housing: its middle (forward, up) and how far it leans up from straight back. */
 /** The housing's side view where it stands: HOUSING_SCALE of its drawing about its face's foot, HOUSING_SHIFT forward and up. */
@@ -276,5 +239,8 @@ export const body = (out: number[], lod: number) => {
     }
   }
   flanks(v, lod);
+  if (lod) {
+    rear(v);
+  }
   place(out, v, AXIS_AT, AXIS, [0, 0, 0], 1);
 };

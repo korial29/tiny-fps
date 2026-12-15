@@ -1,16 +1,16 @@
 // The gun displays: the digits, the counter, the LCD, the scope and the smoke.
 import { CHARGE_MAX, NADE_MAX } from '../../shared/constants/guns';
-import { TAU } from '../../shared/physics';
 import { glow as lit, tri } from '../flag/flag';
-import { place, unit } from '../mesh';
+import { cross, dot, place, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import type { Out } from '../verts';
 import { WINDOW } from './pistol';
-import { sgn, tube } from './loft';
+import { tube } from './loft';
 import { DARK } from './paint';
 import { axisY } from './railgun';
 import { HOUSING_BACK, HOUSING_FOOT, HOUSING_SLOPE } from './rifle';
-import { BACK, BACK_N, FACE } from './sidearm';
+import { BACK, BACK_N } from './sidearm';
+import { SCREEN } from './plasma/body';
 import {
   DGAP,
   DH,
@@ -34,13 +34,20 @@ import {
   S0,
   S1,
   SMOKE,
-  TRACKS,
+  BIG,
+  BIG_AT,
+  FRAME,
+  GAUGE,
+  HEADER,
+  SLANT,
+  SMALL,
+  SMALL_AT,
   WORLD,
 } from './data/display';
 import { SHOTS, GLYPHS } from '../hunter/data/computer';
 
 // The names importers take from here.
-export { DIGITS, LOW_RED, LOW_SHOTS, TRACKS } from './data/display';
+export { DIGITS, LOW_RED, LOW_SHOTS } from './data/display';
 
 /** The rectangle of each segment in a digit `w` wide, `h` tall, its segments `t` thick: across and up from its bottom left corner. */
 export const segments = (
@@ -57,41 +64,96 @@ export const segments = (
   g: [0, (h - t) / 2, w, (h + t) / 2],
 });
 const SEGMENTS = segments(DW, DH, DT);
-/**
- * The counter on the gun's glossy black cut, in the middle of its outline (the user, 2026-11-09: no
- * screen or support of its own, the frame round and near the edge): the digits' middle up the face
- * from BACK, the half height the charge gauge counts from, the digits' scale.
- */
-const [SM, SHH, DK] = [FACE[0], 0.0163, 1];
-/** The digits' foot, so that they are in the middle of the screen; the charge gauge, a thin bar under them up the back face: where it starts and ends, and the gap between its cells. */
-const DY = SM - (DH * DK) / 2;
-const [GFROM, GTO, GGAP] = [SM - SHH + 0.0008, DY - 0.0004, 0.0012];
+/** The gap between the charge gauge's cells. */
+const GGAP = 0.0012;
 const readouts = new Map<number, number[]>();
 
-export const readout = (ammo: number, level = 0, shown = true, glyphs = false): number[] => {
+/** A seven-segment number `text` on a face, its right edge at `x1`, its foot at `y0`, of digits `w` by `h` with segments `t` thick: each segment a bar with pointed ends, leaning SLANT forward. */
+const number = (
+  put: (a: Vec3, b: Vec3, c: Vec3, rgb: number[]) => void,
+  p: (a: number, b: number) => Vec3,
+  text: string,
+  x1: number,
+  y0: number,
+  [w, h, t, gap]: number[],
+  rgb: number[],
+) =>
+  [...text].forEach((ch, i) => {
+    const x0 = x1 - (text.length - i) * w - (text.length - 1 - i) * gap;
+    const q = (x: number, y: number) => p(x0 + x + (y - h / 2) * SLANT, y0 + y);
+    const [l, r, m, top, foot] = [t / 2, w - t / 2, h / 2, h - t / 2, t / 2];
+    const g = t * 0.22;
+    for (const seg of DIGITS[+ch]) {
+      // Its middle line, from (u0, v0) to (u1, v1).
+      const [u0, v0, u1, v1] = {
+        a: [l, top, r, top],
+        b: [r, m, r, top],
+        c: [r, foot, r, m],
+        d: [l, foot, r, foot],
+        e: [l, foot, l, m],
+        f: [l, m, l, top],
+        g: [l, m, r, m],
+      }[seg as 'a']!;
+      const L = Math.hypot(u1 - u0, v1 - v0);
+      const [du, dv] = [(u1 - u0) / L, (v1 - v0) / L];
+      const [nu, nv] = [-dv * l, du * l];
+      const at = (k: number, s: number) => q(u0 + du * k + nu * s, v0 + dv * k + nv * s);
+      const hex = [at(g, 0), at(g + l, -1), at(L - g - l, -1), at(L - g, 0), at(L - g - l, 1), at(g + l, 1)];
+      for (const k of [1, 2, 3, 4]) {
+        put(hex[0], hex[k], hex[k + 1], rgb);
+      }
+    }
+  });
+
+/**
+ * The counter on the gun's screen (the user, 2026-12-15: after a reference picture): the shots in
+ * the battery in big digits, the `spare` shots under them in small ones on the right, a thin lit
+ * header bar along its top, a thin frame round it, the charge gauge's cells low on the left; cyan,
+ * red at LOW_SHOTS or fewer. The plasma pistol's screen is SCREEN (plasma/body.ts); the Hunter's
+ * (`glyphs`) is his pistol's back face through BACK, where his signs count his shots.
+ */
+export const readout = (
+  ammo: number,
+  level = 0,
+  shown = true,
+  glyphs = false,
+  spare?: number,
+): number[] => {
   const n = Math.min(Math.max(Math.floor(ammo), 0), 99);
-  const key = ((n * 8 + Math.min(Math.max(level, 0), CHARGE_MAX)) * 2 + +shown) * 2 + +glyphs;
+  const r = glyphs || spare === undefined ? -1 : Math.min(Math.max(Math.floor(spare), 0), 999);
+  const key =
+    (((n * 8 + Math.min(Math.max(level, 0), CHARGE_MAX)) * 2 + +shown) * 2 + +glyphs) * 1001 + r + 1;
   let out = readouts.get(key);
   if (!out) {
     const v: number[] = (out = []);
-    // The back face's axes: up its slope and out of it, from BACK.
-    const slope: Vec3 = [0, BACK_N[2], -BACK_N[1]];
-    const N = BACK_N;
-    const at = (a: number, b: number, k: number): Vec3 => [
-      BACK[0] + a,
-      BACK[1] + slope[1] * b + N[1] * k,
-      BACK[2] + slope[2] * b + N[2] * k,
-    ];
+    // The face's axes: right, up it and out of it, from its middle (the Hunter's: from BACK).
+    const [O, up, N]: Vec3[] = glyphs
+      ? [BACK, [0, BACK_N[2], -BACK_N[1]], BACK_N]
+      : [SCREEN.at, SCREEN.up, SCREEN.n];
+    const at = (a: number, b: number, k: number): Vec3 =>
+      [0, 1, 2].map(i => O[i] + (i ? 0 : a) + up[i] * b + N[i] * k) as Vec3;
+    /** A triangle on the face, wound to face out of it. */
+    const put = (a: Vec3, b: Vec3, c: Vec3, rgb: number[]) =>
+      dot(cross(sub(b, a), sub(c, a)), N) < 0 ? tri(v, a, c, b, rgb) : tri(v, a, b, c, rgb);
+    /** A quad on the face, `k` out of it. */
+    const quad = (q: number[][], k: number, rgb: number[]) => {
+      const [a, b, c, d] = q.map(([x, y]) => at(x, y, k));
+      put(a, b, c, rgb);
+      put(a, c, d, rgb);
+    };
     // The Hunter's signs glow his ember, as his wrist computer's.
     const rgb = glyphs ? [1, 0.22, 0.06] : n > LOW_SHOTS ? [0.25, 0.9, 1] : LOW_RED;
     /** The gauge's cells, the lit ones or the dim ones, while it charges. */
     const gauge = (on: boolean) => {
-      const w = ((2 * DW + DGAP) * DK - (CHARGE_MAX - 1) * GGAP) / CHARGE_MAX;
+      // The Hunter's lies in his screen's window, under his signs; the plasma pistol's low on the left.
+      const [x0, x1, g0, g1] = glyphs
+        ? [-DW - DGAP / 2, DW + DGAP / 2, WINDOW[2] - 0.0145, WINDOW[2] - 0.0115]
+        : GAUGE;
+      const w = (x1 - x0 - (CHARGE_MAX - 1) * GGAP) / CHARGE_MAX;
       for (let c = 0; level > 0 && c < CHARGE_MAX; c++) {
         if (c < level === on) {
-          const x = (-DW - DGAP / 2) * DK + c * (w + GGAP);
-          const p = (a: number, b: number) => at(a, b, 0.0027);
-          const rgb = !on
+          const x = x0 + c * (w + GGAP);
+          const tone = !on
             ? glyphs
               ? [0.12, 0.03, 0.01]
               : [0.04, 0.12, 0.16]
@@ -100,10 +162,16 @@ export const readout = (ammo: number, level = 0, shown = true, glyphs = false): 
               : glyphs
                 ? [1, 0.22, 0.06]
                 : [0.25, 0.9, 1];
-          // The Hunter's gauge lies in his screen's window, under his signs.
-          const [g0, g1] = glyphs ? [WINDOW[2] - 0.0145, WINDOW[2] - 0.0115] : [GFROM, GTO];
-          tri(v, p(x, g0), p(x + w, g0), p(x + w, g1), rgb);
-          tri(v, p(x, g0), p(x + w, g1), p(x, g1), rgb);
+          quad(
+            [
+              [x, g0],
+              [x + w, g0],
+              [x + w, g1],
+              [x, g1],
+            ],
+            glyphs ? 0.0027 : 0.0008,
+            tone,
+          );
         }
       }
     };
@@ -131,84 +199,63 @@ export const readout = (ammo: number, level = 0, shown = true, glyphs = false): 
         });
       });
     }
-    [...(shown && !glyphs ? `${n}`.padStart(2, '0') : '')].forEach((ch, i) => {
-      const x0 = (-DW - DGAP / 2 + i * (DW + DGAP)) * DK;
-      for (const seg of DIGITS[+ch]) {
-        const [a, b, d, e] = SEGMENTS[seg];
-        // Alien glyphs (the user, 2026-11-09): each segment a thin slash, cut on the slant at both
-        // ends, apart from the next, the digit leaning forward. Segments lie on the screen, a hair out of it.
-        const p = (x: number, t: number) =>
-          at(x0 + (x + (t - DH / 2) * 0.3) * DK, DY + t * DK, 0.0027);
-        const h = d - a > e - b;
-        const [u0, u1, w0, w1] = h
-          ? [a + 0.0012, d - 0.0012, b, e]
-          : [b + 0.0012, e - 0.0012, a, d];
-        const [l, m, s] = [u1 - u0, (w0 + w1) / 2, (w1 - w0) * 0.32];
-        const slash = [
-          [0, m - s],
-          [0.7, m - s],
-          [1, m + s],
-          [0.3, m + s],
-        ].map(([k, w]) => (h ? p(u0 + k * l, w) : p(w, u0 + k * l)));
-        if (!h) {
-          slash.reverse();
-        }
-        tri(v, slash[0], slash[1], slash[2], rgb);
-        tri(v, slash[0], slash[2], slash[3], rgb);
+    if (shown && !glyphs) {
+      const p = (a: number, b: number) => at(a, b, 0.0008);
+      // The shots in the battery, big; the spare ones under them, small, right-aligned.
+      number(put, p, `${n}`, BIG_AT[0], BIG_AT[1], BIG, rgb);
+      if (r >= 0) {
+        number(put, p, `${r}`, SMALL_AT[0], SMALL_AT[1], SMALL, rgb);
       }
-    });
-    // The lit cells and the frame glow with the digits. The Hunter's screen is set into his
-    // pistol (pistol.ts): no frame of light round it, and no tracks.
+      // The header bar along the top, its ends bent down; the thin frame, its corners cut.
+      const [hx, hy, hh, hd] = HEADER;
+      quad(
+        [
+          [-hx, hy],
+          [hx, hy],
+          [hx, hy + hh],
+          [-hx, hy + hh],
+        ],
+        0.0008,
+        rgb,
+      );
+      for (const s of [-1, 1]) {
+        quad(
+          [
+            [s * hx, hy],
+            [s * (hx + hd), hy - hd],
+            [s * (hx + hd + hh), hy - hd],
+            [s * (hx + hh), hy],
+          ],
+          0.0008,
+          rgb,
+        );
+      }
+      const [fw, fh] = [SCREEN.half[0] - FRAME[0], SCREEN.half[1] - FRAME[0]];
+      const [t, c] = [FRAME[1], FRAME[2]];
+      /** The frame's outline `d` in from its edge, round from the right of its top right corner. */
+      const outline = (d: number) => {
+        const [x, y, e] = [fw - d, fh - d, c - d * 0.414];
+        return [
+          [x, y - e],
+          [x - e, y],
+          [e - x, y],
+          [-x, y - e],
+          [-x, e - y],
+          [e - x, -y],
+          [x - e, -y],
+          [x, e - y],
+        ];
+      };
+      const [o, i] = [outline(0), outline(t)];
+      const dim = rgb.map(k => k * FRAME[3]);
+      for (let k = 0; k < 8; k++) {
+        const j = (k + 1) % 8;
+        quad([o[k], o[j], i[j], i[k]], 0.0006, dim);
+      }
+    }
+    // The lit cells glow with the digits.
     if (shown) {
       gauge(true);
-    }
-    if (shown && !glyphs) {
-      // Round, 2 mm inside the cut's smooth outline (the user, 2026-11-09), a band 2.4 mm wide (the user, 2026-11-09: wider), 1 mm
-      // out of the face, clear of the outline 0.2 mm out.
-      const ring = (j: number, g: number) =>
-        at(
-          (FACE[1] - g) * sgn(Math.cos((j * TAU) / 32)),
-          FACE[0] + (FACE[2] - g) * sgn(Math.sin((j * TAU) / 32)),
-          0.001,
-        );
-      for (let i = 0; i < 32; i++) {
-        const [a, b, c, d] = [
-          ring(i, 0.002),
-          ring(i + 1, 0.002),
-          ring(i + 1, 0.0044),
-          ring(i, 0.0044),
-        ];
-        tri(v, a, b, c, rgb);
-        tri(v, a, c, d, rgb);
-      }
-      // The tracks, 0.6 mm wide and dim, each run ending in a pad 1.4 mm square, mirrored.
-      const dim = rgb.map(c => c * 0.35);
-      const quad = (o: number[], q: number[], w: number, c: number[]) => {
-        const l = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1;
-        const [ux, uy] = [((q[0] - o[0]) / l) * w, ((q[1] - o[1]) / l) * w];
-        const p = (x: number, y: number) => at(x, SM + y, 0.0008);
-        const [a, b, c2, d] = [
-          p(o[0] - ux + uy, o[1] - uy - ux),
-          p(q[0] + ux + uy, q[1] + uy - ux),
-          p(q[0] + ux - uy, q[1] + uy + ux),
-          p(o[0] - ux - uy, o[1] - uy + ux),
-        ];
-        tri(v, a, b, c2, c);
-        tri(v, a, c2, d, c);
-      };
-      for (const s of [-1, 1]) {
-        for (const t of TRACKS) {
-          const m = t.map(([x, y]) => [s * x, y]);
-          m.slice(1).forEach((q, i) => quad(m[i], q, 0.0003, dim));
-          const e = m[m.length - 1];
-          quad(
-            e,
-            [e[0] + 1e-6, e[1]],
-            0.0007,
-            rgb.map(c => c * 0.6),
-          );
-        }
-      }
     }
     lit(v, from, 1);
     readouts.set(key, out);

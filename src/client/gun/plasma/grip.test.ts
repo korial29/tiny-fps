@@ -4,15 +4,19 @@ import type { Vec3 } from '../../mesh';
 import { tube } from '../loft';
 import type { Station } from '../loft';
 import { metal } from '../paint';
-import { BULB } from '../sidearm';
+import { receiver } from './body';
 import { HULL } from './hull';
 import { near, verts } from '../testing';
 import { GRIP, GRIP_FAR, grip, trigger } from './grip';
 
-/** The triangles of the closed tube through `st`. */
-const solid = (st: Station[]): Vec3[][] => {
+/** The triangles of the closed tube through `st`, or of the receiver. */
+const solid = (st?: Station[]): Vec3[][] => {
   const out: number[] = [];
-  tube(out, st, 16, metal());
+  if (st) {
+    tube(out, st, 16, metal());
+  } else {
+    receiver(out);
+  }
   const t: Vec3[][] = [];
   for (let i = 0; i < out.length; i += 3 * STRIDE) {
     t.push([0, 1, 2].map(k => out.slice(i + k * STRIDE, i + k * STRIDE + 3) as Vec3));
@@ -50,7 +54,7 @@ const ends = (lod: number) => {
 
 describe('the plasma pistol’s grip', () => {
   it('runs from the lower shell to inside the body: no gap at either end (the user, 2026-12-06)', () => {
-    const [body, shell] = [solid(BULB), solid(HULL)];
+    const [body, shell] = [solid(), solid(HULL)];
     for (const lod of [0, 1]) {
       const [low, high] = ends(lod);
       expect(low.length).toBeGreaterThan(7);

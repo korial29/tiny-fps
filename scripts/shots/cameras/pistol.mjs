@@ -26,6 +26,13 @@ export default {
     gunfoe: { eye: [-1.6, 1.6, 37.2], at: [0, 1.15, 35], fov: 45, settle: 65 },
     // The foe from above: which shoulder goes.
     guntop: { eye: [0, 4.2, 36.2], at: [0, 1.2, 35], fov: 40, settle: 65 },
+    // The plasma pistol's top as his own eyes see it looking down at it (the user, 2026-12-15:
+    // after a reference): the deck, the rod, the screen at its back, the front block's sight.
+    plasmatop: { fp: { pitch: -0.05, fov: 70, aim: [-12, -30] }, settle: 65 },
+    // The same look closer, on the gun alone: the screen's digits, the deck's panel, the rod.
+    plasmadeck: { fp: { pitch: -0.05, fov: 30, aim: [-33, -26] }, settle: 65 },
+    // The pistol close from his left, another player's view: its flank, the wheel, the fins.
+    plasmaside: { eye: [-0.55, 1.52, 39.45], at: [0.15, 1.5, 39.45], fov: 26, settle: 65 },
   },
   defaults: ['gunfp', 'gunfoe', 'guntop'],
 };

@@ -17,48 +17,22 @@ export const DIGITS = [
 /** A digit: width, height, thickness of a segment, gap between the two digits. */
 export const [DW, DH, DT, DGAP] = [0.019, 0.0205, 0.005, 0.004];
 /**
- * Printed circuit tracks round the digits, inside the frame (the user, 2026-11-09): the right
- * half's, mirrored to the left, each a run of [across, up from the middle] points ending in a pad.
+ * The plasma pistol's counter on its screen (the user, 2026-12-15: after a reference picture), in
+ * metres across and up from the screen's middle (plasma/body.ts SCREEN, 6 cm by 4.3 cm): the big
+ * digits' right edge and foot, and their width, height, segment and gap; the small ones' (the
+ * spare shots, right-aligned under them); how far each leans forward for its height.
  */
-export const TRACKS = [
-  [
-    [0.0225, 0.004],
-    [0.028, 0.004],
-    [0.033, 0.009],
-    [0.036, 0.009],
-  ],
-  [
-    [0.0225, -0.004],
-    [0.026, -0.004],
-    [0.031, -0.009],
-    [0.031, -0.016],
-  ],
-  [
-    [0.0225, 0],
-    [0.035, 0],
-  ],
-  [
-    [0.004, 0.0125],
-    [0.004, 0.017],
-    [0.009, 0.022],
-    [0.019, 0.022],
-  ],
-  [
-    [0.014, 0.0125],
-    [0.014, 0.016],
-    [0.024, 0.016],
-    [0.028, 0.02],
-  ],
-  [
-    [0.008, -0.017],
-    [0.008, -0.021],
-    [0.013, -0.026],
-  ],
-  [
-    [0.0185, -0.017],
-    [0.0185, -0.023],
-  ],
-];
+export const BIG_AT = [0.004, -0.003];
+export const BIG = [0.0115, 0.017, 0.003, 0.0028];
+export const SMALL_AT = [0.0255, -0.0178];
+export const SMALL = [0.0072, 0.0112, 0.0019, 0.0018];
+export const SLANT = 0.08;
+/** The header bar along the screen's top: its half length, its foot, its height, how far its ends bend down. */
+export const HEADER = [0.0215, 0.0172, 0.0014, 0.0021];
+/** The frame round the screen: how far in from its edge, its width, its corners' cut, its light. */
+export const FRAME = [0.0012, 0.0006, 0.003, 0.55];
+/** The charge gauge's cells on the plasma pistol's screen: across from and to, up from and to (low on the left). */
+export const GAUGE = [-0.026, -0.004, -0.0178, -0.0158];
 /**
  * The shots in the battery as two glowing seven-segment digits on a dark screen set in the back of
  * a small block on top of the body, in model space: cyan, red at 4 or fewer, thick segments that bloom only a

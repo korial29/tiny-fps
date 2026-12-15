@@ -79,3 +79,103 @@ export const HULL: Station[] = [
 
 /** The strips' cyan: dimmer than the emitter's, still over 1 so it blooms a little. */
 export const STRIP_GLOW = 0.7;
+
+// The upper body (the user, 2026-12-15: after a reference picture, its shapes in the pistol's own
+// colours): a long flat deck over bevelled flanks, a thick rod along its top left edge, a taller
+// front block round the emitter with a two-prong sight and glowing fins, the ammo screen in its own
+// housing at the back tilted up to the eye, a ribbed wheel on the flank in front of the grip.
+// Built in the AXIS frame (body.ts): x right, y up from the line REAR to MUZZLE, z back along it.
+
+/** The body's long axis: through the model point AXIS_AT, falling AXIS_DROP for each metre forward (REAR to MUZZLE). */
+export const AXIS_AT: [number, number, number] = [0, 0.0906, 0];
+export const AXIS_DROP = 0.02 / 0.27;
+/**
+ * The receiver's section, right half, from the middle of the deck round to the middle of its foot
+ * (across, up): the flat deck, a chamfered step down to a shoulder (the rod's bed on the left), a
+ * chamfer to the flank, the flank, its lower face leaning in under it (the button's face,
+ * reload.ts BUTTONS[0], under the left thumb), a chamfer and the foot.
+ */
+export const RECEIVER: [number, number][] = [
+  [0, 0.026],
+  [0.0205, 0.026],
+  [0.0245, 0.0195],
+  [0.036, 0.0195],
+  [0.042, 0.0135],
+  [0.0457, 0.0095],
+  [0.0457, 0],
+  [0.0317, -0.0245],
+  [0.0265, -0.0275],
+  [0, -0.0275],
+];
+/** The receiver's ends, forward: the back (under the screen's housing) and the front (in the front block); the back's chamfer. */
+export const RECEIVER_F = [-0.056, 0.14];
+export const RECEIVER_BEVEL = 0.002;
+/** The front block's section as the receiver's, taller: its flank holds the fins. */
+export const BLOCK: [number, number][] = [
+  [0, 0.034],
+  [0.021, 0.034],
+  [0.036, 0.027],
+  [0.042, 0.021],
+  [0.042, -0.008],
+  [0.031, -0.027],
+  [0.024, -0.031],
+  [0, -0.031],
+];
+/** The front block, forward: its back, its front face (round the emitter); its edges' chamfers back and front. */
+export const BLOCK_F = [0.136, 0.2045];
+export const BLOCK_BEVEL = [0.002, 0.004];
+/** The rod along the top left edge: across and up its middle, its radius, from and to forward; the bands round it (forward). */
+export const ROD = { x: -0.0305, y: 0.0253, r: 0.0058, from: -0.05, to: 0.15 };
+export const ROD_BANDS = [-0.01, 0.06, 0.125];
+/**
+ * The screen's housing at the back: its side view (forward, up), round from the foot of its front
+ * over its top and down its screen face to its foot at the back; half its width and its side
+ * chamfer. Its face leans SCREEN_TILT up from straight back, toward the eye.
+ */
+export const HOUSING: [number, number][] = [
+  [-0.012, 0.004],
+  [-0.016, 0.026],
+  [-0.026, 0.0545],
+  [-0.031, 0.0595],
+  [-0.0375, 0.0595],
+  [-0.0659, 0.0129],
+  [-0.0659, 0.006],
+  [-0.06, -0.006],
+];
+export const HOUSING_W = 0.036;
+export const HOUSING_BEVEL = 0.003;
+/** The screen: its middle on the housing's face (forward, up), how far that face leans up from straight back (radians), its half width and half height. */
+export const SCREEN_MID = [-0.052, 0.0363];
+export const SCREEN_TILT = 0.54;
+export const SCREEN_HALF = [0.03, 0.0215];
+/** The deck's panel: from and to forward, its half width, its rim's width and how high the rim stands. */
+export const PANEL = { from: -0.012, to: 0.131, w: 0.0165, rim: 0.0024, lift: 0.0011 };
+/** The two-prong front sight: its side view (forward, up), each prong's inner and outer face across. */
+export const SIGHT: [number, number][] = [
+  [0.17, 0.033],
+  [0.194, 0.033],
+  [0.19, 0.047],
+  [0.184, 0.0505],
+  [0.176, 0.0505],
+];
+export const SIGHT_X = [0.0028, 0.0058];
+/** The sight's base on the block: side view, and its half width. */
+export const SIGHT_BASE: [number, number][] = [
+  [0.162, 0.033],
+  [0.198, 0.033],
+  [0.196, 0.037],
+  [0.166, 0.037],
+];
+export const SIGHT_BASE_W = 0.0085;
+/**
+ * The fins on each face of the front block: slats leaning forward (their rear ends higher), the
+ * glow between them. Each slat's foot up the flank, its length, its rise along it, how far it stands
+ * out; from and to forward.
+ */
+export const FINS = { ups: [-0.006, 0.0, 0.006, 0.012], h: 0.0034, rise: 0.005, out: 0.0022, from: 0.148, to: 0.19 };
+/** The ribbed wheel on each lower face in front of the grip: forward, up its middle; radius, thickness, ribs far and near (far a plain disc of twice as many sides). */
+export const WHEEL = { f: 0.084, y: -0.0125, r: 0.0125, t: 0.0045, ribs: [5, 16], rib: 0.0011 };
+/** The small lights along each lower face, near its foot: forward, how many, their spacing, length and height, up. */
+export const LIGHTS = { f: 0.105, n: 5, step: 0.0072, l: 0.0042, h: 0.0016, y: -0.0205 };
+/** The cyan line along each flank: up it, its half height, from and to forward. */
+export const FLANK_LINE = { y: 0.0047, h: 0.0007, from: -0.055, to: 0.134 };

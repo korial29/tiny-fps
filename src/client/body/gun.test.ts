@@ -234,21 +234,23 @@ describe('the gun in the right hand', () => {
 
 describe('the ammo on the back of the gun', () => {
   const armed = (mag: number) => man({ ammo: AMMO_MAX, mag });
+  /** The counter of `p`'s gun: his battery's shots, and his others under them. */
+  const shown = (p: PlayerState) => readout(p.mag!, 0, true, false, p.ammo - p.mag!);
   /** The digits drawn last: their vertices as the body drew them. */
   const digits = (p: PlayerState, body = watch(p, 90)) => {
     const out: number[] = [];
     body.draw(out, eyeOf(p), 0, 0, 0, TEAM);
-    return out.slice(out.length - readout(p.mag!).length);
+    return out.slice(out.length - shown(p).length);
   };
 
   it('shows the digits of the shots in the battery, from the predicted state of each frame', () => {
     const p = armed(12);
     const body = watch(p, 90);
-    expect(digits(p, body).length).toBe(readout(12).length);
+    expect(digits(p, body).length).toBe(shown(p).length);
     const q = armed(11);
     body.update(q, DT);
-    expect(digits(q, body).length).toBe(readout(11).length);
-    expect(readout(11).length).not.toBe(readout(12).length);
+    expect(digits(q, body).length).toBe(shown(q).length);
+    expect(shown(q).length).not.toBe(shown(p).length);
   });
 
   it('are cyan, and red at four and under', () => {
@@ -303,7 +305,7 @@ describe('the gun points where the beam goes', () => {
     const knob: number[] = [];
     button(knob, 0, 0, 1, [1, 1, 1]);
     const first =
-      out.length / STRIDE - m.length / STRIDE - (knob.length + readout(15).length) / STRIDE;
+      out.length / STRIDE - m.length / STRIDE - (knob.length + readout(15, 0, true, false, 15).length) / STRIDE;
     let best = 0;
     let d = Infinity;
     for (let i = 0; i < m.length / STRIDE; i++) {

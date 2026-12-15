@@ -30,13 +30,13 @@ describe('the gun model', () => {
     expect(
       Math.max(...deck.map(v => fwd(v.p))) - Math.min(...deck.map(v => fwd(v.p))),
     ).toBeGreaterThan(0.1);
-    // The panel's plate: dark, within the deck, the whole way.
+    // The panel's plate: dark, within the deck, from the screen's housing to the front block.
     const plate = deck.filter(v => Math.max(...v.c) < 0.13 && v.layer == SHINE);
     expect(plate.length).toBeGreaterThan(10);
     expect(Math.max(...plate.map(v => Math.abs(v.p[0])))).toBeLessThan(0.0165);
     expect(
       Math.max(...plate.map(v => fwd(v.p))) - Math.min(...plate.map(v => fwd(v.p))),
-    ).toBeGreaterThan(0.12);
+    ).toBeGreaterThan(0.1);
     // The rod: round, on the left only, over the deck's edge.
     const rod = near.filter(
       v => v.p[0] < -0.024 && v.p[0] > -0.037 && dot(v.n, up) > 0.3 && Math.abs(v.n[0]) > 0.3,
@@ -118,9 +118,9 @@ describe('the gun model', () => {
           Math.abs(dot(sub(v.p, SCREEN.at), SCREEN.up)) < SCREEN.half[1],
       ),
     ).toHaveLength(0);
-    // The housing is the highest of the gun, over the front block's sight.
+    // The housing is the highest of the gun, over the front block's sight, behind the deck's middle.
     const top = Math.max(...near.map(v => v.p[1]));
-    expect(near.find(v => v.p[1] == top)!.p[2]).toBeGreaterThan(0.02);
+    expect(near.find(v => v.p[1] == top)!.p[2]).toBeGreaterThan(-0.02);
   });
 
   it('has a front block taller than the deck, a two-prong sight on it and glowing fins on its flanks', () => {

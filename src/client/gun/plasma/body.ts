@@ -19,6 +19,7 @@ import {
   BLOCK_F,
   HOUSING,
   HOUSING_BEVEL,
+  HOUSING_SHIFT,
   HOUSING_W,
   PANEL,
   RECEIVER,
@@ -57,10 +58,7 @@ const whole = (half: [number, number][]): [number, number][] => [
 ];
 /** The section `s` pulled in by `d` on each axis toward its middle (`c`): a chamfer's ring. */
 const inset = (s: [number, number][], d: number, c = [0, 0]) =>
-  s.map(([a, b]): [number, number] => [
-    a - d * Math.sign(a - c[0]),
-    b - d * Math.sign(b - c[1]),
-  ]);
+  s.map(([a, b]): [number, number] => [a - d * Math.sign(a - c[0]), b - d * Math.sign(b - c[1])]);
 /** The prism of the section `s` (across, up) through the stations [forward, inset]. */
 const along = (
   out: number[],
@@ -88,7 +86,12 @@ const across = (out: number[], s: [number, number][], st: number[][], paint: Pai
 };
 
 /** The screen's face on its housing: its middle (forward, up) and how far it leans up from straight back. */
-const [FACE_TOP, FACE_FOOT] = [HOUSING[4], HOUSING[5]];
+/** The housing's side view where it stands, HOUSING_SHIFT forward and up of its drawing. */
+const HOUSED = HOUSING.map(([f, y]): [number, number] => [
+  f + HOUSING_SHIFT[0],
+  y + HOUSING_SHIFT[1],
+]);
+const [FACE_TOP, FACE_FOOT] = [HOUSED[4], HOUSED[5]];
 const TILT = Math.atan2(FACE_TOP[0] - FACE_FOOT[0], FACE_TOP[1] - FACE_FOOT[1]);
 const MID = [0, 1].map(k => (FACE_TOP[k] + FACE_FOOT[k]) / 2);
 /**
@@ -131,16 +134,18 @@ const panel = (out: number[]) => {
     outline(rim - 0.0008, lift),
     outline(rim, 0.0002),
   ];
-  rings.slice(1).forEach((b, i) =>
-    rings[i].forEach((p, k) =>
-      face(
-        out,
-        [p, rings[i][(k + 1) % 8], b[(k + 1) % 8], b[k]],
-        [0, 1, 0],
-        i == 1 ? metal(0.1) : metal(0.25),
+  rings
+    .slice(1)
+    .forEach((b, i) =>
+      rings[i].forEach((p, k) =>
+        face(
+          out,
+          [p, rings[i][(k + 1) % 8], b[(k + 1) % 8], b[k]],
+          [0, 1, 0],
+          i == 1 ? metal(0.1) : metal(0.25),
+        ),
       ),
-    ),
-  );
+    );
   const m = P(0, y + 0.0002, (from + to) / 2);
   const last = rings[3];
   last.forEach((p, k) => face(out, [m, p, last[(k + 1) % 8]], [0, 1, 0], plate));
@@ -218,7 +223,7 @@ export const body = (out: number[], lod: number) => {
   );
   across(
     v,
-    HOUSING,
+    HOUSED,
     [
       [-HOUSING_W, HOUSING_BEVEL],
       [HOUSING_BEVEL - HOUSING_W, 0],

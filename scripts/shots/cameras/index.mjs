@@ -2,6 +2,7 @@
 import astro from './astro.mjs';
 import { burst, burstZombie } from './burst.mjs';
 import crawler from './crawler.mjs';
+import effects from './effects.mjs';
 import feast from './feast.mjs';
 import highline from './highline.mjs';
 import hunter from './hunter.mjs';
@@ -34,6 +35,7 @@ export const TARGETS = {
   tranquility,
   seraphfall,
   tesla,
+  effects,
   pistol,
   rifle,
   reload,

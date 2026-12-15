@@ -35,7 +35,8 @@
 //   the look still: a close-up on his hands as his own eyes see them.
 //   Any camera may add `fly: [right, up, ahead]`: a bomb tumbling in flight there, metres from the
 //   runner's feet in his frame (as a ninja's in the air, beams/tracer.ts solids()), and
-//   `then: [seconds, set]`: PlayerState fields set that long after the reset (a weapon switched).
+//   `then: [seconds, set]`: PlayerState fields set that long after the reset (a weapon switched),
+//   `see` a vision on its frames and `fx` smoke bombs and explosions in a `zap` scene (shots-types.ts Fly).
 // A fake clock (performance.now, Date.now) is advanced 1/60 s a frame by hand: every picture is the
 // same from run to run, gaits never reset, and headless Chrome is not rushed by requestAnimationFrame.
 import { createRenderer, decor } from '../src/client/render';
@@ -444,6 +445,15 @@ const step = (cam: Cam & Fly) => {
   if (cam.then && me && was < cam.then[0] && elapsed >= cam.then[0]) {
     Object.assign(me, cam.then[1]);
   }
+  for (const [t, kind, p] of cam.fx ?? []) {
+    if (was < t && elapsed >= t) {
+      if (kind === 'smoke') {
+        tracer.smoke(p);
+      } else {
+        tracer.rockets.explode(p);
+      }
+    }
+  }
   let eye: Vec3;
   let look: number;
   let pitch: number;
@@ -560,6 +570,9 @@ const step = (cam: Cam & Fly) => {
     }
     zapFrame(a, first);
   }
+  // A vision on this camera's frames, off on the others' (a tree from before has no `see`: none).
+  rd.vision(cam.see === 'xeno');
+  rd.hunterVision(typeof cam.see === 'number' ? cam.see : 0, foe ? [foe] : []);
   rd.frame(
     eye,
     look,

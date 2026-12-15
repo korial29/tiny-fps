@@ -24,6 +24,8 @@ export default {
     zapside: { eye: [-7.5, 1.7, 35.5], at: [0, 1.1, 35.5], fov: 70, then: ZAP, settle: 150 },
     // The foe close, from ahead on his right: the splash, the halo, his shock.
     zapfoe: { eye: [-2.4, 1.6, 33.2], at: [0, 1.1, 31], fov: 45, then: ZAP, settle: 150 },
+    // From his left, far (25 m): the bolt a few pixels thick, its core under one in the pixel mode.
+    zapfar: { eye: [-25, 1.7, 35.5], at: [0, 1.1, 35.5], fov: 70, then: ZAP, settle: 150 },
   },
   defaults: ['zapfp', 'zapback', 'zapside', 'zapfoe'],
 };

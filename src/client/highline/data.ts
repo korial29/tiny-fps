@@ -10,6 +10,8 @@ import type { Vec3 } from '../mesh';
 export const CHAMFER = 0.5;
 /** The chamfer as a share of a brush's smallest size: a crate's or a ledge's is smaller. */
 export const SHARE = 0.1;
+/** The largest chamfer of a top's edges, metres: close to sharp (the user, 2026-12-13, #799, was CHAMFER's 0.5). */
+export const TOP_CHAMFER = 0.12;
 /** Below this the chamfer is not drawn, metres: a sub-pixel strip is triangles for nothing (paint pads). */
 export const LEAST = 0.04;
 /** How close two faces must be to count as touching, metres. */

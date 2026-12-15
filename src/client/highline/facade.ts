@@ -5,7 +5,7 @@
 import { TEX } from '../../shared/types';
 import type { Brush } from '../../shared/world';
 import type { Vec3 } from '../mesh';
-import { chamferOf, touching } from './bevel';
+import { chamferOf, topChamferOf, touching } from './bevel';
 import {
   BRACKET,
   BRACKET_DROP,
@@ -47,7 +47,7 @@ export const isTower = (b: Brush, floor: number) =>
   (b.side == TEX.GLASS || b.side == TEX.CONCRETE || b.side == TEX.STEEL);
 
 /** Where a tower's crown starts: under the cornice and the frieze, under the top's chamfer. */
-export const crownOf = (b: Brush) => b.max[1] - chamferOf(b) - CORNICE - FRIEZE;
+export const crownOf = (b: Brush) => b.max[1] - topChamferOf(b) - CORNICE - FRIEZE;
 
 /** The brushes of `all` that touch the box of `b`, but for it: what can touch or cover its faces. */
 export const around = (b: Brush, all: Brush[]) =>
@@ -108,7 +108,7 @@ export const facade = (brushes: Brush[], all: Brush[], floor: number): number[] 
     }
     const others = around(b, all);
     const c = chamferOf(b);
-    const top = b.max[1];
+    const top = b.max[1] - topChamferOf(b);
     const crown = crownOf(b);
     const glass = b.side != TEX.CONCRETE;
     const bands: Band[] = [];
@@ -127,7 +127,7 @@ export const facade = (brushes: Brush[], all: Brush[], floor: number): number[] 
     }
     bands.push(
       [crown, crown + FRIEZE, FRIEZE_PROUD, FRIEZE_LIGHT, TEX.PAINT],
-      [top - c - CORNICE, top - c, CORNICE_PROUD, CORNICE_LIGHT, TEX.CONCRETE],
+      [top - CORNICE, top, CORNICE_PROUD, CORNICE_LIGHT, TEX.CONCRETE],
     );
     for (const f of facesOf(b)) {
       for (const [y0, y1, proud, light, tex] of bands) {
@@ -150,7 +150,7 @@ export const facade = (brushes: Brush[], all: Brush[], floor: number): number[] 
         const [s0, s1] = [b.min[f.o] + cut(b.min[f.o]), b.max[f.o] - cut(b.max[f.o])];
         cube(out, ...off(f, s0, s1, y0, y1, proud), light, tex);
         // Brackets under the cornice, in from the corners.
-        if (y1 == top - c) {
+        if (y1 == top) {
           const n = Math.floor((s1 - s0 - 1) / BRACKET);
           for (let k = 0; k <= n; k++) {
             const s = (s0 + s1) / 2 + (k - n / 2) * BRACKET;

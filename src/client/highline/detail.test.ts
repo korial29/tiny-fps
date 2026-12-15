@@ -10,7 +10,7 @@ import { facade, isTower } from './facade';
 import { isCrate, rooftops } from './roof';
 import { fins } from './fins';
 import { escapes } from './escape';
-import { CLEAR, UNDER } from './data';
+import { CLEAR, TOP_CHAMFER, UNDER } from './data';
 import { isPlateWall } from './viaduct';
 
 const world = build(HIGHLINE);
@@ -31,7 +31,7 @@ describe('facade', () => {
       expect(
         towers.some(
           b =>
-            y < b.max[1] - 0.4 &&
+            y <= b.max[1] - TOP_CHAMFER + 1e-4 &&
             x >= b.min[0] - 0.301 &&
             x <= b.max[0] + 0.301 &&
             z >= b.min[2] - 0.301 &&

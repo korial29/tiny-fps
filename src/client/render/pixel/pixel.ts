@@ -1,36 +1,118 @@
 // The pixel-art mode's targets and resolve (Renderer.pixel(), its own chunk): the scene drawn at one
 // pixel to ART CSS pixels without MSAA, bloomed and graded there by the post program as the classic
-// picture is, then scaled up to the canvas unfiltered, each art pixel a square block.
+// picture is, its lines drawn over it from the G-buffer (gbuffer.ts, edges.ts), then scaled up to
+// the canvas unfiltered, each art pixel a square block.
+import { PIXEL } from '../programs';
+import type { Programs } from '../programs';
 import type { Offscreen } from '../targets';
-import type { Resolve } from '../types';
+import type { Resolve, Target } from '../types';
+import { createEdges } from './edges';
+import { createFoes } from './foes';
+import type { Foes } from './foes';
+import { NAMES, twin } from './gbuffer';
 import { artSize } from './size';
 
-/** The classic resolve, then the picture of the scene's size blown up onto the canvas, nearest. */
-const upscale =
-  (gl: WebGL2RenderingContext, T: Offscreen): Resolve =>
-  (w, h, lines, under) => {
-    T.plain(w, h, lines, under);
+/** The G-buffer of the frame's set, and the target its lines are drawn into: built with the set (Offscreen.more). */
+interface Lines {
+  gb: WebGLTexture;
+  to: Target;
+}
+
+/**
+ * The G-buffer's texture on the scene's target as its second attachment, which the opaque draws
+ * write besides the colour (Targets.layers 2), and a target for the lined picture. None without
+ * float targets (EXT_color_buffer_float): the picture then has no lines.
+ */
+const build = (
+  gl: WebGL2RenderingContext,
+  T: Offscreen,
+  w: number,
+  h: number,
+): Lines | undefined => {
+  if (!gl.getExtension('EXT_color_buffer_float')) {
+    return undefined;
+  }
+  const texture = (format: number) => {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, format, w, h);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    T.owned.push(() => gl.deleteTexture(t));
+    return t;
+  };
+  const gb = texture(gl.RGBA16F);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, T.msaa);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, gb, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  T.layers = 2;
+  const t = texture(gl.RGBA8);
+  const f = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  T.owned.push(() => gl.deleteFramebuffer(f));
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  return { gb, to: { t, f, w, h } };
+};
+
+/**
+ * The classic resolve, the lines over its picture where the set has a G-buffer (`lines()`), then
+ * the picture of the scene's size blown up onto the canvas, nearest.
+ */
+const upscale = (
+  gl: WebGL2RenderingContext,
+  T: Offscreen,
+  lines: () => Lines | undefined,
+  teams: Float32Array,
+): Resolve => {
+  const edges = createEdges(gl);
+  return (w, h, fx, under) => {
+    T.plain(w, h, fx, under);
     // A picture's set (portrait()) is the canvas's size: it drew into the canvas already.
     const { out } = T;
-    if (out) {
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, out.f);
+    const L = out && T.layers > 1 ? lines() : undefined;
+    if (out && L) {
+      edges(out, L.gb, L.to, teams);
+    }
+    const shown = L?.to ?? out;
+    if (shown) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, shown.f);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       const [cw, ch] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
-      gl.blitFramebuffer(0, 0, out.w, out.h, 0, 0, cw, ch, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.blitFramebuffer(0, 0, shown.w, shown.h, 0, 0, cw, ch, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
   };
+};
+
+/** Each renderer's foes' marks (its Offscreen's), made on the mode's first use. */
+const marks = new WeakMap<Offscreen, ReturnType<typeof createFoes>>();
 
 /**
  * Turns the mode on or off: the frame's targets freed and a new set put in their place, which the
- * next frame builds at the scene's size (`low`, no MSAA) or the canvas's; the resolve swapped to
- * match. A restored context keeps the mode: its reset leaves `low` and the resolve as they are.
+ * next frame builds at the scene's size (`low`, no MSAA, with a G-buffer) or the canvas's; the
+ * resolve swapped to match, and the programs' PIXEL twins (the G-buffer's writes) used or not. A
+ * restored context keeps the mode: its reset leaves `low`, `more`, the resolve and the PIXEL flag
+ * as they are. Returns what marks the foes each frame while the mode is on.
  */
-export const pixel = (gl: WebGL2RenderingContext, T: Offscreen, on: boolean) => {
-  if (on === !!T.low) {
-    return;
+export const pixel = (
+  gl: WebGL2RenderingContext,
+  T: Offscreen,
+  P: Programs,
+  on: boolean,
+): Foes | undefined => {
+  let foes = marks.get(T);
+  if (!foes) {
+    marks.set(T, (foes = createFoes()));
   }
-  T.swap().owned.forEach(free => free());
-  T.low = on ? artSize : undefined;
-  T.post(on ? upscale(gl, T) : undefined);
+  if (on !== !!T.low) {
+    T.swap().owned.forEach(free => free());
+    T.low = on ? artSize : undefined;
+    let lines: Lines | undefined;
+    T.more = on ? (w, h) => void (lines = build(gl, T, w, h)) : undefined;
+    T.post(on ? upscale(gl, T, () => lines, foes.teams) : undefined);
+    P.pix ??= [twin, NAMES];
+    P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));
+  }
+  return on ? foes.mark : undefined;
 };

@@ -105,6 +105,12 @@ export const DEPTH_STEPS = 4;
  */
 export const CAUSTIC_STEP = 0.12;
 /**
+ * What glows on the map (the glow g of Seraphfall's lava and of its basalt's cracks, frag.ts) in
+ * flat bands: each channel rounded to GLOW_STEPS steps an octave (a step a half of the brightness
+ * apart), so the lava's ramp from dark red to white-yellow reads as a few flat colours.
+ */
+export const GLOW_STEPS = 2;
+/**
  * The light's value steps between the bands (the user, 2026-12-15: the bands must read on the
  * volumes, as the demo's marine): the shadow band's ambient times BAND_SHADOW, the bands between
  * stepping up to the top band's full light.

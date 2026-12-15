@@ -39,6 +39,7 @@ import {
   BAND_SHADOW,
   CAUSTIC_STEP,
   DEPTH_STEPS,
+  GLOW_STEPS,
   FILL,
   FILL_BANDS,
   FILL_SIDE,
@@ -108,6 +109,10 @@ export const dither = (x: number, y: number) => {
 export const puffStep = (k: number, x: number, y: number) =>
   Math.floor(k * PUFF_STEPS + dither(x, y)) / PUFF_STEPS;
 
+/** A glowing channel x on the map in GLOW_STEPS steps an octave, as GLOW_BANDS. */
+export const glowStep = (x: number) =>
+  2 ** (Math.floor(Math.log2(Math.max(x, 1e-4)) * GLOW_STEPS + 0.5) / GLOW_STEPS);
+
 /** The sky's bands on the map `def`: SKY_STEPS by its scenery. */
 export const skyOf = (def: Pick<WorldDef, 'scenery'>) => SKY_STEPS[def.scenery ?? 'city'] ?? 0;
 
@@ -155,6 +160,14 @@ export const fill = (f: number, t: number) =>
  */
 const LIGHT_BANDS = `float pxt=0.;{float pn=max(dot(n,O),0.)*sv,pt=pxb(pn);vec3 su=y*X*mix(vec3(sd),sw,kb)*sv,la=(l-su)*pxa(n.y),lq=la*(${f(BAND_SHADOW)}+${f(1 - BAND_SHADOW)}*pt)+su*min(pt/max(pn,1e-4),4.);
 ${FILL_LIGHT}pxt=pt*${BANDS - 1}.;c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
+`;
+
+/**
+ * After LIGHT_BANDS: what glows on the map (g over a twentieth, not the glows of what moves, layer
+ * -2 and under, which are flat colours already) banded, each channel rounded to GLOW_STEPS steps
+ * an octave: Seraphfall's lava and its basalt's cracks.
+ */
+const GLOW_BANDS = `if(g>.05&&C.z>-1.5)c=exp2(floor(log2(max(c,1e-4))*${GLOW_STEPS}.+.5)/${GLOW_STEPS}.);
 `;
 
 /** At PIXEL_OUT: the haze's share in steps, but on the multiplying pass (Z 2), whose o is no colour. */
@@ -217,7 +230,7 @@ export const bands = (frag: string, def: Pick<WorldDef, 'scenery'>) => {
   const sky = frag.includes(PIXEL_SKY) ? skyOf(def) : 0;
   return frag
     .replace('out vec4 o;', `out vec4 o;\n${HEAD(sky)}`)
-    .replace(PIXEL_LIGHT, CAUSTIC_BANDS + LIGHT_BANDS + PIXEL_LIGHT)
+    .replace(PIXEL_LIGHT, CAUSTIC_BANDS + LIGHT_BANDS + GLOW_BANDS + PIXEL_LIGHT)
     .replace(PIXEL_OUT, FOG_BANDS + SMOKE_DOOR + PIXEL_OUT + BAND_WRITE)
     .replace(PIXEL_SKY, sky ? SKY_BANDS + PIXEL_SKY : PIXEL_SKY)
     .replace(PIXEL_SEA, SEA_BANDS + PIXEL_SEA)

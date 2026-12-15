@@ -24,6 +24,7 @@ import {
   dither,
   fill,
   fogStep,
+  glowStep,
   hue,
   puffStep,
   skyOf,
@@ -225,6 +226,16 @@ describe('the bands in the twins', () => {
     // The classic plume has no line of it, the puffs' none but under Pd.
     expect(plume).not.toContain('pxp(');
     expect(PUFF_FRAG).toMatch(/if\(Pd>0\.\)\{float s=floor\(a\*Pd\+pxd\(\)\)/);
+  });
+
+  it('bands what glows on the map after the light, in flat steps an octave apart by half', () => {
+    const b = bands(sources[0], MAPS.seraphfall);
+    const at = b.indexOf('if(g>.05&&C.z>-1.5)c=exp2(');
+    expect(at).toBeGreaterThan(b.indexOf('pxt=pt*'));
+    expect(at).toBeLessThan(b.indexOf(PIXEL_LIGHT));
+    expect([0.3, 1, 1.3, 1.5, 4.2].map(glowStep)).toEqual(
+      [Math.SQRT1_2 / 2, 1, Math.SQRT2, Math.SQRT2, 4].map(x => expect.closeTo(x, 9)),
+    );
   });
 
   it('refuses a shader without its seams', () => {

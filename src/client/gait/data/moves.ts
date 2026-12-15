@@ -174,7 +174,9 @@ export const [BACK_TD, BACK_TO] = [-0.3, 0.15];
  * the eased one the stride runs on, along the foot to the hips), m/s: from the first the foot gives
  * up its weight, at the second it carries none. Setting off, or turning back, the body went 0.3 m
  * past a foot still planted in two frames; the hips sank 10 to 25 cm to it and sprang back up as it
- * left (issue #810). A steady run or a stand has no such pull: they are unchanged. Then how fast
+ * left (issue #810). A steady run or a stand has no such pull: they are unchanged. Not from under
+ * 0.8: the run picking up again after a hard landing pulls at about 1 m/s, and a foot that gave its
+ * weight up there stretched the hip 7 degrees past its range behind. Then how fast
  * (1 / s) a foot standing still takes its weight back: within a stride it does not.
  */
-export const PULL = [0.5, 1.5, 6];
+export const PULL = [0.8, 1.8, 6];

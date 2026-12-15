@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MAPS } from '../../../shared/maps';
-import { PIXEL_LIGHT, PIXEL_OUT, PIXEL_SKY, clearSky } from '../shader/pieces';
+import { PIXEL_LIGHT, PIXEL_OUT, PIXEL_SEA, PIXEL_SKY, clearSky } from '../shader/pieces';
+import { WATER } from '../../landfall/water';
+import { EDGES_FRAG } from './edges';
 import { frag } from '../shader/frag';
 import { FLAT_PIECES } from '../shader/flat';
 import { flatFrag } from '../detail/flat';
@@ -132,6 +134,23 @@ describe('the bands in the twins', () => {
     expect(clearSky('')).toContain(
       'vec3 c=mix(H[4],H[3],pow(clamp(h,0.,1.),.5));\nc=mix(c,H[4]*1.08,exp(-abs(h)*7.));\nreturn c+X*',
     );
+  });
+
+  it('steps the sea where it has its seam, for both its passes', () => {
+    const sea = WATER('0.');
+    expect(sea).toContain(PIXEL_SEA);
+    expect(sea.indexOf(PIXEL_SEA)).toBeLessThan(sea.indexOf('if(Z>1.5)'));
+    const b = bands(`out vec4 o;void main(){${sea}${PIXEL_LIGHT}${PIXEL_OUT}}`, MAPS.landfall);
+    expect(b).toContain('fz=pxf(fz);');
+    expect(b.indexOf('fz=pxf(fz);')).toBeLessThan(b.indexOf('if(Z>1.5)'));
+  });
+
+  it('writes the band in o1 after the G-buffer, two bits, which the lines read back', () => {
+    expect(BANDS).toBeLessThanOrEqual(4);
+    const t = twin(bands(sources[0], MAPS.highline));
+    expect(t.indexOf('o1=vec4(oc(pn)')).toBeLessThan(t.indexOf('o1.zw*=vec2('));
+    expect(EDGES_FRAG).toContain('v.zw=abs(v.zw)');
+    expect(EDGES_FRAG).toMatch(/float gb\(ivec2 q\)/);
   });
 
   it('refuses a shader without its seams', () => {

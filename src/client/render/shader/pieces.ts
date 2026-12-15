@@ -86,6 +86,11 @@ c=mix(hv(c),Hv==2?vec3(.15,2.,1.8)*(.7+.5*abs(dot(n,V))):Hv==1?hpal(hh):vec3(2.4
 export const PIXEL_LIGHT = '//PIXEL_LIGHT\n';
 export const PIXEL_OUT = '//PIXEL_OUT\n';
 export const PIXEL_SKY = '//PIXEL_SKY\n';
+/**
+ * PIXEL_SEA, in Landfall's sea (landfall/water.ts), which returns before the others: where its
+ * fresnel fr and its haze fz are known, before both of its passes (Z) read them.
+ */
+export const PIXEL_SEA = '//PIXEL_SEA\n';
 
 /** The power-up's and the fury's tints over the colour c, given n and V. */
 export const GLOW = `c=mix(c,vec3(2.,.45,.03),Gp*(.55+.45*sin(T*14.)));c=mix(c,vec3(1.5,.22,.16)*(.3+dot(c,vec3(.3,.5,.2))),Fu*.22)+Fu*(.75+.25*sin(T*4.))*vec3(1.6,.12,.06)*pow(max(1.-abs(dot(n,V)),0.),2.);

@@ -381,7 +381,11 @@ const LAZY = {
   // 3,584 B: the light, the haze and the sky cut into bands in its twins (render/pixel/bands.ts;
   // +764 B, 3,303 B measured locally over 2,539 B on master, room left for CI's 300 B; raised under
   // 3 KB without asking, the user's rule of 2026-12-10, 2026-12-15); before 3,072 B.
-  pixel: 3_584,
+  // 4,096 B: the sea's steps (PIXEL_SEA), the band's index in the G-buffer and the lines' pass
+  // clean-up of a lone band's pixel (+1,053 B over master, 3,592 B measured locally over 2,539 B,
+  // room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10,
+  // 2026-12-15); before 3,584 B.
+  pixel: 4_096,
 };
 
 const imports = src => [

@@ -17,7 +17,8 @@
 // In the twin, not the post pass: the bands need the sun's light and shadow, which the G-buffer
 // does not hold; a pixel's lone band (the demo's clean-up of its neighbours) is left.
 import type { WorldDef } from '../../../shared/world';
-import { HAZE_K, PIXEL_LIGHT, PIXEL_OUT, PIXEL_SKY, SKY_RAMP } from '../shader/pieces';
+import { NOTHING } from './gbuffer';
+import { HAZE_K, PIXEL_LIGHT, PIXEL_OUT, PIXEL_SEA, PIXEL_SKY, SKY_RAMP } from '../shader/pieces';
 import {
   AMBIENT_DEPTH,
   AMBIENT_STEPS,
@@ -31,6 +32,8 @@ import {
   FILL_UP,
   FOG_STEPS,
   HUE_COOL,
+  HUE_WARM,
+  SEA_STEPS,
   HUE_SHIFT,
   SKY_STEPS,
 } from './data';
@@ -54,7 +57,7 @@ const unit = (v: number[], k: number) => {
 
 /** The tint of the band t (band()): from the hue of the sky's ambient `sky` (H[0]) to the sun's `sun` (X). */
 export const hue = (t: number, sky: number[], sun: number[]) => {
-  const [a, b] = [unit(sky, HUE_SHIFT * HUE_COOL), unit(sun, HUE_SHIFT)];
+  const [a, b] = [unit(sky, HUE_SHIFT * HUE_COOL), unit(sun, HUE_SHIFT * HUE_WARM)];
   return a.map((x, i) => x + (b[i] - x) * t);
 };
 
@@ -92,7 +95,7 @@ const HEAD = (sky: number) =>
 float pxb(float s){return clamp(floor(s*${BANDS - 1}.+${BAND_LIFT}),0.,${BANDS - 1}.)/${BANDS - 1}.;}
 vec3 pxu(vec3 v,float k){return 1.+(v/max(dot(v,vec3(${LUM})),1e-3)-1.)*k;}
 float pxa(float h){float q=floor(h*${AMBIENT_STEPS}.+.5)/${AMBIENT_STEPS}.;return 1.+${f(AMBIENT_DEPTH)}*q*(q<0.?1.:${f(AMBIENT_UP)});}
-vec3 pxh(float t){return mix(pxu(H[0],${f(HUE_SHIFT * HUE_COOL)}),pxu(X,${f(HUE_SHIFT)}),t);}
+vec3 pxh(float t){return mix(pxu(H[0],${f(HUE_SHIFT * HUE_COOL)}),pxu(X,${f(HUE_SHIFT * HUE_WARM)}),t);}
 float pxf(float k){return floor(k*${FOG_STEPS}.+.5)/${FOG_STEPS}.;}
 ${
   sky
@@ -124,8 +127,8 @@ export const fill = (f: number, t: number) =>
  * l (y, X, sd, sw on skin by kb) scaled to it;  and the rest stepped by ambient(); c scaled by the eased new
  * light, tinted, over the old. A glow (g) keeps its colour.
  */
-const LIGHT_BANDS = `{float pn=max(dot(n,O),0.)*sv,pt=pxb(pn);vec3 su=y*X*mix(vec3(sd),sw,kb)*sv,la=(l-su)*pxa(n.y),lq=la*(${f(BAND_SHADOW)}+${f(1 - BAND_SHADOW)}*pt)+su*min(pt/max(pn,1e-4),4.);
-${FILL_LIGHT}c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
+const LIGHT_BANDS = `float pxt=0.;{float pn=max(dot(n,O),0.)*sv,pt=pxb(pn);vec3 su=y*X*mix(vec3(sd),sw,kb)*sv,la=(l-su)*pxa(n.y),lq=la*(${f(BAND_SHADOW)}+${f(1 - BAND_SHADOW)}*pt)+su*min(pt/max(pn,1e-4),4.);
+${FILL_LIGHT}pxt=pt*${BANDS - 1}.;c*=mix((e(lq)*pxh(pt)+.02)/(e(l)+.02),vec3(1),clamp(g,0.,1.));}
 `;
 
 /** At PIXEL_OUT: the haze's share in steps, but on the multiplying pass (Z 2), whose o is no colour. */
@@ -137,9 +140,22 @@ const SKY_BANDS = `if(fa>.002)gk+=pxs(pxq(kd))-pxs(kd.y);
 `;
 
 /**
+ * After PIXEL_OUT, once the G-buffer's twin has written o1 there (gbuffer.ts WRITE): the band's
+ * index pxt in the signs of o1's distance (its low bit) and kind (its high bit), both positive
+ * otherwise; the lines' pass reads them back (edges.ts) to clean up a lone band's pixel. Two bits:
+ * BANDS is 4 at most (bands.test.ts).
+ */
+const BAND_WRITE = `if(o1.w>${NOTHING})o1.zw*=vec2(mod(pxt,2.)>.5?-1.:1.,pxt>1.5?-1.:1.);
+`;
+
+/** At PIXEL_SEA: the sea's fresnel and its haze in steps, for both its passes alike. */
+const SEA_BANDS = `fr=.02+floor((fr-.02)*${SEA_STEPS}.+.5)/${SEA_STEPS}.;fz=pxf(fz);
+`;
+
+/**
  * A scene fragment shader (FRAG, the simple program's, the palms') with the bands of the map `def`
  * at its seams; the sky's only in FRAG, which has PIXEL_SKY. The seams stay for the G-buffer's twin
- * (gbuffer.ts), PIXEL_OUT after the haze's code.
+ * (gbuffer.ts), PIXEL_OUT after the haze's code and before the band's write (BAND_WRITE).
  */
 export const bands = (frag: string, def: Pick<WorldDef, 'scenery'>) => {
   if (!frag.includes('out vec4 o;') || !frag.includes(PIXEL_LIGHT) || !frag.includes(PIXEL_OUT)) {
@@ -149,6 +165,7 @@ export const bands = (frag: string, def: Pick<WorldDef, 'scenery'>) => {
   return frag
     .replace('out vec4 o;', `out vec4 o;\n${HEAD(sky)}`)
     .replace(PIXEL_LIGHT, LIGHT_BANDS + PIXEL_LIGHT)
-    .replace(PIXEL_OUT, FOG_BANDS + PIXEL_OUT)
-    .replace(PIXEL_SKY, sky ? SKY_BANDS + PIXEL_SKY : PIXEL_SKY);
+    .replace(PIXEL_OUT, FOG_BANDS + PIXEL_OUT + BAND_WRITE)
+    .replace(PIXEL_SKY, sky ? SKY_BANDS + PIXEL_SKY : PIXEL_SKY)
+    .replace(PIXEL_SEA, SEA_BANDS + PIXEL_SEA);
 };

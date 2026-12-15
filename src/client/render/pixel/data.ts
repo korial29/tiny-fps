@@ -88,6 +88,10 @@ export const HUE_SHIFT = 1;
  * turned navy and violet in shadow): a subtle cool, the concrete still grey.
  */
 export const HUE_COOL = 0.3;
+/** The top band's share of it (the user, 2026-12-15: the lit floors read warmer than the classic picture's). */
+export const HUE_WARM = 0.1;
+/** Landfall's sea in steps (PIXEL_SEA): its fresnel (the sky it mirrors) rounded to 1 / SEA_STEPS. */
+export const SEA_STEPS = 8;
 /**
  * The light's value steps between the bands (the user, 2026-12-15: the bands must read on the
  * volumes, as the demo's marine): the shadow band's ambient times BAND_SHADOW, the bands between

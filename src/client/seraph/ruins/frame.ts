@@ -52,7 +52,7 @@ export const PLANE = THICK / 2;
  */
 export const stone = (p: Vec3, n: Vec3, red: boolean, burnt = 0) => {
   const streak = noise([p[0] * 1.3, 0, p[2] * 1.3]);
-  let c = blend(LIME, LIME_DARK, 0.45 * noise(p, 0.35) + 0.3 * streak * streak);
+  let c = blend(LIME, LIME_DARK, 0.22 * noise(p, 0.35) + 0.3 * streak * streak);
   c = tone(c, (0.86 + 0.16 * noise(p, 1.7)) * (1 - 0.2 * ease(1 - (p[1] - LEVEL.perch) / 1.4)));
   const up = ease((n[1] - 0.35) / 0.5);
   if (red) {

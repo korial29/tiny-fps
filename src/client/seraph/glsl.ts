@@ -5,6 +5,7 @@
 import { GILT } from '../mesh';
 import { PLATES } from '../render/textures';
 import { GRAIN } from './grain';
+import { ASHLAR } from './ruins/data';
 import {
   BASALT,
   BONY,
@@ -13,6 +14,7 @@ import {
   HORNY,
   IRONY,
   MOLTEN,
+  STONY,
   SLOT,
   SWAY,
   VANES,
@@ -83,6 +85,13 @@ c*=1.+.45*a.z+.28*b.z+.34*g.z+.28*d.x+.35*e.x;
 c=mix(c,c*vec3(.68,.53,.38),.8*st);
 c*=(1.-.75*c1)*(1.-.6*c2)*(1.-.28*po);
 h+=.03*min(pl,.4)+.04*b.y+.012*g.y+.007*d.x+.002*e.y-.01*c1-.002*c2-.005*po;R=vec2(.18-.1*st,24.);}
+else if(${is(STONY)}){
+float cy=(P.y-${ASHLAR.y.toFixed(3)})/${ASHLAR.h.toFixed(3)},ci=floor(cy),cu=(P.x+P.z)/${ASHLAR.block.toFixed(3)}+.5*mod(ci,2.)+.23*mod(ci,3.),bi=floor(cu);
+float jy=min(cy-ci,1.-cy+ci)*${ASHLAR.h.toFixed(3)},jx=min(cu-bi,1.-cu+bi)*${ASHLAR.block.toFixed(3)},jd=min(jx,jy),fj=FD(${(1 / ASHLAR.h).toFixed(2)});
+float jn=max(ml(jy,.022,pw),ml(jx,.022,pw))*fj,tb=mn(vec3(ci*3.1,bi*1.7,5.)).x,ed=smoothstep(.14,.0,jd)*fj;
+c*=1.+.3*a.z+.2*b.z+.3*g.z+.25*d.x+.3*e.x+.3*tb*fj;
+c*=(1.-.6*jn)*(1.-.12*ed);
+h+=.012*g.y+.006*d.x+.002*e.y-.015*jn-.008*ed;R=vec2(.14,20.);}
 else if(${is(IRONY)}){
 float ru=smoothstep(.02,.3,a.x+.6*b.x+.5*g.x+.3*d.x),pl=PLATE(p*2.6+a),pi=smoothstep(.16,.3,d.y)*ru;
 c*=1.+.4*a.z+.5*b.z+.4*g.z+.4*d.z+.4*e.z;

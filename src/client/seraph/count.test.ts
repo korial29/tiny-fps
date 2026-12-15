@@ -6,7 +6,8 @@ import { COUNT, sculpture } from './index';
 /**
  * The map's own scenery may have this many vertices at most (docs/SERAPH.md "Visuals"): 400 000
  * (the user, 2026-12-01), plus 15 000 proposed for Hell's crust, stair and islets (2026-12-06),
- * plus 55 000 proposed for the choir's ruins round the camps (67 458 for both, 2026-12-15).
+ * plus 55 000 for the choir's ruins round the camps (the user agreed to about 470 000 in all,
+ * 2026-12-15).
  */
 const BUDGET = 470_000;
 

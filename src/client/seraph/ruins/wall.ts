@@ -13,7 +13,8 @@ import { ease } from '../../shape/ease';
 import { lerp } from '../../shape/vec';
 import { ball, rbox, rnd } from '../mesh';
 import { ARCADE, BAYS, CAPITAL, COURSE, FACE_STEP, FLYER, FLYER_BREAK, PIER_BREAK, PLINTH } from './data';
-import { RUBBLE, SHAFT_BREAK, SHAFTS, STRING } from './data';
+import { RUBBLE, SHAFT_BREAK, SHAFTS } from './data';
+import { STONY } from '../matter';
 import { normal, stone, type Frame } from './frame';
 
 /** The face's depth at height `y`: the plinth proud, each course swelling, a joint sunk between two. */
@@ -59,26 +60,16 @@ export const run = (o: number[], f: Frame, w: Wall, s0: number, s1: number, red:
     const dd = Math.max(d, 0.1 * Math.max(end, sill));
     const p = f.at(s + (i == 0 ? 0.04 : i == n ? -0.04 : 0), y, dd);
     const m = normal(f, (i == 0 ? -0.6 : i == n ? 0.6 : 0) * end, slope + 0.8 * sill, -1);
-    const k = 0.92 + 0.08 * rnd(Math.floor((y - FOOT) / COURSE.h) * 7 + Math.floor(s / 1.1), 3);
-    const c = stone(p, m, red, 0).map(v => v * k * (d > COURSE.joint * 0.5 ? 0.82 : 1));
-    return [p, m, c];
-  });
+    // The joints and each block's own tone are the shader's (STONY): crisp at any distance.
+    return [p, m, stone(p, m, red, 0)];
+  }, STONY);
   arcade(o, f, w, s0, s1, red);
-  // The string course under the sill, along the whole run.
-  const yc = SILL - STRING.under;
-  tube(
-    o,
-    [f.at(s0 + 0.05, yc, 0), f.at(s1 - 0.05, yc, 0)],
-    () => [STRING.r, STRING.r],
-    6,
-    p => stone(p, [0, 0.6, 0], red, 0),
-    f.dir(0, 0, 1),
-  );
   const [lo, hi] = f.box(s0, FOOT - 0.3, 0.08, s1, SILL, THICK);
   rbox(o, lo, hi, {
     r: 0.1,
     n: 1,
     paint: (p, edge, d) => stone(p, d, red, 0.3 * edge * ease((p[1] - SILL + 0.5) / 0.5)),
+    layer: STONY,
   });
 };
 
@@ -146,7 +137,7 @@ const shaft = (
   const d = r - out;
   const free = -0.35 * r;
   top = Math.max(top, SILL + 0.6);
-  const path: Vec3[] = [f.at(s, FOOT - 0.1, d), f.at(s, SILL - STRING.under, d)];
+  const path: Vec3[] = [f.at(s, FOOT - 0.1, d), f.at(s, SILL - 0.14, d)];
   const n = 4;
   for (let i = 0; i < 3; i++) {
     path.push(f.at(s, lerp(SILL + 0.06, top, i / 2), free));
@@ -191,6 +182,7 @@ export const pier = (
     seg: [2, 1, 2],
     warp: q => (q[1] > top - 0.15 ? [q[0], q[1] - drop(q), q[2]] : q),
     paint: (p, _edge, d) => stone(p, d, red, ease(1 - (top - PIER_BREAK - p[1]) / 1.2)),
+    layer: STONY,
   });
   // The shafts, each broken at its own height.
   SHAFTS.forEach(([r, out, at], k) => {
@@ -278,4 +270,5 @@ export const block = (o: number[], lo: Vec3, hi: Vec3, red: boolean) =>
     r: 0.12,
     n: 2,
     paint: (p, edge, d) => stone(p, d, red, 0.4 * edge),
+    layer: STONY,
   });

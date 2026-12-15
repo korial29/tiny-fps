@@ -13,6 +13,7 @@ import { ease } from '../../shape/ease';
 import { lerp } from '../../shape/vec';
 import { rnd } from '../mesh';
 import { HEART_GLOW } from '../data';
+import { STONY } from '../matter';
 import { ARCH_REACH, BAR, JAG, POINT, RIB, ROSE, SPANDREL, type Bay } from './data';
 import { glow, normal, PLANE, stone, type Frame } from './frame';
 
@@ -171,7 +172,7 @@ const panel = (
       const p = f.at(cols[i], y, d);
       const m = normal(f, 0, 0, way);
       return [p, m, stone(p, m, red, ease(1 - (hi[i] - y) / 1))];
-    });
+    }, STONY);
   }
   // The broken top: across the wall from face to face, leaning with the teeth.
   grid(o, n, 1, (i, j) => {
@@ -182,7 +183,7 @@ const panel = (
     const p = f.at(cols[i], hi[i], j && hi[i] > lo[i] + 0.01 ? d1 : d0);
     const m = normal(f, -slope, 1, 0);
     return [p, m, stone(p, m, red, 1)];
-  });
+  }, STONY);
   // The glow along its inner edge, a hair under the top and in front of the face.
   grid(
     o,
@@ -311,7 +312,7 @@ const rose = (o: number[], f: Frame, b: Bay, line: (s: number) => number, red: b
       const p = ray(i, r, d);
       const m = normal(f, 0, 0, way);
       return [p, m, stone(p, m, red, ease(1 - (outer[i] - r) / 1.1))];
-    });
+    }, STONY);
   }
   // The pierced hole's reveal, and the broken edge, both across the wall.
   for (const [k, sign] of [
@@ -325,7 +326,7 @@ const rose = (o: number[], f: Frame, b: Bay, line: (s: number) => number, red: b
       const a = (TAU * i) / n;
       const m = unit(f.dir(sign * Math.cos(a), sign * Math.sin(a), 0));
       return [p, m, stone(p, m, red, k ? 1 : 0.2)];
-    });
+    }, STONY);
   }
   // Its glow along the broken edge's inner rim.
   grid(

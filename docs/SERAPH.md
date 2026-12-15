@@ -98,8 +98,8 @@ bot alone runs each route; a carrier comes home; a match of bots scores a captur
 ## Visuals
 
 Light falls gold from above; embers and a red glow rise from below; feathers drift down. Budget:
-at most 400 000 vertices for the map's own scenery (raised from 300 000 by the user, 2026-12-01;
-415 000 proposed with Hell, 2026-12-06), match-frame JavaScript under 8 ms
+at most 470 000 vertices for the map's own scenery (raised from 300 000 to 400 000 by the user,
+2026-12-01; 415 000 proposed with Hell, 2026-12-06; 470 000 agreed with the camps' ruins, 2026-12-15), match-frame JavaScript under 8 ms
 (docs/PERFORMANCE.md). The scenery is one lazy chunk with its own budget in `scripts/size.mjs`
 (the user agreed to a new budget of about 45 KB gzip and a small rise of `local.js`, 2026-11-30).
 
@@ -403,7 +403,8 @@ its material ("Materials" below): nothing is a 128 px tile.
 - Round each camp, the ruins of a Gothic choir fallen with the seraph (the user, 2026-12-15;
   `shared/seraph/ruins.ts`, `client/seraph/ruins/`): solid walls in a U on the perch's back and sides,
   its front open for the routes, the east side breached where runners leap to the arm and back.
-  Under the sill (4 m) each wall's inner face is ashlar with a blind arcade within SKIN; over it,
+  Under the sill (4 m) each wall's inner face is ashlar with a blind arcade within SKIN (its joints
+  and blocks drawn crisp by the shader's STONY layer, glsl.ts, fading with distance); over it,
   nobody's to touch, clustered piers broken at 5 to 12 m, lancets with their tracery, the broken
   rose behind the flag and flying buttresses' stubs over the void. Red's scorched with ember edges,
   blue's rimed. The ruff stays: the back wall hides its roots, its tips still fringe the void.

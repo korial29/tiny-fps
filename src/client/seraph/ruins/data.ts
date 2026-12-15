@@ -3,7 +3,7 @@
 // they are drawn: the stone, the courses, the shafts, the windows' bays and how broken each is,
 // the rose, the flying buttresses' stubs and the rubble. Red's; blue's is its mirror. Metres
 // unless said; heights over the sill (shared SILL, 4 m over the perch) unless said.
-import type { Wall } from '../../../shared/seraph/ruins';
+import { FOOT, type Wall } from '../../../shared/seraph/ruins';
 
 /** Pale weathered limestone, its dark (joints, rain streaks, the soiled foot). */
 export const LIME = [0.8, 0.76, 0.68];
@@ -20,8 +20,11 @@ export const FACE_STEP = 1.5;
  * foot, and the shafts' and arches' radius.
  */
 export const ARCADE = { w: 2, spring: 2.3, r: 0.1 };
-/** The string course along the sill, proud by its radius, and how far under the sill. */
-export const STRING = { r: 0.13, under: 0.14 };
+/**
+ * The ashlar the map's shader draws on the walls (glsl.ts STONY): its courses from the plinth's top
+ * up (y, world metres), as high as the face's own (COURSE), and its blocks' length along the wall.
+ */
+export const ASHLAR = { y: FOOT + PLINTH.h + PLINTH.chamfer, h: COURSE.h, block: 1.15 };
 
 /**
  * A pier's clustered shafts on its inner face: the middle one and the two either side, each

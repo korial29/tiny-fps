@@ -1,5 +1,5 @@
 // Each other player's frame: his shots, cries, charge and dash, cuts, blows and weapons, from what he was.
-import { bombIn, throwHand, hookIn } from '../../ninja/wind';
+import { bombIn, hookIn } from '../../ninja/wind';
 import { CHARGE_MAX, CHARGE_TAP } from '../../../shared/constants/guns';
 import { strike } from '../../../shared/blade';
 import { powerOf } from '../../../shared/gun';
@@ -99,7 +99,8 @@ const lifeAndCharge = (s: CombatState, p: PlayerState, at: Vec3, hot: { p: Vec3;
     (p.charge ?? 0) >= CHARGE_TAP &&
     p.ammo >= 0 &&
     !p.wield &&
-    !(s.ninja(p.id) && throwHand(p) >= 0) &&
+    // The ninja has no muzzle: a throw's wind-up or the yumi's draw lights nothing (the user, 2026-12-15).
+    !s.ninja(p.id) &&
     !p.down
   ) {
     hot.push({ p: s.gun(p), k: filled(p.charge) });

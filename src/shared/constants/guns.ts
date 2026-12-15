@@ -67,9 +67,11 @@ export const CHARGE_TICKS = 60;
 export const CHARGE_MAX = 5;
 /**
  * The pistol's burst (the user, 2026-11-23): G or the right button with it in hand fires BURST plain
- * shots, half its cooldown apart, then waits twice its cooldown (15 ticks at most: `cool` has 4 bits).
+ * shots, BURST_GAP ticks apart, then waits twice its cooldown (15 ticks at most: `cool` has 4 bits).
  */
 export const BURST = 3;
+/** Ticks between a burst's shots (the user, 2026-12-15: twice as fast, 4 from half the cooldown's 8). */
+export const BURST_GAP = 4;
 /** Metres a shot reaches: a plasma ball that has flown this far is gone (the user, 2026-12-10: 200, from 80). */
 export const GUN_RANGE = 200;
 /** Metres the Hunter's shoulder cannon locks on within: the pistol's old range, kept when it grew. */

@@ -3,6 +3,7 @@ import { duo } from '../../test/teams';
 import {
   AMMO_MAX,
   BURST,
+  BURST_GAP,
   GUN_MAG,
   GUN_RELOAD,
   HARPOON,
@@ -321,6 +322,14 @@ describe('the Hunter’s pistol (the user, 2026-11-26: the gun with his own skin
     const s = run(h, HUNTER, [SPECIAL | FISTS, ...Array<number>(40).fill(FISTS)]);
     expect(s.filter(x => x === STRIKE.SHOT).length).toBe(2);
     expect(HUNTER.burst).toBeLessThan(BURST);
+  });
+
+  it('fires a burst BURST_GAP ticks apart (the user, 2026-12-15)', () => {
+    const m = marine();
+    const s = run(m, MARINE, [KEY.SPECIAL, ...Array<number>(40).fill(0)]);
+    const at = s.flatMap((x, n) => (x === STRIKE.SHOT ? [n] : []));
+    expect(at.length).toBe(BURST);
+    expect(at.slice(1).map((n, k) => n - at[k])).toEqual(Array<number>(BURST - 1).fill(BURST_GAP));
   });
 
   it('hits half again as hard as the marine’s gun: a plain shot takes three health (PLASMA_HP 2, the user 2026-12-10)', () => {

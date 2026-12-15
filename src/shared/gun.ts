@@ -26,6 +26,7 @@ import {
   RAIL_RELOAD,
   RIFLE_RELOAD,
   BURST,
+  BURST_GAP,
   RING_COST,
 } from './constants/guns';
 import { FFA } from './deathmatch';
@@ -445,7 +446,7 @@ const act = (
   if (p.flaked && kit.hunter) {
     return pulse(p, i, away);
   }
-  // G with the pistol in hand: a burst of BURST plain shots (the kit's `burst` if set), half its cooldown apart, then twice its
+  // G with the pistol in hand: a burst of BURST plain shots (the kit's `burst` if set), BURST_GAP ticks apart, then twice its
   // cooldown. A swap, a reload, busy hands, a charge or an empty battery end it.
   // The Hunter's harpoon has no burst: its special is the scope, the client's alone (input.ts).
   const pistol = (hand == 0 || hand == 4) && !harpoon && !away && !p.reload && !p.charge && !!p.mag;
@@ -457,7 +458,7 @@ const act = (
     p.ammo--;
     p.mag!--;
     p.shots = (p.shots + 1) & 255;
-    p.cool = p.burst ? Math.ceil(kit.cool / 2) : Math.min(15, kit.cool * 2);
+    p.cool = p.burst ? BURST_GAP : Math.min(15, kit.cool * 2);
     return STRIKE.SHOT;
   }
   // The flak shotgun in hand: FIRE one barrel of shards, SPECIAL both barrels of pellets (pull()).

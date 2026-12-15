@@ -10,6 +10,7 @@ import {
   RAIL_SPEND,
   RAIL_TICKS,
   BURST,
+  BURST_GAP,
   HEAT_MAX,
   RAIL_CAP,
   RING_COST,
@@ -290,13 +291,13 @@ describe('the pistol’s burst', () => {
     return at;
   };
 
-  it('fires BURST plain shots on one G, half the cooldown apart, then waits twice the cooldown (15 at most)', () => {
+  it('fires BURST plain shots on one G, BURST_GAP ticks apart, then waits twice the cooldown (15 at most)', () => {
     const m = match();
     m.put(m.cy, 0, 0, GUN);
     // Armour, so that the four balls leave him up.
     m.put(m.bob, 10, 0, { armor: 3 });
     m.ticks(SNAP_EVERY);
-    const gap = Math.ceil(GUN_COOLDOWN / 2);
+    const gap = BURST_GAP;
     // `cool` has 4 bits on the wire: since GUN_COOLDOWN is 15 (the user, 2026-12-10), the wait
     // after a burst is 15, not twice the cooldown.
     const wait = Math.min(15, 2 * GUN_COOLDOWN);
@@ -314,7 +315,7 @@ describe('the pistol’s burst', () => {
   it('runs out with the battery, and does not start during a charge', () => {
     const m = match();
     m.put(m.cy, 0, 0, { ...GUN, mag: 2 });
-    expect(shots(m, m.cy, 12, k => (k ? 0 : SPECIAL))).toEqual([0, Math.ceil(GUN_COOLDOWN / 2)]);
+    expect(shots(m, m.cy, 12, k => (k ? 0 : SPECIAL))).toEqual([0, BURST_GAP]);
     expect(m.state(m.cy)).toMatchObject({ mag: 0, burst: 0 });
     m.put(m.cy, 0, 0, GUN);
     // FIRE held charges; G meanwhile fires nothing, the press has fired a plain shot and the

@@ -855,3 +855,27 @@ describe('the zoom of a heavy shot', () => {
     expect(run(zoom(6, true), me(), 1).fov).toBeCloseTo(0, 2);
   });
 });
+
+describe('a claw swipe', () => {
+  const after = (b: number) => {
+    const fx = createEffects();
+    fx.blow(b);
+    let [roll, dy, pitch] = [0, 0, 0];
+    for (let i = 0; i < 12; i++) {
+      fx.update(me(), 0, DT);
+      roll = Math.abs(fx.roll) > Math.abs(roll) ? fx.roll : roll;
+      dy = Math.min(dy, fx.dy);
+      pitch = Math.max(pitch, Math.abs(fx.pitch));
+    }
+    return { roll, dy, pitch };
+  };
+
+  it('dips the eye and rolls the view after the slash, away from the striking side, the look left alone', () => {
+    const right = after(BLOW.CLAW_R);
+    const left = after(BLOW.CLAW_L);
+    expect(right.roll).toBeLessThan(-0.005);
+    expect(left.roll).toBeCloseTo(-right.roll, 6);
+    expect(right.dy).toBeLessThan(-0.005);
+    expect(right.pitch).toBe(0);
+  });
+});

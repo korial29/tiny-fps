@@ -70,10 +70,6 @@ export const HOOK_Z = 0.52;
 export const LUNGE: Vec3 = [0.02, -0.12, 0.78];
 export const JAB: Vec3 = [0.02, -0.13, 0.66];
 export const DRAWN: Vec3 = [0.26, -0.36, 0.26];
-/** A claw's rake: up over this share of its swing, across by that one; how fast the hand follows it. */
-export const RAKE_RISE = 0.2;
-export const RAKE_CROSS = 0.4;
-export const CLUTCH = 2.5;
 /** Reeling: the hands out and up, and how far they flail up and ahead. */
 export const REEL_X = 0.46;
 export const REEL_Y = 0.05;
@@ -119,8 +115,7 @@ export const HOVER = 0.03;
 export const PRESS_IN = 0.004;
 /** The index's length, from the wrist to its tip on the key. */
 export const INDEX = 0.165;
-/** The palm turned down a radian: what a ledge, a slide or the floor adds, and a rake. */
+/** The palm turned down a radian: what a ledge, a slide or the floor adds. */
 export const PALM_FLAT = 0.5;
-export const PALM_RAKE = 0.9;
 /** The bracer's back faces up toward the eye halfway (the user, 2026-11-23: less turned to the view): how far down past the look. */
 export const BRACER_DOWN = -2;

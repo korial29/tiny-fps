@@ -144,9 +144,9 @@ export const stance = (r: Runner) => {
   if (rag) {
     pose = posed(rag, pose.at, pose.yaw, sink);
   }
-  if (r.jab > 0.002 && !lying && r.blow != TAIL_BLOW) {
+  if (r.jab > 0.002 && !lying && r.blow != TAIL_BLOW && !r.swipe) {
     // A punch: the striking fist out (the blow's), the other back to the hip, the chest behind it.
-    // The xenomorph's sting is its tail's (xeno.ts), not an arm's.
+    // The xenomorph's sting is its tail's (xeno.ts), not an arm's; its claws swipe (Runner.swipe).
     const rot = pose.rot.slice();
     const sd = SIDE[r.blow];
     const blow = r.blow == BLOW.HOOK ? HOOK : r.blow == BLOW.LUNGE ? LUNGE : JAB;
@@ -188,6 +188,10 @@ export const stance = (r: Runner) => {
     // On all fours in a sprint and on a wall, which leaves nothing of the prowl once it is all in.
     if (!fours) {
       pose = prowl(pose, solve(pose), p, r.t, stood(r), r.gait.slid);
+    }
+    // A swipe of its claws: a feral slash over the prowl, not a punch (xeno/swipe/swipe.ts).
+    if (r.swipe) {
+      pose = kit.xeno.swiped(pose, r.swipe);
     }
     // Its head still down at his a while after the kill (FEAST.FEED), lifted slowly at the end;
     // turned to him all along, whatever the player looks at.

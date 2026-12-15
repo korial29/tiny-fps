@@ -15,6 +15,7 @@ import { WIDE } from './data/motion';
 import { kit } from '../classes/kit';
 import type { Fours } from '../xeno/fours';
 import type { Swim } from '../xeno/swim/swim';
+import type { Swiping } from '../xeno/swipe/swipe';
 
 /**
  * What a body remembers between frames: createBody() makes one, and update(), pose(), draw() and the
@@ -44,6 +45,8 @@ export interface BodyState {
   readonly fours: Fours;
   /** The xenomorph swimming (xeno/swim/swim.ts): its own hands pinned back, not a man's stroke. */
   readonly swim: Swim;
+  /** The xenomorph's claw swipe's play head (xeno/swipe/swipe.ts). */
+  readonly swipe: Swiping;
   clung: boolean;
   readonly w: {
     amp: number;
@@ -167,6 +170,7 @@ export const createState = (world?: World): BodyState => {
     me: undefined,
     fours: kit.xeno.createFours(),
     swim: kit.xeno.createSwim(),
+    swipe: kit.xeno.createSwiping(),
     clung: false,
     w: {
       amp: 0,

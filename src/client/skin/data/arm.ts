@@ -43,6 +43,11 @@ export const ARM_MASS = [
   [1.015, 0.035, -0.16],
 ];
 /**
+ * The bony knuckle of the ulna (its styloid) on the wrist's outer back, the little finger's side,
+ * as ARM_LOBES: just over the cuff, faded out before it so the palm still meets its ring.
+ */
+export const ULNA_KNOB = [0.955, 0.012, 2.4, 0.45, 0.5];
+/**
  * The muscles' lobes over the arm's rings (as LEG_LOBES): [height, half spread; angle, half
  * spread; growth]: the deltoid's cap swelling out and back over the joint, its front head, the
  * triceps' long head behind the upper arm, the forearm's extensors outside under the elbow.
@@ -74,6 +79,7 @@ export const ARM_LOBES = [
   [1.07, 0.07, -1.9, 0.45, -0.14],
   [1.085, 0.06, 0.2, 0.12, -0.1],
   [1.07, 0.08, 2.3, 0.22, 0.12],
+  ULNA_KNOB,
 ];
 /**
  * The bands along the arm (the user prefers angular, faceted shapes to round ones): how many round
@@ -86,10 +92,26 @@ export const ARM_BANDS = 8;
 // crest sharper ([1.29, 0.11, 0.2], [1.08, 0.08, 0.17] and a crest of 0.5 before).
 // Deeper again on the leaner arm of pass 20b (the user, 2026-12-08: arms too muscular, reduce;
 // [1.3, 0.12, 0.3] and [1.08, 0.08, 0.24] on the thicker arm).
+// The forearm's bands run on down into the wrist (the user, 2026-12-15: the wrists read as balls),
+// then on along the back of the hand as its tendons (glove.ts).
 export const ARM_GROOVES = [
   [1.3, 0.12, 0.36],
   [1.08, 0.08, 0.3],
+  [0.965, 0.025, 0.14],
 ];
+/**
+ * The xenomorph's wrist, near and close, under its forearm's last ring (lofts.ts takes them for the
+ * man's round [0.95, 0.035, 0.036] ring and CUFF; the user, 2026-12-15: "les poignets du xeno
+ * ressemblent à des boules"): [height, centre across, centre ahead, half depth (x, the back of the
+ * hand's way), half width (z, the thumb's way), bone]. Tapered from the forearm and flattened, wider
+ * than deep as a wrist's bones are (WRIST_FLAT at the cuff, 1.59), where the palm starts (glove.ts).
+ */
+export const WRIST_X = [
+  [0.95, 0.222, 0, 0.0165, 0.0245, 2.6],
+  [0.925, 0.222, 0, 0.016, 0.0255, 3],
+];
+/** The cuff's width over its depth (WRIST_X's last ring), at least 1.3: no round ball. */
+export const WRIST_FLAT = WRIST_X[1][4] / WRIST_X[1][3];
 /** How far each band's crest (its middle) stands out, as a share of the groove's depth: a ridge, angular. */
 export const ARM_CREST = 0.6;
 /**

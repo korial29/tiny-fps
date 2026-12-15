@@ -135,6 +135,8 @@ const CROPS = {
     torso: box(0.5, 0.24, 0.3),
     hands: box(0.5, 0.4, 0.26),
     feet: box(0.5, 0.76, 0.24),
+    // Its right wrist and hand hanging at its side (front, near), 0.49-0.65 (2026-12-15).
+    wrist: box(0.44, 0.49, 0.16),
   },
 };
 // The cameras the named crops fit: `--crop torso` on any other camera exits (see namedCropFits).

@@ -3,6 +3,7 @@
 import { RUN_SPEED } from '../../../shared/constants/core';
 import { SPRINT_SPEED } from '../../../shared/constants/movement';
 import { HEAT_MAX } from '../../../shared/constants/guns';
+import { BLOW, PUNCHES } from '../../../shared/constants/health';
 import { stumble } from '../../../shared/physics';
 import { KEY } from '../../../shared/types';
 import type { PlayerState } from '../../../shared/types';
@@ -131,4 +132,25 @@ export const MOVES: Record<string, Move> = {
     speed: 0,
     keys: k => (k == 0 ? FORWARD | JUMP : FORWARD),
   },
+  // Standing, the xenomorph's two claw swipes from 0.5 s, the left then the right (BLOW.CLAW_L,
+  // CLAW_R; xeno/swipe/), back to back as FIRE held makes them, and the settle into its prowl. The
+  // physics alone does not swing them (the host's weapon step does): the host starts each here.
+  claw: {
+    secs: 1.5,
+    at: [0, 0, 40],
+    yaw: NORTH,
+    speed: 0,
+    keys: hold(0),
+    host: (k, p) => {
+      const at = [30, 30 + PUNCHES[BLOW.CLAW_L].ticks].indexOf(k);
+      if (at >= 0) {
+        [p.cut, p.swing] = [BLOW.CLAW_L + at, PUNCHES[BLOW.CLAW_L + at].ticks];
+      } else if (p.swing) {
+        p.swing--;
+      }
+    },
+  },
 };
+
+/** Moves only some roles have: the claws are the xenomorph's alone. */
+export const ONLY: Record<string, string[]> = { claw: ['xeno'] };

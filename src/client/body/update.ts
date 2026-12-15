@@ -46,6 +46,7 @@ export const updateOf =
     if (st.xeno) {
       st.fours.update(p, dt, floor);
       st.swim.update(p, dt);
+      kit.xeno.swipeOn(st.swipe, p, dt);
       st.clung = p.mode == MODE.CLING || (st.clung && st.fours.weight > ON);
     }
     // A new shot with the disc in hand is a throw (gun.ts STRIKE.DISK): the arm sweeps it out.

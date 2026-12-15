@@ -15,36 +15,47 @@ import {
   FADE_FAR,
   FADE_NEAR,
   FOES,
+  LEAF_FADE_FAR,
+  LEAF_FADE_NEAR,
   OUTLINE_DARK,
   OUTLINE_REL,
   OUTLINE_SAT,
   OUTLINE_STEP,
+  TEAM_SAT,
 } from './data';
 import { KIND, NOTHING, OCT } from './gbuffer';
 
 /**
- * S: the picture, G: the G-buffer, Pc: the foes' colours. Each pixel against its four neighbours:
- * the neighbour's distance against where the pixel's own surface, carried on from the opposite
- * neighbour, would put it (linear in the inverse distance), so a floor seen at a grazing angle
- * draws no line; across two kinds of thing, against the pixel's own distance. A crease where
- * the normal turns away along the step to the neighbour (Ax: the camera's right and up, the
- * screen's axes in the world): convex, not a box's foot on the floor. The loops have constant
- * bounds.
+ * S: the picture, G: the G-buffer, Pc: the foes' colours. First the foes' team line: a pixel next
+ * to a foe standing well in front of it takes his team's colour (tm()), outside his dark outline.
+ * Then each pixel against its four neighbours: the neighbour's distance against where the pixel's
+ * own surface, carried on from the opposite neighbour, would put it (linear in the inverse
+ * distance), so a floor seen at a grazing angle draws no line; across two kinds of thing, against
+ * the pixel's own distance. A crease where the normal turns away along the step to the neighbour
+ * (Ax: the camera's right and up, the screen's axes in the world): convex, not a box's foot on the
+ * floor. REST (the sea) draws no line and stops none; the foliage draws only its silhouette on the
+ * rest, nearer (LEAF_FADE_*). The loops have constant bounds.
  */
 export const EDGES_FRAG = `#version 300 es
 precision highp float;uniform sampler2D S,G;uniform vec3 Pc[${FOES}],Ax[2];out vec4 o;
 ${OCT}vec4 g(ivec2 q){vec4 v=texelFetch(G,clamp(q,ivec2(0),textureSize(G,0)-1),0);return v.w<${NOTHING}?vec4(0,0,1e4,0):v;}
+ivec2 nb(int i){return ivec2(i==0?1:i==1?-1:0,i==2?1:i==3?-1:0);}
+vec3 tm(vec3 t){t/=max(max(t.r,t.g),max(t.b,.001));return clamp(mix(vec3(dot(t,vec3(.3,.59,.11))),t,${TEAM_SAT.toFixed(2)}),0.,1.);}
 void main(){
 ivec2 q=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(S,q,0).rgb;vec4 a=g(q);
-float d=a.z,k=floor(a.w),f=1.-smoothstep(${FADE_NEAR}.,${FADE_FAR}.,d);
-if(a.w<${NOTHING}||f<=0.){o=vec4(c,1);return;}
+float d=a.z,k=floor(a.w),tk=-1.,td=1e4;
+for(int i=0;i<4;i++){vec4 b=g(q+nb(i));float kb=floor(b.w);if(kb>=${KIND.FOE}.&&kb!=k&&d-b.z>${OUTLINE_STEP}+${OUTLINE_REL}*b.z&&b.z<td){td=b.z;tk=kb;}}
+if(tk>=0.){o=vec4(mix(c,tm(Pc[int(tk)-${KIND.FOE}]),1.-smoothstep(${FADE_NEAR}.,${FADE_FAR}.,td)),1);return;}
+bool lf=k==${KIND.LEAF}.;float f=1.-(lf?smoothstep(${LEAF_FADE_NEAR}.,${LEAF_FADE_FAR}.,d):smoothstep(${FADE_NEAR}.,${FADE_FAR}.,d));
+if(a.w<${NOTHING}||k==${KIND.REST}.||f<=0.){o=vec4(c,1);return;}
 float gap=${OUTLINE_STEP}+${OUTLINE_REL}*d,edge=0.,cr=0.,fa=fract(a.w);vec3 n=od(a.xy);
-for(int i=0;i<4;i++){ivec2 s=ivec2(i==0?1:i==1?-1:0,i==2?1:i==3?-1:0);vec4 b=g(q+s),r=g(q-s);
-float z=2./d-1./r.z,p=floor(r.w)==k&&z>0.?1./z:d,ex=floor(b.w)==k?b.z-p:b.z-d;
+for(int i=0;i<4;i++){ivec2 s=nb(i);vec4 b=g(q+s),r=g(q-s);float kb=floor(b.w);
+if(kb==${KIND.REST}.||lf&&kb==k)continue;
+float z=2./d-1./r.z,p=floor(r.w)==k&&z>0.?1./z:d,ex=kb==k?b.z-p:b.z-d;
 edge=max(edge,ex);
 float fb=fract(b.w);vec3 m=od(b.xy);
-if(floor(b.w)==k&&abs(ex)<gap&&dot(m-n,Ax[0]*float(s.x)+Ax[1]*float(s.y))>0.&&fa>${CREASE_FACING}&&fb>${CREASE_RIM})cr+=(1.-dot(n,m))*(abs(fa-fb)<${CREASE_TIE}?step(0.,dot(n-m,vec3(${CREASE_BIAS.join(',')}))):step(fb,fa));}
-if(edge>gap){vec3 l=vec3(dot(c,vec3(.3,.59,.11)));c=mix(c,k>=${KIND.FOE}.?Pc[int(k)-${KIND.FOE}]:clamp(mix(l,c,${OUTLINE_SAT}),0.,1.)*${OUTLINE_DARK},f);}
+if(!lf&&kb==k&&abs(ex)<gap&&dot(m-n,Ax[0]*float(s.x)+Ax[1]*float(s.y))>0.&&fa>${CREASE_FACING}&&fb>${CREASE_RIM})cr+=(1.-dot(n,m))*(abs(fa-fb)<${CREASE_TIE}?step(0.,dot(n-m,vec3(${CREASE_BIAS.join(',')}))):step(fb,fa));}
+if(edge>gap){vec3 l=vec3(dot(c,vec3(.3,.59,.11)));c=mix(c,clamp(mix(l,c,${OUTLINE_SAT}),0.,1.)*${OUTLINE_DARK},f);}
 else if(cr>${CREASE_MIN})c=mix(c,min(c*${(1 + CREASE_LIGHT).toFixed(2)},1.),f);
 o=vec4(c,1);}`;
 

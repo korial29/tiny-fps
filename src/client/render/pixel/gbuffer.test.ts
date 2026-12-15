@@ -115,6 +115,8 @@ describe('the PIXEL twins', () => {
         expect(f).toContain('layout(location=1) out vec4 o1;');
         expect(f).not.toContain(PIXEL_OUT);
         expect(f).toMatch(/o1=vec4\(oc\(pn\)/);
+        // What an early return (the sea's surface) leaves: REST, no line.
+        expect(f).toContain(`vec4(0,0,length(P-E),${KIND.REST})`);
         expect(f.match(/out vec4 o;/g)).toHaveLength(1);
         expect(f).toContain('layout(location=0) out vec4 o;');
       }

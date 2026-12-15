@@ -45,3 +45,16 @@ export const FADE_FAR = 120;
 export const FOES = 16;
 /** A foe's pixels: within FOE_REACH metres of his axis (his arms and his gun), from his feet to his head and a little over. */
 export const FOE_REACH = 0.8;
+/**
+ * The foliage's lines (KIND.LEAF; the user, 2026-12-15: Landfall's forest read too busy): none
+ * between two leaves or trunks and no crease, only its silhouette on the rest, fading out from
+ * LEAF_FADE_NEAR to LEAF_FADE_FAR metres.
+ */
+export const LEAF_FADE_NEAR = 12;
+export const LEAF_FADE_FAR = 35;
+/**
+ * A foe's outline (the user, 2026-12-15: it must read as his team's colour, on a red marine too):
+ * the dark line on his edge as anyone's, and outside it, on the pixel beyond, his team's colour at
+ * full value, its saturation times TEAM_SAT.
+ */
+export const TEAM_SAT = 1.5;

@@ -4,12 +4,18 @@
 //   z:  its distance from the eye, metres,
 //   w:  what it is (KIND, its whole part) plus how much it faces the eye (its fraction, 0 to .99).
 // The edges pass (edges.ts) reads it. A pixel nothing drew on reads `w` under 1.5 (NOTHING): the
-// sky's early return writes 0, the frame's clear the clear colour's alpha, 1.
+// sky's early return writes 0, the frame's clear the clear colour's alpha, 1. One drawn without
+// reaching PIXEL_OUT reads KIND.REST (START).
 import { PIXEL_OUT } from '../shader/pieces';
 import { FOES, FOE_REACH } from './data';
 
-/** What a pixel is: the map, a body or a piece (the bodies' program), a foe (FOE + his index). */
-export const KIND = { MAP: 2, BODY: 3, FOE: 4 };
+/**
+ * What a pixel is. REST: drawn without reaching PIXEL_OUT (the sea's surface, whose shader returns
+ * early; a far brush faded into the sky), which draws no line and stops none. MAP: the map. LEAF:
+ * the foliage (the programs under FADE: the palms, the undergrowth). BODY: a body or a piece (the
+ * bodies' program). FOE: a foe, FOE + his index.
+ */
+export const KIND = { REST: 2, MAP: 3, LEAF: 4, BODY: 5, FOE: 6 };
 /** Under this `w`, nothing was drawn. */
 export const NOTHING = 1.5;
 
@@ -51,6 +57,9 @@ ${OCT}`;
  * alone).
  */
 const WRITE = `if(Z>1.5)o1=vec4(0);else{vec3 pv=normalize(E-P),pn=normalize(N);if(dot(pn,pv)<0.)pn=-pn;float pk=${KIND.MAP}.;
+#ifdef FADE
+pk=${KIND.LEAF}.;
+#endif
 #ifdef FLESH
 pk=${KIND.BODY}.;for(int i=0;i<${FOES};i++){if(i>=Fn)break;vec4 e=Fe[i];vec2 q=P.xz-e.xz;if(dot(q,q)<${(FOE_REACH * FOE_REACH).toFixed(2)}&&P.y>e.y-.2&&P.y<e.y+e.w)pk=${KIND.FOE}.+float(i);}
 #endif
@@ -61,9 +70,16 @@ o1=vec4(oc(pn),length(P-E),pk+min(max(dot(pn,pv),0.),.99));}
 export const NAMES = ['Fe', 'Fn'];
 
 /**
+ * o1 at the start of main(), what an early return leaves: nothing for the sky (Y) and for the
+ * multiplying pass (Z 2, as WRITE), else REST at the pixel's distance. The sea's surface is one
+ * (water.ts returns before PIXEL_OUT): its first pass zeroes what is under it, its second adds
+ * REST, so the rocks under it draw no line through it, and the waterline draws none either.
+ */
+const START = `void main(){o1=Y>.5||Z>1.5?vec4(0):vec4(0,0,length(P-E),${KIND.REST});`;
+
+/**
  * A scene fragment shader (FRAG, the simple program's, the palms') made into its PIXEL twin: o1
- * declared, cleared to nothing at the start of main() (the sky's and the globe's early returns
- * leave it so) and written at PIXEL_OUT.
+ * declared, set at the start of main() (START) and written at PIXEL_OUT.
  */
 export const twin = (frag: string) => {
   if (!frag.includes('out vec4 o;') || !frag.includes(PIXEL_OUT)) {
@@ -71,6 +87,6 @@ export const twin = (frag: string) => {
   }
   return frag
     .replace('out vec4 o;', DECLARE)
-    .replaceAll('void main(){', 'void main(){o1=vec4(0);')
+    .replaceAll('void main(){', START)
     .replace(PIXEL_OUT, WRITE);
 };

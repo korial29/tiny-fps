@@ -131,6 +131,10 @@ export const play = (
   let rd: Renderer | undefined;
   try {
     rd = createRenderer(canvas, world, look);
+    // A dev switch until the menu has its option: ?pixel=1 draws the match in the pixel-art mode.
+    if (new URLSearchParams(globalThis.location?.search).get('pixel') === '1') {
+      void rd.pixel(true);
+    }
   } catch {
     // No WebGL2: stay connected, say so on the title screen.
   }

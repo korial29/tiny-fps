@@ -22,6 +22,15 @@ export interface Targets {
    * The pixel mode's G-buffer adds its normal and depth.
    */
   layers: number;
+  /**
+   * The size the scene draws at for a canvas of w x h CSS pixels, when it draws at a lower
+   * resolution than the canvas (the pixel mode, render/pixel/): undefined, the canvas's own. Such a
+   * set has no MSAA, and the post program draws its picture into `out`, at the scene's size, for the
+   * resolve post() put in place to scale up.
+   */
+  low: ((w: number, h: number) => [number, number]) | undefined;
+  /** Where the post program draws the picture: the canvas when undefined (a set without `low`). */
+  out: Target | undefined;
   owned: (() => void)[];
 }
 
@@ -105,5 +114,11 @@ export interface Renderer {
     look?: Choice,
     shot?: Shot,
   ): boolean;
+  /**
+   * The pixel-art mode on or off (render/pixel/, its own chunk, loaded on the first call): the scene
+   * drawn at one art pixel to 2 CSS pixels, without MSAA, and scaled up to the canvas unfiltered.
+   * Off puts the classic targets and resolve back. Resolves once it is in place.
+   */
+  pixel(on: boolean): Promise<void>;
   destroy(): void;
 }

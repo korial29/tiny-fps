@@ -138,19 +138,17 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       more,
       view,
     ) {
-      const [w, h] =
-        S.posing && S.poseAt
-          ? S.poseAt
-          : view
-            ? backing(view.width, view.height, devicePixelRatio)
-            : size();
+      const css = view ?? { width: canvas.clientWidth, height: canvas.clientHeight };
+      const [cw, ch] = backing(css.width, css.height, devicePixelRatio);
+      // The scene's size: the canvas's, or less in the pixel mode (Targets.low).
+      const [w, h] = S.posing && S.poseAt ? S.poseAt : (T.low?.(css.width, css.height) ?? [cw, ch]);
       if (S.lost || !w || !h) {
         return false;
       }
       // A picture is drawn into a corner of the screen as it is (portrait()).
-      if (!(S.posing && S.poseAt) && (canvas.width != w || canvas.height != h)) {
-        canvas.width = w;
-        canvas.height = h;
+      if (!(S.posing && S.poseAt) && (canvas.width != cw || canvas.height != ch)) {
+        canvas.width = cw;
+        canvas.height = ch;
       }
       if (T.made[0] != w || T.made[1] != h) {
         T.build(w, h);
@@ -491,6 +489,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         }
       }),
     portrait: (into, p, build, color, look, shot) => portrait(into, p, build, color, look, shot),
+    // Its own chunk (render/pixel/), loaded on the first call: the calls land in their order.
+    pixel: on => import('./render/pixel/pixel').then(m => m.pixel(gl, T, on)),
     destroy() {
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);

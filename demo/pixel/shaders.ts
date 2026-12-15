@@ -2,7 +2,8 @@
 // linear depth), the post pass (banded light, outlines, creases, palette) and the upscale.
 import { BRUSHED, SHINE, TUBE, WALNUT } from '../../src/client/mesh';
 import { TILE } from '../../src/client/render/constants';
-import { DARK_LIFT } from './data';
+import { ARCH } from '../../src/client/highline/surface/ids';
+import { DARK_LIFT, MAP_VALUE, ROOF_SLAB, SEAM_DARK, SKIN_CREASE } from './data';
 
 const HEAD = '#version 300 es\nprecision highp float;\n';
 
@@ -104,7 +105,19 @@ void main() {
   float lit = inside ? texture(uShadow, vec3(vSun.xy * 0.5 + 0.5, vSun.z - uBias)) : 1.0;
   vec3 col = vCol;
   // The map's textures at their coarse mips: a soft variation, no texture detail at this size.
-  if (vTex.z >= 0.0) col *= texture(uTex, vTex).rgb;
+  if (vTex.z >= 0.0) {
+    col *= texture(uTex, vTex).rgb * ${MAP_VALUE.toFixed(3)};
+    // The roofs' slab joints (Highline's ROOF surface: slabs in a running bond), drawn one low-res
+    // pixel wide where the slabs are wider than a few pixels, faded out further.
+    if (abs(vTex.z - ${ARCH.ROOF.toFixed(2)}) < 0.02) {
+      vec2 m = vTex.xy * ${TILE}.0 / vec2(${ROOF_SLAB[0].toFixed(2)}, ${ROOF_SLAB[1].toFixed(2)});
+      m.x += 0.5 * mod(floor(m.y), 2.0);
+      vec2 fw = fwidth(m), dist = abs(fract(m + 0.5) - 0.5);
+      float line = max(step(dist.x, fw.x * 0.5), step(dist.y, fw.y * 0.5));
+      float fade = 1.0 - smoothstep(0.15, 0.35, max(fw.x, fw.y));
+      col *= 1.0 - (1.0 - ${SEAM_DARK.toFixed(3)}) * line * fade;
+    }
+  }
   // No pure black: the darks lifted, so the outline stays darker than any fill.
   col = col * (1.0 - ${DARK_LIFT.toFixed(3)}) + ${DARK_LIFT.toFixed(3)};
   oAlbedo = vec4(col, uKind);
@@ -127,6 +140,9 @@ uniform sampler2D uDepth;
 uniform vec3 uSunDir;     // towards the sun, view space
 uniform vec3 uSunCol, uSky, uBounce, uShade, uLight, uBack, uBias3;
 uniform float uDepthRel, uFog;
+uniform vec3 uR, uU, uF, uZenith, uHorizon;
+uniform vec2 uTan;        // perspective: tan of the half fields of view across and up; 0 orthographic
+uniform float uSkyBands;
 uniform float uBands, uLift, uOutline, uDepthStep, uDark, uSat, uCreaseMin, uCreaseLight;
 uniform float uPalette, uHues, uSats, uValues, uDebug, uFacing;
 out vec4 oColor;
@@ -143,6 +159,20 @@ vec3 rgb(vec3 c) {
   return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
 }
 /** A neighbour's texel, kept inside the picture: off its edge reads as the edge's own pixel. */
+/** The sky behind a pixel: a vertical gradient, from the horizon up, cut into uSkyBands bands. */
+vec3 skyAt(ivec2 q) {
+  vec2 ndc = (vec2(q) + 0.5) / vec2(textureSize(uAlbedo, 0)) * 2.0 - 1.0;
+  float e = uTan.x > 0.0
+    ? (uF + ndc.y * uTan.y * uU).y * 1.6
+    : ndc.y * 0.5 + 0.45;
+  float t = floor(clamp(e, 0.0, 0.999) * uSkyBands) / (uSkyBands - 1.0);
+  return mix(uHorizon, uZenith, t);
+}
+/** Skin: a warm, half-saturated albedo on a body (the armour's red is more saturated). */
+bool isSkin(vec4 a) {
+  vec3 h = hsv(a.rgb);
+  return a.a > 0.9 && h.x > 0.02 && h.x < 0.12 && h.y > 0.25 && h.y < 0.7;
+}
 ivec2 cl(ivec2 o) {
   return clamp(o, ivec2(0), textureSize(uAlbedo, 0) - 1);
 }
@@ -159,7 +189,7 @@ float bandAt(ivec2 q) {
 void main() {
   ivec2 q = ivec2(gl_FragCoord.xy);
   vec4 alb = texelFetch(uAlbedo, q, 0);
-  if (alb.a == 0.0) { oColor = vec4(uBack, 1.0); return; }
+  if (alb.a == 0.0) { oColor = vec4(skyAt(q), 1.0); return; }
   vec4 nl = texelFetch(uNormal, q, 0);
   vec3 n = nl.xyz;
   vec2 du = texelFetch(uDepth, q, 0).xy;
@@ -180,11 +210,31 @@ void main() {
     others += 1.0;
     sum += b;
   }
-  if (others >= 3.0 && same == 0.0) band = floor(sum / others + 0.5);
+  // On skin (a warm, half-saturated albedo) the clean-up takes the majority: the face reads as a
+  // few shaded planes, not a noise of its small forms.
+  bool skin = isSkin(alb);
+  if (others >= 3.0 && same <= (skin ? 1.0 : 0.0)) band = floor(sum / others + 0.5);
   float t = band / max(uBands - 1.0, 1.0);
   vec3 tint = mix(uShade, uLight * uSunCol, t);
   // A soft ambient: sky from above, a warm bounce from below, a little of it.
   vec3 amb = mix(uBounce, uSky, n.y * 0.5 + 0.5);
+  // Skin takes the mean of its skin neighbours' albedo: the eyes, brows and lips (a pixel each at
+  // this size, skin or not) blend into the face's tone instead of speckling it.
+  if (alb.a > 0.9) {
+    vec3 sum3 = vec3(0.0);
+    float n3 = 0.0;
+    for (int j = -1; j <= 1; j++) {
+      for (int i = -1; i <= 1; i++) {
+        vec4 a = texelFetch(uAlbedo, cl(q + ivec2(i, j)), 0);
+        if (isSkin(a)) { sum3 += a.rgb; n3 += 1.0; }
+      }
+    }
+    // A pixel mostly ringed by skin (an eye's white, a lip) is the face's too.
+    if (skin || n3 >= 5.0) {
+      skin = true;
+      alb.rgb = sum3 / n3;
+    }
+  }
   vec3 col = alb.rgb * (tint + amb * 0.35);
   if (du.y > 0.5) col = alb.rgb;
   // Edges, against the four neighbours. Outline: one of them is well behind me (only the near
@@ -219,7 +269,7 @@ void main() {
     bool ul = texelFetch(uAlbedo, cl(q + ivec2(-1, 1)), 0).a == 0.0;
     bool ur = texelFetch(uAlbedo, cl(q + ivec2(1, 1)), 0).a == 0.0;
     if ((l && up && ul && !r && !dn) || (r && up && ur && !l && !dn)) {
-      oColor = vec4(uBack, 1.0);
+      oColor = vec4(alb.a > 0.0 ? skyAt(q) : uBack, 1.0);
       return;
     }
   }
@@ -227,12 +277,12 @@ void main() {
     float l = dot(alb.rgb, vec3(0.3, 0.59, 0.11));
     vec3 s = clamp(mix(vec3(l), alb.rgb, uSat), 0.0, 1.0);
     col = s * uShade * uDark + 0.02;
-  } else if (uOutline > 0.5 && him && crease > uCreaseMin) {
+  } else if (uOutline > 0.5 && him && crease > uCreaseMin * (skin ? ${SKIN_CREASE.toFixed(1)} : 1.0)) {
     // Screened towards the warm light: a saturated red cannot be multiplied any brighter.
     col = 1.0 - (1.0 - col) * (1.0 - uCreaseLight * (0.5 + 0.5 * t) * uLight * 0.8);
   }
   // Aerial perspective (first person): far things fade to the sky.
-  if (uFog > 0.0) col = mix(col, uBack, 1.0 - exp(-uFog * d));
+  if (uFog > 0.0) col = mix(col, uHorizon, 1.0 - exp(-uFog * d));
   if (uPalette > 0.5) {
     vec3 h = hsv(clamp(col, 0.0, 1.0));
     h.x = floor(h.x * uHues + 0.5) / uHues;

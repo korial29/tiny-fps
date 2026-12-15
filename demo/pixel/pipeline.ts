@@ -182,6 +182,11 @@ export const createPipeline = (canvas: HTMLCanvasElement, o: Settings) => {
       gl.uniform1i(pu('uNormal'), 1);
       gl.uniform1i(pu('uDepth'), 2);
       gl.uniform3f(pu('uSunDir'), dot(sun, r), dot(sun, up), -dot(sun, f));
+      gl.uniform3fv(pu('uR'), r);
+      gl.uniform3fv(pu('uU'), up);
+      gl.uniform3fv(pu('uF'), f);
+      const tan = p ? Math.tan(p.fov / 2) : 0;
+      gl.uniform2f(pu('uTan'), (tan * W) / H, tan);
       for (const [k, v] of [
         ['uSunCol', D.SUN],
         ['uSky', D.SKY],
@@ -190,6 +195,8 @@ export const createPipeline = (canvas: HTMLCanvasElement, o: Settings) => {
         ['uLight', D.LIGHT],
         ['uBack', D.BACK],
         ['uBias3', D.CREASE_BIAS],
+        ['uZenith', D.ZENITH],
+        ['uHorizon', D.HORIZON],
       ] as const) {
         gl.uniform3fv(pu(k), v);
       }
@@ -210,6 +217,7 @@ export const createPipeline = (canvas: HTMLCanvasElement, o: Settings) => {
         ['uValues', D.VALUES],
         ['uDebug', o.debug],
         ['uFacing', D.CREASE_FACING],
+        ['uSkyBands', D.SKY_BANDS],
       ] as const) {
         gl.uniform1f(pu(k), v);
       }

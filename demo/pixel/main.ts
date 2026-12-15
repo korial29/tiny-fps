@@ -3,7 +3,7 @@
 // the left, same pose and angle.
 //
 // Parameters:
-//   scale=4          screen pixels per game pixel (third person: he keeps his size on screen)
+//   scale=2          screen pixels per game pixel (third person: he keeps his size on screen)
 //   bands=4          cel-shading bands
 //   outline=0|1      outlines and crease highlights
 //   palette=0|1      quantise to ramps per hue
@@ -68,7 +68,7 @@ const mk = (id: string) => {
 const gameCanvas = mk('game');
 const pixCanvas = mk('pixel');
 let mode = q.get('mode') === 'game' ? 'game' : 'pixel';
-let scale = num('scale', D.SCALE);
+let scale = num('scale', D.DEFAULT_SCALE);
 const label = Object.assign(document.createElement('div'), { id: 'mode' });
 label.style.cssText =
   'position:absolute;left:6px;top:6px;padding:2px 6px;background:#000a;color:#fff;font:12px/1.4 ui-monospace,monospace';

@@ -2,8 +2,10 @@
 // resolution with banded light, hue-shifted shadows, outlines and crease highlights, after the
 // look of t3ssel8r's 3D scenes. Each can be overridden by a URL parameter where noted.
 
-/** Screen pixels per game pixel (`scale`). */
+/** The scale PPM is tuned at: screen pixels per game pixel there. */
 export const SCALE = 4;
+/** The scale the page opens at (`scale`): the user's pick, 2026-12-15 (210 px tall marine). */
+export const DEFAULT_SCALE = 2;
 /** The pixel view's canvas in CSS pixels; its low-res target is this over SCALE. */
 export const VIEW = [720, 540] as const;
 /** Game pixels per metre at the default zoom: the 1.8 m marine some 105 pixels tall. */
@@ -92,3 +94,15 @@ export const FP_BIAS = 0.0012;
 export const FP_DEPTH_REL = 0.06;
 /** Fog density per metre: the far roofs fade towards the sky. */
 export const FP_FOG = 0.006;
+
+/** The sky: a vertical gradient from the horizon to the zenith, cut into bands (the fog's colour is the horizon's). */
+export const HORIZON = [0.74, 0.8, 0.86];
+export const ZENITH = [0.5, 0.63, 0.84];
+export const SKY_BANDS = 4;
+/** The map's albedo under its texture (the game's grey roofs read pale with the warm light). */
+export const MAP_VALUE = 0.88;
+/** Highline's roof slabs (surface/ids.ts ROOF): 1 m by 50 cm in a running bond; their joints darken by this. */
+export const ROOF_SLAB = [1, 0.5];
+export const SEAM_DARK = 0.72;
+/** On skin a crease needs this many times the threshold: the face's small forms make none. */
+export const SKIN_CREASE = 3;

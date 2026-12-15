@@ -97,7 +97,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
   const { sun } = world.def;
   const sunDir = sun.dir.map(v => v / Math.hypot(...sun.dir)) as Vec3;
   const X = createGpu(gl, world, size, sunDir, P, B, T, copies, d.grain, d.city, d);
-  const puffs = arms.createPuffPass(gl, world, sunDir);
+  const puffs = arms.createPuffPass(gl, world, sunDir, T);
   let vp = new Float32Array(16);
 
   const place = (depth = false) =>
@@ -368,7 +368,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         still();
       }
       if (seaN) {
-        sea(gl, uni, first, seaN);
+        sea(gl, uni, first, seaN, T.layers);
       }
       // The sky after the world, at depth 1: shaded only where nothing stands in front of it.
       uni('uniform3fv', 'J', rays);
@@ -386,13 +386,14 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
           () => use(P.shade),
           () => use(P.land),
           () => veil(vp),
+          T.layers,
         );
       }
       if (glassN && seen(panes, vp, paned)) {
-        glass(gl, uni, first - seaN - smokeN - glassN, glassN);
+        glass(gl, uni, first - seaN - smokeN - glassN, glassN, T.layers);
       }
       if (smokeN) {
-        smoke(gl, first - seaN - smokeN, smokeN);
+        smoke(gl, first - seaN - smokeN, smokeN, T.layers);
       }
       if (
         tracer &&
@@ -458,8 +459,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
       for (const look of l.values()) {
         // The programs of their vision, linked now rather than on the frame it is switched on.
         if (look.role === ROLE.XENO || look.role === ROLE.HUNTER) {
-          sightOf(P.land);
-          sightOf(P.bodies);
+          [P.land, P.bodies].forEach(v => sightOf(v));
         }
       }
       for (const look of l.values()) {

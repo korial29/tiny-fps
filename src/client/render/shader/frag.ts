@@ -49,6 +49,8 @@ import {
   VISION_HEAD,
   VISION_PIXEL,
   GLOW,
+  PIXEL_LIGHT,
+  PIXEL_OUT,
   clearSky,
 } from './pieces';
 import { BANDS, PITCH, PLEATS, QUILT, RELIEF, SEAM } from './tuning';
@@ -337,11 +339,11 @@ c=mix(c,c*(.5+2.2*dot(k,vec3(.3,.4,.3)))*(.3+.7*smoothstep(-.1,.25,r.y)+1.5*exp(
 #ifdef NINJA
 ${STEEL_SHEEN}
 #endif
-${FOG_AT},z=step(L,-2.5),ht=0.;
+${PIXEL_LIGHT}${FOG_AT},z=step(L,-2.5),ht=0.;
 c.g=mix(c.g,c.r,z);
 float xr=0.;vec3 fc=F.rgb;
 ${hook('fog', d)}${VISION_PIXEL}${GLOW}o=vec4(${HAZE},mix(1.,C.y*pow(abs(dot(n,V)),2.),z)*mix(1.,ac,kc)*ah);
-${hook('glow', d)}${hook('over', d)}#endif
+${hook('glow', d)}${hook('over', d)}${PIXEL_OUT}#endif
 }
 #endif`;
 

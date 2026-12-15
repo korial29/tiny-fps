@@ -7,6 +7,22 @@ import { linkProgram } from './program';
 import { FLAT_PIECES } from './shader/flat';
 import type { FlatMaterial } from './detail/flat';
 
+/**
+ * The flags of a program's twins (Programs.use): each one a twin of a variant is linked with,
+ * cached per variant and per set of flags. VISION: a xenomorph's or the Hunter's vision (VISION in
+ * FRAG). PIXEL: the pixel-art mode, reserved: no program takes it yet, its code comes later at the
+ * shaders' PIXEL_LIGHT and PIXEL_OUT (shader/pieces.ts).
+ */
+export const VISION = 1;
+export const PIXEL = 2;
+
+/**
+ * The flags each kind never takes, whatever the frame's: the shadow maps' depth has no colour to
+ * see or band; the moon's globe draws into its own target (Targets.orb) before the frame's colour,
+ * with no vision there (as before the flags).
+ */
+const BARE: Record<string, number> = { DEPTH: VISION | PIXEL, ORB: VISION };
+
 /** The scene's programs and the uniforms they share, set once and given to each as it is used. */
 export interface Programs {
   /** The scene's programs (fragOf()): the map and the sky, the bodies, the moon's globe. */
@@ -28,8 +44,12 @@ export interface Programs {
   build: () => void;
   /** The twin of `v` with the vision's code, linked the first time it is asked for. */
   sightOf: (v: Variant) => Variant;
+  /** The twin of `v` with the code of the `flags` (VISION, PIXEL), linked the first time it is asked for; `v` itself for none. */
+  twinOf: (v: Variant, flags: number) => Variant;
   /** Switches to the programs of a vision frame (or back): the one in use is swapped at once. */
   see: (on: boolean) => void;
+  /** Turns the frame's `flag` (VISION, PIXEL) on or off: the program in use is swapped at once for its twin. */
+  flag: (flag: number, on: boolean) => void;
   /** Sets a scene uniform: in the program in use now, and in each other one when it is next used. */
   uni: (f: Setter, n: string, ...a: unknown[]) => void;
   /** Draws with `v` from now on, given what the uniforms were set to meanwhile. */
@@ -53,16 +73,18 @@ export const createPrograms = (
   /** The scene program in use, the values given to the scene's uniforms by name (setter, arguments). */
   let live: Variant | undefined;
   /**
-   * A frame in a xenomorph's or the Hunter's vision: the map and the runners are drawn with the
-   * programs that have its code (VISION), made the first time, and the rest of the time with the
-   * ones that do not.
+   * The frame's flags. VISION: a frame in a xenomorph's or the Hunter's vision, where the map and
+   * the runners are drawn with the programs that have its code, made the first time, and the rest
+   * of the time with the ones that do not.
    */
-  let vision = false;
-  const sighted = new Map<Variant, Variant>();
+  let mask = 0;
+  /** Each variant's twins, by their flags (index 0 unused: a variant is its own twin of none). */
+  const twins = new Map<Variant, Variant[]>();
   const given = new Map<string, [Setter, unknown[]]>();
   const link = (vert: string, frag: string, names: string[]) => linkProgram(gl, vert, frag, names);
-  /** Makes a scene program of `kind` for this map. */
-  const make = (kind: string, names = UNIFORMS, sight = false): Variant => {
+  /** Makes a scene program of `kind` for this map, with the code of the `flags` (PIXEL has none yet). */
+  const make = (kind: string, names = UNIFORMS, flags = 0): Variant => {
+    const sight = !!(flags & VISION);
     // Instances only where the map has them (INSTANCES), its own code for them spliced in.
     const has = (src: string) => (d.instances ? src.replace('\n', '\n#define INSTANCES\n') : src);
     const vert = has(VERT.replace('//INSTANCE', d.instanced ?? ''));
@@ -96,34 +118,57 @@ export const createPrograms = (
     }
     v.sent.set(n, a);
   };
-  /** The twin of `v` with the vision's code, linked the first time it is asked for. */
-  const sightOf = (v: Variant) => {
-    let w = sighted.get(v);
+  /** The twin of `v` with the code of the `flags`, linked the first time it is asked for. */
+  const twinOf = (v: Variant, flags: number) => {
+    if (!flags) {
+      return v;
+    }
+    let of = twins.get(v);
+    if (!of) {
+      twins.set(v, (of = []));
+    }
+    let w = of[flags];
     if (!w) {
-      w = { ...make(v.kind, UNIFORMS, true), base: v };
-      sighted.set(v, w);
+      // The scene's uniforms: the depth program, the one made with others, never has a twin (BARE).
+      w = of[flags] = { ...make(v.kind, UNIFORMS, flags), base: v };
       // link() left the new program in use: back to the one the draws go on with.
       gl.useProgram(live?.p ?? null);
     }
     return w;
   };
+  /** The twin of `v` with the vision's code, linked the first time it is asked for. */
+  const sightOf = (v: Variant) => twinOf(v, VISION);
   /** Draws with `v` from now on, given what the uniforms were set to meanwhile. */
   const use = (plain: Variant) => {
-    const v = vision && plain.kind != 'DEPTH' && plain.kind != 'ORB' ? sightOf(plain) : plain;
+    const v = twinOf(plain, mask & ~(BARE[plain.kind] ?? 0));
     if (v != live) {
       gl.useProgram(v.p);
       live = v;
       given.forEach(([f, a], n) => send(v, n, f, a));
     }
   };
+  /** Turns the frame's `flag` on or off, swapping the program in use for its twin at once. */
+  const flag = (f: number, on: boolean) => {
+    const next = on ? mask | f : mask & ~f;
+    if (next != mask) {
+      mask = next;
+      if (live) {
+        const plain = live.base ?? live;
+        live = undefined;
+        use(plain);
+      }
+    }
+  };
   const P = {
     link,
     sightOf,
+    twinOf,
     use,
+    flag,
     build: () => {
-      sighted.forEach(v => gl.deleteProgram(v.p));
-      sighted.clear();
-      vision = false;
+      twins.forEach(of => of.forEach(v => gl.deleteProgram(v.p)));
+      twins.clear();
+      mask = 0;
       const variant = (kind: string, names = UNIFORMS) => make(kind, names);
       [P.land, P.bodies, P.globed, P.shade] = [
         variant('LAND'),
@@ -141,16 +186,7 @@ export const createPrograms = (
       live = undefined;
       use(P.land);
     },
-    see: (on: boolean) => {
-      if (on != vision) {
-        vision = on;
-        if (live) {
-          const plain = live.base ?? live;
-          live = undefined;
-          use(plain);
-        }
-      }
-    },
+    see: (on: boolean) => flag(VISION, on),
     uni: (f: Setter, n: string, ...a: unknown[]) => {
       given.set(n, [f, a]);
       send(live!, n, f, a);

@@ -4,7 +4,7 @@ import { orbed } from './scenery/registry';
 import type { Decor } from './scene';
 import { POST_FRAG, POST_VERT } from './shader';
 import { linkProgram } from './program';
-import type { Target, Targets } from './types';
+import type { Resolve, Target, Targets } from './types';
 
 /** The offscreen targets the scene draws into, and the post program that turns them into the picture. */
 export interface Offscreen extends Targets {
@@ -19,8 +19,12 @@ export interface Offscreen extends Targets {
   build: (w: number, h: number) => void;
   /** Puts the targets `to` in place of the frame's, and returns the frame's: a new set has none built. */
   swap: (to?: Targets) => Targets;
-  /** Resolves the scene, blooms it and draws the picture on the canvas. */
-  resolve: (w: number, h: number, lines: number, under: number) => void;
+  /** Resolves the scene, blooms it and draws the picture on the canvas: plain() unless post() put another step in its place. */
+  resolve: Resolve;
+  /** The default resolve: the MSAA resolved, bloomed, the picture drawn by the post program. */
+  plain: Resolve;
+  /** Puts `to` in place of the resolve and returns the one it replaces: none puts plain() back. */
+  post: (to?: Resolve) => Resolve;
 }
 
 export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Decor): Offscreen => {
@@ -65,6 +69,7 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
 
   const T = {
     made: [0, 0],
+    layers: 1,
     /** Deletes what build() made. */
     owned: [],
     asides: new Map<string, Targets>(),
@@ -109,19 +114,25 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
       T.owned.push(() => gl.deleteFramebuffer(T.msaa));
     },
     swap: (to?: Targets): Targets => {
-      const { made, hdr, orb, bloom, msaa, owned } = T;
-      const was = { made, hdr, orb, bloom, msaa, owned };
+      const { made, hdr, orb, bloom, msaa, layers, owned } = T;
+      const was = { made, hdr, orb, bloom, msaa, layers, owned };
       ({
         made: T.made,
         hdr: T.hdr,
         orb: T.orb,
         bloom: T.bloom,
         msaa: T.msaa,
+        layers: T.layers,
         owned: T.owned,
       } = to ?? { ...was, made: [0, 0], owned: [] });
       return was;
     },
-    resolve: (w: number, h: number, lines: number, under: number) => {
+    post: (to?: Resolve): Resolve => {
+      const was = T.resolve;
+      T.resolve = to ?? T.plain;
+      return was;
+    },
+    plain: (w: number, h: number, lines: number, under: number) => {
       const { hdr, bloom, msaa } = T;
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msaa);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, hdr.f);
@@ -146,5 +157,6 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
       gl.activeTexture(gl.TEXTURE0);
     },
   } as unknown as Offscreen;
+  T.resolve = T.plain;
   return T;
 };

@@ -76,9 +76,9 @@ export interface Variant {
   p: WebGLProgram;
   u: Record<string, WebGLUniformLocation>;
   sent: Map<string, unknown[]>;
-  /** The kind it was made for (fragOf()), to make its twin with the vision's code. */
+  /** The kind it was made for (fragOf()), to make its twins (Programs.twinOf). */
   kind: string;
-  /** For a program with the vision's code (VISION): the one without it that it stands in for. */
+  /** For a twin (Programs.twinOf: the vision's code, VISION, or the pixel mode's, PIXEL): the plain one it stands in for. */
   base?: Variant;
 }
 export type Setter = Extract<keyof WebGL2RenderingContext, `uniform${string}`>;

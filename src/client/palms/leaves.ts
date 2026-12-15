@@ -7,6 +7,8 @@ import {
   HEAD,
   LIGHT,
   NOISE,
+  PIXEL_LIGHT,
+  PIXEL_OUT,
   SHADE,
   SPECS,
   SPEC_OF,
@@ -43,6 +45,6 @@ ${SHADE}
 ${SPEC_OF}
 ${LIGHT}
 c=c*e(l)+e(sp*R.x);
-${FOG_AT},ht=0.;float xr=0.;vec3 fc=F.rgb;
+${PIXEL_LIGHT}${FOG_AT},ht=0.;float xr=0.;vec3 fc=F.rgb;
 ${VISION_PIXEL}o=vec4(${HAZE},1);
-}`;
+${PIXEL_OUT}}`;

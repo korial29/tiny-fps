@@ -6,8 +6,8 @@ import { STRIDE } from '../mesh';
 import { palette } from '../render/level';
 import { city } from '../city/drawn';
 import { brush, worldOf } from '../../../test/render';
-import { bevel, chamferOf } from './bevel';
-import { CHAMFER } from './data';
+import { bevel, chamferOf, topChamferOf } from './bevel';
+import { CHAMFER, TOP_CHAMFER } from './data';
 
 const points = (v: number[]) =>
   Array.from({ length: v.length / STRIDE }, (_, i) => v.slice(i * STRIDE, i * STRIDE + 3));
@@ -20,6 +20,14 @@ describe('chamferOf', () => {
     expect(chamferOf({ min: [0, -30, 0], max: [20, 26, 20] })).toBe(CHAMFER);
     expect(chamferOf({ min: [0, 0, 0], max: [3, 1.4, 3] })).toBeCloseTo(0.14);
     expect(chamferOf({ min: [0, 0, 0], max: [40, 0.12, 0.5] })).toBe(0);
+  });
+});
+
+describe('topChamferOf', () => {
+  it('caps a building at TOP_CHAMFER and keeps a small crate its own smaller share', () => {
+    expect(topChamferOf({ min: [0, -30, 0], max: [20, 26, 20] })).toBe(TOP_CHAMFER);
+    expect(chamferOf({ min: [0, -30, 0], max: [20, 26, 20] })).toBe(CHAMFER);
+    expect(topChamferOf({ min: [0, 0, 0], max: [1, 1, 1] })).toBeCloseTo(0.1);
   });
 });
 

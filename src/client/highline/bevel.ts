@@ -8,13 +8,16 @@ import type { Vec3 } from '../mesh';
 import { cross, sub, unit } from '../mesh';
 import { quadTris } from '../render/prims/quad';
 import { neg } from '../shape/vec';
-import { CHAMFER, EPS, LEAST, SHARE } from './data';
+import { CHAMFER, EPS, LEAST, SHARE, TOP_CHAMFER } from './data';
 
 /** The chamfer of a brush: CHAMFER, or SHARE of its smallest size; 0 under LEAST. */
 export const chamferOf = ({ min, max }: Pick<Brush, 'min' | 'max'>) => {
   const c = Math.min(CHAMFER, SHARE * Math.min(max[0] - min[0], max[1] - min[1], max[2] - min[2]));
   return c < LEAST ? 0 : c;
 };
+
+/** The chamfer of a brush's top edges: chamferOf(), at most TOP_CHAMFER. */
+export const topChamferOf = (b: Pick<Brush, 'min' | 'max'>) => Math.min(chamferOf(b), TOP_CHAMFER);
 
 /** The y spans of the line at fixed values `at` on axes `fix` that the brushes `others` touch or cross, clipped to `lo` to `hi` on `along`. */
 export const touching = (
@@ -137,6 +140,7 @@ const lid = (
 const carve = (out: Out, world: World, bi: number, others: Brush[], w: number) => {
   const b = world.def.brushes[bi];
   const c = chamferOf(b);
+  const t = topChamferOf(b);
   const [bot, top] = [b.min[1], b.max[1]];
   const seen = bot > world.def.floor;
   const corners = cornersOf(b.min[0], b.min[2], b.max[0], b.max[2]);
@@ -161,7 +165,7 @@ const carve = (out: Out, world: World, bi: number, others: Brush[], w: number) =
     );
   const topSeen = !covers(top, true);
   const botSeen = seen && !covers(bot, false);
-  const tCut = SIDES.map((_, j) => (topSeen && open(j, top) ? c : 0));
+  const tCut = SIDES.map((_, j) => (topSeen && open(j, top) ? t : 0));
   const ct = Math.max(...tCut);
   // The vertical corners: cut from the top of what touches them up to the top band.
   const from = corners.map(([x, z]) => {

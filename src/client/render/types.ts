@@ -42,6 +42,8 @@ export interface Art {
   trace: number;
   /** The bloom's weight, and the steps its brightness is cut into (the post program's Bl). */
   bloom: [number, number];
+  /** The steps the puffs' opacity is cut into, dithered (rocket/glsl.ts Pd). */
+  puffs: number;
 }
 
 /** The step that turns the scene's target into the picture on the canvas (Offscreen.resolve). */

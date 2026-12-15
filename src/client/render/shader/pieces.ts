@@ -92,6 +92,20 @@ export const PIXEL_SKY = '//PIXEL_SKY\n';
  */
 export const PIXEL_SEA = '//PIXEL_SEA\n';
 
+/**
+ * PIXEL_PLUME, in Landfall's smoke and flames (landfall/water.ts PLUME), which return before the
+ * others: once in each, where the smoke's opacity a and the flame's f are final.
+ */
+export const PIXEL_PLUME = '//PIXEL_PLUME\n';
+
+/**
+ * The pixel mode's ordered dither (pxd()): the threshold of the pixel's place in a 4 x 4 Bayer
+ * matrix, 1/32 to 31/32, so a share cut into steps (floor(x * n + pxd()) / n) keeps its mean and
+ * its steps' edges break into a fixed, even pattern rather than a smooth ramp.
+ */
+export const DITHER = `float pxd(){uvec2 q=uvec2(gl_FragCoord.xy)&3u;uint x=q.x^q.y;return(float(((x&1u)<<3)|((q.y&1u)<<2)|(x&2u)|((q.y&2u)>>1))+.5)/16.;}
+`;
+
 /** The power-up's and the fury's tints over the colour c, given n and V. */
 export const GLOW = `c=mix(c,vec3(2.,.45,.03),Gp*(.55+.45*sin(T*14.)));c=mix(c,vec3(1.5,.22,.16)*(.3+dot(c,vec3(.3,.5,.2))),Fu*.22)+Fu*(.75+.25*sin(T*4.))*vec3(1.6,.12,.06)*pow(max(1.-abs(dot(n,V)),0.),2.);
 `;

@@ -1,15 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import { MAPS } from '../../../shared/maps';
-import { PIXEL_LIGHT, PIXEL_OUT, PIXEL_SEA, PIXEL_SKY, clearSky } from '../shader/pieces';
-import { WATER } from '../../landfall/water';
+import {
+  PIXEL_LIGHT,
+  PIXEL_OUT,
+  PIXEL_PLUME,
+  PIXEL_SEA,
+  PIXEL_SKY,
+  clearSky,
+} from '../shader/pieces';
+import { PLUME, WATER } from '../../landfall/water';
+import { PUFF_FRAG } from '../../rocket/glsl';
 import { EDGES_FRAG } from './edges';
 import { frag } from '../shader/frag';
 import { FLAT_PIECES } from '../shader/flat';
 import { flatFrag } from '../detail/flat';
 import { LEAVES } from '../../palms/leaves';
 import highline from '../../highline/highline';
-import { BANDS, FILL, FILL_BANDS, FOG_STEPS, SKY_STEPS } from './data';
-import { ambient, band, bands, fill, fogStep, hue, skyOf, skyStep, wallHeight } from './bands';
+import { BANDS, FILL, FILL_BANDS, FOG_STEPS, PUFF_STEPS, SKY_STEPS } from './data';
+import {
+  ambient,
+  band,
+  bands,
+  dither,
+  fill,
+  fogStep,
+  hue,
+  puffStep,
+  skyOf,
+  skyStep,
+  wallHeight,
+} from './bands';
 import { twin } from './gbuffer';
 
 describe('the bands', () => {
@@ -151,6 +171,42 @@ describe('the bands in the twins', () => {
     expect(t.indexOf('o1=vec4(oc(pn)')).toBeLessThan(t.indexOf('o1.zw*=vec2('));
     expect(EDGES_FRAG).toContain('v.zw=abs(v.zw)');
     expect(EDGES_FRAG).toMatch(/float gb\(ivec2 q\)/);
+  });
+
+  it('dithers the smoke: an ordered pattern that keeps the opacity on average', () => {
+    const cells = Array.from({ length: 16 }, (_, i) => dither(i & 3, i >> 2) * 16 - 0.5);
+    expect([...cells].sort((a, b) => a - b)).toEqual([...Array(16).keys()]);
+    // Each 2 x 2 block holds one threshold of each quarter: no clump.
+    for (const [x, y] of [
+      [0, 0],
+      [2, 0],
+      [0, 2],
+      [2, 2],
+    ]) {
+      const q = [0, 1, 2, 3].map(i => Math.floor(dither(x + (i & 1), y + (i >> 1)) * 4));
+      expect(q.sort()).toEqual([0, 1, 2, 3]);
+    }
+    expect(dither(4, 5)).toBe(dither(0, 1));
+    for (const k of [0, 0.1, 0.37, 0.5, 0.82, 1]) {
+      let sum = 0;
+      for (let i = 0; i < 16; i++) {
+        const s = puffStep(k, i & 3, i >> 2);
+        expect(s * PUFF_STEPS).toBe(Math.round(s * PUFF_STEPS));
+        sum += s;
+      }
+      expect(Math.abs(sum / 16 - k)).toBeLessThanOrEqual(1 / 32 / PUFF_STEPS + 1e-9);
+    }
+  });
+
+  it("steps Landfall's smoke and flames, the puffs on their uniform, and doors the smoke of what moves", () => {
+    const plume = PLUME('0.');
+    expect(plume.split(PIXEL_PLUME)).toHaveLength(3);
+    const b = bands(`out vec4 o;void main(){${plume}${PIXEL_LIGHT}${PIXEL_OUT}}`, MAPS.landfall);
+    expect(b.split('a=pxp(a);f=pxp(f);')).toHaveLength(3);
+    expect(b.indexOf('if(C.z<-2.5&&o.a<=pxd())discard;')).toBeLessThan(b.indexOf(PIXEL_OUT));
+    // The classic plume has no line of it, the puffs' none but under Pd.
+    expect(plume).not.toContain('pxp(');
+    expect(PUFF_FRAG).toMatch(/if\(Pd>0\.\)\{float s=floor\(a\*Pd\+pxd\(\)\)/);
   });
 
   it('refuses a shader without its seams', () => {

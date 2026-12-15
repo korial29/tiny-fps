@@ -54,9 +54,9 @@ c+=mix(k,c,1.-smoothstep(${p.MIRROR_NEAR[0]}.,${p.MIRROR_NEAR[1]}.,length(P-E)))
 #else
 c+=step(abs(L-${TEX.GLASS}.),.5)*k*(.1+.9*fr);
 #endif
-${p.FOG_AT},ht=0.;float xr=0.;vec3 fc=F.rgb;
+${p.PIXEL_LIGHT}${p.FOG_AT},ht=0.;float xr=0.;vec3 fc=F.rgb;
 ${p.VISION_PIXEL}${p.GLOW}o=vec4(${p.HAZE},1);
-}`;
+${p.PIXEL_OUT}}`;
 
 /** The simple program's fragment source, from the land's code `p` (FLAT_PIECES), for a level's code `k`: with the vision's (`sight`), and the sky mirrored (`mirror`, as the land's MIRROR). */
 export const flatSource = (p: FlatPieces, k: FlatMaterial, sight: boolean, mirror: boolean) =>

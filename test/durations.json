@@ -243,6 +243,7 @@
   "src/client/render/prints.test.ts": 0.5,
   "src/client/render/props.test.ts": 0.4,
   "src/client/render/scene.test.ts": 0.4,
+  "src/client/render/seams.test.ts": 0.1,
   "src/client/render/scenery/generic.test.ts": 0.1,
   "src/client/render/shader.test.ts": 0,
   "src/client/render/shader/post.test.ts": 0,

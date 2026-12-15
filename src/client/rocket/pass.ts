@@ -3,6 +3,8 @@ import type { World } from '../../shared/world';
 import type { Vec3 } from '../mesh';
 import { daylight, fogOf, fogRef } from '../render/scene';
 import { linkProgram } from '../render/program';
+import { drawBuffers } from '../render/attachments';
+import type { Targets } from '../render/types';
 import { GLOWS, MOST, PUFF } from './constants';
 import type { RocketFx } from './fx';
 import { PUFF_FRAG, PUFF_VERT } from './glsl';
@@ -35,10 +37,12 @@ export const smokeRgb = (world: World): [Vec3, Vec3] => {
   return [lit.map(c => c * k) as Vec3, pale(side).map(c => c * j) as Vec3];
 };
 
+/** The puffs' pass; `target`: the scene's targets they blend into, read at each draw (Targets.layers). */
 export const createPuffPass = (
   gl: WebGL2RenderingContext,
   world: World,
   sunDir: Vec3,
+  target: Pick<Targets, 'layers'>,
 ): PuffPass => {
   const floats = new Float32Array((MOST[0] + MOST[1] + GLOWS) * PUFF);
   const grain = noise();
@@ -96,12 +100,15 @@ export const createPuffPass = (
       );
       gl.uniform1f(at.T, fx.time());
       gl.uniform1f(at.V, +vision);
+      // Blended: the colour alone (render/attachments.ts).
+      drawBuffers(gl, target.layers, false);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, n);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
+      drawBuffers(gl, target.layers, true);
       return true;
     },
   };

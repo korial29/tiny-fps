@@ -73,6 +73,16 @@ c=mix(hv(c),Hv==2?vec3(.15,2.,1.8)*(.7+.5*abs(dot(n,V))):Hv==1?hpal(hh):vec3(2.4
 #endif
 `;
 
+/**
+ * The pixel-art mode's places in each scene shader (FRAG, the simple program's flatFrag(), the
+ * palms' LEAVES): PIXEL_LIGHT where the lit colour c is final, before the haze and the vision;
+ * PIXEL_OUT where o is written for good. GLSL comments on their own line, harmless as they stand;
+ * the mode's twins (Programs.twinOf with PIXEL) put their code there, by these same constants.
+ * The sky's and the globe's early returns are not covered.
+ */
+export const PIXEL_LIGHT = '//PIXEL_LIGHT\n';
+export const PIXEL_OUT = '//PIXEL_OUT\n';
+
 /** The power-up's and the fury's tints over the colour c, given n and V. */
 export const GLOW = `c=mix(c,vec3(2.,.45,.03),Gp*(.55+.45*sin(T*14.)));c=mix(c,vec3(1.5,.22,.16)*(.3+dot(c,vec3(.3,.5,.2))),Fu*.22)+Fu*(.75+.25*sin(T*4.))*vec3(1.6,.12,.06)*pow(max(1.-abs(dot(n,V)),0.),2.);
 `;

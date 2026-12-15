@@ -17,8 +17,16 @@ export interface Targets {
   orb: Target | undefined;
   bloom: [Target, Target][];
   msaa: WebGLFramebuffer;
+  /**
+   * The colour attachments of `msaa` the opaque draws write (drawBuffers()): 1, the colour alone.
+   * The pixel mode's G-buffer adds its normal and depth.
+   */
+  layers: number;
   owned: (() => void)[];
 }
+
+/** The step that turns the scene's target into the picture on the canvas (Offscreen.resolve). */
+export type Resolve = (w: number, h: number, lines: number, under: number) => void;
 
 export interface Target {
   t: WebGLTexture;

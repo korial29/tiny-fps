@@ -70,6 +70,8 @@ export interface Foot {
   u: number;
   x0: number;
   w: number;
+  /** What a pull away from it (PULL) has left of its weight this stance: it comes back on a landing, or standing. */
+  pw: number;
   /** Pitch of the foot, toes up positive, and how much of the toes' bend against it holds. */
   th: number;
   tw: number;

@@ -39,7 +39,7 @@ import { vaultOn } from './vault';
 import { ledgeOn, standing } from './ledge';
 import type { World } from '../../shared/world';
 import type { State } from './state';
-import { BACK_TD, BACK_TO, BULGE, KEEP_SIDE, LATERAL, STRAFE_GAP } from './data/moves';
+import { BACK_TD, BACK_TO, BULGE, KEEP_SIDE, LATERAL, PULL, STRAFE_GAP } from './data/moves';
 
 const WIDE_REACH = LATERAL * LATERAL - 1;
 /**
@@ -73,8 +73,12 @@ export const update = (
   set(VX, p.vx, 12);
   set(VZ, p.vz, 12);
   const [vx, vz] = [me.sp[VX], me.sp[VZ]];
-  me.v = Math.sqrt(vx * vx + vz * vz);
-  const way = me.v > 1 ? Math.atan2(-vx, -vz) : p.yaw;
+  // The stride's speed is the player's, eased on its own: turning back, the eased velocity goes
+  // through naught in a few frames while he runs on, and the stride stopped and set off again in
+  // them, the hips sinking into the guard and out (issue #810). Along a line it is the same.
+  set(me.GO, Math.sqrt(p.vx * p.vx + p.vz * p.vz), 12);
+  me.v = me.sp[me.GO];
+  const way = vx * vx + vz * vz > 1 ? Math.atan2(-vx, -vz) : p.yaw;
   if (me.fresh) {
     const id = p.id;
     me.who = [
@@ -365,7 +369,7 @@ export const update = (
       return;
     }
     if (!me.grounded) {
-      [f.px, f.pz, f.gy, f.on, f.fy] = [hx, hz, ground(hx, hz), true, hy];
+      [f.px, f.pz, f.gy, f.on, f.fy, f.pw] = [hx, hz, ground(hx, hz), true, hy, 1];
       if (me.fresh) {
         [f.x, f.y, f.z, f.th, f.tw] = [hx, f.gy + SOLE, hz, 0, 1];
       }
@@ -388,7 +392,7 @@ export const update = (
     } else if (!f.on && (idle ? f.k >= 1 : u < f.u)) {
       const [fx, fz] = [-Math.sin(f.fy), -Math.cos(f.fy)];
       const [df] = roll(me.P.td * me.gate);
-      [f.on, f.px, f.pz, f.gy, f.k] = [true, f.x - fx * df, f.z - fz * df, f.tg, -1];
+      [f.on, f.px, f.pz, f.gy, f.k, f.pw] = [true, f.x - fx * df, f.z - fz * df, f.tg, -1, 1];
       me.steps++;
       [me.plant.x, me.plant.y, me.plant.z, me.plant.yaw, me.plant.side] = [
         f.px,
@@ -418,9 +422,20 @@ export const update = (
       const [df, dy] = roll(f.th);
       [f.x, f.y, f.z] = [f.px + fx * df, f.gy + SOLE + dy, f.pz + fz * df];
       // A foot left far behind by a change of direction carries no weight: the body does not sink to it.
+      // Nor one the body pulls away from faster than the stride knows (PULL): setting off or
+      // turning back, the eased velocity lags the player's.
+      const [ox, oz] = [p.x - f.x, p.z - f.z];
+      const pull = ((p.vx - vx) * ox + (p.vz - vz) * oz) / Math.max(Math.hypot(ox, oz), 0.05);
+      // A weight given up does not come back in the same stride, as the pull eases while the
+      // body is still going away from the foot: only standing, slowly.
+      f.pw = Math.min(
+        1 - ease((pull - PULL[0]) / (PULL[1] - PULL[0])),
+        idle ? 1 - (1 - f.pw) * Math.exp(-PULL[2] * dt) : f.pw,
+      );
       f.w =
         (1 - me.gate * (1 - ease(Math.min(f.x0, 1 - f.x0) / 0.12))) *
-        (1 - ease((Math.hypot(f.x - hx, f.z - hz) - 0.47) / 0.15));
+        (1 - ease((Math.hypot(f.x - hx, f.z - hz) - 0.47) / 0.15)) *
+        f.pw;
       // Standing, the toes take the whole bend of a raised heel (the sword guard's) whatever the
       // stride's phase was left at: after a bump's catching steps it was the other one's.
       f.tw = 1 - me.gate * (1 - ease(f.x0 * 10));

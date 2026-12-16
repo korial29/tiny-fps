@@ -38,6 +38,7 @@ export const TARGETS = {
   highline,
   'highline-gen': highlineGen,
   'tranquility-gen': tranquilityGen,
+  // The hand-made Tranquility from the generated one's cameras: the reference beside its seeds.
   'tranquility-hand': { ...tranquilityGen, page: { map: 'tranquility', park: true } },
   landfall,
   tranquility,

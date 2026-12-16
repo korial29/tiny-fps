@@ -744,12 +744,16 @@ earlier sessions wrote each time.
   the sign is right (level 1: -0.95 ms GPU, frame interval 9.0 to 8.0 ms). Never trust the sign of a
   GPU delta from a vsynced run; the frame interval column is the check. The CPU columns are the
   callback's own time, so more frames a second leave them comparable; the `frame` column is the
-  interval between two drawn frames. The single `TIME_ELAPSED` query of a frame ends at the frame's
-  first touch of the canvas (the default framebuffer: the pixel mode's final `blitFramebuffer`, the
-  post pass), so the wait for the display is not counted as work. On odd frames the one query runs
-  from that touch to the end of the frame and fills the `canvas` column (GPU med then comes from the
-  even frames). The canvas step is not work: a 1-pixel blit cost the same 3-4 ms, and frames were
-  not faster without it.
+  interval between two drawn frames. The single `TIME_ELAPSED` query of a frame ends after the frame's
+  first blit or draw into the canvas (the default framebuffer): the pixel mode's final copy, or the
+  classic mode's post pass (bloom composite, tonemap), which is real work and stays in `GPU ms`
+  (landfall.close classic: 15.4 ms with the query cut at the bind, 16.9 ms with the pass, under the
+  17.4 ms interval; letting the query run to the frame's end read 21.7 ms, above the interval, as it
+  caught the display wait). The wait after that last canvas operation is not counted. On odd frames the
+  one query runs from the frame's first touch of the canvas to its end and fills the `canvas` column:
+  the copy or post pass plus the display wait, so ignore it in a delta. The pixel mode's canvas copy
+  is not work: a 1-pixel blit cost the same 3-4 ms, and frames were not faster without it. When
+  GPU-bound, read `frame ms` (the uncapped interval) beside `GPU ms`.
 - **Traps for the next measure (2026-12-16).**
   - A change that removes work can read slower under vsync: trust a sign only from an uncapped run or
     the frame interval.

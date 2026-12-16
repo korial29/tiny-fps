@@ -52,9 +52,11 @@ end. Do not add your own `caffeinate` or servers.
 - Chrome runs uncapped. Under vsync the Apple GPU clocks down when a frame leaves it idle, so a
   change that removes work read *slower* (-40 % vertices read +2.4 ms). Trust a sign only from an
   uncapped run or the frame interval (`frame ms` column).
-- The GPU query ends before the frame's first touch of the canvas; the `canvas ms` column is the
-  final blit/present, measured apart on alternate frames. It is not work (a 1-pixel blit cost the
-  same): ignore it in a delta.
+- The GPU query ends after the frame's first blit or draw into the canvas: the pixel mode's final
+  copy (not work: a 1-pixel blit cost the same) or the classic mode's post pass (work, kept in
+  `GPU ms`). The `canvas ms` column (odd frames, from the first touch of the canvas to the frame's
+  end) includes the display wait: ignore it in a delta. When GPU-bound, `frame ms` (the uncapped
+  interval) is the column to decide on.
 - Never add timer queries per pass: consecutive queries in one frame split the render pass on the
   tiled GPU and inflate times (15 to 24 ms with 3 sections, 64 ms with 11). Measure a pass by
   ablation (toggle it off, alternated A/B), one query a frame.

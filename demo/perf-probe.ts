@@ -6,9 +6,10 @@
 //    EXT_disjoint_timer_query_webgl2 (read back later, the frames the GPU disturbed left out);
 //  - requestAnimationFrame: each game callback is one frame, timed on the CPU and between a timer
 //    query's begin and end. One query a frame (consecutive ones split the render pass on a tiled GPU):
-//    on even frames it ends at the frame's first touch of the canvas (the default framebuffer), so the
-//    wait for the display is not counted as work; on odd frames it runs from that touch to the frame's end
-//    and gives the canvas step apart (docs/PERFORMANCE.md, 2026-12-16). Headless Chrome never resolves the queries: the harness runs headed.
+//    on even frames it ends at a blit into the canvas (the pixel mode's final copy) when no draw
+//    came first, so the wait for the display is not counted as work; a draw into the canvas (the classic
+//    post pass) is work and keeps the query running to the frame's end. On odd frames it runs from the
+//    first touch of the canvas (the default framebuffer) to the frame's end and gives that tail apart (docs/PERFORMANCE.md, 2026-12-16). Headless Chrome never resolves the queries: the harness runs headed.
 
 /** The frames of one recording, a column each (index = frame). */
 export interface Rec {
@@ -90,16 +91,32 @@ let ext: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null = null;
 let active: WebGLQuery | undefined;
 let touched = false;
 let onTouch: (() => void) | undefined;
+/** The default framebuffer is bound and nothing drew into it yet: a blit ends the main query, a draw cancels that. */
+let bare = false;
+let onBlit: (() => void) | undefined;
 
 const wrap = (g: WebGL2RenderingContext) => {
   gl = g;
   const bind = g.bindFramebuffer.bind(g);
   g.bindFramebuffer = (target: number, f: WebGLFramebuffer | null) => {
-    if (!f && target !== g.READ_FRAMEBUFFER && !touched) {
-      touched = true;
-      onTouch?.();
+    if (!f && target !== g.READ_FRAMEBUFFER) {
+      bare = true;
+      if (!touched) {
+        touched = true;
+        onTouch?.();
+      }
+    } else if (f && target !== g.READ_FRAMEBUFFER) {
+      bare = false;
     }
     bind(target, f);
+  };
+  const blit = g.blitFramebuffer.bind(g);
+  g.blitFramebuffer = (...a: Parameters<typeof blit>) => {
+    if (bare) {
+      bare = false;
+      onBlit?.();
+    }
+    blit(...a);
   };
   ext = g.getExtension('EXT_disjoint_timer_query_webgl2');
   probe.timer = !!ext;
@@ -108,10 +125,16 @@ const wrap = (g: WebGL2RenderingContext) => {
     const original = (g[key] as (...a: number[]) => void).bind(g);
     (g as unknown as Record<string, unknown>)[key] = (...a: number[]) => {
       draws++;
+      const canvas = bare;
+      bare = false;
       // drawArrays(mode, first, count), drawElements(mode, count, type, offset); then, instanced, the copies.
       verts +=
         (name === 'drawArrays' ? a[2] : a[1]) * (instanced ? a[name === 'drawArrays' ? 3 : 4] : 1);
-      return original(...a);
+      original(...a);
+      if (canvas) {
+        // The classic post pass is real work: the query ends after it, not at the frame's end.
+        onBlit?.();
+      }
     };
   };
   count('drawArrays', false);
@@ -169,6 +192,8 @@ window.requestAnimationFrame = cb =>
     const odd = (frame++ & 1) === 1;
     touched = false;
     onTouch = undefined;
+    onBlit = undefined;
+    bare = false;
     if (gl && ext && rec) {
       q = spare.pop() ?? gl.createQuery()!;
       active = q;
@@ -181,7 +206,7 @@ window.requestAnimationFrame = cb =>
         };
       } else {
         gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
-        onTouch = () => {
+        onBlit = () => {
           if (active) {
             gl!.endQuery(ext!.TIME_ELAPSED_EXT);
             active = undefined;
@@ -198,6 +223,7 @@ window.requestAnimationFrame = cb =>
     const ran = !!active || (q !== undefined && !odd);
     active = undefined;
     onTouch = undefined;
+    onBlit = undefined;
     const dt = last ? t - last : 0;
     last = t;
     const drew = draws - d0;

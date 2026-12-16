@@ -28,13 +28,11 @@ describe('weapons kit', () => {
     expect(arms.firsts).toBeDefined();
     expect(arms.FLAK_CUES).toBeDefined();
     expect(arms.FLAK_MUZZLES).toBeDefined();
-    expect(arms.flakShut).toBeDefined();
     expect(arms.focus).toBeDefined();
     expect(arms.gun).toBeDefined();
     expect(arms.handOf).toBeDefined();
     expect(arms.hunterGun).toBeDefined();
     expect(arms.kindOf).toBeDefined();
-    expect(arms.launcherWhole).toBeDefined();
     expect(arms.LOAD_STEPS).toBeDefined();
     expect(arms.NADE_MUZZLE).toBeDefined();
     expect(arms.pressAt).toBeDefined();

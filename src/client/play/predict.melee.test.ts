@@ -193,15 +193,16 @@ describe('prediction against the room', () => {
     }
   }, 60_000);
 
-  it('agrees with the host exactly with the katana: the rack, the weapon in hand, the swing and its strike, under every lag', () => {
+  it('agrees with the host exactly with the katana: the weapon in hand, the swing and its strike, under every lag', () => {
     for (const team of [0, 1]) {
       for (const seed of [7, 99, 2024]) {
         const steps = fence(seed, team);
         for (const [name, lag] of LAGS) {
-          const r = race(lag, steps, team, [], [], true);
+          // A rank-3 marine: his pistol and his katana (rank/).
+          const r = race(lag, steps, team, [], [], true, { rank: 3 });
           const label = `team ${team}, seed ${seed}, ${name} lag`;
           expect([r.worst, r.end, r.final, r.differing], label).toEqual([0, 0, 0, []]);
-          // The guards: he took the katana and swung it, struck many times, and fired the gun too.
+          // The guards: he had the katana and swung it, struck many times, and fired the gun too.
           expect(r.cuts, label).toBeGreaterThan(8);
           expect(r.wielded, label).toBeGreaterThan(300);
           // 4: the quicker cuts of 2026-11-28 left seed 7's fuzz 5 shots under a jittery lag (6 before);
@@ -213,12 +214,12 @@ describe('prediction against the room', () => {
     }
   }, 60_000);
 
-  it('agrees with the host exactly when he goes down with the katana in hand and swinging, and gets up without it', () => {
+  it('agrees with the host exactly when he goes down with the katana in hand and swinging, and gets up with his rank’s weapons', () => {
     for (const team of [0, 1]) {
       const steps = fence(31, team);
       const downs = [400, 401, 800, 801 + DOWN_TICKS, 1300];
       for (const [name, lag] of LAGS) {
-        const r = race(lag, steps, team, [], downs, true);
+        const r = race(lag, steps, team, [], downs, true, { rank: 3 });
         const label = `team ${team}, ${name} lag`;
         expect([r.worst, r.end, r.final, r.differing], label).toEqual([0, 0, 0, []]);
         expect(r.respawns, label).toBeGreaterThanOrEqual(downs.length - 1);

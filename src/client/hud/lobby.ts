@@ -338,7 +338,7 @@ export const createLobby = (
     ...STILL,
     ...spawn(idOf(role), studio, 0, 0),
     id: idOf(role),
-    // The Hunter's picture shows his whole arsenal, though he finds it on the racks.
+    // The Hunter's picture shows his whole arsenal, though his rank gives it bit by bit.
     ...(role === ROLE.HUNTER && HUNTER_GEAR),
   });
   const men = roles.map(stand);

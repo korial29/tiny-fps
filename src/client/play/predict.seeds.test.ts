@@ -25,7 +25,8 @@ describe('prediction against the room', () => {
     for (const course of [COURSE.inputs, rolled.inputs]) {
       const tapped = course.map((i, k) => ({ ...i, keys: i.keys | (k % 4 < 2 ? KEY.FIRE : 0) }));
       // The same inputs on the bare sim: where the gun is away, no shot; elsewhere it does fire.
-      const ref = { ...spawn(0, world, 0), hp: kitOf(undefined, ROOFTOPS).hp };
+      // A rank-1 marine: the pistol from the spawn (rank/).
+      const ref = spawn(0, world, 0, 0, kitOf(undefined, ROOFTOPS, 1));
       const seen = new Set<number>();
       let [shots, away] = [0, 0];
       tapped.forEach((i, k) => {
@@ -36,7 +37,7 @@ describe('prediction against the room', () => {
           0,
           true,
           [],
-          kitOf(undefined, ROOFTOPS),
+          kitOf(undefined, ROOFTOPS, 1),
         );
         seen.add(ref.mode);
         if (holstered(ref)) {

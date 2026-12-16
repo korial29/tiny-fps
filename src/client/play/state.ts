@@ -39,7 +39,7 @@ export interface Match extends NetState {
   hud: ReturnType<typeof createHud>;
   ctl: Controls;
   parts: Parts;
-  /** The bases, racks and weapons of the teams, for ctfOf() (ctf.ts). */
+  /** The bases of the teams, for ctfOf() (ctf.ts). */
   lists: Parameters<typeof ctfOf>[3];
   bases: Match['lists']['bases'];
   drawTags: ReturnType<typeof createTags>['frame'];

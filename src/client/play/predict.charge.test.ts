@@ -27,7 +27,7 @@ import { LAGS, race } from '../../../test/arms';
 
 const { FIRE, SPECIAL, RIFLE } = KEY;
 
-/** His bombs and smoke bombs, as the rack gives them. */
+/** His bombs and smoke bombs, as his rank gives them. */
 const ARMED: Partial<PlayerState> = { rifle: BOMBS, clip: BOMB_HAND, nades: SMOKES, wield: false };
 
 /** `n` steps of `keys`, the look a little up so the bombs fly an arc. */

@@ -1,6 +1,6 @@
 import { LIMB } from '../../shared/types';
 import type { PlayerState } from '../../shared/types';
-import { rackWeapon, vestMesh } from './props';
+import { vestMesh } from './props';
 import { beast, body, cut } from '../skin/pose';
 import { gash, husk } from '../skin/gash';
 import { preparing } from '../armor/wear';
@@ -49,7 +49,7 @@ export const backing = (cw: number, ch: number, dpr: number): [number, number] =
  * on the first frame), the halves a katana's cut makes of each (cut(), some 40 ms for every level
  * and limb), her close hair, every style (half a second for the five: a style can come with a
  * player who joins or change in the menu mid-match), the xenomorph's skins and rigid pieces (its
- * close skull alone took a frame of 70 ms), the racks' weapons and the textures. An armour's
+ * close skull alone took a frame of 70 ms), the armour pickup and the textures. An armour's
  * recipe is a step of many (preparing()), a slice of its skin at a time. createRenderer()
  * runs them at once; play/entry.ts runs them one task each before, so the loading screen paints on.
  * `own` is the own runner's build, whose first-person body is drawn close: a match's, not the
@@ -103,9 +103,6 @@ export const warmSteps = (own?: number, hunter = false): Step[] => [
       kit.xeno.partsOf(lod).forEach(({ key, make }) => mesh(key, o => make(o, ORIGIN, ID))),
   ),
   () => {
-    [0, 2, 3].forEach(kind => rackWeapon(kind));
-    [0, 1, 2, 3, 4].forEach(kind => rackWeapon(kind, 'hunter'));
-    [0, 1, 2, 3].forEach(kind => rackWeapon(kind, 'ninja'));
     vestMesh();
   },
 ];

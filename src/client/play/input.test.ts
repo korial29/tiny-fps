@@ -117,7 +117,7 @@ describe('the weapon choice', () => {
     expect(turned(RAIL, 1, [true, true, true, true, true, false, false])).toBe(WEAPON.FISTS);
   });
 
-  it('has the marine take the flak shotgun from its rack into his hand, the Hunter his wrist laser, never the ninja (the user, 2026-12-01)', () => {
+  it('has the marine take the flak shotgun into his hand, the Hunter his wrist laser, never the ninja (the user, 2026-12-01)', () => {
     expect(owned(player({ flak: 24 }))[WEAPON.FLAK]).toBe(true);
     expect(owned(player({ flak: -1 }))[WEAPON.FLAK]).toBe(false);
     expect(owned(player({ flak: 24 }), true)[WEAPON.FLAK]).toBe(false);
@@ -180,7 +180,7 @@ describe('the weapon choice', () => {
     expect(chosen(WEAPON.FISTS, armed, armed, true)).toBe(BLADE);
   });
 
-  it('brings the Hunter each weapon he finds on a rack to hand, and not a refill (the user, 2026-11-26)', () => {
+  it('brings the Hunter each weapon he gets to hand, and not a refill (the user, 2026-11-26)', () => {
     const blades = player({ blade: true, wield: true, ammo: -1 });
     const harpoon = player({ blade: true, ammo: 12, mag: 1 });
     expect(chosen(BLADE, blades, harpoon, true)).toBe(GUN);
@@ -188,10 +188,10 @@ describe('the weapon choice', () => {
     expect(chosen(GUN, harpoon, cannon, true)).toBe(RAIL);
     const disc = player({ blade: true, ammo: 12, rail: 0, rifle: 0 });
     expect(chosen(RAIL, cannon, disc, true)).toBe(WEAPON.RIFLE);
-    // Bolts again from the rack, or the disc back in his hand: the choice stays.
+    // Bolts again, or the disc back in his hand: the choice stays.
     expect(chosen(BLADE, player({ blade: true, ammo: 1 }), harpoon, true)).toBe(BLADE);
     expect(chosen(BLADE, player({ ...disc, clip: 40 }), disc, true)).toBe(BLADE);
-    // His pistol from the gun rack.
+    // His pistol.
     const side = player({ ...disc, side: 60 });
     expect(chosen(BLADE, disc, side, true)).toBe(WEAPON.SIDE);
     expect(chosen(BLADE, player({ ...side, side: 3 }), side, true)).toBe(BLADE);

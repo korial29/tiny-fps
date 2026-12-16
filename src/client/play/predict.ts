@@ -32,9 +32,16 @@ import { createHostClock } from './clock';
 export interface Predictor {
   /**
    * The own player id and team, from the roster. Snapshots before it are only used for the others.
-   * The team picks the spawn a fall puts the player back at, the role (ROLE) the kit of the steps.
+   * The team picks the spawn a fall puts the player back at, the role (ROLE) and the rank (1 when
+   * not given, as the host reads a join without one) the kit of the steps.
    */
-  you(id: number, team?: number, role?: number, teams?: ReadonlyMap<number, number>): void;
+  you(
+    id: number,
+    team?: number,
+    role?: number,
+    teams?: ReadonlyMap<number, number>,
+    rank?: number,
+  ): void;
   /**
    * One local step: gives the input the next seq, rounds its yaw and pitch to the wire, moves the
    * own player with it, keeps it for replay, and returns it for the caller to send (the very
@@ -156,7 +163,7 @@ const mix = (a: Rover, b: Rover, t: number): Rover => {
 export const createPredictor = (world: World): Predictor => {
   let id: number | undefined;
   let team = 0;
-  let kit = kitOf(undefined, world.def);
+  let kit = kitOf(undefined, world.def, 1);
   /** Every player's team, from the roster: who is an enemy to bump. */
   let teams: ReadonlyMap<number, number> = new Map();
   /** The enemies each pending input was made against, as drawn at its view tick (bumped()). */
@@ -363,8 +370,9 @@ export const createPredictor = (world: World): Predictor => {
   };
 
   return {
-    you: (n, t = 0, role, all = new Map()) => {
-      [id, team, kit, teams] = [n, t, kitOf(role, world.def), all];
+    you: (n, t = 0, role, all = new Map(), rank = 1) => {
+      // The kit at his rank, as the host's (Room.kit()): his health and the weapons of a respawn.
+      [id, team, kit, teams] = [n, t, kitOf(role, world.def, rank), all];
     },
 
     step: (i, now, displayed = now === undefined ? undefined : view(now)) => {

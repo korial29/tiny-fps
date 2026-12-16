@@ -584,5 +584,9 @@ export const stance = (r: Runner) => {
     }
     s = solve(pose);
   }
+  if (r.pin) {
+    pose = r.pin(pose);
+    s = solve(pose);
+  }
   return { s, sink, yaw: pose.yaw, carry };
 };

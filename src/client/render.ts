@@ -483,6 +483,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, world: World, d = BARE
         }
       }
     },
+    pin: (id, f) => {
+      const r = S.runners.get(id);
+      if (r) {
+        r.pin = f;
+      }
+    },
     vision: on => (S.seeing = on),
     hunterVision: (mode, targets, cold = []) => {
       S.hunterMode = mode;

@@ -388,7 +388,7 @@ describe('named crops fit some cameras only', () => {
 });
 
 describe('--scene presets', () => {
-  const FLAGS = ['cams', 'set', 'keys', 'frames', 'warmup', 'move', 'speed'];
+  const FLAGS = ['cams', 'set', 'keys', 'frames', 'warmup', 'move', 'speed', 'pin'];
   const scenes = Object.entries(TARGETS).flatMap(([t, target]) =>
     Object.entries(target.scenes ?? {}).map(([name, flags]) => [`${t} ${name}`, t, name, flags]),
   );
@@ -398,7 +398,7 @@ describe('--scene presets', () => {
     // raises the arms); the Hunter has no overhead (his camera crops the raised arms).
     expect(names('marine')).toEqual(['idle', 'fp', 'overhead']);
     expect(names('ninja')).toEqual(['idle', 'fp', 'overhead', 'bowdraw', 'throw']);
-    expect(names('hunter')).toEqual(['idle', 'fp']);
+    expect(names('hunter')).toEqual(['idle', 'fp', 'wartable']);
     expect(names('xeno')).toEqual(['idle', 'swipe', 'swipefp']);
     expect(TARGETS.marine.scenes.fp.set).toBe('ammo:30');
   });

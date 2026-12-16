@@ -18,6 +18,8 @@
 //               `hits` instead fires the pistol (the laser rifle with `rifle`) at the foe: [second, metres to the right of his
 //               middle as seen] each, with the flash, the splash, his jolt and the own kick
 //               (the tracer, its lights, the hold growing over LINK_RAMP ticks, a branch's strike).
+//               `pin` names a fixed pose laid over the runner (shots-pins.ts): a body posed for a
+//               picture traced by scripts/art/.
 //               `pixel` draws in the pixel-art mode (Renderer.pixel(), src/client/render/pixel/).
 //
 // window.shots:
@@ -54,6 +56,7 @@ import { arms, loadWeapons } from '../src/client/weapons/kit';
 import { MOVES } from '../src/client/pose/report/moves';
 import { yard } from '../src/client/pose/report/yard';
 import { withKit } from './shots-kit';
+import { pinOf } from './shots-pins';
 import { TICK_HZ } from '../src/shared/constants/core';
 import { eyeHeight, move as physics } from '../src/shared/physics';
 import { onWire } from '../src/shared/protocol/input';
@@ -136,6 +139,8 @@ if (role === ROLE.HUNTER) {
 /** The runner's kit: his class's, or a zombie's (the xenomorph's claws, as a match gives it). */
 const kitOf = () => (cfg.kind === 'zombie' && zombieKit ? zombieKit(KITS[ROLE.XENO]) : KITS[role!]);
 const id = 2;
+/** A fixed pose laid over the runner (cfg.pin, shots-pins.ts). */
+const pin = cfg.pin === undefined ? undefined : pinOf(cfg.pin);
 let me: PlayerState | undefined;
 /** The physics' ticks a played move has run, and the frames drawn of it. */
 let [tick, frames] = [0, 0];
@@ -584,6 +589,10 @@ const step = (cam: Cam & Fly) => {
   // A vision on this camera's frames, off on the others' (a tree from before has no `see`: none).
   rd.vision(cam.see === 'xeno');
   rd.hunterVision(typeof cam.see === 'number' ? cam.see : 0, foe ? [foe] : []);
+  // Each frame: the runner is made on the first one drawn. A tree from before has no pin().
+  if (pin) {
+    (rd as Partial<typeof rd>).pin?.(id, pin);
+  }
   rd.frame(
     eye,
     look,

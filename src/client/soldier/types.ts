@@ -26,6 +26,8 @@ import type { stance } from './stance';
 
 /** What a runner keeps between frames. */
 export interface Runner {
+  /** A fixed pose laid over all the others (the shots harness's posed scenes, demo/shots-pins.ts): never in a match. */
+  pin?: (pose: Pose) => Pose;
   /** The ninja's yumi as his hands hold it (ninja/pose.ts), none otherwise. */
   hold?: Hold;
   /** The player as last seen. */

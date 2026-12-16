@@ -22,6 +22,7 @@ export const USAGE = `usage: npm run shots -- --target <name> [options]
                         weapon step (FIRE:1-2.5,FIRE:3.5-5: draw, loose, nock, draw again)
   --move <name>         play a pose-report move (vault, slide, climb, jump...) in its yard, real physics, kit on as the
                         standing cameras (--move climb --frames 120: arms up at the ledge hang)
+  --pin <name>          lay a fixed pose over the runner (demo/shots-pins.ts: wartable), for a picture to trace
   --warmup 60           motion: frames played before the first one kept (1 for a move from its start)
   --sweep NAME=v1,v2    render once per value of \`export const NAME\` (rewritten in the working tree, restored
                         after), one column per value; separate with ; when a value has commas (arrays:

@@ -5,6 +5,7 @@ import type { Effects } from '../play/effects';
 import type { CtfScene } from '../flag/flag';
 import type { Light } from './lights';
 import type { Vec3 } from '../mesh';
+import type { Pose } from '../rig';
 import type { Out } from '../verts';
 
 import type { Shot } from './shots';
@@ -78,6 +79,11 @@ export interface FrameView {
 }
 
 export interface Renderer {
+  /**
+   * Lays `f` over the drawn runner `id`'s pose from its next frame on (none: lets go of it): the
+   * shots harness's posed scenes (demo/shots-pins.ts), never a match.
+   */
+  pin?(id: number, f?: (pose: Pose) => Pose): void;
   /**
    * Draws one frame: the sky, the brushes and the others as seen from eye, then the own `body` over
    * a cleared depth, lit but casting no shadow. colors maps player id to CSS.

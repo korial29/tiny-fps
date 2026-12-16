@@ -68,6 +68,8 @@ export type Config = {
   rise?: boolean;
   /** The runner on his spawn's floor, not high over the map: what falls off him lands (survival/burst/). */
   floor?: boolean;
+  /** A fixed pose laid over the runner, by name (shots-pins.ts). */
+  pin?: string;
   /** The pixel-art mode on (Renderer.pixel(), render/pixel/): a ref from before it draws the classic picture. */
   pixel?: boolean;
 };

@@ -28,7 +28,7 @@ export const createTags = (
   const label = (id: number, el: HTMLElement) => {
     const r = ranks().get(id);
     // A zombie or a crawler (no roster rank) has none.
-    el.replaceChildren(...(r ? [insigniaImg(r, 1)] : []), names().get(id) ?? '');
+    el.replaceChildren(...(r ? [insigniaImg(r, 2, true)] : []), names().get(id) ?? '');
     el.style.color = tagColor(id, colors());
   };
   const tag = (id: number) => {

@@ -12,13 +12,13 @@ import type { Gain } from './run';
 
 const CSS =
   `:host{position:absolute;inset:0;pointer-events:none;z-index:1;font:700 12px/1 system-ui,sans-serif;text-shadow:0 1px 2px #000}` +
-  `.xp{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:6px;padding:0 6px 2px 4px;pointer-events:none}` +
-  `.xp img{flex:none;width:${INSIGNIA_W}px;height:${INSIGNIA_H}px;image-rendering:pixelated;filter:drop-shadow(0 1px 0 #000)}` +
-  `.bar{position:relative;flex:1;height:${BAR.HEIGHT}px;margin-bottom:2px;background:${BAR.BACK};box-shadow:0 0 0 1px ${BAR.FRAME};overflow:hidden}` +
+  `.xp{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:6px;padding:0 6px 0 4px;pointer-events:none}` +
+  `.xp img{flex:none;width:${INSIGNIA_W + 2}px;height:${INSIGNIA_H + 2}px;image-rendering:pixelated;filter:drop-shadow(0 1px 0 #000)}` +
+  `.bar{position:relative;flex:1;height:${BAR.HEIGHT}px;margin-bottom:0;background:${BAR.BACK};box-shadow:0 0 0 1px ${BAR.FRAME};overflow:hidden}` +
   `.bar i{position:absolute;inset:0;transform-origin:0 50%;background:${BAR.FILL};transition:transform .35s ease-out}` +
   `.bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 9.5%,#0006 9.5% 10%)}` +
   `.xp.up .bar{animation:flash ${BAR.FLASH_MS}ms ease-out}@keyframes flash{0%,40%{box-shadow:0 0 14px 4px #ffe08a;filter:brightness(2)}100%{box-shadow:0 0 0 1px ${BAR.FRAME}}}` +
-  `.fl{position:absolute;bottom:22px;font:900 15px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:${FLOAT.GAIN};opacity:0;animation:rise ${FLOAT.MS}ms ease-out both}` +
+  `.fl{position:absolute;bottom:10px;font:900 15px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:${FLOAT.GAIN};opacity:0;animation:rise ${FLOAT.MS}ms ease-out both}` +
   `.fl.neg{color:${FLOAT.LOSS}}@keyframes rise{0%{opacity:0;transform:translateY(0)}12%{opacity:1}100%{opacity:0;transform:translateY(-${FLOAT.RISE}px)}}` +
   `.up-b{position:absolute;left:50%;top:26%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;animation:promo ${BANNER_MS}ms ease-out both}` +
   `.up-b img{width:52px;height:60px;image-rendering:pixelated;filter:drop-shadow(0 0 10px #ffe08a)}` +
@@ -68,7 +68,13 @@ export const createXpHud = (screen: HTMLElement, profile: LiveProfile) => {
     queued = Math.max(now, queued + FLOAT_GAP);
     el.style.animationDelay = `${queued - now}ms`;
     // Over the bar's filled end: past the insignia, short of the XP count.
-    el.style.left = `calc(24px + (100% - 40px) * ${standing(profile.xp()).fill.toFixed(3)})`;
+    const wide = host.clientWidth || 800;
+    let at = 28 + (wide - 40) * standing(profile.xp()).fill;
+    // Not over the face portrait and the health pips at the middle: right of them.
+    if (Math.abs(at - wide / 2) < FLOAT.CLEAR) {
+      at = wide / 2 + FLOAT.CLEAR;
+    }
+    el.style.left = `${at}px`;
     root.append(el);
     live.add(el);
     while (live.size > FLOAT.MAX) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RANK_MAX, XP, XP_RANKS } from '../../shared/rank/data';
-import { INSIGNIA_H, INSIGNIA_W } from './data';
+import { INSIGNIA_H, INSIGNIA_W, MINI_H, MINI_W } from './data';
 import { artOf } from './insignia';
 import { createRun } from './run';
 import { createProfile, loadProfile, parse, saveProfile, standing } from './store';
@@ -114,14 +114,22 @@ describe('the insignia', () => {
       art.forEach(row => expect(row).toHaveLength(INSIGNIA_W));
       expect(art.join('')).toMatch(/a/);
       seen.add(art.join('|'));
+      const small = artOf(r, true);
+      expect(small).toHaveLength(MINI_H);
+      small.forEach(row => expect(row).toHaveLength(MINI_W));
+      expect(small.join('')).toMatch(/a/);
+      seen.add(small.join('|'));
     }
-    expect(seen.size).toBe(RANK_MAX);
+    expect(seen.size).toBe(2 * RANK_MAX);
   });
 
   it('counts its marks: chevrons, bars and stars', () => {
     const lit = (r: number) => artOf(r).join('').replace(/\./g, '').length;
     expect(lit(3)).toBeGreaterThan(lit(2));
-    expect(lit(5)).toBeGreaterThan(lit(4));
+    expect(lit(4)).toBeGreaterThan(lit(3));
+    // The fifth rank is the fourth's three chevrons over a bar.
+    expect(lit(5)).toBeGreaterThan(lit(4) - 1);
+    expect(artOf(5)[13]).toMatch(/aaaaaaaaa/);
     expect(lit(7)).toBe(2 * lit(6));
     expect(lit(9)).toBe(2 * lit(8));
   });

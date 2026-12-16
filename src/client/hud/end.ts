@@ -22,7 +22,7 @@ export const createEnd = (screen: HTMLElement): Hud['end'] => {
     tr
       .insertCell()
       .replaceChildren(
-        ...(sum.ranks?.has(p.id) ? [insigniaImg(sum.ranks.get(p.id)!, 1)] : []),
+        ...(sum.ranks?.has(p.id) ? [insigniaImg(sum.ranks.get(p.id)!, 2, true)] : []),
         p.name,
       );
   /** The summary the end screen's table was built from. */

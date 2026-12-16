@@ -75,7 +75,7 @@ export const createBoard = (list: HTMLElement, left: HTMLElement, right: HTMLEle
         const li = list.children[i] as HTMLElement;
         li.style.color = r.color;
         li.style.fontWeight = r.id === me ? '900' : '';
-        li.replaceChildren(`${r.place}  `, insigniaImg(r.rank, 1), ` ${r.name}  ${r.frags}`);
+        li.replaceChildren(`${r.place}  `, insigniaImg(r.rank, 2, true), ` ${r.name}  ${r.frags}`);
       });
     },
     clear() {

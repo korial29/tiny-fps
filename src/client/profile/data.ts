@@ -14,17 +14,23 @@ export const INSIGNIA = {
   LAUREL: '#4f9a4a',
   LAUREL_DARK: '#2d5f2c',
   /** The plain rank 1 mark. */
-  BRONZE: '#b98a5a',
+  BRONZE: '#d2a06a',
+  BRONZE_DARK: '#8a6238',
+  /** The dark line round each mark. */
+  OUTLINE: '#0c0f13',
 } as const;
 
 /** The insignia's pixel grid, drawn once per rank and shown at a whole multiple of it. */
 export const INSIGNIA_W = 15;
 export const INSIGNIA_H = 15;
+/** The mini design's grid, for beside a name. */
+export const MINI_W = 7;
+export const MINI_H = 11;
 
 /** The XP bar, across the bottom of the match (a thin Diablo-style strip). */
 export const BAR = {
   /** Its height in CSS pixels. */
-  HEIGHT: 6,
+  HEIGHT: 4,
   FILL: 'linear-gradient(#ffd45a,#e8890c)',
   /** The empty part and the frame. */
   BACK: '#0b0f14cc',
@@ -40,6 +46,8 @@ export const FLOAT = {
   RISE: 46,
   /** At most this many at once: older ones go first. */
   MAX: 6,
+  /** A floater keeps this far (CSS pixels) from the screen's middle, where the face and the health pips sit. */
+  CLEAR: 90,
   GAIN: '#ffe08a',
   LOSS: '#ff7a6a',
 } as const;

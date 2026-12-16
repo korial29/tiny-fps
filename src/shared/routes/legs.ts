@@ -13,7 +13,8 @@ export type P = [x: number, z: number];
 
 /**
  * One leg of a route, ending standing on a roof `y` metres up:
- * - `go`: run (or walk) to a point, with a dash on the floor at its first step when `dash`;
+ * - `go`: run (or walk) to a point, with a dash on the floor at its first step when `dash`, no
+ *   fight on the way when `rush`;
  * - `leap`: run to `at`, jump there and steer for `to`, forward held until it stands (a ledge
  *   caught on the way is climbed). `dash` and `double` are the steps after the jump (after the
  *   wall-run ends, when `run`; after the last kick, with `kicks`) at which to dash forward and to
@@ -25,7 +26,19 @@ export type P = [x: number, z: number];
  *   its top and climb it, then up onto the top (nav's climbs, never a route's).
  */
 export type Leg =
-  | { k: 'go'; to: P; y: number; sprint: boolean; dash?: boolean }
+  | {
+      k: 'go';
+      to: P;
+      y: number;
+      sprint: boolean;
+      dash?: boolean;
+      /**
+       * A generated map's route run (gen/): the bot running it does not stop to fight, as on a
+       * leap's run-up (bot/movement.ts). Never on a hand-made map's legs (the user, 2026-12-16:
+       * generated conquest maps only).
+       */
+      rush?: boolean;
+    }
   | {
       k: 'leap';
       at: P;

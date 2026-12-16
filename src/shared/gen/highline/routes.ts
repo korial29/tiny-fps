@@ -3,11 +3,20 @@
 // the tall roofs, a low one to the others and off the high one's crossings where it can. The
 // bots' mesh links each route's crossings as its legs (nav/build.ts), so a team's bots spread
 // over them. No DOM, no Node API.
-import { go, mirror } from '../../routes/legs';
+import { mirror } from '../../routes/legs';
 import type { Leg } from '../../routes/legs';
 import type { Pass } from './connect';
 import { ROUTE_HEIGHT, ROUTE_REUSE } from './data';
 import type { Plan, Vec3 } from './types';
+
+/** A route's run: rushed, the bot running it does not stop to fight (Leg.rush). */
+const go = (x: number, z: number, y: number): Leg => ({
+  k: 'go',
+  to: [x, z],
+  y,
+  sprint: true,
+  rush: true,
+});
 
 /** A route's chain of legs from `from`, as the mesh links it. */
 export interface Chain {

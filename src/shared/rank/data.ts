@@ -73,6 +73,6 @@ export const SKILL_TOP = 7;
 
 /**
  * A basic rank-1 marine bot follows the player from this rank, survival and conquest only (the
- * user, 2026-12-16). Data only: a later change brings the escort.
+ * user, 2026-12-16): escort/ and room/escort.ts bring him.
  */
 export const ESCORT_RANK = 8;

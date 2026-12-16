@@ -44,6 +44,8 @@ export interface Sight {
   swarm?: boolean;
   /** Deathmatch: no team and no flag, it arms itself, mends and hunts the nearest enemy (solo.ts). */
   solo?: boolean;
+  /** An escort's owner, whom it follows before anything else (follow.ts, room/escort.ts). */
+  lead?: Seen;
 }
 
 export type Intent = { keys: number; yaw: number; pitch: number };

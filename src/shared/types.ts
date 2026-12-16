@@ -640,6 +640,8 @@ export interface Rules {
    * goal, the user, 2026-12-16). Absent, only the clock and being overrun end it.
    */
   waves?: number;
+  /** The conquest's progression rules: rank loadouts, rank HP, class lock, escort; off everywhere else (the user, 2026-12-16). */
+  ranked?: boolean;
   /** A debug switch of survival: 'only' makes every bot of every wave a crawler (survival/crawler/), from wave 1. */
   crawlers?: 'only';
 }

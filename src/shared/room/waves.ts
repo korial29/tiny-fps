@@ -37,6 +37,7 @@ import { crawl } from '../survival/crawler/latch';
 import { calmAll, cast, haunt } from '../survival/crawler/zombie';
 import { FALL } from '../types';
 import type { PlayerState } from '../types';
+import { isEscort } from './escort';
 import type { Player } from './shared';
 import type { Room } from '../room';
 
@@ -77,16 +78,19 @@ export const waving = {
     if (this.ticks % POOL_EVERY === 0) {
       this.sear(humans, xenos);
     }
-    if (!humans.length) {
+    // An escort neither holds the line alone nor makes the waves bigger (room/escort.ts): the match
+    // is lost when the people and their allies are all down, and the waves are sized on them.
+    const side = humans.filter(p => !isEscort(p));
+    if (!side.length) {
       return;
     }
-    if (humans.every(p => p.state.down)) {
+    if (side.every(p => p.state.down)) {
       this.ctf.lose();
       return;
     }
     if (this.lull > 0) {
       if (--this.lull === 0) {
-        this.rise(humans.length);
+        this.rise(side.length);
       }
       return;
     }

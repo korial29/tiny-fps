@@ -1,6 +1,7 @@
 import { holstered } from '../gun/stow';
 import { CUTS } from '../constants/blade';
 import { sideOf } from '../deathmatch';
+import { ENGAGE } from '../escort/data';
 import { JUMP_SPEED, RUN_SPEED, STEP_H, TICK_HZ } from '../constants/core';
 import { GUN_COOLDOWN, RING_R } from '../constants/guns';
 import type { Vec3 } from '../nav';
@@ -200,6 +201,11 @@ export class BotCombat extends BotMove {
     for (const o of others) {
       const q = o.state;
       if (o.team === me.team || q.down) {
+        continue;
+      }
+      // An escort fights only who comes near its owner (escort/data.ts ENGAGE).
+      const lead = s.lead?.state;
+      if (lead && flat(lead.x, lead.z, q.x, q.z) > ENGAGE) {
         continue;
       }
       const d = flat(p.x, p.z, q.x, q.z);

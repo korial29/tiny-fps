@@ -90,6 +90,11 @@ export const waving = {
       return;
     }
     if (++this.fought >= WAVE_TIME * TICK_HZ || xenos.every(p => p.state.down)) {
+      const goal = this.rules.waves;
+      if (goal && this.wave >= goal) {
+        this.ctf.survive();
+        return;
+      }
       this.lull = WAVE_BREAK * TICK_HZ;
     }
   },

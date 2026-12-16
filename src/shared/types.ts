@@ -626,6 +626,11 @@ export interface Rules {
   botSkill?: number;
   /** The game: capture the flag (the default), survival (survival/) or deathmatch (deathmatch/). */
   mode?: GameMode;
+  /**
+   * Survival: the match is won once this many waves are over, cleared or held out (the campaign's
+   * goal, the user, 2026-12-16). Absent, only the clock and being overrun end it.
+   */
+  waves?: number;
   /** A debug switch of survival: 'only' makes every bot of every wave a crawler (survival/crawler/), from wave 1. */
   crawlers?: 'only';
 }

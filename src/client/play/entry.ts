@@ -276,6 +276,7 @@ export const tinyFps = (container: HTMLElement, opts: TinyFpsOptions): TinyFps =
     players: () => roster,
     frags: () => tally.frags,
     result: tally.result,
+    you: tally.you,
     setRole(role) {
       const n = roleNumber(role);
       if (n !== undefined) {

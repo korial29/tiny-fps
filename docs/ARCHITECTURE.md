@@ -501,8 +501,8 @@ Code a player only needs later comes in a chunk of its own, loaded with
   its fight. The local host's library carries no generator: the page hands
   `localSocket()` the map it drew, the very object the client builds from, and
   its room plays it. Without the chunk or that map a seed plays the hand-made
-  map, with one
-  warning, host and client alike. The tests' setup loads it (`test/gen.ts`).
+  map, with one warning, host and client alike. The tests' setup loads it
+  (`test/gen.ts`).
 - Smaller ones: `hud/cast-art.ts` (the classes' pixel-art tiles on the
   character screen), `vehicle/targeting.ts` (the vehicles' aim, on a map with
   rovers or ships) and the voice sprites (`voice/`, never in the main bundle).

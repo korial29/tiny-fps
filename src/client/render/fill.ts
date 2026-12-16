@@ -214,7 +214,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
           v,
           runners.get(p.id)!,
           rgb(colors.get(p.id) ?? '#888'),
-          d < CLOSE ? 3 : +(d < NEAR * S.reach),
+          d < CLOSE * S.reach ? 3 : +(d < NEAR * S.reach),
           world.def.helmets,
           !!world.def.armor,
           pieces,
@@ -262,7 +262,7 @@ export const createFill = (world: World, d: Decor, S: Session, P: Programs): Fil
         const r = runners.get(p.id);
         if (r?.shock) {
           const d = Math.hypot(p.x - eye[0], p.z - eye[2]);
-          const lod = full-- > 0 ? (d < CLOSE ? 3 : +(d < NEAR * S.reach)) : 0;
+          const lod = full-- > 0 ? (d < CLOSE * S.reach ? 3 : +(d < NEAR * S.reach)) : 0;
           arms.electrocute(v, eye, r, lod);
         }
         r?.trail.draw(v);

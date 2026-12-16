@@ -207,7 +207,9 @@ describe('level of detail', () => {
       });
       expect(found.stdout.trim()).toBe('');
     }
-    expect(source('src/client/render/fill.ts')).toContain('d < CLOSE ? 3 : +(d < NEAR * S.reach)');
+    expect(source('src/client/render/fill.ts')).toContain(
+      'd < CLOSE * S.reach ? 3 : +(d < NEAR * S.reach)',
+    );
     expect(source('src/client/survival/horde.ts')).toContain('d < CLOSE ? 2 : +(d < NEAR)');
     expect([3, 9, 40].map(d => crawlerLod(d).lod)).toEqual([2, 1, 0]);
   });

@@ -145,22 +145,57 @@ def master(p):
                    side=(1, 0), clip=ARM)
     fist = {(x, y) for x, y in arm if x < 248 and y > 138}
     p.figure('conquest-art/ninja_advisor', X0 - 20, 13, 167, [(ANY, SKIN7[1:6], 0.02, 0.09)], o=INK, stable=True, clip=fist)
+    fist = shrink(p, bg, fist, arm, (248, 153), 0.66)
     knuckles(p, fist)
     cuff = [(x, y) for x, y in arm if x >= 248 and 134 <= y <= 166 and (x - 1, y) not in arm or (x - 1, y) in fist]
     p.pxs([(x, y) for x, y in cuff if x >= 248 and (x, y) not in fist], ICE[3])  # the guard's ice rim at the wrist
     return (body - ARM) | arm
 
 
+def shrink(p, bg, fist, arm, at, k):
+    """The traced fist brought to her size, k times its own about the wrist `at`: the capture's hand,
+    near the camera and the game's hand oversized, came out as big as her head (the user,
+    2026-12-16). What it uncovers is the picture behind; the smaller fist gets its own ink line."""
+    old = {q: p.a[q] for q in fist}
+    for x, y in fist:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                q = (x + dx, y + dy)
+                if q not in arm or q in fist:
+                    p.a[q] = bg[q]
+    new = {}
+    for x in range(at[0] - 40, at[0]):
+        for y in range(at[1] - 30, at[1] + 30):
+            src = (round(at[0] + (x - at[0]) / k), round(at[1] + (y - at[1]) / k))
+            if src in old and 0 <= y < IH:
+                new[(x, y)] = old[src]
+    for q, c in new.items():
+        p.a[q] = c
+    for x, y in new:
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if q not in new and (q not in arm or q in fist) and q[0] < at[0]:
+                p.a[q] = rgb(INK)
+    return set(new)
+
+
 def knuckles(p, fist):
     """Her bare fist round the roller, seen from the thumb's side with the candle ahead of it: the
-    curled fingers stacked index to little, a crease between each, each knuckle lit; the thumb laid
-    over the index; the roller out of the fist above and below."""
-    for y in (147, 152, 157, 162):  # the creases between the fingers' rows
-        p.pxs([(x, y) for x in range(221, 232) if (x, y) in fist and (x + y) % 5], SKIN7[1])
-    for y in (149, 154, 159, 164):  # the knuckles: the candle's light on the far side of each finger
-        p.pxs([(x, y) for x in (222, 223) if (x, y) in fist], SKIN7[5])
-    p.pxs([q for q in stroke([(225, 144), (237, 142)]) if q in fist], SKIN7[5])  # the thumb's top
-    p.pxs([q for q in stroke([(226, 146), (238, 145)]) if q in fist], SKIN7[2])  # its shadow on the index
+    four curled fingers stacked index to little, each knuckle lit, a crease under each; the thumb
+    wrapped over the index and the roller; the back of the hand in shade towards the wrist."""
+    for x, y in fist:
+        if x >= 240:
+            p.px(x, y, SKIN7[3] if x < 244 else SKIN7[2])
+    for y0 in (148, 151, 154, 157):  # index to little finger, three rows each
+        for x in range(229, 240):
+            for y, c in ((y0, SKIN7[5] if x < 234 else SKIN7[4]), (y0 + 1, SKIN7[4] if x < 234 else SKIN7[3]),
+                         (y0 + 2, SKIN7[1] if y0 < 157 else SKIN7[2])):
+                if (x, y) in fist:
+                    p.px(x, y, c)
+    for x in range(232, 246):  # the thumb over the index, lit on top, its shadow under it
+        for y, c in ((145, SKIN7[5]), (146, SKIN7[4]), (147, SKIN7[2])):
+            if (x, y) in fist:
+                p.px(x, y, c)
+    p.pxs([(x, y) for x, y in ((244, 145), (245, 146)) if (x, y) in fist], SKIN7[6])  # the thumbnail
 
 
 HAIR = ['#04030a', '#0c0a16', '#181628', '#2a2a44', '#465070', '#7890b0']

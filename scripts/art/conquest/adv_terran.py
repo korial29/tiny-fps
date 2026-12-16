@@ -142,7 +142,7 @@ def officer(p):
     for x, y in arm:  # the vambrace's shell over the table, dark in the capture: its cobalt in the globe's light
         if x >= 254 and y >= 138 and p.a[x, y] in suit:
             p.a[x, y] = suit[p.a[x, y]]
-    knuckles(p, {(x, y) for x, y in arm if x < 256 and y > 138})
+    knuckles(p, {(x, y) for x, y in arm if x < 258 and y > 136})
     return (body - ARM) | arm
 
 
@@ -150,26 +150,31 @@ GLOVE = ['#04050a', '#0c0e1a', '#1a1e30', '#2c3250', '#4a5478', '#7a86b0']
 
 
 def knuckles(p, fist):
-    """His gloved fist on the table, painted over the traced one, seen from ahead: the back of the
-    hand a plane tilted to the hologram; under it the four curled fingers side by side, each lit on
-    its knuckle, a crease between them; the thumb wrapped over the index at the near side."""
-    back = poly((227, 157), (236, 150), (251, 142), (256, 150), (250, 158))
-    front = box(227, 158, 249, 173)
-    thumb = poly((246, 160), (252, 158), (256, 163), (255, 173), (249, 174), (246, 168))
-    for q in fist:
-        x, y = q
-        if q in back:
-            p.px(x, y, GLOVE[4] if y - 142 < (251 - x) * 0.5 + 3 else GLOVE[3])
-        elif q in front:
-            p.px(x, y, GLOVE[2] if y < 166 else GLOVE[1])
-    for k, x in enumerate((227, 233, 239, 244)):  # the fingers: little to index, from the far side
-        p.pxs([(x + 1, 158), (x + 2, 158), (x + 1, 159)], GLOVE[4] if k < 2 else GLOVE[3])  # the knuckle's light
-        if k:
-            p.pxs([(x, y) for y in range(159, 173)], GLOVE[0])  # the crease between two fingers
+    """His gloved fist planted upright on the table, as when one bangs it down, painted over the
+    traced one: the four curled fingers stacked index to little, little finger on the table, their
+    knuckles to the globe and lit by it, a crease between each; the thumb wrapped over the index
+    on top; the back of the hand in shade."""
+    rows = ((147, 152), (153, 157), (158, 162), (163, 168))  # index, middle, ring, little
+    for x, y in fist:
+        p.px(x, y, GLOVE[1] if x >= 245 else GLOVE[2])
+    for k, (y0, y1) in enumerate(rows):
+        for y in range(y0, y1 + 1):
+            for x in range(226, 245):
+                if (x, y) not in fist:
+                    continue
+                if y == y1:
+                    c = GLOVE[0]  # the crease under the finger
+                elif y == y0:
+                    c = GLOVE[4] if x < 234 else GLOVE[3]  # its top, lit nearer the knuckle
+                else:
+                    c = GLOVE[3] if x < 232 else GLOVE[2]
+                p.px(x, y, c)
+        p.pxs([(x, y0 + 1) for x in range(226, 232) if (x, y0 + 1) in fist and (x - 1, y0 + 1) not in fist], HOLO[2])
+    thumb = poly((235, 141), (250, 138), (253, 144), (245, 149), (235, 148))
     p.pxs([q for q in thumb if q in fist], GLOVE[3])
-    p.pxs([(246, y) for y in range(160, 170)] + [(247, 159)], GLOVE[0])
-    p.pxs([(250, 159), (251, 159), (252, 160)], GLOVE[5])
-    p.pxs([q for q in fist if (q[0] - 1, q[1]) not in fist and q[1] < 168], HOLO[2])  # the globe's light on its far edge
+    p.pxs([q for q in stroke([(236, 142), (250, 139)]) if q in fist], GLOVE[5])  # its nail and top, lit
+    p.pxs([q for q in stroke([(235, 148), (246, 149)]) if q in fist], GLOVE[0])  # its shadow on the index
+    p.pxs([q for q in fist if (q[0] - 1, q[1]) not in fist and q[1] < 147], HOLO[2])  # the globe's light on its edge
 
 
 class Shifted:

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TICK_HZ } from '../constants/core';
+import { END_SCREEN, TICK_HZ } from '../constants/core';
 import { ROLE } from '../kit';
 import { HIGHLINE, ROOFTOPS } from '../map';
 import type { ServerText } from '../protocol/text';
@@ -30,8 +30,8 @@ const peer = () => {
 };
 
 /** A survival room on ROOFTOPS with `n` humans in it and no allied bot (`bots: 0`). */
-const survival = (n = 1, botSkill = 2, def = ROOFTOPS) => {
-  const r = new Room({ mode: 'survival', bots: 0, botSkill }, def);
+const survival = (n = 1, botSkill = 2, def = ROOFTOPS, waves?: number) => {
+  const r = new Room({ mode: 'survival', bots: 0, botSkill, ...(waves ? { waves } : {}) }, def);
   const peers = Array.from({ length: n }, (_, k) => {
     const c = peer();
     r.connect(c);
@@ -151,5 +151,28 @@ describe('survival: the waves', () => {
     run(r, r.rules.timeLimit * TICK_HZ + 1, true);
     const end = peers[0].texts.find(m => m.t === 'end');
     expect(end).toMatchObject({ t: 'end', lost: false });
+  });
+
+  it('ends the match, won, once Rules.waves waves are over (the campaign)', () => {
+    const { r, peers } = survival(1, 2, ROOFTOPS, 2);
+    run(r, WAVE_BREAK * TICK_HZ);
+    expect(r.wave).toBe(1);
+    slay(r);
+    run(r, 2, true);
+    expect(r.ctf.over).toBe(false);
+    run(r, WAVE_BREAK * TICK_HZ, true);
+    expect(r.wave).toBe(2);
+    slay(r);
+    run(r, 2, true);
+    expect(r.ctf.over).toBe(true);
+    expect(peers[0].texts.find(m => m.t === 'end')).toMatchObject({
+      t: 'end',
+      wave: 2,
+      lost: false,
+    });
+    // The next match starts from the first wave, not over at once.
+    run(r, END_SCREEN * TICK_HZ + 1, true);
+    expect(r.ctf.over).toBe(false);
+    expect(r.ctf.survived).toBe(false);
   });
 });

@@ -60,6 +60,8 @@ export class Ctf {
 
   /** Survival's end: every human down at once (lose()). */
   public lost = false;
+  /** Survival's other end: the humans held out Rules.waves waves (survive()). */
+  public survived = false;
   /** Frags this match, by everyone: the first is first blood. */
   public frags = 0;
   /** The flag of each team, red then blue. */
@@ -162,6 +164,11 @@ export class Ctf {
     this.lost = true;
   }
 
+  /** Survival: the humans held out every wave of Rules.waves, and the match ends at the next tick, won. */
+  public survive(): void {
+    this.survived = true;
+  }
+
   /** The ids of the players with the most frags: one leads, several are level. */
   public top(): number[] {
     const most = Math.max(...[...this.mates.values()].map(m => m.frags));
@@ -205,6 +212,7 @@ export class Ctf {
   public reset(): void {
     this.over = false;
     this.lost = false;
+    this.survived = false;
     this.score = [0, 0];
     this.frags = 0;
     this.flags = [home(), home()];
@@ -251,7 +259,12 @@ export class Ctf {
       this.flagsTick(players);
     }
     const scores = deathmatch ? [...this.mates.values()].map(m => m.frags) : this.score;
-    if (this.lost || scores.some(s => s >= this.rules.scoreLimit) || --this.clock <= 0) {
+    if (
+      this.lost ||
+      this.survived ||
+      scores.some(s => s >= this.rules.scoreLimit) ||
+      --this.clock <= 0
+    ) {
       this.over = true;
       this.clock = END_SCREEN * TICK_HZ;
       return 'end';

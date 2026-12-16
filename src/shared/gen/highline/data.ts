@@ -1,51 +1,91 @@
 // The tuned numbers of Highline's generated territories (the user, 2026-12-16: the conquest's
 // lesser territories play a simplified, random variant of their region's map, like Diablo's).
 // Metres unless said. No DOM, no Node API.
+import type { WorldDef } from '../../world';
 import type { Range } from '../random';
+import type { Vec3 } from './types';
 
 /**
- * A half is a grid: three columns across x (the three routes, as Highline's Spine, Midtown and
+ * A half is a grid: two to four columns across x (the routes, as Highline's Spine, Midtown and
  * Lowline), rows of buildings along z from the tower to the plaza on the centre line. Red's half is
  * written, blue's is its mirror image across the line.
  */
-export const COLUMNS = 3;
-/** The middle column's width: the tower stands on it and holds the spawns, five abreast. */
-export const MID_WIDTH: Range = [26, 30];
-/** The side columns' width. */
-export const SIDE_WIDTH: Range = [15, 20];
+export const COLUMNS: Range = [2, 4];
+/** The tower's column's width: it holds the spawns, five abreast. */
+export const MID_WIDTH: Range = [26, 28];
+/** The other columns' width, by the columns drawn (2, 3, 4): the map stays under Highline's 94 m. */
+export const SIDE_WIDTH: Range[] = [
+  [22, 30],
+  [15, 20],
+  [10, 12],
+];
 /** The streets between the columns: from a jump (JUMP_GAP) up to a bridge's length. */
 export const STREET: Range = [3.5, 7];
 /** Street left outside the first and the last column. */
 export const MARGIN = 4;
 
-/** Rows of buildings between the tower and the plaza, a half. */
-export const ROWS: Range = [2, 3];
-/** A row's depth along z. */
-export const ROW_DEPTH: Range = [14, 18];
+/** Rows of buildings between the tower and the plaza, a half, by the columns drawn (2, 3, 4): fewer buildings than Highline's. */
+export const ROWS: Range[] = [
+  [2, 3],
+  [2, 3],
+  [2, 2],
+];
+/** A row's depth along z, drawn a row: short blocks beside long ones. */
+export const ROW_DEPTH: Range = [10, 18];
 /** The gaps between rows: a jump (JUMP_GAP or less) up to a bridge's length. */
 export const ROW_GAP: Range = [3, 6.5];
 /** The tower's depth: the spawns behind the flag, the racks in front of it. */
 export const TOWER_DEPTH = 26;
-/** The tower's roof, the highest of a half (Highline's is 26). */
+/** The tower's roof (Highline's is 26). */
 export const DECK = 24;
-/** Half the plaza's depth: it stands across the centre line, written once. */
-export const PLAZA_HALF: Range = [10, 12];
 
-/** The heights a building's roof takes, Highline's Lowline's (14.5) up to its terraces'. */
-export const LEVELS = [14.5, 17, 19.5, 22];
-/** The plaza's heights: the one drawn is among those a stair joins to two roofs of the first row at least. */
-export const PLAZA_LEVELS = [14.5, 17, 19.5];
+/** The heights a building's roof takes, from a low route's 12 m to a high one's 27 m. */
+export const LEVELS = [12, 14.5, 17, 19.5, 22, 24.5, 27];
 /**
- * The steps in LEVELS a column takes from a row to the next one toward the plaza, drawn: mostly
- * down, so that a half climbs to its tower, and never more than a stair's climb (MAX_CLIMB).
+ * The routes a column takes, one each, shuffled (the first `columns` of the list): a high one, as
+ * Highline's Spine, a low one, as its Lowline, and middle ones. Each keeps its roofs in its band
+ * of LEVELS (indices, both included) once it has come down from the tower.
+ */
+export const ROUTES = ['high', 'low', 'mid', 'mid'] as const;
+export const BANDS: Record<(typeof ROUTES)[number], Range> = {
+  high: [4, 6],
+  mid: [2, 4],
+  low: [0, 2],
+};
+/**
+ * The steps in LEVELS a column takes from a row to the next one toward the plaza, drawn, then held
+ * to its band, and never more than STRIDE levels a row (a stair's climb, MAX_CLIMB).
  */
 export const DESCENT = [-1, -1, 0, 0, 1];
-/** The levels (indices in LEVELS) of the buildings beside the tower: within a stair of its deck. */
-export const TOWER_SIDE = [2, 3];
+export const STRIDE = 2;
+/** The levels (indices in LEVELS) of the buildings beside the tower, within a stair of its deck; the tower's column walks from TOWER_LEVEL. */
+export const TOWER_SIDE = [3, 4, 5];
+export const TOWER_LEVEL = 5;
 
 /**
- * The chance a side building of a row (not the tower's) is left out, one a half at most, by the
- * rows drawn: always with the most, so that a half keeps fewer buildings than Highline's.
+ * The plaza across the centre line, its shape drawn a map: level with the middle routes, a court
+ * sunk among the roofs, a deck raised to the high route, or a steel bridge over the street, short
+ * and two columns wide. `half` is its depth on a side of the line, `levels` the heights it takes
+ * (the one drawn is among those a stair joins to two roofs of the first row at least).
+ */
+export const PLAZAS = {
+  level: { half: [10, 12], levels: [17, 19.5] },
+  court: { half: [10, 13], levels: [12, 14.5] },
+  deck: { half: [9, 11], levels: [22, 24.5] },
+  bridge: { half: [5, 7], levels: [14.5, 17, 19.5, 22] },
+} as const satisfies Record<string, { half: Range; levels: readonly number[] }>;
+
+/**
+ * Buildings merged, a half: two rows of a column into a long block, two columns of a row into a
+ * wide one across their street, or a long block with an arm across the street (an L). Two roofs
+ * merge when they stand within MERGE_DH of each other; the merged roof takes one of their heights.
+ */
+export const MERGES: Range = [1, 3];
+export const MERGE_DH = 2.5;
+
+/**
+ * The chance a building of a row (not of the tower's column) is left out, one a half at most, by
+ * the rows drawn: always with the most, so that a half keeps fewer buildings than Highline's.
  */
 export const VOID = [0.35, 1];
 /** The chance a crossing beyond the ones that join every building is built. */
@@ -98,6 +138,20 @@ export const HUT_H: Range = [3, 4.5];
  */
 export const WALL = 0.75;
 export const WALL_RISE: Range = [6, 12];
+/**
+ * The landmarks a half gets, one kind each, on the roofs (landmarks.ts): a water tower on a
+ * plinth, a billboard on a low wall, a glass atrium, a crane on its base. The plinths, walls and
+ * bases are perches a body jumps onto (under HOP 1.6), the atrium's roof one it pulls up onto
+ * (under PULL 2.8).
+ */
+export const LANDMARKS: Range = [1, 2];
+export const PLINTH = 1.1;
+export const TANK: Range = [3, 4];
+export const BOARD: Range = [7, 10];
+export const ATRIUM: Range = [6, 9];
+export const ATRIUM_H = 2.6;
+export const MAST: Range = [12, 16];
+export const JIB = 10;
 /** The plaza's pylons in line with the streets: half their depth, how far they reach past the street each side, their rise. */
 export const PYLON_HALF = 3;
 export const PYLON_WIDER = 2;
@@ -108,7 +162,125 @@ export const INSET = 2.5;
 export const CLEAR = 1.5;
 /** Metres a pick-up keeps round itself for the next one (test/pickups.ts: four pack radii). */
 export const SPOT = 2;
-/** Metres either side of the middle column's middle the plaza's armour and rail cell stand. */
-export const LINE_SPREAD = 6;
+/** Layouts a seed draws, one after the other, until one is joined and dressed (index.ts). */
+export const ATTEMPTS = 4;
 /** Draws a crate or a pick-up gets to find a free place before the seed is given up. */
 export const TRIES = 24;
+
+/** A map's colours and light, drawn a seed (palette.ts). */
+export interface Palette {
+  name: string;
+  /** Tints of the buildings' concrete and facades, drawn a building, and of the glass and the steel. */
+  facades: Vec3[];
+  glass: Vec3;
+  steel: Vec3;
+  sun: WorldDef['sun'];
+  sky: WorldDef['sky'];
+  fog: NonNullable<WorldDef['fog']>;
+}
+
+/**
+ * The palettes a generated Highline takes, one a seed (the user, 2026-12-16: each territory its
+ * own colours). Hand-tuned so the roofs' edges stand out against the sky and the fog still shows
+ * the far tower (exp(-density * 200 m) at 0.4 or more). The sun stays along x, as Highline's: the
+ * same light for both teams. The team colours, flags and pick-ups are never tinted.
+ */
+export const PALETTES: Palette[] = [
+  {
+    // Highline's own: a clear noon.
+    name: 'noon',
+    facades: [
+      [1, 1, 1],
+      [0.92, 0.94, 0.97],
+      [0.97, 0.95, 0.9],
+    ],
+    glass: [1, 1, 1],
+    steel: [1, 1, 1],
+    sun: { dir: [0.8, 0.6, 0], color: [2.6, 2.3, 1.8] },
+    sky: [
+      [0.04, 0.2, 0.72],
+      [0.72, 0.86, 0.98],
+    ],
+    fog: [0.72, 0.86, 0.98, 0.0035],
+  },
+  {
+    name: 'dusk',
+    facades: [
+      [1, 0.88, 0.76],
+      [0.94, 0.8, 0.72],
+      [0.98, 0.9, 0.84],
+    ],
+    glass: [1, 0.78, 0.62],
+    steel: [1, 0.9, 0.8],
+    sun: { dir: [0.9, 0.3, 0], color: [3, 1.8, 1] },
+    sky: [
+      [0.14, 0.12, 0.36],
+      [0.96, 0.58, 0.36],
+    ],
+    fog: [0.9, 0.58, 0.42, 0.0028],
+  },
+  {
+    name: 'overcast',
+    facades: [
+      [0.86, 0.88, 0.9],
+      [0.78, 0.8, 0.82],
+      [0.9, 0.88, 0.85],
+    ],
+    glass: [0.85, 0.9, 0.95],
+    steel: [0.9, 0.9, 0.92],
+    sun: { dir: [0.3, 0.95, 0], color: [1.9, 1.9, 1.95] },
+    sky: [
+      [0.42, 0.46, 0.52],
+      [0.74, 0.76, 0.78],
+    ],
+    fog: [0.72, 0.74, 0.76, 0.0032],
+  },
+  {
+    name: 'dawn',
+    facades: [
+      [0.86, 0.9, 1],
+      [0.92, 0.88, 0.96],
+      [0.8, 0.86, 0.94],
+    ],
+    glass: [0.8, 0.9, 1],
+    steel: [0.88, 0.92, 1],
+    sun: { dir: [-0.88, 0.32, 0], color: [1.7, 1.35, 1.45] },
+    sky: [
+      [0.1, 0.2, 0.5],
+      [0.96, 0.76, 0.7],
+    ],
+    fog: [0.86, 0.74, 0.72, 0.0028],
+  },
+  {
+    name: 'smog',
+    facades: [
+      [1, 0.9, 0.74],
+      [0.9, 0.82, 0.72],
+      [0.96, 0.86, 0.66],
+    ],
+    glass: [1, 0.82, 0.55],
+    steel: [0.95, 0.85, 0.7],
+    sun: { dir: [0.6, 0.8, 0], color: [2.6, 1.9, 1.1] },
+    sky: [
+      [0.5, 0.4, 0.28],
+      [0.9, 0.66, 0.4],
+    ],
+    fog: [0.86, 0.64, 0.4, 0.0032],
+  },
+  {
+    name: 'night',
+    facades: [
+      [0.82, 0.88, 1],
+      [0.74, 0.8, 0.95],
+      [0.9, 0.9, 1],
+    ],
+    glass: [0.65, 0.85, 1],
+    steel: [0.8, 0.88, 1],
+    sun: { dir: [0.5, 0.86, 0], color: [1.3, 1.5, 2.1] },
+    sky: [
+      [0.02, 0.04, 0.12],
+      [0.14, 0.22, 0.4],
+    ],
+    fog: [0.12, 0.18, 0.32, 0.0035],
+  },
+];

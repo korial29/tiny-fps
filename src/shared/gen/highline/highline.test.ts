@@ -8,10 +8,12 @@ import { TEAM_TINT, HIGHLINE } from '../../map';
 import { mapOf } from '../../maps';
 import { MOON } from '../../moon';
 import { Room } from '../../room';
+import { TEX } from '../../types';
 import { build } from '../../world';
 import type { Brush, WorldDef } from '../../world';
 import { generated } from '..';
 import { faults } from '../validate';
+import { PALETTES } from './data';
 import { highlineOf } from '.';
 
 /** The seeds the tests draw: a hundred of them. */
@@ -62,6 +64,16 @@ describe('a generated Highline', () => {
       expect(lengthOf(def), `seed ${s}`).toBeLessThan(240);
       expect(Math.max(...xs), `seed ${s}`).toBeLessThan(94);
       expect(tall(def), `seed ${s}`).toBeLessThan(tall(HIGHLINE));
+    }
+  });
+
+  it('takes its light from one of the palettes, several over the seeds, and keeps the team colours', () => {
+    const used = new Set(maps.map(([, def]) => PALETTES.findIndex(p => p.sky === def.sky)));
+    expect(used.has(-1)).toBe(false);
+    expect(used.size).toBeGreaterThanOrEqual(5);
+    for (const [s, def] of maps) {
+      const paint = def.brushes.filter(b => b.top === TEX.PAINT && TEAM_TINT.includes(b.tint!));
+      expect(paint.length, `seed ${s}`).toBeGreaterThan(0);
     }
   });
 

@@ -2,15 +2,18 @@
 // territories. Red's half is drawn as a grid of roofs (plan.ts), joined by bridges, stairs and
 // jumps (connect.ts), dressed with its team's places and packs (place.ts), then mirrored across
 // the centre line as Highline's is; the plaza on the line is written once. No DOM, no Node API.
-import { flipAcross, roof, twinAcross } from '../../highline/brushes';
+import { box, flipAcross, roof, twinAcross } from '../../highline/brushes';
 import { HIGHLINE } from '../../map';
 import { mirror } from '../../routes/legs';
 import { TEX } from '../../types';
-import type { TeamDef, WorldDef } from '../../world';
+import type { Brush, TeamDef, WorldDef } from '../../world';
 import { draws } from '../random';
+import type { Draw } from '../random';
 import { connect } from './connect';
+import { ATTEMPTS, PALETTES, SLAB } from './data';
+import type { Palette } from './data';
 import { parapets } from './edges';
-import { place } from './place';
+import { place, reserve } from './place';
 import { plan } from './plan';
 import { walls } from './walls';
 import type { Vec3 } from './types';
@@ -18,16 +21,56 @@ import type { Vec3 } from './types';
 /** The sides a roof's facade takes, drawn a building. */
 const FACADES = [TEX.CONCRETE, TEX.GLASS, TEX.STEEL, TEX.CONCRETE];
 
-/** The map drawn from `seed`, unchecked (gen/validate.ts); none when the draw cannot be joined or dressed. */
-export const highlineOf = (seed: number): WorldDef | undefined => {
+/**
+ * A brush in the palette's colours where it has none of its own: glass and steel in theirs, the
+ * rest in the first facade's. The team's paint keeps its colour.
+ */
+const tinted =
+  (palette: Palette) =>
+  (b: Brush): Brush =>
+    b.tint
+      ? b
+      : {
+          ...b,
+          tint:
+            b.side === TEX.GLASS
+              ? palette.glass
+              : b.side === TEX.STEEL || b.side === TEX.METAL
+                ? palette.steel
+                : palette.facades[0],
+        };
+
+/** Red's half laid out, joined and dressed: drawn again, ATTEMPTS times at most, until one fits. */
+const lay = (d: Draw, palette: Palette) => {
+  for (let k = 0; k < ATTEMPTS; k++) {
+    const p = plan(d);
+    if (p) {
+      reserve(p.blocks[0]);
+    }
+    const c = p && connect(d, p);
+    const v = p && c && walls(d, p);
+    const o = p && v && place(d, p, palette.glass, palette.steel);
+    if (p && c && v && o) {
+      return { p, c, v, o };
+    }
+  }
+  return undefined;
+};
+
+/**
+ * The map drawn from `seed`, unchecked (gen/validate.ts); none when the draw cannot be joined or
+ * dressed. `look` sets the palette (an index in PALETTES) over the one drawn, the layout kept: the
+ * shots harness's palette sheet.
+ */
+export const highlineOf = (seed: number, look?: number): WorldDef | undefined => {
   const d = draws(seed);
-  const p = plan(d);
-  const c = p && connect(d, p);
-  const v = p && c && walls(d, p);
-  const o = p && v && place(d, p);
-  if (!p || !c || !v || !o) {
+  const drawn = d.pick(PALETTES);
+  const palette = look === undefined ? drawn : PALETTES[look];
+  const laid = lay(d, palette);
+  if (!laid) {
     return undefined;
   }
+  const { p, c, v, o } = laid;
   const { zed, width, blocks } = p;
   const length = 2 * zed;
   const flip = flipAcross(length);
@@ -36,17 +79,21 @@ export const highlineOf = (seed: number): WorldDef | undefined => {
   const half = [
     ...blocks
       .filter(b => b.kind !== 'plaza')
-      .map(({ q: [x0, z0, x1, z1], h, kind }) =>
-        roof(x0, z0, x1, z1, h, kind === 'tower' ? TEX.GLASS : d.pick(FACADES)),
-      ),
+      .map(({ q: [x0, z0, x1, z1], h, kind }) => ({
+        ...roof(x0, z0, x1, z1, h, kind === 'tower' ? TEX.GLASS : d.pick(FACADES)),
+        tint: kind === 'tower' ? palette.glass : d.pick(palette.facades),
+      })),
     ...c.brushes,
     ...o.brushes,
     ...v.half,
     ...blocks.filter(b => b.kind !== 'plaza').flatMap(parapets),
   ];
   const [px0, , px1, pz1] = plaza.q;
+  // The bridge is a steel deck over the street; the other plazas a building's roof.
   const centre = [
-    roof(px0, length - pz1, px1, pz1, plaza.h, TEX.CONCRETE),
+    p.shape === 'bridge'
+      ? box([px0, plaza.h - SLAB, length - pz1], [px1, plaza.h, pz1], TEX.STEEL)
+      : roof(px0, length - pz1, px1, pz1, plaza.h, TEX.CONCRETE),
     ...parapets(plaza),
     ...parapets(plaza).map(flip),
     ...o.plaza,
@@ -75,7 +122,10 @@ export const highlineOf = (seed: number): WorldDef | undefined => {
     ...HIGHLINE,
     tag: `Rooftops · ${Math.round(width)} × ${Math.round(length)} m`,
     lore: undefined,
-    brushes: [...half, ...half.map(flip), ...centre],
+    brushes: [...half, ...half.map(flip), ...centre].map(tinted(palette)),
+    sun: palette.sun,
+    sky: palette.sky,
+    fog: palette.fog,
     teams: [red, blue],
     packs: [...both(o.packs), ...o.line.packs],
     ammo: [...both(o.ammo), ...o.line.ammo],

@@ -6,6 +6,7 @@ import { TEX } from '../../types';
 import type { Brush, Spawn } from '../../world';
 import type { Draw } from '../random';
 import { overlaps } from './connect';
+import { landmarks } from './landmarks';
 import {
   CLEAR,
   CRATE_H,
@@ -15,11 +16,10 @@ import {
   HUT_SIDE,
   HUTS,
   INSET,
-  LINE_SPREAD,
   SPOT,
   TRIES,
 } from './data';
-import type { Block, Plan, Vec3 } from './types';
+import type { Block, Plan, Rect, Vec3 } from './types';
 
 /** Metres from the tower's back to its spawns' rows and its flag, and from the flag to its two racks. */
 const BACK_ROW = 4;
@@ -52,12 +52,28 @@ export interface Placed {
 /** A free spot on the roof of `b`, kept from then on (SPOT each way); none when there is no room. */
 const spot = (d: Draw, b: Block): Vec3 | undefined => {
   const [x0, z0, x1, z1] = b.q;
+  if (x1 - x0 < 2 * INSET || z1 - z0 < 2 * INSET) {
+    return undefined;
+  }
   for (let k = 0; k < TRIES; k++) {
     const [x, z] = [d.step([x0 + INSET, x1 - INSET]), d.step([z0 + INSET, z1 - INSET])];
     const q: [number, number, number, number] = [x - SPOT, z - SPOT, x + SPOT, z + SPOT];
     if (!b.kept.some(r => overlaps(r, q))) {
       b.kept.push(q);
       return [x, b.h, z];
+    }
+  }
+  return undefined;
+};
+
+/** A free spot on the centre line of the plaza, kept from then on; none when there is no room. */
+const onLine = (d: Draw, b: Block, zed: number): Vec3 | undefined => {
+  for (let k = 0; k < TRIES; k++) {
+    const x = d.step([b.q[0] + INSET, b.q[2] - INSET]);
+    const q: [number, number, number, number] = [x - SPOT, zed, x + SPOT, zed + SPOT];
+    if (!b.kept.some(r => overlaps(r, q))) {
+      b.kept.push(q);
+      return [x, b.h, zed];
     }
   }
   return undefined;
@@ -74,6 +90,9 @@ const crate = (d: Draw, b: Block, kind: keyof typeof COVER = 'crate'): Brush | u
   const [x0, z0, x1, z1] = b.q;
   const c = COVER[kind];
   const [w, l, h] = [d.step(c.side), d.step(c.side), d.step(c.h, 0.1)];
+  if (x1 - x0 < w + 2 * INSET || z1 - z0 < l + 2 * INSET) {
+    return undefined;
+  }
   for (let k = 0; k < TRIES; k++) {
     const [x, z] = [d.step([x0 + INSET, x1 - INSET - w]), d.step([z0 + INSET, z1 - INSET - l])];
     const q: [number, number, number, number] = [
@@ -90,12 +109,8 @@ const crate = (d: Draw, b: Block, kind: keyof typeof COVER = 'crate'): Brush | u
   return undefined;
 };
 
-/** Everything placed on red's half, after the crossings kept their lanes; none when something finds no room. */
-export const place = (d: Draw, p: Plan): Placed | undefined => {
-  const { blocks, zed } = p;
-  const tower = blocks[0];
-  const plaza = blocks[p.plaza];
-  const cells = blocks.filter(b => b.kind === 'cell');
+/** The tower's flag, racks and spawns, from its footprint. */
+const camp = (tower: Block) => {
   const [x0, , x1, z1] = tower.q;
   const mid = (x0 + x1) / 2;
   const base: Vec3 = [mid, tower.h, z1 - FLAG];
@@ -110,38 +125,53 @@ export const place = (d: Draw, p: Plan): Placed | undefined => {
     z1 - BACK_ROW,
     z1 - FRONT_ROW,
   );
+  return { base, rack, blade, spawns, mid, x0, x1, z1 };
+};
+
+/** Keeps the tower's spawns, flag and racks clear, before any crossing takes its lane there. */
+export const reserve = (tower: Block): void => {
+  const { base, rack, blade, mid, x0, x1, z1 } = camp(tower);
   tower.kept.push(
     [x0, z1 - FRONT_ROW - 2, x1, z1],
     [mid - RING, base[2] - RING, mid + RING, base[2] + RING],
-    ...[rack, blade].map(([x, , z]): [number, number, number, number] => [
-      x - SPOT,
-      z - SPOT,
-      x + SPOT,
-      z + SPOT,
-    ]),
+    ...[rack, blade].map(([x, , z]): Rect => [x - SPOT, z - SPOT, x + SPOT, z + SPOT]),
   );
-  // The line's own: in the plaza's middle, kept on red's side (their twins are themselves).
-  // In line with the columns, off the pylons in line with the streets (walls.ts).
-  const middle = (b: Block) => (b.q[0] + b.q[2]) / 2;
-  const [west, , east] = blocks.filter(b => b.row === tower.row).sort((a, b) => a.col - b.col);
-  const at = (x: number): Vec3[] => [[x, plaza.h, zed]];
+};
+
+/** Everything placed on red's half, after the crossings kept their lanes (and the tower its camp, reserve()); none when something finds no room. */
+export const place = (
+  d: Draw,
+  p: Plan,
+  glass: Brush['tint'],
+  steel: Brush['tint'],
+): Placed | undefined => {
+  const { blocks, zed } = p;
+  const tower = blocks[0];
+  const plaza = blocks[p.plaza];
+  const cells = blocks.filter(b => b.kind === 'cell');
+  const { base, rack, blade, spawns } = camp(tower);
+  // The line's own, each its own twin: across the plaza, off the pylons (walls.ts) and each other.
   const line = {
-    packs: at(middle(west)),
-    vests: at(mid - LINE_SPREAD),
-    cells: at(mid + LINE_SPREAD),
-    ammo: at(middle(east)),
+    packs: [] as Vec3[],
+    vests: [] as Vec3[],
+    cells: [] as Vec3[],
+    ammo: [] as Vec3[],
   };
-  for (const [x, , z] of Object.values(line).flat()) {
-    plaza.kept.push([x - SPOT, z - SPOT, x + SPOT, z + SPOT]);
+  for (const l of Object.values(line)) {
+    const v = onLine(d, plaza, zed);
+    if (!v) {
+      return undefined;
+    }
+    l.push(v);
   }
-  // The rail, the rifle and the flak shotgun, one a column, each on its column's roof nearest the plaza.
-  const columns = d.shuffle([0, 1, 2]);
+  // The rail, the rifle and the flak shotgun, over the columns, each on its column's roof nearest the plaza.
+  const columns = d.shuffle([...new Set(cells.map(b => b.col))]);
   const far = (col: number) =>
     cells.filter(b => b.col === col).reduce((a, b) => (b.row < a.row ? b : a));
-  const [rail, rifle, flak] = columns.map(c => spot(d, far(c)));
+  const [rail, rifle, flak] = [0, 1, 2].map(k => spot(d, far(columns[k % columns.length])));
   const rocket = spot(d, plaza);
   // A health pack a column, an ammo pack a roof, a rail cell on two of the side roofs.
-  const packs = [0, 1, 2].map(c => spot(d, d.pick(cells.filter(b => b.col === c))));
+  const packs = columns.map(c => spot(d, d.pick(cells.filter(b => b.col === c))));
   const all = [rail, rifle, flak, rocket, ...packs];
   if (all.some(v => !v)) {
     return undefined;
@@ -149,12 +179,12 @@ export const place = (d: Draw, p: Plan): Placed | undefined => {
   // Where there is room: an ammo pack a roof, a rail cell on two of the side roofs, cover.
   const ammo = cells.map(b => spot(d, b)).filter(v => !!v);
   const charges = d
-    .shuffle(cells.filter(b => b.col !== 1))
+    .shuffle(cells.filter(b => b.col !== tower.col))
     .map(b => spot(d, b))
     .filter(v => !!v)
     .slice(0, 2);
-  // Cover where there is room: a crate that finds none is left out.
-  const crates: Brush[] = [];
+  // The landmarks first, then cover where there is room: a crate that finds none is left out.
+  const crates: Brush[] = landmarks(d, cells, glass, steel);
   // None on the tower: the gun rack stays in sight of every spawn (test/pickups.ts).
   // A hut first on each roof, which hides a body, then the crates.
   for (const b of cells) {

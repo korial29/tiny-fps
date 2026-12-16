@@ -14,7 +14,7 @@ const GENERATORS: Record<string, (seed: number) => WorldDef | undefined> = {
 const kept = new Map<string, WorldDef | undefined>();
 
 /**
- * The map of `key` drawn from `seed`: the first of the seeds from it on (SEEDS of them) whose draw
+ * The map of `key` drawn from `seed`: the first of the seeds drawn from it (SEEDS of them) whose draw
  * passes faults(), the same object at each call while it is kept. None for a key with no
  * generator, or when no seed passes: the hand-made map is played then.
  */
@@ -29,7 +29,8 @@ export const generated = (key: string, seed: number): WorldDef | undefined => {
   }
   let def: WorldDef | undefined;
   for (let k = 0; k < SEEDS && !def; k++) {
-    const d = gen((seed + k) >>> 0);
+    // Off a stride of the golden ratio, not seed + 1: a seed that fails never takes its neighbour's map.
+    const d = gen((seed + k * 0x9e3779b9) >>> 0);
     def = d && !faults(d).length ? d : undefined;
   }
   if (kept.size >= KEPT) {

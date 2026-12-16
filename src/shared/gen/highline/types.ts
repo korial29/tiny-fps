@@ -10,7 +10,7 @@ export interface Block {
   /** Its roof's height. */
   h: number;
   kind: 'tower' | 'cell' | 'plaza';
-  /** Its column (0 to COLUMNS - 1) and its row from the plaza (0 the nearest); the plaza's are -1. */
+  /** Its column (the first, when merged across a street) and its row from the plaza (0 the nearest; the nearer, when merged); the plaza's are -1. */
   col: number;
   row: number;
   /** What crates and pick-ups keep off on its roof: crossings' lanes, pick-ups, crates. */
@@ -32,13 +32,18 @@ export interface Link {
   e: [number, number];
   low: number;
   span: [number, number];
-  kind: 'jump' | 'bridge' | 'stairs';
+  /** A walk joins two roofs that touch at one height (an L-shaped building's two wings). */
+  kind: 'jump' | 'bridge' | 'stairs' | 'walk';
+  /** Whether it is one of the crossings that join every block: the others are left out where they find no room. */
+  tree?: boolean;
 }
 
 /** Red's half drawn: the blocks (the tower first), the plaza's index, the crossings, the map's length. */
 export interface Plan {
   blocks: Block[];
   plaza: number;
+  /** The plaza's shape (data.ts PLAZAS). */
+  shape: 'level' | 'court' | 'deck' | 'bridge';
   links: Link[];
   /** The centre line: the map runs from z 0 to 2 zed. */
   zed: number;

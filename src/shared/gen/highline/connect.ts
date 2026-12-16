@@ -123,9 +123,17 @@ const crossing = (l: Link, blocks: Block[], o: number): [Brush[], Jump[]] => {
 export const connect = (d: Draw, p: Plan): { brushes: Brush[]; jumps: Jump[] } | undefined => {
   const brushes: Brush[] = [];
   const jumps: Jump[] = [];
+  const built: Link[] = [];
   for (const l of p.links) {
     const hi = l.low === l.a ? l.b : l.a;
     const [s0, s1] = l.span;
+    if (l.kind === 'walk') {
+      // Two wings of one building: no parapet between them, nothing built.
+      p.blocks[l.low].open.push([l.axis === 2 ? 3 : 2, s0, s1]);
+      p.blocks[hi].open.push([l.axis === 2 ? 1 : 0, s0, s1]);
+      built.push(l);
+      continue;
+    }
     let placed = false;
     for (let k = 0; k < TRIES && !placed; k++) {
       const o = d.step([s0 + CLEAR, s1 - CLEAR - WAY]);
@@ -147,9 +155,16 @@ export const connect = (d: Draw, p: Plan): { brushes: Brush[]; jumps: Jump[] } |
       jumps.push(...j);
       placed = true;
     }
-    if (!placed) {
+    if (placed) {
+      built.push(l);
+    } else if (l.tree) {
       return undefined;
     }
   }
+  // Two ways onto the plaza at least.
+  if (built.filter(l => l.a === p.plaza || l.b === p.plaza).length < 2) {
+    return undefined;
+  }
+  p.links = built;
   return { brushes, jumps };
 };

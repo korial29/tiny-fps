@@ -30,15 +30,25 @@ import {
  * in half metres. A meander from two octaves of noise (along the noise's row `row`), 0 on
  * `straight`, never more than half a metre from one metre to the next between the ends, at most
  * 6.5 m. Under 0, a spur into the rille: only over the last 8 m of each end, where it closes (a
- * narrower rille is a new jump). Blue's lip is the mirror.
+ * narrower rille is a new jump). Blue's lip is the mirror. `deep` and `wave` scale the long
+ * octave and set its wavelength in metres, `cap` its deepest bay: a generated moon's own meander
+ * (gen/moon/).
  */
-export const lipOf = (straight: readonly number[][], row = 0): number[] => {
+export const lipOf = (
+  straight: readonly number[][],
+  row = 0,
+  deep = 26,
+  wave = 17,
+  cap = 6.5,
+): number[] => {
   const d = Array.from({ length: 160 }, (_, x) =>
     straight.some(([a, b]) => x >= a - 1 && x <= b)
       ? 0
       : Math.min(
-          Math.round(Math.max(26 * noise(x / 17, row, 33) + 8 * noise(x / 5, row, 35) - 11, 0)) / 2,
-          6.5,
+          Math.round(
+            Math.max(deep * noise(x / wave, row, 33) + 8 * noise(x / 5, row, 35) - 11, 0),
+          ) / 2,
+          cap,
         ),
   );
   for (const k of [1, -1]) {

@@ -16,6 +16,9 @@ import {
   CRACK_LONG,
   CRACK_STEP,
   CRACK_WIDE,
+  FORK,
+  FORK_LONG,
+  FORK_TURN,
   CRATERS,
   CRATER_DEEP,
   CRATER_OUT,
@@ -48,7 +51,7 @@ const TRIES = 40;
 /** How far from level ground a feature's reach keeps: a node of the 4 m lattice within this of a level point is level. */
 const LEVEL = 6;
 /** The lip's notches reach 14.5 m from the centre line: what changes the ground keeps past them. */
-const LIPS = 140 + 14.5;
+const LIPS = 140 + 8 + 6.5;
 
 const far = (a: number, b: number) => Math.sqrt(a * a + b * b);
 /** The distance from (x, z) to the segment from a to b. */
@@ -67,7 +70,7 @@ export const reachOf = (b: Bowl) => b.r * CRATER_OUT * 1.1;
 export const hollowOf = (b: Bowl) => Math.ceil(1.1 * b.r + 5.7);
 
 /** The field round the rille drawn. */
-export const field = (d: Draw, r: Rille): Field => {
+export const field = (d: Draw, r: Rille, lips = LIPS): Field => {
   // The crossings' strips, level, from the line to past their lane's start (and the jump's landing).
   const strips = r.crossings.map(c => [
     c.span[0],
@@ -119,11 +122,11 @@ export const field = (d: Draw, r: Rille): Field => {
       rim: d.step(CRATER_RIM, 0.1),
     };
     const h = hollowOf(b);
-    [b.x, b.z] = spot(LIPS + 1.5 + h);
+    [b.x, b.z] = spot(lips + 1.5 + h);
     // The lowered square stays inside the rift's grid (76 m from the line) and off the lips; the
     // trunk out of the door stays straight.
     if (
-      b.z - h > LIPS + 1 &&
+      b.z - h > lips + 1 &&
       b.z + h < 215 &&
       toSegment(b.x, b.z, DOOR as P2, TRUNK as P2) >= reachOf(b) + LANE_CLEAR &&
       off(b.x, b.z, reachOf(b), fixed, BOWL_LEVEL) &&
@@ -133,14 +136,92 @@ export const field = (d: Draw, r: Rille): Field => {
       taken.push([b.x, b.z, reachOf(b)]);
     }
   }
-  /** Whether a lane's legs keep their clearance off the craters. */
-  const round = (l: P2[], bowls: Bowl[]) =>
-    bowls.every(b =>
-      l.slice(1).every((p, i) => toSegment(b.x, b.z, l[i], p) >= reachOf(b) + LANE_CLEAR),
-    );
+  // The cracks, a network a seed of its own (the hand-made map's run to the dome's door): from the
+  // lip, winding away from the rille, a branch forking off some; drawn before the lanes, which
+  // then bend round them as round the craters.
+  /** Whether a crack's point (x, zc) of reach `reach` keeps off the strips, the spires, the base and the others. */
+  const room = (x: number, zc: number, reach: number) =>
+    140 + zc + reach < 215 &&
+    x - reach >= 2 &&
+    x + reach <= 158 &&
+    keeps.every(q => toRect(x, 140 + zc, q) >= reach + LANE_CLEAR) &&
+    fixed.every(([px, pz]) => far(x - px, 140 + zc - pz) >= reach + LANE_CLEAR) &&
+    based.every(([x0, z0, x1, z1]) => toRect(x, zc, [x0, z0, x1, z1]) >= reach + LEVEL) &&
+    toSegment(x, 140 + zc, DOOR as P2, TRUNK as P2) >= reach + LANE_CLEAR &&
+    apart(x, 140 + zc, reach);
+  /** A crack from (x, zc) on bearing a (0: away from the rille), `long` m at most, `wide` half width at its start: as far as it finds room. */
+  const crack = (x: number, zc: number, a: number, long: number, wide: number, mid = 0) => {
+    const line = [[x, zc, wide]];
+    for (let s = CRACK_STEP; s <= long; s += CRACK_STEP) {
+      a = Math.min(Math.max(a + (d.next() - 0.5) * 0.8, mid - 1.2), mid + 1.2);
+      [x, zc] = [x + CRACK_STEP * Math.sin(a), zc + CRACK_STEP * Math.cos(a)];
+      const w = wide * (1 - (0.65 * s) / long);
+      // Its first stretch crosses the lip's level ground: only the strips and the others count there.
+      // It stops short of what it meets.
+      if (!room(x, zc, 1.2 * w + 0.5)) {
+        break;
+      }
+      line.push([x, zc, w]);
+    }
+    // Stopped short, it narrows to its end all the same.
+    return line.map(([x, z], k) => [x, z, wide * (1 - (0.65 * k) / Math.max(line.length - 1, 1))]);
+  };
+  const drawnCracks: number[][][] = [];
+  for (let n = d.int(CRACKS), k = 0; drawnCracks.length < n && k < TRIES * n; k++) {
+    const [long, wide] = [d.step(CRACK_LONG), d.step(CRACK_WIDE, 0.1)];
+    // Every other try from the lip, where the crossings leave it room; the others open in the
+    // field, on any bearing, and close there.
+    const lip = k % 2 === 0;
+    const [x0, z0] = lip
+      ? [d.step([FIELD.x[0] + 4, FIELD.x[1] - 4]), 6]
+      : [d.step([FIELD.x[0] + 4, FIELD.x[1] - 4]), d.step([22, 56])];
+    const mid = lip ? 0 : d.step([-Math.PI, Math.PI]);
+    if (!room(x0, lip ? 12 : z0, 1.2 * wide + 0.5)) {
+      continue;
+    }
+    const line = crack(x0, z0, mid + (d.next() - 0.5) * 1.2, long, wide, mid);
+    // From the lip, the first point is in the rille and the line ends in the field: a dead end.
+    if (lip ? line.at(-1)![1] > 20 : line.length > 3) {
+      const fork = d.chance(FORK)
+        ? (() => {
+            for (let t = 0; t < 8; t++) {
+              const [fx, fz, fw] = line[d.int([2, line.length - 2])];
+              const side = d.chance(0.5) ? 1 : -1;
+              const turn = mid + side * d.step(FORK_TURN);
+              const f = crack(fx, fz, turn, d.step(FORK_LONG), 0.8 * fw, turn);
+              if (f.length > 2) {
+                return f;
+              }
+            }
+            return undefined;
+          })()
+        : undefined;
+      for (const l of fork ? [line, fork] : [line]) {
+        drawnCracks.push(l);
+        taken.push(...l.map(([x, z, w]) => [x, 140 + z, 1.2 * w + 0.5]));
+      }
+    }
+  }
+  /** A crack's points every 2 m along it, (x, z) and reach: a lane keeps clear of its whole line. */
+  const along = (l: number[][]) =>
+    l.slice(1).flatMap(([x1, z1, w1], i) => {
+      const [x0, z0, w0] = l[i];
+      const n = Math.ceil(far(x1 - x0, z1 - z0) / 2);
+      return Array.from({ length: n + 1 }, (_, k) => {
+        const t = k / n;
+        return [x0 + t * (x1 - x0), 140 + z0 + t * (z1 - z0), 1.2 * (w0 + t * (w1 - w0)) + 0.5];
+      });
+    });
+  /** Whether a lane's legs keep their clearance off the craters and the cracks. */
+  const clears = (l: P2[], x: number, z: number, reach: number) =>
+    l.slice(1).every((p, i) => toSegment(x, z, l[i], p) >= reach + LANE_CLEAR);
+  const round = (l: P2[], bowls: Bowl[], cracks: number[][][]) =>
+    bowls.every(b => clears(l, b.x, b.z, reachOf(b))) &&
+    cracks.every(c => along(c).every(([x, z, reach]) => clears(l, x, z, reach)));
   // The lanes: out of the door, down the trunk, to a turn, to the crossing's start; the turn
-  // drawn again until the lane clears the craters, a crater it cannot clear left out.
+  // drawn again until the lane clears the craters and the cracks, one it cannot clear left out.
   let bowls = drawn;
+  let cracks = drawnCracks;
   const lanes = r.crossings.map(({ start }): P2[] => {
     let lane: P2[] = [];
     for (let k = 0; k < TRIES; k++) {
@@ -165,14 +246,20 @@ export const field = (d: Draw, r: Rille): Field => {
         ],
         start,
       ];
-      if (round(lane, bowls)) {
+      if (round(lane, bowls, cracks)) {
         return lane;
       }
     }
-    bowls = bowls.filter(b => round(lane, [b]));
+    bowls = bowls.filter(b => round(lane, [b], []));
+    cracks = cracks.filter(c => round(lane, [], [c]));
     return lane;
   });
-  taken.splice(0, taken.length, ...bowls.map(b => [b.x, b.z, reachOf(b)]));
+  taken.splice(
+    0,
+    taken.length,
+    ...bowls.map(b => [b.x, b.z, reachOf(b)]),
+    ...cracks.flatMap(c => c.map(([x, z, w]) => [x, 140 + z, 1.2 * w + 0.5])),
+  );
   const turns = lanes.map(l => l[2]);
   // The packs on turns apart from each other and from the base's.
   const packs: P2[] = [];
@@ -195,52 +282,18 @@ export const field = (d: Draw, r: Rille): Field => {
   const mounds: Field['mounds'] = [];
   for (let n = d.int(MOUNDS), k = 0; mounds.length < n && k < TRIES * n; k++) {
     const [r0, h] = [d.step(MOUND_R), d.step(MOUND_H, 0.1)];
-    const [x, z] = spot(LIPS + r0);
-    if (z - r0 > LIPS && clear(x, z, r0) && apart(x, z, r0)) {
+    const [x, z] = spot(lips + r0);
+    if (z - r0 > lips && clear(x, z, r0) && apart(x, z, r0)) {
       mounds.push({ x, z, r: r0, h });
       taken.push([x, z, r0]);
     }
-  }
-  // The cracks: from the lip, winding away from the rille, each point clear; long enough or none.
-  const cracks: number[][][] = [];
-  const crackSpots: number[][] = [];
-  for (let n = d.int(CRACKS), k = 0; cracks.length < n && k < TRIES * n; k++) {
-    const x0 = d.step([FIELD.x[0] + 4, FIELD.x[1] - 4]);
-    const [long, wide] = [d.step(CRACK_LONG), d.step(CRACK_WIDE, 0.1)];
-    let [x, z, a] = [x0, 6, (d.next() - 0.5) * 0.9];
-    const line = [[x, z, wide]];
-    let ok = true;
-    for (let s = 0; s < long && ok; s += CRACK_STEP) {
-      a = Math.min(Math.max(a + (d.next() - 0.5) * 0.9, -0.9), 0.9);
-      [x, z] = [x + CRACK_STEP * Math.sin(a), z + CRACK_STEP * Math.cos(a)];
-      const w = wide * (1 - (0.6 * s) / long);
-      const reach = 1.2 * w + 0.5;
-      // Its first stretch crosses the lip's level ground: only the lanes, the strips and the others count there.
-      ok =
-        (z < 20
-          ? lanes.every(l =>
-              l.slice(1).every((p, i) => toSegment(x, 140 + z, l[i], p) >= reach + LANE_CLEAR),
-            ) && keeps.every(q => toRect(x, 140 + z, q) >= reach + LEVEL)
-          : clear(x, 140 + z, reach)) &&
-        apart(x, 140 + z, reach) &&
-        crackSpots.every(([cx, cz]) => far(x - cx, z - cz) >= 10);
-      line.push([x, z, w]);
-    }
-    // The first point is in the rille, the line ends in the field: a dead end.
-    if (ok && line.at(-1)![1] > 20) {
-      cracks.push(line);
-      crackSpots.push(...line);
-    }
-  }
-  for (const [x, z, w] of cracks.flat()) {
-    taken.push([x, 140 + z, 1.2 * w + 0.5]);
   }
   const sinks: number[][] = [];
   if (d.chance(SINK)) {
     for (let k = 0; !sinks.length && k < TRIES; k++) {
       const r0 = d.step(SINK_R);
       const reach = 1.15 * r0 + 0.5;
-      const [x, z] = spot(LIPS + reach + 4);
+      const [x, z] = spot(lips + reach + 4);
       if (clear(x, z, reach) && apart(x, z, reach)) {
         sinks.push([x, z - 140, r0]);
         taken.push([x, z, reach]);
@@ -252,7 +305,7 @@ export const field = (d: Draw, r: Rille): Field => {
   for (let n = d.int(ROCKS), k = 0; rocks.length < n && k < TRIES * n; k++) {
     const [r0, h] = [d.step(ROCK_R, 0.1), d.step(ROCK_H, 0.1)];
     const reach = 1.3 * r0;
-    const [x, z] = spot(LIPS + reach);
+    const [x, z] = spot(lips + reach);
     const near = lanes.some(l =>
       l.slice(1).some((p, i) => toSegment(x, z, l[i], p) < reach + LANE_CLEAR + ROCK_NEAR),
     );

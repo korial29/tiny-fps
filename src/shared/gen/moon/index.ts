@@ -12,11 +12,11 @@ import type { Crater } from '../../moon/crater';
 import { ORANGE } from '../../moon/dome';
 import { WEST_GAP } from '../../moon/layout';
 import { lipOf, riftOf } from '../../moon/rift';
-import { CRAGS, cragOn, ghosts, lump } from '../../moon/rocks';
+import { cragOn, ghosts, lump } from '../../moon/rocks';
 import { DISHES, SITES } from '../../moon/sites';
 import type { Brush, WorldDef } from '../../world';
 import { draws } from '../random';
-import { ATTEMPTS, BASE_PICKUPS, PALETTES, SPIRE_TOPS } from './data';
+import { ATTEMPTS, BASE_PICKUPS, LIP_CAP, LIP_DEEP, LIP_WAVE, PALETTES, SPIRE_TOPS } from './data';
 import { field, hollowOf } from './field';
 import { groundOf } from './ground';
 import { rille } from './rille';
@@ -39,8 +39,6 @@ const pillar = ([x0, z0, x1, z1, y]: number[]): Brush => ({
   ...box(x0, -30, z0, x1, y, z1, STONE),
   ghost: true,
 });
-/** Out of the arena: the hand-made map's boulders there stay. */
-const outside = ({ at: [x, , z] }: { at: number[] }) => x < 0 || x > 160 || z > 280;
 
 /** The rille and the field drawn, ATTEMPTS times at most, until the rille finds room. */
 const lay = (seed: number) => {
@@ -49,7 +47,15 @@ const lay = (seed: number) => {
   for (let k = 0; k < ATTEMPTS; k++) {
     const r = rille(d);
     if (r) {
-      return { d, drawn, r, f: field(d, r) };
+      // The lip's meander first: how deep its bays cut sets where the field starts.
+      const meander = [d.int([1, 4000]), d.step(LIP_DEEP), d.step(LIP_WAVE), d.step(LIP_CAP, 0.5)];
+      const lips = 140 + 8 + meander[3];
+      // A field with a crater and a crack at least: drawn again when its lanes crowded them out.
+      let f = field(d, r, lips);
+      for (let n = 1; (!f.bowls.length || !f.cracks.length) && n < 2 * ATTEMPTS; n++) {
+        f = field(d, r, lips);
+      }
+      return { d, drawn, r, f, meander };
     }
   }
   return undefined;
@@ -65,10 +71,10 @@ export const moonOf = (seed: number, look?: number): WorldDef | undefined => {
   if (!laid) {
     return undefined;
   }
-  const { d, drawn, r, f } = laid;
+  const { d, drawn, r, f, meander } = laid;
   const palette = look === undefined ? drawn : PALETTES[look];
   // The lip meanders along a row of the noise of its own.
-  const lip = lipOf(r.straight, d.int([1, 4000]));
+  const lip = lipOf(r.straight, ...meander);
   const rift = riftOf({
     lip,
     cracks: f.cracks,
@@ -80,7 +86,9 @@ export const moonOf = (seed: number, look?: number): WorldDef | undefined => {
   });
   const at = groundOf(f, lip);
   const crag = cragOn(at);
-  const crags = [...CRAGS.filter(outside), ...f.rocks.map(k => crag(k.x, k.z, k.r, k.h, k.s))];
+  // None of the hand-made map's boulders out of the arena: over a generated field's lower relief,
+  // seen from blue's camp, they stood dark on the skyline.
+  const crags = f.rocks.map(k => crag(k.x, k.z, k.r, k.h, k.s));
   const stones = r.crossings
     .filter(c => c.kind === 'stones')
     .flatMap(({ x }) => [
@@ -133,6 +141,7 @@ export const moonOf = (seed: number, look?: number): WorldDef | undefined => {
     flats: f.flats,
     strips: f.strips,
     regolith: palette.regolith,
+    scatter: d.int([1, 4000]),
   };
   const bridges = r.crossings.filter(c => c.kind === 'bridge');
   const stone = r.crossings.find(c => c.kind === 'stones')!;

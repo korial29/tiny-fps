@@ -51,8 +51,10 @@ export const craters = (o: number[], def: WorldDef) => {
     Array.from({ length: 17 }, (_, k) => (k * TAU) / 16).every(
       (a, k) => ground(land, x + (k ? r * Math.cos(a) : 0), z + (k ? r * Math.sin(a) : 0)) === 0,
     );
+  const o0 = craterOf(def).scatter ?? 0;
   for (let k = 0, n = 0; n < 72 && k < 900; k++) {
-    const [x, z, r] = [W * hash(k, 1, 61), Z * hash(k, 2, 61), 0.6 + 2 * hash(k, 3, 61) ** 2];
+    const h = (a: number) => hash(k + o0, a, 61);
+    const [x, z, r] = [W * h(1), Z * h(2), 0.6 + 2 * h(3) ** 2];
     if (
       !bare(def, x, z, 1.5 * r) ||
       !level(x, z, 1.5 * r) ||

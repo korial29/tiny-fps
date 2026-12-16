@@ -23,4 +23,6 @@ export interface Crater {
   strips: number[][];
   /** The tint of the regolith, one of WorldDef.tints: a generated map's palette's. Absent: none. */
   regolith?: [number, number, number];
+  /** Where the scenery's small craters fall on their hash: a generated map's own. Absent: the hand-made map's, 0. */
+  scatter?: number;
 }

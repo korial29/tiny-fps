@@ -45,6 +45,15 @@ describe('a generated Tranquility', () => {
     expect(heights.size).toBeGreaterThan(50);
   });
 
+  it('gives every seed a crater and a crack in its field, the scenery its own scatter', () => {
+    for (const [s, def] of maps) {
+      expect(def.crater!.rift.spec.hollows.length, `seed ${s}`).toBeGreaterThan(0);
+      expect(def.crater!.rift.spec.cracks.length, `seed ${s}`).toBeGreaterThan(0);
+    }
+    const scatters = new Set(maps.map(([, d]) => d.crater!.scatter));
+    expect(scatters.size).toBeGreaterThan(90);
+  });
+
   it('passes nearly every seed as drawn: a failing one gives way to the next', () => {
     const fit = SEEDS.filter(s => {
       const d = moonOf(s);

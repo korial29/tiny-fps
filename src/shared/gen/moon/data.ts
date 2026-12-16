@@ -7,6 +7,14 @@ import type { WorldDef } from '../../world';
 import type { Range } from '../random';
 
 /** Draws of a half, at most, before the seed gives up (gen/index.ts then tries the next seed). */
+/**
+ * The lip's meander (moon/rift.ts lipOf()): how deep its long octave cuts and its wavelength, m.
+ * The hand-made rille's 26 and 17; deeper and longer bays, or tight shallow notches, a seed.
+ */
+export const LIP_DEEP: Range = [18, 40];
+export const LIP_WAVE: Range = [9, 30];
+/** Its deepest bay, m behind the rille's 8 (the hand-made 6.5): a wider rille where it bites deep. */
+export const LIP_CAP: Range = [4.5, 10];
 export const ATTEMPTS = 6;
 
 /**
@@ -101,9 +109,13 @@ export const ROCK_NEAR = 9;
  * The cracks: from the rille's lip into the field, winding, a dead end (the field stays one
  * piece): their count, length, half width and the step between their points.
  */
-export const CRACKS: Range = [2, 4];
-export const CRACK_LONG: Range = [18, 40];
-export const CRACK_WIDE: Range = [1.2, 2.6];
+export const CRACKS: Range = [3, 5];
+export const CRACK_LONG: Range = [30, 60];
+export const CRACK_WIDE: Range = [2.2, 4.2];
+/** The chance a crack forks, its branch's bearing off the crack's (radians) and its length, m. */
+export const FORK = 0.75;
+export const FORK_TURN: Range = [0.6, 1.2];
+export const FORK_LONG: Range = [12, 24];
 export const CRACK_STEP = 6;
 /** A sinkhole in the field: its chance, its radius. */
 export const SINK = 0.6;

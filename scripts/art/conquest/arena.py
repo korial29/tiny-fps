@@ -60,12 +60,13 @@ def landing(p, cx, y, r, rnd):
         p.px(round(cx + math.cos(a) * d), round(y + math.sin(a) * d * 0.5), LIGHT[5 if rnd.random() < 0.6 else 4])
 
 
-def throne(p, cx, top):
-    """The Dictator, small, high on his throne: the sheet's figure, its halo the teleporter itself."""
+def seat(p, cx, top, halo=LIGHT[1:]):
+    """His throne's back: plum in a gold rim, its finials, the halo's ring of light (`halo`, a ramp)
+    round where his head is. Returns its mask."""
     back = poly((cx - 21, top + 40), (cx - 21, top + 5), (cx - 12, top - 4), (cx + 11, top - 4), (cx + 20, top + 5), (cx + 20, top + 40))
     p.tone(back, PLUM, lambda x, y: 1 - abs(x - cx) / 22, 0.5)
     outline(p, back)
-    ring(p, cx - 0.5, top + 12, 20, 4.0, LIGHT[1:], nodes=8)
+    ring(p, cx - 0.5, top + 12, 20, 4.0, halo, nodes=8)
     rim = {q for q in back if any((q[0] + dx, q[1] + dy) not in back for dx, dy in SIDES)}
     p.pxs(rim, GOLD[1])
     p.pxs([q for q in back if q not in rim and any((q[0] + dx, q[1] + dy) in rim for dx, dy in SIDES)], GOLD[2])
@@ -73,7 +74,12 @@ def throne(p, cx, top):
     for fx in (cx - 21, cx + 20):  # finials
         p.fill(box(fx - 1, top - 3, fx + 1, top + 1), GOLD[2])
         p.pxs([(fx, top - 4), (fx, top - 3), (fx, top - 2)], GOLD[3])
-        p.px(fx, top - 5, LIGHT[4])
+        p.px(fx, top - 5, halo[-2])
+    return back
+
+
+def king(p, cx, top):
+    """Him on the throne, from the sheet, facing us. Returns his shoulders' mask."""
     # Him, from the sheet: the collar's wings, his ivory plate and pauldrons, the bald head and beard.
     wing = poly((cx - 15, top + 34), (cx - 17, top + 10), (cx - 15, top + 5), (cx - 11, top + 12), (cx - 7, top + 22), (cx - 6, top + 34))
     wings = wing | {(2 * cx - 1 - x, y) for x, y in wing}
@@ -102,13 +108,24 @@ def throne(p, cx, top):
     p.pxs([(cx - 2, top + 15), (cx - 1, top + 15), (cx, top + 15)], SKIN[1])
     p.pxs([(cx - 3, top + 17), (cx + 2, top + 17)], SKIN[0])  # the smile's corners
     p.pxs([(cx - 2, top + 18), (cx - 1, top + 18), (cx, top + 18), (cx + 1, top + 18)], SKIN[1])
+    return body
+
+
+def rests(p, cx, top, keep):
+    """The throne's gilt armrests and its foot, inked but against `keep`."""
     for ax in (cx - 23, cx + 19):  # armrests
         p.fill(box(ax, top + 29, ax + 4, top + 40), GOLD[2])
         p.fill(box(ax, top + 29, ax + 4, top + 29), GOLD[3])
         p.fill(box(ax, top + 30, ax, top + 40), GOLD[1])
-        outline(p, box(ax, top + 29, ax + 4, top + 40), keep=back | body)
+        outline(p, box(ax, top + 29, ax + 4, top + 40), keep=keep)
     p.fill(box(cx - 23, top + 41, cx + 23, top + 41), GOLD[2])
     p.fill(box(cx - 23, top + 42, cx + 23, top + 42), GOLD[0])
+
+
+def throne(p, cx, top):
+    """The Dictator, small, high on his throne: the sheet's figure, its halo the teleporter itself."""
+    back = seat(p, cx, top)
+    rests(p, cx, top, back | king(p, cx, top))
 
 
 def spectator(p, x, y, s, lit, haze, rnd):
@@ -139,9 +156,9 @@ def spectator(p, x, y, s, lit, haze, rnd):
             outline(p, head, NIGHT[1], keep=shoulders)
 
 
-def crowd(p, rnd, lit_at):
+def crowd(p, rnd, lit_at, glow=0.0):
     """The stands: tiers rising from the rail, the crowd on each, small and hazy at the top, big near
-    the rail, every head and pair of shoulders its own."""
+    the rail, every head and pair of shoulders its own; `glow` lights them all that much."""
     rows, y, s = [], 15.0, 0.55
     while y < RAIL - 6:
         rows.append((round(y), s))
@@ -156,13 +173,14 @@ def crowd(p, rnd, lit_at):
         x = rnd.uniform(0, step)
         while x < IW + step:
             if rnd.random() > 0.1:
-                near = max((lit_at.get((round(x) + dx, y), 0) for dx in (-12, 0, 12)), default=0)
+                near = max(glow, max((lit_at.get((round(x) + dx, y), 0) for dx in (-12, 0, 12)), default=0))
                 spectator(p, round(x + rnd.uniform(-0.8, 0.8) * s), y + rnd.randint(-1, 0), s, near, haze, rnd)
             x += step * rnd.uniform(0.85, 1.15)
 
 
-def arena(p, rnd, feet, banners=(144, 320)):
-    """The arena every intro shares, its beams falling to `feet`, [(x, width at the foot)]."""
+def arena(p, rnd, feet, banners=(144, 320), sitter=throne, glow=0.0):
+    """The arena every intro shares, its beams falling to `feet`, [(x, width at the foot)] (none: a
+    dark arena), `sitter` drawing the Dictator on his throne, `glow` a light on all the crowd."""
     every = box(0, 0, IW - 1, IH - 1)
     p.tone(every, NIGHT, lambda x, y: 0.9 - y / 140, 0.6)
     beams = [wedge(HALO, (x, FOOT), 7, w) for x, w in feet]
@@ -170,7 +188,7 @@ def arena(p, rnd, feet, banners=(144, 320)):
     for at in beams:
         for q, u in at.items():
             lit_at[q] = max(lit_at.get(q, 0), u)
-    crowd(p, rnd, lit_at)
+    crowd(p, rnd, lit_at, glow)
     # The front rail: a gilt cap on turned balusters, a plinth of bevelled panels, banners over it.
     p.fill(box(0, RAIL, IW, SANDY - 1), STONE[0])
     for x in range(1, IW, 7):
@@ -197,7 +215,7 @@ def arena(p, rnd, feet, banners=(144, 320)):
         outline(p, flag)
     # The sand: brighter round where the beams fall, ripples raked across it.
     sand = box(0, SANDY, IW, IH)
-    near = lambda x, y: max(0.0, 0.55 - min(math.hypot(x - fx, (y - FOOT) * 2.5) for fx, w in feet) / 110)
+    near = lambda x, y: max(0.0, 0.55 - min(math.hypot(x - fx, (y - FOOT) * 2.5) for fx, w in feet) / 110) if feet else 0.0
     p.tone(sand, SAND, lambda x, y: 0.05 + (y - SANDY) / 240 + near(x, y), 0.45)
     down = {rgb(c): SAND[max(0, i - 1)] for i, c in enumerate(SAND)}
     for x, y in sand:
@@ -226,5 +244,5 @@ def arena(p, rnd, feet, banners=(144, 320)):
     outline(p, bal)
     for at in beams:
         beam(p, at)
-    throne(p, CX, 6)
+    sitter(p, CX, 6)
     return beams

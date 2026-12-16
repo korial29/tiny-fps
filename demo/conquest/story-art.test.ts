@@ -1,16 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { decode } from '../art';
+import * as advisors from './story-advisors';
+import * as ends from './story-ends';
 import { HYOKO, KRIGARE, STORY_H, STORY_KEYS, STORY_W, TERRAN } from './story-art';
 
 describe("the conquest's story pictures", () => {
   it('are 480 x 180, the size of every story scene (the user, 2026-12-16)', () => {
     expect([STORY_W, STORY_H]).toEqual([480, 180]);
+    for (const f of [advisors, ends]) {
+      expect([f.STORY_W, f.STORY_H, f.STORY_KEYS]).toEqual([480, 180, STORY_KEYS]);
+    }
   });
 
   it.each([
     ['terran', TERRAN],
     ['hyoko', HYOKO],
     ['krigare', KRIGARE],
+    ['advisor terran', advisors.TERRAN],
+    ['advisor hyoko', advisors.HYOKO],
+    ['advisor krigare', advisors.KRIGARE],
+    ['conquest lost', ends.CONQUEST_LOST],
+    ['the palace', ends.THE_PALACE],
   ])('%s fills its size, every pixel in its palette', (_, picture) => {
     const [palette, pixels] = picture;
     expect(palette).toMatch(/^([0-9a-f]{6})+$/);
@@ -24,5 +34,10 @@ describe("the conquest's story pictures", () => {
     const last = STORY_KEYS.indexOf(pixels[pixels.length - 1]) * 6;
     const hex = [...data.slice(-4, -1)].map(n => n.toString(16).padStart(2, '0')).join('');
     expect(hex).toBe(palette.slice(last, last + 6));
+  });
+
+  it('give each faction its own advisor', () => {
+    const all = [advisors.TERRAN, advisors.HYOKO, advisors.KRIGARE].map(p => p[1]);
+    expect(new Set(all).size).toBe(3);
   });
 });

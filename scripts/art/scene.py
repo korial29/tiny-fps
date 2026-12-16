@@ -9,6 +9,8 @@ import os
 from PIL import Image, ImageDraw
 
 W, H = 240, 135
+# The masks below cover MW x MH: room for the widest canvas (conquest.py's 320 x 120 intros).
+MW, MH = 320, 135
 REFS = os.environ.get('ART_REFS', os.path.expanduser('~/dev/tiny-fps-refs'))
 BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
 SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -20,10 +22,10 @@ def rgb(c):
 
 def mask(draw):
     """A mask (a set of pixels) of what draw(d) paints in 1 on a PIL drawing."""
-    im = Image.new('L', (W, H), 0)
+    im = Image.new('L', (MW, MH), 0)
     draw(ImageDraw.Draw(im))
     a = im.load()
-    return {(x, y) for y in range(H) for x in range(W) if a[x, y]}
+    return {(x, y) for y in range(MH) for x in range(MW) if a[x, y]}
 
 
 def poly(*pts):
@@ -39,11 +41,11 @@ def stroke(pts, w=1):
 
 
 def box(x0, y0, x1, y1):
-    return {(x, y) for y in range(max(0, y0), min(H, y1 + 1)) for x in range(max(0, x0), min(W, x1 + 1))}
+    return {(x, y) for y in range(max(0, y0), min(MH, y1 + 1)) for x in range(max(0, x0), min(MW, x1 + 1))}
 
 
 class Scene:
-    """A canvas, W x H by default. The masks above cover W x H, so a canvas is at most that big."""
+    """A canvas, W x H by default. The masks above cover MW x MH, so a canvas is at most that big."""
     def __init__(self, w=W, h=H):
         self.w, self.h = w, h
         self.im = Image.new('RGB', (w, h))

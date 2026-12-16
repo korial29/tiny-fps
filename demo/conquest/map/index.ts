@@ -29,6 +29,8 @@ import {
 import { CAUSE_COLOURS } from './icons';
 import { lengthOf, ownersBefore, plan, progress, sourcesOf, spreadOf } from './replay';
 import type { Step } from './replay';
+import { threatOf } from './threat';
+import type { Threat } from './threat';
 import { areas, IDS, indexOf, NONE, territoryAt } from './territories';
 import './map.css';
 
@@ -83,6 +85,8 @@ export const createConquestMap = (
   let owners: Record<string, number> = {};
   let offered = new Set<number>();
   let hover = NONE;
+  /** The defence waiting, flashing on the map once no replay plays. */
+  let threat: Threat | undefined;
   let steps: Step[] = [];
   let t0 = performance.now();
   let replayT0 = 0;
@@ -212,6 +216,13 @@ export const createConquestMap = (
     if (!playing) {
       offered.forEach(i => drawHighlight(g, i, blink ? 0.95 : 0.3));
     }
+    if (threat && !playing) {
+      // The defence waiting: the attack's arrow and the threatened territory, flashing together.
+      drawHighlight(g, threat.index, blink ? 0.95 : 0.3);
+      if (blink) {
+        drawArrow(g, threat.from, threat.to, 1, threat.colour);
+      }
+    }
     if (hover != NONE && !offered.has(hover)) {
       drawHighlight(g, hover, 0.35);
     }
@@ -281,6 +292,7 @@ export const createConquestMap = (
       c = next;
       paintAll(c.owners);
       offered = new Set(targets(c).map(indexOf));
+      threat = threatOf(a, c);
       label();
       show(hover);
     },

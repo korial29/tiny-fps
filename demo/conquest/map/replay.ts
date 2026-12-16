@@ -43,13 +43,13 @@ export const ordered = (log: readonly Change[], role: number): Change[] => {
 };
 
 /** Where a raid comes from: out of the wild, away from the map's middle. */
-const wild = (to: Pt): Pt => {
+export const wild = (to: Pt, reach: number = RAID_REACH): Pt => {
   const dx = to.x - W / 2;
   const dy = to.y - H / 2;
   const d = Math.hypot(dx, dy) || 1;
   return {
-    x: Math.round(Math.min(W - 4, Math.max(4, to.x + (dx / d) * RAID_REACH))),
-    y: Math.round(Math.min(H - 4, Math.max(4, to.y + (dy / d) * RAID_REACH))),
+    x: Math.round(Math.min(W - 4, Math.max(4, to.x + (dx / d) * reach))),
+    y: Math.round(Math.min(H - 4, Math.max(4, to.y + (dy / d) * reach))),
   };
 };
 

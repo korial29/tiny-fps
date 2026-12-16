@@ -37,6 +37,14 @@ export interface Offscreen extends Targets {
    * none.
    */
   more: ((w: number, h: number) => void) | undefined;
+  /**
+   * The pixel mode's take on a picture (portrait()) of w x h CSS pixels: the size it draws at (an
+   * art pixel to ART CSS pixels, as the frame's) and its set's `low` and `art`. Undefined with the
+   * mode off: a picture draws at its card's size.
+   */
+  picture:
+    | ((w: number, h: number) => Pick<Targets, 'low' | 'art'> & { size: [number, number] })
+    | undefined;
 }
 
 export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Decor): Offscreen => {
@@ -85,6 +93,7 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
     low: undefined,
     out: undefined,
     art: undefined,
+    at: undefined,
     /** Deletes what build() made. */
     owned: [],
     asides: new Map<string, Targets>(),
@@ -136,9 +145,10 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
       }
     },
     swap: (to?: Targets): Targets => {
-      const { made, hdr, orb, bloom, msaa, layers, low, out, art, owned } = T;
-      const was = { made, hdr, orb, bloom, msaa, layers, low, out, art, owned };
-      // A new set draws at the canvas's size: a picture's (portrait()), whatever mode the frame is in.
+      const { made, hdr, orb, bloom, msaa, layers, low, out, art, at, owned } = T;
+      const was = { made, hdr, orb, bloom, msaa, layers, low, out, art, at, owned };
+      // A new set draws at the canvas's size: a picture's (portrait()), which gives it the pixel
+      // mode's `low` and `art` when the mode is on (Offscreen.picture).
       ({
         made: T.made,
         hdr: T.hdr,
@@ -149,6 +159,7 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
         low: T.low,
         out: T.out,
         art: T.art,
+        at: T.at,
         owned: T.owned,
       } = to ?? {
         ...was,
@@ -156,6 +167,7 @@ export const createOffscreen = (gl: WebGL2RenderingContext, world: World, d: Dec
         low: undefined,
         out: undefined,
         art: undefined,
+        at: undefined,
         owned: [],
       });
       return was;

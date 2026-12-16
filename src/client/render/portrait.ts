@@ -125,15 +125,26 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
       canvas.width = sw;
       canvas.height = sh;
     }
-    const fit = Math.min(
-      Math.max(1, PICTURE_MIN / into.height),
-      canvas.width / into.width,
-      canvas.height / into.height,
+    // The pixel mode draws him at his card's art size (an art pixel to ART CSS pixels, as the match's),
+    // blown up into the card's size (or what of it the screen holds) in square blocks.
+    const art = T.picture?.(
+      into.clientWidth || into.width / devicePixelRatio,
+      into.clientHeight || into.height / devicePixelRatio,
     );
+    const fit = art
+      ? Math.min(1, canvas.width / into.width, canvas.height / into.height)
+      : Math.min(
+          Math.max(1, PICTURE_MIN / into.height),
+          canvas.width / into.width,
+          canvas.height / into.height,
+        );
     const [pw, ph] = [Math.floor(into.width * fit), Math.floor(into.height * fit)];
-    const sized = `${pw}x${ph}`;
+    const sized = art ? `${art.size.join('x')} in ${pw}x${ph}` : `${pw}x${ph}`;
     const frame = T.swap(T.asides.get(sized));
-    S.poseAt = [pw, ph];
+    if (art) {
+      [T.low, T.art, T.at] = [art.low, art.art, [0, 0, pw, ph]];
+    }
+    S.poseAt = art?.size ?? [pw, ph];
     // A new runner twice: the first frame makes him, the second draws him settled. One drawn again
     // once, moved on by the time since (a tenth of a second at most). High as he is, no orbit.
     S.posing = true;
@@ -148,6 +159,8 @@ export const createPortrait = ({ canvas, size, S, T, sunDir, frame: draw }: Port
     T.asides.set(sized, T.swap(frame));
     [S.runners, S.builds, S.looks] = [crowd, worn, styled];
     // GL counts rows from the bottom, the 2D canvas from the top.
+    // Its blocks kept square: no smoothing where the screen held less than the card.
+    card.imageSmoothingEnabled = !art;
     card.drawImage(canvas, 0, canvas.height - ph, pw, ph, 0, 0, into.width, into.height);
     return true;
   };

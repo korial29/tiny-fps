@@ -33,6 +33,12 @@ export interface Targets {
   out: Target | undefined;
   /** The pixel mode's take on the effects, which it sets with `low`: undefined, the classic one. */
   art: Art | undefined;
+  /**
+   * Where a set with `low` is blown up onto the canvas, [x0, y0, x1, y1] in device pixels from the
+   * bottom left: a picture's (portrait()) corner. Undefined: the whole canvas, past its edges by the
+   * margins (render/pixel/turn.ts).
+   */
+  at: [number, number, number, number] | undefined;
   owned: (() => void)[];
 }
 

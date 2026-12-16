@@ -12,7 +12,7 @@ import { createMarks } from './marks';
 import type { Marks } from './marks';
 import { BAND_NAMES, bands } from './bands';
 import { NAMES, twin } from './gbuffer';
-import { drawnSize } from './size';
+import { artSize, drawnSize } from './size';
 import { createTurn, shown as onCanvas } from './turn';
 import type { Turn } from './turn';
 import { BLOOM, BLOOM_GREY, BLOOM_STEPS, PUFF_STEPS, SMOKE_BODY, TRACE } from './data';
@@ -25,7 +25,7 @@ const ART_FX: Art = {
   puffs: [PUFF_STEPS, SMOKE_BODY],
 };
 
-/** The G-buffer of the frame's set, and the target its lines are drawn into: built with the set (Offscreen.more). */
+/** The G-buffer of a set, and the target its lines are drawn into: built with the set (Offscreen.more). */
 interface Lines {
   gb: WebGLTexture;
   to: Target;
@@ -69,23 +69,24 @@ const build = (
 };
 
 /**
- * The classic resolve, the lines over its picture where the set has a G-buffer (`lines()`), then
- * the picture of the scene's size blown up onto the canvas, nearest, its margins past the canvas's
- * edges and shifted back by what the snapped look left over (turn.ts).
+ * The classic resolve, the lines over its picture where the set has a G-buffer (`lines`, by its
+ * MSAA framebuffer: the frame's set or a picture's), then the picture of the scene's size blown up
+ * onto the canvas, nearest: a picture's into its corner (Targets.at), the frame's past the canvas's
+ * edges by its margins and shifted back by what the snapped look left over (turn.ts).
  */
 const upscale = (
   gl: WebGL2RenderingContext,
   T: Offscreen,
-  lines: () => Lines | undefined,
+  lines: WeakMap<WebGLFramebuffer, Lines>,
   marks: ReturnType<typeof createMarks>,
   turn: Turn,
 ): Resolve => {
   const edges = createEdges(gl);
   return (w, h, fx, under) => {
     T.plain(w, h, fx, under);
-    // A picture's set (portrait()) is the canvas's size: it drew into the canvas already.
+    // A classic picture's set (portrait() with the mode off) has no `out`: it drew into the canvas already.
     const { out } = T;
-    const L = out && T.layers > 1 ? lines() : undefined;
+    const L = out && T.layers > 1 ? lines.get(T.msaa) : undefined;
     if (out && L) {
       edges(out, L.gb, L.to, marks.teams, marks.axes);
     }
@@ -93,17 +94,21 @@ const upscale = (
     if (shown) {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, shown.f);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
-      const [x0, y0, x1, y1] = onCanvas(
-        shown.w,
-        shown.h,
-        gl.drawingBufferWidth,
-        gl.drawingBufferHeight,
-        turn.off,
-      );
+      const [x0, y0, x1, y1] =
+        T.at ?? onCanvas(shown.w, shown.h, gl.drawingBufferWidth, gl.drawingBufferHeight, turn.off);
       gl.blitFramebuffer(0, 0, shown.w, shown.h, x0, y0, x1, y1, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
   };
+};
+
+/**
+ * A picture's take on the mode (Offscreen.picture): drawn at its art size, with no margins (its
+ * camera is still: no snapped look, no lens), its effects the frame's.
+ */
+export const picture = (w: number, h: number) => {
+  const size = artSize(w, h);
+  return { size, low: () => size, art: ART_FX };
 };
 
 /** Each renderer's frame marks and camera (its Offscreen's), made on the mode's first use. */
@@ -129,11 +134,23 @@ export const pixel = (
   const [marks, turn] = mine;
   if (on !== !!T.low) {
     T.swap().owned.forEach(free => free());
+    // The pictures' sets too: drawn again in the new mode, at its sizes.
+    T.asides.forEach(set => set.owned.forEach(free => free()));
+    T.asides.clear();
     T.low = on ? drawnSize : undefined;
     T.art = on ? { ...ART_FX, lens: turn.lens } : undefined;
-    let lines: Lines | undefined;
-    T.more = on ? (w, h) => void (lines = build(gl, T, w, h)) : undefined;
-    T.post(on ? upscale(gl, T, () => lines, marks, turn) : undefined);
+    // Each set's lines, the frame's and the pictures' (T.asides), found by its MSAA framebuffer.
+    const lines = new WeakMap<WebGLFramebuffer, Lines>();
+    T.more = on
+      ? (w, h) => {
+          const L = build(gl, T, w, h);
+          if (L) {
+            lines.set(T.msaa, L);
+          }
+        }
+      : undefined;
+    T.picture = on ? picture : undefined;
+    T.post(on ? upscale(gl, T, lines, marks, turn) : undefined);
     P.pix ??= [(frag, def) => twin(bands(frag, def)), [...NAMES, ...BAND_NAMES]];
     P.flag(PIXEL, on && !!gl.getExtension('EXT_color_buffer_float'));
   }

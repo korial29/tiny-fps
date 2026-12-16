@@ -7,8 +7,11 @@ a collar of tusks; netted leather and hide lit by two torches, one each side, de
 down the middle. One gauntlet rests on the hide map pinned to the table, the other is raised
 with its claw: three straight parallel blades.
 
-The symmetric figure is painted on the left half and mirrored about the picture's middle; the
-forearms, the claw, the table and the old scratches are painted after, over the whole picture."""
+The body is traced from the game's hunter posed by the shots harness (`npm run shots -- --target
+hunter --scene wartable`, cut out in conquest-art/hunter_wartable): arms on the real skeleton,
+square to the camera (the user, 2026-12-16, after the freehand body read dislocated). The mask,
+locks, collar and plates are painted on the left half and mirrored onto it; the claw, the net,
+the table and the old scratches over the whole picture."""
 import math
 
 from scene import Scene, box, ell, poly, rgb, stroke
@@ -20,7 +23,8 @@ from .relief import noise, norm
 
 IW, IH = 480, 180
 AX = IW - 1  # a pixel x of the left half is mirrored to AX - x: the axis runs between 239 and 240
-EDGE = 128  # the table's far edge
+EDGE = 142  # the table's far edge
+DY = 17  # the painted head, collar, locks and plates, laid out 17 px higher, moved down onto the traced body
 TORCHES = ((50, 40), (AX - 50, 40))
 
 STEEL = ['#09080c', '#17151b', '#27242c', '#3a3640', '#524c55', '#726a70', '#a0948e', '#d8cab8', '#fff2de']
@@ -60,38 +64,6 @@ def shade(p, m, ramp, n, amb=0.1, extra=None, dither=0.5, side=-1):
     """Mask m as a plane facing n, lit by the torch; `extra(x, y)` bends it (a gradient, a curve)."""
     v0 = amb + (1 - amb) * lit(n, side)
     p.tone(m, ramp, lambda x, y: v0 + (extra(x, y) if extra else 0), dither)
-
-
-def curved(p, m, ramp, cx, rx, ny=0.0, amb=0.08, extra=None, dither=0.6, side=-1):
-    """Mask m as a surface curving round a vertical axis at x = cx (a limb, a chest)."""
-    def f(x, y):
-        nx = max(-0.98, min(0.98, (x - cx) / rx))
-        v = amb + (1 - amb) * lit((nx, ny, math.sqrt(1 - nx * nx)), side)
-        return v + (extra(x, y) if extra else 0)
-    p.tone(m, ramp, f, dither)
-
-
-def tube(p, a, b, ra, rb, ramp, amb=0.06, extra=None, side=-1, dither=0.5, paint=True):
-    """A limb from a to b, its radius ra to rb, shaded round its axis. Returns its mask."""
-    (ax, ay), (bx, by) = a, b
-    n = math.hypot(bx - ax, by - ay)
-    ux, uy = (bx - ax) / n, (by - ay) / n
-    m, across = set(), {}
-    for y in range(int(min(ay, by) - max(ra, rb)) - 1, int(max(ay, by) + max(ra, rb)) + 2):
-        for x in range(int(min(ax, bx) - max(ra, rb)) - 1, int(max(ax, bx) + max(ra, rb)) + 2):
-            t = max(0.0, min(1.0, ((x - ax) * ux + (y - ay) * uy) / n))
-            r = ra + (rb - ra) * t
-            s = ((x - ax) * -uy + (y - ay) * ux) / r
-            if math.hypot(x - ax - ux * n * t, y - ay - uy * n * t) < r:
-                m.add((x, y))
-                across[(x, y)] = max(-0.97, min(0.97, s))
-    if paint:
-        def f(x, y):
-            s = across[(x, y)]
-            v = amb + (1 - amb) * lit((-uy * s, ux * s, math.sqrt(1 - s * s)), side)
-            return v + (extra(x, y) if extra else 0)
-        p.tone(m, ramp, f, dither)
-    return m
 
 
 def darken(p, m, k):
@@ -161,52 +133,6 @@ def hall(p):
 
 
 # The figure's left half.
-
-def torso(p):
-    """His chest under a net of cords, curving away from the torch into deep shadow at the
-    middle; the hide vest over it, lit warm, its fur edge bright; the belt's top at the table; the
-    bone disc on his chest; behind them the upper arm hanging to the table."""
-    arm = poly((169, 100), (190, 96), (192, EDGE + 4), (171, EDGE + 4))
-    curved(p, arm, HIDE[:6], 181, 12, amb=0.02, extra=lambda x, y: -0.05 - (y - 100) / 160)
-    p.pxs([(x, y) for x, y in arm if ((x + y) % 6 == 0 or (x - y) % 6 == 0) and x > 174], HIDE[1])  # netted too
-    outline(p, arm)
-    body = poly((239, 56), (226, 58), (212, 64), (198, 72), (190, 90), (189, EDGE + 4), (239, EDGE + 4))
-    curved(p, body, HIDE[:5], 239.5, 54, amb=0.0, extra=lambda x, y: -0.1 - 0.4 * max(0.0, 1 - (239.5 - x) / 30) - (y - 70) / 250)
-    for x, y in body:  # the net: cords a shade darker, knots lit on the torch's side
-        if (x + y) % 7 == 0 or (x - y) % 7 == 0:
-            p.px(x, y, HIDE[0])
-        if (x + y) % 7 == 0 and (x - y) % 14 == 0 and x < 226:
-            p.px(x, y, HIDE[3])
-    for x, y in body:  # the chest's lower edge under the net, lit on the torch's side
-        cy = 98 - (239.5 - x) ** 2 / 120
-        if 0 <= y - cy < 1 and x > 211:
-            p.px(x, y, HIDE[0])
-            if x < 226:
-                p.px(x, y - 1, HIDE[3])
-    vest = poly((216, 63), (200, 70), (191, 88), (190, EDGE + 4), (210, EDGE + 4), (212, 100), (220, 70))
-    curved(p, vest, HIDE, 239.5, 50, amb=0.2, extra=lambda x, y: 0.05 * noise(x // 2, y) - (y - 70) / 200)
-    p.pxs([(x, y) for x, y in vest if (x * 5 + y * 11) % 29 == 0], HIDE[2])  # its pores and scars
-    fur = [(x, y) for x, y in vest if (x + 1, y) not in vest or (x + 2, y) not in vest]
-    p.pxs(fur, HIDE[5])
-    p.pxs([(x + 1, y) for x, y in fur if y % 3 == 0 and (x + 2, y) not in vest], HIDE[6])  # its tufts over the net
-    p.pxs([(x + 2, y) for x, y in fur if y % 3 == 1 and (x + 2, y) not in vest], HIDE[4])
-    p.pxs([(x + 1, y) for x, y in fur if y % 3 == 2 and (x + 2, y) not in vest], HIDE[0])
-    belt = box(189, 120, 239, EDGE + 4)  # the belt's top, at the table's edge
-    shade(p, belt, HIDE[:5], (-0.3, -0.3, 0.9), amb=0.0, extra=lambda x, y: -0.35 * max(0.0, 1 - (239.5 - x) / 30) - (y - 120) / 20)
-    p.pxs([(x, 120) for x in range(189, 240)], HIDE[4])
-    p.pxs([(x, 123) for x in range(192, 236, 6)], STEEL[6])  # its studs
-    buckle = box(232, 119, 239, 127)
-    p.tone(buckle, IVORY, lambda x, y: 0.5 - (y - 119) / 14, 0.3)
-    p.pxs([(x, y) for x in range(234, 240) for y in (121, 122, 123, 124, 125) if not (x > 236 and 122 <= y <= 124)], IVORY[1])
-    outline(p, buckle, keep={(239, y) for y in range(IH)})
-    disc = ell(232, 97, 247, 112)
-    p.tone(disc, IVORY, lambda x, y: 0.75 - (y - 97) / 30 + (232 - x) / 40, 0.4)
-    outline(p, disc)
-    p.fill(ell(236, 101, 243, 108), RASP[2])
-    p.pxs([(237, 103), (238, 102), (237, 104)], RASP[4])
-    p.px(238, 103, RASP[5])
-    outline(p, vest, keep=body)
-
 
 def pauldron(p):
     """Three lacquered lames round the shoulder, each tucked under the one above: lit as one ball
@@ -345,155 +271,152 @@ def head(p):
     p.pxs([(x, y) for x in range(226, 235) for y in (42, 48) if (x + y) % 2], RASP[1])  # its glow on the steel round it
 
 
+def chief_kinds():
+    """How the hunter's capture (posed by the shots harness's scene wartable) is inked as the chief:
+    his silver plates steel, the olive net over his skin warm hide, his copper locks and rings dark
+    and greying, the black straps and belt night."""
+    lum = lambda r, g, b: 0.3 * r + 0.59 * g + 0.11 * b
+    return [
+        (lambda r, g, b, u, v: lum(r, g, b) < 24, LOCK[:3], 0.0, 0.1),
+        (lambda r, g, b, u, v: r > g + 12 and r > b + 20, LOCK[1:], 0.08, 0.45),
+        (lambda r, g, b, u, v: lum(r, g, b) < 105 and g >= b + 5, HIDE[:7], 0.07, 0.4),
+        (lambda r, g, b, u, v: True, STEEL[1:8], 0.1, 0.78),
+    ]
+
+
+def chief(p):
+    """The hunter's capture, square on, his belly hidden by the table but for the forearm laid on
+    it."""
+    arm = poly((227, 131), (266, 131), (303, 138), (305, 166), (228, 166))  # the forearm and fist laid on it
+    clip = {(x, y) for x in range(IW) for y in range(IH) if y < EDGE} | arm
+    body = p.figure('conquest-art/hunter_wartable', 146, 25, 154, chief_kinds(), o=INK, stable=True, clip=clip)
+    darken(p, {(x + 1, y + 3) for x, y in body & arm} - body, 2)  # the forearm's shadow on the map
+    steel = {rgb(c): k for k, c in enumerate(STEEL)}
+    for x, y in body:  # the hunter's plate over his left breast as the hide of the other side: a chest seen square
+        if 236 <= x <= 292 and 92 <= y < EDGE - 4 and p.a[x, y] in steel:
+            p.a[x, y] = rgb(HIDE[max(1, min(6, steel[p.a[x, y]] - 1))])
+    return body
+
+
 def figure(p):
-    """The chief's left half painted on its own canvas, then mirrored over the picture."""
+    """The traced body, then the chief's painted pieces: their left half on its own canvas, moved
+    down onto the body and mirrored over the picture."""
+    body = chief(p)
     h = Half(IW, IH)
-    torso(h)
     collar(h)
     pauldron(h)
     locks(h)
     head(h)
-    half = {(x, y) for x, y in h.m if x <= 239}
+    half = {(x, y) for x, y in h.m if x <= 239 and y + DY < IH}
     for x, y in half:
-        p.a[x, y] = h.a[x, y]
-        p.a[AX - x, y] = h.a[x, y]
-    body = half | {(AX - x, y) for x, y in half}
+        p.a[x, y + DY] = h.a[x, y]
+        p.a[AX - x, y + DY] = h.a[x, y]
+    body |= {(x, y + DY) for x, y in half} | {(AX - x, y + DY) for x, y in half}
     rim = [(x, y) for x, y in body if x < 236 and y < EDGE and (x - 1, y) not in body and (x - 2, y) not in body]
     for x, y in rim:  # the torches' light on his outer edges
-        p.a[x, y] = rgb(FIRE[2] if y > 90 else FIRE[3])
-        p.a[AX - x, y] = p.a[x, y]
+        p.a[x, y] = rgb(FIRE[2] if y > 100 else FIRE[3])
+    rim = [(x, y) for x, y in body if x > 243 and y < EDGE and (x + 1, y) not in body and (x + 2, y) not in body]
+    for x, y in rim:
+        p.a[x, y] = rgb(FIRE[2] if y > 100 else FIRE[3])
     return body
-
-
-# The table and the asymmetric pieces.
 
 def table(p):
     """The stone slab, the hide map pinned on it with the conquest's lands in raspberry lines, and
     trophies at its ends."""
-    top = box(0, EDGE, IW - 1, 160)
+    top = box(0, EDGE, IW - 1, 164)
     p.tone(top, SLAB, lambda x, y: 0.55 - abs(x - 239.5) / 600 + (y - EDGE) / 120 + 0.05 * noise(x // 3, y // 2), 0.6)
     p.line([(0, EDGE), (IW - 1, EDGE)], SLAB[5])
     p.line([(0, EDGE - 1), (IW - 1, EDGE - 1)], INK)
-    front = box(0, 161, IW - 1, IH - 1)
-    p.tone(front, SLAB, lambda x, y: 0.3 - (y - 161) / 50 + 0.04 * noise(x // 4, y // 3), 0.5)
-    p.line([(0, 160), (IW - 1, 160)], SLAB[5])
-    p.line([(0, 161), (IW - 1, 161)], INK)
+    front = box(0, 165, IW - 1, IH - 1)
+    p.tone(front, SLAB, lambda x, y: 0.3 - (y - 165) / 40 + 0.04 * noise(x // 4, y // 3), 0.5)
+    p.line([(0, 164), (IW - 1, 164)], SLAB[5])
+    p.line([(0, 165), (IW - 1, 165)], INK)
     for k in range(10):  # chisel marks on its face
         x = 14 + k * 50
-        p.line([(x, 166), (x + 6, 173)], SLAB[0])
-        p.line([(x + 1, 166), (x + 7, 173)], SLAB[3])
-    sheet = poly((156, 133), (324, 133), (340, 158), (140, 158))
-    p.tone(sheet, HIDE[2:], lambda x, y: 0.55 - abs(x - 240) / 400 + (y - 133) / 90 + 0.05 * noise(x // 2, y), 0.6)
+        p.line([(x, 169), (x + 5, 175)], SLAB[0])
+        p.line([(x + 1, 169), (x + 6, 175)], SLAB[3])
+    M = lambda *pts: [(x, round(143 + (y - 133) * 0.8)) for x, y in pts]  # the map's layout, laid on the top
+    sheet = poly(*M((156, 133), (324, 133), (340, 158), (140, 158)))
+    p.tone(sheet, HIDE[2:], lambda x, y: 0.55 - abs(x - 240) / 400 + (y - 143) / 72 + 0.05 * noise(x // 2, y), 0.6)
     p.pxs(edge_(sheet, 1), HIDE[2])
     outline(p, sheet)
-    for x, y in ((157, 134), (323, 134), (141, 157), (339, 157)):  # bone pegs at its corners
+    for x, y in M((157, 134), (323, 134), (141, 157), (339, 157)):  # bone pegs at its corners
         p.pxs([(x, y), (x + 1, y)], IVORY[4])
         p.px(x, y + 1, IVORY[1])
-    coast = [(172, 150), (186, 140), (206, 143), (224, 137), (246, 140), (266, 136), (290, 142), (308, 139), (318, 149),
-             (300, 154), (272, 151), (244, 155), (214, 152), (190, 155), (172, 150)]
-    borders = [[(206, 143), (210, 153)], [(246, 140), (242, 155)], [(266, 136), (276, 151)], [(224, 137), (226, 146), (244, 147)],
-               [(290, 142), (292, 153)]]
-    held = poly((246, 140), (266, 136), (276, 151), (244, 155), (244, 147))  # the band's lands, hatched
+    coast = M((172, 150), (186, 140), (206, 143), (224, 137), (246, 140), (266, 136), (290, 142), (308, 139), (318, 149),
+             (300, 154), (272, 151), (244, 155), (214, 152), (190, 155), (172, 150))
+    borders = [M((206, 143), (210, 153)), M((246, 140), (242, 155)), M((266, 136), (276, 151)), M((224, 137), (226, 146), (244, 147)),
+               M((290, 142), (292, 153))]
+    held = poly(*M((246, 140), (266, 136), (276, 151), (244, 155), (244, 147)))  # the band's lands, hatched
     p.pxs([(x, y) for x, y in held if (x + y) % 3 == 0], RASP[2])
     for line in [coast] + borders:
         p.pxs(stroke(line), RASP[3])
     p.pxs([(x, y - 1) for x, y in stroke(coast)], RASP[4])
-    for x, y in ((256, 145), (196, 148)):  # carved marks on the holdings
+    for x, y in M((256, 145), (196, 148)):  # carved marks on the holdings
         p.pxs([(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)], RASP[5])
-    skull(p, 92, 118, 'man')
-    skull(p, 108, 120, 'man')
-    skull(p, 372, 111, 'beast')
+    skull(p, 92, 130, 'man')
+    skull(p, 108, 132, 'man')
+    skull(p, 372, 123, 'beast')
     for x0, x1 in ((90, 120), (370, 386)):  # their shadows on the stone
         p.pxs([(x, EDGE + 2) for x in range(x0, x1)], SLAB[0])
 
 
-def resting(p):
-    """His right arm at rest: the elbow at the table's edge, the forearm laid inwards on the map in
-    a leather wrap under a lacquered bracer, the steel gauntlet flat at its end, four fingers on
-    the hide and the thumb along the inner side."""
-    arm = tube(p, (180, 130), (213, 146), 8, 6.5, None, paint=False) | tube(p, (209, 144), (226, 154), 7, 6, None, paint=False)
-    darken(p, {(x - 1, y + 4) for x, y in arm} - arm, 2)  # its shadow on the map and the stone, the torch high on the left
-    fore = tube(p, (180, 130), (213, 146), 8, 6.5, HIDE[1:], extra=lambda x, y: 0.1)
-    bracer = tube(p, (186, 133), (203, 141), 8.5, 7.5, RASP[:5], extra=lambda x, y: -0.05)
-    for cx, cy in ((186, 133), (203, 141)):  # its steel rims
-        p.pxs([q for q in bracer if abs((q[0] - cx) * 0.9 + (q[1] - cy) * 0.44) < 1.2], TRIM[2])
-    p.pxs([(x, y) for x, y in fore - bracer if (x + y) % 4 == 0], HIDE[1])  # the wrap's turns
-    outline(p, fore | bracer)
-    fingers = set()
-    for k in range(4):  # the fingers, fanned a little, their joints lit
-        a = (221 + k * 1.2, 142 + k * 3.4)
-        b = (a[0] + 10 - k * 0.5, a[1] + 5 + k * 1.8)
-        f = tube(p, a, b, 1.8, 1.5, STEEL, extra=lambda x, y: 0.12 - 0.04 * k)
-        p.pxs([(x, y) for x, y in f if (x, y + 1) not in f], STEEL[1])  # its underside, against the next
-        p.pxs([(round(a[0] + (b[0] - a[0]) * t), round(a[1] + (b[1] - a[1]) * t) - 1) for t in (0.3, 0.7)], STEEL[7])
-        p.px(round(b[0]), round(b[1]), STEEL[1])  # its clawed tip
-        fingers |= f
-    hand = tube(p, (209, 144), (216, 147), 7, 6.5, STEEL, extra=lambda x, y: 0.12)
-    p.pxs([(x, y) for x, y in hand if (x, y - 1) not in hand], STEEL[7])
-    p.pxs([(213, 145), (217, 146)], STEEL[8])  # rivets on the back of the hand
-    thumb = tube(p, (215, 140), (227, 140), 2.5, 2, STEEL, extra=lambda x, y: 0.1)
-    outline(p, hand | fingers | thumb)
+def net(p, body):
+    """The net of cords over his chest and arms, a shade darker on the traced hide, a knot lit where
+    two cross; his chest falls to deep shadow down the middle, away from both torches."""
+    hide = {rgb(c): k for k, c in enumerate(HIDE)}
+    for x, y in body:
+        k = hide.get(p.a[x, y])
+        if k is None or y < 90 or (225 <= x <= 262 and y > 130):  # not the fist
+            continue
+        k -= abs(x - 239.5) < 16 and k > 1
+        if (x + y) % 6 == 0 or (x - y) % 6 == 0:
+            k -= 1
+        if (x + y) % 6 == 0 and (x - y) % 12 == 0 and abs(x - 239.5) > 20:
+            k += 2
+        p.a[x, y] = rgb(HIDE[max(0, min(6, k))])
 
-def raised(p):
-    """His left arm raised from the elbow on the table: the bracer, the steel housing along the back
-    of the wrist, the fist, its back to us, and the claw: three straight parallel blades from the
-    housing out past the knuckles, lit on their right edges by the right torch."""
-    elbow, wrist = (302, 132), (314, 100)
-    fore = tube(p, elbow, wrist, 8, 6.5, HIDE[1:], side=1, extra=lambda x, y: 0.1)
-    bracer = tube(p, (305, 122), (311, 107), 8.5, 7.5, RASP[:5], side=1, extra=lambda x, y: -0.05)
-    for cx, cy in ((305, 122), (311, 107)):  # its steel rims
-        p.pxs([q for q in bracer if abs((q[0] - cx) * 0.35 + (q[1] - cy) * -0.94) < 1.2], TRIM[2])
-    p.pxs([(x, y) for x, y in fore - bracer if (x + y) % 4 == 0], HIDE[1])
-    outline(p, fore | bracer)
-    d = norm((wrist[0] - elbow[0], wrist[1] - elbow[1]))
-    q = (-d[1], d[0])  # across the hand, towards the viewer's right
-    at = lambda u, v: (wrist[0] + d[0] * u + q[0] * v, wrist[1] + d[1] * u + q[1] * v)  # u along the forearm, v across
-    back = poly(at(-1, -8), at(-1, 8), at(13, 8.5), at(13, -8.5))  # the back of the hand, to us
-    shade(p, back, STEEL, (0.3, -0.25, 0.9), side=1, extra=lambda x, y: (x - 312) / 70 - 0.05)
-    knuckles = set()
-    for k, v in enumerate((-6, -2, 2, 6)):  # the curled fingers' knuckles along its top
-        cx, cy = at(14.5, v)
-        f = ell(cx - 2.4, cy - 2.4, cx + 2.4, cy + 2.4)
-        shade(p, f, STEEL, (0.2, -0.6, 0.75), side=1, extra=lambda x, y, cy=cy: -(y - cy) / 8 + 0.05 * k)
-        knuckles |= f
-    thumb = tube(p, at(1, -8), at(9, -11), 3, 2.5, STEEL, side=1, extra=lambda x, y: -0.05)
-    outline(p, back | knuckles | thumb)
-    for v in (-4, 0, 4):  # the gaps between the fingers
-        p.px(*map(round, at(15.5, v)), STEEL[0])
-    roots = [(*at(6, 5 * k), 46 - abs(k) * 4) for k in (-1, 0, 1)]
-    housing = tube(p, at(-4, 0), at(9, 0), 6, 6, STEEL, side=1, extra=lambda x, y: 0.1)
-    for u in (-1, 3, 7):  # its ribs
-        p.pxs(stroke([at(u, -5), at(u, 5)]), STEEL[2])
-    p.pxs(stroke([at(-3, 4), at(8, 4)]), STEEL[7])
-    outline(p, housing, keep=back)
+
+def claw(p):
+    """The claw on his raised right wrist: a steel housing on the back of the bracer, and three
+    straight parallel blades from it, thin over the back of the fist so it still shows, then out
+    past the knuckles, lit on their left edges by the left torch."""
+    housing = box(160, 70, 173, 77)
+    shade(p, housing, STEEL, (-0.4, -0.2, 0.9), extra=lambda x, y: -(x - 160) / 40)
+    p.line([(161, 74), (172, 74)], STEEL[2])
+    p.pxs([(x, 70) for x in range(160, 174)], STEEL[7])
+    outline(p, housing)
+    xs = (161, 166, 171)
+    for x in xs:  # over the fist: a thin edge, its shadow beside it
+        p.pxs([(x, y) for y in range(50, 70)], STEEL[6])
+        p.pxs([(x + 1, y) for y in range(50, 70)], INK)
     blades = set()
-    for bx, by, n in roots:
-        blades |= stroke([(bx, by), (bx + d[0] * (n - 6), by + d[1] * (n - 6))], 3) | stroke([(bx, by), (bx + d[0] * n, by + d[1] * n)], 1)
-    outline(p, blades, keep=housing | back | knuckles)
-    for bx, by, n in roots:
-        core = stroke([(bx, by), (bx + d[0] * (n - 6), by + d[1] * (n - 6))], 3)
-        p.fill(core, STEEL[4])
-        p.pxs([(x, y) for x, y in core if (x + 1, y) not in core], STEEL[7])
-        p.pxs([(x, y) for x, y in core if (x - 1, y) not in core], STEEL[2])
-        p.pxs(stroke([(bx + d[0] * (n - 6), by + d[1] * (n - 6)), (bx + d[0] * n, by + d[1] * n)]), STEEL[6])
-        g = (round(bx + d[0] * n * 0.62) + 1, round(by + d[1] * n * 0.62))
-        p.pxs([g, (g[0], g[1] + 1)], STEEL[8])
+    for x in xs:
+        blades |= box(x - 1, 20, x + 1, 49) | {(x, y) for y in range(13, 20)}
+    outline(p, blades)
+    for x in xs:
+        p.pxs([(x - 1, y) for y in range(20, 50)], STEEL[7])
+        p.pxs([(x, y) for y in range(20, 50)], STEEL[4])
+        p.pxs([(x + 1, y) for y in range(20, 50)], STEEL[2])
+        p.pxs([(x, y) for y in range(13, 20)], STEEL[6])
+        p.pxs([(x - 1, 34), (x - 1, 35)], STEEL[8])
+
 
 def wear(p):
     """An old chief's helmet: a few long scratches across the dome and a notch in the brow, on one
     side only."""
-    for a, b in (((248, 14), (258, 24)), ((244, 20), (249, 27)), ((224, 24), (229, 31))):
+    for a, b in (((248, 31), (258, 41)), ((244, 37), (249, 44)), ((224, 41), (229, 48))):
         line = stroke([a, b])
         p.pxs(line, STEEL[1])
         p.pxs([(x, y + 1) for x, y in line if (x, y + 1) not in line], STEEL[6])
-    p.pxs([(250, 37), (251, 38), (250, 38)], INK)
+    p.pxs([(250, 54), (251, 55), (250, 55)], INK)
 
 def advisor_krigare():
     p = Scene(IW, IH)
     hall(p)
-    figure(p)
-    wear(p)
     table(p)
-    resting(p)
-    raised(p)
+    body = figure(p)
+    net(p, body)
+    claw(p)
+    wear(p)
     return reduce(p)

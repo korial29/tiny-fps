@@ -1,6 +1,7 @@
 /* The campaign's screens (demo/campaign/): the page's own tokens, the mode cards' look. */
 #campaign {
   display: block;
+  width: 100%;
   max-width: 920px;
   margin: 0 auto;
 }
@@ -35,6 +36,7 @@
 }
 #campaign .actions button,
 #campaign .confirm button {
+  width: auto;
   padding: 12px 22px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -63,7 +65,7 @@
 #campaign .frame {
   display: grid;
   place-items: center;
-  aspect-ratio: 16 / 7;
+  aspect-ratio: 16 / 6;
   border: 2px dashed var(--line);
   border-radius: 14px;
   background: repeating-linear-gradient(135deg, #0e151d 0 14px, #111a24 14px 28px);
@@ -320,4 +322,7 @@
 }
 .campaign-card[hidden] {
   display: none;
+}
+.campaign-card .pic {
+  font-size: clamp(44px, 5.4vw, 70px);
 }

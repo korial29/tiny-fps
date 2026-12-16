@@ -1,0 +1,58 @@
+/* The conquest's map (demo/conquest/map/): the canvas at whole device pixels a map pixel when it
+   fits, a focusable pin on each territory, the territory's name over it on hover and focus. */
+.cq-map {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+.cq-frame {
+  position: relative;
+  max-width: 100%;
+  line-height: 0;
+  border: 2px solid var(--line, #2a3040);
+  border-radius: 6px;
+  background: #070a14;
+  overflow: hidden;
+}
+.cq-frame canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+/* A territory's pin: invisible, a ring when the keyboard reaches it. */
+.cq-pin {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: default;
+}
+.cq-pin.cq-target {
+  cursor: pointer;
+}
+.cq-pin:focus-visible {
+  outline: 2px solid var(--accent, #f7782a);
+  outline-offset: 2px;
+}
+.cq-tip {
+  position: absolute;
+  margin: 0;
+  padding: 5px 8px;
+
+  border: 1px solid #f4ead0;
+  border-radius: 4px;
+  background: rgba(11, 10, 13, 0.9);
+  color: #f4ead0;
+  font:
+    600 13px/1.2 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cq-tip[hidden] {
+  display: none;
+}

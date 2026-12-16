@@ -401,6 +401,10 @@ step(first, way);
 if (import.meta.env.DEV && q.has('campaign')) {
   campaign.debug(q.get('campaign') as View);
 }
+// ?conquest=map[&state=start|mid|replay|won] previews the conquest's map on sample conquests (dev server only).
+if (import.meta.env.DEV && q.get('conquest') == 'map') {
+  void import('./conquest/map/preview').then(m => m.preview(q));
+}
 if (q.has('name')) {
   if (direct) {
     start({ url: direct }, `Playing on ${direct}`);

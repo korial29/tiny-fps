@@ -15,6 +15,75 @@ export const FACTION_NAMES: Readonly<Record<number, string>> = {
   [ROLE.HUNTER]: 'Krigare',
 };
 
+/** A faction's colours on the map: its wash and border, the highlight, the shade under both. */
+export interface FactionColours {
+  main: string;
+  light: string;
+  dark: string;
+}
+
+/**
+ * Each faction's colours by its class (the user, 2026-12-16): three hues far apart and apart
+ * from the planet's sand, grass, grey city, sea, moon and lava, told apart under deuteranopia
+ * too (no red-green pair): Terran cobalt, Hyōkō ice cyan (ice-light), Krigare raspberry
+ * (warrior). The gold and crimson first chosen read as the beach and Seraphfall's lava.
+ */
+export const FACTION_COLOURS: Readonly<Record<number, FactionColours>> = {
+  [ROLE.MARINE]: { main: '#3a5cff', light: '#d4ddff', dark: '#0c1a66' },
+  [ROLE.NINJA]: { main: '#4fe6ff', light: '#eafcff', dark: '#0a4f60' },
+  [ROLE.HUNTER]: { main: '#ff2f6e', light: '#ffd0de', dark: '#6a0a28' },
+};
+
+/**
+ * Each faction's crest, 11 x 12 cells, shown on every territory it holds: a shield in its main
+ * colour (M) bearing its sign in its light colour (L), shaded (D), outlined (k); '.' is clear.
+ * Original signs: Terran a star, Hyōkō an ice crystal, Krigare a horned helm.
+ */
+export const FACTION_CRESTS: Readonly<Record<number, readonly string[]>> = {
+  [ROLE.MARINE]: [
+    'kkkkkkkkkkk',
+    'kMMMMLMMMMk',
+    'kMMMMLMMMMk',
+    'kMMMLLLMMMk',
+    'kLLLLLLLLLk',
+    'kMLLLLLLLMk',
+    'kMMLLLLLMMk',
+    '.kMLLMLLMk.',
+    '.kLLMMMLLk.',
+    '..kMMMMMk..',
+    '...kMMMk...',
+    '....kkk....',
+  ],
+  [ROLE.NINJA]: [
+    'kkkkkkkkkkk',
+    'kMMMMLMMMMk',
+    'kMLMMLMMLMk',
+    'kMMLMLMLMMk',
+    'kMMMLLLMMMk',
+    'kLLLLDLLLLk',
+    'kMMMLLLMMMk',
+    '.kMLMLMLMk.',
+    '.kLMMLMMLk.',
+    '..kMMLMMk..',
+    '...kMMMk...',
+    '....kkk....',
+  ],
+  [ROLE.HUNTER]: [
+    'kkkkkkkkkkk',
+    'kLMMMMMMMLk',
+    'kLMMMMMMMLk',
+    'kMLMLLLMLMk',
+    'kMMLLLLLMMk',
+    'kMMLLLLLMMk',
+    'kMMLDLDLMMk',
+    '.kMLLMLLMk.',
+    '.kMMLMLMMk.',
+    '..kMMMMMk..',
+    '...kMMMk...',
+    '....kkk....',
+  ],
+};
+
 /** Owner value of a territory held by no faction. */
 export const NEUTRAL = -1;
 

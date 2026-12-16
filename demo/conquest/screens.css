@@ -240,22 +240,20 @@
   border-color: var(--faction);
   box-shadow: 0 0 0 2px var(--faction);
 }
-/* Map and panel */
+/* Map and panel: the map takes the content's whole width (up to 1200 px, twice its world), the
+   panel is one compact row under it. */
 #conquest[data-view='map'] {
-  max-width: 1240px;
-}
-#conquest .screen:has(.mapbox) {
-  grid-template-columns: minmax(0, 1fr) 260px;
-  align-items: start;
+  max-width: 1200px;
 }
 #conquest .mapbox {
   min-width: 0;
 }
 #conquest .panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 12px 16px;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--card);
@@ -265,7 +263,8 @@
   font-size: 22px;
 }
 #conquest .panel .held {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -273,10 +272,10 @@
 }
 #conquest .panel .held li {
   display: grid;
-  grid-template-columns: 24px 1fr auto;
+  grid-template-columns: 22px auto auto;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
+  padding: 6px 10px;
   border-left: 3px solid var(--faction);
   border-radius: 6px;
   background: var(--field);
@@ -285,7 +284,7 @@
   box-shadow: 0 0 0 1px var(--faction);
 }
 #conquest .panel .held canvas {
-  width: 22px;
+  width: 20px;
   image-rendering: pixelated;
 }
 #conquest .panel .held .none {
@@ -300,13 +299,13 @@
   color: var(--muted);
 }
 #conquest .panel .say {
-  min-height: 2.8em;
+  flex: 1 1 220px;
   color: var(--hot);
   font-weight: 700;
 }
 #conquest .panel button {
-  width: 100%;
-  padding: 10px 14px;
+  width: auto;
+  padding: 10px 18px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--field);
@@ -319,6 +318,9 @@
 }
 #conquest .panel button[hidden] {
   display: none;
+}
+#conquest .panel .confirm {
+  flex: 1 1 100%;
 }
 /* Briefing facts */
 #conquest dl.facts {
@@ -344,11 +346,12 @@
   font-weight: 800;
 }
 @media (max-width: 860px) {
-  #conquest .screen:has(.mapbox) {
-    grid-template-columns: minmax(0, 1fr);
-  }
   #conquest .factions,
   #conquest dl.facts {
     grid-template-columns: 1fr;
   }
+}
+/* The map gives the page up to 1200 px: 1232 with the page's side padding. */
+#menu:has(#conquest[data-view='map']:not([hidden])) {
+  max-width: 1232px;
 }

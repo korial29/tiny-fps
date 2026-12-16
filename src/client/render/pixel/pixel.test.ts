@@ -5,16 +5,24 @@ import { createRenderer } from '../../render';
 import { K, ROOM, hooks, resize, rig } from '../../renderer.moon.setup';
 import { FLOOR } from '../../beams/floor';
 import { FOV_DEG } from '../constants';
-import { BLOOM, BLOOM_GREY, BLOOM_STEPS, TRACE } from './data';
+import { setPixelSize } from '../../options/pixel';
+import { UPSCALE_FRAG } from './upscale';
+import { BLOOM, BLOOM_GREY, BLOOM_STEPS, TRACE, UPSCALE } from './data';
 
 describe('Renderer.pixel', () => {
   hooks();
   const named = (name: string) => rig.calls.filter(c => c[0] == name);
+  /** The last viewport, the scale-up pass's (upscale.ts), as [x0, y0, x1, y1] on the canvas. */
+  const scaled = () => {
+    const [, x, y, w, h] = named('viewport').at(-1) as number[];
+    return [x, y, x + w, y + h];
+  };
   const frame = (rd: ReturnType<typeof createRenderer>) =>
     rd.frame([1, 1.6, 1], 0, 0, [], new Map(), createEffects(), []);
-  /** A renderer on a 2x screen of 320 x 200 CSS pixels: a canvas of 640 x 400. */
+  /** A renderer on a 2x screen of 320 x 200 CSS pixels: a canvas of 640 x 400, at the Coarse grain (2 CSS pixels an art pixel). */
   const screen = () => {
     vi.stubGlobal('devicePixelRatio', 2);
+    setPixelSize(2);
     return createRenderer(rig.canvas, ROOM);
   };
 
@@ -38,23 +46,44 @@ describe('Renderer.pixel', () => {
       102,
     ]);
     expect(named('viewport')).toContainEqual(['viewport', 0, 0, 162, 102]);
-    // The MSAA resolve at the scene's size, then the picture scaled up last, nearest.
+    // The MSAA resolve at the scene's size, then the picture scaled up last by the pass (UPSCALE's way).
     const blits = named('blitFramebuffer');
-    expect(blits).toHaveLength(2);
+    expect(blits).toHaveLength(1);
     expect(blits[0].slice(1, 9)).toEqual([0, 0, 162, 102, 0, 0, 162, 102]);
     // Its margin of an art pixel (4 device pixels) past each edge of the canvas.
-    expect(blits[1].slice(1, 9)).toEqual([0, 0, 162, 102, -4, -4, 644, 404]);
-    expect(blits[1].slice(-2)).toEqual([K('COLOR_BUFFER_BIT'), K('NEAREST')]);
-    const up = rig.calls.indexOf(blits[1]);
-    expect(rig.calls[up - 1]).toEqual(['bindFramebuffer', K('DRAW_FRAMEBUFFER'), null]);
-    // The last post pass drew into the picture's target, not into the canvas.
-    const before = rig.calls.slice(0, up);
-    const last = before.map(c => c[0]).lastIndexOf('drawArrays');
-    const bound = before
-      .slice(0, last)
-      .filter(c => c[0] == 'bindFramebuffer' && c[1] == K('FRAMEBUFFER'))
-      .at(-1);
-    expect(bound?.[2]).not.toBeNull();
+    expect(scaled()).toEqual([-4, -4, 644, 404]);
+    expect(named('uniform1i').at(-1)?.[2]).toBe(UPSCALE);
+    const draws = rig.calls.flatMap((c, i) => (c[0] == 'drawArrays' ? [i] : []));
+    const at = (i: number) =>
+      rig.calls
+        .slice(0, i)
+        .filter(c => c[0] == 'bindFramebuffer' && c[1] == K('FRAMEBUFFER'))
+        .at(-1)?.[2];
+    // The pass draws into the canvas; the post pass before it into the picture's target.
+    expect(at(draws.at(-1)!)).toBeNull();
+    expect(at(draws.at(-2)!)).toBeTruthy();
+  });
+
+  it('rebuilds its targets at the new size when the grain changes', async () => {
+    const rd = screen();
+    await rd.pixel(true);
+    frame(rd);
+    setPixelSize(1);
+    rig.calls.length = 0;
+    frame(rd);
+    expect(named('renderbufferStorageMultisample')[0].slice(2)).toEqual([
+      0,
+      K('R11F_G11F_B10F'),
+      322,
+      202,
+    ]);
+    setPixelSize(2);
+  });
+
+  it('declares the uniforms of the pass', () => {
+    for (const u of ['S', 'Z', 'K', 'M']) {
+      expect(UPSCALE_FRAG).toMatch(new RegExp(`uniform \\w+ ${u};`));
+    }
   });
 
   it('follows the canvas as it is resized, an odd side rounded', async () => {
@@ -83,7 +112,7 @@ describe('Renderer.pixel', () => {
     rd.frame([1, 1.6, 1], look, 0, [], new Map(), createEffects(), []);
     // The view's centre falls 0.3 of a pixel to the left of the drawn one: the picture moves right
     // by as much, 1.2 of the 4 device pixels of an art pixel, rounded.
-    expect(named('blitFramebuffer')[1].slice(5, 9)).toEqual([-3, -4, 645, 404]);
+    expect(scaled()).toEqual([-3, -4, 645, 404]);
     // The HUD's marks keep the true view: straight ahead is the canvas's centre.
     const [x, y] = rd.project(1 - Math.sin(look) * 10, 1.6, 1 - Math.cos(look) * 10)!;
     expect(x).toBeCloseTo(0.5, 6);
@@ -127,7 +156,7 @@ describe('Renderer.pixel', () => {
       162,
       102,
     ]);
-    expect(named('blitFramebuffer')).toHaveLength(2);
+    expect(named('blitFramebuffer')).toHaveLength(1);
   });
 
   it('writes a G-buffer beside the colour and draws its lines before the scale-up', async () => {
@@ -166,7 +195,7 @@ describe('Renderer.pixel', () => {
     expect(named('framebufferTexture2D').map(c => c[2])).not.toContain(K('COLOR_ATTACHMENT1'));
     expect(named('drawBuffers')).toEqual([]);
     expect(named('shaderSource').some(c => String(c[2]).includes('o1'))).toBe(false);
-    expect(named('blitFramebuffer')).toHaveLength(2);
+    expect(named('blitFramebuffer')).toHaveLength(1);
   });
 
   it('keeps what glows a scene pixel wide at least while it is on, as the classic frame was off', async () => {

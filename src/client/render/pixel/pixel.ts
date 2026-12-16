@@ -13,9 +13,10 @@ import type { Marks } from './marks';
 import { BAND_NAMES, bands } from './bands';
 import { NAMES, twin } from './gbuffer';
 import { artSize, drawnSize } from './size';
+import { createUpscale } from './upscale';
 import { createTurn, shown as onCanvas } from './turn';
 import type { Turn } from './turn';
-import { BLOOM, BLOOM_GREY, BLOOM_STEPS, PUFF_STEPS, SMOKE_BODY, TRACE } from './data';
+import { BLOOM, BLOOM_GREY, BLOOM_STEPS, PUFF_STEPS, SMOKE_BODY, TRACE, UPSCALE } from './data';
 import type { Art } from '../types';
 
 /** The mode's effects (Targets.art, data.ts). */
@@ -82,6 +83,7 @@ const upscale = (
   turn: Turn,
 ): Resolve => {
   const edges = createEdges(gl);
+  const pass = createUpscale(gl);
   return (w, h, fx, under) => {
     T.plain(w, h, fx, under);
     // A classic picture's set (portrait() with the mode off) has no `out`: it drew into the canvas already.
@@ -92,11 +94,15 @@ const upscale = (
     }
     const shown = L?.to ?? out;
     if (shown) {
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, shown.f);
-      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
       const [x0, y0, x1, y1] =
         T.at ?? onCanvas(shown.w, shown.h, gl.drawingBufferWidth, gl.drawingBufferHeight, turn.off);
-      gl.blitFramebuffer(0, 0, shown.w, shown.h, x0, y0, x1, y1, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      if (UPSCALE && !T.at) {
+        pass(shown, [x0, y0, x1, y1], UPSCALE);
+      } else {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, shown.f);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+        gl.blitFramebuffer(0, 0, shown.w, shown.h, x0, y0, x1, y1, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
   };

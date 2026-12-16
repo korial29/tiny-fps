@@ -3,8 +3,17 @@
 /**
  * CSS pixels to an art pixel, along each side: 2, as the merged demo (demo/pixel.html, scale 2)
  * that the user chose the look on (2026-12-15). One art pixel is 4 device pixels on a 2x screen.
+ * The pictures' (portrait.ts: the cards, the lobby's character); the match's frame takes the
+ * Options tab's grain (options/pixel.ts pixelSize(), Coarse, this size, by default).
  */
 export const ART = 2;
+/**
+ * How the picture is blown up onto the canvas (upscale.ts): 0 the art pixels as squares (a
+ * nearest blit), 1 their borders smoothed, 2 their corners cut on the diagonals, 3 both. The
+ * user chose 2 on the comparison (2026-12-16): the stairs of the diagonals become slopes, the
+ * pixels stay square elsewhere; 1 and 3 only blurred them.
+ */
+export const UPSCALE = 2;
 
 /**
  * The outline: drawn on the near side of a depth step, where the neighbour stands more than

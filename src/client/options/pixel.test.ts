@@ -53,3 +53,31 @@ describe('the pixel-art switch', () => {
     expect(localStorage.getItem('tiny-fps:pixel')).toBeNull();
   });
 });
+
+describe("the pixel-art mode's grain", () => {
+  it('is Coarse by default, keeps its choice, ignores a size not offered and tells its watchers', async () => {
+    let m = await load();
+    expect(m.pixelSize()).toBe(2);
+    const seen: number[] = [];
+    m.onPixelSize(s => seen.push(s));
+    m.setPixelSize(0.75);
+    expect(m.pixelSize()).toBe(2);
+    m.setPixelSize(1.5);
+    expect(seen).toEqual([1.5]);
+    expect(localStorage.getItem('tiny-fps:pixel-size')).toBe('1.5');
+    m = await load();
+    expect(m.pixelSize()).toBe(1.5);
+  });
+
+  it('is forced for the visit by ?art=, over the kept choice', async () => {
+    localStorage.setItem('tiny-fps:pixel-size', '1.5');
+    vi.stubGlobal('location', { search: '?art=1' });
+    const m = await load();
+    expect(m.pixelSize()).toBe(1);
+  });
+
+  it('offers whole device pixels on a 2x screen only', async () => {
+    const m = await load();
+    expect(m.PIXEL_SIZES.every(([s]) => Number.isInteger(s * 2))).toBe(true);
+  });
+});

@@ -402,7 +402,10 @@ const LAZY = {
   // target's margin, the picture shifted by the rest; +292 B, 4,432 B measured locally over 4,140 B
   // on master, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of
   // 2026-12-10, 2026-12-16); before 4,352 B.
-  pixel: 4_864,
+  // 5,376 B: the corner-cut scale-up pass and the pixel size option (render/pixel/upscale.ts,
+  // size.ts; +441 B, 5,029 B measured locally over 4,588 B on master, room left for CI's 300 B;
+  // raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-16); before 4,864 B.
+  pixel: 5_376,
 };
 
 const imports = src => [

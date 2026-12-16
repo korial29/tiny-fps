@@ -1,6 +1,6 @@
 // The officer's escort (the user, 2026-12-16): from rank ESCORT_RANK (rank/data.ts) a human gets a
-// basic rank-1 marine bot of his team that follows him everywhere, in survival and in the
-// conquest's matches. Numbers only: escort/index.ts, bot/follow.ts and room/escort.ts read them.
+// basic rank-1 marine bot of his team that follows him everywhere, in the conquest's matches alone
+// (Rules.ranked). Numbers only: escort/index.ts, bot/follow.ts and room/escort.ts read them.
 
 /** The rank the escort plays at, whatever its owner's: the pistol alone, a marine's health. */
 export const ESCORT_LEVEL = 1;

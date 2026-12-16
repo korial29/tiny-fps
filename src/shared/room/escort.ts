@@ -1,6 +1,6 @@
 // The officers' escorts in and out of the room (the user, 2026-12-16; escort/). The bots fill()
 // brings fill the places the escorts leave: an escort is owed to each human of ESCORT_RANK or more
-// while the rules allow (escortsOn()), comes when its owner is here, goes when he goes or loses the
+// while the rules allow (escortsOn(): the conquest's matches), comes when its owner is here, goes when he goes or loses the
 // rank (checked at each fill() and each match's start), and never leaves to make room for anyone.
 import { escortName, owed } from '../escort';
 import { ESCORT_LEVEL } from '../escort/data';

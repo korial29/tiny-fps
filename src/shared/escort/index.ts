@@ -1,16 +1,17 @@
 // Who gets an escort and what it is called. The room brings it in and out (room/escort.ts), the
 // bot follows its owner (bot/follow.ts).
 import { ESCORT_RANK } from '../rank/data';
-import { isSurvival } from '../survival';
 import type { PlayerInfo, Rules } from '../types';
 import { OWNER_CHARS, SUFFIX } from './data';
 
-/** Whether the room's officers get an escort: Rules.escorts, on in survival when absent. */
-export const escortsOn = (rules: Pick<Rules, 'mode' | 'escorts'>): boolean =>
-  rules.escorts ?? isSurvival(rules);
+/**
+ * Whether the room's officers get an escort: in the conquest's matches alone, whatever their mode
+ * (Rules.ranked; the user, 2026-12-16: not in plain survival, capture the flag or deathmatch).
+ */
+export const escortsOn = (rules: Pick<Rules, 'ranked'>): boolean => !!rules.ranked;
 
 /** Whether this player is owed an escort in a room with these rules: a human of ESCORT_RANK or more. */
-export const owed = (rules: Pick<Rules, 'mode' | 'escorts'>, info: PlayerInfo): boolean =>
+export const owed = (rules: Pick<Rules, 'ranked'>, info: PlayerInfo): boolean =>
   escortsOn(rules) && !info.bot && (info.rank ?? 1) >= ESCORT_RANK;
 
 /** The escort's name, after its owner's: "Ludovic's escort". */

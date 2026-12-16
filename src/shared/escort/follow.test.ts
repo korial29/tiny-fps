@@ -1,5 +1,5 @@
 // The escort keeps up with its owner (bot/follow.ts): an officer run across Tranquility's survival
-// variant by a bot's pilot, stopping now and then as a player who fights, and his escort within reach
+// variant, in a conquest (ranked) match, by a bot's pilot, stopping now and then as a player who fights, and his escort within reach
 // of him most of the way.
 import { describe, expect, it } from 'vitest';
 import { TICK_HZ } from '../constants/core';
@@ -24,7 +24,13 @@ const REACH = 10;
 
 describe('the escort on the way', () => {
   it('keeps within 10 m of an officer who runs across the map most of the time, and catches up while he stands', () => {
-    const room = new Room({ mode: 'survival', map: 'tranquility', bots: 0, botSkill: 4 });
+    const room = new Room({
+      mode: 'survival',
+      map: 'tranquility',
+      bots: 0,
+      botSkill: 4,
+      ranked: true,
+    });
     const c = peer();
     room.connect(c);
     room.receive(c, JSON.stringify({ t: 'join', name: 'major', rank: ESCORT_RANK }));

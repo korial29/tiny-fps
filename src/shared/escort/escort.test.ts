@@ -26,17 +26,16 @@ const setup = (rules: Partial<Rules>, def = ARENA) => {
 };
 
 describe('the escort', () => {
-  it('is on in survival and where the rules ask, off in plain capture the flag and deathmatch', () => {
-    expect(escortsOn({ mode: 'survival' })).toBe(true);
+  it("is on in the conquest's ranked matches alone", () => {
     expect(escortsOn({})).toBe(false);
-    expect(escortsOn({ mode: 'deathmatch' })).toBe(false);
-    expect(escortsOn({ mode: 'ctf', escorts: true })).toBe(true);
+    expect(escortsOn({ ranked: false })).toBe(false);
+    expect(escortsOn({ ranked: true })).toBe(true);
     expect(escortName('Ludovic Dupont')).toBe("Ludovic's escort");
     expect(escortName('Bob')).toBe("Bob's escort");
   });
 
-  it('follows a survival officer of rank 8 as a rank-1 marine of his side, not one of rank 7', () => {
-    const { join, player, escorts } = setup({ mode: 'survival', bots: 0 });
+  it('follows an officer of rank 8 in a conquest survival as a rank-1 marine of his side, not one of rank 7', () => {
+    const { join, player, escorts } = setup({ mode: 'survival', bots: 0, ranked: true });
     join('cadet', ESCORT_RANK - 1);
     expect(escorts()).toHaveLength(0);
     const owner = player(join('major', ESCORT_RANK));
@@ -54,13 +53,13 @@ describe('the escort', () => {
     expect(e.state.rifle).toBe(-1);
   });
 
-  it('never comes in plain capture the flag or deathmatch, but does in a conquest match', () => {
-    for (const mode of ['ctf', 'deathmatch'] as const) {
+  it('never comes in plain survival, capture the flag or deathmatch, but does in a conquest one', () => {
+    for (const mode of ['survival', 'ctf', 'deathmatch'] as const) {
       const { join, escorts } = setup({ mode, bots: 4 });
       join('major', ESCORT_RANK);
       expect(escorts()).toHaveLength(0);
     }
-    const { room, join, player, escorts } = setup({ mode: 'ctf', bots: 4, escorts: true });
+    const { room, join, player, escorts } = setup({ mode: 'ctf', bots: 4, ranked: true });
     const owner = player(join('major', ESCORT_RANK));
     expect(escorts().map(e => e.info.team)).toEqual([owner.info.team]);
     // The room's four players and the escort on top.
@@ -68,7 +67,7 @@ describe('the escort', () => {
   });
 
   it('keeps its place when the room is full of bots, and leaves with its owner', () => {
-    const { room, join, escorts } = setup({ mode: 'ctf', bots: 6, maxPlayers: 6, escorts: true });
+    const { room, join, escorts } = setup({ mode: 'ctf', bots: 6, maxPlayers: 6, ranked: true });
     const c = join('major', ESCORT_RANK);
     expect(escorts()).toHaveLength(1);
     expect(room.players()).toHaveLength(6);
@@ -83,7 +82,7 @@ describe('the escort', () => {
   });
 
   it('does not hold survival alone: the match is lost when every person and ally is down', () => {
-    const { room, join, player, escorts } = setup({ mode: 'survival', bots: 0 });
+    const { room, join, player, escorts } = setup({ mode: 'survival', bots: 0, ranked: true });
     const owner = player(join('major', ESCORT_RANK));
     room.harm(owner, Infinity);
     expect(escorts()[0].state.down).toBe(0);

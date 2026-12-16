@@ -48,6 +48,7 @@ import { warmHunter } from '../src/client/soldier/hunter';
 import { MAPS, mapOf } from '../src/shared/maps';
 import { loadGenerators } from '../src/shared/gen/load';
 import { highlineOf } from '../src/shared/gen/highline';
+import { moonOf } from '../src/shared/gen/moon';
 import { build } from '../src/shared/world';
 import { park } from '../src/shared/rover/park';
 import { spawn, STILL } from '../src/shared/physics';
@@ -134,9 +135,11 @@ if (cfg.seed !== undefined) {
 const mapDef =
   cfg.palette !== undefined && cfg.seed !== undefined && mapKey === 'highline'
     ? highlineOf(cfg.seed, cfg.palette)!
-    : cfg.mode || cfg.seed !== undefined
-      ? mapOf(mapKey, cfg.mode, cfg.seed)
-      : MAPS[mapKey];
+    : cfg.palette !== undefined && cfg.seed !== undefined && mapKey === 'tranquility'
+      ? moonOf(cfg.seed, cfg.palette)!
+      : cfg.mode || cfg.seed !== undefined
+        ? mapOf(mapKey, cfg.mode, cfg.seed)
+        : MAPS[mapKey];
 const world = played ? withKit(yard, mapDef) : build(mapDef);
 const rd = createRenderer(canvas, world, await decor(world.def));
 if (cfg.pixel) {

@@ -93,7 +93,7 @@ describe('tinyFps, the match through the socket', () => {
   });
 
   it('joins, and shows the score, the clock and both flags at home from the first snapshot', () => {
-    expect(JSON.parse(sent[0] as string)).toEqual({ t: 'join', name: 'Ann' });
+    expect(JSON.parse(sent[0] as string)).toEqual({ t: 'join', name: 'Ann', rank: 1 });
     expect(q('nav').hidden).toBe(false);
     expect(q('nav').textContent).toContain('RED 0');
     expect(q('nav').textContent).toContain('8:00');

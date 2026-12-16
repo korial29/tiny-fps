@@ -1,7 +1,7 @@
 import { rankFrom } from './rank/ladder';
 import { INPUT_BURST, MAX_REWIND, RULES, SNAP_EVERY, TICK_HZ } from './constants/core';
 import { Ctf } from './ctf';
-import { DEATHMATCH_TIME, FRAG_LIMIT, isDeathmatch } from './deathmatch';
+import { DEATHMATCH_TIME, FRAG_LIMIT, isDeathmatch, sidearm } from './deathmatch';
 import { swing } from './doors';
 import { MAPS, mapKey, mapOf } from './maps';
 import { modeOf } from './mode';
@@ -19,11 +19,11 @@ import { drive } from './rover/drive';
 import { park } from './rover/park';
 import { skid } from './rover/geometry';
 import { Station } from './station';
-import { ROLE } from './kit';
+import { ROLE, kitOf } from './kit';
 import { SURVIVAL_TIME, WAVE_BREAK, humanRole, isSurvival } from './survival';
 import { NOBODY } from './types';
 import type { Conn, Every, PlayerState, Rover, Rules } from './types';
-import { build } from './world';
+import { build, platesOf } from './world';
 import type { World, WorldDef } from './world';
 import { TickStats } from './room/tickstats';
 import type { RoomStats } from './room/tickstats';
@@ -48,7 +48,7 @@ export { chosen } from './room/shared';
  * One game, transport-agnostic. The Node server and the local host tab both drive a Room: they
  * feed it connections and frames, the room answers through Conn.send.
  *
- * - A peer joins with { t: 'join', name, rank }: unique name (`Bob 2`), the smaller team (red on a tie)
+ * - A peer joins with { t: 'join', name }: unique name (`Bob 2`), the smaller team (red on a tie)
  *   and its colour, a spawn point of the team not taken by another player; 'full' beyond
  *   rules.maxPlayers. Everyone gets a fresh 'roster' on every join and leave. Teams are not
  *   rebalanced when someone leaves: the next join fills the smaller one.
@@ -181,11 +181,20 @@ export class Room {
       ...rules,
     };
     this.mapName = mapKey(this.rules.map);
-    this.world = build(def ?? mapOf(this.mapName, modeOf(this.rules.mode), this.rules.seed));
+    this.world = this.built(def ?? mapOf(this.mapName, modeOf(this.rules.mode), this.rules.seed));
     this.ctf = new Ctf(this.world, this.rules);
     this.gone = this.spots();
     this.fresh();
     this.guide();
+  }
+
+  /** The world of `def` for this room: a ranked room's (conquest) has no racks (World.ranked). */
+  built(def: WorldDef): World {
+    const world = build(def);
+    if (this.rules.ranked) {
+      world.ranked = true;
+    }
+    return world;
   }
 
   /** Every vehicle of the map parked afresh: whole, empty, on its spawn. */
@@ -203,8 +212,8 @@ export class Room {
       cells = [],
       vests = [],
       furies = [],
-      plates = [],
     } = this.world.def;
+    const plates = platesOf(this.world);
     return [...packs, ...ammo, ...cells, ...vests, ...furies, ...plates].map(() => 0);
   }
 
@@ -228,7 +237,7 @@ export class Room {
     this.world =
       map === this.mapName && world
         ? world
-        : build(mapOf(this.mapName, modeOf(this.rules.mode), this.rules.seed));
+        : this.built(mapOf(this.mapName, modeOf(this.rules.mode), this.rules.seed));
     this.ctf = new Ctf(this.world, this.rules);
     this.gone = this.spots();
     this.fresh();
@@ -245,7 +254,7 @@ export class Room {
   /** The next map's world and the bots' mesh of it, built ahead (Tranquility's mesh takes some 30 ms). */
   prepare(): void {
     if (this.next !== undefined) {
-      const world = build(mapOf(this.next, modeOf(this.rules.mode), this.rules.seed));
+      const world = this.built(mapOf(this.next, modeOf(this.rules.mode), this.rules.seed));
       if (isDeathmatch(this.rules)) {
         havensOf(world);
       }
@@ -286,10 +295,11 @@ export class Room {
       } else if (p && msg?.t === 'watch') {
         p.watch = typeof msg.id === 'number' ? msg.id : undefined;
       } else if (p && msg?.t === 'body') {
-        // The class is kept for a whole match (the user, 2026-12-16): a new one is taken on the end
-        // screen alone, and ignored while a match is on; the looks (body, tone, hair) change at
-        // any time. It changes at once, and the roster tells everyone; the next match's start puts
-        // everyone back at a spawn with the new class's weapons (restart()).
+        // It changes at once, and the roster tells everyone; the class is the next step's. In a
+        // ranked room (conquest) the class is kept for a whole match (the user, 2026-12-16): a new
+        // one is taken on the end screen alone, and ignored while a match is on; the looks (body,
+        // tone, hair) change at any time. The next match's start puts everyone back at a spawn
+        // with the new class's weapons (restart()).
         const { id, name, team, color } = p.info;
         let rank = p.info.rank;
         const pick = chosen(msg);
@@ -298,7 +308,7 @@ export class Room {
           if (msg.rank !== undefined) {
             rank = rankFrom(msg.rank);
           }
-        } else {
+        } else if (this.rules.ranked) {
           delete pick.role;
           if (p.info.role !== undefined) {
             pick.role = p.info.role;
@@ -309,6 +319,10 @@ export class Room {
           info.role = p.bot ? ROLE.XENO : humanRole(info.role);
         }
         if (JSON.stringify(info) !== JSON.stringify(p.info)) {
+          // The marine's pistol does not go over to another class as its own gun.
+          if (isDeathmatch(this.rules) && info.role !== p.info.role && !p.state.down) {
+            Object.assign(p.state, sidearm(info.team, kitOf(info.role, this.world.def)));
+          }
           p.info = info;
           this.roster();
         }

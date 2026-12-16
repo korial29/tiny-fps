@@ -189,7 +189,7 @@ describe('LANDFALL, a bot alone with the real physics', () => {
       done?: (p: PlayerState) => boolean;
     } = {},
   ) => {
-    // Armed, as a rank gives it.
+    // Armed: it has no rack to go by first.
     const armed = { ammo: 10, mag: 5, blade: true, rifle: 10, rail: 10, flak: 6 };
     const state: PlayerState = { ...spawn(id, world, 0, team), ...armed };
     if (o.from) {

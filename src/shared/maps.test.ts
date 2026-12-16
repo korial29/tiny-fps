@@ -6,10 +6,12 @@ import { inside } from './station';
 import { lairsOf } from './survival/lairs';
 
 describe('MAPS', () => {
-  it('lays no weapon rack on any map: the ranks give the weapons (the user, 2026-12-16)', () => {
+  it('gives every team of every map the six racks: gun, katana, rail, rifle, flak shotgun and rocket launcher', () => {
     for (const [key, def] of Object.entries(MAPS)) {
       for (const [t, team] of def.teams.entries()) {
-        expect(Object.keys(team).sort(), `${key}, team ${t}`).toEqual(['base', 'spawns']);
+        for (const rack of ['rack', 'blade', 'rail', 'rifle', 'flak', 'rocket'] as const) {
+          expect(team[rack], `${key}, team ${t}: ${rack}`).toBeDefined();
+        }
       }
     }
   });
@@ -36,7 +38,7 @@ describe('a map in a game mode', () => {
       b.min.every((c, i) => c >= hall[0][i] - 50) && b.max.every((c, i) => c <= hall[1][i] + 50);
     expect(MOON.brushes.some(within)).toBe(true);
     expect(MOON_SURVIVAL.brushes.some(within)).toBe(false);
-    // All else as it is: the rovers, the pads, the spawns.
+    // All else as it is: the rovers, the pads, the racks.
     expect(MOON_SURVIVAL.rovers).toBe(MOON.rovers);
     expect(MOON_SURVIVAL.teams).toBe(MOON.teams);
   });

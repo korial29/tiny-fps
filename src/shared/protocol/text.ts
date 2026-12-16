@@ -5,8 +5,8 @@ import type { Choice, PlayerInfo } from '../types';
 /**
  * join: the first frame of a peer, with what he picked on the title screen (Choice: the body, BODY,
  * the man without it; the skin, the haircut, the class). map: the host picks the map of the next
- * match (MAPS key). body: a joined player changes his choice, between two matches only
- * (the room ignores it while a match is on: the character is kept for the match).
+ * match (MAPS key). body: a joined player changes his choice, at once; in a ranked room
+ * (Rules.ranked, conquest) between two matches only: the room keeps the class for the match.
  */
 export type ClientText =
   /** `rank`: the player's rank (rank/data.ts), 1 to RANK_MAX; absent or invalid reads 1. */
@@ -65,6 +65,11 @@ export type ServerText =
       seed?: number;
       /** The game played (Rules.mode); absent, capture the flag. */
       mode?: GameMode;
+      /**
+       * The room plays conquest's progression (Rules.ranked): rank kits, no racks. The predictor
+       * builds the host's kit and world from it; absent, an unranked room.
+       */
+      ranked?: true;
       /** Survival's wave, from 1; 0 before the first. */
       wave?: number;
       /** Deathmatch: the frags of each player, by id, sent afresh at each new match. */

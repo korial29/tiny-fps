@@ -22,12 +22,12 @@ const EAST = -Math.PI / 2;
 /** How far east of the shooter the foe stands. */
 const FAR = 12;
 
-/** A slab at y = 1, the spawns far from the duel at its middle. */
+/** A slab at y = 1, the racks and spawns far from the duel at its middle. */
 const ARENA: WorldDef = {
   brushes: [{ min: [-100, -5, -100], max: [100, 1, 100], top: TEX.TILE, side: TEX.BRICK }],
   teams: [
-    { ...duo([[0, 1, 0, EAST]])[0], base: [-60, 1, 4] },
-    { ...duo([[40, 1, 0, EAST]])[1], base: [60, 1, 4] },
+    { ...duo([[0, 1, 0, EAST]])[0], base: [-60, 1, 4], rack: [-20, 1, 40] },
+    { ...duo([[40, 1, 0, EAST]])[1], base: [60, 1, 4], rack: [60, 1, 40] },
   ],
   floor: -20,
   sun: { dir: [0, 1, 0], color: [1, 1, 1] },

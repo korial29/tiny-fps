@@ -188,9 +188,9 @@ describe('LANDFALL, the water', () => {
     }
   });
 
-  it('keeps everything a runner is given above the water: the spawns, the bases and the packs', () => {
+  it('keeps everything a runner is given above the water: the spawns, the bases, the racks and the packs', () => {
     const all = [
-      ...teams.flatMap(t => [t.base, ...t.spawns]),
+      ...teams.flatMap(t => [t.base, t.rack!, t.blade!, t.rifle!, t.rail!, ...t.spawns]),
       ...BEACH.packs!,
       ...BEACH.ammo!,
       ...BEACH.cells!,

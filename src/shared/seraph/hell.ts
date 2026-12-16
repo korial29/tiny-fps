@@ -59,18 +59,18 @@ export const ISLETS = {
   /** 3 m past the ember and 0.5 m over it: a sprint jump. Armour. */
   anvil: islet(57.5, 136.5, 4, -5),
   /**
-   * 5 m west of the anchor and 0.5 m under it: a sprint jump and a second jump. A super armour
-   * (the user, 2026-12-16: the flak shotgun's rack until the ranks).
+   * 5 m west of the anchor and 0.5 m under it: a sprint jump and a second jump. The flak shotgun's rack; in a
+   * ranked room (conquest) a super armour (WorldDef.rankPlates).
    */
   forge: islet(17, 146, 4, -6.5),
 };
 
 /** What the islets carry, red's: points on their tops. */
-export const HELL: { packs: Vec3[]; ammo: Vec3[]; vests: Vec3[]; plates: Vec3[] } = {
+export const HELL: { packs: Vec3[]; ammo: Vec3[]; vests: Vec3[]; flak: Vec3 } = {
   packs: [on(ISLETS.ember), on(ISLETS.brand)],
   ammo: [on(ISLETS.cinder)],
   vests: [on(ISLETS.anvil)],
-  plates: [on(ISLETS.forge)],
+  flak: on(ISLETS.forge),
 };
 
 /** Hell's pieces, in the order they are written. */

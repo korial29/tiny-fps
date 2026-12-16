@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import * as lines from '../../test/lines';
-import { problems } from '../../test/pickups';
+import { problems, takes } from '../../test/pickups';
 import { EAST, NORTH, SOUTH, Sim } from '../../test/pilot';
+import { FLAK_MAX } from './flak/constants';
 import { PLAYER_R, RUN_SPEED } from './constants/core';
+import { RACK_R } from './constants/guns';
 import { ROOFTOPS } from './map';
 import { spawn } from './physics';
 import { EV, KEY, MODE } from './types';
@@ -12,15 +14,47 @@ import { world } from '../../test/map';
 
 const { teams } = ROOFTOPS;
 
-describe('ROOFTOPS, packs', () => {
-  it('stands each pack on a top clear of brushes, off the flag bases', () => {
+describe('ROOFTOPS, racks and packs', () => {
+  it('stands each rack and pack on a top clear of brushes, off the flag bases', () => {
     expect(problems(ROOFTOPS)).toEqual([]);
   });
 
-  it('has a few health packs on the roofs between the spawn roofs', () => {
+  it('has a rack on each spawn roof and a few health packs on the roofs between', () => {
+    expect(teams.map(t => t.rack)).toEqual([
+      [11, 10, 69],
+      [17, 12.4, -1.2],
+    ]);
     expect(ROOFTOPS.packs).toHaveLength(3);
     expect(ROOFTOPS.ammo).toHaveLength(3);
     expect(ROOFTOPS.cells).toHaveLength(3);
+  });
+
+  it('has a katana rack 2.5 m from each gun rack, on its roof, outside its circle and the spawns’', () => {
+    expect(teams.map(t => t.blade)).toEqual([
+      [13.5, 10, 69],
+      [14.5, 12.4, -1.2],
+    ]);
+    for (const { rack, blade, spawns } of teams) {
+      expect(Math.hypot(blade![0] - rack![0], blade![2] - rack![2])).toBeCloseTo(2.5, 6);
+      expect(blade![1]).toBe(rack![1]);
+      for (const [x, y, z] of spawns) {
+        expect(y === blade![1] && Math.hypot(x - blade![0], z - blade![2]) < RACK_R).toBe(false);
+      }
+    }
+  });
+
+  it('has a flak rack 2.5 m further along the row of racks, clear of the spawns, where a marine stands and takes it', () => {
+    expect(teams.map(t => t.flak)).toEqual([
+      [21, 10, 69],
+      [7, 12.4, -1.2],
+    ]);
+    for (const { rifle, flak, spawns } of teams) {
+      expect(Math.hypot(flak![0] - rifle![0], flak![2] - rifle![2])).toBeCloseTo(2.5, 6);
+      for (const [x, y, z] of spawns) {
+        expect(y === flak![1] && Math.hypot(x - flak![0], z - flak![2]) < RACK_R).toBe(false);
+      }
+      expect(takes(ROOFTOPS, flak!)).toBe(FLAK_MAX);
+    }
   });
 });
 

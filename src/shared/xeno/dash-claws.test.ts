@@ -5,9 +5,7 @@ import { DASH_COOLDOWN, DASH_SPEED } from '../constants/movement';
 import { HEAVY_MAX, HEAVY_TAP } from '../constants/blade';
 import { swingOf } from '../blade';
 import { STRIKE, step } from '../gun';
-import { ROLE, kitOf } from '../kit';
 import { ROOFTOPS } from '../map';
-import { spawn } from '../physics';
 import { decodeSnapshot } from '../protocol/decode';
 import { encodeSnapshot } from '../protocol/encode';
 import { pouncing } from '../tackle';
@@ -230,19 +228,16 @@ describe('the claws and the tail', () => {
     }
   });
 
-  it('gets nothing from any rank: his claws alone', () => {
+  it('takes nothing from the racks', () => {
+    const { rack, blade, rifle } = ROOFTOPS.teams[0];
     const w = build(ROOFTOPS);
-    for (let rank = 1; rank <= 10; rank++) {
-      const p = spawn(0, w, 0, 0, kitOf(ROLE.XENO, ROOFTOPS, rank));
-      expect([p.ammo, p.blade, p.rifle, p.rail, p.flak, p.rockets, p.side]).toEqual([
-        -1,
-        false,
-        -1,
-        -1,
-        -1,
-        -1,
-        -1,
-      ]);
+    for (const r of [rack!, blade!, rifle!]) {
+      const p = at(r[0], r[1], { z: r[2] });
+      step(p, { seq: 0, keys: 0, yaw: 0, pitch: 0 }, w, 0, true, [], XENO);
+      expect([p.ammo, p.blade, p.rifle]).toEqual([-1, false, -1]);
     }
+    const m = at(rack![0], rack![1], { z: rack![2] });
+    step(m, { seq: 0, keys: 0, yaw: 0, pitch: 0 }, w, 0, true, [], MARINE);
+    expect(m.ammo).toBeGreaterThan(0);
   });
 });

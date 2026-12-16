@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { GUN, SWORD, match, swing } from '../../../test/weapon';
 import { cutOf } from '../blade';
 import { CUTS } from '../constants/blade';
-import { AMMO_MAX, DOWN_TICKS } from '../constants/guns';
+import { DOWN_TICKS } from '../constants/guns';
 import { END_SCREEN, SNAP_EVERY, TICK_HZ, PLAYER_H } from '../constants/core';
 import { HP_MAX } from '../constants/health';
 import { felled } from '../gun';
 import { CUT, FALL, KEY, LIMB } from '../types';
 
-const { FORWARD, LEFT, RIGHT } = KEY;
+const { FORWARD, LEFT, RIGHT, BLADE } = KEY;
 
 describe('a cut, down', () => {
   it('goes down on the cut that takes the last hp: 2 from 2, 3 from 3, and not 2 from 3', () => {
@@ -55,15 +55,9 @@ describe('a cut, down', () => {
     expect(m.state(m.bob).zap).toBe(false);
     m.cut(m.cy, CUTS[CUT.THRUST].ticks, FORWARD);
     expect(m.state(m.cy).hits).toBe(1);
-    // He is back at a spawn with his rank-1 pistol (rank/) and no katana.
+    // He is back at a spawn with neither weapon.
     m.hold(m.bob, DOWN_TICKS, 0);
-    expect(m.state(m.bob)).toMatchObject({
-      down: 0,
-      hp: HP_MAX,
-      ammo: AMMO_MAX,
-      blade: false,
-      swing: 0,
-    });
+    expect(m.state(m.bob)).toMatchObject({ down: 0, hp: HP_MAX, ammo: -1, blade: false, swing: 0 });
   });
 
   it('loses the katana to a laser too', () => {
@@ -209,11 +203,45 @@ describe('a cut as the cutter saw it', () => {
   });
 });
 
-describe('the katana and a new match', () => {
-  it('is taken by a new match with the rest', () => {
+describe('the katana rack through the room', () => {
+  it('gives the katana at a rack to either team, and shows it in the snapshot', () => {
+    const m = match();
+    m.put(m.cy, -20, 43);
+    m.put(m.bob, -20, 43);
+    m.hold(m.cy, 1, 0);
+    m.hold(m.bob, 1, 0);
+    expect([m.state(m.cy).blade, m.state(m.bob).blade]).toEqual([true, true]);
+    // No gun, so it is in hand.
+    expect([m.state(m.cy).wield, m.state(m.bob).wield]).toEqual([true, true]);
+    m.ticks(SNAP_EVERY);
+    expect(m.snap(m.ann).players.find(p => p.id === 2)).toMatchObject({ blade: true, wield: true });
+    // Down, he has none and takes none.
+    m.put(m.ann, -20, 43, { hp: 0, down: 20 });
+    m.hold(m.ann, 1, 0);
+    expect(m.state(m.ann).blade).toBe(false);
+  });
+
+  it('is kept on the move, and a player with the gun swaps with BLADE', () => {
+    const m = match();
+    m.put(m.cy, -20, 43, GUN);
+    m.hold(m.cy, 1, 0);
+    expect([m.state(m.cy).blade, m.state(m.cy).wield]).toEqual([true, false]);
+    m.hold(m.cy, 1, BLADE);
+    expect(m.state(m.cy).wield).toBe(true);
+    // Far from the rack, the gun is the one that fires with BLADE let go.
+    m.state(m.cy).x = 0;
+    m.state(m.cy).z = 0;
+    m.taps(m.cy, 20, FORWARD);
+    expect([m.state(m.cy).blade, m.state(m.cy).shots]).toEqual([true, 10]);
+  });
+
+  it('is not taken while the end screen shows, and a new match takes it with the rest', () => {
     const m = match({ timeLimit: 1 });
     m.put(m.cy, 0, 0, { ...SWORD, swing: 10, wield: true });
+    m.put(m.ann, -20, 43);
     m.ticks(TICK_HZ + 1);
+    m.hold(m.ann, 3, 0);
+    expect(m.state(m.ann).blade).toBe(false);
     m.ticks(TICK_HZ + END_SCREEN * TICK_HZ + 2);
     expect(m.state(m.cy)).toMatchObject({ blade: false, wield: false, swing: 0 });
   });

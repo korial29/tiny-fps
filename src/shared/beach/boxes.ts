@@ -68,7 +68,7 @@ export const lay = (
   const [hi, lo] = under(x0, z0, x1, z1);
   return part(kind, box(x0, lo - 0.5, z0, x1, Math.round((hi + h) * 32) / 32, z1, tex, tint));
 };
-/** The middle of a piece's top: where a pack stands on it. */
+/** The middle of a piece's top: where a pack or a rack stands on it. */
 export const on = (b: Brush): Vec3 => [
   (b.min[0] + b.max[0]) / 2,
   b.max[1],

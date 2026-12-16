@@ -3,9 +3,9 @@ import { TACKLE_COOLDOWN } from '../constants/movement';
 import { Bot } from '../bot';
 import { freeTeam, isDeathmatch, playerColor } from '../deathmatch';
 import { ROLE, kitOf } from '../kit';
+import type { Kit } from '../kit';
 import { botRank, rankFrom } from '../rank/ladder';
 import { SKILL } from '../bot/constants';
-import type { Kit } from '../kit';
 import { shut } from '../doors';
 import { spawn } from '../physics';
 import type { ServerText } from '../protocol/text';
@@ -130,7 +130,7 @@ export const flowing = {
       choice.role = team === XENOS ? ROLE.XENO : humanRole(choice.role);
     }
     // A person's rank is his profile's, sent with the join; a bot's comes from its skill, an
-    // escort's is given (ESCORT_LEVEL).
+    // escort's is given (ESCORT_LEVEL). Only a ranked room (conquest) arms and heals by it.
     const rank =
       bot && picked.rank === undefined
         ? botRank(this.rules.botSkill ?? SKILL)
@@ -161,7 +161,7 @@ export const flowing = {
           id,
           team,
           players.map(p => p.state),
-          kitOf(choice.role, this.world.def, rank),
+          kitOf(choice.role, this.world.def, this.rules.ranked ? rank : undefined),
         ),
         // A survival xenomorph comes in at a lair, far from the humans (room/waves.ts).
         ...(survival && team === XENOS ? this.lair(id) : {}),
@@ -211,6 +211,7 @@ export const flowing = {
           host: this.host()?.info.id,
           next: this.next,
           ...(this.rules.seed !== undefined ? { seed: this.rules.seed } : {}),
+          ...(this.rules.ranked ? { ranked: true as const } : {}),
           ...(isSurvival(this.rules) ? { mode: 'survival' as const, wave: this.wave } : {}),
           ...(isDeathmatch(this.rules) ? { mode: 'deathmatch' as const, frags } : {}),
         } satisfies ServerText),

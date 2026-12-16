@@ -64,9 +64,9 @@ describe('MOON, the small relief', () => {
     expect(floor.every(n => n[2] >= 0)).toBe(true);
   });
 
-  it('keeps a level patch where the game needs one: 1.5 m round every spawn, flag base and pack as it is walked on, the bases, the strips of the measured jumps', () => {
+  it('keeps a level patch where the game needs one: 1.5 m round every spawn, flag base, rack and pack as it is walked on, the bases, the strips of the measured jumps', () => {
     const points = [
-      ...teams.flatMap(t => [t.base, ...t.spawns]),
+      ...teams.flatMap(t => [t.base, ...t.spawns, t.rack!, t.blade!, t.rail!, t.rifle!, t.flak!]),
       ...MOON.packs!,
       ...MOON.ammo!,
       ...MOON.cells!,

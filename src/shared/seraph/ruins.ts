@@ -18,7 +18,7 @@ export const COURSE = [0.7, 0.5];
 
 /**
  * The walls' lines, red's: the back's inner face on the perch's back edge, the sides' on the rim's
- * fill 0.7 m short of the perch's (2.3 m clear of the nearest spawn).
+ * fill 0.7 m short of the perch's (2.3 m clear of the nearest spawn, 3.2 m of the rail gun's rack).
  */
 export const WALLS = {
   back: { x: [PERCH.x[0] - 2.5, PERCH.x[1] + 2.5], z: [PERCH.z[1], PERCH.z[1] + THICK] },

@@ -57,6 +57,18 @@ export interface TeamDef {
   base: Vec3;
   /** Where its players start, and come back to after a fall. */
   spawns: Spawn[];
+  /** The gun rack near the spawns, a point on a top: walking within RACK_R gives the gun with AMMO_MAX shots. */
+  rack?: Vec3;
+  /** The katana rack, a point on a top: walking within RACK_R gives the katana. */
+  blade?: Vec3;
+  /** The rail gun rack: walking within RACK_R gives the rail gun with RAIL_MAX shots. */
+  rail?: Vec3;
+  /** The laser rifle rack: walking within RACK_R gives the rifle with RIFLE_MAX rounds. */
+  rifle?: Vec3;
+  /** The flak shotgun rack: walking within RACK_R gives the flak shotgun with FLAK_MAX shells. */
+  flak?: Vec3;
+  /** The rocket launcher's rack: walking within RACK_R gives it with ROCKET_MAX rockets. */
+  rocket?: Vec3;
 }
 
 /** A sliding door (doors.ts): the box its two panels fill when shut, in a doorway of the brushes. */
@@ -82,7 +94,7 @@ export interface WorldDef {
   water?: number;
   /** Health packs, points on tops (with the ammo packs and the rail cells at most PACK_BITS): walking within PACK_R gives PACK_HP, then it is gone PACK_BACK seconds. */
   packs?: Vec3[];
-  /** Ammo packs, points on tops (with the health packs and the rail cells at most PACK_BITS): within PACK_R a player with a weapon of his rank short takes them all full (rank/refill()), then it is gone AMMO_BACK seconds. */
+  /** Ammo packs, points on tops (with the health packs and the rail cells at most PACK_BITS): within PACK_R a player with the gun and fewer than AMMO_MAX shots takes AMMO_PACK, then it is gone AMMO_BACK seconds. */
   ammo?: Vec3[];
   /** Rail cells, points on tops (with the health and ammo packs at most PACK_BITS): within PACK_R a player with the rail gun and less than RAIL_MAX of lightning takes RAIL_CELL, then it is gone PACK_BACK seconds. */
   cells?: Vec3[];
@@ -92,6 +104,12 @@ export interface WorldDef {
   furies?: Vec3[];
   /** Super armours (with the packs at most PACK_BITS), one a map as the double damage: within PACK_R a player of a class with armour, short of SUPER_ARMOR, is filled to it, then it is gone BOON_BACK seconds. */
   plates?: Vec3[];
+  /**
+   * Super armours a ranked room (World.ranked, conquest) lays too, after `plates` (with the packs at
+   * most PACK_BITS): where a rack gave a weapon the rank gives there (Seraphfall's forge islets, the
+   * user, 2026-12-16). Absent: none.
+   */
+  rankPlates?: Vec3[];
   /** Unit direction toward the sun, and its colour (linear RGB, may exceed 1). */
   sun: { dir: Vec3; color: Vec3 };
   /** Sky colours at the zenith and the horizon, linear RGB. */
@@ -160,6 +178,12 @@ export interface World {
    * ray() stops at a door less than half open, a body never does.
    */
   doors?: { open: number; wait: number }[];
+  /**
+   * A ranked room's world (Rules.ranked, conquest; the user, 2026-12-16): the rank gives the
+   * weapons, so no rack is drawn, taken or sought by a bot, and WorldDef.rankPlates are laid.
+   * Absent: every other room's, racks and all.
+   */
+  ranked?: boolean;
 }
 
 /** Metres per grid cell: about the size of the player's reach, so a query touches 1 to 4 cells. */
@@ -188,6 +212,15 @@ export const tints = (def: Pick<WorldDef, 'brushes' | 'tints'>): Vec3[] => [
     ...def.brushes.flatMap(({ tint }): [string, Vec3][] => (tint ? [[`${tint}`, tint]] : [])),
   ]).values(),
 ];
+
+/** The super armours `w` lays: the map's, and in a ranked room its rankPlates after them. */
+export const platesOf = (w: World): Vec3[] => [
+  ...(w.def.plates ?? []),
+  ...((w.ranked && w.def.rankPlates) || []),
+];
+
+/** The teams' racks of `w`, as TeamDef has them: none in a ranked room. */
+export const racksOf = (w: World): readonly TeamDef[] => (w.ranked ? [] : w.def.teams);
 
 export const build = (def: WorldDef, cell = CELL): World => {
   const grid = new Map<number, number[]>();

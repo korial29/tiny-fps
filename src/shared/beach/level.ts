@@ -7,6 +7,7 @@ import { FOREST_SOLID } from './forest';
 import { box, both, flip, flipPoint, ghost, on, pieceOf, type Part, type Piece } from './boxes';
 import {
   BOGIE,
+  BLADES,
   CAMP_PIECES,
   CONTAINER,
   DAIS,
@@ -14,10 +15,15 @@ import {
   FALLEN,
   FIRES,
   FLAME,
+  FLAKS,
   FLOATS,
   GEAR,
+  GUNS,
   LAST,
   PANEL,
+  RAILS,
+  RIFLES,
+  ROCKETS,
   SCRAP,
   shelter,
 } from './camp';
@@ -31,7 +37,7 @@ import { BACK, centre, GAPS, LINE } from './wreck';
 
 const [BUNKER_BRUSHES, BUNKER_DEF] = bunker();
 
-/** Red's wing, and the tarpaulins over the camp (where its weapon racks stood until the ranks, 2026-12-16). */
+/** Red's wing, and the tarpaulins over the camp's racks. */
 const WING = wing();
 const SHELTERS = [...shelter(49, 221), ...shelter(71, 221)];
 const brushOf = (p: Part) => p.brush;
@@ -88,7 +94,7 @@ export const LAYOUT = {
 };
 
 // ---------------------------------------------------------------------------------------------
-// Spawns, packs.
+// Spawns, racks, packs.
 
 /** Eight, behind the hearth, facing the other camp. */
 const SPAWNS: Spawn[] = [46, 54, 62, 70].flatMap((x): Spawn[] => [
@@ -101,6 +107,12 @@ const team = (red: boolean) => {
   return {
     base: side(on(DAIS.brush)),
     spawns: red ? SPAWNS : SPAWNS.map(([x, y, z]): Spawn => [x, y, ZED - z, Math.PI]),
+    rack: side(GUNS),
+    blade: side(BLADES),
+    rifle: side(RIFLES),
+    rail: side(RAILS),
+    flak: side(FLAKS),
+    rocket: side(ROCKETS),
   };
 };
 /** Where red's buggy is parked, x and z: by the camp's east crate, inside the level sand (FLATS). */

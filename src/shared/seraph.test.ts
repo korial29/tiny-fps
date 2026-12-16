@@ -11,8 +11,6 @@ import { navOf, path } from './nav';
 import { move, spawn } from './physics';
 import { fills, LINE_FILLS } from './seraph/fill';
 import { WALLS } from './seraph/ruins';
-import { flipPoint, on } from './seraph/boxes';
-import { ISLETS } from './seraph/hell';
 import { KEY as MAP_KEY, LAYOUT, LEVEL, MID, RIVER, SERAPH, WING, ZED } from './seraph';
 import { TEX } from './types';
 import { build } from './world';
@@ -234,20 +232,15 @@ describe('SERAPHFALL, symmetry', () => {
     ).toBe(WING.tip);
   });
 
-  it('mirrors the bases, the spawns, the packs and the fires, the blue spawns facing back', () => {
+  it('mirrors the bases, the spawns, the racks, the packs and the fires, the blue spawns facing back', () => {
     const [r, b] = teams;
-    expect(b.base).toEqual(flipped(r.base));
+    for (const k of ['base', 'rack', 'blade', 'rifle', 'rail', 'rocket', 'flak'] as const) {
+      expect(b[k]).toEqual(flipped(r[k]!));
+    }
     expect(b.spawns).toEqual(r.spawns.map(([x, y, z]) => [x, y, ZED - z, Math.PI]));
     expect(r.spawns.every(s => s[3] === 0 && s[2] > r.base[2])).toBe(true);
     const key = (p: number[]) => p.slice(0, 3).join();
-    for (const l of [
-      SERAPH.packs,
-      SERAPH.ammo,
-      SERAPH.cells,
-      SERAPH.vests,
-      SERAPH.fires,
-      SERAPH.plates!.slice(1),
-    ]) {
+    for (const l of [SERAPH.packs, SERAPH.ammo, SERAPH.cells, SERAPH.vests, SERAPH.fires]) {
       const keys = new Set(l!.map(key));
       expect(l!.every(p => keys.has(key(flipped(p))))).toBe(true);
     }
@@ -308,17 +301,12 @@ describe('SERAPHFALL, camps and pickups', () => {
     }
   });
 
-  it('has packs that stand right, the power-ups on the Halo and the guard, the fires on the low route', () => {
+  it('has racks and packs that stand right, the power-ups on the Halo and the guard, the fires on the low route', () => {
     expect(problems(SERAPH)).toEqual([]);
     const all = ['packs', 'ammo', 'cells', 'vests', 'furies', 'plates'] as const;
     expect(all.flatMap(k => SERAPH[k]!).length).toBeLessThanOrEqual(PACK_BITS);
     expect(SERAPH.furies).toEqual([[expect.any(Number), LEVEL.halo, MID]]);
-    // The guard's super armour, then one on each forge islet (the user, 2026-12-16).
-    expect(SERAPH.plates).toEqual([
-      [expect.any(Number), LEVEL.low, MID],
-      on(ISLETS.forge),
-      flipPoint(on(ISLETS.forge)),
-    ]);
+    expect(SERAPH.plates).toEqual([[expect.any(Number), LEVEL.low, MID]]);
     for (const p of [...SERAPH.furies!, ...SERAPH.plates!]) {
       expect(
         solid.some(

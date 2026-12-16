@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FORWARD, JUMP, FIRE, hit, go, tap, taps, armed } from '../../../test/gun';
+import { FORWARD, JUMP, FIRE, racked, hit, go, tap, taps, armed } from '../../../test/gun';
 import { EAST, at, yard } from '../../../test/yard';
 import {
   AMMO_MAX,
@@ -307,5 +307,11 @@ describe('the magazines', () => {
     hit(p, RAIL);
     expect(p.heat).toBe(40 - HEAT_COOL);
     expect(p.hot).toBe(false);
+  });
+
+  it('fills the battery at the rack', () => {
+    const p = Object.assign(at(5, 0, EAST).p, { ammo: -1 });
+    go(p, 0, EAST, 0, racked);
+    expect([p.ammo, p.mag]).toEqual([AMMO_MAX, GUN_MAG]);
   });
 });

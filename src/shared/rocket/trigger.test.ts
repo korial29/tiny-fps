@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { AMMO_MAX } from '../constants/guns';
-import { KITS, ROLE, kitOf } from '../kit';
+import { KITS, ROLE } from '../kit';
 import { STRIKE, step } from '../gun';
-import { ROOFTOPS } from '../map';
+import { HIGHLINE, ROOFTOPS } from '../map';
+import { MOON } from '../moon';
 import { STILL, spawn } from '../physics';
 import { onWire } from '../protocol/input';
 import { decodeSnapshot } from '../protocol/decode';
 import { encodeSnapshot } from '../protocol/encode';
 import { SNAP_PLAYER } from '../protocol/constants';
+import { BEACH } from '../beach/level';
+import { SERAPH } from '../seraph/level';
 import { KEY } from '../types';
 import type { PlayerState } from '../types';
 import { build } from '../world';
@@ -40,13 +43,19 @@ describe('the rocket launcher in hand', () => {
     expect(hands(BLADE | RAIL | RIFLE)).toEqual([true, false, false, false, false]);
   });
 
-  it('comes with rank 7 to the marine and the astronaut alone', () => {
-    for (const role of Object.values(ROLE)) {
-      const def = { helmets: role === ROLE.ASTRONAUT };
-      const p = spawn(1, world, 0, 0, kitOf(role, def, 7));
-      const takes = role === ROLE.MARINE || role === ROLE.ASTRONAUT;
-      expect(p.rockets, `role ${role}`).toBe(takes ? ROCKET_MAX : -1);
-      expect(spawn(1, world, 0, 0, kitOf(role, def, 6)).rockets, `role ${role}`).toBe(-1);
+  it('is taken at its rack on every map, by the marine and the astronaut alone', () => {
+    for (const def of [ROOFTOPS, HIGHLINE, MOON, BEACH, SERAPH]) {
+      const w = build(def);
+      for (const [x, y, z] of def.teams.map(t => t.rocket!)) {
+        for (const role of Object.values(ROLE)) {
+          const p = Object.assign(spawn(1, w, 0, 0), STILL, { x, y, z });
+          step(p, onWire({ seq: 0, keys: ROCKET, yaw: 0, pitch: 0 }), w, 0, true, [], KITS[role]);
+          const takes = role === ROLE.MARINE || role === ROLE.ASTRONAUT;
+          expect([p.rockets, p.rocketed, p.inRocket], `${def.name} ${role}`).toEqual(
+            takes ? [ROCKET_MAX, true, true] : [-1, false, true],
+          );
+        }
+      }
     }
   });
 });
@@ -141,7 +150,7 @@ describe('the wire', () => {
         loading: ROCKET_LOAD,
         rocketed: true,
       },
-      { rockets: 1, tubes: 1, volley: 1, flak: 3, shells: 2, flaked: true },
+      { rockets: 1, tubes: 1, volley: 1, inRocket: true, flak: 3, shells: 2, flaked: true },
     ]) {
       const p = player(3, over);
       const home = { state: 0, by: 0, x: 0, y: 0, z: 0, left: 0 };

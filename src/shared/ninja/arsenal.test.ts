@@ -4,7 +4,7 @@ import { CHARGE_TAP, CHARGE_TICKS, NADE, NADE_SPEED } from '../constants/guns';
 import { HP_MAX } from '../constants/health';
 import { RUN_SPEED, TICK_HZ } from '../constants/core';
 import { STRIKE, step } from '../gun';
-import { KITS, ROLE, kitOf } from '../kit';
+import { KITS, ROLE } from '../kit';
 import { STILL, move, spawn } from '../physics';
 import { launch, lob } from '../plasma';
 import type { Flying } from '../plasma';
@@ -44,13 +44,17 @@ const { FIRE, SPECIAL, RAIL, RIFLE, FISTS, FORWARD } = KEY;
 /** Facing +x (east): yaw zero faces -z, and a quarter turn to the right is -π/2. */
 const EAST = -Math.PI / 2;
 
-/** A slab at y = 1, the two teams' spawns apart. */
+/** A slab at y = 1 with the first team's four racks side by side, the spawns far from them. */
 const ARENA: WorldDef = {
   brushes: [{ min: [-100, -5, -100], max: [100, 1, 100], top: TEX.TILE, side: TEX.BRICK }],
   teams: [
     {
       ...duo([[0, 1, 0, EAST]])[0],
       base: [-60, 1, 4],
+      rack: [-20, 1, 40],
+      blade: [-20, 1, 43],
+      rail: [-20, 1, 46],
+      rifle: [-20, 1, 49],
     },
     { ...duo([[40, 1, 0, EAST]])[1], base: [60, 1, 4] },
   ],
@@ -88,32 +92,24 @@ const bare = (over: Partial<PlayerState> = {}): PlayerState =>
 const ninja = (over: Partial<PlayerState> = {}): PlayerState => bare({ ...ARMED, ...over });
 
 describe('the ninja’s own arsenal (the user, 2026-11-30)', () => {
-  it('spawns with his katana alone at rank 1, his own weapons from his rank (rank/), none of the marine’s', () => {
-    expect(bare()).toMatchObject({
-      ammo: -1,
-      rail: -1,
-      rifle: -1,
-      side: -1,
-      blade: true,
-      wield: true,
-    });
-    const p = spawn(0, world, 0, 0, kitOf(ROLE.NINJA, { helmets: false }, 10));
-    expect(p).toMatchObject({
-      side: SHURIKEN_MAX,
-      sideMag: SHURIKEN_HAND,
-      ammo: ARROWS,
-      mag: 1,
-      rail: 0,
-      cap: 1,
-      rifle: BOMBS,
-      clip: BOMB_HAND,
-      nades: SMOKES,
-      flak: -1,
-      rockets: -1,
-    });
-    // His kusarigama, its chain in hand; his bombs and smoke bombs.
+  it('spawns with his katana alone and finds his own weapons on the racks, none of the marine’s', () => {
+    const p = bare({ x: -20, z: 40 });
+    expect(p).toMatchObject({ ammo: -1, rail: -1, rifle: -1, blade: true, wield: true });
+    // The gun rack: his shuriken.
+    go(p, 0);
+    expect(p).toMatchObject({ side: SHURIKEN_MAX, sideMag: SHURIKEN_HAND, ammo: -1 });
+    // The katana rack: his yumi, one arrow nocked.
+    Object.assign(p, STILL, { x: 0, z: 0, y: 1 });
+    go(p, 0);
+    Object.assign(p, STILL, { x: -20, z: 43, y: 1 });
+    go(p, 0);
+    expect(p).toMatchObject({ ammo: ARROWS, mag: 1 });
+    // The rail gun rack: his kusarigama, its chain in hand.
+    Object.assign(p, STILL, { x: -20, z: 46, y: 1 });
     go(p, RAIL);
     expect(p).toMatchObject({ rail: 0, cap: 1, railed: true });
+    // The rifle rack: his bombs and smoke bombs.
+    Object.assign(p, STILL, { x: -20, z: 49, y: 1 });
     go(p, RIFLE);
     expect(p).toMatchObject({ rifle: BOMBS, clip: BOMB_HAND, nades: SMOKES, rifled: true });
   });

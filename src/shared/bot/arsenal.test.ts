@@ -1,10 +1,11 @@
 // The bots use every weapon they have found (the user, 2026-12-04): hand to hand close by, what they
-// throw and shoot farther.
+// throw and shoot farther; the ninja and the Hunter fetch theirs at the racks.
 import { describe, expect, it } from 'vitest';
 import { Bot } from './index';
 import type { Seen } from './index';
 import { step, STRIKE } from '../gun';
 import { KITS, ROLE } from '../kit';
+import { HIGHLINE } from '../map';
 import { spawn } from '../physics';
 import { FLAG, KEY, TEX } from '../types';
 import type { FlagState, PlayerState } from '../types';
@@ -118,5 +119,34 @@ describe('Bot: the arsenals', () => {
   it.each([ROLE.NINJA, ROLE.HUNTER])('class %i keeps its blades with nothing found', role => {
     expect(struck(role, 2, {}, 600)).toEqual(['blade']);
     expect(struck(role, 18, {}, 600)).toEqual([]);
+  });
+
+  it.each([
+    [ROLE.NINJA, 'shuriken rack'],
+    [ROLE.HUNTER, 'pistol rack'],
+  ])('class %i fetches its weapon at the gun rack', (role, why) => {
+    const w = build(HIGHLINE);
+    const rack = HIGHLINE.teams[0].rack!;
+    const me: Seen = {
+      id: 0,
+      team: 0,
+      state: {
+        ...spawn(0, w, 0, 0),
+        ...full(role),
+        side: -1,
+        x: rack[0],
+        y: rack[1],
+        z: rack[2] + 6,
+      },
+    };
+    const bot = new Bot(0);
+    const whys = new Set<string>();
+    for (let seq = 0; seq < 600 && (me.state.side ?? -1) < 0; seq++) {
+      const i = bot.think({ me, others: [], flags: [home, home], world: w, kit: KITS[role] });
+      whys.add(bot.view().why);
+      step(me.state, { ...i, seq }, w, 0, true, [], KITS[role]);
+    }
+    expect(whys).toContain(why);
+    expect(me.state.side).toBeGreaterThan(0);
   });
 });

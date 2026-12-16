@@ -189,7 +189,8 @@ export const waving = {
    * crawler's or a zombie's of its own (survival/crawler/kits.ts), whatever class the zombie wears.
    */
   fierce(this: Room, p: Player): Kit {
-    const kit = kitOf(p.info.role, this.world.def, p.info.rank ?? 1);
+    // A ranked room's (conquest) at the player's rank: its health and weapons (rank/).
+    const kit = kitOf(p.info.role, this.world.def, this.rules.ranked ? (p.info.rank ?? 1) : undefined);
     if (!p.bot || p.info.team !== XENOS || !isSurvival(this.rules)) {
       return kit;
     }

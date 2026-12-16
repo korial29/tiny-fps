@@ -62,7 +62,7 @@ import { loosen } from './gun/spread';
 import { FIRED, pull } from './flak/trigger';
 import { pulse } from './repeater/trigger';
 import { feed, unload, wait } from './rocket/trigger';
-import { restock } from './gun/carry';
+import { restock } from './gun/racks';
 import { holstered, stowOn } from './gun/stow';
 
 export { drawOf, felled, powerOf, within } from './gun/maths';
@@ -75,23 +75,27 @@ export type { Strike } from './gun/strike';
  * resolve it: a shot, or a cut, which is not a shot.
  * - Down: the keys are dropped, and when `down` runs out the player is back at a spawn. In deathmatch
  *   it stops at 1: the host alone knows where he comes back, and puts him there (room/haven.ts).
- * - The weapons come with each spawn, full, as the player's rank gives them (rank/, the user,
- *   2026-12-16); ammo packs top them up. They stay until he goes down.
+ * - Either team's rack fills the gun when the player steps into its circle (`rack` tells he is in it),
+ *   and again each time he comes back; staying gives nothing. The katana rack gives the katana,
+ *   once and for good: it stays until he goes down.
+ * - The rail rack fills the rail gun with RAIL_MAX ticks of lightning on arrival, as the gun's does.
  * - In hand is the weapon he wants (KEY.BLADE the katana, KEY.RAIL the rail gun, neither the gun)
  *   when he has it, else the first he has of the gun, the katana and the rail gun; the katana
  *   stays in hand for the length of a swing. `wield` is the katana in hand, `railed` the rail gun.
  * - The gun fires from its battery (`mag`), the rail gun from its capsule (`cap`). An empty one, or
  *   KEY.RELOAD with room in it, swaps it for a full one from what he carries: `reload` ticks
  *   without firing, then it holds the kit's `mag` (`cap`, `clip`) or what is left. A switch of weapon drops it.
+ *   The racks fill both.
  * - The rail gun throws its bolt on every step FIRE is held, spending a tick of it (`zapping`),
  *   unless it is `hot`: its `heat` rises while it fires and falls when it does not (HEAT_MAX).
- * - The laser rifle (KEY.RIFLE, `rifled`) fires a round from its
- *   cell (`clip`) each RIFLE_COOL ticks while FIRE is held (STRIKE.LASER). It comes with NADE_MAX
+ * - The laser rifle (KEY.RIFLE, `rifled`), filled at its rack on arrival, fires a round from its
+ *   cell (`clip`) each RIFLE_COOL ticks while FIRE is held (STRIKE.LASER). Its rack loads NADE_MAX
  *   grenades too: SPECIAL (G) launches one (STRIKE.NADE) when `lob` is 0, even during
  *   a swap of the cell, then `lob` runs NADE_COOL ticks and the rifle holds its fire NADE_HOLD.
- * - The flak shotgun (KEY.RAIL with KEY.RIFLE, `flaked`; flak/), for a class whose kit takes it: FIRE fires a barrel of shards (STRIKE.FLAK), SPECIAL both of
+ * - The flak shotgun (KEY.RAIL with KEY.RIFLE, `flaked`; flak/), loaded at its rack on arrival
+ *   for a class whose kit takes it: FIRE fires a barrel of shards (STRIKE.FLAK), SPECIAL both of
  *   pellets (STRIKE.BUCK), from its two `shells`, broken open as the others are swapped.
- *   The Hunter's wrist laser takes its fields and its keys (repeater/): FIRE held fires
+ *   The Hunter's wrist laser takes its fields, its rack and its keys (repeater/): FIRE held fires
  *   salvos of shots (STRIKE.PULSE), from the rounds carried, never swapped.
  * - The rocket launcher (KEY.BLADE with KEY.RAIL, `rocketed`; rocket/): FIRE held loads rockets,
  *   SPECIAL grenades, let go launches them all (STRIKE.ROCKETS, STRIKE.BOUNCERS).
@@ -102,7 +106,7 @@ export type { Strike } from './gun/strike';
  *   SPECIAL (G or the right button) with the katana in hand and no swing starts the special of
  *   that cut instead, FIRE or not. The cut strikes `CUTS[cut].strike` ticks into
  *   its swing. The look is the input's, so both go where the player sees.
- * `armed` is false while the match is over: no weapon. `bodies` are move()'s.
+ * `armed` is false while the match is over: no weapon, no rack. `bodies` are move()'s.
  */
 export const step = (
   p: PlayerState,
@@ -197,8 +201,8 @@ const act = (
   // FIRE pressed now and not at the last step: the fists chain their blows on a press.
   const fresh = !!(i.keys & KEY.FIRE) && !p.pressed;
   p.pressed = !!(i.keys & KEY.FIRE);
-  // Nothing carried past the kit (gun/carry.ts).
-  restock(p, kit);
+  // The racks, and nothing carried past the kit (gun/racks.ts).
+  restock(p, w, kit, armed);
   const gear = kit.gear;
   const ninja = !!kit.ninja;
   const own = kit.hunter || ninja;
@@ -405,7 +409,7 @@ const act = (
     load < full &&
     (!load || i.keys & KEY.RELOAD)
   ) {
-    // The Hunter's cannon and the ninja's kusarigama are never swapped: they come back on their own (gun/carry.ts).
+    // The Hunter's cannon and the ninja's kusarigama are never swapped: they come back on their own (racks.ts).
     // Nor is his wrist laser, which fires all it carries.
     [p.reload, p.charge] = [ticks2, 0];
   }

@@ -25,7 +25,7 @@ export const SPAWNS: Spawn[] = [
 ];
 /**
  * A flat slab at y = 1, x and z from -100 to 100, with a wall across x = 30 that is 6 m high and
- * 20 m wide, and two health packs, two ammo packs.
+ * 20 m wide, a gun rack, a katana rack and a rail rack for each team and two health packs, two ammo packs.
  */
 export const ARENA: WorldDef = {
   brushes: [
@@ -36,10 +36,17 @@ export const ARENA: WorldDef = {
     {
       ...duo(SPAWNS)[0],
       base: [-60, 1, 4],
+      rack: [-20, 1, 40],
+      blade: [-20, 1, 43],
+      rail: [-20, 1, 46],
+      rifle: [-20, 1, 49],
     },
     {
       base: [60, 1, 4],
       spawns: SPAWNS.map(([x, y, z, yaw]): Spawn => [x + 40, y, z, yaw]),
+      rack: [60, 1, 40],
+      blade: [60, 1, 43],
+      rail: [60, 1, 46],
     },
   ],
   packs: [
@@ -90,15 +97,6 @@ export const match = (rules: Partial<Rules> = {}, def = ARENA) => {
     /** Stands the player at (x, z) on the slab, at rest, facing east, with the gun when `ammo` says. */
     put: (c: Peer, x: number, z = 0, over: Partial<PlayerState> = {}) =>
       Object.assign(state(c), STILL, { x, y: 1, z, vy: 0, yaw: EAST, ground: true }, loaded(over)),
-    /**
-     * Gives the player the class `role`, as a pick on the end screen does: the room keeps a class
-     * for the whole match (the user, 2026-12-16).
-     */
-    cast: (c: Peer, role: number) => {
-      room['ctf'].over = true;
-      room.receive(c, JSON.stringify({ t: 'body', body: 0, role }));
-      room['ctf'].over = false;
-    },
     carry: (c: Peer) => {
       const { id, team } = room['peers'].get(c)!.info;
       room['ctf'].flags[1 - team] = { state: FLAG.CARRIED, by: id, x: 0, y: 0, z: 0, left: 0 };

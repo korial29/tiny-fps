@@ -132,7 +132,7 @@ describe('MOON, a few rocks, pebbles', () => {
 
   it('keeps the pebbles off what the game needs clear: 2.5 m from a base, a pad, a rover, a pack or a spawn, off the strips of the jumps, out of the rille', () => {
     const points = [
-      ...teams.flatMap(t => [t.base, ...t.spawns]),
+      ...teams.flatMap(t => [t.base, ...t.spawns, t.rack!, t.blade!, t.rail!, t.rifle!, t.flak!]),
       ...MOON.packs!,
       ...MOON.ammo!,
       ...MOON.cells!,

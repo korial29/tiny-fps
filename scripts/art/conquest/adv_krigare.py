@@ -302,6 +302,7 @@ def figure(p):
     """The traced body, then the chief's painted pieces: their left half on its own canvas, moved
     down onto the body and mirrored over the picture."""
     body = chief(p)
+    raised = {q: p.a[q] for q in body if q[0] < 205 and q[1] < EDGE}  # the raised arm, as traced
     h = Half(IW, IH)
     collar(h)
     pauldron(h)
@@ -311,7 +312,20 @@ def figure(p):
     for x, y in half:
         p.a[x, y + DY] = h.a[x, y]
         p.a[AX - x, y + DY] = h.a[x, y]
-    body |= {(x, y + DY) for x, y in half} | {(AX - x, y + DY) for x, y in half}
+    painted = {(x, y + DY) for x, y in half} | {(AX - x, y + DY) for x, y in half}
+    # The raised arm passes in front of its pauldron (the user, 2026-12-16): drawn again over the
+    # plate, inked where it crosses it, its thin shadow on the plate beside it.
+    lacquer = {rgb(c) for c in RASP + TRIM + [INK]}
+    plate = {(x, y + DY) for x, y in half if x < 222 and h.a[x, y] in lacquer}  # not his locks, in front of it
+    upper = poly((158, 107), (204, 103), (206, 140), (150, 140))  # his upper arm, a clean top edge over the plate
+    guard = {rgb(c): rgb(HIDE[5]) for c in STEEL[5:] + LOCK[5:]}  # the hunter's own shoulder guard, as the arm's hide
+    raised = {q: guard.get(c, c) if q in upper else c for q, c in raised.items() if q in upper or q not in painted}
+    plate -= set(raised)
+    for q, c in raised.items():
+        p.a[q] = c
+    outline(p, {q for q in raised}, keep=set(raised) | (body - plate))
+    darken(p, {(x, y - d) for x, y in raised for d in (1, 2)} & plate - set(raised), 2)
+    body |= painted
     rim = [(x, y) for x, y in body if x < 236 and y < EDGE and (x - 1, y) not in body and (x - 2, y) not in body]
     for x, y in rim:  # the torches' light on his outer edges
         p.a[x, y] = rgb(FIRE[2] if y > 100 else FIRE[3])
